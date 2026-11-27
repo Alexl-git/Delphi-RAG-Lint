@@ -49,6 +49,7 @@ implementation
 uses
   System.SysUtils
   , System.StrUtils
+  , System.Generics.Collections
   , TreeSitter
   , TreeSitterLib
   , DRagLint.Core.Model  // dl:ok uses-global-census@64a5 -- the named constants are the whole contract this unit draws; the unit pair travels together
@@ -118,6 +119,8 @@ type
 
 var
   GCache: TExcCache;
+  { the contexts of the routine being collected; Rebuild turns it into GCache.Ctxs (append in O(1), not a copy per add) }
+  GBuild: TList<TExcCtx>;
 
 { ---- the cache -------------------------------------------------------------- }
 
@@ -153,7 +156,7 @@ end;
 
 procedure AddCtx(const pCtx: TExcCtx);
 begin
-  GCache.Ctxs:= GCache.Ctxs + [pCtx];
+  GBuild.Add(pCtx);
 end;
 
 { `try .. except <here> end`: the bare / else context, from the keyword to the end }
@@ -226,7 +229,16 @@ begin
   GCache.TopEnd  := pTop.EndByte;
   GCache.Ctxs    := nil;
   { most routines have no except at all: one text scan spares them the tree walk }
-  if ContainsText(pSite.NodeText(pTop), DFX_EXCEPT_WORD) then CollectCtxs(pSite, pTop);
+  if ContainsText(pSite.NodeText(pTop), DFX_EXCEPT_WORD) then
+  begin
+    GBuild:= TList<TExcCtx>.Create;
+    try
+      CollectCtxs(pSite, pTop);
+      GCache.Ctxs:= GBuild.ToArray;
+    finally
+      FreeAndNil(GBuild);
+    end;
+  end;
 end;
 
 { Makes GCache describe the routine pNode is in. The memo is good for ONE walk: another
