@@ -79,6 +79,10 @@ class. A lock is compared across routines only when it is known exactly:
   the caller only through the call rule; the stretch it is held over in the caller is not
   known.
 * `with` receivers are not followed, and `TMutex.WaitFor` is not counted as taking the mutex.
+* A common third lock is matched by the text of its key, exact or not: a lock reached through
+  different objects whose keys spell the same (`pA.FLock` in one place, `pB.FLock` in the
+  other) counts as one gate held at both places and silences a real inversion (a known false
+  negative, kept so that a gate taken through an inexact lock or a try-enter still counts).
 * Calls the index did not resolve (method pointers, events) are not followed.
 
 ## Reviewing a finding

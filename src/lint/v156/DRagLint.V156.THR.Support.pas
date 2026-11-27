@@ -18,6 +18,8 @@ unit DRagLint.V156.THR.Support;
     * a second lock that is already held at that place (re-entered, it cannot wait);
     * a lock taken shared (BeginRead) at BOTH places -- readers do not block readers;
     * a common third lock held at both places (a gate): the two orders cannot interleave.
+      The gate is matched by the text of its key, exact or not (v156 FIX2-A F8), so two different
+      instances whose keys spell the same (pA.FLock / pB.FLock) count as one gate: a known false negative.
   Limits inherited from the lock sites: source order stands in for control flow, the same class
   instance is assumed for a field lock, a lock inside an anonymous method counts under the routine
   that declares it, `with` receivers are not followed. }
@@ -41,7 +43,9 @@ const
 /// <param name="pSeverity">Default severity of the rule.</param>
 /// <returns>One finding per place (the enter of the second lock, or the call that leads to it), by
 /// file, line, column; nil when the project has no inversion.</returns>
-/// <remarks>Read-only. One scan of the lock sites; call it once per run.</remarks>
+/// <remarks>Read-only. One scan of the lock sites; call it once per run. Known false negative: a common third
+/// lock (gate) is matched by the text of its key, exact or not, so two instances whose keys spell the same
+/// silence a real inversion.</remarks>
 function LockOrderInversions(const pStore: ISymbolStore; const pCfg: TLintConfig;
   const pRuleId, pSeverity: string): TArray<TLintFinding>;
 
