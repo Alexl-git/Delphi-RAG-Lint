@@ -19,9 +19,10 @@ type
     Depth    : Integer;
   end;
 
-/// <summary>FindRegions over a file on disk.</summary>
+/// <summary>Pairs the {$REGION} / {$ENDREGION} directives of a unit file on disk.</summary>
 /// <param name="AFileName">Path of the unit; an unreadable or missing file gives no rows.</param>
-/// <returns>See FindRegions.</returns>
+/// <returns>One row per {$REGION} in the order the regions OPEN; a region never closed has EndLine 0; a stray
+/// {$ENDREGION} is ignored. A directive on a // comment line is ignored.</returns>
 function FindRegionsInFile(const AFileName: string): TArray<TRegionSpan>;
 
 implementation
