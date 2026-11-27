@@ -322,7 +322,6 @@ const
   CHAIN_LEVELS = 32;            // ancestor forms followed for handler code; more is a cycle
   FIELDS_TABLE = 'DL_FIELDS_INFO';
   SCHEMA_WITH_INPUTS = 4; // X3 writes DL_FIELD_INPUTS / DL_RELATIONS rows (design 2.3)
-  SCHEMA_WITH_EDITORS = 5; // DL_GRID_COLUMNS has PROPERTIES_CLASS_NAME / PROPERTIES (1.56 GC-R)
   BOOL_FALSE = 'False';
   COL_IS_DEFAULT = 'IS_DEFAULT';
   COL_RELATION = 'RELATION_NAME';
@@ -355,7 +354,6 @@ const
     'WHERE UPPER("TABLE_NAME") = UPPER(:T) ORDER BY "FIELD_NAME"';
   SQL_TABLE_FIELDS_PLAIN = 'SELECT "FIELD_NAME", "FIELD_KIND", "SOURCEKEY", "CALC_BODY" FROM "DL_FIELDS_INFO" ' +
     'WHERE UPPER("TABLE_NAME") = UPPER(:T) AND COALESCE("DERIVED_KIND", '''') = '''' ORDER BY "FIELD_NAME"';
-  SCHEMA_WITH_DERIVED = 5; // DL_FIELDS_INFO.DERIVED_KIND exists (GC-S)
   SQL_GRID_ROW = 'SELECT * FROM "DL_GRID_COLUMNS" WHERE "FORM_NAME" = :F AND "VIEW_NAME" = :V AND "COLUMN_NAME" = :C';
   SQL_GRID_FORM = 'SELECT * FROM "DL_GRID_COLUMNS" WHERE UPPER("FORM_NAME") = UPPER(:F) ORDER BY "VIEW_NAME", "COLUMN_INDEX", "COLUMN_NAME"';
   MULTI_FIELD = ';';
@@ -766,7 +764,7 @@ begin
   FOrder := TList<TFieldFacts>.Create;
   FGridRows := TList<TGridRow>.Create;
   FGridSeen := TDictionary<string, Boolean>.Create;
-  FEditors := RepoSchemaVersion(pRepo) >= SCHEMA_WITH_EDITORS;
+  FEditors := RepoSchemaVersion(pRepo) >= REPO_SCHEMA_VERSION_DERIVED;
   FChanges := TList<TFrChange>.Create;
   FItems := TList<TDfmrChangeItem>.Create;
   FColumns := HasSchemaColumn;
@@ -2675,7 +2673,7 @@ begin
   try
     VQuery.Connection := pRepo;
     // design 2.8: a derived row (DERIVED_KIND set) is computed by code, not table data: never offered as a column
-    VQuery.Open(if RepoSchemaVersion(pRepo) >= SCHEMA_WITH_DERIVED then SQL_TABLE_FIELDS_PLAIN else SQL_TABLE_FIELDS,
+    VQuery.Open(if RepoSchemaVersion(pRepo) >= REPO_SCHEMA_VERSION_DERIVED then SQL_TABLE_FIELDS_PLAIN else SQL_TABLE_FIELDS,
       [pTable]);
     VName := VQuery.FieldByName(COL_FIELD);
     VKind := VQuery.FieldByName(COL_KIND);
