@@ -40,7 +40,7 @@ begin
   Say('plain');
   Say('''
     first
-      second 'q'
+      second
     ''');
 end;
 

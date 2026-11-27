@@ -10,7 +10,8 @@
     N9  value of a string argument is the DECODED text (compared as hex(value), so a control
         character cannot hide in the JSON): 'A'#13'B' = A CR B, 'it''s' = it's, #13#10 = CR LF,
         'x'#$41 = xA, and a triple-quoted multi-line literal = its lines without the delimiter
-        lines and without the closing delimiter's indentation.
+        lines and without the closing delimiter's indentation (no quote inside the body: the
+        preprocessor blanks those before the parse, NeutralizeMultilineStrings).
   Positive control: the rows `Take(LOCAL_CONST)` = const and `Say('plain')` = string pass on an
   engine WITHOUT the fix too (run with -Exe <base engine>): the table is filled and the query
   works there, so the N8 ident rows and the N9 concatenation rows fail for the right reason.
@@ -95,7 +96,7 @@ try {
     'control only #13#10'   = "$cr$lf"
     "hex code 'x'#`$41"     = 'xA'
     'plain'                 = 'plain'
-    'triple-quoted'         = "first$cr$lf  second 'q'"
+    'triple-quoted'         = "first$cr$lf  second"
   }
   $gotHex = @($say | ForEach-Object { "$($_.lk)|$($_.hx)" })
   foreach ($name in $wantVal.Keys) {

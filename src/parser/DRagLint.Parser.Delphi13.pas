@@ -3732,19 +3732,151 @@ begin
     NORETURN_NONE, VariantBranchOf(ANode), True, PARAM_MODE_VALUE, -1);
 end;
 
+const
+  LIT_QUOTE = '''';
+
+{ The pre-NITS-X decode of a literalString node, kept as the fallback of DecodeStringLiteral for a
+  text it cannot read: outer quotes off, doubled quotes single. }
+function DecodeQuotedText(const ARaw: string): string;
+const
+  DOUBLED_QUOTE= '''''';
+  QUOTE_COUNT  = 2;
+begin
+  Result:= ARaw;
+  if (Length(Result) >= QUOTE_COUNT) and (Result[1] = LIT_QUOTE) and (Result[Length(Result)] = LIT_QUOTE) then
+    Result:= Copy(Result, QUOTE_COUNT, Length(Result) - QUOTE_COUNT);
+  Result:= StringReplace(Result, DOUBLED_QUOTE, LIT_QUOTE, [rfReplaceAll]);
+end;
+
+{ 1.56 NITS-X (REV-1 nit 9): a triple-quoted multi-line string (Delphi 12+) that starts at
+  ARaw[APos]: an odd run of 3 or more quotes followed at once by a line break, closed by the
+  same run alone on its line. True = AText is its value -- the lines between the two delimiter
+  lines, each without the closing delimiter's indentation, joined with CR LF (the compiler's
+  default on Windows) -- and APos is moved past the closing run. A quote INSIDE the body is
+  already a space here: Preprocess.Tolerance NeutralizeMultilineStrings blanks it before the parse.
+  False = not a multi-line string here; APos is untouched. }
+function TryDecodeMultiLine(const ARaw: string; var APos: Integer; out AText: string): Boolean;
+const
+  MIN_QUOTES = 3;
+  CR         = #13;
+  LF         = #10;
+  LINE_JOIN  = CR + LF;
+var
+  Quotes   : Integer;
+  BodyFrom : Integer;
+  CloseAt  : Integer;
+  LineStart: Integer;
+  Delim    : string ;
+  Indent   : string ;
+  Body     : string ;
+  Lines    : TArray<string>;
+  I        : Integer;
+begin
+  Result:= False;
+  AText := '';
+  Quotes:= 0;
+  while (APos + Quotes <= Length(ARaw)) and (ARaw[APos + Quotes] = LIT_QUOTE) do Inc(Quotes);
+  if (Quotes < MIN_QUOTES) or not Odd(Quotes) then Exit;
+  BodyFrom:= APos + Quotes;
+  if (BodyFrom > Length(ARaw)) or not CharInSet(ARaw[BodyFrom], [CR, LF]) then Exit;
+  Delim  := StringOfChar(LIT_QUOTE, Quotes);
+  CloseAt:= BodyFrom;
+  repeat
+    CloseAt:= Pos(Delim, ARaw, CloseAt + 1);
+    if CloseAt = 0 then Exit;
+    LineStart:= CloseAt;
+    while (LineStart > BodyFrom) and not CharInSet(ARaw[LineStart - 1], [CR, LF]) do Dec(LineStart);
+    Indent:= Copy(ARaw, LineStart, CloseAt - LineStart);
+  until (LineStart > BodyFrom) and (Trim(Indent) = '');
+  Body:= Copy(ARaw, BodyFrom, LineStart - BodyFrom).Replace(LINE_JOIN, LF).Replace(CR, LF);
+  Body:= Copy(Body, Length(LF) + 1, Length(Body) - Length(LF));
+  if Body.EndsWith(LF) then SetLength(Body, Length(Body) - Length(LF));
+  Lines:= Body.Split([LF]);
+  for I:= 0 to High(Lines) do
+    if (Indent <> '') and Lines[I].StartsWith(Indent) then Lines[I]:= Copy(Lines[I], Length(Indent) + 1, MaxInt);
+  AText := string.Join(LINE_JOIN, Lines);
+  APos  := CloseAt + Quotes;
+  Result:= True;
+end;
+
+{ 1.56 NITS-X (REV-1 nit 9): the VALUE of a literalString node. The grammar's literalString is
+  repeat1 of quoted part / char literal / multi-line string, so ONE node is `'A'#13'B'`, and
+  taking the outer quotes off the whole node gave `A'#13'B`. Part by part instead:
+    'it''s'        the text, a doubled quote single
+    #13  #$0D      the character of that code (`_` digit separators allowed)
+    ^M             the control character (letter code xor 64)
+    ''' ... '''    TryDecodeMultiLine
+  the parts joined; white space between parts is skipped. A text this cannot read (unterminated
+  quote, a code that is not a number or above $FFFF, anything else) falls back to
+  DecodeQuotedText, the pre-NITS-X result. Pinned by tests\autotest\run_v156_NITSX.ps1 (N9). }
+function DecodeStringLiteral(const ARaw: string): string;
+const
+  HASH          = '#';
+  CARET         = '^';
+  DIGIT_SEP     = '_';
+  CODE_CHARS    = ['0'..'9', 'a'..'f', 'A'..'F', '$', DIGIT_SEP];
+  CTRL_MASK     = $40;
+  MAX_CHAR_CODE = $FFFF;
+  QUOTE_PAIR    = 2;
+var
+  SB  : TStringBuilder;
+  I   : Integer;
+  J   : Integer;
+  N   : Integer;
+  Code: Integer;
+  Part: string ;
+begin
+  SB:= TStringBuilder.Create;
+  try
+    I:= 1;
+    N:= Length(ARaw);
+    while I <= N do
+    begin
+      if ARaw[I] <= ' ' then Inc(I)
+      else if (ARaw[I] = LIT_QUOTE) and TryDecodeMultiLine(ARaw, I, Part) then SB.Append(Part)
+      else if ARaw[I] = LIT_QUOTE then
+      begin
+        Inc(I);
+        while (I <= N) and ((ARaw[I] <> LIT_QUOTE) or ((I < N) and (ARaw[I + 1] = LIT_QUOTE))) do
+        begin
+          SB.Append(ARaw[I]);
+          Inc(I, if ARaw[I] = LIT_QUOTE then QUOTE_PAIR else 1);
+        end;
+        if I > N then Exit(DecodeQuotedText(ARaw));
+        Inc(I);
+      end
+      else if ARaw[I] = HASH then
+      begin
+        J:= I + 1;
+        while (J <= N) and CharInSet(ARaw[J], CODE_CHARS) do Inc(J);
+        if not TryStrToInt(StringReplace(Copy(ARaw, I + 1, J - I - 1), DIGIT_SEP, '', [rfReplaceAll]), Code)
+           or (Code < 0) or (Code > MAX_CHAR_CODE) then Exit(DecodeQuotedText(ARaw));
+        SB.Append(Char(Code));
+        I:= J;
+      end
+      else if (ARaw[I] = CARET) and (I < N) then
+      begin
+        SB.Append(Char(Ord(UpCase(ARaw[I + 1])) xor CTRL_MASK));
+        Inc(I, QUOTE_PAIR);
+      end
+      else Exit(DecodeQuotedText(ARaw));
+    end;
+    Result:= SB.ToString;
+  finally
+    SB.Free;
+  end;
+end;
+
 { 1.56 EXT-A1 (SPEC-SEARCH C-1): the kind and value of one call argument when it is a literal.
-    'TEXT'            -> CLA_KIND_STRING, decoded like string_literals.text (outer quotes off,
-                         doubled quotes single)
+    'TEXT'            -> CLA_KIND_STRING, decoded by DecodeStringLiteral (1.56 NITS-X: part by
+                         part, so `'A'#13'B'` is A CR B; string_literals.text still takes the
+                         outer quotes off the whole node)
     12 / $FF / 1.5    -> CLA_KIND_NUMBER, as written; a leading sign is kept (`-1`)
     Name / A.B.Name   -> CLA_KIND_CONST CANDIDATE, whitespace removed; FilterConstCandidates
                          drops the ones this file declares as something else and re-kinds
                          the ones it does not declare a constant to CLA_KIND_IDENT
   False for every other expression. The value is cut at CLA_VALUE_MAX. }
 function LiteralArgValue(const AArg: TTSNode; const ASource: TBytes; out AKind, AValue: string): Boolean;
-const
-  QUOTE        = '''';
-  DOUBLED_QUOTE= '''''';
-  QUOTE_COUNT  = 2;
 var
   Raw: string;
 begin
@@ -3753,11 +3885,8 @@ begin
   AValue:= '';
   if AArg.NodeType = 'literalString' then
   begin
-    Raw:= NodeText(AArg, ASource);
-    if (Length(Raw) >= QUOTE_COUNT) and (Raw[1] = QUOTE) and (Raw[Length(Raw)] = QUOTE) then
-      Raw:= Copy(Raw, QUOTE_COUNT, Length(Raw) - QUOTE_COUNT);
     AKind := CLA_KIND_STRING;
-    AValue:= StringReplace(Raw, DOUBLED_QUOTE, QUOTE, [rfReplaceAll]);
+    AValue:= DecodeStringLiteral(NodeText(AArg, ASource));
   end
   else if AArg.NodeType = 'literalNumber' then
   begin
