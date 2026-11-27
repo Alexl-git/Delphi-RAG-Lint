@@ -2008,11 +2008,17 @@ const
   /// <summary>call_literal_args.lit_kind: a numeric literal (value = the text as written).</summary>
   CLA_KIND_NUMBER = 'number';
   /// <summary>call_literal_args.lit_kind: a named constant or enum member (value = the identifier as written).</summary>
-  /// <remarks>The parser emits a CANDIDATE: an identifier / dotted-identifier argument whose root name
-  /// this file does not declare as parameter, local, variable, field, property, component or routine,
-  /// and that is not Self / Result / nil. A reader confirms the constant through the read ref at
-  /// (lit_line, lit_col).</remarks>
+  /// <remarks>Only an identifier / dotted-identifier argument whose root name THIS file declares as a
+  /// constant, an enum member or an enum type (`TKind.kB`), and as nothing else. Every other
+  /// identifier argument the parser keeps is CLA_KIND_IDENT.</remarks>
   CLA_KIND_CONST  = 'const';
+  /// <summary>call_literal_args.lit_kind: an identifier the file does not declare (value = the identifier as written).</summary>
+  /// <remarks>An identifier / dotted-identifier argument whose root name this file declares neither as
+  /// a constant (that is CLA_KIND_CONST) nor as parameter, local, variable, field, property, component
+  /// or routine (those get no row), and that is not Self / Result: `Application`, an inherited field,
+  /// a global or a constant of another unit. Not known to be a constant: a reader that needs to know
+  /// resolves it through the read ref at (lit_line, lit_col).</remarks>
+  CLA_KIND_IDENT  = 'ident';
   /// <summary>Longest call_literal_args.value stored; a longer literal is cut.</summary>
   CLA_VALUE_MAX   = 400;
 
@@ -2149,7 +2155,7 @@ type
   /// <remarks>Emitted by the Delphi parser into TParseResult.CallLiteralArgs or by a routine-facts hook
   /// into TExtFileFacts.CallLiteralArgs. SymbolId is resolved by the indexer (0 = no enclosing routine)
   /// when the producer leaves it 0. A subscript (`DS.FieldValues['X']`) is stored with CallLine /
-  /// CallCol = the index-access ref, CLA_KIND_STRING and CLA_KIND_CONST only. An include parsed in
+  /// CallCol = the index-access ref, CLA_KIND_STRING, CLA_KIND_CONST and CLA_KIND_IDENT only. An include parsed in
   /// several define contexts stores the union of its contexts' rows (one row per call position /
   /// argument / literal).</remarks>
   TCallLiteralArgRow = record

@@ -391,7 +391,8 @@ type
       mode); SymbolIdx indexes Symbols. Sparse: see AddExtra. }
     Extras     : TList<TSymbolExtraRow>;
     { 1.56 EXT-A1 (SPEC-SEARCH C-1): "this literal is argument k of that call", in source order.
-      CLA_KIND_CONST rows are CANDIDATES until FilterConstCandidates has run. }
+      CLA_KIND_CONST rows are CANDIDATES until FilterConstCandidates has run (it drops them,
+      keeps them or turns them into CLA_KIND_IDENT). }
     LiteralArgs: TList<TCallLiteralArgRow>;
     constructor Create(const ASource: TBytes);
     destructor Destroy; override;
@@ -3736,7 +3737,8 @@ end;
                          doubled quotes single)
     12 / $FF / 1.5    -> CLA_KIND_NUMBER, as written; a leading sign is kept (`-1`)
     Name / A.B.Name   -> CLA_KIND_CONST CANDIDATE, whitespace removed; FilterConstCandidates
-                         drops the ones this file declares as something else
+                         drops the ones this file declares as something else and re-kinds
+                         the ones it does not declare a constant to CLA_KIND_IDENT
   False for every other expression. The value is cut at CLA_VALUE_MAX. }
 function LiteralArgValue(const AArg: TTSNode; const ASource: TBytes; out AKind, AValue: string): Boolean;
 const
@@ -3840,43 +3842,57 @@ end;
 
 { 1.56 EXT-A1 (SPEC-SEARCH C-1): the parser cannot know that an identifier argument names a
   constant declared in ANOTHER unit, so LiteralArgValue takes every `Name` / `A.B.Name` argument
-  as a candidate and this pass, run once after the walk, drops the ones that are certainly not:
-  the root name is declared in THIS file as a parameter, local, variable, field, property,
-  component or routine (by name, any scope -- the conservative direction is to drop), or is
-  Self / Result / nil. What is left is "an identifier this file does not declare as a
-  variable": a reader confirms the constant through the read ref at (lit_line, lit_col). }
+  as a candidate and this pass, run once after the walk, sorts them by the ROOT name:
+    dropped          declared in THIS file as a parameter, local, variable, field, property,
+                     component or routine (by name, any scope -- the conservative direction is
+                     to drop), or Self / Result / nil
+    CLA_KIND_CONST   else declared in THIS file as a constant, an enum member or an enum type
+                     (`TKind.kB`): the file itself says it is a constant
+    CLA_KIND_IDENT   else (1.56 NITS-X, REV-1 nit 8): the file does not declare it --
+                     `Application`, an inherited field, a global or a constant of another unit.
+                     The row no longer claims a constant; a reader that needs to know resolves
+                     the read ref at (lit_line, lit_col).
+  Pinned by tests\autotest\run_v156_NITSX.ps1 (N8). }
 function FilterConstCandidates(const AState: TWalkState): TArray<TCallLiteralArgRow>;
 const
   NOT_CONSTANT_KINDS = [skParam, skLocalVar, skVarDecl, skField, skProperty, skComponent, skForm,
                         skProcedure, skFunction, skMethod, skConstructor, skDestructor];
+  CONSTANT_KINDS     = [skConstDecl, skEnumValue, skEnum];
   NOT_CONSTANT_WORDS: array[0..2] of string = ('self', 'result', 'nil');
 var
   Declared: TDictionary<string, Boolean>;
+  Constant: TDictionary<string, Boolean>;
   Sym     : TSymbol;
   Row     : TCallLiteralArgRow;
+  Fixed   : TCallLiteralArgRow;
   Root    : string ;
   Word    : string ;
   Kept    : TList<TCallLiteralArgRow>;
 begin
   Declared:= TDictionary<string, Boolean>.Create;
+  Constant:= TDictionary<string, Boolean>.Create;
   Kept    := TList<TCallLiteralArgRow>.Create;
   try
     for Word in NOT_CONSTANT_WORDS do Declared.AddOrSetValue(Word, True);
     for Sym in AState.Symbols do
-      if Sym.Kind in NOT_CONSTANT_KINDS then Declared.AddOrSetValue(LowerCase(Sym.Name), True);
+      if Sym.Kind in NOT_CONSTANT_KINDS then Declared.AddOrSetValue(LowerCase(Sym.Name), True)
+      else if Sym.Kind in CONSTANT_KINDS then Constant.AddOrSetValue(LowerCase(Sym.Name), True);
     for Row in AState.LiteralArgs do
     begin
+      Fixed:= Row;
       if Row.LitKind = CLA_KIND_CONST then
       begin
         Root:= LowerCase(Row.Value);
         if Root.Contains('.') then Root:= Copy(Root, 1, Root.IndexOf('.'));
         if Declared.ContainsKey(Root) then Continue;
+        if not Constant.ContainsKey(Root) then Fixed.LitKind:= CLA_KIND_IDENT;
       end;
-      Kept.Add(Row);
+      Kept.Add(Fixed);
     end;
     Result:= Kept.ToArray;
   finally
     Kept.Free;
+    Constant.Free;
     Declared.Free;
   end;
 end;
