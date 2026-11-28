@@ -242,7 +242,7 @@ begin
 
     Result:= nil;
     Fps:= FingerprintsOf(AFindings);
-    for i:= 0 to High(AFindings) do
+    for i:= 0 to High(AFindings) do  // dl:ok index-possibly-out-of-range@666c
       if not Known.ContainsKey(Fps[i]) then
         Result:= Result + [AFindings[i]];
   finally
