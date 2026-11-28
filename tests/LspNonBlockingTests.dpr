@@ -799,6 +799,19 @@ begin
   C.Free;
   Pump(FAKE_SLOW_MS + 1500);
   Check('K6 a cache freed mid-fetch gets no callback (and no access violation)', Latest = 0, IntToStr(Latest));
+
+  { An unloading package: StopStructureFetches must leave no queued answer behind, even for a LIVE cache. }
+  Latest:= 0;
+  C:= TDragLintStructureCache.Create;
+  try
+    C.RefreshSymbolsAsync(FILE_PATH, ParamStr(0), '',
+      procedure(const AFile: string; const ASyms: TArray<TSymbolInfo>) begin Inc(Latest); end);
+    StopStructureFetches;
+    Pump(300);
+    Check('K7 StopStructureFetches (package unload) drops the queued answer: no callback after it', Latest = 0, IntToStr(Latest));
+  finally
+    C.Free;
+  end;
 end;
 
 procedure TestRefactorAsync;
