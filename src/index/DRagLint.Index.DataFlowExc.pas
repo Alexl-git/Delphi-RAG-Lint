@@ -37,7 +37,9 @@ unit DRagLint.Index.DataFlowExc;
 /// (FIXR-B, REV-1 #2: the earlier key -- tree address, node id, range -- matched a later
 /// parse whose tree reused the address, and then served that parse the contexts and the
 /// nodes of a freed tree). NOT thread-safe, like the walk it serves (the indexer's
-/// per-file loop is single-threaded).
+/// per-file loop is single-threaded). Checked 2026-11-27 (W1-3): TIndexer is the only caller of the walk
+/// (TDataFlowFacts.Collect) and starts no worker thread; lint-all workers never run it. If indexing ever goes
+/// parallel, GCache / GBuild must become per-walk state or be guarded first.
 /// This unit is under src\index: any change to it is an extractor change. All .pas
 /// source: strict 7-bit ASCII, CRLF, no BOM.
 /// </remarks>
