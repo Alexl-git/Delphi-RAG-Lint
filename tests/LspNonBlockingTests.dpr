@@ -756,6 +756,16 @@ begin
   end;
 end;
 
+procedure TestJsonDocStart;
+begin
+  Check('J1 JsonDocStart: a document alone starts at 1', JsonDocStart('[{"a":1}]') = 1);
+  Check('J2 JsonDocStart: stderr place notes before the document are skipped',
+    JsonDocStart('repository: copy from x of C:\a[1]\b'#13#10'library: not configured'#13#10'[{"a":1}]') =
+      Pos(#10'[{', 'repository: copy from x of C:\a[1]\b'#13#10'library: not configured'#13#10'[{"a":1}]') + 1);
+  Check('J3 JsonDocStart: an object document', JsonDocStart('note'#10'{"a":1}') = 6);
+  Check('J4 JsonDocStart: no document -> 0 (a bracket inside a note line is not one)', JsonDocStart('ERROR: x [y]') = 0);
+end;
+
 procedure TestStructureAsync;
 const
   FILE_PATH = 'C:\fake\FakeUnit.pas';
@@ -878,6 +888,7 @@ begin
   GPass:= 0; GFail:= 0;
   try
     TestCodeLensFallbackNonBlocking;
+    TestJsonDocStart;
     TestStructureAsync;
     TestRefactorAsync;
     TestGate;
