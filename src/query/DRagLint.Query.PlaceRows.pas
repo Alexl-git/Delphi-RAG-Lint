@@ -101,8 +101,9 @@ procedure PrintRepoRowsText(const pRows: TArray<TRepoNameRow>);
 /// <param name="pProjectFile">The --project file for the refresh command; '' = a placeholder.</param>
 /// <param name="pHasRepoRow">True when at least one row of place repository is printed.</param>
 /// <param name="pRepoNote">False for find-unit: a repository declares no unit, so it prints no repository line.</param>
+/// <param name="pQuiet">True under --quiet: nothing is printed.</param>
 procedure PrintPlaceNotes(const pDbs: TArray<string>; pPlaces: TSearchPlaces; const pProjectFile: string;
-  pHasRepoRow, pRepoNote: Boolean);
+  pHasRepoRow, pRepoNote, pQuiet: Boolean);
 
 implementation
 
@@ -497,11 +498,12 @@ begin
 end; // function
 
 procedure PrintPlaceNotes(const pDbs: TArray<string>; pPlaces: TSearchPlaces; const pProjectFile: string;
-  pHasRepoRow, pRepoNote: Boolean);
+  pHasRepoRow, pRepoNote, pQuiet: Boolean);
 var
   Db, Note: string;
   HasLibrary: Boolean;
 begin
+  if pQuiet then Exit; { --quiet: the notes are advisory stderr lines, never data }
   if pRepoNote and (spRepository in pPlaces) then
   begin
     Note:= RepoNote(pDbs, pProjectFile, pHasRepoRow);

@@ -9024,7 +9024,7 @@ begin
   if NearOn then AllHops:= OrderedHops;
   Omitted:= Max(0, Length(AllMatches) - Lim);
   if Omitted > 0 then SetLength(AllMatches, Lim);
-  PrintPlaceNotes(PathsToScan, TextPlaces, AArgs.ProjectPath, Length(RepoMatches) > 0, True); { stderr first }
+  PrintPlaceNotes(PathsToScan, TextPlaces, AArgs.ProjectPath, Length(RepoMatches) > 0, True, AArgs.Quiet); { stderr first }
 
   if AArgs.AsJson then
   begin
@@ -9995,7 +9995,7 @@ begin
       var FuzzyPlaces: TArray<string>;
       var FuzzyRepoAt: Integer;
       PlaceOrderRows(AllSymbols, AllPaths, FuzzyPlaces, FuzzyRepoAt);
-      PrintPlaceNotes(PathsToScan, Places, AArgs.ProjectPath, False, True);
+      PrintPlaceNotes(PathsToScan, Places, AArgs.ProjectPath, False, True, AArgs.Quiet);
       PrintSymbols(AllSymbols, AArgs.AsJson, AllPaths, {AFuzzy=}True, '', FuzzyPlaces);
       Exit(0);
     end;
@@ -10020,7 +10020,7 @@ begin
   var RowPlaces: TArray<string>;
   var RepoAt: Integer;
   PlaceOrderRows(AllSymbols, AllPaths, RowPlaces, RepoAt);
-  PrintPlaceNotes(PathsToScan, Places, AArgs.ProjectPath, Length(RepoRows) > 0, True);
+  PrintPlaceNotes(PathsToScan, Places, AArgs.ProjectPath, Length(RepoRows) > 0, True, AArgs.Quiet);
   PrintSymbols(AllSymbols, AArgs.AsJson, AllPaths, {AFuzzy=}False, '', RowPlaces, RepoRows, RepoAt);
   if (Length(AllSymbols) > 0) and (Length(PathsToScan) > 0) then
     LogReaderUsage('query', PathsToScan[0], Length(AllSymbols) * USAGE_TOKENS_PER_ROW, AllPaths);
@@ -19745,7 +19745,7 @@ begin
     Writeln('Run "drag-lint index <path>" first.');
     Exit(2);
   end;
-  PrintPlaceNotes(PathsToScan, UnitPlaces, AArgs.ProjectPath, False, {pRepoNote=}False); { v156 TS-N: stderr; a repository declares no unit }
+  PrintPlaceNotes(PathsToScan, UnitPlaces, AArgs.ProjectPath, False, {pRepoNote=}False, AArgs.Quiet); { v156 TS-N: stderr; a repository declares no unit }
   if NameStore = nil then
   begin ReportNotFound(AArgs, Format('Could not resolve a unit declaring "%s".', [AArgs.Name])); Exit(1); end;
   var UnitPlace: string:= PlaceName(PlaceOfDb(NameDb)); { v156 TS-N }
