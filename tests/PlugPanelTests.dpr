@@ -1,0 +1,137 @@
+program PlugPanelTests;
+{$APPTYPE CONSOLE}
+{ v156 PLUG: the plain cores of two IDE panel features.
+    G-55 DragLint.Plugin.NewFindings -- the Structure panel's "new only" filter over a baseline the
+         CLI wrote (`lint --write-baseline`); the filter IS TBaseline.Filter.
+    G-54 DragLint.Plugin.LiveMetrics -- the routine row under the caret, from `metrics --json`.
+  Usage: PlugPanelTests <fixture.pas> <baseline.json> <metrics.json> <rule id> <1-based line>
+  The runner tests\autotest\run_v156_PLUG.ps1 indexes the fixture, writes the baseline and the
+  metrics answer with the engine, and passes the first finding's rule and line.
+  POSITIVE CONTROLS: the baselined finding must be DROPPED (a no-op filter keeps it) while a
+  same-line finding of another rule is KEPT; without the baseline both are kept; the real
+  metrics answer must name Classify with cyclomatic > 1 and Inner must win inside Outer. }
+uses
+  System.SysUtils,
+  System.IOUtils,
+  DragLint.Plugin.DiagnosticCache in '..\src\delphi-plugin\DragLint.Plugin.DiagnosticCache.pas',
+  DragLint.Plugin.NewFindings in '..\src\delphi-plugin\DragLint.Plugin.NewFindings.pas',
+  DragLint.Plugin.LiveMetrics in '..\src\delphi-plugin\DragLint.Plugin.LiveMetrics.pas';
+
+var
+  GPass, GFail: Integer;
+
+procedure Check(const AName: string; ACond: Boolean; const ADetail: string = '');
+begin
+  if ACond then
+  begin
+    Inc(GPass);
+    Writeln('PASS  ', AName);
+  end
+  else
+  begin
+    Inc(GFail);
+    Writeln('FAIL  ', AName);
+    if ADetail <> '' then Writeln('      ', ADetail);
+  end;
+end;
+
+function Diag(ALine0: Integer; const ACode: string): TDragLintDiagnostic;
+begin
+  Result:= Default(TDragLintDiagnostic);
+  Result.Line:= ALine0;
+  Result.Code:= ACode;
+  Result.Message:= ACode;
+end;
+
+function Row(const AName: string; ALine, ALines, ACyc, ALoc: Integer): TRoutineMetric;
+begin
+  Result.Name:= AName;
+  Result.Line:= ALine;
+  Result.Lines:= ALines;
+  Result.Cyclomatic:= ACyc;
+  Result.BodyLoc:= ALoc;
+end;
+
+function IntsText(const AInts: TArray<Integer>): string;
+begin
+  Result:= '';
+  for var I: Integer in AInts do Result:= Result + (if Result = '' then '' else ',') + IntToStr(I);
+end;
+
+procedure PureCases;
+var
+  Rows: TArray<TRoutineMetric>;
+  R   : TNewFindingsResult;
+begin
+  Check('path: setting wins', NewFindingsBaselinePath(' C:\b\x.json ', 'C:\p\a.dproj') = 'C:\b\x.json');
+  Check('path: default under _D-RAG', SameText(NewFindingsBaselinePath('', 'C:\p\a.dproj'), 'C:\p\_D-RAG\lint-baseline.json'),
+    NewFindingsBaselinePath('', 'C:\p\a.dproj'));
+  Check('path: nothing known', NewFindingsBaselinePath('', '') = '');
+  R:= FilterNewFindings('C:\no\such\baseline.json', 'C:\x.pas', [Diag(1, 'a'), Diag(2, 'b')]);
+  Check('no baseline: state', R.State = nfsNoBaseline);
+  Check('no baseline: all kept', (Length(R.Kept) = 2) and (R.Kept[0] = 0) and (R.Kept[1] = 1));
+  Check('caption applied', NewFindingsCaption(2, 9, nfsApplied) = 'Diagnostics (2 new of 9)', NewFindingsCaption(2, 9, nfsApplied));
+  Check('caption no baseline', NewFindingsCaption(9, 9, nfsNoBaseline) = 'Diagnostics (9, no baseline)');
+  Check('keep rows: display order kept, dropped rows gone', IntsText(KeepRows([3, 0, 2, 1], [1, 3])) = '3,1',
+    IntsText(KeepRows([3, 0, 2, 1], [1, 3])));
+  Check('keep rows: nothing kept', Length(KeepRows([0, 1], [])) = 0);
+
+  Rows:= [Row('U.Outer', 10, 21, 2, 18), Row('U.Outer.Inner', 15, 6, 2, 5), Row('U.Other', 40, 3, 1, 3)];
+  Check('caret: inner wins', RoutineAtLine(Rows, 17) = 1);
+  Check('caret: outer body', RoutineAtLine(Rows, 12) = 0);
+  Check('caret: last body line', RoutineAtLine(Rows, 30) = 0);
+  Check('caret: after outer', RoutineAtLine(Rows, 31) = -1);
+  Check('caret: before any', RoutineAtLine(Rows, 1) = -1);
+  Check('text', LiveMetricsText(Rows, 41) = 'U.Other: 3 lines, cyclomatic 1', LiveMetricsText(Rows, 41));
+  Check('text: no routine', LiveMetricsText(Rows, 35) = '');
+  Rows:= ParseRoutineMetrics('(loaded defaults from C:\x.json)' + sLineBreak +
+    '{"schema":"x","routines":[{"name":"A.B","line":5,"lines":4,"cyclomatic":3,"body_loc":2}]}');
+  Check('parse: stderr prefix skipped', (Length(Rows) = 1) and (Rows[0].Name = 'A.B') and (Rows[0].Line = 5) and
+    (Rows[0].Lines = 4) and (Rows[0].Cyclomatic = 3) and (Rows[0].BodyLoc = 2));
+  Check('parse: not JSON', Length(ParseRoutineMetrics('ERROR: metrics: no such index')) = 0);
+  Check('cmd line', LiveMetricsCmdLine('e.exe', 'd.sqlite', 'C:\f.pas') =
+    '"e.exe" metrics --db "d.sqlite" --level routine --in "C:\f.pas" --top 0 --json');
+end;
+
+procedure EngineCases(const AFixture, ABaseline, AMetrics, ARule: string; ALine: Integer);
+var
+  R   : TNewFindingsResult;
+  Rows: TArray<TRoutineMetric>;
+  At  : Integer;
+begin
+  R:= FilterNewFindings(ABaseline, AFixture, [Diag(ALine - 1, ARule), Diag(ALine - 1, 'zz-not-in-baseline')]);
+  Check('engine baseline: applied', R.State = nfsApplied);
+  Check('engine baseline: baselined finding dropped, other rule kept', (Length(R.Kept) = 1) and (R.Kept[0] = 1),
+    Format('kept %d row(s)', [Length(R.Kept)]));
+  R:= FilterNewFindings(ABaseline, AFixture, [Diag(ALine, ARule)]);
+  Check('engine baseline: same rule on another line text is new', Length(R.Kept) = 1);
+
+  Rows:= ParseRoutineMetrics(TFile.ReadAllText(AMetrics, TEncoding.UTF8));
+  Check('engine metrics: routine rows read', Length(Rows) >= 3, Format('%d row(s)', [Length(Rows)]));
+  At:= -1;
+  for var I:= 0 to High(Rows) do
+    if Rows[I].Name.EndsWith('Classify') then At:= I;
+  Check('engine metrics: Classify has cyclomatic > 1', (At >= 0) and (Rows[At].Cyclomatic > 1));
+  if At >= 0 then
+    Check('engine metrics: caret in Classify body names it',
+      LiveMetricsText(Rows, Rows[At].Line + 1).Contains('Classify'), LiveMetricsText(Rows, Rows[At].Line + 1));
+  At:= -1;
+  for var I:= 0 to High(Rows) do
+    if Rows[I].Name.EndsWith('Inner') then At:= I;
+  Check('engine metrics: caret in Inner picks Inner, not Outer',
+    (At >= 0) and (RoutineAtLine(Rows, Rows[At].Line) = At));
+end;
+
+begin
+  GPass:= 0;
+  GFail:= 0;
+  try
+    PureCases;
+    if ParamCount >= 5 then EngineCases(ParamStr(1), ParamStr(2), ParamStr(3), ParamStr(4), StrToInt(ParamStr(5)))
+    else Check('engine inputs passed', False, 'usage: PlugPanelTests <fixture> <baseline> <metrics> <rule> <line>');
+  except
+    on E: Exception do Check('no exception', False, E.ClassName + ': ' + E.Message);
+  end;
+  Writeln(Format('%d passed, %d failed', [GPass, GFail]));
+  if GFail > 0 then ExitCode:= 1;
+end.

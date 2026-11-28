@@ -162,6 +162,9 @@ uses
     DragLint.Plugin.StatusBar
   , { EnqueueReindexThenRelint: Rescan this unit }
     DragLint.Plugin.SaveNotifier
+  , { 1.57 G-55 'new only' filter / G-54 live routine metrics }
+    DragLint.Plugin.NewFindings
+  , DragLint.Plugin.LiveMetrics
   , { CYCLE_FIX_TIMEOUT_MS: the one time limit of every IDE cycle-fix run }
     DragLint.Plugin.CycleFix // dl:unit DragLint.Plugin.CycleFix accepted -- CYCLE_FIX_TIMEOUT_MS is the one plugin cycle-fix time limit (controller ruling, E18 T15b fix round 1); a second copy here is what let it drift to 10 min
   ;
@@ -219,6 +222,15 @@ type
       { The last fix result for FActionNoteFile, shown on the Diagnostics root row. }
       FActionNote     : string      ;
       FActionNoteFile : string      ;
+      { 1.57 G-55: show only the findings the saved lint baseline does not hold }
+      FNewOnly        : TCheckBox   ;
+      FDiagCaption    : string      ; { the Diagnostics root caption BuildTree chose, before any action note }
+      { 1.57 G-54: length and cyclomatic of the routine under the caret, from the index }
+      FLblMetrics     : TLabel      ;
+      FMetricsLine    : Integer     ; { the caret line FLblMetrics answers for }
+      FMetricsExe     : string      ;
+      FMetricsDb      : string      ;
+      procedure ShowLiveMetrics(ALine: Integer);
       procedure BtnRefreshClick(Sender: TObject);
       procedure BtnDiagClick   (Sender: TObject);
       procedure FormActivate   (Sender: TObject);
@@ -639,6 +651,18 @@ begin
   FRegex.Caption:= 'regex';
   FRegex.OnClick:= SearchChanged;
 
+  { 1.57 G-55: docks left of 'regex'. The filter reads <project>\_D-RAG\lint-baseline.json
+    (written by lint-all --write-baseline) and keeps what TBaseline.Filter keeps. }
+  FNewOnly:= TCheckBox.Create(PanelSearch);
+  FNewOnly.Parent  := PanelSearch;
+  FNewOnly.Align   := alRight;
+  FNewOnly.Width   := 76;
+  FNewOnly.Caption := 'new only';
+  FNewOnly.Hint    := 'Show only the findings that are not in <project>\_D-RAG\' + NEW_FINDINGS_BASELINE_FILE +
+    ' (write it with: drag-lint lint-all --write-baseline <that file>)';
+  FNewOnly.ShowHint:= True;
+  FNewOnly.OnClick := SearchChanged;
+
   LblFilter:= TLabel.Create(PanelSearch);
   LblFilter.Parent := PanelSearch;
   LblFilter.Align  := alLeft;
@@ -650,6 +674,13 @@ begin
   FSearch.Align   := alClient;
   FSearch.TextHint:= 'type to filter (substring, or regex)';
   FSearch.OnChange:= SearchChanged;
+
+  { 1.57 G-54: one line under the tree, the routine the caret is in (SelectDiagnosticForLine drives it) }
+  FLblMetrics:= TLabel.Create(Self);
+  FLblMetrics.Parent := Self;
+  FLblMetrics.Align  := alBottom;
+  FLblMetrics.Caption:= '';
+  FLblMetrics.EllipsisPosition:= epEndEllipsis;
 
   { tree view }
   FTree:= TTreeView.Create(Self);
@@ -798,6 +829,8 @@ begin
   FDiags:= Cache.GetForFile(AFilePath);
   ExePath:= ResolveExePath;
   DbPath := ResolveDbForOpenFile(AFilePath); { explicit: do not depend on the mirror being set first }
+  FMetricsExe:= ExePath;
+  FMetricsDb := DbPath;
   StructureCache.TryGetSymbols(AFilePath, FSyms);
   var Me: TObject:= Self;
   StructureCache.RefreshSymbolsAsync(AFilePath, ExePath, DbPath,
@@ -860,6 +893,16 @@ begin
       clipboard copies use too, so the paste always matches the screen (it
       did not until 2026-10-13: Copy All walked the raw cache order). }
     DiagOrder:= DiagDisplayOrder(FDiags);
+    { 1.57 G-55: 'new only' drops the rows the saved baseline holds; FDiags stays whole (DiagIndex
+      still indexes it), only the shown permutation shrinks. }
+    if FNewOnly.Checked then
+    begin
+      var NewRows: TNewFindingsResult:= FilterNewFindings(NewFindingsBaselinePath('', GetActiveProjectFilePath),
+        FCurrentFile, FDiags);
+      DiagOrder:= KeepRows(DiagOrder, NewRows.Kept);
+      FDiagCaption:= NewFindingsCaption(Length(DiagOrder), Length(FDiags), NewRows.State);
+    end
+    else FDiagCaption:= Format('Diagnostics (%d)', [Length(FDiags)]);
 
     { --- Severity icons on the message rows (2026-08-25) ---
       The owner's reference surface is VS Code's PROBLEMS tab, where every row
@@ -881,7 +924,7 @@ begin
     Imgs   := StructureGlyphImages(GlyphPx);
     FTree.Images:= Imgs;
 
-    RootDiag:= FTree.Items.Add(nil, Format('Diagnostics (%d)', [Length(FDiags)])
+    RootDiag:= FTree.Items.Add(nil, FDiagCaption
       + (if (FActionNote <> '') and SameText(FActionNoteFile, FCurrentFile) then '  --  ' + FActionNote else ''));
     RootDiag.Data:= nil;
     SetNodeGlyph(RootDiag, KindGlyphIndex(kgFolder));
@@ -1002,6 +1045,7 @@ var
   Row  : Integer;
 begin
   Result:= False;
+  ShowLiveMetrics(ALine); { 1.57 G-54: the caret line also picks the routine row }
   if (FTree = nil) or (FRootDiag = nil) or (ALine <= 0) then Exit;
 
   N:= FRootDiag.getFirstChild;
@@ -1024,6 +1068,25 @@ begin
   N.MakeVisible;
   FTree.Select(N); { a plain Select replaces any multi-row selection }
   Result:= True;
+end;
+
+{ 1.57 G-54: the routine under the caret, from the index (metrics --level routine, one engine run per
+  file and index state, cached in LiveMetrics). A fetch that answers later repaints only a panel that is
+  still alive and still on that file; the closure holds no reference that outlives the form. }
+procedure TDragLintStructureForm.ShowLiveMetrics(ALine: Integer);
+var
+  Rows: TArray<TRoutineMetric>;
+begin
+  FMetricsLine:= ALine;
+  if FLblMetrics = nil then Exit;
+  var Me: TDragLintStructureForm:= Self;
+  LiveMetricsFor(FMetricsExe, FMetricsDb, FCurrentFile, Rows,
+    procedure(const pFilePath: string)
+    begin
+      if (GLiveStructureForms = nil) or not GLiveStructureForms.Contains(Me) then Exit;
+      if SameText(pFilePath, Me.FCurrentFile) then Me.ShowLiveMetrics(Me.FMetricsLine);
+    end);
+  FLblMetrics.Caption:= LiveMetricsText(Rows, ALine);
 end;
 
 procedure TDragLintStructureForm.ScrollToDiagnostics;
@@ -1572,7 +1635,7 @@ begin
   FActionNote    := FormatDateTime('hh:nn', Now) + ' ' + ANote;
   FActionNoteFile:= AFile;
   if (FRootDiag <> nil) and SameText(AFile, FCurrentFile) then
-    FRootDiag.Text:= Format('Diagnostics (%d)', [Length(FDiags)]) + '  --  ' + FActionNote;
+    FRootDiag.Text:= FDiagCaption + '  --  ' + FActionNote;
 end;
 
 { Put a fix result on every live panel showing AFile -- the panel the user is

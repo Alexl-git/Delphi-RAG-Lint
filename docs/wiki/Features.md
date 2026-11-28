@@ -231,6 +231,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Lock order inversion rule](v156-lock-order-rule) | `lint-all` |  |
 | [member-could-be-private lint rule (lane ATLB)](v152-atlb-rules) | `lint-all` |  |
 | [Memory and string-pointer lint rules (PChar, raw memory, leaks, byte counts)](memory-string-pointer-rules) | `lint-all` |  |
+| [New findings only (Structure form)](Structure-New-Only) | drag-lint > Show Structure |  |
 | [Object-model lint rules (Equals/hash, events, GUIDs, exports)](object-model-rules) | `lint-all` |  |
 | [Opaque to analysis (lint rule)](opaque-to-analysis) | `lint-all` |  |
 | [Parameter type too wide (lint rule)](parameter-type-too-wide) | `lint-all` |  |
@@ -445,6 +446,7 @@ The RAD Studio plugin, the language server, MCP and workspaces.
 | [ide-release](ide-release) | `ide-release` |  |
 | [init: one command from a project to a wired AI client](init-verb) | `init` |  |
 | [Installation](Installation) | `drag-lint.exe`; procedure: `docs\wiki\Installation.md` |  |
+| [Live routine metrics (Structure form)](Structure-Live-Metrics) | drag-lint > Show Structure; `metrics` |  |
 | [LSP full rule set on save](lsp-proxy-merge) | `lsp` |  |
 | [LSP protocol extensions](lsp-proxy-merge) | `lsp textDocument/documentSymbol`; `lsp textDocument/implementation`; `lsp textDocument/declaration`; `lsp textDocument/rename`; `lsp textDocument/codeLens`; `lsp textDocument/semanticTokens/full`; `lsp textDocument/inlayHint`; `lsp textDocument/prepareCallHierarchy`; `lsp callHierarchy/incomingCalls`; `lsp callHierarchy/outgoingCalls`; `lsp textDocument/prepareTypeHierarchy`; `lsp typeHierarchy/supertypes`; `lsp typeHierarchy/subtypes`; `lsp textDocument/typeDefinition`; `lsp textDocument/documentHighlight`; `lsp textDocument/foldingRange`; `lsp workspace/executeCommand`; `lsp draglint/ping` |  |
 | [LSP proxy merge](lsp-proxy-merge) | `lsp` |  |
