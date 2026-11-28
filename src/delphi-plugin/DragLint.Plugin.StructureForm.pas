@@ -163,7 +163,7 @@ uses
   , { EnqueueReindexThenRelint: Rescan this unit }
     DragLint.Plugin.SaveNotifier
   , { 1.57 G-55 'new only' filter / G-54 live routine metrics }
-    DragLint.Plugin.NewFindings
+    DragLint.Plugin.NewFindings // dl:unit DragLint.Plugin.NewFindings accepted -- the filter's routines and its one const (the baseline file name, shown in the checkbox hint) travel together
   , DragLint.Plugin.LiveMetrics
   , { CYCLE_FIX_TIMEOUT_MS: the one time limit of every IDE cycle-fix run }
     DragLint.Plugin.CycleFix // dl:unit DragLint.Plugin.CycleFix accepted -- CYCLE_FIX_TIMEOUT_MS is the one plugin cycle-fix time limit (controller ruling, E18 T15b fix round 1); a second copy here is what let it drift to 10 min
