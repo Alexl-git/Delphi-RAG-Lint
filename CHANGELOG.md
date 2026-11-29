@@ -3,6 +3,10 @@
 All notable changes to Delphi-RAG-Lint. This project is **alpha -- expect
 breaking changes** until v2.0.
 
+## v1.59.0-alpha -- unreleased
+
+- LINT (ASKFP): `unit-missing-from-uses` no longer reports a member call whose receiver is longer than the 512 chars the parser records (the 13th link of a long `.Replace(..)` chain in `DRagLint.Charts.Ask.pas` read as "'Replace' is declared in unit IBX.IBServices"): the checker also judges "after a dot" from the source text, across line breaks, a `..` range excepted. Lint-only; no extractor change, no re-parse. Guard `run_unit_missing_long_receiver.ps1`.
+
 ## v1.58.0-alpha -- 2026-11-29
 
 - ENGINE (LENG): engine copies are whole-folder copies with a companion-DLL check (`Assert-EngineCompanions`), no Windows error popups in the test helpers, the battery stages the exe built in the worktree, and `stage-engine` refreshes `drag-lint-config.exe` from its build folder. New guard `run_engine_companion_dlls_guard.ps1`.

@@ -19,7 +19,8 @@ unit DRagLint.Lint.MissingUses;
   unit-level declaration of a unit the text does not use (the resolver honours
   the uses list, so that means the index is older than the text; any other
   binding keeps the site out); it has no receiver
-  (a member after a dot is never a candidate); the source still holds the name
+  (a member after a dot is never a candidate -- judged from the source text too,
+  since the index records no receiver past 512 chars); the source still holds the name
   at the indexed position (a stale index answers nothing); no declaration of
   that name exists in this file (locals, fields, generic parameters...); no
   unit-level interface declaration of it lives in this unit, in System/SysInit
@@ -380,6 +381,32 @@ begin
     SameText(Copy(ALines[ALine - 1], ACol, Length(AName)), AName);
 end;
 
+{ True when the first non-blank character before (ALine, ACol) -- across line
+  breaks, past an `&` escape -- is a single dot: the name is a member after a receiver.
+  The index cannot say so for every site: the parser records no receiver text
+  past RECEIVER_TEXT_MAX (T-11), so the 13th link of a long `.Replace(..)` chain
+  carries ReceiverText = '' exactly like a bare name
+  (INBOX-lint-unit-missing-from-uses-chained-replace). }
+function AfterDot(const ALines: TArray<string>; ALine, ACol: Integer): Boolean;
+begin
+  Result:= False;
+  var Ln: Integer:= ALine;
+  var C: Integer:= ACol - 1;
+  if InRange(Ln, 1, Length(ALines)) and (C >= 1) and (C <= Length(ALines[Ln - 1])) and
+    (ALines[Ln - 1][C] = '&') then
+    Dec(C);
+  while InRange(Ln, 1, Length(ALines)) do
+  begin
+    var S: string:= ALines[Ln - 1];
+    if C > Length(S) then C:= Length(S);
+    while (C >= 1) and CharInSet(S[C], [' ', #9]) do
+      Dec(C);
+    if C >= 1 then { .. is a range, not a member access }
+      Exit((S[C] = '.') and not ((C > 1) and (S[C - 1] = '.')));
+    Dec(Ln);
+    if Ln >= 1 then C:= Length(ALines[Ln - 1]);
+  end;
+end;
 class function TMissingUsesChecker.CyclePath(const AStore: ISymbolStore; AFromFid: Int64;
   const AFromUnit, AToUnit: string; AInterfaceOnly: Boolean): string;
 var
@@ -450,7 +477,7 @@ begin
   end;
 end;
 
-class function TMissingUsesChecker.Analyze(const AFile: string;  // dl:ok cyclomatic-complexity@2513 -- REVIEWED 2026-10-29: the body is the rule's ordered list of precision guards, one Continue each; splitting it scatters the contract the unit header states
+class function TMissingUsesChecker.Analyze(const AFile: string;  // dl:ok cyclomatic-complexity@b730 -- REVIEWED 2026-11-29 (39 with the AfterDot guard): the body is the rule's ordered list of precision guards, one Continue each; splitting it scatters the contract the unit header states
   const AFileStore: ISymbolStore; AFileId: Int64;
   const ALookup: TArray<ISymbolStore>; AMemo: TMissingUsesMemo): TArray<TMissingUsesFinding>;
 var
@@ -753,6 +780,7 @@ begin
       if OwnNames.ContainsKey(LowerCase(N)) or IsUsed(N) then Continue;
       if (R.SymbolId > 0) and BindingExplains(R.SymbolId) then Continue;
       if not NameAt(Lines, R.StartLine, R.StartCol, N) then Continue; { stale index: say nothing }
+      if AfterDot(Lines, R.StartLine, R.StartCol) then Continue; { a member whose receiver the index did not record }
       var Info: TNameInfo:= InfoOf(N);
       if Info.InScope or (Length(Info.Candidates) = 0) then Continue;
       { An unindexed used unit -- or no System at all, i.e. no platform library --
