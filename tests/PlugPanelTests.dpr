@@ -89,6 +89,9 @@ begin
   Check('parse: stderr prefix skipped', (Length(Rows) = 1) and (Rows[0].Name = 'A.B') and (Rows[0].Line = 5) and
     (Rows[0].Lines = 4) and (Rows[0].Cyclomatic = 3) and (Rows[0].BodyLoc = 2));
   Check('parse: not JSON', Length(ParseRoutineMetrics('ERROR: metrics: no such index')) = 0);
+  Rows:= ParseRoutineMetrics('(note {not the document})' + sLineBreak +
+    '{"schema":"x","routines":[{"name":"C.D","line":9,"lines":2,"cyclomatic":1,"body_loc":1}]}');
+  Check('parse: brace inside a stderr note skipped', (Length(Rows) = 1) and (Rows[0].Name = 'C.D'));
   Check('cmd line', LiveMetricsCmdLine('e.exe', 'd.sqlite', 'C:\f.pas') =
     '"e.exe" metrics --db "d.sqlite" --level routine --in "C:\f.pas" --top 0 --json');
 end;
