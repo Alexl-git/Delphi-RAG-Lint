@@ -24850,21 +24850,34 @@ var
   DcuDir       : string                                    ;
   TmpRoot      : string                                    ;
   IncPath      : string                                    ;
+  UnitFull     : string                                    ;
+  ProjFull     : string                                    ;
+  ShadowFull   : string                                    ;
 begin
+  { v159 USESFIX: every path is made ABSOLUTE first. dcc runs after `cd /d <CfgDir>`, so a
+    relative --project (uses-fix Orders.pas --project Shop.dproj, run from the project folder)
+    resolved its search folders against CfgDir: the project folder never reached -U, and the
+    shadow copy could not see its sibling units -- "F2613 Unit 'AppMain' not found" on a
+    move that builds. The baseline compiled the real file, whose own folder dcc searches, so
+    every move read as a NEW error. Expanded against the caller's cwd, before any cd; the lazy
+    if-expression matters: GetFullPath('') raises. }
+  UnitFull  := if AUnitPath <> '' then TPath.GetFullPath(AUnitPath) else '';
+  ProjFull  := if AProject  <> '' then TPath.GetFullPath(AProject ) else '';
+  ShadowFull:= if AShadow   <> '' then TPath.GetFullPath(AShadow  ) else '';
   { Platform FIRST: ResolveCompilePaths needs PlatDir. }
   Plat:= LowerCase(APlatform);
   if (Plat <> 'win32') and (Plat <> 'win64') then Plat:= 'win64';
   DccExe  := IfThen(Plat = 'win32', 'dcc32'  , 'dcc64'  );
   PlatDir := IfThen(Plat = 'win32', 'Win32'  , 'Win64'  );
   WrongDir:= IfThen(Plat = 'win32', '\win64\', '\win32\');
-  TargetBase:= ExtractFileName(AUnitPath);
+  TargetBase:= ExtractFileName(UnitFull);
   Resolver:= DRagLint.Project.Resolver.TProjectResolver.Create;
   try
     { COMPILE paths, not INDEX paths. Resolve() adds the Browsing Path and both
       platforms -- right for indexing, and the reason dcc was rebuilding
       Spring4D from source (Source at -U position 8, its DCUs at 110). }
-    if AProject <> '' then Folders:= Resolver.ResolveCompilePaths(AProject, PlatDir)
-    else Folders:= Resolver.ResolveLibraryPaths;
+    Folders:= if ProjFull <> '' then Resolver.ResolveCompilePaths(ProjFull, PlatDir)
+      else Resolver.ResolveLibraryPaths;
   finally
     Resolver.Free;
   end;
@@ -24874,10 +24887,10 @@ begin
     rebuild of every one). So use the shadow copy when it is actually there, and
     otherwise compile the unit where it really lives. The shadow stays FIRST on
     -U either way, which is what makes the edited unit override for dependents. }
-  CompileTarget:= AUnitPath;
-  if AShadow <> '' then
+  CompileTarget:= UnitFull;
+  if ShadowFull <> '' then
   begin
-    var Staged: string:= TPath.Combine(AShadow, TargetBase);
+    var Staged: string:= TPath.Combine(ShadowFull, TargetBase);
     if TFile.Exists(Staged) then CompileTarget:= Staged;
   end;
 
@@ -24889,7 +24902,7 @@ begin
   LibRelease:= TPath.Combine(BdsDir, 'lib\' + PlatDir + '\release');
 
   UPath:= '';
-  if AShadow <> '' then UPath:= AShadow;
+  if ShadowFull <> '' then UPath:= ShadowFull;
 
   if TDirectory.Exists(LibRelease) then
     if UPath = '' then UPath:= LibRelease else UPath:= UPath + ';' + LibRelease;
@@ -24901,7 +24914,7 @@ begin
     run_lint_tree_compile_shadow.ps1 case 2 proves by building a stale .dcu
     first. The shared -NU cache goes on too, so 207 per-dependent invocations
     stop discarding the DCUs each other just built. }
-  var ProjDcu: string:= ProjectDcuOutputDir(AProject, PlatDir, 'Debug');
+  var ProjDcu: string:= ProjectDcuOutputDir(ProjFull, PlatDir, 'Debug');
   if ProjDcu <> '' then
     if UPath = '' then UPath:= ProjDcu else UPath:= UPath + ';' + ProjDcu;
 
@@ -24976,7 +24989,7 @@ begin
   finally
     Keep.Free;
   end;
-  Namespaces:= ReadDccNamespaces(AProject);
+  Namespaces:= ReadDccNamespaces(ProjFull);
 
   TmpRoot:= TPath.Combine(TPath.GetTempPath, 'draglint_checkunit');
   CfgDir:= TPath.Combine(TmpRoot, 'cfg');
