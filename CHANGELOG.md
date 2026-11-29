@@ -3,7 +3,7 @@
 All notable changes to Delphi-RAG-Lint. This project is **alpha -- expect
 breaking changes** until v2.0.
 
-## v1.57.0-alpha -- unreleased
+## v1.57.0-alpha -- 2026-11-29
 
 - INDEX (NITS-X): `call_literal_args` gains `lit_kind` `'ident'` for an identifier argument the file does not declare, and a literal's value is decoded part by part. This is the 1.57 extractor bump (`DRAGLINT_EXTRACTOR_VERSION` 1.56.0 -> 1.57.0): every index re-parses once.
 - IDE (PLUG, G-55): the Structure form gains a "new only" filter.
