@@ -3,7 +3,7 @@
 All notable changes to Delphi-RAG-Lint. This project is **alpha -- expect
 breaking changes** until v2.0.
 
-## v1.58.0-alpha -- TBD
+## v1.58.0-alpha -- 2026-11-29
 
 - ENGINE (LENG): engine copies are whole-folder copies with a companion-DLL check (`Assert-EngineCompanions`), no Windows error popups in the test helpers, the battery stages the exe built in the worktree, and `stage-engine` refreshes `drag-lint-config.exe` from its build folder. New guard `run_engine_companion_dlls_guard.ps1`.
 - IDE (NITS, REV-157 nits 2-6, 8): `dl:ok` / census marker fixes in SearchForm, ProcRun and DfmWritePlan; LiveMetrics `WaitForSingleObject` result checked and `JsonDocStart` used; Core.Model 1.57 history entry.
