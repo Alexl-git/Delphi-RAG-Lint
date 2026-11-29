@@ -32,15 +32,15 @@ $baseline = Join-Path $Scratch 'lint-baseline.json'
 $metrics = Join-Path $Scratch 'metrics.json'
 
 $ErrorActionPreference = 'Continue'
-& $Exe index $src --db $db 2>&1 | Out-Null
+& { $ErrorActionPreference = 'Continue'; & $Exe index $src --db $db 2>&1 | ForEach-Object { "$_" } } | Out-Null
 if ($LASTEXITCODE -ne 0) { Write-Host "FATAL: index exit $LASTEXITCODE" -ForegroundColor Red; exit 2 }
-& $Exe lint $fixture --db $db --write-baseline $baseline 2>&1 | Out-Null
-$lintJson = (& $Exe lint $fixture --db $db --json 2>$null) | Out-String
-$metricsOut = (& $Exe metrics --db $db --level routine --in $fixture --top 0 --json 2>$null) | Out-String
+& { $ErrorActionPreference = 'Continue'; & $Exe lint $fixture --db $db --write-baseline $baseline 2>&1 | ForEach-Object { "$_" } } | Out-Null
+$lintJson = (& { $ErrorActionPreference = 'Continue'; & $Exe lint $fixture --db $db --json 2>$null }) | Out-String
+$metricsOut = (& { $ErrorActionPreference = 'Continue'; & $Exe metrics --db $db --level routine --in $fixture --top 0 --json 2>$null }) | Out-String
 $ErrorActionPreference = 'Stop'
 [IO.File]::WriteAllText($metrics, $metricsOut, (New-Object Text.UTF8Encoding($false)))
 if (-not [IO.File]::Exists($baseline)) { Write-Host 'FATAL: the engine wrote no baseline' -ForegroundColor Red; exit 2 }
-$findings = @($lintJson | ConvertFrom-Json) | ForEach-Object { $_ }
+$findings = @($lintJson | ConvertFrom-Json | ForEach-Object { $_ })
 $first = $findings | Where-Object { $_.rule -ne 'unused-public-symbol' } | Select-Object -First 1
 if (-not $first) { Write-Host 'FATAL: the fixture produced no line finding' -ForegroundColor Red; exit 2 }
 Write-Host ("engine: first finding {0} at line {1}; baseline {2}" -f $first.rule, $first.start_line, $baseline)
@@ -59,6 +59,7 @@ $lines = @(
 [IO.File]::WriteAllText($bat, (($lines -join "`r`n") + "`r`n"), [Text.Encoding]::ASCII)
 $buildLog = Join-Path $Scratch 'build.log'
 $p = Start-Process cmd.exe -ArgumentList '/c', "`"$bat`"" -RedirectStandardOutput $buildLog -RedirectStandardError "$buildLog.err" -NoNewWindow -PassThru
+$null = $p.Handle
 try { $p.PriorityClass = 'BelowNormal' } catch { }
 $p.WaitForExit()
 $buildOut = [IO.File]::ReadAllText($buildLog)
@@ -77,7 +78,7 @@ if (-not $built) {
 }
 $testExe = Join-Path $Scratch 'PlugPanelTests.exe'
 $ErrorActionPreference = 'Continue'
-$out = (& $testExe $fixture $baseline $metrics $first.rule $first.start_line 2>&1 | ForEach-Object { "$_" }) | Out-String
+$out = (& { $ErrorActionPreference = 'Continue'; & $testExe $fixture $baseline $metrics $first.rule $first.start_line 2>&1 | ForEach-Object { "$_" } }) | Out-String
 $rc = $LASTEXITCODE
 $ErrorActionPreference = 'Stop'
 Write-Host $out.TrimEnd()
