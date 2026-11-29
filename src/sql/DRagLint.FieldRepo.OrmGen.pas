@@ -196,10 +196,12 @@ type
     FKeptEdited: TArray<string>;
     FChangedRegions: TArray<string>;
     { v158 ORMGEN S1: the names the text gets for the template parameters Obj / Source / Dest
-      (index = TOrmParam); see SetParamNames and ApplyParamNames }
-    FParamNames: array [0 .. 2] of string;
+      and the _SERVER fields QRYLoad / QRYSave / CmdNextID; see UseParamNamesOf and ApplyParamNames }
+    FParamNames: array [0 .. 5] of string;
     { the v2 names for a fresh unit; the legacy name where a column of the v2 name would be hidden }
     procedure UseFreshParamNames;
+    { the v2 _SERVER field names (FQryLoad / FQrySave / FCmdNextID); a fresh _SERVER unit only }
+    procedure UseFreshFieldNames;
     { the names the unit's own method headers declare, the legacy name where the text has none }
     procedure UseParamNamesOf(const pText: string);
     { renames the legacy template parameter names in pCode to FParamNames, whole words only }
@@ -1544,6 +1546,7 @@ begin
   TableId:= TableName0.Replace('$', '_');
   LoadTable(TableName0);
   UseFreshParamNames;
+  UseFreshFieldNames;
   GenName:= FGenName;
 
   SectionCode:= TStringList.Create;
@@ -3588,21 +3591,38 @@ begin
 end;
 
 const
-  { v158 ORMGEN S1: the template parameter names the region generators write (TableTools), the v2
-    names of a fresh unit, and the method headers update-orm reads the unit's own name from }
-  LEGACY_PARAM_NAMES: array [0 .. 2] of string = ('Obj', 'Source', 'Dest');
-  FRESH_PARAM_NAMES: array [0 .. 2] of string = ('pObj', 'pSource', 'pDest');
-  PARAM_HEADER_PATTERNS: array [0 .. 2] of string = (
+  { v158 ORMGEN S1 / S2: the template parameter names (0..2) and _SERVER field names (3..5) the region
+    generators write (TableTools), the v2 names of a fresh unit, and the declarations update-orm reads
+    the unit's own name from. A field is renamed case-insensitively (the templates spell it qryLoad
+    once); a parameter case-sensitively (an upper-case column such as SOURCE is not the parameter). }
+  LEGACY_PARAM_NAMES: array [0 .. 5] of string = ('Obj', 'Source', 'Dest', 'QRYLoad', 'QRYSave', 'CmdNextID');
+  FRESH_PARAM_NAMES: array [0 .. 5] of string = ('pObj', 'pSource', 'pDest', 'FQryLoad', 'FQrySave', 'FCmdNextID');
+  PARAM_HEADER_PATTERNS: array [0 .. 5] of string = (
     '(?i)\bTDataService_\w+\.\w+\(\s*const\s+(\w+)\s*:\s*Imc\w+\s*\)',
     '(?i)\bTmc\w+\.Assign\(\s*(\w+)\s*:\s*TPersistent\s*\)',
-    '(?i)\bTmc\w+\.AssignTo\(\s*(\w+)\s*:\s*TPersistent\s*\)');
+    '(?i)\bTmc\w+\.AssignTo\(\s*(\w+)\s*:\s*TPersistent\s*\)',
+    '(?im)^\s*(F?QRYLoad)\s*:\s*TFDQuery\b',
+    '(?im)^\s*(F?QRYSave)\s*:\s*TFDCommand\b',
+    '(?im)^\s*(F?CmdNextID)\s*:\s*TFDCommand\b');
+  FIRST_FIELD_NAME = 3;
 
 procedure TOrmGenerator.UseFreshParamNames;
 var
   I: Integer;
 begin
   for I:= Low(FParamNames) to High(FParamNames) do
-    FParamNames[I]:= if HasColumn(FRESH_PARAM_NAMES[I]) then LEGACY_PARAM_NAMES[I] else FRESH_PARAM_NAMES[I];
+    if I >= FIRST_FIELD_NAME then
+      FParamNames[I]:= LEGACY_PARAM_NAMES[I]
+    else
+      FParamNames[I]:= if HasColumn(FRESH_PARAM_NAMES[I]) then LEGACY_PARAM_NAMES[I] else FRESH_PARAM_NAMES[I];
+end;
+
+procedure TOrmGenerator.UseFreshFieldNames;
+var
+  I: Integer;
+begin
+  for I:= FIRST_FIELD_NAME to High(FParamNames) do
+    FParamNames[I]:= FRESH_PARAM_NAMES[I];
 end;
 
 procedure TOrmGenerator.UseParamNamesOf(const pText: string);
@@ -3620,11 +3640,15 @@ end;
 procedure TOrmGenerator.ApplyParamNames(pCode: TStrings);
 var
   I, L: Integer;
+  Options: TRegExOptions;
 begin
   for I:= Low(FParamNames) to High(FParamNames) do
-    if (FParamNames[I] <> '') and (FParamNames[I] <> LEGACY_PARAM_NAMES[I]) then
+    if (FParamNames[I] <> '') and not SameText(FParamNames[I], LEGACY_PARAM_NAMES[I]) then
+    begin
+      Options:= if I >= FIRST_FIELD_NAME then [roIgnoreCase] else [];
       for L:= 0 to pCode.Count - 1 do
-        pCode[L]:= TRegEx.Replace(pCode[L], '(?<![.\w])' + LEGACY_PARAM_NAMES[I] + '\b', FParamNames[I]);
+        pCode[L]:= TRegEx.Replace(pCode[L], '(?<![.\w])' + LEGACY_PARAM_NAMES[I] + '\b', FParamNames[I], Options);
+    end;
 end;
 
 function TOrmGenerator.UpdateRegions(const pText, pTableName: string; pIsInterface: Boolean;

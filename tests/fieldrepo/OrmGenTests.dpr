@@ -1162,8 +1162,9 @@ end;
   ORM3 units have; update-orm and upgrade-orm-headers keep those names }
 function WithLegacyNames(const pText: string): string;
 const
-  NAMES: array [0 .. 4] of array [0 .. 1] of string = (('pObj', 'Obj'), ('pSource', 'Source'), ('pDest', 'Dest'),
-    ('pValue', 'IValue'), ('pThreadStorage', 'ThreadStorage'));
+  NAMES: array [0 .. 8] of array [0 .. 1] of string = (('pObj', 'Obj'), ('pSource', 'Source'), ('pDest', 'Dest'),
+    ('pValue', 'IValue'), ('pThreadStorage', 'ThreadStorage'), ('FQryLoad.RecordCount', 'qryLoad.RecordCount'),
+    ('FQryLoad', 'QRYLoad'), ('FQrySave', 'QRYSave'), ('FCmdNextID', 'CmdNextID'));
 var
   Lines: TStringList;
   I: Integer;
@@ -1303,6 +1304,40 @@ begin
   end;
 end;
 
+{ v158 ORMGEN S2: the _SERVER fields are FQryLoad / FQrySave / FCmdNextID in a fresh unit; update-orm
+  keeps the names the unit declares; the client's pipe command cmdNextID is not the field }
+procedure TestV2Fields(pRepo: TFDConnection);
+var
+  Gen: TOrmGenerator;
+  PasLines: TStringList;
+  UnitText: string;
+  RegionCount: Integer;
+begin
+  Gen := TOrmGenerator.Create(pRepo);
+  PasLines := TStringList.Create;
+  try
+    Gen.GenerateNewServerObject('ORDERS', PasLines);
+    UnitText := PasLines.Text;
+    Check('F1 fresh _SERVER: FQryLoad / FQrySave / FCmdNextID, no old field name left',
+      TRegEx.IsMatch(UnitText, '(?m)^\s*FQryLoad\s*:\s*TFDQuery;') and TRegEx.IsMatch(UnitText, '(?m)^\s*FQrySave\s*:\s*TFDCommand;') and
+      TRegEx.IsMatch(UnitText, '(?m)^\s*FCmdNextID\s*:\s*TFDCommand;') and
+      not TRegEx.IsMatch(UnitText, '(?i)(?<![.\w])(QRYLoad|QRYSave|CmdNextID)\b'), UnitText);
+    PasLines.Clear;
+    Gen.GenerateNewClientObject('ORDERS', PasLines);
+    Check('F2 fresh _CLIENT: the pipe command cmdNextID is kept', PasLines.Text.Contains('ExecuteCommand(cmdNextID,') and
+      not PasLines.Text.Contains('FCmdNextID'), PasLines.Text);
+    UnitText := Gen.UpdateRegions('    QRYLoad       : TFDQuery;'#13#10 + Region('8A', ''), 'ORDERS', False, RegionCount);
+    Check('F3 update-orm, legacy field: region 8A keeps QRYLoad', RegionBody(UnitText, '8A').Contains('QRYLoad.SQL.Add(') and
+      not RegionBody(UnitText, '8A').Contains('FQryLoad'), UnitText);
+    UnitText := Gen.UpdateRegions('    FQryLoad: TFDQuery;'#13#10 + Region('8A', ''), 'ORDERS', False, RegionCount);
+    Check('F4 update-orm, v2 field: region 8A uses FQryLoad', RegionBody(UnitText, '8A').Contains('FQryLoad.SQL.Add(') and
+      not TRegEx.IsMatch(RegionBody(UnitText, '8A'), '(?i)(?<![.\w])QRYLoad\b'), UnitText);
+  finally
+    PasLines.Free;
+    Gen.Free;
+  end;
+end;
+
 var
   vRepo: TFDConnection;
 begin
@@ -1322,6 +1357,7 @@ begin
     try
       TestLoadAndSections(vRepo);
       TestV2Names(vRepo);
+      TestV2Fields(vRepo);
       TestBytesOutsideRegions(vRepo);
       TestHeaderUpgrade(vRepo, TPath.Combine(GDir, 'fixture.dlrepo'));
       TestAssignUpgrade(TPath.Combine(GDir, 'fixture.dlrepo'));
