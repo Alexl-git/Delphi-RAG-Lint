@@ -24858,8 +24858,8 @@ begin
     { COMPILE paths, not INDEX paths. Resolve() adds the Browsing Path and both
       platforms -- right for indexing, and the reason dcc was rebuilding
       Spring4D from source (Source at -U position 8, its DCUs at 110). }
-    if ProjFull <> '' then Folders:= Resolver.ResolveCompilePaths(ProjFull, PlatDir)
-    else Folders:= Resolver.ResolveLibraryPaths;
+    Folders:= if ProjFull <> '' then Resolver.ResolveCompilePaths(ProjFull, PlatDir)
+      else Resolver.ResolveLibraryPaths;
   finally
     Resolver.Free;
   end;
