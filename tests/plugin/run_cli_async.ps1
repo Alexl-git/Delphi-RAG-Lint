@@ -73,6 +73,15 @@ if ($out -notmatch '(\d+) passed, 0 failed') {
   # A run that printed nothing would otherwise sail through on exit 0.
   Write-Host 'FAIL: no pass/fail summary in output' -ForegroundColor Red; exit 1
 }
+# v158 RC-3: StopAllCliRuns past its budget, in its own process (a stop is for good).
+$out = & { $ErrorActionPreference = 'Continue'; & $exe stoptimeout 2>&1 | ForEach-Object { "$_" } } | Out-String
+$rc  = $LASTEXITCODE
+Write-Host $out.TrimEnd()
+if ($rc -ne 0) { Write-Host 'FAIL (stoptimeout)' -ForegroundColor Red; exit 1 }
+if ($out -notmatch '(\d+) passed, 0 failed') {
+  # A run that printed nothing would otherwise sail through on exit 0.
+  Write-Host 'FAIL: no pass/fail summary in output' -ForegroundColor Red; exit 1
+}
 Write-Host 'PASS' -ForegroundColor Green
 exit 0
 } finally {

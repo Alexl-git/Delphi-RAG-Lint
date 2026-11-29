@@ -293,6 +293,34 @@ begin
   end;
 end;
 
+{ v158 RC-3, its own process (a stop is for good): StopAllCliRuns past its budget.
+  It used to withdraw nothing on that path, so an answer already queued -- and the
+  one a late worker queued after the stop -- would run from an unloaded package. }
+procedure TestStopTimeout;
+var
+  Slot: TCliRunSlot; Calls: Integer; Ok: Boolean;  // dl:ok duplicate-code@5fad -- REVIEWED 2026-11-29 RC-3: mirrors TestStopAll on purpose (same two runs, a different stop budget, its own process)
+begin
+  Calls:= 0;
+  Slot:= TCliRunSlot.Create;
+  try
+    Slot.Start(ChildCmd(CHILD_SLOW_MS * 4, 'x', Marker('f1')), CLI_ASYNC_STALL_MS,  // dl:ok magic-literal@2e01 -- REVIEWED 2026-11-29 RC-3: test data (slow-child factor)
+      procedure(AExit: Integer; const AOut: string) begin Inc(Calls); end);
+    RunCliAsync(ChildCmd(CHILD_FAST_MS, 'x', Marker('f2')),
+      procedure(AExit: Integer; const AOut: string) begin Inc(Calls); end);
+    Check('F0 the fast child finished; f1 is mid-run', WaitChildDone(Marker('f2')));
+    Sleep(PUMP_QUIET_MS);   { not a pump: the fast worker queues its answer meanwhile }
+    Ok:= StopAllCliRuns(0);
+    Check('F1 positive control: a zero budget is missed', not Ok);
+    Check('F2 the answer queued before the stop is withdrawn', not CheckSynchronize(0));
+    Sleep(CLI_ASYNC_STOP_MS);   { the slow worker sees its cancel, kills the child, returns }
+    Check('F3 the late worker queued nothing after the stop', not CheckSynchronize(0));
+    Check('F4 no answer delivered', Calls = 0, IntToStr(Calls));
+    Check('F5 the slow child was killed', not FileExists(Marker('f1')));
+  finally
+    Slot.Free;
+  end;
+end;
+
 procedure RunChild;
 begin
   { child <ms> <text> <marker> }
@@ -308,11 +336,15 @@ begin
   GScratch:= TPath.Combine(TPath.GetTempPath, Format('cliasync-tests-%d', [GetCurrentProcessId]));
   TDirectory.CreateDirectory(GScratch);
   try
-    TestAsyncContract;
-    TestSupersede;
-    TestCancel;
-    TestDoneIsSafe;
-    TestStopAll;
+    if ParamStr(1) = 'stoptimeout' then TestStopTimeout
+    else
+    begin
+      TestAsyncContract;
+      TestSupersede;
+      TestCancel;
+      TestDoneIsSafe;
+      TestStopAll;
+    end;
   except
     on E: Exception do
     begin
