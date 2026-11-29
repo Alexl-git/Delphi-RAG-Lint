@@ -872,7 +872,7 @@ procedure TDfmWritePlanner.NoteRead(const pFile: string; const pBytes: TBytes);
 var
   VHash: THashSHA2;
 begin
-  VHash := THashSHA2.Create;  // dl:ok object-leak@1695 -- REVIEWED 2026-11-23 DFMWFIX: THashSHA2 is a record
+  VHash := THashSHA2.Create;  // THashSHA2 is a record (nothing to free)
   VHash.Update(pBytes);
   FReads.Add(LowerCase(pFile) + '=' + VHash.HashAsString);
 end;
