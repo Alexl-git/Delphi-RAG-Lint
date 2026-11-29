@@ -168,3 +168,6 @@ function Copy-EngineFolder {
   }
   return (Join-Path $Dest 'drag-lint.exe')
 }
+
+# LENG v158: dot-sourcing this helper switches on no-popup mode.
+[void](Set-NoErrorPopup)

@@ -82,6 +82,18 @@ try {
   Check 'newer deployed drag_lint_graph.exe NOT downgraded' ([IO.File]::ReadAllText("$dep\drag_lint_graph.exe") -eq 'OLD')
   Check 'drag-lint.exe itself staged' ([IO.File]::ReadAllText("$dep\drag-lint.exe") -eq 'NEW')
 
+  # default lookup: no -ToolsSourceDir, tool built at <repo>\src\config\Win64\<Config> (how a real build\ call runs it)
+  $fake = Join-Path $work 'fakerepo'
+  [void](New-Item -ItemType Directory -Force -Path "$fake\build", "$fake\src\cli\Win64\Debug", "$fake\src\config\Win64\Debug", "$fake\dep")
+  Copy-Item (Join-Path $Repo 'build\stage-engine.ps1') "$fake\build\"
+  [IO.File]::WriteAllText("$fake\src\cli\Win64\Debug\drag-lint.exe", 'NEW')
+  [IO.File]::WriteAllText("$fake\src\config\Win64\Debug\drag-lint-config.exe", 'CFGNEW')
+  [IO.File]::WriteAllText("$fake\dep\drag-lint.exe", 'OLD'); [IO.File]::WriteAllText("$fake\dep\drag-lint-config.exe", 'CFGOLD')
+  (Get-Item "$fake\dep\drag-lint-config.exe").LastWriteTimeUtc = (Get-Date).AddDays(-40)
+  $null = & pwsh -NoProfile -File "$fake\build\stage-engine.ps1" -FreshExe "$fake\src\cli\Win64\Debug\drag-lint.exe" -Target "$fake\dep\drag-lint.exe" 2>&1
+  Check 'stale drag-lint-config.exe refreshed from src\config\Win64\<Config> by default (no -ToolsSourceDir)' ([IO.File]::ReadAllText("$fake\dep\drag-lint-config.exe") -eq 'CFGNEW')
+  $bt = [IO.File]::ReadAllText((Join-Path $Repo 'build\build_draglint_win64.bat'))
+  Check 'build_draglint_win64.bat stages the engine through stage-engine.ps1 (tool refresh rides on it)' ($bt -match 'stage-engine\.ps1" -FreshExe "%ROOT%\\src\\cli\\Win64\\Debug\\drag-lint\.exe"')
   Write-Host '[6] static scan: engine copies are not exe-alone'
   function Find-ExeAloneCopies([string[]]$Lines) {
     $hits = @()
@@ -109,6 +121,7 @@ try {
   Check 'prepare_battery asserts companions + has -KeepDeployedExe' (($pb -match 'Assert-EngineCompanions') -and ($pb -match 'KeepDeployedExe'))
   $ds = [IO.File]::ReadAllText((Join-Path $Repo 'tests\autotest\run_docs_sync_guard.ps1'))
   Check 'run_docs_sync_guard validates -Exe companions' ($ds -match 'Test-EngineCompanions')
+  foreach ($h in 'HermeticEngine','DefaultEngineExe','FreshEngineExe','EngineCompanions') { Check "lib\$h.ps1 switches on no-popup mode" ([IO.File]::ReadAllText((Join-Path $Repo "tests\autotest\lib\$h.ps1")) -match 'Set-NoErrorPopup') }
 } finally {
   if (Test-Path -LiteralPath $work) { [IO.Directory]::Delete($work, $true) }
 }

@@ -99,10 +99,17 @@ function Try-Copy {
 # never fail the stage over a tool: a locked tool is reported and skipped).
 function Update-ToolExes {
   if ($ImageName -ine 'drag-lint.exe') { return }
-  $srcDir = if ($ToolsSourceDir) { [System.IO.Path]::GetFullPath($ToolsSourceDir) } else { Split-Path -Parent $FreshExe }
+  # Where each tool is BUILT: drag-lint-config.exe = src\config\Win64\<Config> (src\config\drag-lint-config.dproj; <Config> is the
+  # leaf of the engine's own output dir, Debug/Release). drag_lint_graph.exe has NO build in this repo (only deploy-staged.bat and the
+  # installer reference it), so it is refreshed only from -ToolsSourceDir or beside -FreshExe when someone drops a newer one there.
+  $repoRoot = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
+  $cfg = Split-Path -Leaf (Split-Path -Parent $FreshExe)
+  $srcDirs = @(); if ($ToolsSourceDir) { $srcDirs += [System.IO.Path]::GetFullPath($ToolsSourceDir) }
+  $srcDirs += (Split-Path -Parent $FreshExe), (Join-Path $repoRoot ("src\config\Win64\" + $cfg))
   $dstDir = Split-Path -Parent $Target
   foreach ($n in 'drag-lint-config.exe', 'drag_lint_graph.exe') {
-    $s = Join-Path $srcDir $n
+    $s = @($srcDirs | ForEach-Object { Join-Path $_ $n } | Where-Object { Test-Path -LiteralPath $_ } | Sort-Object { (Get-Item -LiteralPath $_).LastWriteTimeUtc } -Descending | Select-Object -First 1)[0]
+    if (-not $s) { continue }
     $d = Join-Path $dstDir $n
     if (-not (Test-Path -LiteralPath $s)) { continue }
     if ((Test-Path -LiteralPath $d) -and ((Get-Item -LiteralPath $s).LastWriteTimeUtc -le (Get-Item -LiteralPath $d).LastWriteTimeUtc)) { continue }

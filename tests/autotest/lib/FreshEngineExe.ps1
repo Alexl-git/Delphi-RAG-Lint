@@ -20,3 +20,6 @@ function Get-FreshEngineExe {
   }
   return $exe
 }
+
+# LENG v158: every engine launched from a guard that dot-sources this helper runs in no-hard-error-popup mode (a missing DLL = exit code, not a dialog).
+$dlEc = Join-Path $PSScriptRoot 'EngineCompanions.ps1'; if (Test-Path -LiteralPath $dlEc) { . $dlEc; [void](Set-NoErrorPopup) }
