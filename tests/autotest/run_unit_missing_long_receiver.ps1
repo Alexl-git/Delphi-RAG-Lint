@@ -8,6 +8,8 @@
    * NEG: `.CsPad` whose dot ends the PREVIOUS line, same long receiver -> nothing
    * positive control: a bare `CsPad(...)` in the same unit -> one finding (uCsLog)
    * positive control: `0..CsMax` (a range, not a member) -> one finding (uCsLog)
+   * positive control (REV-159 S4): a bare `CsPad` under `// Load the rows.` and under
+     `T := T; { don't } // done.` -> one finding each (a comment period is no member dot)
   Run from a NEUTRAL CWD, pwsh 7.
 #>
 param(
@@ -75,6 +77,14 @@ procedure Q;
 var A: array[0..CsMax] of Integer;
 begin
 end;
+procedure R;
+var T: string;
+begin
+  // Load the rows.
+  CsPad('c');
+  T := T; { don't } // done.
+  CsPad('d');
+end;
 end.
 '@)
 $db = Join-Path $WorkDir 'lr.sqlite'
@@ -84,7 +94,7 @@ try {
   if (-not (Test-Path $db)) { $hint = Get-ExeStartFailureHint $LASTEXITCODE; if ($hint) { Write-Host "FATAL: $hint" -ForegroundColor Red }; Write-Host "FATAL: index did not produce $db" -ForegroundColor Red; exit 2 }
   # precondition: the fixture really crosses the parser cap (else the NEG checks are vacuous)
   $rcv = & { $ErrorActionPreference = 'Continue'; & $Exe sql --query "select count(*) n from refs r join files f on f.id=r.file_id where f.path like '%uLongRcv.pas' and r.name_text='CsPad' and r.kind='call' and coalesce(r.receiver_text,'')=''" --db $db --json 2>&1 | ForEach-Object { "$_" } } | Out-String
-  Check 'precondition: all three CsPad call refs carry no receiver text' ($rcv -match '\[\s*\[\s*3\s*\]\s*\]') ($rcv -replace '\s+', ' ')
+  Check 'precondition: all five CsPad call refs carry no receiver text' ($rcv -match '\[\s*\[\s*5\s*\]\s*\]') ($rcv -replace '\s+', ' ')
   $out = @(& { $ErrorActionPreference = 'Continue'; & $Exe lint (Join-Path $srcDir 'uLongRcv.pas') --db $db --rule unit-missing-from-uses --quiet 2>&1 | ForEach-Object { "$_" } } | Out-String) -split "`r?`n" |
     Where-Object { $_ -match 'unit-missing-from-uses' }
   Write-Host 'FINDINGS' -ForegroundColor Cyan
@@ -95,7 +105,10 @@ try {
   # positive-control: unit-missing-from-uses
   $range = @($out | Where-Object { $_ -match 'uLongRcv\.pas:38:17' })
   Check 'range 0..CsMax -> one finding naming uCsLog' (($range.Count -eq 1) -and ($range[0] -match "'CsMax' is declared in unit uCsLog")) ($out -join ' | ')
-  Check 'bare CsPad in the same unit -> one finding naming uCsLog (2 findings in all)' (($out.Count -eq 2) -and ($bare.Count -eq 1) -and ($bare[0] -match "'CsPad' is declared in unit uCsLog")) ($out -join ' | ')
+  $c1 = @($out | Where-Object { $_ -match 'uLongRcv\.pas:45:3' }); $c2 = @($out | Where-Object { $_ -match 'uLongRcv\.pas:47:3' })
+  Check 'PC: bare CsPad under a // comment ending in a period -> one finding' ($c1.Count -eq 1) ($out -join ' | ')
+  Check 'PC: bare CsPad under { don''t } // done. -> one finding' ($c2.Count -eq 1) ($out -join ' | ')
+  Check 'bare CsPad in the same unit -> one finding naming uCsLog (4 findings in all)' (($out.Count -eq 4) -and ($bare.Count -eq 1) -and ($bare[0] -match "'CsPad' is declared in unit uCsLog")) ($out -join ' | ')
 } finally { Pop-Location }
 if ($script:Failed) { Write-Host 'RESULT: FAIL' -ForegroundColor Red; exit 1 }
 Write-Host 'RESULT: PASS' -ForegroundColor Green; exit 0

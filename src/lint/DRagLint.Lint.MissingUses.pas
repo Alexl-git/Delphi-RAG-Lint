@@ -387,6 +387,45 @@ end;
   past RECEIVER_TEXT_MAX (T-11), so the 13th link of a long `.Replace(..)` chain
   carries ReceiverText = '' exactly like a bare name
   (INBOX-lint-unit-missing-from-uses-chained-replace). }
+{ The code part of a PREVIOUS line: the text left of a `//` that neither a string
+  literal nor a brace / paren-star comment holds -- a copy of CallResolver's
+  CodeOfLine (REV-159 S4: `// Load the rows.` above a bare call read as "after a
+  dot" and silenced the rule). Pinned by run_unit_missing_long_receiver.ps1 PC. }
+function CodeOfLine(const ALine: string): string;  // dl:ok duplicate-code@e6eb -- REVIEWED 2026-11-29 REVFIX: deliberate copy of CallResolver.CodeOfLine -- CallResolver is in the hashed extraction surface (run_extractor_version_guard), so sharing it would tie this lint rule to the extractor fingerprint; both copies are pinned by their own positive controls (run_chain_continued_bind PC2/PC5, run_unit_missing_long_receiver PC)
+var
+  I      : Integer;
+  InStr  : Boolean;
+  Closer : string;
+begin
+  InStr:= False;
+  Closer:= '';
+  I:= 1;
+  while I < Length(ALine) do
+  begin
+    if Closer <> '' then
+    begin
+      if Copy(ALine, I, Length(Closer)) = Closer then
+      begin
+        Inc(I, Length(Closer) - 1);
+        Closer:= '';
+      end;
+    end
+    else if ALine[I] = '''' then InStr:= not InStr
+    else if not InStr then
+    begin
+      if (ALine[I] = '/') and (ALine[I + 1] = '/') then Exit(Copy(ALine, 1, I - 1));
+      if ALine[I] = '{' then Closer:= '}'
+      else if (ALine[I] = '(') and (ALine[I + 1] = '*') then
+      begin
+        Closer:= '*)';
+        Inc(I);
+      end;
+    end;
+    Inc(I);
+  end;
+  Result:= ALine;
+end;
+
 function AfterDot(const ALines: TArray<string>; ALine, ACol: Integer): Boolean;
 begin
   Result:= False;
@@ -395,16 +434,21 @@ begin
   if InRange(Ln, 1, Length(ALines)) and (C >= 1) and (C <= Length(ALines[Ln - 1])) and
     (ALines[Ln - 1][C] = '&') then
     Dec(C);
+  var S: string:= '';
+  if InRange(Ln, 1, Length(ALines)) then S:= ALines[Ln - 1];
   while InRange(Ln, 1, Length(ALines)) do
   begin
-    var S: string:= ALines[Ln - 1];
     if C > Length(S) then C:= Length(S);
     while (C >= 1) and CharInSet(S[C], [' ', #9]) do
       Dec(C);
     if C >= 1 then { .. is a range, not a member access }
       Exit((S[C] = '.') and not ((C > 1) and (S[C - 1] = '.')));
     Dec(Ln);
-    if Ln >= 1 then C:= Length(ALines[Ln - 1]);
+    if Ln >= 1 then
+    begin
+      S:= CodeOfLine(ALines[Ln - 1]);
+      C:= Length(S);
+    end;
   end;
 end;
 class function TMissingUsesChecker.CyclePath(const AStore: ISymbolStore; AFromFid: Int64;

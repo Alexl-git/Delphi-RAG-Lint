@@ -295,15 +295,27 @@ begin
   if not IsValidEngineHoldOwner(Result) then Result:= '';
 end;
 
+{ One deadline file: False when it exists but cannot be read (locked); else True
+  with 0 for missing, empty or unparseable. }
+function TryReadDeadline(const APath: string; out ADeadline: Int64): Boolean;
+begin
+  ADeadline:= 0;
+  try
+    if TFile.Exists(APath) and not TryStrToInt64(Trim(TFile.ReadAllText(APath, TEncoding.ASCII)), ADeadline) then ADeadline:= 0;
+    Result:= True;
+  except
+    on Exception do
+    begin
+      ADeadline:= 0; { a locked or unreadable file holds nothing -- fail open }
+      Result:= False;
+    end;
+  end; // try
+end;
+
 { One deadline file: 0 for missing, empty, unparseable or unreadable. }
 function ReadDeadline(const APath: string): Int64;
 begin
-  Result:= 0;
-  try
-    if TFile.Exists(APath) and not TryStrToInt64(Trim(TFile.ReadAllText(APath, TEncoding.ASCII)), Result) then Result:= 0;
-  except
-    on Exception do Result:= 0; { a locked or unreadable file holds nothing -- fail open }
-  end; // try
+  TryReadDeadline(APath, Result);
 end;
 
 procedure WriteDeadline(const APath: string; ADeadline: Int64);
@@ -318,8 +330,39 @@ begin
      and (GetLastError <> ERROR_FILE_NOT_FOUND) and (GetLastError <> ERROR_PATH_NOT_FOUND) then RaiseLastOSError;
 end;
 
+{ Runs AAction, retrying LOCK_TRIES x LOCK_RETRY_MS on any failure: a reader that
+  has the file open deny-write (the IDE plugin's status timer, EngineIsHeld) makes
+  a write or delete fail with a sharing violation for a moment (REV-159 S3). The
+  last failure propagates, so the caller reports it. }
+procedure WithRetry(const AAction: TProc);
+var
+  Attempt: Integer;
+begin
+  for Attempt:= 1 to LOCK_TRIES do
+    try
+      AAction();
+      Exit;
+    except
+      on Exception do
+        if Attempt = LOCK_TRIES then raise
+        else Sleep(LOCK_RETRY_MS);
+    end; // try
+end;
+
+{ Rewrites the bare sentinel to ADeadline, or deletes it for 0 or less. }
+procedure SetBare(ADeadline: Int64);
+begin
+  WithRetry(
+    procedure
+    begin
+      if ADeadline > 0 then WriteDeadline(EngineHoldFilePath, ADeadline)
+      else DeleteIfPresent(EngineHoldFilePath);
+    end);
+end;
+
 { Live owned deadlines. ATidy deletes the expired and unparseable owner files
-  (a writer does; the read-only status does not). Caller frees. }
+  (a writer does; the read-only status does not); one that cannot be READ (open
+  elsewhere) is skipped and kept, never deleted. Caller frees. }
 function ReadOwners(ANow: Int64; ATidy: Boolean): TDictionary<string, Int64>;
 var
   F: string;
@@ -331,7 +374,7 @@ begin
     for F in TDirectory.GetFiles(OwnersDir) do
     begin
       if not IsValidEngineHoldOwner(TPath.GetFileName(F)) then Continue;
-      D:= ReadDeadline(F);
+      if not TryReadDeadline(F, D) then Continue;
       if D > ANow then Result.AddOrSetValue(TPath.GetFileName(F), D)
       else if ATidy then DeleteIfPresent(F);
     end;
@@ -369,8 +412,15 @@ begin
 end;
 
 { The one place a hold changes. ASeconds > 0 sets AOwner's hold, 0 ends it;
-  AAll ends every hold. Then the bare sentinel is rewritten to the longest live
-  owned deadline (or deleted), which is all a reader ever looks at. }
+  AAll ends every hold. The bare sentinel carries the longest live owned deadline
+  (or is deleted), which is all a reader ever looks at.
+  REV-159 S3 -- a failed write must leave nothing a later call misreads:
+  * every bare write / delete retries (WithRetry: a reader may have it open);
+  * a SET writes the owner file first, then the bare file; an END rewrites the
+    bare file first, then deletes the owner file(s). Either way a failure leaves
+    the owner's own file in place, so its retry still finds and clears it;
+  * a bare deadline is adopted as `unowned` only when it is LATER than every
+    owned one -- a bare file left SHORTER by a failed write is no 1.58 hold. }
 function ChangeHold(const AOwner: string; ASeconds: Integer; AAll: Boolean; out AError: string): Boolean;
 var
   Lock  : TFileStream;
@@ -396,15 +446,15 @@ begin
           owner -- by a 1.58 engine, or a bare write that raced. Adopt it, so the
           rewrite below cannot drop it. }
         Bare:= ReadDeadline(EngineHoldFilePath);
-        if (Bare > NowSec) and (Bare <> LongestDeadline(Owners)) then
+        if (Bare > NowSec) and (Bare > LongestDeadline(Owners)) then
         begin
           WriteDeadline(OwnerFilePath(ENGINE_HOLD_UNOWNED), Bare);
           Owners.AddOrSetValue(ENGINE_HOLD_UNOWNED, Bare);
         end;
         if AAll then
         begin
+          SetBare(0);
           for Owner in Owners.Keys do DeleteIfPresent(OwnerFilePath(Owner));
-          Owners.Clear;
         end
         else if ASeconds > 0 then
         begin
@@ -412,14 +462,14 @@ begin
             written, and a reader that starts later must reach the same answer. }
           WriteDeadline(OwnerFilePath(Owner), NowSec + ASeconds);
           Owners.AddOrSetValue(Owner, NowSec + ASeconds);
+          SetBare(LongestDeadline(Owners));
         end
         else
         begin
-          DeleteIfPresent(OwnerFilePath(Owner));
           Owners.Remove(Owner);
+          SetBare(if LongestDeadline(Owners) > NowSec then LongestDeadline(Owners) else 0);
+          DeleteIfPresent(OwnerFilePath(Owner));
         end;
-        if LongestDeadline(Owners) > NowSec then WriteDeadline(EngineHoldFilePath, LongestDeadline(Owners))
-        else DeleteIfPresent(EngineHoldFilePath);
         Result:= True;
       finally
         Owners.Free;

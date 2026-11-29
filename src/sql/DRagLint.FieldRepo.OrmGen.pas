@@ -3005,7 +3005,8 @@ begin
     if (Header > 0) and pUnit[Header - 1].Trim.StartsWith('[') then
       Dec(Header);
     if Methods + Callees.Count > HIGH_RESPONSE_LIMIT then
-      pUnit[Header]:= pUnit[Header].TrimRight + Format('  // dl:ok high-response@%s -- REVIEWED by the drag-lint ORM generator: ' +
+      pUnit[Header]:= pUnit[Header].TrimRight + Format('  // dl:ok high-response@%s -- REVIEWED by the drag-lint ORM generator (a machine rule the owner approved, ' +
+        'Q158-ORM; hashed, so it goes stale when the class shape is edited): ' +
         'a data class, %d of its %d methods are the column accessors of the Imc interface properties',
         [TReviewMarkers.HashWindow(pUnit.ToStringArray, Header), Methods - NON_ACCESSOR_METHODS, Methods]);
   finally

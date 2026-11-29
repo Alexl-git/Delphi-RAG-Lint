@@ -46,11 +46,20 @@ function OrmComputeUses(const pText: string; const pResolver: TOrmUnitResolver; 
 /// <summary>update-orm over an EXISTING unit: drops the units the generator knows (TableTools
 /// boilerplate and its own table) that nothing in the unit needs, adds the needed ones it lacks, and
 /// keeps every other unit where it is.</summary>
+/// <remarks>Removal needs POSITIVE evidence (REV-159 S1): a unit is removed only when every identifier
+/// the unit names resolved to a unit (index or table) -- one unknown or ambiguous name (more than one
+/// unit declares it, or no index has it) and nothing is removed, only added. A unit named as a
+/// qualifier (`Data.DB.TField`) is kept, and so is the unit of a name the code may declare itself
+/// (`Name:` is a field, a parameter -- or a case label such as `mtError:`).
+/// A clause holding a compiler directive or a comment (`{$IFDEF}`, `{ }`, `(* *)`, `//`) is never
+/// rewritten (REV-159 S2): its changes are reported as 'uses ?-X' / 'uses ?+X' and the clause is left
+/// byte-identical.</remarks>
 /// <param name="pText">The unit text.</param>
 /// <param name="pResolver">The index. Must not be nil: without it hand-written code could lose a unit
 /// the table cannot see; update-orm does not call this then.</param>
 /// <param name="pMap">The generator's table.</param>
-/// <param name="pChanges">Receives one 'uses -X' / 'uses +X' entry per unit removed / added.</param>
+/// <param name="pChanges">Receives one 'uses -X' / 'uses +X' entry per unit removed / added, or
+/// 'uses ?-X' / 'uses ?+X' for a change it suggests but did not make (a clause with directives or comments).</param>
 /// <returns>The unit text; byte-identical when nothing changes.</returns>
 /// <remarks>System.SysUtils is never removed from an existing unit: its string helpers are reached by
 /// member syntax only, which hand-written code may use anywhere.</remarks>
@@ -221,20 +230,24 @@ end;
 { Identifiers the code declares itself: names before ':' (fields, parameters, variables), after
   procedure / function / constructor / destructor / property, before '=' of a type or const declaration,
   and the last part of a qualified method header (TX.Name). }
-function DeclaredNames(const pCode: string): TDictionary<string, Boolean>;
+function DeclaredNames(const pCode: string; pWithColon: Boolean = True): TDictionary<string, Boolean>;
 var
   M: TMatch;
 begin
   Result:= TDictionary<string, Boolean>.Create(TIStringComparer.Ordinal);
-  for M in TRegEx.Matches(pCode, '([A-Za-z_]\w*)\s*(?=:(?!=))') do
-    Result.AddOrSetValue(M.Groups[1].Value, True);
+  { `Name:` is a field / parameter / variable -- or a case label (REV-159 S1): pWithColon = False leaves
+    those out, for the caller that must tell a declaration from a use }
+  if pWithColon then
+    for M in TRegEx.Matches(pCode, '([A-Za-z_]\w*)\s*(?=:(?!=))') do
+      Result.AddOrSetValue(M.Groups[1].Value, True);
   for M in TRegEx.Matches(pCode, '(?i)\b(?:procedure|function|constructor|destructor|property)\s+([A-Za-z_]\w*)(?:\.([A-Za-z_]\w*))?') do
   begin
     Result.AddOrSetValue(M.Groups[1].Value, True);
     if (M.Groups.Count > 2) and (M.Groups[2].Value <> '') then
       Result.AddOrSetValue(M.Groups[2].Value, True);
   end;
-  for M in TRegEx.Matches(pCode, '(?m)^\s*([A-Za-z_]\w*)\s*(?:<[^>]*>)?\s*=\s*(?:class|interface|record|type|\()') do
+  { the name may follow `type` on its own line (`type T = class`): REV-159 S1 counts an undeclared name as unsure }
+  for M in TRegEx.Matches(pCode, '(?im)^\s*(?:type\s+)?([A-Za-z_]\w*)\s*(?:<[^>]*>)?\s*=\s*(?:class|interface|record|type|\()') do
     Result.AddOrSetValue(M.Groups[1].Value, True);
   for M in TRegEx.Matches(pCode, '(?i)\bvar\s+([A-Za-z_]\w*)') do
     Result.AddOrSetValue(M.Groups[1].Value, True);
@@ -314,6 +327,62 @@ begin
     Listed.Free;
     Seen.Free;
     Declared.Free;
+  end;
+end;
+
+type
+  { what OrmRefreshUses learns of one section (REV-159 S1): the units it needs, the units it must not lose
+    though it may not need them (the unit of a name it may declare itself: `mtError:` in a case reads like a
+    field), and whether some identifier it names resolved to no unit (unknown, ambiguous, not indexed) }
+  TNeedScan = record
+    Need: TArray<string>;
+    Keep: TArray<string>;
+    Unknown: TArray<string>; { the names no unit answered, the first UNKNOWN_SHOWN of them }
+    Unsure: Boolean;
+  end;
+
+const
+  UNKNOWN_SHOWN = 5;
+
+{ pUnitCode = the whole unit's code (CodeOnly, no uses): a name declared in the other section -- a field the
+  interface declares and the implementation uses -- is declared all the same }
+function ScanSection(const pCode, pUnitCode, pOwnUnit: string; const pResolver: TOrmUnitResolver; pMap: TOrmUnitMap): TNeedScan;
+var
+  Code, Ident, U, Mapped: string;
+  Strong, Colon, Seen: TDictionary<string, Boolean>;
+  M: TMatch;
+begin
+  Result:= Default(TNeedScan);
+  Result.Need:= OrmNeededUnits(pCode, pOwnUnit, pResolver, pMap);
+  Code:= WithoutUses(CodeOnly(pCode));
+  Strong:= DeclaredNames(pUnitCode, {pWithColon=}False);
+  Colon:= DeclaredNames(pUnitCode);
+  Seen:= TDictionary<string, Boolean>.Create(TIStringComparer.Ordinal);
+  try
+    for M in TRegEx.Matches(Code, '(?<![\w.&])&?([A-Za-z_]\w*)') do
+    begin
+      Ident:= M.Groups[1].Value;
+      if Seen.ContainsKey(Ident) or Strong.ContainsKey(Ident) or MatchText(Ident, PASCAL_WORDS) then
+        Continue;
+      Seen.Add(Ident, True);
+      U:= UnitOf(Ident, pResolver, pMap);
+      if Colon.ContainsKey(Ident) then
+      begin
+        { a field, a parameter or a case label: never a reason to add, always one to keep }
+        if (U <> '') and not MatchText(U, Result.Keep) then
+          Result.Keep:= Result.Keep + [U];
+      end
+      else if (U = '') and not ((pMap <> nil) and pMap.TryGetValue(Ident, Mapped) and (Mapped = '')) then
+      begin
+        Result.Unsure:= True; { no unit answers: unknown, ambiguous or not indexed }
+        if Length(Result.Unknown) < UNKNOWN_SHOWN then
+          Result.Unknown:= Result.Unknown + [Ident];
+      end;
+    end;
+  finally
+    Seen.Free;
+    Colon.Free;
+    Strong.Free;
   end;
 end;
 
@@ -404,29 +473,62 @@ begin
   Result:= ReplaceClause(Result, Intf, IntfUnits);
 end;
 
+{ True when the clause of pSpan holds a compiler directive or a comment, which a rewrite from the parsed
+  unit list would lose (REV-159 S2: an IFDEF DEBUG around FastMM4 became an unconditional FastMM4). }
+function ClauseHasNonCode(const pText: string; const pSpan: TUsesSpan): Boolean;
+begin
+  if pSpan.Start = 0 then
+    Exit(False);
+  var S: string:= Copy(pText, pSpan.Start, pSpan.Finish - pSpan.Start);
+  Result:= S.Contains('{') or S.Contains('(*') or S.Contains('//');
+end;
+
 function OrmRefreshUses(const pText: string; const pResolver: TOrmUnitResolver; pMap: TOrmUnitMap;
   out pChanges: TArray<string>): string;
 var
-  Code, Own: string;
+  Code, Own, AllCode: string;
   Intf, Impl: TUsesSpan;
-  NeedIntf, NeedImpl, NewIntf, NewImpl: TArray<string>;
+  ScanIntf, ScanImpl: TNeedScan;
+  NewIntf, NewImpl, Keep, IntfChanges, ImplChanges, Notes: TArray<string>;
+  MayRemove: Boolean;
+  Why: string;
 
-  function Refresh(const pOld, pNeed, pOther: TArray<string>): TArray<string>;
+  { a unit named as a qualifier (`Data.DB.TField`, `MStreams.NewName`) is in use }
+  function Qualified(const pUnit: string): Boolean;
+  begin
+    Result:= TRegEx.IsMatch(AllCode, '(?i)(?<![\w.])' + TRegEx.Escape(pUnit) + '\s*\.');
+  end;
+
+  function Refresh(const pOld, pNeed, pOther: TArray<string>; var pLog: TArray<string>): TArray<string>;
   begin
     Result:= nil;
     for var U: string in pOld do
       if MatchText(U, pOther) then
-        pChanges:= pChanges + ['uses -' + U]
-      else if MatchText(U, pNeed) or not MatchText(U, REMOVABLE_UNITS) or SameText(U, NEVER_REMOVED) then
+        pLog:= pLog + ['-' + U]
+      else if MatchText(U, pNeed) or not MatchText(U, REMOVABLE_UNITS) or SameText(U, NEVER_REMOVED) or
+        MatchText(U, Keep) or Qualified(U) then
         Result:= Result + [U]
+      else if not MayRemove then
+      begin
+        { no evidence either way: keep it, and say why it was not removed }
+        Result:= Result + [U];
+        Notes:= Notes + ['uses ?-' + U + Why];
+      end
       else
-        pChanges:= pChanges + ['uses -' + U];
+        pLog:= pLog + ['-' + U];
     for var U: string in pNeed do
       if not MatchText(U, Result) and not MatchText(U, pOther) then
       begin
         Result:= Result + [U];
-        pChanges:= pChanges + ['uses +' + U];
+        pLog:= pLog + ['+' + U];
       end;
+  end;
+
+  { the clause's changes into pChanges: made ('uses -X') or, for a clause with non-code, suggested ('uses ?-X') }
+  procedure Report(const pLog: TArray<string>; pSuggestOnly: Boolean);
+  begin
+    for var S: string in pLog do
+      pChanges:= pChanges + [(if pSuggestOnly then 'uses ?' else 'uses ') + S];
   end;
 
 begin
@@ -440,15 +542,29 @@ begin
   Impl:= FindUses(Code, 'implementation', Intf.Keyword);
   if Impl.Keyword = 0 then
     Exit;
-  NeedIntf:= OrmNeededUnits(Copy(pText, Intf.Keyword, Impl.Keyword - Intf.Keyword), Own, pResolver, pMap);
-  NeedImpl:= OrmNeededUnits(Copy(pText, Impl.Keyword, MaxInt), Own, pResolver, pMap);
-  NewIntf:= Refresh(Intf.Units, NeedIntf, nil);
+  AllCode:= WithoutUses(Code);
+  ScanIntf:= ScanSection(Copy(pText, Intf.Keyword, Impl.Keyword - Intf.Keyword), AllCode, Own, pResolver, pMap);
+  ScanImpl:= ScanSection(Copy(pText, Impl.Keyword, MaxInt), AllCode, Own, pResolver, pMap);
+  { an interface unit serves the implementation too, so one unsure section stops every removal }
+  MayRemove:= not ScanIntf.Unsure and not ScanImpl.Unsure;
+  Why:= ' (kept: no unit is known for ' + string.Join(', ', ScanIntf.Unknown + ScanImpl.Unknown) + ')';
+  Notes:= nil;
+  Keep:= ScanIntf.Keep + ScanImpl.Keep;
+  IntfChanges:= nil;
+  ImplChanges:= nil;
+  NewIntf:= Refresh(Intf.Units, ScanIntf.Need, nil, IntfChanges);
+  { a clause with directives / comments stays as written: the implementation then sees the old list }
+  if ClauseHasNonCode(pText, Intf) then
+    NewIntf:= Intf.Units;
   { a unit the interface lists serves the implementation too }
-  NewImpl:= Refresh(Impl.Units, NeedImpl, NewIntf);
-  if Length(pChanges) = 0 then
-    Exit;
-  Result:= ReplaceClause(Result, Impl, NewImpl);
-  Result:= ReplaceClause(Result, Intf, NewIntf);
+  NewImpl:= Refresh(Impl.Units, ScanImpl.Need, NewIntf, ImplChanges);
+  Report(IntfChanges, ClauseHasNonCode(pText, Intf));
+  Report(ImplChanges, ClauseHasNonCode(pText, Impl));
+  pChanges:= pChanges + Notes;
+  if (Length(ImplChanges) > 0) and not ClauseHasNonCode(pText, Impl) then
+    Result:= ReplaceClause(Result, Impl, NewImpl);
+  if (Length(IntfChanges) > 0) and not ClauseHasNonCode(pText, Intf) then
+    Result:= ReplaceClause(Result, Intf, NewIntf);
 end;
 
 end.

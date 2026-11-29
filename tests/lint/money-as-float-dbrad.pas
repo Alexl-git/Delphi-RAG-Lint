@@ -21,6 +21,13 @@ type
     property AMOUNT: double read fAMOUNT write fAMOUNT;
 {$ENDREGION 'DB-RAD 2'}
   end;
+  TmcSTATS2 = class
+  private
+{$REGION 'DLFR 3 hash=0000000000000000'}
+    fNET_AMOUNT               : double    ;
+{$ENDREGION 'DLFR 3'}
+    FHandNetAmount: Double;
+  end;
 
 implementation
 

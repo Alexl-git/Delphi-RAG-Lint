@@ -4941,17 +4941,43 @@ begin
 end;
 
 // v159 RESOLVE: the code part of a PREVIOUS source line -- the text left of a
-// `//` that no string literal holds. Only a line comment can end a line on a
-// '.', so only it needs cutting; `{ }` / `(* *)` end on '}' / ')'.
+// `//` that neither a string literal nor a `{ }` / `(* *)` comment holds. Only
+// a line comment can end a line on a '.', so only it needs cutting; `{ }` /
+// `(* *)` end on '}' / ')'. A quote inside a brace comment (`{ don't }`) is no
+// string start (REV-159 N1: it kept the `//` text and declined the next bare
+// call). Pinned by run_chain_continued_bind.ps1 PC2 + PC5.
 function CodeOfLine(const ALine: string): string;
 var
-  I     : Integer;
-  InStr : Boolean;
+  I      : Integer;
+  InStr  : Boolean;
+  Closer : string;
 begin
   InStr:= False;
-  for I:= 1 to Length(ALine) - 1 do
-    if ALine[I] = '''' then InStr:= not InStr
-    else if not InStr and (ALine[I] = '/') and (ALine[I + 1] = '/') then Exit(Copy(ALine, 1, I - 1));
+  Closer:= '';
+  I:= 1;
+  while I < Length(ALine) do
+  begin
+    if Closer <> '' then
+    begin
+      if Copy(ALine, I, Length(Closer)) = Closer then
+      begin
+        Inc(I, Length(Closer) - 1);
+        Closer:= '';
+      end;
+    end
+    else if ALine[I] = '''' then InStr:= not InStr
+    else if not InStr then
+    begin
+      if (ALine[I] = '/') and (ALine[I + 1] = '/') then Exit(Copy(ALine, 1, I - 1));
+      if ALine[I] = '{' then Closer:= '}'
+      else if (ALine[I] = '(') and (ALine[I + 1] = '*') then
+      begin
+        Closer:= '*)';
+        Inc(I);
+      end;
+    end;
+    Inc(I);
+  end;
   Result:= ALine;
 end;
 

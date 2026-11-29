@@ -23,6 +23,7 @@
     PC2 after a `// ...x.` comment line             -> uCcG.MCall (comment dot is no member dot)
     PC3 `with B do MCall('with')`                   -> uCcP.TBox.MCall
     PC4 short chain on the next line (receiver_text stored) -> not uCcG.MCall (fact path unchanged)
+    PC5 after { don't } // ...x. (apostrophe inside a brace comment) -> uCcG.MCall (REV-159 N1)
   RED on 1.58.0-alpha: C1, C2, C3 bind to uCcG.
 
   Usage: pwsh -File tests\callresolve\run_chain_continued_bind.ps1 [-Exe <drag-lint.exe>]
@@ -85,8 +86,8 @@ function CallTarget([int]$Line, [string]$Name) {
 
 $c1 = LineOf ".MCall('chain')";  $c2 = LineOf '.MOne;';     $c3 = LineOf "MCall('dotabove')"
 $p1 = LineOf "MCall('bare')";    $p2 = LineOf "MCall('aftercomment')"
-$p3 = LineOf "MCall('with')";    $p4 = LineOf ".MCall('short')"
-Check 'fixture statements located' (@($c1,$c2,$c3,$p1,$p2,$p3,$p4) -notcontains -1)
+$p3 = LineOf "MCall('with')";    $p4 = LineOf ".MCall('short')"; $p5 = LineOf "MCall('afterbrace')"
+Check 'fixture statements located' (@($c1,$c2,$c3,$p1,$p2,$p3,$p4,$p5) -notcontains -1)
 
 $v = CallTarget $c1 'MCall'; Check 'C1 continued chain .MCall stays unbound (not uCcG.MCall)' ($v -eq '|') $v
 $v = CallTarget $c2 'MOne';  Check 'C2 continued chain paren-less .MOne stays unbound (not uCcG.MOne)' ($v -eq '|') $v
@@ -95,6 +96,7 @@ $v = CallTarget $p1 'MCall'; Check 'PC1 bare MCall -> uCcG.MCall (ref + edge)' (
 $v = CallTarget $p2 'MCall'; Check 'PC2 after a comment ending in a period -> uCcG.MCall' ($v -eq 'uCcG.MCall|uCcG.MCall') $v
 $v = CallTarget $p3 'MCall'; Check 'PC3 with B do MCall -> uCcP.TBox.MCall' ($v -eq 'uCcP.TBox.MCall|uCcP.TBox.MCall') $v
 $v = CallTarget $p4 'MCall'; Check 'PC4 short continued chain (receiver_text stored) is not uCcG.MCall' (-not $v.Contains('uCcG.')) $v
+$v = CallTarget $p5 'MCall'; Check 'PC5 after an apostrophe in a brace comment before // ...x. -> uCcG.MCall' ($v -eq 'uCcG.MCall|uCcG.MCall') $v
 $n = Sql "SELECT COUNT(*) AS n FROM refs WHERE kind = 'call' AND name_text = 'MCall' AND start_line = $p4 AND receiver_text <> ''"
 Check 'PC4 the short chain carries its parse-time receiver_text' ([int]$n[0].n -eq 1) "n=$($n[0].n)"
 
