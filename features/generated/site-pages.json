@@ -956,12 +956,12 @@
     "version": "1.55.0-alpha"
   },
   "features/structure-live-metrics.md": {
-    "hash": "bfe3b227c4ff07093c37e68da3b83e1ec2aca8a3868b271531a7c0178cdd0709",
-    "version": "1.56.0-alpha"
+    "hash": "1237d201600eebd284b18269b8822efa076774c7f9a18f1ff2a156d87804c168",
+    "version": "1.57.0-alpha"
   },
   "features/structure-new-only.md": {
-    "hash": "4b2a6b0bac598bbb384877c61aca8f2c2d1b23283333dfd82e10ed1ec1f13cb9",
-    "version": "1.56.0-alpha"
+    "hash": "dd85f3bcd5cfabf7352c6ca225ded0ecd8435ef9112a941b36239e69c7ea3019",
+    "version": "1.57.0-alpha"
   },
   "features/symbol-search.md": {
     "hash": "4ccf8361e746f4c945c00d19d7aaf627dd2c2c0d6526dc97bb8ad7ca39a43bdc",

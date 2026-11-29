@@ -3,6 +3,17 @@
 All notable changes to Delphi-RAG-Lint. This project is **alpha -- expect
 breaking changes** until v2.0.
 
+## v1.57.0-alpha -- unreleased
+
+- INDEX (NITS-X): `call_literal_args` gains `lit_kind` `'ident'` for an identifier argument the file does not declare, and a literal's value is decoded part by part. This is the 1.57 extractor bump (`DRAGLINT_EXTRACTOR_VERSION` 1.56.0 -> 1.57.0): every index re-parses once.
+- IDE (PLUG, G-55): the Structure form gains a "new only" filter.
+- IDE (PLUG, G-54): the Structure form shows live routine metrics.
+- IDE (W1-5): `SearchForm.ShowResult` and `DLParseQnameFile` read the first line that starts with `[` or `{` (new `ProcRun.JsonDocStart`) instead of assuming byte 1, so the 1.56 place notes no longer make `query --json` read as `drag-lint error (exit 0)`.
+- IDE (W1-1): the Structure outline fetch is an owned thread queued on itself and stopped in finalization (no `Queue(nil)` into an unloaded package).
+- CLI (W1-4): `--quiet` suppresses the TS-N place notes of `query --name/--text/--qname` and `find-unit`.
+- LINT (REV-F N3): `dfm-control-overlap` backdrop list names ScrollBox, not the substring 'Box', so a control inside a TListBox / TComboBox / TCheckBox is reported.
+- LINT (REV-F N4): `lock-order-inversion` documents the known false negative of F8.
+- INTERNAL (NITS-P, REV-F N6/N7, W1-2/W1-3): by-routine readers use an indexed `col = :param` term; one public `REPO_SCHEMA_VERSION_DERIVED` replaces four local copies of schema 5; documentation and `dl:ok` reviews for Baseline.Filter and DataFlowExc (no code change).
 ## v1.56.0-alpha -- 2026-11-27
 
 - LINT (LINTFIX-B): lint cleanups in code outside query / charts / report / cli (fixes, reviewed dl:ok markers re-stamped, stale markers removed); no behaviour change.

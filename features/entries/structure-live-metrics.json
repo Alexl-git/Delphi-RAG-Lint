@@ -4,7 +4,7 @@
   "group": "editor-integration",
   "owner": "ENGINE",
   "status": "shipped",
-  "since": "1.56.0-alpha",
+  "since": "1.57.0-alpha",
   "summary": "Shows the length and cyclomatic complexity of the routine under the caret, from the index",
   "intro": "Read this when you want to see how long and how branchy the routine you are editing is without running a report. The line under the Structure form tree names the routine the caret is in, its body lines and its cyclomatic complexity, read from the project index (metrics --level routine).",
   "wikiPage": "Structure-Live-Metrics",

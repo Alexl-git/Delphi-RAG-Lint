@@ -1,6 +1,6 @@
 {
-  "product": "1.56.0-alpha",
-  "extractor": "1.56.0-alpha",
+  "product": "1.57.0-alpha",
+  "extractor": "1.57.0-alpha",
   "resolver": "1.56.0-alpha",
   "schema": 28,
   "groups": [
@@ -6047,7 +6047,7 @@
       "group": "linting",
       "owner": "ENGINE",
       "status": "shipped",
-      "since": "1.56.0-alpha",
+      "since": "1.57.0-alpha",
       "summary": "Shows only the findings of the current unit that the saved lint baseline does not hold",
       "intro": "Read this when an old unit carries hundreds of accepted findings and you want to see only what your change added. Tick new only above the Structure form tree: the Diagnostics list keeps the findings that are not in `<project>\\_D-RAG\\lint-baseline.json`, written by `lint-all --write-baseline`.",
       "wikiPage": "Structure-New-Only",
@@ -14876,7 +14876,7 @@
       "group": "editor-integration",
       "owner": "ENGINE",
       "status": "shipped",
-      "since": "1.56.0-alpha",
+      "since": "1.57.0-alpha",
       "summary": "Shows the length and cyclomatic complexity of the routine under the caret, from the index",
       "intro": "Read this when you want to see how long and how branchy the routine you are editing is without running a report. The line under the Structure form tree names the routine the caret is in, its body lines and its cyclomatic complexity, read from the project index (metrics --level routine).",
       "wikiPage": "Structure-Live-Metrics",

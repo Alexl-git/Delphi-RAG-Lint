@@ -4,7 +4,7 @@
   "group": "linting",
   "owner": "ENGINE",
   "status": "shipped",
-  "since": "1.56.0-alpha",
+  "since": "1.57.0-alpha",
   "summary": "Shows only the findings of the current unit that the saved lint baseline does not hold",
   "intro": "Read this when an old unit carries hundreds of accepted findings and you want to see only what your change added. Tick new only above the Structure form tree: the Diagnostics list keeps the findings that are not in `<project>\\_D-RAG\\lint-baseline.json`, written by `lint-all --write-baseline`.",
   "wikiPage": "Structure-New-Only",
