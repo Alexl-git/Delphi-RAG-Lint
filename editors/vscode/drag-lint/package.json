@@ -146,9 +146,9 @@
         },
         "dragLint.engineStaleNoticeMinutes": {
           "type": "number",
-          "default": 0,
+          "default": 15,
           "minimum": 0,
-          "markdownDescription": "DEC-14: every N minutes, compare the deployed engine (`#dragLint.engineSource#`) with the build this window's private copy was made from, and when a newer one exists show ONE notice per build with an **Update engine copy now** button. Never restarts anything on its own. `0` (the default) = off. Ignored with `#dragLint.serverPath#` set or `#dragLint.engineUpdate#` = `off`."
+          "markdownDescription": "DEC-14: every N minutes, compare the deployed engine (`#dragLint.engineSource#`) with the build this window's private copy was made from, and when a newer one exists show ONE notice per build with an **Update engine copy now** button. Never restarts anything on its own. `0` = off; the default is 15 (v158: off by default, a long-lived window ran a three-release-old copy unannounced). Ignored with `#dragLint.serverPath#` set or `#dragLint.engineUpdate#` = `off`."
         },
         "dragLint.fullRules": {
           "type": "boolean",

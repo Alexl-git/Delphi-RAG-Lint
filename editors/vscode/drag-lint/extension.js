@@ -857,9 +857,11 @@ function startStaleNotice(context) {
   const source = (cfg().get('engineSource') || '').trim();
   if (minutes <= 0 || !source) return;
   if ((cfg().get('serverPath') || '').trim() || cfg().get('engineUpdate') === 'off') return;
-  let running = '';
-  try { running = stampOf(source); } catch (e) { return; }
   staleTimer = setInterval(() => {
+    // v158 RC-2: the build this window RUNS, read from the copy's directory on
+    // every tick -- not the source stamp at activation, which was wrong after a
+    // fallback to an older copy and after any later restart that refreshed it.
+    const running = enginestale.stampOfCopy(serverExe);
     let now = '';
     try { now = stampOf(source); } catch (e) { return; }
     if (!enginestale.shouldNotify(running, now, staleLastNotified)) return;

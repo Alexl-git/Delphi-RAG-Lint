@@ -1,5 +1,7 @@
 'use strict';
 
+const path = require('path');
+
 // DEC-14 (wave 146, lane g2): engine staleness POLICY for a long-lived window.
 //
 // The private engine copy is refreshed only at activation, on purpose: a live
@@ -23,4 +25,16 @@ function shouldNotify(runningStamp, sourceStamp, lastNotified) {
   return sourceStamp !== lastNotified;
 }
 
-module.exports = { shouldNotify };
+/**
+ * v158 RC-2: the stamp of the build a private copy was made from, read back
+ * from its per-build directory name (extension.js dirNameForStamp turns
+ * 'mtimeMs:size' into 'b<mtimeMs>-<size>').
+ * @param {string} exePath the engine exe the client runs
+ * @returns {string} 'mtimeMs:size', or '' for a path outside a build directory
+ */
+function stampOfCopy(exePath) {
+  const m = /^b(\d+)-(\d+)$/.exec(path.basename(path.dirname(String(exePath || ''))));
+  return m ? m[1] + ':' + m[2] : '';
+}
+
+module.exports = { shouldNotify, stampOfCopy };
