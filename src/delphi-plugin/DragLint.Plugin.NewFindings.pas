@@ -53,6 +53,20 @@ function NewFindingsBaselinePath(const pSetting, pProjectFile: string): string;
 function FilterNewFindings(const pBaselinePath, pFilePath: string;
   const pDiags: TArray<TDragLintDiagnostic>): TNewFindingsResult;
 
+/// <summary>FilterNewFindings, with the line text taken from an editor buffer instead of the saved file.</summary>
+/// <param name="pBaselinePath">As FilterNewFindings.</param>
+/// <param name="pFilePath">Absolute path of the file the rows belong to, as the IDE names it (part of the fingerprint).</param>
+/// <param name="pBufferText">The editor buffer's full text (the UNSAVED text); lines may end CRLF, LF or CR.</param>
+/// <param name="pDiags">The panel rows (0-based Line, Code = rule id); they were linted from the buffer.</param>
+/// <returns>The kept row indices and the state.</returns>
+/// <remarks>Same decision as TBaseline.Filter (rule id + normalised path + trimmed line text, occurrence ordinal),
+/// but the trimmed line text is that of pBufferText, so an edited, unsaved line is judged by what it says now.
+/// The hash recipe is a copy of TBaseline.FingerprintsOf (its text reader is private and reads a file); the
+/// PlugPanelTests parity cases fail if the two ever differ. The baseline cache and the unreadable-baseline
+/// behaviour are those of FilterNewFindings.</remarks>
+function FilterNewFindingsBuffer(const pBaselinePath, pFilePath, pBufferText: string;
+  const pDiags: TArray<TDragLintDiagnostic>): TNewFindingsResult;
+
 /// <summary>The rows of a display order that the filter kept.</summary>
 /// <param name="pOrder">Row indices in display order (DiagDisplayOrder).</param>
 /// <param name="pKept">TNewFindingsResult.Kept of the same rows.</param>
@@ -69,7 +83,7 @@ function NewFindingsCaption(pKept, pTotal: Integer; pState: TNewFindingsState): 
 implementation
 
 uses
-  System.SysUtils, System.IOUtils, System.DateUtils, System.JSON, System.Generics.Collections, DRagLint.Core.Model, DRagLint.Lint.Baseline;
+  System.SysUtils, System.IOUtils, System.DateUtils, System.JSON, System.Hash, System.Math, System.Generics.Collections, DRagLint.Core.Model, DRagLint.Lint.Baseline;
 
 function NewFindingsBaselinePath(const pSetting, pProjectFile: string): string;
 begin
@@ -146,6 +160,50 @@ begin
     if (LKnown = nil) or not LKnown.ContainsKey(LPrints[LIndex]) then
       Result.Kept:= Result.Kept + [LIndex];
 end;
+function FilterNewFindingsBuffer(const pBaselinePath, pFilePath, pBufferText: string;
+  const pDiags: TArray<TDragLintDiagnostic>): TNewFindingsResult;
+var
+  LLines : TArray<string>;
+  LKnown : TDictionary<string, Boolean>;
+  LCounts: TDictionary<string, Integer>;
+  LIndex : Integer;
+  LLine  : Integer;
+  LText  : string;
+  LKey   : string;
+  LSeen  : Integer;
+  LRaw   : string;
+begin
+  Result:= Default(TNewFindingsResult);
+  if (pBaselinePath = '') or not TFile.Exists(pBaselinePath) then
+  begin
+    Result.State:= nfsNoBaseline;
+    for LIndex:= 0 to High(pDiags) do
+      Result.Kept:= Result.Kept + [LIndex];
+    Exit;
+  end;
+  Result.State:= nfsApplied;
+  LKnown:= KnownFingerprints(pBaselinePath);
+  LLines:= pBufferText.Replace(#13#10, #10).Replace(#13, #10).Split([#10]);
+  LCounts:= TDictionary<string, Integer>.Create;
+  try
+    for LIndex:= 0 to High(pDiags) do
+    begin
+      LLine:= pDiags[LIndex].Line;
+      LText:= '';
+      if InRange(LLine, 0, High(LLines)) then LText:= Trim(LLines[LLine]);
+      LKey:= LowerCase(pDiags[LIndex].Code) + '|' + LowerCase(StringReplace(pFilePath, '/', '\', [rfReplaceAll])) + '|' + LText;
+      if not LCounts.TryGetValue(LKey, LSeen) then LSeen:= 0;
+      LCounts.AddOrSetValue(LKey, LSeen + 1);
+      LRaw:= LKey;
+      if LSeen > 0 then LRaw:= LKey + #0 + IntToStr(LSeen);
+      if (LKnown = nil) or not LKnown.ContainsKey(THashSHA2.GetHashString(LRaw)) then
+        Result.Kept:= Result.Kept + [LIndex];
+    end;
+  finally
+    LCounts.Free;
+  end;
+end;
+
 function KeepRows(const pOrder, pKept: TArray<Integer>): TArray<Integer>;
 var
   LKept: TDictionary<Integer, Boolean>;

@@ -71,19 +71,19 @@ var
 begin
   Check('row: place= after [impl]',
     ParseSymbolRow('function     Classify                       PlugFix.Classify (AValue: Integer): string  (' + Loc +
-      ':5)  [impl 13-23] place=project', Row) and (Row.FilePath = Loc) and (Row.Line = 5),
+      ':5)  [impl 13-23] place=project', Row) and (Row.FilePath = Loc) and (Row.Line = 5),  // dl:ok magic-literal@ab30 -- REVIEWED 2026-11-29 NITS: test data (symbol-row fixture text offsets / line numbers, fixed timestamp parts), each literal stated by the fixture beside it
     Format('file=%s line=%d', [Row.FilePath, Row.Line]));
   Check('row: place= right after the location',
     ParseSymbolRow('class        TFoo                           Unit1.TFoo  (' + Loc + ':12) place=library', Row) and
-    (Row.FilePath = Loc) and (Row.Line = 12), Format('file=%s line=%d', [Row.FilePath, Row.Line]));
+    (Row.FilePath = Loc) and (Row.Line = 12), Format('file=%s line=%d', [Row.FilePath, Row.Line]));  // dl:ok magic-literal@b83f -- REVIEWED 2026-11-29 NITS: test data (symbol-row fixture text offsets / line numbers, fixed timestamp parts), each literal stated by the fixture beside it
   Check('row: forward at line suffix + place=',
     ParseSymbolRow('class        TBar                           Unit1.TBar  (' + Loc + ':30)  forward at line 3 place=project', Row) and
-    (Row.FilePath = Loc) and (Row.Line = 30), Format('file=%s line=%d', [Row.FilePath, Row.Line]));
+    (Row.FilePath = Loc) and (Row.Line = 30), Format('file=%s line=%d', [Row.FilePath, Row.Line]));  // dl:ok magic-literal@5ad9 -- REVIEWED 2026-11-29 NITS: test data (symbol-row fixture text offsets / line numbers, fixed timestamp parts), each literal stated by the fixture beside it
   Check('row: columns', ParseSymbolRow('function     Classify                       PlugFix.Classify (AValue: Integer): string  (' + Loc +
     ':5)  [impl 13-23] place=project', Row) and (Row.Kind = 'function') and (Row.QName = 'PlugFix.Classify'),
     Format('kind=%s qname=%s', [Row.Kind, Row.QName]));
   Check('row: header is not a row', not ParseSymbolRow('kind         name                           qualified_name', Row));
-  Check('row: separator is not a row', not ParseSymbolRow(StringOfChar('-', 75), Row));
+  Check('row: separator is not a row', not ParseSymbolRow(StringOfChar('-', 75), Row));  // dl:ok magic-literal@d3b0 -- REVIEWED 2026-11-29 NITS: test data (symbol-row fixture text offsets / line numbers, fixed timestamp parts), each literal stated by the fixture beside it
   Check('row: summary is not a row', not ParseSymbolRow('1 match(es)', Row));
   Check('row: note is not a row', not ParseSymbolRow('library: not configured', Row));
 end;
@@ -97,7 +97,7 @@ var
   Finding       : TLintFinding;
   R             : TNewFindingsResult;
 begin
-  Dir:= TPath.Combine(TPath.GetTempPath, 'plugcache-' + TGUID.NewGuid.ToString.Substring(1, 8));
+  Dir:= TPath.Combine(TPath.GetTempPath, 'plugcache-' + TGUID.NewGuid.ToString.Substring(1, 8));  // dl:ok magic-literal@1357 -- REVIEWED 2026-11-29 NITS: test data (symbol-row fixture text offsets / line numbers, fixed timestamp parts), each literal stated by the fixture beside it
   TDirectory.CreateDirectory(Dir);
   try
     Src:= TPath.Combine(Dir, 'c.pas');
@@ -109,7 +109,7 @@ begin
     Finding.StartLine:= 1;
     Finding.EndLine:= 1;
     TBaseline.Write(Base, [Finding]);
-    Stamp:= EncodeDate(2026, 1, 2) + EncodeTime(3, 4, 5, 0);
+    Stamp:= EncodeDate(2026, 1, 2) + EncodeTime(3, 4, 5, 0);  // dl:ok magic-literal@6981 -- REVIEWED 2026-11-29 NITS: test data (symbol-row fixture text offsets / line numbers, fixed timestamp parts), each literal stated by the fixture beside it
     TFile.SetLastWriteTime(Base, Stamp);
     R:= FilterNewFindings(Base, Src, [Diag(0, 'r1')]);
     Check('cache: baselined row dropped', Length(R.Kept) = 0, Format('kept %d', [Length(R.Kept)]));
@@ -121,6 +121,61 @@ begin
     TFile.SetLastWriteTime(Base, Stamp + 1);
     R:= FilterNewFindings(Base, Src, [Diag(0, 'r1')]);
     Check('cache: a new mtime reloads the baseline', (Length(R.Kept) = 1) and (R.State = nfsApplied),
+      Format('kept %d', [Length(R.Kept)]));
+  finally
+    TDirectory.Delete(Dir, True);
+  end;
+end;
+
+procedure BufferCases;
+{ v159 NITS nit 7 (a): the 'new only' decision fingerprints the EDITOR BUFFER's line text, not the saved file. The baseline
+  is written from the file as saved (line one / line two); the buffer is then edited without saving. }
+var
+  Dir, Src, Base: string;
+  Finding       : TLintFinding;
+  R             : TNewFindingsResult;
+  Disk          : string;
+begin
+  Dir:= TPath.Combine(TPath.GetTempPath, 'plugbuf-' + TGUID.NewGuid.ToString.Substring(1, 8));  // dl:ok magic-literal@2d31 -- REVIEWED 2026-11-29 NITS: test data (GUID slice for a unique scratch folder name)
+  TDirectory.CreateDirectory(Dir);
+  try
+    Src:= TPath.Combine(Dir, 'b.pas');
+    Base:= TPath.Combine(Dir, 'lint-baseline.json');
+    Disk:= 'line one' + sLineBreak + 'line two' + sLineBreak;
+    TFile.WriteAllText(Src, Disk, TEncoding.UTF8);
+    Finding:= Default(TLintFinding);
+    Finding.RuleId:= 'r1';
+    Finding.FilePath:= Src;
+    Finding.StartLine:= 1;
+    Finding.EndLine:= 1;
+    TBaseline.Write(Base, [Finding]);
+
+    R:= FilterNewFindingsBuffer(Base, Src, Disk, [Diag(0, 'r1')]);
+    Check('buffer: unedited buffer = saved text, the baselined row is dropped', (R.State = nfsApplied) and (Length(R.Kept) = 0),
+      Format('kept %d', [Length(R.Kept)]));
+    R:= FilterNewFindingsBuffer(Base, Src, 'line one EDITED' + #13#10 + 'line two' + #13#10, [Diag(0, 'r1')]);
+    Check('buffer: an edited unsaved line reads as new although the file on disk is unchanged', Length(R.Kept) = 1,
+      Format('kept %d', [Length(R.Kept)]));
+    R:= FilterNewFindingsBuffer(Base, Src, 'line one EDITED' + #13#10 + 'line two' + #13#10, [Diag(0, 'r1'), Diag(1, 'r1')]);
+    Check('buffer: only the edited line is new, the row 2 was never in the baseline, so it is new too', (Length(R.Kept) = 2),
+      Format('kept %d', [Length(R.Kept)]));
+    TFile.WriteAllText(Src, 'something else' + sLineBreak, TEncoding.UTF8);
+    R:= FilterNewFindingsBuffer(Base, Src, '  line one  ' + #10 + 'line two', [Diag(0, 'r1')]);
+    Check('buffer: the buffer wins over a changed file on disk; LF, indent and no final EOL are fine', Length(R.Kept) = 0,
+      Format('kept %d', [Length(R.Kept)]));
+    R:= FilterNewFindingsBuffer(Base, Src, '', [Diag(0, 'r1')]);
+    Check('buffer: a row beyond the buffer reads as empty text and is new', Length(R.Kept) = 1);
+    R:= FilterNewFindingsBuffer(TPath.Combine(Dir, 'nope.json'), Src, Disk, [Diag(0, 'r1')]);
+    Check('buffer: no baseline file keeps every row', (R.State = nfsNoBaseline) and (Length(R.Kept) = 1));
+
+    { parity with the CLI recipe: the same file text through both paths gives the same answer, ordinals included }
+    TFile.WriteAllText(Src, 'dup' + sLineBreak + 'dup' + sLineBreak + 'dup' + sLineBreak, TEncoding.UTF8);
+    Finding.StartLine:= 1;
+    TBaseline.Write(Base, [Finding, Finding]);
+    R:= FilterNewFindings(Base, Src, [Diag(0, 'r1'), Diag(1, 'r1'), Diag(2, 'r1')]);
+    Check('parity: disk path drops the two baselined duplicates, keeps the third', (Length(R.Kept) = 1) and (R.Kept[0] = 2));
+    R:= FilterNewFindingsBuffer(Base, Src, TFile.ReadAllText(Src, TEncoding.UTF8), [Diag(0, 'r1'), Diag(1, 'r1'), Diag(2, 'r1')]);
+    Check('parity: buffer path gives the same answer as the disk path', (Length(R.Kept) = 1) and (R.Kept[0] = 2),
       Format('kept %d', [Length(R.Kept)]));
   finally
     TDirectory.Delete(Dir, True);
@@ -162,6 +217,7 @@ begin
     '{"schema":"x","routines":[{"name":"C.D","line":9,"lines":2,"cyclomatic":1,"body_loc":1}]}');
   Check('parse: brace inside a stderr note skipped', (Length(Rows) = 1) and (Rows[0].Name = 'C.D'));
   CacheCases;
+  BufferCases;
   SymbolRowCases;
   Check('cmd line', LiveMetricsCmdLine('e.exe', 'd.sqlite', 'C:\f.pas') =
     '"e.exe" metrics --db "d.sqlite" --level routine --in "C:\f.pas" --top 0 --json');

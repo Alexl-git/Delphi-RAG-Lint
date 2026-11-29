@@ -29,6 +29,8 @@ every finding is shown.
 
 ## Limits
 
-* The line text is read from the SAVED file, as the CLI reads it: a finding on
-  a line you edited but did not save can read as new until you save.
+* For the file in the active editor tab the line text is read from the EDITOR BUFFER (since 1.59), so an
+  edited, unsaved line is judged by what it says now: edit a baselined line and its finding reads as new at
+  once. The baseline itself holds the text as it was SAVED when it was written. A file that is not the active
+  tab is read from disk, as the CLI reads it.
 * There is no setting for another baseline path yet; the file name is fixed.

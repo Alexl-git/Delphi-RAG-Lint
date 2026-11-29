@@ -567,7 +567,7 @@ end;
 
 begin
   try
-    Check('registry: the fixture registers its four data services', Length(RegisteredServices) = 4);
+    Check('registry: the fixture registers its four data services', Length(RegisteredServices) = 4);  // dl:ok magic-literal@4f2f -- REVIEWED 2026-11-29 NITS: test data (number of services the fixture registers, asserted by name in the message)
     TestAssign;
     TestAssignTo;
     TestOwnedList;
