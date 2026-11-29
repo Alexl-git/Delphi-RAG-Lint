@@ -73,7 +73,9 @@ function Initialize-EngineCompanions {
     (the deploy step is the controller's). When that exe is missing and this tree's own build output
     <Repo>\src\cli\Win64\Debug\drag-lint.exe exists, copy it plus its companions (*.dll, casts.castlib, rules\)
     into the worktree's OWN third_party\dll-win64 (gitignored), so a worktree battery does not start with
-    hundreds of "exe not found". An existing dll-win64 exe is NEVER touched (that is a deployed artefact).
+    hundreds of "exe not found". In the MAIN checkout an existing dll-win64 exe is NEVER touched (that is the
+    deployed artefact); in a WORKTREE one whose bytes differ from the build is replaced (v159 BATT), unless
+    -KeepDeployedExe.
     Returns $true when it staged, $false when nothing was done.
 #>
 function Initialize-DeployedEngineStage {
@@ -84,7 +86,14 @@ function Initialize-DeployedEngineStage {
   # LENG v158: in a git WORKTREE (.git is a FILE) the dll-win64 is this tree's own, so a stale staged exe is refreshed from the
   # build; in the main checkout (.git is a directory) it is the deployed artefact and is never touched. -KeepDeployedExe = old behaviour.
   $isWorktree = Test-Path -LiteralPath (Join-Path $Repo '.git') -PathType Leaf
-  $stale = $isWorktree -and -not $KeepDeployedExe -and (Test-Path -LiteralPath (Join-Path $built 'drag-lint.exe')) -and (Test-Path -LiteralPath (Join-Path $dst 'drag-lint.exe')) -and ((Get-Item -LiteralPath (Join-Path $built 'drag-lint.exe')).LastWriteTimeUtc -gt (Get-Item -LiteralPath (Join-Path $dst 'drag-lint.exe')).LastWriteTimeUtc)
+  # v159 BATT: "stale" = the staged bytes are not the build's bytes. The 1.58 rule compared mtimes, so a main-tree
+  # deploy copied in AFTER this tree's build (Copy-Item keeps the newer source mtime) survived and the battery
+  # measured the main exe. Size first, then SHA256 -- an mtime says nothing about which binary it is.
+  $builtExe = Join-Path $built 'drag-lint.exe'
+  $dstExe = Join-Path $dst 'drag-lint.exe'
+  $stale = $isWorktree -and -not $KeepDeployedExe -and (Test-Path -LiteralPath $builtExe) -and (Test-Path -LiteralPath $dstExe) -and
+    (((Get-Item -LiteralPath $builtExe).Length -ne (Get-Item -LiteralPath $dstExe).Length) -or
+     ((Get-FileHash -LiteralPath $builtExe -Algorithm SHA256).Hash -ne (Get-FileHash -LiteralPath $dstExe -Algorithm SHA256).Hash))
   if ((Test-Path -LiteralPath (Join-Path $dst 'drag-lint.exe')) -and -not $stale) { return $false }
   if (-not (Test-Path -LiteralPath (Join-Path $built 'drag-lint.exe'))) { return $false }
   [void](New-Item -ItemType Directory -Force -Path $dst)

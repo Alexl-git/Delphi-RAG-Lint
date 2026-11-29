@@ -295,14 +295,46 @@ Check 'the marker exempts its own line only, not the next one (positive control,
 # day the driver stops supplying it this guard reddens instead of resolving
 # 17 sites against a base nothing guarantees.
 $script:BareRelativeSites = 0
+# W1 (v159 BATT) -- a rooted literal inside the MAIN checkout is that runner's fallback for a
+# worktree with no engine of its own (run_v156_UIM: "...\third_party\dll-win64" of the main
+# tree when this tree's copy is missing). From a worktree the runner opens THIS tree's exe
+# whenever it exists, and Check 2 below already fails when it does not -- so the exe to check
+# is this checkout's copy at the same repo-relative path, never the main tree's deploy state.
+# $Main is the main checkout root (no trailing \) or empty in the main checkout itself.
+$script:RemappedSites = 0
+function Convert-ToThisCheckout([string]$Full, [string]$Base, [string]$Main) {
+  if ($Main -and $Full.StartsWith($Main + '\', [StringComparison]::OrdinalIgnoreCase)) {
+    $script:RemappedSites++
+    return [IO.Path]::GetFullPath((Join-Path $Base $Full.Substring($Main.Length + 1)))
+  }
+  return $Full
+}
+$w1Hit  = Convert-ToThisCheckout ('C:\MainRepo\third_party\dll-win64\' + $EXE_) 'C:\Lane\wt' 'C:\MainRepo'
+$w1Peer = Convert-ToThisCheckout ('C:\MainRepo2\third_party\dll-win64\' + $EXE_) 'C:\Lane\wt' 'C:\MainRepo'
+$w1Main = Convert-ToThisCheckout ('C:\MainRepo\third_party\dll-win64\' + $EXE_) 'C:\MainRepo' ''
+$script:RemappedSites = 0
+Check 'a rooted literal in the MAIN checkout resolves to THIS checkout''s copy from a worktree (W1)' `
+  ($w1Hit -eq ('C:\Lane\wt\third_party\dll-win64\' + $EXE_)) "(got $w1Hit)"
+Check 'CONTROL: a sibling directory sharing the main root as a PREFIX is not remapped (W1)' `
+  ($w1Peer -eq ('C:\MainRepo2\third_party\dll-win64\' + $EXE_)) "(got $w1Peer)"
+Check 'CONTROL: in the main checkout itself (no main root) a rooted literal is unchanged (W1)' `
+  ($w1Main -eq ('C:\MainRepo\third_party\dll-win64\' + $EXE_)) "(got $w1Main)"
 function Resolve-ExeLiteral([string]$Literal, [string]$RunnerDir) {
   $s = $Literal
   if ($s.StartsWith('$PSScriptRoot')) { $s = $s.Substring('$PSScriptRoot'.Length).TrimStart('\', '/'); $base = $RunnerDir }
   elseif ($s.StartsWith('..'))        { $base = $RunnerDir }
-  elseif ([IO.Path]::IsPathRooted($s)) { return [IO.Path]::GetFullPath($s) }
+  elseif ([IO.Path]::IsPathRooted($s)) { return (Convert-ToThisCheckout ([IO.Path]::GetFullPath($s)) $Repo $script:MainRoot) }
   else                                 { $base = $Repo; $script:BareRelativeSites++ }
   if ($s -match '\$') { return $null }   # any other variable: cannot resolve statically
   return [IO.Path]::GetFullPath((Join-Path $base $s))
+}
+
+# W1 -- the MAIN checkout of this repository when $Repo is a linked worktree, else $null.
+$script:MainRoot = $null
+$commonDir = & { $ErrorActionPreference = 'Continue'; & git -C $Repo rev-parse --path-format=absolute --git-common-dir 2>$null }
+if ($commonDir) {
+  $mainCand = [IO.Path]::GetFullPath((Split-Path -Parent ($commonDir.Trim() -replace '/', '\')))
+  if (-not [string]::Equals($mainCand.TrimEnd('\'), $Repo.TrimEnd('\'), [StringComparison]::OrdinalIgnoreCase)) { $script:MainRoot = $mainCand.TrimEnd('\') }
 }
 
 $testsRoot = Join-Path $Repo 'tests'
@@ -329,6 +361,16 @@ foreach ($f in $runners) {
     $targets[$key].Sites.Add(("{0}:{1}" -f $rel, $hit.Line))
   }
   if ($anyResolved) { $runnersWithResolvedSite++ }
+}
+# W1 (v159 BATT) -- run from a git WORKTREE, a ROOTED literal naming the MAIN checkout
+# (run_v156_UIM: "fall back to C:\Projects\...\third_party\dll-win64") resolved to the MAIN
+# deployed exe, so the 1.57 and 1.58 INT batteries failed on the main tree's deploy state
+# instead of measuring the worktree's own build. Asserted end to end: from a worktree, no
+# target may lie in the main checkout.
+if ($script:MainRoot) {
+  $foreign = @($targets.Values | Where-Object { $_.Path.StartsWith($script:MainRoot + '\', [StringComparison]::OrdinalIgnoreCase) })
+  Check 'run from a worktree, no resolved target lies in the MAIN checkout (W1)' ($foreign.Count -eq 0) `
+    ("(main $script:MainRoot; $script:RemappedSites rooted site(s) mapped into this checkout; $($foreign.Count) foreign: $(($foreign | ForEach-Object { $_.Path + ' <- ' + ($_.Sites -join ', ') }) -join '; '))")
 }
 Check 'runners resolve at least one exe target' ($targets.Count -gt 0) `
   "($($targets.Count) distinct target(s) from $siteCount site(s); $runnersWithResolvedSite runner(s) with a RESOLVED site)"

@@ -3,6 +3,10 @@
 All notable changes to Delphi-RAG-Lint. This project is **alpha -- expect
 breaking changes** until v2.0.
 
+## v1.59.0-alpha -- unreleased
+
+- TESTS (BATT): `run_exe_freshness` run from a git worktree maps a rooted literal naming the MAIN checkout onto the worktree's own copy (it used to fail on the main tree's deploy state); a worktree's staged `third_party\dll-win64` exe is replaced whenever its bytes differ from the tree's build (the mtime rule kept a newer main-tree copy); `run_lsp_full_rules_guard` / `run_lsp_library_margin_guard` count only their OWN `FullRulesChildStub` as an orphan (by image path: a sibling runner's live stub made the -Jobs 4 flake); `run_stage_progress_guard` P5 holds the search stage open with `DRAGLINT_TEST_SEARCH_HOLD_MS` over a bulk-size fixture (a ~20 ms stage vs a ~16 ms beat was a scheduling race).
+
 ## v1.58.0-alpha -- 2026-11-29
 
 - ENGINE (LENG): engine copies are whole-folder copies with a companion-DLL check (`Assert-EngineCompanions`), no Windows error popups in the test helpers, the battery stages the exe built in the worktree, and `stage-engine` refreshes `drag-lint-config.exe` from its build folder. New guard `run_engine_companion_dlls_guard.ps1`.

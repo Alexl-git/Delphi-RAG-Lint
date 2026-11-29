@@ -164,6 +164,13 @@ $csc = @('Framework64', 'Framework') | ForEach-Object { Join-Path $env:WINDIR "M
 $stubDir = Join-Path $WorkDir 'stub'
 New-Item -ItemType Directory -Force $stubDir | Out-Null
 $stubExe = Join-Path $stubDir 'FullRulesChildStub.exe'
+# v159 BATT: an orphan is a stub THIS run started -- matched by image PATH, never by name alone. Under
+# -Jobs 4 run_lsp_library_margin_guard / run_lsp_c15_server_fixes_guard compile the same FullRulesChildStub.exe
+# into their own work dirs, and a name-wide Get-Process counted THEIR live child as our orphan.
+function Get-OwnStubProcess([string]$Path) {
+  $want = [IO.Path]::GetFullPath($Path)
+  return @(Get-Process -Name FullRulesChildStub -ErrorAction SilentlyContinue | Where-Object { $_.Path -and [string]::Equals($_.Path, $want, [StringComparison]::OrdinalIgnoreCase) })
+}
 $stubOk = $false
 if ($csc) {
   $null = & { $ErrorActionPreference = 'Continue'; & $csc /nologo /out:$stubExe (Join-Path $PSScriptRoot 'fixtures\lsp\FullRulesChildStub.cs') 2>&1 | ForEach-Object { "$_" } }
@@ -239,7 +246,7 @@ if (-not $stubOk) {
     Check 'T1 timeout: stderr reports the fallback to the subset' ($to.Err -match 'full-rules fallback to the subset') ''
     Check 'T1 timeout: a publishDiagnostics frame is still sent (subset)' ($to.Out -match '"diagnostics":\[') ''
     Check 'T1 timeout: no full-rules-only rule id is published' (($to.Codes -notcontains 'missing-inherited-ctor') -and ($to.Codes -notcontains 'zz-stub-rule')) ''
-    Check 'T1 timeout: the timed-out child was terminated (no orphan stub)' (-not (Get-Process -Name FullRulesChildStub -ErrorAction SilentlyContinue)) ''
+    Check 'T1 timeout: the timed-out child was terminated (no orphan stub)' ((Get-OwnStubProcess $stubExe).Count -eq 0) ''
 
     # ---- 1.40 lsp lane: the child budget is a STALL budget (owner ruling 2026-11-01) ----
     # burnemit = a child that burns CPU for longer than the whole budget and THEN answers: working, so it must live and its findings arrive.
@@ -256,7 +263,7 @@ if (-not $stubOk) {
     Check 'S1 superseded child: stderr says the first save was superseded' ($sp.Err -match 'full-rules superseded') ''
     Check 'S1 superseded child: the newer save is not held for the first child (killed, not waited out)' ($sp.Seconds -lt 50) ("{0:N1} s < 50 s (two un-superseded 30 s burns take 60+ s)" -f $sp.Seconds)
     Check 'S1 superseded child: the newer save''s findings are published' ($sp.Codes -contains 'zz-stub-rule') ''
-    Check 'S1 superseded child: no orphan stub' (-not (Get-Process -Name FullRulesChildStub -ErrorAction SilentlyContinue)) ''
+    Check 'S1 superseded child: no orphan stub' ((Get-OwnStubProcess $stubExe).Count -eq 0) ''
     # silent child (no output, no CPU) is still killed after the budget: covered by T1 timeout above.
     # encoding: the child is asked for UTF-8 and the stub answers a non-ASCII rule id only then.
     $utfF = Join-Path $stubDir 'utf8.json'

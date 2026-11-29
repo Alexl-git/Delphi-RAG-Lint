@@ -32,7 +32,7 @@ param(
   [switch]$KeepWorkDir,
   [string]$Exe         = '',
   [string]$RulesDir    = '',
-  [string]$WorkDir     = "C:\TEMP\draglint_lsp_lib_margin_$PID",
+  [string]$WorkDir     = "$env:TEMP\draglint_lsp_lib_margin_$PID",   # v159 BATT: was a hard-coded C:\TEMP (ignored TEMP)
   [int]   $StubSleepMs = 10000
 )
 # Defaults that need the script path are resolved HERE, not in param(): Windows PowerShell 5 run with
@@ -108,6 +108,13 @@ $csc = @('Framework64', 'Framework') | ForEach-Object { Join-Path $env:WINDIR "M
 $stubExe = Join-Path $WorkDir 'FullRulesChildStub.exe'
 if ($csc) { $null = & { $ErrorActionPreference = 'Continue'; & $csc /nologo /out:$stubExe (Join-Path $PSScriptRoot 'fixtures\lsp\FullRulesChildStub.cs') 2>&1 | ForEach-Object { "$_" } } }
 Check 'SANITY: the stub child compiled (csc + FullRulesChildStub.cs)' (Test-Path $stubExe) ('csc=' + $csc)
+# v159 BATT: an orphan is a stub THIS run started -- matched by image PATH, never by name alone. Under
+# -Jobs 4 run_lsp_library_margin_guard / run_lsp_c15_server_fixes_guard compile the same FullRulesChildStub.exe
+# into their own work dirs, and a name-wide Get-Process counted THEIR live child as our orphan.
+function Get-OwnStubProcess([string]$Path) {
+  $want = [IO.Path]::GetFullPath($Path)
+  return @(Get-Process -Name FullRulesChildStub -ErrorAction SilentlyContinue | Where-Object { $_.Path -and [string]::Equals($_.Path, $want, [StringComparison]::OrdinalIgnoreCase) })
+}
 $emitF = Join-Path $WorkDir 'emit.json'
 # The stub's answer is a REAL lint array (project store) with the rule id made synthetic,
 # so a published zz-stub-rule can only come from the substituted child.
@@ -146,7 +153,7 @@ if (Test-Path $stubExe) {
   Check 'B3b library store: no fallback to the subset' ($sl.Err -notmatch 'fallback') $sl.Err
   Check 'B4  CONTROL: project store: the same child hits the 8 s budget and falls back' `
         ($sp.Err -match 'full-rules fallback to the subset' -and $sp.Codes -notcontains 'zz-stub-rule') $sp.Err
-  Check 'B4b no orphan stub left behind' (-not (Get-Process -Name FullRulesChildStub -ErrorAction SilentlyContinue)) ''
+  Check 'B4b no orphan stub left behind' ((Get-OwnStubProcess $stubExe).Count -eq 0) ''
 }
 
 Write-Host ''
