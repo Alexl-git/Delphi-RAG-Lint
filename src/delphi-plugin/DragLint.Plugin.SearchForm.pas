@@ -30,10 +30,11 @@ implementation
 uses
   System.SysUtils, System.Generics.Collections,
   Vcl.StdCtrls, Vcl.ComCtrls, Vcl.ExtCtrls, Winapi.Windows,
-  DragLint.Plugin.CliAsync, DragLint.Plugin.ProcRun, DragLint.Plugin.SearchParse,
+  DragLint.Plugin.CliAsync, DragLint.Plugin.ProcRun,
+  DragLint.Plugin.SearchParse, // dl:unit DragLint.Plugin.SearchParse accepted -- SEARCH_SCOPE_DEFAULT is the scope an out-of-range index falls back to; it travels with the parser that maps a scope index to its word
   DragLint.Plugin.HoverForm, DragLint.Plugin.DbResolver, DragLint.Plugin.Settings,
-  DragLint.Plugin.ExeResolver, DragLint.Plugin.UsagesForm;
-
+  DragLint.Plugin.ExeResolver, // dl:unit DragLint.Plugin.ExeResolver accepted -- ENGINE_NOT_FOUND_MSG is the text the resolver refusal is reported with; it travels with the resolver
+  DragLint.Plugin.UsagesForm;
 const
   USAGES_STALL_MS = 30000;
   SEARCH_STALL_MS = 15000;
