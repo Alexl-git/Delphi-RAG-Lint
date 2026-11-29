@@ -1,0 +1,9 @@
+# v159 ORMGEN2 S5 (owner Q158-ORM-3): a declaration inside a generated DB-RAD region is a column mirror -- its
+# type is the field repository's VAR_TYPE, and update-orm rewrites the line -- so money-as-float stays silent there
+# (lines 9, 10, 21); hand-written declarations outside a DB-RAD region still fire (12, and 14 inside a region that
+# is not DB-RAD).
+money-as-float 12
+money-as-float 14
+!money-as-float 9
+!money-as-float 10
+!money-as-float 21

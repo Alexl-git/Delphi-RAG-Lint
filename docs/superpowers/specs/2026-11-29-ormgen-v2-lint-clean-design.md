@@ -102,3 +102,31 @@ No slice changes extraction: DRAGLINT_EXTRACTOR_VERSION stays.
 Fixture, std set, generated units: 66 -> 34 (param-name-prefix 29 -> 0, review-marker-unused 3 -> 0;
 every other rule unchanged). OrmGenTests 193/0 (N1..N10 new, watched red first: 7 fail); run battery
 13/0 with the new `named\` form (pre-v2 names, re-stamped) as the upgrade-orm-headers target.
+
+## S4 / S5 / S6 result (lane v159 ORMGEN2, owner answers Q158-ORM-2/3/4)
+
+* **S4** -- `DRagLint.FieldRepo.OrmBase`: the generator writes `uMicServerDataService`
+  (`TMicServerDataService<I: IMicObject>`: Ready / Load / Save / NextID / CheckKeys, transactions, logging) and
+  `uMicClientDataService` (`TMicClientDataService<I>`: Send / Load / Save / DeleteByKey / RequestNextID).
+  A fresh service unit is a thin descendant whose overrides are regions: _SERVER 8A, 9A, **8K** (key check +
+  key params), 8 (row copy only), **9K** (generator keys + key check), 9 (column params only); _CLIENT CL-LOAD
+  (KeyError body), CL-KEY, CL-NEXTID (`RequestNextID`), CL-DEL (fills `Missing`). update-orm recognises a thin
+  unit by its base class and writes the thin region forms with the v2 field names; a pre-1.59 (fat) unit keeps
+  the full forms (`TOrmGenerator.FatServices` writes that shape for tests). ORM3 COMMON receives the two base
+  units as written by `repo gen-dataservice` (stubs it relies on: IMicObject.Modified / Reader / Writer,
+  IDataService / IDataService<I>, IThreadStorage, IABZLoggingSys, TLogContext.ForDB, TPipeClientConnection,
+  Pipes.Protocol, EUndefinedKeyValue, MStreams.NewName / TABZMemoryStream).
+  high-response: `TmcX` has two accessors per column behind the Imc interface properties -- no base class can
+  take them -- so the generator estimates the response set as the rule counts it and writes a hashed
+  `dl:ok high-response@<hash>` on the declaration when it passes 50.
+* **S5** -- rule side: `money-as-float` skips declarations inside a `DB-RAD` region (the type is the
+  repository's VAR_TYPE, update-orm rewrites the line; owner: these columns are statistics, not money). Fixture
+  `tests\lint\money-as-float-dbrad`.
+* **S6** -- `DRagLint.FieldRepo.OrmUses`: uses clauses computed from the symbols a unit names (identifiers not
+  declared in it, plus member-syntax needs such as the string helper of `.Trim`); the index
+  (`--db` / `--library-db` -> `TOrmUnitResolver`) says where a symbol is declared, the generator's table
+  answers when the index does not know it or is ambiguous. With the index, update-orm refreshes the clauses of an
+  existing unit: removes TableTools boilerplate nothing names, adds needed units, keeps every other unit and
+  System.SysUtils.
+* Fixture, acceptance set (default + magic-literal, multiple-statements-per-line, commented-out-code): 11 -> 0,
+  base units included; the run battery has no open slice left.
