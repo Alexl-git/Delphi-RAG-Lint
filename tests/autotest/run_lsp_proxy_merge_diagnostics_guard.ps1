@@ -62,7 +62,8 @@ if (Test-Path $WorkDir) { Remove-Item -Recurse -Force $WorkDir }
 New-Item -ItemType Directory $WorkDir | Out-Null
 
 function Invoke-Raw {
-  param([string]$exe, [string[]]$argv, [byte[]]$c1, [hashtable]$envs = @{}, [byte[]]$c2 = $null, [int]$delayMs = 0)
+  param([string]$exe, [string[]]$argv, [byte[]]$c1, [hashtable]$envs = @{}, [byte[]]$c2 = $null, [int]$delayMs = 0,
+        [scriptblock]$between = $null, [int]$tailMs = 0)
   $psi = New-Object System.Diagnostics.ProcessStartInfo
   $psi.FileName               = $exe
   foreach ($a in $argv) { [void]$psi.ArgumentList.Add($a) }
@@ -80,7 +81,12 @@ function Invoke-Raw {
   try {
     $sin = $p.StandardInput.BaseStream
     if ($c1 -and $c1.Length) { $sin.Write($c1, 0, $c1.Length); $sin.Flush() }
-    if ($c2 -and $c2.Length) { Start-Sleep -Milliseconds $delayMs; $sin.Write($c2, 0, $c2.Length); $sin.Flush() }
+    if ($c2 -and $c2.Length) {
+      Start-Sleep -Milliseconds $delayMs
+      if ($between) { & $between }
+      $sin.Write($c2, 0, $c2.Length); $sin.Flush()
+      if ($tailMs -gt 0) { Start-Sleep -Milliseconds $tailMs }
+    }
     $sin.Close()
   } catch { }
   $done = $p.WaitForExit(60000)
@@ -402,6 +408,44 @@ $n = Invoke-Raw $Exe $qArgs $nBytes @{ DRAGLINT_MERGE_TEST_LINT_DELAY_MS = '1500
 $np = @((Publishes $n.Out) | Where-Object { $_.Frame.Body.Contains('stub-queue-full-6666') })
 Check 'control: the Dirty.pas publish was forwarded' ($np.Count -ge 1) ("count=$($np.Count)")
 Check 'a publish for Dirty.pas carries drag-lint findings (the lint was not dropped)' (@($np | Where-Object { $_.Sources -contains 'drag-lint' }).Count -ge 1) ("all=$(($np | ForEach-Object { $_.Sources -join '+' }) -join ' | ')")
+
+# --- (o) v158 RC-1: a file changed ON DISK is not left dirty -----------------
+# VS Code reloads an open, unmodified editor whose file another tool rewrote and
+# sends a didChange for it -- but never a didSave. The proxy marked the URI
+# dirty on that didChange and nothing cleared it, so every later publish carried
+# the pre-edit drag-lint set (owner's VS Code, 2026-11-28, a window alive since
+# 11/26). The editor's file watcher sends workspace/didChangeWatchedFiles for
+# the same write: Created/Changed means the disk is authoritative again.
+Write-Host ''
+Write-Host '(o) didChange + didChangeWatchedFiles (Changed) -> the next publish is merged' -ForegroundColor Cyan
+function Watched([string]$uri, [int]$type) {
+  return Frame ('{"jsonrpc":"2.0","method":"workspace/didChangeWatchedFiles","params":{"changes":[{"uri":"' + $uri + '","type":' + $type + '}]}}')
+}
+$pubO = PublishBody $dirtyUri 'stub-after-reload-9999'
+$o1 = Invoke-Raw $Exe $onArgs ([byte[]]((DocNote 'textDocument/didChange' $dirtyUri) + (Watched $dirtyUri 2) + (Frame $pubO)))
+$oP = @((Publishes $o1.Out) | Where-Object { $_.Frame.Body.Contains('stub-after-reload-9999') })
+Check 'after a disk change: the publish is merged (drag-lint present)' ($oP.Count -eq 1 -and ($oP[0].Sources -contains 'drag-lint')) ("count=$($oP.Count) sources=$($oP[0].Sources -join ',')")
+# control: a Deleted event (type 3) does not clear the dirty mark
+$o3 = Invoke-Raw $Exe $onArgs ([byte[]]((DocNote 'textDocument/didChange' $dirtyUri) + (Watched $dirtyUri 3) + (Frame $pubO)))
+$o3P = @((Publishes $o3.Out) | Where-Object { $_.Frame.Body.Contains('stub-after-reload-9999') })
+Check 'control: after a Deleted event the publish is still the original bytes' ($o3P.Count -eq 1 -and $o3P[0].Frame.Body -ceq $pubO) ("count=$($o3P.Count) sources=$($o3P[0].Sources -join ',')")
+
+# --- (p) v158 RC-1: a disk change re-lints a URI already shown ---------------
+# The stale set must go even when DelphiLSP publishes nothing new: the proxy
+# re-lints the file from disk and publishes the merged set itself.
+Write-Host ''
+Write-Host '(p) a disk change of a shown URI re-lints it and publishes the fresh set' -ForegroundColor Cyan
+$fixed = Join-Path $WorkDir 'Fixed.pas'
+[IO.File]::WriteAllText($fixed, [IO.File]::ReadAllText($dirty).Replace('unit Dirty;', 'unit Fixed;'), [Text.Encoding]::ASCII)
+$fixedUri = Uri $fixed
+$pubP = PublishBody $fixedUri 'stub-before-fix-8888'
+$initP = Frame '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"capabilities":{}}}'
+$c2P = [byte[]]((DocNote 'textDocument/didChange' $fixedUri) + (Watched $fixedUri 2))
+$fixIt = { [IO.File]::WriteAllText($fixed, "unit Fixed;`r`n`r`ninterface`r`n`r`nimplementation`r`n`r`nend.`r`n", [Text.Encoding]::ASCII) }
+$p = Invoke-Raw $Exe $onArgs ([byte[]]($initP + (Frame $pubP))) @{} $c2P 6000 $fixIt 6000
+$pp = @((Publishes $p.Out) | Where-Object { $_.Frame.Body.Contains('stub-before-fix-8888') })
+Check 'control: the first publish carries drag-lint findings' ($pp.Count -ge 1 -and ($pp[0].Sources -contains 'drag-lint')) ("all=$(($pp | ForEach-Object { $_.Sources -join '+' }) -join ' | ')")
+Check 'after the fix on disk: a later publish carries no drag-lint finding' ($pp.Count -ge 2 -and -not ($pp[-1].Sources -contains 'drag-lint')) ("all=$(($pp | ForEach-Object { $_.Sources -join '+' }) -join ' | ')")
 Write-Host ''
 if ($script:Failed) { Write-Host 'FAIL' -ForegroundColor Red; exit 1 } else { Write-Host 'PASS' -ForegroundColor Green; exit 0 }
 } finally {
