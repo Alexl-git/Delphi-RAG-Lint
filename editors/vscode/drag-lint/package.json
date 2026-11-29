@@ -2,7 +2,7 @@
   "name": "drag-lint",
   "displayName": "drag-lint (Delphi)",
   "description": "Delphi/Pascal language server backed by the drag-lint index: hover, go-to-definition, find-references, workspace symbols, completion and signature help.",
-  "version": "1.6.13",
+  "version": "1.6.14",
   "publisher": "drag-lint",
   "license": "SEE LICENSE IN LICENSE",
   "engines": {
@@ -149,6 +149,22 @@
           "default": 15,
           "minimum": 0,
           "markdownDescription": "DEC-14: every N minutes, compare the deployed engine (`#dragLint.engineSource#`) with the build this window's private copy was made from, and when a newer one exists show ONE notice per build with an **Update engine copy now** button. Never restarts anything on its own. `0` = off; the default is 15 (v158: off by default, a long-lived window ran a three-release-old copy unannounced). Ignored with `#dragLint.serverPath#` set or `#dragLint.engineUpdate#` = `off`."
+        },
+        "dragLint.engineStaleAction": {
+          "type": "string",
+          "enum": ["notify", "auto"],
+          "default": "notify",
+          "markdownEnumDescriptions": [
+            "Show the stale-engine notice and let you press **Update engine copy now** (the 1.58 behaviour; never swaps by itself).",
+            "When a newer deployed build is seen, run **Update Engine Copy Now** automatically -- only when no Pascal editor has unsaved changes, the window has been idle for `#dragLint.engineUpdateIdleMinutes#`, and no engine hold is active. The language server restarts once."
+          ],
+          "markdownDescription": "v159: what to do when a newer deployed engine exists (checked every `#dragLint.engineStaleNoticeMinutes#`, so that must be above 0). `auto` is an opt-in that RELAXES DEC-14 (a live server is never swapped underneath the user); the default keeps it. Ignored with `#dragLint.serverPath#` set or `#dragLint.engineUpdate#` = `off`."
+        },
+        "dragLint.engineUpdateIdleMinutes": {
+          "type": "number",
+          "default": 5,
+          "minimum": 1,
+          "markdownDescription": "Minutes without typing, cursor moves, editor switches or window focus changes before `#dragLint.engineStaleAction#` = `auto` may swap the engine copy."
         },
         "dragLint.fullRules": {
           "type": "boolean",

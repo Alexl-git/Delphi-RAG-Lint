@@ -53,6 +53,8 @@ rebuild, the copy is stale until you reload the window** or run
 |---|---|---|
 | `dragLint.engineSource` | the deployed `drag-lint.exe` | The binary the private copy MIRRORS FROM |
 | `dragLint.engineUpdate` | `onActivate` | When the copy is refreshed: `onActivate`, `manual`, or `off` |
+| `dragLint.engineStaleAction` | `notify` | What to do when a newer deployed engine exists: `notify` (notice + button, never swaps) or `auto` (opt-in, see below) |
+| `dragLint.engineUpdateIdleMinutes` | `5` | Idle minutes before `auto` may swap |
 | `dragLint.delphiLsp` | `false` | Run `lsp --proxy` in front of RAD Studio DelphiLSP (compiler diagnostics + hover next to drag-lint). Needs a `*.delphilsp.json` in the workspace; see docs/wiki/lsp-proxy-merge.md |
 | `dragLint.delphiLspMerge` | all five `--merge-*` | Which merge flags the proxy gets; `[]` = plain relay |
 | `dragLint.delphiLspConfig` | *(empty)* | Path of the `.delphilsp.json` to use (empty = first one in the workspace) |
@@ -60,6 +62,8 @@ rebuild, the copy is stale until you reload the window** or run
 | `dragLint.databases` | *(empty)* | Explicit `--db` paths; empty means auto-select from the manifest |
 | `dragLint.colors.bdsVersion` | `auto` | Which RAD Studio install the colour commands read, e.g. `37.0`; `auto` picks the newest |
 | `dragLint.trace.server` | `off` | Log the LSP conversation to the `drag-lint` output channel |
+
+`dragLint.engineStaleAction` = `auto` (v1.6.14, opt-in) runs **Update Engine Copy Now** by itself when a newer deployed build is seen, but only when no Pascal editor has unsaved changes, the window has been idle for `dragLint.engineUpdateIdleMinutes`, and no engine hold is active; otherwise it waits for the next check. It needs `dragLint.engineStaleNoticeMinutes` above 0. This relaxes DEC-14 (a live server is never swapped underneath you) on opt-in only; the default `notify` keeps it. The language server restarts once on a swap.
 
 Setting `dragLint.engineUpdate` to `off`, or pointing `dragLint.serverPath` at
 the deployed path, restores the pre-1.4 behaviour -- VS Code and the Delphi IDE

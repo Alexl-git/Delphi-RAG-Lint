@@ -24,6 +24,7 @@ const serverargs = require('./lib/serverargs');
 const delphilsp = require('./lib/delphilsp');
 const enginestale = require('./lib/enginestale');
 const enginehold = require('./lib/enginehold');
+const engineautoupdate = require('./lib/engineautoupdate');
 const exceptionfacts = require('./lib/exceptionfacts');
 const deferredhover = require('./lib/deferredhover');
 const disablerule = require('./lib/disablerule');
@@ -853,11 +854,20 @@ async function disableRule(...args) {
 // Says a newer deployed engine exists; the user decides. Never restarts.
 let staleTimer;
 let staleLastNotified = '';
+// v159 RC2: last user activity in this window (typing, cursor, editor switch, focus).
+let lastActivityMs = Date.now();
+function touchActivity() { lastActivityMs = Date.now(); }
 function startStaleNotice(context) {
   const minutes = Number(cfg().get('engineStaleNoticeMinutes')) || 0;
   const source = (cfg().get('engineSource') || '').trim();
   if (minutes <= 0 || !source) return;
   if ((cfg().get('serverPath') || '').trim() || cfg().get('engineUpdate') === 'off') return;
+  context.subscriptions.push(
+    workspace.onDidChangeTextDocument(touchActivity),
+    window.onDidChangeTextEditorSelection(touchActivity),
+    window.onDidChangeActiveTextEditor(touchActivity),
+    window.onDidChangeWindowState(touchActivity)
+  );
   staleTimer = setInterval(() => {
     // v158 RC-2: the build this window RUNS, read from the copy's directory on
     // every tick -- not the source stamp at activation, which was wrong after a
@@ -866,6 +876,20 @@ function startStaleNotice(context) {
     let now = '';
     try { now = stampOf(source); } catch (e) { return; }
     if (!enginestale.shouldNotify(running, now, staleLastNotified)) return;
+    // v159 RC2 (opt-in, dragLint.engineStaleAction = "auto"): swap by itself, but only
+    // when no Pascal editor is dirty, the window was idle N minutes and no hold is
+    // active. Blocked -> stay silent and retry on the next tick (lastNotified unset).
+    if (cfg().get('engineStaleAction') === 'auto') {
+      const dirtyPascal = workspace.textDocuments.some((d) => d.isDirty && d.languageId === 'pascal');
+      if (!engineautoupdate.shouldAutoSwap({
+        mode: 'auto', dirtyPascal: dirtyPascal, idleMs: Date.now() - lastActivityMs,
+        idleMinutes: cfg().get('engineUpdateIdleMinutes'), holdSeconds: readHold()
+      })) return;
+      staleLastNotified = now;
+      log('engineStaleAction=auto: newer deployed engine, window idle and clean -- updating the engine copy');
+      commands.executeCommand('dragLint.updateEngine');
+      return;
+    }
     staleLastNotified = now;
     window.showInformationMessage(
       'drag-lint: a newer engine is deployed than the one this window runs.',

@@ -66,3 +66,15 @@ Guard: `tests\autotest\run_lsp_watch_pascal_guard.ps1` (drives the LSP over stdi
 closed file with a finding publishes it, rewritten clean publishes an empty array, an open file
 and a non-source file publish nothing). Related guards: `run_lsp_clear_diags_guard.ps1`,
 `run_vscode_extension_contract.ps1`.
+
+## Automatic engine-copy swap (opt-in, 1.6.14)
+
+By default (DEC-14) a window only SAYS that a newer deployed engine exists (`dragLint.engineStaleNoticeMinutes`, default 15) and offers **Update engine copy now**; it never swaps a live language server by itself.
+
+Setting `dragLint.engineStaleAction` to `auto` relaxes that on opt-in only: when a newer build is seen the extension runs **Update Engine Copy Now** itself, but only when
+
+- no Pascal editor has unsaved changes,
+- the window has been idle (no typing, cursor moves, editor switches or focus changes) for `dragLint.engineUpdateIdleMinutes` (default 5), and
+- no engine hold (`drag-lint ide-release`) is active.
+
+If any condition fails the check is retried on the next tick. `notify` (the default) never swaps. Ignored with `dragLint.serverPath` set or `dragLint.engineUpdate` = `off`; needs `engineStaleNoticeMinutes` above 0. The decision is `lib/engineautoupdate.js`, tested by `test/engineautoupdate.test.js`. Owner ruling Q158-RC-1 (c).

@@ -3,6 +3,10 @@
 All notable changes to Delphi-RAG-Lint. This project is **alpha -- expect
 breaking changes** until v2.0.
 
+## v1.59.0-alpha -- unreleased
+
+- VS CODE (RC2): opt-in `dragLint.engineStaleAction` = `auto` swaps the engine copy by itself when a newer build is deployed, only with no dirty Pascal editor, the window idle `dragLint.engineUpdateIdleMinutes` (default 5) and no engine hold; default `notify` is the 1.58 behaviour (relaxes DEC-14 on opt-in only). Extension 1.6.14.
+
 ## v1.58.0-alpha -- 2026-11-29
 
 - ENGINE (LENG): engine copies are whole-folder copies with a companion-DLL check (`Assert-EngineCompanions`), no Windows error popups in the test helpers, the battery stages the exe built in the worktree, and `stage-engine` refreshes `drag-lint-config.exe` from its build folder. New guard `run_engine_companion_dlls_guard.ps1`.
