@@ -60,6 +60,7 @@ contains
   DragLint.Plugin.DiagnosticCache in 'DragLint.Plugin.DiagnosticCache.pas',
   DragLint.Plugin.DiagList in 'DragLint.Plugin.DiagList.pas',
   DragLint.Plugin.NewFindings in 'DragLint.Plugin.NewFindings.pas',
+  DragLint.Plugin.SymbolRow in 'DragLint.Plugin.SymbolRow.pas',
   DragLint.Plugin.LiveMetrics in 'DragLint.Plugin.LiveMetrics.pas',
   DragLint.Plugin.CodeLensCache in 'DragLint.Plugin.CodeLensCache.pas',
   DragLint.Plugin.EditViewNotifier in 'DragLint.Plugin.EditViewNotifier.pas',

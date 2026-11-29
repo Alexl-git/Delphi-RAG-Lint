@@ -52,6 +52,7 @@ implementation
 
 uses
   System.SysUtils
+  , DragLint.Plugin.SymbolRow
   , Vcl.Forms
   , Vcl.ComCtrls
   , Vcl.StdCtrls
@@ -191,12 +192,9 @@ procedure TSymbolSearchHandler.ShowResult(AExitCode: Integer; const AOutput: str
 var
   Lines   : TStringList   ;
   i       : Integer       ;
-  j       : Integer       ;
   Count   : Integer       ;
   Line    : string        ;
-  Parts   : TArray<string>;
-  Location: string        ;
-  ColonPos: Integer       ;
+  Row     : TSymbolRow    ;
   Item    : TListItem     ;
 begin
   FList.Items.BeginUpdate;
@@ -220,34 +218,15 @@ begin
         Line:= Trim(Lines[i]);
         if Line = '' then Continue;
 
-        { Expected text format: <qname>  [<kind>]  <file>:<line>
-          Split on two or more spaces }
-        Parts:= Line.Split(['  '], TStringSplitOptions.ExcludeEmpty);
-        if Length(Parts) < 3 then Continue;
-
-        { Find location (last part that looks like file:N) }
-        Location:= Trim(Parts[Length(Parts) - 1]);
-        ColonPos:= 0;
-        for j:= Length(Location) downto 1 do
-          if Location[j] = ':' then
-          begin
-            ColonPos:= j;
-            Break;
-          end;
+        { The engine prints <kind> <name> <qname + signature>  (<file>:<line>) then tags and place=<p>: the
+          location is not the last field, see DragLint.Plugin.SymbolRow. Header / summary lines are no rows. }
+        if not ParseSymbolRow(Line, Row) then Continue;
 
         SetLength(FItems, Count + 1);
-        FItems[Count].QName:= Trim(Parts[0]);
-        FItems[Count].Kind := Trim(Parts[1]);
-        if ColonPos > 0 then
-        begin
-          FItems[Count].FilePath:= Copy(Location, 1, ColonPos - 1);
-          FItems[Count].Line:= StrToIntDef( Copy(Location, ColonPos + 1, MaxInt), 0);
-        end
-        else
-        begin
-          FItems[Count].FilePath:= Location;
-          FItems[Count].Line    := 0;
-        end;
+        FItems[Count].QName   := Row.QName;
+        FItems[Count].Kind    := Row.Kind;
+        FItems[Count].FilePath:= Row.FilePath;
+        FItems[Count].Line    := Row.Line;
 
         Item:= FList.Items.Add;
         Item.Caption:= FItems[Count].QName;

@@ -97,6 +97,7 @@
         <DCCReference Include="DragLint.Plugin.DiagnosticCache.pas"/>
         <DCCReference Include="DragLint.Plugin.DiagList.pas"/>
         <DCCReference Include="DragLint.Plugin.NewFindings.pas"/>
+        <DCCReference Include="DragLint.Plugin.SymbolRow.pas"/>
         <DCCReference Include="DragLint.Plugin.LiveMetrics.pas"/>
         <DCCReference Include="DragLint.Plugin.CodeLensCache.pas"/>
         <DCCReference Include="DragLint.Plugin.EditViewNotifier.pas"/>

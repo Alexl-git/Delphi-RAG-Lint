@@ -17,6 +17,7 @@ uses
   DRagLint.Lint.Baseline,
   DragLint.Plugin.DiagnosticCache in '..\src\delphi-plugin\DragLint.Plugin.DiagnosticCache.pas',
   DragLint.Plugin.NewFindings in '..\src\delphi-plugin\DragLint.Plugin.NewFindings.pas',
+  DragLint.Plugin.SymbolRow in '..\src\delphi-plugin\DragLint.Plugin.SymbolRow.pas',
   DragLint.Plugin.LiveMetrics in '..\src\delphi-plugin\DragLint.Plugin.LiveMetrics.pas';
 
 var
@@ -58,6 +59,33 @@ function IntsText(const AInts: TArray<Integer>): string;
 begin
   Result:= '';
   for var I: Integer in AInts do Result:= Result + (if Result = '' then '' else ',') + IntToStr(I);
+end;
+
+procedure SymbolRowCases;
+{ v158 SMALL item 4: lines a real engine printed for `query --name Classify` (1.57). The location is followed by
+  `[impl a-b]` and `place=<p>`; the old reader took the LAST double-space field as the location. }
+const
+  Loc = 'C:\proj\src\PlugFix.pas';
+var
+  Row: TSymbolRow;
+begin
+  Check('row: place= after [impl]',
+    ParseSymbolRow('function     Classify                       PlugFix.Classify (AValue: Integer): string  (' + Loc +
+      ':5)  [impl 13-23] place=project', Row) and (Row.FilePath = Loc) and (Row.Line = 5),
+    Format('file=%s line=%d', [Row.FilePath, Row.Line]));
+  Check('row: place= right after the location',
+    ParseSymbolRow('class        TFoo                           Unit1.TFoo  (' + Loc + ':12) place=library', Row) and
+    (Row.FilePath = Loc) and (Row.Line = 12), Format('file=%s line=%d', [Row.FilePath, Row.Line]));
+  Check('row: forward at line suffix + place=',
+    ParseSymbolRow('class        TBar                           Unit1.TBar  (' + Loc + ':30)  forward at line 3 place=project', Row) and
+    (Row.FilePath = Loc) and (Row.Line = 30), Format('file=%s line=%d', [Row.FilePath, Row.Line]));
+  Check('row: columns', ParseSymbolRow('function     Classify                       PlugFix.Classify (AValue: Integer): string  (' + Loc +
+    ':5)  [impl 13-23] place=project', Row) and (Row.Kind = 'function') and (Row.QName = 'PlugFix.Classify'),
+    Format('kind=%s qname=%s', [Row.Kind, Row.QName]));
+  Check('row: header is not a row', not ParseSymbolRow('kind         name                           qualified_name', Row));
+  Check('row: separator is not a row', not ParseSymbolRow(StringOfChar('-', 75), Row));
+  Check('row: summary is not a row', not ParseSymbolRow('1 match(es)', Row));
+  Check('row: note is not a row', not ParseSymbolRow('library: not configured', Row));
 end;
 
 procedure CacheCases;
@@ -131,6 +159,7 @@ begin
     (Rows[0].Lines = 4) and (Rows[0].Cyclomatic = 3) and (Rows[0].BodyLoc = 2));
   Check('parse: not JSON', Length(ParseRoutineMetrics('ERROR: metrics: no such index')) = 0);
   CacheCases;
+  SymbolRowCases;
   Check('cmd line', LiveMetricsCmdLine('e.exe', 'd.sqlite', 'C:\f.pas') =
     '"e.exe" metrics --db "d.sqlite" --level routine --in "C:\f.pas" --top 0 --json');
 end;
