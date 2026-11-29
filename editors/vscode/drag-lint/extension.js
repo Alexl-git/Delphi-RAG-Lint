@@ -23,6 +23,7 @@ const restartguard = require('./lib/restartguard');
 const serverargs = require('./lib/serverargs');
 const delphilsp = require('./lib/delphilsp');
 const enginestale = require('./lib/enginestale');
+const enginehold = require('./lib/enginehold');
 const exceptionfacts = require('./lib/exceptionfacts');
 const deferredhover = require('./lib/deferredhover');
 const disablerule = require('./lib/disablerule');
@@ -875,6 +876,36 @@ function startStaleNotice(context) {
   }, Math.max(1, minutes) * 60 * 1000);
   context.subscriptions.push({ dispose: () => clearInterval(staleTimer) });
 }
+// v158 RC-4: the ENGINE HOLD (`drag-lint ide-release`, lib/enginehold.js). While a
+// hold is active this window's language server is stopped (a planned stop: no
+// respawn), so it lets go of the engine AND of every database it had open --
+// tools\reparse-libraries.ps1 -Fresh sets a hold before it moves the library files
+// aside. When the hold ends or is cleared, the server is started again.
+const HOLD_POLL_MS = 5000;
+let holdTimer;
+let holdStopped = false;
+function readHold() {
+  const p = enginehold.holdFilePath(process.env.LOCALAPPDATA || '');
+  let raw = null;
+  try { raw = p ? fs.readFileSync(p, 'ascii') : null; } catch (e) { raw = null; }
+  return enginehold.secondsLeft(raw, Date.now() / 1000);
+}
+function startHoldWatch(context) {
+  holdTimer = setInterval(async () => {
+    const left = readHold();
+    if (left > 0 && !holdStopped) {
+      holdStopped = true;
+      log('engine hold active (' + left + ' s left): stopping the language server until it ends');
+      await stopClientPlanned();
+    } else if (left === 0 && holdStopped) {
+      holdStopped = false;
+      log('engine hold ended: starting the language server again');
+      await restartServer();
+    }
+  }, HOLD_POLL_MS);
+  context.subscriptions.push({ dispose: () => clearInterval(holdTimer) });
+}
+
 function activate(context) {
   extContext = context;
   // Its own channel, not the client's: this logs BEFORE the client exists, and
@@ -948,6 +979,7 @@ function activate(context) {
   client = makeClient(exe);
   client.start().then(() => pushDelphiLspConfig(client), () => {});
   startStaleNotice(context);
+  startHoldWatch(context);
   context.subscriptions.push({
     dispose: () => {
       if (manifestWatcher) manifestWatcher.dispose();

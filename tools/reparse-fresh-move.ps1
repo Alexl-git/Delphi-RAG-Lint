@@ -1,0 +1,53 @@
+<#
+  reparse-fresh-move.ps1 -- dot-sourced by tools\reparse-libraries.ps1 (-Fresh).
+
+  Move-LibraryAside moves <db>, <db>-wal and <db>-shm to <db>.before-fresh*. When an
+  editor holds the library open (SQLite opens without FILE_SHARE_DELETE, so the
+  rename is refused) it writes the engine hold -- `drag-lint ide-release`, which the
+  Delphi IDE plugin AND, since v158 RC-4, the VS Code extension obey by stopping
+  their language server -- retries the move while they stand down, and clears the
+  hold when it is done, moved or not. Before v158 -Fresh tried once and refused
+  (2026-11-29 00:5x: a VS Code server held both library files).
+
+  A half move is always undone: the library is either wholly aside or wholly back.
+#>
+
+function Move-LibraryFilesOnce([string]$Db, [string]$Aside) {
+  try {
+    foreach ($suffix in @('', '-wal', '-shm')) {
+      if (Test-Path -LiteralPath "$Db$suffix") { [IO.File]::Move("$Db$suffix", "$Aside$suffix") }
+    }
+    return ''
+  } catch {
+    $why = $_.Exception.Message
+    foreach ($suffix in @('', '-wal', '-shm')) {   # undo a half move
+      if ((Test-Path -LiteralPath "$Aside$suffix") -and -not (Test-Path -LiteralPath "$Db$suffix")) { [IO.File]::Move("$Aside$suffix", "$Db$suffix") }
+    }
+    return $why
+  }
+}
+
+function Move-LibraryAside {
+  param(
+    [Parameter(Mandatory)][string]$LibraryDb,
+    [Parameter(Mandatory)][string]$Engine,
+    [int]$HoldSeconds = 900,   # the hold only has to outlast the retries; it is cleared after them
+    [int]$WaitSec = 90,        # the editors poll the hold every few seconds, then stop their server
+    [int]$RetryMs = 2000
+  )
+  $aside = "$LibraryDb.before-fresh"
+  $why = Move-LibraryFilesOnce $LibraryDb $aside
+  if ($why -eq '') { return [pscustomobject]@{ Moved = $true; Held = $false; Error = '' } }
+  & $Engine ide-release --seconds $HoldSeconds 2>$null | Out-Null
+  try {
+    $t0 = Get-Date
+    while (((Get-Date) - $t0).TotalSeconds -lt $WaitSec) {
+      Start-Sleep -Milliseconds $RetryMs
+      $why = Move-LibraryFilesOnce $LibraryDb $aside
+      if ($why -eq '') { return [pscustomobject]@{ Moved = $true; Held = $true; Error = '' } }
+    }
+    return [pscustomobject]@{ Moved = $false; Held = $true; Error = $why }
+  } finally {
+    & $Engine ide-release --resume 2>$null | Out-Null
+  }
+}
