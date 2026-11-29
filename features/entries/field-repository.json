@@ -6,7 +6,7 @@
   "status": "shipped",
   "since": "1.52.0-alpha",
   "summary": "Keeps the TableTools field registry in one SQLite file per database, filled from Firebird (read-only), with a diffable text backup",
-  "intro": "Read this when you want the TableTools field repository without Firebird tables or the TableTools IDE package. Run drag-lint repo init, then repo import-fb (Micronite) or repo seed-fb (any Firebird database), keep the text backup in version control with repo backup, and point several projects at one repository with the fieldRepository key. Firebird is never modified.",
+  "intro": "Read this when you want the TableTools field repository without Firebird tables or the TableTools IDE package. Run drag-lint repo init, then repo import-fb (Micronite) or repo seed-fb (any Firebird database), keep the text backup in version control with repo backup, and point several projects at one repository with the fieldRepository key. Firebird is never modified. Generated services use base classes with thin _SERVER/_CLIENT units (gen-dataservice plans 8 files); update-orm prints uses changes as -X/+X.",
   "wikiPage": "field-repository",
   "surfaces": [
     {
@@ -354,9 +354,9 @@
     }
   ],
   "verified": {
-    "date": "2026-11-26",
+    "date": "2026-11-29",
     "by": "ENGINE",
-    "build": "1.55.0-alpha",
-    "surfaceHash": "bbf8410e53bf53f7bd8cb8a307a9912cf90b438969d11af9d6924c57a28d97e0"
+    "build": "1.59.0-alpha",
+    "surfaceHash": "d9d82f6096fb7a89b18e94e507b2f18e54663a4b3e1f32fa5c7c700fea140294"
   }
 }

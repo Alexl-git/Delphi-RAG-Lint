@@ -84,8 +84,8 @@
     "version": "1.43.0-alpha"
   },
   "features/charts-and-the-ide.md": {
-    "hash": "ec867bc6d3028f059827504910b2f3648c431832ed493762e9b36530a52edb64",
-    "version": "1.54.0-alpha"
+    "hash": "ca0df93b55af18da7eb4a78e0b703a6fb2f242ca0175968e645cafaf46838949",
+    "version": "1.59.0-alpha"
   },
   "features/check-init.md": {
     "hash": "a16bd0a9844884889fba842172bfb92483c2ecabcd1eda6ea157b4117194cbcd",
@@ -408,8 +408,8 @@
     "version": "1.55.0-alpha"
   },
   "features/field-repository.md": {
-    "hash": "c43e0846c361e5b19f60b811dfdafff5f45da429242ee11002f6907b185ee21f",
-    "version": "1.55.0-alpha"
+    "hash": "98539476e35b57d84422d5f33260ae41de95fcb0934325d356ff3b7aab230147",
+    "version": "1.59.0-alpha"
   },
   "features/finalization-after-dependency.md": {
     "hash": "92abb9606e6be70dd3788f35a6b175ecde6238b46ffec75153f1047d966673d2",
