@@ -225,7 +225,7 @@ function StructureCache: TDragLintStructureCache;
 
 /// <summary>Waits for every running outline fetch and drops the answers not yet delivered.</summary>
 /// <remarks>Main thread only. The finalization calls it so an unloaded package never runs a queued answer; call it directly only from a test. Each fetch is bounded by the engine stall budget.</remarks>
-procedure StopStructureFetches;
+procedure StopStructureFetches;  // dl:ok unused-public-symbol@b0d6 -- REVIEWED 2026-11-29 REV-157: public for tests\LspNonBlockingTests.dpr (K7), which drives the package-unload path without the IDE
 
 implementation
 
@@ -239,7 +239,7 @@ uses
   ;
 
 const
-  STRUCTURE_FETCH_STOP_MS = 15000; { the engine run is stall-bounded; a fetch past this is leaked, never freed under its worker }
+  STRUCTURE_FETCH_STOP_MS = 15000; { the engine run is stall-bounded; a fetch past this is still freed, and TThread.Destroy then waits for its worker to end }
 
 { ---- module-level singleton ---- }
 
