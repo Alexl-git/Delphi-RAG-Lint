@@ -66,7 +66,7 @@ function LiveMetricsFor(const pExePath, pDbPath, pFilePath: string; out pRows: T
 implementation
 
 uses
-  System.SysUtils, System.Classes, System.JSON, System.IOUtils, System.Generics.Collections,
+  Winapi.Windows, System.SysUtils, System.Classes, System.JSON, System.IOUtils, System.Generics.Collections,
   DragLint.Plugin.ProcRun, DragLint.Plugin.Telemetry;
 
 const
@@ -80,7 +80,7 @@ type
   end;
 
   { One engine run. Not FreeOnTerminate: LiveMetricsFor frees it once its answer was delivered, the
-    finalization after WaitFor -- TThread.Destroy then drops a queued answer that never ran. }
+    finalization after its wait -- TThread.Destroy then drops a queued answer that never ran. }
   TLiveMetricsFetch = class(TThread)
   private
     FCmd, FKey, FStamp, FFilePath: string;
@@ -110,7 +110,7 @@ var
   LOne  : TRoutineMetric;
 begin
   Result:= nil;
-  LStart:= Pos('{', pOutput);
+  LStart:= JsonDocStart(pOutput); { skip stderr notes, which may themselves hold a brace }
   if LStart = 0 then Exit;
   LRoot:= TJSONObject.ParseJSONValue(Copy(pOutput, LStart, LastDelimiter('}', pOutput) - LStart + 1));
   try
@@ -237,7 +237,7 @@ initialization
 
 finalization
   if GFetches <> nil then
-    for var LFetch: TLiveMetricsFetch in GFetches do LFetch.WaitFor; { at most LIVE_METRICS_TIMEOUT_MS each }
+    for var LFetch: TLiveMetricsFetch in GFetches do WaitForSingleObject(LFetch.Handle, LIVE_METRICS_TIMEOUT_MS); { not WaitFor: on the main thread it pumps queued answers (CheckSynchronize) }
   FreeAndNil(GFetches); { frees each fetch: a queued answer that has not run is removed with it }
   FreeAndNil(GInFlight);
   FreeAndNil(GCache);
