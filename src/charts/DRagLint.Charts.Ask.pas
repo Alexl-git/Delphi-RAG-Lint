@@ -362,7 +362,7 @@ const
     '  var bw = vb.length === 4 && vb[2] > 0 ? vb[2] : (parseFloat(svg.getAttribute(''width'')) || 1000);' + LF +
     '  var bh = vb.length === 4 && vb[3] > 0 ? vb[3] : (parseFloat(svg.getAttribute(''height'')) || 600);' + LF +
     '  var bar = document.createElement(''div''); bar.className = ''zbar'';' + LF +
-    '  bar.innerHTML = ''<button type="button" data-zoom="fit">Fit</button><button type="button" data-zoom="100">100%</button>'' +' + LF +
+    '  bar.innerHTML = ''<button type="button" data-nav="back">&larr;</button><button type="button" data-nav="forward">&rarr;</button><button type="button" data-zoom="recentre">Recentre</button><button type="button" data-zoom="fit">Fit</button><button type="button" data-zoom="100">100%</button>'' +' + LF +
     '    ''<button type="button" data-zoom="in">+</button><button type="button" data-zoom="out">-</button>'' +' + LF +
     '    ''<span id="zpct"></span><span class="zhint">wheel = zoom at cursor, drag = pan, 0 = fit</span>'';' + LF +
     '  var legend = document.createElement(''div''); legend.className = ''zlegend''; legend.id = ''zlegend'';' + LF +
@@ -425,7 +425,30 @@ const
     '  });' + LF +
     '  window.addEventListener(''resize'', function () { if (k <= 1) fitWidth(); });' + LF +
     '  fitWidth();' + LF +
-    '  // unresolved: a step that STOPS, or a "dangling:" note -- node, edge into it, text line, legend, END TRACE jump' + LF +
+    '  // G-77 S1 host bridge v1 (spec 3.2): with a WebView2 host the page posts JSON; without one nothing changes (DOC-R1).' + LF +
+    '  var host = window.chrome && window.chrome.webview;' + LF +
+    '  function post(m) { m.v = 1; host.postMessage(m); }' + LF +
+    '  var lastNode = null;' + LF +
+    '  function nodeOf(ev) { var g = ev.target.closest(''g.node''); return g; }' + LF +
+    '  function anchorOf(a) { var h = a.getAttribute(''href'') || a.getAttribute(''xlink:href'') || ''''; var m = /file=([^&]*)&(?:amp;)?line=(\d+)/.exec(h); if (!m) return null; var f = m[1]; try { f = decodeURIComponent(f); } catch (e) { } return { file: f, line: parseInt(m[2], 10) }; }' + LF +
+    '  stage.addEventListener(''mouseover'', function (ev) { var g = nodeOf(ev); if (g) lastNode = g; });' + LF +
+    '  bar.addEventListener(''click'', function (ev) {' + LF +
+    '    var b = ev.target.closest(''button''); if (!b) return;' + LF +
+    '    var n = b.getAttribute(''data-nav'');' + LF +
+    '    if (n === ''back'') history.back(); else if (n === ''forward'') history.forward();' + LF +
+    '    else if (b.getAttribute(''data-zoom'') === ''recentre'' && host && lastNode) {' + LF +
+    '      var ti = lastNode.querySelector(''title'');' + LF +
+    '      post({ kind: ''recentre'', question: document.title.split('' -- '')[0], target: ti ? ti.textContent : '''' });' + LF +
+    '    }' + LF +
+    '  });' + LF +
+    '  if (host) {' + LF +
+    '    stage.addEventListener(''click'', function (ev) {' + LF +
+    '      var a = ev.target.closest(''a''); if (!a) return;' + LF +
+    '      var o = anchorOf(a); if (!o) return;' + LF +
+    '      ev.preventDefault(); post({ kind: ''open'', file: o.file, line: o.line });' + LF +
+    '    });' + LF +
+    '    post({ kind: ''ready'', bundle: document.title });' + LF +
+    '  }' + LF +    '  // unresolved: a step that STOPS, or a "dangling:" note -- node, edge into it, text line, legend, END TRACE jump' + LF +
     '  var RE_STOP = /^\[(\d+)\]\s+(?:(?:USER|CLIENT|SERVER|DATABASE)\s+)?STOPS\s+(.*)$/;' + LF +
     '  var hits = [], ids = {};' + LF +
     '  function why(t) { t = t.replace(/\s+@\S+:\d+.*$/, '''').replace(/\s+--\s.*$/, ''''); return t.length > 110 ? t.slice(0, 107) + ''...'' : t; }' + LF +
@@ -841,6 +864,7 @@ begin
   var SB:= TStringBuilder.Create;
   try
     SB.Append('{').Append(CRLF);
+    SB.Append(JsonPair(IND, 'viewer', '1', False));
     SB.Append(JsonPair(IND, 'question', PsJsonString(pArgs.Question), False));
     SB.Append(JsonPair(IND, 'qname', PsJsonString(pArgs.Target), False));
     SB.Append(JsonPair(IND, 'depth', IntToStr(pArgs.Depth), False));
