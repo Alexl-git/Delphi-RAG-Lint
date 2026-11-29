@@ -363,7 +363,8 @@ end;
 (* v159 ORMGEN2 S5 (owner Q158-ORM-3): the 0-based rows inside a generated REGION 'DB-RAD <id>' ..
   ENDREGION 'DB-RAD <id>' block of the source. A declaration there mirrors a field-repository column: its
   name is the column's, its type the repository's VAR_TYPE, and update-orm rewrites the line, so a
-  money-as-float finding at that site cannot be fixed there. A region of any other name is hand-written. *)
+  money-as-float finding at that site cannot be fixed there. REV-159 S6: a 'DLFR <id>' region is the same block
+  after repo renumber-regions renamed it, so it counts too. A region of any other name is hand-written. *)
 function DbRadRows(const ASrc: TBytes): TList<Integer>;
 begin
   Result:= TList<Integer>.Create;
@@ -374,8 +375,8 @@ begin
     for var I: Integer:= 0 to Lines.Count - 1 do
     begin
       var S: string:= UpperCase(Trim(Lines[I])).Replace(' ', '');
-      if S.StartsWith('{$REGION''DB-RAD') then Inside:= True
-      else if S.StartsWith('{$ENDREGION''DB-RAD') then Inside:= False
+      if S.StartsWith('{$REGION''DB-RAD') or S.StartsWith('{$REGION''DLFR') then Inside:= True
+      else if S.StartsWith('{$ENDREGION''DB-RAD') or S.StartsWith('{$ENDREGION''DLFR') then Inside:= False
       else if Inside then Result.Add(I);
     end;
   finally
