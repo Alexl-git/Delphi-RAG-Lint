@@ -58,7 +58,7 @@ try {
   $r = Run $Exe @('ask','who-writes','--target','Unit1.TFoo.FName','--project',$proj,'--db',$db,'--plain','--out-root',"$work\out") $askEnv
   Check 'ask who-writes exits 0' ($r.Exit -eq 0) "exit=$($r.Exit) err=$($r.Err)"
   $page = Get-ChildItem "$work\out" -Recurse -Filter index.html | Select-Object -First 1
-  $meta = [IO.File]::ReadAllText((Join-Path $page.DirectoryName 'meta.json')) | ConvertFrom-Json
+  $meta = [IO.File]::ReadAllText((Join-Path $page.DirectoryName 'meta.json')) | ConvertFrom-Json | ForEach-Object { $_ }
   $nodes = @($meta.nodes | Where-Object { $_ })
   Check 'meta.json nodes[] present' ($nodes.Count -gt 0) "nodes=$($nodes.Count)"
   $h = [IO.File]::ReadAllText($page.FullName)
@@ -79,7 +79,7 @@ try {
     return @{ Exit = $d.Exit; Rows = @($rows) }
   }
   function Msgs($Run, [string]$Kind) {
-    @($Run.Rows | Where-Object { $_.Kind -eq 'MSG' } | ForEach-Object { $_.Text | ConvertFrom-Json } | Where-Object { $_.kind -eq $Kind })
+    @($Run.Rows | Where-Object { $_.Kind -eq 'MSG' } | ForEach-Object { $_.Text | ConvertFrom-Json | ForEach-Object { $_ } } | Where-Object { $_.kind -eq $Kind })
   }
   $clickFirst = "js (function(){var a=document.querySelectorAll('svg a');for(var i=0;i<a.length;i++){var h=a[i].getAttribute('xlink:href')||a[i].getAttribute('href')||'';if(h.indexOf('draglint://')===0){a[i].dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window}));return;}}})()"
   $hoverFirstRecentre = "js (function(){var a=document.querySelectorAll('svg a');for(var i=0;i<a.length;i++){var h=a[i].getAttribute('xlink:href')||'';if(h.indexOf('draglint://')===0){a[i].dispatchEvent(new MouseEvent('mouseover',{bubbles:true}));break;}}document.querySelector('[data-zoom=recentre]').click();})()"

@@ -61,7 +61,7 @@ $fs.Dispose()
     $scriptFile = Join-Path $WorkDir ("holder-{0}.ps1" -f [IO.Path]::GetFileNameWithoutExtension($db))
     [IO.File]::WriteAllText($scriptFile, $code)
     $h = if ($Honour) { 'yes' } else { 'no' }
-    $p = Start-Process pwsh -ArgumentList @('-NoProfile', '-File', $scriptFile, $db, $sentinel, $h, $MaxSec, $ready) -PassThru -WindowStyle Hidden
+    $p = Start-Process pwsh -ArgumentList @('-NoProfile', '-File', $scriptFile, $db, $sentinel, $h, $MaxSec, $ready) -PassThru -WindowStyle Hidden; $null = $p.Handle
     $t0 = Get-Date
     while (-not (Test-Path -LiteralPath $ready) -and ((Get-Date) - $t0).TotalSeconds -lt 20) { Start-Sleep -Milliseconds 100 }
     return $p

@@ -47,7 +47,7 @@ try {
   Check 'back and forward buttons' (($h -match 'data-nav="back"') -and ($h -match 'data-nav="forward"'))
   Check 'recentre button' ($h -match 'data-zoom="recentre"')
   Check 'DOC-R1 kept: without a host the click is not cancelled' ($h -match 'DOC-R1')
-  $meta = [IO.File]::ReadAllText((Join-Path $page.DirectoryName 'meta.json')) | ConvertFrom-Json
+  $meta = [IO.File]::ReadAllText((Join-Path $page.DirectoryName 'meta.json')) | ConvertFrom-Json | ForEach-Object { $_ }
   Check 'meta.json viewer = 1' ($meta.viewer -eq 1) "viewer=$($meta.viewer)"
   Check 'old keys survive (question, regenerate)' (($meta.question -eq 'who-writes') -and $meta.regenerate)
   # nodes[]: one per draglint link of the page's svg, in order, the same list inline in the page
@@ -56,7 +56,7 @@ try {
     $links = [regex]::Matches($svg, 'xlink:href="draglint://').Count
     $inline = [regex]::Match($Html, '(?s)<script type="application/json" id="dl-nodes">(.*?)</script>').Groups[1].Value
     if (-not $inline) { return $false }
-    $in = @(@(ConvertFrom-Json $inline) | ForEach-Object { $_ } | Where-Object { $_ })
+    $in = @(@(ConvertFrom-Json $inline | ForEach-Object { $_ }) | ForEach-Object { $_ } | Where-Object { $_ })
     $mn = @($Meta.nodes | Where-Object { $_ })
     return ($links -gt 0) -and ($mn.Count -eq $links) -and ($in.Count -eq $links) -and (($in | ForEach-Object { $_.qname }) -join '|') -eq (($mn | ForEach-Object { $_.qname }) -join '|')
   }

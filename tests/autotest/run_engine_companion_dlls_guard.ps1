@@ -47,7 +47,7 @@ try {
   Write-Host '[2] Assert-EngineCompanions exit code'
   $lib = Join-Path $Repo 'tests\autotest\lib\EngineCompanions.ps1'
   foreach ($case in @(@{ N = 'exe alone'; D = $bare; Want = 'nonzero' }, @{ N = 'no tree-sitter'; D = $noTs; Want = 'nonzero' }, @{ N = 'full copy'; D = $src; Want = 'zero' })) {
-    $out = & pwsh -NoProfile -Command ". '$lib'; Assert-EngineCompanions -Exe '$($case.D)\drag-lint.exe'; 'REACHED'" 2>&1 | Out-String
+    $out = & { $ErrorActionPreference = 'Continue'; & pwsh -NoProfile -Command ". '$lib'; Assert-EngineCompanions -Exe '$($case.D)\drag-lint.exe'; 'REACHED'" 2>&1 | ForEach-Object { "$_" } } | Out-String
     $code = $LASTEXITCODE
     if ($case.Want -eq 'zero') { Check "$($case.N): exit 0 and continues" (($code -eq 0) -and ($out -match 'REACHED')) "code=$code $out" }
     else { Check "$($case.N): exit non-zero, loud, does not continue" (($code -ne 0) -and ($out -match 'COMPANIONS MISSING') -and ($out -notmatch 'REACHED')) "code=$code $out" }
@@ -76,7 +76,7 @@ try {
   (Get-Item "$dep\drag_lint_graph.exe").LastWriteTimeUtc = (Get-Date).AddDays(5)             # NEWER than the fresh one
   (Get-Item "$fresh\drag-lint-config.exe").LastWriteTimeUtc = (Get-Date).AddDays(-1)
   (Get-Item "$fresh\drag_lint_graph.exe").LastWriteTimeUtc = (Get-Date).AddDays(-1)
-  $null = & pwsh -NoProfile -File (Join-Path $Repo 'build\stage-engine.ps1') -FreshExe "$fresh\drag-lint.exe" -Target "$dep\drag-lint.exe" 2>&1
+  $null = & { $ErrorActionPreference = 'Continue'; & pwsh -NoProfile -File (Join-Path $Repo 'build\stage-engine.ps1') -FreshExe "$fresh\drag-lint.exe" -Target "$dep\drag-lint.exe" 2>&1 | ForEach-Object { "$_" } }
   Check 'stage-engine exit 0' ($LASTEXITCODE -eq 0) "code=$LASTEXITCODE"
   Check 'stale drag-lint-config.exe refreshed' ([IO.File]::ReadAllText("$dep\drag-lint-config.exe") -eq 'NEW')
   Check 'newer deployed drag_lint_graph.exe NOT downgraded' ([IO.File]::ReadAllText("$dep\drag_lint_graph.exe") -eq 'OLD')
@@ -90,7 +90,7 @@ try {
   [IO.File]::WriteAllText("$fake\src\config\Win64\Debug\drag-lint-config.exe", 'CFGNEW')
   [IO.File]::WriteAllText("$fake\dep\drag-lint.exe", 'OLD'); [IO.File]::WriteAllText("$fake\dep\drag-lint-config.exe", 'CFGOLD')
   (Get-Item "$fake\dep\drag-lint-config.exe").LastWriteTimeUtc = (Get-Date).AddDays(-40)
-  $null = & pwsh -NoProfile -File "$fake\build\stage-engine.ps1" -FreshExe "$fake\src\cli\Win64\Debug\drag-lint.exe" -Target "$fake\dep\drag-lint.exe" 2>&1
+  $null = & { $ErrorActionPreference = 'Continue'; & pwsh -NoProfile -File "$fake\build\stage-engine.ps1" -FreshExe "$fake\src\cli\Win64\Debug\drag-lint.exe" -Target "$fake\dep\drag-lint.exe" 2>&1 | ForEach-Object { "$_" } }
   Check 'stale drag-lint-config.exe refreshed from src\config\Win64\<Config> by default (no -ToolsSourceDir)' ([IO.File]::ReadAllText("$fake\dep\drag-lint-config.exe") -eq 'CFGNEW')
   $bt = [IO.File]::ReadAllText((Join-Path $Repo 'build\build_draglint_win64.bat'))
   Check 'build_draglint_win64.bat stages the engine through stage-engine.ps1 (tool refresh rides on it)' ($bt -match 'stage-engine\.ps1" -FreshExe "%ROOT%\\src\\cli\\Win64\\Debug\\drag-lint\.exe"')

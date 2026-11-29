@@ -17,12 +17,12 @@ function Check($n, $ok, $d = '') {
   if (-not $ok) { $script:fail = $true }
 }
 try {
-  $out = & powershell -NoProfile -File $script -Vsix $vsix -UserDir (Join-Path $tmp 'User') -CodeCmd 'no-such-code-cmd-xyz' 2>&1 | Out-String
+  $out = & { $ErrorActionPreference = 'Continue'; & powershell -NoProfile -File $script -Vsix $vsix -UserDir (Join-Path $tmp 'User') -CodeCmd 'no-such-code-cmd-xyz' 2>&1 | ForEach-Object { "$_" } } | Out-String
   Check 'missing code -> exit 1' ($LASTEXITCODE -eq 1) "exit=$LASTEXITCODE"
   Check 'message names the command' ($out -match 'no-such-code-cmd-xyz' -and $out -notmatch 'SKIP') $out.Trim()
   $stub = Join-Path $tmp 'stubcode.cmd'
   [IO.File]::WriteAllText($stub, "@exit /b 0`r`n")
-  $null = & powershell -NoProfile -File $script -Vsix $vsix -UserDir (Join-Path $tmp 'User') -CodeCmd $stub 2>&1
+  $null = & { $ErrorActionPreference = 'Continue'; & powershell -NoProfile -File $script -Vsix $vsix -UserDir (Join-Path $tmp 'User') -CodeCmd $stub 2>&1 | ForEach-Object { "$_" } }
   Check 'positive control: working code -> exit 0' ($LASTEXITCODE -eq 0) "exit=$LASTEXITCODE"
 } finally {
   [IO.Directory]::Delete($tmp, $true)
