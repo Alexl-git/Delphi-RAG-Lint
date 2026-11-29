@@ -10,8 +10,8 @@
 
   -WhatIf prints the plan (one `code --install-extension` per profile) and changes
   nothing. -UserDir / -CodeCmd are overridable for tests.
-  Exit 0 when VS Code is absent (nothing to install into), 1 when the vsix is
-  missing or any install fails.
+  Exit 0 when VS Code's user dir is absent (nothing to install into), 1 when the vsix is
+  missing, the code CLI is not on PATH, or any install fails.
 #>
 [CmdletBinding(SupportsShouldProcess = $true)]
 param(
@@ -27,7 +27,7 @@ if (-not $Vsix) {
 }
 if (-not (Test-Path -LiteralPath $Vsix)) { Write-Host "vsix missing: $Vsix (run editors\vscode\drag-lint\scripts\package.js)" -ForegroundColor Red; exit 1 }
 if (-not (Test-Path -LiteralPath $UserDir)) { Write-Host "SKIP: VS Code user dir not found ($UserDir)"; exit 0 }
-if (-not (Get-Command $CodeCmd -ErrorAction SilentlyContinue)) { Write-Host "SKIP: '$CodeCmd' not on PATH"; exit 0 }
+if (-not (Get-Command $CodeCmd -ErrorAction SilentlyContinue)) { Write-Host "FAIL: '$CodeCmd' not on PATH -- the vsix was NOT installed in any profile (add VS Code's bin folder to PATH or pass -CodeCmd)" -ForegroundColor Red; exit 1 }
 
 $profiles = @($null)   # $null = the default profile
 $st = Join-Path $UserDir 'globalStorage\storage.json'

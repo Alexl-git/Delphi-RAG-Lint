@@ -13,8 +13,11 @@ program PlugPanelTests;
 uses
   System.SysUtils,
   System.IOUtils,
+  DRagLint.Core.Model,
+  DRagLint.Lint.Baseline,
   DragLint.Plugin.DiagnosticCache in '..\src\delphi-plugin\DragLint.Plugin.DiagnosticCache.pas',
   DragLint.Plugin.NewFindings in '..\src\delphi-plugin\DragLint.Plugin.NewFindings.pas',
+  DragLint.Plugin.SymbolRow in '..\src\delphi-plugin\DragLint.Plugin.SymbolRow.pas',
   DragLint.Plugin.LiveMetrics in '..\src\delphi-plugin\DragLint.Plugin.LiveMetrics.pas';
 
 var
@@ -58,6 +61,72 @@ begin
   for var I: Integer in AInts do Result:= Result + (if Result = '' then '' else ',') + IntToStr(I);
 end;
 
+procedure SymbolRowCases;
+{ v158 SMALL item 4: lines a real engine printed for `query --name Classify` (1.57). The location is followed by
+  `[impl a-b]` and `place=<p>`; the old reader took the LAST double-space field as the location. }
+const
+  Loc = 'C:\proj\src\PlugFix.pas';
+var
+  Row: TSymbolRow;
+begin
+  Check('row: place= after [impl]',
+    ParseSymbolRow('function     Classify                       PlugFix.Classify (AValue: Integer): string  (' + Loc +
+      ':5)  [impl 13-23] place=project', Row) and (Row.FilePath = Loc) and (Row.Line = 5),
+    Format('file=%s line=%d', [Row.FilePath, Row.Line]));
+  Check('row: place= right after the location',
+    ParseSymbolRow('class        TFoo                           Unit1.TFoo  (' + Loc + ':12) place=library', Row) and
+    (Row.FilePath = Loc) and (Row.Line = 12), Format('file=%s line=%d', [Row.FilePath, Row.Line]));
+  Check('row: forward at line suffix + place=',
+    ParseSymbolRow('class        TBar                           Unit1.TBar  (' + Loc + ':30)  forward at line 3 place=project', Row) and
+    (Row.FilePath = Loc) and (Row.Line = 30), Format('file=%s line=%d', [Row.FilePath, Row.Line]));
+  Check('row: columns', ParseSymbolRow('function     Classify                       PlugFix.Classify (AValue: Integer): string  (' + Loc +
+    ':5)  [impl 13-23] place=project', Row) and (Row.Kind = 'function') and (Row.QName = 'PlugFix.Classify'),
+    Format('kind=%s qname=%s', [Row.Kind, Row.QName]));
+  Check('row: header is not a row', not ParseSymbolRow('kind         name                           qualified_name', Row));
+  Check('row: separator is not a row', not ParseSymbolRow(StringOfChar('-', 75), Row));
+  Check('row: summary is not a row', not ParseSymbolRow('1 match(es)', Row));
+  Check('row: note is not a row', not ParseSymbolRow('library: not configured', Row));
+end;
+
+procedure CacheCases;
+{ v158 SMALL item 3: the parsed baseline is cached by path + mtime. The proof is black-box: swap the file's CONTENT
+  under an unchanged mtime and the old answer must stand (a cache); change the mtime and the new content must show. }
+var
+  Dir, Src, Base: string;
+  Stamp         : TDateTime;
+  Finding       : TLintFinding;
+  R             : TNewFindingsResult;
+begin
+  Dir:= TPath.Combine(TPath.GetTempPath, 'plugcache-' + TGUID.NewGuid.ToString.Substring(1, 8));
+  TDirectory.CreateDirectory(Dir);
+  try
+    Src:= TPath.Combine(Dir, 'c.pas');
+    Base:= TPath.Combine(Dir, 'lint-baseline.json');
+    TFile.WriteAllText(Src, 'line one' + sLineBreak + 'line two' + sLineBreak, TEncoding.UTF8);
+    Finding:= Default(TLintFinding);
+    Finding.RuleId:= 'r1';
+    Finding.FilePath:= Src;
+    Finding.StartLine:= 1;
+    Finding.EndLine:= 1;
+    TBaseline.Write(Base, [Finding]);
+    Stamp:= EncodeDate(2026, 1, 2) + EncodeTime(3, 4, 5, 0);
+    TFile.SetLastWriteTime(Base, Stamp);
+    R:= FilterNewFindings(Base, Src, [Diag(0, 'r1')]);
+    Check('cache: baselined row dropped', Length(R.Kept) = 0, Format('kept %d', [Length(R.Kept)]));
+    TBaseline.Write(Base, []);
+    TFile.SetLastWriteTime(Base, Stamp);
+    R:= FilterNewFindings(Base, Src, [Diag(0, 'r1')]);
+    Check('cache: same path + mtime serves the parsed baseline (no re-read)', Length(R.Kept) = 0,
+      Format('kept %d', [Length(R.Kept)]));
+    TFile.SetLastWriteTime(Base, Stamp + 1);
+    R:= FilterNewFindings(Base, Src, [Diag(0, 'r1')]);
+    Check('cache: a new mtime reloads the baseline', (Length(R.Kept) = 1) and (R.State = nfsApplied),
+      Format('kept %d', [Length(R.Kept)]));
+  finally
+    TDirectory.Delete(Dir, True);
+  end;
+end;
+
 procedure PureCases;
 var
   Rows: TArray<TRoutineMetric>;
@@ -92,6 +161,8 @@ begin
   Rows:= ParseRoutineMetrics('(note {not the document})' + sLineBreak +
     '{"schema":"x","routines":[{"name":"C.D","line":9,"lines":2,"cyclomatic":1,"body_loc":1}]}');
   Check('parse: brace inside a stderr note skipped', (Length(Rows) = 1) and (Rows[0].Name = 'C.D'));
+  CacheCases;
+  SymbolRowCases;
   Check('cmd line', LiveMetricsCmdLine('e.exe', 'd.sqlite', 'C:\f.pas') =
     '"e.exe" metrics --db "d.sqlite" --level routine --in "C:\f.pas" --top 0 --json');
 end;

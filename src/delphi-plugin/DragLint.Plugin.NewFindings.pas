@@ -46,7 +46,8 @@ function NewFindingsBaselinePath(const pSetting, pProjectFile: string): string;
 /// <param name="pFilePath">Absolute path of the file the rows belong to, as the IDE names it.</param>
 /// <param name="pDiags">The panel rows (0-based Line, Code = rule id).</param>
 /// <returns>The kept row indices and the state.</returns>
-/// <remarks>Reads the baseline and pFilePath from disk (the line text is the SAVED text, as the
+/// <remarks>The parsed baseline is cached by file path + last-write time (one entry; main thread only), so a rebuilt tree
+/// does not re-read it; a rewritten baseline (new mtime) is re-read. Reads pFilePath from disk (the line text is the SAVED text, as the
 /// CLI reads it): a row on an edited, unsaved line can read as new until the file is saved.
 /// An unreadable baseline is treated as TBaseline.Filter treats it: every row is kept.</remarks>
 function FilterNewFindings(const pBaselinePath, pFilePath: string;
@@ -68,7 +69,7 @@ function NewFindingsCaption(pKept, pTotal: Integer; pState: TNewFindingsState): 
 implementation
 
 uses
-  System.SysUtils, System.IOUtils, System.Generics.Collections, DRagLint.Core.Model, DRagLint.Lint.Baseline;
+  System.SysUtils, System.IOUtils, System.DateUtils, System.JSON, System.Generics.Collections, DRagLint.Core.Model, DRagLint.Lint.Baseline;
 
 function NewFindingsBaselinePath(const pSetting, pProjectFile: string): string;
 begin
@@ -77,11 +78,46 @@ begin
   Result:= TPath.Combine(TPath.Combine(ExtractFileDir(pProjectFile), '_D-RAG'), NEW_FINDINGS_BASELINE_FILE);
 end;
 
+var
+  GCachePath : string;
+  GCacheStamp: TDateTime;
+  GCacheKnown: TDictionary<string, Boolean>;
+
+/// <summary>The parsed fingerprint set of a baseline file, cached by path + last-write time.</summary>
+/// <returns>The cached set (owned by this unit; do not free), or nil when the file is not a baseline object.</returns>
+function KnownFingerprints(const pBaselinePath: string): TDictionary<string, Boolean>;
+var
+  LStamp  : TDateTime;
+  LRoot   : TJSONValue;
+  LPrints : TJSONValue;
+  LValue  : TJSONValue;
+begin
+  LStamp:= TFile.GetLastWriteTime(pBaselinePath);
+  if (GCacheKnown <> nil) and SameText(GCachePath, pBaselinePath) and (CompareDateTime(GCacheStamp, LStamp) = 0) then
+    Exit(GCacheKnown);
+  FreeAndNil(GCacheKnown);
+  LRoot:= TJSONObject.ParseJSONValue(TFile.ReadAllText(pBaselinePath, TEncoding.UTF8));
+  try
+    if LRoot is not TJSONObject then Exit(nil);
+    GCacheKnown:= TDictionary<string, Boolean>.Create;
+    GCachePath:= pBaselinePath;
+    GCacheStamp:= LStamp;
+    LPrints:= TJSONObject(LRoot).GetValue('fingerprints');
+    if LPrints is TJSONArray then
+      for LValue in TJSONArray(LPrints) do GCacheKnown.AddOrSetValue(LValue.Value, True);
+    Result:= GCacheKnown;
+  finally
+    LRoot.Free;
+  end;
+end;
+
 function FilterNewFindings(const pBaselinePath, pFilePath: string;
   const pDiags: TArray<TDragLintDiagnostic>): TNewFindingsResult;
 var
   LFindings: TArray<TLintFinding>;
   LFinding : TLintFinding;
+  LPrints  : TArray<string>;
+  LKnown   : TDictionary<string, Boolean>;
   LIndex   : Integer;
 begin
   Result:= Default(TNewFindingsResult);
@@ -93,6 +129,7 @@ begin
     Exit;
   end;
   Result.State:= nfsApplied;
+  LKnown:= KnownFingerprints(pBaselinePath);
   SetLength(LFindings, Length(pDiags));
   for LIndex:= 0 to High(pDiags) do
   begin
@@ -104,10 +141,11 @@ begin
     LFinding.EndLine:= LFinding.StartLine;
     LFindings[LIndex]:= LFinding;
   end;
-  for LFinding in TBaseline.Filter(pBaselinePath, LFindings) do
-    Result.Kept:= Result.Kept + [Integer(LFinding.Id)];
+  LPrints:= TBaseline.FingerprintsOf(LFindings);
+  for LIndex:= 0 to High(LPrints) do
+    if (LKnown = nil) or not LKnown.ContainsKey(LPrints[LIndex]) then
+      Result.Kept:= Result.Kept + [LIndex];
 end;
-
 function KeepRows(const pOrder, pKept: TArray<Integer>): TArray<Integer>;
 var
   LKept: TDictionary<Integer, Boolean>;
@@ -128,5 +166,11 @@ begin
   Result:= if pState = nfsApplied then Format('Diagnostics (%d new of %d)', [pKept, pTotal])
            else Format('Diagnostics (%d, no baseline)', [pTotal]);
 end;
+
+initialization
+  GCacheKnown:= nil;
+
+finalization
+  FreeAndNil(GCacheKnown);
 
 end.

@@ -27,7 +27,7 @@
     {
       "type": "ide-menu",
       "path": "drag-lint > Field Repository > Copy Grid Columns...",
-      "steps": ["Choose drag-lint > Field Repository > Copy Grid Columns...", "In 1.56 this row is a placeholder that only shows a message; the grid-copy lanes fill it"]
+      "steps": ["Choose drag-lint > Field Repository > Copy Grid Columns...", "Pick the grid view to copy from and the grid view to copy to, then everything or one event", "Check the changes you want in the list and press Apply (repo copy-grid --select); the form is reloaded"]
     }
   ],
   "audience": "both",
