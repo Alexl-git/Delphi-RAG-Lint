@@ -156,3 +156,14 @@ test form, not `bds.exe` (focus, keyboard, DPI and IDE theme untested); the live
 7. The 2026-11-23 ruling targets G-77 for 1.57; sliced, the site MVP lands in 1.60 and the panel in 1.59.
    Accept that order? **Recommend yes: panel first** (reuses every bundle `ask` already writes).
 8. Verb name for the site generator: `site`, `docs-site` or `api-site`? **Recommend `site`**.
+
+## 9. Owner rulings (live, 2026-11-28 ~20:00)
+
+- Q1 A: separate program drag-lint-view.exe (64-bit) docked into the IDE.
+- Q2/Q3 A: ship 64-bit WebView2Loader.dll beside the host exe (never via PATH); no runtime -> default browser; no bootstrapper.
+- Q4 A: Skia viewer kept untouched until the owner has IDE-tested the new panel.
+- Q5: TABS -- one viewer process shows every opened chart as a tab (tab strip in the viewer page, so the IDE panel and the site share it); never one program per chart. Slice S1 (1.58), ~0.5 day. Site pages stay pre-generated per page.
+- Q6 A: our own HTML from the index.
+- Q7 A: panel first (1.59), site MVP 1.60. Owner asked the 1.60 ETA: ~2026-12-07 (Dec 5-10).
+- Q8 A: verb name `site`.
+- Layout rules 3.4 (resize with host, <= 2:1) are binding.
