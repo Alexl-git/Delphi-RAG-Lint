@@ -26,7 +26,8 @@ uses
   uORMFIX_SERVER,
   uORMFIX_CLIENT,
   uPLAINFIX_SERVER,
-  uPLAINFIX_CLIENT;
+  uPLAINFIX_CLIENT,
+  uFixtureRegistry;
 
 type
   TFixAccess = class(TmcORMFIX);
@@ -566,6 +567,7 @@ end;
 
 begin
   try
+    Check('registry: the fixture registers its four data services', Length(RegisteredServices) = 4);
     TestAssign;
     TestAssignTo;
     TestOwnedList;

@@ -23,6 +23,7 @@ program OrmGenTests;
 uses
   Winapi.Windows,
   System.SysUtils,
+  System.StrUtils,
   System.Classes,
   System.IOUtils,
   System.RegularExpressions,
@@ -541,8 +542,8 @@ begin
     pRepo.ExecSQL('DELETE FROM DL_FIELDS_INFO WHERE FIELD_NAME = ''ZADDED''');
     TFile.WriteAllText(TPath.Combine(vCode, 'uORDERS.PAS'), vText);
     { 1.55 UPDORM Q2: a hand-edited region (its body no longer matches its hash) is kept and named; asked or listed, it is overwritten }
-    Check('P21 control: the gen-orm unit carries hashed markers', vText.Contains('{$REGION ''DB-RAD 4 hash=') and vText.Contains('var LSource:= TmcORDERS(Source);'), Copy(vText, 1, 400));
-    TFile.WriteAllText(TPath.Combine(vCode, 'uORDERS.PAS'), vText.Replace('var LSource:= TmcORDERS(Source);', 'var LSource:= TmcORDERS(Source); // mine'));
+    Check('P21 control: the gen-orm unit carries hashed markers', vText.Contains('{$REGION ''DB-RAD 4 hash=') and vText.Contains('var LSource:= TmcORDERS(pSource);'), Copy(vText, 1, 400));
+    TFile.WriteAllText(TPath.Combine(vCode, 'uORDERS.PAS'), vText.Replace('var LSource:= TmcORDERS(pSource);', 'var LSource:= TmcORDERS(pSource); // mine'));
     vSkipped.Clear;
     vPlan := PlanUpdateOrm(pRepo, vCode, '', '', ['ORDERS'], vSkipped);
     Check('P21a a hand-edited region is kept, named REFUSED region 4, the unit still planned', (Length(vPlan) = 2) and (vSkipped.Count = 1) and
@@ -890,6 +891,44 @@ begin
   end;
 end;
 
+{ v158 ORMGEN S3: region 8 reads the row inside try .. finally QRYLoad.Close; TableTools read it
+  after Open with no try. Returns the TableTools form. }
+function LegacyLoadRead(const pBody: string): string;
+var
+  M: TMatch;
+  Line, Inner: string;
+begin
+  { the query field is QRYLoad in an ORM3 unit, FQryLoad in a v2 one }
+  M := TRegEx.Match(pBody, '(?s)^(.*?      (\w+)\.Open;\r\n)      try\r\n(.*)      finally\r\n        \2\.Close;\r\n      end;\r\n(.*)$');
+  if not M.Success then
+    Exit(pBody);
+  Inner := '';
+  for Line in OrmSplitLines(M.Groups[3].Value) do
+    Inner := Inner + (if Line.StartsWith('  ') then Line.Substring(2) else Line) + #13#10;
+  Result := M.Groups[1].Value + Inner + M.Groups[4].Value;
+end;
+
+{ v158 ORMGEN S3: a _CLIENT key-check region (one KeyError chain, one Exit) in the TableTools form:
+  one 'if .. then begin Log(..); Exit; end;' per key. }
+function LegacyKeyChecks(const pBody: string): string;
+var
+  Line, Prefix: string;
+  M: TMatch;
+begin
+  M := TRegEx.Match(pBody, 'Log\(mtError, ''([^'']+): '' \+ KeyError\);');
+  if not M.Success then
+    Exit(pBody);
+  Prefix := M.Groups[1].Value;
+  Result := '';
+  for Line in OrmSplitLines(pBody) do
+  begin
+    M := TRegEx.Match(Line, '^  (?:else )?if (.+) then KeyError := ''(.+)'';?$');
+    if M.Success then
+      Result := Result + '  if ' + M.Groups[1].Value + ' then'#13#10'  begin'#13#10 +
+        '    Log(mtError, ''' + Prefix + ': ' + M.Groups[2].Value + ''');'#13#10'    Exit;'#13#10'  end;'#13#10;
+  end;
+end;
+
 { The 1.54 generator differs from TableTools on purpose (owner rulings 2026-11-23). This turns a
   region the generator wrote back into what TableTools wrote, one named change at a time, so a unit
   that differs ONLY by those changes is DELIBERATE-DRIFT and any other difference is DIFFERENT. }
@@ -915,6 +954,17 @@ begin
     pBody := TRegEx.Replace(pBody, '(?m)^      if \(LDest\.(\w+) <> nil\) and \(LDest <> Self\) then\r?\n(?:(?:        [^\r\n]*|      begin|      end;)\r?\n)+', '      $1:= f$1;'#13#10);
     pBody := pBody.Replace('      LDest.Modified:= True;'#13#10, '');
   end;
+  { v158 ORMGEN S3 (owner ruling Q156-UUIL, lint-clean output) }
+  pBody := TRegEx.Replace(pBody, '(?m)^(\s*)STmp := if STmp <> '''' then STmp \+ '', (\w+)'' else ''\2'';',
+    '$1if STmp <> '''' then STmp := STmp + '', $2'' else STmp := ''$2'';');
+  if pId = '8' then
+    pBody := LegacyLoadRead(pBody)
+  else if pId = '3' then
+    pBody := TRegEx.Replace(pBody, '\b(StrToTime|StrToDate|StrToDateTime)\((.*), FormatSettings\);', '$1($2);')
+  else if pId = 'CL-NEXTID' then
+    pBody := pBody.Replace('(Length(RspPayload) = SizeOf(Result))', '(Length(RspPayload) = 8)')
+  else if MatchText(pId, ['CL-LOAD', 'CL-SAVE', 'CL-DEL']) then
+    pBody := LegacyKeyChecks(pBody);
   for vLine in OrmSplitLines(pBody) do
   begin
     vT := vLine;
@@ -1157,6 +1207,42 @@ begin
 end;
 
 { <dir>\new = the units as generated; <dir>\old = the same units with the old 'with' headers }
+{ v158 ORMGEN S1: a unit as the generator wrote it before v2 -- the TableTools parameter names
+  (Obj / Source / Dest / IValue / ThreadStorage) -- with its region markers re-stamped, the form the
+  ORM3 units have; update-orm and upgrade-orm-headers keep those names }
+function WithLegacyNames(const pText: string): string;
+const
+  NAMES: array [0 .. 8] of array [0 .. 1] of string = (('pObj', 'Obj'), ('pSource', 'Source'), ('pDest', 'Dest'),
+    ('pValue', 'IValue'), ('pThreadStorage', 'ThreadStorage'), ('FQryLoad.RecordCount', 'qryLoad.RecordCount'),
+    ('FQryLoad', 'QRYLoad'), ('FQrySave', 'QRYSave'), ('FCmdNextID', 'CmdNextID'));
+var
+  Lines: TStringList;
+  I: Integer;
+begin
+  Result := pText;
+  for I := Low(NAMES) to High(NAMES) do
+    Result := TRegEx.Replace(Result, '(?<![.\w])' + NAMES[I][0] + '\b', NAMES[I][1]);
+  Lines := TStringList.Create;
+  try
+    Lines.Text := Result;
+    Result := OrmPlanFile(TPath.Combine(GDir, 'no-such-unit.pas'), Lines).NewText;
+  finally
+    Lines.Free;
+  end;
+end;
+
+{ v158 ORMGEN S7: one GUID per generated interface (FixedGuid with a counter in the last byte), so the
+  fixture's units are as distinct as a real gen-orm run and duplicate-interface-guid stays 0 }
+var
+  GFixtureGuids: Byte = 0;
+
+function NextFixtureGuid: TGUID;
+begin
+  Result := FixedGuid;
+  Inc(GFixtureGuids);
+  Result.D4[7] := GFixtureGuids;
+end;
+
 function RunEmitFixture(const pDir: string): Integer;
 const
   ORM_TABLES: array [0 .. 2] of string = ('ORMFIX', 'PLAINFIX', 'EMPTYFIX');
@@ -1171,6 +1257,7 @@ begin
   ForceDirectories(vOld);
   ForceDirectories(TPath.Combine(pDir, 'legacy'));
   ForceDirectories(TPath.Combine(pDir, 'upgraded'));
+  TDirectory.CreateDirectory(TPath.Combine(pDir, 'named'));
   GDir := pDir;
   vFile := TPath.Combine(pDir, 'fixture.dlrepo');
   if TFile.Exists(vFile) then
@@ -1179,14 +1266,16 @@ begin
   vConn := OpenRepository(vFile, False);
   try
     AddFixtureTables(vConn);
-    ApplyOrmChanges(PlanGenOrm(vConn, vNew, [ORM_TABLES[0], ORM_TABLES[1], ORM_TABLES[2]], FixedGuid), False);
+    ApplyOrmChanges(PlanGenOrm(vConn, vNew, [ORM_TABLES[0], ORM_TABLES[1], ORM_TABLES[2]], NextFixtureGuid), False);
     ApplyOrmChanges(PlanGenDataService(vConn, vNew, vNew, [ORM_TABLES[0], ORM_TABLES[1]]), False);
   finally
     vConn.Free;
   end;
   for vFile in TDirectory.GetFiles(vNew, '*.pas') do
   begin
-    vText := TFile.ReadAllText(vFile);
+    { named = the unit with the pre-v2 parameter names: what upgrade-orm-headers must give back }
+    vText := WithLegacyNames(TFile.ReadAllText(vFile));
+    TFile.WriteAllText(TPath.Combine(pDir, 'named\' + ExtractFileName(vFile)), vText, TEncoding.ASCII);
     vText := WithOldHeaders(vText, TPath.GetFileNameWithoutExtension(vFile).Substring(1));
     TFile.WriteAllText(TPath.Combine(vOld, ExtractFileName(vFile)), vText, TEncoding.ASCII);
     { legacy = old headers + AssignI, then update-orm over it: regions regenerate under the old headers }
@@ -1200,7 +1289,7 @@ begin
       ApplyOrmChanges(PlanUpdateOrm(vConn, TPath.Combine(pDir, 'legacy'), '', '', [ORM_TABLES[0], ORM_TABLES[1], ORM_TABLES[2]], vSkipped), False);
       if vSkipped.Count > 0 then
         Writeln('LEGACY SKIPPED ', vSkipped.Text);
-      { upgraded = legacy + repo upgrade-orm-headers: must equal the units as generated, byte for byte }
+      { upgraded = legacy + repo upgrade-orm-headers: must equal named\ (the units as generated, pre-v2 names), byte for byte }
       for vFile in TDirectory.GetFiles(TPath.Combine(pDir, 'legacy'), '*.pas') do
         TFile.Copy(vFile, TPath.Combine(pDir, 'upgraded\' + ExtractFileName(vFile)), True);
       vSkipped.Clear;
@@ -1215,6 +1304,148 @@ begin
   end;
   Writeln('EMITTED ', Length(TDirectory.GetFiles(vNew, '*.pas')));
   Result := 0;
+end;
+
+{ v158 ORMGEN S1 (docs\superpowers\specs\2026-11-29-ormgen-v2-lint-clean-design.md): fresh units use
+  pName parameters and carry no inline-unit dl:ok marker; update-orm writes the parameter name the
+  unit's own header declares (the legacy name when there is no header), so old units still compile. }
+function NamesWord(const pText, pName: string): Boolean;
+begin
+  Result := TRegEx.IsMatch(pText, '(?<![.\w])' + pName + '\b');
+end;
+
+procedure TestV2Names(pRepo: TFDConnection);
+var
+  Gen: TOrmGenerator;
+  IntfLines, PasLines: TStringList;
+  UnitText: string;
+  RegionCount: Integer;
+begin
+  Gen := TOrmGenerator.Create(pRepo);
+  IntfLines := TStringList.Create;
+  PasLines := TStringList.Create;
+  try
+    Gen.GuidProvider := FixedGuid;
+    Gen.GenerateNewTableObject('ORDERS', IntfLines, PasLines);
+    UnitText := PasLines.Text;
+    Check('N1 fresh u unit: AssignTo(pDest) / Assign(pSource), region 6 casts pDest',
+      UnitText.Contains('procedure AssignTo(pDest: TPersistent); override;') and
+      UnitText.Contains('procedure TmcORDERS.Assign(pSource: TPersistent);') and
+      UnitText.Contains('var LDest:= TmcORDERS(pDest);') and not NamesWord(UnitText, 'Dest') and not NamesWord(UnitText, 'Source'), UnitText);
+    Check('N2 fresh i unit: Assign(const pValue)', IntfLines.Text.Contains('procedure Assign(const pValue: ImcORDERS);') and
+      not NamesWord(IntfLines.Text, 'IValue'), IntfLines.Text);
+    PasLines.Clear;
+    Gen.GenerateNewServerObject('ORDERS', PasLines);
+    UnitText := PasLines.Text;
+    Check('N3 fresh _SERVER: pThreadStorage / pObj, no Obj left',
+      UnitText.Contains('constructor Create(const pThreadStorage: IThreadStorage;') and
+      UnitText.Contains('function Load(const pObj: ImcORDERS): boolean;') and not NamesWord(UnitText, 'Obj'), UnitText);
+    Check('N4 fresh _SERVER: no inline-unit review marker in the uses list', not UnitText.Contains('dl:ok unused-unit-in-uses'), UnitText);
+    PasLines.Clear;
+    Gen.GenerateNewClientObject('ORDERS', PasLines);
+    Check('N5 fresh _CLIENT: pObj, no Obj left', PasLines.Text.Contains('function Load(const pObj: ImcORDERS): Boolean;') and
+      not NamesWord(PasLines.Text, 'Obj'), PasLines.Text);
+    UnitText := Gen.UpdateRegions('procedure TmcORDERS.AssignTo(Dest: TPersistent);'#13#10 + Region('6', ''), 'ORDERS', False, RegionCount);
+    Check('N6 update-orm, legacy header: region 6 keeps Dest', RegionBody(UnitText, '6').Contains('TmcORDERS(Dest);'), UnitText);
+    UnitText := Gen.UpdateRegions('procedure TmcORDERS.AssignTo(pDest: TPersistent);'#13#10 + Region('6', ''), 'ORDERS', False, RegionCount);
+    Check('N7 update-orm, v2 header: region 6 casts pDest', RegionBody(UnitText, '6').Contains('TmcORDERS(pDest);'), UnitText);
+    UnitText := Gen.UpdateRegions(Region('6', ''), 'ORDERS', False, RegionCount);
+    Check('N8 update-orm, no header: the legacy name', RegionBody(UnitText, '6').Contains('TmcORDERS(Dest);'), UnitText);
+    UnitText := Gen.UpdateRegions('function TDataService_ORDERS_SERVER.Save(const pObj: ImcORDERS): boolean;'#13#10 + Region('9', ''),
+      'ORDERS', False, RegionCount);
+    Check('N9 update-orm, v2 _SERVER header: region 9 uses pObj', RegionBody(UnitText, '9').Contains('pObj.ID') and
+      not NamesWord(RegionBody(UnitText, '9'), 'Obj'), UnitText);
+    UnitText := Gen.UpdateRegions('function TDataService_ORDERS_SERVER.Save(const Obj: ImcORDERS): boolean;'#13#10 + Region('9', ''),
+      'ORDERS', False, RegionCount);
+    Check('N10 update-orm, legacy _SERVER header: region 9 keeps Obj', RegionBody(UnitText, '9').Contains('Obj.ID') and
+      not RegionBody(UnitText, '9').Contains('pObj'), UnitText);
+  finally
+    PasLines.Free;
+    IntfLines.Free;
+    Gen.Free;
+  end;
+end;
+
+{ v158 ORMGEN S2: the _SERVER fields are FQryLoad / FQrySave / FCmdNextID in a fresh unit; update-orm
+  keeps the names the unit declares; the client's pipe command cmdNextID is not the field }
+procedure TestV2Fields(pRepo: TFDConnection);
+var
+  Gen: TOrmGenerator;
+  PasLines: TStringList;
+  UnitText: string;
+  RegionCount: Integer;
+begin
+  Gen := TOrmGenerator.Create(pRepo);
+  PasLines := TStringList.Create;
+  try
+    Gen.GenerateNewServerObject('ORDERS', PasLines);
+    UnitText := PasLines.Text;
+    Check('F1 fresh _SERVER: FQryLoad / FQrySave / FCmdNextID, no old field name left',
+      TRegEx.IsMatch(UnitText, '(?m)^\s*FQryLoad\s*:\s*TFDQuery;') and TRegEx.IsMatch(UnitText, '(?m)^\s*FQrySave\s*:\s*TFDCommand;') and
+      TRegEx.IsMatch(UnitText, '(?m)^\s*FCmdNextID\s*:\s*TFDCommand;') and
+      not TRegEx.IsMatch(UnitText, '(?i)(?<![.\w])(QRYLoad|QRYSave|CmdNextID)\b'), UnitText);
+    PasLines.Clear;
+    Gen.GenerateNewClientObject('ORDERS', PasLines);
+    Check('F2 fresh _CLIENT: the pipe command cmdNextID is kept', PasLines.Text.Contains('ExecuteCommand(cmdNextID,') and
+      not PasLines.Text.Contains('FCmdNextID'), PasLines.Text);
+    UnitText := Gen.UpdateRegions('    QRYLoad       : TFDQuery;'#13#10 + Region('8A', ''), 'ORDERS', False, RegionCount);
+    Check('F3 update-orm, legacy field: region 8A keeps QRYLoad', RegionBody(UnitText, '8A').Contains('QRYLoad.SQL.Add(') and
+      not RegionBody(UnitText, '8A').Contains('FQryLoad'), UnitText);
+    UnitText := Gen.UpdateRegions('    FQryLoad: TFDQuery;'#13#10 + Region('8A', ''), 'ORDERS', False, RegionCount);
+    Check('F4 update-orm, v2 field: region 8A uses FQryLoad', RegionBody(UnitText, '8A').Contains('FQryLoad.SQL.Add(') and
+      not TRegEx.IsMatch(RegionBody(UnitText, '8A'), '(?i)(?<![.\w])QRYLoad\b'), UnitText);
+  finally
+    PasLines.Free;
+    Gen.Free;
+  end;
+end;
+
+{ v158 ORMGEN S3: template bodies the lint rules accept -- one if-expression per key in regions 8 / 9,
+  the row read inside try .. finally Close, FormatSettings on a date default, one Exit in a _CLIENT
+  key check, SizeOf(Result) for the NextID payload; LegacyForm turns each back }
+procedure TestV2Bodies(pRepo: TFDConnection);
+var
+  Gen: TOrmGenerator;
+  Body: string;
+  RegionCount: Integer;
+
+  function RegionOf(const pId, pTable: string): string;
+  begin
+    Result := RegionBody(Gen.UpdateRegions(Region(pId, ''), pTable, False, RegionCount), pId);
+  end;
+
+begin
+  Gen := TOrmGenerator.Create(pRepo);
+  try
+    Body := RegionOf('9', 'LINE$ITEM');
+    Check('X1 region 9: STmp := if .. then .. else ..', Body.Contains('        STmp := if STmp <> '''' then STmp + '', ORDER_ID'' else ''ORDER_ID'';') and
+      not Body.Contains('then STmp := STmp'), Body);
+    Check('X1b LegacyForm 9 is the TableTools line', LegacyForm('9', Body).Contains('        if STmp <> '''' then STmp := STmp + '', ORDER_ID'' else STmp := ''ORDER_ID'';'));
+    Body := RegionOf('8', 'LINE$ITEM');
+    Check('X2 region 8: the row is read inside try .. finally QRYLoad.Close', Body.Contains('      QRYLoad.Open;'#13#10'      try'#13#10'        result:= qryLoad.RecordCount > 0;') and
+      Body.EndsWith('      finally'#13#10'        QRYLoad.Close;'#13#10'      end;'#13#10), Body);
+    Check('X2b LegacyForm 8: no try, the read dedented', LegacyForm('8', Body).Contains('      QRYLoad.Open;'#13#10'      result:= qryLoad.RecordCount > 0;') and
+      not LegacyForm('8', Body).Contains('finally'), LegacyForm('8', Body));
+    AddRow(pRepo, 'DTDEF', 'ID', 'Int64', 'AsLargeInt', True, '');
+    AddRow(pRepo, 'DTDEF', 'WHENAT', 'TDateTime', 'AsDateTime', False, '', False, '', False, 1, '', '''01/01/2020''');
+    try
+      Body := RegionOf('3', 'DTDEF');
+      Check('X3 region 3: StrToDateTime with FormatSettings', Body.Contains('StrToDateTime(''01/01/2020'', FormatSettings);'), Body);
+      Check('X3b LegacyForm 3 drops it', LegacyForm('3', Body).Contains('StrToDateTime(''01/01/2020'');'), LegacyForm('3', Body));
+    finally
+      pRepo.ExecSQL('DELETE FROM DL_FIELDS_INFO WHERE TABLE_NAME = ''DTDEF''');
+    end;
+    Body := RegionOf('CL-LOAD', 'LINE$ITEM');
+    Check('X4 CL-LOAD: one KeyError chain, one Exit', Body.Contains('  var KeyError: string := '''';') and
+      Body.Contains('    Log(mtError, ''LINE_ITEM.Load: '' + KeyError);') and (Body.IndexOf('Exit;') = Body.LastIndexOf('Exit;')), Body);
+    Check('X4b LegacyForm CL-LOAD: one Exit per key', LegacyForm('CL-LOAD', Body) =
+      '  if Obj.LINE_NO <= 0 then'#13#10'  begin'#13#10'    Log(mtError, ''LINE_ITEM.Load: LINE_NO must be > 0'');'#13#10'    Exit;'#13#10'  end;'#13#10 +
+      '  if Obj.ORDER_ID <= 0 then'#13#10'  begin'#13#10'    Log(mtError, ''LINE_ITEM.Load: ORDER_ID must be > 0'');'#13#10'    Exit;'#13#10'  end;'#13#10, LegacyForm('CL-LOAD', Body));
+    Body := RegionOf('CL-NEXTID', 'ORDERS');
+    Check('X5 CL-NEXTID: SizeOf(Result), no literal 8', Body.Contains('(Length(RspPayload) = SizeOf(Result))'), Body);
+  finally
+    Gen.Free;
+  end;
 end;
 
 var
@@ -1235,6 +1466,9 @@ begin
     vRepo := NewFixtureRepo;
     try
       TestLoadAndSections(vRepo);
+      TestV2Names(vRepo);
+      TestV2Fields(vRepo);
+      TestV2Bodies(vRepo);
       TestBytesOutsideRegions(vRepo);
       TestHeaderUpgrade(vRepo, TPath.Combine(GDir, 'fixture.dlrepo'));
       TestAssignUpgrade(TPath.Combine(GDir, 'fixture.dlrepo'));
