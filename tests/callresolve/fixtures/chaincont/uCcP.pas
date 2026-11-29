@@ -46,6 +46,8 @@ begin
   // a line comment that ends on a period: 'x.' is no member dot.
   MCall('aftercomment');
   with B do MCall('with');
+  T := S; { don't } // a brace comment with an apostrophe, then a period.
+  MCall('afterbrace');
   T := S
     .Replace('a', 'b')
     .MCall('short');
