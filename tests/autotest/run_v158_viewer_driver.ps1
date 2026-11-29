@@ -5,7 +5,11 @@
 # list draws a tab strip whose clicks post tab / close; a host resize re-fits the chart with no scrollbars.
 # Controls: a page whose bridge is switched off behaves as a pre-S1 bundle (the host intercepts draglint://), and a
 # page whose open post is cut yields neither message -- the open check MUST fail on it (positive control).
-# Optional -BigDb: the largest chart (architecture) loads under 2 s and 60 pan/zoom frames stay under 50 ms each.
+# G-77 S2 (owner Q158-G77-2): Fit width by default with a 9 pt label floor, the wheel scrolls down, Ctrl+wheel zooms,
+# Fit whole toggles the overview; a chart wider than the view at the floor scrolls sideways (fallback) -- E and F, on
+# tall / wide variants of the fixture page.
+# Optional -BigDb: the largest chart (architecture) loads under 2 s, opens in Fit width at or above the floor, and
+# 60 scroll / zoom frames stay under 50 ms each (its shape is printed as INFO).
 # Runs under Windows PowerShell 5.1 and pwsh 7. Needs dot.exe, the Delphi compiler (dcc64, built once into the work
 # folder) and an x64 WebView2Loader.dll (-Loader; spec 3.3 rule 3).
 param([string] $Exe = '',
@@ -107,8 +111,11 @@ try {
     Check 'A: nodes[] count equals the page''s draglint link count' ($pr[0].links -eq $nodes.Count) "links=$($pr[0].links) nodes=$($nodes.Count)"
     foreach ($i in 1, 2) {
       $s = $pr[$i].state
-      $fits = $s -and $s.atFit -and (($s.bw * $s.k) -le ($s.w + 1)) -and (($s.bh * $s.k) -le ($s.h + 1)) -and
+      # S2: the default fit is Fit width, so a tall chart may scroll DOWN inside the view; the width still fits
+      $fits = $s -and $s.atFit -and (($s.bw * $s.k) -le ($s.w + 1)) -and
               ([Math]::Abs(($s.bw * $s.k) - $s.w) -lt 2 -or [Math]::Abs(($s.bh * $s.k) - $s.h) -lt 2 -or $s.k -eq 1)
+      # ... unless the label floor stops it (then it scrolls sideways, case F)
+      $fits = $fits -or ($s -and $s.atFit -and ([Math]::Abs($s.k - $s.kFloor) -lt 0.001))
       Check "A: resize $i re-fits the chart inside the view" $fits "state=$($s | ConvertTo-Json -Compress)"
       Check "A: resize $i leaves no page scrollbar" ((-not $pr[$i].scrollX) -and (-not $pr[$i].scrollY))
     }
@@ -125,6 +132,40 @@ try {
   $cOpen = @(Msgs $cRun 'open')
   $cOk = ($cOpen.Count -eq 1)
   Check 'C: POSITIVE CONTROL -- the open check fails on a page whose open post is cut' (-not $cOk) "open=$($cOpen.Count) intercepts=$(@($cRun.Rows | Where-Object { $_.Kind -eq 'INTERCEPT' }).Count)"
+  # --- E/F: G-77 S2 owner rule (Q158-G77-2): Fit width by default with a label floor, the wheel scrolls DOWN,
+  # Ctrl+wheel zooms, a Fit whole toggle; horizontal scroll only when the chart is wider than the view at the floor
+  $vbm = [regex]::Match($h, 'viewBox="([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+)"')
+  $vw = [double]::Parse($vbm.Groups[3].Value, [Globalization.CultureInfo]::InvariantCulture)
+  $vh = [double]::Parse($vbm.Groups[4].Value, [Globalization.CultureInfo]::InvariantCulture)
+  $inv = [Globalization.CultureInfo]::InvariantCulture
+  $tall = Variant 'tall' $vbm.Value ([string]::Format($inv, 'viewBox="0 0 {0} {1}"', $vw, $vw * 6))
+  $wide = Variant 'wide' $vbm.Value ([string]::Format($inv, 'viewBox="0 0 {0} {1}"', $vw * 8, $vh))
+  $wheel = "js (function(){var v=document.querySelector('.zview');v.dispatchEvent(new WheelEvent('wheel',{deltaY:400,bubbles:true,cancelable:true,clientX:50,clientY:50}));})()"
+  $ctrlWheel = "js (function(){var v=document.querySelector('.zview');var r=v.getBoundingClientRect();v.dispatchEvent(new WheelEvent('wheel',{deltaY:-100,ctrlKey:true,bubbles:true,cancelable:true,clientX:r.left+40,clientY:r.top+40}));})()"
+  $whole = "js document.querySelector('[data-zoom=whole]').click()"
+  $fitW = "js document.querySelector('[data-zoom=fit]').click()"
+  $e = Drive 'E' @("nav $(Url $tall)", 'size 900 700', 'wait 500', $probe, 'wait 150', $wheel, 'wait 150', $probe, 'wait 150',
+    $ctrlWheel, 'wait 150', $probe, 'wait 150', $whole, 'wait 200', $probe, 'wait 150', $fitW, 'wait 200', $probe, 'wait 200', 'quit')
+  $ep = @(Msgs $e 'probe')
+  Check 'E: five probes answered' ($ep.Count -eq 5) "probes=$($ep.Count)"
+  if ($ep.Count -eq 5) {
+    $s0 = $ep[0].state
+    Check 'E: opens in Fit width, labels at or above the floor' ($s0 -and ($s0.mode -eq 'width') -and $s0.atFit -and ($s0.fontPx -gt 0) -and
+      ($s0.k * $s0.fontPx -ge 11.9) -and ([Math]::Abs($s0.bw * $s0.k - $s0.w) -lt 2 -or $s0.k -eq 1)) "state=$($s0 | ConvertTo-Json -Compress)"
+    Check 'E: a tall chart grows DOWN: vertical scroll in the view, none sideways, none on the page' ($s0 -and ($s0.sh -gt $s0.ch + 1) -and
+      ($s0.sw -le $s0.cw + 1) -and (-not $ep[0].scrollX) -and (-not $ep[0].scrollY)) "sw=$($s0.sw) cw=$($s0.cw) sh=$($s0.sh) ch=$($s0.ch)"
+    Check 'E: the wheel scrolls down and does not zoom' (($ep[1].state.st -gt $s0.st) -and ($ep[1].state.k -eq $s0.k)) "st=$($s0.st)->$($ep[1].state.st) k=$($s0.k)->$($ep[1].state.k)"
+    Check 'E: Ctrl+wheel zooms' ($ep[2].state.k -gt $ep[1].state.k) "k=$($ep[1].state.k)->$($ep[2].state.k)"
+    $s3 = $ep[3].state
+    Check 'E: Fit whole shows the whole chart, nothing to scroll' ($s3 -and ($s3.mode -eq 'whole') -and $s3.atFit -and ($s3.bw * $s3.k -le $s3.w + 1) -and
+      ($s3.bh * $s3.k -le $s3.h + 1) -and ($s3.sh -le $s3.ch + 1)) "state=$($s3 | ConvertTo-Json -Compress)"
+    Check 'E: Fit width again' (($ep[4].state.mode -eq 'width') -and ([Math]::Abs($ep[4].state.k - $s0.k) -lt 0.001))
+  }
+  $fRun = Drive 'F' @("nav $(Url $wide)", 'size 900 700', 'wait 500', $probe, 'wait 200', 'quit')
+  $fp = @(Msgs $fRun 'probe')
+  $fs = if ($fp.Count -eq 1) { $fp[0].state } else { $null }
+  Check 'F: a chart wider than the view at the floor stops AT the floor and scrolls sideways (fallback)' ($fs -and ($fs.mode -eq 'width') -and
+    ([Math]::Abs($fs.k - $fs.kFloor) -lt 0.001) -and ($fs.sw -gt $fs.cw + 1) -and (-not $fp[0].scrollX)) "state=$($fs | ConvertTo-Json -Compress)"
   # --- D: the largest chart (optional)
   if ($BigDb) {
     $env2 = $askEnv.Clone(); $env2['DRAGLINT_ALLOW_LIVE_DB'] = '1'
@@ -132,8 +173,14 @@ try {
     $bp = Get-ChildItem "$work\big" -Recurse -Filter index.html | Select-Object -First 1
     Check 'D: architecture bundle written' ($null -ne $bp) "exit=$($big.Exit) err=$($big.Err)"
     if ($bp) {
-      $stats = "js (function(){var s=document.querySelector('.zview svg');var k=0,t0=0,worst=0,last=0;function f(ts){if(k===0){t0=ts;}else{worst=Math.max(worst,ts-last);}last=ts;s.style.transform='translate('+(k*7)+'px,'+(k*3)+'px) scale('+(0.2+(k%10)*0.05)+')';k++;if(k<=60){requestAnimationFrame(f);}else{window.chrome.webview.postMessage({kind:'stats',bytes:s.outerHTML.length,avg:(last-t0)/60,worst:worst});}}requestAnimationFrame(f);})()"
-      $d = Drive 'D' @("nav $(Url $bp.FullName)", 'wait 200', $stats, 'wait 3000', 'quit')
+      # S2: 60 frames of the real navigation -- wheel-sized vertical scroll steps, a Ctrl+wheel-sized zoom every 10th
+      $stats = "js (function(){var v=document.querySelector('.zview'),s=v.querySelector('svg'),z=window.dlViewer&&window.dlViewer.zoomAt;var k=0,t0=0,worst=0,last=0;function f(ts){if(k===0){t0=ts;}else{worst=Math.max(worst,ts-last);}last=ts;if(z&&k%10===5){z(k%20===5?1.15:1/1.15,v.clientWidth/2,v.clientHeight/2);}else{v.scrollTop+=60;}k++;if(k<=60){requestAnimationFrame(f);}else{window.chrome.webview.postMessage({kind:'stats',bytes:s.outerHTML.length,avg:(last-t0)/60,worst:worst});}}requestAnimationFrame(f);})()"
+      $d = Drive 'D' @("nav $(Url $bp.FullName)", 'size 1200 900', 'wait 400', $probe, 'wait 200', $stats, 'wait 3000', 'quit')
+      $dp = @(Msgs $d 'probe')
+      $ds = if ($dp.Count -eq 1) { $dp[0].state } else { $null }
+      Write-Host ("  [INFO] D shape: viewBox {0} x {1} (w/h {2:N2}); at 1200x900 Fit width k={3:N3} floor={4:N3} font={5}px; view {6}x{7}, content {8}x{9}" -f
+        $ds.bw, $ds.bh, ($ds.bw / [Math]::Max(1, $ds.bh)), $ds.k, $ds.kFloor, $ds.fontPx, $ds.cw, $ds.ch, $ds.sw, $ds.sh)
+      Check 'D: largest chart opens in Fit width with labels at or above the floor' ($ds -and ($ds.mode -eq 'width') -and ($ds.k -ge $ds.kFloor - 0.001)) "state=$($ds | ConvertTo-Json -Compress)"
       $navStep = $d.Rows | Where-Object { $_.Kind -eq 'STEP' -and $_.Text -like 'nav *' } | Select-Object -First 1
       $navDone = $d.Rows | Where-Object { $_.Kind -eq 'NAVDONE' } | Select-Object -First 1
       $loadMs = if ($navStep -and $navDone) { $navDone.Ms - $navStep.Ms } else { -1 }

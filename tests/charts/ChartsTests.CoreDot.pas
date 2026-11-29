@@ -22,6 +22,10 @@ type
     [Test] procedure DotLayoutBringsAWideLayoutToTwoToOne;
     [Test] procedure DotLayoutLeavesASmallWideLayoutAlone;
     [Test] procedure DotLayoutSpreadsALayoutNoFlipCanFix;
+    [Test] procedure StaggerSpreadsTheLeavesOfAFanOut;
+    [Test] procedure StaggerLeavesSmallFansAndChainLinesAlone;
+    [Test] procedure DotLayoutNarrowsAWideFanOutUnderTwoToOne;
+    [Test] procedure DotLayoutKeepsAWideLayoutNothingNarrows;
   end;
 
 implementation
@@ -37,6 +41,11 @@ const
   WIDE_FANOUT = 60;
   LONG_LABEL = 400;
   ASPECT_MAX = 2.0;
+  STAGGER_LEVELS = 3;
+  FAN_LEAVES = 40;
+  FAN_CHAIN = 40;
+  NARROWER = 0.7;
+  WIDTH_BUDGET = 1600;
   RE_VIEWBOX = 'viewBox="[\d.]+ [\d.]+ ([\d.]+) ([\d.]+)"';
 
 procedure TCoreDotTests.DisclosureRowKeepsMiddot;
@@ -186,6 +195,98 @@ begin
     var A:= SvgAspect(L.Svg);
     Assert.IsTrue(A <= ASPECT_MAX, Format('width/height %.2f is over 2:1', [A], TFormatSettings.Invariant));
     Assert.IsTrue(TFile.ReadAllText(L.Dot).StartsWith('digraph wide {'), 'the graph header is kept');
+  finally
+    if DirectoryExists(Dir) then
+      TDirectory.Delete(Dir, True);
+  end;
+end;
+
+{ G-77 S2 (owner Q158-G77-2): the leaf edges of a fan-out get minlen 1, 2, 3, 1, ... (Graphviz unflatten -l 3);
+  an edge with attributes keeps them, an edge to a non-leaf is not touched, CRLF stays CRLF }
+procedure TCoreDotTests.StaggerSpreadsTheLeavesOfAFanOut;
+begin
+  var Src:= 'digraph G {'#13#10'  r -> l1;'#13#10'  r -> l2 [URL="u2"];'#13#10'  r -> l3;'#13#10'  r -> l4;'#13#10 +
+    '  r -> l5;'#13#10'  r -> l6;'#13#10'  r -> c1;'#13#10'  c1 -> c2;'#13#10'}'#13#10;
+  var S:= StaggeredFanOuts(Src, STAGGER_LEVELS);
+  Assert.AreEqual('digraph G {'#13#10'  r -> l1;'#13#10'  r -> l2 [minlen=2, URL="u2"];'#13#10'  r -> l3 [minlen=3];'#13#10 +
+    '  r -> l4;'#13#10'  r -> l5 [minlen=2];'#13#10'  r -> l6 [minlen=3];'#13#10'  r -> c1;'#13#10'  c1 -> c2;'#13#10'}'#13#10, S);
+end;
+
+{ a fan of fewer than six leaves is left alone, and so is a graph with an edge chain line the stagger cannot count }
+procedure TCoreDotTests.StaggerLeavesSmallFansAndChainLinesAlone;
+begin
+  var Small:= 'digraph G {'#13#10'  r -> l1;'#13#10'  r -> l2;'#13#10'  r -> l3;'#13#10'  r -> l4;'#13#10'  r -> l5;'#13#10'}'#13#10;
+  Assert.AreEqual(Small, StaggeredFanOuts(Small, STAGGER_LEVELS), 'five leaves: unchanged');
+  var Chain:= 'digraph G {'#13#10'  r -> l1;'#13#10'  r -> l2;'#13#10'  r -> l3;'#13#10'  r -> l4;'#13#10'  r -> l5;'#13#10 +
+    '  r -> l6;'#13#10'  a -> b -> c;'#13#10'}'#13#10;
+  Assert.AreEqual(Chain, StaggeredFanOuts(Chain, STAGGER_LEVELS), 'a chain line: degrees unknown, unchanged');
+end;
+
+function SvgWidth(const pSvg: string): Double;
+begin
+  var M:= TRegEx.Match(TFile.ReadAllText(pSvg), RE_VIEWBOX);
+  Assert.IsTrue(M.Success, 'the SVG has a viewBox');
+  Result:= StrToFloat(M.Groups[1].Value, TFormatSettings.Invariant);
+end;
+
+{ a top-down fan-out of 40 leaves beside a 40-deep chain: 5226 x 4467, under 2:1 (S1 left it alone) but far wider
+  than a panel; the flip is wider still (5616), so only the stagger narrows it (3174 with 4 levels) -- the owner's
+  rule: grow 2:1 up to the width, then only downward }
+procedure TCoreDotTests.DotLayoutNarrowsAWideFanOutUnderTwoToOne;
+var
+  Msgs: TArray<string>;
+begin
+  var Dir:= TPath.Combine(TPath.GetTempPath, 'charts-dot-' + TGUID.NewGuid.ToString);
+  try
+    var Exe:= ResolveGraphvizDot('', DragLintSettingsPath, '', '', SHARED_DOT_DEFAULT);
+    var Src:= 'digraph G {'#10'  rankdir=TB;'#10;
+    for var I:= 1 to FAN_LEAVES do
+      Src:= Src + '  root -> leaf' + IntToStr(I) + ' [URL="draglint://open?file=a&amp;line=' + IntToStr(I) + '"];'#10;
+    var Prev:= 'root';
+    for var I:= 1 to FAN_CHAIN do
+    begin
+      Src:= Src + '  ' + Prev + ' -> c' + IntToStr(I) + ';'#10;
+      Prev:= 'c' + IntToStr(I);
+    end;
+    Src:= Src + '}'#10;
+    ForceDirectories(Dir);
+    var B:= TPath.Combine(Dir, 'base');
+    TFile.WriteAllText(B + '.dot', Src);
+    DotRun(Exe, B + '.dot', B + '.svg', B + '.plain', B + '.png', B + '.pdf');
+    var Before:= SvgWidth(B + '.svg');
+    var L:= DotLayout(Exe, Src, Dir, 'g', Msgs);
+    var After:= SvgWidth(L.Svg);
+    Assert.IsTrue(After < NARROWER * Before, Format('width %.0f -> %.0f: not narrowed', [Before, After], TFormatSettings.Invariant));
+    Assert.IsTrue(TFile.ReadAllText(L.Dot).Contains('minlen='), 'graph.dot is the staggered graph that was drawn');
+    Assert.AreEqual(FAN_LEAVES, L.Anchors, 'every link survives the re-layout');
+  finally
+    if DirectoryExists(Dir) then
+      TDirectory.Delete(Dir, True);
+  end;
+end;
+
+{ wide (two long labels side by side), under 2:1 (a chain below), no fan-out to wrap and a flip that is wider:
+  nothing narrows it, so graph.dot keeps its bytes (the ORM3 architecture chart is such a case) }
+procedure TCoreDotTests.DotLayoutKeepsAWideLayoutNothingNarrows;
+var
+  Msgs: TArray<string>;
+begin
+  var Dir:= TPath.Combine(TPath.GetTempPath, 'charts-dot-' + TGUID.NewGuid.ToString);
+  try
+    var Exe:= ResolveGraphvizDot('', DragLintSettingsPath, '', '', SHARED_DOT_DEFAULT);
+    var Lbl:= StringOfChar('w', LONG_LABEL div 2);
+    var Src:= 'digraph G {'#10'  r -> a;'#10'  r -> b;'#10'  a [label="' + Lbl + '"];'#10'  b [label="' + Lbl + '"];'#10;
+    var Prev: string:= 'a';
+    for var I:= 1 to FAN_CHAIN do
+    begin
+      Src:= Src + '  ' + Prev + ' -> c' + IntToStr(I) + ';'#10;
+      Prev:= 'c' + IntToStr(I);
+    end;
+    Src:= Src + '}'#10;
+    var L:= DotLayout(Exe, Src, Dir, 'g', Msgs);
+    Assert.IsTrue(SvgWidth(L.Svg) > WIDTH_BUDGET, 'the case is wider than the budget');
+    Assert.IsTrue(SvgAspect(L.Svg) <= ASPECT_MAX, 'and under 2:1');
+    Assert.AreEqual(Src.Replace(#10, #13#10), TFile.ReadAllText(L.Dot), 'graph.dot unchanged');
   finally
     if DirectoryExists(Dir) then
       TDirectory.Delete(Dir, True);
