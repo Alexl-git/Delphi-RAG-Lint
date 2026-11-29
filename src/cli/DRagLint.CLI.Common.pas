@@ -80,6 +80,7 @@ type
     HoldSeconds     : Integer       ; // --seconds N: `ide-release` hold length
     Resume          : Boolean       ; // --resume: `ide-release` clears the hold instead of setting it
     StatusOnly      : Boolean       ; // --status: `ide-release` reports the hold without changing it
+    HoldOwner       : string        ; // --owner <name>: `ide-release` sets / resumes only this owner's hold (v159 HOLD)
     GainSince       : string        ; // --since <yyyy-mm-dd>: `gain` skips usage-log lines older than this
     WaitSeconds     : Integer       ; // --wait N: `stop-now` graceful deadline per engine (default 5)
     ForceKill       : Boolean       ; // --force: `stop-now` escalates to TerminateProcess -- only after a refusal

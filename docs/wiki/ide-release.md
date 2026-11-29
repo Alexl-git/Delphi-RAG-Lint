@@ -29,6 +29,9 @@ not an event: the plugin stays stopped until the hold expires.
 drag-lint ide-release [--seconds N] [--json]     # hold (default 120s)
 drag-lint ide-release --resume                   # clear the hold now
 drag-lint ide-release --status [--json]          # report, change nothing
+drag-lint ide-release --seconds 300 --owner build-42   # an OWNED hold (1.59)
+drag-lint ide-release --resume --owner build-42      # ends only build-42's hold
+drag-lint ide-release --resume --all                 # ends every hold
 ```
 
 Needs no index and no `--db`.
@@ -77,7 +80,9 @@ copy race twice to short-lived engines started by other sessions.
 | Flag | Meaning |
 |---|---|
 | `--seconds N` | hold length; default 120; a value below 1 (or not a number) means 120, a value above 3600 is capped at 3600 |
-| `--resume` | clear the hold immediately |
+| `--owner NAME` | (1.59) the hold, or the resume, is NAME's: 1-64 characters of `A-Z a-z 0-9 . _ -`, not starting with a dot; without it the hold is the `unowned` one |
+| `--resume` | clear the hold immediately -- only the named owner's (or the unowned one); other owners' holds stay |
+| `--all` | with `--resume`: clear every owner's hold |
 | `--status` | report whether a hold is active; changes nothing |
 | `--json` | emit the stable `ide-release/1` document |
 
@@ -97,9 +102,34 @@ direction is deliberate -- failing open costs a blocked build, which is visible
 and retryable, while failing closed would leave the IDE silently mute with no
 error anywhere.
 
+## Holds have owners (1.59)
+
+Up to 1.58 the hold was one un-owned file, so any `--resume` ended everybody's
+hold: a re-parse's clean-up lifted a hold the owner set by hand, and a staging
+recovery that overlapped a re-parse lifted the re-parse's (REV-158 nit 2).
+
+Now a holder names itself with `--owner NAME`, and `--resume --owner NAME` ends
+only that hold. A bare `--resume` ends only the **unowned** hold (one written
+without `--owner`, or by a 1.58 engine); `--resume --all` ends every hold.
+`--status` lists who holds (`holds` in `--json`). Scripts use a name with their
+process id in it: `build\stage-engine.ps1` holds as `stage-engine-<pid>` and
+resumes that hold only, and only when it wrote one; `tools\reparse-fresh-move.ps1`
+holds as `reparse-fresh-<pid>`.
+
+**Readers did not change.** The bare `engine-hold` file is still the only thing
+the plugin and the VS Code extension read: after every change it carries the
+longest live owned deadline, or is deleted when nothing holds. So an IDE that
+still has the 1.58 plugin loaded honours a 1.59 hold. A bare file that no owner
+accounts for (a 1.58 `ide-release` wrote it) is adopted as the `unowned` hold
+before anything changes, so it survives an owned resume.
+
+A 1.58 engine's `--resume` still deletes the bare file, which ends the hold for
+readers until the next 1.59 write restores the longest owned deadline; owned
+holds still lapse at their own deadlines.
+
 ## Where the sentinel lives
 
-`%LOCALAPPDATA%\drag-lint\engine-hold`, containing a single UTC epoch second.
+`%LOCALAPPDATA%\drag-lint\engine-hold`, containing a single UTC epoch second. Owned holds (1.59) live beside it, one file per owner in `engine-hold.d\`, each holding that owner's deadline; `engine-hold.lock` serialises writers.
 
 Not `%TEMP%`, and that is not arbitrary: `TEMP` is **per-process**. A shell may
 have `TEMP=C:\TEMP` while the IDE resolves it to `%LOCALAPPDATA%\Temp`, so a

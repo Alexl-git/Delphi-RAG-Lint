@@ -38,7 +38,12 @@ function Move-LibraryAside {
   $aside = "$LibraryDb.before-fresh"
   $why = Move-LibraryFilesOnce $LibraryDb $aside
   if ($why -eq '') { return [pscustomobject]@{ Moved = $true; Held = $false; Error = '' } }
-  & $Engine ide-release --seconds $HoldSeconds 2>$null | Out-Null
+  # v159 HOLD: an OWNED hold, so the resume below ends only this run's hold -- never one a build or the owner holds.
+  # An engine older than v159 refuses --owner (exit 3): fall back to the bare hold and the bare resume it knows.
+  $owner = "reparse-fresh-$PID"
+  & $Engine ide-release --seconds $HoldSeconds --owner $owner 2>$null | Out-Null
+  $owned = ($LASTEXITCODE -eq 0)
+  if (-not $owned) { & $Engine ide-release --seconds $HoldSeconds 2>$null | Out-Null }
   try {
     $t0 = Get-Date
     while (((Get-Date) - $t0).TotalSeconds -lt $WaitSec) {
@@ -48,6 +53,6 @@ function Move-LibraryAside {
     }
     return [pscustomobject]@{ Moved = $false; Held = $true; Error = $why }
   } finally {
-    & $Engine ide-release --resume 2>$null | Out-Null
+    if ($owned) { & $Engine ide-release --resume --owner $owner 2>$null | Out-Null } else { & $Engine ide-release --resume 2>$null | Out-Null }
   }
 }

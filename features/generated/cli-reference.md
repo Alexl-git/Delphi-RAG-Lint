@@ -1025,13 +1025,15 @@ Described in [Hover at Cursor](../../docs/wiki/Hover-at-Cursor.md).
 Asks a running drag-lint Delphi IDE plugin not to respawn its drag-lint.exe child processes for a while -- and to drop the running one on its next request.
 
 ```text
-drag-lint ide-release [--seconds N] [--resume] [--status] [--json] (writes a hold sentinel: a running Delphi IDE plugin will not respawn drag-lint.exe while it lasts and stops its LSP child on the next request that wants it, so the engine binary can be rebuilt while the IDE stays open; default 120s, --resume clears it early. Frees nothing by itself -- build\stage-engine.ps1 kills the running holder and retries. The plugin job queue also DEFERS its heavy jobs for the duration rather than starting them)
+drag-lint ide-release [--seconds N] [--owner NAME] [--resume [--all]] [--status] [--json] (writes a hold sentinel: a running Delphi IDE plugin will not respawn drag-lint.exe while it lasts and stops its LSP child on the next request that wants it, so the engine binary can be rebuilt while the IDE stays open; default 120s, --resume clears it early. --owner NAME makes the hold that owner's: --resume --owner NAME ends only it, other owners' holds stay (a bare --resume ends only the unowned hold; --resume --all ends every hold). Frees nothing by itself -- build\stage-engine.ps1 kills the running holder and retries. The plugin job queue also DEFERS its heavy jobs for the duration rather than starting them)
 ```
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
 | `--seconds` | `N` |  |  |
+| `--owner` | `NAME` |  |  |
 | `--resume` |  |  |  |
+| `--all` |  |  |  |
 | `--status` |  |  |  |
 | `--json` |  |  |  |
 

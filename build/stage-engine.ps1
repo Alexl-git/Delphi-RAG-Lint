@@ -122,10 +122,20 @@ function Update-ToolExes {
 # hold has no purpose, and left running it mutes the VS Code extension (it obeys every hold) and the RAD plugin for up to
 # HoldSeconds. Resume it. Only the RECOVERY path calls this: the ordinary path wrote no hold, and resuming there could clear
 # a hold that reparse-libraries -Fresh is holding on purpose.
+#
+# v159 HOLD (REV-158 nits 2 + 3): the hold is written under THIS run's own owner name and only that owner's hold is
+# resumed -- never one a re-parse, a deploy or the owner holds (a bare `--resume` cleared all of them up to 1.58).
+# Nothing is resumed when step 1 wrote no owned hold: a non-PE -FreshExe (skipped), a failed write, or a fresh exe
+# older than --owner, whose fallback hold is unowned and lapses on its own after HoldSeconds.
+$HoldOwner   = "stage-engine-$PID"
+$holdWritten = $false
 function Resume-EngineHold {
-  if ($ImageName -ine 'drag-lint.exe') { return }
-  try { & $Target ide-release --resume 2>$null | Out-Null; Write-Host '  engine hold resumed (the stage succeeded)' }
-  catch { Write-Host "  could not resume the engine hold: $($_.Exception.Message)" -ForegroundColor Yellow }
+  if (-not $script:holdWritten) { return }
+  try {
+    & $FreshExe ide-release --resume --owner $HoldOwner 2>$null | Out-Null
+    if ($LASTEXITCODE -eq 0) { Write-Host ("  engine hold of {0} resumed (the stage succeeded; other holders keep theirs)" -f $HoldOwner) }
+    else { Write-Host ("  could not resume the engine hold of {0} (exit {1}); it lapses after {2}s" -f $HoldOwner, $LASTEXITCODE, $HoldSeconds) -ForegroundColor Yellow }
+  } catch { Write-Host "  could not resume the engine hold: $($_.Exception.Message)" -ForegroundColor Yellow }
 }
 # The ordinary path: nothing holds it and this is one copy.
 if (Try-Copy) { Update-ToolExes; exit 0 }
@@ -175,7 +185,13 @@ if ((Test-Path -LiteralPath $FreshExe) -and -not (Test-PeImage $FreshExe)) {
   Write-Host "  skipped the engine hold: $FreshExe is not an executable image (no MZ header)" -ForegroundColor Yellow
 } elseif ((Test-Path -LiteralPath $FreshExe) -and ($ImageName -ieq 'drag-lint.exe')) {
   try {
-    & $FreshExe ide-release --seconds $HoldSeconds 2>$null | Out-Null
+    & $FreshExe ide-release --seconds $HoldSeconds --owner $HoldOwner 2>$null | Out-Null
+    if ($LASTEXITCODE -eq 0) { $holdWritten = $true }
+    else {
+      # A fresh exe older than v159 refuses --owner (Unknown argument, exit 3): write the bare hold it knows. It is
+      # not owned by this run, so it is never resumed here; it lapses after HoldSeconds.
+      & $FreshExe ide-release --seconds $HoldSeconds 2>$null | Out-Null
+    }
     Write-Host ("  asked the IDE plugin to hold off for {0}s (it respawns on its own afterwards)" -f $HoldSeconds)
   } catch {
     Write-Host "  could not write the engine hold: $($_.Exception.Message)" -ForegroundColor Yellow

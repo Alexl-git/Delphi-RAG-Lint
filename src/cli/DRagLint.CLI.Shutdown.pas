@@ -16,12 +16,18 @@ uses
 /// --resume, clears the hold instead.</summary>
 /// <param name="AArgs">Parsed CLI args. Limit doubles as the hold length in
 /// seconds when given (--seconds is its alias); Resume selects the clear
-/// operation; AsJson or Format='json' selects JSON output.</param>
-/// <returns>0 on success; 1 when the sentinel could not be written or removed.</returns>
+/// operation; HoldOwner (--owner) names whose hold is set or cleared ('' =
+/// the unowned hold, the 1.58 behaviour) and another owner's hold is never
+/// cleared; IndexAll (--all) with Resume clears every owner's hold; AsJson or
+/// Format='json' selects JSON output (ide-release/1, plus "owner" and the
+/// "holds" array of live owners since v159).</param>
+/// <returns>0 on success, including a resume that leaves another owner's
+/// hold in place; 1 when the sentinel could not be written or removed, or
+/// --owner is not a valid name.</returns>
 /// <remarks>
-/// Touches no index and needs no --db. The sentinel lives in the
-/// current user's TEMP directory -- the IDE and the build run as the same
-/// user.
+/// Touches no index and needs no --db. The sentinel lives in
+/// %LOCALAPPDATA%\drag-lint (per user, not TEMP -- see
+/// DRagLint.Core.EngineHold) -- the IDE and the build run as the same user.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
 /// <para>Calls: DRagLint.Core.EngineHold.EngineHoldFilePath, DRagLint.Core.EngineHold.EngineIsHeld, DRagLint.Core.EngineHold.HoldEngine, DRagLint.Core.EngineHold.ReleaseEngineHold, SameText, Writeln</para>
@@ -105,6 +111,22 @@ uses
     it finished.
   --------------------------------------------------------------------------- }
 
+{ The live holds and their owners, as the ide-release/1 "holds" array (v159). }
+function HoldsJson: TJSONArray;
+var
+  E: TEngineHoldEntry;
+  J: TJSONObject;
+begin
+  Result:= TJSONArray.Create;
+  for E in EngineHoldEntries do
+  begin
+    J:= TJSONObject.Create;
+    J.AddPair('owner'       , E.Owner);
+    J.AddPair('seconds_left', TJSONNumber.Create(E.SecondsLeft));
+    Result.AddElement(J);
+  end;
+end;
+
 function DoIdeRelease(const AArgs: TArgs): Integer;
 var
   Err     : string ;
@@ -113,8 +135,12 @@ var
   Held    : Boolean;
   UseJson : Boolean;
   JRoot   : TJSONObject;
+  Owner   : string ;
+  E       : TEngineHoldEntry;
 begin
   UseJson:= AArgs.AsJson or SameText(AArgs.Format, 'json');
+  { v159 HOLD: every write and resume names its owner; '' is the bare (1.58) hold. }
+  Owner:= if AArgs.HoldOwner = '' then ENGINE_HOLD_UNOWNED else AArgs.HoldOwner;
 
   if AArgs.StatusOnly then
   begin
@@ -130,13 +156,18 @@ begin
         JRoot.AddPair('held'        , TJSONBool.Create(Held));
         JRoot.AddPair('seconds_left', TJSONNumber.Create(Left));
         JRoot.AddPair('sentinel'    , EngineHoldFilePath);
+        JRoot.AddPair('holds'       , HoldsJson);
         Writeln(JRoot.Format(2));
       finally
         JRoot.Free;
       end;
     end
     else if Held then
-      Writeln(System.SysUtils.Format('engine hold ACTIVE, %d second(s) left.', [Left]))
+    begin
+      Writeln(System.SysUtils.Format('engine hold ACTIVE, %d second(s) left.', [Left]));
+      for E in EngineHoldEntries do
+        Writeln(System.SysUtils.Format('  held by %s: %d second(s) left', [E.Owner, E.SecondsLeft]));
+    end
     else
       Writeln('no engine hold; the IDE plugin may run its engine.');
     Exit(0);
@@ -144,22 +175,30 @@ begin
 
   if AArgs.Resume then
   begin
-    if not ReleaseEngineHold(Err) then
+    { --all (IndexAll) ends every owner's hold; otherwise only Owner's. }
+    if not ReleaseEngineHold(Err, AArgs.HoldOwner, AArgs.IndexAll) then
     begin
       Writeln(ErrOutput, 'ERROR: could not clear the engine hold: ', Err);
       Exit(1);
     end;
+    Held:= EngineIsHeld(Left);
     if UseJson then
     begin
       JRoot:= TJSONObject.Create;
       try
-        JRoot.AddPair('schema', 'ide-release/1');
-        JRoot.AddPair('held'  , TJSONBool.Create(False));
+        JRoot.AddPair('schema'      , 'ide-release/1');
+        JRoot.AddPair('held'        , TJSONBool.Create(Held));
+        JRoot.AddPair('seconds_left', TJSONNumber.Create(Left));
+        JRoot.AddPair('owner'       , if AArgs.IndexAll then '*' else Owner);
+        JRoot.AddPair('holds'       , HoldsJson);
         Writeln(JRoot.Format(2));
       finally
         JRoot.Free;
       end;
     end
+    else if Held then
+      { Not an error: another owner still holds, and its hold is not ours to end. }
+      Writeln(System.SysUtils.Format('engine hold of %s cleared; still held by another owner (%d second(s) left, see --status).', [Owner, Left]))
     else
       Writeln('engine hold cleared; the IDE plugin may respawn its engine.');
     Exit(0);
@@ -167,7 +206,7 @@ begin
 
   Secs:= AArgs.HoldSeconds;
   if Secs <= 0 then Secs:= ENGINE_HOLD_DEFAULT_SECONDS;
-  if not HoldEngine(Secs, Err) then
+  if not HoldEngine(Secs, Err, AArgs.HoldOwner) then
   begin
     Writeln(ErrOutput, 'ERROR: could not write the engine hold: ', Err);
     Exit(1);
@@ -182,6 +221,8 @@ begin
       JRoot.AddPair('held'        , TJSONBool.Create(Held));
       JRoot.AddPair('seconds_left', TJSONNumber.Create(Left));
       JRoot.AddPair('sentinel'    , EngineHoldFilePath);
+      JRoot.AddPair('owner'       , Owner);
+      JRoot.AddPair('holds'       , HoldsJson);
       Writeln(JRoot.Format(2));
     finally
       JRoot.Free;
@@ -189,12 +230,12 @@ begin
   end
   else
   begin
-    Writeln(System.SysUtils.Format('engine hold set for %d second(s).', [Left]));
+    Writeln(System.SysUtils.Format('engine hold set for %d second(s) (owner %s).', [Left, Owner]));
     { Do NOT let this read as "the file is free now". It is not, yet. }
     Writeln('The IDE plugin will not respawn its engine while the hold lasts, and');
     Writeln('stops its LSP child on its next request.');
     Writeln('This verb kills nothing -- build\stage-engine.ps1 does that. Clear early with:');
-    Writeln('  drag-lint ide-release --resume');
+    Writeln(if AArgs.HoldOwner = '' then '  drag-lint ide-release --resume' else '  drag-lint ide-release --resume --owner ' + Owner);
     Writeln('sentinel: ' + EngineHoldFilePath);
   end;
   Result:= 0;
