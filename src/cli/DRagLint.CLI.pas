@@ -13370,7 +13370,8 @@ end;
 function FinalizeAndOutput(const AArgs: TArgs; AFindings: TArray<TLintFinding>; const ADefaultDisabled: TArray<string>; const AEmitText: TProc<TArray<TLintFinding>>;
   const AStore: ISymbolStore = nil; const AScannedFiles: TArray<string> = nil;
   const APrimaryDb: string = ''; const AWalkSkipped: TArray<string> = nil;
-  const AUnjudgedRules: TArray<string> = nil; AMarkerUnion: TMarkerUnion = nil; const AOwnFilter: IOwnFilter = nil): Integer;
+  const AUnjudgedRules: TArray<string> = nil; AMarkerUnion: TMarkerUnion = nil; const AOwnFilter: IOwnFilter = nil;
+  const AHintChangedSince: string = ''): Integer;
 var
   Cfg      : TLintConfig         ;
   Survivors: TArray<TLintFinding>;
@@ -13482,11 +13483,13 @@ begin
   { v159 LINTCLI: the review-marker-* hints are made by ApplyLineMarkers, AFTER lint-all's --changed-since
     narrowing, so they came out unfiltered (INT: 2433 CLI / 85 plugin). Narrow them the same way. The
     other findings were narrowed already; only the hints go through the filter, and its note is dropped
-    (the run's one note, with the counts of the first pass, was printed already). }
-  if AArgs.ChangedSince <> '' then
+    (the run's one note, with the counts of the first pass, was printed already). The revision arrives as
+    AHintChangedSince, passed by DoLintAll only: --changed-since is a lint-all flag, and reading
+    AArgs.ChangedSince here made lint / lint-project / check-ast consume it too (run_flag_verb_map 103 > 100). }
+  if AHintChangedSince <> '' then
   begin
     var HintSince: TChangedSinceRequest:= Default(TChangedSinceRequest);
-    HintSince.Revision:= AArgs.ChangedSince;
+    HintSince.Revision:= AHintChangedSince;
     HintSince.ProjectPath:= AArgs.ProjectPath;
     HintSince.DbPath:= APrimaryDb;
     var Hints, Others: TArray<TLintFinding>;
@@ -22374,7 +22377,8 @@ begin
     ProjectDb, { the store actually opened above -- the doc --fix path renders
                  under options defined relative to it, and lint-all's primary is
                  NOT AArgs.DbPath. See OpenExtraStoresExcept. }
-    nil, nil, MarkerUnion, OwnFilter
+    nil, nil, MarkerUnion, OwnFilter,
+    AArgs.ChangedSince { the review-marker-* hints are narrowed to it too (v159 LINTCLI) }
   );
   if MarkerUnion <> nil then
     EmitNoteLine(AArgs, Format('lint-all: --shared-db: %d marker(s) judged across %d DB(s), %d left unjudged ' +
