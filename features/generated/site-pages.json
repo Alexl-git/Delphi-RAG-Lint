@@ -36,8 +36,8 @@
     "version": "1.42.0-alpha"
   },
   "features/auto-uses-on-save.md": {
-    "hash": "c1bc3f11a746870a0942c8b51611150584d549210ffa332a59bf6dd0cd38f87d",
-    "version": "1.38.0-alpha"
+    "hash": "96ec7a0ab628f8f963e36c9a1c6e5de7bab57d7de5a4c1c98db48f45d50df41f",
+    "version": "1.59.0-alpha"
   },
   "features/autofix-wave.md": {
     "hash": "ceeb23026840efe4952efea8019e570be2bedcd546645724ae88579cd3eb6244",
@@ -612,8 +612,8 @@
     "version": "1.52.0-alpha"
   },
   "features/lint-changed-since.md": {
-    "hash": "0c06b5e14d5c7b1606dcc0652ee9470558533d0e97ad70ee88ed33e0a16c62cd",
-    "version": "1.55.0-alpha"
+    "hash": "e2091d6cda85bc44e03f7cfa4eab6f71142efd94b66d875cc0319ae33cf16481",
+    "version": "1.59.0-alpha"
   },
   "features/lint-fix-compile-gate.md": {
     "hash": "ab960901115195db293304c94882a4a7dbc99741fb75018fec63c3f7e5f60c2b",
@@ -960,8 +960,8 @@
     "version": "1.57.0-alpha"
   },
   "features/structure-new-only.md": {
-    "hash": "dd85f3bcd5cfabf7352c6ca225ded0ecd8435ef9112a941b36239e69c7ea3019",
-    "version": "1.57.0-alpha"
+    "hash": "a435bb98d9c2a8096cba3319b86f515048c2ca1890408f8562f50e2fc7a8d0f5",
+    "version": "1.59.0-alpha"
   },
   "features/symbol-search.md": {
     "hash": "4ccf8361e746f4c945c00d19d7aaf627dd2c2c0d6526dc97bb8ad7ca39a43bdc",
@@ -1248,8 +1248,8 @@
     "version": "1.56.0-alpha"
   },
   "features/vscode-extension.md": {
-    "hash": "bf205e6eba5845dfc8283226c7d2d96eaa52095857e34490034a6124988c462c",
-    "version": "1.56.0-alpha"
+    "hash": "eca02eca72573a7612d6219a9b77058a3245e7b27cc11291e33d666b68581447",
+    "version": "1.59.0-alpha"
   },
   "features/warm-rule-cache.md": {
     "hash": "58b1ed807d8d4d9d2a2bff8b54749b151fb23f455b378dcfa087f724a235c0c2",

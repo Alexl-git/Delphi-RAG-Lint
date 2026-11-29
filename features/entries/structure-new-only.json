@@ -5,8 +5,8 @@
   "owner": "ENGINE",
   "status": "shipped",
   "since": "1.57.0-alpha",
-  "summary": "Shows only the findings of the current unit that the saved lint baseline does not hold",
-  "intro": "Read this when an old unit carries hundreds of accepted findings and you want to see only what your change added. Tick new only above the Structure form tree: the Diagnostics list keeps the findings that are not in `<project>\\_D-RAG\\lint-baseline.json`, written by `lint-all --write-baseline`.",
+  "summary": "Shows only the findings of the current unit that the saved lint baseline does not hold; judges the editor buffer, so unsaved edits count",
+  "intro": "Read this when an old unit carries hundreds of accepted findings and you want to see only what your change added. Tick new only above the Structure form tree: the Diagnostics list keeps the findings that are not in `<project>\\_D-RAG\\lint-baseline.json`, written by `lint-all --write-baseline`. Baseline fingerprints use one canonical path, so a baseline written from a relative path is honoured everywhere; unsaved edits in the editor buffer count.",
   "wikiPage": "Structure-New-Only",
   "surfaces": [
     {
@@ -23,9 +23,9 @@
     }
   ],
   "verified": {
-    "date": "2026-11-27",
+    "date": "2026-11-29",
     "by": "ENGINE",
-    "build": "1.56.0-alpha",
+    "build": "1.59.0-alpha",
     "surfaceHash": "2c75ee51617a729f96f29cd89590e628b2e02d06c819c59f0d5b7bcf9305b426"
   }
 }

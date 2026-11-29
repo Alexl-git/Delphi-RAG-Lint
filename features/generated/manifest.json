@@ -1,7 +1,7 @@
 {
-  "product": "1.58.0-alpha",
-  "extractor": "1.57.0-alpha",
-  "resolver": "1.56.0-alpha",
+  "product": "1.59.0-alpha",
+  "extractor": "1.59.0-alpha",
+  "resolver": "1.59.0-alpha",
   "schema": 28,
   "groups": [
     {
@@ -5375,7 +5375,7 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "1.56.0-alpha",
-      "summary": "`lint-all --changed-since <rev>` keeps the findings on lines changed since a git or hg revision; unknown revision or no working copy is refused with exit 2",
+      "summary": "`lint-all --changed-since <rev>` keeps findings (review markers too) on lines changed since a git or hg revision; unknown revision or no working copy: exit 2",
       "intro": "Read this when a lint gate should judge only new work. The whole project is linted, then the report, the exit code and the baseline see only findings on lines that changed since the revision you name, in a git or a Mercurial working copy. The engine refuses with the reason instead of guessing.",
       "wikiPage": "lint-changed-since",
       "surfaces": [
@@ -5394,10 +5394,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-27",
+        "date": "2026-11-29",
         "by": "ENGINE",
-        "build": "1.55.0-alpha",
-        "surfaceHash": "5633f914b1bc613874c2983cee813bcfdf0401bb54476d1d55a417654c30dba5"
+        "build": "1.59.0-alpha",
+        "surfaceHash": "7726e39269b5ac88202fa172ea1fd8b8e090376bce4bd6a52e093f6eb767967b"
       }
     },
     {
@@ -6048,8 +6048,8 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "1.57.0-alpha",
-      "summary": "Shows only the findings of the current unit that the saved lint baseline does not hold",
-      "intro": "Read this when an old unit carries hundreds of accepted findings and you want to see only what your change added. Tick new only above the Structure form tree: the Diagnostics list keeps the findings that are not in `<project>\\_D-RAG\\lint-baseline.json`, written by `lint-all --write-baseline`.",
+      "summary": "Shows only the findings of the current unit that the saved lint baseline does not hold; judges the editor buffer, so unsaved edits count",
+      "intro": "Read this when an old unit carries hundreds of accepted findings and you want to see only what your change added. Tick new only above the Structure form tree: the Diagnostics list keeps the findings that are not in `<project>\\_D-RAG\\lint-baseline.json`, written by `lint-all --write-baseline`. Baseline fingerprints use one canonical path, so a baseline written from a relative path is honoured everywhere; unsaved edits in the editor buffer count.",
       "wikiPage": "Structure-New-Only",
       "surfaces": [
         {
@@ -6066,9 +6066,9 @@
         }
       ],
       "verified": {
-        "date": "2026-11-27",
+        "date": "2026-11-29",
         "by": "ENGINE",
-        "build": "1.56.0-alpha",
+        "build": "1.59.0-alpha",
         "surfaceHash": "2c75ee51617a729f96f29cd89590e628b2e02d06c819c59f0d5b7bcf9305b426"
       }
     },
@@ -14771,10 +14771,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-10-26",
+        "date": "2026-11-29",
         "by": "ENGINE",
-        "build": "1.35.1-alpha",
-        "surfaceHash": "91ba03806964c647daf8e4884913a59f712742abbdbe271defe8962fd21f3055"
+        "build": "1.59.0-alpha",
+        "surfaceHash": "914a4a84ac08326f241230df5b4d9f7ea8dbc5af0ffb3c25f3064a0fc527493d"
       }
     },
     {
@@ -15725,7 +15725,7 @@
       "status": "shipped",
       "since": "1.38.0-alpha",
       "summary": "VS Code extension commands, and Problems that follow files an agent edits on disk",
-      "intro": "Read this when the VS Code Problems panel looks stale or you want to know what each drag-lint command does. Pascal edits made on disk now re-lint on their own.",
+      "intro": "Read this when the VS Code Problems panel looks stale or you want to know what each drag-lint command does. Pascal edits made on disk now re-lint on their own. Setting dragLint.engineStaleAction = auto swaps a stale engine in by itself once the editor has been idle for dragLint.engineUpdateIdleMinutes (default notify only).",
       "wikiPage": "vscode-extension",
       "surfaces": [
         {
@@ -15739,9 +15739,9 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-10-29",
-        "by": "LSP",
-        "build": "1.38.0-alpha",
+        "date": "2026-11-29",
+        "by": "ENGINE",
+        "build": "1.59.0-alpha",
         "surfaceHash": "6f0eec223c5fc9d7faf03d2bd474b15f5a1a8f5dd24889064b2a180b0d624cef"
       }
     },
