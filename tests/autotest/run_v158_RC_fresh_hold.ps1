@@ -102,6 +102,8 @@ $fs.Dispose()
   Check '(d) reparse-libraries -Fresh calls Move-LibraryAside' ($src -match 'Move-LibraryAside\s+-LibraryDb')
 } finally {
   $env:LOCALAPPDATA = $savedLocal
+  # INT v158: leave nothing behind (tests\autotest\run_battery_temp_growth_guard.ps1 failed the battery on two leftovers).
+  try { [IO.Directory]::Delete($WorkDir, $true) } catch { Write-Host "  work dir not removed: $($_.Exception.Message)" }
 }
 Write-Host ''
 if ($script:Failed) { Write-Host 'FAIL' -ForegroundColor Red; exit 1 } else { Write-Host 'PASS' -ForegroundColor Green; exit 0 }
