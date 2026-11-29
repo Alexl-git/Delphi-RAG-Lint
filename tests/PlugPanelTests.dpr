@@ -97,7 +97,7 @@ var
   Finding       : TLintFinding;
   R             : TNewFindingsResult;
 begin
-  Dir:= TPath.Combine(TPath.GetTempPath, 'plugcache-' + TGUID.NewGuid.ToString.Substring(1, 8));  // dl:ok magic-literal@1357 -- REVIEWED 2026-11-29 NITS: test data (symbol-row fixture text offsets / line numbers, fixed timestamp parts), each literal stated by the fixture beside it
+  Dir:= TPath.Combine(TPath.GetTempPath, 'plugcache-' + TGUID.NewGuid.ToString.Substring(1, 8));  // dl:ok magic-literal@1357 -- REVIEWED 2026-11-29 REVFIX: test data (GUID slice for a unique scratch folder name)
   TDirectory.CreateDirectory(Dir);
   try
     Src:= TPath.Combine(Dir, 'c.pas');
