@@ -54,7 +54,9 @@ param(
   [int] $StandDownWaitSec = 30,
   # Which engines the channel-first stop addresses: every engine of this user by default;
   # a test names ITS OWN database so it never stands down the owner's real IDE engines.
-  [string] $StandDownDb = ''
+  [string] $StandDownDb = '',
+  # LENG v158: the fresh build's tool exes are refreshed in the deployed folder when newer (default: beside -FreshExe).
+  [string] $ToolsSourceDir = ''
 )
 # @(...) around the whole if: a one-element result unrolls to a scalar string, and splatting a
 # string passes it character by character (the engine saw "-": Unknown argument: -).
@@ -92,8 +94,25 @@ function Try-Copy {
   catch { return $false }
 }
 
+# LENG v158: the deploy used to refresh drag-lint.exe ONLY; drag-lint-config.exe and drag_lint_graph.exe sat stale
+# in the deployed folder for weeks (10/18, 11/10). Refresh each tool exe the fresh build has NEWER (never downgrade,
+# never fail the stage over a tool: a locked tool is reported and skipped).
+function Update-ToolExes {
+  if ($ImageName -ine 'drag-lint.exe') { return }
+  $srcDir = if ($ToolsSourceDir) { [System.IO.Path]::GetFullPath($ToolsSourceDir) } else { Split-Path -Parent $FreshExe }
+  $dstDir = Split-Path -Parent $Target
+  foreach ($n in 'drag-lint-config.exe', 'drag_lint_graph.exe') {
+    $s = Join-Path $srcDir $n
+    $d = Join-Path $dstDir $n
+    if (-not (Test-Path -LiteralPath $s)) { continue }
+    if ((Test-Path -LiteralPath $d) -and ((Get-Item -LiteralPath $s).LastWriteTimeUtc -le (Get-Item -LiteralPath $d).LastWriteTimeUtc)) { continue }
+    try { Copy-Item -LiteralPath $s -Destination $d -Force -ErrorAction Stop; Write-Host ("  refreshed tool exe {0}" -f $n) }
+    catch { Write-Host ("  could not refresh tool exe {0}: {1}" -f $n, $_.Exception.Message) -ForegroundColor Yellow }
+  }
+}
+
 # The ordinary path: nothing holds it and this is one copy.
-if (Try-Copy) { exit 0 }
+if (Try-Copy) { Update-ToolExes; exit 0 }
 
 Write-Host ''
 Write-Host 'drag-lint: staging blocked -- the target is locked. Diagnosing.' -ForegroundColor Yellow
@@ -216,6 +235,7 @@ while ((Get-Date) -lt $deadline) {
   Start-Sleep -Milliseconds 250
   if (Try-Copy) {
     Write-Host ("OK: staged after recovery ({0} attempt(s))" -f $attempt) -ForegroundColor Green
+    Update-ToolExes
     exit 0
   }
 }

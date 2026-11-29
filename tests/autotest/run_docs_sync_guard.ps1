@@ -204,6 +204,11 @@ $Exe = (Resolve-Path $Exe).Path
 # <exe-dir>\rules is a gitignored copy of rules\ that goes stale (113 vs 197): sync it first (RULES-STALE-DIR).
 . (Join-Path $PSScriptRoot 'lib\EngineCompanions.ps1')
 [void](Initialize-EngineCompanions -Exe $Exe)
+# LENG v158: -Exe must have its companion DLLs beside it (else the engine dies silently / with a dialog).
+[void](Set-NoErrorPopup)
+$companions = Test-EngineCompanions -Exe $Exe
+Check 'engine companion DLLs beside -Exe' $companions.Ok $companions.Message
+if (-not $companions.Ok) { Write-Host 'DOCS SYNC GUARD: FAIL' -ForegroundColor Red; exit 1 }
 
 # ---------------------------------------------------------------------------
 # CHECK 1 -- every accepted verb is in --help
