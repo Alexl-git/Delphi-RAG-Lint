@@ -61,7 +61,7 @@ function FilterNewFindings(const pBaselinePath, pFilePath: string;
 /// <returns>The kept row indices and the state.</returns>
 /// <remarks>Same decision as TBaseline.Filter (rule id + normalised path + trimmed line text, occurrence ordinal),
 /// but the trimmed line text is that of pBufferText, so an edited, unsaved line is judged by what it says now.
-/// The hash recipe is a copy of TBaseline.FingerprintsOf (its text reader is private and reads a file); the
+/// The hash is TBaseline.FingerprintOf (the one public recipe, canonical path); the
 /// PlugPanelTests parity cases fail if the two ever differ. The baseline cache and the unreadable-baseline
 /// behaviour are those of FilterNewFindings.</remarks>
 function FilterNewFindingsBuffer(const pBaselinePath, pFilePath, pBufferText: string;
@@ -83,7 +83,7 @@ function NewFindingsCaption(pKept, pTotal: Integer; pState: TNewFindingsState): 
 implementation
 
 uses
-  System.SysUtils, System.IOUtils, System.DateUtils, System.JSON, System.Hash, System.Math, System.Generics.Collections, DRagLint.Core.Model, DRagLint.Lint.Baseline;
+  System.SysUtils, System.IOUtils, System.DateUtils, System.JSON, System.Math, System.Generics.Collections, DRagLint.Core.Model, DRagLint.Lint.Baseline;
 
 function NewFindingsBaselinePath(const pSetting, pProjectFile: string): string;
 begin
@@ -171,7 +171,6 @@ var
   LText  : string;
   LKey   : string;
   LSeen  : Integer;
-  LRaw   : string;
 begin
   Result:= Default(TNewFindingsResult);
   if (pBaselinePath = '') or not TFile.Exists(pBaselinePath) then
@@ -194,9 +193,7 @@ begin
       LKey:= LowerCase(pDiags[LIndex].Code) + '|' + LowerCase(StringReplace(pFilePath, '/', '\', [rfReplaceAll])) + '|' + LText;
       if not LCounts.TryGetValue(LKey, LSeen) then LSeen:= 0;
       LCounts.AddOrSetValue(LKey, LSeen + 1);
-      LRaw:= LKey;
-      if LSeen > 0 then LRaw:= LKey + #0 + IntToStr(LSeen);
-      if (LKnown = nil) or not LKnown.ContainsKey(THashSHA2.GetHashString(LRaw)) then
+      if (LKnown = nil) or not LKnown.ContainsKey(TBaseline.FingerprintOf(pDiags[LIndex].Code, pFilePath, LText, LSeen)) then
         Result.Kept:= Result.Kept + [LIndex];
     end;
   finally
