@@ -1580,7 +1580,10 @@ drag-lint metrics --db <file.sqlite> [--level routine,class,unit,folder|all] [--
 | `--trend` |  |  |  |
 | `--json` |  |  |  |
 
-Described in [metrics](../../docs/wiki/metrics.md).
+Described in:
+
+* [metrics](../../docs/wiki/metrics.md)
+* [Live routine metrics (Structure form)](../../docs/wiki/Structure-Live-Metrics.md)
 
 ### migrate-dbs
 

@@ -57,7 +57,8 @@ function FindGodHandlers(const AModel: TDfmModel; AThreshold: Integer): TArray<T
 /// <param name="AModel">Parsed form file.</param>
 /// <returns>One entry per covering control, in file order.</returns>
 /// <remarks>Silent under stacking parents, for a pair where a backdrop contains the other control, and for
-/// overlaps of one pixel (border sharing).</remarks>
+/// overlaps of one pixel (border sharing). A backdrop is a bevel, shape, group box, panel, scroll box, image,
+/// paint box or frame; a list, combo or check box is a control like any other.</remarks>
 function FindOverlaps(const AModel: TDfmModel): TArray<TOverlap>;
 
 implementation
@@ -176,7 +177,7 @@ function IsBackdropClass(const AClass: string): Boolean;
 begin
   var Leaf: string:= ClassLeaf(AClass);
   Result:= False;
-  for var Part: string in ['Bevel', 'Shape', 'GroupBox', 'Panel', 'Box', 'Image', 'PaintBox', 'Frame'] do
+  for var Part: string in ['Bevel', 'Shape', 'GroupBox', 'Panel', 'ScrollBox', 'Image', 'PaintBox', 'Frame'] do
     if ContainsText(Leaf, Part) then Exit(True);
 end;
 

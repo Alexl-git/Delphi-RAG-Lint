@@ -258,7 +258,7 @@
      --methods tobyte,frombyte,tointeger,frominteger,tostring,fromstring (default: all 6); --tostring rtti (default, RTTI GetEnumName) or case (explicit case statement)
      idempotent: a helper for the enum already indexed anywhere -> action=exists, no edit
   drag-lint helpers-of <T> [--json] --db <db>   - list record/class helper edges targeting type T anywhere in the index
-  drag-lint find-unit --name <Symbol> --in <file> [--json|--apply|--no-backup] --db <db> [--place library,project,repository]  - add the declaring unit to uses
+  drag-lint find-unit --name <Symbol> --in <file> [--json|--apply|--no-backup] --db <db> [--place library,project,repository] [--quiet]  - add the declaring unit to uses
   drag-lint safe-delete --name <QName> [--json|--apply|--no-backup] --db <db>   - delete a symbol iff it has zero references
   drag-lint extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> [--json|--apply|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]]  - pull a statement run into a new method
   drag-lint find-deadcode [--kind method|function|...] [--include-private] [--db PATH]

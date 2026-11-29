@@ -64,7 +64,6 @@ const
     'AND "BINDING" = ''''';
   MSG_SKIPPED = 'lineage: skipped (%s)';
   MSG_OLD_SCHEMA = 'lineage: skipped (the repository is schema %d: derived fields need schema %d; run repo migrate --apply)';
-  SCHEMA_WITH_DERIVED = 5; // DL_FIELDS_INFO.DERIVED_KIND exists (GC-S)
   MSG_PREFIX = 'lineage: '; // ELineageError messages start with it
   MSG_NOT_INDEXED = 'lineage: %s is not in the index: its %d fields without a table column are not looked at';
   MSG_STALE = 'lineage: %s: nothing proposed for its %d fields without a table column (reindex, then read again)';
@@ -542,11 +541,11 @@ begin
       pHost.Warn(NO_INDEX_LINE);
     Exit;
   end;
-  if RepoSchemaVersion(pHost.Repo) < SCHEMA_WITH_DERIVED then
+  if RepoSchemaVersion(pHost.Repo) < REPO_SCHEMA_VERSION_DERIVED then
   begin
     // DERIVED_KIND is not a column of a schema-4 repository: say so once, read nothing (no exception)
     if HasCandidates(pHost) then
-      pHost.Warn(Format(MSG_OLD_SCHEMA, [RepoSchemaVersion(pHost.Repo), SCHEMA_WITH_DERIVED]));
+      pHost.Warn(Format(MSG_OLD_SCHEMA, [RepoSchemaVersion(pHost.Repo), REPO_SCHEMA_VERSION_DERIVED]));
     Exit;
   end;
   try

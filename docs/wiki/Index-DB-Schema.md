@@ -591,9 +591,13 @@ comments of the row records in `DRagLint.Core.Model` (section "1.56 store seam")
   `receiver_text`, `arg_index`, `arg_count`, `lit_line`, `lit_col`, `lit_kind`, `value`): "this
   literal is argument `arg_index` of that call" (SPEC-SEARCH C-1). The call is named by the position
   of its ref (`refs.start_line` / `start_col`), so a reader joins refs by (`file_id`, `call_line`,
-  `call_col`). `lit_kind`: string (decoded text), number (as written), or const (a named constant /
-  enum member as written; the parser emits a CANDIDATE, a reader confirms it through the read ref at
-  `lit_line` / `lit_col`). `value` is cut at 400.
+  `call_col`). `lit_kind`: string (decoded text: quoted parts joined, `''` single, `#13` / `#$0D` / `^M` as the
+  character, a triple-quoted multi-line literal as its lines joined with CR LF), number (as written),
+  const (an identifier as written whose root name THIS file declares as a constant, an enum member
+  or an enum type) or ident (any other identifier / dotted identifier the file does not declare as a
+  parameter, variable, field, property, component or routine: `Application`, a constant of another
+  unit -- a reader that needs to know resolves it through the read ref at `lit_line` / `lit_col`).
+  `value` is cut at 400.
 
 ### indirect_edges (1.56, derived)
 Written by `DRagLint.Index.IndirectCalls` through `TIndexPassHooks.RegisterIndirectEdges`, run by

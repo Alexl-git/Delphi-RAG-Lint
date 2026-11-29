@@ -6137,8 +6137,7 @@ const
     'receiver_text, arg_index, arg_count, lit_line, lit_col, lit_kind, value';
   SYMBOL_EXTRAS_COLS = 'symbol_id, noreturn, variant_part, variant_tag, param_mode, param_index';
   SQL_INDIRECT_EDGES_SELECT = 'SELECT COALESCE(ref_id, 0) AS ref_id, COALESCE(caller_symbol_id, 0) AS caller_symbol_id, ' +
-    'target_symbol_id, kind, via_text, bind_file_id, bind_line, bind_col, confidence FROM indirect_edges ' +
-    'WHERE (:c <= 0 OR caller_symbol_id = :c) AND (:t <= 0 OR target_symbol_id = :t) ORDER BY id';
+    'target_symbol_id, kind, via_text, bind_file_id, bind_line, bind_col, confidence FROM indirect_edges';
   SQL_INDIRECT_EDGES_INSERT = 'INSERT INTO indirect_edges(ref_id, caller_symbol_id, target_symbol_id, kind, via_text, ' +
     'bind_file_id, bind_line, bind_col, confidence) VALUES (:r, :c, :t, :k, :v, :bf, :bl, :bc, :cf)';
 
@@ -6386,6 +6385,26 @@ begin
   end;
 end;
 
+{ The WHERE clause of a by-routine reader: one col = :param term per GIVEN (> 0) filter, so SQLite
+  plans each variant on its own index (the old (:f <= 0 OR col = :f) form defeated every index and
+  scanned the table). AParams holds the values in the order the terms name their parameters, ready
+  for NewExtQuery. No given filter -> '' (every row). }
+function ByRoutineWhere(AFirst, ASecond: Int64; const AFirstCol, ASecondCol: string; out AParams: TArray<Int64>): string;
+begin
+  Result:= '';
+  AParams:= nil;
+  if AFirst > 0 then
+  begin
+    Result:= ' WHERE ' + AFirstCol + ' = :a';
+    AParams:= [AFirst];
+  end;
+  if ASecond > 0 then
+  begin
+    Result:= Result + (if Result = '' then ' WHERE ' else ' AND ') + ASecondCol + ' = :b';
+    AParams:= AParams + [ASecond];
+  end;
+end;
+
 function TSQLiteSymbolStore.NewExtQuery(const ASql: string; const AParams: array of Int64): TFDQuery;
 var
   I: Integer;
@@ -6464,12 +6483,13 @@ var
   L: TList<TDsFieldAccessRow>;
   R: TDsFieldAccessRow;
   C: TRowCursor;
+  Params: TArray<Int64>;
 begin
   Result:= nil;
   if ((AFileId <= 0) and (ASymbolId <= 0)) or not HasV156Facts then Exit;
   L:= TList<TDsFieldAccessRow>.Create;
-  Q:= NewExtQuery('SELECT ' + DS_FIELD_ACCESSES_COLS + ' FROM ds_field_accesses WHERE (:f <= 0 OR file_id = :f) AND ' +
-    '(:s <= 0 OR symbol_id = :s) ORDER BY file_id, ordinal', [AFileId, ASymbolId]);
+  Q:= NewExtQuery('SELECT ' + DS_FIELD_ACCESSES_COLS + ' FROM ds_field_accesses' +
+    ByRoutineWhere(AFileId, ASymbolId, 'file_id', 'symbol_id', Params) + ' ORDER BY file_id, ordinal', Params);
   try
     Q.Open;
     while not Q.Eof do
@@ -6515,12 +6535,13 @@ var
   L: TList<TLoopFactRow>;
   R: TLoopFactRow;
   C: TRowCursor;
+  Params: TArray<Int64>;
 begin
   Result:= nil;
   if ((AFileId <= 0) and (ASymbolId <= 0)) or not HasV156Facts then Exit;
   L:= TList<TLoopFactRow>.Create;
-  Q:= NewExtQuery('SELECT ' + LOOP_FACTS_COLS + ' FROM loop_facts WHERE (:f <= 0 OR file_id = :f) AND ' +
-    '(:s <= 0 OR symbol_id = :s) ORDER BY file_id, ordinal', [AFileId, ASymbolId]);
+  Q:= NewExtQuery('SELECT ' + LOOP_FACTS_COLS + ' FROM loop_facts' +
+    ByRoutineWhere(AFileId, ASymbolId, 'file_id', 'symbol_id', Params) + ' ORDER BY file_id, ordinal', Params);
   try
     Q.Open;
     while not Q.Eof do
@@ -6671,11 +6692,13 @@ var
   L: TList<TIndirectEdgeRow>;
   R: TIndirectEdgeRow;
   C: TRowCursor;
+  Params: TArray<Int64>;
 begin
   Result:= nil;
   if not HasIndirectEdges then Exit;
   L:= TList<TIndirectEdgeRow>.Create;
-  Q:= NewExtQuery(SQL_INDIRECT_EDGES_SELECT, [ACallerId, ATargetId]);
+  Q:= NewExtQuery(SQL_INDIRECT_EDGES_SELECT + ByRoutineWhere(ACallerId, ATargetId, 'caller_symbol_id', 'target_symbol_id', Params) +
+    ' ORDER BY id', Params);
   try
     Q.Open;
     while not Q.Eof do

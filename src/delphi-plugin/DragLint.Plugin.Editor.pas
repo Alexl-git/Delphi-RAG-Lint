@@ -27,7 +27,7 @@ const (* v0.40.1: hardcoded version; build stamp resolved at runtime from the
      loaded BPL's file modtime (see PluginBuildTag). Compiler intrinsics
      like the dollar-I DATE/TIME macros emit unquoted strings in Delphi 13
      and don't fit in a const expression. *)
-  PLUGIN_VERSION = 'v1.56.0-alpha';
+  PLUGIN_VERSION = 'v1.57.0-alpha';
 
   { Stamp every user-visible plugin dialog with the version + the actual
   build time of the BPL the IDE has loaded so the user can verify at a
@@ -5159,7 +5159,7 @@ var
   P  : Integer    ;
 begin
   Result:= '';
-  P:= Pos('[', AOutput); { skip any "(loaded defaults...)" banner prefix }
+  P:= JsonDocStart(AOutput); { skip the stderr notes / "(loaded defaults...)" banner before the document }
   if P <= 0 then Exit;
   V:= nil;
   try V:= TJSONObject.ParseJSONValue(Copy(AOutput, P, MaxInt)); except on E: Exception do DLT('hover', 'qname answer unreadable: ' + E.Message); end;

@@ -55,6 +55,7 @@ implementation
 
 uses
   System.SysUtils,
+  System.Generics.Collections,
   TreeSitter,
   DRagLint.Core.Encoding,
   DRagLint.Analysis.Flow.Lattices,
@@ -150,13 +151,19 @@ type
       FText      : TSrcText;
       FFields    : TArray<string>; { lower case: the owning class's non-published fields of this file }
       FGlobals   : TArray<string>; { lower case }
-      FFlows     : TArray<TDataFlowRow>;
-      FAccesses  : TArray<TDsFieldAccessRow>;
-      FLoops     : TArray<TLoopFactRow>;
+      FFlows     : TList<TDataFlowRow>;
+      FAccesses  : TList<TDsFieldAccessRow>;
+      FLoops     : TList<TLoopFactRow>;
       FLoopBase  : Integer;
       FVars      : TRoutineVarTable; { built on first use: most routines have no access at all }
       FVarsBuilt : Boolean;
       FInline    : TArray<string>;   { lower case: bare inline `var X: T;` names the table leaves out }
+      function GetFoundFlows: Integer;
+      function GetFoundAccesses: Integer;
+      function GetFoundLoops: Integer;
+      function GetFlows: TArray<TDataFlowRow>;
+      function GetAccesses: TArray<TDsFieldAccessRow>;
+      function GetLoops: TArray<TLoopFactRow>;
       procedure ScanInlineDefs(const ANode: TTSNode; ADepth: Integer);
       function IsLocal(const AIdent: TTSNode): Boolean;
       function InNames(const ANames: TArray<string>; const ALower: string): Boolean;
@@ -173,9 +180,12 @@ type
       constructor Create(const ACtx: TRoutineFactsCtx; ALoopBase: Integer);
       destructor Destroy; override;
       procedure Run;
-      property Flows: TArray<TDataFlowRow> read FFlows;
-      property Accesses: TArray<TDsFieldAccessRow> read FAccesses;
-      property Loops: TArray<TLoopFactRow> read FLoops;
+      property FoundFlows: Integer read GetFoundFlows;
+      property FoundAccesses: Integer read GetFoundAccesses;
+      property FoundLoops: Integer read GetFoundLoops;
+      property Flows: TArray<TDataFlowRow> read GetFlows;
+      property Accesses: TArray<TDsFieldAccessRow> read GetAccesses;
+      property Loops: TArray<TLoopFactRow> read GetLoops;
   end;
 
 var
@@ -713,6 +723,9 @@ var
   S: string;
 begin
   inherited Create;
+  FFlows   := TList<TDataFlowRow>.Create;
+  FAccesses:= TList<TDsFieldAccessRow>.Create;
+  FLoops   := TList<TLoopFactRow>.Create;
   FCtx     := ACtx;
   FLoopBase:= ALoopBase;
   FText    := TSrcText.Create(ACtx.Src);
@@ -724,7 +737,40 @@ destructor TRoutinePass.Destroy;
 begin
   FVars.Free;
   FText.Free;
+  FLoops.Free;
+  FAccesses.Free;
+  FFlows.Free;
   inherited;
+end;
+
+function TRoutinePass.GetFoundFlows: Integer;
+begin
+  Result:= FFlows.Count;
+end;
+
+function TRoutinePass.GetFoundAccesses: Integer;
+begin
+  Result:= FAccesses.Count;
+end;
+
+function TRoutinePass.GetFoundLoops: Integer;
+begin
+  Result:= FLoops.Count;
+end;
+
+function TRoutinePass.GetFlows: TArray<TDataFlowRow>;
+begin
+  Result:= FFlows.ToArray;
+end;
+
+function TRoutinePass.GetAccesses: TArray<TDsFieldAccessRow>;
+begin
+  Result:= FAccesses.ToArray;
+end;
+
+function TRoutinePass.GetLoops: TArray<TLoopFactRow>;
+begin
+  Result:= FLoops.ToArray;
 end;
 
 function TRoutinePass.InNames(const ANames: TArray<string>; const ALower: string): Boolean;
@@ -890,7 +936,7 @@ begin
   Stmt:= StatementOf(ANode);
   R.StmtLine:= FText.Line(Stmt);
   R.StmtCol := FText.Col(Stmt);
-  FAccesses:= FAccesses + [R];
+  FAccesses.Add(R);
   { B14-6b: the walk does not enter a `with` body, so the flow rows of this write come from here }
   if (AWithCtx <> '') and (ASite.Mode = DSFA_MODE_WRITE) and not ASite.Rhs.IsNull then WithSources(R, ASite.Rhs, 0);
 end;
@@ -901,7 +947,7 @@ var
   F: TDataFlowRow;
   I: Integer;
 begin
-  for I:= High(FFlows) downto 0 do
+  for I:= FFlows.Count - 1 downto 0 do
   begin
     F:= FFlows[I];
     if (F.DstLine <> ARow.Line) or (F.DstCol <> ARow.Col) then Break;
@@ -923,7 +969,7 @@ begin
   F.SrcCol     := ASrcCol;
   F.SrcName    := ASrcName;
   F.Cond       := True;
-  FFlows:= FFlows + [F];
+  FFlows.Add(F);
 end;
 
 { a bare identifier in a `with` body: a parameter, class field or unit variable is itself, a local gives
@@ -1064,8 +1110,8 @@ begin
   else if NT = NT_FOREACH then Kind:= LOOP_KIND_FOR_IN;
   if Kind <> '' then
   begin
-    FLoops:= FLoops + [BuildLoopRow(FCtx.Sym, FText, ANode, Kind, ALoop)];
-    Loop:= FLoopBase + High(FLoops);
+    FLoops.Add(BuildLoopRow(FCtx.Sym, FText, ANode, Kind, ALoop));
+    Loop:= FLoopBase + FLoops.Count - 1;
   end;
   for I:= 0 to ANode.NamedChildCount - 1 do Walk(ANode.NamedChild(I), AWithCtx, Loop, ADepth + 1);
 end;
@@ -1089,9 +1135,9 @@ begin
   Pass:= TRoutinePass.Create(ACtx, Length(AFacts.LoopFacts));
   try
     Pass.Run;
-    if Pass.Accesses <> nil then AFacts.DsFieldAccesses:= AFacts.DsFieldAccesses + Pass.Accesses;
-    if Pass.Loops <> nil then AFacts.LoopFacts:= AFacts.LoopFacts + Pass.Loops;
-    if Pass.Flows <> nil then AFlows:= AFlows + Pass.Flows;
+    if Pass.FoundAccesses > 0 then AFacts.DsFieldAccesses:= AFacts.DsFieldAccesses + Pass.Accesses;
+    if Pass.FoundLoops > 0 then AFacts.LoopFacts:= AFacts.LoopFacts + Pass.Loops;
+    if Pass.FoundFlows > 0 then AFlows:= AFlows + Pass.Flows;
   finally
     Pass.Free;
   end;

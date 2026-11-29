@@ -37,7 +37,9 @@ unit DRagLint.Index.DataFlowExc;
 /// (FIXR-B, REV-1 #2: the earlier key -- tree address, node id, range -- matched a later
 /// parse whose tree reused the address, and then served that parse the contexts and the
 /// nodes of a freed tree). NOT thread-safe, like the walk it serves (the indexer's
-/// per-file loop is single-threaded).
+/// per-file loop is single-threaded). Checked 2026-11-27 (W1-3): TIndexer is the only caller of the walk
+/// (TDataFlowFacts.Collect) and starts no worker thread; lint-all workers never run it. If indexing ever goes
+/// parallel, GCache / GBuild must become per-walk state or be guarded first.
 /// This unit is under src\index: any change to it is an extractor change. All .pas
 /// source: strict 7-bit ASCII, CRLF, no BOM.
 /// </remarks>
@@ -49,6 +51,7 @@ implementation
 uses
   System.SysUtils
   , System.StrUtils
+  , System.Generics.Collections
   , TreeSitter
   , TreeSitterLib
   , DRagLint.Core.Model  // dl:ok uses-global-census@64a5 -- the named constants are the whole contract this unit draws; the unit pair travels together
@@ -118,6 +121,8 @@ type
 
 var
   GCache: TExcCache;
+  { the contexts of the routine being collected; Rebuild turns it into GCache.Ctxs (append in O(1), not a copy per add) }
+  GBuild: TList<TExcCtx>;
 
 { ---- the cache -------------------------------------------------------------- }
 
@@ -153,7 +158,7 @@ end;
 
 procedure AddCtx(const pCtx: TExcCtx);
 begin
-  GCache.Ctxs:= GCache.Ctxs + [pCtx];
+  GBuild.Add(pCtx);
 end;
 
 { `try .. except <here> end`: the bare / else context, from the keyword to the end }
@@ -226,7 +231,16 @@ begin
   GCache.TopEnd  := pTop.EndByte;
   GCache.Ctxs    := nil;
   { most routines have no except at all: one text scan spares them the tree walk }
-  if ContainsText(pSite.NodeText(pTop), DFX_EXCEPT_WORD) then CollectCtxs(pSite, pTop);
+  if ContainsText(pSite.NodeText(pTop), DFX_EXCEPT_WORD) then
+  begin
+    GBuild:= TList<TExcCtx>.Create;
+    try
+      CollectCtxs(pSite, pTop);
+      GCache.Ctxs:= GBuild.ToArray;
+    finally
+      FreeAndNil(GBuild);
+    end;
+  end;
 end;
 
 { Makes GCache describe the routine pNode is in. The memo is good for ONE walk: another

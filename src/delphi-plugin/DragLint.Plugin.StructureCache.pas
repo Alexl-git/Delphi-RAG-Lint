@@ -223,6 +223,10 @@ type
 /// </remarks>
 function StructureCache: TDragLintStructureCache;
 
+/// <summary>Waits for every running outline fetch and drops the answers not yet delivered.</summary>
+/// <remarks>Main thread only. The finalization calls it so an unloaded package never runs a queued answer; call it directly only from a test. Each fetch is bounded by the engine stall budget.</remarks>
+procedure StopStructureFetches;  // dl:ok unused-public-symbol@b0d6 -- REVIEWED 2026-11-29 REV-157: public for tests\LspNonBlockingTests.dpr (K7), which drives the package-unload path without the IDE
+
 implementation
 
 uses
@@ -234,6 +238,9 @@ uses
   , DragLint.Plugin.Telemetry
   ;
 
+const
+  STRUCTURE_FETCH_STOP_MS = 15000; { the engine run is stall-bounded; a fetch past this is still freed, and TThread.Destroy then waits for its worker to end }
+
 { ---- module-level singleton ---- }
 
 var
@@ -241,6 +248,25 @@ var
   { Every live cache instance; main thread only. A late outline answer is
     delivered only to an instance still listed here. }
   GLiveCaches: TList<TDragLintStructureCache> = nil;
+
+type
+  { One outline run. Not FreeOnTerminate: it queues its answer on ITSELF, so freeing it (finalization, after the
+    wait) removes an answer that never ran -- TThread.Queue(nil, ...) would run inside an unloaded package. }
+  TOutlineFetch = class(TThread)
+  private
+    FCache   : TDragLintStructureCache;
+    FKey     : string;
+    FFilePath: string;
+    FCmd     : string;
+    FDelivered: Boolean; { main thread only }
+    procedure Deliver(const ASyms: TArray<TSymbolInfo>);
+  protected
+    procedure Execute; override;
+  end;
+
+var
+  { Fetches not yet freed; main thread only. }
+  GFetches: TObjectList<TOutlineFetch> = nil;
 
 function StructureCache: TDragLintStructureCache;
 begin
@@ -527,28 +553,57 @@ begin
   { 2026-11-01 (IDE-HANG): the worker touches nothing but its locals; the
     answer goes back to the main thread, where Deliver checks the instance is
     still alive before it is touched. }
-  TThread.CreateAnonymousThread(
-    procedure
-    var
-      Output: string;
-      Syms  : TArray<TSymbolInfo>;
+  if GFetches = nil then GFetches:= TObjectList<TOutlineFetch>.Create(True);
+  for var LIndex:= GFetches.Count - 1 downto 0 do
+    if GFetches[LIndex].FDelivered then GFetches.Delete(LIndex);
+  var LFetch: TOutlineFetch:= TOutlineFetch.Create(True);
+  LFetch.FreeOnTerminate:= False;
+  LFetch.FCache   := Inst;
+  LFetch.FKey     := Key;
+  LFetch.FFilePath:= AFilePath;
+  LFetch.FCmd     := Cmd;
+  GFetches.Add(LFetch);
+  LFetch.Start;
+end;
+
+procedure TOutlineFetch.Execute;
+var
+  LOutput: string;
+  LSyms  : TArray<TSymbolInfo>;
+begin
+  try
+    RunAndCaptureSurface(FCmd, LOutput);
+    LSyms:= ParseOutlineJson(LOutput);
+  except
+    on E: Exception do
     begin
-      try
-        RunAndCaptureSurface(Cmd, Output);
-        Syms:= ParseOutlineJson(Output);
-      except
-        on E: Exception do
-        begin
-          DLT('structure', 'outline fetch raised: ' + E.Message);
-          SetLength(Syms, 0);
-        end;
-      end;
-      TThread.Queue(nil,
-        procedure
-        begin
-          if (GLiveCaches <> nil) and GLiveCaches.Contains(Inst) then Inst.Deliver(Key, AFilePath, Syms);
-        end);
-    end).Start;
+      DLT('structure', 'outline fetch raised: ' + E.Message);
+      SetLength(LSyms, 0);
+    end;
+  end;
+  { bound to Self, not nil: Destroy removes the entry if it has not run }
+  Queue(
+    procedure
+    begin
+      Deliver(LSyms);
+    end);
+end;
+
+procedure TOutlineFetch.Deliver(const ASyms: TArray<TSymbolInfo>);
+begin
+  FDelivered:= True;
+  if (GLiveCaches <> nil) and GLiveCaches.Contains(FCache) then FCache.Deliver(FKey, FFilePath, ASyms);
+end;
+
+procedure StopStructureFetches;
+var
+  LFetch: TOutlineFetch;
+begin
+  if GFetches = nil then Exit;
+  { WaitForSingleObject, not WaitFor: WaitFor on the main thread pumps queued answers. }
+  for LFetch in GFetches do
+    if not LFetch.FDelivered then WaitForSingleObject(LFetch.Handle, STRUCTURE_FETCH_STOP_MS);
+  GFetches.Clear; { frees each fetch: a queued answer that has not run is removed with it }
 end;
 
 procedure TDragLintStructureCache.Deliver(const AKey, AFilePath: string; const ASymbols: TArray<TSymbolInfo>);
@@ -634,6 +689,8 @@ initialization
 GLiveCaches:= TList<TDragLintStructureCache>.Create;
 
 finalization
+StopStructureFetches;
+FreeAndNil(GFetches);
 FreeAndNil(GStructureCache);
 FreeAndNil(GLiveCaches);
 

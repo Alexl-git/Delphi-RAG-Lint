@@ -246,6 +246,12 @@ function RunCaptureStreaming(const ACmdLine: string; AOnLine: TOnLineProc; out A
 /// </remarks>
 function ProcRunBeatText: string;
 
+/// <summary>Finds where the JSON document starts in a captured stdout+stderr stream.</summary>
+/// <param name="AOutput">What RunCaptureStdout returned: stderr notes (TS-N place notes, banners) may precede the document.</param>
+/// <returns>The 1-based index of the first line that starts with [ or {; 0 when no line does.</returns>
+/// <remarks>The runners merge stderr into AOutput, so a parser must not assume the document is first. Thread-safe, pure.</remarks>
+function JsonDocStart(const AOutput: string): Integer;
+
 /// <summary>Tells whether a command line was built from an empty exe path.</summary>
 /// <param name="ACmdLine">The full command line, as CreateProcessW would take it.</param>
 /// <returns>True when its first token is the empty quoted string: `"" verb ...`.</returns>
@@ -386,6 +392,15 @@ begin
   finally
     TMonitor.Exit(GJobsLock);
   end;
+end;
+
+function JsonDocStart(const AOutput: string): Integer;
+var
+  LAt: Integer;
+begin
+  Result:= 0;
+  for LAt:= 1 to Length(AOutput) do
+    if CharInSet(AOutput[LAt], ['[', '{']) and ((LAt = 1) or (AOutput[LAt - 1] = #10)) then Exit(LAt);
 end;
 
 function ProcRunBeatText: string;

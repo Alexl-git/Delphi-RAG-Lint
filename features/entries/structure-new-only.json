@@ -1,0 +1,31 @@
+{
+  "id": "structure-new-only",
+  "title": "New findings only (Structure form)",
+  "group": "linting",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "1.57.0-alpha",
+  "summary": "Shows only the findings of the current unit that the saved lint baseline does not hold",
+  "intro": "Read this when an old unit carries hundreds of accepted findings and you want to see only what your change added. Tick new only above the Structure form tree: the Diagnostics list keeps the findings that are not in `<project>\\_D-RAG\\lint-baseline.json`, written by `lint-all --write-baseline`.",
+  "wikiPage": "Structure-New-Only",
+  "surfaces": [
+    {
+      "type": "ide-menu",
+      "path": "drag-lint > Show Structure",
+      "steps": ["Write the baseline once: `drag-lint lint-all --db <db> --write-baseline <project folder>\\_D-RAG\\lint-baseline.json`", "Open the Structure form (drag-lint > Show Structure)", "Tick new only beside regex above the tree", "The Diagnostics root reads Diagnostics (N new of M) and lists only the new findings"]
+    }
+  ],
+  "audience": "both",
+  "questions": [
+    {
+      "ask": "How do I see only the findings my change added in the IDE?",
+      "command": "drag-lint lint-all --db <db> --write-baseline <project folder>\\_D-RAG\\lint-baseline.json"
+    }
+  ],
+  "verified": {
+    "date": "2026-11-27",
+    "by": "ENGINE",
+    "build": "1.56.0-alpha",
+    "surfaceHash": "2c75ee51617a729f96f29cd89590e628b2e02d06c819c59f0d5b7bcf9305b426"
+  }
+}

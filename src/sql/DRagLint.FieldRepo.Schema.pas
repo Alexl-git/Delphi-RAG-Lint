@@ -23,6 +23,10 @@ const
   REPO_SCHEMA_VERSION = 5;
   /// <summary>Oldest schema version OpenRepository still accepts (1 = the 1.52 five-table layout).</summary>
   REPO_SCHEMA_MIN_VERSION = 1;
+  /// <summary>First schema version with the four schema-5 columns (DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME /
+  /// PROPERTIES, DL_FIELDS_INFO.NOTES / DERIVED_KIND). A reader compares RepoSchemaVersion with it before it names one
+  /// of them; the one source of the number for every FieldRepo unit.</summary>
+  REPO_SCHEMA_VERSION_DERIVED = 5;
   /// <summary>Name of the layout event code table (schema 2): event code of non-DBTable layouts and of views (FIELD_NAME '').</summary>
   REPO_TABLE_LAYOUT_EVENTS = 'DL_LAYOUT_EVENTS';
   /// <summary>Name of the lint exception table (schema 2).</summary>
@@ -420,7 +424,7 @@ const
   VERSION_MODEL = 2;
   VERSION_EVENT_COLUMNS = 3;
   VERSION_CROSS_TABLE = 4;
-  VERSION_EDITOR_NOTES = 5; // grid column editor properties, NOTES, DERIVED_KIND
+  VERSION_EDITOR_NOTES = REPO_SCHEMA_VERSION_DERIVED; // grid column editor properties, NOTES, DERIVED_KIND
   DERIVED_KIND_LEN = 10;
   { column widths of the schema-4 tables }
   TABLE_NAME_LEN = 68;

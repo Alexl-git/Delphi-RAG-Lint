@@ -1,0 +1,36 @@
+{
+  "id": "structure-live-metrics",
+  "title": "Live routine metrics (Structure form)",
+  "group": "editor-integration",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "1.57.0-alpha",
+  "summary": "Shows the length and cyclomatic complexity of the routine under the caret, from the index",
+  "intro": "Read this when you want to see how long and how branchy the routine you are editing is without running a report. The line under the Structure form tree names the routine the caret is in, its body lines and its cyclomatic complexity, read from the project index (metrics --level routine).",
+  "wikiPage": "Structure-Live-Metrics",
+  "surfaces": [
+    {
+      "type": "ide-menu",
+      "path": "drag-lint > Show Structure",
+      "steps": ["Open the Structure form (drag-lint > Show Structure)", "Put the caret inside a routine of an indexed unit", "The line under the tree reads `<routine>: <N> lines, cyclomatic <C>`"]
+    },
+    {
+      "type": "cli",
+      "verb": "metrics",
+      "example": "drag-lint metrics --db <db> --level routine --in <file> --top 0 --json"
+    }
+  ],
+  "audience": "both",
+  "questions": [
+    {
+      "ask": "How long and how complex is the routine I am editing?",
+      "command": "drag-lint metrics --db <db> --level routine --in <file> --top 0 --json"
+    }
+  ],
+  "verified": {
+    "date": "2026-11-27",
+    "by": "ENGINE",
+    "build": "1.56.0-alpha",
+    "surfaceHash": "ef0ba6e61e926594bb7c2e1e71fa5a0ee7b2e766c5f2585ab1521461310875d7"
+  }
+}
