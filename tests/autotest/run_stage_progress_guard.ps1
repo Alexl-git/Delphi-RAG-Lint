@@ -9,6 +9,8 @@
     P3 `shutdown --all --dry-run` shows the running engine's step from outside; it asks nothing
        (the engine still ends 0 with its rows)
     P4 the resolve streams report N of an exact M: esolve calls on the beat line, over a fixture of known size
+    P5 purity and search name their step on the beat line; the search stage is held open by
+       DRAGLINT_TEST_SEARCH_HOLD_MS over a bulk-size fixture, so a beat landing in it is not a race
 
   Scratch only (-WorkDir); --dry-run only, so it cannot stop an engine it did not start. pwsh 7.
 #>
@@ -95,9 +97,25 @@ try {
   $b = Run-Exe @('index', $big, '--db', $bdb) @{ DRAGLINT_STAGE_HEARTBEAT_MS = 1 }
   $counted = @($b.Text -split "`r?`n" | Where-Object { $_ -match 'resolve calls (\d+) of (\d+)' -and [int]$Matches[2] -ge $Calls })
   Check 'P4 the calls stream reports N of an exact M' (($b.Code -eq 0) -and ($counted.Count -gt 0)) "exit=$($b.Code) lines=$($counted.Count) first='$(if ($counted.Count) { $counted[0].Trim() })'"
-  $pur = @($b.Text -split "`r?`n" | Where-Object { $_ -match 'stage: purity -- still running.*purity \w+' })
-  $sea = @($b.Text -split "`r?`n" | Where-Object { $_ -match 'stage: search -- still running.*search \w+' })
-  Check 'P5 purity and search name their step on the beat line' (($pur.Count -gt 0) -and ($sea.Count -gt 0)) "purity=$($pur.Count) search=$($sea.Count)"
+  # P5 (v159 BATT, was flaky under -Jobs 4): the search stage of the P4 fixture lasts ~10-40 ms, about one
+  # beat at Windows' ~15.6 ms wait granularity, so whether ANY beat landed inside it was a scheduling race
+  # (reproduced: 6 of 16 runs at 8-way load printed search=0). The stage is now HELD open with the engine's
+  # own seam, DRAGLINT_TEST_SEARCH_HOLD_MS, which sleeps after BeatStep('search fts rebuild') -- it runs only
+  # on a BULK fill, so the fixture carries more than BULK_MIN_ROWS symbols, read from the store's source so
+  # a threshold change cannot silently make the hold a no-op (a missing hold beat FAILs below).
+  $sqlPas = Join-Path $PSScriptRoot '..\..\src\storage\DRagLint.Storage.SQLite.pas'
+  $mBulk = [regex]::Match($(if (Test-Path $sqlPas) { [IO.File]::ReadAllText($sqlPas) } else { '' }), 'BULK_MIN_ROWS\s*=\s*(\d+)')
+  Check 'P5 setup: BULK_MIN_ROWS read from the store source' $mBulk.Success $sqlPas
+  $bulkN = if ($mBulk.Success) { [int]$mBulk.Groups[1].Value + 100 } else { 1100 }
+  $bulk = Join-Path $WorkDir 'bulk'
+  New-Item -ItemType Directory $bulk -Force | Out-Null
+  $bDecl = (1..$bulkN | ForEach-Object { "procedure Bulk$_;" }) -join "`r`n"
+  $bImpl = (1..$bulkN | ForEach-Object { "procedure Bulk$_;`r`nbegin`r`n  Work;`r`nend;" }) -join "`r`n`r`n"
+  [IO.File]::WriteAllText((Join-Path $bulk 'ProgBulk.pas'), "unit ProgBulk;`r`n`r`ninterface`r`n`r`nprocedure Work;`r`n$bDecl`r`n`r`nimplementation`r`n`r`nprocedure Work;`r`nbegin`r`nend;`r`n`r`n$bImpl`r`n`r`nend.`r`n", [Text.Encoding]::ASCII)
+  $k = Run-Exe @('index', $bulk, '--db', (Join-Path $WorkDir 'bulk.sqlite')) @{ DRAGLINT_STAGE_HEARTBEAT_MS = 1; DRAGLINT_TEST_SEARCH_HOLD_MS = 600 }
+  $pur = @($k.Text -split "`r?`n" | Where-Object { $_ -match 'stage: purity -- still running.*purity \w+' })
+  $sea = @($k.Text -split "`r?`n" | Where-Object { $_ -match 'stage: search -- still running.*search fts rebuild' })
+  Check 'P5 purity and search name their step on the beat line (search held open by its seam)' (($k.Code -eq 0) -and ($pur.Count -gt 0) -and ($sea.Count -gt 0)) "exit=$($k.Code) purity=$($pur.Count) search-fts-rebuild=$($sea.Count) (0 = the hold did not run: no bulk fill?)"
 }
 catch {
   Write-Host "FATAL: $($_.Exception.Message)" -ForegroundColor Red

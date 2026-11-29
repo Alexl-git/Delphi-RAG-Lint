@@ -46,6 +46,18 @@ try {
   $c = New-Tree 'c' $false $false
   $rc = Initialize-DeployedEngineStage -Repo $c
   Check 'C CONTROL: no build, nothing staged' ((-not $rc) -and -not (Test-Path (Join-Path $c 'third_party\dll-win64')))
+  # E (v159 BATT): a WORKTREE (.git is a file) whose dll-win64 holds a DIFFERENT exe that is NEWER than
+  # this tree's build -- the main tree's deploy copied in after the build. The mtime rule kept it, so the
+  # battery measured the main exe. The staged exe must be the build's bytes whatever the mtimes say.
+  $e = New-Tree 'e' $true $true
+  [IO.File]::WriteAllText((Join-Path $e '.git'), 'gitdir: C:/nowhere/.git/worktrees/e')
+  [IO.File]::SetLastWriteTimeUtc((Join-Path $e 'src\cli\Win64\Debug\drag-lint.exe'), [DateTime]::UtcNow.AddHours(-2))
+  [IO.File]::SetLastWriteTimeUtc((Join-Path $e 'third_party\dll-win64\drag-lint.exe'), [DateTime]::UtcNow.AddHours(-1))
+  $re = Initialize-DeployedEngineStage -Repo $e
+  Check 'E worktree: a staged exe that differs from the build is replaced by the build, even when it is NEWER' ($re -and ([IO.File]::ReadAllText((Join-Path $e 'third_party\dll-win64\drag-lint.exe')) -eq 'built')) "(returned $re)"
+  # F CONTROL: worktree whose staged exe already IS the build's bytes -> nothing to do.
+  $re2 = Initialize-DeployedEngineStage -Repo $e
+  Check 'F CONTROL: worktree with the build already staged -> nothing restaged' (-not $re2) "(returned $re2)"
 } finally {
   if (Test-Path -LiteralPath $tmp) { [IO.Directory]::Delete($tmp, $true) }
 }
