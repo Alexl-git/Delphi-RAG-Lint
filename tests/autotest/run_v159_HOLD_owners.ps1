@@ -12,6 +12,9 @@
      not matched as text. Positive control: the same run against a copy of
      stage-engine.ps1 with the resume call deleted must leave the hold behind.
 
+  4. (REV-159 S3, A7) a reader holding the bare file open does not leave a stale
+     hold: the writer retries, and a write that still fails changes nothing.
+
   Nothing real is held: LOCALAPPDATA is redirected to a work folder for this
   process and every child, and the target is a file this runner locks (no
   drag-lint process holds it, so stage-engine stands nothing down and kills
@@ -127,6 +130,38 @@ try {
   $r = Run @('ide-release', '--seconds', '60', '--owner', 'ok_name.7')
   Check 'A6 positive control: a valid --owner is accepted' (($r.Code -eq 0) -and (Test-Path -LiteralPath $mirror)) "rc=$($r.Code)"
 
+  # A7 (REV-159 S3) a reader with the bare file open (the IDE plugin's status timer reads it deny-write)
+  # must not leave a stale hold. Short read: the resume retries and lands. Long read (past the retries):
+  # the resume FAILS, the owner's own hold is still there, and its retry clears everything -- the old
+  # deadline is never adopted as `unowned`.
+  function Start-Resume([string]$Owner, [string]$Tag) {
+    $p = Start-Process -FilePath $Exe -ArgumentList @('ide-release', '--resume', '--owner', $Owner) -PassThru -NoNewWindow `
+      -RedirectStandardOutput (Join-Path $WorkDir "$Tag.out") -RedirectStandardError (Join-Path $WorkDir "$Tag.err")
+    $null = $p.Handle
+    return $p
+  }
+  Clear-Holds
+  $null = Run @('ide-release', '--seconds', '300', '--owner', 'hold-7')
+  $fs = [IO.File]::Open($mirror, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::Read)
+  $p = Start-Resume 'hold-7' 'a7a'
+  Start-Sleep -Milliseconds 600
+  $fs.Dispose()
+  $p.WaitForExit()
+  $s = Status
+  Check 'A7 a resume while a reader holds the bare file briefly retries and lands' (($p.ExitCode -eq 0) -and ($null -ne $s) -and -not $s.held -and ((Owners $s).Count -eq 0)) "rc=$($p.ExitCode) held=$($s.held) owners=$((Owners $s) -join ',')"
+  Clear-Holds
+  $null = Run @('ide-release', '--seconds', '300', '--owner', 'hold-7')
+  $fs = [IO.File]::Open($mirror, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::Read)
+  $p = Start-Resume 'hold-7' 'a7b'
+  Start-Sleep -Milliseconds 4000
+  $fs.Dispose()
+  $p.WaitForExit()
+  Check 'A7 a resume blocked past its retries reports failure' ($p.ExitCode -ne 0) "rc=$($p.ExitCode)"
+  $s = Status
+  Check 'A7 after the failed resume the owner still holds (nothing half-applied)' (($null -ne $s) -and ((Owners $s) -contains 'hold-7') -and -not ((Owners $s) -contains 'unowned')) "owners=$((Owners $s) -join ',')"
+  $r = Run @('ide-release', '--resume', '--owner', 'hold-7')
+  $s = Status
+  Check 'A7 the retried resume clears the hold (no unowned adoption)' (($r.Code -eq 0) -and ($null -ne $s) -and -not $s.held -and ((Owners $s).Count -eq 0) -and -not (Test-Path -LiteralPath $mirror)) "rc=$($r.Code) held=$($s.held) owners=$((Owners $s) -join ',')"
   Write-Host '-- part B: stage-engine.ps1 resumes only the hold it wrote (behaviour)' -ForegroundColor Cyan
   # A fresh engine and a deploy folder, both able to RUN (the DLLs are hard links, not copies).
   $exeDir = Split-Path -Parent $Exe
