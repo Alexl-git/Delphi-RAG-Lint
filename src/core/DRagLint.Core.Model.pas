@@ -309,6 +309,10 @@ const
       "set of 1 .. N * 2", shl / and / or / xor / div / mod, parentheses, "0 .. High(Byte) - 1").
     * refs: the const in the bound of a subrange-typed global ("G: 0..CMax"), and the consts and the
       element / index types of a classic local's array / set / subrange / string[N] type (no ref until now). }
+  { 1.56.0 -> 1.57.0 (2026-11-29, 1.57, lane NITS-X):
+    * call_literal_args: lit_kind 'ident' for an identifier argument whose root the file does not declare as
+      const / enum member / enum type (was 'const'), and a string literal is decoded part by part (quoted
+      parts, #n / #$n, ^X, triple-quoted multi-line). }
   DRAGLINT_EXTRACTOR_VERSION = '1.57.0-alpha';
   /// <summary>The identity of what this build DERIVES from parses it already
   /// has -- call_edges, type_ancestors, type_helpers and unit_uses targets.
