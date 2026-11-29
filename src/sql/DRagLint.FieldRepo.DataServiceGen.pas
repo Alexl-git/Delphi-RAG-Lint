@@ -15,6 +15,7 @@ uses
   System.SysUtils,
   System.Classes,
   FireDAC.Comp.Client,
+  DRagLint.FieldRepo.OrmUses,
   DRagLint.FieldRepo.OrmGen;  // dl:unit DRagLint.FieldRepo.OrmGen accepted -- the data-service generator emits files named by the ORM generator's ORM_FILE_EXT / ORM_PAS_PREFIX; the two generators travel together
 
 /// <summary>Plans repo gen-dataservice: u&lt;T&gt;_SERVER.PAS in pServerDir and
@@ -25,7 +26,9 @@ uses
 /// <param name="pClientDir">Folder of the client units.</param>
 /// <param name="pTables">Tables to generate; empty = every repository table.</param>
 /// <param name="pSaveForm">Region 9 parameter binding form of the _SERVER units (TOrmSaveForm).</param>
-/// <returns>Two entries per table (server, client) in table order, then the two DI units.</returns>
+/// <param name="pResolver">The drag-lint index the uses clauses are computed from; nil = the generator's table.</param>
+/// <returns>Two entries per table (server, client) in table order, then the two DI units, then the two base
+/// units uMicServerDataService (server folder) and uMicClientDataService (client folder) (v159 ORMGEN2 S4).</returns>
 /// <exception cref="EOrmGenError">A named table is not in the repository.</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
@@ -41,7 +44,7 @@ uses
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function PlanGenDataService(pRepo: TFDConnection; const pServerDir, pClientDir: string;  // dl:ok unused-public-symbol@0574 -- REVIEWED 2026-11-17 v152 TTGEN: public API used by tests\fieldrepo\OrmGenTests.dpr and by CLI.Repo after the TTGEN handover
-  const pTables: TArray<string>; pSaveForm: TOrmSaveForm = osfLegacy): TArray<TOrmFileChange>;
+  const pTables: TArray<string>; pSaveForm: TOrmSaveForm = osfLegacy; const pResolver: TOrmUnitResolver = nil): TArray<TOrmFileChange>;
 
 type
   /// <summary>Options of the generator verbs (repo gen-orm / update-orm / gen-dataservice /
@@ -77,6 +80,9 @@ type
     OverwriteEdited: string;
     /// <summary>update-orm: asked per hand-edited region not in OverwriteEdited; nil = non-interactive, keep it.</summary>
     Ask: TOrmAskOverwrite;
+    /// <summary>The drag-lint index the generated uses clauses are computed from (--db / --library-db; v159 ORMGEN2 S6);
+    /// nil = the generator's own table, and update-orm then leaves existing uses clauses alone.</summary>
+    Resolver: TOrmUnitResolver;
   end;
 
 /// <summary>Runs one generator verb: plans, then prints the dry-run diff (default) or writes
@@ -110,6 +116,7 @@ uses
   System.IOUtils,
   System.StrUtils,
   System.Generics.Collections,
+  DRagLint.FieldRepo.OrmBase,
   DRagLint.FieldRepo.Schema;
 
 const
@@ -233,7 +240,7 @@ begin
 end;
 
 function PlanGenDataService(pRepo: TFDConnection; const pServerDir, pClientDir: string;
-  const pTables: TArray<string>; pSaveForm: TOrmSaveForm): TArray<TOrmFileChange>;
+  const pTables: TArray<string>; pSaveForm: TOrmSaveForm; const pResolver: TOrmUnitResolver): TArray<TOrmFileChange>;
 var
   Gen: TOrmGenerator;
   L: TList<TOrmFileChange>;
@@ -244,6 +251,7 @@ begin
   L:= TList<TOrmFileChange>.Create;
   Gen:= TOrmGenerator.Create(pRepo);
   Gen.SaveForm:= pSaveForm;
+  Gen.UnitResolver:= pResolver;
   PasText:= TStringList.Create;
   DIText:= TStringList.Create;
   DIText2:= TStringList.Create;
@@ -270,6 +278,13 @@ begin
     FinishClientDI(DITextClient, DIText2Client);
     L.Add(OrmPlanFile(TPath.Combine(pServerDir, ORM_PAS_PREFIX + DI_UNIT_SERVER + ORM_FILE_EXT), DIText));
     L.Add(OrmPlanFile(TPath.Combine(pClientDir, ORM_PAS_PREFIX + DI_UNIT_CLIENT + ORM_FILE_EXT), DITextClient));
+    { v159 ORMGEN2 S4: the base classes the thin services derive from (ORM3 keeps them in COMMON) }
+    PasText.Clear;
+    Gen.GenerateBaseUnit(True, PasText);
+    L.Add(OrmPlanFile(TPath.Combine(pServerDir, ORM_SERVER_BASE_UNIT + ORM_FILE_EXT), PasText));
+    PasText.Clear;
+    Gen.GenerateBaseUnit(False, PasText);
+    L.Add(OrmPlanFile(TPath.Combine(pClientDir, ORM_CLIENT_BASE_UNIT + ORM_FILE_EXT), PasText));
     Result:= L.ToArray;
   finally
     DIText2Client.Free;
@@ -299,21 +314,22 @@ begin
       begin
         if not RequireDir(pOptions.CodeDir, '--code-dir', pOptions.Sub, pOut) then
           Exit;
-        pPlan:= PlanGenOrm(pConn, pOptions.CodeDir, pTables, nil);
+        pPlan:= PlanGenOrm(pConn, pOptions.CodeDir, pTables, nil, pOptions.Resolver);
       end;
     SUB_UPDATE_ORM:
       begin
         if not RequireDir(pOptions.CodeDir, '--code-dir', pOptions.Sub, pOut) then
           Exit;
         pPlan:= PlanUpdateOrm(pConn, pOptions.CodeDir, pOptions.ServerDir, pOptions.ClientDir, pTables, pSkipped, pOptions.SaveForm,
-          pOptions.OverwriteEdited.ToUpper.Replace(' ', '').Split([','], TStringSplitOptions.ExcludeEmpty), pOptions.Ask);
+          pOptions.OverwriteEdited.ToUpper.Replace(' ', '').Split([','], TStringSplitOptions.ExcludeEmpty), pOptions.Ask,
+          pOptions.Resolver);
       end;
     SUB_GEN_DATASERVICE:
       begin
         if not (RequireDir(pOptions.ServerDir, '--server-dir', pOptions.Sub, pOut) and
           RequireDir(pOptions.ClientDir, '--client-dir', pOptions.Sub, pOut)) then
           Exit;
-        pPlan:= PlanGenDataService(pConn, pOptions.ServerDir, pOptions.ClientDir, pTables, pOptions.SaveForm);
+        pPlan:= PlanGenDataService(pConn, pOptions.ServerDir, pOptions.ClientDir, pTables, pOptions.SaveForm, pOptions.Resolver);
       end;
     SUB_UPGRADE_HEADERS:
       begin
@@ -343,8 +359,12 @@ begin
     Inc(Counts[C.Kind]);
     pOut.Add(KIND_WORD[C.Kind] + ' ' + C.FileName);
     if not pOptions.Apply then
-      for S in C.Regions do
-        pOut.Add('  region ' + S + ' line(s) of the body differ');
+      begin
+        for S in C.Regions do
+          pOut.Add('  region ' + S + ' line(s) of the body differ');
+        for S in C.UsesChanges do
+          pOut.Add('  ' + S);
+      end;
   end;
   for S in pSkipped do
     pOut.Add('skipped ' + S);

@@ -487,9 +487,9 @@ begin
   Check('P6 written text is the planned text', TFile.ReadAllText(vPlan[0].FileName) = vPlan[0].NewText);
   { gen-dataservice: 2 tables x (server, client) + 2 DI units }
   vPlan := PlanGenDataService(pRepo, vSrv, vCli, []);
-  Check('P7 gen-dataservice plans 6 files', Length(vPlan) = 6, KindsOf(vPlan));
-  Check('P8 server DI lists uORDERS_SERVER', (Length(vPlan) = 6) and vPlan[4].NewText.Contains('  uORDERS_SERVER,'));
-  Check('P9 client DI names LINE_ITEM', (Length(vPlan) = 6) and vPlan[5].NewText.Contains('  uLINE_ITEM_CLIENT,'));
+  Check('P7 gen-dataservice plans 8 files (6 + the two base units, v159 ORMGEN2 S4)', Length(vPlan) = 8, KindsOf(vPlan));
+  Check('P8 server DI lists uORDERS_SERVER', (Length(vPlan) = 8) and vPlan[4].NewText.Contains('  uORDERS_SERVER,'));
+  Check('P9 client DI names LINE_ITEM', (Length(vPlan) = 8) and vPlan[5].NewText.Contains('  uLINE_ITEM_CLIENT,'));
   ApplyOrmChanges(vPlan, True);
   { update-orm right after generation must change nothing (regions of new units = region generators) }
   vSkipped := TStringList.Create;
@@ -1221,7 +1221,9 @@ var
 begin
   Result := pText;
   for I := Low(NAMES) to High(NAMES) do
-    Result := TRegEx.Replace(Result, '(?<![.\w])' + NAMES[I][0] + '\b', NAMES[I][1]);
+    { v159 ORMGEN2 S4: a thin service unit declares no field -- its base class has only the v2 field names }
+    if (I < 5) or not TRegEx.IsMatch(pText, '(TMicServerDataService|TMicClientDataService)<') then
+      Result := TRegEx.Replace(Result, '(?<![.\w])' + NAMES[I][0] + '\b', NAMES[I][1]);
   Lines := TStringList.Create;
   try
     Lines.Text := Result;
@@ -1326,6 +1328,7 @@ begin
   PasLines := TStringList.Create;
   try
     Gen.GuidProvider := FixedGuid;
+    Gen.FatServices := True; { v159 ORMGEN2 S4: N3 / N5 pin the pre-1.59 service units update-orm still serves }
     Gen.GenerateNewTableObject('ORDERS', IntfLines, PasLines);
     UnitText := PasLines.Text;
     Check('N1 fresh u unit: AssignTo(pDest) / Assign(pSource), region 6 casts pDest',
@@ -1378,6 +1381,7 @@ begin
   Gen := TOrmGenerator.Create(pRepo);
   PasLines := TStringList.Create;
   try
+    Gen.FatServices := True; { v159 ORMGEN2 S4: F1 / F2 pin the pre-1.59 service units }
     Gen.GenerateNewServerObject('ORDERS', PasLines);
     UnitText := PasLines.Text;
     Check('F1 fresh _SERVER: FQryLoad / FQrySave / FCmdNextID, no old field name left',
@@ -1448,6 +1452,83 @@ begin
   end;
 end;
 
+{ v159 ORMGEN2 S4 (owner Q158-ORM-2): fresh _SERVER / _CLIENT units are thin overrides of the generic base
+  classes the generator also writes; update-orm regenerates the thin regions of such a unit with the v2 names.
+  S6 (Q158-ORM-4): the uses clauses list what the unit names, the index (UnitResolver) first. }
+procedure TestThinServices(pRepo: TFDConnection);
+var
+  Gen: TOrmGenerator;
+  Lines: TStringList;
+  Text, Thin: string;
+  RegionCount: Integer;
+begin
+  Gen := TOrmGenerator.Create(pRepo);
+  Lines := TStringList.Create;
+  try
+    Gen.GenerateNewServerObject('ORDERS', Lines);
+    Text := Lines.Text;
+    Check('T1 fresh _SERVER is thin: class(TMicServerDataService<ImcORDERS>), no transaction scaffolding',
+      Text.Contains('TDataService_ORDERS_SERVER = class(TMicServerDataService<ImcORDERS>)') and
+      not Text.Contains('StartTransaction') and not Text.Contains('EFDException'), Text);
+    Check('T2 thin _SERVER: regions 8A 9A 8K 8 9K 9, overrides named pObj',
+      Text.Contains('{$REGION ''DB-RAD 8K''}') and Text.Contains('{$REGION ''DB-RAD 9K''}') and
+      Text.Contains('procedure TDataService_ORDERS_SERVER.LoadKeys(const pObj: ImcORDERS);') and
+      Text.Contains('CheckKeys([''ID''], [pObj.ID > 0], ''Load from'');') and
+      Text.Contains('  if pObj.ID <= 0 then') and not NamesWord(Text, 'Obj'), Text);
+    Check('T3 thin _SERVER uses: the base unit, none of the scaffolding units (FireDAC.Comp.Client, FireDAC.Stan.Error, CommonExceptions)',
+      Text.Contains('  uMicServerDataService') and not Text.Contains('FireDAC.Comp.Client') and not Text.Contains('FireDAC.Stan.Error') and
+      not Text.Contains('CommonExceptions'), Text);
+    Lines.Clear;
+    Gen.GenerateNewClientObject('ORDERS', Lines);
+    Text := Lines.Text;
+    Check('T4 fresh _CLIENT is thin: KeyError region, RequestNextID, no pipe call of its own',
+      Text.Contains('TDataService_ORDERS_CLIENT = class(TMicClientDataService<ImcORDERS>)') and
+      Text.Contains('  if pObj.ID <= 0 then Result := ''ID must be > 0'';') and
+      Text.Contains('  Result := RequestNextID(''GEN_ORDERS_ID'');') and not Text.Contains('ExecuteCommand'), Text);
+    Thin := 'type T = class(TMicServerDataService<ImcORDERS>)'#13#10 +
+      'procedure TDataService_ORDERS_SERVER.LoadKeys(const pObj: ImcORDERS);'#13#10 + Region('8K', '') + Region('8', '');
+    Text := Gen.UpdateRegions(Thin, 'ORDERS', False, RegionCount);
+    Check('T5 update-orm on a thin unit: 8K binds FQryLoad with pObj, 8 is the row copy only',
+      RegionBody(Text, '8K').Contains('FQryLoad.ParamByName(''ID'').AsLargeInt:= pObj.ID;') and
+      not RegionBody(Text, '8').Contains('Open') and RegionBody(Text, '8').Contains('pObj.NAME:= FQryLoad.Fields[1]'), Text);
+    Text := Gen.UpdateRegions('procedure TDataService_ORDERS_SERVER.Load(const Obj: ImcORDERS);'#13#10 + Region('8', ''),
+      'ORDERS', False, RegionCount);
+    Check('T6 update-orm on a pre-1.59 unit: region 8 keeps its full form', RegionBody(Text, '8').Contains('QRYLoad.Open;'), Text);
+    Lines.Clear;
+    Gen.GenerateBaseUnit(True, Lines);
+    Text := Lines.Text;
+    Check('T7 server base unit: the generic class and its computed uses',
+      Text.Contains('TMicServerDataService<I: IMicObject> = class(TInterfacedObject, IDataService, IDataService<I>)') and
+      Text.Contains('  iLoggingServiceP') and Text.Contains('  FireDAC.Stan.Error') and Text.Contains('  CommonExceptions'), Text);
+    { S6: the index answers first -- a resolver that places IThreadStorage elsewhere moves the uses entry }
+    Gen.UnitResolver := function(const pSymbol: string): string
+      begin
+        Result := if SameText(pSymbol, 'IThreadStorage') then 'Fake.Runtime' else '';
+      end;
+    Lines.Clear;
+    Gen.GenerateNewServerObject('ORDERS', Lines);
+    Text := Lines.Text;
+    Check('U1 the index decides the unit of a symbol (IThreadStorage -> Fake.Runtime)',
+      Text.Contains('  Fake.Runtime') and not Text.Contains('IuMicObject'), Text);
+    Text := Gen.UpdateRegions('unit uX;'#13#10'interface'#13#10'uses'#13#10'  Data.FmtBcd,'#13#10'  MyHand;'#13#10 +
+      'type T = class end;'#13#10'implementation'#13#10'end.'#13#10, 'ORDERS', False, RegionCount);
+    Check('U2 update-orm with the index drops an unused TableTools unit, keeps a hand-written one',
+      not Text.Contains('Data.FmtBcd') and Text.Contains('  MyHand;') and (Length(Gen.UsesChanges) = 1) and
+      (Gen.UsesChanges[0] = 'uses -Data.FmtBcd'), Text);
+    Text := Gen.UpdateRegions('unit uX;'#13#10'interface'#13#10'uses'#13#10'  Data.FmtBcd;'#13#10 +
+      'var V: TBcd;'#13#10'implementation'#13#10'end.'#13#10, 'ORDERS', False, RegionCount);
+    Check('U3 update-orm keeps a TableTools unit the unit names a symbol of', Text.Contains('  Data.FmtBcd;') and
+      (Length(Gen.UsesChanges) = 0), Text);
+    Gen.UnitResolver := nil;
+    Text := Gen.UpdateRegions('unit uX;'#13#10'interface'#13#10'uses'#13#10'  Data.FmtBcd;'#13#10 +
+      'implementation'#13#10'end.'#13#10, 'ORDERS', False, RegionCount);
+    Check('U4 update-orm without the index leaves the uses clause alone', Text.Contains('  Data.FmtBcd;'), Text);
+  finally
+    Lines.Free;
+    Gen.Free;
+  end;
+end;
+
 var
   vRepo: TFDConnection;
 begin
@@ -1469,6 +1550,7 @@ begin
       TestV2Names(vRepo);
       TestV2Fields(vRepo);
       TestV2Bodies(vRepo);
+      TestThinServices(vRepo);
       TestBytesOutsideRegions(vRepo);
       TestHeaderUpgrade(vRepo, TPath.Combine(GDir, 'fixture.dlrepo'));
       TestAssignUpgrade(TPath.Combine(GDir, 'fixture.dlrepo'));

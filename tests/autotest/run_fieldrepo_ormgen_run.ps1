@@ -80,7 +80,8 @@ foreach ($form in 'new', 'old', 'legacy') {
 if (-not $SkipLint) {
   $ruled = 'with-hides-outer-symbol', 'with-statement', 'unused-unit-in-uses', 'doc-placeholder', 'is-not-operator', 'unused-local', 'property-accessor-name', 'raise-bare-exception'
   $enable = @('magic-literal', 'multiple-statements-per-line', 'commented-out-code') + $ruled
-  $openRules = @{ 'duplicate-code' = 'S4 / Q2 (shared base class)'; 'high-response' = 'S4 / Q2'; 'money-as-float' = 'S5 / Q3 (Currency mapping)' }
+  # v159 ORMGEN2: S4 (base classes) closed duplicate-code, S5 (DB-RAD column mirrors) money-as-float -- no open slice left
+  $openRules = @{}
   # positive control: each rule LintBad.pas must make fire (the old 8 + every class slices S1-S3 / S7 fixed)
   $controlRules = $ruled + 'param-name-prefix', 'field-name-prefix', 'review-marker-unused', 'ifthen-to-if-expression', 'too-many-exit-points',
     'dataset-open-without-close', 'locale-sensitive-conversion', 'magic-literal', 'duplicate-interface-guid', 'unit-used-by-no-unit'
@@ -96,7 +97,7 @@ if (-not $SkipLint) {
     & { $ErrorActionPreference = 'Continue'; & $Exe index --project (Join-Path $dir 'OrmGenAssignRun.dpr') --db $db --library-db $LibraryDb *> (Join-Path $dir 'index.log') }
     & { $ErrorActionPreference = 'Continue'; & $Exe lint-all --db $db --library-db $LibraryDb --enable ($enable -join ',') --json 2> (Join-Path $dir 'lint.err') | Out-File -LiteralPath $js -Encoding ascii }
     $all = @(Get-Content -LiteralPath $js -Raw | ConvertFrom-Json | ForEach-Object { $_ })
-    $gen = @($all | Where-Object { $_.file_path -match '(?i)\\([iu](ORMFIX|PLAINFIX|EMPTYFIX)(_SERVER|_CLIENT)?|LintBad)\.pas$' })
+    $gen = @($all | Where-Object { $_.file_path -match '(?i)\\([iu](ORMFIX|PLAINFIX|EMPTYFIX)(_SERVER|_CLIENT)?|uMic(Server|Client)DataService|LintBad)\.pas$' })
     return [pscustomobject]@{ Total = $all.Count; Gen = $gen }
   }
   $ld = Join-Path $Work 'lint-new'
@@ -108,6 +109,42 @@ if (-not $SkipLint) {
   $bad = @($r.Gen | Where-Object { -not $openRules.ContainsKey($_.rule) })
   Check "lint new: every rule = 0 outside the open slices ($($bad.Count))" ($bad.Count -eq 0) (@($bad | Select-Object -First 8 | ForEach-Object { "$([IO.Path]::GetFileName($_.file_path)):$($_.start_line) $($_.rule)" }) -join ' | ')
   foreach ($o in $openRules.Keys) { Check "lint new: open slice $o still fires ($($openRules[$o])) -- else drop it from the list" (@($r.Gen | Where-Object rule -eq $o).Count -gt 0) }
+  # v159 ORMGEN2 S6 (owner Q158-ORM-4): the generator verbs computing the uses clauses with the index
+  # (--db = the fixture's project DB just built, --library-db) write units that are just as lint-clean;
+  # update-orm with the index drops TableTools boilerplate an existing unit does not use, without it nothing
+  $repoFile = Join-Path $fx 'fixture.dlrepo'
+  $ix = Join-Path $Work 'dl-index'
+  [IO.Directory]::CreateDirectory($ix) | Out-Null
+  $idx = @('--db', (Join-Path $ld 'lint.sqlite'), '--library-db', $LibraryDb)
+  $o1 = @(& { $ErrorActionPreference = 'Continue'; & $Exe repo gen-orm --repo $repoFile --code-dir $ix @idx --apply 2>&1 | ForEach-Object { "$_" } })
+  $e1 = $LASTEXITCODE
+  $o2 = @(& { $ErrorActionPreference = 'Continue'; & $Exe repo gen-dataservice --repo $repoFile --server-dir $ix --client-dir $ix --table ORMFIX,PLAINFIX @idx --apply 2>&1 | ForEach-Object { "$_" } })
+  $e2 = $LASTEXITCODE
+  Check 'S6: repo gen-orm / gen-dataservice with --db / --library-db write the units' (($e1 -eq 0) -and ($e2 -eq 0) -and
+    (Test-Path -LiteralPath (Join-Path $ix 'uMicServerDataService.PAS'))) (($o1 + $o2 | Select-Object -Last 6) -join ' | ')
+  $li = Join-Path $Work 'lint-index'
+  [IO.Directory]::CreateDirectory($li) | Out-Null
+  Get-ChildItem -LiteralPath $stubs -File | Where-Object { $_.Name -ne 'LintBad.pas' } | ForEach-Object { [IO.File]::Copy($_.FullName, (Join-Path $li $_.Name), $true) }
+  Get-ChildItem -LiteralPath $ix -Filter *.pas -File | ForEach-Object { [IO.File]::Copy($_.FullName, (Join-Path $li $_.Name), $true) }
+  $ri = Get-LintFindings $li
+  Check "S6: the index-computed units lint clean too ($($ri.Gen.Count))" (($ri.Total -gt 0) -and ($ri.Gen.Count -eq 0)) (@($ri.Gen | Select-Object -First 8 | ForEach-Object { "$([IO.Path]::GetFileName($_.file_path)):$($_.start_line) $($_.rule)" }) -join ' | ')
+  # the index and the generator's table agree on every unit whose text does not vary per run (the i units carry
+  # fresh GUIDs); a unit the index placed elsewhere (FMX.Types for the base-class member Log) fails here
+  function Get-UsesLines([string]$p) { @([IO.File]::ReadAllLines($p) | Where-Object { $_ -match '^\s+[\w.]+[,;]\s*$' }) -join ' ' }
+  $uDiff = @(Get-ChildItem -LiteralPath $ix -Filter *.PAS | Where-Object { $_.Name -notmatch '^i' } | Where-Object {
+    (Get-UsesLines $_.FullName) -ne (Get-UsesLines (Join-Path $fx "new\$($_.Name)")) } | ForEach-Object Name)
+  Check 'S6: the uses clauses computed with the index equal the ones without (no stray unit)' ($uDiff.Count -eq 0) ($uDiff -join ',')
+  $up = Join-Path $Work 'dl-update'
+  [IO.Directory]::CreateDirectory($up) | Out-Null
+  $u = [IO.File]::ReadAllText((Join-Path $fx 'new\uPLAINFIX.PAS'))
+  $u = ([regex]'(?m)^uses\r\n').Replace($u, "uses`r`n  System.StrUtils,`r`n  Data.FmtBcd,`r`n  MyHandUnit,`r`n", 1)
+  [IO.File]::WriteAllText((Join-Path $up 'uPLAINFIX.PAS'), $u, [Text.Encoding]::ASCII)
+  [IO.File]::Copy((Join-Path $fx 'new\iPLAINFIX.PAS'), (Join-Path $up 'iPLAINFIX.PAS'), $true)
+  $w = @(& { $ErrorActionPreference = 'Continue'; & $Exe repo update-orm --repo $repoFile --code-dir $up --table PLAINFIX @idx 2>&1 | ForEach-Object { "$_" } }) -join "`n"
+  Check 'S6: update-orm with the index removes the unused TableTools units and keeps a hand-written one' (
+    ($w -match 'uses -System\.StrUtils') -and ($w -match 'uses -Data\.FmtBcd') -and ($w -notmatch 'uses -MyHandUnit')) $w
+  $w0 = @(& { $ErrorActionPreference = 'Continue'; & $Exe repo update-orm --repo $repoFile --code-dir $up --table PLAINFIX 2>&1 | ForEach-Object { "$_" } }) -join "`n"
+  Check 'S6: update-orm without an index leaves the uses clauses alone (control)' ($w0 -notmatch 'uses [-+]') $w0
   # positive control: the same run must be able to report every controlled rule
   $lb = Join-Path $Work 'lint-bad'
   [IO.Directory]::CreateDirectory($lb) | Out-Null

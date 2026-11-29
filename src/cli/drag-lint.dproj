@@ -492,6 +492,8 @@
         <DCCReference Include="..\sql\DRagLint.FieldRepo.ParamArray.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.ParamArray.Prepare.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmGen.pas"/>
+        <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmUses.pas"/>
+        <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmBase.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmHeaders.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.DataServiceGen.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.Kinds.pas"/>

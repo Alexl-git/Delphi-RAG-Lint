@@ -3,6 +3,10 @@
 All notable changes to Delphi-RAG-Lint. This project is **alpha -- expect
 breaking changes** until v2.0.
 
+## v1.59.0-alpha -- unreleased
+
+- ORMGEN (ORMGEN2, owner Q158-ORM-2/3/4): generated ORM code lint-clean on the acceptance set (fixture 11 -> 0). S4: fresh `_SERVER` / `_CLIENT` units are thin overrides of two generic base classes the generator also writes (`uMicServerDataService` / `uMicClientDataService`, ORM3 keeps them in COMMON; new thin regions 8K / 9K); `repo gen-dataservice` plans both. S5: `money-as-float` stays silent on declarations inside a generated `DB-RAD` region (column mirrors; NUMERIC/DECIMAL statistics, never mapped to Currency). S6: every generated uses clause lists exactly the units the unit names a symbol of -- `repo gen-orm` / `gen-dataservice` / `update-orm` take `--db` / `--library-db` and ask the index where a symbol is declared; with the index `update-orm` also drops unused TableTools boilerplate units from existing units (`uses -X` / `uses +X` in the dry run). A wide `Tmc<T>` data class gets a hashed `dl:ok high-response` marker (its accessors grow with the table).
+
 ## v1.58.0-alpha -- 2026-11-29
 
 - ENGINE (LENG): engine copies are whole-folder copies with a companion-DLL check (`Assert-EngineCompanions`), no Windows error popups in the test helpers, the battery stages the exe built in the worktree, and `stage-engine` refreshes `drag-lint-config.exe` from its build folder. New guard `run_engine_companion_dlls_guard.ps1`.

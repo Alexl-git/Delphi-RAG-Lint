@@ -360,11 +360,35 @@ begin
   if Cur <> '' then Result:= Result + [LowerCase(Cur)];
 end;
 
+(* v159 ORMGEN2 S5 (owner Q158-ORM-3): the 0-based rows inside a generated REGION 'DB-RAD <id>' ..
+  ENDREGION 'DB-RAD <id>' block of the source. A declaration there mirrors a field-repository column: its
+  name is the column's, its type the repository's VAR_TYPE, and update-orm rewrites the line, so a
+  money-as-float finding at that site cannot be fixed there. A region of any other name is hand-written. *)
+function DbRadRows(const ASrc: TBytes): TList<Integer>;
+begin
+  Result:= TList<Integer>.Create;
+  var Lines:= TStringList.Create;
+  try
+    Lines.Text:= TEncoding.UTF8.GetString(ASrc);
+    var Inside: Boolean:= False;
+    for var I: Integer:= 0 to Lines.Count - 1 do
+    begin
+      var S: string:= UpperCase(Trim(Lines[I])).Replace(' ', '');
+      if S.StartsWith('{$REGION''DB-RAD') then Inside:= True
+      else if S.StartsWith('{$ENDREGION''DB-RAD') then Inside:= False
+      else if Inside then Result.Add(I);
+    end;
+  finally
+    Lines.Free;
+  end;
+end;
+
 procedure TOOScan.CheckMoney(const ARoot: TTSNode);
 const
   DECL_KINDS: array[0..3] of string = ('declField', 'declVar', 'declArg', 'declProp');
 begin
   var List:= TList<TTSNode>.Create;
+  var Generated:= DbRadRows(FSrc);
   try
     for var K: string in DECL_KINDS do Gather(ARoot, K, List);
     for var D: TTSNode in List do
@@ -372,6 +396,7 @@ begin
       var NameN: TTSNode:= D.ChildByField('name');
       var TypeN: TTSNode:= D.ChildByField('type');
       if NameN.IsNull or TypeN.IsNull then Continue;
+      if Generated.Contains(Integer(NameN.StartPoint.Row)) then Continue;
       var Ty: string:= Low(TypeN);
       if not MatchStr(Ty, FLOAT_TYPES) then Continue;
       var Money: Boolean:= False;
@@ -388,6 +413,7 @@ begin
           [Txt(NameN), Txt(TypeN)]), NameN);
     end;
   finally
+    Generated.Free;
     List.Free;
   end;
 end;

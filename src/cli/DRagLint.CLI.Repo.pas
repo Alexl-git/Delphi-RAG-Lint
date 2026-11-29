@@ -54,6 +54,7 @@ uses
   System.Classes,
   System.IOUtils,
   System.StrUtils,
+  System.RegularExpressions,
   System.DateUtils,
   System.JSON,
   FireDAC.Comp.Client,
@@ -63,7 +64,11 @@ uses
   DRagLint.FieldRepo.Locate,
   DRagLint.FieldRepo.CsvMemTable,
   DRagLint.FieldRepo.OrmGen,
+  DRagLint.FieldRepo.OrmUses,
   DRagLint.FieldRepo.DataServiceGen,
+  DRagLint.Core.Model,
+  DRagLint.Core.Interfaces,
+  DRagLint.CLI.Common,
   DRagLint.CLI.RepoParamArray,
   DRagLint.CLI.RepoModel,
   DRagLint.CLI.RepoPaths,
@@ -383,6 +388,50 @@ begin
     end;
 end;
 
+{ v159 ORMGEN2 S6 (owner Q158-ORM-4): symbol -> declaring unit from the index DBs the generator verbs are given
+  (--db = the project, --library-db = the platform library; the project answers first). A symbol counts when it is
+  declared at unit level (qualified name = unit + name) outside an implementation section; two or more declaring
+  units = '' (the generator's own table decides). nil when no DB is given or none opens. }
+function IndexUnitResolver: TOrmUnitResolver;
+var
+  Stores: TArray<ISymbolStore>;
+begin
+  Result:= nil;
+  Stores:= nil;
+  for var Db: string in [CommandLineValue('--db', ''), CommandLineValue('--library-db', '')] do
+    if (Db <> '') and TFile.Exists(Db) then
+    begin
+      var Ok: Boolean;
+      var St: ISymbolStore:= OpenReadOnlyStore(ExpandFileName(Db), Ok, True);
+      if Ok and (St <> nil) then
+        Stores:= Stores + [St];
+    end;
+  if Stores = nil then
+    Exit;
+  Result:= function(const pSymbol: string): string
+    var
+      Units: TArray<string>;
+    begin
+      Result:= '';
+      for var St: ISymbolStore in Stores do
+      begin
+        Units:= nil;
+        for var S: TSymbol in St.FindSymbolsByExactName(pSymbol) do
+        begin
+          var UnitName: string:= ChangeFileExt(ExtractFileName(St.GetFilePath(S.FileId)), '');
+          { unit level, or the value of an unscoped enumeration (visible unqualified: Unit.TEnum.Value) }
+          if (UnitName <> '') and (SameText(S.QualifiedName, UnitName + '.' + S.Name) or ((S.Kind = skEnumValue) and
+            TRegEx.IsMatch(S.QualifiedName, '(?i)^' + TRegEx.Escape(UnitName) + '\.\w+\.' + TRegEx.Escape(S.Name) + '$') and
+            not St.GetSymbolById(S.ParentId).Directives.Contains('scopedenums'))) and
+            not SameText(S.Section, 'implementation') and not MatchText(UnitName, Units) then
+            Units:= Units + [UnitName];
+        end;
+        if Length(Units) > 0 then
+          Exit(if Length(Units) = 1 then Units[0] else '');
+      end;
+    end;
+end;
+
 { 1.52 TTGEN, 1.54 TT-GENFIX: the generator verbs; dry run (diff) unless --apply. }
 function RepoOrmVerb(const pSub, pPath: string): Integer;
 var
@@ -399,6 +448,7 @@ begin
   Opt.Apply:= CommandLineFlag('--apply');
   Opt.Backup:= not CommandLineFlag('--no-backup');
   Opt.OverwriteEdited:= CommandLineValue('--overwrite-edited', '');
+  Opt.Resolver:= IndexUnitResolver();
   if Opt.Apply and (pSub = 'update-orm') then
     Opt.Ask:= ConsoleAsk();
   { B33 (1.52): region 9 binding form; legacy = the form the ORM3 units carry }
