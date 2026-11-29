@@ -13,6 +13,8 @@ program PlugPanelTests;
 uses
   System.SysUtils,
   System.IOUtils,
+  DRagLint.Core.Model,
+  DRagLint.Lint.Baseline,
   DragLint.Plugin.DiagnosticCache in '..\src\delphi-plugin\DragLint.Plugin.DiagnosticCache.pas',
   DragLint.Plugin.NewFindings in '..\src\delphi-plugin\DragLint.Plugin.NewFindings.pas',
   DragLint.Plugin.LiveMetrics in '..\src\delphi-plugin\DragLint.Plugin.LiveMetrics.pas';
@@ -58,6 +60,45 @@ begin
   for var I: Integer in AInts do Result:= Result + (if Result = '' then '' else ',') + IntToStr(I);
 end;
 
+procedure CacheCases;
+{ v158 SMALL item 3: the parsed baseline is cached by path + mtime. The proof is black-box: swap the file's CONTENT
+  under an unchanged mtime and the old answer must stand (a cache); change the mtime and the new content must show. }
+var
+  Dir, Src, Base: string;
+  Stamp         : TDateTime;
+  Finding       : TLintFinding;
+  R             : TNewFindingsResult;
+begin
+  Dir:= TPath.Combine(TPath.GetTempPath, 'plugcache-' + TGUID.NewGuid.ToString.Substring(1, 8));
+  TDirectory.CreateDirectory(Dir);
+  try
+    Src:= TPath.Combine(Dir, 'c.pas');
+    Base:= TPath.Combine(Dir, 'lint-baseline.json');
+    TFile.WriteAllText(Src, 'line one' + sLineBreak + 'line two' + sLineBreak, TEncoding.UTF8);
+    Finding:= Default(TLintFinding);
+    Finding.RuleId:= 'r1';
+    Finding.FilePath:= Src;
+    Finding.StartLine:= 1;
+    Finding.EndLine:= 1;
+    TBaseline.Write(Base, [Finding]);
+    Stamp:= EncodeDate(2026, 1, 2) + EncodeTime(3, 4, 5, 0);
+    TFile.SetLastWriteTime(Base, Stamp);
+    R:= FilterNewFindings(Base, Src, [Diag(0, 'r1')]);
+    Check('cache: baselined row dropped', Length(R.Kept) = 0, Format('kept %d', [Length(R.Kept)]));
+    TBaseline.Write(Base, []);
+    TFile.SetLastWriteTime(Base, Stamp);
+    R:= FilterNewFindings(Base, Src, [Diag(0, 'r1')]);
+    Check('cache: same path + mtime serves the parsed baseline (no re-read)', Length(R.Kept) = 0,
+      Format('kept %d', [Length(R.Kept)]));
+    TFile.SetLastWriteTime(Base, Stamp + 1);
+    R:= FilterNewFindings(Base, Src, [Diag(0, 'r1')]);
+    Check('cache: a new mtime reloads the baseline', (Length(R.Kept) = 1) and (R.State = nfsApplied),
+      Format('kept %d', [Length(R.Kept)]));
+  finally
+    TDirectory.Delete(Dir, True);
+  end;
+end;
+
 procedure PureCases;
 var
   Rows: TArray<TRoutineMetric>;
@@ -89,6 +130,7 @@ begin
   Check('parse: stderr prefix skipped', (Length(Rows) = 1) and (Rows[0].Name = 'A.B') and (Rows[0].Line = 5) and
     (Rows[0].Lines = 4) and (Rows[0].Cyclomatic = 3) and (Rows[0].BodyLoc = 2));
   Check('parse: not JSON', Length(ParseRoutineMetrics('ERROR: metrics: no such index')) = 0);
+  CacheCases;
   Check('cmd line', LiveMetricsCmdLine('e.exe', 'd.sqlite', 'C:\f.pas') =
     '"e.exe" metrics --db "d.sqlite" --level routine --in "C:\f.pas" --top 0 --json');
 end;

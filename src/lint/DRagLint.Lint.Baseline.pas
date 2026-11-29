@@ -58,6 +58,7 @@ type
     /// </remarks>
     class function SourceLineText(const AFile: string; ALine: Integer;
       const ACache: TDictionary<string, TArray<string>>): string; static;
+  public
     /// <summary>Fingerprints with an occurrence ordinal appended pre-hash, so two
     /// findings on identical-text lines in the same (rule,file) disambiguate.</summary>
     /// <param name="AFindings"><!-- drag-lint:auto type -->const TArray&lt;TLintFinding&gt;</param>
@@ -76,7 +77,6 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function FingerprintsOf(const AFindings: TArray<TLintFinding>): TArray<string>; static;
-  public
     /// <summary>Fingerprint for one finding (occurrence ordinal 0). Stable across
     /// line-number shifts; changes only when rule, file, or the line text change.</summary>
     /// <param name="AFinding"><!-- drag-lint:auto type -->const TLintFinding</param>
