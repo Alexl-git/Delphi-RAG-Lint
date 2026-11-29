@@ -9,6 +9,7 @@ breaking changes** until v2.0.
 - Fixed: a baseline fingerprint now uses one canonical path (expanded, lowercase), so a baseline written by `lint <relative>` is honoured by `lint-all`, `lint <full path>` and the IDE, and the other way round; baselines written before 1.59 (absolute paths) keep matching. New public `TBaseline.FingerprintOf`.
 - Fixed: `lint-all --changed-since <rev>` now also narrows the `review-marker-*` findings to the changed lines.
 - IDE (NITS): the Structure panel "new only" filter fingerprints the EDITOR BUFFER line text (`FilterNewFindingsBuffer`), not the saved file, so an edited unsaved line reads as new at once; test-dpr magic literals REV-158 named carry `dl:ok` reviews.
+- LINT (ASKFP): `unit-missing-from-uses` no longer reports a member call whose receiver is longer than the 512 chars the parser records (the 13th link of a long `.Replace(..)` chain in `DRagLint.Charts.Ask.pas` read as "'Replace' is declared in unit IBX.IBServices"): the checker also judges "after a dot" from the source text, across line breaks, a `..` range excepted. Lint-only; no extractor change, no re-parse. Guard `run_unit_missing_long_receiver.ps1`.
 
 ## v1.58.0-alpha -- 2026-11-29
 
