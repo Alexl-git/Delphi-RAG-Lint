@@ -345,10 +345,8 @@ function ReportClickQuestion(pSender: TObject; pBoundIndex: Integer; out pQuesti
 /// <param name="pTo">Routine B for a question that takes one (see
 /// QuestionTakesSecondRoutine), passed as --to; '' omits --to. Must pass
 /// IsValidReportTarget when given.</param>
-/// <param name="pOutRoot">G-78 (1.59): '' = the chart opens in the browser (--open); else the
-/// bundle is written under this folder (--out-root, no --open) for the drag-lint Chart panel.</param>
-/// <returns>"engine" ask &lt;id&gt; --target "t" [--to "b"] --in "f" --plain then --open, or
-/// --out-root "dir" when pOutRoot is given, so a chart opens in the browser or in the panel. Every value is quoted the way CommandLineToArgvW splits it (an
+/// <returns>"engine" ask &lt;id&gt; --target "t" [--to "b"] --in "f" --plain --open, so a
+/// chart opens in the browser. Every value is quoted the way CommandLineToArgvW splits it (an
 /// embedded quote becomes \", backslashes before a quote or the closing quote are doubled), so
 /// the engine receives each value exactly.</returns>
 /// <remarks>
@@ -363,8 +361,7 @@ function ReportClickQuestion(pSender: TObject; pBoundIndex: Integer; out pQuesti
 /// <seealso cref="DragLint.Plugin.ReportText.QuoteCmdArg"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function BuildAskCmdLine(const pEngine, pQuestionId, pTarget, pInFile: string; const pTo: string = '';
-  const pOutRoot: string = ''): string;
+function BuildAskCmdLine(const pEngine, pQuestionId, pTarget, pInFile: string; const pTo: string = ''): string;
 /// <summary>The reason `drag-lint ask` gave for a non-zero exit.</summary>
 /// <param name="pOutput">The captured stdout+stderr.</param>
 /// <returns>Everything from the first 'ask-report:' line on, with that prefix
@@ -591,13 +588,11 @@ begin
   end;
 end;
 
-function BuildAskCmdLine(const pEngine, pQuestionId, pTarget, pInFile: string; const pTo: string = '';
-  const pOutRoot: string = ''): string;
+function BuildAskCmdLine(const pEngine, pQuestionId, pTarget, pInFile: string; const pTo: string = ''): string;
 begin
   var ToArg: string:= if Trim(pTo) = '' then '' else ' --to ' + QuoteCmdArg(Trim(pTo));
-  var Where: string:= if pOutRoot = '' then ' --open' else ' --out-root ' + QuoteCmdArg(pOutRoot);
-  Result:= Format('%s ask %s --target %s%s --in %s --plain%s',
-    [QuoteCmdArg(pEngine), pQuestionId, QuoteCmdArg(Trim(pTarget)), ToArg, QuoteCmdArg(pInFile), Where]);
+  Result:= Format('%s ask %s --target %s%s --in %s --plain --open',
+    [QuoteCmdArg(pEngine), pQuestionId, QuoteCmdArg(Trim(pTarget)), ToArg, QuoteCmdArg(pInFile)]);
 end;
 function AskReportReason(const pOutput: string): string;
 var
