@@ -1353,7 +1353,7 @@ drag-lint lint-all [--profile <name>] [--db <file.sqlite>] [--project <.dproj>] 
 | `--apply` |  |  |  |
 | `--changed-since` | `<rev>` |  |  |
 | `--no-stand-down` |  | measurement runs: open no stand-down channel, so a maintenance stand-down from another process cannot cut the run to PARTIAL (exit 4) |  |
-| `--shared-db` | `<db>` | another project index, repeatable: evidence for a closure-dependent dl:ok on a dl:shared unit |  |
+| `--shared-db` | `<db>` | another project index, repeatable: evidence for a closure-dependent dl:ok on a dl:shared unit; on a --db copy inside a _D-RAG folder of a git worktree (1.58) the sibling DBs are taken from the same relative place under the worktree root |  |
 | `--no-budget` |  |  |  |
 
 Described in:

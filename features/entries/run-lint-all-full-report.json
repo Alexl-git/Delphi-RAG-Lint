@@ -62,7 +62,7 @@
         {
           "name": "--shared-db",
           "arg": "<db>",
-          "summary": "another project index, repeatable: evidence for a closure-dependent dl:ok on a dl:shared unit"
+          "summary": "another project index, repeatable: evidence for a closure-dependent dl:ok on a dl:shared unit; on a --db copy inside a _D-RAG folder of a git worktree (1.58) the sibling DBs are taken from the same relative place under the worktree root"
         },
         {
           "name": "--fix"
@@ -97,9 +97,9 @@
     }
   ],
   "verified": {
-    "date": "2026-11-09",
+    "date": "2026-11-29",
     "by": "ENGINE",
-    "build": "1.50.0-alpha",
-    "surfaceHash": "d462abbd3e60aa8afaa21419fc796baf0b809d5cc742f6eb8a88dc77dc7f8141"
+    "build": "1.58.0-alpha",
+    "surfaceHash": "98188a700f752c24705a0180a2d1e352ba17d5749c094eff8b84bfedcea6e967"
   }
 }

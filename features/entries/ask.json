@@ -135,9 +135,9 @@
     "build": "1.26.1-alpha"
   },
   "verified": {
-    "date": "2026-11-05",
-    "by": "CHARTS",
-    "build": "1.43.0-alpha",
-    "surfaceHash": "9439ba702440e75d8451e1a328108ae7b3050bc239b0de0886bdb5345a6a82be"
+    "date": "2026-11-29",
+    "by": "ENGINE",
+    "build": "1.58.0-alpha",
+    "surfaceHash": "9614404aad600ffc66bd7141923b0697cb10b459826ba49ef43c6850e779ee06"
   }
 }

@@ -1,5 +1,5 @@
 {
-  "product": "1.57.0-alpha",
+  "product": "1.58.0-alpha",
   "extractor": "1.57.0-alpha",
   "resolver": "1.56.0-alpha",
   "schema": 28,
@@ -4648,7 +4648,7 @@
             }
           ],
           "helpOrder": 19,
-          "help": ["  drag-lint lint-all           [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>]", "                               --output <file>: the text report goes to the file (default lint-report-YYYYMMDD.txt beside --project, else beside the DB); with --json or --format sarif the JSON / SARIF document does instead (a note on stderr, stdout stays empty).", "                               --fix [--fix-naming] [--apply]: autofix every unit, as lint --fix (dry run without --apply)", "                               --rule <id>[,<id>...]: RUN and report ONLY those rules (1.51.1: a comma list narrows execution and derives no --shared-db peers, as one id does); naming an OFF-by-default rule opts it in", "                               for the run (no --enable needed) -- the same contract as lint and lint-project.", "                               --quiet: suppress per-file progress lines written to stderr", "                               on a --db the manifest does not register (a copy), the dl:shared marker-peer pass is skipped with one stderr note and sibling DBs resolve to same-named copies beside --db (else could not check); --shared-db <db> still runs (1.51.1).", "                               --project <.dproj|.dpr>: report ONLY on the units that project compiles", "                               (its compile closure + their .dfm siblings). Use it when one folder holds", "                               several projects, or when the DB spans more than the project you are reviewing.", "                               taint-sql-injection / taint-command-injection / taint-path-traversal / taint-deserialization / taint-html-output / taint-log (taint-log OFF by default; name it with --rule) (store-backed): walk the index's data_flows", "                               facts from a catalogued source to a sink; catalogues rules\\taint-sources|sinks|propagators.json, extended by the", "                               \"taint\" object of drag-lint-lint.json: sources sinks propagators sanitizers disable max_depth lib_depth max_rounds", "                               follow_ambiguous weak_receiver_regex weak_severity_drop max_paths_per_sink second_order.", "                               --fix [--apply]: AUTOFIX every fixable finding across the whole project.", "                               DRY RUN WITHOUT --apply. This is what the Structure form's right-click", "                               \"Fix all in project\" runs. It can rewrite many files at once -- dry-run first."]
+          "help": ["  drag-lint lint-all           [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>]", "                               --output <file>: the text report goes to the file (default lint-report-YYYYMMDD.txt beside --project, else beside the DB); with --json or --format sarif the JSON / SARIF document does instead (a note on stderr, stdout stays empty).", "                               --fix [--fix-naming] [--apply]: autofix every unit, as lint --fix (dry run without --apply)", "                               --rule <id>[,<id>...]: RUN and report ONLY those rules (1.51.1: a comma list narrows execution and derives no --shared-db peers, as one id does); naming an OFF-by-default rule opts it in", "                               for the run (no --enable needed) -- the same contract as lint and lint-project.", "                               --quiet: suppress per-file progress lines written to stderr", "                               on a --db the manifest does not register (a copy), the dl:shared marker-peer pass is skipped with one stderr note and sibling DBs resolve to same-named copies beside --db, or, for a copy inside a _D-RAG folder of a git worktree (1.58), to the siblings at the same relative place under the worktree root (else could not check); --shared-db <db> still runs (1.51.1).", "                               --project <.dproj|.dpr>: report ONLY on the units that project compiles", "                               (its compile closure + their .dfm siblings). Use it when one folder holds", "                               several projects, or when the DB spans more than the project you are reviewing.", "                               taint-sql-injection / taint-command-injection / taint-path-traversal / taint-deserialization / taint-html-output / taint-log (taint-log OFF by default; name it with --rule) (store-backed): walk the index's data_flows", "                               facts from a catalogued source to a sink; catalogues rules\\taint-sources|sinks|propagators.json, extended by the", "                               \"taint\" object of drag-lint-lint.json: sources sinks propagators sanitizers disable max_depth lib_depth max_rounds", "                               follow_ambiguous weak_receiver_regex weak_severity_drop max_paths_per_sink second_order.", "                               --fix [--apply]: AUTOFIX every fixable finding across the whole project.", "                               DRY RUN WITHOUT --apply. This is what the Structure form's right-click", "                               \"Fix all in project\" runs. It can rewrite many files at once -- dry-run first."]
         }
       ],
       "audience": "both",
@@ -4664,10 +4664,10 @@
         }
       ],
       "verified": {
-        "date": "2026-11-04",
+        "date": "2026-11-29",
         "by": "ENGINE",
-        "build": "1.42.0-alpha",
-        "surfaceHash": "dd6421cef44f39a423e3b4ef5866f58abeed4b43d0c20ba70e1a5418cf408826"
+        "build": "1.58.0-alpha",
+        "surfaceHash": "831dcce8eb514fac4b5e2d8abea25e81e4fe938f6707d36e6a10d5c6dbd21034"
       }
     },
     {
@@ -6715,7 +6715,7 @@
             {
               "name": "--shared-db",
               "arg": "<db>",
-              "summary": "another project index, repeatable: evidence for a closure-dependent dl:ok on a dl:shared unit"
+              "summary": "another project index, repeatable: evidence for a closure-dependent dl:ok on a dl:shared unit; on a --db copy inside a _D-RAG folder of a git worktree (1.58) the sibling DBs are taken from the same relative place under the worktree root"
             },
             {
               "name": "--fix"
@@ -6750,10 +6750,10 @@
         }
       ],
       "verified": {
-        "date": "2026-11-09",
+        "date": "2026-11-29",
         "by": "ENGINE",
-        "build": "1.50.0-alpha",
-        "surfaceHash": "d462abbd3e60aa8afaa21419fc796baf0b809d5cc742f6eb8a88dc77dc7f8141"
+        "build": "1.58.0-alpha",
+        "surfaceHash": "98188a700f752c24705a0180a2d1e352ba17d5749c094eff8b84bfedcea6e967"
       }
     },
     {
@@ -13215,10 +13215,10 @@
         }
       ],
       "verified": {
-        "date": "2026-11-05",
-        "by": "CHARTS",
-        "build": "1.43.0-alpha",
-        "surfaceHash": "9439ba702440e75d8451e1a328108ae7b3050bc239b0de0886bdb5345a6a82be"
+        "date": "2026-11-29",
+        "by": "ENGINE",
+        "build": "1.58.0-alpha",
+        "surfaceHash": "9614404aad600ffc66bd7141923b0697cb10b459826ba49ef43c6850e779ee06"
       }
     },
     {
@@ -13339,10 +13339,10 @@
       ],
       "family": "chart-questions",
       "verified": {
-        "date": "2026-10-21",
-        "by": "CHARTS",
-        "build": "1.33.0-alpha",
-        "surfaceHash": "ac8bef600f9010352311eed8a310e026b586f703edc61e47dc6817808c9fa238"
+        "date": "2026-11-29",
+        "by": "ENGINE",
+        "build": "1.58.0-alpha",
+        "surfaceHash": "9614404aad600ffc66bd7141923b0697cb10b459826ba49ef43c6850e779ee06"
       },
       "homeOrder": 44
     },
@@ -16799,10 +16799,10 @@
         }
       ],
       "verified": {
-        "date": "2026-11-24",
+        "date": "2026-11-29",
         "by": "ENGINE",
-        "build": "1.54.0-alpha",
-        "surfaceHash": "925ae87ff550a36d345998b1a308a4d7a669c3debf3114c9c582424690724325"
+        "build": "1.58.0-alpha",
+        "surfaceHash": "2a5545d302483e46d5db4c78b05830b6e072a84c4045a1243a6877a8ce5915a7"
       }
     },
     {

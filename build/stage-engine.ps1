@@ -118,6 +118,15 @@ function Update-ToolExes {
   }
 }
 
+# INT v158 (RC QUESTIONS item 4, option b): the recovery path wrote a HoldSeconds engine hold; once the stage succeeded the
+# hold has no purpose, and left running it mutes the VS Code extension (it obeys every hold) and the RAD plugin for up to
+# HoldSeconds. Resume it. Only the RECOVERY path calls this: the ordinary path wrote no hold, and resuming there could clear
+# a hold that reparse-libraries -Fresh is holding on purpose.
+function Resume-EngineHold {
+  if ($ImageName -ine 'drag-lint.exe') { return }
+  try { & $Target ide-release --resume 2>$null | Out-Null; Write-Host '  engine hold resumed (the stage succeeded)' }
+  catch { Write-Host "  could not resume the engine hold: $($_.Exception.Message)" -ForegroundColor Yellow }
+}
 # The ordinary path: nothing holds it and this is one copy.
 if (Try-Copy) { Update-ToolExes; exit 0 }
 
@@ -243,6 +252,7 @@ while ((Get-Date) -lt $deadline) {
   if (Try-Copy) {
     Write-Host ("OK: staged after recovery ({0} attempt(s))" -f $attempt) -ForegroundColor Green
     Update-ToolExes
+    Resume-EngineHold
     exit 0
   }
 }

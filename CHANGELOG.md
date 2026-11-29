@@ -3,6 +3,21 @@
 All notable changes to Delphi-RAG-Lint. This project is **alpha -- expect
 breaking changes** until v2.0.
 
+## v1.58.0-alpha -- TBD
+
+- ENGINE (LENG): engine copies are whole-folder copies with a companion-DLL check (`Assert-EngineCompanions`), no Windows error popups in the test helpers, the battery stages the exe built in the worktree, and `stage-engine` refreshes `drag-lint-config.exe` from its build folder. New guard `run_engine_companion_dlls_guard.ps1`.
+- IDE (NITS, REV-157 nits 2-6, 8): `dl:ok` / census marker fixes in SearchForm, ProcRun and DfmWritePlan; LiveMetrics `WaitForSingleObject` result checked and `JsonDocStart` used; Core.Model 1.57 history entry.
+- IDE (SMALL): `SymbolSearch` rows parsed by the new unit `DragLint.Plugin.SymbolRow` (a `place=` line no longer breaks a row); the NewFindings baseline text is cached by file mtime.
+- INSTALL (SMALL): `install-vsix-all-profiles.ps1` fails loudly when `code` is missing (guard `run_install_vsix_missing_code_guard.ps1`).
+- DOCS (SMALL): feature registry entry for the field-repository GridCopy.
+- LSP (RC-1): `lsp --proxy` clears a stuck dirty mark on `didChangeWatchedFiles` and re-lints a shown URI, so a VS Code reload no longer leaves stale diagnostics.
+- VS CODE (RC-2, RC-4): the stale-engine notice is on by default (15 min) and compares the RUNNING copy's build; the extension obeys the engine hold (`lib/enginehold.js`). Extension 1.6.13.
+- IDE (RC-3): `CliAsync` withdraws queued deliveries when a stop passes its budget; late workers queue nothing.
+- TOOLS (RC-4): `reparse-libraries -Fresh` moves the library aside under the engine hold (`tools\reparse-fresh-move.ps1`), retrying about 90 s.
+- LINT (RC-5): `lint` on a worktree DB copy mirrors the sibling DBs under the worktree root (shared-unit scope); no extractor change.
+- TOOLS (INT): `build\stage-engine.ps1` resumes the engine hold it wrote once a recovery stage succeeded (`ide-release --resume`).
+- ORMGEN (ORMGEN S1-S3, S7): generated ORM code uses `pName` parameters, `_SERVER` query fields, if-expression / try-finally template bodies; fixture findings 66 -> 11; the battery asserts every rule is 0 (open slices excepted) and takes `-LibraryDb`.
+- CHARTS (G77 S1): the chart viewer is one versioned source (`DRagLint.Charts.Viewer.pas`): full-height fit-to-window layout with re-fit on resize, host-owned tabs, recentre / back / forward bridge, `nodes[]` with real qnames in `meta.json`; `DotLayout` keeps wide layouts within 2:1.
 ## v1.57.0-alpha -- 2026-11-29
 
 - INDEX (NITS-X): `call_literal_args` gains `lit_kind` `'ident'` for an identifier argument the file does not declare, and a literal's value is decoded part by part. This is the 1.57 extractor bump (`DRAGLINT_EXTRACTOR_VERSION` 1.56.0 -> 1.57.0): every index re-parses once.
