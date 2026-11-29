@@ -65,10 +65,11 @@ const
     '  .zbar button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:3px 10px;cursor:pointer;}' + VIEWER_LF +
     '  .zbar button:hover{border-color:var(--accent);color:var(--accent);}' + VIEWER_LF +
     '  .zbar .zhint{margin-left:auto;}' + VIEWER_LF +
-    '  .zview{flex:1 1 0;min-height:240px;position:relative;overflow:hidden;border:1px solid var(--line);border-radius:6px;cursor:grab;background:var(--panel);touch-action:none;}' + VIEWER_LF +
+    '  .zbar button.on{border-color:var(--accent);color:var(--accent);background:var(--accent-soft);}' + VIEWER_LF +
+    '  .zview{flex:1 1 0;min-height:240px;position:relative;overflow:auto;scrollbar-gutter:stable;border:1px solid var(--line);border-radius:6px;cursor:grab;background:var(--panel);touch-action:none;}' + VIEWER_LF +
     '  .stage.text .zview{flex:none;height:62vh;}' + VIEWER_LF +
     '  .zview.drag{cursor:grabbing;}' + VIEWER_LF +
-    '  .zview svg{position:absolute;left:0;top:0;max-width:none;height:auto;transform-origin:0 0;}' + VIEWER_LF +
+    '  .zview svg{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;}' + VIEWER_LF +
     '  .zlegend{flex:none;display:none;margin:0 0 8px;font:12.5px/1.5 var(--mono);color:var(--muted);}' + VIEWER_LF +
     '  .zlegend.on{display:block;}' + VIEWER_LF +
     '  .zsw{display:inline-block;width:14px;height:10px;border:2px dashed var(--unres);background:var(--unres-soft);vertical-align:middle;margin-right:6px;}' + VIEWER_LF +
@@ -156,9 +157,10 @@ const
     '  var bar = document.createElement(''div''); bar.className = ''zbar'';' + VIEWER_LF +
     '  bar.innerHTML = ''<button type="button" data-nav="back" title="back">&larr;</button><button type="button" data-nav="forward" title="forward">&rarr;</button>'' +' + VIEWER_LF +
     '    ''<button type="button" data-zoom="recentre" title="ask the same kind of chart about the row under the mouse">Recentre</button>'' +' + VIEWER_LF +
-    '    ''<button type="button" data-zoom="fit">Fit</button><button type="button" data-zoom="100">100%</button>'' +' + VIEWER_LF +
+    '    ''<button type="button" data-zoom="fit" title="fit the width, labels never below 9 pt; scroll down for the rest">Fit width</button>'' +' + VIEWER_LF +
+    '    ''<button type="button" data-zoom="whole" title="the whole chart in the view (overview)">Fit whole</button><button type="button" data-zoom="100">100%</button>'' +' + VIEWER_LF +
     '    ''<button type="button" data-zoom="in">+</button><button type="button" data-zoom="out">-</button>'' +' + VIEWER_LF +
-    '    ''<span id="zpct"></span><span class="zhint">wheel = zoom at cursor, drag = pan, 0 = fit</span>'';' + VIEWER_LF +
+    '    ''<span id="zpct"></span><span class="zhint">wheel = scroll, Ctrl+wheel = zoom at cursor, drag = pan, 0 = fit</span>'';' + VIEWER_LF +
     '  var legend = document.createElement(''div''); legend.className = ''zlegend''; legend.id = ''zlegend'';' + VIEWER_LF +
     '  legend.innerHTML = ''<span class="zsw"></span>unresolved: the trace stops here -- <span id="zwhy"></span>'';' + VIEWER_LF +
     '  var view = document.createElement(''div''); view.className = ''zview'';' + VIEWER_LF +
@@ -166,34 +168,57 @@ const
     '  view.appendChild(svg);' + VIEWER_LF +
     '  svg.removeAttribute(''width''); svg.removeAttribute(''height'');' + VIEWER_LF +
     '  svg.setAttribute(''preserveAspectRatio'', ''xMidYMid meet'');' + VIEWER_LF +
-    '  svg.style.width = bw + ''px''; svg.style.height = bh + ''px'';' + VIEWER_LF +
-    '  var k = 1, tx = 0, ty = 0, moved = false, atFit = true, lw = 0, lh = 0, KMIN = 0.02, KMAX = 8;' + VIEWER_LF +
-    '  function apply() {' + VIEWER_LF +
-    '    svg.style.transform = ''translate('' + tx + ''px,'' + ty + ''px) scale('' + k + '')'';' + VIEWER_LF +
+    '  // G-77 S2 (owner Q158-G77-2): the view SCROLLS. The chart is drawn at k (svg sized bw*k x bh*k, centred while' + VIEWER_LF +
+    '  // smaller than the view); Fit width (default) fills the width but never shrinks the chart''s main label below' + VIEWER_LF +
+    '  // FLOOR_PX (9 pt), so a tall chart grows downward and a chart wider than the view at the floor scrolls sideways.' + VIEWER_LF +
+    '  // Fit whole is the overview (the whole chart, no floor). Never above 100% at fit.' + VIEWER_LF +
+    '  var FLOOR_PX = 12, fcount = {}, fbest = 0, fontPx = 0, ftexts = svg.querySelectorAll(''text[font-size]'');' + VIEWER_LF +
+    '  for (var fi = 0; fi < ftexts.length; fi++) {' + VIEWER_LF +
+    '    var fsz = parseFloat(ftexts[fi].getAttribute(''font-size'')); if (!(fsz > 0)) continue;' + VIEWER_LF +
+    '    var fkey = fsz.toFixed(2); fcount[fkey] = (fcount[fkey] || 0) + 1;' + VIEWER_LF +
+    '    if (fcount[fkey] > fbest) { fbest = fcount[fkey]; fontPx = fsz; }' + VIEWER_LF +
+    '  }' + VIEWER_LF +
+    '  // Graphviz draws the graph group scaled (the -Gdpi of the png run: scale(1.53)); a label''s size at k=1 is font-size x that' + VIEWER_LF +
+    '  var g0 = svg.querySelector(''g.graph''), gm = g0 ? /scale\(\s*([\d.]+)/.exec(g0.getAttribute(''transform'') || '''') : null;' + VIEWER_LF +
+    '  if (gm && parseFloat(gm[1]) > 0) fontPx *= parseFloat(gm[1]);' + VIEWER_LF +
+    '  var kFloor = fontPx > 0 ? Math.min(1, FLOOR_PX / fontPx) : 0;' + VIEWER_LF +
+    '  var k = 1, ox = 0, oy = 0, moved = false, atFit = true, mode = ''width'', lw = 0, lh = 0, KMIN = 0.02, KMAX = 8;' + VIEWER_LF +
+    '  function place() {' + VIEWER_LF +
+    '    var w = view.clientWidth, h = view.clientHeight, sw = bw * k, sh = bh * k;' + VIEWER_LF +
+    '    ox = Math.max(0, (w - sw) / 2); oy = Math.max(0, (h - sh) / 2); lw = w; lh = h;' + VIEWER_LF +
+    '    svg.style.left = ox + ''px''; svg.style.top = oy + ''px''; svg.style.width = sw + ''px''; svg.style.height = sh + ''px'';' + VIEWER_LF +
     '    document.getElementById(''zpct'').textContent = Math.round(k * 100) + ''%'';' + VIEWER_LF +
+    '    var bs = bar.querySelectorAll(''[data-zoom=fit],[data-zoom=whole]'');' + VIEWER_LF +
+    '    for (var bi = 0; bi < bs.length; bi++) bs[bi].classList.toggle(''on'', atFit && bs[bi].getAttribute(''data-zoom'') === (mode === ''whole'' ? ''whole'' : ''fit''));' + VIEWER_LF +
     '  }' + VIEWER_LF +
+    '  // keep the chart point (u, q) at view position (cx, cy) after k changed' + VIEWER_LF +
+    '  function keep(u, q, cx, cy) { place(); view.scrollLeft = u * k + ox - cx; view.scrollTop = q * k + oy - cy; }' + VIEWER_LF +
     '  function zoomAt(f, cx, cy) {' + VIEWER_LF +
-    '    var nk = Math.min(KMAX, Math.max(KMIN, k * f)); f = nk / k;' + VIEWER_LF +
-    '    tx = cx - (cx - tx) * f; ty = cy - (cy - ty) * f; k = nk; atFit = false; apply();' + VIEWER_LF +
+    '    var u = (view.scrollLeft + cx - ox) / k, q = (view.scrollTop + cy - oy) / k;' + VIEWER_LF +
+    '    k = Math.min(KMAX, Math.max(KMIN, k * f)); atFit = false; keep(u, q, cx, cy);' + VIEWER_LF +
     '  }' + VIEWER_LF +
-    '  // fit-to-window (spec 3.4.1): the whole chart inside the view, centred, never above 100%' + VIEWER_LF +
-    '  function fitWindow() {' + VIEWER_LF +
+    '  function fitK(w, h) { return mode === ''whole'' ? Math.min(1, w / bw, h / bh) : Math.min(1, Math.max(kFloor, w / bw)); }' + VIEWER_LF +
+    '  // fit in a mode (''width'' or ''whole''): from the top-left of the chart' + VIEWER_LF +
+    '  function fitTo(m) {' + VIEWER_LF +
     '    var w = view.clientWidth, h = view.clientHeight;' + VIEWER_LF +
-    '    lw = w; lh = h;' + VIEWER_LF +
+    '    if (m) mode = m;' + VIEWER_LF +
     '    if (!w || !h) return;' + VIEWER_LF +
-    '    k = Math.min(1, w / bw, h / bh); tx = (w - bw * k) / 2; ty = (h - bh * k) / 2; atFit = true;' + VIEWER_LF +
-    '    apply();' + VIEWER_LF +
+    '    k = fitK(w, h); atFit = true; place(); view.scrollLeft = 0; view.scrollTop = 0;' + VIEWER_LF +
     '  }' + VIEWER_LF +
-    '  // a resize re-fits a chart that is at fit; a zoomed or panned chart keeps its centre' + VIEWER_LF +
+    '  function fitWidth() { fitTo(''width''); }' + VIEWER_LF +
+    '  function fitWindow() { fitTo(''whole''); }' + VIEWER_LF +
+    '  // a resize re-fits a chart that is at fit (same mode); the chart point at the view centre stays there' + VIEWER_LF +
     '  function resized() {' + VIEWER_LF +
     '    var w = view.clientWidth, h = view.clientHeight;' + VIEWER_LF +
     '    if (w === lw && h === lh) return;' + VIEWER_LF +
-    '    if (atFit) { fitWindow(); return; }' + VIEWER_LF +
-    '    tx += (w - lw) / 2; ty += (h - lh) / 2; lw = w; lh = h; apply();' + VIEWER_LF +
+    '    var u = (view.scrollLeft + lw / 2 - ox) / k, q = (view.scrollTop + lh / 2 - oy) / k;' + VIEWER_LF +
+    '    if (atFit && w && h) k = fitK(w, h);' + VIEWER_LF +
+    '    keep(u, q, w / 2, h / 2);' + VIEWER_LF +
     '  }' + VIEWER_LF +
     '  function centreOn(el) {' + VIEWER_LF +
     '    var r = el.getBoundingClientRect(), v = view.getBoundingClientRect();' + VIEWER_LF +
-    '    tx += (v.left + v.width / 2) - (r.left + r.width / 2); ty += (v.top + v.height / 2) - (r.top + r.height / 2); atFit = false; apply();' + VIEWER_LF +
+    '    view.scrollLeft += (r.left + r.width / 2) - (v.left + v.width / 2); view.scrollTop += (r.top + r.height / 2) - (v.top + v.height / 2);' + VIEWER_LF +
+    '    atFit = false; place();' + VIEWER_LF +
     '  }' + VIEWER_LF +
     '  // recentre (spec 3.1): the row under the mouse names its node in meta.json nodes[] (the n-th draglint link)' + VIEWER_LF +
     '  var links = [], all = svg.querySelectorAll(''a'');' + VIEWER_LF +
@@ -215,26 +240,31 @@ const
     '    if (n === ''back'') history.back();' + VIEWER_LF +
     '    else if (n === ''forward'') history.forward();' + VIEWER_LF +
     '    else if (z === ''recentre'') recentre();' + VIEWER_LF +
-    '    else if (z === ''fit'') fitWindow();' + VIEWER_LF +
+    '    else if (z === ''fit'') fitWidth();' + VIEWER_LF +
+    '    else if (z === ''whole'') fitWindow();' + VIEWER_LF +
     '    else if (z === ''100'') zoomAt(1 / k, cx, cy);' + VIEWER_LF +
     '    else if (z === ''in'') zoomAt(1.25, cx, cy);' + VIEWER_LF +
     '    else if (z === ''out'') zoomAt(0.8, cx, cy);' + VIEWER_LF +
     '  });' + VIEWER_LF +
+    '  // the wheel scrolls (down / up; Shift = sideways); Ctrl+wheel (and a touchpad pinch) zooms at the cursor' + VIEWER_LF +
     '  view.addEventListener(''wheel'', function (ev) {' + VIEWER_LF +
     '    ev.preventDefault();' + VIEWER_LF +
     '    var v = view.getBoundingClientRect();' + VIEWER_LF +
-    '    zoomAt(ev.deltaY < 0 ? 1.15 : 1 / 1.15, ev.clientX - v.left, ev.clientY - v.top);' + VIEWER_LF +
+    '    if (ev.ctrlKey) { zoomAt(ev.deltaY < 0 ? 1.15 : 1 / 1.15, ev.clientX - v.left, ev.clientY - v.top); return; }' + VIEWER_LF +
+    '    var d = ev.deltaMode === 1 ? 16 : (ev.deltaMode === 2 ? view.clientHeight : 1);' + VIEWER_LF +
+    '    if (ev.shiftKey && !ev.deltaX) view.scrollLeft += ev.deltaY * d;' + VIEWER_LF +
+    '    else { view.scrollTop += ev.deltaY * d; view.scrollLeft += ev.deltaX * d; }' + VIEWER_LF +
     '  }, { passive: false });' + VIEWER_LF +
-    '  var sx = 0, sy = 0, ox = 0, oy = 0, down = false;' + VIEWER_LF +
+    '  var sx = 0, sy = 0, sl0 = 0, st0 = 0, down = false;' + VIEWER_LF +
     '  view.addEventListener(''mousedown'', function (ev) {' + VIEWER_LF +
     '    if (ev.button !== 0) return;' + VIEWER_LF +
-    '    down = true; moved = false; sx = ev.clientX; sy = ev.clientY; ox = tx; oy = ty;' + VIEWER_LF +
+    '    down = true; moved = false; sx = ev.clientX; sy = ev.clientY; sl0 = view.scrollLeft; st0 = view.scrollTop;' + VIEWER_LF +
     '  });' + VIEWER_LF +
     '  window.addEventListener(''mousemove'', function (ev) {' + VIEWER_LF +
     '    if (!down) return;' + VIEWER_LF +
     '    var dx = ev.clientX - sx, dy = ev.clientY - sy;' + VIEWER_LF +
     '    if (!moved && Math.abs(dx) + Math.abs(dy) < 5) return;' + VIEWER_LF +
-    '    moved = true; atFit = false; view.classList.add(''drag''); tx = ox + dx; ty = oy + dy; apply();' + VIEWER_LF +
+    '    moved = true; view.classList.add(''drag''); view.scrollLeft = sl0 - dx; view.scrollTop = st0 - dy;' + VIEWER_LF +
     '  });' + VIEWER_LF +
     '  window.addEventListener(''mouseup'', function () { down = false; view.classList.remove(''drag''); });' + VIEWER_LF +
     '  // a drag must not fire the link under the cursor: swallow the click that ends a drag (capture, before the toast handler)' + VIEWER_LF +
@@ -242,12 +272,14 @@ const
     '    if (moved) { ev.stopPropagation(); ev.preventDefault(); moved = false; }' + VIEWER_LF +
     '  }, true);' + VIEWER_LF +
     '  document.addEventListener(''keydown'', function (ev) {' + VIEWER_LF +
-    '    if (ev.key === ''0'' && !ev.ctrlKey && !ev.metaKey && !ev.altKey) fitWindow();' + VIEWER_LF +
+    '    if (ev.key === ''0'' && !ev.ctrlKey && !ev.metaKey && !ev.altKey) fitTo();' + VIEWER_LF +
     '  });' + VIEWER_LF +
     '  if (window.ResizeObserver) new ResizeObserver(resized).observe(view);' + VIEWER_LF +
     '  else window.addEventListener(''resize'', resized);' + VIEWER_LF +
-    '  fitWindow();' + VIEWER_LF +
-    '  window.dlViewer.state = function () { return { k: k, tx: tx, ty: ty, bw: bw, bh: bh, w: view.clientWidth, h: view.clientHeight, atFit: atFit, links: links.length }; };' + VIEWER_LF +
+    '  fitWidth();' + VIEWER_LF +
+    '  window.dlViewer.zoomAt = zoomAt; window.dlViewer.fit = fitTo;' + VIEWER_LF +
+    '  window.dlViewer.state = function () { return { k: k, tx: ox, ty: oy, bw: bw, bh: bh, w: view.clientWidth, h: view.clientHeight, atFit: atFit, links: links.length,' + VIEWER_LF +
+    '    mode: mode, kFloor: kFloor, fontPx: fontPx, sl: view.scrollLeft, st: view.scrollTop, sw: view.scrollWidth, sh: view.scrollHeight, cw: view.clientWidth, ch: view.clientHeight }; };' + VIEWER_LF +
     '  // unresolved: a step that STOPS, or a "dangling:" note -- node, edge into it, text line, legend, END TRACE jump' + VIEWER_LF +
     '  var RE_STOP = /^\[(\d+)\]\s+(?:(?:USER|CLIENT|SERVER|DATABASE)\s+)?STOPS\s+(.*)$/;' + VIEWER_LF +
     '  var hits = [], ids = {};' + VIEWER_LF +

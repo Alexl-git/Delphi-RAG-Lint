@@ -3,6 +3,10 @@
 All notable changes to Delphi-RAG-Lint. This project is **alpha -- expect
 breaking changes** until v2.0.
 
+## v1.59.0-alpha -- unreleased
+
+- CHARTS (G-77 S2 layout, owner Q158-G77-2): chart pages open in **Fit width** with a 9 pt label floor -- a tall chart grows downward and the mouse wheel scrolls it; Ctrl+wheel zooms; **Fit whole** toggles the overview; sideways scroll only when a chart is wider than the view at the floor. `DotLayout` re-lays a layout wider than 1600 SVG units when a rank-direction flip or a fan-out stagger (`StaggeredFanOuts`, Graphviz unflatten's rule in our own DOT text) makes it at least 10% narrower; charts it cannot narrow keep their bytes (ORM3 and drag-lint architecture charts unchanged; +1.3-1.6 s for the extra measuring run on such a chart).
+
 ## v1.58.0-alpha -- 2026-11-29
 
 - ENGINE (LENG): engine copies are whole-folder copies with a companion-DLL check (`Assert-EngineCompanions`), no Windows error popups in the test helpers, the battery stages the exe built in the worktree, and `stage-engine` refreshes `drag-lint-config.exe` from its build folder. New guard `run_engine_companion_dlls_guard.ps1`.

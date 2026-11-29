@@ -222,11 +222,13 @@ function DotRun(const pDotExe, pDotFile, pSvg, pPlain, pPng, pPdf: string): TArr
 /// <exception cref="EChartsDot">As DotRun.</exception>
 /// <remarks>
 /// Port of Invoke-DotLayout (Emit-Common.ps1:2814).
-/// G-77 S1, spec 3.4.2 (owner layout rule): a LARGE layout (wider than ASPECT_MIN_WIDTH_PT) that is more than
-/// twice as wide as high is laid out again with its rank direction flipped (LR/RL to TB, TB/BT to LR); the flip is
-/// kept when it is at most 2:1, or nearer to square than the original. A layout still over 2:1 after that is drawn
-/// with ratio=0.5 (Graphviz spreads the ranks to a 2:1 box; labels keep their size). The .dot file holds the text
-/// that was drawn. A smaller layout is never touched, so its bytes stay what they were.
+/// G-77 S1 + S2, spec 3.4.2 and owner ruling Q158-G77-2 (grow at most 2:1 up to the width, then only downward):
+/// a WIDE layout (wider than WIDTH_BUDGET, 1600 SVG units) is measured again (SVG-only runs) as two candidates --
+/// its rank direction flipped (LR/RL to TB, TB/BT to LR), and, for a top-down text, its fan-outs staggered
+/// (StaggeredFanOuts, Graphviz unflatten's rule). A candidate is kept when it is at least 10% narrower than the
+/// best so far; the flip is also kept (S1) when the original is over 2:1 and the flip reaches 2:1 or is nearer
+/// square. A result still over 2:1 is drawn with ratio=0.5 (labels keep their size). The .dot file holds the text
+/// that was drawn. A layout no candidate narrows, and every layout up to the budget, keeps its bytes.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Q.Architecture.Emit (DRagLint.Charts.Q.Architecture.pas), DRagLint.Charts.Q.Butterfly.Emit (DRagLint.Charts.Q.Butterfly.pas), DRagLint.Charts.Q.ChangeImpact.Emit (DRagLint.Charts.Q.ChangeImpact.pas), DRagLint.Charts.Q.ClassSurface.Emit (DRagLint.Charts.Q.ClassSurface.pas), DRagLint.Charts.Q.Consumers.TConsumersChart.Emit (DRagLint.Charts.Q.Consumers.pas) (+20 more)</para>
 /// <para>Calls: DRagLint.Charts.Dot.DotRun, ForceDirectories</para>
@@ -237,11 +239,26 @@ function DotRun(const pDotExe, pDotFile, pSvg, pPlain, pPng, pPdf: string): TArr
 /// </remarks>
 function DotLayout(const pDotExe, pDotText, pOutDir, pBase: string; out pMessages: TArray<string>): TDotLayout;
 
+/// <summary>Wraps wide fan-outs: the leaf edges of each fan get minlen 1, 2, .., pLevels, 1, .. in turn, so the
+/// leaves sit on pLevels ranks instead of one (what Graphviz unflatten -l pLevels does, kept in our own DOT
+/// text).</summary>
+/// <param name="pDot">The graph; one edge statement per line (`a -> b [attrs];`, ports allowed).</param>
+/// <param name="pLevels">Ranks to spread the leaves over; below 2 changes nothing.</param>
+/// <returns>pDot with ` [minlen=N]` (or `minlen=N, ` inside an existing attribute list) added to each staggered
+/// edge whose N is above 1; pDot itself, byte for byte, when nothing is staggered.</returns>
+/// <remarks>
+/// A leaf is a node with exactly one edge. A fan is a node with at least six leaf edges out (a fan-out) or in (a
+/// fan-in); smaller fans are not touched, nor is an edge that already names a minlen. A line holding an edge chain
+/// (`a -> b -> c`) or an undirected edge makes the degrees uncountable, so the graph is returned unchanged.
+/// Node and attribute lines are never rewritten, so the compare adapter reads the result like any chart's DOT.
+/// </remarks>
+function StaggeredFanOuts(const pDot: string; pLevels: Integer): string;
+
 implementation
 
 uses
-  Winapi.Windows, System.IOUtils, System.RegularExpressions, System.Character, System.StrUtils,
-  DRagLint.Charts.Text, DRagLint.Charts.Process;
+  Winapi.Windows, System.IOUtils, System.RegularExpressions, System.Character, System.StrUtils, System.Math,
+  System.Generics.Collections, DRagLint.Charts.Text, DRagLint.Charts.Process;
 
 const
   ROW_INK_DEFAULT = '#1F2933';
@@ -255,13 +272,27 @@ const
   PNG_DPI_SWITCH = '-Gdpi=110';
   WAIT_FOREVER = 0;
   ASPECT_MAX = 2.0;
-  ASPECT_MIN_WIDTH_PT = 1600;
   ASPECT_RATIO_ATTR = '  ratio=0.5;';
   RE_VIEWBOX = 'viewBox="[\d.]+ [\d.]+ ([\d.]+) ([\d.]+)"';
   RE_RANKDIR = '\brankdir\s*=\s*"?(LR|RL|TB|BT)"?';
   G_W = 1;
   G_H = 2;
   G_DIR = 1;
+  { G-77 S2 (owner Q158-G77-2): grow at most 2:1 up to the width, then only downward. A layout wider than
+    WIDTH_BUDGET (SVG units at PNG_DPI_SWITCH: 1600 is ~900 px at the viewer's 9 pt label floor) is narrowed when
+    a flip or a fan-out stagger makes it at least NARROWER_BY narrower. }
+  WIDTH_BUDGET = 1600;
+  NARROWER_BY = 0.9;
+  STAGGER_MIN_LEVELS = 2;
+  STAGGER_MAX_LEVELS = 4;
+  FANOUT_MIN_LEAVES = 6;
+  TRY_SUFFIX = '.try';
+  RE_EDGE_START = '^\s*(?:\w+|"[^"]*")(?::(?:\w+|"[^"]*"))?\s*(?:->|--)';
+  RE_EDGE_LINE = '^\s*(\w+|"[^"]*")(?::(?:\w+|"[^"]*"))?\s*->\s*(\w+|"[^"]*")(?::(?:\w+|"[^"]*"))?\s*(\[.*\])?\s*;?\s*$';
+  RE_MINLEN = '\bminlen\s*=';
+  G_TAIL = 1;
+  G_HEAD = 2;
+  G_ATTRS = 3;
 
 function IsBlank(const pS: string): Boolean;
 begin
@@ -431,6 +462,30 @@ begin
   Result:= if pW >= pH then pW / pH else pH / pW;
 end;
 
+{ True when the graph is laid out top-down or bottom-up (no rankdir, TB or BT) }
+function IsTopDown(const pDot: string): Boolean;
+begin
+  var M:= TRegEx.Match(pDot, RE_RANKDIR, [roIgnoreCase]);
+  Result:= not M.Success or SameText(M.Groups[G_DIR].Value, 'TB') or SameText(M.Groups[G_DIR].Value, 'BT');
+end;
+
+{ the size one candidate text would be drawn at: an SVG-only run (same dpi as DotRun's) into pTry.dot / .svg,
+  both removed after; False when dot draws nothing }
+function MeasureLayout(const pDotExe, pDot, pTry: string; out pW, pH: Double): Boolean;
+begin
+  var DotFile:= pTry + '.dot';
+  var SvgFile:= pTry + '.svg';
+  TFile.WriteAllBytes(DotFile, TEncoding.UTF8.GetBytes(pDot));
+  try
+    var Run: TProcessResult;
+    Result:= RunCapture(string.Join(' ', [Quoted(pDotExe), '-Tsvg', PNG_DPI_SWITCH, '-o', Quoted(SvgFile), Quoted(DotFile)]),
+      '', WAIT_FOREVER, Run) and (Run.ExitCode = 0) and FileExists(SvgFile) and SvgSize(SvgFile, pW, pH);
+  finally
+    System.SysUtils.DeleteFile(DotFile);
+    System.SysUtils.DeleteFile(SvgFile);
+  end;
+end;
+
 function DotLayout(const pDotExe, pDotText, pOutDir, pBase: string; out pMessages: TArray<string>): TDotLayout;
 begin
   ForceDirectories(pOutDir);  // dl:ok ignored-must-use-result@3db3 -- REVIEWED SLZ-S11 2026-11-22: best-effort: a failed ForceDirectories surfaces at the next file write with the path; a failed DeleteFile of a temp/pruned file is retried or harmless
@@ -443,22 +498,41 @@ begin
   TFile.WriteAllBytes(Result.Dot, TEncoding.UTF8.GetBytes(Crlf));
   pMessages:= DotRun(pDotExe, Result.Dot, Result.Svg, Result.Plain, Result.Png, Result.Pdf);
   var W, H: Double;
-  if SvgSize(Result.Svg, W, H) and (W > ASPECT_MAX * H) and (W > ASPECT_MIN_WIDTH_PT) then
+  if SvgSize(Result.Svg, W, H) and (W > WIDTH_BUDGET) then
   begin
     var Drawn:= Crlf;
+    var DW:= W;
+    var DH:= H;
+    var TryBase:= TPath.Combine(pOutDir, pBase + TRY_SUFFIX);
+    { the flip: kept when clearly narrower, or (S1) when the original is over 2:1 and the flip reaches 2:1 or
+      is nearer square }
     var Flipped:= FlippedRankDir(Crlf);
-    TFile.WriteAllBytes(Result.Dot, TEncoding.UTF8.GetBytes(Flipped));
-    pMessages:= DotRun(pDotExe, Result.Dot, Result.Svg, Result.Plain, Result.Png, Result.Pdf);
     var FW, FH: Double;
-    if SvgSize(Result.Svg, FW, FH) and ((FW <= ASPECT_MAX * FH) or (Skew(FW, FH) < W / H)) then
+    if MeasureLayout(pDotExe, Flipped, TryBase, FW, FH) and ((FW < NARROWER_BY * DW) or
+      ((W > ASPECT_MAX * H) and ((FW <= ASPECT_MAX * FH) or (Skew(FW, FH) < W / H)))) then
     begin
       Drawn:= Flipped;
-      W:= FW;
-      H:= FH;
+      DW:= FW;
+      DH:= FH;
     end;
-    if W > ASPECT_MAX * H then
+    { the stagger (unflatten): only a top-down layout, where a fan-out is one wide rank; on the original and on
+      the flip, the narrowest wins }
+    for var Cand in [Crlf, Flipped] do
+    begin
+      if not IsTopDown(Cand) then
+        Continue;
+      var Staggered:= StaggeredFanOuts(Cand, Min(STAGGER_MAX_LEVELS, Ceil(DW / WIDTH_BUDGET)));
+      var SW, SH: Double;
+      if (Staggered <> Cand) and MeasureLayout(pDotExe, Staggered, TryBase, SW, SH) and (SW < NARROWER_BY * DW) then
+      begin
+        Drawn:= Staggered;
+        DW:= SW;
+        DH:= SH;
+      end;
+    end;
+    if DW > ASPECT_MAX * DH then
       Drawn:= WithGraphAttr(Drawn, ASPECT_RATIO_ATTR);
-    if Drawn <> Flipped then
+    if Drawn <> Crlf then
     begin
       TFile.WriteAllBytes(Result.Dot, TEncoding.UTF8.GetBytes(Drawn));
       pMessages:= DotRun(pDotExe, Result.Dot, Result.Svg, Result.Plain, Result.Png, Result.Pdf);
@@ -466,6 +540,116 @@ begin
   end;
   var Svg:= TFile.ReadAllText(Result.Svg, TEncoding.UTF8);
   Result.Anchors:= TRegEx.Matches(Svg, ANCHOR_PATTERN).Count;
+end;
+
+{ one edge line with minlen=pMinlen added: inside its attribute list when it has one, else as a new list before
+  the `;`; a trailing CR is kept }
+function WithMinlen(const pLine: string; pMinlen: Integer; pHasAttrs: Boolean): string;
+begin
+  var Attr:= 'minlen=' + IntToStr(pMinlen);
+  if pHasAttrs then
+    Exit(pLine.Substring(0, pLine.IndexOf('[') + 1) + Attr + ', ' + pLine.Substring(pLine.IndexOf('[') + 1));
+  var Cr:= pLine.EndsWith(#13);
+  var Body:= pLine.TrimRight([#13]).TrimRight;
+  var Semi:= Body.EndsWith(';');
+  if Semi then
+    Body:= Body.Substring(0, Body.Length - 1).TrimRight;
+  Result:= Body + ' [' + Attr + ']' + (if Semi then ';' else '') + (if Cr then #13 else '');
+end;
+
+function StaggeredFanOuts(const pDot: string; pLevels: Integer): string;
+type
+  TEdgeLine = record
+    Line: Integer;
+    TailId, HeadId: string;
+    HasAttrs: Boolean;
+    Minlen: Integer;
+  end;
+begin
+  Result:= pDot;
+  if pLevels < STAGGER_MIN_LEVELS then
+    Exit;
+  var Lines:= pDot.Split([#10]);
+  var Edges: TArray<TEdgeLine>:= [];
+  var Degree:= TDictionary<string, Integer>.Create;
+  try
+    for var I:= 0 to High(Lines) do
+    begin
+      var S:= Lines[I].TrimRight([#13]);
+      { an edge statement: an edge operator before any attribute list, string or HTML label on the line }
+      var Op:= S.IndexOf('->');
+      if Op < 0 then
+        Op:= S.IndexOf(' -- ');
+      var Opener:= S.IndexOfAny(['[', '"', '<']);
+      if not (TRegEx.IsMatch(S, RE_EDGE_START) or ((Op >= 0) and ((Opener < 0) or (Op < Opener)))) then
+        Continue;
+      var M:= TRegEx.Match(S, RE_EDGE_LINE);
+      if not M.Success then
+        Exit;  { a chain or an undirected edge: degrees cannot be counted }
+      var E: TEdgeLine;
+      E.Line:= I;
+      E.TailId:= M.Groups[G_TAIL].Value;
+      E.HeadId:= M.Groups[G_HEAD].Value;
+      E.HasAttrs:= (M.Groups.Count > G_ATTRS) and (M.Groups[G_ATTRS].Value <> '');  { a trailing group that did not take part is not in Groups }
+      E.Minlen:= 1;
+      if E.HasAttrs and TRegEx.IsMatch(M.Groups[G_ATTRS].Value, RE_MINLEN) then
+        E.Minlen:= 0;  { names its own minlen: never touched }
+      for var Id in [E.TailId, E.HeadId] do
+      begin
+        var Count: Integer;
+        if not Degree.TryGetValue(Id, Count) then
+          Count:= 0;
+        Degree.AddOrSetValue(Id, Count + 1);
+      end;
+      Edges:= Edges + [E];
+    end;
+    { fan-outs (leaf heads, grouped by tail), then fan-ins (leaf tails, grouped by head); first appearance order }
+    var Changed:= False;
+    for var FanIn in [False, True] do
+    begin
+      var Hubs:= TList<string>.Create;
+      try
+        for var E in Edges do
+        begin
+          var Hub:= if FanIn then E.HeadId else E.TailId;
+          if not Hubs.Contains(Hub) then
+            Hubs.Add(Hub);
+        end;
+        for var Hub in Hubs do
+        begin
+          var Fan: TArray<Integer>:= [];
+          for var J:= 0 to High(Edges) do
+          begin
+            var Leaf:= if FanIn then Edges[J].TailId else Edges[J].HeadId;
+            var Own:= if FanIn then Edges[J].HeadId else Edges[J].TailId;
+            if (Own = Hub) and (Edges[J].Minlen = 1) and (Degree[Leaf] = 1) and (Degree[Hub] > 1) then
+              Fan:= Fan + [J];
+          end;
+          if Length(Fan) < FANOUT_MIN_LEAVES then
+            Continue;
+          for var N:= 0 to High(Fan) do
+          begin
+            Edges[Fan[N]].Minlen:= N mod pLevels + 1;
+            Changed:= Changed or (Edges[Fan[N]].Minlen > 1);
+          end;
+        end;
+      finally
+        Hubs.Free;
+      end;
+    end;
+    if not Changed then
+      Exit;
+    for var E in Edges do
+    begin
+      if E.Minlen <= 1 then
+        Continue;
+      Lines[E.Line]:= WithMinlen(Lines[E.Line], E.Minlen, E.HasAttrs);
+
+    end;
+    Result:= string.Join(#10, Lines);
+  finally
+    Degree.Free;
+  end;
 end;
 
 end.

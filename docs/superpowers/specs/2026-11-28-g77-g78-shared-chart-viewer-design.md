@@ -206,3 +206,30 @@ Taken by the S1 lane inside the rulings of section 9; each says why. Tests named
    into the runner's own temp folder) with `run_v158_viewer_driver.ps1`. Test-only, it takes the x64
    `WebView2Loader.dll` from `-Loader` / `%DRAGLINT_WEBVIEW2_LOADER%` / the Windows Performance Toolkit copy and
    puts it beside the driver (never PATH, rule 3.3.3); shipping the DLL in the installer is S2 (ruling Q2).
+
+## 11. S2 layout decisions (2026-11-29, lane v159-g77s2; owner Q158-G77-1/2)
+
+Owner rule: a chart grows at most 2:1 up to the view width, then only downward; vertical scroll is the normal
+navigation, sideways scroll a fallback; labels never below a readable floor; on-screen Fit width / Fit whole.
+
+1. **The view scrolls; it no longer transforms.** The SVG is sized `bw*k x bh*k` inside an `overflow:auto` view
+   (`scrollbar-gutter: stable`, so fitting the width never adds a horizontal bar). Wheel = scroll (Shift = sideways),
+   Ctrl+wheel / pinch = zoom at the cursor, drag = pan by scrolling. Why: a native scroll is what "scroll down" means.
+2. **Fit width is the default; the floor is 12 CSS px (9 pt) on the chart's main label** = the most common
+   `text@font-size` times the Graphviz group scale (`g.graph` `scale(1.53)`, the png dpi switch). `k = min(1,
+   max(kFloor, w/bw))`. Fit whole = S1's fit-to-window, no floor (overview). A resize keeps the mode and the point
+   at the view centre.
+3. **DotLayout narrows a layout wider than 1600 SVG units** (~900 px at the floor) by measuring candidates with
+   SVG-only runs: the flip, and for a top-down text the fan-out stagger (`StaggeredFanOuts`: the leaf edges of a
+   node with >= 6 leaves get minlen 1..L, L = min(4, ceil(w/1600)) -- unflatten -l L). A candidate must be 10%
+   narrower; S1's >2:1 flip rule and ratio=0.5 fallback stay. Not `unflatten.exe`: it rewrites every node line,
+   which the compare adapter (`RE_NODE`) parses; our transform only appends minlen to edge lines.
+4. **Measured (ORM3 client, Micronite2027 DB copy of 09:23, the biggest `architecture`):** 2303 x 3618 (0.64),
+   47 KB SVG; no candidate narrows it (flip 3272 wide in raw units, unflatten wider), so its bytes are unchanged.
+   At a 1200 x 900 host it opens at the floor (k 0.561, content 1292 x 2030 in a 1125 x 711 view: ~170 px of
+   sideways fallback). Load 276 ms, 60 scroll/zoom frames avg 31.25 / worst 31.4 ms. drag-lint architecture
+   (330 KB): 4290 x 9975, load 317 ms, worst 31.3 ms, 2407 px wide at the floor. Six real charts measured
+   (architecture x2, butterfly x2, hierarchy x2): none has a leaf fan-out unflatten narrows -- emitters already
+   cap rows and use LR clusters -- so the stagger is a guard for synthetic / future fan-outs (CoreDot test: 5226
+   -> 3174). `concentrate=true` narrows fan-outs further (to ~2000) but is not used: dot is known to fail with
+   concentrate + clusters + ports.
