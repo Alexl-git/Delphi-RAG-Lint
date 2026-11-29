@@ -1231,6 +1231,18 @@ begin
   end;
 end;
 
+{ v158 ORMGEN S7: one GUID per generated interface (FixedGuid with a counter in the last byte), so the
+  fixture's units are as distinct as a real gen-orm run and duplicate-interface-guid stays 0 }
+var
+  GFixtureGuids: Byte = 0;
+
+function NextFixtureGuid: TGUID;
+begin
+  Result := FixedGuid;
+  Inc(GFixtureGuids);
+  Result.D4[7] := GFixtureGuids;
+end;
+
 function RunEmitFixture(const pDir: string): Integer;
 const
   ORM_TABLES: array [0 .. 2] of string = ('ORMFIX', 'PLAINFIX', 'EMPTYFIX');
@@ -1254,7 +1266,7 @@ begin
   vConn := OpenRepository(vFile, False);
   try
     AddFixtureTables(vConn);
-    ApplyOrmChanges(PlanGenOrm(vConn, vNew, [ORM_TABLES[0], ORM_TABLES[1], ORM_TABLES[2]], FixedGuid), False);
+    ApplyOrmChanges(PlanGenOrm(vConn, vNew, [ORM_TABLES[0], ORM_TABLES[1], ORM_TABLES[2]], NextFixtureGuid), False);
     ApplyOrmChanges(PlanGenDataService(vConn, vNew, vNew, [ORM_TABLES[0], ORM_TABLES[1]]), False);
   finally
     vConn.Free;

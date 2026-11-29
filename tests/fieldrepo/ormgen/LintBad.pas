@@ -6,13 +6,23 @@ unit LintBad;
 interface
 
 uses
-  System.Classes,
-  System.Math;
+  System.Classes,  // dl:ok unused-unit-in-uses@2465 -- control of review-marker-unused: TPersistent uses the unit
+  System.Math,
+  Data.DB;
 
 type
+  { v158 ORMGEN S7: duplicate-interface-guid }
+  IBadOne = interface
+    ['{6F1D3A52-0C41-4E0B-9C1A-2B7E5D8A4F10}']
+  end;
+  IBadTwo = interface
+    ['{6F1D3A52-0C41-4E0B-9C1A-2B7E5D8A4F10}']
+  end;
+
   TmcBad = class(TPersistent)
   private
     fCODE: string;
+    QRYBad: Integer;  { field-name-prefix }
     function GetZNAME: string;
     procedure SetZNAME(const Value: string);
   public
@@ -22,6 +32,13 @@ type
     /// </summary>
     property CODE: string read fCODE write fCODE;
     property NAME: string read GetZNAME write SetZNAME;
+    { v158 ORMGEN S7 controls: ifthen-to-if-expression, too-many-exit-points, dataset-open-without-close,
+      locale-sensitive-conversion, magic-literal, review-marker-unused }
+    function Pick(pFlag: Boolean): string;
+    function Exits(pValue: Integer): Integer;
+    procedure ReadIt(pData: TDataSet);
+    procedure Take(Obj: Integer);  { param-name-prefix }
+    function When: TDateTime;
   end;
 
 implementation
@@ -52,6 +69,48 @@ begin
   if Value = '' then
     raise Exception.Create('empty');
   fCODE := Value;
+end;
+
+function TmcBad.Pick(pFlag: Boolean): string;
+begin
+  if pFlag then
+    Result := 'a'
+  else
+    Result := 'b';
+end;
+
+function TmcBad.Exits(pValue: Integer): Integer;
+begin
+  Result := 0;
+  if pValue = 1 then
+    Exit;
+  if pValue = 2 then
+    Exit;
+  if pValue = 3 then
+    Exit;
+  if pValue = 4 then
+    Exit;
+  if pValue = 5 then
+    Exit;
+  if pValue = 6 then
+    Exit;
+  Result := pValue * 42;
+end;
+
+procedure TmcBad.ReadIt(pData: TDataSet);
+begin
+  pData.Open;
+  QRYBad := pData.RecordCount;
+end;
+
+procedure TmcBad.Take(Obj: Integer);
+begin
+  QRYBad := Obj;
+end;
+
+function TmcBad.When: TDateTime;
+begin
+  Result := StrToDateTime('01/01/2020');
 end;
 
 end.

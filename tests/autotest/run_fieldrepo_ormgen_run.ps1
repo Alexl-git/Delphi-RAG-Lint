@@ -7,12 +7,13 @@
     3. old\ : the same units with the 'with Source as T do' / 'with Dest as T do' headers TableTools
        wrote around DB-RAD 4 / 6 (regenerated regions land inside those in existing units).
        The same program must pass.
-    4. lint of the units in new\ : 0 for the rules of the 2026-11-23 owner rulings. Positive
-       control: old\ and ormgen\LintBad.pas must make every one of those rules fire.
-  Run: pwsh -File tests\autotest\run_fieldrepo_ormgen_run.ps1 [-Exe <drag-lint.exe>] [-SkipBuild] [-SkipLint] [-Work <dir>]
+    4. lint of the units in new\ (explicit -LibraryDb, never a library being re-parsed): every rule 0
+       except the open slices (v158 ORMGEN S7); positive control: ormgen\LintBad.pas fires every
+       controlled rule.
+  Run: pwsh -File tests\autotest\run_fieldrepo_ormgen_run.ps1 [-Exe <drag-lint.exe>] [-SkipBuild] [-SkipLint] [-Work <dir>] [-LibraryDb <library-Win64.sqlite>]
 #>
 [CmdletBinding()]
-param([string]$Repo = '', [string]$Exe = '', [switch]$SkipBuild, [switch]$SkipLint, [string]$Work = '')
+param([string]$Repo = '', [string]$Exe = '', [switch]$SkipBuild, [switch]$SkipLint, [string]$Work = '', [string]$LibraryDb = '')
 . (Join-Path $PSScriptRoot 'lib\WorkDirCleanup.ps1')
 try {
 if (-not $Repo) { $Repo = (Resolve-Path "$PSScriptRoot\..\..").Path }
@@ -66,47 +67,57 @@ foreach ($form in 'new', 'old', 'legacy') {
     $rl = @(& { $ErrorActionPreference = 'Continue'; & $bin 2>&1 | ForEach-Object { "$_" } })
     $rl | Where-Object { $_ -match '^FAIL' } | ForEach-Object { Write-Host "  ${form}: $_" -ForegroundColor Red }
     $sum = $rl | Where-Object { $_ -match '^SUMMARY ' } | Select-Object -Last 1
-    $want = if ($form -eq 'legacy') { 'pass=3 fail=0' } else { 'pass=65 fail=0' }
+    $want = if ($form -eq 'legacy') { 'pass=3 fail=0' } else { 'pass=66 fail=0' }  # v158 ORMGEN S7: +1 registry check
     Check "${form}: the program passes ($sum)" ($sum -match ($want + '$'))
   } else { Check "${form}: program built" $false }
 }
-# ---- lint of the generated units (project DB of its own, dll-win64 engine read-only) ----
+# ---- lint of the generated units (project DB of its own, engine read-only) ----
+# v158 ORMGEN S7: EVERY rule of the acceptance set (default rules + magic-literal,
+# multiple-statements-per-line, commented-out-code + the 2026-11-23 rulings) must be 0 on the
+# generated units, except the rules of slices still open ($openRules; owner questions Q2 / Q3) --
+# each of those must still fire on new\, so the list cannot rot. The library is passed explicitly
+# (-LibraryDb): a library that is being re-parsed (<db>.indexing.lock) is refused, never read.
 if (-not $SkipLint) {
-  $rules = 'with-hides-outer-symbol', 'with-statement', 'unused-unit-in-uses', 'doc-placeholder', 'is-not-operator', 'unused-local', 'property-accessor-name', 'raise-bare-exception'
-  function Get-LintCounts([string]$dir) {
+  $ruled = 'with-hides-outer-symbol', 'with-statement', 'unused-unit-in-uses', 'doc-placeholder', 'is-not-operator', 'unused-local', 'property-accessor-name', 'raise-bare-exception'
+  $enable = @('magic-literal', 'multiple-statements-per-line', 'commented-out-code') + $ruled
+  $openRules = @{ 'duplicate-code' = 'S4 / Q2 (shared base class)'; 'high-response' = 'S4 / Q2'; 'money-as-float' = 'S5 / Q3 (Currency mapping)' }
+  # positive control: each rule LintBad.pas must make fire (the old 8 + every class slices S1-S3 / S7 fixed)
+  $controlRules = $ruled + 'param-name-prefix', 'field-name-prefix', 'review-marker-unused', 'ifthen-to-if-expression', 'too-many-exit-points',
+    'dataset-open-without-close', 'locale-sensitive-conversion', 'magic-literal', 'duplicate-interface-guid', 'unit-used-by-no-unit'
+  if (-not $LibraryDb) {
+    $LibraryDb = (& { $ErrorActionPreference = 'Continue'; & $Exe resolve-dbs --platform Win64 2> $null } | Where-Object { $_ -match '(?i)library-Win64\.sqlite$' } | Select-Object -First 1)
+  }
+  if (-not $LibraryDb -or -not (Test-Path -LiteralPath $LibraryDb)) { Check 'lint: a Win64 library DB is given (-LibraryDb)' $false "got '$LibraryDb'" }
+  elseif (Test-Path -LiteralPath "$LibraryDb.indexing.lock") { Check 'lint: the library is not being re-parsed' $false "$LibraryDb.indexing.lock exists -- pass -LibraryDb <a stable copy>" }
+  else {
+  function Get-LintFindings([string]$dir) {
     $db = Join-Path $dir 'lint.sqlite'
     $js = Join-Path $dir 'lint.json'
-    & { $ErrorActionPreference = 'Continue'; & $Exe index --project (Join-Path $dir 'OrmGenAssignRun.dpr') --db $db *> (Join-Path $dir 'index.log') }
-    & { $ErrorActionPreference = 'Continue'; & $Exe lint-all --db $db --enable ($rules -join ',') --json 2> (Join-Path $dir 'lint.err') | Out-File -LiteralPath $js -Encoding ascii }
-    $all = Get-Content -LiteralPath $js -Raw | ConvertFrom-Json | ForEach-Object { $_ }
-    $c = @{}
-    $rules | ForEach-Object { $c[$_] = 0 }
-    $c['lines'] = @()
-    foreach ($x in $all) {
-      if ($x.file_path -match '(?i)\\([iu](ORMFIX|PLAINFIX|EMPTYFIX)(_SERVER|_CLIENT)?|LintBad)\.pas$' -and $c.ContainsKey($x.rule)) {
-        $c[$x.rule]++
-        $c['lines'] += "$([IO.Path]::GetFileName($x.file_path)):$($x.start_line) $($x.rule)"
-      }
-    }
-    $c['total'] = @($all).Count
-    return $c
+    & { $ErrorActionPreference = 'Continue'; & $Exe index --project (Join-Path $dir 'OrmGenAssignRun.dpr') --db $db --library-db $LibraryDb *> (Join-Path $dir 'index.log') }
+    & { $ErrorActionPreference = 'Continue'; & $Exe lint-all --db $db --library-db $LibraryDb --enable ($enable -join ',') --json 2> (Join-Path $dir 'lint.err') | Out-File -LiteralPath $js -Encoding ascii }
+    $all = @(Get-Content -LiteralPath $js -Raw | ConvertFrom-Json | ForEach-Object { $_ })
+    $gen = @($all | Where-Object { $_.file_path -match '(?i)\\([iu](ORMFIX|PLAINFIX|EMPTYFIX)(_SERVER|_CLIENT)?|LintBad)\.pas$' })
+    return [pscustomobject]@{ Total = $all.Count; Gen = $gen }
   }
   $ld = Join-Path $Work 'lint-new'
   [IO.Directory]::CreateDirectory($ld) | Out-Null
   Get-ChildItem -LiteralPath $stubs -File | Where-Object { $_.Name -ne 'LintBad.pas' } | ForEach-Object { [IO.File]::Copy($_.FullName, (Join-Path $ld $_.Name), $true) }
   Get-ChildItem -LiteralPath (Join-Path $fx 'new') -Filter *.pas -File | ForEach-Object { [IO.File]::Copy($_.FullName, (Join-Path $ld $_.Name), $true) }
-  $c = Get-LintCounts $ld
-  Check "lint ran on the generated units ($($c['total']) findings over the project)" ($c['total'] -gt 0)
-  foreach ($r in $rules) { Check "lint new: $r = 0" ($c[$r] -eq 0) (@($c['lines'] | Where-Object { $_ -match " $r`$" } | Select-Object -First 5) -join ' | ') }
-  # positive control: the same run must be able to report every one of the rules
+  $r = Get-LintFindings $ld
+  Check "lint ran on the generated units ($($r.Total) findings over the project)" ($r.Total -gt 0)
+  $bad = @($r.Gen | Where-Object { -not $openRules.ContainsKey($_.rule) })
+  Check "lint new: every rule = 0 outside the open slices ($($bad.Count))" ($bad.Count -eq 0) (@($bad | Select-Object -First 8 | ForEach-Object { "$([IO.Path]::GetFileName($_.file_path)):$($_.start_line) $($_.rule)" }) -join ' | ')
+  foreach ($o in $openRules.Keys) { Check "lint new: open slice $o still fires ($($openRules[$o])) -- else drop it from the list" (@($r.Gen | Where-Object rule -eq $o).Count -gt 0) }
+  # positive control: the same run must be able to report every controlled rule
   $lb = Join-Path $Work 'lint-bad'
   [IO.Directory]::CreateDirectory($lb) | Out-Null
   Get-ChildItem -LiteralPath $ld -File | Where-Object { $_.Extension -match '(?i)\.(pas|dpr)' } | ForEach-Object { [IO.File]::Copy($_.FullName, (Join-Path $lb $_.Name), $true) }
   [IO.File]::Copy((Join-Path $stubs 'LintBad.pas'), (Join-Path $lb 'LintBad.pas'), $true)
   $dpr = Join-Path $lb 'OrmGenAssignRun.dpr'
-  [IO.File]::WriteAllText($dpr, [IO.File]::ReadAllText($dpr).Replace('  uPLAINFIX_CLIENT;', "  uPLAINFIX_CLIENT,`r`n  LintBad;"), [Text.Encoding]::ASCII)
-  $c = Get-LintCounts $lb
-  foreach ($r in $rules) { Check "lint control: $r fires on LintBad.pas" ($c[$r] -gt 0) }
+  [IO.File]::WriteAllText($dpr, [IO.File]::ReadAllText($dpr).Replace('  uFixtureRegistry;', "  uFixtureRegistry,`r`n  LintBad;"), [Text.Encoding]::ASCII)
+  $c = Get-LintFindings $lb
+  foreach ($cr in $controlRules) { Check "lint control: $cr fires on LintBad.pas" (@($c.Gen | Where-Object { $_.rule -eq $cr -and $_.file_path -match '(?i)\\LintBad\.pas$' }).Count -gt 0) }
+  }
 }
 Write-Host "SUMMARY pass=$($script:pass) fail=$($script:fail)"
 if ($script:fail -gt 0) { Write-Host 'ORMGEN RUN: FAIL' -ForegroundColor Red; exit 1 }
