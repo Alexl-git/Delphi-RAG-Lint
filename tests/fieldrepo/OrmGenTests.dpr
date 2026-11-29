@@ -23,6 +23,7 @@ program OrmGenTests;
 uses
   Winapi.Windows,
   System.SysUtils,
+  System.StrUtils,
   System.Classes,
   System.IOUtils,
   System.RegularExpressions,
@@ -890,6 +891,44 @@ begin
   end;
 end;
 
+{ v158 ORMGEN S3: region 8 reads the row inside try .. finally QRYLoad.Close; TableTools read it
+  after Open with no try. Returns the TableTools form. }
+function LegacyLoadRead(const pBody: string): string;
+var
+  M: TMatch;
+  Line, Inner: string;
+begin
+  { the query field is QRYLoad in an ORM3 unit, FQryLoad in a v2 one }
+  M := TRegEx.Match(pBody, '(?s)^(.*?      (\w+)\.Open;\r\n)      try\r\n(.*)      finally\r\n        \2\.Close;\r\n      end;\r\n(.*)$');
+  if not M.Success then
+    Exit(pBody);
+  Inner := '';
+  for Line in OrmSplitLines(M.Groups[3].Value) do
+    Inner := Inner + (if Line.StartsWith('  ') then Line.Substring(2) else Line) + #13#10;
+  Result := M.Groups[1].Value + Inner + M.Groups[4].Value;
+end;
+
+{ v158 ORMGEN S3: a _CLIENT key-check region (one KeyError chain, one Exit) in the TableTools form:
+  one 'if .. then begin Log(..); Exit; end;' per key. }
+function LegacyKeyChecks(const pBody: string): string;
+var
+  Line, Prefix: string;
+  M: TMatch;
+begin
+  M := TRegEx.Match(pBody, 'Log\(mtError, ''([^'']+): '' \+ KeyError\);');
+  if not M.Success then
+    Exit(pBody);
+  Prefix := M.Groups[1].Value;
+  Result := '';
+  for Line in OrmSplitLines(pBody) do
+  begin
+    M := TRegEx.Match(Line, '^  (?:else )?if (.+) then KeyError := ''(.+)'';?$');
+    if M.Success then
+      Result := Result + '  if ' + M.Groups[1].Value + ' then'#13#10'  begin'#13#10 +
+        '    Log(mtError, ''' + Prefix + ': ' + M.Groups[2].Value + ''');'#13#10'    Exit;'#13#10'  end;'#13#10;
+  end;
+end;
+
 { The 1.54 generator differs from TableTools on purpose (owner rulings 2026-11-23). This turns a
   region the generator wrote back into what TableTools wrote, one named change at a time, so a unit
   that differs ONLY by those changes is DELIBERATE-DRIFT and any other difference is DIFFERENT. }
@@ -915,6 +954,17 @@ begin
     pBody := TRegEx.Replace(pBody, '(?m)^      if \(LDest\.(\w+) <> nil\) and \(LDest <> Self\) then\r?\n(?:(?:        [^\r\n]*|      begin|      end;)\r?\n)+', '      $1:= f$1;'#13#10);
     pBody := pBody.Replace('      LDest.Modified:= True;'#13#10, '');
   end;
+  { v158 ORMGEN S3 (owner ruling Q156-UUIL, lint-clean output) }
+  pBody := TRegEx.Replace(pBody, '(?m)^(\s*)STmp := if STmp <> '''' then STmp \+ '', (\w+)'' else ''\2'';',
+    '$1if STmp <> '''' then STmp := STmp + '', $2'' else STmp := ''$2'';');
+  if pId = '8' then
+    pBody := LegacyLoadRead(pBody)
+  else if pId = '3' then
+    pBody := TRegEx.Replace(pBody, '\b(StrToTime|StrToDate|StrToDateTime)\((.*), FormatSettings\);', '$1($2);')
+  else if pId = 'CL-NEXTID' then
+    pBody := pBody.Replace('(Length(RspPayload) = SizeOf(Result))', '(Length(RspPayload) = 8)')
+  else if MatchText(pId, ['CL-LOAD', 'CL-SAVE', 'CL-DEL']) then
+    pBody := LegacyKeyChecks(pBody);
   for vLine in OrmSplitLines(pBody) do
   begin
     vT := vLine;
@@ -1338,6 +1388,54 @@ begin
   end;
 end;
 
+{ v158 ORMGEN S3: template bodies the lint rules accept -- one if-expression per key in regions 8 / 9,
+  the row read inside try .. finally Close, FormatSettings on a date default, one Exit in a _CLIENT
+  key check, SizeOf(Result) for the NextID payload; LegacyForm turns each back }
+procedure TestV2Bodies(pRepo: TFDConnection);
+var
+  Gen: TOrmGenerator;
+  Body: string;
+  RegionCount: Integer;
+
+  function RegionOf(const pId, pTable: string): string;
+  begin
+    Result := RegionBody(Gen.UpdateRegions(Region(pId, ''), pTable, False, RegionCount), pId);
+  end;
+
+begin
+  Gen := TOrmGenerator.Create(pRepo);
+  try
+    Body := RegionOf('9', 'LINE$ITEM');
+    Check('X1 region 9: STmp := if .. then .. else ..', Body.Contains('        STmp := if STmp <> '''' then STmp + '', ORDER_ID'' else ''ORDER_ID'';') and
+      not Body.Contains('then STmp := STmp'), Body);
+    Check('X1b LegacyForm 9 is the TableTools line', LegacyForm('9', Body).Contains('        if STmp <> '''' then STmp := STmp + '', ORDER_ID'' else STmp := ''ORDER_ID'';'));
+    Body := RegionOf('8', 'LINE$ITEM');
+    Check('X2 region 8: the row is read inside try .. finally QRYLoad.Close', Body.Contains('      QRYLoad.Open;'#13#10'      try'#13#10'        result:= qryLoad.RecordCount > 0;') and
+      Body.EndsWith('      finally'#13#10'        QRYLoad.Close;'#13#10'      end;'#13#10), Body);
+    Check('X2b LegacyForm 8: no try, the read dedented', LegacyForm('8', Body).Contains('      QRYLoad.Open;'#13#10'      result:= qryLoad.RecordCount > 0;') and
+      not LegacyForm('8', Body).Contains('finally'), LegacyForm('8', Body));
+    AddRow(pRepo, 'DTDEF', 'ID', 'Int64', 'AsLargeInt', True, '');
+    AddRow(pRepo, 'DTDEF', 'WHENAT', 'TDateTime', 'AsDateTime', False, '', False, '', False, 1, '', '''01/01/2020''');
+    try
+      Body := RegionOf('3', 'DTDEF');
+      Check('X3 region 3: StrToDateTime with FormatSettings', Body.Contains('StrToDateTime(''01/01/2020'', FormatSettings);'), Body);
+      Check('X3b LegacyForm 3 drops it', LegacyForm('3', Body).Contains('StrToDateTime(''01/01/2020'');'), LegacyForm('3', Body));
+    finally
+      pRepo.ExecSQL('DELETE FROM DL_FIELDS_INFO WHERE TABLE_NAME = ''DTDEF''');
+    end;
+    Body := RegionOf('CL-LOAD', 'LINE$ITEM');
+    Check('X4 CL-LOAD: one KeyError chain, one Exit', Body.Contains('  var KeyError: string := '''';') and
+      Body.Contains('    Log(mtError, ''LINE_ITEM.Load: '' + KeyError);') and (Body.IndexOf('Exit;') = Body.LastIndexOf('Exit;')), Body);
+    Check('X4b LegacyForm CL-LOAD: one Exit per key', LegacyForm('CL-LOAD', Body) =
+      '  if Obj.LINE_NO <= 0 then'#13#10'  begin'#13#10'    Log(mtError, ''LINE_ITEM.Load: LINE_NO must be > 0'');'#13#10'    Exit;'#13#10'  end;'#13#10 +
+      '  if Obj.ORDER_ID <= 0 then'#13#10'  begin'#13#10'    Log(mtError, ''LINE_ITEM.Load: ORDER_ID must be > 0'');'#13#10'    Exit;'#13#10'  end;'#13#10, LegacyForm('CL-LOAD', Body));
+    Body := RegionOf('CL-NEXTID', 'ORDERS');
+    Check('X5 CL-NEXTID: SizeOf(Result), no literal 8', Body.Contains('(Length(RspPayload) = SizeOf(Result))'), Body);
+  finally
+    Gen.Free;
+  end;
+end;
+
 var
   vRepo: TFDConnection;
 begin
@@ -1358,6 +1456,7 @@ begin
       TestLoadAndSections(vRepo);
       TestV2Names(vRepo);
       TestV2Fields(vRepo);
+      TestV2Bodies(vRepo);
       TestBytesOutsideRegions(vRepo);
       TestHeaderUpgrade(vRepo, TPath.Combine(GDir, 'fixture.dlrepo'));
       TestAssignUpgrade(TPath.Combine(GDir, 'fixture.dlrepo'));

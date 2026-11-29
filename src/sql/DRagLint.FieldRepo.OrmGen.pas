@@ -574,6 +574,8 @@ type
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.EmitOwnedCopy"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
+    { v158 ORMGEN S3: the key checks of a _CLIENT method, one Exit }
+    procedure EmitClientKeyChecks(pCode: TStringList; const pTableId, pMethod, pRef: string);
     procedure GenerateCLSectionLOAD(SectionCode: TStringList; const TableName0: string);  // dl:ok param-name-prefix@1c6b -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
     /// <param name="SectionCode"><!-- drag-lint:auto type -->TStringList</param>
     /// <param name="TableName0"><!-- drag-lint:auto type -->const string</param>
@@ -2447,97 +2449,62 @@ begin
   SectionCode.Add(Format('    Format(''TABLE=%s|%s'', [%s]));', [TableId, FmtParts, ArgParts]));
 end; // procedure
 
-procedure TOrmGenerator.GenerateCLSectionLOAD(SectionCode: TStringList; const TableName0: string);  // dl:ok param-name-prefix@ceb4 -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
+{ v158 ORMGEN S3 (too-many-exit-points): the key checks of a _CLIENT Load / Save / Delete in one
+  chain and ONE Exit, whatever the number of key columns; the log line names the first key that is
+  not set, as the TableTools form (one Exit per key) did. pRef prefixes the column: 'Obj.' or 'A'. }
+procedure TOrmGenerator.EmitClientKeyChecks(pCode: TStringList; const pTableId, pMethod, pRef: string);
 var
-  I        : Integer;
-  CurField : TOrmField;
-  TableId: string;
-  FieldN   : string;
+  I: Integer;
+  CurField: TOrmField;
+  FieldN, AsType, Cond, Msg: string;
+  First: Boolean;
 begin
-  TableId:= TableName0.Replace('$', '_');
+  First:= True;
   for I:= 0 to FKeyFields.Count - 1 do
   begin
-    CurField:= LocateField (FKeyFields[I]);
-    FieldN  := GetFieldName(FKeyFields[I]);
-    if (CurField.FIELD_AS_TYPE.ToLower = 'asinteger') or (CurField.FIELD_AS_TYPE.ToLower = 'assmallint') or (CurField.FIELD_AS_TYPE.ToLower = 'aslargeint') then
+    CurField:= LocateField(FKeyFields[I]);
+    FieldN:= GetFieldName(FKeyFields[I]);
+    AsType:= CurField.FIELD_AS_TYPE.ToLower;
+    if MatchText(AsType, ['asinteger', 'assmallint', 'aslargeint']) then
     begin
-      SectionCode.Add(Format('  if Obj.%s <= 0 then', [FieldN]));
-      SectionCode.Add('  begin');
-      SectionCode.Add(Format('    Log(mtError, ''%s.Load: %s must be > 0'');', [TableId, FieldN]));
-      SectionCode.Add('    Exit;');
-      SectionCode.Add('  end;'   );
+      Cond:= Format('%s%s <= 0', [pRef, FieldN]);
+      Msg:= FieldN + ' must be > 0';
     end
-    else if (CurField.FIELD_AS_TYPE.ToLower = 'asstring') or (CurField.FIELD_AS_TYPE.ToLower = 'aswidestring') then
+    else if MatchText(AsType, ['asstring', 'aswidestring']) then
     begin
-      SectionCode.Add(Format('  if Trim(Obj.%s) = '''' then', [FieldN]));
-      SectionCode.Add('  begin');
-      SectionCode.Add(Format('    Log(mtError, ''%s.Load: %s must not be empty'');', [TableId, FieldN]));
-      SectionCode.Add('    Exit;');
-      SectionCode.Add('  end;'   );
-    end;
-  end; // for
+      Cond:= Format('Trim(%s%s) = ''''', [pRef, FieldN]);
+      Msg:= FieldN + ' must not be empty';
+    end
+    else
+      Continue;
+    if First then
+      pCode.Add('  var KeyError: string := '''';');
+    pCode.Add(Format('  %sif %s then KeyError := ''%s''', [if First then '' else 'else ', Cond, Msg]));
+    First:= False;
+  end;
+  if First then
+    Exit;
+  pCode[pCode.Count - 1]:= pCode[pCode.Count - 1] + ';';
+  pCode.Add('  if KeyError <> '''' then');
+  pCode.Add('  begin');
+  pCode.Add(Format('    Log(mtError, ''%s.%s: '' + KeyError);', [pTableId, pMethod]));
+  pCode.Add('    Exit;');
+  pCode.Add('  end;');
+end;
+
+procedure TOrmGenerator.GenerateCLSectionLOAD(SectionCode: TStringList; const TableName0: string);  // dl:ok param-name-prefix@ceb4 -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
+begin
+  EmitClientKeyChecks(SectionCode, TableName0.Replace('$', '_'), 'Load', 'Obj.');
 end; // procedure
 
 procedure TOrmGenerator.GenerateCLSectionSAVE(SectionCode: TStringList; const TableName0: string);  // dl:ok duplicate-code@c2b0, param-name-prefix@c2b0 -- REVIEWED 2026-11-17 v152 TTGEN: TableTools section generators differ only in emitted text; kept 1:1 with the ported source; param names: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane (REVIEWED SLZ-S11 2026-11-22)
-var
-  I        : Integer;
-  CurField : TOrmField;
-  TableId: string;
-  FieldN   : string;
 begin
-  TableId:= TableName0.Replace('$', '_');
-  for I:= 0 to FKeyFields.Count - 1 do
-  begin
-    CurField:= LocateField (FKeyFields[I]);
-    FieldN  := GetFieldName(FKeyFields[I]);
-    if (CurField.FIELD_AS_TYPE.ToLower = 'asinteger') or (CurField.FIELD_AS_TYPE.ToLower = 'assmallint') or (CurField.FIELD_AS_TYPE.ToLower = 'aslargeint') then
-    begin
-      SectionCode.Add(Format('  if Obj.%s <= 0 then', [FieldN]));
-      SectionCode.Add('  begin');
-      SectionCode.Add(Format('    Log(mtError, ''%s.Save: %s must be > 0'');', [TableId, FieldN]));
-      SectionCode.Add('    Exit;');
-      SectionCode.Add('  end;'   );
-    end
-    else if (CurField.FIELD_AS_TYPE.ToLower = 'asstring') or (CurField.FIELD_AS_TYPE.ToLower = 'aswidestring') then
-    begin
-      SectionCode.Add(Format('  if Trim(Obj.%s) = '''' then', [FieldN]));
-      SectionCode.Add('  begin');
-      SectionCode.Add(Format('    Log(mtError, ''%s.Save: %s must not be empty'');', [TableId, FieldN]));
-      SectionCode.Add('    Exit;');
-      SectionCode.Add('  end;'   );
-    end;
-  end; // for
+  EmitClientKeyChecks(SectionCode, TableName0.Replace('$', '_'), 'Save', 'Obj.');
 end; // procedure
 
 procedure TOrmGenerator.GenerateCLSectionDEL(SectionCode: TStringList; const TableName0: string);  // dl:ok duplicate-code@7072, param-name-prefix@7072 -- REVIEWED 2026-11-17 v152 TTGEN: TableTools section generators differ only in emitted text; kept 1:1 with the ported source; param names: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane (REVIEWED SLZ-S11 2026-11-22)
-var
-  I        : Integer;
-  CurField : TOrmField;
-  TableId: string;
-  FieldN   : string;
 begin
-  TableId:= TableName0.Replace('$', '_');
-  for I:= 0 to FKeyFields.Count - 1 do
-  begin
-    CurField:= LocateField (FKeyFields[I]);
-    FieldN  := GetFieldName(FKeyFields[I]);
-    if (CurField.FIELD_AS_TYPE.ToLower = 'asinteger') or (CurField.FIELD_AS_TYPE.ToLower = 'assmallint') or (CurField.FIELD_AS_TYPE.ToLower = 'aslargeint') then
-    begin
-      SectionCode.Add(Format('  if A%s <= 0 then', [FieldN]));
-      SectionCode.Add('  begin');
-      SectionCode.Add(Format('    Log(mtError, ''%s.Delete: %s must be > 0'');', [TableId, FieldN]));
-      SectionCode.Add('    Exit;');
-      SectionCode.Add('  end;'   );
-    end
-    else if (CurField.FIELD_AS_TYPE.ToLower = 'asstring') or (CurField.FIELD_AS_TYPE.ToLower = 'aswidestring') then
-    begin
-      SectionCode.Add(Format('  if Trim(A%s) = '''' then', [FieldN]));
-      SectionCode.Add('  begin');
-      SectionCode.Add(Format('    Log(mtError, ''%s.Delete: %s must not be empty'');', [TableId, FieldN]));
-      SectionCode.Add('    Exit;');
-      SectionCode.Add('  end;'   );
-    end;
-  end; // for
+  EmitClientKeyChecks(SectionCode, TableName0.Replace('$', '_'), 'Delete', 'A');
 end; // procedure
 
 procedure TOrmGenerator.GenerateCLSectionNEXTID(SectionCode: TStringList; const TableName0: string; HasGenerator: Boolean; const GenName: string);  // dl:ok param-name-prefix@918c -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
@@ -2563,7 +2530,7 @@ begin
     SectionCode.Add(Format('    Log(mtError, Format(''%s.NextID: pipe error %%d - %%s'', [GLE, SysErrorMessage(GLE)]));', [TableId]));
     SectionCode.Add('    Exit;'                                                                      );
     SectionCode.Add('  end;'                                                                         );
-    SectionCode.Add('  if (TCommandID(RspHdr.CommandID) = rspData) and (Length(RspPayload) = 8) then');
+    SectionCode.Add('  if (TCommandID(RspHdr.CommandID) = rspData) and (Length(RspPayload) = SizeOf(Result)) then');
     SectionCode.Add('    Move(RspPayload[0], Result, SizeOf(Result))'                                );
     SectionCode.Add('  else'                                                                         );
     SectionCode.Add(Format('    Log(mtError, ''%s.NextID: unexpected server response'');', [TableId]));
@@ -3084,11 +3051,11 @@ begin
     if Length(Trim(CurField.DEFAULTVAL)) > 0 then
     begin
       if CurField.VAR_TYPE.ToUpper = 'TTIME' then
-        SectionCode.Add(Format('    f%s:= StrToTime(%s);', [CurField.GetCurrentFieldName.PadRight(PAD_NAME), CurField.DEFAULTVAL]))
+        SectionCode.Add(Format('    f%s:= StrToTime(%s, FormatSettings);', [CurField.GetCurrentFieldName.PadRight(PAD_NAME), CurField.DEFAULTVAL]))
       else if CurField.VAR_TYPE.ToUpper = 'TDATE' then
-        SectionCode.Add(Format('    f%s:= StrToDate(%s);', [CurField.GetCurrentFieldName.PadRight(PAD_NAME), CurField.DEFAULTVAL]))
+        SectionCode.Add(Format('    f%s:= StrToDate(%s, FormatSettings);', [CurField.GetCurrentFieldName.PadRight(PAD_NAME), CurField.DEFAULTVAL]))
       else if CurField.VAR_TYPE.ToUpper = 'TDATETIME' then
-        SectionCode.Add(Format('    f%s:= StrToDateTime(%s);', [CurField.GetCurrentFieldName.PadRight(PAD_NAME), CurField.DEFAULTVAL]))
+        SectionCode.Add(Format('    f%s:= StrToDateTime(%s, FormatSettings);', [CurField.GetCurrentFieldName.PadRight(PAD_NAME), CurField.DEFAULTVAL]))
       else if CurField.VAR_TYPE.ToUpper = 'TSQLTIMESTAMP' then
       if ZeroTime(CurField.DEFAULTVAL) then
         SectionCode.Add(Format('    f%s:= NullSQLTimeStamp;', [CurField.GetCurrentFieldName.PadRight(PAD_NAME)]))
@@ -3261,6 +3228,7 @@ procedure TOrmGenerator.GenerateSection8(SectionCode: TStringList; TableName0: s
 var
   CurField: TOrmField;
   I       : Integer;
+  ReadFrom: Integer;
 begin
   if FKeyFields.Count > 0 then
   begin
@@ -3271,18 +3239,18 @@ begin
       if CurField.ISENUM then
       begin
         SectionCode.Add(Format('      if Ord(Obj.%s) <= 0 then', [GetFieldName(FKeyFields[I])]));
-        SectionCode.Add(Format('        if STmp <> '''' then STmp := STmp + '', %s'' else STmp := ''%s'';', [GetFieldName(FKeyFields[I]), GetFieldName(FKeyFields[I])]));
+        SectionCode.Add(Format('        STmp := if STmp <> '''' then STmp + '', %s'' else ''%s'';', [GetFieldName(FKeyFields[I]), GetFieldName(FKeyFields[I])]));
       end
       else if (CurField.FIELD_AS_TYPE.ToLower = 'asinteger') or (CurField.FIELD_AS_TYPE.ToLower = 'aslargeint') or
       (CurField.FIELD_AS_TYPE.ToLower = 'assmallint') or (CurField.FIELD_AS_TYPE.ToLower = 'asbyte') then
       begin
         SectionCode.Add(Format('      if Obj.%s <= 0 then', [GetFieldName(FKeyFields[I])]));
-        SectionCode.Add(Format('        if STmp <> '''' then STmp := STmp + '', %s'' else STmp := ''%s'';', [GetFieldName(FKeyFields[I]), GetFieldName(FKeyFields[I])]));
+        SectionCode.Add(Format('        STmp := if STmp <> '''' then STmp + '', %s'' else ''%s'';', [GetFieldName(FKeyFields[I]), GetFieldName(FKeyFields[I])]));
       end
       else if (CurField.FIELD_AS_TYPE.ToLower = 'asstring') or (CurField.FIELD_AS_TYPE.ToLower = 'aswidestring') then
       begin
         SectionCode.Add(Format('      if Length(Trim(Obj.%s)) = 0 then', [GetFieldName(FKeyFields[I])]));
-        SectionCode.Add(Format('        if STmp <> '''' then STmp := STmp + '', %s'' else STmp := ''%s'';', [GetFieldName(FKeyFields[I]), GetFieldName(FKeyFields[I])]));
+        SectionCode.Add(Format('        STmp := if STmp <> '''' then STmp + '', %s'' else ''%s'';', [GetFieldName(FKeyFields[I]), GetFieldName(FKeyFields[I])]));
       end;
     end; // for
     SectionCode.Add('      if STmp <> '''' then');
@@ -3296,8 +3264,11 @@ begin
         SectionCode.Add(Format('      QRYLoad.ParamByName(''%s'').%s:= Obj.%s ;', [GetFieldName(FKeyFields[I]), CurField.FIELD_AS_TYPE, GetFieldName(FKeyFields[I])]))
     end;
   end; // if
-  SectionCode.Add('      QRYLoad.Open;'                    );
-  SectionCode.Add('      result:= qryLoad.RecordCount > 0;');
+  { v158 ORMGEN S3 (dataset-open-without-close): the query is closed in a finally once the row is read }
+  SectionCode.Add('      QRYLoad.Open;');
+  SectionCode.Add('      try');
+  SectionCode.Add('        result:= qryLoad.RecordCount > 0;');
+  ReadFrom:= SectionCode.Count;
 
   I:= 0;
   for CurField in FFieldList do
@@ -3323,6 +3294,11 @@ begin
       SectionCode.Add(Format('      Obj.%s:= QRYLoad.Fields[%d].%s ;', [CurField.GetCurrentFieldName, I, CurField.FIELD_AS_TYPE]));
     Inc(I);
   end; // for
+  for I:= ReadFrom to SectionCode.Count - 1 do
+    SectionCode[I]:= '  ' + SectionCode[I];
+  SectionCode.Add('      finally');
+  SectionCode.Add('        QRYLoad.Close;');
+  SectionCode.Add('      end;');
 end; // procedure
 
 procedure TOrmGenerator.GenerateSection9A(SectionCode: TStringList; const TableName0: string);  // dl:ok param-name-prefix@6d39 -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
@@ -3418,12 +3394,12 @@ begin
           if (CurField.FIELD_AS_TYPE.ToLower = 'asinteger') or (CurField.FIELD_AS_TYPE.ToLower = 'aslargeint') or (CurField.FIELD_AS_TYPE.ToLower = 'assmallint') then
           begin
             SectionCode.Add(Format('      if Obj.%s <= 0 then', [CurField.GetCurrentFieldName]));
-            SectionCode.Add(Format('        if STmp <> '''' then STmp := STmp + '', %s'' else STmp := ''%s'';', [CurField.GetCurrentFieldName, CurField.GetCurrentFieldName]));
+            SectionCode.Add(Format('        STmp := if STmp <> '''' then STmp + '', %s'' else ''%s'';', [CurField.GetCurrentFieldName, CurField.GetCurrentFieldName]));
           end
           else if (CurField.FIELD_AS_TYPE.ToLower = 'asstring') or (CurField.FIELD_AS_TYPE.ToLower = 'aswidestring') then
           begin
             SectionCode.Add(Format('      if Length(Trim(Obj.%s)) = 0 then', [CurField.GetCurrentFieldName]));
-            SectionCode.Add(Format('        if STmp <> '''' then STmp := STmp + '', %s'' else STmp := ''%s'';', [CurField.GetCurrentFieldName, CurField.GetCurrentFieldName]));
+            SectionCode.Add(Format('        STmp := if STmp <> '''' then STmp + '', %s'' else ''%s'';', [CurField.GetCurrentFieldName, CurField.GetCurrentFieldName]));
           end;
         end;
       end; // for
@@ -3611,10 +3587,8 @@ var
   I: Integer;
 begin
   for I:= Low(FParamNames) to High(FParamNames) do
-    if I >= FIRST_FIELD_NAME then
-      FParamNames[I]:= LEGACY_PARAM_NAMES[I]
-    else
-      FParamNames[I]:= if HasColumn(FRESH_PARAM_NAMES[I]) then LEGACY_PARAM_NAMES[I] else FRESH_PARAM_NAMES[I];
+    FParamNames[I]:= if (I >= FIRST_FIELD_NAME) or HasColumn(FRESH_PARAM_NAMES[I]) then LEGACY_PARAM_NAMES[I]
+      else FRESH_PARAM_NAMES[I];
 end;
 
 procedure TOrmGenerator.UseFreshFieldNames;
