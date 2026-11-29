@@ -2492,7 +2492,7 @@ begin
   pCode.Add('  end;');
 end;
 
-procedure TOrmGenerator.GenerateCLSectionLOAD(SectionCode: TStringList; const TableName0: string);  // dl:ok param-name-prefix@ceb4 -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
+procedure TOrmGenerator.GenerateCLSectionLOAD(SectionCode: TStringList; const TableName0: string);  // dl:ok param-name-prefix@ceb4 -- REVIEWED 2026-11-22 SLZ-S11: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
 begin
   EmitClientKeyChecks(SectionCode, TableName0.Replace('$', '_'), 'Load', 'Obj.');
 end; // procedure

@@ -258,7 +258,7 @@ begin
   finally
     GCliLock.Enter;
     try
-      if not GCliStopped then TThread.Queue(nil, Deliver);  // dl:ok queue-nil-in-package@2b10 -- withdrawn by StopAllCliRuns (RemoveQueuedEvents, under GCliLock) at unload; never queued after the stop (CliAsyncTests E3b, F2, F3)
+      if not GCliStopped then TThread.Queue(nil, Deliver);  // dl:ok queue-nil-in-package@2b10 -- REVIEWED 2026-11-29 RC-3: withdrawn by StopAllCliRuns (RemoveQueuedEvents, under GCliLock) at unload; never queued after the stop (CliAsyncTests E3b, F2, F3)
       InterlockedDecrement(GCliWorkers);
     finally
       GCliLock.Leave;

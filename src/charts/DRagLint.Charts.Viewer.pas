@@ -345,7 +345,7 @@ function SvgLinkNodes(const pSvg: string): TArray<TViewerNode>;
 /// <param name="pTargetKind">The index kind of the bundle's target; '' when the index has none.</param>
 /// <returns>pQuestion when both kinds are of one family (routine, type, data, unit); else the
 /// family's default (butterfly, class-diagram, who-writes, deps); '' for an unknown kind.</returns>
-function RecentreQuestion(const pKind, pQuestion, pTargetKind: string): string;  // dl:ok unused-public-symbol@ca0d -- REVIEWED G77-S1 2026-11-29: public for tests\charts\ChartsTests.Viewer (the test project is not in the CLI index)
+function RecentreQuestion(const pKind, pQuestion, pTargetKind: string): string;  // dl:ok unused-public-symbol@ca0d -- REVIEWED 2026-11-29 G77-S1: public for tests\charts\ChartsTests.Viewer (the test project is not in the CLI index)
 
 /// <summary>Fills QName, Kind and Question of every node from an index.</summary>
 /// <param name="pNodes">The nodes of SvgLinkNodes; changed in place.</param>
@@ -469,7 +469,7 @@ begin
         Continue;
       Q.ParamByName('p').AsWideString:= pNodes[I].FileName;
       Q.ParamByName('l').AsInteger:= pNodes[I].Line;
-      Q.Open;  // dl:ok query-in-loop@225d -- REVIEWED G77-S1 2026-11-29: one prepared lookup per chart link (a chart's click targets, tens to a few hundred); a set query would need a temp table of (file, line) pairs
+      Q.Open;  // dl:ok query-in-loop@225d -- REVIEWED 2026-11-29 G77-S1: one prepared lookup per chart link (a chart's click targets, tens to a few hundred); a set query would need a temp table of (file, line) pairs
       if not Q.Eof then
       begin
         pNodes[I].Kind:= Q.Fields[0].AsWideString;
