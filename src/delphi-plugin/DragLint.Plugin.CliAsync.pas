@@ -258,11 +258,13 @@ begin
   finally
     GCliLock.Enter;
     try
-      if not GCliStopped then TThread.Queue(nil, Deliver);  // dl:ok queue-nil-in-package@2b10 -- REVIEWED 2026-11-29 RC-3: withdrawn by StopAllCliRuns (RemoveQueuedEvents, under GCliLock) at unload; never queued after the stop (CliAsyncTests E3b, F2, F3)
-      InterlockedDecrement(GCliWorkers);
+      if not GCliStopped then TThread.Queue(nil, Deliver);  // dl:ok queue-nil-in-package@2b10 -- REVIEWED 2026-11-29 RC-3: withdrawn by StopAllCliRuns (RemoveQueuedEvents) at unload; never queued after the stop, which is set under GCliLock (CliAsyncTests E3b, F2, F3)
     finally
       GCliLock.Leave;
     end;
+    { REV-158: counted out only AFTER Leave. The finalization frees GCliLock once
+      GCliWorkers reads 0, so a worker it counts out must already be out of the lock. }
+    InterlockedDecrement(GCliWorkers);
   end;
 end;
 
