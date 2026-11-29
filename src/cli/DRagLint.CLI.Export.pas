@@ -175,7 +175,6 @@ var
   LastEnum: string     ;
 begin
   Doc:= TJSONArray.Create;
-  Cur := nil;
   Vals:= nil;
   LastEnum:= '';
   try
