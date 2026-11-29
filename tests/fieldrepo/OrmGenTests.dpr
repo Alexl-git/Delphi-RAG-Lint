@@ -541,8 +541,8 @@ begin
     pRepo.ExecSQL('DELETE FROM DL_FIELDS_INFO WHERE FIELD_NAME = ''ZADDED''');
     TFile.WriteAllText(TPath.Combine(vCode, 'uORDERS.PAS'), vText);
     { 1.55 UPDORM Q2: a hand-edited region (its body no longer matches its hash) is kept and named; asked or listed, it is overwritten }
-    Check('P21 control: the gen-orm unit carries hashed markers', vText.Contains('{$REGION ''DB-RAD 4 hash=') and vText.Contains('var LSource:= TmcORDERS(Source);'), Copy(vText, 1, 400));
-    TFile.WriteAllText(TPath.Combine(vCode, 'uORDERS.PAS'), vText.Replace('var LSource:= TmcORDERS(Source);', 'var LSource:= TmcORDERS(Source); // mine'));
+    Check('P21 control: the gen-orm unit carries hashed markers', vText.Contains('{$REGION ''DB-RAD 4 hash=') and vText.Contains('var LSource:= TmcORDERS(pSource);'), Copy(vText, 1, 400));
+    TFile.WriteAllText(TPath.Combine(vCode, 'uORDERS.PAS'), vText.Replace('var LSource:= TmcORDERS(pSource);', 'var LSource:= TmcORDERS(pSource); // mine'));
     vSkipped.Clear;
     vPlan := PlanUpdateOrm(pRepo, vCode, '', '', ['ORDERS'], vSkipped);
     Check('P21a a hand-edited region is kept, named REFUSED region 4, the unit still planned', (Length(vPlan) = 2) and (vSkipped.Count = 1) and
@@ -1157,6 +1157,29 @@ begin
 end;
 
 { <dir>\new = the units as generated; <dir>\old = the same units with the old 'with' headers }
+{ v158 ORMGEN S1: a unit as the generator wrote it before v2 -- the TableTools parameter names
+  (Obj / Source / Dest / IValue / ThreadStorage) -- with its region markers re-stamped, the form the
+  ORM3 units have; update-orm and upgrade-orm-headers keep those names }
+function WithLegacyNames(const pText: string): string;
+const
+  NAMES: array [0 .. 4] of array [0 .. 1] of string = (('pObj', 'Obj'), ('pSource', 'Source'), ('pDest', 'Dest'),
+    ('pValue', 'IValue'), ('pThreadStorage', 'ThreadStorage'));
+var
+  Lines: TStringList;
+  I: Integer;
+begin
+  Result := pText;
+  for I := Low(NAMES) to High(NAMES) do
+    Result := TRegEx.Replace(Result, '(?<![.\w])' + NAMES[I][0] + '\b', NAMES[I][1]);
+  Lines := TStringList.Create;
+  try
+    Lines.Text := Result;
+    Result := OrmPlanFile(TPath.Combine(GDir, 'no-such-unit.pas'), Lines).NewText;
+  finally
+    Lines.Free;
+  end;
+end;
+
 function RunEmitFixture(const pDir: string): Integer;
 const
   ORM_TABLES: array [0 .. 2] of string = ('ORMFIX', 'PLAINFIX', 'EMPTYFIX');
@@ -1171,6 +1194,7 @@ begin
   ForceDirectories(vOld);
   ForceDirectories(TPath.Combine(pDir, 'legacy'));
   ForceDirectories(TPath.Combine(pDir, 'upgraded'));
+  TDirectory.CreateDirectory(TPath.Combine(pDir, 'named'));
   GDir := pDir;
   vFile := TPath.Combine(pDir, 'fixture.dlrepo');
   if TFile.Exists(vFile) then
@@ -1186,7 +1210,9 @@ begin
   end;
   for vFile in TDirectory.GetFiles(vNew, '*.pas') do
   begin
-    vText := TFile.ReadAllText(vFile);
+    { named = the unit with the pre-v2 parameter names: what upgrade-orm-headers must give back }
+    vText := WithLegacyNames(TFile.ReadAllText(vFile));
+    TFile.WriteAllText(TPath.Combine(pDir, 'named\' + ExtractFileName(vFile)), vText, TEncoding.ASCII);
     vText := WithOldHeaders(vText, TPath.GetFileNameWithoutExtension(vFile).Substring(1));
     TFile.WriteAllText(TPath.Combine(vOld, ExtractFileName(vFile)), vText, TEncoding.ASCII);
     { legacy = old headers + AssignI, then update-orm over it: regions regenerate under the old headers }
@@ -1200,7 +1226,7 @@ begin
       ApplyOrmChanges(PlanUpdateOrm(vConn, TPath.Combine(pDir, 'legacy'), '', '', [ORM_TABLES[0], ORM_TABLES[1], ORM_TABLES[2]], vSkipped), False);
       if vSkipped.Count > 0 then
         Writeln('LEGACY SKIPPED ', vSkipped.Text);
-      { upgraded = legacy + repo upgrade-orm-headers: must equal the units as generated, byte for byte }
+      { upgraded = legacy + repo upgrade-orm-headers: must equal named\ (the units as generated, pre-v2 names), byte for byte }
       for vFile in TDirectory.GetFiles(TPath.Combine(pDir, 'legacy'), '*.pas') do
         TFile.Copy(vFile, TPath.Combine(pDir, 'upgraded\' + ExtractFileName(vFile)), True);
       vSkipped.Clear;
@@ -1215,6 +1241,66 @@ begin
   end;
   Writeln('EMITTED ', Length(TDirectory.GetFiles(vNew, '*.pas')));
   Result := 0;
+end;
+
+{ v158 ORMGEN S1 (docs\superpowers\specs\2026-11-29-ormgen-v2-lint-clean-design.md): fresh units use
+  pName parameters and carry no inline-unit dl:ok marker; update-orm writes the parameter name the
+  unit's own header declares (the legacy name when there is no header), so old units still compile. }
+function NamesWord(const pText, pName: string): Boolean;
+begin
+  Result := TRegEx.IsMatch(pText, '(?<![.\w])' + pName + '\b');
+end;
+
+procedure TestV2Names(pRepo: TFDConnection);
+var
+  Gen: TOrmGenerator;
+  IntfLines, PasLines: TStringList;
+  UnitText: string;
+  RegionCount: Integer;
+begin
+  Gen := TOrmGenerator.Create(pRepo);
+  IntfLines := TStringList.Create;
+  PasLines := TStringList.Create;
+  try
+    Gen.GuidProvider := FixedGuid;
+    Gen.GenerateNewTableObject('ORDERS', IntfLines, PasLines);
+    UnitText := PasLines.Text;
+    Check('N1 fresh u unit: AssignTo(pDest) / Assign(pSource), region 6 casts pDest',
+      UnitText.Contains('procedure AssignTo(pDest: TPersistent); override;') and
+      UnitText.Contains('procedure TmcORDERS.Assign(pSource: TPersistent);') and
+      UnitText.Contains('var LDest:= TmcORDERS(pDest);') and not NamesWord(UnitText, 'Dest') and not NamesWord(UnitText, 'Source'), UnitText);
+    Check('N2 fresh i unit: Assign(const pValue)', IntfLines.Text.Contains('procedure Assign(const pValue: ImcORDERS);') and
+      not NamesWord(IntfLines.Text, 'IValue'), IntfLines.Text);
+    PasLines.Clear;
+    Gen.GenerateNewServerObject('ORDERS', PasLines);
+    UnitText := PasLines.Text;
+    Check('N3 fresh _SERVER: pThreadStorage / pObj, no Obj left',
+      UnitText.Contains('constructor Create(const pThreadStorage: IThreadStorage;') and
+      UnitText.Contains('function Load(const pObj: ImcORDERS): boolean;') and not NamesWord(UnitText, 'Obj'), UnitText);
+    Check('N4 fresh _SERVER: no inline-unit review marker in the uses list', not UnitText.Contains('dl:ok unused-unit-in-uses'), UnitText);
+    PasLines.Clear;
+    Gen.GenerateNewClientObject('ORDERS', PasLines);
+    Check('N5 fresh _CLIENT: pObj, no Obj left', PasLines.Text.Contains('function Load(const pObj: ImcORDERS): Boolean;') and
+      not NamesWord(PasLines.Text, 'Obj'), PasLines.Text);
+    UnitText := Gen.UpdateRegions('procedure TmcORDERS.AssignTo(Dest: TPersistent);'#13#10 + Region('6', ''), 'ORDERS', False, RegionCount);
+    Check('N6 update-orm, legacy header: region 6 keeps Dest', RegionBody(UnitText, '6').Contains('TmcORDERS(Dest);'), UnitText);
+    UnitText := Gen.UpdateRegions('procedure TmcORDERS.AssignTo(pDest: TPersistent);'#13#10 + Region('6', ''), 'ORDERS', False, RegionCount);
+    Check('N7 update-orm, v2 header: region 6 casts pDest', RegionBody(UnitText, '6').Contains('TmcORDERS(pDest);'), UnitText);
+    UnitText := Gen.UpdateRegions(Region('6', ''), 'ORDERS', False, RegionCount);
+    Check('N8 update-orm, no header: the legacy name', RegionBody(UnitText, '6').Contains('TmcORDERS(Dest);'), UnitText);
+    UnitText := Gen.UpdateRegions('function TDataService_ORDERS_SERVER.Save(const pObj: ImcORDERS): boolean;'#13#10 + Region('9', ''),
+      'ORDERS', False, RegionCount);
+    Check('N9 update-orm, v2 _SERVER header: region 9 uses pObj', RegionBody(UnitText, '9').Contains('pObj.ID') and
+      not NamesWord(RegionBody(UnitText, '9'), 'Obj'), UnitText);
+    UnitText := Gen.UpdateRegions('function TDataService_ORDERS_SERVER.Save(const Obj: ImcORDERS): boolean;'#13#10 + Region('9', ''),
+      'ORDERS', False, RegionCount);
+    Check('N10 update-orm, legacy _SERVER header: region 9 keeps Obj', RegionBody(UnitText, '9').Contains('Obj.ID') and
+      not RegionBody(UnitText, '9').Contains('pObj'), UnitText);
+  finally
+    PasLines.Free;
+    IntfLines.Free;
+    Gen.Free;
+  end;
 end;
 
 var
@@ -1235,6 +1321,7 @@ begin
     vRepo := NewFixtureRepo;
     try
       TestLoadAndSections(vRepo);
+      TestV2Names(vRepo);
       TestBytesOutsideRegions(vRepo);
       TestHeaderUpgrade(vRepo, TPath.Combine(GDir, 'fixture.dlrepo'));
       TestAssignUpgrade(TPath.Combine(GDir, 'fixture.dlrepo'));

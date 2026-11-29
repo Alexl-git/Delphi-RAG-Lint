@@ -195,6 +195,15 @@ type
     FOverwriteEdited: TArray<string>;
     FKeptEdited: TArray<string>;
     FChangedRegions: TArray<string>;
+    { v158 ORMGEN S1: the names the text gets for the template parameters Obj / Source / Dest
+      (index = TOrmParam); see SetParamNames and ApplyParamNames }
+    FParamNames: array [0 .. 2] of string;
+    { the v2 names for a fresh unit; the legacy name where a column of the v2 name would be hidden }
+    procedure UseFreshParamNames;
+    { the names the unit's own method headers declare, the legacy name where the text has none }
+    procedure UseParamNamesOf(const pText: string);
+    { renames the legacy template parameter names in pCode to FParamNames, whole words only }
+    procedure ApplyParamNames(pCode: TStrings);
     /// <returns><!-- drag-lint:auto -->TGUID -- Observed: FGuidProvider().</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
@@ -724,9 +733,8 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.FieldRepo.DataServiceGen.PlanGenDataService (DRagLint.FieldRepo.DataServiceGen.pas)</para>
-    /// <para>Calls: DRagLint.FieldRepo.OrmGen.AddInlineUnit, DRagLint.FieldRepo.OrmGen.AddUsesClause, DRagLint.FieldRepo.OrmGen.HasEnum, DRagLint.FieldRepo.OrmGen.HasVarType, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection8, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection8A, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection9, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection9A, DRagLint.FieldRepo.OrmGen.TOrmGenerator.LoadTable, Format</para>
+    /// <para>Calls: DRagLint.FieldRepo.OrmGen.AddUsesClause, DRagLint.FieldRepo.OrmGen.HasEnum, DRagLint.FieldRepo.OrmGen.HasVarType, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection8, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection8A, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection9, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateSection9A, DRagLint.FieldRepo.OrmGen.TOrmGenerator.LoadTable, Format</para>
     /// <para>Reads: FGenName, FFieldList, FKeyFields</para>
-    /// <seealso cref="DRagLint.FieldRepo.OrmGen.AddInlineUnit"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.AddUsesClause"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.HasEnum"/>
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.HasVarType"/>
@@ -1258,13 +1266,6 @@ begin
       Exit(True);
 end;
 
-{ A unit the text uses only through inline functions: the compiler wants it (H2443) while the
-  unused-unit-in-uses rule sees no reference, so the generated line carries a review marker. }
-procedure AddInlineUnit(pUnits: TStrings; const pUnit, pMarkerHash, pInlined: string);
-begin
-  pUnits.Add(pUnit + ',' + Format('  // dl:ok unused-unit-in-uses@%s -- inline %s (H2443)', [pMarkerHash, pInlined]));
-end;
-
 { 'uses' and one unit per line; nothing for an empty list }
 procedure AddUsesClause(pOut: TStringList; pUnits: TStrings);
 var
@@ -1542,6 +1543,7 @@ var
 begin
   TableId:= TableName0.Replace('$', '_');
   LoadTable(TableName0);
+  UseFreshParamNames;
   GenName:= FGenName;
 
   SectionCode:= TStringList.Create;
@@ -1578,7 +1580,7 @@ begin
     PasObject.Add('	 public                            '                                                  );
     PasObject.Add('		destructor Destroy; override;    '                                                   );
     PasObject.Add('		[InjectAttribute]                                  '                  );
-    PasObject.Add('		constructor Create(const ThreadStorage: IThreadStorage; const ALog: IABZLoggingSys);');
+    PasObject.Add('		constructor Create(const pThreadStorage: IThreadStorage; const ALog: IABZLoggingSys);');
     PasObject.Add('    // IDataService (Base / Threading)                                '                );
     PasObject.Add('		function GetThreadStorage: IThreadStorage;                        '                  );
     PasObject.Add('		procedure SetThreadStorage(const Value: IThreadStorage);          '                  );
@@ -1595,17 +1597,17 @@ begin
     PasObject.Add('implementation           '                                                             );
     PasObject.Add('                         '                                                             );
     Units.Clear;
-    if HasVarType(FFieldList, 'TStringList') then { TStrings.Text }
-      Units.Add('System.Classes')
-    else
-      AddInlineUnit(Units, 'System.Classes', '2465', 'TFDParams.GetItem');
+    { v158 ORMGEN S1: System.Classes (TStrings.Text, the inline TFDParams.GetItem), Data.SqlTimSt and
+      Data.FmtBcd (inline TFDParam setters) without a review marker: with the library the
+      unused-unit-in-uses rule counts an inline-only use, so a marker was reported unused }
+    Units.Add('System.Classes');
     Units.Add('System.SysUtils');
     if HasVarType(FFieldList, STPicture) then { TBlobField }
       Units.Add('Data.DB');
     if HasVarType(FFieldList, 'TSQLTimeStamp') then
-      AddInlineUnit(Units, 'Data.SqlTimSt', '2bcd', 'TFDParam.SetAsSQLTimeStamp');
+      Units.Add('Data.SqlTimSt');
     if HasVarType(FFieldList, 'TBcd') then
-      AddInlineUnit(Units, 'Data.FmtBcd', '3265', 'TFDParam.SetAsFMTBCD');
+      Units.Add('Data.FmtBcd');
     Units.Add('FireDAC.DatS');
     Units.Add('FireDAC.Stan.Error');
     Units.Add('FireDAC.Stan.Param');
@@ -1616,10 +1618,10 @@ begin
     Units.Add('MStreams');
     AddUsesClause(PasObject, Units);
     PasObject  .Add('                         '    );
-    PasObject.Add(Format('constructor TDataService_%s_SERVER.Create(const ThreadStorage: IThreadStorage; const ALog: IABZLoggingSys); // 1', [TableId]));
+    PasObject.Add(Format('constructor TDataService_%s_SERVER.Create(const pThreadStorage: IThreadStorage; const ALog: IABZLoggingSys); // 1', [TableId]));
     PasObject.Add('begin                             ');
     PasObject.Add('  inherited Create;               ');
-    PasObject.Add('  FThreadStorage:= ThreadStorage; ');
+    PasObject.Add('  FThreadStorage:= pThreadStorage;');
     PasObject.Add('  FLog          := ALog;          ');
     PasObject.Add('  FQueriesPrepared:= False;       ');
     PasObject.Add(Format('  fTableName    := ''%s''; //// ', [TableName0]));
@@ -1893,6 +1895,7 @@ begin
     PasObject.Add('end;                                                                                                             ');
     PasObject.Add('                                                                                                                 ');
     PasObject.Add('end.                                                                                                             ');
+    ApplyParamNames(PasObject);
   finally
     Units.Free;
     SectionCode.Free;
@@ -1908,6 +1911,7 @@ var
 begin
   TableId:= TableName0.Replace('$', '_');
   LoadTable(TableName0);
+  UseFreshParamNames;
 
   SectionCode:= TStringList.Create;
   Units:= TStringList.Create;
@@ -1931,7 +1935,7 @@ begin
       InterfaceObject.Add('    function GetCurrentFieldName: string;');
       InterfaceObject.Add(Format('    function Setup(const ATable, AField: string): Imc%s;', [TableId]));
     end;
-    InterfaceObject.Add(Format('    procedure Assign(const IValue: Imc%s);', [TableId]));
+    InterfaceObject.Add(Format('    procedure Assign(const pValue: Imc%s);', [TableId]));
 
     PasObject.Add(Format('unit %s%s;', [ORM_PAS_PREFIX, TableId]));
     PasObject.Add('                     	'    );
@@ -2171,6 +2175,7 @@ begin
       PasObject.Add('                                                                                                ');
     end;
     PasObject.Add('end.                     ');
+    ApplyParamNames(PasObject);
   finally
     Units.Free;
     SectionCode.Free;
@@ -2591,6 +2596,7 @@ var
 begin
   TableId:= TableName0.Replace('$', '_');
   LoadTable(TableName0);
+  UseFreshParamNames;
   HasGenerator:= FHasGenerator;
   GenName:= FGenName;
 
@@ -2985,6 +2991,7 @@ begin
     PasObject.Add('end;');
     PasObject.Add(''    );
     PasObject.Add('end.');
+    ApplyParamNames(PasObject);
   finally
     Units.Free;
     SectionCode.Free;
@@ -3580,6 +3587,46 @@ begin
   Result:= Length(OldL) + Length(NewL) - 2 * Prev[Length(NewL)];
 end;
 
+const
+  { v158 ORMGEN S1: the template parameter names the region generators write (TableTools), the v2
+    names of a fresh unit, and the method headers update-orm reads the unit's own name from }
+  LEGACY_PARAM_NAMES: array [0 .. 2] of string = ('Obj', 'Source', 'Dest');
+  FRESH_PARAM_NAMES: array [0 .. 2] of string = ('pObj', 'pSource', 'pDest');
+  PARAM_HEADER_PATTERNS: array [0 .. 2] of string = (
+    '(?i)\bTDataService_\w+\.\w+\(\s*const\s+(\w+)\s*:\s*Imc\w+\s*\)',
+    '(?i)\bTmc\w+\.Assign\(\s*(\w+)\s*:\s*TPersistent\s*\)',
+    '(?i)\bTmc\w+\.AssignTo\(\s*(\w+)\s*:\s*TPersistent\s*\)');
+
+procedure TOrmGenerator.UseFreshParamNames;
+var
+  I: Integer;
+begin
+  for I:= Low(FParamNames) to High(FParamNames) do
+    FParamNames[I]:= if HasColumn(FRESH_PARAM_NAMES[I]) then LEGACY_PARAM_NAMES[I] else FRESH_PARAM_NAMES[I];
+end;
+
+procedure TOrmGenerator.UseParamNamesOf(const pText: string);
+var
+  I: Integer;
+  M: TMatch;
+begin
+  for I:= Low(FParamNames) to High(FParamNames) do
+  begin
+    M:= TRegEx.Match(pText, PARAM_HEADER_PATTERNS[I]);
+    FParamNames[I]:= if M.Success then M.Groups[1].Value else LEGACY_PARAM_NAMES[I];
+  end;
+end;
+
+procedure TOrmGenerator.ApplyParamNames(pCode: TStrings);
+var
+  I, L: Integer;
+begin
+  for I:= Low(FParamNames) to High(FParamNames) do
+    if (FParamNames[I] <> '') and (FParamNames[I] <> LEGACY_PARAM_NAMES[I]) then
+      for L:= 0 to pCode.Count - 1 do
+        pCode[L]:= TRegEx.Replace(pCode[L], '(?<![.\w])' + LEGACY_PARAM_NAMES[I] + '\b', FParamNames[I]);
+end;
+
 function TOrmGenerator.UpdateRegions(const pText, pTableName: string; pIsInterface: Boolean;
   out pRegionCount: Integer): string;
 var
@@ -3593,6 +3640,7 @@ begin
   pRegionCount:= 0;
   if FLoadedTable <> pTableName then
     LoadTable(pTableName);
+  UseParamNamesOf(pText);
   FKeptEdited:= nil;
   FChangedRegions:= nil;
   Regions:= TrustedRegions(pText);
@@ -3611,6 +3659,7 @@ begin
       end;
       Code.Clear;
       GenerateRegion(Region.Id, pIsInterface, Code);
+      ApplyParamNames(Code);
       Body:= OrmJoinLines(Code);
       OldBody:= Copy(pText, Region.Body.First, Region.Body.Last - Region.Body.First);
       { 1.55 R-155-ORMWS: a body that differs only in whitespace is the generated one: kept byte for byte, not listed }
