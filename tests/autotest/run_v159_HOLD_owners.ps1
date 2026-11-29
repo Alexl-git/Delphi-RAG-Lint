@@ -54,7 +54,7 @@ try {
   function Status {
     $r = Run @('ide-release', '--status', '--json')
     if ($r.Code -ne 0) { return $null }
-    try { return ($r.Out | ConvertFrom-Json) } catch { return $null }
+    try { return ($r.Out | ConvertFrom-Json | ForEach-Object { $_ }) } catch { return $null }
   }
   function Owners($s) { if ($s -and $s.holds) { @($s.holds | ForEach-Object { $_.owner }) } else { @() } }
   function Clear-Holds {

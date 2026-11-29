@@ -191,7 +191,17 @@ try {
   } else { Write-Host '  [SKIP] D: no -BigDb: largest-chart load / frame timing' -ForegroundColor Yellow }
 } finally {
   Get-Process WebViewDriver -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$work*" } | Stop-Process -Force
-  if (Test-Path $work) { try { [IO.Directory]::Delete($work, $true) } catch { Write-Host "  note: work folder left: $work" } }
+  # v159 INT-FIN: the WebView2 browser processes (msedgewebview2.exe) outlive the driver and keep writing
+  # the user-data folder ($work\udf-<case>) for a moment after it quits -- a delete raced them and the
+  # battery's TEMP GROWTH GUARD found draglint_viewer_drv_<guid>\udf-F left behind. Stop the ones whose
+  # --user-data-dir is under $work, then delete with a bounded retry.
+  $wv = @(Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe'" -ErrorAction SilentlyContinue |
+    Where-Object { $_.CommandLine -and $_.CommandLine.Contains($work) })
+  foreach ($q in $wv) { try { Stop-Process -Id $q.ProcessId -Force -ErrorAction Stop } catch { } }
+  for ($try = 1; ($try -le 10) -and (Test-Path $work); $try++) {
+    try { [IO.Directory]::Delete($work, $true) } catch { Start-Sleep -Milliseconds 500 }
+  }
+  if (Test-Path $work) { Write-Host "  note: work folder left: $work" }
 }
 if ($script:Failed) { Write-Host 'FAIL run_v158_viewer_driver' -ForegroundColor Red; exit 1 }
 Write-Host 'PASS run_v158_viewer_driver' -ForegroundColor Green
