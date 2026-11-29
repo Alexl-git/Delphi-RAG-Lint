@@ -78,10 +78,14 @@ function Initialize-EngineCompanions {
 #>
 function Initialize-DeployedEngineStage {
   [CmdletBinding()]
-  param([string] $Repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path)
+  param([string] $Repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path, [switch] $KeepDeployedExe)
   $dst = Join-Path $Repo 'third_party\dll-win64'
   $built = Join-Path $Repo 'src\cli\Win64\Debug'
-  if (Test-Path -LiteralPath (Join-Path $dst 'drag-lint.exe')) { return $false }
+  # LENG v158: in a git WORKTREE (.git is a FILE) the dll-win64 is this tree's own, so a stale staged exe is refreshed from the
+  # build; in the main checkout (.git is a directory) it is the deployed artefact and is never touched. -KeepDeployedExe = old behaviour.
+  $isWorktree = Test-Path -LiteralPath (Join-Path $Repo '.git') -PathType Leaf
+  $stale = $isWorktree -and -not $KeepDeployedExe -and (Test-Path -LiteralPath (Join-Path $built 'drag-lint.exe')) -and (Test-Path -LiteralPath (Join-Path $dst 'drag-lint.exe')) -and ((Get-Item -LiteralPath (Join-Path $built 'drag-lint.exe')).LastWriteTimeUtc -gt (Get-Item -LiteralPath (Join-Path $dst 'drag-lint.exe')).LastWriteTimeUtc)
+  if ((Test-Path -LiteralPath (Join-Path $dst 'drag-lint.exe')) -and -not $stale) { return $false }
   if (-not (Test-Path -LiteralPath (Join-Path $built 'drag-lint.exe'))) { return $false }
   [void](New-Item -ItemType Directory -Force -Path $dst)
   foreach ($f in (Get-ChildItem -LiteralPath $built -File | Where-Object { $_.Extension -in '.exe', '.dll' -or $_.Name -in 'casts.castlib', 'drag-lint.json' })) {
@@ -92,3 +96,78 @@ function Initialize-DeployedEngineStage {
   }
   return $true
 }
+
+<#
+  Set-NoErrorPopup -- LENG v158. Put THIS process (and every child it launches) into
+  no-hard-error-popup mode: SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX | SEM_NOOPENFILEERRORBOX.
+  An engine copy that lost a companion DLL then dies with exit code 0xC0000135 instead of a
+  modal "drag-lint.exe - System Error" box that stalls an unattended battery for hours.
+  Idempotent; returns the resulting error mode.
+#>
+function Set-NoErrorPopup {
+  [CmdletBinding()] param()
+  if (-not ('DlErrMode.Native' -as [type])) {
+    Add-Type -Namespace DlErrMode -Name Native -MemberDefinition @"
+[System.Runtime.InteropServices.DllImport("kernel32.dll")] public static extern uint SetErrorMode(uint uMode);
+"@
+  }
+  $want = [uint32]0x8007   # FAILCRITICALERRORS 1 | NOGPFAULTERRORBOX 2 | NOALIGNMENTFAULTEXCEPT 4 | NOOPENFILEERRORBOX 0x8000
+  $old = [DlErrMode.Native]::SetErrorMode($want)
+  [void][DlErrMode.Native]::SetErrorMode([uint32]($old -bor $want))
+  return [uint32]($old -bor $want)
+}
+
+<#
+  Test-EngineCompanions -Exe <path>   (LENG v158)
+    An engine copy is only runnable with sqlite3.dll and at least one tree-sitter*.dll beside it.
+    Returns [pscustomobject] Ok / Missing (names) / Message. Never throws, never launches the exe.
+#>
+function Test-EngineCompanions {
+  [CmdletBinding()] param([Parameter(Mandatory)][string] $Exe)
+  $missing = New-Object System.Collections.Generic.List[string]
+  if (-not (Test-Path -LiteralPath $Exe -PathType Leaf)) {
+    $missing.Add('the exe itself')
+    return [pscustomobject]@{ Ok = $false; Missing = $missing.ToArray(); Message = "engine exe not found: $Exe" }
+  }
+  $dir = Split-Path -Parent (Resolve-Path -LiteralPath $Exe).Path
+  if (@(Get-ChildItem -LiteralPath $dir -Filter 'tree-sitter*.dll' -File -ErrorAction SilentlyContinue).Count -eq 0) { $missing.Add('tree-sitter*.dll') }
+  if (-not (Test-Path -LiteralPath (Join-Path $dir 'sqlite3.dll'))) { $missing.Add('sqlite3.dll') }
+  if ($missing.Count -gt 0) {
+    return [pscustomobject]@{ Ok = $false; Missing = $missing.ToArray(); Message = ("engine copy {0} has no companion DLLs beside it: {1}. Copy the WHOLE engine folder (Copy-EngineFolder), not drag-lint.exe alone." -f $Exe, ($missing -join ', ')) }
+  }
+  return [pscustomobject]@{ Ok = $true; Missing = @(); Message = 'ok' }
+}
+
+<#
+  Assert-EngineCompanions -Exe <path> [-ExitCode 2]   (LENG v158)
+    Fails LOUD before an engine copy is launched: prints the message and `exit`s the calling script
+    with a non-zero code when a companion DLL is missing. Also switches on no-popup mode, so a DLL
+    that disappears later is an exit code, not a dialog.
+#>
+function Assert-EngineCompanions {
+  [CmdletBinding()] param([Parameter(Mandatory)][string] $Exe, [int] $ExitCode = 2)
+  [void](Set-NoErrorPopup)
+  $r = Test-EngineCompanions -Exe $Exe
+  if (-not $r.Ok) { Write-Host ("ENGINE COMPANIONS MISSING: " + $r.Message) -ForegroundColor Red; exit $ExitCode }
+}
+
+<#
+  Copy-EngineFolder -Source <engine dir> -Dest <dir>   (LENG v158)
+    Copies the WHOLE engine folder -- exe, every DLL, tool exes, casts.castlib, drag-lint.json and
+    rules\ -- so a lane / battery copy is never exe-alone. Skips *.bak*, logs and IDE package files.
+    Returns the path of <Dest>\drag-lint.exe.
+#>
+function Copy-EngineFolder {
+  [CmdletBinding()] param([Parameter(Mandatory)][string] $Source, [Parameter(Mandatory)][string] $Dest)
+  [void](New-Item -ItemType Directory -Force -Path $Dest)
+  foreach ($f in (Get-ChildItem -LiteralPath $Source -File | Where-Object { $_.Name -notmatch '\.bak|\.log$|\.bpl$|\.dcp$|\.rsm$|\.txt$' })) {
+    Copy-Item -LiteralPath $f.FullName -Destination (Join-Path $Dest $f.Name) -Force
+  }
+  if (Test-Path -LiteralPath (Join-Path $Source 'rules')) {
+    Copy-Item -LiteralPath (Join-Path $Source 'rules') -Destination $Dest -Recurse -Force
+  }
+  return (Join-Path $Dest 'drag-lint.exe')
+}
+
+# LENG v158: dot-sourcing this helper switches on no-popup mode.
+[void](Set-NoErrorPopup)

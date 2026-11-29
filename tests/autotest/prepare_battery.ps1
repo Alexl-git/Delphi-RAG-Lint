@@ -33,6 +33,9 @@ param(
   [string]$Exe = '',
   [switch]$Force,
   [switch]$SkipSelfIndex,
+  # LENG v158: by default a worktree's staged third_party\dll-win64 exe is refreshed from THIS tree's build;
+  # -KeepDeployedExe keeps the old behaviour (an existing staged exe is never replaced).
+  [switch]$KeepDeployedExe,
   # -Only calls,stub : build just those prerequisites (a standalone guard runner needs two, not the
   # doctest/plugin/self-index set). Implies -SkipSelfIndex.
   [ValidateSet('calls','stub','switch')][string[]]$Only
@@ -50,8 +53,10 @@ $script:missing = New-Object System.Collections.Generic.List[string]
 # The engine must be runnable (sqlite3/tree-sitter beside it) before any step below indexes with it.
 . (Join-Path $PSScriptRoot 'lib\EngineCompanions.ps1')
 [void](Initialize-EngineCompanions -Exe $Exe)
+# LENG v158: no modal error dialogs, and fail loud when a companion DLL is missing beside the engine.
+if (Test-Path -LiteralPath $Exe) { Assert-EngineCompanions -Exe $Exe } else { [void](Set-NoErrorPopup) }
 # a worktree has no deployed engine: stage this trees own build into its third_party\dll-win64 so default-Exe guards run (GD 148)
-[void](Initialize-DeployedEngineStage -Repo $root)
+[void](Initialize-DeployedEngineStage -Repo $root -KeepDeployedExe:$KeepDeployedExe)
 
 function Say([string]$m) { Write-Host "[prepare_battery] $m" }
 

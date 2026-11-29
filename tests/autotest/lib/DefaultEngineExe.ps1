@@ -13,3 +13,6 @@ $common = & { $ErrorActionPreference = 'Continue'; & git -C $root rev-parse --pa
 if ($common) { $cand += (Join-Path (Split-Path -Parent $common) 'third_party\dll-win64\drag-lint.exe') }
 foreach ($c in $cand) { if (Test-Path -LiteralPath $c) { $c; return } }
 $debug
+
+# LENG v158: every engine launched from a guard that dot-sources this helper runs in no-hard-error-popup mode (a missing DLL = exit code, not a dialog).
+$dlEc = Join-Path $PSScriptRoot 'EngineCompanions.ps1'; if (Test-Path -LiteralPath $dlEc) { . $dlEc; [void](Set-NoErrorPopup) }
