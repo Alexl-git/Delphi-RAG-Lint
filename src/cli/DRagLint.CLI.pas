@@ -1344,6 +1344,7 @@ begin
     else if (A = '--seconds') and (i < ParamCount) then begin Inc(i); Result.HoldSeconds:= StrToIntDef(ParamStr(i), 0); end
     else if A = '--resume' then Result.Resume:= True
     else if A = '--status' then Result.StatusOnly:= True
+    else if (A = '--owner') and (i < ParamCount) then begin Inc(i); Result.HoldOwner:= ParamStr(i); end
     else if (A = '--wait') and (i < ParamCount) then begin Inc(i); Result.WaitSeconds:= StrToIntDef(ParamStr(i), 0); end
     else if (A = '--stall-exit-min') and (i < ParamCount) then
     begin

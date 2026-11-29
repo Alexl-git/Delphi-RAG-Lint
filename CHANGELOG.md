@@ -3,6 +3,10 @@
 All notable changes to Delphi-RAG-Lint. This project is **alpha -- expect
 breaking changes** until v2.0.
 
+## v1.59.0-alpha -- unreleased
+
+- ENGINE (HOLD): per-owner engine holds (REV-158 nits 2-4). `ide-release --owner NAME` writes that owner's hold (`%LOCALAPPDATA%\drag-lint\engine-hold.d\<NAME>`) and `--resume --owner NAME` ends only it, so a build and a re-parse no longer release each other's hold; a bare `--resume` ends only the unowned hold, `--resume --all` ends every hold, `--status --json` lists them under `holds`. Backward compatible: the bare `engine-hold` file still carries the longest live deadline, so a 1.58 plugin / VS Code extension sees every hold, and a hold a 1.58 engine wrote is adopted as `unowned` instead of being dropped. `build\stage-engine.ps1` holds as `stage-engine-<pid>` and resumes only that hold, and only when it wrote one (a non-PE or pre-1.59 fresh exe: nothing resumed); `tools\reparse-fresh-move.ps1` holds as `reparse-fresh-<pid>`. Behaviour test `tests\autotest\run_v159_HOLD_owners.ps1` drives the real recovery path (positive control: the stager with its resume call deleted leaves a hold).
+
 ## v1.58.0-alpha -- 2026-11-29
 
 - ENGINE (LENG): engine copies are whole-folder copies with a companion-DLL check (`Assert-EngineCompanions`), no Windows error popups in the test helpers, the battery stages the exe built in the worktree, and `stage-engine` refreshes `drag-lint-config.exe` from its build folder. New guard `run_engine_companion_dlls_guard.ps1`.

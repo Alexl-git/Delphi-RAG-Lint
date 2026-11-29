@@ -56,6 +56,47 @@ const
   /// be able to silence the IDE for a week.</summary>
   ENGINE_HOLD_MAX_SECONDS = 3600;
 
+  /// <summary>The owner a hold written without an owner belongs to: a bare
+  /// `ide-release --seconds N`, or a hold a 1.58 engine wrote.</summary>
+  ENGINE_HOLD_UNOWNED = 'unowned';
+
+type
+  /// <summary>One live hold and who wrote it, as EngineHoldEntries reports it.</summary>
+  TEngineHoldEntry = record
+    /// <summary>The owner name (ENGINE_HOLD_UNOWNED for a hold nobody named).</summary>
+    Owner      : string ;
+    /// <summary>Whole seconds this owner's hold has left; always &gt; 0.</summary>
+    SecondsLeft: Integer;
+  end;
+
+{ ---------------------------------------------------------------------------
+  PER-OWNER HOLDS (v159 HOLD, REV-158 nit 2)
+
+  Up to 1.58 the hold was ONE un-owned sentinel, so any `--resume` cleared
+  everybody's hold: a re-parse's `finally --resume` lifted the hold the owner
+  set by hand, and a stage-engine recovery lifted the re-parse's.
+
+  Now each holder names itself (`ide-release --owner X`) and gets its own file,
+  %LOCALAPPDATA%\drag-lint\engine-hold.d\<owner>, one UTC epoch deadline. A
+  resume names its owner too and removes only that file.
+
+  The bare engine-hold file is KEPT, and it is still the only thing a reader
+  looks at (EngineIsHeld, the VS Code extension, a 1.58 plugin still loaded in
+  an IDE): after every change it is rewritten to the LONGEST live owned
+  deadline, or deleted when none is left. Readers did not change at all.
+
+  A 1.58 WRITER only touches the bare file. A writer here first compares the
+  bare file with the longest owned deadline: when they differ, somebody wrote
+  the bare file without an owner, and that deadline is adopted as the
+  ENGINE_HOLD_UNOWNED hold before anything else changes -- so a 1.58 hold
+  survives an owned resume instead of being overwritten by it.
+
+  Changes run under %LOCALAPPDATA%\drag-lint\engine-hold.lock (exclusive open,
+  short retry). A writer that cannot get the lock in time goes ahead without
+  it: the worst a race costs is a hold that ends at its deadline instead of at
+  its resume, which is the fail-open direction.
+  --------------------------------------------------------------------------- }
+
 /// <summary>Absolute path of the sentinel file the hold is expressed in.</summary>
 /// <returns><c>%LOCALAPPDATA%\drag-lint\engine-hold</c>. Per-user on purpose:
 /// the IDE and the build run as the same user, and a machine-wide file would
@@ -85,11 +126,16 @@ function EngineHoldFilePath: string;
 /// ENGINE_HOLD_DEFAULT_SECONDS.</param>
 /// <param name="AError">Set to the failure reason when the result is False;
 /// set to '' otherwise.</param>
-/// <returns>True when the sentinel was written.</returns>
+/// <param name="AOwner">Who holds: 1-64 characters of A-Z a-z 0-9 . _ - (not starting with a dot).
+/// '' means ENGINE_HOLD_UNOWNED, the 1.58 behaviour. Writing again under the
+/// same owner replaces that owner's deadline; other owners are untouched.</param>
+/// <returns>True when the sentinel was written; False (AError set) when it
+/// could not be, or AOwner is not a valid owner name.</returns>
 /// <remarks>
 /// Writing the sentinel does NOT itself stop anything -- the plugin
 /// observes it on its status timer. A caller that needs the lock gone must
-/// still wait for it.
+/// still wait for it. The bare sentinel then carries the longest live deadline
+/// of every owner (see PER-OWNER HOLDS above).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Shutdown.DoIdeRelease (DRagLint.CLI.Shutdown.pas)</para>
 /// <para>Calls: DRagLint.Core.EngineHold.EngineHoldDir, DRagLint.Core.EngineHold.EngineHoldFilePath, DRagLint.Core.EngineHold.NowEpochUtc, IntToStr</para>
@@ -102,12 +148,18 @@ function EngineHoldFilePath: string;
 /// <seealso cref="DRagLint.Core.EngineHold.NowEpochUtc"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function HoldEngine(ASeconds: Integer; out AError: string): Boolean;
+function HoldEngine(ASeconds: Integer; out AError: string; const AOwner: string = ''): Boolean;
 
-/// <summary>Ends any hold immediately, so the plugin may respawn its engine.</summary>
+/// <summary>Ends ONE owner's hold immediately (or every hold, with AAll).
+/// The plugin may respawn its engine once no owner holds any more.</summary>
 /// <param name="AError">Set to the failure reason when the result is False.</param>
-/// <returns>True when no hold remains -- INCLUDING when there was none to
-/// begin with, which is a success, not an error.</returns>
+/// <param name="AOwner">The owner whose hold ends; '' means
+/// ENGINE_HOLD_UNOWNED (a bare hold, including one a 1.58 engine wrote).
+/// Another owner's hold is never touched.</param>
+/// <param name="AAll">True ends every owner's hold (`--resume --all`).</param>
+/// <returns>True when that owner holds nothing any more -- INCLUDING when it
+/// held nothing to begin with, which is a success, not an error. False when a
+/// file could not be removed or AOwner is not a valid owner name.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Shutdown.DoIdeRelease (DRagLint.CLI.Shutdown.pas)</para>
@@ -119,7 +171,15 @@ function HoldEngine(ASeconds: Integer; out AError: string): Boolean;
 /// <seealso cref="DRagLint.Core.EngineHold.EngineHoldFilePath"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ReleaseEngineHold(out AError: string): Boolean;
+function ReleaseEngineHold(out AError: string; const AOwner: string = ''; AAll: Boolean = False): Boolean;
+
+
+/// <summary>Every live hold and its owner, for `ide-release --status`.</summary>
+/// <returns>One entry per owner with a live deadline, sorted by owner; a live
+/// bare deadline no owner accounts for (a 1.58 writer) is listed as
+/// ENGINE_HOLD_UNOWNED. Empty when nothing holds.</returns>
+/// <remarks>Read-only: tidies nothing, writes nothing. Never raises.</remarks>
+function EngineHoldEntries: TArray<TEngineHoldEntry>;
 
 /// <summary>True while a hold is live.</summary>
 /// <param name="ASecondsLeft">Whole seconds remaining, or 0 when not held.</param>
@@ -148,11 +208,19 @@ uses
   , System.SysUtils
   , System.IOUtils
   , System.DateUtils
+  , System.Classes
+  , System.Generics.Collections
+  , System.Generics.Defaults
   ;
 
 const
-  HOLD_DIR_NAME  = 'drag-lint' ;
-  HOLD_FILE_NAME = 'engine-hold';
+  HOLD_DIR_NAME   = 'drag-lint' ;
+  HOLD_FILE_NAME  = 'engine-hold';
+  HOLD_OWNERS_DIR = 'engine-hold.d';    // one file per owner, named after it
+  HOLD_LOCK_FILE  = 'engine-hold.lock'; // beside, not inside, the owners dir: it is not an owner
+  HOLD_OWNER_MAX  = 64;
+  LOCK_TRIES      = 40;
+  LOCK_RETRY_MS   = 50;                 // 40 x 50 ms: two seconds, then go ahead unlocked
 
 function EngineHoldDir: string;
 var
@@ -187,21 +255,167 @@ begin
   Result:= DateTimeToUnix(SystemTimeToDateTime(ST), {AInputIsUTC=}True);
 end;
 
-function HoldEngine(ASeconds: Integer; out AError: string): Boolean;
+{ A hold owner becomes a FILE NAME: 1-64 characters of A-Z a-z 0-9 . _ -, not starting with a dot, so a path
+  separator or '..' never gets through. '' is not valid here; the writers map it to ENGINE_HOLD_UNOWNED first. }
+function IsValidEngineHoldOwner(const AOwner: string): Boolean;
 var
-  Secs: Integer;
+  C: Char;
+begin
+  Result:= (AOwner <> '') and (Length(AOwner) <= HOLD_OWNER_MAX) and (AOwner[1] <> '.');
+  if not Result then Exit;
+  for C in AOwner do
+    if not CharInSet(C, ['A'..'Z', 'a'..'z', '0'..'9', '.', '_', '-']) then Exit(False);
+end;
+
+function OwnersDir: string;
+begin
+  Result:= TPath.Combine(EngineHoldDir, HOLD_OWNERS_DIR);
+end;
+
+function OwnerFilePath(const AOwner: string): string;
+begin
+  Result:= TPath.Combine(OwnersDir, AOwner);
+end;
+
+{ The owner a writer means: '' is the bare (1.58) hold. '' out = invalid. }
+function EffectiveOwner(const AOwner: string): string;
+begin
+  Result:= if AOwner = '' then ENGINE_HOLD_UNOWNED else AOwner;
+  if not IsValidEngineHoldOwner(Result) then Result:= '';
+end;
+
+{ One deadline file: 0 for missing, empty, unparseable or unreadable. }
+function ReadDeadline(const APath: string): Int64;
+begin
+  Result:= 0;
+  try
+    if TFile.Exists(APath) and not TryStrToInt64(Trim(TFile.ReadAllText(APath, TEncoding.ASCII)), Result) then Result:= 0;
+  except
+    on Exception do Result:= 0; { a locked or unreadable file holds nothing -- fail open }
+  end; // try
+end;
+
+procedure WriteDeadline(const APath: string; ADeadline: Int64);
+begin
+  if not ForceDirectories(ExtractFileDir(APath)) then RaiseLastOSError;
+  TFile.WriteAllText(APath, IntToStr(ADeadline), TEncoding.ASCII);
+end;
+
+procedure DeleteIfPresent(const APath: string);
+begin
+  if (not System.SysUtils.DeleteFile(APath))
+     and (GetLastError <> ERROR_FILE_NOT_FOUND) and (GetLastError <> ERROR_PATH_NOT_FOUND) then RaiseLastOSError;
+end;
+
+{ Live owned deadlines. ATidy deletes the expired and unparseable owner files
+  (a writer does; the read-only status does not). Caller frees. }
+function ReadOwners(ANow: Int64; ATidy: Boolean): TDictionary<string, Int64>;
+var
+  F: string;
+  D: Int64;
+begin
+  Result:= TDictionary<string, Int64>.Create;
+  try
+    if not TDirectory.Exists(OwnersDir) then Exit;
+    for F in TDirectory.GetFiles(OwnersDir) do
+    begin
+      if not IsValidEngineHoldOwner(TPath.GetFileName(F)) then Continue;
+      D:= ReadDeadline(F);
+      if D > ANow then Result.AddOrSetValue(TPath.GetFileName(F), D)
+      else if ATidy then DeleteIfPresent(F);
+    end;
+  except
+    Result.Free;
+    raise;
+  end; // try
+end;
+
+function LongestDeadline(AOwners: TDictionary<string, Int64>): Int64;
+var
+  D: Int64;
+begin
+  Result:= 0;
+  for D in AOwners.Values do
+    if D > Result then Result:= D;
+end;
+
+{ Exclusive lock beside the sentinel; nil when it could not be had in time
+  (the caller then goes ahead: see PER-OWNER HOLDS on why that is safe). }
+function AcquireHoldLock: TFileStream;
+var
+  Attempt: Integer;
+begin
+  Result:= nil;
+  if not ForceDirectories(EngineHoldDir) then Exit; { no directory: the write that follows reports why }
+  for Attempt:= 1 to LOCK_TRIES do
+  begin
+    try
+      Exit(TFileStream.Create(TPath.Combine(EngineHoldDir, HOLD_LOCK_FILE), fmCreate or fmShareExclusive));
+    except  // dl:ok try-except-swallowed@a4cf -- REVIEWED 2026-11-29 v159 HOLD: a retry loop: the create failure IS the signal to wait and try again; after LOCK_TRIES the caller goes ahead unlocked (PER-OWNER HOLDS)
+      on EFileStreamError do Sleep(LOCK_RETRY_MS); { another writer has it open }
+    end; // try
+  end;
+end;
+
+{ The one place a hold changes. ASeconds > 0 sets AOwner's hold, 0 ends it;
+  AAll ends every hold. Then the bare sentinel is rewritten to the longest live
+  owned deadline (or deleted), which is all a reader ever looks at. }
+function ChangeHold(const AOwner: string; ASeconds: Integer; AAll: Boolean; out AError: string): Boolean;
+var
+  Lock  : TFileStream;
+  Owners: TDictionary<string, Int64>;
+  Owner : string;
+  NowSec: Int64;
+  Bare  : Int64;
 begin
   AError:= '';
-  Secs:= ASeconds;
-  if Secs < 1 then Secs:= ENGINE_HOLD_DEFAULT_SECONDS;
-  if Secs > ENGINE_HOLD_MAX_SECONDS then Secs:= ENGINE_HOLD_MAX_SECONDS;
+  Owner:= EffectiveOwner(AOwner);
+  if Owner = '' then
+  begin
+    AError:= Format('invalid hold owner "%s": use 1-%d characters of A-Z a-z 0-9 . _ - (not starting with a dot)', [AOwner, HOLD_OWNER_MAX]);
+    Exit(False);
+  end;
   try
-    { The directory is ours and may not exist yet on a fresh machine. }
-    if not TDirectory.Exists(EngineHoldDir) then TDirectory.CreateDirectory(EngineHoldDir);
-    { Deadline, not duration: the reader must not have to know when this was
-      written, and a reader that starts later must reach the same answer. }
-    TFile.WriteAllText(EngineHoldFilePath, IntToStr(NowEpochUtc + Secs), TEncoding.ASCII);
-    Result:= True;
+    Lock:= AcquireHoldLock;
+    try
+      NowSec:= NowEpochUtc;
+      Owners:= ReadOwners(NowSec, {ATidy=}True);
+      try
+        { A live bare deadline that no owner accounts for was written without an
+          owner -- by a 1.58 engine, or a bare write that raced. Adopt it, so the
+          rewrite below cannot drop it. }
+        Bare:= ReadDeadline(EngineHoldFilePath);
+        if (Bare > NowSec) and (Bare <> LongestDeadline(Owners)) then
+        begin
+          WriteDeadline(OwnerFilePath(ENGINE_HOLD_UNOWNED), Bare);
+          Owners.AddOrSetValue(ENGINE_HOLD_UNOWNED, Bare);
+        end;
+        if AAll then
+        begin
+          for Owner in Owners.Keys do DeleteIfPresent(OwnerFilePath(Owner));
+          Owners.Clear;
+        end
+        else if ASeconds > 0 then
+        begin
+          { Deadline, not duration: the reader must not have to know when this was
+            written, and a reader that starts later must reach the same answer. }
+          WriteDeadline(OwnerFilePath(Owner), NowSec + ASeconds);
+          Owners.AddOrSetValue(Owner, NowSec + ASeconds);
+        end
+        else
+        begin
+          DeleteIfPresent(OwnerFilePath(Owner));
+          Owners.Remove(Owner);
+        end;
+        if LongestDeadline(Owners) > NowSec then WriteDeadline(EngineHoldFilePath, LongestDeadline(Owners))
+        else DeleteIfPresent(EngineHoldFilePath);
+        Result:= True;
+      finally
+        Owners.Free;
+      end; // try
+    finally
+      Lock.Free;
+    end; // try
   except
     on E: Exception do
     begin
@@ -211,21 +425,55 @@ begin
   end; // try
 end;
 
-function ReleaseEngineHold(out AError: string): Boolean;
+function HoldEngine(ASeconds: Integer; out AError: string; const AOwner: string): Boolean;
+var
+  Secs: Integer;
 begin
-  AError:= '';
+  Secs:= ASeconds;
+  if Secs < 1 then Secs:= ENGINE_HOLD_DEFAULT_SECONDS;
+  if Secs > ENGINE_HOLD_MAX_SECONDS then Secs:= ENGINE_HOLD_MAX_SECONDS;
+  Result:= ChangeHold(AOwner, Secs, {AAll=}False, AError);
+end;
+
+function ReleaseEngineHold(out AError: string; const AOwner: string; AAll: Boolean): Boolean;
+begin
+  { "Nothing to release" is the desired end state, so it is a success. A
+    caller scripting this should not have to special-case the common case. }
+  Result:= ChangeHold(AOwner, 0, AAll, AError);
+end;
+
+function EngineHoldEntries: TArray<TEngineHoldEntry>;
+var
+  Owners: TDictionary<string, Int64>;
+  List  : TList<TEngineHoldEntry>;
+  E     : TEngineHoldEntry;
+  Pair  : TPair<string, Int64>;
+  NowSec: Int64;
+  Bare  : Int64;
+begin
+  Result:= nil;
   try
-    { "Nothing to release" is the desired end state, so it is a success. A
-      caller scripting this should not have to special-case the common case. }
-    if (not System.SysUtils.DeleteFile(EngineHoldFilePath))
-       and (GetLastError <> ERROR_FILE_NOT_FOUND) and (GetLastError <> ERROR_PATH_NOT_FOUND) then RaiseLastOSError;
-    Result:= True;
+    NowSec:= NowEpochUtc;
+    Owners:= ReadOwners(NowSec, {ATidy=}False);
+    List:= TList<TEngineHoldEntry>.Create;
+    try
+      Bare:= ReadDeadline(EngineHoldFilePath);
+      if (Bare > NowSec) and (Bare <> LongestDeadline(Owners)) then Owners.AddOrSetValue(ENGINE_HOLD_UNOWNED, Bare);
+      for Pair in Owners do
+      begin
+        E.Owner      := Pair.Key;
+        E.SecondsLeft:= Integer(if Pair.Value - NowSec > ENGINE_HOLD_MAX_SECONDS then ENGINE_HOLD_MAX_SECONDS else Pair.Value - NowSec);
+        List.Add(E);
+      end;
+      List.Sort(TComparer<TEngineHoldEntry>.Construct(
+        function(const L, R: TEngineHoldEntry): Integer begin Result:= CompareText(L.Owner, R.Owner); end));
+      Result:= List.ToArray;
+    finally
+      List.Free;
+      Owners.Free;
+    end; // try
   except
-    on E: Exception do
-    begin
-      AError:= E.Message;
-      Result:= False;
-    end;
+    on Exception do Result:= nil; { status must never raise -- fail open }
   end; // try
 end;
 
