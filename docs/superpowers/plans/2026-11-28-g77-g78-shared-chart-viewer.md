@@ -14,6 +14,12 @@ re-planned before that slice starts.
 
 ## S1 -- 1.58: viewer v1 in the bundle (engine only, no IDE change)
 
+Status 2026-11-29 (lane v158-g77s1): items 1-4 done, plus the section 9 rulings that land in S1 (tab strip,
+resize with the host, <= 2:1); decisions in spec section 10. Tests: `run_v158_viewer.ps1` (static),
+`run_v158_viewer_driver.ps1` (WebView2 host), `tests\charts` ChartsTests.Viewer + CoreDot aspect cases.
+Open for the owner: the largest ORM3 chart to measure (QUESTIONS.md OWNER-1); measured instead on the biggest
+`architecture` (drag-lint, 330 KB): load 286 ms, 60 frames avg 31.3 / worst 31.4 ms.
+
 1. Move the viewer script out of `HTML_TEMPLATE` (`src\charts\DRagLint.Charts.Ask.pas:344`) into one
    versioned source (`viewer.js` + `viewer.css` resources, still inlined into `index.html` so a bundle
    stays one offline folder). Add back / forward buttons (browser history) and a recentre action.
@@ -21,6 +27,8 @@ re-planned before that slice starts.
 3. `meta.json`: `"viewer": 1` + `nodes[]` (id, qname, file, line, recentre).
 4. Promote the spike into a test driver `tests\autotest\webview-driver\` (Win64, private scratch,
    15-min timeout) and a battery runner.
+5. (ruling Q5 + spec 3.4) tab strip in the page fed by the host; the page fills its host and re-fits on resize;
+   large layouts <= 2:1 in the shared `DotLayout`.
 
 Acceptance (failing first, then green):
 * driver on a fresh `ask butterfly` bundle: `ready` arrives; synthetic row click yields exactly one

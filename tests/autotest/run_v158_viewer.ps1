@@ -1,5 +1,8 @@
 # v158-VIEWER (G-77 S1): the ask page speaks the host bridge v1 (ready, open, recentre), has back/forward and recentre,
-# keeps draglint:// without a host, and meta.json carries "viewer": 1. Static checks on the generated index.html (the WebView2 driver needs WebView2Loader.dll, see G77\QUESTIONS.md).
+# keeps draglint:// without a host, and meta.json carries "viewer": 1 and nodes[] (one per draglint link, with the
+# qualified name a recentre posts). Static checks on the generated index.html; the live host checks are in
+# run_v158_viewer_driver.ps1. POSITIVE CONTROL: the nodes check is run on a page whose node list is cut and must fail.
+# Runs under Windows PowerShell 5.1 and pwsh 7.
 param([string] $Exe = '',
       [string] $Dot = 'C:\Projects\GraphWiz\Graphviz-16.1.0-win64\bin\dot.exe')
 # Defaults that need the script path are resolved HERE, not in param(): Windows PowerShell 5 run with
@@ -19,11 +22,11 @@ try {
   Copy-Item "$PSScriptRoot\..\fixtures\compare-verb\*" $work -Recurse
   $proj = "$work\Cmp.dproj"; $db = "$work\cmp.sqlite"
   function Run([string[]]$ArgList) {
-    $psi = [Diagnostics.ProcessStartInfo]::new($Exe)
-    foreach ($a in $ArgList) { $psi.ArgumentList.Add($a) }
+    $psi = New-Object Diagnostics.ProcessStartInfo $Exe
+    $psi.Arguments = ($ArgList | ForEach-Object { if ($_ -match '[\s"]') { '"' + $_ + '"' } else { $_ } }) -join ' '
     $psi.RedirectStandardOutput = $true; $psi.RedirectStandardError = $true; $psi.UseShellExecute = $false
-    $psi.Environment['DRAGLINT_ASK_REPORT'] = "$work\no-such-Ask-Report.ps1"
-    $psi.Environment['DRAGLINT_DOT'] = $Dot
+    $psi.EnvironmentVariables['DRAGLINT_ASK_REPORT'] = "$work\no-such-Ask-Report.ps1"
+    $psi.EnvironmentVariables['DRAGLINT_DOT'] = $Dot
     $p = [Diagnostics.Process]::Start($psi)
     $o = $p.StandardOutput.ReadToEndAsync(); $e = $p.StandardError.ReadToEndAsync(); $p.WaitForExit()
     return @{ Exit = $p.ExitCode; Out = $o.Result; Err = $e.Result }
@@ -47,6 +50,25 @@ try {
   $meta = [IO.File]::ReadAllText((Join-Path $page.DirectoryName 'meta.json')) | ConvertFrom-Json
   Check 'meta.json viewer = 1' ($meta.viewer -eq 1) "viewer=$($meta.viewer)"
   Check 'old keys survive (question, regenerate)' (($meta.question -eq 'who-writes') -and $meta.regenerate)
+  # nodes[]: one per draglint link of the page's svg, in order, the same list inline in the page
+  function NodesAgree([string]$Html, $Meta) {
+    $svg = [regex]::Match($Html, '(?s)<svg .*?</svg>').Value
+    $links = [regex]::Matches($svg, 'xlink:href="draglint://').Count
+    $inline = [regex]::Match($Html, '(?s)<script type="application/json" id="dl-nodes">(.*?)</script>').Groups[1].Value
+    if (-not $inline) { return $false }
+    $in = @(@(ConvertFrom-Json $inline) | ForEach-Object { $_ } | Where-Object { $_ })
+    $mn = @($Meta.nodes | Where-Object { $_ })
+    return ($links -gt 0) -and ($mn.Count -eq $links) -and ($in.Count -eq $links) -and (($in | ForEach-Object { $_.qname }) -join '|') -eq (($mn | ForEach-Object { $_.qname }) -join '|')
+  }
+  Check 'meta.json nodes[] = one per svg draglint link, same list inline in the page' (NodesAgree $h $meta) "nodes=$(@($meta.nodes).Count)"
+  $cut = [regex]::Replace($h, '(?s)(<script type="application/json" id="dl-nodes">).*?(</script>)', '$1[]$2')
+  Check 'POSITIVE CONTROL: the nodes check fails on a page whose node list is cut' (-not (NodesAgree $cut $meta))
+  $byQ = @{}; foreach ($n in @($meta.nodes | Where-Object { $_ })) { $byQ[$n.qname] = $n }
+  Check 'a routine row resolves to its qualified name and recentres as butterfly' ($byQ['Unit1.TFoo.Load'] -and ($byQ['Unit1.TFoo.Load'].recentre.question -eq 'butterfly') -and ($byQ['Unit1.TFoo.Load'].recentre.target -eq 'Unit1.TFoo.Load') -and ($byQ['Unit1.TFoo.Load'].line -eq 27)) ($meta.nodes | ConvertTo-Json -Compress)
+  Check 'the target row (a field, like the chart''s target) keeps the chart''s question' ($byQ['Unit1.TFoo.FName'] -and ($byQ['Unit1.TFoo.FName'].recentre.question -eq 'who-writes'))
+  Check 'recentre posts the node''s target, not an SVG title' (($h -match 'n\.recentre\.target') -and ($h -notmatch "querySelector\('title'\); post"))
+  Check 'tab strip in the page (host sends tabs; page posts tab / close)' (($h -match 'id="dl-tabs"') -and ($h -match "kind: 'tab'") -and ($h -match "kind: 'close'") -and ($h -match "m.kind === 'tabs'"))
+  Check 'fills its host and re-fits on resize (spec 3.4.1)' (($h -match 'html,body\{height:100%;\}') -and ($h -match 'ResizeObserver') -and ($h -match 'fitWindow') -and ($h -match 'xMidYMid meet'))
   $code = ([regex]::Matches($h, '(?s)<(script|style)>.*?</\1>') | ForEach-Object { $_.Value }) -join ''
   Check '7-bit ASCII page script and style' (-not ($code -cmatch '[^\x00-\x7F]'))
   $node = Get-Command node -ErrorAction SilentlyContinue

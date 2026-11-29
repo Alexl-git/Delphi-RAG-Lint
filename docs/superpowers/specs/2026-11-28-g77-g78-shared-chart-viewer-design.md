@@ -167,3 +167,42 @@ test form, not `bds.exe` (focus, keyboard, DPI and IDE theme untested); the live
 - Q7 A: panel first (1.59), site MVP 1.60. Owner asked the 1.60 ETA: ~2026-12-07 (Dec 5-10).
 - Q8 A: verb name `site`.
 - Layout rules 3.4 (resize with host, <= 2:1) are binding.
+
+## 10. S1 decisions (2026-11-29, lane v158-g77s1)
+
+Taken by the S1 lane inside the rulings of section 9; each says why. Tests named are the S1 acceptance.
+
+1. **Viewer source = one Delphi const unit, not `.rc` resources.** `src\charts\DRagLint.Charts.Viewer.pas`
+   holds `VIEWER_VERSION`, `VIEWER_CSS`, `VIEWER_JS`; `HTML_TEMPLATE` inlines them, so a bundle stays one offline
+   folder. Why: one versioned source is what the plan asks for; a const needs no brcc/`.res` step in two project
+   files and the battery, cannot fail a resource lookup at run time, and stays inside the index, lint and the
+   ASCII guard. The site generator (S3) reuses the same consts.
+2. **Tabs: the host owns the tab list, the page draws the strip.** Host -> page `{v:1, kind:"tabs", tabs:[{id,title}],
+   active}`; page -> host `{v:1, kind:"tab", id}` (switch) and `{v:1, kind:"close", id}`. No host = no strip (the
+   site feeds the same strip in S3). The S2 host keeps **one WebView2 controller per tab** in one process and one
+   environment, so back / forward stay each tab's own browser history (spec 3.2 unchanged) and a tab switch keeps
+   its pan / zoom; tabs are capped by the host. Why: one WebView navigated between tabs would interleave every
+   tab's history and reload on every switch.
+3. **Resize with the host.** The page is a full-height flex column (tab strip, header, chart view filling the
+   rest; the note and the file list fold into a closed `<details>`). Fit is fit-to-WINDOW (whole chart, centred,
+   never above 100%); a `ResizeObserver` on the view re-fits a chart that is at fit and keeps the centre of a
+   zoomed one. Text questions keep a fixed 62vh view above their document, which scrolls.
+4. **<= 2:1 in the one shared render step (`DotLayout`), not per emitter.** A layout wider than 1600 pt and more
+   than 2:1 is re-laid with its rank direction flipped; the flip is kept when it is <= 2:1 or nearer square; a
+   layout still over 2:1 gets `ratio=0.5` (Graphviz spreads ranks; labels keep their size). Smaller layouts are
+   never touched (their bytes stay identical). Why: 25 emitters share `DotLayout`; a per-emitter wrap would be
+   25 designs. Measured: the 330 KB spike chart (architecture of drag-lint) is 4290 x 9975 pt = 0.43, already
+   inside the rule; the largest ORM3 chart is not measured yet (owner question). Wrapping one wide layer into
+   several rows (Graphviz `unflatten`) is a later step if a real chart needs it: its output reorders graph.dot,
+   which the plain answer reads.
+5. **meta.json `nodes[]` = one per draglint link of the SVG, in document order** (`id` = the Graphviz group id,
+   `qname`, `kind`, `file`, `line`, `recentre: {question, target} | null`); the same list sits in the page as
+   `<script type="application/json" id="dl-nodes">` because a `file://` page cannot fetch meta.json. The qname is
+   the symbol the index places at the link's file + line (declared on it, else the innermost routine body, else
+   the innermost declaration). The recentre question keeps the chart's own question when the row is of the
+   target's family (routine / type / data / unit), else the family default: butterfly, class-diagram,
+   who-writes, deps. Why: a row's link is the only per-row fact every emitter already writes.
+6. **WebView2 test driver** `tests\autotest\webview-driver\WebViewDriver.dpr` (a step-file host, built by dcc64
+   into the runner's own temp folder) with `run_v158_viewer_driver.ps1`. Test-only, it takes the x64
+   `WebView2Loader.dll` from `-Loader` / `%DRAGLINT_WEBVIEW2_LOADER%` / the Windows Performance Toolkit copy and
+   puts it beside the driver (never PATH, rule 3.3.3); shipping the DLL in the installer is S2 (ruling Q2).

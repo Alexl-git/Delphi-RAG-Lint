@@ -635,6 +635,7 @@
     <DCCReference Include="..\charts\DRagLint.Charts.PsSort.pas"/>
     <DCCReference Include="..\charts\DRagLint.Charts.Question.pas"/>
     <DCCReference Include="..\charts\DRagLint.Charts.Ask.pas"/>
+    <DCCReference Include="..\charts\DRagLint.Charts.Viewer.pas"/>
     <DCCReference Include="..\charts\DRagLint.Charts.Q.TouchesTables.pas"/>
     <DCCReference Include="..\charts\DRagLint.Charts.Q.ShownWhere.pas"/>
     <DCCReference Include="..\charts\DRagLint.Charts.Q.Deps.pas"/>
