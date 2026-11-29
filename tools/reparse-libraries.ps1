@@ -53,8 +53,10 @@
   .before-fresh files back. The old files are NOT deleted on success -- do that once the new
   library is accepted. Library answers (find-unit, resolve of every project) are absent while
   the library builds. D5 is not touched (its root is a share, not a manifest section).
-  Refuses (exit 4) when an engine or the IDE plugin still holds a library file open; run
-  `drag-lint ide-release --seconds 900` then `drag-lint shutdown --all --wait 30` first.
+  A library file an editor holds open is moved after the engine hold (`ide-release`, obeyed
+  by the IDE plugin and, from v158, the VS Code extension) makes it let go; the hold is
+  cleared after the move (tools\reparse-fresh-move.ps1). Refuses (exit 4) only when a file is
+  still held after ~90 s -- a holder that ignores the hold: `drag-lint shutdown --all --wait 30`.
 
   -Platforms takes a comma list (win32,win64,d5). Both forms work: from a pwsh prompt
     & tools\reparse-libraries.ps1 -Platforms win32,win64 -OutDir <dir>
@@ -231,6 +233,7 @@ foreach ($s in $Steps) {
 }
 
 if ($Fresh) {
+  . (Join-Path $PSScriptRoot 'reparse-fresh-move.ps1')
   foreach ($plat in @($Platforms | Where-Object { $_ -ne 'd5' })) {
     $paths = (& $Engine resolve-dbs --platform $plat --json 2>$null) -join '' | ConvertFrom-Json
     $db = @($paths | Where-Object { $_ -match '\\library-[^\\]+\.sqlite$' }) | Select-Object -Last 1
@@ -241,15 +244,12 @@ if ($Fresh) {
       continue
     }
     if (-not (Test-Path -LiteralPath $db)) { $Notes.Add("FRESH $plat`: no old library at $db (nothing to move)"); continue }
-    try {
-      foreach ($suffix in @('', '-wal', '-shm')) {
-        if (Test-Path -LiteralPath "$db$suffix") { [IO.File]::Move("$db$suffix", "$aside$suffix") }
-      }
-    } catch {
-      foreach ($suffix in @('', '-wal', '-shm')) {   # undo a half move, then say who holds it
-        if ((Test-Path -LiteralPath "$aside$suffix") -and -not (Test-Path -LiteralPath "$db$suffix")) { [IO.File]::Move("$aside$suffix", "$db$suffix") }
-      }
-      $text = "REPARSE REFUSED -Fresh: $db is held open ($($_.Exception.Message)). Run: drag-lint ide-release --seconds 900 ; drag-lint shutdown --all --wait 30"
+    # v158 RC-4: a held library is no longer a one-shot refusal -- Move-LibraryAside writes the
+    # engine hold (obeyed by the IDE plugin and the VS Code extension), retries, then clears it.
+    $mv = Move-LibraryAside -LibraryDb $db -Engine $Engine
+    if ($mv.Held) { $Notes.Add("FRESH $plat`: $db was held open; the engine hold was set for the move and cleared after it") }
+    if (-not $mv.Moved) {
+      $text = "REPARSE REFUSED -Fresh: $db is still held open after the engine hold ($($mv.Error)). A holder that ignores ide-release (an older VS Code extension, a stray engine): drag-lint shutdown --all --wait 30, then re-run"
       [IO.File]::WriteAllLines($Summary, [string[]]@($text))
       Write-Host $text
       exit 4

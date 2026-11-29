@@ -276,10 +276,36 @@ function IsUndecidedSite(const AFile: string; ALine: Integer; const ARule: strin
 procedure AddDiscoveredPeers(const APrimaryDb, AProjectPath: string; AIsCopy: Boolean;
   const ANameToDb: TDictionary<string, string>);
 
+/// <summary>v158 RC-5: when a --db copy sits in a <c>_D-RAG</c> folder of a WORKTREE, finds the
+/// registered root it mirrors: the registered DB of the same file name whose path shares the
+/// longest tail with the copy's (file, <c>_D-RAG</c>, project folder and up).</summary>
+/// <param name="APrimaryDb">The run's --db (the copy).</param>
+/// <param name="ARegistered">Every DB path the manifest registers.</param>
+/// <param name="ARegRoot">Out: the registered root (e.g. <c>C:\Projects\Repo</c>); '' when none.</param>
+/// <param name="ACopyRoot">Out: the copy's root (e.g. <c>C:\TEMP\lanes\X\wt</c>); '' when none.</param>
+/// <returns>True when exactly one registered DB shares a tail of at least three components
+/// (file, <c>_D-RAG</c>, project folder) and the roots differ.</returns>
+/// <remarks>
+/// Pure path arithmetic; touches no file. A tie between two registered DBs is no mirror.
+/// REV-157 nit 1: a plugin DB in a worktree saw no sibling, because a worktree never keeps
+/// the CLI's copy BESIDE it, so a shared unit (Core.Model) was judged by the plugin alone.
+/// </remarks>
+function WorktreeMirror(const APrimaryDb: string; const ARegistered: TArray<string>;
+  out ARegRoot, ACopyRoot: string): Boolean;
+
+/// <summary>v158 RC-5: ADb moved from ARegRoot to the same relative place under ACopyRoot.</summary>
+/// <param name="ADb">A registered DB path.</param>
+/// <param name="ARegRoot">The registered root WorktreeMirror found.</param>
+/// <param name="ACopyRoot">The copy's root WorktreeMirror found.</param>
+/// <returns>The mirrored path, or '' when ADb is not under ARegRoot (or a root is '').</returns>
+/// <remarks>Pure; the caller checks that the file exists.</remarks>
+function WorktreeMirrorPath(const ADb, ARegRoot, ACopyRoot: string): string;
+
 implementation
 
 uses
   System.IOUtils,
+  System.StrUtils,
   System.RegularExpressions,
   DRagLint.Lint.SharedUnit,  { TSharedUnit.ProjectsOf -- the header-declared projects }
   DRagLint.Lint.ProjectChecks.Parse,  { ReadDCCReferences / FindSiblingProgramFile -- what an unindexed peer lists }
@@ -331,6 +357,8 @@ end;
 const
   DRAG_DIR = '_D-RAG';
   GROUPPROJ_PARENT_LEVELS = 2;  { the project folder, its parent and grandparent }
+  { v158 RC-5: the shortest common tail that makes a worktree mirror: file, _D-RAG, project folder }
+  WORKTREE_MIRROR_MIN_TAIL = 3;
 
 procedure AddPeer(const ANameToDb: TDictionary<string, string>; const AName, ADb: string);
 var
@@ -471,6 +499,66 @@ begin
   except  { a folder that cannot be listed names no peer }
     on E: Exception do Result:= nil;
   end;
+end;
+
+function WorktreeMirror(const APrimaryDb: string; const ARegistered: TArray<string>;
+  out ARegRoot, ACopyRoot: string): Boolean;
+var
+  Primary, Reg, A, B: string;
+  N, Best: Integer;
+  Ambiguous: Boolean;
+begin
+  ARegRoot := '';
+  ACopyRoot:= '';
+  Result   := False;
+  if APrimaryDb = '' then Exit;
+  Primary:= ExpandFileName(APrimaryDb);
+  if not SameText(ExtractFileName(ExtractFileDir(Primary)), DRAG_DIR) then Exit;
+  Best:= 0;
+  Ambiguous:= False;
+  for var R: string in ARegistered do
+  begin
+    if R = '' then Continue;
+    Reg:= ExpandFileName(R);
+    if SameText(Reg, Primary) or not SameText(ExtractFileName(Reg), ExtractFileName(Primary)) then Continue;
+    { strip the common tail, component by component, up to the first that differs }
+    A:= Primary;
+    B:= Reg;
+    N:= 0;
+    while (ExtractFileName(A) <> '') and SameText(ExtractFileName(A), ExtractFileName(B)) do
+    begin
+      A:= ExtractFileDir(A);
+      B:= ExtractFileDir(B);
+      Inc(N);
+    end;
+    if N > Best then
+    begin
+      Best:= N;
+      ARegRoot := B;
+      ACopyRoot:= A;
+      Ambiguous:= False;
+    end
+    else if N = Best then Ambiguous:= True;
+  end;
+  Result:= (Best >= WORKTREE_MIRROR_MIN_TAIL) and not Ambiguous and (ARegRoot <> '') and
+           (ACopyRoot <> '') and not SameText(ARegRoot, ACopyRoot);
+  if not Result then
+  begin
+    ARegRoot := '';
+    ACopyRoot:= '';
+  end;
+end;
+
+function WorktreeMirrorPath(const ADb, ARegRoot, ACopyRoot: string): string;
+var
+  Prefix, Db: string;
+begin
+  Result:= '';
+  if (ADb = '') or (ARegRoot = '') or (ACopyRoot = '') then Exit;
+  Db    := ExpandFileName(ADb);
+  Prefix:= IncludeTrailingPathDelimiter(ARegRoot);
+  if StartsText(Prefix, Db) then
+    Result:= IncludeTrailingPathDelimiter(ACopyRoot) + Copy(Db, Length(Prefix) + 1, MaxInt);
 end;
 
 procedure AddDiscoveredPeers(const APrimaryDb, AProjectPath: string; AIsCopy: Boolean;

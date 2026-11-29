@@ -27280,10 +27280,19 @@ begin
       exists (a copy set like v1511\_dbs\ keeps its answers), else dropped -- the rules
       read a missing sibling as "could not check". }
     var CopyDir: string:= ExtractFilePath(ExpandFileName(AArgs.DbPath));
+    { v158 RC-5 (REV-157 nit 1): a copy in a WORKTREE's _D-RAG folder finds each sibling's
+      copy at the same relative place under the worktree root, not beside itself. }
+    var RegRoot, CopyRoot: string;
+    var Mirrored: Boolean:= WorktreeMirror(AArgs.DbPath, ANameToDb.Values.ToArray, RegRoot, CopyRoot);
     for var Key: string in ANameToDb.Keys.ToArray do
     begin
       var Cand: string:= TPath.Combine(CopyDir, ExtractFileName(ANameToDb[Key]));
       if SameText(Cand, ExpandFileName(AArgs.DbPath)) or not TFile.Exists(Cand) then Cand:= '';
+      if (Cand = '') and Mirrored then
+      begin
+        Cand:= WorktreeMirrorPath(ANameToDb[Key], RegRoot, CopyRoot);
+        if (Cand <> '') and (SameText(Cand, ExpandFileName(AArgs.DbPath)) or not TFile.Exists(Cand)) then Cand:= '';
+      end;
       PeerTrace('sibling-remap ' + ANameToDb[Key] + ' -> ' + (if Cand = '' then '(none)' else Cand));
       ANameToDb[Key]:= Cand;
     end;

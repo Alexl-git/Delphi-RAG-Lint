@@ -151,7 +151,8 @@ procedure RunCliAsync(const ACmdLine: string; const ADone: TCliRunDone; AStallMs
 /// <remarks>
 /// Main thread only. This unit's finalization calls it; call it directly
 /// only from a test. A worker that misses the budget leaks its run rather than risk
-/// freeing what it still uses.
+/// freeing what it still uses; it queues nothing after the stop, and answers already
+/// queued are withdrawn whether or not the budget was met (v158 RC-3).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.CliAsync.finalization (DragLint.Plugin.CliAsync.pas)</para>
 /// <para>Calls: DragLint.Plugin.CliAsync.TCliRun.Abandon, DragLint.Plugin.CliAsync.TCliRun.Deliver, DragLint.Plugin.Telemetry.DLT, Format, Sleep</para>
@@ -167,6 +168,7 @@ implementation
 
 uses
   System.SysUtils,
+  System.SyncObjs,
   System.Generics.Collections,
   DragLint.Plugin.Telemetry;
 
@@ -197,8 +199,12 @@ var
   GCliRuns: TObjectList<TCliRun> = nil;
   { Workers still inside Work; interlocked. }
   GCliWorkers: Integer = 0;
-  { Set by StopAllCliRuns; main thread only. }
+  { Set by StopAllCliRuns. Written on the main thread under GCliLock; a worker reads
+    it under GCliLock before it queues (v158 RC-3). }
   GCliStopped: Boolean = False;
+  { Orders a worker's "queue unless stopped" against the stop. Leaked, never freed,
+    when a worker missed the stop budget: that worker still enters it. }
+  GCliLock: TCriticalSection = nil;
 
 function StartRun(const ACmdLine: string; AStallMs: Integer; const ADone: TCliRunDone; ASlot: TCliRunSlot): TObject;
 var
@@ -245,10 +251,18 @@ begin
         DLT('cliasync', FOutput);
       end;
     end;
-    { Always queued, even when abandoned: Deliver is what frees the run. }
-    TThread.Queue(nil, Deliver);
+    { Queued even when abandoned: Deliver is what frees the run. NOT after a stop
+      (v158 RC-3): a worker that missed StopAllCliRuns' budget would queue code of a
+      package that is unloading; its run is then the leak StopAllCliRuns chose.
+      Under GCliLock, so the stop cannot slip between this test and the queue. }
   finally
-    InterlockedDecrement(GCliWorkers);
+    GCliLock.Enter;
+    try
+      if not GCliStopped then TThread.Queue(nil, Deliver);  // dl:ok queue-nil-in-package@2b10 -- withdrawn by StopAllCliRuns (RemoveQueuedEvents, under GCliLock) at unload; never queued after the stop (CliAsyncTests E3b, F2, F3)
+      InterlockedDecrement(GCliWorkers);
+    finally
+      GCliLock.Leave;
+    end;
   end;
 end;
 
@@ -324,11 +338,20 @@ var
   Run : TCliRun;
   T0  : UInt64;
 begin
-  GCliStopped:= True;
+  GCliLock.Enter;
+  try
+    GCliStopped:= True;   { from here no worker queues an answer }
+  finally
+    GCliLock.Leave;
+  end;
   for Run in GCliRuns do Run.Abandon;
   T0:= GetTickCount64;
   while (GCliWorkers > 0) and (GetTickCount64 - T0 < AWaitMs) do Sleep(CLI_ASYNC_STOP_POLL_MS);
   Result:= GCliWorkers = 0;
+  { Withdraw what the main thread has not run yet, on BOTH paths: it would run from
+    a package that is about to unload. Before v158 RC-3 a missed budget skipped
+    this, leaving the answers of the workers that HAD come back in the queue. }
+  for Run in GCliRuns do TThread.RemoveQueuedEvents(nil, Run.Deliver);
   if not Result then
   begin
     { A worker still holds its run: leaking it beats freeing it underneath. }
@@ -336,18 +359,17 @@ begin
     DLT('cliasync', Format('StopAllCliRuns: %d worker(s) missed %d ms -- abandoned', [GCliWorkers, AWaitMs]));
     Exit;
   end;
-  { Every worker has queued and left. Withdraw what the main thread has not run yet:
-    it would run from a package that is about to unload. }
-  for Run in GCliRuns do TThread.RemoveQueuedEvents(nil, Run.Deliver);
   GCliRuns.Clear;
 end;
 
 initialization
   GCliRuns:= TObjectList<TCliRun>.Create(True);
+  GCliLock:= TCriticalSection.Create;
 
 finalization
   try
-    StopAllCliRuns;
+    { A late worker still enters GCliLock: free it only when every worker is back. }
+    if StopAllCliRuns then FreeAndNil(GCliLock);
   except
     on E: Exception do DLT('cliasync', 'StopAllCliRuns raised ' + E.ClassName + ': ' + E.Message);
   end;

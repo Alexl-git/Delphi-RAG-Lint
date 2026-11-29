@@ -539,6 +539,19 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure TrackDocument(const AFrame: TBytes; ALen: Integer);
+    /// <summary>C&gt;S, with MergeDiagnostics: a workspace/didChangeWatchedFiles Created or
+    /// Changed event clears the URI's dirty mark and re-lints a URI already shown.</summary>
+    /// <param name="AFrame">The complete client frame.</param>
+    /// <param name="ALen">Its length in bytes.</param>
+    /// <remarks>
+    /// v158 RC-1: VS Code reloads an unmodified editor whose file another tool rewrote with a
+    /// didChange and no didSave, so the dirty mark that didChange set was never cleared and every
+    /// later publish carried the pre-edit set. The watcher event for the same write means the
+    /// disk is authoritative again. A Deleted event (type 3) changes nothing. The re-lint runs
+    /// on the merge worker and publishes through the client writer when its set differs from the
+    /// one shown. Runs on the C&gt;S pump thread; fail-open (a bad frame is logged, never raised).
+    /// </remarks>
+    procedure NoteWatchedFiles(const AFrame: TBytes; ALen: Integer);
     /// <summary><!-- drag-lint:auto sum -->LSP-1 CORE (.delphilsp.json pickup): DelphiLSP
     /// is configured by the IDE through a `settingsFile` naming
     /// `&lt;Project&gt;.delphilsp.json` (initialize's initializationOptions or
@@ -1154,6 +1167,10 @@ const
   METHOD_DID_CLOSE           = 'textDocument/didClose';
   { The common prefix of the three document notifications tracked above. }
   METHOD_DID_PREFIX          = 'textDocument/did';
+  METHOD_DID_CHANGE_WATCHED  = 'workspace/didChangeWatchedFiles';
+  { FileChangeType of a didChangeWatchedFiles change (LSP 3.17). }
+  WATCHED_CREATED = 1;
+  WATCHED_CHANGED = 2;
 
   MERGE_ERR_PREFIX = 'drag-lint lsp --proxy: merge-diagnostics ';
 
@@ -2894,6 +2911,67 @@ begin
   end;
 end;
 
+procedure TProxyMergeEngine.NoteWatchedFiles(const AFrame: TBytes; ALen: Integer);
+var
+  Json   : TJSONValue;
+  Method : string;
+  Changes: TJSONArray;
+  Change : TJSONValue;
+  Uri    : string;
+  Kind   : Integer;
+  Path   : string;
+  Obj    : TObject;
+  St     : TDiagState;
+  Start  : Boolean;
+begin
+  if not FrameContains(AFrame, ALen, METHOD_DID_CHANGE_WATCHED) then Exit;
+  try
+    Json:= TJSONObject.ParseJSONValue(FrameBody(AFrame, ALen));
+    try
+      if not ((Json is TJSONObject) and Json.TryGetValue<string>('method', Method) and
+              (Method = METHOD_DID_CHANGE_WATCHED) and Json.TryGetValue<TJSONArray>('params.changes', Changes)) then Exit;
+      for Change in Changes do
+      begin
+        if not (Change.TryGetValue<string>('uri', Uri) and Change.TryGetValue<Integer>('type', Kind)) then Continue;
+        if (Kind <> WATCHED_CREATED) and (Kind <> WATCHED_CHANGED) then Continue;
+        Path:= TLSPServer.FileFromUri(Uri);
+        FDirtyLock.Enter;
+        try
+          FDirty.Remove(DocKey(Path));
+        finally
+          FDirtyLock.Leave;
+        end;
+        { Only a URI DelphiLSP has published for has a set on screen to correct. }
+        Start:= False;
+        St   := nil;
+        FDiagLock.Enter;
+        try
+          if FDiagStates.TryGetValue(DocKey(Path), Obj) then
+          begin
+            St:= TDiagState(Obj);
+            if St.FRunning then St.FRerun:= True
+            else
+            begin
+              Start:= True;
+              St.FRunning:= True;
+              St.FWaiting:= False;   { nobody waits inline: the worker publishes }
+              St.FDone.ResetEvent;
+            end;
+          end;
+        finally
+          FDiagLock.Leave;
+        end;
+        if Start then StartLint(St, Path);
+      end;
+    finally
+      Json.Free;
+    end;
+  except
+    on E: Exception do
+      MergeErrLine(MERGE_ERR_PREFIX + 'skipped a didChangeWatchedFiles (' + E.ClassName + ': ' + E.Message + ').');
+  end;
+end;
+
 procedure TProxyMergeEngine.StartLint(AState: TObject; const APath: string);
 var
   St: TDiagState;
@@ -3461,6 +3539,7 @@ begin
   if ADir = mdClientToServer then
   begin
     TrackDocument(AFrame, ALen);
+    if FOptions.MergeDiagnostics then NoteWatchedFiles(AFrame, ALen);
     PickupContext(AFrame, ALen);
     NoteClientCapabilities(AFrame, ALen);
     if FOptions.MergeCompletion or FOptions.MergeHover or FOptions.MergeDefinition or FOptions.MergeNavigation then RecordRequest(AFrame, ALen);
