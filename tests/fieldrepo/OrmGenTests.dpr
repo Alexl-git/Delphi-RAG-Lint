@@ -542,7 +542,7 @@ begin
     pRepo.ExecSQL('DELETE FROM DL_FIELDS_INFO WHERE FIELD_NAME = ''ZADDED''');
     TFile.WriteAllText(TPath.Combine(vCode, 'uORDERS.PAS'), vText);
     { 1.55 UPDORM Q2: a hand-edited region (its body no longer matches its hash) is kept and named; asked or listed, it is overwritten }
-    Check('P21 control: the gen-orm unit carries hashed markers', vText.Contains('{$REGION ''DB-RAD 4 hash=') and vText.Contains('var LSource:= TmcORDERS(pSource);'), Copy(vText, 1, 400));
+    Check('P21 control: the gen-orm unit carries hashed markers', vText.Contains('{$REGION ''DB-RAD 4 hash=') and vText.Contains('var LSource:= TmcORDERS(pSource);'), Copy(vText, 1, 400));  // dl:ok magic-literal@ce97 -- REVIEWED 2026-11-29 NITS: test data (the first 400 chars of a generated text shown as failure detail)
     TFile.WriteAllText(TPath.Combine(vCode, 'uORDERS.PAS'), vText.Replace('var LSource:= TmcORDERS(pSource);', 'var LSource:= TmcORDERS(pSource); // mine'));
     vSkipped.Clear;
     vPlan := PlanUpdateOrm(pRepo, vCode, '', '', ['ORDERS'], vSkipped);

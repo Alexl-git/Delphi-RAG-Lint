@@ -165,6 +165,8 @@ uses
   , { 1.57 G-55 'new only' filter / G-54 live routine metrics }
     DragLint.Plugin.NewFindings // dl:unit DragLint.Plugin.NewFindings accepted -- the filter's routines and its one const (the baseline file name, shown in the checkbox hint) travel together
   , DragLint.Plugin.LiveMetrics
+  , { 1.59 nit 7 (a): ActiveBufferSnapshot, the editor buffer's text for the 'new only' filter }
+    DragLint.Plugin.LiveDiagnostics
   , { CYCLE_FIX_TIMEOUT_MS: the one time limit of every IDE cycle-fix run }
     DragLint.Plugin.CycleFix // dl:unit DragLint.Plugin.CycleFix accepted -- CYCLE_FIX_TIMEOUT_MS is the one plugin cycle-fix time limit (controller ruling, E18 T15b fix round 1); a second copy here is what let it drift to 10 min
   ;
@@ -897,8 +899,14 @@ begin
       still indexes it), only the shown permutation shrinks. }
     if FNewOnly.Checked then
     begin
-      var NewRows: TNewFindingsResult:= FilterNewFindings(NewFindingsBaselinePath('', GetActiveProjectFilePath),
-        FCurrentFile, FDiags);
+      { 1.59 nit 7 (a): when the panel's file is the one in the top editor buffer, the line text is the BUFFER's
+        (what the diagnostics were linted from), not the saved file's; any other file is read from disk. }
+      var BufPath: string;
+      var BufText: string:= ActiveBufferSnapshot(BufPath);
+      var NewRows: TNewFindingsResult:=
+        if (BufPath <> '') and SameText(BufPath, FCurrentFile)
+        then FilterNewFindingsBuffer(NewFindingsBaselinePath('', GetActiveProjectFilePath), FCurrentFile, BufText, FDiags)
+        else FilterNewFindings(NewFindingsBaselinePath('', GetActiveProjectFilePath), FCurrentFile, FDiags);
       DiagOrder:= KeepRows(DiagOrder, NewRows.Kept);
       FDiagCaption:= NewFindingsCaption(Length(DiagOrder), Length(FDiags), NewRows.State);
     end

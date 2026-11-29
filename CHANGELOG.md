@@ -8,6 +8,7 @@ breaking changes** until v2.0.
 - TESTS (BATT): `run_exe_freshness` run from a git worktree maps a rooted literal naming the MAIN checkout onto the worktree's own copy (it used to fail on the main tree's deploy state); a worktree's staged `third_party\dll-win64` exe is replaced whenever its bytes differ from the tree's build (the mtime rule kept a newer main-tree copy); `run_lsp_full_rules_guard` / `run_lsp_library_margin_guard` count only their OWN `FullRulesChildStub` as an orphan (by image path: a sibling runner's live stub made the -Jobs 4 flake); `run_stage_progress_guard` P5 holds the search stage open with `DRAGLINT_TEST_SEARCH_HOLD_MS` over a bulk-size fixture (a ~20 ms stage vs a ~16 ms beat was a scheduling race).
 - Fixed: a baseline fingerprint now uses one canonical path (expanded, lowercase), so a baseline written by `lint <relative>` is honoured by `lint-all`, `lint <full path>` and the IDE, and the other way round; baselines written before 1.59 (absolute paths) keep matching. New public `TBaseline.FingerprintOf`.
 - Fixed: `lint-all --changed-since <rev>` now also narrows the `review-marker-*` findings to the changed lines.
+- IDE (NITS): the Structure panel "new only" filter fingerprints the EDITOR BUFFER line text (`FilterNewFindingsBuffer`), not the saved file, so an edited unsaved line reads as new at once; test-dpr magic literals REV-158 named carry `dl:ok` reviews.
 
 ## v1.58.0-alpha -- 2026-11-29
 
