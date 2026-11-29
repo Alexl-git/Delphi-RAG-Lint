@@ -1522,7 +1522,42 @@ begin
     Gen.UnitResolver := nil;
     Text := Gen.UpdateRegions('unit uX;'#13#10'interface'#13#10'uses'#13#10'  Data.FmtBcd;'#13#10 +
       'implementation'#13#10'end.'#13#10, 'ORDERS', False, RegionCount);
-    Check('U4 update-orm without the index leaves the uses clause alone', Text.Contains('  Data.FmtBcd;'), Text);
+    Check('U4 update-orm without the index leaves the uses clause alone', Text.Contains('  Data.FmtBcd;'), Text);    { REV-159 S1: removal needs positive evidence -- the index answers '' for every name here, the table decides }
+    Gen.UnitResolver := function(const pSymbol: string): string
+      begin
+        Result := '';
+      end;
+    Text := Gen.UpdateRegions('unit uX;'#13#10'interface'#13#10'uses'#13#10'  iLoggingServiceP;'#13#10 +
+      'implementation'#13#10'procedure P;'#13#10'begin'#13#10'  case 0 of'#13#10'    mtError: Exit;'#13#10'  end;'#13#10 +
+      'end;'#13#10'end.'#13#10, 'ORDERS', False, RegionCount);
+    Check('U5 a case label (mtError:) is a use: iLoggingServiceP is kept', Text.Contains('  iLoggingServiceP;') and
+      (Length(Gen.UsesChanges) = 0), Text);
+    Text := Gen.UpdateRegions('unit uX;'#13#10'interface'#13#10'uses'#13#10'  Data.DB;'#13#10 +
+      'type T = class F: Data.DB.TField; end;'#13#10'implementation'#13#10'end.'#13#10, 'ORDERS', False, RegionCount);
+    Check('U6 a unit-qualified name (Data.DB.TField) keeps Data.DB', Text.Contains('  Data.DB;') and
+      (Length(Gen.UsesChanges) = 0), Text);
+    Text := Gen.UpdateRegions('unit uX;'#13#10'interface'#13#10'uses'#13#10'  System.Classes;'#13#10 +
+      'var L: TList;'#13#10'implementation'#13#10'end.'#13#10, 'ORDERS', False, RegionCount);
+    Check('U7 a name no unit answers (TList: ambiguous / not indexed) keeps every unit, and says why', Text.Contains('  System.Classes;') and
+      (Length(Gen.UsesChanges) = 1) and (Gen.UsesChanges[0] = 'uses ?-System.Classes (kept: no unit is known for TList)'),
+      Text + string.Join(' | ', Gen.UsesChanges));
+    Text := Gen.UpdateRegions('unit uX;'#13#10'interface'#13#10'uses'#13#10'  Data.FmtBcd;'#13#10 +
+      'var L: TList; S: TStringList;'#13#10'implementation'#13#10'end.'#13#10, 'ORDERS', False, RegionCount);
+    Check('U8 unsure still adds what it needs (uses +System.Classes) but removes nothing', Text.Contains('Data.FmtBcd') and
+      Text.Contains('System.Classes') and (Length(Gen.UsesChanges) = 2) and (Gen.UsesChanges[0] = 'uses +System.Classes') and
+      (Gen.UsesChanges[1] = 'uses ?-Data.FmtBcd (kept: no unit is known for TList)'), Text + string.Join(' | ', Gen.UsesChanges));
+    { REV-159 S2: a clause with directives or comments is reported, never rewritten }
+    Thin := 'unit uX;'#13#10'interface'#13#10'uses'#13#10'  {$IFDEF DEBUG} FastMM4, {$ENDIF}'#13#10'  Data.FmtBcd;'#13#10 +
+      'type T = class end;'#13#10'implementation'#13#10'end.'#13#10;
+    Text := Gen.UpdateRegions(Thin, 'ORDERS', False, RegionCount);
+    Check('U9 a clause with {$IFDEF} is left byte-identical, the removal only suggested (uses ?-Data.FmtBcd)',
+      (Text = Thin) and (Length(Gen.UsesChanges) = 1) and (Gen.UsesChanges[0] = 'uses ?-Data.FmtBcd'), Text);
+    Thin := 'unit uX;'#13#10'interface'#13#10'uses'#13#10'  Data.FmtBcd, // TableTools'#13#10'  MyHand;'#13#10 +
+      'type T = class end;'#13#10'implementation'#13#10'end.'#13#10;
+    Text := Gen.UpdateRegions(Thin, 'ORDERS', False, RegionCount);
+    Check('U10 a clause with a comment is left byte-identical too', (Text = Thin) and (Length(Gen.UsesChanges) = 1) and
+      (Gen.UsesChanges[0] = 'uses ?-Data.FmtBcd'), Text);
+    Gen.UnitResolver := nil;
   finally
     Lines.Free;
     Gen.Free;
