@@ -313,7 +313,11 @@ const
     * call_literal_args: lit_kind 'ident' for an identifier argument whose root the file does not declare as
       const / enum member / enum type (was 'const'), and a string literal is decoded part by part (quoted
       parts, #n / #$n, ^X, triple-quoted multi-line). }
-  DRAGLINT_EXTRACTOR_VERSION = '1.57.0-alpha';
+  { 1.57.0 -> 1.59.0 (2026-11-29, 1.59, lane RESOLVE -- ONE bump for 1.59; every index re-parses once):
+    * calls: a member call whose receiver chain starts on an earlier line and passes the 512-char
+      receiver_text cap (T-11) is declined, no longer bound as a bare call to a same-named routine
+      (TCallResolver.ResolveOne, DotQualifiedName). }
+  DRAGLINT_EXTRACTOR_VERSION = '1.59.0-alpha';
   /// <summary>The identity of what this build DERIVES from parses it already
   /// has -- call_edges, type_ancestors, type_helpers and unit_uses targets.
   /// Deliberately SEPARATE from <see cref="DRAGLINT_EXTRACTOR_VERSION"/>.</summary>
@@ -585,7 +589,11 @@ const
   /// re-parse): var X := L[K] types X through a default indexer declared on an ANCESTOR of L's
   /// type (library TList / TObjectList / TDictionary or an own generic base, at most 8 parents),
   /// so members of X bind (lane EXT-RES-TAILS). Remedy: index --resolve-only per DB.</para>
-  DRAGLINT_RESOLVER_VERSION = '1.56.0-alpha';
+  /// <para>1.56.0-alpha -&gt; 1.59.0-alpha (2026-11-29, 1.59, rides the 1.59.0 extractor re-parse):
+  /// a call with no receiver from the parse nor its line, but a '.' before its name (a chain
+  /// continued from an earlier line past the receiver_text cap), is declined instead of bound bare;
+  /// the purity stage then takes no Self effect from it (lane RESOLVE).</para>
+  DRAGLINT_RESOLVER_VERSION = '1.59.0-alpha';
   /// <summary>Hidden per-project folder holding everything drag-lint keeps for
   /// one Delphi project: its index, its drag-lint-project.json, its reports, and
   /// the ghost-compile journal that first created the folder.</summary>

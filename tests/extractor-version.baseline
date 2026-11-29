@@ -1297,4 +1297,4 @@
 #   is emitted and NEEDS the bump; NITS-P (Index.FieldLineage, Index.DataFlowExc, Storage.SQLite by-routine readers)
 #   emits identical rows (run_v156_NITSP N14 vs the 1.56 REL engine) and needs none of its own.
 # 2026-11-28 v157 INT: the ONE 1.57 bump (extractor 1.56.0 -> 1.57.0): NITS-X (call_literal_args lit_kind 'ident', part-by-part value decoding; Parser.Delphi13 / Core.Model) discharges the 198fdc673 DEFER-UNTIL; NITS-P emits identical rows.
-1.57.0-alpha|aaafb67ebb6125fb2359f55c06b5bca067070dd10bb5bbc8a6813428a5c35d8d
+1.59.0-alpha|7cc5e4bb3f146a07eaa65585ef6746aa51168ae1fccd40f31b3fb2f28fa0503b

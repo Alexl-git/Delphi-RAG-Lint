@@ -4940,6 +4940,51 @@ begin
   // the '.' before the method name. Length = (ARefCol-1) - StopL.
 end;
 
+// v159 RESOLVE: the code part of a PREVIOUS source line -- the text left of a
+// `//` that no string literal holds. Only a line comment can end a line on a
+// '.', so only it needs cutting; `{ }` / `(* *)` end on '}' / ')'.
+function CodeOfLine(const ALine: string): string;
+var
+  I     : Integer;
+  InStr : Boolean;
+begin
+  InStr:= False;
+  for I:= 1 to Length(ALine) - 1 do
+    if ALine[I] = '''' then InStr:= not InStr
+    else if not InStr and (ALine[I] = '/') and (ALine[I + 1] = '/') then Exit(Copy(ALine, 1, I - 1));
+  Result:= ALine;
+end;
+
+// v159 RESOLVE: True when the first non-blank character left of the name at
+// (ALine, ACol) -- reading back across line breaks, past one '&' escape -- is a
+// single '.', so the name is a MEMBER of a receiver ExtractReceiverExpr cannot
+// read: a chain continued from an earlier line (`S` / `.Replace(..)` / `.M`)
+// whose text also passed the parser's receiver_text cap (T-11), or a receiver
+// the one-line scan stops at. '..' (a range bound) is not a member dot.
+// Before this such a call read as BARE and bound to an unrelated unit routine
+// of the same name. Pinned by tests\callresolve\run_chain_continued_bind.ps1.
+function DotQualifiedName(ALines: TStringList; ALine, ACol: Integer): Boolean;
+var
+  L, I: Integer;
+  S   : string;
+begin
+  Result:= False;
+  if (ALines = nil) or (ALine < 1) or (ALine > ALines.Count) then Exit;
+  L:= ALine;
+  S:= ALines[L - 1];
+  I:= ACol - 1;
+  if I > Length(S) then I:= Length(S);
+  if (I >= 1) and (S[I] = '&') then Dec(I);
+  while L >= 1 do
+  begin
+    while (I >= 1) and CharInSet(S[I], [' ', #9]) do Dec(I);
+    if I >= 1 then Exit((S[I] = '.') and ((I = 1) or (S[I - 1] <> '.')));
+    Dec(L);
+    if L < 1 then Break;
+    S:= CodeOfLine(ALines[L - 1]);
+    I:= Length(S);
+  end;
+end;
 // v14 (D5): recognize the two hard-cast receiver shapes so kind 6 can take the
 // cast TARGET type directly. '(EXPR as TName)' -> TName; 'TName(EXPR)' -> TName.
 // Only fires on an outermost single cast; nested / chained shapes return False.
@@ -12672,6 +12717,11 @@ begin
     survives. Resolution below still runs: a name-based rung can be right even
     when the source line is unusable. }
   Result.ReceiverUnknown:= (ACallRef.ReceiverText = '') and FileIsStale(ACallRef.FileId); { T-11: a parse fact is never a guess }
+  { v159 RESOLVE: no receiver from the parse nor the line, yet a '.' precedes the name (a chain
+    continued from an earlier line past the receiver_text cap): a member of a receiver nothing
+    here can type. Declined -- never bound as the bare call it is not. }
+  if (Rcv = '') and (ACallRef.ReceiverText = '') and not FileIsStale(ACallRef.FileId)
+     and DotQualifiedName(Lines, ACallRef.StartLine, ACallRef.StartCol) then Exit;
 
   // 1b. B1: count the arguments at this site, from the same cached lines. Unlike
   // the receiver scan -- which reads LEFT and cannot leave the line -- an
