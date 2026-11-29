@@ -210,7 +210,7 @@ function AddRowCluster(pSb: TStringBuilder; const pCid, pNid, pTitle, pSubtitle:
 /// <seealso cref="DRagLint.Charts.Process.RunCapture"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function DotRun(const pDotExe, pDotFile, pSvg, pPlain, pPng, pPdf: string): TArray<string>;  // dl:ok unused-public-symbol -- REVIEWED 2026-11-29 INT: public for tests\charts\ChartsTests.CoreDot (the test project is not in the index)
+function DotRun(const pDotExe, pDotFile, pSvg, pPlain, pPng, pPdf: string): TArray<string>;  // dl:ok unused-public-symbol@5662 -- REVIEWED 2026-11-29 INT: public for tests\charts\ChartsTests.CoreDot (the test project is not in the index)
 
 /// <summary>Writes the DOT text and lays it out once into four sibling files.</summary>
 /// <param name="pDotExe">The resolved dot.exe.</param>
@@ -252,7 +252,7 @@ function DotLayout(const pDotExe, pDotText, pOutDir, pBase: string; out pMessage
 /// (`a -> b -> c`) or an undirected edge makes the degrees uncountable, so the graph is returned unchanged.
 /// Node and attribute lines are never rewritten, so the compare adapter reads the result like any chart's DOT.
 /// </remarks>
-function StaggeredFanOuts(const pDot: string; pLevels: Integer): string;  // dl:ok unused-public-symbol -- REVIEWED 2026-11-29 INT: public for tests\charts\ChartsTests.CoreDot (the test project is not in the index)
+function StaggeredFanOuts(const pDot: string; pLevels: Integer): string;  // dl:ok unused-public-symbol@a39c -- REVIEWED 2026-11-29 INT: public for tests\charts\ChartsTests.CoreDot (the test project is not in the index)
 
 implementation
 

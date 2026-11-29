@@ -25,7 +25,7 @@ type
   /// names (Imc&lt;T&gt; -> i&lt;T&gt;, Tmc&lt;T&gt; -> u&lt;T&gt;, enumeration types). The caller owns it.</remarks>
   TOrmUnitMap = class(TDictionary<string, string>)
   public
-    /// <summary>Creates an empty, case-insensitive table.</summary>
+    /// <summary>Constructor: creates an empty, case-insensitive table.</summary>
     constructor Create;
   end;
 
@@ -33,16 +33,6 @@ type
 /// <returns>The table; the caller frees it.</returns>
 function OrmDefaultUnitMap: TOrmUnitMap;
 
-/// <summary>The units one section of Object Pascal code needs, in the order their first symbol occurs.</summary>
-/// <param name="pCode">The section text (its own uses clause is ignored).</param>
-/// <param name="pOwnUnit">The unit the section belongs to; never listed.</param>
-/// <param name="pResolver">The index; nil = the table only.</param>
-/// <param name="pMap">The generator's table; nil = the index only.</param>
-/// <returns>Unit names, no duplicates (case-insensitive), never System or pOwnUnit.</returns>
-/// <remarks>Symbols are the identifiers the code names (not after a '.', not declared in the code
-/// itself, no keyword), plus the type a member access needs in scope (a string helper for `.Trim`,
-/// TStrings for `.SQL.Add`, the TFDParam setters, the enumeration helpers of MSCTYPES ...).</remarks>
-function OrmNeededUnits(const pCode, pOwnUnit: string; const pResolver: TOrmUnitResolver; pMap: TOrmUnitMap): TArray<string>;
 
 /// <summary>Rewrites both uses clauses of a unit the generator just wrote: each lists exactly the
 /// units its section needs (OrmNeededUnits), the implementation section not repeating the interface.</summary>
@@ -262,6 +252,15 @@ begin
     Result:= Mapped;
 end;
 
+/// <summary>(implementation-only since v159 INT-FIN: OrmComputeUses / OrmRefreshUses are its only callers.) The units one section of Object Pascal code needs, in the order their first symbol occurs.</summary>
+/// <param name="pCode">The section text (its own uses clause is ignored).</param>
+/// <param name="pOwnUnit">The unit the section belongs to; never listed.</param>
+/// <param name="pResolver">The index; nil = the table only.</param>
+/// <param name="pMap">The generator's table; nil = the index only.</param>
+/// <returns>Unit names, no duplicates (case-insensitive), never System or pOwnUnit.</returns>
+/// <remarks>Symbols are the identifiers the code names (not after a '.', not declared in the code
+/// itself, no keyword), plus the type a member access needs in scope (a string helper for `.Trim`,
+/// TStrings for `.SQL.Add`, the TFDParam setters, the enumeration helpers of MSCTYPES ...).</remarks>
 function OrmNeededUnits(const pCode, pOwnUnit: string; const pResolver: TOrmUnitResolver; pMap: TOrmUnitMap): TArray<string>;
 var
   Code: string;

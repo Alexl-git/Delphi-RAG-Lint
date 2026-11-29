@@ -62,6 +62,12 @@ const
 
 type
   /// <summary>One live hold and who wrote it, as EngineHoldEntries reports it.</summary>
+  /// <remarks>
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Core.EngineHold.pas), DRagLint.CLI.Shutdown.DoIdeRelease (DRagLint.CLI.Shutdown.pas), DRagLint.CLI.Shutdown.HoldsJson (DRagLint.CLI.Shutdown.pas), DRagLint.Core.EngineHold.EngineHoldEntries (DRagLint.Core.EngineHold.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.Shutdown, DRagLint.Core.EngineHold</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TEngineHoldEntry = record
     /// <summary>The owner name (ENGINE_HOLD_UNOWNED for a hold nobody named).</summary>
     Owner      : string ;
@@ -110,7 +116,7 @@ type
 /// on a variable either of them may have inherited differently. Caught by
 /// running it, not by reading it.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.Shutdown.DoIdeRelease (DRagLint.CLI.Shutdown.pas), DRagLint.Core.EngineHold.EngineIsHeld (DRagLint.Core.EngineHold.pas), DRagLint.Core.EngineHold.HoldEngine (DRagLint.Core.EngineHold.pas), DRagLint.Core.EngineHold.ReleaseEngineHold (DRagLint.Core.EngineHold.pas)</para>
+/// <para>Called from: DRagLint.CLI.Shutdown.DoIdeRelease (DRagLint.CLI.Shutdown.pas), DRagLint.Core.EngineHold.ChangeHold (DRagLint.Core.EngineHold.pas), DRagLint.Core.EngineHold.EngineHoldEntries (DRagLint.Core.EngineHold.pas), DRagLint.Core.EngineHold.EngineIsHeld (DRagLint.Core.EngineHold.pas)</para>
 /// <para>Calls: DRagLint.Core.EngineHold.EngineHoldDir</para>
 /// <para>Returns: TPath.Combine(EngineHoldDir, HOLD_FILE_NAME)</para>
 /// <para>Touches: file system</para>
@@ -138,14 +144,9 @@ function EngineHoldFilePath: string;
 /// of every owner (see PER-OWNER HOLDS above).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Shutdown.DoIdeRelease (DRagLint.CLI.Shutdown.pas)</para>
-/// <para>Calls: DRagLint.Core.EngineHold.EngineHoldDir, DRagLint.Core.EngineHold.EngineHoldFilePath, DRagLint.Core.EngineHold.NowEpochUtc, IntToStr</para>
-/// <para>Returns: True; False</para>
-/// <para>Catches: Exception (swallowed)</para>
-/// <para>Mutates: AError (out)</para>
-/// <para>Touches: file system</para>
-/// <seealso cref="DRagLint.Core.EngineHold.EngineHoldDir"/>
-/// <seealso cref="DRagLint.Core.EngineHold.EngineHoldFilePath"/>
-/// <seealso cref="DRagLint.Core.EngineHold.NowEpochUtc"/>
+/// <para>Calls: DRagLint.Core.EngineHold.ChangeHold</para>
+/// <para>Returns: ChangeHold(AOwner, Secs, False, AError)</para>
+/// <seealso cref="DRagLint.Core.EngineHold.ChangeHold"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function HoldEngine(ASeconds: Integer; out AError: string; const AOwner: string = ''): Boolean;
@@ -163,12 +164,9 @@ function HoldEngine(ASeconds: Integer; out AError: string; const AOwner: string 
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Shutdown.DoIdeRelease (DRagLint.CLI.Shutdown.pas)</para>
-/// <para>Calls: DRagLint.Core.EngineHold.EngineHoldFilePath</para>
-/// <para>Returns: True; False</para>
-/// <para>Catches: Exception (swallowed)</para>
-/// <para>Mutates: AError (out)</para>
-/// <para>Touches: file system</para>
-/// <seealso cref="DRagLint.Core.EngineHold.EngineHoldFilePath"/>
+/// <para>Calls: DRagLint.Core.EngineHold.ChangeHold</para>
+/// <para>Returns: ChangeHold(AOwner, 0, AAll, AError)</para>
+/// <seealso cref="DRagLint.Core.EngineHold.ChangeHold"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ReleaseEngineHold(out AError: string; const AOwner: string = ''; AAll: Boolean = False): Boolean;
@@ -178,7 +176,20 @@ function ReleaseEngineHold(out AError: string; const AOwner: string = ''; AAll: 
 /// <returns>One entry per owner with a live deadline, sorted by owner; a live
 /// bare deadline no owner accounts for (a 1.58 writer) is listed as
 /// ENGINE_HOLD_UNOWNED. Empty when nothing holds.</returns>
-/// <remarks>Read-only: tidies nothing, writes nothing. Never raises.</remarks>
+/// <remarks>
+/// Read-only: tidies nothing, writes nothing. Never raises.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Shutdown.DoIdeRelease (DRagLint.CLI.Shutdown.pas), DRagLint.CLI.Shutdown.HoldsJson (DRagLint.CLI.Shutdown.pas)</para>
+/// <para>Calls: CompareText, DRagLint.Core.EngineHold.EngineHoldFilePath, DRagLint.Core.EngineHold.LongestDeadline, DRagLint.Core.EngineHold.NowEpochUtc, DRagLint.Core.EngineHold.ReadDeadline, DRagLint.Core.EngineHold.ReadOwners, Integer</para>
+/// <para>Returns: nil; List.ToArray</para>
+/// <para>Catches: Exception (swallowed)</para>
+/// <seealso cref="DRagLint.Core.EngineHold.EngineHoldFilePath"/>
+/// <seealso cref="DRagLint.Core.EngineHold.LongestDeadline"/>
+/// <seealso cref="DRagLint.Core.EngineHold.NowEpochUtc"/>
+/// <seealso cref="DRagLint.Core.EngineHold.ReadDeadline"/>
+/// <seealso cref="DRagLint.Core.EngineHold.ReadOwners"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function EngineHoldEntries: TArray<TEngineHoldEntry>;
 
 /// <summary>True while a hold is live.</summary>

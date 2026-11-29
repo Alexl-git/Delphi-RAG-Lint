@@ -420,9 +420,11 @@ begin
         begin
           var UnitName: string:= ChangeFileExt(ExtractFileName(St.GetFilePath(S.FileId)), '');
           { unit level, or the value of an unscoped enumeration (visible unqualified: Unit.TEnum.Value) }
-          if (UnitName <> '') and (SameText(S.QualifiedName, UnitName + '.' + S.Name) or ((S.Kind = skEnumValue) and
+          var AtUnitLevel: Boolean:= SameText(S.QualifiedName, UnitName + '.' + S.Name);
+          var UnscopedEnumValue: Boolean:= (S.Kind = skEnumValue) and
             TRegEx.IsMatch(S.QualifiedName, '(?i)^' + TRegEx.Escape(UnitName) + '\.\w+\.' + TRegEx.Escape(S.Name) + '$') and
-            not St.GetSymbolById(S.ParentId).Directives.Contains('scopedenums'))) and
+            not St.GetSymbolById(S.ParentId).Directives.Contains('scopedenums');
+          if (UnitName <> '') and (AtUnitLevel or UnscopedEnumValue) and
             not SameText(S.Section, 'implementation') and not MatchText(UnitName, Units) then
             Units:= Units + [UnitName];
         end;

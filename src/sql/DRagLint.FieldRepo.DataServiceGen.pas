@@ -116,7 +116,7 @@ uses
   System.IOUtils,
   System.StrUtils,
   System.Generics.Collections,
-  DRagLint.FieldRepo.OrmBase,
+  DRagLint.FieldRepo.OrmBase, // dl:unit DRagLint.FieldRepo.OrmBase accepted -- the generated base-unit names (ORM_SERVER/CLIENT_BASE_UNIT) are one source the ORM generator and this unit share
   DRagLint.FieldRepo.Schema;
 
 const

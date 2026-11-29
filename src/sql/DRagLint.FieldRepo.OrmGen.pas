@@ -204,7 +204,7 @@ type
     FThin: Boolean;
     FFatServices: Boolean;
     { v159 ORMGEN2 S6: the index the uses clauses are computed from; nil = the generator's table only }
-    FResolver: TOrmUnitResolver;
+    FUnitResolver: TOrmUnitResolver;
     FUsesChanges: TArray<string>;
     { the generator's symbol -> unit table plus the loaded table's own names }
     function UnitMap: TOrmUnitMap;
@@ -845,7 +845,7 @@ type
     /// <summary>The drag-lint index the uses clauses are computed from (symbol -> declaring unit);
     /// nil = the generator's own table only (v159 ORMGEN2 S6). With a resolver, UpdateRegions also
     /// refreshes the uses clauses of an existing unit (DRagLint.FieldRepo.OrmUses.OrmRefreshUses).</summary>
-    property UnitResolver: TOrmUnitResolver read FResolver write FResolver;
+    property UnitResolver: TOrmUnitResolver read FUnitResolver write FUnitResolver;
     /// <summary>The 'uses -X' / 'uses +X' changes the last UpdateRegions call made; empty without a
     /// resolver or when the clauses were already right.</summary>
     property UsesChanges: TArray<string> read FUsesChanges;
@@ -1129,7 +1129,7 @@ implementation
 
 uses
   DRagLint.Core.Encoding,
-  DRagLint.FieldRepo.OrmBase,
+  DRagLint.FieldRepo.OrmBase, // dl:unit DRagLint.FieldRepo.OrmBase accepted -- the generated base-class names (ORM_SERVER/CLIENT_BASE_CLASS) are one source the generator and DataServiceGen share
   DRagLint.FieldRepo.OrmHeaders,
   DRagLint.Lint.ReviewMarker,
   DRagLint.FieldRepo.HandlersRegions,
@@ -2753,7 +2753,7 @@ var
 begin
   Map:= UnitMap;
   try
-    pUnit.Text:= OrmComputeUses(pUnit.Text, FResolver, Map);
+    pUnit.Text:= OrmComputeUses(pUnit.Text, FUnitResolver, Map);
   finally
     Map.Free;
   end;
@@ -2950,6 +2950,8 @@ end;
   method bodies) and writes a review marker on the class line when it passes the rule's default of 50. }
 const
   HIGH_RESPONSE_LIMIT = 50;
+  { the methods of a Tmc<T> data class that are not column accessors; only the marker's wording uses it }
+  NON_ACCESSOR_METHODS = 9;
   CALL_KEYWORDS: array [0 .. 9] of string = ('if', 'while', 'until', 'and', 'or', 'not', 'xor', 'then', 'else', 'case');
 
 procedure TOrmGenerator.MarkWideDataClass(pUnit: TStrings; const pClass: string);
@@ -2983,7 +2985,8 @@ begin
     Callees.Duplicates:= dupIgnore;
     Callees.CaseSensitive:= False;
     InBody:= False;
-    for I:= I to pUnit.Count - 1 do
+    var BodyFrom: Integer:= I;  { the class's end; line: the method bodies follow it }
+    for I:= BodyFrom to pUnit.Count - 1 do
     begin
       Line:= TRegEx.Replace(TRegEx.Replace(pUnit[I], '''[^'']*''', ''''''), '//.*$|\{[^}]*\}', '');
       if TRegEx.IsMatch(Line, '(?i)^\s*(procedure|function|constructor|destructor)\s') then
@@ -3004,7 +3007,7 @@ begin
     if Methods + Callees.Count > HIGH_RESPONSE_LIMIT then
       pUnit[Header]:= pUnit[Header].TrimRight + Format('  // dl:ok high-response@%s -- REVIEWED by the drag-lint ORM generator: ' +
         'a data class, %d of its %d methods are the column accessors of the Imc interface properties',
-        [TReviewMarkers.HashWindow(pUnit.ToStringArray, Header), Methods - 9, Methods]);
+        [TReviewMarkers.HashWindow(pUnit.ToStringArray, Header), Methods - NON_ACCESSOR_METHODS, Methods]);
   finally
     Callees.Free;
   end;
@@ -3049,12 +3052,12 @@ begin
     end;
     if I > 0 then
     begin
-      pSig  := pSig   + '; ';  // dl:ok concat-in-loop@ca22 -- REVIEWED 2026-11-17 v152 TTGEN: ported TableTools string building over a handful of key fields; kept 1:1
-      pArgObj:= pArgObj + ', ';  // dl:ok concat-in-loop@5d8c -- REVIEWED 2026-11-17 v152 TTGEN: ported TableTools string building over a handful of key fields; kept 1:1
-      pArgDir := pArgDir  + ', ';  // dl:ok concat-in-loop@628a -- REVIEWED 2026-11-17 v152 TTGEN: ported TableTools string building over a handful of key fields; kept 1:1
-      pLogFmt    := pLogFmt     + ' ';  // dl:ok concat-in-loop@36f0 -- REVIEWED 2026-11-17 v152 TTGEN: ported TableTools string building over a handful of key fields; kept 1:1
-      pLogObj := pLogObj  + ', ';  // dl:ok concat-in-loop@485e -- REVIEWED 2026-11-17 v152 TTGEN: ported TableTools string building over a handful of key fields; kept 1:1
-      pLogDir := pLogDir  + ', ';  // dl:ok concat-in-loop@aeca -- REVIEWED 2026-11-17 v152 TTGEN: ported TableTools string building over a handful of key fields; kept 1:1
+      pSig  := pSig   + '; ';  // dl:ok concat-in-loop@904e -- REVIEWED 2026-11-29 (re-hashed after v159 ORMGEN2; was 2026-11-17) v152 TTGEN: ported TableTools string building over a handful of key fields; kept 1:1
+      pArgObj:= pArgObj + ', ';  // dl:ok concat-in-loop@1fbc -- REVIEWED 2026-11-29 (re-hashed after v159 ORMGEN2; was 2026-11-17) v152 TTGEN: ported TableTools string building over a handful of key fields; kept 1:1
+      pArgDir := pArgDir  + ', ';  // dl:ok concat-in-loop@5fdc -- REVIEWED 2026-11-29 (re-hashed after v159 ORMGEN2; was 2026-11-17) v152 TTGEN: ported TableTools string building over a handful of key fields; kept 1:1
+      pLogFmt    := pLogFmt     + ' ';  // dl:ok concat-in-loop@31c3 -- REVIEWED 2026-11-29 (re-hashed after v159 ORMGEN2; was 2026-11-17) v152 TTGEN: ported TableTools string building over a handful of key fields; kept 1:1
+      pLogObj := pLogObj  + ', ';  // dl:ok concat-in-loop@4f21 -- REVIEWED 2026-11-29 (re-hashed after v159 ORMGEN2; was 2026-11-17) v152 TTGEN: ported TableTools string building over a handful of key fields; kept 1:1
+      pLogDir := pLogDir  + ', ';  // dl:ok concat-in-loop@59b6 -- REVIEWED 2026-11-29 (re-hashed after v159 ORMGEN2; was 2026-11-17) v152 TTGEN: ported TableTools string building over a handful of key fields; kept 1:1
     end;
     pSig:= pSig + 'const A' + FieldN + ': ' + ParamType;
     if SameText(CurField.VAR_TYPE, 'TSQLTimeStamp') then
@@ -3079,7 +3082,7 @@ begin
   end; // for
 end;
 
-procedure TOrmGenerator.GenerateNewClientObject(const TableName0: string; PasObject: TStringList);  // dl:ok method-too-long@cc78, param-name-prefix@6622 -- REVIEWED 2026-11-17 v152 TTGEN: verbatim TableTools generator (one Add per emitted line); splitting it risks the byte-identical output; param names: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane (REVIEWED SLZ-S11 2026-11-22)
+procedure TOrmGenerator.GenerateNewClientObject(const TableName0: string; PasObject: TStringList);  // dl:ok method-too-long@1e76, param-name-prefix@6622 -- REVIEWED 2026-11-29 (re-hashed after v159 ORMGEN2 grew it to 351 lines; was 2026-11-17) v152 TTGEN: verbatim TableTools generator (one Add per emitted line); splitting it risks the byte-identical output; param names: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane (REVIEWED SLZ-S11 2026-11-22)
 var
   SectionCode  : TStringList;
   TableId    : string;
@@ -4155,11 +4158,11 @@ begin
     Result:= SB.Append(Copy(pText, Kept, MaxInt)).ToString;
     { v159 ORMGEN2 S6: with the index, the uses clauses follow what the unit names }
     FUsesChanges:= nil;
-    if Assigned(FResolver) then
+    if Assigned(FUnitResolver) then
     begin
       var Map: TOrmUnitMap:= UnitMap;
       try
-        Result:= OrmRefreshUses(Result, FResolver, Map, FUsesChanges);
+        Result:= OrmRefreshUses(Result, FUnitResolver, Map, FUsesChanges);
       finally
         Map.Free;
       end;
