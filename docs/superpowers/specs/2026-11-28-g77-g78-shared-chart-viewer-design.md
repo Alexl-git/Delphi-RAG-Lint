@@ -70,6 +70,19 @@ engine (ask / site)  --writes-->  bundle folder (svg + plain + meta.json + index
    `Microsoft.Web.WebView2` (spike used 1.0.2903.40, x64 165,968 bytes).
 4. Set `UserDataFolder` explicitly under `%LOCALAPPDATA%\drag-lint\` (never next to the exe).
 
+### 3.4 Owner layout rules (2026-11-28, binding)
+
+1. RESIZE WITH THE HOST. The viewer fills its host (IDE panel, form, browser window) and follows every resize:
+   the WebView is aligned alClient (or the host sets its bounds on every WM_SIZE), the page uses
+   width/height 100% and the SVG keeps a viewBox with preserveAspectRatio="xMidYMid meet", so a resize
+   re-fits the chart without a reload. The spike window did not do this (fixed size); S1 and S2 must.
+   Acceptance: drag the host edge -- the chart re-fits within one frame; no scrollbars at fit-to-window zoom.
+2. ASPECT RATIO <= 2:1. A large layout (architecture, butterfly, call graph) is arranged so that its
+   width is at most 2x its height (2 px wide per 1 px high), not one long row: wrap wide layers into
+   several rows / columns, or switch rank direction (left-right vs top-down) to the one closer to 2:1.
+   Acceptance: on the largest ORM3 architecture chart and the 330 KB spike chart, bounding box
+   width/height <= 2.0 (measured from the SVG viewBox), and every label still readable at fit zoom.
+
 ## 4. Spike (1.57) -- what was measured
 
 Throwaway code: `C:\TEMP\claude\lanes\v157\G77\spike\G77Spike.dpr` (not merged). A Win64 VCL host form
