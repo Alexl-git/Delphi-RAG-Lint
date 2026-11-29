@@ -157,6 +157,24 @@ begin
       end;
 end;
 
+{ v159 RECV: the positions of the member-access refs in ARefs. The parser keeps no receiver text past
+  RECEIVER_TEXT_MAX (T-11) and a fluent chain continued on the next line leaves the resolver's line scan
+  nothing either, so `S<NL> .Replace(..)<NL> .Twin('x')` stores the call `Twin` with receiver_text ''. Its
+  member-access twin at the same position is what still says "qualified". Key: PositionKey. }
+function PositionKey(const ARef: TReference): Int64;
+const
+  LINE_SHIFT = 32; { line in the high dword, column in the low one }
+begin
+  Result:= (Int64(ARef.StartLine) shl LINE_SHIFT) or ARef.StartCol;
+end;
+
+function MemberAccessPositions(const ARefs: TArray<TReference>): TDictionary<Int64, Boolean>;
+begin
+  Result:= TDictionary<Int64, Boolean>.Create;
+  for var R: TReference in ARefs do
+    if R.Kind = KIND_MEMBER_ACCESS then Result.AddOrSetValue(PositionKey(R), True);
+end;
+
 function MakeFinding(const AFileId: Int64; const APath: string; const ARef: TReference; const AMessage: string;
   const AName: string): TLintFinding;
 begin
@@ -234,11 +252,14 @@ begin
               end;
               ByName.AddOrSetValue(NameKV.Key, G);
             end;
+          var Refs: TArray<TReference>:= ACtx.Store.GetReferencesFromFile(FileId);
+          var Members: TDictionary<Int64, Boolean>:= MemberAccessPositions(Refs);
           var Reported: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
           try
-            for var R: TReference in ACtx.Store.GetReferencesFromFile(FileId) do
+            for var R: TReference in Refs do
             begin
-              if (R.ReceiverText <> '') or (R.Kind = KIND_MEMBER_ACCESS) then Continue;
+              { v159 RECV: '' is also a receiver past the parser cap; a member-access twin means qualified }
+              if (R.ReceiverText <> '') or (R.Kind = KIND_MEMBER_ACCESS) or Members.ContainsKey(PositionKey(R)) then Continue;
               var Key: string:= R.NameText.ToLower;
               var G: TArray<TUnitDecl>;
               if not ByName.TryGetValue(Key, G) then Continue;
@@ -274,6 +295,7 @@ begin
             end;
           finally
             Reported.Free;
+            Members.Free;
           end;
         finally
           ByName.Free;

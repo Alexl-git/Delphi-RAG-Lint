@@ -1300,14 +1300,27 @@ begin
   end;
 end;
 
+{ v159 RECV: TRUE when ARef is a call whose receiver the index lost -- receiver_text '' with a member-access
+  row at the same position in ARefs. The parser keeps no receiver past RECEIVER_TEXT_MAX (T-11) and a
+  fluent chain continued on the next line leaves the resolver's line scan nothing either; a bare call never
+  has a member-access twin (a `with` body emits none). }
+function HasMemberTwin(const ARefs: TArray<TReference>; const ARef: TReference): Boolean;
+begin
+  Result:= False;
+  if (ARef.Kind <> REF_CALL) or (ARef.ReceiverText <> '') then Exit;
+  for var T in ARefs do
+    if (T.Kind = REF_MEMBER) and (T.StartLine = ARef.StartLine) and (T.StartCol = ARef.StartCol) then Exit(True);
+end;
+
 { What one ref shows, or '' for nothing. TYPE names count anywhere, as a receiver or as the ref itself;
   a member name only as a member, a bare routine only with no receiver: `Reset` and `Commit` are ordinary
-  names. TPath is not here: it computes strings. }
-function HeavyCategoryOfRef(const AReference: TReference): string;
+  names. TPath is not here: it computes strings. AQualified: the caller knows the ref has a receiver the
+  index lost (HasMemberTwin); a member-access row with no receiver text is such a ref by itself. }
+function HeavyCategoryOfRef(const AReference: TReference; AQualified: Boolean): string;
 begin
   var Head: string:= ReceiverHead(AReference.ReceiverText);
   var Name: string:= AReference.NameText;
-  var IsBare: Boolean:= AReference.ReceiverText = '';
+  var IsBare: Boolean:= (AReference.ReceiverText = '') and not AQualified and (AReference.Kind <> REF_MEMBER);
   var IsCall: Boolean:= (AReference.Kind = REF_CALL) or (AReference.Kind = REF_MEMBER);
   Result:=
     if MatchText(Head, HEAVY_TYPES_FILE) or MatchText(Name, HEAVY_TYPES_FILE) then CATEGORY_FILE
@@ -1387,9 +1400,10 @@ begin
       if Sym.Id = 0 then Continue;
       var OwnCategory: string:= HeavyCategoryOfQName(Sym.QualifiedName);
       if OwnCategory <> '' then Note(OwnCategory, Sym.QualifiedName);
-      for var R in RefsOfLib(Sym) do
+      var SymRefs: TArray<TReference>:= RefsOfLib(Sym);
+      for var R in SymRefs do
       begin
-        var Category: string:= HeavyCategoryOfRef(R);
+        var Category: string:= HeavyCategoryOfRef(R, HasMemberTwin(SymRefs, R));
         if Category <> '' then Note(Category, Sym.QualifiedName);
       end;
       var Facts: TSymbolFacts:= ALib.GetSymbolFacts(Cur.Key);
@@ -1527,9 +1541,10 @@ begin
       for var Item in Graph.Reach(Pair.Value.InitId) do
       begin
         if ALibraryStore <> nil then LoadBound(Item.Key.Id);
-        for var R in Graph.RefsOf(Item.Key) do
+        var ItemRefs: TArray<TReference>:= Graph.RefsOf(Item.Key);
+        for var R in ItemRefs do
         begin
-          var Category: string:= HeavyCategoryOfRef(R);
+          var Category: string:= HeavyCategoryOfRef(R, HasMemberTwin(ItemRefs, R));
           if Category = '' then
           begin
             if (ALibraryStore <> nil) and ((R.Kind = REF_CALL) or (R.Kind = REF_MEMBER)) and not Graph.HasEdge(Item.Key.Id, R.Id) then
