@@ -30,7 +30,7 @@ implementation
 uses
   System.SysUtils, System.Generics.Collections,
   Vcl.StdCtrls, Vcl.ComCtrls, Vcl.ExtCtrls, Winapi.Windows,
-  DragLint.Plugin.CliAsync, DragLint.Plugin.SearchParse,
+  DragLint.Plugin.CliAsync, DragLint.Plugin.ProcRun, DragLint.Plugin.SearchParse,
   DragLint.Plugin.HoverForm, DragLint.Plugin.DbResolver, DragLint.Plugin.Settings,
   DragLint.Plugin.ExeResolver, DragLint.Plugin.UsagesForm;
 
@@ -219,7 +219,8 @@ var
 begin
   K:= AKind;
   Q:= AQuery;
-  Outp:= Trim(AOutput);
+  { stdout+stderr arrive merged: skip the stderr notes (place notes, banners) that precede the document }
+  Outp:= Trim(if JsonDocStart(AOutput) > 0 then Copy(AOutput, JsonDocStart(AOutput), MaxInt) else AOutput);
 
   if AExitCode < 0 then
   begin

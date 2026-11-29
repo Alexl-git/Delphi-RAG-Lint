@@ -166,6 +166,18 @@ Check 'F-A4 --place repository: nothing declares the unit there, exit 1' ($r.rc 
 $r = Run @('find-unit', '--name', 'CopyName', '--in', $join, '--db', $A, '--place', 'bogus')
 Check 'F-A5 --place bogus: exit 2' ($r.rc -eq 2)
 
+# ---- W1-4: --quiet suppresses the stderr place notes (stdout unchanged) ----------------------
+$r = Run @('query', '--name', 'NAME', '--db', $A, '--json', '--quiet')
+Check 'W1-4a query --name --quiet: no repository / library note on stderr; stdout stays one JSON document with rows' (($r.err -notmatch 'repository:') -and ($r.err -notmatch 'library:') -and ($null -ne $r.json) -and (@($r.json).Count -ge 1)) "(err $($r.err))"
+$r = Run @('query', '--text', 'Customer name', '--db', $A, '--json', '--quiet')
+Check 'W1-4b query --text --quiet: no repository / library note on stderr' (($r.err -notmatch 'repository:') -and ($r.err -notmatch 'library:')) "(err $($r.err))"
+$r = Run @('query', '--name', 'NAME', '--db', $N, '--json', '--quiet')
+Check 'W1-4c query --name --quiet on a project with no repository: no "repository: not configured"' ($r.err -notmatch 'repository:') "(err $($r.err))"
+$r = Run @('find-unit', '--name', 'CopyName', '--in', $join, '--db', $A, '--quiet')
+Check 'W1-4d find-unit --quiet: no "library: not configured" on stderr; the Dry run line is unchanged' (($r.err -notmatch 'library:') -and (@($r.out | Where-Object { $_ -match '^Dry run: add unit "uTools"' }).Count -eq 1)) "(err $($r.err))"
+$r = Run @('query', '--name', 'NAME', '--db', $A, '--json')
+Check 'W1-4e control: without --quiet the notes are still printed' ($r.err -match '(?m)^library: not configured') "(err $($r.err))"
+
 Write-Host ''
 Write-Host "run_v156_TSN: $($script:pass) passed, $($script:fail) failed" -ForegroundColor $(if ($script:fail -eq 0) { 'Green' } else { 'Red' })
 if (-not $KeepScratch) { try { [IO.Directory]::Delete($work, $true) } catch { } }

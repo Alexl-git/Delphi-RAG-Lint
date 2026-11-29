@@ -6042,6 +6042,37 @@
       }
     },
     {
+      "id": "structure-new-only",
+      "title": "New findings only (Structure form)",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "1.56.0-alpha",
+      "summary": "Shows only the findings of the current unit that the saved lint baseline does not hold",
+      "intro": "Read this when an old unit carries hundreds of accepted findings and you want to see only what your change added. Tick new only above the Structure form tree: the Diagnostics list keeps the findings that are not in `<project>\\_D-RAG\\lint-baseline.json`, written by `lint-all --write-baseline`.",
+      "wikiPage": "Structure-New-Only",
+      "surfaces": [
+        {
+          "type": "ide-menu",
+          "path": "drag-lint > Show Structure",
+          "steps": ["Write the baseline once: `drag-lint lint-all --db <db> --write-baseline <project folder>\\_D-RAG\\lint-baseline.json`", "Open the Structure form (drag-lint > Show Structure)", "Tick new only beside regex above the tree", "The Diagnostics root reads Diagnostics (N new of M) and lists only the new findings"]
+        }
+      ],
+      "audience": "both",
+      "questions": [
+        {
+          "ask": "How do I see only the findings my change added in the IDE?",
+          "command": "drag-lint lint-all --db <db> --write-baseline <project folder>\\_D-RAG\\lint-baseline.json"
+        }
+      ],
+      "verified": {
+        "date": "2026-11-27",
+        "by": "ENGINE",
+        "build": "1.56.0-alpha",
+        "surfaceHash": "2c75ee51617a729f96f29cd89590e628b2e02d06c819c59f0d5b7bcf9305b426"
+      }
+    },
+    {
       "id": "v151-oo-rules",
       "title": "Object-model lint rules (Equals/hash, events, GUIDs, exports)",
       "group": "linting",
@@ -14838,6 +14869,42 @@
         "surfaceHash": "86743e3e74f44bf4836c5ed3fab9f985a7d5563d712795c9fb85db304b2c874d"
       },
       "homeOrder": 20
+    },
+    {
+      "id": "structure-live-metrics",
+      "title": "Live routine metrics (Structure form)",
+      "group": "editor-integration",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "1.56.0-alpha",
+      "summary": "Shows the length and cyclomatic complexity of the routine under the caret, from the index",
+      "intro": "Read this when you want to see how long and how branchy the routine you are editing is without running a report. The line under the Structure form tree names the routine the caret is in, its body lines and its cyclomatic complexity, read from the project index (metrics --level routine).",
+      "wikiPage": "Structure-Live-Metrics",
+      "surfaces": [
+        {
+          "type": "ide-menu",
+          "path": "drag-lint > Show Structure",
+          "steps": ["Open the Structure form (drag-lint > Show Structure)", "Put the caret inside a routine of an indexed unit", "The line under the tree reads `<routine>: <N> lines, cyclomatic <C>`"]
+        },
+        {
+          "type": "cli",
+          "verb": "metrics",
+          "example": "drag-lint metrics --db <db> --level routine --in <file> --top 0 --json"
+        }
+      ],
+      "audience": "both",
+      "questions": [
+        {
+          "ask": "How long and how complex is the routine I am editing?",
+          "command": "drag-lint metrics --db <db> --level routine --in <file> --top 0 --json"
+        }
+      ],
+      "verified": {
+        "date": "2026-11-27",
+        "by": "ENGINE",
+        "build": "1.56.0-alpha",
+        "surfaceHash": "ef0ba6e61e926594bb7c2e1e71fa5a0ee7b2e766c5f2585ab1521461310875d7"
+      }
     },
     {
       "id": "lsp-full-rules",

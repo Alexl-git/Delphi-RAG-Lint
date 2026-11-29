@@ -756,6 +756,16 @@ begin
   end;
 end;
 
+procedure TestJsonDocStart;
+begin
+  Check('J1 JsonDocStart: a document alone starts at 1', JsonDocStart('[{"a":1}]') = 1);
+  Check('J2 JsonDocStart: stderr place notes before the document are skipped',
+    JsonDocStart('repository: copy from x of C:\a[1]\b'#13#10'library: not configured'#13#10'[{"a":1}]') =
+      Pos(#10'[{', 'repository: copy from x of C:\a[1]\b'#13#10'library: not configured'#13#10'[{"a":1}]') + 1);
+  Check('J3 JsonDocStart: an object document', JsonDocStart('note'#10'{"a":1}') = 6);
+  Check('J4 JsonDocStart: no document -> 0 (a bracket inside a note line is not one)', JsonDocStart('ERROR: x [y]') = 0);
+end;
+
 procedure TestStructureAsync;
 const
   FILE_PATH = 'C:\fake\FakeUnit.pas';
@@ -799,6 +809,19 @@ begin
   C.Free;
   Pump(FAKE_SLOW_MS + 1500);
   Check('K6 a cache freed mid-fetch gets no callback (and no access violation)', Latest = 0, IntToStr(Latest));
+
+  { An unloading package: StopStructureFetches must leave no queued answer behind, even for a LIVE cache. }
+  Latest:= 0;
+  C:= TDragLintStructureCache.Create;
+  try
+    C.RefreshSymbolsAsync(FILE_PATH, ParamStr(0), '',
+      procedure(const AFile: string; const ASyms: TArray<TSymbolInfo>) begin Inc(Latest); end);
+    StopStructureFetches;
+    Pump(300);
+    Check('K7 StopStructureFetches (package unload) drops the queued answer: no callback after it', Latest = 0, IntToStr(Latest));
+  finally
+    C.Free;
+  end;
 end;
 
 procedure TestRefactorAsync;
@@ -865,6 +888,7 @@ begin
   GPass:= 0; GFail:= 0;
   try
     TestCodeLensFallbackNonBlocking;
+    TestJsonDocStart;
     TestStructureAsync;
     TestRefactorAsync;
     TestGate;

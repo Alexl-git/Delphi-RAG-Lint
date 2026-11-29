@@ -115,4 +115,16 @@ object OverlapForm: TOverlapForm
       Height = 21
     end
   end
+  object LstM: TListBox
+    Left = 700
+    Top = 10
+    Width = 200
+    Height = 100
+  end
+  object BtnN: TButton
+    Left = 710
+    Top = 30
+    Width = 75
+    Height = 25
+  end
 end

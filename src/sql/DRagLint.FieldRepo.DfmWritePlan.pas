@@ -245,7 +245,6 @@ const
   UNIT_CX_TABLE = 'cxGridCustomTableView';
   UNIT_CX_GRAPHICS = 'cxGraphics';
   SCHEMA_WITH_GRID = 3; // DL_GRID_COLUMNS
-  SCHEMA_WITH_EDITORS = 5; // DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME, PROPERTIES
   PROP_EDITOR = 'Properties';
   PROP_EDITOR_CLASS = 'PropertiesClassName';
   COL_VIEW_NAME = 'VIEW_NAME';
@@ -2601,7 +2600,7 @@ begin
     raise EDfmWriteSelection.Create('a field selection needs one form and one dataset');
   LoadRows;
   FGridTable := RepoSchemaVersion(FRepo) >= SCHEMA_WITH_GRID;
-  FEditorColumns := RepoSchemaVersion(FRepo) >= SCHEMA_WITH_EDITORS;
+  FEditorColumns := RepoSchemaVersion(FRepo) >= REPO_SCHEMA_VERSION_DERIVED;
   for VFile in UniquePaths(pFiles) do
   begin
     FBde := if Assigned(FRules.PolicyOf) then FRules.PolicyOf(VFile) else dbpFull;

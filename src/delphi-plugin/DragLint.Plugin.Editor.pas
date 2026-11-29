@@ -5159,7 +5159,7 @@ var
   P  : Integer    ;
 begin
   Result:= '';
-  P:= Pos('[', AOutput); { skip any "(loaded defaults...)" banner prefix }
+  P:= JsonDocStart(AOutput); { skip the stderr notes / "(loaded defaults...)" banner before the document }
   if P <= 0 then Exit;
   V:= nil;
   try V:= TJSONObject.ParseJSONValue(Copy(AOutput, P, MaxInt)); except on E: Exception do DLT('hover', 'qname answer unreadable: ' + E.Message); end;

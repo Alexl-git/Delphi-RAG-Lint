@@ -7,7 +7,7 @@
   neighbours, so a rule that fires too much or too little fails. Positive controls: the Dispatch handler
   (5 bindings, 3 kinds) and the overlap of BtnB over BtnA fire; silent controls are the single-kind Row handlers,
   the 2-binding Pair handler, hidden / aligned / anchored / non-visual / stacked / backdrop-contained controls,
-  and a 1 px border share. Also: the OFF defaults and the threshold option.
+  and a 1 px border share. A button inside a TListBox fires (REV-F N3: 'Box' alone is no backdrop). Also: the OFF defaults and the threshold option.
 #>
 [CmdletBinding()]
 param(
@@ -71,7 +71,7 @@ Compare-Rule 'dfm-god-handler default threshold' 'dfm-god-handler' $OnCfg @('God
 # positive-control: the threshold option lowers the bar; Other (4 bindings, 2 kinds) now fires, Pair (2) and Row (1 kind) still do not
 Compare-Rule 'dfm-god-handler threshold 3' 'dfm-god-handler' $Thr3 @('GodForm.dfm:4', 'GodForm.dfm:39')
 # positive-control: BtnB over BtnA, EdtJ over BtnI, ChB over ChA inside a panel
-Compare-Rule 'dfm-control-overlap' 'dfm-control-overlap' $OnCfg @('OverlapForm.dfm:10', 'OverlapForm.dfm:77', 'OverlapForm.dfm:112')
+Compare-Rule 'dfm-control-overlap' 'dfm-control-overlap' $OnCfg @('OverlapForm.dfm:10', 'OverlapForm.dfm:77', 'OverlapForm.dfm:112', 'OverlapForm.dfm:125')
 
 Write-Host 'DEFAULTS' -ForegroundColor Cyan
 $all = Get-Found '' $OffCfg

@@ -96,6 +96,8 @@
         <DCCReference Include="DragLint.Plugin.RegistryColors.pas"/>
         <DCCReference Include="DragLint.Plugin.DiagnosticCache.pas"/>
         <DCCReference Include="DragLint.Plugin.DiagList.pas"/>
+        <DCCReference Include="DragLint.Plugin.NewFindings.pas"/>
+        <DCCReference Include="DragLint.Plugin.LiveMetrics.pas"/>
         <DCCReference Include="DragLint.Plugin.CodeLensCache.pas"/>
         <DCCReference Include="DragLint.Plugin.EditViewNotifier.pas"/>
         <DCCReference Include="DragLint.Plugin.StructureCache.pas"/>
@@ -155,6 +157,7 @@
         <DCCReference Include="..\core\DRagLint.Core.Model.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.Config.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.ConfigWriter.pas"/>
+        <DCCReference Include="..\lint\DRagLint.Lint.Baseline.pas"/>
         <DCCReference Include="DragLint.Plugin.LintOptionsFrame.pas"/>
         <DCCReference Include="DragLint.Plugin.CycleFix.pas"/>
         <DCCReference Include="DragLint.Plugin.UsesDepsFrame.pas"/>

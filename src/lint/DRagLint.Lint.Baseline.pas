@@ -242,7 +242,7 @@ begin
 
     Result:= nil;
     Fps:= FingerprintsOf(AFindings);
-    for i:= 0 to High(AFindings) do
+    for i:= 0 to High(AFindings) do  // dl:ok index-possibly-out-of-range@666c -- REVIEWED 2026-11-27 (W1-2): FingerprintsOf appends exactly one hash per finding, so Length(Fps) = Length(AFindings)
       if not Known.ContainsKey(Fps[i]) then
         Result:= Result + [AFindings[i]];
   finally
