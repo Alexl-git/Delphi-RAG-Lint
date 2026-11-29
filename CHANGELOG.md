@@ -3,6 +3,11 @@
 All notable changes to Delphi-RAG-Lint. This project is **alpha -- expect
 breaking changes** until v2.0.
 
+## v1.59.0-alpha -- unreleased
+
+- Fixed: a baseline fingerprint now uses one canonical path (expanded, lowercase), so a baseline written by `lint <relative>` is honoured by `lint-all`, `lint <full path>` and the IDE, and the other way round; baselines written before 1.59 (absolute paths) keep matching. New public `TBaseline.FingerprintOf`.
+- Fixed: `lint-all --changed-since <rev>` now also narrows the `review-marker-*` findings to the changed lines.
+
 ## v1.58.0-alpha -- 2026-11-29
 
 - ENGINE (LENG): engine copies are whole-folder copies with a companion-DLL check (`Assert-EngineCompanions`), no Windows error popups in the test helpers, the battery stages the exe built in the worktree, and `stage-engine` refreshes `drag-lint-config.exe` from its build folder. New guard `run_engine_companion_dlls_guard.ps1`.

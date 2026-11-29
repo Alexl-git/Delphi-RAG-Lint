@@ -19,7 +19,9 @@ type
   /// </remarks>
   TBaseline = class
   strict private
-    /// <summary>Lowercased, backslash-normalized file path.</summary>
+    /// <summary>Canonical file path: backslash-normalized, expanded against the current directory, lowercased.
+    /// The spelling typed (relative or full) does not change the fingerprint; a path that is already absolute
+    /// is unchanged, so every baseline written before 1.59 keeps matching.</summary>
     /// <param name="APath"><!-- drag-lint:auto type -->const string</param>
     /// <returns><!-- drag-lint:auto -->string -- Observed: LowerCase(StringReplace(APath,
     /// '/', '\', [rfReplaceAll])).</returns>
@@ -59,6 +61,19 @@ type
     class function SourceLineText(const AFile: string; ALine: Integer;
       const ACache: TDictionary<string, TArray<string>>): string; static;
   public
+    /// <summary>The ONE recipe of a baseline fingerprint: SHA-256 hex of
+    /// lowercase(rule) + '|' + canonical path + '|' + line text (+ #0 + ordinal when AOccurrence &gt; 0).
+    /// The canonical path is expanded against the current directory, backslashes, lowercase, so a relative
+    /// and a full spelling of one file agree.</summary>
+    /// <param name="ARuleId">Rule id; case-insensitive.</param>
+    /// <param name="AFilePath">The file as typed or stored, relative or full; '' stays ''.</param>
+    /// <param name="ALineText">The finding's source line, already trimmed.</param>
+    /// <param name="AOccurrence">0 for the first finding with this rule, path and line text; n for the
+    /// n-th repeat in the same run (0-based).</param>
+    /// <returns>The fingerprint as stored in a baseline file.</returns>
+    /// <remarks>Pure apart from reading the current directory. Callers that fingerprint text they hold in
+    /// memory (the IDE new-only filter) call this instead of copying the recipe.</remarks>
+    class function FingerprintOf(const ARuleId, AFilePath, ALineText: string; AOccurrence: Integer): string; static;
     /// <summary>Fingerprints with an occurrence ordinal appended pre-hash, so two
     /// findings on identical-text lines in the same (rule,file) disambiguate.</summary>
     /// <param name="AFindings"><!-- drag-lint:auto type -->const TArray&lt;TLintFinding&gt;</param>
@@ -138,7 +153,7 @@ implementation
 
 class function TBaseline.NormPath(const APath: string): string;
 begin
-  Result:= LowerCase(StringReplace(APath, '/', '\', [rfReplaceAll]));
+  Result:= if APath = '' then '' else LowerCase(ExpandFileName(StringReplace(APath, '/', '\', [rfReplaceAll])));
 end;
 
 class function TBaseline.SourceLineText(const AFile: string; ALine: Integer;
@@ -159,12 +174,18 @@ begin
   if (ALine - 1) <= High(Lines) then Result:= Trim(Lines[ALine - 1]);
 end;
 
+class function TBaseline.FingerprintOf(const ARuleId, AFilePath, ALineText: string; AOccurrence: Integer): string;
+begin
+  var Ord: string:= if AOccurrence <= 0 then '' else #0 + IntToStr(AOccurrence);
+  Result:= THashSHA2.GetHashString(LowerCase(ARuleId) + '|' + NormPath(AFilePath) + '|' + ALineText + Ord);
+end;
+
 class function TBaseline.FingerprintsOf(const AFindings: TArray<TLintFinding>): TArray<string>;
 var
   Cache  : TDictionary<string, TArray<string>>;
   Counts : TDictionary<string, Integer>;
   F      : TLintFinding;
-  LineTxt, BaseKey, Ord, Raw: string;
+  LineTxt, BaseKey: string;
   N      : Integer;
 begin
   Result:= nil;
@@ -177,9 +198,7 @@ begin
       BaseKey:= LowerCase(F.RuleId) + '|' + NormPath(F.FilePath) + '|' + LineTxt;
       if not Counts.TryGetValue(BaseKey, N) then N:= 0;
       Counts.AddOrSetValue(BaseKey, N + 1);
-      Ord:= if N = 0 then '' else #0 + IntToStr(N);
-      Raw:= BaseKey + Ord;
-      Result:= Result + [THashSHA2.GetHashString(Raw)];
+      Result:= Result + [FingerprintOf(F.RuleId, F.FilePath, LineTxt, N)];
     end;
   finally
     Counts.Free;

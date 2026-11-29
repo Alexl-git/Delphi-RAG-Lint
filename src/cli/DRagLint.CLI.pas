@@ -13474,6 +13474,24 @@ begin
     Cfg.ThresholdFor('review-marker-reason-unreviewed', REVIEW_STAMP_DEFAULT_MAX_AGE_DAYS), AUnjudgedRules, AMarkerUnion,
     AArgs.RulesDir);
 
+  { v159 LINTCLI: the review-marker-* hints are made by ApplyLineMarkers, AFTER lint-all's --changed-since
+    narrowing, so they came out unfiltered (INT: 2433 CLI / 85 plugin). Narrow them the same way. The
+    other findings were narrowed already; only the hints go through the filter, and its note is dropped
+    (the run's one note, with the counts of the first pass, was printed already). }
+  if AArgs.ChangedSince <> '' then
+  begin
+    var HintSince: TChangedSinceRequest:= Default(TChangedSinceRequest);
+    HintSince.Revision:= AArgs.ChangedSince;
+    HintSince.ProjectPath:= AArgs.ProjectPath;
+    HintSince.DbPath:= APrimaryDb;
+    var Hints, Others: TArray<TLintFinding>;
+    for F in AFindings do
+      if StartsText('review-marker-', F.RuleId) then Hints:= Hints + [F] else Others:= Others + [F];
+    var HintNote: string;
+    if (Length(Hints) > 0) and KeepFindingsChangedSince(HintSince, Hints, HintNote) then
+      AFindings:= Others + Hints;
+  end;
+
   { 1: config -- severity remap + enable/disable filter.
 
     --rule NARROWS HERE, after the markers and before the config filter (D4).
