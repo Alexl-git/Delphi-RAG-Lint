@@ -21,7 +21,8 @@ type
   strict private
     /// <summary>Canonical file path: backslash-normalized, expanded against the current directory, lowercased.
     /// The spelling typed (relative or full) does not change the fingerprint; a path that is already absolute
-    /// is unchanged, so every baseline written before 1.59 keeps matching.</summary>
+    /// is unchanged, so every baseline written before 1.59 keeps matching; one written with a RELATIVE path
+    /// is matched through LegacyNormPath (Filter).</summary>
     /// <param name="APath"><!-- drag-lint:auto type -->const string</param>
     /// <returns><!-- drag-lint:auto -->string -- Observed: if APath = '' then ''.</returns>
     /// <remarks>
@@ -38,6 +39,17 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function NormPath(const APath: string): string; static;
+    /// <summary>The path spelling of a baseline written before 1.59: backslash-normalized and lowercased,
+    /// NOT expanded -- a relative path stays relative (REV-159 S5).</summary>
+    /// <param name="APath">The finding's file path as the engine reports it.</param>
+    /// <returns>The lowercased path as typed.</returns>
+    class function LegacyNormPath(const APath: string): string; static;
+    /// <summary>FingerprintsOf with the path spelling chosen: ALegacy = True hashes LegacyNormPath (the
+    /// pre-1.59 recipe), False hashes NormPath.</summary>
+    /// <param name="AFindings">The findings to fingerprint, in output order.</param>
+    /// <param name="ALegacy">True for the pre-1.59 path spelling.</param>
+    /// <returns>One fingerprint per finding, in the same order.</returns>
+    class function FingerprintsWith(const AFindings: TArray<TLintFinding>; ALegacy: Boolean): TArray<string>; static;
     /// <summary>Reads (and caches in ACache) the trimmed text of line ALine
     /// (1-based) from AFile; '' if the file/line is unavailable.</summary>
     /// <param name="AFile"><!-- drag-lint:auto type -->const string</param>
@@ -141,7 +153,9 @@ type
     class procedure Write(const APath: string; const AFindings: TArray<TLintFinding>); static;
     /// <summary>Returns only findings whose fingerprint is absent from the
     /// baseline at APath. If APath is missing/unreadable, returns AFindings
-    /// unchanged.</summary>
+    /// unchanged. A finding also counts as baselined when its pre-1.59 fingerprint
+    /// (path as typed, not expanded) is in the file, so a 1.58 baseline written
+    /// with a relative path keeps matching (REV-159 S5, run_v159_LINTCLI BACKCOMPAT).</summary>
     /// <param name="APath"><!-- drag-lint:auto type -->const string</param>
     /// <param name="AFindings"><!-- drag-lint:auto type -->const TArray&lt;TLintFinding&gt;</param>
     /// <returns><!-- drag-lint:auto type -->TArray&lt;TLintFinding&gt;</returns>
@@ -166,6 +180,11 @@ implementation
 class function TBaseline.NormPath(const APath: string): string;
 begin
   Result:= if APath = '' then '' else LowerCase(ExpandFileName(StringReplace(APath, '/', '\', [rfReplaceAll])));
+end;
+
+class function TBaseline.LegacyNormPath(const APath: string): string;
+begin
+  Result:= LowerCase(StringReplace(APath, '/', '\', [rfReplaceAll]));
 end;
 
 class function TBaseline.SourceLineText(const AFile: string; ALine: Integer;
@@ -193,11 +212,16 @@ begin
 end;
 
 class function TBaseline.FingerprintsOf(const AFindings: TArray<TLintFinding>): TArray<string>;
+begin
+  Result:= FingerprintsWith(AFindings, False);
+end;
+
+class function TBaseline.FingerprintsWith(const AFindings: TArray<TLintFinding>; ALegacy: Boolean): TArray<string>;
 var
   Cache  : TDictionary<string, TArray<string>>;
   Counts : TDictionary<string, Integer>;
   F      : TLintFinding;
-  LineTxt, BaseKey: string;
+  LineTxt, BaseKey, P: string;
   N      : Integer;
 begin
   Result:= nil;
@@ -207,10 +231,11 @@ begin
     for F in AFindings do
     begin
       LineTxt:= SourceLineText(F.FilePath, F.StartLine, Cache);
-      BaseKey:= LowerCase(F.RuleId) + '|' + NormPath(F.FilePath) + '|' + LineTxt;
+      P:= if ALegacy then LegacyNormPath(F.FilePath) else NormPath(F.FilePath);
+      BaseKey:= LowerCase(F.RuleId) + '|' + P + '|' + LineTxt;
       if not Counts.TryGetValue(BaseKey, N) then N:= 0;
       Counts.AddOrSetValue(BaseKey, N + 1);
-      Result:= Result + [FingerprintOf(F.RuleId, F.FilePath, LineTxt, N)];
+      Result:= Result + [THashSHA2.GetHashString(BaseKey + (if N <= 0 then '' else #0 + IntToStr(N)))];
     end;
   finally
     Counts.Free;
@@ -252,6 +277,7 @@ var
   Known  : TDictionary<string, Boolean>;
   V      : TJSONValue;
   Fps    : TArray<string>;
+  Legacy : TArray<string>;
   i      : Integer;
 begin
   if not TFile.Exists(APath) then Exit(AFindings);
@@ -273,8 +299,9 @@ begin
 
     Result:= nil;
     Fps:= FingerprintsOf(AFindings);
+    Legacy:= FingerprintsWith(AFindings, True);
     for i:= 0 to High(AFindings) do  // dl:ok index-possibly-out-of-range@666c -- REVIEWED 2026-11-27 (W1-2): FingerprintsOf appends exactly one hash per finding, so Length(Fps) = Length(AFindings)
-      if not Known.ContainsKey(Fps[i]) then
+      if not Known.ContainsKey(Fps[i]) and not Known.ContainsKey(Legacy[i]) then
         Result:= Result + [AFindings[i]];
   finally
     RootVal.Free;

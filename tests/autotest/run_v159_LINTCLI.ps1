@@ -31,6 +31,15 @@ function Invoke-Engine([string]$pFolder, [string[]]$pArguments) {
   } finally { Pop-Location }
 }
 function Get-Findings($pRun) { try { return @($pRun.Out | ConvertFrom-Json | ForEach-Object { $_ }) } catch { return @() } }
+# REV-159 T1: the count a baseline run LEFT, or -1 when the run failed or its output is not a JSON array --
+# so a "honours baseline" check ($n -eq 0) cannot pass on an engine error or a refused baseline.
+# lint exits non-zero when findings remain, so exit 0 is demanded only of a run that left none.
+function Get-LeftCount($pRun) {
+  try { $j = $pRun.Out | ConvertFrom-Json -NoEnumerate } catch { return -1 }
+  if ($j -isnot [array]) { return -1 }
+  if (($j.Count -eq 0) -and ($pRun.Code -ne 0)) { return -1 }
+  return $j.Count
+}
 function Write-Ascii([string]$pPath, [string]$pText) { [IO.File]::WriteAllText($pPath, ($pText -replace "`r?`n", "`r`n"), [Text.Encoding]::ASCII) }
 function Invoke-Git([string]$pFolder, [string[]]$pArguments) {
   Push-Location -LiteralPath $pFolder
@@ -89,19 +98,19 @@ function Test-Baseline {
 
   [void](Invoke-Engine $dir @('lint', 'Invoices.pas', '--db', $db, '--write-baseline', 'rel.json'))
   Check 'relative baseline file written' (Test-Path -LiteralPath (Join-Path $dir 'rel.json'))
-  $n = @(Get-Findings (Invoke-Engine $dir @('lint', 'Invoices.pas', '--db', $db, '--baseline', 'rel.json', '--json'))).Count
+  $n = Get-LeftCount (Invoke-Engine $dir @('lint', 'Invoices.pas', '--db', $db, '--baseline', 'rel.json', '--json'))
   Check 'lint <rel> honours rel baseline (same spelling)' ($n -eq 0) "left $n"
-  $n = @(Get-Findings (Invoke-Engine $dir @('lint', $full, '--db', $db, '--baseline', 'rel.json', '--json'))).Count
+  $n = Get-LeftCount (Invoke-Engine $dir @('lint', $full, '--db', $db, '--baseline', 'rel.json', '--json'))
   Check 'lint <full path> honours rel baseline' ($n -eq 0) "left $n"
-  $n = @(Get-Findings (Invoke-Engine $dir ($la + @('--baseline', 'rel.json')))).Count
-  Check 'lint-all honours rel baseline for the findings lint wrote' ($n -le ($ctlAll - $ctl)) "left $n of $ctlAll (lint wrote $ctl)"
+  $n = Get-LeftCount (Invoke-Engine $dir ($la + @('--baseline', 'rel.json')))
+  Check 'lint-all honours rel baseline for the findings lint wrote' (($n -ge 0) -and ($n -le ($ctlAll - $ctl))) "left $n of $ctlAll (lint wrote $ctl)"
 
   [void](Invoke-Engine $dir @('lint-all', '--db', $db, '--library-db', 'none', '--write-baseline', 'all.json'))
-  $n = @(Get-Findings (Invoke-Engine $dir ($la + @('--baseline', 'all.json')))).Count
+  $n = Get-LeftCount (Invoke-Engine $dir ($la + @('--baseline', 'all.json')))
   Check 'lint-all honours all baseline' ($n -eq 0) "left $n"
-  $n = @(Get-Findings (Invoke-Engine $dir @('lint', 'Invoices.pas', '--db', $db, '--baseline', 'all.json', '--json'))).Count
+  $n = Get-LeftCount (Invoke-Engine $dir @('lint', 'Invoices.pas', '--db', $db, '--baseline', 'all.json', '--json'))
   Check 'lint <rel> honours lint-all baseline' ($n -eq 0) "left $n"
-  $n = @(Get-Findings (Invoke-Engine $dir @('lint', $full, '--db', $db, '--baseline', 'all.json', '--json'))).Count
+  $n = Get-LeftCount (Invoke-Engine $dir @('lint', $full, '--db', $db, '--baseline', 'all.json', '--json'))
   Check 'lint <full path> honours lint-all baseline' ($n -eq 0) "left $n"
 
   # backward compatibility: a baseline an older engine wrote (absolute path as lint-all spelled it)
@@ -114,11 +123,26 @@ function Test-Baseline {
     $fps += (Get-OldFingerprint $f.rule $f.file_path $text $k)
   }
   [IO.File]::WriteAllText((Join-Path $dir 'old.json'), (@{ version = 1; fingerprints = $fps } | ConvertTo-Json -Compress))
-  $n = @(Get-Findings (Invoke-Engine $dir ($la + @('--baseline', 'old.json')))).Count
+  $n = Get-LeftCount (Invoke-Engine $dir ($la + @('--baseline', 'old.json')))
   Check "BACKCOMPAT old absolute-path baseline still matches in lint-all ($($fps.Count) fingerprints)" ($n -eq 0) "left $n"
-  $n = @(Get-Findings (Invoke-Engine $dir @('lint', $full, '--db', $db, '--baseline', 'old.json', '--json'))).Count
+  $n = Get-LeftCount (Invoke-Engine $dir @('lint', $full, '--db', $db, '--baseline', 'old.json', '--json'))
   Check 'BACKCOMPAT old baseline matches lint <full path>' ($n -eq 0) "left $n"
-}
+  # REV-159 S5: a 1.58 baseline written by `lint Invoices.pas --write-baseline` hashed the RELATIVE spelling
+  $seen = @{}; $fpsRel = @(); $relCount = 0
+  foreach ($f in (Get-Findings (Invoke-Engine $dir @('lint', 'Invoices.pas', '--db', $db, '--json')))) {
+    $text = if ($f.start_line -ge 1) { $lines[$f.start_line - 1].Trim() } else { '' }
+    $key = $f.rule.ToLowerInvariant() + '|' + $f.file_path.ToLowerInvariant() + '|' + $text
+    $k = 0; if ($seen.ContainsKey($key)) { $k = $seen[$key] }; $seen[$key] = $k + 1
+    $fpsRel += (Get-OldFingerprint $f.rule $f.file_path $text $k)
+    if (-not [IO.Path]::IsPathRooted($f.file_path)) { $relCount++ }
+  }
+  [IO.File]::WriteAllText((Join-Path $dir 'oldrel.json'), (@{ version = 1; fingerprints = $fpsRel } | ConvertTo-Json -Compress))
+  $n = Get-LeftCount (Invoke-Engine $dir @('lint', 'Invoices.pas', '--db', $db, '--baseline', 'oldrel.json', '--json'))
+  Check "BACKCOMPAT old RELATIVE-path baseline still matches lint <rel> ($($fpsRel.Count) fingerprints, $relCount relative)" (($relCount -ge 1) -and ($n -eq 0)) "left $n"
+  # negative control: a baseline of unrelated fingerprints leaves every finding (Get-LeftCount is not stuck at 0)
+  [IO.File]::WriteAllText((Join-Path $dir 'none.json'), '{"version":1,"fingerprints":["0000"]}')
+  $n = Get-LeftCount (Invoke-Engine $dir @('lint', 'Invoices.pas', '--db', $db, '--baseline', 'none.json', '--json'))
+  Check "CONTROL an unrelated baseline leaves all $ctl findings" ($n -eq $ctl) "left $n"}
 
 function Get-Unused($pRun) {
   return (@(Get-Findings $pRun | Where-Object { $_.rule -eq 'review-marker-unused' } | ForEach-Object { Split-Path -Leaf $_.file_path } | Sort-Object) -join ',')
