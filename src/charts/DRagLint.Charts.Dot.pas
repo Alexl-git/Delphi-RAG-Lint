@@ -222,6 +222,11 @@ function DotRun(const pDotExe, pDotFile, pSvg, pPlain, pPng, pPdf: string): TArr
 /// <exception cref="EChartsDot">As DotRun.</exception>
 /// <remarks>
 /// Port of Invoke-DotLayout (Emit-Common.ps1:2814).
+/// G-77 S1, spec 3.4.2 (owner layout rule): a LARGE layout (wider than ASPECT_MIN_WIDTH_PT) that is more than
+/// twice as wide as high is laid out again with its rank direction flipped (LR/RL to TB, TB/BT to LR); the flip is
+/// kept when it is at most 2:1, or nearer to square than the original. A layout still over 2:1 after that is drawn
+/// with ratio=0.5 (Graphviz spreads the ranks to a 2:1 box; labels keep their size). The .dot file holds the text
+/// that was drawn. A smaller layout is never touched, so its bytes stay what they were.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Q.Architecture.Emit (DRagLint.Charts.Q.Architecture.pas), DRagLint.Charts.Q.Butterfly.Emit (DRagLint.Charts.Q.Butterfly.pas), DRagLint.Charts.Q.ChangeImpact.Emit (DRagLint.Charts.Q.ChangeImpact.pas), DRagLint.Charts.Q.ClassSurface.Emit (DRagLint.Charts.Q.ClassSurface.pas), DRagLint.Charts.Q.Consumers.TConsumersChart.Emit (DRagLint.Charts.Q.Consumers.pas) (+20 more)</para>
 /// <para>Calls: DRagLint.Charts.Dot.DotRun, ForceDirectories</para>
@@ -249,6 +254,14 @@ const
   ANCHOR_PATTERN = '<a[\s>]';
   PNG_DPI_SWITCH = '-Gdpi=110';
   WAIT_FOREVER = 0;
+  ASPECT_MAX = 2.0;
+  ASPECT_MIN_WIDTH_PT = 1600;
+  ASPECT_RATIO_ATTR = '  ratio=0.5;';
+  RE_VIEWBOX = 'viewBox="[\d.]+ [\d.]+ ([\d.]+) ([\d.]+)"';
+  RE_RANKDIR = '\brankdir\s*=\s*"?(LR|RL|TB|BT)"?';
+  G_W = 1;
+  G_H = 2;
+  G_DIR = 1;
 
 function IsBlank(const pS: string): Boolean;
 begin
@@ -385,6 +398,39 @@ begin
     raise EChartsDot.CreateFmt('dot exited %d for %s.%s', [Run.ExitCode, pDotFile, Why]);
 end;
 
+{ width and height of a written SVG, from its viewBox; False when it has none }
+function SvgSize(const pSvgPath: string; out pW, pH: Double): Boolean;
+begin
+  var M:= TRegEx.Match(TFile.ReadAllText(pSvgPath, TEncoding.UTF8), RE_VIEWBOX);
+  Result:= M.Success and TryStrToFloat(M.Groups[G_W].Value, pW, TFormatSettings.Invariant) and
+    TryStrToFloat(M.Groups[G_H].Value, pH, TFormatSettings.Invariant) and (pH > 0);
+end;
+
+{ the DOT text with pLine added as the first statement of the graph (after its first '{') }
+function WithGraphAttr(const pDot, pLine: string): string;
+begin
+  var At:= pDot.IndexOf('{');
+  Result:= if At < 0 then pDot else pDot.Substring(0, At + 1) + #13#10 + pLine + pDot.Substring(At + 1);
+end;
+
+{ the DOT text with its rank direction turned a quarter: the first rankdir flipped, or rankdir=LR added to a
+  graph that names none (Graphviz's default is TB) }
+function FlippedRankDir(const pDot: string): string;
+begin
+  var M:= TRegEx.Match(pDot, RE_RANKDIR, [roIgnoreCase]);
+  if not M.Success then
+    Exit(WithGraphAttr(pDot, '  rankdir=LR;'));
+  var Dir:= M.Groups[G_DIR].Value.ToUpper;
+  var Turned:= if (Dir = 'LR') or (Dir = 'RL') then 'TB' else 'LR';
+  Result:= pDot.Substring(0, M.Index - 1) + 'rankdir=' + Turned + pDot.Substring(M.Index - 1 + M.Length);
+end;
+
+{ how far a box is from square: 1 = square, 2 = 2:1 either way }
+function Skew(pW, pH: Double): Double;
+begin
+  Result:= if pW >= pH then pW / pH else pH / pW;
+end;
+
 function DotLayout(const pDotExe, pDotText, pOutDir, pBase: string; out pMessages: TArray<string>): TDotLayout;
 begin
   ForceDirectories(pOutDir);  // dl:ok ignored-must-use-result@3db3 -- REVIEWED SLZ-S11 2026-11-22: best-effort: a failed ForceDirectories surfaces at the next file write with the path; a failed DeleteFile of a temp/pruned file is retried or harmless
@@ -396,6 +442,28 @@ begin
   var Crlf:= pDotText.Replace(#13#10, #10).Replace(#10, #13#10);
   TFile.WriteAllBytes(Result.Dot, TEncoding.UTF8.GetBytes(Crlf));
   pMessages:= DotRun(pDotExe, Result.Dot, Result.Svg, Result.Plain, Result.Png, Result.Pdf);
+  var W, H: Double;
+  if SvgSize(Result.Svg, W, H) and (W > ASPECT_MAX * H) and (W > ASPECT_MIN_WIDTH_PT) then
+  begin
+    var Drawn:= Crlf;
+    var Flipped:= FlippedRankDir(Crlf);
+    TFile.WriteAllBytes(Result.Dot, TEncoding.UTF8.GetBytes(Flipped));
+    pMessages:= DotRun(pDotExe, Result.Dot, Result.Svg, Result.Plain, Result.Png, Result.Pdf);
+    var FW, FH: Double;
+    if SvgSize(Result.Svg, FW, FH) and ((FW <= ASPECT_MAX * FH) or (Skew(FW, FH) < W / H)) then
+    begin
+      Drawn:= Flipped;
+      W:= FW;
+      H:= FH;
+    end;
+    if W > ASPECT_MAX * H then
+      Drawn:= WithGraphAttr(Drawn, ASPECT_RATIO_ATTR);
+    if Drawn <> Flipped then
+    begin
+      TFile.WriteAllBytes(Result.Dot, TEncoding.UTF8.GetBytes(Drawn));
+      pMessages:= DotRun(pDotExe, Result.Dot, Result.Svg, Result.Plain, Result.Png, Result.Pdf);
+    end;
+  end;
   var Svg:= TFile.ReadAllText(Result.Svg, TEncoding.UTF8);
   Result.Anchors:= TRegEx.Matches(Svg, ANCHOR_PATTERN).Count;
 end;

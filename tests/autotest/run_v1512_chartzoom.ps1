@@ -45,7 +45,7 @@ try {
   Check 'drag pans' (($h -match 'mousedown') -and ($h -match 'mousemove'))
   Check 'a drag does not fire a click (capture-phase swallow)' (($h -match 'moved') -and ($h -match "(?s)addEventListener\('click',\s*function\s*\(ev\)\s*\{\s*if \(moved\)"))
   Check 'key 0 = fit' ($h -match "'0'")
-  Check 'opens fit-to-width' ($h -match 'fitWidth')
+  Check 'opens fit-to-window (G-77 S1 spec 3.4.1 replaced fit-to-width)' ($h -match 'fitWindow')
   Check 'unresolved legend text' ($h -match 'unresolved: the trace stops here')
   Check 'unresolved node/edge/line styling' (($h -match '\.unres\b') -and ($h -match 'unres-edge') -and ($h -match 'unres-line'))
   Check 'END TRACE unresolved count jumps' ($h -match 'unres-jump')

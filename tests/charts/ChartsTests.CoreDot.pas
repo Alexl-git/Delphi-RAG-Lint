@@ -19,18 +19,25 @@ type
     [Test] procedure RowClusterRefusesEmptyRow;
     [Test] procedure DotRunRefusesLongPath;
     [Test] procedure DotLayoutWritesFourOutputs;
+    [Test] procedure DotLayoutBringsAWideLayoutToTwoToOne;
+    [Test] procedure DotLayoutLeavesASmallWideLayoutAlone;
+    [Test] procedure DotLayoutSpreadsALayoutNoFlipCanFix;
   end;
 
 implementation
 
 uses
-  System.SysUtils, System.Classes, System.IOUtils, DRagLint.Charts.Dot, DRagLint.Charts.Tools;
+  System.SysUtils, System.Classes, System.IOUtils, System.RegularExpressions, DRagLint.Charts.Dot, DRagLint.Charts.Tools;
 
 const
   ROW_LINE = 12;
   INK_BLACK = '#000';
   POINT_NINE = 9;
   LONG_NAME = 280;
+  WIDE_FANOUT = 60;
+  LONG_LABEL = 400;
+  ASPECT_MAX = 2.0;
+  RE_VIEWBOX = 'viewBox="[\d.]+ [\d.]+ ([\d.]+) ([\d.]+)"';
 
 procedure TCoreDotTests.DisclosureRowKeepsMiddot;
 begin
@@ -111,4 +118,77 @@ begin
   end;
 end;
 
+{ width / height of a written SVG, from its viewBox }
+function SvgAspect(const pSvg: string): Double;
+begin
+  var M:= TRegEx.Match(TFile.ReadAllText(pSvg), RE_VIEWBOX);
+  Assert.IsTrue(M.Success, 'the SVG has a viewBox');
+  Result:= StrToFloat(M.Groups[1].Value, TFormatSettings.Invariant) / StrToFloat(M.Groups[2].Value, TFormatSettings.Invariant);
+end;
+
+function FanOut(const pRankDir: string; pCount: Integer): string;
+begin
+  Result:= 'digraph G {'#10'  rankdir=' + pRankDir + '; bgcolor="transparent";'#10;
+  for var I:= 1 to pCount do
+    Result:= Result + '  root -> leaf' + IntToStr(I) + ' [URL="draglint://open?file=a&amp;line=' + IntToStr(I) + '"];'#10;
+  Result:= Result + '}'#10;
+end;
+
+{ spec 3.4.2: a large layout is at most 2 px wide per 1 px high -- here a 60-leaf fan-out in one top-down rank }
+procedure TCoreDotTests.DotLayoutBringsAWideLayoutToTwoToOne;
+var
+  Msgs: TArray<string>;
+begin
+  var Dir:= TPath.Combine(TPath.GetTempPath, 'charts-dot-' + TGUID.NewGuid.ToString);
+  try
+    var Exe:= ResolveGraphvizDot('', DragLintSettingsPath, '', '', SHARED_DOT_DEFAULT);
+    var L:= DotLayout(Exe, FanOut('TB', WIDE_FANOUT), Dir, 'g', Msgs);
+    var A:= SvgAspect(L.Svg);
+    Assert.IsTrue(A <= ASPECT_MAX, Format('width/height %.2f is over 2:1', [A], TFormatSettings.Invariant));
+    Assert.AreEqual(WIDE_FANOUT, L.Anchors, 'every link survives the re-layout');
+    Assert.IsTrue(TFile.ReadAllText(L.Dot).Contains('leaf' + IntToStr(WIDE_FANOUT)), 'graph.dot is the graph that was drawn');
+  finally
+    if DirectoryExists(Dir) then
+      TDirectory.Delete(Dir, True);
+  end;
+end;
+
+{ a small chart that fits any panel at 100% is not re-laid out, whatever its shape: its bytes stay what they were }
+procedure TCoreDotTests.DotLayoutLeavesASmallWideLayoutAlone;
+var
+  Msgs: TArray<string>;
+begin
+  var Dir:= TPath.Combine(TPath.GetTempPath, 'charts-dot-' + TGUID.NewGuid.ToString);
+  try
+    var Exe:= ResolveGraphvizDot('', DragLintSettingsPath, '', '', SHARED_DOT_DEFAULT);
+    var Src:= 'digraph G {'#10'  rankdir=LR;'#10'  a -> b -> c -> d;'#10'}'#10;
+    var L:= DotLayout(Exe, Src, Dir, 'g', Msgs);
+    Assert.IsTrue(SvgAspect(L.Svg) > ASPECT_MAX, 'the case is wide');
+    Assert.AreEqual(Src.Replace(#10, #13#10), TFile.ReadAllText(L.Dot), 'graph.dot unchanged');
+  finally
+    if DirectoryExists(Dir) then
+      TDirectory.Delete(Dir, True);
+  end;
+end;
+{ long labels are wide in both rank directions: the flip cannot reach 2:1, so the ratio fallback must (and the
+  graph header must survive the inserted attribute -- dot rejected the file when it did not) }
+procedure TCoreDotTests.DotLayoutSpreadsALayoutNoFlipCanFix;
+var
+  Msgs: TArray<string>;
+begin
+  var Dir:= TPath.Combine(TPath.GetTempPath, 'charts-dot-' + TGUID.NewGuid.ToString);
+  try
+    var Exe:= ResolveGraphvizDot('', DragLintSettingsPath, '', '', SHARED_DOT_DEFAULT);
+    var Lbl:= StringOfChar('w', LONG_LABEL);
+    var Src:= 'digraph wide {'#10'  rankdir=LR; bgcolor="transparent";'#10'  a [label="' + Lbl + '"];'#10 +
+      '  b [label="' + Lbl + '"];'#10'  a -> b;'#10'}'#10;
+    var L:= DotLayout(Exe, Src, Dir, 'g', Msgs);
+    var A:= SvgAspect(L.Svg);
+    Assert.IsTrue(A <= ASPECT_MAX, Format('width/height %.2f is over 2:1', [A], TFormatSettings.Invariant));
+    Assert.IsTrue(TFile.ReadAllText(L.Dot).StartsWith('digraph wide {'), 'the graph header is kept');
+  finally
+    if DirectoryExists(Dir) then
+      TDirectory.Delete(Dir, True);
+  end;
+end;
 end.
