@@ -124,6 +124,21 @@ procedure AutoStale;
 /// <summary>Hand-written stale tag.</summary>
 /// <exception cref="Exception">Hand written and wrong.</exception>
 procedure HandStale;
+/// <summary>Four hops from its raise.</summary>
+procedure Deep0;
+/// <summary>Calls Deep0.</summary>
+procedure Deep1;
+/// <summary>Calls Deep1.</summary>
+procedure Deep2;
+/// <summary>Calls Deep2; its contract names the class (accepted: Deep0 is three hops away).</summary>
+/// <exception cref="EBaz">Propagated from Deep0.</exception>
+procedure Deep3;
+/// <summary>Calls Deep3, a DOCUMENTED bodied callee.</summary>
+/// <exception cref="EBaz">Propagated from Deep3.</exception>
+procedure TopViaContract;
+/// <summary>Calls Helper, which documents nothing.</summary>
+/// <exception cref="EBaz">Wrong: nothing below raises it.</exception>
+procedure TopNoContract;
 
 implementation
 
@@ -205,6 +220,36 @@ begin
   Helper;
 end;
 
+procedure Deep0;
+begin
+  raise EBaz.Create('deep');
+end;
+
+procedure Deep1;
+begin
+  Deep0;
+end;
+
+procedure Deep2;
+begin
+  Deep1;
+end;
+
+procedure Deep3;
+begin
+  Deep2;
+end;
+
+procedure TopViaContract;
+begin
+  Deep3;
+end;
+
+procedure TopNoContract;
+begin
+  Helper;
+end;
+
 end.
 '@
 $norm = $body -replace "`r`n", "`n" -replace "`n", "`r`n"
@@ -245,6 +290,14 @@ Check 'RED-2 TStage.Run (IStore.Put contract declares EInvalidOp) no finding' ($
 $r = ExRows (Get-Drift 'xfp.AutoStale')
 Check 'RED-3 AutoStale reported AND fixable' ($r.Count -eq 1 -and $r[0].fixable) "n=$($r.Count) fixable=$($r[0].fixable)"
 
+# REVFIX-161 (INT gap CalcGen.pas:44, PlanCalcGen -> PlanVolatileCalc): a BODIED callee whose own contract names the
+# class is evidence too -- its raise may sit past CREF_RAISE_MAX_HOPS from the caller; the callee answers for its tag.
+$r = ExRows (Get-Drift 'xfp.Deep3')
+Check 'CONTROL-5 Deep3 (raise three hops down) accepted on its own body' ($r.Count -eq 0) "n=$($r.Count)"
+$r = ExRows (Get-Drift 'xfp.TopViaContract')
+Check 'RED-4 TopViaContract (bodied callee Deep3 documents EBaz; raise four hops down) no finding' ($r.Count -eq 0) "n=$($r.Count)"
+$r = ExRows (Get-Drift 'xfp.TopNoContract')
+Check 'CONTROL-6 TopNoContract (callee documents nothing, raises nothing) still reported' ($r.Count -eq 1) "n=$($r.Count)"
 if ($script:Failed) { Write-Host "run_doc_drift_exception_fps: FAIL ($script:Passed passed)" -ForegroundColor Red; exit 1 }
 Write-Host "run_doc_drift_exception_fps: PASS ($script:Passed checks)" -ForegroundColor Green
 exit 0
