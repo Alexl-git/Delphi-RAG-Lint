@@ -126,7 +126,7 @@ type
   TSiteAncestor = record
     /// <summary>The name as written in the heritage.</summary>
     Name: string;
-    /// <summary>class or interface (as the index records it); '' when unknown.</summary>
+    /// <summary>class or interface (as the index records it); '' or '?' when unknown.</summary>
     Kind: string;
     /// <summary>The qualified name of the project type it resolves to; '' outside the project.</summary>
     QName: string;

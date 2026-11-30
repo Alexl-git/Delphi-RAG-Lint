@@ -32,6 +32,8 @@ type
     Tip: string;
     /// <summary>True draws the edge dashed (a uses entry of the implementation section).</summary>
     Dashed: Boolean;
+    /// <summary>True draws the node grey: a unit or type outside the project (no page of its own).</summary>
+    Outside: Boolean;
   end;
 
   /// <summary>One site chart: a focus, the nodes on its left and the nodes on its right.</summary>
@@ -85,6 +87,8 @@ const
   RIGHT_FILL = '#FEF6EC';
   RIGHT_LINE = '#B45309';
   MORE_INK = '#6B7280';
+  OUTSIDE_FILL = '#F3F4F6';
+  OUTSIDE_LINE = MORE_INK;
   EDGE_INK = '#8A94A6';
   SVG_START = '<svg';
   DOT_EXT = '.dot';
@@ -129,8 +133,9 @@ end;
 function NodeLine(const pId: string; const pNode: TSiteChartNode; const pStyle: TSideStyle;
   const pExtra: string): string;
 begin
-  Result:= '  ' + pId + ' [label=' + DotString(pNode.Caption) + ', color="' + pStyle.Line + '", fillcolor="' +
-    pStyle.Fill + '"';
+  var Style:= if pNode.Outside then SideStyle(OUTSIDE_LINE, OUTSIDE_FILL) else pStyle;
+  Result:= '  ' + pId + ' [label=' + DotString(pNode.Caption) + ', color="' + Style.Line + '", fillcolor="' +
+    Style.Fill + '"';
   if pNode.Url <> '' then
     Result:= Result + ', href=' + DotString(pNode.Url) + ', target="_top"';
   if pNode.Tip <> '' then

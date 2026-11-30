@@ -134,6 +134,28 @@ try {
   $unitFar = [IO.File]::ReadAllText("$out1\units\SiteFar.html")
   Check 'unit page: still one chart' (([regex]::Matches($unitFar, '<svg\b')).Count -eq 1)
 
+  # ---- outside-project nodes (WEBSITE 1.60 report): grey, and no '?' kind in the tooltip ----
+  # node label -> @{ Fill; Tip } from one chart's svg (graphviz writes the fill lower-case)
+  function SvgNodes([string]$Svg) {
+    $map = @{}
+    foreach ($m in [regex]::Matches($Svg, '(?s)<g id="node\d+" class="node">(.*?)</text>')) {
+      $chunk = $m.Groups[1].Value
+      $label = [regex]::Match($chunk, '<text[^>]*>([^<]*)$').Groups[1].Value
+      $map[$label] = @{ Fill = [regex]::Match($chunk, '<path fill="([^"]*)"').Groups[1].Value
+                        Tip  = [System.Net.WebUtility]::HtmlDecode([regex]::Match($chunk, 'xlink:title="([^"]*)"').Groups[1].Value) }
+    }
+    $map
+  }
+  $unitForm = [IO.File]::ReadAllText("$out1\units\SiteForm.html")
+  $un = SvgNodes ([regex]::Match($unitForm, '(?s)<svg\b.*?</svg>').Value)
+  Check 'outside: a unit outside the project (Vcl.Forms) is drawn grey' ($un.ContainsKey('Vcl.Forms') -and $un['Vcl.Forms'].Fill -eq '#f3f4f6') "fill=$($un['Vcl.Forms'].Fill)"
+  Check 'POSITIVE CONTROL: a project unit on the same side (SiteCore) stays amber' ($un.ContainsKey('SiteCore') -and $un['SiteCore'].Fill -eq '#fef6ec') "fill=$($un['SiteCore'].Fill)"
+  Check 'POSITIVE CONTROL: the outside unit keeps its known prefix in the tooltip' ($un['Vcl.Forms'].Tip -match '^interface uses, line \d+ \(outside the project\)$') "tip=$($un['Vcl.Forms'].Tip)"
+  $tn = SvgNodes ([regex]::Match($form, '(?s)<svg\b.*?</svg>').Value)
+  Check 'outside: an ancestor outside the project (TForm) is drawn grey' ($tn.ContainsKey('TForm') -and $tn['TForm'].Fill -eq '#f3f4f6') "fill=$($tn['TForm'].Fill)"
+  Check 'outside: an ancestor of unknown kind has no "?" prefix in its tooltip' ($tn['TForm'].Tip -eq '(outside the project)') "tip=$($tn['TForm'].Tip)"
+  Check 'POSITIVE CONTROL: the focus node of the type page is not grey' ($tn.ContainsKey('SiteForm.TSiteForm') -and $tn['SiteForm.TSiteForm'].Fill -eq '#e2f1ef') "fill=$($tn['SiteForm.TSiteForm'].Fill)"
+
   # ---- B2: incremental ----
   $before = PageStamps $out1
   Start-Sleep -Milliseconds 1100   # a rewrite must show in the write time

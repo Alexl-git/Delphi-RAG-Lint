@@ -382,6 +382,19 @@ function TSiteRun.ChartOf(pPage: TSitePage): TSiteChart;
     Result.Url:= if P <> nil then UP + P.Url else '';
     Result.Tip:= pTip;
     Result.Dashed:= pDashed;
+    Result.Outside:= pQName = '';
+  end;
+
+  { an ancestor's tooltip: its kind when the index knows it ('?' = unknown), the written name when it is qualified,
+    then the outside-project note; no prefix when neither is known }
+  function AncestorTip(const pA: TSiteAncestor): string;
+  begin
+    Result:= if (pA.Kind <> '') and (pA.Kind <> '?') then pA.Kind else '';
+    if pA.QName <> '' then
+      Exit;
+    if pA.Name.Contains('.') then
+      Result:= (Result + ' ' + pA.Name).Trim;
+    Result:= (Result + ' (outside the project)').Trim;
   end;
 
 begin
@@ -406,8 +419,7 @@ begin
     Result.RightTitle:= 'inherited by';
     Result.BackArrows:= True;
     for var A in pPage.Ancestors do
-      Result.Left:= Result.Left + [Node(if A.QName <> '' then A.QName else A.Name, A.QName,
-        A.Kind + (if A.QName = '' then ' (outside the project)' else ''), False)];
+      Result.Left:= Result.Left + [Node(if A.QName <> '' then A.QName else A.Name, A.QName, AncestorTip(A), False)];
     for var Q in pPage.Descendants do
       Result.Right:= Result.Right + [Node(Q, Q, Q + ' inherits from ' + pPage.QName, False)];
   end;
@@ -423,6 +435,7 @@ function TSiteRun.CollaborationChart(pPage: TSitePage): TSiteChart;
     Result.Url:= if P <> nil then UP + P.Url else '';
     Result.Tip:= pTip;
     Result.Dashed:= False;
+    Result.Outside:= False;
   end;
 
 begin

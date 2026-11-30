@@ -84,7 +84,8 @@ zoom, fit, back / forward on the first):
 * a **unit** page: the units that use it on the left, the units it uses on the right (dashed =
   implementation uses, grey = outside the project);
 * a **class / interface** page: its parent class and implemented interfaces on the left, the
-  project types that inherit it on the right;
+  project types that inherit it on the right (grey = outside the project: the tooltip names its kind
+  or qualified name when the index knows one);
 * the **collaboration** chart of a class / interface page (has-a): the project types that hold it
   in a field or property on the left, the project types it holds on the right (private fields
   count; a generic `TObjectList<TFoo>` holds a `TFoo`). The lines under it name the field.
