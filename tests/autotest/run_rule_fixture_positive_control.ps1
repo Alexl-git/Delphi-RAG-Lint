@@ -70,6 +70,8 @@ $Allowlist += @('taint-sql-injection', 'taint-command-injection', 'taint-path-tr
     'duplicate-unit-on-search-path', 'pp-unresolved-if')
 # unused-enum-value -> tests\lint-project\unused-enum-value\run_unused_enum_value.ps1 (project rule, lane B-ENUM)
 $Allowlist += @('unused-enum-value')
+# doc-engine-refresh -> tests\autotest\run_v161_docdrift_split.ps1 (store-backed doc rule split out of doc-drift, 1.61 DOCDRIFT)
+$Allowlist += @('doc-engine-refresh')
 # unused-global -> tests\lint-project\unused-global\run_unused_global.ps1 (project rule, 1.40 lane unusedg)
 $Allowlist += @('unused-global')
 # Project rule over the .dproj and the index, not a per-file fixture: its own guard holds the fixture and RED control.

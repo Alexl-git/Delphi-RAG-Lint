@@ -108,9 +108,11 @@ WriteAscii (Join-Path $proj 'B.dpr') @('program B;', "uses uShared in 'uShared.p
 $dbA = Join-Path $root 'A.sqlite'
 $dbB = Join-Path $root 'B.sqlite'
 function Reindex { $null = Run @('index','--project',(Join-Path $proj 'A.dpr'),'--db',$dbA); $null = Run @('index','--project',(Join-Path $proj 'B.dpr'),'--db',$dbB) }
-function Drift($db) { $o = (Run @('lint',$uShared,'--db',$db,'--project-rules','--rule','doc-drift')).Out; $m = [regex]::Match($o, '(\d+) finding\(s\)'); if ($m.Success) { [int]$m.Groups[1].Value } else { -1 } }
+# 1.61 DOCDRIFT: a stale managed facts block reports as doc-engine-refresh; Drift sums both ids.
+function DriftOne($db, $id) { $o = (Run @('lint',$uShared,'--db',$db,'--project-rules','--rule',$id)).Out; $m = [regex]::Match($o, '(\d+) finding\(s\)'); if ($m.Success) { [int]$m.Groups[1].Value } else { -1 } }
+function Drift($db) { $a = DriftOne $db 'doc-drift'; $b = DriftOne $db 'doc-engine-refresh'; if (($a -lt 0) -or ($b -lt 0)) { -1 } else { $a + $b } }
 # 1.52 BK-GATE B23 (owner ruling 2026-11-18): lint/lint-all --fix --apply --db on a unit no project builds is REFUSED (no-project); this fixture is a loose dir index, so it opts out with --no-compile-gate.
-function Fix($db) { $null = Run @('lint',$uShared,'--db',$db,'--project-rules','--rule','doc-drift','--fix','--apply','--no-compile-gate'); Reindex }
+function Fix($db) { $null = Run @('lint',$uShared,'--db',$db,'--project-rules','--rule','doc-engine-refresh','--fix','--apply','--no-compile-gate'); Reindex }
 function Hash { (Get-FileHash $uShared -Algorithm MD5).Hash }
 
 Reindex

@@ -176,14 +176,14 @@ Reindex
 
 $p = LintApp
 Check 'P0 lint output parsed (non-empty)' ($p.Findings.Count -gt 0) "count $($p.Findings.Count)"
-Check 'P1 fresh: no doc-drift on UseAlpha' (-not (Has $p.Findings 'doc-drift' 'UseAlpha'))
+Check 'P1 fresh: no doc-drift on UseAlpha' (-not (Has $p.Findings 'doc-drift' 'UseAlpha') -and -not (Has $p.Findings 'doc-engine-refresh' 'UseAlpha'))
 Check 'P1 fresh: doc-param-not-in-signature on BadParam' (Has $p.Findings 'doc-param-not-in-signature' 'BadParam')
 Check 'P2 fresh: wrong EGamma tag on UseGamma2 is doc-drift' (Has $p.Findings 'doc-drift' 'UseGamma2')
 
 # Shift Core's implementation 6 lines: every indexed callee range now covers the routine BEFORE it.
 WriteAscii $core ([IO.File]::ReadAllText($core).Replace("implementation`r`n", "implementation`r`n// 1`r`n// 2`r`n// 3`r`n// 4`r`n// 5`r`n// 6`r`n"))
 $r = LintApp
-Check 'R1 stale callee: no doc-drift on UseAlpha' (-not (Has $r.Findings 'doc-drift' 'UseAlpha')) (@($r.Findings | Where-Object rule -eq 'doc-drift' | ForEach-Object message) -join ' | ')
+Check 'R1 stale callee: no doc-drift on UseAlpha' (-not (Has $r.Findings 'doc-drift' 'UseAlpha') -and -not (Has $r.Findings 'doc-engine-refresh' 'UseAlpha')) (@($r.Findings | Where-Object rule -eq 'doc-drift' | ForEach-Object message) -join ' | ')
 Check 'R2 stale callee: stderr names Core.pas and a reindex' ($r.Err -match 'doc-drift[^\r\n]*Core\.pas[^\r\n]*[Rr]eindex') (($r.Err.Trim() -split "`n") | Select-Object -Last 1)
 Check 'C1 stale callee: BadParam finding still reported' (Has $r.Findings 'doc-param-not-in-signature' 'BadParam')
 
@@ -192,7 +192,7 @@ Check 'R3 stale callee: --fix --apply keeps the EAlpha tag' ([IO.File]::ReadAllT
 
 Reindex
 $r4 = LintApp
-Check 'R4 after reindex: no doc-drift on UseAlpha' (-not (Has $r4.Findings 'doc-drift' 'UseAlpha'))
+Check 'R4 after reindex: no doc-drift on UseAlpha' (-not (Has $r4.Findings 'doc-drift' 'UseAlpha') -and -not (Has $r4.Findings 'doc-engine-refresh' 'UseAlpha'))
 
 if (Test-Path $scratch) { [IO.Directory]::Delete($scratch, $true) }
 if ($fail) { Write-Host 'run_doc_drift_stale_callee_skipped: FAIL' -ForegroundColor Red; exit 1 }

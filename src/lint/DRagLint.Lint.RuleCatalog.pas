@@ -905,6 +905,10 @@ begin
     { --- documentation (ADF milestone) --- }
     B('missing-doc', 'documentation', 'warning', 'Public declaration has no DocInsight doc-comment', False); // OFF by default -- fires 1302x on drag-lint's own first-run wave; opt in via "enabled"
     B('doc-drift',   'documentation', 'warning', 'DocInsight comment has drifted from the code it documents (--fix repairs the mechanically-safe subset)');
+    { 1.61 DOCDRIFT: split out of doc-drift (owner Q161-5 A). doc-drift keeps the
+      human-written text that disagrees with the code; this id is engine-written
+      text (managed facts block, marked <summary>) behind the index. ON, info. }
+    B('doc-engine-refresh', 'documentation', 'info', 'Engine-written doc text (managed facts block or marked <summary>) is behind the index -- run lint --fix or document --apply to refresh it');
     { The gate doc-drift STRUCTURALLY cannot be. doc-drift walks symbols; an
       orphan block belongs to no symbol, so a stacked block is invisible to it
       and to every convergence check built on it -- measured 2026-08-14, pass B

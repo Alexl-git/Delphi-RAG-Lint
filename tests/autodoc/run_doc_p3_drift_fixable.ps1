@@ -201,10 +201,11 @@ try {
   # a failure -- checking for it still catches a genuine engine crash, which
   # would not reliably land on exactly 1 either.
   Check 'D4 lint-all --json (before --fix) exits 1 (findings present, no --fail-on override)' ($LASTEXITCODE -eq 1)
-  $driftBefore = @((@(Get-Findings $rawBefore)) | Where-Object { $_.rule -eq 'doc-drift' })
+  # 1.61 DOCDRIFT: a stale managed facts block is reported as doc-engine-refresh, not doc-drift.
+  $driftBefore = @((@(Get-Findings $rawBefore)) | Where-Object { $_.rule -eq 'doc-engine-refresh' })
   Check 'D4 lint-all reports the stale facts block on the REMARKS-ONLY decl (summary is NULL there)' `
     (@($driftBefore | Where-Object { $_.message -like '*managed facts block is out of date*' }).Count -ge 1) `
-    ("doc-drift findings=" + $driftBefore.Count)
+    ("doc-engine-refresh findings=" + $driftBefore.Count)
   Check 'D4 the stale-block finding is anchored on the REMARKS-ONLY decl''s own line, in the fixture file' `
     (@($driftBefore | Where-Object { $_.message -like '*managed facts block is out of date*' -and $_.file_path -like '*driftfixable.pas' -and $_.start_line -eq $remarksOnlyDocLine }).Count -ge 1) `
     "expected doc line $remarksOnlyDocLine"

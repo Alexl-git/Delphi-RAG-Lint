@@ -137,7 +137,8 @@ Check 'seealso lines stripped' (-not ((Get-Content $pas -Raw) -match '<seealso c
 
 # 3. The CHECKER must see that as drift.
 $lint0 = & { $ErrorActionPreference = 'Continue'; & $Exe lint-all --output "$env:TEMP\dl-lintall-$PID.txt" --db $db --quiet 2>&1 | ForEach-Object { "$_" } } | Out-String
-$drift0 = ([regex]::Matches($lint0, 'doc-drift')).Count
+# 1.61 DOCDRIFT: a stale managed facts block is reported as doc-engine-refresh (split out of doc-drift).
+$drift0 = ([regex]::Matches($lint0, 'doc-drift|doc-engine-refresh')).Count
 Check 'checker reports the drift' ($drift0 -gt 0) `
   'if the checker is silent here the fixture no longer exercises the seam'
 
@@ -152,7 +153,7 @@ Check 'repairer plans a fix for what the checker reported' `
 & { $ErrorActionPreference = 'Continue'; & $Exe lint-all --output "$env:TEMP\dl-lintall-$PID.txt" --db $db --quiet --fix --apply --no-compile-gate 2>&1 | ForEach-Object { "$_" } } | Out-Null
 & { $ErrorActionPreference = 'Continue'; & $Exe index $srcDir --db $db 2>&1 | ForEach-Object { "$_" } } | Out-Null
 $lint1 = & { $ErrorActionPreference = 'Continue'; & $Exe lint-all --output "$env:TEMP\dl-lintall-$PID.txt" --db $db --quiet 2>&1 | ForEach-Object { "$_" } } | Out-String
-$drift1 = ([regex]::Matches($lint1, 'doc-drift')).Count
+$drift1 = ([regex]::Matches($lint1, 'doc-drift|doc-engine-refresh')).Count
 Check 'the repair converges: doc-drift reaches 0' ($drift1 -eq 0) `
   "was $drift0, now $drift1 -- a finding that survives fix+reindex is unrepairable by any command"
 

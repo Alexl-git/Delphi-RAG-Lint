@@ -162,8 +162,8 @@ try {
   # this, everything below is satisfied by an engine that reports nothing.
   $repL = (& { $ErrorActionPreference = 'Continue'; & $exePath lint-all --db $loneDb --quiet 2>&1 | ForEach-Object { "$_" } } | Out-String)
   $repP = (& { $ErrorActionPreference = 'Continue'; & $exePath lint-all --db $pairDb --quiet 2>&1 | ForEach-Object { "$_" } } | Out-String)
-  Check 'SANITY: the removal-case block is reported as doc-drift' ($repL -match 'doc-drift') $repL
-  Check 'SANITY: the rewrite-case block is reported as doc-drift' ($repP -match 'doc-drift') $repP
+  Check 'SANITY: the removal-case block is reported as doc-drift' ($repL -match 'doc-drift|doc-engine-refresh') $repL
+  Check 'SANITY: the rewrite-case block is reported as doc-drift' ($repP -match 'doc-drift|doc-engine-refresh') $repP
 
   # === THE DEFECT: a run whose ONLY repair is a DELETION ===================
   # 1.52 BK-GATE B23 (owner ruling 2026-11-18): lint/lint-all --fix --apply --db on a unit no project builds is REFUSED (no-project); this fixture is a loose dir index, so it opts out with --no-compile-gate.
@@ -201,8 +201,8 @@ try {
   $afterL = (& { $ErrorActionPreference = 'Continue'; & $exePath lint-all --db $loneDb --quiet 2>&1 | ForEach-Object { "$_" } } | Out-String)
   $afterP = (& { $ErrorActionPreference = 'Continue'; & $exePath lint-all --db $pairDb --quiet 2>&1 | ForEach-Object { "$_" } } | Out-String)
   Check 'CONVERGENCE: no doc-drift remains in either file after reindex' `
-        (($afterL -notmatch 'doc-drift') -and ($afterP -notmatch 'doc-drift')) `
-        ((($afterL + $afterP) -split "`r?`n" | Where-Object { $_ -match 'doc-drift' }) -join ' / ')
+        (($afterL -notmatch 'doc-drift|doc-engine-refresh') -and ($afterP -notmatch 'doc-drift|doc-engine-refresh')) `
+        ((($afterL + $afterP) -split "`r?`n" | Where-Object { $_ -match 'doc-drift|doc-engine-refresh' }) -join ' / ')
 } finally { Pop-Location }
 
 if($fail){ Write-Host 'FAIL' -ForegroundColor Red; exit 1 } else { Write-Host 'PASS' -ForegroundColor Green; exit 0 }

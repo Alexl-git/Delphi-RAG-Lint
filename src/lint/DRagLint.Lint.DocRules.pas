@@ -45,6 +45,14 @@ uses
   , DRagLint.Refactor.TextEdit
   ;
 
+const
+  /// <summary>Rule id for engine-written doc text (a managed facts block, a
+  /// marked &lt;summary&gt;) that a fresh render would write differently.</summary>
+  /// <remarks>Split out of doc-drift in 1.61: doc-drift now means a
+  /// human-written doc disagrees with the code; this id means "re-run --fix /
+  /// document --apply". Severity info, ON by default, fixable.</remarks>
+  DOC_ENGINE_REFRESH_RULE = 'doc-engine-refresh';
+
 type
   /// <summary>Doc-comment-aware lint rules (missing-doc + doc-drift).</summary>
   /// <remarks>
@@ -90,9 +98,12 @@ type
     class function RunMissingDoc(const AStore: ISymbolStore; AFileId: Int64 = 0): TArray<TLintFinding>;  // dl:ok compiler-magic-comments@6c48 -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
 
     /// <summary>Reports deterministic doc-vs-code drift for every DOCUMENTED
-    /// public/published declaration in AStore -- one 'doc-drift' finding per
-    /// TDocDrift signal (renamed/removed param, missing param, spurious/absent
-    /// &lt;returns&gt;, never-raised &lt;exception&gt;, stale facts block, ...).</summary>
+    /// public/published declaration in AStore -- one finding per TDocDrift
+    /// signal: 'doc-drift' for human-written text that disagrees with the code
+    /// (missing param, spurious/absent &lt;returns&gt;, never-raised
+    /// &lt;exception&gt;, ...); 'doc-engine-refresh' (info) for a stale managed
+    /// facts block or marked &lt;summary&gt;; the two doc-param-* ids for the
+    /// param cases.</summary>
     /// <param name="AStore">An open, migrated symbol store; nil yields no findings.</param>
     /// <param name="AOpts">The render options the DOCUMENTER used. Anything the
     /// checker does not share with it is measured as drift -- see
@@ -541,6 +552,9 @@ const
     makes wrong. See StaleCalleeReads. }
   CALLEE_FACT_KINDS: set of TDocDriftKind = [ddExceptionNotRaised, ddFactsBlockStale];
   STALE_NOTE_MAX_NAMED = 3; { files named in the stderr note; the count covers the rest }
+  { 1.61 DOCDRIFT: the kinds reported as doc-engine-refresh -- engine-written
+    text behind the index, not human text that disagrees with the code. }
+  ENGINE_REFRESH_KINDS: set of TDocDriftKind = [ddFactsBlockStale, ddHarvestDrift];
 
 { 152b DOCU2: the files the last fact build read (Doc.Facts.SourceFilesRead,
   reset by the caller before TDocDrift.Analyze) that changed since AStore
@@ -728,6 +742,17 @@ begin
             F.RuleId  := 'doc-param-not-in-signature';
             F.Severity:= 'error';
           end
+          else if D.Kind in ENGINE_REFRESH_KINDS then
+          begin
+            { 1.61 DOCDRIFT (row 14, owner Q161-5 A): the engine's OWN text is
+              behind the index -- a managed facts block or a marked <summary>
+              that a fresh render would write differently. Nothing a human wrote
+              disagrees with the code, so it is not doc-drift: 1.60 FP-NOISE
+              sampled 10 ORM3 doc-drift findings and 0 came from a code change.
+              One `--fix` (or `document --apply`) clears it, hence `info`. }
+            F.RuleId  := DOC_ENGINE_REFRESH_RULE;
+            F.Severity:= 'info';
+          end
           else
           begin
             F.RuleId  := 'doc-drift';
@@ -780,6 +805,7 @@ end;
 function IsDocDriftFamily(const ARuleId: string): Boolean;
 begin
   Result:= SameText(ARuleId, 'doc-drift')
+        or SameText(ARuleId, DOC_ENGINE_REFRESH_RULE)
         or SameText(ARuleId, 'doc-param-no-description')
         or SameText(ARuleId, 'doc-param-not-in-signature');
 end;

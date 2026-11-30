@@ -30,7 +30,7 @@
         1.20.4 or earlier). E1's wrapped `Called from:` range is replaced by
         ONE physical line with the same content; drift compares
         whitespace-collapsed text, so without the length rule it would call
-        the block current and never rewrite it. lint --rule doc-drift reports
+        the block current and never rewrite it. lint --rule doc-engine-refresh reports
         it; --fix --fix-rule doc-drift --apply rewrites it so every line
         <= 1000; a second lint reports 0.
     E3b the boundary, width only: line 1 padded with blanks (collapsed away by
@@ -119,8 +119,9 @@ function EntryCount([string]$Logical) {
   if ($Logical -notmatch 'Called from: (.*?)</para>') { return 0 }
   return @($Matches[1] -split ', ' | Where-Object { $_.Trim() -ne '' }).Count
 }
+# 1.61 DOCDRIFT: a stale managed facts block is reported as doc-engine-refresh (split out of doc-drift).
 function DriftFindings([string]$Json) {
-  try { return ,@(ConvertFrom-Json $Json | ForEach-Object { $_ } | Where-Object { $_.rule -eq 'doc-drift' }) } catch { return $null }
+  try { return ,@(ConvertFrom-Json $Json | ForEach-Object { $_ } | Where-Object { $_.rule -eq 'doc-engine-refresh' }) } catch { return $null }
 }
 
 # --- fixture ------------------------------------------------------------------
@@ -197,15 +198,15 @@ if ($rg[1] -gt $rg[0]) {
 }
 Check "E3: setup -- the stored list is ONE line over $DCC_SAFE characters" ((MaxLineLen $shared) -gt $DCC_SAFE) "max $(MaxLineLen $shared)"
 $null = Run @('index', '--project', $dpr, '--db', $db)
-$fs = DriftFindings (RunJson @('lint', $shared, '--db', $db, '--rule', 'doc-drift', '--project-rules', '--json'))
-Check 'E3: lint --rule doc-drift reports the over-long stored line' (($null -ne $fs) -and ($fs.Count -ge 1)) ("{0} finding(s): {1}" -f @($fs).Count, ((@($fs) | ForEach-Object { $_.message }) -join ' | '))
+$fs = DriftFindings (RunJson @('lint', $shared, '--db', $db, '--rule', 'doc-engine-refresh', '--project-rules', '--json'))
+Check 'E3: lint --rule doc-engine-refresh reports the over-long stored line' (($null -ne $fs) -and ($fs.Count -ge 1)) ("{0} finding(s): {1}" -f @($fs).Count, ((@($fs) | ForEach-Object { $_.message }) -join ' | '))
 # 1.52 BK-GATE B23 (owner ruling 2026-11-18): lint/lint-all --fix --apply --db on a unit no project builds is REFUSED (no-project); this fixture is a loose dir index, so it opts out with --no-compile-gate.
-$r = Run @('lint', '--file', $shared, '--db', $db, '--project-rules', '--fix', '--fix-rule', 'doc-drift', '--apply', '--no-compile-gate', '--no-backup')
+$r = Run @('lint', '--file', $shared, '--db', $db, '--project-rules', '--fix', '--fix-rule', 'doc-engine-refresh', '--apply', '--no-compile-gate', '--no-backup')
 Check "E3: --fix rewrites it so every line is <= $FACT_MAX" ((MaxLineLen $shared) -le $FACT_MAX) "max $(MaxLineLen $shared); $(LastLine $r.Out)"
 Check "E3: the rewritten list still holds $CALLERS entries" ((EntryCount (CalledFromLogical ([IO.File]::ReadAllLines($shared)))) -eq $CALLERS) ''
 $null = Run @('index', '--project', $dpr, '--db', $db)
-$fs = DriftFindings (RunJson @('lint', $shared, '--db', $db, '--rule', 'doc-drift', '--project-rules', '--json'))
-Check 'E3: a second lint --rule doc-drift reports 0' (($null -ne $fs) -and ($fs.Count -eq 0)) ("{0} finding(s)" -f @($fs).Count)
+$fs = DriftFindings (RunJson @('lint', $shared, '--db', $db, '--rule', 'doc-engine-refresh', '--project-rules', '--json'))
+Check 'E3: a second lint --rule doc-engine-refresh reports 0' (($null -ne $fs) -and ($fs.Count -eq 0)) ("{0} finding(s)" -f @($fs).Count)
 
 # ----------------------------------------------------------------- E3b -------
 # The boundary, width only: blanks padded after the first ', ' of line 1 are
@@ -222,10 +223,10 @@ function PadLine1([int]$Width) {
   return $ls[$rg[0]].Length
 }
 $w  = PadLine1 $FACT_MAX
-$fs = DriftFindings (RunJson @('lint', $shared, '--db', $db, '--rule', 'doc-drift', '--project-rules', '--json'))
+$fs = DriftFindings (RunJson @('lint', $shared, '--db', $db, '--rule', 'doc-engine-refresh', '--project-rules', '--json'))
 Check "E3b: a stored line of exactly $FACT_MAX characters is current" (($w -eq $FACT_MAX) -and ($null -ne $fs) -and ($fs.Count -eq 0)) "width $w, $(@($fs).Count) finding(s)"
 $w  = PadLine1 ($FACT_MAX + 1)
-$fs = DriftFindings (RunJson @('lint', $shared, '--db', $db, '--rule', 'doc-drift', '--project-rules', '--json'))
+$fs = DriftFindings (RunJson @('lint', $shared, '--db', $db, '--rule', 'doc-engine-refresh', '--project-rules', '--json'))
 Check "E3b: a stored line of $($FACT_MAX + 1) characters is drift" (($w -eq $FACT_MAX + 1) -and ($null -ne $fs) -and ($fs.Count -eq 1)) "width $w, $(@($fs).Count) finding(s)"
 
 # ----------------------------------------------------------------- E3c -------
@@ -247,7 +248,7 @@ $r = Run @('document', '--unit', $shared3c, '--db', $db3c, '--apply', '--no-back
 $m3c = MaxLineLen $shared3c
 Check 'E3c: POSITIVE CONTROL -- a wrapped line lands in 996..1000' (($m3c -ge ($FACT_MAX - 4)) -and ($m3c -le $FACT_MAX)) "max $m3c; $(LastLine $r.Out)"
 $null = Run @('index', '--project', $dpr3c, '--db', $db3c)
-$fs = DriftFindings (RunJson @('lint', $shared3c, '--db', $db3c, '--rule', 'doc-drift', '--project-rules', '--json'))
+$fs = DriftFindings (RunJson @('lint', $shared3c, '--db', $db3c, '--rule', 'doc-engine-refresh', '--project-rules', '--json'))
 Check 'E3c: a line within the limit under an unindented one-line type is not drift' (($null -ne $fs) -and ($fs.Count -eq 0)) ("{0} finding(s): {1}" -f @($fs).Count, ((@($fs) | ForEach-Object { $_.message }) -join ' | '))
 $h = (Get-FileHash $shared3c).Hash
 $r = Run @('document', '--unit', $shared3c, '--db', $db3c, '--apply', '--no-backup')

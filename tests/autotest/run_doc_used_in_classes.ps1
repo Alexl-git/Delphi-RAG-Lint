@@ -116,7 +116,7 @@ Check 'M1 the class name in Used in units makes the block stale' ($d.Out -match 
 Check 'M1 and the move is offered as FIXABLE' ($d.Out -match '\[FIXABLE\]') $d.Out.Trim()
 
 # 1.52 BK-GATE B23 (owner ruling 2026-11-18): lint/lint-all --fix --apply --db on a unit no project builds is REFUSED (no-project); this fixture is a loose dir index, so it opts out with --no-compile-gate.
-$r = Run @('lint',$uThing,'--db',$db,'--project-rules','--rule','doc-drift','--fix','--apply','--no-compile-gate')
+$r = Run @('lint',$uThing,'--db',$db,'--project-rules','--rule','doc-engine-refresh','--fix','--apply','--no-compile-gate')
 $blk     = BlockAbove $uThing 'IThing = interface'
 $units   = FactLine $blk 'Used in units:'
 $classes = FactLine $blk 'Used in classes:'
@@ -134,7 +134,7 @@ Check 'M3 checker: the moved block is current' ($d.Out -notmatch 'ddFactsBlockSt
 $h0 = (Get-FileHash $uThing -Algorithm MD5).Hash
 $null = Run @('document','--unit',$uThing,'--db',$db,'--apply')
 # 1.52 BK-GATE B23 (owner ruling 2026-11-18): lint/lint-all --fix --apply --db on a unit no project builds is REFUSED (no-project); this fixture is a loose dir index, so it opts out with --no-compile-gate.
-$null = Run @('lint',$uThing,'--db',$db,'--project-rules','--rule','doc-drift','--fix','--apply','--no-compile-gate')
+$null = Run @('lint',$uThing,'--db',$db,'--project-rules','--rule','doc-engine-refresh','--fix','--apply','--no-compile-gate')
 $h1 = (Get-FileHash $uThing -Algorithm MD5).Hash
 Check 'M3 fixer: document --apply and a second --fix are byte-identical' ($h0 -eq $h1) "$h0 vs $h1"
 
@@ -162,7 +162,7 @@ Reindex
 $d = Run @('doc-drift','--qname','uThing.IThing','--db',$db)
 Check 'K3 CONTROL the stale uThing entry makes the block stale' ($d.Out -match 'ddFactsBlockStale') $d.Out.Trim()
 # 1.52 BK-GATE B23 (owner ruling 2026-11-18): lint/lint-all --fix --apply --db on a unit no project builds is REFUSED (no-project); this fixture is a loose dir index, so it opts out with --no-compile-gate.
-$null = Run @('lint',$uThing,'--db',$db,'--project-rules','--rule','doc-drift','--fix','--apply','--no-compile-gate')
+$null = Run @('lint',$uThing,'--db',$db,'--project-rules','--rule','doc-engine-refresh','--fix','--apply','--no-compile-gate')
 $blk = BlockAbove $uThing 'IThing = interface'
 Check 'K3 the fix RAN: uThing is reaped from Used in units' ((FactLine $blk 'Used in units:') -notmatch '\buThing\b') $blk
 Check 'K3 Used in classes: TForeign survives the regeneration' ((FactLine $blk 'Used in classes:') -eq 'TForeign') $blk

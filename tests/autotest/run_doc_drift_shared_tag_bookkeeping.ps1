@@ -133,10 +133,10 @@ function Reindex {
   & { $ErrorActionPreference = 'Continue'; & $exePath index --all --config $cfg --only SecB --jobs 1 2>&1 | ForEach-Object { "$_" } } | Out-Null
 }
 function Drift([string]$Db) {
-  (& { $ErrorActionPreference = 'Continue'; & $exePath lint $thing --db $Db --project-rules --rule doc-drift 2>&1 | ForEach-Object { "$_" } } | Out-String)
+  (& { $ErrorActionPreference = 'Continue'; & $exePath lint $thing --db $Db --project-rules --rule doc-drift 2>&1 | ForEach-Object { "$_" } } | Out-String) + (& { $ErrorActionPreference = 'Continue'; & $exePath lint $thing --db $Db --project-rules --rule doc-engine-refresh 2>&1 | ForEach-Object { "$_" } } | Out-String)  # 1.61 DOCDRIFT: facts-block staleness is doc-engine-refresh
 }
 # The message does not name the symbol; thing.pas holds exactly one documented symbol (DoIt).
-function Reports([string]$Out, [string]$Sym) { $Out -match '(?m)thing\.pas:\d+:\d+\s+\[\w+\]\s+doc-drift\b' }
+function Reports([string]$Out, [string]$Sym) { $Out -match '(?m)thing\.pas:\d+:\d+\s+\[\w+\]\s+(doc-drift|doc-engine-refresh)\b' }
 
 Push-Location C:\TEMP
 try {

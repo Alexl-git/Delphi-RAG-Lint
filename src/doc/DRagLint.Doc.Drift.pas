@@ -252,6 +252,31 @@ begin
   Result:= IsIdentStart(C) or ((C >= '0') and (C <= '9'));
 end;
 
+// 1.61 DOCDRIFT: lower-cases every parenthesised source FILE NAME in a facts
+// block -- `(Foo.PAS)` -> `(foo.pas)` -- and nothing else, so a file-name case
+// flip between index runs is not drift while a changed routine or unit name
+// still is. Only a '(...)' holding no nested '(' and ending in a Delphi source
+// extension is touched; '(+3 more)' and the ' ?' confidence mark are not.
+function FoldFileNameCase(const ABlock: string): string;
+const
+  SOURCE_EXTS: array[0..4] of string = ('.pas', '.dpr', '.dpk', '.inc', '.dfm');
+var
+  OpenAt, CloseAt: Integer;
+  Inner          : string;
+begin
+  Result:= ABlock;
+  OpenAt:= Pos('(', Result);
+  while OpenAt > 0 do
+  begin
+    CloseAt:= PosEx(')', Result, OpenAt + 1);
+    if CloseAt = 0 then Break;
+    Inner:= Copy(Result, OpenAt + 1, CloseAt - OpenAt - 1);
+    if (not Inner.Contains('(')) and MatchText(ExtractFileExt(Inner), SOURCE_EXTS) then
+      Result:= Copy(Result, 1, OpenAt) + LowerCase(Inner) + Copy(Result, CloseAt, MaxInt);
+    OpenAt:= PosEx('(', Result, OpenAt + 1);
+  end;
+end;
+
 // Collapses every run of whitespace (spaces, tabs, CR, LF) to a single space and
 // trims the ends. Used to compare the current managed-block body against a fresh
 // render APPLES-TO-APPLES: the doc parser flattens the stored remarks (newlines
@@ -1664,7 +1689,13 @@ begin
       var TooLong: Boolean:=
         StoredFactLineTooLong(ADoc.RawBlock,
           EffectiveIndentWidth(AStore.GetFilePath(ASym.FileId), ASym.StartLine, ADoc.StartLine, ADoc.EndLine));
-      if TooLong or TSharedFacts.BlockDrifted(CurBlock, Fresh, AStore,
+      // 1.61 DOCDRIFT (PROBE2-EXT row e): the renderer prints
+      // ExtractFileName(files.path), whose spelling follows the index
+      // argument, so `(uCaller.pas)` and `(UCALLER.PAS)` flip between runs.
+      // The set compare already lowercases entries; a WINDOWED list ('+N
+      // more') and a duplicated label byte-compare, so file names are folded
+      // on both sides first. Guard: run_v161_docdrift_split.ps1 C1/C2.
+      if TooLong or TSharedFacts.BlockDrifted(FoldFileNameCase(CurBlock), FoldFileNameCase(Fresh), AStore,
            AStore.GetFilePath(ASym.FileId)) then
       begin
         var CanVouch: Boolean:=

@@ -274,11 +274,12 @@ $builtins = @($json.rules | Where-Object { $_.source -eq 'builtin' })
 #   math-single-overload, noreturn-contract, repeated-string-literal, variant-in-loop, class-passed-as-interface,
 #   container-items-leak, taint-deserialization, taint-html-output, taint-log, dfm-god-handler
 #   + fresh-instance-as-argument moved from .scm to built-in (MEM-B; .scm 113 -> 112).
-$ExpectedBuiltins = 369
+# 1.61 DOCDRIFT: +1 -> 370 (doc-engine-refresh, split out of doc-drift).
+$ExpectedBuiltins = 370
 Assert ("built-in rule count = {0} (118 + doc-orphan-block + stat-gated-destructive + global-only-uses-edge + duplicate-global-decl + uses-global-census + with-hides-outer-symbol + review-marker-malformed + hardcoded-absolute-path + dfm-property-not-declared + dependent-project-not-recompiled + discarded-effect-free-result + query-name-with-effect + enum-read-inside-with + assert-with-side-effect + ifdef-undefined-symbol + review-marker-placeholder-hash + review-marker-reason-unreviewed + cycle-participant-unit + confusable-identifier + line-too-long + enum-bare-read-scoped + platform-divergent-define + enum-ordinal-persisted + 49 gaps-wave built-ins + ancestor-not-in-project + 6 wave-3 rules + 87 wave-v151 built-ins + 12 net v152 built-ins (1.52 INT12: OWNGATED -1 by-value-arg-before-assignment, ATTRRULES +1 debug-display-placeholder + 2 net v153 FR-LINT built-ins: schema-maxlen-drift, schema-length-bound + 2 v154 SQL: sql-param-mismatch, query-in-loop + 6 v154 EXPR + 7 v154 DFM + 8 v154 FLOW + 3 v154 SCHEMA + 19 v156 (18 new + fresh-instance-as-argument from .scm))); got {1}" -f $ExpectedBuiltins, $builtins.Count) ($builtins.Count -eq $ExpectedBuiltins)
 
 $docBuiltins = @($builtins | Where-Object { $_.category -eq 'documentation' })
-Assert ("exactly 7 documentation-category built-ins (1.52 DOCPOL: +doc-placeholder, +doc-malformed-summary); got {0}" -f $docBuiltins.Count) ($docBuiltins.Count -eq 7)
+Assert ("exactly 8 documentation-category built-ins (1.52 DOCPOL: +doc-placeholder, +doc-malformed-summary; 1.61 DOCDRIFT: +doc-engine-refresh); got {0}" -f $docBuiltins.Count) ($docBuiltins.Count -eq 8)
 
 Write-Host ''
 if ($fail -gt 0) { Write-Host "docrules-catalog: $fail FAIL" -ForegroundColor Red; exit 1 } else { Write-Host 'docrules-catalog: all pass' -ForegroundColor Green; exit 0 }

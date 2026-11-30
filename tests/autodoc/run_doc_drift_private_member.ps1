@@ -148,11 +148,12 @@ try {
   $docLine  = DocStartAbove $declLine
   $helpDoc  = DocStartAbove (LineOf '^\s*function Helper: Integer;')
   $f = Get-Findings
-  $drift = @($f | Where-Object { $_.rule -eq 'doc-drift' -and [int]$_.start_line -eq [int]$docLine })
-  Check 'B: doc-drift reports the stale block on the private method' ($drift.Count -ge 1) `
-    ("docLine=$docLine; doc-drift lines: " + ((@($f | Where-Object { $_.rule -eq 'doc-drift' }) | ForEach-Object { $_.start_line }) -join ','))
+  # 1.61 DOCDRIFT: a stale managed facts block is doc-engine-refresh, not doc-drift.
+  $drift = @($f | Where-Object { $_.rule -eq 'doc-engine-refresh' -and [int]$_.start_line -eq [int]$docLine })
+  Check 'B: doc-engine-refresh reports the stale block on the private method' ($drift.Count -ge 1) `
+    ("docLine=$docLine; doc-drift lines: " + ((@($f | Where-Object { $_.rule -eq 'doc-engine-refresh' }) | ForEach-Object { $_.start_line }) -join ','))
   # Helper lost its only caller, so its private block's Called from: is stale too.
-  Check 'B: ...and on private Helper, whose Called from: changed' (@($f | Where-Object { $_.rule -eq 'doc-drift' -and [int]$_.start_line -eq [int]$helpDoc }).Count -ge 1)
+  Check 'B: ...and on private Helper, whose Called from: changed' (@($f | Where-Object { $_.rule -eq 'doc-engine-refresh' -and [int]$_.start_line -eq [int]$helpDoc }).Count -ge 1)
 
   # ---- Part C: the section half still holds --------------------------------
   $implLine = LineOf '^procedure ImplOnly\('
@@ -174,7 +175,7 @@ try {
   Check 'D: ...and it no longer names Helper' ($blockText -notmatch 'Calls:[^<]*Helper')
   $docLine = DocStartAbove $declLine
   $f2 = Get-Findings
-  $drift2 = @($f2 | Where-Object { $_.rule -eq 'doc-drift' -and [int]$_.start_line -eq [int]$docLine })
+  $drift2 = @($f2 | Where-Object { $_.rule -in 'doc-drift', 'doc-engine-refresh' -and [int]$_.start_line -eq [int]$docLine })
   Check 'D: a second lint-all reports no drift on RefreshList' ($drift2.Count -eq 0)
 } finally {
   Pop-Location

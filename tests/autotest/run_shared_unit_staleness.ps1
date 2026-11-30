@@ -235,7 +235,8 @@ function DocEditCount([string]$Db, [string]$Unit) {
 }
 function DriftCount([string]$Db, [string]$Unit) {
   $o = & { $ErrorActionPreference = 'Continue'; & $Exe lint-all --output "$env:TEMP\dl-lintall-$PID.txt" --db $Db --quiet 2>$null }
-  ($o | Select-String 'doc-drift' | Where-Object { $_.Line -match "\\$Unit\.pas:" }).Count
+  # 1.61 DOCDRIFT: a stale managed facts block reports as doc-engine-refresh.
+  ($o | Select-String 'doc-drift|doc-engine-refresh' | Where-Object { $_.Line -match "\\$Unit\.pas:" }).Count
 }
 function BlockLine([string]$Unit, [string]$Label) {
   # P8 wraps each managed fact in <para>...</para>, so the label no longer

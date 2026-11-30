@@ -5,6 +5,7 @@ constructor-call-on-instance
 dfm-password-edit-unmasked
 copy-paste-assignment
 doc-drift
+doc-engine-refresh
 empty-conditional
 empty-finally
 field-name-prefix
