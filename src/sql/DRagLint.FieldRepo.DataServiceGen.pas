@@ -103,8 +103,9 @@ type
 /// <param name="pOut">Receives the output lines; not cleared.</param>
 /// <returns>0 done; 1 bad arguments (a folder the verb needs is missing), unknown sub-verb,
 /// unknown table or a repository / generator error (the message is in pOut), or (Apply only) a unit or a region
-/// update-orm REFUSED (its 'skipped &lt;file&gt;: REFUSED ...' line is in pOut; the other units are still written). A dry
-/// run lists the same REFUSED lines and returns 0.</returns>
+/// update-orm REFUSED, or a table gen-orm REFUSED because an existing unit declares a type the generated code names
+/// outside the DB-RAD regions (its 'skipped &lt;file&gt;: REFUSED ...' line is in pOut; the other units are still
+/// written). A dry run lists the same REFUSED lines and returns 0.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Repo.RepoOrmVerb (DRagLint.CLI.Repo.pas)</para>
@@ -343,7 +344,7 @@ begin
       begin
         if not RequireDir(pOptions.CodeDir, '--code-dir', pOptions.Sub, pOut) then
           Exit;
-        pPlan:= PlanGenOrm(pConn, pOptions.CodeDir, pTables, nil, pOptions.Resolver);
+        pPlan:= PlanGenOrm(pConn, pOptions.CodeDir, pTables, nil, pOptions.Resolver, pSkipped);
       end;
     SUB_UPDATE_ORM:
       begin
