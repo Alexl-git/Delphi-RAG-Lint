@@ -1,0 +1,15 @@
+{
+  "vulnerabilities": [
+    { "id": "CVE-TEST-0001", "source": { "name": "TEST", "url": "https://example.invalid/CVE-TEST-0001" },
+      "description": "called only from a library unit outside the closure", "routines": ["AcmeParse.ParseUnsafe"] },
+    { "id": "CVE-TEST-0002", "routines": ["AcmeParse.ParseSafe"] },
+    { "id": "CVE-TEST-0003", "routines": ["AcmeParse.Inner"] },
+    { "id": "CVE-TEST-0004", "routines": ["AcmeParse.Recurse"] },
+    { "id": "CVE-TEST-0005", "routines": ["AcmeParse.TParser.Dump", "AcmeParse.TParser.Load"] },
+    { "id": "CVE-TEST-0006", "routines": ["AcmeParse.TParser.Dump"] },
+    { "id": "CVE-TEST-0007", "routines": ["AcmeParse.TParser.OnLoaded"] },
+    { "id": "CVE-TEST-0008", "routines": ["NoSrcVuln.Decode"] },
+    { "id": "CVE-TEST-0009", "routines": ["Missing.Vendor.Decode"] },
+    { "id": "CVE-TEST-0010", "routines": ["AcmeParse.NoSuchRoutine"] }
+  ]
+}

@@ -16,8 +16,20 @@ unit DRagLint.CLI.Sbom;
   with the default unit aliases and then with the project's unit-scope names (DCC_Namespace). Every unit
   also uses System and SysInit, which no uses clause names. Read-only: no index is written.
 
-  WHAT IS NOT READ: no VEX. Without --map the document is the source closure only and says so; with --map it
-  still cannot list a DLL or a runtime package, and states that. }
+  WHAT IS NOT READ: without --map the document is the source closure only and says so; with --map it still
+  cannot list a DLL or a runtime package, and states that.
+
+  --vex (1.61, lane SBOMVEX) reads a list of known vulnerabilities, each naming its vulnerable routine(s) as
+  Unit.Routine or Unit.TType.Method, and states per vulnerability a CycloneDX VEX verdict read from the index.
+  Conservative by construction -- it never says "exploitable" or "affected":
+    not_affected / code_not_present   -- with --map: no unit of the routine is linked;
+    not_affected / code_not_reachable -- no reference by the routine's NAME anywhere in the closure (the project
+      index: every file; a library index: the closure's units only), the routine's own body excluded;
+    in_triage                         -- everything else: referenced by name (the first site is named),
+      published (RTTI / form file), no source, not declared, not in the closure and no map to prove absence.
+  A name match over-approximates the call graph (every overload, every virtual / interface dispatch, every
+  method pointer of that name counts), so "not reachable" is never claimed for a routine anything could call by
+  name. A call through RTTI by string, GetProcAddress or an exports clause is not seen; the detail says so. }
 
 interface
 
@@ -32,7 +44,7 @@ implementation
 
 uses
   System.SysUtils, System.Classes, System.IOUtils, System.JSON, System.Hash, System.DateUtils,
-  System.Generics.Collections, System.RegularExpressions, FireDAC.Comp.Client,
+  System.Generics.Collections, System.RegularExpressions, System.StrUtils, FireDAC.Comp.Client, FireDAC.Stan.Param,
   DRagLint.Core.CliError, // dl:unit DRagLint.Core.CliError accepted -- the verb reports an unknown flag with the shared cli_err_unknown_flag text every verb uses; the other CliError consts are other verbs' errors
   DRagLint.Core.Model, // dl:unit DRagLint.Core.Model accepted -- draglint_version is the tool version the SBOM metadata names as its creator; the model unit owns that constant
   DRagLint.Storage.SQLite,
@@ -59,11 +71,31 @@ const
   CPeMagic: array[0..1] of Byte = (Ord('M'), Ord('Z'));
   CUsage = 'usage: drag-lint sbom --project <x.dproj> [--output <file.cdx.json>] [--exe <delivered.exe>] ' +
     '[--app-version <v>] [--db <project.sqlite>] [--library-db <db>|none]... [--catalogue <file.json>] ' +
-    '[--map <file.map>] [--bsi] [--creator <name>] [--creator-email <address>]';
+    '[--map <file.map>] [--bsi] [--creator <name>] [--creator-email <address>] [--vex <vulnerabilities.json>]';
   SQL_FILES = 'select id, path from files';
   SQL_USES = 'select file_id, unit_name, target_file_id from unit_uses order by file_id, start_line, start_col';
   SQL_NAMESPACES = 'select distinct value from project_settings where setting = ''DCC_Namespace'' order by ordinal';
   SQL_FINGERPRINT = 'select value from schema_meta where key = ''indexer_fingerprint'''; // the key is DRagLint.Core.Versions.INDEXER_FINGERPRINT_META_KEY
+  SQL_ROUTINE = 'select id, coalesce(modifiers, '''') from symbols where file_id = :f and qualified_name = :q collate nocase ' +
+    'and kind in (''function'', ''procedure'', ''method'', ''constructor'', ''destructor'')';
+  SQL_NAME_REFS = 'select r.file_id, f.path, r.start_line, coalesce(r.enclosing_symbol_id, 0) from refs r ' +
+    'join files f on f.id = r.file_id where r.name_text = :n collate nocase order by f.path, r.start_line';
+  CVexStateNotAffected = 'not_affected';
+  CVexStateTriage = 'in_triage';
+  CVexNotReachable = 'code_not_reachable';
+  CVexNotPresent = 'code_not_present';
+  CVexPublished = 'published';
+  CVexRoot = 'vulnerabilities';
+  CVexId = 'id';
+  CVexSource = 'source';
+  CVexSourceName = 'name';
+  CVexSourceUrl = 'url';
+  CVexDescription = 'description';
+  CVexRoutines = 'routines';
+  CVexMethod = 'Method: drag-lint name match over the source closure; a call through RTTI by string, ' +
+    'GetProcAddress or an exports clause is not seen.';
+  /// <summary>The members a --vex row may carry; any other member is an error (a typo never disables a row).</summary>
+  VEX_ROW_MEMBERS: array[0..3] of string = (CVexId, CVexSource, CVexDescription, CVexRoutines);
   /// <summary>The units every Delphi unit uses without naming them.</summary>
   IMPLICIT_UNITS: array[0..1] of string = ('System', 'SysInit');
   /// <summary>File extensions that are units of a closure; every other files row (.inc, .dfm, .hpp) is skipped.</summary>
@@ -81,15 +113,16 @@ const
 type
   /// <summary>The flags sbom accepts.</summary>
   TSbomFlag = (sfProject, sfOut, sfExe, sfAppVersion, sfDb, sfLibraryDb, sfCatalogue, sfMap, sfBsi, sfCreator,
-    sfCreatorEmail, sfHelp, sfOutputEncoding, sfOutput);
+    sfCreatorEmail, sfHelp, sfOutputEncoding, sfOutput, sfVex);
 
 const
   /// <summary>The spelling of each flag: the verb's whole accepted-flag set (docs-sync check 9 reads this table).</summary>
   SBOM_FLAG_NAMES: array[TSbomFlag] of string = ('--project', '--out', '--exe', '--app-version', '--db',
-    '--library-db', '--catalogue', '--map', '--bsi', '--creator', '--creator-email', '--help', '--output-encoding', '--output');
+    '--library-db', '--catalogue', '--map', '--bsi', '--creator', '--creator-email', '--help', '--output-encoding', '--output',
+    '--vex');
   /// <summary>The flags that take the next token as their value.</summary>
   SBOM_VALUE_FLAGS = [sfProject, sfOut, sfExe, sfAppVersion, sfDb, sfLibraryDb, sfCatalogue, sfMap, sfCreator,
-    sfCreatorEmail, sfOutputEncoding, sfOutput];
+    sfCreatorEmail, sfOutputEncoding, sfOutput, sfVex];
 
 type
   /// <summary>The parsed flags of one sbom run.</summary>
@@ -107,7 +140,20 @@ type
     Creator   : string;
     CreatorEmail: string;
     ShowHelp  : Boolean;
+    VexPath   : string;
   end;
+
+  /// <summary>One row of the --vex input: a known vulnerability and its vulnerable routines.</summary>
+  TVexInput = record
+    Id         : string;
+    SourceName : string;
+    SourceUrl  : string;
+    Description: string;
+    Routines   : TArray<string>;
+  end;
+
+  /// <summary>The verdict for one vulnerable routine, weakest claim last.</summary>
+  TRoutineVerdict = (rvNotPresent, rvNotReachable, rvTriage);
 
   /// <summary>One uses row: the name as written and the file it is bound to (CNoFile = unbound).</summary>
   TUseRow = record
@@ -159,6 +205,7 @@ type
     FScopes    : TArray<string>;
     FProjectDir: string;
     FMembers   : TDictionary<string, Boolean>;
+    FUnitFiles : TDictionary<Integer, TPending>;
     function IsFirstParty(const pPath: string): Boolean;
     function FileUnit(pIndex: Integer; pFileId: Int64): Integer;
     function SourcelessUnit(const pName: string): Integer;
@@ -166,11 +213,19 @@ type
     function ResolveName(pOwnIndex: Integer; const pName: string): Integer;
     procedure Follow(const pNode: TPending);
     procedure ReadMembers;
+    function SitePath(const pPath: string): string;
+    function ClosureUnit(const pQName: string; out pUnitName: string): Integer;
+    function JudgeAbsent(const pQName: string; out pWhy: string): TRoutineVerdict;
+    function JudgeRoutine(const pQueries: TObjectList<TFDQuery>; const pQName: string; out pUnitNo: Integer;
+      out pWhy: string): TRoutineVerdict;
+    function CountNameRefs(const pQueries: TObjectList<TFDQuery>; pOwnIndex: Integer; const pOwnIds: TArray<Int64>;
+      const pName: string; out pFirstSite: string): Integer;
   public
     constructor Create(const pOpts: TSbomOptions);
     destructor Destroy; override;
     function LoadIndex(const pDbPath: string; out pError: string): Boolean;
     procedure Walk;
+    procedure AnalyseVex(const pRows: TArray<TVexInput>);
     property Model: TSbomModel read FModel;
     property Indexes: TObjectList<TSbomIndex> read FIndexes;
   end;
@@ -273,11 +328,13 @@ begin
   FKnown:= TDictionary<string, Integer>.Create;
   FQueue:= TQueue<TPending>.Create;
   FMembers:= TDictionary<string, Boolean>.Create;
+  FUnitFiles:= TDictionary<Integer, TPending>.Create;
   FProjectDir:= IncludeTrailingPathDelimiter(ExtractFileDir(pOpts.Project));
 end;
 
 destructor TSbomRun.Destroy;
 begin
+  FUnitFiles.Free;
   FMembers.Free;
   FQueue.Free;
   FKnown.Free;
@@ -366,6 +423,7 @@ begin
   LNode.FileId:= pFileId;
   LNode.UnitNo:= Result;
   FQueue.Enqueue(LNode);
+  FUnitFiles.Add(Result, LNode);
 end;
 
 function TSbomRun.SourcelessUnit(const pName: string): Integer;
@@ -464,6 +522,214 @@ begin
     Follow(FQueue.Dequeue);
 end;
 
+{ ---- --vex: one verdict per known vulnerability ---- }
+
+{ The closure unit the longest dot-prefix of pQName names (pUnitName = that prefix); -1 when none does. }
+function TSbomRun.ClosureUnit(const pQName: string; out pUnitName: string): Integer;
+var
+  LCut, I: Integer;
+begin
+  pUnitName:= '';
+  LCut:= pQName.LastIndexOf('.');
+  while LCut > 0 do
+  begin
+    for I:= 0 to FModel.Units.Count - 1 do
+      if SameText(FModel.Units[I].Name, pQName.Substring(0, LCut)) then
+      begin
+        pUnitName:= FModel.Units[I].Name;
+        Exit(I);
+      end;
+    LCut:= pQName.LastIndexOf('.', LCut - 1);
+  end;
+  Result:= -1;
+end;
+
+{ The verdict for a routine whose unit is in no closure: only a linker map can prove it absent. }
+function TSbomRun.JudgeAbsent(const pQName: string; out pWhy: string): TRoutineVerdict;
+var
+  LCut: Integer;
+begin
+  if FModel.MapFile = '' then
+  begin
+    pWhy:= 'no unit of it is in the source closure; pass --map to prove it is not linked';
+    Exit(rvTriage);
+  end;
+  LCut:= pQName.LastIndexOf('.');
+  while LCut > 0 do
+  begin
+    if FModel.LinkedUnits.IndexOf(pQName.Substring(0, LCut)) >= 0 then
+    begin
+      pWhy:= 'unit ' + pQName.Substring(0, LCut) + ' is linked but in no indexed source';
+      Exit(rvTriage);
+    end;
+    LCut:= pQName.LastIndexOf('.', LCut - 1);
+  end;
+  pWhy:= 'no unit of it is in the source closure or linked by ' + FModel.MapFile;
+  Result:= rvNotPresent;
+end;
+
+{ A call site as the document shows it: relative to the project folder when under it, else the file name only
+  (an SBOM is handed to customers; the build machine's folders are not theirs to read). }
+function TSbomRun.SitePath(const pPath: string): string;
+begin
+  Result:= if pPath.StartsWith(FProjectDir, True) then pPath.Substring(Length(FProjectDir)) else ExtractFileName(pPath);
+end;
+
+{ References by name pName in the closure, the routine's own body (pOwnIds in index pOwnIndex) excluded.
+  The project index counts every file (its .dfm too); a library index only the closure's units. }
+function TSbomRun.CountNameRefs(const pQueries: TObjectList<TFDQuery>; pOwnIndex: Integer;
+  const pOwnIds: TArray<Int64>; const pName: string; out pFirstSite: string): Integer;
+var
+  I: Integer;
+  LQuery: TFDQuery;
+  LFileId, LEnclosing, LOwn: Int64;
+  LInClosure, LOwnBody: Boolean;
+begin
+  Result:= 0;
+  pFirstSite:= '';
+  for I:= 0 to pQueries.Count - 1 do
+  begin
+    LQuery:= pQueries[I];
+    LQuery.SQL.Text:= SQL_NAME_REFS;
+    LQuery.ParamByName('n').AsString:= pName;
+    LQuery.Open;
+    try
+      while not LQuery.Eof do
+      begin
+        LFileId:= LQuery.Fields[0].AsLargeInt;
+        LEnclosing:= LQuery.Fields[3].AsLargeInt;
+        LInClosure:= (I = CProjectDb) or FKnown.ContainsKey(Format('%d:%d', [I, LFileId]));
+        LOwnBody:= False;
+        if I = pOwnIndex then
+          for LOwn in pOwnIds do
+            LOwnBody:= LOwnBody or (LEnclosing = LOwn);
+        if LInClosure and not LOwnBody then
+        begin
+          Inc(Result);
+          if pFirstSite = '' then
+            pFirstSite:= SitePath(LQuery.Fields[1].AsString) + ':' + LQuery.Fields[2].AsString;
+        end;
+        LQuery.Next;
+      end;
+    finally
+      LQuery.Close;
+    end;
+  end;
+end;
+
+function TSbomRun.JudgeRoutine(const pQueries: TObjectList<TFDQuery>; const pQName: string; out pUnitNo: Integer;
+  out pWhy: string): TRoutineVerdict;
+var
+  LUnitName, LSite, LLeaf: string;
+  LNode: TPending;
+  LQuery: TFDQuery;
+  LIds: TArray<Int64>;
+  LPublished: Boolean;
+  LCount: Integer;
+begin
+  pUnitNo:= ClosureUnit(pQName, LUnitName);
+  if pUnitNo < 0 then
+    Exit(JudgeAbsent(pQName, pWhy));
+  if (FModel.MapFile <> '') and (FModel.LinkedUnits.IndexOf(LUnitName) < 0) then
+  begin
+    pWhy:= FModel.MapFile + ' does not link unit ' + LUnitName;
+    Exit(rvNotPresent);
+  end;
+  if not FUnitFiles.TryGetValue(pUnitNo, LNode) then
+  begin
+    pWhy:= 'unit ' + LUnitName + ' has no source in any index read';
+    Exit(rvTriage);
+  end;
+  LIds:= nil;
+  LPublished:= False;
+  LQuery:= pQueries[LNode.Index];
+  LQuery.SQL.Text:= SQL_ROUTINE;
+  LQuery.ParamByName('f').AsLargeInt:= LNode.FileId;
+  LQuery.ParamByName('q').AsString:= pQName;
+  LQuery.Open;
+  try
+    while not LQuery.Eof do
+    begin
+      LIds:= LIds + [LQuery.Fields[0].AsLargeInt];
+      LPublished:= LPublished or LQuery.Fields[1].AsString.Contains(CVexPublished);
+      LQuery.Next;
+    end;
+  finally
+    LQuery.Close;
+  end;
+  if Length(LIds) = 0 then
+  begin
+    pWhy:= 'not declared in unit ' + LUnitName + ' (' + SitePath(FModel.Units[pUnitNo].Path) + ')';
+    Exit(rvTriage);
+  end;
+  if LPublished then
+  begin
+    pWhy:= 'published: reachable through RTTI or a form file';
+    Exit(rvTriage);
+  end;
+  LLeaf:= pQName.Substring(pQName.LastIndexOf('.') + 1);
+  LCount:= CountNameRefs(pQueries, LNode.Index, LIds, LLeaf, LSite);
+  if LCount > 0 then
+  begin
+    pWhy:= Format('%d reference(s) to %s in the closure, first at %s', [LCount, LLeaf, LSite]);
+    Exit(rvTriage);
+  end;
+  pWhy:= 'no reference to ' + LLeaf + ' in the source closure outside its own body';
+  Result:= rvNotReachable;
+end;
+
+procedure TSbomRun.AnalyseVex(const pRows: TArray<TVexInput>);
+var
+  LStores: TObjectList<TSQLiteSymbolStore>;
+  LQueries: TObjectList<TFDQuery>;
+  LIndex: TSbomIndex;
+  LRow: TVexInput;
+  LVuln: TSbomVulnerability;
+  LRoutine, LWhy, LDetail: string;
+  LUnitNo: Integer;
+  LVerdict, LWorst: TRoutineVerdict;
+  LQuery: TFDQuery;
+begin
+  LStores:= TObjectList<TSQLiteSymbolStore>.Create(True);
+  LQueries:= TObjectList<TFDQuery>.Create(True);
+  try
+    for LIndex in FIndexes do
+    begin
+      LStores.Add(TSQLiteSymbolStore.Create(LIndex.DbPath, {AReadOnly=}True));
+      LQuery:= TFDQuery.Create(nil);
+      LQueries.Add(LQuery);
+      LQuery.Connection:= LStores.Last.GetConnection;
+    end;
+    for LRow in pRows do
+    begin
+      LVuln:= Default(TSbomVulnerability);
+      LVuln.Id:= LRow.Id;
+      LVuln.SourceName:= LRow.SourceName;
+      LVuln.SourceUrl:= LRow.SourceUrl;
+      LVuln.Description:= LRow.Description;
+      LWorst:= rvNotPresent;
+      LDetail:= '';
+      for LRoutine in LRow.Routines do
+      begin
+        LVerdict:= JudgeRoutine(LQueries, LRoutine, LUnitNo, LWhy);
+        LWorst:= if LVerdict > LWorst then LVerdict else LWorst;
+        if LUnitNo >= 0 then
+          LVuln.AffectedUnits:= LVuln.AffectedUnits + [LUnitNo];
+        LVuln.Routines:= LVuln.Routines + [LRoutine + ': ' + LWhy];
+        LDetail:= LDetail + (if LDetail = '' then '' else '; ') + LRoutine + ': ' + LWhy;
+      end;
+      LVuln.State:= if LWorst = rvTriage then CVexStateTriage else CVexStateNotAffected;
+      LVuln.Justification:= if LWorst = rvTriage then '' else if LWorst = rvNotPresent then CVexNotPresent
+        else CVexNotReachable;
+      LVuln.Detail:= LDetail + '. ' + CVexMethod;
+      FModel.Vulnerabilities.Add(LVuln);
+    end;
+  finally
+    LQueries.Free; { the queries before the connections they use }
+    LStores.Free;
+  end;
+end;
+
 { ---- the verb ---- }
 
 function ParseSbomArgs(const pArgs: TArray<string>; out pOpts: TSbomOptions; out pError, pBadFlag: string): Boolean;
@@ -523,6 +789,7 @@ begin
           pOpts.LibraryDbs:= pOpts.LibraryDbs + [ExpandFileName(LValue)];
       sfCatalogue : pOpts.Catalogue:= ExpandFileName(LValue);
       sfMap       : pOpts.MapPath:= ExpandFileName(LValue);
+      sfVex       : pOpts.VexPath:= ExpandFileName(LValue);
       sfBsi       : pOpts.Bsi:= True;
       sfCreator   : pOpts.Creator:= LValue;
       sfCreatorEmail: pOpts.CreatorEmail:= LValue;
@@ -649,6 +916,144 @@ begin
   Result:= ReadLinkerMap(pOpts.MapPath, pModel.LinkedUnits, pError);
   if Result then
     pModel.MapFile:= ExtractFileName(pOpts.MapPath);
+end;
+
+{ A string member of pObj, '' when absent; False (pError set) when present but not a string. }
+function VexString(const pObj: TJSONObject; const pMember, pWhere: string; out pValue, pError: string): Boolean;
+var
+  LValue: TJSONValue;
+begin
+  pValue:= '';
+  LValue:= pObj.GetValue(pMember);
+  if LValue = nil then
+    Exit(True);
+  Result:= LValue is TJSONString;
+  if Result then
+    pValue:= TJSONString(LValue).Value
+  else
+    pError:= pWhere + ': "' + pMember + '" must be a string';
+end;
+
+{ One row of the --vex input. False (pError set) on any member it does not know or cannot use. }
+function ParseVexRow(const pValue: TJSONValue; const pWhere: string; out pRow: TVexInput; out pError: string): Boolean;
+var
+  LObj, LSource: TJSONObject;
+  LPair: TJSONPair;
+  LRoutines: TJSONValue;
+  LItem: TJSONValue;
+  LName: string;
+begin
+  pRow:= Default(TVexInput);
+  pError:= '';
+  if not (pValue is TJSONObject) then
+  begin
+    pError:= pWhere + ': not an object';
+    Exit(False);
+  end;
+  LObj:= TJSONObject(pValue);
+  for LPair in LObj do
+    if not MatchText(LPair.JsonString.Value, VEX_ROW_MEMBERS) then
+    begin
+      pError:= pWhere + ': unknown member "' + LPair.JsonString.Value + '" (known: ' +
+        string.Join(', ', VEX_ROW_MEMBERS) + ')';
+      Exit(False);
+    end;
+  if not (VexString(LObj, CVexId, pWhere, pRow.Id, pError) and
+    VexString(LObj, CVexDescription, pWhere, pRow.Description, pError)) then
+    Exit(False);
+  if pRow.Id = '' then
+  begin
+    pError:= pWhere + ': "' + CVexId + '" is missing';
+    Exit(False);
+  end;
+  if LObj.GetValue(CVexSource) <> nil then
+  begin
+    if not (LObj.GetValue(CVexSource) is TJSONObject) then
+    begin
+      pError:= pWhere + ': "' + CVexSource + '" must be an object with "name" and "url"';
+      Exit(False);
+    end;
+    LSource:= TJSONObject(LObj.GetValue(CVexSource));
+    if not (VexString(LSource, CVexSourceName, pWhere, pRow.SourceName, pError) and
+      VexString(LSource, CVexSourceUrl, pWhere, pRow.SourceUrl, pError)) then
+      Exit(False);
+  end;
+  LRoutines:= LObj.GetValue(CVexRoutines);
+  if not ((LRoutines is TJSONArray) and (TJSONArray(LRoutines).Count > 0)) then
+  begin
+    pError:= pWhere + ': "' + CVexRoutines + '" must be a non-empty array of Unit.Routine names';
+    Exit(False);
+  end;
+  for LItem in TJSONArray(LRoutines) do
+  begin
+    LName:= if LItem is TJSONString then TJSONString(LItem).Value.Trim else '';
+    if (LName.IndexOf('.') <= 0) or LName.EndsWith('.') then
+    begin
+      pError:= pWhere + ': routine "' + LItem.ToString + '" is not Unit.Routine or Unit.TType.Method';
+      Exit(False);
+    end;
+    pRow.Routines:= pRow.Routines + [LName];
+  end;
+  Result:= True;
+end;
+
+{ Reads --vex: an object whose "vulnerabilities" array holds the rows. False (pError set) when the file cannot be used. }
+function LoadVex(const pPath: string; out pRows: TArray<TVexInput>; out pError: string): Boolean;
+var
+  LRoot, LList: TJSONValue;
+  LRow: TVexInput;
+  I: Integer;
+begin
+  pRows:= nil;
+  pError:= '';
+  if pPath = '' then
+    Exit(True);
+  if not FileExists(pPath) then
+  begin
+    pError:= '--vex file not found: ' + pPath;
+    Exit(False);
+  end;
+  LRoot:= TJSONObject.ParseJSONValue(TFile.ReadAllText(pPath, TEncoding.UTF8));
+  try
+    LList:= if LRoot is TJSONObject then TJSONObject(LRoot).GetValue(CVexRoot) else nil;
+    if not (LList is TJSONArray) then
+    begin
+      pError:= pPath + ': not a JSON object with a "' + CVexRoot + '" array';
+      Exit(False);
+    end;
+    for I:= 0 to TJSONArray(LList).Count - 1 do
+    begin
+      if not ParseVexRow(TJSONArray(LList).Items[I], Format('%s: %s[%d]', [ExtractFileName(pPath), CVexRoot, I]),
+        LRow, pError) then
+        Exit(False);
+      pRows:= pRows + [LRow];
+    end;
+    Result:= True;
+  finally
+    LRoot.Free;
+  end;
+end;
+
+{ Writes the stderr note for --vex: the verdicts, counted. }
+procedure NoteVex(const pModel: TSbomModel);
+var
+  LVuln: TSbomVulnerability;
+  LReach, LPresent, LTriage: Integer;
+begin
+  LReach:= 0;
+  LPresent:= 0;
+  LTriage:= 0;
+  for LVuln in pModel.Vulnerabilities do
+    if LVuln.Justification = CVexNotReachable then
+      Inc(LReach)
+    else if LVuln.Justification = CVexNotPresent then
+      Inc(LPresent)
+    else
+      Inc(LTriage);
+  Writeln(ErrOutput, Format('NOTE: %s: --vex %s: %d vulnerability(ies): %d %s (%s), %d %s (%s), %d %s ' +
+    '(referenced by name or not provable; read the detail)', [CVerb, pModel.VexFile, pModel.Vulnerabilities.Count,
+    LReach, CVexStateNotAffected, CVexNotReachable, LPresent, CVexStateNotAffected, CVexNotPresent, LTriage,
+    CVexStateTriage]));
 end;
 
 { Writes the stderr notes for --map: how many closure units the MAP does not link. }
@@ -790,6 +1195,7 @@ var
   LError, LLine: string;
   LUnknown, LUnfilled: TArray<string>;
   LDoc: TJSONObject;
+  LVexRows: TArray<TVexInput>;
 begin
   LError:= OptionsProblem(pOpts);
   if LError <> '' then
@@ -807,10 +1213,17 @@ begin
   try
     if not LCatalogue.LoadFromFile(pOpts.Catalogue, LError) then
       Exit(Fail(LError + ' (pass --catalogue <file.json>)'));
+    if not LoadVex(pOpts.VexPath, LVexRows, LError) then
+      Exit(Fail(LError));
     if not (LRun.LoadIndex(pOpts.DbPath, LError) and LoadLibraries(LRun, pOpts, LManifest, LHasManifest, LError)
       and FillHeader(pOpts, LRun.Model, LError) and LoadMap(pOpts, LRun.Model, LError)) then
       Exit(Fail(LError));
     LRun.Walk;
+    if pOpts.VexPath <> '' then
+    begin
+      LRun.Model.VexFile:= ExtractFileName(pOpts.VexPath);
+      LRun.AnalyseVex(LVexRows);
+    end;
     LDoc:= BuildCycloneDx(LRun.Model, LCatalogue, LUnknown, LUnfilled);
     try
       Result:= WriteDocument(LDoc.Format(CJsonIndent), pOpts.OutPath);
@@ -821,6 +1234,8 @@ begin
       NoteMap(LRun.Model);
     if pOpts.Bsi then
       NoteBsi(LUnfilled);
+    if pOpts.VexPath <> '' then
+      NoteVex(LRun.Model);
     for LLine in LUnknown do
       Writeln(ErrOutput, 'NOTE: ' + CVerb + ': no catalogue row (listed as "' + SBOM_UNKNOWN_SUPPLIER + '"): ' +
         LLine.Replace(#9, '  '));
