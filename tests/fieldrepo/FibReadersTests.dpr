@@ -68,11 +68,20 @@ begin
   Check('K1j UPDATE_TABLE_NAME is not a write', ClassOf('literal', 'SELECT UPDATE_TABLE_NAME FROM FIB$DATASETS_INFO') = frcSqlRead);
   Check('K1k no TABLE= is not pipe', ClassOf('literal', 'MYTABLE FIB$FIELDS_INFO') = frcNameLiteral);
   Check('K1l two words is not a message', ClassOf('literal', 'table FIB$X missing') = frcNameLiteral);
+  { ORM3 shapes (uFIB_DATASETS_INFO_SERVER.PAS 274 / 321): prose with "from FIB$" is a message; an upper-case
+    SQL column list is no prose; lower-case SQL with SELECT stays a read }
+  Check('K1m prose with from FIB$ is a message', ClassOf('format', 'Key field(s) <%s> are not set. Cannot Load from FIB$DATASETS_INFO') = frcMessage,
+    ClassName(ClassOf('format', 'Key field(s) <%s> are not set. Cannot Load from FIB$DATASETS_INFO')));
+  Check('K1n upper-case column list is a name', ClassOf('literal', '  CONDITIONS AS CONDITIONS,  DS_ID AS DS_ID,  FIB$VERSION AS FIB_VERSION') = frcNameLiteral,
+    ClassName(ClassOf('literal', '  CONDITIONS AS CONDITIONS,  DS_ID AS DS_ID,  FIB$VERSION AS FIB_VERSION')));
+  Check('K1o lower-case SQL with select is a read', ClassOf('literal', 'select a, b from fib$x where c = 1') = frcSqlRead);
+  Check('K1p upper-case FROM line is a read', ClassOf('literal', '  DELETE_SQL, REFRESH_SQL FROM FIB$DATASETS_INFO') = frcSqlRead);
 end;
 
 procedure TestK2Grouping;
 var
   VR: TArray<TFibReader>;
+  VDfm: TStringLitMatch;
 begin
   VR:= GroupFibReaders([
     Hit('b.pas', 'B.Save', 'literal', 'UPDATE OR INSERT INTO FIB$FIELDS_INFO', 30),
@@ -87,6 +96,12 @@ begin
   Check('K2e lines ascending', (Length(VR[1].Lines) = 2) and (VR[1].Lines[0] = 20) and (VR[1].Lines[1] = 30));
   VR:= GroupFibReaders([Hit('c.pas', '', 'literal', 'FIB$X', 3)], False);
   Check('K2f empty routine -> <unit>', (Length(VR) = 1) and (VR[0].Routine = '<unit>'));
+  VDfm:= Hit('f.dfm', 'TableName', 'dfm-prop', 'FIB$FIELDS_INFO', 5);
+  VDfm.Source:= 'dfm';
+  VDfm.EnclosingQName:= 'FbForm.tblFields';
+  VR:= GroupFibReaders([VDfm], False);
+  Check('K2g dfm routine = component path + property', (Length(VR) = 1) and (VR[0].Routine = 'FbForm.tblFields.TableName'),
+    if Length(VR) = 1 then VR[0].Routine else '');
 end;
 
 procedure TestK3Mentions;

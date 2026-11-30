@@ -14,7 +14,8 @@ uses
 type
   /// <summary>How one text hit refers to a FIB$ object.</summary>
   /// <remarks>Order of the test in ClassifyFibHit: frcMention (comment / doc kind), frcPipeTable,
-  /// frcSqlWrite, frcSqlRead, frcMessage, frcNameLiteral.</remarks>
+  /// frcSqlWrite, frcSqlRead by SELECT, frcMessage, frcSqlRead by FROM / JOIN FIB$, frcNameLiteral.
+  /// Prose wins over FROM so `Cannot Load from FIB$X` is a message.</remarks>
   TFibRefClass = (
     /// <summary>INSERT / UPDATE / DELETE / MERGE text naming a FIB$ object.</summary>
     frcSqlWrite,
@@ -24,7 +25,8 @@ type
     frcPipeTable,
     /// <summary>Any other literal naming a FIB$ object: a table or generator name, a DFM TableName.</summary>
     frcNameLiteral,
-    /// <summary>Prose in a literal (three or more words, no SQL verb): an error or log message.</summary>
+    /// <summary>Prose in a literal (three or more words with a lower-case letter, no SQL verb, no
+    /// SELECT): an error or log message.</summary>
     frcMessage,
     /// <summary>A comment or doc comment; not a reader, listed only on request.</summary>
     frcMention);
@@ -36,7 +38,8 @@ type
   TFibReader = record
     /// <summary>The file path as the index stores it.</summary>
     FilePath: string;
-    /// <summary>The enclosing routine, the DFM owner, else `&lt;unit&gt;`.</summary>
+    /// <summary>The enclosing routine; for a DFM hit the component path and property
+    /// (`Form.Component.TableName`); else `&lt;unit&gt;`.</summary>
     Routine: string;
     /// <summary>The union of the classes of the hits.</summary>
     Classes: TFibRefClasses;
@@ -103,18 +106,19 @@ const
   RX_TABLE_NAME   = '(?<![A-Za-z0-9_$])FIB\$[A-Za-z0-9_$]+';
   RX_PIPE         = '\bTABLE\s*=\s*FIB\$';
   RX_WRITE        = '\b(INSERT|UPDATE|DELETE|MERGE)\b';
-  RX_READ         = '\bSELECT\b|\b(FROM|JOIN)\s+"?FIB\$';
-  RX_WORD         = '[A-Za-z]{2,}';
+  RX_SELECT       = '\bSELECT\b';
+  RX_FROM_FIB     = '\b(FROM|JOIN)\s+"?FIB\$';
+  RX_PROSE_WORD   = '\b[A-Za-z]*[a-z][A-Za-z]*\b'; // a word with a lower-case letter: SQL here is upper case
 
 function IsMatch(const pText, pPattern: string): Boolean;
 begin
   Result:= TRegEx.IsMatch(pText, pPattern, [roIgnoreCase]);
 end;
 
-{ Prose: three or more words once the FIB$ names are taken out. }
+{ Prose: three or more words with a lower-case letter once the FIB$ names are taken out. }
 function IsProse(const pText: string): Boolean;
 begin
-  Result:= TRegEx.Matches(TRegEx.Replace(pText, RX_TABLE_NAME, ' ', [roIgnoreCase]), RX_WORD).Count >= MESSAGE_WORDS;
+  Result:= TRegEx.Matches(TRegEx.Replace(pText, RX_TABLE_NAME, ' ', [roIgnoreCase]), RX_PROSE_WORD).Count >= MESSAGE_WORDS;
 end;
 
 function ClassifyFibHit(const pHit: TStringLitMatch): TFibRefClass;
@@ -122,8 +126,10 @@ begin
   if SameText(pHit.Kind, 'comment') or SameText(pHit.Kind, 'doc') then Exit(frcMention);
   if IsMatch(pHit.Text, RX_PIPE) then Exit(frcPipeTable);
   if IsMatch(pHit.Text, RX_WRITE) then Exit(frcSqlWrite);
-  if IsMatch(pHit.Text, RX_READ) then Exit(frcSqlRead);
-  Result:= if IsProse(pHit.Text) then frcMessage else frcNameLiteral;
+  if IsMatch(pHit.Text, RX_SELECT) then Exit(frcSqlRead);
+  Result:= if IsProse(pHit.Text) then frcMessage
+    else if IsMatch(pHit.Text, RX_FROM_FIB) then frcSqlRead
+    else frcNameLiteral;
 end;
 
 procedure AddSortedUnique(var pList: TArray<string>; const pName: string);
@@ -151,9 +157,12 @@ begin
   Insert(pLine, pLines, VAt);
 end;
 
+{ .pas: the enclosing routine (OwnerName); .dfm: the component path + the property; else the unit. }
 function RoutineOf(const pHit: TStringLitMatch): string;
 begin
-  Result:= if pHit.OwnerName <> '' then pHit.OwnerName
+  Result:= if SameText(pHit.Source, 'dfm') and (pHit.EnclosingQName <> '') and (pHit.OwnerName <> '')
+      then pHit.EnclosingQName + '.' + pHit.OwnerName
+    else if pHit.OwnerName <> '' then pHit.OwnerName
     else if pHit.EnclosingQName <> '' then pHit.EnclosingQName
     else UNIT_ROUTINE;
 end;

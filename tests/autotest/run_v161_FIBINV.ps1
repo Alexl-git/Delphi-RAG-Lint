@@ -69,7 +69,7 @@ if ($doc) {
     Test-Case "R1b $k is $($want[$k])" (($hit.Count -eq 1) -and (@($hit[0].classes) -join ',') -eq $want[$k]) (($hit | ConvertTo-Json -Compress -Depth 4))
   }
   $dfm = @($r | Where-Object { $_.file -like '*uFbForm.dfm' })
-  Test-Case 'R1c DFM TableName is a name reader' (($dfm.Count -eq 1) -and ((@($dfm[0].classes) -join ',') -eq 'name') -and ((@($dfm[0].tables) -join ',') -eq 'FIB$FIELDS_INFO')) (($dfm | ConvertTo-Json -Compress -Depth 4))
+  Test-Case 'R1c DFM TableName is a name reader' (($dfm.Count -eq 1) -and ((@($dfm[0].classes) -join ',') -eq 'name') -and ((@($dfm[0].tables) -join ',') -eq 'FIB$FIELDS_INFO') -and ($dfm[0].routine -eq 'FbForm.tblFields.TableName'))(($dfm | ConvertTo-Json -Compress -Depth 4))
   Test-Case 'R1d nothing from uFbClean / uFbMention' (@($r | Where-Object { $_.file -match 'uFbClean|uFbMention' }).Count -eq 0)
   Test-Case 'R1e exactly 6 readers, not capped' (($r.Count -eq 6) -and ($doc.counts.readers -eq 6) -and (-not $doc.capped)) "count=$($r.Count)"
   Test-Case 'R1f tables of the write reader' ((@((Find-Reader 'TReaderA.SaveSql')[0].tables) -join ',') -eq 'FIB$FIELDS_INFO')
