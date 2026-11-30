@@ -1,0 +1,23 @@
+{
+  "id": "site",
+  "title": "site: API reference site (1.60 scaffold)",
+  "group": "maintenance",
+  "owner": "ENGINE",
+  "status": "internal",
+  "since": "1.59.0-alpha",
+  "summary": "Scaffold of the API reference site verb; prints not implemented in this build until lane SITE ships it",
+  "intro": "Not usable yet: the 1.60 scaffold of the site verb. Lane SITE replaces this entry when the verb ships.",
+  "wikiPage": "Maintenance",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "site"
+    }
+  ],
+  "audience": "both",
+  "verified": {
+    "date": "2026-11-29",
+    "by": "alexanderl",
+    "build": "1.59.0-alpha"
+  }
+}

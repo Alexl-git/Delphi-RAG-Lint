@@ -237,6 +237,7 @@ $UndocumentedOnPurpose = [ordered]@{
   'dump-pp-eval'        = 'diagnostic: preprocessor expression-evaluation dump. Same pairing as dump-pp-lex.'
   'dump-parse-uses'     = 'diagnostic (N-06): parser uses entries + implementation line for one file, no index. Backs run_parse_implementation_line.ps1.'
   'resolve-uses'        = 'diagnostic behind the documented `check-unit --resolve-uses` flag; not a surface verb of its own.'
+  'site'                = '1.60 FRAME: scaffold of the API reference site verb (lane SITE); prints "not implemented in this build". INT documents it in --help / README / AI-USAGE from the SITE report and removes this line in the same change.'
   'convert-reemit'      = 'internal stage of the conversion pipeline (DFM re-emit), driven by convert-apply and by two runners under tests\.'
 }
 
