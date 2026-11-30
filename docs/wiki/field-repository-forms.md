@@ -1,6 +1,6 @@
 # Fields of a form in the IDE
 
-The `Field Repository` submenu of the drag-lint menu has seven commands for the form in the editor. The active project names the repository
+The `Field Repository` submenu of the drag-lint menu has nine commands for the form in the editor. The active project names the repository
 (`fieldRepository`); it must be schema 3 or later. Nothing is written before you press Apply.
 
 | Command | What it does | CLI |
@@ -12,6 +12,8 @@ The `Field Repository` submenu of the drag-lint menu has seven commands for the 
 | Read from Grid or Layout | reads the columns of one grid view (TcxGridDBTableView or TDBGrid), their captions, widths, editors, events and unbound columns into the repository | [repo read-grid](repo-read-grid.md) `--from` |
 | Read from All Grids on This Form | the same for every grid of the form | [repo read-grid](repo-read-grid.md) |
 | Write to Grid or Layout... | adds the columns the repository has for the table and the grid lacks to a TcxGridDBTableView or TDBGrid; nothing existing is changed | [repo write-grid](repo-write-grid.md) `--to` |
+| Generate Calculated-Field Handlers... | writes the calculation code of the calculated and internal-calc fields of a dataset into the OnCalcFields handler the form names (one volatile region, rewritten on every run) | epo gen-calc |
+| Generate Grid Column Events... | creates and assigns the column event handlers (OnGetDisplayText, OnCustomDrawCell and the layout events) the repository has code for, in a grid view; an event already assigned is reported, never replaced | epo gen-events --to |
 
 **The form.** It is read from disk: unsaved changes are saved first, after a question. The dataset is the one selected in
 the designer, or the only one of the form; otherwise a list asks.
@@ -37,6 +39,8 @@ edited while the write ran is not reloaded: the message says `written to disk, N
 After a failed run that changed a file you are asked whether to reload.
 
 **Grids.** The grid is the one selected in the designer, the only one of the form, or the one a list asks for. Read and write are dry runs with the same list of changes and the same plan id check as above; a write reloads the form. Unbound columns (drawn or formatted by events) are stored as entries of the table and offered again by Write to Grid or Layout.
+
+**Applied in the open form.** Write Field Info into Dataset changes the form open in the designer in the IDE process: the fields appear at once, the form is marked modified and is NOT saved; File > Revert undoes it. When that is not possible (the form is not open in the designer, or a step has no designer form) the .dfm is written and the form reloaded as before; the message says which happened. The two generate commands write the .dfm and the unit on disk (dry run, a question, then one run) and reload the form; a form with unsaved changes is refused.
 
 The calculation code of an added field is not written into the unit: see
 [generated handlers](field-repository-handlers).

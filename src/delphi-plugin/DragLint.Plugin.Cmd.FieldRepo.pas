@@ -29,6 +29,34 @@ unit DragLint.Plugin.Cmd.FieldRepo;
 
 interface
 
+uses
+  DragLint.Plugin.FormApply;
+
+/// <summary>The arguments of `repo gen-calc` for one form.</summary>
+/// <param name="pDfm">The form's .dfm; quoted. The unit is the .pas next to it.</param>
+/// <param name="pDataset">--dataset value; '' = every dataset of the form.</param>
+/// <param name="pApply">True appends --apply; False = dry run (the verb's default).</param>
+/// <returns>'--dfm "f.dfm" --unit "f.pas"' plus ' --dataset "x"' and ' --apply' when asked.</returns>
+/// <remarks>Pure.</remarks>
+function FieldRepoCalcGenArgs(const pDfm, pDataset: string; pApply: Boolean): string;  // dl:ok unused-public-symbol@ada5 -- test seam: run_v161_FR2MENU.ps1 checks it in a console build outside the plugin index
+
+/// <summary>The arguments of `repo gen-events` for one grid view of a form.</summary>
+/// <param name="pDfm">The form's .dfm; quoted. The unit is the .pas next to it.</param>
+/// <param name="pView">--to value: the grid view whose columns get the handlers.</param>
+/// <param name="pApply">True appends --apply; False = dry run.</param>
+/// <returns>'--dfm "f.dfm" --unit "f.pas" --to "v"' plus ' --apply' when asked.</returns>
+/// <remarks>Pure.</remarks>
+function FieldRepoEventGenArgs(const pDfm, pView: string; pApply: Boolean): string;  // dl:ok unused-public-symbol@57d6 -- test seam: run_v161_FR2MENU.ps1 checks it in a console build outside the plugin index
+
+/// <summary>What the menu does with the outcome of the in-process apply of a write-dfm plan.</summary>
+/// <param name="pOutcome">faoApplied, faoFailed or faoFallback (DragLint.Plugin.FormApply).</param>
+/// <param name="pTitle">The dialog title of the run ('drag-lint: ...').</param>
+/// <param name="pMessage">The outcome's message (why it failed or fell back).</param>
+/// <param name="pText">Applied: the notice to show; failed: 'title: message' to show; fallback: the log line.</param>
+/// <returns>True = the run is over (show pText, do not run the engine); False = run the disk path (log pText).</returns>
+/// <remarks>Pure. Applied does not save the form: File > Revert undoes it.</remarks>
+function InProcessApplyVerdict(pOutcome: TFaOutcome; const pTitle, pMessage: string; out pText: string): Boolean;  // dl:ok unused-public-symbol@d757 -- test seam: run_v161_FR2MENU.ps1 checks it in a console build outside the plugin index
+
 /// <summary>The command line of one `drag-lint repo` verb on a project.</summary>
 /// <param name="pExe">Full path of the engine exe; quoted in the result.</param>
 /// <param name="pVerb">The repo sub-verb, e.g. 'refresh-schema'.</param>
@@ -114,6 +142,7 @@ uses
   DragLint.Plugin.FieldSelectModel,
   DragLint.Plugin.FieldSelectDialog,
   DragLint.Plugin.GridRepoModel,
+  DragLint.Plugin.FormApplyOta,
   {$ENDIF}
   DragLint.Plugin.Cmd.GridCopy,
   DragLint.Plugin.Cmd152;
@@ -130,6 +159,8 @@ const
   SUB_READ_DFM = 'read-dfm';
   SUB_WRITE_DFM = 'write-dfm';
   SUB_FIELD_USAGE = 'field-usage';
+  SUB_GEN_CALC = 'gen-calc';
+  SUB_GEN_EVENTS = 'gen-events';
   JSON_FLAG = '--json';
   NOT_WRITTEN_DIRTY = 'the form has unsaved changes now: nothing written';
   NO_PROJECT_MSG = 'drag-lint: open a project first; the field repository belongs to the active project.';
@@ -182,6 +213,30 @@ begin
   finally
     Kept.Free;
     Lines.Free;
+  end;
+end;
+
+function FieldRepoCalcGenArgs(const pDfm, pDataset: string; pApply: Boolean): string;
+begin
+  Result:= '--dfm "' + pDfm + '" --unit "' + ChangeFileExt(pDfm, '.pas') + '"';
+  if pDataset <> '' then Result:= Result + ' --dataset "' + pDataset + '"';
+  if pApply then Result:= Result + ' --apply';
+end;
+
+function FieldRepoEventGenArgs(const pDfm, pView: string; pApply: Boolean): string;
+begin
+  Result:= '--dfm "' + pDfm + '" --unit "' + ChangeFileExt(pDfm, '.pas') + '" --to "' + pView + '"';
+  if pApply then Result:= Result + ' --apply';
+end;
+
+function InProcessApplyVerdict(pOutcome: TFaOutcome; const pTitle, pMessage: string; out pText: string): Boolean;
+begin
+  Result:= pOutcome <> faoFallback;
+  case pOutcome of
+    faoApplied: pText:= pTitle + ': applied to the open form (not saved; File > Revert undoes it)';
+    faoFailed: pText:= pTitle + ': ' + pMessage;
+  else
+    pText:= 'in-process apply: ' + pMessage;
   end;
 end;
 
@@ -603,14 +658,25 @@ begin
   Result:= ApplyNotice(Step, ExtractFileName(pForm.Dfm), Error);
 end;
 
-{ The run that writes exactly the checked changes. }
-procedure ApplySelection(const pForm: TFormContext; const pSub, pArgs: string; const pPlan: TFsPlan);
+{ The run that writes exactly the checked changes. write-dfm (1.61 TTOTA) first tries the form open in the designer: applied or
+  failed ends the run here, a fallback runs the disk path below. The callers refused a dirty form before this: the plan was made
+  from the .dfm on disk. pDataset = the --dataset of a write-dfm run. }
+procedure ApplySelection(const pForm: TFormContext; const pSub, pArgs: string; const pPlan: TFsPlan; const pDataset: string = '');
 var
-  SelectFile, SubVerb, Before: string;
+  SelectFile, SubVerb, Before, Msg, Text: string;
   Form: TFormContext;
 begin
   Form:= pForm;
   SubVerb:= pSub;
+  if SubVerb = SUB_WRITE_DFM then
+  begin
+    if InProcessApplyVerdict(ApplyPlanInProcess(OpenModuleOf(Form.Dfm), pDataset, pPlan, Msg), Form.Title, Msg, Text) then
+    begin
+      ShowMessage(Text);
+      Exit;
+    end;
+    DLT('field-repository', Text);
+  end;
   Before:= DiskStamp(Form.Dfm);
   SelectFile:= TPath.Combine(TPath.GetTempPath, 'drag-lint-select-' + TGUID.NewGuid.ToString + '.txt');
   TFile.WriteAllText(SelectFile, pPlan.SelectFileText);
@@ -678,10 +744,11 @@ end;
 procedure WriteSelection(const pForm: TFormContext; const pDataset: string; pSelection: TFieldSelection);
 var
   Form: TFormContext;
-  Args: string;
+  Args, Dataset: string;
   Removed: TArray<string>;
 begin
   Form:= pForm;
+  Dataset:= pDataset;
   Args:= WriteDfmArgs(Form.Dfm, pDataset, pSelection.Names, '');
   Removed:= pSelection.RemovedComponents;
   RunFormStep(Form, SUB_WRITE_DFM, Args + JSON_FLAG,
@@ -693,7 +760,7 @@ begin
       Plan.KeepAllBut(Removed);
       if not Confirmed(Form, Plan) then Exit;
       if ModuleIsDirty(OpenModuleOf(Form.Dfm)) then Form.Show(NOT_WRITTEN_DIRTY)
-      else ApplySelection(Form, SUB_WRITE_DFM, Args, Plan);
+      else ApplySelection(Form, SUB_WRITE_DFM, Args, Plan, Dataset);
     end);
 end;
 
@@ -870,6 +937,93 @@ begin
     end);
 end;
 
+{ 1.61 FR2-MENU: repo gen-calc / gen-events on the saved form: dry run, summary, question, then one --apply run; the module is
+  reloaded as after a write-dfm run. pArgs(True) = the apply arguments. }
+procedure GenerateIntoForm(const pForm: TFormContext; const pSub: string; const pArgs: TFunc<Boolean, string>);
+var
+  Form: TFormContext;
+  Sub: string;
+  Args: TFunc<Boolean, string>;
+begin
+  Form:= pForm;
+  Sub:= pSub;
+  Args:= pArgs;
+  RunCliAsync(FieldRepoCommandLine(Form.Exe, Sub, Form.Project, Args(False)),
+    procedure(pExitCode: Integer; const pOutput: string)
+    begin
+      Form.Guarded(
+        procedure
+        var
+          Before: string;
+        begin
+          if pExitCode <> 0 then
+          begin
+            ShowRunResult(Form.Title + ' (dry run)', pExitCode, FieldRepoRunSummary(pOutput, SUMMARY_LINES));
+            Exit;
+          end;
+          if MessageDlg(Form.Title + ' -- dry run' + sLineBreak + sLineBreak + FieldRepoRunSummary(pOutput, SUMMARY_LINES) +
+            sLineBreak + sLineBreak + WRITE_FILES_ASK, mtConfirmation, [mbYes, mbNo], 0) <> mrYes then Exit;
+          if ModuleIsDirty(OpenModuleOf(Form.Dfm)) then
+          begin
+            Form.Show(NOT_WRITTEN_DIRTY);
+            Exit;
+          end;
+          Before:= DiskStamp(Form.Dfm);
+          RunCliAsync(FieldRepoCommandLine(Form.Exe, Sub, Form.Project, Args(True)),
+            procedure(pApplyExit: Integer; const pApplyOutput: string)
+            begin
+              Form.Guarded(
+                procedure
+                var
+                  Notice: string;
+                begin
+                  Notice:= AfterWrite(Form, pApplyExit, Before);
+                  if Notice = '' then ShowRunResult(Form.Title, pApplyExit, FieldRepoRunSummary(pApplyOutput, SUMMARY_LINES))
+                  else ShowMessage(Form.Title + sLineBreak + sLineBreak + Notice + sLineBreak + sLineBreak + FieldRepoRunSummary(pApplyOutput, SUMMARY_LINES));
+                end);
+            end, REPO_STALL_MS);
+        end);
+    end, REPO_STALL_MS);
+end;
+
+procedure InvokeGenCalc(Sender: TObject);
+var
+  Form: TFormContext;
+begin
+  if ResolveForm('Generate Calculated-Field Handlers', Form) then
+    ForDataset(Form,
+      procedure(const pForm: TFormContext; const pDataset: string)
+      var
+        Dataset: string;
+      begin
+        Dataset:= pDataset;
+        GenerateIntoForm(pForm, SUB_GEN_CALC,
+          function(pApply: Boolean): string
+          begin
+            Result:= FieldRepoCalcGenArgs(pForm.Dfm, Dataset, pApply);
+          end);
+      end);
+end;
+
+procedure InvokeGenEvents(Sender: TObject);
+var
+  Form: TFormContext;
+begin
+  if ResolveForm('Generate Grid Column Events', Form) then
+    ForGridView(Form,
+      procedure(const pForm: TFormContext; const pView: string)
+      var
+        View: string;
+      begin
+        View:= pView;
+        GenerateIntoForm(pForm, SUB_GEN_EVENTS,
+          function(pApply: Boolean): string
+          begin
+            Result:= FieldRepoEventGenArgs(pForm.Dfm, View, pApply);
+          end);
+      end);
+end;
+
 procedure InvokeReadGrid(Sender: TObject);
 var
   Form: TFormContext;
@@ -892,6 +1046,16 @@ begin
 end;
 
 {$ELSE}
+
+procedure InvokeGenCalc(Sender: TObject);
+begin
+  Cmd152NotYetAvailable('field-repository-14-gen-calc');
+end;
+
+procedure InvokeGenEvents(Sender: TObject);
+begin
+  Cmd152NotYetAvailable('field-repository-15-gen-events');
+end;
 
 procedure InvokeReadGrid(Sender: TObject);
 begin
@@ -988,6 +1152,9 @@ begin
   RegisterRow('field-repository-11-read-grid', 'Read from Grid or Layout', True, InvokeReadGrid);
   RegisterRow('field-repository-12-read-all-grids', 'Read from All Grids on This Form', True, InvokeReadAllGrids);
   RegisterRow('field-repository-13-write-grid', 'Write to Grid or Layout...', True, InvokeWriteGrid);
+  { v161 FR2-MENU: gen-calc and gen-events (same literal rule) }
+  RegisterRow('field-repository-14-gen-calc', 'Generate Calculated-Field Handlers...', True, InvokeGenCalc);
+  RegisterRow('field-repository-15-gen-events', 'Generate Grid Column Events...', True, InvokeGenEvents);
 end;
 
 initialization

@@ -22,7 +22,7 @@
     {
       "type": "ide-menu",
       "path": "drag-lint > Field Repository > Write Field Info into Dataset...",
-      "steps": ["Open the form; select the dataset in the designer, or pick it from the list", "Choose drag-lint > Field Repository > Write Field Info into Dataset...", "Check the fields the dataset should have and press Preview...", "Check the changes you want and press Apply (repo write-dfm --names --select); the form is reloaded"]
+      "steps": ["Open the form; select the dataset in the designer, or pick it from the list", "Choose drag-lint > Field Repository > Write Field Info into Dataset...", "Check the fields the dataset should have and press Preview...", "Check the changes you want and press Apply (repo write-dfm --names --select); the open form is changed in the designer (not saved; File > Revert undoes it), or, when it cannot be, the .dfm is written and the form is reloaded"]
     },
     {
       "type": "ide-menu",
@@ -43,6 +43,16 @@
       "type": "ide-menu",
       "path": "drag-lint > Field Repository > Write to Grid or Layout...",
       "steps": ["Open the form; select the grid in the designer, or pick it from the list", "Choose drag-lint > Field Repository > Write to Grid or Layout...", "Check the columns to add (only columns the grid lacks are offered) and press Apply (repo write-grid --to --select); the form is reloaded"]
+    },
+    {
+      "type": "ide-menu",
+      "path": "drag-lint > Field Repository > Generate Calculated-Field Handlers...",
+      "steps": ["Open the form (saved); select the dataset in the designer, or pick it from the list", "Choose drag-lint > Field Repository > Generate Calculated-Field Handlers...", "Read the dry-run summary and answer Yes (repo gen-calc --dfm --unit --dataset --apply); the OnCalcFields handler the form names gets one volatile region and the form is reloaded"]
+    },
+    {
+      "type": "ide-menu",
+      "path": "drag-lint > Field Repository > Generate Grid Column Events...",
+      "steps": ["Open the form (saved); select the grid in the designer, or pick it from the list", "Choose drag-lint > Field Repository > Generate Grid Column Events...", "Read the dry-run summary and answer Yes (repo gen-events --dfm --unit --to --apply); handlers for the unassigned column events the repository has code for are created and assigned, and the form is reloaded"]
     }
   ],
   "audience": "both",
@@ -57,6 +67,6 @@
     "date": "2026-11-30",
     "by": "ENGINE",
     "build": "1.60.0-alpha",
-    "surfaceHash": "ce797933f3b368614ed171b09f22dc4b8e863973a901d0698840b8daa5082973"
+    "surfaceHash": "20ef53749b239aac0dcb384bde684843bef24df5c50c62a03a4df0a7ed05faa2"
   }
 }
