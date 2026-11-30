@@ -85,6 +85,7 @@ implementation
 
 uses
   System.SysUtils
+  , System.Classes
   , System.IOUtils
   , System.Generics.Collections
   , DRagLint.Lint.SharedUnit
@@ -103,6 +104,32 @@ const
   { an unreadable file counts as this many mentions of every suspect: an unopened file is not evidence of absence }
   UNREADABLE_HITS = 1000;
 
+{ v161 FP-SCOPE (FP-NOISE request 6): True when APath is a Type Library import unit -- the
+  Delphi importer's generated Foo_TLB.pas, whose header says "The types declared in this file
+  were generated from data read from a Type Library". Its consts / types are the COM
+  interface contract, regenerated on every refresh; an unnamed one is not dead code the
+  project can remove. Reads the first CTlbHeaderBytes of the file only. CollectUnusedGlobal
+  has already read the same file (CountSuspects, which absorbs a read failure), so a read
+  error here is not expected and is not swallowed. }
+function IsTypeLibraryImport(const APath: string): Boolean;
+const
+  CTlbHeaderBytes = 4096;
+var
+  Buf: TBytes;
+  Got: Integer;
+begin
+  Result:= False;
+  if (APath = '') or not TFile.Exists(APath) then Exit;
+  var Fs: TFileStream:= TFileStream.Create(APath, fmOpenRead or fmShareDenyNone);
+  try
+    SetLength(Buf, CTlbHeaderBytes);
+    Got:= Fs.Read(Buf, CTlbHeaderBytes);
+  finally
+    Fs.Free;
+  end;
+  var Head: string:= LowerCase(TEncoding.ANSI.GetString(Buf, 0, Got));
+  Result:= Head.Contains('type library') and Head.Contains('generated');
+end;
 function CollectUnusedGlobal(const AStore: ISymbolStore; const AShared: TSharedScope): TArray<TLintFinding>;
 var
   UnitIds   : TDictionary<Int64, Boolean>;
@@ -376,6 +403,7 @@ begin
       for var C in Suspects do
       begin
         if NamedInText(C) then Continue;
+        if IsTypeLibraryImport(AStore.GetFilePath(C.FileId)) then Continue; { v161 FP-SCOPE: generated COM contract }
         { an interface symbol of a shared unit may be used by a sibling project }
         if SameText(C.Section, SECTION_INTF) then
         begin

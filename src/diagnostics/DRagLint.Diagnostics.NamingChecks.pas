@@ -122,6 +122,21 @@ begin
   Result:= CharInSet(AName[PLen + 1], ['A'..'Z']);
 end;
 
+{ v161 FP-SCOPE (FP-NOISE request 8): HasPrefix, widened for a parameter whose first
+  character after the prefix is a DIGIT -- A32Bit, A16Bit, p1Value. ORM3 names such
+  parameters after a bit width or an ordinal, and the digit cannot be a lowercase word
+  start, so the name reads as prefix + word exactly as pName does. The prefix match is
+  still case-SENSITIVE: P1 stays a violation of prefix 'p'. Used only by param-name-prefix
+  for the ACCEPTED prefixes; the field-prefix check keeps HasPrefix.
+  Examples: HasPrefixOrDigit('A32Bit','A')=True; HasPrefixOrDigit('p1','p')=True;
+  HasPrefixOrDigit('P1','p')=False; HasPrefixOrDigit('Count','A')=False. }
+function HasPrefixOrDigit(const AName, APrefix: string): Boolean;
+begin
+  Result:= HasPrefix(AName, APrefix);
+  if (not Result) and (APrefix <> '') and (Length(AName) > Length(APrefix))
+     and (Copy(AName, 1, Length(APrefix)) = APrefix) then
+    Result:= CharInSet(AName[Length(APrefix) + 1], ['0'..'9']);
+end;
 { Returns True when AName starts with APrefix (case-SENSITIVE, exact match)
   and has at least one more character after the prefix. Unlike HasPrefix, the
   character after the prefix does NOT need to be uppercase -- so TfrmMain and
@@ -812,7 +827,7 @@ var
       Exit;
     end;
     for var Pfx: string in ANaming.ParamPrefixes do
-      if HasPrefix(AName, Pfx) then Exit;
+      if HasPrefixOrDigit(AName, Pfx) then Exit;
     if SameText(ANaming.ParamHungarian, 'allowed')
       and HasHungarianPrefix(AName, ANaming.HungarianPrefixes) then Exit;
     EmitAt(ANameNode, 'param-name-prefix',
