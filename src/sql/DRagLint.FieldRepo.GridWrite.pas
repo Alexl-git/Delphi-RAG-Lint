@@ -298,6 +298,8 @@ const
   CLASS_LAYOUT_ITEM = 'TcxGridDBLayoutViewItem';
   CLASS_LAYOUT_BOX = 'TcxGridLayoutItem';
   CLASS_LAYOUT_GROUP = 'TdxLayoutGroup';
+  CLASS_LAYOUT_AUTO_GROUP = 'TdxLayoutAutoCreatedGroup';
+  AUTO_CREATED_LINE = '^\s*AutoCreated\s*=\s*True\s*$';
   COLUMN_CLASS: array[TFrGridViewClass] of string = (CLASS_DB_COLUMN, '', CLASS_BANDED_COLUMN, CLASS_LAYOUT_ITEM);
   UNIT_BANDED = 'cxGridDBBandedTableView';
   UNIT_LAYOUT_VIEW = 'cxGridDBLayoutView';
@@ -850,7 +852,7 @@ begin
     VObject := FDoc.FindObject(VName, '');
     if VObject >= 0 then
     begin
-      if SameText(FDoc.Objects[VObject].ObjClass, CLASS_LAYOUT_GROUP) then
+      if MatchText(FDoc.Objects[VObject].ObjClass, [CLASS_LAYOUT_GROUP, CLASS_LAYOUT_AUTO_GROUP]) then
         Break;
       Exit(VName + ' is a ' + FDoc.Objects[VObject].ObjClass + ', not a layout group');
     end;
@@ -867,8 +869,10 @@ begin
   begin
     VBlock := Default(TGridWriteBlock);
     VBlock.Name := VCont.Name;
-    VBlock.ObjClass := CLASS_LAYOUT_GROUP;
-    VBlock.Lines := ['object ' + VCont.Name + ': ' + CLASS_LAYOUT_GROUP];
+    { REVFIX-161: read-grid stores an auto-created group with its AutoCreated = True line; it is written back as one. }
+    VBlock.ObjClass := if TRegEx.IsMatch(VCont.Properties, AUTO_CREATED_LINE, [roIgnoreCase, roMultiLine]) then CLASS_LAYOUT_AUTO_GROUP
+      else CLASS_LAYOUT_GROUP;
+    VBlock.Lines := ['object ' + VCont.Name + ': ' + VBlock.ObjClass];
     if VCont.ParentName <> '' then
       VBlock.Lines := VBlock.Lines + [STEP + PROP_PARENT + LINE_EQ + VCont.ParentName];
     if VCont.Caption <> '' then

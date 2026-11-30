@@ -80,7 +80,7 @@ type
 /// Band + its index, ParentName = Band + the item's Position.BandIndex, Caption, Width, the other item lines in
 /// Properties. Layout view (1.61): the columns are its TcxGridDBLayoutViewItem children; ContainerName = the Parent of
 /// the TcxGridLayoutItem its LayoutItem names, Layout = `LayoutItem = NAME` and that layout item's other lines;
-/// Containers = one fckGroup per TdxLayoutGroup child, Name = the component, Index, ParentName = Parent, Caption =
+/// Containers = one fckGroup per TdxLayoutGroup or TdxLayoutAutoCreatedGroup child (REVFIX-161), Name = the component, Index, ParentName = Parent, Caption =
 /// CaptionOptions.Text, Width = SizeOptions.Width, the other lines in Properties. Every `Name = value` line is written
 /// as the DFM states it (TryEditor form: a value over several lines keeps its lines, without the property's
 /// indent).</returns>
@@ -106,6 +106,8 @@ const
   CLASS_BANDED_COLUMN = 'TcxGridDBBandedColumn';
   CLASS_LAYOUT_ITEM = 'TcxGridDBLayoutViewItem';
   CLASS_LAYOUT_GROUP = 'TdxLayoutGroup';
+  { REVFIX-161: the IDE streams auto-created groups too; an item or group under one names it as Parent. }
+  CLASS_LAYOUT_AUTO_GROUP = 'TdxLayoutAutoCreatedGroup';
   KIND_INLINE = 'inline';
   PROP_CX_FIELD = 'DataBinding.FieldName';
   PROP_CX_CAPTION = 'Caption';
@@ -526,7 +528,7 @@ begin
   end;
 end;
 
-{ The TdxLayoutGroup children of a layout view, in DFM order. }
+{ The TdxLayoutGroup and TdxLayoutAutoCreatedGroup children of a layout view, in DFM order. }
 procedure ReadGroups(pDoc: TDfmDocument; const pBytes: TBytes; pViewObject: Integer; const pFormName: string;
   var pView: TFrGridReadView);
 var
@@ -534,7 +536,8 @@ var
   VGroup: TFrGridContainer;
 begin
   for VI := pViewObject + 1 to High(pDoc.Objects) do
-    if (pDoc.Objects[VI].Parent = pViewObject) and SameText(pDoc.Objects[VI].ObjClass, CLASS_LAYOUT_GROUP) then
+    if (pDoc.Objects[VI].Parent = pViewObject)
+      and MatchText(pDoc.Objects[VI].ObjClass, [CLASS_LAYOUT_GROUP, CLASS_LAYOUT_AUTO_GROUP]) then
     begin
       VGroup := NewContainer(pView, pFormName, pDoc.Objects[VI].Name, fckGroup,
         StrToIntDef(PropText(pDoc, VI, PROP_INDEX), 0));

@@ -717,7 +717,12 @@ begin
   VOther := PlanGridWrite(VForm, ViewsRequest('lvOrders', [VDraw], nil));
   Check('V12 REVFIX: a layout view item takes OnCustomDrawCell (published on TcxCustomGridTableItem, as repo gen-events writes it)',
     (VOther.Changes[0].Blocked = '') and VOther.Changes[0].NewValue.Contains('OnCustomDrawCell'), VOther.Changes[0].Blocked + ' / ' + VOther.Changes[0].NewValue);
-  VAgain := VForm;
+  VOther := PlanGridWrite(VForm, ViewsRequest('lvOrders', [PlacedRow('QTY', 'Qty', 'lvOrdersAuto1', 0, 0, '')],
+    LayoutContainers + [Cont('lvOrdersAuto1', fckGroup, 0, 'lvOrdersGroup_Root', '', 0, 'AutoCreated = True')]));
+  Check('V13 REVFIX: a stored auto-created group (AutoCreated = True) is written back as a TdxLayoutAutoCreatedGroup',
+    (VOther.Changes[0].Blocked = '') and (Length(VOther.Steps) = 1) and (Length(VOther.Steps[0].Groups) >= 1)
+    and (VOther.Steps[0].Groups[High(VOther.Steps[0].Groups)].Lines[0] = 'object lvOrdersAuto1: TdxLayoutAutoCreatedGroup'),
+    VOther.Changes[0].Blocked);  VAgain := VForm;
   VAgain.UnitBytes := TEncoding.ANSI.GetBytes(Text(VForm.UnitBytes).Replace('cxGridLayoutView, ', ''));
   VOther := PlanGridWrite(VAgain, ViewsRequest('lvOrders', LayoutRows, LayoutContainers));
   Check('V11 a unit that does not use cxGridLayoutView blocks the columns with a layout item',
