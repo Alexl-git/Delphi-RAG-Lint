@@ -62,11 +62,22 @@ begin
   Result.SQL.Text  := ASql;
 end;
 
+{ v161 FP-ORM3B: a legacy unit is often ANSI (cp1252), not UTF-8 -- strict UTF-8
+  decoding raised EEncodingError on ORM3 SOFTWID.PAS and the whole OOA2 CheckFile
+  was skipped. Fall back to the ANSI code page.
+  Guard: tests\autotest\run_v161_fp_orm3b_ansi.ps1. }
 function ReadSource(const APath: string): string;
+var
+  Bytes: TBytes;
 begin
   Result:= '';
-  if (APath <> '') and TFile.Exists(APath) then
-    Result:= TEncoding.UTF8.GetString(TFile.ReadAllBytes(APath));
+  if (APath = '') or not TFile.Exists(APath) then Exit;
+  Bytes:= TFile.ReadAllBytes(APath);
+  try
+    Result:= TEncoding.UTF8.GetString(Bytes);
+  except
+    on EEncodingError do Result:= TEncoding.ANSI.GetString(Bytes);
+  end;
 end;
 
 { True when the unit text carries a dl:shared marker: other projects may raise or derive from its types. }
