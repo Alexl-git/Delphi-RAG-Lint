@@ -72,6 +72,7 @@ type
     [Test] procedure TargetValidation;
     [Test] procedure CmdLineCarriesEveryArgument;
     [Test] procedure CmdLineCarriesToOnlyWhenGiven;
+    [Test] procedure CmdLineOmitsOpenForTheChartPanel;
     [Test] procedure OnlyPathTakesSecondRoutine;
     [Test] procedure ReasonStripsPrefix;
     [Test] procedure CmdLineEscapesEmbeddedQuote;
@@ -619,7 +620,18 @@ begin
   Cmd:= BuildAskCmdLine('e.exe', 'who-calls', 'U.TA.Run', 'U.pas');
   Assert.AreEqual(0, Pos('--to ', Cmd), Cmd);
 end;
-procedure TReportGlueTests.OnlyPathTakesSecondRoutine;
+
+procedure TReportGlueTests.CmdLineOmitsOpenForTheChartPanel;
+var
+  Cmd: string;
+begin
+  { 1.60 CHARTFRAME: the drag-lint Chart panel shows the bundle itself, so the browser must not open too }
+  Cmd:= BuildAskCmdLine('e.exe', 'butterfly', 'U.TA.Run', 'U.pas', '', False);
+  Assert.AreEqual(0, Pos('--open', Cmd), Cmd);
+  Assert.Contains(Cmd, ' --plain', 'still the plain answer: the panel reads its BUNDLE line');
+  Cmd:= BuildAskCmdLine('e.exe', 'butterfly', 'U.TA.Run', 'U.pas', '', True);
+  Assert.Contains(Cmd, ' --open', 'positive control: the browser path keeps --open');
+end;procedure TReportGlueTests.OnlyPathTakesSecondRoutine;
 begin
   Assert.IsTrue(QuestionTakesSecondRoutine('path'));
   Assert.IsFalse(QuestionTakesSecondRoutine('who-calls'));

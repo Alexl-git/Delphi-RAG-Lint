@@ -100,6 +100,7 @@ uses
   , DRagLint.CLI.Metrics { v156 W2FRAME: metrics verb (lane MET-1): own flags }
   , DRagLint.CLI.Coverage { v156 G51: import-coverage verb: own flags }
   , DRagLint.CLI.Sbom { v156 W2FRAME: sbom verb (lane SBOM-1): own flags }
+  , DRagLint.CLI.Site { v160 FRAME: site verb (lane SITE): own flags }
   , DRagLint.CLI.HappensBefore { v156 W2FRAME: happens-before verb (lane HB4): own flags }
   , DRagLint.CLI.ChangedSince { v156 W2FRAME: lint-all --changed-since (lane VCS-1) }
   , DRagLint.Query.IdentWords { SelfTestIdentWords -- selftest ident-words (concept search, XERJ item 5) }
@@ -332,7 +333,7 @@ const
   /// tests\autotest\run_help_env_table.ps1: every quoted 'DRAGLINT_*' literal
   /// under src\ must be a Name here and --help must print every Name. A new
   /// variable is added HERE in the same change, or that guard fails.</remarks>
-  ENV_VARS_HELP: array[0..101] of TEnvVarHelp = (
+  ENV_VARS_HELP: array[0..102] of TEnvVarHelp = (
     (Name: 'DRAGLINT_BUSY_TIMEOUT_MS';                Purpose: 'writer busy timeout in ms (overrides the built-in default; a non-negative integer)'),
     (Name: 'DRAGLINT_CHARTS_ALLOW_LIVE_DB';           Purpose: 'charts: lets CloneDb accept a non-clone (live) database'),
     (Name: 'DRAGLINT_CHARTS_DIR';                     Purpose: 'charts: folder of the charts scripts'),
@@ -434,6 +435,7 @@ const
     (Name: 'DRAGLINT_USAGE_LOG';                      Purpose: '0 disables the usage log'),
     (Name: 'DRAGLINT_VERIFY_GEN';                     Purpose: 'flow analysis: generator self-verification mode (diagnostic)'),
     (Name: 'DRAGLINT_VERIFY_ORACLE';                  Purpose: 'flow analysis: oracle self-verification mode (diagnostic)'),
+    (Name: 'DRAGLINT_VIEW_NO_RUNTIME';                Purpose: 'drag-lint-view.exe: 1 = behave as if the WebView2 runtime were missing (exit 3, no window); tests the plugin fallback to the browser'),
     (Name: 'DRAGLINT_WHOLEDB_SLOW_REFS';              Purpose: 'refs count above which a whole-database resolve is reported slow (default 1000000)')
   );
 
@@ -1020,7 +1022,8 @@ begin
     Exit;
   end;
   var SelfParsing:= MatchStr(Result.Command, ['ask', 'protocol', 'mcp-config', 'init', 'syntax-count', 'uses-recover',
-    'metrics', 'sbom', 'happens-before', 'import-coverage' { v156 W2FRAME: DRagLint.CLI.Metrics / .Sbom / .HappensBefore }]);
+    'metrics', 'sbom', 'happens-before', 'import-coverage' { v156 W2FRAME: DRagLint.CLI.Metrics / .Sbom / .HappensBefore },
+    'site' { v160 FRAME: DRagLint.CLI.Site }]);
   TManifestIO.QuietNoManifest:= SelfParsing or HasSwitch('--quiet') or JsonOutputRequested;
   if SelfParsing then Exit;
   LoadConfigDefaults(Result);
@@ -30516,6 +30519,7 @@ begin
     else if Args.Command = 'syntax-count'      then Result:= RunSyntaxCountVerb { GAP-SYNTAXQ: own flags, DRagLint.Query.SyntaxCountVerb }
     else if Args.Command = 'uses-recover'      then Result:= RunUsesRecoverVerb { 148 HP: own flags, DRagLint.CLI.UsesRecover }
     else if Args.Command = 'metrics'           then Result:= RunMetricsVerb { v156 W2FRAME: own flags, DRagLint.CLI.Metrics (lane MET-1) }
+    else if Args.Command = 'site'              then Result:= RunSiteVerb { v160 FRAME: own flags, DRagLint.CLI.Site (lane SITE) }
     else if Args.Command = 'import-coverage'   then Result:= RunCoverageVerb { v156 G51: own flags, DRagLint.CLI.Coverage }
     else if Args.Command = 'sbom'              then Result:= RunSbomVerb { v156 W2FRAME: own flags, DRagLint.CLI.Sbom (lane SBOM-1) }
     else if Args.Command = 'happens-before'    then Result:= RunHappensBeforeVerb { v156 W2FRAME: own flags, DRagLint.CLI.HappensBefore (lane HB4) }

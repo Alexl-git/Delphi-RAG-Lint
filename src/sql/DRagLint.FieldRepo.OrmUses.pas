@@ -29,9 +29,38 @@ type
     constructor Create;
   end;
 
+  /// <summary>One declaration the index returned for a bare name, as OrmPickUnit weighs it.</summary>
+  /// <remarks>Filled by the index reader (DRagLint.CLI.Repo IndexUnitResolver), one per symbol row.</remarks>
+  TOrmSymbolHit = record
+    /// <summary>The declaring unit (file base name); '' = unknown, the hit is ignored.</summary>
+    UnitName: string;
+    /// <summary>True when the qualified name is Unit.Name (a unit-level declaration).</summary>
+    AtUnitLevel: Boolean;
+    /// <summary>True when the hit is a value of an unscoped enumeration (Unit.TEnum.Name).</summary>
+    UnscopedEnumValue: Boolean;
+    /// <summary>True when the declaration sits in an implementation section (never visible to another unit).</summary>
+    InImplementation: Boolean;
+  end;
+
 /// <summary>A new table holding every symbol the generator's templates name, with its unit.</summary>
 /// <returns>The table; the caller frees it.</returns>
 function OrmDefaultUnitMap: TOrmUnitMap;
+
+/// <summary>True for a name the compiler knows without any unit: the intrinsic types (Integer, string,
+/// Double, ...) and routines (Length, Round, SizeOf, ...). They are declared in no unit the index can hold.</summary>
+/// <param name="pSymbol">A bare identifier; case-insensitive.</param>
+/// <returns>True when pSymbol is a compiler intrinsic.</returns>
+function OrmIsCompilerIntrinsic(const pSymbol: string): Boolean;  // dl:ok unused-public-symbol@0382 -- REVIEWED v160 INT: public for tests\fieldrepo\OrmGenTests.dpr, which this project index does not cover
+
+/// <summary>The declaring unit of a bare name from the hits ONE index returned for it (v160 ORMGEN3, item 9).</summary>
+/// <param name="pSymbol">The bare name the hits were looked up by.</param>
+/// <param name="pHits">The index rows for that name; implementation-section hits and hits without a unit are ignored.</param>
+/// <param name="pUnit">Receives the unit; '' when more than one unit answers at the deciding level (ambiguous).</param>
+/// <returns>True when the hits decide (pUnit set, possibly ''); False when they say nothing, so the next index is asked.</returns>
+/// <remarks>Order: unit-level declarations win (one unit = it, more = ''); else a compiler intrinsic is 'System'
+/// (Integer must never become a library enumeration value such as TdxFastComparerType.Integer); else the values of
+/// unscoped enumerations decide the same way. A unit-level declaration still shadows an intrinsic, as in Delphi.</remarks>
+function OrmPickUnit(const pSymbol: string; const pHits: TArray<TOrmSymbolHit>; out pUnit: string): Boolean;
 
 
 /// <summary>Rewrites both uses clauses of a unit the generator just wrote: each lists exactly the
@@ -110,7 +139,7 @@ const
 
   { a member access whose type (helper, inline setter) must be in scope although no identifier names it }
   MEMBER_NEEDS: array [0 .. 9] of array [0 .. 1] of string = (
-    ('\.Trim\b', 'TStringHelper'),
+    ('\.(Trim|TrimLeft|TrimRight|Replace|ToUpper|ToLower|Contains|StartsWith|EndsWith|Split|Substring|IndexOf|PadLeft|PadRight|IsEmpty|ToInteger)\b', 'TStringHelper'),
     ('\.(SQL|CommandText)\.(Add|Clear|Text)\b', 'TStrings'),
     ('\.Params\s*\[', 'TFDParams'),
     ('\.Params\s*\[', 'TCollection'),
@@ -154,6 +183,17 @@ const
   { a unit that hand-written code reaches by member syntax only (string helpers) }
   NEVER_REMOVED = 'System.SysUtils';
 
+  { v160 ORMGEN3 item 9: names the compiler knows without a unit (OrmIsCompilerIntrinsic) }
+  COMPILER_INTRINSICS: array [0 .. 92] of string = ('Integer', 'Cardinal', 'ShortInt', 'SmallInt', 'LongInt',
+    'Int64', 'Byte', 'Word', 'LongWord', 'UInt64', 'NativeInt', 'NativeUInt', 'FixedInt', 'FixedUInt', 'Int8', 'Int16',
+    'Int32', 'UInt8', 'UInt16', 'UInt32', 'Boolean', 'ByteBool', 'WordBool', 'LongBool', 'Char', 'AnsiChar', 'WideChar',
+    'string', 'AnsiString', 'WideString', 'UnicodeString', 'ShortString', 'RawByteString', 'Pointer', 'PChar',
+    'PAnsiChar', 'PWideChar', 'Real', 'Real48', 'Single', 'Double', 'Extended', 'Currency', 'Comp', 'Variant',
+    'OleVariant', 'Abs', 'Addr', 'Assert', 'Assigned', 'Break', 'Chr', 'Concat', 'Continue', 'Copy', 'Dec', 'Default',
+    'Delete', 'Dispose', 'Exclude', 'Exit', 'FillChar', 'Finalize', 'GetTypeKind', 'Halt', 'HasWeakRef', 'Hi', 'High',
+    'Inc', 'Include', 'Initialize', 'Insert', 'IsManagedType', 'Length', 'Lo', 'Low', 'New', 'Odd', 'Ord', 'Pred', 'Ptr',
+    'Round', 'SetLength', 'SetString', 'SizeOf', 'Sqr', 'Str', 'Succ', 'Swap', 'Trunc', 'TypeInfo', 'TypeOf', 'Val');
+
 constructor TOrmUnitMap.Create;
 begin
   inherited Create(TIStringComparer.Ordinal);
@@ -169,6 +209,38 @@ begin
   { '' = a member, no unit: the index is not asked }
   for I:= Low(BASE_MEMBERS) to High(BASE_MEMBERS) do
     Result.AddOrSetValue(BASE_MEMBERS[I], '');
+end;
+
+function OrmIsCompilerIntrinsic(const pSymbol: string): Boolean;
+begin
+  Result:= MatchText(pSymbol, COMPILER_INTRINSICS);
+end;
+
+function OrmPickUnit(const pSymbol: string; const pHits: TArray<TOrmSymbolHit>; out pUnit: string): Boolean;
+
+  function Pick(pEnumLevel: Boolean; out pFound: string): Boolean;
+  var
+    Units: TArray<string>;
+  begin
+    Units:= nil;
+    for var H: TOrmSymbolHit in pHits do
+      if (H.UnitName <> '') and not H.InImplementation and
+        (if pEnumLevel then H.UnscopedEnumValue else H.AtUnitLevel) and not MatchText(H.UnitName, Units) then
+        Units:= Units + [H.UnitName];
+    pFound:= if Length(Units) = 1 then Units[0] else '';
+    Result:= Length(Units) > 0;
+  end;
+
+begin
+  pUnit:= '';
+  if Pick({pEnumLevel=}False, pUnit) then
+    Exit(True);
+  if OrmIsCompilerIntrinsic(pSymbol) then
+  begin
+    pUnit:= 'System';
+    Exit(True);
+  end;
+  Result:= Pick({pEnumLevel=}True, pUnit);
 end;
 
 { The code with comments, compiler directives and string literals blanked (same length, same lines), so a

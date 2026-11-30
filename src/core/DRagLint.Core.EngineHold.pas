@@ -416,9 +416,11 @@ end;
   (or is deleted), which is all a reader ever looks at.
   REV-159 S3 -- a failed write must leave nothing a later call misreads:
   * every bare write / delete retries (WithRetry: a reader may have it open);
-  * a SET writes the owner file first, then the bare file; an END rewrites the
-    bare file first, then deletes the owner file(s). Either way a failure leaves
-    the owner's own file in place, so its retry still finds and clears it;
+  * a SET that keeps or grows the bare deadline writes the owner file first, then
+    the bare file; a SET that shrinks it (an owner shortening its own longest
+    hold) and an END rewrite the bare file first, then the owner file(s). Either
+    way a failure leaves the bare deadline no LATER than every owned one, and the
+    owner's own file in place, so its retry still finds and clears it;
   * a bare deadline is adopted as `unowned` only when it is LATER than every
     owned one -- a bare file left SHORTER by a failed write is no 1.58 hold. }
 function ChangeHold(const AOwner: string; ASeconds: Integer; AAll: Boolean; out AError: string): Boolean;
@@ -460,9 +462,20 @@ begin
         begin
           { Deadline, not duration: the reader must not have to know when this was
             written, and a reader that starts later must reach the same answer. }
-          WriteDeadline(OwnerFilePath(Owner), NowSec + ASeconds);
           Owners.AddOrSetValue(Owner, NowSec + ASeconds);
-          SetBare(LongestDeadline(Owners));
+          if LongestDeadline(Owners) < Bare then
+          begin
+            { The bare file SHRINKS (an owner shortens its own longest hold): bare first, as for an END, so a
+              failed bare write leaves the owner file at its old deadline -- never a bare file longer than every
+              owned one, which the next call would adopt as `unowned` (v160 RACE, REV-159 S3 residual). }
+            SetBare(LongestDeadline(Owners));
+            WriteDeadline(OwnerFilePath(Owner), NowSec + ASeconds);
+          end
+          else
+          begin
+            WriteDeadline(OwnerFilePath(Owner), NowSec + ASeconds);
+            SetBare(LongestDeadline(Owners));
+          end;
         end
         else
         begin
@@ -519,7 +532,9 @@ begin
     List:= TList<TEngineHoldEntry>.Create;
     try
       Bare:= ReadDeadline(EngineHoldFilePath);
-      if (Bare > NowSec) and (Bare <> LongestDeadline(Owners)) then Owners.AddOrSetValue(ENGINE_HOLD_UNOWNED, Bare);
+      { The writers' adoption rule (ChangeHold): only a bare deadline LATER than every owned one is a hold nobody
+        named; a shorter one is a bare write that failed after its owner file was written, not a hold of its own. }
+      if (Bare > NowSec) and (Bare > LongestDeadline(Owners)) then Owners.AddOrSetValue(ENGINE_HOLD_UNOWNED, Bare);
       for Pair in Owners do
       begin
         E.Owner      := Pair.Key;

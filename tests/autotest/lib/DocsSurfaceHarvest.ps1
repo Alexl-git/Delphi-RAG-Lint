@@ -140,3 +140,101 @@ function Test-CaptionKeyMatch {
   }
   return $false
 }
+
+<#
+  Get-CommandLineFlagVerbs -- v160 TESTINFRA (REV-159 D1). The `repo` verbs read many flags NOT through
+  ParseArgs/TArgs but through CommandLineValue('--x', ..) / CommandLineFlag('--x') inside the routine a
+  verb dispatches to; the TArgs-based flag checks never see them (D1: `repo gen-orm --db` was undocumented
+  and every guard passed). This derives verb -> flags from source alone:
+    0. only a routine DEFINED in the dispatcher's own unit is attributed (a cross-unit routine is not followed:\r\n       its verb attribution was measured too fuzzy to fail a build on, so the other repo units are not covered);\r\n    1. every `function|procedure Name` body in the given sources is one routine; its direct flags are the
+       literals (or `NAME = '--x'` constants) handed to CommandLineValue / CommandLineFlag;
+    2. a routine's flags include those of every routine of the SAME unit it names (transitive, so IndexUnitResolver counts
+       for RepoOrmVerb); the two flag readers themselves are not followed;
+    3. a verb is attributed a routine when the dispatcher spells the verb literal(s) in the same or the
+       previous line as `Exit(<Routine>(`  (e.g. MatchText(pSub, ['gen-orm', ..]) then Exit(RepoOrmVerb(..))).
+  Dispatch that goes through a predicate (IsRepoModelSub ..) names no verb literal and is NOT covered:
+  the check is a floor, not a proof.
+  -Sources: ordered hashtable name -> source text. Returns a hashtable verb -> sorted string[] of flags.
+#>
+function Get-CommandLineFlagVerbs {
+  param([Parameter(Mandatory)][System.Collections.IDictionary]$Sources)
+  Set-StrictMode -Version Latest
+  $consts = @{}; $direct = @{}; $body = @{}; $units = @{}   # keys are "<source>|<routine>"
+  foreach ($txt in $Sources.Values) {
+    foreach ($m in [regex]::Matches($txt, "(?m)^\s*(\w+)\s*=\s*'(--[a-z][a-z0-9-]*)'")) { $consts[$m.Groups[1].Value] = $m.Groups[2].Value }
+  }
+  foreach ($src in $Sources.Keys) {
+    $txt = $Sources[$src]
+    $ms = @([regex]::Matches($txt, '(?m)^(?:function|procedure)\s+(\w+)'))
+    for ($i = 0; $i -lt $ms.Count; $i++) {
+      $end = if ($i + 1 -lt $ms.Count) { $ms[$i + 1].Index } else { $txt.Length }
+      $key = "$src|$($ms[$i].Groups[1].Value)"
+      $b = $txt.Substring($ms[$i].Index, $end - $ms[$i].Index)
+      $body[$key] = $(if ($body.ContainsKey($key)) { $body[$key] + "`n" + $b } else { $b })
+      $units[$key] = $src
+    }
+  }
+  foreach ($key in $body.Keys) {
+    $set = New-Object System.Collections.Generic.HashSet[string]
+    foreach ($m in [regex]::Matches($body[$key], "CommandLine(?:Value|Flag)\(\s*(?:'(--[a-z][a-z0-9-]*)'|(\w+))")) {
+      if ($m.Groups[1].Success) { [void]$set.Add($m.Groups[1].Value) }
+      elseif ($consts.ContainsKey($m.Groups[2].Value)) { [void]$set.Add($consts[$m.Groups[2].Value]) }
+    }
+    $direct[$key] = $set
+  }
+  $skip = @('CommandLineValue', 'CommandLineFlag', 'DispatchRepo', 'RunRepoVerb')
+  $closure = @{}
+  foreach ($key in $body.Keys) {
+    $seen = New-Object System.Collections.Generic.HashSet[string]; $flags = New-Object System.Collections.Generic.HashSet[string]
+    $todo = New-Object System.Collections.Generic.Queue[string]; $todo.Enqueue($key); [void]$seen.Add($key)
+    while ($todo.Count -gt 0) {
+      $n = $todo.Dequeue()
+      foreach ($fl in $direct[$n]) { [void]$flags.Add($fl) }
+      foreach ($other in $body.Keys) {
+        $oname = $other.Substring($other.IndexOf('|') + 1)
+        if (($skip -notcontains $oname) -and -not $seen.Contains($other) -and ($units[$other] -eq $units[$key]) -and ($body[$n] -match "(?<![\w.])$([regex]::Escape($oname))\s*\(")) { [void]$seen.Add($other); $todo.Enqueue($other) }
+      }
+    }
+    $closure[$key] = $flags
+  }
+  $verbs = @{}
+  foreach ($dsrc in $Sources.Keys) {
+    $lines = $Sources[$dsrc] -split "`r?`n"
+    for ($i = 0; $i -lt $lines.Count; $i++) {
+      if ($lines[$i] -notmatch 'Exit\(') { continue }
+      $win = $lines[$i]; if (($win -notmatch "'[a-z][a-z0-9-]*'") -and ($i -gt 0)) { $win = $lines[$i - 1] }
+      if ($win -notmatch 'pSub') { continue }
+      $called = @([regex]::Matches($lines[$i], '\b(\w+)\(') | ForEach-Object { $_.Groups[1].Value })
+      $lits = @([regex]::Matches($win, "'([a-z][a-z0-9]*(?:-[a-z0-9]+)*)'") | ForEach-Object { $_.Groups[1].Value })
+      foreach ($v in $lits) { foreach ($key in $closure.Keys) {
+        if (($called -contains $key.Substring($key.IndexOf('|') + 1)) -and ($skip -notcontains $key.Substring($key.IndexOf('|') + 1)) -and ($units[$key] -eq $dsrc)) {
+          if (-not $verbs.ContainsKey($v)) { $verbs[$v] = New-Object System.Collections.Generic.HashSet[string] }
+          foreach ($fl in $closure[$key]) { [void]$verbs[$v].Add($fl) }
+        }
+      } }
+    }
+  }
+  $out = @{}; foreach ($v in $verbs.Keys) { if ($verbs[$v].Count -gt 0) { $out[$v] = @($verbs[$v] | Sort-Object) } }
+  return $out
+}
+
+<#
+  Get-UndocumentedRepoVerbFlags -- v160 TESTINFRA. For each verb of Get-CommandLineFlagVerbs, the flags its
+  routine reads that its own `drag-lint repo <verb>` --help block does not name (minus -Exempt: verb -> flags
+  the shared routine reads but the verb does not consume). Returns 'verb flag' strings, sorted.
+#>
+function Get-UndocumentedRepoVerbFlags {
+  param([Parameter(Mandatory)][hashtable]$VerbFlags, [Parameter(Mandatory)][AllowEmptyString()][string]$HelpText,
+        [System.Collections.IDictionary]$Exempt = @{})
+  Set-StrictMode -Version Latest
+  $out = @()
+  foreach ($v in ($VerbFlags.Keys | Sort-Object)) {
+    $m = [regex]::Match($HelpText, "(?ms)^\s{2}drag-lint\s+repo\s+$([regex]::Escape($v))\b.*?(?=^\s{2}drag-lint\s|\z)")
+    $skip = $(if ($Exempt.Contains($v)) { @($Exempt[$v]) } else { @() })
+    foreach ($fl in $VerbFlags[$v]) {
+      if ($skip -contains $fl) { continue }
+      if (-not $m.Success -or $m.Value -notmatch ([regex]::Escape($fl) + '(?![A-Za-z0-9-])')) { $out += "$v $fl" }
+    }
+  }
+  return $out
+}

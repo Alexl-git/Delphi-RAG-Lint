@@ -1591,7 +1591,8 @@ end; // function
 /// declaration is looked up as every site sees it (its own file first) and their
 /// signatures are compared. A named type that differs escalates the message to
 /// THE DECLARATIONS DIFFER; all identical keeps the "identical" message; a name with no
-/// comparable declaration (undeclared, library, record / class body) keeps the
+/// comparable declaration (undeclared, library, record / class body), or one whose own
+/// declaration names further declarations (v160 FP-ORM3), keeps the
 /// "not proven identical" message. The finding is reported in every case (owner
 /// ruling 2026-09-16: same name in two units is a bug whether or not it differs);
 /// only the message changes. The named declarations' own references are not followed.
@@ -1734,7 +1735,9 @@ var
     rrUnresolved when any name has no comparable declaration (undeclared here, a library type,
     or a record / class that carries no signature) and no other name differs; rrDiffer as soon
     as one name resolves to different declarations; rrSame when every name resolves identically.
-    The referenced declarations' OWN references are not followed (one level, by ruling). }
+    The referenced declarations' OWN references are not followed (one level, by ruling) -- so a
+    referenced declaration that names further declarations answers rrUnresolved, never rrSame
+    (v160 FP-ORM3). }
   function CompareReferencedTypes(AFrom, ATo: Integer): TRefCompare;
   var
     AllSites  : TArray<TDuplicateDeclSite>;
@@ -1805,6 +1808,12 @@ var
         else if Got <> Want then
           Exit(rrDiffer);
       end;
+      { v160 FP-ORM3 shape 3 (iPLANLIST.PAS:149 TPZ141Table = ^TZ141Table): a referenced
+        declaration that is text-equal everywhere but itself NAMES further declarations
+        (TZ141Table = array [1..Z14_MAX] of Z141Rec) is only equal one level down -- Z141Rec
+        differs per unit in ORM3. Those names are not followed (one level, by ruling), so the
+        pair is not PROVEN identical: unresolved, never rrSame. }
+      if Found and (ReferencedNames(Want) <> '') then Unresolved:= True;
     end;
     Result:= if Unresolved then rrUnresolved else rrSame;
   end;

@@ -136,13 +136,6 @@ begin
   Writeln('                               "limit" and "totals" (the full counts); without it nothing is capped.');
   Writeln('                               --rw: the users of a member split into readers and writers, one block per declaration: a property with its backing field and accessor methods, a field with its properties, a getter (reads) or setter (writes). Rows name the route (property, field, getter, setter, direct).');
   Writeln('                               With no --db, --in <file> finds the unit''s project and its database. No DB: prints the index command, exits 2. Two projects list it: names both, exits 2. No project: a library unit on an assumed platform, unless it uses units the library lacks (names them, exits 2). With neither --db nor --in the verb exits 2.');
-  Writeln('  drag-lint outline            --in <path.pas> [--db <path>] [--format text|json] [--json] [--kind <k[,k...]>] [--no-locals] [--limit N]');
-  Writeln('                               unit outline; backs the IDE Structure form. --kind keeps only those kinds (as printed:');
-  Writeln('                               class, method, field, ...); --no-locals drops local_var and param rows (most of a large');
-  Writeln('                               unit''s outline); --limit N prints the first N rows and says how many matched.');
-  Writeln('                               A routine row ends [impl A-B] (its body) and a class routine [class]; json: impl_start_line,');
-  Writeln('                               impl_end_line, end_line, is_class_method.');
-  Writeln('                               REGION ... END pairs are listed as kind region rows (line, end_line, depth).');
   Writeln('  drag-lint syntax-count       (--db <file.sqlite> | --in <path>...) [--feature <a,b>|all] [--per-file] [--hits] [--json]');
   Writeln('                               counts syntax features in the tree-sitter parse of each unit -- shapes, not text, so strings');
   Writeln('                               and comments never count; uncapped. Features: if-expr, is-not, not-in (Delphi 13), inline-var,');
@@ -154,6 +147,27 @@ begin
   Writeln('                               files[{path, counts}] (--per-file), hits[{feature, path, line, col}] (--hits).');
   Writeln('                               Exit 0 = counted (zero included); 2 = no --db/--in, unknown --feature, unreadable index;');
   Writeln('                               3 = unknown flag.');
+  Writeln('  drag-lint outline            --in <path.pas> [--db <path>] [--format text|json] [--json] [--kind <k[,k...]>] [--no-locals] [--limit N]');
+  Writeln('                               unit outline; backs the IDE Structure form. --kind keeps only those kinds (as printed:');
+  Writeln('                               class, method, field, ...); --no-locals drops local_var and param rows (most of a large');
+  Writeln('                               unit''s outline); --limit N prints the first N rows and says how many matched.');
+  Writeln('                               A routine row ends [impl A-B] (its body) and a class routine [class]; json: impl_start_line,');
+  Writeln('                               impl_end_line, end_line, is_class_method.');
+  Writeln('                               REGION ... END pairs are listed as kind region rows (line, end_line, depth).');
+  Writeln('  drag-lint uses-recover       --db <db> --hpp-dir <dir>... [--library-db <db>...] [--map <file.map>] [--project <x.dproj>] [--apply] [--json]');
+  Writeln('                               uses edges of units with NO source in --db or any --library-db, from the vendor''s C++Builder');
+  Writeln('                               .hpp headers (#include lines = interface uses; System/SysInit dropped; never reads a .dcu).');
+  Writeln('                               --hpp-dir is repeatable, not recursive, first hit wins; sourceless targets are followed.');
+  Writeln('                               --map: a dcc -GS/-GD map; in_map per unit, map_only = linked units no header reaches.');
+  Writeln('                               --project: the .dproj''s DCC_UnitAlias + the Delphi targets'' defaults (WinProcs=Winapi.Windows ...);');
+  Writeln('                               a used alias is classified by its target.');
+  Writeln('                               --apply WRITES --db: one files row per recovered header (language hpp), its includes as interface');
+  Writeln('                               unit_uses rows, then the uses pass binds the project''s rows to them; idempotent. Without it: read-only.');
+  Writeln('                               json: units[{unit, reach direct|header, used_by, header, in_map, uses[{unit, status');
+  Writeln('                               indexed|library|sourceless}]}], no_header[], map_only[], aliases[{unit, to, status}], headers_found,');
+  Writeln('                               applied{files, uses, bound} (--apply only).');
+  Writeln('                               Exit 0 = reported (zero included); 2 = no --db/--hpp-dir, missing DB/dir/map/project, or --apply on');
+  Writeln('                               a stale schema; 3 = unknown flag.');
   Writeln('  drag-lint compare            --old <report.txt|forms.csv|bundle dir> [--command "<id> --target T --project P ..."] [--project <P.dproj>]');
   Writeln('                               [--new <same kind>] [--old-db <old.sqlite>] [--db <new.sqlite>] [--auto] [--save] [--snapshot-dir <dir>]');
   Writeln('                               [--format text|json|html] [--output <file>] [--open] [--out-root <dir>]');
@@ -171,20 +185,6 @@ begin
   Writeln('                               left alone and why (no COMMAND line, wrapped or mixed-style line, unknown argument, not a');
   Writeln('                               report). Forms CSV / chart DOT carry no command line: reported current. compare reads both');
   Writeln('                               styles, so this is optional. Exit 0 = done; 1 = missing path / unreadable file; 2 = usage.');
-  Writeln('  drag-lint uses-recover       --db <db> --hpp-dir <dir>... [--library-db <db>...] [--map <file.map>] [--project <x.dproj>] [--apply] [--json]');
-  Writeln('                               uses edges of units with NO source in --db or any --library-db, from the vendor''s C++Builder');
-  Writeln('                               .hpp headers (#include lines = interface uses; System/SysInit dropped; never reads a .dcu).');
-  Writeln('                               --hpp-dir is repeatable, not recursive, first hit wins; sourceless targets are followed.');
-  Writeln('                               --map: a dcc -GS/-GD map; in_map per unit, map_only = linked units no header reaches.');
-  Writeln('                               --project: the .dproj''s DCC_UnitAlias + the Delphi targets'' defaults (WinProcs=Winapi.Windows ...);');
-  Writeln('                               a used alias is classified by its target.');
-  Writeln('                               --apply WRITES --db: one files row per recovered header (language hpp), its includes as interface');
-  Writeln('                               unit_uses rows, then the uses pass binds the project''s rows to them; idempotent. Without it: read-only.');
-  Writeln('                               json: units[{unit, reach direct|header, used_by, header, in_map, uses[{unit, status');
-  Writeln('                               indexed|library|sourceless}]}], no_header[], map_only[], aliases[{unit, to, status}], headers_found,');
-  Writeln('                               applied{files, uses, bound} (--apply only).');
-  Writeln('                               Exit 0 = reported (zero included); 2 = no --db/--hpp-dir, missing DB/dir/map/project, or --apply on');
-  Writeln('                               a stale schema; 3 = unknown flag.');
   Writeln('  drag-lint ask <question>     --target <T> [--project <P.dproj> | --in <U.pas> | --db <idx>] [--to <B>] [--server-db <idx>]');
   Writeln('                               [--sql-db <idx>] [--counterpart-db <idx>] [--depth N] [--cap N] [--surface-cap N] [--control <C>]');
   Writeln('                               [--mode write|read|both] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale]');
@@ -302,15 +302,15 @@ begin
   Writeln('  drag-lint index --all --resolve-only   (the same, across every manifest section -- the only command that reaches them all;');
   Writeln('                               use it to repair indexes stamped by a build that skipped the pass, which no later build can detect)');
   Writeln('                               library-first resolve: a section with libraryResolve whose platform library is not READY (missing, rebuilding, stale extractor) is resolved without it; the run marks the DB pending (schema_meta library_resolve_state) and says on stderr that the result is INCOMPLETE. The next index run re-resolves it once the library is ready, no flag needed.');
-  Writeln('  drag-lint export enums       --db <file.sqlite>    [--format firebird-sql|csv|json|delphi-const] [--output <file>]');
   Writeln('  drag-lint warm-rule-cache --db <project.sqlite> [--library-db <lib.sqlite>] [--detached]   (fill the `lint <file>` rule');
   Writeln('                               cache for a project index now, in this process; what index starts in the background.');
   Writeln('                               --detached: the form index uses -- every line of output goes to NUL)');
+  Writeln('  drag-lint export enums       --db <file.sqlite>    [--format firebird-sql|csv|json|delphi-const] [--output <file>]');
   Writeln('  drag-lint export obsidian    --db <file.sqlite>    --output-dir <dir>  [--open]');
   Writeln('  drag-lint top                --db <file.sqlite>    [--by fanin] [--limit N] [--json]');
   Writeln('  drag-lint graph              --db <file.sqlite>    [--format dot|mermaid|json|html] [--name <root-substr>] [--output <file>]');
-  Writeln('  drag-lint arch-diagram       --db <db> [--output <file.html>] [--json]   (one self-contained HTML layer diagram of the units by folder; layers measured from uses; no Graphviz)');
   Writeln('  drag-lint todos              [<path>]                (TODO/FIXME/HACK/XXX/REVIEW/NOTE scanner; [--json])');
+  Writeln('  drag-lint arch-diagram       --db <db> [--output <file.html>] [--json]   (one self-contained HTML layer diagram of the units by folder; layers measured from uses; no Graphviz)');
   Writeln('  drag-lint diff               --db <old.sqlite> --db <new.sqlite>  [--json]');
   Writeln('  drag-lint import-log <logfile> --db <file.sqlite>  (parse dcc/msbuild log)');
   Writeln('  drag-lint query hints        --db <file.sqlite>    [--name <code>] [--rule <severity>]');
@@ -397,8 +397,8 @@ begin
   Writeln('  drag-lint find-unit --name <Symbol> --in <file> [--json|--apply|--no-backup] --db <db> [--place library,project,repository] [--quiet]  - add the declaring unit to uses');
   Writeln('  drag-lint safe-delete --name <QName> [--json|--apply|--no-backup] --db <db>   - delete a symbol iff it has zero references');
   Writeln('  drag-lint extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> [--json|--apply|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]]  - pull a statement run into a new method');
-  Writeln('  drag-lint find-deadcode [--kind method|function|...] [--include-private] [--db PATH]');
   Writeln('  drag-lint unwith --db <db> [--in <F> [--line <N>]] (--plan | --apply --project <X.dproj>) [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <L>|none] [--exclude-under <dir>]... [--no-backup] [--build-config <c>] [--no-preprocess] [--json|--format json]  - remove with blocks, proved binding by binding');
+  Writeln('  drag-lint find-deadcode [--kind method|function|...] [--include-private] [--db PATH]');
   Writeln('  drag-lint compile-check <target.dproj|.pas> [--project <X.dproj>] [--db PATH] [--format json|text]   (no --db: caches only into the project''s unique manifest owner, else reports uncached; no index is required, the compile and report still run; exit 1 iff an Error finding)');
   Writeln('  drag-lint exception-facts (--target <routine> | --name <Type>) --db <db> [--json]   (which routine raises and handles which exception type; one row per site; no ancestry, no callers: ask exception-paths walks those)');
   Writeln('  drag-lint refresh-findings --project <X.dproj> [--db <db>] [--full] [--json]   (recompile stale units + refresh compiler_findings; >=2 stale -> full build; no --db = the project''s own DB)');
@@ -538,7 +538,7 @@ begin
     'REFUSED and left unchanged, the others are written, exit 1 with --apply (a dry run lists them, exit 0); each regenerated start marker carries the hash of its body (a legacy marker gets one on its first write), and a region whose body no longer matches its hash is hand-edited: kept and listed as REFUSED region (exit 1 with --apply) unless --overwrite-edited names it or all, or you answer YES at the console question (asked only when stdin is a console); --save-form legacy (default) = the FIELD_AS_TYPE parameter binding the ORM3 units carry, current = TableTools 2026-05-19 .Value / .AsWideMemo / Set1Byte / NULL-timestamp Clear)');
   Writeln('  drag-lint repo upgrade-orm-headers (--repo <file> | --project <project file>) --code-dir <folder> [--table <T,...>] [--apply [--no-backup]]   (one-time, 1.54: replaces the generated with-header of Assign / AssignTo and the unused Reader locals in the existing u<T> units, and AssignI by the overloaded Assign in each i<T> + u<T> pair (both units or neither); dry-run diff unless --apply; a hand-edited header or pair is listed and left alone; every remaining call of AssignI is listed as file(line) and never edited; run repo update-orm as well, it rewrites the regions)');
   Writeln('  drag-lint repo gen-dataservice (--repo <file> | --project <project file>) --server-dir <folder> --client-dir <folder> [--table <T,...>] [--save-form legacy|current] [--db <index>] [--library-db <db>] [--apply [--no-backup]]   (new u<T>_SERVER.PAS + u<T>_CLIENT.PAS per table and the two DI container units; --db / --library-db: uses clauses from the index, as gen-orm; prints add to project: per new file)');
-  Writeln('  drag-lint repo migrate        (--repo <file> | --project <project file>) [--apply]   (schema 1, 2, 3 or 4 -> 5: adds DL_FIELDS_INFO.NOTES / DERIVED_KIND and DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME / PROPERTIES, from schema 3 also DL_RELATIONS, DL_RELATION_COLUMNS and DL_FIELD_INPUTS (cross-table fields), from schema 2 also the event columns of DL_FIELDS_INFO and DL_GRID_COLUMNS, from schema 1 also CALC_BODY, DL_LAYOUT_EVENTS, DL_EXCEPTIONS, the schema-fact tables and FIELD_KIND 2 for ISCALCULATED rows; ALIGNMENT -2 becomes NULL; no --apply = dry run that changes no byte; --apply writes <repo>.before-migrate-<yyyymmdd-hhnnss>.txt first; a schema-5 file prints already at schema 5)');
+  Writeln('  drag-lint repo migrate        (--repo <file> | --project <project file>) [--apply]   (schema 1 .. 5 -> 6: adds DL_FIELDS_INFO.UNBOUND_KIND and DL_GRID_COLUMNS.VIEW_CLASS / CAPTION / WIDTH / EVENT_NAMES, from schema 4 also DL_FIELDS_INFO.NOTES / DERIVED_KIND and DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME / PROPERTIES, from schema 3 also DL_RELATIONS, DL_RELATION_COLUMNS and DL_FIELD_INPUTS (cross-table fields), from schema 2 also the event columns of DL_FIELDS_INFO and DL_GRID_COLUMNS, from schema 1 also CALC_BODY, DL_LAYOUT_EVENTS, DL_EXCEPTIONS, the schema-fact tables and FIELD_KIND 2 for ISCALCULATED rows; ALIGNMENT -2 becomes NULL; no --apply = dry run that changes no byte; --apply writes <repo>.before-migrate-<yyyymmdd-hhnnss>.txt first; a schema-6 file prints already at schema 6)');
   Writeln('  drag-lint repo check          (--repo <file> | --project <project file>) [--json]   (read-only: FIELD_KIND vs ISCALCULATED/ISLOOKUP, lookup wiring, calc and event macros, dependency cycles, ALIGNMENT, layout-event and grid-column rows; schema 4: {{ALIAS.FIELD}} inputs, their paths and bindings, relations and their parent keys; exit 0 clean, 1 findings)');
   Writeln('  drag-lint repo paths          (--from <table> --to <table> | --stats) [--depth <n>] (--repo <file> | --project <project file>) [--json]   (read-only, 1.55: the relation paths from a home table UP to a parent table within --depth steps (default 3): FKs onto a PK / UNIQUE of the schema facts plus confirmed FORM / HAND relations; a parent with no key is never an edge; each path with its default input alias (TABLE, TABLE_2, ...) and the rule that chooses it: stored IS_DEFAULT, exactly one path, or ambiguous (asked once, never chosen by data); --stats instead counts the reachable and ambiguous table pairs at depth 1..n; exit 0 listed, 1 no path, 2 usage)');
   Writeln('  drag-lint repo gen-const      (--repo <file> | --project <project file>) [--unit <UnitName>] --output <file.pas> [--table <T,...>] [--datamodule <Name>] [--dry-run]   (the repository as ONE read-only Pascal unit shared by SERVER and CLIENT: constant record arrays per table; with --datamodule <Name> instead a data module unit plus its .dfm whose TFDMemTables open PRE-FILLED and read only, no fill code; default tables DL_FIELDS_INFO, DL_DATASETS_INFO, DL_ENUMVALUES, DL_ERROR_MESSAGES; writes only --output and the .dfm beside it; exit 2 on a bad --table / --unit / --datamodule / --output)');
@@ -547,6 +547,10 @@ begin
     'warning); code in generated DLFR regions is not read back; needs a schema-4 repository or later; text or binary DFM, BDE or FireDAC; the table comes from UpdateTableName, TableName or a one-table SELECT, a join gives every field its own table, a calc reading several tables goes to the child end with {{ALIAS.FIELD}} inputs (alias = the table name) and DL_FIELD_INPUTS / DL_RELATIONS rows (the form''s ON / WHERE joins choose the path; a join on a parent key with no FK is offered as a FORM relation, unchecked), a memory table takes the source of its AttachedTo or of a literal AttachTable / CloneCursor / CopyDataSet / CopyData / AppendData / Data := (cycle or two sources = unresolved), a link source, a lookup dataset and a grid''s dataset that the module only inherits are read from the DFM of ' +
     'the ancestor form / data module (ancestor class from the unit beside the DFM, the one DFM of the same folder with that root class; not found or two = a warning, nothing picked), AttachTable(X.Table, ...) links to dataset X, an inherited dataset of an inherited form or module is itself read from the ancestor DFM (handler code from the unit of the form that states it), a module dmX.tblY that is not in the form''s folder is found through the units the form''s unit uses, in the project folder (nearest folder with a .dpr/.dproj/.dpk, up to three levels up) and below it, folders starting with __ or . left out, two candidates = a warning, nothing picked, anything else is listed as UNRESOLVED; with --dataset --json also lists the persistent fields and the repository fields of the table; --db ' +
     '<project index> = the index the lineage facts are read from: a persistent data field without a table column that code fills from other fields is proposed as insert DL_FIELDS_INFO T|F: derived(direct|aggregate); inputs {{..}} + insert DL_FIELD_INPUTS T|F||ALIAS, all unchecked (write them with --select), without it one warning lineage: skipped (no index); no --apply = dry run; exit 1 read / apply failure, 2 usage or a bad --select file)');
+  Writeln('  drag-lint repo read-grid      --dfm <file.dfm> [--unit <file.pas>] [--from <view>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]   (reads the columns of every TcxGridDBTableView and TDBGrid of the form, or with --from ONE view or grid, into the field repository: DL_GRID_COLUMNS caption, field, width, editor class + Properties lines, event names; a column with no field or a field its dataset lacks becomes a graphic (OnCustomDrawCell) or text unbound entry of the table; banded / layout views are 1.61; a stored column the view lost is an unchecked delete; no --apply = dry run; the repository gets a backup before the first write; a --select file needs the # plan line of its dry run; needs repository schema 6 (repo migrate --apply); exit 1 ' +
+    'form / view / write failure, 2 usage or bad --select file)');
+  Writeln('  drag-lint repo write-grid     --dfm <file.dfm> [--unit <file.pas>] --to <view> [--table <TABLE>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]   (adds to a TcxGridDBTableView or TDBGrid a column for every data / calculated / lookup field and unbound graphic / text entry of the table that it lacks, in repository order after the existing columns; never changes or deletes a column; a new cxGrid column is declared in the unit, an unbound entry gets its OnCustomDrawCell / OnGetDisplayText handler; table = --table, else the dataset''s; every byte outside a change stays, the new text is checked by the Delphi reader first, each changed file gets a backup; no --apply = dry run; a --select file needs the # plan line of its dry run; exit 1 form / ' +
+    'view / repository / write failure, 2 usage)');
   Writeln('  drag-lint repo alter-table    --table <T> --direction repo-to-db --connection "<Firebird connection string>" (--repo <file> | --project <project file>) [--safe-path] [--rename <OLD=NEW[,...]>] [--order <A,B,...>] [--hook <name>] [--code-dir <folder>] [--server-dir <folder>] [--client-dir <folder>] [--select <id file>] [--apply] [--dry-run] [--backup-dir <folder>] [--backup-name <name>] [--verify <full|quick>] [--json]   (make ONE Firebird table match the repository; prints the change set with the exact DDL and writes NOTHING without --apply; a change Firebird refuses, or accepts and loses data on, is BLOCKED; drops, DROP NOT NULL, safe-path changes and the widening of a column other objects use are unchecked: name their ids, after the plan line of the dry run, in --select; all in that ' +
     'file never takes a drop; with --hook micronite a successful --apply is followed by a DRY RUN of repo update-orm for the table (it uses --code-dir / --server-dir / --client-dir) that lists the ORM units that would change, a failure of it only warns; --apply first makes a backup (a server on another machine needs --verify quick), restored and compared unless --verify quick, see repo backup --connection; --safe-path offers add-copy-compare-swap for refused type changes; --hook micronite = the Micronite rules; exit 0 ok, 1 bad arguments or a refused or failed apply)');
   Writeln('  drag-lint repo backup         --connection "<Firebird connection string>" [--verify <full|quick>] [--table <T>] [--backup-dir <folder>] [--backup-name <name>] [--project <project file>] [--json]   (a backup of the DATABASE through the Firebird service API, as DLFR_BACKUP_<database>_<yyyymmdd>_<hhnnss>.fbk unless --backup-name gives the name (a name not a path, .fbk added, an existing file is never overwritten); restored into a temporary database and compared unless --verify quick; free space checked first; a server on ANOTHER machine is allowed with --verify quick given explicitly: it writes the file on its own disk, the host and that path are printed and recorded as NOT verified (remote, not verified), the free space is not checked, --backup-name is refused there (exit 1 before ' +
@@ -601,6 +605,18 @@ begin
   Writeln('                               Exit 0 = written (--output, else stdout); 1 = an index, the catalogue, --exe or --map cannot be read;');
   Writeln('                               2 = no --project / no index for it / --creator-email is no address; 3 = unknown flag.');
   Writeln('  drag-lint repo field-usage    --fields "A,B,C" [--json] [--db <index> | --project <project file>]   (read-only: where the project index finds each field, as the kinds dfm, grid, lookup, code; a field nothing uses is left out; the IDE Select Fields dialog draws its usage icons from it)');
+  Writeln('  drag-lint site               (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N]');
+  Writeln('                               Static API reference site of one project index (offline HTML files, no server):');
+  Writeln('                               index.html = hub (unit / class tree + search over search-index.js); units\<unit>.html and');
+  Writeln('                               types\<class>.html = one page per unit and per class / interface with its DocInsight text');
+  Writeln('                               (summary, params, returns, exceptions, remarks, see also), its members and ONE chart (viewer v1:');
+  Writeln('                               uses / used-by for a unit, ancestors / descendants for a type; a node links to its page, the');
+  Writeln('                               centre opens the declaration via draglint://). Same index -> byte-identical files.');
+  Writeln('                               --output must be new, empty or an earlier site (.drag-lint-site marker: its generated files are');
+  Writeln('                               replaced, nothing else). --max-pages N caps the pages (unit order); a cut name is not linked.');
+  Writeln('                               Needs Graphviz dot.exe (found as for ask). Read-only for the index.');
+  Writeln('                               Exit 0 = written; 1 = index unreadable, dot missing or failed; 2 = usage (no --db / --project,');
+  Writeln('                               no --output, bad --max-pages, no index, --output not empty, not a site); 3 = unknown flag.');
   Writeln('  drag-lint happens-before     (--a <event> --b <event> | --preset <name>) --db <db> [--json] [--max-routines N] [--max-seconds S]');
   Writeln('                               has event A happened before event B, on every execution? (read-only, on demand)');
   Writeln('                               <event>: write:<QName> | read:<QName> (unit variable, class var, instance field), call:<QName> (the call sites');
@@ -923,17 +939,6 @@ begin
     Writeln('                               With no --db, --in <file> finds the unit''s project and its database. No DB: prints the index command, exits 2. Two projects list it: names both, exits 2. No project: a library unit on an assumed platform, unless it uses units the library lacks (names them, exits 2). With neither --db nor --in the verb exits 2.');
     Exit;
   end;
-  if pVerb = 'outline' then
-  begin
-    Writeln('  drag-lint outline            --in <path.pas> [--db <path>] [--format text|json] [--json] [--kind <k[,k...]>] [--no-locals] [--limit N]');
-    Writeln('                               unit outline; backs the IDE Structure form. --kind keeps only those kinds (as printed:');
-    Writeln('                               class, method, field, ...); --no-locals drops local_var and param rows (most of a large');
-    Writeln('                               unit''s outline); --limit N prints the first N rows and says how many matched.');
-    Writeln('                               A routine row ends [impl A-B] (its body) and a class routine [class]; json: impl_start_line,');
-    Writeln('                               impl_end_line, end_line, is_class_method.');
-    Writeln('                               REGION ... END pairs are listed as kind region rows (line, end_line, depth).');
-    Exit;
-  end;
   if pVerb = 'syntax-count' then
   begin
     Writeln('  drag-lint syntax-count       (--db <file.sqlite> | --in <path>...) [--feature <a,b>|all] [--per-file] [--hits] [--json]');
@@ -947,6 +952,35 @@ begin
     Writeln('                               files[{path, counts}] (--per-file), hits[{feature, path, line, col}] (--hits).');
     Writeln('                               Exit 0 = counted (zero included); 2 = no --db/--in, unknown --feature, unreadable index;');
     Writeln('                               3 = unknown flag.');
+    Exit;
+  end;
+  if pVerb = 'outline' then
+  begin
+    Writeln('  drag-lint outline            --in <path.pas> [--db <path>] [--format text|json] [--json] [--kind <k[,k...]>] [--no-locals] [--limit N]');
+    Writeln('                               unit outline; backs the IDE Structure form. --kind keeps only those kinds (as printed:');
+    Writeln('                               class, method, field, ...); --no-locals drops local_var and param rows (most of a large');
+    Writeln('                               unit''s outline); --limit N prints the first N rows and says how many matched.');
+    Writeln('                               A routine row ends [impl A-B] (its body) and a class routine [class]; json: impl_start_line,');
+    Writeln('                               impl_end_line, end_line, is_class_method.');
+    Writeln('                               REGION ... END pairs are listed as kind region rows (line, end_line, depth).');
+    Exit;
+  end;
+  if pVerb = 'uses-recover' then
+  begin
+    Writeln('  drag-lint uses-recover       --db <db> --hpp-dir <dir>... [--library-db <db>...] [--map <file.map>] [--project <x.dproj>] [--apply] [--json]');
+    Writeln('                               uses edges of units with NO source in --db or any --library-db, from the vendor''s C++Builder');
+    Writeln('                               .hpp headers (#include lines = interface uses; System/SysInit dropped; never reads a .dcu).');
+    Writeln('                               --hpp-dir is repeatable, not recursive, first hit wins; sourceless targets are followed.');
+    Writeln('                               --map: a dcc -GS/-GD map; in_map per unit, map_only = linked units no header reaches.');
+    Writeln('                               --project: the .dproj''s DCC_UnitAlias + the Delphi targets'' defaults (WinProcs=Winapi.Windows ...);');
+    Writeln('                               a used alias is classified by its target.');
+    Writeln('                               --apply WRITES --db: one files row per recovered header (language hpp), its includes as interface');
+    Writeln('                               unit_uses rows, then the uses pass binds the project''s rows to them; idempotent. Without it: read-only.');
+    Writeln('                               json: units[{unit, reach direct|header, used_by, header, in_map, uses[{unit, status');
+    Writeln('                               indexed|library|sourceless}]}], no_header[], map_only[], aliases[{unit, to, status}], headers_found,');
+    Writeln('                               applied{files, uses, bound} (--apply only).');
+    Writeln('                               Exit 0 = reported (zero included); 2 = no --db/--hpp-dir, missing DB/dir/map/project, or --apply on');
+    Writeln('                               a stale schema; 3 = unknown flag.');
     Exit;
   end;
   if pVerb = 'compare' then
@@ -972,24 +1006,6 @@ begin
     Writeln('                               left alone and why (no COMMAND line, wrapped or mixed-style line, unknown argument, not a');
     Writeln('                               report). Forms CSV / chart DOT carry no command line: reported current. compare reads both');
     Writeln('                               styles, so this is optional. Exit 0 = done; 1 = missing path / unreadable file; 2 = usage.');
-    Exit;
-  end;
-  if pVerb = 'uses-recover' then
-  begin
-    Writeln('  drag-lint uses-recover       --db <db> --hpp-dir <dir>... [--library-db <db>...] [--map <file.map>] [--project <x.dproj>] [--apply] [--json]');
-    Writeln('                               uses edges of units with NO source in --db or any --library-db, from the vendor''s C++Builder');
-    Writeln('                               .hpp headers (#include lines = interface uses; System/SysInit dropped; never reads a .dcu).');
-    Writeln('                               --hpp-dir is repeatable, not recursive, first hit wins; sourceless targets are followed.');
-    Writeln('                               --map: a dcc -GS/-GD map; in_map per unit, map_only = linked units no header reaches.');
-    Writeln('                               --project: the .dproj''s DCC_UnitAlias + the Delphi targets'' defaults (WinProcs=Winapi.Windows ...);');
-    Writeln('                               a used alias is classified by its target.');
-    Writeln('                               --apply WRITES --db: one files row per recovered header (language hpp), its includes as interface');
-    Writeln('                               unit_uses rows, then the uses pass binds the project''s rows to them; idempotent. Without it: read-only.');
-    Writeln('                               json: units[{unit, reach direct|header, used_by, header, in_map, uses[{unit, status');
-    Writeln('                               indexed|library|sourceless}]}], no_header[], map_only[], aliases[{unit, to, status}], headers_found,');
-    Writeln('                               applied{files, uses, bound} (--apply only).');
-    Writeln('                               Exit 0 = reported (zero included); 2 = no --db/--hpp-dir, missing DB/dir/map/project, or --apply on');
-    Writeln('                               a stale schema; 3 = unknown flag.');
     Exit;
   end;
   if pVerb = 'ask' then
@@ -1146,17 +1162,17 @@ begin
     Writeln('                               library-first resolve: a section with libraryResolve whose platform library is not READY (missing, rebuilding, stale extractor) is resolved without it; the run marks the DB pending (schema_meta library_resolve_state) and says on stderr that the result is INCOMPLETE. The next index run re-resolves it once the library is ready, no flag needed.');
     Exit;
   end;
-  if pVerb = 'export' then
-  begin
-    Writeln('  drag-lint export enums       --db <file.sqlite>    [--format firebird-sql|csv|json|delphi-const] [--output <file>]');
-    Writeln('  drag-lint export obsidian    --db <file.sqlite>    --output-dir <dir>  [--open]');
-    Exit;
-  end;
   if pVerb = 'warm-rule-cache' then
   begin
     Writeln('  drag-lint warm-rule-cache --db <project.sqlite> [--library-db <lib.sqlite>] [--detached]   (fill the `lint <file>` rule');
     Writeln('                               cache for a project index now, in this process; what index starts in the background.');
     Writeln('                               --detached: the form index uses -- every line of output goes to NUL)');
+    Exit;
+  end;
+  if pVerb = 'export' then
+  begin
+    Writeln('  drag-lint export enums       --db <file.sqlite>    [--format firebird-sql|csv|json|delphi-const] [--output <file>]');
+    Writeln('  drag-lint export obsidian    --db <file.sqlite>    --output-dir <dir>  [--open]');
     Exit;
   end;
   if pVerb = 'top' then
@@ -1169,14 +1185,14 @@ begin
     Writeln('  drag-lint graph              --db <file.sqlite>    [--format dot|mermaid|json|html] [--name <root-substr>] [--output <file>]');
     Exit;
   end;
-  if pVerb = 'arch-diagram' then
-  begin
-    Writeln('  drag-lint arch-diagram       --db <db> [--output <file.html>] [--json]   (one self-contained HTML layer diagram of the units by folder; layers measured from uses; no Graphviz)');
-    Exit;
-  end;
   if pVerb = 'todos' then
   begin
     Writeln('  drag-lint todos              [<path>]                (TODO/FIXME/HACK/XXX/REVIEW/NOTE scanner; [--json])');
+    Exit;
+  end;
+  if pVerb = 'arch-diagram' then
+  begin
+    Writeln('  drag-lint arch-diagram       --db <db> [--output <file.html>] [--json]   (one self-contained HTML layer diagram of the units by folder; layers measured from uses; no Graphviz)');
     Exit;
   end;
   if pVerb = 'diff' then
@@ -1390,14 +1406,14 @@ begin
     Writeln('  drag-lint extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> [--json|--apply|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]]  - pull a statement run into a new method');
     Exit;
   end;
-  if pVerb = 'find-deadcode' then
-  begin
-    Writeln('  drag-lint find-deadcode [--kind method|function|...] [--include-private] [--db PATH]');
-    Exit;
-  end;
   if pVerb = 'unwith' then
   begin
     Writeln('  drag-lint unwith --db <db> [--in <F> [--line <N>]] (--plan | --apply --project <X.dproj>) [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <L>|none] [--exclude-under <dir>]... [--no-backup] [--build-config <c>] [--no-preprocess] [--json|--format json]  - remove with blocks, proved binding by binding');
+    Exit;
+  end;
+  if pVerb = 'find-deadcode' then
+  begin
+    Writeln('  drag-lint find-deadcode [--kind method|function|...] [--include-private] [--db PATH]');
     Exit;
   end;
   if pVerb = 'compile-check' then
@@ -1709,7 +1725,7 @@ begin
     'REFUSED and left unchanged, the others are written, exit 1 with --apply (a dry run lists them, exit 0); each regenerated start marker carries the hash of its body (a legacy marker gets one on its first write), and a region whose body no longer matches its hash is hand-edited: kept and listed as REFUSED region (exit 1 with --apply) unless --overwrite-edited names it or all, or you answer YES at the console question (asked only when stdin is a console); --save-form legacy (default) = the FIELD_AS_TYPE parameter binding the ORM3 units carry, current = TableTools 2026-05-19 .Value / .AsWideMemo / Set1Byte / NULL-timestamp Clear)');
     Writeln('  drag-lint repo upgrade-orm-headers (--repo <file> | --project <project file>) --code-dir <folder> [--table <T,...>] [--apply [--no-backup]]   (one-time, 1.54: replaces the generated with-header of Assign / AssignTo and the unused Reader locals in the existing u<T> units, and AssignI by the overloaded Assign in each i<T> + u<T> pair (both units or neither); dry-run diff unless --apply; a hand-edited header or pair is listed and left alone; every remaining call of AssignI is listed as file(line) and never edited; run repo update-orm as well, it rewrites the regions)');
     Writeln('  drag-lint repo gen-dataservice (--repo <file> | --project <project file>) --server-dir <folder> --client-dir <folder> [--table <T,...>] [--save-form legacy|current] [--db <index>] [--library-db <db>] [--apply [--no-backup]]   (new u<T>_SERVER.PAS + u<T>_CLIENT.PAS per table and the two DI container units; --db / --library-db: uses clauses from the index, as gen-orm; prints add to project: per new file)');
-    Writeln('  drag-lint repo migrate        (--repo <file> | --project <project file>) [--apply]   (schema 1, 2, 3 or 4 -> 5: adds DL_FIELDS_INFO.NOTES / DERIVED_KIND and DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME / PROPERTIES, from schema 3 also DL_RELATIONS, DL_RELATION_COLUMNS and DL_FIELD_INPUTS (cross-table fields), from schema 2 also the event columns of DL_FIELDS_INFO and DL_GRID_COLUMNS, from schema 1 also CALC_BODY, DL_LAYOUT_EVENTS, DL_EXCEPTIONS, the schema-fact tables and FIELD_KIND 2 for ISCALCULATED rows; ALIGNMENT -2 becomes NULL; no --apply = dry run that changes no byte; --apply writes <repo>.before-migrate-<yyyymmdd-hhnnss>.txt first; a schema-5 file prints already at schema 5)');
+    Writeln('  drag-lint repo migrate        (--repo <file> | --project <project file>) [--apply]   (schema 1 .. 5 -> 6: adds DL_FIELDS_INFO.UNBOUND_KIND and DL_GRID_COLUMNS.VIEW_CLASS / CAPTION / WIDTH / EVENT_NAMES, from schema 4 also DL_FIELDS_INFO.NOTES / DERIVED_KIND and DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME / PROPERTIES, from schema 3 also DL_RELATIONS, DL_RELATION_COLUMNS and DL_FIELD_INPUTS (cross-table fields), from schema 2 also the event columns of DL_FIELDS_INFO and DL_GRID_COLUMNS, from schema 1 also CALC_BODY, DL_LAYOUT_EVENTS, DL_EXCEPTIONS, the schema-fact tables and FIELD_KIND 2 for ISCALCULATED rows; ALIGNMENT -2 becomes NULL; no --apply = dry run that changes no byte; --apply writes <repo>.before-migrate-<yyyymmdd-hhnnss>.txt first; a schema-6 file prints already at schema 6)');
     Writeln('  drag-lint repo check          (--repo <file> | --project <project file>) [--json]   (read-only: FIELD_KIND vs ISCALCULATED/ISLOOKUP, lookup wiring, calc and event macros, dependency cycles, ALIGNMENT, layout-event and grid-column rows; schema 4: {{ALIAS.FIELD}} inputs, their paths and bindings, relations and their parent keys; exit 0 clean, 1 findings)');
     Writeln('  drag-lint repo paths          (--from <table> --to <table> | --stats) [--depth <n>] (--repo <file> | --project <project file>) [--json]   (read-only, 1.55: the relation paths from a home table UP to a parent table within --depth steps (default 3): FKs onto a PK / UNIQUE of the schema facts plus confirmed FORM / HAND relations; a parent with no key is never an edge; each path with its default input alias (TABLE, TABLE_2, ...) and the rule that chooses it: stored IS_DEFAULT, exactly one path, or ambiguous (asked once, never chosen by data); --stats instead counts the reachable and ambiguous table pairs at depth 1..n; exit 0 listed, 1 no path, 2 usage)');
     Writeln('  drag-lint repo gen-const      (--repo <file> | --project <project file>) [--unit <UnitName>] --output <file.pas> [--table <T,...>] [--datamodule <Name>] [--dry-run]   (the repository as ONE read-only Pascal unit shared by SERVER and CLIENT: constant record arrays per table; with --datamodule <Name> instead a data module unit plus its .dfm whose TFDMemTables open PRE-FILLED and read only, no fill code; default tables DL_FIELDS_INFO, DL_DATASETS_INFO, DL_ENUMVALUES, DL_ERROR_MESSAGES; writes only --output and the .dfm beside it; exit 2 on a bad --table / --unit / --datamodule / --output)');
@@ -1718,6 +1734,10 @@ begin
     'warning); code in generated DLFR regions is not read back; needs a schema-4 repository or later; text or binary DFM, BDE or FireDAC; the table comes from UpdateTableName, TableName or a one-table SELECT, a join gives every field its own table, a calc reading several tables goes to the child end with {{ALIAS.FIELD}} inputs (alias = the table name) and DL_FIELD_INPUTS / DL_RELATIONS rows (the form''s ON / WHERE joins choose the path; a join on a parent key with no FK is offered as a FORM relation, unchecked), a memory table takes the source of its AttachedTo or of a literal AttachTable / CloneCursor / CopyDataSet / CopyData / AppendData / Data := (cycle or two sources = unresolved), a link source, a lookup dataset and a grid''s dataset that the module only inherits are read from the DFM of ' +
     'the ancestor form / data module (ancestor class from the unit beside the DFM, the one DFM of the same folder with that root class; not found or two = a warning, nothing picked), AttachTable(X.Table, ...) links to dataset X, an inherited dataset of an inherited form or module is itself read from the ancestor DFM (handler code from the unit of the form that states it), a module dmX.tblY that is not in the form''s folder is found through the units the form''s unit uses, in the project folder (nearest folder with a .dpr/.dproj/.dpk, up to three levels up) and below it, folders starting with __ or . left out, two candidates = a warning, nothing picked, anything else is listed as UNRESOLVED; with --dataset --json also lists the persistent fields and the repository fields of the table; --db ' +
     '<project index> = the index the lineage facts are read from: a persistent data field without a table column that code fills from other fields is proposed as insert DL_FIELDS_INFO T|F: derived(direct|aggregate); inputs {{..}} + insert DL_FIELD_INPUTS T|F||ALIAS, all unchecked (write them with --select), without it one warning lineage: skipped (no index); no --apply = dry run; exit 1 read / apply failure, 2 usage or a bad --select file)');
+    Writeln('  drag-lint repo read-grid      --dfm <file.dfm> [--unit <file.pas>] [--from <view>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]   (reads the columns of every TcxGridDBTableView and TDBGrid of the form, or with --from ONE view or grid, into the field repository: DL_GRID_COLUMNS caption, field, width, editor class + Properties lines, event names; a column with no field or a field its dataset lacks becomes a graphic (OnCustomDrawCell) or text unbound entry of the table; banded / layout views are 1.61; a stored column the view lost is an unchecked delete; no --apply = dry run; the repository gets a backup before the first write; a --select file needs the # plan line of its dry run; needs repository schema 6 (repo migrate --apply); exit 1 ' +
+    'form / view / write failure, 2 usage or bad --select file)');
+    Writeln('  drag-lint repo write-grid     --dfm <file.dfm> [--unit <file.pas>] --to <view> [--table <TABLE>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]   (adds to a TcxGridDBTableView or TDBGrid a column for every data / calculated / lookup field and unbound graphic / text entry of the table that it lacks, in repository order after the existing columns; never changes or deletes a column; a new cxGrid column is declared in the unit, an unbound entry gets its OnCustomDrawCell / OnGetDisplayText handler; table = --table, else the dataset''s; every byte outside a change stays, the new text is checked by the Delphi reader first, each changed file gets a backup; no --apply = dry run; a --select file needs the # plan line of its dry run; exit 1 form / ' +
+    'view / repository / write failure, 2 usage)');
     Writeln('  drag-lint repo alter-table    --table <T> --direction repo-to-db --connection "<Firebird connection string>" (--repo <file> | --project <project file>) [--safe-path] [--rename <OLD=NEW[,...]>] [--order <A,B,...>] [--hook <name>] [--code-dir <folder>] [--server-dir <folder>] [--client-dir <folder>] [--select <id file>] [--apply] [--dry-run] [--backup-dir <folder>] [--backup-name <name>] [--verify <full|quick>] [--json]   (make ONE Firebird table match the repository; prints the change set with the exact DDL and writes NOTHING without --apply; a change Firebird refuses, or accepts and loses data on, is BLOCKED; drops, DROP NOT NULL, safe-path changes and the widening of a column other objects use are unchecked: name their ids, after the plan line of the dry run, in --select; all in that ' +
     'file never takes a drop; with --hook micronite a successful --apply is followed by a DRY RUN of repo update-orm for the table (it uses --code-dir / --server-dir / --client-dir) that lists the ORM units that would change, a failure of it only warns; --apply first makes a backup (a server on another machine needs --verify quick), restored and compared unless --verify quick, see repo backup --connection; --safe-path offers add-copy-compare-swap for refused type changes; --hook micronite = the Micronite rules; exit 0 ok, 1 bad arguments or a refused or failed apply)');
     Writeln('  drag-lint repo backup         --connection "<Firebird connection string>" [--verify <full|quick>] [--table <T>] [--backup-dir <folder>] [--backup-name <name>] [--project <project file>] [--json]   (a backup of the DATABASE through the Firebird service API, as DLFR_BACKUP_<database>_<yyyymmdd>_<hhnnss>.fbk unless --backup-name gives the name (a name not a path, .fbk added, an existing file is never overwritten); restored into a temporary database and compared unless --verify quick; free space checked first; a server on ANOTHER machine is allowed with --verify quick given explicitly: it writes the file on its own disk, the host and that path are printed and recorded as NOT verified (remote, not verified), the free space is not checked, --backup-name is refused there (exit 1 before ' +
@@ -1780,6 +1800,22 @@ begin
     Writeln('                               and DLLs are not listed; no VEX. --library-db none = direct uses only.');
     Writeln('                               Exit 0 = written (--output, else stdout); 1 = an index, the catalogue, --exe or --map cannot be read;');
     Writeln('                               2 = no --project / no index for it / --creator-email is no address; 3 = unknown flag.');
+    Exit;
+  end;
+  if pVerb = 'site' then
+  begin
+    Writeln('  drag-lint site               (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N]');
+    Writeln('                               Static API reference site of one project index (offline HTML files, no server):');
+    Writeln('                               index.html = hub (unit / class tree + search over search-index.js); units\<unit>.html and');
+    Writeln('                               types\<class>.html = one page per unit and per class / interface with its DocInsight text');
+    Writeln('                               (summary, params, returns, exceptions, remarks, see also), its members and ONE chart (viewer v1:');
+    Writeln('                               uses / used-by for a unit, ancestors / descendants for a type; a node links to its page, the');
+    Writeln('                               centre opens the declaration via draglint://). Same index -> byte-identical files.');
+    Writeln('                               --output must be new, empty or an earlier site (.drag-lint-site marker: its generated files are');
+    Writeln('                               replaced, nothing else). --max-pages N caps the pages (unit order); a cut name is not linked.');
+    Writeln('                               Needs Graphviz dot.exe (found as for ask). Read-only for the index.');
+    Writeln('                               Exit 0 = written; 1 = index unreadable, dot missing or failed; 2 = usage (no --db / --project,');
+    Writeln('                               no --output, bad --max-pages, no index, --output not empty, not a site); 3 = unknown flag.');
     Exit;
   end;
   if pVerb = 'happens-before' then

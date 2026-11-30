@@ -13,6 +13,7 @@
   },
   "exes": {
     "sqlite3.dll": "structural: runtime dependency of drag-lint.exe (FireDAC loads it dynamically), shipped beside the engine so a machine without RAD Studio on PATH works; not a user-facing feature",
+      "WebView2Loader.dll": "structural: the Microsoft WebView2 loader drag-lint-view.exe imports (third_party\\webview2\\x64), shipped beside it so the viewer finds the installed WebView2 Runtime; not a user-facing feature",
       "vcruntime140.dll": "structural: the Microsoft C runtime the tree-sitter parser DLLs import, taken from the Visual Studio redist at pack time and shipped beside the engine; not a user-facing feature"
   },
   "verbs": {

@@ -141,8 +141,10 @@ Check 'D2 each platform got its own library call' (@($r.Calls | Where-Object { $
 # E (1.52.2): the library `search` stage counts in the ETA. 1.52.1 wrote ~1.4M search rows per
 # library at ~100/s while SUMMARY said "left 1h19m". Here 6000 of 1404914 rows took 60 s, so the
 # search alone has ~3.9 h left; the old ETA capped every post-parse stage at -PostParseMin (60 min).
+# v160 REPARSE: the 1.52.1 rate (100/s) is passed EXPLICITLY here -- this block pins the mechanism;
+# E7 below pins the default, which since 1.54 SEARCHFAST is the bulk-fill rate.
 $env:STUB_SEARCH = '1'
-try { $r = Invoke-Runner 'search' } finally { $env:STUB_SEARCH = '' }
+try { $r = Invoke-Runner 'search' '' @('-AllowBusy', '-SearchRowsPerSec', '100') } finally { $env:STUB_SEARCH = '' }
 $inSearch = @($r.Snaps | Where-Object { $_ -match '^REPARSE phase=libraries .*eta=\d' -and $_ -match '(?m)^library-\S+\s+running .*stage=search' })
 $hours = if ($inSearch.Count -gt 0) { Get-LeftHours $inSearch[0] } else { -1 }
 Check 'E1 exit 0' ($r.Exit -eq 0) "exit=$($r.Exit)"
@@ -153,6 +155,13 @@ Check 'E4 the library line shows the search progress' ($inSearch.Count -gt 0 -an
 $pre = @($r.Snaps | Where-Object { $_ -match '^REPARSE phase=libraries .*eta=\d' -and $_ -notmatch 'stage=' })
 Check 'E5 parse-time ETA includes the search estimate (>= 4 h)' ($pre.Count -gt 0 -and (Get-LeftHours $pre[0]) -ge 4) "$(if ($pre.Count) { $pre[0] })"
 Check 'E6 control: the old ETA shape (left 59m) reads as < 4 h' ((Get-LeftHours 'eta=2026-11-20T10:00 (left 2h17m)') -lt 4 -and (Get-LeftHours '(left 59m00s)') -eq 0)
+# E7 (v160 REPARSE): since 1.54 SEARCHFAST the stage bulk-fills -- 1,404,929 rows in 38-71 s (1.56b in
+# place, 1.57 / 1.59 fresh, both libraries), i.e. >= 20,000 rows/s. A default of 100/s added a phantom
+# ~3.9 h to every pre-stage ETA (1.57: "left 7h01m" at 4 min for a 2h21m run). Pin the default.
+$ast = [System.Management.Automation.Language.Parser]::ParseFile($runner, [ref]$null, [ref]$null)
+$rateParam = $ast.ParamBlock.Parameters | Where-Object { $_.Name.VariablePath.UserPath -eq 'SearchRowsPerSec' }
+$rateDefault = if ($rateParam -and $rateParam.DefaultValue) { [double]$rateParam.DefaultValue.SafeGetValue() } else { -1 }
+Check 'E7 the default search rate is the bulk-fill rate (>= 10000 rows/s), not the 1.52.1 trigger rate' ($rateDefault -ge 10000) "default=$rateDefault"
 
 # B: a failed library stops the run before the projects.
 $r = Invoke-Runner 'fail' 'win64'

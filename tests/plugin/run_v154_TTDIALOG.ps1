@@ -107,17 +107,20 @@ try {
   # ---- R ----
   $entry = Get-Content (Join-Path $Repo 'features\entries\field-repository-forms.json') -Raw | ConvertFrom-Json | ForEach-Object { $_ }
   $paths = @($entry.surfaces | Where-Object type -eq 'ide-menu' | ForEach-Object { $_.path })
-  # 1.56 FRAME-2: the entry also carries the Copy Grid Columns... row (placeholder in 1.56), so four paths, the three dialog items first.
-  $want = @('Read Fields from Dataset...', 'Read Fields of All Datasets of Form...', 'Select Fields of Dataset...', 'Copy Grid Columns...' | ForEach-Object { "drag-lint > Field Repository > $_" })
-  Check 'R1 the entry registers exactly the four ide-menu paths' (($paths -join '|') -eq ($want -join '|')) ($paths -join '|')
+  # 1.56 FRAME-2: the entry also carries the Copy Grid Columns... row (placeholder in 1.56), so seven paths since 1.60 (FR-MENU), the four form items first.
+  $want = @('Read Field Info from Dataset', 'Read Field Info from All Datasets on Form', 'Write Field Info into Dataset...', 'Copy Grid Columns to Grid...', 'Read from Grid or Layout', 'Read from All Grids on This Form', 'Write to Grid or Layout...' | ForEach-Object { "drag-lint > Field Repository > $_" })
+  Check 'R1 the entry registers exactly the seven ide-menu paths' (($paths -join '|') -eq ($want -join '|')) ($paths -join '|')
   $wiki = Get-Content (Join-Path $Repo "docs\wiki\$($entry.wikiPage).md") -Raw
-  Check 'R2 the wiki page names the four items' (@($want | Where-Object { -not $wiki.Contains(($_ -split ' > ')[-1].TrimEnd('.')) }).Count -eq 0)
+  Check 'R2 the wiki page names the seven items' (@($want | Where-Object { -not $wiki.Contains(($_ -split ' > ')[-1].TrimEnd('.')) }).Count -eq 0)
   # ---- S ----
   $cmd = [IO.File]::ReadAllText((Join-Path $Repo 'src\delphi-plugin\DragLint.Plugin.Cmd.FieldRepo.pas'))
-  foreach ($c in 'Read Fields from Dataset...', 'Read Fields of All Datasets of Form...', 'Select Fields of Dataset...') {
+  foreach ($c in 'Read Field Info from Dataset', 'Read Field Info from All Datasets on Form', 'Write Field Info into Dataset...') {
     Check "S1 a visible row: $c" ($cmd -match ("RegisterRow\('field-repository-0[789]-[a-z-]+', '" + [regex]::Escape($c) + "', True, Invoke\w+\);"))
   }
-  Check 'S2 every dialog call passes the theme' ([regex]::Matches($cmd, '\b(PickDataset|SelectFields|ConfirmChanges)\([^\r\n]*ApplyIdeTheme').Count -eq 3)
+  # v160 INT: the grid verbs share one ConfirmChanges helper (FR-MENU), so the count is no longer a literal 4: every call must pass the theme, and there are at least the 3 sites (read confirm, select fields, pick dataset).
+  $dlgAll = [regex]::Matches($cmd, '\b(PickDataset|SelectFields|ConfirmChanges)\(').Count
+  $dlgTheme = [regex]::Matches($cmd, '\b(PickDataset|SelectFields|ConfirmChanges)\([^\r\n]*ApplyIdeTheme').Count
+  Check 'S2 every dialog call passes the theme' (($dlgAll -ge 3) -and ($dlgAll -eq $dlgTheme)) "calls=$dlgAll with theme=$dlgTheme"
   Check 'S3 a form edited after the dry run is not written' ($cmd -match "(?s)if ModuleIsDirty\(OpenModuleOf\(Form\.Dfm\)\) then Form\.Show\([^\r\n]*\r\n\s+else ApplySelection\(Form, SUB_WRITE_DFM")
   Check 'S4 a read is applied only when a second dry run is the same' ($cmd -match "if Newer\.Fingerprint = Plan\.Fingerprint then ApplySelection\(Form, SUB_READ_DFM")
   Check 'S6 the form is looked at again after the write' ($cmd -match '(?s)System\.SysUtils\.DeleteFile\(SelectFile\);.{0,400}?AfterWrite\(Form, pExitCode, Before\)')

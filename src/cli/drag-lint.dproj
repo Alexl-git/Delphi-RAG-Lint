@@ -429,6 +429,12 @@
         <DCCReference Include="..\sql\DRagLint.FieldRepo.ZipBackup.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.SqlBackup.pas"/>
         <DCCReference Include="DRagLint.CLI.RepoGridCopy.pas"/>
+        <DCCReference Include="..\sql\DRagLint.FieldRepo.GridModel.pas"/>
+        <DCCReference Include="..\sql\DRagLint.FieldRepo.GridRead.pas"/>
+        <DCCReference Include="..\sql\DRagLint.FieldRepo.GridReadPlan.pas"/>
+        <DCCReference Include="..\sql\DRagLint.FieldRepo.GridWrite.pas"/>
+        <DCCReference Include="DRagLint.CLI.RepoGridRead.pas"/>
+        <DCCReference Include="DRagLint.CLI.RepoGridWrite.pas"/>
         <DCCReference Include="DRagLint.CLI.RepoFieldUsage.pas"/>
         <DCCReference Include="DRagLint.CLI.RepoWiki.pas"/>
         <DCCReference Include="DRagLint.CLI.MigrateReports.pas"/>
@@ -453,6 +459,11 @@
         <DCCReference Include="..\charts\DRagLint.Charts.Q.ArchDelta.pas"/>
         <DCCReference Include="..\charts\DRagLint.Charts.Q.Hotspots.pas"/>
         <DCCReference Include="DRagLint.CLI.Metrics.pas"/>
+        <DCCReference Include="DRagLint.CLI.Site.pas"/>
+        <DCCReference Include="..\site\DRagLint.Site.Generator.pas"/>
+        <DCCReference Include="..\site\DRagLint.Site.Html.pas"/>
+        <DCCReference Include="..\site\DRagLint.Site.Model.pas"/>
+        <DCCReference Include="..\site\DRagLint.Site.Chart.pas"/>
         <DCCReference Include="DRagLint.CLI.Coverage.pas"/>
         <DCCReference Include="..\charts\DRagLint.Charts.Q.Risk.pas"/>
         <DCCReference Include="DRagLint.CLI.Sbom.pas"/>

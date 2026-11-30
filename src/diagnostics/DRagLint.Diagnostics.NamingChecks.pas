@@ -747,6 +747,44 @@ var
       if SameText(AName, Ex) then Exit(True);
   end;
 
+  { v160 FP-NOISE: whether the parameter NAMES of a routine header are not the
+    code's to choose, so param-name-prefix stays silent on all of them (the
+    short-identifier check still runs). ORM3 1.59 sample: 11 of 30 findings were
+    these shapes. AProc is the declProc (or defProc header) node, AArgs its args, ANameNode its name.
+    ANotChosen on ParamPrefixCheck carries this verdict for the whole header.
+      * `override`  -- the ancestor's declaration names them (AssignTo(Dest));
+      * `external`  -- an import mirrors the C header (PrintWindow(hdcBlt));
+      * an IDE event handler: a published / implicit-first section method with a
+        `Sender` parameter -- the event type names Key, Shift, CanClose
+        (AInEventSection = CurSectionSkipsMethodCase, as method-pascalcase);
+      * a QUALIFIED implementation header (TForm1.Work): the class-body
+        declaration is checked, and reporting the same parameter at both lines
+        made one defect two findings (1466 of 4407 on ORM3). }
+  function ParamNamesNotChosen(const AProc, AArgs, ANameNode: TTSNode;
+    AInEventSection: Boolean): Boolean;
+  begin
+    if (not ANameNode.IsNull) and (LastDelimiter('.', Trim(NodeStr(ANameNode))) > 0) then Exit(True);
+    { Directives are direct named children or sit under procAttribute (as
+      TDeclRun.HasKeyword reads them). }
+    for var K: Integer:= 0 to AProc.NamedChildCount - 1 do
+    begin
+      var C: TTSNode:= AProc.NamedChild(K);
+      if MatchStr(C.NodeType, ['kOverride', 'kExternal', 'procExternal']) then Exit(True);
+      if C.NodeType = 'procAttribute' then
+        for var J: Integer:= 0 to C.NamedChildCount - 1 do
+          if MatchStr(C.NamedChild(J).NodeType, ['kOverride', 'kExternal', 'procExternal']) then Exit(True);
+    end;
+    Result:= False;
+    if (not AInEventSection) or AArgs.IsNull then Exit;
+    for var K: Integer:= 0 to AArgs.NamedChildCount - 1 do
+    begin
+      var Arg: TTSNode:= AArgs.NamedChild(K);
+      for var J: Integer:= 0 to Arg.NamedChildCount - 1 do
+        if (Arg.NamedChild(J).NodeType = 'identifier') and SameText(Trim(NodeStr(Arg.NamedChild(J))), 'Sender') then
+          Exit(True);
+    end;
+  end;
+
   { param-name-prefix (owner ruling Q7, 1.52.2). A parameter passes when it
     carries ONE of the accepted prefixes (ANaming.ParamPrefixes, default p and
     A; HasPrefix, so the next character must be uppercase), or -- while
@@ -762,9 +800,9 @@ var
     ANaming.ParamExempt (default Value, Source, Owner; owner ruling
     2026-11-23, whole name, case-insensitive) are exempt as well; an empty list
     exempts nothing. }
-  procedure ParamPrefixCheck(const ANameNode: TTSNode; const AName: string);
+  procedure ParamPrefixCheck(const ANameNode: TTSNode; const AName: string; ANotChosen: Boolean);
   begin
-    if Length(ANaming.ParamPrefixes) = 0 then Exit;
+    if ANotChosen or (Length(ANaming.ParamPrefixes) = 0) then Exit;
     if SameText(AName, 'Sender') or (Length(AName) = 1) or IsParamExempt(AName) then Exit;
     if (ANaming.FieldPrefix <> '') and HasPrefix(AName, ANaming.FieldPrefix) then
     begin
@@ -865,7 +903,7 @@ var
   end;
 
   { Walk the entire AST once; emit findings for each rule whose prefix is set. }
-  procedure Visit(const N: TTSNode);  // dl:ok method-too-long@8c2d, deep-nesting@e3cc, too-many-exit-points@7d6d, cyclomatic-complexity@886c, cognitive-complexity@96dc -- REVIEWED 2026-11-21 SLZ-S04: measured 311 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  procedure Visit(const N: TTSNode);  // dl:ok method-too-long@8e0c, deep-nesting@e3cc, too-many-exit-points@7d6d, cyclomatic-complexity@886c, cognitive-complexity@96dc -- REVIEWED 2026-11-21 SLZ-S04: measured 311 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-11-29 FP-NOISE: 504 lines (+2 for the param-name-prefix verdict); SLZ-S04 deferral stands -- design-level, restructuring risks the checker behaviour
   var
     I        : Integer;
     NameNode : TTSNode;
@@ -1159,6 +1197,7 @@ var
       if (Length(ANaming.ParamPrefixes) > 0) or ANaming.ShortIdentifierCheck then
       begin
         ArgsNode:= N.ChildByField('args');
+        var SkipPfx: Boolean:= ParamNamesNotChosen(N, ArgsNode, NameNode, CurSectionSkipsMethodCase);
         if not ArgsNode.IsNull then
         begin
           for I:= 0 to ArgsNode.NamedChildCount - 1 do
@@ -1175,7 +1214,7 @@ var
               if Integer(NameId.StartByte) >= TypeStart then Continue;
               ArgName:= Trim(NodeStr(NameId));
               if SameText(ArgName, 'Self') then Continue;
-              ParamPrefixCheck(NameId, ArgName);
+              ParamPrefixCheck(NameId, ArgName, SkipPfx);
               EmitShortHungarian(NameId, ArgName);
             end;
           end;
@@ -1233,9 +1272,10 @@ var
           end;
         end;
         { param-name-prefix on the defProc args }
-        if (Length(ANaming.ParamPrefixes) > 0) or ANaming.ShortIdentifierCheck then  // dl:ok duplicate-code@a7a0 -- REVIEWED 2026-11-21 SLZ-S04: 175 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+        if (Length(ANaming.ParamPrefixes) > 0) or ANaming.ShortIdentifierCheck then
         begin
           ArgsNode:= HdrNode.ChildByField('args');
+          var SkipPfx: Boolean:= ParamNamesNotChosen(HdrNode, ArgsNode, NameNode, False);  // dl:ok duplicate-code@c512 -- REVIEWED 2026-11-29 FP-NOISE: the declProc / defProc param walks (153 tokens), same SLZ-S04 deferral as the marker it replaces
           if not ArgsNode.IsNull then
           begin
             for I:= 0 to ArgsNode.NamedChildCount - 1 do
@@ -1252,7 +1292,7 @@ var
                 if Integer(NameId.StartByte) >= TypeStart then Continue;
                 ArgName:= Trim(NodeStr(NameId));
                 if SameText(ArgName, 'Self') then Continue;
-                ParamPrefixCheck(NameId, ArgName);
+                ParamPrefixCheck(NameId, ArgName, SkipPfx);
                 EmitShortHungarian(NameId, ArgName);
               end;
             end;

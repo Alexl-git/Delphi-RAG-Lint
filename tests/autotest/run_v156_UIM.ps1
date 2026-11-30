@@ -12,7 +12,7 @@
 [CmdletBinding()]
 param([string]$Repo = '', [string]$OutDir = '', [switch]$SkipBuild, [string]$Engine = '')
 if (-not $Repo) { $Repo = (Resolve-Path "$PSScriptRoot\..\..").Path }
-if (-not $Engine) { $Engine = Join-Path $Repo 'third_party\dll-win64\drag-lint.exe' }
+if (-not $Engine) { $Engine = $(& "$PSScriptRoot\lib\DefaultEngineExe.ps1") }   # v160 TESTINFRA: this tree's build / deployed exe, else the git common dir's (worktree-safe); no hard-coded main path
 if (-not $OutDir) { $OutDir = Join-Path $env:TEMP "dl-uim-$PID" }
 $ErrorActionPreference = 'Stop'
 Write-Host '== UI-M field usage tests ==' -ForegroundColor Cyan
@@ -29,10 +29,6 @@ if (-not $SkipBuild) {
     Write-Host "UIM: FAIL -- the test runner did not build (log: $blog)" -ForegroundColor Red; exit 1 }
 }
 if (-not (Test-Path -LiteralPath $bin)) { Write-Host "UIM: FAIL -- test exe not found: $bin" -ForegroundColor Red; exit 1 }
-if (-not $Engine) {
-  $Engine = Join-Path $Repo 'third_party\dll-win64\drag-lint.exe'
-  if (-not (Test-Path -LiteralPath $Engine)) { $Engine = 'C:\Projects\Delphi-RAG-lint\third_party\dll-win64\drag-lint.exe' }
-}
 if (-not (Test-Path -LiteralPath $Engine)) { Write-Host "UIM: FAIL -- engine not found: $Engine" -ForegroundColor Red; exit 1 }
 $fixture = Join-Path $Repo 'tests\fixtures\v156\UIM'
 $fxDb = Join-Path $OutDir 'uim-fixture.sqlite'

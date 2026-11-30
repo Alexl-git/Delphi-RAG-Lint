@@ -1,0 +1,13 @@
+# v160 FP-NOISE (ORM3 1.59 sample, 11 of 30 false): parameter names the code does not choose.
+# Positive control: a private method's own parameter still fires at its declaration (line 11).
+param-name-prefix 11
+# IDE event handler in the implicit-first (published) section: the event type names Key / Shift.
+!param-name-prefix 9
+# override: the ancestor names Dest.
+!param-name-prefix 13
+# external import: the names mirror the C header.
+!param-name-prefix 16
+# Qualified implementation headers: the class-body declaration is the one finding (was reported twice).
+!param-name-prefix 20
+!param-name-prefix 24
+!param-name-prefix 28

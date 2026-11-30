@@ -5,7 +5,7 @@ a currency edit, a check box, ...) and the `Properties.*` lines configure it. Fr
 per column, beside the column's place, so the editor of a column survives the form and can be compared, backed up and
 written back.
 
-| DFM | `DL_GRID_COLUMNS` (schema 5) |
+| DFM | `DL_GRID_COLUMNS` (schema 6) |
 |---|---|
 | `PropertiesClassName = 'TcxComboBoxProperties'` | `PROPERTIES_CLASS_NAME` = `TcxComboBoxProperties` (no quotes) |
 | every `Properties.<name> = <value>` line of the column | `PROPERTIES`: the lines as the DFM has them |

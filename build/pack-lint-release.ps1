@@ -147,6 +147,11 @@ if ($swErr) { Write-Host "drag-lint-switch BUILD FAILED:"; $swErr | Select-Objec
 if ($LASTEXITCODE -ne 0) { Write-Host "PACK STOPPED: could not stage drag-lint-switch.exe into third_party\dll-win64"; exit 1 }
 Write-Host "drag-lint-switch: built Win64"
 
+# drag-lint-view.exe (v160 VIEWHOST): WebView2 chart viewer host; shipped with WebView2Loader.dll beside the engine.
+$vhOut = cmd /c ""$(Join-Path $repo 'build\build_view_host.bat')"" 2>&1
+if (($LASTEXITCODE -ne 0) -or ($vhOut | Select-String -Pattern '\bError\b|E2\d{3}|F2\d{3}|Fatal' -Quiet)) { Write-Host "drag-lint-view BUILD FAILED:"; $vhOut | Select-Object -Last 15; exit 1 }
+Write-Host "drag-lint-view: built Win64"
+
 # Field repository editor (1.52 TTD): dl-field-repo.exe (DevExpress cxGrid, the default)
 # and dl-field-repo-std.exe (TDBGrid fallback). Win64 only; gated like ConvRulesEditor.
 foreach ($frBat in '_build_field_repo_local.bat','_build_field_repo_std_local.bat') {
@@ -239,6 +244,9 @@ foreach ($plat in 'win64','win32') {
   if ($plat -eq 'win64') {
     Copy-Item (Join-Path $BinRoot "src\tools\convrules-editor\ConvRulesEditor.exe") $stg
     Copy-Item (Join-Path $BinRoot "third_party\dll-win64\drag-lint-switch.exe") $stg
+    Copy-Item (Join-Path $BinRoot "src\tools\view-host\Win64\Debug\drag-lint-view.exe") $stg
+    Copy-Item (Join-Path $repo "third_party\webview2\x64\WebView2Loader.dll") $stg
+    Copy-Item (Join-Path $repo "installer\licenses\WebView2-LICENSE.txt") $stg
     Copy-Item (Join-Path $BinRoot "src\tools\field-repo\dl-field-repo.exe") $stg
     Copy-Item (Join-Path $BinRoot "src\tools\field-repo\dl-field-repo-std.exe") $stg
     if (@(Add-VcRuntime -Stage $stg -Arch 'x64' -RedistDir $VcRedistX64).Count -gt 0) { Write-Host "  C runtime: the tools needed more DLLs, added" }
@@ -261,7 +269,7 @@ foreach ($plat in 'win64','win32') {
     try { $names = @($zf.Entries | ForEach-Object { $_.FullName.Replace('\','/') }) }
     finally { $zf.Dispose() }
     $root = "drag-lint-v$Version-$plat"
-    foreach ($need in 'drag-lint.exe','ConvRulesEditor.exe','drag-lint-switch.exe','sqlite3.dll','vcruntime140.dll','dl-field-repo.exe','dl-field-repo-std.exe') {
+    foreach ($need in 'drag-lint.exe','ConvRulesEditor.exe','drag-lint-switch.exe','drag-lint-view.exe','WebView2Loader.dll','sqlite3.dll','vcruntime140.dll','dl-field-repo.exe','dl-field-repo-std.exe') {
       if ($names -notcontains "$root/$need") {
         Write-Host "PACK FAILED: $z does not contain $root/$need" -ForegroundColor Red
         exit 1

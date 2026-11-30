@@ -1298,6 +1298,14 @@ $hbFlags = @($(if ($hbSpan -and $hbSpan.Success) { [regex]::Matches($hbSpan.Grou
 Check 'check 9: the happens-before verb''s own flag table was read' ($hbFlags.Count -ge 6) `
   "only $($hbFlags.Count) flag(s) read from HAPPENS_BEFORE_FLAG_NAMES in $hbSrcPath -- was the table renamed or moved?"
 foreach ($f in $hbFlags) { [void]$accepted.Add($f) }
+# `site` likewise, from SITE_FLAG_NAMES of DRagLint.CLI.Site (1.60 SITE); same control.
+$siteSrcPath = Join-Path $Repo 'src\cli\DRagLint.CLI.Site.pas'
+$siteSpan = $(if (Test-Path -LiteralPath $siteSrcPath) {
+  [regex]::Match([IO.File]::ReadAllText($siteSrcPath), "(?s)SITE_FLAG_NAMES\s*:\s*array\[TSiteFlag\]\s*of\s*string\s*=\s*\((.*?)\);") })
+$siteFlags = @($(if ($siteSpan -and $siteSpan.Success) { [regex]::Matches($siteSpan.Groups[1].Value, "'($FlagRx)'") | ForEach-Object { $_.Groups[1].Value } }))
+Check 'check 9: the site verb''s own flag table was read' ($siteFlags.Count -ge 5) `
+  "only $($siteFlags.Count) flag(s) read from SITE_FLAG_NAMES in $siteSrcPath -- was the table renamed or moved?"
+foreach ($f in $siteFlags) { [void]$accepted.Add($f) }
 
 $helpSet = Get-FlagSet $helpText $FlagRx
 
@@ -1308,6 +1316,41 @@ Check 'check 9: accepted-flag set is populated' ($accepted.Count -gt 100) `
   "only $($accepted.Count) accepted flag(s) parsed -- the chain scan is broken, not the CLI"
 Check 'check 9: --help flag set is populated' ($helpSet.Count -gt 100) `
   "only $($helpSet.Count) flag(s) in --help"
+
+# --- check 9b: CommandLineValue / CommandLineFlag flags of the `repo` verbs (v160 TESTINFRA, REV-159 D1) ---
+# The `repo` ORM verbs read their flags with CommandLineValue('--x', ..) inside the routine they dispatch to, not
+# through ParseArgs/TArgs, so the sets above never saw them: 1.59 added `--db` / `--library-db` to
+# gen-orm / update-orm / gen-dataservice with no --help text and every check passed. Get-CommandLineFlagVerbs
+# (lib\DocsSurfaceHarvest.ps1) derives verb -> flags from source (floor, not proof: only routines defined in the
+# dispatching unit, only dispatch lines that spell the verb); each must be on that verb's --help block.
+# RepoOrmVerb reads ALL its flags for all four ORM subs, so a flag a sub does not consume is exempt BY NAME below;
+# the exemption is two-way asserted (still read, still undocumented) so it cannot rot into a suppression list.
+$RepoVerbFlagExempt = [ordered]@{
+  'gen-orm'             = @('--client-dir', '--overwrite-edited', '--save-form', '--server-dir')   # update-orm / gen-dataservice only
+  'gen-dataservice'     = @('--code-dir', '--overwrite-edited')                                    # gen-orm / update-orm only
+  'upgrade-orm-headers' = @('--client-dir', '--db', '--library-db', '--overwrite-edited', '--save-form', '--server-dir')  # reads no index / regions
+}
+$repoSrcs = [ordered]@{}
+foreach ($rf in @(Get-ChildItem -LiteralPath (Join-Path $Repo 'src\cli') -Filter 'DRagLint.CLI.Repo*.pas' -File | Sort-Object Name)) { $repoSrcs[$rf.Name] = [IO.File]::ReadAllText($rf.FullName) }
+$rvf = Get-CommandLineFlagVerbs $repoSrcs
+Check 'check 9b: the repo ORM verbs'' CommandLineValue flags were derived' (($rvf.ContainsKey('gen-orm')) -and ($rvf['gen-orm'] -contains '--db') -and ($rvf['gen-orm'] -contains '--library-db') -and ($rvf.Count -ge 4)) `
+  "derived verbs: $(($rvf.Keys | Sort-Object) -join ', ') -- was RepoOrmVerb / DispatchRepo restructured?"
+$rvfMissing = @(Get-UndocumentedRepoVerbFlags $rvf $helpText $RepoVerbFlagExempt)
+Check 'check 9b: every flag a repo verb reads via CommandLineValue is on that verb''s --help block' ($rvfMissing.Count -eq 0) `
+  "undocumented (verb flag): $($rvfMissing -join '; ')"
+$rvfStale = @(foreach ($ev in $RepoVerbFlagExempt.Keys) { foreach ($ef in $RepoVerbFlagExempt[$ev]) {
+  $stillRead = $rvf.ContainsKey($ev) -and ($rvf[$ev] -contains $ef)
+  $stillUndoc = @(Get-UndocumentedRepoVerbFlags @{ $ev = @($ef) } $helpText).Count -eq 1
+  if (-not ($stillRead -and $stillUndoc)) { "$ev $ef" } } })
+Check 'check 9b: every exemption is still read and still undocumented' ($rvfStale.Count -eq 0) "stale exemption(s): $($rvfStale -join '; ')"
+# POSITIVE CONTROL: plant a flag read in RepoOrmVerb (in memory) -- the derivation must surface it for all four ORM
+# verbs and the comparison must name it as undocumented. A check that cannot go red here is vacuous.
+$planted = [ordered]@{}; foreach ($k in $repoSrcs.Keys) { $planted[$k] = $repoSrcs[$k] }
+$planted['DRagLint.CLI.Repo.pas'] = $repoSrcs['DRagLint.CLI.Repo.pas'].Replace("Opt.Tables:= CommandLineValue('--table', '');", "Opt.Tables:= CommandLineValue('--table', ''); Opt.Zz:= CommandLineValue('--zz-planted-flag', '');")
+$plantedMissing = @(Get-UndocumentedRepoVerbFlags (Get-CommandLineFlagVerbs $planted) $helpText $RepoVerbFlagExempt)
+Check 'check 9b CONTROL: a planted CommandLineValue(''--zz-planted-flag'') is reported undocumented for gen-orm' `
+  (($plantedMissing -contains 'gen-orm --zz-planted-flag') -and ($plantedMissing.Count -eq $rvfMissing.Count + 4)) `
+  "planted run reported: $($plantedMissing -join '; ') (the plant did not apply, or the check is blind to it)"
 
 # --- F0: the exe is a BUILT ARTIFACT; source and exe must agree --------------
 # third_party\dll-win64\drag-lint.exe is not tracked, so this check compares a
@@ -1347,7 +1390,7 @@ $CrossCuttingFlags = [ordered]@{
   '--help'            = 'every verb; the banner says so once'
   '--output-encoding' = 'every verb; documented in the global section of --help (entry output-encoding)'
 }
-$selfParsing = [ordered]@{ 'ask' = $askFlags; 'protocol' = $protoFlags; 'mcp-config' = $mcpCfgFlags; 'syntax-count' = $scFlags; 'uses-recover' = $urFlags; 'metrics' = $metFlags; 'sbom' = $sbFlags; 'happens-before' = $hbFlags }
+$selfParsing = [ordered]@{ 'ask' = $askFlags; 'protocol' = $protoFlags; 'mcp-config' = $mcpCfgFlags; 'syntax-count' = $scFlags; 'uses-recover' = $urFlags; 'metrics' = $metFlags; 'sbom' = $sbFlags; 'happens-before' = $hbFlags; 'site' = $siteFlags }
 $f1v = New-Object System.Collections.Generic.List[string]
 # An alias is listed once, in the generated "Flag aliases:" section (docs\CLI-FLAG-ALIASES.md rule 3), so a verb table may carry it without its own help line.
 $f1vAliases = @((Get-Content -LiteralPath (Join-Path $Repo 'features\flag-aliases.json') -Raw | ConvertFrom-Json | ForEach-Object { $_ }).aliases | ForEach-Object { @($_.aliases) })

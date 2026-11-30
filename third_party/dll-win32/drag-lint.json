@@ -131,7 +131,8 @@
       {
         "name": "DragLint-Cli",
         "include": [
-          "C:\\Projects\\Delphi-RAG-lint\\src\\cli\\drag-lint.dproj"
+          "C:\\Projects\\Delphi-RAG-lint\\src\\cli\\drag-lint.dproj",
+          "C:\\Projects\\Delphi-RAG-lint\\tests\\charts\\ChartsTests.dpr"
         ],
         "useIgnoreFiles": true,
         "sqlOnlyMS": true

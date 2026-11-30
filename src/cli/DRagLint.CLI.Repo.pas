@@ -11,7 +11,7 @@ interface
 
 /// <summary>Runs `drag-lint repo &lt;sub-verb&gt; ...`: init, info, import-fb, seed-fb,
 /// refresh-schema, backup, restore, gen-memtable, gen-param-array, gen-orm, update-orm, gen-dataservice,
-/// migrate, check (the last two: DRagLint.CLI.RepoModel, 1.53), paths (DRagLint.CLI.RepoPaths, 1.55), gen-const, check-const (DRagLint.CLI.RepoConstGen), alter-table (DRagLint.CLI.RepoAlter, 1.54) (PLAN D11;
+/// migrate, check (the last two: DRagLint.CLI.RepoModel, 1.53), paths (DRagLint.CLI.RepoPaths, 1.55), gen-const, check-const (DRagLint.CLI.RepoConstGen), alter-table (DRagLint.CLI.RepoAlter, 1.54), read-grid / write-grid (DRagLint.CLI.RepoGridRead / RepoGridWrite, 1.60) (PLAN D11;
 /// gen-param-array is DRagLint.CLI.RepoParamArray and needs no repository; the generator verbs take
 /// --code-dir / --server-dir / --client-dir / --table, print a dry-run diff and write only with --apply,
 /// --no-backup skips the .BCKn copy).</summary>
@@ -82,6 +82,8 @@ uses
   DRagLint.CLI.RepoBackup,
   DRagLint.CLI.RepoWiki, // dl:unit DRagLint.CLI.RepoWiki accepted -- repo_wiki_subs is the sub-verb list of that verb; the dispatcher routes exactly those names
   DRagLint.CLI.RepoGridCopy, // dl:unit DRagLint.CLI.RepoGridCopy accepted -- repo_gridcopy_subs is the sub-verb list of that verb; the dispatcher routes exactly those names
+  DRagLint.CLI.RepoGridRead, { v160 FRAME: read-grid (lane FR-READ) }  // dl:ok uses-global-census@95a0 -- REVIEWED v160 INT: the repo dispatcher needs only the verb entry point of this unit
+  DRagLint.CLI.RepoGridWrite, { v160 FRAME: write-grid (lane FR-WRITE) }  // dl:ok uses-global-census@f4dd -- REVIEWED v160 INT: the repo dispatcher needs only the verb entry point of this unit
   DRagLint.CLI.RepoFieldUsage { v156 FUSAGE } // dl:unit DRagLint.CLI.RepoFieldUsage accepted -- repo_fieldusage_subs is the sub-verb list of that verb; the dispatcher routes exactly those names
   ;
 
@@ -101,7 +103,7 @@ const
   SAVE_FORM_CURRENT = 1;
   SUB_VERBS   = 'init, info, import-fb, seed-fb, refresh-schema, backup, restore, gen-memtable, gen-param-array, gen-orm, update-orm, gen-dataservice, upgrade-orm-headers, migrate, check, paths, gen-const, check-const, read-dfm, alter-table'
     + REPO_DFMWRITE_SUBS + REPO_HANDLERS_SUBS + REPO_FIB_SUBS // 1.54 scaffolds: '' until their lane names a sub-verb
-    + REPO_WIKI_SUBS + REPO_GRIDCOPY_SUBS
+    + REPO_WIKI_SUBS + REPO_GRIDCOPY_SUBS + REPO_GRIDREAD_SUBS + REPO_GRIDWRITE_SUBS
     + REPO_FIELDUSAGE_SUBS; { v156 FUSAGE: field-usage } // 1.56 scaffolds (WIKIGEN gen-wiki, GCP-C grid copy): '' until their lane names a sub-verb
 
 function CommandLineFlag(const pFlag: string): Boolean;
@@ -391,7 +393,9 @@ end;
 { v159 ORMGEN2 S6 (owner Q158-ORM-4): symbol -> declaring unit from the index DBs the generator verbs are given
   (--db = the project, --library-db = the platform library; the project answers first). A symbol counts when it is
   declared at unit level (qualified name = unit + name) outside an implementation section; two or more declaring
-  units = '' (the generator's own table decides). nil when no DB is given or none opens. }
+  units = '' (the generator's own table decides). nil when no DB is given or none opens.
+  v160 ORMGEN3 item 9: the rows are weighed by OrmPickUnit -- a unit-level declaration beats an unscoped enum value,
+  a compiler intrinsic (Integer) is System, never a library enum value of that name. }
 function IndexUnitResolver: TOrmUnitResolver;
 var
   Stores: TArray<ISymbolStore>;
@@ -410,27 +414,28 @@ begin
     Exit;
   Result:= function(const pSymbol: string): string
     var
-      Units: TArray<string>;
+      Hits: TArray<TOrmSymbolHit>;
     begin
       Result:= '';
       for var St: ISymbolStore in Stores do
       begin
-        Units:= nil;
+        Hits:= nil;
         for var S: TSymbol in St.FindSymbolsByExactName(pSymbol) do
         begin
-          var UnitName: string:= ChangeFileExt(ExtractFileName(St.GetFilePath(S.FileId)), '');
+          var H: TOrmSymbolHit:= Default(TOrmSymbolHit);
+          H.UnitName:= ChangeFileExt(ExtractFileName(St.GetFilePath(S.FileId)), '');
           { unit level, or the value of an unscoped enumeration (visible unqualified: Unit.TEnum.Value) }
-          var AtUnitLevel: Boolean:= SameText(S.QualifiedName, UnitName + '.' + S.Name);
-          var UnscopedEnumValue: Boolean:= (S.Kind = skEnumValue) and
-            TRegEx.IsMatch(S.QualifiedName, '(?i)^' + TRegEx.Escape(UnitName) + '\.\w+\.' + TRegEx.Escape(S.Name) + '$') and
+          H.AtUnitLevel:= SameText(S.QualifiedName, H.UnitName + '.' + S.Name);
+          H.UnscopedEnumValue:= (S.Kind = skEnumValue) and
+            TRegEx.IsMatch(S.QualifiedName, '(?i)^' + TRegEx.Escape(H.UnitName) + '\.\w+\.' + TRegEx.Escape(S.Name) + '$') and
             not St.GetSymbolById(S.ParentId).Directives.Contains('scopedenums');
-          if (UnitName <> '') and (AtUnitLevel or UnscopedEnumValue) and
-            not SameText(S.Section, 'implementation') and not MatchText(UnitName, Units) then
-            Units:= Units + [UnitName];
+          H.InImplementation:= SameText(S.Section, 'implementation');
+          Hits:= Hits + [H];
         end;
-        if Length(Units) > 0 then
-          Exit(if Length(Units) = 1 then Units[0] else '');
+        if OrmPickUnit(pSymbol, Hits, Result) then
+          Exit;
       end;
+      Result:= '';
     end;
 end;
 
@@ -499,6 +504,8 @@ begin
   if IsRepoHandlersSub(pSub) then Exit(RunRepoHandlersVerb(pSub, Path, pJson)); // 1.54 TT-HANDLERS
   if IsRepoWikiSub(pSub) then Exit(RunRepoWikiVerb(pSub, Path, pJson)); // 1.56 WIKIGEN
   if IsRepoGridCopySub(pSub) then Exit(RunRepoGridCopyVerb(pSub, Path, pJson)); // 1.56 GCP-C
+  if IsRepoGridReadSub(pSub) then Exit(RunRepoGridReadVerb(pSub, Path, pJson)); // v160 FR-READ
+  if IsRepoGridWriteSub(pSub) then Exit(RunRepoGridWriteVerb(pSub, Path, pJson)); // v160 FR-WRITE
   { v156 BK-Z : --format sql|zip; text stays the default and goes through the case below }
   if SameText(pSub, 'backup') and IsRepoFormatBackup then Exit(RunRepoFormatBackup(Path, pOutFile));
   if SameText(pSub, 'restore') and IsRepoFormatBackup then Exit(RunRepoFormatRestore(Path, pInFile, pReplace));
@@ -514,10 +521,16 @@ begin
 end;
 
 { 1.54: the lanes whose units carry their own sub-verbs (TT-DFMREAD, TT-DFMWRITE, TT-HANDLERS); 1.56: WIKIGEN, GCP-C. }
+{ 1.56 GCP-C copy-grid, 1.60 FR-READ read-grid / FR-WRITE write-grid. }
+function IsGridLaneSub(const pSub: string): Boolean;
+begin
+  Result:= IsRepoGridCopySub(pSub) or IsRepoGridReadSub(pSub) or IsRepoGridWriteSub(pSub);
+end;
+
 function IsLaneSub(const pSub: string): Boolean;
 begin
   Result:= IsRepoDfmSub(pSub) or IsRepoDfmWriteSub(pSub) or IsRepoHandlersSub(pSub)
-    or IsRepoWikiSub(pSub) or IsRepoGridCopySub(pSub);
+    or IsRepoWikiSub(pSub) or IsGridLaneSub(pSub);
 end;
 
 function IsImplementedSub(const pSub: string): Boolean;

@@ -203,5 +203,7 @@ try {
   }
   if (Test-Path $work) { Write-Host "  note: work folder left: $work" }
 }
+# v160 RACE: the leak is a FAIL, not a note (pre-024a1b305 cleanup: 4 of 4 runs, 2 in parallel, left udf-* behind)
+Check 'Z: the work folder is gone after the run (no TEMP leak)' (-not (Test-Path $work)) $work
 if ($script:Failed) { Write-Host 'FAIL run_v158_viewer_driver' -ForegroundColor Red; exit 1 }
 Write-Host 'PASS run_v158_viewer_driver' -ForegroundColor Green

@@ -7,6 +7,9 @@ unit DRagLint.FieldRepo.DfmReadPlan;  // dl:ok unit-too-large@0940 -- REVIEWED 2
   table comes from UpdateOptions.UpdateTableName, TableName or a SELECT over one table; otherwise the dataset is
   reported unresolved and gives no change. Two datasets that disagree give one unchecked change per alternative.
   Only what the DFM states makes a change; a read never deletes a field.
+  Grid-column rows (1.60): a stored row whose VIEW_CLASS is TDBGrid belongs to read-grid and is never deleted here; a stored
+  row with a VIEW_CLASS set whose column reads TABLE_NAME and FIELD_NAME both empty keeps its stored cells; every other
+  binding change updates TABLE_NAME and FIELD_NAME together.
 
   EVCOLS (rulings 2026-11-23): the TField events and the column events of a DBTable view become event columns of the
   field row (R2); the columns of every table / banded view become DL_GRID_COLUMNS rows (R6), where a column that is gone
@@ -315,7 +318,8 @@ uses
   DRagLint.FieldRepo.DfmReadLinks,
   DRagLint.FieldRepo.DfmReadInherit,
   DRagLint.FieldRepo.RelationRepo,
-  DRagLint.FieldRepo.CrossTable;
+  DRagLint.FieldRepo.CrossTable,
+  DRagLint.FieldRepo.GridModel;
 
 const
   KIND_INHERITED = 'inherited'; // TDfmrDataset.ObjKind of a dataset the ancestor DFM declares
@@ -398,6 +402,7 @@ type
     FormName: string;
     ViewName: string;
     ColumnName: string;
+    Owned: Boolean; // a STORED row only: its VIEW_CLASS is set, i.e. read-grid wrote it
     Values: TArray<TDfmrPair>; // TABLE_NAME, FIELD_NAME, COLUMN_INDEX, then in a schema-5 repository PROPERTIES_CLASS_NAME, PROPERTIES; '' = NULL
     function Key: string;
     function Text: string;
@@ -2293,6 +2298,7 @@ var
   VOld: TGridRow;
   VI, VChange: Integer;
   VBlock: string;
+  VKeepEmpty: Boolean;
 begin
   VBlock := GridRowBlock(pRow);
   if not pOld.TryGetValue(pRow.Key, VOld) then
@@ -2303,8 +2309,11 @@ begin
     Exit;
   end;
   pOld.Remove(pRow.Key);
+  { A read-grid row (stored VIEW_CLASS set) whose column reads BOTH TABLE_NAME and FIELD_NAME empty keeps the cells read-grid stored,
+    they order new columns. Any other read changes TABLE_NAME and FIELD_NAME together, never one beside the old other. }
+  VKeepEmpty := VOld.Owned and (pRow.Values[0].Value = '') and (pRow.Values[1].Value = '');
   for VI := 0 to High(pRow.Values) do
-    if pRow.Values[VI].Value <> VOld.Values[VI].Value then
+    if (pRow.Values[VI].Value <> VOld.Values[VI].Value) and not (VKeepEmpty and (VI <= 1)) then
     begin
       VChange := AddGridChange(fcoUpdate, VOld, pRow.Values[VI].Name, VOld.Values[VI].Value, pRow.Values[VI].Value);
       FChanges.List[VChange].Blocked := VBlock;
@@ -2318,14 +2327,18 @@ var
   VQuery: TFDQuery;
   VForm, VView, VColumn, VTable, VField, VIndex, VClass, VProps: TField;
   VOld: TDictionary<string, TGridRow>;
+  VNotMine: TDictionary<string, Boolean>;
   VOrder: TArray<TGridRow>;
   VRow: TGridRow;
+  VViewClass: TField;
 begin
   VOld := TDictionary<string, TGridRow>.Create;
+  VNotMine := TDictionary<string, Boolean>.Create;
   VQuery := TFDQuery.Create(nil);
   try
     VQuery.Connection := FRepo;
     VQuery.Open(SQL_GRID_FORM, [pForm]);
+    VViewClass := VQuery.FindField(REPO_COL_VIEW_CLASS);
     VForm := VQuery.FieldByName(COL_FORM);
     VView := VQuery.FieldByName(COL_VIEW);
     VColumn := VQuery.FieldByName(COL_COLUMN);
@@ -2340,11 +2353,15 @@ begin
       VRow.FormName := VForm.AsString;
       VRow.ViewName := VView.AsString;
       VRow.ColumnName := VColumn.AsString;
+      VRow.Owned := (VViewClass <> nil) and (VViewClass.AsString <> '');
       VRow.Values := [MakePair(COL_TABLE, VTable.AsString), MakePair(COL_FIELD, VField.AsString), MakePair(COL_INDEX, VIndex.AsString)];
       if FEditors then
         VRow.Values := VRow.Values + [MakePair(REPO_COL_PROPERTIES_CLASS_NAME, VClass.AsString),
           MakePair(REPO_COL_PROPERTIES, VProps.AsString)];
       VOld.AddOrSetValue(VRow.Key, VRow);
+      { read-dfm reads the columns of table and banded cx views only: a stored TDBGrid row belongs to read-grid, never a delete here. }
+      if (VViewClass <> nil) and SameText(VViewClass.AsString, FrViewClassName(fgvDBGrid)) then
+        VNotMine.AddOrSetValue(VRow.Key, True);
       VOrder := VOrder + [VRow];
       VQuery.Next;
     end;
@@ -2353,10 +2370,11 @@ begin
         PlanGridRow(VRow, VOld);
     if pDeletes then
       for VRow in VOrder do
-        if VOld.ContainsKey(VRow.Key) then
+        if VOld.ContainsKey(VRow.Key) and not VNotMine.ContainsKey(VRow.Key) then
           AddGridChange(fcoDelete, VRow, '', VRow.Text, '');
   finally
     VQuery.Free;
+    VNotMine.Free;
     VOld.Free;
   end;
 end;

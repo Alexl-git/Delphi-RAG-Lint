@@ -216,7 +216,7 @@ repository keeps only the `Database` value (`source_database`).
 
 ## Field kinds, schema versions and `repo migrate` / `repo check` (1.53, 1.54, 1.55)
 
-A repository created by 1.56 is **schema 5**; a 1.55 file (schema 4) still opens, as does a 1.52 file (schema 1), a 1.53 file (schema 2) and a 1.54 file (schema 3) still open
+A repository created by 1.60 is **schema 6** (grid column caption, width, event names and view class, unbound column entries); a 1.56 file (schema 5) and a 1.55 file (schema 4) still open, as does a 1.52 file (schema 1), a 1.53 file (schema 2) and a 1.54 file (schema 3) still open
 and are handled as their own schema until you run `repo migrate`. Nothing is dropped or renamed.
 
 | Schema | Adds |
@@ -276,8 +276,8 @@ drag-lint repo migrate (--repo <file> | --project <project file>) [--apply]
 Without `--apply` it prints the plan and changes no byte: `v4 -> v5: add DL_FIELDS_INFO.NOTES, DERIVED_KIND, add DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME, PROPERTIES, ALIGNMENT -2 to NULL in N rows, user_version 5` (one `add` per table that gets columns; `create ...` only when a table is new; from schema 3 also `create DL_RELATIONS, DL_RELATION_COLUMNS, DL_FIELD_INPUTS`); from schema 2 also `add DL_FIELDS_INFO.ONGETTEXT_BODY, ...`, `DL_GRID_COLUMNS`,
 `move N Field events into columns`; from schema 1 also the columns and tables of schema 2 and `FIELD_KIND 2 for N ISCALCULATED
 rows` (kind NULL or 1). With `--apply` it first writes
-`<repo>.before-migrate-<yyyymmdd-hhnnss>.txt` (the text backup in the old schema), then runs one transaction. A schema-5
-file prints `already at schema 5` (exit 0). A `Field` event whose field has no row, or that has no column, stays where it is.
+`<repo>.before-migrate-<yyyymmdd-hhnnss>.txt` (the text backup in the old schema), then runs one transaction. A schema-6
+file prints `already at schema 6` (exit 0). A `Field` event whose field has no row, or that has no column, stays where it is.
 
 ### `repo check`
 
@@ -358,11 +358,11 @@ more than one path (a two-column key is one edge). `--json` prints one object: `
 
 ### Text backup versions
 
-A schema-5 repository writes `#DLREPO 5`; a schema-4 file still writes `#DLREPO 4` (`DL_FIELD_INPUTS` last); a schema-3 file writes `#DLREPO 3`, a schema-2 file `#DLREPO 2` and a schema-1 file
+A schema-6 repository writes `#DLREPO 6`; a schema-5 file still writes `#DLREPO 5`; a schema-4 file still writes `#DLREPO 4` (`DL_FIELD_INPUTS` last); a schema-3 file writes `#DLREPO 3`, a schema-2 file `#DLREPO 2` and a schema-1 file
 `#DLREPO 1`, byte for byte as before. Restoring an older backup into a newer repository is accepted (new tables empty, new
 columns NULL); its rows get the row changes up to the TARGET file's schema of `repo migrate` (FIELD_KIND 2, `ALIGNMENT` -2 to NULL,
 `Field` events into the event columns) in the same transaction, so the result is the migrated file; restoring a newer backup into an older file is refused with exit 2 ("migrate first"); restoring into a missing file creates
-the file at the backup's own version. A `#DLREPO 4` backup restores into a schema-5 file (the four new cells NULL); `#DLREPO 5` into a schema-4 file is refused.
+the file at the backup's own version. A `#DLREPO 4` backup restores into a schema-6 file (the new cells NULL); `#DLREPO 6` into an older file is refused.
 
 ### Lint exceptions
 

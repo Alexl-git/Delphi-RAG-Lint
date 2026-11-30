@@ -191,15 +191,15 @@ function FreeCandidates(const AStore: ISymbolStore; const ATarget: TNamingTarget
 /// by run_autofix_apply_accounting.ps1 and the naming autofix suites.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Refactor.MultiProjectRename.CandidateWhy (DRagLint.Refactor.MultiProjectRename.pas), DRagLint.Refactor.MultiProjectRename.PlanLocal (DRagLint.Refactor.MultiProjectRename.pas), DRagLint.Refactor.NamingFix.BuildNamingFixEdits (DRagLint.Refactor.NamingFix.pas)</para>
-/// <para>Calls: Copy, Default, DRagLint.Refactor.NamingFix.BuildTargetEdits.EmitRenameEdits, DRagLint.Refactor.NamingFix.BuildTargetEdits.LinesFor, DRagLint.Refactor.NamingFix.FindingLine, DRagLint.Refactor.Rename.TRenameRefactoring.Build, DRagLint.Refactor.Rename.TRenameRefactoring.BuildLocal, DRagLint.Refactor.RenameProof.ProveLocalRename, DRagLint.Refactor.RenameProof.ProveRename, DRagLint.Refactor.RenameProof.RefusalLine, Format, SameText, SpanHoldsIdent</para>
+/// <para>Calls: Copy, Default, DRagLint.Refactor.NamingFix.BuildTargetEdits.EmitRenameEdits, DRagLint.Refactor.NamingFix.BuildTargetEdits.LinesFor, DRagLint.Refactor.NamingFix.FindingLine, DRagLint.Refactor.NamingFix.LocalFieldPrefixReason, DRagLint.Refactor.NamingFix.ParamContractReason, DRagLint.Refactor.NamingFix.ParamImplHeaderPos, DRagLint.Refactor.Rename.TRenameRefactoring.Build, DRagLint.Refactor.Rename.TRenameRefactoring.BuildLocal (+7 more)</para>
 /// <para>Returns: nil; Edits.ToArray</para>
-/// <para>Complexity: 21 (cyclomatic, outer body), 199 lines (full implementation)</para>
+/// <para>Complexity: 27 (cyclomatic, outer body), 227 lines (full implementation)</para>
 /// <para>Mutates: ASkipped (out), ARefusal (out)</para>
 /// <seealso cref="DRagLint.Refactor.NamingFix.BuildTargetEdits.EmitRenameEdits"/>
 /// <seealso cref="DRagLint.Refactor.NamingFix.BuildTargetEdits.LinesFor"/>
 /// <seealso cref="DRagLint.Refactor.NamingFix.FindingLine"/>
-/// <seealso cref="DRagLint.Refactor.Rename.TRenameRefactoring.Build"/>
-/// <seealso cref="DRagLint.Refactor.Rename.TRenameRefactoring.BuildLocal"/>
+/// <seealso cref="DRagLint.Refactor.NamingFix.LocalFieldPrefixReason"/>
+/// <seealso cref="DRagLint.Refactor.NamingFix.ParamContractReason"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function BuildTargetEdits(const AStore: ISymbolStore; const ALibraries: TArray<ISymbolStore>; const ATarget: TNamingTarget;
@@ -1239,6 +1239,100 @@ begin
   end;
 end;
 
+{ 1.60 REVFIX: param-name-prefix reports only the class-body declaration of a method (FP-NOISE skips the
+  qualified implementation header), but BuildLocal needs the implementation header's parameter to bind the
+  body uses. Maps the declaration's parameter AName (ALine, ACol) to the same-named parameter of the
+  TOwner.Meth implementation header in the SAME file; False = not a class-body declaration, or no
+  implementation header here (the caller then renames from the finding's own position). }
+function ParamImplHeaderPos(const AFile: string; ALine, ACol: Integer; const AName: string; out AImplLine, AImplCol: Integer): Boolean;
+var
+  PF : TParsedFile;
+  Src: TBytes;
+
+  function NStr(const pNode: TTSNode): string;  // dl:ok duplicate-code@43cc -- REVIEWED 2026-11-30 REVFIX: the node-text helper is a nested function of each routine (ParamContractReason, ParamImplHeaderPos); sharing needs the per-call Src bytes lifted to a record, outside this fix
+  begin
+    Result:= '';
+    if pNode.IsNull then Exit;
+    var S: Integer:= Integer(pNode.StartByte);
+    var L: Integer:= Integer(pNode.EndByte) - S;
+    if (L > 0) and (S >= 0) and (S + L <= Length(Src)) then Result:= Trim(TEncoding.UTF8.GetString(Src, S, L));
+  end;
+
+  function FindAt(const pNode: TTSNode; var ABest: TTSNode): Boolean;
+  begin
+    Result:= False;
+    if pNode.IsNull or (Integer(pNode.StartPoint.Row) + 1 > ALine) then Exit;
+    if (pNode.NodeType = 'identifier') and (Integer(pNode.StartPoint.Row) + 1 = ALine)
+      and (Integer(pNode.StartPoint.Column) + 1 = ACol) and SameText(NStr(pNode), AName) then
+    begin
+      ABest:= pNode;
+      Exit(True);
+    end;
+    for var I:= 0 to pNode.NamedChildCount - 1 do
+      if FindAt(pNode.NamedChild(I), ABest) then Exit(True);
+  end;
+
+  function FindParamIn(const pNode, pName: TTSNode; var ABest: TTSNode): Boolean;
+  begin
+    Result:= False;
+    if pNode.IsNull then Exit;
+    if (pNode.NodeType = 'identifier') and (pNode.StartByte <> pName.StartByte) and SameText(NStr(pNode), AName) then
+    begin
+      ABest:= pNode;
+      Exit(True);
+    end;
+    for var I:= 0 to pNode.NamedChildCount - 1 do
+      if FindParamIn(pNode.NamedChild(I), pName, ABest) then Exit(True);
+  end;
+
+  function ImplFor(const pNode: TTSNode; const AOwner, AMeth: string; var ABest: TTSNode): Boolean;
+  begin
+    Result:= False;
+    if pNode.IsNull then Exit;
+    if pNode.NodeType = 'defProc' then
+    begin
+      var Hdr: TTSNode:= pNode.ChildByField('header');
+      var HName: TTSNode:= Hdr.ChildByField('name');
+      var QName: string:= NStr(HName);
+      var Dot: Integer:= LastDelimiter('.', QName);
+      if (Dot > 0) and SameText(Copy(QName, Dot + 1, MaxInt), AMeth) and SameText(Copy(QName, 1, Dot - 1), AOwner)
+        and FindParamIn(Hdr, HName, ABest) then Exit(True);
+      Exit;
+    end;
+    for var I:= 0 to pNode.NamedChildCount - 1 do
+      if ImplFor(pNode.NamedChild(I), AOwner, AMeth, ABest) then Exit(True);
+  end;
+
+var
+  Id, Routine, Impl, Cls: TTSNode;
+begin
+  Result:= False;
+  AImplLine:= ALine;
+  AImplCol:= ACol;
+  PF:= TAstParseCache.Get(AFile);
+  if PF.Tree <> nil then
+  begin
+    Src:= PF.Src;
+    Id:= Default(TTSNode);
+    FindAt(PF.Tree.RootNode, Id);
+    Routine:= if Id.IsNull then Id else Id.Parent;
+    while (not Routine.IsNull) and (Routine.NodeType <> 'declProc') and (Routine.NodeType <> 'defProc') do
+      Routine:= Routine.Parent;
+    { a class-body declaration only: not an implementation header (a defProc's header is itself a declProc) }
+    if (not Routine.IsNull) and (Routine.NodeType = 'declProc') and (Routine.Parent.NodeType <> 'defProc') then
+    begin
+      Cls:= Routine.Parent;
+      while (not Cls.IsNull) and (Cls.NodeType <> 'declType') do Cls:= Cls.Parent;
+      Impl:= Default(TTSNode);
+      if (not Cls.IsNull) and ImplFor(PF.Tree.RootNode, NStr(Cls.ChildByField('name')), NStr(Routine.ChildByField('name')), Impl) then
+      begin
+        AImplLine:= Integer(Impl.StartPoint.Row) + 1;
+        AImplCol := Integer(Impl.StartPoint.Column) + 1;
+        Result:= True;
+      end;
+    end;
+  end;
+end;
 function BuildTargetEdits(const AStore: ISymbolStore; const ALibraries: TArray<ISymbolStore>; const ATarget: TNamingTarget;
   const ANewName: string; out ASkipped: Integer; out ARefusal: string): TArray<TTextEdit>;
 var
@@ -1359,6 +1453,10 @@ var
 
 var
   F         : TLintFinding;
+  RenLine   : Integer; { where BuildLocal binds: the finding, or its implementation header's parameter }
+  RenCol    : Integer;
+  ProveCol  : Integer;
+  Redirected: Boolean;
   FindLn    : string;
   FindCol   : Integer; { the finding's start as a CHARACTER column of the decoded line (1.52 COLS) }
   FindEndCol: Integer;
@@ -1393,12 +1491,16 @@ begin
     applier count characters. BuildLocal (tree-based) keeps the byte column. }
   if not FindingLine(F.FilePath, F.StartLine, F.StartCol, FindLn, FindCol) then FindCol:= F.StartCol;
   FindEndCol:= FindCol + (F.EndCol - F.StartCol);
+  RenLine:= F.StartLine;
+  RenCol := F.StartCol;
+  Redirected:= SameText(F.RuleId, 'param-name-prefix') and ParamImplHeaderPos(F.FilePath, F.StartLine, F.StartCol, ATarget.OldName, RenLine, RenCol);
+  ProveCol:= if Redirected then RenCol else FindCol;
 
   Edits:= TList<TTextEdit>.Create;
   Cache:= TDictionary<string, TStringList>.Create;
   try
     if ATarget.Scope = nsLocal then
-      EmitRenameEdits(TRenameRefactoring.BuildLocal(F.FilePath, F.StartLine, F.StartCol, ANewName),
+      EmitRenameEdits(TRenameRefactoring.BuildLocal(F.FilePath, RenLine, RenCol, ANewName),
         F.StartLine, FindCol, FindEndCol, ATarget.OldName)
     else if SameText(F.RuleId, 'property-accessor-name') then
     begin
@@ -1442,7 +1544,7 @@ begin
       proof or not at all: the proof's columns are the identifier tokens', so no finding span overrides them. }
     if (ASkipped = 0) and (Edits.Count > 0) and not SameText(ATarget.OldName, ANewName) then
     begin
-      var Proof: TRenameProof:= if ATarget.Scope = nsLocal then ProveLocalRename(AStore, F.FilePath, F.StartLine, FindCol, ANewName)
+      var Proof: TRenameProof:= if ATarget.Scope = nsLocal then ProveLocalRename(AStore, F.FilePath, RenLine, ProveCol, ANewName)
                                 else ProveRename(AStore, ALibraries, ATarget.QName, ANewName);
       Edits.Clear;
       if Length(Proof.Refusals) > 0 then

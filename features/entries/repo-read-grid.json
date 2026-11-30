@@ -1,0 +1,77 @@
+{
+  "id": "repo-read-grid",
+  "title": "Read grid columns into the field repository",
+  "group": "maintenance",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "1.60.0-alpha",
+  "summary": "Read the columns of every TcxGridDBTableView and TDBGrid of a form, and its unbound columns, into the field repository",
+  "intro": "Read this when the grids of a form should be remembered by the field repository. `drag-lint repo read-grid --dfm <form.dfm> --repo <file>` reads every TcxGridDBTableView and TDBGrid of the form (or one with --from) and prints the change set that stores their columns in DL_GRID_COLUMNS: caption, field, width, editor class, Properties lines and column event names. A column with no field, or a field the dataset lacks, becomes an unbound graphic or text entry of the table. --apply or --select writes the changes after a backup.",
+  "wikiPage": "repo-read-grid",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "repo",
+      "sub": "read-grid",
+      "usage": "drag-lint repo read-grid --dfm <file.dfm> [--unit <file.pas>] [--from <view>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]",
+      "flags": [
+        {
+          "name": "--dfm",
+          "arg": "<file.dfm>"
+        },
+        {
+          "name": "--unit",
+          "arg": "<file.pas>"
+        },
+        {
+          "name": "--from",
+          "arg": "<view>"
+        },
+        {
+          "name": "--repo",
+          "arg": "<file>"
+        },
+        {
+          "name": "--project",
+          "arg": "<project file>"
+        },
+        {
+          "name": "--apply"
+        },
+        {
+          "name": "--select",
+          "arg": "<id file>"
+        },
+        {
+          "name": "--dry-run"
+        },
+        {
+          "name": "--json"
+        }
+      ],
+      "helpOrder": 117,
+      "help": ["  drag-lint repo read-grid      --dfm <file.dfm> [--unit <file.pas>] [--from <view>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]   (reads the columns of every TcxGridDBTableView and TDBGrid of the form, or with --from ONE view or grid, into the field repository: DL_GRID_COLUMNS caption, field, width, editor class + Properties lines, event names; a column with no field or a field its dataset lacks becomes a graphic (OnCustomDrawCell) or text unbound entry of the table; banded / layout views are 1.61; a stored column the view lost is an unchecked delete; no --apply = dry run; the repository gets a backup before the first write; a --select file needs the # plan line of its dry run; needs repository schema 6 (repo migrate --apply); exit 1 form / view / write failure, 2 usage or bad --select file)"]
+    }
+  ],
+  "audience": "both",
+  "questions": [
+    {
+      "ask": "How do I store the grid columns of my form in the field repository?",
+      "command": "drag-lint repo read-grid --dfm <form.dfm> --repo <file> --apply"
+    },
+    {
+      "ask": "How do I read just one grid view of a form?",
+      "command": "drag-lint repo read-grid --dfm <form.dfm> --from <view> --repo <file>"
+    },
+    {
+      "ask": "Where do my unbound (picture / computed text) grid columns go?",
+      "command": "drag-lint repo read-grid --dfm <form.dfm> --repo <file> --json"
+    }
+  ],
+  "verified": {
+    "date": "2026-11-30",
+    "by": "ENGINE",
+    "build": "1.60.0-alpha",
+    "surfaceHash": "1050ca3145f85664a1803326973cfa667d611e06eb5fb0add8d2f30ce179cc5f"
+  }
+}

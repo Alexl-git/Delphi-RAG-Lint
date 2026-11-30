@@ -27,7 +27,7 @@ const (* v0.40.1: hardcoded version; build stamp resolved at runtime from the
      loaded BPL's file modtime (see PluginBuildTag). Compiler intrinsics
      like the dollar-I DATE/TIME macros emit unquoted strings in Delphi 13
      and don't fit in a const expression. *)
-  PLUGIN_VERSION = 'v1.59.0-alpha';
+  PLUGIN_VERSION = 'v1.60.0-alpha';
 
   { Stamp every user-visible plugin dialog with the version + the actual
   build time of the BPL the IDE has loaded so the user can verify at a
@@ -784,6 +784,7 @@ uses
   , DragLint.Plugin.DockForm
   , DragLint.Plugin.Help           { DLOpenHelp -- every Help item opens a registry id }
   , DragLint.Plugin.GraphWindow
+  , DragLint.Plugin.ChartFrame     { UnregisterDragLintChart -- teardown beside the Graph window }
   , DragLint.Plugin.SaveNotifier
   , DragLint.Plugin.LiveDiagnostics
   , { PLAN-lint-tree P3/P5: the interface-change fan-out. FanOut does NOT use
@@ -7964,6 +7965,8 @@ begin
     terminates the embedded drag_lint_graph.exe before the BPL unloads. }
         TDStep('-> UnregisterDragLintGraph');
         try UnregisterDragLintGraph; except end;
+        TDStep('-> UnregisterDragLintChart');
+        try UnregisterDragLintChart; except end;  // dl:ok empty-except@88df, try-except-swallowed@88df -- teardown mirrors UnregisterDragLintGraph: a failing dockable unregistration must not stop the plugin shutdown
         TDStep('-> StopHoverTracker (NO try/except)');
         StopHoverTracker;
         TDStep('-> UnregisterDragLintEditViewNotifier (NO try/except)');

@@ -65,7 +65,7 @@ $need = @(
   "$YadfDir\Win64\Release\EXE\YADF.exe", "$YadfDir\Win64\Release\EXE\YADFSetup.exe",
   "$YadfDir\Win32\Release\EXE\YADFOT.bpl", "$YadfDir\Win64\Release\EXE\YADFOT.bpl", "$YadfDir\LICENSE",
   "$repo\installer\drag-lint.starter.json", "$repo\installer\drag-lint.starter-v2.json", "$repo\charts\report-pairs.example.json",
-  "$EngineDir\drag-lint-open.exe",
+  "$EngineDir\drag-lint-open.exe", "$EngineDir\drag-lint-view.exe", "$EngineDir\WebView2Loader.dll",
   "$ToolsDir\dl-field-repo.exe", "$ToolsDir\dl-field-repo-std.exe",
   "$VcRedistDir\vcruntime140.dll", $HelpIndex,
   "$repo\docs\examples\convrules\casts.castlib", "$repo\convrules\sample.rules", "$repo\convrules\BDE-to-FireDAC.rules",
@@ -79,7 +79,7 @@ if ($missing.Count) { throw ("missing source file(s):`n  " + ($missing -join "`n
 # The C runtime: the .iss ships exactly vcruntime140.dll in bin\, so nothing that goes to bin\ may
 # import any other C runtime DLL (Graphviz brings its own in bin\graphviz\bin).
 Assert-VcRuntimeFile "$VcRedistDir\vcruntime140.dll" 'x64'
-$binPe = @('drag-lint.exe','drag-lint-config.exe','drag-lint-switch.exe','drag-lint-open.exe','sqlite3.dll','tree-sitter.dll',
+$binPe = @('drag-lint.exe','drag-lint-config.exe','drag-lint-switch.exe','drag-lint-open.exe','drag-lint-view.exe','sqlite3.dll','tree-sitter.dll',
   'tree-sitter-delphi13.dll','tree-sitter-dfm.dll','ConvRulesEditor.exe','drag_lint_graph.exe' | ForEach-Object { Join-Path $EngineDir $_ })
 $binPe += "$ToolsDir\dl-field-repo.exe", "$ToolsDir\dl-field-repo-std.exe", "$VcRedistDir\vcruntime140.dll"
 $vcMissing = @(Get-VcRuntimeNeeded $binPe)

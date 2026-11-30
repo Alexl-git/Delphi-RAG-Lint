@@ -3,3 +3,19 @@ compiler-magic-comments 11
 compiler-magic-comments 12
 !compiler-magic-comments 17
 !compiler-magic-comments 18
+# v160 FP-NOISE positive controls: a marker that opens a comment (all three comment forms), a mid-comment "TODO:", a block-comment line that opens with one.
+compiler-magic-comments 27
+compiler-magic-comments 28
+compiler-magic-comments 29
+compiler-magic-comments 30
+compiler-magic-comments 31
+compiler-magic-comments 32
+compiler-magic-comments 53
+# v160 FP-NOISE negatives: the word in prose about markers (YADF shapes), a quoted marker in a doc comment, a sentence in a header block.
+!compiler-magic-comments 21
+!compiler-magic-comments 37
+!compiler-magic-comments 38
+!compiler-magic-comments 39
+!compiler-magic-comments 42
+!compiler-magic-comments 43
+!compiler-magic-comments 48

@@ -11,8 +11,19 @@
 ; The trailing \b also drops the plural "TODOs", which in practice only ever
 ; appears in prose ABOUT markers rather than in a marker itself -- YADF, whose
 ; job is emitting `// TODO -oYADF` into other people's code, is full of it.
+;
+; v160 FP-NOISE: POSITION, not just the word. A work item is a marker word that
+; OPENS the comment (after `//`, `///`, `{` or `(*`), OPENS a line of a block
+; comment, or is written as a work item anywhere in it: the word plus a colon
+; (`... TODO: x`) or plus the IDE To-Do owner flag (`TODO -oName`). The same word
+; in a SENTENCE about markers -- "leave it in place with a TODO", "the `//` TODO
+; runs to the end of the line" -- is prose. YADF 1.59: 12 of 13 findings were that
+; shape (INBOX-noise-audit-legacy-rules, FP-NOISE report). A marker quoted after
+; `// ` inside another comment (a doc comment naming the marker the code writes)
+; is excluded by the two look-behinds. Kept firing: a block-comment line that
+; opens with the word, and every form the IDE's To-Do list recognises.
 ((comment) @warn
-  (#match? @warn "\\b(TODO|FIXME|HACK|XXX|BUG)\\b"))
+  (#match? @warn "^(/+|[{]|[(][*])[\\s*!]*(TODO|FIXME|HACK|XXX|BUG)\\b|\\n[\\s*]*(TODO|FIXME|HACK|XXX|BUG)\\b|(?<!// )(?<!//)\\b(TODO|FIXME|HACK|XXX|BUG)(:|\\s+-o)"))
 
 ; Merged todo-left (clippy todo!/unimplemented!): `raise ENotImplemented...`
 ; is an unfinished-work marker just like a TODO comment. Matches the raise of

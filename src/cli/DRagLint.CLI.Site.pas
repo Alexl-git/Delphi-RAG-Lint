@@ -1,0 +1,207 @@
+unit DRagLint.CLI.Site;
+
+{ drag-lint 1.60 -- lane SITE (G-77 S3, PLAN-160 item 3; owner default Q160-7 A): the `site` verb.
+
+    drag-lint site (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N]
+
+  Writes a static API reference site of one project index (DRagLint.Site.Generator): a hub page with the unit /
+  class tree and a search box, one page per unit and one per class / interface with their DocInsight text, members
+  and one chart (viewer v1). Parses its own flags (like metrics / sbom): DRagLint.CLI.ParseArgs returns before its
+  flag loop for this verb and DRagLint.CLI.RunCommand dispatches here in one line. The accepted flags are the ONE
+  table SITE_FLAG_NAMES. Contract: C:\TEMP\claude\lanes\v160\CONTRACTS.md section 3. }
+
+interface
+
+/// <summary>Runs `drag-lint site ...` from the process command line (ParamStr(2) onwards).</summary>
+/// <returns>0 = site written; 1 = failure (the index cannot be read, dot.exe is missing or failed, a file cannot be
+/// written); 2 = usage error or refusal (no --db / --project, no --output, a bad --max-pages, no index for the project,
+/// an output folder that is not empty and holds no site marker); 3 = unknown flag.</returns>
+/// <remarks>The summary line goes to stdout, errors to stderr. Read-only for the index. Not thread-safe; reads
+/// ParamStr.</remarks>
+function RunSiteVerb: Integer;
+
+implementation
+
+uses
+  System.SysUtils, DRagLint.Core.CliError, // dl:unit DRagLint.Core.CliError accepted -- the verb reports an unknown flag with the shared cli_err_unknown_flag text every verb uses
+  DRagLint.Core.Model, // dl:unit DRagLint.Core.Model accepted -- DRAGLINT_VERSION is the engine version the hub page names
+  DRagLint.Index.Manifest, DRagLint.CLI.Common, DRagLint.CLI.HelpText, DRagLint.Charts.Tools,  // dl:ok uses-global-census@e3e3 -- REVIEWED v160 INT: the site verb needs one shared const of Charts.Tools; moving it is a refactor of its own
+  DRagLint.Site.Generator;
+
+const
+  CVerb = 'site';
+  CExitOk = 0;
+  CExitFail = 1;
+  CExitUsage = 2;
+  CExitUnknownFlag = 3;
+  CFirstArg = 2; // ParamStr(1) is the verb
+  CUsage = 'usage: drag-lint site (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N]';
+
+type
+  TSiteFlag = (sfDb, sfProject, sfOutput, sfOut, sfMaxPages, sfHelp, sfOutputEncoding);
+
+const
+  SITE_FLAG_NAMES: array[TSiteFlag] of string = ('--db', '--project', '--output', '--out', '--max-pages', '--help',
+    '--output-encoding');
+  SITE_VALUE_FLAGS = [sfDb, sfProject, sfOutput, sfOut, sfMaxPages, sfOutputEncoding];
+
+type
+  TSiteArgs = record
+    DbPath, Project, OutDir: string;
+    MaxPages: Integer;
+    ShowHelp: Boolean;
+  end;
+
+function Usage(const pWhy: string): Integer;
+begin
+  Writeln(ErrOutput, CVerb + ': ' + pWhy);
+  Writeln(ErrOutput, CUsage);
+  Result:= CExitUsage;
+end;
+
+function Fail(const pWhy: string): Integer;
+begin
+  Writeln(ErrOutput, 'ERROR: ' + CVerb + ': ' + pWhy);
+  Result:= CExitFail;
+end;
+
+function FlagOf(const pTok: string; out pFlag: TSiteFlag): Boolean;
+begin
+  for var F:= Low(TSiteFlag) to High(TSiteFlag) do
+    if pTok = SITE_FLAG_NAMES[F] then
+    begin
+      pFlag:= F;
+      Exit(True);
+    end;
+  pFlag:= sfHelp;
+  Result:= (pTok = '-h') or (pTok = '/?');
+end;
+
+function ParseSiteArgs(out pArgs: TSiteArgs; out pError, pBadFlag: string): Boolean;
+begin
+  pArgs:= Default(TSiteArgs);
+  pError:= '';
+  pBadFlag:= '';
+  var I:= CFirstArg;
+  while I <= ParamCount do
+  begin
+    var Tok:= ParamStr(I);
+    var Flag: TSiteFlag;
+    if not FlagOf(Tok, Flag) then
+    begin
+      pBadFlag:= Tok;
+      pError:= 'Unknown argument: ' + Tok;
+      Exit(False);
+    end;
+    var Value:= '';
+    if Flag in SITE_VALUE_FLAGS then
+    begin
+      if (I + 1 > ParamCount) or ParamStr(I + 1).StartsWith('--') then
+      begin
+        pError:= Tok + ' needs a value';
+        Exit(False);
+      end;
+      Inc(I);
+      Value:= ParamStr(I);
+    end;
+    case Flag of
+      sfDb: pArgs.DbPath:= ExpandFileName(Value);
+      sfProject: pArgs.Project:= ExpandFileName(Value);
+      sfOutput, sfOut: pArgs.OutDir:= ExcludeTrailingPathDelimiter(ExpandFileName(Value)); { --output is canonical, --out the alias }
+      sfMaxPages:
+        if not TryStrToInt(Value, pArgs.MaxPages) or (pArgs.MaxPages < 1) then
+        begin
+          pError:= '--max-pages needs a whole number of 1 or more, not ' + Value;
+          Exit(False);
+        end;
+      sfHelp: pArgs.ShowHelp:= True;
+      sfOutputEncoding: ; { consumed by Run before the dispatch; accepted so it is not "unknown" }
+    end;
+    Inc(I);
+  end;
+  Result:= True;
+end;
+
+{ --db, else the project index of --project (the manifest section that owns it, else the _D-RAG default) }
+function ResolveDb(var pArgs: TSiteArgs): Integer;
+begin
+  Result:= CExitOk;
+  if pArgs.DbPath <> '' then
+    Exit;
+  var Manifest: TIndexManifest;
+  try
+    Manifest:= TManifestIO.Load(ExtractFilePath(ParamStr(0)), GetCurrentDir);
+  except
+    on E: Exception do
+      Manifest:= Default(TIndexManifest);  { no manifest: the _D-RAG default below }
+  end;
+  var Claimants: TArray<string>;
+  if ResolveOwnProjectDb(Manifest, pArgs.Project, pArgs.DbPath, Claimants) = pdmAmbiguous then
+  begin
+    ReportAmbiguousProject(CVerb, pArgs.Project, Claimants);
+    Result:= CExitUsage;
+  end;
+end;
+
+function Execute(var pArgs: TSiteArgs): Integer;
+begin
+  if (pArgs.DbPath = '') and (pArgs.Project = '') then
+    Exit(Usage('give --db <project.sqlite> or --project <x.dproj>'));
+  if pArgs.OutDir = '' then
+    Exit(Usage('give --output <dir>'));
+  Result:= ResolveDb(pArgs);
+  if Result <> CExitOk then
+    Exit;
+  if not FileExists(pArgs.DbPath) then
+    Exit(Usage('no index at ' + pArgs.DbPath + (if pArgs.Project <> '' then ' -- run: drag-lint index --project ' +
+      pArgs.Project + ', or pass --db' else '')));
+  var Opts: TSiteOptions;
+  Opts.DbPath:= pArgs.DbPath;
+  Opts.OutDir:= pArgs.OutDir;
+  Opts.MaxPages:= pArgs.MaxPages;
+  Opts.EngineVersion:= DRAGLINT_VERSION;
+  try
+    Opts.DotExe:= ResolveGraphvizDot('', DragLintSettingsPath, '', ExtractFilePath(ParamStr(0)), SHARED_DOT_DEFAULT);
+  except
+    on E: Exception do
+      Exit(Fail('the charts need Graphviz dot.exe: ' + E.Message));
+  end;
+  try
+    var R:= GenerateSite(Opts);
+    Writeln(Format('%s: %d page(s) (%d unit, %d class / interface), %d chart(s) written to %s', [CVerb, R.Pages,
+      R.UnitPages, R.TypePages, R.Charts, pArgs.OutDir]));
+    if R.TotalPages > R.Pages then
+      Writeln(Format('%s: --max-pages %d: %d of %d page(s) written; names without a page are not linked', [CVerb,
+        pArgs.MaxPages, R.Pages, R.TotalPages]));
+    Result:= CExitOk;
+  except
+    on E: ESiteOutDir do
+      Result:= Usage(E.Message);
+    on E: Exception do
+      Result:= Fail(E.Message);
+  end;
+end;
+
+function RunSiteVerb: Integer;
+begin
+  var Args: TSiteArgs;
+  var Error, BadFlag: string;
+  if not ParseSiteArgs(Args, Error, BadFlag) then
+  begin
+    if BadFlag <> '' then
+    begin
+      WriteCliError(CLI_ERR_UNKNOWN_FLAG, Error, CommandLineWantsJson, 'flag', BadFlag);
+      Exit(CExitUnknownFlag);
+    end;
+    Exit(Usage(Error));
+  end;
+  if Args.ShowHelp then
+  begin
+    if not WriteVerbHelp(CVerb) then
+      Writeln(CUsage);
+    Exit(CExitOk);
+  end;
+  Result:= Execute(Args);
+end;
+
+end.

@@ -169,6 +169,8 @@ const
   MAX_CHAIN = 32; // ancestor levels followed; more is a cycle
   EXT_DFM = '.dfm';
   PROJECT_MASKS: array[0..2] of string = ('*.dpr', '*.dproj', '*.dpk');
+  ENV_TEMP = 'TEMP';
+  ENV_TMP = 'TMP';
   MODULE_LEVELS = 3; // folders above the form's that may hold the project file
   SKIP_PREFIXES: array[0..1] of string = ('__', '.'); // __history, __recovery, backups; .git and the like
   { One uses clause of blanked source: the names up to the semicolon. }
@@ -213,7 +215,7 @@ type
     function ProjectFolder(const pFolder: string): string;
     function SearchFolders(const pRoot: string): TArray<string>;
     function Pick(const pDfm, pWanted: string; pByClass: Boolean): string;
-    procedure Collect(const pFolder: string; var pFiles: TArray<string>);
+    procedure Collect(const pFolder: string; var pFiles: TArray<string>; pVisited: TDictionary<string, Boolean>);
     function Tree(const pFolder: string): TArray<string>;
     function UsedBy(const pDfm: string): TArray<string>;
   public
@@ -411,7 +413,29 @@ begin
   Result := FNotes.ToArray;
 end;
 
-{ The nearest folder, from pFolder up to MODULE_LEVELS levels above it, that holds a project file; pFolder when none. }
+{ A folder in a normal form: absolute, no trailing separator, lower case. }
+function NormalFolder(const pFolder: string): string;
+begin
+  Result := '';
+  if pFolder <> '' then
+    Result := LowerCase(ExcludeTrailingPathDelimiter(TPath.GetFullPath(pFolder)));
+end;
+
+{ True for a folder a project folder is never taken from: the system temp folder (GetTempPath, %TEMP%, %TMP%) and a
+  drive root. Any stray project file there belongs to someone else, and the tree below holds other processes' work. }
+function IsNeverProjectFolder(const pFolder: string): Boolean;
+var
+  VNormal: string;
+begin
+  VNormal := NormalFolder(pFolder);
+  Result := (VNormal = '') or (VNormal = NormalFolder(TPath.GetTempPath))
+    or (VNormal = NormalFolder(GetEnvironmentVariable(ENV_TEMP)))
+    or (VNormal = NormalFolder(GetEnvironmentVariable(ENV_TMP)))
+    or (VNormal = NormalFolder(TPath.GetPathRoot(pFolder)));
+end;
+
+{ The nearest folder, from pFolder up to MODULE_LEVELS levels above it, that holds a project file; pFolder when none.
+  The climb stops, falling back to pFolder, at the system temp folder or a drive root (IsNeverProjectFolder). }
 function TDfmrModuleFinder.ProjectFolder(const pFolder: string): string;
 var
   VFolder, VMask: string;
@@ -421,7 +445,7 @@ begin
   VFolder := pFolder;
   for VLevel := 0 to MODULE_LEVELS do
   begin
-    if (VFolder = '') or not TDirectory.Exists(VFolder) then
+    if (VFolder = '') or not TDirectory.Exists(VFolder) or IsNeverProjectFolder(VFolder) then
       Exit;
     for VMask in PROJECT_MASKS do
       if Length(TDirectory.GetFiles(VFolder, VMask)) > 0 then
@@ -441,24 +465,78 @@ begin
       Exit(True);
 end;
 
-{ Every DFM of pFolder and of the folders below it that are not skipped. }
-procedure TDfmrModuleFinder.Collect(const pFolder: string; var pFiles: TArray<string>);
+{$WARN SYMBOL_PLATFORM OFF}
+{ The real path of a folder, junctions and symlinks resolved, lower case; the full path when it cannot be opened (a
+  dangling junction). Two names of one folder give one string: the cycle guard of Collect keys on it. }
+function RealFolder(const pFolder: string): string;
+const
+  FILE_NAME_NORMALIZED = 0;
+  PATH_BUF = 32768;
+  VERBATIM = '\\?\'; // dl:ok hardcoded-absolute-path@2680 -- REVIEWED 2026-11-29 v160 RACE.2: the Win32 verbatim-path prefix GetFinalPathNameByHandle returns, stripped, never opened
 var
-  VSub: string;
+  VHandle: THandle;
+  VBuf: array of Char;
+  VLen: DWORD;
 begin
-  pFiles := pFiles + TDirectory.GetFiles(pFolder, DFM_MASK);
-  for VSub in TDirectory.GetDirectories(pFolder) do
+  Result := NormalFolder(pFolder);
+  VHandle := CreateFile(PChar(pFolder), 0, FILE_SHARE_READ or FILE_SHARE_WRITE or FILE_SHARE_DELETE, nil, OPEN_EXISTING,
+    FILE_FLAG_BACKUP_SEMANTICS, 0);
+  if VHandle = INVALID_HANDLE_VALUE then
+    Exit;
+  try
+    SetLength(VBuf, PATH_BUF);
+    VLen := GetFinalPathNameByHandle(VHandle, PChar(VBuf), PATH_BUF, FILE_NAME_NORMALIZED);
+    if (VLen > 0) and (VLen < PATH_BUF) then
+      Result := LowerCase(ExcludeTrailingPathDelimiter(string(PChar(VBuf))));
+    if StartsText(VERBATIM, Result) then
+      Delete(Result, 1, Length(VERBATIM));
+  finally
+    CloseHandle(VHandle);
+  end;
+end;
+{$WARN SYMBOL_PLATFORM ON}
+
+{ Every DFM of pFolder and of the folders below it that are not skipped. A folder already visited by its real path (a
+  junction or symlink loop, or a second name for a folder) is skipped, so a cycle cannot recurse. A folder that is gone by the time it is read
+  (deleted by another process after its parent was listed, or a junction whose target is gone) is skipped: the tree
+  is not ours, and TDirectory raises EDirectoryNotFoundException ("The specified path was not found") for it. }
+procedure TDfmrModuleFinder.Collect(const pFolder: string; var pFiles: TArray<string>; pVisited: TDictionary<string, Boolean>);
+var
+  VSub, VReal: string;
+  VSubs: TArray<string>;
+begin
+  VReal := RealFolder(pFolder);
+  if pVisited.ContainsKey(VReal) then
+    Exit;
+  pVisited.Add(VReal, True);
+  try
+    pFiles := pFiles + TDirectory.GetFiles(pFolder, DFM_MASK);
+    VSubs := TDirectory.GetDirectories(pFolder);
+  except  // dl:ok try-except-swallowed@f084 -- REVIEWED 2026-11-29 v160 RACE: a folder gone mid-walk has no DFM to give; skipping it IS the handling (the tree belongs to other processes)
+    on EDirectoryNotFoundException do
+      Exit;
+  end;
+  for VSub in VSubs do
     if not IsSkippedFolder(ExtractFileName(VSub)) then
-      Collect(VSub, pFiles);
+      Collect(VSub, pFiles, pVisited);
 end;
 
 function TDfmrModuleFinder.Tree(const pFolder: string): TArray<string>;
+var
+  VVisited: TDictionary<string, Boolean>;
 begin
   if FTrees.TryGetValue(LowerCase(pFolder), Result) then
     Exit;
   Result := nil;
   if TDirectory.Exists(pFolder) then
-    Collect(pFolder, Result);
+  begin
+    VVisited := TDictionary<string, Boolean>.Create;
+    try
+      Collect(pFolder, Result, VVisited);
+    finally
+      VVisited.Free;
+    end;
+  end;
   FTrees.Add(LowerCase(pFolder), Result);
 end;
 

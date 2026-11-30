@@ -382,6 +382,7 @@ Call graphs, dependency reports, dead code, tester spreadsheets.
 | [Scan TODOs / FIXMEs](Scan-TODOs-FIXMEs) | drag-lint > Code Quality > Scan TODOs / FIXMEs...; `todos` |  |
 | [Show in Call Graph](Show-in-Call-Graph) | Structure form: Show in Call Graph; `reverse-calltree` |  |
 | [Show Wiring (Spring4D DI + DFM events)](Show-Wiring-Spring4D-DI-DFM-events) | drag-lint > Uses & Dependencies > Show Wiring (Spring4D DI + DFM events)...; `wiring` |  |
+| [site](site) | `site` |  |
 | [Top Symbols (fan-in)](Top-Symbols-fan-in) | drag-lint > Code Quality > Top Symbols (fan-in)...; `top` |  |
 | [Uses Report (CSV)](Uses-Report-CSV) | drag-lint > Uses & Dependencies > Uses Report (CSV)...; `uses-report` |  |
 
@@ -396,6 +397,7 @@ Ask a question about a symbol and get a clickable chart.
 | [Charts and the IDE](Charts-and-the-IDE) | procedure: `docs\wiki\Charts-and-the-IDE.md`; drag-lint > Reports |  |
 | [Click-to-source: the draglint:// handler](Draglint-Protocol-Handler) | `protocol`; `drag-lint-open.exe` |  |
 | [Compare a report with current code](compare) | `compare`; drag-lint > Reports > Compare a Saved Report or Chart with Current Code... |  |
+| [drag-lint Chart panel](drag-lint-Chart-panel) | drag-lint > Reports; `drag-lint-view.exe` |  |
 | [Where the charts find Graphviz](Chart-Graphviz-Lookup) | procedure: `docs\wiki\Chart-Graphviz-Lookup.md` |  |
 
 ## Compiler integration
@@ -487,7 +489,7 @@ Which databases cover what, drift checks, raw dumps, self-tests.
 | [featuregen](featuregen) | `featuregen.exe`; `build\_build_featuregen_local.bat builds featuregen.exe from this checkout`; `tools\featuregen-gate.ps1 -Repo -Full`; procedure: `docs\wiki\featuregen.md` | internal |
 | [Field repository backup formats: text, SQL, zip](repo-backup-formats) | `repo backup` |  |
 | [Field repository wiki pages](repo-gen-wiki) | `repo gen-wiki` |  |
-| [Field repository: fields of a form in the IDE](field-repository-forms) | drag-lint > Field Repository > Read Fields from Dataset...; drag-lint > Field Repository > Read Fields of All Datasets of Form...; drag-lint > Field Repository > Select Fields of Dataset...; drag-lint > Field Repository > Copy Grid Columns... |  |
+| [Field repository: fields of a form in the IDE](field-repository-forms) | drag-lint > Field Repository > Read Field Info from Dataset; drag-lint > Field Repository > Read Field Info from All Datasets on Form; drag-lint > Field Repository > Write Field Info into Dataset...; drag-lint > Field Repository > Copy Grid Columns to Grid...; drag-lint > Field Repository > Read from Grid or Layout; drag-lint > Field Repository > Read from All Grids on This Form; drag-lint > Field Repository > Write to Grid or Layout... |  |
 | [Field repository: generated handlers](field-repository-handlers) | `repo gen-handlers`; `repo gen-maxlen`; `repo renumber-regions` |  |
 | [Field repository](field-repository) | `dl-field-repo.exe`; `dl-field-repo-std.exe`; `repo init`; `repo info`; `repo import-fb`; `repo seed-fb`; `repo refresh-schema`; `repo backup`; `repo restore`; `repo gen-memtable`; `repo gen-param-array`; `repo gen-orm`; `repo update-orm`; `repo upgrade-orm-headers`; `repo gen-dataservice`; `repo migrate`; `repo check`; `repo paths`; `repo gen-const`; `repo check-const`; drag-lint > Field Repository > Open Field Repository Editor...; drag-lint > Field Repository > Refresh Schema from Database...; drag-lint > Field Repository > FDMemTable from CSV...; drag-lint > Field Repository > Generate / Update ORM Source...; drag-lint > Field Repository > Generate DataService Units...; drag-lint > Field Repository > Param Array Assistant...; `repo` |  |
 | [Grid column editors in the field repository](grid-column-editors) | procedure: `docs\wiki\grid-column-editors.md` |  |
@@ -499,6 +501,7 @@ Which databases cover what, drift checks, raw dumps, self-tests.
 | [Per-table ALTER from the field repository](repo-alter-table) | `repo alter-table` |  |
 | [Project settings](project-settings) | `settings list`; `settings get`; `settings set`; `settings unset`; `settings`; procedure: `docs\wiki\project-settings.md` |  |
 | [Read a form into the field repository](repo-read-dfm) | `repo read-dfm` |  |
+| [Read grid columns into the field repository](repo-read-grid) | `repo read-grid` |  |
 | [resolve-uses](Maintenance) | `resolve-uses` | internal |
 | [selftest](Maintenance) | `selftest` | internal |
 | [sql](sql) | `sql` |  |
@@ -506,6 +509,7 @@ Which databases cover what, drift checks, raw dumps, self-tests.
 | [test-store-freshness](Maintenance) | `test-store-freshness` | internal |
 | [Verified database backups and their purge](repo-db-backup) | `repo backup` |  |
 | [Where a field is used](repo-field-usage) | `repo field-usage` |  |
+| [Write grid columns from the field repository](repo-write-grid) | `repo write-grid` |  |
 | [Write the field repository into a form](repo-write-dfm) | `repo write-dfm` |  |
 
 ## Uses and Dependencies
