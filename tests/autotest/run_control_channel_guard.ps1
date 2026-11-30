@@ -520,10 +520,12 @@ $nBig = 60
 for ($i = 1; $i -le $nBig; $i++) {
   WriteAscii (Join-Path $bigDir ("BigUnit$i.pas")) ("unit BigUnit$i;`r`n`r`ninterface`r`n`r`nprocedure Big$i;`r`n`r`nimplementation`r`n`r`nprocedure Big$i;`r`nbegin`r`nend;`r`n`r`nend.`r`n")
 }
+. (Join-Path $PSScriptRoot 'SqliteHelper.ps1')
+Initialize-DlSqlite -Dll (Join-Path (Split-Path $Exe -Parent) 'sqlite3.dll')
 function IntegrityOk([string]$Db) {
-  # sqlite3's own PRAGMA integrity_check, through Python's stdlib (the sql verb refuses PRAGMA by design).
+  # sqlite3's own PRAGMA integrity_check, through the engine's sqlite3.dll (the sql verb refuses PRAGMA by design).
   try {
-    $o = (& { $ErrorActionPreference = 'Continue'; & python -I -c "import sqlite3,sys; c=sqlite3.connect(sys.argv[1]); print(c.execute('PRAGMA integrity_check').fetchone()[0])" $Db 2>$null } | Out-String).Trim()
+    $o = [string]@(Get-DlSqliteRows $Db 'PRAGMA integrity_check')[0]['integrity_check']
   } catch { return $false }
   return ($o -eq 'ok')
 }
