@@ -67,7 +67,8 @@ type
     Fields : TStringList;
     Getters: TDictionary<string, string>; { accessor lower -> property name }
     Setters: TDictionary<string, string>;
-    Skip   : TStringList;                 { accessors with virtual / override / dynamic / message }
+    Skip   : TStringList;                 { accessors with virtual / override / dynamic / message, or named by an implemented in-file interface }
+    UnseenIntf: Boolean;                  { v161 FP-ORM3B: implements an interface this file does not declare -- any accessor may be one of its methods }
   end;
 
   TOOEvClass = class
@@ -494,13 +495,91 @@ begin
   end;
 end;
 
+{ v161 FP-ORM3B: an accessor that implements an INTERFACE method is not
+  "trivial plumbing" -- the interface needs the method, so the advice "let the
+  property read the field and drop the method" cannot be followed (ORM3 COMMON\OBJECTS
+  TmcX.GetY for ImcX: 2344 of 2346 findings). An in-file interface names its
+  methods, which are skipped exactly; an interface this file cannot see (any
+  heritage entry after the first, or a first entry named I<Upper> that is not
+  declared here, or an in-file interface that extends another interface) may own any
+  accessor, so the whole class is skipped. Plain classes keep firing.
+  Guard: tests\lint\v161_fporm3b_trivial_accessor_intf.pas. }
 procedure TOOScan.CheckTrivialAccessor(const ARoot: TTSNode; const AClasses: TList<TTSNode>);
+const
+  UNSEEN_MARK = '*';  { stands in a method list for "extends an interface this file does not declare" }
 var
-  Infos: TObjectDictionary<string, TOOClassInfo>;
+  Infos    : TObjectDictionary<string, TOOClassInfo>;
+  IntfMeths: TObjectDictionary<string, TStringList>;
+
+  function HeritageName(const ARef: TTSNode): string;
+  begin
+    Result:= Txt(ARef);
+    var Lt: Integer:= Pos('<', Result);
+    if Lt > 0 then Result:= Copy(Result, 1, Lt - 1);
+    var Dot: Integer:= LastDelimiter('.', Result);
+    if Dot > 0 then Result:= Copy(Result, Dot + 1, MaxInt);
+    Result:= Trim(Result);
+  end;
+
+  function LooksLikeIntf(const AName: string): Boolean;
+  begin
+    Result:= (Length(AName) >= 2) and (AName[1] = 'I') and CharInSet(AName[2], ['A'..'Z']);
+  end;
+
+  { in-file interface name (lower) -> its method names (lower); UNSEEN_MARK when it extends another interface }
+  procedure CollectIntfMethods;
+  begin
+    var IntfNodes:= TList<TTSNode>.Create;
+    try
+      Gather(ARoot, 'declIntf', IntfNodes);
+      for var Intf: TTSNode in IntfNodes do
+      begin
+        var IName: string:= ClassNameOfDecl(Intf);
+        if IName = '' then Continue;
+        var Names:= TStringList.Create;
+        IntfMeths.AddOrSetValue(IName, Names);
+        var IProcs:= TList<TTSNode>.Create;
+        try
+          Gather(Intf, 'declProc', IProcs);
+          for var IP: TTSNode in IProcs do Names.Add(Low(IP.ChildByField('name')));
+        finally
+          IProcs.Free;
+        end;
+        for var J: Integer:= 0 to Intf.NamedChildCount - 1 do
+          if (Intf.NamedChild(J).NodeType = 'typeref')
+             and not MatchStr(LowerCase(HeritageName(Intf.NamedChild(J))), ['iinterface', 'iunknown', 'iinvokable', 'idispatch']) then
+            Names.Add(UNSEEN_MARK);
+      end;
+    finally
+      IntfNodes.Free;
+    end;
+  end;
+
+  { marks the methods AInfo's class takes from in-file interfaces, or UnseenIntf }
+  procedure ResolveHeritage(const ACls: TTSNode; const AInfo: TOOClassInfo);
+  begin
+    var HeritagePos: Integer:= 0;
+    for var J: Integer:= 0 to ACls.NamedChildCount - 1 do
+    begin
+      var Ref: TTSNode:= ACls.NamedChild(J);
+      if Ref.NodeType <> 'typeref' then Continue;
+      var HN: string:= HeritageName(Ref);
+      var Names: TStringList;
+      if IntfMeths.TryGetValue(LowerCase(HN), Names) then
+      begin
+        if Names.IndexOf(UNSEEN_MARK) >= 0 then AInfo.UnseenIntf:= True
+        else AInfo.Skip.AddStrings(Names);
+      end
+      else if (HeritagePos > 0) or LooksLikeIntf(HN) then AInfo.UnseenIntf:= True;
+      Inc(HeritagePos);
+    end;
+  end;
 begin
   Infos:= TObjectDictionary<string, TOOClassInfo>.Create([doOwnsValues]);
+  IntfMeths:= TObjectDictionary<string, TStringList>.Create([doOwnsValues]);
   var Defs:= TList<TTSNode>.Create;
   try
+    CollectIntfMethods;
     for var Cls: TTSNode in AClasses do
     begin
       var CN: string:= ClassNameOfDecl(Cls);
@@ -511,6 +590,7 @@ begin
       Info.Setters:= TDictionary<string, string>.Create;
       Info.Skip   := TStringList.Create;
       Infos.AddOrSetValue(CN, Info);
+      ResolveHeritage(Cls, Info);
       var Fs:= TList<TTSNode>.Create;
       var Ps:= TList<TTSNode>.Create;
       var Ms:= TList<TTSNode>.Create;
@@ -545,7 +625,7 @@ begin
       var Info: TOOClassInfo;
       if not Infos.TryGetValue(Low(NameN.ChildByField('lhs')), Info) then Continue;
       var Meth: string:= Low(NameN.ChildByField('rhs'));
-      if Info.Skip.IndexOf(Meth) >= 0 then Continue;
+      if Info.UnseenIntf or (Info.Skip.IndexOf(Meth) >= 0) then Continue;
       var Stm: TArray<TTSNode>:= BodyStatements(D.ChildByField('body'));
       if Length(Stm) <> 1 then Continue;
       var S: TTSNode:= Stm[0];
@@ -574,6 +654,7 @@ begin
     end;
   finally
     Defs.Free;
+    IntfMeths.Free;
     Infos.Free;
   end;
 end;
