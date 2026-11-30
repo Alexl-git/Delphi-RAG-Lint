@@ -20,6 +20,7 @@ function Check($n,$ok){ Write-Host ("[{0}] {1}" -f (@('FAIL','PASS')[[int]$ok]),
 $script:Failed = $false
 
 $exePath = (Resolve-Path $Exe).Path
+. "$PSScriptRoot\..\DlSqlite.ps1"; Import-DlSqlite -Dll (Join-Path (Split-Path -Parent $exePath) 'sqlite3.dll')
 $fixture = (Resolve-Path (Join-Path $PSScriptRoot 'fixtures\docp3\store19.pas')).Path
 
 $scratch = Join-Path C:\TEMP "draglint_docp3store19_$PID"
@@ -36,19 +37,15 @@ try {
   Check 'index exits 0' ($LASTEXITCODE -eq 0)
 
   # Verify schema columns exist with correct type
-  $schemaCheck = "$scratch\check_schema.py"
-  @'
-import sqlite3, sys
-c = sqlite3.connect(sys.argv[1])
-cols = {r[1]: r[2] for r in c.execute("PRAGMA table_info(symbol_facts)")}
-ver = c.execute("SELECT value FROM schema_meta WHERE key='schema_version'").fetchone()[0]
-print("mutates_params" in cols, cols.get("mutates_params") == "TEXT",
-      "ui_affinity" in cols, cols.get("ui_affinity") == "TEXT",
-      "touches" in cols, cols.get("touches") == "TEXT",
-      "wiring" in cols, cols.get("wiring") == "TEXT",
-      int(ver) >= 19)
-'@ | Set-Content $schemaCheck -Encoding ascii
-  $schemaResult = (python $schemaCheck $db) -split '\s+'
+  $cols = @{}
+  foreach ($r in [DlSqlite]::Query($db, 'PRAGMA table_info(symbol_facts)')) { $cols[[string]$r[1]] = [string]$r[2] }
+  $ver = [int][DlSqlite]::Scalar($db, "SELECT value FROM schema_meta WHERE key='schema_version'")
+  $schemaResult = @(
+    $cols.ContainsKey('mutates_params'), ($cols['mutates_params'] -eq 'TEXT'),
+    $cols.ContainsKey('ui_affinity'),    ($cols['ui_affinity'] -eq 'TEXT'),
+    $cols.ContainsKey('touches'),        ($cols['touches'] -eq 'TEXT'),
+    $cols.ContainsKey('wiring'),         ($cols['wiring'] -eq 'TEXT'),
+    ($ver -ge 19)) | ForEach-Object { [string]$_ }
   Check 'mutates_params column exists' ($schemaResult[0] -eq 'True')
   Check 'mutates_params is TEXT' ($schemaResult[1] -eq 'True')
   Check 'ui_affinity column exists' ($schemaResult[2] -eq 'True')
