@@ -175,6 +175,7 @@ $script:Failed = $false
 function Check($n,$ok,$d=''){ Write-Host ("[{0}] {1} {2}" -f (@('FAIL','PASS')[[int]$ok]),$n,$d) -ForegroundColor (@('Red','Green')[[int]$ok]); if(-not $ok){$script:Failed=$true} }
 
 $exePath = (Resolve-Path $Exe).Path
+. "$PSScriptRoot\..\DlSqlite.ps1"; Import-DlSqlite -Dll (Join-Path (Split-Path -Parent $exePath) 'sqlite3.dll')
 $fx      = (Resolve-Path (Join-Path $PSScriptRoot 'fixtures\docp3\returns.pas')).Path
 
 # ---------------------------------------------------------------------------
@@ -758,16 +759,6 @@ Copy-Item $fx $tgt2 -Force
 & { $ErrorActionPreference = 'Continue'; & $exePath index $sc2 --db $db2 2>$null } | Out-Null
 $src2 = ([IO.File]::ReadAllLines($tgt2) -replace '</?para>','')
 
-$lagPy = Join-Path $sc2 'lagspan.py'
-@'
-import sqlite3, sys
-con = sqlite3.connect(sys.argv[1])
-cur = con.execute(
-    "UPDATE symbols SET impl_start_line = impl_start_line - 1 "
-    "WHERE name = ? AND impl_start_line > 0", (sys.argv[2],))
-con.commit()
-print(cur.rowcount)
-'@ | Set-Content $lagPy -Encoding ascii
 
 # PlainSum and AnonHost were both RED here before the fix; LocalHost was NOT,
 # and it is kept anyway as the control that says so. The lag only swallows a
@@ -797,7 +788,7 @@ foreach ($p in @(
   Check ("CONTROL (lag): with its TRUE span, {0} hovers exactly '{1}'" -f $p.N, $p.Want) `
     (($before.Count -eq 1) -and ($before[0] -eq $p.Want)) ("returns=" + ($before -join ','))
 
-  $rc = (& python $lagPy $db2 $p.N) -join ''
+  $rc = [string][DlSqlite]::ExecChanges($db2, "UPDATE symbols SET impl_start_line = impl_start_line - 1 WHERE name = '$($p.N)' AND impl_start_line > 0")
   Check ("PRECONDITION (lag): the UPDATE moved exactly ONE {0} row back by a line" -f $p.N) `
     ($rc.Trim() -eq '1') ("rowcount=" + $rc)
   $span1 = @(Get-ImplSpan $db2 $p.N)
@@ -865,16 +856,6 @@ Copy-Item $fx $tgt3 -Force
 & { $ErrorActionPreference = 'Continue'; & $exePath index $sc3 --db $db3 2>$null } | Out-Null
 $src3 = ([IO.File]::ReadAllLines($tgt3) -replace '</?para>','')
 
-$fgnPy = Join-Path $sc3 'foreignspan.py'
-@'
-import sqlite3, sys
-con = sqlite3.connect(sys.argv[1])
-cur = con.execute(
-    "UPDATE symbols SET impl_start_line = ? "
-    "WHERE name = ? AND impl_start_line > 0", (int(sys.argv[3]), sys.argv[2]))
-con.commit()
-print(cur.rowcount)
-'@ | Set-Content $fgnPy -Encoding ascii
 
 $spanA = @(Get-ImplSpan $db3 'ForeignA')
 $spanB = @(Get-ImplSpan $db3 'ForeignB')
@@ -897,7 +878,7 @@ foreach ($p in @(@{ N = 'ForeignA'; Want = 'A * 7' }, @{ N = 'ForeignB'; Want = 
     (($r.Count -eq 1) -and ($r[0] -eq $p.Want)) ("returns=" + ($r -join ','))
 }
 
-$rc3 = (& python $fgnPy $db3 'ForeignB' ($spanA[0] - 1)) -join ''
+$rc3 = [string][DlSqlite]::ExecChanges($db3, "UPDATE symbols SET impl_start_line = $($spanA[0] - 1) WHERE name = 'ForeignB' AND impl_start_line > 0")
 Check 'PRECONDITION (foreign): the UPDATE moved exactly ONE ForeignB row' ($rc3.Trim() -eq '1') ("rowcount=" + $rc3)
 
 $spanB2 = @(Get-ImplSpan $db3 'ForeignB')
@@ -972,16 +953,6 @@ $src4 = ([IO.File]::ReadAllLines($tgt4) -replace '</?para>','')
 # Keyed on QUALIFIED name, not on `name`: both rows are called `Same`, so the
 # scenario-3 script would move BOTH and the doctored span would no longer be
 # distinguishable from a global shift.
-$snPy = Join-Path $sc4 'samenamespan.py'
-@'
-import sqlite3, sys
-con = sqlite3.connect(sys.argv[1])
-cur = con.execute(
-    "UPDATE symbols SET impl_start_line = ? "
-    "WHERE qualified_name = ? AND impl_start_line > 0", (int(sys.argv[3]), sys.argv[2]))
-con.commit()
-print(cur.rowcount)
-'@ | Set-Content $snPy -Encoding ascii
 
 $spanSA = @(Get-ImplSpanQ $db4 'returns.TAlpha.Same')
 $spanSB = @(Get-ImplSpanQ $db4 'returns.TBeta.Same')
@@ -1008,7 +979,7 @@ foreach ($p in @(@{ Q = 'returns.TAlpha.Same'; Want = 'A * 11' }, @{ Q = 'return
     (($r.Count -eq 1) -and ($r[0] -eq $p.Want)) ("returns=" + ($r -join ','))
 }
 
-$rc4 = (& python $snPy $db4 'returns.TBeta.Same' ($spanSA[0] - 1)) -join ''
+$rc4 = [string][DlSqlite]::ExecChanges($db4, "UPDATE symbols SET impl_start_line = $($spanSA[0] - 1) WHERE qualified_name = 'returns.TBeta.Same' AND impl_start_line > 0")
 Check 'PRECONDITION (same-name): the UPDATE moved exactly ONE row, TBeta.Same''s' ($rc4.Trim() -eq '1') ("rowcount=" + $rc4)
 
 $spanSB2 = @(Get-ImplSpanQ $db4 'returns.TBeta.Same')
