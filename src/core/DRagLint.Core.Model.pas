@@ -317,7 +317,11 @@ const
     * calls: a member call whose receiver chain starts on an earlier line and passes the 512-char
       receiver_text cap (T-11) is declined, no longer bound as a bare call to a same-named routine
       (TCallResolver.ResolveOne, DotQualifiedName). }
-  DRAGLINT_EXTRACTOR_VERSION = '1.59.0-alpha';
+  { 1.59.0 -> 1.61.0 (2026-11-29, 1.61, lane EXT -- ONE bump for 1.61; every index re-parses once):
+    * refs.receiver_text: the cap is 4096 chars (was 512), and a longer receiver is recorded as the
+      sentinel '(?)' instead of '' -- '' read as "no receiver" to every reader (item 10). A subscript
+      whose entity passes the cap now gets its index-access ref (was none). }
+  DRAGLINT_EXTRACTOR_VERSION = '1.61.0-alpha';
   /// <summary>The identity of what this build DERIVES from parses it already
   /// has -- call_edges, type_ancestors, type_helpers and unit_uses targets.
   /// Deliberately SEPARATE from <see cref="DRAGLINT_EXTRACTOR_VERSION"/>.</summary>
@@ -593,7 +597,10 @@ const
   /// a call with no receiver from the parse nor its line, but a '.' before its name (a chain
   /// continued from an earlier line past the receiver_text cap), is declined instead of bound bare;
   /// the purity stage then takes no Self effect from it (lane RESOLVE).</para>
-  DRAGLINT_RESOLVER_VERSION = '1.59.0-alpha';
+  /// <para>1.59.0-alpha -&gt; 1.61.0-alpha (2026-11-29, 1.61, rides the 1.61.0 extractor re-parse):
+  /// receivers past 512 chars are now parse facts (cap 4096, sentinel '(?)' beyond), so the
+  /// resolver no longer persists its one-line scan over an empty fact (lane EXT item 10).</para>
+  DRAGLINT_RESOLVER_VERSION = '1.61.0-alpha';
   /// <summary>Hidden per-project folder holding everything drag-lint keeps for
   /// one Delphi project: its index, its drag-lint-project.json, its reports, and
   /// the ghost-compile journal that first created the folder.</summary>
@@ -3473,6 +3480,13 @@ const
   /// certain call edge (150 X1) until 1.52. Emitted only by a deep (usage-ref) parse. Pinned by
   /// tests\autotest\run_exports_clause_refs.ps1 and run_extgaps2_extraction.ps1.</remarks>
   REF_KIND_EXPORT = 'export';
+  /// <summary>1.61 EXT item 10: refs.receiver_text of a receiver longer than the parser's 4096-char
+  /// cap. A receiver IS there (so it is never '', which means "bare name"), but its text was not kept.</summary>
+  /// <remarks>Not valid Delphi, so no reader can type it or match it against a name: the resolver
+  /// declines, lint rules treat it as qualified. A reader that takes "a receiver is recorded" as
+  /// proof of an anchored match must test for it (Doc.SymbolFacts EdgeVerified). Pinned by
+  /// tests\callresolve\run_receiver_text_long.ps1 (R4).</remarks>
+  REF_RECEIVER_TOO_LONG = '(?)';
   /// <summary>E-RENAME-RESIDUE (1.52, lane RENFACT): one subscript `X[...]`, name_text REF_NAME_INDEX_ACCESS,
   /// receiver_text = the subscripted expression (`Bag`, `Shelf.Bag`, `Rack[0]`), span = the bracket group.</summary>
   /// <remarks>The resolver binds it to the DEFAULT array property the subscript reaches -- `Bag[0]` is

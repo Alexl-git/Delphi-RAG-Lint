@@ -5,7 +5,8 @@
   continued on the next line leaves the resolver's line scan nothing either, so
   `S<NL> .Replace(..) x12<NL> .Twin('x')` stores the call `Twin` with receiver_text ''.
   The rule read '' as "bare name" and reported `.Twin` as the uA/uB uses-order case.
-   * precondition: the chained Twin call has receiver_text '' AND a member-access twin
+   * precondition: the chained Twin call and its member-access twin both carry the WHOLE chain as
+     receiver_text (1.61 EXT item 10: the parser records receivers past 512 chars; on 1.59 both were '')
    * NEG: uChain (`.Twin` after the long chain) -> nothing
    * positive control: uBare (bare `Twin('y')`, same two units used) -> one finding
   Run from a NEUTRAL CWD, pwsh 7.
@@ -47,9 +48,9 @@ Push-Location C:\TEMP
 try {
   & { $ErrorActionPreference = 'Continue'; & $Exe index $srcDir --db $db 2>&1 | ForEach-Object { "$_" } } | Out-Null
   if (-not (Test-Path $db)) { $hint = Get-ExeStartFailureHint $LASTEXITCODE; if ($hint) { Write-Host "FATAL: $hint" -ForegroundColor Red }; Write-Host "FATAL: index did not produce $db" -ForegroundColor Red; exit 2 }
-  # precondition: the fixture really loses the receiver (else the NEG check is vacuous)
-  $pre = & { $ErrorActionPreference = 'Continue'; & $Exe sql --query "select count(*) n from refs r join files f on f.id=r.file_id where f.path like '%uChain.pas' and r.name_text='Twin' and coalesce(r.receiver_text,'')='' and r.kind in ('call','member-access')" --db $db --json 2>&1 | ForEach-Object { "$_" } } | Out-String
-  Check 'precondition: chained Twin has call + member-access rows, both with no receiver text' ($pre -match '\[\s*\[\s*2\s*\]\s*\]') ($pre -replace '\s+', ' ')
+  # precondition: the fixture's receiver is past the OLD 512 cap and is now recorded (1.61 EXT item 10)
+  $pre = & { $ErrorActionPreference = 'Continue'; & $Exe sql --query "select count(*) n from refs r join files f on f.id=r.file_id where f.path like '%uChain.pas' and r.name_text='Twin' and length(coalesce(r.receiver_text,'')) > 512 and r.kind in ('call','member-access')" --db $db --json 2>&1 | ForEach-Object { "$_" } } | Out-String
+  Check 'precondition: chained Twin has call + member-access rows, both with the >512-char receiver recorded' ($pre -match '\[\s*\[\s*2\s*\]\s*\]') ($pre -replace '\s+', ' ')
   $out = @(& { $ErrorActionPreference = 'Continue'; & $Exe lint-all --db $db --rule ambiguous-unit-reference 2>&1 | ForEach-Object { "$_" } } | Out-String) -split "`r?`n" |
     Where-Object { $_ -match 'ambiguous-unit-reference:' }
   Check 'NEG: .Twin after a receiver the index lost -> nothing' (@($out | Where-Object { $_ -match 'uChain\.pas' }).Count -eq 0) ($out -join ' | ')

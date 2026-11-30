@@ -92,9 +92,10 @@ Push-Location C:\TEMP
 try {
   & { $ErrorActionPreference = 'Continue'; & $Exe index $srcDir --db $db 2>&1 | ForEach-Object { "$_" } } | Out-Null
   if (-not (Test-Path $db)) { $hint = Get-ExeStartFailureHint $LASTEXITCODE; if ($hint) { Write-Host "FATAL: $hint" -ForegroundColor Red }; Write-Host "FATAL: index did not produce $db" -ForegroundColor Red; exit 2 }
-  # precondition: the fixture really crosses the parser cap (else the NEG checks are vacuous)
-  $rcv = & { $ErrorActionPreference = 'Continue'; & $Exe sql --query "select count(*) n from refs r join files f on f.id=r.file_id where f.path like '%uLongRcv.pas' and r.name_text='CsPad' and r.kind='call' and coalesce(r.receiver_text,'')=''" --db $db --json 2>&1 | ForEach-Object { "$_" } } | Out-String
-  Check 'precondition: all five CsPad call refs carry no receiver text' ($rcv -match '\[\s*\[\s*5\s*\]\s*\]') ($rcv -replace '\s+', ' ')
+  # precondition: the two chained CsPad calls carry the >512-char receiver (1.61 EXT item 10 records it;
+  # 1.59 stored '' for all five, which is what the reader-side AfterDot check in MissingUses covers)
+  $rcv = & { $ErrorActionPreference = 'Continue'; & $Exe sql --query "select count(*) n from refs r join files f on f.id=r.file_id where f.path like '%uLongRcv.pas' and r.name_text='CsPad' and r.kind='call' and length(coalesce(r.receiver_text,'')) > 512" --db $db --json 2>&1 | ForEach-Object { "$_" } } | Out-String
+  Check 'precondition: the two chained CsPad call refs carry their >512-char receiver' ($rcv -match '\[\s*\[\s*2\s*\]\s*\]') ($rcv -replace '\s+', ' ')
   $out = @(& { $ErrorActionPreference = 'Continue'; & $Exe lint (Join-Path $srcDir 'uLongRcv.pas') --db $db --rule unit-missing-from-uses --quiet 2>&1 | ForEach-Object { "$_" } } | Out-String) -split "`r?`n" |
     Where-Object { $_ -match 'unit-missing-from-uses' }
   Write-Host 'FINDINGS' -ForegroundColor Cyan

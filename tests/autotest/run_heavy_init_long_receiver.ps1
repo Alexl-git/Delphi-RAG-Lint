@@ -5,7 +5,8 @@
   on the next line leaves the resolver's line scan nothing either, so `S<NL> .Replace(..) x12<NL>
   .Reset` stores `Reset` with receiver_text ''. HeavyCategoryOfRef read '' as a bare routine:
   the file-system `Reset(F)` (false positive), and `.ExecSQL` was not a member (false negative).
-   * precondition: the chained Reset has no receiver text
+   * precondition: the chained Reset carries the >512-char chain as receiver_text (1.61 EXT item 10;
+     '' on 1.59)
    * NEG: uLong (`.Reset` after the long chain) -> nothing
    * NEG: uShort (`.Reset` after a short receiver) -> nothing
    * POS: uLongDb (`.ExecSQL` after the long chain) -> one database finding
@@ -49,8 +50,8 @@ Push-Location C:\TEMP
 try {
   & { $ErrorActionPreference = 'Continue'; & $Exe index $srcDir --db $db 2>&1 | ForEach-Object { "$_" } } | Out-Null
   if (-not (Test-Path $db)) { $hint = Get-ExeStartFailureHint $LASTEXITCODE; if ($hint) { Write-Host "FATAL: $hint" -ForegroundColor Red }; Write-Host "FATAL: index did not produce $db" -ForegroundColor Red; exit 2 }
-  $pre = & { $ErrorActionPreference = 'Continue'; & $Exe sql --query "select count(*) n from refs r join files f on f.id=r.file_id where f.path like '%uLong.pas' and r.name_text='Reset' and coalesce(r.receiver_text,'')=''" --db $db --json 2>&1 | ForEach-Object { "$_" } } | Out-String
-  Check 'precondition: the chained Reset carries no receiver text' ($pre -notmatch '\[\s*\[\s*0\s*\]\s*\]' -and $pre -match '"rows"') ($pre -replace '\s+', ' ')
+  $pre = & { $ErrorActionPreference = 'Continue'; & $Exe sql --query "select count(*) n from refs r join files f on f.id=r.file_id where f.path like '%uLong.pas' and r.name_text='Reset' and length(coalesce(r.receiver_text,'')) > 512" --db $db --json 2>&1 | ForEach-Object { "$_" } } | Out-String
+  Check 'precondition: the chained Reset carries its >512-char receiver text' ($pre -notmatch '\[\s*\[\s*0\s*\]\s*\]' -and $pre -match '"rows"') ($pre -replace '\s+', ' ')
   $out = @(& { $ErrorActionPreference = 'Continue'; & $Exe lint-all --db $db --rule heavy-initialization 2>&1 | ForEach-Object { "$_" } } | Out-String) -split "`r?`n" |
     Where-Object { $_ -match 'heavy-initialization:' }
   Check 'NEG: .Reset after a receiver the index lost -> nothing' (@($out | Where-Object { $_ -match '\\uLong\.pas' }).Count -eq 0) ($out -join ' | ')

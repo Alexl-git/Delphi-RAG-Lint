@@ -690,9 +690,20 @@ begin
 end;
 
 const
-  { T-11: a longer receiver is not recorded at parse ('' -> NULL), and the
-    resolver falls back to its line scan for it. }
-  RECEIVER_TEXT_MAX = 512;
+  { T-11: the longest receiver recorded as text. 1.61 EXT item 10: was 512, and a
+    longer receiver was stored as '' -- which every reader (MissingUses,
+    InitSections, the call resolver, purity) takes for "no receiver", so the
+    13th link of a fluent chain read as a BARE name. Now 4096 (a hand-written
+    chain fits; the per-ref cost of a pathological generated chain stays
+    bounded), and a longer receiver is REF_RECEIVER_TOO_LONG, never ''. }
+  RECEIVER_TEXT_MAX = 4096;
+
+{ 1.61 EXT item 10: ARcv as it is recorded -- REF_RECEIVER_TOO_LONG when it is
+  longer than RECEIVER_TEXT_MAX, else unchanged ('' stays ''). }
+function CappedReceiverText(const ARcv: string): string;
+begin
+  Result:= if Length(ARcv) > RECEIVER_TEXT_MAX then REF_RECEIVER_TOO_LONG else ARcv;
+end;
 
 { T-11: ARaw (a receiver's source slice) with comments dropped, every run of
   whitespace / comments folded to ONE blank, and no blank kept before
@@ -772,15 +783,15 @@ end;
   next line, a dot at line end, and every receiver of a file edited since).
   '' -- the column stays NULL and the resolver's line scan runs as before --
   when ADot is not an exprDot, its lhs is missing, is or holds an ERROR node
-  (never a partial slice), or the text exceeds RECEIVER_TEXT_MAX. }
+  (never a partial slice). A text longer than RECEIVER_TEXT_MAX is
+  REF_RECEIVER_TOO_LONG (1.61 EXT item 10; was ''). }
 function ReceiverTextOf(const ADot: TTSNode; const ASource: TBytes): string;
 begin
   Result:= '';
   if ADot.IsNull or (ADot.NodeType <> 'exprDot') then Exit;
   var L:= ADot.ChildByField('lhs');
   if L.IsNull or L.IsError or L.HasError then Exit;
-  Result:= NormaliseReceiverText(NodeText(L, ASource));
-  if Length(Result) > RECEIVER_TEXT_MAX then Result:= '';
+  Result:= CappedReceiverText(NormaliseReceiverText(NodeText(L, ASource)));
 end;
 
 { 1.52 EXTP: REF_KIND_WRITE_THROUGH lives in DRagLint.Core.Model beside the other REF_KIND_* constants. }
@@ -812,14 +823,15 @@ end;
   name '[]', receiver = the entity X normalised like ReceiverTextOf, span from the bracket group (the
   'args' field; the whole node when the grammar gives none) to the subscript's end. `Bag[0]` reaches
   TBag.Items without naming it, so before this the site had no ref at all; the resolver decides which
-  subscripts reach a default property. Nothing when the entity is missing, is or holds an ERROR node,
-  or is too long to be a receiver. Pinned by tests\autotest\run_v152_RENFACT.ps1. }
+  subscripts reach a default property. Nothing when the entity is missing, is or holds an ERROR node;
+  an entity past RECEIVER_TEXT_MAX gets REF_RECEIVER_TOO_LONG as receiver (1.61 EXT item 10; was no
+  ref). Pinned by tests\autotest\run_v152_RENFACT.ps1 and tests\callresolve\run_receiver_text_long.ps1. }
 procedure EmitIndexAccessRef(const ASub: TTSNode; const AState: TWalkState);
 begin
   var Entity:= ASub.ChildByField('entity');
   if Entity.IsNull or Entity.IsError or Entity.HasError then Exit;
-  var Rcv: string:= NormaliseReceiverText(NodeText(Entity, AState.Source));
-  if (Rcv = '') or (Length(Rcv) > RECEIVER_TEXT_MAX) then Exit;
+  var Rcv: string:= CappedReceiverText(NormaliseReceiverText(NodeText(Entity, AState.Source)));
+  if Rcv = '' then Exit;
   var Args:= ASub.ChildByField('args');
   if Args.IsNull then Args:= ASub;
   AState.EmitRef(REF_KIND_INDEX_ACCESS, REF_NAME_INDEX_ACCESS, ASub, Rcv);
