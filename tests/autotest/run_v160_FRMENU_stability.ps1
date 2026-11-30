@@ -1,0 +1,95 @@
+#Requires -Version 7.3
+<#
+  run_v160_FRMENU_stability.ps1 -- read-dfm and read-grid must not fight over DL_GRID_COLUMNS (1.60 lane FR-MENU; risk
+  recorded by FR-READ). One schema-6 repository, the fixture form tests\fieldrepo\gridread\uGridRead.dfm (one
+  TcxGridDBTableView and one TDBGrid on the same table): read-dfm -> read-grid -> read-dfm -> read-grid, each step
+  applied. The SECOND pass of each verb must plan ZERO changes, and no pass may plan an unchecked delete of rows the
+  other verb stored.
+
+  A MISSING engine is a FAIL here, never a skip. Exit 0 only when every check passes.
+
+  Parameters:
+    -Repo  repo root (default: two levels above this script)
+    -Exe   the engine (default: <Repo>\src\cli\Win64\Debug\drag-lint.exe, the linked build of this checkout)
+#>
+[CmdletBinding()]
+param([string]$Repo = '',
+      [string]$Exe = '')
+if (-not $Repo) { $Repo = (Resolve-Path "$PSScriptRoot\..\..").Path }
+if (-not $Exe) { $Exe = Join-Path $Repo 'src\cli\Win64\Debug\drag-lint.exe' }
+$ErrorActionPreference = 'Stop'
+Write-Host '== v160 FR-MENU: read-dfm / read-grid stability ==' -ForegroundColor Cyan
+if (-not (Test-Path -LiteralPath $Exe)) { Write-Host "V160 FRMENU STABILITY: FAIL -- engine not found: $Exe" -ForegroundColor Red; exit 1 }
+$script:pass = 0
+$script:fail = 0
+function Check([string]$Name, [bool]$Cond, [string]$Detail = '') {
+  if ($Cond) { $script:pass++; Write-Host "PASS $Name" }
+  else { $script:fail++; Write-Host "FAIL $Name $Detail" -ForegroundColor Red }
+}
+function Invoke-Engine([string[]]$EngineArgs) {
+  $out = & { $ErrorActionPreference = 'Continue'; & $Exe @EngineArgs 2>$null }
+  return [pscustomobject]@{ Code = $LASTEXITCODE; Out = (@($out) -join "`n") }
+}
+function Get-Plan([string]$Verb, [string]$Dfm, [string]$RepoFile) {
+  $extra = if ($Verb -eq 'read-dfm') { @('--direction', 'dfm-to-repo') } else { @() }
+  $r = Invoke-Engine (@('repo', $Verb, '--repo', $RepoFile, '--dfm', $Dfm, '--json') + $extra)
+  $j = $null
+  try { $j = $r.Out | ConvertFrom-Json } catch { $j = $null }
+  $changes = @()
+  if ($j -and $j.changeSet) { $changes = @($j.changeSet.changes) }
+  return [pscustomobject]@{ Code = $r.Code; Json = $j; Changes = $changes; Out = $r.Out }
+}
+function Test-GridChanges($Changes) { return @($Changes | Where-Object { $_.target -like 'DL_GRID_COLUMNS*' -or $_.target -like 'DL_FIELDS_INFO*' }) }
+$work = Join-Path $env:TEMP "drag-lint-v160-frmenu-stab-$PID"
+New-Item -ItemType Directory -Path $work -Force | Out-Null
+try {
+  $dfm = Join-Path $work 'uGridRead.dfm'
+  Copy-Item -LiteralPath (Join-Path $Repo 'tests\fieldrepo\gridread\uGridRead.dfm') -Destination $dfm
+  $repoFile = Join-Path $work 'fields.dlrepo'
+  $r = Invoke-Engine @('repo', 'init', '--repo', $repoFile)
+  Check 'S0 repo init' ($r.Code -eq 0) "exit $($r.Code)"
+
+  # pass 1 of each verb, applied
+  $p = Get-Plan 'read-dfm' $dfm $repoFile
+  Check 'S1 read-dfm pass 1 dry run exit 0' ($p.Code -eq 0) "exit $($p.Code): $($p.Out)"
+  $r = Invoke-Engine @('repo', 'read-dfm', '--repo', $repoFile, '--dfm', $dfm, '--direction', 'dfm-to-repo', '--apply')
+  Check 'S1 read-dfm pass 1 apply exit 0' ($r.Code -eq 0) "exit $($r.Code)"
+  $p = Get-Plan 'read-grid' $dfm $repoFile
+  Check 'S2 read-grid pass 1 dry run exit 0' ($p.Code -eq 0) "exit $($p.Code)"
+  $dels = @($p.Changes | Where-Object { $_.op -eq 'delete' })
+  Check 'S2 read-grid pass 1 plans no delete of rows read-dfm stored' ($dels.Count -eq 0) (($dels | ForEach-Object { "$($_.target) checked=$($_.checked)" }) -join ' | ')
+  $r = Invoke-Engine @('repo', 'read-grid', '--repo', $repoFile, '--dfm', $dfm, '--apply')
+  Check 'S2 read-grid pass 1 apply exit 0' ($r.Code -eq 0) "exit $($r.Code)"
+
+  # pass 2 of each verb: nothing to do
+  $p = Get-Plan 'read-dfm' $dfm $repoFile
+  $detail = ($p.Changes | ForEach-Object { "$($_.op) $($_.target) [$($_.prop)] '$($_.old)'->'$($_.new)' checked=$($_.checked)" }) -join ' | '
+  Check 'S3 read-dfm pass 2 plans ZERO changes after read-grid' ($p.Code -eq 0 -and $p.Changes.Count -eq 0) $detail
+  $p = Get-Plan 'read-grid' $dfm $repoFile
+  $detail = ($p.Changes | ForEach-Object { "$($_.op) $($_.target) [$($_.prop)] '$($_.old)'->'$($_.new)' checked=$($_.checked)" }) -join ' | '
+  Check 'S4 read-grid pass 2 plans ZERO changes after read-dfm' ($p.Code -eq 0 -and $p.Changes.Count -eq 0) $detail
+  $unchecked = @($p.Changes | Where-Object { $_.op -eq 'delete' -and -not $_.checked })
+  Check 'S4 no unchecked delete of the other verb''s rows' ($unchecked.Count -eq 0) (($unchecked | ForEach-Object { $_.target }) -join ' | ')
+
+  # the other order: a fresh repository, read-grid first
+  $repo2 = Join-Path $work 'fields2.dlrepo'
+  $r = Invoke-Engine @('repo', 'init', '--repo', $repo2)
+  $r = Invoke-Engine @('repo', 'read-grid', '--repo', $repo2, '--dfm', $dfm, '--apply')
+  Check 'S5 read-grid first apply exit 0' ($r.Code -eq 0) "exit $($r.Code)"
+  $p = Get-Plan 'read-dfm' $dfm $repo2
+  $dels = @($p.Changes | Where-Object { $_.op -eq 'delete' -and (Test-GridChanges @($_)).Count -gt 0 })
+  Check 'S6 read-dfm after read-grid plans no delete of grid rows' ($dels.Count -eq 0) (($dels | ForEach-Object { "$($_.target) checked=$($_.checked)" }) -join ' | ')
+  $r = Invoke-Engine @('repo', 'read-dfm', '--repo', $repo2, '--dfm', $dfm, '--direction', 'dfm-to-repo', '--apply')
+  $p = Get-Plan 'read-grid' $dfm $repo2
+  $detail = ($p.Changes | ForEach-Object { "$($_.op) $($_.target) [$($_.prop)] '$($_.old)'->'$($_.new)' checked=$($_.checked)" }) -join ' | '
+  Check 'S7 read-grid after read-dfm (this order) plans ZERO changes' ($p.Code -eq 0 -and $p.Changes.Count -eq 0) $detail
+  $p = Get-Plan 'read-dfm' $dfm $repo2
+  $detail = ($p.Changes | ForEach-Object { "$($_.op) $($_.target) [$($_.prop)] '$($_.old)'->'$($_.new)' checked=$($_.checked)" }) -join ' | '
+  Check 'S8 read-dfm pass 2 (this order) plans ZERO changes' ($p.Code -eq 0 -and $p.Changes.Count -eq 0) $detail
+} finally {
+  if (Test-Path -LiteralPath $work) { [IO.Directory]::Delete($work, $true) }
+}
+Write-Host "SUMMARY pass=$($script:pass) fail=$($script:fail)"
+if ($script:fail -gt 0) { Write-Host 'V160 FRMENU STABILITY: FAIL' -ForegroundColor Red; exit 1 }
+Write-Host 'V160 FRMENU STABILITY: PASS' -ForegroundColor Green
+exit 0

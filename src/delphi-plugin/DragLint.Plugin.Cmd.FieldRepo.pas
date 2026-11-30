@@ -16,6 +16,12 @@ unit DragLint.Plugin.Cmd.FieldRepo;
   of Dataset (repo write-dfm). Each is a dry run, a list of the changes to check
   (DragLint.Plugin.FieldSelectDialog) and one run with the --select file of it.
 
+  1.60 (FR-MENU) renames the four form rows (Read Field Info from Dataset / from
+  All Datasets on Form, Write Field Info into Dataset..., Copy Grid Columns to
+  Grid...) and adds the grid rows: Read from Grid or Layout, Read from All Grids
+  on This Form (repo read-grid) and Write to Grid or Layout... (repo write-grid),
+  each a dry run, the changes to check, and one run with the --select file.
+
   The IDE parts (active project, engine exe, async runner) sit behind
   a not-CONSOLE conditional so that the headless console runners
   (run_v152_PLUGFRAME_cmdtable.ps1, run_v152_TTIDE_menu.ps1) compile this unit
@@ -107,6 +113,7 @@ uses
   DragLint.Plugin.Theme,
   DragLint.Plugin.FieldSelectModel,
   DragLint.Plugin.FieldSelectDialog,
+  DragLint.Plugin.GridRepoModel,
   {$ENDIF}
   DragLint.Plugin.Cmd.GridCopy,
   DragLint.Plugin.Cmd152;
@@ -616,7 +623,7 @@ begin
         var
           Notice: string;
         begin
-          Notice:= if SubVerb = SUB_WRITE_DFM then AfterWrite(Form, pExitCode, Before) else '';
+          Notice:= if (SubVerb = SUB_WRITE_DFM) or (SubVerb = SUB_WRITE_GRID) then AfterWrite(Form, pExitCode, Before) else '';
           if Notice = '' then ShowRunResult(Form.Title, pExitCode, ApplyLog(pOutput, SUMMARY_LINES))
           else ShowMessage(Form.Title + (if pExitCode = 0 then '' else ' -- exit ' + IntToStr(pExitCode)) + sLineBreak + sLineBreak + Notice + sLineBreak + sLineBreak + ApplyLog(pOutput, SUMMARY_LINES));
         end);
@@ -754,6 +761,16 @@ begin
     end);
 end;
 
+{ The dataset or grid of pDatasets selected in the designer, the only one, or the one the user picks; pNext gets its name. }
+procedure ChooseOne(const pForm: TFormContext; const pDatasets: TArray<TFsDataset>; const pNext: TDatasetStep);
+var
+  Index: Integer;
+begin
+  Index:= DatasetToUse(pDatasets, pForm.Selected);
+  if (Index < 0) and not PickDataset(pForm.Title, pDatasets, ApplyIdeTheme, Index) then Exit;
+  if (Index >= 0) and (Index < Length(pDatasets)) then pNext(pForm, pDatasets[Index].Name);
+end;
+
 { The dataset selected in the designer, the only one, or the one the user picks. }
 procedure ForDataset(const pForm: TFormContext; const pNext: TDatasetStep);
 var
@@ -767,7 +784,6 @@ begin
     var
       Datasets: TArray<TFsDataset>;
       Error: string;
-      Index: Integer;
     begin
       if ParseDatasets(pOutput, Datasets, Error) and (Length(Datasets) = 0) then Error:= 'the form has no dataset';
       if Error <> '' then
@@ -775,8 +791,7 @@ begin
         Form.Show(Error);
         Exit;
       end;
-      Index:= DatasetToUse(Datasets, Form.Selected);
-      if (Index >= 0) or PickDataset(Form.Title, Datasets, ApplyIdeTheme, Index) then Next(Form, Datasets[Index].Name);
+      ChooseOne(Form, Datasets, Next);
     end);
 end;
 
@@ -784,24 +799,115 @@ procedure InvokeReadDataset(Sender: TObject);
 var
   Form: TFormContext;
 begin
-  if ResolveForm('Read Fields from Dataset', Form) then ForDataset(Form, ReadFields);
+  if ResolveForm('Read Field Info from Dataset', Form) then ForDataset(Form, ReadFields);
 end;
 
 procedure InvokeReadForm(Sender: TObject);
 var
   Form: TFormContext;
 begin
-  if ResolveForm('Read Fields of All Datasets of Form', Form) then ReadFields(Form, '');
+  if ResolveForm('Read Field Info from All Datasets on Form', Form) then ReadFields(Form, '');
 end;
 
 procedure InvokeSelectFields(Sender: TObject);
 var
   Form: TFormContext;
 begin
-  if ResolveForm('Select Fields of Dataset', Form) then ForDataset(Form, SelectDatasetFields);
+  if ResolveForm('Write Field Info into Dataset', Form) then ForDataset(Form, SelectDatasetFields);
+end;
+
+{ repo read-grid / write-grid on the view pView ('' = every grid, read only): dry run, confirm, apply with the plan id. }
+procedure GridPlan(const pForm: TFormContext; const pSub, pView: string);
+var
+  Form: TFormContext;
+  Sub, View: string;
+begin
+  Form:= pForm;
+  Sub:= pSub;
+  View:= pView;
+  RunFormStep(Form, Sub, GridArgs(Sub, Form.Dfm, View, True),
+    procedure(const pOutput: string)
+    var
+      Plan: TFsPlan;
+    begin
+      if not PlanOf(Form, pOutput, Plan) or not Confirmed(Form, Plan) then Exit;
+      if ModuleIsDirty(OpenModuleOf(Form.Dfm)) then Form.Show(NOT_WRITTEN_DIRTY)
+      else ApplySelection(Form, Sub, GridArgs(Sub, Form.Dfm, View, False), Plan);
+    end);
+end;
+
+procedure ReadGrid(const pForm: TFormContext; const pView: string);
+begin
+  GridPlan(pForm, SUB_READ_GRID, pView);
+end;
+
+procedure WriteGrid(const pForm: TFormContext; const pView: string);
+begin
+  GridPlan(pForm, SUB_WRITE_GRID, pView);
+end;
+
+{ The grid selected in the designer, the only one, or the one the user picks (the views come from a read-only dry run). }
+procedure ForGridView(const pForm: TFormContext; const pNext: TDatasetStep);
+var
+  Form: TFormContext;
+  Next: TDatasetStep;
+begin
+  Form:= pForm;
+  Next:= pNext;
+  RunFormStep(Form, SUB_READ_GRID, GridArgs(SUB_READ_GRID, Form.Dfm, '', True),
+    procedure(const pOutput: string)
+    var
+      Views: TArray<TFsDataset>;
+      Error: string;
+    begin
+      if ParseGridViews(pOutput, Views, Error) and (Length(Views) = 0) then Error:= 'the form has no grid';
+      if Error <> '' then
+      begin
+        Form.Show(Error);
+        Exit;
+      end;
+      ChooseOne(Form, Views, Next);
+    end);
+end;
+
+procedure InvokeReadGrid(Sender: TObject);
+var
+  Form: TFormContext;
+begin
+  if ResolveForm('Read from Grid or Layout', Form) then ForGridView(Form, ReadGrid);
+end;
+
+procedure InvokeReadAllGrids(Sender: TObject);
+var
+  Form: TFormContext;
+begin
+  if ResolveForm('Read from All Grids on This Form', Form) then ReadGrid(Form, '');
+end;
+
+procedure InvokeWriteGrid(Sender: TObject);
+var
+  Form: TFormContext;
+begin
+  if ResolveForm('Write to Grid or Layout', Form) then ForGridView(Form, WriteGrid);
 end;
 
 {$ELSE}
+
+procedure InvokeReadGrid(Sender: TObject);
+begin
+  Cmd152NotYetAvailable(READ_GRID_CMD_ID);
+end;
+
+procedure InvokeReadAllGrids(Sender: TObject);
+begin
+  Cmd152NotYetAvailable(READ_ALL_GRIDS_CMD_ID);
+end;
+
+procedure InvokeWriteGrid(Sender: TObject);
+begin
+  Cmd152NotYetAvailable(WRITE_GRID_CMD_ID);
+end;
+
 
 procedure InvokeReadDataset(Sender: TObject);
 begin
@@ -850,23 +956,6 @@ end;
 
 {$ENDIF}
 
-{ v160 FRAME: click stubs of the three grid rows (PLAN-160 items 5, 6; captions Q160-4 A). Lane FR-MENU replaces
-  each with the real command (repo read-grid / write-grid, CONTRACTS.md sections 4-6) and sets its row Visible. }
-procedure InvokeReadGrid(Sender: TObject);
-begin
-  Cmd152NotYetAvailable(READ_GRID_CMD_ID);
-end;
-
-procedure InvokeReadAllGrids(Sender: TObject);
-begin
-  Cmd152NotYetAvailable(READ_ALL_GRIDS_CMD_ID);
-end;
-
-procedure InvokeWriteGrid(Sender: TObject);
-begin
-  Cmd152NotYetAvailable(WRITE_GRID_CMD_ID);
-end;
-
 procedure RegisterRow(const pId, pCaption: string; pVisible: Boolean; pClick: TCmd152Click);
 var
   Command: TCmd152Command;
@@ -891,14 +980,14 @@ begin
   RegisterRow('field-repository-04-dataservice', 'Generate DataService Units...', True, InvokeDataService);
   RegisterRow('field-repository-05-memtable', 'FDMemTable from CSV...', True, InvokeMemTableFromCsv);
   RegisterRow('field-repository-06-paramarray', 'Param Array Assistant...', True, InvokeParamArray);
-  RegisterRow('field-repository-07-read-dataset', 'Read Fields from Dataset...', True, InvokeReadDataset);
-  RegisterRow('field-repository-08-read-form', 'Read Fields of All Datasets of Form...', True, InvokeReadForm);
-  RegisterRow('field-repository-09-select-fields', 'Select Fields of Dataset...', True, InvokeSelectFields);
-  RegisterRow('field-repository-10-grid-copy', 'Copy Grid Columns...', True, InvokeGridCopy);  { literal = GRID_COPY_CMD_ID: the docs / registry harvest reads RegisterRow('<id>', '<caption>' by literal }
-  { v160 FRAME: hidden until lane FR-MENU ships them (literals = the *_CMD_ID constants, same harvest rule as above) }
-  RegisterRow('field-repository-11-read-grid', 'Read from Grid or Layout', False, InvokeReadGrid);
-  RegisterRow('field-repository-12-read-all-grids', 'Read from All Grids on This Form', False, InvokeReadAllGrids);
-  RegisterRow('field-repository-13-write-grid', 'Write to Grid or Layout...', False, InvokeWriteGrid);
+  RegisterRow('field-repository-07-read-dataset', 'Read Field Info from Dataset', True, InvokeReadDataset);
+  RegisterRow('field-repository-08-read-form', 'Read Field Info from All Datasets on Form', True, InvokeReadForm);
+  RegisterRow('field-repository-09-select-fields', 'Write Field Info into Dataset...', True, InvokeSelectFields);
+  RegisterRow('field-repository-10-grid-copy', 'Copy Grid Columns to Grid...', True, InvokeGridCopy);  { literal = GRID_COPY_CMD_ID: the docs / registry harvest reads RegisterRow('<id>', '<caption>' by literal }
+  { v160 FR-MENU: the three grid rows, visible (literals = the *_CMD_ID constants, same harvest rule as above) }
+  RegisterRow('field-repository-11-read-grid', 'Read from Grid or Layout', True, InvokeReadGrid);
+  RegisterRow('field-repository-12-read-all-grids', 'Read from All Grids on This Form', True, InvokeReadAllGrids);
+  RegisterRow('field-repository-13-write-grid', 'Write to Grid or Layout...', True, InvokeWriteGrid);
 end;
 
 initialization
