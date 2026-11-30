@@ -442,7 +442,26 @@ begin
         if EnumByName.TryGetValue(LowerCase(DeclaredTypeName(V.Signature)), E) and (E > 0) then
           BoundToEnum.AddOrSetValue(V.Id, E);
       end;
-    for var Fi in AStore.GetAllFileIds do ScanFile(Fi);
+    { 1.60 PERF: read the full refs ONLY of a file with a sink ref. ScanFile exits on
+      a file whose SinkOf is empty, and SinkOf comes from exactly the refs this SQL
+      filter returns (same name test, re-applied here), so skipping the rest drops
+      no witness. It was 569 full-ref reads (885k rows, ~20 s) on drag-lint's own index. }
+    var AllFiles: TArray<Int64>:= AStore.GetAllFileIds;
+    var SinkNames: TArray<string>:= Sinks.Keys.ToArray;
+    var SinkFiles: TDictionary<Int64, Boolean>:= TDictionary<Int64, Boolean>.Create;
+    try
+      for var R in AStore.FindRefsNamingInFiles(AllFiles, SinkNames) do
+        if (R.EnclosingSymbolId > 0) and not SameText(R.Kind, REF_WRITE)
+           and Sinks.ContainsKey(LowerCase(R.NameText)) then
+          SinkFiles.AddOrSetValue(R.FileId, True);
+      for var Fi in AllFiles do
+        if SinkFiles.ContainsKey(Fi) then ScanFile(Fi);
+      if GetEnvironmentVariable('DRAGLINT_PROFILE') <> '' then
+        Writeln(ErrOutput, Format('  %s: scanned %d of %d file(s)',
+          [ENUM_ORDINAL_PERSISTED_RULE, SinkFiles.Count, Length(AllFiles)]));
+    finally
+      SinkFiles.Free;
+    end;
     for var Pair in Witness do Report(Enums[Pair.Key], Pair.Value);
     Result:= Findings.ToArray;
   finally
