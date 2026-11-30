@@ -144,7 +144,8 @@ procedure TestSchema;
 var
   vConn: TFDConnection;
 begin
-  Check('S1 schema 6 is the current schema', (REPO_SCHEMA_VERSION = 6) and (REPO_SCHEMA_VERSION_GRID = 6));
+  Check('S1 schema 6 brought the grid columns; the current schema is 6 or later (1.61: 7)', (REPO_SCHEMA_VERSION >= 6) and
+    (REPO_SCHEMA_VERSION_GRID = 6));
   Check('S2 schema 6 has the tables of schema 5, no new table', TableNames(6) = TableNames(5), TableNames(6));
   Check('S3 DL_GRID_COLUMNS of schema 6 = schema 5 + VIEW_CLASS, CAPTION, WIDTH, EVENT_NAMES',
     ColumnNames(6, REPO_TABLE_GRID_COLUMNS) = ColumnNames(5, REPO_TABLE_GRID_COLUMNS) + ',VIEW_CLASS,CAPTION,WIDTH,EVENT_NAMES',
@@ -153,8 +154,8 @@ begin
     ColumnNames(6, 'DL_FIELDS_INFO') = ColumnNames(5, 'DL_FIELDS_INFO') + ',UNBOUND_KIND', ColumnNames(6, 'DL_FIELDS_INFO'));
   vConn := NewRepo(REPO_SCHEMA_VERSION);
   try
-    Check('S5 a new repository is user_version 6, DL_META 6', (RepoSchemaVersion(vConn) = 6) and
-      (GetRepoMeta(vConn, 'schema_version') = '6'));
+    Check('S5 a new repository is user_version 7, DL_META 7', (RepoSchemaVersion(vConn) = 7) and
+      (GetRepoMeta(vConn, 'schema_version') = '7'));
   finally
     vConn.Free;
   end;
@@ -179,14 +180,14 @@ begin
     vConn.Free;
   end;
   vRes := MigrateRepository(vPath, False);
-  Check('M2 v5 -> v6 dry run plan: five columns in two tables, no CREATE', vRes.Plan =
-    'v5 -> v6: add DL_FIELDS_INFO.UNBOUND_KIND, add DL_GRID_COLUMNS.VIEW_CLASS, CAPTION, WIDTH, EVENT_NAMES, ' +
-    'ALIGNMENT -2 to NULL in 0 rows, user_version 6', vRes.Plan);
+  Check('M2 v5 -> v7 dry run plan: the schema-6 and schema-7 columns in two tables, the schema-7 CREATE', vRes.Plan =
+    'v5 -> v7: add DL_FIELDS_INFO.UNBOUND_KIND, LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS, add DL_GRID_COLUMNS.VIEW_CLASS, CAPTION, WIDTH, EVENT_NAMES, CONTAINER_NAME, ROW_INDEX, COL_INDEX, LAYOUT, ' +
+    'create DL_GRID_CONTAINERS, ALIGNMENT -2 to NULL in 0 rows, user_version 7', vRes.Plan);
   vRes := MigrateRepository(vPath, True);
-  Check('M3 v5 -> v6 apply', vRes.Applied);
+  Check('M3 v5 -> v7 apply', vRes.Applied);
   vConn := OpenRepository(vPath, False);
   try
-    Check('M4 migrated: user_version 6, DL_META 6', (RepoSchemaVersion(vConn) = 6) and (GetRepoMeta(vConn, 'schema_version') = '6'));
+    Check('M4 migrated: user_version 7, DL_META 7', (RepoSchemaVersion(vConn) = 7) and (GetRepoMeta(vConn, 'schema_version') = '7'));
     var vCols := LoadGridColumns(vConn, FORM, '');
     var vEntries := LoadUnboundEntries(vConn, TABLE);
     Check('M5 the pre-6 rows read: view class TcxGridDBTableView, NULL UNBOUND_KIND = graphic, column unbound graphic',
@@ -206,7 +207,11 @@ begin
     (FrViewClassName(fgvDBGrid) = 'TDBGrid'));
   Check('N2 view class from name, case-insensitive', FrViewClassFromName('tdbgrid', vClass) and (vClass = fgvDBGrid) and
     FrViewClassFromName('TcxGridDBTableView', vClass) and (vClass = fgvCxGridDBTableView));
-  Check('N3 a banded view is outside the slice', not FrViewClassFromName('TcxGridDBBandedTableView', vClass));
+  Check('N3 1.61 (schema 7): the banded and the layout view are known, a card view is not',
+    FrViewClassFromName('TcxGridDBBandedTableView', vClass) and (vClass = fgvCxGridDBBandedTableView) and
+    (FrViewClassName(fgvCxGridDBBandedTableView) = 'TcxGridDBBandedTableView') and
+    FrViewClassFromName('tcxgriddblayoutview', vClass) and (vClass = fgvCxGridDBLayoutView) and
+    (FrViewClassName(fgvCxGridDBLayoutView) = 'TcxGridDBLayoutView') and not FrViewClassFromName('TcxGridDBCardView', vClass));
   Check('N4 unbound kind names', (FrUnboundKindName(fukNone) = '') and (FrUnboundKindName(fukGraphic) = 'graphic') and
     (FrUnboundKindName(fukText) = 'text'));
   Check('N5 unbound kind from name: '''' = graphic, TEXT = text', (FrUnboundKindFromName('') = fukGraphic) and
@@ -346,7 +351,7 @@ begin
     vConn.Free;
   end;
   vText := TFile.ReadAllText(vPath + '.txt');
-  Check('B1 the backup is #DLREPO 6 and holds the new cells', vText.StartsWith('#DLREPO 6') and vText.Contains('CAPTION=Qty') and
+  Check('B1 the backup is #DLREPO 7 and holds the new cells', vText.StartsWith('#DLREPO 7') and vText.Contains('CAPTION=Qty') and
     vText.Contains('WIDTH=70') and vText.Contains('UNBOUND_KIND=text') and vText.Contains('VIEW_CLASS=TcxGridDBTableView'));
   vRestored := NewPath;
   CreateRepository(vRestored, REPO_SCHEMA_VERSION);

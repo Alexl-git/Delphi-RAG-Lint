@@ -28,9 +28,15 @@ type
   /// VIEW_CLASS or UNBOUND_KIND text, or an argument the contract refuses.</summary>
   EFrGridModelError = class(Exception);
 
-  /// <summary>The grid view classes of the 1.60 slice (Q160-3 A). Banded and layout views arrive in 1.61.</summary>
-  /// <remarks>Stored in DL_GRID_COLUMNS.VIEW_CLASS as the Delphi class name (FrViewClassName).</remarks>
-  TFrGridViewClass = (fgvCxGridDBTableView, fgvDBGrid);
+  /// <summary>The grid view classes: the 1.60 slice (Q160-3 A) and, from 1.61 (schema 7, lane FR2-VIEWS), the banded and
+  /// the layout view of cxGrid.</summary>
+  /// <remarks>Stored in DL_GRID_COLUMNS.VIEW_CLASS as the Delphi class name (FrViewClassName). New values are appended
+  /// only: arrays indexed by the type exist in GridWrite.</remarks>
+  TFrGridViewClass = (fgvCxGridDBTableView, fgvDBGrid, fgvCxGridDBBandedTableView, fgvCxGridDBLayoutView);
+
+  /// <summary>The kind of a grid container (schema 7, DL_GRID_CONTAINERS.CONTAINER_KIND): a band of a banded view or a
+  /// group of a layout view.</summary>
+  TFrContainerKind = (fckBand, fckGroup);
 
   /// <summary>The kind of an unbound column entry (Q160-6 A); fukNone marks a column bound to a data field.</summary>
   /// <remarks>Stored in DL_FIELDS_INFO.UNBOUND_KIND as 'graphic' / 'text' (FrUnboundKindName); fukNone is never
@@ -62,12 +68,49 @@ type
     Width: Integer;
     /// <summary>EVENT_NAMES: the column's events in DFM order.</summary>
     Events: TArray<TFrColumnEvent>;
+    /// <summary>CONTAINER_NAME (schema 7): the band key of a banded column (FrBandContainerName of Position.BandIndex) or
+    /// the TdxLayoutGroup name of a layout item; '' = a table view / TDBGrid column (stored NULL).</summary>
+    ContainerName: string;
+    /// <summary>ROW_INDEX (schema 7): Position.RowIndex of a banded column. Read and written only when ContainerName is
+    /// not ''; 0 when the DFM states none.</summary>
+    RowIndex: Integer;
+    /// <summary>COL_INDEX (schema 7): Position.ColIndex of a banded column. Read and written only when ContainerName is
+    /// not ''; 0 when the DFM states none.</summary>
+    ColIndex: Integer;
+    /// <summary>LAYOUT (schema 7): every other placement line of the column as Name=Value lines, CRLF between lines
+    /// (banded: Position.LineCount; layout: the layout item's lines); '' = none (stored NULL).</summary>
+    Layout: string;
     /// <summary>fukNone for a bound column, else the kind of the unbound entry the column shows. Not a DL_GRID_COLUMNS
     /// cell: LoadGridColumns reads it from the FIELD_KIND 10 row of (TableName, FieldName); SaveGridView ignores it.</summary>
     UnboundKind: TFrUnboundKind;
     /// <summary>True when the column shows an unbound entry.</summary>
     /// <returns>UnboundKind &lt;&gt; fukNone.</returns>
     function IsUnbound: Boolean;
+  end;
+
+  /// <summary>One band of a banded view or one group of a layout view: a DL_GRID_CONTAINERS row (schema 7).</summary>
+  /// <remarks>A value type. Key = (FormName, ViewName, Name). A band has no component name: its Name is
+  /// FrBandContainerName(its index in Bands). A group's Name is its TdxLayoutGroup component name.</remarks>
+  TFrGridContainer = record
+    /// <summary>FORM_NAME.</summary>
+    FormName: string;
+    /// <summary>VIEW_NAME.</summary>
+    ViewName: string;
+    /// <summary>CONTAINER_NAME.</summary>
+    Name: string;
+    /// <summary>CONTAINER_KIND.</summary>
+    Kind: TFrContainerKind;
+    /// <summary>CONTAINER_INDEX: the position among the containers of the same parent (a band's index in Bands, a
+    /// group's Index in its parent group).</summary>
+    Index: Integer;
+    /// <summary>PARENT_NAME: the containing band / group; '' = a root container (stored NULL).</summary>
+    ParentName: string;
+    /// <summary>CAPTION; '' = not stated.</summary>
+    Caption: string;
+    /// <summary>WIDTH in pixels; 0 = not stated.</summary>
+    Width: Integer;
+    /// <summary>PROPERTIES: every other stated line as Name=Value lines, CRLF between lines; '' = none.</summary>
+    Properties: string;
   end;
 
   /// <summary>An unbound column entry of a table (Q160-6 A): a DL_FIELDS_INFO row of FIELD_KIND 10.</summary>
@@ -91,13 +134,13 @@ type
 
 /// <summary>The Delphi class name stored in VIEW_CLASS.</summary>
 /// <param name="pClass">The view class.</param>
-/// <returns>'TcxGridDBTableView' or 'TDBGrid'.</returns>
+/// <returns>'TcxGridDBTableView', 'TDBGrid', 'TcxGridDBBandedTableView' or 'TcxGridDBLayoutView'.</returns>
 function FrViewClassName(pClass: TFrGridViewClass): string;
 
 /// <summary>Maps a VIEW_CLASS text (or a DFM class name) to its view class.</summary>
 /// <param name="pName">The class name; compared case-insensitively.</param>
 /// <param name="pClass">The view class when the result is True; fgvCxGridDBTableView otherwise.</param>
-/// <returns>True for TcxGridDBTableView and TDBGrid; False for any other text (a view outside the 1.60 slice).</returns>
+/// <returns>True for the four class names of TFrGridViewClass; False for any other text.</returns>
 function FrViewClassFromName(const pName: string; out pClass: TFrGridViewClass): Boolean;
 
 /// <summary>The text stored in UNBOUND_KIND and printed in the CLI JSON.</summary>
@@ -161,6 +204,32 @@ function LoadUnboundEntries(pConn: TFDConnection; const pTableName: string): TAr
 /// appends the row (repository order = rowid order).</remarks>
 procedure SaveUnboundEntry(pConn: TFDConnection; const pEntry: TFrUnboundEntry);
 
+/// <summary>The CONTAINER_NAME of a band (schema 7): bands are collection items with no component name.</summary>
+/// <param name="pBandIndex">The band's index in the view's Bands (Position.BandIndex of its columns).</param>
+/// <returns>'Band' followed by the index, e.g. Band0.</returns>
+/// <exception cref="EFrGridModelError">pBandIndex below 0.</exception>
+function FrBandContainerName(pBandIndex: Integer): string;
+
+/// <summary>The containers (bands / groups) the repository holds for one view.</summary>
+/// <param name="pConn">An open repository connection.</param>
+/// <param name="pFormName">FORM_NAME; compared case-insensitively.</param>
+/// <param name="pViewName">VIEW_NAME; compared case-insensitively.</param>
+/// <returns>The rows ordered by PARENT_NAME (roots first), then CONTAINER_INDEX; empty when there is none.</returns>
+/// <exception cref="EFrGridModelError">The repository is below schema 7 (message says: run repo migrate --apply), or a
+/// CONTAINER_KIND cell that is not 'band' / 'group'.</exception>
+function LoadGridContainers(pConn: TFDConnection; const pFormName, pViewName: string): TArray<TFrGridContainer>;
+
+/// <summary>Replaces the DL_GRID_CONTAINERS rows of one view with pContainers.</summary>
+/// <param name="pConn">An open repository connection; the caller owns the transaction.</param>
+/// <param name="pFormName">FORM_NAME of every row.</param>
+/// <param name="pViewName">VIEW_NAME of every row.</param>
+/// <param name="pContainers">The view's containers; FormName / ViewName must equal the two names.</param>
+/// <exception cref="EFrGridModelError">Schema below 7, a container of another form or view, two containers with the
+/// same Name, an empty Name, or a ParentName that names no container of pContainers.</exception>
+/// <remarks>Rows of other views are not touched. An empty pContainers deletes the view's rows.</remarks>
+procedure SaveGridContainers(pConn: TFDConnection; const pFormName, pViewName: string;
+  const pContainers: TArray<TFrGridContainer>);
+
 implementation
 
 uses
@@ -169,7 +238,10 @@ uses
   DRagLint.FieldRepo.Schema;  // dl:ok uses-global-census@7cd7 -- REVIEWED v160 INT: the grid model takes the repository table / column names from the schema unit, the one place that owns them
 
 const
-  VIEW_CLASS_NAMES: array[TFrGridViewClass] of string = ('TcxGridDBTableView', 'TDBGrid');
+  VIEW_CLASS_NAMES: array[TFrGridViewClass] of string = ('TcxGridDBTableView', 'TDBGrid', 'TcxGridDBBandedTableView',
+    'TcxGridDBLayoutView');
+  BAND_PREFIX = 'Band';
+  MSG_COMMIT2 = '%s: arrives in FRAME2 commit 2 (1.61 lane FRAME2)';
   UNBOUND_KIND_NAMES: array[TFrUnboundKind] of string = ('', 'graphic', 'text');
   EVENT_SEP = '=';
   GRID_COLUMNS_SQL = '"DL_GRID_COLUMNS"';
@@ -434,6 +506,24 @@ begin
     pConn.ExecSQL(UPDATE_ENTRY, [FrUnboundKindName(pEntry.Kind), TextOrNull(pEntry.Caption), pEntry.Width,
       TextOrNull(pEntry.DisplayTextBody), TextOrNull(pEntry.DrawCellBody), pEntry.TableName, pEntry.EntryName], [ftWideString,
       ftWideString, ftInteger, ftWideMemo, ftWideMemo, ftWideString, ftWideString]);
+end;
+
+function FrBandContainerName(pBandIndex: Integer): string;
+begin
+  if pBandIndex < 0 then
+    raise EFrGridModelError.CreateFmt('a band index is 0 or more, not %d', [pBandIndex]);
+  Result := BAND_PREFIX + IntToStr(pBandIndex);
+end;
+
+function LoadGridContainers(pConn: TFDConnection; const pFormName, pViewName: string): TArray<TFrGridContainer>;
+begin
+  raise EFrGridModelError.CreateFmt(MSG_COMMIT2, ['LoadGridContainers']);
+end;
+
+procedure SaveGridContainers(pConn: TFDConnection; const pFormName, pViewName: string;
+  const pContainers: TArray<TFrGridContainer>);
+begin
+  raise EFrGridModelError.CreateFmt(MSG_COMMIT2, ['SaveGridContainers']);
 end;
 
 end.

@@ -241,7 +241,8 @@ const
   PROP_COLUMNS = 'Columns';
   PROP_FIELD = 'FieldName';
   PROP_DATASET = 'DataSet';
-  PROP_SOURCE: array[TFrGridViewClass] of string = ('DataController.DataSource', 'DataSource');
+  PROP_SOURCE: array[TFrGridViewClass] of string = ('DataController.DataSource', 'DataSource', 'DataController.DataSource',
+    'DataController.DataSource');
   TABLE_PROPS: array[0..2] of string = ('UpdateOptions.UpdateTableName', 'UpdateTableName', 'TableName');
   EVENT_DRAW_CELL = 'OnCustomDrawCell';
   EVENT_DISPLAY_TEXT = 'OnGetDisplayText';
@@ -405,7 +406,8 @@ begin
       raise EGridWriteError.Create(FForm.DfmFile + ': no grid view ' + pName);
     Exit;
   end;
-  if not FrViewClassFromName(FDoc.Objects[FView].ObjClass, FPlan.ViewClass) then
+  if (not FrViewClassFromName(FDoc.Objects[FView].ObjClass, FPlan.ViewClass))
+    or (FPlan.ViewClass in [fgvCxGridDBBandedTableView, fgvCxGridDBLayoutView]) then // 1.61 FR2-VIEWS lifts this
   begin
     if pRaise then
       raise EGridWriteError.Create(FForm.DfmFile + ': ' + pName + ' is a ' + FDoc.Objects[FView].ObjClass
