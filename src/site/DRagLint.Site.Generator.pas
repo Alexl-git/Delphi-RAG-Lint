@@ -41,6 +41,9 @@ type
     MaxPages: Integer;
     /// <summary>The engine version the hub names.</summary>
     EngineVersion: string;
+    /// <summary>True lays out every chart again; False (the default) reuses the SVG a previous run embedded in the
+    /// same page when the chart's DOT text is unchanged.</summary>
+    Full: Boolean;
   end;
 
   /// <summary>What a run wrote.</summary>
@@ -53,8 +56,18 @@ type
     TypePages: Integer;
     /// <summary>Pages the index holds (before --max-pages).</summary>
     TotalPages: Integer;
-    /// <summary>Charts embedded (one per page).</summary>
+    /// <summary>Charts embedded (one per unit page, two per type page).</summary>
     Charts: Integer;
+    /// <summary>Pages whose file was written because it was new or its bytes changed.</summary>
+    Written: Integer;
+    /// <summary>Pages whose file already held exactly the new bytes, left untouched (write time kept).</summary>
+    Unchanged: Integer;
+    /// <summary>Files removed from the page folders because no page of this run owns them.</summary>
+    Removed: Integer;
+    /// <summary>Charts laid out by dot.exe in this run.</summary>
+    LaidOut: Integer;
+    /// <summary>Charts whose SVG was taken from the previous page because their DOT text was unchanged.</summary>
+    Reused: Integer;
   end;
 
 /// <summary>Generates the API reference site of one project index.</summary>
@@ -63,16 +76,21 @@ type
 /// <exception cref="ESiteOutDir">pOptions.OutDir holds files but no SITE_MARKER (nothing is touched).</exception>
 /// <exception cref="ESiteError">A chart could not be laid out (dot failed).</exception>
 /// <remarks>
-/// A folder that holds SITE_MARKER is a previous site: its units\ and types\ folders and its top-level generated
-/// files are replaced, anything else in it is left alone. The index is opened read-only. Charts are laid out by up
-/// to four dot.exe processes at once; everything else is sequential. Same index, same engine: byte-identical files.
+/// A folder that holds SITE_MARKER is a previous site: it is regenerated INCREMENTALLY (1.61, G-77 S4) -- every page
+/// is rendered from the index, but a file is written only when its bytes differ from the file already there, a chart
+/// is laid out only when its DOT text differs from the one the old page embedded (unless pOptions.Full), and a file
+/// in units\ or types\ that no page of this run owns is removed. Anything outside units\, types\ and the top-level
+/// generated files is left alone. So an edit of one unit rewrites that unit's pages and the pages that show a fact
+/// of it (callers, call-site lines, held-by), nothing else. The index is opened read-only. Charts are laid out by up
+/// to four dot.exe processes at once; everything else is sequential. Same index, same engine: byte-identical files,
+/// whether written fresh or incrementally.
 /// </remarks>
 function GenerateSite(const pOptions: TSiteOptions): TSiteResult;
 
 implementation
 
 uses
-  Winapi.Windows, System.Classes, System.IOUtils, System.RegularExpressions, System.Generics.Collections,
+  Winapi.Windows, System.Classes, System.IOUtils, System.RegularExpressions, System.Generics.Collections, System.Hash,
   DRagLint.Charts.Viewer, DRagLint.Charts.Text, DRagLint.Site.Html, DRagLint.Site.Model, DRagLint.Site.Chart;  // dl:ok uses-global-census@68db -- REVIEWED v160 INT: the generator takes two consts of the model and of the viewer; the units own them
 
 const
@@ -88,6 +106,13 @@ const
   SUMMARY_CHARS = 140;
   ELLIPSIS = '...';
   JSON_HEX_DIGITS = 4;
+  { a chart's stage carries the hash of its DOT text; the end comment makes the SVG recoverable by the next run }
+  STAGE_OPEN = '<div class="stage" data-dot="%s">';
+  STAGE_CLOSE = '</div><!--/stage-->';
+  STAGE_PATTERN = '(?s)<div class="stage" data-dot="([0-9a-f]+)">(.*?)</div><!--/stage-->';
+  DOT_HASH_CHARS = 16;
+  CHART_MAIN = 0;          { a page's uses / inheritance chart }
+  CHART_COLLABORATION = 1; { a type page's has-a chart }
 
   SITE_CSS =
     '  main.site{display:block;}' + LF +
@@ -114,7 +139,9 @@ const
     '  #q{font:15px var(--sans);padding:6px 10px;width:min(640px,100%);border:1px solid var(--line);border-radius:6px;' +
     'background:var(--panel);color:var(--ink);margin:4px 0 10px;}' + LF +
     '  #results{list-style:none;padding-left:4px;}' + LF +
-    '  .note{font-size:13px;}' + LF;
+    '  .note{font-size:13px;}' + LF +
+  '  ul.callers,ul.wiring-list{margin:2px 0 6px;padding-left:22px;font-size:13.5px;}' + LF +
+  '  .impact{font:12.5px var(--mono);}' + LF;
 
   HUB_JS =
     '(function () {' + LF +
@@ -197,10 +224,26 @@ begin
     end;
 end;
 
-procedure WriteText(const pPath, pText: string);
+{ writes pText as UTF-8 unless the file already holds exactly those bytes (its write time is then kept); True when
+  it wrote }
+function WriteText(const pPath, pText: string): Boolean;
 begin
+  var Bytes:= TEncoding.UTF8.GetBytes(pText);
+  if TFile.Exists(pPath) then
+  begin
+    var Old:= TFile.ReadAllBytes(pPath);
+    if (Length(Old) = Length(Bytes)) and ((Length(Bytes) = 0) or CompareMem(@Old[0], @Bytes[0], Length(Bytes))) then
+      Exit(False);
+  end;
   ForceDirectories(ExtractFileDir(pPath));  // dl:ok ignored-must-use-result@55ec -- REVIEWED 2026-11-29 SITE: a failed ForceDirectories surfaces at the write below, with the path
-  TFile.WriteAllBytes(pPath, TEncoding.UTF8.GetBytes(pText));
+  TFile.WriteAllBytes(pPath, Bytes);
+  Result:= True;
+end;
+
+{ the short hash a stage carries for its DOT text }
+function DotHash(const pDot: string): string;
+begin
+  Result:= THashSHA2.GetHashString(pDot).Substring(0, DOT_HASH_CHARS).ToLowerInvariant;
 end;
 
 { removes a folder and everything in it; an absent folder is not an error, any other failure raises }
@@ -231,17 +274,25 @@ type
   strict private
     FOpts: TSiteOptions;
     FModel: TSiteModel;
-    FSvgs: TArray<string>;
+    FSvgs: TArray<TArray<string>>;
+    FHashes: TArray<TArray<string>>;
+    FLaidOut: Integer;
+    FReused: Integer;
     function LinkTo(const pQName, pCaption, pPrefix: string): string;
     function ChartOf(pPage: TSitePage): TSiteChart;
+    function CollaborationChart(pPage: TSitePage): TSiteChart;
     procedure LayOutCharts;
+    function Stage(pIndex, pChart: Integer): string;
+    function FactsHtml(const pM: TSiteMember): string;
     function MemberHtml(pPage: TSitePage; const pM: TSiteMember): string;
     function LinksTo(const pQNames: TArray<string>): TArray<string>;
     function MembersHtml(pPage: TSitePage; const pHeading, pNone: string): string;
     function UnitBody(pPage: TSitePage): string;
-    function TypeBody(pPage: TSitePage): string;
-    function PageHtml(pPage: TSitePage; const pSvg: string): string;
+    function DepthHtml(pPage: TSitePage; pIndex: Integer): string;
+    function TypeBody(pPage: TSitePage; pIndex: Integer): string;
+    function PageHtml(pPage: TSitePage; pIndex: Integer): string;
     procedure PrepareOutDir;
+    function RemoveStalePages: Integer;
   public
     constructor Create(const pOpts: TSiteOptions);
     destructor Destroy; override;
@@ -274,10 +325,37 @@ begin
   if not TFile.Exists(TPath.Combine(Dir, SITE_MARKER)) then
     raise ESiteOutDir.CreateFmt('%s is not empty and holds no %s: give an empty or new folder (nothing was written)',
       [Dir, SITE_MARKER]);
-  for var Sub in [SITE_UNITS_DIR, SITE_TYPES_DIR] do
-    RemoveTree(TPath.Combine(Dir, Sub));
-  for var F in [HUB_FILE, CSS_FILE, VIEWER_FILE, INDEX_JS, INDEX_JSON] do
-    RemoveFile(TPath.Combine(Dir, F));
+  { a previous site: regenerated in place (Execute writes changed files only, then RemoveStalePages) }
+end;
+
+{ every file or folder in units\ and types\ that no page of this run owns; returns the number removed }
+function TSiteRun.RemoveStalePages: Integer;
+begin
+  Result:= 0;
+  var Own:= TDictionary<string, Boolean>.Create;
+  try
+    for var P in FModel.Pages do
+      Own.AddOrSetValue(LowerCase(TPath.Combine(FOpts.OutDir, P.Url.Replace('/', PathDelim))), True);
+    for var Sub in [SITE_UNITS_DIR, SITE_TYPES_DIR] do
+    begin
+      var Dir:= TPath.Combine(FOpts.OutDir, Sub);
+      if not TDirectory.Exists(Dir) then
+        Continue;
+      for var F in TDirectory.GetFiles(Dir) do
+        if not Own.ContainsKey(LowerCase(F)) then
+        begin
+          RemoveFile(F);
+          Inc(Result);
+        end;
+      for var D in TDirectory.GetDirectories(Dir) do
+      begin
+        RemoveTree(D);
+        Inc(Result);
+      end;
+    end;
+  finally
+    Own.Free;
+  end;
 end;
 
 function PageHead(const pTitle, pPrefix: string): string;
@@ -304,6 +382,19 @@ function TSiteRun.ChartOf(pPage: TSitePage): TSiteChart;
     Result.Url:= if P <> nil then UP + P.Url else '';
     Result.Tip:= pTip;
     Result.Dashed:= pDashed;
+    Result.Outside:= pQName = '';
+  end;
+
+  { an ancestor's tooltip: its kind when the index knows it ('?' = unknown), the written name when it is qualified,
+    then the outside-project note; no prefix when neither is known }
+  function AncestorTip(const pA: TSiteAncestor): string;
+  begin
+    Result:= if (pA.Kind <> '') and (pA.Kind <> '?') then pA.Kind else '';
+    if pA.QName <> '' then
+      Exit;
+    if pA.Name.Contains('.') then
+      Result:= (Result + ' ' + pA.Name).Trim;
+    Result:= (Result + ' (outside the project)').Trim;
   end;
 
 begin
@@ -328,31 +419,155 @@ begin
     Result.RightTitle:= 'inherited by';
     Result.BackArrows:= True;
     for var A in pPage.Ancestors do
-      Result.Left:= Result.Left + [Node(if A.QName <> '' then A.QName else A.Name, A.QName,
-        A.Kind + (if A.QName = '' then ' (outside the project)' else ''), False)];
+      Result.Left:= Result.Left + [Node(if A.QName <> '' then A.QName else A.Name, A.QName, AncestorTip(A), False)];
     for var Q in pPage.Descendants do
       Result.Right:= Result.Right + [Node(Q, Q, Q + ' inherits from ' + pPage.QName, False)];
   end;
 end;
 
+{ the has-a chart of a type page: the kept types that hold it on the left, the types it holds on the right }
+function TSiteRun.CollaborationChart(pPage: TSitePage): TSiteChart;
+
+  function Node(const pQName, pTip: string): TSiteChartNode;
+  begin
+    Result.Caption:= pQName;
+    var P:= FModel.Find(pQName);
+    Result.Url:= if P <> nil then UP + P.Url else '';
+    Result.Tip:= pTip;
+    Result.Dashed:= False;
+    Result.Outside:= False;
+  end;
+
+begin
+  Result:= Default(TSiteChart);
+  Result.Focus.Caption:= pPage.QName;
+  Result.Focus.Url:= OpenHref(pPage.FileName, pPage.Line).Replace('&amp;', '&');
+  Result.Focus.Tip:= 'open ' + ExtractFileName(pPage.FileName) + ':' + IntToStr(pPage.Line) + ' in the IDE';
+  Result.LeftTitle:= 'held by';
+  Result.RightTitle:= 'has (field / property)';
+  for var Q in pPage.HeldBy do
+    Result.Left:= Result.Left + [Node(Q, Q + ' holds a ' + pPage.Name)];
+  for var H in pPage.HasA do
+    Result.Right:= Result.Right + [Node(H.QName, H.MemberName + ': ' + H.TypeText)];
+end;
+
+{ the SVGs a previous run embedded in this page's file, by DOT hash; empty when there is none or Full is set }
+function OldStages(const pPath: string; pFull: Boolean): TDictionary<string, string>;
+begin
+  Result:= TDictionary<string, string>.Create;
+  if pFull or not TFile.Exists(pPath) then
+    Exit;
+  try
+    var Html:= TEncoding.UTF8.GetString(TFile.ReadAllBytes(pPath));
+    for var M in TRegEx.Matches(Html, STAGE_PATTERN) do
+      Result.AddOrSetValue(M.Groups[1].Value, M.Groups[2].Value);
+  except
+    Result.Free;
+    raise;
+  end;
+end;
+
 procedure TSiteRun.LayOutCharts;
 begin
-  var Dots: TArray<string>;
-  SetLength(Dots, FModel.Pages.Count);
-  for var I:= 0 to FModel.Pages.Count - 1 do
-    Dots[I]:= SiteChartDot(ChartOf(FModel.Pages[I]));
+  var Count:= FModel.Pages.Count;
+  SetLength(FSvgs, Count);
+  SetLength(FHashes, Count);
+  var Dots: TArray<string>:= [];
+  var Slots: TArray<TPair<Integer, Integer>>:= [];  { page index, chart index of each entry of Dots }
+  for var I:= 0 to Count - 1 do
+  begin
+    var P:= FModel.Pages[I];
+    var Charts: TArray<TSiteChart>:= [ChartOf(P)];
+    if P.PageKind = spkType then
+      Charts:= Charts + [CollaborationChart(P)];
+    SetLength(FSvgs[I], Length(Charts));
+    SetLength(FHashes[I], Length(Charts));
+    var Old:= OldStages(TPath.Combine(FOpts.OutDir, P.Url.Replace('/', PathDelim)), FOpts.Full);
+    try
+      for var C:= 0 to High(Charts) do
+      begin
+        var Dot:= SiteChartDot(Charts[C]);
+        FHashes[I][C]:= DotHash(Dot);
+        var Svg: string;
+        if Old.TryGetValue(FHashes[I][C], Svg) then
+        begin
+          FSvgs[I][C]:= Svg;
+          Inc(FReused);
+        end
+        else
+        begin
+          Dots:= Dots + [Dot];
+          Slots:= Slots + [TPair<Integer, Integer>.Create(I, C)];
+        end;
+      end;
+    finally
+      Old.Free;
+    end;
+  end;
+  if Length(Dots) = 0 then
+    Exit;
   var Work:= TPath.Combine(TPath.GetTempPath, 'drag-lint-site-' + TGUID.NewGuid.ToString.Trim(['{', '}']));
   TDirectory.CreateDirectory(Work);
   try
+    var Svgs: TArray<string>;
     try
-      FSvgs:= RenderSiteCharts(FOpts.DotExe, Dots, Work, CHART_WORKERS);
+      Svgs:= RenderSiteCharts(FOpts.DotExe, Dots, Work, CHART_WORKERS);
     except
       on E: ESiteChart do
         raise ESiteError.Create('the charts could not be laid out: ' + E.Message);
     end;
+    for var K:= 0 to High(Slots) do
+      FSvgs[Slots[K].Key][Slots[K].Value]:= Svgs[K];
+    FLaidOut:= Length(Svgs);
   finally
     RemoveTree(Work);
   end;
+end;
+
+function TSiteRun.Stage(pIndex, pChart: Integer): string;
+begin
+  Result:= Format(STAGE_OPEN, [FHashes[pIndex][pChart]]) + FSvgs[pIndex][pChart] + STAGE_CLOSE + LF;  // dl:ok index-possibly-out-of-range@8002 -- REVIEWED 2026-11-30 SITE2: pIndex is a page index of FModel.Pages and LayOutCharts sizes FHashes / FSvgs to exactly those pages and charts before any page renders
+end;
+
+{ the depth facts of one listed member: callers, impact, the .dfm event it handles, the tables it touches }
+function TSiteRun.FactsHtml(const pM: TSiteMember): string;
+begin
+  Result:= '';
+  if pM.HasCallers and (Length(pM.Callers) = 0) then
+    Result:= Result + '<p class="rel"><span class="doc-label">called from</span> no caller in the index</p>' + LF
+  else if pM.HasCallers then
+  begin
+    Result:= Result + '<p class="rel"><span class="doc-label">called from</span> ' + IntToStr(Length(pM.Callers)) +
+      ' site(s)</p>' + LF + '<ul class="callers">' + LF;
+    for var C in pM.Callers do
+    begin
+      var Url:= FModel.Resolve(C.CallerQName, '');
+      var Who:= if Url <> '' then '<a href="' + HtmlEscape(UP + Url) + '">' + HtmlEscape(C.CallerQName) + '</a>'
+        else '<code>' + HtmlEscape(C.CallerQName) + '</code>';
+      var Tags:= (if C.Mode <> '' then ' <span class="mk">' + HtmlEscape(C.Mode) + '</span>' else '') +
+        (if C.Via <> '' then ' <span class="mk">via ' + HtmlEscape(C.Via) + '</span>' else '');
+      Result:= Result + '<li class="caller" data-caller="' + HtmlEscape(C.CallerQName) + '" data-line="' +
+        IntToStr(C.Line) + '">' + Who + ' <a class="src" href="' + OpenHref(C.FullPath, C.Line) + '">' +
+        HtmlEscape(ExtractFileName(C.FullPath)) + ':' + IntToStr(C.Line) + '</a>' + Tags + '</li>' + LF;
+    end;
+    Result:= Result + '</ul>' + LF;
+  end;
+  if Length(pM.Impact) > 0 then
+  begin
+    var Levels: TArray<string>:= [];
+    for var L in pM.Impact do
+      Levels:= Levels + [Format('<span class="impact" data-depth="%d" data-callers="%d" data-units="%d">depth %d: ' +
+        '%d caller(s) in %d unit(s)</span>', [L.Depth, L.Callers, L.Units, L.Depth, L.Callers, L.Units])];
+    Result:= Result + '<p class="rel"><span class="doc-label">impact</span> ' + string.Join('; ', Levels) + '</p>' + LF;
+  end;
+  if pM.DfmEvent <> '' then
+    Result:= Result + '<p class="rel dfm" data-event="' + HtmlEscape(pM.DfmEvent) +
+      '"><span class="doc-label">wired in the .dfm</span> <code>' + HtmlEscape(pM.DfmEvent) + '</code></p>' + LF;
+  if (pM.SqlReads <> '') or (pM.SqlWrites <> '') then
+    Result:= Result + '<p class="rel tables" data-reads="' + HtmlEscape(pM.SqlReads) + '" data-writes="' +
+      HtmlEscape(pM.SqlWrites) + '"><span class="doc-label">tables</span> reads <code>' +
+      HtmlEscape(if pM.SqlReads <> '' then pM.SqlReads else '-') + '</code>; writes <code>' +
+      HtmlEscape(if pM.SqlWrites <> '' then pM.SqlWrites else '-') + '</code></p>' + LF;
 end;
 function TSiteRun.MemberHtml(pPage: TSitePage; const pM: TSiteMember): string;
 begin
@@ -365,7 +580,7 @@ begin
     (if pM.Visibility <> '' then ' <span class="vis">' + HtmlEscape(pM.Visibility) + '</span>' else '') +
     ' <a class="src" href="' + OpenHref(pPage.FileName, pM.Line) + '">:' + IntToStr(pM.Line) + '</a></h3>' + LF +
     '<pre class="decl">' + HtmlEscape(Decl(pM)) + '</pre>' + LF +
-    RenderDocBlock(pM.Doc, Resolve, UP) + '</section>' + LF;
+    RenderDocBlock(pM.Doc, Resolve, UP) + FactsHtml(pM) + '</section>' + LF;
 end;
 
 { one "label: item, item" line; '' when there is no item }
@@ -412,7 +627,45 @@ begin
     MembersHtml(pPage, 'Interface declarations', 'No interface-section declarations.');
 end;
 
-function TSiteRun.TypeBody(pPage: TSitePage): string;
+{ a type page's depth sections: its .dfm event wiring, the tables its members touch, its collaboration chart }
+function TSiteRun.DepthHtml(pPage: TSitePage; pIndex: Integer): string;
+begin
+  Result:= '';
+  if Length(pPage.Wiring) > 0 then
+  begin
+    Result:= '<h2>DFM event wiring</h2>' + LF + '<ul class="wiring-list">' + LF;
+    for var W in pPage.Wiring do
+    begin
+      var Url:= FModel.Resolve(pPage.QName + '.' + W.Handler, '');
+      var Handler:= if Url <> '' then '<a href="' + HtmlEscape(UP + Url) + '">' + HtmlEscape(W.Handler) + '</a>'
+        else '<code>' + HtmlEscape(W.Handler) + '</code>';
+      Result:= Result + '<li class="wiring" data-handler="' + HtmlEscape(W.Handler) + '" data-file="' +
+        HtmlEscape(ExtractFileName(W.DfmPath)) + '" data-line="' + IntToStr(W.Line) + '">' + Handler +
+        ' &lt;- <a class="src" href="' + OpenHref(W.DfmPath, W.Line) + '">' + HtmlEscape(ExtractFileName(W.DfmPath)) +
+        ':' + IntToStr(W.Line) + '</a></li>' + LF;
+    end;
+    Result:= Result + '</ul>' + LF;
+  end;
+  if (pPage.SqlReads <> '') or (pPage.SqlWrites <> '') then
+    Result:= Result + '<h2>Tables touched</h2>' + LF + '<p class="rel tables" data-reads="' +
+      HtmlEscape(pPage.SqlReads) + '" data-writes="' + HtmlEscape(pPage.SqlWrites) + '">reads <code>' +
+      HtmlEscape(if pPage.SqlReads <> '' then pPage.SqlReads else '-') + '</code>; writes <code>' +
+      HtmlEscape(if pPage.SqlWrites <> '' then pPage.SqlWrites else '-') + '</code> (every member, private ones ' +
+      'included)</p>' + LF;
+  Result:= Result + '<h2>Collaboration</h2>' + LF + Stage(pIndex, CHART_COLLABORATION);
+  var Has: TArray<string>:= [];
+  for var H in pPage.HasA do
+    Has:= Has + [HtmlEscape(H.MemberName) + ': ' + LinkTo(H.QName, H.QName, UP)];
+  if Length(Has) > 0 then
+    Result:= Result + '<p class="rel has"><span class="doc-label">has</span> ' + string.Join(', ', Has) + '</p>' + LF;
+  if Length(pPage.HeldBy) > 0 then
+    Result:= Result + '<p class="rel held"><span class="doc-label">held by</span> ' +
+      string.Join(', ', LinksTo(pPage.HeldBy)) + '</p>' + LF;
+  if (Length(Has) = 0) and (Length(pPage.HeldBy) = 0) then
+    Result:= Result + '<p class="note">No field or property of it holds a project type, and none holds it.</p>' + LF;
+end;
+
+function TSiteRun.TypeBody(pPage: TSitePage; pIndex: Integer): string;
 begin
   var Ancestors: TArray<string>:= [];
   for var A in pPage.Ancestors do
@@ -424,8 +677,10 @@ begin
     MembersHtml(pPage, 'Members', 'No members listed.');
   if pPage.PrivateCount > 0 then
     Result:= Result + '<p class="note">' + IntToStr(pPage.PrivateCount) + ' private member(s) not listed.</p>' + LF;
+  Result:= Result + DepthHtml(pPage, pIndex);
 end;
-function TSiteRun.PageHtml(pPage: TSitePage; const pSvg: string): string;
+
+function TSiteRun.PageHtml(pPage: TSitePage; pIndex: Integer): string;
 begin
   var Resolve:= ResolverFor(FModel, pPage.UnitQName);
   var SB:= TStringBuilder.Create;
@@ -448,8 +703,8 @@ begin
     SB.Append('<main class="site">').Append(LF);
     SB.Append(RenderDocBlock(pPage.Doc, Resolve, UP));
     SB.Append('<h2>Chart</h2>').Append(LF);
-    SB.Append('<div class="stage">').Append(pSvg).Append('</div>').Append(LF);
-    SB.Append(if pPage.PageKind = spkUnit then UnitBody(pPage) else TypeBody(pPage));
+    SB.Append(Stage(pIndex, CHART_MAIN));
+    SB.Append(if pPage.PageKind = spkUnit then UnitBody(pPage) else TypeBody(pPage, pIndex));
     SB.Append('</main>').Append(LF);
     SB.Append('<div id="toast"></div>').Append(LF);
     SB.Append('<script type="application/json" id="dl-nodes">[]</script>').Append(LF);
@@ -558,17 +813,23 @@ begin
   LayOutCharts;
   Result:= Default(TSiteResult);
   Result.TotalPages:= FModel.TotalPages;
+  Result.LaidOut:= FLaidOut;
+  Result.Reused:= FReused;
   for var I:= 0 to FModel.Pages.Count - 1 do
   begin
     var P:= FModel.Pages[I];
-    WriteText(TPath.Combine(FOpts.OutDir, P.Url.Replace('/', PathDelim)), PageHtml(P, FSvgs[I]));
+    if WriteText(TPath.Combine(FOpts.OutDir, P.Url.Replace('/', PathDelim)), PageHtml(P, I)) then
+      Inc(Result.Written)
+    else
+      Inc(Result.Unchanged);
     Inc(Result.Pages);
-    Inc(Result.Charts);
+    Inc(Result.Charts, Length(FSvgs[I]));
     if P.PageKind = spkUnit then
       Inc(Result.UnitPages)
     else
       Inc(Result.TypePages);
   end;
+  Result.Removed:= RemoveStalePages;
   var Json:= SearchIndexJson(FModel);
   WriteText(TPath.Combine(FOpts.OutDir, INDEX_JSON), Json);
   WriteText(TPath.Combine(FOpts.OutDir, INDEX_JS), 'window.DL_SITE_INDEX = ' + Json.TrimRight + ';' + LF);
