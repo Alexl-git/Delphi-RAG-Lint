@@ -358,7 +358,7 @@ function ReportClickQuestion(pSender: TObject; pBoundIndex: Integer; out pQuesti
 /// Ask-Report.ps1 are needed here: the engine answers every question
 /// in-process (all 26 since the CHARTS port).
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.Reports.InvokeReportQuestionAt (DragLint.Plugin.Reports.pas)</para>
+/// <para>Called from: DragLint.Plugin.Reports.InvokeReportQuestionAt (DragLint.Plugin.Reports.pas), DragLint.Plugin.Reports.RecentreFromChart (DragLint.Plugin.Reports.pas)</para>
 /// <para>Calls: DragLint.Plugin.ReportText.QuoteCmdArg, Format, Trim</para>
 /// <seealso cref="DragLint.Plugin.ReportText.QuoteCmdArg"/>
 /// <!-- drag-lint:auto END -->

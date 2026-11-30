@@ -112,7 +112,7 @@ type
     FNextId: Integer;
     function IndexOf(const pId: string): Integer;
   public
-    /// <summary>Creates an empty list.</summary>
+    /// <summary>Constructor: creates an empty tab list.</summary>
     constructor Create;
     /// <summary>Frees the list.</summary>
     destructor Destroy; override;
@@ -144,6 +144,7 @@ type
     /// <returns>One JSON object.</returns>
     function TabsJson: string;
     /// <summary>Number of tabs.</summary>
+    /// <returns>How many tabs the list holds (0 .. MAX_CHART_TABS).</returns>
     function Count: Integer;
     /// <summary>Id of the active tab, '' when there is none.</summary>
     property ActiveId: string read FActiveId;
@@ -211,7 +212,8 @@ type
     /// <summary>Ends the host: a close command, up to 1.5 s for it to exit, then TerminateProcess. Idempotent; fires
     /// no OnHostExit.</summary>
     procedure KillHost;
-    /// <summary>Process id of the running host, 0 when none.</summary>
+    /// <summary>Process id of the running host.</summary>
+    /// <returns>The pid, 0 when no host runs.</returns>
     function HostProcessId: Cardinal;
     /// <summary>The host's window (a child of this panel), 0 until docked.</summary>
     property HostWindow: HWND read FHostWindow;
