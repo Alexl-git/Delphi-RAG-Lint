@@ -1,9 +1,11 @@
 unit DRagLint.CLI.RepoEventGen;
 
-{ drag-lint 1.61 -- `repo gen-events` (PLAN-161 section 2.2). Owned by lane FR2-EVENTS; lane FRAME2 wrote this scaffold.
-  DRagLint.CLI.Repo resolves the repository path and dispatches here in ONE line; the flags are read from the command
-  line (ParseArgs already accepts every flag of the contract). Generator: DRagLint.FieldRepo.EventGen.
-  Contract: C:\TEMP\claude\lanes\v161\CONTRACTS-161.md section 5. }
+{ drag-lint 1.61 -- lane FR2-EVENTS: `repo gen-events`, the stored code of grid column events (OnGetDisplayText,
+  OnCustomDrawCell, OnGetDataText, OnGetProperties, OnGetCellHint) into NEW handlers of a form whose view lacks them
+  (PLAN-161 row 5, INBOX R5; add only: an assigned event is reported, never replaced). DRagLint.CLI.Repo resolves the
+  repository path and dispatches here in ONE line; the flags are read from the command line (ParseArgs already accepts
+  every flag: --dfm, --unit, --to, --table, --select, --apply, --dry-run, --json). Planner and writer:
+  DRagLint.FieldRepo.EventGen. Contract: C:\TEMP\claude\lanes\v161\CONTRACTS-161.md section 5. }
 
 interface
 
@@ -17,34 +19,244 @@ const
 /// <returns>True when RunRepoEventGenVerb handles it.</returns>
 function IsRepoEventGenSub(const pSub: string): Boolean;
 
-/// <summary>Runs `repo gen-events --dfm FILE [--unit FILE] --to VIEW [--table TABLE] [--apply | --select FILE] [--dry-run] [--json]`.</summary>
+/// <summary>Runs `repo gen-events --dfm FILE [--unit FILE] --to VIEW [--table TABLE] [--apply | --select FILE]
+/// [--dry-run] [--json]`.</summary>
 /// <param name="pSub">The sub-verb, for messages.</param>
-/// <param name="pPath">The repository file (already resolved from --repo / --project).</param>
-/// <param name="pJson">--json: one JSON object (CONTRACTS-161.md section 5) instead of text.</param>
-/// <returns>1 in this build: the scaffold writes `repo gen-events: not implemented in this build` to stderr and nothing
-/// to stdout.</returns>
-/// <remarks>Lane FR2-EVENTS replaces the body and this comment (exit codes 0 / 1 / 2 as repo write-grid). Not thread-safe;
-/// reads ParamStr.</remarks>
+/// <param name="pPath">The repository file (already resolved from --repo / --project); opened read-only.</param>
+/// <param name="pJson">--json: one JSON object (verb, mode, plan, form, dfm, unit, view, class, layout, table,
+/// handlers, changeSet, notes, remarks, applied, written, backups) instead of text.</param>
+/// <returns>0 = ok (a dry run and a plan without changes included); 1 = a form or unit that cannot be read, a view the
+/// form does not have or that is no TcxGridDBTableView / TcxGridDBBandedTableView / TcxGridDBLayoutView, a repository
+/// that does not exist or is below schema 3, a plan the --select file does not belong to, a file that cannot be
+/// written; 2 = a usage error: no --dfm, no --to, no table (no --table and the view's dataset names none), a --select
+/// file that does not exist, has no `# plan ID` line or names an unknown or blocked id (nothing is written).</returns>
+/// <remarks>--unit defaults to the .pas beside the DFM. --table defaults to the table of the view's dataset
+/// (UpdateOptions.UpdateTableName / UpdateTableName / TableName). The layout type (DBTable / DBBanded / DBLayout) follows
+/// the view's class. The default is a DRY RUN: no file changes. --apply writes every change that is not blocked,
+/// --select exactly the ids its file names (one id per line, or `all`; the file must hold the `# plan ID` line of the
+/// dry run); --dry-run wins over both. Every changed file (.dfm, .pas) gets a backup beside it. Not thread-safe; reads
+/// ParamStr.</remarks>
 function RunRepoEventGenVerb(const pSub, pPath: string; pJson: Boolean): Integer;
 
 implementation
 
 uses
-  System.SysUtils;
+  System.SysUtils,
+  System.IOUtils,
+  System.JSON,
+  FireDAC.Comp.Client,
+  DRagLint.FieldRepo.ChangeSet,
+  DRagLint.FieldRepo.DfmWrite,
+  DRagLint.FieldRepo.GridCopy,
+  DRagLint.FieldRepo.EventGen,
+  DRagLint.FieldRepo.Schema;
 
 const
+  EXIT_OK = 0;
+  EXIT_FAIL = 1;
+  EXIT_USAGE = 2;
   SUB_NAME = 'gen-events';
-  EXIT_NOT_IMPLEMENTED = 1;
+  PLAN_MARK = '# plan ';
+  DRY_RUN_LINE = 'dry run: nothing written (add --apply, or --select <file> with the # plan line and the ids, to write)';
+
+type
+  { A usage error found after the flags were read (no table): exit 2. }
+  EEventGenUsage = class(Exception);
+
+  TRunOptions = record
+    DfmFile: string;
+    UnitFile: string;
+    View: string;
+    Table: string;
+    SelectFile: string;
+    Write: Boolean;
+    Json: Boolean;
+  end;
 
 function IsRepoEventGenSub(const pSub: string): Boolean;
 begin
   Result := SameText(pSub, SUB_NAME);
 end;
 
-function RunRepoEventGenVerb(const pSub, pPath: string; pJson: Boolean): Integer;  // dl:ok unused-parameter@c9e6 -- REVIEWED 2026-11-30 v161 FRAME2: scaffold; the owning lane replaces the body and this marker
+function CommandLineFlag(const pFlag: string): Boolean;
+var
+  VI: Integer;
 begin
-  Writeln(ErrOutput, 'repo ', pSub, ': not implemented in this build');
-  Result := EXIT_NOT_IMPLEMENTED;
+  Result := False;
+  for VI := 1 to ParamCount do
+    if SameText(ParamStr(VI), pFlag) then
+      Exit(True);
+end;
+
+function CommandLineValue(const pFlag: string): string;
+var
+  VI: Integer;
+begin
+  Result := '';
+  for VI := 1 to ParamCount - 1 do
+    if SameText(ParamStr(VI), pFlag) then
+      Exit(ParamStr(VI + 1));
+end;
+
+function ReadOptions(pJson: Boolean; out pError: string): TRunOptions;
+begin
+  pError := '';
+  Result := Default(TRunOptions);
+  Result.Json := pJson;
+  Result.DfmFile := CommandLineValue('--dfm');
+  Result.UnitFile := CommandLineValue('--unit');
+  Result.View := CommandLineValue('--to');
+  Result.Table := CommandLineValue('--table');
+  Result.SelectFile := CommandLineValue('--select');
+  Result.Write := (CommandLineFlag('--apply') or (Result.SelectFile <> '')) and not CommandLineFlag('--dry-run');
+  if Result.DfmFile = '' then
+    pError := 'give the form: --dfm <file.dfm>'
+  else if Result.View = '' then
+    pError := 'give the grid view whose columns get the handlers: --to <view>'
+  else if (Result.SelectFile <> '') and not TFile.Exists(Result.SelectFile) then
+    pError := 'the --select file does not exist: ' + Result.SelectFile;
+end;
+
+function LoadForm(const pOptions: TRunOptions): TGridCopyForm;
+var
+  VUnit: string;
+begin
+  if not TFile.Exists(pOptions.DfmFile) then
+    raise EEventGenError.Create('the DFM does not exist: ' + pOptions.DfmFile);
+  Result := Default(TGridCopyForm);
+  Result.DfmFile := ExpandFileName(pOptions.DfmFile);
+  Result.DfmBytes := TFile.ReadAllBytes(Result.DfmFile);
+  VUnit := if pOptions.UnitFile <> '' then ExpandFileName(pOptions.UnitFile) else ChangeFileExt(Result.DfmFile, '.pas');
+  if TFile.Exists(VUnit) then
+  begin
+    Result.UnitFile := VUnit;
+    Result.UnitBytes := TFile.ReadAllBytes(VUnit);
+  end
+  else if pOptions.UnitFile <> '' then
+    raise EEventGenError.Create('the unit does not exist: ' + pOptions.UnitFile);
+end;
+
+{ The table, the layout and the stored bodies the repository offers for the view. }
+function LoadRequest(const pPath: string; const pForm: TGridCopyForm; const pOptions: TRunOptions): TEventGenRequest;
+var
+  VConn: TFDConnection;
+  VFormName, VLayout: string;
+begin
+  Result := Default(TEventGenRequest);
+  Result.View := pOptions.View;
+  Result.TableName := EventGenTableOf(pForm, pOptions.View, VFormName, VLayout);
+  if pOptions.Table <> '' then
+    Result.TableName := pOptions.Table;
+  if Result.TableName = '' then
+    raise EEventGenUsage.Create('the table of ' + pOptions.View + ' is not known (its dataset names none): give --table <TABLE>');
+  if not TFile.Exists(pPath) then
+    raise EEventGenError.Create('the repository does not exist: ' + pPath);
+  VConn := OpenRepository(pPath, True);
+  try
+    Result.Rows := LoadEventGenRows(VConn, Result.TableName, VLayout);
+  finally
+    VConn.Free;
+  end;
+end;
+
+{ Ids say nothing without the plan they were read from. }
+function ChosenIds(const pPlan: TEventGenPlan; const pSelectFile: string): TArray<Integer>;
+var
+  VLines: TArray<string>;
+  VLine: string;
+begin
+  if pSelectFile = '' then
+    Exit(EventGenDefaultIds(pPlan));
+  VLines := TFile.ReadAllLines(pSelectFile);
+  for VLine in VLines do
+    if Trim(VLine).StartsWith(PLAN_MARK, True) then
+      Exit(SelectEventGen(pPlan, VLines));
+  raise EFrChangeSetError.Create('the --select file has no line ' + QuotedStr(PLAN_MARK + '<id>') +
+    ': copy it from the dry run the ids are from. Nothing written');
+end;
+
+procedure PrintResult(const pPlan: TEventGenPlan; const pOptions: TRunOptions; pApplied: Integer;
+  const pOutputs: TArray<TDfmwOutput>; const pBackups: TArray<string>);
+var
+  VLine, VBackup: string;
+  VRoot: TJSONObject;
+  VBackupList: TJSONArray;
+  VOutput: TDfmwOutput;
+begin
+  if not pOptions.Json then
+  begin
+    for VLine in RenderEventGenText(pPlan) do
+      Writeln(VLine);
+    if not pOptions.Write then
+      Writeln(DRY_RUN_LINE)
+    else
+    begin
+      Writeln('applied ', pApplied, ', written ', Length(pOutputs));
+      for VOutput in pOutputs do
+        Writeln('written ', VOutput.FileName);
+      for VBackup in pBackups do
+        Writeln('backup ', VBackup);
+    end;
+    Exit;
+  end;
+  VRoot := TJSONObject.ParseJSONValue(RenderEventGenJson(pPlan)) as TJSONObject;
+  try
+    VRoot.AddPair('mode', if not pOptions.Write then 'dry-run' else if pOptions.SelectFile <> '' then 'select' else 'apply');
+    VRoot.AddPair('applied', TJSONNumber.Create(pApplied));
+    VRoot.AddPair('written', TJSONBool.Create(Length(pOutputs) > 0));
+    VBackupList := TJSONArray.Create;
+    VRoot.AddPair('backups', VBackupList);
+    for VBackup in pBackups do
+      VBackupList.Add(VBackup);
+    Writeln(VRoot.ToJSON);
+  finally
+    VRoot.Free;
+  end;
+end;
+
+function RunOptions(const pPath: string; const pOptions: TRunOptions): Integer;
+var
+  VForm: TGridCopyForm;
+  VPlan: TEventGenPlan;
+  VIds: TArray<Integer>;
+  VOutputs: TArray<TDfmwOutput>;
+  VBackups: TArray<string>;
+begin
+  VForm := LoadForm(pOptions);
+  VPlan := PlanEventGen(VForm, LoadRequest(pPath, VForm, pOptions));
+  VIds := nil;
+  VOutputs := nil;
+  VBackups := nil;
+  if pOptions.Write then
+  begin
+    VIds := ChosenIds(VPlan, pOptions.SelectFile);
+    VOutputs := ApplyEventGen(VPlan, VIds);
+    VBackups := WriteOutputs(VOutputs);
+  end;
+  PrintResult(VPlan, pOptions, Length(VIds), VOutputs, VBackups);
+  Result := EXIT_OK;
+end;
+
+function RunRepoEventGenVerb(const pSub, pPath: string; pJson: Boolean): Integer;
+var
+  VOptions: TRunOptions;
+  VError: string;
+begin
+  VOptions := ReadOptions(pJson, VError);
+  if VError <> '' then
+  begin
+    Writeln(ErrOutput, 'repo ', pSub, ': ', VError);
+    Exit(EXIT_USAGE);
+  end;
+  try
+    Result := RunOptions(pPath, VOptions);
+  except
+    on E: Exception do
+    begin
+      Writeln(ErrOutput, 'repo ', pSub, ': ', E.Message);
+      Result := if (E is EFrChangeSetError) or (E is EEventGenUsage) then EXIT_USAGE else EXIT_FAIL;
+    end;
+  end;
 end;
 
 end.
