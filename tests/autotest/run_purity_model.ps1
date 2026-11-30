@@ -13,6 +13,8 @@
 [CmdletBinding()]
 param(
   [string]$Dpr     = '',
+  # -Exe <PurityModelTests.exe>: run this prebuilt test exe and skip the dcc64 build (a lane with no free dcc slot).
+  [string]$Exe     = '',
   [string]$WorkDir = "$env:TEMP\drag-lint-purity-model-$PID"
 )
 # Defaults that need the script path are resolved HERE, not in param(): Windows PowerShell 5 run with
@@ -20,11 +22,13 @@ param(
 if (-not $Dpr) { $Dpr = "$PSScriptRoot\..\PurityModelTests.dpr" }
 try {
 $ErrorActionPreference = 'Stop'
+if ($Exe -and -not (Test-Path -LiteralPath $Exe)) { Write-Host "FATAL: -Exe not found: $Exe" -ForegroundColor Red; exit 2 }
 if (-not (Test-Path $Dpr)) { Write-Host "FATAL: dpr not found: $Dpr" -ForegroundColor Red; exit 2 }
 $Dpr     = (Resolve-Path $Dpr).Path
 $DprDir  = Split-Path $Dpr -Parent
 $DprName = Split-Path $Dpr -Leaf
 
+if ($Exe) { $exe = (Resolve-Path -LiteralPath $Exe).Path; & $exe; $rc = $LASTEXITCODE; if ($rc -eq 0) { Write-Host 'PASS' -ForegroundColor Green } else { Write-Host 'FAIL' -ForegroundColor Red }; exit $rc }
 $rs = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat'
 if (-not (Test-Path $rs)) { Write-Host "FATAL: rsvars not found: $rs" -ForegroundColor Red; exit 2 }
 
