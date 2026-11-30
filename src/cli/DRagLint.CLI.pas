@@ -13994,7 +13994,13 @@ begin
           if GateWrite then
           begin
             var GateTouched: Integer;
-            if not ApplyEditsGated(Edits, 'lint --fix', GateArgs, GateTouched, GateAlso) then GateRefused:= True;
+            { 1.61 GATE: listens on the stand-down channel, as the text path below. }
+            if AArgs.DbPath <> '' then OpenGateStandDown('lint --fix', AArgs.DbPath);
+            try
+              if not ApplyEditsGated(Edits, 'lint --fix', GateArgs, GateTouched, GateAlso) then GateRefused:= True;
+            finally
+              CloseGateStandDown;
+            end;
           end
           else TTextEditApplier.Apply(Edits, not AArgs.NoBackup);
         end;
@@ -14088,7 +14094,13 @@ begin
       if GateWrite then
       begin
         ApplySkipped:= 0;
-        if not ApplyEditsGated(Edits, 'lint --fix', GateArgs, Touched, GateAlso) then Exit(1);
+        { 1.61 GATE: `drag-lint shutdown --db` reaches the build this write waits on (rolled back, exit 1), as B21. }
+        if AArgs.DbPath <> '' then OpenGateStandDown('lint --fix', AArgs.DbPath);
+        try
+          if not ApplyEditsGated(Edits, 'lint --fix', GateArgs, Touched, GateAlso) then Exit(1);
+        finally
+          CloseGateStandDown;
+        end;
       end
       else Touched:= TTextEditApplier.Apply(Edits, not AArgs.NoBackup, ApplySkipped);
       { Report EDITS WRITTEN, not fixable FINDINGS. FixCount counts findings and

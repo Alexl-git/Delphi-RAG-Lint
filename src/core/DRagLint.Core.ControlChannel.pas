@@ -123,7 +123,8 @@ const
 /// <para>WIDENED 2026-10-30 (1.39.1, known issue of 1.39.0): <c>warm-rule-cache</c> listens, started by DRagLint.CLI.DoWarmRuleCache. A warm only reads and its result is disposable, so a stand-down is taken AT ONCE by a watcher thread (no safe point to wait for) and the process exits CONTROL_EXIT_STOOD_DOWN; shutdown and an index of the same database stop it, and the engine image is free again.</para>
 /// <para>WIDENED 2026-11-07 (E-NARROW-CHANNEL, wave 146): <c>narrow-param</c>, <c>redundant-cast</c> (lint --fix --fix-rule redundant-cast), <c>create-enum-helper</c> and (148) <c>extract-interface</c> / <c>lazy-init</c> listen on an <c>--apply</c> run, opened by the Do* verb through DRagLint.Refactor.CompileGate.OpenGateStandDown. A stand-down is taken while the gate waits on a build: the build tree is killed, the written files are rolled back and the run ends Refusal = cancelled (exit 1).</para>
 /// <para>WIDENED 2026-11-18 (1.52, BK-GATE B21): <c>extract-method</c> listens on an <c>--apply</c> run through the compile gate (OpenGateStandDown in DRagLint.CLI.DoExtractMethod); a stand-down kills the after-build, rolls the edit back and exits 1.</para>
-/// <para>WIDENED 2026-11-16 (1.51.1, B25): <c>narrow-param</c> and <c>redundant-cast</c> also listen on a PLAN run (no <c>--apply</c>): the CLI opens the channel for every run, the planners poll TakeStandDown per decision, and a stand-down ends the run with exit 1 (nothing written).</para>
+/// <para>WIDENED 2026-11-30 (1.61, GATE): <c>lint --fix</c> listens while its <c>--apply</c> write goes through the compile gate (OpenGateStandDown in DRagLint.CLI.FinalizeAndOutput, only with a --db); a stand-down kills the build, rolls the fixes back and exits 1.</para>
+/// <para>WIDENED 2026-11-16 (1.51.1, B25):<c>narrow-param</c> and <c>redundant-cast</c> also listen on a PLAN run (no <c>--apply</c>): the CLI opens the channel for every run, the planners poll TakeStandDown per decision, and a stand-down ends the run with exit 1 (nothing written).</para>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.CycleFix.StartStandDownChannel (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.DoWarmRuleCache (DRagLint.CLI.pas), DRagLint.CLI.RunCommand (DRagLint.CLI.pas), DRagLint.Core.ControlChannel.BatchChannelOpen (DRagLint.Core.ControlChannel.pas), DRagLint.Refactor.CompileGate.OpenGateStandDown (DRagLint.Refactor.CompileGate.pas)</para>
 /// <para>Pure</para>
@@ -857,11 +858,10 @@ function ControlChannelEnabledFor(const ACommand: string): Boolean;
 begin
   { PROVISIONAL -- see the interface remarks. `lsp`, `cycles` (its --fix run), and (DEC-13, 2026-10-28)
     the long one-shot runs `index` and `lint-all`. }
-  Result:= SameText(ACommand, 'lsp') or SameText(ACommand, 'cycles') or SameText(ACommand, 'index')
-    or SameText(ACommand, 'lint-all') or SameText(ACommand, 'warm-rule-cache')
-    or SameText(ACommand, 'narrow-param') or SameText(ACommand, 'redundant-cast') or SameText(ACommand, 'create-enum-helper')
-    or SameText(ACommand, 'extract-interface') or SameText(ACommand, 'lazy-init') or SameText(ACommand, 'repo gen-param-array')
-    or SameText(ACommand, 'extract-method');  { 1.52 BK-GATE B21 }
+  Result:= MatchText(ACommand, ['lsp', 'cycles', 'index', 'lint-all', 'warm-rule-cache',
+    'narrow-param', 'redundant-cast', 'create-enum-helper', 'extract-interface', 'lazy-init', 'repo gen-param-array',
+    'extract-method',  { 1.52 BK-GATE B21 }
+    'lint --fix']);    { 1.61 GATE: the gated lint --fix --apply write }
 end;
 
 { ---- batch channel (DEC-13) ---------------------------------------------- }
