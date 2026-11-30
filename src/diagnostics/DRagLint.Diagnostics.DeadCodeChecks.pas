@@ -219,6 +219,30 @@ uses
   , DRagLint.Lint.RefTypeRules
   , TreeSitter;
 
+{ v161 FP-SCOPE (FP-NOISE request 7): True when ALit spells the value 0 or 1 in a form the
+  integer rule does not already exempt -- a hex literal ($0, $00, $01), a zero-padded
+  integer (00, 01) or a float (0.0, 1.0, 0.00, 1e0). The plain spellings 0 and 1 are
+  handled before this is asked. Hex / float / padded spellings of every OTHER value are
+  not exempt; neither is -1.0 (the integer rule's -1 / 2 stay integer-only).
+  Examples: IsZeroOrOneForm('$01')=True; IsZeroOrOneForm('0.0')=True;
+  IsZeroOrOneForm('1.5')=False; IsZeroOrOneForm('$FF')=False. }
+function IsZeroOrOneForm(const ALit: string): Boolean;
+const
+  CNearZero = 1E-12;  // dl:ok magic-literal -- tolerance for a parsed 0 / 1 spelling, named by its constant
+var
+  Int: Int64;
+  Dbl: Double;
+begin
+  Result:= False;
+  if ALit = '' then Exit;
+  if ALit[1] = '$' then
+  begin
+    Result:= TryStrToInt64(ALit, Int) and ((Int = 0) or (Int = 1));
+    Exit;
+  end;
+  if TryStrToFloat(ALit, Dbl, TFormatSettings.Invariant) then
+    Result:= (Abs(Dbl) < CNearZero) or (Abs(Dbl - 1) < CNearZero);
+end;
 { True when ABareName (already lower-cased, unqualified) is the name of a
   published TForm/TFrame event handler.
 
@@ -358,6 +382,31 @@ var
     Result:= TEncoding.UTF8.GetString(Src, S, L);
   end;
 
+  { v161 FP-SCOPE (FP-NOISE request 7, magic-literal): True when AAssign is a schema default
+    assigned to a field inside a method named Initialize -- `fDATASOURCE := 200;` in
+    TmcX.Initialize. A generated Initialize is a table of per-field defaults: the field name
+    states the meaning a named constant would, as the dotted-field exemption already assumes
+    for `Result.MaxLen := 180`. The target must be a bare field-styled identifier (f / F
+    followed by an uppercase letter or digit); a local (Tmp) or anything else stays reported.
+    Assumption (no generator marker exists in the source): ANY method named Initialize. }
+  function IsInitializeFieldDefault(const AAssign: TTSNode): Boolean;
+  begin
+    Result:= False;
+    var Lhs: TTSNode:= AAssign.ChildByField('lhs');
+    if Lhs.IsNull or (Lhs.NodeType <> 'identifier') then Exit;
+    var Target: string:= Trim(NodeStr(Lhs));
+    if (Length(Target) < 2) or not CharInSet(Target[1], ['f', 'F'])
+       or not CharInSet(Target[2], ['A'..'Z', '0'..'9']) then Exit;
+    var Proc: TTSNode:= AAssign.Parent;
+    while (not Proc.IsNull) and (Proc.NodeType <> 'defProc') do Proc:= Proc.Parent;
+    if Proc.IsNull then Exit;
+    var Hdr: TTSNode:= Proc.ChildByField('header');
+    if Hdr.IsNull then Exit;
+    var NameN: TTSNode:= Hdr.ChildByField('name');
+    if NameN.IsNull then Exit;
+    var Full: string:= Trim(NodeStr(NameN));
+    Result:= SameText(Full, 'Initialize') or Full.EndsWith('.Initialize', True);
+  end;
   { True when the source right before ANode is a generic argument list
     `Ident<T, ...>` (nesting allowed), i.e. ANode is the argument list of a
     generic call such as `GetValue<string>('x')`. Inside a larger expression the
@@ -2078,7 +2127,12 @@ var
             Inc(Hop);
           end;
         end;
-        if not IsExempt then
+        { v161 FP-SCOPE: 0 / 1 in a hex, float or zero-padded spelling is as innocent as the plain
+          0 / 1; a field default inside Initialize is a schema table row (see IsInitializeFieldDefault). }
+        if (not IsExempt) and IsZeroOrOneForm(LitTxt) then IsExempt:= True;
+        if (not IsExempt) and (LitPT = 'assignment') and (LitPrnt.ChildByField('rhs') = N)
+           and IsInitializeFieldDefault(LitPrnt) then
+          IsExempt:= True;        if not IsExempt then
           EmitAt(N, 'magic-literal',
             'Unexplained numeric literal -- extract a named constant', 'hint');
       end;
