@@ -15,6 +15,7 @@
     W8  refusals: binary DFM, no unit, no Data.DB, no class, read-only unit; nothing written
     W9  usage: direction, selection, --select errors; --dry-run wins
     W10 needed changes, inherited and BDE datasets, SQL aliases, lookup wiring, changed kind, LF + ANSI forms
+        (1.61: a new lookup takes the stored LOOKUP_DATASET when two datasets read its table; W10m2 = the 1.60 rule)
     W11 --json
     W12 a lookup whose current dataset has no known table is never rewired (frames, modules, joins)
     W13 a field the form or its unit binds by name is not removed
@@ -299,7 +300,12 @@ end
   Put (Join-Path $kd 'uAllKinds.pas') $oldPas
   Put $kdfm $oldDfm.Replace("  object Image: TImage", "  object memTools2: TFDMemTable`r`n    UpdateOptions.UpdateTableName = 'TOOLS'`r`n  end`r`n  object Image: TImage")
   $r = Write-Dfm @('--dataset', 'memOrders', '--names', 'all') $kdfm
-  Check 'W10m two datasets of the lookup table: named, not guessed' ($r.Out -match 'memOrdersTOOL: [^\n]*\n  BLOCKED: 2 datasets read TOOLS: memTools memTools2') $r.Out
+  # 1.61 FR2-FIELDS: read-dfm stored LOOKUP_DATASET = memTools (schema 7), so the stored dataset is taken, not guessed
+  Check 'W10m two datasets of the lookup table: the stored LOOKUP_DATASET is taken' (($r.Out -match 'memOrdersTOOL:  -> TStringField;[^\n]*LookupDataSet = memTools;') -and ($r.Out -notmatch 'memOrdersTOOL: [^\n]*\n  BLOCKED')) $r.Out
+  $nl = Join-Path $work 'nolookupds.dlrepo'
+  EditRepo $y $nl { param($t) $t -replace '(?m)^LOOKUP_DATASET=.*\r?\n', '' }
+  $r = Write-Dfm @('--dataset', 'memOrders', '--names', 'all') $kdfm $nl
+  Check 'W10m2 without a stored LOOKUP_DATASET: two datasets named, not guessed (1.60 rule)' ($r.Out -match 'memOrdersTOOL: [^\n]*\n  BLOCKED: 2 datasets read TOOLS: memTools memTools2') $r.Out
   $lf = $oldDfm.Replace("`r`n", "`n").Replace("Caption = 'All field kinds'", "Caption = 'Caf" + [char]0xE9 + "'")
   [IO.File]::WriteAllText($kdfm, $lf, [Text.Encoding]::Latin1); Put (Join-Path $kd 'uAllKinds.pas') $oldPas
   $r = Write-Dfm @('--apply') $kdfm

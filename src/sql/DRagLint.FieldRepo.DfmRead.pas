@@ -38,6 +38,8 @@ type
     LookupDataSet: string;
     LookupKeyFields: string;
     LookupResult: string;
+    /// <summary>LookupCache as written (True / False); '' = not stated.</summary>
+    LookupCache: string;
     /// <summary>Aggregate expression (TAggregateField.Expression).</summary>
     Expression: string;
     /// <summary>Origin property; '' = none.</summary>
@@ -48,6 +50,11 @@ type
     Typed: TArray<TDfmrPair>;
     /// <summary>Assigned field events: event name, handler name.</summary>
     Events: TArray<TDfmrPair>;
+    /// <summary>Every other stated property of the field as the text DFM has it (DL_FIELDS_INFO.FIELD_PROPS, schema 7):
+    /// DFM order, CRLF between lines, the indentation of the first line removed, a value over several lines whole. Not
+    /// in it: FieldName, FieldKind, Calculated, Lookup, the lookup wiring, LookupCache, Expression, Size, events and the
+    /// properties of Stated (an aggregate keeps Visible). '' = none.</summary>
+    Props: string;
   end;
 
   /// <summary>One dataset component.</summary>
@@ -216,6 +223,12 @@ const
   PROP_EDITOR_CLASS = 'PropertiesClassName';
   EDITOR_PREFIX = 'Properties.';
   VALUE_TRUE = 'True';
+  PROP_LOOKUP_CACHE = 'LookupCache';
+  PROP_VISIBLE = 'Visible';
+  EVENT_PREFIX = 'On';
+  { Field properties with a DL_FIELDS_INFO column or a rule of their own: never FIELD_PROPS lines. }
+  OWN_FIELD_PROPS: array[0..10] of string = ('FieldName', 'FieldKind', 'Calculated', 'Lookup', 'KeyFields', 'LookupDataSet',
+    'LookupKeyFields', 'LookupResultField', PROP_LOOKUP_CACHE, 'Expression', 'Size');
   LIST_BREAK = #13#10;
 
   DATASET_CLASSES: array[0..19] of string = ('TTable', 'TQuery', 'TStoredProc', 'TFDTable', 'TFDQuery', 'TFDMemTable',
@@ -490,8 +503,82 @@ begin
   end;
 end;
 
-function ReadField(const pRows: TDfmRows; pObject: Integer): TDfmrField;
+{ pLine without its first pIndent characters, as far as they are blanks. }
+function Dedent(const pLine: string; pIndent: Integer): string;
+var
+  VCut: Integer;
 begin
+  VCut := 0;
+  while (VCut < pIndent) and (VCut < Length(pLine)) and (pLine.Chars[VCut] = ' ') do
+    Inc(VCut);
+  Result := pLine.Substring(VCut);
+end;
+
+type
+  TPropFilter = reference to function(const pName: string): Boolean;
+
+{ The lines of the own properties of object pObject that pTake accepts, as the DFM text has them: DFM order, CRLF
+  between lines, the indentation of the first line removed from every line; a value over several lines is whole. }
+function StatedLines(const pRows: TDfmRows; pObject: Integer; const pTake: TPropFilter): string;
+var
+  VI, VLine, VIndent: Integer;
+  VLines: TArray<string>;
+begin
+  VLines := nil;
+  VIndent := -1;
+  VI := pRows.First[pObject];
+  while (VI >= 0) and (VI < Length(pRows.Props)) and (pRows.Props[VI].ObjectOrdinal = pObject) do
+  begin
+    if (pRows.Props[VI].Depth = 0) and pTake(pRows.Props[VI].Name) then
+      for VLine := Max(pRows.Props[VI].StartLine, 1) to Min(pRows.Props[VI].EndLine, Length(pRows.Lines)) do
+      begin
+        if VIndent < 0 then
+          VIndent := Length(pRows.Lines[VLine - 1]) - Length(TrimLeft(pRows.Lines[VLine - 1]));
+        VLines := VLines + [Dedent(pRows.Lines[VLine - 1], VIndent)];
+      end;
+    Inc(VI);
+  end;
+  Result := string.Join(LIST_BREAK, VLines);
+end;
+
+{ The Properties.* lines of object pObject as the DFM text has them (TDfmrGridColumn.Properties). }
+function EditorLines(const pRows: TDfmRows; pObject: Integer): string;
+begin
+  Result := StatedLines(pRows, pObject,
+    function(const pName: string): Boolean
+    begin
+      Result := StartsText(EDITOR_PREFIX, pName);
+    end);
+end;
+
+{ True for a field property that goes to DL_FIELDS_INFO.FIELD_PROPS: not one with a column or a rule of its own (name,
+  kind, lookup wiring, expression, size, the STATED_PROPS, events). Visible of an aggregate is kept (it defaults False). }
+function IsFieldPropLine(const pName: string; pAggregate: Boolean): Boolean;
+var
+  VPair: TDfmrPair;
+begin
+  if MatchText(pName, OWN_FIELD_PROPS) or (StartsText(EVENT_PREFIX, pName) and (pName.IndexOf('.') < 0)) then
+    Exit(False);
+  for VPair in STATED_PROPS do
+    if SameText(VPair.Name, pName) then
+      Exit(pAggregate and SameText(pName, PROP_VISIBLE));
+  Result := True;
+end;
+
+{ The FIELD_PROPS text of field object pObject (TDfmrField.Props). }
+function FieldPropLines(const pRows: TDfmRows; pObject: Integer): string;
+var
+  VAggregate: Boolean;
+begin
+  VAggregate := SameText(pRows.Objects[pObject].ClassName, AGGREGATE_CLASS);
+  Result := StatedLines(pRows, pObject,
+    function(const pName: string): Boolean
+    begin
+      Result := IsFieldPropLine(pName, VAggregate);
+    end);
+end;
+
+function ReadField(const pRows: TDfmRows; pObject: Integer): TDfmrField;begin
   Result := Default(TDfmrField);
   Result.CompName := pRows.Objects[pObject].Name;
   Result.FieldClass := pRows.Objects[pObject].ClassName;
@@ -501,11 +588,13 @@ begin
   Result.LookupDataSet := pRows.Prop(pObject, 'LookupDataSet');
   Result.LookupKeyFields := pRows.Prop(pObject, 'LookupKeyFields');
   Result.LookupResult := pRows.Prop(pObject, 'LookupResultField');
+  Result.LookupCache := Trim(pRows.Prop(pObject, PROP_LOOKUP_CACHE));
   Result.Expression := pRows.Prop(pObject, 'Expression');
   Result.Origin := pRows.Prop(pObject, 'Origin');
   Result.Stated := StatedPairs(pRows, pObject);
   Result.Typed := TypedPairs(pRows, pObject);
   Result.Events := ReadEvents(pRows, pObject, False);
+  Result.Props := FieldPropLines(pRows, pObject);
 end;
 
 { True when object pObject is a persistent field; pKnown = its parent has a known dataset class. }
@@ -549,39 +638,6 @@ begin
   Result.AttachedTo := pRows.Prop(pObject, 'AttachedTo');
 end;
 
-{ pLine without its first pIndent characters, as far as they are blanks. }
-function Dedent(const pLine: string; pIndent: Integer): string;
-var
-  VCut: Integer;
-begin
-  VCut := 0;
-  while (VCut < pIndent) and (VCut < Length(pLine)) and (pLine.Chars[VCut] = ' ') do
-    Inc(VCut);
-  Result := pLine.Substring(VCut);
-end;
-
-{ The Properties.* lines of object pObject as the DFM text has them (TDfmrGridColumn.Properties). }
-function EditorLines(const pRows: TDfmRows; pObject: Integer): string;
-var
-  VI, VLine, VIndent: Integer;
-  VLines: TArray<string>;
-begin
-  VLines := nil;
-  VIndent := -1;
-  VI := pRows.First[pObject];
-  while (VI >= 0) and (VI < Length(pRows.Props)) and (pRows.Props[VI].ObjectOrdinal = pObject) do
-  begin
-    if (pRows.Props[VI].Depth = 0) and StartsText(EDITOR_PREFIX, pRows.Props[VI].Name) then
-      for VLine := Max(pRows.Props[VI].StartLine, 1) to Min(pRows.Props[VI].EndLine, Length(pRows.Lines)) do
-      begin
-        if VIndent < 0 then
-          VIndent := Length(pRows.Lines[VLine - 1]) - Length(TrimLeft(pRows.Lines[VLine - 1]));
-        VLines := VLines + [Dedent(pRows.Lines[VLine - 1], VIndent)];
-      end;
-    Inc(VI);
-  end;
-  Result := string.Join(LIST_BREAK, VLines);
-end;
 
 function ReadColumn(const pRows: TDfmRows; pObject: Integer): TDfmrGridColumn;
 begin
