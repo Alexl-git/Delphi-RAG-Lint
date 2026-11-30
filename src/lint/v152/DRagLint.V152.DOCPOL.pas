@@ -115,7 +115,8 @@ type
 implementation
 
 uses
-  DRagLint.V152.DOCPOL.Support
+  System.IOUtils
+  , DRagLint.V152.DOCPOL.Support
   ;
 
 const
@@ -151,6 +152,20 @@ begin
   Result.SymbolName:= ASym.Name;
 end;
 
+/// <summary>True when the unit text carries a generated-region marker ({$REGION 'DB-RAD n'} or 'DLFR n'), i.e.
+/// the unit came from the ORM generator and its documentation stubs are template output.</summary>
+/// <param name="pPath">The .pas file; an unreadable file is treated as hand-written.</param>
+/// <returns>True for a generated unit.</returns>
+function IsGeneratedUnit(const pPath: string): Boolean;
+begin
+  Result:= False;
+  try
+    var Txt: string:= TFile.ReadAllText(pPath);
+    Result:= Txt.Contains('{$REGION ''DB-RAD') or Txt.Contains('{$REGION ''DLFR');
+  except
+    on Exception do Result:= False;
+  end;
+end;
 class procedure TV152DOCPOLRules.Catalog(const ADecls: TList<TV151RuleDecl>);
 begin
   ADecls.Add(V151Rule(RULE_PLACEHOLDER, 'documentation', 'hint',
@@ -164,11 +179,16 @@ var
   Findings: TList<TLintFinding>;
   Sym     : TSymbol;
   Summary : string;
+  Pending : TList<TLintFinding>;
+  PlaceholderCount, FirstPlaceholder: Integer;
 begin
   Result:= nil;
   if ACtx.Store = nil then Exit;
   if not (ACtx.Wants(RULE_PLACEHOLDER) or ACtx.Wants(RULE_MALFORMED)) then Exit;
   Findings:= TList<TLintFinding>.Create;
+  Pending := TList<TLintFinding>.Create;
+  PlaceholderCount:= 0;
+  FirstPlaceholder:= -1;
   try
     for Sym in ACtx.Store.FindSymbolsByFile(ACtx.Path) do
     begin
@@ -176,14 +196,36 @@ begin
       Summary:= ACtx.Store.GetSymbolDoc(Sym.Id).Summary;
       if Summary = '' then Continue;
       if IsPlaceholderSummary(Summary) then
-        Findings.Add(MakeFinding(Sym, ACtx.Path, RULE_PLACEHOLDER, 'hint',
-          Format('Doc summary of ''%s'' is a template placeholder; it does not count as documented', [Sym.Name])))
+      begin
+        Inc(PlaceholderCount);
+        if PlaceholderCount = 1 then
+        begin
+          FirstPlaceholder:= Findings.Count;
+          Findings.Add(MakeFinding(Sym, ACtx.Path, RULE_PLACEHOLDER, 'hint',
+            Format('Doc summary of ''%s'' is a template placeholder; it does not count as documented', [Sym.Name])));
+        end
+        else
+          Pending.Add(MakeFinding(Sym, ACtx.Path, RULE_PLACEHOLDER, 'hint',
+            Format('Doc summary of ''%s'' is a template placeholder; it does not count as documented', [Sym.Name])));
+      end
       else if SummaryOpensWithDeclaration(Summary) then
         Findings.Add(MakeFinding(Sym, ACtx.Path, RULE_MALFORMED, 'hint',
           Format('Doc summary of ''%s'' opens like a declaration; describe what it does instead', [Sym.Name])));
     end;
+    { A generated unit (ORM generator regions) carries one placeholder per declaration; one finding
+      per unit says it, with the count (1.61 FP-WITH). A hand-written unit keeps every finding. }
+    if (PlaceholderCount > 1) and IsGeneratedUnit(ACtx.Path) then
+    begin
+      var First: TLintFinding:= Findings[FirstPlaceholder];
+      First.Message:= Format('%d declarations of this generated unit carry a template placeholder summary ' +
+        '(first: ''%s''); it does not count as documented', [PlaceholderCount, First.SymbolName]);
+      Findings[FirstPlaceholder]:= First;
+    end
+    else
+      Findings.AddRange(Pending);
     if Findings.Count > 0 then Result:= Findings.ToArray;
   finally
+    Pending.Free;
     Findings.Free;
   end;
 end;
