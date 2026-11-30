@@ -2132,7 +2132,8 @@ var
         if (not IsExempt) and IsZeroOrOneForm(LitTxt) then IsExempt:= True;
         if (not IsExempt) and (LitPT = 'assignment') and (LitPrnt.ChildByField('rhs') = N)
            and IsInitializeFieldDefault(LitPrnt) then
-          IsExempt:= True;        if not IsExempt then
+          IsExempt:= True;
+        if not IsExempt then
           EmitAt(N, 'magic-literal',
             'Unexplained numeric literal -- extract a named constant', 'hint');
       end;

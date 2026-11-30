@@ -108,9 +108,9 @@ const
   Delphi importer's generated Foo_TLB.pas, whose header says "The types declared in this file
   were generated from data read from a Type Library". Its consts / types are the COM
   interface contract, regenerated on every refresh; an unnamed one is not dead code the
-  project can remove. Reads the first CTlbHeaderBytes of the file only. CollectUnusedGlobal
-  has already read the same file (CountSuspects, which absorbs a read failure), so a read
-  error here is not expected and is not swallowed. }
+  project can remove. Reads the first CTlbHeaderBytes of the file only. A file that cannot be
+  opened or read (locked, gone since the index) is not a Type Library import: False, so the
+  rule goes on instead of aborting; the caller memoizes the answer per file id. }
 function IsTypeLibraryImport(const APath: string): Boolean;
 const
   CTlbHeaderBytes = 4096;
@@ -120,12 +120,17 @@ var
 begin
   Result:= False;
   if (APath = '') or not TFile.Exists(APath) then Exit;
-  var Fs: TFileStream:= TFileStream.Create(APath, fmOpenRead or fmShareDenyNone);
   try
-    SetLength(Buf, CTlbHeaderBytes);
-    Got:= Fs.Read(Buf, CTlbHeaderBytes);
-  finally
-    Fs.Free;
+    var Fs: TFileStream:= TFileStream.Create(APath, fmOpenRead or fmShareDenyNone);
+    try
+      SetLength(Buf, CTlbHeaderBytes);
+      Got:= Fs.Read(Buf, CTlbHeaderBytes);
+    finally
+      Fs.Free;
+    end;
+  except
+    on EStreamError do Exit;   { locked / unreadable: not evidence of a TLB import }
+    on EInOutError do Exit;
   end;
   var Head: string:= LowerCase(TEncoding.ANSI.GetString(Buf, 0, Got));
   Result:= Head.Contains('type library') and Head.Contains('generated');
@@ -390,6 +395,7 @@ begin
     for var Fi in AStore.GetAllFileIds do ScanFile(Fi);
 
     var Suspects: TList<TSymbol>:= TList<TSymbol>.Create;
+    var TlbOf: TDictionary<Int64, Boolean>:= TDictionary<Int64, Boolean>.Create; { file id -> IsTypeLibraryImport }
     try
       for var C in Cands do
         if not IsUsed(C) then
@@ -403,7 +409,13 @@ begin
       for var C in Suspects do
       begin
         if NamedInText(C) then Continue;
-        if IsTypeLibraryImport(AStore.GetFilePath(C.FileId)) then Continue; { v161 FP-SCOPE: generated COM contract }
+        var IsTlb: Boolean;
+        if not TlbOf.TryGetValue(C.FileId, IsTlb) then
+        begin
+          IsTlb:= IsTypeLibraryImport(AStore.GetFilePath(C.FileId));
+          TlbOf.Add(C.FileId, IsTlb);
+        end;
+        if IsTlb then Continue; { v161 FP-SCOPE: generated COM contract }
         { an interface symbol of a shared unit may be used by a sibling project }
         if SameText(C.Section, SECTION_INTF) then
         begin
@@ -434,6 +446,7 @@ begin
         Report(C);
       end;
     finally
+      TlbOf.Free;
       Suspects.Free;
     end;
     TLintFinding.SortByLocation(Findings);
