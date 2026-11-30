@@ -13673,7 +13673,11 @@ begin
     begin
       var WantDocDrift: Boolean:= False;
       for F in Targeted do
-        if MatchText(F.RuleId, ['doc-drift', 'doc-engine-refresh']) then begin WantDocDrift:= True; Break; end;
+        if MatchText(F.RuleId, ['doc-drift', 'doc-engine-refresh']) then
+        begin
+          WantDocDrift:= True;
+          Break;
+        end;
       if WantDocDrift then
       begin
         { Targeted, NOT the bare store. Handing it only the store made it plan
