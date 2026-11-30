@@ -2274,7 +2274,8 @@ end;
   of one that encloses it (a bare begin..end is looked through; a loop under an if /
   case / try, inside another loop, in the other branch or in a nested routine is
   not) --, whose bound is High( or Length( OF AName ITSELF (a bound over another array may be an
-  empty range, so nothing would have been stored), and whose body holds, as one of its own top-level statements
+  empty range, so nothing would have been stored) or, v160 FP-ORM3, of another STATIC array this
+  routine declares with AName's own static index range (see SameStaticRange), and whose body holds, as one of its own top-level statements
   and before any Break / Continue / Exit, an assignment whose target is an element of AName (AName[..]);
   a store under an if / case or behind a jump may be skipped and stays reported. A read with no such store anywhere before it, a store
   outside a loop, and a loop whose bound is neither High nor Length all stay
@@ -2326,6 +2327,63 @@ var
     end;
   end;
 
+  { v160 FP-ORM3 shape 2: the declared index range of a STATIC array named AArr in ARoutine's own
+    var / const sections ('0..3'), lowercased and without blanks; '' when AArr is not declared there
+    as `array[..]` (a dynamic or open array, a named type, a field, a global, a nested routine's
+    local). }
+  function StaticRangeOf(const N: TTSNode; const AArr: string): string;
+  var
+    I: Integer;
+    M: TMatch;
+  begin
+    Result := '';
+    if N.IsNull or (N.NodeType = 'defProc') then Exit;
+    if (N.NodeType = 'declVar') or (N.NodeType = 'declConst') then
+    begin
+      M := TRegEx.Match(NodeStr(N, ASrc), '^\s*([\w\s,]+?)\s*:\s*array\s*\[([^\]]+)\]', [roIgnoreCase]);
+      if M.Success and TRegEx.IsMatch(M.Groups[1].Value, '(^|[\s,])' + TRegEx.Escape(AArr) + '($|[\s,])', [roIgnoreCase]) then
+        Result := TRegEx.Replace(LowerCase(M.Groups[2].Value), '\s+', '');
+      Exit;
+    end;
+    for I := 0 to N.NamedChildCount - 1 do
+    begin
+      Result := StaticRangeOf(N.NamedChild(I), AArr);
+      if Result <> '' then Exit;
+    end;
+  end;
+
+  { v160 FP-ORM3 shape 2 (uGenericTableRoute.pas:400 -> 421): True when the for bound ABound is
+    High(X) / Length(X) of ANOTHER array X that, like AName, is a static array declared in this
+    routine with the SAME index range -- `for I := 0 to High(PlanCols) do Fields[I] := ..` with
+    PlanCols: array[0..3] of string and Fields: array[0..3] of TField. A static range is never
+    empty, so the loop covers every element exactly as High(Fields) would. A different range, or
+    either array dynamic / declared elsewhere, answers False and the read stays reported. }
+  function SameStaticRange(const ABound: string): Boolean;
+
+    { StaticRangeOf over the routine's own children (the routine node itself is a defProc). }
+    function RoutineRangeOf(const AArr: string): string;
+    var
+      I: Integer;
+    begin
+      Result := '';
+      for I := 0 to ARoutine.NamedChildCount - 1 do
+      begin
+        Result := StaticRangeOf(ARoutine.NamedChild(I), AArr);
+        if Result <> '' then Exit;
+      end;
+    end;
+
+  var
+    M  : TMatch;
+    Own: string;
+  begin
+    Result := False;
+    M := TRegEx.Match(ABound, '(high|length)\(([a-z_][a-z0-9_]*)\)');
+    if not M.Success then Exit;
+    Own := RoutineRangeOf(AName);
+    Result := (Own <> '') and (RoutineRangeOf(M.Groups[2].Value) = Own);
+  end;
+
   { True when N, run to its end, has stored the elements: the sized for statement itself, or a bare
     begin..end / statement list holding one as its own member. }
   function Fills(const N: TTSNode): Boolean;
@@ -2349,7 +2407,8 @@ var
         if (C = StartN) or (C = BodyN) then Continue;
         Bound := TRegEx.Replace(LowerCase(NodeStr(C, ASrc)), '\s+', '');
         { sized only by the very array that is read: a bound over ANOTHER (dynamic / open) array may be an empty range }
-        if TRegEx.IsMatch(Bound, '(high|length)\(' + TRegEx.Escape(LowerCase(AName)) + '\)') then Sized := True;
+        if TRegEx.IsMatch(Bound, '(high|length)\(' + TRegEx.Escape(LowerCase(AName)) + '\)') then Sized := True
+        else if SameStaticRange(Bound) then Sized := True;
       end;
       Exit(Sized and StoresElement(BodyN));
     end;
