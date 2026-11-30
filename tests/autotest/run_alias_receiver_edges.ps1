@@ -170,54 +170,28 @@ end.
 $db = Join-Path $WorkDir 'alias.sqlite'
 & { $ErrorActionPreference = 'Continue'; & $Exe index $WorkDir --db $db --quiet 2>&1 | ForEach-Object { "$_" } } | Out-Null
 
-$py = Join-Path $WorkDir 'edges.py'
-@'
-import sqlite3, sys, json
-c = sqlite3.connect(sys.argv[1])
-out = {}
-
-def edges(caller, target):
-    return c.execute("""
-        SELECT COUNT(*) FROM call_edges e
-        JOIN refs r     ON r.id = e.ref_id
-        JOIN symbols en ON en.id = r.enclosing_symbol_id
-        JOIN symbols t  ON t.id = e.target_symbol_id
-        WHERE en.name LIKE ? COLLATE NOCASE
-          AND LOWER(t.qualified_name) = ?""", (caller, target)).fetchone()[0]
-
-def conf(caller, target):
-    row = c.execute("""
-        SELECT e.confidence FROM call_edges e
-        JOIN refs r     ON r.id = e.ref_id
-        JOIN symbols en ON en.id = r.enclosing_symbol_id
-        JOIN symbols t  ON t.id = e.target_symbol_id
-        WHERE en.name LIKE ? COLLATE NOCASE
-          AND LOWER(t.qualified_name) = ?""", (caller, target)).fetchone()
-    return row[0] if row else ''
-
-out['alias_to_base']       = edges('CallViaAlias', 'ubase.tbase.ping')
-out['alias_conf']          = conf('CallViaAlias', 'ubase.tbase.ping')
-out['alias_to_impostor']   = edges('CallViaAlias', 'uimpostor.tother.ping')
-out['inherit_to_base']     = edges('CallViaInheritance', 'ubase.tbase.ping')
-out['inherit_conf']        = conf('CallViaInheritance', 'ubase.tbase.ping')
-out['impostor_to_own']     = edges('CallViaImpostor', 'uimpostor.tother.ping')
-
-rows = c.execute("""
-    SELECT a.ordinal, LOWER(a.ancestor_name) FROM type_ancestors a
-    JOIN symbols s ON s.id = a.symbol_id
-    WHERE LOWER(s.qualified_name) = 'ualias.taliased'""").fetchall()
-out['alias_anc_rows']    = len(rows)
-out['alias_anc_ordinal'] = rows[0][0] if rows else -1
-out['alias_anc_name']    = rows[0][1] if rows else ''
-
-out['der_anc_rows'] = c.execute("""
-    SELECT COUNT(*) FROM type_ancestors a JOIN symbols s ON s.id = a.symbol_id
-    WHERE LOWER(s.qualified_name) = 'ubase.tder'""").fetchone()[0]
-
-print(json.dumps(out))
-c.close()
-'@ | Set-Content $py -Encoding ascii
-$r = (& python $py $db) -join "`n" | ConvertFrom-Json | ForEach-Object { $_ }
+. (Join-Path $PSScriptRoot 'SqliteHelper.ps1')
+Initialize-DlSqlite -Dll (Join-Path (Split-Path $Exe -Parent) 'sqlite3.dll')
+function Get-Edges([string]$Caller, [string]$Target) {
+  $q = "SELECT e.confidence AS conf FROM call_edges e JOIN refs r ON r.id = e.ref_id JOIN symbols en ON en.id = r.enclosing_symbol_id JOIN symbols t ON t.id = e.target_symbol_id WHERE en.name LIKE '$Caller' COLLATE NOCASE AND LOWER(t.qualified_name) = '$Target'"
+  return @(Get-DlSqliteRows $db $q)
+}
+function Get-One([string]$Q) { $x = @(Get-DlSqliteRows $db $Q); return $x[0]['n'] }
+$ab = @(Get-Edges 'CallViaAlias' 'ubase.tbase.ping')
+$ci = @(Get-Edges 'CallViaInheritance' 'ubase.tbase.ping')
+$ancRows = @(Get-DlSqliteRows $db "SELECT a.ordinal AS ord, LOWER(a.ancestor_name) AS nm FROM type_ancestors a JOIN symbols s ON s.id = a.symbol_id WHERE LOWER(s.qualified_name) = 'ualias.taliased'")
+$r = [pscustomobject]@{
+  alias_to_base     = $ab.Count
+  alias_conf        = $(if ($ab.Count) { $ab[0]['conf'] } else { '' })
+  alias_to_impostor = @(Get-Edges 'CallViaAlias' 'uimpostor.tother.ping').Count
+  inherit_to_base   = $ci.Count
+  inherit_conf      = $(if ($ci.Count) { $ci[0]['conf'] } else { '' })
+  impostor_to_own   = @(Get-Edges 'CallViaImpostor' 'uimpostor.tother.ping').Count
+  alias_anc_rows    = $ancRows.Count
+  alias_anc_ordinal = $(if ($ancRows.Count) { $ancRows[0]['ord'] } else { -1 })
+  alias_anc_name    = $(if ($ancRows.Count) { $ancRows[0]['nm'] } else { '' })
+  der_anc_rows      = (Get-One "SELECT COUNT(*) AS n FROM type_ancestors a JOIN symbols s ON s.id = a.symbol_id WHERE LOWER(s.qualified_name) = 'ubase.tder'")
+}
 
 Write-Host 'call_edges' -ForegroundColor Cyan
 Check 'HAZARD: alias-typed receiver resolves to the base method' ($r.alias_to_base -ge 1) "edges=$($r.alias_to_base)"
