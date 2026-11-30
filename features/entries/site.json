@@ -31,7 +31,7 @@
           "arg": "N"
         }
       ],
-      "helpOrder": 147,
+      "helpOrder": 127,
       "help": ["  drag-lint site               (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N]", "                               Static API reference site of one project index (offline HTML files, no server):", "                               index.html = hub (unit / class tree + search over search-index.js); units\\<unit>.html and", "                               types\\<class>.html = one page per unit and per class / interface with its DocInsight text", "                               (summary, params, returns, exceptions, remarks, see also), its members and ONE chart (viewer v1:", "                               uses / used-by for a unit, ancestors / descendants for a type; a node links to its page, the", "                               centre opens the declaration via draglint://). Same index -> byte-identical files.", "                               --output must be new, empty or an earlier site (.drag-lint-site marker: its generated files are", "                               replaced, nothing else). --max-pages N caps the pages (unit order); a cut name is not linked.", "                               Needs Graphviz dot.exe (found as for ask). Read-only for the index.", "                               Exit 0 = written; 1 = index unreadable, dot missing or failed; 2 = usage (no --db / --project,", "                               no --output, bad --max-pages, no index, --output not empty, not a site); 3 = unknown flag."]
     }
   ],
@@ -52,8 +52,9 @@
   ],
   "access": "cli-only",
   "verified": {
-    "date": "2026-11-29",
-    "by": "alexanderl",
-    "build": "1.59.0-alpha"
+    "date": "2026-11-30",
+    "by": "ENGINE",
+    "build": "1.60.0-alpha",
+    "surfaceHash": "b9665ad72d7ae38b322782da50575570e99be8ed10743fa7279638c58b9edb75"
   }
 }

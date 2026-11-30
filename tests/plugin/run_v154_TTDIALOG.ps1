@@ -117,7 +117,10 @@ try {
   foreach ($c in 'Read Field Info from Dataset', 'Read Field Info from All Datasets on Form', 'Write Field Info into Dataset...') {
     Check "S1 a visible row: $c" ($cmd -match ("RegisterRow\('field-repository-0[789]-[a-z-]+', '" + [regex]::Escape($c) + "', True, Invoke\w+\);"))
   }
-  Check 'S2 every dialog call passes the theme' ([regex]::Matches($cmd, '\b(PickDataset|SelectFields|ConfirmChanges)\([^\r\n]*ApplyIdeTheme').Count -eq 4)
+  # v160 INT: the grid verbs share one ConfirmChanges helper (FR-MENU), so the count is no longer a literal 4: every call must pass the theme, and there are at least the 3 sites (read confirm, select fields, pick dataset).
+  $dlgAll = [regex]::Matches($cmd, '\b(PickDataset|SelectFields|ConfirmChanges)\(').Count
+  $dlgTheme = [regex]::Matches($cmd, '\b(PickDataset|SelectFields|ConfirmChanges)\([^\r\n]*ApplyIdeTheme').Count
+  Check 'S2 every dialog call passes the theme' (($dlgAll -ge 3) -and ($dlgAll -eq $dlgTheme)) "calls=$dlgAll with theme=$dlgTheme"
   Check 'S3 a form edited after the dry run is not written' ($cmd -match "(?s)if ModuleIsDirty\(OpenModuleOf\(Form\.Dfm\)\) then Form\.Show\([^\r\n]*\r\n\s+else ApplySelection\(Form, SUB_WRITE_DFM")
   Check 'S4 a read is applied only when a second dry run is the same' ($cmd -match "if Newer\.Fingerprint = Plan\.Fingerprint then ApplySelection\(Form, SUB_READ_DFM")
   Check 'S6 the form is looked at again after the write' ($cmd -match '(?s)System\.SysUtils\.DeleteFile\(SelectFile\);.{0,400}?AfterWrite\(Form, pExitCode, Before\)')

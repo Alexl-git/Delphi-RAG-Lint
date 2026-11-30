@@ -1298,6 +1298,14 @@ $hbFlags = @($(if ($hbSpan -and $hbSpan.Success) { [regex]::Matches($hbSpan.Grou
 Check 'check 9: the happens-before verb''s own flag table was read' ($hbFlags.Count -ge 6) `
   "only $($hbFlags.Count) flag(s) read from HAPPENS_BEFORE_FLAG_NAMES in $hbSrcPath -- was the table renamed or moved?"
 foreach ($f in $hbFlags) { [void]$accepted.Add($f) }
+# `site` likewise, from SITE_FLAG_NAMES of DRagLint.CLI.Site (1.60 SITE); same control.
+$siteSrcPath = Join-Path $Repo 'src\cli\DRagLint.CLI.Site.pas'
+$siteSpan = $(if (Test-Path -LiteralPath $siteSrcPath) {
+  [regex]::Match([IO.File]::ReadAllText($siteSrcPath), "(?s)SITE_FLAG_NAMES\s*:\s*array\[TSiteFlag\]\s*of\s*string\s*=\s*\((.*?)\);") })
+$siteFlags = @($(if ($siteSpan -and $siteSpan.Success) { [regex]::Matches($siteSpan.Groups[1].Value, "'($FlagRx)'") | ForEach-Object { $_.Groups[1].Value } }))
+Check 'check 9: the site verb''s own flag table was read' ($siteFlags.Count -ge 5) `
+  "only $($siteFlags.Count) flag(s) read from SITE_FLAG_NAMES in $siteSrcPath -- was the table renamed or moved?"
+foreach ($f in $siteFlags) { [void]$accepted.Add($f) }
 
 $helpSet = Get-FlagSet $helpText $FlagRx
 
@@ -1382,7 +1390,7 @@ $CrossCuttingFlags = [ordered]@{
   '--help'            = 'every verb; the banner says so once'
   '--output-encoding' = 'every verb; documented in the global section of --help (entry output-encoding)'
 }
-$selfParsing = [ordered]@{ 'ask' = $askFlags; 'protocol' = $protoFlags; 'mcp-config' = $mcpCfgFlags; 'syntax-count' = $scFlags; 'uses-recover' = $urFlags; 'metrics' = $metFlags; 'sbom' = $sbFlags; 'happens-before' = $hbFlags }
+$selfParsing = [ordered]@{ 'ask' = $askFlags; 'protocol' = $protoFlags; 'mcp-config' = $mcpCfgFlags; 'syntax-count' = $scFlags; 'uses-recover' = $urFlags; 'metrics' = $metFlags; 'sbom' = $sbFlags; 'happens-before' = $hbFlags; 'site' = $siteFlags }
 $f1v = New-Object System.Collections.Generic.List[string]
 # An alias is listed once, in the generated "Flag aliases:" section (docs\CLI-FLAG-ALIASES.md rule 3), so a verb table may carry it without its own help line.
 $f1vAliases = @((Get-Content -LiteralPath (Join-Path $Repo 'features\flag-aliases.json') -Raw | ConvertFrom-Json | ForEach-Object { $_ }).aliases | ForEach-Object { @($_.aliases) })

@@ -13,6 +13,10 @@
       "type": "ide-menu",
       "path": "drag-lint > Reports",
       "steps": ["Put the caret on a routine, field, type or unit", "drag-lint > Reports, then pick a question", "The chart opens as a tab of the dockable drag-lint Chart window; click a row to open its line, recentre on a node, use back / forward, click a tab to switch"]
+    },
+    {
+      "type": "exe",
+      "name": "drag-lint-view.exe"
     }
   ],
   "audience": "human",
@@ -29,9 +33,9 @@
     }
   ],
   "verified": {
-    "date": "2026-11-29",
+    "date": "2026-11-30",
     "by": "ENGINE",
-    "build": "1.59.0-alpha",
-    "surfaceHash": "1335e67f73dd6e762a557b100b7399524018591d7cd9a02864833d13d0dd9806"
+    "build": "1.60.0-alpha",
+    "surfaceHash": "ed4d4b96adfbd3ae774cda4297888e3a61cc77f79bd1bbc2e1b208ff483279c0"
   }
 }
