@@ -2,7 +2,9 @@ unit ChartHostTests.Driver;
 
 { TChartHostPanel against StubViewHost.exe (built beside the test exe by tests\plugin\run_v160_chartframe.ps1):
   launch -> embed, resize reaches the child, bundles sent before the embed are delivered in order, the host's open /
-  recentre events arrive decoded, a "no WebView2" host reports exit 3, and freeing the panel leaves no host process. }
+  recentre events arrive decoded, a "no WebView2" host reports exit 3, and freeing the panel leaves no host process.
+  A recreated or re-parented panel window (dock, undock, style change) closes the host with the old window and
+  raises OnWindowRecreated once the new window exists; relaunched from there, the new host docks into it. }
 
 interface
 
@@ -23,11 +25,16 @@ type
     FEvents: TList<TChartEvent>;
     FExitCode: Int64;
     FEmbedded: Integer;
+    FRecreated: Integer;
+    FRelaunchBundle: string;
+    FForm2: TForm;
     FWork: string;
     FLog: string;
     procedure HandleEvent(Sender: TObject; const pEvent: TChartEvent);
     procedure HandleExit(Sender: TObject; pExitCode: Cardinal);
     procedure HandleEmbedded(Sender: TObject);
+    procedure HandleRecreated(Sender: TObject);
+    procedure CheckHostRelaunchedAfter(const pChange: TProc);
     function StubExe: string;
     function MakeBundle(const pName: string): string;
     function WaitFor(const pCond: TFunc<Boolean>; pMs: Cardinal): Boolean;
@@ -44,6 +51,9 @@ type
     [Test] procedure NoWebView2HostReportsExit3;
     [Test] procedure FreeingThePanelClosesTheHost;
     [Test] procedure ShowBundleWithoutHostIsRefused;
+    [Test] procedure RecreatedWindowRelaunchesTheHost;
+    [Test] procedure ReparentedWindowRelaunchesTheHost;
+    [Test] procedure RecreateAfterKillHostRelaunchesNothing;
     [Test] procedure RealHostDocksLoadsFollowsSizeAndNavigates;
     [Test] procedure RealHostWithoutRuntimeExits3;
   end;
@@ -67,6 +77,7 @@ const
   SHRINK_H = 50;
   EVENTS_FOR_TWO = 4;  { open + recentre per navigate }
   LOG_TRIES = 50;
+  QUIET_MS = 1000;  { how long a test waits for an event that must NOT come }
 
 procedure TChartHostDriverTests.SetUp;
 begin
@@ -86,12 +97,16 @@ begin
   FPanel.OnChartEvent:= HandleEvent;
   FPanel.OnHostExit:= HandleExit;
   FPanel.OnEmbedded:= HandleEmbedded;
+  FPanel.OnWindowRecreated:= HandleRecreated;
+  FRecreated:= 0;
+  FRelaunchBundle:= '';
   FForm.Show;
 end;
 
 procedure TChartHostDriverTests.TearDown;
 begin
   FForm.Free;
+  FreeAndNil(FForm2);
   FEvents.Free;
   try
     TDirectory.Delete(FWork, True);
@@ -113,6 +128,12 @@ end;
 procedure TChartHostDriverTests.HandleEmbedded(Sender: TObject);
 begin
   Inc(FEmbedded);
+end;
+
+procedure TChartHostDriverTests.HandleRecreated(Sender: TObject);
+begin
+  Inc(FRecreated);
+  if FRelaunchBundle <> '' then FPanel.Launch(StubExe, FRelaunchBundle, GetCurrentProcessId);
 end;
 
 function TChartHostDriverTests.StubExe: string;
@@ -229,6 +250,7 @@ begin
   finally
     CloseHandle(H);
   end;
+  Assert.AreEqual(0, FRecreated, 'freeing the panel asks for no relaunch');
   Assert.AreEqual(Int64(NO_EXIT), FExitCode, 'a deliberate end raises no OnHostExit');
   Assert.Contains(LogText, 'close ', 'ended by the close command, not killed');
 end;
@@ -236,6 +258,65 @@ end;
 procedure TChartHostDriverTests.ShowBundleWithoutHostIsRefused;
 begin
   Assert.IsFalse(FPanel.Send(EncodeNavigate(MakeBundle('b1'))), 'no host running');
+end;
+
+{ ---- SF3: the panel window is recreated or re-parented while a host runs ---- }
+
+type
+  TPanelAccess = class(TChartHostPanel);  { RecreateWnd is protected }
+
+procedure TChartHostDriverTests.CheckHostRelaunchedAfter(const pChange: TProc);
+var
+  OldPid, NewPid: Cardinal;
+  H: THandle;
+begin
+  LaunchAndEmbed(MakeBundle('b1'));
+  OldPid:= FPanel.HostProcessId;
+  var OldWnd: HWND:= FPanel.Handle;
+  H:= OpenProcess(SYNCHRONIZE, False, OldPid);
+  Assert.IsTrue(H <> 0, 'old host process open');
+  FRelaunchBundle:= MakeBundle('b2');
+  try
+    pChange();
+    Assert.AreEqual(Cardinal(WAIT_OBJECT_0), WaitForSingleObject(H, WAIT_MS), 'the old host ended with the old window');
+  finally
+    CloseHandle(H);
+  end;
+  Assert.IsTrue(FPanel.Handle <> OldWnd, 'the panel has a new window');
+  Assert.IsTrue(WaitFor(function: Boolean begin Result:= FPanel.State = chsEmbedded end, WAIT_MS),
+    'a new host docked; log: ' + LogText);
+  Assert.AreEqual(1, FRecreated, 'OnWindowRecreated once');
+  NewPid:= FPanel.HostProcessId;
+  Assert.IsTrue((NewPid <> 0) and (NewPid <> OldPid), 'a new host process');
+  Assert.IsTrue(GetParent(FPanel.HostWindow) = FPanel.Handle, 'the new host is a child of the NEW window');
+  Assert.Contains(LogText, 'start bundle=' + FRelaunchBundle + ' parent=' + IntToStr(NativeUInt(FPanel.Handle)),
+    'relaunched on the bundle the handler named, docked into the new window');
+  Assert.Contains(LogText, 'close ', 'the old host was closed by the close command');
+  Assert.AreEqual(Int64(NO_EXIT), FExitCode, 'a relaunch raises no OnHostExit');
+end;
+
+procedure TChartHostDriverTests.RecreatedWindowRelaunchesTheHost;
+begin
+  CheckHostRelaunchedAfter(procedure begin TPanelAccess(FPanel).RecreateWnd; end);
+end;
+
+procedure TChartHostDriverTests.ReparentedWindowRelaunchesTheHost;
+begin
+  FForm2:= TForm.CreateNew(nil);
+  FForm2.SetBounds(PANEL_W, 0, PANEL_W + FORM_MARGIN, PANEL_H + FORM_MARGIN);
+  FForm2.Show;
+  CheckHostRelaunchedAfter(procedure begin FPanel.Parent:= FForm2; end);  { a dock / undock moves the panel }
+end;
+
+procedure TChartHostDriverTests.RecreateAfterKillHostRelaunchesNothing;
+begin
+  LaunchAndEmbed(MakeBundle('b1'));
+  FPanel.KillHost;
+  FRelaunchBundle:= MakeBundle('b2');
+  TPanelAccess(FPanel).RecreateWnd;
+  WaitFor(function: Boolean begin Result:= FRecreated > 0 end, QUIET_MS);
+  Assert.AreEqual(0, FRecreated, 'no host ran: nothing to relaunch');
+  Assert.AreEqual(Ord(chsIdle), Ord(FPanel.State));
 end;
 
 { ---- against the real drag-lint-view.exe (VIEWHOST), when DRAGLINT_CHART_REAL_HOST names it ---- }

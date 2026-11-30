@@ -62,7 +62,7 @@ try {
   $after = @(Get-Process StubViewHost -ErrorAction SilentlyContinue).Count
   if ($rc -ne 0) { Write-Host 'FAIL' -ForegroundColor Red; exit 1 }
   if ($out -notmatch '(\d+) passed, 0 failed') { Write-Host 'FAIL: no pass/fail summary in output' -ForegroundColor Red; exit 1 }
-  if ([int]$Matches[1] -lt 30) { Write-Host "FAIL: only $($Matches[1]) tests ran (expected 30)" -ForegroundColor Red; exit 1 }
+  if ([int]$Matches[1] -lt 33) { Write-Host "FAIL: only $($Matches[1]) tests ran (expected 33)" -ForegroundColor Red; exit 1 }
   if ($after -gt $before) { Write-Host "FAIL: $($after - $before) StubViewHost process(es) left running" -ForegroundColor Red; exit 1 }
   Write-Host 'PASS' -ForegroundColor Green
   exit 0

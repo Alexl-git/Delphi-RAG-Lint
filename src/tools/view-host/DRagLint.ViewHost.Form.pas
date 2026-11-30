@@ -241,7 +241,9 @@ procedure TViewHostForm.WMCopyData(var pMsg: TWMCopyData);
 var
   Json: string;
 begin
-  if not ReadBridgeJson(pMsg.CopyDataStruct, Json) then
+  { only the parent may drive the host (REV-160: any process could send it navigate / post / close) }
+  if not BridgeSenderAllowed(HWND(pMsg.From), FParent, FArgs.ParentPid) or
+    not ReadBridgeJson(pMsg.CopyDataStruct, Json) then
   begin
     inherited; // dl:ok inherited-bare@246d -- REVIEWED 2026-11-29 v160 VIEWHOST: a message handler hands a foreign WM_COPYDATA to the ancestor's handler
     Exit;

@@ -56,6 +56,8 @@ const
   MAX_CHART_TABS = 20;
   /// <summary>Private message the panel posts to itself to raise OnChartEvent outside the host's SendMessage.</summary>
   WM_CHART_EVENT = WM_APP + $1C6;
+  /// <summary>Private message the panel posts to its new window to raise OnWindowRecreated once it exists.</summary>
+  WM_CHART_RECREATED = WM_APP + $1C7;
 
 type
   /// <summary>What a host exit code means for the panel.</summary>
@@ -177,6 +179,8 @@ type
     FOnChartEvent: TChartEventHandler;
     FOnHostExit: TChartHostExitHandler;
     FOnEmbedded: TNotifyEvent;
+    FOnWindowRecreated: TNotifyEvent;
+    FRecreatePending: Boolean;
     procedure HandlePoll(Sender: TObject);
     procedure Docked(pHostWindow: HWND);
     procedure CloseProcHandles;
@@ -185,10 +189,16 @@ type
     procedure WMCopyData(var pMsg: TWMCopyData); message WM_COPYDATA;
     procedure WMChartEvent(var pMsg: TMessage); message WM_CHART_EVENT;
     procedure WMDestroy(var pMsg: TWMDestroy); message WM_DESTROY;
+    procedure WMChartRecreated(var pMsg: TMessage); message WM_CHART_RECREATED;
+    procedure WindowLost;
   protected
     /// <summary>Ends the host while both windows still exist (a parent window's destruction would take the host's
-    /// child window down first, so the close command could not arrive); a recreate keeps it.</summary>
+    /// child window down first, so the close command could not arrive). Also on a recreate or re-parent: the host
+    /// docked into THIS window and watches it, so it cannot outlive it; CreateWnd then asks for a relaunch.</summary>
     procedure DestroyWnd; override;
+    /// <summary>Creates the window; when a running host was ended with the previous window, posts the request that
+    /// raises OnWindowRecreated once this window is fully set up.</summary>
+    procedure CreateWnd; override;
   public
     /// <summary>Creates an idle panel (no host yet).</summary>
     /// <param name="AOwner">The owner component; it frees the panel (and so ends the host).</param>
@@ -230,6 +240,12 @@ type
     property OnHostExit: TChartHostExitHandler read FOnHostExit write FOnHostExit;
     /// <summary>The host docked into the panel.</summary>
     property OnEmbedded: TNotifyEvent read FOnEmbedded write FOnEmbedded;
+    /// <summary>The panel's window was destroyed while a host ran (RecreateWnd, a dock / undock that re-parents the
+    /// panel, a style change) and now exists again. That host was closed with the old window (no OnHostExit); the
+    /// handler starts a new one with Launch, on the bundle it wants shown.</summary>
+    /// <remarks>Raised once per lost host, from a message posted to the new window, so the handler may call Launch.
+    /// Not raised after KillHost or while the panel is being destroyed.</remarks>
+    property OnWindowRecreated: TNotifyEvent read FOnWindowRecreated write FOnWindowRecreated;
   end;
 
 /// <summary>The host command line of CONTRACTS.md section 2.</summary>
@@ -857,6 +873,7 @@ begin
   FHostWindow:= 0;
   FState:= chsIdle;
   FPending.Clear;
+  FRecreatePending:= False;
 end;
 
 function TChartHostPanel.IsHostWindow(pWnd: HWND): Boolean;
@@ -913,14 +930,37 @@ procedure TChartHostPanel.WMDestroy(var pMsg: TWMDestroy);
 begin
   { TWinControl.Destroy of an owner form calls DestroyWindow on ITS handle, which skips DestroyWnd here; WM_DESTROY
     still arrives while the host's window (our child) exists, so the close command can reach it }
-  if csRecreating not in ControlState then KillHost;
+  WindowLost;
   inherited;  // dl:ok inherited-bare@246d -- a message handler passes WM_DESTROY on to the ancestor's handler of the same message
 end;
 
 procedure TChartHostPanel.DestroyWnd;
 begin
-  if csRecreating not in ControlState then KillHost;
+  WindowLost;
   inherited DestroyWnd;
+end;
+
+procedure TChartHostPanel.WindowLost;
+begin
+  { the host is a child of this window and quits when it is gone, so it is closed now in every case (SF3: a
+    recreate used to skip this and leave the host on a dead window); a panel that lives on gets a relaunch request }
+  { DestroyWnd and then WM_DESTROY both arrive here: the second call keeps the first one's request }
+  var Relaunch: Boolean:= (FHasProc or FRecreatePending) and (csDestroying not in ComponentState);
+  KillHost;
+  FRecreatePending:= Relaunch;
+end;
+
+procedure TChartHostPanel.CreateWnd;
+begin
+  inherited CreateWnd;
+  if FRecreatePending then PostMessage(Handle, WM_CHART_RECREATED, 0, 0);
+end;
+
+procedure TChartHostPanel.WMChartRecreated(var pMsg: TMessage);  // dl:ok message-handler-without-inherited@5ad3 -- WM_CHART_RECREATED is this panel's own private message; there is no default processing to keep
+begin
+  if not FRecreatePending then Exit;  { a KillHost or a Launch since the post }
+  FRecreatePending:= False;
+  if Assigned(FOnWindowRecreated) then FOnWindowRecreated(Self);
 end;
 
 procedure TChartHostPanel.WMCopyData(var pMsg: TWMCopyData);

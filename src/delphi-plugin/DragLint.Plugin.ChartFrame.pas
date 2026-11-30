@@ -98,6 +98,7 @@ type
     procedure HandleLaunchTimer(Sender: TObject);
     procedure HandleEmbedded(Sender: TObject);
     procedure HandleHostExit(Sender: TObject; pExitCode: Cardinal);
+    procedure HandleWindowRecreated(Sender: TObject);
     procedure HandleChartEvent(Sender: TObject; const pEvent: TChartEvent);
     procedure SetStatus(const pText: string);
     procedure FallBackToBrowser;
@@ -187,6 +188,7 @@ begin
   FHost.Align:= alClient;
   FHost.OnEmbedded:= HandleEmbedded;
   FHost.OnHostExit:= HandleHostExit;
+  FHost.OnWindowRecreated:= HandleWindowRecreated;
   FHost.OnChartEvent:= HandleChartEvent;
 
   { the launch waits one message turn: the panel needs a stable window handle to host the viewer (as GraphWindow) }
@@ -306,6 +308,18 @@ begin
   else
     SetStatus(if Kind = vheClosed then 'The chart viewer was closed; the next chart starts it again.'
       else Format('The chart viewer ended (exit code %d); the next chart starts it again.', [pExitCode]));
+end;
+
+procedure TDragLintChartFrame.HandleWindowRecreated(Sender: TObject);
+begin
+  { a dock / undock / style change gave the panel a new window and closed the viewer with the old one: start it
+    again on the active tab; its page "ready" redraws the strip from FTabs }
+  var B: string:= ActiveBundle;
+  DebugLog(LOG_PREFIX + 'panel window recreated; restarting the viewer on ' + B);
+  if B = '' then Exit;
+  FUnshown.Add(BundleIndexHtml(B));
+  SetStatus('Restarting the chart viewer...');
+  FLaunchTimer.Enabled:= True;
 end;
 
 procedure TDragLintChartFrame.HandleChartEvent(Sender: TObject; const pEvent: TChartEvent);

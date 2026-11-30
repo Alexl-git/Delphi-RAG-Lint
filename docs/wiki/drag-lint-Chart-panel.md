@@ -21,6 +21,9 @@ under the editor. The window appears when the first chart arrives.
   switch to it, or click its x to close it. All tabs live in ONE viewer process; up to 20 are kept, and the oldest
   inactive tab goes first.
 * **Resize**: the chart follows the window size.
+* **Dock, undock or move the window** (1.61): the IDE gives the window a new handle, so the viewer is closed with
+  the old one and started again on the active tab; the tab strip comes back as it was. Expect a second's blank
+  panel while it restarts. Back / forward history starts fresh after a move.
 
 ## What it needs
 * `drag-lint-view.exe` and `WebView2Loader.dll` beside the plugin BPL or beside `drag-lint.exe` (the installer
@@ -40,6 +43,9 @@ under the editor. The window appears when the first chart arrives.
 ## Closing the IDE
 The viewer ends with the window. It is also started inside the plugin's kill-on-close job and watches the IDE
 process, so a crashed or killed IDE leaves no `drag-lint-view.exe` behind.
+
+## Who can drive the viewer
+(1.61) The viewer obeys navigate / back / forward / post / close only from the window it docked into, or from window of the IDE process that started it. A message from any other program is refused.
 
 ## Running it from the CLI
 There is no CLI verb for the panel. `drag-lint ask <question> --target <T> --project <P.dproj> --open` opens the
