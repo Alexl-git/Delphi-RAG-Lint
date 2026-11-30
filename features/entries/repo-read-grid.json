@@ -1,0 +1,24 @@
+{
+  "id": "repo-read-grid",
+  "title": "repo read-grid: grid columns into the field repository (1.60 scaffold)",
+  "group": "maintenance",
+  "owner": "ENGINE",
+  "status": "internal",
+  "since": "1.59.0-alpha",
+  "summary": "Scaffold of repo read-grid; prints not implemented in this build until lane FR-READ ships it",
+  "intro": "Not usable yet: the 1.60 scaffold of repo read-grid. Lane FR-READ replaces this entry when the sub-verb ships.",
+  "wikiPage": "field-repository-forms",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "repo",
+      "sub": "read-grid"
+    }
+  ],
+  "audience": "both",
+  "verified": {
+    "date": "2026-11-29",
+    "by": "alexanderl",
+    "build": "1.59.0-alpha"
+  }
+}

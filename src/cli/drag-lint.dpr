@@ -258,6 +258,11 @@ uses
   DRagLint.FieldRepo.ZipBackup in '..\sql\DRagLint.FieldRepo.ZipBackup.pas',
   DRagLint.FieldRepo.SqlBackup in '..\sql\DRagLint.FieldRepo.SqlBackup.pas',
   DRagLint.CLI.RepoGridCopy in 'DRagLint.CLI.RepoGridCopy.pas',
+  DRagLint.FieldRepo.GridModel in '..\sql\DRagLint.FieldRepo.GridModel.pas', { v160 FRAME: grid column / unbound entry model }
+  DRagLint.FieldRepo.GridRead in '..\sql\DRagLint.FieldRepo.GridRead.pas', { v160 FRAME scaffold, lane FR-READ }
+  DRagLint.FieldRepo.GridWrite in '..\sql\DRagLint.FieldRepo.GridWrite.pas', { v160 FRAME scaffold, lane FR-WRITE }
+  DRagLint.CLI.RepoGridRead in 'DRagLint.CLI.RepoGridRead.pas', { v160 FRAME scaffold, lane FR-READ }
+  DRagLint.CLI.RepoGridWrite in 'DRagLint.CLI.RepoGridWrite.pas', { v160 FRAME scaffold, lane FR-WRITE }
   DRagLint.CLI.RepoFieldUsage in 'DRagLint.CLI.RepoFieldUsage.pas',
   DRagLint.CLI.RepoWiki in 'DRagLint.CLI.RepoWiki.pas',
   DRagLint.CLI.MigrateReports in 'DRagLint.CLI.MigrateReports.pas',
@@ -282,6 +287,8 @@ uses
   DRagLint.Charts.Q.ArchDelta in '..\charts\DRagLint.Charts.Q.ArchDelta.pas',
   DRagLint.Charts.Q.Hotspots in '..\charts\DRagLint.Charts.Q.Hotspots.pas',
   DRagLint.CLI.Metrics in 'DRagLint.CLI.Metrics.pas',
+  DRagLint.CLI.Site in 'DRagLint.CLI.Site.pas', { v160 FRAME scaffold, lane SITE }
+  DRagLint.Site.Generator in '..\site\DRagLint.Site.Generator.pas', { v160 FRAME scaffold, lane SITE }
   DRagLint.CLI.Coverage in 'DRagLint.CLI.Coverage.pas', { v156 G51 }
   DRagLint.Charts.Q.Risk in '..\charts\DRagLint.Charts.Q.Risk.pas', { v156 G51 }
   DRagLint.CLI.Sbom in 'DRagLint.CLI.Sbom.pas',

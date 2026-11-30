@@ -126,6 +126,10 @@ const
   JSON_FLAG = '--json';
   NOT_WRITTEN_DIRTY = 'the form has unsaved changes now: nothing written';
   NO_PROJECT_MSG = 'drag-lint: open a project first; the field repository belongs to the active project.';
+  { v160 FRAME: command ids of the grid rows (CONTRACTS.md section 6) }
+  READ_GRID_CMD_ID = 'field-repository-11-read-grid';
+  READ_ALL_GRIDS_CMD_ID = 'field-repository-12-read-all-grids';
+  WRITE_GRID_CMD_ID = 'field-repository-13-write-grid';
 
 function MaskedPrompt(const pText: string): string;
 begin
@@ -846,6 +850,23 @@ end;
 
 {$ENDIF}
 
+{ v160 FRAME: click stubs of the three grid rows (PLAN-160 items 5, 6; captions Q160-4 A). Lane FR-MENU replaces
+  each with the real command (repo read-grid / write-grid, CONTRACTS.md sections 4-6) and sets its row Visible. }
+procedure InvokeReadGrid(Sender: TObject);
+begin
+  Cmd152NotYetAvailable(READ_GRID_CMD_ID);
+end;
+
+procedure InvokeReadAllGrids(Sender: TObject);
+begin
+  Cmd152NotYetAvailable(READ_ALL_GRIDS_CMD_ID);
+end;
+
+procedure InvokeWriteGrid(Sender: TObject);
+begin
+  Cmd152NotYetAvailable(WRITE_GRID_CMD_ID);
+end;
+
 procedure RegisterRow(const pId, pCaption: string; pVisible: Boolean; pClick: TCmd152Click);
 var
   Command: TCmd152Command;
@@ -874,6 +895,10 @@ begin
   RegisterRow('field-repository-08-read-form', 'Read Fields of All Datasets of Form...', True, InvokeReadForm);
   RegisterRow('field-repository-09-select-fields', 'Select Fields of Dataset...', True, InvokeSelectFields);
   RegisterRow('field-repository-10-grid-copy', 'Copy Grid Columns...', True, InvokeGridCopy);  { literal = GRID_COPY_CMD_ID: the docs / registry harvest reads RegisterRow('<id>', '<caption>' by literal }
+  { v160 FRAME: hidden until lane FR-MENU ships them (literals = the *_CMD_ID constants, same harvest rule as above) }
+  RegisterRow('field-repository-11-read-grid', 'Read from Grid or Layout', False, InvokeReadGrid);
+  RegisterRow('field-repository-12-read-all-grids', 'Read from All Grids on This Form', False, InvokeReadAllGrids);
+  RegisterRow('field-repository-13-write-grid', 'Write to Grid or Layout...', False, InvokeWriteGrid);
 end;
 
 initialization

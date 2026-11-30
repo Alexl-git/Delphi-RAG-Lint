@@ -1,0 +1,392 @@
+program GridModelTests;
+
+{$APPTYPE CONSOLE}
+
+{ drag-lint 1.60 lane FRAME -- console tests for repository schema 6 and the grid model
+  (DRagLint.FieldRepo.GridModel; contract C:\TEMP\claude\lanes\v160\CONTRACTS.md section 7): the five schema-6 columns,
+  migrate 5 -> 6, the pure name / event encodings, DL_GRID_COLUMNS round trip per view, unbound entries as FIELD_KIND 10
+  rows of DL_FIELDS_INFO, the text backup round trip of the new cells. Fixture repositories only, all under %TEMP%.
+  Output: one PASS / FAIL line per check, then "SUMMARY pass=N fail=M". Exit code 0 only when fail=0. }
+
+uses
+  Winapi.Windows,
+  System.SysUtils,
+  System.Classes,
+  System.IOUtils,
+  System.StrUtils,
+  System.Variants,
+  Data.DB,
+  FireDAC.Stan.Intf,
+  FireDAC.Stan.Option,
+  FireDAC.Stan.Error,
+  FireDAC.UI.Intf,
+  FireDAC.Phys.Intf,
+  FireDAC.Stan.Def,
+  FireDAC.Stan.Pool,
+  FireDAC.Stan.Async,
+  FireDAC.Phys,
+  FireDAC.Phys.SQLite,
+  FireDAC.Phys.SQLiteDef,
+  FireDAC.Stan.ExprFuncs,
+  FireDAC.ConsoleUI.Wait,
+  FireDAC.Stan.Param,
+  FireDAC.DatS,
+  FireDAC.DApt.Intf,
+  FireDAC.DApt,
+  FireDAC.Comp.DataSet,
+  FireDAC.Comp.Client,
+  DRagLint.FieldRepo.Schema in '..\..\src\sql\DRagLint.FieldRepo.Schema.pas',
+  DRagLint.FieldRepo.TextBackup in '..\..\src\sql\DRagLint.FieldRepo.TextBackup.pas',
+  DRagLint.FieldRepo.Kinds in '..\..\src\sql\DRagLint.FieldRepo.Kinds.pas',
+  DRagLint.FieldRepo.Migrate in '..\..\src\sql\DRagLint.FieldRepo.Migrate.pas',
+  DRagLint.FieldRepo.GridModel in '..\..\src\sql\DRagLint.FieldRepo.GridModel.pas';
+
+const
+  CRLF = #13#10;
+  FORM = 'frmOrders';
+  VIEW_A = 'tvOrders';
+  VIEW_B = 'grdLines';
+  TABLE = 'ORDERS';
+
+var
+  GPass: Integer = 0;
+  GFail: Integer = 0;
+  GDir: string;
+  GSeq: Integer = 0;
+
+procedure Check(const pName: string; pCond: Boolean; const pDetail: string = '');
+begin
+  if pCond then
+  begin
+    Inc(GPass);
+    Writeln('PASS ', pName);
+  end
+  else
+  begin
+    Inc(GFail);
+    Writeln('FAIL ', pName, ' ', pDetail);
+  end;
+end;
+
+function RaisedClass(pProc: TProc): string;
+begin
+  Result := '';
+  try
+    pProc;
+  except
+    on E: Exception do
+      Result := E.ClassName;
+  end;
+end;
+
+function NewPath: string;
+begin
+  Inc(GSeq);
+  Result := TPath.Combine(GDir, 'm' + IntToStr(GSeq) + '.dlrepo');
+end;
+
+function ColumnNames(pVersion: Integer; const pTable: string): string;
+var
+  vTable: TRepoTable;
+  vCol: TRepoColumn;
+begin
+  Result := '';
+  for vTable in RepoTablesFor(pVersion) do
+    if vTable.Name = pTable then
+      for vCol in vTable.Columns do
+        Result := Result + IfThen(Result = '', '', ',') + vCol.Name;
+end;
+
+function TableNames(pVersion: Integer): string;
+var
+  vTable: TRepoTable;
+begin
+  Result := '';
+  for vTable in RepoTablesFor(pVersion) do
+    Result := Result + IfThen(Result = '', '', ',') + vTable.Name;
+end;
+
+function Ev(const pEvent, pHandler: string): TFrColumnEvent;
+begin
+  Result.Event := pEvent;
+  Result.Handler := pHandler;
+end;
+
+function GridCol(const pView, pColumn, pField: string; pIndex: Integer): TFrGridColumnInfo;
+begin
+  Result := Default(TFrGridColumnInfo);
+  Result.Column.FormName := FORM;
+  Result.Column.ViewName := pView;
+  Result.Column.ColumnName := pColumn;
+  Result.Column.TableName := TABLE;
+  Result.Column.FieldName := pField;
+  Result.Column.ColumnIndex := pIndex;
+end;
+
+function Entry(const pName: string; pKind: TFrUnboundKind): TFrUnboundEntry;
+begin
+  Result := Default(TFrUnboundEntry);
+  Result.TableName := TABLE;
+  Result.EntryName := pName;
+  Result.Kind := pKind;
+end;
+
+function NewRepo(pVersion: Integer): TFDConnection;
+var
+  vPath: string;
+begin
+  vPath := NewPath;
+  CreateRepository(vPath, pVersion);
+  Result := OpenRepository(vPath, False);
+end;
+
+procedure TestSchema;
+var
+  vConn: TFDConnection;
+begin
+  Check('S1 schema 6 is the current schema', (REPO_SCHEMA_VERSION = 6) and (REPO_SCHEMA_VERSION_GRID = 6));
+  Check('S2 schema 6 has the tables of schema 5, no new table', TableNames(6) = TableNames(5), TableNames(6));
+  Check('S3 DL_GRID_COLUMNS of schema 6 = schema 5 + VIEW_CLASS, CAPTION, WIDTH, EVENT_NAMES',
+    ColumnNames(6, REPO_TABLE_GRID_COLUMNS) = ColumnNames(5, REPO_TABLE_GRID_COLUMNS) + ',VIEW_CLASS,CAPTION,WIDTH,EVENT_NAMES',
+    ColumnNames(6, REPO_TABLE_GRID_COLUMNS));
+  Check('S4 DL_FIELDS_INFO of schema 6 = schema 5 + UNBOUND_KIND',
+    ColumnNames(6, 'DL_FIELDS_INFO') = ColumnNames(5, 'DL_FIELDS_INFO') + ',UNBOUND_KIND', ColumnNames(6, 'DL_FIELDS_INFO'));
+  vConn := NewRepo(REPO_SCHEMA_VERSION);
+  try
+    Check('S5 a new repository is user_version 6, DL_META 6', (RepoSchemaVersion(vConn) = 6) and
+      (GetRepoMeta(vConn, 'schema_version') = '6'));
+  finally
+    vConn.Free;
+  end;
+end;
+
+procedure TestMigrate;
+var
+  vPath: string;
+  vConn: TFDConnection;
+  vRes: TFrMigrateResult;
+begin
+  vPath := NewPath;
+  CreateRepository(vPath, 5);
+  vConn := OpenRepository(vPath, False);
+  try
+    vConn.ExecSQL('INSERT INTO "DL_FIELDS_INFO" ("TABLE_NAME", "FIELD_NAME", "FIELD_KIND") VALUES (''ORDERS'', ''ICON'', 10)');
+    vConn.ExecSQL('INSERT INTO "DL_GRID_COLUMNS" ("FORM_NAME", "VIEW_NAME", "COLUMN_NAME", "TABLE_NAME", "FIELD_NAME", ' +
+      '"COLUMN_INDEX") VALUES (''frmOrders'', ''tvOrders'', ''tvOrdersICON'', ''ORDERS'', ''ICON'', 0)');
+    Check('M1 grid functions refuse a schema-5 repository', (RaisedClass(procedure begin LoadGridColumns(vConn, FORM, '') end) =
+      'EFrGridModelError') and (RaisedClass(procedure begin LoadUnboundEntries(vConn, TABLE) end) = 'EFrGridModelError'));
+  finally
+    vConn.Free;
+  end;
+  vRes := MigrateRepository(vPath, False);
+  Check('M2 v5 -> v6 dry run plan: five columns in two tables, no CREATE', vRes.Plan =
+    'v5 -> v6: add DL_FIELDS_INFO.UNBOUND_KIND, add DL_GRID_COLUMNS.VIEW_CLASS, CAPTION, WIDTH, EVENT_NAMES, ' +
+    'ALIGNMENT -2 to NULL in 0 rows, user_version 6', vRes.Plan);
+  vRes := MigrateRepository(vPath, True);
+  Check('M3 v5 -> v6 apply', vRes.Applied);
+  vConn := OpenRepository(vPath, False);
+  try
+    Check('M4 migrated: user_version 6, DL_META 6', (RepoSchemaVersion(vConn) = 6) and (GetRepoMeta(vConn, 'schema_version') = '6'));
+    var vCols := LoadGridColumns(vConn, FORM, '');
+    var vEntries := LoadUnboundEntries(vConn, TABLE);
+    Check('M5 the pre-6 rows read: view class TcxGridDBTableView, NULL UNBOUND_KIND = graphic, column unbound graphic',
+      (Length(vCols) = 1) and (vCols[0].ViewClass = fgvCxGridDBTableView) and (vCols[0].UnboundKind = fukGraphic) and
+      (Length(vEntries) = 1) and (vEntries[0].Kind = fukGraphic) and (vEntries[0].EntryName = 'ICON'));
+  finally
+    vConn.Free;
+  end;
+end;
+
+procedure TestNames;
+var
+  vClass: TFrGridViewClass;
+  vEvents: TArray<TFrColumnEvent>;
+begin
+  Check('N1 view class names', (FrViewClassName(fgvCxGridDBTableView) = 'TcxGridDBTableView') and
+    (FrViewClassName(fgvDBGrid) = 'TDBGrid'));
+  Check('N2 view class from name, case-insensitive', FrViewClassFromName('tdbgrid', vClass) and (vClass = fgvDBGrid) and
+    FrViewClassFromName('TcxGridDBTableView', vClass) and (vClass = fgvCxGridDBTableView));
+  Check('N3 a banded view is outside the slice', not FrViewClassFromName('TcxGridDBBandedTableView', vClass));
+  Check('N4 unbound kind names', (FrUnboundKindName(fukNone) = '') and (FrUnboundKindName(fukGraphic) = 'graphic') and
+    (FrUnboundKindName(fukText) = 'text'));
+  Check('N5 unbound kind from name: '''' = graphic, TEXT = text', (FrUnboundKindFromName('') = fukGraphic) and
+    (FrUnboundKindFromName('graphic') = fukGraphic) and (FrUnboundKindFromName('TEXT') = fukText));
+  Check('N6 an unknown unbound kind raises', RaisedClass(procedure begin FrUnboundKindFromName('picture') end) = 'EFrGridModelError');
+  Check('E1 no events encode as ''''', EncodeColumnEvents(nil) = '');
+  Check('E2 events encode as Event=Handler lines, CRLF between, none after the last',
+    EncodeColumnEvents([Ev('OnGetDisplayText', 'tvQTYGetText'), Ev('OnCustomDrawCell', 'tvQTYDraw')]) =
+    'OnGetDisplayText=tvQTYGetText' + CRLF + 'OnCustomDrawCell=tvQTYDraw');
+  vEvents := DecodeColumnEvents('OnGetDisplayText=tvQTYGetText' + #10 + #10 + 'OnCustomDrawCell=tvQTYDraw' + CRLF);
+  Check('E3 decode accepts LF, skips blank lines, keeps order', (Length(vEvents) = 2) and
+    (vEvents[0].Event = 'OnGetDisplayText') and (vEvents[0].Handler = 'tvQTYGetText') and
+    (vEvents[1].Event = 'OnCustomDrawCell') and (vEvents[1].Handler = 'tvQTYDraw'));
+  Check('E4 decode of '''' is no events', Length(DecodeColumnEvents('')) = 0);
+  Check('E5 a line without = or with an empty side raises', (RaisedClass(procedure begin DecodeColumnEvents('OnClick') end) =
+    'EFrGridModelError') and (RaisedClass(procedure begin DecodeColumnEvents('=X') end) = 'EFrGridModelError') and
+    (RaisedClass(procedure begin DecodeColumnEvents('A=B=C') end) = 'EFrGridModelError'));
+  Check('E6 encode refuses = in a name and an empty handler', (RaisedClass(procedure begin EncodeColumnEvents([Ev('A=B', 'H')]) end) =
+    'EFrGridModelError') and (RaisedClass(procedure begin EncodeColumnEvents([Ev('OnClick', '')]) end) = 'EFrGridModelError'));
+end;
+
+procedure TestGridColumns;
+var
+  vConn: TFDConnection;
+  vA0, vA1, vB0: TFrGridColumnInfo;
+  vCols: TArray<TFrGridColumnInfo>;
+begin
+  vConn := NewRepo(REPO_SCHEMA_VERSION);
+  try
+    vA0 := GridCol(VIEW_A, 'tvOrdersQTY', 'QTY', 0);
+    vA0.Caption := 'Qty';
+    vA0.Width := 64;
+    vA0.Column.PropertiesClassName := 'TcxCalcEditProperties';
+    vA0.Column.Properties := 'Properties.DisplayFormat = ''0.00''';
+    vA0.Events := [Ev('OnGetDisplayText', 'tvOrdersQTYGetDisplayText')];
+    vA1 := GridCol(VIEW_A, 'tvOrdersNAME', 'NAME', 1);
+    vB0 := GridCol(VIEW_B, 'Columns[0]', 'QTY', 0);
+    vB0.ViewClass := fgvDBGrid;
+    vB0.Caption := 'Quantity';
+    SaveGridView(vConn, FORM, VIEW_A, [vA1, vA0]);
+    SaveGridView(vConn, FORM, VIEW_B, [vB0]);
+    vCols := LoadGridColumns(vConn, 'FRMORDERS', '');
+    Check('G1 every view of the form, by VIEW_NAME then COLUMN_INDEX', (Length(vCols) = 3) and
+      (vCols[0].Column.ViewName = VIEW_B) and (vCols[1].Column.ColumnName = 'tvOrdersQTY') and
+      (vCols[2].Column.ColumnName = 'tvOrdersNAME'), IntToStr(Length(vCols)));
+    if Length(vCols) = 3 then
+    begin
+      Check('G2 every cell round-trips', (vCols[1].Caption = 'Qty') and (vCols[1].Width = 64) and
+        (vCols[1].Column.PropertiesClassName = 'TcxCalcEditProperties') and
+        (vCols[1].Column.Properties = 'Properties.DisplayFormat = ''0.00''') and (Length(vCols[1].Events) = 1) and
+        (vCols[1].Events[0].Handler = 'tvOrdersQTYGetDisplayText') and (vCols[1].Column.TableName = TABLE) and
+        (vCols[1].Column.FieldName = 'QTY') and (vCols[1].ViewClass = fgvCxGridDBTableView) and not vCols[1].IsUnbound);
+      Check('G3 a TDBGrid column: class, caption, unstated width = 0, no events', (vCols[0].ViewClass = fgvDBGrid) and
+        (vCols[0].Caption = 'Quantity') and (vCols[0].Width = 0) and (Length(vCols[0].Events) = 0));
+    end;
+    Check('G4 one view only', Length(LoadGridColumns(vConn, FORM, VIEW_B)) = 1);
+    SaveGridView(vConn, FORM, VIEW_A, [vA0]);
+    Check('G5 save replaces the rows of that view only', (Length(LoadGridColumns(vConn, FORM, VIEW_A)) = 1) and
+      (Length(LoadGridColumns(vConn, FORM, VIEW_B)) = 1));
+    SaveGridView(vConn, FORM, VIEW_A, []);
+    Check('G6 an empty save deletes the view', Length(LoadGridColumns(vConn, FORM, VIEW_A)) = 0);
+    Check('G7 a column of another view raises', RaisedClass(procedure begin SaveGridView(vConn, FORM, VIEW_A, [vB0]) end) =
+      'EFrGridModelError');
+    Check('G8 two columns with one name raise', RaisedClass(procedure begin SaveGridView(vConn, FORM, VIEW_A, [vA0, vA0]) end) =
+      'EFrGridModelError');
+    Check('G9 an unknown form gives no columns', Length(LoadGridColumns(vConn, 'frmNone', '')) = 0);
+  finally
+    vConn.Free;
+  end;
+end;
+
+procedure TestUnbound;
+var
+  vConn: TFDConnection;
+  vIcon, vText: TFrUnboundEntry;
+  vEntries: TArray<TFrUnboundEntry>;
+  vCol: TFrGridColumnInfo;
+begin
+  vConn := NewRepo(REPO_SCHEMA_VERSION);
+  try
+    vConn.ExecSQL('INSERT INTO "DL_FIELDS_INFO" ("TABLE_NAME", "FIELD_NAME") VALUES (''ORDERS'', ''QTY'')');
+    vIcon := Entry('STATUS_ICON', fukGraphic);
+    vIcon.Caption := 'Status';
+    vIcon.Width := 24;
+    vIcon.DrawCellBody := 'ADone := True;';
+    vText := Entry('FULL_NAME', fukText);
+    vText.DisplayTextBody := 'AText := ''x'';';
+    SaveUnboundEntry(vConn, vIcon);
+    SaveUnboundEntry(vConn, vText);
+    vEntries := LoadUnboundEntries(vConn, 'orders');
+    Check('U1 the entries of the table in rowid order, data fields left out', (Length(vEntries) = 2) and
+      (vEntries[0].EntryName = 'STATUS_ICON') and (vEntries[1].EntryName = 'FULL_NAME'), IntToStr(Length(vEntries)));
+    if Length(vEntries) = 2 then
+      Check('U2 every cell round-trips', (vEntries[0].Kind = fukGraphic) and (vEntries[0].Caption = 'Status') and
+        (vEntries[0].Width = 24) and (vEntries[0].DrawCellBody = 'ADone := True;') and (vEntries[0].DisplayTextBody = '') and
+        (vEntries[1].Kind = fukText) and (vEntries[1].DisplayTextBody = 'AText := ''x'';') and (vEntries[1].TableName = TABLE));
+    Check('U3 the rows are FIELD_KIND 10', vConn.ExecSQLScalar('SELECT COUNT(*) FROM "DL_FIELDS_INFO" WHERE "FIELD_KIND" = 10') = 2);
+    vConn.ExecSQL('UPDATE "DL_FIELDS_INFO" SET "NOTES" = ''keep me'' WHERE "FIELD_NAME" = ''FULL_NAME''');
+    vText.Caption := 'Name';
+    SaveUnboundEntry(vConn, vText);
+    Check('U4 an update keeps the other cells and the row position',
+      (VarToStr(vConn.ExecSQLScalar('SELECT "NOTES" FROM "DL_FIELDS_INFO" WHERE "FIELD_NAME" = ''FULL_NAME''')) = 'keep me') and
+      (LoadUnboundEntries(vConn, TABLE)[1].Caption = 'Name') and
+      (vConn.ExecSQLScalar('SELECT COUNT(*) FROM "DL_FIELDS_INFO"') = 3));
+    Check('U5 a data field of the same name raises', RaisedClass(procedure begin SaveUnboundEntry(vConn, Entry('QTY', fukText)) end) =
+      'EFrGridModelError');
+    Check('U6 kind none raises', RaisedClass(procedure begin SaveUnboundEntry(vConn, Entry('X', fukNone)) end) = 'EFrGridModelError');
+    vCol := GridCol(VIEW_A, 'tvOrdersFULL_NAME', 'FULL_NAME', 0);
+    SaveGridView(vConn, FORM, VIEW_A, [vCol, GridCol(VIEW_A, 'tvOrdersQTY', 'QTY', 1)]);
+    var vCols := LoadGridColumns(vConn, FORM, VIEW_A);
+    Check('U7 a column on an entry reads its kind; a data column is bound', (Length(vCols) = 2) and
+      (vCols[0].UnboundKind = fukText) and vCols[0].IsUnbound and (vCols[1].UnboundKind = fukNone));
+  finally
+    vConn.Free;
+  end;
+end;
+
+procedure TestBackup;
+var
+  vConn, vBack: TFDConnection;
+  vCol: TFrGridColumnInfo;
+  vText: string;
+  vPath, vRestored: string;
+begin
+  vPath := NewPath;
+  CreateRepository(vPath, REPO_SCHEMA_VERSION);
+  vConn := OpenRepository(vPath, False);
+  try
+    vCol := GridCol(VIEW_A, 'tvOrdersQTY', 'QTY', 0);
+    vCol.Caption := 'Qty';
+    vCol.Width := 70;
+    vCol.Events := [Ev('OnGetDisplayText', 'H1'), Ev('OnCustomDrawCell', 'H2')];
+    SaveGridView(vConn, FORM, VIEW_A, [vCol]);
+    SaveUnboundEntry(vConn, Entry('NOTE_TEXT', fukText));
+    BackupRepository(vConn, vPath + '.txt');
+  finally
+    vConn.Free;
+  end;
+  vText := TFile.ReadAllText(vPath + '.txt');
+  Check('B1 the backup is #DLREPO 6 and holds the new cells', vText.StartsWith('#DLREPO 6') and vText.Contains('CAPTION=Qty') and
+    vText.Contains('WIDTH=70') and vText.Contains('UNBOUND_KIND=text') and vText.Contains('VIEW_CLASS=TcxGridDBTableView'));
+  vRestored := NewPath;
+  CreateRepository(vRestored, REPO_SCHEMA_VERSION);
+  vBack := OpenRepository(vRestored, False);
+  try
+    RestoreRepository(vBack, vPath + '.txt', False);
+    var vCols := LoadGridColumns(vBack, FORM, VIEW_A);
+    Check('B2 restore gives the same column back, events included', (Length(vCols) = 1) and (vCols[0].Width = 70) and
+      (Length(vCols[0].Events) = 2) and (vCols[0].Events[1].Handler = 'H2'));
+    Check('B3 restore gives the entry back', (Length(LoadUnboundEntries(vBack, TABLE)) = 1) and
+      (LoadUnboundEntries(vBack, TABLE)[0].Kind = fukText));
+  finally
+    vBack.Free;
+  end;
+end;
+
+procedure Run(const pName: string; pProc: TProc);
+begin
+  try
+    pProc;
+  except
+    on E: Exception do
+      Check(pName + ' raised', False, E.ClassName + ': ' + E.Message);
+  end;
+end;
+
+begin
+  GDir := TPath.Combine(TPath.GetTempPath, 'drag-lint-v160-gridmodel-' + IntToStr(GetCurrentProcessId));
+  TDirectory.CreateDirectory(GDir);
+  try
+    Run('schema', TestSchema);
+    Run('migrate', TestMigrate);
+    Run('names', TestNames);
+    Run('grid columns', TestGridColumns);
+    Run('unbound', TestUnbound);
+    Run('backup', TestBackup);
+  finally
+    TDirectory.Delete(GDir, True);
+  end;
+  Writeln(Format('SUMMARY pass=%d fail=%d', [GPass, GFail]));
+  if GFail > 0 then
+    ExitCode := 1;
+end.

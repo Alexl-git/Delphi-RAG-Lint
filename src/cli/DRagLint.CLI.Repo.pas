@@ -11,7 +11,7 @@ interface
 
 /// <summary>Runs `drag-lint repo &lt;sub-verb&gt; ...`: init, info, import-fb, seed-fb,
 /// refresh-schema, backup, restore, gen-memtable, gen-param-array, gen-orm, update-orm, gen-dataservice,
-/// migrate, check (the last two: DRagLint.CLI.RepoModel, 1.53), paths (DRagLint.CLI.RepoPaths, 1.55), gen-const, check-const (DRagLint.CLI.RepoConstGen), alter-table (DRagLint.CLI.RepoAlter, 1.54) (PLAN D11;
+/// migrate, check (the last two: DRagLint.CLI.RepoModel, 1.53), paths (DRagLint.CLI.RepoPaths, 1.55), gen-const, check-const (DRagLint.CLI.RepoConstGen), alter-table (DRagLint.CLI.RepoAlter, 1.54), read-grid / write-grid (DRagLint.CLI.RepoGridRead / RepoGridWrite, 1.60) (PLAN D11;
 /// gen-param-array is DRagLint.CLI.RepoParamArray and needs no repository; the generator verbs take
 /// --code-dir / --server-dir / --client-dir / --table, print a dry-run diff and write only with --apply,
 /// --no-backup skips the .BCKn copy).</summary>
@@ -82,6 +82,8 @@ uses
   DRagLint.CLI.RepoBackup,
   DRagLint.CLI.RepoWiki, // dl:unit DRagLint.CLI.RepoWiki accepted -- repo_wiki_subs is the sub-verb list of that verb; the dispatcher routes exactly those names
   DRagLint.CLI.RepoGridCopy, // dl:unit DRagLint.CLI.RepoGridCopy accepted -- repo_gridcopy_subs is the sub-verb list of that verb; the dispatcher routes exactly those names
+  DRagLint.CLI.RepoGridRead, { v160 FRAME: read-grid (lane FR-READ) }
+  DRagLint.CLI.RepoGridWrite, { v160 FRAME: write-grid (lane FR-WRITE) }
   DRagLint.CLI.RepoFieldUsage { v156 FUSAGE } // dl:unit DRagLint.CLI.RepoFieldUsage accepted -- repo_fieldusage_subs is the sub-verb list of that verb; the dispatcher routes exactly those names
   ;
 
@@ -101,7 +103,7 @@ const
   SAVE_FORM_CURRENT = 1;
   SUB_VERBS   = 'init, info, import-fb, seed-fb, refresh-schema, backup, restore, gen-memtable, gen-param-array, gen-orm, update-orm, gen-dataservice, upgrade-orm-headers, migrate, check, paths, gen-const, check-const, read-dfm, alter-table'
     + REPO_DFMWRITE_SUBS + REPO_HANDLERS_SUBS + REPO_FIB_SUBS // 1.54 scaffolds: '' until their lane names a sub-verb
-    + REPO_WIKI_SUBS + REPO_GRIDCOPY_SUBS
+    + REPO_WIKI_SUBS + REPO_GRIDCOPY_SUBS + REPO_GRIDREAD_SUBS + REPO_GRIDWRITE_SUBS
     + REPO_FIELDUSAGE_SUBS; { v156 FUSAGE: field-usage } // 1.56 scaffolds (WIKIGEN gen-wiki, GCP-C grid copy): '' until their lane names a sub-verb
 
 function CommandLineFlag(const pFlag: string): Boolean;
@@ -499,6 +501,8 @@ begin
   if IsRepoHandlersSub(pSub) then Exit(RunRepoHandlersVerb(pSub, Path, pJson)); // 1.54 TT-HANDLERS
   if IsRepoWikiSub(pSub) then Exit(RunRepoWikiVerb(pSub, Path, pJson)); // 1.56 WIKIGEN
   if IsRepoGridCopySub(pSub) then Exit(RunRepoGridCopyVerb(pSub, Path, pJson)); // 1.56 GCP-C
+  if IsRepoGridReadSub(pSub) then Exit(RunRepoGridReadVerb(pSub, Path, pJson)); // v160 FR-READ
+  if IsRepoGridWriteSub(pSub) then Exit(RunRepoGridWriteVerb(pSub, Path, pJson)); // v160 FR-WRITE
   { v156 BK-Z : --format sql|zip; text stays the default and goes through the case below }
   if SameText(pSub, 'backup') and IsRepoFormatBackup then Exit(RunRepoFormatBackup(Path, pOutFile));
   if SameText(pSub, 'restore') and IsRepoFormatBackup then Exit(RunRepoFormatRestore(Path, pInFile, pReplace));
@@ -514,10 +518,16 @@ begin
 end;
 
 { 1.54: the lanes whose units carry their own sub-verbs (TT-DFMREAD, TT-DFMWRITE, TT-HANDLERS); 1.56: WIKIGEN, GCP-C. }
+{ 1.56 GCP-C copy-grid, 1.60 FR-READ read-grid / FR-WRITE write-grid. }
+function IsGridLaneSub(const pSub: string): Boolean;
+begin
+  Result:= IsRepoGridCopySub(pSub) or IsRepoGridReadSub(pSub) or IsRepoGridWriteSub(pSub);
+end;
+
 function IsLaneSub(const pSub: string): Boolean;
 begin
   Result:= IsRepoDfmSub(pSub) or IsRepoDfmWriteSub(pSub) or IsRepoHandlersSub(pSub)
-    or IsRepoWikiSub(pSub) or IsRepoGridCopySub(pSub);
+    or IsRepoWikiSub(pSub) or IsGridLaneSub(pSub);
 end;
 
 function IsImplementedSub(const pSub: string): Boolean;

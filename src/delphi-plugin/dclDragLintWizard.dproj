@@ -153,6 +153,7 @@
         <DCCReference Include="DragLint.Plugin.QueueText.pas"/>
         <DCCReference Include="DragLint.Plugin.StatusBar.pas"/>
         <DCCReference Include="DragLint.Plugin.GraphWindow.pas"/>
+        <DCCReference Include="DragLint.Plugin.ChartFrame.pas"/>
         <DCCReference Include="DragLint.Plugin.SearchParse.pas"/>
         <DCCReference Include="DragLint.Plugin.SearchForm.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.Model.pas"/>
