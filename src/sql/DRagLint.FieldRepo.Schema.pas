@@ -20,8 +20,10 @@ const
   /// columns of DL_FIELDS_INFO and DL_GRID_COLUMNS; version 4 (1.55) DL_RELATIONS, DL_RELATION_COLUMNS and
   /// DL_FIELD_INPUTS (design 2026-11-26-cross-table-fields-design.md 2.2); version 5 (1.56) no table, four columns:
   /// DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME / PROPERTIES and DL_FIELDS_INFO.NOTES / DERIVED_KIND; version 6 (1.60) no table,
-  /// five columns: DL_GRID_COLUMNS.VIEW_CLASS / CAPTION / WIDTH / EVENT_NAMES and DL_FIELDS_INFO.UNBOUND_KIND.</summary>
-  REPO_SCHEMA_VERSION = 6;
+  /// five columns: DL_GRID_COLUMNS.VIEW_CLASS / CAPTION / WIDTH / EVENT_NAMES and DL_FIELDS_INFO.UNBOUND_KIND; version 7 (1.61,
+  /// Field Repository slice 2) the table DL_GRID_CONTAINERS and seven columns: DL_FIELDS_INFO.LOOKUP_DATASET / LOOKUP_CACHE /
+  /// FIELD_PROPS and DL_GRID_COLUMNS.CONTAINER_NAME / ROW_INDEX / COL_INDEX / LAYOUT.</summary>
+  REPO_SCHEMA_VERSION = 7;
   /// <summary>Oldest schema version OpenRepository still accepts (1 = the 1.52 five-table layout).</summary>
   REPO_SCHEMA_MIN_VERSION = 1;
   /// <summary>First schema version with the four schema-5 columns (DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME /
@@ -41,6 +43,30 @@ const
   /// <summary>DL_FIELDS_INFO column of schema 6: the kind of an unbound column entry (a FIELD_KIND 10 row), 'graphic'
   /// or 'text'; NULL reads as 'graphic'.</summary>
   REPO_COL_UNBOUND_KIND = 'UNBOUND_KIND';
+  /// <summary>First schema version with DL_GRID_CONTAINERS and the seven schema-7 columns (1.61 Field Repository slice 2,
+  /// design 2026-11-30-fieldrepo-slice2-design.md): a reader compares RepoSchemaVersion with it before it names one of them.</summary>
+  REPO_SCHEMA_VERSION_SLICE2 = 7;
+  /// <summary>DL_FIELDS_INFO columns of schema 7 (R1, non-Firebird dataset fields): the LookupDataSet component as the DFM
+  /// names it (qryUnits, dmMain.qryUnits), LookupCache (NULL = not stated, 0 / 1) and every other stated property of
+  /// a calc / internal-calc / lookup / aggregate field as Name=Value lines (format: TFrGridColumn.Properties; an
+  /// aggregate's GroupingLevel / IndexName / Active live here, its Expression in CALC_BODY).</summary>
+  REPO_COL_LOOKUP_DATASET = 'LOOKUP_DATASET';
+  REPO_COL_LOOKUP_CACHE = 'LOOKUP_CACHE';
+  REPO_COL_FIELD_PROPS = 'FIELD_PROPS';
+  /// <summary>DL_GRID_COLUMNS columns of schema 7 (banded and layout views): the container the column sits in (a band
+  /// key Band<n>, n = Position.BandIndex; or the TdxLayoutGroup name of a layout item), Position.RowIndex /
+  /// Position.ColIndex inside a band, and every other placement line as Name=Value lines (banded: LineCount; layout:
+  /// the item's AlignHorz / AlignVert / CaptionOptions.*). NULL = not stated (a table view).</summary>
+  REPO_COL_CONTAINER_NAME = 'CONTAINER_NAME';
+  REPO_COL_ROW_INDEX = 'ROW_INDEX';
+  REPO_COL_COL_INDEX = 'COL_INDEX';
+  REPO_COL_LAYOUT = 'LAYOUT';
+  /// <summary>Name of the grid container table (schema 7): one row per form + view + band (banded view) or layout group
+  /// (layout view).</summary>
+  REPO_TABLE_GRID_CONTAINERS = 'DL_GRID_CONTAINERS';
+  /// <summary>DL_GRID_CONTAINERS.CONTAINER_KIND values: a band of a banded view, a group of a layout view.</summary>
+  REPO_CONTAINER_BAND = 'band';
+  REPO_CONTAINER_GROUP = 'group';
   /// <summary>Name of the layout event code table (schema 2): event code of non-DBTable layouts and of views (FIELD_NAME '').</summary>
   REPO_TABLE_LAYOUT_EVENTS = 'DL_LAYOUT_EVENTS';
   /// <summary>Name of the lint exception table (schema 2).</summary>
@@ -209,9 +235,10 @@ function RepoTables: TArray<TRepoTable>;  // dl:ok unused-public-symbol@15fa -- 
 /// event columns appended to DL_FIELDS_INFO, then DL_GRID_COLUMNS; v4 = v3, then DL_RELATIONS, DL_RELATION_COLUMNS and
 /// DL_FIELD_INPUTS; v5 = the tables of v4 with NOTES and DERIVED_KIND appended to DL_FIELDS_INFO and
 /// PROPERTIES_CLASS_NAME and PROPERTIES appended to DL_GRID_COLUMNS; v6 = the tables of v5 with UNBOUND_KIND appended to
-/// DL_FIELDS_INFO and VIEW_CLASS, CAPTION, WIDTH, EVENT_NAMES appended to DL_GRID_COLUMNS. RepoTables is
-/// RepoTablesFor(REPO_SCHEMA_VERSION).</summary>
-/// <param name="pVersion">1, 2, 3, 4, 5 or 6.</param>
+/// DL_FIELDS_INFO and VIEW_CLASS, CAPTION, WIDTH, EVENT_NAMES appended to DL_GRID_COLUMNS; v7 = the tables of v6 with
+/// LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS appended to DL_FIELDS_INFO and CONTAINER_NAME, ROW_INDEX, COL_INDEX, LAYOUT
+/// appended to DL_GRID_COLUMNS, then DL_GRID_CONTAINERS. RepoTables is RepoTablesFor(REPO_SCHEMA_VERSION).</summary>
+/// <param name="pVersion">1 to 7.</param>
 /// <returns>A fresh array of table descriptions.</returns>
 /// <exception cref="ERepoError">The version is outside REPO_SCHEMA_MIN_VERSION..REPO_SCHEMA_VERSION.</exception>
 function RepoTablesFor(pVersion: Integer): TArray<TRepoTable>;
@@ -286,7 +313,7 @@ function DefaultRepoPath(const pProjectFile: string): string;
 
 /// <summary>Creates a new repository file with every table of the given schema version.</summary>
 /// <param name="pFileName">Target file; its folder is created.</param>
-/// <param name="pVersion">Schema version to create; default REPO_SCHEMA_VERSION (5). The older ones exist for
+/// <param name="pVersion">Schema version to create; default REPO_SCHEMA_VERSION (7). The older ones exist for
 /// restoring an older backup into a missing file and for tests.</param>
 /// <exception cref="ERepoError">The file already exists.</exception>
 /// <remarks>
@@ -443,6 +470,7 @@ const
   VERSION_EDITOR_NOTES = REPO_SCHEMA_VERSION_DERIVED; // grid column editor properties, NOTES, DERIVED_KIND
   DERIVED_KIND_LEN = 10;
   UNBOUND_KIND_LEN = 10;
+  CONTAINER_KIND_LEN = 10;
   CAPTION_LEN = 255;
   { column widths of the schema-4 tables }
   TABLE_NAME_LEN = 68;
@@ -451,9 +479,10 @@ const
   BINDING_LEN = 160;
   PATH_LEN = 1000;
   { Tables a seed or an import of the field registry never writes. }
-  SIDE_TABLES: array[0..10] of string = (REPO_META_TABLE, REPO_TABLE_LAYOUT_EVENTS, REPO_TABLE_EXCEPTIONS,
+  SIDE_TABLES: array[0..11] of string = (REPO_META_TABLE, REPO_TABLE_LAYOUT_EVENTS, REPO_TABLE_EXCEPTIONS,
     REPO_TABLE_DOMAINS, REPO_TABLE_CONSTRAINTS, REPO_TABLE_CONSTRAINT_COLUMNS, REPO_TABLE_GENERATORS,
-    REPO_TABLE_GRID_COLUMNS, REPO_TABLE_RELATIONS, REPO_TABLE_RELATION_COLUMNS, REPO_TABLE_FIELD_INPUTS);
+    REPO_TABLE_GRID_COLUMNS, REPO_TABLE_RELATIONS, REPO_TABLE_RELATION_COLUMNS, REPO_TABLE_FIELD_INPUTS,
+    REPO_TABLE_GRID_CONTAINERS);
   META_SCHEMA_VERSION = 'schema_version';
   WHERE_CALC = ' WHERE "ISCALCULATED" = 1 AND ("FIELD_KIND" IS NULL OR "FIELD_KIND" = 1)';
   WHERE_ALIGNMENT = ' WHERE "ALIGNMENT" = -2';
@@ -569,6 +598,9 @@ begin
     Result.Columns := Result.Columns + [Txt(REPO_COL_NOTES), Str(REPO_COL_DERIVED_KIND, DERIVED_KIND_LEN)];
   if pVersion >= REPO_SCHEMA_VERSION_GRID then
     Result.Columns := Result.Columns + [Str(REPO_COL_UNBOUND_KIND, UNBOUND_KIND_LEN)];
+  if pVersion >= REPO_SCHEMA_VERSION_SLICE2 then
+    Result.Columns := Result.Columns + [Str(REPO_COL_LOOKUP_DATASET, COMPONENT_NAME_LEN), Small(REPO_COL_LOOKUP_CACHE),
+      Txt(REPO_COL_FIELD_PROPS)];
 end;
 
 function GridColumnsTable(pVersion: Integer): TRepoTable;
@@ -585,6 +617,25 @@ begin
   if pVersion >= REPO_SCHEMA_VERSION_GRID then
     Result.Columns := Result.Columns + [Str(REPO_COL_VIEW_CLASS, COMPONENT_NAME_LEN), Str(REPO_COL_CAPTION, CAPTION_LEN),
       Col(REPO_COL_WIDTH, rckInteger, 0, False, '', 0), Txt(REPO_COL_EVENT_NAMES)];
+  if pVersion >= REPO_SCHEMA_VERSION_SLICE2 then
+    Result.Columns := Result.Columns + [Str(REPO_COL_CONTAINER_NAME, COMPONENT_NAME_LEN),
+      Col(REPO_COL_ROW_INDEX, rckInteger, 0, False, '', 0), Col(REPO_COL_COL_INDEX, rckInteger, 0, False, '', 0),
+      Txt(REPO_COL_LAYOUT)];
+end;
+
+{ Schema 7 (1.61 slice 2): bands of a banded view and groups of a layout view; PARENT_NAME NULL = a root container. }
+function GridContainersTable: TRepoTable;
+begin
+  Result := MakeTable(REPO_TABLE_GRID_CONTAINERS, '', [
+    Str('FORM_NAME', COMPONENT_NAME_LEN, True, 1),
+    Str('VIEW_NAME', COMPONENT_NAME_LEN, True, 2),
+    Str('CONTAINER_NAME', COMPONENT_NAME_LEN, True, 3),  // dl:ok magic-literal@5624 -- REVIEWED 2026-11-30 v161 FRAME2: position in the primary key, named by its neighbours
+    Str('CONTAINER_KIND', CONTAINER_KIND_LEN, True),
+    Col('CONTAINER_INDEX', rckInteger, 0, True, '', 0),
+    Str('PARENT_NAME', COMPONENT_NAME_LEN),
+    Str(REPO_COL_CAPTION, CAPTION_LEN),
+    Col(REPO_COL_WIDTH, rckInteger, 0, False, '', 0),
+    Txt(REPO_COL_PROPERTIES)]);
 end;
 
 function DomainsTable: TRepoTable;
@@ -724,6 +775,8 @@ begin
     Result := Result + [GridColumnsTable(pVersion)];
   if pVersion >= VERSION_CROSS_TABLE then
     Result := Result + [RelationsTable, RelationColumnsTable, FieldInputsTable];
+  if pVersion >= REPO_SCHEMA_VERSION_SLICE2 then
+    Result := Result + [GridContainersTable];
 end;
 
 function RepoTables: TArray<TRepoTable>;

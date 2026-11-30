@@ -264,6 +264,10 @@ uses
   DRagLint.FieldRepo.GridWrite in '..\sql\DRagLint.FieldRepo.GridWrite.pas', { v160 FRAME scaffold, lane FR-WRITE }
   DRagLint.CLI.RepoGridRead in 'DRagLint.CLI.RepoGridRead.pas', { v160 FRAME scaffold, lane FR-READ }
   DRagLint.CLI.RepoGridWrite in 'DRagLint.CLI.RepoGridWrite.pas', { v160 FRAME scaffold, lane FR-WRITE }
+  DRagLint.CLI.RepoCalcGen in 'DRagLint.CLI.RepoCalcGen.pas', { v161 FRAME2 scaffold, lane FR2-CALC }
+  DRagLint.CLI.RepoEventGen in 'DRagLint.CLI.RepoEventGen.pas', { v161 FRAME2 scaffold, lane FR2-EVENTS }
+  DRagLint.FieldRepo.CalcGen in '..\sql\DRagLint.FieldRepo.CalcGen.pas', { v161 FRAME2 scaffold, lane FR2-CALC }
+  DRagLint.FieldRepo.EventGen in '..\sql\DRagLint.FieldRepo.EventGen.pas', { v161 FRAME2 scaffold, lane FR2-EVENTS }
   DRagLint.CLI.RepoFieldUsage in 'DRagLint.CLI.RepoFieldUsage.pas',
   DRagLint.CLI.RepoWiki in 'DRagLint.CLI.RepoWiki.pas',
   DRagLint.CLI.MigrateReports in 'DRagLint.CLI.MigrateReports.pas',

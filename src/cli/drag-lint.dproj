@@ -435,6 +435,10 @@
         <DCCReference Include="..\sql\DRagLint.FieldRepo.GridWrite.pas"/>
         <DCCReference Include="DRagLint.CLI.RepoGridRead.pas"/>
         <DCCReference Include="DRagLint.CLI.RepoGridWrite.pas"/>
+        <DCCReference Include="DRagLint.CLI.RepoCalcGen.pas"/>
+        <DCCReference Include="DRagLint.CLI.RepoEventGen.pas"/>
+        <DCCReference Include="..\sql\DRagLint.FieldRepo.CalcGen.pas"/>
+        <DCCReference Include="..\sql\DRagLint.FieldRepo.EventGen.pas"/>
         <DCCReference Include="DRagLint.CLI.RepoFieldUsage.pas"/>
         <DCCReference Include="DRagLint.CLI.RepoWiki.pas"/>
         <DCCReference Include="DRagLint.CLI.MigrateReports.pas"/>

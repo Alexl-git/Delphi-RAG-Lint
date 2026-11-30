@@ -30,8 +30,10 @@ type
 /// <summary>Plans or applies the migration of a repository file to REPO_SCHEMA_VERSION.</summary>
 /// <param name="pFileName">Repository file.</param>
 /// <param name="pApply">False = dry run (the file is opened read-only and not a byte changes); True = write.</param>
-/// <returns>The result; Plan reads `v5 -> v6: add DL_FIELDS_INFO.UNBOUND_KIND, add DL_GRID_COLUMNS.VIEW_CLASS, CAPTION, WIDTH,
-/// EVENT_NAMES, ALIGNMENT -2 to NULL in N rows, user_version 6`; from schema 4 the two adds start with NOTES, DERIVED_KIND
+/// <returns>The result; Plan reads `v6 -> v7: add DL_FIELDS_INFO.LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS, add
+/// DL_GRID_COLUMNS.CONTAINER_NAME, ROW_INDEX, COL_INDEX, LAYOUT, create DL_GRID_CONTAINERS, ALIGNMENT -2 to NULL in N rows,
+/// user_version 7`; from schema 5 the two adds start with UNBOUND_KIND and VIEW_CLASS, CAPTION, WIDTH, EVENT_NAMES (and
+/// the CREATE list grows as below); from schema 4 the two adds start with NOTES, DERIVED_KIND
 /// and PROPERTIES_CLASS_NAME, PROPERTIES; from schema 3 also `create DL_RELATIONS, DL_RELATION_COLUMNS,
 /// DL_FIELD_INPUTS`; from schema 2 also the event columns, `create DL_GRID_COLUMNS, ...` (a table the old schema lacks is
 /// created whole, never altered) and `move N Field events into columns`; from schema 1 also the schema-2 tables and

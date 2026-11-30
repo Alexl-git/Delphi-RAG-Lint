@@ -227,10 +227,10 @@ begin
   end;
   vHash := FileHash(vPath);
   vRes := MigrateRepository(vPath, False);
-  Check('M1 v3 -> v6 dry run plan: the schema-5 and schema-6 columns, three CREATEs, nothing else', vRes.Plan =
-    'v3 -> v6: add DL_FIELDS_INFO.NOTES, DERIVED_KIND, UNBOUND_KIND, add DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME, PROPERTIES, ' +
-    'VIEW_CLASS, CAPTION, WIDTH, EVENT_NAMES, create DL_RELATIONS, DL_RELATION_COLUMNS, DL_FIELD_INPUTS, ALIGNMENT -2 to NULL in 0 rows, ' +
-    'user_version 6', vRes.Plan);
+  Check('M1 v3 -> v7 dry run plan: the schema-5, -6 and -7 columns, four CREATEs, nothing else', vRes.Plan =
+    'v3 -> v7: add DL_FIELDS_INFO.NOTES, DERIVED_KIND, UNBOUND_KIND, LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS, add DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME, PROPERTIES, ' +
+    'VIEW_CLASS, CAPTION, WIDTH, EVENT_NAMES, CONTAINER_NAME, ROW_INDEX, COL_INDEX, LAYOUT, create DL_RELATIONS, DL_RELATION_COLUMNS, DL_FIELD_INPUTS, DL_GRID_CONTAINERS, ALIGNMENT -2 to NULL in 0 rows, ' +
+    'user_version 7', vRes.Plan);
   Check('M2 the dry run changes no byte', vHash = FileHash(vPath));
   vRes := MigrateRepository(vPath, True);
   Check('M3 apply: migrated and a before-migrate backup written', vRes.Applied and TFile.Exists(vRes.BackupFile));
@@ -238,8 +238,8 @@ begin
   Check('M4 the before-migrate backup is the schema-3 text', vText.StartsWith('#DLREPO 3' + #13#10), Copy(vText, 1, 20));
   vConn := OpenRepository(vPath, True);
   try
-    Check('M5 user_version 6, DL_META schema_version 6, the row kept',
-      (RepoSchemaVersion(vConn) = 6) and (GetRepoMeta(vConn, 'schema_version') = '6') and (RepoRowCount(vConn, 'DL_FIELDS_INFO') = 1));
+    Check('M5 user_version 7, DL_META schema_version 7, the row kept',
+      (RepoSchemaVersion(vConn) = 7) and (GetRepoMeta(vConn, 'schema_version') = '7') and (RepoRowCount(vConn, 'DL_FIELDS_INFO') = 1));
     Check('M6 the three new tables exist, empty', (RepoRowCount(vConn, REPO_TABLE_RELATIONS) = 0) and
       (RepoRowCount(vConn, REPO_TABLE_RELATION_COLUMNS) = 0) and (RepoRowCount(vConn, REPO_TABLE_FIELD_INPUTS) = 0));
   finally
@@ -249,9 +249,9 @@ begin
   vPath := NewPath;
   CreateRepository(vPath, 2);
   vRes := MigrateRepository(vPath, False);
-  Check('M8 v2 -> v6 plan also creates the three tables and still moves Field events',
+  Check('M8 v2 -> v7 plan also creates the three tables and still moves Field events',
     vRes.Plan.Contains('create DL_GRID_COLUMNS, DL_RELATIONS, DL_RELATION_COLUMNS, DL_FIELD_INPUTS,') and
-    vRes.Plan.Contains('move 0 Field events into columns') and vRes.Plan.EndsWith('user_version 6'), vRes.Plan);
+    vRes.Plan.Contains('move 0 Field events into columns') and vRes.Plan.EndsWith('user_version 7'), vRes.Plan);
 end;
 
 procedure TestBackup;
@@ -266,7 +266,7 @@ begin
   vOld := TStringList.Create;
   try
     BackupRepositoryToStrings(vConn, vLines);
-    Check('B1 a current-schema backup starts with #DLREPO 6', vLines[0] = '#DLREPO 6', vLines[0]);
+    Check('B1 a current-schema backup starts with #DLREPO 7', vLines[0] = '#DLREPO 7', vLines[0]);
     Check('B2 it carries the relation, its columns and the input row',
       vLines.Text.Contains('[DL_RELATIONS FK_IPCHART_INSP]') and vLines.Text.Contains('[DL_RELATION_COLUMNS FK_INSP_MSC|1]') and
       vLines.Text.Contains('[DL_FIELD_INPUTS IPCHART|FTRNAME||MSC]'), vLines.Text);
@@ -296,9 +296,9 @@ begin
       RestoreRepositoryFromStrings(vOther, vOld, False);
       vAgain.Clear;
       BackupRepositoryToStrings(vOther, vAgain);
-      Check('B4 a #DLREPO 3 backup restores into schema 6: the same rows, #DLREPO 6 and three empty trailers',
-        vAgain.Text = vOld.Text.Replace('#DLREPO 3', '#DLREPO 6').Replace('META_VALUE=3', 'META_VALUE=6') +
-        '#end DL_RELATIONS 0' + #13#10 + '#end DL_RELATION_COLUMNS 0' + #13#10 + '#end DL_FIELD_INPUTS 0' + #13#10, vAgain.Text);
+      Check('B4 a #DLREPO 3 backup restores into schema 7: the same rows, #DLREPO 7 and four empty trailers',
+        vAgain.Text = vOld.Text.Replace('#DLREPO 3', '#DLREPO 7').Replace('META_VALUE=3', 'META_VALUE=7') +
+        '#end DL_RELATIONS 0' + #13#10 + '#end DL_RELATION_COLUMNS 0' + #13#10 + '#end DL_FIELD_INPUTS 0' + #13#10 + '#end DL_GRID_CONTAINERS 0' + #13#10, vAgain.Text);
     finally
       vOther.Free;
     end;
