@@ -63,7 +63,7 @@ function MaxLineLen([string]$Path) {
 }
 function Get-Indent([string]$s) { return $s.Substring(0, $s.Length - $s.TrimStart().Length) }
 function DriftCount([string]$Json) {
-  try { return @(ConvertFrom-Json $Json | ForEach-Object { $_ } | Where-Object { $_.rule -eq 'doc-drift' }).Count } catch { return -1 }
+  try { return @(ConvertFrom-Json $Json | ForEach-Object { $_ } | Where-Object { $_.rule -in 'doc-drift', 'doc-engine-refresh' }).Count } catch { return -1 }  # 1.61 DOCDRIFT: a stale managed facts block is reported as doc-engine-refresh (split out of doc-drift).
 }
 # The contiguous /// run directly above the first line matching $declPattern, RAW.
 function Get-Block([string[]]$lines, [string]$declPattern) {
@@ -137,7 +137,7 @@ $bad = @($blk | Where-Object { (Get-Indent $_) -cne '  ' })
 Check 'K1: EVERY /// line of the block sits at exactly two spaces' (($blk.Count -gt 0) -and ($bad.Count -eq 0)) ($blk -join ' | ')
 Check 'K1: cycles 2 and 3 are edits=0 and byte-identical to cycle 1' (($c[1].Edits -eq 0) -and ($c[2].Edits -eq 0) -and ($c[1].Md5 -eq $c[0].Md5) -and ($c[2].Md5 -eq $c[0].Md5)) (($c | ForEach-Object { "$($_.Action)/$($_.Edits)" }) -join ' ')
 $null = Run @('index', '--project', $d1, '--db', $b1)
-Check 'K1: lint --rule doc-drift reports 0' ((DriftCount (RunJson @('lint', $u1, '--db', $b1, '--rule', 'doc-drift', '--project-rules', '--json'))) -eq 0)
+Check 'K1: lint --rule doc-engine-refresh reports 0' ((DriftCount (RunJson @('lint', $u1, '--db', $b1, '--rule', 'doc-engine-refresh', '--project-rules', '--json'))) -eq 0)
 
 $cm = @(); foreach ($i in 1..2) { $cm += Cycle $d1 $b1 $u1 'Keep.TMixed.MixedMember' }
 $blkm = @(Get-Block ([IO.File]::ReadAllLines($u1)) '^    procedure MixedMember;')
@@ -164,7 +164,7 @@ Check 'K3: EVERY /// line keeps two spaces' (($blk3.Count -gt 0) -and ($bad3.Cou
 $m3 = MaxLineLen $u3
 Check "K3: every physical line (kept indent included) is <= $FACT_MAX" ($m3 -le $FACT_MAX) "max $m3"
 $null = Run @('index', '--project', $d3, '--db', $db3)
-Check 'K3: lint --rule doc-drift reports 0' ((DriftCount (RunJson @('lint', $u3, '--db', $db3, '--rule', 'doc-drift', '--project-rules', '--json'))) -eq 0)
+Check 'K3: lint --rule doc-engine-refresh reports 0' ((DriftCount (RunJson @('lint', $u3, '--db', $db3, '--rule', 'doc-engine-refresh', '--project-rules', '--json'))) -eq 0)
 $h = (Get-FileHash $u3).Hash
 $null = Run @('document', '--unit', $u3, '--db', $db3, '--apply', '--no-backup')
 Check 'K3: a second document --apply is a no-op' ((Get-FileHash $u3).Hash -eq $h)

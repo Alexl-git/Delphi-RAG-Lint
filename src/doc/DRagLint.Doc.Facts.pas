@@ -1892,6 +1892,41 @@ begin
   Result:= SameText(Parent.Name, ATypeName) and (Parent.Kind in [skClass, skInterface, skRecord]);
 end;
 
+{ 1.61 DOCDRIFT perf: the `Used in units:` gather for one type. Adds the unit
+  of every ref in ARefs that is not one of the type's own member self-refs.
+  Same answer as screening each ref with RefIsOwnMemberSelfRef, but a ref whose
+  FILE already contributed its unit is skipped before any store call, and the
+  self-ref answer is memoised per enclosing symbol (it depends on nothing else).
+  Each GetFilePath / GetSymbolById is a fresh query, and a widely used type
+  (TSymbol on drag-lint: ~10 s) paid three per ref. }
+procedure AddUsedInUnits(const AStore: ISymbolStore; const ARefs: TArray<TReference>;
+  const ATypeName: string; AUnitSet: TStringList);
+var
+  AddedFile: TDictionary<Int64, Boolean>;
+  SelfMemo : TDictionary<Int64, Boolean>;
+  IsSelf   : Boolean;
+begin
+  AddedFile:= TDictionary<Int64, Boolean>.Create;
+  SelfMemo := TDictionary<Int64, Boolean>.Create;
+  try
+    for var R in ARefs do
+    begin
+      if AddedFile.ContainsKey(R.FileId) then Continue;
+      if not SelfMemo.TryGetValue(R.EnclosingSymbolId, IsSelf) then
+      begin
+        IsSelf:= RefIsOwnMemberSelfRef(AStore, R, ATypeName);
+        SelfMemo.Add(R.EnclosingSymbolId, IsSelf);
+      end;
+      if IsSelf then Continue;
+      AUnitSet.Add(ChangeFileExt(ExtractFileName(AStore.GetFilePath(R.FileId)), ''));
+      AddedFile.Add(R.FileId, True);
+    end;
+  finally
+    SelfMemo.Free;
+    AddedFile.Free;
+  end;
+end;
+
 // v(ADP3 T3i review round 2): can a symbol of this kind ever BE a call target?
 // Only a routine can: TCallResolver resolves a call ref to a routine symbol, so
 // call_edges.target_symbol_id is always a routine and FindResolvedCallers can
@@ -5256,9 +5291,7 @@ begin
       UnitSet.Sorted:= True;
       UnitSet.Duplicates:= dupIgnore;
       UnitSet.CaseSensitive:= False;
-      for var UR in URefs do
-        if not RefIsOwnMemberSelfRef(AStore, UR, LastSeg(ASym.QualifiedName)) then
-          UnitSet.Add(ChangeFileExt(ExtractFileName(AStore.GetFilePath(UR.FileId)), ''));
+      AddUsedInUnits(AStore, URefs, LastSeg(ASym.QualifiedName), UnitSet);
       // Extra stores (multi-DB fan-out): same name-based query, but resolve
       // each ref's file path -- and screen self-refs -- via the EXTRA store's
       // OWN FileId/symbol-id maps (ExStore.GetFilePath / ExStore passed into
@@ -5270,10 +5303,8 @@ begin
       for var ExStore in AExtraStores do
       begin
         if ExStore = nil then Continue;
-        var ExURefs: TArray<TReference>:= ExStore.FindCallersByName(LastSeg(ASym.QualifiedName));
-        for var EUR in ExURefs do
-          if not RefIsOwnMemberSelfRef(ExStore, EUR, LastSeg(ASym.QualifiedName)) then
-            UnitSet.Add(ChangeFileExt(ExtractFileName(ExStore.GetFilePath(EUR.FileId)), ''));
+        AddUsedInUnits(ExStore, ExStore.FindCallersByName(LastSeg(ASym.QualifiedName)),
+                       LastSeg(ASym.QualifiedName), UnitSet);
       end;
       Result.UsedInTotal:= UnitSet.Count;
       var ShownU: Integer:= DocDisplayCount(UnitSet.Count);

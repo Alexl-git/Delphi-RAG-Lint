@@ -130,7 +130,8 @@ function DocEditCount([string]$Db, [string]$Unit) {
 }
 function DriftCount([string]$Db, [string]$Unit) {
   $o = & { $ErrorActionPreference = 'Continue'; & $Exe lint-all --db $Db --quiet --output (Join-Path (Split-Path $Db) 'lint-report.txt') 2>$null }   # --output: lint-all otherwise drops lint-report-<date>.txt into the caller's cwd (150 LN item 5)
-  return @($o | Select-String 'doc-drift' | Where-Object { $_.Line -match "\\$Unit\.pas:" }).Count
+  # 1.61 DOCDRIFT: a stale managed facts block is reported as doc-engine-refresh (split out of doc-drift).
+  return @($o | Select-String 'doc-drift|doc-engine-refresh' | Where-Object { $_.Line -match "\\$Unit\.pas:" }).Count
 }
 function ViaLine([string]$Unit, [string]$Prop) {
   $m = Select-String -Path (Join-Path $shDir "$Unit.pas") -SimpleMatch -Pattern "Used in (via property $Prop):" | Select-Object -First 1

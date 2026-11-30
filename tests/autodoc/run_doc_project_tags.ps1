@@ -382,8 +382,9 @@ $r = Run @('index', '--project', (Join-Path $appA 'ProjA.dpr'), '--db', $dbX)
 Check 'NAME setup: ProjA indexed into a DB NOT named after it' ($r.Code -eq 0) ''
 $d = (Run @('doc-drift', '--qname', 'uShared.SharedProc', '--db', $dbX)).Out
 Check 'NAME: doc-drift through that DB sees no drift on [ProjA]''s entries' ($d -notmatch 'ddFactsBlockStale') $d.Trim()
-$lint = (Run @('lint', $uShared, '--db', $dbX, '--rule', 'doc-drift', '--project-rules')).Out
-Check 'NAME: lint --rule doc-drift through that DB reports 0 drift' ($lint -notmatch '\[warning\] doc-drift') $lint.Trim()
+# 1.61 DOCDRIFT: a stale managed facts block is reported as doc-engine-refresh (split out of doc-drift).
+$lint = (Run @('lint', $uShared, '--db', $dbX, '--rule', 'doc-engine-refresh', '--project-rules')).Out
+Check 'NAME: lint --rule doc-drift through that DB reports 0 drift' ($lint -notmatch '\] doc-(drift|engine-refresh)') $lint.Trim()
 $h = (Get-FileHash $uShared).Hash
 $r = Run @('document', '--unit', $uShared, '--db', $dbX, '--apply', '--no-backup')
 Check 'NAME: document --apply through that DB leaves the block byte-identical' ((Get-FileHash $uShared).Hash -eq $h) (CalledFrom (Shared))

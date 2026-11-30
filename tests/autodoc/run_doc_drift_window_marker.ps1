@@ -320,7 +320,8 @@ try {
 
   # --- end to end: --fix --apply repairs the vouched ones, preserves the rest -
   # 1.52 BK-GATE B23 (owner ruling 2026-11-18): lint/lint-all --fix --apply --db on a unit no project builds is REFUSED (no-project); this fixture is a loose dir index, so it opts out with --no-compile-gate.
-  $null = Run @('lint-all', '--db', $db, '--rule', 'doc-drift', '--fix', '--apply', '--no-compile-gate')
+  # 1.61 DOCDRIFT: the window refresh is a facts-block finding, reported as doc-engine-refresh.
+  $null = Run @('lint-all', '--db', $db, '--rule', 'doc-engine-refresh', '--fix', '--apply', '--no-compile-gate')
   $after1 = BlockAbove $tgt '^procedure Target;'
   $after2 = BlockAbove $tgt '^procedure Target2;'
   $after3 = BlockAbove $tgt '^procedure Target3;'

@@ -271,7 +271,7 @@ begin
     CloseAt:= PosEx(')', Result, OpenAt + 1);
     if CloseAt = 0 then Break;
     Inner:= Copy(Result, OpenAt + 1, CloseAt - OpenAt - 1);
-    if (Pos('(', Inner) = 0) and MatchText(ExtractFileExt(Inner), SOURCE_EXTS) then
+    if (not Inner.Contains('(')) and MatchText(ExtractFileExt(Inner), SOURCE_EXTS) then
       Result:= Copy(Result, 1, OpenAt) + LowerCase(Inner) + Copy(Result, CloseAt, MaxInt);
     OpenAt:= PosEx('(', Result, OpenAt + 1);
   end;

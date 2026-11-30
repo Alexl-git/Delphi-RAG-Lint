@@ -141,8 +141,9 @@ try {
   & { $ErrorActionPreference = 'Continue'; & $Exe index $W --db $Db 2>$null } | Out-Null
   $codeBefore = CodeLines
   $f = Get-Findings
-  $drift = @($f | Where-Object { $_.rule -eq 'doc-drift' })
-  Check 'B: doc-drift reports stale blocks' ($drift.Count -ge 2) ("lines=" + (($drift | ForEach-Object { $_.start_line }) -join ','))
+  # 1.61 DOCDRIFT: a stale managed facts block is doc-engine-refresh, not doc-drift.
+  $drift = @($f | Where-Object { $_.rule -eq 'doc-engine-refresh' })
+  Check 'B: doc-engine-refresh reports stale blocks' ($drift.Count -ge 2) ("lines=" + (($drift | ForEach-Object { $_.start_line }) -join ','))
 
   # ---- Part C: the invariant -------------------------------------------------
   # 1.52 BK-GATE B23 (owner ruling 2026-11-18): lint/lint-all --fix --apply --db on a unit no project builds is REFUSED (no-project); this fixture is a loose dir index, so it opts out with --no-compile-gate.
@@ -167,8 +168,8 @@ try {
   # ---- Part E: repaired, not reshuffled --------------------------------------
   & { $ErrorActionPreference = 'Continue'; & $Exe index $W --db $Db 2>$null } | Out-Null
   $f2 = Get-Findings
-  $drift2 = @($f2 | Where-Object { $_.rule -eq 'doc-drift' })
-  Check 'E: a second lint-all reports no doc-drift' ($drift2.Count -eq 0) ("left: " + (($drift2 | ForEach-Object { "$($_.start_line): $($_.message)" }) -join ' | '))
+  $drift2 = @($f2 | Where-Object { $_.rule -in 'doc-drift', 'doc-engine-refresh' })
+  Check 'E: a second lint-all reports no doc-drift / doc-engine-refresh' ($drift2.Count -eq 0) ("left: " + (($drift2 | ForEach-Object { "$($_.start_line): $($_.message)" }) -join ' | '))
 } finally {
   Pop-Location
 }
