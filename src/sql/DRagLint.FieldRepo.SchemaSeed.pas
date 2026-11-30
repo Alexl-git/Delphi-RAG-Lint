@@ -371,12 +371,33 @@ begin
   Result := Trim(pData.FieldByName(pName).AsString);
 end;
 
-{ TableTools GetDefaultVal: drops everything up to and including "DEFAULT ". }
+{ v161 ORMGEN4: the position of a "/*" outside a quoted literal (the start of the domain comment Firebird keeps in a
+  default source, closed or cut off at the metadata length), 0 when none. }
+function CommentStart(const pText: string): Integer;
+var
+  I: Integer;
+  InQuote: Boolean;
+begin
+  Result := 0;
+  InQuote := False;
+  for I := 1 to Length(pText) - 1 do
+    if pText[I] = '''' then
+      InQuote := not InQuote
+    else if (not InQuote) and (pText[I] = '/') and (pText[I + 1] = '*') then
+      Exit(I);
+end;
+
+{ TableTools GetDefaultVal: drops everything up to and including "DEFAULT ", and a trailing domain comment. }
 function DefaultValOf(const pSource: string): string;
+var
+  At: Integer;
 begin
   Result := pSource;
   if Result.Contains(DEFAULT_PREFIX) then
     Result := Copy(Result, Length(DEFAULT_PREFIX) + 1);
+  At := CommentStart(Result);
+  if At > 0 then
+    Result := Trim(Copy(Result, 1, At - 1));
 end;
 
 function JoinNames(const pNames: TArray<string>; const pSep, pPrefix, pSuffixFmt: string): string;

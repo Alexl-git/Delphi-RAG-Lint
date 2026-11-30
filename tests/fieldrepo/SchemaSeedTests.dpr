@@ -145,6 +145,10 @@ begin
       'DEFAULT ''x''');
   AddField(vF, 'ORDERS', 'QTY', 8, 0, 4, -1, 0, 'DEFAULT 0');
   AddField(vF, 'ORDERS', 'FLAG', 23, -1, 1, -1, 1, Null);
+  { v161 ORMGEN4: a Firebird domain default carries the domain's comment; closed and cut-off forms }
+  AddField(vF, 'DOMDEF', 'WIDTH', 8, 0, 4, -1, 0, 'DEFAULT 0 /* D_INTEGER = INTEGER */');
+  AddField(vF, 'DOMDEF', 'ACTIVE', 23, -1, 1, -1, 0, 'DEFAULT FALSE /* D_BOOLEAN = BOOLEAN DEFAULT FALSE NOT NUL');
+  AddField(vF, 'DOMDEF', 'TAG', 37, 0, 4, 1, 0, 'DEFAULT ''a/*b*/c''');
   AddField(vF, 'LINES', 'ORDER_ID', 16, 0, 8, -1, 1, Null);
   AddField(vF, 'LINES', 'LINE_NO', 8, 0, 4, -1, 1, Null);
   AddField(vF, 'LINES', 'NOTE', 261, 1, 8, -1, 0, Null);
@@ -345,6 +349,12 @@ begin
     Check('S4 DEFAULTVAL strips "DEFAULT "', (FieldVal(vConn, 'ORDERS', 'QTY', 'DEFAULTVAL') = '0') and
       (FieldVal(vConn, 'ORDERS', 'NAME', 'DEFAULTVAL') = '''x'''),
       FieldVal(vConn, 'ORDERS', 'NAME', 'DEFAULTVAL'));
+    Check('S4c domain comment is not stored in DEFAULTVAL (closed)', FieldVal(vConn, 'DOMDEF', 'WIDTH', 'DEFAULTVAL') = '0',
+      FieldVal(vConn, 'DOMDEF', 'WIDTH', 'DEFAULTVAL'));
+    Check('S4d domain comment is not stored in DEFAULTVAL (cut off)', FieldVal(vConn, 'DOMDEF', 'ACTIVE', 'DEFAULTVAL') = 'FALSE',
+      FieldVal(vConn, 'DOMDEF', 'ACTIVE', 'DEFAULTVAL'));
+    Check('S4e control: a comment marker inside a quoted literal stays', FieldVal(vConn, 'DOMDEF', 'TAG', 'DEFAULTVAL') = '''a/*b*/c''',
+      FieldVal(vConn, 'DOMDEF', 'TAG', 'DEFAULTVAL'));
     Check('S4b no default source gives empty DEFAULTVAL', FieldVal(vConn, 'ORDERS', 'ID', 'DEFAULTVAL') = '');
     Check('S5 single BIGINT key: PK + sequence + triggered',
       (BoolVal(vConn, 'ORDERS', 'ID', 'PRIMARY_KEY') = 1) and
