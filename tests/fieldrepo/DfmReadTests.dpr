@@ -329,6 +329,8 @@ begin
   Check('R7 a handler that does not parse blocks, the kept statement is fine or not', Body(Handler('', '  T1NAME.Value := ''x'''#13#10 +
     '  if T1QTY.Value = 0 then T1NAME.Value := ''y'';'), 'T1NAME').StartsWith('!the handler does not parse'));
   CheckText('R4 an event handler with a region is not read', Event('  AText := ''h'';'#13#10 + REGION2), '!its code is in the generated region DLFR T1QTY.OnGetText! ');
+  CheckText('R8 a volatile region (repo gen-calc) is generated code too', Body(Handler('', '  T1TOTAL.Value := 1;'#13#10 + REGION.Replace(' hash=0123456789abcdef', ' volatile')), 'T1TOTAL'),
+    '!its code is in the generated region DLFR T1.OnCalcFields! ');
   CheckText('R5 control: a region of another handler does not count', Event('  AText := ''h'';', REGION), 'Text := ''h'';');
 end;
 

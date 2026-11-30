@@ -265,7 +265,7 @@ const
   MEMBER_AS_VARIANT = 'AsVariant';
   BARE_USE = 'the field component %s itself is used';
   NO_FIELD = '%s has no persistent field';
-  PAT_GENERATED = '^DLFR\s+(\S+)\s+hash=[0-9a-f]+$';
+  PAT_GENERATED = '^DLFR\s+(\S+)\s+(?:hash=[0-9a-f]+|volatile)$'; // volatile = the OnCalcFields region of repo gen-calc
   PAT_WRITES = '\b%s\s*\.\s*(\w+\s*:=|Clear\b)';
   LATIN_1 = 28591; // one character per byte: offsets stay byte offsets
   { Functions that move the cursor of a dataset (the procedures that do are statements of their own). }
