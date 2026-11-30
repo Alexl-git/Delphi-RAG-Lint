@@ -27,8 +27,14 @@ uses
 /// <param name="pTables">Tables to generate; empty = every repository table.</param>
 /// <param name="pSaveForm">Region 9 parameter binding form of the _SERVER units (TOrmSaveForm).</param>
 /// <param name="pResolver">The drag-lint index the uses clauses are computed from; nil = the generator's table.</param>
-/// <returns>Two entries per table (server, client) in table order, then the two DI units, then the two base
-/// units uMicServerDataService (server folder) and uMicClientDataService (client folder) (v159 ORMGEN2 S4).</returns>
+/// <param name="pSearchDirs">More folders a base unit may already live in (ORM3 COMMON; the verb passes --code-dir).</param>
+/// <param name="pSkipped">Receives one '&lt;unit&gt;.PAS: base unit already present (&lt;where&gt;), not planned' line per base unit
+/// left out; nil = not reported.</param>
+/// <returns>Two entries per table (server, client) in table order, then the two DI units, then the base
+/// units uMicServerDataService (server folder) and uMicClientDataService (client folder) (v159 ORMGEN2 S4) -- each
+/// only when it is absent from its target folder, from every pSearchDirs folder and from the index (pResolver does
+/// not place TMicServerDataService / TMicClientDataService in a unit) (v160 ORMGEN3, owner Q160-8 A): a customised
+/// copy is never overwritten and no second unit of that name lands on the search path.</returns>
 /// <exception cref="EOrmGenError">A named table is not in the repository.</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
@@ -44,7 +50,8 @@ uses
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function PlanGenDataService(pRepo: TFDConnection; const pServerDir, pClientDir: string;  // dl:ok unused-public-symbol@0574 -- REVIEWED 2026-11-17 v152 TTGEN: public API used by tests\fieldrepo\OrmGenTests.dpr and by CLI.Repo after the TTGEN handover
-  const pTables: TArray<string>; pSaveForm: TOrmSaveForm = osfLegacy; const pResolver: TOrmUnitResolver = nil): TArray<TOrmFileChange>;
+  const pTables: TArray<string>; pSaveForm: TOrmSaveForm = osfLegacy; const pResolver: TOrmUnitResolver = nil;
+  const pSearchDirs: TArray<string> = nil; pSkipped: TStrings = nil): TArray<TOrmFileChange>;
 
 type
   /// <summary>Options of the generator verbs (repo gen-orm / update-orm / gen-dataservice /
@@ -239,8 +246,19 @@ begin
   DITextClient.Add       ('end.'                                                                            );
 end;
 
-function PlanGenDataService(pRepo: TFDConnection; const pServerDir, pClientDir: string;
-  const pTables: TArray<string>; pSaveForm: TOrmSaveForm; const pResolver: TOrmUnitResolver): TArray<TOrmFileChange>;
+{ v160 ORMGEN3 item 7: where a base unit already is -- the first folder holding <unit>.PAS, else 'the index' when
+  the resolver places its class in a unit; '' = absent (plan it) }
+function BaseUnitWhere(const pUnit, pClass: string; const pDirs: TArray<string>; const pResolver: TOrmUnitResolver): string;
+begin
+  for var D: string in pDirs do
+    if (D <> '') and TFile.Exists(TPath.Combine(D, pUnit + ORM_FILE_EXT)) then
+      Exit(TPath.Combine(D, pUnit + ORM_FILE_EXT));
+  Result:= if Assigned(pResolver) and (pResolver(pClass) <> '') then 'the index' else '';
+end;
+
+function PlanGenDataService(pRepo: TFDConnection; const pServerDir, pClientDir: string;  // dl:ok too-many-parameters@aa86 -- REVIEWED 2026-11-29 v160 ORMGEN3: four trailing defaults (save form, index, search dirs, skipped) keep every 1.59 caller unchanged; the verb passes TOrmVerbOptions fields one by one
+  const pTables: TArray<string>; pSaveForm: TOrmSaveForm; const pResolver: TOrmUnitResolver;
+  const pSearchDirs: TArray<string>; pSkipped: TStrings): TArray<TOrmFileChange>;
 var
   Gen: TOrmGenerator;
   L: TList<TOrmFileChange>;
@@ -278,13 +296,24 @@ begin
     FinishClientDI(DITextClient, DIText2Client);
     L.Add(OrmPlanFile(TPath.Combine(pServerDir, ORM_PAS_PREFIX + DI_UNIT_SERVER + ORM_FILE_EXT), DIText));
     L.Add(OrmPlanFile(TPath.Combine(pClientDir, ORM_PAS_PREFIX + DI_UNIT_CLIENT + ORM_FILE_EXT), DITextClient));
-    { v159 ORMGEN2 S4: the base classes the thin services derive from (ORM3 keeps them in COMMON) }
-    PasText.Clear;
-    Gen.GenerateBaseUnit(True, PasText);
-    L.Add(OrmPlanFile(TPath.Combine(pServerDir, ORM_SERVER_BASE_UNIT + ORM_FILE_EXT), PasText));
-    PasText.Clear;
-    Gen.GenerateBaseUnit(False, PasText);
-    L.Add(OrmPlanFile(TPath.Combine(pClientDir, ORM_CLIENT_BASE_UNIT + ORM_FILE_EXT), PasText));
+    { v159 ORMGEN2 S4: the base classes the thin services derive from (ORM3 keeps them in COMMON); v160 ORMGEN3
+      item 7 (Q160-8 A): only when absent from the target folder and from the search path }
+    for var Server: Boolean in [True, False] do
+    begin
+      var BaseUnit: string:= if Server then ORM_SERVER_BASE_UNIT else ORM_CLIENT_BASE_UNIT;
+      var Target: string:= if Server then pServerDir else pClientDir;
+      var Where: string:= BaseUnitWhere(BaseUnit, if Server then ORM_SERVER_BASE_CLASS else ORM_CLIENT_BASE_CLASS,
+        [Target] + pSearchDirs, pResolver);
+      if Where <> '' then
+      begin
+        if pSkipped <> nil then
+          pSkipped.Add(Format('%s: base unit already present (%s), not planned', [BaseUnit + ORM_FILE_EXT, Where]));
+        Continue;
+      end;
+      PasText.Clear;
+      Gen.GenerateBaseUnit(Server, PasText);
+      L.Add(OrmPlanFile(TPath.Combine(Target, BaseUnit + ORM_FILE_EXT), PasText));
+    end;
     Result:= L.ToArray;
   finally
     DIText2Client.Free;
@@ -329,7 +358,8 @@ begin
         if not (RequireDir(pOptions.ServerDir, '--server-dir', pOptions.Sub, pOut) and
           RequireDir(pOptions.ClientDir, '--client-dir', pOptions.Sub, pOut)) then
           Exit;
-        pPlan:= PlanGenDataService(pConn, pOptions.ServerDir, pOptions.ClientDir, pTables, pOptions.SaveForm, pOptions.Resolver);
+        pPlan:= PlanGenDataService(pConn, pOptions.ServerDir, pOptions.ClientDir, pTables, pOptions.SaveForm, pOptions.Resolver,
+          [pOptions.CodeDir], pSkipped);
       end;
     SUB_UPGRADE_HEADERS:
       begin

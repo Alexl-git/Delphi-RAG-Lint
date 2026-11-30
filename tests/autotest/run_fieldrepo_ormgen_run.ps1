@@ -121,10 +121,17 @@ if (-not $SkipLint) {
   $o2 = @(& { $ErrorActionPreference = 'Continue'; & $Exe repo gen-dataservice --repo $repoFile --server-dir $ix --client-dir $ix --table ORMFIX,PLAINFIX @idx --apply 2>&1 | ForEach-Object { "$_" } })
   $e2 = $LASTEXITCODE
   Check 'S6: repo gen-orm / gen-dataservice with --db / --library-db write the units' (($e1 -eq 0) -and ($e2 -eq 0) -and
-    (Test-Path -LiteralPath (Join-Path $ix 'uMicServerDataService.PAS'))) (($o1 + $o2 | Select-Object -Last 6) -join ' | ')
+    (Test-Path -LiteralPath (Join-Path $ix 'uORMFIX_SERVER.PAS'))) (($o1 + $o2 | Select-Object -Last 6) -join ' | ')
+  # v160 ORMGEN3 item 7 (owner Q160-8 A): the index (--db) already holds the base units (lint-new compiled them), so
+  # gen-dataservice leaves them out and says why; a second copy on the search path would be two units of one name
+  $o2t = $o2 -join "`n"
+  Check 'Q160-8: gen-dataservice does not re-plan base units the index already holds' (
+    (-not (Test-Path -LiteralPath (Join-Path $ix 'uMicServerDataService.PAS'))) -and (-not (Test-Path -LiteralPath (Join-Path $ix 'uMicClientDataService.PAS'))) -and
+    ($o2t -match 'skipped uMicServerDataService\.PAS: base unit already present \(the index\)') -and ($o2t -match 'skipped uMicClientDataService\.PAS: base unit already present')) $o2t
   $li = Join-Path $Work 'lint-index'
   [IO.Directory]::CreateDirectory($li) | Out-Null
   Get-ChildItem -LiteralPath $stubs -File | Where-Object { $_.Name -ne 'LintBad.pas' } | ForEach-Object { [IO.File]::Copy($_.FullName, (Join-Path $li $_.Name), $true) }
+  Get-ChildItem -LiteralPath (Join-Path $fx 'new') -Filter 'uMic*DataService.PAS' -File | ForEach-Object { [IO.File]::Copy($_.FullName, (Join-Path $li $_.Name), $true) }
   Get-ChildItem -LiteralPath $ix -Filter *.pas -File | ForEach-Object { [IO.File]::Copy($_.FullName, (Join-Path $li $_.Name), $true) }
   $ri = Get-LintFindings $li
   Check "S6: the index-computed units lint clean too ($($ri.Gen.Count))" (($ri.Total -gt 0) -and ($ri.Gen.Count -eq 0)) (@($ri.Gen | Select-Object -First 8 | ForEach-Object { "$([IO.Path]::GetFileName($_.file_path)):$($_.start_line) $($_.rule)" }) -join ' | ')
