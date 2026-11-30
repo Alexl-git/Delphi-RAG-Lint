@@ -239,7 +239,7 @@ type
     /// routine with a caller its impact levels (DRagLint.Wiring.ImpactLevelsForQName, depth SITE_IMPACT_DEPTH, as
     /// `impact`), its symbol facts dfm_event / sql_reads / sql_writes; every class that roots a .dfm its event
     /// bindings (DRagLint.Wiring.FormEventHandlers, as `wiring`); every type its has-a edges and held-by list.
-    /// Callers and impact are looked up once per member name / qualified name.</para></remarks>
+    /// Callers are looked up per symbol id (an overload lists its own), impact once per qualified name.</para></remarks>
     procedure Load(const pDb: string; pMaxPages: Integer);
     /// <summary>The kept page a type or unit name written on a page of unit pUnitQName names.</summary>
     /// <param name="pName">A qualified or short type / unit name.</param>
@@ -317,7 +317,6 @@ const
   SQL_DFM_ROOTS = 'SELECT DISTINCT lower(class_name) AS c FROM dfm_objects WHERE depth = 0 ORDER BY 1';
   PRIVATE_WORD = 'private';
   ANCHOR_PREFIX = 'm-';
-  CALLBACK_CONFIDENCE = 'callback';
   TABLE_SEPARATOR = ', ';
   HAS_SEPARATOR = #9;
   { the member kinds whose callers a page lists, and the routine kinds among them that also list impact }
@@ -553,7 +552,7 @@ type
   end;
 
   { the loader: one pass per table, everything joined in memory by id, emitted in text order }
-  TSiteLoader = class  // dl:ok high-response@0000 -- REVIEWED 2026-11-30 SITE2: one loader pass per index table; the S4 depth passes (facts, callers, wiring, has-a) are small methods over the same page maps
+  TSiteLoader = class  // dl:ok high-response@63fc -- REVIEWED 2026-11-30 SITE2: one loader pass per index table; the S4 depth passes (facts, callers, wiring, has-a) are small methods over the same page maps
   strict private
     FModel: TSiteModel;
     FQ: TFDQuery;
@@ -1012,11 +1011,39 @@ begin
   end;
 end;
 
-{ callers per listed routine / property (one find-callers lookup per member name), impact per routine with a caller
-  (one walk per qualified name) }
+{ the resolved callers of ONE target symbol, as ResolvedCallersForName lists them under that target: its call_edges /
+  member-access rows, then (a routine) the sites that reach it through the interface method it implements }
+function CallersOfId(const pStore: ISymbolStore; pId: Int64; pRoutine: Boolean): TArray<TSiteCaller>;
+begin
+  Result:= [];
+  for var RC in pStore.FindResolvedCallers(pId) do
+  begin
+    var C: TSiteCaller;
+    C.CallerQName:= RC.EnclosingQName;
+    C.FullPath:= if RC.FullPath <> '' then RC.FullPath else RC.Location;
+    C.Line:= RC.CallSiteLine;
+    C.Mode:= RC.Mode;
+    C.Via:= '';
+    Result:= Result + [C];
+  end;
+  if not pRoutine then
+    Exit;
+  for var Row in DispatchCallersOf(pStore, pId) do
+  begin
+    var C: TSiteCaller;
+    C.CallerQName:= Row.CallerQName;
+    C.FullPath:= if Row.FullPath <> '' then Row.FullPath else Row.FilePath;
+    C.Line:= Row.CallSiteLine;
+    C.Mode:= Row.Mode;
+    C.Via:= Row.Via;
+    Result:= Result + [C];
+  end;
+end;
+
+{ callers per listed routine / property (per symbol id, so each overload lists its own), impact per routine with a
+  caller (one walk per qualified name) }
 procedure TSiteLoader.ReadCallers;
 begin
-  var ByName:= TDictionary<string, TQueryCallerRows>.Create;
   var ByQName:= TDictionary<string, TArray<TSiteImpact>>.Create;
   try
     for var P in FModel.Pages do
@@ -1027,24 +1054,7 @@ begin
         if not MatchText(Ms[I].Kind, CALLER_KINDS) then
           Continue;
         Ms[I].HasCallers:= True;
-        var Rows: TQueryCallerRows;
-        if not ByName.TryGetValue(LowerCase(Ms[I].Name), Rows) then
-        begin
-          Rows:= ResolvedCallersForName(FStore, Ms[I].Name, True);
-          ByName.Add(LowerCase(Ms[I].Name), Rows);
-        end;
-        var Callers: TArray<TSiteCaller>:= [];
-        for var Row in Rows do
-          if (Row.Confidence <> CALLBACK_CONFIDENCE) and SameText(Row.TargetQName, Ms[I].QName) then
-          begin
-            var C: TSiteCaller;
-            C.CallerQName:= Row.CallerQName;
-            C.FullPath:= if Row.FullPath <> '' then Row.FullPath else Row.FilePath;
-            C.Line:= Row.CallSiteLine;
-            C.Mode:= Row.Mode;
-            C.Via:= Row.Via;
-            Callers:= Callers + [C];
-          end;
+        var Callers:= CallersOfId(FStore, Ms[I].Id, MatchText(Ms[I].Kind, ROUTINE_KINDS));
         Ms[I].Callers:= Callers;
         if (Length(Callers) = 0) or not MatchText(Ms[I].Kind, ROUTINE_KINDS) then
           Continue;
@@ -1070,7 +1080,6 @@ begin
     end;
   finally
     ByQName.Free;
-    ByName.Free;
   end;
 end;
 

@@ -5,14 +5,14 @@
   "owner": "ENGINE",
   "status": "shipped",
   "since": "1.60.0-alpha",
-  "summary": "Writes a static offline API reference site from the project index: hub with search, a page per unit and class / interface with DocInsight text, members, a chart",
-  "intro": "Read this when you want browsable API documentation of a Delphi project without a server. site reads the project index and writes plain HTML: a hub listing every unit with its classes and interfaces, with a search box, and one page per unit and per class / interface with its DocInsight text (summary, parameters, returns, exceptions, remarks), its members and one chart in the shared chart viewer. Chart nodes link to their pages; file:line links open the declaration in the IDE. The same index gives byte-identical files.",
+  "summary": "Offline API reference site from the index: hub + search, a page per unit / class: DocInsight, members, callers, impact, DFM wiring, tables; incremental",
+  "intro": "Read this when you want browsable API documentation of a Delphi project without a server. site writes plain HTML from the index: a hub with every unit, its classes and a search box, and a page per unit and class / interface with its DocInsight text, members and charts. Each routine lists its callers (as find-callers --resolved), impact (as impact), .dfm event and tables; a form lists its .dfm wiring, a class has a has-a chart. A re-run writes only changed files; the same index gives the same bytes.",
   "wikiPage": "site",
   "surfaces": [
     {
       "type": "cli",
       "verb": "site",
-      "usage": "drag-lint site (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N]",
+      "usage": "drag-lint site (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N] [--full]",
       "flags": [
         {
           "name": "--db",
@@ -29,10 +29,13 @@
         {
           "name": "--max-pages",
           "arg": "N"
+        },
+        {
+          "name": "--full"
         }
       ],
       "helpOrder": 127,
-      "help": ["  drag-lint site               (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N]", "                               Static API reference site of one project index (offline HTML files, no server):", "                               index.html = hub (unit / class tree + search over search-index.js); units\\<unit>.html and", "                               types\\<class>.html = one page per unit and per class / interface with its DocInsight text", "                               (summary, params, returns, exceptions, remarks, see also), its members and ONE chart (viewer v1:", "                               uses / used-by for a unit, ancestors / descendants for a type; a node links to its page, the", "                               centre opens the declaration via draglint://). Same index -> byte-identical files.", "                               --output must be new, empty or an earlier site (.drag-lint-site marker: its generated files are", "                               replaced, nothing else). --max-pages N caps the pages (unit order); a cut name is not linked.", "                               Needs Graphviz dot.exe (found as for ask). Read-only for the index.", "                               Exit 0 = written; 1 = index unreadable, dot missing or failed; 2 = usage (no --db / --project,", "                               no --output, bad --max-pages, no index, --output not empty, not a site); 3 = unknown flag."]
+      "help": ["  drag-lint site               (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N] [--full]", "                               Static API reference site of one project index (offline HTML files, no server):", "                               index.html = hub (unit / class tree + search over search-index.js); units\\<unit>.html and", "                               types\\<class>.html = one page per unit and per class / interface with its DocInsight text", "                               (summary, params, returns, exceptions, remarks, see also), its members and charts (viewer v1:", "                               uses / used-by for a unit, ancestors / descendants and has-a / held-by for a type; a node links to", "                               its page, the centre opens the declaration via draglint://). Per routine / property: callers", "                               (= find-callers --resolved rows), impact (= impact, depth 3), .dfm event, tables read / written;", "                               per form: its .dfm event wiring (= wiring). Same index -> byte-identical files.", "                               --output must be new, empty or an earlier site (.drag-lint-site marker): a re-run is incremental", "                               (changed files only, unchanged charts reused, gone pages removed; --full lays out every chart", "                               again). --max-pages N caps the pages (unit order); a cut name is not linked.", "                               Needs Graphviz dot.exe (found as for ask). Read-only for the index.", "                               Exit 0 = written; 1 = index unreadable, dot missing or failed; 2 = usage (no --db / --project,", "                               no --output, bad --max-pages, no index, --output not empty, not a site); 3 = unknown flag."]
     }
   ],
   "audience": "both",
@@ -48,6 +51,14 @@
     {
       "ask": "How do I try the site on a big project first, without writing every page?",
       "command": "drag-lint site --db <project.sqlite> --output <dir> --max-pages 200"
+    },
+    {
+      "ask": "Who calls this method, what does a change to it reach, and which tables does it touch, as a page?",
+      "command": "drag-lint site --db <project.sqlite> --output <dir>   (each routine block lists its callers, impact and tables)"
+    },
+    {
+      "ask": "How do I refresh the API site after an edit without rewriting every page?",
+      "command": "drag-lint index --project <App.dproj>, then drag-lint site --project <App.dproj> --output <same dir>   (only changed files are written)"
     }
   ],
   "access": "cli-only",

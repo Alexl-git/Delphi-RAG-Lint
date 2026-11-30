@@ -513,7 +513,7 @@ end;
 
 function TSiteRun.Stage(pIndex, pChart: Integer): string;
 begin
-  Result:= Format(STAGE_OPEN, [FHashes[pIndex][pChart]]) + FSvgs[pIndex][pChart] + STAGE_CLOSE + LF;
+  Result:= Format(STAGE_OPEN, [FHashes[pIndex][pChart]]) + FSvgs[pIndex][pChart] + STAGE_CLOSE + LF;  // dl:ok index-possibly-out-of-range@8002 -- REVIEWED 2026-11-30 SITE2: pIndex is a page index of FModel.Pages and LayOutCharts sizes FHashes / FSvgs to exactly those pages and charts before any page renders
 end;
 
 { the depth facts of one listed member: callers, impact, the .dfm event it handles, the tables it touches }
@@ -818,12 +818,12 @@ begin
   end;
   Result.Removed:= RemoveStalePages;
   var Json:= SearchIndexJson(FModel);
-  WriteText(TPath.Combine(FOpts.OutDir, INDEX_JSON), Json);  // dl:ok ignored-must-use-result@0000 -- REVIEWED 2026-11-30 SITE2: the top-level files are not counted; True only says the bytes changed
-  WriteText(TPath.Combine(FOpts.OutDir, INDEX_JS), 'window.DL_SITE_INDEX = ' + Json.TrimRight + ';' + LF);  // dl:ok ignored-must-use-result@0000 -- REVIEWED 2026-11-30 SITE2: as above
-  WriteText(TPath.Combine(FOpts.OutDir, CSS_FILE), VIEWER_CSS + SITE_CSS);  // dl:ok ignored-must-use-result@0000 -- REVIEWED 2026-11-30 SITE2: as above
-  WriteText(TPath.Combine(FOpts.OutDir, VIEWER_FILE), VIEWER_JS);  // dl:ok ignored-must-use-result@0000 -- REVIEWED 2026-11-30 SITE2: as above
-  WriteText(TPath.Combine(FOpts.OutDir, HUB_FILE), HubHtml(FModel, FOpts));  // dl:ok ignored-must-use-result@0000 -- REVIEWED 2026-11-30 SITE2: as above
-  WriteText(TPath.Combine(FOpts.OutDir, SITE_MARKER), MARKER_TEXT + LF);  // dl:ok ignored-must-use-result@0000 -- REVIEWED 2026-11-30 SITE2: as above
+  WriteText(TPath.Combine(FOpts.OutDir, INDEX_JSON), Json);
+  WriteText(TPath.Combine(FOpts.OutDir, INDEX_JS), 'window.DL_SITE_INDEX = ' + Json.TrimRight + ';' + LF);
+  WriteText(TPath.Combine(FOpts.OutDir, CSS_FILE), VIEWER_CSS + SITE_CSS);
+  WriteText(TPath.Combine(FOpts.OutDir, VIEWER_FILE), VIEWER_JS);
+  WriteText(TPath.Combine(FOpts.OutDir, HUB_FILE), HubHtml(FModel, FOpts));
+  WriteText(TPath.Combine(FOpts.OutDir, SITE_MARKER), MARKER_TEXT + LF);
 end;
 
 function GenerateSite(const pOptions: TSiteOptions): TSiteResult;
