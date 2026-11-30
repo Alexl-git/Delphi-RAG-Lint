@@ -14,8 +14,7 @@ unit DRagLint.FieldRepo.GridModel;
   * repository order = DL_GRID_COLUMNS.COLUMN_INDEX for a view the repository holds, else the rowid order of the
     table's DL_FIELDS_INFO rows; columns the target lacks are appended.
 
-  The connection functions are the FRAME commit-2 deliverable; the names, the records and the value encodings below
-  do not change. }
+  Tests: tests\fieldrepo\GridModelTests.dpr (runner tests\autotest\run_v160_FRAME_gridmodel.ps1). }
 
 interface
 
@@ -26,7 +25,7 @@ uses
 
 type
   /// <summary>Raised by the grid model: a repository below schema 6, a malformed EVENT_NAMES cell, an unknown
-  /// VIEW_CLASS or UNBOUND_KIND text, or a call of a function this build does not implement yet.</summary>
+  /// VIEW_CLASS or UNBOUND_KIND text, or an argument the contract refuses.</summary>
   EFrGridModelError = class(Exception);
 
   /// <summary>The grid view classes of the 1.60 slice (Q160-3 A). Banded and layout views arrive in 1.61.</summary>
@@ -63,7 +62,8 @@ type
     Width: Integer;
     /// <summary>EVENT_NAMES: the column's events in DFM order.</summary>
     Events: TArray<TFrColumnEvent>;
-    /// <summary>fukNone for a bound column, else the kind of the unbound entry the column shows.</summary>
+    /// <summary>fukNone for a bound column, else the kind of the unbound entry the column shows. Not a DL_GRID_COLUMNS
+    /// cell: LoadGridColumns reads it from the FIELD_KIND 10 row of (TableName, FieldName); SaveGridView ignores it.</summary>
     UnboundKind: TFrUnboundKind;
     /// <summary>True when the column shows an unbound entry.</summary>
     /// <returns>UnboundKind &lt;&gt; fukNone.</returns>
@@ -163,8 +163,38 @@ procedure SaveUnboundEntry(pConn: TFDConnection; const pEntry: TFrUnboundEntry);
 
 implementation
 
+uses
+  System.Variants,
+  System.StrUtils,
+  Data.DB,
+  DRagLint.FieldRepo.Schema;
+
 const
-  NOT_YET = '%s: not implemented in this build (1.60 FRAME scaffold; FRAME commit 2 delivers it)';
+  VIEW_CLASS_NAMES: array[TFrGridViewClass] of string = ('TcxGridDBTableView', 'TDBGrid');
+  UNBOUND_KIND_NAMES: array[TFrUnboundKind] of string = ('', 'graphic', 'text');
+  EVENT_SEP = '=';
+  GRID_COLUMNS_SQL = '"DL_GRID_COLUMNS"';
+  FIELDS_SQL = '"DL_FIELDS_INFO"';
+  { a FIELD_KIND 10 row of the column's table and field: the unbound entry it shows }
+  SELECT_COLUMNS = 'SELECT G."FORM_NAME", G."VIEW_NAME", G."COLUMN_NAME", G."TABLE_NAME", G."FIELD_NAME", G."COLUMN_INDEX", ' +
+    'G."PROPERTIES_CLASS_NAME", G."PROPERTIES", G."VIEW_CLASS", G."CAPTION", G."WIDTH", G."EVENT_NAMES", ' +
+    'F."FIELD_KIND" AS "ENTRY_KIND", F."UNBOUND_KIND" FROM ' + GRID_COLUMNS_SQL + ' G LEFT JOIN ' + FIELDS_SQL +
+    ' F ON F."TABLE_NAME" = G."TABLE_NAME" COLLATE NOCASE AND F."FIELD_NAME" = G."FIELD_NAME" COLLATE NOCASE ' +
+    'AND F."FIELD_KIND" = 10 WHERE G."FORM_NAME" = :FORM COLLATE NOCASE';
+  WHERE_VIEW = ' AND G."VIEW_NAME" = :VIEW COLLATE NOCASE';
+  ORDER_COLUMNS = ' ORDER BY G."VIEW_NAME", G."COLUMN_INDEX"';
+  DELETE_VIEW = 'DELETE FROM ' + GRID_COLUMNS_SQL + ' WHERE "FORM_NAME" = :FORM COLLATE NOCASE AND "VIEW_NAME" = :VIEW COLLATE NOCASE';  // dl:ok sql-injection-concat@a56a -- REVIEWED 2026-11-29 v160 FRAME: a constant made of constants; every value is a parameter
+  INSERT_COLUMN = 'INSERT INTO ' + GRID_COLUMNS_SQL + ' ("FORM_NAME", "VIEW_NAME", "COLUMN_NAME", "TABLE_NAME", "FIELD_NAME", ' +  // dl:ok sql-injection-concat@9787 -- REVIEWED 2026-11-29 v160 FRAME: a constant made of constants; every value is a parameter
+    '"COLUMN_INDEX", "PROPERTIES_CLASS_NAME", "PROPERTIES", "VIEW_CLASS", "CAPTION", "WIDTH", "EVENT_NAMES") VALUES (:FORM, ' +
+    ':VIEW, :COL, :TAB, :FLD, :IDX, :PCLASS, :PROPS, :VCLASS, :CAP, :WIDTH, :EVENTS)';
+  SELECT_ENTRIES = 'SELECT "TABLE_NAME", "FIELD_NAME", "UNBOUND_KIND", "DISPLAY_LABEL", "DISPLAY_WIDTH", "GRID_DISPLAYTEXT_BODY", ' +
+    '"GRID_DRAWCELL_BODY" FROM ' + FIELDS_SQL + ' WHERE "TABLE_NAME" = :TAB COLLATE NOCASE AND "FIELD_KIND" = 10 ORDER BY rowid';
+  SELECT_KIND = 'SELECT COALESCE("FIELD_KIND", 1) FROM ' + FIELDS_SQL + ' WHERE "TABLE_NAME" = :TAB COLLATE NOCASE AND "FIELD_NAME" = :FLD COLLATE NOCASE';  // dl:ok sql-injection-concat@eb97 -- REVIEWED 2026-11-29 v160 FRAME: a constant made of constants; every value is a parameter
+  UPDATE_ENTRY = 'UPDATE ' + FIELDS_SQL + ' SET "UNBOUND_KIND" = :KIND, "DISPLAY_LABEL" = :CAP, "DISPLAY_WIDTH" = :WIDTH, ' +
+    '"GRID_DISPLAYTEXT_BODY" = :TXT, "GRID_DRAWCELL_BODY" = :DRAW WHERE "TABLE_NAME" = :TAB COLLATE NOCASE AND ' +
+    '"FIELD_NAME" = :FLD COLLATE NOCASE';
+  INSERT_ENTRY = 'INSERT INTO ' + FIELDS_SQL + ' ("TABLE_NAME", "FIELD_NAME", "FIELD_KIND", "UNBOUND_KIND", "DISPLAY_LABEL", ' +  // dl:ok sql-injection-concat@5477 -- REVIEWED 2026-11-29 v160 FRAME: a constant made of constants; every value is a parameter
+    '"DISPLAY_WIDTH", "GRID_DISPLAYTEXT_BODY", "GRID_DRAWCELL_BODY") VALUES (:TAB, :FLD, :FKIND, :KIND, :CAP, :WIDTH, :TXT, :DRAW)';
 
 function TFrGridColumnInfo.IsUnbound: Boolean;
 begin
@@ -173,54 +203,238 @@ end;
 
 function FrViewClassName(pClass: TFrGridViewClass): string;
 begin
-  raise EFrGridModelError.CreateFmt(NOT_YET, ['FrViewClassName']);
+  Result := VIEW_CLASS_NAMES[pClass];
 end;
 
 function FrViewClassFromName(const pName: string; out pClass: TFrGridViewClass): Boolean;
+var
+  VClass: TFrGridViewClass;
 begin
   pClass := fgvCxGridDBTableView;
-  raise EFrGridModelError.CreateFmt(NOT_YET, ['FrViewClassFromName']);
+  for VClass := Low(TFrGridViewClass) to High(TFrGridViewClass) do
+    if SameText(pName, VIEW_CLASS_NAMES[VClass]) then
+    begin
+      pClass := VClass;
+      Exit(True);
+    end;
+  Result := False;
 end;
 
 function FrUnboundKindName(pKind: TFrUnboundKind): string;
 begin
-  raise EFrGridModelError.CreateFmt(NOT_YET, ['FrUnboundKindName']);
+  Result := UNBOUND_KIND_NAMES[pKind];
 end;
 
 function FrUnboundKindFromName(const pText: string): TFrUnboundKind;
 begin
-  raise EFrGridModelError.CreateFmt(NOT_YET, ['FrUnboundKindFromName']);
+  if (pText = '') or SameText(pText, UNBOUND_KIND_NAMES[fukGraphic]) then
+    Exit(fukGraphic);
+  if SameText(pText, UNBOUND_KIND_NAMES[fukText]) then
+    Exit(fukText);
+  raise EFrGridModelError.CreateFmt('unknown UNBOUND_KIND "%s" (graphic or text)', [pText]);
+end;
+
+function IsEventPart(const pText: string): Boolean;
+begin
+  Result := (pText <> '') and not pText.Contains(EVENT_SEP) and not pText.Contains(#13) and not pText.Contains(#10);
 end;
 
 function EncodeColumnEvents(const pEvents: TArray<TFrColumnEvent>): string;
+var
+  VEvent: TFrColumnEvent;
+  VLines: TArray<string>;
 begin
-  raise EFrGridModelError.CreateFmt(NOT_YET, ['EncodeColumnEvents']);
+  VLines := nil;
+  for VEvent in pEvents do
+  begin
+    if not (IsEventPart(VEvent.Event) and IsEventPart(VEvent.Handler)) then
+      raise EFrGridModelError.CreateFmt('column event "%s" = "%s": both must be non-empty, without "=" or a line break',
+        [VEvent.Event, VEvent.Handler]);
+    VLines := VLines + [VEvent.Event + EVENT_SEP + VEvent.Handler];
+  end;
+  Result := string.Join(sLineBreak, VLines);
 end;
 
 function DecodeColumnEvents(const pText: string): TArray<TFrColumnEvent>;
+var
+  VLine: string;
+  VParts: TArray<string>;
+  VEvent: TFrColumnEvent;
 begin
-  raise EFrGridModelError.CreateFmt(NOT_YET, ['DecodeColumnEvents']);
+  Result := nil;
+  for VLine in pText.Replace(#13, '').Split([#10]) do
+  begin
+    if Trim(VLine) = '' then
+      Continue;
+    VParts := VLine.Split([EVENT_SEP]);
+    if (Length(VParts) <> 2) or (VParts[0] = '') or (VParts[1] = '') then
+      raise EFrGridModelError.CreateFmt('malformed EVENT_NAMES line "%s" (Event=Handler)', [VLine]);
+    VEvent.Event := VParts[0];
+    VEvent.Handler := VParts[1];
+    Result := Result + [VEvent];
+  end;
+end;
+
+procedure RequireGridSchema(pConn: TFDConnection);
+var
+  VVersion: Integer;
+begin
+  VVersion := RepoSchemaVersion(pConn);
+  if VVersion < REPO_SCHEMA_VERSION_GRID then
+    raise EFrGridModelError.CreateFmt('the repository is schema %d: grid columns need schema %d; run repo migrate --apply',
+      [VVersion, REPO_SCHEMA_VERSION_GRID]);
+end;
+
+{ '' as NULL: a cell the DFM does not state stays NULL. }
+function TextOrNull(const pText: string): Variant;
+begin
+  if pText = '' then  // dl:ok ifthen-to-if-expression@ad50 -- REVIEWED 2026-11-29 v160 FRAME: a Variant ternary with Null does not compile (E2010 Variant vs string)
+    Result := Null
+  else
+    Result := pText;
+end;
+
+function IntOrNull(pValue: Integer): Variant;
+begin
+  if pValue = 0 then  // dl:ok ifthen-to-if-expression@83bc -- REVIEWED 2026-11-29 v160 FRAME: a Variant ternary with Null does not compile (E2010 Variant vs Integer)
+    Result := Null
+  else
+    Result := pValue;
+end;
+
+function ReadColumn(pQuery: TFDQuery): TFrGridColumnInfo;
+begin
+  Result := Default(TFrGridColumnInfo);
+  Result.Column.FormName := pQuery.FieldByName('FORM_NAME').AsString;
+  Result.Column.ViewName := pQuery.FieldByName('VIEW_NAME').AsString;
+  Result.Column.ColumnName := pQuery.FieldByName('COLUMN_NAME').AsString;
+  Result.Column.TableName := pQuery.FieldByName('TABLE_NAME').AsString;
+  Result.Column.FieldName := pQuery.FieldByName('FIELD_NAME').AsString;
+  Result.Column.ColumnIndex := pQuery.FieldByName('COLUMN_INDEX').AsInteger;
+  Result.Column.PropertiesClassName := pQuery.FieldByName(REPO_COL_PROPERTIES_CLASS_NAME).AsString;
+  Result.Column.Properties := pQuery.FieldByName(REPO_COL_PROPERTIES).AsString;
+  if not FrViewClassFromName(pQuery.FieldByName(REPO_COL_VIEW_CLASS).AsString, Result.ViewClass) and
+    not pQuery.FieldByName(REPO_COL_VIEW_CLASS).IsNull then
+    raise EFrGridModelError.CreateFmt('unknown VIEW_CLASS "%s" of %s.%s', [pQuery.FieldByName(REPO_COL_VIEW_CLASS).AsString,
+      Result.Column.ViewName, Result.Column.ColumnName]);
+  Result.Caption := pQuery.FieldByName(REPO_COL_CAPTION).AsString;
+  Result.Width := pQuery.FieldByName(REPO_COL_WIDTH).AsInteger;
+  Result.Events := DecodeColumnEvents(pQuery.FieldByName(REPO_COL_EVENT_NAMES).AsString);
+  Result.UnboundKind := if pQuery.FieldByName('ENTRY_KIND').IsNull then fukNone
+    else FrUnboundKindFromName(pQuery.FieldByName(REPO_COL_UNBOUND_KIND).AsString);
 end;
 
 function LoadGridColumns(pConn: TFDConnection; const pFormName, pViewName: string): TArray<TFrGridColumnInfo>;
+var
+  VQuery: TFDQuery;
 begin
-  raise EFrGridModelError.CreateFmt(NOT_YET, ['LoadGridColumns']);
+  RequireGridSchema(pConn);
+  Result := nil;
+  VQuery := TFDQuery.Create(nil);
+  try
+    VQuery.Connection := pConn;
+    VQuery.SQL.Text := SELECT_COLUMNS + (if pViewName = '' then '' else WHERE_VIEW) + ORDER_COLUMNS;
+    VQuery.ParamByName('FORM').AsString := pFormName;
+    if pViewName <> '' then
+      VQuery.ParamByName('VIEW').AsString := pViewName;
+    VQuery.Open;
+    while not VQuery.Eof do
+    begin
+      Result := Result + [ReadColumn(VQuery)];
+      VQuery.Next;
+    end;
+  finally
+    VQuery.Free;
+  end;
+end;
+
+procedure CheckViewColumns(const pFormName, pViewName: string; const pColumns: TArray<TFrGridColumnInfo>);
+var
+  VI, VJ: Integer;
+begin
+  for VI := 0 to High(pColumns) do
+  begin
+    if not (SameText(pColumns[VI].Column.FormName, pFormName) and SameText(pColumns[VI].Column.ViewName, pViewName)) then
+      raise EFrGridModelError.CreateFmt('column %s.%s.%s is not a column of %s.%s', [pColumns[VI].Column.FormName,
+        pColumns[VI].Column.ViewName, pColumns[VI].Column.ColumnName, pFormName, pViewName]);
+    for VJ := 0 to VI - 1 do
+      if SameText(pColumns[VI].Column.ColumnName, pColumns[VJ].Column.ColumnName) then
+        raise EFrGridModelError.CreateFmt('column %s twice in view %s.%s', [pColumns[VI].Column.ColumnName, pFormName,
+          pViewName]);
+  end;
 end;
 
 procedure SaveGridView(pConn: TFDConnection; const pFormName, pViewName: string;
   const pColumns: TArray<TFrGridColumnInfo>);
+var
+  VCol: TFrGridColumnInfo;
 begin
-  raise EFrGridModelError.CreateFmt(NOT_YET, ['SaveGridView']);
+  RequireGridSchema(pConn);
+  CheckViewColumns(pFormName, pViewName, pColumns);
+  pConn.ExecSQL(DELETE_VIEW, [pFormName, pViewName]);
+  for VCol in pColumns do
+    pConn.ExecSQL(INSERT_COLUMN, [pFormName, pViewName, VCol.Column.ColumnName, TextOrNull(VCol.Column.TableName),
+      TextOrNull(VCol.Column.FieldName), VCol.Column.ColumnIndex, TextOrNull(VCol.Column.PropertiesClassName),
+      TextOrNull(VCol.Column.Properties), FrViewClassName(VCol.ViewClass), TextOrNull(VCol.Caption), IntOrNull(VCol.Width),
+      TextOrNull(EncodeColumnEvents(VCol.Events))], [ftWideString, ftWideString, ftWideString, ftWideString, ftWideString,
+      ftInteger, ftWideString, ftWideMemo, ftWideString, ftWideString, ftInteger, ftWideMemo]);
 end;
 
 function LoadUnboundEntries(pConn: TFDConnection; const pTableName: string): TArray<TFrUnboundEntry>;
+var
+  VQuery: TFDQuery;
+  VEntry: TFrUnboundEntry;
 begin
-  raise EFrGridModelError.CreateFmt(NOT_YET, ['LoadUnboundEntries']);
+  RequireGridSchema(pConn);
+  Result := nil;
+  VQuery := TFDQuery.Create(nil);
+  try
+    VQuery.Connection := pConn;
+    VQuery.Open(SELECT_ENTRIES, [pTableName]);
+    { SELECT_ENTRIES column order }
+    var VTable: TField := VQuery.Fields[0];
+    var VName: TField := VQuery.Fields[1];
+    var VKind: TField := VQuery.Fields[2];
+    var VCaption: TField := VQuery.Fields[3];
+    var VWidth: TField := VQuery.Fields[4];
+    var VText: TField := VQuery.Fields[5];
+    var VDraw: TField := VQuery.Fields[6];
+    while not VQuery.Eof do
+    begin
+      VEntry.TableName := VTable.AsString;
+      VEntry.EntryName := VName.AsString;
+      VEntry.Kind := FrUnboundKindFromName(VKind.AsString);
+      VEntry.Caption := VCaption.AsString;
+      VEntry.Width := VWidth.AsInteger;
+      VEntry.DisplayTextBody := VText.AsString;
+      VEntry.DrawCellBody := VDraw.AsString;
+      Result := Result + [VEntry];
+      VQuery.Next;
+    end;
+  finally
+    VQuery.Free;
+  end;
 end;
 
 procedure SaveUnboundEntry(pConn: TFDConnection; const pEntry: TFrUnboundEntry);
+var
+  VKind: Variant;
 begin
-  raise EFrGridModelError.CreateFmt(NOT_YET, ['SaveUnboundEntry']);
+  RequireGridSchema(pConn);
+  if pEntry.Kind = fukNone then
+    raise EFrGridModelError.CreateFmt('unbound entry %s.%s has no kind (graphic or text)', [pEntry.TableName, pEntry.EntryName]);
+  VKind := pConn.ExecSQLScalar(SELECT_KIND, [pEntry.TableName, pEntry.EntryName]);
+  if VarIsNull(VKind) or VarIsEmpty(VKind) then
+    pConn.ExecSQL(INSERT_ENTRY, [pEntry.TableName, pEntry.EntryName, FrKindToCode(frkGraphical),
+      FrUnboundKindName(pEntry.Kind), TextOrNull(pEntry.Caption), pEntry.Width, TextOrNull(pEntry.DisplayTextBody),
+      TextOrNull(pEntry.DrawCellBody)], [ftWideString, ftWideString, ftInteger, ftWideString, ftWideString, ftInteger, ftWideMemo,
+      ftWideMemo])
+  else if not FrKindCodeKnown(VKind) or (FrKindFromCode(VKind) <> frkGraphical) then
+    raise EFrGridModelError.CreateFmt('%s.%s is a field of the table, not an unbound entry', [pEntry.TableName, pEntry.EntryName])
+  else
+    pConn.ExecSQL(UPDATE_ENTRY, [FrUnboundKindName(pEntry.Kind), TextOrNull(pEntry.Caption), pEntry.Width,
+      TextOrNull(pEntry.DisplayTextBody), TextOrNull(pEntry.DrawCellBody), pEntry.TableName, pEntry.EntryName], [ftWideString,
+      ftWideString, ftInteger, ftWideMemo, ftWideMemo, ftWideString, ftWideString]);
 end;
 
 end.

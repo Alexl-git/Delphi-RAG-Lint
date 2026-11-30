@@ -30,8 +30,9 @@ type
 /// <summary>Plans or applies the migration of a repository file to REPO_SCHEMA_VERSION.</summary>
 /// <param name="pFileName">Repository file.</param>
 /// <param name="pApply">False = dry run (the file is opened read-only and not a byte changes); True = write.</param>
-/// <returns>The result; Plan reads `v4 -> v5: add DL_FIELDS_INFO.NOTES, DERIVED_KIND, add DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME,
-/// PROPERTIES, ALIGNMENT -2 to NULL in N rows, user_version 5`; from schema 3 also `create DL_RELATIONS, DL_RELATION_COLUMNS,
+/// <returns>The result; Plan reads `v5 -> v6: add DL_FIELDS_INFO.UNBOUND_KIND, add DL_GRID_COLUMNS.VIEW_CLASS, CAPTION, WIDTH,
+/// EVENT_NAMES, ALIGNMENT -2 to NULL in N rows, user_version 6`; from schema 4 the two adds start with NOTES, DERIVED_KIND
+/// and PROPERTIES_CLASS_NAME, PROPERTIES; from schema 3 also `create DL_RELATIONS, DL_RELATION_COLUMNS,
 /// DL_FIELD_INPUTS`; from schema 2 also the event columns, `create DL_GRID_COLUMNS, ...` (a table the old schema lacks is
 /// created whole, never altered) and `move N Field events into columns`; from schema 1 also the schema-2 tables and
 /// columns and FIELD_KIND 2. One `add` per table that gets columns, in table order; `create` is left out when no table

@@ -186,7 +186,7 @@ var
   vPath: string;
   vColumn: TFrGridColumn;
 begin
-  Check('S1 REPO_SCHEMA_VERSION is 5', REPO_SCHEMA_VERSION = 5, IntToStr(REPO_SCHEMA_VERSION));
+  Check('S1 REPO_SCHEMA_VERSION is 6 (1.60 schema 6 follows 5)', REPO_SCHEMA_VERSION = 6, IntToStr(REPO_SCHEMA_VERSION));
   Check('S2 schema 5 has the tables of schema 4, no new table', TableNames(RepoTablesFor(5)) = TableNames(RepoTablesFor(4)),
     TableNames(RepoTablesFor(5)));
   Check('S3 DL_FIELDS_INFO 5 = 4 + NOTES, DERIVED_KIND (last, in this order)',
@@ -209,8 +209,8 @@ begin
   vPath := NewOldRepo(REPO_SCHEMA_VERSION);
   vConn := OpenRepository(vPath, False);
   try
-    Check('S9 a new repository is user_version 5, DL_META 5 and validates',
-      (RepoSchemaVersion(vConn) = 5) and (GetRepoMeta(vConn, 'schema_version') = '5'));
+    Check('S9 a new repository is user_version 6, DL_META 6 and validates',
+      (RepoSchemaVersion(vConn) = 6) and (GetRepoMeta(vConn, 'schema_version') = '6'));
     Check('S10 a row written without the new columns holds NULL in all four',
       (Cell(vConn, 'SELECT "NOTES" FROM "DL_FIELDS_INFO" WHERE "FIELD_NAME" = ''ID''') = '<NULL>') and
       (Cell(vConn, 'SELECT "DERIVED_KIND" FROM "DL_FIELDS_INFO" WHERE "FIELD_NAME" = ''ID''') = '<NULL>') and
@@ -219,7 +219,7 @@ begin
   finally
     vConn.Free;
   end;
-  Check('S11 RepoTablesFor(6) raises (control: the range ends at 5)', RaisedClass(procedure begin RepoTablesFor(6); end) = 'ERepoError');
+  Check('S11 RepoTablesFor(7) raises (control: the range ends at 6)', RaisedClass(procedure begin RepoTablesFor(7); end) = 'ERepoError');
   Check('S12 a schema-4 file still opens and validates as schema 4 (its tables lack the columns)',
     RaisedClass(procedure var vOld: TFDConnection; begin vOld := OpenRepository(NewOldRepo(4), True); vOld.Free; end) = '');
   Check('K1 derived kinds: direct, aggregate, unknown are known; '''' is "not derived", not a kind',
@@ -245,9 +245,9 @@ begin
   vPath := NewOldRepo(4);
   vHash := FileHash(vPath);
   vRes := MigrateRepository(vPath, False);
-  Check('M1 v4 -> v5 dry run plan: four columns in two tables, no CREATE', vRes.Plan =
-    'v4 -> v5: add DL_FIELDS_INFO.NOTES, DERIVED_KIND, add DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME, PROPERTIES, ' +
-    'ALIGNMENT -2 to NULL in 0 rows, user_version 5', vRes.Plan);
+  Check('M1 v4 -> v6 dry run plan: the schema-5 and schema-6 columns in two tables, no CREATE', vRes.Plan =
+    'v4 -> v6: add DL_FIELDS_INFO.NOTES, DERIVED_KIND, UNBOUND_KIND, add DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME, PROPERTIES, ' +
+    'VIEW_CLASS, CAPTION, WIDTH, EVENT_NAMES, ALIGNMENT -2 to NULL in 0 rows, user_version 6', vRes.Plan);
   Check('M2 the dry run changes no byte', vHash = FileHash(vPath));
   vRes := MigrateRepository(vPath, True);
   Check('M3 apply: migrated and a before-migrate backup written', vRes.Applied and TFile.Exists(vRes.BackupFile));
@@ -256,12 +256,12 @@ begin
     vText.StartsWith('#DLREPO 4' + CRLF) and vText.Contains('#end DL_GRID_COLUMNS 2' + CRLF), Copy(vText, 1, 20));
   vConn := nil;
   try
-    Check('M5 the migrated file opens and validates as schema 5',
+    Check('M5 the migrated file opens and validates as schema 6',
       RaisedClass(procedure begin vConn := OpenRepository(vPath, False); end) = '');
     if vConn <> nil then
     begin
-      Check('M6 user_version 5, DL_META schema_version 5, every row kept',
-        (RepoSchemaVersion(vConn) = 5) and (GetRepoMeta(vConn, 'schema_version') = '5') and
+      Check('M6 user_version 6, DL_META schema_version 6, every row kept',
+        (RepoSchemaVersion(vConn) = 6) and (GetRepoMeta(vConn, 'schema_version') = '6') and
         (RepoRowCount(vConn, 'DL_FIELDS_INFO') = 2) and (RepoRowCount(vConn, 'DL_GRID_COLUMNS') = 2));
       Check('M7 the old rows hold NULL in the four new columns, the old cells are unchanged',
         (Cell(vConn, 'SELECT COUNT(*) FROM "DL_FIELDS_INFO" WHERE "NOTES" IS NULL AND "DERIVED_KIND" IS NULL') = '2') and
@@ -276,22 +276,23 @@ begin
   end;
   Check('M9 a second migrate is already current', MigrateRepository(vPath, True).AlreadyCurrent);
   vRes := MigrateRepository(NewOldRepo(3), False);
-  Check('M10 v3 -> v5 plan: both adds, then the schema-4 tables',
-    vRes.Plan = 'v3 -> v5: add DL_FIELDS_INFO.NOTES, DERIVED_KIND, add DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME, PROPERTIES, ' +
-    'create DL_RELATIONS, DL_RELATION_COLUMNS, DL_FIELD_INPUTS, ALIGNMENT -2 to NULL in 0 rows, user_version 5', vRes.Plan);
+  Check('M10 v3 -> v6 plan: both adds, then the schema-4 tables',
+    vRes.Plan = 'v3 -> v6: add DL_FIELDS_INFO.NOTES, DERIVED_KIND, UNBOUND_KIND, add DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME, PROPERTIES, ' +
+    'VIEW_CLASS, CAPTION, WIDTH, EVENT_NAMES, create DL_RELATIONS, DL_RELATION_COLUMNS, DL_FIELD_INPUTS, ALIGNMENT -2 to NULL in 0 rows, ' +
+    'user_version 6', vRes.Plan);
   vRes := MigrateRepository(NewOldRepo(2), False);
-  Check('M11 v2 -> v5 plan: DL_GRID_COLUMNS is created whole, not altered',
-    vRes.Plan.Contains('GRID_DRAWCELL_BODY, NOTES, DERIVED_KIND, create DL_GRID_COLUMNS, DL_RELATIONS,') and
-    (not vRes.Plan.Contains('add DL_GRID_COLUMNS')) and vRes.Plan.EndsWith('user_version 5'), vRes.Plan);
+  Check('M11 v2 -> v6 plan: DL_GRID_COLUMNS is created whole, not altered',
+    vRes.Plan.Contains('GRID_DRAWCELL_BODY, NOTES, DERIVED_KIND, UNBOUND_KIND, create DL_GRID_COLUMNS, DL_RELATIONS,') and
+    (not vRes.Plan.Contains('add DL_GRID_COLUMNS')) and vRes.Plan.EndsWith('user_version 6'), vRes.Plan);
   for vFrom := 1 to 3 do
   begin
     vPath := NewOldRepo(vFrom);
     vRes := MigrateRepository(vPath, True);
     vConn := nil;
     try
-      Check(Format('M12.%d v%d -> v5 apply: opens as schema 5 with its 2 field rows', [vFrom, vFrom]), vRes.Applied and
+      Check(Format('M12.%d v%d -> v6 apply: opens as schema 6 with its 2 field rows', [vFrom, vFrom]), vRes.Applied and
         (RaisedClass(procedure begin vConn := OpenRepository(vPath, True); end) = '') and (vConn <> nil) and
-        (RepoSchemaVersion(vConn) = 5) and (RepoRowCount(vConn, 'DL_FIELDS_INFO') = 2), vRes.Plan);
+        (RepoSchemaVersion(vConn) = 6) and (RepoRowCount(vConn, 'DL_FIELDS_INFO') = 2), vRes.Plan);
     finally
       vConn.Free;
     end;
@@ -310,7 +311,7 @@ begin
   vOld := TStringList.Create;
   try
     BackupRepositoryToStrings(vConn, vLines);
-    Check('B1 a schema-5 backup starts with #DLREPO 5', vLines[0] = '#DLREPO 5', vLines[0]);
+    Check('B1 a schema-6 backup starts with #DLREPO 6', vLines[0] = '#DLREPO 6', vLines[0]);
     Check('B2 it names the four new cells on the TOTAL row and column, and none on the ID ones',
       vLines.Text.Contains('DERIVED_KIND=direct' + CRLF) and vLines.Text.Contains('PROPERTIES_CLASS_NAME=' + PROPS_CLASS + CRLF) and
       (Length(vLines.Text.Split([CRLF + 'NOTES:' + CRLF])) = 2) and (Length(vLines.Text.Split([CRLF + 'PROPERTIES:' + CRLF])) = 2) and
@@ -344,8 +345,8 @@ begin
     try
       RestoreRepository(vOther, vFile, False);
       BackupRepository(vOther, vFile2);
-      Check('B7 file round trip: backup, restore, backup gives the same bytes; the file says version 5',
-        (FileHash(vFile) = FileHash(vFile2)) and (BackupFileVersion(vFile) = 5), IntToStr(BackupFileVersion(vFile)));
+      Check('B7 file round trip: backup, restore, backup gives the same bytes; the file says version 6',
+        (FileHash(vFile) = FileHash(vFile2)) and (BackupFileVersion(vFile) = 6), IntToStr(BackupFileVersion(vFile)));
     finally
       vOther.Free;
     end;
@@ -363,13 +364,13 @@ begin
       RestoreRepositoryFromStrings(vOther, vOld, False);
       vAgain.Clear;
       BackupRepositoryToStrings(vOther, vAgain);
-      Check('B8 a #DLREPO 4 backup restores into schema 5: the same rows under #DLREPO 5, nothing added',
-        (vOld[0] = '#DLREPO 4') and (vAgain.Text = vOld.Text.Replace('#DLREPO 4', '#DLREPO 5').Replace('META_VALUE=4', 'META_VALUE=5')),
+      Check('B8 a #DLREPO 4 backup restores into schema 6: the same rows under #DLREPO 6, nothing added',
+        (vOld[0] = '#DLREPO 4') and (vAgain.Text = vOld.Text.Replace('#DLREPO 4', '#DLREPO 6').Replace('META_VALUE=4', 'META_VALUE=6')),
         vAgain.Text);
       Check('B9 and its rows are there: 2 fields, 2 grid columns, the new cells NULL',
         (RepoRowCount(vOther, 'DL_FIELDS_INFO') = 2) and (RepoRowCount(vOther, 'DL_GRID_COLUMNS') = 2) and
         (Cell(vOther, 'SELECT COUNT(*) FROM "DL_GRID_COLUMNS" WHERE "PROPERTIES" IS NULL') = '2') and
-        (GetRepoMeta(vOther, 'schema_version') = '5'));
+        (GetRepoMeta(vOther, 'schema_version') = '6'));
     finally
       vOther.Free;
     end;

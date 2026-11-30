@@ -19,14 +19,28 @@ const
   /// Version 2 (1.53) adds DL_FIELDS_INFO.CALC_BODY, DL_LAYOUT_EVENTS and DL_EXCEPTIONS; version 3 (1.54) the six event
   /// columns of DL_FIELDS_INFO and DL_GRID_COLUMNS; version 4 (1.55) DL_RELATIONS, DL_RELATION_COLUMNS and
   /// DL_FIELD_INPUTS (design 2026-11-26-cross-table-fields-design.md 2.2); version 5 (1.56) no table, four columns:
-  /// DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME / PROPERTIES and DL_FIELDS_INFO.NOTES / DERIVED_KIND.</summary>
-  REPO_SCHEMA_VERSION = 5;
+  /// DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME / PROPERTIES and DL_FIELDS_INFO.NOTES / DERIVED_KIND; version 6 (1.60) no table,
+  /// five columns: DL_GRID_COLUMNS.VIEW_CLASS / CAPTION / WIDTH / EVENT_NAMES and DL_FIELDS_INFO.UNBOUND_KIND.</summary>
+  REPO_SCHEMA_VERSION = 6;
   /// <summary>Oldest schema version OpenRepository still accepts (1 = the 1.52 five-table layout).</summary>
   REPO_SCHEMA_MIN_VERSION = 1;
   /// <summary>First schema version with the four schema-5 columns (DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME /
   /// PROPERTIES, DL_FIELDS_INFO.NOTES / DERIVED_KIND). A reader compares RepoSchemaVersion with it before it names one
   /// of them; the one source of the number for every FieldRepo unit.</summary>
   REPO_SCHEMA_VERSION_DERIVED = 5;
+  /// <summary>First schema version with the five schema-6 columns (1.60, DRagLint.FieldRepo.GridModel): a reader compares
+  /// RepoSchemaVersion with it before it names one of them.</summary>
+  REPO_SCHEMA_VERSION_GRID = 6;
+  /// <summary>DL_GRID_COLUMNS columns of schema 6: the class of the view (TcxGridDBTableView / TDBGrid), the column's
+  /// Caption, Width and its events as Event=Handler lines (format: DRagLint.FieldRepo.GridModel.EncodeColumnEvents).
+  /// NULL = not stated.</summary>
+  REPO_COL_VIEW_CLASS = 'VIEW_CLASS';
+  REPO_COL_CAPTION = 'CAPTION';
+  REPO_COL_WIDTH = 'WIDTH';
+  REPO_COL_EVENT_NAMES = 'EVENT_NAMES';
+  /// <summary>DL_FIELDS_INFO column of schema 6: the kind of an unbound column entry (a FIELD_KIND 10 row), 'graphic'
+  /// or 'text'; NULL reads as 'graphic'.</summary>
+  REPO_COL_UNBOUND_KIND = 'UNBOUND_KIND';
   /// <summary>Name of the layout event code table (schema 2): event code of non-DBTable layouts and of views (FIELD_NAME '').</summary>
   REPO_TABLE_LAYOUT_EVENTS = 'DL_LAYOUT_EVENTS';
   /// <summary>Name of the lint exception table (schema 2).</summary>
@@ -194,8 +208,10 @@ function RepoTables: TArray<TRepoTable>;  // dl:ok unused-public-symbol@15fa -- 
 /// DL_FIELDS_INFO.CALC_BODY appended as its last column, then DL_LAYOUT_EVENTS and DL_EXCEPTIONS; v3 = v2 with the six
 /// event columns appended to DL_FIELDS_INFO, then DL_GRID_COLUMNS; v4 = v3, then DL_RELATIONS, DL_RELATION_COLUMNS and
 /// DL_FIELD_INPUTS; v5 = the tables of v4 with NOTES and DERIVED_KIND appended to DL_FIELDS_INFO and
-/// PROPERTIES_CLASS_NAME and PROPERTIES appended to DL_GRID_COLUMNS. RepoTables is RepoTablesFor(REPO_SCHEMA_VERSION).</summary>
-/// <param name="pVersion">1, 2, 3, 4 or 5.</param>
+/// PROPERTIES_CLASS_NAME and PROPERTIES appended to DL_GRID_COLUMNS; v6 = the tables of v5 with UNBOUND_KIND appended to
+/// DL_FIELDS_INFO and VIEW_CLASS, CAPTION, WIDTH, EVENT_NAMES appended to DL_GRID_COLUMNS. RepoTables is
+/// RepoTablesFor(REPO_SCHEMA_VERSION).</summary>
+/// <param name="pVersion">1, 2, 3, 4, 5 or 6.</param>
 /// <returns>A fresh array of table descriptions.</returns>
 /// <exception cref="ERepoError">The version is outside REPO_SCHEMA_MIN_VERSION..REPO_SCHEMA_VERSION.</exception>
 function RepoTablesFor(pVersion: Integer): TArray<TRepoTable>;
@@ -426,6 +442,8 @@ const
   VERSION_CROSS_TABLE = 4;
   VERSION_EDITOR_NOTES = REPO_SCHEMA_VERSION_DERIVED; // grid column editor properties, NOTES, DERIVED_KIND
   DERIVED_KIND_LEN = 10;
+  UNBOUND_KIND_LEN = 10;
+  CAPTION_LEN = 255;
   { column widths of the schema-4 tables }
   TABLE_NAME_LEN = 68;
   IDENT_LEN = 63;
@@ -549,6 +567,8 @@ begin
       Txt('ONCHANGE_BODY'), Txt('GRID_DISPLAYTEXT_BODY'), Txt('GRID_DRAWCELL_BODY')];
   if pVersion >= VERSION_EDITOR_NOTES then
     Result.Columns := Result.Columns + [Txt(REPO_COL_NOTES), Str(REPO_COL_DERIVED_KIND, DERIVED_KIND_LEN)];
+  if pVersion >= REPO_SCHEMA_VERSION_GRID then
+    Result.Columns := Result.Columns + [Str(REPO_COL_UNBOUND_KIND, UNBOUND_KIND_LEN)];
 end;
 
 function GridColumnsTable(pVersion: Integer): TRepoTable;
@@ -562,6 +582,9 @@ begin
     Col('COLUMN_INDEX', rckInteger, 0, True, '', 0)]);
   if pVersion >= VERSION_EDITOR_NOTES then
     Result.Columns := Result.Columns + [Str(REPO_COL_PROPERTIES_CLASS_NAME, COMPONENT_NAME_LEN), Txt(REPO_COL_PROPERTIES)];
+  if pVersion >= REPO_SCHEMA_VERSION_GRID then
+    Result.Columns := Result.Columns + [Str(REPO_COL_VIEW_CLASS, COMPONENT_NAME_LEN), Str(REPO_COL_CAPTION, CAPTION_LEN),
+      Col(REPO_COL_WIDTH, rckInteger, 0, False, '', 0), Txt(REPO_COL_EVENT_NAMES)];
 end;
 
 function DomainsTable: TRepoTable;
