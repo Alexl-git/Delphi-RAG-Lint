@@ -32,7 +32,7 @@
         r := MaxItems;                 <- bare RHS read of MaxItems (POSITIVE)
       end;
 
-  ASSERTIONS (direct refs-table queries via python's sqlite3 module -- mirrors
+  ASSERTIONS (direct refs-table queries via the engine's sqlite3.dll -- mirrors
   the pattern already used in run_readonly_verbs.ps1 / run_helper_edges.ps1;
   this is the crispest, most load-bearing check since it verifies the exact
   DB row the parser is responsible for emitting, independent of any later
