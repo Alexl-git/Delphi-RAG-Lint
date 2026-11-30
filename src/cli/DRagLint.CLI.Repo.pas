@@ -84,8 +84,8 @@ uses
   DRagLint.CLI.RepoGridCopy, // dl:unit DRagLint.CLI.RepoGridCopy accepted -- repo_gridcopy_subs is the sub-verb list of that verb; the dispatcher routes exactly those names
   DRagLint.CLI.RepoGridRead, { v160 FRAME: read-grid (lane FR-READ) }  // dl:ok uses-global-census@95a0 -- REVIEWED v160 INT: the repo dispatcher needs only the verb entry point of this unit
   DRagLint.CLI.RepoGridWrite, { v160 FRAME: write-grid (lane FR-WRITE) }  // dl:ok uses-global-census@f4dd -- REVIEWED v160 INT: the repo dispatcher needs only the verb entry point of this unit
-  DRagLint.CLI.RepoCalcGen, { v161 FRAME2: gen-calc (lane FR2-CALC) }
-  DRagLint.CLI.RepoEventGen, { v161 FRAME2: gen-events (lane FR2-EVENTS) }
+  DRagLint.CLI.RepoCalcGen, { v161 FRAME2: gen-calc (lane FR2-CALC) }  // dl:ok uses-global-census@6447 -- REVIEWED 2026-11-30 v161 INT: the repo dispatcher needs only the verb entry point and sub-verb list of this unit
+  DRagLint.CLI.RepoEventGen, { v161 FRAME2: gen-events (lane FR2-EVENTS) }  // dl:ok uses-global-census@ded1 -- REVIEWED 2026-11-30 v161 INT: the repo dispatcher needs only the verb entry point and sub-verb list of this unit
   DRagLint.CLI.RepoFieldUsage { v156 FUSAGE } // dl:unit DRagLint.CLI.RepoFieldUsage accepted -- repo_fieldusage_subs is the sub-verb list of that verb; the dispatcher routes exactly those names
   ;
 

@@ -6714,7 +6714,7 @@ var
       Result:= Copy(Result, 2, Length(Result) - 2);
   end;
 
-  function NamesAnInterpreter(const A0, AProc: TTSNode): Boolean;  // dl:ok param-name-prefix@8fc3 -- REVIEWED 2026-11-21 SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  function NamesAnInterpreter(const A0, AProc: TTSNode): Boolean;
   const
     SHELLS: array[0..8] of string = (
       'cmd', 'cmd.exe', 'command.com', 'powershell', 'powershell.exe',

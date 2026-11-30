@@ -128,7 +128,7 @@ begin
     finally
       Fs.Free;
     end;
-  except
+  except  // dl:ok try-except-swallowed@66ef -- REVIEWED 2026-11-30 an unreadable file is not a TLB import; False keeps the rule running (REV-161 item 4)
     on EStreamError do Exit;   { locked / unreadable: not evidence of a TLB import }
     on EInOutError do Exit;
   end;

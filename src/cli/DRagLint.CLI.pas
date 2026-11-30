@@ -3160,7 +3160,7 @@ begin
         [FIndent, FLabel, Trunc(Elapsed) div SecsPerMin, Trunc(Elapsed) mod SecsPerMin, ProgressSuffix]));
       Flush(Output);
       CheckStall;
-    except  // dl:ok try-except-swallowed@3447 -- REVIEWED 2026-11-08: BeatFailed prints it; the beat must outlive its own failure
+    except
       on E: Exception do BeatFailed(E);
     end;
   end;

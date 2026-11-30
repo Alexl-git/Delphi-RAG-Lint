@@ -1586,7 +1586,7 @@ begin
     raise EOrmGenError.CreateFmt('Table <%s> has no field rows in the repository', [pTableName]);
 end;
 
-procedure TOrmGenerator.GenerateInterfaceFooter(InterfaceObject: TStringList);  // dl:ok param-name-prefix@a4a5 -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
+procedure TOrmGenerator.GenerateInterfaceFooter(InterfaceObject: TStringList);
 begin
   InterfaceObject.Add('end;'          );
   InterfaceObject.Add('  '            );
@@ -2254,7 +2254,7 @@ begin
   end; // try
 end; // procedure
 
-procedure TOrmGenerator.GenerateSection1(SectionCode: TStringList);  // dl:ok param-name-prefix@21de -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
+procedure TOrmGenerator.GenerateSection1(SectionCode: TStringList);
 var
   CurField: TOrmField;
 begin
@@ -2267,7 +2267,7 @@ begin
   end;
 end;
 
-procedure TOrmGenerator.GenerateSection10(SectionCode: TStringList);  // dl:ok param-name-prefix@5ffc -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
+procedure TOrmGenerator.GenerateSection10(SectionCode: TStringList);
 var
   CurField: TOrmField;
   S       : string;
@@ -2355,7 +2355,7 @@ begin
   end; // for
 end; // procedure
 
-procedure TOrmGenerator.GenerateSection11(SectionCode: TStringList);  // dl:ok param-name-prefix@3a2d -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
+procedure TOrmGenerator.GenerateSection11(SectionCode: TStringList);
 var
   CurField: TOrmField;
   S       : string;
@@ -2448,7 +2448,7 @@ begin
   end; // for
 end; // procedure
 
-procedure TOrmGenerator.GenerateSection14(SectionCode: TStringList);  // dl:ok param-name-prefix@3199 -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
+procedure TOrmGenerator.GenerateSection14(SectionCode: TStringList);
 var
   CurField: TOrmField;
 begin
@@ -2459,7 +2459,7 @@ begin
   end;
 end;
 
-procedure TOrmGenerator.GenerateSection15(SectionCode: TStringList);  // dl:ok param-name-prefix@7ad6 -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
+procedure TOrmGenerator.GenerateSection15(SectionCode: TStringList);
 var
   CurField: TOrmField;
 begin
@@ -2471,7 +2471,7 @@ begin
 end;
 
 
-procedure TOrmGenerator.GenerateCLSectionKEY(SectionCode: TStringList; const TableName0: string);  // dl:ok param-name-prefix@359f -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
+procedure TOrmGenerator.GenerateCLSectionKEY(SectionCode: TStringList; const TableName0: string);
 var
   I         : Integer;
   CurField  : TOrmField;
@@ -2567,7 +2567,7 @@ begin
   pCode.Add('  end;');
 end;
 
-procedure TOrmGenerator.GenerateCLSectionLOAD(SectionCode: TStringList; const TableName0: string);  // dl:ok param-name-prefix@ceb4 -- REVIEWED 2026-11-22 SLZ-S11: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
+procedure TOrmGenerator.GenerateCLSectionLOAD(SectionCode: TStringList; const TableName0: string);
 begin
   EmitClientKeyChecks(SectionCode, TableName0.Replace('$', '_'), 'Load', 'Obj.');
 end; // procedure
@@ -2582,7 +2582,7 @@ begin
   EmitClientKeyChecks(SectionCode, TableName0.Replace('$', '_'), 'Delete', 'A');
 end; // procedure
 
-procedure TOrmGenerator.GenerateCLSectionNEXTID(SectionCode: TStringList; const TableName0: string; HasGenerator: Boolean; const GenName: string);  // dl:ok param-name-prefix@918c -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
+procedure TOrmGenerator.GenerateCLSectionNEXTID(SectionCode: TStringList; const TableName0: string; HasGenerator: Boolean; const GenName: string);
 var
   TableId: string;
 begin
@@ -3459,7 +3459,7 @@ begin
   end; // try
 end; // procedure
 
-procedure TOrmGenerator.GenerateSection2I(SectionCode: TStringList);  // dl:ok param-name-prefix@7175 -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
+procedure TOrmGenerator.GenerateSection2I(SectionCode: TStringList);
 var
   CurField: TOrmField;
   RealType: string;
@@ -3490,7 +3490,7 @@ begin
   end; // for
 end; // procedure
 
-procedure TOrmGenerator.GenerateSection2P(SectionCode: TStringList);  // dl:ok param-name-prefix@fdf5 -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
+procedure TOrmGenerator.GenerateSection2P(SectionCode: TStringList);
 var
   CurField: TOrmField;
   RealType: string;
@@ -3519,7 +3519,7 @@ begin
   end; // for
 end; // procedure
 
-procedure TOrmGenerator.GenerateSection1A(SectionCode: TStringList);  // dl:ok param-name-prefix@c87b -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
+procedure TOrmGenerator.GenerateSection1A(SectionCode: TStringList);
 var
   CurField: TOrmField;
   RealType: string;
@@ -3576,7 +3576,7 @@ begin
   if pVarType.StartsWith('T', True) and not MatchText(pVarType, VALUE_T_TYPES) then
     Result:= '';
 end;
-procedure TOrmGenerator.GenerateSection3(SectionCode: TStringList);  // dl:ok param-name-prefix@66d2 -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
+procedure TOrmGenerator.GenerateSection3(SectionCode: TStringList);
 var
   CurField: TOrmField;
   Def: string;
@@ -3616,7 +3616,7 @@ begin
   end; // for
 end; // procedure
 
-procedure TOrmGenerator.GenerateSection4(SectionCode: TStringList);  // dl:ok param-name-prefix@c5ab -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
+procedure TOrmGenerator.GenerateSection4(SectionCode: TStringList);
 var
   CurField: TOrmField;
 begin
@@ -3655,7 +3655,7 @@ begin
   end;
 end;
 
-procedure TOrmGenerator.GenerateSection5(SectionCode: TStringList);  // dl:ok param-name-prefix@60ac -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
+procedure TOrmGenerator.GenerateSection5(SectionCode: TStringList);
 var
   CurField: TOrmField;
 begin
@@ -3670,7 +3670,7 @@ begin
       SectionCode.Add(Format('    f%s:= Value.%s;', [CurField.GetCurrentFieldName.PadRight(PAD_NAME), CurField.GetCurrentFieldName.PadRight(PAD_NAME)]));
 end;
 
-procedure TOrmGenerator.GenerateSection6(SectionCode: TStringList);  // dl:ok param-name-prefix@76a5 -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
+procedure TOrmGenerator.GenerateSection6(SectionCode: TStringList);
 var
   CurField: TOrmField;
   HasOwned: Boolean;
@@ -3692,7 +3692,7 @@ begin
     SectionCode.Add('      LDest.Modified:= True;');
 end;
 
-procedure TOrmGenerator.GenerateSection7(SectionCode: TStringList; const TableId: string);  // dl:ok param-name-prefix@17bc -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
+procedure TOrmGenerator.GenerateSection7(SectionCode: TStringList; const TableId: string);
 var
   CurField: TOrmField;
   RealType: string;
@@ -3714,7 +3714,7 @@ begin
   end; // for
 end; // procedure
 
-procedure TOrmGenerator.GenerateSection8A(SectionCode: TStringList; TableName0: string);  // dl:ok param-name-prefix@0817 -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
+procedure TOrmGenerator.GenerateSection8A(SectionCode: TStringList; TableName0: string);
 var
   CurField: TOrmField;
   I       : Integer;
@@ -3761,7 +3761,7 @@ begin
   end; // try
 end; // procedure
 
-procedure TOrmGenerator.GenerateSection8(SectionCode: TStringList; TableName0: string);  // dl:ok param-name-prefix@e179 -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
+procedure TOrmGenerator.GenerateSection8(SectionCode: TStringList; TableName0: string);
 var
   CurField: TOrmField;
   I       : Integer;
@@ -3820,7 +3820,7 @@ begin
   SectionCode.Add('      end;');
 end; // procedure
 
-procedure TOrmGenerator.GenerateSection9A(SectionCode: TStringList; const TableName0: string);  // dl:ok param-name-prefix@6d39 -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
+procedure TOrmGenerator.GenerateSection9A(SectionCode: TStringList; const TableName0: string);
 var
   CurField: TOrmField;
   I       : Integer;
@@ -3882,7 +3882,7 @@ begin
   end; // try
 end; // procedure
 
-procedure TOrmGenerator.GenerateSection9(SectionCode: TStringList; const TableName0: string);  // dl:ok param-name-prefix@86c5 -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
+procedure TOrmGenerator.GenerateSection9(SectionCode: TStringList; const TableName0: string);
 var
   CurField    : TOrmField;
   I           : Integer;

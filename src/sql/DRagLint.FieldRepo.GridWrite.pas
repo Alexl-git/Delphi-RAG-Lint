@@ -302,7 +302,6 @@ const
   UNIT_LAYOUT_VIEW = 'cxGridDBLayoutView';
   UNIT_LAYOUT_BOX = 'cxGridLayoutView';
   UNIT_LAYOUT_GROUP = 'dxLayoutContainer';
-  COLUMN_UNIT: array[TFrGridViewClass] of string = ('', '', UNIT_BANDED, UNIT_LAYOUT_VIEW);
   BAND_PREFIX = 'Band';
   PROP_BANDS = 'Bands';
   PROP_BAND_INDEX = 'Position.BandIndex';
@@ -1597,7 +1596,7 @@ begin
   Result.AddPair('new', TJSONBool.Create(pNew));
 end;
 
-function ContainerJson(const pContainer: TFrGridContainer): TJSONObject;
+function ContainerJson(const pContainer: TFrGridContainer): TJSONObject;  // dl:ok duplicate-code@5f49 -- REVIEWED 2026-11-30 v161 INT: write-grid plan JSON and read-grid JSON of a container are separate verb outputs (write adds 'new'); a shared helper would put System.JSON into GridModel's interface
 begin
   Result := TJSONObject.Create;
   Result.AddPair('name', pContainer.Name);
