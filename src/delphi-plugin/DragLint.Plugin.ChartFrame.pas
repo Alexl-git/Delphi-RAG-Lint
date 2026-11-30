@@ -30,7 +30,7 @@ unit DragLint.Plugin.ChartFrame;
 interface
 
 uses
-  DragLint.Plugin.ChartHost  // dl:ok uses-global-census -- the unit uses ChartHost's TYPES and routines (TChartHostPanel, TChartTabs, the codec), not its globals; the census counts globals only
+  DragLint.Plugin.ChartHost  // dl:ok uses-global-census@1206 -- the unit uses ChartHost's TYPES and routines (TChartHostPanel, TChartTabs, the codec), not its globals; the census counts globals only
   ;
 
 type
