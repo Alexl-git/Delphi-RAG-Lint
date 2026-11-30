@@ -77,6 +77,45 @@ while (-not (Test-Path -LiteralPath $stop) -and $i -lt 200000) {
   [IO.File]::WriteAllText($stop, 'stop')
   if (-not $churn.WaitForExit(30000)) { try { $churn.Kill() } catch { } }
   Check "R2 $Reads reads while sub-folders come and go: every one runs and follows the ancestor ($($bad.Count) bad)" ($bad.Count -eq 0) ($bad -join "`n")
+  # ---- R3: a stray project file in the system temp folder is never the project folder ----
+  # Layout: <tmpRoot>\stray.dproj, <tmpRoot>\w\forms\uForm.*, the module DFMs in <tmpRoot>\other (NOT beside the form).
+  $tmpRoot = Join-Path $work 'r3tmp'
+  [IO.Directory]::CreateDirectory((Join-Path $tmpRoot 'w\forms')) | Out-Null
+  [IO.Directory]::CreateDirectory((Join-Path $tmpRoot 'other')) | Out-Null
+  Get-ChildItem $fixSrc -File | ForEach-Object {
+    $dest = if ($_.BaseName -in @('uForm')) { 'w\forms' } else { 'other' }
+    [IO.File]::Copy($_.FullName, (Join-Path (Join-Path $tmpRoot $dest) $_.Name))
+  }
+  [IO.File]::WriteAllText((Join-Path $tmpRoot 'stray.dproj'), "<Project/>`r`n")
+  $x3 = Join-Path $work 'r3.dlrepo'
+  $null = & { $ErrorActionPreference = 'Continue'; & $Exe repo init --repo $x3 2>&1 }
+  $dfm3 = Join-Path $tmpRoot 'w\forms\uForm.dfm'
+  $r = Read-Dfm $x3 $dfm3
+  Check 'R3c control: stray .dproj two levels up in an ordinary folder: the module beside it IS found' ([regex]::IsMatch($r.Out, $ANCESTOR)) $r.Out
+  $oldTemp = $env:TEMP; $oldTmp = $env:TMP
+  try { $env:TEMP = $tmpRoot; $env:TMP = $tmpRoot; $r = Read-Dfm $x3 $dfm3 } finally { $env:TEMP = $oldTemp; $env:TMP = $oldTmp }
+  Check 'R3a the same tree with that folder as the system temp folder: the walk stays in the form folder (module not found)' (-not [regex]::IsMatch($r.Out, $ANCESTOR)) $r.Out
+  Check 'R3b ... and the read still runs' ($r.Code -eq 0) "exit=$($r.Code)"
+  # ---- R4: a junction loop ----
+  $r4 = Join-Path $work 'r4'
+  [IO.Directory]::CreateDirectory((Join-Path $r4 'forms')) | Out-Null
+  [IO.Directory]::CreateDirectory((Join-Path $r4 'mods')) | Out-Null
+  Get-ChildItem $fixSrc -File | ForEach-Object {
+    $dest = if ($_.BaseName -in @('uForm')) { 'forms' } else { 'mods' }
+    [IO.File]::Copy($_.FullName, (Join-Path (Join-Path $r4 $dest) $_.Name))
+  }
+  [IO.File]::WriteAllText((Join-Path $r4 'p.dproj'), "<Project/>`r`n")
+  $null = & cmd.exe /c ('mklink /J "' + (Join-Path $r4 'mods\loop') + '" "' + $r4 + '"') 2>&1
+  $x4 = Join-Path $work 'r4.dlrepo'
+  $null = & { $ErrorActionPreference = 'Continue'; & $Exe repo init --repo $x4 2>&1 }
+  $outF = Join-Path $work 'r4.out'
+  $proc = Start-Process -FilePath $Exe -ArgumentList @('repo', 'read-dfm', '--repo', $x4, '--dfm', (Join-Path $r4 'forms\uForm.dfm'), '--direction', 'dfm-to-repo') -PassThru -WindowStyle Hidden -RedirectStandardOutput $outF -RedirectStandardError ($outF + '.err')
+  $null = $proc.Handle
+  $done = $proc.WaitForExit(60000)
+  if (-not $done) { try { $proc.Kill() } catch { } }
+  $o4 = if (Test-Path -LiteralPath $outF) { [IO.File]::ReadAllText($outF) } else { '' }
+  Check 'R4a a junction loop in the project tree: the read completes within 60 s, exit 0' ($done -and ($proc.ExitCode -eq 0)) "done=$done"
+  Check 'R4b ... and the module DFM (one real copy, the loop is not walked) is found: ancestor followed' ([regex]::IsMatch($o4, $ANCESTOR)) $o4
 } finally {
   if ($churn -and -not $churn.HasExited) { try { $churn.Kill() } catch { } }
   try { [IO.Directory]::Delete($work, $true) } catch { }
