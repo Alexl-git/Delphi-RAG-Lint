@@ -920,8 +920,8 @@
     "version": "1.47.0-alpha"
   },
   "features/sbom.md": {
-    "hash": "0b261ade0e7bc1f3ac3c7f6b2d48e426d2162be0eea0ceebb4366c6a6121352e",
-    "version": "1.60.0-alpha"
+    "hash": "7082249ffc06a3649f38fd10cba89cfb562c57cb04544d8c5d23c3486c7ea487",
+    "version": "1.61.0-alpha"
   },
   "features/scan-todos-fixmes.md": {
     "hash": "72ba51fb049792b872c43e86f033fe61ec9568c5a7de5a614f659c04cb8a53fd",
