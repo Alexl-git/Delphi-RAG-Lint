@@ -31,6 +31,10 @@ public static class DlPyConvSqlite {
     try { if (sqlite3_exec(db, Z(sql), IntPtr.Zero, IntPtr.Zero, IntPtr.Zero) != 0) return -2; return sqlite3_changes(db); }
     finally { sqlite3_close(db); }
   }
+  // Persistent connection (a holder process keeps a write transaction open across sleeps).
+  public static long Open(string file) { IntPtr db; if (sqlite3_open(Z(file), out db) != 0) return 0; return db.ToInt64(); }
+  public static int ExecOn(long h, string sql) { return sqlite3_exec(new IntPtr(h), Z(sql), IntPtr.Zero, IntPtr.Zero, IntPtr.Zero); }
+  public static void Close(long h) { sqlite3_close(new IntPtr(h)); }
   // Row 0 = column names (as strings); then one object[] per row. Throws on failure.
   public static List<object[]> Query(string file, string sql) {
     IntPtr db; if (sqlite3_open(Z(file), out db) != 0) throw new Exception("sqlite open failed: " + file);
