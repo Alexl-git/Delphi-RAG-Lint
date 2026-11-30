@@ -1,7 +1,8 @@
 #Requires -Version 7.3
 <#
   run_v156_UIM.ps1 -- lane UI-M (1.56 USEDICON): field-usage query (DRagLint.FieldRepo.FieldUsage).
-  Builds and runs tests\fieldrepo\FieldUsageTests.dpr: unit tests over hand-built index tables (M*/K*) AND over a real\n  index of tests\fixtures\v156\UIM made by the engine (R*).
+  Builds and runs tests\fieldrepo\FieldUsageTests.dpr: unit tests over hand-built index tables (M*/K*) AND over a real
+  index of tests\fixtures\v156\UIM made by the engine (R*).
   A missing toolchain or exe is a FAIL, never a skip. Exit 0 only when SUMMARY reports fail=0.
   Parameters: -Repo <root> (default: two levels above this script); -OutDir <dir> build output (default: a temp dir);
               -SkipBuild  run the exe already in -OutDir

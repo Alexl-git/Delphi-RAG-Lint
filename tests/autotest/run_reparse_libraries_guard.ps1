@@ -29,6 +29,7 @@ $stubText = @'
 setlocal
 if "%1"=="resolve-dbs" ( echo ["C:\\x\\library-%3.sqlite"] & exit /b 0 )
 if "%1"=="sql" ( echo {"rows":[[7000]]} & exit /b 0 )
+if "%1"=="logtest" ( set LINE=T%2& call :log& exit /b 0 )
 set NAME=catchup
 echo %* | findstr /c:"--only Library" >nul && set NAME=library
 echo %* | findstr /c:"--only P1" >nul && set NAME=projects
@@ -36,7 +37,8 @@ set PLAT=
 echo %* | findstr /c:"win32" >nul && set PLAT=win32
 echo %* | findstr /c:"win64" >nul && set PLAT=win64
 if "%NAME%" NEQ "library" set PLAT=
->>"%STUB_CALLS%" echo START %NAME% %PLAT% %*
+set LINE=START %NAME% %PLAT% %*
+call :log
 echo   C:\a\One.pas -^> 14 symbols, 3 refs, 0 errors
 echo   C:\a\Two.dfm -^> 1 symbols, 0 refs, 0 errors
 ping -n 4 127.0.0.1 >nul
@@ -46,11 +48,29 @@ if "%STUB_SEARCH%"=="1" echo   stage: search -- still running, 1m00s elapsed, se
 if "%STUB_SEARCH%"=="1" ping -n 5 127.0.0.1 >nul
 ping -n 3 127.0.0.1 >nul
 echo === Library [X] -^> C:\x\l.sqlite : files=2 symbols=15 refs=3 walked=2 attempted=2 up-to-date=0 committed=2 [1.0s, 4 attempted/min] ===
->>"%STUB_CALLS%" echo END %NAME% %PLAT%
+set LINE=END %NAME% %PLAT%
+call :log
 if "%STUB_FAIL%"=="%PLAT%" if not "%PLAT%"=="" exit /b 7
+exit /b 0
+:log
+rem Parallel stubs append to one file; cmd >> seeks to the end at open, so two writers overwrite each other silently (no error to retry on).
+rem Serialise with an atomic mkdir lock (1.61 append race).
+:lock
+mkdir "%STUB_CALLS%.lock" 2>nul || ( ping -n 1 127.0.0.1 >nul & goto lock )
+>>"%STUB_CALLS%" echo %LINE%
+rmdir "%STUB_CALLS%.lock"
 exit /b 0
 '@
 [IO.File]::WriteAllText($stub, ($stubText -replace "`r?`n", "`r`n"), (New-Object Text.ASCIIEncoding))
+
+# Append race: 8 stubs logging at once must lose no line.
+$raceCalls = Join-Path $Scratch 'race-calls.txt'
+if (Test-Path $raceCalls) { [IO.File]::Delete($raceCalls) }
+$env:STUB_CALLS = $raceCalls
+$raceProcs = 1..8 | ForEach-Object { Start-Process cmd.exe -ArgumentList @('/c', "`"$stub`" logtest $_") -PassThru -WindowStyle Hidden }
+foreach ($rp in $raceProcs) { [void]$rp.Handle; $rp.WaitForExit() }
+$raceLines = if (Test-Path $raceCalls) { @([IO.File]::ReadAllLines($raceCalls) | Where-Object { $_ -match '^T\d$' }) } else { @() }
+Check 'E1 append race: 8 parallel stub logs, none lost' ($raceLines.Count -eq 8) "lines=$($raceLines.Count)"
 
 # Violations of the Q5 order in a START/END call list.
 function Get-OrderViolations([string[]]$Calls) {
@@ -87,7 +107,7 @@ function Invoke-Runner([string]$Tag, [string]$FailPlat = '', [string[]]$Extra = 
   $snaps = New-Object System.Collections.Generic.List[string]
   $sum = Join-Path $out 'SUMMARY.txt'
   $sw = [Diagnostics.Stopwatch]::StartNew()
-  while (-not $p.HasExited -and $sw.Elapsed.TotalSeconds -lt 120) {
+  while (-not $p.HasExited -and $sw.Elapsed.TotalSeconds -lt 300) {
     if (Test-Path $sum) {
       try {
         $first = [IO.File]::ReadAllLines($sum) | Select-Object -First 1

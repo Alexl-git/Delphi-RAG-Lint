@@ -15,9 +15,11 @@
   .dproj builds, which made M1 pass vacuously). Works under %TEMP%, from an engine COPY with its own manifest.
 #>
 [CmdletBinding()]
-param([string]$EngineDir = '')
+param([string]$EngineDir = '', [string]$Exe = '')
 # Defaults that need the script path are resolved HERE, not in param(): Windows PowerShell 5 run with
 # -File leaves $PSScriptRoot/$MyInvocation empty inside an advanced script's param block (Repo became C:\).
+# -Exe <drag-lint.exe> names the engine to copy (its folder supplies the companions); it wins over -EngineDir.
+if ($Exe) { if (-not (Test-Path -LiteralPath $Exe)) { Write-Host "FATAL: -Exe not found: $Exe" -ForegroundColor Red; exit 2 }; $EngineDir = Split-Path -Parent (Resolve-Path -LiteralPath $Exe).Path }
 if (-not $EngineDir) { $EngineDir = "$PSScriptRoot\..\..\src\cli\Win64\Debug" }
 $ErrorActionPreference = 'Stop'
 $script:Failed = $false; $script:Passed = 0; $script:FailCount = 0
@@ -40,7 +42,7 @@ foreach ($f in 'drag-lint.exe', 'tree-sitter.dll', 'tree-sitter-delphi13.dll', '
   if (Test-Path "$EngineDir\$f") { Copy-Item "$EngineDir\$f" "$eng\$f" }
 }
 Copy-Item (Join-Path $Repo 'rules') "$eng\rules" -Recurse
-$Exe = Join-Path $eng 'drag-lint.exe'
+$Exe = Join-Path $eng 'drag-lint.exe' # the COPY under test (the -Exe parameter named the source)
 function Run([string[]]$EngArgs) {
   Push-Location $work
   try { $o = ($null | & { $ErrorActionPreference = 'Continue'; $input | & $Exe @EngArgs 2>&1 | ForEach-Object { "$_" } } | Out-String) } finally { Pop-Location }
