@@ -5,7 +5,7 @@ category, and its default enabled/fixable status. Reach for it to see what a
 lint run can find, or to filter by category.
 
 The catalog currently holds 482 rules -- 386 enabled by default, 132 marked
-fixable -- across 18 categories. Of the 481, 369 are built-in and 112 are
+fixable -- across 18 categories. Of the 482, 370 are built-in and 112 are
 external `.scm` rule files.
 
 ## Running it from the CLI

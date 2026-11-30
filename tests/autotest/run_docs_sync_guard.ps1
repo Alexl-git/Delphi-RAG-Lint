@@ -1327,7 +1327,7 @@ Check 'check 9: --help flag set is populated' ($helpSet.Count -gt 100) `
 # the exemption is two-way asserted (still read, still undocumented) so it cannot rot into a suppression list.
 $RepoVerbFlagExempt = [ordered]@{
   'gen-orm'             = @('--client-dir', '--overwrite-edited', '--save-form', '--server-dir')   # update-orm / gen-dataservice only
-  'gen-dataservice'     = @('--code-dir', '--overwrite-edited')                                    # gen-orm / update-orm only
+  'gen-dataservice'     = @('--overwrite-edited')                                                  # update-orm only (--code-dir documented in 1.61: base-unit search folder)
   'upgrade-orm-headers' = @('--client-dir', '--db', '--library-db', '--overwrite-edited', '--save-form', '--server-dir')  # reads no index / regions
 }
 $repoSrcs = [ordered]@{}
