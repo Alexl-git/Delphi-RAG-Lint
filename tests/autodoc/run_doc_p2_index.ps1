@@ -15,7 +15,7 @@
   DoWork's reinserted row is guaranteed a NEW id strictly higher than the
   current max -- see anchor.pas's own header comment for the same rationale.
 
-  Via Python (stdlib sqlite3, C:\Python314\python, read-only `?mode=ro` open):
+  Via the engine's sqlite3.dll (tests\DlSqlite.ps1, read-only open):
     1. BEFORE edit: assert exactly one symbol_facts row for DoWork (Present),
        total symbol_facts rows == 2 (DoWork + AnchorFunc -- the DB's whole
        routine-with-a-body count), no orphans.
@@ -41,16 +41,9 @@ $ErrorActionPreference = 'Continue'
 function Check($n,$ok){ Write-Host ("[{0}] {1}" -f (@('FAIL','PASS')[[int]$ok]),$n) -ForegroundColor (@('Red','Green')[[int]$ok]); if(-not $ok){$script:Failed=$true} }
 $script:Failed = $false
 
-$py = 'C:\Python314\python.exe'
-# The historical default, else the first python on PATH (backlog #30: a fixed
-# C:\Python314 made this runner fail or skip on any other machine).
-if (-not (Test-Path $py)) { $pyCmd = Get-Command python -ErrorAction SilentlyContinue | Select-Object -First 1; if ($pyCmd) { $py = $pyCmd.Source } }
-if (-not (Test-Path $py)) {
-  Write-Host 'SKIP: run_doc_p2_index: no python found (C:\Python314, nor on PATH)' -ForegroundColor Yellow
-  exit 77
-}
 
 $exePath    = (Resolve-Path $Exe).Path
+. "$PSScriptRoot\..\DlSqlite.ps1"; Import-DlSqlite -Dll (Join-Path (Split-Path -Parent $exePath) 'sqlite3.dll')
 $fixtureDir = (Resolve-Path (Join-Path $PSScriptRoot 'fixtures\docp2index')).Path
 
 $scratch = Join-Path C:\TEMP "draglint_docp2index_$PID"
@@ -62,77 +55,30 @@ $db           = Join-Path $scratch 'docp2index.sqlite'
 Copy-Item (Join-Path $fixtureDir 'p2index.pas') $target       -Force
 Copy-Item (Join-Path $fixtureDir 'anchor.pas')  $anchorTarget -Force
 
-# Python query helper (stdlib sqlite3 only): two modes.
-#   query.py <db> <routineName>          -> SYMID=/PRESENT=/TOTAL=/ROUTINE_COUNT=/ORPHANS=
-#   query.py <db> --has-symid <id>       -> HAS_SYMID=0|1
+# Snapshot helper (read-only DlSqlite queries on $db): SYMID / PRESENT / TOTAL / ROUTINE_COUNT / ORPHANS.
 # PRESENT/HAS_SYMID mirror ISymbolStore.GetSymbolFacts' Present contract: a
 # symbol_facts row exists for that exact symbol_id (Task 2 writes an
 # EMPTY-but-Present row, so "row exists" IS "Present" here). ORPHANS counts
 # symbol_facts rows whose symbol_id no longer has a matching symbols row
 # (must be 0 always -- that is the ON DELETE CASCADE invalidation contract).
-$queryPy = @'
-import sqlite3, sys
-
-ROUTINE_KINDS = ("function", "procedure", "method", "constructor", "destructor")
-
-def main():
-    db = sys.argv[1]
-    con = sqlite3.connect("file:{}?mode=ro".format(db), uri=True)
-    cur = con.cursor()
-
-    if sys.argv[2] == "--has-symid":
-        symid = int(sys.argv[3])
-        n = cur.execute("SELECT COUNT(*) FROM symbol_facts WHERE symbol_id = ?", (symid,)).fetchone()[0]
-        print("HAS_SYMID={}".format(n))
-        return
-
-    name = sys.argv[2]
-    ph = ",".join("?" for _ in ROUTINE_KINDS)
-    row = cur.execute(
-        "SELECT id FROM symbols WHERE name = ? AND kind IN ({}) "
-        "AND impl_start_line IS NOT NULL AND impl_start_line > 0".format(ph),
-        (name,) + ROUTINE_KINDS).fetchone()
-    symid = row[0] if row else -1
-    print("SYMID={}".format(symid))
-
-    present = 0
-    if symid >= 0:
-        present = cur.execute("SELECT COUNT(*) FROM symbol_facts WHERE symbol_id = ?", (symid,)).fetchone()[0]
-    print("PRESENT={}".format(present))
-
-    total = cur.execute("SELECT COUNT(*) FROM symbol_facts").fetchone()[0]
-    print("TOTAL={}".format(total))
-
-    routine_count = cur.execute(
-        "SELECT COUNT(*) FROM symbols WHERE kind IN ({}) "
-        "AND impl_start_line IS NOT NULL AND impl_start_line > 0".format(ph),
-        ROUTINE_KINDS).fetchone()[0]
-    print("ROUTINE_COUNT={}".format(routine_count))
-
-    orphans = cur.execute(
-        "SELECT COUNT(*) FROM symbol_facts sf "
-        "LEFT JOIN symbols s ON s.id = sf.symbol_id "
-        "WHERE s.id IS NULL").fetchone()[0]
-    print("ORPHANS={}".format(orphans))
-
-main()
-'@
-$queryPyPath = Join-Path $scratch 'query.py'
-[System.IO.File]::WriteAllText($queryPyPath, $queryPy, [System.Text.Encoding]::ASCII)
-
 function Get-Snapshot([string]$name) {
-  $out = & { $ErrorActionPreference = 'Continue'; & $py $queryPyPath $db $name 2>$null }
-  $h = @{}
-  foreach ($ln in $out) {
-    $m = [regex]::Match($ln, '^(\w+)=(-?\d+)$')
-    if ($m.Success) { $h[$m.Groups[1].Value] = [int]$m.Groups[2].Value }
+  $isRoutine = "kind IN ('function','procedure','method','constructor','destructor') AND impl_start_line IS NOT NULL AND impl_start_line > 0"
+  $qn = $name -replace "'", "''"
+  $row = [DlSqlite]::Query($db, "SELECT id FROM symbols WHERE name = '$qn' AND $isRoutine")
+  $symid = -1
+  if ($row.Count -gt 0) { $symid = [int]$row[0][0] }
+  $present = 0
+  if ($symid -ge 0) { $present = [int][DlSqlite]::Scalar($db, "SELECT COUNT(*) FROM symbol_facts WHERE symbol_id = $symid") }
+  return @{
+    SYMID         = $symid
+    PRESENT       = $present
+    TOTAL         = [int][DlSqlite]::Scalar($db, 'SELECT COUNT(*) FROM symbol_facts')
+    ROUTINE_COUNT = [int][DlSqlite]::Scalar($db, "SELECT COUNT(*) FROM symbols WHERE $isRoutine")
+    ORPHANS       = [int][DlSqlite]::Scalar($db, 'SELECT COUNT(*) FROM symbol_facts sf LEFT JOIN symbols s ON s.id = sf.symbol_id WHERE s.id IS NULL')
   }
-  return $h
 }
 function Has-SymId([int]$symid) {
-  $out = & { $ErrorActionPreference = 'Continue'; & $py $queryPyPath $db '--has-symid' $symid 2>$null }
-  $m = [regex]::Match(($out -join "`n"), 'HAS_SYMID=(\d+)')
-  return ($m.Success -and [int]$m.Groups[1].Value -gt 0)
+  return ([int][DlSqlite]::Scalar($db, "SELECT COUNT(*) FROM symbol_facts WHERE symbol_id = $symid") -gt 0)
 }
 
 Push-Location C:\TEMP
