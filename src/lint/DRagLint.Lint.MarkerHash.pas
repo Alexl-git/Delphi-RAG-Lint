@@ -187,8 +187,11 @@ const
   MAX_ROUTINE_LINES = 20000;
   LAST_ASCII    = #127;
   { Smallest number of higher recorded values MarkerVerdict tries for a legacy
-    marker (v160 FP-NOISE); the span is max(metric, this). }
+    marker (v160 FP-NOISE); the span is max(this, metric div LEGACY_LOWER_SPAN_DIV)
+    (v161 NITS: it was max(metric, this), a ~0.5 % false-legacy rate at metric 311). }
   LEGACY_LOWER_MIN_SPAN = 8;
+  { A recount drop is proportional to the metric, and a short one: one eighth of it. }
+  LEGACY_LOWER_SPAN_DIV = 8;
 
 { The test hook's delta for ARuleId, or -1 when the hook does not name it. }
 function TestBump(const ARuleId: string): Integer;
@@ -480,13 +483,13 @@ end;
   try..finally no longer nests) read as stale -- YADF 1.59: 4 of 4 deep-nesting
   markers, bodies untouched since the stamp (git blame). A review that accepted the
   routine at the recorded value covers it at any smaller one; growth is not searched
-  and stays stale. The span is bounded so a chance collision stays near Span / 65536. }
+  and stays stale. The span is bounded (max(8, metric div 8)) so a chance collision stays near Span / 65536: 0.06 % at metric 311, was 0.5 %. }
 function LegacyRecordedHigher(const ALines: TArray<string>; const AHash: string;
   AStartLine, AMetric: Integer): Boolean;
 begin
   Result:= False;
   var Window: string:= TReviewMarkers.HashWindow(ALines, DocCommentMarkerLine(ALines, AStartLine) - 1);
-  for var Old: Integer:= AMetric + 1 to AMetric + Max(AMetric, LEGACY_LOWER_MIN_SPAN) do
+  for var Old: Integer:= AMetric + 1 to AMetric + Max(AMetric div LEGACY_LOWER_SPAN_DIV, LEGACY_LOWER_MIN_SPAN) do
     if AHash = MetricHash(Window, Old) then Exit(True);
 end;
 

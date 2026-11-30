@@ -103,10 +103,18 @@ try {
   $p = Get-Plan 'read-dfm' $gone $both
   $d = @(& $colRows $p | Where-Object { $_.op -eq 'delete' -and $_.target -match 'NOTE' })
   Check 'P1 read-dfm plans a delete for a cx column removed from the DFM' ($d.Count -ge 1) (($p.Changes | ForEach-Object { "$($_.op) $($_.target)" }) -join ' | ')
+  # v161 NITS: P1 / P2 / P4 were only ever asserted GREEN. Each gets its RED here: the same predicate on the
+  # input that does NOT trigger it must come out false (a predicate that is true everywhere, or a plan that is
+  # empty everywhere, passes P1 / P2 / P4 vacuously and fails these).
+  $p0 = Get-Plan 'read-dfm' $dfm $both
+  $d0 = @(& $colRows $p0 | Where-Object { $_.op -eq 'delete' -and $_.target -match 'NOTE' })
+  Check 'P1c RED: the P1 predicate is false for the UNedited DFM (no NOTE delete)' ($d0.Count -eq 0) (($d0 | ForEach-Object { $_.target }) -join ' | ')
   $moved = Edit-Dfm 'uMoved.dfm' { param($x) $x.Replace("DataBinding.FieldName = 'QTY'`r`n        PropertiesClassName", "DataBinding.FieldName = 'QTY2'`r`n        PropertiesClassName") }
   $p = Get-Plan 'read-dfm' $moved $both
   $u = @(& $colRows $p | Where-Object { $_.op -eq 'update' -and $_.new -eq 'QTY2' })
   Check 'P2 read-dfm plans an update for a changed binding' ($u.Count -ge 1) (($p.Changes | ForEach-Object { "$($_.op) $($_.target) '$($_.old)'->'$($_.new)'" }) -join ' | ')
+  $u0 = @(& $colRows $p0 | Where-Object { $_.op -eq 'update' -and $_.new -eq 'QTY2' })
+  Check 'P2c RED: the P2 predicate is false for the UNedited DFM (no QTY2 update)' ($u0.Count -eq 0) (($u0 | ForEach-Object { $_.target }) -join ' | ')
   # P3 on a repository only read-dfm stored: a column that loses its binding is cleared
   $dfmOnly = Join-Path $work 'fields4.dlrepo'
   $r = Invoke-Engine @('repo', 'init', '--repo', $dfmOnly)
@@ -119,6 +127,11 @@ try {
   $p = Get-Plan 'read-dfm' $unbound $both
   $k = @(& $colRows $p | Where-Object { $_.op -eq 'update' -and $_.target -match 'QTY' -and $_.new -eq '' -and $_.prop -match 'FIELD|TABLE' })
   Check 'P4 a read-grid-owned row keeps its cells when the column reads unbound' ($k.Count -eq 0) (($k | ForEach-Object { "$($_.prop) '$($_.old)'->''" }) -join ' | ')
+  # P4c RED: the P4 predicate is true on the repository read-grid does NOT own (fields4: read-dfm only), where P3
+  # shows the same unbound column IS cleared -- so "0 matches" in P4 is the keep rule, not an empty plan.
+  $p4 = Get-Plan 'read-dfm' $unbound $dfmOnly
+  $k4 = @(& $colRows $p4 | Where-Object { $_.op -eq 'update' -and $_.target -match 'QTY' -and $_.new -eq '' -and $_.prop -match 'FIELD|TABLE' })
+  Check 'P4c RED: the P4 predicate matches (>= 1) on a read-dfm-only repository' ($k4.Count -ge 1) (($p4.Changes | ForEach-Object { "$($_.op) $($_.target) [$($_.prop)] '$($_.old)'->'$($_.new)'" }) -join ' | ')
 } finally {
   if (Test-Path -LiteralPath $work) { [IO.Directory]::Delete($work, $true) }
 }

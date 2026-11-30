@@ -24,6 +24,10 @@
 ; character after the keyword: not a quote (end of literal), not '%' and not '<' (placeholders).
 ; a literal that names a keyword WITH a value ('Data Source=.\SQLEXPRESS', 'Server=prod01;...', a password value) still fires.
 ; Fixture: tests\autotest\run_v160_fp_orm3.ps1 shape 4.
+; TIGHTENED 2026-11-30 (v161 NITS) -- A DOUBLED-QUOTE VALUE IS A VALUE. Inside a Pascal literal a quoted
+; password is written 'Password=''hunter2''': the char after '=' is an escaped quote, which the class below
+; rejected as "end of literal", so the form was missed. The value may now open with '' followed by a value
+; character; a lone '' + end of literal ('Password=''' + X: the value is spliced) and a placeholder still do not fire.
 ((literalString) @warn
-  (#match? @warn "(?i)(password|pwd|user id|uid|data source|initial catalog|server)=\\s*[^\\s'%<]")
+  (#match? @warn "(?i)(password|pwd|user id|uid|data source|initial catalog|server)=\\s*([^\\s'%<]|''[^\\s'%<])")
   (#not-match? @warn "(?i)(password|pwd|uid|user id|data source|initial catalog|server)=\\s*\\.\\.\\."))
