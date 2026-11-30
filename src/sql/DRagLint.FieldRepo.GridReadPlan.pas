@@ -1,0 +1,535 @@
+unit DRagLint.FieldRepo.GridReadPlan;
+
+{ drag-lint 1.60 lane FR-READ -- the repository side of `repo read-grid` (PLAN-160 item 5; contract
+  C:\TEMP\claude\lanes\v160\CONTRACTS.md section 4): the change set that brings the columns a grid read found
+  (DRagLint.FieldRepo.GridRead) into DL_GRID_COLUMNS, and the unbound entries they show into DL_FIELDS_INFO
+  (FIELD_KIND 10, Q160-6 A), and the applier. Writes go through DRagLint.FieldRepo.GridModel (SaveGridView,
+  SaveUnboundEntry). Tests: tests\fieldrepo\GridReadTests.dpr. }
+
+interface
+
+uses
+  System.SysUtils,
+  FireDAC.Comp.Client,
+  DRagLint.FieldRepo.ChangeSet,
+  DRagLint.FieldRepo.GridRead;
+
+type
+  /// <summary>Which repository table a dataset of the form maps to (from the read-dfm resolver).</summary>
+  TFrDatasetTable = record
+    /// <summary>The dataset's component name in the DFM.</summary>
+    Dataset: string;
+    /// <summary>The repository TABLE_NAME; '' = unresolved.</summary>
+    TableName: string;
+  end;
+
+  /// <summary>What one change of a grid-read plan writes; parallel to the change set.</summary>
+  TFrGridReadItem = record
+    /// <summary>Index into Form.Views.</summary>
+    ViewIndex: Integer;
+    /// <summary>Index into that view's Columns; -1 for a delete (the column the DFM no longer has).</summary>
+    ColumnIndex: Integer;
+    /// <summary>COLUMN_NAME of the row the change writes.</summary>
+    ColumnName: string;
+    /// <summary>True for the insert of an unbound entry (DL_FIELDS_INFO); False for a DL_GRID_COLUMNS change.</summary>
+    IsEntry: Boolean;
+  end;
+
+  /// <summary>The plan of one grid read.</summary>
+  TFrGridReadPlan = record
+    /// <summary>The form as read, with TableName set on every view and column and the unbound kinds the repository
+    /// decides (a dataset without persistent fields).</summary>
+    Form: TFrGridReadForm;
+    /// <summary>Direction dfm-to-repo. Targets `DL_GRID_COLUMNS FORM|VIEW|COLUMN` (insert: Prop '', NewValue = the
+    /// cells; update: Prop = the cell name, one change per cell; delete: a stored column the view no longer has,
+    /// unchecked) and `DL_FIELDS_INFO TABLE|ENTRY` (insert of an unbound entry the table lacks).</summary>
+    ChangeSet: TFrChangeSet;
+    /// <summary>Parallel to ChangeSet.Changes.</summary>
+    Items: TArray<TFrGridReadItem>;
+    /// <summary>The read's warnings plus the plan's (an unbound column whose view has no table).</summary>
+    Warnings: TArray<string>;
+    /// <summary>16 hex digits naming the DFM bytes, the view filter and the changes; a --select file names it.</summary>
+    PlanId: string;
+  end;
+
+/// <summary>Plans a grid read against the repository.</summary>
+/// <param name="pConn">An open repository connection (read-only is enough).</param>
+/// <param name="pForm">What ReadGridForm found.</param>
+/// <param name="pTables">The table of each dataset; a view whose dataset is not listed has no table.</param>
+/// <returns>The plan. A view whose dataset has no persistent fields in the DFM gets its unbound columns from the
+/// repository: a field that is not a data field of the table, or that is an unbound entry of it, is unbound. Every
+/// insert and update is checked; a delete is unchecked; nothing is blocked.</returns>
+/// <exception cref="EFrGridModelError">The repository is below schema 6 (run repo migrate --apply).</exception>
+/// <remarks>Reads only. The cells compared: TABLE_NAME, FIELD_NAME, COLUMN_INDEX, PROPERTIES_CLASS_NAME, PROPERTIES,
+/// VIEW_CLASS, CAPTION, WIDTH, EVENT_NAMES. An existing unbound entry is never changed.</remarks>
+function PlanGridRead(pConn: TFDConnection; const pForm: TFrGridReadForm;
+  const pTables: TArray<TFrDatasetTable>): TFrGridReadPlan;
+
+/// <summary>The changes a plan applies without a --select file: checked and not blocked.</summary>
+/// <param name="pPlan">A plan of PlanGridRead.</param>
+/// <returns>The changes in id order.</returns>
+function GridReadDefaultChanges(const pPlan: TFrGridReadPlan): TArray<TFrChange>;
+
+/// <summary>Resolves a --select file against a plan.</summary>
+/// <param name="pPlan">A plan of PlanGridRead.</param>
+/// <param name="pLines">The file's lines: a `# plan ID` line, then one id per line or `all`.</param>
+/// <returns>The selected changes (SelectChanges).</returns>
+/// <exception cref="EFrChangeSetError">No `# plan ID` line, a plan id other than pPlan.PlanId, or what SelectChanges
+/// refuses.</exception>
+function SelectGridRead(const pPlan: TFrGridReadPlan; const pLines: TArray<string>): TArray<TFrChange>;
+
+/// <summary>Writes the chosen changes of a plan in one transaction.</summary>
+/// <param name="pConn">An open, writable repository connection with no transaction active.</param>
+/// <param name="pPlan">A plan of PlanGridRead made on the same repository state.</param>
+/// <param name="pChosen">Changes of pPlan (GridReadDefaultChanges or SelectGridRead).</param>
+/// <returns>The number of changes written.</returns>
+/// <exception cref="EFrGridModelError">What SaveGridView / SaveUnboundEntry refuse; nothing is written then.</exception>
+/// <remarks>Unbound entries are saved first, then every view a chosen change names: its stored columns with the
+/// chosen inserts added, the chosen cells copied and the chosen deletes removed, through SaveGridView.</remarks>
+function ApplyGridRead(pConn: TFDConnection; const pPlan: TFrGridReadPlan; const pChosen: TArray<TFrChange>): Integer;
+
+implementation
+
+uses
+  System.Math,
+  System.Hash,
+  System.Generics.Collections,
+  System.Generics.Defaults,
+  DRagLint.FieldRepo.GridModel,
+  DRagLint.FieldRepo.Kinds,
+  DRagLint.FieldRepo.Schema; // dl:unit DRagLint.FieldRepo.Schema accepted -- the DL_GRID_COLUMNS cell names and the schema-6 gate travel together
+
+const
+  REPO_TABLE_FIELDS = 'DL_FIELDS_INFO';
+  COL_TABLE = 'TABLE_NAME';
+  COL_FIELD = 'FIELD_NAME';
+  COL_INDEX = 'COLUMN_INDEX';
+  COL_FIELD_KIND = 'FIELD_KIND';
+  COL_DISPLAY_LABEL = 'DISPLAY_LABEL';
+  COL_DISPLAY_WIDTH = 'DISPLAY_WIDTH';
+  KEY_SEP = '|';
+  PLAN_ID_LENGTH = 16;
+  PLAN_MARK = '# plan ';
+  SQL_TABLE_FIELDS = 'SELECT "FIELD_NAME", COALESCE("FIELD_KIND", 1) FROM "DL_FIELDS_INFO" WHERE "TABLE_NAME" = :T ' +
+    'COLLATE NOCASE ORDER BY rowid';
+
+type
+  TCell = record
+    Name: string;
+    Value: string;
+  end;
+
+  TTableFields = record
+    Data: TArray<string>;    // FIELD_KIND other than 10
+    Entries: TArray<string>; // FIELD_KIND 10
+  end;
+
+function Cell(const pName, pValue: string): TCell;
+begin
+  Result.Name := pName;
+  Result.Value := pValue;
+end;
+
+function CellsOf(const pColumn: TFrGridColumnInfo): TArray<TCell>;
+begin
+  Result := [Cell(COL_TABLE, pColumn.Column.TableName), Cell(COL_FIELD, pColumn.Column.FieldName),
+    Cell(COL_INDEX, IntToStr(pColumn.Column.ColumnIndex)), Cell(REPO_COL_PROPERTIES_CLASS_NAME,
+    pColumn.Column.PropertiesClassName), Cell(REPO_COL_PROPERTIES, pColumn.Column.Properties),
+    Cell(REPO_COL_VIEW_CLASS, FrViewClassName(pColumn.ViewClass)), Cell(REPO_COL_CAPTION, pColumn.Caption),
+    Cell(REPO_COL_WIDTH, IntToStr(pColumn.Width)), Cell(REPO_COL_EVENT_NAMES, EncodeColumnEvents(pColumn.Events))];
+end;
+
+{ `NAME=value; ...` of the cells that are not empty (WIDTH 0 = not stated). }
+function CellsText(const pCells: TArray<TCell>): string;
+var
+  VCell: TCell;
+begin
+  Result := '';
+  for VCell in pCells do
+    if (VCell.Value <> '') and not ((VCell.Name = REPO_COL_WIDTH) and (VCell.Value = '0')) then
+      Result := Result + (if Result = '' then '' else '; ') + VCell.Name + '=' + VCell.Value;
+end;
+
+procedure CopyCell(const pFrom: TFrGridColumnInfo; var pTo: TFrGridColumnInfo; const pName: string);
+begin
+  if pName = COL_TABLE then pTo.Column.TableName := pFrom.Column.TableName
+  else if pName = COL_FIELD then pTo.Column.FieldName := pFrom.Column.FieldName
+  else if pName = COL_INDEX then pTo.Column.ColumnIndex := pFrom.Column.ColumnIndex
+  else if pName = REPO_COL_PROPERTIES_CLASS_NAME then pTo.Column.PropertiesClassName := pFrom.Column.PropertiesClassName
+  else if pName = REPO_COL_PROPERTIES then pTo.Column.Properties := pFrom.Column.Properties
+  else if pName = REPO_COL_VIEW_CLASS then pTo.ViewClass := pFrom.ViewClass
+  else if pName = REPO_COL_CAPTION then pTo.Caption := pFrom.Caption
+  else if pName = REPO_COL_WIDTH then pTo.Width := pFrom.Width
+  else if pName = REPO_COL_EVENT_NAMES then pTo.Events := pFrom.Events
+  else raise EFrGridModelError.Create('unknown DL_GRID_COLUMNS cell ' + pName);
+end;
+
+function HasName(const pNames: TArray<string>; const pName: string): Boolean;
+var
+  VName: string;
+begin
+  for VName in pNames do
+    if SameText(VName, pName) then
+      Exit(True);
+  Result := False;
+end;
+
+function TableFieldsOf(pConn: TFDConnection; const pTable: string): TTableFields;
+var
+  VQuery: TFDQuery;
+  VEntryCode: Integer;
+begin
+  Result := Default(TTableFields);
+  VQuery := TFDQuery.Create(nil);
+  try
+    VQuery.Connection := pConn;
+    VQuery.Open(SQL_TABLE_FIELDS, [pTable]);
+    VEntryCode := FrKindToCode(frkGraphical);
+    while not VQuery.Eof do
+    begin
+      if VQuery.Fields[1].AsInteger = VEntryCode then
+        Result.Entries := Result.Entries + [VQuery.Fields[0].AsString]
+      else
+        Result.Data := Result.Data + [VQuery.Fields[0].AsString];
+      VQuery.Next;
+    end;
+  finally
+    VQuery.Free;
+  end;
+end;
+
+function TableOfDataset(const pTables: TArray<TFrDatasetTable>; const pDataset: string): string;
+var
+  VPair: TFrDatasetTable;
+begin
+  if pDataset <> '' then
+    for VPair in pTables do
+      if SameText(VPair.Dataset, pDataset) then
+        Exit(VPair.TableName);
+  Result := '';
+end;
+
+{ The repository's word on bound / unbound; the DFM's word stands when the dataset has persistent fields. }
+procedure RefineColumn(const pView: TFrGridReadView; const pFields: TTableFields; var pColumn: TFrGridColumnInfo);
+var
+  VField: string;
+begin
+  pColumn.Column.TableName := pView.TableName;
+  VField := pColumn.Column.FieldName;
+  if pColumn.IsUnbound or (VField = '') then
+    Exit;
+  if HasName(pFields.Entries, VField) or ((pView.DatasetFields = nil) and (pFields.Data <> nil) and
+    not HasName(pFields.Data, VField)) then
+    pColumn.UnboundKind := if pColumn.ViewClass = fgvDBGrid then fukText else UnboundKindOfEvents(pColumn.Events);
+end;
+
+type
+  TPlanner = class
+  strict private
+    FConn: TFDConnection;
+    FPlan: TFrGridReadPlan;
+    FEntriesPlanned: TArray<string>;
+    procedure Add(pOp: TFrChangeOp; const pTarget, pProp, pOld, pNew: string; const pItem: TFrGridReadItem);
+    procedure PlanView(pView: Integer);
+    procedure PlanEntry(pView, pColumn: Integer; const pStored: TArray<TFrUnboundEntry>);
+    procedure Seal;
+  public
+    constructor Create(pConn: TFDConnection);
+    function Run(const pForm: TFrGridReadForm; const pTables: TArray<TFrDatasetTable>): TFrGridReadPlan;
+  end;
+
+constructor TPlanner.Create(pConn: TFDConnection);
+begin
+  inherited Create;
+  FConn := pConn;
+end;
+
+procedure TPlanner.Add(pOp: TFrChangeOp; const pTarget, pProp, pOld, pNew: string; const pItem: TFrGridReadItem);
+var
+  VChange: TFrChange;
+begin
+  VChange := Default(TFrChange);
+  VChange.Id := Length(FPlan.ChangeSet.Changes) + 1;
+  VChange.Op := pOp;
+  VChange.Target := pTarget;
+  VChange.Prop := pProp;
+  VChange.OldValue := pOld;
+  VChange.NewValue := pNew;
+  VChange.Checked := pOp <> fcoDelete;
+  FPlan.ChangeSet.Changes := FPlan.ChangeSet.Changes + [VChange];
+  FPlan.Items := FPlan.Items + [pItem];
+end;
+
+function MakeItem(pView, pColumn: Integer; const pName: string; pEntry: Boolean): TFrGridReadItem;
+begin
+  Result.ViewIndex := pView;
+  Result.ColumnIndex := pColumn;
+  Result.ColumnName := pName;
+  Result.IsEntry := pEntry;
+end;
+
+procedure TPlanner.PlanEntry(pView, pColumn: Integer; const pStored: TArray<TFrUnboundEntry>);
+var
+  VView: TFrGridReadView;
+  VCol: TFrGridColumnInfo;
+  VEntry: TFrUnboundEntry;
+  VKey: string;
+begin
+  VView := FPlan.Form.Views[pView];
+  VCol := VView.Columns[pColumn];
+  if VCol.Column.FieldName = '' then
+  begin
+    FPlan.Warnings := FPlan.Warnings + [Format('%s.%s: an unbound column without a FieldName: no unbound entry',
+      [VView.ViewName, VCol.Column.ColumnName])];
+    Exit;
+  end;
+  if VView.TableName = '' then
+  begin
+    FPlan.Warnings := FPlan.Warnings + [Format('%s.%s: unbound entry %s not stored: the view''s dataset has no ' +
+      'repository table', [VView.ViewName, VCol.Column.ColumnName, VCol.Column.FieldName])];
+    Exit;
+  end;
+  for VEntry in pStored do
+    if SameText(VEntry.EntryName, VCol.Column.FieldName) then
+      Exit;
+  VKey := UpperCase(VView.TableName + KEY_SEP + VCol.Column.FieldName);
+  if HasName(FEntriesPlanned, VKey) then
+    Exit;
+  FEntriesPlanned := FEntriesPlanned + [VKey];
+  Add(fcoInsert, REPO_TABLE_FIELDS + ' ' + VView.TableName + KEY_SEP + VCol.Column.FieldName, '', '',
+    CellsText([Cell(COL_FIELD_KIND, IntToStr(FrKindToCode(frkGraphical))), Cell(REPO_COL_UNBOUND_KIND,
+    FrUnboundKindName(VCol.UnboundKind)), Cell(COL_DISPLAY_LABEL, VCol.Caption), Cell(COL_DISPLAY_WIDTH,
+    IntToStr(VCol.Width))]), MakeItem(pView, pColumn, VCol.Column.ColumnName, True));
+end;
+
+procedure TPlanner.PlanView(pView: Integer);
+var
+  VView: TFrGridReadView;
+  VStored: TArray<TFrGridColumnInfo>;
+  VEntries: TArray<TFrUnboundEntry>;
+  VI, VJ, VFound: Integer;
+  VNew, VOld: TArray<TCell>;
+  VTarget: string;
+begin
+  VView := FPlan.Form.Views[pView];
+  VStored := LoadGridColumns(FConn, FPlan.Form.FormName, VView.ViewName);
+  VEntries := if VView.TableName = '' then nil else LoadUnboundEntries(FConn, VView.TableName);
+  for VI := 0 to High(VView.Columns) do
+  begin
+    if VView.Columns[VI].IsUnbound then
+      PlanEntry(pView, VI, VEntries);
+    VTarget := REPO_TABLE_GRID_COLUMNS + ' ' + FPlan.Form.FormName + KEY_SEP + VView.ViewName + KEY_SEP +
+      VView.Columns[VI].Column.ColumnName;
+    VNew := CellsOf(VView.Columns[VI]);
+    VFound := -1;
+    for VJ := 0 to High(VStored) do
+      if SameText(VStored[VJ].Column.ColumnName, VView.Columns[VI].Column.ColumnName) then
+        VFound := VJ;
+    if VFound < 0 then
+    begin
+      Add(fcoInsert, VTarget, '', '', CellsText(VNew), MakeItem(pView, VI, VView.Columns[VI].Column.ColumnName, False));
+      Continue;
+    end;
+    VOld := CellsOf(VStored[VFound]);
+    for VJ := 0 to Min(High(VNew), High(VOld)) do
+      if VNew[VJ].Value <> VOld[VJ].Value then
+        Add(fcoUpdate, VTarget, VNew[VJ].Name, VOld[VJ].Value, VNew[VJ].Value,
+          MakeItem(pView, VI, VView.Columns[VI].Column.ColumnName, False));
+  end;
+  for VJ := 0 to High(VStored) do
+  begin
+    VFound := -1;
+    for VI := 0 to High(VView.Columns) do
+      if SameText(VStored[VJ].Column.ColumnName, VView.Columns[VI].Column.ColumnName) then
+        VFound := VI;
+    if VFound < 0 then
+      Add(fcoDelete, REPO_TABLE_GRID_COLUMNS + ' ' + FPlan.Form.FormName + KEY_SEP + VView.ViewName + KEY_SEP +
+        VStored[VJ].Column.ColumnName, '', CellsText(CellsOf(VStored[VJ])), '',
+        MakeItem(pView, -1, VStored[VJ].Column.ColumnName, False));
+  end;
+end;
+
+procedure TPlanner.Seal;
+var
+  VText: string;
+begin
+  VText := FPlan.Form.DfmHash + #10 + FPlan.Form.ViewFilter + #10 + RenderChangeSetJson(FPlan.ChangeSet);
+  FPlan.PlanId := THashSHA2.GetHashString(VText).Substring(0, PLAN_ID_LENGTH);
+end;
+
+function TPlanner.Run(const pForm: TFrGridReadForm; const pTables: TArray<TFrDatasetTable>): TFrGridReadPlan;
+var
+  VI, VJ: Integer;
+  VFields: TTableFields;
+begin
+  FPlan := Default(TFrGridReadPlan);
+  FPlan.Form := pForm;
+  FPlan.ChangeSet.Direction := fdDfmToRepo;
+  FPlan.Warnings := pForm.Warnings;
+  for VI := 0 to High(FPlan.Form.Views) do
+  begin
+    FPlan.Form.Views[VI].TableName := TableOfDataset(pTables, FPlan.Form.Views[VI].Dataset);
+    VFields := if FPlan.Form.Views[VI].TableName = '' then Default(TTableFields)
+      else TableFieldsOf(FConn, FPlan.Form.Views[VI].TableName);
+    for VJ := 0 to High(FPlan.Form.Views[VI].Columns) do
+      RefineColumn(FPlan.Form.Views[VI], VFields, FPlan.Form.Views[VI].Columns[VJ]);
+  end;
+  for VI := 0 to High(FPlan.Form.Views) do
+    PlanView(VI);
+  Seal;
+  Result := FPlan;
+end;
+
+function PlanGridRead(pConn: TFDConnection; const pForm: TFrGridReadForm;
+  const pTables: TArray<TFrDatasetTable>): TFrGridReadPlan;
+var
+  VPlanner: TPlanner;
+  VVersion: Integer;
+begin
+  VVersion := RepoSchemaVersion(pConn);
+  if VVersion < REPO_SCHEMA_VERSION_GRID then
+    raise EFrGridModelError.CreateFmt('the repository is schema %d: repo read-grid needs schema %d; run repo migrate --apply',
+      [VVersion, REPO_SCHEMA_VERSION_GRID]);
+  VPlanner := TPlanner.Create(pConn);
+  try
+    Result := VPlanner.Run(pForm, pTables);
+  finally
+    VPlanner.Free;
+  end;
+end;
+
+function GridReadDefaultChanges(const pPlan: TFrGridReadPlan): TArray<TFrChange>;
+var
+  VChange: TFrChange;
+begin
+  Result := nil;
+  for VChange in pPlan.ChangeSet.Changes do
+    if VChange.Checked and (VChange.Blocked = '') then
+      Result := Result + [VChange];
+end;
+
+function SelectGridRead(const pPlan: TFrGridReadPlan; const pLines: TArray<string>): TArray<TFrChange>;
+var
+  VLine, VId: string;
+  VSeen: Boolean;
+begin
+  VSeen := False;
+  for VLine in pLines do
+    if Trim(VLine).StartsWith(PLAN_MARK, True) then
+    begin
+      VSeen := True;
+      VId := Trim(Trim(VLine).Substring(Length(PLAN_MARK)));
+      if not SameText(VId, pPlan.PlanId) then
+        raise EFrChangeSetError.Create('the selection is of plan ' + VId + ', this is plan ' + pPlan.PlanId +
+          ': make the selection from a new dry run. Nothing written');
+    end;
+  if not VSeen then
+    raise EFrChangeSetError.Create('the --select file has no line ' + QuotedStr(PLAN_MARK + '<id>') +
+      ': copy it from the dry run the ids are from. Nothing written');
+  Result := SelectChanges(pPlan.ChangeSet, pLines);
+end;
+
+function EntryOf(const pView: TFrGridReadView; const pColumn: TFrGridColumnInfo): TFrUnboundEntry;
+begin
+  Result := Default(TFrUnboundEntry);
+  Result.TableName := pView.TableName;
+  Result.EntryName := pColumn.Column.FieldName;
+  Result.Kind := pColumn.UnboundKind;
+  Result.Caption := pColumn.Caption;
+  Result.Width := pColumn.Width;
+end;
+
+{ The stored columns of one view with the chosen changes of that view applied. }
+function MergedView(pConn: TFDConnection; const pPlan: TFrGridReadPlan; pView: Integer;
+  const pChosen: TArray<TFrChange>): TArray<TFrGridColumnInfo>;
+var
+  VView: TFrGridReadView;
+  VChange: TFrChange;
+  VItem: TFrGridReadItem;
+  VList: TList<TFrGridColumnInfo>;
+  VI, VAt: Integer;
+  VCol: TFrGridColumnInfo;
+begin
+  VView := pPlan.Form.Views[pView];
+  VList := TList<TFrGridColumnInfo>.Create;
+  try
+    VList.AddRange(LoadGridColumns(pConn, pPlan.Form.FormName, VView.ViewName));
+    for VChange in pChosen do
+    begin
+      VItem := pPlan.Items[VChange.Id - 1];
+      if VItem.IsEntry or (VItem.ViewIndex <> pView) then
+        Continue;
+      VAt := -1;
+      for VI := 0 to VList.Count - 1 do
+        if SameText(VList[VI].Column.ColumnName, VItem.ColumnName) then
+          VAt := VI;
+      case VChange.Op of
+        fcoInsert:
+          if VAt < 0 then
+            VList.Add(VView.Columns[VItem.ColumnIndex]);
+        fcoUpdate:
+          if VAt >= 0 then
+          begin
+            VCol := VList[VAt];
+            CopyCell(VView.Columns[VItem.ColumnIndex], VCol, VChange.Prop);
+            VList[VAt] := VCol;
+          end;
+        fcoDelete:
+          if VAt >= 0 then
+            VList.Delete(VAt);
+      end;
+    end;
+    VList.Sort(TComparer<TFrGridColumnInfo>.Construct(
+      function(const pLeft, pRight: TFrGridColumnInfo): Integer
+      begin
+        Result := pLeft.Column.ColumnIndex - pRight.Column.ColumnIndex;
+      end));
+    Result := VList.ToArray;
+  finally
+    VList.Free;
+  end;
+end;
+
+function HasView(const pViews: TArray<Integer>; pView: Integer): Boolean;
+var
+  VView: Integer;
+begin
+  for VView in pViews do
+    if VView = pView then
+      Exit(True);
+  Result := False;
+end;
+
+function ApplyGridRead(pConn: TFDConnection; const pPlan: TFrGridReadPlan; const pChosen: TArray<TFrChange>): Integer;
+var
+  VChange: TFrChange;
+  VItem: TFrGridReadItem;
+  VViews: TArray<Integer>;
+  VView: Integer;
+begin
+  Result := 0;
+  if Length(pChosen) = 0 then
+    Exit;
+  VViews := nil;
+  pConn.StartTransaction;
+  try
+    for VChange in pChosen do
+    begin
+      VItem := pPlan.Items[VChange.Id - 1];
+      if VItem.IsEntry then
+        SaveUnboundEntry(pConn, EntryOf(pPlan.Form.Views[VItem.ViewIndex],
+          pPlan.Form.Views[VItem.ViewIndex].Columns[VItem.ColumnIndex]))
+      else if not HasView(VViews, VItem.ViewIndex) then
+        VViews := VViews + [VItem.ViewIndex];
+    end;
+    for VView in VViews do
+      SaveGridView(pConn, pPlan.Form.FormName, pPlan.Form.Views[VView].ViewName, MergedView(pConn, pPlan, VView, pChosen));
+    pConn.Commit;
+  except
+    pConn.Rollback;
+    raise;
+  end;
+  Result := Length(pChosen);
+end;
+
+end.

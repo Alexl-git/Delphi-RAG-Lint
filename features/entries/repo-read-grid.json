@@ -1,21 +1,73 @@
 {
   "id": "repo-read-grid",
-  "title": "repo read-grid: grid columns into the field repository (1.60 scaffold)",
+  "title": "Read grid columns into the field repository",
   "group": "maintenance",
   "owner": "ENGINE",
-  "status": "internal",
+  "status": "shipped",
   "since": "1.59.0-alpha",
-  "summary": "Scaffold of repo read-grid; prints not implemented in this build until lane FR-READ ships it",
-  "intro": "Not usable yet: the 1.60 scaffold of repo read-grid. Lane FR-READ replaces this entry when the sub-verb ships.",
-  "wikiPage": "field-repository-forms",
+  "summary": "Reads the columns of the TcxGridDBTableView and TDBGrid views of a form (caption, field, width, editor and its properties, event names, unbound columns) into the field repository as a change set; dry run by default",
+  "intro": "Read this when the grids of a form should be remembered by the field repository. `drag-lint repo read-grid --dfm <form.dfm> --repo <file>` reads every TcxGridDBTableView and TDBGrid of the form (or with --from just one) and prints the change set that stores their columns in DL_GRID_COLUMNS: caption, field, width, editor class and its Properties lines, the names of the column events. A column with no field, or with a field the dataset does not have, is an unbound column: it becomes a graphic (it has OnCustomDrawCell) or text entry of the table, reusable by every grid of that table. --apply or --select writes the changes after a backup of the repository; a --select file must hold the plan id of the dry run its ids are from.",
+  "wikiPage": "repo-read-grid",
   "surfaces": [
     {
       "type": "cli",
       "verb": "repo",
-      "sub": "read-grid"
+      "sub": "read-grid",
+      "usage": "drag-lint repo read-grid --dfm <file.dfm> [--unit <file.pas>] [--from <view>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]",
+      "flags": [
+        {
+          "name": "--dfm",
+          "arg": "<file.dfm>"
+        },
+        {
+          "name": "--unit",
+          "arg": "<file.pas>"
+        },
+        {
+          "name": "--from",
+          "arg": "<view>"
+        },
+        {
+          "name": "--repo",
+          "arg": "<file>"
+        },
+        {
+          "name": "--project",
+          "arg": "<project file>"
+        },
+        {
+          "name": "--apply"
+        },
+        {
+          "name": "--select",
+          "arg": "<id file>"
+        },
+        {
+          "name": "--dry-run"
+        },
+        {
+          "name": "--json"
+        }
+      ],
+      "helpOrder": 116,
+      "help": ["  drag-lint repo read-grid      --dfm <file.dfm> [--unit <file.pas>] [--from <view>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]   (reads the columns of every TcxGridDBTableView and TDBGrid of the form, or with --from ONE view or grid, into the field repository: DL_GRID_COLUMNS caption, field, width, editor class + Properties lines, event names; a column with no field or a field its dataset lacks becomes a graphic (OnCustomDrawCell) or text unbound entry of the table; banded / layout views are 1.61; a stored column the view lost is an unchecked delete; no --apply = dry run; the repository gets a backup before the first write; a --select file needs the # plan line of its dry run; needs repository schema 6 (repo migrate --apply); exit 1 form / view / write failure, 2 usage or bad --select file)"]
     }
   ],
   "audience": "both",
+  "questions": [
+    {
+      "ask": "How do I store the grid columns of my form in the field repository?",
+      "command": "drag-lint repo read-grid --dfm <form.dfm> --repo <file> --apply"
+    },
+    {
+      "ask": "How do I read just one grid view of a form?",
+      "command": "drag-lint repo read-grid --dfm <form.dfm> --from <view> --repo <file>"
+    },
+    {
+      "ask": "Where do my unbound (picture / computed text) grid columns go?",
+      "command": "drag-lint repo read-grid --dfm <form.dfm> --repo <file> --json"
+    }
+  ],
   "verified": {
     "date": "2026-11-29",
     "by": "alexanderl",

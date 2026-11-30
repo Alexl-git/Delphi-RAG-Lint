@@ -431,6 +431,7 @@
         <DCCReference Include="DRagLint.CLI.RepoGridCopy.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.GridModel.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.GridRead.pas"/>
+        <DCCReference Include="..\sql\DRagLint.FieldRepo.GridReadPlan.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.GridWrite.pas"/>
         <DCCReference Include="DRagLint.CLI.RepoGridRead.pas"/>
         <DCCReference Include="DRagLint.CLI.RepoGridWrite.pas"/>

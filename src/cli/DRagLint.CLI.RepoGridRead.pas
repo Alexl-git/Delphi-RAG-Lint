@@ -1,11 +1,12 @@
 unit DRagLint.CLI.RepoGridRead;
 
-{ drag-lint 1.60 -- `repo read-grid`: grid columns of a form into the field repository (PLAN-160 item 5; owner default
-  Q160-3 A: TcxGridDBTableView and TDBGrid, unbound columns included). Owned by lane FR-READ; lane FRAME wrote this
-  scaffold. DRagLint.CLI.Repo resolves the repository path and dispatches here in ONE line; the flags are read from
-  the command line (ParseArgs already accepts every flag of the contract: --dfm, --unit, --from, --select, --apply,
-  --dry-run, --json). Model: DRagLint.FieldRepo.GridModel; reader: DRagLint.FieldRepo.GridRead.
-  Contract: C:\TEMP\claude\lanes\v160\CONTRACTS.md section 4. }
+{ drag-lint 1.60 lane FR-READ -- `repo read-grid`: the columns of the TcxGridDBTableView and TDBGrid views of a form
+  into the field repository (PLAN-160 item 5; owner defaults Q160-3 A: Caption, FieldName, Width, editor class and its
+  Properties.* lines, event NAMES; Q160-6 A: an unbound column becomes a graphic / text entry of its table).
+  DRagLint.CLI.Repo resolves the repository path and dispatches here in ONE line; the flags are read from the command
+  line (ParseArgs accepts every flag of the contract). Reader: DRagLint.FieldRepo.GridRead; plan / apply:
+  DRagLint.FieldRepo.GridReadPlan; the dataset -> table resolver is read-dfm's (DRagLint.FieldRepo.DfmReadPlan).
+  Contract: C:\TEMP\claude\lanes\v160\CONTRACTS.md section 4. The DFM is only READ. }
 
 interface
 
@@ -23,31 +24,309 @@ function IsRepoGridReadSub(const pSub: string): Boolean;
 /// [--json]`.</summary>
 /// <param name="pSub">The sub-verb, for messages.</param>
 /// <param name="pPath">The repository file (already resolved from --repo / --project).</param>
-/// <param name="pJson">--json: one JSON object (CONTRACTS.md section 4) instead of text.</param>
-/// <returns>1 in this build: the scaffold writes `repo read-grid: not implemented in this build` to stderr and
-/// nothing to stdout.</returns>
-/// <remarks>Lane FR-READ replaces the body and this comment (exit codes 0 / 1 / 2 as repo copy-grid). Not
-/// thread-safe; reads ParamStr.</remarks>
+/// <param name="pJson">--json: ONE object on stdout (verb, mode, plan, form, dfm, views, changeSet, applied, written,
+/// backups, warnings; CONTRACTS.md section 4) instead of text.</param>
+/// <returns>0 = ok (a dry run and a read without changes included); 1 = a missing repository or DFM, a DFM that
+/// cannot be read, a --from view the form does not have or that is not a TcxGridDBTableView / TDBGrid, a repository
+/// below schema 6, a failed write; 2 = a usage error: no --dfm, a --select file that does not exist, has no
+/// `# plan ID` line, names another plan or an unknown / blocked id (nothing is written).</returns>
+/// <remarks>No --from = every TcxGridDBTableView and TDBGrid of the form. The default is a DRY RUN: the repository
+/// does not change. --apply writes every checked change, --select exactly the ids its file names; --dry-run wins
+/// over both. Before the first write the repository file is copied to `REPO.before-read-grid-yyyymmdd-hhnnss`.
+/// --unit is accepted and not read (a grid read needs only the DFM). Not thread-safe; reads ParamStr.</remarks>
 function RunRepoGridReadVerb(const pSub, pPath: string; pJson: Boolean): Integer;
 
 implementation
 
 uses
-  System.SysUtils;
+  System.SysUtils,
+  System.IOUtils,
+  System.JSON,
+  FireDAC.Comp.Client,
+  DRagLint.FieldRepo.Schema,
+  DRagLint.FieldRepo.ChangeSet,
+  DRagLint.FieldRepo.GridModel,
+  DRagLint.FieldRepo.GridRead,
+  DRagLint.FieldRepo.GridReadPlan,
+  DRagLint.FieldRepo.DfmReadPlan;
 
 const
   SUB_READ_GRID = 'read-grid';
-  EXIT_NOT_IMPLEMENTED = 1;
+  EXIT_OK = 0;
+  EXIT_FAIL = 1;
+  EXIT_USAGE = 2;
+  VERB_NAME = 'read-grid';
+  DRY_RUN_LINE = 'dry run: nothing written (add --apply, or --select <file> with the # plan line and the ids, to write)';
+  BACKUP_MARK = '.before-read-grid-';
+  BACKUP_STAMP = 'yyyymmdd-hhnnss';
+
+type
+  TRunOptions = record
+    DfmFile: string;
+    ViewName: string;
+    SelectFile: string;
+    Write: Boolean;
+    Json: Boolean;
+    function Mode: string;
+  end;
+
+function TRunOptions.Mode: string;
+begin
+  Result := if not Write then 'dry-run' else if SelectFile <> '' then 'select' else 'apply';
+end;
 
 function IsRepoGridReadSub(const pSub: string): Boolean;
 begin
   Result := SameText(pSub, SUB_READ_GRID);
 end;
 
-function RunRepoGridReadVerb(const pSub, pPath: string; pJson: Boolean): Integer;
+function CommandLineFlag(const pFlag: string): Boolean;
+var
+  VI: Integer;
 begin
-  Writeln(ErrOutput, 'repo ', pSub, ': not implemented in this build');
-  Result := EXIT_NOT_IMPLEMENTED;
+  Result := False;
+  for VI := 1 to ParamCount do
+    if SameText(ParamStr(VI), pFlag) then
+      Exit(True);
+end;
+
+function CommandLineValue(const pFlag: string): string;
+var
+  VI: Integer;
+begin
+  Result := '';
+  for VI := 1 to ParamCount - 1 do
+    if SameText(ParamStr(VI), pFlag) then
+      Exit(ParamStr(VI + 1));
+end;
+
+function ReadOptions(pJson: Boolean; out pError: string): TRunOptions;
+begin
+  pError := '';
+  Result := Default(TRunOptions);
+  Result.Json := pJson;
+  Result.DfmFile := CommandLineValue('--dfm');
+  Result.ViewName := CommandLineValue('--from');
+  Result.SelectFile := CommandLineValue('--select');
+  Result.Write := (CommandLineFlag('--apply') or (Result.SelectFile <> '')) and not CommandLineFlag('--dry-run');
+  if Result.DfmFile = '' then
+    pError := 'give the form: --dfm <file.dfm>'
+  else if (Result.SelectFile <> '') and not TFile.Exists(Result.SelectFile) then
+    pError := 'the --select file does not exist: ' + Result.SelectFile;
+end;
+
+{ read-dfm's resolver: which table each dataset of the form maps to. }
+function DatasetTables(pRepo: TFDConnection; const pDfmFile: string; var pWarnings: TArray<string>): TArray<TFrDatasetTable>;
+var
+  VPlan: TDfmrPlan;
+  VReport: TDfmrDatasetReport;
+  VPair: TFrDatasetTable;
+begin
+  Result := nil;
+  try
+    VPlan := PlanDfmRead(pRepo, [pDfmFile], '');
+  except
+    on E: Exception do
+    begin
+      pWarnings := pWarnings + ['the datasets'' tables were not resolved (' + E.Message + '): no unbound entry is stored'];
+      Exit;
+    end;
+  end;
+  for VReport in VPlan.Datasets do
+  begin
+    VPair.Dataset := VReport.Dataset;
+    VPair.TableName := VReport.TableName;
+    Result := Result + [VPair];
+  end;
+end;
+
+function ChosenChanges(const pPlan: TFrGridReadPlan; const pSelectFile: string): TArray<TFrChange>;
+begin
+  Result := if pSelectFile = '' then GridReadDefaultChanges(pPlan) else SelectGridRead(pPlan, TFile.ReadAllLines(pSelectFile));
+end;
+
+function BackupRepository(const pPath: string): string;
+var
+  VStamp: string;
+  VN: Integer;
+begin
+  VStamp := FormatDateTime(BACKUP_STAMP, Now);
+  Result := pPath + BACKUP_MARK + VStamp;
+  VN := 1;
+  while TFile.Exists(Result) do
+  begin
+    Inc(VN);
+    Result := pPath + BACKUP_MARK + VStamp + '-' + IntToStr(VN);
+  end;
+  TFile.Copy(pPath, Result);
+end;
+
+function ColumnJson(const pColumn: TFrGridColumnInfo): TJSONObject;
+var
+  VEvents: TJSONArray;
+  VEvent: TFrColumnEvent;
+begin
+  Result := TJSONObject.Create;
+  Result.AddPair('column', pColumn.Column.ColumnName);
+  Result.AddPair('index', TJSONNumber.Create(pColumn.Column.ColumnIndex));
+  Result.AddPair('field', pColumn.Column.FieldName);
+  Result.AddPair('caption', pColumn.Caption);
+  Result.AddPair('width', TJSONNumber.Create(pColumn.Width));
+  Result.AddPair('propertiesClass', pColumn.Column.PropertiesClassName);
+  Result.AddPair('properties', pColumn.Column.Properties);
+  VEvents := TJSONArray.Create;
+  Result.AddPair('events', VEvents);
+  for VEvent in pColumn.Events do
+    VEvents.AddElement(TJSONObject.Create.AddPair('event', VEvent.Event).AddPair('handler', VEvent.Handler));
+  Result.AddPair('unbound', FrUnboundKindName(pColumn.UnboundKind));
+end;
+
+function ViewsJson(const pForm: TFrGridReadForm): TJSONArray;
+var
+  VView: TFrGridReadView;
+  VItem: TJSONObject;
+  VColumns: TJSONArray;
+  VColumn: TFrGridColumnInfo;
+begin
+  Result := TJSONArray.Create;
+  for VView in pForm.Views do
+  begin
+    VItem := TJSONObject.Create;
+    Result.AddElement(VItem);
+    VItem.AddPair('view', VView.ViewName);
+    VItem.AddPair('class', FrViewClassName(VView.ViewClass));
+    VItem.AddPair('dataset', VView.Dataset);
+    VItem.AddPair('table', VView.TableName);
+    VColumns := TJSONArray.Create;
+    VItem.AddPair('columns', VColumns);
+    for VColumn in VView.Columns do
+      VColumns.AddElement(ColumnJson(VColumn));
+  end;
+end;
+
+procedure PrintJson(const pPlan: TFrGridReadPlan; const pOptions: TRunOptions; pApplied: Integer; const pBackup: string);
+var
+  VRoot: TJSONObject;
+  VBackups, VWarnings: TJSONArray;
+  VLine: string;
+begin
+  VRoot := TJSONObject.Create;
+  try
+    VRoot.AddPair('verb', VERB_NAME);
+    VRoot.AddPair('mode', pOptions.Mode);
+    VRoot.AddPair('plan', pPlan.PlanId);
+    VRoot.AddPair('form', pPlan.Form.FormName);
+    VRoot.AddPair('dfm', pPlan.Form.DfmFile);
+    VRoot.AddPair('views', ViewsJson(pPlan.Form));
+    VRoot.AddPair('changeSet', TJSONObject.ParseJSONValue(RenderChangeSetJson(pPlan.ChangeSet)));
+    VRoot.AddPair('applied', TJSONNumber.Create(pApplied));
+    VRoot.AddPair('written', TJSONBool.Create(pApplied > 0));
+    VBackups := TJSONArray.Create;
+    VRoot.AddPair('backups', VBackups);
+    if pBackup <> '' then
+      VBackups.Add(pBackup);
+    VWarnings := TJSONArray.Create;
+    VRoot.AddPair('warnings', VWarnings);
+    for VLine in pPlan.Warnings do
+      VWarnings.Add(VLine);
+    Writeln(VRoot.ToJSON);
+  finally
+    VRoot.Free;
+  end;
+end;
+
+procedure PrintText(const pPlan: TFrGridReadPlan; const pOptions: TRunOptions; pApplied: Integer; const pBackup: string);
+var
+  VView: TFrGridReadView;
+  VColumn: TFrGridColumnInfo;
+  VLine: string;
+begin
+  for VView in pPlan.Form.Views do
+  begin
+    Writeln(Format('view %s (%s) dataset %s -> %s: %d columns', [VView.ViewName, FrViewClassName(VView.ViewClass),
+      if VView.Dataset = '' then '(none)' else VView.Dataset, if VView.TableName = '' then '(no table)' else VView.TableName,
+      Length(VView.Columns)]));
+    for VColumn in VView.Columns do
+      Writeln(Format('  [%d] %s field %s%s', [VColumn.Column.ColumnIndex, VColumn.Column.ColumnName,
+        if VColumn.Column.FieldName = '' then '(none)' else VColumn.Column.FieldName,
+        if VColumn.IsUnbound then ' (unbound ' + FrUnboundKindName(VColumn.UnboundKind) + ')' else '']));
+  end;
+  Writeln('# plan ', pPlan.PlanId);
+  for VLine in RenderChangeSetText(pPlan.ChangeSet) do
+    Writeln(VLine);
+  for VLine in pPlan.Warnings do
+    Writeln('warning: ', VLine);
+  if not pOptions.Write then
+    Writeln(DRY_RUN_LINE)
+  else
+  begin
+    Writeln('applied: ', pApplied, ' changes');
+    if pBackup <> '' then
+      Writeln('backup ', pBackup);
+  end;
+end;
+
+function RunOptions(const pPath: string; const pOptions: TRunOptions): Integer;
+var
+  VRepo: TFDConnection;
+  VDfm, VBackup: string;
+  VForm: TFrGridReadForm;
+  VTables: TArray<TFrDatasetTable>;
+  VPlan: TFrGridReadPlan;
+  VChosen: TArray<TFrChange>;
+  VApplied: Integer;
+begin
+  if not TFile.Exists(pPath) then
+    raise EFrGridReadError.Create('the repository does not exist (run repo init first): ' + pPath);
+  VDfm := ExpandFileName(pOptions.DfmFile);
+  if not TFile.Exists(VDfm) then
+    raise EFrGridReadError.Create('the DFM does not exist: ' + VDfm);
+  VForm := ReadGridForm(TFile.ReadAllBytes(VDfm), VDfm, pOptions.ViewName);
+  VApplied := 0;
+  VBackup := '';
+  VRepo := OpenRepository(pPath, not pOptions.Write);
+  try
+    VTables := DatasetTables(VRepo, VDfm, VForm.Warnings);
+    VPlan := PlanGridRead(VRepo, VForm, VTables);
+    if pOptions.Write then
+    begin
+      VChosen := ChosenChanges(VPlan, pOptions.SelectFile);
+      if Length(VChosen) > 0 then
+      begin
+        VBackup := BackupRepository(pPath);
+        VApplied := ApplyGridRead(VRepo, VPlan, VChosen);
+      end;
+    end;
+  finally
+    VRepo.Free;
+  end;
+  if pOptions.Json then
+    PrintJson(VPlan, pOptions, VApplied, VBackup)
+  else
+    PrintText(VPlan, pOptions, VApplied, VBackup);
+  Result := EXIT_OK;
+end;
+
+function RunRepoGridReadVerb(const pSub, pPath: string; pJson: Boolean): Integer;
+var
+  VOptions: TRunOptions;
+  VError: string;
+begin
+  VOptions := ReadOptions(pJson, VError);
+  if VError <> '' then
+  begin
+    Writeln(ErrOutput, 'repo ', pSub, ': ', VError);
+    Exit(EXIT_USAGE);
+  end;
+  try
+    Result := RunOptions(pPath, VOptions);
+  except
+    on E: Exception do
+    begin
+      Writeln(ErrOutput, 'repo ', pSub, ': ', E.Message);
+      Result := if E is EFrChangeSetError then EXIT_USAGE else EXIT_FAIL;
+    end;
+  end;
 end;
 
 end.
