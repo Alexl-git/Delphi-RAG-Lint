@@ -34,4 +34,16 @@ function shouldAutoSwap(s) {
   return s.idleMs >= idleMinutesOf(s.idleMinutes) * 60 * 1000;
 }
 
-module.exports = { shouldAutoSwap, idleMinutesOf };
+/**
+ * v160 LSPVSC (RC2 nit): the stamp a stale notice / auto swap was last attempted for.
+ * Advanced only when the swap succeeded, so a failed automatic swap is retried on the next tick.
+ * @param {string} prev current last-notified stamp
+ * @param {string} now the deployed build's stamp the swap was attempted for
+ * @param {*} ok truthy when the engine copy was refreshed or already current
+ * @returns {string} the new last-notified stamp
+ */
+function nextNotified(prev, now, ok) {
+  return ok ? now : prev;
+}
+
+module.exports = { shouldAutoSwap, idleMinutesOf, nextNotified };
