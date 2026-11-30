@@ -154,6 +154,8 @@ contains
   DRagLint.FieldRepo.DfmReadSelection in '..\sql\DRagLint.FieldRepo.DfmReadSelection.pas',
   DragLint.Plugin.FieldSelectModel in 'DragLint.Plugin.FieldSelectModel.pas',
   DragLint.Plugin.GridRepoModel in 'DragLint.Plugin.GridRepoModel.pas',
+  DragLint.Plugin.FormApply in 'DragLint.Plugin.FormApply.pas',
+  DragLint.Plugin.FormApplyOta in 'DragLint.Plugin.FormApplyOta.pas',
   DragLint.Plugin.FieldSelectDialog in 'DragLint.Plugin.FieldSelectDialog.pas',
   DragLint.Plugin.Cmd.FindUsagesScope in 'DragLint.Plugin.Cmd.FindUsagesScope.pas',
   DragLint.Plugin.Cmd.ExtractConst in 'DragLint.Plugin.Cmd.ExtractConst.pas',

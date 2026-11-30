@@ -74,7 +74,7 @@ begin
     for lCmd in lTable do
       if lCmd.OwnerLane = 'TTIDE' then lMine:= lMine + [lCmd];
     { 1.56 FRAME-2: + field-repository-10-grid-copy (Copy Grid Columns..., visible) -> ten rows }
-    Check(Length(lMine) = 13, 'thirteen rows (six TTIDE, three TT-DIALOG, one 1.56 grid-copy, three 1.60 grid rows), got ' + IntToStr(Length(lMine)));
+    Check(Length(lMine) = 15, 'fifteen rows (six TTIDE, three TT-DIALOG, one 1.56 grid-copy, three 1.60 grid rows, two 1.61 gen rows), got ' + IntToStr(Length(lMine)));
     for lCmd in lMine do Check(lCmd.ParentPath = 'Field Repository', lCmd.Id + ' parent path');
     lRoot:= Fixture;
     try
