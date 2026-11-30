@@ -829,6 +829,14 @@ begin
         if not Owned then Continue;
       end;
       Edit.FilePath:= AStore.GetFilePath(Ref.FileId);
+      { 1.61 EXT item 11: an implied for-in member is spanned on the iterable -- no token of the
+        name to edit there (RenameProof refuses one bound to the target: CRefuseForInSite). }
+      if TFile.Exists(Edit.FilePath) then
+      begin
+        var FLines: TStringList:= DecodedLines(Cache, Edit.FilePath); { owned by Cache }
+        if InRange(Ref.StartLine, 1, FLines.Count)
+           and IsForInImplicitSite(ShortName, Ref.ReceiverText, FLines[Ref.StartLine - 1], Ref.StartCol) then Continue;
+      end;
       Edit.Line:= Ref.StartLine;
       Edit.Col := Ref.StartCol;
       Edit.OldName:= ShortName;

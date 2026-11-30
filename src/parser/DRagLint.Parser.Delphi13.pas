@@ -690,9 +690,20 @@ begin
 end;
 
 const
-  { T-11: a longer receiver is not recorded at parse ('' -> NULL), and the
-    resolver falls back to its line scan for it. }
-  RECEIVER_TEXT_MAX = 512;
+  { T-11: the longest receiver recorded as text. 1.61 EXT item 10: was 512, and a
+    longer receiver was stored as '' -- which every reader (MissingUses,
+    InitSections, the call resolver, purity) takes for "no receiver", so the
+    13th link of a fluent chain read as a BARE name. Now 4096 (a hand-written
+    chain fits; the per-ref cost of a pathological generated chain stays
+    bounded), and a longer receiver is REF_RECEIVER_TOO_LONG, never ''. }
+  RECEIVER_TEXT_MAX = 4096;
+
+{ 1.61 EXT item 10: ARcv as it is recorded -- REF_RECEIVER_TOO_LONG when it is
+  longer than RECEIVER_TEXT_MAX, else unchanged ('' stays ''). }
+function CappedReceiverText(const ARcv: string): string;
+begin
+  Result:= if Length(ARcv) > RECEIVER_TEXT_MAX then REF_RECEIVER_TOO_LONG else ARcv;
+end;
 
 { T-11: ARaw (a receiver's source slice) with comments dropped, every run of
   whitespace / comments folded to ONE blank, and no blank kept before
@@ -772,15 +783,15 @@ end;
   next line, a dot at line end, and every receiver of a file edited since).
   '' -- the column stays NULL and the resolver's line scan runs as before --
   when ADot is not an exprDot, its lhs is missing, is or holds an ERROR node
-  (never a partial slice), or the text exceeds RECEIVER_TEXT_MAX. }
+  (never a partial slice). A text longer than RECEIVER_TEXT_MAX is
+  REF_RECEIVER_TOO_LONG (1.61 EXT item 10; was ''). }
 function ReceiverTextOf(const ADot: TTSNode; const ASource: TBytes): string;
 begin
   Result:= '';
   if ADot.IsNull or (ADot.NodeType <> 'exprDot') then Exit;
   var L:= ADot.ChildByField('lhs');
   if L.IsNull or L.IsError or L.HasError then Exit;
-  Result:= NormaliseReceiverText(NodeText(L, ASource));
-  if Length(Result) > RECEIVER_TEXT_MAX then Result:= '';
+  Result:= CappedReceiverText(NormaliseReceiverText(NodeText(L, ASource)));
 end;
 
 { 1.52 EXTP: REF_KIND_WRITE_THROUGH lives in DRagLint.Core.Model beside the other REF_KIND_* constants. }
@@ -812,14 +823,15 @@ end;
   name '[]', receiver = the entity X normalised like ReceiverTextOf, span from the bracket group (the
   'args' field; the whole node when the grammar gives none) to the subscript's end. `Bag[0]` reaches
   TBag.Items without naming it, so before this the site had no ref at all; the resolver decides which
-  subscripts reach a default property. Nothing when the entity is missing, is or holds an ERROR node,
-  or is too long to be a receiver. Pinned by tests\autotest\run_v152_RENFACT.ps1. }
+  subscripts reach a default property. Nothing when the entity is missing, is or holds an ERROR node;
+  an entity past RECEIVER_TEXT_MAX gets REF_RECEIVER_TOO_LONG as receiver (1.61 EXT item 10; was no
+  ref). Pinned by tests\autotest\run_v152_RENFACT.ps1 and tests\callresolve\run_receiver_text_long.ps1. }
 procedure EmitIndexAccessRef(const ASub: TTSNode; const AState: TWalkState);
 begin
   var Entity:= ASub.ChildByField('entity');
   if Entity.IsNull or Entity.IsError or Entity.HasError then Exit;
-  var Rcv: string:= NormaliseReceiverText(NodeText(Entity, AState.Source));
-  if (Rcv = '') or (Length(Rcv) > RECEIVER_TEXT_MAX) then Exit;
+  var Rcv: string:= CappedReceiverText(NormaliseReceiverText(NodeText(Entity, AState.Source)));
+  if Rcv = '' then Exit;
   var Args:= ASub.ChildByField('args');
   if Args.IsNull then Args:= ASub;
   AState.EmitRef(REF_KIND_INDEX_ACCESS, REF_NAME_INDEX_ACCESS, ASub, Rcv);
@@ -1466,6 +1478,32 @@ end; // procedure
   this never sees, so broadening by node type cannot turn a declaration into a
   usage. Nested expressions need no entry here -- each level is its own node and
   Walk recurses into all of them. }
+{ 1.61 EXT item 11 (option B): `for X in L do` makes the compiler call
+  L.GetEnumerator, then MoveNext and Current on what it returned -- three member
+  uses no source text names, so before this an enumerator class's MoveNext /
+  GetCurrent and a collection's GetEnumerator read as never used (find-deadcode,
+  unused-public-symbol) and find-callers listed no for-in site. Emitted here,
+  beside the iterable's read:
+      call          GetEnumerator  receiver = the iterable text
+      call          MoveNext       receiver = <iterable>FORIN_ENUMERATOR_SUFFIX
+      member-access Current        receiver = <iterable>FORIN_ENUMERATOR_SUFFIX
+  all three spanned on the ITERABLE. The for-in marker is that span: it holds the
+  iterable, never the member's name (IsForInImplicitSite), so rename refuses such a
+  site instead of editing the iterable. Nothing when the iterable is missing, is or
+  holds an ERROR node; past RECEIVER_TEXT_MAX both receivers are REF_RECEIVER_TOO_LONG.
+  Pinned by tests\callresolve\run_forin_enumerator_refs.ps1. }
+procedure EmitForInEnumeratorRefs(const AForEach: TTSNode; const AState: TWalkState);
+begin
+  var Iter:= AForEach.ChildByField('iterable');
+  if Iter.IsNull or Iter.IsError or Iter.HasError then Exit;
+  var Raw: string:= NormaliseReceiverText(NodeText(Iter, AState.Source));
+  if Raw = '' then Exit;
+  var Enum: string:= CappedReceiverText(Raw + FORIN_ENUMERATOR_SUFFIX);
+  AState.EmitRef(REF_KIND_CALL, FORIN_GET_ENUMERATOR, Iter, CappedReceiverText(Raw));
+  AState.EmitRef(REF_KIND_CALL, FORIN_MOVE_NEXT, Iter, Enum);
+  AState.EmitRef('member-access', FORIN_CURRENT, Iter, Enum);
+end;
+
 procedure EmitExpressionIdentReads(const ANode: TTSNode; const AState: TWalkState);
 
   procedure ReadField(const AField: string);
@@ -1558,6 +1596,7 @@ begin
       assignment. for var X in is a varAssignDef: a declaration, no row. }
     Op:= ANode.ChildByField('iterator');
     if (not Op.IsNull) and (Op.NodeType = 'identifier') then AState.EmitRef('write', NodeText(Op, AState.Source), Op);
+    EmitForInEnumeratorRefs(ANode, AState);
   end
   else if NT = 'raise'   then ReadField('exception')
   else if NT = 'for'     then ReadField('end')             // the bound; `start` is an assignment

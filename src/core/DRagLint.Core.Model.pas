@@ -317,7 +317,11 @@ const
     * calls: a member call whose receiver chain starts on an earlier line and passes the 512-char
       receiver_text cap (T-11) is declined, no longer bound as a bare call to a same-named routine
       (TCallResolver.ResolveOne, DotQualifiedName). }
-  DRAGLINT_EXTRACTOR_VERSION = '1.59.0-alpha';
+  { 1.59.0 -> 1.61.0 (2026-11-29, 1.61, lane EXT -- ONE bump for 1.61; every index re-parses once):
+    * refs.receiver_text: the cap is 4096 chars (was 512), and a longer receiver is recorded as the
+      sentinel '(?)' instead of '' -- '' read as "no receiver" to every reader (item 10). A subscript
+      whose entity passes the cap now gets its index-access ref (was none). }
+  DRAGLINT_EXTRACTOR_VERSION = '1.61.0-alpha';
   /// <summary>The identity of what this build DERIVES from parses it already
   /// has -- call_edges, type_ancestors, type_helpers and unit_uses targets.
   /// Deliberately SEPARATE from <see cref="DRAGLINT_EXTRACTOR_VERSION"/>.</summary>
@@ -593,7 +597,10 @@ const
   /// a call with no receiver from the parse nor its line, but a '.' before its name (a chain
   /// continued from an earlier line past the receiver_text cap), is declined instead of bound bare;
   /// the purity stage then takes no Self effect from it (lane RESOLVE).</para>
-  DRAGLINT_RESOLVER_VERSION = '1.59.0-alpha';
+  /// <para>1.59.0-alpha -&gt; 1.61.0-alpha (2026-11-29, 1.61, rides the 1.61.0 extractor re-parse):
+  /// receivers past 512 chars are now parse facts (cap 4096, sentinel '(?)' beyond), so the
+  /// resolver no longer persists its one-line scan over an empty fact (lane EXT item 10).</para>
+  DRAGLINT_RESOLVER_VERSION = '1.61.0-alpha';
   /// <summary>Hidden per-project folder holding everything drag-lint keeps for
   /// one Delphi project: its index, its drag-lint-project.json, its reports, and
   /// the ghost-compile journal that first created the folder.</summary>
@@ -3473,6 +3480,13 @@ const
   /// certain call edge (150 X1) until 1.52. Emitted only by a deep (usage-ref) parse. Pinned by
   /// tests\autotest\run_exports_clause_refs.ps1 and run_extgaps2_extraction.ps1.</remarks>
   REF_KIND_EXPORT = 'export';
+  /// <summary>1.61 EXT item 10: refs.receiver_text of a receiver longer than the parser's 4096-char
+  /// cap. A receiver IS there (so it is never '', which means "bare name"), but its text was not kept.</summary>
+  /// <remarks>Not valid Delphi, so no reader can type it or match it against a name: the resolver
+  /// declines, lint rules treat it as qualified. A reader that takes "a receiver is recorded" as
+  /// proof of an anchored match must test for it (Doc.SymbolFacts EdgeVerified). Pinned by
+  /// tests\callresolve\run_receiver_text_long.ps1 (R4).</remarks>
+  REF_RECEIVER_TOO_LONG = '(?)';
   /// <summary>E-RENAME-RESIDUE (1.52, lane RENFACT): one subscript `X[...]`, name_text REF_NAME_INDEX_ACCESS,
   /// receiver_text = the subscripted expression (`Bag`, `Shelf.Bag`, `Rack[0]`), span = the bracket group.</summary>
   /// <remarks>The resolver binds it to the DEFAULT array property the subscript reaches -- `Bag[0]` is
@@ -3512,6 +3526,63 @@ const
   /// <summary>Caller-row `mode` of a site bound to a compiler intrinsic (external_kind
   /// 'intrinsic'): no user routine is called.</summary>
   CALLER_MODE_BUILT_IN = 'built-in';
+
+  /// <summary>1.61 EXT item 11: the member a `for X in L do` calls first, on the iterable L.
+  /// The parser emits it as a REF_KIND_CALL spanned on L (see IsForInImplicitSite).</summary>
+  FORIN_GET_ENUMERATOR = 'GetEnumerator';
+  /// <summary>See FORIN_GET_ENUMERATOR: the REF_KIND_CALL on the enumerator each pass.</summary>
+  FORIN_MOVE_NEXT      = 'MoveNext';
+  /// <summary>See FORIN_GET_ENUMERATOR: the 'member-access' on the enumerator each pass.</summary>
+  FORIN_CURRENT        = 'Current';
+  /// <summary>The receiver_text of the MoveNext / Current refs of a for-in is the iterable's
+  /// text followed by this: the enumerator GetEnumerator returned.</summary>
+  FORIN_ENUMERATOR_SUFFIX = '.GetEnumerator()';
+  /// <summary>Synthetic built-in targets of the three for-in members when the iterable is an
+  /// array, a string or a set: the compiler enumerates those itself and no index declares a
+  /// GetEnumerator for them. Bound with EXTERNAL_KIND_INTRINSIC, like INTRINSIC_DYNARRAY_CREATE.</summary>
+  INTRINSIC_FORIN_GET_ENUMERATOR = 'System.@intrinsic.ForIn.GetEnumerator';
+  /// <summary>See INTRINSIC_FORIN_GET_ENUMERATOR.</summary>
+  INTRINSIC_FORIN_MOVE_NEXT      = 'System.@intrinsic.ForIn.MoveNext';
+  /// <summary>See INTRINSIC_FORIN_GET_ENUMERATOR.</summary>
+  INTRINSIC_FORIN_CURRENT        = 'System.@intrinsic.ForIn.Current';
+
+/// <summary>1.61 EXT item 11: is this ref one of the three implicit for-in member uses the
+/// parser emits on a `for X in L do` (GetEnumerator / MoveNext / Current)?</summary>
+/// <param name="ANameText">refs.name_text.</param>
+/// <param name="ALineText">The decoded source line the ref starts on.</param>
+/// <param name="ACol">refs.start_col, a 1-based character column of ALineText.</param>
+/// <returns>True when ANameText is one of the three FORIN_* names and the text at ACol does
+/// NOT begin with it as a whole word -- the span holds the iterable, which is the for-in marker.</returns>
+/// <remarks>An explicit `L.GetEnumerator` is spanned on its own name and answers False.
+/// Case-insensitive, like Delphi. Pure. Pinned by tests\callresolve\run_forin_enumerator_refs.ps1.
+/// TEXT ONLY: an iterable whose first word IS the member's name (`for X in Current do`) reads as
+/// explicit here. Callers that hold the ref's receiver_text use the overload that takes it.</remarks>
+function IsForInImplicitSite(const ANameText, ALineText: string; ACol: Integer): Boolean; overload;
+
+/// <summary>1.61 EXTFIX (E6 c): IsForInImplicitSite with the ref's receiver_text, so an iterable
+/// literally named Current / MoveNext / GetEnumerator is still told apart from an explicit use.</summary>
+/// <param name="ANameText">refs.name_text.</param>
+/// <param name="AReceiverText">refs.receiver_text ('' for NULL).</param>
+/// <param name="ALineText">The decoded source line the ref starts on.</param>
+/// <param name="ACol">refs.start_col, a 1-based character column of ALineText.</param>
+/// <returns>True when the text-only overload answers True; or, when the text at ACol is the name itself as a
+/// whole word, when the receiver has the shape the parser gives an implied for-in member spanned on an iterable
+/// that starts with that word -- GetEnumerator: the receiver begins with the word; MoveNext / Current: it also
+/// ends with FORIN_ENUMERATOR_SUFFIX -- and the word is not a member after a '.'.</returns>
+/// <remarks>The iterable's own read (receiver ''), an explicit `E.Current` (receiver `E`) and an explicit
+/// `L.GetEnumerator().Current` (after a '.') answer False. A REF_RECEIVER_TOO_LONG receiver answers as the
+/// text-only overload does. Case-insensitive. Pure. Pinned by tests\autotest\run_forin_site.ps1 (unit) and
+/// tests\callresolve\run_forin_named_iterable.ps1 (index / rename).</remarks>
+function IsForInImplicitSite(const ANameText, AReceiverText, ALineText: string; ACol: Integer): Boolean; overload;
+
+/// <summary>1.61 EXT.2 task B: do two recorded receiver texts name the same receiver?</summary>
+/// <param name="A">One refs.receiver_text.</param>
+/// <param name="B">The other.</param>
+/// <returns>True when they are equal ignoring case and NEITHER is REF_RECEIVER_TOO_LONG: two
+/// receivers too long to keep are two unknown texts, never a match.</returns>
+/// <remarks>'' equals '' (two bare names), as plain equality had it. Pure. Pinned by
+/// tests\ReceiverMatchTests.dpr (tests\autotest\run_receiver_match.ps1).</remarks>
+function SameKnownReceiver(const A, B: string): Boolean;
 
 /// <summary>The SQL predicate selecting call-site refs, for the queries that
 /// build their WHERE clause as text.</summary>
@@ -4311,6 +4382,56 @@ function DocRegionFitsDecl(AEndLine, ADeclLine, AAllowGap: Integer;
 begin
   Result:= DocRegionInGapWindow(AEndLine, ADeclLine, AAllowGap)
            and NoDeclarationInGap(AEndLine, ADeclLine, ASymStartLines);
+end;
+
+function IsForInImplicitSite(const ANameText, ALineText: string; ACol: Integer): Boolean; overload;
+begin
+  Result:= (SameText(ANameText, FORIN_GET_ENUMERATOR) or SameText(ANameText, FORIN_MOVE_NEXT)
+            or SameText(ANameText, FORIN_CURRENT))
+           and (ACol >= 1);
+  if not Result then Exit;
+  var After: Integer:= ACol + Length(ANameText);
+  { The name itself is there only as a whole word: `for X in CurrentList` is still implicit. }
+  Result:= not SameText(Copy(ALineText, ACol, Length(ANameText)), ANameText)
+           or ((After <= Length(ALineText)) and CharInSet(ALineText[After], ['A'..'Z', 'a'..'z', '0'..'9', '_']));
+end;
+
+function IsForInImplicitSite(const ANameText, AReceiverText, ALineText: string; ACol: Integer): Boolean; overload;
+
+  function StartsWithWord(const AText, AWord: string): Boolean;
+  begin
+    Result:= SameText(Copy(AText, 1, Length(AWord)), AWord)
+             and ((Length(AText) = Length(AWord))
+                  or not CharInSet(AText[Length(AWord) + 1], ['A'..'Z', 'a'..'z', '0'..'9', '_']));
+  end;
+
+  function AfterDot: Boolean;
+  begin
+    var P: Integer:= ACol - 1;
+    while (P >= 1) and CharInSet(ALineText[P], [' ', #9]) do Dec(P);
+    Result:= (P >= 1) and (ALineText[P] = '.');
+  end;
+
+begin
+  Result:= IsForInImplicitSite(ANameText, ALineText, ACol);
+  { The text at ACol is not the name: the text-only answer already holds. Otherwise the span
+    begins with the name itself -- an explicit use, or an iterable named like the member. }
+  if Result or (ACol < 1) or (ACol > Length(ALineText)) then Exit;
+  var IsGet: Boolean:= SameText(ANameText, FORIN_GET_ENUMERATOR);
+  if not (IsGet or SameText(ANameText, FORIN_MOVE_NEXT) or SameText(ANameText, FORIN_CURRENT)) then Exit;
+  var Iterable: string:= AReceiverText;
+  if not IsGet then
+  begin
+    if not Iterable.EndsWith(FORIN_ENUMERATOR_SUFFIX, True) then Exit;
+    Iterable:= Copy(Iterable, 1, Length(Iterable) - Length(FORIN_ENUMERATOR_SUFFIX));
+  end;
+  Result:= StartsWithWord(Iterable, ANameText) and not AfterDot;
+end;
+
+function SameKnownReceiver(const A, B: string): Boolean;
+begin
+  { equal texts: one test for the sentinel covers both sides }
+  Result:= SameText(A, B) and (A <> REF_RECEIVER_TOO_LONG);
 end;
 
 function CallSiteRefKindSql(const ARefAlias: string): string;

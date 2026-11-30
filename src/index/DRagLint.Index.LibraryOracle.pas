@@ -679,6 +679,14 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function BindIntrinsic(const AReceiver, AMember: string; const AUsesUnits: TArray<string>): string;
+    /// <summary>1.61 EXT item 11: is ATypeText a LIBRARY type alias the compiler enumerates
+    /// itself in a for-in -- a dynamic array (`TBytes`, `TStringDynArray`), a set
+    /// (`TSysCharSet`) or a string type?</summary>
+    /// <param name="ATypeText">The declared type text, as written.</param>
+    /// <param name="AUsesUnits">The calling file's used units.</param>
+    /// <returns>True when every visible library alias of the name is one; False with no store open.</returns>
+    /// <remarks>No counter moves: the caller binds the site itself (EXTERNAL_KIND_INTRINSIC).</remarks>
+    function IsForInIntrinsicType(const ATypeText: string; const AUsesUnits: TArray<string>): Boolean;
     /// <summary>The kind of the last non-empty answer of Bind / BindHead / BindBare /
     /// BindIntrinsic: '' (a routine), EXTERNAL_KIND_INDIRECT or EXTERNAL_KIND_INTRINSIC.</summary>
     /// <remarks>Read it right after the call whose answer it describes; the next call resets it.</remarks>
@@ -1341,6 +1349,36 @@ begin
   if (Length(FStores) > 0) and SameText(AMember, 'Create') and GenericHead
      and IsDynArrayType(AReceiver, AUsesUnits + [IMPLICIT_ROOT_UNIT, 'sysinit'], 0) then
     Result:= Count(INTRINSIC_DYNARRAY_CREATE, R_INTRINSIC);
+end;
+
+function TLibraryOracle.IsForInIntrinsicType(const ATypeText: string; const AUsesUnits: TArray<string>): Boolean;
+const
+  { a library alias's signature, lower-cased: what the compiler enumerates itself }
+  INTRINSIC_SIG_PREFIXES: array[0..5] of string = ('set of', 'array', 'packed array', 'string[', 'type ansistring',
+    'type string');
+  INTRINSIC_SIGS: array[0..6] of string = ('string', 'ansistring', 'widestring', 'unicodestring', 'rawbytestring',
+    'utf8string', 'shortstring');
+
+  function IntrinsicSig(const ASig: string): Boolean;
+  begin
+    Result:= False;
+    for var P: string in INTRINSIC_SIG_PREFIXES do
+      if ASig.StartsWith(P) then Exit(True);
+    for var S: string in INTRINSIC_SIGS do
+      if ASig = S then Exit(True);
+  end;
+
+begin
+  var Vis: TArray<string>:= AUsesUnits + [IMPLICIT_ROOT_UNIT, 'sysinit'];
+  if Length(FStores) = 0 then Exit(False);
+  if IsDynArrayType(ATypeText, Vis, 0) then Exit(True);
+  var Text: string:= Trim(ATypeText);
+  var Leaf: string:= NormalizeTypeLeaf(Text);
+  if (Leaf = '') or Leaf.StartsWith('^') or NamesVisibleType(Text, Leaf, Vis) then Exit(False);
+  var Seen: TArray<TLibCand>:= InQualifier(Text, VisibleOf(Cached(FAliases, Leaf, [skTypeAlias], False), Vis));
+  Result:= Length(Seen) > 0;
+  for var C: TLibCand in Seen do
+    Result:= Result and IntrinsicSig(LowerCase(Trim(C.Sig)));
 end;
 
 { E-RECV-UNDECIDABLE D05: every library helper whose target is named ALeaf

@@ -241,7 +241,7 @@ type
       FHasConceptTables      : Integer      ; { 1.56 EXT-S: -1 unprobed, 0 absent, 1 present -- see HasConceptTables }
       FHasDataFlowValClass   : Integer      ; { 1.56 EXT-S (B3): -1 unprobed, 0 absent, 1 present -- see HasDataFlowValClass }
       FHasMustWrites         : Integer      ; { 1.56 EXT-S (B5): -1 unprobed, 0 absent, 1 present -- see HasMustWrites }
-      FQExtFacts             : array[0..7] of TFDQuery; { 1.56 EXT-S: 4 deletes + 4 inserts of PutExtFacts, prepared on first use (EXT_SQL) }  // dl:ok referenced-never-set@d09e -- FP: the array ELEMENTS are assigned in PutExtFacts.Prepared (FQExtFacts[AIdx]:= Result)
+      FQExtFacts             : array[0..8] of TFDQuery; { 1.56 EXT-S / 1.61 EMIT: PutExtFacts statements, prepared on first use (ExtFactsSql) }  // dl:ok referenced-never-set@1b28 -- FP: the array ELEMENTS are assigned in PutExtFacts.Prepared (FQExtFacts[AIdx]:= Result)
       FQPutMustWrites        : TFDQuery     ; { 1.56 EXT-S (B5): symbol_facts.must_writes UPDATE, prepared on first use }
       FQFileFacts            : array[0..13] of TFDQuery; { 149 EX2: 3 deletes + 3 inserts (150 PP: + pp_directives delete / insert; 151 ST: + dfm_properties, comment_facts; 1.52 BK-EXTRA: + attributes), prepared on first use (FF_* in PutFileFacts) }  // dl:ok referenced-never-set@592a -- FP: the array ELEMENTS are assigned in PutFileFacts.Prepared (FQFileFacts[AIdx]:= Result)
       FQDeleteFileSymbols    : TFDQuery     ;
@@ -456,6 +456,9 @@ type
       FQUpdateSymbol         : TFDQuery;
       { Run counters for the calls-stage log line; cleared by ResetResolveScope. }
       FSymIdKept, FSymIdChanged, FSymIdAdded, FSymIdRemoved, FSymIdFiles: Integer;
+      { 1.61 EMIT: in-place emit writes -- kept symbol rows rewritten / left alone, fact rows written
+        (inserted, updated or deleted) / left alone. Same lifetime as the FSymId* counters. }
+      FEmitSymWritten, FEmitSymSame, FEmitExtWritten, FEmitExtSame: Integer;
       { 'table|column|action' of every FK on symbols(id), read once (DetachSymbolIds). }
       FSymIdFkActions        : TArray<string>;
       { The DEPENDENCY half of a reuse scope -- see "WHAT ELSE DEPENDS ON A CHANGED SYMBOL"
@@ -3432,7 +3435,11 @@ type
       /// TSymbolExtraRow.SymbolIdx. A row whose index has no id is skipped. May be nil when
       /// AFacts.SymbolExtras is empty.</param>
       /// <remarks>No-op when HasV156Facts is False. Two symbol_extras rows for one symbol: the later
-      /// wins. A TCallLiteralArgRow.SymbolId of 0 is stored NULL.</remarks>
+      /// wins. A TCallLiteralArgRow.SymbolId of 0 is stored NULL.
+      /// 1.61 EMIT: the end state is that of a delete + re-insert, but only the rows that differ are
+      /// written (upsert on the row key, then the stale rows deleted), so re-emitting an unchanged
+      /// file writes nothing. Written / unchanged rows are counted for the calls-stage
+      /// "in-place emit" line (tests\autotest\run_v161_EMIT_inplace.ps1).</remarks>
       procedure PutExtFacts(const AToken: TFileTxToken; const AFacts: TExtFileFacts;
         const ASymbolIds: TDictionary<Integer, Int64>);
       /// <summary>1.56 B1 / B2 / B8: the symbol_extras row of one symbol.</summary>
@@ -6100,32 +6107,77 @@ end;
 { ---- 1.56 store seam (lane EXT-S, S1) ------------------------------------------
   The per-file fact tables of the 1.56 bump (symbol_extras, ds_field_accesses, loop_facts,
   call_literal_args: one writer, PutExtFacts), the derived indirect_edges table and the probes.
-  FQExtFacts holds one lazily prepared statement per EXT_SQL entry: four deletes, four inserts. }
+  FQExtFacts holds one lazily prepared statement per ExtFactsSql entry.
+  1.61 EMIT: the four tables are no longer deleted and re-inserted per file. Each row is UPSERTed on
+  its key and written only when a column differs; the rows the file no longer has are deleted after
+  (ordinal >= the new row count; for symbol_extras the old symbol ids not emitted again). A re-parse
+  of an unchanged file writes nothing; the end state is the delete + insert one. }
 const
-  EXT_DEL_FIRST = 0;
-  EXT_DEL_LAST  = 3;
-  EXT_INS_SYX   = 4;
-  EXT_INS_DFA   = 5;
-  EXT_INS_LOOP  = 6;
-  EXT_INS_CLA   = 7;
-  EXT_SQL: array[0..7] of string = (
-    'DELETE FROM symbol_extras WHERE file_id = :fid',
-    'DELETE FROM ds_field_accesses WHERE file_id = :fid',
-    'DELETE FROM loop_facts WHERE file_id = :fid',
-    'DELETE FROM call_literal_args WHERE file_id = :fid',
-    'INSERT OR REPLACE INTO symbol_extras(symbol_id, file_id, noreturn, variant_part, variant_tag, param_mode, param_index) ' +
-      'VALUES (:sid, :fid, :nr, :vp, :vt, :pm, :pix)',
-    'INSERT INTO ds_field_accesses(file_id, symbol_id, ordinal, mode, line, col, shape, dataset_text, field_text, ' +
-      'field_name, name_kind, name_text, accessor, root_kind, root_name, root_index, with_ctx, rhs_start_line, ' +
-      'rhs_start_col, rhs_end_line, rhs_end_col, stmt_line, stmt_col) VALUES (:fid, :sid, :ord, :md, :ln, :col, :shp, ' +
-      ':dst, :ftx, :fnm, :nk, :ntx, :acc, :rk, :rn, :rix, :wc, :rsl, :rsc, :rel, :rec, :stl, :stc)',
-    'INSERT INTO loop_facts(file_id, symbol_id, ordinal, parent, kind, start_line, start_col, end_line, end_col, ' +
-      'cond_start_line, cond_start_col, cond_end_line, cond_end_col) VALUES (:fid, :sid, :ord, :prn, :knd, :sl, :sc, ' +
-      ':el, :ec, :csl, :csc, :cel, :cec)',
-    'INSERT INTO call_literal_args(file_id, ordinal, symbol_id, call_line, call_col, callee_name, receiver_text, ' +
-      'arg_index, arg_count, lit_line, lit_col, lit_kind, value) VALUES (:fid, :ord, :sid, :cl, :cc, :cn, :rcv, :ai, ' +
-      ':an, :ll, :lc, :lk, :val)');
-  { Parameters bound as text; every other EXT_SQL parameter is an integer. }
+  EXT_SEL_SYX   = 0; { the file's symbol_extras ids before the write }
+  EXT_DEL_SYX   = 1; { one stale symbol_extras row }
+  EXT_TRIM_DFA  = 2; { stale tails: ordinal >= the new row count }
+  EXT_TRIM_LOOP = 3;
+  EXT_TRIM_CLA  = 4;
+  EXT_INS_SYX   = 5;
+  EXT_INS_DFA   = 6;
+  EXT_INS_LOOP  = 7;
+  EXT_INS_CLA   = 8;
+  EXT_SYX_COLS  = 'symbol_id, file_id, noreturn, variant_part, variant_tag, param_mode, param_index';
+  EXT_SYX_PARAMS = ':sid, :fid, :nr, :vp, :vt, :pm, :pix';
+  EXT_DFA_COLS  = 'file_id, symbol_id, ordinal, mode, line, col, shape, dataset_text, field_text, field_name, ' +
+    'name_kind, name_text, accessor, root_kind, root_name, root_index, with_ctx, rhs_start_line, rhs_start_col, ' +
+    'rhs_end_line, rhs_end_col, stmt_line, stmt_col';
+  EXT_DFA_PARAMS = ':fid, :sid, :ord, :md, :ln, :col, :shp, :dst, :ftx, :fnm, :nk, :ntx, :acc, :rk, :rn, :rix, ' +
+    ':wc, :rsl, :rsc, :rel, :rec, :stl, :stc';
+  EXT_LOOP_COLS = 'file_id, symbol_id, ordinal, parent, kind, start_line, start_col, end_line, end_col, ' +
+    'cond_start_line, cond_start_col, cond_end_line, cond_end_col';
+  EXT_LOOP_PARAMS = ':fid, :sid, :ord, :prn, :knd, :sl, :sc, :el, :ec, :csl, :csc, :cel, :cec';
+  EXT_CLA_COLS  = 'file_id, ordinal, symbol_id, call_line, call_col, callee_name, receiver_text, arg_index, ' +
+    'arg_count, lit_line, lit_col, lit_kind, value';
+  EXT_CLA_PARAMS = ':fid, :ord, :sid, :cl, :cc, :cn, :rcv, :ai, :an, :ll, :lc, :lk, :val';
+  EXT_FILE_ORD  = 'file_id, ordinal';
+
+{ INSERT .. ON CONFLICT(AKey) DO UPDATE SET <every other column> WHERE <any of them differs>: a row
+  equal to the stored one matches the conflict, fails the WHERE and is not written (changes() = 0). }
+function ExtUpsertSql(const ATable, AKey, ACols, AParams: string): string;
+var
+  Keys: TArray<string>;
+  Sets: string;
+  Diff: string;
+begin
+  Keys:= AKey.Split([', ']);
+  Sets:= '';
+  Diff:= '';
+  for var C: string in ACols.Split([', ']) do
+  begin
+    if MatchText(C, Keys) then Continue;
+    Sets:= Sets + (if Sets = '' then '' else ', ') + C + ' = excluded.' + C;
+    Diff:= Diff + (if Diff = '' then '' else ' OR ') + C + ' IS NOT excluded.' + C;
+  end;
+  Result:= Format('INSERT INTO %s(%s) VALUES (%s) ON CONFLICT(%s) DO UPDATE SET %s WHERE %s',
+                  [ATable, ACols, AParams, AKey, Sets, Diff]);
+end;
+
+{ The SQL of FQExtFacts[AIdx] (EXT_SEL_SYX .. EXT_INS_CLA). }
+function ExtFactsSql(AIdx: Integer): string;
+begin
+  case AIdx of
+    EXT_SEL_SYX  : Result:= 'SELECT symbol_id FROM symbol_extras WHERE file_id = :fid';
+    EXT_DEL_SYX  : Result:= 'DELETE FROM symbol_extras WHERE symbol_id = :sid';
+    EXT_TRIM_DFA : Result:= 'DELETE FROM ds_field_accesses WHERE file_id = :fid AND ordinal >= :n';
+    EXT_TRIM_LOOP: Result:= 'DELETE FROM loop_facts WHERE file_id = :fid AND ordinal >= :n';
+    EXT_TRIM_CLA : Result:= 'DELETE FROM call_literal_args WHERE file_id = :fid AND ordinal >= :n';
+    EXT_INS_SYX  : Result:= ExtUpsertSql('symbol_extras', 'symbol_id', EXT_SYX_COLS, EXT_SYX_PARAMS);
+    EXT_INS_DFA  : Result:= ExtUpsertSql('ds_field_accesses', EXT_FILE_ORD, EXT_DFA_COLS, EXT_DFA_PARAMS);
+    EXT_INS_LOOP : Result:= ExtUpsertSql('loop_facts', EXT_FILE_ORD, EXT_LOOP_COLS, EXT_LOOP_PARAMS);
+    EXT_INS_CLA  : Result:= ExtUpsertSql('call_literal_args', EXT_FILE_ORD, EXT_CLA_COLS, EXT_CLA_PARAMS);
+  else
+    raise EArgumentOutOfRangeException.CreateFmt('PutExtFacts: no statement %d', [AIdx]);
+  end;
+end;
+
+const
+  { Parameters bound as text; every other ExtFactsSql parameter is an integer. }
   EXT_TEXT_PARAMS: array[0..16] of string = ('pm', 'md', 'shp', 'dst', 'ftx', 'fnm', 'nk', 'ntx', 'acc', 'rk', 'rn',
     'wc', 'knd', 'cn', 'rcv', 'lk', 'val');
   DS_FIELD_ACCESSES_COLS = 'file_id, symbol_id, ordinal, mode, line, col, shape, dataset_text, field_text, field_name, ' +
@@ -6262,7 +6314,7 @@ procedure TSQLiteSymbolStore.PutExtFacts(const AToken: TFileTxToken; const AFact
       Result:= TFDQuery.Create(nil);
       try
         Result.Connection:= FConn;
-        Result.SQL.Text  := EXT_SQL[AIdx];
+        Result.SQL.Text  := ExtFactsSql(AIdx);
         for K:= 0 to Result.Params.Count - 1 do
         begin
           P:= Result.Params[K];
@@ -6278,20 +6330,45 @@ procedure TSQLiteSymbolStore.PutExtFacts(const AToken: TFileTxToken; const AFact
     Result:= FQExtFacts[AIdx];
   end;
 
+  { One upsert executed: written (inserted / updated) or left alone. }
+  procedure Tally(AQ: TFDQuery);
+  begin
+    if AQ.RowsAffected > 0 then Inc(FEmitExtWritten, AQ.RowsAffected) else Inc(FEmitExtSame);
+  end;
+
+  { Delete the file's rows of one ordinal-keyed table past the new row count. }
+  procedure TrimTail(AIdx, ACount: Integer);
+  var
+    TQ: TFDQuery;
+  begin
+    TQ:= Prepared(AIdx);
+    TQ.ParamByName('fid').AsLargeInt:= AToken.FileId;
+    TQ.ParamByName('n'  ).AsLargeInt:= ACount;
+    TQ.ExecSQL;
+    Inc(FEmitExtWritten, TQ.RowsAffected);
+  end;
+
 var
-  I  : Integer;
-  Q  : TFDQuery;
-  Sid: Int64;
+  I     : Integer;
+  Q     : TFDQuery;
+  Sid   : Int64;
+  OldSyx: TDictionary<Int64, Boolean>;
 begin
   if not HasV156Facts then Exit;
-  for I:= EXT_DEL_FIRST to EXT_DEL_LAST do
-  begin
-    Q:= Prepared(I);
+  OldSyx:= TDictionary<Int64, Boolean>.Create;
+  try
+    Q:= Prepared(EXT_SEL_SYX);
     Q.ParamByName('fid').AsLargeInt:= AToken.FileId;
-    Q.ExecSQL;
-  end;
-  if Length(AFacts.SymbolExtras) > 0 then
-  begin
+    Q.Open;
+    try
+      while not Q.Eof do
+      begin
+        OldSyx.AddOrSetValue(Q.Fields[0].AsLargeInt, True);
+        Q.Next;
+      end;
+    finally
+      Q.Close;
+    end;
     Q:= Prepared(EXT_INS_SYX);
     for var X in AFacts.SymbolExtras do
     begin
@@ -6304,7 +6381,18 @@ begin
       Q.ParamByName('pm' ).AsWideString:= X.ParamMode;
       Q.ParamByName('pix').AsLargeInt  := X.ParamIndex;
       Q.ExecSQL;  // dl:ok query-in-loop@6087 -- REVIEWED 2026-11-26 EXT-S: one prepared INSERT per row inside the open transaction -- the store's write pattern (PutFileFacts, PutDataFlows)
+      Tally(Q);
+      OldSyx.Remove(Sid);
     end;
+    Q:= Prepared(EXT_DEL_SYX);
+    for Sid in OldSyx.Keys do
+    begin
+      Q.ParamByName('sid').AsLargeInt:= Sid;
+      Q.ExecSQL;  // dl:ok query-in-loop@6087 -- REVIEWED 2026-11-30 EMIT: one prepared DELETE per stale row, only the rows the file lost
+      Inc(FEmitExtWritten, Q.RowsAffected);
+    end;
+  finally
+    OldSyx.Free;
   end;
   if Length(AFacts.DsFieldAccesses) > 0 then
   begin
@@ -6336,8 +6424,10 @@ begin
       Q.ParamByName('stl').AsLargeInt  := A.StmtLine;
       Q.ParamByName('stc').AsLargeInt  := A.StmtCol;
       Q.ExecSQL;  // dl:ok query-in-loop@6087 -- REVIEWED 2026-11-26 EXT-S: one prepared INSERT per row inside the open transaction -- the store's write pattern (PutFileFacts, PutDataFlows)
+      Tally(Q);
     end;
   end;
+  TrimTail(EXT_TRIM_DFA, Length(AFacts.DsFieldAccesses));
   if Length(AFacts.LoopFacts) > 0 then
   begin
     Q:= Prepared(EXT_INS_LOOP);
@@ -6358,8 +6448,10 @@ begin
       Q.ParamByName('cel').AsLargeInt  := L.CondEndLine;  // dl:ok duplicate-code@ca81 -- REVIEWED 2026-11-26 EXT-S: one writer / reader block per 1.56 fact table, differing in the row type and its column list (the GetAttributes precedent)
       Q.ParamByName('cec').AsLargeInt  := L.CondEndCol;
       Q.ExecSQL;  // dl:ok query-in-loop@6087 -- REVIEWED 2026-11-26 EXT-S: one prepared INSERT per row inside the open transaction -- the store's write pattern (PutFileFacts, PutDataFlows)
+      Tally(Q);
     end;
   end;
+  TrimTail(EXT_TRIM_LOOP, Length(AFacts.LoopFacts));
   if Length(AFacts.CallLiteralArgs) > 0 then
   begin
     Q:= Prepared(EXT_INS_CLA);
@@ -6381,8 +6473,10 @@ begin
       Q.ParamByName('lk' ).AsWideString:= C.LitKind;
       Q.ParamByName('val').AsWideString:= Copy(C.Value, 1, CLA_VALUE_MAX);
       Q.ExecSQL;  // dl:ok query-in-loop@6087 -- REVIEWED 2026-11-26 EXT-S: one prepared INSERT per row inside the open transaction -- the store's write pattern (PutFileFacts, PutDataFlows)
+      Tally(Q);
     end;
   end;
+  TrimTail(EXT_TRIM_CLA, Length(AFacts.CallLiteralArgs));
 end;
 
 { The WHERE clause of a by-routine reader: one col = :param term per GIVEN (> 0) filter, so SQLite
@@ -9645,13 +9739,21 @@ begin
     'INSERT INTO symbols(file_id, parent_id, kind, name, qualified_name, ' + '  signature, modifiers, section, heritage, is_virtual, is_helper, start_line, start_col, end_line, end_col, ' +
     '  impl_start_line, impl_end_line, prop_access, directives, vis_explicit, generic_params, is_class_method) ' + 'VALUES (:fid, :pid, :kind, :name, :qname, :sig, :mods, :sec, :her, :virt, :ish, ' + '  :sl, :sc, :el, :ec, :isl, :iel, :pa, :dirs, :vexp, :gp, :iscm)');
   { 1.53.0 GH18: a CLAIMED row is rewritten in place -- every column FQInsertSymbol writes,
-    positions included -- so its id, and every foreign row bound to it, survive. }
+    positions included -- so its id, and every foreign row bound to it, survive.
+    1.61 EMIT: only when a column differs. SQLite rewrites the row and all six symbols indexes for every
+    row an UPDATE matches, equal values or not (the 2.8x in-place re-parse of 1.60 REPARSE); the IS NOT
+    guard matches no row when nothing changed, so an unchanged kept symbol costs one rowid probe. }
   FQUpdateSymbol:= NewQuery(
     'UPDATE symbols SET file_id = :fid, parent_id = :pid, kind = :kind, name = :name, qualified_name = :qname, ' +
     '  signature = :sig, modifiers = :mods, section = :sec, heritage = :her, is_virtual = :virt, is_helper = :ish, ' +
     '  start_line = :sl, start_col = :sc, end_line = :el, end_col = :ec, impl_start_line = :isl, impl_end_line = :iel, ' +
     '  prop_access = :pa, directives = :dirs, vis_explicit = :vexp, generic_params = :gp, is_class_method = :iscm ' +
-    'WHERE id = :id');
+    'WHERE id = :id AND (file_id IS NOT :fid OR parent_id IS NOT :pid OR kind IS NOT :kind OR name IS NOT :name OR ' +
+    '  qualified_name IS NOT :qname OR signature IS NOT :sig OR modifiers IS NOT :mods OR section IS NOT :sec OR ' +
+    '  heritage IS NOT :her OR is_virtual IS NOT :virt OR is_helper IS NOT :ish OR start_line IS NOT :sl OR ' +
+    '  start_col IS NOT :sc OR end_line IS NOT :el OR end_col IS NOT :ec OR impl_start_line IS NOT :isl OR ' +
+    '  impl_end_line IS NOT :iel OR prop_access IS NOT :pa OR directives IS NOT :dirs OR vis_explicit IS NOT :vexp OR ' +
+    '  generic_params IS NOT :gp OR is_class_method IS NOT :iscm)');
   FQInsertTrigram:= NewQuery( 'INSERT OR IGNORE INTO symbol_trigrams(trigram, symbol_id) ' + 'VALUES (:tg, :sid)');
   FQInsertRef:= NewQuery(
     'INSERT INTO refs(symbol_id, file_id, kind, name_text, ' + '  start_line, start_col, end_line, end_col, enclosing_symbol_id, receiver_text) ' +
@@ -11942,6 +12044,7 @@ begin
       FQUpdateSymbol.ParamByName('fid').AsLargeInt:= AToken.FileId;
       FQUpdateSymbol.ParamByName('id' ).AsLargeInt:= OldId;
       FQUpdateSymbol.ExecSQL;
+      if FQUpdateSymbol.RowsAffected > 0 then Inc(FEmitSymWritten) else Inc(FEmitSymSame);
       { inc_variant defaults to 0 on an insert and TagSymbolIncVariant sets it next. }
       if Claims.FOldIncNonZero.ContainsKey(OldId) then
         FConn.ExecSQL('UPDATE symbols SET inc_variant = 0 WHERE id = ?', [OldId]);
@@ -12765,6 +12868,10 @@ begin
   FSymIdAdded        := 0;
   FSymIdRemoved      := 0;
   FSymIdFiles        := 0;
+  FEmitSymWritten    := 0;
+  FEmitSymSame       := 0;
+  FEmitExtWritten    := 0;
+  FEmitExtSame       := 0;
 end;
 
 { Read out the names a file is about to lose. Called from OpenFileTx between
@@ -14546,7 +14653,10 @@ begin
         in Migrate (the probe at ~line 499 already knows about it) and only then
         switch the collation, so the membership stays index-served. }
       '  AND r.name_text IN (SELECT name FROM symbols WHERE kind IN (''procedure'',''function'',''method'',''constructor'',''destructor'')) ' +
-      '  AND (ce.ref_id IS NULL OR ce.confidence = ''ambiguous'') ';
+      '  AND (ce.ref_id IS NULL OR ce.confidence = ''ambiguous'') ' +
+      { 1.61 EXT item 11: a compiler intrinsic (an implied for-in member over an array / string /
+        set, `TBytes.Create`) has no routine to verify against -- it is bound, not uncovered. }
+      '  AND (r.external_kind IS NULL OR r.external_kind <> ' + QuotedStr(EXTERNAL_KIND_INTRINSIC) + ') ';
     if AQName <> '' then SqlTxt:= SqlTxt + '  AND s.qualified_name = :qn ';
     if AFilePath <> '' then SqlTxt:= SqlTxt + '  AND f.path LIKE :fp ';
     SqlTxt:= SqlTxt + 'ORDER BY f.path, r.start_line';
@@ -23187,6 +23297,10 @@ begin
         ResolveLog(Format('calls      include hosts: %d per-host binding row(s) written for refs in multi-host includes', [HostRows]));
       { 1.52.1 INITDEP: after every binding stream -- it reads what they bound. }
       ResolveLog(Format('calls      init-deps: %d (unit, reached unit) row(s) written', [RebuildInitDeps]));
+      { 1.61 EMIT: what the in-place emit of this run wrote (first pass only; the counters live as long as FSymId*). }
+      if (FSymIdFiles > 0) and (FScopeFollowRound = 0) then
+        ResolveLog(Format('calls      in-place emit: %d symbol row(s) rewritten, %d unchanged; %d ext-fact row(s) written, %d unchanged',
+                          [FEmitSymWritten, FEmitSymSame, FEmitExtWritten, FEmitExtSame]));
       { INCR18 step 4: the last write of the pass is behind us -- read what moved, then stop watching. }
       if Scoped then
       begin

@@ -1270,6 +1270,7 @@ uses
   , System.DateUtils
   , System.Math
   , System.StrUtils
+  , DRagLint.Core.Model  // 1.61 EXT.2: SameKnownReceiver
   , DRagLint.Charts.Text
   , DRagLint.Charts.Columns
   , DRagLint.Charts.PsSort
@@ -2272,7 +2273,7 @@ begin
       var Hit:= TList<TDeferred>.Create;
       try
         for var D in pDeferred do
-          if SameText(D.Recv, Rv) then
+          if SameKnownReceiver(D.Recv, Rv) then { 1.61 EXT.2: two '(?)' receivers are not one }
             Hit.Add(D);
         for var D in Hit do
         begin
@@ -3475,7 +3476,7 @@ begin
       { the write-statement members of the same receiver, by line then column, unique by name (first kept) }
       var WmSorted:= Filter(P0.F.Refs.ToArray, function(R: TIndexRow): Boolean
         begin
-          Result:= IsKind(R, 'member-access') and InNames(R.S('nm'), RT_WRITE_STMTS) and (R.S('recv') = P0.Ref.S('recv'));
+          Result:= IsKind(R, 'member-access') and InNames(R.S('nm'), RT_WRITE_STMTS) and SameKnownReceiver(R.S('recv'), P0.Ref.S('recv'));
         end);
       TPsSort<TIndexRow>.Sort(WmSorted, function(const pA, pB: TIndexRow): Integer
         begin

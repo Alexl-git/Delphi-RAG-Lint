@@ -4432,11 +4432,15 @@ var
             call to this method rather than a same-named one in another class.
             This is the reported defect -- one such site attributed a DPP test to
             all eight TransferFile symbols within three hops.
+          * NAME bucket, target is a METHOD, receiver REF_RECEIVER_TOO_LONG (1.61):
+            a receiver is there but its text was not kept, so it anchors nothing.
+            Unverified, like an empty one.
 
           Verification does not survive a weak hop: a test reached THROUGH an
           unproven edge is no better established than that edge. }
         var EdgeVerified: Boolean:=
-          (Idx < NResolved) or (not TargetIsMethod) or (Trim(RC.ReceiverText) <> '');
+          (Idx < NResolved) or (not TargetIsMethod)
+          or ((Trim(RC.ReceiverText) <> '') and (RC.ReceiverText <> REF_RECEIVER_TOO_LONG));
         var PathVerified: Boolean:= AVerified and EdgeVerified;
 
         if MemoIsTestRoutine(AStore, RC.EnclosingSymbolId, RC.Location) then
