@@ -19,7 +19,9 @@ unit DRagLint.ViewHost.Bridge;
     {"v":1,"kind":"navigate","bundle":"<file.html | folder>"}  open another bundle (recentre); history grows;
     {"v":1,"kind":"back"} / {"v":1,"kind":"forward"}         WebView2 history;
     {"v":1,"kind":"post","message":{...}}                    PostWebMessageAsJson to the page (tabs, ...);
-    {"v":1,"kind":"close"}                                   the host exits 0. *)
+    {"v":1,"kind":"close"}                                   the host exits 0.
+  The host obeys a parent -> host message only from the --parent-hwnd window, or (when --parent-pid was given)
+  from any window of that process (1.61: any other sender is refused; BridgeSenderAllowed). *)
 
 interface
 
@@ -46,6 +48,14 @@ function SendBridgeJson(pTarget, pFrom: HWND; const pJson: string): Boolean;
 /// <returns>True when dwData is VIEW_COPYDATA_ID.</returns>
 function ReadBridgeJson(pData: PCopyDataStruct; out pJson: string): Boolean;
 
+/// <summary>Whether a parent -> host message may be obeyed: the sender (WM_COPYDATA wParam) is the window the host
+/// docked into, or a window of the process the host watches.</summary>
+/// <param name="pFrom">The sending window the message names.</param>
+/// <param name="pParent">The --parent-hwnd window; 0 in the top-level (debug) mode.</param>
+/// <param name="pParentPid">The --parent-pid process; 0 when none was given.</param>
+/// <returns>False for a 0 or dead sender, and for any window of another process.</returns>
+function BridgeSenderAllowed(pFrom, pParent: HWND; pParentPid: Cardinal): Boolean;
+
 /// <summary>The JSON of a host event message ({"v":1,"kind":"host","event":...}).</summary>
 /// <param name="pEvent">attached, loaded, navfail or error.</param>
 /// <param name="pPairs">Further members as name, value pairs; a value that is a decimal number is written
@@ -62,6 +72,19 @@ implementation
 
 uses
   Winapi.Messages, System.SysUtils, System.JSON;
+
+function BridgeSenderAllowed(pFrom, pParent: HWND; pParentPid: Cardinal): Boolean;
+var
+  Pid: DWORD;
+begin
+  if (pFrom = 0) or not IsWindow(pFrom) then
+    Exit(False);
+  if (pParent <> 0) and (pFrom = pParent) then
+    Exit(True);
+  Pid := 0;
+  GetWindowThreadProcessId(pFrom, @Pid);
+  Result := (pParentPid <> 0) and (Pid = pParentPid);
+end;
 
 function SendBridgeJson(pTarget, pFrom: HWND; const pJson: string): Boolean;
 var

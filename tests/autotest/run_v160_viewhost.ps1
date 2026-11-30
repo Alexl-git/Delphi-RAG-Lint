@@ -12,6 +12,11 @@
 #          page post, recentre = navigate to a folder bundle, back, forward, resize followed, bad navigate refused,
 #          the parent DIES -> the host exits 0 (no orphan)
 #   C1     close command -> the host exits 0 while the parent lives
+#   N1     (1.61) a post that arrives before the WebView2 exists is refused with an error event, no crash; the host
+#          still loads its bundle after it
+#   S1/S2  (1.61) sender check: with no --parent-pid a command from another window than --parent-hwnd is refused
+#          (a foreign close leaves the host running; the panel's own close still ends it); with --parent-pid a
+#          window of the parent process is trusted (the IDE may send from a recreated panel)
 #   P1/P2  parent-pid watch: the watched process is killed -> the host exits 0; control: with no --parent-pid the
 #          same host is still running (the watch is what ends it)
 # Needs the built host (-HostExe), an x64 WebView2Loader.dll (-Loader, default third_party\webview2\x64), the
@@ -182,6 +187,27 @@ try {
     'send {"v":1,"kind":"close"}', 'wait 2500', 'quit')
   $cOk = ($null -ne $c.Host) -and $c.Host.HasExited -and ($c.Host.ExitCode -eq 0)
   Check 'C1 close command -> the host exits 0 while the parent lives' $cOk "exit=$(if ($c.Host -and $c.Host.HasExited) { $c.Host.ExitCode } else { 'running' })"
+  # --- N: a post before the WebView2 exists (sent nested inside the host's "attached", from its constructor)
+  $n = Drive 'N' @('onattach {"v":1,"kind":"post","message":{"kind":"early"}}', "launch `"$hostA`" `"$a`"",
+    'expect 15000 "attached"', 'expect 15000 "post: WebView2 is not ready"', 'expect 15000 "loaded"', 'die')
+  $nEx = @(Rows $n 'EXPECT' | ForEach-Object { $_.Text })
+  $nCode = Wait-Exit $n.Host 5000
+  Check 'N1 a post before the WebView2 exists -> error event, then the bundle still loads' (($nEx.Count -eq 3) -and -not ($nEx | Where-Object { -not $_.StartsWith('ok ') }) -and ($nCode -eq 0)) (($nEx -join ' | ') + " host exit=$nCode")
+  # --- S: who may command the host
+  $s1 = Drive 'S1' @("launch `"$hostA`" `"$a`" nopid", 'expect 15000 "attached"', 'expect 15000 "loaded"', 'wait 1000',
+    'sendforeign {"v":1,"kind":"close"}', 'wait 2500',
+    'send {"v":1,"kind":"post","message":{"kind":"ping","n":9}}', 'expect 5000 "echo"',
+    'send {"v":1,"kind":"close"}', 'wait 2500', 'quit')
+  $s1Steps = @(Rows $s1 'STEP' | ForEach-Object { $_.Text })
+  $s1Refused = @($s1Steps | Where-Object { $_ -like 'send not taken: *"close"*' }).Count -eq 1
+  $s1Echo = @(Rows $s1 'EXPECT' | Where-Object { $_.Text -like 'ok *echo*' }).Count -eq 1
+  $s1Ok = ($null -ne $s1.Host) -and $s1.Host.HasExited -and ($s1.Host.ExitCode -eq 0)
+  Check 'S1 no --parent-pid: a foreign window''s close is refused, the host answers on, the panel''s close ends it' ($s1Refused -and $s1Echo -and $s1Ok) "refused=$s1Refused echo=$s1Echo exited0=$s1Ok"
+  $s2 = Drive 'S2' @("launch `"$hostA`" `"$a`"", 'expect 15000 "attached"', 'expect 15000 "loaded"',
+    'sendforeign {"v":1,"kind":"close"}', 'wait 2500', 'quit')
+  $s2Taken = @(Rows $s2 'STEP' | Where-Object { $_.Text -like 'send not taken: *' }).Count -eq 0
+  $s2Ok = ($null -ne $s2.Host) -and $s2.Host.HasExited -and ($s2.Host.ExitCode -eq 0)
+  Check 'S2 with --parent-pid: another window of the parent process is trusted (close taken, host exits 0)' ($s2Taken -and $s2Ok) "taken=$s2Taken exited0=$s2Ok"
   # --- P: the parent-pid watch alone (no parent window: top-level debug mode)
   $dummy = Start-Exe "$env:SystemRoot\System32\ping.exe" @('-n', '120', '127.0.0.1') -Quiet
   [void]$procs.Add($dummy)

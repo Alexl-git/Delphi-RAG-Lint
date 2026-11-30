@@ -10,6 +10,9 @@ program ViewHostParent;
     launch <host.exe> <bundle> [nopid]   start the host docked into the panel (nopid = no --parent-pid)
     expect <ms> <text>       wait up to <ms> for a bridge message, received after the last match, holding <text>
     send <json>              WM_COPYDATA <json> to the host window (the wParam of its first message)
+    sendforeign <json>       the same, but from the FORM window (wParam = not the --parent-hwnd window)
+    onattach <json>          arm: send <json> from inside the handler of the host's FIRST message (its
+                             "attached", sent from its constructor), i.e. before the WebView2 exists
     embed                    log GetParent(host window) and the host / panel client sizes
     resize <w> <h>           set the form's client size (the panel is alClient, so the panel follows)
     wait <ms>                pause
@@ -59,6 +62,7 @@ type
     FWaitUntil, FExpectUntil, FTimeoutMs: Int64;
     FExpectText: string;
     FHost: HWND;
+    FOnAttach: string;
     procedure Log(const pKind, pText: string);
     procedure Finish(pCode: Integer; const pWhy: string);
     procedure Bridge(pFrom: HWND; pJson: string);
@@ -66,7 +70,7 @@ type
     procedure RunStep(const pLine: string);
     function TryExpect: Boolean;
     procedure Launch(const pRest: string);
-    procedure SendJson(const pJson: string);
+    procedure SendJson(const pJson: string; pFrom: HWND = 0);
     procedure LogEmbed;
   public
     constructor CreateParent(const pSteps, pLog: string; pTimeoutMs: Int64);
@@ -144,10 +148,14 @@ end;
 
 procedure TParentForm.Bridge(pFrom: HWND; pJson: string);
 begin
-  if FHost = 0 then
-    FHost := pFrom;
   FMsgs.Add(pJson);
   Log('MSG', pJson);
+  if FHost = 0 then
+  begin
+    FHost := pFrom;
+    if FOnAttach <> '' then  { nested: the host is still blocked in its SendMessage }
+      SendJson(FOnAttach);
+  end;
 end;
 
 procedure TParentForm.Launch(const pRest: string);
@@ -179,7 +187,7 @@ begin
   Log('HOSTPID', IntToStr(PI.dwProcessId));
 end;
 
-procedure TParentForm.SendJson(const pJson: string);
+procedure TParentForm.SendJson(const pJson: string; pFrom: HWND);
 var
   Cds: TCopyDataStruct;
   Answer: DWORD_PTR;
@@ -189,7 +197,9 @@ begin
   Cds.cbData := Length(Bytes);
   Cds.lpData := Pointer(Bytes);
   Answer := 0;
-  if (FHost = 0) or (SendMessageTimeout(FHost, WM_COPYDATA, WPARAM(FPanel.Handle), LPARAM(@Cds),
+  if pFrom = 0 then
+    pFrom := FPanel.Handle;
+  if (FHost = 0) or (SendMessageTimeout(FHost, WM_COPYDATA, WPARAM(pFrom), LPARAM(@Cds),
     SMTO_ABORTIFHUNG, SEND_TIMEOUT_MS, @Answer) = 0) or (Answer = 0) then
     Log('STEP', 'send not taken: ' + pJson);
 end;
@@ -241,6 +251,10 @@ begin
   end
   else if SameText(Verb, 'send') then
     SendJson(Rest)
+  else if SameText(Verb, 'sendforeign') then
+    SendJson(Rest, Handle)
+  else if SameText(Verb, 'onattach') then
+    FOnAttach := Rest
   else if SameText(Verb, 'embed') then
     LogEmbed
   else if SameText(Verb, 'resize') then
