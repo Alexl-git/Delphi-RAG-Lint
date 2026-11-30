@@ -67,7 +67,7 @@ try {
   Check 'only the sink file is read in full' (($scanned -eq 1) -and ($total -eq 21)) "scanned=$scanned total=$total"
 
   $txt = [System.IO.File]::ReadAllText($jsonFile)
-  $rows = @(($txt | ConvertFrom-Json) | ForEach-Object { $_ })
+  $rows = @(($txt | ConvertFrom-Json | ForEach-Object { $_ }) | ForEach-Object { $_ })
   $eop = @($rows | Where-Object { $_.rule_id -eq 'enum-ordinal-persisted' -or $_.rule -eq 'enum-ordinal-persisted' })
   $inFixture = @($eop | Where-Object { "$($_.file)$($_.path)$($_.file_path)" -match 'uEnumPersist\.pas' })
   $want = @(Select-String -LiteralPath $fixture -SimpleMatch -Pattern '// TRIGGER').Count

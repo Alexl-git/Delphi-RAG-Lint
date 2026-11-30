@@ -34,7 +34,7 @@ function Run([string[]]$ArgList) {
 # `sql --json` rows are POSITIONAL arrays: rows[0][0]
 function SqlCount([string]$Db, [string]$Query) {
   $r = Run @('sql', '--db', $Db, '--json', '--query', $Query)
-  $j = $r.Out | ConvertFrom-Json
+  $j = $r.Out | ConvertFrom-Json | ForEach-Object { $_ }
   return [int]$j.rows[0][0]
 }
 $PageCountSql = "SELECT COUNT(DISTINCT lower(qualified_name)) FROM symbols WHERE kind IN ('unit','program','library','package','class','interface')"
@@ -72,7 +72,7 @@ function DeadLinks([string]$Root) {
   }
   $js = Join-Path $Root 'search-index.json'
   if (Test-Path $js) {
-    foreach ($e in @(([IO.File]::ReadAllText($js) | ConvertFrom-Json))) { CheckOne $js $Root $e.u }
+    foreach ($e in @(([IO.File]::ReadAllText($js) | ConvertFrom-Json | ForEach-Object { $_ }))) { CheckOne $js $Root $e.u }
   }
   return ,$dead.ToArray()
 }
@@ -171,7 +171,7 @@ try {
   Check 'paramref and an entity render (CountShapes)' ($b -match 'Counts the shapes of <code>pList</code> &lt;= FIX_MAX')
   Check 'unit page lists interface declarations only (CountShapes, FIX_MAX; not THidden)' (($b -match 'id="m-CountShapes"') -and ($b -match 'id="m-FIX_MAX"') -and ($b -notmatch 'id="m-THidden"'))
   Check 'an implementation-section class still gets its page' ((Test-Path "$out1\types\SiteB.THidden.html") -and ([IO.File]::ReadAllText("$out1\types\SiteB.THidden.html") -match 'section <b>implementation</b>'))
-  $idx = @([IO.File]::ReadAllText("$out1\search-index.json") | ConvertFrom-Json)
+  $idx = @([IO.File]::ReadAllText("$out1\search-index.json") | ConvertFrom-Json | ForEach-Object { $_ })
   Check 'search index: every page and listed member' ((@($idx | Where-Object { $_.k -in 'unit','program','class','interface' }).Count -eq $expected) -and (@($idx | Where-Object { $_.q -eq 'SiteA.TFixBase.Load' }).Count -eq 1))
   Check 'hub tree nests the classes under their unit' ($hub -match '(?s)<li><a href="units/SiteA\.html">SiteA</a>.*?<ul>.*?<a href="types/SiteA\.TFixBase\.html">TFixBase</a>')
   $all = (Get-ChildItem $out1 -Recurse -File | ForEach-Object { [IO.File]::ReadAllText($_.FullName) }) -join ''

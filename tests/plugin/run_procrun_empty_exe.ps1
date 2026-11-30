@@ -99,7 +99,8 @@ if ($lsp.Length -lt 2000) { Write-Host '  [FAIL] EnsureLspClient body not found 
 # ConvertLaunch starts ConvRulesEditor, whose path was proven by FileExists first (FindEditor).
 # Cmd.FieldRepo (1.52 Table Tools) LaunchEditor starts the field-repo editor: InvokeOpenEditor requires the
 # engine (ResolveContext -> RequireEngine/ReportEngineMissing) and proves the editor exe by FileExists first.
-$known = 'Cmd.FieldRepo=1 ConvertLaunch=1 Editor=2 GraphWindow=1 LiveDiagnostics=1 LspClient=1 ProcRun=1 ProjectNotifier=2 StructureCache=1'
+# ChartHost (1.60 CHARTFRAME) starts drag-lint-view.exe suspended into a kill-on-close job; the panel is only created when the host exe exists (FindHostExe), else the chart opens in the browser.
+$known = 'ChartHost=1 Cmd.FieldRepo=1 ConvertLaunch=1 Editor=2 GraphWindow=1 LiveDiagnostics=1 LspClient=1 ProcRun=1 ProjectNotifier=2 StructureCache=1'
 $seen = @()
 foreach ($f in (Get-ChildItem $SrcDir -Filter 'DragLint.Plugin.*.pas' | Sort-Object Name)) {
   $n = ([regex]::Matches([IO.File]::ReadAllText($f.FullName), '(?m)^(?!\s*(///|\{)).*\bCreateProcess[W]?\(')).Count

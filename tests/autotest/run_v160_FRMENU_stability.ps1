@@ -34,7 +34,7 @@ function Get-Plan([string]$Verb, [string]$Dfm, [string]$RepoFile) {
   $extra = if ($Verb -eq 'read-dfm') { @('--direction', 'dfm-to-repo') } else { @() }
   $r = Invoke-Engine (@('repo', $Verb, '--repo', $RepoFile, '--dfm', $Dfm, '--json') + $extra)
   $j = $null
-  try { $j = $r.Out | ConvertFrom-Json } catch { $j = $null }
+  try { $j = $r.Out | ConvertFrom-Json | ForEach-Object { $_ } } catch { $j = $null }
   $changes = @()
   if ($j -and $j.changeSet) { $changes = @($j.changeSet.changes) }
   return [pscustomobject]@{ Code = $r.Code; Json = $j; Changes = $changes; Out = $r.Out }

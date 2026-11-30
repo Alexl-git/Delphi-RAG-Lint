@@ -82,7 +82,7 @@ try {
   Check 'C1 dry run: exit 0, the plan line, 7 inserts (the stored PRICE column first), the dry-run line, no file changed' (($r.Code -eq 0) -and ($r.Out -match '(?m)^# plan [0-9a-f]{16}\r?$') -and ($r.Out -match 'write-grid ORDERS -> tvOrders \(TcxGridDBTableView\) in uGridWrite\.dfm: 7 changes, 0 blocked') -and ($r.Out -match '\[1\] insert uGridWrite\.dfm tvOrdersPRICE:  -> TcxGridDBColumn PRICE') -and ($r.Out -match 'dry run: nothing written') -and (((Get-FileHash $dfm).Hash + (Get-FileHash $pas).Hash) -eq $h0)) $r.Out
   $plan = ([regex]::Match($r.Out, '# plan ([0-9a-f]{16})')).Groups[1].Value
   $r = Run @('--dfm', $dfm, '--to', 'tvOrders', '--json')
-  $j = $null; try { $j = $r.Out | ConvertFrom-Json } catch { }
+  $j = $null; try { $j = $r.Out | ConvertFrom-Json | ForEach-Object { $_ } } catch { }
   Check 'C2 --json: one object; verb, mode dry-run, the same plan, 8 columns (1 existing + 7 new), the change set, not written' (($r.Code -eq 0) -and ($null -ne $j) -and ($j.verb -eq 'write-grid') -and ($j.mode -eq 'dry-run') -and ($j.plan -eq $plan) -and ($j.form -eq 'frmWrite') -and ($j.class -eq 'TcxGridDBTableView') -and ($j.table -eq 'ORDERS') -and (@($j.columns).Count -eq 8) -and ($j.columns[0].column -eq 'tvOrdersQTY') -and (-not $j.columns[0].new) -and ($j.columns[1].column -eq 'tvOrdersPRICE') -and $j.columns[1].new -and ($j.columns[1].propertiesClass -eq 'TcxSpinEditProperties') -and ($j.changeSet.direction -eq 'repo-to-dfm') -and ($j.changeSet.count -eq 7) -and ($j.written -eq $false) -and ($j.applied -eq 0) -and (@($j.backups).Count -eq 0)) $r.Out
   $r = Run @('--dfm', $dfm)
   Check 'C3 no --to: exit 2, nothing written' (($r.Code -eq 2) -and ($r.Out -match 'give the TcxGridDBTableView or TDBGrid')) $r.Out
@@ -101,7 +101,7 @@ try {
   $p1 = ([regex]::Match($r.Out, '# plan ([0-9a-f]{16})')).Groups[1].Value
   [IO.File]::WriteAllText($sel, "# plan $p1`r`nall`r`n")
   $r = Run @('--dfm', $dfm, '--to', 'DBGrid1', '--select', $sel, '--json')
-  $j = $null; try { $j = $r.Out | ConvertFrom-Json } catch { }
+  $j = $null; try { $j = $r.Out | ConvertFrom-Json | ForEach-Object { $_ } } catch { }
   Check 'C8 TDBGrid1 by --select all: mode select, 5 applied (the 2 unbound entries blocked), written' (($r.Code -eq 0) -and ($null -ne $j) -and ($j.mode -eq 'select') -and ($j.applied -eq 5) -and ($j.written -eq $true) -and ($j.changeSet.blocked -eq 2) -and (@($j.backups).Count -eq 1)) $r.Out
   $r = Run @('--dfm', $dfm, '--to', 'DBGrid2', '--apply')
   Check 'C9 TDBGrid2 (no persistent columns): 6 applied, the remark says it showed every field before' (($r.Code -eq 0) -and ($r.Out -match 'applied 6, written 1') -and ($r.Out -match 'DBGrid2 had no persistent columns')) $r.Out

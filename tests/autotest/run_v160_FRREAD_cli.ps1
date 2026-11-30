@@ -26,7 +26,7 @@ function Check([string]$Name, [bool]$Cond, [string]$Detail = '') {
   if ($Cond) { $script:pass++; Write-Host "PASS $Name" }
   else { $script:fail++; Write-Host "FAIL $Name $Detail" -ForegroundColor Red }
 }
-function ConvertFrom-EngineJson([string]$Text) { try { return ($Text | ConvertFrom-Json) } catch { return [pscustomobject]@{} } }
+function ConvertFrom-EngineJson([string]$Text) { try { return ($Text | ConvertFrom-Json | ForEach-Object { $_ }) } catch { return [pscustomobject]@{} } }
 function Invoke-Engine([string[]]$EngineArgs) {
   $out = & { $ErrorActionPreference = 'Continue'; & $Exe @EngineArgs 2>$null }
   return [pscustomobject]@{ Code = $LASTEXITCODE; Out = (@($out) -join "`n") }
@@ -53,7 +53,7 @@ try {
   $r = Invoke-Engine @('repo', 'read-grid', '--repo', $repoFile, '--dfm', $dfm, '--json')
   Check 'C2 dry run exit 0' ($r.Code -eq 0) "exit $($r.Code)"
   $j = $null
-  try { $j = $r.Out | ConvertFrom-Json } catch { $j = $null }
+  try { $j = $r.Out | ConvertFrom-Json | ForEach-Object { $_ } } catch { $j = $null }
   Check 'C2 one JSON object' ($null -ne $j) $r.Out
   if ($j) {
     Check 'C2 verb / mode / form' (($j.verb -eq 'read-grid') -and ($j.mode -eq 'dry-run') -and ($j.form -eq 'frmGridRead')) "$($j.verb) $($j.mode) $($j.form)"

@@ -173,6 +173,21 @@ if errorlevel 1 (
 )
 echo OK: staged Win64 drag-lint-switch.exe
 
+REM v160 INT: the chart viewer host and its WebView2 loader ship beside the engine. stage-engine.ps1 refreshes them only
+REM when it stages drag-lint.exe itself (Update-ToolExes, the locked-engine path); the plain copy above never calls it,
+REM so a normal build left them out of third_party\dll-win64. Stage them here, like drag-lint-switch.exe.
+pwsh -NoProfile -File "%ROOT%\build\stage-engine.ps1" -FreshExe "%ROOT%\src\tools\view-host\Win64\Debug\drag-lint-view.exe" -Target "%ROOT%\third_party\dll-win64\drag-lint-view.exe"
+if errorlevel 1 (
+  echo ERROR: failed to stage %ROOT%\third_party\dll-win64\drag-lint-view.exe
+  exit /b 1
+)
+copy /Y "%ROOT%\third_party\webview2\x64\WebView2Loader.dll" "%ROOT%\third_party\dll-win64\" >NUL
+if errorlevel 1 (
+  echo ERROR: failed to stage WebView2Loader.dll
+  exit /b 1
+)
+echo OK: staged drag-lint-view.exe + WebView2Loader.dll
+
 REM The draglint:// protocol handler ships beside the engine: Build-Installer
 REM throws without drag-lint-open.exe, so every engine build also builds it.
 call "%HERE%build_uri_handler.bat"

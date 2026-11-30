@@ -49,7 +49,7 @@ try {
   $p1 = New-Project (Join-Path $work 'r1')
   $target = Join-Path $work 'r1-target'
   [IO.Directory]::CreateDirectory($target) | Out-Null
-  $null = & cmd.exe /c ('mklink /J "' + (Join-Path $work 'r1\gone') + '" "' + $target + '"') 2>&1
+  $null = & { $ErrorActionPreference = 'Continue'; & cmd.exe /c ('mklink /J "' + (Join-Path $work 'r1\gone') + '" "' + $target + '"') 2>&1 }
   [IO.Directory]::Delete($target)
   $r = Read-Dfm $p1.Repo $p1.Dfm
   Check 'R1a a dangling junction in the project tree: the read runs' (($r.Code -eq 0) -and ($r.Out -notmatch 'specified path was not found')) "exit=$($r.Code)`n$($r.Out)"
@@ -69,6 +69,7 @@ while (-not (Test-Path -LiteralPath $stop) -and $i -lt 200000) {
   $churnPs1 = Join-Path $work 'churn.ps1'
   [IO.File]::WriteAllText($churnPs1, $script)
   $churn = Start-Process -FilePath powershell.exe -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $churnPs1, $churnRoot, $stop) -PassThru -WindowStyle Hidden
+  $null = $churn.Handle
   $bad = @()
   for ($k = 1; $k -le $Reads; $k++) {
     $r = Read-Dfm $p2.Repo $p2.Dfm
@@ -105,7 +106,7 @@ while (-not (Test-Path -LiteralPath $stop) -and $i -lt 200000) {
     [IO.File]::Copy($_.FullName, (Join-Path (Join-Path $r4 $dest) $_.Name))
   }
   [IO.File]::WriteAllText((Join-Path $r4 'p.dproj'), "<Project/>`r`n")
-  $null = & cmd.exe /c ('mklink /J "' + (Join-Path $r4 'mods\loop') + '" "' + $r4 + '"') 2>&1
+  $null = & { $ErrorActionPreference = 'Continue'; & cmd.exe /c ('mklink /J "' + (Join-Path $r4 'mods\loop') + '" "' + $r4 + '"') 2>&1 }
   $x4 = Join-Path $work 'r4.dlrepo'
   $null = & { $ErrorActionPreference = 'Continue'; & $Exe repo init --repo $x4 2>&1 }
   $outF = Join-Path $work 'r4.out'

@@ -22,7 +22,7 @@
 ; carries no value at all: the literal ENDS at 'Server=' (the value is spliced from config) or the
 ; value is a Format placeholder (%s, <%s>). Nothing is hardcoded, so the match now requires a VALUE
 ; character after the keyword: not a quote (end of literal), not '%' and not '<' (placeholders).
-; 'Password=masterkey', 'Data Source=.\SQLEXPRESS' and 'Server=prod01;...' still fire.
+; a literal that names a keyword WITH a value ('Data Source=.\SQLEXPRESS', 'Server=prod01;...', a password value) still fires.
 ; Fixture: tests\autotest\run_v160_fp_orm3.ps1 shape 4.
 ((literalString) @warn
   (#match? @warn "(?i)(password|pwd|user id|uid|data source|initial catalog|server)=\\s*[^\\s'%<]")

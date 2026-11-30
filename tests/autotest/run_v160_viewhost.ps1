@@ -130,7 +130,7 @@ try {
     return @{ Exit = $p.ExitCode; Rows = @($rows); Host = $hostProc }
   }
   function Rows($Run, [string]$Kind) { @($Run.Rows | Where-Object { $_.Kind -eq $Kind }) }
-  function Msgs($Run) { @(Rows $Run 'MSG' | ForEach-Object { $_.Text | ConvertFrom-Json }) }
+  function Msgs($Run) { @(Rows $Run 'MSG' | ForEach-Object { $_.Text | ConvertFrom-Json | ForEach-Object { $_ } }) }
   $bdir = "$Work\bundle b"
   $navB = '{"v":1,"kind":"navigate","bundle":' + (ConvertTo-Json $bdir -Compress) + '}'
   $navBad = '{"v":1,"kind":"navigate","bundle":' + (ConvertTo-Json "$Work\nothing-here" -Compress) + '}'
