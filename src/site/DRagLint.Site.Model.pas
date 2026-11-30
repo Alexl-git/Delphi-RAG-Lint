@@ -6,7 +6,10 @@ unit DRagLint.Site.Model;
   (case-insensitive -- a forward declaration and its full declaration share a name, the one with more members is
   shown). Pages are ordered by unit name, each unit followed by its own types by name; types whose file holds no
   unit come last. Every query orders by text keys (names, paths, lines), never by row ids, so an unchanged index
-  gives the same model and the site the same bytes. Read-only. }
+  gives the same model and the site the same bytes. Read-only.
+
+  1.61 (lane SITE2, G-77 S4): the depth facts -- callers, impact, DFM wiring, tables touched, has-a / held-by --
+  read through the same shared routines the find-callers / impact / wiring verbs use, so a page and a verb agree. }
 
 interface
 
@@ -18,13 +21,62 @@ const
   SITE_UNITS_DIR = 'units';
   /// <summary>The page folder of class / interface pages, relative to the site root.</summary>
   SITE_TYPES_DIR = 'types';
+  /// <summary>The impact depth a member lists (the `impact` verb's default --depth).</summary>
+  SITE_IMPACT_DEPTH = 3;
 
 type
   /// <summary>What a page documents.</summary>
   TSitePageKind = (spkUnit, spkType);
 
+  /// <summary>One resolved caller of a listed member: one row of `query find-callers --resolved` whose target is
+  /// the member (callback reaches by name are not attributed to one member and are left out).</summary>
+  TSiteCaller = record
+    /// <summary>The qualified name of the calling routine; '(unit level)' when none encloses the site.</summary>
+    CallerQName: string;
+    /// <summary>The full path of the file holding the call site.</summary>
+    FullPath: string;
+    /// <summary>The line of the call site (find-callers `line`); 0 when unknown.</summary>
+    Line: Integer;
+    /// <summary>'read' / 'write' for a property access; '' for a call.</summary>
+    Mode: string;
+    /// <summary>The interface method the site calls when it reaches the member only through dispatch; ''.</summary>
+    Via: string;
+  end;
+
+  /// <summary>One depth of a member's impact, as `impact --qname` prints it.</summary>
+  TSiteImpact = record
+    /// <summary>The depth (1 = direct callers).</summary>
+    Depth: Integer;
+    /// <summary>Callers found up to this depth.</summary>
+    Callers: Integer;
+    /// <summary>Units those callers live in.</summary>
+    Units: Integer;
+  end;
+
+  /// <summary>One DFM event binding of a form class, as `wiring --qname` prints it.</summary>
+  TSiteWiring = record
+    /// <summary>The handler method name.</summary>
+    Handler: string;
+    /// <summary>The full path of the .dfm holding the binding.</summary>
+    DfmPath: string;
+    /// <summary>The binding's line in the .dfm.</summary>
+    Line: Integer;
+  end;
+
+  /// <summary>One has-a edge: a field or property of a type whose declared type names another type page.</summary>
+  TSiteHasA = record
+    /// <summary>The field or property name.</summary>
+    MemberName: string;
+    /// <summary>The declared type text as indexed.</summary>
+    TypeText: string;
+    /// <summary>The qualified name of the held type's page.</summary>
+    QName: string;
+  end;
+
   /// <summary>One declaration listed on a page (a unit's interface declaration or a type's member).</summary>
   TSiteMember = record
+    /// <summary>The symbol id in the index (per database; never written to a page).</summary>
+    Id: Int64;
     /// <summary>The declared name.</summary>
     Name: string;
     /// <summary>The qualified name.</summary>
@@ -43,6 +95,19 @@ type
     Anchor: string;
     /// <summary>The member's doc comment.</summary>
     Doc: TSiteDoc;
+    /// <summary>True when the member is a routine or property, so its callers were looked up (an empty
+    /// Callers then means "no caller"; False means "not looked up").</summary>
+    HasCallers: Boolean;
+    /// <summary>The resolved callers, in find-callers order.</summary>
+    Callers: TArray<TSiteCaller>;
+    /// <summary>The impact levels (routines with a caller only), depth 1 to SITE_IMPACT_DEPTH.</summary>
+    Impact: TArray<TSiteImpact>;
+    /// <summary>The DFM events the member handles (symbol fact dfm_event, e.g. Button1.OnClick); ''.</summary>
+    DfmEvent: string;
+    /// <summary>The tables the member reads (symbol fact sql_reads, as stored); ''.</summary>
+    SqlReads: string;
+    /// <summary>The tables the member writes (symbol fact sql_writes, as stored); ''.</summary>
+    SqlWrites: string;
   end;
 
   /// <summary>One uses-clause entry of a unit.</summary>
@@ -89,6 +154,11 @@ type
     FAncestors: TArray<TSiteAncestor>;
     FDescendants: TArray<string>;
     FTypes: TArray<string>;
+    FWiring: TArray<TSiteWiring>;
+    FHasA: TArray<TSiteHasA>;
+    FHeldBy: TArray<string>;
+    FSqlReads: string;
+    FSqlWrites: string;
   public
     /// <summary>Unit page or type page.</summary>
     property PageKind: TSitePageKind read FPageKind write FPageKind;
@@ -126,6 +196,18 @@ type
     property Descendants: TArray<string> read FDescendants write FDescendants;
     /// <summary>The qualified names of the unit's own type pages (units only), sorted.</summary>
     property Types: TArray<string> read FTypes write FTypes;
+    /// <summary>The DFM event bindings of a form class (`wiring --qname` order); empty for a class that roots no
+    /// .dfm and for every unit page.</summary>
+    property Wiring: TArray<TSiteWiring> read FWiring write FWiring;
+    /// <summary>The types this type holds through a field or property, private ones included (types only), in
+    /// declaration order.</summary>
+    property HasA: TArray<TSiteHasA> read FHasA write FHasA;
+    /// <summary>The qualified names of the kept types that hold this one through a field or property, sorted.</summary>
+    property HeldBy: TArray<string> read FHeldBy write FHeldBy;
+    /// <summary>The tables the type's members read, private ones included: sorted, unique, ', '-joined; ''.</summary>
+    property SqlReads: string read FSqlReads write FSqlReads;
+    /// <summary>The tables the type's members write, private ones included: sorted, unique, ', '-joined; ''.</summary>
+    property SqlWrites: string read FSqlWrites write FSqlWrites;
   end;
 
   /// <summary>The site model: every page and the link map the renderer resolves crefs with.</summary>
@@ -137,6 +219,7 @@ type
     FByQName: TDictionary<string, TSitePage>;
     FUrls: TDictionary<string, string>;
     FShort: TDictionary<string, string>;
+    FShortPage: TDictionary<string, TSitePage>;
     FTotalPages: Integer;
     procedure AddUrl(const pQName, pUrl: string);
     procedure AddPage(pPage: TSitePage);
@@ -150,8 +233,21 @@ type
     /// <param name="pDb">The index (opened read-only).</param>
     /// <param name="pMaxPages">At most this many pages, in page order; 0 = every page.</param>
     /// <exception cref="Exception">The index cannot be opened or read (the store's own exception).</exception>  // dl:ok doc-drift@7f20 -- REVIEWED 2026-11-30 REVFIX: the exception is the index store's, raised below Load when it opens the database; the body names none by design
-    /// <remarks>Links to a page cut by pMaxPages are not made: the model only knows the pages it keeps.</remarks>
+    /// <remarks>Links to a page cut by pMaxPages are not made: the model only knows the pages it keeps.
+    /// <para>1.61 (G-77 S4): every listed routine and property also gets its resolved callers (the rows of
+    /// `query find-callers --resolved --name` whose target is that member, callback reaches left out), every listed
+    /// routine with a caller its impact levels (DRagLint.Wiring.ImpactLevelsForQName, depth SITE_IMPACT_DEPTH, as
+    /// `impact`), its symbol facts dfm_event / sql_reads / sql_writes; every class that roots a .dfm its event
+    /// bindings (DRagLint.Wiring.FormEventHandlers, as `wiring`); every type its has-a edges and held-by list.
+    /// Callers and impact are looked up once per member name / qualified name.</para></remarks>
     procedure Load(const pDb: string; pMaxPages: Integer);
+    /// <summary>The kept page a type or unit name written on a page of unit pUnitQName names.</summary>
+    /// <param name="pName">A qualified or short type / unit name.</param>
+    /// <param name="pUnitQName">The unit of the page the name is written on (for an unqualified name).</param>
+    /// <returns>The page; nil when no kept page carries the name, or when a short name is carried by more than
+    /// one page.</returns>
+    /// <remarks>Tried in the order Resolve uses, pages only (never a member).</remarks>
+    function ResolvePage(const pName, pUnitQName: string): TSitePage;
     /// <summary>The site-root-relative URL documenting a cref, as written on a page of unit pUnitQName.</summary>
     /// <param name="pCref">The cref.</param>
     /// <param name="pUnitQName">The unit of the page the cref is written on (for an unqualified cref).</param>
@@ -172,8 +268,9 @@ type
 implementation
 
 uses
-  System.JSON, System.StrUtils, System.Generics.Defaults, Data.DB, FireDAC.Comp.Client, FireDAC.Stan.Param, DRagLint.Core.Interfaces,
-  DRagLint.Storage.SQLite;
+  System.JSON, System.StrUtils, System.Generics.Defaults, System.RegularExpressions, Data.DB, FireDAC.Comp.Client,
+  FireDAC.Stan.Param, DRagLint.Core.Model, DRagLint.Core.Interfaces, DRagLint.Storage.SQLite, DRagLint.Query.Callers,
+  DRagLint.Wiring;
 
 const
   UNIT_KINDS = '''unit'',''program'',''library'',''package''';
@@ -214,12 +311,31 @@ const
   SQL_ANCESTORS =
     'SELECT symbol_id, ordinal, ancestor_name, ancestor_kind, ancestor_symbol_id FROM type_ancestors ' +
     'ORDER BY symbol_id, ordinal';
+  SQL_FACTS =
+    'SELECT symbol_id, sql_reads, sql_writes, dfm_event FROM symbol_facts WHERE sql_reads IS NOT NULL OR ' +
+    'sql_writes IS NOT NULL OR dfm_event IS NOT NULL ORDER BY symbol_id';
+  SQL_DFM_ROOTS = 'SELECT DISTINCT lower(class_name) AS c FROM dfm_objects WHERE depth = 0 ORDER BY 1';
   PRIVATE_WORD = 'private';
   ANCHOR_PREFIX = 'm-';
+  CALLBACK_CONFIDENCE = 'callback';
+  TABLE_SEPARATOR = ', ';
+  HAS_SEPARATOR = #9;
+  { the member kinds whose callers a page lists, and the routine kinds among them that also list impact }
+  CALLER_KINDS: array[0..5] of string = ('method', 'function', 'procedure', 'constructor', 'destructor', 'property');
+  ROUTINE_KINDS: array[0..4] of string = ('method', 'function', 'procedure', 'constructor', 'destructor');
+  { the member kinds that make a has-a edge }
+  HAS_A_KINDS: array[0..2] of string = ('field', 'property', 'class_var');
+  TYPE_NAME_PATTERN = '[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*';
 
 type
   { the doc of a symbol id; the first row wins }
   TDocMap = TDictionary<Int64, TSiteDoc>;
+
+  { the symbol facts a page shows of one symbol id }
+  TFactRow = record
+    Reads, Writes, DfmEvent: string;
+  end;
+  TFactMap = TDictionary<Int64, TFactRow>;
 
 function TextOf(pF: TField): string;
 begin
@@ -317,10 +433,12 @@ begin
   FByQName:= TDictionary<string, TSitePage>.Create;
   FUrls:= TDictionary<string, string>.Create;
   FShort:= TDictionary<string, string>.Create;
+  FShortPage:= TDictionary<string, TSitePage>.Create;
 end;
 
 destructor TSiteModel.Destroy;
 begin
+  FShortPage.Free;
   FShort.Free;
   FUrls.Free;
   FByQName.Free;
@@ -354,10 +472,28 @@ begin
   begin
     var Key:= LowerCase(P.Name);
     if FShort.ContainsKey(Key) then
-      FShort[Key]:= ''  { ambiguous: no short link }
+    begin
+      FShort[Key]:= '';  { ambiguous: no short link }
+      FShortPage[Key]:= nil;
+    end
     else
+    begin
       FShort.Add(Key, P.Url);
+      FShortPage.Add(Key, P);
+    end;
   end;
+end;
+
+function TSiteModel.ResolvePage(const pName, pUnitQName: string): TSitePage;
+begin
+  var Key:= pName.Trim;
+  if Key = '' then
+    Exit(nil);
+  Result:= Find(Key);
+  if (Result = nil) and (pUnitQName <> '') then
+    Result:= Find(pUnitQName + '.' + Key);
+  if (Result = nil) and not FShortPage.TryGetValue(LowerCase(Key), Result) then
+    Result:= nil;
 end;
 
 function TSiteModel.Find(const pQName: string): TSitePage;
@@ -401,6 +537,14 @@ begin
   TArray.Sort<string>(Result, TStringComparer.Ordinal);
 end;
 
+{ the table names of one stored sql_reads / sql_writes fact (a ', '-joined display list) into pMap[pKey] }
+procedure AddTables(pMap: TBackRefs; pKey: TSitePage; const pFact: string);
+begin
+  for var T in pFact.Split([',']) do
+    if T.Trim <> '' then
+      AddUnique(pMap, pKey, T.Trim.ToUpperInvariant);
+end;
+
 type
   { one raw page row before the cut, with its file }
   TPageRow = record
@@ -409,11 +553,16 @@ type
   end;
 
   { the loader: one pass per table, everything joined in memory by id, emitted in text order }
-  TSiteLoader = class
+  TSiteLoader = class  // dl:ok high-response@0000 -- REVIEWED 2026-11-30 SITE2: one loader pass per index table; the S4 depth passes (facts, callers, wiring, has-a) are small methods over the same page maps
   strict private
     FModel: TSiteModel;
     FQ: TFDQuery;
+    FStore: ISymbolStore;
     FDocs: TDocMap;
+    FFacts: TFactMap;
+    FReads: TBackRefs;
+    FWrites: TBackRefs;
+    FHas: TBackRefs;
     FUnits: TList<TPageRow>;
     FTypes: TList<TPageRow>;
     FPageOfId: TDictionary<Int64, TSitePage>;
@@ -426,26 +575,36 @@ type
     procedure ReadMembers(const pSql: string; pUnitDecls: Boolean);
     procedure ReadUses;
     procedure ReadAncestors;
+    procedure ReadFacts;
+    procedure SumTables;
+    procedure ResolveHasA;
+    procedure ReadCallers;
+    procedure ReadWiring;
     function DocOf(pId: Int64): TSiteDoc;
     function KeptQName(pPage: TSitePage): string;
   public
-    constructor Create(pModel: TSiteModel; pQ: TFDQuery);
+    constructor Create(pModel: TSiteModel; pQ: TFDQuery; const pStore: ISymbolStore);
     destructor Destroy; override;
     procedure Run(pMaxPages: Integer);
   end;
 
-constructor TSiteLoader.Create(pModel: TSiteModel; pQ: TFDQuery);
+constructor TSiteLoader.Create(pModel: TSiteModel; pQ: TFDQuery; const pStore: ISymbolStore);
 begin
   inherited Create;
   FModel:= pModel;
   FQ:= pQ;
+  FStore:= pStore;
   FDocs:= TDocMap.Create;
+  FFacts:= TFactMap.Create;
   FUnits:= TList<TPageRow>.Create;
   FTypes:= TList<TPageRow>.Create;
   FPageOfId:= TDictionary<Int64, TSitePage>.Create;
   FOwnDecl:= TDictionary<Int64, TSitePage>.Create;
   FUnitOfFile:= TDictionary<Int64, TSitePage>.Create;
   FKept:= TDictionary<TSitePage, Boolean>.Create;
+  FReads:= TBackRefs.Create([doOwnsValues]);
+  FWrites:= TBackRefs.Create([doOwnsValues]);
+  FHas:= TBackRefs.Create([doOwnsValues]);
 end;
 
 destructor TSiteLoader.Destroy;
@@ -463,6 +622,10 @@ begin
   FPageOfId.Free;
   FTypes.Free;
   FUnits.Free;
+  FHas.Free;
+  FWrites.Free;
+  FReads.Free;
+  FFacts.Free;
   FDocs.Free;
   inherited Destroy;
 end;
@@ -647,7 +810,23 @@ begin
           M.Visibility:= TextOf(FMods);
           M.Line:= FLine.AsInteger;
           M.IsClassMethod:= FlagOf(FClassMethod);
-          M.Doc:= DocOf(FId.AsLargeInt);
+          M.Id:= FId.AsLargeInt;
+          M.Doc:= DocOf(M.Id);
+          var Fact: TFactRow;
+          if FFacts.TryGetValue(M.Id, Fact) then
+          begin
+            M.DfmEvent:= Fact.DfmEvent;
+            M.SqlReads:= Fact.Reads;
+            M.SqlWrites:= Fact.Writes;
+          end;
+          if not pUnitDecls then
+          begin
+            { a type's tables and has-a edges count its private members too }
+            AddTables(FReads, CurPage, M.SqlReads);
+            AddTables(FWrites, CurPage, M.SqlWrites);
+            if MatchText(M.Kind, HAS_A_KINDS) and (M.Signature.Trim <> '') then
+              AddUnique(FHas, CurPage, M.Name + HAS_SEPARATOR + M.Signature);
+          end;
           if (not pUnitDecls) and ContainsText(M.Visibility, PRIVATE_WORD) then
             CurPage.PrivateCount:= CurPage.PrivateCount + 1
           else
@@ -758,15 +937,190 @@ begin
   end;
 end;
 
+procedure TSiteLoader.ReadFacts;
+begin
+  FQ.SQL.Text:= SQL_FACTS;
+  FQ.Open;
+  try
+    var FId:= FQ.FieldByName('symbol_id');
+    var FReadsF:= FQ.FieldByName('sql_reads');
+    var FWritesF:= FQ.FieldByName('sql_writes');
+    var FDfm:= FQ.FieldByName('dfm_event');
+    while not FQ.Eof do
+    begin
+      var F: TFactRow;
+      F.Reads:= TextOf(FReadsF).Trim;
+      F.Writes:= TextOf(FWritesF).Trim;
+      F.DfmEvent:= TextOf(FDfm).Trim;
+      FFacts.AddOrSetValue(FId.AsLargeInt, F);
+      FQ.Next;
+    end;
+  finally
+    FQ.Close;
+  end;
+end;
+
+{ the per-type table lists, sorted and joined }
+procedure TSiteLoader.SumTables;
+begin
+  for var Pair in FReads do
+    Pair.Key.SqlReads:= string.Join(TABLE_SEPARATOR, Sorted(Pair.Value));
+  for var Pair in FWrites do
+    Pair.Key.SqlWrites:= string.Join(TABLE_SEPARATOR, Sorted(Pair.Value));
+end;
+
+{ every type name in a field / property type text that names another kept type page is a has-a edge; needs the link
+  map (BuildLinks) }
+procedure TSiteLoader.ResolveHasA;
+begin
+  var Holders:= TBackRefs.Create([doOwnsValues]);
+  try
+    for var Pair in FHas do
+    begin
+      var P:= Pair.Key;
+      var Edges: TArray<TSiteHasA>:= [];
+      for var Entry in Pair.Value do
+      begin
+        var Cut:= Entry.IndexOf(HAS_SEPARATOR);
+        var MemberName:= Entry.Substring(0, Cut);
+        var TypeText:= Entry.Substring(Cut + 1).Trim;
+        for var Tok in TRegEx.Matches(TypeText, TYPE_NAME_PATTERN) do
+        begin
+          var T:= FModel.ResolvePage(Tok.Value, P.UnitQName);
+          if (T = nil) or (T = P) or (T.PageKind <> spkType) then
+            Continue;
+          var Known:= False;
+          for var E in Edges do
+            if SameText(E.MemberName, MemberName) and SameText(E.QName, T.QName) then
+              Known:= True;
+          if Known then
+            Continue;
+          var Edge: TSiteHasA;
+          Edge.MemberName:= MemberName;
+          Edge.TypeText:= TypeText;
+          Edge.QName:= T.QName;
+          Edges:= Edges + [Edge];
+          AddUnique(Holders, T, P.QName);
+        end;
+      end;
+      P.HasA:= Edges;
+    end;
+    for var Pair in Holders do
+      Pair.Key.HeldBy:= Sorted(Pair.Value);
+  finally
+    Holders.Free;
+  end;
+end;
+
+{ callers per listed routine / property (one find-callers lookup per member name), impact per routine with a caller
+  (one walk per qualified name) }
+procedure TSiteLoader.ReadCallers;
+begin
+  var ByName:= TDictionary<string, TQueryCallerRows>.Create;
+  var ByQName:= TDictionary<string, TArray<TSiteImpact>>.Create;
+  try
+    for var P in FModel.Pages do
+    begin
+      var Ms:= P.Members;
+      for var I:= 0 to High(Ms) do
+      begin
+        if not MatchText(Ms[I].Kind, CALLER_KINDS) then
+          Continue;
+        Ms[I].HasCallers:= True;
+        var Rows: TQueryCallerRows;
+        if not ByName.TryGetValue(LowerCase(Ms[I].Name), Rows) then
+        begin
+          Rows:= ResolvedCallersForName(FStore, Ms[I].Name, True);
+          ByName.Add(LowerCase(Ms[I].Name), Rows);
+        end;
+        var Callers: TArray<TSiteCaller>:= [];
+        for var Row in Rows do
+          if (Row.Confidence <> CALLBACK_CONFIDENCE) and SameText(Row.TargetQName, Ms[I].QName) then
+          begin
+            var C: TSiteCaller;
+            C.CallerQName:= Row.CallerQName;
+            C.FullPath:= if Row.FullPath <> '' then Row.FullPath else Row.FilePath;
+            C.Line:= Row.CallSiteLine;
+            C.Mode:= Row.Mode;
+            C.Via:= Row.Via;
+            Callers:= Callers + [C];
+          end;
+        Ms[I].Callers:= Callers;
+        if (Length(Callers) = 0) or not MatchText(Ms[I].Kind, ROUTINE_KINDS) then
+          Continue;
+        var Impact: TArray<TSiteImpact>;
+        if not ByQName.TryGetValue(LowerCase(Ms[I].QName), Impact) then
+        begin
+          Impact:= [];
+          var Levels: TArray<TImpactLevel>;
+          if ImpactLevelsForQName(FStore, Ms[I].QName, SITE_IMPACT_DEPTH, Levels) then
+            for var L in Levels do
+            begin
+              var S: TSiteImpact;
+              S.Depth:= L.Depth;
+              S.Callers:= L.CallerCount;
+              S.Units:= L.UnitCount;
+              Impact:= Impact + [S];
+            end;
+          ByQName.Add(LowerCase(Ms[I].QName), Impact);
+        end;
+        Ms[I].Impact:= Impact;
+      end;
+      P.Members:= Ms;
+    end;
+  finally
+    ByQName.Free;
+    ByName.Free;
+  end;
+end;
+
+{ the .dfm event bindings of every kept class that roots a .dfm, as `wiring --qname` lists them }
+procedure TSiteLoader.ReadWiring;
+begin
+  var Roots:= TDictionary<string, Boolean>.Create;
+  try
+    FQ.SQL.Text:= SQL_DFM_ROOTS;
+    FQ.Open;
+    try
+      var FC:= FQ.FieldByName('c');
+      while not FQ.Eof do
+      begin
+        Roots.AddOrSetValue(TextOf(FC), True);
+        FQ.Next;
+      end;
+    finally
+      FQ.Close;
+    end;
+    for var P in FModel.Pages do
+      if (P.PageKind = spkType) and Roots.ContainsKey(LowerCase(P.Name)) then
+      begin
+        var Ws: TArray<TSiteWiring>:= [];
+        for var R in FormEventHandlers(FStore, P.QName) do
+        begin
+          var W: TSiteWiring;
+          W.Handler:= R.NameText;
+          W.DfmPath:= FStore.GetFilePath(R.FileId);
+          W.Line:= R.StartLine;
+          Ws:= Ws + [W];
+        end;
+        P.Wiring:= Ws;
+      end;
+  finally
+    Roots.Free;
+  end;
+end;
+
 procedure TSiteLoader.Run(pMaxPages: Integer);
 begin
   LoadDocs(FQ, FDocs);
+  ReadFacts;
   ReadPages(SQL_UNITS, spkUnit, FUnits);
   ReadPages(SQL_TYPES, spkType, FTypes);
   Order(pMaxPages);
   AssignUrls;
   ReadMembers(SQL_TYPE_MEMBERS, False);
   ReadMembers(SQL_UNIT_DECLS, True);
+  SumTables;
   ReadUses;
   ReadAncestors;
   { the unit's own type pages, and the link map }
@@ -778,6 +1132,9 @@ begin
         U.Types:= U.Types + [P.QName];
     end;
   FModel.BuildLinks;
+  ResolveHasA;
+  ReadCallers;
+  ReadWiring;
 end;
 
 { TSiteModel loading }
@@ -788,7 +1145,7 @@ begin
   var Q:= TFDQuery.Create(nil);
   try
     Q.Connection:= (Store as TSQLiteSymbolStore).GetConnection;
-    var Loader:= TSiteLoader.Create(Self, Q);
+    var Loader:= TSiteLoader.Create(Self, Q, Store);
     try
       Loader.Run(pMaxPages);
     finally

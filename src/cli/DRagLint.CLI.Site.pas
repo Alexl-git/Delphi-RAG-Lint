@@ -2,13 +2,17 @@ unit DRagLint.CLI.Site;
 
 { drag-lint 1.60 -- lane SITE (G-77 S3, PLAN-160 item 3; owner default Q160-7 A): the `site` verb.
 
-    drag-lint site (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N]
+    drag-lint site (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N] [--full]
 
   Writes a static API reference site of one project index (DRagLint.Site.Generator): a hub page with the unit /
   class tree and a search box, one page per unit and one per class / interface with their DocInsight text, members
   and one chart (viewer v1). Parses its own flags (like metrics / sbom): DRagLint.CLI.ParseArgs returns before its
   flag loop for this verb and DRagLint.CLI.RunCommand dispatches here in one line. The accepted flags are the ONE
-  table SITE_FLAG_NAMES. Contract: C:\TEMP\claude\lanes\v160\CONTRACTS.md section 3. }
+  table SITE_FLAG_NAMES. Contract: C:\TEMP\claude\lanes\v160\CONTRACTS.md section 3.
+
+  1.61 (lane SITE2, G-77 S4): pages gain callers, impact, DFM wiring, tables touched and a collaboration chart; a
+  re-run over its own site is incremental (changed files only; --full lays out every chart again) and prints a second
+  summary line: written / unchanged / removed pages, charts laid out / reused. }
 
 interface
 
@@ -35,14 +39,14 @@ const
   CExitUsage = 2;
   CExitUnknownFlag = 3;
   CFirstArg = 2; // ParamStr(1) is the verb
-  CUsage = 'usage: drag-lint site (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N]';
+  CUsage = 'usage: drag-lint site (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N] [--full]';
 
 type
-  TSiteFlag = (sfDb, sfProject, sfOutput, sfOut, sfMaxPages, sfHelp, sfOutputEncoding);
+  TSiteFlag = (sfDb, sfProject, sfOutput, sfOut, sfMaxPages, sfHelp, sfOutputEncoding, sfFull);
 
 const
   SITE_FLAG_NAMES: array[TSiteFlag] of string = ('--db', '--project', '--output', '--out', '--max-pages', '--help',
-    '--output-encoding');
+    '--output-encoding', '--full');
   SITE_VALUE_FLAGS = [sfDb, sfProject, sfOutput, sfOut, sfMaxPages, sfOutputEncoding];
 
 type
@@ -50,6 +54,7 @@ type
     DbPath, Project, OutDir: string;
     MaxPages: Integer;
     ShowHelp: Boolean;
+    Full: Boolean;
   end;
 
 function Usage(const pWhy: string): Integer;
@@ -115,6 +120,7 @@ begin
           Exit(False);
         end;
       sfHelp: pArgs.ShowHelp:= True;
+      sfFull: pArgs.Full:= True;
       sfOutputEncoding: ; { consumed by Run before the dispatch; accepted so it is not "unknown" }
     end;
     Inc(I);
@@ -160,6 +166,7 @@ begin
   Opts.OutDir:= pArgs.OutDir;
   Opts.MaxPages:= pArgs.MaxPages;
   Opts.EngineVersion:= DRAGLINT_VERSION;
+  Opts.Full:= pArgs.Full;
   try
     Opts.DotExe:= ResolveGraphvizDot('', DragLintSettingsPath, '', ExtractFilePath(ParamStr(0)), SHARED_DOT_DEFAULT);
   except
@@ -173,6 +180,8 @@ begin
     if R.TotalPages > R.Pages then
       Writeln(Format('%s: --max-pages %d: %d of %d page(s) written; names without a page are not linked', [CVerb,
         pArgs.MaxPages, R.Pages, R.TotalPages]));
+    Writeln(Format('%s: %d page(s) written, %d unchanged, %d removed; %d chart(s) laid out, %d reused', [CVerb,
+      R.Written, R.Unchanged, R.Removed, R.LaidOut, R.Reused]));
     Result:= CExitOk;
   except
     on E: ESiteOutDir do

@@ -145,9 +145,9 @@ try {
   [IO.File]::AppendAllText("$work\deadcopy\index.html", '<script src="https://cdn.example.invalid/x.js"></script>')
   Check 'A1 POSITIVE CONTROL: the offline check sees a planted remote script' ((OfflineProblems "$work\deadcopy").Count -eq 1)
 
-  # one chart per page, viewer v1
-  $noChart = @($pages | Where-Object { ([regex]::Matches([IO.File]::ReadAllText($_.FullName), '<svg\b')).Count -ne 1 })
-  Check 'exactly one chart (svg) per page' ($noChart.Count -eq 0) (($noChart | ForEach-Object Name) -join ', ')
+  # one chart per unit page, two per type page (1.61 G-77 S4 adds the collaboration chart), viewer v1
+  $noChart = @($pages | Where-Object { ([regex]::Matches([IO.File]::ReadAllText($_.FullName), '<svg\b')).Count -ne $(if ($_.Directory.Name -eq 'types') { 2 } else { 1 }) })
+  Check 'one chart (svg) per unit page, two per type page' ($noChart.Count -eq 0) (($noChart | ForEach-Object Name) -join ', ')
   $b = [IO.File]::ReadAllText("$out1\units\SiteB.html")
   Check 'page loads the shared viewer v1 and the site css' (($b -match '<script src="\.\./viewer\.js">') -and ($b -match 'href="\.\./site\.css"') -and ([IO.File]::ReadAllText("$out1\viewer.js") -match 'var VIEWER = 1;'))
   $svgB = [regex]::Match($b, '(?s)<svg\b.*?</svg>').Value

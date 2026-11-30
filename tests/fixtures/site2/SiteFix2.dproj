@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <MainSource>SiteFix2.dpr</MainSource>
+  </PropertyGroup>
+  <ItemGroup>
+    <DelphiCompile Include="$(MainSource)">
+      <MainSource>MainSource</MainSource>
+    </DelphiCompile>
+    <DCCReference Include="SiteCore.pas"/>
+    <DCCReference Include="SiteUse.pas"/>
+    <DCCReference Include="SiteForm.pas">
+      <Form>SiteForm1</Form>
+    </DCCReference>
+    <DCCReference Include="SiteFar.pas"/>
+  </ItemGroup>
+</Project>
