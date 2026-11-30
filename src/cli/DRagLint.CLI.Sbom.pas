@@ -617,7 +617,7 @@ begin
   end;
 end;
 
-function TSbomRun.JudgeRoutine(const pQueries: TObjectList<TFDQuery>; const pQName: string; out pUnitNo: Integer;
+function TSbomRun.JudgeRoutine(const pQueries: TObjectList<TFDQuery>; const pQName: string; out pUnitNo: Integer;  // dl:ok too-many-exit-points@b08f -- REVIEWED 2026-11-30 v161 SBOMVEX: one guard exit per verdict row of the documented VEX table (map absent / no source / not declared / published / referenced); folding them hides which row decided
   out pWhy: string): TRoutineVerdict;
 var
   LUnitName, LSite, LLeaf: string;
@@ -924,6 +924,7 @@ var
   LValue: TJSONValue;
 begin
   pValue:= '';
+  pError:= '';
   LValue:= pObj.GetValue(pMember);
   if LValue = nil then
     Exit(True);
@@ -935,7 +936,7 @@ begin
 end;
 
 { One row of the --vex input. False (pError set) on any member it does not know or cannot use. }
-function ParseVexRow(const pValue: TJSONValue; const pWhere: string; out pRow: TVexInput; out pError: string): Boolean;
+function ParseVexRow(const pValue: TJSONValue; const pWhere: string; out pRow: TVexInput; out pError: string): Boolean;  // dl:ok too-many-exit-points@cc88 -- REVIEWED 2026-11-30 v161 SBOMVEX: input validator, one guard exit per refused member with its own message; a single exit would need a flag per check
 var
   LObj, LSource: TJSONObject;
   LPair: TJSONPair;
@@ -945,7 +946,7 @@ var
 begin
   pRow:= Default(TVexInput);
   pError:= '';
-  if not (pValue is TJSONObject) then
+  if pValue is not TJSONObject then
   begin
     pError:= pWhere + ': not an object';
     Exit(False);
@@ -968,7 +969,7 @@ begin
   end;
   if LObj.GetValue(CVexSource) <> nil then
   begin
-    if not (LObj.GetValue(CVexSource) is TJSONObject) then
+    if LObj.GetValue(CVexSource) is not TJSONObject then
     begin
       pError:= pWhere + ': "' + CVexSource + '" must be an object with "name" and "url"';
       Exit(False);
@@ -1016,7 +1017,7 @@ begin
   LRoot:= TJSONObject.ParseJSONValue(TFile.ReadAllText(pPath, TEncoding.UTF8));
   try
     LList:= if LRoot is TJSONObject then TJSONObject(LRoot).GetValue(CVexRoot) else nil;
-    if not (LList is TJSONArray) then
+    if LList is not TJSONArray then
     begin
       pError:= pPath + ': not a JSON object with a "' + CVexRoot + '" array';
       Exit(False);

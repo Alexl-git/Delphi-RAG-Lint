@@ -989,7 +989,7 @@ begin
   LRefs:= TStringList.Create;
   try
     LRefs.CaseSensitive:= True;
-    for LUnitNo in pVuln.AffectedUnits do
+    for LUnitNo in pVuln.AffectedUnits do  // dl:ok index-possibly-out-of-range@2d63 -- REVIEWED 2026-11-30 v161 SBOMVEX: AffectedUnits holds unit numbers of this same model, set by TSbomRun.JudgeRoutine from the unit list FUnitGroup is built over; an out-of-range number is a bug ERangeError should surface
       if LRefs.IndexOf(FUnitGroup[LUnitNo].Ref) < 0 then
         LRefs.Add(FUnitGroup[LUnitNo].Ref);
     if LRefs.Count = 0 then

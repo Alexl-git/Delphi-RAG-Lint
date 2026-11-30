@@ -586,7 +586,7 @@ begin
     'file needs the # plan line of its dry run; exit 1 view / event / write failure or a changed plan, 2 usage)');
   Writeln('  drag-lint sbom               --project <x.dproj> [--output <file.cdx.json>] [--exe <delivered.exe>] [--app-version <v>]');
   Writeln('                               [--db <project.sqlite>] [--library-db <db>|none]... [--catalogue <file.json>]');
-  Writeln('                               [--map <file.map>] [--bsi [--creator <name>] [--creator-email <address>]]');
+  Writeln('                               [--map <file.map>] [--bsi [--creator <name>] [--creator-email <address>]] [--vex <vulnerabilities.json>]');
   Writeln('                               CycloneDX 1.6 JSON software bill of materials from the project index (source closure).');
   Writeln('                               One component per unit group: every unit of the project index, each unit its uses rows reach in a');
   Writeln('                               library index (transitively), and each used unit with no source. The catalogue');
@@ -601,8 +601,11 @@ begin
   Writeln('                               SBOM creator; bsi:component:* file properties of --exe if it has an MZ header); what cannot be');
   Writeln('                               filled is NOT invented, it is named per component as drag-lint:bsi:unfilled (summary on stderr).');
   Writeln('                               Limits, stated in the document (compositions "incomplete", drag-lint:sbom:scope): runtime packages');
-  Writeln('                               and DLLs are not listed; no VEX. --library-db none = direct uses only.');
-  Writeln('                               Exit 0 = written (--output, else stdout); 1 = an index, the catalogue, --exe or --map cannot be read;');
+  Writeln('                               and DLLs are not listed. --library-db none = direct uses only.');
+  Writeln('                               --vex reads known vulnerabilities (id + vulnerable routines) and writes one CycloneDX VEX row each:');
+  Writeln('                               not_affected (code_not_reachable: no reference by name in the closure; code_not_present: --map does');
+  Writeln('                               not link the unit), else in_triage. Never exploitable / affected. Call sites relative to the project.');
+  Writeln('                               Exit 0 = written (--output, else stdout); 1 = an index, the catalogue, --exe, --map or --vex cannot be read;');
   Writeln('                               2 = no --project / no index for it / --creator-email is no address; 3 = unknown flag.');
   Writeln('  drag-lint repo field-usage    --fields "A,B,C" [--json] [--db <index> | --project <project file>]   (read-only: where the project index finds each field, as the kinds dfm, grid, lookup, code; a field nothing uses is left out; the IDE Select Fields dialog draws its usage icons from it)');
   Writeln('  drag-lint site               (--db <project.sqlite> | --project <x.dproj>) --output <dir> [--max-pages N]');
@@ -1782,7 +1785,7 @@ begin
   begin
     Writeln('  drag-lint sbom               --project <x.dproj> [--output <file.cdx.json>] [--exe <delivered.exe>] [--app-version <v>]');
     Writeln('                               [--db <project.sqlite>] [--library-db <db>|none]... [--catalogue <file.json>]');
-    Writeln('                               [--map <file.map>] [--bsi [--creator <name>] [--creator-email <address>]]');
+    Writeln('                               [--map <file.map>] [--bsi [--creator <name>] [--creator-email <address>]] [--vex <vulnerabilities.json>]');
     Writeln('                               CycloneDX 1.6 JSON software bill of materials from the project index (source closure).');
     Writeln('                               One component per unit group: every unit of the project index, each unit its uses rows reach in a');
     Writeln('                               library index (transitively), and each used unit with no source. The catalogue');
@@ -1797,8 +1800,11 @@ begin
     Writeln('                               SBOM creator; bsi:component:* file properties of --exe if it has an MZ header); what cannot be');
     Writeln('                               filled is NOT invented, it is named per component as drag-lint:bsi:unfilled (summary on stderr).');
     Writeln('                               Limits, stated in the document (compositions "incomplete", drag-lint:sbom:scope): runtime packages');
-    Writeln('                               and DLLs are not listed; no VEX. --library-db none = direct uses only.');
-    Writeln('                               Exit 0 = written (--output, else stdout); 1 = an index, the catalogue, --exe or --map cannot be read;');
+    Writeln('                               and DLLs are not listed. --library-db none = direct uses only.');
+    Writeln('                               --vex reads known vulnerabilities (id + vulnerable routines) and writes one CycloneDX VEX row each:');
+    Writeln('                               not_affected (code_not_reachable: no reference by name in the closure; code_not_present: --map does');
+    Writeln('                               not link the unit), else in_triage. Never exploitable / affected. Call sites relative to the project.');
+    Writeln('                               Exit 0 = written (--output, else stdout); 1 = an index, the catalogue, --exe, --map or --vex cannot be read;');
     Writeln('                               2 = no --project / no index for it / --creator-email is no address; 3 = unknown flag.');
     Exit;
   end;
