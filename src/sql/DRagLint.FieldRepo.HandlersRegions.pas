@@ -11,6 +11,10 @@ unit DRagLint.FieldRepo.HandlersRegions;
    not a marker. Anything the scanner is not sure of (a comment that never ends, regions that do not nest, a marker
    inside a conditional) makes the region unusable with a reason; nothing is guessed.
 
+   A VOLATILE region (1.61 FR2-CALC, owner A3) carries the word volatile instead of a hash:
+     {$REGION 'DLFR <Dataset>.OnCalcFields volatile'}
+   DL owns it and rewrites it on every `repo gen-calc` run; edits inside are lost (the file backup keeps them).
+
    The numbered ORM regions carry no hash: RenumberRegions only renames their markers (DB-RAD n -> DLFR n).
    Units are 7-bit ASCII: a file with another byte is refused, never converted. *)
 
@@ -86,6 +90,8 @@ type
     Hash: string;
     /// <summary>Content: whole lines between the marker lines.</summary>
     Body: TPasSpan;
+    /// <summary>True when the start marker reads `DLFR &lt;id&gt; volatile` (1.61): no hash, DL rewrites it.</summary>
+    Volatile: Boolean;
     /// <summary>The content text.</summary>
     /// <param name="pText">The text the region was found in.</param>
     /// <returns>The lines between the markers, line ends included.</returns>
@@ -123,6 +129,8 @@ function ScanPascal(const pText: string): TPasScan;
 /// <param name="pRegion">Receives the region when the result is drsIntact or drsEdited.</param>
 /// <param name="pReason">Receives why a region is edited or unusable.</param>
 /// <returns>The state. drsUnusable also for a text whose regions do not nest, whatever the id.</returns>
+/// <remarks>A volatile region (1.61) is drsEdited with pRegion.Volatile True and a reason that starts `volatile:`: every
+/// writer of hashed regions keeps its hands off it; `repo gen-calc` (DlfrRegionUsable) rewrites it.</remarks>
 function FindDlfrRegion(const pText, pId: string; out pRegion: TDlfrRegion; out pReason: string): TDlfrRegionState;
 
 /// <summary>Text of a new region.</summary>
@@ -132,6 +140,38 @@ function FindDlfrRegion(const pText, pId: string; out pRegion: TDlfrRegion; out 
 /// <param name="pEol">Line end of the marker lines.</param>
 /// <returns>The region with a line end behind the end marker.</returns>
 function RenderDlfrRegion(const pId, pContent, pIndent, pEol: string): string;
+
+/// <summary>Text of a new volatile region (1.61 FR2-CALC).</summary>
+/// <param name="pId">Region id; no blanks.</param>
+/// <param name="pContent">Whole lines, already indented.</param>
+/// <param name="pIndent">Blanks before the marker lines.</param>
+/// <param name="pEol">Line end of the marker lines.</param>
+/// <returns>The start marker `DLFR pId volatile`, the content, the end marker `DLFR pId`, each line ending in
+/// pEol.</returns>
+function RenderVolatileRegion(const pId, pContent, pIndent, pEol: string): string;
+
+/// <summary>Replaces the content of a region and makes its start marker volatile (1.61 FR2-CALC).</summary>
+/// <param name="pText">The text FindDlfrRegion read.</param>
+/// <param name="pRegion">A volatile region, or a hashed one that is converted to volatile.</param>
+/// <param name="pContent">New content, whole lines.</param>
+/// <returns>The text; every character outside the start marker and the content is kept, and nothing changes when the
+/// region is volatile and holds pContent already.</returns>
+/// <remarks>Unlike ReplaceDlfrContent this never refuses an edited content: DL owns a volatile region.</remarks>
+function ReplaceVolatileContent(const pText: string; const pRegion: TDlfrRegion; const pContent: string): string;
+
+/// <summary>True when a region found by FindDlfrRegion may be rewritten by its own kind of writer.</summary>
+/// <param name="pState">What FindDlfrRegion returned.</param>
+/// <param name="pRegion">The region it returned.</param>
+/// <param name="pVolatile">True for the volatile writer (repo gen-calc), False for the hashed one.</param>
+/// <returns>Volatile writer: a volatile region with sound markers. Hashed writer: an intact hashed region.</returns>
+function DlfrRegionUsable(pState: TDlfrRegionState; const pRegion: TDlfrRegion; pVolatile: Boolean): Boolean;
+
+/// <summary>How many lines of a region's old content its new content no longer holds (1.61 FR2-CALC).</summary>
+/// <param name="pOld">Old content.</param>
+/// <param name="pNew">New content.</param>
+/// <returns>Non-blank old lines, compared without leading and trailing blanks, that no line of pNew matches one for
+/// one: hand edits and the code of an older repository body alike.</returns>
+function ReplacedLineCount(const pOld, pNew: string): Integer;
 
 /// <summary>Replaces the content of an intact region and renews its hash.</summary>
 /// <param name="pText">The text FindDlfrRegion read.</param>
@@ -258,6 +298,9 @@ const
   ELSE_KEYWORDS: array[0..1] of string = ('ELSE', 'ELSEIF');
   PAT_DLFR_NAME = '^DLFR\s+(\S+)(?:\s+hash=([0-9a-f]{16}))?\s*$';
   PAT_ANY_DLFR = '^DLFR\s+(\S+)';
+  PAT_VOLATILE_NAME = '^DLFR\s+\S+\s+volatile\s*$';
+  WORD_VOLATILE = 'volatile';
+  VOLATILE_REASON = 'volatile: repo gen-calc owns this region and rewrites it';
   PAT_ORM_NAME = '^(?:DB-RADa?|DLFR)\s+(\d+[A-Z]?|CL-[A-Z]+)(?:\s+hash=[0-9a-f]{16})?$';
   PAT_ORM_HASH = '\s+hash=([0-9a-f]{16})$';
   PAT_DBRAD_WORD = 'DB-RADa?';
@@ -594,6 +637,7 @@ begin
       VMatch := Rx(PAT_DLFR_NAME).Match(VRegion.Start.RegionName);
       if VMatch.Success and (VMatch.Groups.Count > 2) then
         VRegion.Hash := VMatch.Groups[2].Value.ToLower;
+      VRegion.Volatile := Rx(PAT_VOLATILE_NAME).IsMatch(VRegion.Start.RegionName);
       VMatch := Rx(PAT_ANY_DLFR).Match(VRegion.Start.RegionName);
       if VMatch.Success then
         VRegion.Id := VMatch.Groups[1].Value;
@@ -639,7 +683,9 @@ begin
   if pReason <> '' then
     Exit;
   Result := drsIntact;
-  if pRegion.Hash = '' then
+  if pRegion.Volatile then
+    pReason := VOLATILE_REASON
+  else if pRegion.Hash = '' then
     pReason := 'hand-edited: the region header has no hash'
   else if pRegion.Hash <> ContentHash(pRegion.Content(pText)) then
     pReason := 'hand-edited: the content does not match the hash of the region header';
@@ -663,6 +709,57 @@ begin
     Exit(pText);
   Result := Copy(pText, 1, pRegion.Start.Start - 1) + StartMarker(pRegion.Id, pContent) +
     Copy(pText, pRegion.Start.Finish, pRegion.Body.First - pRegion.Start.Finish) + pContent + Copy(pText, pRegion.Body.Last);
+end;
+
+{ ---- volatile regions (1.61 FR2-CALC) ---- }
+
+function VolatileStartMarker(const pId: string): string;
+begin
+  Result := Format('{$REGION ''%s %s %s''}', [NAME_DLFR, pId, WORD_VOLATILE]);
+end;
+
+function RenderVolatileRegion(const pId, pContent, pIndent, pEol: string): string;
+begin
+  Result := pIndent + VolatileStartMarker(pId) + pEol + pContent + pIndent + EndMarker(pId) + pEol;
+end;
+
+function ReplaceVolatileContent(const pText: string; const pRegion: TDlfrRegion; const pContent: string): string;
+begin
+  if pRegion.Volatile and (pRegion.Content(pText) = pContent) then
+    Exit(pText);
+  Result := Copy(pText, 1, pRegion.Start.Start - 1) + VolatileStartMarker(pRegion.Id) +
+    Copy(pText, pRegion.Start.Finish, pRegion.Body.First - pRegion.Start.Finish) + pContent + Copy(pText, pRegion.Body.Last);
+end;
+
+function DlfrRegionUsable(pState: TDlfrRegionState; const pRegion: TDlfrRegion; pVolatile: Boolean): Boolean;
+begin
+  Result := if pVolatile then (pState = drsEdited) and pRegion.Volatile else pState = drsIntact;
+end;
+
+function ReplacedLineCount(const pOld, pNew: string): Integer;
+var
+  VLeft: TStringList;
+  VLine: string;
+  VIndex: Integer;
+begin
+  Result := 0;
+  VLeft := TStringList.Create;
+  try
+    VLeft.CaseSensitive := True;
+    for VLine in pNew.Replace(CR, '').Split([LF]) do
+      VLeft.Add(Trim(VLine));
+    for VLine in pOld.Replace(CR, '').Split([LF]) do
+      if Trim(VLine) <> '' then
+      begin
+        VIndex := VLeft.IndexOf(Trim(VLine));
+        if VIndex < 0 then
+          Inc(Result)
+        else
+          VLeft.Delete(VIndex);
+      end;
+  finally
+    VLeft.Free;
+  end;
 end;
 
 { ---- numbered ORM regions ---- }
