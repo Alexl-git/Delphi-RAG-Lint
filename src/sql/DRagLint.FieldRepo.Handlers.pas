@@ -58,6 +58,9 @@ type
     Assigns: TArray<string>;
     /// <summary>Field components of the dataset: a local name of the handler must not hide one the content uses.</summary>
     Components: TArray<string>;
+    /// <summary>True for the volatile OnCalcFields region of repo gen-calc (1.61): no hash, rewritten on every run, a
+    /// hashed region of the same id is converted; False for every hashed region of repo gen-handlers.</summary>
+    Volatile: Boolean;
   end;
 
   /// <summary>What happens to one region.</summary>
@@ -188,6 +191,24 @@ function ApplyMaxLen(const pText, pTable: string; const pColumns: TArray<TFrhLen
 /// <exception cref="ERepoError">The repository is schema 1 or 2.</exception>
 function PlanHandlers(pRepo: TFDConnection; const pDfm, pDataset: string): TFrhPlan;
 
+/// <summary>Plans the volatile OnCalcFields regions of a form unit (1.61 FR2-CALC, `repo gen-calc`).</summary>
+/// <param name="pRepo">Open repository, schema 3 or later.</param>
+/// <param name="pDfm">DFM path.</param>
+/// <param name="pUnit">The form unit; '' = the .pas beside the DFM.</param>
+/// <param name="pDatasets">Dataset components to limit the plan to; nil = every dataset of the form.</param>
+/// <returns>The plan, one item per dataset with calc code or an OnCalcFields region: its calc / internal-calc bodies,
+/// macros expanded, in dependency order, in ONE volatile region at the end of the handler the DFM names. A hashed region
+/// of the same id is converted (note `converted: ...`), a volatile one rewritten (note `volatile: N hand-edited lines
+/// replaced` when its old lines are not all generated again). Refused: a cycle (`calc cycle A -> B -> A`), a handler
+/// shared by several events, a hand-edited hashed region, and every refusal of ApplyHandlerJob. Skipped: a dataset whose
+/// DFM assigns no OnCalcFields (the handler is reported, never created). Nothing is written.</returns>
+/// <exception cref="EDfmReadError">The DFM cannot be read.</exception>
+/// <exception cref="EDlfrError">The unit does not exist or is not ASCII.</exception>
+/// <exception cref="ERepoError">The repository is schema 1 or 2.</exception>
+/// <remarks>Field events (OnGetText ...) are not planned here: `repo gen-handlers` keeps them, and skips the
+/// OnCalcFields job of a handler that holds a volatile region.</remarks>
+function PlanVolatileCalc(pRepo: TFDConnection; const pDfm, pUnit: string; const pDatasets: TArray<string>): TFrhPlan;
+
 /// <summary>Plans the MAXLEN region of a table's interface unit.</summary>
 /// <param name="pRepo">Open repository with schema facts.</param>
 /// <param name="pFile">The interface unit.</param>
@@ -247,6 +268,11 @@ const
   OPEN_PAREN_DIRECTIVE = '(*$';
   SAME_BY_HAND = ': the handler holds the same code by hand, not generated';
   NOTHING_LEFT = 'the repository has nothing for this region any more; it was left (delete it by hand)';
+  VOLATILE_SKIP = 'a volatile region holds this code: repo gen-calc writes it';
+  HASHED_EDITED = ' (a hand-edited hashed region is not converted to volatile: put back what gen-handlers wrote, or delete ' +
+    'the region, and run again)';
+  CONVERTED_NOTE = 'converted: the hashed region is volatile now';
+  REPLACED_NOTE = 'volatile: %d hand-edited lines replaced (the backup keeps them)';
   SQL_BODIES = 'SELECT * FROM "DL_FIELDS_INFO" WHERE UPPER("TABLE_NAME") = UPPER(:T) ORDER BY "FIELD_NAME"';
   SQL_FIELDS = 'SELECT "FIELD_NAME" FROM "DL_FIELDS_INFO" WHERE UPPER("TABLE_NAME") = UPPER(:T) ORDER BY "FIELD_NAME"';
   PAT_NO_SEMICOLON_AFTER = '(?:;|\bbegin)$';
@@ -303,6 +329,7 @@ type
     FForm: TDfmrForm;
     FPlan: TFrhPlan;
     FUses: TDictionary<string, Integer>;
+    FVolatile: Boolean;
     procedure CountUses;
     procedure Report(const pRegionId, pTarget: string; pState: TFrhState; const pReason: string);
     function Shared(const pRegionId, pHandler: string): Boolean;
@@ -313,9 +340,10 @@ type
     procedure PlanEvent(const pFields: TArray<TFrhField>; const pField: TDfmrField; const pBody: TFrhBody);
     procedure PlanDataset(const pDataset: TDfmrDataset; const pTable, pUnresolved: string);
   public
-    constructor Create(pRepo: TFDConnection; const pDfm: string);
+    { pUnit '' = the .pas beside the DFM; pVolatile = repo gen-calc: the OnCalcFields regions only, volatile. }
+    constructor Create(pRepo: TFDConnection; const pDfm, pUnit: string; pVolatile: Boolean);
     destructor Destroy; override;
-    function Execute(const pDataset: string): TFrhPlan;
+    function Execute(const pDatasets: TArray<string>): TFrhPlan;
   end;
 
 function Rx(const pPattern: string): TRegEx;
@@ -783,7 +811,8 @@ begin
   VContent := IndentLines(pJob.Content, VIndent + INDENT, VEol);
   if HasConditional(pScan, pSpot.BeginPos, VPos) or not Rx(PAT_NO_SEMICOLON_AFTER).IsMatch(Copy(pScan.Code, pSpot.BeginPos, VPos - pSpot.BeginPos).TrimRight) then
     VContent := VIndent + INDENT + EMPTY_STATEMENT + VEol + VContent;
-  VContent := RenderDlfrRegion(pJob.RegionId, VContent, VIndent + INDENT, VEol);
+  VContent := if pJob.Volatile then RenderVolatileRegion(pJob.RegionId, VContent, VIndent + INDENT, VEol)
+    else RenderDlfrRegion(pJob.RegionId, VContent, VIndent + INDENT, VEol);
   if (VPos - Length(VIndent) > 1) and (pText[VPos - Length(VIndent) - 1] = LF) then
     Dec(VPos, Length(VIndent)) // the end stands alone on its line: the region goes above that line
   else
@@ -800,7 +829,7 @@ begin
   VContent := IndentLines(pJob.Content, VIndent, VEol);
   if Rx(PAT_EMPTY_FIRST_LINE).IsMatch(pRegion.Content(pText)) then
     VContent := VIndent + EMPTY_STATEMENT + VEol + VContent;
-  Result := ReplaceDlfrContent(pText, pRegion, VContent);
+  Result := if pJob.Volatile then ReplaceVolatileContent(pText, pRegion, VContent) else ReplaceDlfrContent(pText, pRegion, VContent);
 end;
 
 function IsInMethod(const pRegion: TDlfrRegion; const pSpot: TMethodSpot): Boolean;
@@ -814,11 +843,13 @@ var
   VSpot: TMethodSpot;
   VRegion: TDlfrRegion;
 begin
+  VRegion := Default(TDlfrRegion);
   Result := FindMethodSpot(pNew, pFile, pJob.Method, ScanPascal(pNew), VSpot);
   if Result <> '' then
     Exit;
-  if FindDlfrRegion(pNew, pJob.RegionId, VRegion, Result) <> drsIntact then
+  if not DlfrRegionUsable(FindDlfrRegion(pNew, pJob.RegionId, VRegion, Result), VRegion, pJob.Volatile) then
     Exit(if Result = '' then 'the region is lost' else Result);
+  Result := '';
   if (VSpot.MethodCount <> pMethodCount) or not IsInMethod(VRegion, VSpot) then
     Result := 'the code does not stay inside the handler'
   else if UpdateRegion(pNew, pJob, VRegion) <> pNew then
@@ -920,11 +951,13 @@ var
   VRegion: TDlfrRegion;
   VText, VReason: string;
   VHolds: Boolean;
+  VState: TDlfrRegionState;
 begin
   if Trim(pCode) = '' then
     Exit(False);
   VText := pText;
-  if FindDlfrRegion(VText, pJob.RegionId, VRegion, VReason) = drsIntact then
+  VState := FindDlfrRegion(VText, pJob.RegionId, VRegion, VReason);
+  if DlfrRegionUsable(VState, VRegion, pJob.Volatile) or (pJob.Volatile and (VState = drsIntact)) then // a hashed one is converted
     VText := Copy(VText, 1, VRegion.Start.Start - 1) + Copy(VText, VRegion.Finish.Finish);
   VHolds := False;
   WithMethodBlock(VText, pFile, pJob.Method,
@@ -1001,9 +1034,23 @@ var
   VRegion: TDlfrRegion;
   VReason: string;
 begin
-  if (FindDlfrRegion(pText, pJob.RegionId, VRegion, VReason) = drsIntact)
+  if DlfrRegionUsable(FindDlfrRegion(pText, pJob.RegionId, VRegion, VReason), VRegion, pJob.Volatile)
     and (FindMethodSpot(pText, pFile, pJob.Method, ScanPascal(pText), VSpot) = '') then
     pItem.Notes := HandNotes(pText, pJob, VSpot, VRegion);
+end;
+
+{ Volatile (1.61): how many lines of the old region the rewrite dropped. }
+procedure VolatileNote(const pOld, pNew, pRegionId: string; const pOldRegion: TDlfrRegion; var pItem: TFrhItem);
+var
+  VRegion: TDlfrRegion;
+  VReason: string;
+  VCount: Integer;
+begin
+  if FindDlfrRegion(pNew, pRegionId, VRegion, VReason) = drsAbsent then
+    Exit;
+  VCount := ReplacedLineCount(pOldRegion.Content(pOld), VRegion.Content(pNew));
+  if VCount > 0 then
+    pItem.Notes := pItem.Notes + [Format(REPLACED_NOTE, [VCount])];
 end;
 
 function ApplyHandlerJob(const pText, pFile: string; const pJob: TFrhJob; out pItem: TFrhItem): string;
@@ -1011,6 +1058,7 @@ var
   VRegion: TDlfrRegion;
   VState: TDlfrRegionState;
   VNew: string;
+  VConverted: Boolean;
 begin
   Result := pText;
   pItem := Default(TFrhItem);
@@ -1018,11 +1066,27 @@ begin
   pItem.Target := pJob.Method;
   pItem.State := fhsRefused;
   VState := drsUnusable;
+  VRegion := Default(TDlfrRegion);
+  VConverted := False;
   if not IsAsciiText(pText) then
     pItem.Reason := 'the unit is not 7-bit ASCII'
   else
   begin
     VState := FindDlfrRegion(pText, pJob.RegionId, VRegion, pItem.Reason);
+    if (VState = drsEdited) and VRegion.Volatile and not pJob.Volatile then
+    begin
+      pItem.State := fhsSkipped;
+      pItem.Reason := VOLATILE_SKIP;
+      Exit;
+    end;
+    VConverted := pJob.Volatile and (VState = drsIntact);
+    if DlfrRegionUsable(VState, VRegion, pJob.Volatile) then
+    begin
+      VState := drsIntact;
+      pItem.Reason := '';
+    end
+    else if pJob.Volatile and (VState = drsEdited) then
+      pItem.Reason := pItem.Reason + HASHED_EDITED;
     if (pJob.Content = '') and (VState in [drsAbsent, drsUnusable]) then
     begin
       pItem.State := fhsUnchanged;
@@ -1039,6 +1103,10 @@ begin
   Result := VNew;
   pItem.State := if VNew = pText then fhsUnchanged else if VState = drsAbsent then fhsInserted else fhsUpdated;
   FillNotes(Result, pFile, pJob, pItem);
+  if VConverted then
+    pItem.Notes := pItem.Notes + [CONVERTED_NOTE]
+  else if pJob.Volatile and (VState = drsIntact) then
+    VolatileNote(pText, Result, pJob.RegionId, VRegion, pItem);
 end;
 
 { ---- MAXLEN ---- }
@@ -1371,6 +1439,16 @@ begin
   Result := FindDlfrRegion(pText, pId, VRegion, VReason) in [drsIntact, drsEdited];
 end;
 
+{ True when the unit holds the region as a volatile one (1.61). }
+function HasVolatileRegion(const pText, pId: string): Boolean;
+var
+  VRegion: TDlfrRegion;
+  VReason: string;
+begin
+  VRegion := Default(TDlfrRegion);
+  Result := DlfrRegionUsable(FindDlfrRegion(pText, pId, VRegion, VReason), VRegion, True);
+end;
+
 { What the handler already does by hand is left out of the fields; the rest is what the region assigns. }
 procedure SplitHandCode(const pText, pFile: string; var pFields: TArray<TFrhField>; var pJob: TFrhJob; out pNotes: TArray<string>);
 var
@@ -1398,13 +1476,14 @@ begin
     Report(pRegionId, ExtractFileName(FPlan.FileName), fhsRefused, NOTHING_LEFT);
 end;
 
-constructor TFormPlan.Create(pRepo: TFDConnection; const pDfm: string);
+constructor TFormPlan.Create(pRepo: TFDConnection; const pDfm, pUnit: string; pVolatile: Boolean);
 begin
   inherited Create;
   FRepo := pRepo;
+  FVolatile := pVolatile;
   FUses := TDictionary<string, Integer>.Create;
   FForm := LoadDfmForm(pDfm);
-  FPlan.FileName := ChangeFileExt(FForm.FileName, PAS_EXT);
+  FPlan.FileName := if pUnit = '' then ChangeFileExt(FForm.FileName, PAS_EXT) else ExpandFileName(pUnit);
   FPlan.OldText := LoadAsciiUnit(FPlan.FileName);
   FPlan.NewText := FPlan.OldText;
   CountUses;
@@ -1486,6 +1565,12 @@ begin
   VJob.RegionId := pDataset.Name + '.' + EVENT_CALC;
   VJob.Method := FForm.FormClass + '.' + pDataset.OnCalcFields;
   VJob.StdParams := [PARAM_DATASET];
+  VJob.Volatile := FVolatile;
+  if not FVolatile and HasVolatileRegion(FPlan.OldText, VJob.RegionId) then
+  begin
+    Report(VJob.RegionId, VJob.Method, fhsSkipped, VOLATILE_SKIP);
+    Exit;
+  end;
   VJob.Components := ComponentsOf(pFields);
   VWanted := 0;
   for VI := 0 to High(pFields) do
@@ -1551,6 +1636,8 @@ begin
   VFields := FieldsOf(pDataset, pTable);
   VBodies := RepositoryBodies(FRepo, pTable);
   PlanCalc(pDataset, Copy(VFields), VBodies);
+  if FVolatile then
+    Exit;
   for VI := 0 to High(VFields) do
     for VEvent in FIELD_EVENTS do
     begin
@@ -1562,15 +1649,19 @@ begin
     end;
 end;
 
-function TFormPlan.Execute(const pDataset: string): TFrhPlan;
+function TFormPlan.Execute(const pDatasets: TArray<string>): TFrhPlan;
 var
   VReport: TDfmrDatasetReport;
   VDataset: TDfmrDataset;
+  VSkip: Boolean;
 begin
-  for VReport in PlanDfmRead(FRepo, [FForm.FileName], pDataset).Datasets do
+  for VReport in PlanDfmRead(FRepo, [FForm.FileName], if Length(pDatasets) = 1 then pDatasets[0] else '').Datasets do
     for VDataset in FForm.Datasets do
-      if SameText(VDataset.Name, VReport.Dataset) then
+    begin
+      VSkip := FVolatile and (VDataset.OnCalcFields = '') and (VReport.TableName = '');
+      if SameText(VDataset.Name, VReport.Dataset) and ((pDatasets = nil) or MatchText(VDataset.Name, pDatasets)) and not VSkip then
         PlanDataset(VDataset, VReport.TableName, VReport.Unresolved);
+    end;
   Result := FPlan;
 end;
 
@@ -1578,9 +1669,21 @@ function PlanHandlers(pRepo: TFDConnection; const pDfm, pDataset: string): TFrhP
 var
   VPlan: TFormPlan;
 begin
-  VPlan := TFormPlan.Create(pRepo, pDfm);
+  VPlan := TFormPlan.Create(pRepo, pDfm, '', False);
   try
-    Result := VPlan.Execute(pDataset);
+    Result := VPlan.Execute(if pDataset = '' then nil else [pDataset]);
+  finally
+    VPlan.Free;
+  end;
+end;
+
+function PlanVolatileCalc(pRepo: TFDConnection; const pDfm, pUnit: string; const pDatasets: TArray<string>): TFrhPlan;
+var
+  VPlan: TFormPlan;
+begin
+  VPlan := TFormPlan.Create(pRepo, pDfm, pUnit, True);
+  try
+    Result := VPlan.Execute(pDatasets);
   finally
     VPlan.Free;
   end;
