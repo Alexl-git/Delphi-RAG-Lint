@@ -1732,8 +1732,9 @@ var
     For each name ReferencedNames returns, the declaration every site of the group sees is looked
     up (the one in the site's own file first, else the only normalized signature all declarations
     of that name share); the names' own signatures are then compared across the sites. Returns
-    rrUnresolved when any name has no comparable declaration (undeclared here, a library type,
-    or a record / class that carries no signature) and no other name differs; rrDiffer as soon
+    rrUnresolved when any name has no comparable declaration (a project record / class that
+    carries no signature) and no other name differs; a name no project site declares is a library
+    name, identical in every unit, and is skipped (v161 NITS); rrDiffer as soon
     as one name resolves to different declarations; rrSame when every name resolves identically.
     The referenced declarations' OWN references are not followed (one level, by ruling) -- so a
     referenced declaration that names further declarations answers rrUnresolved, never rrSame
@@ -1781,6 +1782,16 @@ var
       else if HasCand and (Cand <> #0) then Result:= Cand;
     end;
 
+    // True when some project declaration site carries AName.
+    function IsDeclaredInProject(const AName: string): Boolean;
+    var
+      Di: Integer;
+    begin
+      for Di:= 0 to High(AllSites) do
+        if SameText(AllSites[Di].Name, AName) then Exit(True);
+      Result:= False;
+    end;
+
   begin
     Result:= rrUnresolved;
     AllSites:= AStore.FindGlobalDeclSites;
@@ -1790,6 +1801,9 @@ var
     Unresolved:= False;
     for N:= 0 to High(Names) do
     begin
+      { v161 NITS: a name NO project site declares is a library name (or undeclared everywhere): it
+        resolves to the same thing in every unit of the group, so it is not a reason for "not proven". }
+      if not IsDeclaredInProject(Names[N]) then Continue;
       Want := '';
       Found:= False;
       for K:= AFrom to ATo - 1 do
