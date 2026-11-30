@@ -1490,7 +1490,8 @@ end; // procedure
   all three spanned on the ITERABLE. The for-in marker is that span: it holds the
   iterable, never the member's name (IsForInImplicitSite), so rename refuses such a
   site instead of editing the iterable. Nothing when the iterable is missing, is or
-  holds an ERROR node; past RECEIVER_TEXT_MAX both receivers are REF_RECEIVER_TOO_LONG.
+  holds an ERROR node; when <iterable>FORIN_ENUMERATOR_SUFFIX passes RECEIVER_TEXT_MAX all three receivers are
+  REF_RECEIVER_TOO_LONG (REVFIX-161: one cap -- an iterable that fit alone kept its text on GetEnumerator only).
   Pinned by tests\callresolve\run_forin_enumerator_refs.ps1. }
 procedure EmitForInEnumeratorRefs(const AForEach: TTSNode; const AState: TWalkState);
 begin
@@ -1499,7 +1500,8 @@ begin
   var Raw: string:= NormaliseReceiverText(NodeText(Iter, AState.Source));
   if Raw = '' then Exit;
   var Enum: string:= CappedReceiverText(Raw + FORIN_ENUMERATOR_SUFFIX);
-  AState.EmitRef(REF_KIND_CALL, FORIN_GET_ENUMERATOR, Iter, CappedReceiverText(Raw));
+  var Recv: string:= if Enum = REF_RECEIVER_TOO_LONG then REF_RECEIVER_TOO_LONG else CappedReceiverText(Raw);
+  AState.EmitRef(REF_KIND_CALL, FORIN_GET_ENUMERATOR, Iter, Recv);
   AState.EmitRef(REF_KIND_CALL, FORIN_MOVE_NEXT, Iter, Enum);
   AState.EmitRef('member-access', FORIN_CURRENT, Iter, Enum);
 end;

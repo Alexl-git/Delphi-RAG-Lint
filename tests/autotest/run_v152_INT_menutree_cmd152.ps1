@@ -130,7 +130,9 @@ if (-not $SkipFeatureGen) {
     $cLines = @($chk -split "`r?`n" | Where-Object { $_ -match '^\s*C: ' })
     # Control: since 1.52 TTFINISH no registered ide-menu path is hidden, so a clean registry prints NO C line; prove
     # instead that check ran at full level AND read the live menu tree (its menu-tree NOTE lines come from that walk).
-    Check 'control: featuregen check full ran and read the menu tree' (($chk -match 'check \(full\): (PASS|FAIL)') -and ($chk -match '\[NOTE\] menu-tree: ')) "($($cLines.Count) C lines)"
+    # featuregen prints 'check (full): PASS' or, on any failure, 'check: N failure(s)' (featuregen.dpr) -- never '(full): FAIL';
+    # REVFIX-161: a worktree without WWW\ fails check D, and the control then read as 'check never ran'.
+    Check 'control: featuregen check full ran and read the menu tree' ((($chk -match 'check \(full\): PASS') -or ($chk -match 'check: \d+ failure\(s\)')) -and ($chk -match '\[NOTE\] menu-tree: ')) "($($cLines.Count) C lines)"
     foreach ($s in @('This symbol', 'Project', 'Group', 'Everywhere')) {
         $bad = @($cLines | Where-Object { $_ -match [regex]::Escape("'drag-lint > Find Usages > $s'") })
         Check "featuregen: no C line for 'drag-lint > Find Usages > $s' (menu or Editor context)" ($bad.Count -eq 0) "($($bad.Count))"

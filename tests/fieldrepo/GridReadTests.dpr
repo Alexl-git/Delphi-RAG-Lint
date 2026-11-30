@@ -417,10 +417,45 @@ begin
     and (vView.Columns[1].Column.PropertiesClassName = 'TcxCalcEditProperties'));
   Check('L3 NOTE in root', PlacementText(vView.Columns[2]) = 'lvOrdersGroup_Root|0|0|LayoutItem = lvOrdersLayoutItem3\nIndex = 1',
     PlacementText(vView.Columns[2]));
+  { REVFIX-161: an auto-created group (the IDE streams TdxLayoutAutoCreatedGroup) is a container too, so a group or item
+    under it keeps a parent the repository has a row for. }
+  vForm := ReadViews(ViewsText.Replace('      object lvOrdersGroup1: TdxLayoutGroup' + sLineBreak +
+    '        Parent = lvOrdersGroup_Root', '      object lvOrdersAuto1: TdxLayoutAutoCreatedGroup' + sLineBreak +
+    '        Parent = lvOrdersGroup_Root' + sLineBreak + '        AlignVert = avTop' + sLineBreak + '        Index = 0' + sLineBreak +
+    '        AutoCreated = True' + sLineBreak + '      end' + sLineBreak + '      object lvOrdersGroup1: TdxLayoutGroup' + sLineBreak +
+    '        Parent = lvOrdersAuto1'), 'lvOrders');
+  Check('L4 REVFIX: an auto-created group is read as a container, the group under it keeps it as parent',
+    (Length(vForm.Views) = 1) and (Length(vForm.Views[0].Containers) = 3)
+    and (vForm.Views[0].Containers[1].Name = 'lvOrdersAuto1') and (vForm.Views[0].Containers[1].ParentName = 'lvOrdersGroup_Root')
+    and (vForm.Views[0].Containers[2].ParentName = 'lvOrdersAuto1'),
+    if Length(vForm.Views) = 1 then IntToStr(Length(vForm.Views[0].Containers)) else 'no view');
 end;
 
-procedure TestViewsPlanApply;
+{ REVFIX-161: a form whose layout view nests a group under an auto-created group is read AND stored -- before, the group
+  named a parent no container row had, SaveGridContainers raised and ApplyGridRead rolled the whole form back. }
+procedure TestAutoGroupApply;
 var
+  vConn: TFDConnection;
+  vPlan: TFrGridReadPlan;
+  vText: string;
+begin
+  vText := ViewsText.Replace('      object lvOrdersGroup1: TdxLayoutGroup' + sLineBreak + '        Parent = lvOrdersGroup_Root',
+    '      object lvOrdersAuto1: TdxLayoutAutoCreatedGroup' + sLineBreak + '        Parent = lvOrdersGroup_Root' + sLineBreak +
+    '        Index = 0' + sLineBreak + '        AutoCreated = True' + sLineBreak + '      end' + sLineBreak +
+    '      object lvOrdersGroup1: TdxLayoutGroup' + sLineBreak + '        Parent = lvOrdersAuto1');
+  vConn := NewRepo(REPO_SCHEMA_VERSION);
+  try
+    vPlan := PlanGridRead(vConn, ReadViews(vText, 'lvOrders'), Tables);
+    Check('A1 REVFIX: plan + apply of a view with an auto-created group stores its three groups',
+      (ApplyGridRead(vConn, vPlan, GridReadDefaultChanges(vPlan)) > 0)
+      and (Length(LoadGridContainers(vConn, 'frmGridViews', 'lvOrders')) = 3),
+      IntToStr(Length(LoadGridContainers(vConn, 'frmGridViews', 'lvOrders'))));
+  finally
+    vConn.Free;
+  end;
+end;
+
+procedure TestViewsPlanApply;var
   vConn: TFDConnection;
   vPlan, vAgain: TFrGridReadPlan;
   vCols: TArray<TFrGridColumnInfo>;
@@ -514,6 +549,7 @@ begin
     Run('banded', TestBanded);
     Run('layout', TestLayout);
     Run('views plan apply', TestViewsPlanApply);
+    Run('auto-created group apply', TestAutoGroupApply);
   finally
     TDirectory.Delete(GDir, True);
   end;

@@ -14,6 +14,8 @@ unit DRagLint.FieldRepo.HandlersRegions;
    A VOLATILE region (1.61 FR2-CALC, owner A3) carries the word volatile instead of a hash:
      {$REGION 'DLFR <Dataset>.OnCalcFields volatile'}
    DL owns it and rewrites it on every `repo gen-calc` run; edits inside are lost (the file backup keeps them).
+   Exception: when the repository has no calculated field left for the dataset, the region is REPORTED (refused,
+   exit 1) and left as it is, never emptied or deleted (CalcGenTests V11; REVFIX-161 wording).
 
    The numbered ORM regions carry no hash: RenumberRegions only renames their markers (DB-RAD n -> DLFR n).
    Units are 7-bit ASCII: a file with another byte is refused, never converted. *)

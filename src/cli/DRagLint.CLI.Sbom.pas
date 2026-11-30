@@ -26,7 +26,9 @@ unit DRagLint.CLI.Sbom;
     not_affected / code_not_reachable -- no reference by the routine's NAME anywhere in the closure (the project
       index: every file; a library index: the closure's units only), the routine's own body excluded;
     in_triage                         -- everything else: referenced by name (the first site is named),
-      published (RTTI / form file), no source, not declared, not in the closure and no map to prove absence.
+      published (RTTI / form file), reachable by a dispatch no name shows (virtual / override / dynamic /
+      message, a destructor, a class operator, an interface implementation; REVFIX-161), no source, not
+      declared, not in the closure and no map to prove absence.
   A name match over-approximates the call graph (every overload, every virtual / interface dispatch, every
   method pointer of that name counts), so "not reachable" is never claimed for a routine anything could call by
   name. A call through RTTI by string, GetProcAddress or an exports clause is not seen; the detail says so. }
@@ -76,8 +78,22 @@ const
   SQL_USES = 'select file_id, unit_name, target_file_id from unit_uses order by file_id, start_line, start_col';
   SQL_NAMESPACES = 'select distinct value from project_settings where setting = ''DCC_Namespace'' order by ordinal';
   SQL_FINGERPRINT = 'select value from schema_meta where key = ''indexer_fingerprint'''; // the key is DRagLint.Core.Versions.INDEXER_FINGERPRINT_META_KEY
-  SQL_ROUTINE = 'select id, coalesce(modifiers, '''') from symbols where file_id = :f and qualified_name = :q collate nocase ' +
-    'and kind in (''function'', ''procedure'', ''method'', ''constructor'', ''destructor'')';
+  { Columns: 0 id, 1 modifiers, 2 kind, 3 is_virtual, 4 directives, 5 is_class_method, 6 name, 7 implements edges,
+    8 interfaces of the owning type that no symbol of this index declares (REVFIX-161: dispatch the name scan misses). }
+  SQL_ROUTINE = 'select s.id, coalesce(s.modifiers, ''''), s.kind, coalesce(s.is_virtual, 0), coalesce(s.directives, ''''), ' +
+    'coalesce(s.is_class_method, 0), s.name, ' +
+    '(select count(*) from dispatch_edges d where d.impl_symbol_id = s.id and d.kind = ''implements''), ' +
+    '(select count(*) from type_ancestors a where a.symbol_id = s.parent_id and a.ordinal > 0 and a.ancestor_symbol_id is null) ' +
+    'from symbols s where s.file_id = :f and s.qualified_name = :q collate nocase ' +
+    'and s.kind in (''function'', ''procedure'', ''method'', ''constructor'', ''destructor'')';
+  { Delphi class operator names (incl. the managed-record hooks): a class method so named is invoked by an operator
+    symbol or by the compiler, never by its name. }
+  CVexOperatorNames: array[0..32] of string = ('Implicit', 'Explicit', 'Negative', 'Positive', 'Inc', 'Dec',
+    'LogicalNot', 'Trunc', 'Round', 'In', 'Equal', 'NotEqual', 'GreaterThan', 'GreaterThanOrEqual', 'LessThan',
+    'LessThanOrEqual', 'Add', 'Subtract', 'Multiply', 'Divide', 'IntDivide', 'Modulus', 'LeftShift', 'RightShift',
+    'LogicalAnd', 'LogicalOr', 'LogicalXor', 'BitwiseAnd', 'BitwiseOr', 'BitwiseXor', 'Initialize', 'Finalize',
+    'Assign');
+  CVexDispatchDirectives = '\b(virtual|dynamic|override|abstract|message)\b';
   SQL_NAME_REFS = 'select r.file_id, f.path, r.start_line, coalesce(r.enclosing_symbol_id, 0) from refs r ' +
     'join files f on f.id = r.file_id where r.name_text = :n collate nocase order by f.path, r.start_line';
   CVexStateNotAffected = 'not_affected';
@@ -617,16 +633,37 @@ begin
   end;
 end;
 
-function TSbomRun.JudgeRoutine(const pQueries: TObjectList<TFDQuery>; const pQName: string; out pUnitNo: Integer;  // dl:ok too-many-exit-points@b08f -- REVIEWED 2026-11-30 v161 SBOMVEX: one guard exit per verdict row of the documented VEX table (map absent / no source / not declared / published / referenced); folding them hides which row decided
+{ Why a routine row of SQL_ROUTINE (pQuery on that row) is reachable by a dispatch no name reference shows,
+  or '' when nothing marks it so. REVFIX-161: before it, only published routines were demoted, so a virtual /
+  override / dynamic / message method, a destructor (reached through Free), a class operator and an interface
+  implementation read not_affected whenever no reference named them -- a false assurance. A property accessor
+  needs no row here: its property's read / write spec is a reference by name. }
+function DispatchReach(const pQuery: TFDQuery): string;
+begin
+  Result:= '';
+  if SameText(pQuery.Fields[2].AsString, 'destructor') then
+    Result:= 'destructor: reached through Free / FreeAndNil, which the name scan cannot see'
+  else if (pQuery.Fields[3].AsInteger <> 0) or TRegEx.IsMatch(pQuery.Fields[4].AsString, CVexDispatchDirectives, [roIgnoreCase]) then
+    Result:= 'virtual / override / dynamic / message method: reachable through dispatch the name scan cannot see'
+  else if (pQuery.Fields[5].AsInteger <> 0) and MatchText(pQuery.Fields[6].AsString, CVexOperatorNames) then
+    Result:= 'class operator: invoked by an operator symbol, not by its name'
+  else if pQuery.Fields[7].AsInteger > 0 then
+    Result:= 'implements an interface method: reachable through the interface'
+  else if pQuery.Fields[8].AsInteger > 0 then
+    Result:= 'its type implements an interface no index read declares: may be reached through that interface';
+end;
+
+function TSbomRun.JudgeRoutine(const pQueries: TObjectList<TFDQuery>; const pQName: string; out pUnitNo: Integer;  // dl:ok too-many-exit-points@d2aa -- REVIEWED 2026-11-30 v161 SBOMVEX + REVFIX-161: one guard exit per verdict row of the documented VEX table (map absent / no source / not declared / published / dispatch-reachable / referenced); folding them hides which row decided
   out pWhy: string): TRoutineVerdict;
 var
-  LUnitName, LSite, LLeaf: string;
+  LUnitName, LSite, LLeaf, LDispatch: string;
   LNode: TPending;
   LQuery: TFDQuery;
   LIds: TArray<Int64>;
   LPublished: Boolean;
   LCount: Integer;
 begin
+  LDispatch:= '';
   pUnitNo:= ClosureUnit(pQName, LUnitName);
   if pUnitNo < 0 then
     Exit(JudgeAbsent(pQName, pWhy));
@@ -652,6 +689,8 @@ begin
     begin
       LIds:= LIds + [LQuery.Fields[0].AsLargeInt];
       LPublished:= LPublished or LQuery.Fields[1].AsString.Contains(CVexPublished);
+      if LDispatch = '' then
+        LDispatch:= DispatchReach(LQuery);
       LQuery.Next;
     end;
   finally
@@ -665,6 +704,11 @@ begin
   if LPublished then
   begin
     pWhy:= 'published: reachable through RTTI or a form file';
+    Exit(rvTriage);
+  end;
+  if LDispatch <> '' then
+  begin
+    pWhy:= LDispatch;
     Exit(rvTriage);
   end;
   LLeaf:= pQName.Substring(pQName.LastIndexOf('.') + 1);

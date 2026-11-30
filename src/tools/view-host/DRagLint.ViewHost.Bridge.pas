@@ -21,7 +21,9 @@ unit DRagLint.ViewHost.Bridge;
     {"v":1,"kind":"post","message":{...}}                    PostWebMessageAsJson to the page (tabs, ...);
     {"v":1,"kind":"close"}                                   the host exits 0.
   The host obeys a parent -> host message only from the --parent-hwnd window, or (when --parent-pid was given)
-  from any window of that process (1.61: any other sender is refused; BridgeSenderAllowed). *)
+  from any window of that process (1.61: any other sender is refused; BridgeSenderAllowed). This is a SANITY filter,
+  not authentication: the sender handle is WM_COPYDATA's wParam, which the sending process chooses, so a process on
+  the same desktop that names the parent's window passes. It stops a stray or careless sender, never a hostile one. *)
 
 interface
 
@@ -54,6 +56,8 @@ function ReadBridgeJson(pData: PCopyDataStruct; out pJson: string): Boolean;
 /// <param name="pParent">The --parent-hwnd window; 0 in the top-level (debug) mode.</param>
 /// <param name="pParentPid">The --parent-pid process; 0 when none was given.</param>
 /// <returns>False for a 0 or dead sender, and for any window of another process.</returns>
+/// <remarks>Not authentication: pFrom is the wParam the SENDER wrote, so a process that names the parent's window
+/// passes. A filter against stray senders only (REVFIX-161 wording).</remarks>
 function BridgeSenderAllowed(pFrom, pParent: HWND; pParentPid: Cardinal): Boolean;
 
 /// <summary>The JSON of a host event message ({"v":1,"kind":"host","event":...}).</summary>

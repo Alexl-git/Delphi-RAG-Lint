@@ -23,7 +23,8 @@ $ErrorActionPreference = 'Stop'
 if (-not $Rules) { $Rules = (Resolve-Path "$PSScriptRoot\..\..\rules").Path }
 if (-not $Exe) { $Exe = "$PSScriptRoot\..\..\src\cli\Win64\Debug\drag-lint.exe" }
 if (-not $ViewhostScript) { $ViewhostScript = "$PSScriptRoot\run_v160_viewhost_stage.ps1" }
-if (-not $WorkDir) { $WorkDir = Join-Path ([IO.Path]::GetTempPath()) "drag-lint-v161-nits-$PID" }
+$MadeWorkDir = -not $WorkDir
+if ($MadeWorkDir) { $WorkDir = Join-Path ([IO.Path]::GetTempPath()) "drag-lint-v161-nits-$PID" }
 $script:Failed = $false
 function Check([string]$Name, [bool]$Ok, [string]$Detail = '') {
   $s = if ($Ok) { 'PASS' } else { 'FAIL' }
@@ -141,7 +142,24 @@ Check '3.2 legacy @44, measures 40 (small recount drop): suppressed' ((-not $r.F
 Probe3 (LegacyHash $Header 60)
 $r = Lint3
 Check '3.3 legacy @60, measures 40 (far higher): stale, finding stays' ($r.Stale -and $r.Finding) "finding=$($r.Finding) stale=$($r.Stale)"
-
+# REVFIX-161 boundary controls: the span is max(8, metric div 8) above the measured value (MarkerHash.LegacyRecordedHigher).
+# metric 40 -> span 8 (the floor): @48 is the last suppressed value, @49 the first stale one.
+Probe3 (LegacyHash $Header 48)
+$r = Lint3
+Check '3.4 legacy @48 = 40 + 8 (span floor edge): suppressed' ((-not $r.Finding) -and (-not $r.Stale)) "finding=$($r.Finding) stale=$($r.Stale)"
+Probe3 (LegacyHash $Header 49)
+$r = Lint3
+Check '3.5 legacy @49 = one past the floor span: stale' ($r.Stale -and $r.Finding) "finding=$($r.Finding) stale=$($r.Stale)"
+# metric 96 -> span 96 div 8 = 12 (the proportional part): @108 suppressed, @109 stale.
+$Header = 'procedure Many(' + ((1..96 | ForEach-Object { "A${_}: Integer" }) -join '; ') + ');'
+Probe3 ''
+& { $ErrorActionPreference = 'Continue'; & $Exe index $WorkDir --db $db3 2>&1 | ForEach-Object { "$_" } } | Out-Null
+Probe3 (LegacyHash $Header 108)
+$r = Lint3
+Check '3.6 legacy @108 = 96 + 96 div 8 (proportional edge): suppressed' ((-not $r.Finding) -and (-not $r.Stale)) "finding=$($r.Finding) stale=$($r.Stale)"
+Probe3 (LegacyHash $Header 109)
+$r = Lint3
+Check '3.7 legacy @109 = one past the proportional span: stale' ($r.Stale -and $r.Finding) "finding=$($r.Finding) stale=$($r.Stale)"
 # ---------------------------------------------------------------- 4 viewhost stage runner leak
 Write-Host 'shape 4: viewhost stage runner removes its work dir when it dies' -ForegroundColor Cyan
 $tmp4 = Join-Path $WorkDir 'tmp4'; [void][IO.Directory]::CreateDirectory($tmp4)
@@ -150,7 +168,7 @@ $cmd = "`$ErrorActionPreference='Stop'; try { & '$ViewhostScript' -Repo '$bareRe
 $saveTemp = $env:TEMP; $saveTmp = $env:TMP
 try {
   $env:TEMP = $tmp4; $env:TMP = $tmp4
-  & pwsh -NoProfile -Command $cmd 2>&1 | Out-Null
+  & { $ErrorActionPreference = 'Continue'; & pwsh -NoProfile -Command $cmd 2>&1 | ForEach-Object { "$_" } } | Out-Null
 } finally { $env:TEMP = $saveTemp; $env:TMP = $saveTmp }
 $left = @(Get-ChildItem -LiteralPath $tmp4 -Directory -Filter 'dl-viewstage-*' -ErrorAction SilentlyContinue)
 Check 'no dl-viewstage-* work dir is left behind after the runner dies' ($left.Count -eq 0) ("left: " + (($left | ForEach-Object Name) -join ', '))
@@ -160,5 +178,5 @@ if ($script:Failed) { Write-Host 'v161 NITS: FAIL' -ForegroundColor Red; exit 1 
 Write-Host 'v161 NITS: PASS' -ForegroundColor Green
 exit 0
 } finally {
-  if (($WorkDir -like "$env:TEMP\drag-lint-v161-nits-*") -and (Test-Path -LiteralPath $WorkDir)) { [IO.Directory]::Delete($WorkDir, $true) }
+  if ($MadeWorkDir -and (Test-Path -LiteralPath $WorkDir)) { [IO.Directory]::Delete($WorkDir, $true) }
 }

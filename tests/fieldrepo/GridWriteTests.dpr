@@ -579,7 +579,7 @@ var
   VForm, VAgain: TGridCopyForm;
   VPlan, VSecond, VOther: TGridWritePlan;
   VOutputs: TArray<TDfmwOutput>;
-  VDfm, VPas: string;
+  VDfm, VPas, VText: string;
   VRows: TArray<TGridWriteRow>;
   VJson: TJSONObject;
 begin
@@ -638,6 +638,13 @@ begin
   VOther := PlanGridWrite(VForm, ViewsRequest('bvOrders', VRows, nil));
   Check('B14 a column without a band keeps its other Position lines and gets no BandIndex',
     VOther.Steps[0].Lines[High(VOther.Steps[0].Lines) - 1] = '  Position.LineCount = 3', string.Join('|', VOther.Steps[0].Lines));
+  Check('B14b REVFIX: the band-less column says in its note that the repository places it in no band',
+    VOther.Notes[0].Contains('no band'), VOther.Notes[0]);
+  VOther := PlanGridWrite(VForm, ViewsRequest('bvOrders', [PlacedRow('QTY', 'Qty', 'Band2', 0, 0, '')],
+    [Cont('Band1', fckBand, 1, '', 'A', 0, ''), Cont('Band2', fckBand, 2, 'Band1', 'D', 0, 'Position.ColIndex = 1')]));
+  VText := string.Join(NL, VOther.Steps[0].Bands[High(VOther.Steps[0].Bands)].Lines);
+  Check('B16 REVFIX: a band item writes Position.BandIndex BEFORE its other Position lines (ColIndex is read relative to the parent band)',
+    (VText.IndexOf('Position.BandIndex') >= 0) and (VText.IndexOf('Position.ColIndex') > VText.IndexOf('Position.BandIndex')), VText);
   VAgain := VForm;
   VAgain.UnitBytes := TEncoding.ANSI.GetBytes(Text(VForm.UnitBytes).Replace('cxGridDBBandedTableView, ', ''));
   VOther := PlanGridWrite(VAgain, ViewsRequest('bvOrders', BandedRows, BandedContainers));
@@ -650,6 +657,7 @@ procedure TestLayout;
 var
   VForm, VAgain: TGridCopyForm;
   VPlan, VSecond, VOther: TGridWritePlan;
+  VDraw: TGridWriteRow;
   VOutputs: TArray<TDfmwOutput>;
   VDfm, VPas: string;
   VJson: TJSONObject;
@@ -701,7 +709,20 @@ begin
   VOther := PlanGridWrite(VForm, ViewsRequest('lvOrders', [Row('QTY', frkData, 'Qty', 0)], nil));
   Check('V10 a row with no placement is added as an item without LayoutItem',
     (VOther.Changes[0].Blocked = '') and (Length(VOther.Steps[0].Boxes) = 0) and (Length(VOther.Containers) = 0));
-  VAgain := VForm;
+  Check('V10b REVFIX: the unplaced item says in its note that the view does not show it until it is placed',
+    VOther.Notes[0].Contains('no layout group'), VOther.Notes[0]);
+  VDraw := Row('STATUS_ICON', frkGraphical, 'State', 0);
+  VDraw.UnboundKind := fukGraphic;
+  VDraw.DrawCellBody := DRAW_BODY;
+  VOther := PlanGridWrite(VForm, ViewsRequest('lvOrders', [VDraw], nil));
+  Check('V12 REVFIX: a layout view item takes OnCustomDrawCell (published on TcxCustomGridTableItem, as repo gen-events writes it)',
+    (VOther.Changes[0].Blocked = '') and VOther.Changes[0].NewValue.Contains('OnCustomDrawCell'), VOther.Changes[0].Blocked + ' / ' + VOther.Changes[0].NewValue);
+  VOther := PlanGridWrite(VForm, ViewsRequest('lvOrders', [PlacedRow('QTY', 'Qty', 'lvOrdersAuto1', 0, 0, '')],
+    LayoutContainers + [Cont('lvOrdersAuto1', fckGroup, 0, 'lvOrdersGroup_Root', '', 0, 'AutoCreated = True')]));
+  Check('V13 REVFIX: a stored auto-created group (AutoCreated = True) is written back as a TdxLayoutAutoCreatedGroup',
+    (VOther.Changes[0].Blocked = '') and (Length(VOther.Steps) = 1) and (Length(VOther.Steps[0].Groups) >= 1)
+    and (VOther.Steps[0].Groups[High(VOther.Steps[0].Groups)].Lines[0] = 'object lvOrdersAuto1: TdxLayoutAutoCreatedGroup'),
+    VOther.Changes[0].Blocked);  VAgain := VForm;
   VAgain.UnitBytes := TEncoding.ANSI.GetBytes(Text(VForm.UnitBytes).Replace('cxGridLayoutView, ', ''));
   VOther := PlanGridWrite(VAgain, ViewsRequest('lvOrders', LayoutRows, LayoutContainers));
   Check('V11 a unit that does not use cxGridLayoutView blocks the columns with a layout item',

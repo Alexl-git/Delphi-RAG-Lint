@@ -76,7 +76,7 @@ $DUMPS = [ordered]@{
 # One sorted text line per row; `sql --json` rows are POSITIONAL arrays (map them by position).
 function Get-Dump($db, $table) {
   $o = Invoke-Engine @('sql', '--query', $DUMPS[$table], '--db', $db, '--json', '--limit', '0')
-  $doc = $o | ConvertFrom-Json
+  $doc = $o | ConvertFrom-Json | ForEach-Object { $_ }
   $lines = foreach ($r in @($doc.rows)) { (@($r) | ForEach-Object { if ($null -eq $_) { '<null>' } else { "$_" } }) -join '|' }
   return ,@($lines | Sort-Object)
 }

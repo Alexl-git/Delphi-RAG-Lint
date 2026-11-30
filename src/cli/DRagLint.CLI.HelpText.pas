@@ -609,7 +609,7 @@ begin
   Writeln('                               --vex reads {"vulnerabilities": [{"id", "source": {"name", "url"}, "description", "routines": ["Unit.Routine"]}]}');
   Writeln('                               and writes one CycloneDX VEX entry each: not_affected/code_not_reachable = no reference to the');
   Writeln('                               routine by name in the closure (own body excluded); not_affected/code_not_present = --map does not');
-  Writeln('                               link its unit; in_triage otherwise (referenced, published, no source, not declared). Never exploitable.');
+  Writeln('                               link its unit; in_triage otherwise (referenced, published, dispatch-reachable, no source, not declared). Never exploitable.');
   Writeln('                               Exit 0 = written (--output, else stdout); 1 = an index, the catalogue, --exe, --map or --vex cannot be read;');
   Writeln('                               2 = no --project / no index for it / --creator-email is no address; 3 = unknown flag.');
   Writeln('  drag-lint repo field-usage    --fields "A,B,C" [--json] [--db <index> | --project <project file>]   (read-only: where the project index finds each field, as the kinds dfm, grid, lookup, code; a field nothing uses is left out; the IDE Select Fields dialog draws its usage icons from it)');
@@ -1820,7 +1820,7 @@ begin
     Writeln('                               --vex reads {"vulnerabilities": [{"id", "source": {"name", "url"}, "description", "routines": ["Unit.Routine"]}]}');
     Writeln('                               and writes one CycloneDX VEX entry each: not_affected/code_not_reachable = no reference to the');
     Writeln('                               routine by name in the closure (own body excluded); not_affected/code_not_present = --map does not');
-    Writeln('                               link its unit; in_triage otherwise (referenced, published, no source, not declared). Never exploitable.');
+    Writeln('                               link its unit; in_triage otherwise (referenced, published, dispatch-reachable, no source, not declared). Never exploitable.');
     Writeln('                               Exit 0 = written (--output, else stdout); 1 = an index, the catalogue, --exe, --map or --vex cannot be read;');
     Writeln('                               2 = no --project / no index for it / --creator-email is no address; 3 = unknown flag.');
     Exit;

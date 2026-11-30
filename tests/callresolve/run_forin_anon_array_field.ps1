@@ -141,7 +141,7 @@ LEFT JOIN symbols s ON s.id = r.symbol_id
 WHERE r.kind IN ('call', 'member-access') AND r.name_text IN ('GetEnumerator', 'MoveNext', 'Current')
 "@
 $raw  = & { $ErrorActionPreference = 'Continue'; & $Exe sql --db $db --query $q --json 2>$null } | Out-String
-$rows = @(($raw | ConvertFrom-Json).rows)
+$rows = @(($raw | ConvertFrom-Json | ForEach-Object { $_ }).rows)
 Check 'fixture produced 15 implied for-in refs' ($rows.Count -eq 15) "rows=$($rows.Count)"
 
 function Of($from) { @($rows | Where-Object { $_[0] -eq $from }) }

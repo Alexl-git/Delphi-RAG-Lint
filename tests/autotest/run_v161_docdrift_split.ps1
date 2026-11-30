@@ -249,7 +249,7 @@ try {
   # --- S3: the catalogue ---------------------------------------------------------
   $rj = & { $ErrorActionPreference = 'Continue'; & $exePath rules --json --rule doc-engine-refresh 2>$null } | Out-String
   $cat = $null
-  try { $cat = @((ConvertFrom-Json $rj).rules) | Where-Object { $_.id -eq 'doc-engine-refresh' } | Select-Object -First 1 } catch { }
+  try { $cat = @(($rj | ConvertFrom-Json | ForEach-Object { $_ }).rules) | Where-Object { $_.id -eq 'doc-engine-refresh' } | Select-Object -First 1 } catch { }
   Check 'S3 rules --json lists doc-engine-refresh' ($null -ne $cat) $rj
   Check 'S3 category documentation, default severity info, ON, fixable' ($null -ne $cat -and $cat.category -eq 'documentation' -and $cat.default_severity -eq 'info' -and $cat.default_enabled -and $cat.fixable) $rj
 

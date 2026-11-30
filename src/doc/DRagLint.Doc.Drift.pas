@@ -228,7 +228,7 @@ implementation
 uses
   DRagLint.Core.Encoding, System.Diagnostics, { TStopwatch -- FactsBuildTicks, see TDocDrift }
   System.IOUtils,
-  System.JSON, { TJSONArray -- BodylessContractDeclares reads exceptions_json }
+  System.JSON, { TJSONArray -- CalleeContractDeclares reads exceptions_json }
   { DRagLint.Doc.Facts moved to the INTERFACE uses -- TDocFactsRenderOptions is
     part of Analyze's signature now. It still supplies TDocFactsBuilder here. }
   DRagLint.Refactor.DocStub, DRagLint.Doc.Regions, // dl:unit DRagLint.Doc.Regions accepted -- AUTO_BEGIN/AUTO_END/AUTO_MARK are the managed-block fence TDocRegions writes and parses; every reader and writer of a block must share them (B-33 item 1)
@@ -785,7 +785,7 @@ end;
   holds). An unresolved edge (TargetSymbolId = 0, i.e. RTL or cross-DB) the library
   cannot answer, a missing symbol, or a bodyless callee all leave the finding
   exactly as it was -- unless that bodyless callee's own <exception cref>
-  contract names the class (E17, BodylessContractDeclares). Absence of
+  contract names the class (E17, CalleeContractDeclares). Absence of
   information never silences the rule. The other exception is positive by contract: the shared miner's known OS-error raiser
   table (RaiseLastOSError / RaiseLastWin32Error / Win32Check / CheckOSError ->
   EOSError, owner ruling D2 2026-10-25), so writer and checker still agree.
@@ -810,15 +810,18 @@ const
   (TPurityStage.Run -> ISymbolStore.PutEffectFacts). Its own <exception cref>
   is its CONTRACT, the one place an interface can state it (rule 7 refuses to
   grade it for exactly that reason), so a contract that names the class is the
-  positive evidence the fail-safe asks for. A bodied callee is never read this
-  way: its body is mined instead. Pinned by
-  tests\lint\run_doc_drift_exception_fps.ps1 RED-2 / CONTROL-3. }
-function BodylessContractDeclares(const AStore: ISymbolStore; ASymbolId: Int64;
+  positive evidence the fail-safe asks for. Pinned by
+  tests\lint\run_doc_drift_exception_fps.ps1 RED-2 / CONTROL-3.
+  REVFIX-161: a BODIED callee's contract counts too (its body is mined as well). Its raise may sit past
+  CREF_RAISE_MAX_HOPS from the caller although the callee's own tag is proven within its own hops (INT 1.61:
+  PlanCalcGen -> PlanVolatileCalc, EDfmReadError); a wrong callee tag is reported on the callee, and fixing it there
+  reports the caller on the next run. RED-4 / CONTROL-6 of the same runner. }
+function CalleeContractDeclares(const AStore: ISymbolStore; ASymbolId: Int64;
   const ATypeName: string): Boolean;
 begin
   Result:= False;
   var Callee: TSymbol:= AStore.GetSymbolById(ASymbolId);
-  if (Callee.Id <= 0) or (Callee.ImplStartLine > 0) then Exit;
+  if Callee.Id <= 0 then Exit;
   { GetSymbolDoc carries the crefs only as the stored symbol_docs.exceptions_json
     text, an array of objects with "type" and "desc"; it never fills .Exceptions. }
   var Raw: string:= AStore.GetSymbolDoc(ASymbolId).ExceptionsJsonRaw;
@@ -878,7 +881,7 @@ begin
       if (E.TargetSymbolId > 0) and not Visited.ContainsKey(E.TargetSymbolId) then
       begin
         Visited.Add(E.TargetSymbolId, True);
-        if BodylessContractDeclares(AStore, E.TargetSymbolId, ATypeName) then Exit(True);
+        if CalleeContractDeclares(AStore, E.TargetSymbolId, ATypeName) then Exit(True);
         Frontier:= Frontier + [E.TargetSymbolId];
       end;
     for var Hop: Integer:= 2 to CREF_RAISE_MAX_HOPS do
@@ -896,7 +899,7 @@ begin
           begin
             if Visited.Count >= CREF_RAISE_MAX_VISITS then Exit(False); { bounded: report }
             Visited.Add(E.TargetSymbolId, True);
-            if BodylessContractDeclares(AStore, E.TargetSymbolId, ATypeName) then Exit(True);
+            if CalleeContractDeclares(AStore, E.TargetSymbolId, ATypeName) then Exit(True);
             Next:= Next + [E.TargetSymbolId];
           end;
       end;
@@ -967,7 +970,7 @@ end;
 function LibraryRoutineRaises(const ALib: ISymbolStore; const ACand: TSymbol;
   const ATypeName: string): Boolean;
 begin
-  if ACand.ImplStartLine <= 0 then Exit(BodylessContractDeclares(ALib, ACand.Id, ATypeName));
+  if ACand.ImplStartLine <= 0 then Exit(CalleeContractDeclares(ALib, ACand.Id, ATypeName));
   for var D in TDocFactsBuilder.MineRaisesDetailed(ALib, ACand) do
     if LibraryRaiseMatches(ALib, D.ExcClass, ATypeName) then Exit(True);
   var Edges: TArray<TCallEdge>:= nil;

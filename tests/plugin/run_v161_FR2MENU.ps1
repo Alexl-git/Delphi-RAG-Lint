@@ -78,7 +78,7 @@ end.
     ('dcc64 -B -NSSystem;Winapi;Vcl -E"{0}" -N0"{0}\dcu" -U"{1};{1}\..\core;{1}\..\lint;{1}\..\project;{1}\..\sql" Fr2MenuCheck.dpr' -f $WorkDir, $plug), 'echo BUILD_EXITCODE=%ERRORLEVEL%')
   [IO.File]::WriteAllText($bat, (($lines -join "`r`n") + "`r`n"), [Text.Encoding]::ASCII)
   $blog = Join-Path $WorkDir 'build.log'
-  $null = Start-Process cmd.exe -ArgumentList '/c', "`"$bat`"" -RedirectStandardOutput $blog -NoNewWindow -Wait -PassThru
+  $null = Start-Process cmd.exe -ArgumentList '/c', "`"$bat`"" -RedirectStandardOutput $blog -NoNewWindow -Wait
   $bo = [IO.File]::ReadAllText($blog)
   Check 'H0 the headless check builds' ($bo -match 'BUILD_EXITCODE=0') (($bo -split "`r?`n" | Select-String 'Error|Fatal' | Select-Object -First 4) -join ' / ')
   if ($bo -match 'BUILD_EXITCODE=0') {
