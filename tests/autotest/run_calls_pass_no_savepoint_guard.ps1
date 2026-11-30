@@ -17,7 +17,7 @@
     N3 it still ends 0 with the same resolved-ref and call-edge counts (same rows)
     N4 the first index of a new DB (stale resolver stamp, clears first): nesting 1. RED before: 2
 
-  Scratch only (-WorkDir); never a real project DB. Needs python on PATH. pwsh 7.
+  Scratch only (-WorkDir); never a real project DB. pwsh 7.
 #>
 [CmdletBinding()]
 param(
@@ -51,8 +51,11 @@ function Nesting([string]$Text) {
   if ($m.Success) { return [int]$m.Groups[1].Value }
   return -1
 }
+. (Join-Path $PSScriptRoot 'SqliteHelper.ps1')
+Initialize-DlSqlite -Dll (Join-Path (Split-Path $Exe -Parent) 'sqlite3.dll')
 function Scalar([string]$Db, [string]$Sql) {
-  return [int](& python -I -c "import sqlite3,sys; c=sqlite3.connect(sys.argv[1]); print(c.execute(sys.argv[2]).fetchone()[0])" $Db $Sql)
+  $rows = @(Get-DlSqliteRows $Db $Sql)
+  return [int]($rows[0].Values | Select-Object -First 1)
 }
 $ResolvedSql = 'SELECT count(*) FROM refs WHERE symbol_id IS NOT NULL'
 $EdgesSql    = 'SELECT count(*) FROM call_edges'
