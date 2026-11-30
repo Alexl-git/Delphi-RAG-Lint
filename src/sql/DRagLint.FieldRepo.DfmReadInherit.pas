@@ -441,13 +441,22 @@ begin
       Exit(True);
 end;
 
-{ Every DFM of pFolder and of the folders below it that are not skipped. }
+{ Every DFM of pFolder and of the folders below it that are not skipped. A folder that is gone by the time it is read
+  (deleted by another process after its parent was listed, or a junction whose target is gone) is skipped: the tree
+  is not ours, and TDirectory raises EDirectoryNotFoundException ("The specified path was not found") for it. }
 procedure TDfmrModuleFinder.Collect(const pFolder: string; var pFiles: TArray<string>);
 var
   VSub: string;
+  VSubs: TArray<string>;
 begin
-  pFiles := pFiles + TDirectory.GetFiles(pFolder, DFM_MASK);
-  for VSub in TDirectory.GetDirectories(pFolder) do
+  try
+    pFiles := pFiles + TDirectory.GetFiles(pFolder, DFM_MASK);
+    VSubs := TDirectory.GetDirectories(pFolder);
+  except  // dl:ok try-except-swallowed@f084 -- REVIEWED 2026-11-29 v160 RACE: a folder gone mid-walk has no DFM to give; skipping it IS the handling (the tree belongs to other processes)
+    on EDirectoryNotFoundException do
+      Exit;
+  end;
+  for VSub in VSubs do
     if not IsSkippedFolder(ExtractFileName(VSub)) then
       Collect(VSub, pFiles);
 end;
