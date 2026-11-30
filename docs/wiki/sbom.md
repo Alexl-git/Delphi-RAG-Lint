@@ -13,6 +13,8 @@ This is the **v1 slice (1.56)**: the *source closure*. What it cannot see is lis
 ```
 drag-lint sbom --project <x.dproj> [--output <file.cdx.json>] [--exe <delivered.exe>] [--app-version <v>]
                [--db <project.sqlite>] [--library-db <db>|none]... [--catalogue <file.json>]
+               [--map <file.map>] [--bsi [--creator <name>] [--creator-email <address>]]
+               [--vex <vulnerabilities.json>]
 ```
 
 * `--project` -- the project's `.dproj` (required). Its base name is the application's name.
@@ -25,6 +27,7 @@ drag-lint sbom --project <x.dproj> [--output <file.cdx.json>] [--exe <delivered.
 * `--library-db` -- a library index (repeatable). Default: the manifest's library index for the
   platform the project index was built for. `--library-db none` reads none.
 * `--catalogue` -- your own library catalogue. Default: `rules\sbom-libraries.json` beside the engine.
+* `--map`, `--bsi`, `--vex` -- see the sections below.
 
 Index the project first (`drag-lint index --project <x.dproj>`): the document is exactly as
 current as the index.
@@ -102,7 +105,7 @@ and `compositions: incomplete`, and it does not list:
 * runtime packages (`.bpl`) and DLLs the application loads;
 * hashes of anything but the one `--exe` file.
 
-There is no VEX output yet. Without a library index
+VEX statements are written only with `--vex` (below). Without a library index
 (`--library-db none`, or none configured) library units are attributed by name only and their
 own dependencies are not walked; the document and a stderr `NOTE:` say so.
 
@@ -140,12 +143,59 @@ Each gap is a `drag-lint:bsi:unfilled` property on its component (`"<field>: <re
 `drag-lint:sbom:bsiUnfilledCount`; stderr summarises them per field. The property names `bsi:component:*` follow
 the guideline as the lane knew it; check them against the TR-03183-2 version you must comply with.
 
+## --vex: is a known vulnerability reachable?
+
+`--vex <file.json>` takes the vulnerabilities you already know about (from a scanner, an advisory, a vendor
+mail) and states for each one a CycloneDX **VEX** verdict, read from the index. The input names the
+vulnerable routine(s); drag-lint does not look vulnerabilities up anywhere.
+
+```json
+{
+  "vulnerabilities": [
+    { "id": "CVE-2026-1234",
+      "source": { "name": "NVD", "url": "https://nvd.nist.gov/vuln/detail/CVE-2026-1234" },
+      "description": "heap overflow in the parser",
+      "routines": ["Acme.Parse.ParseUnsafe", "Acme.Parse.TParser.Load"] }
+  ]
+}
+```
+
+`id` and `routines` are required; a routine is `Unit.Routine` or `Unit.TType.Method` (the unit name may
+contain dots: the longest prefix that names a unit of the closure wins). Any other member is an error
+(exit 1), so a typo never silently drops a row.
+
+Each row becomes one entry of the document's `vulnerabilities` array: `affects` = the component of the
+routine's unit (the application when the unit is in no closure), `analysis` = the verdict, one
+`drag-lint:vex:routine` property per routine with its reason. Per routine, the first that applies:
+
+| Verdict | When |
+|---|---|
+| `not_affected` / `code_not_present` | with `--map`: the map does not link the routine's unit (or no unit of it is in the closure or linked) |
+| `in_triage` | the unit has no source in any index, the unit does not declare the routine, the routine is `published` (RTTI / form file), or the unit is in no closure and no `--map` proves it absent |
+| `in_triage` | something in the closure references the routine **by name**; the detail names the count and the first site |
+| `not_affected` / `code_not_reachable` | nothing in the closure references the routine by name, outside its own body |
+
+A row with several routines takes the weakest verdict: one `in_triage` routine makes the row `in_triage`.
+**drag-lint never writes `exploitable` or `affected`**: a reference by name proves a path may exist, not that
+the vulnerable input reaches it -- that is yours to judge.
+
+**Why "by name".** The closure is the project index (every file, `.dfm` included) plus the closure's units
+of the library indexes; units of a library that the project never uses do not count. Matching the bare name
+over-approximates the call graph on purpose: every overload, every virtual or interface dispatch and every
+method pointer of that name counts as a reference, so `code_not_reachable` is only claimed when nothing
+could call the routine by its name. What it cannot see, and says in every detail: a call through RTTI by
+string, `GetProcAddress`, or an `exports` clause. Self-recursion does not count.
+
+The metadata names the input (`drag-lint:sbom:vex`) and the slice gains `+vex`; stderr counts the verdicts.
+Call sites are written relative to the project folder, or as the file name only -- no build-machine path
+goes into the document.
+
 ## Exit codes
 
 | Code | Meaning |
 |---|---|
 | 0 | document written |
-| 1 | an index, the catalogue, the `--exe` file or the `--map` file cannot be read, or `--output` cannot be written; no document |
+| 1 | an index, the catalogue, the `--exe` file, the `--map` file or the `--vex` file cannot be read (or a `--vex` row is invalid), or `--output` cannot be written; no document |
 | 2 | no `--project`, the project file is missing, it has no index, or `--creator-email` is not an address |
 | 3 | unknown flag |
 
@@ -154,3 +204,8 @@ the guideline as the lane knew it; check them against the TR-03183-2 version you
 `tests\autotest\run_v156_SBOM1.ps1` and `tests\autotest\run_v156_SBOM2.ps1` (a real linker map, `tests\fixtures\sbom\map\SbomApp.map`; positive controls: a map without a unit flips it to not linked) -- a fixture project with a catalogued library, a library
 reached only transitively, a library root without a row, units without source, and the
 CycloneDX 1.6 JSON schema (vendored in `tests\fixtures\sbom\schema`).
+
+`tests\autotest\run_v161_SBOMVEX.ps1` (fixture `tests\fixtures\sbom-vex`) checks `--vex`: every verdict row
+above, the closure filter (positive control: putting the library unit that calls the routine into the closure
+flips it to `in_triage`), `--map` deciding `code_not_present` (positive control: a map that links the unit
+flips it back), the refusals, and the schema.

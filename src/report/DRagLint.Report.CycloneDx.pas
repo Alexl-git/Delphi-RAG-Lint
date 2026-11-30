@@ -24,7 +24,12 @@ unit DRagLint.Report.CycloneDx;
     BSI (TSbomModel.Bsi): the fields of BSI TR-03183-2 beyond plain CycloneDX (SBOM creator, bsi:component:*
     file properties). A field that cannot be filled is NOT invented: it is left out and named as
     drag-lint:bsi:unfilled = "field: reason" on its component, counted in the metadata, and the
-    "unknown supplier" placeholder is not written. }
+    "unknown supplier" placeholder is not written.
+
+  SBOMVEX (1.61) adds a third optional input, VEX (TSbomModel.VexFile / Vulnerabilities): the caller analyses
+  each known vulnerability against the index and this unit renders the CycloneDX `vulnerabilities` array --
+  affects = the components of the vulnerable routines' units (the application when none is in the closure),
+  analysis = the caller's state / justification / detail, one drag-lint:vex:routine property per routine. }
 
 interface
 
@@ -105,6 +110,32 @@ type
     ToUnit  : Integer;
   end;
 
+  /// <summary>One known vulnerability with the verdict the caller read from the index (a VEX statement).</summary>
+  /// <remarks>State is a CycloneDX impactAnalysisState ("not_affected" or "in_triage" from the sbom verb);
+  /// Justification is an impactAnalysisJustification ("code_not_reachable", "code_not_present") or '' = none,
+  /// and is written only with State "not_affected".</remarks>
+  TSbomVulnerability = record
+    /// <summary>The vulnerability id as given (CVE-..., GHSA-..., a vendor id).</summary>
+    Id: string;
+    /// <summary>The source's name, or '' = no source member.</summary>
+    SourceName: string;
+    /// <summary>The source's URL, or ''.</summary>
+    SourceUrl: string;
+    /// <summary>The description as given, or ''.</summary>
+    Description: string;
+    /// <summary>Indexes (from TSbomModel.AddUnit) of the units that declare the vulnerable routines; empty =
+    /// none is in the closure, the vulnerability is then stated against the application.</summary>
+    AffectedUnits: TArray<Integer>;
+    /// <summary>One line per routine: "Unit.Routine: verdict".</summary>
+    Routines: TArray<string>;
+    /// <summary>analysis.state.</summary>
+    State: string;
+    /// <summary>analysis.justification, or ''.</summary>
+    Justification: string;
+    /// <summary>analysis.detail: why, per routine, and what the method cannot see.</summary>
+    Detail: string;
+  end;
+
   /// <summary>What the `sbom` verb read: the application, its units and their uses edges.</summary>
   /// <remarks>Owns its lists. Not thread-safe.</remarks>
   TSbomModel = class
@@ -125,6 +156,8 @@ type
     FCreatorName: string;
     FCreatorEmail: string;
     FExeIsPe: Boolean;
+    FVexFile: string;
+    FVulnerabilities: TList<TSbomVulnerability>;
   public
     /// <summary>The application name (metadata.component.name).</summary>
     property AppName: string read FAppName write FAppName;
@@ -153,7 +186,12 @@ type
     /// <summary>The SBOM creator's e-mail address (metadata.authors), or '' = not given.</summary>
     property CreatorEmail: string read FCreatorEmail write FCreatorEmail;
     /// <summary>True when the file named by ExeName starts with the PE "MZ" header (the caller checked).</summary>
-    property ExeIsPe: Boolean read FExeIsPe write FExeIsPe;    constructor Create;
+    property ExeIsPe: Boolean read FExeIsPe write FExeIsPe;
+    /// <summary>File name of the VEX input that was read, or '' = no VEX input (no vulnerabilities member is written).</summary>
+    property VexFile: string read FVexFile write FVexFile;
+    /// <summary>The analysed vulnerabilities, in input order. Owned by the model; filled by the caller.</summary>
+    property Vulnerabilities: TList<TSbomVulnerability> read FVulnerabilities;
+    constructor Create;
     destructor Destroy; override;
     /// <summary>Adds one unit.</summary>
     /// <param name="pName">The unit name.</param>
@@ -286,6 +324,7 @@ type
     procedure LibraryBsiProps(const pProps: TJSONArray; const pRef: string; const pRow: TSbomLibrary;
       pHasVersion, pHasLicence: Boolean);
     procedure AppBsiProps(const pProps: TJSONArray; const pRef: string);
+    function VulnerabilityJson(const pVuln: TSbomVulnerability; const pApp: TSbomGroup): TJSONObject;
   public
     constructor Create(const pModel: TSbomModel; const pCatalogue: TSbomCatalogue);
     destructor Destroy; override;
@@ -303,10 +342,12 @@ begin
   FLinkedUnits.CaseSensitive:= False;
   FLinkedUnits.Sorted:= True;
   FLinkedUnits.Duplicates:= dupIgnore;
+  FVulnerabilities:= TList<TSbomVulnerability>.Create;
 end;
 
 destructor TSbomModel.Destroy;
 begin
+  FVulnerabilities.Free;
   FLinkedUnits.Free;
   FEdges.Free;
   FUnits.Free;
@@ -892,6 +933,8 @@ begin
     LSlice:= LSlice + '+map';
   if FModel.Bsi then
     LSlice:= LSlice + '+bsi';
+  if FModel.VexFile <> '' then
+    LSlice:= LSlice + '+vex';
   LProps.Add(Prop('sbom:slice', LSlice));
   LProps.Add(Prop('sbom:scope', if FModel.MapFile <> '' then CScopeMapText else CScopeText));
   LProps.Add(Prop('sbom:libraryIndex', if FModel.LibraryIndexUsed then CLibIndexYes else CLibIndexNo));
@@ -910,6 +953,8 @@ begin
       LClosure.Free;
     end;
   end;
+  if FModel.VexFile <> '' then
+    LProps.Add(Prop('sbom:vex', FModel.VexFile));
   if FModel.Bsi then
   begin
     LProps.Add(Prop('sbom:profile', CBsiProfile));
@@ -919,12 +964,56 @@ begin
     LProps.Add(Prop('sbom:bsiUnfilledCount', IntToStr(FUnfilled.Count)));
   end;
 end;
+{ One CycloneDX vulnerabilities entry: affects = the distinct components of the affected units, else the application. }
+function TSbomBuilder.VulnerabilityJson(const pVuln: TSbomVulnerability; const pApp: TSbomGroup): TJSONObject;
+var
+  LAffects, LProps: TJSONArray;
+  LAnalysis: TJSONObject;
+  LRefs: TStringList;
+  LUnitNo: Integer;
+  LRef, LLine: string;
+begin
+  Result:= TJSONObject.Create;
+  Result.AddPair(CJBomRef, UniqueRef('vex:' + pVuln.Id)).AddPair('id', pVuln.Id);
+  if pVuln.SourceName <> '' then
+    Result.AddPair('source', if pVuln.SourceUrl <> ''
+      then TJSONObject.Create.AddPair(CJName, pVuln.SourceName).AddPair('url', pVuln.SourceUrl)
+      else TJSONObject.Create.AddPair(CJName, pVuln.SourceName));
+  if pVuln.Description <> '' then
+    Result.AddPair('description', pVuln.Description);
+  LAnalysis:= TJSONObject.Create.AddPair('state', pVuln.State);
+  if pVuln.Justification <> '' then
+    LAnalysis.AddPair('justification', pVuln.Justification);
+  LAnalysis.AddPair('detail', pVuln.Detail);
+  Result.AddPair('analysis', LAnalysis);
+  LRefs:= TStringList.Create;
+  try
+    LRefs.CaseSensitive:= True;
+    for LUnitNo in pVuln.AffectedUnits do  // dl:ok index-possibly-out-of-range@2d63 -- REVIEWED 2026-11-30 v161 SBOMVEX: AffectedUnits holds unit numbers of this same model, set by TSbomRun.JudgeRoutine from the unit list FUnitGroup is built over; an out-of-range number is a bug ERangeError should surface
+      if LRefs.IndexOf(FUnitGroup[LUnitNo].Ref) < 0 then
+        LRefs.Add(FUnitGroup[LUnitNo].Ref);
+    if LRefs.Count = 0 then
+      LRefs.Add(pApp.Ref);
+    LAffects:= TJSONArray.Create;
+    for LRef in LRefs do
+      LAffects.Add(TJSONObject.Create.AddPair('ref', LRef));
+  finally
+    LRefs.Free;
+  end;
+  Result.AddPair('affects', LAffects);
+  LProps:= TJSONArray.Create;
+  for LLine in pVuln.Routines do
+    LProps.Add(Prop('vex:routine', LLine));
+  Result.AddPair(CJProperties, LProps);
+end;
+
 function TSbomBuilder.Build(out pUnknown, pUnfilled: TArray<string>): TJSONObject;
 var
   I: Integer;
   LGroup, LApp: TSbomGroup;
-  LComponents, LDependencies, LDependsOn: TJSONArray;
+  LComponents, LDependencies, LDependsOn, LVulns: TJSONArray;
   LDep: string;
+  LVuln: TSbomVulnerability;
 begin
   pUnknown:= nil;
   pUnfilled:= nil;
@@ -957,6 +1046,13 @@ begin
     for LDep in LGroup.Deps do
       LDependsOn.Add(LDep);
     LDependencies.Add(TJSONObject.Create.AddPair('ref', LGroup.Ref).AddPair('dependsOn', LDependsOn));
+  end;
+  if FModel.VexFile <> '' then
+  begin
+    LVulns:= TJSONArray.Create;
+    Result.AddPair('vulnerabilities', LVulns);
+    for LVuln in FModel.Vulnerabilities do
+      LVulns.Add(VulnerabilityJson(LVuln, LApp));
   end;
   { Last: the metadata counts the unfilled BSI fields of every component above. }
   Result.AddPair('metadata', MetadataJson(LApp));
