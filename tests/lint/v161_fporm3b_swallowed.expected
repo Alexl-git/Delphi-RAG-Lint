@@ -1,0 +1,12 @@
+# v161 FP-ORM3B (ORM3 ControlPlan2.pas `on E: Exception do CP2Trap('FormCreate', E)` x7):
+# a handler that HANDS THE EXCEPTION OBJECT to a callee (38) reports it -- the
+# existing `.Message`-carrying-call acceptance without the dot. Must be silent.
+# Positive controls: the text stored in a FIELD (47; ruling R22 keeps that
+# firing, see try-except-swallowed.pas FieldCapture), the text kept in a LOCAL
+# nothing reads (58), a call that does not receive the exception (67), and an
+# unrelated value written to a field (76) still fire.
+try-except-swallowed 47
+try-except-swallowed 58
+try-except-swallowed 67
+try-except-swallowed 76
+!try-except-swallowed 38

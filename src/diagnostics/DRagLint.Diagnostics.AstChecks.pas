@@ -8869,6 +8869,44 @@ var
         if AScope.NamedChild(I).NodeType = 'declArgs' then AddValueArgs(AScope.NamedChild(I), Result);
   end;
 
+  { v161 FP-ORM3B: a handler that hands the exception OBJECT to a callee --
+    `on E: Exception do CP2Trap('FormCreate', E)` (ORM3 ControlPlan2.pas, 7
+    handlers) -- reports it: the callee receives everything `.Message` /
+    `.ClassName` would have carried, so this is the existing call-carries-the-
+    exception acceptance (v2026-08-13b) without the dot. Only an argument that
+    IS the handler's variable counts; a call that does not receive it still
+    fires. Storing the text in a field is NOT accepted here: ruling R22 (fix
+    round 1, FieldCapture / GlobalCapture in tests\lint\try-except-swallowed.pas)
+    keeps that firing. Guard: tests\lint\v161_fporm3b_swallowed.pas. }
+  function HandlerVar(const AHandler: TTSNode): string;
+  var
+    M: TMatch;
+  begin
+    Result:= '';
+    if AHandler.NodeType <> 'exceptionHandler' then Exit;
+    M:= TRegEx.Match(NodeStr(AHandler), '^\s*on\s+([A-Za-z_]\w*)\s*:', [roIgnoreCase]);
+    if M.Success then Result:= LowerCase(M.Groups[1].Value);
+  end;
+
+  function PassesException(const N: TTSNode; const AVar: string): Boolean;
+  var
+    I   : Integer;
+    Args: TTSNode;
+  begin
+    Result:= False;
+    if N.IsNull or (AVar = '') or IsRoutineScope(N) then Exit;
+    if N.NodeType = 'exprCall' then
+    begin
+      Args:= N.ChildByField('args');
+      if not Args.IsNull then
+        for I:= 0 to Args.NamedChildCount - 1 do
+          if (Args.NamedChild(I).NodeType = 'identifier')
+             and (LowerCase(Trim(NodeStr(Args.NamedChild(I)))) = AVar) then Exit(True);
+    end;
+    for I:= 0 to N.ChildCount - 1 do
+      if PassesException(N.Child(I), AVar) then Exit(True);
+  end;
+
   { True when a comment carries HUMAN PROSE rather than a tool-written marker.
 
     `// dl:ok <rule>@<hash>` and `// drag-lint:ignore <rule>` are written by
@@ -8925,6 +8963,8 @@ var
     Locals      : TArray<string>;
     Scope       : TTSNode;
     Name        : string;
+    HandlerNodes: TArray<TTSNode>;
+    H           : TTSNode;
   begin
     if N.IsNull or (Findings.Count >= 100) then Exit;  // dl:ok magic-literal@cdd2 -- REVIEWED 2026-11-21 SLZ-S04: literal 100; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
     if N.NodeType = 'try' then
@@ -8935,6 +8975,7 @@ var
       CommentsOnly:= True;
       ExceptPt := Default(TTSPoint);
       Captured := nil;
+      HandlerNodes:= nil;
       HandledNames:= TStringList.Create;
       try
         HandledNames.CaseSensitive:= False;
@@ -8969,6 +9010,7 @@ var
               CommentsOnly:= False;
               if HandlesException(C, HandledNames) then Handled:= True;
               CollectAssignedNames(C, Captured);
+              HandlerNodes:= HandlerNodes + [C];
             end;
           end;
         end;
@@ -8989,6 +9031,15 @@ var
               end;
           end;
         end;
+        { v161 FP-ORM3B: the exception object handed to a callee (see HandlerVar /
+          PassesException above). }
+        if HasExcept and (not Handled) then
+          for H in HandlerNodes do
+            if PassesException(H, HandlerVar(H)) then
+            begin
+              Handled:= True;
+              Break;
+            end;
       finally
         HandledNames.Free;
       end;
