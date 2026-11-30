@@ -162,6 +162,36 @@ try {
   $r = Run @('ide-release', '--resume', '--owner', 'hold-7')
   $s = Status
   Check 'A7 the retried resume clears the hold (no unowned adoption)' (($r.Code -eq 0) -and ($null -ne $s) -and -not $s.held -and ((Owners $s).Count -eq 0) -and -not (Test-Path -LiteralPath $mirror)) "rc=$($r.Code) held=$($s.held) owners=$((Owners $s) -join ',')"
+  # A8 (v160 RACE, the REV-159 S3 residual) an owner SHORTENING its own longest hold while a reader blocks the bare
+  # file past the retries: the call fails, and the old longer deadline must not turn into an `unowned` hold (1.59
+  # wrote the owner file first, so the bare file was left LONGER than every owned deadline and got adopted).
+  Clear-Holds
+  $null = Run @('ide-release', '--seconds', '300', '--owner', 'hold-8')
+  $fs = [IO.File]::Open($mirror, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::Read)
+  $p = Start-Process -FilePath $Exe -ArgumentList @('ide-release', '--seconds', '60', '--owner', 'hold-8') -PassThru -NoNewWindow `
+    -RedirectStandardOutput (Join-Path $WorkDir 'a8.out') -RedirectStandardError (Join-Path $WorkDir 'a8.err')
+  $null = $p.Handle
+  Start-Sleep -Milliseconds 4000
+  $fs.Dispose()
+  $p.WaitForExit()
+  Check 'A8 a shortening hold blocked past its retries reports failure' ($p.ExitCode -ne 0) "rc=$($p.ExitCode)"
+  $s = Status
+  Check 'A8 after the failed shortening the owner holds its OLD deadline, nothing unowned' (($null -ne $s) -and ((Owners $s) -contains 'hold-8') -and -not ((Owners $s) -contains 'unowned') -and ($s.seconds_left -ge 250)) "owners=$((Owners $s) -join ',') left=$($s.seconds_left)"
+  $r = Run @('ide-release', '--seconds', '60', '--owner', 'hold-8')
+  $s = Status
+  Check 'A8 the retried shortening lands: one owner, the short deadline, in the bare file too' (($r.Code -eq 0) -and ($null -ne $s) -and ((Owners $s).Count -eq 1) -and ($s.seconds_left -le 60) -and (((Mirror-Deadline) - (NowEpoch)) -le 60)) "rc=$($r.Code) owners=$((Owners $s) -join ',') left=$($s.seconds_left)"
+  # A8b a LENGTHENING hold blocked the same way also fails, and leaves no unowned hold either
+  $null = Run @('ide-release', '--resume', '--all')
+  $null = Run @('ide-release', '--seconds', '60', '--owner', 'hold-8')
+  $fs = [IO.File]::Open($mirror, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::Read)
+  $p = Start-Process -FilePath $Exe -ArgumentList @('ide-release', '--seconds', '300', '--owner', 'hold-8') -PassThru -NoNewWindow `
+    -RedirectStandardOutput (Join-Path $WorkDir 'a8c.out') -RedirectStandardError (Join-Path $WorkDir 'a8c.err')
+  $null = $p.Handle
+  Start-Sleep -Milliseconds 4000
+  $fs.Dispose()
+  $p.WaitForExit()
+  $s = Status
+  Check 'A8b a blocked lengthening fails and adopts nothing' (($p.ExitCode -ne 0) -and ($null -ne $s) -and ((Owners $s) -contains 'hold-8') -and -not ((Owners $s) -contains 'unowned')) "rc=$($p.ExitCode) owners=$((Owners $s) -join ',')"
   Write-Host '-- part B: stage-engine.ps1 resumes only the hold it wrote (behaviour)' -ForegroundColor Cyan
   # A fresh engine and a deploy folder, both able to RUN (the DLLs are hard links, not copies).
   $exeDir = Split-Path -Parent $Exe
