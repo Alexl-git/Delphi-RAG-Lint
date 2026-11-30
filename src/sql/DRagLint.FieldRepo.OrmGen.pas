@@ -1049,9 +1049,19 @@ function OrmPlanFile(const pFileName: string; pLines: TStrings): TOrmFileChange;
 /// <param name="pTables">Tables to generate; empty = every repository table.</param>
 /// <param name="pGuidProvider">GUID source for the interfaces; nil = CreateGUID.</param>
 /// <param name="pResolver">The drag-lint index the uses clauses are computed from; nil = the generator's table.</param>
-/// <returns>Two entries per table (interface, implementation).</returns>
-/// <exception cref="EOrmGenError">A named table is not in the repository.</exception>
+/// <param name="pSkipped">Receives one '&lt;file&gt;: REFUSED, both units of &lt;table&gt; are left unchanged: &lt;names&gt;
+/// declared outside the DB-RAD regions ...' line per existing unit that holds such a type; nil = raise instead.</param>
+/// <returns>Two entries per table (interface, implementation); none for a refused table.</returns>
+/// <exception cref="EOrmGenError">A named table is not in the repository; or pSkipped is nil and a table is refused.</exception>
 /// <remarks>
+/// <para>Hand-written types outside the regions (v161 ORMGEN4.2, ORM3 iFOLDERS TLotStatusCode): gen-orm writes a
+/// FRESH unit, so a type an existing i&lt;T&gt;.PAS / u&lt;T&gt;.PAS declares outside the DB-RAD regions (interface
+/// section, '&lt;name&gt; =' at the start of a line) and the generated code names (a VAR_TYPE) would be dropped and
+/// the unit would not compile. Such a table is REFUSED: both units stay as they are and the line names update-orm,
+/// which regenerates only the regions. Decision: refuse, not carry over -- copying hand-written text into a fresh
+/// unit would make gen-orm a second, partial update-orm (which text, which section, which order) for the one case
+/// update-orm already handles byte for byte. A hand-written type the generated code does not name is no reason
+/// to refuse (the fresh unit compiles without it); a name the generated code declares itself is not hand-written.</para>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.DataServiceGen.PlanVerb (DRagLint.FieldRepo.DataServiceGen.pas)</para>
 /// <para>Calls: DRagLint.FieldRepo.OrmGen.CheckedTables, DRagLint.FieldRepo.OrmGen.OrmPlanFile, DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create, DRagLint.FieldRepo.OrmGen.TOrmGenerator.GenerateNewTableObject</para>
@@ -1064,7 +1074,7 @@ function OrmPlanFile(const pFileName: string; pLines: TStrings): TOrmFileChange;
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function PlanGenOrm(pRepo: TFDConnection; const pCodeDir: string; const pTables: TArray<string>;
-  const pGuidProvider: TFunc<TGUID>; const pResolver: TOrmUnitResolver = nil): TArray<TOrmFileChange>;
+  const pGuidProvider: TFunc<TGUID>; const pResolver: TOrmUnitResolver = nil; pSkipped: TStrings = nil): TArray<TOrmFileChange>;
 
 /// <summary>Writes every planned file whose Kind is not ockUnchanged as 7-bit ASCII
 /// (TableTools TEncoding.ASCII); an existing file is first copied to &lt;file&gt;.BCK&lt;n&gt;
@@ -4405,13 +4415,52 @@ begin
   Result:= ChangeOf(pFileName, OldL, StampOrmRegions(OrmJoinLines(pLines)), Exists);
 end;
 
+{ v161 ORMGEN4.2: the names pOld declares ('<name> =' at the start of a line) in its interface section outside the
+  DB-RAD regions that pNew names as a whole word (case-insensitive) and does not declare itself. Only the interface
+  section is read: a type the generated declarations name must be visible there, and the implementation section
+  holds code lines ('  Count = 0) then') that would look like declarations. }
+function HandDeclsNamedByNew(const pOld, pNew: string): TArray<string>;
+const
+  DECL_PATTERN = '^\s*([A-Za-z_]\w*)\s*=';
+var
+  Line, Id, Name: string;
+  InRegion: Boolean;
+  M: TMatch;
+begin
+  Result:= nil;
+  InRegion:= False;
+  for Line in OrmSplitLines(pOld) do
+  begin
+    if SameText(Line.Trim, 'implementation') then
+      Break;
+    if IsOrmRegionStart(Line, Id) then
+      InRegion:= True
+    else if IsOrmRegionEnd(Line) then
+      InRegion:= False
+    else if not InRegion then
+    begin
+      M:= TRegEx.Match(Line, DECL_PATTERN);
+      if not M.Success then
+        Continue;
+      Name:= M.Groups[1].Value;
+      if TRegEx.IsMatch(pNew, '\b' + Name + '\b', [roIgnoreCase]) and
+        not TRegEx.IsMatch(pNew, '(?m)^\s*' + Name + '\s*=', [roIgnoreCase]) and not MatchText(Name, Result) then
+        Result:= Result + [Name];
+    end;
+  end;
+end;
+
 function PlanGenOrm(pRepo: TFDConnection; const pCodeDir: string; const pTables: TArray<string>;
-  const pGuidProvider: TFunc<TGUID>; const pResolver: TOrmUnitResolver): TArray<TOrmFileChange>;
+  const pGuidProvider: TFunc<TGUID>; const pResolver: TOrmUnitResolver; pSkipped: TStrings): TArray<TOrmFileChange>;
 var
   Gen: TOrmGenerator;
   L: TList<TOrmFileChange>;
   Intf, Pas: TStringList;
-  T, Ident: string;
+  T, Ident, Note: string;
+  Pair: TArray<TOrmFileChange>;
+  Change: TOrmFileChange;
+  Hand: TArray<string>;
+  Refused: Boolean;
 begin
   L:= TList<TOrmFileChange>.Create;
   Gen:= TOrmGenerator.Create(pRepo);
@@ -4426,8 +4475,25 @@ begin
       Pas.Clear;
       Gen.GenerateNewTableObject(T, Intf, Pas);
       Ident:= T.Replace('$', '_');
-      L.Add(OrmPlanFile(TPath.Combine(pCodeDir, ORM_INTF_PREFIX + Ident + ORM_FILE_EXT), Intf));
-      L.Add(OrmPlanFile(TPath.Combine(pCodeDir, ORM_PAS_PREFIX + Ident + ORM_FILE_EXT), Pas));
+      Pair:= [OrmPlanFile(TPath.Combine(pCodeDir, ORM_INTF_PREFIX + Ident + ORM_FILE_EXT), Intf),
+        OrmPlanFile(TPath.Combine(pCodeDir, ORM_PAS_PREFIX + Ident + ORM_FILE_EXT), Pas)];
+      { v161 ORMGEN4.2: a fresh unit would drop a hand-written type the generated code names: refuse the table }
+      Refused:= False;
+      for Change in Pair do
+      begin
+        Hand:= HandDeclsNamedByNew(Change.OldText, Pair[0].NewText + Pair[1].NewText);
+        if Hand = nil then
+          Continue;
+        Refused:= True;
+        Note:= Format('%s: REFUSED, both units of %s are left unchanged: %s declared outside the DB-RAD regions and named ' +
+          'by the generated code; a fresh unit would drop it -- run repo update-orm (it keeps the text outside the regions)',
+          [Change.FileName, T, string.Join(', ', Hand)]);
+        if pSkipped = nil then
+          raise EOrmGenError.Create(Note);
+        pSkipped.Add(Note);
+      end;
+      if not Refused then
+        L.AddRange(Pair);
     end;
     Result:= L.ToArray;
   finally

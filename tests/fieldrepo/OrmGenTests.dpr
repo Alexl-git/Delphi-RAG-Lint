@@ -965,6 +965,75 @@ begin
   end;
 end;
 
+{ v161 ORMGEN4.2 (iFOLDERS TLotStatusCode): an existing unit can declare, outside the DB-RAD regions, a type the
+  generated code names (VAR_TYPE TLotStatusCode, its members only in the hand-written enum). gen-orm writes a fresh
+  unit, so overwriting would drop the declaration and the unit would not compile. gen-orm refuses that table (both
+  units unchanged) and names the type, the file and update-orm, which keeps the text outside the regions. }
+procedure TestHandTypesOutsideRegions;
+const
+  I_HAND = 'unit iLOTS;'#13#10'interface'#13#10'type'#13#10'  TLotStatusCode = (lsOpen, lsDone);'#13#10 +
+    '  {$REGION ''DB-RAD 2''}'#13#10'  {$ENDREGION ''DB-RAD 2''}'#13#10'implementation'#13#10'end.'#13#10;
+  I_OTHER = 'unit iLOTS;'#13#10'interface'#13#10'type'#13#10'  TUnrelated = (unA, unB);'#13#10 +
+    'implementation'#13#10'end.'#13#10;
+var
+  LConn: TFDConnection;
+  LFile, LDir, LIntf: string;
+  LOpt: TOrmVerbOptions;
+  LOut: TStringList;
+  LRaised: string;
+begin
+  LFile := TPath.Combine(GDir, 'hand.dlrepo');
+  if not DeleteFile(LFile) and TFile.Exists(LFile) then
+    raise EInOutError.Create('cannot remove ' + LFile);
+  CreateRepository(LFile);
+  LConn := OpenRepository(LFile, False);
+  try
+    AddRow(LConn, 'LOTS', 'ID', 'Int64', 'AsLargeInt', True, '');
+    AddRow(LConn, 'LOTS', 'STATUS', 'TLotStatusCode', 'AsString', False, '');
+    LDir := TPath.Combine(GDir, 'HAND');
+    ForceDirectories(LDir);
+    LIntf := TPath.Combine(LDir, 'iLOTS.PAS');
+    LOut := TStringList.Create;
+    try
+      LOpt := Default(TOrmVerbOptions);
+      LOpt.Sub := 'gen-orm';
+      LOpt.RepoPath := LFile;
+      LOpt.CodeDir := LDir;
+      LOpt.Tables := 'LOTS';
+      Check('HT1 control: into an empty folder both units are new, nothing refused',
+        (RunOrmGenVerb(LOpt, LOut) = 0) and LOut[LOut.Count - 1].Contains('2 new, 0 changed, 0 unchanged, 0 skipped'), LOut.Text);
+      TFile.WriteAllText(LIntf, I_HAND, TEncoding.ASCII);
+      LOut.Clear;
+      Check('HT2 dry run: the table is refused; the line names the file, the type and update-orm',
+        (RunOrmGenVerb(LOpt, LOut) = 0) and LOut.Text.Contains('iLOTS.PAS: REFUSED') and LOut.Text.Contains('TLotStatusCode') and
+        LOut.Text.Contains('update-orm') and LOut[LOut.Count - 1].Contains('0 new, 0 changed, 0 unchanged, 1 skipped'), LOut.Text);
+      LOut.Clear;
+      LOpt.Apply := True;
+      Check('HT3 apply: exit 1 and the hand-written unit is left byte for byte',
+        (RunOrmGenVerb(LOpt, LOut) = 1) and (ReadOld(LIntf) = I_HAND) and not TFile.Exists(TPath.Combine(LDir, 'uLOTS.PAS')), LOut.Text);
+      LRaised := '';
+      try
+        PlanGenOrm(LConn, LDir, ['LOTS'], FixedGuid);
+      except
+        on E: EOrmGenError do
+          LRaised := E.Message;
+      end;
+      Check('HT4 without a skip list PlanGenOrm raises EOrmGenError with the same reason',
+        LRaised.Contains('REFUSED') and LRaised.Contains('TLotStatusCode'), LRaised);
+      { positive control: a hand-written type the generated code does not name is no reason to refuse }
+      TFile.WriteAllText(LIntf, I_OTHER, TEncoding.ASCII);
+      LOut.Clear;
+      LOpt.Apply := False;
+      Check('HT5 control: an unnamed hand-written type does not refuse (iLOTS changed, uLOTS new)',
+        (RunOrmGenVerb(LOpt, LOut) = 0) and LOut[LOut.Count - 1].Contains('1 new, 1 changed, 0 unchanged, 0 skipped'), LOut.Text);
+    finally
+      LOut.Free;
+    end;
+  finally
+    LConn.Free;
+  end;
+end;
+
 procedure TestVerb(const pRepoFile: string);
 var
   vOpt: TOrmVerbOptions;
@@ -1793,6 +1862,7 @@ begin
     TestUnitPick;
     TestServerDefaults;
     TestWideMarker;
+    TestHandTypesOutsideRegions;
     TestGoldenDetectors;
     TestDiff;
     vRepo := NewFixtureRepo;
