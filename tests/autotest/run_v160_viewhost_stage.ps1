@@ -19,6 +19,7 @@ $script:fail = 0; $script:pass = 0
 function Check([string]$Name, [bool]$Ok, [string]$Detail = '') {
   if ($Ok) { Write-Host "  PASS  $Name"; $script:pass++ } else { Write-Host "  FAIL  $Name  $Detail" -ForegroundColor Red; $script:fail++ }
 }
+$ownWork = -not $Work   # removed at the end when this run made it
 if (-not $Work) { $Work = Join-Path ([IO.Path]::GetTempPath()) ('dl-viewstage-' + [guid]::NewGuid().ToString('N')) }
 [void](New-Item -ItemType Directory -Force -Path $Work)
 $fake = Join-Path $Work 'fakerepo'
@@ -63,6 +64,7 @@ Check 'S5 the repo loader is x64 and matches README.txt (size + SHA-256)' $ok5 $
 Check 'S6 installer\licenses\WebView2-LICENSE.txt exists' (Test-Path (Join-Path $Repo 'installer\licenses\WebView2-LICENSE.txt'))
 $bb = Join-Path $Repo 'build\build_view_host.bat'
 Check 'S7 build\build_view_host.bat builds drag-lint-view.dproj Win64' ((Test-Path $bb) -and ([IO.File]::ReadAllText($bb) -match 'msbuild /t:Build /p:Config=Debug /p:Platform=Win64 [^\r\n]*drag-lint-view\.dproj'))
+if ($ownWork -and (Test-Path -LiteralPath $Work)) { try { [IO.Directory]::Delete($Work, $true) } catch { Write-Host "note: could not remove $Work" } }
 Write-Host ("run_v160_viewhost_stage: {0} passed, {1} failed" -f $script:pass, $script:fail)
 if ($script:fail) { exit 1 }
 exit 0

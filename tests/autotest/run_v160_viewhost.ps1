@@ -55,6 +55,7 @@ foreach ($need in @($HostExe, $Loader)) {
   if (-not (Test-Path -LiteralPath $need)) { Write-Host "FATAL: not found: $need" -ForegroundColor Red; exit 2 }
 }
 $HostExe = (Resolve-Path -LiteralPath $HostExe).Path
+$ownWork = -not $Work   # a work dir this run made is removed in the finally; a -Work the caller passed is left for them
 if (-not $Work) { $Work = Join-Path $env:TEMP ('draglint_viewhost_' + [guid]::NewGuid().ToString('N')) }
 [void](New-Item -ItemType Directory -Force -Path $Work)
 $Work = (Resolve-Path -LiteralPath $Work).Path
@@ -194,6 +195,10 @@ try {
   Check 'P2 control: with no --parent-pid the same host keeps running' ($alive -and -not $w0.HasExited)
 } finally {
   foreach ($p in $procs) { Stop-Quietly $p }
+  if ($ownWork -and (Test-Path -LiteralPath $Work)) {
+    Start-Sleep -Milliseconds 500   # let a killed host release its files
+    try { [IO.Directory]::Delete($Work, $true) } catch { Write-Host "note: could not remove $Work : $($_.Exception.Message)" }
+  }
 }
 Write-Host ("run_v160_viewhost: {0} passed, {1} failed" -f $script:Pass, $script:Fail)
 if ($script:Failed) { exit 1 }

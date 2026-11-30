@@ -277,7 +277,9 @@ begin
     else if Kind = 'post' then
     begin
       Msg := TJSONObject(V).GetValue('message');
-      if Msg <> nil then
+      if (Msg <> nil) and (FWeb.DefaultInterface = nil) then
+        SendToParent(HostEventJson('error', ['text', 'post: WebView2 is not ready']))
+      else if Msg <> nil then
         FWeb.DefaultInterface.PostWebMessageAsJson(PWideChar(Msg.ToJSON))
       else
         SendToParent(HostEventJson('error', ['text', 'post: no message']));
