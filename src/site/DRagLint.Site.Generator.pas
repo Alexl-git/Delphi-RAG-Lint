@@ -529,7 +529,7 @@ end;
 
 function TSiteRun.Stage(pIndex, pChart: Integer): string;
 begin
-  Result:= Format(STAGE_OPEN, [FHashes[pIndex][pChart], HtmlEscape(FOpts.EngineVersion)]) + FSvgs[pIndex][pChart] + STAGE_CLOSE + LF;  // dl:ok index-possibly-out-of-range@8002 -- REVIEWED 2026-11-30 SITE2: pIndex is a page index of FModel.Pages and LayOutCharts sizes FHashes / FSvgs to exactly those pages and charts before any page renders
+  Result:= Format(STAGE_OPEN, [FHashes[pIndex][pChart], HtmlEscape(FOpts.EngineVersion)]) + FSvgs[pIndex][pChart] + STAGE_CLOSE + LF;  // dl:ok index-possibly-out-of-range@42e2 -- REVIEWED 2026-11-30 SITE2 (re-stamped REVFIX-161, data-engine added): pIndex is a page index of FModel.Pages and LayOutCharts sizes FHashes / FSvgs to exactly those pages and charts before any page renders
 end;
 
 { the depth facts of one listed member: callers, impact, the .dfm event it handles, the tables it touches }
