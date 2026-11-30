@@ -253,6 +253,7 @@ uses
   DRagLint.Query.ConceptRepo in '..\query\DRagLint.Query.ConceptRepo.pas',
   DRagLint.FieldRepo.GridCopy in '..\sql\DRagLint.FieldRepo.GridCopy.pas',
   DRagLint.FieldRepo.FieldUsage in '..\sql\DRagLint.FieldRepo.FieldUsage.pas',
+  DRagLint.FieldRepo.FibReaders in '..\sql\DRagLint.FieldRepo.FibReaders.pas',
   DRagLint.FieldRepo.DfmReadInherit in '..\sql\DRagLint.FieldRepo.DfmReadInherit.pas',
   DRagLint.FieldRepo.WikiGen in '..\sql\DRagLint.FieldRepo.WikiGen.pas',
   DRagLint.FieldRepo.ZipBackup in '..\sql\DRagLint.FieldRepo.ZipBackup.pas',

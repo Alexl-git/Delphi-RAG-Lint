@@ -424,6 +424,7 @@
         <DCCReference Include="..\query\DRagLint.Query.ConceptRepo.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.GridCopy.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.FieldUsage.pas"/>
+        <DCCReference Include="..\sql\DRagLint.FieldRepo.FibReaders.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.DfmReadInherit.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.WikiGen.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.ZipBackup.pas"/>
