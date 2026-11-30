@@ -149,7 +149,7 @@ type
     /// <summary>Reads the model from a project index.</summary>
     /// <param name="pDb">The index (opened read-only).</param>
     /// <param name="pMaxPages">At most this many pages, in page order; 0 = every page.</param>
-    /// <exception cref="Exception">The index cannot be opened or read (the store's own exception).</exception>
+    /// <exception cref="Exception">The index cannot be opened or read (the store's own exception).</exception>  // dl:ok doc-drift@7f20 -- REVIEWED 2026-11-30 REVFIX: the exception is the index store's, raised below Load when it opens the database; the body names none by design
     /// <remarks>Links to a page cut by pMaxPages are not made: the model only knows the pages it keeps.</remarks>
     procedure Load(const pDb: string; pMaxPages: Integer);
     /// <summary>The site-root-relative URL documenting a cref, as written on a page of unit pUnitQName.</summary>

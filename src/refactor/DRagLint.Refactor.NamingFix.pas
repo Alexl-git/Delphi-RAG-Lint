@@ -191,15 +191,15 @@ function FreeCandidates(const AStore: ISymbolStore; const ATarget: TNamingTarget
 /// by run_autofix_apply_accounting.ps1 and the naming autofix suites.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Refactor.MultiProjectRename.CandidateWhy (DRagLint.Refactor.MultiProjectRename.pas), DRagLint.Refactor.MultiProjectRename.PlanLocal (DRagLint.Refactor.MultiProjectRename.pas), DRagLint.Refactor.NamingFix.BuildNamingFixEdits (DRagLint.Refactor.NamingFix.pas)</para>
-/// <para>Calls: Copy, Default, DRagLint.Refactor.NamingFix.BuildTargetEdits.EmitRenameEdits, DRagLint.Refactor.NamingFix.BuildTargetEdits.LinesFor, DRagLint.Refactor.NamingFix.FindingLine, DRagLint.Refactor.Rename.TRenameRefactoring.Build, DRagLint.Refactor.Rename.TRenameRefactoring.BuildLocal, DRagLint.Refactor.RenameProof.ProveLocalRename, DRagLint.Refactor.RenameProof.ProveRename, DRagLint.Refactor.RenameProof.RefusalLine, Format, SameText, SpanHoldsIdent</para>
+/// <para>Calls: Copy, Default, DRagLint.Refactor.NamingFix.BuildTargetEdits.EmitRenameEdits, DRagLint.Refactor.NamingFix.BuildTargetEdits.LinesFor, DRagLint.Refactor.NamingFix.FindingLine, DRagLint.Refactor.NamingFix.LocalFieldPrefixReason, DRagLint.Refactor.NamingFix.ParamContractReason, DRagLint.Refactor.NamingFix.ParamImplHeaderPos, DRagLint.Refactor.Rename.TRenameRefactoring.Build, DRagLint.Refactor.Rename.TRenameRefactoring.BuildLocal (+7 more)</para>
 /// <para>Returns: nil; Edits.ToArray</para>
-/// <para>Complexity: 21 (cyclomatic, outer body), 199 lines (full implementation)</para>
+/// <para>Complexity: 27 (cyclomatic, outer body), 227 lines (full implementation)</para>
 /// <para>Mutates: ASkipped (out), ARefusal (out)</para>
 /// <seealso cref="DRagLint.Refactor.NamingFix.BuildTargetEdits.EmitRenameEdits"/>
 /// <seealso cref="DRagLint.Refactor.NamingFix.BuildTargetEdits.LinesFor"/>
 /// <seealso cref="DRagLint.Refactor.NamingFix.FindingLine"/>
-/// <seealso cref="DRagLint.Refactor.Rename.TRenameRefactoring.Build"/>
-/// <seealso cref="DRagLint.Refactor.Rename.TRenameRefactoring.BuildLocal"/>
+/// <seealso cref="DRagLint.Refactor.NamingFix.LocalFieldPrefixReason"/>
+/// <seealso cref="DRagLint.Refactor.NamingFix.ParamContractReason"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function BuildTargetEdits(const AStore: ISymbolStore; const ALibraries: TArray<ISymbolStore>; const ATarget: TNamingTarget;
@@ -1249,7 +1249,7 @@ var
   PF : TParsedFile;
   Src: TBytes;
 
-  function NStr(const pNode: TTSNode): string;
+  function NStr(const pNode: TTSNode): string;  // dl:ok duplicate-code@43cc -- REVIEWED 2026-11-30 REVFIX: the node-text helper is a nested function of each routine (ParamContractReason, ParamImplHeaderPos); sharing needs the per-call Src bytes lifted to a record, outside this fix
   begin
     Result:= '';
     if pNode.IsNull then Exit;
@@ -1310,26 +1310,29 @@ begin
   AImplLine:= ALine;
   AImplCol:= ACol;
   PF:= TAstParseCache.Get(AFile);
-  if PF.Tree = nil then Exit;
-  Src:= PF.Src;
-  Id:= Default(TTSNode);
-  FindAt(PF.Tree.RootNode, Id);
-  if Id.IsNull then Exit;
-  Routine:= Id.Parent;
-  while (not Routine.IsNull) and (Routine.NodeType <> 'declProc') and (Routine.NodeType <> 'defProc') do
-    Routine:= Routine.Parent;
-  if Routine.IsNull or (Routine.NodeType <> 'declProc') then Exit;
-  if (not Routine.Parent.IsNull) and (Routine.Parent.NodeType = 'defProc') then Exit;
-  Cls:= Routine.Parent;
-  while (not Cls.IsNull) and (Cls.NodeType <> 'declType') do Cls:= Cls.Parent;
-  if Cls.IsNull then Exit;
-  Impl:= Default(TTSNode);
-  if not ImplFor(PF.Tree.RootNode, NStr(Cls.ChildByField('name')), NStr(Routine.ChildByField('name')), Impl) then Exit;
-  AImplLine:= Integer(Impl.StartPoint.Row) + 1;
-  AImplCol := Integer(Impl.StartPoint.Column) + 1;
-  Result:= True;
+  if PF.Tree <> nil then
+  begin
+    Src:= PF.Src;
+    Id:= Default(TTSNode);
+    FindAt(PF.Tree.RootNode, Id);
+    Routine:= if Id.IsNull then Id else Id.Parent;
+    while (not Routine.IsNull) and (Routine.NodeType <> 'declProc') and (Routine.NodeType <> 'defProc') do
+      Routine:= Routine.Parent;
+    { a class-body declaration only: not an implementation header (a defProc's header is itself a declProc) }
+    if (not Routine.IsNull) and (Routine.NodeType = 'declProc') and (Routine.Parent.NodeType <> 'defProc') then
+    begin
+      Cls:= Routine.Parent;
+      while (not Cls.IsNull) and (Cls.NodeType <> 'declType') do Cls:= Cls.Parent;
+      Impl:= Default(TTSNode);
+      if (not Cls.IsNull) and ImplFor(PF.Tree.RootNode, NStr(Cls.ChildByField('name')), NStr(Routine.ChildByField('name')), Impl) then
+      begin
+        AImplLine:= Integer(Impl.StartPoint.Row) + 1;
+        AImplCol := Integer(Impl.StartPoint.Column) + 1;
+        Result:= True;
+      end;
+    end;
+  end;
 end;
-
 function BuildTargetEdits(const AStore: ISymbolStore; const ALibraries: TArray<ISymbolStore>; const ATarget: TNamingTarget;
   const ANewName: string; out ASkipped: Integer; out ARefusal: string): TArray<TTextEdit>;
 var
@@ -1453,6 +1456,7 @@ var
   RenLine   : Integer; { where BuildLocal binds: the finding, or its implementation header's parameter }
   RenCol    : Integer;
   ProveCol  : Integer;
+  Redirected: Boolean;
   FindLn    : string;
   FindCol   : Integer; { the finding's start as a CHARACTER column of the decoded line (1.52 COLS) }
   FindEndCol: Integer;
@@ -1489,7 +1493,8 @@ begin
   FindEndCol:= FindCol + (F.EndCol - F.StartCol);
   RenLine:= F.StartLine;
   RenCol := F.StartCol;
-  if SameText(F.RuleId, 'param-name-prefix') and ParamImplHeaderPos(F.FilePath, F.StartLine, F.StartCol, ATarget.OldName, RenLine, RenCol) then ProveCol:= RenCol else ProveCol:= FindCol;
+  Redirected:= SameText(F.RuleId, 'param-name-prefix') and ParamImplHeaderPos(F.FilePath, F.StartLine, F.StartCol, ATarget.OldName, RenLine, RenCol);
+  ProveCol:= if Redirected then RenCol else FindCol;
 
   Edits:= TList<TTextEdit>.Create;
   Cache:= TDictionary<string, TStringList>.Create;
