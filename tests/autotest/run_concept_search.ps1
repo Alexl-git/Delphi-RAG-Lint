@@ -43,7 +43,7 @@ Write-Host '== query --concept: ranked concept search ==' -ForegroundColor Cyan
 if (-not (Test-Path -LiteralPath $Exe)) { Write-Host "FATAL: engine not found at $Exe" -ForegroundColor Red; exit 1 }
 $Exe = (Resolve-Path $Exe).Path
 $Fixture = (Resolve-Path "$PSScriptRoot\..\fixtures\concept-search").Path
-$DropPy  = Join-Path $PSScriptRoot 'concept_search_drop_tables.py'
+$DropPs  = Join-Path $PSScriptRoot 'concept_search_drop_tables.ps1'
 
 if ([string]::IsNullOrWhiteSpace($Scratch)) {
   $Scratch = Join-Path ([IO.Path]::GetTempPath()) ('draglint-concept-' + [Guid]::NewGuid().ToString('N'))
@@ -201,9 +201,9 @@ $before = Concept 'apply row changes'
 $beforeTop = Qn $before 0
 Check 'control: query works (exit 0, rank 1 ApplyRowDelta) before dropping the tables' (($before.Exit -eq 0) -and ($beforeTop -like '*TDeltaPipe.ApplyRowDelta')) (Brief $before)
 
-$py = & { $ErrorActionPreference = 'Continue'; & python -I $DropPy $Db 2>&1 | ForEach-Object { "$_" } }
+$py = & { $ErrorActionPreference = 'Continue'; & pwsh -NoProfile -File $DropPs -DbFile $Db -SqliteDll (Join-Path (Split-Path $Exe -Parent) 'sqlite3.dll') 2>&1 | ForEach-Object { "$_" } }
 $pyExit = $LASTEXITCODE
-Check 'drop symbol_search, symbol_search_fts and their triggers (python helper)' (($pyExit -eq 0) -and ("$py" -match 'DROPPED')) "exit=$pyExit $py"
+Check 'drop symbol_search, symbol_search_fts and their triggers (PowerShell helper)' (($pyExit -eq 0) -and ("$py" -match 'DROPPED')) "exit=$pyExit $py"
 
 $r = Run @('query', '--concept', 'apply row changes', '--db', $Db)
 $noteRe = 'note: this index has no concept-search table yet; run "drag-lint index" on it once'
