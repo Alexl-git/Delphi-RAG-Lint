@@ -94,6 +94,8 @@ type
     function NextStatement(const AStatement: TTSNode; out ANext: TTSNode): Boolean;
     function KeepsCompilerQuiet(const ANext: TTSNode; const ARoutineName: string): Boolean;
     function NeverReturns(ACfg: TCfg): Boolean;
+    function FallsOffEnd(ACfg: TCfg): Boolean;
+    function IsDeclaredNoReturn(const ARoutine: TTSNode): Boolean;
     function CompilerKnowsDirective: Boolean;
     function HasInterfaces(AClassId: Int64): Boolean;
     function MayBeMarked(const ARoutine: TTSNode; out AName: TTSNode): Boolean;
@@ -151,6 +153,7 @@ const
   EDGE_SQL = 'SELECT r.start_line, r.start_col, e.target_symbol_id FROM refs r JOIN call_edges e ON e.ref_id = r.id ' +
     'AND e.confidence = ''certain'' WHERE r.file_id = :f';
   MSG_AFTER = 'Code after the call to "%s" is never reached: "%s" is a noreturn routine';
+  MSG_FALLS = 'Routine "%s" is declared noreturn but a path falls off its end (or leaves by Exit): every path must end in raise, Halt, Abort or a call to a noreturn routine';
   MSG_UNMARKED = 'Routine "%s" never returns (every path ends in raise, Halt, Abort or a call to a noreturn routine) ' +
     'but is not declared noreturn; add the noreturn directive to its declaration';
 
@@ -468,6 +471,47 @@ begin
   end;
 end;
 
+{ The mirror of NeverReturns: some reachable block reaches the routine's end without a raise,
+  Halt, Abort or noreturn call (a plain Exit counts: it returns). Reuses the CFG's NoReturn mark. }
+function TNoReturnRun.FallsOffEnd(ACfg: TCfg): Boolean;
+var
+  Seen: TList<Integer>;
+  I, Next: Integer;
+begin
+  Result:= False;
+  Seen  := TList<Integer>.Create;
+  try
+    Seen.Add(ACfg.EntryIdx);
+    I:= 0;
+    while (I < Seen.Count) and not Result do
+    begin
+      for Next in ACfg.Blocks[Seen[I]].Succ do
+        if Next = ACfg.ExitIdx then
+          Result:= Result or not ACfg.Blocks[Seen[I]].NoReturn
+        else if not Seen.Contains(Next) then Seen.Add(Next);
+      Inc(I);
+    end;
+  finally
+    Seen.Free;
+  end;
+end;
+
+{ The index knows the routine and it carries the noreturn directive (as written or as stored). }
+function TNoReturnRun.IsDeclaredNoReturn(const ARoutine: TTSNode): Boolean;
+var
+  Header, AName: TTSNode;
+  Symbol: TSymbol;
+begin
+  Result:= False;
+  Header:= ARoutine.ChildByField(FIELD_HEADER);
+  if Header.IsNull or (FCtx.Store = nil) or (FCtx.FileId = 0) then Exit;
+  AName:= Header.ChildByField(FIELD_NAME);
+  if AName.IsNull then Exit;
+  Symbol:= FCtx.Store.FindEnclosingRoutineByImpl(FCtx.FileId, Integer(ARoutine.StartPoint.Row) + 1);
+  if (Symbol.Id <= 0) or (not SameText(LastName(Text(AName)), Symbol.Name)) or (Symbol.Kind not in [skProcedure, skFunction, skMethod]) then Exit;
+  Result:= MatchStr(NO_RETURN_DIRECTIVE, SplitString(LowerCase(Symbol.Directives), ' '))
+    or (FCtx.Store.GetSymbolExtra(Symbol.Id).NoReturn <> NORETURN_NONE);
+end;
 { The indexed RTL declares Abort with the directive: the code base is compiled by a compiler
   that has it (Delphi 13). Asked once per run. }
 function TNoReturnRun.CompilerKnowsDirective: Boolean;
@@ -542,6 +586,11 @@ begin
         Called:= FFacts.CalleeText(Hit);
         Emit(SEVERITY_WARNING, Format(MSG_AFTER, [Called, Called]), '', Next);
       end;
+    if IsDeclaredNoReturn(ARoutine) and FallsOffEnd(Cfg) then
+    begin
+      Name:= ARoutine.ChildByField(FIELD_HEADER).ChildByField(FIELD_NAME);
+      Emit(SEVERITY_WARNING, Format(MSG_FALLS, [Text(Name)]), LastName(Text(Name)), Name);
+    end;
     if NeverReturns(Cfg) and CompilerKnowsDirective and MayBeMarked(ARoutine, Name) then
       Emit(SEVERITY_HINT, Format(MSG_UNMARKED, [Text(Name)]), LastName(Text(Name)), Name);
   finally

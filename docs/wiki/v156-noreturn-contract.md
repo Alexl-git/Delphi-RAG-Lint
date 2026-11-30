@@ -108,3 +108,17 @@ In 1.56 the rule above is the caller that passes the oracle. The older flow rule
 Fixture `tests\fixtures\v156-fa1`, runner `tests\autotest\run_v156_FA1.ps1`: 11 lines that must report, 17 routines
 that must stay silent. Not measured in the field yet (no real project was re-indexed with the 1.56 facts when the rule
 was written).
+
+## A noreturn routine that falls off its end (warning, 1.61)
+
+A routine DECLARED `noreturn` must end every path in `raise`, `Halt`, `Abort` or a call to another noreturn routine. A path that reaches the end of the body, or leaves by a plain `Exit`, is reported as a warning on the routine name:
+
+```pascal
+procedure Fail(const AText: string); noreturn;
+begin
+  if AText <> '' then
+    raise EImport.Create(AText);
+end;   // falls off the end when AText = ''
+```  
+
+A never-ending loop and an all-raise body stay silent. Runner: `tests\autotest\run_v161_NORETURN.ps1`.
