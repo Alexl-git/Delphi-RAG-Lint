@@ -299,6 +299,13 @@ function TableFieldsOf(pRepo: TFDConnection; const pTable: string): TArray<TFrSe
 /// PATH); nothing is written.</exception>
 function ApplyDfmRead(pRepo: TFDConnection; const pPlan: TDfmrPlan; const pChosen: TArray<TFrChange>): TArray<string>;
 
+/// <summary>The properties of a DL_FIELDS_INFO.FIELD_PROPS text, one entry per property.</summary>
+/// <param name="pProps">FIELD_PROPS: text DFM lines, CRLF or LF between them.</param>
+/// <returns>A line that does not start with a blank starts an entry; the indented lines after it (a value over several
+/// lines) belong to it, joined with CRLF. Blank lines are left out; none for ''.</returns>
+/// <remarks>Read-dfm compares two FIELD_PROPS texts as sets of these entries; write-dfm applies them one by one.</remarks>
+function FrFieldPropGroups(const pProps: string): TArray<string>;
+
 implementation
 
 uses
@@ -342,6 +349,10 @@ const
   COL_KIND = 'FIELD_KIND';
   COL_IS_CALC = 'ISCALCULATED';
   COL_IS_LOOKUP = 'ISLOOKUP';
+  NON_DATA_KINDS = [frkCalc, frkLookup, frkInternalCalc, frkAggregate];
+  VALUE_TRUE = 'True';
+  CODE_TRUE = '1';
+  CODE_FALSE = '0';
   COL_BODY = 'CALC_BODY';
   COL_SOURCE_KEY = 'SOURCEKEY';
   COL_DEST_TABLE = 'DESTTABLE';
@@ -455,6 +466,8 @@ type
     FGridSeen: TDictionary<string, Boolean>; // key of every row of FGridRows
     FEditors: Boolean;        // the repository has the editor columns of DL_GRID_COLUMNS (schema 5)
     FEditorsLeftOut: Integer; // read columns with an editor that an older repository cannot hold
+    FSlice2: Boolean;         // the repository has LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS (schema 7)
+    FSlice2LeftOut: Integer;  // read non-data fields with such a cell that an older repository cannot hold
     FChanges: TList<TFrChange>;
     FItems: TList<TDfmrChangeItem>;
     FColumns: TDfmrColumnCheck; // the repository's schema facts, for SqlFieldColumn
@@ -506,6 +519,7 @@ type
       const pField: TDfmrField; const pTable, pColumn: string);
     procedure ReadLookup(const pForm: TDfmrForm; const pOwner: TDfmrDataset; const pOwnerSource: TDatasetSource;
       const pField: TDfmrField; pFacts: TFieldFacts; const pSource: string);
+    procedure ReadNonDataCells(const pField: TDfmrField; pFacts: TFieldFacts; const pSource: string);
     procedure ReadCalc(const pForm: TDfmrForm; const pDataset: TDfmrDataset; const pBody: TDfmrBody;
       const pField: TDfmrField; pFacts: TFieldFacts; var pReport: TDfmrDatasetReport);
     procedure ReadEvents(const pForm: TDfmrForm; const pContext: TDfmrCodeContext; const pEvents: TArray<TDfmrPair>;
@@ -573,6 +587,46 @@ begin
   Result := pA.Replace(#13#10, #10) = pB.Replace(#13#10, #10);
 end;
 
+function FrFieldPropGroups(const pProps: string): TArray<string>;
+var
+  VLine: string;
+begin
+  Result := nil;
+  for VLine in pProps.Replace(#13#10, #10).Split([#10]) do
+    if VLine.Trim = '' then
+      Continue
+    else if (Length(Result) = 0) or not VLine.StartsWith(' ') then
+      Result := Result + [VLine]
+    else
+      Result[High(Result)] := Result[High(Result)] + #13#10 + VLine;
+end;
+
+{ FIELD_PROPS as a set: its entries sorted, `Name = ''` left out (the default of a string property). The RTL streams
+  the properties of a field in its own order (and an aggregate's DisplayName = ''), so a written field read back is
+  the same set in another order. }
+function PropSet(const pProps: string): string;
+var
+  VList: TStringList;
+  VGroup: string;
+begin
+  VList := TStringList.Create;
+  try
+    for VGroup in FrFieldPropGroups(pProps) do
+      if not VGroup.EndsWith(' = ''''') then
+        VList.Add(VGroup);
+    VList.Sort;
+    Result := VList.Text;
+  finally
+    VList.Free;
+  end;
+end;
+
+{ SameValue, but FIELD_PROPS compares as a set (PropSet). }
+function SameCell(const pColumn, pA, pB: string): Boolean;
+begin
+  Result := if pColumn = REPO_COL_FIELD_PROPS then PropSet(pA) = PropSet(pB) else SameValue(pA, pB);
+end;
+
 { TFactColumn }
 
 procedure TFactColumn.Add(const pValue, pBlocked, pSource: string);
@@ -580,7 +634,7 @@ var
   VValue: TFactValue;
 begin
   for VValue in Values do
-    if SameValue(VValue.Value, pValue) and (VValue.Blocked = pBlocked) then
+    if SameCell(Name, VValue.Value, pValue) and (VValue.Blocked = pBlocked) then
       Exit;
   VValue.Value := pValue;
   VValue.Blocked := pBlocked;
@@ -770,6 +824,7 @@ begin
   FGridRows := TList<TGridRow>.Create;
   FGridSeen := TDictionary<string, Boolean>.Create;
   FEditors := RepoSchemaVersion(pRepo) >= REPO_SCHEMA_VERSION_DERIVED;
+  FSlice2 := RepoSchemaVersion(pRepo) >= REPO_SCHEMA_VERSION_SLICE2;
   FChanges := TList<TFrChange>.Create;
   FItems := TList<TDfmrChangeItem>.Create;
   FColumns := HasSchemaColumn;
@@ -1701,10 +1756,34 @@ begin
     VFacts.Add(VPair.Name, VPair.Value, '', VSource);
   for VPair in pField.Typed do
     VFacts.Add(VPair.Name, VPair.Value, '', VSource);
+  if pField.Kind in NON_DATA_KINDS then
+    ReadNonDataCells(pField, VFacts, VSource);
   if pField.Kind = frkLookup then
     ReadLookup(pForm, pDataset, pOwnerSource, pField, VFacts, VSource);
   if (pField.Kind = frkAggregate) and (pField.Expression <> '') then
     VFacts.Add(COL_BODY, pField.Expression, '', VSource);
+end;
+
+{ The schema-7 cells of a non-data field (CONTRACTS-161 2.1): LOOKUP_DATASET and LOOKUP_CACHE of a lookup as the DFM
+  states them, FIELD_PROPS = every other stated line. An older repository counts the field instead (one warning). }
+procedure TDfmRead.ReadNonDataCells(const pField: TDfmrField; pFacts: TFieldFacts; const pSource: string);
+var
+  VLookup: Boolean;
+begin
+  VLookup := (pField.Kind = frkLookup) and ((pField.LookupDataSet <> '') or (pField.LookupCache <> ''));
+  if (not VLookup) and (pField.Props = '') then
+    Exit;
+  if not FSlice2 then
+  begin
+    Inc(FSlice2LeftOut);
+    Exit;
+  end;
+  if VLookup and (pField.LookupDataSet <> '') then
+    pFacts.Add(REPO_COL_LOOKUP_DATASET, pField.LookupDataSet, '', pSource);
+  if VLookup and (pField.LookupCache <> '') then
+    pFacts.Add(REPO_COL_LOOKUP_CACHE, if SameText(pField.LookupCache, VALUE_TRUE) then CODE_TRUE else CODE_FALSE, '', pSource);
+  if pField.Props <> '' then
+    pFacts.Add(REPO_COL_FIELD_PROPS, pField.Props, '', pSource);
 end;
 
 { The table of a lookup field of a join: the one table of its key fields. }
@@ -2101,11 +2180,11 @@ var
   VI: Integer;
 begin
   VValues := pColumn.Good;
-  if (Length(VValues) = 1) and SameValue(VValues[0].Value, pOld) then
+  if (Length(VValues) = 1) and SameCell(pColumn.Name, VValues[0].Value, pOld) then
     Exit;
   for VValue in VValues do
   begin
-    if SameValue(VValue.Value, pOld) and (VValue.Blocked = '') then
+    if SameCell(pColumn.Name, VValue.Value, pOld) and (VValue.Blocked = '') then
       Continue;
     VI := AddChange(fcoUpdate, pFacts, pColumn.Name, pOld, VValue.Value);
     FChanges.List[VI].Blocked := VValue.Blocked;
@@ -2222,8 +2301,11 @@ begin
   Result := True;
   if pColumn = COL_BODY then
     Result := FrKindHasBody(pKind)
-  else if MatchText(pColumn, [COL_SOURCE_KEY, COL_DEST_TABLE, COL_DEST_KEY, COL_DEST_VALUE]) then
-    Result := pKind = frkLookup;
+  else if MatchText(pColumn, [COL_SOURCE_KEY, COL_DEST_TABLE, COL_DEST_KEY, COL_DEST_VALUE, REPO_COL_LOOKUP_DATASET,
+    REPO_COL_LOOKUP_CACHE]) then
+    Result := pKind = frkLookup
+  else if pColumn = REPO_COL_FIELD_PROPS then
+    Result := pKind in NON_DATA_KINDS;
 end;
 
 procedure TDfmRead.PlanExisting(pFacts: TFieldFacts; const pRow: TRepoRow);
@@ -2651,6 +2733,9 @@ begin
   if FEditorsLeftOut > 0 then
     FWarnings.Add(Format('the repository is schema %d: the editor properties of %d grid columns are not read (run repo migrate --apply)',
       [RepoSchemaVersion(FRepo), FEditorsLeftOut]));
+  if FSlice2LeftOut > 0 then
+    FWarnings.Add(Format('the repository is schema %d: the lookup dataset, lookup cache and other properties of %d ' +
+      'non-data fields are not read (run repo migrate --apply)', [RepoSchemaVersion(FRepo), FSlice2LeftOut]));
   if (pDataset <> '') and (Length(FPlan.Datasets) = 0) then
     raise EDfmReadError.CreateFmt('no dataset %s in the DFM', [pDataset]);
   PlanAll(pFiles, pDataset = '');

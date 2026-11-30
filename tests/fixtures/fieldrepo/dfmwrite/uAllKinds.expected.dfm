@@ -120,6 +120,7 @@ object frmAllKinds: TfrmAllKinds
     object memOrdersSUMQ: TAggregateField
       FieldName = 'SUMQ'
       Visible = True
+      Active = True
       DisplayName = ''
       Expression = 'SUM(QTY)'
     end

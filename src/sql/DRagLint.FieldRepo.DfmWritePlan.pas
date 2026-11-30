@@ -367,6 +367,9 @@ type
     DestValue: string;
     Body: string;
     Events: TArray<string>; // per FR_EVENT_COLUMNS: the stored body, '' = none
+    LookupDataSet: string; // LOOKUP_DATASET (schema 7): the dataset as the DFM it was read from names it; '' = not stated
+    LookupCache: Integer; // LOOKUP_CACHE (schema 7): 0 / 1, -1 = not stated
+    FieldProps: string; // FIELD_PROPS (schema 7): other stated DFM lines of a non-data field; '' = none
   end;
 
   { Where a dataset's fields come from (the rules of DfmReadPlan). }
@@ -471,6 +474,8 @@ type
     function ModuleTargets: TArray<TLookupTarget>;
     function LookupNamesReason(const pRow: TRepoField; const pTarget: TLookupTarget; pField: TField): string;
     function LookupBlock(const pRow: TRepoField; pField: TField; out pRequires: TArray<Integer>): string;
+    function StoredTargets(const pTargets: TArray<TLookupTarget>; const pRow: TRepoField): TArray<TLookupTarget>;
+    procedure ApplyFieldProps(pField: TField; const pRow: TRepoField; const pComponent: string);
     function InsertBlockReason(const pRow: TRepoField; const pClass: string): string;
     function ClassOfRow(const pRow: TRepoField): string;
     function SizeOfRow(const pRow: TRepoField): Integer;
@@ -838,6 +843,9 @@ begin
   Result.DestKey := pQuery.FieldByName('DESTKEY').AsString;
   Result.DestValue := pQuery.FieldByName('DESTVALUE').AsString;
   Result.Body := pQuery.FieldByName('CALC_BODY').AsString;
+  Result.LookupDataSet := FieldTextOrEmpty(pQuery, REPO_COL_LOOKUP_DATASET);
+  Result.LookupCache := StrToIntDef(FieldTextOrEmpty(pQuery, REPO_COL_LOOKUP_CACHE), -1);
+  Result.FieldProps := FieldTextOrEmpty(pQuery, REPO_COL_FIELD_PROPS);
   SetLength(Result.Events, Length(FR_EVENT_COLUMNS));
   for var VI := 0 to High(FR_EVENT_COLUMNS) do
   begin
@@ -1680,13 +1688,59 @@ begin
   if VId > 0 then
     pRequires := [VId];
   pField.KeyFields := VKey;
-  VTargets := TargetsOf(pRow.DestTable);
+  VTargets := StoredTargets(TargetsOf(pRow.DestTable), pRow);
   Result := TargetReason(VTargets, pRow.DestTable);
   if Result = '' then
     Result := LookupNamesReason(pRow, VTargets[0], pField);
   if Result = '' then
     SetLookupStandIn(pField, VTargets[0].RefName);
 end;
+{ The targets of a new lookup: the one LOOKUP_DATASET names when it is among them (schema 7, R1: two datasets may read
+  one table), else all of them (the 1.60 rule; a stored name that is not among them is warned). }
+function TDfmWritePlanner.StoredTargets(const pTargets: TArray<TLookupTarget>; const pRow: TRepoField): TArray<TLookupTarget>;
+var
+  VTarget: TLookupTarget;
+begin
+  Result := pTargets;
+  if pRow.LookupDataSet = '' then
+    Exit;
+  for VTarget in pTargets do
+    if SameText(VTarget.RefName, pRow.LookupDataSet) then
+    begin
+      Result := [VTarget];
+      Exit;
+    end;
+  FWarnings.Add(Format('%s %s: the stored lookup dataset %s is no dataset of the form that reads %s',
+    [ExtractFileName(FForm.FileName), pRow.FieldName, pRow.LookupDataSet, pRow.DestTable]));
+end;
+
+
+{ Reads the FIELD_PROPS lines into a new field, one property at a time, through the RTL reader: a property the class
+  does not publish, or a value it refuses, is warned and left out; the others are kept. The columns are set after. }
+procedure TDfmWritePlanner.ApplyFieldProps(pField: TField; const pRow: TRepoField; const pComponent: string);
+var
+  VGroup, VText: string;
+  VStream: TBytesStream;
+begin
+  for VGroup in FrFieldPropGroups(pRow.FieldProps) do
+  begin
+    VText := 'object ' + pComponent + ': ' + pField.ClassName + #13#10 + '  ' + VGroup.Replace(#13#10, #13#10'  ') +
+      #13#10'end'#13#10;
+    try
+      VStream := TBytesStream.Create(DfmTextToBinary(TEncoding.UTF8.GetBytes(VText)));
+      try
+        VStream.ReadComponent(pField);
+      finally
+        VStream.Free;
+      end;
+    except
+      on E: Exception do
+        FWarnings.Add(Format('%s %s: the FIELD_PROPS line %s is not written: %s', [ExtractFileName(FForm.FileName),
+          pComponent, VGroup.Split([#13#10])[0], E.Message]));
+    end;
+  end;
+end;
+
 function TDfmWritePlanner.InsertBlockReason(const pRow: TRepoField; const pClass: string): string;
 begin
   Result := '';
@@ -1743,6 +1797,8 @@ begin
     pField.Visible := pRow.Visible;
   if InRange(pRow.Alignment, 0, MAX_ALIGNMENT) then
     pField.Alignment := TAlignment(pRow.Alignment);
+  if (pRow.Kind = frkLookup) and (pRow.LookupCache >= 0) then
+    pField.LookupCache := pRow.LookupCache = 1;
 end;
 
 function StreamBlock(pField: TField): TArray<string>;
@@ -1783,6 +1839,8 @@ begin
   begin
     VField := FindClassByName(VClass).Create(nil);
     try
+      if pRow.FieldProps <> '' then
+        ApplyFieldProps(VField, pRow, VItem.Component);
       VField.Name := VItem.Component;
       VField.FieldName := if (pRow.Kind = frkData) and (VReason = '') then ResultName(FSource, pRow.FieldName) else pRow.FieldName;
       FillField(VField, pRow, SizeOfRow(pRow));
