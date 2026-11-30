@@ -1,13 +1,807 @@
 unit DRagLint.FieldRepo.EventGen;
 
-{ drag-lint 1.61 -- the generator behind `repo gen-events` (PLAN-161 row 5, INBOX R5): the stored code of a grid column
-  event (OnGetDisplayText, OnCustomDrawCell first; the PROBE2-FP survey decides the rest) into a handler of the form unit
-  and the event assignment into the DFM. Owned by lane FR2-EVENTS; lane FRAME2 wrote this empty scaffold so that the unit
-  is already in drag-lint.dpr / .dproj. Lane FR2-EVENTS may add more units named src\sql\DRagLint.FieldRepo.EventGen*.pas
-  (it adds them to both project files itself). Contract: C:\TEMP\claude\lanes\v161\CONTRACTS-161.md section 5. }
+{ drag-lint 1.61 -- lane FR2-EVENTS: the planner and writer behind `repo gen-events` (PLAN-161 row 5, INBOX R5; design
+  docs\superpowers\specs\2026-11-30-fieldrepo-slice2-design.md section 4; contract CONTRACTS-161.md section 5): the
+  stored code of a grid column event goes into a NEW handler of the form unit (published declaration + method whose
+  body is a hashed DLFR region, 1.54 rules) and the event is assigned in the DFM. Add only: an event a column has
+  assigned already is reported and never replaced (Q161-4 A spirit).
+
+  Code lookup (1.53 design 4.5, slice-2 design 4): a TcxGridDBTableView (layout `DBTable`) takes OnGetDisplayText /
+  OnCustomDrawCell from the field row (GRID_DISPLAYTEXT_BODY / GRID_DRAWCELL_BODY) and every other column event from
+  DL_LAYOUT_EVENTS rows of layout `DBTable` with a FIELD_NAME; a banded view (`DBBanded`) and a layout view
+  (`DBLayout`) take every event from DL_LAYOUT_EVENTS of their layout. Events with a known handler signature:
+  OnGetDisplayText, OnCustomDrawCell, OnGetDataText, OnGetProperties, OnGetCellHint (the R5 survey of the ORM3 CLIENT
+  DFMs); any other event is a blocked change. Variants: none in 1.61 -- two bodies for one field and event block the
+  change and say so (schema 8 adds a VARIANT column when real code needs it).
+
+  The planner reads the bytes of a text DFM and of its unit and renders the new bytes with the byte-level editors of
+  DRagLint.FieldRepo.DfmWrite: every byte outside a change is copied unchanged. It writes no file (the caller passes the
+  outputs to WriteOutputs, which makes the backups). The repository is read by LoadEventGenRows only.
+
+  Tests: tests\fieldrepo\EventGenTests.dpr (runner tests\autotest\run_v161_FR2EVENTS.ps1: bytes, the CLI, then the
+  written form compiles and LOADS and its handlers run). }
 
 interface
 
+uses
+  System.SysUtils,
+  FireDAC.Comp.Client,
+  DRagLint.FieldRepo.ChangeSet,
+  DRagLint.FieldRepo.DfmWrite,
+  DRagLint.FieldRepo.GridCopy,
+  DRagLint.FieldRepo.GridModel;
+
+type
+  /// <summary>Raised when a plan cannot be made or applied: the view is missing, of a class without column events or
+  /// inside a frame instance; an id the plan does not have; a blocked change; a --select file of another plan; a
+  /// repository below schema 3.</summary>
+  /// <remarks>Nothing has been changed then. A DFM or unit this model cannot read raises EDfmWriteError instead.</remarks>
+  EEventGenError = class(Exception);
+
+  /// <summary>One stored event body of one field. Made by LoadEventGenRows (or by a test).</summary>
+  /// <remarks>A value type.</remarks>
+  TEventGenRow = record
+    /// <summary>FIELD_NAME of the field whose columns get the handler.</summary>
+    FieldName: string;
+    /// <summary>The event as the DFM names it, e.g. OnGetDisplayText.</summary>
+    Event: string;
+    /// <summary>Pascal statements with {{FIELD}} component macros (1.54 handler rules).</summary>
+    Body: string;
+    /// <summary>Where the body is stored, for messages: `DL_FIELDS_INFO.GRID_DISPLAYTEXT_BODY` or
+    /// `DL_LAYOUT_EVENTS DBTable`.</summary>
+    Source: string;
+  end;
+
+  /// <summary>What to generate.</summary>
+  TEventGenRequest = record
+    /// <summary>Component name of the TcxGridDBTableView, TcxGridDBBandedTableView or TcxGridDBLayoutView.</summary>
+    View: string;
+    /// <summary>TABLE_NAME the rows are of; only shown (messages, JSON).</summary>
+    TableName: string;
+    /// <summary>The stored bodies offered, in repository order (LoadEventGenRows).</summary>
+    Rows: TArray<TEventGenRow>;
+  end;
+
+  /// <summary>How ApplyEventGen carries out one change. Made by PlanEventGen; read-only for callers.</summary>
+  TEventGenStep = record
+    /// <summary>Id of the change.</summary>
+    ChangeId: Integer;
+    /// <summary>Component name of the column and the event it gets.</summary>
+    Column: string;
+    Event: string;
+    /// <summary>The new method: name, parameter list without parentheses, lines between begin and end (the DLFR
+    /// region `COLUMN.EVENT`).</summary>
+    Handler: string;
+    Params: string;
+    Body: string;
+  end;
+
+  /// <summary>The plan of one run.</summary>
+  /// <remarks>A value: it owns nothing but its arrays. The same form bytes and request always give the same change ids
+  /// and the same PlanId.</remarks>
+  TEventGenPlan = record
+    /// <summary>The form and the request the plan was made from.</summary>
+    Form: TGridCopyForm;
+    Request: TEventGenRequest;
+    /// <summary>The DFM root object name, the class of the view and its layout type (DBTable, DBBanded, DBLayout).</summary>
+    FormName: string;
+    ViewClass: TFrGridViewClass;
+    Layout: string;
+    /// <summary>The changes in id order (ids 1..n), one per column and event: op insert, Target `FILE.dfm COLUMN`,
+    /// Prop the event, NewValue the new handler. Blocked = why it can never be applied; every other change is
+    /// checked.</summary>
+    Changes: TArray<TFrChange>;
+    /// <summary>One entry per change, same index: where the body is stored.</summary>
+    Notes: TArray<string>;
+    /// <summary>Remarks about the whole plan: every event assigned already (not replaced), why there is no change.</summary>
+    Remarks: TArray<string>;
+    /// <summary>One step per change that is not blocked, in id order.</summary>
+    Steps: TArray<TEventGenStep>;
+    /// <summary>16 hex digits naming the form bytes, the request and the changes; a --select file names it.</summary>
+    PlanId: string;
+  end;
+
+const
+  /// <summary>DL_LAYOUT_EVENTS.LAYOUT_TYPE of a TcxGridDBTableView, a TcxGridDBBandedTableView, a TcxGridDBLayoutView.</summary>
+  EVENTGEN_LAYOUT_TABLE = 'DBTable';
+  EVENTGEN_LAYOUT_BANDED = 'DBBanded';
+  EVENTGEN_LAYOUT_LAYOUT = 'DBLayout';
+
+/// <summary>The handler parameter list of a column event.</summary>
+/// <param name="pEvent">Event name (case-insensitive).</param>
+/// <returns>The parameter list without parentheses, as the DevExpress event type declares it; '' for an event
+/// without a known signature.</returns>
+function EventGenParams(const pEvent: string): string;
+
+/// <summary>The FORM_NAME, layout type and repository table of one view of a form.</summary>
+/// <param name="pForm">The form; only the DFM is read.</param>
+/// <param name="pView">Component name of the view.</param>
+/// <param name="pFormName">Receives the DFM root object name.</param>
+/// <param name="pLayout">Receives DBTable, DBBanded or DBLayout.</param>
+/// <returns>The dataset's `UpdateOptions.UpdateTableName`, else `UpdateTableName`, else `TableName` (upper case, quotes
+/// removed); '' when the view's dataset is not on this form or states none of them.</returns>
+/// <exception cref="EEventGenError">The form has no such component, it is not a TcxGridDBTableView /
+/// TcxGridDBBandedTableView / TcxGridDBLayoutView, or it belongs to a frame instance.</exception>
+/// <exception cref="EDfmWriteError">The DFM is binary or cannot be read.</exception>
+function EventGenTableOf(const pForm: TGridCopyForm; const pView: string; out pFormName, pLayout: string): string;
+
+/// <summary>The stored event bodies of one table for one layout type, in repository order.</summary>
+/// <param name="pConn">An open repository connection (read only is enough).</param>
+/// <param name="pTableName">TABLE_NAME (case-insensitive).</param>
+/// <param name="pLayout">DBTable, DBBanded or DBLayout (case-insensitive).</param>
+/// <returns>DBTable: per DL_FIELDS_INFO row of the table (rowid order) its non-blank GRID_DISPLAYTEXT_BODY
+/// (OnGetDisplayText) and GRID_DRAWCELL_BODY (OnCustomDrawCell); then, for every layout, the DL_LAYOUT_EVENTS rows of
+/// the table and layout with a FIELD_NAME and non-blank EVENT_CODE, by FIELD_NAME and EVENT_NAME. View events
+/// (FIELD_NAME '') are left out.</returns>
+/// <exception cref="EEventGenError">The repository is below schema 3 (no event columns).</exception>
+function LoadEventGenRows(pConn: TFDConnection; const pTableName, pLayout: string): TArray<TEventGenRow>;
+
+/// <summary>Plans a run; nothing is written.</summary>
+/// <param name="pForm">The form: DFM bytes, and the unit's bytes when there is a unit.</param>
+/// <param name="pRequest">The view and the stored bodies.</param>
+/// <returns>The plan. For every column of the view (DFM order) whose DataBinding.FieldName is the field of a row, and
+/// per row of that field (row order): an event the column states already is a remark (`COLUMN.EVENT is assigned to
+/// HANDLER already: not replaced`), else an insert of handler COLUMN + event without `On`. BLOCKED: no unit that
+/// declares the form class; an event without a known signature; a second body for the same field and event (both
+/// changes); a handler name the unit already has; a handler whose types the interface uses clause lacks
+/// (cxGridCustomTableView; cxGraphics for OnCustomDrawCell; cxEdit for OnGetProperties; System.Types / Winapi.Windows
+/// and Vcl.Controls for OnGetCellHint); code whose macro names a field the view's dataset does not have.</returns>
+/// <exception cref="EEventGenError">As EventGenTableOf.</exception>
+/// <exception cref="EDfmWriteError">The DFM is binary or cannot be read.</exception>
+function PlanEventGen(const pForm: TGridCopyForm; const pRequest: TEventGenRequest): TEventGenPlan;
+
+/// <summary>The ids of the changes a plan applies by default: every change that is not blocked.</summary>
+/// <param name="pPlan">The plan.</param>
+/// <returns>The ids in order.</returns>
+function EventGenDefaultIds(const pPlan: TEventGenPlan): TArray<Integer>;
+
+/// <summary>Resolves the lines of a --select file against a plan.</summary>
+/// <param name="pPlan">The plan.</param>
+/// <param name="pLines">One id per line, or `all`; blank lines and lines starting `#` are ignored, except
+/// `# plan ID`, which must name this plan.</param>
+/// <returns>The chosen ids in order, without duplicates.</returns>
+/// <exception cref="EEventGenError">A `# plan` line names another plan.</exception>
+/// <exception cref="EFrChangeSetError">An unknown id, a bad line, or a blocked change named by id.</exception>
+function SelectEventGen(const pPlan: TEventGenPlan; const pLines: TArray<string>): TArray<Integer>;
+
+/// <summary>The new bytes of the files a plan changes; no file is written.</summary>
+/// <param name="pPlan">A plan of PlanEventGen.</param>
+/// <param name="pIds">The ids of the changes to apply (EventGenDefaultIds, SelectEventGen).</param>
+/// <returns>The DFM (each chosen column gets `EVENT = HANDLER` after its last property) and the unit (each handler
+/// declared after the component declarations and implemented before the final `end.`), OldBytes = the plan's bytes;
+/// empty when pIds is empty. Pass it to WriteOutputs.</returns>
+/// <exception cref="EEventGenError">An id the plan does not have, or a blocked change.</exception>
+/// <exception cref="EDfmWriteError">The text around a change is not one item per line, or the RTL cannot convert the
+/// new DFM text to binary (checked before the bytes are returned).</exception>
+function ApplyEventGen(const pPlan: TEventGenPlan; const pIds: TArray<Integer>): TArray<TDfmwOutput>;
+
+/// <summary>A plan as ASCII text.</summary>
+/// <param name="pPlan">The plan.</param>
+/// <returns>`# plan ID`, `gen-events TABLE -> VIEW (CLASS, layout LAYOUT) in FILE: N changes, B blocked`, the lines of
+/// RenderChangeSetText (direction repo-to-dfm) with a `  NOTE: text` line after each change, then one `NOTE: text`
+/// line per remark.</returns>
+function RenderEventGenText(const pPlan: TEventGenPlan): TArray<string>;
+
+/// <summary>A plan as one JSON object, without the run fields.</summary>
+/// <param name="pPlan">The plan.</param>
+/// <returns>`{"verb":"gen-events","plan","form","dfm","unit","view","class","layout","table",
+/// "handlers":[{"id","column","event","handler"}],"changeSet":{..},"notes":[..],"remarks":[..]}` on one line;
+/// handlers has one entry per change that is not blocked; changeSet is RenderChangeSetJson verbatim.</returns>
+function RenderEventGenJson(const pPlan: TEventGenPlan): string;
+
 implementation
+
+uses
+  System.StrUtils,
+  System.Hash,
+  System.JSON,
+  FireDAC.Stan.Param,
+  DRagLint.FieldRepo.Handlers,
+  DRagLint.FieldRepo.Schema;
+
+type
+  { A column event with a known handler signature. Units: groups separated by ';', alternatives by '|'. }
+  TEventSignature = record
+    Event: string;
+    Params: string;
+    Units: string;
+  end;
+
+const
+  SIGNATURES: array[0..4] of TEventSignature = (
+    (Event: 'OnGetDisplayText'; Params: 'Sender: TcxCustomGridTableItem; ARecord: TcxCustomGridRecord; var AText: string';
+      Units: 'cxGridCustomTableView'),
+    (Event: 'OnCustomDrawCell'; Params: 'Sender: TcxCustomGridTableView; ACanvas: TcxCanvas; ' +
+      'AViewInfo: TcxGridTableDataCellViewInfo; var ADone: Boolean'; Units: 'cxGridCustomTableView;cxGraphics'),
+    (Event: 'OnGetDataText'; Params: 'Sender: TcxCustomGridTableItem; ARecordIndex: Integer; var AText: string';
+      Units: 'cxGridCustomTableView'),
+    (Event: 'OnGetProperties'; Params: 'Sender: TcxCustomGridTableItem; ARecord: TcxCustomGridRecord; ' +
+      'var AProperties: TcxCustomEditProperties'; Units: 'cxGridCustomTableView;cxEdit'),
+    (Event: 'OnGetCellHint'; Params: 'Sender: TcxCustomGridTableItem; ARecord: TcxCustomGridRecord; ' +
+      'ACellViewInfo: TcxGridTableDataCellViewInfo; const AMousePos: TPoint; var AHintText: TCaption; ' +
+      'var AIsHintMultiLine: Boolean; var AHintTextRect: TRect';
+      Units: 'cxGridCustomTableView;System.Types|Types|Winapi.Windows|Windows;Vcl.Controls|Controls'));
+  LAYOUTS: array[TFrGridViewClass] of string = (EVENTGEN_LAYOUT_TABLE, '', EVENTGEN_LAYOUT_BANDED, EVENTGEN_LAYOUT_LAYOUT);
+  CRLF = #13#10;
+  PLAN_ID_LENGTH = 16;
+  EVENT_PREFIX_LENGTH = 2;
+  EVENTS_SCHEMA = 3; // the schema that gave DL_FIELDS_INFO its event columns
+  KIND_INLINE = 'inline';
+  PROP_FIELD_NAME = 'DataBinding.FieldName';
+  PROP_SOURCE = 'DataController.DataSource';
+  PROP_DATASET = 'DataSet';
+  PROP_FIELD = 'FieldName';
+  TABLE_PROPS: array[0..2] of string = ('UpdateOptions.UpdateTableName', 'UpdateTableName', 'TableName');
+  EVENT_DISPLAY_TEXT = 'OnGetDisplayText';
+  EVENT_DRAW_CELL = 'OnCustomDrawCell';
+  SOURCE_DISPLAY_TEXT = 'DL_FIELDS_INFO.GRID_DISPLAYTEXT_BODY';
+  SOURCE_DRAW_CELL = 'DL_FIELDS_INFO.GRID_DRAWCELL_BODY';
+  SOURCE_LAYOUT = 'DL_LAYOUT_EVENTS ';
+  WHY_NO_UNIT = 'no unit: a new handler needs its declaration in the form class';
+  SQL_FIELD_BODIES = 'SELECT "FIELD_NAME", "GRID_DISPLAYTEXT_BODY", "GRID_DRAWCELL_BODY" FROM "DL_FIELDS_INFO" ' +
+    'WHERE UPPER("TABLE_NAME") = UPPER(:T) ORDER BY rowid';
+  SQL_LAYOUT_BODIES = 'SELECT "FIELD_NAME", "EVENT_NAME", "EVENT_CODE", "LAYOUT_TYPE" FROM "DL_LAYOUT_EVENTS" ' +
+    'WHERE UPPER("TABLE_NAME") = UPPER(:T) AND UPPER("LAYOUT_TYPE") = UPPER(:L) ' +
+    'AND TRIM(COALESCE("FIELD_NAME", '''')) <> '''' ORDER BY "FIELD_NAME", "EVENT_NAME"';
+  { indexes into the fields of SQL_FIELD_BODIES and SQL_LAYOUT_BODIES }
+  COL_FIELD = 0;
+  COL_TEXT = 1;
+  COL_DRAW = 2;
+  COL_EVENT = 1;
+  COL_CODE = 2;
+  COL_LAYOUT = 3;
+
+function SignatureIndex(const pEvent: string): Integer;
+begin
+  for Result := 0 to High(SIGNATURES) do
+    if SameText(SIGNATURES[Result].Event, pEvent) then
+      Exit;
+  Result := -1;
+end;
+
+function EventGenParams(const pEvent: string): string;
+var
+  VIndex: Integer;
+begin
+  VIndex := SignatureIndex(pEvent);
+  Result := if VIndex < 0 then '' else SIGNATURES[VIndex].Params;
+end;
+
+function BytesText(const pBytes: TBytes; pFrom, pTo: Integer): string;
+var
+  VI: Integer;
+begin
+  SetLength(Result, pTo - pFrom);
+  for VI := pFrom to pTo - 1 do
+    Result[VI - pFrom + 1] := Char(pBytes[VI]);
+end;
+
+function IndexOfId(const pIds: TArray<Integer>; pId: Integer): Integer;
+begin
+  for Result := 0 to High(pIds) do
+    if pIds[Result] = pId then
+      Exit;
+  Result := -1;
+end;
+
+type
+  TEventGenPlanner = class
+  strict private
+    FForm: TGridCopyForm;
+    FDoc: TDfmDocument;
+    FUnit: TDfmUnitDocument;
+    FUnitProblem: string;
+    FFormClass: string;
+    FFileName: string;
+    FPlan: TEventGenPlan;
+    FView: Integer;
+    FDatasetName: string;
+    FFields: TArray<TFrhField>;
+    FTaken: TArray<string>;
+    function PropText(pObject: Integer; const pName: string): string;
+    function Children(pObject: Integer): TArray<Integer>;
+    procedure FindDataset;
+    procedure CheckUnit;
+    function MissingUnit(const pEvent: string): string;
+    function BodyCount(const pField, pEvent: string): Integer;
+    function AddChange(const pColumn, pEvent, pHandler, pBlocked, pNote: string): Integer;
+    procedure PlanColumn(pColumn: Integer; const pRow: TEventGenRow);
+    procedure Seal;
+  public
+    constructor Create(const pForm: TGridCopyForm);
+    destructor Destroy; override;
+    procedure OpenView(const pName: string);
+    function TableName: string;
+    function Plan(const pRequest: TEventGenRequest): TEventGenPlan;
+    function FormName: string;
+    function Layout: string;
+  end;
+
+constructor TEventGenPlanner.Create(const pForm: TGridCopyForm);
+begin
+  inherited Create;
+  FForm := pForm;
+  FDoc := TDfmDocument.Create(pForm.DfmBytes, pForm.DfmFile);
+  FFileName := ExtractFileName(pForm.DfmFile);
+  if Length(FDoc.Objects) > 0 then
+  begin
+    FFormClass := FDoc.Objects[0].ObjClass;
+    FPlan.FormName := FDoc.Objects[0].Name;
+  end;
+  FView := -1;
+end;
+
+destructor TEventGenPlanner.Destroy;
+begin
+  FUnit.Free;
+  FDoc.Free;
+  inherited;
+end;
+
+function TEventGenPlanner.PropText(pObject: Integer; const pName: string): string;
+begin
+  if (pObject < 0) or not FDoc.TryProp(pObject, pName, Result) then
+    Result := '';
+end;
+
+function TEventGenPlanner.Children(pObject: Integer): TArray<Integer>;
+var
+  VI: Integer;
+begin
+  Result := nil;
+  for VI := pObject + 1 to High(FDoc.Objects) do
+    if FDoc.Objects[VI].Parent = pObject then
+      Result := Result + [VI];
+end;
+
+function TEventGenPlanner.FormName: string;
+begin
+  Result := FPlan.FormName;
+end;
+
+function TEventGenPlanner.Layout: string;
+begin
+  Result := FPlan.Layout;
+end;
+
+{ The view, its class and layout type; EEventGenError when it is no view with column events. }
+procedure TEventGenPlanner.OpenView(const pName: string);
+var
+  VParent: Integer;
+begin
+  FView := if pName = '' then -1 else FDoc.FindObject(pName, '');
+  if FView < 0 then
+    raise EEventGenError.Create(FForm.DfmFile + ': no grid view ' + pName);
+  if not FrViewClassFromName(FDoc.Objects[FView].ObjClass, FPlan.ViewClass) or (LAYOUTS[FPlan.ViewClass] = '') then
+    raise EEventGenError.Create(FForm.DfmFile + ': ' + pName + ' is a ' + FDoc.Objects[FView].ObjClass
+      + ', not a TcxGridDBTableView, TcxGridDBBandedTableView or TcxGridDBLayoutView (only their columns have events)');
+  VParent := FDoc.Objects[FView].Parent;
+  while VParent > 0 do
+  begin
+    if SameText(FDoc.Objects[VParent].Kind, KIND_INLINE) then
+      raise EEventGenError.Create(FForm.DfmFile + ': ' + pName + ' belongs to the frame instance '
+        + FDoc.Objects[VParent].Name + ': generate in the frame''s own DFM and unit');
+    VParent := FDoc.Objects[VParent].Parent;
+  end;
+  FPlan.Layout := LAYOUTS[FPlan.ViewClass];
+  FindDataset;
+end;
+
+{ The dataset behind the view's data source, and its persistent fields as handler macros see them. }
+procedure TEventGenPlanner.FindDataset;
+var
+  VSource, VDataset, VChild: Integer;
+  VField: TFrhField;
+  VName: string;
+begin
+  FDatasetName := '';
+  FFields := nil;
+  VName := PropText(FView, PROP_SOURCE);
+  VSource := if IsValidIdent(VName) then FDoc.FindObject(VName, '') else -1;
+  VName := PropText(VSource, PROP_DATASET);
+  VDataset := if IsValidIdent(VName) then FDoc.FindObject(VName, '') else -1;
+  if VDataset < 0 then
+    Exit;
+  FDatasetName := FDoc.Objects[VDataset].Name;
+  for VChild in Children(VDataset) do
+    if PropText(VChild, PROP_FIELD) <> '' then
+    begin
+      VField := Default(TFrhField);
+      VField.CompName := FDoc.Objects[VChild].Name;
+      VField.Column := UpperCase(PropText(VChild, PROP_FIELD));
+      FFields := FFields + [VField];
+    end;
+end;
+
+function TEventGenPlanner.TableName: string;
+var
+  VDataset: Integer;
+  VProp: string;
+begin
+  Result := '';
+  VDataset := if FDatasetName = '' then -1 else FDoc.FindObject(FDatasetName, '');
+  for VProp in TABLE_PROPS do
+  begin
+    Result := UpperCase(Trim(PropText(VDataset, VProp))).Replace('"', '').Replace('[', '').Replace(']', '');
+    if Result <> '' then
+      Exit;
+  end;
+end;
+
+{ Why no handler can be added; '' = the unit declares the form class. }
+procedure TEventGenPlanner.CheckUnit;
+begin
+  if Length(FForm.UnitBytes) = 0 then
+    FUnitProblem := WHY_NO_UNIT
+  else
+    try
+      FUnit := TDfmUnitDocument.Create(FForm.UnitBytes, FForm.UnitFile);
+      FUnit.Declarations(FFormClass);
+    except  // dl:ok try-except-swallowed -- REVIEWED 2026-11-30 FR2-EVENTS: not swallowed -- the message becomes the Blocked reason of every change of the plan
+      on E: EDfmWriteError do
+        FUnitProblem := E.Message;
+    end;
+end;
+
+{ The first unit group of the event's signature the interface uses clause lacks; '' = none. }
+function TEventGenPlanner.MissingUnit(const pEvent: string): string;
+var
+  VGroup: string;
+begin
+  Result := '';
+  if FUnit = nil then
+    Exit;
+  for VGroup in SIGNATURES[SignatureIndex(pEvent)].Units.Split([';']) do
+    if not FUnit.UsesAny(VGroup.Split(['|'])) then
+      Exit(VGroup.Replace('|', ' or '));
+end;
+
+function TEventGenPlanner.BodyCount(const pField, pEvent: string): Integer;
+var
+  VRow: TEventGenRow;
+begin
+  Result := 0;
+  for VRow in FPlan.Request.Rows do
+    if SameText(VRow.FieldName, pField) and SameText(VRow.Event, pEvent) then
+      Inc(Result);
+end;
+
+function TEventGenPlanner.AddChange(const pColumn, pEvent, pHandler, pBlocked, pNote: string): Integer;
+var
+  VChange: TFrChange;
+begin
+  VChange := Default(TFrChange);
+  VChange.Id := Length(FPlan.Changes) + 1;
+  VChange.Op := fcoInsert;
+  VChange.Target := FFileName + ' ' + pColumn;
+  VChange.Prop := pEvent;
+  VChange.NewValue := pHandler;
+  VChange.Blocked := pBlocked;
+  VChange.Checked := pBlocked = '';
+  FPlan.Changes := FPlan.Changes + [VChange];
+  FPlan.Notes := FPlan.Notes + [pNote];
+  Result := VChange.Id;
+end;
+
+{ One stored body for one column: a remark when the event is assigned, else one change. }
+procedure TEventGenPlanner.PlanColumn(pColumn: Integer; const pRow: TEventGenRow);
+var
+  VStep: TEventGenStep;
+  VName, VAssigned, VBlocked, VReason, VUnitName: string;
+begin
+  VName := FDoc.Objects[pColumn].Name;
+  if FDoc.TryProp(pColumn, pRow.Event, VAssigned) then
+  begin
+    FPlan.Remarks := FPlan.Remarks + [VName + '.' + pRow.Event + ' is assigned to ' + Trim(VAssigned)
+      + ' already: not replaced'];
+    Exit;
+  end;
+  VStep := Default(TEventGenStep);
+  VStep.Column := VName;
+  VStep.Event := pRow.Event;
+  VStep.Handler := VName + pRow.Event.Substring(EVENT_PREFIX_LENGTH);
+  VBlocked := FUnitProblem;
+  if (VBlocked = '') and (SignatureIndex(pRow.Event) < 0) then
+    VBlocked := 'no handler signature is known for ' + pRow.Event + ' (known: OnGetDisplayText, OnCustomDrawCell, '
+      + 'OnGetDataText, OnGetProperties, OnGetCellHint)';
+  if (VBlocked = '') and (BodyCount(pRow.FieldName, pRow.Event) > 1) then
+    VBlocked := 'the repository holds two bodies for ' + pRow.FieldName + ' ' + pRow.Event
+      + ': one body per field and event in 1.61 (an event variant is schema 8)';
+  if (VBlocked = '') and (MatchText(VStep.Handler, FTaken) or (FUnit.Mentions(VStep.Handler) > 0)) then
+    VBlocked := ExtractFileName(FForm.UnitFile) + ': the unit already has ' + VStep.Handler;
+  if VBlocked = '' then
+  begin
+    VUnitName := MissingUnit(pRow.Event);
+    if VUnitName <> '' then
+      VBlocked := 'the interface section of the unit does not use ' + VUnitName + ' (' + pRow.Event + ')';
+  end;
+  if (VBlocked = '') and not NewHandlerRegion(FFields, VName, pRow.Event, pRow.Body, CRLF, VStep.Body, VReason) then
+    VBlocked := if VReason = '' then 'the ' + pRow.Event + ' code cannot be generated' else VReason;
+  VStep.Params := EventGenParams(pRow.Event);
+  VStep.ChangeId := AddChange(VName, pRow.Event, VStep.Handler, VBlocked, pRow.Source);
+  if VBlocked <> '' then
+    Exit;
+  FTaken := FTaken + [VStep.Handler];
+  FPlan.Steps := FPlan.Steps + [VStep];
+end;
+
+procedure TEventGenPlanner.Seal;
+var
+  VText: string;
+begin
+  VText := THashSHA2.GetHashString(BytesText(FForm.DfmBytes, 0, Length(FForm.DfmBytes))) + #10
+    + THashSHA2.GetHashString(BytesText(FForm.UnitBytes, 0, Length(FForm.UnitBytes))) + #10
+    + FPlan.Request.View + #10 + FPlan.Request.TableName + #10;
+  FPlan.PlanId := '';
+  FPlan.PlanId := THashSHA2.GetHashString(VText + RenderEventGenJson(FPlan)).Substring(0, PLAN_ID_LENGTH);
+end;
+
+function TEventGenPlanner.Plan(const pRequest: TEventGenRequest): TEventGenPlan;
+var
+  VColumn: Integer;
+  VField: string;
+  VRow: TEventGenRow;
+  VDone: TArray<string>;
+begin
+  FPlan.Form := FForm;
+  FPlan.Request := pRequest;
+  OpenView(pRequest.View);
+  CheckUnit;
+  for VColumn in Children(FView) do
+  begin
+    VField := PropText(VColumn, PROP_FIELD_NAME);
+    if VField = '' then
+      Continue;
+    VDone := nil;
+    for VRow in pRequest.Rows do
+      if SameText(VRow.FieldName, VField) and not MatchText(VRow.Event, VDone) then
+      begin
+        VDone := VDone + [VRow.Event];
+        PlanColumn(VColumn, VRow);
+      end;
+  end;
+  if Length(pRequest.Rows) = 0 then
+    FPlan.Remarks := FPlan.Remarks + ['the repository holds no ' + FPlan.Layout + ' column event code for table '
+      + pRequest.TableName]
+  else if Length(FPlan.Changes) = 0 then
+    FPlan.Remarks := FPlan.Remarks + ['no column of ' + pRequest.View + ' lacks a handler the repository holds code for'];
+  Seal;
+  Result := FPlan;
+end;
+
+{ ---- the public functions ---- }
+
+function EventGenTableOf(const pForm: TGridCopyForm; const pView: string; out pFormName, pLayout: string): string;
+var
+  VPlanner: TEventGenPlanner;
+begin
+  VPlanner := TEventGenPlanner.Create(pForm);
+  try
+    VPlanner.OpenView(pView);
+    pFormName := VPlanner.FormName;
+    pLayout := VPlanner.Layout;
+    Result := VPlanner.TableName;
+  finally
+    VPlanner.Free;
+  end;
+end;
+
+procedure AddRow(var pRows: TArray<TEventGenRow>; const pField, pEvent, pBody, pSource: string);
+var
+  VRow: TEventGenRow;
+begin
+  if Trim(pBody) = '' then
+    Exit;
+  VRow.FieldName := Trim(pField);
+  VRow.Event := Trim(pEvent);
+  VRow.Body := pBody;
+  VRow.Source := pSource;
+  pRows := pRows + [VRow];
+end;
+
+function LoadEventGenRows(pConn: TFDConnection; const pTableName, pLayout: string): TArray<TEventGenRow>;
+var
+  VQuery: TFDQuery;
+begin
+  Result := nil;
+  if RepoSchemaVersion(pConn) < EVENTS_SCHEMA then
+    raise EEventGenError.CreateFmt('the repository is at schema %d; column event code needs schema %d or later: '
+      + 'run repo migrate --apply', [RepoSchemaVersion(pConn), EVENTS_SCHEMA]);
+  VQuery := TFDQuery.Create(nil);
+  try
+    VQuery.Connection := pConn;
+    if SameText(pLayout, EVENTGEN_LAYOUT_TABLE) then
+    begin
+      VQuery.Open(SQL_FIELD_BODIES, [pTableName]);
+      while not VQuery.Eof do
+      begin
+        AddRow(Result, VQuery.Fields[COL_FIELD].AsString, EVENT_DISPLAY_TEXT, VQuery.Fields[COL_TEXT].AsString,
+          SOURCE_DISPLAY_TEXT);
+        AddRow(Result, VQuery.Fields[COL_FIELD].AsString, EVENT_DRAW_CELL, VQuery.Fields[COL_DRAW].AsString,
+          SOURCE_DRAW_CELL);
+        VQuery.Next;
+      end;
+      VQuery.Close;
+    end;
+    VQuery.Open(SQL_LAYOUT_BODIES, [pTableName, pLayout]);
+    while not VQuery.Eof do
+    begin
+      AddRow(Result, VQuery.Fields[COL_FIELD].AsString, VQuery.Fields[COL_EVENT].AsString,
+        VQuery.Fields[COL_CODE].AsString, SOURCE_LAYOUT + VQuery.Fields[COL_LAYOUT].AsString);
+      VQuery.Next;
+    end;
+  finally
+    VQuery.Free;
+  end;
+end;
+
+function PlanEventGen(const pForm: TGridCopyForm; const pRequest: TEventGenRequest): TEventGenPlan;
+var
+  VPlanner: TEventGenPlanner;
+begin
+  VPlanner := TEventGenPlanner.Create(pForm);
+  try
+    Result := VPlanner.Plan(pRequest);
+  finally
+    VPlanner.Free;
+  end;
+end;
+
+function EventGenDefaultIds(const pPlan: TEventGenPlan): TArray<Integer>;
+var
+  VChange: TFrChange;
+begin
+  Result := nil;
+  for VChange in pPlan.Changes do
+    if VChange.Blocked = '' then
+      Result := Result + [VChange.Id];
+end;
+
+function SelectEventGen(const pPlan: TEventGenPlan; const pLines: TArray<string>): TArray<Integer>;
+var
+  VSet: TFrChangeSet;
+  VLine: string;
+  VChange: TFrChange;
+  VWords: TArray<string>;
+begin
+  Result := nil;
+  for VLine in pLines do
+  begin
+    VWords := Trim(VLine).Split([' ', #9], TStringSplitOptions.ExcludeEmpty);
+    if (Length(VWords) = 3) and (VWords[0] = '#') and SameText(VWords[1], 'plan') and not SameText(VWords[2], pPlan.PlanId) then
+      raise EEventGenError.Create('the selection is of plan ' + VWords[2] + ', this is plan ' + pPlan.PlanId
+        + ': make the selection from a new dry run');
+  end;
+  VSet.Direction := fdRepoToDfm;
+  VSet.Changes := pPlan.Changes;
+  for VChange in SelectChanges(VSet, pLines) do
+    Result := Result + [VChange.Id];
+end;
+
+function ApplyEventGen(const pPlan: TEventGenPlan; const pIds: TArray<Integer>): TArray<TDfmwOutput>;
+var
+  VDoc: TDfmDocument;
+  VUnit: TDfmUnitDocument;
+  VStep: TEventGenStep;
+  VOutput, VUnitOutput: TDfmwOutput;
+  VId: Integer;
+  VFormClass: string;
+begin
+  Result := nil;
+  for VId in pIds do
+  begin
+    if (VId < 1) or (VId > Length(pPlan.Changes)) then
+      raise EEventGenError.CreateFmt('the plan has no change %d', [VId]);
+    if pPlan.Changes[VId - 1].Blocked <> '' then
+      raise EEventGenError.CreateFmt('change %d is blocked: %s', [VId, pPlan.Changes[VId - 1].Blocked]);
+  end;
+  if Length(pIds) = 0 then
+    Exit;
+  VOutput.FileName := pPlan.Form.DfmFile;
+  VOutput.OldBytes := pPlan.Form.DfmBytes;
+  VUnitOutput.FileName := pPlan.Form.UnitFile;
+  VUnitOutput.OldBytes := pPlan.Form.UnitBytes;
+  VDoc := TDfmDocument.Create(pPlan.Form.DfmBytes, pPlan.Form.DfmFile);
+  try
+    VUnit := TDfmUnitDocument.Create(pPlan.Form.UnitBytes, pPlan.Form.UnitFile);
+    try
+      VFormClass := VDoc.Objects[0].ObjClass;
+      for VStep in pPlan.Steps do
+        if IndexOfId(pIds, VStep.ChangeId) >= 0 then
+        begin
+          VDoc.SetProp(VDoc.FindObject(VStep.Column, ''), VStep.Event, VStep.Handler, nil);
+          VUnit.AddMethod(VFormClass, VStep.Handler, VStep.Params, VStep.Body);
+        end;
+      VOutput.NewBytes := VDoc.Output;
+      VUnitOutput.NewBytes := VUnit.Output;
+    finally
+      VUnit.Free;
+    end;
+  finally
+    VDoc.Free;
+  end;
+  DfmTextToBinary(VOutput.NewBytes);
+  Result := [VOutput, VUnitOutput];
+end;
+
+function BlockedCount(const pPlan: TEventGenPlan): Integer;
+var
+  VChange: TFrChange;
+begin
+  Result := 0;
+  for VChange in pPlan.Changes do
+    if VChange.Blocked <> '' then
+      Inc(Result);
+end;
+
+function RenderEventGenText(const pPlan: TEventGenPlan): TArray<string>;
+var
+  VI, VLine: Integer;
+  VSet: TFrChangeSet;
+  VLines: TArray<string>;
+  VRemark: string;
+begin
+  Result := ['# plan ' + pPlan.PlanId,
+    Format('gen-events %s -> %s (%s, layout %s) in %s: %d changes, %d blocked', [pPlan.Request.TableName,
+      pPlan.Request.View, FrViewClassName(pPlan.ViewClass), pPlan.Layout, ExtractFileName(pPlan.Form.DfmFile),
+      Length(pPlan.Changes), BlockedCount(pPlan)])];
+  VSet.Direction := fdRepoToDfm;
+  VSet.Changes := pPlan.Changes;
+  VLines := RenderChangeSetText(VSet);
+  Result := Result + [VLines[0]];
+  for VI := 0 to High(pPlan.Changes) do
+  begin
+    VSet.Changes := [pPlan.Changes[VI]];
+    VLines := RenderChangeSetText(VSet);
+    for VLine := 1 to High(VLines) do
+      Result := Result + [VLines[VLine]];
+    Result := Result + ['  NOTE: ' + pPlan.Notes[VI]];
+  end;
+  for VRemark in pPlan.Remarks do
+    Result := Result + ['NOTE: ' + VRemark];
+end;
+
+function StringsJson(const pItems: TArray<string>): TJSONArray;
+var
+  VText: string;
+begin
+  Result := TJSONArray.Create;
+  for VText in pItems do
+    Result.Add(VText);
+end;
+
+function RenderEventGenJson(const pPlan: TEventGenPlan): string;
+var
+  VRoot: TJSONObject;
+  VList: TJSONArray;
+  VSet: TFrChangeSet;
+  VStep: TEventGenStep;
+begin
+  VRoot := TJSONObject.Create;
+  try
+    VRoot.AddPair('verb', 'gen-events');
+    VRoot.AddPair('plan', pPlan.PlanId);
+    VRoot.AddPair('form', pPlan.FormName);
+    VRoot.AddPair('dfm', pPlan.Form.DfmFile);
+    VRoot.AddPair('unit', pPlan.Form.UnitFile);
+    VRoot.AddPair('view', pPlan.Request.View);
+    VRoot.AddPair('class', FrViewClassName(pPlan.ViewClass));
+    VRoot.AddPair('layout', pPlan.Layout);
+    VRoot.AddPair('table', pPlan.Request.TableName);
+    VList := TJSONArray.Create;
+    VRoot.AddPair('handlers', VList);
+    for VStep in pPlan.Steps do
+      VList.AddElement(TJSONObject.Create.AddPair('id', TJSONNumber.Create(VStep.ChangeId)).AddPair('column', VStep.Column)
+        .AddPair('event', VStep.Event).AddPair('handler', VStep.Handler));
+    VSet.Direction := fdRepoToDfm;
+    VSet.Changes := pPlan.Changes;
+    VRoot.AddPair('changeSet', TJSONObject.ParseJSONValue(RenderChangeSetJson(VSet)) as TJSONObject);
+    VRoot.AddPair('notes', StringsJson(pPlan.Notes));
+    VRoot.AddPair('remarks', StringsJson(pPlan.Remarks));
+    Result := VRoot.ToJSON;
+  finally
+    VRoot.Free;
+  end;
+end;
 
 end.
