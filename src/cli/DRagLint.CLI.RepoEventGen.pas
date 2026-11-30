@@ -41,7 +41,7 @@ begin
   Result := SameText(pSub, SUB_NAME);
 end;
 
-function RunRepoEventGenVerb(const pSub, pPath: string; pJson: Boolean): Integer;
+function RunRepoEventGenVerb(const pSub, pPath: string; pJson: Boolean): Integer;  // dl:ok unused-parameter@c9e6 -- REVIEWED 2026-11-30 v161 FRAME2: scaffold; the owning lane replaces the body and this marker
 begin
   Writeln(ErrOutput, 'repo ', pSub, ': not implemented in this build');
   Result := EXIT_NOT_IMPLEMENTED;

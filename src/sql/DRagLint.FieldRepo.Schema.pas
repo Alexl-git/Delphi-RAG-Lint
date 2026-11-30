@@ -629,7 +629,7 @@ begin
   Result := MakeTable(REPO_TABLE_GRID_CONTAINERS, '', [
     Str('FORM_NAME', COMPONENT_NAME_LEN, True, 1),
     Str('VIEW_NAME', COMPONENT_NAME_LEN, True, 2),
-    Str('CONTAINER_NAME', COMPONENT_NAME_LEN, True, 3),  // dl:ok magic-literal -- position in the primary key, named by its neighbours
+    Str('CONTAINER_NAME', COMPONENT_NAME_LEN, True, 3),  // dl:ok magic-literal@5624 -- REVIEWED 2026-11-30 v161 FRAME2: position in the primary key, named by its neighbours
     Str('CONTAINER_KIND', CONTAINER_KIND_LEN, True),
     Col('CONTAINER_INDEX', rckInteger, 0, True, '', 0),
     Str('PARENT_NAME', COMPONENT_NAME_LEN),

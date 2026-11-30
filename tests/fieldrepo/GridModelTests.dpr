@@ -368,6 +368,115 @@ begin
   end;
 end;
 
+function Band(const pView, pName: string; pIndex: Integer; const pParent: string): TFrGridContainer;
+begin
+  Result := Default(TFrGridContainer);
+  Result.FormName := FORM;
+  Result.ViewName := pView;
+  Result.Name := pName;
+  Result.Kind := fckBand;
+  Result.Index := pIndex;
+  Result.ParentName := pParent;
+end;
+
+function ContainerKeys(const pItems: TArray<TFrGridContainer>): string;
+var
+  vItem: TFrGridContainer;
+begin
+  Result := '';
+  for vItem in pItems do
+    Result := Result + IfThen(Result = '', '', ',') + vItem.Name + '<' + vItem.ParentName;
+end;
+
+{ 1.61 FRAME2 commit 2: schema-7 placement cells of a grid column and the DL_GRID_CONTAINERS rows of a view. }
+procedure TestSlice2;
+var
+  vConn, vOld: TFDConnection;
+  vBand, vChild, vGroup: TFrGridContainer;
+  vCol, vPlain: TFrGridColumnInfo;
+  vItems: TArray<TFrGridContainer>;
+  vCols: TArray<TFrGridColumnInfo>;
+begin
+  Check('K1 band container names', (FrBandContainerName(0) = 'Band0') and (FrBandContainerName(12) = 'Band12') and
+    (RaisedClass(procedure begin FrBandContainerName(-1) end) = 'EFrGridModelError'));
+  vConn := NewRepo(REPO_SCHEMA_VERSION);
+  try
+    vBand := Band('bvOrders', 'Band0', 0, '');
+    vBand.Caption := 'Order';
+    vBand.Width := 200;
+    vBand.Properties := 'FixedKind=fkLeft';
+    vChild := Band('bvOrders', 'Band1', 0, 'Band0');
+    vGroup := Default(TFrGridContainer);
+    vGroup.FormName := FORM;
+    vGroup.ViewName := 'lvOrders';
+    vGroup.Name := 'lvOrdersGroup_Root';
+    vGroup.Kind := fckGroup;
+    SaveGridContainers(vConn, FORM, 'lvOrders', [vGroup]);
+    SaveGridContainers(vConn, FORM, 'bvOrders', [vChild, vBand]);
+    vItems := LoadGridContainers(vConn, FORM, 'BVORDERS');
+    Check('K2 containers round trip, roots first, view name case-insensitive', ContainerKeys(vItems) = 'Band0<,Band1<Band0',
+      ContainerKeys(vItems));
+    Check('K3 every cell of the root band comes back; unstated cells read as ''''/0', (Length(vItems) = 2) and
+      (vItems[0].Kind = fckBand) and (vItems[0].Caption = 'Order') and (vItems[0].Width = 200) and
+      (vItems[0].Properties = 'FixedKind=fkLeft') and (vItems[1].Caption = '') and (vItems[1].Width = 0) and
+      (vItems[0].FormName = FORM) and (vItems[0].ViewName = 'bvOrders'));
+    Check('K4 unstated cells are stored NULL', (vConn.ExecSQLScalar('SELECT COUNT(*) FROM "DL_GRID_CONTAINERS" WHERE ' +
+      '"CONTAINER_NAME" = ''Band1'' AND "PARENT_NAME" = ''Band0'' AND "CAPTION" IS NULL AND "WIDTH" IS NULL AND ' +
+      '"PROPERTIES" IS NULL') = 1) and (vConn.ExecSQLScalar('SELECT "PARENT_NAME" IS NULL FROM "DL_GRID_CONTAINERS" WHERE ' +
+      '"CONTAINER_NAME" = ''Band0''') = 1));
+    vItems := LoadGridContainers(vConn, FORM, 'lvOrders');
+    Check('K5 a layout group: kind group, the other view untouched', (Length(vItems) = 1) and (vItems[0].Kind = fckGroup));
+    SaveGridContainers(vConn, FORM, 'bvOrders', [vBand]);
+    Check('K6 a save replaces the view''s rows only', (ContainerKeys(LoadGridContainers(vConn, FORM, 'bvOrders')) = 'Band0<') and
+      (Length(LoadGridContainers(vConn, FORM, 'lvOrders')) = 1));
+    Check('K7 refused: another view, a name twice, an empty name, an unknown parent; nothing written',
+      (RaisedClass(procedure begin SaveGridContainers(vConn, FORM, 'bvOther', [vBand]) end) = 'EFrGridModelError') and
+      (RaisedClass(procedure begin SaveGridContainers(vConn, FORM, 'bvOrders', [vBand, vBand]) end) = 'EFrGridModelError') and
+      (RaisedClass(procedure begin SaveGridContainers(vConn, FORM, 'bvOrders', [Band('bvOrders', '', 0, '')]) end) =
+        'EFrGridModelError') and
+      (RaisedClass(procedure begin SaveGridContainers(vConn, FORM, 'bvOrders', [Band('bvOrders', 'Band2', 0, 'Band9')]) end) =
+        'EFrGridModelError') and (ContainerKeys(LoadGridContainers(vConn, FORM, 'bvOrders')) = 'Band0<'));
+    vConn.ExecSQL('UPDATE "DL_GRID_CONTAINERS" SET "CONTAINER_KIND" = ''card'' WHERE "VIEW_NAME" = ''lvOrders''');
+    Check('K8 an unknown CONTAINER_KIND raises on load', RaisedClass(procedure begin LoadGridContainers(vConn, FORM, 'lvOrders') end) =
+      'EFrGridModelError');
+    vCol := GridCol('bvOrders', 'bvOrdersQTY', 'QTY', 0);
+    vCol.ViewClass := fgvCxGridDBBandedTableView;
+    vCol.ContainerName := 'Band0';
+    vCol.RowIndex := 1;
+    vCol.ColIndex := 2;
+    vCol.Layout := 'Position.LineCount=2';
+    vPlain := GridCol(VIEW_A, 'tvOrdersQTY', 'QTY', 0);
+    vPlain.RowIndex := 3;
+    vPlain.ColIndex := 4;
+    SaveGridView(vConn, FORM, 'bvOrders', [vCol]);
+    SaveGridView(vConn, FORM, VIEW_A, [vPlain]);
+    vCols := LoadGridColumns(vConn, FORM, 'bvOrders');
+    Check('P1 a banded column keeps class, container, row, col and layout', (Length(vCols) = 1) and
+      (vCols[0].ViewClass = fgvCxGridDBBandedTableView) and (vCols[0].ContainerName = 'Band0') and (vCols[0].RowIndex = 1) and
+      (vCols[0].ColIndex = 2) and (vCols[0].Layout = 'Position.LineCount=2'));
+    Check('P2 a column with no container stores NULL in all four placement cells (row / col ignored)',
+      vConn.ExecSQLScalar('SELECT COUNT(*) FROM "DL_GRID_COLUMNS" WHERE "COLUMN_NAME" = ''tvOrdersQTY'' AND ' +
+      '"CONTAINER_NAME" IS NULL AND "ROW_INDEX" IS NULL AND "COL_INDEX" IS NULL AND "LAYOUT" IS NULL') = 1);
+    vCols := LoadGridColumns(vConn, FORM, VIEW_A);
+    Check('P3 and reads back as '''' / 0 / 0 / ''''', (Length(vCols) = 1) and (vCols[0].ContainerName = '') and
+      (vCols[0].RowIndex = 0) and (vCols[0].ColIndex = 0) and (vCols[0].Layout = ''));
+  finally
+    vConn.Free;
+  end;
+  vOld := NewRepo(6);
+  try
+    SaveGridView(vOld, FORM, VIEW_A, [GridCol(VIEW_A, 'tvOrdersID', 'ID', 0)]);
+    Check('P4 schema 6: columns without placement still save and load', Length(LoadGridColumns(vOld, FORM, VIEW_A)) = 1);
+    Check('P5 schema 6: a column with a container is refused (it would lose the placement)',
+      RaisedClass(procedure begin SaveGridView(vOld, FORM, 'bvOrders', [vCol]) end) = 'EFrGridModelError');
+    Check('P6 schema 6: the container functions refuse (run repo migrate)',
+      (RaisedClass(procedure begin LoadGridContainers(vOld, FORM, 'bvOrders') end) = 'EFrGridModelError') and
+      (RaisedClass(procedure begin SaveGridContainers(vOld, FORM, 'bvOrders', []) end) = 'EFrGridModelError'));
+  finally
+    vOld.Free;
+  end;
+end;
+
 procedure Run(const pName: string; pProc: TProc);
 begin
   try
@@ -388,6 +497,7 @@ begin
     Run('grid columns', TestGridColumns);
     Run('unbound', TestUnbound);
     Run('backup', TestBackup);
+    Run('slice 2', TestSlice2);
   finally
     TDirectory.Delete(GDir, True);
   end;

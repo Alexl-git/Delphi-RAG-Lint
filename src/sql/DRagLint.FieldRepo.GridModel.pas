@@ -14,6 +14,10 @@ unit DRagLint.FieldRepo.GridModel;
   * repository order = DL_GRID_COLUMNS.COLUMN_INDEX for a view the repository holds, else the rowid order of the
     table's DL_FIELDS_INFO rows; columns the target lacks are appended.
 
+  1.61 (lane FRAME2, schema 7, contract C:\TEMP\claude\lanes\v161\CONTRACTS-161.md section 3): banded and layout views,
+  a column's placement (CONTAINER_NAME / ROW_INDEX / COL_INDEX / LAYOUT, read and written only on a schema-7 file) and the
+  bands / layout groups of a view (DL_GRID_CONTAINERS). A change goes through C:\TEMP\claude\lanes\v161\REQUESTS.md to FRAME2.
+
   Tests: tests\fieldrepo\GridModelTests.dpr (runner tests\autotest\run_v160_FRAME_gridmodel.ps1). }
 
 interface
@@ -172,7 +176,8 @@ function DecodeColumnEvents(const pText: string): TArray<TFrColumnEvent>;  // dl
 /// <param name="pConn">An open repository connection.</param>
 /// <param name="pFormName">FORM_NAME (the DFM root object name); compared case-insensitively.</param>
 /// <param name="pViewName">VIEW_NAME; '' = every view of the form.</param>
-/// <returns>The columns ordered by VIEW_NAME, then COLUMN_INDEX; empty when there is none.</returns>
+/// <returns>The columns ordered by VIEW_NAME, then COLUMN_INDEX; empty when there is none. The placement fields are
+/// read from a schema-7 file only ('' / 0 on schema 6).</returns>
 /// <exception cref="EFrGridModelError">The repository is below schema 6 (message says: run repo migrate --apply).</exception>
 function LoadGridColumns(pConn: TFDConnection; const pFormName, pViewName: string): TArray<TFrGridColumnInfo>;
 
@@ -182,9 +187,10 @@ function LoadGridColumns(pConn: TFDConnection; const pFormName, pViewName: strin
 /// <param name="pViewName">VIEW_NAME of every row.</param>
 /// <param name="pColumns">The view's columns; their FormName / ViewName must equal the two names; COLUMN_INDEX is
 /// written as given.</param>
-/// <exception cref="EFrGridModelError">Schema below 6, a column of another form or view, or two columns with the
-/// same COLUMN_NAME.</exception>
-/// <remarks>Rows of other views are not touched. An empty pColumns deletes the view's rows.</remarks>
+/// <exception cref="EFrGridModelError">Schema below 6, a column of another form or view, two columns with the
+/// same COLUMN_NAME, or (schema 6 only) a column with a ContainerName or Layout, which the file cannot hold.</exception>
+/// <remarks>Rows of other views are not touched. An empty pColumns deletes the view's rows. On schema 7 the placement
+/// cells are written too: ROW_INDEX / COL_INDEX only for a column with a ContainerName, else NULL.</remarks>
 procedure SaveGridView(pConn: TFDConnection; const pFormName, pViewName: string;
   const pColumns: TArray<TFrGridColumnInfo>);
 
@@ -241,7 +247,7 @@ const
   VIEW_CLASS_NAMES: array[TFrGridViewClass] of string = ('TcxGridDBTableView', 'TDBGrid', 'TcxGridDBBandedTableView',
     'TcxGridDBLayoutView');
   BAND_PREFIX = 'Band';
-  MSG_COMMIT2 = '%s: arrives in FRAME2 commit 2 (1.61 lane FRAME2)';
+  CONTAINER_KIND_NAMES: array[TFrContainerKind] of string = (REPO_CONTAINER_BAND, REPO_CONTAINER_GROUP);
   UNBOUND_KIND_NAMES: array[TFrUnboundKind] of string = ('', 'graphic', 'text');
   EVENT_SEP = '=';
   GRID_COLUMNS_SQL = '"DL_GRID_COLUMNS"';
@@ -254,6 +260,19 @@ const
     'AND F."FIELD_KIND" = 10 WHERE G."FORM_NAME" = :FORM COLLATE NOCASE';
   WHERE_VIEW = ' AND G."VIEW_NAME" = :VIEW COLLATE NOCASE';
   ORDER_COLUMNS = ' ORDER BY G."VIEW_NAME", G."COLUMN_INDEX"';
+  { schema 7: the placement cells, read and written only on a schema-7 file }
+  SELECT_PLACEMENT = ', G."CONTAINER_NAME", G."ROW_INDEX", G."COL_INDEX", G."LAYOUT"';
+  UPDATE_PLACEMENT = 'UPDATE ' + GRID_COLUMNS_SQL + ' SET "CONTAINER_NAME" = :CONT, "ROW_INDEX" = :ROWI, "COL_INDEX" = :COLI, ' +
+    '"LAYOUT" = :LAY WHERE "FORM_NAME" = :FORM AND "VIEW_NAME" = :VIEW AND "COLUMN_NAME" = :COL';
+  CONTAINERS_SQL = '"DL_GRID_CONTAINERS"';
+  SELECT_CONTAINERS = 'SELECT "FORM_NAME", "VIEW_NAME", "CONTAINER_NAME", "CONTAINER_KIND", "CONTAINER_INDEX", "PARENT_NAME", ' +
+    '"CAPTION", "WIDTH", "PROPERTIES" FROM ' + CONTAINERS_SQL + ' WHERE "FORM_NAME" = :FORM COLLATE NOCASE AND ' +
+    '"VIEW_NAME" = :VIEW COLLATE NOCASE ORDER BY "PARENT_NAME" IS NOT NULL, "PARENT_NAME", "CONTAINER_INDEX", rowid';
+  DELETE_CONTAINERS = 'DELETE FROM ' + CONTAINERS_SQL + ' WHERE "FORM_NAME" = :FORM COLLATE NOCASE AND "VIEW_NAME" = :VIEW ' +  // dl:ok sql-injection-concat@6e31 -- REVIEWED 2026-11-30 v161 FRAME2: a constant made of constants; every value is a parameter
+    'COLLATE NOCASE';
+  INSERT_CONTAINER = 'INSERT INTO ' + CONTAINERS_SQL + ' ("FORM_NAME", "VIEW_NAME", "CONTAINER_NAME", "CONTAINER_KIND", ' +  // dl:ok sql-injection-concat@71c6 -- REVIEWED 2026-11-30 v161 FRAME2: a constant made of constants; every value is a parameter
+    '"CONTAINER_INDEX", "PARENT_NAME", "CAPTION", "WIDTH", "PROPERTIES") VALUES (:FORM, :VIEW, :NAME, :KIND, :IDX, :PARENT, ' +
+    ':CAP, :WIDTH, :PROPS)';
   DELETE_VIEW = 'DELETE FROM ' + GRID_COLUMNS_SQL + ' WHERE "FORM_NAME" = :FORM COLLATE NOCASE AND "VIEW_NAME" = :VIEW COLLATE NOCASE';  // dl:ok sql-injection-concat@a56a -- REVIEWED 2026-11-29 v160 FRAME: a constant made of constants; every value is a parameter
   INSERT_COLUMN = 'INSERT INTO ' + GRID_COLUMNS_SQL + ' ("FORM_NAME", "VIEW_NAME", "COLUMN_NAME", "TABLE_NAME", "FIELD_NAME", ' +  // dl:ok sql-injection-concat@9787 -- REVIEWED 2026-11-29 v160 FRAME: a constant made of constants; every value is a parameter
     '"COLUMN_INDEX", "PROPERTIES_CLASS_NAME", "PROPERTIES", "VIEW_CLASS", "CAPTION", "WIDTH", "EVENT_NAMES") VALUES (:FORM, ' +
@@ -373,7 +392,23 @@ begin
     Result := pValue;
 end;
 
-function ReadColumn(pQuery: TFDQuery): TFrGridColumnInfo;
+{ True on a schema-7 file: the placement cells exist. }
+function HasPlacement(pConn: TFDConnection): Boolean;
+begin
+  Result := RepoSchemaVersion(pConn) >= REPO_SCHEMA_VERSION_SLICE2;
+end;
+
+procedure RequireSlice2Schema(pConn: TFDConnection);
+var
+  VVersion: Integer;
+begin
+  VVersion := RepoSchemaVersion(pConn);
+  if VVersion < REPO_SCHEMA_VERSION_SLICE2 then
+    raise EFrGridModelError.CreateFmt('the repository is schema %d: bands and layout groups need schema %d; run repo migrate --apply',
+      [VVersion, REPO_SCHEMA_VERSION_SLICE2]);
+end;
+
+function ReadColumn(pQuery: TFDQuery; pPlacement: Boolean): TFrGridColumnInfo;
 begin
   Result := Default(TFrGridColumnInfo);
   Result.Column.FormName := pQuery.FieldByName('FORM_NAME').AsString;
@@ -393,25 +428,35 @@ begin
   Result.Events := DecodeColumnEvents(pQuery.FieldByName(REPO_COL_EVENT_NAMES).AsString);
   Result.UnboundKind := if pQuery.FieldByName('ENTRY_KIND').IsNull then fukNone
     else FrUnboundKindFromName(pQuery.FieldByName(REPO_COL_UNBOUND_KIND).AsString);
+  if pPlacement then
+  begin
+    Result.ContainerName := pQuery.FieldByName(REPO_COL_CONTAINER_NAME).AsString;
+    Result.RowIndex := pQuery.FieldByName(REPO_COL_ROW_INDEX).AsInteger;
+    Result.ColIndex := pQuery.FieldByName(REPO_COL_COL_INDEX).AsInteger;
+    Result.Layout := pQuery.FieldByName(REPO_COL_LAYOUT).AsString;
+  end;
 end;
 
 function LoadGridColumns(pConn: TFDConnection; const pFormName, pViewName: string): TArray<TFrGridColumnInfo>;
 var
   VQuery: TFDQuery;
+  VPlacement: Boolean;
 begin
   RequireGridSchema(pConn);
+  VPlacement := HasPlacement(pConn);
   Result := nil;
   VQuery := TFDQuery.Create(nil);
   try
     VQuery.Connection := pConn;
-    VQuery.SQL.Text := SELECT_COLUMNS + (if pViewName = '' then '' else WHERE_VIEW) + ORDER_COLUMNS;
+    VQuery.SQL.Text := SELECT_COLUMNS.Replace(' FROM ', (if VPlacement then SELECT_PLACEMENT else '') + ' FROM ', []) +
+      (if pViewName = '' then '' else WHERE_VIEW) + ORDER_COLUMNS;
     VQuery.ParamByName('FORM').AsString := pFormName;
     if pViewName <> '' then
       VQuery.ParamByName('VIEW').AsString := pViewName;
     VQuery.Open;
     while not VQuery.Eof do
     begin
-      Result := Result + [ReadColumn(VQuery)];
+      Result := Result + [ReadColumn(VQuery, VPlacement)];
       VQuery.Next;
     end;
   finally
@@ -435,13 +480,37 @@ begin
   end;
 end;
 
+{ A position inside a container; NULL for a column that sits in none. }
+function PositionOrNull(const pContainer: string; pValue: Integer): Variant;
+begin
+  if pContainer = '' then  // dl:ok ifthen-to-if-expression@3784 -- REVIEWED 2026-11-30 v161 FRAME2: a Variant ternary with Null does not compile (E2010 Variant vs Integer)
+    Result := Null
+  else
+    Result := pValue;
+end;
+
+{ Schema 7 placement of one saved column; ROW_INDEX / COL_INDEX only beside a container. }
+procedure WritePlacement(pConn: TFDConnection; const pFormName, pViewName: string; const pCol: TFrGridColumnInfo);
+begin
+  pConn.ExecSQL(UPDATE_PLACEMENT, [TextOrNull(pCol.ContainerName), PositionOrNull(pCol.ContainerName, pCol.RowIndex),
+    PositionOrNull(pCol.ContainerName, pCol.ColIndex), TextOrNull(pCol.Layout), pFormName, pViewName, pCol.Column.ColumnName],
+    [ftWideString, ftInteger, ftInteger, ftWideMemo, ftWideString, ftWideString, ftWideString]);
+end;
+
 procedure SaveGridView(pConn: TFDConnection; const pFormName, pViewName: string;
   const pColumns: TArray<TFrGridColumnInfo>);
 var
   VCol: TFrGridColumnInfo;
+  VPlacement: Boolean;
 begin
   RequireGridSchema(pConn);
   CheckViewColumns(pFormName, pViewName, pColumns);
+  VPlacement := HasPlacement(pConn);
+  if not VPlacement then
+    for VCol in pColumns do
+      if (VCol.ContainerName <> '') or (VCol.Layout <> '') then
+        raise EFrGridModelError.CreateFmt('column %s has a band / layout placement: it needs schema %d; run repo migrate ' +
+          '--apply', [VCol.Column.ColumnName, REPO_SCHEMA_VERSION_SLICE2]);
   pConn.ExecSQL(DELETE_VIEW, [pFormName, pViewName]);
   for VCol in pColumns do
     pConn.ExecSQL(INSERT_COLUMN, [pFormName, pViewName, VCol.Column.ColumnName, TextOrNull(VCol.Column.TableName),
@@ -449,6 +518,9 @@ begin
       TextOrNull(VCol.Column.Properties), FrViewClassName(VCol.ViewClass), TextOrNull(VCol.Caption), IntOrNull(VCol.Width),
       TextOrNull(EncodeColumnEvents(VCol.Events))], [ftWideString, ftWideString, ftWideString, ftWideString, ftWideString,
       ftInteger, ftWideString, ftWideMemo, ftWideString, ftWideString, ftInteger, ftWideMemo]);
+  if VPlacement then
+    for VCol in pColumns do
+      WritePlacement(pConn, pFormName, pViewName, VCol);
 end;
 
 function LoadUnboundEntries(pConn: TFDConnection; const pTableName: string): TArray<TFrUnboundEntry>;
@@ -515,15 +587,95 @@ begin
   Result := BAND_PREFIX + IntToStr(pBandIndex);
 end;
 
-function LoadGridContainers(pConn: TFDConnection; const pFormName, pViewName: string): TArray<TFrGridContainer>;
+function ContainerKindFromName(const pText, pName: string): TFrContainerKind;
+var
+  VKind: TFrContainerKind;
 begin
-  raise EFrGridModelError.CreateFmt(MSG_COMMIT2, ['LoadGridContainers']);
+  for VKind := Low(TFrContainerKind) to High(TFrContainerKind) do
+    if SameText(pText, CONTAINER_KIND_NAMES[VKind]) then
+      Exit(VKind);
+  raise EFrGridModelError.CreateFmt('unknown CONTAINER_KIND "%s" of %s', [pText, pName]);
+end;
+
+function ReadContainer(pQuery: TFDQuery): TFrGridContainer;
+begin
+  Result := Default(TFrGridContainer);
+  Result.FormName := pQuery.FieldByName('FORM_NAME').AsString;
+  Result.ViewName := pQuery.FieldByName('VIEW_NAME').AsString;
+  Result.Name := pQuery.FieldByName('CONTAINER_NAME').AsString;
+  Result.Kind := ContainerKindFromName(pQuery.FieldByName('CONTAINER_KIND').AsString, Result.Name);
+  Result.Index := pQuery.FieldByName('CONTAINER_INDEX').AsInteger;
+  Result.ParentName := pQuery.FieldByName('PARENT_NAME').AsString;
+  Result.Caption := pQuery.FieldByName(REPO_COL_CAPTION).AsString;
+  Result.Width := pQuery.FieldByName(REPO_COL_WIDTH).AsInteger;
+  Result.Properties := pQuery.FieldByName(REPO_COL_PROPERTIES).AsString;
+end;
+
+function LoadGridContainers(pConn: TFDConnection; const pFormName, pViewName: string): TArray<TFrGridContainer>;
+var
+  VQuery: TFDQuery;
+begin
+  RequireSlice2Schema(pConn);
+  Result := nil;
+  VQuery := TFDQuery.Create(nil);
+  try
+    VQuery.Connection := pConn;
+    VQuery.SQL.Text := SELECT_CONTAINERS;
+    VQuery.ParamByName('FORM').AsString := pFormName;
+    VQuery.ParamByName('VIEW').AsString := pViewName;
+    VQuery.Open;
+    while not VQuery.Eof do
+    begin
+      Result := Result + [ReadContainer(VQuery)];
+      VQuery.Next;
+    end;
+  finally
+    VQuery.Free;
+  end;
+end;
+
+function HasContainer(const pContainers: TArray<TFrGridContainer>; const pName: string): Boolean;
+var
+  VItem: TFrGridContainer;
+begin
+  for VItem in pContainers do
+    if SameText(VItem.Name, pName) then
+      Exit(True);
+  Result := False;
+end;
+
+procedure CheckViewContainers(const pFormName, pViewName: string; const pContainers: TArray<TFrGridContainer>);
+var
+  VI, VJ: Integer;
+begin
+  for VI := 0 to High(pContainers) do
+  begin
+    if not (SameText(pContainers[VI].FormName, pFormName) and SameText(pContainers[VI].ViewName, pViewName)) then
+      raise EFrGridModelError.CreateFmt('container %s.%s.%s is not a container of %s.%s', [pContainers[VI].FormName,
+        pContainers[VI].ViewName, pContainers[VI].Name, pFormName, pViewName]);
+    if pContainers[VI].Name = '' then
+      raise EFrGridModelError.CreateFmt('a container of %s.%s has no name', [pFormName, pViewName]);
+    for VJ := 0 to VI - 1 do
+      if SameText(pContainers[VI].Name, pContainers[VJ].Name) then
+        raise EFrGridModelError.CreateFmt('container %s twice in view %s.%s', [pContainers[VI].Name, pFormName, pViewName]);
+    if (pContainers[VI].ParentName <> '') and not HasContainer(pContainers, pContainers[VI].ParentName) then
+      raise EFrGridModelError.CreateFmt('container %s names the parent %s, which view %s.%s does not have',
+        [pContainers[VI].Name, pContainers[VI].ParentName, pFormName, pViewName]);
+  end;
 end;
 
 procedure SaveGridContainers(pConn: TFDConnection; const pFormName, pViewName: string;
   const pContainers: TArray<TFrGridContainer>);
+var
+  VItem: TFrGridContainer;
 begin
-  raise EFrGridModelError.CreateFmt(MSG_COMMIT2, ['SaveGridContainers']);
+  RequireSlice2Schema(pConn);
+  CheckViewContainers(pFormName, pViewName, pContainers);
+  pConn.ExecSQL(DELETE_CONTAINERS, [pFormName, pViewName]);
+  for VItem in pContainers do
+    pConn.ExecSQL(INSERT_CONTAINER, [pFormName, pViewName, VItem.Name, CONTAINER_KIND_NAMES[VItem.Kind], VItem.Index,
+      TextOrNull(VItem.ParentName), TextOrNull(VItem.Caption), IntOrNull(VItem.Width), TextOrNull(VItem.Properties)],
+      [ftWideString, ftWideString, ftWideString, ftWideString, ftInteger, ftWideString, ftWideString, ftInteger, ftWideMemo]);
 end;
 
 end.
