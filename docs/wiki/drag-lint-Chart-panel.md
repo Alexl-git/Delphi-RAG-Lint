@@ -1,0 +1,52 @@
+# drag-lint Chart panel
+
+Since 1.60, a chart you ask for from drag-lint > Reports opens inside RAD Studio, in a dockable window called
+**drag-lint Chart**, instead of in the browser. The window hosts `drag-lint-view.exe`, a small 64-bit program
+that shows the chart with Microsoft Edge WebView2. It runs as a separate process and docks into the IDE window.
+The chart page is the same `index.html` that `drag-lint ask` writes, so everything the page can do in the
+browser it can also do here.
+
+## Reaching it in the IDE
+drag-lint > Reports, then pick any question. When the answer is ready, the drag-lint Chart window opens (or comes
+to the front) with the chart as a new tab. You can dock it like any other IDE tool window, beside Structure or
+under the editor. The window appears when the first chart arrives.
+
+## What you can do in it
+* **Click a row** (a routine, a field, a unit): the editor opens that file at that line. The click uses the same
+  path as the draglint:// links, the plugin's own open-source pipe, so there is nothing to register.
+* **Recentre** on a node: the same question is asked again with that symbol as the target. The new chart replaces
+  the one in the current tab, and **back** returns to the chart before.
+* **Back / forward**: the page's own buttons walk the history of the window.
+* **Tabs**: every chart you ask from the menu is a new tab in the strip at the top of the page. Click a tab to
+  switch to it, or click its x to close it. All tabs live in ONE viewer process; up to 20 are kept, and the oldest
+  inactive tab goes first.
+* **Resize**: the chart follows the window size.
+
+## What it needs
+* `drag-lint-view.exe` and `WebView2Loader.dll` beside the plugin BPL or beside `drag-lint.exe` (the installer
+  and `build\stage-engine.ps1` put both beside the engine).
+* The Microsoft Edge WebView2 Runtime (it ships with current Windows 10 / 11).
+* A fresh project index, and Graphviz for the pictures, as for every chart (see
+  [Charts and the IDE](Charts-and-the-IDE)).
+
+## When it falls back to the browser
+* No `drag-lint-view.exe` found: the Reports menu asks with `--open`, and the chart opens in your browser as it
+  did before 1.60.
+* The WebView2 Runtime or the loader DLL is missing (the viewer exits with code 3): the window says what to
+  install, and the chart opens in the browser.
+* The viewer does not dock within 15 seconds, or refuses its command line: the window says so, and the chart
+  opens in the browser.
+
+## Closing the IDE
+The viewer ends with the window. It is also started inside the plugin's kill-on-close job and watches the IDE
+process, so a crashed or killed IDE leaves no `drag-lint-view.exe` behind.
+
+## Running it from the CLI
+There is no CLI verb for the panel. `drag-lint ask <question> --target <T> --project <P.dproj> --open` opens the
+same chart in the browser. The viewer itself is
+`drag-lint-view.exe --parent-hwnd <HWND> --parent-pid <PID> --bundle <dir>`; it is started by the plugin and is
+not meant to be run by hand.
+
+## Related
+* [Charts and the IDE](Charts-and-the-IDE): asking chart questions and reading the answers.
+* [drag-lint Graph (dockable)](drag-lint-Graph-dockable): the older Skia graph viewer, unchanged.

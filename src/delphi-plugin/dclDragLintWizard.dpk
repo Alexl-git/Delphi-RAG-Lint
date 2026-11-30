@@ -112,6 +112,7 @@ contains
   DragLint.Plugin.StatusBar in 'DragLint.Plugin.StatusBar.pas',
   DragLint.Plugin.QueueText in 'DragLint.Plugin.QueueText.pas',
   DragLint.Plugin.GraphWindow in 'DragLint.Plugin.GraphWindow.pas',
+  DragLint.Plugin.ChartHost in 'DragLint.Plugin.ChartHost.pas',
   DragLint.Plugin.ChartFrame in 'DragLint.Plugin.ChartFrame.pas',
   DragLint.Plugin.SearchParse in 'DragLint.Plugin.SearchParse.pas',
   DragLint.Plugin.SearchForm in 'DragLint.Plugin.SearchForm.pas',

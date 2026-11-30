@@ -1,0 +1,37 @@
+{
+  "id": "drag-lint-chart-panel",
+  "title": "drag-lint Chart panel",
+  "group": "diagrams-charts",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "1.59.0-alpha",
+  "summary": "Report charts open in a dockable drag-lint Chart window inside the IDE (drag-lint-view.exe, WebView2): tabs, click to the line, recentre, back / forward",
+  "intro": "Read this when you ask a question from drag-lint > Reports and want the chart inside RAD Studio instead of the browser. With drag-lint-view.exe and WebView2Loader.dll installed beside the engine (the installer ships both) every chart opens as a tab of the dockable drag-lint Chart window; a row click opens its line in the editor, a node's recentre asks the same question on that symbol, the page's back / forward buttons walk the history. Needs the Microsoft Edge WebView2 Runtime; without it (or without the host exe) the chart opens in the browser as before.",
+  "wikiPage": "drag-lint-Chart-panel",
+  "surfaces": [
+    {
+      "type": "ide-menu",
+      "path": "drag-lint > Reports",
+      "steps": ["Put the caret on a routine, field, type or unit", "drag-lint > Reports, then pick a question", "The chart opens as a tab of the dockable drag-lint Chart window; click a row to open its line, recentre on a node, use back / forward, click a tab to switch"]
+    }
+  ],
+  "audience": "human",
+  "requires": ["index", "graphviz"],
+  "related": ["charts-and-the-ide", "drag-lint-graph-dockable"],
+  "questions": [
+    {
+      "ask": "How do I see a report chart inside RAD Studio instead of the browser?",
+      "command": "drag-lint > Reports"
+    },
+    {
+      "ask": "Why did my chart open in the browser instead of the drag-lint Chart window (the window names the cause)?",
+      "command": "drag-lint > Reports"
+    }
+  ],
+  "verified": {
+    "date": "2026-11-29",
+    "by": "ENGINE",
+    "build": "1.59.0-alpha",
+    "surfaceHash": "1335e67f73dd6e762a557b100b7399524018591d7cd9a02864833d13d0dd9806"
+  }
+}
