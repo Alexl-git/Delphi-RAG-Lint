@@ -38,4 +38,11 @@ const props = pkg.contributes.configuration.properties;
 assert.deepStrictEqual(props['dragLint.engineStaleAction'].enum, ['notify', 'auto']);
 assert.strictEqual(props['dragLint.engineStaleAction'].default, 'notify');
 assert.strictEqual(props['dragLint.engineUpdateIdleMinutes'].default, 5);
-console.log('engineautoupdate.test.js: all assertions passed');
+// v160 LSPVSC (RC2 nit): the "already notified" stamp is only advanced by a swap that worked,
+// so a failed automatic swap is retried on the next tick instead of waiting for the next build.
+assert.strictEqual(lib.nextNotified('old', 'new', true), 'new');
+assert.strictEqual(lib.nextNotified('old', 'new', false), 'old');
+assert.strictEqual(lib.nextNotified('', 'new', undefined), '');
+assert.ok(/staleLastNotified = engineautoupdate\.nextNotified\(/.test(ext), 'extension.js advances the stamp only via nextNotified');
+assert.ok(!/engineStaleAction=auto[\s\S]{0,400}staleLastNotified = now;\s*\n\s*log\(/.test(ext), 'auto path no longer sets the stamp before the swap');
+assert.strictEqual(pkg.version, '1.6.15');console.log('engineautoupdate.test.js: all assertions passed');

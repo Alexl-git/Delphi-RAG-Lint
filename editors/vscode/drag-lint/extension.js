@@ -392,6 +392,7 @@ async function updateEngineNowImpl() {
   }
   log('manual update: exe=' + res.exe + ' refreshed=' + res.refreshed + ' ' + res.reason);
   await restartServer();
+  return !!res.exe;
 }
 
 // One Output channel for every client this window ever builds (the wrapper's dispose is a no-op).
@@ -885,9 +886,11 @@ function startStaleNotice(context) {
         mode: 'auto', dirtyPascal: dirtyPascal, idleMs: Date.now() - lastActivityMs,
         idleMinutes: cfg().get('engineUpdateIdleMinutes'), holdSeconds: readHold()
       })) return;
-      staleLastNotified = now;
       log('engineStaleAction=auto: newer deployed engine, window idle and clean -- updating the engine copy');
-      commands.executeCommand('dragLint.updateEngine');
+      // v160 RC2 nit: stamp only after a swap that worked; a failed one is retried next tick.
+      Promise.resolve(commands.executeCommand('dragLint.updateEngine')).then((ok) => {
+        staleLastNotified = engineautoupdate.nextNotified(staleLastNotified, now, ok);
+      });
       return;
     }
     staleLastNotified = now;
