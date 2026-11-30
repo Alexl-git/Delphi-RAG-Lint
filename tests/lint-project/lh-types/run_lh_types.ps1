@@ -16,6 +16,7 @@ $ErrorActionPreference = "Stop"
 $repo = (Resolve-Path (Join-Path $PSScriptRoot "..\..\..")).Path
 Set-Location $repo
 $exePath = (Resolve-Path $Exe).Path
+. "$PSScriptRoot\..\..\DlSqlite.ps1"; Import-DlSqlite -Dll (Join-Path (Split-Path -Parent $exePath) 'sqlite3.dll')
 $scratch = Join-Path C:\TEMP "draglint_lh_$PID"
 $script:fail = $false
 function Check([string]$Name, [bool]$Ok, [string]$Detail = '') {
@@ -49,9 +50,7 @@ try {
   & { $ErrorActionPreference = 'Continue'; & $exePath index $src --db $db 2>&1 | ForEach-Object { "$_" } } | Out-Null
   $old = Join-Path $scratch 'old.sqlite'
   Copy-Item $db $old
-  $py = Join-Path $scratch 'drop.py'
-  [IO.File]::WriteAllText($py, "import sqlite3, sys`nc = sqlite3.connect(sys.argv[1])`nc.execute('DROP TABLE ref_types')`nc.commit()`nc.close()`n")
-  python $py $old
+  [void][DlSqlite]::Exec($old, 'DROP TABLE ref_types')
   $gone = @(& { $ErrorActionPreference = 'Continue'; & $exePath sql --db $old --query "SELECT name FROM sqlite_master WHERE name = 'ref_types'" 2>&1 | ForEach-Object { "$_" } }) -join ' '
   Check 'the control DB really has no ref_types' ($gone -match '\b0 row') $gone
 

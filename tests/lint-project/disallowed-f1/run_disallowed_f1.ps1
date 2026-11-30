@@ -17,6 +17,7 @@ $ErrorActionPreference = "Stop"
 $repo = (Resolve-Path (Join-Path $PSScriptRoot "..\..\..")).Path
 Set-Location $repo
 $exePath = (Resolve-Path $Exe).Path
+. "$PSScriptRoot\..\..\DlSqlite.ps1"; Import-DlSqlite -Dll (Join-Path (Split-Path -Parent $exePath) 'sqlite3.dll')
 $scratch = Join-Path C:\TEMP "draglint_disallowedf1_$PID"
 $script:fail = $false
 function Check([string]$Name, [bool]$Ok, [string]$Detail = '') {
@@ -55,11 +56,10 @@ try {
   $want = @($bare + $recv | Sort-Object)
   Check 'with the index: exactly the TRIGGER lines fire (Obj.Sleep and Mine.LoadFromFile silent)' (($with -join ',') -eq ($want -join ',')) "got [$($with -join ',')] want [$($want -join ',')]"
 
-  $py = Join-Path $scratch 'edit.py'
-  [IO.File]::WriteAllText($py, "import sqlite3, sys`nc = sqlite3.connect(sys.argv[1])`nfor s in sys.argv[2:]:`n    c.execute(s)`nc.commit()`nc.close()`n")
+
   $noTypes = Join-Path $scratch 'notypes.sqlite'
   Copy-Item $db $noTypes
-  python $py $noTypes 'DROP TABLE ref_types'
+  [void][DlSqlite]::Exec($noTypes, 'DROP TABLE ref_types')
   $gone = @(& { $ErrorActionPreference = 'Continue'; & $exePath sql --db $noTypes --query "SELECT name FROM sqlite_master WHERE name = 'ref_types'" 2>&1 | ForEach-Object { "$_" } }) -join ' '
   Check 'the control DB really has no ref_types' ($gone -match '\b0 row') $gone
   $r1 = @(Lines (Parse-Findings (& { $ErrorActionPreference = 'Continue'; & $exePath lint $file --db $noTypes --config $cfg --json 2>$null })))
@@ -67,7 +67,7 @@ try {
   Check 'no ref_types (index older than 1.44): the binding still silences Obj.Sleep, RECV is not added' (($r1 -join ',') -eq ($w1 -join ',')) "got [$($r1 -join ',')] want [$($w1 -join ',')]"
   $old = Join-Path $scratch 'old.sqlite'
   Copy-Item $db $old
-  python $py $old 'DROP TABLE ref_types' 'UPDATE refs SET symbol_id = NULL'
+  [void][DlSqlite]::Exec($old, 'DROP TABLE ref_types; UPDATE refs SET symbol_id = NULL')
   $without = @(Lines (Parse-Findings (& { $ErrorActionPreference = 'Continue'; & $exePath lint $file --db $old --config $cfg --json 2>$null })))
   $today = @($bare + $owner | Sort-Object)
   Check 'no ref_types and no bound refs: textual answer as today' (($without -join ',') -eq ($today -join ',')) "got [$($without -join ',')] want [$($today -join ',')]"

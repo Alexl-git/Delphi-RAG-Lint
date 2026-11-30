@@ -19,6 +19,7 @@ $ErrorActionPreference = "Stop"
 $repo = (Resolve-Path (Join-Path $PSScriptRoot "..\..\..")).Path
 Set-Location $repo
 $exePath = (Resolve-Path $Exe).Path
+. "$PSScriptRoot\..\..\DlSqlite.ps1"; Import-DlSqlite -Dll (Join-Path (Split-Path -Parent $exePath) 'sqlite3.dll')
 $scratch = Join-Path C:\TEMP "draglint_astf1_$PID"
 $script:fail = $false
 $Rules = [ordered]@{
@@ -50,10 +51,8 @@ try {
   & { $ErrorActionPreference = 'Continue'; & $exePath index $src --db $db 2>&1 | ForEach-Object { "$_" } } | Out-Null
   $old = Join-Path $scratch 'old.sqlite'
   Copy-Item $db $old
-  $py = Join-Path $scratch 'strip.py'
   $stmt = 'DR' + 'OP TABLE ref_types'
-  [IO.File]::WriteAllText($py, "import sqlite3, sys`nc = sqlite3.connect(sys.argv[1])`nc.execute('$stmt')`nc.commit()`nc.close()`n")
-  python $py $old
+  [void][DlSqlite]::Exec($old, $stmt)
   $gone = @(& { $ErrorActionPreference = 'Continue'; & $exePath sql --db $old --query "SELECT name FROM sqlite_master WHERE name = 'ref_types'" 2>&1 | ForEach-Object { "$_" } }) -join ' '
   Check 'the control DB really has no ref_types' ($gone -match '\b0 row') $gone
   $have = @(& { $ErrorActionPreference = 'Continue'; & $exePath sql --db $db --query "SELECT name FROM sqlite_master WHERE name = 'ref_types'" 2>&1 | ForEach-Object { "$_" } }) -join ' '
@@ -110,9 +109,7 @@ try {
   Check 'mutable-global-variable has a trigger and a control in the fixture' (($gTrig.Count -gt 0) -and ($gCtl.Count -gt 0))
   $noSec = Join-Path $scratch 'nosec.sqlite'
   Copy-Item $db $noSec
-  $py2 = Join-Path $scratch 'nosec.py'
-  [IO.File]::WriteAllText($py2, "import sqlite3, sys`nc = sqlite3.connect(sys.argv[1])`nc.execute('UPDATE refs SET enclosing_symbol_id = NULL')`nc.commit()`nc.close()`n")
-  python $py2 $noSec
+  [void][DlSqlite]::Exec($noSec, 'UPDATE refs SET enclosing_symbol_id = NULL')
   $nsF = Parse-Findings (& { $ErrorActionPreference = 'Continue'; & $exePath lint-all --db $noSec --format json @ruleArgs 2>$null })
   Check 'mutable-global-variable with no section attribution (enclosing_symbol_id NULL): today, the CONTROL line is reported too' ((@(GlobLines $nsF) -join ',') -eq ($gAll -join ',')) "got [$(@(GlobLines $nsF) -join ',')]"} finally {
   if (Test-Path $scratch) { [System.IO.Directory]::Delete($scratch, $true) }
