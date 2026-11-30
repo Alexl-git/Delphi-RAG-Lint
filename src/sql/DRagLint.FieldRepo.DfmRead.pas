@@ -578,7 +578,8 @@ begin
     end);
 end;
 
-function ReadField(const pRows: TDfmRows; pObject: Integer): TDfmrField;begin
+function ReadField(const pRows: TDfmRows; pObject: Integer): TDfmrField;
+begin
   Result := Default(TDfmrField);
   Result.CompName := pRows.Objects[pObject].Name;
   Result.FieldClass := pRows.Objects[pObject].ClassName;

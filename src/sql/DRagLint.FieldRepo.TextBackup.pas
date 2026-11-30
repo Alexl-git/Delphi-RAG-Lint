@@ -111,7 +111,7 @@ procedure BackupRepository(pConnection: TFDConnection; const pFileName: string);
 
 /// <summary>Parses and validates the lines, then replaces every row of the repository in
 /// one transaction. A column omitted in the text is inserted as NULL, never as its default. An older backup restored
-/// into a repository of a newer schema gets the data steps of `repo migrate`; a column its schema lacks (schema 5: NOTES, DERIVED_KIND, PROPERTIES_CLASS_NAME, PROPERTIES) is NULL in every restored row.</summary>
+/// into a repository of a newer schema gets the data steps of `repo migrate`; a column its schema lacks is NULL in every restored row (added in schema 5: NOTES, DERIVED_KIND, PROPERTIES_CLASS_NAME, PROPERTIES; in schema 6: UNBOUND_KIND, VIEW_CLASS, CAPTION, WIDTH, EVENT_NAMES; in schema 7: LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS, CONTAINER_NAME, ROW_INDEX, COL_INDEX, LAYOUT), and DL_GRID_CONTAINERS (schema 7) restores empty.</summary>
 /// <param name="pConnection">Open read-write repository connection.</param>
 /// <param name="pLines">Backup text lines without terminators.</param>
 /// <param name="pReplace">Must be True when the repository already holds rows.</param>
