@@ -37,7 +37,9 @@
         {
           "name": "--json"
         }
-      ]
+      ],
+      "helpOrder": 158,
+      "help": ["  drag-lint repo gen-wiki (--repo <file> | --project <file>) --output <dir> [--per-field] [--table <T,...>] [--db <project db>] [--dry-run] [--json]", "       see wiki page: repo-gen-wiki", "  drag-lint rules disable|enable --rule <id> --scope line|unit|project [--in <F> --line <N>] --reason \"<text>\" [--project <.dproj>] [--config <drag-lint-lint.json>] [--json|--format json]   (line = a dl:ok marker on the line; unit / project = rule_overrides in the project lint config, with reason and date; enable undoes one disable)", "       see wiki page: v152-disable-rule"]
     }
   ],
   "audience": "both",

@@ -126,6 +126,11 @@ if defined NOSTAGE (
   echo OK: -NoStage: built src\cli\Win64\Debug\drag-lint.exe, third_party\dll-win64 untouched
   exit /b 0
 )
+REM v160 VIEWHOST: build the chart viewer host first; stage-engine.ps1 copies drag-lint-view.exe + WebView2Loader.dll
+REM beside the engine (Update-ToolExes) and Build-Installer requires them.
+call "%HERE%build_view_host.bat"
+if errorlevel 1 exit /b 1
+
 REM STAGE THE ENGINE. The plain copy stays FIRST and is the ordinary path: when
 REM nothing holds the target this is one copy and no PowerShell is launched.
 REM

@@ -5,7 +5,7 @@
   "owner": "ENGINE",
   "status": "shipped",
   "since": "1.54.0-alpha",
-  "summary": "Reads the datasets and grids of the form in the editor into the field repository, or writes persistent fields and grid columns from it into the form; every change is checked before it is written",
+  "summary": "Reads the datasets and grids of the form in the editor into the field repository, or writes persistent fields and grid columns back; checked first",
   "intro": "Read this when the fields of the form you have open should go to the field repository, or should come from it. Each command is a dry run first; a list shows every change old and new, blocked changes cannot be checked, and only the checked changes are written.",
   "wikiPage": "field-repository-forms",
   "surfaces": [
