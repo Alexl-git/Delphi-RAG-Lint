@@ -4,7 +4,8 @@
   Cases (each a pair of units declaring the same names):
     TLeafDiff / THoldDiff   leaf differs (1..2 vs 1..9); the hold text is equal  -> hold says DECLARATIONS DIFFER
     TLeafSame / THoldSame   leaf identical in both units                          -> hold says identical, not NOT compared
-    THoldGone               names a type declared nowhere                         -> still NOT compared (positive control)
+    THoldGone               names a type no project unit declares                 -> identical (v161 NITS: a library name)
+    TRecHold                names a project record (no signature)                 -> still NOT compared (positive control)
     TPlain                  builtin element type, same text                       -> identical (positive control: a real duplicate fires)
   Usage: pwsh -File tests\autotest\run_v156_RF1.ps1 [-Exe <engine>]
 #>
@@ -37,6 +38,8 @@ type
   THoldSame = array [1..3] of TLeafSame;
   THoldGone = array [1..3] of TNowhereDeclared;
   TPlain    = array [1..3] of Integer;
+  TRecLeaf  = record X: Integer; end;
+  TRecHold  = array [1..3] of TRecLeaf;
 implementation
 end.
 '@
@@ -50,6 +53,8 @@ type
   THoldSame = array [1..3] of TLeafSame;
   THoldGone = array [1..3] of TNowhereDeclared;
   TPlain    = array [1..3] of Integer;
+  TRecLeaf  = record X: Integer; end;
+  TRecHold  = array [1..3] of TRecLeaf;
 implementation
 end.
 '@
@@ -60,10 +65,14 @@ $raw = & { $ErrorActionPreference = 'Continue'; & $Exe lint-all --db $db --json 
 $txt = ($raw -join "`n"); $b = $txt.IndexOf('[')
 $all = if ($b -ge 0) { @($txt.Substring($b) | ConvertFrom-Json | ForEach-Object { $_ }) } else { @() }
 function Msg([string]$n) { (@($all | Where-Object { $_.rule -eq 'duplicate-global-decl' -and $_.message -match ('^' + [regex]::Escape($n) + '\b') } | ForEach-Object { $_.message }) -join ' | ') }
-$m = @{}; foreach ($n in 'TLeafDiff','THoldDiff','TLeafSame','THoldSame','THoldGone','TPlain') { $m[$n] = Msg $n }
+$m = @{}; foreach ($n in 'TLeafDiff','THoldDiff','TLeafSame','THoldSame','THoldGone','TPlain','TRecHold') { $m[$n] = Msg $n }
 Check 'POSITIVE: TPlain (a real duplicate) still fires and says identical' (($m.TPlain -match 'identical,') -and ($m.TPlain -cnotmatch 'NOT compared')) $m.TPlain
 Check 'TLeafDiff itself says DECLARATIONS DIFFER' ($m.TLeafDiff -cmatch 'DECLARATIONS DIFFER') $m.TLeafDiff
 Check 'THoldDiff (equal text, named leaf differs) still fires and says DECLARATIONS DIFFER' (($m.THoldDiff -ne '') -and ($m.THoldDiff -cmatch 'DECLARATIONS DIFFER') -and ($m.THoldDiff -match 'TLeafDiff')) $m.THoldDiff
 Check 'THoldSame (named leaf identical) fires and says identical, not NOT compared' (($m.THoldSame -match 'identical,') -and ($m.THoldSame -cnotmatch 'NOT compared') -and ($m.THoldSame -cnotmatch 'DIFFER')) $m.THoldSame
-Check 'THoldGone (named type declared nowhere) stays NOT compared' (($m.THoldGone -cmatch 'NOT compared') -and ($m.THoldGone -notmatch 'identical,') -and ($m.THoldGone -cnotmatch 'DIFFER')) $m.THoldGone
+# v161 NITS (f3d839249, ProjectRules ResolveReferenced): a name NO project site declares is a library name and resolves
+# alike in every unit, so it no longer makes the hold "NOT compared" -- THoldGone now reads identical.
+Check 'THoldGone (named type no project unit declares) is identical since v161 NITS' (($m.THoldGone -match 'identical,') -and ($m.THoldGone -cnotmatch 'NOT compared') -and ($m.THoldGone -cnotmatch 'DIFFER')) $m.THoldGone
+# Positive control for the NOT compared path that remains: a named PROJECT record carries no signature.
+Check 'TRecHold (names a project record, no signature) stays NOT compared' (($m.TRecHold -cmatch 'NOT compared') -and ($m.TRecHold -notmatch 'identical,') -and ($m.TRecHold -cnotmatch 'DIFFER')) $m.TRecHold
 if ($script:Failed) { Write-Host 'FAIL' -ForegroundColor Red; exit 1 } else { Write-Host 'PASS' -ForegroundColor Green; exit 0 }

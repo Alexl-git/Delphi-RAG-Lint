@@ -285,6 +285,9 @@ Write-Host ''
 Write-Host 'Variables of a known built-in type' -ForegroundColor Cyan
 CertainTo 'DriveStrVar'   'Put' 'A: string'           'Put(string) for a string variable'
 CertainTo 'DriveFloatVar' 'Put' 'A: Double'           'Put(Double) for a Double variable'
+# v161 G79 (9e8a690fd): an argument whose declared type is EXACTLY one overload's built-in parameter type
+# binds that overload, as dcc does (exact match beats the Integer -> Double widening). Before G79 this stayed ambiguous.
+CertainTo 'DriveIntVar'   'Put' 'A: Integer\)'        'Put(Integer) for an Integer variable (exact type, v161 G79)'
 
 Write-Host ''
 Write-Host 'The ORM3 LogMessage shape (interface receiver)' -ForegroundColor Cyan
@@ -297,7 +300,6 @@ Write-Host 'Controls -- what the shape must NOT decide' -ForegroundColor Cyan
 $i = StaysAmbiguous 'DriveInt' 'Put' 'an integer literal fits Integer AND Double'
 Check 'DriveInt still targets a numeric overload' ($null -ne $i -and $i.sig -match 'Integer\)|Double\)' -and $i.sig -notmatch 'array') "sig=$(ParamOf $i)"
 [void](StaysAmbiguous 'DriveHex'        'Put' '$FF fits Integer AND Double')
-[void](StaysAmbiguous 'DriveIntVar'     'Put' 'an Integer variable fits Integer AND Double')
 [void](StaysAmbiguous 'DriveUnknown'    'Put' 'Ord(N) is an expression of unknown shape')
 [void](StaysAmbiguous 'DriveNamedStr'   'Tag' 'a string literal may suit TMyInt as far as the resolver knows')
 [void](StaysAmbiguous 'DriveLogUnknown' 'Log' 'GetLevel + 1 is an expression of unknown shape')
