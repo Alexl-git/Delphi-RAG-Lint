@@ -1,0 +1,294 @@
+unit DRagLint.ViewHost.Form;
+
+{ drag-lint 1.60 -- the viewer host window: one TEdgeBrowser, docked into the parent window given on the
+  command line, filling its client rect and following its size, watching the parent process, and relaying
+  the page bridge (DRagLint.ViewHost.Bridge) to the parent. Built in code (CreateNew): no .dfm.
+  Host rules of spec 3.3 (docs\superpowers\specs\2026-11-28-g77-g78-shared-chart-viewer-design.md) apply:
+  no ExecuteScript callback overload, every reaction to a WebView2 event deferred with TThread.ForceQueue,
+  a cancelled navigation's NavigationCompleted ignored, UserDataFolder under %LOCALAPPDATA%\drag-lint\. }
+
+interface
+
+uses
+  Winapi.Windows, Winapi.Messages, System.Classes, Vcl.Forms, Vcl.ExtCtrls, Vcl.Edge, Winapi.WebView2,
+  DRagLint.ViewHost.Args; // dl:unit DRagLint.ViewHost.Args accepted
+
+type
+  /// <summary>The drag-lint-view.exe window.</summary>
+  /// <remarks>One per process; created and freed by RunViewHost on the main thread. Ends the message loop
+  /// (Application.Terminate) when the parent process or window is gone, on a close command, when the
+  /// WebView cannot be created, or when the user closes the top-level (debug) window.</remarks>
+  TViewHostForm = class(TForm) // dl:ok high-response@b631 -- REVIEWED 2026-11-29 v160 VIEWHOST: the RFC is the TForm + TEdgeBrowser surface the host must call; the pure parts already live in Args / Bridge
+  strict private
+    FArgs: TViewHostArgs;
+    FParent: HWND;
+    FParentProcess: THandle;
+    FWeb: TEdgeBrowser;
+    FWatch: TTimer;
+    FWinEventHook: THandle;
+    FHostExitCode: Integer;
+    procedure Quit(pCode: Integer);
+    procedure FitToParent;
+    procedure SendToParent(const pJson: string);
+    procedure HandleCommand(const pJson: string);
+    procedure WatchTick(Sender: TObject);
+    procedure WebCreated(Sender: TCustomEdgeBrowser; AResult: HResult);
+    procedure WebNavStart(Sender: TCustomEdgeBrowser; pArgs: TNavigationStartingEventArgs);
+    procedure WebNavDone(Sender: TCustomEdgeBrowser; pIsSuccess: Boolean;
+      pWebErrorStatus: COREWEBVIEW2_WEB_ERROR_STATUS);
+    procedure WebMessage(Sender: TCustomEdgeBrowser; pArgs: TWebMessageReceivedEventArgs);
+    procedure FormClosed(Sender: TObject; var pAction: TCloseAction);
+    procedure WMCopyData(var pMsg: TWMCopyData); message WM_COPYDATA;
+  public
+    /// <summary>Creates the window, docks it into pArgs.ParentHwnd (or shows it top-level when that is 0),
+    /// starts the parent watch and starts creating the WebView, which then opens pArgs.BundleFile.</summary>
+    /// <param name="pArgs">A command line ParseViewHostArgs accepted.</param>
+    constructor CreateHost(const pArgs: TViewHostArgs);
+    /// <summary>Stops the watch, unhooks and closes the parent process handle.</summary>
+    destructor Destroy; override;
+    /// <summary>Called by the out-of-context WinEvent hook when the parent window moved or was resized.</summary>
+    /// <param name="pHwnd">The window that changed.</param>
+    procedure ParentLocationChanged(pHwnd: HWND);
+    /// <summary>The process exit code once the message loop ended: VIEW_EXIT_OK, or VIEW_EXIT_NO_RUNTIME when
+    /// the WebView could not be created.</summary>
+    property HostExitCode: Integer read FHostExitCode;
+  end;
+
+implementation
+
+uses
+  Winapi.ActiveX, System.SysUtils, System.JSON, Vcl.Controls, DRagLint.ViewHost.Bridge;
+
+const
+  WATCH_INTERVAL_MS = 1000;
+  TOP_LEVEL_LEFT = 60;
+  TOP_LEVEL_TOP = 60;
+  TOP_LEVEL_WIDTH = 1200;
+  TOP_LEVEL_HEIGHT = 850;
+  USER_DATA_SUBDIR = 'drag-lint\view-host.WebView2';
+  DRAGLINT_SCHEME = 'draglint:';
+  TOP_LEVEL_CAPTION = 'drag-lint view';
+
+var
+  GHost: TViewHostForm = nil;
+
+{ every reaction to a WebView2 event or a sent message runs after it (spec 3.3 rule 1) }
+procedure Later(const pProc: TThreadProcedure);
+begin
+  TThread.ForceQueue(nil, pProc);
+end;
+
+procedure ParentWinEvent(pHook: THandle; pEvent: DWORD; pHwnd: HWND; pObject, pChild: Longint;
+  pThread, pTime: DWORD); stdcall;
+begin
+  if (GHost <> nil) and (pObject = OBJID_WINDOW) then
+    GHost.ParentLocationChanged(pHwnd);
+end;
+
+constructor TViewHostForm.CreateHost(const pArgs: TViewHostArgs);
+var
+  ParentTid, ParentPid: DWORD;
+begin
+  CreateNew(nil);
+  FArgs := pArgs;
+  FParent := HWND(pArgs.ParentHwnd);
+  FHostExitCode := VIEW_EXIT_OK;
+  if pArgs.ParentPid <> 0 then
+    FParentProcess := OpenProcess(SYNCHRONIZE, False, pArgs.ParentPid);
+  FWeb := TEdgeBrowser.Create(Self);
+  FWeb.Parent := Self;
+  FWeb.Align := alClient;
+  FWeb.UserDataFolder := IncludeTrailingPathDelimiter(GetEnvironmentVariable('LOCALAPPDATA')) + USER_DATA_SUBDIR;
+  FWeb.OnCreateWebViewCompleted := WebCreated;
+  FWeb.OnNavigationStarting := WebNavStart;
+  FWeb.OnNavigationCompleted := WebNavDone;
+  FWeb.OnWebMessageReceived := WebMessage;
+  OnClose := FormClosed;
+  if FParent <> 0 then
+  begin
+    BorderStyle := bsNone;
+    ParentWindow := FParent;
+    FitToParent;
+    ParentTid := GetWindowThreadProcessId(FParent, @ParentPid);
+    GHost := Self;
+    FWinEventHook := SetWinEventHook(EVENT_OBJECT_LOCATIONCHANGE, EVENT_OBJECT_LOCATIONCHANGE, 0,
+      @ParentWinEvent, ParentPid, ParentTid, WINEVENT_OUTOFCONTEXT);
+  end
+  else
+  begin
+    Caption := TOP_LEVEL_CAPTION;
+    SetBounds(TOP_LEVEL_LEFT, TOP_LEVEL_TOP, TOP_LEVEL_WIDTH, TOP_LEVEL_HEIGHT);
+  end;
+  FWatch := TTimer.Create(Self);
+  FWatch.Interval := WATCH_INTERVAL_MS;
+  FWatch.OnTimer := WatchTick;
+  FWatch.Enabled := True;
+  Visible := True;
+  SendToParent(HostEventJson('attached', ['hwnd', UIntToStr(NativeUInt(Handle)),
+    'pid', UIntToStr(GetCurrentProcessId)]));
+  FWeb.CreateWebView;
+end;
+
+destructor TViewHostForm.Destroy;
+begin
+  GHost := nil;
+  if FWinEventHook <> 0 then
+    UnhookWinEvent(FWinEventHook);
+  if FParentProcess <> 0 then
+    CloseHandle(FParentProcess);
+  inherited Destroy;
+end;
+
+procedure TViewHostForm.Quit(pCode: Integer);
+begin
+  if Application.Terminated then
+    Exit;
+  FHostExitCode := pCode;
+  FWatch.Enabled := False;
+  Application.Terminate; // dl:ok application-terminate-in-library@939f -- REVIEWED 2026-11-29 v160 VIEWHOST: this form is the only window of drag-lint-view.exe; ending the loop IS the contract (parent gone / close)
+end;
+
+procedure TViewHostForm.FitToParent;
+var
+  R: TRect;
+begin
+  if (FParent = 0) or not IsWindow(FParent) or not Winapi.Windows.GetClientRect(FParent, R) then
+    Exit;
+  if (Left <> 0) or (Top <> 0) or (Width <> R.Right) or (Height <> R.Bottom) then
+    SetBounds(0, 0, R.Right, R.Bottom);
+end;
+
+procedure TViewHostForm.ParentLocationChanged(pHwnd: HWND);
+begin
+  if pHwnd = FParent then
+    FitToParent;
+end;
+
+procedure TViewHostForm.SendToParent(const pJson: string);
+begin
+  if FParent <> 0 then
+    SendBridgeJson(FParent, Handle, pJson);
+end;
+
+procedure TViewHostForm.WatchTick(Sender: TObject);
+begin
+  if (FParentProcess <> 0) and (WaitForSingleObject(FParentProcess, 0) = WAIT_OBJECT_0) then
+    Quit(VIEW_EXIT_OK)
+  else if (FParent <> 0) and not IsWindow(FParent) then
+    Quit(VIEW_EXIT_OK)
+  else
+    FitToParent;
+end;
+
+procedure TViewHostForm.FormClosed(Sender: TObject; var pAction: TCloseAction);
+begin
+  pAction := caHide;
+  Quit(VIEW_EXIT_OK);
+end;
+
+procedure TViewHostForm.WebCreated(Sender: TCustomEdgeBrowser; AResult: HResult);
+begin
+  if Failed(AResult) then
+  begin
+    SendToParent(HostEventJson('error', ['text', Format('WebView2 creation failed hr=0x%.8x', [AResult])]));
+    Later(procedure begin Quit(VIEW_EXIT_NO_RUNTIME); end);
+    Exit;
+  end;
+  var Url := BundleFileUrl(FArgs.BundleFile);
+  Later(procedure begin FWeb.Navigate(Url); end);
+end;
+
+{ spec 3.2 safety net: a draglint: navigation (an old bundle, or a page with no bridge) is cancelled and
+  handed to the parent as a link message }
+procedure TViewHostForm.WebNavStart(Sender: TCustomEdgeBrowser; pArgs: TNavigationStartingEventArgs);
+var
+  P: PWideChar;
+begin
+  P := nil;
+  pArgs.ArgsInterface.Get_uri(P);
+  var Uri: string := P;
+  CoTaskMemFree(P);
+  if not Uri.StartsWith(DRAGLINT_SCHEME, True) then
+    Exit;
+  pArgs.ArgsInterface.Set_Cancel(1);
+  Later(procedure begin SendToParent(LinkJson(Uri)); end);
+end;
+
+procedure TViewHostForm.WebNavDone(Sender: TCustomEdgeBrowser; pIsSuccess: Boolean;
+  pWebErrorStatus: COREWEBVIEW2_WEB_ERROR_STATUS);
+begin
+  { spec 3.3 rule 2: a cancelled navigation completes unsuccessfully with status 14 -- not a failure }
+  if not pIsSuccess and (pWebErrorStatus = COREWEBVIEW2_WEB_ERROR_STATUS_OPERATION_CANCELED) then
+    Exit;
+  var Url := FWeb.LocationURL;
+  var Json := if pIsSuccess then HostEventJson('loaded', ['url', Url])
+    else HostEventJson('navfail', ['url', Url, 'status', IntToStr(Ord(pWebErrorStatus))]);
+  Later(procedure begin SendToParent(Json); end);
+end;
+
+procedure TViewHostForm.WebMessage(Sender: TCustomEdgeBrowser; pArgs: TWebMessageReceivedEventArgs);
+var
+  P: PWideChar;
+begin
+  P := nil;
+  pArgs.ArgsInterface.Get_webMessageAsJson(P);
+  var Json: string := P;
+  CoTaskMemFree(P);
+  Later(procedure begin SendToParent(Json); end);
+end;
+
+procedure TViewHostForm.WMCopyData(var pMsg: TWMCopyData);
+var
+  Json: string;
+begin
+  if not ReadBridgeJson(pMsg.CopyDataStruct, Json) then
+  begin
+    inherited; // dl:ok inherited-bare@246d -- REVIEWED 2026-11-29 v160 VIEWHOST: a message handler hands a foreign WM_COPYDATA to the ancestor's handler
+    Exit;
+  end;
+  pMsg.Result := 1;
+  { the sender is blocked until this returns: act after it, outside the sent-message dispatch }
+  Later(procedure begin HandleCommand(Json); end);
+end;
+
+procedure TViewHostForm.HandleCommand(const pJson: string);
+var
+  Kind, Bundle, PageFile: string;
+  Msg: TJSONValue;
+begin
+  var V := TJSONObject.ParseJSONValue(pJson);
+  try
+    if (V is not TJSONObject) or not TJSONObject(V).TryGetValue<string>('kind', Kind) then
+    begin
+      SendToParent(HostEventJson('error', ['text', 'not a bridge command: ' + pJson]));
+      Exit;
+    end;
+    if Kind = 'navigate' then
+    begin
+      if TJSONObject(V).TryGetValue<string>('bundle', Bundle) and ResolveBundleFile(Bundle, PageFile) then
+        FWeb.Navigate(BundleFileUrl(PageFile))
+      else
+        SendToParent(HostEventJson('error', ['text', 'navigate: bundle not found: ' + Bundle]));
+    end
+    else if Kind = 'back' then
+      FWeb.GoBack
+    else if Kind = 'forward' then
+      FWeb.GoForward
+    else if Kind = 'post' then
+    begin
+      Msg := TJSONObject(V).GetValue('message');
+      if Msg <> nil then
+        FWeb.DefaultInterface.PostWebMessageAsJson(PWideChar(Msg.ToJSON))
+      else
+        SendToParent(HostEventJson('error', ['text', 'post: no message']));
+    end
+    else if Kind = 'close' then
+      Quit(VIEW_EXIT_OK)
+    else
+      SendToParent(HostEventJson('error', ['text', 'unknown command: ' + Kind]));
+  finally
+    V.Free;
+  end;
+end;
+
+end.

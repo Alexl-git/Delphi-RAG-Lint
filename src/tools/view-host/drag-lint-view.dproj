@@ -50,6 +50,9 @@
         <DelphiCompile Include="$(MainSource)">
             <MainSource>MainSource</MainSource>
         </DelphiCompile>
+        <DCCReference Include="DRagLint.ViewHost.Args.pas"/>
+        <DCCReference Include="DRagLint.ViewHost.Bridge.pas"/>
+        <DCCReference Include="DRagLint.ViewHost.Form.pas"/>
         <DCCReference Include="DRagLint.ViewHost.Main.pas"/>
         <BuildConfiguration Include="Base">
             <Key>Base</Key>
