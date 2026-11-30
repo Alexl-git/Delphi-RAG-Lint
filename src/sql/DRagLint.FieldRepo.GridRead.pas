@@ -37,8 +37,11 @@ type
     /// <summary>The FieldName of every persistent field of the dataset in DFM order; nil = the dataset has none in
     /// this DFM (then the repository decides which columns are unbound).</summary>
     DatasetFields: TArray<string>;
-    /// <summary>The columns in DFM order.</summary>
+    /// <summary>The columns in DFM order (banded: TcxGridDBBandedColumn; layout: TcxGridDBLayoutViewItem).</summary>
     Columns: TArray<TFrGridColumnInfo>;
+    /// <summary>The bands (banded view, in Bands order) or the TdxLayoutGroup objects (layout view, DFM order) of the
+    /// view; nil for a table view and a TDBGrid.</summary>
+    Containers: TArray<TFrGridContainer>;
   end;
 
   /// <summary>What a grid read found in one DFM.</summary>
@@ -57,11 +60,12 @@ type
     Warnings: TArray<string>;
   end;
 
-/// <summary>Reads the TcxGridDBTableView and TDBGrid columns of a text DFM.</summary>
+/// <summary>Reads the columns of the TcxGridDBTableView, TcxGridDBBandedTableView, TcxGridDBLayoutView and TDBGrid
+/// views of a text DFM, with the bands / layout groups of the banded and layout views.</summary>
 /// <param name="pDfmBytes">The bytes of the text DFM.</param>
 /// <param name="pDfmFile">Its path (absolute, for messages and TFrGridReadForm.DfmFile).</param>
-/// <param name="pViewName">'' = every TcxGridDBTableView and TDBGrid of the form ("Read from All Grids on This
-/// Form"); else that one view or grid ("Read from Grid or Layout"), compared case-insensitively.</param>
+/// <param name="pViewName">'' = every view of the four classes of the form ("Read from All Grids on This Form");
+/// else that one view or grid ("Read from Grid or Layout"), compared case-insensitively.</param>
 /// <returns>The views in DFM order. Per column: COLUMN_NAME (TDBGrid: `Columns[i]`), FIELD_NAME
 /// (DataBinding.FieldName / FieldName), Caption (Caption / Title.Caption), Width, PropertiesClassName and the
 /// Properties.* lines (TDfmDocument.TryEditor form; TDBGrid: none), the events (props whose last segment is `On` +
@@ -69,9 +73,19 @@ type
 /// field, or when the dataset has persistent fields in this DFM and none of them has the column's field; its
 /// FIELD_NAME is then the entry name (the field it names, else the column name without the view name in front) and
 /// its kind is graphic when it has OnCustomDrawCell, else text. With pViewName = '' views of a frame instance
-/// (`inline`) and of other view classes are skipped (a warning says so).</returns>
-/// <exception cref="EFrGridReadError">pViewName is not in the DFM, is not a TcxGridDBTableView / TDBGrid, or is in
-/// a frame instance.</exception>
+/// (`inline`) and of other view classes are skipped (a warning says so).
+/// Banded view (1.61): the columns are its TcxGridDBBandedColumn children; ContainerName = Band + Position.BandIndex,
+/// RowIndex / ColIndex = Position.RowIndex / ColIndex, Layout = its other Position.* lines (a column with no
+/// Position.BandIndex: no container, every Position.* line in Layout); Containers = one fckBand per Bands item, Name
+/// Band + its index, ParentName = Band + the item's Position.BandIndex, Caption, Width, the other item lines in
+/// Properties. Layout view (1.61): the columns are its TcxGridDBLayoutViewItem children; ContainerName = the Parent of
+/// the TcxGridLayoutItem its LayoutItem names, Layout = `LayoutItem = NAME` and that layout item's other lines;
+/// Containers = one fckGroup per TdxLayoutGroup child, Name = the component, Index, ParentName = Parent, Caption =
+/// CaptionOptions.Text, Width = SizeOptions.Width, the other lines in Properties. Every `Name = value` line is written
+/// as the DFM states it (TryEditor form: a value over several lines keeps its lines, without the property's
+/// indent).</returns>
+/// <exception cref="EFrGridReadError">pViewName is not in the DFM, is not a view of the four classes, or is in a frame
+/// instance.</exception>
 /// <exception cref="EDfmWriteError">The DFM is not a text DFM the parser reads.</exception>
 /// <remarks>Pure: reads no file and no repository. Thread-safe (no shared state).</remarks>
 function ReadGridForm(const pDfmBytes: TBytes; const pDfmFile, pViewName: string): TFrGridReadForm;
@@ -89,8 +103,9 @@ uses
   DRagLint.FieldRepo.DfmWrite;
 
 const
-  CLASS_CX_VIEW = 'TcxGridDBTableView';
-  CLASS_DB_GRID = 'TDBGrid';
+  CLASS_BANDED_COLUMN = 'TcxGridDBBandedColumn';
+  CLASS_LAYOUT_ITEM = 'TcxGridDBLayoutViewItem';
+  CLASS_LAYOUT_GROUP = 'TdxLayoutGroup';
   KIND_INLINE = 'inline';
   PROP_CX_FIELD = 'DataBinding.FieldName';
   PROP_CX_CAPTION = 'Caption';
@@ -107,6 +122,21 @@ const
   WORD_END = 'end';
   LIST_CLOSE = '>';
   CONTINUATION = '+';
+  PROP_BANDS = 'Bands';
+  PROP_BAND_INDEX = 'Position.BandIndex';
+  PROP_COL_INDEX = 'Position.ColIndex';
+  PROP_ROW_INDEX = 'Position.RowIndex';
+  PREFIX_POSITION = 'Position.';
+  PROP_LAYOUT_ITEM = 'LayoutItem';
+  PROP_PARENT = 'Parent';
+  PROP_INDEX = 'Index';
+  PROP_GROUP_CAPTION = 'CaptionOptions.Text';
+  PROP_GROUP_WIDTH = 'SizeOptions.Width';
+  LINE_EQ = ' = ';
+  BYTE_LF = 10;
+  { a continuation line of an item value, below its property (the TryEditor form) }
+  ITEM_VALUE_INDENT = '  ';
+  SLICE_CLASSES = 'TcxGridDBTableView, TcxGridDBBandedTableView, TcxGridDBLayoutView and TDBGrid';
 
 { The entry name of an unbound column without a field: its name without the view name in front, when something is
   left. }
@@ -221,17 +251,99 @@ begin
   Result.ViewClass := pView.ViewClass;
 end;
 
-procedure ReadCxColumns(pDoc: TDfmDocument; pViewObject: Integer; const pFormName: string; var pView: TFrGridReadView);
+{ `Name = value` of a stated property as the file writes it; the lines of a value over several lines lose the
+  indentation of the property (the TryEditor form). }
+function PropLine(const pBytes: TBytes; const pProp: TDfmwProp): string;
+var
+  VLineStart, VI: Integer;
+  VIndent: string;
+  VLines: TArray<string>;
+begin
+  VLineStart := pProp.Start;
+  while (VLineStart > 0) and (pBytes[VLineStart - 1] <> BYTE_LF) do
+    Dec(VLineStart);
+  VIndent := TEncoding.ANSI.GetString(pBytes, VLineStart, pProp.Start - VLineStart);
+  VLines := TEncoding.ANSI.GetString(pBytes, pProp.Start, pProp.ValueEnd - pProp.Start).Replace(#13, '').Split([#10]);
+  for VI := 0 to High(VLines) do
+  begin
+    if (VI > 0) and VLines[VI].StartsWith(VIndent) then
+      VLines[VI] := VLines[VI].Substring(Length(VIndent));
+    VLines[VI] := TrimRight(VLines[VI]);
+  end;
+  Result := string.Join(sLineBreak, VLines);
+end;
+
+procedure AddLine(var pText: string; const pLine: string);
+begin
+  pText := if pText = '' then pLine else pText + sLineBreak + pLine;
+end;
+
+{ The PropLine of every stated property of an object but the names in pSkip, in DFM order. }
+function LinesExcept(pDoc: TDfmDocument; const pBytes: TBytes; pObject: Integer; const pSkip: array of string): string;
+var
+  VProp: TDfmwProp;
+begin
+  Result := '';
+  for VProp in pDoc.Objects[pObject].Props do
+    if not MatchText(VProp.Name, pSkip) then
+      AddLine(Result, PropLine(pBytes, VProp));
+end;
+
+{ Banded column: the band (Position.BandIndex), row and column; the other Position.* lines go to Layout. A column
+  with no band keeps every Position.* line in Layout. }
+procedure ReadBandedPlacement(pDoc: TDfmDocument; const pBytes: TBytes; pObject: Integer; var pColumn: TFrGridColumnInfo);
+var
+  VProp: TDfmwProp;
+  VBand: Integer;
+begin
+  VBand := StrToIntDef(PropText(pDoc, pObject, PROP_BAND_INDEX), -1);
+  if VBand >= 0 then
+  begin
+    pColumn.ContainerName := FrBandContainerName(VBand);
+    pColumn.RowIndex := PropInt(pDoc, pObject, PROP_ROW_INDEX);
+    pColumn.ColIndex := PropInt(pDoc, pObject, PROP_COL_INDEX);
+  end;
+  for VProp in pDoc.Objects[pObject].Props do
+    if StartsText(PREFIX_POSITION, VProp.Name) and
+      ((VBand < 0) or not MatchText(VProp.Name, [PROP_BAND_INDEX, PROP_ROW_INDEX, PROP_COL_INDEX])) then
+      AddLine(pColumn.Layout, PropLine(pBytes, VProp));
+end;
+
+{ Layout view item: `LayoutItem = NAME`, then the lines of that TcxGridLayoutItem but its Parent, which is the
+  container. }
+procedure ReadLayoutPlacement(pDoc: TDfmDocument; const pBytes: TBytes; pObject: Integer; var pColumn: TFrGridColumnInfo);
+var
+  VName: string;
+  VItem: Integer;
+begin
+  VName := PropText(pDoc, pObject, PROP_LAYOUT_ITEM);
+  if VName = '' then
+    Exit;
+  pColumn.Layout := PROP_LAYOUT_ITEM + LINE_EQ + VName;
+  VItem := pDoc.FindObject(VName, pDoc.Objects[pDoc.Objects[pObject].Parent].Name);
+  if VItem < 0 then
+    Exit;
+  pColumn.ContainerName := PropText(pDoc, VItem, PROP_PARENT);
+  AddLine(pColumn.Layout, LinesExcept(pDoc, pBytes, VItem, [PROP_PARENT]));
+end;
+
+{ The columns of a cxGrid view: every child of a table view; only the column class of a banded / layout view. }
+procedure ReadCxColumns(pDoc: TDfmDocument; const pBytes: TBytes; pViewObject: Integer; const pFormName: string;
+  var pView: TFrGridReadView);
 var
   VI: Integer;
   VColumn: TFrGridColumnInfo;
   VProp: TDfmwProp;
   VEvent: TFrColumnEvent;
-  VClass, VProps: string;
+  VClass, VProps, VColumnClass: string;
 begin
+  VColumnClass := if pView.ViewClass = fgvCxGridDBBandedTableView then CLASS_BANDED_COLUMN
+    else if pView.ViewClass = fgvCxGridDBLayoutView then CLASS_LAYOUT_ITEM else '';
   for VI := pViewObject + 1 to High(pDoc.Objects) do
   begin
     if pDoc.Objects[VI].Parent <> pViewObject then
+      Continue;
+    if (VColumnClass <> '') and not SameText(pDoc.Objects[VI].ObjClass, VColumnClass) then
       Continue;
     VColumn := NewColumn(pFormName, pView);
     VColumn.Column.ColumnName := pDoc.Objects[VI].Name;
@@ -250,6 +362,10 @@ begin
       if IsEventProp(VEvent.Event, VEvent.Handler) then
         VColumn.Events := VColumn.Events + [VEvent];
     end;
+    if pView.ViewClass = fgvCxGridDBBandedTableView then
+      ReadBandedPlacement(pDoc, pBytes, VI, VColumn)
+    else if pView.ViewClass = fgvCxGridDBLayoutView then
+      ReadLayoutPlacement(pDoc, pBytes, VI, VColumn);
     ClassifyColumn(pView, VColumn);
     pView.Columns := pView.Columns + [VColumn];
   end;
@@ -366,7 +482,71 @@ begin
   end;
 end;
 
-function ViewOfObject(pDoc: TDfmDocument; pObject: Integer; const pFormName: string): TFrGridReadView;
+function NewContainer(const pView: TFrGridReadView; const pFormName, pName: string; pKind: TFrContainerKind;
+  pIndex: Integer): TFrGridContainer;
+begin
+  Result := Default(TFrGridContainer);
+  Result.FormName := pFormName;
+  Result.ViewName := pView.ViewName;
+  Result.Name := pName;
+  Result.Kind := pKind;
+  Result.Index := pIndex;
+end;
+
+{ The Bands items of a banded view: Band<i>, the parent band from Position.BandIndex, Caption, Width; the other item
+  lines in Properties. }
+procedure ReadBands(pDoc: TDfmDocument; pViewObject: Integer; const pFormName: string; var pView: TFrGridReadView);
+var
+  VRaw: string;
+  VItem: TArray<TArray<string>>;
+  VPair: TArray<string>;
+  VBand: TFrGridContainer;
+  VIdx, VParent: Integer;
+begin
+  VIdx := -1;
+  if not pDoc.TryProp(pViewObject, PROP_BANDS, VRaw) then
+    Exit;
+  for VItem in CollectionItems(VRaw) do
+  begin
+    Inc(VIdx);
+    VBand := NewContainer(pView, pFormName, FrBandContainerName(VIdx), fckBand, VIdx);
+    for VPair in VItem do
+    begin
+      VParent := if SameText(VPair[0], PROP_BAND_INDEX) then StrToIntDef(VPair[1], -1) else -1;
+      if SameText(VPair[0], PROP_CX_CAPTION) then
+        VBand.Caption := Trim(DfmLiteralText(VPair[1]))
+      else if SameText(VPair[0], PROP_WIDTH) then
+        VBand.Width := StrToIntDef(VPair[1], 0)
+      else if VParent >= 0 then
+        VBand.ParentName := FrBandContainerName(VParent)
+      else
+        AddLine(VBand.Properties, VPair[0] + LINE_EQ + VPair[1].Replace(sLineBreak, sLineBreak + ITEM_VALUE_INDENT));
+    end;
+    pView.Containers := pView.Containers + [VBand];
+  end;
+end;
+
+{ The TdxLayoutGroup children of a layout view, in DFM order. }
+procedure ReadGroups(pDoc: TDfmDocument; const pBytes: TBytes; pViewObject: Integer; const pFormName: string;
+  var pView: TFrGridReadView);
+var
+  VI: Integer;
+  VGroup: TFrGridContainer;
+begin
+  for VI := pViewObject + 1 to High(pDoc.Objects) do
+    if (pDoc.Objects[VI].Parent = pViewObject) and SameText(pDoc.Objects[VI].ObjClass, CLASS_LAYOUT_GROUP) then
+    begin
+      VGroup := NewContainer(pView, pFormName, pDoc.Objects[VI].Name, fckGroup,
+        StrToIntDef(PropText(pDoc, VI, PROP_INDEX), 0));
+      VGroup.ParentName := PropText(pDoc, VI, PROP_PARENT);
+      VGroup.Caption := PropText(pDoc, VI, PROP_GROUP_CAPTION);
+      VGroup.Width := PropInt(pDoc, VI, PROP_GROUP_WIDTH);
+      VGroup.Properties := LinesExcept(pDoc, pBytes, VI, [PROP_PARENT, PROP_INDEX, PROP_GROUP_CAPTION, PROP_GROUP_WIDTH]);
+      pView.Containers := pView.Containers + [VGroup];
+    end;
+end;
+
+function ViewOfObject(pDoc: TDfmDocument; const pBytes: TBytes; pObject: Integer; const pFormName: string): TFrGridReadView;
 begin
   Result := Default(TFrGridReadView);
   Result.ViewName := pDoc.Objects[pObject].Name;
@@ -376,15 +556,22 @@ begin
   if Result.ViewClass = fgvDBGrid then
     ReadDbGridColumns(pDoc, pObject, pFormName, Result)
   else
-    ReadCxColumns(pDoc, pObject, pFormName, Result);
+    ReadCxColumns(pDoc, pBytes, pObject, pFormName, Result);
+  if Result.ViewClass = fgvCxGridDBBandedTableView then
+    ReadBands(pDoc, pObject, pFormName, Result)
+  else if Result.ViewClass = fgvCxGridDBLayoutView then
+    ReadGroups(pDoc, pBytes, pObject, pFormName, Result);
 end;
 
+{ One of the four view classes of TFrGridViewClass. }
 function IsSliceClass(const pClass: string): Boolean;
+var
+  VClass: TFrGridViewClass;
 begin
-  Result := SameText(pClass, CLASS_CX_VIEW) or SameText(pClass, CLASS_DB_GRID);
+  Result := FrViewClassFromName(pClass, VClass);
 end;
 
-{ A grid view class outside the 1.60 slice: another TcxGrid*View, e.g. banded or layout (1.61). }
+{ A grid view class read-grid does not read: another TcxGrid*View, e.g. a card or chart view. }
 function IsOtherViewClass(const pClass: string): Boolean;
 begin
   Result := StartsText('TcxGrid', pClass) and EndsText('View', pClass) and not IsSliceClass(pClass);
@@ -396,7 +583,7 @@ begin
     raise EFrGridReadError.Create(pDfmFile + ': no grid view or grid ' + pViewName);
   if not IsSliceClass(pDoc.Objects[pObject].ObjClass) then
     raise EFrGridReadError.Create(pDfmFile + ': ' + pViewName + ' is a ' + pDoc.Objects[pObject].ObjClass +
-      '; 1.60 reads TcxGridDBTableView and TDBGrid (banded and layout views arrive in 1.61)');
+      '; read-grid reads ' + SLICE_CLASSES);
   if InFrameInstance(pDoc, pObject) then
     raise EFrGridReadError.Create(pDfmFile + ': ' + pViewName + ' belongs to a frame instance: read the DFM of the frame');
 end;
@@ -423,7 +610,7 @@ begin
     begin
       VNamed := VDoc.FindObject(pViewName, '');
       CheckNamedView(VDoc, VNamed, pDfmFile, pViewName);
-      Result.Views := [ViewOfObject(VDoc, VNamed, Result.FormName)];
+      Result.Views := [ViewOfObject(VDoc, pDfmBytes, VNamed, Result.FormName)];
       Exit;
     end;
     for VI := 1 to High(VDoc.Objects) do
@@ -433,10 +620,10 @@ begin
         Result.Warnings := Result.Warnings + [VDoc.Objects[VI].Name + ' (' + VClass +
           ') is in a frame instance: not read (read the DFM of the frame)']
       else if IsSliceClass(VClass) then
-        Result.Views := Result.Views + [ViewOfObject(VDoc, VI, Result.FormName)]
+        Result.Views := Result.Views + [ViewOfObject(VDoc, pDfmBytes, VI, Result.FormName)]
       else if IsOtherViewClass(VClass) then
         Result.Warnings := Result.Warnings + [VDoc.Objects[VI].Name + ' (' + VClass +
-          ') not read: 1.60 reads TcxGridDBTableView and TDBGrid']
+          ') not read: read-grid reads ' + SLICE_CLASSES]
     end;
   finally
     VDoc.Free;

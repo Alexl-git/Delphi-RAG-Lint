@@ -52,6 +52,7 @@ var
   GFail: Integer = 0;
   GDir: string;
   GFixture: string;
+  GViewsFixture: string;
   GSeq: Integer = 0;
 
 procedure Check(const pName: string; pCond: Boolean; const pDetail: string = '');
@@ -138,9 +139,9 @@ var
 begin
   vForm := ReadAll;
   Check('R1 form name', vForm.FormName = FORM, vForm.FormName);
-  Check('R1 two views (table view + TDBGrid; banded skipped)', Length(vForm.Views) = 2, IntToStr(Length(vForm.Views)));
-  Check('R1 banded view warned', (Length(vForm.Warnings) = 1) and vForm.Warnings[0].Contains('tvBanded'),
-    string.Join(' | ', vForm.Warnings));
+  Check('R1 three views (table view, banded view, TDBGrid; 1.61 reads banded)', Length(vForm.Views) = 3,
+    IntToStr(Length(vForm.Views)));
+  Check('R1 no warning', vForm.Warnings = nil, string.Join(' | ', vForm.Warnings));
   Check('R2 tvOrders read', FindView(vForm, VIEW, vView));
   Check('R2 tvOrders class', vView.ViewClass = fgvCxGridDBTableView);
   Check('R2 dataset via data source', (vView.DataSource = 'dsOrders') and (vView.Dataset = DATASET),
@@ -191,7 +192,7 @@ begin
   Check('R5 --from one view', (Length(vForm.Views) = 1) and (vForm.Views[0].ViewName = VIEW));
   vForm := ReadAll('dbgrid1');
   Check('R5 --from is case-insensitive', (Length(vForm.Views) = 1) and (vForm.Views[0].ViewName = GRID));
-  Check('R5 --from a banded view refused', RaisedClass(procedure begin ReadAll('tvBanded') end) = 'EFrGridReadError');
+  Check('R5 --from a banded view read (1.61)', Length(ReadAll('tvBanded').Views) = 1);
   Check('R5 --from a missing view refused', RaisedClass(procedure begin ReadAll('tvNope') end) = 'EFrGridReadError');
   Check('R5 --from a non-view refused', RaisedClass(procedure begin ReadAll('dsOrders') end) = 'EFrGridReadError');
 end;
@@ -208,16 +209,17 @@ begin
   try
     vPlan := PlanGridRead(vConn, ReadAll, Tables);
     Check('P1 direction', vPlan.ChangeSet.Direction = fdDfmToRepo);
-    Check('P1 six column inserts', CountOp(vPlan, fcoInsert, 'DL_GRID_COLUMNS ') = 6, IntToStr(Length(vPlan.ChangeSet.Changes)));
+    Check('P1 seven column inserts', CountOp(vPlan, fcoInsert, 'DL_GRID_COLUMNS ') = 7, IntToStr(Length(vPlan.ChangeSet.Changes)));
+    Check('P1 one band insert', CountOp(vPlan, fcoInsert, 'DL_GRID_CONTAINERS frmGridRead|tvBanded|Band0') = 1);
     Check('P1 two unbound entry inserts', CountOp(vPlan, fcoInsert, 'DL_FIELDS_INFO ORDERS|') = 2);
-    Check('P1 nothing else', Length(vPlan.ChangeSet.Changes) = 8, IntToStr(Length(vPlan.ChangeSet.Changes)));
+    Check('P1 nothing else', Length(vPlan.ChangeSet.Changes) = 10, IntToStr(Length(vPlan.ChangeSet.Changes)));
     Check('P1 target form', (Length(vPlan.ChangeSet.Changes) > 0) and
       (vPlan.ChangeSet.Changes[High(vPlan.ChangeSet.Changes)].Target = 'DL_GRID_COLUMNS frmGridRead|DBGrid1|Columns[1]'),
       vPlan.ChangeSet.Changes[High(vPlan.ChangeSet.Changes)].Target);
-    Check('P1 all checked', Length(GridReadDefaultChanges(vPlan)) = 8);
+    Check('P1 all checked', Length(GridReadDefaultChanges(vPlan)) = 10);
     Check('P1 plan id 16 hex', Length(vPlan.PlanId) = 16, vPlan.PlanId);
     Check('P1 table on view', vPlan.Form.Views[0].TableName = TABLE);
-    Check('P2 apply count', ApplyGridRead(vConn, vPlan, GridReadDefaultChanges(vPlan)) = 8);
+    Check('P2 apply count', ApplyGridRead(vConn, vPlan, GridReadDefaultChanges(vPlan)) = 10);
     vCols := LoadGridColumns(vConn, FORM, VIEW);
     Check('P2 four stored columns', Length(vCols) = 4, IntToStr(Length(vCols)));
     if Length(vCols) = 4 then
@@ -307,9 +309,182 @@ begin
   finally
     vConn.Free;
   end;
-  vConn := NewRepo(REPO_SCHEMA_VERSION - 1);
+  vConn := NewRepo(REPO_SCHEMA_VERSION_GRID - 1);
   try
     Check('D3 schema 5 refused', RaisedClass(procedure begin PlanGridRead(vConn, ReadAll(VIEW), Tables) end) = 'EFrGridModelError');
+  finally
+    vConn.Free;
+  end;
+end;
+
+{ 1.61 FR2-VIEWS: banded and layout views (fixture gridread\uGridViews.dfm). }
+function ViewsBytes: TBytes;
+begin
+  Result := TFile.ReadAllBytes(GViewsFixture);
+end;
+
+function ViewsText: string;
+begin
+  Result := TEncoding.ASCII.GetString(ViewsBytes);
+end;
+
+function ReadViews(const pText: string = ''; const pView: string = ''): TFrGridReadForm;
+begin
+  Result := ReadGridForm(if pText = '' then ViewsBytes else TEncoding.ASCII.GetBytes(pText), GViewsFixture, pView);
+end;
+
+function ContainerText(const pC: TFrGridContainer): string;
+begin
+  Result := Format('%s|%d|%d|%s|%s|%d|%s', [pC.Name, Ord(pC.Kind), pC.Index, pC.ParentName, pC.Caption, pC.Width,
+    pC.Properties.Replace(sLineBreak, '\n')]);
+end;
+
+function PlacementText(const pC: TFrGridColumnInfo): string;
+begin
+  Result := Format('%s|%d|%d|%s', [pC.ContainerName, pC.RowIndex, pC.ColIndex, pC.Layout.Replace(sLineBreak, '\n')]);
+end;
+
+procedure TestBanded;
+var
+  vForm: TFrGridReadForm;
+  vView: TFrGridReadView;
+begin
+  vForm := ReadViews;
+  Check('B1 banded + layout read, no warning', (Length(vForm.Views) = 2) and (vForm.Warnings = nil),
+    IntToStr(Length(vForm.Views)) + ' ' + string.Join(' | ', vForm.Warnings));
+  Check('B1 bvOrders read', FindView(vForm, 'bvOrders', vView));
+  Check('B1 banded class', vView.ViewClass = fgvCxGridDBBandedTableView);
+  Check('B1 banded dataset', (vView.Dataset = DATASET) and (string.Join(',', vView.DatasetFields) = 'ID,QTY,NOTE'));
+  Check('B2 three bands', Length(vView.Containers) = 3, IntToStr(Length(vView.Containers)));
+  if Length(vView.Containers) = 3 then
+  begin
+    Check('B2 Band0', ContainerText(vView.Containers[0]) = 'Band0|0|0||Order|300|', ContainerText(vView.Containers[0]));
+    Check('B2 Band1 other lines in PROPERTIES', ContainerText(vView.Containers[1]) = 'Band1|0|1||Amounts|0|Options.Moving = False',
+      ContainerText(vView.Containers[1]));
+    Check('B2 Band2 child of Band1', ContainerText(vView.Containers[2]) = 'Band2|0|2|Band1|Detail|0|Position.ColIndex = 0',
+      ContainerText(vView.Containers[2]));
+    Check('B2 form / view on band', (vView.Containers[0].FormName = 'frmGridViews') and
+      (vView.Containers[0].ViewName = 'bvOrders'));
+  end;
+  Check('B3 three banded columns', Length(vView.Columns) = 3, IntToStr(Length(vView.Columns)));
+  if Length(vView.Columns) <> 3 then
+    Exit;
+  Check('B3 ID placement', PlacementText(vView.Columns[0]) = 'Band0|0|0|', PlacementText(vView.Columns[0]));
+  Check('B3 ID cells', (vView.Columns[0].Caption = 'Id') and (vView.Columns[0].Width = 40) and
+    (vView.Columns[0].ViewClass = fgvCxGridDBBandedTableView) and not vView.Columns[0].IsUnbound);
+  Check('B3 QTY placement + LineCount in LAYOUT', PlacementText(vView.Columns[1]) = 'Band2|0|1|Position.LineCount = 2',
+    PlacementText(vView.Columns[1]));
+  Check('B3 QTY editor', (vView.Columns[1].Column.PropertiesClassName = 'TcxCalcEditProperties') and
+    (vView.Columns[1].Column.Properties = 'Properties.DisplayFormat = ''0.00'''), vView.Columns[1].Column.Properties);
+  Check('B3 NOTE row 1', PlacementText(vView.Columns[2]) = 'Band0|1|0|', PlacementText(vView.Columns[2]));
+  Check('B3 NOTE event', EncodeColumnEvents(vView.Columns[2].Events) = 'OnGetCellHint=bvOrdersNOTEGetCellHint',
+    EncodeColumnEvents(vView.Columns[2].Events));
+  { negative control: a table view keeps no placement and no container }
+  vForm := ReadAll(VIEW);
+  Check('B4 table view: no container, no placement', (vForm.Views[0].Containers = nil) and
+    (PlacementText(vForm.Views[0].Columns[0]) = '|0|0|'), PlacementText(vForm.Views[0].Columns[0]));
+  vForm := ReadViews('', 'BVORDERS');
+  Check('B5 --from a banded view', (Length(vForm.Views) = 1) and (vForm.Views[0].ViewName = 'bvOrders'));
+end;
+
+procedure TestLayout;
+var
+  vForm: TFrGridReadForm;
+  vView: TFrGridReadView;
+begin
+  vForm := ReadViews('', 'lvOrders');
+  Check('L1 layout view read', (Length(vForm.Views) = 1) and (vForm.Views[0].ViewClass = fgvCxGridDBLayoutView));
+  if Length(vForm.Views) <> 1 then
+    Exit;
+  vView := vForm.Views[0];
+  Check('L2 two groups', Length(vView.Containers) = 2, IntToStr(Length(vView.Containers)));
+  if Length(vView.Containers) = 2 then
+  begin
+    Check('L2 root group', ContainerText(vView.Containers[0]) = 'lvOrdersGroup_Root|1|-1||Template Card|0|' +
+      'AlignHorz = ahLeft\nAlignVert = avTop\nButtonOptions.Buttons = <>\nHidden = True\nShowBorder = False',
+      ContainerText(vView.Containers[0]));
+    Check('L2 child group', ContainerText(vView.Containers[1]) = 'lvOrdersGroup1|1|0|lvOrdersGroup_Root|Main|250|' +
+      'ButtonOptions.Buttons = <>\nLayoutDirection = ldHorizontal', ContainerText(vView.Containers[1]));
+  end;
+  Check('L3 three items (groups and layout items are not columns)', Length(vView.Columns) = 3, IntToStr(Length(vView.Columns)));
+  if Length(vView.Columns) <> 3 then
+    Exit;
+  Check('L3 ID hidden item: no group', PlacementText(vView.Columns[0]) = '|0|0|LayoutItem = lvOrdersLayoutItem1\nIndex = -1',
+    PlacementText(vView.Columns[0]));
+  Check('L3 QTY in Group1', PlacementText(vView.Columns[1]) = 'lvOrdersGroup1|0|0|LayoutItem = lvOrdersLayoutItem2\n' +
+    'AlignHorz = ahClient\nSizeOptions.Width = 120\nIndex = 0', PlacementText(vView.Columns[1]));
+  Check('L3 QTY caption + editor', (vView.Columns[1].Caption = 'Quantity') and (vView.Columns[1].Column.FieldName = 'QTY')
+    and (vView.Columns[1].Column.PropertiesClassName = 'TcxCalcEditProperties'));
+  Check('L3 NOTE in root', PlacementText(vView.Columns[2]) = 'lvOrdersGroup_Root|0|0|LayoutItem = lvOrdersLayoutItem3\nIndex = 1',
+    PlacementText(vView.Columns[2]));
+end;
+
+procedure TestViewsPlanApply;
+var
+  vConn: TFDConnection;
+  vPlan, vAgain: TFrGridReadPlan;
+  vCols: TArray<TFrGridColumnInfo>;
+  vConts: TArray<TFrGridContainer>;
+  vText: string;
+begin
+  vConn := NewRepo(REPO_SCHEMA_VERSION);
+  try
+    vPlan := PlanGridRead(vConn, ReadViews, Tables);
+    Check('V1 six column inserts', CountOp(vPlan, fcoInsert, 'DL_GRID_COLUMNS frmGridViews|') = 6);
+    Check('V1 five container inserts', CountOp(vPlan, fcoInsert, 'DL_GRID_CONTAINERS frmGridViews|') = 5);
+    Check('V1 nothing else', Length(vPlan.ChangeSet.Changes) = 11, IntToStr(Length(vPlan.ChangeSet.Changes)));
+    Check('V1 band target', CountOp(vPlan, fcoInsert, 'DL_GRID_CONTAINERS frmGridViews|bvOrders|Band2') = 1);
+    Check('V2 apply', ApplyGridRead(vConn, vPlan, GridReadDefaultChanges(vPlan)) = 11);
+    vConts := LoadGridContainers(vConn, 'frmGridViews', 'bvOrders');
+    Check('V2 three bands stored', Length(vConts) = 3, IntToStr(Length(vConts)));
+    if Length(vConts) = 3 then
+      Check('V2 Band2 stored with parent', ContainerText(vConts[2]) = 'Band2|0|2|Band1|Detail|0|Position.ColIndex = 0',
+        ContainerText(vConts[2]));
+    Check('V2 two groups stored', Length(LoadGridContainers(vConn, 'frmGridViews', 'lvOrders')) = 2);
+    vCols := LoadGridColumns(vConn, 'frmGridViews', 'bvOrders');
+    Check('V2 banded placement stored', (Length(vCols) = 3) and (PlacementText(vCols[1]) = 'Band2|0|1|Position.LineCount = 2')
+      and (vCols[1].ViewClass = fgvCxGridDBBandedTableView));
+    vCols := LoadGridColumns(vConn, 'frmGridViews', 'lvOrders');
+    Check('V2 layout placement stored', (Length(vCols) = 3) and (vCols[1].ContainerName = 'lvOrdersGroup1'));
+    vAgain := PlanGridRead(vConn, ReadViews, Tables);
+    Check('V3 second read: no change', Length(vAgain.ChangeSet.Changes) = 0, IntToStr(Length(vAgain.ChangeSet.Changes)));
+    vText := ViewsText.Replace('Caption = ''Detail''', 'Caption = ''Details''').Replace(
+      'Position.ColIndex = 0' + sLineBreak + '        Position.RowIndex = 1', 'Position.ColIndex = 0' + sLineBreak +
+      '        Position.RowIndex = 2');
+    vAgain := PlanGridRead(vConn, ReadViews(vText, 'bvOrders'), Tables);
+    Check('V4 one container update + one placement update', Length(vAgain.ChangeSet.Changes) = 2,
+      IntToStr(Length(vAgain.ChangeSet.Changes)));
+    if Length(vAgain.ChangeSet.Changes) = 2 then
+    begin
+      Check('V4 CAPTION of Band2', (vAgain.ChangeSet.Changes[1].Target = 'DL_GRID_CONTAINERS frmGridViews|bvOrders|Band2') and
+        (vAgain.ChangeSet.Changes[1].Prop = 'CAPTION') and (vAgain.ChangeSet.Changes[1].NewValue = 'Details'),
+        vAgain.ChangeSet.Changes[1].Target + ' ' + vAgain.ChangeSet.Changes[1].Prop);
+      Check('V4 ROW_INDEX 1 -> 2', (vAgain.ChangeSet.Changes[0].Prop = 'ROW_INDEX') and
+        (vAgain.ChangeSet.Changes[0].OldValue = '1') and (vAgain.ChangeSet.Changes[0].NewValue = '2'),
+        vAgain.ChangeSet.Changes[0].Prop);
+      ApplyGridRead(vConn, vAgain, GridReadDefaultChanges(vAgain));
+      vConts := LoadGridContainers(vConn, 'frmGridViews', 'bvOrders');
+      Check('V4 applied', (Length(vConts) = 3) and (vConts[2].Caption = 'Details') and
+        (LoadGridColumns(vConn, 'frmGridViews', 'bvOrders')[2].RowIndex = 2));
+    end;
+    { a band the DFM no longer has: an unchecked delete }
+    vText := ViewsText.Replace('        end' + sLineBreak + '        item' + sLineBreak + '          Caption = ''Detail''' +
+      sLineBreak + '          Position.BandIndex = 1' + sLineBreak + '          Position.ColIndex = 0' + sLineBreak +
+      '        end>', '        end>').Replace('Position.BandIndex = 2', 'Position.BandIndex = 1');
+    Check('V5 fixture edit took', not vText.Contains('Detail'));
+    vAgain := PlanGridRead(vConn, ReadViews(vText, 'bvOrders'), Tables);
+    Check('V5 gone band: unchecked delete', (CountOp(vAgain, fcoDelete, 'DL_GRID_CONTAINERS frmGridViews|bvOrders|Band2') = 1)
+      and (Length(GridReadDefaultChanges(vAgain)) = Length(vAgain.ChangeSet.Changes) - 1),
+      IntToStr(Length(vAgain.ChangeSet.Changes)));
+  finally
+    vConn.Free;
+  end;
+  vConn := NewRepo(REPO_SCHEMA_VERSION_SLICE2 - 1);
+  try
+    Check('V6 schema 6: a banded view refused', RaisedClass(procedure begin PlanGridRead(vConn, ReadViews('', 'bvOrders'),
+      Tables) end) = 'EFrGridModelError');
+    { negative control: schema 6 still reads a table view }
+    Check('V6 schema 6: a table view still planned', Length(PlanGridRead(vConn, ReadAll(VIEW), Tables).ChangeSet.Changes) > 0);
   finally
     vConn.Free;
   end;
@@ -327,6 +502,7 @@ end;
 
 begin
   GFixture := TPath.GetFullPath(TPath.Combine(ExtractFilePath(ParamStr(0)), 'gridread\uGridRead.dfm'));
+  GViewsFixture := TPath.GetFullPath(TPath.Combine(ExtractFilePath(ParamStr(0)), 'gridread\uGridViews.dfm'));
   GDir := TPath.Combine(TPath.GetTempPath, 'drag-lint-v160-gridread-' + IntToStr(GetCurrentProcessId));
   TDirectory.CreateDirectory(GDir);
   try
@@ -335,6 +511,9 @@ begin
     Run('plan apply', TestPlanApply);
     Run('select', TestSelect);
     Run('repo decides', TestRepoDecides);
+    Run('banded', TestBanded);
+    Run('layout', TestLayout);
+    Run('views plan apply', TestViewsPlanApply);
   finally
     TDirectory.Delete(GDir, True);
   end;
