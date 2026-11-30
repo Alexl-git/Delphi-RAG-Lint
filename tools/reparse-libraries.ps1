@@ -27,7 +27,9 @@
   ~1.4M rows per library at 90-210/s, 2.7-3.7 h) -- far longer than -PostParseMin, which
   covers only the other post-parse stages. Until the stage starts the ETA adds that
   estimate; once its `search write <n> of <m>` progress lines appear, the rest is
-  extrapolated from the stage's own rate so far.
+  extrapolated from the stage's own rate so far. Since 1.54 (SEARCHFAST bulk fill) the stage
+  writes ~1.4M rows in 38-71 s, in place or fresh (1.56b, 1.57, 1.59 logs), so the default
+  -SearchRowsPerSec is 20000 (v160 REPARSE); 100 added a phantom ~3.9 h to every early ETA.
 
   ALONE MEANS ALONE. The run refuses to start while another engine is running a
   long verb (index, lint-all, ...), because concurrent work cannot be told apart
@@ -78,7 +80,7 @@ param(
   [double]$ProjectsMin = 75,
   [double]$CatchUpMin = 3,
   [double]$SearchRowsPerFile = 200,
-  [double]$SearchRowsPerSec = 100,
+  [double]$SearchRowsPerSec = 20000,
   [switch]$AllowBusy,
   [switch]$Fresh,
   [switch]$DryRun,
