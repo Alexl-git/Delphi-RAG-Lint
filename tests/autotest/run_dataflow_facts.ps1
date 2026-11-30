@@ -15,7 +15,7 @@
     * a DB whose stored extractor fingerprint predates 1.26.0 re-parses and
       gets its rows.
   Sites are located by the { M-... } marker comments, never by line number.
-  The data is read with python sqlite3 (named columns), not `sql --json`
+  The data is read through the engine's sqlite3.dll (named columns), not `sql --json`
   (whose rows are positional arrays -- a lesson this repo paid for).
   1.56 B3 (lane EXT-B1): the per-routine rows asserted here are the PRE-1.56 row set, i.e. the rows
   with val_class = ''. Value rows (numeric / Boolean / date-time flows) are additions with their own
@@ -40,8 +40,6 @@ function Check($n, $ok, $d = '') {
 }
 if (-not (Test-Path $Exe)) { Write-Host "FATAL: exe not found: $Exe" -ForegroundColor Red; exit 2 }
 $Exe = (Resolve-Path $Exe).Path
-$py  = (Get-Command python -ErrorAction SilentlyContinue)
-if (-not $py) { Write-Host 'FATAL: python not on PATH' -ForegroundColor Red; exit 2 }
 if (Test-Path $WorkDir) { Remove-Item -Recurse -Force $WorkDir }
 $SrcDir = Join-Path $WorkDir 'src'
 New-Item -ItemType Directory $SrcDir | Out-Null
@@ -64,51 +62,44 @@ for ($i = 0; $i -lt 4100; $i++) { [void]$sb.Append("  BigSink(A);`r`n") }
 $db  = Join-Path $WorkDir 'dataflow.sqlite'
 $out1 = (& { $ErrorActionPreference = 'Continue'; & $Exe index $SrcDir --db $db 2>&1 | ForEach-Object { "$_" } } | Out-String)
 
-$pyFile = Join-Path $WorkDir 'df.py'
-@'
-import sqlite3, sys, json
-db, probe = sys.argv[1], sys.argv[2]
-lines = open(probe, encoding='ascii').read().split('\n')
-def line_of(m):
-    hits = [i + 1 for i, l in enumerate(lines) if ('{ ' + m + ' }') in l]
-    return hits[0] if hits else -1
-c = sqlite3.connect(db)
-c.row_factory = sqlite3.Row
-has = c.execute("select count(*) from sqlite_master where type='table' and name='data_flows'").fetchone()[0]
-out = {'has_table': has}
-if not has:
-    print(json.dumps(out)); sys.exit(0)
-def rows(routine):
-    q = ("select d.*, s.name as routine from data_flows d join symbols s on s.id = d.symbol_id "
-         "where (s.name = ? collate nocase or s.name like ? collate nocase) and d.val_class = ''")
-    return [dict(r) for r in c.execute(q, (routine, '%.' + routine))]
-routines = ['TrimParam','SinkParam','ViaLocal','Killed','Branch','Loop','LiteralOnly','Quoted',
-            'NumericOnly','WithBody','ExitValue','SelfIndex','SetField','ReadField','SetGlobal',
-            'GetName','UseOut','ListCarrier','ShellRecord','LambdaCapture','BigRoutine','CapRoutine',
-            'ArgValueOnly','ArgRtlValue','ArgUnresolved','ArgTryGet','HardCast','ConstWhile','ConstRepeat']
-out['rows'] = {r: rows(r) for r in routines}
-out['markers'] = {m: line_of(m) for m in ['M-TRIM','M-SINKPARAM','M-VIALOCAL-SRC','M-VIALOCAL-DST',
+. (Join-Path $PSScriptRoot 'SqliteHelper.ps1')
+Initialize-DlSqlite -Dll (Join-Path (Split-Path $Exe -Parent) 'sqlite3.dll')
+function Sq([string]$S) { return "'" + $S.Replace("'", "''") + "'" }
+function Read-Facts {
+  $probeLines = [IO.File]::ReadAllText($probe) -split "`n"
+  function LineOf([string]$m) {
+    for ($i = 0; $i -lt $probeLines.Count; $i++) { if ($probeLines[$i].Contains('{ ' + $m + ' }')) { return $i + 1 } }
+    return -1
+  }
+  $has = [int]@(Get-DlSqliteRows $db "select count(*) as n from sqlite_master where type='table' and name='data_flows'")[0]['n']
+  $out = [ordered]@{ has_table = $has }
+  if (-not $has) { return [pscustomobject]$out }
+  $routines = 'TrimParam','SinkParam','ViaLocal','Killed','Branch','Loop','LiteralOnly','Quoted',
+              'NumericOnly','WithBody','ExitValue','SelfIndex','SetField','ReadField','SetGlobal',
+              'GetName','UseOut','ListCarrier','ShellRecord','LambdaCapture','BigRoutine','CapRoutine',
+              'ArgValueOnly','ArgRtlValue','ArgUnresolved','ArgTryGet','HardCast','ConstWhile','ConstRepeat'
+  $rowsBy = @{}
+  foreach ($rt in $routines) {
+    $q = "select d.*, s.name as routine from data_flows d join symbols s on s.id = d.symbol_id where (s.name = $(Sq $rt) collate nocase or s.name like $(Sq ('%.' + $rt)) collate nocase) and d.val_class = ''"
+    $rowsBy[$rt] = @(Get-DlSqliteRows $db $q | ForEach-Object { [pscustomobject]$_ })
+  }
+  $out['rows'] = $rowsBy
+  $mk = 'M-TRIM','M-SINKPARAM','M-VIALOCAL-SRC','M-VIALOCAL-DST',
     'M-KILL-SRC','M-KILL-DST','M-BRANCH','M-LOOP','M-QUOTED','M-EXIT','M-SELFINDEX','M-SETFIELD',
     'M-READFIELD','M-SETGLOBAL','M-READGLOBAL','M-OUTPARAM','M-ARGOUT-CALL','M-ARGOUT-SINK',
     'M-LIST','M-SHELLREC','M-LAMBDA','M-ARGVAL-SINK','M-ARGRTL-SINK','M-ARGUNRES-CALL','M-ARGUNRES-SINK',
     'M-ARGTRY-CALL','M-ARGTRY-K','M-ARGTRY-V','M-G5WRITE','M-G5READ','M-G5SINK',
-    'M-CWHILE-IN','M-CWHILE-AFTER','M-CREPEAT-IN','M-CREPEAT-AFTER']}
-out['total'] = c.execute('select count(*) from data_flows').fetchone()[0]
-out['orphans'] = c.execute('select count(*) from data_flows d left join symbols s on s.id = d.symbol_id where s.id is null').fetchone()[0]
-miss = c.execute("""select d.dst_kind, d.dst_line, d.dst_col, d.dst_name from data_flows d
-  where d.dst_kind in ('arg','write') and not exists (select 1 from refs r where r.file_id = d.file_id
-  and r.start_line = d.dst_line and r.start_col = d.dst_col)""").fetchall()
-out['dst_join_miss'] = [list(m) for m in miss]
-out['dst_join_total'] = c.execute("select count(*) from data_flows where dst_kind in ('arg','write')").fetchone()[0]
-miss = c.execute("""select d.src_line, d.src_col, d.src_name from data_flows d
-  where d.src_kind = 'ref' and not exists (select 1 from refs r where r.file_id = d.file_id
-  and r.start_line = d.src_line and r.start_col = d.src_col)""").fetchall()
-out['src_join_miss'] = [list(m) for m in miss]
-out['src_join_total'] = c.execute("select count(*) from data_flows where src_kind = 'ref'").fetchone()[0]
-print(json.dumps(out))
-'@ | Set-Content $pyFile -Encoding ascii
-
-function Read-Facts { (& python $pyFile $db $probe) -join "`n" | ConvertFrom-Json | ForEach-Object { $_ } }
+    'M-CWHILE-IN','M-CWHILE-AFTER','M-CREPEAT-IN','M-CREPEAT-AFTER'
+  $mkr = @{}; foreach ($m in $mk) { $mkr[$m] = LineOf $m }
+  $out['markers'] = $mkr
+  $out['total'] = [int]@(Get-DlSqliteRows $db 'select count(*) as n from data_flows')[0]['n']
+  $out['orphans'] = [int]@(Get-DlSqliteRows $db 'select count(*) as n from data_flows d left join symbols s on s.id = d.symbol_id where s.id is null')[0]['n']
+  $out['dst_join_miss'] = @(Get-DlSqliteRows $db "select d.dst_kind, d.dst_line, d.dst_col, d.dst_name from data_flows d where d.dst_kind in ('arg','write') and not exists (select 1 from refs r where r.file_id = d.file_id and r.start_line = d.dst_line and r.start_col = d.dst_col)" | ForEach-Object { ,@($_.Values) })
+  $out['dst_join_total'] = [int]@(Get-DlSqliteRows $db "select count(*) as n from data_flows where dst_kind in ('arg','write')")[0]['n']
+  $out['src_join_miss'] = @(Get-DlSqliteRows $db "select d.src_line, d.src_col, d.src_name from data_flows d where d.src_kind = 'ref' and not exists (select 1 from refs r where r.file_id = d.file_id and r.start_line = d.src_line and r.start_col = d.src_col)" | ForEach-Object { ,@($_.Values) })
+  $out['src_join_total'] = [int]@(Get-DlSqliteRows $db "select count(*) as n from data_flows where src_kind = 'ref'")[0]['n']
+  return [pscustomobject]$out
+}
 $r = Read-Facts
 $Rw = $r.rows
 $M = $r.markers
@@ -197,21 +188,14 @@ Write-Host 'Pre-1.26 DB re-parses' -ForegroundColor Cyan
 $modelPas = Join-Path $PSScriptRoot '..\..\src\core\DRagLint.Core.Model.pas'
 $curExtractor = [regex]::Match([IO.File]::ReadAllText($modelPas), "DRAGLINT_EXTRACTOR_VERSION\s*(?::\s*string\s*)?=\s*'([^']+)'").Groups[1].Value
 Check 'the current extractor version is read from DRagLint.Core.Model.pas (fixture input)' ($curExtractor -match '^\d+\.\d+\.\d+') "got '$curExtractor'"
-$fp = @'
-import sqlite3, sys
-c = sqlite3.connect(sys.argv[1])
-keys = [r[0] for r in c.execute("select key from schema_meta where key like '%fingerprint%' and key not like 'resolver%'")]
-for k in keys:
-    v = c.execute('select value from schema_meta where key = ?', (k,)).fetchone()[0]
-    c.execute('update schema_meta set value = ? where key = ?', (v.replace(sys.argv[2], '1.25.0-alpha'), k))
-c.execute("update files set indexed_at_fingerprint = replace(indexed_at_fingerprint, ?, '1.25.0-alpha')", (sys.argv[2],))
-c.execute('delete from data_flows')
-c.commit()
-print(len(keys), c.execute('select count(*) from data_flows').fetchone()[0])
-'@
-$fpFile = Join-Path $WorkDir 'fp.py'
-$fp | Set-Content $fpFile -Encoding ascii
-$fpOut = (& python $fpFile $db $curExtractor) -join ' '
+$fpKeys = @(Get-DlSqliteRows $db "select key from schema_meta where key like '%fingerprint%' and key not like 'resolver%'" | ForEach-Object { $_['key'] })
+foreach ($k in $fpKeys) {
+  $v = [string]@(Get-DlSqliteRows $db "select value from schema_meta where key = $(Sq $k)")[0]['value']
+  [void](Invoke-DlSqlite $db "update schema_meta set value = $(Sq ($v.Replace($curExtractor, '1.25.0-alpha'))) where key = $(Sq $k)")
+}
+[void](Invoke-DlSqlite $db "update files set indexed_at_fingerprint = replace(indexed_at_fingerprint, $(Sq $curExtractor), '1.25.0-alpha')")
+[void](Invoke-DlSqlite $db 'delete from data_flows')
+$fpOut = "$($fpKeys.Count) $([int]@(Get-DlSqliteRows $db 'select count(*) as n from data_flows')[0]['n'])"
 & { $ErrorActionPreference = 'Continue'; & $Exe index $SrcDir --db $db 2>&1 | ForEach-Object { "$_" } } | Out-Null
 $r3 = Read-Facts
 Check 'a DB stamped 1.25.0 (rows emptied) re-parses and gets its rows back' (($fpOut -match '^[1-9]\d* 0$') -and ($total1 -gt 0 -and $r3.total -eq $total1)) "fingerprint keys/rows after wipe=$fpOut, rows after index=$($r3.total) (expected $total1)"
