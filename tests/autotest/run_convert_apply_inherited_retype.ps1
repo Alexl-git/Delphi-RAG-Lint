@@ -949,13 +949,15 @@ Check 'J1 code-only descendant: LibB goes to the IMPLEMENTATION uses (no interfa
    ($t -match 'rcode\.Title := IntToStr\(1\);')) ($r.Out + "`n" + $t)
 
 # ---- RESOLVER FRESHNESS: a DB resolved before bound field reads is refused ---------
-$py = 'C:\Python314\python.exe'
+$py = Join-Path (Split-Path $Exe -Parent) 'sqlite3.dll'
+. (Join-Path $PSScriptRoot 'SqliteHelper.ps1')
+Initialize-DlSqlite -Dll $py
 if (-not (Test-Path $py)) {
-  Check 'K0 python (to age the resolver stamp of a DB copy) is available' $false "missing: $py"
+  Check 'K0 sqlite3.dll (to age the resolver stamp of a DB copy) is available' $false "missing: $py"
 } else {
   $old = P 'old-resolver.sqlite'
   Copy-Item $db $old -Force
-  & $py -c "import sqlite3,sys; c=sqlite3.connect(sys.argv[1]); c.execute('UPDATE schema_meta SET value=? WHERE key=?', ('r=1.11.0-alpha;schema=23', 'resolver_fingerprint')); c.commit(); c.close()" $old
+  [void](Invoke-DlSqlite $old "UPDATE schema_meta SET value='r=1.11.0-alpha;schema=23' WHERE key='resolver_fingerprint'")
   $hp = (Get-FileHash (P 'RScope.pas')).Hash
   $o = (& { $ErrorActionPreference = 'Continue'; & $Exe convert-apply --unit (P 'RScope.pas') --rules (P 'retype.rules') --db $old --format json 2>&1 | ForEach-Object { "$_" } }) -join "`n"; $kc = $LASTEXITCODE
   $kj = Json $o
@@ -965,7 +967,7 @@ if (-not (Test-Path $py)) {
   $o = (& { $ErrorActionPreference = 'Continue'; & $Exe convert-apply --unit (P 'RScope.pas') --rules (P 'retype.rules') --db $old --apply --no-backup 2>&1 | ForEach-Object { "$_" } }) -join "`n"; $kc = $LASTEXITCODE
   Check 'K2 --apply on it: REFUSED (exit 1, one REFUSED: line), the unit byte-identical' `
     (($kc -eq 1) -and ($o -match '(?m)^REFUSED: .*edges were derived by resolver 1\.11\.0-alpha') -and ((Get-FileHash (P 'RScope.pas')).Hash -eq $hp)) $o
-  & $py -c "import sqlite3,sys; c=sqlite3.connect(sys.argv[1]); c.execute('DELETE FROM schema_meta WHERE key=?', ('resolver_fingerprint',)); c.commit(); c.close()" $old
+  [void](Invoke-DlSqlite $old "DELETE FROM schema_meta WHERE key='resolver_fingerprint'")
   $o = (& { $ErrorActionPreference = 'Continue'; & $Exe convert-apply --unit (P 'RScope.pas') --rules (P 'retype.rules') --db $old --format json 2>&1 | ForEach-Object { "$_" } }) -join "`n"; $kc = $LASTEXITCODE
   $kj = Json $o
   Check 'K3 a DB with NO resolver stamp is refused the same way ("resolver (none)")' `
