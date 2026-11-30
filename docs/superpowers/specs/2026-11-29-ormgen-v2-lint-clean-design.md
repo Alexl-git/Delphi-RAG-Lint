@@ -130,3 +130,34 @@ every other rule unchanged). OrmGenTests 193/0 (N1..N10 new, watched red first: 
   System.SysUtils.
 * Fixture, acceptance set (default + magic-literal, multiple-statements-per-line, commented-out-code): 11 -> 0,
   base units included; the run battery has no open slice left.
+
+## S7 result (lane v158 ORMGEN, a8024a5c3; recorded by v160 ORMGEN3)
+
+Per-table fixture GUIDs (`NextFixtureGuid`), the DI-registration stub `tests\fieldrepo\ormgen\uFixtureRegistry.pas`,
+and `run_fieldrepo_ormgen_run.ps1` asserts std = 0 for EVERY rule on the generated units (no open-slice list left),
+with a positive control (`LintBad.pas`) per controlled rule. The slice was done in 1.58; only this section was missing.
+
+## v160 ORMGEN3 result (items 7, 8, 9)
+
+* **Item 7 (REV-159 S7, owner Q160-8 A)** -- `PlanGenDataService` plans `uMicServerDataService` / `uMicClientDataService`
+  only when the unit is absent from its target folder, from every search folder (`repo gen-dataservice --code-dir`) and
+  from the index (`--db` / `--library-db` place `TMicServerDataService` / `TMicClientDataService` in a unit). A kept unit
+  prints `skipped <unit>.PAS: base unit already present (<file> | the index), not planned`.
+* **Item 9** -- `OrmPickUnit` (OrmUses) weighs the index rows `IndexUnitResolver` reads: unit-level declarations win, a
+  compiler intrinsic is `System`, then unscoped enum values. `Integer` no longer resolves to a dxRichEdit enum value.
+* **S8 acceptance, part 1 (compile)** -- `repo gen-orm` + `gen-dataservice` of every table of a MICRONITEV6A repository
+  copy (140 tables, 562 units, DI units excluded as in the fixture) compile with the ORM3 runtime stubs: 0 errors,
+  0 hints / warnings, after four generator fixes the run found (region 3 defaults: a context variable 'NOW' / CURRENT_*
+  is a server-side default -> no client value; a trailing domain comment `/* D_... */` is dropped; a quoted number on a
+  numeric column is the number, a quoted char `Ord('A')`, a hex literal `x'00'` is `$00`; a class column takes no
+  literal) and one uses fix (string-helper members `.Replace` / `.ToUpper` / ... need System.SysUtils).
+  On the ORM3 FIB$ repository (137 tables) a FRESH unit set cannot compile where ORM3 declares hand-written types
+  outside the regions (iFOLDERS `TLotStatusCode`): those tables are accepted through update-orm (the golden), not gen-orm.
+* **Golden** -- `run_fieldrepo_ormgen_golden.ps1 -RequireForm` on the ORM3 FIB$ repository: PASS, 521 / 528 same
+  ignoring blanks and case (deliberate regions), 7 known drift, 0 outside-region changes.
+* **Marker on the attribute line** -- the high-response finding starts on the `[ComponentPlatformsAttribute]` line and the
+  lint hashes that one line (`HashWindow` widens only a lone keyword), so all 29 MICRONITEV6A markers carry `@3c46` and none
+  goes stale when its class is edited. The marker reason now says so; widening the hash for an attribute anchor is a
+  lint-side change (corpus-wide re-hash) for the owner of DRagLint.Lint.ReviewMarker.
+* **S8 part 2 (index + lint)** -- OPEN: needs the re-parse to finish (lane rule 3). Script:
+  `C:\TEMP\claude\lanes\v160\ORMGEN3\scratch\s8lint.ps1`.
