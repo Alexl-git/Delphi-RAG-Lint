@@ -111,7 +111,7 @@ const
 /// <param name="pEvent">Event name (case-insensitive).</param>
 /// <returns>The parameter list without parentheses, as the DevExpress event type declares it; '' for an event
 /// without a known signature.</returns>
-function EventGenParams(const pEvent: string): string;
+function EventGenParams(const pEvent: string): string;  // dl:ok unused-public-symbol@1a5a -- REVIEWED 2026-11-30 FR2-EVENTS: pure part of the generator, asserted directly by tests/fieldrepo/EventGenTests.dpr P7/P8; outside this project index
 
 /// <summary>The FORM_NAME, layout type and repository table of one view of a form.</summary>
 /// <param name="pForm">The form; only the DFM is read.</param>
@@ -224,6 +224,7 @@ const
   LAYOUTS: array[TFrGridViewClass] of string = (EVENTGEN_LAYOUT_TABLE, '', EVENTGEN_LAYOUT_BANDED, EVENTGEN_LAYOUT_LAYOUT);
   CRLF = #13#10;
   PLAN_ID_LENGTH = 16;
+  PLAN_LINE_WORDS = 3; // # plan ID, as the tokens of a --select line
   EVENT_PREFIX_LENGTH = 2;
   EVENTS_SCHEMA = 3; // the schema that gave DL_FIELDS_INFO its event columns
   KIND_INLINE = 'inline';
@@ -285,7 +286,7 @@ begin
 end;
 
 type
-  TEventGenPlanner = class
+  TEventGenPlanner = class  // dl:ok high-response@1935 -- REVIEWED 2026-11-30 FR2-EVENTS: one planner per run; DFM reader, unit check, dataset facts and the plan share its state (as TGridWritePlanner)
   strict private
     FForm: TGridCopyForm;
     FDoc: TDfmDocument;
@@ -437,7 +438,7 @@ begin
     try
       FUnit := TDfmUnitDocument.Create(FForm.UnitBytes, FForm.UnitFile);
       FUnit.Declarations(FFormClass);
-    except  // dl:ok try-except-swallowed -- REVIEWED 2026-11-30 FR2-EVENTS: not swallowed -- the message becomes the Blocked reason of every change of the plan
+    except  // dl:ok try-except-swallowed@4259 -- REVIEWED 2026-11-30 FR2-EVENTS: not swallowed -- the message becomes the Blocked reason of every change of the plan
       on E: EDfmWriteError do
         FUnitProblem := E.Message;
     end;
@@ -668,7 +669,7 @@ begin
   for VLine in pLines do
   begin
     VWords := Trim(VLine).Split([' ', #9], TStringSplitOptions.ExcludeEmpty);
-    if (Length(VWords) = 3) and (VWords[0] = '#') and SameText(VWords[1], 'plan') and not SameText(VWords[2], pPlan.PlanId) then
+    if (Length(VWords) = PLAN_LINE_WORDS) and (VWords[0] = '#') and SameText(VWords[1], 'plan') and not SameText(VWords[2], pPlan.PlanId) then
       raise EEventGenError.Create('the selection is of plan ' + VWords[2] + ', this is plan ' + pPlan.PlanId
         + ': make the selection from a new dry run');
   end;
