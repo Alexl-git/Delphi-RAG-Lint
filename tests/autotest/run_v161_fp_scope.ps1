@@ -15,6 +15,7 @@
   Usage: pwsh -File tests\autotest\run_v161_fp_scope.ps1 [-Exe <drag-lint.exe>] [-Rows a,b,c,d,e]
   Exit code: 0 on full pass, 1 on any failure.
 #>
+# dl:serial: re-stages <exe-dir>\rules (the catalogue every other runner reads) before it lints
 [CmdletBinding()]
 param(
   [string]$Exe     = '',
@@ -38,7 +39,7 @@ function Write-Ascii([string]$Path, [string]$Body) {
 # lint --json is a bare ARRAY; the position field is start_line.
 function Get-Findings([string[]]$LintArgs) {
   $raw = & { $ErrorActionPreference = 'Continue'; & $Exe @LintArgs 2>$null } | Out-String
-  try { @(($raw | ConvertFrom-Json) | ForEach-Object { $_ }) } catch { @() }
+  try { @($raw | ConvertFrom-Json | ForEach-Object { $_ }) } catch { @() }
 }
 function Lines($Found, [string]$Rule) { @($Found | Where-Object { $_.rule -eq $Rule } | ForEach-Object { [int]$_.start_line }) }
 

@@ -74,7 +74,7 @@ try {
   Check 'each library name read once: 1 read for 10 lookups' ($m.Success -and $m.Groups[1].Value -eq '1' -and $m.Groups[2].Value -eq '10') $detail
   $raw = if (Test-Path $jsonFile) { [System.IO.File]::ReadAllText($jsonFile) } else { '' }
   $all = @()
-  if ($raw.Trim()) { $all = @($raw | ConvertFrom-Json) }
+  if ($raw.Trim()) { $all = @($raw | ConvertFrom-Json | ForEach-Object { $_ }) }
   $heavy = @($all | Where-Object { $_.rule_id -eq 'heavy-initialization' -or $_.rule -eq 'heavy-initialization' })
   $initHits = @($heavy | Where-Object { ($_.file_path -replace '.*[\\/]', '') -match '^uInit\d+\.pas$' })
   $good = @($initHits | Where-Object { $_.message -match 'registry \(uLibReg\.LibOpen\)' -and $_.start_line -eq 10 -and $_.start_col -eq 3 })

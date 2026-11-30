@@ -242,7 +242,7 @@ LEFT JOIN symbols tgt ON tgt.id = ce.target_symbol_id
 WHERE r.kind = 'call' AND r.name_text IN ('WriteB', 'read')
 "@
 $raw  = & { $ErrorActionPreference = 'Continue'; & $Exe sql --db $db --query $q --json 2>$null } | Out-String
-$rows = @(($raw | ConvertFrom-Json).rows)
+$rows = @(($raw | ConvertFrom-Json | ForEach-Object { $_ }).rows)
 Check 'fixture produced call rows' ($rows.Count -ge 14) "rows=$($rows.Count)"
 
 function Site($from) { @($rows | Where-Object { $_[0] -eq $from }) | Select-Object -First 1 }

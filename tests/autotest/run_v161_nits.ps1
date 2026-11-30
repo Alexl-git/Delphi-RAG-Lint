@@ -23,7 +23,8 @@ $ErrorActionPreference = 'Stop'
 if (-not $Rules) { $Rules = (Resolve-Path "$PSScriptRoot\..\..\rules").Path }
 if (-not $Exe) { $Exe = "$PSScriptRoot\..\..\src\cli\Win64\Debug\drag-lint.exe" }
 if (-not $ViewhostScript) { $ViewhostScript = "$PSScriptRoot\run_v160_viewhost_stage.ps1" }
-if (-not $WorkDir) { $WorkDir = Join-Path ([IO.Path]::GetTempPath()) "drag-lint-v161-nits-$PID" }
+$MadeWorkDir = -not $WorkDir
+if ($MadeWorkDir) { $WorkDir = Join-Path ([IO.Path]::GetTempPath()) "drag-lint-v161-nits-$PID" }
 $script:Failed = $false
 function Check([string]$Name, [bool]$Ok, [string]$Detail = '') {
   $s = if ($Ok) { 'PASS' } else { 'FAIL' }
@@ -150,7 +151,7 @@ $cmd = "`$ErrorActionPreference='Stop'; try { & '$ViewhostScript' -Repo '$bareRe
 $saveTemp = $env:TEMP; $saveTmp = $env:TMP
 try {
   $env:TEMP = $tmp4; $env:TMP = $tmp4
-  & pwsh -NoProfile -Command $cmd 2>&1 | Out-Null
+  & { $ErrorActionPreference = 'Continue'; & pwsh -NoProfile -Command $cmd 2>&1 | ForEach-Object { "$_" } } | Out-Null
 } finally { $env:TEMP = $saveTemp; $env:TMP = $saveTmp }
 $left = @(Get-ChildItem -LiteralPath $tmp4 -Directory -Filter 'dl-viewstage-*' -ErrorAction SilentlyContinue)
 Check 'no dl-viewstage-* work dir is left behind after the runner dies' ($left.Count -eq 0) ("left: " + (($left | ForEach-Object Name) -join ', '))
@@ -160,5 +161,5 @@ if ($script:Failed) { Write-Host 'v161 NITS: FAIL' -ForegroundColor Red; exit 1 
 Write-Host 'v161 NITS: PASS' -ForegroundColor Green
 exit 0
 } finally {
-  if (($WorkDir -like "$env:TEMP\drag-lint-v161-nits-*") -and (Test-Path -LiteralPath $WorkDir)) { [IO.Directory]::Delete($WorkDir, $true) }
+  if ($MadeWorkDir -and (Test-Path -LiteralPath $WorkDir)) { [IO.Directory]::Delete($WorkDir, $true) }
 }

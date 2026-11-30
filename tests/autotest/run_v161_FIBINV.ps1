@@ -57,7 +57,7 @@ $before = Get-Item -LiteralPath $fxDb; $sizeBefore = $before.Length; $timeBefore
 
 $json = & { $ErrorActionPreference = 'Continue'; & $Engine repo fib-readers --db $fxDb --json 2>$null }
 $jcode = $LASTEXITCODE
-$doc = $null; try { $doc = ($json -join "`n") | ConvertFrom-Json } catch { $doc = $null }
+$doc = $null; try { $doc = ($json -join "`n") | ConvertFrom-Json | ForEach-Object { $_ } } catch { $doc = $null }
 Test-Case 'R1a exit 0 + JSON' (($jcode -eq 0) -and $doc) "exit=$jcode out=$json"
 if ($doc) {
   $r = @($doc.readers)
@@ -75,7 +75,7 @@ if ($doc) {
   Test-Case 'R1f tables of the write reader' ((@((Find-Reader 'TReaderA.SaveSql')[0].tables) -join ',') -eq 'FIB$FIELDS_INFO')
 }
 $allJson = & { $ErrorActionPreference = 'Continue'; & $Engine repo fib-readers --db $fxDb --json --all 2>$null }
-$all = $null; try { $all = ($allJson -join "`n") | ConvertFrom-Json } catch { $all = $null }
+$all = $null; try { $all = ($allJson -join "`n") | ConvertFrom-Json | ForEach-Object { $_ } } catch { $all = $null }
 $men = @($all.readers | Where-Object { $_.file -like '*uFbMention.pas' })
 Test-Case 'R2 --all adds the mention' ($all -and ($men.Count -eq 1) -and ((@($men[0].classes) -join ',') -eq 'mention')) "$allJson"
 

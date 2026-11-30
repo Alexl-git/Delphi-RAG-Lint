@@ -216,7 +216,7 @@ try {
   $j = NewForm 'json'
   $r = Gen $j $x @('--json')
   $o = $null
-  try { $o = $r.Out | ConvertFrom-Json } catch { }
+  try { $o = $r.Out | ConvertFrom-Json | ForEach-Object { $_ } } catch { }
   Check 'K10 --json: verb, plan, one change, mode dry-run, one inserted region' (($r.Code -eq 0) -and ($null -ne $o) -and ($o.verb -eq 'gen-calc') -and ($o.plan -match '^[0-9a-f]{16}$') -and
     ($o.changes -eq 1) -and ($o.mode -eq 'dry-run') -and ($o.regions[0].state -eq 'inserted') -and ($o.regions[0].id -eq 1) -and ($o.written -eq $false)) $r.Out
   # K11: usage

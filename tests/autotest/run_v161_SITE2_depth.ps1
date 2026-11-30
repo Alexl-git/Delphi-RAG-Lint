@@ -66,7 +66,7 @@ function VerbCallers([string]$Db, [string]$Name, [string]$Target) {
 }
 function VerbImpact([string]$Db, [string]$QName) {
   $r = Run @('impact', '--qname', $QName, '--db', $Db, '--format', 'json')
-  $j = $r.Out | ConvertFrom-Json
+  $j = $r.Out | ConvertFrom-Json | ForEach-Object { $_ }
   return @($j.levels | ForEach-Object { "$($_.depth):$($_.callers):$($_.units)" })
 }
 $SummaryRx = 'site: (\d+) page\(s\) written, (\d+) unchanged, (\d+) removed; (\d+) chart\(s\) laid out, (\d+) reused'
