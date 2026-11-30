@@ -17,7 +17,8 @@ unit DragLint.Plugin.Reports;
        window -- marquee, elapsed seconds, Cancel (1.52 REPPROG). Cancel kills
        this run's child only and shows nothing. While it runs, the report's DB is
        held on the job queue, so no reindex or lint-all on it starts under the
-       report. Charts open in the browser (--open). No pwsh and no Ask-Report.ps1
+       report. Charts open in the drag-lint Chart panel (1.60, DragLint.Plugin.ChartFrame) when
+       drag-lint-view.exe is installed, else in the browser (--open). No pwsh and no Ask-Report.ps1
        are looked for here: the engine answers every question in-process (all 26
        since the CHARTS port).
     3. On exit 0 the text answer becomes a DocInsight block
@@ -137,6 +138,8 @@ uses
   , DragLint.Plugin.Fonts
   , DragLint.Plugin.LspClient
   , DragLint.Plugin.Editor
+  , DragLint.Plugin.ChartHost
+  , DragLint.Plugin.ChartFrame
   ;
 
 const
@@ -496,7 +499,23 @@ begin
     else JobQueue.Enqueue(SectionReindexJob(Exe, Cmd.Section));
 end;
 
-procedure HandleReportDone(const pQuestionId, pTarget: string; pExit: Integer; const pOutput: string);
+{ 1.60 CHARTFRAME: the answer's bundle into the drag-lint Chart panel -- a menu click as a new tab, a recentre as a
+  navigation of the active tab (so back returns to the chart before). }
+procedure ShowAnswerInPanel(const pQuestionId, pTarget, pOutput, pInFile: string; pRecentre: Boolean);
+begin
+  var Bundle: string:= ParseAskBundleDir(pOutput);
+  if (Bundle = '') or not FileExists(BundleIndexHtml(Bundle)) then
+  begin
+    DebugLog(Format('Reports: %s %s -> no bundle page to show (BUNDLE "%s")', [pQuestionId, pTarget, Bundle]));
+    Exit;
+  end;
+  ShowChartBundle(Bundle, pQuestionId + ' ' + pTarget, if pRecentre then ctmCurrent else ctmNew, pInFile);
+end;
+
+{ pPanelInFile <> '' = the run was asked without --open for the chart panel (its --in file); pRecentre = asked from
+  the panel itself: the answer only navigates the panel (no text window, clipboard untouched). }
+procedure HandleReportDone(const pQuestionId, pTarget: string; pExit: Integer; const pOutput, pPanelInFile: string;
+  pRecentre: Boolean);
 var
   Text: string;
 begin
@@ -504,6 +523,8 @@ begin
   case pExit of
     ASK_EXIT_ANSWERED:
       begin
+        if pPanelInFile <> '' then ShowAnswerInPanel(pQuestionId, pTarget, pOutput, pPanelInFile, pRecentre);
+        if pRecentre then Exit;
         Text:= FormatReportAsDocInsight(pQuestionId, pTarget, Now, pOutput);
         try
           Clipboard.AsText:= Text;
@@ -535,7 +556,8 @@ end;
   seconds and Cancel. Cancel kills THIS run's child only and shows nothing. The
   report's DB is held on the job queue for the run, so no reindex or lint-all on it
   STARTS under the report (one already running is not stopped). }
-procedure StartReport(const pQuestionId, pTarget, pCmdLine: string);
+procedure StartReport(const pQuestionId, pTarget, pCmdLine: string; const pPanelInFile: string = '';
+  pRecentre: Boolean = False);
 var
   Db  : string;
   Form: TDragLintReportProgressForm;
@@ -548,7 +570,7 @@ begin
     procedure(AExit: Integer; const AOut: string)
     begin
       if Db <> '' then JobQueue.ReleaseDb(Db);
-      HandleReportDone(pQuestionId, pTarget, AExit, AOut);
+      HandleReportDone(pQuestionId, pTarget, AExit, AOut, pPanelInFile, pRecentre);
     end,
     procedure
     begin
@@ -627,14 +649,48 @@ begin
       ToName:= '';
       if QuestionTakesSecondRoutine(Q.Id) and not PromptSecondRoutine(Q, ATarget, ToName) then Exit;
       var Shown: string:= if ToName = '' then ATarget else ATarget + ' -> ' + ToName;
-      StartReport(Q.Id, Shown, BuildAskCmdLine(ExeName, Q.Id, ATarget, FromFile, ToName));
+      { 1.60: with drag-lint-view.exe installed the chart opens in the panel, so the engine must not open the
+        browser too }
+      var UsePanel: Boolean:= ChartPanelAvailable;
+      StartReport(Q.Id, Shown, BuildAskCmdLine(ExeName, Q.Id, ATarget, FromFile, ToName, not UsePanel),
+        if UsePanel then FromFile else '');
     end);
+end;
+
+{ 1.60 CHARTFRAME: a recentre clicked in the chart page (relayed by drag-lint-view.exe): the same ask as a menu
+  click, without --open, its bundle navigating the panel's active tab. Every value comes from another process, so
+  the question must be in the catalog and the target must pass IsValidReportTarget. }
+procedure RecentreFromChart(const pQuestion, pTarget, pInFile: string);
+var
+  Q  : TReportQuestion;
+  Exe: string;
+begin
+  DebugLog(Format('Reports: recentre %s on %s', [pQuestion, pTarget]));
+  if not FindReportQuestion(pQuestion, Q) or QuestionTakesSecondRoutine(Q.Id) or not IsValidReportTarget(pTarget) then
+  begin
+    DebugLog('Reports: recentre refused (unknown question, a two-routine question, or a bad target)');
+    Exit;
+  end;
+  var InFile: string:= pInFile;
+  if InFile = '' then
+  begin
+    var View: IOTAEditView:= ActiveEditView;
+    if View <> nil then InFile:= View.Buffer.FileName;
+  end;
+  if not ResolveEngine(Exe) or not FileExists(Exe) or (InFile = '') then
+  begin
+    ShowMessage(MSG_PREFIX + 'the recentre needs drag-lint.exe and an open unit of the project.');
+    Exit;
+  end;
+  StartReport(Q.Id, pTarget, BuildAskCmdLine(Exe, Q.Id, pTarget, InFile, '', False), InFile, True);
 end;
 
 initialization
   GReportTexts:= TList<TDragLintReportTextForm>.Create;
+  SetChartRecentreHandler(RecentreFromChart);
 
 finalization
+  SetChartRecentreHandler(nil);
   while (GReportTexts <> nil) and (GReportTexts.Count > 0) do GReportTexts.Last.Free;
   FreeAndNil(GReportTexts);
   FreeAndNil(GCaretRun);

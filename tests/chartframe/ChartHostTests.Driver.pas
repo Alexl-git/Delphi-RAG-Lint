@@ -1,0 +1,320 @@
+unit ChartHostTests.Driver;
+
+{ TChartHostPanel against StubViewHost.exe (built beside the test exe by tests\plugin\run_v160_chartframe.ps1):
+  launch -> embed, resize reaches the child, bundles sent before the embed are delivered in order, the host's open /
+  recentre events arrive decoded, a "no WebView2" host reports exit 3, and freeing the panel leaves no host process. }
+
+interface
+
+uses
+  DUnitX.TestFramework
+  , System.SysUtils
+  , System.Generics.Collections
+  , Vcl.Forms
+  , DragLint.Plugin.ChartHost
+  ;
+
+type
+  [TestFixture]
+  TChartHostDriverTests = class
+  private
+    FForm: TForm;
+    FPanel: TChartHostPanel;
+    FEvents: TList<TChartEvent>;
+    FExitCode: Int64;
+    FEmbedded: Integer;
+    FWork: string;
+    FLog: string;
+    procedure HandleEvent(Sender: TObject; const pEvent: TChartEvent);
+    procedure HandleExit(Sender: TObject; pExitCode: Cardinal);
+    procedure HandleEmbedded(Sender: TObject);
+    function StubExe: string;
+    function MakeBundle(const pName: string): string;
+    function WaitFor(const pCond: TFunc<Boolean>; pMs: Cardinal): Boolean;
+    function LogText: string;
+    procedure LaunchAndEmbed(const pBundle: string);
+    function RealHost: string;
+    function LoadedCount(const pDirName: string): Integer;
+  public
+    [Setup] procedure SetUp;
+    [TearDown] procedure TearDown;
+    [Test] procedure LaunchEmbedsAsChild;
+    [Test] procedure BundlesBeforeEmbedArriveInOrder;
+    [Test] procedure HostEventsArriveDecoded;
+    [Test] procedure NoWebView2HostReportsExit3;
+    [Test] procedure FreeingThePanelClosesTheHost;
+    [Test] procedure ShowBundleWithoutHostIsRefused;
+    [Test] procedure RealHostDocksLoadsFollowsSizeAndNavigates;
+    [Test] procedure RealHostWithoutRuntimeExits3;
+  end;
+
+implementation
+
+uses
+  Winapi.Windows
+  , System.IOUtils
+  , System.Classes
+  ;
+
+const
+  WAIT_MS = 10000;
+  NO_EXIT = -1;
+  PANEL_W = 420;
+  PANEL_H = 260;
+  STEP_MS = 10;
+  FORM_MARGIN = 60;
+  SHRINK_W = 100;
+  SHRINK_H = 50;
+  EVENTS_FOR_TWO = 4;  { open + recentre per navigate }
+  LOG_TRIES = 50;
+
+procedure TChartHostDriverTests.SetUp;
+begin
+  FWork:= TPath.Combine(TPath.GetTempPath, 'dl-chartframe-' + IntToStr(GetCurrentProcessId) + '-' +
+    IntToStr(GetTickCount64));
+  TDirectory.CreateDirectory(FWork);
+  FLog:= TPath.Combine(FWork, 'stub.log');
+  SetEnvironmentVariable('DRAGLINT_STUB_VIEW_LOG', PChar(FLog));
+  FEvents:= TList<TChartEvent>.Create;
+  FExitCode:= NO_EXIT;
+  FEmbedded:= 0;
+  FForm:= TForm.CreateNew(nil);
+  FForm.SetBounds(0, 0, PANEL_W + FORM_MARGIN, PANEL_H + FORM_MARGIN);
+  FPanel:= TChartHostPanel.Create(FForm);
+  FPanel.Parent:= FForm;
+  FPanel.SetBounds(0, 0, PANEL_W, PANEL_H);
+  FPanel.OnChartEvent:= HandleEvent;
+  FPanel.OnHostExit:= HandleExit;
+  FPanel.OnEmbedded:= HandleEmbedded;
+  FForm.Show;
+end;
+
+procedure TChartHostDriverTests.TearDown;
+begin
+  FForm.Free;
+  FEvents.Free;
+  try
+    TDirectory.Delete(FWork, True);
+  except
+    { a log still open by a dying stub: the folder is in TEMP, left for the OS }
+  end;
+end;
+
+procedure TChartHostDriverTests.HandleEvent(Sender: TObject; const pEvent: TChartEvent);
+begin
+  FEvents.Add(pEvent);
+end;
+
+procedure TChartHostDriverTests.HandleExit(Sender: TObject; pExitCode: Cardinal);
+begin
+  FExitCode:= pExitCode;
+end;
+
+procedure TChartHostDriverTests.HandleEmbedded(Sender: TObject);
+begin
+  Inc(FEmbedded);
+end;
+
+function TChartHostDriverTests.StubExe: string;
+begin
+  Result:= TPath.Combine(ExtractFilePath(ParamStr(0)), 'StubViewHost.exe');
+end;
+
+function TChartHostDriverTests.MakeBundle(const pName: string): string;
+begin
+  Result:= TPath.Combine(FWork, pName);
+  TDirectory.CreateDirectory(Result);
+  TFile.WriteAllText(TPath.Combine(Result, BUNDLE_INDEX_HTML), '<html></html>');
+end;
+
+function TChartHostDriverTests.WaitFor(const pCond: TFunc<Boolean>; pMs: Cardinal): Boolean;
+var
+  Stop: UInt64;
+begin
+  Stop:= GetTickCount64 + pMs;
+  repeat
+    Application.ProcessMessages;  // dl:ok processmessages-in-loop@6635 -- the test pump: a console test has no other message loop, and the waits are bounded
+    if pCond() then Exit(True);
+    Sleep(STEP_MS);  // dl:ok sleep-in-vcl@b696 -- the bounded test pump between two ProcessMessages calls
+  until GetTickCount64 > Stop;
+  Result:= pCond();
+end;
+
+function TChartHostDriverTests.LogText: string;
+begin
+  Result:= '';
+  for var Try_: Integer:= 1 to LOG_TRIES do  { the stub may be appending right now }
+    try
+      if TFile.Exists(FLog) then Result:= TFile.ReadAllText(FLog, TEncoding.UTF8);
+      Exit;
+    except  // dl:ok try-except-swallowed@34a6 -- not swallowed: only the two sharing-violation classes are caught, each retries; any other exception propagates
+      on EInOutError do Sleep(STEP_MS);  // dl:ok sleep-in-vcl@d4f0 -- retry while the stub appends; at most LOG_TRIES x 10 ms
+      on EFileStreamError do Sleep(STEP_MS);  // dl:ok sleep-in-vcl@f9e1 -- retry while the stub appends; at most LOG_TRIES x 10 ms
+    end;
+end;
+
+procedure TChartHostDriverTests.LaunchAndEmbed(const pBundle: string);
+begin
+  Assert.IsTrue(FileExists(StubExe), 'stub host built beside the test exe: ' + StubExe);
+  Assert.IsTrue(FPanel.Launch(StubExe, pBundle, GetCurrentProcessId), 'launch, error ' +
+    IntToStr(FPanel.LastLaunchError));
+  Assert.IsTrue(WaitFor(function: Boolean begin Result:= FPanel.State = chsEmbedded end, WAIT_MS),
+    'embedded within 10 s; log: ' + LogText);
+end;
+
+procedure TChartHostDriverTests.LaunchEmbedsAsChild;
+begin
+  LaunchAndEmbed(MakeBundle('b1'));
+  Assert.AreEqual(1, FEmbedded, 'OnEmbedded once');
+  Assert.IsTrue(FPanel.HostWindow <> 0, 'host window known');
+  Assert.IsTrue(GetParent(FPanel.HostWindow) = FPanel.Handle, 'the host window is a child of the panel');
+  Assert.Contains(LogText, 'parent=' + IntToStr(NativeUInt(FPanel.Handle)) + ' pid=' + IntToStr(GetCurrentProcessId),
+    'the host was given this panel and this process');
+end;
+
+procedure TChartHostDriverTests.BundlesBeforeEmbedArriveInOrder;
+var
+  B2, B3, L: string;
+begin
+  Assert.IsTrue(FPanel.Launch(StubExe, MakeBundle('b1'), GetCurrentProcessId), 'launch');
+  B2:= MakeBundle('b2');
+  B3:= MakeBundle('b3');
+  Assert.IsTrue(FPanel.Send(EncodeNavigate(B2)), 'queued while starting');
+  Assert.IsTrue(FPanel.Send(EncodeNavigate(B3)), 'queued while starting');
+  Assert.IsTrue(WaitFor(function: Boolean begin Result:= FEvents.Count >= EVENTS_FOR_TWO end, WAIT_MS),
+    'both bundles answered; log: ' + LogText);
+  L:= LogText;
+  Assert.IsTrue(L.Contains('navigate '), 'navigates delivered');
+  Assert.IsTrue(Pos(ExtractFileName(B2) + '"', L) < Pos(ExtractFileName(B3) + '"', L), 'in order');
+end;
+
+procedure TChartHostDriverTests.HostEventsArriveDecoded;
+var
+  B2: string;
+begin
+  LaunchAndEmbed(MakeBundle('b1'));
+  B2:= MakeBundle('b2');
+  Assert.IsTrue(FPanel.Send(EncodeNavigate(B2)));
+  Assert.IsTrue(WaitFor(function: Boolean begin Result:= FEvents.Count >= 2 end, WAIT_MS),
+    'open + recentre arrived; log: ' + LogText);
+  Assert.AreEqual(Ord(cekOpen), Ord(FEvents[0].Kind));
+  Assert.AreEqual(B2, FEvents[0].FileName, 'the open names the bundle the stub got');
+  Assert.AreEqual(1, FEvents[0].Line);
+  Assert.AreEqual(Ord(cekRecentre), Ord(FEvents[1].Kind));
+  Assert.AreEqual('Stub.Target1', FEvents[1].Target);
+end;
+
+procedure TChartHostDriverTests.NoWebView2HostReportsExit3;
+begin
+  Assert.IsTrue(FPanel.Launch(StubExe, MakeBundle('exit3-bundle'), GetCurrentProcessId), 'launch');
+  Assert.IsTrue(WaitFor(function: Boolean begin Result:= FExitCode <> NO_EXIT end, WAIT_MS), 'exit seen');
+  Assert.AreEqual(Int64(VIEW_HOST_EXIT_NO_WEBVIEW2), FExitCode);
+  Assert.AreEqual(Ord(chsIdle), Ord(FPanel.State), 'idle again');
+  Assert.AreEqual(Cardinal(0), FPanel.HostProcessId);
+end;
+
+procedure TChartHostDriverTests.FreeingThePanelClosesTheHost;
+var
+  Pid: Cardinal;
+  H: THandle;
+begin
+  LaunchAndEmbed(MakeBundle('b1'));
+  Pid:= FPanel.HostProcessId;
+  Assert.IsTrue(Pid <> 0, 'host pid known');
+  H:= OpenProcess(SYNCHRONIZE, False, Pid);
+  Assert.IsTrue(H <> 0, 'host process open');
+  try
+    FreeAndNil(FForm);  { frees the panel }
+    Assert.AreEqual(Cardinal(WAIT_OBJECT_0), WaitForSingleObject(H, WAIT_MS), 'host gone after the panel is freed');
+  finally
+    CloseHandle(H);
+  end;
+  Assert.AreEqual(Int64(NO_EXIT), FExitCode, 'a deliberate end raises no OnHostExit');
+  Assert.Contains(LogText, 'close ', 'ended by the close command, not killed');
+end;
+
+procedure TChartHostDriverTests.ShowBundleWithoutHostIsRefused;
+begin
+  Assert.IsFalse(FPanel.Send(EncodeNavigate(MakeBundle('b1'))), 'no host running');
+end;
+
+{ ---- against the real drag-lint-view.exe (VIEWHOST), when DRAGLINT_CHART_REAL_HOST names it ---- }
+
+function TChartHostDriverTests.RealHost: string;
+begin
+  Result:= GetEnvironmentVariable('DRAGLINT_CHART_REAL_HOST');
+  if (Result <> '') and not FileExists(Result) then Result:= '';
+end;
+
+function TChartHostDriverTests.LoadedCount(const pDirName: string): Integer;
+begin
+  Result:= 0;
+  for var E: TChartEvent in FEvents do
+    if (E.Kind = cekLoaded) and E.Text.Contains('/' + pDirName + '/') then Inc(Result);
+end;
+
+procedure TChartHostDriverTests.RealHostDocksLoadsFollowsSizeAndNavigates;
+var
+  Exe, B2: string;
+  R: TRect;
+  Pid: Cardinal;
+  H: THandle;
+begin
+  Exe:= RealHost;
+  if Exe = '' then
+  begin
+    Assert.Pass('skipped: DRAGLINT_CHART_REAL_HOST is not set (run_v160_chartframe.ps1 -HostExe)');
+    Exit;
+  end;
+  Assert.IsTrue(FPanel.Launch(Exe, MakeBundle('r1'), GetCurrentProcessId), 'launch');
+  Assert.IsTrue(WaitFor(function: Boolean begin Result:= FPanel.State = chsEmbedded end, WAIT_MS * 2), 'docked');
+  Assert.IsTrue(GetAncestor(FPanel.HostWindow, GA_PARENT) = FPanel.Handle, 'the host window is a child of the panel');
+  Assert.IsTrue(WaitFor(function: Boolean begin Result:= LoadedCount('r1') > 0 end, WAIT_MS * 2), 'first bundle loaded');
+  FPanel.SetBounds(0, 0, PANEL_W - SHRINK_W, PANEL_H - SHRINK_H);
+  Assert.IsTrue(WaitFor(function: Boolean
+    begin
+      GetClientRect(FPanel.HostWindow, R);
+      Result:= (R.Width = FPanel.ClientWidth) and (R.Height = FPanel.ClientHeight);
+    end, WAIT_MS), 'the host follows the panel size');
+  B2:= MakeBundle('r2');
+  Assert.IsTrue(FPanel.Send(EncodeNavigate(B2)), 'navigate taken');
+  Assert.IsTrue(WaitFor(function: Boolean begin Result:= LoadedCount('r2') > 0 end, WAIT_MS * 2), 'second bundle loaded');
+  Assert.IsTrue(FPanel.Send(EncodeHostCommand('back')), 'back taken');
+  Assert.IsTrue(WaitFor(function: Boolean begin Result:= LoadedCount('r1') > 1 end, WAIT_MS * 2), 'back reloaded r1');
+  Assert.IsTrue(FPanel.Send(EncodeHostCommand('forward')), 'forward taken');
+  Assert.IsTrue(WaitFor(function: Boolean begin Result:= LoadedCount('r2') > 1 end, WAIT_MS * 2), 'forward reloaded r2');
+  Pid:= FPanel.HostProcessId;
+  H:= OpenProcess(SYNCHRONIZE, False, Pid);
+  try
+    FreeAndNil(FForm);
+    Assert.AreEqual(Cardinal(WAIT_OBJECT_0), WaitForSingleObject(H, WAIT_MS), 'host gone after the panel is freed');
+  finally
+    CloseHandle(H);
+  end;
+end;
+
+procedure TChartHostDriverTests.RealHostWithoutRuntimeExits3;
+var
+  Exe: string;
+begin
+  Exe:= RealHost;
+  if Exe = '' then
+  begin
+    Assert.Pass('skipped: DRAGLINT_CHART_REAL_HOST is not set');
+    Exit;
+  end;
+  SetEnvironmentVariable('DRAGLINT_VIEW_NO_RUNTIME', '1');  { VIEWHOST's switch: behave as if WebView2 were missing }
+  try
+    Assert.IsTrue(FPanel.Launch(Exe, MakeBundle('r3'), GetCurrentProcessId), 'launch');
+  finally
+    SetEnvironmentVariable('DRAGLINT_VIEW_NO_RUNTIME', nil);
+  end;
+  Assert.IsTrue(WaitFor(function: Boolean begin Result:= FExitCode <> NO_EXIT end, WAIT_MS), 'exit seen');
+  Assert.AreEqual(Int64(VIEW_HOST_EXIT_NO_WEBVIEW2), FExitCode);
+  Assert.IsTrue(ViewHostExitFallsBack(ClassifyViewHostExit(Cardinal(FExitCode))), 'the frame falls back to the browser');
+end;
+
+initialization
+  TDUnitX.RegisterTestFixture(TChartHostDriverTests);
+
+end.
