@@ -178,10 +178,10 @@ try {
   Check 'typeat --format json keeps its old fields' ($j.resolved -eq 'TypeFx.TBase.Create') "$($j.resolved)"
 
   # Control: without the table typeat is what it was.
-  $py = Join-Path $WorkDir 'drop.py'
-  [IO.File]::WriteAllText($py, "import sqlite3, sys`nc = sqlite3.connect(sys.argv[1])`nc.execute('DROP TABLE ref_types')`nc.commit()`nc.close()`n")
-  python $py $db
-  Check 'control: table dropped' ($LASTEXITCODE -eq 0)
+  . (Join-Path $PSScriptRoot 'SqliteHelper.ps1')
+  Initialize-DlSqlite -Dll (Join-Path (Split-Path $Exe -Parent) 'sqlite3.dll')
+  $dropRc = Invoke-DlSqlite $db 'DROP TABLE ref_types'
+  Check 'control: table dropped' ($dropRc -ge 0)
   $t2 = (& $Exe typeat $pos --db $db) | Out-String
   Check 'POSITIVE: no table -> the old path, no static type line' (($t2 -notmatch 'StaticType') -and ($t2 -match 'TBase\.Create')) $t2.Trim().Replace("`r`n", ' / ')
 

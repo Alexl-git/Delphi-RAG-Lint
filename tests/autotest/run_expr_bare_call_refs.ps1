@@ -131,21 +131,16 @@ end.
 $db = Join-Path $WorkDir 'expr.sqlite'
 & { $ErrorActionPreference = 'Continue'; & $Exe index $WorkDir --db $db --quiet 2>&1 | ForEach-Object { "$_" } } | Out-Null
 
-$py = Join-Path $WorkDir 'refs.py'
-@'
-import sqlite3, sys, json
-c = sqlite3.connect(sys.argv[1])
-out = {}
-for nm in ('LoopsBackIntoScan','KeepGoing','ItemLimit','GuardedByParens','SelectorSource','NeverCalledAtAll'):
-    out[nm] = c.execute("SELECT COUNT(*) FROM refs WHERE name_text LIKE ? COLLATE NOCASE", (nm,)).fetchone()[0]
-out['LLocal_call_refs'] = c.execute(
-    "SELECT COUNT(*) FROM refs WHERE name_text LIKE 'LLocal' COLLATE NOCASE AND kind = 'call'").fetchone()[0]
-out['LLocal_refs'] = c.execute(
-    "SELECT COUNT(*) FROM refs WHERE name_text LIKE 'LLocal' COLLATE NOCASE").fetchone()[0]
-print(json.dumps(out))
-c.close()
-'@ | Set-Content $py -Encoding ascii
-$refs = (& python $py $db) -join "`n" | ConvertFrom-Json | ForEach-Object { $_ }
+. (Join-Path $PSScriptRoot 'SqliteHelper.ps1')
+Initialize-DlSqlite -Dll (Join-Path (Split-Path $Exe -Parent) 'sqlite3.dll')
+function RefCount([string]$Where) { return [int]@(Get-DlSqliteRows $db "SELECT COUNT(*) AS n FROM refs WHERE $Where")[0]['n'] }
+$refs = [ordered]@{}
+foreach ($nm in 'LoopsBackIntoScan','KeepGoing','ItemLimit','GuardedByParens','SelectorSource','NeverCalledAtAll') {
+  $refs[$nm] = RefCount "name_text LIKE '$nm' COLLATE NOCASE"
+}
+$refs['LLocal_call_refs'] = RefCount "name_text LIKE 'LLocal' COLLATE NOCASE AND kind = 'call'"
+$refs['LLocal_refs'] = RefCount "name_text LIKE 'LLocal' COLLATE NOCASE"
+$refs = [pscustomobject]$refs
 
 Write-Host 'Reference index' -ForegroundColor Cyan
 Check 'exprUnary operand  (if not X then)' ($refs.LoopsBackIntoScan -ge 1) "refs=$($refs.LoopsBackIntoScan)"
