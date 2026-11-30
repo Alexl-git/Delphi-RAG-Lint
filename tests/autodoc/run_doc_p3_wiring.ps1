@@ -21,7 +21,7 @@
   plan anticipated. Computing at render time (see ComputeWiring's header for why
   that was necessary anyway) turns it into a real test instead: seed one
   orm_links row plus its fb_relations/fb_columns rows straight into the scratch
-  DB with python, then run `document` and assert the line. The seeded ids come
+  DB through the engine's sqlite3.dll, then run `document` and assert the line. The seeded ids come
   from the freshly-indexed symbols table, so nothing is hardcoded.
 
   Runs from a NEUTRAL CWD (C:\TEMP), pwsh 7.
@@ -39,6 +39,7 @@ function Check($n,$ok,$d=''){ Write-Host ("[{0}] {1} {2}" -f (@('FAIL','PASS')[[
 function Skip($n,$why){ Write-Host ("[SKIP] {0} -- {1}" -f $n,$why) -ForegroundColor Yellow }
 
 $exePath = (Resolve-Path $Exe).Path
+. "$PSScriptRoot\..\DlSqlite.ps1"; Import-DlSqlite -Dll (Join-Path (Split-Path -Parent $exePath) 'sqlite3.dll')
 $fx      = (Resolve-Path (Join-Path $PSScriptRoot 'fixtures\docp3\wiring.pas')).Path
 
 function Get-FileMd5([string]$p) { (Get-FileHash -Algorithm MD5 -Path $p).Hash }
@@ -80,12 +81,8 @@ Copy-Item $fx $tgt -Force
 Check 'index exits 0' ($LASTEXITCODE -eq 0)
 
 # --- (1) the precondition the whole suite rests on. -------------------------
-$diRow = ((& { $ErrorActionPreference = 'Continue'; python -c @"
-import sqlite3
-c = sqlite3.connect(r'$db')
-r = c.execute('SELECT interface_name, impl_name, lifetime FROM di_bindings').fetchall()
-print('|'.join(r[0]) if r else '<none>')
-"@ 2>&1 | ForEach-Object { "$_" } }) -join ' ').Trim()
+$diRows = [DlSqlite]::Query($db, 'SELECT interface_name, impl_name, lifetime FROM di_bindings')
+$diRow = if ($diRows.Count -gt 0) { ($diRows[0] | ForEach-Object { [string]$_ }) -join '|' } else { '<none>' }
 Check '1. PRECONDITION: the DI extractor produced a di_bindings row for the fixture shape' `
   ($diRow -eq 'IFolderService|TFolderService|singleton') "got=[$diRow]"
 
@@ -116,36 +113,35 @@ Check '4. a second apply after a reindex is byte-identical' `
 # ===========================================================================
 # (5) THE DATASET HALF -- seeded, because no corpus has orm_links rows.
 # ===========================================================================
-$seeded = ((& { $ErrorActionPreference = 'Continue'; python -c @"
-import sqlite3, time
-c = sqlite3.connect(r'$db')
-row = c.execute("SELECT id FROM symbols WHERE name = 'TFolderService' AND kind = 'class'").fetchone()
-if not row:
-    print('<no-symbol>')
-else:
-    sid = row[0]
-    now = int(time.time())
-    # NO symbols ROW IS INSERTED for the SQL side. orm_links joins fb_relations
-    # on sql_table_symbol_id, so the two only have to agree on ONE id -- the id
-    # does not have to resolve to anything. The first version of this seed did
-    # insert a stand-in symbol with kind='table' and it broke the engine
-    # outright ('FATAL: Exception: Unknown symbol kind: "table"'), which the
-    # batch path then swallowed into a silently unchanged doc block. A test
-    # fixture must not teach the store a kind the store cannot read back.
-    sqlsid = 999000001
-    c.execute('INSERT INTO fb_relations(name, sql_table_symbol_id, owner, system_flag, description, snapshot_at) '
-              "VALUES ('FOLDERS', ?, NULL, 0, NULL, ?)", (sqlsid, now))
-    relid = c.execute('SELECT last_insert_rowid()').fetchone()[0]
-    for i, col in enumerate(['ID', 'NAME', 'PARENT_ID']):
-        c.execute('INSERT INTO fb_columns(relation_id, name, position, nullable, snapshot_at) VALUES (?, ?, ?, 1, ?)', (relid, col, i, now))
-    c.execute('INSERT INTO orm_links(delphi_symbol_id, delphi_db_index, sql_symbol_id, sql_db_index, confidence, link_kind, evidence, computed_at) '
-              "VALUES (?, 0, ?, 0, 100, 'table', 'seeded by run_doc_p3_wiring', ?)", (sid, sqlsid, now))
-    c.commit()
-    print('ok')
-"@ 2>&1 | ForEach-Object { "$_" } }) -join ' ').Trim()
+# NO symbols ROW IS INSERTED for the SQL side. orm_links joins fb_relations
+# on sql_table_symbol_id, so the two only have to agree on ONE id -- the id
+# does not have to resolve to anything. The first version of this seed did
+# insert a stand-in symbol with kind='table' and it broke the engine
+# outright ('FATAL: Exception: Unknown symbol kind: "table"'), which the
+# batch path then swallowed into a silently unchanged doc block. A test
+# fixture must not teach the store a kind the store cannot read back.
+$seedRow = [DlSqlite]::Query($db, "SELECT id FROM symbols WHERE name = 'TFolderService' AND kind = 'class'")
+if ($seedRow.Count -eq 0) {
+  $seeded = '<no-symbol>'
+} else {
+  $sid = [long]$seedRow[0][0]
+  $now = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
+  $sqlsid = 999000001
+  $relSel = "(SELECT id FROM fb_relations WHERE name = 'FOLDERS' AND sql_table_symbol_id = $sqlsid)"
+  $seedSql = @(
+    'BEGIN;',
+    "INSERT INTO fb_relations(name, sql_table_symbol_id, owner, system_flag, description, snapshot_at) VALUES ('FOLDERS', $sqlsid, NULL, 0, NULL, $now);",
+    "INSERT INTO fb_columns(relation_id, name, position, nullable, snapshot_at) VALUES ($relSel, 'ID', 0, 1, $now);",
+    "INSERT INTO fb_columns(relation_id, name, position, nullable, snapshot_at) VALUES ($relSel, 'NAME', 1, 1, $now);",
+    "INSERT INTO fb_columns(relation_id, name, position, nullable, snapshot_at) VALUES ($relSel, 'PARENT_ID', 2, 1, $now);",
+    "INSERT INTO orm_links(delphi_symbol_id, delphi_db_index, sql_symbol_id, sql_db_index, confidence, link_kind, evidence, computed_at) VALUES ($sid, 0, $sqlsid, 0, 100, 'table', 'seeded by run_doc_p3_wiring', $now);",
+    'COMMIT;') -join "`n"
+  $seedRc = [DlSqlite]::Exec($db, $seedSql)
+  $seeded = if ($seedRc -eq 0) { 'ok' } else { "sqlite rc=$seedRc" }
+}
 
 if ($seeded -ne 'ok') {
-  Skip '5. Dataset: half' "could not seed orm_links/fb_relations/fb_columns into the scratch DB (python said: $seeded). The assertion is NOT silently dropped -- it did not run."
+  Skip '5. Dataset: half' "could not seed orm_links/fb_relations/fb_columns into the scratch DB (sqlite said: $seeded). The assertion is NOT silently dropped -- it did not run."
 } else {
   # Just re-apply: the repair path regenerates the managed block in place, and
   # the fact is computed at RENDER time, so the seeded rows are visible
