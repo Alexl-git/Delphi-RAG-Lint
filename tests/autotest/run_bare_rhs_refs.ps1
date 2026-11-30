@@ -123,26 +123,13 @@ $indexOut = & { $ErrorActionPreference = 'Continue'; & $Exe index $work --db $db
 $indexExit = $LASTEXITCODE
 Check 'index exits 0' ($indexExit -eq 0) "exit=$indexExit; $($indexOut -join ' | ')"
 
-# --- direct refs-table assertions via python's sqlite3 module ---
-$py = Join-Path $WorkDir 'refquery.py'
-@'
-import sqlite3, sys, json
-c = sqlite3.connect(sys.argv[1])
-name = sys.argv[2]
-kind = sys.argv[3]
-cur = c.execute(
-    "SELECT name_text, kind, start_line, start_col FROM refs WHERE name_text = ? AND kind = ? ORDER BY start_line",
-    (name, kind)
-)
-cols = [d[0] for d in cur.description]
-rows = [dict(zip(cols, r)) for r in cur.fetchall()]
-print(json.dumps(rows))
-c.close()
-'@ | Set-Content $py -Encoding ascii
+# --- direct refs-table assertions via the engine's sqlite3.dll (SqliteHelper.ps1) ---
+. (Join-Path $PSScriptRoot 'SqliteHelper.ps1')
+Initialize-DlSqlite -Dll (Join-Path (Split-Path $Exe -Parent) 'sqlite3.dll')
 
 function Get-Refs([string]$Name, [string]$Kind) {
-  $raw = (python $py $db $Name $Kind) -join "`n"
-  return ($raw | ConvertFrom-Json | ForEach-Object { $_ })
+  $q = "SELECT name_text, kind, start_line, start_col FROM refs WHERE name_text = '$($Name.Replace("'", "''"))' AND kind = '$($Kind.Replace("'", "''"))' ORDER BY start_line"
+  return @(Get-DlSqliteRows $db $q | ForEach-Object { [pscustomobject]$_ })
 }
 
 Write-Host ''
