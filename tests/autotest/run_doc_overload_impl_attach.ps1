@@ -61,8 +61,7 @@
 [CmdletBinding()]
 param(
   [string]$Exe     = '',
-  [string]$WorkDir = "$env:TEMP\drag-lint-doc-overload-impl-attach-$PID",
-  [string]$Python  = 'C:\Python314\python.exe'
+  [string]$WorkDir = "$env:TEMP\drag-lint-doc-overload-impl-attach-$PID"
 )
 # Defaults that need the script path are resolved HERE, not in param(): Windows PowerShell 5 run with
 # -File leaves $PSScriptRoot/$MyInvocation empty inside an advanced script's param block (Repo became C:\).
@@ -127,21 +126,11 @@ Check 'index exits 0' ($indexExit -eq 0) "exit=$indexExit; $($indexOut | Select-
 # --- 1. Primary: per-overload impl_start_line/impl_end_line, direct DB read. ------
 Write-Host ''
 Write-Host 'Per-overload impl_start_line/impl_end_line (direct DB read, distinguished by signature)' -ForegroundColor Cyan
-$chk = Join-Path $WorkDir 'check.py'
-Set-Content -Path $chk -Encoding ascii -Value @'
-import sqlite3, sys
-c = sqlite3.connect("file:" + sys.argv[1] + "?mode=ro", uri=True)
-for sig, s, e in c.execute(
-    "SELECT signature, impl_start_line, impl_end_line FROM symbols "
-    "WHERE qualified_name='uOverloadImplAttach.TCalc.Combine' ORDER BY signature"):
-    print(sig, s, e)
-c.close()
-'@
-# The historical default, else the first python on PATH (backlog #30: a fixed
-# C:\Python314 made this runner fail or skip on any other machine).
-if (-not (Test-Path $Python)) { $pyCmd = Get-Command python -ErrorAction SilentlyContinue | Select-Object -First 1; if ($pyCmd) { $Python = $pyCmd.Source } }
-if (-not (Test-Path $Python)) { Write-Host "SKIP: no python found ($Python, nor on PATH) -- the DB rows cannot be read" -ForegroundColor Yellow; exit 77 }
-$rows = & $Python $chk $db
+. (Join-Path $PSScriptRoot 'SqliteHelper.ps1')
+Initialize-DlSqlite -Dll (Join-Path (Split-Path $Exe -Parent) 'sqlite3.dll')
+function NoneIfNull($v) { if ($null -eq $v) { return 'None' } else { return "$v" } }
+$rows = @(Get-DlSqliteRows $db "SELECT signature, impl_start_line AS s, impl_end_line AS e FROM symbols WHERE qualified_name='uOverloadImplAttach.TCalc.Combine' ORDER BY signature" |
+  ForEach-Object { (NoneIfNull $_['signature']) + ' ' + (NoneIfNull $_['s']) + ' ' + (NoneIfNull $_['e']) })
 Write-Host ("  DB: " + ($rows -join ' | ')) -ForegroundColor DarkGray
 
 $byIntSig = "(A, B: Integer): Integer"
