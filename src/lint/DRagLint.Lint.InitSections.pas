@@ -1434,6 +1434,30 @@ var
   LibMemo   : TObjectDictionary<Int64, TDictionary<string, string>>;
   LibRefs   : TObjectDictionary<Int64, TList<TReference>>;
   LibTarget : TDictionary<string, Int64>;
+  LibByName : TDictionary<string, TArray<TSymbol>>;
+  LibUnit   : TDictionary<Int64, string>;
+  NameAsks  : Integer;
+
+  { v161 PERF2: the library symbols of one exact name, read once. LibraryTarget's key carries the calling file and
+    receiver, so the same name (Create, Add, Format ...) was read again for every file and receiver: 517 of the
+    rule's 531 s on drag-lint's own index. }
+  function LibSymbolsNamed(const AName: string): TArray<TSymbol>;
+  begin
+    Inc(NameAsks);
+    if LibByName.TryGetValue(AName, Result) then Exit;
+    Result:= ALibraryStore.FindSymbolsByExactName(AName);
+    LibByName.Add(AName, Result);
+  end;
+
+  { v161 PERF2: the lower-case unit name of a library file, read once per file. }
+  function LibUnitOf(AFileId: Int64): string;
+  begin
+    if LibUnit.TryGetValue(AFileId, Result) then Exit;
+    Result:= LowerCase(TPath.GetFileNameWithoutExtension(ALibraryStore.GetFilePath(AFileId)));
+    LibUnit.Add(AFileId, Result);
+  end;
+
+var
   Bound     : TDictionary<Int64, string>;
 
   { The one library routine an unresolved call names: same name, in a unit the calling file uses, and (with a
@@ -1453,7 +1477,7 @@ var
         Result:= 0;
         var BoundHits: Integer:= 0;
         var Dot: Integer:= LastDelimiter('.', ABound);
-        for var S in ALibraryStore.FindSymbolsByExactName(Copy(ABound, Dot + 1, MaxInt)) do
+        for var S in LibSymbolsNamed(Copy(ABound, Dot + 1, MaxInt)) do
           if SameText(S.QualifiedName, ABound) then
           begin
             Inc(BoundHits);
@@ -1468,10 +1492,9 @@ var
     if LibTarget.TryGetValue(Key, Result) then Exit;
     Result:= 0;
     var Hits: Integer:= 0;
-    for var S in ALibraryStore.FindSymbolsByExactName(AReference.NameText) do
+    for var S in LibSymbolsNamed(AReference.NameText) do
     begin
-      var UnitName: string:= TPath.GetFileNameWithoutExtension(ALibraryStore.GetFilePath(S.FileId));
-      if not Graph.FileUses(ACaller.FileId, LowerCase(UnitName)) then Continue;
+      if not Graph.FileUses(ACaller.FileId, LibUnitOf(S.FileId)) then Continue;
       if (AReference.ReceiverText <> '')
         and not EndsText('.' + AReference.ReceiverText + '.' + AReference.NameText, S.QualifiedName) then Continue;
       Inc(Hits);
@@ -1530,6 +1553,9 @@ begin
   LibMemo:= TObjectDictionary<Int64, TDictionary<string, string>>.Create([doOwnsValues]);
   LibRefs:= TObjectDictionary<Int64, TList<TReference>>.Create([doOwnsValues]);
   LibTarget:= TDictionary<string, Int64>.Create;
+  LibByName:= TDictionary<string, TArray<TSymbol>>.Create;
+  LibUnit:= TDictionary<Int64, string>.Create;
+  NameAsks:= 0;
   Bound:= TDictionary<Int64, string>.Create;
   try
     for var Pair in Graph.Units do
@@ -1595,8 +1621,13 @@ begin
       Findings.Add(F);
     end;
     Result:= Findings.ToArray;
+    if GetEnvironmentVariable('DRAGLINT_PROFILE') <> '' then
+      Writeln(ErrOutput, Format('  %s: %d library name read(s) for %d lookup(s)',
+        [HEAVY_INITIALIZATION_RULE, LibByName.Count, NameAsks]));
   finally
     Bound.Free;
+    LibUnit.Free;
+    LibByName.Free;
     LibTarget.Free;
     LibRefs.Free;
     LibMemo.Free;
