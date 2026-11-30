@@ -266,11 +266,10 @@ begin
   for VItem in pPlan.Plan.Items do
   begin
     VId := ChangeIdOf(pPlan, VItem);
-    if VId > 0 then
-      Result := Result + [Format('[%d] %s %s (%s)', [VId, OP_NAMES[pPlan.Changes[VId - 1].Op], VItem.RegionId, VItem.Target])]
-    else
-      Result := Result + ['  ' + STATE_NAMES[VItem.State] + ' ' + (if VItem.RegionId = '' then VItem.Target
-        else VItem.RegionId + ' (' + VItem.Target + ')') + (if VItem.Reason = '' then '' else ': ' + VItem.Reason)];
+    Result := Result + [if VId > 0 then
+      Format('[%d] %s %s (%s)', [VId, OP_NAMES[pPlan.Changes[VId - 1].Op], VItem.RegionId, VItem.Target])
+      else '  ' + STATE_NAMES[VItem.State] + ' ' + (if VItem.RegionId = '' then VItem.Target else VItem.RegionId + ' (' + VItem.Target + ')')
+        + (if VItem.Reason = '' then '' else ': ' + VItem.Reason)];
     for VNote in VItem.Notes do
       Result := Result + ['    note: ' + VNote];
   end;

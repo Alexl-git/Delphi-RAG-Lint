@@ -1,0 +1,58 @@
+{
+  "id": "field-repository-calc-gen",
+  "title": "Field repository: generated calc fields",
+  "group": "maintenance",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "1.61.0-alpha",
+  "summary": "Writes a dataset's stored calculated-field bodies into one volatile OnCalcFields region, in dependency order",
+  "intro": "Read this when the OnCalcFields code of a form should come from the field repository. The plan is shown first (a dry run); a calc cycle or a shared or missing handler is refused, and a region you edited by hand is replaced only after a backup is kept.",
+  "wikiPage": "field-repository-calc-gen",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "repo",
+      "sub": "gen-calc",
+      "usage": "drag-lint repo gen-calc --dfm <file.dfm> [--unit <file.pas>] [--dataset <Name>] [--apply | --select <file>] [--dry-run] [--json] (--repo <file> | --project <project file>)",
+      "flags": [
+        {
+          "name": "--dfm",
+          "arg": "<file.dfm>"
+        },
+        {
+          "name": "--unit",
+          "arg": "<file.pas>"
+        },
+        {
+          "name": "--dataset",
+          "arg": "<Name>"
+        },
+        {
+          "name": "--select",
+          "arg": "<file>"
+        },
+        {
+          "name": "--repo",
+          "arg": "<file>"
+        },
+        {
+          "name": "--project",
+          "arg": "<project file>"
+        },
+        {
+          "name": "--apply"
+        },
+        {
+          "name": "--dry-run"
+        },
+        {
+          "name": "--json"
+        }
+      ],
+      "helpOrder": 122,
+      "help": ["  drag-lint repo gen-calc       --dfm <file.dfm> [--unit <file.pas>] [--dataset <Name>] [--apply | --select <file>] [--dry-run] [--json] (--repo <file> | --project <project file>)   (writes the stored calc bodies of a dataset into ONE volatile DLFR OnCalcFields region at the end of the handler, in dependency order, macros expanded; a calc cycle is refused; a hashed region is converted; --select takes a file with a # plan <id> line and region ids; no --apply = dry run; exit 1 a region refused or not written, 2 usage)"]
+    }
+  ],
+  "audience": "both",
+  "related": ["field-repository", "field-repository-handlers"]
+}

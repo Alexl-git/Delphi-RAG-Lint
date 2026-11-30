@@ -843,6 +843,7 @@ var
   VSpot: TMethodSpot;
   VRegion: TDlfrRegion;
 begin
+  VRegion := Default(TDlfrRegion);
   Result := FindMethodSpot(pNew, pFile, pJob.Method, ScanPascal(pNew), VSpot);
   if Result <> '' then
     Exit;
@@ -1065,6 +1066,7 @@ begin
   pItem.Target := pJob.Method;
   pItem.State := fhsRefused;
   VState := drsUnusable;
+  VRegion := Default(TDlfrRegion);
   VConverted := False;
   if not IsAsciiText(pText) then
     pItem.Reason := 'the unit is not 7-bit ASCII'
@@ -1443,6 +1445,7 @@ var
   VRegion: TDlfrRegion;
   VReason: string;
 begin
+  VRegion := Default(TDlfrRegion);
   Result := DlfrRegionUsable(FindDlfrRegion(pText, pId, VRegion, VReason), VRegion, True);
 end;
 
@@ -1650,12 +1653,15 @@ function TFormPlan.Execute(const pDatasets: TArray<string>): TFrhPlan;
 var
   VReport: TDfmrDatasetReport;
   VDataset: TDfmrDataset;
+  VSkip: Boolean;
 begin
   for VReport in PlanDfmRead(FRepo, [FForm.FileName], if Length(pDatasets) = 1 then pDatasets[0] else '').Datasets do
     for VDataset in FForm.Datasets do
-      if SameText(VDataset.Name, VReport.Dataset) and ((pDatasets = nil) or MatchText(VDataset.Name, pDatasets))
-        and not (FVolatile and (VDataset.OnCalcFields = '') and (VReport.TableName = '')) then
+    begin
+      VSkip := FVolatile and (VDataset.OnCalcFields = '') and (VReport.TableName = '');
+      if SameText(VDataset.Name, VReport.Dataset) and ((pDatasets = nil) or MatchText(VDataset.Name, pDatasets)) and not VSkip then
         PlanDataset(VDataset, VReport.TableName, VReport.Unresolved);
+    end;
   Result := FPlan;
 end;
 
