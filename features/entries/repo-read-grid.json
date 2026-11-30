@@ -6,7 +6,7 @@
   "status": "shipped",
   "since": "1.60.0-alpha",
   "summary": "Read the columns of every TcxGridDBTableView and TDBGrid of a form, and its unbound columns, into the field repository",
-  "intro": "Read this when the grids of a form should be remembered by the field repository. `drag-lint repo read-grid --dfm <form.dfm> --repo <file>` reads every TcxGridDBTableView and TDBGrid of the form (or one with --from) and prints the change set that stores their columns in DL_GRID_COLUMNS: caption, field, width, editor class, Properties lines and column event names. A column with no field, or a field the dataset lacks, becomes an unbound graphic or text entry of the table. --apply or --select writes the changes after a backup.",
+  "intro": "Read this when the grids of a form should be remembered by the field repository. `drag-lint repo read-grid --dfm <form.dfm> --repo <file>` reads every TcxGridDBTableView and TDBGrid of the form (or one with --from) and prints the change set that stores their columns in DL_GRID_COLUMNS: caption, field, width, editor class, Properties lines and column event names. A column with no field, or a field the dataset lacks, becomes an unbound graphic or text entry of the table. --apply or --select writes the changes after a backup. With --json every column also carries container, rowIndex, colIndex and layout, and every view its containers (bands / groups).",
   "wikiPage": "repo-read-grid",
   "surfaces": [
     {
