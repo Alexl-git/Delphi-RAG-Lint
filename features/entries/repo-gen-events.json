@@ -1,0 +1,71 @@
+{
+  "id": "repo-gen-events",
+  "title": "Generate grid column event handlers from the field repository",
+  "group": "maintenance",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "1.61.0-alpha",
+  "summary": "Writes stored grid column event code (OnGetDisplayText, OnCustomDrawCell, OnGetDataText, ...) into new handlers of a form; add only, dry run by default",
+  "intro": "Read this when the repository holds column event code for a field and a grid view shows that field without the handler. `drag-lint repo gen-events --dfm <form.dfm> --to <view> --repo <file>` prints the handlers it would add; --apply or --select writes them with a backup of the DFM and the unit. Each handler is a new method COLUMN+Event whose body is a hashed DLFR region; the event is assigned in the DFM. An assigned event is reported, never replaced.",
+  "wikiPage": "repo-gen-events",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "repo",
+      "sub": "gen-events",
+      "usage": "drag-lint repo gen-events --dfm <file.dfm> [--unit <file.pas>] --to <view> [--table <TABLE>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]",
+      "flags": [
+        {
+          "name": "--dfm",
+          "arg": "<file.dfm>"
+        },
+        {
+          "name": "--unit",
+          "arg": "<file.pas>"
+        },
+        {
+          "name": "--to",
+          "arg": "<view>"
+        },
+        {
+          "name": "--table",
+          "arg": "<TABLE>"
+        },
+        {
+          "name": "--repo",
+          "arg": "<file>"
+        },
+        {
+          "name": "--project",
+          "arg": "<project file>"
+        },
+        {
+          "name": "--apply"
+        },
+        {
+          "name": "--select",
+          "arg": "<id file>"
+        },
+        {
+          "name": "--dry-run"
+        },
+        {
+          "name": "--json"
+        }
+      ],
+      "helpOrder": 120,
+      "help": ["  drag-lint repo gen-events     --dfm <file.dfm> [--unit <file.pas>] --to <view> [--table <TABLE>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]   (for every column of a TcxGridDBTableView / TcxGridDBBandedTableView / TcxGridDBLayoutView bound to a field whose repository row holds event code: a NEW handler COLUMN+Event (published declaration + method whose body is a hashed DLFR region with {{FIELD}} macros expanded) and the event assigned in the DFM; events: OnGetDisplayText, OnCustomDrawCell, OnGetDataText, OnGetProperties, OnGetCellHint; a table view takes OnGetDisplayText / OnCustomDrawCell from DL_FIELDS_INFO.GRID_DISPLAYTEXT_BODY / GRID_DRAWCELL_BODY and every other event from DL_LAYOUT_EVENTS layout DBTable, a banded / layout view from DL_LAYOUT_EVENTS layout DBBanded / DBLayout; add only: an assigned event is reported, never replaced; blocked: no unit, an unknown event, two bodies for one field and event, a handler name the unit has, a type unit the interface uses clause lacks, a macro the dataset cannot resolve; table = --table, else the dataset's; every byte outside a change stays, the new DFM is checked by the Delphi reader first, each changed file gets a backup; no --apply = dry run; a --select file needs the # plan line of its dry run; exit 1 form / view / repository (below schema 3) / write error, 2 usage)"]
+    }
+  ],
+  "audience": "both",
+  "questions": [
+    {
+      "ask": "How do I put the repository's OnGetDisplayText / OnCustomDrawCell code into a grid view of a form?",
+      "command": "drag-lint repo gen-events --dfm <form.dfm> --to <view> --repo <file>"
+    },
+    {
+      "ask": "How do I add the stored column event handlers to a banded grid view?",
+      "command": "drag-lint repo gen-events --dfm <form.dfm> --to <banded view> --repo <file> --apply"
+    }
+  ]
+}
