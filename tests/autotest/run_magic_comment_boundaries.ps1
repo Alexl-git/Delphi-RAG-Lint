@@ -60,7 +60,7 @@ unit MagicBoundaries;
 
 interface
 
-// MUST FIRE: a genuine TODO marker
+// MUST FIRE: TODO: a genuine marker
 procedure A;
 // MUST FIRE: FIXME: still broken
 procedure B;
@@ -90,6 +90,9 @@ end.
 $norm = $body -replace "`r`n", "`n" -replace "`n", "`r`n"
 [System.IO.File]::WriteAllText($fixture, $norm, [System.Text.Encoding]::ASCII)
 
+# v160 FP-NOISE: line A used to read 'a genuine TODO marker' -- the word in a SENTENCE,
+# which the rule now treats as prose (rules\compiler-magic-comments.scm). It is written as a
+# work item (`TODO:`) so the case still tests the word boundary, not the position rule.
 # Line numbers of the comments above, derived from the fixture rather than
 # hardcoded, so editing the fixture cannot silently decouple them.
 $lines = [System.IO.File]::ReadAllLines($fixture)

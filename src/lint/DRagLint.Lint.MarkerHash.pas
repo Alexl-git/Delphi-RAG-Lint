@@ -19,6 +19,8 @@ unit DRagLint.Lint.MarkerHash;
     1. the legacy 1.51.0 hash matches          -> verified (old markers, no re-stamp);
     2. the metric part matches at ANY version  -> verified (a body edit that does
        not move the number stays silent -- T3, run_marker_metric_scope check 4);
+    2b. a legacy hash that recorded a HIGHER value over the same header -> legacy:
+       the review covers the smaller value (v160 FP-NOISE); suppressed;
     3. the body part matches at an OLDER version -> re-measured: the routine is
        unchanged since the stamp and only the counting moved; suppressed;
     4. otherwise                               -> stale (growth under the same
@@ -118,8 +120,9 @@ function ExpectedHash(const ALines: TArray<string>; const ARuleId: string;
 /// <param name="AMarkerHash">The hash the marker carries (any case).</param>
 /// <param name="AStartLine">1-based anchor line (TLintFinding.StartLine).</param>
 /// <param name="AMetric">The finding's measured value (TLintFinding.Metric).</param>
-/// <returns>mvVerified, mvRemeasured or mvStale -- the order of checks is in the
-/// unit comment.</returns>
+/// <returns>mvVerified, mvRemeasured, mvLegacy or mvStale -- the order of checks is
+/// in the unit comment. mvLegacy also covers a 1.51.0 marker that recorded a HIGHER
+/// value than AMetric over the same header (a lower measure is never stale).</returns>
 /// <remarks>
 /// The ONE verification every marker checker must use once
 /// MarkerExpectedHash delegates to ExpectedHash: comparing a hash for equality with
@@ -183,6 +186,9 @@ const
   BODY_DIGITS   = 8;   { RoutineBodyHash length }
   MAX_ROUTINE_LINES = 20000;
   LAST_ASCII    = #127;
+  { Smallest number of higher recorded values MarkerVerdict tries for a legacy
+    marker (v160 FP-NOISE); the span is max(metric, this). }
+  LEGACY_LOWER_MIN_SPAN = 8;
 
 { The test hook's delta for ARuleId, or -1 when the hook does not name it. }
 function TestBump(const ARuleId: string): Integer;
@@ -468,12 +474,29 @@ begin
                   [ARuleId, Cause, AFindingLine, ARuleId]);
 end;
 
+{ v160 FP-NOISE: whether a LEGACY routine-metric hash recorded a HIGHER value than
+  AMetric over the same header window. The legacy hash has no body digit, so an
+  unchanged routine whose number dropped because the counting changed (1.51.1 FP-3:
+  try..finally no longer nests) read as stale -- YADF 1.59: 4 of 4 deep-nesting
+  markers, bodies untouched since the stamp (git blame). A review that accepted the
+  routine at the recorded value covers it at any smaller one; growth is not searched
+  and stays stale. The span is bounded so a chance collision stays near Span / 65536. }
+function LegacyRecordedHigher(const ALines: TArray<string>; const AHash: string;
+  AStartLine, AMetric: Integer): Boolean;
+begin
+  Result:= False;
+  var Window: string:= TReviewMarkers.HashWindow(ALines, DocCommentMarkerLine(ALines, AStartLine) - 1);
+  for var Old: Integer:= AMetric + 1 to AMetric + Max(AMetric, LEGACY_LOWER_MIN_SPAN) do
+    if AHash = MetricHash(Window, Old) then Exit(True);
+end;
+
 function MarkerVerdict(const ALines: TArray<string>; const ARuleId, AMarkerHash: string;
   AStartLine, AMetric: Integer): TMarkerVerdict;
 begin
   var Hash : string := LowerCase(AMarkerHash);
   var Metric: Integer:= CurrentMetric(ARuleId, AMetric);
-  if Hash = LegacyExpectedHash(ALines, ARuleId, AStartLine, Metric) then
+  if (Hash = LegacyExpectedHash(ALines, ARuleId, AStartLine, Metric)) or
+     (IsRoutineMetricRule(ARuleId) and LegacyRecordedHigher(ALines, Hash, AStartLine, Metric)) then
     { A non-metric rule's current hash IS the legacy one: verified. For a routine-metric
       rule the current hash is v2, so a legacy match was re-measured (B3 hint). }
     Exit(if IsRoutineMetricRule(ARuleId) then mvLegacy else mvVerified);
