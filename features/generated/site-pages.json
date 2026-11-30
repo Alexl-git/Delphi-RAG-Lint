@@ -904,8 +904,8 @@
     "version": "1.47.0-alpha"
   },
   "features/sbom.md": {
-    "hash": "f366e73209b526b8a2a443b9e4c214ce36fbaa5100976d3eb2b4ae532f866a59",
-    "version": "1.55.0-alpha"
+    "hash": "0b261ade0e7bc1f3ac3c7f6b2d48e426d2162be0eea0ceebb4366c6a6121352e",
+    "version": "1.60.0-alpha"
   },
   "features/scan-todos-fixmes.md": {
     "hash": "72ba51fb049792b872c43e86f033fe61ec9568c5a7de5a614f659c04cb8a53fd",

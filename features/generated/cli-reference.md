@@ -2155,7 +2155,7 @@ Described in [safe-delete](../../docs/wiki/safe-delete.md).
 Writes a CycloneDX 1.6 JSON software bill of materials for a project from its index: the application, its library components and their dependencies.
 
 ```text
-drag-lint sbom --project <x.dproj> [--output <file.cdx.json>] [--exe <delivered.exe>] [--app-version <v>] [--db <project.sqlite>] [--library-db <db>|none]... [--catalogue <file.json>] [--map <file.map>] [--bsi] [--creator <name>] [--creator-email <address>]
+drag-lint sbom --project <x.dproj> [--output <file.cdx.json>] [--exe <delivered.exe>] [--app-version <v>] [--db <project.sqlite>] [--library-db <db>|none]... [--catalogue <file.json>] [--map <file.map>] [--bsi] [--creator <name>] [--creator-email <address>] [--vex <vulnerabilities.json>]
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -2171,6 +2171,7 @@ drag-lint sbom --project <x.dproj> [--output <file.cdx.json>] [--exe <delivered.
 | `--bsi` |  |  |  |
 | `--creator` | `<name>` |  |  |
 | `--creator-email` | `<address>` |  |  |
+| `--vex` | `<vulnerabilities.json>` |  |  |
 
 Described in [sbom](../../docs/wiki/sbom.md).
 

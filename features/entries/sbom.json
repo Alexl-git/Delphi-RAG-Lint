@@ -6,7 +6,7 @@
   "status": "shipped",
   "since": "1.56.0-alpha",
   "summary": "Writes a CycloneDX 1.6 JSON software bill of materials for a project from its index: the application, its library components and their dependencies",
-  "intro": "Read this when a customer, an auditor or the EU Cyber Resilience Act asks which third-party code your application contains. sbom reads the project index and the library index, groups every unit of the compile closure into components, and names each one from an editable library catalogue (supplier, version, licence, purl). Unknown libraries are listed as 'unknown supplier'. Without a linker map it works from source only; with --map it marks which units the linker really linked, with --bsi it writes the fields of the BSI TR-03183-2 profile and names each field it cannot fill, and with --vex it states a CycloneDX VEX verdict per known vulnerability: not_affected / code_not_reachable when nothing in the closure references the vulnerable routine by name, code_not_present when the map does not link its unit, else in_triage -- never exploitable.",
+  "intro": "Read this when a customer, an auditor or the EU Cyber Resilience Act asks which third-party code your application contains. sbom groups every unit of the compile closure into components named from an editable library catalogue (supplier, version, licence, purl); unknown libraries are listed as 'unknown supplier'. --map marks which units the linker really linked, --bsi writes the BSI TR-03183-2 fields and names each one it cannot fill, and --vex states a VEX verdict per known vulnerability: not_affected when nothing references the routine by name or the map does not link it, else in_triage.",
   "wikiPage": "sbom",
   "surfaces": [
     {
@@ -95,9 +95,9 @@
   ],
   "access": "cli-only",
   "verified": {
-    "date": "2026-11-27",
+    "date": "2026-11-30",
     "by": "ENGINE",
-    "build": "1.55.0-alpha",
-    "surfaceHash": "1ff011c2b62cd43185cedeae51ccafc7401c19088dda90e8a2acd42b5024bff5"
+    "build": "1.60.0-alpha",
+    "surfaceHash": "b2ac941647ae0b5fa51380afe5790e2c0d32bac614fa2941a319932154508f33"
   }
 }
