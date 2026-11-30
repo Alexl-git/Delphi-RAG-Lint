@@ -1942,7 +1942,9 @@ type
     /// interface iterable, an untyped one, REF_RECEIVER_TOO_LONG, or DRAGLINT_FORIN_INTRINSIC_OFF=1.</returns>
     /// <remarks>Called only after every project rung declined, so a project GetEnumerator (a record
     /// helper for string, say) still wins. The declared type comes from the local / parameter the
-    /// iterable names, else from ARcvType.Text; a project type alias is followed (ForInIntrinsicText),
+    /// iterable names, else from ARcvType.Text, else (G79, 1.61) from the signature of a field of
+    /// the enclosing class chain -- the only place an anonymous `array of X` type is written down;
+    /// a project type alias is followed (ForInIntrinsicText),
     /// a library one is asked of the oracle (IsForInIntrinsicType).</remarks>
     function ForInIntrinsicTarget(const ARef: TReference; const ARcv: string; const ARcvType: TRcvTypeText): string;
     /// <summary>1.61 EXT item 11: is ATypeText (a declared type as written) one the compiler
@@ -13419,7 +13421,16 @@ begin
   begin
     var Declared: Boolean;
     var Local: TSymbol:= LocalInScopeAt(ARef, Iterable, Declared);
-    if Local.Id > 0 then TypeText:= Local.Signature;
+    if Local.Id > 0 then TypeText:= Local.Signature
+    { G79 (1.61, E6 b): a field declared with an anonymous array type has no named
+      type TypeReceiver could reach; its stored signature IS the declared type. }
+    else if not Declared and (TypeText = '') then
+    begin
+      var ClassId: Int64;
+      EnclosingClassChainDeclares(ARef.EnclosingSymbolId, '', ClassId);
+      var Member: TSymbol:= if ClassId > 0 then LookupMemberOnType(ClassId, Iterable) else Default(TSymbol);
+      if (Member.Id > 0) and (Member.Kind = skField) then TypeText:= Member.Signature;
+    end;
   end;
   if not ForInIntrinsicText(TypeText, ARef.FileId, 0) then Exit;
   if SameText(ARef.NameText, FORIN_GET_ENUMERATOR) then Result:= INTRINSIC_FORIN_GET_ENUMERATOR
