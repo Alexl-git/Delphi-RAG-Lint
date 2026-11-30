@@ -1,21 +1,73 @@
 {
   "id": "repo-write-grid",
-  "title": "repo write-grid: grid columns from the field repository (1.60 scaffold)",
+  "title": "Write grid columns from the field repository",
   "group": "maintenance",
   "owner": "ENGINE",
-  "status": "internal",
+  "status": "shipped",
   "since": "1.59.0-alpha",
-  "summary": "Scaffold of repo write-grid; prints not implemented in this build until lane FR-WRITE ships it",
-  "intro": "Not usable yet: the 1.60 scaffold of repo write-grid. Lane FR-WRITE replaces this entry when the sub-verb ships.",
-  "wikiPage": "field-repository-forms",
+  "summary": "Adds the columns a TcxGridDBTableView or TDBGrid lacks for the fields and unbound entries of a repository table; add only, dry run by default",
+  "intro": "Read this when a grid of a form should show the fields of its table. `drag-lint repo write-grid --dfm <form.dfm> --to <view> --repo <file>` prints the columns it would add, in repository order after the existing ones; --apply or --select writes them with a backup of the DFM and the unit. An existing column is never changed and nothing is deleted. Unbound entries get their OnCustomDrawCell / OnGetDisplayText handlers; a TDBGrid gets Columns items.",
+  "wikiPage": "repo-write-grid",
   "surfaces": [
     {
       "type": "cli",
       "verb": "repo",
-      "sub": "write-grid"
+      "sub": "write-grid",
+      "usage": "drag-lint repo write-grid --dfm <file.dfm> [--unit <file.pas>] --to <view> [--table <TABLE>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]",
+      "flags": [
+        {
+          "name": "--dfm",
+          "arg": "<file.dfm>"
+        },
+        {
+          "name": "--unit",
+          "arg": "<file.pas>"
+        },
+        {
+          "name": "--to",
+          "arg": "<view>"
+        },
+        {
+          "name": "--table",
+          "arg": "<TABLE>"
+        },
+        {
+          "name": "--repo",
+          "arg": "<file>"
+        },
+        {
+          "name": "--project",
+          "arg": "<project file>"
+        },
+        {
+          "name": "--apply"
+        },
+        {
+          "name": "--select",
+          "arg": "<id file>"
+        },
+        {
+          "name": "--dry-run"
+        },
+        {
+          "name": "--json"
+        }
+      ],
+      "helpOrder": 117,
+      "help": ["  drag-lint repo write-grid     --dfm <file.dfm> [--unit <file.pas>] --to <view> [--table <TABLE>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]   (adds to a TcxGridDBTableView or TDBGrid a column for every data / calculated / lookup field and unbound graphic / text entry of the table that it lacks, in repository order after the existing columns; never changes or deletes a column; a new cxGrid column is declared in the unit, an unbound entry gets its OnCustomDrawCell / OnGetDisplayText handler; table = --table, else the dataset's; every byte outside a change stays, the new text is checked by the Delphi reader first, each changed file gets a backup; no --apply = dry run; a --select file needs the # plan line of its dry run; exit 1 form / view / repository / write failure, 2 usage)"]
     }
   ],
   "audience": "both",
+  "questions": [
+    {
+      "ask": "How do I give a grid view a column for every field of its table?",
+      "command": "drag-lint repo write-grid --dfm <form.dfm> --to <view> --repo <file>"
+    },
+    {
+      "ask": "How do I add the repository's columns to a plain TDBGrid?",
+      "command": "drag-lint repo write-grid --dfm <form.dfm> --to DBGrid1 --repo <file> --apply"
+    }
+  ],
   "verified": {
     "date": "2026-11-29",
     "by": "alexanderl",

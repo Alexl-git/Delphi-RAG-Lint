@@ -1,12 +1,11 @@
 unit DRagLint.CLI.RepoGridWrite;
 
-{ drag-lint 1.60 -- `repo write-grid`: columns for the data, calculated and lookup fields and the unbound (graphic /
-  text) entries of a table into a grid view of a form (PLAN-160 item 6; owner defaults Q160-3 A, Q160-5 A: only
-  missing columns are added, nothing is changed or deleted; Q160-6 A). Owned by lane FR-WRITE; lane FRAME wrote this
-  scaffold. DRagLint.CLI.Repo resolves the repository path and dispatches here in ONE line; the flags are read from
-  the command line (ParseArgs already accepts every flag of the contract: --dfm, --unit, --to, --table, --select,
-  --apply, --dry-run, --json). Model: DRagLint.FieldRepo.GridModel; writer: DRagLint.FieldRepo.GridWrite.
-  Contract: C:\TEMP\claude\lanes\v160\CONTRACTS.md section 5. }
+{ drag-lint 1.60 -- lane FR-WRITE: `repo write-grid`, columns for the data, calculated and lookup fields and the
+  unbound (graphic / text) entries of a repository table into a TcxGridDBTableView or TDBGrid of a form (PLAN-160
+  item 6; owner defaults Q160-3 A, Q160-5 A: only missing columns are added, nothing is changed or deleted; Q160-6 A).
+  DRagLint.CLI.Repo resolves the repository path and dispatches here in ONE line; the flags are read from the command
+  line (ParseArgs already accepts every flag: --dfm, --unit, --to, --table, --select, --apply, --dry-run, --json).
+  Planner and writer: DRagLint.FieldRepo.GridWrite. Contract: C:\TEMP\claude\lanes\v160\CONTRACTS.md section 5. }
 
 interface
 
@@ -23,32 +22,251 @@ function IsRepoGridWriteSub(const pSub: string): Boolean;
 /// <summary>Runs `repo write-grid --dfm FILE [--unit FILE] --to VIEW [--table TABLE] [--apply | --select FILE]
 /// [--dry-run] [--json]`.</summary>
 /// <param name="pSub">The sub-verb, for messages.</param>
-/// <param name="pPath">The repository file (already resolved from --repo / --project).</param>
-/// <param name="pJson">--json: one JSON object (CONTRACTS.md section 5) instead of text.</param>
-/// <returns>1 in this build: the scaffold writes `repo write-grid: not implemented in this build` to stderr and
-/// nothing to stdout.</returns>
-/// <remarks>Lane FR-WRITE replaces the body and this comment (exit codes 0 / 1 / 2 as repo copy-grid). Not
+/// <param name="pPath">The repository file (already resolved from --repo / --project); opened read-only.</param>
+/// <param name="pJson">--json: one JSON object (CONTRACTS.md section 5: verb, mode, plan, form, dfm, view, class,
+/// table, columns, changeSet, notes, remarks, applied, written, backups) instead of text.</param>
+/// <returns>0 = ok (a dry run and a plan without changes included); 1 = a form or unit that cannot be read, a view
+/// the form does not have or that is no TcxGridDBTableView / TDBGrid, a repository that does not exist or is below
+/// schema 6, a plan the --select file does not belong to, a file that cannot be written; 2 = a usage error: no --dfm,
+/// no --to, no table (no --table and the view's dataset names none), a --select file that does not exist, has no
+/// `# plan ID` line or names an unknown or blocked id (nothing is written).</returns>
+/// <remarks>--unit defaults to the .pas beside the DFM. --table defaults to the table of the view's dataset
+/// (UpdateOptions.UpdateTableName / UpdateTableName / TableName), else the TABLE_NAME of the repository's
+/// DL_GRID_COLUMNS rows of the view. The default is a DRY RUN: no file changes. --apply writes every change that is
+/// not blocked, --select exactly the ids its file names (one id per line, or `all`; the file must hold the `# plan ID`
+/// line of the dry run); --dry-run wins over both. Every changed file (.dfm, .pas) gets a backup beside it. Not
 /// thread-safe; reads ParamStr.</remarks>
 function RunRepoGridWriteVerb(const pSub, pPath: string; pJson: Boolean): Integer;
 
 implementation
 
 uses
-  System.SysUtils;
+  System.SysUtils,
+  System.IOUtils,
+  System.JSON,
+  FireDAC.Comp.Client,
+  DRagLint.FieldRepo.ChangeSet,
+  DRagLint.FieldRepo.DfmWrite,
+  DRagLint.FieldRepo.GridCopy,
+  DRagLint.FieldRepo.GridModel,
+  DRagLint.FieldRepo.GridWrite,
+  DRagLint.FieldRepo.Schema;
 
 const
+  EXIT_OK = 0;
+  EXIT_FAIL = 1;
+  EXIT_USAGE = 2;
   SUB_WRITE_GRID = 'write-grid';
-  EXIT_NOT_IMPLEMENTED = 1;
+  PLAN_MARK = '# plan ';
+  DRY_RUN_LINE = 'dry run: nothing written (add --apply, or --select <file> with the # plan line and the ids, to write)';
+
+type
+  { A usage error found after the flags were read (no table): exit 2. }
+  EGridWriteUsage = class(Exception);
+
+  TRunOptions = record
+    DfmFile: string;
+    UnitFile: string;
+    View: string;
+    Table: string;
+    SelectFile: string;
+    Write: Boolean;
+    Json: Boolean;
+  end;
 
 function IsRepoGridWriteSub(const pSub: string): Boolean;
 begin
   Result := SameText(pSub, SUB_WRITE_GRID);
 end;
 
-function RunRepoGridWriteVerb(const pSub, pPath: string; pJson: Boolean): Integer;
+function CommandLineFlag(const pFlag: string): Boolean;
+var
+  VI: Integer;
 begin
-  Writeln(ErrOutput, 'repo ', pSub, ': not implemented in this build');
-  Result := EXIT_NOT_IMPLEMENTED;
+  Result := False;
+  for VI := 1 to ParamCount do
+    if SameText(ParamStr(VI), pFlag) then
+      Exit(True);
+end;
+
+function CommandLineValue(const pFlag: string): string;
+var
+  VI: Integer;
+begin
+  Result := '';
+  for VI := 1 to ParamCount - 1 do
+    if SameText(ParamStr(VI), pFlag) then
+      Exit(ParamStr(VI + 1));
+end;
+
+function ReadOptions(pJson: Boolean; out pError: string): TRunOptions;
+begin
+  pError := '';
+  Result := Default(TRunOptions);
+  Result.Json := pJson;
+  Result.DfmFile := CommandLineValue('--dfm');
+  Result.UnitFile := CommandLineValue('--unit');
+  Result.View := CommandLineValue('--to');
+  Result.Table := CommandLineValue('--table');
+  Result.SelectFile := CommandLineValue('--select');
+  Result.Write := (CommandLineFlag('--apply') or (Result.SelectFile <> '')) and not CommandLineFlag('--dry-run');
+  if Result.DfmFile = '' then
+    pError := 'give the form: --dfm <file.dfm>'
+  else if Result.View = '' then
+    pError := 'give the TcxGridDBTableView or TDBGrid to write into: --to <view>'
+  else if (Result.SelectFile <> '') and not TFile.Exists(Result.SelectFile) then
+    pError := 'the --select file does not exist: ' + Result.SelectFile;
+end;
+
+function LoadForm(const pOptions: TRunOptions): TGridCopyForm;
+var
+  VUnit: string;
+begin
+  if not TFile.Exists(pOptions.DfmFile) then
+    raise EGridWriteError.Create('the DFM does not exist: ' + pOptions.DfmFile);
+  Result := Default(TGridCopyForm);
+  Result.DfmFile := ExpandFileName(pOptions.DfmFile);
+  Result.DfmBytes := TFile.ReadAllBytes(Result.DfmFile);
+  VUnit := if pOptions.UnitFile <> '' then ExpandFileName(pOptions.UnitFile) else ChangeFileExt(Result.DfmFile, '.pas');
+  if TFile.Exists(VUnit) then
+  begin
+    Result.UnitFile := VUnit;
+    Result.UnitBytes := TFile.ReadAllBytes(VUnit);
+  end
+  else if pOptions.UnitFile <> '' then
+    raise EGridWriteError.Create('the unit does not exist: ' + pOptions.UnitFile);
+end;
+
+{ The table and the rows the repository offers for the view. }
+function LoadRequest(const pPath: string; const pForm: TGridCopyForm; const pOptions: TRunOptions): TGridWriteRequest;
+var
+  VConn: TFDConnection;
+  VFormName: string;
+  VStored: TArray<TFrGridColumnInfo>;
+begin
+  Result := Default(TGridWriteRequest);
+  Result.View := pOptions.View;
+  PlanGridWrite(pForm, Result); // no rows: refuses a view the form does not have before the table is asked for
+  Result.TableName := GridWriteTableOf(pForm, pOptions.View, VFormName);
+  if pOptions.Table <> '' then
+    Result.TableName := pOptions.Table;
+  if not TFile.Exists(pPath) then
+    raise EGridWriteError.Create('the repository does not exist: ' + pPath);
+  VConn := OpenRepository(pPath, True);
+  try
+    if Result.TableName = '' then
+    begin
+      VStored := LoadGridColumns(VConn, VFormName, pOptions.View);
+      if Length(VStored) > 0 then
+        Result.TableName := VStored[0].Column.TableName;
+    end;
+    if Result.TableName = '' then
+      raise EGridWriteUsage.Create('the table of ' + pOptions.View
+        + ' is not known (its dataset names none and the repository holds no column of it): give --table <TABLE>');
+    Result.Rows := LoadGridWriteRows(VConn, VFormName, pOptions.View, Result.TableName);
+  finally
+    VConn.Free;
+  end;
+end;
+
+{ Ids say nothing without the plan they were read from. }
+function ChosenIds(const pPlan: TGridWritePlan; const pSelectFile: string): TArray<Integer>;
+var
+  VLines: TArray<string>;
+  VLine: string;
+begin
+  if pSelectFile = '' then
+    Exit(GridWriteDefaultIds(pPlan));
+  VLines := TFile.ReadAllLines(pSelectFile);
+  for VLine in VLines do
+    if Trim(VLine).StartsWith(PLAN_MARK, True) then
+      Exit(SelectGridWrite(pPlan, VLines));
+  raise EFrChangeSetError.Create('the --select file has no line ' + QuotedStr(PLAN_MARK + '<id>') +
+    ': copy it from the dry run the ids are from. Nothing written');
+end;
+
+procedure PrintResult(const pPlan: TGridWritePlan; const pOptions: TRunOptions; pApplied: Integer;
+  const pOutputs: TArray<TDfmwOutput>; const pBackups: TArray<string>);
+var
+  VLine, VBackup: string;
+  VRoot: TJSONObject;
+  VBackupList: TJSONArray;
+  VOutput: TDfmwOutput;
+begin
+  if not pOptions.Json then
+  begin
+    for VLine in RenderGridWriteText(pPlan) do
+      Writeln(VLine);
+    if not pOptions.Write then
+      Writeln(DRY_RUN_LINE)
+    else
+    begin
+      Writeln('applied ', pApplied, ', written ', Length(pOutputs));
+      for VOutput in pOutputs do
+        Writeln('written ', VOutput.FileName);
+      for VBackup in pBackups do
+        Writeln('backup ', VBackup);
+    end;
+    Exit;
+  end;
+  VRoot := TJSONObject.ParseJSONValue(RenderGridWriteJson(pPlan)) as TJSONObject;
+  try
+    VRoot.AddPair('mode', if not pOptions.Write then 'dry-run' else if pOptions.SelectFile <> '' then 'select' else 'apply');
+    VRoot.AddPair('applied', TJSONNumber.Create(pApplied));
+    VRoot.AddPair('written', TJSONBool.Create(Length(pOutputs) > 0));
+    VBackupList := TJSONArray.Create;
+    VRoot.AddPair('backups', VBackupList);
+    for VBackup in pBackups do
+      VBackupList.Add(VBackup);
+    Writeln(VRoot.ToJSON);
+  finally
+    VRoot.Free;
+  end;
+end;
+
+function RunOptions(const pPath: string; const pOptions: TRunOptions): Integer;
+var
+  VForm: TGridCopyForm;
+  VPlan: TGridWritePlan;
+  VIds: TArray<Integer>;
+  VOutputs: TArray<TDfmwOutput>;
+  VBackups: TArray<string>;
+begin
+  VForm := LoadForm(pOptions);
+  VPlan := PlanGridWrite(VForm, LoadRequest(pPath, VForm, pOptions));
+  VIds := nil;
+  VOutputs := nil;
+  VBackups := nil;
+  if pOptions.Write then
+  begin
+    VIds := ChosenIds(VPlan, pOptions.SelectFile);
+    VOutputs := ApplyGridWrite(VPlan, VIds);
+    VBackups := WriteOutputs(VOutputs);
+  end;
+  PrintResult(VPlan, pOptions, Length(VIds), VOutputs, VBackups);
+  Result := EXIT_OK;
+end;
+
+function RunRepoGridWriteVerb(const pSub, pPath: string; pJson: Boolean): Integer;
+var
+  VOptions: TRunOptions;
+  VError: string;
+begin
+  VOptions := ReadOptions(pJson, VError);
+  if VError <> '' then
+  begin
+    Writeln(ErrOutput, 'repo ', pSub, ': ', VError);
+    Exit(EXIT_USAGE);
+  end;
+  try
+    Result := RunOptions(pPath, VOptions);
+  except
+    on E: Exception do
+    begin
+      Writeln(ErrOutput, 'repo ', pSub, ': ', E.Message);
+      Result := if (E is EFrChangeSetError) or (E is EGridWriteUsage) then EXIT_USAGE else EXIT_FAIL;
+    end;
+  end;
 end;
 
 end.
