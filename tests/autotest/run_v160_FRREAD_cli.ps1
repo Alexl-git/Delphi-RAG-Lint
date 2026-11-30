@@ -45,7 +45,7 @@ try {
   $r = Invoke-Engine @('repo', 'read-grid', '--repo', $repoFile, '--dfm', $dfm, '--from', 'tvNope')
   Check 'C1 unknown view = exit 1' ($r.Code -eq 1) "exit $($r.Code)"
   $r = Invoke-Engine @('repo', 'read-grid', '--repo', $repoFile, '--dfm', $dfm, '--from', 'tvBanded')
-  Check 'C1 banded view = exit 1' ($r.Code -eq 1) "exit $($r.Code)"
+  Check 'C1 banded view = exit 0 (1.61 reads it)' ($r.Code -eq 0) "exit $($r.Code)"
   $r = Invoke-Engine @('repo', 'read-grid', '--repo', $repoFile, '--dfm', (Join-Path $work 'none.dfm'))
   Check 'C1 missing DFM = exit 1' ($r.Code -eq 1) "exit $($r.Code)"
 
@@ -59,7 +59,7 @@ try {
     Check 'C2 verb / mode / form' (($j.verb -eq 'read-grid') -and ($j.mode -eq 'dry-run') -and ($j.form -eq 'frmGridRead')) "$($j.verb) $($j.mode) $($j.form)"
     Check 'C2 dfm absolute' ($j.dfm -eq $dfm) $j.dfm
     Check 'C2 plan id' ($j.plan -match '^[0-9a-f]{16}$') $j.plan
-    Check 'C2 two views' (@($j.views).Count -eq 2) "$(@($j.views).Count)"
+    Check 'C2 three views (1.61: the banded view is read)' (@($j.views).Count -eq 3) "$(@($j.views).Count)"
     $tv = @($j.views | Where-Object view -eq 'tvOrders')[0]
     $db = @($j.views | Where-Object view -eq 'DBGrid1')[0]
     Check 'C2 tvOrders class / dataset / table' (($tv.class -eq 'TcxGridDBTableView') -and ($tv.dataset -eq 'memOrders') -and ($tv.table -eq 'ORDERS')) "$($tv.class) $($tv.dataset) $($tv.table)"
@@ -71,10 +71,10 @@ try {
     Check 'C2 STATUS unbound text' ((@($tv.columns)[2].unbound -eq 'text') -and (@($tv.columns)[2].field -eq 'STATUS'))
     Check 'C2 IMG unbound graphic' (@($tv.columns)[3].unbound -eq 'graphic')
     Check 'C2 TDBGrid' (($db.class -eq 'TDBGrid') -and (@($db.columns)[0].column -eq 'Columns[0]') -and (@($db.columns)[0].caption -eq 'Id'))
-    Check 'C2 change set dfm-to-repo, 8 changes' (($j.changeSet.direction -eq 'dfm-to-repo') -and ($j.changeSet.count -eq 8)) "$($j.changeSet.direction) $($j.changeSet.count)"
+    Check 'C2 change set dfm-to-repo, 10 changes' (($j.changeSet.direction -eq 'dfm-to-repo') -and ($j.changeSet.count -eq 10)) "$($j.changeSet.direction) $($j.changeSet.count)"
     Check 'C2 two unbound entries' (@($j.changeSet.changes | Where-Object { $_.target -like 'DL_FIELDS_INFO ORDERS|*' }).Count -eq 2)
     Check 'C2 nothing applied' (($j.applied -eq 0) -and ($j.written -eq $false) -and (@($j.backups).Count -eq 0))
-    Check 'C2 banded view warned' (@($j.warnings | Where-Object { $_ -like '*tvBanded*' }).Count -eq 1) (($j.warnings) -join ' | ')
+    Check 'C2 banded view no longer warned' (@($j.warnings | Where-Object { $_ -like '*tvBanded*' }).Count -eq 0) (($j.warnings) -join ' | ')
   }
   Check 'C2 repository untouched by the dry run' ((Get-FileHash -LiteralPath $repoFile).Hash -eq $before)
 
@@ -92,7 +92,7 @@ try {
   $r = Invoke-Engine @('repo', 'read-grid', '--repo', $repoFile, '--dfm', $dfm, '--apply', '--json')
   Check 'C5 apply exit 0' ($r.Code -eq 0) "exit $($r.Code)"
   $a = ConvertFrom-EngineJson $r.Out
-  Check 'C5 applied 8, written, mode apply' (($a.applied -eq 8) -and ($a.written -eq $true) -and ($a.mode -eq 'apply')) "$($a.applied) $($a.written) $($a.mode)"
+  Check 'C5 applied 10, written, mode apply' (($a.applied -eq 10) -and ($a.written -eq $true) -and ($a.mode -eq 'apply')) "$($a.applied) $($a.written) $($a.mode)"
   Check 'C5 one backup that exists' ((@($a.backups).Count -eq 1) -and ([IO.File]::Exists([string]@($a.backups)[0]))) (($a.backups) -join ' ')
   Check 'C5 repository changed' ((Get-FileHash -LiteralPath $repoFile).Hash -ne $before)
 

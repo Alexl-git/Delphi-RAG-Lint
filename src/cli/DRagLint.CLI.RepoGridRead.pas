@@ -172,6 +172,10 @@ begin
   Result.AddPair('field', pColumn.Column.FieldName);
   Result.AddPair('caption', pColumn.Caption);
   Result.AddPair('width', TJSONNumber.Create(pColumn.Width));
+  Result.AddPair('container', pColumn.ContainerName);
+  Result.AddPair('rowIndex', TJSONNumber.Create(pColumn.RowIndex));
+  Result.AddPair('colIndex', TJSONNumber.Create(pColumn.ColIndex));
+  Result.AddPair('layout', pColumn.Layout);
   Result.AddPair('propertiesClass', pColumn.Column.PropertiesClassName);
   Result.AddPair('properties', pColumn.Column.Properties);
   VEvents := TJSONArray.Create;
@@ -181,12 +185,25 @@ begin
   Result.AddPair('unbound', FrUnboundKindName(pColumn.UnboundKind));
 end;
 
+function ContainerJson(const pContainer: TFrGridContainer): TJSONObject;
+begin
+  Result := TJSONObject.Create;
+  Result.AddPair('name', pContainer.Name);
+  Result.AddPair('kind', if pContainer.Kind = fckBand then 'band' else 'group');
+  Result.AddPair('index', TJSONNumber.Create(pContainer.Index));
+  Result.AddPair('parent', pContainer.ParentName);
+  Result.AddPair('caption', pContainer.Caption);
+  Result.AddPair('width', TJSONNumber.Create(pContainer.Width));
+  Result.AddPair('properties', pContainer.Properties);
+end;
+
 function ViewsJson(const pForm: TFrGridReadForm): TJSONArray;
 var
   VView: TFrGridReadView;
   VItem: TJSONObject;
-  VColumns: TJSONArray;
+  VColumns, VContainers: TJSONArray;
   VColumn: TFrGridColumnInfo;
+  VContainer: TFrGridContainer;
 begin
   Result := TJSONArray.Create;
   for VView in pForm.Views do
@@ -201,6 +218,10 @@ begin
     VItem.AddPair('columns', VColumns);
     for VColumn in VView.Columns do
       VColumns.AddElement(ColumnJson(VColumn));
+    VContainers := TJSONArray.Create;
+    VItem.AddPair('containers', VContainers);
+    for VContainer in VView.Containers do
+      VContainers.AddElement(ContainerJson(VContainer));
   end;
 end;
 

@@ -5,8 +5,8 @@
   "owner": "ENGINE",
   "status": "shipped",
   "since": "1.60.0-alpha",
-  "summary": "Adds the columns a TcxGridDBTableView or TDBGrid lacks for the fields and unbound entries of a repository table; add only, dry run by default",
-  "intro": "Read this when a grid of a form should show the fields of its table. `drag-lint repo write-grid --dfm <form.dfm> --to <view> --repo <file>` prints the columns it would add, in repository order after the existing ones; --apply or --select writes them with a backup of the DFM and the unit. An existing column is never changed and nothing is deleted. Unbound entries get their OnCustomDrawCell / OnGetDisplayText handlers; a TDBGrid gets Columns items.",
+  "summary": "Adds the columns a TcxGridDBTableView, TcxGridDBBandedTableView, TcxGridDBLayoutView or TDBGrid lacks for the fields and unbound entries of a repository table; add only, dry run by default",
+  "intro": "Read this when a grid of a form should show the fields of its table. `drag-lint repo write-grid --dfm <form.dfm> --to <view> --repo <file>` prints the columns it would add, in repository order after the existing ones; --apply or --select writes them with a backup of the DFM and the unit. An existing column is never changed and nothing is deleted. Unbound entries get their OnCustomDrawCell / OnGetDisplayText handlers; a TDBGrid gets Columns items. A banded view gets its bands and Position.BandIndex / ColIndex / RowIndex, a layout view its layout items and groups (a schema-7 repository; run repo migrate --apply); --json lists the columns' container, rowIndex, colIndex, layout and the containers the plan adds.",
   "wikiPage": "repo-write-grid",
   "surfaces": [
     {
@@ -54,7 +54,7 @@
         }
       ],
       "helpOrder": 118,
-      "help": ["  drag-lint repo write-grid     --dfm <file.dfm> [--unit <file.pas>] --to <view> [--table <TABLE>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]   (adds to a TcxGridDBTableView or TDBGrid a column for every data / calculated / lookup field and unbound graphic / text entry of the table that it lacks, in repository order after the existing columns; never changes or deletes a column; a new cxGrid column is declared in the unit, an unbound entry gets its OnCustomDrawCell / OnGetDisplayText handler; table = --table, else the dataset's; every byte outside a change stays, the new text is checked by the Delphi reader first, each changed file gets a backup; no --apply = dry run; a --select file needs the # plan line of its dry run; exit 1 form / view / repository / write failure, 2 usage)"]
+      "help": ["  drag-lint repo write-grid     --dfm <file.dfm> [--unit <file.pas>] --to <view> [--table <TABLE>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]   (adds to a TcxGridDBTableView, TcxGridDBBandedTableView, TcxGridDBLayoutView or TDBGrid a column for every data / calculated / lookup field and unbound graphic / text entry of the table that it lacks, in repository order after the existing columns; never changes or deletes a column; a new cxGrid column is declared in the unit, an unbound entry gets its OnCustomDrawCell / OnGetDisplayText handler; a banded column gets its band (missing Bands items are made) and a layout item its layout item and group (missing groups are made), both from a schema-7 repository; table = --table, else the dataset's; every byte outside a change stays, the new text is checked by the Delphi reader first, each changed file gets a backup; no --apply = dry run; a --select file needs the # plan line of its dry run; exit 1 form / view / repository / write failure, 2 usage)"]
     }
   ],
   "audience": "both",

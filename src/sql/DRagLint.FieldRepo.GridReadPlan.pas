@@ -27,12 +27,15 @@ type
   TFrGridReadItem = record
     /// <summary>Index into Form.Views.</summary>
     ViewIndex: Integer;
-    /// <summary>Index into that view's Columns; -1 for a delete (the column the DFM no longer has).</summary>
+    /// <summary>Index into that view's Columns (Containers when IsContainer); -1 for a delete (the row the DFM no longer
+    /// has).</summary>
     ColumnIndex: Integer;
-    /// <summary>COLUMN_NAME of the row the change writes.</summary>
+    /// <summary>COLUMN_NAME (CONTAINER_NAME when IsContainer) of the row the change writes.</summary>
     ColumnName: string;
     /// <summary>True for the insert of an unbound entry (DL_FIELDS_INFO); False for a DL_GRID_COLUMNS change.</summary>
     IsEntry: Boolean;
+    /// <summary>True for a DL_GRID_CONTAINERS change (a band or layout group, schema 7).</summary>
+    IsContainer: Boolean;
   end;
 
   /// <summary>The plan of one grid read.</summary>
@@ -42,7 +45,9 @@ type
     Form: TFrGridReadForm;
     /// <summary>Direction dfm-to-repo. Targets `DL_GRID_COLUMNS FORM|VIEW|COLUMN` (insert: Prop '', NewValue = the
     /// cells; update: Prop = the cell name, one change per cell; delete: a stored column the view no longer has,
-    /// unchecked) and `DL_FIELDS_INFO TABLE|ENTRY` (insert of an unbound entry the table lacks).</summary>
+    /// unchecked), `DL_FIELDS_INFO TABLE|ENTRY` (insert of an unbound entry the table lacks) and, for a banded or
+    /// layout view, `DL_GRID_CONTAINERS FORM|VIEW|CONTAINER` (insert, update per cell, unchecked delete; after the
+    /// view's columns).</summary>
     ChangeSet: TFrChangeSet;
     /// <summary>Parallel to ChangeSet.Changes.</summary>
     Items: TArray<TFrGridReadItem>;
@@ -59,9 +64,12 @@ type
 /// <returns>The plan. A view whose dataset has no persistent fields in the DFM gets its unbound columns from the
 /// repository: a field that is not a data field of the table, or that is an unbound entry of it, is unbound. Every
 /// insert and update is checked; a delete is unchecked; nothing is blocked.</returns>
-/// <exception cref="EFrGridModelError">The repository is below schema 6 (run repo migrate --apply).</exception>
+/// <exception cref="EFrGridModelError">The repository is below schema 6, or below schema 7 while pForm holds a banded or
+/// layout view (run repo migrate --apply).</exception>
 /// <remarks>Reads only. The cells compared: TABLE_NAME, FIELD_NAME, COLUMN_INDEX, PROPERTIES_CLASS_NAME, PROPERTIES,
-/// VIEW_CLASS, CAPTION, WIDTH, EVENT_NAMES. An existing unbound entry is never changed.</remarks>
+/// VIEW_CLASS, CAPTION, WIDTH, EVENT_NAMES; for a banded or layout view also CONTAINER_NAME, ROW_INDEX, COL_INDEX
+/// (empty when the column has no container), LAYOUT, and per container CONTAINER_KIND, CONTAINER_INDEX, PARENT_NAME,
+/// CAPTION, WIDTH, PROPERTIES. An existing unbound entry is never changed.</remarks>
 function PlanGridRead(pConn: TFDConnection; const pForm: TFrGridReadForm;
   const pTables: TArray<TFrDatasetTable>): TFrGridReadPlan;
 
@@ -85,7 +93,8 @@ function SelectGridRead(const pPlan: TFrGridReadPlan; const pLines: TArray<strin
 /// <returns>The number of changes written.</returns>
 /// <exception cref="EFrGridModelError">What SaveGridView / SaveUnboundEntry refuse; nothing is written then.</exception>
 /// <remarks>Unbound entries are saved first, then every view a chosen change names: its stored columns with the
-/// chosen inserts added, the chosen cells copied and the chosen deletes removed, through SaveGridView.</remarks>
+/// chosen inserts added, the chosen cells copied and the chosen deletes removed, through SaveGridView; the same for
+/// its stored containers through SaveGridContainers when a chosen change names one of them.</remarks>
 function ApplyGridRead(pConn: TFDConnection; const pPlan: TFrGridReadPlan; const pChosen: TArray<TFrChange>): Integer;
 
 implementation
@@ -110,6 +119,9 @@ const
   KEY_SEP = '|';
   PLAN_ID_LENGTH = 16;
   PLAN_MARK = '# plan ';
+  COL_CONTAINER_KIND = 'CONTAINER_KIND';
+  COL_CONTAINER_INDEX = 'CONTAINER_INDEX';
+  COL_PARENT_NAME = 'PARENT_NAME';
   SQL_TABLE_FIELDS = 'SELECT "FIELD_NAME", COALESCE("FIELD_KIND", 1) FROM "DL_FIELDS_INFO" WHERE "TABLE_NAME" = :T ' +
     'COLLATE NOCASE ORDER BY rowid';
 
@@ -130,13 +142,48 @@ begin
   Result.Value := pValue;
 end;
 
-function CellsOf(const pColumn: TFrGridColumnInfo): TArray<TCell>;
+{ ROW_INDEX / COL_INDEX text: empty outside a container (stored NULL). }
+function PlacementIndex(const pColumn: TFrGridColumnInfo; pValue: Integer): string;
+begin
+  Result := if pColumn.ContainerName = '' then '' else IntToStr(pValue);
+end;
+
+function CellsOf(const pColumn: TFrGridColumnInfo; pPlacement: Boolean): TArray<TCell>;
 begin
   Result := [Cell(COL_TABLE, pColumn.Column.TableName), Cell(COL_FIELD, pColumn.Column.FieldName),
     Cell(COL_INDEX, IntToStr(pColumn.Column.ColumnIndex)), Cell(REPO_COL_PROPERTIES_CLASS_NAME,
     pColumn.Column.PropertiesClassName), Cell(REPO_COL_PROPERTIES, pColumn.Column.Properties),
     Cell(REPO_COL_VIEW_CLASS, FrViewClassName(pColumn.ViewClass)), Cell(REPO_COL_CAPTION, pColumn.Caption),
     Cell(REPO_COL_WIDTH, IntToStr(pColumn.Width)), Cell(REPO_COL_EVENT_NAMES, EncodeColumnEvents(pColumn.Events))];
+  if pPlacement then
+    Result := Result + [Cell(REPO_COL_CONTAINER_NAME, pColumn.ContainerName), Cell(REPO_COL_ROW_INDEX,
+      PlacementIndex(pColumn, pColumn.RowIndex)), Cell(REPO_COL_COL_INDEX, PlacementIndex(pColumn, pColumn.ColIndex)),
+      Cell(REPO_COL_LAYOUT, pColumn.Layout)];
+end;
+
+function ContainerCells(const pContainer: TFrGridContainer): TArray<TCell>;
+begin
+  Result := [Cell(COL_CONTAINER_KIND, if pContainer.Kind = fckBand then REPO_CONTAINER_BAND else REPO_CONTAINER_GROUP),
+    Cell(COL_CONTAINER_INDEX, IntToStr(pContainer.Index)), Cell(COL_PARENT_NAME, pContainer.ParentName),
+    Cell(REPO_COL_CAPTION, pContainer.Caption), Cell(REPO_COL_WIDTH, IntToStr(pContainer.Width)),
+    Cell(REPO_COL_PROPERTIES, pContainer.Properties)];
+end;
+
+procedure CopyContainerCell(const pFrom: TFrGridContainer; var pTo: TFrGridContainer; const pName: string);
+begin
+  if pName = COL_CONTAINER_KIND then pTo.Kind := pFrom.Kind
+  else if pName = COL_CONTAINER_INDEX then pTo.Index := pFrom.Index
+  else if pName = COL_PARENT_NAME then pTo.ParentName := pFrom.ParentName
+  else if pName = REPO_COL_CAPTION then pTo.Caption := pFrom.Caption
+  else if pName = REPO_COL_WIDTH then pTo.Width := pFrom.Width
+  else if pName = REPO_COL_PROPERTIES then pTo.Properties := pFrom.Properties
+  else raise EFrGridModelError.Create('unknown DL_GRID_CONTAINERS cell ' + pName);
+end;
+
+{ A view whose columns have a placement and whose containers are planned (schema 7). }
+function HasPlacement(const pView: TFrGridReadView): Boolean;
+begin
+  Result := pView.ViewClass in [fgvCxGridDBBandedTableView, fgvCxGridDBLayoutView];
 end;
 
 { `NAME=value; ...` of the cells that are not empty (WIDTH 0 = not stated). }
@@ -161,6 +208,10 @@ begin
   else if pName = REPO_COL_CAPTION then pTo.Caption := pFrom.Caption
   else if pName = REPO_COL_WIDTH then pTo.Width := pFrom.Width
   else if pName = REPO_COL_EVENT_NAMES then pTo.Events := pFrom.Events
+  else if pName = REPO_COL_CONTAINER_NAME then pTo.ContainerName := pFrom.ContainerName
+  else if pName = REPO_COL_ROW_INDEX then pTo.RowIndex := pFrom.RowIndex
+  else if pName = REPO_COL_COL_INDEX then pTo.ColIndex := pFrom.ColIndex
+  else if pName = REPO_COL_LAYOUT then pTo.Layout := pFrom.Layout
   else raise EFrGridModelError.Create('unknown DL_GRID_COLUMNS cell ' + pName);
 end;
 
@@ -231,6 +282,7 @@ type
     FEntriesPlanned: TArray<string>;
     procedure Add(pOp: TFrChangeOp; const pTarget, pProp, pOld, pNew: string; const pItem: TFrGridReadItem);
     procedure PlanView(pView: Integer);
+    procedure PlanContainers(pView: Integer);
     procedure PlanEntry(pView, pColumn: Integer; const pStored: TArray<TFrUnboundEntry>);
     procedure Seal;
   public
@@ -266,6 +318,55 @@ begin
   Result.ColumnIndex := pColumn;
   Result.ColumnName := pName;
   Result.IsEntry := pEntry;
+  Result.IsContainer := False;
+end;
+
+function MakeContainerItem(pView, pContainer: Integer; const pName: string): TFrGridReadItem;
+begin
+  Result := MakeItem(pView, pContainer, pName, False);
+  Result.IsContainer := True;
+end;
+
+procedure TPlanner.PlanContainers(pView: Integer);
+var
+  VView: TFrGridReadView;
+  VStored: TArray<TFrGridContainer>;
+  VI, VJ, VFound: Integer;
+  VNew, VOld: TArray<TCell>;
+  VPrefix: string;
+begin
+  VView := FPlan.Form.Views[pView];
+  VStored := LoadGridContainers(FConn, FPlan.Form.FormName, VView.ViewName);
+  VPrefix := REPO_TABLE_GRID_CONTAINERS + ' ' + FPlan.Form.FormName + KEY_SEP + VView.ViewName + KEY_SEP;
+  for VI := 0 to High(VView.Containers) do
+  begin
+    VNew := ContainerCells(VView.Containers[VI]);
+    VFound := -1;
+    for VJ := 0 to High(VStored) do
+      if SameText(VStored[VJ].Name, VView.Containers[VI].Name) then
+        VFound := VJ;
+    if VFound < 0 then
+    begin
+      Add(fcoInsert, VPrefix + VView.Containers[VI].Name, '', '', CellsText(VNew),
+        MakeContainerItem(pView, VI, VView.Containers[VI].Name));
+      Continue;
+    end;
+    VOld := ContainerCells(VStored[VFound]);
+    for VJ := 0 to Min(High(VNew), High(VOld)) do
+      if VNew[VJ].Value <> VOld[VJ].Value then
+        Add(fcoUpdate, VPrefix + VView.Containers[VI].Name, VNew[VJ].Name, VOld[VJ].Value, VNew[VJ].Value,
+          MakeContainerItem(pView, VI, VView.Containers[VI].Name));
+  end;
+  for VJ := 0 to High(VStored) do
+  begin
+    VFound := -1;
+    for VI := 0 to High(VView.Containers) do
+      if SameText(VStored[VJ].Name, VView.Containers[VI].Name) then
+        VFound := VI;
+    if VFound < 0 then
+      Add(fcoDelete, VPrefix + VStored[VJ].Name, '', CellsText(ContainerCells(VStored[VJ])), '',
+        MakeContainerItem(pView, -1, VStored[VJ].Name));
+  end;
 end;
 
 procedure TPlanner.PlanEntry(pView, pColumn: Integer; const pStored: TArray<TFrUnboundEntry>);
@@ -310,8 +411,10 @@ var
   VI, VJ, VFound: Integer;
   VNew, VOld: TArray<TCell>;
   VTarget: string;
+  VPlace: Boolean;
 begin
   VView := FPlan.Form.Views[pView];
+  VPlace := HasPlacement(VView);
   VStored := LoadGridColumns(FConn, FPlan.Form.FormName, VView.ViewName);
   VEntries := if VView.TableName = '' then nil else LoadUnboundEntries(FConn, VView.TableName);
   for VI := 0 to High(VView.Columns) do
@@ -320,7 +423,7 @@ begin
       PlanEntry(pView, VI, VEntries);
     VTarget := REPO_TABLE_GRID_COLUMNS + ' ' + FPlan.Form.FormName + KEY_SEP + VView.ViewName + KEY_SEP +
       VView.Columns[VI].Column.ColumnName;
-    VNew := CellsOf(VView.Columns[VI]);
+    VNew := CellsOf(VView.Columns[VI], VPlace);
     VFound := -1;
     for VJ := 0 to High(VStored) do
       if SameText(VStored[VJ].Column.ColumnName, VView.Columns[VI].Column.ColumnName) then
@@ -330,7 +433,7 @@ begin
       Add(fcoInsert, VTarget, '', '', CellsText(VNew), MakeItem(pView, VI, VView.Columns[VI].Column.ColumnName, False));
       Continue;
     end;
-    VOld := CellsOf(VStored[VFound]);
+    VOld := CellsOf(VStored[VFound], VPlace);
     for VJ := 0 to Min(High(VNew), High(VOld)) do
       if VNew[VJ].Value <> VOld[VJ].Value then
         Add(fcoUpdate, VTarget, VNew[VJ].Name, VOld[VJ].Value, VNew[VJ].Value,
@@ -344,9 +447,11 @@ begin
         VFound := VI;
     if VFound < 0 then
       Add(fcoDelete, REPO_TABLE_GRID_COLUMNS + ' ' + FPlan.Form.FormName + KEY_SEP + VView.ViewName + KEY_SEP +
-        VStored[VJ].Column.ColumnName, '', CellsText(CellsOf(VStored[VJ])), '',
+        VStored[VJ].Column.ColumnName, '', CellsText(CellsOf(VStored[VJ], VPlace)), '',
         MakeItem(pView, -1, VStored[VJ].Column.ColumnName, False));
   end;
+  if VPlace then
+    PlanContainers(pView);
 end;
 
 procedure TPlanner.Seal;
@@ -385,11 +490,16 @@ function PlanGridRead(pConn: TFDConnection; const pForm: TFrGridReadForm;
 var
   VPlanner: TPlanner;
   VVersion: Integer;
+  VView: TFrGridReadView;
 begin
   VVersion := RepoSchemaVersion(pConn);
   if VVersion < REPO_SCHEMA_VERSION_GRID then
     raise EFrGridModelError.CreateFmt('the repository is schema %d: repo read-grid needs schema %d; run repo migrate --apply',
       [VVersion, REPO_SCHEMA_VERSION_GRID]);
+  for VView in pForm.Views do
+    if HasPlacement(VView) and (VVersion < REPO_SCHEMA_VERSION_SLICE2) then
+      raise EFrGridModelError.CreateFmt('the repository is schema %d: %s is a %s, which repo read-grid stores in schema %d; ' +
+        'run repo migrate --apply', [VVersion, VView.ViewName, FrViewClassName(VView.ViewClass), REPO_SCHEMA_VERSION_SLICE2]);
   VPlanner := TPlanner.Create(pConn);
   try
     Result := VPlanner.Run(pForm, pTables);
@@ -457,7 +567,7 @@ begin
     for VChange in pChosen do
     begin
       VItem := pPlan.Items[VChange.Id - 1];
-      if VItem.IsEntry or (VItem.ViewIndex <> pView) then
+      if VItem.IsEntry or VItem.IsContainer or (VItem.ViewIndex <> pView) then
         Continue;
       VAt := -1;
       for VI := 0 to VList.Count - 1 do
@@ -490,6 +600,52 @@ begin
   end;
 end;
 
+{ The stored containers of one view with the chosen container changes of that view applied. }
+function MergedContainers(pConn: TFDConnection; const pPlan: TFrGridReadPlan; pView: Integer;  // dl:ok duplicate-code@5df1 -- REVIEWED 2026-11-30 v161 FR2-VIEWS: MergedView's twin over TFrGridContainer; a shared generic would need a name / copy-cell callback pair for two 30-line routines
+  const pChosen: TArray<TFrChange>): TArray<TFrGridContainer>;
+var
+  VView: TFrGridReadView;
+  VChange: TFrChange;
+  VItem: TFrGridReadItem;
+  VList: TList<TFrGridContainer>;
+  VI, VAt: Integer;
+  VCont: TFrGridContainer;
+begin
+  VView := pPlan.Form.Views[pView];
+  VList := TList<TFrGridContainer>.Create;
+  try
+    VList.AddRange(LoadGridContainers(pConn, pPlan.Form.FormName, VView.ViewName));
+    for VChange in pChosen do
+    begin
+      VItem := pPlan.Items[VChange.Id - 1];
+      if (not VItem.IsContainer) or (VItem.ViewIndex <> pView) then
+        Continue;
+      VAt := -1;
+      for VI := 0 to VList.Count - 1 do
+        if SameText(VList[VI].Name, VItem.ColumnName) then  // dl:ok duplicate-code@16a6 -- REVIEWED 2026-11-30 v161 FR2-VIEWS: the merge loop of MergedView over containers (see MergedContainers)
+          VAt := VI;
+      case VChange.Op of
+        fcoInsert:
+          if VAt < 0 then
+            VList.Add(VView.Containers[VItem.ColumnIndex]);
+        fcoUpdate:
+          if VAt >= 0 then
+          begin
+            VCont := VList[VAt];
+            CopyContainerCell(VView.Containers[VItem.ColumnIndex], VCont, VChange.Prop);
+            VList[VAt] := VCont;
+          end;
+        fcoDelete:
+          if VAt >= 0 then
+            VList.Delete(VAt);
+      end;
+    end;
+    Result := VList.ToArray;
+  finally
+    VList.Free;
+  end;
+end;
+
 function HasView(const pViews: TArray<Integer>; pView: Integer): Boolean;
 var
   VView: Integer;
@@ -504,10 +660,11 @@ function ApplyGridRead(pConn: TFDConnection; const pPlan: TFrGridReadPlan; const
 var
   VChange: TFrChange;
   VItem: TFrGridReadItem;
-  VViews: TArray<Integer>;
+  VViews, VContViews: TArray<Integer>;
   VView: Integer;
 begin
   Result := 0;
+  VContViews := nil;
   if Length(pChosen) = 0 then
     Exit;
   VViews := nil;
@@ -519,9 +676,17 @@ begin
       if VItem.IsEntry then
         SaveUnboundEntry(pConn, EntryOf(pPlan.Form.Views[VItem.ViewIndex],
           pPlan.Form.Views[VItem.ViewIndex].Columns[VItem.ColumnIndex]))
+      else if VItem.IsContainer then
+      begin
+        if not HasView(VContViews, VItem.ViewIndex) then
+          VContViews := VContViews + [VItem.ViewIndex];
+      end
       else if not HasView(VViews, VItem.ViewIndex) then
         VViews := VViews + [VItem.ViewIndex];
     end;
+    for VView in VContViews do
+      SaveGridContainers(pConn, pPlan.Form.FormName, pPlan.Form.Views[VView].ViewName,
+        MergedContainers(pConn, pPlan, VView, pChosen));
     for VView in VViews do
       SaveGridView(pConn, pPlan.Form.FormName, pPlan.Form.Views[VView].ViewName, MergedView(pConn, pPlan, VView, pChosen));
     pConn.Commit;

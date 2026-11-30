@@ -7,7 +7,7 @@ drag-lint repo write-grid --dfm <file.dfm> [--unit <file.pas>] --to <view> [--ta
 
 Gives a grid of a form a column for every field and unbound entry of a repository table that the grid does not
 show yet (IDE: `drag-lint > Field Repository > Write to Grid or Layout...`). `--to` names the grid: a
-`TcxGridDBTableView` or a plain `TDBGrid` (banded and layout views follow in 1.61). The table is `--table`, else the
+`TcxGridDBTableView`, a `TcxGridDBBandedTableView`, a `TcxGridDBLayoutView` or a plain `TDBGrid`. The table is `--table`, else the
 table of the grid's dataset (`UpdateOptions.UpdateTableName`, `UpdateTableName`, `TableName`), else the table the
 repository's `DL_GRID_COLUMNS` rows of that view name.
 
@@ -33,7 +33,7 @@ already uses that `PropertiesClassName`, so that the form loads it; else a note 
 whose body is the `DLFR` region `repo handlers` keeps current (field macros such as `{{QTY}}` become the field
 component).
 
-**A TDBGrid** gets `Columns` items with `FieldName`, `Title.Caption` and `Width`. A grid without persistent columns
+**A banded column** is a `TcxGridDBBandedColumn` with `Position.BandIndex` (the stored band `Band<n>`), `ColIndex` and `RowIndex` when not 0, and the other `Position.*` lines of the stored `LAYOUT`. A band the view lacks is added to `Bands` from `DL_GRID_CONTAINERS` (Caption, Width, parent band, other lines), with every band below its index and its parent; existing `Bands` items stay byte for byte. `Columns` items with `FieldName`, `Title.Caption` and `Width`. A grid without persistent columns
 (it showed every field of its dataset) gets a `Columns` list, so from then on it shows exactly the columns written:
 the plan says so.
 
@@ -52,16 +52,16 @@ written form and LOADS it.
 | Exit | Meaning |
 |---|---|
 | 0 | ok, a dry run and a plan without changes included |
-| 1 | a DFM / unit that cannot be read, a view the form does not have or that is no TcxGridDBTableView / TDBGrid, a repository that is missing or below schema 6 (`repo migrate --apply`), a plan the `--select` file does not belong to, a write failure |
+| 1 | a DFM / unit that cannot be read, a view the form does not have or that is no table, banded, layout or TDBGrid view, a repository that is missing, below schema 6, or below schema 7 for a banded / layout view (`repo migrate --apply`), a plan the `--select` file does not belong to, a write failure |
 | 2 | usage: no `--dfm`, no `--to`, no table known, a `--select` file that is missing, has no plan line or names an unknown or blocked id |
 
 `--json` prints one object: `verb` (`write-grid`), `mode` (`dry-run` / `apply` / `select`), `plan`, `form`, `dfm`,
 `view`, `class`, `table`, `columns[]` (the columns the view has after the write: `column`, `index`, `field`,
-`caption`, `width`, `propertiesClass`, `properties`, `events[]`, `unbound`, `new`), `changeSet` (direction
+`caption`, `width`, `propertiesClass`, `properties`, `events[]`, `unbound`, `new`, and for banded / layout views `container`, `rowIndex`, `colIndex`, `layout`), `containers[]` (the bands / groups the plan adds: `name`, `kind`, `index`, `parent`, `caption`, `width`, `new`), `changeSet` (direction
 `repo-to-dfm`), `notes[]` (one per change), `remarks[]`, `applied`, `written` and `backups[]`.
 
-Not built (1.61): banded and layout views, event code for bound columns, kind-specific properties (a read-only
+Not built: event code for bound columns, kind-specific properties (a read-only
 calculated column, a lookup combo editor), other vendors' grids.
 
-Tests: `tests\autotest\run_v160_FRWRITE.ps1` (unit tests on the bytes, the CLI on a schema-6 repository, and the
+Tests: `tests\autotest\run_v160_FRWRITE.ps1` (unit tests on the bytes, the CLI on a schema-6 repository, banded / layout views, and the
 written form compiled and loaded).
