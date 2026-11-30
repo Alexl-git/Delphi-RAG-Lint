@@ -259,6 +259,14 @@ const
   SQL_ROWS = 'SELECT "FIELD_NAME", "FIELD_KIND", "DISPLAY_LABEL", "DISPLAY_WIDTH", "UNBOUND_KIND", ' +
     '"GRID_DISPLAYTEXT_BODY", "GRID_DRAWCELL_BODY" FROM "DL_FIELDS_INFO" WHERE UPPER("TABLE_NAME") = UPPER(:T) ' +
     'AND ("FIELD_KIND" IS NULL OR "FIELD_KIND" IN (1, 2, 3, 10)) ORDER BY rowid';
+  { indexes into the fields of SQL_ROWS, in its column order }
+  COL_NAME = 0;
+  COL_KIND = 1;
+  COL_UNBOUND = 2;
+  COL_LABEL = 3;
+  COL_WIDTH = 4;
+  COL_TEXT = 5;
+  COL_DRAW = 6;
 
 function TGridWriteRow.IsUnbound: Boolean;
 begin
@@ -288,7 +296,7 @@ begin
 end;
 
 type
-  TGridWritePlanner = class  // dl:ok god-class@0000 -- FR-WRITE: one planner per write: the DFM reader, the unit check, the dataset facts and the plan under construction share its state
+  TGridWritePlanner = class  // dl:ok high-response@b015 -- REVIEWED 2026-11-29 FR-WRITE: one planner per write; DFM reader, unit check, dataset facts and the plan share its state (as TGridCopyPlanner)
   strict private
     FForm: TGridCopyForm;
     FDoc: TDfmDocument;
@@ -562,7 +570,7 @@ begin
       try
         FUnit := TDfmUnitDocument.Create(FForm.UnitBytes, FForm.UnitFile);
         FUnit.Declarations(FFormClass);
-      except  // dl:ok try-except-swallowed@0000 -- FR-WRITE: not swallowed -- the message becomes the Blocked reason of every new column of the plan
+      except  // dl:ok try-except-swallowed@4259 -- REVIEWED 2026-11-29 FR-WRITE: not swallowed -- the message becomes the Blocked reason of every new column of the plan
         on E: EDfmWriteError do
           FUnitProblem := E.Message;
       end;
@@ -863,6 +871,7 @@ var
   VUsed: TArray<Boolean>;
   VRow: TGridWriteRow;
   VQuery: TFDQuery;
+  VFields: TArray<TField>;
   VI: Integer;
 begin
   VStored := LoadGridColumns(pConn, pFormName, pViewName);
@@ -873,17 +882,20 @@ begin
     VQuery.SQL.Text := SQL_ROWS;
     VQuery.ParamByName('T').AsString := pTableName;
     VQuery.Open;
+    VFields := [VQuery.FieldByName('FIELD_NAME'), VQuery.FieldByName('FIELD_KIND'), VQuery.FieldByName('UNBOUND_KIND'),
+      VQuery.FieldByName('DISPLAY_LABEL'), VQuery.FieldByName('DISPLAY_WIDTH'), VQuery.FieldByName('GRID_DISPLAYTEXT_BODY'),
+      VQuery.FieldByName('GRID_DRAWCELL_BODY')];
     while not VQuery.Eof do
     begin
       VRow := Default(TGridWriteRow);
-      VRow.FieldName := VQuery.FieldByName('FIELD_NAME').AsString;
-      VRow.Kind := FrKindFromCode(VQuery.FieldByName('FIELD_KIND').Value);
+      VRow.FieldName := VFields[COL_NAME].AsString;
+      VRow.Kind := FrKindFromCode(VFields[COL_KIND].Value);
       if VRow.Kind = frkGraphical then
-        VRow.UnboundKind := FrUnboundKindFromName(VQuery.FieldByName('UNBOUND_KIND').AsString);
-      VRow.Caption := VQuery.FieldByName('DISPLAY_LABEL').AsString;
-      VRow.Width := VQuery.FieldByName('DISPLAY_WIDTH').AsInteger;
-      VRow.DisplayTextBody := VQuery.FieldByName('GRID_DISPLAYTEXT_BODY').AsString;
-      VRow.DrawCellBody := VQuery.FieldByName('GRID_DRAWCELL_BODY').AsString;
+        VRow.UnboundKind := FrUnboundKindFromName(VFields[COL_UNBOUND].AsString);
+      VRow.Caption := VFields[COL_LABEL].AsString;
+      VRow.Width := VFields[COL_WIDTH].AsInteger;
+      VRow.DisplayTextBody := VFields[COL_TEXT].AsString;
+      VRow.DrawCellBody := VFields[COL_DRAW].AsString;
       VAll := VAll + [VRow];
       VQuery.Next;
     end;
