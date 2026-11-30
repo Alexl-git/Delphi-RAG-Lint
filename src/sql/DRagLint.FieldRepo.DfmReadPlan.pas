@@ -315,7 +315,8 @@ uses
   DRagLint.FieldRepo.DfmReadLinks,
   DRagLint.FieldRepo.DfmReadInherit,
   DRagLint.FieldRepo.RelationRepo,
-  DRagLint.FieldRepo.CrossTable;
+  DRagLint.FieldRepo.CrossTable,
+  DRagLint.FieldRepo.GridModel;
 
 const
   KIND_INHERITED = 'inherited'; // TDfmrDataset.ObjKind of a dataset the ancestor DFM declares
@@ -2304,7 +2305,8 @@ begin
   end;
   pOld.Remove(pRow.Key);
   for VI := 0 to High(pRow.Values) do
-    if pRow.Values[VI].Value <> VOld.Values[VI].Value then
+    { An unbound column reads TABLE_NAME / FIELD_NAME as empty: keep the cells read-grid stored, they order new columns. }
+    if (pRow.Values[VI].Value <> VOld.Values[VI].Value) and ((pRow.Values[VI].Value <> '') or (VI > 1)) then
     begin
       VChange := AddGridChange(fcoUpdate, VOld, pRow.Values[VI].Name, VOld.Values[VI].Value, pRow.Values[VI].Value);
       FChanges.List[VChange].Blocked := VBlock;
@@ -2318,14 +2320,18 @@ var
   VQuery: TFDQuery;
   VForm, VView, VColumn, VTable, VField, VIndex, VClass, VProps: TField;
   VOld: TDictionary<string, TGridRow>;
+  VNotMine: TDictionary<string, Boolean>;
   VOrder: TArray<TGridRow>;
   VRow: TGridRow;
+  VViewClass: TField;
 begin
   VOld := TDictionary<string, TGridRow>.Create;
+  VNotMine := TDictionary<string, Boolean>.Create;
   VQuery := TFDQuery.Create(nil);
   try
     VQuery.Connection := FRepo;
     VQuery.Open(SQL_GRID_FORM, [pForm]);
+    VViewClass := VQuery.FindField(REPO_COL_VIEW_CLASS);
     VForm := VQuery.FieldByName(COL_FORM);
     VView := VQuery.FieldByName(COL_VIEW);
     VColumn := VQuery.FieldByName(COL_COLUMN);
@@ -2345,6 +2351,9 @@ begin
         VRow.Values := VRow.Values + [MakePair(REPO_COL_PROPERTIES_CLASS_NAME, VClass.AsString),
           MakePair(REPO_COL_PROPERTIES, VProps.AsString)];
       VOld.AddOrSetValue(VRow.Key, VRow);
+      { read-dfm reads TcxGridDBTableView columns only: a stored TDBGrid row belongs to read-grid, never a delete here. }
+      if (VViewClass <> nil) and SameText(VViewClass.AsString, FrViewClassName(fgvDBGrid)) then
+        VNotMine.AddOrSetValue(VRow.Key, True);
       VOrder := VOrder + [VRow];
       VQuery.Next;
     end;
@@ -2353,10 +2362,11 @@ begin
         PlanGridRow(VRow, VOld);
     if pDeletes then
       for VRow in VOrder do
-        if VOld.ContainsKey(VRow.Key) then
+        if VOld.ContainsKey(VRow.Key) and not VNotMine.ContainsKey(VRow.Key) then
           AddGridChange(fcoDelete, VRow, '', VRow.Text, '');
   finally
     VQuery.Free;
+    VNotMine.Free;
     VOld.Free;
   end;
 end;
