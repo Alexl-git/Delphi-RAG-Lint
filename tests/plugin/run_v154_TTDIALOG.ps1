@@ -107,9 +107,9 @@ try {
   # ---- R ----
   $entry = Get-Content (Join-Path $Repo 'features\entries\field-repository-forms.json') -Raw | ConvertFrom-Json | ForEach-Object { $_ }
   $paths = @($entry.surfaces | Where-Object type -eq 'ide-menu' | ForEach-Object { $_.path })
-  # 1.56 FRAME-2: the entry also carries the Copy Grid Columns... row (placeholder in 1.56), so seven paths since 1.60 (FR-MENU), the four form items first.
-  $want = @('Read Field Info from Dataset', 'Read Field Info from All Datasets on Form', 'Write Field Info into Dataset...', 'Copy Grid Columns to Grid...', 'Read from Grid or Layout', 'Read from All Grids on This Form', 'Write to Grid or Layout...' | ForEach-Object { "drag-lint > Field Repository > $_" })
-  Check 'R1 the entry registers exactly the seven ide-menu paths' (($paths -join '|') -eq ($want -join '|')) ($paths -join '|')
+  # 1.56 FRAME-2: the entry also carries the Copy Grid Columns... row (placeholder in 1.56), so seven paths since 1.60 (FR-MENU), the four form items first; 1.61 FR2-MENU adds Generate Calculated-Field Handlers... / Generate Grid Column Events... (nine).
+  $want = @('Read Field Info from Dataset', 'Read Field Info from All Datasets on Form', 'Write Field Info into Dataset...', 'Copy Grid Columns to Grid...', 'Read from Grid or Layout', 'Read from All Grids on This Form', 'Write to Grid or Layout...', 'Generate Calculated-Field Handlers...', 'Generate Grid Column Events...' | ForEach-Object { "drag-lint > Field Repository > $_" })
+  Check 'R1 the entry registers exactly the nine ide-menu paths' (($paths -join '|') -eq ($want -join '|')) ($paths -join '|')
   $wiki = Get-Content (Join-Path $Repo "docs\wiki\$($entry.wikiPage).md") -Raw
   Check 'R2 the wiki page names the seven items' (@($want | Where-Object { -not $wiki.Contains(($_ -split ' > ')[-1].TrimEnd('.')) }).Count -eq 0)
   # ---- S ----
@@ -126,8 +126,10 @@ try {
   Check 'S6 the form is looked at again after the write' ($cmd -match '(?s)System\.SysUtils\.DeleteFile\(SelectFile\);.{0,400}?AfterWrite\(Form, pExitCode, Before\)')
   Check 'S6b AfterWrite asks for dirty, then reloads or says why not' ($cmd -match '(?s)function AfterWrite\(.*?ReloadStep\(pExitCode, Module <> nil, ModuleIsDirty\(Module\),.*?ApplyNotice\(')
   Check 'S7 a read looks for unsaved changes before it writes' ($cmd -match '(?s)if ModuleIsDirty\(OpenModuleOf\(Form\.Dfm\)\) then Form\.Show\([^\r\n]*\r\n\s+else if Newer\.Fingerprint = Plan\.Fingerprint then ApplySelection\(Form, SUB_READ_DFM')
-  Check 'S8 an exception of a step is shown, not only logged' (($cmd -match '(?s)procedure TFormContext\.Guarded\(.*?on E: Exception do\s+begin.*?DLT\(.*?Show\(') -and ([regex]::Matches($cmd, '\bForm\.Guarded\(').Count -eq 3))  # 1.56 UI-P: ShowFieldsWithUsage is the third guarded step
-  Check 'S5 --apply is never used: only --select writes' (([regex]::Matches($cmd.Substring($cmd.IndexOf('1.54 TT-DIALOG: the form')), '--apply').Count -eq 0))
+  Check 'S8 an exception of a step is shown, not only logged' (($cmd -match '(?s)procedure TFormContext\.Guarded\(.*?on E: Exception do\s+begin.*?DLT\(.*?Show\(') -and ([regex]::Matches($cmd, '\bForm\.Guarded\(').Count -eq 5))  # 1.56 UI-P: ShowFieldsWithUsage is the third guarded step; 1.61 FR2-MENU: gen-calc / gen-events are the fourth and fifth
+  # S5 scope: the TT-DIALOG section only. 1.61 FR2-MENU (after it) runs repo gen-calc / gen-events, code generators with no --select: dry run, question, then --apply.
+  $ttStart = $cmd.IndexOf('1.54 TT-DIALOG: the form'); $ttEnd = $cmd.IndexOf('1.61 FR2-MENU: repo gen-calc'); if ($ttEnd -lt 0) { $ttEnd = $cmd.Length }
+  Check 'S5 --apply is never used: only --select writes' (($ttStart -ge 0) -and ([regex]::Matches($cmd.Substring($ttStart, $ttEnd - $ttStart), '--apply').Count -eq 0))
 } finally { Remove-WorkDir $work -Keep:($env:DL_KEEP_WORKDIR -eq '1') }
 Write-Host "$script:Count checks"
 if ($script:Failed) { Write-Host 'FAIL' -ForegroundColor Red; exit 1 }
