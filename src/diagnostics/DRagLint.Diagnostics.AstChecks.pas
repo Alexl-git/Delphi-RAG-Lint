@@ -5298,6 +5298,7 @@ type
       apart so with-hides-outer-symbol sees exactly the class-only surfaces it
       always did; only enum-read-inside-with reads it. }
     RecSurface: TStringList;
+    WithByte  : Integer    ; // start byte of the with node that pushed this layer
   end;
 
 { with-hides-outer-symbol (owner request 2026-08-30). Inside `with`, a bare
@@ -5961,10 +5962,11 @@ var
       end;
       if Hid = '' then Exit;                                    { silencer 3 }
 
-      { ONE finding per identifier per with body, at the first use site. The
-        depth is part of the key so an inner with reporting the same name is a
-        different, and genuinely different, finding. }
-      var K: string:= LowerCase(Nm) + '@' + IntToStr(Layers.Count);
+      { ONE finding per with block, at the first hiding use site (1.61 FP-WITH;
+        1.60 reported once per identifier, which on ORM3's generated Assign
+        gave fX and X as two findings on one line). The key is the with node
+        that owns the winning layer, so a nested with is a different finding. }
+      var K: string:= 'with@' + IntToStr(Layers[Win].WithByte);
       if Reported.ContainsKey(K) then Exit;
       Reported.AddOrSetValue(K, True);
 
@@ -6013,6 +6015,7 @@ var
           Lay.TypeName  := EntityType(C);
           Lay.Surface:= if Lay.TypeName = '' then nil else SurfaceOf(Lay.TypeName);
           Lay.RecSurface:= nil;
+          Lay.WithByte  := Integer(N.StartByte);
           if (Lay.Surface = nil) and (Lay.TypeName <> '') then
             Lay.RecSurface:= RecordSurfaceOf(Lay.TypeName);
           Layers.Add(Lay);
