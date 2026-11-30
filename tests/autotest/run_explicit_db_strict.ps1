@@ -341,7 +341,6 @@ Check 'P2 POSITIVE CONTROL a run with NO --db is not hit by the new error' `
 #    their fix -- T5d is the row that turns green when they stop migrating, and
 #    P5 is what proves they still answer afterwards.
 # =============================================================================
-$py   = Join-Path $WorkDir 'mk_v12.py'
 $dbV12 = Join-Path $WorkDir 'v12.sqlite'
 # THE STALE FIXTURE MUST CONTAIN THE FILES, NOT JUST THE SCHEMA.
 #
@@ -352,10 +351,10 @@ $dbV12 = Join-Path $WorkDir 'v12.sqlite'
 # reason. A real stale project index DOES hold the file. So the fixture inserts
 # one row per source file, spelled the way DbContainsFile normalises a path:
 # ExpandFileName, backslashes, upper-case drive letter.
-Write-Ascii $py @'
-import sqlite3, sys, os
-c = sqlite3.connect(sys.argv[1])
-c.executescript("""
+. (Join-Path $PSScriptRoot 'SqliteHelper.ps1')
+Initialize-DlSqlite -Dll (Join-Path (Split-Path $Exe -Parent) 'sqlite3.dll')
+function New-StaleV12Db([string]$Db, [string[]]$Files) {
+  [void](Invoke-DlSqlite $Db @"
 CREATE TABLE schema_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 INSERT INTO schema_meta(key, value) VALUES ('schema_version', '12');
 CREATE TABLE files (id INTEGER PRIMARY KEY, path TEXT NOT NULL UNIQUE,
@@ -375,51 +374,38 @@ CREATE TABLE refs (id INTEGER PRIMARY KEY,
   kind TEXT NOT NULL, name_text TEXT NOT NULL,
   start_line INTEGER NOT NULL, start_col INTEGER NOT NULL,
   end_line INTEGER NOT NULL, end_col INTEGER NOT NULL);
-""")
-for i, f in enumerate(sys.argv[2:], start=1):
-    p = os.path.abspath(f).replace('/', '\\')
-    if len(p) > 1 and p[1] == ':':
-        p = p[0].upper() + p[1:]
-    c.execute("INSERT INTO files(id, path, mtime_unix, sha256, parsed_at, language)"
-              " VALUES (?, ?, 0, '', 0, 'pascal')", (i, p))
-c.commit(); c.close()
-'@
+"@)
+  $i = 0
+  foreach ($f in $Files) {
+    $i++
+    $p = [IO.Path]::GetFullPath($f).Replace('/', '\')
+    if ($p.Length -gt 1 -and $p[1] -eq ':') { $p = $p.Substring(0, 1).ToUpper() + $p.Substring(1) }
+    [void](Invoke-DlSqlite $Db ("INSERT INTO files(id, path, mtime_unix, sha256, parsed_at, language) VALUES ($i, '" + $p.Replace("'", "''") + "', 0, '', 0, 'pascal')"))
+  }
+}
 
 function Reset-StaleDb {
   foreach ($s in @($dbV12, "$dbV12-wal", "$dbV12-shm")) {
     if (Test-Path $s) { Remove-Item $s -Force -ErrorAction SilentlyContinue }
   }
-  & { $ErrorActionPreference = 'Continue'; python $py $dbV12 $fileA (Join-Path $srcA 'uForm.pas') 2>&1 | ForEach-Object { "$_" } } | Out-Null
+  New-StaleV12Db $dbV12 @($fileA, (Join-Path $srcA 'uForm.pas'))
 }
 function Get-StaleSchemaVersion {
   # 'NONE' when schema_meta is gone; the number otherwise. A migration moves it.
-  $q = 'import sqlite3,sys' + "`n" +
-       'c=sqlite3.connect(sys.argv[1])' + "`n" +
-       'try:' + "`n" +
-       '    r=c.execute("select value from schema_meta where key=' + "'schema_version'" + '").fetchone()' + "`n" +
-       '    print(r[0] if r else "NONE")' + "`n" +
-       'except Exception:' + "`n" +
-       '    print("ERR")' + "`n"
-  $qf = Join-Path $WorkDir 'ver.py'
-  Write-Ascii $qf $q
-  return (& { $ErrorActionPreference = 'Continue'; python $qf $dbV12 2>&1 | ForEach-Object { "$_" } } | Select-Object -Last 1)
+  try {
+    $r = @(Get-DlSqliteRows $dbV12 "select value from schema_meta where key='schema_version'")
+    if ($r.Count) { return "$($r[0]['value'])" } else { return 'NONE' }
+  } catch { return 'ERR' }
 }
 
 function Get-StaleFileCount {
-  $qf = Join-Path $WorkDir 'cnt.py'
-  Write-Ascii $qf ("import sqlite3,sys" + "`n" +
-                   "c=sqlite3.connect(sys.argv[1])" + "`n" +
-                   "try:" + "`n" +
-                   "    print(c.execute('select count(*) from files').fetchone()[0])" + "`n" +
-                   "except Exception:" + "`n" +
-                   "    print('ERR')" + "`n")
-  return (& { $ErrorActionPreference = 'Continue'; python $qf $dbV12 2>&1 | ForEach-Object { "$_" } } | Select-Object -Last 1)
+  try { return "$(@(Get-DlSqliteRows $dbV12 'select count(*) as n from files')[0]['n'])" } catch { return 'ERR' }
 }
 
 Reset-StaleDb
-$havePython = (Test-Path $dbV12) -and ((Get-StaleSchemaVersion) -eq '12')
-Check 'V the stale-schema fixture is really at v12 (python available)' $havePython `
-      'no usable python3 / sqlite3 -- T5 cannot run, and a skipped arm is not a pass'
+$haveSqlite = (Test-Path $dbV12) -and ((Get-StaleSchemaVersion) -eq '12')
+Check 'V the stale-schema fixture is really at v12 (sqlite3.dll available)' $haveSqlite `
+      'no usable sqlite3.dll -- T5 cannot run, and a skipped arm is not a pass'
 # Without this the fixture can silently regress to an empty `files` table, and the
 # membership pre-check in the two unit/type-usage verbs then skips the stale db
 # truthfully -- passing T5 without ever reaching the code it is meant to test.
@@ -427,7 +413,7 @@ Check 'V the stale fixture CONTAINS the source files (membership probe must say 
       ((Get-StaleFileCount) -eq '2') `
       "files rows = $(Get-StaleFileCount), expected 2 -- an empty stale index is skipped as 'not mine' before the schema is ever checked"
 
-if ($havePython) {
+if ($haveSqlite) {
   # Stale db FIRST. Args are the same shape as the matrix above, plus the four
   # convert verbs, which need a unit/rules/block of their own.
   #
