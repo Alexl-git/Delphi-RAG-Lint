@@ -108,8 +108,9 @@ const
   Delphi importer's generated Foo_TLB.pas, whose header says "The types declared in this file
   were generated from data read from a Type Library". Its consts / types are the COM
   interface contract, regenerated on every refresh; an unnamed one is not dead code the
-  project can remove. Reads the first CTlbHeaderBytes of the file only; an unreadable
-  file is not a type library (the symbol is then judged as before). }
+  project can remove. Reads the first CTlbHeaderBytes of the file only. CollectUnusedGlobal
+  has already read the same file (CountSuspects, which absorbs a read failure), so a read
+  error here is not expected and is not swallowed. }
 function IsTypeLibraryImport(const APath: string): Boolean;
 const
   CTlbHeaderBytes = 4096;
@@ -119,20 +120,15 @@ var
 begin
   Result:= False;
   if (APath = '') or not TFile.Exists(APath) then Exit;
+  var Fs: TFileStream:= TFileStream.Create(APath, fmOpenRead or fmShareDenyNone);
   try
-    var Fs: TFileStream:= TFileStream.Create(APath, fmOpenRead or fmShareDenyNone);
-    try
-      SetLength(Buf, CTlbHeaderBytes);
-      Got:= Fs.Read(Buf, CTlbHeaderBytes);
-    finally
-      Fs.Free;
-    end;
-  except
-    on E: EStreamError do Exit;  // dl:ok swallowed-exception -- an unreadable file is judged as an ordinary unit
-    on E: EInOutError do Exit;  // dl:ok swallowed-exception -- same
+    SetLength(Buf, CTlbHeaderBytes);
+    Got:= Fs.Read(Buf, CTlbHeaderBytes);
+  finally
+    Fs.Free;
   end;
   var Head: string:= LowerCase(TEncoding.ANSI.GetString(Buf, 0, Got));
-  Result:= (Pos('type library', Head) > 0) and (Pos('generated', Head) > 0);
+  Result:= Head.Contains('type library') and Head.Contains('generated');
 end;
 function CollectUnusedGlobal(const AStore: ISymbolStore; const AShared: TSharedScope): TArray<TLintFinding>;
 var

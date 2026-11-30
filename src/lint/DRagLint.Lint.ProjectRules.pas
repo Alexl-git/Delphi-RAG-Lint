@@ -5773,7 +5773,7 @@ begin
                 if DfmSym.Kind in [skForm, skComponent] then
                 begin
                   AddRefName(RefdUnitStems, DfmSym.Signature);
-                  if SameText(Copy(DfmSym.Signature, 1, 3), 'Tcx') or SameText(Copy(DfmSym.Signature, 1, 3), 'Tdx') then
+                  if DfmSym.Signature.StartsWith('Tcx', True) or DfmSym.Signature.StartsWith('Tdx', True) then
                     DfmHasDx:= True;
                 end;
 

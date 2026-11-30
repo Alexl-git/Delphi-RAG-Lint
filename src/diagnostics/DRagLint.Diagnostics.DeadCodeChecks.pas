@@ -228,7 +228,7 @@ uses
   IsZeroOrOneForm('1.5')=False; IsZeroOrOneForm('$FF')=False. }
 function IsZeroOrOneForm(const ALit: string): Boolean;
 const
-  CNearZero = 1E-12;  // dl:ok magic-literal -- tolerance for a parsed 0 / 1 spelling, named by its constant
+  CNearZero = 1E-12;
 var
   Int: Int64;
   Dbl: Double;
