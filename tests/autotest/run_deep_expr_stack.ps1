@@ -190,21 +190,15 @@ Write-Ascii (Join-Path $projDir 'App.dproj') @'
 </Project>
 '@
 
-$qpy = Join-Path $WorkDir 'q.py'
-@'
-import sqlite3, sys, json
-c = sqlite3.connect(sys.argv[1])
-out = {
-  "files":   [r[0] for r in c.execute("SELECT path FROM files")],
-  "symbols": [r[0] for r in c.execute("SELECT name FROM symbols")],
-}
-print(json.dumps(out))
-c.close()
-'@ | Set-Content $qpy -Encoding ascii
+. (Join-Path $PSScriptRoot 'SqliteHelper.ps1')
+Initialize-DlSqlite -Dll (Join-Path (Split-Path $Exe -Parent) 'sqlite3.dll')
 
 function Read-Db([string]$Db) {
   if (-not (Test-Path $Db)) { return $null }
-  return ((& python $qpy $Db) -join "`n" | ConvertFrom-Json | ForEach-Object { $_ })
+  return [pscustomobject]@{
+    files   = @(Get-DlSqliteRows $Db 'SELECT path FROM files' | ForEach-Object { $_['path'] })
+    symbols = @(Get-DlSqliteRows $Db 'SELECT name FROM symbols' | ForEach-Object { $_['name'] })
+  }
 }
 function HasLeaf($Rows, [string]$Leaf) { return @($Rows | Where-Object { $_ -like "*\$Leaf" }).Count -ge 1 }
 
