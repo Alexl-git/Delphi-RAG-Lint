@@ -208,7 +208,8 @@ function LoadGridWriteContainers(pConn: TFDConnection; const pFormName, pViewNam
 /// Position.BandIndex / ColIndex / RowIndex and the other Position.* lines of the row; a band the view lacks becomes a
 /// new Bands item, with every band below its index) and a TcxGridDBLayoutView (TcxGridDBLayoutViewItem plus its
 /// TcxGridLayoutItem with Parent = the group; a missing group, and its missing parent groups, are created) are views
-/// of the slice; a column without placement is added without a band / layout item.</summary>
+/// of the slice; a column without placement is added without a band / layout item, and its change's note says so
+/// (REVFIX-161). An unbound graphic item of a layout view gets its OnCustomDrawCell handler like any other view.</summary>
 /// <param name="pForm">The form: DFM bytes, and the unit's bytes when there is a unit.</param>
 /// <param name="pRequest">The view and the rows offered.</param>
 /// <returns>The plan: one insert per row the view has no column for, in row order (Q160-5 A: an existing column is
@@ -306,6 +307,9 @@ const
   PROP_BANDS = 'Bands';
   PROP_BAND_INDEX = 'Position.BandIndex';
   PROP_COL_INDEX = 'Position.ColIndex';
+  { REVFIX-161: the plan says when the repository places a column of a banded / layout view nowhere. }
+  NOTE_NO_BAND = 'no band in the repository (DL_GRID_COLUMNS): written without Position.BandIndex -- place it in the designer';
+  NOTE_NO_GROUP = 'no layout group in the repository (DL_GRID_COLUMNS): written without a LayoutItem, the view does not show it until it is placed';
   PROP_ROW_INDEX = 'Position.RowIndex';
   PROP_LAYOUT_ITEM = 'LayoutItem';
   PROP_PARENT = 'Parent';
@@ -338,7 +342,6 @@ const
     ' (aggregate)', '');
   WHY_UNBOUND_DBGRID = 'TDBGrid has no unbound column';
   WHY_INHERITED = 'the grid view is inherited: its columns are in the ancestor''s DFM';
-  WHY_LAYOUT_DRAW = 'a layout view item has no OnCustomDrawCell';
   WHY_NO_UNIT ='no unit: a new column needs its declaration in the form class';
   SQL_ROWS = 'SELECT "FIELD_NAME", "FIELD_KIND", "DISPLAY_LABEL", "DISPLAY_WIDTH", "UNBOUND_KIND", ' +
     '"GRID_DISPLAYTEXT_BODY", "GRID_DRAWCELL_BODY" FROM "DL_FIELDS_INFO" WHERE UPPER("TABLE_NAME") = UPPER(:T) ' +
@@ -776,14 +779,16 @@ begin
     VCont := FPlan.Request.Containers[VAt];
     if VCont.Caption <> '' then
       VBand.Lines := VBand.Lines + [STEP + PROP_CAPTION + ' =' + DfmStringLiteral(VCont.Caption)];
-    for VLine in CellLines(VCont.Properties) do
-      VBand.Lines := VBand.Lines + [STEP + VLine];
+    { REVFIX-161: Position.BandIndex first -- the band's Position.ColIndex / RowIndex (in PROPERTIES) are read relative
+      to the parent band, as the IDE streams them. }
     if VCont.ParentName <> '' then
     begin
       if not BandNumber(VCont.ParentName, VParent) then
         Exit('band ' + VCont.Name + ' sits in ' + VCont.ParentName + ', which is no band (Band<n>)');
       VBand.Lines := VBand.Lines + [STEP + PROP_BAND_INDEX + LINE_EQ + IntToStr(VParent)];
     end;
+    for VLine in CellLines(VCont.Properties) do
+      VBand.Lines := VBand.Lines + [STEP + VLine];
     if VCont.Width > 0 then
       VBand.Lines := VBand.Lines + [STEP + PROP_WIDTH + LINE_EQ + IntToStr(VCont.Width)];
   end;
@@ -1126,11 +1131,15 @@ begin
   VNew := VStep.ObjClass + ' ' + (if pRow.IsUnbound then '(' + FrUnboundKindName(pRow.UnboundKind) + ' ' + pRow.FieldName + ')'
     else pRow.FieldName + KIND_SUFFIX[pRow.Kind]);
   if IsPlacedView(FPlan.ViewClass) and (pRow.ContainerName <> '') then
-    VNew := VNew + ' in ' + pRow.ContainerName;
+    VNew := VNew + ' in ' + pRow.ContainerName
+  else if (FPlan.ViewClass = fgvCxGridDBBandedTableView) then
+    VNote := Joined(VNote, NOTE_NO_BAND)
+  else if (FPlan.ViewClass = fgvCxGridDBLayoutView) and (Trim(pRow.Layout) = '') then
+    VNote := Joined(VNote, NOTE_NO_GROUP);
   VEvents := nil;
-  if pRow.IsUnbound and (Trim(pRow.DrawCellBody) <> '') and (FPlan.ViewClass = fgvCxGridDBLayoutView) then
-    VBlocked := Joined(VBlocked, WHY_LAYOUT_DRAW)
-  else if pRow.IsUnbound and (Trim(pRow.DrawCellBody) <> '') then
+  { REVFIX-161: a layout view item takes OnCustomDrawCell too (published on TcxCustomGridTableItem; repo gen-events
+    writes it for TcxGridDBLayoutView) -- the 1.61 block here was false. }
+  if pRow.IsUnbound and (Trim(pRow.DrawCellBody) <> '') then
   begin
     VWhy := PlanHandler(VStep.Name, EVENT_DRAW_CELL, pRow.DrawCellBody, VHandler);
     VBlocked := if VBlocked = '' then VWhy else VBlocked;
