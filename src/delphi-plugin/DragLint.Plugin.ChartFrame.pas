@@ -59,7 +59,7 @@ procedure SetChartRecentreHandler(const pProc: TChartRecentreProc);
 
 /// <summary>Unregisters the dockable form and forgets it. Idempotent; the IDE frees the window, whose frame kills
 /// the host.</summary>
-procedure UnregisterDragLintChart;  // dl:ok unused-public-symbol@5bbf -- public for the plugin teardown (REQUESTS: Editor.UnregisterDragLintMenu, beside UnregisterDragLintGraph)
+procedure UnregisterDragLintChart;
 
 implementation
 

@@ -7966,7 +7966,7 @@ begin
         TDStep('-> UnregisterDragLintGraph');
         try UnregisterDragLintGraph; except end;
         TDStep('-> UnregisterDragLintChart');
-        try UnregisterDragLintChart; except end;
+        try UnregisterDragLintChart; except end;  // dl:ok empty-except@88df, try-except-swallowed@88df -- teardown mirrors UnregisterDragLintGraph: a failing dockable unregistration must not stop the plugin shutdown
         TDStep('-> StopHoverTracker (NO try/except)');
         StopHoverTracker;
         TDStep('-> UnregisterDragLintEditViewNotifier (NO try/except)');

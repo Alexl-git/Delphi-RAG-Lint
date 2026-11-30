@@ -165,7 +165,6 @@ implementation
 
 uses
   System.Variants,
-  System.StrUtils,
   Data.DB,
   DRagLint.FieldRepo.Schema;
 
