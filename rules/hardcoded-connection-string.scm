@@ -12,6 +12,18 @@
 ; reported as embedding one. Any literal whose keyword is immediately followed
 ; by '...' is documentation, not a secret; a real connection string has a value
 ; there. This keeps every genuine form (Password=hunter2) firing.
+;
+; TIGHTENED 2026-11-29 (v160 FP-ORM3) -- A KEYWORD WITH NO VALUE IS NOT A CONNECTION STRING.
+; ORM3's service log line
+;
+;   SvcTrace('... DB=' + FPipeConfig.DatabasePath + ' Server=' + FPipeConfig.DatabaseServer + ...)
+;   DbgLog(Format('NetUserGetInfo server=<%s> name=<%s> status=%d', [ServerW, NameW, Status]))
+;
+; carries no value at all: the literal ENDS at 'Server=' (the value is spliced from config) or the
+; value is a Format placeholder (%s, <%s>). Nothing is hardcoded, so the match now requires a VALUE
+; character after the keyword: not a quote (end of literal), not '%' and not '<' (placeholders).
+; 'Password=masterkey', 'Data Source=.\SQLEXPRESS' and 'Server=prod01;...' still fire.
+; Fixture: tests\autotest\run_v160_fp_orm3.ps1 shape 4.
 ((literalString) @warn
-  (#match? @warn "(?i)(password=|pwd=|user id=|uid=|data source=|initial catalog=|server=)")
+  (#match? @warn "(?i)(password|pwd|user id|uid|data source|initial catalog|server)=\\s*[^\\s'%<]")
   (#not-match? @warn "(?i)(password|pwd|uid|user id|data source|initial catalog|server)=\\s*\\.\\.\\."))

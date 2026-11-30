@@ -510,28 +510,55 @@ begin
   else if N.NodeType = 'exprUnary' then Result:= SameText(SqlNodeText(N, ASrc), '@' + AName);
 end;
 
+{ v160 FP-ORM3 shape 1: True when the call argument AArg can hand AName itself to a var / out
+  parameter. Only a variable reference can: AName, (AName), AName[..] or anything else that
+  mentions it. An operator expression (`'..' + F`) is a VALUE and binds nothing; a nested call
+  (`Trim(F)`, a `string(F)` cast) is a value here too and is judged as a call of its own by the
+  scan's recursion. Every other shape that mentions AName fails towards "may bind".
+  (uPipeSessionBuilder.pas: ExecSQL('.. FLDRID = ' + F) with F:= IntToStr(AFldrId).) }
+function SqlArgMayBind(const AArg: TTSNode; const AName: string; const ASrc: TBytes): Boolean;
+begin
+  Result:= (not AArg.IsNull) and (AArg.NodeType <> 'exprBinary') and (AArg.NodeType <> 'exprCall')
+    and SqlMentions(AArg, AName, ASrc);
+end;
+
+{ True when the call N may rewrite AName through an argument: an argument of AArgs that
+  SqlArgMayBind accepts, or -- when the call has no args node -- any child other than the
+  callee AEnt that mentions AName (unknown shape fails towards "may bind"). }
+function SqlCallMayBind(const N, AEnt, AArgs: TTSNode; const AName: string; const ASrc: TBytes): Boolean;
+var
+  I: Integer;
+begin
+  Result:= False;
+  if not AArgs.IsNull then
+  begin
+    for I:= 0 to AArgs.NamedChildCount - 1 do
+      if SqlArgMayBind(AArgs.NamedChild(I), AName, ASrc) then Exit(True);
+    Exit;
+  end;
+  for I:= 0 to N.ChildCount - 1 do
+    if (not (N.Child(I) = AEnt)) and SqlMentions(N.Child(I), AName, ASrc) then Exit(True);  // dl:ok nonminimal-bool@5685 -- REVIEWED 2026-11-29 v160 FP-ORM3 (moved from SqlScanAssigns, was @28d2 INT-W2): TTSNode has no <> operator (E2015)
+end;
+
 procedure SqlScanAssigns(const N: TTSNode; const AName: string; const ASrc: TBytes; var ASafe, AUnsafe: Integer);
 var
   I     : Integer;
   Ent   : TTSNode;
+  Args  : TTSNode;
   Callee: string;
 begin
   if N.IsNull then Exit;
   if SqlUnseenWrite(N, AName, ASrc) then Inc(AUnsafe);
   { A call that takes the identifier as an argument may bind it to a var / out parameter and
     rewrite it with anything, so it counts as an unknown assignment. Calls that only read it
-    (IntToStr, Length, Trim, Write, Writeln) do not. }
+    (IntToStr, Length, Trim, Write, Writeln) do not, and neither does an argument that only
+    USES it inside an operator expression (SqlArgMayBind, v160 FP-ORM3). }
   if N.NodeType = 'exprCall' then
   begin
     Ent:= N.ChildByField('entity');
     Callee:= SqlNodeText(Ent, ASrc);
-    if not SqlCalleeOnlyReads(Callee) then
-      for I:= 0 to N.ChildCount - 1 do
-        if (not (N.Child(I) = Ent)) and SqlMentions(N.Child(I), AName, ASrc) then  // dl:ok nonminimal-bool@28d2 -- REVIEWED 2026-11-24 INT-W2: TTSNode has no <> operator (E2015)
-        begin
-          Inc(AUnsafe);
-          Break;
-        end;
+    Args:= N.ChildByField('args');
+    if (not SqlCalleeOnlyReads(Callee)) and SqlCallMayBind(N, Ent, Args, AName, ASrc) then Inc(AUnsafe);
   end;
   if (N.NodeType = 'assignment') and SqlTargets(N.ChildByField('lhs'), AName, ASrc) then
   begin
