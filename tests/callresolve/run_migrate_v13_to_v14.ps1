@@ -37,6 +37,7 @@ function Check([string]$Name, [bool]$Ok, [string]$Detail='') {
 }
 if (-not (Test-Path $Exe)) { Write-Host "FATAL: exe not found: $Exe" -ForegroundColor Red; exit 2 }
 $exePath = (Resolve-Path $Exe).Path
+. "$PSScriptRoot\..\DlSqlite.ps1"; Import-DlSqlite -Dll (Join-Path (Split-Path -Parent $exePath) 'sqlite3.dll')
 if (Test-Path $WorkDir) { Remove-Item -Recurse -Force $WorkDir }
 New-Item -ItemType Directory $WorkDir | Out-Null
 
@@ -57,32 +58,14 @@ try {
 
     # --- 1. hand-mutate the seed DB to look like a genuine v13 DB -------------
     # (stamp schema_version back to 13; drop call_edges + its indexes, mirroring
-    # what a real pre-D5 index looks like). Uses the same python-sqlite3
-    # mechanism as tests/autotest/run_migrate_v12.ps1.
-    $mutate = "$WorkDir\mutate_to_v13.py"
-    @'
-import sqlite3, sys
-c = sqlite3.connect(sys.argv[1])
-c.executescript("""
-UPDATE schema_meta SET value='13' WHERE key='schema_version';
-DROP TABLE IF EXISTS call_edges;
-""")
-c.commit()
-c.close()
-'@ | Set-Content $mutate -Encoding ascii
-    python $mutate $db
-    Check 'v13 mutation script exits 0' ($LASTEXITCODE -eq 0)
+    # what a real pre-D5 index looks like). Uses the engine's sqlite3.dll through tests\DlSqlite.ps1.
+    $mutRc = [DlSqlite]::Exec($db, "UPDATE schema_meta SET value='13' WHERE key='schema_version'; DROP TABLE IF EXISTS call_edges;")
+    Check 'v13 mutation script exits 0' ($mutRc -eq 0)
 
     # --- 2. confirm the "v13 state" BEFORE migrating (non-vacuous baseline) --
-    $probe = "$WorkDir\probe.py"
-    @'
-import sqlite3, sys
-c = sqlite3.connect(sys.argv[1])
-ver = c.execute("SELECT value FROM schema_meta WHERE key='schema_version'").fetchone()[0]
-tbl = c.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='call_edges'").fetchone()
-print(ver, tbl is None)
-'@ | Set-Content $probe -Encoding ascii
-    $before = (python $probe $db) -split '\s+'
+    $before = @(
+      [string][DlSqlite]::Scalar($db, "SELECT value FROM schema_meta WHERE key='schema_version'"),
+      [string]($null -eq [DlSqlite]::Scalar($db, "SELECT name FROM sqlite_master WHERE type='table' AND name='call_edges'")))
     Check 'BEFORE: schema_version == 13'       ($before[0] -eq '13')
     Check 'BEFORE: call_edges table ABSENT'    ($before[1] -eq 'True')
 
@@ -94,19 +77,15 @@ print(ver, tbl is None)
     Check 'migrate reindex exits 0' ($LASTEXITCODE -eq 0) (($idxOut | Select-Object -Last 1))
 
     # --- 4. assert the upgrade ------------------------------------------------
-    $after = "$WorkDir\after.py"
-    @'
-import sqlite3, sys
-c = sqlite3.connect(sys.argv[1])
-ver = c.execute("SELECT value FROM schema_meta WHERE key='schema_version'").fetchone()[0]
-tbl = c.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='call_edges'").fetchone()
-cols = [r[1] for r in c.execute("PRAGMA table_info(call_edges)")]
-idx_target = c.execute("SELECT name FROM sqlite_master WHERE name='idx_call_edges_target'").fetchone()
-idx_ref = c.execute("SELECT name FROM sqlite_master WHERE name='idx_call_edges_ref'").fetchone()
-cnt = c.execute("SELECT COUNT(*) FROM call_edges").fetchone()[0]
-print(ver, tbl is not None, idx_target is not None, idx_ref is not None, cnt, ",".join(sorted(cols)))
-'@ | Set-Content $after -Encoding ascii
-    $state = (python $after $db) -split '\s+'
+    $colNames = [string[]]@([DlSqlite]::Query($db, 'PRAGMA table_info(call_edges)') | ForEach-Object { [string]$_[1] })
+    [Array]::Sort($colNames, [StringComparer]::Ordinal)
+    $state = @(
+      [string][DlSqlite]::Scalar($db, "SELECT value FROM schema_meta WHERE key='schema_version'"),
+      [string]($null -ne [DlSqlite]::Scalar($db, "SELECT name FROM sqlite_master WHERE type='table' AND name='call_edges'")),
+      [string]($null -ne [DlSqlite]::Scalar($db, "SELECT name FROM sqlite_master WHERE name='idx_call_edges_target'")),
+      [string]($null -ne [DlSqlite]::Scalar($db, "SELECT name FROM sqlite_master WHERE name='idx_call_edges_ref'")),
+      [string][DlSqlite]::Scalar($db, 'SELECT COUNT(*) FROM call_edges'),
+      ($colNames -join ','))
     # Assert >= 14 (not an exact '14') so later schema bumps (e.g. v15 for the
     # enum-helper first-class indexing milestone) don't spuriously fail this
     # v13-origin migration check -- the real assertion is "Migrate advanced the

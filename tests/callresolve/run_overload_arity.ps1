@@ -49,6 +49,7 @@ function Check($n, $ok, $d = '') {
 }
 if (-not (Test-Path $Exe)) { Write-Host "FATAL: exe not found: $Exe" -ForegroundColor Red; exit 2 }
 $Exe = (Resolve-Path $Exe).Path
+. "$PSScriptRoot\..\DlSqlite.ps1"; Import-DlSqlite -Dll (Join-Path (Split-Path -Parent $Exe) 'sqlite3.dll')
 if (Test-Path $WorkDir) { Remove-Item -Recurse -Force $WorkDir }
 New-Item -ItemType Directory $WorkDir | Out-Null
 
@@ -136,52 +137,46 @@ $db = Join-Path $WorkDir 'arity.sqlite'
 # Report each call site as (enclosing routine, target arity, confidence). Arity
 # is read back off the TARGET's own signature so the assertions below name the
 # thing under test rather than an id that shifts whenever the fixture is edited.
-$py = Join-Path $WorkDir 'edges.py'
-@'
-import sqlite3, sys, json, re
+function Get-Arity([string]$sig) {
+  if (-not $sig) { return 0 }
+  $d = 0
+  $inner = ''
+  foreach ($ch in $sig.ToCharArray()) {
+    if ($ch -eq '(') {
+      $d++
+      if ($d -eq 1) { continue }
+    } elseif ($ch -eq ')') {
+      $d--
+      if ($d -eq 0) { break }
+    }
+    if ($d -ge 1) { $inner += $ch }
+  }
+  $inner = $inner.Trim()
+  if (-not $inner) { return 0 }
+  $n = 0
+  foreach ($grp in $inner.Split(';')) {
+    $names = $grp.Split(':')[0]
+    $names = [regex]::Replace($names.Trim(), '^\s*(const|var|out)\s+', '', 'IgnoreCase')
+    $n += @($names.Split(',') | Where-Object { $_.Trim() }).Count
+  }
+  return $n
+}
 
-def arity(sig):
-    if not sig: return 0
-    d = 0
-    inner = ""
-    for ch in sig:
-        if ch == '(':
-            d += 1
-            if d == 1: continue
-        elif ch == ')':
-            d -= 1
-            if d == 0: break
-        if d >= 1: inner += ch
-    inner = inner.strip()
-    if not inner: return 0
-    n = 0
-    for grp in inner.split(';'):
-        names = grp.split(':')[0]
-        names = re.sub(r'^\s*(const|var|out)\s+', '', names.strip(), flags=re.I)
-        n += len([x for x in names.split(',') if x.strip()])
-    return n
-
-c = sqlite3.connect(sys.argv[1])
-out = []
-for row in c.execute("""
+$edgeRows = [DlSqlite]::Query($db, "
     SELECT enc.name, enc.signature, r.name_text, ce.target_symbol_id, ce.confidence,
            tgt.signature, r.start_line
     FROM refs r
     JOIN call_edges ce ON ce.ref_id = r.id
     JOIN symbols enc ON enc.id = r.enclosing_symbol_id
     JOIN symbols tgt ON tgt.id = ce.target_symbol_id
-    WHERE r.kind = 'call'"""):
-    out.append({"from": row[0], "from_arity": arity(row[1]), "callee": row[2],
-                "target_id": row[3], "conf": row[4], "target_arity": arity(row[5]),
-                "line": row[6]})
+    WHERE r.kind = 'call'")
+$edgeList = foreach ($row in $edgeRows) {
+  [pscustomobject]@{ from = [string]$row[0]; from_arity = (Get-Arity ([string]$row[1])); callee = [string]$row[2]
+                     target_id = $row[3]; conf = [string]$row[4]; target_arity = (Get-Arity ([string]$row[5])); line = $row[6] }
+}
 # Call refs with NO edge at all, so a "fix" that stops resolving is visible.
-out_noedge = [r[0] for r in c.execute("""
-    SELECT r.name_text FROM refs r LEFT JOIN call_edges ce ON ce.ref_id = r.id
-    WHERE r.kind = 'call' AND ce.ref_id IS NULL AND r.name_text IN ('Pick','Blend','Fill')""")]
-print(json.dumps({"edges": out, "noedge": out_noedge}))
-c.close()
-'@ | Set-Content $py -Encoding ascii
-$res = (& python $py $db) -join "`n" | ConvertFrom-Json | ForEach-Object { $_ }
+$noEdge = foreach ($row in [DlSqlite]::Query($db, "SELECT r.name_text FROM refs r LEFT JOIN call_edges ce ON ce.ref_id = r.id WHERE r.kind = 'call' AND ce.ref_id IS NULL AND r.name_text IN ('Pick','Blend','Fill')")) { [string]$row[0] }
+$res = [pscustomobject]@{ edges = @($edgeList); noedge = @($noEdge) }
 $edges = @($res.edges)
 
 function Edge($fromArity, $callee) {

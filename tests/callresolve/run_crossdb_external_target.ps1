@@ -33,6 +33,7 @@ $ErrorActionPreference = 'Stop'; $fail = $false
 function Check($n,$ok,$d=''){ Write-Host ("[{0}] {1} {2}" -f (@('FAIL','PASS')[[int]$ok]),$n,$d) -ForegroundColor (@('Red','Green')[[int]$ok]); if(-not $ok){$script:fail=$true} }
 
 $exePath = (Resolve-Path $Exe).Path
+. "$PSScriptRoot\..\DlSqlite.ps1"; Import-DlSqlite -Dll (Join-Path (Split-Path -Parent $exePath) 'sqlite3.dll')
 $fixDir  = (Resolve-Path (Join-Path $PSScriptRoot 'fixtures\xdb')).Path
 
 $scratch = Join-Path C:\TEMP "draglint_xdb_$PID"
@@ -47,15 +48,12 @@ $libDb = Join-Path $scratch 'lib.sqlite'
 $appDb = Join-Path $scratch 'app.sqlite'
 
 # Reads refs.external_target for a given call name via the engine's own schema
-# dump would be indirect; query the sqlite file with the bundled python instead.
+# dump would be indirect; query the sqlite file through the engine's sqlite3.dll (tests\DlSqlite.ps1).
 function Get-Ext([string]$db, [string]$callName) {
-  $py = @"
-import sqlite3
-c = sqlite3.connect(r'$db')
-r = c.execute("select external_target from refs where kind='call' and name_text=? collate nocase", ('$callName',)).fetchone()
-print('' if (r is None or r[0] is None) else r[0])
-"@
-  ($py | & python -) 2>$null | Select-Object -First 1
+  $q = $callName -replace "'", "''"
+  $r = [DlSqlite]::Query($db, "select external_target from refs where kind='call' and name_text='$q' collate nocase")
+  if ($r.Count -eq 0 -or $null -eq $r[0][0]) { return '' }
+  return [string]$r[0][0]
 }
 
 Push-Location C:\TEMP
@@ -83,14 +81,9 @@ try {
   # TNeverDeclared exists in no index. The rung answers only when exactly one
   # type AND exactly one member match, so this must stay empty: absence beats a
   # guess, and a wrong external name is a wrong FACT rendered into documentation.
-  $py = @"
-import sqlite3
-c = sqlite3.connect(r'$appDb')
-rows = c.execute("select r.name_text, r.receiver_text, r.external_target from refs r where r.kind='call'").fetchall()
-bad = [x for x in rows if x[1] == 'TNeverDeclared' and x[2]]
-print('LEAK' if bad else 'CLEAN')
-"@
-  $unknown = ($py | & python -) 2>$null | Select-Object -First 1
+  $leak = @([DlSqlite]::Query($appDb, "select r.name_text, r.receiver_text, r.external_target from refs r where r.kind='call'") |
+    Where-Object { $_[1] -eq 'TNeverDeclared' -and $_[2] })
+  $unknown = if ($leak.Count -gt 0) { 'LEAK' } else { 'CLEAN' }
   Check 'FP-CONSERVATIVE: a type no index declares gets NO external_target' `
     ($unknown -eq 'CLEAN') "got='$unknown'"
 
@@ -98,13 +91,7 @@ print('LEAK' if bad else 'CLEAN')
   # external_target is only ever set when TargetSymbolId = 0; the cross-DB rung
   # runs LAST. Adding a library store can never change an edge that already
   # existed, which is what makes this safe to enable by default later.
-  $py2 = @"
-import sqlite3
-c = sqlite3.connect(r'$appDb')
-n = c.execute("select count(*) from refs r join call_edges e on e.ref_id=r.id where r.external_target is not null").fetchone()[0]
-print(n)
-"@
-  $both = ($py2 | & python -) 2>$null | Select-Object -First 1
+  $both = [string][DlSqlite]::Scalar($appDb, 'select count(*) from refs r join call_edges e on e.ref_id=r.id where r.external_target is not null')
   Check 'no ref carries BOTH a local edge and an external_target' ($both -eq '0') "got='$both'"
 } finally { Pop-Location }
 
