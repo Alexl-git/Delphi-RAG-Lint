@@ -142,7 +142,7 @@ type
     procedure AddPage(pPage: TSitePage);
     procedure BuildLinks;
   public
-    /// <summary>Creates an empty model.</summary>
+    /// <summary>Constructor: creates an empty model.</summary>
     constructor Create;
     /// <summary>Frees the pages.</summary>
     destructor Destroy; override;

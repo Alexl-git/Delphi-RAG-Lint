@@ -50,7 +50,7 @@ function OrmDefaultUnitMap: TOrmUnitMap;
 /// Double, ...) and routines (Length, Round, SizeOf, ...). They are declared in no unit the index can hold.</summary>
 /// <param name="pSymbol">A bare identifier; case-insensitive.</param>
 /// <returns>True when pSymbol is a compiler intrinsic.</returns>
-function OrmIsCompilerIntrinsic(const pSymbol: string): Boolean;
+function OrmIsCompilerIntrinsic(const pSymbol: string): Boolean;  // dl:ok unused-public-symbol@0382 -- REVIEWED v160 INT: public for tests\fieldrepo\OrmGenTests.dpr, which this project index does not cover
 
 /// <summary>The declaring unit of a bare name from the hits ONE index returned for it (v160 ORMGEN3, item 9).</summary>
 /// <param name="pSymbol">The bare name the hits were looked up by.</param>

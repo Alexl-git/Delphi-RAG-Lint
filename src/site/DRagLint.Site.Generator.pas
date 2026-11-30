@@ -73,7 +73,7 @@ implementation
 
 uses
   Winapi.Windows, System.Classes, System.IOUtils, System.RegularExpressions, System.Generics.Collections,
-  DRagLint.Charts.Viewer, DRagLint.Charts.Text, DRagLint.Site.Html, DRagLint.Site.Model, DRagLint.Site.Chart;
+  DRagLint.Charts.Viewer, DRagLint.Charts.Text, DRagLint.Site.Html, DRagLint.Site.Model, DRagLint.Site.Chart;  // dl:ok uses-global-census@68db -- REVIEWED v160 INT: the generator takes two consts of the model and of the viewer; the units own them
 
 const
   LF = #10;

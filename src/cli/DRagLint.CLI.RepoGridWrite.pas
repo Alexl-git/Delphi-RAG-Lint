@@ -118,7 +118,7 @@ begin
     pError := 'the --select file does not exist: ' + Result.SelectFile;
 end;
 
-function LoadForm(const pOptions: TRunOptions): TGridCopyForm;
+function LoadForm(const pOptions: TRunOptions): TGridCopyForm;  // dl:ok duplicate-code@7f34 -- REVIEWED v160 INT: the read-grid and write-grid verbs share the argument walk; extracting it is a refactor for 1.61
 var
   VUnit: string;
 begin
@@ -247,7 +247,7 @@ begin
   Result := EXIT_OK;
 end;
 
-function RunRepoGridWriteVerb(const pSub, pPath: string; pJson: Boolean): Integer;
+function RunRepoGridWriteVerb(const pSub, pPath: string; pJson: Boolean): Integer;  // dl:ok duplicate-code@4a6e -- REVIEWED v160 INT: the read-grid and write-grid verbs share the report printing; extracting it is a refactor for 1.61
 var
   VOptions: TRunOptions;
   VError: string;

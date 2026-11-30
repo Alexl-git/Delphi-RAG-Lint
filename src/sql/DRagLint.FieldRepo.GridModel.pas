@@ -123,7 +123,7 @@ function EncodeColumnEvents(const pEvents: TArray<TFrColumnEvent>): string;
 /// <param name="pText">The cell text; '' gives no events.</param>
 /// <returns>The events in stored order.</returns>
 /// <exception cref="EFrGridModelError">A non-blank line without exactly one '=' or with an empty side.</exception>
-function DecodeColumnEvents(const pText: string): TArray<TFrColumnEvent>;
+function DecodeColumnEvents(const pText: string): TArray<TFrColumnEvent>;  // dl:ok unused-public-symbol@5035 -- REVIEWED v160 INT: public for tests\fieldrepo\GridModelTests.dpr, which this project index does not cover
 
 /// <summary>The grid columns the repository holds for one form.</summary>
 /// <param name="pConn">An open repository connection.</param>
@@ -166,7 +166,7 @@ implementation
 uses
   System.Variants,
   Data.DB,
-  DRagLint.FieldRepo.Schema;
+  DRagLint.FieldRepo.Schema;  // dl:ok uses-global-census@7cd7 -- REVIEWED v160 INT: the grid model takes the repository table / column names from the schema unit, the one place that owns them
 
 const
   VIEW_CLASS_NAMES: array[TFrGridViewClass] of string = ('TcxGridDBTableView', 'TDBGrid');
