@@ -474,53 +474,71 @@ begin
       Exit(True);
 end;
 
+{ All generated text of a plan, concatenated (one TStringBuilder, not S := S + X in a loop). }
+function PlansText(const pPlan: TArray<TOrmFileChange>): string;
+var
+  LB: TStringBuilder;
+begin
+  LB := TStringBuilder.Create;
+  try
+    for var C: TOrmFileChange in pPlan do
+      LB.Append(C.NewText);
+    Result := LB.ToString;
+  finally
+    LB.Free;
+  end;
+end;
+
 procedure TestBaseUnitsOnce(pRepo: TFDConnection; const pSrv, pCli: string);
 const
   SRV_BASE = 'uMicServerDataService.PAS';
   CLI_BASE = 'uMicClientDataService.PAS';
+  PLAN_BASES_KEPT = 6;
+  PLAN_ONE_BASE = 7;
+  PLAN_BOTH_BASES = 8;
 var
-  vPlan: TArray<TOrmFileChange>;
-  vSrv2, vCli2, vCommon: string;
-  vSkipped: TStringList;
+  LPlan: TArray<TOrmFileChange>;
+  LSrv2, LCli2, LCommon: string;
+  LSkipped: TStringList;
 begin
-  vSkipped := TStringList.Create;
+  LSkipped := TStringList.Create;
   try
     { the base units the first run wrote are in the target folders now }
-    vPlan := PlanGenDataService(pRepo, pSrv, pCli, [], osfLegacy, nil, nil, vSkipped);
+    LPlan := PlanGenDataService(pRepo, pSrv, pCli, [], osfLegacy, nil, nil, LSkipped);
     Check('P9b a second gen-dataservice run does not re-plan the base units already in the target',
-      (Length(vPlan) = 6) and not PlansFile(vPlan, SRV_BASE) and not PlansFile(vPlan, CLI_BASE), KindsOf(vPlan));
-    Check('P9c ... and says so (one skipped line per base unit kept)', (vSkipped.Count = 2) and
-      vSkipped[0].Contains(SRV_BASE) and vSkipped[1].Contains(CLI_BASE) and vSkipped[0].Contains('already present'), vSkipped.Text);
+      (Length(LPlan) = PLAN_BASES_KEPT) and not PlansFile(LPlan, SRV_BASE) and not PlansFile(LPlan, CLI_BASE), KindsOf(LPlan));
+    Check('P9c ... and says so (one skipped line per base unit kept)', (LSkipped.Count = 2) and
+      LSkipped[0].Contains(SRV_BASE) and LSkipped[1].Contains(CLI_BASE) and LSkipped[0].Contains('already present'), LSkipped.Text);
     { a search-path folder (ORM3 COMMON) holds the client base unit: only the server one is planned }
-    vSrv2 := TPath.Combine(GDir, 'SERVER2');
-    vCli2 := TPath.Combine(GDir, 'CLIENT2');
-    vCommon := TPath.Combine(GDir, 'COMMON2');
-    for var D: string in [vSrv2, vCli2, vCommon] do
+    LSrv2 := TPath.Combine(GDir, 'SERVER2');
+    LCli2 := TPath.Combine(GDir, 'CLIENT2');
+    LCommon := TPath.Combine(GDir, 'COMMON2');
+    for var D: string in [LSrv2, LCli2, LCommon] do
     begin
       if TDirectory.Exists(D) then
         TDirectory.Delete(D, True);
-      ForceDirectories(D);
+      TDirectory.CreateDirectory(D);
     end;
-    TFile.WriteAllText(TPath.Combine(vCommon, CLI_BASE), 'unit uMicClientDataService;', TEncoding.ASCII);
-    vSkipped.Clear;
-    vPlan := PlanGenDataService(pRepo, vSrv2, vCli2, [], osfLegacy, nil, [vCommon], vSkipped);
+    TFile.WriteAllText(TPath.Combine(LCommon, CLI_BASE), 'unit uMicClientDataService;', TEncoding.ASCII);
+    LSkipped.Clear;
+    LPlan := PlanGenDataService(pRepo, LSrv2, LCli2, [], osfLegacy, nil, [LCommon], LSkipped);
     Check('P9d a base unit on the search path is not planned, the other one is',
-      (Length(vPlan) = 7) and PlansFile(vPlan, SRV_BASE) and not PlansFile(vPlan, CLI_BASE), KindsOf(vPlan));
+      (Length(LPlan) = PLAN_ONE_BASE) and PlansFile(LPlan, SRV_BASE) and not PlansFile(LPlan, CLI_BASE), KindsOf(LPlan));
     { the index knows TMicServerDataService (the project already compiles it from somewhere): not planned }
-    vSkipped.Clear;
-    vPlan := PlanGenDataService(pRepo, vSrv2, vCli2, [], osfLegacy,
+    LSkipped.Clear;
+    LPlan := PlanGenDataService(pRepo, LSrv2, LCli2, [], osfLegacy,
       function(const pSymbol: string): string
       begin
         Result := if SameText(pSymbol, 'TMicServerDataService') then 'uMicServerDataService' else '';
-      end, nil, vSkipped);
+      end, nil, LSkipped);
     Check('P9e a base class the index places in a unit is not planned',
-      (Length(vPlan) = 7) and not PlansFile(vPlan, SRV_BASE) and PlansFile(vPlan, CLI_BASE), KindsOf(vPlan));
+      (Length(LPlan) = PLAN_ONE_BASE) and not PlansFile(LPlan, SRV_BASE) and PlansFile(LPlan, CLI_BASE), KindsOf(LPlan));
     { control: empty folders, no search path, no index -> both planned (P7) }
-    vPlan := PlanGenDataService(pRepo, vSrv2, vCli2, []);
-    Check('P9f control: absent everywhere -> both base units planned', (Length(vPlan) = 8) and
-      PlansFile(vPlan, SRV_BASE) and PlansFile(vPlan, CLI_BASE), KindsOf(vPlan));
+    LPlan := PlanGenDataService(pRepo, LSrv2, LCli2, []);
+    Check('P9f control: absent everywhere -> both base units planned', (Length(LPlan) = PLAN_BOTH_BASES) and
+      PlansFile(LPlan, SRV_BASE) and PlansFile(LPlan, CLI_BASE), KindsOf(LPlan));
   finally
-    vSkipped.Free;
+    LSkipped.Free;
   end;
 end;
 
@@ -530,53 +548,49 @@ end;
   default (NullSQLTimeStamp, ORM3 uCOMPHIST). A quoted timestamp literal is passed as it is. }
 procedure TestServerDefaults;
 var
-  vConn: TFDConnection;
-  vFile, vText: string;
-  vPlan: TArray<TOrmFileChange>;
+  LConn: TFDConnection;
+  LFile, LText: string;
+  LPlan: TArray<TOrmFileChange>;
 begin
-  vFile := TPath.Combine(GDir, 'defaults.dlrepo');
-  if TFile.Exists(vFile) then
-    TFile.Delete(vFile);
-  CreateRepository(vFile);
-  vConn := OpenRepository(vFile, False);
+  LFile := TPath.Combine(GDir, 'defaults.dlrepo');
+  if not DeleteFile(LFile) and TFile.Exists(LFile) then
+    raise EInOutError.Create('cannot remove ' + LFile);
+  CreateRepository(LFile);
+  LConn := OpenRepository(LFile, False);
   try
-    AddRow(vConn, 'NOWDEF', 'ID', 'Int64', 'AsLargeInt', True, '');
-    AddRow(vConn, 'NOWDEF', 'CTIME', 'TSQLTimeStamp', 'AsSQLTimeStamp', False, '', False, '', False, 1, '', '''NOW''');
-    AddRow(vConn, 'NOWDEF', 'STAMP', 'TSQLTimeStamp', 'AsSQLTimeStamp', False, '', False, '', False, 1, '', '''2026-01-02 03:04:05''');
-    AddRow(vConn, 'NOWDEF', 'CDATE', 'TDateTime', 'AsDateTime', False, '', False, '', False, 1, '', 'CURRENT_TIMESTAMP');
-    vPlan := PlanGenOrm(vConn, TPath.Combine(GDir, 'NOWDEF'), ['NOWDEF'], FixedGuid);
-    vText := '';
-    for var C: TOrmFileChange in vPlan do
-      vText := vText + C.NewText;
+    AddRow(LConn, 'NOWDEF', 'ID', 'Int64', 'AsLargeInt', True, '');
+    AddRow(LConn, 'NOWDEF', 'CTIME', 'TSQLTimeStamp', 'AsSQLTimeStamp', False, '', False, '', False, 1, '', '''NOW''');
+    AddRow(LConn, 'NOWDEF', 'STAMP', 'TSQLTimeStamp', 'AsSQLTimeStamp', False, '', False, '', False, 1, '', '''2026-01-02 03:04:05''');
+    AddRow(LConn, 'NOWDEF', 'CDATE', 'TDateTime', 'AsDateTime', False, '', False, '', False, 1, '', 'CURRENT_TIMESTAMP');
+    LPlan := PlanGenOrm(LConn, TPath.Combine(GDir, 'NOWDEF'), ['NOWDEF'], FixedGuid);
+    LText := PlansText(LPlan);
     Check('SD1 a context-variable default (''NOW'') is NullSQLTimeStamp, never StrToSQLTimeStamp(''''NOW'''')',
-      TRegEx.IsMatch(vText, 'fCTIME\s*:= NullSQLTimeStamp;') and not vText.Contains('''NOW'''), vText);
+      TRegEx.IsMatch(LText, 'fCTIME\s*:= NullSQLTimeStamp;') and not LText.Contains('''NOW'''), LText);
     Check('SD2 a quoted timestamp literal is not quoted again',
-      vText.Contains('StrToSQLTimeStamp(''2026-01-02 03:04:05'')'));
-    Check('SD3 CURRENT_TIMESTAMP on a TDateTime column writes no StrToDateTime', not vText.Contains('CURRENT_TIMESTAMP'));
+      LText.Contains('StrToSQLTimeStamp(''2026-01-02 03:04:05'')'));
+    Check('SD3 CURRENT_TIMESTAMP on a TDateTime column writes no StrToDateTime', not LText.Contains('CURRENT_TIMESTAMP'));
     { S8 MICRONITEV6A: the imported default carries the domain comment ('0 /* D_INTEGER = INTEGER */', cut off
       unterminated), a quoted number on a Byte column ('1'), a char on a BINARY(1) Byte column ('A'), a text on a
       TStringList column }
-    AddRow(vConn, 'NOWDEF', 'WIDTH', 'Integer', 'AsInteger', False, '', False, '', False, 1, '', '0 /* D_INTEGER = INTEGER */');
-    AddRow(vConn, 'NOWDEF', 'FLAG', 'Boolean', 'AsBoolean', False, '', False, '', False, 1, '', 'FALSE /* D_BOOLEAN = BOOLEAN DEFAULT FALSE NOT NUL');
-    AddRow(vConn, 'NOWDEF', 'CTYPE', 'Byte', 'AsByte', False, '', False, '', False, 1, '', '''1''');
-    AddRow(vConn, 'NOWDEF', 'HEXB', 'Byte', 'AsByte', False, '', False, '', False, 1, '', 'x''00''');
-    AddRow(vConn, 'NOWDEF', 'LETTER', 'Byte', 'AsByte', False, '', False, '', False, 1, '', '''A''');
-    AddRow(vConn, 'NOWDEF', 'REMARKS', 'TStringList', 'AsString', False, '', False, '', False, 1, '', '''Remarks here'' /* D_TEXTBLOB');
-    AddRow(vConn, 'NOWDEF', 'OPNAME', 'string', 'AsString', False, '', False, '', False, 1, '', '''N/A'' /* D_OPERATOR = VARCHAR(16) DEFAULT ''N/A'' NO');
-    vPlan := PlanGenOrm(vConn, TPath.Combine(GDir, 'NOWDEF'), ['NOWDEF'], FixedGuid);
-    vText := '';
-    for var C: TOrmFileChange in vPlan do
-      vText := vText + C.NewText;
-    Check('SD4 the domain comment after a default is dropped (closed or cut off)', not vText.Contains('/* D_'), vText);
-    Check('SD5 numeric / Boolean defaults keep their value', TRegEx.IsMatch(vText, 'fWIDTH\s*:= 0;') and TRegEx.IsMatch(vText, 'fFLAG\s*:= FALSE;'));
+    AddRow(LConn, 'NOWDEF', 'WIDTH', 'Integer', 'AsInteger', False, '', False, '', False, 1, '', '0 /* D_INTEGER = INTEGER */');
+    AddRow(LConn, 'NOWDEF', 'FLAG', 'Boolean', 'AsBoolean', False, '', False, '', False, 1, '', 'FALSE /* D_BOOLEAN = BOOLEAN DEFAULT FALSE NOT NUL');
+    AddRow(LConn, 'NOWDEF', 'CTYPE', 'Byte', 'AsByte', False, '', False, '', False, 1, '', '''1''');
+    AddRow(LConn, 'NOWDEF', 'HEXB', 'Byte', 'AsByte', False, '', False, '', False, 1, '', 'x''00''');
+    AddRow(LConn, 'NOWDEF', 'LETTER', 'Byte', 'AsByte', False, '', False, '', False, 1, '', '''A''');
+    AddRow(LConn, 'NOWDEF', 'REMARKS', 'TStringList', 'AsString', False, '', False, '', False, 1, '', '''Remarks here'' /* D_TEXTBLOB');
+    AddRow(LConn, 'NOWDEF', 'OPNAME', 'string', 'AsString', False, '', False, '', False, 1, '', '''N/A'' /* D_OPERATOR = VARCHAR(16) DEFAULT ''N/A'' NO');
+    LPlan := PlanGenOrm(LConn, TPath.Combine(GDir, 'NOWDEF'), ['NOWDEF'], FixedGuid);
+    LText := PlansText(LPlan);
+    Check('SD4 the domain comment after a default is dropped (closed or cut off)', not LText.Contains('/* D_'), LText);
+    Check('SD5 numeric / Boolean defaults keep their value', TRegEx.IsMatch(LText, 'fWIDTH\s*:= 0;') and TRegEx.IsMatch(LText, 'fFLAG\s*:= FALSE;'));
     Check('SD6 a quoted number on a Byte column is the number, a quoted char its ordinal',
-      TRegEx.IsMatch(vText, 'fCTYPE\s*:= 1;') and TRegEx.IsMatch(vText, 'fLETTER\s*:= Ord\(''A''\);'));
+      TRegEx.IsMatch(LText, 'fCTYPE\s*:= 1;') and TRegEx.IsMatch(LText, 'fLETTER\s*:= Ord\(''A''\);'));
     Check('SD8 a Firebird hex literal (x''00'' on a BINARY(1) Byte column) is the Pascal hex number',
-      TRegEx.IsMatch(vText, 'fHEXB\s*:= \$00;'), TRegEx.Match(vText, '(?m)^.*fHEXB\s*:=.*$').Value);
+      TRegEx.IsMatch(LText, 'fHEXB\s*:= \$00;'), TRegEx.Match(LText, '(?m)^.*fHEXB\s*:=.*$').Value);
     Check('SD7 a text default on a TStringList column writes nothing; a string keeps its literal',
-      not TRegEx.IsMatch(vText, 'fREMARKS\s*:= ''') and TRegEx.IsMatch(vText, 'fOPNAME\s*:= ''N/A'';'));
+      not TRegEx.IsMatch(LText, 'fREMARKS\s*:= ''') and TRegEx.IsMatch(LText, 'fOPNAME\s*:= ''N/A'';'));
   finally
-    vConn.Free;
+    LConn.Free;
   end;
 end;
 
@@ -585,31 +599,31 @@ end;
   every unit (29 of 29 MICRONITEV6A markers carry @3c46), so the marker never goes stale when the class is edited.
   Its reason must say so instead of claiming the opposite. }
 procedure TestWideMarker;
+const
+  WIDE_COLUMNS = 30;
 var
-  vConn: TFDConnection;
-  vFile, vText, vLine: string;
-  vPlan: TArray<TOrmFileChange>;
+  LConn: TFDConnection;
+  LFile, LText, LLine: string;
+  LPlan: TArray<TOrmFileChange>;
 begin
-  vFile := TPath.Combine(GDir, 'wide.dlrepo');
-  if TFile.Exists(vFile) then
-    TFile.Delete(vFile);
-  CreateRepository(vFile);
-  vConn := OpenRepository(vFile, False);
+  LFile := TPath.Combine(GDir, 'wide.dlrepo');
+  if not DeleteFile(LFile) and TFile.Exists(LFile) then
+    raise EInOutError.Create('cannot remove ' + LFile);
+  CreateRepository(LFile);
+  LConn := OpenRepository(LFile, False);
   try
-    AddRow(vConn, 'WIDE', 'ID', 'Int64', 'AsLargeInt', True, '');
-    for var I: Integer := 1 to 30 do
-      AddRow(vConn, 'WIDE', Format('C%d', [I]), 'string', 'AsString', False, '');
-    vPlan := PlanGenOrm(vConn, TPath.Combine(GDir, 'WIDE'), ['WIDE'], FixedGuid);
-    vText := '';
-    for var C: TOrmFileChange in vPlan do
-      vText := vText + C.NewText;
-    vLine := TRegEx.Match(vText, '(?m)^.*dl:ok high-response@.*$').Value;
+    AddRow(LConn, 'WIDE', 'ID', 'Int64', 'AsLargeInt', True, '');
+    for var I: Integer := 1 to WIDE_COLUMNS do
+      AddRow(LConn, 'WIDE', Format('C%d', [I]), 'string', 'AsString', False, '');
+    LPlan := PlanGenOrm(LConn, TPath.Combine(GDir, 'WIDE'), ['WIDE'], FixedGuid);
+    LText := PlansText(LPlan);
+    LLine := TRegEx.Match(LText, '(?m)^.*dl:ok high-response@.*$').Value;
     Check('HR1 a wide data class carries the high-response marker on its attribute line',
-      vLine.TrimLeft.StartsWith('[ComponentPlatformsAttribute'), vLine);
+      LLine.TrimLeft.StartsWith('[ComponentPlatformsAttribute'), LLine);
     Check('HR2 the marker says its hash covers that line only (no stale-on-edit claim)',
-      vLine.Contains('the hash covers the attribute line only') and not vLine.Contains('goes stale when the class shape is edited'), vLine);
+      LLine.Contains('the hash covers the attribute line only') and not LLine.Contains('goes stale when the class shape is edited'), LLine);
   finally
-    vConn.Free;
+    LConn.Free;
   end;
 end;
 
@@ -1732,23 +1746,23 @@ procedure TestUnitPick;
 const
   DX_UNIT = 'dxRichEdit.Utils.FastComparer';
 var
-  vUnit: string;
-  vOk: Boolean;
+  LUnit: string;
+  LOk: Boolean;
 begin
-  vOk := OrmPickUnit('Integer', [Hit(DX_UNIT, False, True)], vUnit);
-  Check('UP1 intrinsic Integer beside a library enum value Integer is System', vOk and (vUnit = 'System'), vUnit);
-  vOk := OrmPickUnit('Round', [], vUnit);
-  Check('UP2 intrinsic Round with no index row is System (the index decides, not unknown)', vOk and (vUnit = 'System'), vUnit);
-  vOk := OrmPickUnit('Log', [Hit('FMX.Types', True, False), Hit('AdFax', False, True)], vUnit);
-  Check('UP3 a unit-level declaration wins over an enum value of the same name', vOk and (vUnit = 'FMX.Types'), vUnit);
-  vOk := OrmPickUnit('mtError', [Hit('iLoggingServiceP', False, True)], vUnit);
-  Check('UP4 an unscoped enum value alone still answers its unit (control)', vOk and (vUnit = 'iLoggingServiceP'), vUnit);
-  vOk := OrmPickUnit('TFoo', [Hit('A', True, False), Hit('B', True, False)], vUnit);
-  Check('UP5 two unit-level units = ambiguous (True, empty)', vOk and (vUnit = ''), vUnit);
-  vOk := OrmPickUnit('TFoo', [Hit('A', True, False, True)], vUnit);
-  Check('UP6 an implementation-only declaration says nothing (next index)', not vOk, vUnit);
-  vOk := OrmPickUnit('Integer', [Hit('MyTypes', True, False)], vUnit);
-  Check('UP7 a unit-level Integer shadows the intrinsic', vOk and (vUnit = 'MyTypes'), vUnit);
+  LOk := OrmPickUnit('Integer', [Hit(DX_UNIT, False, True)], LUnit);
+  Check('UP1 intrinsic Integer beside a library enum value Integer is System', LOk and (LUnit = 'System'), LUnit);
+  LOk := OrmPickUnit('Round', [], LUnit);
+  Check('UP2 intrinsic Round with no index row is System (the index decides, not unknown)', LOk and (LUnit = 'System'), LUnit);
+  LOk := OrmPickUnit('Log', [Hit('FMX.Types', True, False), Hit('AdFax', False, True)], LUnit);
+  Check('UP3 a unit-level declaration wins over an enum value of the same name', LOk and (LUnit = 'FMX.Types'), LUnit);
+  LOk := OrmPickUnit('mtError', [Hit('iLoggingServiceP', False, True)], LUnit);
+  Check('UP4 an unscoped enum value alone still answers its unit (control)', LOk and (LUnit = 'iLoggingServiceP'), LUnit);
+  LOk := OrmPickUnit('TFoo', [Hit('A', True, False), Hit('B', True, False)], LUnit);
+  Check('UP5 two unit-level units = ambiguous (True, empty)', LOk and (LUnit = ''), LUnit);
+  LOk := OrmPickUnit('TFoo', [Hit('A', True, False, True)], LUnit);
+  Check('UP6 an implementation-only declaration says nothing (next index)', not LOk, LUnit);
+  LOk := OrmPickUnit('Integer', [Hit('MyTypes', True, False)], LUnit);
+  Check('UP7 a unit-level Integer shadows the intrinsic', LOk and (LUnit = 'MyTypes'), LUnit);
   { S8 MICRONITEV6A uFIB_FIELDS_INFO: `fFIELD_NAME.Replace('$', '_')` needs the string helper (E2671 without it) }
   var vMap: TOrmUnitMap := OrmDefaultUnitMap;
   try
