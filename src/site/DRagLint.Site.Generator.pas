@@ -106,10 +106,11 @@ const
   SUMMARY_CHARS = 140;
   ELLIPSIS = '...';
   JSON_HEX_DIGITS = 4;
-  { a chart's stage carries the hash of its DOT text; the end comment makes the SVG recoverable by the next run }
-  STAGE_OPEN = '<div class="stage" data-dot="%s">';
+  { a chart's stage carries the hash of its DOT text and the engine version that drew it (REVFIX-161: the same DOT
+    drawn by another engine may render differently); the end comment makes the SVG recoverable by the next run }
+  STAGE_OPEN = '<div class="stage" data-dot="%s" data-engine="%s">';
   STAGE_CLOSE = '</div><!--/stage-->';
-  STAGE_PATTERN = '(?s)<div class="stage" data-dot="([0-9a-f]+)">(.*?)</div><!--/stage-->';
+  STAGE_PATTERN = '(?s)<div class="stage" data-dot="([0-9a-f]+)" data-engine="([^"]*)">(.*?)</div><!--/stage-->';
   DOT_HASH_CHARS = 16;
   CHART_MAIN = 0;          { a page's uses / inheritance chart }
   CHART_COLLABORATION = 1; { a type page's has-a chart }
@@ -451,8 +452,9 @@ begin
     Result.Right:= Result.Right + [Node(H.QName, H.MemberName + ': ' + H.TypeText)];
 end;
 
-{ the SVGs a previous run embedded in this page's file, by DOT hash; empty when there is none or Full is set }
-function OldStages(const pPath: string; pFull: Boolean): TDictionary<string, string>;
+{ the SVGs a previous run of THIS engine version embedded in this page's file, by DOT hash; empty when there is none
+  or Full is set. A stage another version wrote (or one without data-engine, as 1.60 wrote them) is laid out again. }
+function OldStages(const pPath, pEngine: string; pFull: Boolean): TDictionary<string, string>;
 begin
   Result:= TDictionary<string, string>.Create;
   if pFull or not TFile.Exists(pPath) then
@@ -460,7 +462,8 @@ begin
   try
     var Html:= TEncoding.UTF8.GetString(TFile.ReadAllBytes(pPath));
     for var M in TRegEx.Matches(Html, STAGE_PATTERN) do
-      Result.AddOrSetValue(M.Groups[1].Value, M.Groups[2].Value);
+      if M.Groups[2].Value = HtmlEscape(pEngine) then
+        Result.AddOrSetValue(M.Groups[1].Value, M.Groups[3].Value);
   except
     Result.Free;
     raise;
@@ -482,7 +485,7 @@ begin
       Charts:= Charts + [CollaborationChart(P)];
     SetLength(FSvgs[I], Length(Charts));
     SetLength(FHashes[I], Length(Charts));
-    var Old:= OldStages(TPath.Combine(FOpts.OutDir, P.Url.Replace('/', PathDelim)), FOpts.Full);
+    var Old:= OldStages(TPath.Combine(FOpts.OutDir, P.Url.Replace('/', PathDelim)), FOpts.EngineVersion, FOpts.Full);
     try
       for var C:= 0 to High(Charts) do
       begin
@@ -526,7 +529,7 @@ end;
 
 function TSiteRun.Stage(pIndex, pChart: Integer): string;
 begin
-  Result:= Format(STAGE_OPEN, [FHashes[pIndex][pChart]]) + FSvgs[pIndex][pChart] + STAGE_CLOSE + LF;  // dl:ok index-possibly-out-of-range@8002 -- REVIEWED 2026-11-30 SITE2: pIndex is a page index of FModel.Pages and LayOutCharts sizes FHashes / FSvgs to exactly those pages and charts before any page renders
+  Result:= Format(STAGE_OPEN, [FHashes[pIndex][pChart], HtmlEscape(FOpts.EngineVersion)]) + FSvgs[pIndex][pChart] + STAGE_CLOSE + LF;  // dl:ok index-possibly-out-of-range@8002 -- REVIEWED 2026-11-30 SITE2: pIndex is a page index of FModel.Pages and LayOutCharts sizes FHashes / FSvgs to exactly those pages and charts before any page renders
 end;
 
 { the depth facts of one listed member: callers, impact, the .dfm event it handles, the tables it touches }

@@ -204,6 +204,19 @@ try {
   $r = Run @('site', '--db', $db, '--output', $out3, '--max-pages', '3')
   Check '--max-pages 3: three pages, a note, 0 dead links' (($r.Exit -eq 0) -and ((PageFiles $out3).Count -eq 3) -and ($r.Out -match '3 of 8 page') -and ((DeadLinks $out3).Count -eq 0)) "exit=$($r.Exit) pages=$((PageFiles $out3).Count)"
 
+  # REVFIX-161 (REV-161 Site DotHash + EngineVersion): a chart's SVG is reused only from a page THIS engine wrote -- the
+  # same DOT drawn by another engine version may render differently. Control first: a second run reuses every chart.
+  $rr = Run @('site', '--db', $db, '--output', $out1)
+  $m = [regex]::Match($rr.Out, '(\d+) chart\(s\) laid out, (\d+) reused')
+  Check 'R1 control: a second run into the same folder lays out nothing and reuses every chart' (($rr.Exit -eq 0) -and $m.Success -and ($m.Groups[1].Value -eq '0') -and ([int]$m.Groups[2].Value -gt 0)) $rr.Out.Trim()
+  # pages written by another engine: no data-engine attribute (as 1.60 / 1.61-pre wrote them), or another version
+  foreach ($pf in (PageFiles $out1)) {
+    $h = [IO.File]::ReadAllText($pf.FullName)
+    [IO.File]::WriteAllText($pf.FullName, ($h -replace ' data-engine="[^"]*"', ''), [Text.UTF8Encoding]::new($false))
+  }
+  $rr = Run @('site', '--db', $db, '--output', $out1)
+  $m = [regex]::Match($rr.Out, '(\d+) chart\(s\) laid out, (\d+) reused')
+  Check 'R2 pages another engine wrote: every chart is laid out again, none reused' (($rr.Exit -eq 0) -and $m.Success -and ($m.Groups[2].Value -eq '0') -and ([int]$m.Groups[1].Value -gt 0)) $rr.Out.Trim()
   # --project resolves the index (here: the _D-RAG default beside the project, which is absent -> exit 2 names it)
   $r = Run @('site', '--project', "$work\SiteFix.dproj", '--output', "$work\x2")
   Check '--project without its index: exit 2 naming the index command' (($r.Exit -eq 2) -and ($r.Err -match 'drag-lint index --project')) "exit=$($r.Exit)"
