@@ -106,8 +106,11 @@ function Update-ToolExes {
   $cfg = Split-Path -Leaf (Split-Path -Parent $FreshExe)
   $srcDirs = @(); if ($ToolsSourceDir) { $srcDirs += [System.IO.Path]::GetFullPath($ToolsSourceDir) }
   $srcDirs += (Split-Path -Parent $FreshExe), (Join-Path $repoRoot ("src\config\Win64\" + $cfg))
+  # v160 VIEWHOST: the chart viewer host (src\tools\view-host\drag-lint-view.dproj) and the WebView2 loader it needs
+  # beside it (spec 3.3 rule 3; checked in under third_party\webview2\x64, never taken from PATH).
+  $srcDirs += (Join-Path $repoRoot ("src\tools\view-host\Win64\" + $cfg)), (Join-Path $repoRoot 'third_party\webview2\x64')
   $dstDir = Split-Path -Parent $Target
-  foreach ($n in 'drag-lint-config.exe', 'drag_lint_graph.exe') {
+  foreach ($n in 'drag-lint-config.exe', 'drag_lint_graph.exe', 'drag-lint-view.exe', 'WebView2Loader.dll') {
     $s = @($srcDirs | ForEach-Object { Join-Path $_ $n } | Where-Object { Test-Path -LiteralPath $_ } | Sort-Object { (Get-Item -LiteralPath $_).LastWriteTimeUtc } -Descending | Select-Object -First 1)[0]
     if (-not $s) { continue }
     $d = Join-Path $dstDir $n

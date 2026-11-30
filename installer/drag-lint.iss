@@ -167,6 +167,9 @@ Source: "{#Books}\vendor\FireDAC_Rename_Units.rules"; DestDir: "{app}\bin\convru
 Source: "{#Books}\vendor\README.md";                 DestDir: "{app}\bin\convrules\vendor"; Components: core; Flags: ignoreversion
 ; ---- optional tools ---------------------------------------------------------
 Source: "{#EngineDir}\drag-lint-open.exe"; DestDir: "{app}\bin"; Components: core; Flags: ignoreversion
+; v160 VIEWHOST: the chart viewer host the IDE plugin docks into its chart frame, and its WebView2 loader (beside it)
+Source: "{#EngineDir}\drag-lint-view.exe"; DestDir: "{app}\bin"; Components: core; Flags: ignoreversion
+Source: "{#EngineDir}\WebView2Loader.dll"; DestDir: "{app}\bin"; Components: core; Flags: ignoreversion
 Source: "{#EngineDir}\ConvRulesEditor.exe";  DestDir: "{app}\bin"; Components: convrules; Flags: ignoreversion
 Source: "{#ToolsDir}\dl-field-repo.exe";     DestDir: "{app}\bin"; Components: core; Flags: ignoreversion
 Source: "{#ToolsDir}\dl-field-repo-std.exe"; DestDir: "{app}\bin"; Components: core; Flags: ignoreversion
