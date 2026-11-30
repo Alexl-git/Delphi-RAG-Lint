@@ -3554,8 +3554,26 @@ const
 /// <returns>True when ANameText is one of the three FORIN_* names and the text at ACol does
 /// NOT begin with it as a whole word -- the span holds the iterable, which is the for-in marker.</returns>
 /// <remarks>An explicit `L.GetEnumerator` is spanned on its own name and answers False.
-/// Case-insensitive, like Delphi. Pure. Pinned by tests\callresolve\run_forin_enumerator_refs.ps1.</remarks>
-function IsForInImplicitSite(const ANameText, ALineText: string; ACol: Integer): Boolean;
+/// Case-insensitive, like Delphi. Pure. Pinned by tests\callresolve\run_forin_enumerator_refs.ps1.
+/// TEXT ONLY: an iterable whose first word IS the member's name (`for X in Current do`) reads as
+/// explicit here. Callers that hold the ref's receiver_text use the overload that takes it.</remarks>
+function IsForInImplicitSite(const ANameText, ALineText: string; ACol: Integer): Boolean; overload;
+
+/// <summary>1.61 EXTFIX (E6 c): IsForInImplicitSite with the ref's receiver_text, so an iterable
+/// literally named Current / MoveNext / GetEnumerator is still told apart from an explicit use.</summary>
+/// <param name="ANameText">refs.name_text.</param>
+/// <param name="AReceiverText">refs.receiver_text ('' for NULL).</param>
+/// <param name="ALineText">The decoded source line the ref starts on.</param>
+/// <param name="ACol">refs.start_col, a 1-based character column of ALineText.</param>
+/// <returns>True when the text-only overload answers True; or, when the text at ACol is the name itself as a
+/// whole word, when the receiver has the shape the parser gives an implied for-in member spanned on an iterable
+/// that starts with that word -- GetEnumerator: the receiver begins with the word; MoveNext / Current: it also
+/// ends with FORIN_ENUMERATOR_SUFFIX -- and the word is not a member after a '.'.</returns>
+/// <remarks>The iterable's own read (receiver ''), an explicit `E.Current` (receiver `E`) and an explicit
+/// `L.GetEnumerator().Current` (after a '.') answer False. A REF_RECEIVER_TOO_LONG receiver answers as the
+/// text-only overload does. Case-insensitive. Pure. Pinned by tests\autotest\run_forin_site.ps1 (unit) and
+/// tests\callresolve\run_forin_named_iterable.ps1 (index / rename).</remarks>
+function IsForInImplicitSite(const ANameText, AReceiverText, ALineText: string; ACol: Integer): Boolean; overload;
 
 /// <summary>1.61 EXT.2 task B: do two recorded receiver texts name the same receiver?</summary>
 /// <param name="A">One refs.receiver_text.</param>
@@ -4366,7 +4384,7 @@ begin
            and NoDeclarationInGap(AEndLine, ADeclLine, ASymStartLines);
 end;
 
-function IsForInImplicitSite(const ANameText, ALineText: string; ACol: Integer): Boolean;
+function IsForInImplicitSite(const ANameText, ALineText: string; ACol: Integer): Boolean; overload;
 begin
   Result:= (SameText(ANameText, FORIN_GET_ENUMERATOR) or SameText(ANameText, FORIN_MOVE_NEXT)
             or SameText(ANameText, FORIN_CURRENT))
@@ -4376,6 +4394,38 @@ begin
   { The name itself is there only as a whole word: `for X in CurrentList` is still implicit. }
   Result:= not SameText(Copy(ALineText, ACol, Length(ANameText)), ANameText)
            or ((After <= Length(ALineText)) and CharInSet(ALineText[After], ['A'..'Z', 'a'..'z', '0'..'9', '_']));
+end;
+
+function IsForInImplicitSite(const ANameText, AReceiverText, ALineText: string; ACol: Integer): Boolean; overload;
+
+  function StartsWithWord(const AText, AWord: string): Boolean;
+  begin
+    Result:= SameText(Copy(AText, 1, Length(AWord)), AWord)
+             and ((Length(AText) = Length(AWord))
+                  or not CharInSet(AText[Length(AWord) + 1], ['A'..'Z', 'a'..'z', '0'..'9', '_']));
+  end;
+
+  function AfterDot: Boolean;
+  begin
+    var P: Integer:= ACol - 1;
+    while (P >= 1) and CharInSet(ALineText[P], [' ', #9]) do Dec(P);
+    Result:= (P >= 1) and (ALineText[P] = '.');
+  end;
+
+begin
+  Result:= IsForInImplicitSite(ANameText, ALineText, ACol);
+  { The text at ACol is not the name: the text-only answer already holds. Otherwise the span
+    begins with the name itself -- an explicit use, or an iterable named like the member. }
+  if Result or (ACol < 1) or (ACol > Length(ALineText))
+     or not (SameText(ANameText, FORIN_GET_ENUMERATOR) or SameText(ANameText, FORIN_MOVE_NEXT)
+             or SameText(ANameText, FORIN_CURRENT)) then Exit;
+  var Iterable: string:= AReceiverText;
+  if not SameText(ANameText, FORIN_GET_ENUMERATOR) then
+  begin
+    if not Iterable.EndsWith(FORIN_ENUMERATOR_SUFFIX, True) then Exit;
+    Iterable:= Copy(Iterable, 1, Length(Iterable) - Length(FORIN_ENUMERATOR_SUFFIX));
+  end;
+  Result:= StartsWithWord(Iterable, ANameText) and not AfterDot;
 end;
 
 function SameKnownReceiver(const A, B: string): Boolean;
