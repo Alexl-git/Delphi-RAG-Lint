@@ -21,7 +21,8 @@
     E3 rename uFnColl.TFnEnum.Current refuses [for-in-site] at uFnColl.pas:27:12
     NC1 rename uFnColl.TFnHost.Current (the FIELD the loop reads) has no for-in-site refusal
     NC2 the explicit E.Current at uFnColl.pas:30:29 is still a planned edit of that rename
-  RED before the fix: E1 (6 of 9), E3.
+    F1 that rename plans 27:12 as an edit, no [conflicting-binding] refusal (EXT-PIN)
+  RED before the fix: E1 (6 of 9), E3; F1 before EXT-PIN.
 
   Usage: pwsh -File tests\callresolve\run_forin_named_iterable.ps1 [-Exe <drag-lint.exe>]
 #>
@@ -97,6 +98,10 @@ Check 'NC2 the explicit E.Current at 30:29 is still a planned edit' ($r3 -match 
 # NC1 -- rename the FIELD the loop reads: its own read is not an implied site.
 $r4 = RenameOut 'uFnColl.TFnHost.Current' 'Coll'
 Check 'NC1 rename the field TFnHost.Current: no for-in-site refusal' (($r4 -notmatch 'for-in-site') -and ($r4 -match 'L16:C5\s+Current -> Coll'))
+# F1 (EXT-PIN, EXTFIX follow-up) -- the implied Current row on the loop's token binds the
+# enumerator's Current; it is no use of the field, so the token is the field's edit, not a
+# [conflicting-binding] refusal (RenameProof.ClassifyOldToken skips implied for-in rows).
+Check 'F1 rename the field TFnHost.Current: 27:12 is an edit, not a refusal' (($r4 -notmatch 'uFnColl\.pas:27:12: refused') -and ($r4 -match 'L27:C12\s+Current -> Coll'))
 
 } finally {
   if (Test-Path $scratch) { try { [System.IO.Directory]::Delete($scratch, $true) } catch { } }

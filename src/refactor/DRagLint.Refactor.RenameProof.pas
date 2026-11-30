@@ -1499,7 +1499,7 @@ begin
           end;
         end;
         if (Row.Line < 1) or (Row.Line > Lines.Count) then Continue;
-        if IsForInImplicitSite(FOld, Lines[Row.Line - 1], Row.Col) then
+        if IsForInImplicitSite(FOld, Row.ReceiverText, Lines[Row.Line - 1], Row.Col) then
           Refuse(CRefuseForInSite, FStore.GetFilePath(Row.FileId), Row.Line, Row.Col,
             Format('a for-in loop calls %s here implicitly: the compiler looks it up by that name, so the loop would stop compiling', [FOld]));
       end;
@@ -1961,8 +1961,19 @@ begin
   var LowConf := False;
   var UnboundRow: TRefRow:= Default(TRefRow);
   var BoundRow  : TRefRow:= Default(TRefRow);
+  { 1.61 EXT-PIN: an iterable literally named like a for-in member (`for X in Current do`) carries
+    the implied member's row on this same token; that row is no use of the token's symbol
+    (CheckForInSites refuses it when it binds the target), so it takes no part in the vote. }
+  var ForInLine: string:= '';
+  if SameText(FOld, FORIN_GET_ENUMERATOR) or SameText(FOld, FORIN_MOVE_NEXT) or SameText(FOld, FORIN_CURRENT) then
+  begin
+    var LineEnd: Integer:= pTok.Start;
+    while (LineEnd <= Length(pTok.Text)) and not CharInSet(pTok.Text[LineEnd], [#13, #10]) do Inc(LineEnd);
+    ForInLine:= Copy(pTok.Text, pTok.Start - pTok.Col + 1, LineEnd - (pTok.Start - pTok.Col + 1));
+  end;
   for var R in Rows do
-    if R.SymbolId > 0 then
+    if (ForInLine <> '') and IsForInImplicitSite(FOld, R.ReceiverText, ForInLine, pTok.Col) then Continue
+    else if R.SymbolId > 0 then
     begin
       if (R.Confidence <> '') and not SameText(R.Confidence, CCertain) then LowConf:= True;
       if FGroup.ContainsKey(R.SymbolId) then

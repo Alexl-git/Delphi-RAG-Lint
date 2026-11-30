@@ -835,7 +835,7 @@ begin
       begin
         var FLines: TStringList:= DecodedLines(Cache, Edit.FilePath); { owned by Cache }
         if InRange(Ref.StartLine, 1, FLines.Count)
-           and IsForInImplicitSite(ShortName, FLines[Ref.StartLine - 1], Ref.StartCol) then Continue;
+           and IsForInImplicitSite(ShortName, Ref.ReceiverText, FLines[Ref.StartLine - 1], Ref.StartCol) then Continue;
       end;
       Edit.Line:= Ref.StartLine;
       Edit.Col := Ref.StartCol;

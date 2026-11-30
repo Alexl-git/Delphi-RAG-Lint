@@ -1710,7 +1710,7 @@ end;
 function UnfollowedForInSite(const ARef: TReference; const ALines: TArray<string>): Boolean;
 begin
   Result:= InRange(ARef.StartLine, 1, Length(ALines))
-           and IsForInImplicitSite(ARef.NameText, ALines[ARef.StartLine - 1], ARef.StartCol);
+           and IsForInImplicitSite(ARef.NameText, ARef.ReceiverText, ALines[ARef.StartLine - 1], ARef.StartCol);
 end;
 
 procedure TPurityRun.CallRef(AIndex: Integer; const ARef: TReference; const ALines: TArray<string>;
