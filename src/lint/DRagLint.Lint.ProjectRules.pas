@@ -348,6 +348,18 @@ begin
   Result:= False;
 end;
 
+/// <summary>v161 FP-SCOPE (FP-NOISE request 4, `ide_required_units`): True when AUnitName is a DevExpress unit
+/// (cx* / dx*) -- a unit the IDE re-adds to the uses clause of a form that carries a DevExpress component.</summary>
+/// <param name="AUnitName">The uses-clause unit name, any case.</param>
+/// <returns>True when the lower-cased name starts with cx or dx.</returns>
+/// <remarks>Only a candidate: the caller applies it to a unit whose sibling .dfm instantiates a Tcx / Tdx component,
+/// so a cx / dx import of a unit with no such component is still reported. Assumption: a fixed prefix pair, no
+/// config key yet (the units a DFM needs are not nameable per component without the DevExpress catalogue).</remarks>
+function IsIdeRequiredUnit(const AUnitName: string): Boolean;
+begin
+  var Low: string:= LowerCase(AUnitName);
+  Result:= Low.StartsWith('cx') or Low.StartsWith('dx');
+end;
 /// <summary>v156 FP-INJ: True when an attribute name is a dependency-injection attribute (Spring4D Inject / InjectAttribute), bare or unit-qualified.</summary>
 /// <param name="AName">Attribute name as indexed, possibly dotted (Spring.Container.Common.Inject).</param>
 /// <returns>True when the last dotted segment is Inject or InjectAttribute (case-insensitive).</returns>
@@ -5753,10 +5765,17 @@ begin
               this rule set where a careless extra query per file is measurable.
               Most units have no DFM, and a stat is far cheaper than the read. }
             var DfmPath: string:= ChangeFileExt(Path, '.dfm');
+            { v161 FP-SCOPE: the sibling .dfm instantiates a DevExpress (Tcx / Tdx) component -> the IDE re-adds
+              cx* / dx* units to uses whatever the .pas names (see IsIdeRequiredUnit). }
+            var DfmHasDx: Boolean:= False;
             if FileExists(DfmPath) then
               for var DfmSym in AStore.FindSymbolsByFile(DfmPath) do
                 if DfmSym.Kind in [skForm, skComponent] then
+                begin
                   AddRefName(RefdUnitStems, DfmSym.Signature);
+                  if SameText(Copy(DfmSym.Signature, 1, 3), 'Tcx') or SameText(Copy(DfmSym.Signature, 1, 3), 'Tdx') then
+                    DfmHasDx:= True;
+                end;
 
             { Check each used unit: flag if its stem is absent from the ref set. }
             for U in UsesList do
@@ -5768,6 +5787,7 @@ begin
                 unit whose facts prove its registration lands nowhere live is still checked below. }
               var DepTargets: string;
               if IsSideEffectUnit(U.UnitName) and (InitDepVerdict(U.UnitName, DepTargets) <> CInitDepDead) then Continue;
+              if DfmHasDx and IsIdeRequiredUnit(U.UnitName) then Continue; { v161 FP-SCOPE: IDE-required DevExpress unit of a DFM unit }
               { Skip known built-ins never in the index. }
               if SameText(U.UnitName, 'System') or SameText(U.UnitName, 'SysInit') then Continue;
               { WHAT THE UNIT EXPORTS is the only thing an import can keep alive.
