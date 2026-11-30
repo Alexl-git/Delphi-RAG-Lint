@@ -393,7 +393,9 @@ end;
 { v159 ORMGEN2 S6 (owner Q158-ORM-4): symbol -> declaring unit from the index DBs the generator verbs are given
   (--db = the project, --library-db = the platform library; the project answers first). A symbol counts when it is
   declared at unit level (qualified name = unit + name) outside an implementation section; two or more declaring
-  units = '' (the generator's own table decides). nil when no DB is given or none opens. }
+  units = '' (the generator's own table decides). nil when no DB is given or none opens.
+  v160 ORMGEN3 item 9: the rows are weighed by OrmPickUnit -- a unit-level declaration beats an unscoped enum value,
+  a compiler intrinsic (Integer) is System, never a library enum value of that name. }
 function IndexUnitResolver: TOrmUnitResolver;
 var
   Stores: TArray<ISymbolStore>;
@@ -412,27 +414,28 @@ begin
     Exit;
   Result:= function(const pSymbol: string): string
     var
-      Units: TArray<string>;
+      Hits: TArray<TOrmSymbolHit>;
     begin
       Result:= '';
       for var St: ISymbolStore in Stores do
       begin
-        Units:= nil;
+        Hits:= nil;
         for var S: TSymbol in St.FindSymbolsByExactName(pSymbol) do
         begin
-          var UnitName: string:= ChangeFileExt(ExtractFileName(St.GetFilePath(S.FileId)), '');
+          var H: TOrmSymbolHit:= Default(TOrmSymbolHit);
+          H.UnitName:= ChangeFileExt(ExtractFileName(St.GetFilePath(S.FileId)), '');
           { unit level, or the value of an unscoped enumeration (visible unqualified: Unit.TEnum.Value) }
-          var AtUnitLevel: Boolean:= SameText(S.QualifiedName, UnitName + '.' + S.Name);
-          var UnscopedEnumValue: Boolean:= (S.Kind = skEnumValue) and
-            TRegEx.IsMatch(S.QualifiedName, '(?i)^' + TRegEx.Escape(UnitName) + '\.\w+\.' + TRegEx.Escape(S.Name) + '$') and
+          H.AtUnitLevel:= SameText(S.QualifiedName, H.UnitName + '.' + S.Name);
+          H.UnscopedEnumValue:= (S.Kind = skEnumValue) and
+            TRegEx.IsMatch(S.QualifiedName, '(?i)^' + TRegEx.Escape(H.UnitName) + '\.\w+\.' + TRegEx.Escape(S.Name) + '$') and
             not St.GetSymbolById(S.ParentId).Directives.Contains('scopedenums');
-          if (UnitName <> '') and (AtUnitLevel or UnscopedEnumValue) and
-            not SameText(S.Section, 'implementation') and not MatchText(UnitName, Units) then
-            Units:= Units + [UnitName];
+          H.InImplementation:= SameText(S.Section, 'implementation');
+          Hits:= Hits + [H];
         end;
-        if Length(Units) > 0 then
-          Exit(if Length(Units) = 1 then Units[0] else '');
+        if OrmPickUnit(pSymbol, Hits, Result) then
+          Exit;
       end;
+      Result:= '';
     end;
 end;
 

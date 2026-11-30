@@ -3006,7 +3006,7 @@ begin
       Dec(Header);
     if Methods + Callees.Count > HIGH_RESPONSE_LIMIT then
       pUnit[Header]:= pUnit[Header].TrimRight + Format('  // dl:ok high-response@%s -- REVIEWED by the drag-lint ORM generator (a machine rule the owner approved, ' +
-        'Q158-ORM; hashed, so it goes stale when the class shape is edited): ' +
+        'Q158-ORM; the hash covers the attribute line only, so it does not go stale when the class is edited: regenerate to re-check): ' +
         'a data class, %d of its %d methods are the column accessors of the Imc interface properties',
         [TReviewMarkers.HashWindow(pUnit.ToStringArray, Header), Methods - NON_ACCESSOR_METHODS, Methods]);
   finally
@@ -3523,32 +3523,78 @@ begin
   end;
 end;
 
+{ v160 ORMGEN3 S8: a Firebird context variable as a column default ('NOW', CURRENT_TIMESTAMP, ...) is evaluated by
+  the server on INSERT; it has no client-side initial value (ORM3 uCOMPHIST: NullSQLTimeStamp) }
+function ServerSideDefault(const pDefault: string): Boolean;
+const
+  CONTEXT_VARIABLES: array [0 .. 9] of string = ('NOW', 'TODAY', 'TOMORROW', 'YESTERDAY', 'CURRENT_TIMESTAMP',
+    'CURRENT_DATE', 'CURRENT_TIME', 'LOCALTIMESTAMP', 'LOCALTIME', 'CURRENT_USER');
+begin
+  Result:= MatchText(pDefault.Trim.DeQuotedString.Trim, CONTEXT_VARIABLES);
+end;
+
+{ v160 ORMGEN3 S8: the repository default as a Pascal literal for a column of type pVarType, '' = write none. An
+  imported default may carry the domain's comment ('0 /* D_INTEGER = INTEGER */', cut off unterminated): dropped. A
+  server-side default has no client value. A hex literal x'00' is $00. A quoted value on a numeric column is its number, a quoted single char
+  its ordinal (BINARY(1) -> Byte), anything else none. A class column (TStringList, TPicture, ...) takes no literal. }
+function DefaultLiteral(const pDefault, pVarType: string): string;
+const
+  NUMERIC_TYPES: array [0 .. 13] of string = ('Byte', 'ShortInt', 'SmallInt', 'Word', 'Integer', 'Cardinal', 'Int64',
+    'UInt64', 'LongInt', 'LongWord', 'Double', 'Single', 'Extended', 'Currency');
+  VALUE_T_TYPES: array [0 .. 3] of string = ('TDate', 'TTime', 'TDateTime', 'TSQLTimeStamp');
+var
+  Number: Double;
+begin
+  Result:= pDefault;
+  var CommentAt: Integer:= Pos('/*', Result);
+  if CommentAt > 0 then
+    Result:= Copy(Result, 1, CommentAt - 1);
+  Result:= Result.Trim;
+  if (Result = '') or ServerSideDefault(Result) then
+    Exit('');
+  { a Firebird hex literal x'00' (BINARY columns): the Pascal hex number on a numeric column, else none }
+  var Hex: TMatch:= TRegEx.Match(Result, '^[xX]''([0-9A-Fa-f]+)''$');
+  if Hex.Success then
+    Exit(if MatchText(pVarType, NUMERIC_TYPES) then '$' + Hex.Groups[1].Value.ToUpper else '');
+  if MatchText(pVarType, NUMERIC_TYPES) and Result.StartsWith('''') then
+  begin
+    var Text: string:= Result.DeQuotedString;
+    if TryStrToFloat(Text, Number, TFormatSettings.Invariant) then
+      Exit(Text);
+    Exit(if Length(Text) = 1 then 'Ord(' + QuotedStr(Text) + ')' else '');
+  end;
+  if pVarType.StartsWith('T', True) and not MatchText(pVarType, VALUE_T_TYPES) then
+    Result:= '';
+end;
 procedure TOrmGenerator.GenerateSection3(SectionCode: TStringList);  // dl:ok param-name-prefix@66d2 -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
 var
   CurField: TOrmField;
+  Def: string;
 begin
   for CurField in FFieldList do
   begin
-    if Length(Trim(CurField.DEFAULTVAL)) > 0 then
+    Def:= DefaultLiteral(CurField.DEFAULTVAL, CurField.VAR_TYPE);
+    if Def <> '' then
     begin
       if CurField.VAR_TYPE.ToUpper = 'TTIME' then
-        SectionCode.Add(Format('    f%s:= StrToTime(%s, FormatSettings);', [CurField.GetCurrentFieldName.PadRight(PAD_NAME), CurField.DEFAULTVAL]))
+        SectionCode.Add(Format('    f%s:= StrToTime(%s, FormatSettings);', [CurField.GetCurrentFieldName.PadRight(PAD_NAME), Def]))
       else if CurField.VAR_TYPE.ToUpper = 'TDATE' then
-        SectionCode.Add(Format('    f%s:= StrToDate(%s, FormatSettings);', [CurField.GetCurrentFieldName.PadRight(PAD_NAME), CurField.DEFAULTVAL]))
+        SectionCode.Add(Format('    f%s:= StrToDate(%s, FormatSettings);', [CurField.GetCurrentFieldName.PadRight(PAD_NAME), Def]))
       else if CurField.VAR_TYPE.ToUpper = 'TDATETIME' then
-        SectionCode.Add(Format('    f%s:= StrToDateTime(%s, FormatSettings);', [CurField.GetCurrentFieldName.PadRight(PAD_NAME), CurField.DEFAULTVAL]))
+        SectionCode.Add(Format('    f%s:= StrToDateTime(%s, FormatSettings);', [CurField.GetCurrentFieldName.PadRight(PAD_NAME), Def]))
       else if CurField.VAR_TYPE.ToUpper = 'TSQLTIMESTAMP' then
-      if ZeroTime(CurField.DEFAULTVAL) then
+      if ZeroTime(Def) then
         SectionCode.Add(Format('    f%s:= NullSQLTimeStamp;', [CurField.GetCurrentFieldName.PadRight(PAD_NAME)]))
       else
-        SectionCode.Add(Format('    f%s:= StrToSQLTimeStamp(''%s'');', [CurField.GetCurrentFieldName.PadRight(PAD_NAME), CurField.DEFAULTVAL]))
+        SectionCode.Add(Format('    f%s:= StrToSQLTimeStamp(%s);', [CurField.GetCurrentFieldName.PadRight(PAD_NAME),
+          if Def.StartsWith('''') then Def else QuotedStr(Def)]))
       else if CurField.VAR_TYPE.ToUpper = 'DOUBLE' then
-      if ZeroTime(CurField.DEFAULTVAL) then
+      if ZeroTime(Def) then
         SectionCode.Add(Format('    f%s:= 0;', [CurField.GetCurrentFieldName.PadRight(PAD_NAME)]))
       else
-        SectionCode.Add(Format('    f%s:= %s;', [CurField.GetCurrentFieldName.PadRight(PAD_NAME), CurField.DEFAULTVAL]))
+        SectionCode.Add(Format('    f%s:= %s;', [CurField.GetCurrentFieldName.PadRight(PAD_NAME), Def]))
       else
-        SectionCode.Add(Format('    f%s:= %s;', [CurField.GetCurrentFieldName.PadRight(PAD_NAME), CurField.DEFAULTVAL]));
+        SectionCode.Add(Format('    f%s:= %s;', [CurField.GetCurrentFieldName.PadRight(PAD_NAME), Def]));
     end // if
     else
     begin
