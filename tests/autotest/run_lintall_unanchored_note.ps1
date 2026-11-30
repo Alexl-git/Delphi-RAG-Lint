@@ -11,7 +11,9 @@ re-measure missed this because its DB sat in the project's _D-RAG folder, from
 which LintAnchorDir derives the anchor.
 
 Arms:
-  A  project DB, ad-hoc path, no --project: a NOTE names the unscoped run and --project
+  A  project DB, ad-hoc path, no --project, its project file not on disk: a NOTE names the
+     unscoped run and --project
+  A2 the same DB with its project file on disk (1.61 LINTSCOPE): anchored to that project, no NOTE
   B  positive control: the same DB with --project: no unscoped NOTE
   C  a folder-scan DB (no project_tag): no unscoped NOTE (scoping is meaningless there)
 
@@ -61,12 +63,19 @@ try {
   $null = Invoke-Dl @('index', '--project', "$WorkDir\proj\App.dpr", '--db', "$WorkDir\dbs\p.sqlite")
   $null = Invoke-Dl @('index', "$WorkDir\lib", '--db', "$WorkDir\dbs\f.sqlite")
 
+  # 1.61 LINTSCOPE: an ad-hoc DB whose indexed project file IS on this machine is anchored to that
+  # project (LintAnchorDir -> IndexedProjectFile), so arm A hides the project file to stay unanchored.
+  [IO.File]::Move("$WorkDir\proj\App.dpr", "$WorkDir\proj\App.dpr.away")
   $a = Invoke-Dl @('lint-all', '--db', "$WorkDir\dbs\p.sqlite")
+  [IO.File]::Move("$WorkDir\proj\App.dpr.away", "$WorkDir\proj\App.dpr")
   Check 'A: unanchored project DB -- NOTE says no ownership scoping' ($a.All -match $notePat) "exit=$($a.Exit)"
   Check 'A: unanchored project DB -- NOTE names the --project remedy' ($a.All -match '(?m)NOTE: .*--project') ''
   # 1.54 OWNFILTER: an undeclared default skips nothing that is not marked as third-party, so declare the root
   New-Item -ItemType Directory -Path "$WorkDir\proj\_D-RAG" -Force | Out-Null
   Write-Ascii "$WorkDir\proj\_D-RAG\drag-lint-project.json" '{ "ownRoots": ["."] }'
+  $a2 = Invoke-Dl @('lint-all', '--db', "$WorkDir\dbs\p.sqlite")
+  Check 'A2: ad-hoc DB, project file here -- anchored to it: no unscoped NOTE' ($a2.All -notmatch $notePat) "exit=$($a2.Exit)"
+  Check 'A2: ad-hoc DB, project file here -- the outside file is skipped' ($a2.All -match 'outside the project''s own roots skipped') ''
   $b = Invoke-Dl @('lint-all', '--db', "$WorkDir\dbs\p.sqlite", '--project', "$WorkDir\proj\App.dpr")
   Check 'B: with --project -- no unscoped NOTE' ($b.All -notmatch $notePat) "exit=$($b.Exit)"
   Check 'B: with --project -- the outside file is skipped (scoping is live)' ($b.All -match 'outside the project''s own roots skipped') ''

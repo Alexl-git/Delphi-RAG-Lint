@@ -12039,7 +12039,9 @@ begin
   SetAnchor:= TProjectSettings.ResolveAnchor(AArgs.ProjectPath, (if AArgs.StandInFor <> '' then AArgs.StandInFor else if AArgs.Path <> '' then AArgs.Path else AArgs.InFile), AArgs.DbPath, '');
   { 1.53 BUGS: only the --db names this run, and the DB may be a copy away from its project: ask the index itself }
   var AnchorDb: string:= DbWhenNoFile(AArgs.DbPath, AArgs.StandInFor + AArgs.Path + AArgs.InFile);
-  SetAnchor:= SettingsAnchorOr(SetAnchor, AnchorDb);
+  { 1.61 LINTSCOPE: a FILE run on a --db asks that index too when the file's own walk found
+    nothing -- see the config fallback below. }
+  SetAnchor:= SettingsAnchorOr(SetAnchor, AArgs.DbPath);
   ProjSettings:= LoadSettingsOrWarn(SetAnchor);
   try
   if (Path = '') and (ProjSettings <> nil) and (ProjSettings.AsString('lint.config') <> '') then Path:= TPath.Combine(SetAnchor, ProjSettings.AsString('lint.config'));
@@ -12130,26 +12132,18 @@ begin
       LAST among the anchors, and still above the CWD fallback: an invocation
       that already names a file or a project keeps that more specific answer. }
     if Anchor = '' then Anchor:= AArgs.DbPath;
-    if Anchor <> '' then
-    begin
-      Anchor:= StringReplace(Anchor, '/', '\', [rfReplaceAll]);
-      var Dir: string;
-      if TDirectory.Exists(Anchor) then Dir:= IncludeTrailingPathDelimiter(TPath.GetFullPath(Anchor))
-      else Dir:= ExtractFilePath(TPath.GetFullPath(Anchor));
-      while Dir <> '' do
-      begin
-        var Cand: string:= TPath.Combine(Dir, 'drag-lint-lint.json');
-        if TFile.Exists(Cand) then begin Path:= Cand; Break; end;
-        Cand:= TPath.Combine(TPath.Combine(Dir, '_D-RAG'), 'drag-lint-lint.json');
-        if TFile.Exists(Cand) then begin Path:= Cand; Break; end;
-        var Parent: string:= ExtractFilePath(ExcludeTrailingPathDelimiter(Dir));
-        if (Parent = '') or SameText(Parent, Dir) then Break; { drive root reached }
-        Dir:= Parent;
-      end;
-    end;
+    Path:= ConfigAboveAnchor(Anchor);
+    { 1.61 LINTSCOPE (row 16, traps 1-2): A FILE RUN ON A --db FALLS BACK EXACTLY AS lint-all DOES.
+      ORM3 is one program over sibling folders (CLIENT, COMMON, ...); its config sits beside
+      CLIENT\Micronite2027.dproj. `lint COMMON\OBJECTS\uPLANLIST.PAS --db <db>` walked up from COMMON,
+      found nothing and linted with the defaults (20 param-name-prefix "p, A"), while lint-all on the
+      same --db took the indexed project's config (param_prefix "" -> 0). The --db names the project
+      the file was linted as part of, so after the file's own walk: the DB folder walk, then the
+      indexed project (ConfigPathOr), the same order lint-all uses. }
+    if (Path = '') and (AArgs.DbPath <> '') then Path:= ConfigAboveAnchor(AArgs.DbPath);
   end;
 
-  Path:= ConfigPathOr(Path, AArgs.ProjectPath, AnchorDb);
+  Path:= ConfigPathOr(Path, AArgs.ProjectPath, AArgs.DbPath);
   if (Path = '') and TFile.Exists('drag-lint-lint.json') then Path:= 'drag-lint-lint.json';
   NoteNoLintConfig(Path, AArgs.ProjectPath, AnchorDb);
   Result:= TLintConfig.Load(Path, Profile);
@@ -14408,7 +14402,7 @@ const
     opts in itself when a store CONTAINS the file (lane DIRLINT, 2026-10-27). Each
     is answered exactly for one file -- its own call sites, narrowed by AOnlyFileId
     -- so the IDE gutter and lint-all agree. Every other PROJECT_RULES_OPTIN_GATED
-    id ships OFF and stays --rule-only on this verb.
+    id ships OFF and runs on this verb when --rule names it or the config / --enable turns it on (1.61).
     tests\autotest\run_lint_file_discarded_effect_free.ps1. }
   LINT_FILE_OPTIN_ON: array[0..6] of string = ('discarded-effect-free-result', 'is-always-true', 'upcast-then-downcast', 'with-on-temporary', 'interface-holder-of-non-refcounted', 'argument-narrows', 'redundant-cast');
   { The store rules of lane B-EFFECT and 1.42 (DRagLint.Lint.EffectRules). Only side-effect-in-short-circuit ships OFF (1.43, owner Q3); the loops below pass that per id. }
@@ -15061,6 +15055,21 @@ begin
     if StartsText('review-marker-', Trim(Id)) then Exit('');
 end;
 
+/// <summary>The OptedIn-gated project rules a `lint &lt;file&gt;` run on an index opts in: the ON ones
+/// (LINT_FILE_OPTIN_ON) unless the config or --disable turns them off, and every OFF one the config
+/// or --enable turns on.</summary>
+/// <param name="ACfg">The run's lint config (LoadLintConfig).</param>
+/// <returns>Rule ids from PROJECT_RULES_OPTIN_GATED, in that order.</returns>
+/// <remarks>1.61 LINTSCOPE (row 16, trap 4): only the ON list was offered, so
+/// `lint X.pas --enable is-never-true` printed nothing where `--rule is-never-true` and
+/// `lint-all --enable is-never-true` reported -- the same ShouldKeep gate lint-all applies.</remarks>
+function LintFileOptIn(const ACfg: TLintConfig): TArray<string>;
+begin
+  Result:= nil;
+  for var Id: string in PROJECT_RULES_OPTIN_GATED do
+    if ACfg.ShouldKeep(Id, {ADefaultDisabled=}not MatchText(Id, LINT_FILE_OPTIN_ON)) then Result:= Result + [Id];
+end;
+
 /// <summary>The rule ids a `lint` run does not evaluate the way lint-all does, so
 /// a dl:ok naming one of them cannot be judged unused by that run.</summary>
 /// <param name="AArgs">The run's arguments (--project-rules, --project).</param>
@@ -15098,9 +15107,10 @@ begin
     AddAll(['missing-doc']);
   end;
   { OptedIn-gated project rules: not evaluated by a `lint <file>` run, index or not,
-    except the one --rule names and, with a store, the ON ones in LINT_FILE_OPTIN_ON. }
+    except the one --rule names and, with a store, the ones LintFileOptIn opts in. }
+  var OptedIn: TArray<string>:= if AStoreSeen then LintFileOptIn(LoadLintConfig(AArgs)) else nil;
   for var Gated: string in PROJECT_RULES_OPTIN_GATED do
-    if (not SameText(Gated, AArgs.Rule)) and not (AStoreSeen and MatchText(Gated, LINT_FILE_OPTIN_ON)) then AddAll([Gated]);
+    if (not SameText(Gated, AArgs.Rule)) and not MatchText(Gated, OptedIn) then AddAll([Gated]);
   if AArgs.ProjectPath = '' then AddAll(['unit-not-in-dpr', UNIT_NOT_IN_LIBRARY_RULE_ID]);
   if not AStoreSeen then
   begin
@@ -16672,11 +16682,9 @@ begin
           if LintRuleWants(NarrowRule, LINT_GATE_PROJECT_RULES) then
           begin
             TraceLintChecker('project-rules');
-            { The ON opt-in-gated rules (LINT_FILE_OPTIN_ON), through the same
-              ShouldKeep(False) gate lint-all uses, so --disable still turns them off. }
-            var FileOptIn: TArray<string>:= nil;
-            for var OnId: string in LINT_FILE_OPTIN_ON do
-              if Cfg.ShouldKeep(OnId, {ADefaultDisabled=}False) then FileOptIn:= FileOptIn + [OnId];
+            { The opt-in-gated rules through the same ShouldKeep gate lint-all uses: the ON ones
+              (LINT_FILE_OPTIN_ON) unless disabled, and the OFF ones the config / --enable turns on. }
+            var FileOptIn: TArray<string>:= LintFileOptIn(Cfg);
             var WholeGraph: TFunc<string, TArray<TLintFinding>>:=
               WholeGraphProvider(FlowStore, FlowLibStore, FlowDb, FlowLibUsed, NarrowRule,
                                  RuleKeptByRun(AArgs, Cfg, Marked));
@@ -20301,6 +20309,11 @@ begin
   if Result <> '' then Exit;
 
   ProjFile:= ManifestProjectFileForDb(ADbPath);
+  { 1.61 LINTSCOPE (row 16, trap 1): a COPY of a project index (no _D-RAG parent, no manifest
+    section) is anchored to the project it was indexed from, as its lint config already is
+    (ConfigAnchor, 1.53) -- else ownRoots / excludeRoots were dropped and every closure unit,
+    third-party ones included, was reported (ORM3 copy: FDGridProvider units in the report). }
+  if ProjFile = '' then ProjFile:= IndexedProjectFile(ADbPath);
   if ProjFile <> '' then
     Result:= ExcludeTrailingPathDelimiter(ExtractFilePath(ProjFile));
 end;

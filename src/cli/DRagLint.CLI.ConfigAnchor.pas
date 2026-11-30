@@ -29,6 +29,19 @@ function SettingsAnchorOr(const pAnchor, pDbPath: string): string;
 /// <returns>The config path, or '' when there is none.</returns>
 function ConfigPathOr(const pPath, pProject, pDbPath: string): string;
 
+/// <summary>The project source file (.dpr / .dpk / .lpr) an index was built from.</summary>
+/// <param name="pDbPath">The index.</param>
+/// <returns>The file, or '' when pDbPath is not a project index, cannot be opened, names no single
+/// project file, or that file is not on this machine.</returns>
+/// <remarks>Opens the index once per pDbPath (the answer is cached). Not thread-safe.</remarks>
+function IndexedProjectFile(const pDbPath: string): string;
+
+/// <summary>The nearest drag-lint-lint.json at or above an anchor (in each folder, then in its
+/// _D-RAG).</summary>
+/// <param name="pAnchor">A file or a folder; '/' is read as '\'; '' answers ''.</param>
+/// <returns>The config path, or '' when there is none up to the drive root.</returns>
+function ConfigAboveAnchor(const pAnchor: string): string;
+
 /// <summary>Says on stderr, once per process, that the rulings of an index's project could not be
 /// found: no config was found, it IS a project index, but its project is not on this machine.</summary>
 /// <param name="pPath">The config found, or ''.</param>
@@ -91,13 +104,17 @@ begin
   if not TFile.Exists(GProjectFile) then GProjectFile:= '';
 end;
 
-{ The project source file (.dpr / .dpk / .lpr) pDbPath was built from; '' when it is not a project
-  index, cannot be opened, names no single project file, or the file is not on this machine. Opens the
-  index once per pDbPath. }
 function IndexedProjectFile(const pDbPath: string): string;
 begin
   LoadIndexFacts(pDbPath);
   Result:= GProjectFile;
+end;
+
+function ConfigAboveAnchor(const pAnchor: string): string;
+begin
+  if pAnchor = '' then Exit('');
+  var Full: string:= TPath.GetFullPath(StringReplace(pAnchor, '/', '\', [rfReplaceAll]));
+  Result:= FindConfigAbove(if TDirectory.Exists(Full) then Full else ExtractFilePath(Full));
 end;
 
 function DbWhenNoFile(const pDbPath, pFile: string): string;
