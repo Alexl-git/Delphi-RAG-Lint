@@ -5,33 +5,48 @@
   "owner": "ENGINE",
   "status": "shipped",
   "since": "1.54.0-alpha",
-  "summary": "Reads the form in the editor into the field repository, or selects the persistent fields of a dataset from it; every change is checked before it is written",
+  "summary": "Reads the datasets and grids of the form in the editor into the field repository, or writes persistent fields and grid columns from it into the form; every change is checked before it is written",
   "intro": "Read this when the fields of the form you have open should go to the field repository, or should come from it. Each command is a dry run first; a list shows every change old and new, blocked changes cannot be checked, and only the checked changes are written.",
   "wikiPage": "field-repository-forms",
   "surfaces": [
     {
       "type": "ide-menu",
-      "path": "drag-lint > Field Repository > Read Fields from Dataset...",
-      "steps": ["Open the form (and the project that has the field repository); select the dataset in the designer, or pick it from the list", "Choose drag-lint > Field Repository > Read Fields from Dataset...", "Check the changes you want and press Apply (repo read-dfm --dataset --select)"]
+      "path": "drag-lint > Field Repository > Read Field Info from Dataset",
+      "steps": ["Open the form (and the project that has the field repository); select the dataset in the designer, or pick it from the list", "Choose drag-lint > Field Repository > Read Field Info from Dataset", "Check the changes you want and press Apply (repo read-dfm --dataset --select)"]
     },
     {
       "type": "ide-menu",
-      "path": "drag-lint > Field Repository > Read Fields of All Datasets of Form...",
-      "steps": ["Open the form", "Choose drag-lint > Field Repository > Read Fields of All Datasets of Form...", "Check the changes you want and press Apply (repo read-dfm --select)"]
+      "path": "drag-lint > Field Repository > Read Field Info from All Datasets on Form",
+      "steps": ["Open the form", "Choose drag-lint > Field Repository > Read Field Info from All Datasets on Form", "Check the changes you want and press Apply (repo read-dfm --select)"]
     },
     {
       "type": "ide-menu",
-      "path": "drag-lint > Field Repository > Select Fields of Dataset...",
-      "steps": ["Open the form; select the dataset in the designer, or pick it from the list", "Choose drag-lint > Field Repository > Select Fields of Dataset...", "Check the fields the dataset should have and press Preview...", "Check the changes you want and press Apply (repo write-dfm --names --select); the form is reloaded"]
+      "path": "drag-lint > Field Repository > Write Field Info into Dataset...",
+      "steps": ["Open the form; select the dataset in the designer, or pick it from the list", "Choose drag-lint > Field Repository > Write Field Info into Dataset...", "Check the fields the dataset should have and press Preview...", "Check the changes you want and press Apply (repo write-dfm --names --select); the form is reloaded"]
     },
     {
       "type": "ide-menu",
-      "path": "drag-lint > Field Repository > Copy Grid Columns...",
-      "steps": ["Choose drag-lint > Field Repository > Copy Grid Columns...", "Pick the grid view to copy from and the grid view to copy to, then everything or one event", "Check the changes you want in the list and press Apply (repo copy-grid --select); the form is reloaded"]
+      "path": "drag-lint > Field Repository > Copy Grid Columns to Grid...",
+      "steps": ["Choose drag-lint > Field Repository > Copy Grid Columns to Grid...", "Pick the grid view to copy from and the grid view to copy to, then everything or one event", "Check the changes you want in the list and press Apply (repo copy-grid --select); the form is reloaded"]
+    },
+    {
+      "type": "ide-menu",
+      "path": "drag-lint > Field Repository > Read from Grid or Layout",
+      "steps": ["Open the form; select the grid (a TcxGridDBTableView or a TDBGrid) in the designer, or pick it from the list", "Choose drag-lint > Field Repository > Read from Grid or Layout", "Check the changes you want (columns, captions, widths, editors, events, unbound columns) and press Apply (repo read-grid --from --select)"]
+    },
+    {
+      "type": "ide-menu",
+      "path": "drag-lint > Field Repository > Read from All Grids on This Form",
+      "steps": ["Open the form", "Choose drag-lint > Field Repository > Read from All Grids on This Form", "Check the changes you want and press Apply (repo read-grid --select)"]
+    },
+    {
+      "type": "ide-menu",
+      "path": "drag-lint > Field Repository > Write to Grid or Layout...",
+      "steps": ["Open the form; select the grid in the designer, or pick it from the list", "Choose drag-lint > Field Repository > Write to Grid or Layout...", "Check the columns to add (only columns the grid lacks are offered) and press Apply (repo write-grid --to --select); the form is reloaded"]
     }
   ],
   "audience": "both",
-  "related": ["field-repository", "repo-read-dfm"],
+  "related": ["field-repository", "repo-read-dfm", "repo-read-grid", "repo-write-grid"],
   "questions": [
     {
       "ask": "Which fields does the repository have for a dataset of a form, and which does the form have?",
