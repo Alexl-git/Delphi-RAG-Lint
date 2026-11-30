@@ -61,13 +61,13 @@ const
 /// <param name="pHit">A text-search hit; its Text should contain `FIB$` (any case).</param>
 /// <returns>frcMention for Kind comment / doc; otherwise the first rule that fits in the order of
 /// TFibRefClass's remarks, case-insensitive, SQL verbs as whole words.</returns>
-function ClassifyFibHit(const pHit: TStringLitMatch): TFibRefClass;
+function ClassifyFibHit(const pHit: TStringLitMatch): TFibRefClass;  // dl:ok unused-public-symbol@b5db -- REVIEWED 2026-11-30 FIBINV: the pure part is the test seam; FibReadersTests.dpr (outside the indexed project) calls it
 
 /// <summary>The FIB$ object names in a text.</summary>
 /// <param name="pText">Any text.</param>
 /// <returns>Every `FIB$` + [A-Z0-9_$]+ token not glued to a preceding identifier character, upper case,
 /// sorted, no duplicates. `PK_FIB$X` and a bare `FIB$` give nothing.</returns>
-function FibTableNames(const pText: string): TArray<string>;
+function FibTableNames(const pText: string): TArray<string>;  // dl:ok unused-public-symbol@5635 -- REVIEWED 2026-11-30 FIBINV: the pure part is the test seam; FibReadersTests.dpr (outside the indexed project) calls it
 
 /// <summary>Groups text hits into readers.</summary>
 /// <param name="pHits">Hits of `FIB$` searches (any sources); hits whose Text has no `FIB$` are ignored.</param>
@@ -199,7 +199,7 @@ begin
   try
     for VHit in pHits do
     begin
-      if Pos(FIB_MARK, UpperCase(VHit.Text)) = 0 then Continue;
+      if not UpperCase(VHit.Text).Contains(FIB_MARK) then Continue;
       VClass:= ClassifyFibHit(VHit);
       if (VClass = frcMention) and not pIncludeMentions then Continue;
       VKey:= UpperCase(VHit.FilePath) + #0 + UpperCase(RoutineOf(VHit));

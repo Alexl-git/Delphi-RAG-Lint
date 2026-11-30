@@ -1,0 +1,52 @@
+{
+  "id": "repo-fib-readers",
+  "title": "FIB$ reader inventory",
+  "group": "maintenance",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "1.61.0-alpha",
+  "summary": "Every routine that still names a FIB$ table or generator, classed SQL read / write, pipe load, name or message, from the project index",
+  "intro": "Read this when you move a project off the FIBPlus FIB$ registry tables (FIB$FIELDS_INFO, FIB$DATASETS_INFO, FIB$ENUMVALUES, ...) onto the field repository and need the list of places to switch. drag-lint repo fib-readers --db <project index> searches the index text for FIB$ in .pas, .dfm and .sql, gives each hit one class (write, read, pipe, name, message; comments as mention only with --all) and groups the hits per routine, with the FIB$ names and lines. Read-only; --json for tools, --output to write a file.",
+  "wikiPage": "repo-fib-readers",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "repo",
+      "sub": "fib-readers",
+      "usage": "drag-lint repo fib-readers (--db <index> | --project <project file>) [--all] [--json] [--output <file>]",
+      "flags": [
+        {
+          "name": "--db",
+          "arg": "<index>"
+        },
+        {
+          "name": "--project",
+          "arg": "<project file>"
+        },
+        {
+          "name": "--all"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--output",
+          "arg": "<file>"
+        }
+      ],
+      "helpOrder": 129,
+      "help": ["  drag-lint repo fib-readers    (--db <index> | --project <project file>) [--all] [--json] [--output <file>]   (read-only: every routine that names a FIB$ table or generator, classed write / read / pipe / name / message; --all adds comment mentions)"]
+    }
+  ],
+  "audience": "both",
+  "questions": [
+    {
+      "ask": "Which routines still read or write the FIB$ tables?",
+      "command": "drag-lint repo fib-readers --db <project index>"
+    },
+    {
+      "ask": "What do I have to switch before the FIB$FIELDS_INFO table can go, as JSON for a script?",
+      "command": "drag-lint repo fib-readers --project <project file> --json --output fib-readers.json"
+    }
+  ]
+}
