@@ -112,6 +112,7 @@
   "division-by-zero-literal": {"cwe": ["CWE-369"], "cert": ["INT33-C"]},
   "dll-export-unsafe": {},
   "doc-drift": {},
+  "doc-engine-refresh": {},
   "doc-malformed-summary": {"cwe": ["CWE-1116"]},
   "doc-orphan-block": {},
   "doc-param-no-description": {},

@@ -1,0 +1,44 @@
+{
+  "id": "doc-engine-refresh",
+  "title": "doc-engine-refresh: engine-written doc text is behind the index",
+  "group": "documentation",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "1.61.0-alpha",
+  "summary": "Lint rule (ON, info, fixable) split out of doc-drift: a managed facts block or marked <summary> that a fresh render would write differently; doc-drift now means only that human-written doc text disagrees with the code",
+  "intro": "Read this when lint reports doc-engine-refresh and you want to know what changed and how to clear it. Nothing a person wrote is wrong: the text drag-lint itself wrote (the drag-lint:auto facts block, a marked summary) is behind the index. One lint --fix, or document --apply, refreshes it.",
+  "wikiPage": "doc-engine-refresh",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "usage": "drag-lint lint-all --db <db> [--rule doc-engine-refresh] [--fix --apply --fix-rule doc-engine-refresh] (documentation rule, ON, info: a managed facts block or marked <summary> is behind the index; --fix regenerates it)",
+      "flags": [
+        {
+          "name": "--db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--rule",
+          "arg": "<id>"
+        },
+        {
+          "name": "--fix-rule",
+          "arg": "<id>"
+        }
+      ]
+    }
+  ],
+  "audience": "both",
+  "requires": ["index"],
+  "questions": [
+    {
+      "ask": "Why does lint say my doc comment needs a refresh when I changed nothing?",
+      "command": "drag-lint lint-all --db <db> --rule doc-engine-refresh"
+    },
+    {
+      "ask": "How do I clear every doc-engine-refresh finding in one go?",
+      "command": "drag-lint lint-all --db <db> --fix --apply --fix-rule doc-engine-refresh"
+    }
+  ]
+}

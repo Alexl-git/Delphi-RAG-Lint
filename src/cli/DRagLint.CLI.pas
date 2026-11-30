@@ -13673,7 +13673,7 @@ begin
     begin
       var WantDocDrift: Boolean:= False;
       for F in Targeted do
-        if SameText(F.RuleId, 'doc-drift') then begin WantDocDrift:= True; Break; end;
+        if MatchText(F.RuleId, ['doc-drift', 'doc-engine-refresh']) then begin WantDocDrift:= True; Break; end;
       if WantDocDrift then
       begin
         { Targeted, NOT the bare store. Handing it only the store made it plan
@@ -14430,8 +14430,8 @@ const
     'multiple-statements-per-line', 'magic-literal', 'boolean-flag-parameter', 'message-chain',
     'public-writable-field', 'loop-control-flag', 'default-encoding-io', 'doc-orphan-block',
     'line-too-long', 'division-by-zero-literal');
-  { RunDocDrift splits one analysis over three ids (DocRules.IsDocDriftFamily). }
-  LINT_GATE_DOC_DRIFT: array[0..2] of string = ('doc-drift', 'doc-param-no-description', 'doc-param-not-in-signature');
+  { RunDocDrift splits one analysis over four ids (DocRules.IsDocDriftFamily); 1.61 DOCDRIFT added doc-engine-refresh. }
+  LINT_GATE_DOC_DRIFT: array[0..3] of string = ('doc-drift', 'doc-engine-refresh', 'doc-param-no-description', 'doc-param-not-in-signature');
   { Clippy-parity wave (L0): one gate per new checker unit. A lane that adds an
     emit site adds nothing here -- the ids are already listed. }
   LINT_GATE_CONTROL_FLOW: array[0..5] of string = (
@@ -22576,7 +22576,7 @@ begin
     Findings:= Findings + DRagLint.Lint.DocRules.TDocLintRules.RunMissingDoc(Store);
   { ADF Task 8: doc-drift -- store-backed; ON by default. --fix subset applied in
     FinalizeAndOutput (Store passed below). }
-  if (AArgs.Rule = '') or (AArgs.Rule = 'doc-drift') then
+  if (AArgs.Rule = '') or MatchText(AArgs.Rule, LINT_GATE_DOC_DRIFT) then
     { The seealso flag MUST match what `document` wrote the managed blocks under,
     or the staleness compare measures the option difference, not drift. }
   { DoLintProject opens AArgs.DbPath itself (see the Create above), so that IS

@@ -633,9 +633,9 @@ end;
   the exceptions unit's managed block, so a pure-text builder could not know
   it -- BuildExceptionRewriteEdits supplies those edits the same way. }
 const
-  FIXABLE_RULE_IDS: array[0..23] of string = (
+  FIXABLE_RULE_IDS: array[0..24] of string = (
     'self-assignment', 'redundant-parentheses', 'redundant-cast', 'redundant-not-not', 'redundant-as-tobject', 'boolean-comparison-true', 'reserved-word-casing',
-    'redundant-assigned-free', 'off-by-one-count', 'doc-drift', 'missing-doc',
+    'redundant-assigned-free', 'off-by-one-count', 'doc-drift', 'doc-engine-refresh', 'missing-doc',
     'method-pascalcase', 'local-var-casing', 'const-casing',
     'field-name-prefix', 'param-name-prefix', 'type-name-prefix',
     'nil-comparison', 'uppercase-compare', 'uppercase-compare-always-false', 'unused-local',
