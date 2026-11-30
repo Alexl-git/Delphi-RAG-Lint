@@ -171,7 +171,7 @@ routine's unit (the application when the unit is in no closure), `analysis` = th
 | Verdict | When |
 |---|---|
 | `not_affected` / `code_not_present` | with `--map`: the map does not link the routine's unit (or no unit of it is in the closure or linked) |
-| `in_triage` | the unit has no source in any index, the unit does not declare the routine, the routine is `published` (RTTI / form file), or the unit is in no closure and no `--map` proves it absent |
+| `in_triage` | the unit has no source in any index, the unit does not declare the routine, the routine is `published` (RTTI / form file), the routine is reachable by a dispatch no name shows (a virtual / override / dynamic / message method, a destructor -- reached through `Free` --, a class operator, an interface implementation, or its type implements an interface no index declares; 1.61 REVFIX), or the unit is in no closure and no `--map` proves it absent |
 | `in_triage` | something in the closure references the routine **by name**; the detail names the count and the first site |
 | `not_affected` / `code_not_reachable` | nothing in the closure references the routine by name, outside its own body |
 

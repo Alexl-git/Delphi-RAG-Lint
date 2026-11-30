@@ -94,7 +94,7 @@ $j = Doc $r
 Check 'V stdout parses as JSON' ($null -ne $j)
 if ($j) {
   SchemaOk $r 'V'
-  Check 'V one vulnerabilities entry per input row (10)' (@($j.vulnerabilities).Count -eq 10) "$(@($j.vulnerabilities).Count)"
+  Check 'V one vulnerabilities entry per input row (17)' (@($j.vulnerabilities).Count -eq 17) "$(@($j.vulnerabilities).Count)"
   Check 'V 0001 ParseUnsafe, called only from a unit OUTSIDE the closure: not_affected/code_not_reachable' ((State $j 'CVE-TEST-0001') -eq 'not_affected/code_not_reachable') (State $j 'CVE-TEST-0001')
   Check 'V 0001 affects the Acme component; source and description carried over' (((Affects $j 'CVE-TEST-0001') -eq $RefAcme) -and ((Vuln $j 'CVE-TEST-0001').source.name -eq 'TEST') -and ((Vuln $j 'CVE-TEST-0001').source.url -match 'CVE-TEST-0001$') -and ((Vuln $j 'CVE-TEST-0001').description -match 'outside the closure')) (Affects $j 'CVE-TEST-0001')
   Check 'V 0001 detail names the method and its blind spots' ("$((Vuln $j 'CVE-TEST-0001').analysis.detail)" -match 'no reference') "$((Vuln $j 'CVE-TEST-0001').analysis.detail)"
@@ -108,6 +108,14 @@ if ($j) {
   Check 'V 0008 a unit without source: in_triage, says no source' (((State $j 'CVE-TEST-0008') -eq 'in_triage/') -and ("$((Vuln $j 'CVE-TEST-0008').analysis.detail)" -match 'no source')) "$(State $j 'CVE-TEST-0008')"
   Check 'V 0009 a unit in no closure, no --map: in_triage (never code_not_present without a map), affects the application' (((State $j 'CVE-TEST-0009') -eq 'in_triage/') -and ((Affects $j 'CVE-TEST-0009') -eq $RefApp)) "$(State $j 'CVE-TEST-0009') $(Affects $j 'CVE-TEST-0009')"
   Check 'V 0010 a routine the unit does not declare: in_triage, says not declared' (((State $j 'CVE-TEST-0010') -eq 'in_triage/') -and ("$((Vuln $j 'CVE-TEST-0010').analysis.detail)" -match 'not declared')) "$(State $j 'CVE-TEST-0010')"
+  # REVFIX-161: a routine no NAME references but dispatch reaches must never read not_affected (a false security claim).
+  foreach ($d in @(@('CVE-TEST-0011', 'Render, virtual', 'dispatch'), @('CVE-TEST-0012', 'Paint, override', 'dispatch'),
+                   @('CVE-TEST-0013', 'Destroy, destructor (reached through Free)', 'destructor'),
+                   @('CVE-TEST-0015', 'TVec.Add, class operator', 'operator'), @('CVE-TEST-0016', 'Exec, implements IExec', 'interface'),
+                   @('CVE-TEST-0017', 'WMPing, message handler', 'dispatch'))) {
+    Check "V $($d[0]) $($d[1]), no name reference: in_triage, says $($d[2])" (((State $j $d[0]) -eq 'in_triage/') -and ("$((Vuln $j $d[0]).analysis.detail)" -match $d[2])) "$(State $j $d[0]) $((Vuln $j $d[0]).analysis.detail)"
+  }
+  Check 'V 0014 GetSize, a property accessor: in_triage through its property-spec reference' ((State $j 'CVE-TEST-0014') -eq 'in_triage/') "$(State $j 'CVE-TEST-0014') $((Vuln $j 'CVE-TEST-0014').analysis.detail)"
   $never = @($j.vulnerabilities | Where-Object { $_.analysis.state -notin @('not_affected', 'in_triage') })
   Check 'V no verdict other than not_affected / in_triage is ever written' ($never.Count -eq 0)
   $routine = @((Vuln $j 'CVE-TEST-0005').properties | Where-Object name -eq 'drag-lint:vex:routine' | ForEach-Object { $_.value })
