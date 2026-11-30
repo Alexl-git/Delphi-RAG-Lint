@@ -3557,6 +3557,15 @@ const
 /// Case-insensitive, like Delphi. Pure. Pinned by tests\callresolve\run_forin_enumerator_refs.ps1.</remarks>
 function IsForInImplicitSite(const ANameText, ALineText: string; ACol: Integer): Boolean;
 
+/// <summary>1.61 EXT.2 task B: do two recorded receiver texts name the same receiver?</summary>
+/// <param name="A">One refs.receiver_text.</param>
+/// <param name="B">The other.</param>
+/// <returns>True when they are equal ignoring case and NEITHER is REF_RECEIVER_TOO_LONG: two
+/// receivers too long to keep are two unknown texts, never a match.</returns>
+/// <remarks>'' equals '' (two bare names), as plain equality had it. Pure. Pinned by
+/// tests\ReceiverMatchTests.dpr (tests\autotest\run_receiver_match.ps1).</remarks>
+function SameKnownReceiver(const A, B: string): Boolean;
+
 /// <summary>The SQL predicate selecting call-site refs, for the queries that
 /// build their WHERE clause as text.</summary>
 /// <param name="ARefAlias">Table alias (or table name) the predicate should
@@ -4367,6 +4376,12 @@ begin
   { The name itself is there only as a whole word: `for X in CurrentList` is still implicit. }
   Result:= not SameText(Copy(ALineText, ACol, Length(ANameText)), ANameText)
            or ((After <= Length(ALineText)) and CharInSet(ALineText[After], ['A'..'Z', 'a'..'z', '0'..'9', '_']));
+end;
+
+function SameKnownReceiver(const A, B: string): Boolean;
+begin
+  { equal texts: one test for the sentinel covers both sides }
+  Result:= SameText(A, B) and (A <> REF_RECEIVER_TOO_LONG);
 end;
 
 function CallSiteRefKindSql(const ARefAlias: string): string;
