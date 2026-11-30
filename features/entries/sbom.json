@@ -97,7 +97,7 @@
   "verified": {
     "date": "2026-11-30",
     "by": "ENGINE",
-    "build": "1.60.0-alpha",
+    "build": "1.61.0-alpha",
     "surfaceHash": "b2ac941647ae0b5fa51380afe5790e2c0d32bac614fa2941a319932154508f33"
   }
 }

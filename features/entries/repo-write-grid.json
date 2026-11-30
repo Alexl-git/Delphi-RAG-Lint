@@ -5,8 +5,8 @@
   "owner": "ENGINE",
   "status": "shipped",
   "since": "1.60.0-alpha",
-  "summary": "Adds the columns a TcxGridDBTableView, TcxGridDBBandedTableView, TcxGridDBLayoutView or TDBGrid lacks for the fields and unbound entries of a repository table; add only, dry run by default",
-  "intro": "Read this when a grid of a form should show the fields of its table. `drag-lint repo write-grid --dfm <form.dfm> --to <view> --repo <file>` prints the columns it would add, in repository order after the existing ones; --apply or --select writes them with a backup of the DFM and the unit. An existing column is never changed and nothing is deleted. Unbound entries get their OnCustomDrawCell / OnGetDisplayText handlers; a TDBGrid gets Columns items. A banded view gets its bands and Position.BandIndex / ColIndex / RowIndex, a layout view its layout items and groups (a schema-7 repository; run repo migrate --apply); --json lists the columns' container, rowIndex, colIndex, layout and the containers the plan adds.",
+  "summary": "Adds the columns a cxGrid table / banded / layout view or TDBGrid lacks for the fields and unbound entries of a repository table; add only, dry run by default",
+  "intro": "Read this when a grid of a form should show the fields of its table. `drag-lint repo write-grid --dfm <form.dfm> --to <view> --repo <file>` prints the columns it would add, in repository order after the existing ones; --apply or --select writes them with a backup of the DFM and the unit. An existing column is never changed and nothing is deleted. Unbound entries get their draw / display-text handlers; a TDBGrid gets Columns items. A banded view gets bands and Position, a layout view its items and groups (schema 7: repo migrate --apply).",
   "wikiPage": "repo-write-grid",
   "surfaces": [
     {
@@ -71,7 +71,7 @@
   "verified": {
     "date": "2026-11-30",
     "by": "ENGINE",
-    "build": "1.60.0-alpha",
-    "surfaceHash": "5c8645e700261251b40bcb8b1c3dd984f520f9a3574fc6c125b3e4030e40fc86"
+    "build": "1.61.0-alpha",
+    "surfaceHash": "903d0c93be97843169bda31d3e130f6812fa60460af7cfd75a0946c3d0c1f0b7"
   }
 }

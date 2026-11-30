@@ -61,6 +61,7 @@ A symbol declared inside a routine (a local, a parameter, a local constant or ty
 | `unresolved-ancestor`, `no-library`, `ambiguous-type` | the receiver's chain cannot be walked to its end |
 | `helper-member`, `overload-set`, `invisible-member` | the first declarer is not certainly what the compiler picks |
 | `low-confidence`, `conflicting-binding` | the resolver's binding of the token is not certain |
+| `for-in-site` | a `for ... in` loop calls the renamed member implicitly (`GetEnumerator`, `MoveNext`, `Current`): the loop has no token to edit (1.61) |
 | `override-of-library`, `implements-unindexed`, `group-name-differs`, `group-uncertain` | the method group cannot be renamed whole |
 | `redeclared-property` | a descendant republishes the property |
 | `dfm-not-rewritten`, `dfm-name-unbound` | a form may name it and cannot be rewritten: binary, a published property, or a component name under an `inline`, in a list, in a form whose root class is not indexed |

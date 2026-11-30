@@ -6,7 +6,7 @@
   "status": "shipped",
   "since": "1.61.0-alpha",
   "summary": "Every routine that still names a FIB$ table or generator, classed SQL read / write, pipe load, name or message, from the project index",
-  "intro": "Read this when you move a project off the FIBPlus FIB$ registry tables (FIB$FIELDS_INFO, FIB$DATASETS_INFO, FIB$ENUMVALUES, ...) onto the field repository and need the list of places to switch. drag-lint repo fib-readers --db <project index> searches the index text for FIB$ in .pas, .dfm and .sql, gives each hit one class (write, read, pipe, name, message; comments as mention only with --all) and groups the hits per routine, with the FIB$ names and lines. Read-only; --json for tools, --output to write a file.",
+  "intro": "Read this when you move a project off the FIBPlus FIB$ registry tables (FIB$FIELDS_INFO, FIB$DATASETS_INFO, FIB$ENUMVALUES, ...) onto the field repository and need the list of places to switch. drag-lint repo fib-readers --db `<project index>` searches the index text for FIB$ in .pas, .dfm and .sql, gives each hit one class (write, read, pipe, name, message; comments as mention only with --all) and groups the hits per routine, with the FIB$ names and lines. Read-only; --json for tools, --output to write a file.",
   "wikiPage": "repo-fib-readers",
   "surfaces": [
     {
@@ -42,11 +42,17 @@
   "questions": [
     {
       "ask": "Which routines still read or write the FIB$ tables?",
-      "command": "drag-lint repo fib-readers --db <project index>"
+      "command": "drag-lint repo fib-readers --db `<project index>`"
     },
     {
       "ask": "What do I have to switch before the FIB$FIELDS_INFO table can go, as JSON for a script?",
       "command": "drag-lint repo fib-readers --project <project file> --json --output fib-readers.json"
     }
-  ]
+  ],
+  "verified": {
+    "date": "2026-11-30",
+    "by": "ENGINE",
+    "build": "1.61.0-alpha",
+    "surfaceHash": "5d35559b822dfbfbc459fd6f493c3fb2dc62c05f81d7b73836c65490148646e5"
+  }
 }

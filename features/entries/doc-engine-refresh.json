@@ -5,7 +5,7 @@
   "owner": "ENGINE",
   "status": "shipped",
   "since": "1.61.0-alpha",
-  "summary": "Lint rule (ON, info, fixable) split out of doc-drift: a managed facts block or marked <summary> that a fresh render would write differently; doc-drift now means only that human-written doc text disagrees with the code",
+  "summary": "Lint rule (ON, info, fixable) split from doc-drift: a facts block or marked `<summary>` drag-lint wrote is behind the index; doc-drift keeps human-written text",
   "intro": "Read this when lint reports doc-engine-refresh and you want to know what changed and how to clear it. Nothing a person wrote is wrong: the text drag-lint itself wrote (the drag-lint:auto facts block, a marked summary) is behind the index. One lint --fix, or document --apply, refreshes it.",
   "wikiPage": "doc-engine-refresh",
   "surfaces": [
@@ -44,5 +44,11 @@
       "ask": "lint --rule doc-drift --fix stopped refreshing my facts block since 1.61. What do I run now?",
       "command": "drag-lint lint <file.pas> --db <db> --rule doc-engine-refresh --fix --apply"
     }
-  ]
+  ],
+  "verified": {
+    "date": "2026-11-30",
+    "by": "ENGINE",
+    "build": "1.61.0-alpha",
+    "surfaceHash": "264f656dd921eeadab888aee0f3c8a1f6afaa2b24e65f996e18c3a3b1ac310e3"
+  }
 }

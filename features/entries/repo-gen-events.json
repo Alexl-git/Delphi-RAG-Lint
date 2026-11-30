@@ -67,5 +67,11 @@
       "ask": "How do I add the stored column event handlers to a banded grid view?",
       "command": "drag-lint repo gen-events --dfm <form.dfm> --to <banded view> --repo <file> --apply"
     }
-  ]
+  ],
+  "verified": {
+    "date": "2026-11-30",
+    "by": "ENGINE",
+    "build": "1.61.0-alpha",
+    "surfaceHash": "364fef0a840364dd7582264dc0bcc56d31014ae162c1d9e010f2373ccb8da040"
+  }
 }
