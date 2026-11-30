@@ -1703,6 +1703,16 @@ begin
   Inc(FLibBound);
 end;
 
+{ 1.61 EXT item 11: an implied for-in member (GetEnumerator / MoveNext / Current) the resolver
+  did not bind to project code -- the compiler's own enumeration of an array / string / set
+  (EXTERNAL_KIND_INTRINSIC) or a library enumerator. It scores nothing, exactly as before the
+  parser emitted these refs (1.59 had no row for them); a project-bound one is followed. }
+function UnfollowedForInSite(const ARef: TReference; const ALines: TArray<string>): Boolean;
+begin
+  Result:= InRange(ARef.StartLine, 1, Length(ALines))
+           and IsForInImplicitSite(ARef.NameText, ALines[ARef.StartLine - 1], ARef.StartCol);
+end;
+
 procedure TPurityRun.CallRef(AIndex: Integer; const ARef: TReference; const ALines: TArray<string>;
   var ASum: TEffectSummary; var AChanged: Boolean; AUses: TList<TCalleeUse>);
 var
@@ -1718,7 +1728,7 @@ begin
     BoundCall(AIndex, ARef, E.TargetSymbolId, ALines, ASum, AChanged, AUses);
     Exit;
   end;
-  if IsPurityAxiom(ARef.NameText) then Exit;
+  if IsPurityAxiom(ARef.NameText) or UnfollowedForInSite(ARef, ALines) then Exit;
   if BuiltinSummary(ARef.NameText, B) then
   begin
     U:= Default(TCalleeUse);
@@ -1792,6 +1802,7 @@ begin
       ASum.AddFlag(efUnknown, 'reads procedural member ' + ARef.ReceiverText + '.' + ARef.NameText + ' (implicit call, target not followed)', AChanged);
     Exit;
   end;
+  if UnfollowedForInSite(ARef, ALines) then Exit;
   ASum.AddFlag(efUnknown, 'accesses ' + ARef.ReceiverText + '.' + ARef.NameText + ' (unbound member)', AChanged);
 end;
 

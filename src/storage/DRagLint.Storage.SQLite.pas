@@ -14546,7 +14546,10 @@ begin
         in Migrate (the probe at ~line 499 already knows about it) and only then
         switch the collation, so the membership stays index-served. }
       '  AND r.name_text IN (SELECT name FROM symbols WHERE kind IN (''procedure'',''function'',''method'',''constructor'',''destructor'')) ' +
-      '  AND (ce.ref_id IS NULL OR ce.confidence = ''ambiguous'') ';
+      '  AND (ce.ref_id IS NULL OR ce.confidence = ''ambiguous'') ' +
+      { 1.61 EXT item 11: a compiler intrinsic (an implied for-in member over an array / string /
+        set, `TBytes.Create`) has no routine to verify against -- it is bound, not uncovered. }
+      '  AND (r.external_kind IS NULL OR r.external_kind <> ' + QuotedStr(EXTERNAL_KIND_INTRINSIC) + ') ';
     if AQName <> '' then SqlTxt:= SqlTxt + '  AND s.qualified_name = :qn ';
     if AFilePath <> '' then SqlTxt:= SqlTxt + '  AND f.path LIKE :fp ';
     SqlTxt:= SqlTxt + 'ORDER BY f.path, r.start_line';

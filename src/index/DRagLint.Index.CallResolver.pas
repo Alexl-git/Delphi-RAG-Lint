@@ -645,6 +645,9 @@ type
     // 151 PF: DRAGLINT_PROFILE_CALLS, read once in Create. Ticks count the outermost
     // entry of a slot only (recursion is not double-counted); hits count every entry.
     FProfileOn   : Boolean;
+    { 1.61 EXT item 11: DRAGLINT_FORIN_INTRINSIC_OFF=1, read once in Create -- the positive-control
+      seam of run_forin_enumerator_refs.ps1: the for-in members of an array / string / set stay unbound. }
+    FForInIntrinsicOff: Boolean;
     FProfTicks: array[TCallProfSlot] of Int64;
     FProfHits : array[TCallProfSlot] of Int64;
     FProfDepth: array[TCallProfSlot] of Integer;
@@ -1929,6 +1932,27 @@ type
     /// </remarks>
     function LookupLibraryTypeHelper(const ACallRef: TReference; const ATypeText: string;
       AArgCount: Integer; AArgsKnown: Boolean; out AConfidence: string): Int64;
+    /// <summary>1.61 EXT item 11: the synthetic built-in target of one implied for-in member
+    /// (GetEnumerator / MoveNext / Current, IsForInImplicitSite) whose iterable is an array, a
+    /// string or a set -- the compiler enumerates those itself.</summary>
+    /// <param name="ARef">The ref; only an implicit for-in site answers.</param>
+    /// <param name="ARcv">Its receiver: the iterable, or the iterable + FORIN_ENUMERATOR_SUFFIX.</param>
+    /// <param name="ARcvType">What TypeReceiver reached for ARcv (its Text is the iterable's type).</param>
+    /// <returns>INTRINSIC_FORIN_GET_ENUMERATOR / _MOVE_NEXT / _CURRENT, or '' -- a class, record or
+    /// interface iterable, an untyped one, REF_RECEIVER_TOO_LONG, or DRAGLINT_FORIN_INTRINSIC_OFF=1.</returns>
+    /// <remarks>Called only after every project rung declined, so a project GetEnumerator (a record
+    /// helper for string, say) still wins. The declared type comes from the local / parameter the
+    /// iterable names, else from ARcvType.Text; a project type alias is followed (ForInIntrinsicText),
+    /// a library one is asked of the oracle (IsForInIntrinsicType).</remarks>
+    function ForInIntrinsicTarget(const ARef: TReference; const ARcv: string; const ARcvType: TRcvTypeText): string;
+    /// <summary>1.61 EXT item 11: is ATypeText (a declared type as written) one the compiler
+    /// enumerates itself -- `array ...`, `set of ...`, `TArray&lt;T&gt;`, a string type -- following
+    /// project type aliases up to four hops, then library ones through the oracle?</summary>
+    /// <param name="ATypeText">The declared type text.</param>
+    /// <param name="AFileId">The file whose scope names the type.</param>
+    /// <param name="ADepth">Alias hops so far; callers pass 0.</param>
+    /// <returns>True for an intrinsic iterable; False for a class / record / interface or unknown.</returns>
+    function ForInIntrinsicText(const ATypeText: string; AFileId: Int64; ADepth: Integer): Boolean;
     /// <summary>Item 4: the name of the FIRST ancestor of ATypeId (transitive,
     /// breadth-first) this index could not resolve -- a class-position (ordinal
     /// 0) edge before any other.</summary>
@@ -5364,6 +5388,7 @@ constructor TCallResolver.Create(const AStore: ISymbolStore;
 begin
   inherited Create;
   FProfileOn:= GetEnvironmentVariable('DRAGLINT_PROFILE_CALLS') <> ''; { 151 PF }
+  FForInIntrinsicOff:= GetEnvironmentVariable('DRAGLINT_FORIN_INTRINSIC_OFF') = '1'; { 1.61 EXT item 11 }
   FStore      := AStore;
   FExtraStores:= AExtraStores;
   FNameToCands:= TObjectDictionary<string, TList<TSymbol>>.Create([doOwnsValues]);
@@ -12754,6 +12779,14 @@ begin
   // argument list reads RIGHT and legitimately spans lines, so this is given the
   // whole file rather than the single line.
   ArgCount:= CountCallArgs(Lines, ACallRef.StartLine, ACallRef.StartCol, ArgsKnown);
+  { 1.61 EXT item 11: an implied for-in member is spanned on the ITERABLE, so the text after the
+    span is the iterable's own arguments (`for X in Make(1) do`); the compiler's call takes none. }
+  if (Lines <> nil) and (ACallRef.StartLine >= 1) and (ACallRef.StartLine <= Lines.Count)
+     and IsForInImplicitSite(ACallRef.NameText, Lines[ACallRef.StartLine - 1], ACallRef.StartCol) then
+  begin
+    ArgCount := 0;
+    ArgsKnown:= True;
+  end;
   FSiteRef     := ACallRef;
   FSiteLines   := Lines;
   FSiteArgCount:= if ArgsKnown then ArgCount else -1;
@@ -12971,6 +13004,18 @@ begin
   // receiver typed by name too, and called with no store open as well -- the
   // oracle then counts the site as no-store at once, which is the number the
   // `receivers:` line exists to print.
+  { 5a. 1.61 EXT item 11: an implied for-in member over an array / string / set is the
+    compiler's own enumeration -- a built-in, never an unresolved call. After every project
+    rung (a local answer always wins), before the library, which declares nothing for it. }
+  if Result.TargetSymbolId = 0 then
+  begin
+    Result.ExternalTarget:= ForInIntrinsicTarget(ACallRef, Rcv, RcvType);
+    if Result.ExternalTarget <> '' then
+    begin
+      Result.ExternalKind:= EXTERNAL_KIND_INTRINSIC;
+      Exit;
+    end;
+  end;
   if Result.TargetSymbolId = 0 then
   begin
     FOracle.OwnUses:= FileOwnUses(ACallRef.FileId); // 149 RB2 item 3: a library tie is re-decided on the file's own uses
@@ -13326,6 +13371,56 @@ begin
   finally
     ProfEnd(cpsBindExternally, PfMark);
   end;
+end;
+
+function TCallResolver.ForInIntrinsicText(const ATypeText: string; AFileId: Int64; ADepth: Integer): Boolean;
+const
+  MAX_FORIN_ALIAS_HOPS = 4;
+  STRING_TYPES: array[0..7] of string = ('string', 'ansistring', 'widestring', 'unicodestring',
+    'shortstring', 'rawbytestring', 'utf8string', 'tarray');
+  INTRINSIC_PREFIXES: array[0..4] of string = ('array', 'set of', 'string[', 'tarray<', 'system.tarray<');
+begin
+  var T: string:= LowerCase(Trim(ATypeText));
+  if T.StartsWith('packed ') then T:= Trim(Copy(T, Length('packed ') + 1, MaxInt));
+  if (T = '') or (ADepth > MAX_FORIN_ALIAS_HOPS) then Exit(False);
+  for var P: string in INTRINSIC_PREFIXES do
+    if T.StartsWith(P) then Exit(True);
+  for var S: string in STRING_TYPES do
+    if (T = S) or (T = 'system.' + S) then Exit(True);
+  var Id: Int64:= ResolveTypeNameToSymbol(Trim(ATypeText), AFileId);
+  if Id > 0 then
+  begin
+    var Sym: TSymbol:= SymbolById(Id);
+    Exit((Sym.Kind = skTypeAlias) and ForInIntrinsicText(Sym.Signature, Sym.FileId, ADepth + 1));
+  end;
+  Result:= FOracle.IsForInIntrinsicType(Trim(ATypeText), FileUsesUnits(AFileId));
+end;
+
+function TCallResolver.ForInIntrinsicTarget(const ARef: TReference; const ARcv: string;
+  const ARcvType: TRcvTypeText): string;
+begin
+  Result:= '';
+  if FForInIntrinsicOff or (ARcv = '') or (ARcv = REF_RECEIVER_TOO_LONG) then Exit;
+  var Lines: TStringList:= LinesOf(ARef.FileId);
+  if (Lines = nil) or (ARef.StartLine < 1) or (ARef.StartLine > Lines.Count)
+     or not IsForInImplicitSite(ARef.NameText, Lines[ARef.StartLine - 1], ARef.StartCol) then Exit;
+  var Iterable: string:= ARcv;
+  if not SameText(ARef.NameText, FORIN_GET_ENUMERATOR) then
+  begin
+    if not ARcv.EndsWith(FORIN_ENUMERATOR_SUFFIX) then Exit;
+    Iterable:= Copy(ARcv, 1, Length(ARcv) - Length(FORIN_ENUMERATOR_SUFFIX));
+  end;
+  var TypeText: string:= ARcvType.Text;
+  if IsValidIdent(Iterable) then
+  begin
+    var Declared: Boolean;
+    var Local: TSymbol:= LocalInScopeAt(ARef, Iterable, Declared);
+    if Local.Id > 0 then TypeText:= Local.Signature;
+  end;
+  if not ForInIntrinsicText(TypeText, ARef.FileId, 0) then Exit;
+  if SameText(ARef.NameText, FORIN_GET_ENUMERATOR) then Result:= INTRINSIC_FORIN_GET_ENUMERATOR
+  else if SameText(ARef.NameText, FORIN_MOVE_NEXT) then Result:= INTRINSIC_FORIN_MOVE_NEXT
+  else Result:= INTRINSIC_FORIN_CURRENT;
 end;
 
 function TCallResolver.LibraryScopeType(AEnclosingSymbolId: Int64): string;

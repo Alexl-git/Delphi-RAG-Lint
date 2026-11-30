@@ -3527,6 +3527,36 @@ const
   /// 'intrinsic'): no user routine is called.</summary>
   CALLER_MODE_BUILT_IN = 'built-in';
 
+  /// <summary>1.61 EXT item 11: the member a `for X in L do` calls first, on the iterable L.
+  /// The parser emits it as a REF_KIND_CALL spanned on L (see IsForInImplicitSite).</summary>
+  FORIN_GET_ENUMERATOR = 'GetEnumerator';
+  /// <summary>See FORIN_GET_ENUMERATOR: the REF_KIND_CALL on the enumerator each pass.</summary>
+  FORIN_MOVE_NEXT      = 'MoveNext';
+  /// <summary>See FORIN_GET_ENUMERATOR: the 'member-access' on the enumerator each pass.</summary>
+  FORIN_CURRENT        = 'Current';
+  /// <summary>The receiver_text of the MoveNext / Current refs of a for-in is the iterable's
+  /// text followed by this: the enumerator GetEnumerator returned.</summary>
+  FORIN_ENUMERATOR_SUFFIX = '.GetEnumerator()';
+  /// <summary>Synthetic built-in targets of the three for-in members when the iterable is an
+  /// array, a string or a set: the compiler enumerates those itself and no index declares a
+  /// GetEnumerator for them. Bound with EXTERNAL_KIND_INTRINSIC, like INTRINSIC_DYNARRAY_CREATE.</summary>
+  INTRINSIC_FORIN_GET_ENUMERATOR = 'System.@intrinsic.ForIn.GetEnumerator';
+  /// <summary>See INTRINSIC_FORIN_GET_ENUMERATOR.</summary>
+  INTRINSIC_FORIN_MOVE_NEXT      = 'System.@intrinsic.ForIn.MoveNext';
+  /// <summary>See INTRINSIC_FORIN_GET_ENUMERATOR.</summary>
+  INTRINSIC_FORIN_CURRENT        = 'System.@intrinsic.ForIn.Current';
+
+/// <summary>1.61 EXT item 11: is this ref one of the three implicit for-in member uses the
+/// parser emits on a `for X in L do` (GetEnumerator / MoveNext / Current)?</summary>
+/// <param name="ANameText">refs.name_text.</param>
+/// <param name="ALineText">The decoded source line the ref starts on.</param>
+/// <param name="ACol">refs.start_col, a 1-based character column of ALineText.</param>
+/// <returns>True when ANameText is one of the three FORIN_* names and the text at ACol does
+/// NOT begin with it as a whole word -- the span holds the iterable, which is the for-in marker.</returns>
+/// <remarks>An explicit `L.GetEnumerator` is spanned on its own name and answers False.
+/// Case-insensitive, like Delphi. Pure. Pinned by tests\callresolve\run_forin_enumerator_refs.ps1.</remarks>
+function IsForInImplicitSite(const ANameText, ALineText: string; ACol: Integer): Boolean;
+
 /// <summary>The SQL predicate selecting call-site refs, for the queries that
 /// build their WHERE clause as text.</summary>
 /// <param name="ARefAlias">Table alias (or table name) the predicate should
@@ -4325,6 +4355,18 @@ function DocRegionFitsDecl(AEndLine, ADeclLine, AAllowGap: Integer;
 begin
   Result:= DocRegionInGapWindow(AEndLine, ADeclLine, AAllowGap)
            and NoDeclarationInGap(AEndLine, ADeclLine, ASymStartLines);
+end;
+
+function IsForInImplicitSite(const ANameText, ALineText: string; ACol: Integer): Boolean;
+begin
+  Result:= (SameText(ANameText, FORIN_GET_ENUMERATOR) or SameText(ANameText, FORIN_MOVE_NEXT)
+            or SameText(ANameText, FORIN_CURRENT))
+           and (ACol >= 1);
+  if not Result then Exit;
+  var After: Integer:= ACol + Length(ANameText);
+  { The name itself is there only as a whole word: `for X in CurrentList` is still implicit. }
+  Result:= not SameText(Copy(ALineText, ACol, Length(ANameText)), ANameText)
+           or ((After <= Length(ALineText)) and CharInSet(ALineText[After], ['A'..'Z', 'a'..'z', '0'..'9', '_']));
 end;
 
 function CallSiteRefKindSql(const ARefAlias: string): string;

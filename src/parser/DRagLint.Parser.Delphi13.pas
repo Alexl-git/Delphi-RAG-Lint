@@ -1478,6 +1478,32 @@ end; // procedure
   this never sees, so broadening by node type cannot turn a declaration into a
   usage. Nested expressions need no entry here -- each level is its own node and
   Walk recurses into all of them. }
+{ 1.61 EXT item 11 (option B): `for X in L do` makes the compiler call
+  L.GetEnumerator, then MoveNext and Current on what it returned -- three member
+  uses no source text names, so before this an enumerator class's MoveNext /
+  GetCurrent and a collection's GetEnumerator read as never used (find-deadcode,
+  unused-public-symbol) and find-callers listed no for-in site. Emitted here,
+  beside the iterable's read:
+      call          GetEnumerator  receiver = the iterable text
+      call          MoveNext       receiver = <iterable>FORIN_ENUMERATOR_SUFFIX
+      member-access Current        receiver = <iterable>FORIN_ENUMERATOR_SUFFIX
+  all three spanned on the ITERABLE. The for-in marker is that span: it holds the
+  iterable, never the member's name (IsForInImplicitSite), so rename refuses such a
+  site instead of editing the iterable. Nothing when the iterable is missing, is or
+  holds an ERROR node; past RECEIVER_TEXT_MAX both receivers are REF_RECEIVER_TOO_LONG.
+  Pinned by tests\callresolve\run_forin_enumerator_refs.ps1. }
+procedure EmitForInEnumeratorRefs(const AForEach: TTSNode; const AState: TWalkState);
+begin
+  var Iter:= AForEach.ChildByField('iterable');
+  if Iter.IsNull or Iter.IsError or Iter.HasError then Exit;
+  var Raw: string:= NormaliseReceiverText(NodeText(Iter, AState.Source));
+  if Raw = '' then Exit;
+  var Enum: string:= CappedReceiverText(Raw + FORIN_ENUMERATOR_SUFFIX);
+  AState.EmitRef(REF_KIND_CALL, FORIN_GET_ENUMERATOR, Iter, CappedReceiverText(Raw));
+  AState.EmitRef(REF_KIND_CALL, FORIN_MOVE_NEXT, Iter, Enum);
+  AState.EmitRef('member-access', FORIN_CURRENT, Iter, Enum);
+end;
+
 procedure EmitExpressionIdentReads(const ANode: TTSNode; const AState: TWalkState);
 
   procedure ReadField(const AField: string);
@@ -1570,6 +1596,7 @@ begin
       assignment. for var X in is a varAssignDef: a declaration, no row. }
     Op:= ANode.ChildByField('iterator');
     if (not Op.IsNull) and (Op.NodeType = 'identifier') then AState.EmitRef('write', NodeText(Op, AState.Source), Op);
+    EmitForInEnumeratorRefs(ANode, AState);
   end
   else if NT = 'raise'   then ReadField('exception')
   else if NT = 'for'     then ReadField('end')             // the bound; `start` is an assignment

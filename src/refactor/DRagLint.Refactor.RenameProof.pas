@@ -61,6 +61,9 @@ const
   /// <summary>A string literal in the code is the component's name (`FindComponent('Name')`, `'Form.Name'`): the
   /// streaming and the RTTI find a component by that text at run time, and a string is no compile error.</summary>
   CRefuseNameInString = 'name-in-string';
+  /// <summary>1.61 EXT item 11: a `for X in L do` binds to the target implicitly (GetEnumerator / MoveNext /
+  /// Current): the compiler looks the member up by that name, no source text names it, so the loop stops compiling.</summary>
+  CRefuseForInSite = 'for-in-site';
   /// <summary>The new name is already a member in the class family, or a unit-level symbol.</summary>
   CRefuseNewNameCollides = 'new-name-collides';
   /// <summary>The new name is declared in the library the renamed symbol would hide or meet.</summary>
@@ -452,6 +455,7 @@ type
     procedure BuildGroup;
     procedure BuildFamily;
     procedure CheckNewNameDeclarations;
+    procedure CheckForInSites;
     procedure AddDeclTokens(const pSyms: TArray<TSymRow>; pFileId: Int64; pLines: TStringList; pMap: TDeclMap);
     procedure TakeVerdict(const pTok: TTok; pVerdict: TChainVerdict; const pKind, pWhy: string);
     procedure ClassifyNoRef(const pTok: TTok);
@@ -1471,6 +1475,39 @@ begin
   end;
 end;
 
+{ 1.61 EXT item 11: every ref of the old name bound to the group whose span holds a for-in
+  iterable, not the name (IsForInImplicitSite), is a refusal -- no token there to rewrite. }
+procedure TProver.CheckForInSites;
+begin
+  var Files:= TObjectDictionary<Int64, TStringList>.Create([doOwnsValues]);
+  try
+    for var Rows in FOldRefs.Values do
+      for var Row in Rows do
+      begin
+        if (Row.SymbolId = 0) or not FGroup.ContainsKey(Row.SymbolId) then Continue;
+        var Lines: TStringList;
+        if not Files.TryGetValue(Row.FileId, Lines) then
+        begin
+          Lines:= TStringList.Create;
+          Files.Add(Row.FileId, Lines);
+          var Path:= FStore.GetFilePath(Row.FileId);
+          if TFile.Exists(Path) then
+          begin
+            var Text: string;
+            TTextFileFormat.ReadFile(Path, Text);
+            Lines.Text:= Text;
+          end;
+        end;
+        if (Row.Line < 1) or (Row.Line > Lines.Count) then Continue;
+        if IsForInImplicitSite(FOld, Lines[Row.Line - 1], Row.Col) then
+          Refuse(CRefuseForInSite, FStore.GetFilePath(Row.FileId), Row.Line, Row.Col,
+            Format('a for-in loop calls %s here implicitly: the compiler looks it up by that name, so the loop would stop compiling', [FOld]));
+      end;
+  finally
+    Files.Free;
+  end;
+end;
+
 procedure TProver.CheckNewNameDeclarations;
 begin
   { A local hides what the new name means elsewhere; only its own routine can tell, and ClassifyNewToken asks that. }
@@ -2447,6 +2484,7 @@ begin
   FOldRefs:= LoadRefs(FOld);
   FNewRefs:= LoadRefs(FNew);
   CheckNewNameDeclarations;
+  CheckForInSites;
   var Q:= TFDQuery.Create(nil);
   try
     Q.Connection:= FConn;
