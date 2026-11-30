@@ -28,6 +28,8 @@ Release/
 *.tds
 *.rsm
 !third_party/**/*.dll
+# staged copy of third_party/webview2/x64/WebView2Loader.dll beside the engine (build_draglint_win64.bat); the checked-in one is the source
+third_party/dll-win*/WebView2Loader.dll
 
 # IDE
 .vs/
