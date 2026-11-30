@@ -124,6 +124,23 @@ $v = RefAt $p2 'MCall' 'call'
 Check "PC2 short chain receiver_text is S.Replace('a','b')" ($v.rcv -ceq "S.Replace('a','b')") "rcv=$($v.rcv)"
 Check 'PC2 short chain head check' ($chain12.StartsWith($chainHead))
 
+# R7 (REVFIX-161, REV-161 EmitForInEnumeratorRefs): ONE cap for the three implied for-in refs. An iterable of 4090
+# chars fits the 4096 cap, but <iterable>.GetEnumerator() does not: GetEnumerator kept the real text while MoveNext /
+# Current read '(?)', so the three refs of one site disagreed on the receiver. Now all three are the sentinel.
+$db7 = Join-Path $scratch 'forin7.sqlite'
+$dir7 = Join-Path $scratch 'forin7'
+New-Item -ItemType Directory -Path $dir7 | Out-Null
+$iter7 = "F('" + ('a' * 4085) + "')"
+[System.IO.File]::WriteAllText((Join-Path $dir7 'uFi7.pas'), ("unit uFi7;`r`ninterface`r`nfunction F(const pS: string): TArray<string>;`r`n" +
+  "procedure Run;`r`nimplementation`r`nfunction F(const pS: string): TArray<string>;`r`nbegin`r`n  Result := [pS];`r`nend;`r`n" +
+  "procedure Run;`r`nvar`r`n  S: string;`r`nbegin`r`n  for S in $iter7 do`r`n    ;`r`nend;`r`nend.`r`n"), [System.Text.Encoding]::ASCII)
+Push-Location C:\TEMP
+try { & { $ErrorActionPreference = 'Continue'; & $exePath index $dir7 --db $db7 *> $null } } finally { Pop-Location }
+$db = $db7
+$v7 = Sql ("SELECT r.name_text AS n, ifnull(r.receiver_text, '') AS rcv FROM refs r WHERE r.name_text IN ('GetEnumerator', 'MoveNext', 'Current') ORDER BY r.name_text")
+Check 'R7 the iterable fits the cap, <iterable>.GetEnumerator() does not' (($iter7.Length -le 4096) -and (($iter7 + '.GetEnumerator()').Length -gt 4096)) "len=$($iter7.Length)"
+Check 'R7 three implied for-in refs found' ($v7.Count -eq 3) "n=$($v7.Count)"
+Check 'R7 one cap: GetEnumerator, MoveNext and Current all carry the (?) sentinel' (@($v7 | Where-Object { $_.rcv -cne '(?)' }).Count -eq 0) (($v7 | ForEach-Object { "$($_.n)=$($_.rcv.Length)" }) -join ' ')
 if ($script:fail) { Write-Host 'FAIL'; exit 1 } else { Write-Host 'PASS'; exit 0 }
 } finally {
   if (Test-Path -LiteralPath $scratch) { try { [System.IO.Directory]::Delete($scratch, $true) } catch {} }
