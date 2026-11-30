@@ -241,7 +241,8 @@ procedure TViewHostForm.WMCopyData(var pMsg: TWMCopyData);
 var
   Json: string;
 begin
-  { only the parent may drive the host (REV-160: any process could send it navigate / post / close) }
+  { only a message naming the parent as sender drives the host (REV-160: any process could send it navigate / post /
+    close). The sender handle is the wParam the sender wrote: a filter against stray senders, not authentication. }
   if not BridgeSenderAllowed(HWND(pMsg.From), FParent, FArgs.ParentPid) or
     not ReadBridgeJson(pMsg.CopyDataStruct, Json) then
   begin
