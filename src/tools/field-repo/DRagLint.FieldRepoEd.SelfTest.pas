@@ -164,8 +164,32 @@ begin
   Check('reload keeps the saved value', pForm.Tabs[0].Query.FieldByName(Col).AsString = EDITED_VALUE, '');
 end;
 
-function RunEditorSelfTest: Integer;
+{ REVFIX-161: a current-schema repository opens with no tab for a table the repo verbs own (DL_GRID_COLUMNS,
+  DL_GRID_CONTAINERS: read-grid / write-grid placement rows) -- a hand edit there breaks the placement keys. }
+procedure CheckVerbOwnedTablesHidden(const pDir: string);
 var
+  Form: TRepoEditorForm;
+  RepoFile: string;
+  I: Integer;
+  Hidden: Boolean;
+begin
+  RepoFile := TPath.Combine(pDir, 'current.dlrepo');
+  CreateRepository(RepoFile);
+  Form := TRepoEditorForm.CreateEditor(nil);
+  try
+    Form.OpenRepo(RepoFile);
+    Hidden := True;
+    for I := 0 to Form.TabCount - 1 do
+      if MatchText(Form.Tabs[I].Table.Name, [REPO_TABLE_GRID_COLUMNS, REPO_TABLE_GRID_CONTAINERS]) then
+        Hidden := False;
+    Check('schema ' + IntToStr(REPO_SCHEMA_VERSION) + ': no tab for DL_GRID_COLUMNS / DL_GRID_CONTAINERS', Hidden,
+      'tabs=' + IntToStr(Form.TabCount));
+  finally
+    Form.Free;
+  end;
+end;
+
+function RunEditorSelfTest: Integer;var
   Dir, RepoFile, BackupFile: string;
   Form: TRepoEditorForm;
 begin
@@ -188,6 +212,7 @@ begin
     finally
       Form.Free;
     end;
+    CheckVerbOwnedTablesHidden(Dir);
   except
     on E: Exception do
       Check('no exception', False, E.ClassName + ': ' + E.Message);
