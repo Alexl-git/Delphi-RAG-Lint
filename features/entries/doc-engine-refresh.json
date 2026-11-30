@@ -39,6 +39,10 @@
     {
       "ask": "How do I clear every doc-engine-refresh finding in one go?",
       "command": "drag-lint lint-all --db <db> --fix --apply --fix-rule doc-engine-refresh"
+    },
+    {
+      "ask": "lint --rule doc-drift --fix stopped refreshing my facts block since 1.61. What do I run now?",
+      "command": "drag-lint lint <file.pas> --db <db> --rule doc-engine-refresh --fix --apply"
     }
   ]
 }

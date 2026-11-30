@@ -39,6 +39,12 @@ another project's index) is reported with
 `-- names facts in unit(s) this index does not hold; not auto-fixed`; the fix
 leaves it alone so it does not delete true facts.
 
+**Changed in 1.61:** `lint <file> --rule doc-drift --fix --apply` no longer
+refreshes a stale facts block, because that finding is now
+`doc-engine-refresh`. `--rule` takes one id, so a script that used
+`--rule doc-drift --fix` to refresh facts blocks now passes
+`--rule doc-engine-refresh`.
+
 ## What is not reported
 
 - A file name that differs only in letter case: `(uCaller.pas)` vs
