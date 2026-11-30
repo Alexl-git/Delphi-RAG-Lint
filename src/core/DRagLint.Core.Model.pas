@@ -4416,11 +4416,11 @@ begin
   Result:= IsForInImplicitSite(ANameText, ALineText, ACol);
   { The text at ACol is not the name: the text-only answer already holds. Otherwise the span
     begins with the name itself -- an explicit use, or an iterable named like the member. }
-  if Result or (ACol < 1) or (ACol > Length(ALineText))
-     or not (SameText(ANameText, FORIN_GET_ENUMERATOR) or SameText(ANameText, FORIN_MOVE_NEXT)
-             or SameText(ANameText, FORIN_CURRENT)) then Exit;
+  if Result or (ACol < 1) or (ACol > Length(ALineText)) then Exit;
+  var IsGet: Boolean:= SameText(ANameText, FORIN_GET_ENUMERATOR);
+  if not (IsGet or SameText(ANameText, FORIN_MOVE_NEXT) or SameText(ANameText, FORIN_CURRENT)) then Exit;
   var Iterable: string:= AReceiverText;
-  if not SameText(ANameText, FORIN_GET_ENUMERATOR) then
+  if not IsGet then
   begin
     if not Iterable.EndsWith(FORIN_ENUMERATOR_SUFFIX, True) then Exit;
     Iterable:= Copy(Iterable, 1, Length(Iterable) - Length(FORIN_ENUMERATOR_SUFFIX));
