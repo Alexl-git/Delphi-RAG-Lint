@@ -56,6 +56,14 @@ type
     /// OnCustomDrawCell handler a new cxGrid column gets; '' = no handler.</summary>
     DisplayTextBody: string;
     DrawCellBody: string;
+    /// <summary>CONTAINER_NAME, ROW_INDEX, COL_INDEX and LAYOUT the repository holds for this row in the target view
+    /// (schema 7; 1.61): the band (Band&lt;n&gt;) of a banded column or the layout group of a layout view item, its
+    /// Position.RowIndex / Position.ColIndex, and the other placement lines. '' / 0 = none. Used only for a banded or
+    /// layout view; a table view or TDBGrid ignores them.</summary>
+    ContainerName: string;
+    RowIndex: Integer;
+    ColIndex: Integer;
+    Layout: string;
     /// <summary>True for an unbound entry.</summary>
     /// <returns>UnboundKind &lt;&gt; fukNone.</returns>
     function IsUnbound: Boolean;
@@ -69,6 +77,26 @@ type
     TableName: string;
     /// <summary>The rows offered, in repository order (LoadGridWriteRows).</summary>
     Rows: TArray<TGridWriteRow>;
+    /// <summary>The bands and layout groups of the view the repository holds (LoadGridWriteContainers); a band or group
+    /// the form lacks and a new column needs is made from its row. Only a banded or layout view reads them.</summary>
+    Containers: TArray<TFrGridContainer>;
+  end;
+
+  /// <summary>One object block a new layout view item needs: its TcxGridLayoutItem, or a TdxLayoutGroup it sits in.</summary>
+  TGridWriteBlock = record
+    /// <summary>Component name and class of the new object.</summary>
+    Name: string;
+    ObjClass: string;
+    /// <summary>The lines of the `object` block relative to its `object` line.</summary>
+    Lines: TArray<string>;
+  end;
+
+  /// <summary>One Bands item a new banded column needs.</summary>
+  TGridWriteBand = record
+    /// <summary>Its index in Bands (Band&lt;Index&gt;).</summary>
+    Index: Integer;
+    /// <summary>The lines of the `item`, relative to the `item` line.</summary>
+    Lines: TArray<string>;
   end;
 
   /// <summary>One handler a new column gets.</summary>
@@ -92,6 +120,19 @@ type
     Lines: TArray<string>;
     /// <summary>The handlers of the new column (cxGrid unbound entries only).</summary>
     Handlers: TArray<TGridWriteHandler>;
+    /// <summary>The class of the new column (TcxGridDBColumn, TcxGridDBBandedColumn or TcxGridDBLayoutViewItem).</summary>
+    ObjClass: string;
+    /// <summary>Banded view: the Bands items the column needs and the view lacks, from the band of the repository up to
+    /// the band the column sits in; ApplyGridWrite adds every index once, in order.</summary>
+    Bands: TArray<TGridWriteBand>;
+    /// <summary>Layout view: the TdxLayoutGroup blocks the column's group chain lacks (root first), shared with the other
+    /// columns: ApplyGridWrite writes a name once.</summary>
+    Groups: TArray<TGridWriteBlock>;
+    /// <summary>Layout view: the TcxGridLayoutItem the column's LayoutItem names (none when the repository holds no
+    /// placement for the column).</summary>
+    Boxes: TArray<TGridWriteBlock>;
+    /// <summary>The bands and groups of Bands / Groups as repository rows (what the plan adds to DL_GRID_CONTAINERS terms).</summary>
+    Containers: TArray<TFrGridContainer>;
   end;
 
   /// <summary>The plan of one write.</summary>
@@ -121,6 +162,9 @@ type
     Remarks: TArray<string>;
     /// <summary>One step per change that is not blocked, in id order.</summary>
     Steps: TArray<TGridWriteStep>;
+    /// <summary>The bands and groups the plan adds to the view (each once, banded: by index, layout: root group first),
+    /// as the repository holds them; empty for a table view or TDBGrid.</summary>
+    Containers: TArray<TFrGridContainer>;
     /// <summary>16 hex digits naming the form bytes, the request and the changes; a --select file names it.</summary>
     PlanId: string;
   end;
@@ -146,9 +190,25 @@ function GridWriteTableOf(const pForm: TGridCopyForm; const pView: string; out p
 /// with that row's COLUMN_NAME, its CAPTION and WIDTH when stated and its editor; then the other rows in rowid order.
 /// Empty when the table has no such row.</returns>
 /// <exception cref="EFrGridModelError">The repository is below schema 6, or an UNBOUND_KIND cell is unknown.</exception>
+/// <remarks>1.61: a stored row also carries its placement (ContainerName, RowIndex, ColIndex, Layout; empty on a
+/// schema-6 repository).</remarks>
 function LoadGridWriteRows(pConn: TFDConnection; const pFormName, pViewName, pTableName: string): TArray<TGridWriteRow>;
 
-/// <summary>Plans a write; nothing is written.</summary>
+/// <summary>The bands or layout groups the repository holds for a view: TGridWriteRequest.Containers of a banded or
+/// layout view.</summary>
+/// <param name="pConn">An open repository connection.</param>
+/// <param name="pFormName">FORM_NAME.</param>
+/// <param name="pViewName">VIEW_NAME.</param>
+/// <returns>The DL_GRID_CONTAINERS rows of the view (LoadGridContainers); empty when it has none.</returns>
+/// <exception cref="EFrGridModelError">The repository is below schema 7: a banded or layout view is stored from schema
+/// 7 on; run `repo migrate --apply`.</exception>
+function LoadGridWriteContainers(pConn: TFDConnection; const pFormName, pViewName: string): TArray<TFrGridContainer>;
+
+/// <summary>Plans a write; nothing is written. 1.61: a TcxGridDBBandedTableView (TcxGridDBBandedColumn with
+/// Position.BandIndex / ColIndex / RowIndex and the other Position.* lines of the row; a band the view lacks becomes a
+/// new Bands item, with every band below its index) and a TcxGridDBLayoutView (TcxGridDBLayoutViewItem plus its
+/// TcxGridLayoutItem with Parent = the group; a missing group, and its missing parent groups, are created) are views
+/// of the slice; a column without placement is added without a band / layout item.</summary>
 /// <param name="pForm">The form: DFM bytes, and the unit's bytes when there is a unit.</param>
 /// <param name="pRequest">The view and the rows offered.</param>
 /// <returns>The plan: one insert per row the view has no column for, in row order (Q160-5 A: an existing column is
@@ -233,6 +293,29 @@ const
   KIND_OBJECT = 'object';
   KIND_INLINE = 'inline';
   CLASS_DB_COLUMN = 'TcxGridDBColumn';
+  CLASS_BANDED_COLUMN = 'TcxGridDBBandedColumn';
+  CLASS_LAYOUT_ITEM = 'TcxGridDBLayoutViewItem';
+  CLASS_LAYOUT_BOX = 'TcxGridLayoutItem';
+  CLASS_LAYOUT_GROUP = 'TdxLayoutGroup';
+  COLUMN_CLASS: array[TFrGridViewClass] of string = (CLASS_DB_COLUMN, '', CLASS_BANDED_COLUMN, CLASS_LAYOUT_ITEM);
+  UNIT_BANDED = 'cxGridDBBandedTableView';
+  UNIT_LAYOUT_VIEW = 'cxGridDBLayoutView';
+  UNIT_LAYOUT_BOX = 'cxGridLayoutView';
+  UNIT_LAYOUT_GROUP = 'dxLayoutContainer';
+  COLUMN_UNIT: array[TFrGridViewClass] of string = ('', '', UNIT_BANDED, UNIT_LAYOUT_VIEW);
+  BAND_PREFIX = 'Band';
+  PROP_BANDS = 'Bands';
+  PROP_BAND_INDEX = 'Position.BandIndex';
+  PROP_COL_INDEX = 'Position.ColIndex';
+  PROP_ROW_INDEX = 'Position.RowIndex';
+  PROP_LAYOUT_ITEM = 'LayoutItem';
+  PROP_PARENT = 'Parent';
+  PROP_INDEX = 'Index';
+  PROP_GROUP_CAPTION = 'CaptionOptions.Text';
+  PROP_GROUP_WIDTH = 'SizeOptions.Width';
+  LAYOUT_ITEM_LINE = '^LayoutItem\s*=\s*(\S+)\s*$';
+  ITEM_OPEN_LINE = '^\s*<?\s*item\s*$';
+  LINE_EQ = ' = ';
   PROP_FIELD_NAME = 'DataBinding.FieldName';
   PROP_EDITOR_CLASS = 'PropertiesClassName';
   PROP_CAPTION = 'Caption';
@@ -256,7 +339,8 @@ const
     ' (aggregate)', '');
   WHY_UNBOUND_DBGRID = 'TDBGrid has no unbound column';
   WHY_INHERITED = 'the grid view is inherited: its columns are in the ancestor''s DFM';
-  WHY_NO_UNIT = 'no unit: a new column needs its declaration in the form class';
+  WHY_LAYOUT_DRAW = 'a layout view item has no OnCustomDrawCell';
+  WHY_NO_UNIT ='no unit: a new column needs its declaration in the form class';
   SQL_ROWS = 'SELECT "FIELD_NAME", "FIELD_KIND", "DISPLAY_LABEL", "DISPLAY_WIDTH", "UNBOUND_KIND", ' +
     '"GRID_DISPLAYTEXT_BODY", "GRID_DRAWCELL_BODY" FROM "DL_FIELDS_INFO" WHERE UPPER("TABLE_NAME") = UPPER(:T) ' +
     'AND ("FIELD_KIND" IS NULL OR "FIELD_KIND" IN (1, 2, 3, 10)) ORDER BY rowid';
@@ -296,6 +380,26 @@ begin
   Result := if pLeft = '' then pRight else if pRight = '' then pLeft else pLeft + '; ' + pRight;
 end;
 
+{ The lines of a stored multi-line cell (LAYOUT, PROPERTIES); none for an empty cell. }
+function CellLines(const pText: string): TArray<string>;
+begin
+  if Trim(pText) = '' then
+    Exit(nil);
+  Result := pText.Replace(CRLF, #10).Replace(#13, '').Split([#10]);
+end;
+
+{ The number n of a band key Band<n>. }
+function BandNumber(const pName: string; out pIndex: Integer): Boolean;
+begin
+  Result := StartsText(BAND_PREFIX, pName) and TryStrToInt(pName.Substring(Length(BAND_PREFIX)), pIndex) and (pIndex >= 0)
+    and SameText(FrBandContainerName(pIndex), pName);
+end;
+
+function IsPlacedView(pClass: TFrGridViewClass): Boolean;
+begin
+  Result := pClass in [fgvCxGridDBBandedTableView, fgvCxGridDBLayoutView];
+end;
+
 type
   TGridWritePlanner = class  // dl:ok high-response@b015 -- REVIEWED 2026-11-29 FR-WRITE: one planner per write; DFM reader, unit check, dataset facts and the plan share its state (as TGridCopyPlanner)
   strict private
@@ -310,6 +414,7 @@ type
     FView: Integer;
     FInherited: Boolean;
     FHadColumns: Boolean;
+    FBandCount: Integer;
     FDatasetName: string;
     FFields: TArray<TFrhField>;
     FTaken: TArray<string>;
@@ -319,8 +424,17 @@ type
     function Children(pObject: Integer): TArray<Integer>;
     procedure FindDataset;
     procedure ReadCxColumns;
+    procedure ReadPlacement(pItem: Integer; var pInfo: TFrGridColumnInfo);
+    procedure ReadBands;
     procedure ReadGridColumns;
     function UnitProblem: string;
+    function UnitLacks(const pUnit: string): string;
+    function FindContainer(const pName: string; pKind: TFrContainerKind): Integer;
+    function BandItem(pIndex: Integer; var pStep: TGridWriteStep): string;
+    function PlanBanded(const pRow: TGridWriteRow; var pStep: TGridWriteStep): string;
+    function PlanGroups(const pName: string; var pStep: TGridWriteStep): string;
+    function PlanLayout(const pRow: TGridWriteRow; var pStep: TGridWriteStep): string;
+    procedure CollectContainers;
     function NameTaken(const pName: string): Boolean;
     function NewName(const pBase: string): string;
     function DefaultName(const pRow: TGridWriteRow): string;
@@ -406,12 +520,11 @@ begin
       raise EGridWriteError.Create(FForm.DfmFile + ': no grid view ' + pName);
     Exit;
   end;
-  if (not FrViewClassFromName(FDoc.Objects[FView].ObjClass, FPlan.ViewClass))
-    or (FPlan.ViewClass in [fgvCxGridDBBandedTableView, fgvCxGridDBLayoutView]) then // 1.61 FR2-VIEWS lifts this
+  if not FrViewClassFromName(FDoc.Objects[FView].ObjClass, FPlan.ViewClass) then
   begin
     if pRaise then
       raise EGridWriteError.Create(FForm.DfmFile + ': ' + pName + ' is a ' + FDoc.Objects[FView].ObjClass
-        + ', not a TcxGridDBTableView or a TDBGrid');
+        + ', not a TcxGridDBTableView, TcxGridDBBandedTableView, TcxGridDBLayoutView or TDBGrid');
     Exit;
   end;
   VParent := FDoc.Objects[FView].Parent;
@@ -478,12 +591,15 @@ var
 begin
   for VItem in Children(FView) do
   begin
+    if IsPlacedView(FPlan.ViewClass) and not SameText(FDoc.Objects[VItem].ObjClass, COLUMN_CLASS[FPlan.ViewClass]) then
+      Continue;
     VInfo := Default(TFrGridColumnInfo);
     VInfo.ViewClass := FPlan.ViewClass;
     VInfo.Column.FormName := FPlan.FormName;
     VInfo.Column.ViewName := FPlan.Request.View;
     VInfo.Column.TableName := FPlan.Request.TableName;
     VInfo.Column.ColumnName := FDoc.Objects[VItem].Name;
+    ReadPlacement(VItem, VInfo);
     VInfo.Column.FieldName := PropText(VItem, PROP_FIELD_NAME);
     VInfo.Column.ColumnIndex := Length(FPlan.Columns);
     if FDoc.TryEditor(VItem, VClass, VProps) then
@@ -507,6 +623,44 @@ begin
     FPlan.Columns := FPlan.Columns + [VInfo];
     FPlan.IsNew := FPlan.IsNew + [False];
   end;
+end;
+
+{ The band (Position.BandIndex, row, column) of an existing banded column, or the group of an existing layout item's
+  TcxGridLayoutItem; nothing for a table view. }
+procedure TGridWritePlanner.ReadPlacement(pItem: Integer; var pInfo: TFrGridColumnInfo);
+var
+  VBand, VBox: Integer;
+begin
+  if FPlan.ViewClass = fgvCxGridDBBandedTableView then
+  begin
+    VBand := StrToIntDef(PropText(pItem, PROP_BAND_INDEX), -1);
+    if VBand >= 0 then
+    begin
+      pInfo.ContainerName := FrBandContainerName(VBand);
+      pInfo.RowIndex := StrToIntDef(PropText(pItem, PROP_ROW_INDEX), 0);
+      pInfo.ColIndex := StrToIntDef(PropText(pItem, PROP_COL_INDEX), 0);
+    end;
+  end
+  else if FPlan.ViewClass = fgvCxGridDBLayoutView then
+  begin
+    VBox := FDoc.FindObject(PropText(pItem, PROP_LAYOUT_ITEM), '');
+    if VBox >= 0 then
+      pInfo.ContainerName := PropText(VBox, PROP_PARENT);
+  end;
+end;
+
+{ How many items the view's Bands has: the new bands start at that index. }
+procedure TGridWritePlanner.ReadBands;
+var
+  VProp: TDfmwProp;
+  VLine: string;
+begin
+  FBandCount := 0;
+  for VProp in FDoc.Objects[FView].Props do
+    if SameText(VProp.Name, PROP_BANDS) then
+      for VLine in Raw(VProp.ValueStart, VProp.ValueEnd).Split([#10]) do
+        if TRegEx.IsMatch(VLine, ITEM_OPEN_LINE, [roIgnoreCase]) then
+          Inc(FBandCount);
 end;
 
 { The items of a TDBGrid's Columns: FieldName, Title.Caption and Width of each `item`. }
@@ -580,6 +734,216 @@ begin
   Result := FUnitProblem;
 end;
 
+{ Why the unit cannot hold a class of pUnit ('' = it can, or there is no unit check to make). }
+function TGridWritePlanner.UnitLacks(const pUnit: string): string;
+begin
+  Result := '';
+  if (pUnit <> '') and (FUnit <> nil) and not FUnit.UsesAny([pUnit]) then
+    Result := 'the interface section of the unit does not use ' + pUnit;
+end;
+
+{ The index in the request's containers of the container of this name and kind; -1 = none. }
+function TGridWritePlanner.FindContainer(const pName: string; pKind: TFrContainerKind): Integer;
+var
+  VI: Integer;
+begin
+  for VI := 0 to High(FPlan.Request.Containers) do
+    if (FPlan.Request.Containers[VI].Kind = pKind) and SameText(FPlan.Request.Containers[VI].Name, pName) then
+      Exit(VI);
+  Result := -1;
+end;
+
+{ The Bands item Band<pIndex>: from its DL_GRID_CONTAINERS row (Caption, the other lines, parent band, Width), else an
+  empty item. The result is why it cannot be written. }
+function TGridWritePlanner.BandItem(pIndex: Integer; var pStep: TGridWriteStep): string;
+var
+  VAt, VParent: Integer;
+  VBand: TGridWriteBand;
+  VCont: TFrGridContainer;
+  VLine: string;
+begin
+  Result := '';
+  VBand.Index := pIndex;
+  VBand.Lines := ['item'];
+  VCont := Default(TFrGridContainer);
+  VCont.FormName := FPlan.FormName;
+  VCont.ViewName := FPlan.Request.View;
+  VCont.Name := FrBandContainerName(pIndex);
+  VCont.Kind := fckBand;
+  VCont.Index := pIndex;
+  VAt := FindContainer(VCont.Name, fckBand);
+  if VAt >= 0 then
+  begin
+    VCont := FPlan.Request.Containers[VAt];
+    if VCont.Caption <> '' then
+      VBand.Lines := VBand.Lines + [STEP + PROP_CAPTION + ' =' + DfmStringLiteral(VCont.Caption)];
+    for VLine in CellLines(VCont.Properties) do
+      VBand.Lines := VBand.Lines + [STEP + VLine];
+    if VCont.ParentName <> '' then
+    begin
+      if not BandNumber(VCont.ParentName, VParent) then
+        Exit('band ' + VCont.Name + ' sits in ' + VCont.ParentName + ', which is no band (Band<n>)');
+      VBand.Lines := VBand.Lines + [STEP + PROP_BAND_INDEX + LINE_EQ + IntToStr(VParent)];
+    end;
+    if VCont.Width > 0 then
+      VBand.Lines := VBand.Lines + [STEP + PROP_WIDTH + LINE_EQ + IntToStr(VCont.Width)];
+  end;
+  VBand.Lines := VBand.Lines + ['end'];
+  pStep.Bands := pStep.Bands + [VBand];
+  pStep.Containers := pStep.Containers + [VCont];
+end;
+
+{ Banded column: Position.BandIndex / ColIndex / the other Position.* lines / RowIndex, and the Bands items from the
+  first the view lacks up to the band of the column (and the parent bands those need). }
+function TGridWritePlanner.PlanBanded(const pRow: TGridWriteRow; var pStep: TGridWriteStep): string;
+var
+  VBand, VIndex, VMax, VParent, VAt: Integer;
+  VLine: string;
+begin
+  Result := UnitLacks(UNIT_BANDED);
+  if pRow.ContainerName = '' then
+  begin
+    for VLine in CellLines(pRow.Layout) do
+      pStep.Lines := pStep.Lines + [STEP + VLine];
+    Exit;
+  end;
+  if not BandNumber(pRow.ContainerName, VBand) then
+    Exit(pRow.ContainerName + ' is no band (Band<n>) of a banded view');
+  pStep.Lines := pStep.Lines + [STEP + PROP_BAND_INDEX + LINE_EQ + IntToStr(VBand)];
+  if pRow.ColIndex <> 0 then
+    pStep.Lines := pStep.Lines + [STEP + PROP_COL_INDEX + LINE_EQ + IntToStr(pRow.ColIndex)];
+  for VLine in CellLines(pRow.Layout) do
+    pStep.Lines := pStep.Lines + [STEP + VLine];
+  if pRow.RowIndex <> 0 then
+    pStep.Lines := pStep.Lines + [STEP + PROP_ROW_INDEX + LINE_EQ + IntToStr(pRow.RowIndex)];
+  VMax := VBand;
+  VIndex := FBandCount;
+  while (VIndex <= VMax) and (Result = '') do
+  begin
+    Result := BandItem(VIndex, pStep);
+    VAt := FindContainer(FrBandContainerName(VIndex), fckBand);
+    if (VAt >= 0) and BandNumber(FPlan.Request.Containers[VAt].ParentName, VParent) and (VParent > VMax) then
+      VMax := VParent;
+    Inc(VIndex);
+  end;
+end;
+
+{ The TdxLayoutGroup blocks the group chain of pName lacks, root first. The result is why it cannot be written. }
+function TGridWritePlanner.PlanGroups(const pName: string; var pStep: TGridWriteStep): string;
+var
+  VChain: TArray<TFrGridContainer>;
+  VName, VLine: string;
+  VObject, VAt, VGuard: Integer;
+  VCont: TFrGridContainer;
+  VBlock: TGridWriteBlock;
+begin
+  Result := '';
+  VChain := nil;
+  VName := pName;
+  VGuard := Length(FPlan.Request.Containers);
+  while VName <> '' do
+  begin
+    VObject := FDoc.FindObject(VName, '');
+    if VObject >= 0 then
+    begin
+      if SameText(FDoc.Objects[VObject].ObjClass, CLASS_LAYOUT_GROUP) then
+        Break;
+      Exit(VName + ' is a ' + FDoc.Objects[VObject].ObjClass + ', not a layout group');
+    end;
+    VAt := FindContainer(VName, fckGroup);
+    Dec(VGuard);
+    if (VAt < 0) or (VGuard < 0) then
+      Exit('the layout group ' + VName + ' is not in the repository (DL_GRID_CONTAINERS) and the form has none');
+    if (FUnit <> nil) and (FUnit.Mentions(VName) > 0) then
+      Exit('the unit already mentions the layout group ' + VName);
+    VChain := [FPlan.Request.Containers[VAt]] + VChain;
+    VName := FPlan.Request.Containers[VAt].ParentName;
+  end;
+  for VCont in VChain do
+  begin
+    VBlock := Default(TGridWriteBlock);
+    VBlock.Name := VCont.Name;
+    VBlock.ObjClass := CLASS_LAYOUT_GROUP;
+    VBlock.Lines := ['object ' + VCont.Name + ': ' + CLASS_LAYOUT_GROUP];
+    if VCont.ParentName <> '' then
+      VBlock.Lines := VBlock.Lines + [STEP + PROP_PARENT + LINE_EQ + VCont.ParentName];
+    if VCont.Caption <> '' then
+      VBlock.Lines := VBlock.Lines + [STEP + PROP_GROUP_CAPTION + ' =' + DfmStringLiteral(VCont.Caption)];
+    for VLine in CellLines(VCont.Properties) do
+      VBlock.Lines := VBlock.Lines + [STEP + VLine];
+    if VCont.Width > 0 then
+      VBlock.Lines := VBlock.Lines + [STEP + PROP_GROUP_WIDTH + LINE_EQ + IntToStr(VCont.Width)];
+    VBlock.Lines := VBlock.Lines + [STEP + PROP_INDEX + LINE_EQ + IntToStr(VCont.Index), 'end'];
+    pStep.Groups := pStep.Groups + [VBlock];
+    pStep.Containers := pStep.Containers + [VCont];
+  end;
+  if Length(VChain) > 0 then
+    Result := UnitLacks(UNIT_LAYOUT_GROUP);
+end;
+
+{ Layout view item: `LayoutItem = NAME` and the TcxGridLayoutItem of that name (Parent = the group, the other lines of
+  the repository's LAYOUT); nothing when the repository holds no placement for the column. }
+function TGridWritePlanner.PlanLayout(const pRow: TGridWriteRow; var pStep: TGridWriteStep): string;
+var
+  VLine: string;
+  VMatch: TMatch;
+  VBox: TGridWriteBlock;
+  VBoxName: string;
+  VRest: TArray<string>;
+begin
+  Result := UnitLacks(UNIT_LAYOUT_VIEW);
+  if (pRow.ContainerName = '') and (Trim(pRow.Layout) = '') then
+    Exit;
+  VBoxName := '';
+  VRest := nil;
+  for VLine in CellLines(pRow.Layout) do
+  begin
+    VMatch := TRegEx.Match(VLine, LAYOUT_ITEM_LINE, [roIgnoreCase]);
+    if VMatch.Success then
+      VBoxName := VMatch.Groups[1].Value
+    else
+      VRest := VRest + [STEP + VLine];
+  end;
+  VBox := Default(TGridWriteBlock);
+  VBox.ObjClass := CLASS_LAYOUT_BOX;
+  VBox.Name := NewName(if VBoxName <> '' then VBoxName else FPlan.Request.View + PROP_LAYOUT_ITEM);
+  VBox.Lines := ['object ' + VBox.Name + ': ' + CLASS_LAYOUT_BOX];
+  if pRow.ContainerName <> '' then
+  begin
+    Result := Joined(Result, PlanGroups(pRow.ContainerName, pStep));
+    VBox.Lines := VBox.Lines + [STEP + PROP_PARENT + LINE_EQ + pRow.ContainerName];
+  end;
+  VBox.Lines := VBox.Lines + VRest + ['end'];
+  pStep.Boxes := pStep.Boxes + [VBox];
+  pStep.Lines := pStep.Lines + [STEP + PROP_LAYOUT_ITEM + LINE_EQ + VBox.Name];
+  Result := Joined(Result, UnitLacks(UNIT_LAYOUT_BOX));
+end;
+
+{ The bands and groups of the steps that are not blocked, each once: bands by index, groups root first. }
+procedure TGridWritePlanner.CollectContainers;
+var
+  VStep: TGridWriteStep;
+  VCont, VOld: TFrGridContainer;
+  VAt: Integer;
+  VKnown: Boolean;
+begin
+  FPlan.Containers := nil;
+  for VStep in FPlan.Steps do
+    for VCont in VStep.Containers do
+    begin
+      VKnown := False;
+      for VOld in FPlan.Containers do
+        VKnown := VKnown or ((VOld.Kind = VCont.Kind) and SameText(VOld.Name, VCont.Name));
+      if VKnown then
+        Continue;
+      VAt := Length(FPlan.Containers);
+      if VCont.Kind = fckBand then
+        while (VAt > 0) and (FPlan.Containers[VAt - 1].Kind = fckBand) and (FPlan.Containers[VAt - 1].Index > VCont.Index) do
+          Dec(VAt);
+      Insert(VCont, FPlan.Containers, VAt);
+    end;
+end;
+
 function TGridWritePlanner.NameTaken(const pName: string): Boolean;
 var
   VObject: TDfmwObject;
@@ -622,7 +986,7 @@ begin
     VColumn := FPlan.Columns[VI].Column;
     if SameText(VColumn.FieldName, pRow.FieldName) then
       Exit(True);
-    if (FPlan.ViewClass = fgvCxGridDBTableView) and not FPlan.IsNew[VI]
+    if (FPlan.ViewClass <> fgvDBGrid) and not FPlan.IsNew[VI]
       and (SameText(VColumn.ColumnName, DefaultName(pRow))
         or ((pRow.ColumnName <> '') and SameText(VColumn.ColumnName, pRow.ColumnName))) then
       Exit(True);
@@ -690,6 +1054,13 @@ begin
   VInfo.Width := pRow.Width;
   VInfo.Events := pEvents;
   VInfo.UnboundKind := pRow.UnboundKind;
+  if IsPlacedView(FPlan.ViewClass) then
+  begin
+    VInfo.ContainerName := pRow.ContainerName;
+    VInfo.RowIndex := pRow.RowIndex;
+    VInfo.ColIndex := pRow.ColIndex;
+    VInfo.Layout := pRow.Layout;
+  end;
   FPlan.Columns := FPlan.Columns + [VInfo];
   FPlan.IsNew := FPlan.IsNew + [True];
 end;
@@ -739,7 +1110,8 @@ begin
   end
   else if pRow.EditorClass <> '' then
     VNote := Joined(VNote, 'editor ' + pRow.EditorClass + ' left out: no item of the form uses it, so the form may not load it');
-  VStep.Lines := ['object ' + VStep.Name + ': ' + CLASS_DB_COLUMN];
+  VStep.ObjClass := COLUMN_CLASS[FPlan.ViewClass];
+  VStep.Lines := ['object ' + VStep.Name + ': ' + VStep.ObjClass];
   if pRow.Caption <> '' then
     VStep.Lines := VStep.Lines + [STEP + PROP_CAPTION + ' =' + DfmStringLiteral(pRow.Caption)];
   if not pRow.IsUnbound then
@@ -752,10 +1124,14 @@ begin
       on E: EDfmWriteError do
         VBlocked := Joined(VBlocked, 'the editor of ' + pRow.FieldName + ': ' + E.Message);
     end;
-  VNew := CLASS_DB_COLUMN + ' ' + (if pRow.IsUnbound then '(' + FrUnboundKindName(pRow.UnboundKind) + ' ' + pRow.FieldName + ')'
+  VNew := VStep.ObjClass + ' ' + (if pRow.IsUnbound then '(' + FrUnboundKindName(pRow.UnboundKind) + ' ' + pRow.FieldName + ')'
     else pRow.FieldName + KIND_SUFFIX[pRow.Kind]);
+  if IsPlacedView(FPlan.ViewClass) and (pRow.ContainerName <> '') then
+    VNew := VNew + ' in ' + pRow.ContainerName;
   VEvents := nil;
-  if pRow.IsUnbound and (Trim(pRow.DrawCellBody) <> '') then
+  if pRow.IsUnbound and (Trim(pRow.DrawCellBody) <> '') and (FPlan.ViewClass = fgvCxGridDBLayoutView) then
+    VBlocked := Joined(VBlocked, WHY_LAYOUT_DRAW)
+  else if pRow.IsUnbound and (Trim(pRow.DrawCellBody) <> '') then
   begin
     VWhy := PlanHandler(VStep.Name, EVENT_DRAW_CELL, pRow.DrawCellBody, VHandler);
     VBlocked := if VBlocked = '' then VWhy else VBlocked;
@@ -775,8 +1151,15 @@ begin
     VEvent.Handler := VHandler.Name;
     VEvents := VEvents + [VEvent];
   end;
-  if pRow.Width > 0 then
+  if (pRow.Width > 0) and (FPlan.ViewClass <> fgvCxGridDBLayoutView) then // a layout view item has no Width (its layout item sizes it)
     VStep.Lines := VStep.Lines + [STEP + PROP_WIDTH + ' = ' + pRow.Width.ToString];
+  if FPlan.ViewClass = fgvCxGridDBBandedTableView then
+    VWhy := PlanBanded(pRow, VStep)
+  else if FPlan.ViewClass = fgvCxGridDBLayoutView then
+    VWhy := PlanLayout(pRow, VStep)
+  else
+    VWhy := '';
+  VBlocked := Joined(VBlocked, VWhy);
   VStep.Lines := VStep.Lines + ['end'];
   VStep.ChangeId := AddChange(VStep.Name, '', VNew, VBlocked, VNote);
   if VBlocked <> '' then
@@ -832,6 +1215,8 @@ begin
   begin
     ReadCxColumns;
     UnitProblem;
+    if FPlan.ViewClass = fgvCxGridDBBandedTableView then
+      ReadBands;
   end;
   for VRow in pRequest.Rows do
     if not Stands(VRow) then
@@ -846,6 +1231,7 @@ begin
   else if (FPlan.ViewClass = fgvDBGrid) and not FHadColumns and (Length(FPlan.Steps) > 0) then
     FPlan.Remarks := [pRequest.View + ' had no persistent columns (it showed every field of its dataset): from now on '
       + 'it shows the columns written'];
+  CollectContainers;
   Seal;
   Result := FPlan;
 end;
@@ -918,6 +1304,10 @@ begin
           VRow.Width := VStoredColumn.Width;
         VRow.EditorClass := VStoredColumn.Column.PropertiesClassName;
         VRow.Editor := VStoredColumn.Column.Properties;
+        VRow.ContainerName := VStoredColumn.ContainerName;
+        VRow.RowIndex := VStoredColumn.RowIndex;
+        VRow.ColIndex := VStoredColumn.ColIndex;
+        VRow.Layout := VStoredColumn.Layout;
         Result := Result + [VRow];
         VUsed[VI] := True;
         Break;
@@ -925,6 +1315,11 @@ begin
   for VI := 0 to High(VAll) do
     if not VUsed[VI] then
       Result := Result + [VAll[VI]];
+end;
+
+function LoadGridWriteContainers(pConn: TFDConnection; const pFormName, pViewName: string): TArray<TFrGridContainer>;
+begin
+  Result := LoadGridContainers(pConn, pFormName, pViewName);
 end;
 
 function PlanGridWrite(const pForm: TGridCopyForm; const pRequest: TGridWriteRequest): TGridWritePlan;
@@ -984,7 +1379,7 @@ begin
 end;
 
 { The value of a TDBGrid's Columns with the new items appended, as SetProp takes it: the old items byte for byte. }
-function ColumnsLiteral(const pPlan: TGridWritePlan; pDoc: TDfmDocument; pGrid: Integer;
+function ColumnsLiteral(const pPlan: TGridWritePlan; pDoc: TDfmDocument; pGrid: Integer; const pProp: string;
   const pItems: TArray<string>): string;
 var
   VProp: TDfmwProp;
@@ -998,7 +1393,7 @@ begin
   VIndent := BytesText(pPlan.Form.DfmBytes, VStart, pDoc.Objects[pGrid].Start);
   Result := '<';
   for VProp in pDoc.Objects[pGrid].Props do
-    if SameText(VProp.Name, PROP_COLUMNS) then
+    if SameText(VProp.Name, pProp) then
     begin
       VLines := BytesText(pPlan.Form.DfmBytes, VProp.ValueStart, VProp.ValueEnd).Split([#10]);
       Result := '';
@@ -1012,6 +1407,53 @@ begin
   Result := Result + '>';
 end;
 
+{ The Bands items, layout groups and layout items the chosen banded / layout columns need, each once: Bands items by
+  index (the plan gave every step the items from the first the view lacks), a group by name, root first. }
+procedure AddPlacementObjects(const pPlan: TGridWritePlan; pDoc: TDfmDocument; pUnit: TDfmUnitDocument; pView: Integer;
+  const pFormClass: string; const pSiblings: TArray<string>; const pChosen: TArray<TGridWriteStep>);
+var
+  VStep: TGridWriteStep;
+  VBand: TGridWriteBand;
+  VBlock: TGridWriteBlock;
+  VBands: TArray<TGridWriteBand>;
+  VDone, VAfter, VItems: TArray<string>;
+  VAt: Integer;
+begin
+  VBands := nil;
+  for VStep in pChosen do
+    for VBand in VStep.Bands do
+    begin
+      VAt := 0;
+      while (VAt < Length(VBands)) and (VBands[VAt].Index < VBand.Index) do
+        Inc(VAt);
+      if (VAt >= Length(VBands)) or (VBands[VAt].Index <> VBand.Index) then
+        Insert(VBand, VBands, VAt);
+    end;
+  if Length(VBands) > 0 then
+  begin
+    VItems := nil;
+    for VBand in VBands do
+      VItems := VItems + VBand.Lines;
+    pDoc.SetProp(pView, PROP_BANDS, ColumnsLiteral(pPlan, pDoc, pView, PROP_BANDS, VItems), nil);
+  end;
+  VAfter := pSiblings + [pDoc.Objects[pView].Name];
+  VDone := nil;
+  for VStep in pChosen do
+    for VBlock in VStep.Groups do
+      if not MatchText(VBlock.Name, VDone) then
+      begin
+        pDoc.InsertChild(pView, VBlock.Lines, pSiblings);
+        pUnit.AddField(pFormClass, VBlock.Name, VBlock.ObjClass, VAfter);
+        VDone := VDone + [VBlock.Name];
+      end;
+  for VStep in pChosen do
+    for VBlock in VStep.Boxes do
+    begin
+      pDoc.InsertChild(pView, VBlock.Lines, pSiblings);
+      pUnit.AddField(pFormClass, VBlock.Name, VBlock.ObjClass, VAfter);
+    end;
+end;
+
 function ApplyGridWrite(const pPlan: TGridWritePlan; const pIds: TArray<Integer>): TArray<TDfmwOutput>;
 var
   VDoc: TDfmDocument;
@@ -1021,6 +1463,7 @@ var
   VOutput, VUnitOutput: TDfmwOutput;
   VView, VChild: Integer;
   VSiblings, VItems: TArray<string>;
+  VChosen: TArray<TGridWriteStep>;
   VFormClass: string;
   VMethods: Boolean;
 begin
@@ -1045,7 +1488,7 @@ begin
       for VStep in pPlan.Steps do
         if IndexOfId(pIds, VStep.ChangeId) >= 0 then
           VItems := VItems + VStep.Lines;
-      VDoc.SetProp(VView, PROP_COLUMNS, ColumnsLiteral(pPlan, VDoc, VView, VItems), nil);
+      VDoc.SetProp(VView, PROP_COLUMNS, ColumnsLiteral(pPlan, VDoc, VView, PROP_COLUMNS, VItems), nil);
     end
     else
     begin
@@ -1054,13 +1497,17 @@ begin
       for VChild := VView + 1 to High(VDoc.Objects) do
         if VDoc.Objects[VChild].Parent = VView then
           VSiblings := VSiblings + [VDoc.Objects[VChild].Name];
+      VChosen := nil;
       for VStep in pPlan.Steps do
         if IndexOfId(pIds, VStep.ChangeId) >= 0 then
-        begin
-          VDoc.InsertChild(VView, VStep.Lines, VSiblings);
-          VUnit.AddField(VFormClass, VStep.Name, CLASS_DB_COLUMN, VSiblings + [pPlan.Request.View]);
-          VMethods := VMethods or (Length(VStep.Handlers) > 0);
-        end;
+          VChosen := VChosen + [VStep];
+      for VStep in VChosen do
+      begin
+        VDoc.InsertChild(VView, VStep.Lines, VSiblings);
+        VUnit.AddField(VFormClass, VStep.Name, VStep.ObjClass, VSiblings + [pPlan.Request.View]);
+        VMethods := VMethods or (Length(VStep.Handlers) > 0);
+      end;
+      AddPlacementObjects(pPlan, VDoc, VUnit, VView, VFormClass, VSiblings, VChosen);
       VUnitOutput.NewBytes := VUnit.Output;
     end;
     VOutput.NewBytes := VDoc.Output;
@@ -1136,6 +1583,10 @@ begin
   Result.AddPair('field', pColumn.Column.FieldName);
   Result.AddPair('caption', pColumn.Caption);
   Result.AddPair('width', TJSONNumber.Create(pColumn.Width));
+  Result.AddPair('container', pColumn.ContainerName);
+  Result.AddPair('rowIndex', TJSONNumber.Create(pColumn.RowIndex));
+  Result.AddPair('colIndex', TJSONNumber.Create(pColumn.ColIndex));
+  Result.AddPair('layout', pColumn.Layout);
   Result.AddPair('propertiesClass', pColumn.Column.PropertiesClassName);
   Result.AddPair('properties', pColumn.Column.Properties);
   VEvents := TJSONArray.Create;
@@ -1146,8 +1597,22 @@ begin
   Result.AddPair('new', TJSONBool.Create(pNew));
 end;
 
+function ContainerJson(const pContainer: TFrGridContainer): TJSONObject;
+begin
+  Result := TJSONObject.Create;
+  Result.AddPair('name', pContainer.Name);
+  Result.AddPair('kind', if pContainer.Kind = fckBand then 'band' else 'group');
+  Result.AddPair('index', TJSONNumber.Create(pContainer.Index));
+  Result.AddPair('parent', pContainer.ParentName);
+  Result.AddPair('caption', pContainer.Caption);
+  Result.AddPair('width', TJSONNumber.Create(pContainer.Width));
+  Result.AddPair('properties', pContainer.Properties);
+  Result.AddPair('new', TJSONBool.Create(True));
+end;
+
 function RenderGridWriteJson(const pPlan: TGridWritePlan): string;
 var
+  VContainer: TFrGridContainer;
   VRoot: TJSONObject;
   VList: TJSONArray;
   VSet: TFrChangeSet;
@@ -1167,6 +1632,10 @@ begin
     VRoot.AddPair('columns', VList);
     for VI := 0 to High(pPlan.Columns) do
       VList.AddElement(ColumnJson(pPlan.Columns[VI], pPlan.IsNew[VI]));
+    VList := TJSONArray.Create;
+    VRoot.AddPair('containers', VList);
+    for VContainer in pPlan.Containers do
+      VList.AddElement(ContainerJson(VContainer));
     VSet.Direction := fdRepoToDfm;
     VSet.Changes := pPlan.Changes;
     VRoot.AddPair('changeSet', TJSONObject.ParseJSONValue(RenderChangeSetJson(VSet)) as TJSONObject);

@@ -1,7 +1,9 @@
 unit DRagLint.CLI.RepoGridWrite;
 
 { drag-lint 1.60 -- lane FR-WRITE: `repo write-grid`, columns for the data, calculated and lookup fields and the
-  unbound (graphic / text) entries of a repository table into a TcxGridDBTableView or TDBGrid of a form (PLAN-160
+  unbound (graphic / text) entries of a repository table into a TcxGridDBTableView or TDBGrid of a form (1.61
+  FR2-VIEWS-W: also a TcxGridDBBandedTableView or TcxGridDBLayoutView, with the placement and the bands / groups the
+  repository holds; a schema-6 repository is refused for those) (PLAN-160
   item 6; owner defaults Q160-3 A, Q160-5 A: only missing columns are added, nothing is changed or deleted; Q160-6 A).
   DRagLint.CLI.Repo resolves the repository path and dispatches here in ONE line; the flags are read from the command
   line (ParseArgs already accepts every flag: --dfm, --unit, --to, --table, --select, --apply, --dry-run, --json).
@@ -24,7 +26,8 @@ function IsRepoGridWriteSub(const pSub: string): Boolean;
 /// <param name="pSub">The sub-verb, for messages.</param>
 /// <param name="pPath">The repository file (already resolved from --repo / --project); opened read-only.</param>
 /// <param name="pJson">--json: one JSON object (CONTRACTS.md section 5: verb, mode, plan, form, dfm, view, class,
-/// table, columns, changeSet, notes, remarks, applied, written, backups) instead of text.</param>
+/// table, columns, changeSet, notes, remarks, applied, written, backups) instead of text. 1.61: every column also has
+/// container, rowIndex, colIndex, layout; `containers` lists the bands and layout groups the plan adds.</param>
 /// <returns>0 = ok (a dry run and a plan without changes included); 1 = a form or unit that cannot be read, a view
 /// the form does not have or that is no TcxGridDBTableView / TDBGrid, a repository that does not exist or is below
 /// schema 6, a plan the --select file does not belong to, a file that cannot be written; 2 = a usage error: no --dfm,
@@ -113,7 +116,7 @@ begin
   if Result.DfmFile = '' then
     pError := 'give the form: --dfm <file.dfm>'
   else if Result.View = '' then
-    pError := 'give the TcxGridDBTableView or TDBGrid to write into: --to <view>'
+    pError := 'give the grid view (TcxGridDBTableView, TcxGridDBBandedTableView, TcxGridDBLayoutView or TDBGrid) to write into: --to <view>'
   else if (Result.SelectFile <> '') and not TFile.Exists(Result.SelectFile) then
     pError := 'the --select file does not exist: ' + Result.SelectFile;
 end;
@@ -143,10 +146,11 @@ var
   VConn: TFDConnection;
   VFormName: string;
   VStored: TArray<TFrGridColumnInfo>;
+  VClass: TFrGridViewClass;
 begin
   Result := Default(TGridWriteRequest);
   Result.View := pOptions.View;
-  PlanGridWrite(pForm, Result); // no rows: refuses a view the form does not have before the table is asked for
+  VClass := PlanGridWrite(pForm, Result).ViewClass; // no rows: refuses a view the form does not have before the table is asked for
   Result.TableName := GridWriteTableOf(pForm, pOptions.View, VFormName);
   if pOptions.Table <> '' then
     Result.TableName := pOptions.Table;
@@ -164,6 +168,8 @@ begin
       raise EGridWriteUsage.Create('the table of ' + pOptions.View
         + ' is not known (its dataset names none and the repository holds no column of it): give --table <TABLE>');
     Result.Rows := LoadGridWriteRows(VConn, VFormName, pOptions.View, Result.TableName);
+    if VClass in [fgvCxGridDBBandedTableView, fgvCxGridDBLayoutView] then
+      Result.Containers := LoadGridWriteContainers(VConn, VFormName, pOptions.View); // schema 6: refused here
   finally
     VConn.Free;
   end;

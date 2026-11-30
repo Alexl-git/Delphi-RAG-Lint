@@ -85,7 +85,7 @@ try {
   $j = $null; try { $j = $r.Out | ConvertFrom-Json | ForEach-Object { $_ } } catch { }
   Check 'C2 --json: one object; verb, mode dry-run, the same plan, 8 columns (1 existing + 7 new), the change set, not written' (($r.Code -eq 0) -and ($null -ne $j) -and ($j.verb -eq 'write-grid') -and ($j.mode -eq 'dry-run') -and ($j.plan -eq $plan) -and ($j.form -eq 'frmWrite') -and ($j.class -eq 'TcxGridDBTableView') -and ($j.table -eq 'ORDERS') -and (@($j.columns).Count -eq 8) -and ($j.columns[0].column -eq 'tvOrdersQTY') -and (-not $j.columns[0].new) -and ($j.columns[1].column -eq 'tvOrdersPRICE') -and $j.columns[1].new -and ($j.columns[1].propertiesClass -eq 'TcxSpinEditProperties') -and ($j.changeSet.direction -eq 'repo-to-dfm') -and ($j.changeSet.count -eq 7) -and ($j.written -eq $false) -and ($j.applied -eq 0) -and (@($j.backups).Count -eq 0)) $r.Out
   $r = Run @('--dfm', $dfm)
-  Check 'C3 no --to: exit 2, nothing written' (($r.Code -eq 2) -and ($r.Out -match 'give the TcxGridDBTableView or TDBGrid')) $r.Out
+  Check 'C3 no --to: exit 2, nothing written' (($r.Code -eq 2) -and ($r.Out -match 'give the grid view')) $r.Out
   $r = Run @('--dfm', $dfm, '--to', 'tvNone')
   Check 'C4 a view the form does not have: exit 1' (($r.Code -eq 1) -and ($r.Out -match 'no grid view tvNone')) $r.Out
   $sel = Join-Path $work 'noplan.txt'
@@ -107,6 +107,38 @@ try {
   Check 'C9 TDBGrid2 (no persistent columns): 6 applied, the remark says it showed every field before' (($r.Code -eq 0) -and ($r.Out -match 'applied 6, written 1') -and ($r.Out -match 'DBGrid2 had no persistent columns')) $r.Out
   $r = Run @('--dfm', $dfm, '--to', 'tvOrders')
   Check 'C10 a second write has nothing to do' (($r.Code -eq 0) -and ($r.Out -match '0 changes, 0 blocked') -and ($r.Out -match 'tvOrders has a column for every field and entry of ORDERS already')) $r.Out
+
+  # ---- part 2b (1.61 FR2-VIEWS-W): banded and layout views ----
+  $viewsFix = Join-Path $Repo 'tests\fixtures\fieldrepo\gridviews'
+  function NewViews($name) {
+    $d = Join-Path $work $name
+    [IO.Directory]::CreateDirectory($d) | Out-Null
+    foreach ($f in 'uGridPlace.dfm', 'uGridPlace.pas', 'GridViewsLoad.dpr') { [IO.File]::Copy((Join-Path $viewsFix $f), (Join-Path $d $f), $true) }
+    $d
+  }
+  $vw = NewViews 'views'
+  $vdfm = Join-Path $vw 'uGridPlace.dfm'
+  $vh0 = (Get-FileHash $vdfm).Hash
+  $r = Run @('--dfm', $vdfm, '--to', 'bvOrders', '--json')
+  $j = $null; try { $j = $r.Out | ConvertFrom-Json | ForEach-Object { $_ } } catch { }
+  $bq = if ($j) { @($j.columns | Where-Object { $_.column -eq 'bvOrdersQTY' })[0] } else { $null }
+  Check 'C11 a banded view by --json: class, QTY new in Band2 col 1 with its Layout line, Band1 + Band2 added (Band2 in Band1), nothing written' (($r.Code -eq 0) -and ($null -ne $j) -and ($j.class -eq 'TcxGridDBBandedTableView') -and ($null -ne $bq) -and $bq.new -and ($bq.container -eq 'Band2') -and ($bq.colIndex -eq 1) -and ($bq.layout -eq 'Position.LineCount = 2') -and (@($j.containers).Count -eq 2) -and ($j.containers[0].name -eq 'Band1') -and ($j.containers[1].parent -eq 'Band1') -and ($j.written -eq $false) -and ((Get-FileHash $vdfm).Hash -eq $vh0)) $r.Out
+  $r = Run @('--dfm', $vdfm, '--to', 'lvOrders', '--json')
+  $j = $null; try { $j = $r.Out | ConvertFrom-Json | ForEach-Object { $_ } } catch { }
+  $lq = if ($j) { @($j.columns | Where-Object { $_.column -eq 'lvOrdersQTY' })[0] } else { $null }
+  Check 'C12 a layout view by --json: class, QTY new in lvOrdersGroup2, the group added, the unbound entry with a draw body blocked' (($r.Code -eq 0) -and ($null -ne $j) -and ($j.class -eq 'TcxGridDBLayoutView') -and ($null -ne $lq) -and ($lq.container -eq 'lvOrdersGroup2') -and (@($j.containers).Count -eq 1) -and ($j.containers[0].name -eq 'lvOrdersGroup2') -and ($j.changeSet.blocked -eq 1)) $r.Out
+  $repo6 = Join-Path $work 'orders6.dlrepo'
+  & { $ErrorActionPreference = 'Continue'; & $bin --make-repo6 $repo6 *> $null }
+  $o6 = (& { $ErrorActionPreference = 'Continue'; & $Exe repo write-grid --repo $repo6 --dfm $vdfm --to bvOrders --table ORDERS 2>&1 | ForEach-Object { "$_" } }) -join "`n"
+  Check 'C13 negative control: a schema-6 repository is refused for a banded view (exit 1, run repo migrate --apply), no file changed' (($LASTEXITCODE -eq 1) -and ($o6 -match 'repo migrate --apply') -and ((Get-FileHash $vdfm).Hash -eq $vh0)) $o6
+  $o6t = (& { $ErrorActionPreference = 'Continue'; & $Exe repo write-grid --repo $repo6 --dfm $dfm --to DBGrid2 --table ORDERS 2>&1 | ForEach-Object { "$_" } }) -join "`n"
+  Check 'C14 control: the same schema-6 repository still serves a TDBGrid (exit 0)' (($LASTEXITCODE -eq 0) -and ($o6t -match 'write-grid ORDERS -> DBGrid2')) $o6t
+  $r = Run @('--dfm', $vdfm, '--to', 'bvOrders', '--apply')
+  Check 'C15 --apply on the banded view writes the DFM and the unit' (($r.Code -eq 0) -and ($r.Out -match 'applied \d+, written 2')) $r.Out
+  $r = Run @('--dfm', $vdfm, '--to', 'lvOrders', '--apply')
+  Check 'C16 --apply on the layout view writes the DFM and the unit' (($r.Code -eq 0) -and ($r.Out -match 'applied \d+, written 2')) $r.Out
+  $r = Run @('--dfm', $vdfm, '--to', 'bvOrders')
+  Check 'C17 a second write on the banded view has nothing to do' (($r.Code -eq 0) -and ($r.Out -match '0 changes, 0 blocked')) $r.Out
 
   if ($SkipForm) {
     if ($script:bad -gt 0) { Write-Host "V160 FRWRITE: FAIL -- $($script:bad) check(s)" -ForegroundColor Red; exit 1 }
@@ -130,6 +162,20 @@ try {
   Check 'F4 the new columns: repository order, field, caption, width, the stored editor, published' (($after -match '(?ms)^  tvOrdersQTY\|.*^  tvOrdersPRICE\|TcxGridDBColumn\|PRICE\|caption=Price\|width=72\|editor=TcxSpinEditProperties\|text=>x\|draw=\|published=TRUE\r?$.*^  tvOrdersID\|TcxGridDBColumn\|ID\|caption=Id\|width=40\|') -and ($after -match '(?m)^  tvOrdersTOTAL\|TcxGridDBColumn\|TOTAL\|caption=Total\|') -and ($after -match '(?m)^  tvOrdersSTATUS_NAME\|TcxGridDBColumn\|STATUS_NAME\|caption=Status\|')) $after
   Check 'F5 the unbound entries: no field, the generated handlers are assigned and the text one RUNS' (($after -match '(?m)^  tvOrdersSTATUS_ICON\|TcxGridDBColumn\|\|caption=State\|width=24\|editor=\|text=>x\|draw=tvOrdersSTATUS_ICONCustomDrawCell\|published=TRUE\r?$') -and ($after -match '(?m)^  tvOrdersLABEL_TEXT\|TcxGridDBColumn\|\|caption=Label\|width=80\|editor=\|text=tvOrdersLABEL_TEXTGetDisplayText><x>\|draw=\|published=TRUE\r?$')) $after
   Check 'F6 TDBGrid columns: the ID item kept, the new ones after it with caption and width' (($after -match '(?ms)^DBGrid1\|.*?^  0\|ID\|caption=ID\|width=40\r?$\s+^  1\|QTY\|caption=Qty\|') -and ($after -match '(?ms)^DBGrid2\|.*?^  0\|ID\|caption=Id\|width=40\r?$')) $after
+  # 1.61 FR2-VIEWS-W: the banded and layout form, before and after the CLI wrote it
+  $viewsBat = Join-Path $Repo 'build\_build_fieldrepo_gridviews_form_local.bat'
+  function BuildViews($dir) {
+    $l = Join-Path $dir 'b.log'
+    Start-Process -FilePath cmd.exe -ArgumentList ('/c ""' + $viewsBat + '" "' + $dir + '" > "' + $l + '" 2>&1"') -Wait -NoNewWindow
+    $t = Get-Content -LiteralPath $l -Raw
+    if ($t -notmatch 'BUILD_EXITCODE=0') { return 'BUILD FAILED ' + (($t -split "`n" | Select-String 'Error|Fatal' | Select-Object -First 3) -join ' / ') }
+    (& { $ErrorActionPreference = 'Continue'; & (Join-Path $dir 'GridViewsLoad.exe') 2>&1 | ForEach-Object { "$_" } }) -join "`n"
+  }
+  $vb = BuildViews (NewViews 'vload0')
+  Check 'F7 control: the banded / layout fixture form loads; 1 band, 1 banded column in band 0, 1 layout item in lvOrdersGroup1' (($vb -match 'LOADED$') -and ($vb -match '(?m)^bvOrders\|TcxGridDBBandedTableView\|bands=1\|items=1\r?$') -and ($vb -match '(?m)^  bvOrdersID\|TcxGridDBBandedColumn\|ID\|band=0\|') -and ($vb -match '(?m)^lvOrders\|TcxGridDBLayoutView\|items=1\r?$') -and ($vb -match '(?m)^  lvOrdersID\|TcxGridDBLayoutViewItem\|ID\|layoutitem=lvOrdersLayoutItem1\|group=lvOrdersGroup1\|')) $vb
+  $va = BuildViews $vw
+  Check 'F8 the banded / layout form the CLI wrote compiles and loads: 3 bands (Band2 in Band1), QTY in band 2 with LineCount 2 (DevExpress compacts the lone ColIndex 1 to 0 on load; the DFM bytes are asserted in GridWriteTests B7), published' (($va -match 'LOADED$') -and ($va -match '(?m)^bvOrders\|TcxGridDBBandedTableView\|bands=3\|') -and ($va -match '(?m)^  band1\|caption=Amounts\|') -and ($va -match '(?m)^  band2\|caption=Detail\|width=80\|parent=1\r?$') -and ($va -match '(?m)^  bvOrdersQTY\|TcxGridDBBandedColumn\|QTY\|band=2\|col=\d\|row=0\|lines=2\|published=TRUE\r?$') -and ($va -match '(?m)^  bvOrdersID\|TcxGridDBBandedColumn\|ID\|band=0\|col=0\|row=0\|')) $va
+  Check 'F9 the layout view: QTY has its layout item in the new group lvOrdersGroup2, published; the old item keeps its group' (($va -match '(?m)^  lvOrdersQTY\|TcxGridDBLayoutViewItem\|QTY\|layoutitem=lvOrdersLayoutItem2\|group=lvOrdersGroup2\|published=TRUE\r?$') -and ($va -match '(?m)^  lvOrdersID\|TcxGridDBLayoutViewItem\|ID\|layoutitem=lvOrdersLayoutItem1\|group=lvOrdersGroup1\|')) $va
   if ($script:bad -gt 0) { Write-Host "V160 FRWRITE: FAIL -- $($script:bad) check(s)" -ForegroundColor Red; exit 1 }
   Write-Host 'V160 FRWRITE: PASS' -ForegroundColor Green
   exit 0

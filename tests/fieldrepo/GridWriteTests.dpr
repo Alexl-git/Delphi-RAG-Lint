@@ -7,7 +7,8 @@ program GridWriteTests;
   RTL. One PASS/FAIL line per case, a summary line, exit code 1 on any failure.
   Usage: GridWriteTests.exe [fixture folder]
        | GridWriteTests.exe --apply DIR VIEW     (writes every change that is not blocked into DIR\uGridWrite.*)
-       | GridWriteTests.exe --make-repo FILE     (the schema-6 repository of the fixture rows, for the CLI part) }
+       | GridWriteTests.exe --make-repo FILE     (the repository of the fixture rows, for the CLI part)
+       | GridWriteTests.exe --make-repo6 FILE    (an empty schema-6 repository: banded / layout views are refused) }
 
 {$APPTYPE CONSOLE}
 
@@ -437,6 +438,305 @@ begin
     (Length(VOther.Changes) = 1) and (VOther.Changes[0].Target = 'uGridWrite.dfm cxGrid11'), VOther.Changes[0].Target);
 end;
 
+{ ---- banded and layout views (1.61 FR2-VIEWS-W) ---- }
+
+const
+  BANDS_WANT =
+    '      Bands = <' + NL +
+    '        item' + NL +
+    '          Caption = ''Order''' + NL +
+    '          Width = 200' + NL +
+    '        end' + NL +
+    '        item' + NL +
+    '          Caption = ''Amounts''' + NL +
+    '          Options.Moving = False' + NL +
+    '        end' + NL +
+    '        item' + NL +
+    '          Caption = ''Detail''' + NL +
+    '          Position.BandIndex = 1' + NL +
+    '          Width = 80' + NL +
+    '        end>' + NL;
+  BANDED_QTY =
+    '      object bvOrdersQTY: TcxGridDBBandedColumn' + NL +
+    '        Caption = ''Qty''' + NL +
+    '        DataBinding.FieldName = ''QTY''' + NL +
+    '        Position.BandIndex = 2' + NL +
+    '        Position.ColIndex = 1' + NL +
+    '        Position.LineCount = 2' + NL +
+    '      end' + NL;
+  BANDED_NOTE =
+    '      object bvOrdersNOTE: TcxGridDBBandedColumn' + NL +
+    '        Caption = ''Note''' + NL +
+    '        DataBinding.FieldName = ''NOTE''' + NL +
+    '        Position.BandIndex = 0' + NL +
+    '        Position.RowIndex = 1' + NL +
+    '      end' + NL;
+  LAYOUT_QTY =
+    '      object lvOrdersQTY: TcxGridDBLayoutViewItem' + NL +
+    '        Caption = ''Qty''' + NL +
+    '        DataBinding.FieldName = ''QTY''' + NL +
+    '        LayoutItem = lvOrdersLayoutItem2' + NL +
+    '      end' + NL;
+  LAYOUT_GROUP2 =
+    '      object lvOrdersGroup2: TdxLayoutGroup' + NL +
+    '        Parent = lvOrdersGroup_Root' + NL +
+    '        CaptionOptions.Text = ''Extra''' + NL +
+    '        LayoutDirection = ldHorizontal' + NL +
+    '        SizeOptions.Width = 120' + NL +
+    '        Index = 1' + NL +
+    '      end' + NL;
+  LAYOUT_BOX2 =
+    '      object lvOrdersLayoutItem2: TcxGridLayoutItem' + NL +
+    '        Parent = lvOrdersGroup2' + NL +
+    '        AlignHorz = ahClient' + NL +
+    '        Index = 0' + NL +
+    '      end' + NL;
+  LAYOUT_BOX3 =
+    '      object lvOrdersLayoutItem3: TcxGridLayoutItem' + NL +
+    '        Parent = lvOrdersGroup1' + NL +
+    '        Index = 1' + NL +
+    '      end' + NL;
+
+function ViewsForm: TGridCopyForm;
+var
+  VDir: string;
+begin
+  VDir := TPath.GetFullPath(TPath.Combine(GFixtures, '..\gridviews'));
+  Result := Default(TGridCopyForm);
+  Result.DfmFile := TPath.Combine(VDir, 'uGridPlace.dfm');
+  Result.DfmBytes := TFile.ReadAllBytes(Result.DfmFile);
+  Result.UnitFile := TPath.Combine(VDir, 'uGridPlace.pas');
+  Result.UnitBytes := TFile.ReadAllBytes(Result.UnitFile);
+end;
+
+function Cont(const pName: string; pKind: TFrContainerKind; pIndex: Integer; const pParent, pCaption: string;
+  pWidth: Integer; const pProps: string): TFrGridContainer;
+begin
+  Result := Default(TFrGridContainer);
+  Result.Name := pName;
+  Result.Kind := pKind;
+  Result.Index := pIndex;
+  Result.ParentName := pParent;
+  Result.Caption := pCaption;
+  Result.Width := pWidth;
+  Result.Properties := pProps;
+end;
+
+function PlacedRow(const pField, pCaption, pContainer: string; pRowIndex, pColIndex: Integer; const pLayout: string): TGridWriteRow;
+begin
+  Result := Row(pField, frkData, pCaption, 0);
+  Result.ContainerName := pContainer;
+  Result.RowIndex := pRowIndex;
+  Result.ColIndex := pColIndex;
+  Result.Layout := pLayout;
+end;
+
+function ViewsRequest(const pView: string; const pRows: TArray<TGridWriteRow>;
+  const pContainers: TArray<TFrGridContainer>): TGridWriteRequest;
+begin
+  Result := Request(pView, pRows);
+  Result.Containers := pContainers;
+end;
+
+function BandedRows: TArray<TGridWriteRow>;
+begin
+  Result := [PlacedRow('ID', 'Id', 'Band0', 0, 0, ''), PlacedRow('QTY', 'Qty', 'Band2', 0, 1, 'Position.LineCount = 2'),
+    PlacedRow('NOTE', 'Note', 'Band0', 1, 0, '')];
+end;
+
+function BandedContainers: TArray<TFrGridContainer>;
+begin
+  Result := [Cont('Band0', fckBand, 0, '', 'Order', 200, ''), Cont('Band1', fckBand, 1, '', 'Amounts', 0, 'Options.Moving = False'),
+    Cont('Band2', fckBand, 2, 'Band1', 'Detail', 80, '')];
+end;
+
+function LayoutRows: TArray<TGridWriteRow>;
+begin
+  Result := [PlacedRow('ID', 'Id', 'lvOrdersGroup1', 0, 0, 'LayoutItem = lvOrdersLayoutItem1'),
+    PlacedRow('QTY', 'Qty', 'lvOrdersGroup2', 0, 0, 'LayoutItem = lvOrdersLayoutItem2' + NL + 'AlignHorz = ahClient' + NL + 'Index = 0'),
+    PlacedRow('NOTE', 'Note', 'lvOrdersGroup1', 0, 0, 'LayoutItem = lvOrdersLayoutItem3' + NL + 'Index = 1')];
+end;
+
+function LayoutContainers: TArray<TFrGridContainer>;
+begin
+  Result := [Cont('lvOrdersGroup_Root', fckGroup, -1, '', 'Template Card', 0, ''),
+    Cont('lvOrdersGroup1', fckGroup, 0, 'lvOrdersGroup_Root', 'Main', 0, ''),
+    Cont('lvOrdersGroup2', fckGroup, 1, 'lvOrdersGroup_Root', 'Extra', 120, 'LayoutDirection = ldHorizontal')];
+end;
+
+function ChangeCount(const pPlan: TGridWritePlan; pBlocked: Boolean): Integer;
+var
+  VChange: TFrChange;
+begin
+  Result := 0;
+  for VChange in pPlan.Changes do
+    if (VChange.Blocked <> '') = pBlocked then
+      Inc(Result);
+end;
+
+procedure TestBanded;
+var
+  VForm, VAgain: TGridCopyForm;
+  VPlan, VSecond, VOther: TGridWritePlan;
+  VOutputs: TArray<TDfmwOutput>;
+  VDfm, VPas: string;
+  VRows: TArray<TGridWriteRow>;
+  VJson: TJSONObject;
+begin
+  VForm := ViewsForm;
+  VPlan := PlanGridWrite(VForm, ViewsRequest('bvOrders', BandedRows, BandedContainers));
+  Check('B1 a banded view is a view of the slice: class, ID stands, 2 inserts (QTY, NOTE), none blocked',
+    (VPlan.ViewClass = fgvCxGridDBBandedTableView) and (Length(VPlan.Changes) = 2) and (ChangeCount(VPlan, True) = 0),
+    string.Join('|', RenderGridWriteText(VPlan)));
+  Check('B2 the change names the class and the band',
+    (VPlan.Changes[0].NewValue = 'TcxGridDBBandedColumn QTY in Band2') and (VPlan.Changes[1].NewValue = 'TcxGridDBBandedColumn NOTE in Band0'),
+    VPlan.Changes[0].NewValue);
+  Check('B3 the plan adds Band1 and Band2 (the view has Band0), by index',
+    (Length(VPlan.Containers) = 2) and (VPlan.Containers[0].Name = 'Band1') and (VPlan.Containers[1].Name = 'Band2')
+    and (VPlan.Containers[1].ParentName = 'Band1'), IntToStr(Length(VPlan.Containers)));
+  Check('B4 the existing column carries its placement',
+    (VPlan.Columns[0].ContainerName = 'Band0') and (VPlan.Columns[0].RowIndex = 0) and (VPlan.Columns[0].ColIndex = 0)
+    and not VPlan.IsNew[0] and (VPlan.Columns[1].ContainerName = 'Band2') and (VPlan.Columns[1].ColIndex = 1)
+    and (VPlan.Columns[1].Layout = 'Position.LineCount = 2'));
+  VJson := TJSONObject.ParseJSONValue(RenderGridWriteJson(VPlan)) as TJSONObject;
+  try
+    Check('B5 JSON: column placement and the containers the plan adds',
+      (VJson <> nil) and (VJson.GetValue<TJSONArray>('columns').Items[1].GetValue<string>('container') = 'Band2')
+      and (VJson.GetValue<TJSONArray>('columns').Items[1].GetValue<Integer>('colIndex') = 1)
+      and (VJson.GetValue<TJSONArray>('columns').Items[1].GetValue<string>('layout') = 'Position.LineCount = 2')
+      and (VJson.GetValue<TJSONArray>('containers').Count = 2)
+      and (VJson.GetValue<TJSONArray>('containers').Items[1].GetValue<string>('parent') = 'Band1')
+      and VJson.GetValue<TJSONArray>('containers').Items[1].GetValue<Boolean>('new'), if VJson = nil then 'no JSON' else VJson.ToJSON);
+  finally
+    VJson.Free;
+  end;
+  VOutputs := ApplyGridWrite(VPlan, GridWriteDefaultIds(VPlan));
+  VDfm := OutputOf(VOutputs, '.dfm');
+  Check('B6 the DFM: the two Bands items added after Band0 (Caption, other lines, parent, Width), old item byte for byte',
+    VDfm.Contains(BANDS_WANT), Shown(VDfm));
+  Check('B7 the DFM: the two columns with Position.BandIndex / ColIndex / the Layout line / RowIndex',
+    VDfm.Contains(BANDED_QTY) and VDfm.Contains(BANDED_NOTE) and VDfm.Contains('object bvOrdersID: TcxGridDBBandedColumn'), Shown(VDfm));
+  Check('B8 nothing else changed: the layout view and the dataset are as in the fixture',
+    VDfm.Contains(Copy(Text(VForm.DfmBytes), Text(VForm.DfmBytes).IndexOf('    object lvOrders'), MaxInt)));
+  VPas := OutputOf(VOutputs, '.pas');
+  Check('B9 the unit declares the two columns as TcxGridDBBandedColumn',
+    VPas.Contains('    bvOrdersQTY: TcxGridDBBandedColumn;') and VPas.Contains('    bvOrdersNOTE: TcxGridDBBandedColumn;'), Shown(VPas));
+  VAgain := VForm;
+  VAgain.DfmBytes := VOutputs[0].NewBytes;
+  VAgain.UnitBytes := VOutputs[1].NewBytes;
+  VSecond := PlanGridWrite(VAgain, ViewsRequest('bvOrders', BandedRows, BandedContainers));
+  Check('B10 a second write has nothing to do', Length(VSecond.Changes) = 0, string.Join('|', RenderGridWriteText(VSecond)));
+  { negative controls }
+  VOther := PlanGridWrite(VForm, ViewsRequest('bvOrders', [PlacedRow('QTY', 'Qty', 'Band0', 0, 1, '')], nil));
+  Check('B11 control: a band the form has needs no Bands item', (Length(VOther.Containers) = 0) and (Length(VOther.Steps[0].Bands) = 0));
+  VOther := PlanGridWrite(VForm, ViewsRequest('bvOrders', [PlacedRow('QTY', 'Qty', 'Band3', 0, 0, '')], nil));
+  Check('B12 a band the repository has no row for becomes empty items up to its index (Band1, Band2, Band3)',
+    (Length(VOther.Steps[0].Bands) = 3) and (VOther.Steps[0].Bands[2].Lines[0] = 'item') and (Length(VOther.Steps[0].Bands[2].Lines) = 2));
+  VOther := PlanGridWrite(VForm, ViewsRequest('bvOrders', [PlacedRow('QTY', 'Qty', 'notaband', 0, 0, '')], nil));
+  Check('B13 a container that is no Band<n> blocks the column', VOther.Changes[0].Blocked.Contains('is no band'), VOther.Changes[0].Blocked);
+  VRows := [PlacedRow('QTY', 'Qty', '', 0, 0, 'Position.LineCount = 3')];
+  VOther := PlanGridWrite(VForm, ViewsRequest('bvOrders', VRows, nil));
+  Check('B14 a column without a band keeps its other Position lines and gets no BandIndex',
+    VOther.Steps[0].Lines[High(VOther.Steps[0].Lines) - 1] = '  Position.LineCount = 3', string.Join('|', VOther.Steps[0].Lines));
+  VAgain := VForm;
+  VAgain.UnitBytes := TEncoding.ANSI.GetBytes(Text(VForm.UnitBytes).Replace('cxGridDBBandedTableView, ', ''));
+  VOther := PlanGridWrite(VAgain, ViewsRequest('bvOrders', BandedRows, BandedContainers));
+  Check('B15 a unit that does not use cxGridDBBandedTableView blocks the columns',
+    (ChangeCount(VOther, True) = 2) and VOther.Changes[0].Blocked.Contains('does not use cxGridDBBandedTableView'),
+    VOther.Changes[0].Blocked);
+end;
+
+procedure TestLayout;
+var
+  VForm, VAgain: TGridCopyForm;
+  VPlan, VSecond, VOther: TGridWritePlan;
+  VOutputs: TArray<TDfmwOutput>;
+  VDfm, VPas: string;
+  VJson: TJSONObject;
+begin
+  VForm := ViewsForm;
+  VPlan := PlanGridWrite(VForm, ViewsRequest('lvOrders', LayoutRows, LayoutContainers));
+  Check('V1 a layout view is a view of the slice: class, ID stands, 2 inserts (QTY, NOTE), none blocked',
+    (VPlan.ViewClass = fgvCxGridDBLayoutView) and (Length(VPlan.Changes) = 2) and (ChangeCount(VPlan, True) = 0),
+    string.Join('|', RenderGridWriteText(VPlan)));
+  Check('V2 the plan adds the group Group2 only (Group_Root and Group1 are in the form); the existing item shows its group',
+    (Length(VPlan.Containers) = 1) and (VPlan.Containers[0].Name = 'lvOrdersGroup2') and (VPlan.Containers[0].Kind = fckGroup)
+    and (VPlan.Columns[0].ContainerName = 'lvOrdersGroup1') and not VPlan.IsNew[0], IntToStr(Length(VPlan.Containers)));
+  VOutputs := ApplyGridWrite(VPlan, GridWriteDefaultIds(VPlan));
+  VDfm := OutputOf(VOutputs, '.dfm');
+  Check('V3 the DFM: the new items with LayoutItem, the new group, the two TcxGridLayoutItem (Parent = the group)',
+    VDfm.Contains(LAYOUT_QTY) and VDfm.Contains(LAYOUT_GROUP2) and VDfm.Contains(LAYOUT_BOX2) and VDfm.Contains(LAYOUT_BOX3), Shown(VDfm));
+  Check('V4 the group is written once, before the layout items that sit in it',
+    (VDfm.IndexOf('object lvOrdersGroup2') >= 0) and (VDfm.IndexOf('object lvOrdersGroup2') < VDfm.IndexOf('object lvOrdersLayoutItem2'))
+    and (VDfm.IndexOf('object lvOrdersGroup2') = VDfm.LastIndexOf('object lvOrdersGroup2')));
+  VPas := OutputOf(VOutputs, '.pas');
+  Check('V5 the unit declares the items, the group and the layout items',
+    VPas.Contains('    lvOrdersQTY: TcxGridDBLayoutViewItem;') and VPas.Contains('    lvOrdersGroup2: TdxLayoutGroup;')
+    and VPas.Contains('    lvOrdersLayoutItem2: TcxGridLayoutItem;') and VPas.Contains('    lvOrdersLayoutItem3: TcxGridLayoutItem;'),
+    Shown(VPas));
+  VAgain := VForm;
+  VAgain.DfmBytes := VOutputs[0].NewBytes;
+  VAgain.UnitBytes := VOutputs[1].NewBytes;
+  VSecond := PlanGridWrite(VAgain, ViewsRequest('lvOrders', LayoutRows, LayoutContainers));
+  Check('V6 a second write has nothing to do', Length(VSecond.Changes) = 0, string.Join('|', RenderGridWriteText(VSecond)));
+  VJson := TJSONObject.ParseJSONValue(RenderGridWriteJson(VPlan)) as TJSONObject;
+  try
+    Check('V7 JSON: the group in containers (kind group, parent, width), the item''s container',
+      (VJson <> nil) and (VJson.GetValue<TJSONArray>('containers').Items[0].GetValue<string>('kind') = 'group')
+      and (VJson.GetValue<TJSONArray>('containers').Items[0].GetValue<string>('parent') = 'lvOrdersGroup_Root')
+      and (VJson.GetValue<TJSONArray>('containers').Items[0].GetValue<Integer>('width') = 120)
+      and (VJson.GetValue<TJSONArray>('columns').Items[1].GetValue<string>('container') = 'lvOrdersGroup2'),
+      if VJson = nil then 'no JSON' else VJson.ToJSON);
+  finally
+    VJson.Free;
+  end;
+  { negative controls }
+  VOther := PlanGridWrite(VForm, ViewsRequest('lvOrders', LayoutRows, nil));
+  Check('V8 a group the repository has no row for blocks the column that needs it, not the others',
+    (VOther.Changes[0].Blocked.Contains('lvOrdersGroup2 is not in the repository')) and (VOther.Changes[1].Blocked = ''),
+    string.Join('|', RenderGridWriteText(VOther)));
+  VOther := PlanGridWrite(VForm, ViewsRequest('lvOrders', [PlacedRow('QTY', 'Qty', 'lvOrdersLayoutItem1', 0, 0, '')], LayoutContainers));
+  Check('V9 a container that is another kind of component blocks the column',
+    VOther.Changes[0].Blocked.Contains('not a layout group'), VOther.Changes[0].Blocked);
+  VOther := PlanGridWrite(VForm, ViewsRequest('lvOrders', [Row('QTY', frkData, 'Qty', 0)], nil));
+  Check('V10 a row with no placement is added as an item without LayoutItem',
+    (VOther.Changes[0].Blocked = '') and (Length(VOther.Steps[0].Boxes) = 0) and (Length(VOther.Containers) = 0));
+  VAgain := VForm;
+  VAgain.UnitBytes := TEncoding.ANSI.GetBytes(Text(VForm.UnitBytes).Replace('cxGridLayoutView, ', ''));
+  VOther := PlanGridWrite(VAgain, ViewsRequest('lvOrders', LayoutRows, LayoutContainers));
+  Check('V11 a unit that does not use cxGridLayoutView blocks the columns with a layout item',
+    VOther.Changes[0].Blocked.Contains('does not use cxGridLayoutView'), VOther.Changes[0].Blocked);
+end;
+
+procedure TestTableViewIgnoresPlacement;
+var
+  VPlain, VPlaced: TArray<TGridWriteRow>;
+  VForm: TGridCopyForm;
+  VA, VB: TArray<TDfmwOutput>;
+  VPlanA, VPlanB: TGridWritePlan;
+  VI: Integer;
+begin
+  VForm := Fixture;
+  VPlain := FixtureRows;
+  VPlaced := FixtureRows;
+  for VI := 0 to High(VPlaced) do
+  begin
+    VPlaced[VI].ContainerName := 'Band1';
+    VPlaced[VI].RowIndex := 2;
+    VPlaced[VI].ColIndex := 3;
+    VPlaced[VI].Layout := 'Position.LineCount = 2';
+  end;
+  VPlanA := PlanGridWrite(VForm, Request('tvOrders', VPlain));
+  VPlanB := PlanGridWrite(VForm, ViewsRequest('tvOrders', VPlaced, [Cont('Band1', fckBand, 1, '', 'x', 0, '')]));
+  VA := ApplyGridWrite(VPlanA, GridWriteDefaultIds(VPlanA));
+  VB := ApplyGridWrite(VPlanB, GridWriteDefaultIds(VPlanB));
+  Check('T1 a table view ignores placement and containers: the same plan, the same bytes',
+    (VPlanA.PlanId = VPlanB.PlanId) and (Length(VPlanB.Containers) = 0) and (Text(VA[0].NewBytes) = Text(VB[0].NewBytes))
+    and (Text(VA[1].NewBytes) = Text(VB[1].NewBytes)));
+  CheckRaises('T2 a TFDMemTable is still no view', procedure begin PlanGridWrite(VForm, Request('memOrders', nil)); end,
+    EGridWriteError, 'not a TcxGridDBTableView, TcxGridDBBandedTableView, TcxGridDBLayoutView or TDBGrid');
+end;
+
 { ---- the repository side ---- }
 
 procedure Exec(pConn: TFDConnection; const pSql: string);
@@ -461,6 +761,34 @@ begin
     [ftString, ftString, ftInteger, ftString, ftInteger, ftString, ftString, ftString]);
 end;
 
+function Keyed(const pForm, pView: string; const pContainer: TFrGridContainer): TFrGridContainer;
+begin
+  Result := pContainer;
+  Result.FormName := pForm;
+  Result.ViewName := pView;
+end;
+
+{ The stored banded and layout columns and their bands / groups of the views fixture (form frmPlace). }
+procedure MakePlacedRepo(pConn: TFDConnection);
+var
+  VCont: TFrGridContainer;
+  VBands, VGroups: TArray<TFrGridContainer>;
+begin
+  Exec(pConn, 'INSERT INTO "DL_GRID_COLUMNS" ("FORM_NAME", "VIEW_NAME", "COLUMN_NAME", "TABLE_NAME", "FIELD_NAME", ' +
+    '"COLUMN_INDEX", "VIEW_CLASS", "CONTAINER_NAME", "ROW_INDEX", "COL_INDEX", "LAYOUT") VALUES (''frmPlace'', ''bvOrders'', ' +
+    '''bvOrdersQTY'', ''ORDERS'', ''QTY'', 0, ''TcxGridDBBandedTableView'', ''Band2'', 0, 1, ''Position.LineCount = 2'')');
+  Exec(pConn, 'INSERT INTO "DL_GRID_COLUMNS" ("FORM_NAME", "VIEW_NAME", "COLUMN_NAME", "TABLE_NAME", "FIELD_NAME", ' +
+    '"COLUMN_INDEX", "VIEW_CLASS", "CONTAINER_NAME", "LAYOUT") VALUES (''frmPlace'', ''lvOrders'', ''lvOrdersQTY'', ''ORDERS'', ' +
+    '''QTY'', 0, ''TcxGridDBLayoutView'', ''lvOrdersGroup2'', ''LayoutItem = lvOrdersLayoutItem2'' || char(13, 10) || ''AlignHorz = ahClient'')');
+  VBands := nil;
+  for VCont in BandedContainers do
+    VBands := VBands + [Keyed('frmPlace', 'bvOrders', VCont)];
+  SaveGridContainers(pConn, 'frmPlace', 'bvOrders', VBands);
+  VGroups := nil;
+  for VCont in LayoutContainers do
+    VGroups := VGroups + [Keyed('frmPlace', 'lvOrders', VCont)];
+  SaveGridContainers(pConn, 'frmPlace', 'lvOrders', VGroups);
+end;
 { The schema-6 repository of the fixture rows (table ORDERS) plus rows the loader must leave out. }
 procedure MakeRepo(const pPath: string);
 var
@@ -488,6 +816,7 @@ begin
     Exec(VConn, 'INSERT INTO "DL_GRID_COLUMNS" ("FORM_NAME", "VIEW_NAME", "COLUMN_NAME", "TABLE_NAME", "FIELD_NAME", ' +
       '"COLUMN_INDEX", "VIEW_CLASS", "CAPTION", "WIDTH") VALUES (''frmWrite'', ''tvOther'', ''tvOtherTOTAL'', ' +
       '''ORDERS'', ''TOTAL'', 0, ''TcxGridDBTableView'', ''Sum total'', 99)');
+    MakePlacedRepo(VConn);
   finally
     VConn.Free;
   end;
@@ -507,6 +836,7 @@ var
   VPath: string;
   VConn: TFDConnection;
   VRows: TArray<TGridWriteRow>;
+  VContainers: TArray<TFrGridContainer>;
 begin
   VPath := TPath.Combine(TPath.GetTempPath, Format('drag-lint-gridwrite-%d.dlrepo', [GetCurrentProcessId]));
   MakeRepo(VPath);
@@ -529,6 +859,20 @@ begin
         (VRows[0].FieldName = 'TOTAL') and (VRows[0].Caption = 'Sum total') and (VRows[0].Width = 99)
         and (VRows[0].ColumnName = 'tvOtherTOTAL'));
       Check('L5 a table without rows gives none', Length(LoadGridWriteRows(VConn, 'frmWrite', 'tvOrders', 'NOSUCH')) = 0);
+      VRows := LoadGridWriteRows(VConn, 'frmPlace', 'bvOrders', 'ORDERS');
+      Check('L7 a stored banded column carries its placement (band, row, column, the Layout line); the others none',
+        (VRows[0].FieldName = 'QTY') and (VRows[0].ContainerName = 'Band2') and (VRows[0].RowIndex = 0) and (VRows[0].ColIndex = 1)
+        and (VRows[0].Layout = 'Position.LineCount = 2') and (VRows[1].ContainerName = ''), VRows[0].ContainerName);
+      VRows := LoadGridWriteRows(VConn, 'frmPlace', 'lvOrders', 'ORDERS');
+      Check('L8 a stored layout item carries its group and its layout lines',
+        (VRows[0].ContainerName = 'lvOrdersGroup2') and VRows[0].Layout.StartsWith('LayoutItem = lvOrdersLayoutItem2'), VRows[0].Layout);
+      VContainers := LoadGridWriteContainers(VConn, 'frmPlace', 'bvOrders');
+      Check('L9 the bands of the view, in the repository''s order',
+        (Length(VContainers) = 3) and (VContainers[2].Name = 'Band2') and (VContainers[2].ParentName = 'Band1')
+        and (VContainers[1].Properties = 'Options.Moving = False'), IntToStr(Length(VContainers)));
+      Check('L10 the groups of the layout view, root first',
+        (Length(LoadGridWriteContainers(VConn, 'frmPlace', 'lvOrders')) = 3)
+        and (Length(LoadGridWriteContainers(VConn, 'frmPlace', 'tvNone')) = 0));
     finally
       VConn.Free;
     end;
@@ -542,6 +886,21 @@ begin
     try
       CheckRaises('L6 a schema-5 repository is refused', procedure begin LoadGridWriteRows(VConn, 'f', 'v', 'T'); end,
         EFrGridModelError, 'repo migrate --apply');
+    finally
+      VConn.Free;
+    end;
+  finally
+    TFile.Delete(VPath);
+  end;
+  VPath := TPath.Combine(TPath.GetTempPath, Format('drag-lint-gridwrite6-%d.dlrepo', [GetCurrentProcessId]));
+  CreateRepository(VPath, REPO_SCHEMA_VERSION_GRID);
+  try
+    VConn := OpenRepository(VPath, True);
+    try
+      CheckRaises('L11 a schema-6 repository holds no bands or groups: refused for a banded / layout view',
+        procedure begin LoadGridWriteContainers(VConn, 'frmPlace', 'bvOrders'); end, EFrGridModelError, 'repo migrate --apply');
+      Check('L12 control: a schema-6 repository still serves the rows of a table view',
+        Length(LoadGridWriteRows(VConn, 'frmWrite', 'tvOrders', 'ORDERS')) = 0);
     finally
       VConn.Free;
     end;
@@ -577,6 +936,14 @@ begin
     ApplyTo(ParamStr(ARG_FIRST), ParamStr(ARG_SECOND));
     Exit;
   end;
+  if (ParamCount = ARG_FIRST) and (ParamStr(ARG_SWITCH) = '--make-repo6') then
+  begin
+    if TFile.Exists(ParamStr(ARG_FIRST)) then
+      TFile.Delete(ParamStr(ARG_FIRST));
+    CreateRepository(ParamStr(ARG_FIRST), REPO_SCHEMA_VERSION_GRID);
+    Writeln('REPO ', ParamStr(ARG_FIRST));
+    Exit;
+  end;
   if (ParamCount = ARG_FIRST) and (ParamStr(ARG_SWITCH) = '--make-repo') then
   begin
     MakeRepo(ParamStr(ARG_FIRST));
@@ -590,6 +957,9 @@ begin
     TestApplyTableView;
     TestDbGrid;
     TestSelectAndRefusals;
+    TestBanded;
+    TestLayout;
+    TestTableViewIgnoresPlacement;
     TestLoader;
   except
     on E: Exception do
