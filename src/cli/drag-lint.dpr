@@ -259,7 +259,8 @@ uses
   DRagLint.FieldRepo.SqlBackup in '..\sql\DRagLint.FieldRepo.SqlBackup.pas',
   DRagLint.CLI.RepoGridCopy in 'DRagLint.CLI.RepoGridCopy.pas',
   DRagLint.FieldRepo.GridModel in '..\sql\DRagLint.FieldRepo.GridModel.pas', { v160 FRAME: grid column / unbound entry model }
-  DRagLint.FieldRepo.GridRead in '..\sql\DRagLint.FieldRepo.GridRead.pas', { v160 FRAME scaffold, lane FR-READ }
+  DRagLint.FieldRepo.GridRead in '..\sql\DRagLint.FieldRepo.GridRead.pas', { v160 FR-READ: DFM grid reader }
+  DRagLint.FieldRepo.GridReadPlan in '..\sql\DRagLint.FieldRepo.GridReadPlan.pas', { v160 FR-READ: read-grid plan / apply }
   DRagLint.FieldRepo.GridWrite in '..\sql\DRagLint.FieldRepo.GridWrite.pas', { v160 FRAME scaffold, lane FR-WRITE }
   DRagLint.CLI.RepoGridRead in 'DRagLint.CLI.RepoGridRead.pas', { v160 FRAME scaffold, lane FR-READ }
   DRagLint.CLI.RepoGridWrite in 'DRagLint.CLI.RepoGridWrite.pas', { v160 FRAME scaffold, lane FR-WRITE }
