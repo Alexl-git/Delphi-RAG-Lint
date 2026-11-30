@@ -12788,7 +12788,7 @@ begin
   { 1.61 EXT item 11: an implied for-in member is spanned on the ITERABLE, so the text after the
     span is the iterable's own arguments (`for X in Make(1) do`); the compiler's call takes none. }
   if (Lines <> nil) and (ACallRef.StartLine >= 1) and (ACallRef.StartLine <= Lines.Count)
-     and IsForInImplicitSite(ACallRef.NameText, Lines[ACallRef.StartLine - 1], ACallRef.StartCol) then
+     and IsForInImplicitSite(ACallRef.NameText, ACallRef.ReceiverText, Lines[ACallRef.StartLine - 1], ACallRef.StartCol) then
   begin
     ArgCount := 0;
     ArgsKnown:= True;
@@ -13409,7 +13409,7 @@ begin
   if FForInIntrinsicOff or (ARcv = '') or (ARcv = REF_RECEIVER_TOO_LONG) then Exit;
   var Lines: TStringList:= LinesOf(ARef.FileId);
   if (Lines = nil) or (ARef.StartLine < 1) or (ARef.StartLine > Lines.Count)
-     or not IsForInImplicitSite(ARef.NameText, Lines[ARef.StartLine - 1], ARef.StartCol) then Exit;
+     or not IsForInImplicitSite(ARef.NameText, ARcv, Lines[ARef.StartLine - 1], ARef.StartCol) then Exit;
   var Iterable: string:= ARcv;
   if not SameText(ARef.NameText, FORIN_GET_ENUMERATOR) then
   begin
