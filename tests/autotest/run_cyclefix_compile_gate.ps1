@@ -35,7 +35,11 @@ if (-not $Exe) { $Exe = $(if (Test-Path -LiteralPath "$PSScriptRoot\..\..\third_
 function Remove-Scratch {
   if ($script:Failed -and $KeepScratch) { Write-Host "scratch kept: $WorkDir" -ForegroundColor Yellow; return }
   Set-Location -LiteralPath $env:TEMP
-  if (Test-Path -LiteralPath $WorkDir) { [IO.Directory]::Delete($WorkDir, $true) }
+  # v160 TESTINFRA: bounded retry (20 x 500 ms) while a just-exited engine / build still holds a file; a lock that outlives it is a WARNING, not a failed run
+  for ($i = 0; ($i -lt 20) -and (Test-Path -LiteralPath $WorkDir); $i++) {
+    try { [IO.Directory]::Delete($WorkDir, $true) } catch { Start-Sleep -Milliseconds 500 }
+  }
+  if (Test-Path -LiteralPath $WorkDir) { Write-Host "WARNING: scratch not removed: $WorkDir" -ForegroundColor Yellow }
 }
 trap { $script:Failed = $true; Remove-Scratch; break }
 

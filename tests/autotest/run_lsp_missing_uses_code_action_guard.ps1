@@ -121,7 +121,19 @@ function Read-Frames([string]$Out) {
 # Returns the quickfix actions for the whole file (codeAction id=2). The full
 # reply, the initialize result and the published diagnostics land in
 # $script:LastAll / $script:LastInit / $script:LastDiags.
+# v160 TESTINFRA: bounded retry for the load flake -- a cold `lsp` child under a loaded machine sometimes exits before
+# answering codeAction id=2 (no reply frame -> $null; 21..48 s run-to-run on an idle box, no repro in 4 runs). Only a
+# MISSING reply is retried (max 3 attempts, 2 s apart); a reply with wrong content is never retried, so a real
+# regression still fails every attempt and the Check lines below go red.
 function Get-Actions([string]$Unit, [string]$Dir = $src, [string]$Db = $db) {
+  for ($attempt = 1; $attempt -le 3; $attempt++) {
+    $res = Get-ActionsOnce $Unit $Dir $Db
+    if ($null -ne $res) { return ,$res }
+    if ($attempt -lt 3) { Write-Host "  (no codeAction reply for $Unit, attempt $attempt of 3; retrying)" -ForegroundColor Yellow; Start-Sleep -Seconds 2 }
+  }
+  return $null
+}
+function Get-ActionsOnce([string]$Unit, [string]$Dir = $src, [string]$Db = $db) {
   $f = Join-Path $Dir $Unit
   $uri = 'file:///' + $f.Replace([string][char]92, '/')
   $text = [IO.File]::ReadAllText($f)
