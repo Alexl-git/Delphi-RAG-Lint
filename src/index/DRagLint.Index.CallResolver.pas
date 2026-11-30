@@ -701,9 +701,9 @@ type
     FSiteArgCount   : Integer;
     FSiteShapes     : TArray<TArgShape>;
     // 151 RB-B: per argument of the same site, the declared type key (lower
-    // case, no blanks) of a plain identifier whose type is NOT a built-in
-    // family (a class, a class reference, a record, an enum ...); '' for any
-    // other argument. Filled with FSiteShapes, valid while FSiteShapesState = 1.
+    // case, no blanks) of a plain identifier whose type is known -- since G79
+    // (1.61) a built-in family type too; '' for any other argument. Filled
+    // with FSiteShapes, valid while FSiteShapesState = 1.
     FSiteArgTypes   : TArray<string>;
     FSiteShapesState: Integer;
     // Per-run counters of the bare member-read pass.
@@ -2311,9 +2311,9 @@ type
     /// <summary>rb5-ovl: the shape of a bare-identifier argument, from its
     /// declared type as TypeReceiver reads it at the current site.</summary>
     /// <param name="AName">The identifier.</param>
-    /// <param name="ATypeKey">Out (151 RB-B): the declared type text, lower
-    /// case without blanks, when it is known and NOT a built-in family (the
-    /// result is then asUnknown); '' otherwise.</param>
+    /// <param name="ATypeKey">Out (151 RB-B, G79 1.61): the declared type text,
+    /// lower case without blanks, whenever it is known -- a built-in family
+    /// type (string, Integer, Int64, ...) included; '' otherwise.</param>
     /// <returns>An *Var shape for a built-in scalar or string type; asUnknown
     /// otherwise.</returns>
     /// <remarks>
@@ -6472,7 +6472,11 @@ begin
     pfChar  : Result:= asCharVar;
     pfBool  : Result:= asBoolVar;
   end;
-  if Result = asUnknown then ATypeKey:= Key;
+  { G79 (1.61): the key is kept for a built-in family type too. The shape table
+    cannot tell Integer from Int64 or string from TStringList (afMaybe), only
+    the exact type can -- ORM3's TABZMemoryStream.WriteB / Read sets, ~3.85k
+    ambiguous sites per DB. }
+  ATypeKey:= Key;
 end;
 
 function TCallResolver.SiteArgShapes(AArgCount: Integer; out AShapes: TArray<TArgShape>): Boolean;
