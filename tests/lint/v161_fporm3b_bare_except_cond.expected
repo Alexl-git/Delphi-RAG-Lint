@@ -1,0 +1,11 @@
+# v161 FP-ORM3B bare-except ruling (BASICSF.pas:6554 `except if not IgnoreErrors then raise; end;`):
+# a handler that re-raises on a condition is a deliberate propagate-or-ignore
+# policy, not a blind catch-all -- lines 13, 18, 25 and 30 must stay silent.
+# Positive controls: a re-raise that exists only in a COMMENT (35) and a handler
+# with no raise at all (41) still fire.
+bare-except 35
+bare-except 41
+!bare-except 13
+!bare-except 18
+!bare-except 25
+!bare-except 30

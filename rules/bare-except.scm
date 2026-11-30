@@ -34,7 +34,21 @@
 ; propagate, the idiom a bare except exists for (Storage.SQLite.pas:8464;
 ; 15 of 86 self-LoopZero findings). The trailing `.` anchors @last to the last
 ; named child of the handler's statements; it does not touch the kExcept side.
+;
+; v161 FP-ORM3B ruling 2026-11-30: a handler that re-raises on a CONDITION
+; (`except if not IgnoreErrors then raise; end;`, BASICSF.pas:6554; also the
+; `else raise` and `then begin Log; raise; end` forms) is a deliberate
+; propagate-or-ignore policy chosen by the caller, not a blind catch-all: every
+; exception is routed through a decision, and `on E: Exception do` -- the only
+; spelling the advice could lead to without changing what is caught -- would
+; swallow exactly the same set. Silent. The @h predicate looks for a bare
+; `raise` reached through `then` / `else` (directly or inside a begin block);
+; a `then` behind `//` on its line does not count, so a re-raise that only
+; survives in a comment still fires. Handlers that only log, or that fall back
+; to a default with no raise anywhere, keep firing.
+; Guard: tests\lint\v161_fporm3b_bare_except_cond.pas.
 ((try
   (kExcept) @warn
-  except: (statements (_) @last .))
-  (#not-match? @last "^(?i)raise\\s*;?$"))
+  except: (statements (_) @last .) @h)
+  (#not-match? @last "^(?i)raise\\s*;?$")
+  (#not-match? @h "(?im)^[^/\\n]*\\b(then|else)\\s+(begin\\b[^/]*?)?raise\\s*(;|end\\b|$)"))

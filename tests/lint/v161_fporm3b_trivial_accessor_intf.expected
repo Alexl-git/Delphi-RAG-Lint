@@ -1,0 +1,12 @@
+# v161 FP-ORM3B: an accessor that implements an INTERFACE method cannot be
+# dropped for a direct field read -- the interface needs the method (ORM3
+# COMMON\OBJECTS TmcX.GetY for ImcX, 2344 of 2346 trivial-accessor findings).
+# Silent: GetName / SetName (in-file IHasName declares them, lines 43 / 48) and
+# GetCode (TElsewhere implements an interface this file cannot see, line 58).
+# Positive controls: GetCity (class implements IHasName, which does NOT declare
+# GetCity, line 53) and GetSize (plain class, line 63) still fire.
+trivial-accessor 53
+trivial-accessor 63
+!trivial-accessor 43
+!trivial-accessor 48
+!trivial-accessor 58
