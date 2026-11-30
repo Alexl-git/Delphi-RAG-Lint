@@ -1310,6 +1310,41 @@ Check 'check 9: accepted-flag set is populated' ($accepted.Count -gt 100) `
 Check 'check 9: --help flag set is populated' ($helpSet.Count -gt 100) `
   "only $($helpSet.Count) flag(s) in --help"
 
+# --- check 9b: CommandLineValue / CommandLineFlag flags of the `repo` verbs (v160 TESTINFRA, REV-159 D1) ---
+# The `repo` ORM verbs read their flags with CommandLineValue('--x', ..) inside the routine they dispatch to, not
+# through ParseArgs/TArgs, so the sets above never saw them: 1.59 added `--db` / `--library-db` to
+# gen-orm / update-orm / gen-dataservice with no --help text and every check passed. Get-CommandLineFlagVerbs
+# (lib\DocsSurfaceHarvest.ps1) derives verb -> flags from source (floor, not proof: only routines defined in the
+# dispatching unit, only dispatch lines that spell the verb); each must be on that verb's --help block.
+# RepoOrmVerb reads ALL its flags for all four ORM subs, so a flag a sub does not consume is exempt BY NAME below;
+# the exemption is two-way asserted (still read, still undocumented) so it cannot rot into a suppression list.
+$RepoVerbFlagExempt = [ordered]@{
+  'gen-orm'             = @('--client-dir', '--overwrite-edited', '--save-form', '--server-dir')   # update-orm / gen-dataservice only
+  'gen-dataservice'     = @('--code-dir', '--overwrite-edited')                                    # gen-orm / update-orm only
+  'upgrade-orm-headers' = @('--client-dir', '--db', '--library-db', '--overwrite-edited', '--save-form', '--server-dir')  # reads no index / regions
+}
+$repoSrcs = [ordered]@{}
+foreach ($rf in @(Get-ChildItem -LiteralPath (Join-Path $Repo 'src\cli') -Filter 'DRagLint.CLI.Repo*.pas' -File | Sort-Object Name)) { $repoSrcs[$rf.Name] = [IO.File]::ReadAllText($rf.FullName) }
+$rvf = Get-CommandLineFlagVerbs $repoSrcs
+Check 'check 9b: the repo ORM verbs'' CommandLineValue flags were derived' (($rvf.ContainsKey('gen-orm')) -and ($rvf['gen-orm'] -contains '--db') -and ($rvf['gen-orm'] -contains '--library-db') -and ($rvf.Count -ge 4)) `
+  "derived verbs: $(($rvf.Keys | Sort-Object) -join ', ') -- was RepoOrmVerb / DispatchRepo restructured?"
+$rvfMissing = @(Get-UndocumentedRepoVerbFlags $rvf $helpText $RepoVerbFlagExempt)
+Check 'check 9b: every flag a repo verb reads via CommandLineValue is on that verb''s --help block' ($rvfMissing.Count -eq 0) `
+  "undocumented (verb flag): $($rvfMissing -join '; ')"
+$rvfStale = @(foreach ($ev in $RepoVerbFlagExempt.Keys) { foreach ($ef in $RepoVerbFlagExempt[$ev]) {
+  $stillRead = $rvf.ContainsKey($ev) -and ($rvf[$ev] -contains $ef)
+  $stillUndoc = @(Get-UndocumentedRepoVerbFlags @{ $ev = @($ef) } $helpText).Count -eq 1
+  if (-not ($stillRead -and $stillUndoc)) { "$ev $ef" } } })
+Check 'check 9b: every exemption is still read and still undocumented' ($rvfStale.Count -eq 0) "stale exemption(s): $($rvfStale -join '; ')"
+# POSITIVE CONTROL: plant a flag read in RepoOrmVerb (in memory) -- the derivation must surface it for all four ORM
+# verbs and the comparison must name it as undocumented. A check that cannot go red here is vacuous.
+$planted = [ordered]@{}; foreach ($k in $repoSrcs.Keys) { $planted[$k] = $repoSrcs[$k] }
+$planted['DRagLint.CLI.Repo.pas'] = $repoSrcs['DRagLint.CLI.Repo.pas'].Replace("Opt.Tables:= CommandLineValue('--table', '');", "Opt.Tables:= CommandLineValue('--table', ''); Opt.Zz:= CommandLineValue('--zz-planted-flag', '');")
+$plantedMissing = @(Get-UndocumentedRepoVerbFlags (Get-CommandLineFlagVerbs $planted) $helpText $RepoVerbFlagExempt)
+Check 'check 9b CONTROL: a planted CommandLineValue(''--zz-planted-flag'') is reported undocumented for gen-orm' `
+  (($plantedMissing -contains 'gen-orm --zz-planted-flag') -and ($plantedMissing.Count -eq $rvfMissing.Count + 4)) `
+  "planted run reported: $($plantedMissing -join '; ') (the plant did not apply, or the check is blind to it)"
+
 # --- F0: the exe is a BUILT ARTIFACT; source and exe must agree --------------
 # third_party\dll-win64\drag-lint.exe is not tracked, so this check compares a
 # built artifact against source on disk -- two points in time. Without F0, a

@@ -58,7 +58,9 @@ New-Item -ItemType Directory -Path $src -Force | Out-Null
 $engDir = Join-Path $WorkDir 'eng'
 New-Item -ItemType Directory -Path $engDir -Force | Out-Null
 $exeDir = Split-Path -Parent $exePath
-Copy-Item $exePath (Join-Path $engDir 'drag-lint.exe') -Force
+# v160 TESTINFRA: the exe is ~120 MB; hard-link it (same volume) instead of copying per run, copy only when the link is refused.
+$engExe = Join-Path $engDir 'drag-lint.exe'
+try { $null = New-Item -ItemType HardLink -Path $engExe -Target $exePath -ErrorAction Stop } catch { Copy-Item $exePath $engExe -Force }
 Get-ChildItem $exeDir -File | Where-Object { $_.Extension -in '.dll', '.castlib' } | ForEach-Object { Copy-Item $_.FullName (Join-Path $engDir $_.Name) -Force }
 $exePath = Join-Path $engDir 'drag-lint.exe'
 Write-Ascii (Join-Path $engDir 'drag-lint.json') ('{"settings":{"defaultPlatform":"Win32","maxJobs":1},"indexes":{"outDir":"' + $WorkDir.Replace('\', '/') + '","sections":[{"name":"Lib","db":"library-Fixture.sqlite","source":"registry-libraries","platforms":["Win32"]}]}}')
