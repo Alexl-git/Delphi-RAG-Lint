@@ -4033,11 +4033,12 @@ var
     if (ATypeText = '') or (ATypeText = AMBIGUOUS_DECL_TYPE) then Exit;
     { v156 FP-S: a Variant / OleVariant target is arithmetic, not a string build; variant-in-loop reports it (G-30). }
     if MatchText(Trim(ATypeText), ['Variant', 'OleVariant', 'System.Variant', 'System.OleVariant']) then Exit(True);
+    { TAILS161 (1.62): a container text is decided BEFORE the store, which strips the generic arguments and resolves
+      `TArray<string>` to the RTL class TArray (tcClass, "may overload +"), so an array append was reported as a string
+      build whenever a library was indexed. A dynamic array or a set is never a string. }
+    if IsContainerType(ATypeText) or (AliasContainerTarget(ATypeText) <> '') then Exit(True); { also an alias: `TRows = TArray<TRow>` }
     C:= AStore.ResolveTypeCategory(ATypeText, AFileId);
-    if C <> tcUnknown then Exit(C in NON_STRING_CATEGORIES);
-    { No category for container types: a dynamic array or a set is never a string,
-      directly or through a type alias (`TRows = TArray<TRow>`). }
-    Result:= IsContainerType(ATypeText) or (AliasContainerTarget(ATypeText) <> '');
+    Result:= (C <> tcUnknown) and (C in NON_STRING_CATEGORIES);
   end;
 
   { Innermost enclosing routine's declaration first, then the file-wide map. }

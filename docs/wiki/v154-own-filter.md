@@ -44,7 +44,7 @@ built-in name, because in business code a vendor is a supplier: add it yourself.
 ```
 lint-all: third-party: 3 file(s) not scanned, 5 project-wide finding(s) dropped (per-file rules did not run there); --lint-third-party shows them
           vendored folder 'third_party': 2 file(s), 4 finding(s)
-          library path C:\Work\lib: 1 file(s), 1 finding(s)
+          library path <library folder>: 1 file(s), 1 finding(s)
           dropped by rule: unused-public-symbol 5
 lint-all: 41 finding(s) -- 0 error(s), 41 warning(s), 0 info, 0 hint -- 12 file(s) scanned; 3 third-party file(s) skipped
 ```

@@ -21,7 +21,7 @@ when omitted. An index must still exist.
 ## Example
 Illustrative only:
 ```
-drag-lint generate-docs --qname MyApp.TCustomerOrder.Total --format xmldoc --db C:\Projects\MyApp\_D-RAG\MyApp.sqlite
+drag-lint generate-docs --qname MyApp.TCustomerOrder.Total --format xmldoc --db <project folder>\_D-RAG\MyApp.sqlite
 ```
 This would produce a doc-comment stub for the `Total` member of
 `TCustomerOrder`.
