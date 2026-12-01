@@ -56,6 +56,8 @@ uses
 
 const
   OPEN_SOURCE_PIPE_NAME = '\\.\pipe\drag-lint-open-source';
+  { v1.62 SHUTDOWN-AV: the final bounded join of the listener in StopOpenSourceServer. }
+  OPEN_SOURCE_STOP_JOIN_MS = 2000;
   { Not declared by Winapi.Windows. Refuses a client connecting over the
     network (SMB), so only processes on this machine can reach the pipe. Other
     local USERS are already kept out by the default DACL a nil
@@ -297,7 +299,7 @@ begin
     and let it self-free on terminate rather than free a live thread (which would
     AV) -- a one-thread leak at unload beats a hung IDE. v1.62 SHUTDOWN-AV: the
     leaked thread's code is in this BPL, so JoinOrPin pins it on timeout. }
-    if JoinOrPin(GServer, 2000, 'open-source pipe server') then FreeAndNil(GServer)
+    if JoinOrPin(GServer, OPEN_SOURCE_STOP_JOIN_MS, 'open-source pipe server') then FreeAndNil(GServer)
     else
     begin
       GServer.FreeOnTerminate:= True;

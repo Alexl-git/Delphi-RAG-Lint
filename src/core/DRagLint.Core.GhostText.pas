@@ -526,6 +526,7 @@ var
   Listen: TSocket;
   Ready : TFdSet;
   Wait  : TTimeVal;
+  Polled: Integer;
 begin
   while TInterlocked.CompareExchange(FStopping, 0, 0) = 0 do
   begin
@@ -539,10 +540,9 @@ begin
     _FD_SET(Listen, Ready);
     Wait.tv_sec := 0;
     Wait.tv_usec:= ACCEPT_POLL_MS * USEC_PER_MSEC;
-    case select(0, @Ready, nil, nil, @Wait) of
-      0           : Continue;   { nothing pending: re-check the flag }
-      SOCKET_ERROR: Break;      { closed by Stop, or a real error }
-    end;
+    Polled:= select(0, @Ready, nil, nil, @Wait);
+    if Polled = SOCKET_ERROR then Break;   { closed by Stop, or a real error }
+    if Polled = 0 then Continue;           { nothing pending: re-check the flag }
     Client:= accept(Listen, nil, nil);
     if Client = INVALID_SOCKET then Break;   { closed by Stop, or a real error }
     SetHandleInformation(THandle(Client), HANDLE_FLAG_INHERIT, 0);
@@ -557,7 +557,11 @@ begin
     begin
       FClientCS.Enter;
       try
-        if FClient <> INVALID_SOCKET then begin closesocket(FClient); FClient:= INVALID_SOCKET; end;
+        if FClient <> INVALID_SOCKET then
+        begin
+          closesocket(FClient);
+          FClient:= INVALID_SOCKET;
+        end;
       finally
         FClientCS.Leave;
       end;

@@ -51,13 +51,13 @@ function JoinOrPin(AThread: TThread; ATimeoutMs: Cardinal; const AWho: string): 
 /// unmaps it while the process lives.</summary>
 /// <param name="AAddress">Any address inside the module (code, VMT, data).</param>
 /// <returns>True when a module was found and pinned.</returns>
-function PinModuleOf(AAddress: Pointer): Boolean;
+function PinModuleOf(AAddress: Pointer): Boolean; // dl:ok unused-public-symbol@2d8c -- public for tests\teardown\ThreadJoinTests.dpr, which pins without a thread
 
 /// <summary>Number of threads JoinOrPin abandoned in this process.</summary>
-function AbandonedThreadCount: Integer;
+function AbandonedThreadCount: Integer; // dl:ok unused-public-symbol@4b6e -- public for tests\teardown ThreadJoinTests / GhostTextStopTests
 
 /// <summary>True once any module was pinned by JoinOrPin / PinModuleOf.</summary>
-function ModulePinned: Boolean;
+function ModulePinned: Boolean; // dl:ok unused-public-symbol@1b36 -- public for tests\teardown\ThreadJoinTests.dpr
 
 /// <summary>The teardown summary fragment for the plugin's last log line:
 /// 'abandoned threads=N, module pinned=Y|N'.</summary>
@@ -83,7 +83,7 @@ var
 procedure Trace(const AMsg: string);
 begin
   if Assigned(GThreadJoinTrace) then
-    try GThreadJoinTrace(AMsg); except end;
+    try GThreadJoinTrace(AMsg); except end; // dl:ok empty-except@7ef7, try-except-swallowed@7ef7 -- a broken trace sink must not break the teardown it is tracing (same contract as GGhostTextTrace)
 end;
 
 const
