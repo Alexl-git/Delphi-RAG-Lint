@@ -140,7 +140,7 @@ type
   /// fieldrepo.lookup.loaders are recognised (auto-detection is not built). An Open whose argument is no literal is
   /// told from the source line (X6-5). The connection opens on first use and stays open until the object is freed.
   /// Not thread-safe.</remarks>
-  TIndexLookupFacts = class(TInterfacedObject, ILookupFacts)
+  TIndexLookupFacts = class(TInterfacedObject, ILookupFacts)  // dl:ok high-response@52f2 -- the class IS the index-facts surface of the lookup resolver (holders, code proof, reachability); its response set is the SQL and the per-fact readers
   strict private
     FDbs: TArray<string>;
     FSettings: TLookupSettings;

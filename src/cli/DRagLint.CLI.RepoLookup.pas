@@ -176,7 +176,7 @@ begin
         Continue;
       VQuery.Close;
       VQuery.ParamByName('T').AsString := VTable;
-      VQuery.Open;
+      VQuery.Open;  // dl:ok query-in-loop@8761 -- one parameterised query re-opened per dataset of ONE form (a handful); the rows per dataset are what the loop resolves, a set read would need the table of every dataset first
       while not VQuery.Eof do
       begin
         VRequest := Default(TLookupRequest);
@@ -371,7 +371,7 @@ begin
     pError := '--fail-on takes blocked or ranked';
 end;
 
-function Run(const pSub, pPath: string; const pArgs: TRunArgs): Integer;
+function Run(const pSub, pPath: string; const pArgs: TRunArgs): Integer;  // dl:ok cyclomatic-complexity@6a3e, cognitive-complexity@55fe -- Run is the verb's single dispatch over --form / --table / --tables x text / json / explain; each branch is one call
 var
   VOptions: TLookupOptions;
   VDbs: TArray<string>;
@@ -483,10 +483,7 @@ begin
           IntToStr(VTables[VI].RowCount) else '?', if VTables[VI].FromSettings then '  settings' else '']));
         if VTables[VI].FromSettings then
           Inc(VFromSettings);
-        if (VRows >= 0) and (VTables[VI].RowCount >= 0) then
-          VRows := VRows + VTables[VI].RowCount
-        else
-          VRows := NO_ROWS;
+        VRows := if (VRows >= 0) and (VTables[VI].RowCount >= 0) then VRows + VTables[VI].RowCount else NO_ROWS;
       end;
       Writeln(Format('repo %s: %d lookup tables (%d from settings); %s rows', [pSub, Length(VTables), VFromSettings,
         if (VRows >= 0) and (Length(VTables) > 0) then IntToStr(VRows) else '?']));
