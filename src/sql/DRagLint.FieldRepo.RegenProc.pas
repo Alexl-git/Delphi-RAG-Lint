@@ -1,0 +1,687 @@
+unit DRagLint.FieldRepo.RegenProc;
+
+{ drag-lint 1.63 -- lane RG-PROC (PLAN-163 G3 + N2; SPEC-db-regeneration sections 3 (files 70 / 80 / 90), 6.2
+  and 12 Q-RG1): the pure half of procedural-object regeneration. A TRgExtract is what the catalog reader
+  (DRagLint.FieldRepo.RegenProcFb) found in a source database. This unit orders it, writes the statements that
+  recreate it -- the empty-body pass first, as isql -x does, so mutual references compile -- and compares two
+  extracts fact by fact. No database is touched here. }
+
+interface
+
+uses
+  System.SysUtils;
+
+type
+  /// <summary>Raised when an extract cannot be turned into statements.</summary>
+  ERgProcError = class(Exception);
+
+  /// <summary>The kinds of procedural object the regeneration recreates.</summary>
+  TRgKind = (rgkException, rgkProcedure, rgkFunction, rgkPackage, rgkView, rgkTrigger);
+
+  /// <summary>One parameter of a procedure or function.</summary>
+  TRgParam = record
+    /// <summary>Name as stored in the catalog (no quotes).</summary>
+    Name: string;
+    /// <summary>Everything after the name: type, domain or TYPE OF ..., NOT NULL, COLLATE, default.</summary>
+    Declaration: string;
+    /// <summary>True for a procedure output (RETURNS) parameter.</summary>
+    IsOutput: Boolean;
+  end;
+
+  /// <summary>One procedural object as read from the catalog.</summary>
+  /// <remarks>Source holds the catalog text as stored: the body after AS for a procedure or function, the
+  /// SELECT for a view, the text from AS on for a trigger, the header after AS for a package, the message
+  /// for an exception. SkipReason non-empty = no statement is written for it, but its facts still take part
+  /// in CompareExtracts, so a skipped object shows up as a MISS of the rebuilt database.</remarks>
+  TRgObject = record
+    /// <summary>The kind.</summary>
+    Kind: TRgKind;
+    /// <summary>Name as stored (no quotes).</summary>
+    Name: string;
+    /// <summary>Procedure inputs then outputs, function inputs; in catalog order.</summary>
+    Params: TArray<TRgParam>;
+    /// <summary>Function return declaration (type, NOT NULL, COLLATE).</summary>
+    Returns: string;
+    /// <summary>Function DETERMINISTIC flag.</summary>
+    Deterministic: Boolean;
+    /// <summary>Catalog source text (see remarks of the type).</summary>
+    Source: string;
+    /// <summary>Package body text after AS; '' = header only.</summary>
+    BodySource: string;
+    /// <summary>View column names in position order.</summary>
+    ViewColumns: TArray<string>;
+    /// <summary>Trigger table; '' = database trigger.</summary>
+    Relation: string;
+    /// <summary>RDB$TRIGGER_TYPE.</summary>
+    TriggerType: Int64;
+    /// <summary>RDB$TRIGGER_SEQUENCE.</summary>
+    Position: Integer;
+    /// <summary>RDB$TRIGGER_INACTIVE = 1.</summary>
+    Inactive: Boolean;
+    /// <summary>Names of objects of the same kind this one must follow (views on views, packages on packages).</summary>
+    DependsOn: TArray<string>;
+    /// <summary>Non-empty = not recreated, with the reason (told to skip, external engine, DDL trigger ...).</summary>
+    SkipReason: string;
+  end;
+
+  /// <summary>One privilege row.</summary>
+  TRgGrant = record
+    /// <summary>Canonical fact text, grantor left out: privilege, object, column, grantee, option.</summary>
+    Key: string;
+    /// <summary>The GRANT statement; '' = a privilege or object kind this lane does not write.</summary>
+    Statement: string;
+  end;
+
+  /// <summary>One description (COMMENT ON).</summary>
+  TRgComment = record
+    /// <summary>What it is on, as written after COMMENT ON, e.g. PROCEDURE "P1" or COLUMN "T"."C".</summary>
+    Target: string;
+    /// <summary>The description text.</summary>
+    Text: string;
+  end;
+
+  /// <summary>Everything procedural one database holds, as the regeneration sees it.</summary>
+  TRgExtract = record
+    /// <summary>Exceptions, procedures, functions, packages, views, triggers.</summary>
+    Objects: TArray<TRgObject>;
+    /// <summary>Non-system role names.</summary>
+    Roles: TArray<string>;
+    /// <summary>Explicit grants (implicit owner rights excluded).</summary>
+    Grants: TArray<TRgGrant>;
+    /// <summary>Descriptions of tables, columns and procedural objects.</summary>
+    Comments: TArray<TRgComment>;
+    /// <summary>RDB$DEPENDENCIES rows of procedural dependents, one canonical line each.</summary>
+    Dependencies: TArray<string>;
+  end;
+
+  /// <summary>One comparable fact of an extract.</summary>
+  TRgFact = record
+    /// <summary>What it is about, e.g. PROCEDURE P1, GRANT ..., COMMENT ON ..., ROLE R.</summary>
+    Key: string;
+    /// <summary>Which property (source, position, active, text ...).</summary>
+    Field: string;
+    /// <summary>The value (sources whitespace-normalised).</summary>
+    Value: string;
+  end;
+
+  /// <summary>How a fact differs between source and rebuilt.</summary>
+  TRgDiffKind = (rdkMiss, rdkExtra, rdkChanged);
+
+  /// <summary>One difference found by CompareExtracts.</summary>
+  TRgDifference = record
+    /// <summary>MISS = in the source only (a miss of the regeneration); EXTRA = rebuilt only; CHANGED = both, a field differs.</summary>
+    Kind: TRgDiffKind;
+    /// <summary>The fact key.</summary>
+    Key: string;
+    /// <summary>For CHANGED: field, source value, rebuilt value.</summary>
+    Detail: string;
+  end;
+
+/// <summary>Quotes a catalog name for DDL ("NAME", inner quotes doubled).</summary>
+/// <param name="pName">The stored name.</param>
+/// <returns>The quoted identifier.</returns>
+function QuoteName(const pName: string): string;
+
+/// <summary>Quotes a string literal for DDL ('text', inner quotes doubled).</summary>
+/// <param name="pText">The text.</param>
+/// <returns>The literal.</returns>
+function QuoteText(const pText: string): string;
+
+/// <summary>Whitespace normalisation used by the equality check: CR, LF and TAB become spaces, runs of spaces
+/// become one, ends are trimmed.</summary>
+/// <param name="pText">Catalog text.</param>
+/// <returns>The normalised text.</returns>
+/// <remarks>Spaces inside string literals are collapsed too (spec 6.2 "whitespace-normalised").</remarks>
+function NormaliseSource(const pText: string): string;
+
+/// <summary>Decodes RDB$TRIGGER_TYPE into the DDL words after ACTIVE / INACTIVE.</summary>
+/// <param name="pType">The stored type: DML (1..114, multi-action included) or database (8192..8196).</param>
+/// <param name="pText">BEFORE INSERT OR UPDATE, AFTER DELETE, ON CONNECT, ON TRANSACTION COMMIT ...</param>
+/// <returns>False for a DDL trigger or a value that is no valid encoding; pText is then ''.</returns>
+function TriggerTypeText(pType: Int64; out pText: string): Boolean;
+
+/// <summary>The fact key of an object, e.g. PROCEDURE P1 or TRIGGER T_BIU.</summary>
+/// <param name="pObject">The object.</param>
+/// <returns>Kind word, a space, the stored name.</returns>
+function ObjectKey(const pObject: TRgObject): string;
+
+/// <summary>Creation order: exceptions, procedures + functions (stub pass), package headers, views, then the
+/// bodies, triggers last.</summary>
+/// <param name="pObjects">Objects in any order.</param>
+/// <returns>The same objects ordered by kind rank; views and packages topologically by DependsOn, ties and the
+/// other kinds by name; triggers by relation, type, position, name.</returns>
+/// <remarks>A dependency cycle does not hang: the rest of the cycle follows in name order. DependsOn names that
+/// are not in the list are ignored.</remarks>
+function OrderObjects(const pObjects: TArray<TRgObject>): TArray<TRgObject>;
+
+/// <summary>The statements of file 70-procedural.sql (spec section 3), one string per statement, no terminator.</summary>
+/// <param name="pExtract">The source extract.</param>
+/// <returns>CREATE OR ALTER EXCEPTION; CREATE OR ALTER PROCEDURE / FUNCTION with an empty body (SUSPEND when the
+/// procedure has outputs, else EXIT / RETURN NULL); CREATE OR ALTER PACKAGE; CREATE OR ALTER VIEW; the procedures and functions again with their bodies;
+/// RECREATE PACKAGE BODY; CREATE OR ALTER TRIGGER -- in that order. Objects with a SkipReason get none.</returns>
+/// <exception cref="ERgProcError">A trigger that is not skipped has a type TriggerTypeText cannot decode.</exception>
+function ProceduralStatements(const pExtract: TRgExtract): TArray<string>;
+
+/// <summary>The statements of file 80-grants.sql: CREATE ROLE for every role, then every grant that has a
+/// statement, in extract order.</summary>
+/// <param name="pExtract">The source extract.</param>
+/// <returns>One statement per string.</returns>
+function GrantStatements(const pExtract: TRgExtract): TArray<string>;
+
+/// <summary>The statements of file 90-comments.sql: COMMENT ON target IS 'text', in extract order.</summary>
+/// <param name="pExtract">The source extract.</param>
+/// <returns>One statement per string.</returns>
+function CommentStatements(const pExtract: TRgExtract): TArray<string>;
+
+/// <summary>An isql-style script of statements: SET TERM ^ ;, each statement followed by a line with ^, SET
+/// TERM ; ^.</summary>
+/// <param name="pStatements">Statements without terminators.</param>
+/// <returns>The script; every line break is CRLF; same input = same text.</returns>
+function ScriptText(const pStatements: TArray<string>): string;
+
+/// <summary>The comparable facts of an extract (spec 6.2): per object its declaration and normalised source,
+/// trigger relation / type / position / active flag; roles; grants; comments; dependency lines.</summary>
+/// <param name="pExtract">An extract.</param>
+/// <returns>Facts sorted by key then field. Skipped objects are included.</returns>
+function ExtractFacts(const pExtract: TRgExtract): TArray<TRgFact>;
+
+/// <summary>The equality check: every fact of the source that the rebuilt extract lacks is a MISS, every fact
+/// only the rebuilt one has is an EXTRA, a field with another value is CHANGED.</summary>
+/// <param name="pSource">The source extract.</param>
+/// <param name="pRebuilt">The extract read back from the rebuilt database.</param>
+/// <returns>Differences sorted by key, then kind; empty = equal.</returns>
+/// <remarks>A key missing as a whole gives one MISS / EXTRA line, not one per field.</remarks>
+function CompareExtracts(const pSource, pRebuilt: TRgExtract): TArray<TRgDifference>;
+
+/// <summary>One report line: MISS key, EXTRA key, or CHANGED key: detail.</summary>
+/// <param name="pDifference">The difference.</param>
+/// <returns>The line.</returns>
+function DifferenceText(const pDifference: TRgDifference): string;
+
+implementation
+
+uses
+  System.Classes,
+  System.Math,
+  System.Generics.Collections,
+  System.Generics.Defaults;
+
+const
+  TT_DATABASE = 8192;
+  TT_DATABASE_LAST = 8196;
+  TT_DML_MAX = 114;
+  SLOT_COUNT = 3;
+  SLOT_MASK = 3;
+  DB_TRIGGER_WORDS: array[0..4] of string = ('ON CONNECT', 'ON DISCONNECT', 'ON TRANSACTION START',
+    'ON TRANSACTION COMMIT', 'ON TRANSACTION ROLLBACK');
+  ACTION_WORDS: array[1..3] of string = ('INSERT', 'UPDATE', 'DELETE');
+  KIND_WORDS: array[TRgKind] of string = ('EXCEPTION', 'PROCEDURE', 'FUNCTION', 'PACKAGE', 'VIEW', 'TRIGGER');
+  { creation phases of ProceduralStatements; OrderObjects sorts by them }
+  KIND_RANK: array[TRgKind] of Integer = (0, 1, 1, 2, 3, 4);
+  DETAIL_MAX = 160;
+
+function QuoteName(const pName: string): string;
+begin
+  Result := '"' + StringReplace(pName, '"', '""', [rfReplaceAll]) + '"';
+end;
+
+function QuoteText(const pText: string): string;
+begin
+  Result := '''' + StringReplace(pText, '''', '''''', [rfReplaceAll]) + '''';
+end;
+
+function NormaliseSource(const pText: string): string;
+var
+  VBuilder: TStringBuilder;
+  VChar: Char;
+  VSpace: Boolean;
+begin
+  VBuilder := TStringBuilder.Create;
+  try
+    VSpace := False;
+    for VChar in pText do
+      if CharInSet(VChar, [#9, #10, #13, ' ']) then
+        VSpace := True
+      else
+      begin
+        if VSpace and (VBuilder.Length > 0) then
+          VBuilder.Append(' ');
+        VSpace := False;
+        VBuilder.Append(VChar);
+      end;
+    Result := VBuilder.ToString;
+  finally
+    VBuilder.Free;
+  end;
+end;
+
+{ FB multi-action encoding: type = prefix + (a1 shl 1) + (a2 shl 3) + (a3 shl 5) - 1; prefix 0 = BEFORE, 1 = AFTER;
+  action 1 = INSERT, 2 = UPDATE, 3 = DELETE; slots fill from the first, no action twice }
+function TriggerTypeText(pType: Int64; out pText: string): Boolean;
+var
+  VValue, VAction, VSlot: Integer;
+  VSeen: set of 1..3;
+  VEnded: Boolean;
+begin
+  pText := '';
+  if InRange(pType, TT_DATABASE, TT_DATABASE_LAST) then
+  begin
+    pText := DB_TRIGGER_WORDS[pType - TT_DATABASE];
+    Exit(True);
+  end;
+  if (pType < 1) or (pType > TT_DML_MAX) then
+    Exit(False);
+  VValue := Integer(pType) + 1;
+  pText := if (VValue and 1) = 0 then 'BEFORE' else 'AFTER';
+  VSeen := [];
+  VEnded := False;
+  for VSlot := 1 to SLOT_COUNT do
+  begin
+    VAction := (VValue shr (VSlot * 2 - 1)) and SLOT_MASK;  // dl:ok index-possibly-out-of-range@00a4 -- REVIEWED 2026-12-01: REVIEWED 2026-12-01 RG-PROC: VAction is masked with 3 and 0 is handled above, so it is 1..3 = ACTION_WORDS range
+    if VAction = 0 then
+      VEnded := True
+    else if VEnded or (VAction in VSeen) then
+    begin
+      pText := '';
+      Exit(False);
+    end
+    else
+    begin
+      Include(VSeen, VAction);
+      pText := pText + (if VSlot = 1 then ' ' else ' OR ') + ACTION_WORDS[VAction];
+    end;
+  end;
+  Result := VSeen <> [];
+  if not Result then
+    pText := '';
+end;
+
+function ObjectKey(const pObject: TRgObject): string;
+begin
+  Result := KIND_WORDS[pObject.Kind] + ' ' + pObject.Name;
+end;
+
+function CompareByName(const pLeft, pRight: TRgObject): Integer;
+begin
+  Result := CompareStr(pLeft.Name, pRight.Name);
+end;
+
+function CompareTriggers(const pLeft, pRight: TRgObject): Integer;
+begin
+  Result := CompareStr(pLeft.Relation, pRight.Relation);
+  if Result = 0 then
+    Result := if pLeft.TriggerType < pRight.TriggerType then -1 else (if pLeft.TriggerType > pRight.TriggerType then 1 else 0);
+  if Result = 0 then
+    Result := pLeft.Position - pRight.Position;
+  if Result = 0 then
+    Result := CompareByName(pLeft, pRight);
+end;
+
+{ Kahn's algorithm over one name-sorted group; the ready object with the smallest name goes first; a cycle
+  releases its smallest remaining member }
+function Topological(const pGroup: TArray<TRgObject>): TArray<TRgObject>;
+var
+  VNames: TDictionary<string, Integer>;
+  VDone: TArray<Boolean>;
+  VI, VPick, VCount: Integer;
+  VDep: string;
+  VReady: Boolean;
+begin
+  Result := nil;
+  VNames := TDictionary<string, Integer>.Create;
+  try
+    for VI := 0 to High(pGroup) do
+      VNames.AddOrSetValue(pGroup[VI].Name, VI);
+    SetLength(VDone, Length(pGroup));
+    for VCount := 1 to Length(pGroup) do
+    begin
+      VPick := -1;
+      for VI := 0 to High(pGroup) do
+        if not VDone[VI] then
+        begin
+          VReady := True;
+          for VDep in pGroup[VI].DependsOn do
+            if VNames.ContainsKey(VDep) and (VDep <> pGroup[VI].Name) and not VDone[VNames[VDep]] then
+              VReady := False;
+          if VReady then
+          begin
+            VPick := VI;
+            Break;
+          end;
+        end;
+      if VPick < 0 then
+        for VI := 0 to High(pGroup) do
+          if not VDone[VI] then
+          begin
+            VPick := VI;  // dl:ok index-possibly-out-of-range@4fa7 -- REVIEWED 2026-12-01: REVIEWED 2026-12-01 RG-PROC: the fallback loop runs while an undone item exists (VCount <= Length), so VPick >= 0 here
+            Break;
+          end;
+      VDone[VPick] := True;
+      Result := Result + [pGroup[VPick]];
+    end;
+  finally
+    VNames.Free;
+  end;
+end;
+
+function OrderObjects(const pObjects: TArray<TRgObject>): TArray<TRgObject>;
+var
+  VRank: Integer;
+  VGroup: TArray<TRgObject>;
+  VObject: TRgObject;
+begin
+  Result := nil;
+  for VRank := KIND_RANK[rgkException] to KIND_RANK[rgkTrigger] do
+  begin
+    VGroup := nil;
+    for VObject in pObjects do
+      if KIND_RANK[VObject.Kind] = VRank then
+        VGroup := VGroup + [VObject];
+    if VRank = KIND_RANK[rgkTrigger] then
+      TArray.Sort<TRgObject>(VGroup, TComparer<TRgObject>.Construct(CompareTriggers))
+    else
+    begin
+      TArray.Sort<TRgObject>(VGroup, TComparer<TRgObject>.Construct(CompareByName));
+      if VRank in [KIND_RANK[rgkPackage], KIND_RANK[rgkView]] then
+        VGroup := Topological(VGroup);
+    end;
+    Result := Result + VGroup;
+  end;
+end;
+
+function ParamList(const pObject: TRgObject; pOutput: Boolean): string;
+var
+  VParam: TRgParam;
+begin
+  Result := '';
+  for VParam in pObject.Params do
+    if VParam.IsOutput = pOutput then
+      Result := Result + (if Result = '' then '' else ', ') + QuoteName(VParam.Name) + ' ' + VParam.Declaration;
+end;
+
+{ CREATE OR ALTER PROCEDURE / FUNCTION up to and including AS }
+function RoutineHead(const pObject: TRgObject): string;
+var
+  VInputs, VOutputs: string;
+begin
+  VInputs := ParamList(pObject, False);
+  Result := 'CREATE OR ALTER ' + KIND_WORDS[pObject.Kind] + ' ' + QuoteName(pObject.Name) + (if VInputs = '' then '' else ' (' + VInputs + ')');
+  if pObject.Kind = rgkFunction then
+    Result := Result + ' RETURNS ' + pObject.Returns + (if pObject.Deterministic then ' DETERMINISTIC' else '')
+  else
+  begin
+    VOutputs := ParamList(pObject, True);
+    if VOutputs <> '' then
+      Result := Result + sLineBreak + 'RETURNS (' + VOutputs + ')';
+  end;
+  Result := Result + sLineBreak + 'AS' + sLineBreak;
+end;
+
+function StubStatement(const pObject: TRgObject): string;
+begin
+  { SUSPEND keeps a procedure stub with outputs selectable, so a view on it compiles; EXECUTE PROCEDURE accepts it too }
+  Result := RoutineHead(pObject) + (if pObject.Kind = rgkFunction then 'BEGIN RETURN NULL; END'
+    else if ParamList(pObject, True) <> '' then 'BEGIN SUSPEND; END' else 'BEGIN EXIT; END');
+end;
+
+function ViewStatement(const pObject: TRgObject): string;
+var
+  VColumns, VName: string;
+begin
+  VColumns := '';
+  for VName in pObject.ViewColumns do
+    VColumns := VColumns + (if VColumns = '' then '' else ', ') + QuoteName(VName);
+  Result := 'CREATE OR ALTER VIEW ' + QuoteName(pObject.Name) + (if VColumns = '' then '' else ' (' + VColumns + ')') + ' AS' + sLineBreak + pObject.Source;
+end;
+
+function TriggerStatement(const pObject: TRgObject): string;
+var
+  VTypeText: string;
+begin
+  if not TriggerTypeText(pObject.TriggerType, VTypeText) then
+    raise ERgProcError.CreateFmt('trigger %s: type %d cannot be written', [pObject.Name, pObject.TriggerType]);
+  Result := 'CREATE OR ALTER TRIGGER ' + QuoteName(pObject.Name) + (if pObject.Relation = '' then '' else ' FOR ' + QuoteName(pObject.Relation)) +
+    (if pObject.Inactive then ' INACTIVE ' else ' ACTIVE ') + VTypeText + ' POSITION ' + IntToStr(pObject.Position) + sLineBreak + pObject.Source;
+end;
+
+function ProceduralStatements(const pExtract: TRgExtract): TArray<string>;
+var
+  VOrdered: TArray<TRgObject>;
+  VObject: TRgObject;
+  VStubs, VHeads, VViews, VBodies, VPackageBodies, VTriggers: TArray<string>;
+begin
+  Result := nil;
+  VStubs := nil;
+  VHeads := nil;
+  VViews := nil;
+  VBodies := nil;
+  VPackageBodies := nil;
+  VTriggers := nil;
+  VOrdered := OrderObjects(pExtract.Objects);
+  for VObject in VOrdered do
+  begin
+    if VObject.SkipReason <> '' then
+      Continue;
+    case VObject.Kind of
+      rgkException: Result := Result + ['CREATE OR ALTER EXCEPTION ' + QuoteName(VObject.Name) + ' ' + QuoteText(VObject.Source)];
+      rgkProcedure, rgkFunction:
+        begin
+          VStubs := VStubs + [StubStatement(VObject)];
+          VBodies := VBodies + [RoutineHead(VObject) + VObject.Source];
+        end;
+      rgkPackage:
+        begin
+          VHeads := VHeads + ['CREATE OR ALTER PACKAGE ' + QuoteName(VObject.Name) + ' AS' + sLineBreak + VObject.Source];
+          if VObject.BodySource <> '' then
+            VPackageBodies := VPackageBodies + ['RECREATE PACKAGE BODY ' + QuoteName(VObject.Name) + ' AS' + sLineBreak + VObject.BodySource];
+        end;
+      rgkView: VViews := VViews + [ViewStatement(VObject)];
+      rgkTrigger: VTriggers := VTriggers + [TriggerStatement(VObject)];
+    end;
+  end;
+  Result := Result + VStubs + VHeads + VViews + VBodies + VPackageBodies + VTriggers;
+end;
+
+function GrantStatements(const pExtract: TRgExtract): TArray<string>;
+var
+  VRole: string;
+  VGrant: TRgGrant;
+begin
+  Result := nil;
+  for VRole in pExtract.Roles do
+    Result := Result + ['CREATE ROLE ' + QuoteName(VRole)];
+  for VGrant in pExtract.Grants do
+    if VGrant.Statement <> '' then
+      Result := Result + [VGrant.Statement];
+end;
+
+function CommentStatements(const pExtract: TRgExtract): TArray<string>;
+var
+  VComment: TRgComment;
+begin
+  Result := nil;
+  for VComment in pExtract.Comments do
+    Result := Result + ['COMMENT ON ' + VComment.Target + ' IS ' + QuoteText(VComment.Text)];
+end;
+
+function ScriptText(const pStatements: TArray<string>): string;
+const
+  CRLF = #13#10;
+var
+  VBuilder: TStringBuilder;
+  VStatement: string;
+begin
+  VBuilder := TStringBuilder.Create;
+  try
+    VBuilder.Append('SET TERM ^ ;' + CRLF + CRLF);
+    for VStatement in pStatements do
+      VBuilder.Append(AdjustLineBreaks(VStatement, tlbsCRLF) + CRLF + '^' + CRLF + CRLF);
+    VBuilder.Append('SET TERM ; ^' + CRLF);
+    Result := VBuilder.ToString;
+  finally
+    VBuilder.Free;
+  end;
+end;
+
+procedure AddFact(var pFacts: TArray<TRgFact>; const pKey, pField, pValue: string);
+var
+  VFact: TRgFact;
+begin
+  VFact.Key := pKey;
+  VFact.Field := pField;
+  VFact.Value := pValue;
+  pFacts := pFacts + [VFact];
+end;
+
+function ParamFact(const pObject: TRgObject): string;
+var
+  VParam: TRgParam;
+begin
+  Result := '';
+  for VParam in pObject.Params do
+    Result := Result + (if Result = '' then '' else ', ') + (if VParam.IsOutput then 'OUT ' else '') + VParam.Name + ' ' + NormaliseSource(VParam.Declaration);
+end;
+
+procedure AddObjectFacts(var pFacts: TArray<TRgFact>; const pObject: TRgObject);
+var
+  VKey: string;
+begin
+  VKey := ObjectKey(pObject);
+  AddFact(pFacts, VKey, 'source', NormaliseSource(pObject.Source));
+  case pObject.Kind of
+    rgkProcedure, rgkFunction:
+      begin
+        AddFact(pFacts, VKey, 'params', ParamFact(pObject));
+        if pObject.Kind = rgkFunction then
+          AddFact(pFacts, VKey, 'returns', NormaliseSource(pObject.Returns) + (if pObject.Deterministic then ' DETERMINISTIC' else ''));
+      end;
+    rgkPackage: AddFact(pFacts, VKey, 'body', NormaliseSource(pObject.BodySource));
+    rgkView: AddFact(pFacts, VKey, 'columns', string.Join(', ', pObject.ViewColumns));
+    rgkTrigger:
+      begin
+        AddFact(pFacts, VKey, 'relation', pObject.Relation);
+        AddFact(pFacts, VKey, 'type', IntToStr(pObject.TriggerType));
+        AddFact(pFacts, VKey, 'position', IntToStr(pObject.Position));
+        AddFact(pFacts, VKey, 'active', if pObject.Inactive then '0' else '1');
+      end;
+  end;
+end;
+
+function CompareFacts(const pLeft, pRight: TRgFact): Integer;
+begin
+  Result := CompareStr(pLeft.Key, pRight.Key);
+  if Result = 0 then
+    Result := CompareStr(pLeft.Field, pRight.Field);
+end;
+
+function ExtractFacts(const pExtract: TRgExtract): TArray<TRgFact>;
+var
+  VObject: TRgObject;
+  VRole, VLine: string;
+  VGrant: TRgGrant;
+  VComment: TRgComment;
+begin
+  Result := nil;
+  for VObject in pExtract.Objects do
+    AddObjectFacts(Result, VObject);
+  for VRole in pExtract.Roles do
+    AddFact(Result, 'ROLE ' + VRole, 'exists', '1');
+  for VGrant in pExtract.Grants do
+    AddFact(Result, 'GRANT ' + VGrant.Key, 'exists', '1');
+  for VComment in pExtract.Comments do
+    AddFact(Result, 'COMMENT ON ' + VComment.Target, 'text', VComment.Text);
+  for VLine in pExtract.Dependencies do
+    AddFact(Result, 'DEPENDENCY ' + VLine, 'exists', '1');
+  TArray.Sort<TRgFact>(Result, TComparer<TRgFact>.Construct(CompareFacts));
+end;
+
+function Shorten(const pText: string): string;
+begin
+  Result := if Length(pText) > DETAIL_MAX then Copy(pText, 1, DETAIL_MAX) + '...' else pText;
+end;
+
+function CompareDifferences(const pLeft, pRight: TRgDifference): Integer;
+begin
+  Result := CompareStr(pLeft.Key, pRight.Key);
+  if Result = 0 then
+    Result := Ord(pLeft.Kind) - Ord(pRight.Kind);
+  if Result = 0 then
+    Result := CompareStr(pLeft.Detail, pRight.Detail);
+end;
+
+procedure AddDifference(var pList: TArray<TRgDifference>; pKind: TRgDiffKind; const pKey, pDetail: string);
+var
+  VDiff: TRgDifference;
+begin
+  VDiff.Kind := pKind;
+  VDiff.Key := pKey;
+  VDiff.Detail := pDetail;
+  pList := pList + [VDiff];
+end;
+
+function FactMap(const pFacts: TArray<TRgFact>): TDictionary<string, string>;
+var
+  VFact: TRgFact;
+begin
+  Result := TDictionary<string, string>.Create;
+  for VFact in pFacts do
+    Result.AddOrSetValue(VFact.Key + #0 + VFact.Field, VFact.Value);
+end;
+
+function KeySet(const pFacts: TArray<TRgFact>): TDictionary<string, Boolean>;
+var
+  VFact: TRgFact;
+begin
+  Result := TDictionary<string, Boolean>.Create;
+  for VFact in pFacts do
+    Result.AddOrSetValue(VFact.Key, True);
+end;
+
+function CompareExtracts(const pSource, pRebuilt: TRgExtract): TArray<TRgDifference>;
+var
+  VSourceFacts, VRebuiltFacts: TArray<TRgFact>;
+  VSourceKeys, VRebuiltKeys: TDictionary<string, Boolean>;
+  VRebuiltValues: TDictionary<string, string>;
+  VFact: TRgFact;
+  VKey, VValue: string;
+begin
+  Result := nil;
+  VSourceFacts := ExtractFacts(pSource);
+  VRebuiltFacts := ExtractFacts(pRebuilt);
+  VSourceKeys := KeySet(VSourceFacts);
+  VRebuiltKeys := KeySet(VRebuiltFacts);
+  VRebuiltValues := FactMap(VRebuiltFacts);
+  try
+    for VKey in VSourceKeys.Keys do
+      if not VRebuiltKeys.ContainsKey(VKey) then
+        AddDifference(Result, rdkMiss, VKey, '');
+    for VKey in VRebuiltKeys.Keys do
+      if not VSourceKeys.ContainsKey(VKey) then
+        AddDifference(Result, rdkExtra, VKey, '');
+    for VFact in VSourceFacts do
+      if VRebuiltKeys.ContainsKey(VFact.Key) then
+      begin
+        if not VRebuiltValues.TryGetValue(VFact.Key + #0 + VFact.Field, VValue) then
+          AddDifference(Result, rdkChanged, VFact.Key, VFact.Field + ': ' + Shorten(VFact.Value) + ' -> (none)')
+        else if VValue <> VFact.Value then
+          AddDifference(Result, rdkChanged, VFact.Key, VFact.Field + ': ' + Shorten(VFact.Value) + ' -> ' + Shorten(VValue));
+      end;
+  finally
+    VRebuiltValues.Free;
+    VRebuiltKeys.Free;
+    VSourceKeys.Free;
+  end;
+  TArray.Sort<TRgDifference>(Result, TComparer<TRgDifference>.Construct(CompareDifferences));
+end;
+
+function DifferenceText(const pDifference: TRgDifference): string;
+begin
+  case pDifference.Kind of
+    rdkMiss: Result := 'MISS ' + pDifference.Key;
+    rdkExtra: Result := 'EXTRA ' + pDifference.Key;
+  else
+    Result := 'CHANGED ' + pDifference.Key + ': ' + pDifference.Detail;
+  end;
+end;
+
+end.
