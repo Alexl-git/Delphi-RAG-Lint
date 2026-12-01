@@ -785,7 +785,7 @@ uses
   , DragLint.Plugin.Help           { DLOpenHelp -- every Help item opens a registry id }
   , DragLint.Plugin.GraphWindow
   , DragLint.Plugin.ChartFrame     { UnregisterDragLintChart -- teardown beside the Graph window }
-  , DRagLint.Core.ThreadJoin       { v1.62 SHUTDOWN-AV: abandon trace + teardown summary }
+  , DRagLint.Core.ThreadJoin       { v1.62 SHUTDOWN-AV: abandon trace + teardown summary } // dl:unit DRagLint.Core.ThreadJoin accepted -- GThreadJoinTrace is the unit's one host hook, set here beside GGhostTextTrace
   , DragLint.Plugin.SaveNotifier
   , DragLint.Plugin.LiveDiagnostics
   , { PLAN-lint-tree P3/P5: the interface-change fan-out. FanOut does NOT use
@@ -7542,6 +7542,7 @@ var
   Services: INTAServices;
   RootMenu: TMenuItem   ;
 begin
+  LogPluginModuleRange; { v1.62 SHUTDOWN-AV: once, at registration }
   if not Supports(BorlandIDEServices, INTAServices, Services) then Exit;
 
   StartGhostTextServer;
@@ -8067,13 +8068,12 @@ GEditorCommandRun:= TCliRunSlot.Create;
 { v1.62 SHUTDOWN-AV: every abandoned join (ghost text, job queue, LSP, pipe
   server, stand-down) names itself in the teardown log, and the plugin's own
   image range is logged so a shutdown AV's "read of <address>" can be matched
-  against it after the fact. }
+  against it after the fact (logged from RegisterDragLintMenu: no file I/O in initialization). }
 GThreadJoinTrace:=
   procedure(const AMsg: string)
   begin
     DLT('teardown', 'JoinOrPin ' + AMsg);
   end;
-LogPluginModuleRange;
 
 finalization
 { TEARDOWN BRACKETING. An access violation while the IDE closes leaves NOTHING

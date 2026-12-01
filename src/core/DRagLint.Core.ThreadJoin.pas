@@ -54,13 +54,16 @@ function JoinOrPin(AThread: TThread; ATimeoutMs: Cardinal; const AWho: string): 
 function PinModuleOf(AAddress: Pointer): Boolean; // dl:ok unused-public-symbol@2d8c -- public for tests\teardown\ThreadJoinTests.dpr, which pins without a thread
 
 /// <summary>Number of threads JoinOrPin abandoned in this process.</summary>
+/// <returns>The abandon count since the process started.</returns>
 function AbandonedThreadCount: Integer; // dl:ok unused-public-symbol@4b6e -- public for tests\teardown ThreadJoinTests / GhostTextStopTests
 
 /// <summary>True once any module was pinned by JoinOrPin / PinModuleOf.</summary>
+/// <returns>True when at least one pin succeeded.</returns>
 function ModulePinned: Boolean; // dl:ok unused-public-symbol@1b36 -- public for tests\teardown\ThreadJoinTests.dpr
 
 /// <summary>The teardown summary fragment for the plugin's last log line:
 /// 'abandoned threads=N, module pinned=Y|N'.</summary>
+/// <returns>The fragment, e.g. 'abandoned threads=0, module pinned=N'.</returns>
 function ThreadJoinSummary: string;
 
 var

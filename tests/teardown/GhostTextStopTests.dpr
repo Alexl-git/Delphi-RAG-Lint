@@ -37,8 +37,16 @@ var
 
 procedure Check(const AName: string; AOk: Boolean; const ADetail: string = '');
 begin
-  if AOk then begin Inc(Passed); Writeln('PASS ', AName); end
-  else begin Inc(Failed); Writeln('FAIL ', AName, ' ', ADetail); end;
+  if AOk then
+  begin
+    Inc(Passed);
+    Writeln('PASS ', AName);
+  end
+  else
+  begin
+    Inc(Failed);
+    Writeln('FAIL ', AName, ' ', ADetail);
+  end;
 end;
 
 function EmptyCompletion(const APrompt, ASuffix: string): string;
@@ -56,7 +64,7 @@ begin
   FillChar(Result, SizeOf(Result), 0);
   Cmd:= CHILD_CMD;
   UniqueString(Cmd);
-  if not CreateProcess(nil, PChar(Cmd), nil, nil, True, CREATE_NO_WINDOW, nil, nil, SI, Result) then
+  if not CreateProcess(PChar(GetEnvironmentVariable('ComSpec')), PChar(Cmd), nil, nil, True, CREATE_NO_WINDOW, nil, nil, SI, Result) then
     RaiseLastOSError;
 end;
 
@@ -76,7 +84,12 @@ begin
     Port:= PORT_BASE + Random(PORT_SPREAD);
     Srv:= TGhostTextServer.StartWhen(True, Port, EmptyCompletion);
     Check('server listens', Srv <> nil, IntToStr(Port));
-    if Srv = nil then begin Writeln(Format('RESULT pass=%d fail=%d', [Passed, Failed])); ExitCode:= Failed; Exit; end;
+    if Srv = nil then
+    begin
+      Writeln(Format('RESULT pass=%d fail=%d', [Passed, Failed]));
+      ExitCode:= Failed;
+      Exit;
+    end;
 
     Child:= SpawnInheritingChild;
     try
@@ -85,7 +98,7 @@ begin
       Elapsed:= GetTickCount64 - T0;
       Check('Stop returns inside the budget', Elapsed < STOP_BUDGET_MS, IntToStr(Elapsed) + ' ms');
       Check('Stop joined the accept thread', Lines.IndexOf('Stop: accept thread joined cleanly') >= 0, Lines.Text);
-      Check('Stop abandoned nothing', (Pos('TIMEOUT', Lines.Text) = 0) and (AbandonedThreadCount = 0), Lines.Text);
+      Check('Stop abandoned nothing', (not Lines.Text.Contains('TIMEOUT')) and (AbandonedThreadCount = 0), Lines.Text);
 
       { the child is still alive: a listener it inherited would keep the port }
       Again:= TGhostTextServer.StartWhen(True, Port, EmptyCompletion);

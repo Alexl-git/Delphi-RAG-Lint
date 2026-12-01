@@ -47,7 +47,7 @@ begin
   inherited Create(False);
 end;
 
-procedure TProbeThread.Execute;
+procedure TProbeThread.Execute; // dl:ok exception-escapes-thread@454d -- test fixture thread: its body is one WaitForSingleObject, nothing to raise
 begin
   WaitForSingleObject(FGate, GATE_WAIT_MS);
 end;

@@ -37,15 +37,23 @@ begin
   inherited Create(False);
 end;
 
-procedure TGateThread.Execute;
+procedure TGateThread.Execute; // dl:ok exception-escapes-thread@70f9 -- test fixture thread: its body is one WaitForSingleObject, nothing to raise
 begin
   WaitForSingleObject(FGate, GATE_WAIT_MS);
 end;
 
 procedure Check(const AName: string; AOk: Boolean; const ADetail: string = '');
 begin
-  if AOk then begin Inc(Passed); Writeln('PASS ', AName); end
-  else begin Inc(Failed); Writeln('FAIL ', AName, ' ', ADetail); end;
+  if AOk then
+  begin
+    Inc(Passed);
+    Writeln('PASS ', AName);
+  end
+  else
+  begin
+    Inc(Failed);
+    Writeln('FAIL ', AName, ' ', ADetail);
+  end;
 end;
 
 var
@@ -78,12 +86,12 @@ begin
     Check('abandon is counted', AbandonedThreadCount = 1, IntToStr(AbandonedThreadCount));
     Check('module is pinned', ModulePinned);
     Check('summary after abandon', ThreadJoinSummary = 'abandoned threads=1, module pinned=Y', ThreadJoinSummary);
-    Check('abandon is traced once', (Lines.Count = 1) and (Pos('stuck: thread TGateThread did not exit within 50 ms', Lines[0]) = 1),
+    Check('abandon is traced once', (Lines.Count = 1) and Lines[0].StartsWith('stuck: thread TGateThread did not exit within 50 ms'),
       Lines.Text);
-    Check('trace names the pin', (Lines.Count = 1) and (Pos('module pinned=True', Lines[0]) > 0), Lines.Text);
+    Check('trace names the pin', (Lines.Count = 1) and Lines[0].Contains('module pinned=True'), Lines.Text);
     Check('PinModuleOf(code) succeeds', PinModuleOf(@Check));
     Check('PinModuleOf(nil) fails', not PinModuleOf(nil));
-    SetEvent(Gate); { let the abandoned worker end before the process does }
+    SetEvent(Gate); { let the abandoned worker end before the process does } // dl:ok ignored-must-use-result@ef53 -- test harness: a failed console write / close at exit changes no assertion
     Sleep(SHORT_JOIN_MS);
     CloseHandle(Gate);
   finally

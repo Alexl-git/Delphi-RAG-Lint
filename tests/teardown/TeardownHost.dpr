@@ -38,7 +38,7 @@ var
   N: DWORD;
 begin
   A:= AnsiString(S + #13#10);
-  WriteFile(GetStdHandle(STD_OUTPUT_HANDLE), PAnsiChar(A)^, Length(A), N, nil);
+  WriteFile(GetStdHandle(STD_OUTPUT_HANDLE), PAnsiChar(A)^, Length(A), N, nil); // dl:ok ignored-must-use-result@251e -- test harness: a failed console write / close at exit changes no assertion
 end;
 
 function ModuleAt(AAddr: Pointer): string;
@@ -90,7 +90,7 @@ begin
   Say('LOADED');
   UnloadPackage(Pkg);
   Say('UNLOADED');
-  SetEvent(Gate);
+  SetEvent(Gate); // dl:ok ignored-must-use-result@ef53 -- test harness: a failed console write / close at exit changes no assertion
   Sleep(WAKE_SETTLE_MS);
   Say('PROBE MODULE STILL MAPPED=' + (if GetModuleHandle(PROBE_BPL) <> 0 then 'Y' else 'N'));
   Say('SURVIVED');
