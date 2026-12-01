@@ -2,7 +2,8 @@ unit uEventGen;
 
 { Fixture of tests\fieldrepo\EventGenTests.dpr (drag-lint 1.61 lane FR2-EVENTS, repo gen-events): a table view whose
   columns show QTY (no event), PRICE (OnGetDisplayText assigned by hand: never replaced), NOTE and ID, a banded view
-  with a QTY column, and the dataset with the four fields the handler macros name. }
+  with a QTY column, a layout view (REV-FR 1.63: QTY placed under an auto-created group, NOTE under a group -- the shape the
+  IDE streams), and the dataset with the four fields the handler macros name. }
 
 interface
 
@@ -12,7 +13,8 @@ uses
   FireDAC.Phys.Intf, FireDAC.DApt.Intf, FireDAC.Comp.DataSet, FireDAC.Comp.Client,
   cxGraphics, cxControls, cxLookAndFeels, cxLookAndFeelPainters, cxStyles, cxCustomData, cxFilter, cxData,
   cxDataStorage, cxEdit, cxNavigator, cxDBData, cxGridLevel, cxClasses, cxGridCustomView, cxGridCustomTableView,
-  cxGridTableView, cxGridDBTableView, cxGridBandedTableView, cxGridDBBandedTableView, cxGrid;
+  cxGridTableView, cxGridDBTableView, cxGridBandedTableView, cxGridDBBandedTableView, cxGrid, dxLayoutContainer,
+  cxGridViewLayoutContainer, cxGridCustomLayoutView, cxGridLayoutView, cxGridDBLayoutView;
 
 type
   TfrmEvents = class(TForm)
@@ -27,6 +29,16 @@ type
     bvOrders: TcxGridDBBandedTableView;
     bvOrdersQTY: TcxGridDBBandedColumn;
     cxGrid2Level1: TcxGridLevel;
+    cxGrid3: TcxGrid;
+    lvOrders: TcxGridDBLayoutView;
+    lvOrdersQTY: TcxGridDBLayoutViewItem;
+    lvOrdersNOTE: TcxGridDBLayoutViewItem;
+    lvOrdersGroup_Root: TdxLayoutGroup;
+    lvOrdersGroup1: TdxLayoutGroup;
+    lvOrdersAutoCreatedGroup1: TdxLayoutAutoCreatedGroup;
+    lvOrdersLayoutItem1: TcxGridLayoutItem;
+    lvOrdersLayoutItem2: TcxGridLayoutItem;
+    cxGrid3Level1: TcxGridLevel;
     memOrders: TFDMemTable;
     memOrdersID: TIntegerField;
     memOrdersQTY: TIntegerField;

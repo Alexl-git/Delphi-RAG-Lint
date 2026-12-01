@@ -115,6 +115,9 @@ try {
   Check 'C11 a second run adds nothing: only the 2 blocked changes, the new handlers reported as assigned, no file changed' (($r.Code -eq 0) -and ($r.Out -match '2 changes, 2 blocked') -and ($r.Out -match 'applied 0, written 0') -and ($r.Out -match 'tvOrdersQTY\.OnCustomDrawCell is assigned to tvOrdersQTYCustomDrawCell already') -and ((Hashes) -eq $h1)) $r.Out
   $r = & { $ErrorActionPreference = 'Continue'; & $Exe repo gen-events --repo (Join-Path $work 'none.dlrepo') --dfm $dfm --to tvOrders 2>&1 | ForEach-Object { "$_" } }
   Check 'C12 a repository that does not exist: exit 1' (($LASTEXITCODE -eq 1) -and (($r -join "`n") -match 'does not exist')) ($r -join "`n")
+  # REV-FR 1.63: the layout view -- items placed under a group and an auto-created group, OnCustomDrawCell not blocked
+  $r = Run @('--dfm', $dfm, '--to', 'lvOrders', '--apply')
+  Check 'C13 the layout view: layout DBLayout, both items, 2 applied, OnCustomDrawCell generated' (($r.Code -eq 0) -and ($r.Out -match 'layout DBLayout') -and ($r.Out -match 'applied 2, written 2') -and ($r.Out -match 'lvOrdersQTYCustomDrawCell') -and ($r.Out -match 'lvOrdersNOTEGetDataText')) $r.Out
 
   if ($SkipForm) {
     if ($script:bad -gt 0) { Write-Host "V161 FR2EVENTS: FAIL -- $($script:bad) check(s)" -ForegroundColor Red; exit 1 }
@@ -130,13 +133,14 @@ try {
     (& { $ErrorActionPreference = 'Continue'; & (Join-Path $dir 'EventGenLoad.exe') 2>&1 | ForEach-Object { "$_" } }) -join "`n"
   }
   $before = BuildForm (NewForm 'load0')
-  Check 'F1 control: the fixture form loads; QTY has no handler, PRICE its hand-written one' (($before -match 'LOADED$') -and ($before -match '(?m)^  tvOrdersQTY\|text=>x\|data=>abc\|draw=\|hint=>\r?$') -and ($before -match '(?m)^  tvOrdersPRICE\|text=tvOrdersPRICEGetDisplayText>hand\|')) $before
+  Check 'F1 control: the fixture form loads; QTY has no handler, PRICE its hand-written one' (($before -match 'LOADED$') -and ($before -match '(?m)^  tvOrdersQTY\|text=>x\|data=>abc\|draw=\|hint=>\r?$') -and ($before -match '(?m)^  tvOrdersPRICE\|text=tvOrdersPRICEGetDisplayText>hand\|') -and ($before -match '(?m)^  lvOrdersQTY\|text=>x\|data=>abc\|draw=\|hint=>\r?$')) $before
   $after = BuildForm $cli
   Check 'F2 the form the CLI wrote compiles and loads' ($after -match 'LOADED$') $after
   Check 'F3 QTY: the generated OnGetDisplayText RUNS (x -> <x>), OnCustomDrawCell assigned' ($after -match '(?m)^  tvOrdersQTY\|text=tvOrdersQTYGetDisplayText><x>\|data=>abc\|draw=tvOrdersQTYCustomDrawCell\|hint=>\r?$') $after
   Check 'F4 NOTE: the generated OnGetDataText RUNS (abc -> ABC); the blocked OnFooBar left nothing' ($after -match '(?m)^  tvOrdersNOTE\|text=>x\|data=tvOrdersNOTEGetDataText>ABC\|draw=\|hint=>\r?$') $after
   Check 'F5 PRICE keeps its hand-written handler; ID (two bodies, blocked) has none' (($after -match '(?m)^  tvOrdersPRICE\|text=tvOrdersPRICEGetDisplayText>hand\|') -and ($after -match '(?m)^  tvOrdersID\|text=>x\|data=>abc\|draw=\|hint=>\r?$')) $after
   Check 'F6 the banded column: the generated OnGetCellHint RUNS' ($after -match '(?m)^  bvOrdersQTY\|text=>x\|data=>abc\|draw=\|hint=bvOrdersQTYGetCellHint>qty hint\r?$') $after
+  Check 'F7 the layout view: QTY OnCustomDrawCell assigned, NOTE''s generated OnGetDataText RUNS (abc -> ABC)' (($after -match '(?m)^  lvOrdersQTY\|text=>x\|data=>abc\|draw=lvOrdersQTYCustomDrawCell\|hint=>\r?$') -and ($after -match '(?m)^  lvOrdersNOTE\|text=>x\|data=lvOrdersNOTEGetDataText>ABC\|draw=\|hint=>\r?$')) $after
   if ($script:bad -gt 0) { Write-Host "V161 FR2EVENTS: FAIL -- $($script:bad) check(s)" -ForegroundColor Red; exit 1 }
   Write-Host 'V161 FR2EVENTS: PASS' -ForegroundColor Green
   exit 0

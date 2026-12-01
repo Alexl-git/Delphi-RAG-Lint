@@ -72,6 +72,57 @@ object frmEvents: TfrmEvents
       GridView = bvOrders
     end
   end
+  object cxGrid3: TcxGrid
+    Left = 0
+    Top = 200
+    Width = 600
+    Height = 100
+    Align = alBottom
+    TabOrder = 2
+    object lvOrders: TcxGridDBLayoutView
+      DataController.DataSource = dsOrders
+      DataController.Summary.DefaultGroupSummaryItems = <>
+      DataController.Summary.FooterSummaryItems = <>
+      DataController.Summary.SummaryGroups = <>
+      object lvOrdersQTY: TcxGridDBLayoutViewItem
+        DataBinding.FieldName = 'QTY'
+        LayoutItem = lvOrdersLayoutItem1
+      end
+      object lvOrdersNOTE: TcxGridDBLayoutViewItem
+        DataBinding.FieldName = 'NOTE'
+        LayoutItem = lvOrdersLayoutItem2
+      end
+      object lvOrdersGroup_Root: TdxLayoutGroup
+        AlignHorz = ahLeft
+        AlignVert = avTop
+        CaptionOptions.Text = 'Template Card'
+        Hidden = True
+        ShowBorder = False
+        Index = -1
+      end
+      object lvOrdersGroup1: TdxLayoutGroup
+        Parent = lvOrdersGroup_Root
+        CaptionOptions.Text = 'Main'
+        Index = 0
+      end
+      object lvOrdersAutoCreatedGroup1: TdxLayoutAutoCreatedGroup
+        Parent = lvOrdersGroup1
+        LayoutDirection = ldHorizontal
+        Index = 0
+      end
+      object lvOrdersLayoutItem1: TcxGridLayoutItem
+        Parent = lvOrdersAutoCreatedGroup1
+        Index = 0
+      end
+      object lvOrdersLayoutItem2: TcxGridLayoutItem
+        Parent = lvOrdersGroup1
+        Index = 1
+      end
+    end
+    object cxGrid3Level1: TcxGridLevel
+      GridView = lvOrders
+    end
+  end
   object memOrders: TFDMemTable
     FieldDefs = <>
     UpdateOptions.UpdateTableName = 'ORDERS'

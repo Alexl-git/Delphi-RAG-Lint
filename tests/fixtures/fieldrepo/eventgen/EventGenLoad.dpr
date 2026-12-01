@@ -1,6 +1,6 @@
 program EventGenLoad;
 
-{ Loads the fixture form the way an application does (compiled unit, linked DFM) and prints, per column of both views,
+{ Loads the fixture form the way an application does (compiled unit, linked DFM) and prints, per column / item of the three views,
   which handler each column event points at and what the text handlers answer (they RUN). run_v161_FR2EVENTS.ps1
   builds it before and after `repo gen-events` wrote the form. }
 
@@ -11,7 +11,7 @@ uses
   FireDAC.DApt, FireDAC.VCLUI.Wait, cxGridCustomView, cxGridCustomTableView, cxGridTableView,
   uEventGen in 'uEventGen.pas';
 
-procedure PrintItem(pForm: TfrmEvents; pItem: TcxGridColumn);
+procedure PrintItem(pForm: TfrmEvents; pItem: TcxCustomGridTableItem);
 var
   VText, VData: string;
   VHint: TCaption;
@@ -43,7 +43,7 @@ begin
   VView := pForm.FindComponent(pName) as TcxCustomGridTableView;
   Writeln(pName, '|', VView.ClassName, '|items=', VView.ItemCount);
   for VI := 0 to VView.ItemCount - 1 do
-    PrintItem(pForm, VView.Items[VI] as TcxGridColumn);
+    PrintItem(pForm, VView.Items[VI]);
 end;
 
 var
@@ -54,6 +54,7 @@ begin
     try
       PrintView(GForm, 'tvOrders');
       PrintView(GForm, 'bvOrders');
+      PrintView(GForm, 'lvOrders');
       Writeln('LOADED');
     finally
       GForm.Free;
