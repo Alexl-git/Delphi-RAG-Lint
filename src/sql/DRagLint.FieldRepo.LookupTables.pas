@@ -30,17 +30,193 @@ type
 /// <param name="pRepo">The open repository connection; read only.</param>
 /// <param name="pSettings">The project's lookup settings.</param>
 /// <param name="pDb">The application database for row counts; nil = RowCount -1.</param>
-/// <returns>The tables. Scaffold: nil.</returns>
+/// <returns>The tables; nil when there are none.</returns>
 /// <remarks>Reads; never writes. No size cap (E1).</remarks>
 function LookupTables(pRepo: TFDConnection; const pSettings: TLookupSettings;
   pDb: TFDConnection = nil): TArray<TLookupTableInfo>;
 
 implementation
 
+uses
+  System.SysUtils,
+  System.Classes,
+  System.Generics.Collections,
+  System.Generics.Defaults,
+  Data.DB;
+
+const
+  SQL_LOOKUP_ROWS = 'SELECT "DESTTABLE", "DESTKEY" FROM "DL_FIELDS_INFO" ' +
+    'WHERE "ISLOOKUP" <> 0 AND "DESTTABLE" IS NOT NULL AND TRIM("DESTTABLE") <> ''''';
+  SQL_PK_COLUMNS = 'SELECT "FIELD_NAME" FROM "DL_FIELDS_INFO" WHERE UPPER("TABLE_NAME") = UPPER(:T) ' +
+    'AND "PRIMARY_KEY" <> 0 ORDER BY "FIELD_NAME"';
+  NO_ROWS = -1;
+
+type
+  { What the lookup rows say about one table, before the settings are applied. }
+  TTableAcc = record
+    Name: string;
+    Keys: TStringList;
+    Fields: Integer;
+    FromSettings: Boolean;
+  end;
+
+function InNameList(const pList: TArray<string>; const pName: string): Boolean;
+var
+  S: string;
+begin
+  Result:= False;
+  for S in pList do
+  begin
+    if SameText(Trim(S), pName) then
+    begin
+      Exit(True);
+    end;
+  end;
+end;
+
+{ The repository primary key of pTable when it is a single column, else ''. }
+function RepoPrimaryKey(pRepo: TFDConnection; const pTable: string): string;
+var
+  Q: TFDQuery;
+begin
+  Result:= '';
+  Q:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= pRepo;
+    Q.SQL.Text:= SQL_PK_COLUMNS;
+    Q.ParamByName('T').AsString:= pTable;
+    Q.Open;
+    if Q.RecordCount = 1 then
+    begin
+      Result:= Trim(Q.Fields[0].AsString);
+    end;
+  finally
+    Q.Free;
+  end;
+end;
+
+function CountRows(pDb: TFDConnection; const pTable: string): Int64;
+begin
+  Result:= NO_ROWS;
+  if pDb = nil then
+  begin
+    Exit;
+  end;
+  try
+    Result:= pDb.ExecSQLScalar('SELECT COUNT(*) FROM "' + StringReplace(pTable, '"', '""', [rfReplaceAll]) + '"');
+  except
+    on Exception do
+    begin
+      Result:= NO_ROWS;
+    end;
+  end;
+end;
+
+{ Reads the lookup rows into one accumulator per case-insensitive table name. }
+procedure ReadLookupRows(pRepo: TFDConnection; pAcc: TDictionary<string, TTableAcc>);
+var
+  Q: TFDQuery;
+  Acc: TTableAcc;
+  Name, Key: string;
+begin
+  Q:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= pRepo;
+    Q.Open(SQL_LOOKUP_ROWS);
+    while not Q.Eof do
+    begin
+      Name:= Trim(Q.Fields[0].AsString);
+      Key:= Trim(Q.Fields[1].AsString);
+      if not pAcc.TryGetValue(UpperCase(Name), Acc) then
+      begin
+        Acc:= Default(TTableAcc);
+        Acc.Name:= Name;
+        Acc.Keys:= TStringList.Create;
+        Acc.Keys.CaseSensitive:= False;
+        Acc.Keys.Sorted:= True;
+        Acc.Keys.Duplicates:= dupIgnore;
+      end;
+      Inc(Acc.Fields);
+      if Key <> '' then
+      begin
+        Acc.Keys.Add(Key);
+      end;
+      pAcc.AddOrSetValue(UpperCase(Name), Acc);
+      Q.Next;
+    end;
+  finally
+    Q.Free;
+  end;
+end;
+
 function LookupTables(pRepo: TFDConnection; const pSettings: TLookupSettings;
   pDb: TFDConnection): TArray<TLookupTableInfo>;
+var
+  Acc: TDictionary<string, TTableAcc>;
+  Item: TTableAcc;
+  Info: TLookupTableInfo;
+  Names: TList<string>;
+  Name, Key: string;
 begin
   Result:= nil;
+  Acc:= TDictionary<string, TTableAcc>.Create;
+  Names:= TList<string>.Create;
+  try
+    if pRepo <> nil then
+    begin
+      ReadLookupRows(pRepo, Acc);
+    end;
+    for Name in pSettings.LayerTables do
+    begin
+      Key:= UpperCase(Trim(Name));
+      if (Key <> '') and not Acc.ContainsKey(Key) then
+      begin
+        Item:= Default(TTableAcc);
+        Item.Name:= Trim(Name);
+        Item.Keys:= TStringList.Create;
+        Item.FromSettings:= True;
+        Acc.Add(Key, Item);
+      end;
+    end;
+    for Name in Acc.Keys do
+    begin
+      if not InNameList(pSettings.LayerTablesExclude, Acc[Name].Name) then
+      begin
+        Names.Add(Name);
+      end;
+    end;
+    Names.Sort(TComparer<string>.Construct(
+      function(const pLeft, pRight: string): Integer
+      begin
+        Result:= CompareText(pLeft, pRight);
+      end));
+    SetLength(Result, Names.Count);
+    for var I:= 0 to Names.Count - 1 do
+    begin
+      Item:= Acc[Names[I]];
+      Info:= Default(TLookupTableInfo);
+      Info.Table:= Item.Name;
+      Info.LookupFields:= Item.Fields;
+      Info.FromSettings:= Item.FromSettings;
+      if Item.Keys.Count = 1 then
+      begin
+        Info.KeyColumn:= Item.Keys[0];
+      end
+      else if pRepo <> nil then
+      begin
+        Info.KeyColumn:= RepoPrimaryKey(pRepo, Item.Name);
+      end;
+      Info.RowCount:= CountRows(pDb, Item.Name);
+      Result[I]:= Info;
+    end;
+  finally
+    for Item in Acc.Values do
+    begin
+      Item.Keys.Free;
+    end;
+    Names.Free;
+    Acc.Free;
+  end;
 end;
 
 end.
