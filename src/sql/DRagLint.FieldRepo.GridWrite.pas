@@ -1,4 +1,4 @@
-unit DRagLint.FieldRepo.GridWrite;
+unit DRagLint.FieldRepo.GridWrite;  // dl:ok unit-too-large -- REVIEWED v162 GRIDPROP: the property-row planner shares the planner's DFM state; the helpers move to DRagLint.FieldRepo.GridWriteProps (the lane's commit-1 unit) once LOOKUP-SPEC commit 1 lands
 
 { drag-lint 1.60 -- lane FR-WRITE: the planner and writer behind `repo write-grid` (PLAN-160 item 6): the columns a
   grid view of a DFM lacks for the data, calculated and lookup fields and the unbound (graphic / text) entries of a
@@ -30,6 +30,12 @@ type
   /// plan does not have, a blocked change, a --select file of another plan.</summary>
   /// <remarks>Nothing has been changed then. A DFM or unit this model cannot read raises EDfmWriteError instead.</remarks>
   EGridWriteError = class(Exception);
+
+  /// <summary>1.62 GRIDPROP: a usage error of the column selection: `--columns` names a column the view does not have
+  /// (the message lists the view's columns), or a --select file names a property change without the changes it
+  /// requires.</summary>
+  /// <remarks>Nothing has been changed then; the CLI exits 2.</remarks>
+  EGridWriteSelectError = class(EGridWriteError);
 
   /// <summary>One row the repository offers for a column: a data, calculated or lookup field of the table, or one of
   /// its unbound entries. Made by LoadGridWriteRows (or by a test).</summary>
@@ -64,6 +70,13 @@ type
     RowIndex: Integer;
     ColIndex: Integer;
     Layout: string;
+    /// <summary>1.62 GRIDPROP: True when the repository holds a DL_GRID_COLUMNS row of the view for this field (its
+    /// editor and placement are then stated; without one they are not compared).</summary>
+    Stored: Boolean;
+    /// <summary>1.62 GRIDPROP: the repository cell Caption / Width came from (`DL_GRID_COLUMNS.CAPTION`,
+    /// `DL_FIELDS_INFO.DISPLAY_LABEL`, ...); '' = the value is not stated.</summary>
+    CaptionSource: string;
+    WidthSource: string;
     /// <summary>True for an unbound entry.</summary>
     /// <returns>UnboundKind &lt;&gt; fukNone.</returns>
     function IsUnbound: Boolean;
@@ -80,6 +93,68 @@ type
     /// <summary>The bands and layout groups of the view the repository holds (LoadGridWriteContainers); a band or group
     /// the form lacks and a new column needs is made from its row. Only a banded or layout view reads them.</summary>
     Containers: TArray<TFrGridContainer>;
+    /// <summary>1.62 GRIDPROP (`--columns`): the existing columns whose properties are compared with the repository:
+    /// component names (cxGrid), `Columns[i]` (TDBGrid) or field names, case-insensitive; `*` = every column; empty =
+    /// none (the 1.61 add-only plan).</summary>
+    Columns: TArray<string>;
+  end;
+
+  /// <summary>1.62 GRIDPROP: one property of a selected existing column whose DFM value differs from the repository.
+  /// Mirrored in TGridWritePlan.Changes (same Id, Checked = False).</summary>
+  /// <remarks>A value type. Made by PlanGridWrite.</remarks>
+  TGridWritePropRow = record
+    /// <summary>Change id; property rows follow the inserts.</summary>
+    Id: Integer;
+    /// <summary>The column: component name (cxGrid) or `Columns[i]` (TDBGrid), and its field.</summary>
+    Column: string;
+    Field: string;
+    /// <summary>The DFM property: Caption / Title.Caption, Width, PropertiesClassName, Properties.X, Position.X.</summary>
+    PropertyName: string;
+    /// <summary>update (both state it), insert (only the repository), delete (only the DFM).</summary>
+    Op: TFrChangeOp;
+    /// <summary>The decoded DFM value ('' = not stated) and the decoded repository value.</summary>
+    Current: string;
+    Repository: string;
+    /// <summary>The one TABLE.COLUMN the repository value comes from.</summary>
+    Source: string;
+    /// <summary>`editor:COLUMN` for an editor row (all ticked rows of one column's editor are one SetEditor); ''.</summary>
+    Group: string;
+    /// <summary>Ids that must be chosen with this one.</summary>
+    Requires: TArray<Integer>;
+    /// <summary>Why it can never be applied; '' = it can.</summary>
+    Blocked: string;
+    /// <summary>What the user should know; ''.</summary>
+    Note: string;
+    /// <summary>Apply data: the DFM object the edit is made in (the column, or the TDBGrid) and, for a TDBGrid, the
+    /// index of the Columns item (-1 for a cxGrid column).</summary>
+    ObjectName: string;
+    ItemIndex: Integer;
+    /// <summary>Apply data: the value as SetProp takes it (a non-editor update / insert), or the whole
+    /// `Properties.X = ...` entry text (an editor line insert / update); '' otherwise.</summary>
+    Literal: string;
+  end;
+
+  /// <summary>1.62 GRIDPROP: one hunk of a DFM object's text: lines From..LineTo (0-based, inclusive) of Before are
+  /// replaced by Lines; LineTo = From - 1 inserts before line From.</summary>
+  TGridWriteHunk = record
+    /// <summary>The change id whose tick applies the hunk.</summary>
+    Id: Integer;
+    From: Integer;
+    LineTo: Integer;
+    Lines: TArray<string>;
+  end;
+
+  /// <summary>1.62 GRIDPROP: the text of one DFM object a plan changes, and the hunks of its changes.</summary>
+  /// <remarks>The hunks of one object never overlap; applying the hunks of the chosen ids, in From order (id order at one
+  /// insertion point), to Before gives the object text ApplyGridWrite writes. A new column has an empty Before and one
+  /// whole-block hunk.</remarks>
+  TGridWriteDfmText = record
+    /// <summary>Component name and class of the object.</summary>
+    ObjectName: string;
+    ObjClass: string;
+    /// <summary>The lines of its block as the DFM has them (`object` line to `end`).</summary>
+    Before: TArray<string>;
+    Hunks: TArray<TGridWriteHunk>;
   end;
 
   /// <summary>One object block a new layout view item needs: its TcxGridLayoutItem, or a TdxLayoutGroup it sits in.</summary>
@@ -165,6 +240,16 @@ type
     /// <summary>The bands and groups the plan adds to the view (each once, banded: by index, layout: root group first),
     /// as the repository holds them; empty for a table view or TDBGrid.</summary>
     Containers: TArray<TFrGridContainer>;
+    /// <summary>1.62 GRIDPROP: the existing columns the request selected (component names / `Columns[i]`, view
+    /// order); empty without `--columns`.</summary>
+    Selection: TArray<string>;
+    /// <summary>1.62 GRIDPROP: the property rows of the selected columns (ids after the inserts), in view order, then
+    /// in the order Caption, Width, PropertiesClassName, Properties.*, Position.BandIndex, ColIndex / RowIndex, the
+    /// other Position.* lines. Never checked by default: --apply alone writes the inserts only.</summary>
+    PropRows: TArray<TGridWritePropRow>;
+    /// <summary>1.62 GRIDPROP: per changed object, its text and the hunks of the changes (property rows and new
+    /// columns); empty without `--columns`.</summary>
+    DfmText: TArray<TGridWriteDfmText>;
     /// <summary>16 hex digits naming the form bytes, the request and the changes; a --select file names it.</summary>
     PlanId: string;
   end;
@@ -225,13 +310,24 @@ function LoadGridWriteContainers(pConn: TFDConnection; const pFormName, pViewNam
 /// ("TDBGrid has no unbound column"); a cxGrid column without a unit that declares the form class, in a view the DFM
 /// inherits, with a handler name the unit has, a handler whose types the interface uses clause lacks
 /// (cxGridCustomTableView; cxGraphics for OnCustomDrawCell) or whose code names a field the dataset does not have.
-/// A row whose field the dataset's persistent fields lack gets a note.</returns>
+/// A row whose field the dataset's persistent fields lack gets a note. 1.62 GRIDPROP: a banded column the repository
+/// places in no band is PLACED -- in the band of the last existing column that has one (else Band0, made when the view
+/// has no Bands), ColIndex after the last column of row 0 of that band (counting the columns the plan adds), RowIndex 0
+/// -- and its note says so. With pRequest.Columns the plan also holds, after the inserts, one unchecked property row per
+/// property of a selected existing column that differs from the repository (PropRows; REPORT-0 section 3: Caption /
+/// Title.Caption, Width (not on a layout view), PropertiesClassName and each Properties.* line (a DL_GRID_COLUMNS row
+/// only), Position.BandIndex / ColIndex / RowIndex and the other Position.* lines (a banded view, a placed row only)),
+/// the selection and the DfmText hunks. A property row is blocked in an inherited view, for an editor class no item of
+/// the form uses, for a band the view lacks, and when the edit raises EDfmWriteError on a scratch copy; a missing unit
+/// does not block it.</returns>
 /// <exception cref="EGridWriteError">The form has no such component, it is not a TcxGridDBTableView / TDBGrid, or it
 /// belongs to a frame instance.</exception>
+/// <exception cref="EGridWriteSelectError">pRequest.Columns names a column the view does not have.</exception>
 /// <exception cref="EDfmWriteError">The DFM is binary or cannot be read.</exception>
 function PlanGridWrite(const pForm: TGridCopyForm; const pRequest: TGridWriteRequest): TGridWritePlan;
 
-/// <summary>The ids of the changes a plan applies by default: every change that is not blocked.</summary>
+/// <summary>The ids of the changes a plan applies by default: every insert that is not blocked (1.62: never a property
+/// row -- `--apply` alone adds columns only).</summary>
 /// <param name="pPlan">The plan.</param>
 /// <returns>The ids in order.</returns>
 function GridWriteDefaultIds(const pPlan: TGridWritePlan): TArray<Integer>;
@@ -243,6 +339,8 @@ function GridWriteDefaultIds(const pPlan: TGridWritePlan): TArray<Integer>;
 /// <returns>The chosen ids in order, without duplicates.</returns>
 /// <exception cref="EGridWriteError">A `# plan` line names another plan.</exception>
 /// <exception cref="EFrChangeSetError">An unknown id, a bad line, or a blocked change named by id.</exception>
+/// <exception cref="EGridWriteSelectError">1.62: a property row is chosen without a row it requires.</exception>
+/// <remarks>`all` takes the property rows too (ChangeSet semantics).</remarks>
 function SelectGridWrite(const pPlan: TGridWritePlan; const pLines: TArray<string>): TArray<Integer>;
 
 /// <summary>The new bytes of the files a plan changes; no file is written.</summary>
@@ -251,8 +349,12 @@ function SelectGridWrite(const pPlan: TGridWritePlan; const pLines: TArray<strin
 /// <returns>One output per changed file (the DFM; the unit when a cxGrid column is added), OldBytes = the plan's
 /// bytes; empty when pIds is empty. Pass it to WriteOutputs.</returns>
 /// <exception cref="EGridWriteError">An id the plan does not have, or a blocked change.</exception>
+/// <exception cref="EGridWriteSelectError">1.62: a property row without a row it requires.</exception>
 /// <exception cref="EDfmWriteError">The text around a change is not one item per line, or the RTL cannot convert the
 /// new DFM text to binary (the new bytes are checked before they are returned).</exception>
+/// <remarks>1.62: the chosen property rows are recorded first on the same document (a column's editor rows as one
+/// SetEditor; a TDBGrid's rows and new items as one Columns value), then the new columns. Property rows alone leave the
+/// unit as it is (no unit output).</remarks>
 function ApplyGridWrite(const pPlan: TGridWritePlan; const pIds: TArray<Integer>): TArray<TDfmwOutput>;
 
 /// <summary>A plan as ASCII text.</summary>
@@ -267,7 +369,11 @@ function RenderGridWriteText(const pPlan: TGridWritePlan): TArray<string>;
 /// <returns>`{"verb":"write-grid","plan","form","dfm","view","class","table","columns":[..],"changeSet":{..},
 /// "notes":[..],"remarks":[..]}` on one line; a column is `{"column","index","field","caption","width",
 /// "propertiesClass","properties","events":[{"event","handler"}],"unbound","new"}`; changeSet is RenderChangeSetJson
-/// verbatim; notes has one string per change.</returns>
+/// verbatim; notes has one string per change. 1.62 GRIDPROP (frozen in REPORT-0 section 2): `selection` (column
+/// names), `propertyChanges` ([{"id","column","field","property","op","current","repository","source","group",
+/// "requires" (only when non-empty),"blocked","note"}]) and `dfmText` ([{"object","class","before":[lines],
+/// "hunks":[{"id","from","to","lines"}]}]) -- always present, empty without --columns; the plan id leaves them out
+/// then, so it is the 1.61 one.</returns>
 function RenderGridWriteJson(const pPlan: TGridWritePlan): string;
 
 implementation
@@ -278,6 +384,7 @@ uses
   System.Hash,
   System.JSON,
   System.Variants,
+  System.Math,
   Data.DB,
   FireDAC.Stan.Param,
   DRagLint.FieldRepo.Handlers;
@@ -298,6 +405,7 @@ const
   CLASS_LAYOUT_ITEM = 'TcxGridDBLayoutViewItem';
   CLASS_LAYOUT_BOX = 'TcxGridLayoutItem';
   CLASS_LAYOUT_GROUP = 'TdxLayoutGroup';
+  CLASS_DBGRID_COLUMN = 'TColumn';
   CLASS_LAYOUT_AUTO_GROUP = 'TdxLayoutAutoCreatedGroup';
   AUTO_CREATED_LINE = '^\s*AutoCreated\s*=\s*True\s*$';
   COLUMN_CLASS: array[TFrGridViewClass] of string = (CLASS_DB_COLUMN, '', CLASS_BANDED_COLUMN, CLASS_LAYOUT_ITEM);
@@ -310,7 +418,6 @@ const
   PROP_BAND_INDEX = 'Position.BandIndex';
   PROP_COL_INDEX = 'Position.ColIndex';
   { REVFIX-161: the plan says when the repository places a column of a banded / layout view nowhere. }
-  NOTE_NO_BAND = 'no band in the repository (DL_GRID_COLUMNS): written without Position.BandIndex -- place it in the designer';
   NOTE_NO_GROUP = 'no layout group in the repository (DL_GRID_COLUMNS): written without a LayoutItem, the view does not show it until it is placed';
   PROP_ROW_INDEX = 'Position.RowIndex';
   PROP_LAYOUT_ITEM = 'LayoutItem';
@@ -356,6 +463,28 @@ const
   COL_WIDTH = 4;
   COL_TEXT = 5;
   COL_DRAW = 6;
+  { 1.62 GRIDPROP: the placement of a banded column the repository places nowhere, and the property rows }
+  NOTE_PLACED = 'no band in the repository (DL_GRID_COLUMNS): placed in %s after its last column -- move it in the designer if needed';
+  SRC_GRID_CAPTION = 'DL_GRID_COLUMNS.CAPTION';
+  SRC_GRID_WIDTH = 'DL_GRID_COLUMNS.WIDTH';
+  SRC_DISPLAY_LABEL = 'DL_FIELDS_INFO.DISPLAY_LABEL';
+  SRC_DISPLAY_WIDTH = 'DL_FIELDS_INFO.DISPLAY_WIDTH';
+  SRC_EDITOR_CLASS = 'DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME';
+  SRC_EDITOR = 'DL_GRID_COLUMNS.PROPERTIES';
+  SRC_CONTAINER = 'DL_GRID_COLUMNS.CONTAINER_NAME';
+  SRC_COL_INDEX = 'DL_GRID_COLUMNS.COL_INDEX';
+  SRC_ROW_INDEX = 'DL_GRID_COLUMNS.ROW_INDEX';
+  SRC_LAYOUT = 'DL_GRID_COLUMNS.LAYOUT';
+  GROUP_EDITOR = 'editor:';
+  POSITION_PREFIX = 'Position.';
+  SELECT_ALL = '*';
+  { where SetProp puts a property a column block does not state yet (the order the IDE streams them) }
+  CX_PROP_ORDER: array[0..6] of string = (PROP_CAPTION, PROP_FIELD_NAME, PROP_EDITOR_CLASS, PROP_WIDTH, PROP_BAND_INDEX,
+    PROP_COL_INDEX, PROP_ROW_INDEX);
+  GRID_ITEM_ORDER: array[0..3] of string = ('Expanded', PROP_FIELD, PROP_TITLE_CAPTION, PROP_WIDTH);
+  OP_NAMES: array[TFrChangeOp] of string = ('insert', 'update', 'delete');
+  WHY_EDITOR_UNUSED ='editor %s: no item of the form uses it, so the form may not load it (write it in the designer first)';
+  WHY_NO_SUCH_BAND = 'the view has no %s: moving a column into a band the form lacks is not offered (add the band in the designer)';
 
 function TGridWriteRow.IsUnbound: Boolean;
 begin
@@ -404,6 +533,371 @@ begin
   Result := pClass in [fgvCxGridDBBandedTableView, fgvCxGridDBLayoutView];
 end;
 
+{ ---- 1.62 GRIDPROP: values, editor entries, Columns items, hunks ---- }
+
+{ The plan JSON; pProps = with selection, propertyChanges and dfmText. }
+function PlanJson(const pPlan: TGridWritePlan; pProps: Boolean): string; forward;
+
+{ True for the id of a property row (they follow the inserts). }
+function IsPropId(const pPlan: TGridWritePlan; pId: Integer): Boolean;
+begin
+  Result := pId > Length(pPlan.Changes) - Length(pPlan.PropRows);
+end;
+
+function PropRowOf(const pPlan: TGridWritePlan; pId: Integer): TGridWritePropRow;
+begin
+  Result := pPlan.PropRows[pId - 1 - (Length(pPlan.Changes) - Length(pPlan.PropRows))];
+end;
+
+{ Every chosen property row comes with the rows it requires. }
+procedure CheckRequires(const pPlan: TGridWritePlan; const pIds: TArray<Integer>);
+var
+  VId, VNeed: Integer;
+begin
+  for VId in pIds do
+    if InRange(VId, 1, Length(pPlan.Changes)) and IsPropId(pPlan, VId) then
+      for VNeed in PropRowOf(pPlan, VId).Requires do
+        if IndexOfId(pIds, VNeed) < 0 then
+          raise EGridWriteSelectError.CreateFmt('change %d (%s %s) requires change %d (%s): choose both', [VId,
+            PropRowOf(pPlan, VId).Column, PropRowOf(pPlan, VId).PropertyName, VNeed, pPlan.Changes[VNeed - 1].Prop]);
+end;
+
+{ Where SetProp puts a property a column block does not state yet. }
+function CxPropOrder: TArray<string>;
+begin
+  Result := [PROP_CAPTION, PROP_FIELD_NAME, PROP_EDITOR_CLASS, PROP_WIDTH, PROP_BAND_INDEX, PROP_COL_INDEX, PROP_ROW_INDEX];
+end;
+
+{ The lines of a text, CR removed; none for ''. }
+function TextLines(const pText: string): TArray<string>;
+begin
+  if pText = '' then
+    Exit(nil);
+  Result := pText.Replace(#13, '').Split([#10]);
+end;
+
+{ The lines of an object block, from the start of its first line to its `end`. }
+function BlockLines(const pBytes: TBytes; pStart, pFinish: Integer): TArray<string>;
+var
+  VFrom: Integer;
+begin
+  VFrom := pStart;
+  while (VFrom > 0) and (pBytes[VFrom - 1] not in [BYTE_LF, BYTE_CR]) do
+    Dec(VFrom);
+  Result := TextLines(BytesText(pBytes, VFrom, pFinish));
+end;
+
+{ A DFM value as the user reads it: the string of a string literal, else the text. }
+function ShownValue(const pValue: string): string;
+begin
+  Result := if pValue.StartsWith('''') or pValue.StartsWith('#') then DfmLiteralText(pValue) else Trim(pValue);
+end;
+
+{ Section-3 compare: strings exact, integers numeric, identifiers / booleans / sets case-insensitive. }
+function SameDfmValue(const pA, pB: string): Boolean;
+var
+  VA, VB: Int64;
+begin
+  if pA.Contains(#10) or pB.Contains(#10) then
+    Exit(pA = pB);
+  if pA.StartsWith('''') or pA.StartsWith('#') or pB.StartsWith('''') or pB.StartsWith('#') then
+    Exit(DfmLiteralText(pA) = DfmLiteralText(pB));
+  if TryStrToInt64(Trim(pA), VA) and TryStrToInt64(Trim(pB), VB) then
+    Exit(VA = VB);
+  Result := SameText(pA.Replace(' ', ''), pB.Replace(' ', ''));
+end;
+
+{ The `Properties.X = value` entries of an editor text, each with its continuation lines. }
+function EditorEntries(const pText: string): TArray<string>;
+var
+  VLine: string;
+begin
+  Result := nil;
+  for VLine in TextLines(DfmEditorText(pText)) do
+    if ((VLine <> '') and (VLine[1] > ' ')) or (Length(Result) = 0) then
+      Result := Result + [VLine]
+    else
+      Result[High(Result)] := Result[High(Result)] + CRLF + VLine;
+end;
+
+function EntryKey(const pEntry: string): string;
+begin
+  Result := Trim(Copy(pEntry, 1, Pos('=', pEntry) - 1));
+end;
+
+function EntryValue(const pEntry: string): string;
+begin
+  Result := Trim(Copy(pEntry, Pos('=', pEntry) + 1, MaxInt));
+end;
+
+function EntryIndex(const pEntries: TArray<string>; const pKey: string): Integer;
+begin
+  for Result := 0 to High(pEntries) do
+    if SameText(EntryKey(pEntries[Result]), pKey) then
+      Exit;
+  Result := -1;
+end;
+
+{ The editor of a column after the chosen rows of its editor group: a class row replaces the whole editor (its line rows
+  then add the new lines); a line row updates, appends or removes one entry. }
+procedure ComposeEditor(const pClass, pText: string; const pRows: TArray<TGridWritePropRow>; out pNewClass,
+  pNewText: string);
+var
+  VEntries: TArray<string>;
+  VRow: TGridWritePropRow;
+  VAt: Integer;
+begin
+  pNewClass := pClass;
+  VEntries := EditorEntries(pText);
+  for VRow in pRows do
+    if SameText(VRow.PropertyName, PROP_EDITOR_CLASS) then
+    begin
+      pNewClass := if VRow.Op = fcoDelete then '' else VRow.Repository;
+      VEntries := nil;
+    end;
+  for VRow in pRows do
+    if not SameText(VRow.PropertyName, PROP_EDITOR_CLASS) then
+    begin
+      VAt := EntryIndex(VEntries, VRow.PropertyName);
+      if VRow.Op = fcoDelete then
+      begin
+        if VAt >= 0 then
+          Delete(VEntries, VAt, 1);
+      end
+      else if VAt >= 0 then
+        VEntries[VAt] := VRow.Literal
+      else
+        VEntries := VEntries + [VRow.Literal];
+    end;
+  pNewText := string.Join(CRLF, VEntries);
+end;
+
+function IndentOf(const pLine: string): Integer;
+begin
+  Result := 0;
+  while (Result < Length(pLine)) and (pLine[Result + 1] = ' ') do
+    Inc(Result);
+end;
+
+{ The line of property pName in lines pFirst..pLast (one level below the item line), -1 = none. }
+function ItemPropLine(const pLines: TArray<string>; pFirst, pLast: Integer; const pName: string): Integer;
+begin
+  for Result := pFirst to pLast do
+    if TRegEx.IsMatch(pLines[Result], '^\s*' + TRegEx.Escape(pName) + '\s*=', [roIgnoreCase]) then
+      Exit;
+  Result := -1;
+end;
+
+{ The lines pAt and its continuation lines (indented deeper). }
+function PropLineCount(const pLines: TArray<string>; pAt, pLast: Integer): Integer;
+begin
+  if (pAt < 0) or (pAt > High(pLines)) then
+    Exit(0);
+  Result := 1;
+  while (pAt + Result <= pLast) and (IndentOf(pLines[pAt + Result]) > IndentOf(pLines[pAt])) do
+    Inc(Result);
+end;
+
+{ One TDBGrid property row applied to the lines of the Columns value (item lines, the closing `>` removed). }
+procedure EditGridItem(var pLines: TArray<string>; const pRow: TGridWritePropRow);
+var
+  VI, VItem, VFirst, VLast, VAt, VRank, VOther, VIndent: Integer;
+  VLiteral: string;
+begin
+  VItem := -1;
+  VFirst := -1;
+  VLast := -1;
+  for VI := 0 to High(pLines) do
+    if TRegEx.IsMatch(pLines[VI], ITEM_OPEN_LINE, [roIgnoreCase]) then
+    begin
+      Inc(VItem);
+      if VItem = pRow.ItemIndex then
+        VFirst := VI;
+    end
+    else if (VFirst >= 0) and (VLast < 0) and (IndentOf(pLines[VI]) = IndentOf(pLines[VFirst]))
+      and TRegEx.IsMatch(pLines[VI], '^\s*end>?\s*$', [roIgnoreCase]) then
+      VLast := VI;
+  if (VFirst < 0) or (VLast < 0) or (VFirst > High(pLines)) or (VLast > High(pLines)) then
+    raise EDfmWriteError.CreateFmt('%s has no item %d', [PROP_COLUMNS, pRow.ItemIndex]);
+  VLiteral := if pRow.Literal.StartsWith(' ') then pRow.Literal else ' ' + pRow.Literal;
+  VAt := ItemPropLine(pLines, VFirst + 1, VLast - 1, pRow.PropertyName);
+  if (VAt >= 0) and (VAt <= High(pLines)) then
+  begin
+    VIndent := IndentOf(pLines[VAt]);
+    Delete(pLines, VAt, PropLineCount(pLines, VAt, VLast - 1));
+    if pRow.Op <> fcoDelete then
+      Insert(StringOfChar(' ', VIndent) + pRow.PropertyName + ' =' + VLiteral, pLines, VAt);
+    Exit;
+  end;
+  if pRow.Op = fcoDelete then
+    Exit;
+  VRank := IndexText(pRow.PropertyName, GRID_ITEM_ORDER);
+  VAt := VFirst + 1;
+  for VI := VFirst + 1 to VLast - 1 do
+  begin
+    VOther := IndexText(Trim(Copy(pLines[VI], 1, Pos('=', pLines[VI]) - 1)), GRID_ITEM_ORDER);
+    if (IndentOf(pLines[VI]) = IndentOf(pLines[VFirst]) + Length(STEP)) and (VOther >= 0) and (VOther <= VRank) then
+      VAt := VI + PropLineCount(pLines, VI, VLast - 1);
+  end;
+  Insert(StringOfChar(' ', IndentOf(pLines[VFirst]) + Length(STEP)) + pRow.PropertyName + ' =' + VLiteral, pLines, VAt);
+end;
+
+{ The value of a TDBGrid's Columns, as SetProp takes it: the old items byte for byte except the chosen property rows,
+  then the new items. }
+function ColumnsLiteral(const pBytes: TBytes; pDoc: TDfmDocument; pGrid: Integer; const pProp: string;
+  const pEdits: TArray<TGridWritePropRow>; const pItems: TArray<string>): string;
+var
+  VProp: TDfmwProp;
+  VIndent, VLine: string;
+  VStart: Integer;
+  VLines: TArray<string>;
+  VEdit: TGridWritePropRow;
+begin
+  VStart := pDoc.Objects[pGrid].Start;
+  while (VStart > 0) and (pBytes[VStart - 1] not in [BYTE_LF, BYTE_CR]) do
+    Dec(VStart);
+  VIndent := BytesText(pBytes, VStart, pDoc.Objects[pGrid].Start);
+  VLines := ['<'];
+  for VProp in pDoc.Objects[pGrid].Props do
+    if SameText(VProp.Name, pProp) then
+    begin
+      VLines := nil;
+      for VLine in BytesText(pBytes, VProp.ValueStart, VProp.ValueEnd).Split([#10]) do
+        VLines := VLines + [(if (VLines <> nil) and VLine.StartsWith(VIndent) then VLine.Substring(Length(VIndent))
+          else VLine).TrimRight([#13])];
+      VLines[High(VLines)] := VLines[High(VLines)].Substring(0, Length(VLines[High(VLines)]) - 1); // the closing '>'
+    end;
+  for VEdit in pEdits do
+    EditGridItem(VLines, VEdit);
+  Result := string.Join(CRLF, VLines);
+  for VLine in pItems do
+    Result := Result + CRLF + ITEM_STEP + VLine;
+  Result := Result + '>';
+end;
+
+{ Records the chosen property rows in a document: TDBGrid rows (and the new items) as one Columns value; cxGrid rows
+  per column, the rows of an editor group as one SetEditor. }
+procedure RecordPropEdits(pDoc: TDfmDocument; const pBytes: TBytes; pView: Integer; pDbGrid: Boolean;
+  const pRows: TArray<TGridWritePropRow>; const pNewItems: TArray<string>);
+var
+  VNames: TArray<string>;
+  VName, VClass, VText, VNewClass, VNewText: string;
+  VRow: TGridWritePropRow;
+  VEditor: TArray<TGridWritePropRow>;
+  VObject: Integer;
+begin
+  if pDbGrid then
+  begin
+    if (Length(pRows) > 0) or (Length(pNewItems) > 0) then
+      pDoc.SetProp(pView, PROP_COLUMNS, ColumnsLiteral(pBytes, pDoc, pView, PROP_COLUMNS, pRows, pNewItems), nil);
+    Exit;
+  end;
+  VNames := nil;
+  for VRow in pRows do
+    if not MatchText(VRow.ObjectName, VNames) then
+      VNames := VNames + [VRow.ObjectName];
+  for VName in VNames do
+  begin
+    VObject := pDoc.FindObject(VName, '');
+    if VObject < 0 then
+      raise EDfmWriteError.Create('no column ' + VName);
+    VEditor := nil;
+    for VRow in pRows do
+      if not SameText(VRow.ObjectName, VName) then
+        Continue
+      else if VRow.Group <> '' then
+        VEditor := VEditor + [VRow]
+      else if VRow.Op = fcoDelete then
+        pDoc.RemoveProp(VObject, VRow.PropertyName)
+      else
+        pDoc.SetProp(VObject, VRow.PropertyName, VRow.Literal, CxPropOrder);
+    if Length(VEditor) > 0 then
+    begin
+      pDoc.TryEditor(VObject, VClass, VText);
+      ComposeEditor(VClass, VText, VEditor, VNewClass, VNewText);
+      pDoc.SetEditor(VObject, VNewClass, VNewText);
+    end;
+  end;
+end;
+
+{ Equal line lists. }
+function SameLines(const pA, pB: TArray<string>): Boolean;
+var
+  VI: Integer;
+begin
+  if Length(pA) <> Length(pB) then
+    Exit(False);
+  for VI := 0 to High(pA) do
+    if pA[VI] <> pB[VI] then
+      Exit(False);
+  Result := True;
+end;
+
+{ The hunk turning pBefore into pAfter (common head and tail kept); False when they are equal. }
+function DiffHunk(pId: Integer; const pBefore, pAfter: TArray<string>; out pHunk: TGridWriteHunk): Boolean;
+var
+  VHead, VTail: Integer;
+begin
+  VHead := 0;
+  while (VHead < Length(pBefore)) and (VHead < Length(pAfter)) and (pBefore[VHead] = pAfter[VHead]) do
+    Inc(VHead);
+  VTail := 0;
+  while (VTail < Length(pBefore) - VHead) and (VTail < Length(pAfter) - VHead)
+    and (pBefore[High(pBefore) - VTail] = pAfter[High(pAfter) - VTail]) do
+    Inc(VTail);
+  pHunk := Default(TGridWriteHunk);
+  pHunk.Id := pId;
+  pHunk.From := VHead;
+  pHunk.LineTo := Length(pBefore) - VTail - 1;
+  pHunk.Lines := Copy(pAfter, VHead, Length(pAfter) - VTail - VHead);
+  Result := (pHunk.LineTo >= pHunk.From) or (Length(pHunk.Lines) > 0);
+end;
+
+{ pBefore with the hunks applied: in From order, an insertion before a replacement at the same line, else id order. }
+function ComposeHunks(const pBefore: TArray<string>; const pHunks: TArray<TGridWriteHunk>): TArray<string>;
+var
+  VSorted: TArray<TGridWriteHunk>;
+  VHunk: TGridWriteHunk;
+  VI, VAt: Integer;
+
+  function Before(const pA, pB: TGridWriteHunk): Boolean;
+  begin
+    if pA.From <> pB.From then
+      Exit(pA.From < pB.From);
+    if (pA.LineTo < pA.From) <> (pB.LineTo < pB.From) then
+      Exit(pA.LineTo < pA.From);
+    Result := pA.Id < pB.Id;
+  end;
+
+begin
+  VSorted := nil;
+  for VHunk in pHunks do
+  begin
+    VI := Length(VSorted);
+    while (VI > 0) and Before(VHunk, VSorted[VI - 1]) do
+      Dec(VI);
+    Insert(VHunk, VSorted, VI);
+  end;
+  Result := nil;
+  VAt := 0;
+  for VHunk in VSorted do
+  begin
+    while (VAt < VHunk.From) and (VAt < Length(pBefore)) do
+    begin
+      Result := Result + [pBefore[VAt]];
+      Inc(VAt);
+    end;
+    Result := Result + VHunk.Lines;
+    if VHunk.LineTo + 1 > VAt then
+      VAt := VHunk.LineTo + 1;
+  end;
+  while VAt < Length(pBefore) do
+  begin
+    Result := Result + [pBefore[VAt]];
+    Inc(VAt);
+  end;
+end;
+
 type
   TGridWritePlanner = class  // dl:ok high-response@b015 -- REVIEWED 2026-11-29 FR-WRITE: one planner per write; DFM reader, unit check, dataset facts and the plan share its state (as TGridCopyPlanner)
   strict private
@@ -449,8 +943,24 @@ type
     procedure AddColumnInfo(const pName: string; const pRow: TGridWriteRow; const pEvents: TArray<TFrColumnEvent>;
       const pEditorClass, pEditor: string);
     function PlanHandler(const pColumn, pEvent, pBody: string; out pHandler: TGridWriteHandler): string;
-    procedure AddCxRow(const pRow: TGridWriteRow);
+    procedure AddCxRow(pRow: TGridWriteRow);
     procedure AddGridRow(const pRow: TGridWriteRow);
+    procedure PlaceBandless(var pRow: TGridWriteRow);
+    function SelectedColumns: TArray<Integer>;
+    function RowOfColumn(pColumn: Integer; out pRow: TGridWriteRow): Boolean;
+    function AddPropRow(const pBase: TGridWritePropRow; const pProp: string; pOp: TFrChangeOp;
+      const pCurrent, pRepository, pSource, pLiteral, pWhy: string): Integer;
+    procedure Require(const pIds: TArray<Integer>);
+    procedure PlanEditorRows(const pBase: TGridWritePropRow; pObject: Integer; const pRow: TGridWriteRow);
+    procedure PlanPositionRows(const pBase: TGridWritePropRow; pObject: Integer; const pRow: TGridWriteRow);
+    procedure PlanColumnProps(pColumn: Integer; const pRow: TGridWriteRow);
+    function ChosenWith(pIndex: Integer): TArray<TGridWritePropRow>;
+    function ScratchLines(const pRows: TArray<TGridWritePropRow>; const pObject: string): TArray<string>;
+    procedure BlockRow(pIndex: Integer; const pWhy: string);
+    function TextIndex(const pObject: string): Integer;
+    procedure CheckPropRows;
+    procedure AddInsertTexts;
+    procedure PlanProps;
     procedure Seal;
   public
     constructor Create(const pForm: TGridCopyForm);
@@ -1097,15 +1607,19 @@ begin
   Result := '';
 end;
 
-procedure TGridWritePlanner.AddCxRow(const pRow: TGridWriteRow);
+procedure TGridWritePlanner.AddCxRow(pRow: TGridWriteRow);
 var
   VStep: TGridWriteStep;
   VHandler: TGridWriteHandler;
   VEvents: TArray<TFrColumnEvent>;
   VEvent: TFrColumnEvent;
   VBlocked, VNote, VNew, VEditorClass, VEditor, VLine, VWhy: string;
+  VPlaced: Boolean;
 begin
   VStep := Default(TGridWriteStep);
+  VPlaced := (FPlan.ViewClass = fgvCxGridDBBandedTableView) and (pRow.ContainerName = '');
+  if VPlaced then
+    PlaceBandless(pRow);
   VStep.Name := NewName(if pRow.ColumnName <> '' then pRow.ColumnName else DefaultName(pRow));
   VBlocked := if FInherited then WHY_INHERITED else UnitProblem;
   VNote := FieldNote(pRow);
@@ -1135,9 +1649,9 @@ begin
   VNew := VStep.ObjClass + ' ' + (if pRow.IsUnbound then '(' + FrUnboundKindName(pRow.UnboundKind) + ' ' + pRow.FieldName + ')'
     else pRow.FieldName + KIND_SUFFIX[pRow.Kind]);
   if IsPlacedView(FPlan.ViewClass) and (pRow.ContainerName <> '') then
-    VNew := VNew + ' in ' + pRow.ContainerName
-  else if (FPlan.ViewClass = fgvCxGridDBBandedTableView) then
-    VNote := Joined(VNote, NOTE_NO_BAND)
+    VNew := VNew + ' in ' + pRow.ContainerName;
+  if VPlaced then
+    VNote := Joined(VNote, Format(NOTE_PLACED, [pRow.ContainerName]))
   else if (FPlan.ViewClass = fgvCxGridDBLayoutView) and (Trim(pRow.Layout) = '') then
     VNote := Joined(VNote, NOTE_NO_GROUP);
   VEvents := nil;
@@ -1201,6 +1715,464 @@ begin
   AddColumnInfo(VProp, pRow, nil, '', '');
 end;
 
+{ 1.62 GRIDPROP (REPORT-0 section 5): a banded column the repository places in no band goes into the band of the last
+  existing column that has one (else Band0, made when the view has no Bands), after the last column of row 0 of that
+  band, counting the columns this plan adds. }
+procedure TGridWritePlanner.PlaceBandless(var pRow: TGridWriteRow);
+var
+  VI, VBand, VCol: Integer;
+begin
+  VBand := 0;
+  for VI := 0 to High(FPlan.Columns) do
+    if not FPlan.IsNew[VI] and BandNumber(FPlan.Columns[VI].ContainerName, VCol) then
+      VBand := VCol;
+  VCol := -1;
+  for VI := 0 to High(FPlan.Columns) do
+    if SameText(FPlan.Columns[VI].ContainerName, FrBandContainerName(VBand)) and (FPlan.Columns[VI].RowIndex = 0)
+      and (FPlan.Columns[VI].ColIndex > VCol) then
+      VCol := FPlan.Columns[VI].ColIndex;
+  pRow.ContainerName := FrBandContainerName(VBand);
+  pRow.ColIndex := VCol + 1;
+  pRow.RowIndex := 0;
+end;
+
+{ The existing columns `--columns` names, in view order. }
+function TGridWritePlanner.SelectedColumns: TArray<Integer>;
+var
+  VName: string;
+  VNames, VAll: TArray<string>;
+  VI: Integer;
+  VFound: Boolean;
+
+  function Matches(pIndex: Integer; const pName: string): Boolean;
+  begin
+    Result := not FPlan.IsNew[pIndex] and ((pName = SELECT_ALL) or SameText(FPlan.Columns[pIndex].Column.ColumnName, pName)
+      or ((FPlan.Columns[pIndex].Column.FieldName <> '') and SameText(FPlan.Columns[pIndex].Column.FieldName, pName)));
+  end;
+
+begin
+  VNames := nil;
+  for VName in FPlan.Request.Columns do
+    if Trim(VName) <> '' then
+      VNames := VNames + [Trim(VName)];
+  for VName in VNames do
+  begin
+    VFound := VName = SELECT_ALL;
+    for VI := 0 to High(FPlan.Columns) do
+      VFound := VFound or Matches(VI, VName);
+    if not VFound then
+    begin
+      VAll := nil;
+      for VI := 0 to High(FPlan.Columns) do
+        if not FPlan.IsNew[VI] then
+          VAll := VAll + [FPlan.Columns[VI].Column.ColumnName];
+      raise EGridWriteSelectError.Create(FPlan.Request.View + ' has no column ' + VName + '; its columns: '
+        + (if VAll = nil then '(none)' else string.Join(', ', VAll)));
+    end;
+  end;
+  Result := nil;
+  for VI := 0 to High(FPlan.Columns) do
+    for VName in VNames do
+      if Matches(VI, VName) then
+      begin
+        Result := Result + [VI];
+        Break;
+      end;
+end;
+
+{ The repository row an existing column stands for: by field, else (cxGrid) by COLUMN_NAME or the default name. }
+function TGridWritePlanner.RowOfColumn(pColumn: Integer; out pRow: TGridWriteRow): Boolean;
+var
+  VColumn: TFrGridColumn;
+  VRow: TGridWriteRow;
+begin
+  VColumn := FPlan.Columns[pColumn].Column;
+  pRow := Default(TGridWriteRow);
+  for VRow in FPlan.Request.Rows do
+    if (VColumn.FieldName <> '') and SameText(VRow.FieldName, VColumn.FieldName) then
+    begin
+      pRow := VRow;
+      Exit(True);
+    end;
+  if FPlan.ViewClass <> fgvDBGrid then
+    for VRow in FPlan.Request.Rows do
+      if ((VRow.ColumnName <> '') and SameText(VRow.ColumnName, VColumn.ColumnName))
+        or SameText(DefaultName(VRow), VColumn.ColumnName) then
+      begin
+        pRow := VRow;
+        Exit(True);
+      end;
+  Result := False;
+end;
+
+{ Adds a property row and its unchecked change; the result is its index in PropRows. }
+function TGridWritePlanner.AddPropRow(const pBase: TGridWritePropRow; const pProp: string; pOp: TFrChangeOp;  // dl:ok too-many-parameters -- REVIEWED v162 GRIDPROP: the eight cells of one row of REPORT-0 section 2; a record would only be filled field by field at each of the 14 call sites
+  const pCurrent, pRepository, pSource, pLiteral, pWhy: string): Integer;
+var
+  VRow: TGridWritePropRow;
+  VChange: TFrChange;
+begin
+  VRow := pBase;
+  VRow.Id := Length(FPlan.Changes) + 1;
+  VRow.PropertyName := pProp;
+  VRow.Op := pOp;
+  VRow.Current := pCurrent;
+  VRow.Repository := pRepository;
+  VRow.Source := pSource;
+  VRow.Literal := pLiteral;
+  VRow.Blocked := Joined(pBase.Blocked, pWhy);
+  VChange := Default(TFrChange);
+  VChange.Id := VRow.Id;
+  VChange.Op := pOp;
+  VChange.Target := FFileName + ' ' + VRow.Column;
+  VChange.Prop := pProp;
+  VChange.OldValue := pCurrent;
+  VChange.NewValue := pRepository;
+  VChange.Blocked := VRow.Blocked;
+  VChange.Checked := False;
+  FPlan.Changes := FPlan.Changes + [VChange];
+  FPlan.Notes := FPlan.Notes + [VRow.Note];
+  FPlan.PropRows := FPlan.PropRows + [VRow];
+  Result := High(FPlan.PropRows);
+end;
+
+{ The rows (indexes in PropRows) require each other: ticked and applied together. }
+procedure TGridWritePlanner.Require(const pIds: TArray<Integer>);
+var
+  VI, VJ: Integer;
+begin
+  if Length(pIds) < 2 then
+    Exit;
+  for VI in pIds do
+  begin
+    FPlan.PropRows[VI].Requires := nil;
+    for VJ in pIds do
+      if VJ <> VI then
+        FPlan.PropRows[VI].Requires := FPlan.PropRows[VI].Requires + [FPlan.PropRows[VJ].Id];
+  end;
+end;
+
+{ Rows 3 and 4: the editor. Same class both sides: one row per differing Properties entry. Another class (or none on one
+  side): the class row and one insert row per entry of the new editor, all requiring each other. }
+procedure TGridWritePlanner.PlanEditorRows(const pBase: TGridWritePropRow; pObject: Integer; const pRow: TGridWriteRow);
+var
+  VBase: TGridWritePropRow;
+  VClass, VText, VEntry, VWhy: string;
+  VCur, VRepo: TArray<string>;
+  VAt: Integer;
+  VGroup: TArray<Integer>;
+  VOp: TFrChangeOp;
+begin
+  VBase := pBase;
+  VBase.Group := GROUP_EDITOR + pBase.Column;
+  FDoc.TryEditor(pObject, VClass, VText);
+  VCur := EditorEntries(VText);
+  VRepo := EditorEntries(pRow.Editor);
+  if SameText(VClass, pRow.EditorClass) then
+  begin
+    for VEntry in VRepo do
+    begin
+      VAt := EntryIndex(VCur, EntryKey(VEntry));
+      if VAt < 0 then
+        AddPropRow(VBase, EntryKey(VEntry), fcoInsert, '', ShownValue(EntryValue(VEntry)), SRC_EDITOR, VEntry, '')
+      else if not SameDfmValue(EntryValue(VCur[VAt]), EntryValue(VEntry)) then
+        AddPropRow(VBase, EntryKey(VEntry), fcoUpdate, ShownValue(EntryValue(VCur[VAt])), ShownValue(EntryValue(VEntry)),
+          SRC_EDITOR, VEntry, '');
+    end;
+    for VEntry in VCur do
+      if EntryIndex(VRepo, EntryKey(VEntry)) < 0 then
+        AddPropRow(VBase, EntryKey(VEntry), fcoDelete, ShownValue(EntryValue(VEntry)), '', SRC_EDITOR, '', '');
+    Exit;
+  end;
+  VOp := if VClass = '' then fcoInsert else if pRow.EditorClass = '' then fcoDelete else fcoUpdate;
+  VWhy := if (VOp <> fcoDelete) and not EditorUsed(pRow.EditorClass) then Format(WHY_EDITOR_UNUSED, [pRow.EditorClass]) else '';
+  VGroup := [AddPropRow(VBase, PROP_EDITOR_CLASS, VOp, VClass, pRow.EditorClass, SRC_EDITOR_CLASS, '', VWhy)];
+  if VOp <> fcoDelete then
+    for VEntry in VRepo do
+      VGroup := VGroup + [AddPropRow(VBase, EntryKey(VEntry), fcoInsert, '', ShownValue(EntryValue(VEntry)), SRC_EDITOR,
+        VEntry, VWhy)];
+  Require(VGroup);
+end;
+
+{ Rows 5-7 of a banded column the repository places: Position.BandIndex (a band the view lacks is blocked), ColIndex /
+  RowIndex (they require the BandIndex row: they are read in the new band), the other Position.* lines of LAYOUT. }
+procedure TGridWritePlanner.PlanPositionRows(const pBase: TGridWritePropRow; pObject: Integer; const pRow: TGridWriteRow);
+var
+  VBand, VBandRow, VAt, VValue, VI: Integer;
+  VCur, VWhy, VLine, VName: string;
+  VStated: Boolean;
+  VRepo: TArray<string>;
+  VProp: TDfmwProp;
+begin
+  VBand := -1;
+  VBandRow := -1;
+  VWhy := '';
+  if not BandNumber(pRow.ContainerName, VBand) then
+    VWhy := pRow.ContainerName + ' is no band (Band<n>) of a banded view'
+  else if VBand >= FBandCount then
+    VWhy := Format(WHY_NO_SUCH_BAND, [pRow.ContainerName]);
+  VStated := FDoc.TryProp(pObject, PROP_BAND_INDEX, VCur);
+  if (VWhy <> '') or not VStated or (StrToIntDef(VCur, -1) <> VBand) then
+    VBandRow := AddPropRow(pBase, PROP_BAND_INDEX, if VStated then fcoUpdate else fcoInsert, VCur,
+      if VWhy = '' then IntToStr(VBand) else pRow.ContainerName, SRC_CONTAINER, IntToStr(VBand), VWhy);
+  for VI := 0 to 1 do
+  begin
+    VName := if VI = 0 then PROP_COL_INDEX else PROP_ROW_INDEX;
+    VValue := if VI = 0 then pRow.ColIndex else pRow.RowIndex;
+    VStated := FDoc.TryProp(pObject, VName, VCur);
+    if StrToIntDef(VCur, 0) = VValue then
+      Continue;
+    VAt := AddPropRow(pBase, VName, if VStated then fcoUpdate else fcoInsert, VCur, IntToStr(VValue),
+      if VI = 0 then SRC_COL_INDEX else SRC_ROW_INDEX, IntToStr(VValue), VWhy);
+    if VBandRow >= 0 then
+      FPlan.PropRows[VAt].Requires := [FPlan.PropRows[VBandRow].Id];
+  end;
+  VRepo := nil;
+  for VLine in CellLines(pRow.Layout) do
+    if StartsText(POSITION_PREFIX, Trim(VLine)) and VLine.Contains('=')
+      and not MatchText(EntryKey(Trim(VLine)), [PROP_BAND_INDEX, PROP_COL_INDEX, PROP_ROW_INDEX]) then
+      VRepo := VRepo + [Trim(VLine)];
+  for VLine in VRepo do
+  begin
+    VStated := FDoc.TryProp(pObject, EntryKey(VLine), VCur);
+    if VStated and SameDfmValue(VCur, EntryValue(VLine)) then
+      Continue;
+    AddPropRow(pBase, EntryKey(VLine), if VStated then fcoUpdate else fcoInsert, VCur, ShownValue(EntryValue(VLine)),
+      SRC_LAYOUT, EntryValue(VLine), '');
+  end;
+  for VProp in FDoc.Objects[pObject].Props do
+    if StartsText(POSITION_PREFIX, VProp.Name) and not MatchText(VProp.Name, [PROP_BAND_INDEX, PROP_COL_INDEX, PROP_ROW_INDEX])
+      and (EntryIndex(VRepo, VProp.Name) < 0) then
+      AddPropRow(pBase, VProp.Name, fcoDelete, PropText(pObject, VProp.Name), '', SRC_LAYOUT, '', '');
+end;
+
+{ Section 3 for one selected column and the repository row it stands for. }
+procedure TGridWritePlanner.PlanColumnProps(pColumn: Integer; const pRow: TGridWriteRow);
+var
+  VInfo: TFrGridColumnInfo;
+  VBase: TGridWritePropRow;
+  VObject: Integer;
+  VDbGrid, VStated: Boolean;
+  VCur: string;
+begin
+  VInfo := FPlan.Columns[pColumn];
+  VDbGrid := FPlan.ViewClass = fgvDBGrid;
+  VObject := if VDbGrid then -1 else FDoc.FindObject(VInfo.Column.ColumnName, '');
+  if not VDbGrid and (VObject < 0) then
+    Exit;
+  VBase := Default(TGridWritePropRow);
+  VBase.Column := VInfo.Column.ColumnName;
+  VBase.Field := VInfo.Column.FieldName;
+  VBase.Blocked := if FInherited then WHY_INHERITED else '';
+  VBase.ObjectName := if VDbGrid then FPlan.Request.View else VInfo.Column.ColumnName;
+  VBase.ItemIndex := if VDbGrid then pColumn else -1;
+  if pRow.Caption <> '' then
+  begin
+    VCur := VInfo.Caption;
+    VStated := if VDbGrid then VCur <> '' else FDoc.TryProp(VObject, PROP_CAPTION, VCur);
+    if not VStated or (VCur <> pRow.Caption) then
+      AddPropRow(VBase, if VDbGrid then PROP_TITLE_CAPTION else PROP_CAPTION, if VStated then fcoUpdate else fcoInsert, VCur,
+        pRow.Caption, pRow.CaptionSource, DfmStringLiteral(pRow.Caption), '');
+  end;
+  if (pRow.Width > 0) and (FPlan.ViewClass <> fgvCxGridDBLayoutView) then
+  begin
+    VCur := if VInfo.Width > 0 then IntToStr(VInfo.Width) else '';
+    VStated := if VDbGrid then VCur <> '' else FDoc.TryProp(VObject, PROP_WIDTH, VCur);
+    if not VStated or (StrToIntDef(VCur, -1) <> pRow.Width) then
+      AddPropRow(VBase, PROP_WIDTH, if VStated then fcoUpdate else fcoInsert, VCur, IntToStr(pRow.Width), pRow.WidthSource,
+        IntToStr(pRow.Width), '');
+  end;
+  if VDbGrid or not pRow.Stored then
+    Exit;
+  PlanEditorRows(VBase, VObject, pRow);
+  if (FPlan.ViewClass = fgvCxGridDBBandedTableView) and (pRow.ContainerName <> '') then
+    PlanPositionRows(VBase, VObject, pRow);
+end;
+
+{ The row and, for an editor group whose rows require each other, the rows it requires. }
+function TGridWritePlanner.ChosenWith(pIndex: Integer): TArray<TGridWritePropRow>;
+var
+  VRow: TGridWritePropRow;
+begin
+  Result := nil;
+  for VRow in FPlan.PropRows do
+    if (VRow.Id = FPlan.PropRows[pIndex].Id) or (IndexOfId(FPlan.PropRows[pIndex].Requires, VRow.Id) >= 0) then
+      Result := Result + [VRow];
+end;
+
+{ The lines of one object after the rows are applied to a scratch copy of the form. }
+function TGridWritePlanner.ScratchLines(const pRows: TArray<TGridWritePropRow>; const pObject: string): TArray<string>;
+var
+  VDoc: TDfmDocument;
+  VOut: TBytes;
+  VObject: Integer;
+begin
+  VDoc := TDfmDocument.Create(FForm.DfmBytes, FForm.DfmFile);
+  try
+    RecordPropEdits(VDoc, FForm.DfmBytes, FView, FPlan.ViewClass = fgvDBGrid, pRows, nil);
+    VOut := VDoc.Output;
+  finally
+    VDoc.Free;
+  end;
+  VObject := FDoc.FindObject(pObject, '');
+  Result := BlockLines(VOut, FDoc.Objects[VObject].Start, FDoc.Objects[VObject].Finish + Length(VOut) - Length(FForm.DfmBytes));
+end;
+
+{ Blocks a row, and every row of its group that requires it. }
+procedure TGridWritePlanner.BlockRow(pIndex: Integer; const pWhy: string);
+var
+  VI: Integer;
+begin
+  for VI := 0 to High(FPlan.PropRows) do
+    if ((VI = pIndex) or ((FPlan.PropRows[pIndex].Group <> '')
+      and (IndexOfId(FPlan.PropRows[pIndex].Requires, FPlan.PropRows[VI].Id) >= 0)))
+      and (FPlan.PropRows[VI].Blocked = '') then
+    begin
+      FPlan.PropRows[VI].Blocked := pWhy;
+      FPlan.Changes[FPlan.PropRows[VI].Id - 1].Blocked := pWhy;
+    end;
+end;
+
+{ The DfmText entry of an object, made (with its lines as the DFM has them) on first use. }
+function TGridWritePlanner.TextIndex(const pObject: string): Integer;
+var
+  VText: TGridWriteDfmText;
+  VObject: Integer;
+begin
+  for Result := 0 to High(FPlan.DfmText) do
+    if SameText(FPlan.DfmText[Result].ObjectName, pObject) then
+      Exit;
+  VObject := FDoc.FindObject(pObject, '');
+  VText := Default(TGridWriteDfmText);
+  VText.ObjectName := pObject;
+  VText.ObjClass := FDoc.Objects[VObject].ObjClass;
+  VText.Before := BlockLines(FForm.DfmBytes, FDoc.Objects[VObject].Start, FDoc.Objects[VObject].Finish);
+  FPlan.DfmText := FPlan.DfmText + [VText];
+  Result := High(FPlan.DfmText);
+end;
+
+{ Tries every row on a scratch copy (an unappliable row is blocked, never tickable), makes the hunks, and checks per
+  object that the hunks of all rows compose to what one apply of them all writes -- else the object's rows become one
+  group with one hunk. }
+procedure TGridWritePlanner.CheckPropRows;
+var
+  VI, VAt: Integer;
+  VRow: TGridWritePropRow;
+  VRows: TArray<TGridWritePropRow>;
+  VAfter, VComposed: TArray<string>;
+  VHunk: TGridWriteHunk;
+  VHunks: TArray<TGridWriteHunk>;
+  VIndexes: TArray<Integer>;
+  VMutual: Boolean;
+begin
+  for VI := 0 to High(FPlan.PropRows) do
+  begin
+    VRow := FPlan.PropRows[VI];
+    VMutual := (VRow.Group <> '') and (Length(VRow.Requires) > 0);
+    if (VRow.Blocked <> '') or (VMutual and (VRow.Id > VRow.Requires[0])) then
+      Continue;
+    if VMutual then // dl:ok ifthen-to-if-expression -- REVIEWED v162 GRIDPROP: if .. then F else [VRow] reads [VRow] as a set constructor (E2001)
+      VRows := ChosenWith(VI)
+    else
+      VRows := [VRow];
+    try
+      VAfter := ScratchLines(VRows, VRow.ObjectName);
+    except
+      on E: EDfmWriteError do
+      begin
+        BlockRow(VI, E.Message);
+        Continue;
+      end;
+    end;
+    VAt := TextIndex(VRow.ObjectName);
+    if DiffHunk(VRow.Id, FPlan.DfmText[VAt].Before, VAfter, VHunk) then
+      FPlan.DfmText[VAt].Hunks := FPlan.DfmText[VAt].Hunks + [VHunk];
+  end;
+  for VI := 0 to High(FPlan.PropRows) do
+    for VAt in FPlan.PropRows[VI].Requires do
+      if (FPlan.PropRows[VI].Blocked = '') and (FPlan.Changes[VAt - 1].Blocked <> '') then
+        BlockRow(VI, Format('requires change %d, which is blocked', [VAt]));
+  for VAt := 0 to High(FPlan.DfmText) do
+  begin
+    VRows := nil;
+    VIndexes := nil;
+    for VI := 0 to High(FPlan.PropRows) do
+      if (FPlan.PropRows[VI].Blocked = '') and SameText(FPlan.PropRows[VI].ObjectName, FPlan.DfmText[VAt].ObjectName) then
+      begin
+        VRows := VRows + [FPlan.PropRows[VI]];
+        VIndexes := VIndexes + [VI];
+      end;
+    VHunks := nil;
+    for VHunk in FPlan.DfmText[VAt].Hunks do
+      if FPlan.Changes[VHunk.Id - 1].Blocked = '' then
+        VHunks := VHunks + [VHunk];
+    FPlan.DfmText[VAt].Hunks := VHunks;
+    if VRows = nil then
+      Continue;
+    try
+      VAfter := ScratchLines(VRows, FPlan.DfmText[VAt].ObjectName);
+    except
+      on E: EDfmWriteError do
+      begin
+        for VI in VIndexes do
+          BlockRow(VI, 'the changes of ' + FPlan.DfmText[VAt].ObjectName + ' cannot be made together: ' + E.Message);
+        FPlan.DfmText[VAt].Hunks := nil;
+        Continue;
+      end;
+    end;
+    VComposed := ComposeHunks(FPlan.DfmText[VAt].Before, VHunks);
+    if SameLines(VComposed, VAfter) then
+      Continue;
+    Require(VIndexes);
+    FPlan.DfmText[VAt].Hunks := nil;
+    if DiffHunk(VRows[0].Id, FPlan.DfmText[VAt].Before, VAfter, VHunk) then
+      FPlan.DfmText[VAt].Hunks := [VHunk];
+  end;
+end;
+
+{ The text of every new column the plan can write: no lines before, one whole-block hunk. }
+procedure TGridWritePlanner.AddInsertTexts;
+var
+  VStep: TGridWriteStep;
+  VText: TGridWriteDfmText;
+  VHunk: TGridWriteHunk;
+begin
+  for VStep in FPlan.Steps do
+  begin
+    VText := Default(TGridWriteDfmText);
+    VText.ObjectName := if VStep.Name <> '' then VStep.Name else FPlan.Changes[VStep.ChangeId - 1].Prop;
+    VText.ObjClass := if VStep.ObjClass <> '' then VStep.ObjClass else CLASS_DBGRID_COLUMN;
+    VHunk := Default(TGridWriteHunk);
+    VHunk.Id := VStep.ChangeId;
+    VHunk.From := 0;
+    VHunk.LineTo := -1;
+    VHunk.Lines := VStep.Lines;
+    VText.Hunks := [VHunk];
+    FPlan.DfmText := FPlan.DfmText + [VText];
+  end;
+end;
+
+{ 1.62 GRIDPROP: the property rows of the columns `--columns` selects (ids after the inserts). }
+procedure TGridWritePlanner.PlanProps;
+var
+  VColumn: Integer;
+  VRow: TGridWriteRow;
+begin
+  if Length(FPlan.Request.Columns) = 0 then
+    Exit;
+  for VColumn in SelectedColumns do
+  begin
+    FPlan.Selection := FPlan.Selection + [FPlan.Columns[VColumn].Column.ColumnName];
+    if RowOfColumn(VColumn, VRow) then
+      PlanColumnProps(VColumn, VRow)
+    else
+      FPlan.Remarks := FPlan.Remarks + [FPlan.Columns[VColumn].Column.ColumnName
+        + ': the repository holds no field or entry of ' + FPlan.Request.TableName + ' for it; nothing to compare'];
+  end;
+  CheckPropRows;
+  AddInsertTexts;
+end;
+
 procedure TGridWritePlanner.Seal;
 var
   VText: string;
@@ -1209,7 +2181,9 @@ begin
     + THashSHA2.GetHashString(BytesText(FForm.UnitBytes, 0, Length(FForm.UnitBytes))) + #10
     + FPlan.Request.View + #10 + FPlan.Request.TableName + #10;
   FPlan.PlanId := '';
-  FPlan.PlanId := THashSHA2.GetHashString(VText + RenderGridWriteJson(FPlan)).Substring(0, PLAN_ID_LENGTH);
+  { 1.62 GRIDPROP: without --columns the id is the 1.61 one (the three new keys are left out of the hash) }
+  FPlan.PlanId := THashSHA2.GetHashString(VText + PlanJson(FPlan, Length(FPlan.Request.Columns) > 0))
+    .Substring(0, PLAN_ID_LENGTH);
 end;
 
 function TGridWritePlanner.Plan(const pRequest: TGridWriteRequest): TGridWritePlan;
@@ -1243,6 +2217,7 @@ begin
   else if (FPlan.ViewClass = fgvDBGrid) and not FHadColumns and (Length(FPlan.Steps) > 0) then
     FPlan.Remarks := [pRequest.View + ' had no persistent columns (it showed every field of its dataset): from now on '
       + 'it shows the columns written'];
+  PlanProps;
   CollectContainers;
   Seal;
   Result := FPlan;
@@ -1294,6 +2269,8 @@ begin
         VRow.UnboundKind := FrUnboundKindFromName(VFields[COL_UNBOUND].AsString);
       VRow.Caption := VFields[COL_LABEL].AsString;
       VRow.Width := VFields[COL_WIDTH].AsInteger;
+      VRow.CaptionSource := if VRow.Caption <> '' then SRC_DISPLAY_LABEL else '';
+      VRow.WidthSource := if VRow.Width > 0 then SRC_DISPLAY_WIDTH else '';
       VRow.DisplayTextBody := VFields[COL_TEXT].AsString;
       VRow.DrawCellBody := VFields[COL_DRAW].AsString;
       VAll := VAll + [VRow];
@@ -1310,10 +2287,17 @@ begin
       begin
         VRow := VAll[VI];
         VRow.ColumnName := VStoredColumn.Column.ColumnName;
+        VRow.Stored := True;
         if VStoredColumn.Caption <> '' then
+        begin
           VRow.Caption := VStoredColumn.Caption;
+          VRow.CaptionSource := SRC_GRID_CAPTION;
+        end;
         if VStoredColumn.Width > 0 then
+        begin
           VRow.Width := VStoredColumn.Width;
+          VRow.WidthSource := SRC_GRID_WIDTH;
+        end;
         VRow.EditorClass := VStoredColumn.Column.PropertiesClassName;
         VRow.Editor := VStoredColumn.Column.Properties;
         VRow.ContainerName := VStoredColumn.ContainerName;
@@ -1352,7 +2336,7 @@ var
 begin
   Result := nil;
   for VChange in pPlan.Changes do
-    if VChange.Blocked = '' then
+    if (VChange.Blocked = '') and not IsPropId(pPlan, VChange.Id) then
       Result := Result + [VChange.Id];
 end;
 
@@ -1375,6 +2359,7 @@ begin
   VSet.Changes := pPlan.Changes;
   for VChange in SelectChanges(VSet, pLines) do
     Result := Result + [VChange.Id];
+  CheckRequires(pPlan, Result);
 end;
 
 procedure CheckIds(const pPlan: TGridWritePlan; const pIds: TArray<Integer>);
@@ -1388,35 +2373,7 @@ begin
     if pPlan.Changes[VId - 1].Blocked <> '' then
       raise EGridWriteError.CreateFmt('change %d is blocked: %s', [VId, pPlan.Changes[VId - 1].Blocked]);
   end;
-end;
-
-{ The value of a TDBGrid's Columns with the new items appended, as SetProp takes it: the old items byte for byte. }
-function ColumnsLiteral(const pPlan: TGridWritePlan; pDoc: TDfmDocument; pGrid: Integer; const pProp: string;
-  const pItems: TArray<string>): string;
-var
-  VProp: TDfmwProp;
-  VIndent, VLine: string;
-  VStart: Integer;
-  VLines: TArray<string>;
-begin
-  VStart := pDoc.Objects[pGrid].Start;
-  while (VStart > 0) and (pPlan.Form.DfmBytes[VStart - 1] not in [BYTE_LF, BYTE_CR]) do
-    Dec(VStart);
-  VIndent := BytesText(pPlan.Form.DfmBytes, VStart, pDoc.Objects[pGrid].Start);
-  Result := '<';
-  for VProp in pDoc.Objects[pGrid].Props do
-    if SameText(VProp.Name, pProp) then
-    begin
-      VLines := BytesText(pPlan.Form.DfmBytes, VProp.ValueStart, VProp.ValueEnd).Split([#10]);
-      Result := '';
-      for VLine in VLines do
-        Result := Result + (if Result = '' then '' else CRLF)
-          + (if (Result <> '') and VLine.StartsWith(VIndent) then VLine.Substring(Length(VIndent)) else VLine).TrimRight([#13]);
-      Result := Result.Substring(0, Length(Result) - 1); // the closing '>'
-    end;
-  for VLine in pItems do
-    Result := Result + CRLF + ITEM_STEP + VLine;
-  Result := Result + '>';
+  CheckRequires(pPlan, pIds);
 end;
 
 { The Bands items, layout groups and layout items the chosen banded / layout columns need, each once: Bands items by
@@ -1446,7 +2403,7 @@ begin
     VItems := nil;
     for VBand in VBands do
       VItems := VItems + VBand.Lines;
-    pDoc.SetProp(pView, PROP_BANDS, ColumnsLiteral(pPlan, pDoc, pView, PROP_BANDS, VItems), nil);
+    pDoc.SetProp(pView, PROP_BANDS, ColumnsLiteral(pPlan.Form.DfmBytes, pDoc, pView, PROP_BANDS, nil, VItems), nil);
   end;
   VAfter := pSiblings + [pDoc.Objects[pView].Name];
   VDone := nil;
@@ -1478,6 +2435,8 @@ var
   VChosen: TArray<TGridWriteStep>;
   VFormClass: string;
   VMethods: Boolean;
+  VRow: TGridWritePropRow;
+  VEdits: TArray<TGridWritePropRow>;
 begin
   Result := nil;
   CheckIds(pPlan, pIds);
@@ -1494,16 +2453,22 @@ begin
   try
     VView := VDoc.FindObject(pPlan.Request.View, '');
     VFormClass := VDoc.Objects[0].ObjClass;
+    VEdits := nil;
+    for VRow in pPlan.PropRows do
+      if IndexOfId(pIds, VRow.Id) >= 0 then
+        VEdits := VEdits + [VRow];
     if pPlan.ViewClass = fgvDBGrid then
     begin
       VItems := nil;
       for VStep in pPlan.Steps do
         if IndexOfId(pIds, VStep.ChangeId) >= 0 then
           VItems := VItems + VStep.Lines;
-      VDoc.SetProp(VView, PROP_COLUMNS, ColumnsLiteral(pPlan, VDoc, VView, PROP_COLUMNS, VItems), nil);
+      RecordPropEdits(VDoc, pPlan.Form.DfmBytes, VView, True, VEdits, VItems);
     end
     else
     begin
+      { 1.62 GRIDPROP: the property changes first, on the same document; then the new columns }
+      RecordPropEdits(VDoc, pPlan.Form.DfmBytes, VView, False, VEdits, nil);
       VUnit := TDfmUnitDocument.Create(pPlan.Form.UnitBytes, pPlan.Form.UnitFile);
       VSiblings := nil;
       for VChild := VView + 1 to High(VDoc.Objects) do
@@ -1520,7 +2485,8 @@ begin
         VMethods := VMethods or (Length(VStep.Handlers) > 0);
       end;
       AddPlacementObjects(pPlan, VDoc, VUnit, VView, VFormClass, VSiblings, VChosen);
-      VUnitOutput.NewBytes := VUnit.Output;
+      if Length(VChosen) > 0 then // property changes alone leave the unit as it is
+        VUnitOutput.NewBytes := VUnit.Output;
     end;
     VOutput.NewBytes := VDoc.Output;
   finally
@@ -1622,7 +2588,64 @@ begin
   Result.AddPair('new', TJSONBool.Create(True));
 end;
 
+function LinesJson(const pLines: TArray<string>): TJSONArray;
+var
+  VLine: string;
+begin
+  Result := TJSONArray.Create;
+  for VLine in pLines do
+    Result.Add(VLine);
+end;
+
+function PropRowJson(const pRow: TGridWritePropRow): TJSONObject;
+var
+  VIds: TJSONArray;
+  VId: Integer;
+begin
+  Result := TJSONObject.Create;
+  Result.AddPair('id', TJSONNumber.Create(pRow.Id));
+  Result.AddPair('column', pRow.Column);
+  Result.AddPair('field', pRow.Field);
+  Result.AddPair('property', pRow.PropertyName);
+  Result.AddPair('op', OP_NAMES[pRow.Op]);
+  Result.AddPair('current', pRow.Current);
+  Result.AddPair('repository', pRow.Repository);
+  Result.AddPair('source', pRow.Source);
+  Result.AddPair('group', pRow.Group);
+  if Length(pRow.Requires) > 0 then
+  begin
+    VIds := TJSONArray.Create;
+    for VId in pRow.Requires do
+      VIds.Add(VId);
+    Result.AddPair('requires', VIds);
+  end;
+  Result.AddPair('blocked', pRow.Blocked);
+  Result.AddPair('note', pRow.Note);
+end;
+
+function DfmTextJson(const pText: TGridWriteDfmText): TJSONObject;
+var
+  VHunks: TJSONArray;
+  VHunk: TGridWriteHunk;
+begin
+  Result := TJSONObject.Create;
+  Result.AddPair('object', pText.ObjectName);
+  Result.AddPair('class', pText.ObjClass);
+  Result.AddPair('before', LinesJson(pText.Before));
+  VHunks := TJSONArray.Create;
+  Result.AddPair('hunks', VHunks);
+  for VHunk in pText.Hunks do
+    VHunks.AddElement(TJSONObject.Create.AddPair('id', TJSONNumber.Create(VHunk.Id))
+      .AddPair('from', TJSONNumber.Create(VHunk.From)).AddPair('to', TJSONNumber.Create(VHunk.LineTo))
+      .AddPair('lines', LinesJson(VHunk.Lines)));
+end;
+
 function RenderGridWriteJson(const pPlan: TGridWritePlan): string;
+begin
+  Result := PlanJson(pPlan, True);
+end;
+
+function PlanJson(const pPlan: TGridWritePlan; pProps: Boolean): string;
 var
   VContainer: TFrGridContainer;
   VRoot: TJSONObject;
@@ -1630,6 +2653,8 @@ var
   VSet: TFrChangeSet;
   VI: Integer;
   VText: string;
+  VRow: TGridWritePropRow;
+  VDfm: TGridWriteDfmText;
 begin
   VRoot := TJSONObject.Create;
   try
@@ -1659,6 +2684,18 @@ begin
     VRoot.AddPair('remarks', VList);
     for VText in pPlan.Remarks do
       VList.Add(VText);
+    if pProps then
+    begin
+      VRoot.AddPair('selection', LinesJson(pPlan.Selection));
+      VList := TJSONArray.Create;
+      VRoot.AddPair('propertyChanges', VList);
+      for VRow in pPlan.PropRows do
+        VList.AddElement(PropRowJson(VRow));
+      VList := TJSONArray.Create;
+      VRoot.AddPair('dfmText', VList);
+      for VDfm in pPlan.DfmText do
+        VList.AddElement(DfmTextJson(VDfm));
+    end;
     Result := VRoot.ToJSON;
   finally
     VRoot.Free;

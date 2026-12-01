@@ -22,7 +22,7 @@ const
 function IsRepoGridWriteSub(const pSub: string): Boolean;
 
 /// <summary>Runs `repo write-grid --dfm FILE [--unit FILE] --to VIEW [--table TABLE] [--apply | --select FILE]
-/// [--dry-run] [--json]`.</summary>
+/// [--columns NAMES] [--dry-run] [--json]`.</summary>
 /// <param name="pSub">The sub-verb, for messages.</param>
 /// <param name="pPath">The repository file (already resolved from --repo / --project); opened read-only.</param>
 /// <param name="pJson">--json: one JSON object (CONTRACTS.md section 5: verb, mode, plan, form, dfm, view, class,
@@ -73,6 +73,7 @@ type
     View: string;
     Table: string;
     SelectFile: string;
+    Columns: TArray<string>;
     Write: Boolean;
     Json: Boolean;
   end;
@@ -112,6 +113,8 @@ begin
   Result.View := CommandLineValue('--to');
   Result.Table := CommandLineValue('--table');
   Result.SelectFile := CommandLineValue('--select');
+  if CommandLineValue('--columns') <> '' then
+    Result.Columns := CommandLineValue('--columns').Split([',']);
   Result.Write := (CommandLineFlag('--apply') or (Result.SelectFile <> '')) and not CommandLineFlag('--dry-run');
   if Result.DfmFile = '' then
     pError := 'give the form: --dfm <file.dfm>'
@@ -150,6 +153,7 @@ var
 begin
   Result := Default(TGridWriteRequest);
   Result.View := pOptions.View;
+  Result.Columns := pOptions.Columns;
   VClass := PlanGridWrite(pForm, Result).ViewClass; // no rows: refuses a view the form does not have before the table is asked for
   Result.TableName := GridWriteTableOf(pForm, pOptions.View, VFormName);
   if pOptions.Table <> '' then
@@ -270,7 +274,7 @@ begin
     on E: Exception do
     begin
       Writeln(ErrOutput, 'repo ', pSub, ': ', E.Message);
-      Result := if (E is EFrChangeSetError) or (E is EGridWriteUsage) then EXIT_USAGE else EXIT_FAIL;
+      Result := if (E is EFrChangeSetError) or (E is EGridWriteUsage) or (E is EGridWriteSelectError) then EXIT_USAGE else EXIT_FAIL;
     end;
   end;
 end;

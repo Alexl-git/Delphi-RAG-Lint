@@ -636,10 +636,29 @@ begin
   Check('B13 a container that is no Band<n> blocks the column', VOther.Changes[0].Blocked.Contains('is no band'), VOther.Changes[0].Blocked);
   VRows := [PlacedRow('QTY', 'Qty', '', 0, 0, 'Position.LineCount = 3')];
   VOther := PlanGridWrite(VForm, ViewsRequest('bvOrders', VRows, nil));
-  Check('B14 a column without a band keeps its other Position lines and gets no BandIndex',
-    VOther.Steps[0].Lines[High(VOther.Steps[0].Lines) - 1] = '  Position.LineCount = 3', string.Join('|', VOther.Steps[0].Lines));
-  Check('B14b REVFIX: the band-less column says in its note that the repository places it in no band',
-    VOther.Notes[0].Contains('no band'), VOther.Notes[0]);
+  VText := string.Join('|', VOther.Steps[0].Lines);
+  Check('B14 (1.62 GRIDPROP re-pin) a column without a band is PLACED: Band0 (band of the last column), ColIndex 1 after bvOrdersID, its other Position lines kept',
+    VText.Contains('|  Position.BandIndex = 0|  Position.ColIndex = 1|  Position.LineCount = 3|end') and (VOther.Changes[0].NewValue
+    = 'TcxGridDBBandedColumn QTY in Band0'), VText);
+  Check('B14b (1.62 GRIDPROP re-pin) the placed column says in its note where it was put and that the repository places it in no band',
+    VOther.Notes[0].Contains('no band in the repository') and VOther.Notes[0].Contains('placed in Band0 after its last column'), VOther.Notes[0]);
+  VOther := PlanGridWrite(VForm, ViewsRequest('bvOrders', [PlacedRow('QTY', 'Qty', '', 0, 0, ''),
+    PlacedRow('NOTE', 'Note', '', 0, 0, '')], nil));
+  Check('B17 (1.62) two unplaced columns go one after the other: ColIndex 1, then 2 (the columns this plan adds count)',
+    string.Join('|', VOther.Steps[0].Lines).Contains('Position.ColIndex = 1')
+    and string.Join('|', VOther.Steps[1].Lines).Contains('Position.ColIndex = 2'), string.Join('|', VOther.Steps[1].Lines));
+  VAgain := VForm;
+  VAgain.DfmBytes := TEncoding.ANSI.GetBytes(Text(VForm.DfmBytes).Replace('      Bands = <' + NL + '        item' + NL
+    + '          Caption = ''Order''' + NL + '          Width = 200' + NL + '        end>' + NL, '')
+    .Replace('        Position.BandIndex = 0' + NL + '        Position.ColIndex = 0' + NL + '        Position.RowIndex = 0' + NL, ''));
+  VOther := PlanGridWrite(VAgain, ViewsRequest('bvOrders', [PlacedRow('QTY', 'Qty', '', 0, 0, '')], nil));
+  Check('B18 (1.62) a view with no Bands: the column goes into a new Band0 (one Bands item), ColIndex 0',
+    (Length(VOther.Steps) = 1) and (Length(VOther.Steps[0].Bands) = 1) and (VOther.Steps[0].Bands[0].Index = 0)
+    and string.Join('|', VOther.Steps[0].Lines).Contains('Position.BandIndex = 0')
+    and not string.Join('|', VOther.Steps[0].Lines).Contains('ColIndex'), string.Join('|', VOther.Steps[0].Lines));
+  VDfm := OutputOf(ApplyGridWrite(VOther, GridWriteDefaultIds(VOther)), '.dfm');
+  Check('B18b the written DFM gets Bands = < item end > and the placed column (the RTL converts it)',
+    VDfm.Contains('      Bands = <' + NL + '        item' + NL + '        end>') and VDfm.Contains('Position.BandIndex = 0'), Shown(VDfm));
   VOther := PlanGridWrite(VForm, ViewsRequest('bvOrders', [PlacedRow('QTY', 'Qty', 'Band2', 0, 0, '')],
     [Cont('Band1', fckBand, 1, '', 'A', 0, ''), Cont('Band2', fckBand, 2, 'Band1', 'D', 0, 'Position.ColIndex = 1')]));
   VText := string.Join(NL, VOther.Steps[0].Bands[High(VOther.Steps[0].Bands)].Lines);
@@ -930,8 +949,243 @@ begin
   end;
 end;
 
-{ `--apply DIR VIEW`: writes every change that is not blocked into DIR\uGridWrite.dfm / .pas (with backups). }
-procedure ApplyTo(const pDir, pView: string);
+{ ---- 1.62 GRIDPROP: --columns, the property rows of existing columns ---- }
+
+function Selected(const pView: string; const pRows: TArray<TGridWriteRow>; const pColumns: TArray<string>): TGridWriteRequest;
+begin
+  Result := Request(pView, pRows);
+  Result.Columns := pColumns;
+end;
+
+{ A repository row with a DL_GRID_COLUMNS row: caption / width from there, its editor. }
+function StoredRow(const pField, pCaption: string; pWidth: Integer; const pClass, pEditor: string): TGridWriteRow;
+begin
+  Result := Row(pField, frkData, pCaption, pWidth);
+  Result.Stored := True;
+  Result.CaptionSource := if pCaption <> '' then 'DL_GRID_COLUMNS.CAPTION' else '';
+  Result.WidthSource := if pWidth > 0 then 'DL_GRID_COLUMNS.WIDTH' else '';
+  Result.EditorClass := pClass;
+  Result.Editor := pEditor;
+end;
+
+{ FixtureRows with the QTY row replaced. }
+function RowsWithQty(const pQty: TGridWriteRow): TArray<TGridWriteRow>;
+begin
+  Result := FixtureRows;
+  Result[1] := pQty;
+end;
+
+function PropAt(const pPlan: TGridWritePlan; const pProp: string): Integer;
+begin
+  for Result := 0 to High(pPlan.PropRows) do
+    if pPlan.PropRows[Result].PropertyName = pProp then
+      Exit;
+  Result := -1;
+end;
+
+function PropList(const pPlan: TGridWritePlan): string;
+var
+  VRow: TGridWritePropRow;
+begin
+  Result := '';
+  for VRow in pPlan.PropRows do
+    Result := Result + Format('[%d %s %s %d: %s -> %s (%s)%s] ', [VRow.Id, VRow.Column, VRow.PropertyName, Ord(VRow.Op),
+      VRow.Current, VRow.Repository, VRow.Source, if VRow.Blocked = '' then '' else ' BLOCKED ' + VRow.Blocked]);
+end;
+
+function FormWith(const pForm: TGridCopyForm; const pFrom, pTo: string): TGridCopyForm;
+begin
+  Result := pForm;
+  Result.DfmBytes := TEncoding.ANSI.GetBytes(Text(pForm.DfmBytes).Replace(pFrom, pTo));
+end;
+
+function DfmAfter(const pPlan: TGridWritePlan; const pIds: TArray<Integer>): string;
+begin
+  Result := OutputOf(ApplyGridWrite(pPlan, pIds), '.dfm');
+end;
+
+procedure TestGridProp;
+const
+  QTY_EDITOR = '        PropertiesClassName = ''TcxSpinEditProperties''' + NL + '        Width = 64' + NL;
+  QTY_LINES = '        PropertiesClassName = ''TcxSpinEditProperties''' + NL + '        Properties.ValueType = vtFloat' + NL
+    + '        Properties.MaxValue = 10.000000000000000000' + NL + '        Width = 64' + NL;
+  GRID1_ITEM = '        FieldName = ''ID''' + NL + '        Width = 40' + NL;
+var
+  VForm, VLines, VAgain: TGridCopyForm;
+  VBase, VPlan: TGridWritePlan;
+  VQty: TGridWriteRow;
+  VAt, VUpd, VIns, VDel: Integer;
+  VFix, VDfm: string;
+  VJson: TJSONObject;
+  VProps: TJSONArray;
+begin
+  VForm := Fixture;
+  VFix := Text(VForm.DfmBytes);
+  VBase := PlanOf('tvOrders');
+  Check('P1 no --columns: the 1.61 plan -- the inserts only, no selection, no property rows, no DFM text',
+    (Length(VBase.Changes) = TV_NEW) and (Length(VBase.PropRows) = 0) and (Length(VBase.Selection) = 0)
+    and (Length(VBase.DfmText) = 0) and (Length(GridWriteDefaultIds(VBase)) = TV_NEW));
+  VJson := TJSONObject.ParseJSONValue(RenderGridWriteJson(VBase)) as TJSONObject;
+  try
+    Check('P1b the JSON has the three new keys, empty', (VJson.GetValue<TJSONArray>('selection').Count = 0)
+      and (VJson.GetValue<TJSONArray>('propertyChanges').Count = 0) and (VJson.GetValue<TJSONArray>('dfmText').Count = 0));
+  finally
+    VJson.Free;
+  end;
+  VPlan := PlanGridWrite(VForm, Selected('tvOrders', FixtureRows, ['tvOrdersQTY']));
+  Check('P1c positive control: --columns tvOrdersQTY on the same fixture offers Caption Quantity -> Qty, unchecked, id after the 7 inserts; another plan id',
+    (Length(VPlan.PropRows) = 1) and (VPlan.PropRows[0].Id = TV_NEW + 1) and (VPlan.PropRows[0].PropertyName = 'Caption')
+    and (VPlan.PropRows[0].Op = fcoUpdate) and (VPlan.PropRows[0].Current = 'Quantity') and (VPlan.PropRows[0].Repository = 'Qty')
+    and not VPlan.Changes[TV_NEW].Checked and (VPlan.PlanId <> VBase.PlanId) and (Length(VPlan.Selection) = 1), PropList(VPlan));
+  { P2 Caption and its exact source }
+  VPlan := PlanGridWrite(VForm, Selected('tvOrders', RowsWithQty(StoredRow('QTY', 'Qty', 0, 'TcxSpinEditProperties', '')), ['qty']));
+  Check('P2 Caption: update, source DL_GRID_COLUMNS.CAPTION; the column is selected by its field name (any case)',
+    (Length(VPlan.PropRows) = 1) and (VPlan.PropRows[0].Source = 'DL_GRID_COLUMNS.CAPTION') and (VPlan.Selection[0] = 'tvOrdersQTY'),
+    PropList(VPlan));
+  VQty := Row('QTY', frkData, 'Qty', 0);
+  VQty.CaptionSource := 'DL_FIELDS_INFO.DISPLAY_LABEL';
+  VPlan := PlanGridWrite(VForm, Selected('tvOrders', RowsWithQty(VQty), ['tvOrdersQTY']));
+  Check('P2b a row without a DL_GRID_COLUMNS row: Caption from DL_FIELDS_INFO.DISPLAY_LABEL, no editor row',
+    (Length(VPlan.PropRows) = 1) and (VPlan.PropRows[0].Source = 'DL_FIELDS_INFO.DISPLAY_LABEL'), PropList(VPlan));
+  VDfm := DfmAfter(VPlan, [VPlan.PropRows[0].Id]);
+  CheckText('P2c applied alone: the Caption line changes, every other byte is the fixture''s', VDfm,
+    VFix.Replace('        Caption = ''Quantity''', '        Caption = ''Qty'''));
+  { P3 Width; a layout view offers none }
+  VPlan := PlanGridWrite(VForm, Selected('tvOrders', RowsWithQty(StoredRow('QTY', '', 80, 'TcxSpinEditProperties', '')), ['tvOrdersQTY']));
+  VAt := PropAt(VPlan, 'Width');
+  Check('P3 Width 64 -> 80, update, source DL_GRID_COLUMNS.WIDTH, nothing else',
+    (Length(VPlan.PropRows) = 1) and (VAt = 0) and (VPlan.PropRows[0].Current = '64') and (VPlan.PropRows[0].Repository = '80')
+    and (VPlan.PropRows[0].Source = 'DL_GRID_COLUMNS.WIDTH'), PropList(VPlan));
+  CheckText('P3b applied: only the Width line', DfmAfter(VPlan, [VPlan.PropRows[0].Id]),
+    VFix.Replace(QTY_EDITOR, QTY_EDITOR.Replace('64', '80')));
+  VQty := PlacedRow('ID', 'Id', 'lvOrdersGroup1', 0, 0, 'LayoutItem = lvOrdersLayoutItem1');
+  VQty.Width := 50;
+  VQty.Stored := True;
+  VPlan := PlanGridWrite(ViewsForm, Selected('lvOrders', [VQty], ['lvOrdersID']));
+  Check('P3c a layout view item offers no Width (its layout item sizes it); the Caption it lacks is an insert',
+    (PropAt(VPlan, 'Width') < 0) and (PropAt(VPlan, 'Caption') >= 0) and (VPlan.PropRows[PropAt(VPlan, 'Caption')].Op = fcoInsert),
+    PropList(VPlan));
+  { P4 one Properties line: update / insert / delete, the others byte-identical }
+  VLines := FormWith(VForm, QTY_EDITOR, QTY_LINES);
+  VPlan := PlanGridWrite(VLines, Selected('tvOrders', RowsWithQty(StoredRow('QTY', '', 0, 'TcxSpinEditProperties',
+    'Properties.ValueType = vtInteger' + NL + 'Properties.MinValue = 1.000000000000000000')), ['tvOrdersQTY']));
+  VUpd := PropAt(VPlan, 'Properties.ValueType');
+  VIns := PropAt(VPlan, 'Properties.MinValue');
+  VDel := PropAt(VPlan, 'Properties.MaxValue');
+  Check('P4 same editor class: ValueType update, MinValue insert, MaxValue delete; group editor:tvOrdersQTY, no requires',
+    (Length(VPlan.PropRows) = 3) and (VUpd >= 0) and (VIns >= 0) and (VDel >= 0) and (VPlan.PropRows[VUpd].Op = fcoUpdate)
+    and (VPlan.PropRows[VIns].Op = fcoInsert) and (VPlan.PropRows[VDel].Op = fcoDelete)
+    and (VPlan.PropRows[VUpd].Group = 'editor:tvOrdersQTY') and (Length(VPlan.PropRows[VUpd].Requires) = 0)
+    and (VPlan.PropRows[VUpd].Current = 'vtFloat') and (VPlan.PropRows[VUpd].Repository = 'vtInteger'), PropList(VPlan));
+  if (VUpd >= 0) and (VIns >= 0) and (VDel >= 0) then
+  begin
+    CheckText('P4b the update alone: one line', DfmAfter(VPlan, [VPlan.PropRows[VUpd].Id]), Text(VLines.DfmBytes).Replace('vtFloat', 'vtInteger'));
+    CheckText('P4c the insert alone: one line after the last Properties line', DfmAfter(VPlan, [VPlan.PropRows[VIns].Id]),
+      Text(VLines.DfmBytes).Replace('10.000000000000000000' + NL, '10.000000000000000000' + NL + '        Properties.MinValue = 1.000000000000000000' + NL));
+    CheckText('P4d the delete alone: one line gone', DfmAfter(VPlan, [VPlan.PropRows[VDel].Id]),
+      Text(VLines.DfmBytes).Replace('        Properties.MaxValue = 10.000000000000000000' + NL, ''));
+  end;
+  { P5 another class: the class row requires the new editor's lines }
+  VAgain := VForm;
+  VAgain.DfmBytes := ApplyGridWrite(VBase, GridWriteDefaultIds(VBase))[0].NewBytes; // PRICE (TcxSpinEditProperties) now in the form
+  VAgain := FormWith(VAgain, QTY_EDITOR, '        PropertiesClassName = ''TcxTextEditProperties''' + NL
+    + '        Properties.MaxLength = 5' + NL + '        Width = 64' + NL);
+  VPlan := PlanGridWrite(VAgain, Selected('tvOrders', RowsWithQty(StoredRow('QTY', '', 0, 'TcxSpinEditProperties',
+    'Properties.ValueType = vtFloat')), ['tvOrdersQTY']));
+  VUpd := PropAt(VPlan, 'PropertiesClassName');
+  VIns := PropAt(VPlan, 'Properties.ValueType');
+  Check('P5 class TcxTextEditProperties -> TcxSpinEditProperties: the class row and the new line row require each other, not blocked',
+    (Length(VPlan.PropRows) = 2) and (VUpd >= 0) and (VIns >= 0) and (VPlan.PropRows[VUpd].Op = fcoUpdate)
+    and (VPlan.PropRows[VUpd].Source = 'DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME')
+    and (Length(VPlan.PropRows[VUpd].Requires) = 1) and (VPlan.PropRows[VUpd].Requires[0] = VPlan.PropRows[VIns].Id)
+    and (Length(VPlan.PropRows[VIns].Requires) = 1) and (VPlan.PropRows[VUpd].Blocked = ''), PropList(VPlan));
+  if (VUpd >= 0) and (VIns >= 0) then
+  begin
+    CheckRaises('P5b a --select naming the class row without the line it requires: refused (exit 2 in the CLI)',
+      procedure begin SelectGridWrite(VPlan, ['# plan ' + VPlan.PlanId, IntToStr(VPlan.PropRows[VUpd].Id)]); end,
+      EGridWriteSelectError, 'requires change');
+    VDfm := DfmAfter(VPlan, [VPlan.PropRows[VUpd].Id, VPlan.PropRows[VIns].Id]);
+    Check('P5c both applied: one SetEditor -- the new class, its line, the old line gone',
+      VDfm.Contains('        PropertiesClassName = ''TcxSpinEditProperties''' + NL + '        Properties.ValueType = vtFloat' + NL
+      + '        Width = 64' + NL) and not VDfm.Contains('MaxLength'), Shown(VDfm));
+  end;
+  { P6 an editor class no item of the form uses }
+  VPlan := PlanGridWrite(VForm, Selected('tvOrders', RowsWithQty(StoredRow('QTY', '', 0, 'TcxCalcEditProperties',
+    'Properties.Precision = 2')), ['tvOrdersQTY']));
+  Check('P6 an editor class no item of the form uses: the class row and its line row blocked',
+    (Length(VPlan.PropRows) = 2) and VPlan.PropRows[0].Blocked.Contains('no item of the form uses it')
+    and (VPlan.PropRows[1].Blocked <> '') and (VPlan.Changes[VPlan.PropRows[0].Id - 1].Blocked <> ''), PropList(VPlan));
+  { P7 inherited view; a missing unit }
+  VPlan := PlanGridWrite(FormWith(VForm, 'object tvOrders: TcxGridDBTableView', 'inherited tvOrders: TcxGridDBTableView'),
+    Selected('tvOrders', RowsWithQty(StoredRow('QTY', 'Qty', 80, 'TcxSpinEditProperties', '')), ['tvOrdersQTY']));
+  Check('P7 an inherited view: every property row blocked',
+    (Length(VPlan.PropRows) = 2) and VPlan.PropRows[0].Blocked.Contains('inherited') and VPlan.PropRows[1].Blocked.Contains('inherited'),
+    PropList(VPlan));
+  VAgain := VForm;
+  VAgain.UnitBytes := nil;
+  VAgain.UnitFile := '';
+  VPlan := PlanGridWrite(VAgain, Selected('tvOrders', RowsWithQty(StoredRow('QTY', 'Qty', 80, 'TcxSpinEditProperties', '')), ['tvOrdersQTY']));
+  Check('P7b control: no unit blocks the new columns, not the property rows',
+    (Length(VPlan.PropRows) = 2) and (VPlan.PropRows[0].Blocked = '') and (VPlan.PropRows[1].Blocked = '')
+    and VPlan.Changes[0].Blocked.Contains('no unit'), PropList(VPlan));
+  { P8 a band move to a band the view lacks }
+  VQty := PlacedRow('ID', '', 'Band2', 0, 1, '');
+  VQty.Stored := True;
+  VPlan := PlanGridWrite(ViewsForm, Selected('bvOrders', [VQty], ['bvOrdersID']));
+  VAt := PropAt(VPlan, 'Position.ColIndex');
+  Check('P8 a band move to Band2 (the view has Band0 only): BandIndex blocked; ColIndex requires it and is blocked',
+    (PropAt(VPlan, 'Position.BandIndex') >= 0) and VPlan.PropRows[PropAt(VPlan, 'Position.BandIndex')].Blocked.Contains('has no Band2')
+    and (VAt >= 0) and (VPlan.PropRows[VAt].Blocked <> '') and (Length(VPlan.PropRows[VAt].Requires) = 1), PropList(VPlan));
+  VQty := PlacedRow('ID', '', 'Band0', 0, 1, 'Position.LineCount = 2');
+  VQty.Stored := True;
+  VPlan := PlanGridWrite(ViewsForm, Selected('bvOrders', [VQty], ['bvOrdersID']));
+  Check('P8b control: the same band -- no BandIndex row; ColIndex 0 -> 1 and the LineCount insert, not blocked',
+    (PropAt(VPlan, 'Position.BandIndex') < 0) and (PropAt(VPlan, 'Position.ColIndex') >= 0)
+    and (VPlan.PropRows[PropAt(VPlan, 'Position.ColIndex')].Blocked = '') and (PropAt(VPlan, 'Position.LineCount') >= 0)
+    and (VPlan.PropRows[PropAt(VPlan, 'Position.LineCount')].Op = fcoInsert), PropList(VPlan));
+  { P9 --apply alone writes no property change; `all` takes them }
+  VPlan := PlanGridWrite(VForm, Selected('tvOrders', FixtureRows, ['tvOrdersQTY']));
+  VDfm := DfmAfter(VPlan, GridWriteDefaultIds(VPlan));
+  Check('P9 the default ids (--apply alone): the 7 inserts, the Caption stays Quantity',
+    (Length(GridWriteDefaultIds(VPlan)) = TV_NEW) and VDfm.Contains('Caption = ''Quantity''') and VDfm.Contains('tvOrdersPRICE'));
+  Check('P9b `all` in a --select file takes the property rows too',
+    Length(SelectGridWrite(VPlan, ['# plan ' + VPlan.PlanId, 'all'])) = TV_NEW + 1);
+  { TDBGrid: Title.Caption inside the Columns item }
+  VPlan := PlanGridWrite(VForm, Selected('DBGrid1', FixtureRows, ['ID']));
+  Check('P2d TDBGrid: Columns[0] gets the Title.Caption it lacks (insert), Width 40 is the same',
+    (Length(VPlan.PropRows) = 1) and (VPlan.PropRows[0].PropertyName = 'Title.Caption') and (VPlan.PropRows[0].Op = fcoInsert)
+    and (VPlan.PropRows[0].Column = 'Columns[0]'), PropList(VPlan));
+  if Length(VPlan.PropRows) = 1 then
+  begin
+    CheckText('P2e TDBGrid applied alone: one line in the item, after FieldName', DfmAfter(VPlan, [VPlan.PropRows[0].Id]),
+      VFix.Replace(GRID1_ITEM, '        FieldName = ''ID''' + NL + '        Title.Caption = ''Id''' + NL + '        Width = 40' + NL));
+    VDfm := DfmAfter(VPlan, SelectGridWrite(VPlan, ['all']));
+    Check('P2f TDBGrid with the new items too: the edited item and the 5 new ones', VDfm.Contains('        Title.Caption = ''Id''' + NL
+      + '        Width = 40' + NL + '        Visible = True' + NL + '      end' + NL + '      item') and VDfm.Contains('FieldName = ''NOTE'''), Shown(VDfm));
+  end;
+  { unknown name; JSON }
+  CheckRaises('P12 --columns naming a column the view lacks: refused, the message lists its columns',
+    procedure begin PlanGridWrite(VForm, Selected('tvOrders', FixtureRows, ['tvNope'])); end, EGridWriteSelectError,
+    'has no column tvNope; its columns: tvOrdersQTY');
+  VPlan := PlanGridWrite(VForm, Selected('tvOrders', RowsWithQty(StoredRow('QTY', 'Qty', 80, 'TcxSpinEditProperties', '')), ['*']));
+  VJson := TJSONObject.ParseJSONValue(RenderGridWriteJson(VPlan)) as TJSONObject;
+  try
+    VProps := VJson.GetValue<TJSONArray>('propertyChanges');
+    Check('P13 JSON: selection, propertyChanges (id, column, field, property, op, current, repository, source, group, blocked, note), dfmText of the column and the new ones',
+      (VJson.GetValue<TJSONArray>('selection').Count = 1) and (VProps.Count = 2)
+      and (VProps.Items[0].GetValue<string>('column') = 'tvOrdersQTY') and (VProps.Items[0].GetValue<string>('field') = 'QTY')
+      and (VProps.Items[0].GetValue<string>('property') = 'Caption') and (VProps.Items[0].GetValue<string>('op') = 'update')
+      and (VProps.Items[0].GetValue<string>('current') = 'Quantity') and (VProps.Items[0].GetValue<string>('repository') = 'Qty')
+      and (VProps.Items[0].GetValue<string>('source') = 'DL_GRID_COLUMNS.CAPTION') and (VProps.Items[0].GetValue<string>('blocked') = '')
+      and (VJson.GetValue<TJSONArray>('dfmText').Count = 1 + Length(VPlan.Steps))
+      and (VJson.GetValue<TJSONArray>('dfmText').Items[0].GetValue<string>('object') = 'tvOrdersQTY')
+      and (VJson.GetValue<TJSONArray>('dfmText').Items[0].GetValue<TJSONArray>('hunks').Count = 2), VJson.ToJSON);
+  finally
+    VJson.Free;
+  end;
+end;
+
+{ `--apply DIR VIEW`: writes every change that is not blocked into DIR\uGridWrite.dfm / .pas (with backups). }procedure ApplyTo(const pDir, pView: string);
 var
   VPlan: TGridWritePlan;
   VLine: string;
@@ -982,6 +1236,7 @@ begin
     TestLayout;
     TestTableViewIgnoresPlacement;
     TestLoader;
+    TestGridProp;
   except
     on E: Exception do
     begin
