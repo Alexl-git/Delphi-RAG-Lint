@@ -10,6 +10,12 @@
   Positive controls: L1 the same project planned with --library-db none must REFUSE the library class cast
   (the library is what makes it a fix); L2 a name that two library units declare stays refused; L3 the markers
   hold a FIX, a NONE and a REFUSE; L4 a project that holds no marker line reports no fix for it.
+
+  v162 CASTLIB (PLAN-162 row 5): a library enum or non-procedural alias, and an intrinsic scalar (Integer, PChar,
+  UInt64) that neither the project nor a library declares as a type or a routine, are identities by name too; a
+  library procedural alias is refused procedural-type; an intrinsic name a library routine shadows (LibOther.Byte)
+  stays refused. L5 control: without the library the intrinsic stays refused (nothing rules a shadow out). A1: the
+  lint rule reports the var-parameter cast of OperatorList.pas:380 (B24, pinned here).
 #>
 param(
   [string]$Exe = ''
@@ -83,6 +89,11 @@ try {
   Check 'L1 control: without the library the class cast is refused type-not-indexed' ($g2[[int]$lcLine] -eq 'REFUSE type-not-indexed') "$($g2[[int]$lcLine])"
   $twinLine = @($want.Keys | Where-Object { $want[$_] -eq 'REFUSE type-not-indexed' } | Sort-Object)[0]
   Check 'L2 control: a name two library units declare stays refused' ($got[[int]$twinLine] -eq 'REFUSE type-not-indexed') "$($got[[int]$twinLine])"
+  $intLine = @($want.Keys | Where-Object { $want[$_] -eq 'FIX' -and ([IO.File]::ReadAllLines($use)[$_ - 1] -match 'Integer\(N\)') })[0]
+  Check 'L5 control: without the library an intrinsic cast (Integer) stays refused type-not-indexed' ($intLine -and ($g2[[int]$intLine] -eq 'REFUSE type-not-indexed')) "line $intLine [$($g2[[int]$intLine])]"
+  $varLine = @($want.Keys | Where-Object { [IO.File]::ReadAllLines($use)[$_ - 1] -match 'TLibCls\(pA\)' })[0]
+  $lo = & { $ErrorActionPreference = 'Continue'; & $Exe lint $use --db $db --library-db $lib --rule redundant-cast 2>&1 | ForEach-Object { "$_" } }
+  Check 'A1 the lint rule reports the var-parameter library cast (OperatorList.pas:380 shape)' (@($lo | Where-Object { $_ -match (':' + $varLine + ':\d+\s+\[hint\] redundant-cast') }).Count -eq 1) ($lo -join ' | ')
   $dropped = @{}; foreach ($k in $got.Keys) { $dropped[$k] = $got[$k] }
   $dropped.Remove($lcLine)
   Check 'L4 control: the comparer sees a dropped fix' (@(Compare-Map $want $dropped).Count -gt 0)

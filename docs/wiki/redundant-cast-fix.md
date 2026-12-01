@@ -30,11 +30,11 @@ name). A zero fix count beside a large `not_identity` means those casts do real 
 | `not-a-plain-cast`, `multi-line`, `comment-in-cast`, `ifdef-line` | the text is not a one-line, comment-free `T(x)` |
 | `operand-shape` | index, dereference, operator, literal, `nil`: the row would type something else than the operand |
 | `nested-cast` | inner first; the outer half is decided after a re-index |
-| `operand-untyped`, `operand-type-unresolved`, `type-not-indexed` | no static type, or only bare text: `Integer(N)` lands here, the project does not declare `Integer` |
+| `operand-untyped`, `operand-type-unresolved`, `type-not-indexed` | no static type, or only bare text the indexes cannot prove. With a library attached (1.62), a type the project does not declare is still proved by NAME when the operand's type text is that name and it is `string`, a library class / record / interface / enum / non-procedural alias declared under one qualified name (`TAlign(A)`), or an intrinsic scalar (`Integer(N)`, `PChar(P)`) no index declares as a type or a routine. A name re-declared under several qualified names (`TColor`, `THandle`) stays here |
 | `alias-not-identical` | `TA = type TBase` is a distinct type |
 | `ambiguous-type-name` | the name also means another type or a routine: the call cannot be proved a cast |
 | `generic-type` | the symbol id does not carry the type arguments |
-| `procedural-type` | a procedural value without its cast may be called instead of read |
+| `procedural-type` | a procedural value without its cast may be called instead of read (a project type, or since 1.62 a library alias) |
 | `overloaded-operand` | the index picks an overload by heuristics |
 | `conditional-decl` | the type or the operand is declared under `{$IF...}`: another configuration may differ |
 | `with-body` | a `with` precedes it in the routine: its names may bind to the subject |
