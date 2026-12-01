@@ -286,6 +286,7 @@ uses
   DRagLint.Lint.DataClump in '..\lint\DRagLint.Lint.DataClump.pas', { v162 LOOKUP-SPEC commit 1, lane Q2RULES }
   DRagLint.Lint.SpeculativeGenerality in '..\lint\DRagLint.Lint.SpeculativeGenerality.pas', { v162 LOOKUP-SPEC commit 1, lane Q2RULES }
   DRagLint.Lint.RepairTime in '..\lint\DRagLint.Lint.RepairTime.pas', { v162 LOOKUP-SPEC commit 1, lane Q2RULES }
+  DRagLint.Lint.GeneratedCode in '..\lint\DRagLint.Lint.GeneratedCode.pas', { v162 ORMGEN5 }
   DRagLint.CLI.RepoFieldUsage in 'DRagLint.CLI.RepoFieldUsage.pas',
   DRagLint.CLI.RepoWiki in 'DRagLint.CLI.RepoWiki.pas',
   DRagLint.CLI.MigrateReports in 'DRagLint.CLI.MigrateReports.pas',

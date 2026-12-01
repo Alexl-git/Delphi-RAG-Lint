@@ -93,6 +93,16 @@ The proof is "against the project's indexed code": loops over `Components[]`, RT
 mode for a library member) -- a false warning, never a false proof. Loaders are recognised only when named in
 `fieldrepo.lookup.loaders`.
 
+## Generated lookup sources
+
+When no usable holder exists, the `fieldrepo.lookup.tier` fallback generates one in the form or data module (tier 1 a
+`tblLookup<T>: TFDTable`, tier 2 a `qryLookup<T>: TFDQuery`; the setting `fieldrepo.lookup.local.component` (`table` or `query`) picks the
+component). The generated component is read-only, unchecked in the plan, opened before the dataset that uses it, and
+reused per table: a second lookup into the same table in the same form takes the component the first one created.
+
+## Lint rule lookup-source-filtered
+
+The rule `lookup-source-filtered` (OFF by default, opt-in via `--enable lookup-source-filtered`) reports a lookup field whose chosen, current or stored dataset holder is also filtered or ranked among the candidates that `repo lookup-source` lists. The warning is anchored at the field declaration (or DFM line 1 when no field is declared). To accept a filtered source on purpose, put the `dl:ok` marker text printed by `drag-lint repo lookup-source` (it carries a hash) on the declaration; a marker on a field that is no longer filtered is reported by `review-marker-unused`. The rule needs the `fieldRepository` setting to open the repo, and it finds nothing when no indexed DFM resolves a DESTTABLE row.
 ## See also
 
 [repo-write-dfm](repo-write-dfm.md), [repo-read-dfm](repo-read-dfm.md), the spec

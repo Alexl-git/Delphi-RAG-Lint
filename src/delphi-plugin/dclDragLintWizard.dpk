@@ -105,6 +105,7 @@ contains
   DragLint.Plugin.MissingUses in 'DragLint.Plugin.MissingUses.pas',
   DRagLint.Core.JobObject in '..\core\DRagLint.Core.JobObject.pas',
   DRagLint.Core.GhostText in '..\core\DRagLint.Core.GhostText.pas',
+  DRagLint.Core.ThreadJoin in '..\core\DRagLint.Core.ThreadJoin.pas',
   DRagLint.Core.EngineHold in '..\core\DRagLint.Core.EngineHold.pas',
   DRagLint.Core.OutputEncoding in '..\core\DRagLint.Core.OutputEncoding.pas',
   DRagLint.Core.ControlChannel in '..\core\DRagLint.Core.ControlChannel.pas',

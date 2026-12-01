@@ -458,6 +458,7 @@
         <DCCReference Include="..\lint\DRagLint.Lint.DataClump.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.SpeculativeGenerality.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.RepairTime.pas"/>
+        <DCCReference Include="..\lint\DRagLint.Lint.GeneratedCode.pas"/>
         <DCCReference Include="DRagLint.CLI.RepoFieldUsage.pas"/>
         <DCCReference Include="DRagLint.CLI.RepoWiki.pas"/>
         <DCCReference Include="DRagLint.CLI.MigrateReports.pas"/>
