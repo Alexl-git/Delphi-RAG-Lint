@@ -190,6 +190,10 @@ begin
         Writeln(ErrOutput, 'repo ', pSub, ': ', E.Message);
       on E: EOrmGenError do
         Writeln(ErrOutput, 'repo ', pSub, ': ', E.Message);
+      on E: EInOutError do
+        Writeln(ErrOutput, 'repo ', pSub, ': ', E.Message);
+      on E: EStreamError do
+        Writeln(ErrOutput, 'repo ', pSub, ': ', E.Message);
     end;
   finally
     Steps.Free;

@@ -1164,6 +1164,12 @@ begin
     Check('P2f TDBGrid with the new items too: the edited item and the 5 new ones', VDfm.Contains('        Title.Caption = ''Id''' + NL
       + '        Width = 40' + NL + '        Visible = True' + NL + '      end' + NL + '      item') and VDfm.Contains('FieldName = ''NOTE'''), Shown(VDfm));
   end;
+  { REVFIX-B S13: a byte above 127 elsewhere in the Columns value survives the rewrite (it used to become '?') }
+  VPlan := PlanGridWrite(FormWith(VForm, '        FieldName = ''ID''' + NL, '        FieldName = ''ID''' + NL + '        Title.Font.Name = ''Caf' + #$E9 + '''' + NL),
+    Selected('DBGrid1', FixtureRows, ['ID']));
+  VDfm := DfmAfter(VPlan, SelectGridWrite(VPlan, ['all']));
+  Check('P2g TDBGrid Columns rewrite keeps a raw 0xE9 byte (and writes the Title.Caption insert next to it)',
+    VDfm.Contains('Title.Font.Name = ''Caf' + #$E9 + '''') and VDfm.Contains('Title.Caption = ''Id''') and not VDfm.Contains('Caf?'), Shown(VDfm));
   { unknown name; JSON }
   CheckRaises('P12 --columns naming a column the view lacks: refused, the message lists its columns',
     procedure begin PlanGridWrite(VForm, Selected('tvOrders', FixtureRows, ['tvNope'])); end, EGridWriteSelectError,

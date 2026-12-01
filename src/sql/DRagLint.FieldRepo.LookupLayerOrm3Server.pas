@@ -35,11 +35,13 @@ implementation
 uses
   System.SysUtils,
   System.Generics.Collections,
+  DRagLint.FieldRepo.OrmGen,
   DRagLint.FieldRepo.LookupTables;
 
 const
   EOL = #13#10;
   DEFAULT_KEY = 'ID';
+  MAX_IDENT = 63;
   { ORM3 SERVER hg 5dd7d9957308 uDLLookupCache_SERVER.PAS: the lines before the region content (the start comment
     line included) and from the end comment line on }
   SERVER_HEAD_LINES: array [0..182] of string = (
@@ -576,7 +578,7 @@ const
     '  end;',
     'end;',
     '',
-    '// Swaps every loaded snapshot in under ONE write lock. pFirstLoad: version 1; otherwise version + 1.',
+    '// Swaps every loaded snapshot in under ONE write lock. Every swap is version + 1.',
     'procedure TDLLookupCache_SERVER.SwapIn(const pDefs: TArray<TDLLookupTableDef>; const pSnaps: TArray<TBytes>;',
     '  const pOk: TArray<Boolean>; pFirstLoad: Boolean; out pCount: Integer);',
     'var',
@@ -589,7 +591,7 @@ const
     '      if (I <= High(pOk)) and (I <= High(pSnaps)) and pOk[I] and FEntries.TryGetValue(pDefs[I].TableName, Entry) then',
     '      begin',
     '        Entry.Snapshot:= pSnaps[I];',
-    '        Entry.Version := if pFirstLoad then 1 else Entry.Version + 1;',
+    '        Entry.Version := Entry.Version + 1;',
     '        Entry.Loaded  := True;',
     '        FEntries[pDefs[I].TableName]:= Entry;',
     '        Inc(pCount);',
@@ -791,11 +793,43 @@ begin
   Result:= Result + '  );' + EOL;
 end;
 
+{ The unit writes each name as an unquoted SQL identifier and inside a Pascal literal, so only a plain identifier is safe:
+  anything else (a quote, a space, a hyphen) is refused here rather than escaped into code the server runs. }
+procedure CheckPlainIdentifiers(const pTables: TArray<TTableKey>);
+var
+  Item: TTableKey;
+
+  procedure CheckOne(const pName, pWhat: string);
+  var
+    C: Char;
+    I: Integer;
+  begin
+    I:= 0;
+    for C in pName do
+    begin
+      Inc(I);
+      if not (CharInSet(C, ['A'..'Z', 'a'..'z', '_']) or ((I > 1) and CharInSet(C, ['0'..'9', '$']))) then
+        raise EOrmGenError.Create('gen-lookup-layer: ' + pWhat + ' "' + pName + '" is not a plain identifier (letters, digits, _ and $; ' +
+          'it must start with a letter or _): the generated server unit writes it unquoted');
+    end;
+    if (pName = '') or (Length(pName) > MAX_IDENT) then
+      raise EOrmGenError.Create('gen-lookup-layer: ' + pWhat + ' "' + pName + '" is empty or longer than ' + IntToStr(MAX_IDENT) + ' characters');
+  end;
+
+begin
+  for Item in pTables do
+  begin
+    CheckOne(Item.Table, 'table name');
+    CheckOne(Item.Key, 'key column');
+  end;
+end;
+
 function Orm3LookupServerUnit(pRepo: TFDConnection; const pOptions: TLookupLayerOptions): string;
 var
   Tables: TArray<TTableKey>;
 begin
   Tables:= RegisteredTables(pRepo, pOptions);
+  CheckPlainIdentifiers(Tables);
   if Length(Tables) = 0 then
   begin
     Exit('');

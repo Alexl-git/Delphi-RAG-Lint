@@ -104,7 +104,7 @@ begin
   Result := '';
   for VI := 1 to ParamCount - 1 do
     if SameText(ParamStr(VI), pFlag) then
-      Exit(ParamStr(VI + 1));
+      Exit(if ParamStr(VI + 1).StartsWith('--') then '' else ParamStr(VI + 1));  // a following flag is not the value
 end;
 
 { The index of the run: --db, else the project's own index. }
@@ -168,7 +168,7 @@ begin
   try
     VQuery.Connection := pRepo;
     VQuery.SQL.Text := 'SELECT * FROM "DL_FIELDS_INFO" WHERE UPPER("TABLE_NAME") = UPPER(:T) ' +
-      'AND COALESCE("DESTTABLE", '''') <> '''' ORDER BY "FIELD_NAME"';
+      'AND ' + LOOKUP_ROW_WHERE + ' ORDER BY "FIELD_NAME"';
     for VDataset in VForm.Datasets do
     begin
       VTable := TableOfRef(pArgs.Form, VDataset.Name, pOptions, VWhy);

@@ -1764,8 +1764,7 @@ begin
     { repo alter-table (1.54): DRagLint.CLI.RepoAlter reads these from ParamStr }
     else if (A = '--order') and (i < ParamCount) then Inc(i)
     else if (A = '--hook') and (i < ParamCount) then Inc(i)
-    { v162 LOOKUP-RES: repo lookup-source reads these from ParamStr (DRagLint.CLI.RepoLookup) }
-    else if (A = '--form') and (i < ParamCount) then Inc(i)
+    { v162 LOOKUP-RES: repo lookup-source reads these from ParamStr (DRagLint.CLI.RepoLookup); --form is skipped above }
     else if A = '--tables' then { repo lookup-source: flag }
     else if (A = '--field') and (i < ParamCount) then Inc(i)
     { v156 GCP-C: repo copy-grid reads these values from ParamStr (DRagLint.CLI.RepoGridCopy); --dfm, --unit, --from, --to, --select, --apply, --dry-run, --list are parsed above }

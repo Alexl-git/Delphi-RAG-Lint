@@ -255,6 +255,9 @@ type
   { One DFM read once: its datasets as candidates of every table. }
   TScanned = record
     Age: TDateTime;
+    { The ancestor DFMs read for this scan, and their ages then: an edit of an ancestor makes the scan stale. }
+    Ancestors: TArray<string>;
+    AncestorAges: TArray<TDateTime>;
     Candidates: TArray<TLookupCandidate>;
     Notes: TArray<string>;
   end;
@@ -470,7 +473,21 @@ begin
   end;
 end;
 
-{ ScanDfmFile, once per file and file age. }
+function AncestorFiles(const pFormFile: string): TArray<string>; forward;
+
+{ True when the scan is still valid: the file and every ancestor DFM it read have the age they had then. }
+function ScanIsCurrent(const pScan: TScanned; const pAge: TDateTime): Boolean;
+var
+  VI: Integer;
+  VAge: TDateTime;
+begin
+  Result := pScan.Age = pAge;
+  for VI := 0 to High(pScan.Ancestors) do
+    if Result and not (FileAge(pScan.Ancestors[VI], VAge) and (VAge = pScan.AncestorAges[VI])) then
+      Result := False;
+end;
+
+{ ScanDfmFile, once per file, file age and ancestor ages. }
 function ScanDfm(const pFile, pPrefix: string; pTopOrigin: TLookupOrigin; var pWarnings: TArray<string>): TArray<TLookupCandidate>;
 var
   VKey: string;
@@ -484,10 +501,15 @@ begin
     pWarnings := pWarnings + ['lookup datasets: ' + pFile + ' is missing'];
     Exit(nil);
   end;
-  if not (GScans.TryGetValue(VKey, VScan) and (VScan.Age = VAge)) then
+  if not (GScans.TryGetValue(VKey, VScan) and ScanIsCurrent(VScan, VAge)) then
   begin
     VScan.Age := VAge;
     VScan.Candidates := ScanDfmFile(pFile, pPrefix, pTopOrigin, VScan.Notes);
+    VScan.Ancestors := AncestorFiles(pFile);
+    SetLength(VScan.AncestorAges, Length(VScan.Ancestors));
+    for VI := 0 to High(VScan.Ancestors) do
+      if not FileAge(VScan.Ancestors[VI], VScan.AncestorAges[VI]) then
+        VScan.AncestorAges[VI] := 0;
     GScans.AddOrSetValue(VKey, VScan);
   end;
   pWarnings := pWarnings + VScan.Notes;

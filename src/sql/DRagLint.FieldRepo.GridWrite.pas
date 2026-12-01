@@ -1737,6 +1737,8 @@ var
 begin
   for VStep in FPlan.Steps do
   begin
+    if FPlan.Changes[VStep.ChangeId - 1].Blocked <> '' then
+      Continue;  // a blocked step is never applied: no preview hunk for it
     VText := Default(TGridWriteDfmText);
     VText.ObjectName := if VStep.Name <> '' then VStep.Name else FPlan.Changes[VStep.ChangeId - 1].Prop;
     VText.ObjClass := if VStep.ObjClass <> '' then VStep.ObjClass else CLASS_DBGRID_COLUMN;

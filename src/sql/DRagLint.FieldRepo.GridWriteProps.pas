@@ -368,7 +368,7 @@ begin
   if pDbGrid then
   begin
     if (Length(pRows) > 0) or (Length(pNewItems) > 0) then
-      pDoc.SetProp(pView, PROP_COLUMNS, ColumnsLiteral(pBytes, pDoc, pView, PROP_COLUMNS, pRows, pNewItems), nil);
+      pDoc.SetProp(pView, PROP_COLUMNS, ColumnsLiteral(pBytes, pDoc, pView, PROP_COLUMNS, pRows, pNewItems), nil, True);
     Exit;
   end;
   VNames := nil;

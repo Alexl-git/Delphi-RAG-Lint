@@ -175,6 +175,127 @@ begin
   Check('C6 client text does not depend on the options', Text = Orm3LookupClientUnit(Default(TLookupLayerOptions)));
 end;
 
+const
+  { REVFIX-B S8: the two lines the live ORM3 SERVER unit (hg 5dd7d9957308) still has in the old form }
+  S8_NEW_LINE = 'Entry.Version := Entry.Version + 1;';
+  S8_OLD_LINE = 'Entry.Version := if pFirstLoad then 1 else Entry.Version + 1;';
+  S8_NEW_NOTE = '// Swaps every loaded snapshot in under ONE write lock. Every swap is version + 1.';
+  S8_OLD_NOTE = '// Swaps every loaded snapshot in under ONE write lock. pFirstLoad: version 1; otherwise version + 1.';
+
+function Refuses(const pClient, pServer: string): Boolean;
+var
+  Repo: TFDConnection;
+  Steps: TStringList;
+  O: TLookupLayerOptions;
+begin
+  Result:= False;
+  Repo:= NewRepo(True);
+  Steps:= TStringList.Create;
+  try
+    O:= Opts(pClient, pServer);
+    try
+      PlanLookupLayer(Repo, O, Steps);
+    except
+      on EOrmGenError do Result:= True;
+    end;
+  finally
+    Steps.Free;
+    Repo.Free;
+  end;
+end;
+
+function ServerRefuses(const pTable: string): Boolean;
+var
+  Repo: TFDConnection;
+  O: TLookupLayerOptions;
+begin
+  Result:= False;
+  Repo:= NewRepo(True);
+  try
+    O:= Opts('C:\x', 'C:\y');
+    O.Tables:= [pTable];
+    try
+      Orm3LookupServerUnit(Repo, O);
+    except
+      on EOrmGenError do Result:= True;
+    end;
+  finally
+    Repo.Free;
+  end;
+end;
+
+procedure TestRevfixB;
+var
+  Repo, Db: TFDConnection;
+  Info: TArray<TLookupTableInfo>;
+  I, Found, Matched: Integer;
+  Rows: Integer;
+  Q: TFDQuery;
+  Text: string;
+  O: TLookupLayerOptions;
+begin
+  { S8: every swap is version + 1 }
+  Repo:= NewRepo(True);
+  Db:= TFDConnection.Create(nil);
+  try
+    O:= Opts('C:\x', 'C:\y');
+    Text:= Orm3LookupServerUnit(Repo, O);
+    Check('R1 S8: the swap always bumps the version (an Invalidate before the first Preload cannot re-issue version 1)',
+      Text.Contains(S8_NEW_LINE) and not Text.Contains('if pFirstLoad then 1'));
+    { S11: a name that is not a plain identifier is refused, plain names (any case) are not }
+    Check('R2 S11: a table name with a quote is refused', ServerRefuses('X''Y'));
+    Check('R3 S11: a table name with a hyphen or space is refused', ServerRefuses('A-B') and ServerRefuses('A B'));
+    Check('R4 S11 control: a mixed-case plain name is accepted and written upper-case',
+      (not ServerRefuses('Causfail')) and (not ServerRefuses('T_1$')));
+    { S11: CountRows finds a mixed-case DESTTABLE (the server reads the upper-case table) }
+    Db.DriverName:= 'SQLite';
+    Db.Params.Values['Database']:= ':memory:';
+    Db.Connected:= True;
+    Db.ExecSQL('CREATE TABLE "MIXEDTBL" ("ID" INTEGER)');
+    Db.ExecSQL('INSERT INTO "MIXEDTBL" VALUES (1)');
+    Repo.ExecSQL('INSERT INTO "DL_FIELDS_INFO" ("TABLE_NAME", "FIELD_NAME", "FIELD_KIND", "ISLOOKUP", "DESTTABLE", "DESTKEY") ' +
+      'VALUES (''HOLDERM'', ''FM1'', 3, 1, ''MixedTbl'', ''ID'')');
+    Info:= LookupTables(Repo, ParseLookupSettings(''), Db);
+    Found:= -1;
+    for I:= 0 to High(Info) do
+      if SameText(Info[I].Table, 'MIXEDTBL') then Found:= I;
+    Check('R5 S11: a mixed-case DESTTABLE is counted (1 row), not -1', (Found >= 0) and (Info[Found].RowCount = 1),
+      if Found >= 0 then IntToStr(Info[Found].RowCount) else 'not listed');
+    { S10: the shared lookup-row predicate selects what LookupTables counts; ISLOOKUP = 0 with a DESTTABLE is not a lookup row }
+    Repo.ExecSQL('INSERT INTO "DL_FIELDS_INFO" ("TABLE_NAME", "FIELD_NAME", "FIELD_KIND", "ISLOOKUP", "DESTTABLE", "DESTKEY") ' +
+      'VALUES (''HOLDERY'', ''FNOLOOK'', 1, 0, ''ZZNOLOOK'', ''ID'')');
+    Q:= TFDQuery.Create(nil);
+    try
+      Q.Connection:= Repo;
+      Q.Open('SELECT "DESTTABLE" FROM "DL_FIELDS_INFO" WHERE ' + LOOKUP_ROW_WHERE);
+      Rows:= 0;
+      Matched:= 0;
+      while not Q.Eof do
+      begin
+        Inc(Rows);
+        if SameText(Trim(Q.Fields[0].AsString), 'ZZNOLOOK') then Inc(Matched);
+        Q.Next;
+      end;
+    finally
+      Q.Free;
+    end;
+    Info:= LookupTables(Repo, ParseLookupSettings(''));
+    Found:= 0;
+    for I:= 0 to High(Info) do
+      Inc(Found, Info[I].LookupFields);
+    Check('R6 S10: LOOKUP_ROW_WHERE leaves out the ISLOOKUP = 0 row and selects exactly the rows LookupTables counts',
+      (Matched = 0) and (Rows = Found) and (Rows > 0), Format('rows=%d counted=%d matched=%d', [Rows, Found, Matched]));
+  finally
+    Db.Free;
+    Repo.Free;
+  end;
+  { S12: the COMMON\OBJECTS refusal survives slashes, relative paths and a trailing folder }
+  Check('R7 S12: forward slashes are refused', Refuses('C:/x/Common/Objects', ''));
+  Check('R8 S12: a relative Common\Objects is refused', Refuses('Common\Objects', ''));
+  Check('R9 S12: a sub folder and the server dir are refused', Refuses('C:\x\COMMON\OBJECTS\sub', '') and Refuses('C:\x', 'C:/y/common/objects'));
+  Check('R10 S12 control: Common\ObjectsExtra and Common are not refused', (not Refuses('C:\x\Common\ObjectsExtra', 'C:\x\Common')));
+end;
+
 procedure TestServer;
 var
   Repo: TFDConnection;
@@ -188,7 +309,8 @@ begin
     Check('S1 server unit for the 16-table repository is byte-equal to the golden fixture',
       SameBytes(Text, GBase + 'fixtures\lookupsrc\tier3-orm3\SERVER\' + SERVER_UNIT));
     if TFile.Exists(ORM3_SERVER_FILE) then
-      Check('S2 server unit is byte-equal to ORM3 SERVER (hg 5dd7d9957308)', SameBytes(Text, ORM3_SERVER_FILE))
+      Check('S2 server unit is byte-equal to ORM3 SERVER (hg 5dd7d9957308) except the 2 REVFIX-B S8 lines',
+        SameBytes(Text.Replace(S8_NEW_NOTE, S8_OLD_NOTE).Replace(S8_NEW_LINE, S8_OLD_LINE), ORM3_SERVER_FILE))
     else
       Check('S2 ORM3 tree absent: the golden fixture stands for it', True);
     Check('S3 server unit is 7-bit ASCII, CRLF only, ends with CRLF',
@@ -382,6 +504,7 @@ begin
         TestTables;
         TestKeyFallback;
         TestPlanAndSteps;
+        TestRevfixB;
       end;
     finally
       TDirectory.Delete(GWork, True);

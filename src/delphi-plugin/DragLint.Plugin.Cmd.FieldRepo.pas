@@ -925,7 +925,8 @@ begin
 end;
 { repo read-grid / write-grid on the view pView ('' = every grid, read only): dry run, confirm, apply with the plan id.
   write-grid (1.62): the columns selected in the designer, else the ones the user picks (over the dry run's existing
-  columns), are compared with the repository; the dialog is the property diff. }
+  columns), are compared with the repository; the dialog is the property diff. OK with none ticked is the 1.61 write:
+  no --columns, the missing columns are inserted; only Cancel stops. }
 procedure GridPlan(const pForm: TFormContext; const pSub, pView: string);
 var
   Form: TFormContext;

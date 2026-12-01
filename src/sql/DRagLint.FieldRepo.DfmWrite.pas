@@ -81,7 +81,7 @@ type
     function SortedEdits: TArray<TDfmwEdit>;
   strict protected
     procedure Fail(const pMessage: string);
-    procedure Edit(pPos, pLen: Integer; const pText: string);
+    procedure Edit(pPos, pLen: Integer; const pText: string; pByteText: Boolean = False);
     function LineStart(pPos: Integer): Integer;
     function LineEnd(pPos: Integer): Integer;
     function IsBlank(pFrom, pTo: Integer): Boolean;
@@ -148,8 +148,11 @@ type
     /// <param name="pLiteral">DFM text of the value, lines separated by CRLF, as DfmStringLiteral returns it.</param>
     /// <param name="pOrder">Property names in streaming order; an added property goes where the IDE would write it, a
     /// name not in the list after all others.</param>
+    /// <param name="pByteText">True when pLiteral holds one BYTE per character, bytes above 127 included (old DFM text read
+    /// back as it is, a TDBGrid Columns value): such characters are written as the byte they are. False (default): the literal
+    /// must be 7-bit ASCII, as DfmStringLiteral returns it.</param>
     /// <exception cref="EDfmWriteError">The neighbouring text is not one property per line.</exception>
-    procedure SetProp(pObject: Integer; const pName, pLiteral: string; const pOrder: TArray<string>);
+    procedure SetProp(pObject: Integer; const pName, pLiteral: string; const pOrder: TArray<string>; pByteText: Boolean = False);
     /// <summary>Records: remove a property's line(s); nothing when the block does not state it.</summary>
     /// <param name="pObject">Index in Objects.</param>
     /// <param name="pName">Property name.</param>
@@ -562,13 +565,13 @@ begin
   FEdits := nil;
 end;
 
-procedure TDfmwBuffer.Edit(pPos, pLen: Integer; const pText: string);
+procedure TDfmwBuffer.Edit(pPos, pLen: Integer; const pText: string; pByteText: Boolean);
 var
   VEdit: TDfmwEdit;
   VC: Char;
 begin
   for VC in pText do
-    if VC > LAST_ASCII then
+    if VC > (if pByteText then Char(BYTE_MASK) else LAST_ASCII) then
       Fail('the new text is not ASCII: ' + Trim(pText));
   VEdit.Pos := pPos;
   VEdit.Len := pLen;
@@ -597,6 +600,17 @@ begin
   end;
 end;
 
+{ The bytes of a text that holds one byte per character (a DFM read byte by byte): the low byte of each character; a
+  character above 255 cannot be such a byte and becomes '?'. ASCII encoding turned every byte above 127 into '?'. }
+function OneBytePerChar(const pText: string): TBytes;
+var
+  VI: Integer;
+begin
+  SetLength(Result, Length(pText));
+  for VI := 1 to Length(pText) do
+    Result[VI - 1] := if Ord(pText[VI]) > BYTE_MASK then Ord('?') else Ord(pText[VI]);
+end;
+
 function TDfmwBuffer.Output: TBytes;
 var
   VEdit: TDfmwEdit;
@@ -614,7 +628,7 @@ begin
       if VEdit.Pos < VDone then
         Fail('two changes edit the same text');
       VOut.WriteBuffer(FBytes, VDone, VEdit.Pos - VDone);
-      VText := TEncoding.ASCII.GetBytes(VEdit.Text);
+      VText := OneBytePerChar(VEdit.Text);
       VOut.WriteBuffer(VText, Length(VText));
       VDone := VEdit.Pos + VEdit.Len;
     end;
@@ -1045,7 +1059,7 @@ begin
   Result := LineEnd(VAfterEnd);
 end;
 
-procedure TDfmDocument.SetProp(pObject: Integer; const pName, pLiteral: string; const pOrder: TArray<string>);
+procedure TDfmDocument.SetProp(pObject: Integer; const pName, pLiteral: string; const pOrder: TArray<string>; pByteText: Boolean);
 var
   VIdx: Integer;
   VProp: TDfmwProp;
@@ -1058,11 +1072,11 @@ begin
     VText := ' ' + VText;
   VIdx := IndexOfProp(FObjects[pObject], pName);
   if VIdx < 0 then
-    Edit(InsertPosition(pObject, pName, pOrder), 0, VIndent + STEP + pName + ' =' + VText + VEol)
+    Edit(InsertPosition(pObject, pName, pOrder), 0, VIndent + STEP + pName + ' =' + VText + VEol, pByteText)
   else
   begin
     VProp := FObjects[pObject].Props[VIdx];
-    Edit(VProp.EqualEnd, VProp.ValueEnd - VProp.EqualEnd, VText);
+    Edit(VProp.EqualEnd, VProp.ValueEnd - VProp.EqualEnd, VText, pByteText);
   end;
 end;
 

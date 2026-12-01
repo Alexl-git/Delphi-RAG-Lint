@@ -229,14 +229,21 @@ begin
   end;
 end;
 
+{ True when pDir is the COMMON\OBJECTS folder or inside it: made absolute, '/' read as '\', compared whole-folder (so
+  Common\ObjectsX is not it, and C:/x/Common/Objects and a relative Common\Objects are). }
+function InForbiddenDir(const pDir: string): Boolean;
+begin
+  Result := (pDir <> '') and
+    (UpperCase(ExpandFileName(pDir.Replace('/', '\'))).TrimRight(['\']) + '\').Contains(DL_LOOKUP_ORM3_FORBIDDEN_DIR + '\');
+end;
+
 procedure CheckOptions(const pOptions: TLookupLayerOptions);
 begin
   if pOptions.ClientDir = '' then
     raise EOrmGenError.Create('gen-lookup-layer: give --client-dir <folder>');
   if not (SameText(pOptions.Impl, IMPL_NONE) or SameText(pOptions.Impl, IMPL_ORM3) or (pOptions.Impl = '')) then
     raise EOrmGenError.Create('gen-lookup-layer: --impl takes none or orm3');
-  if SameText(pOptions.Impl, IMPL_ORM3) and
-    (UpperCase(pOptions.ClientDir + '|' + pOptions.ServerDir).Contains(DL_LOOKUP_ORM3_FORBIDDEN_DIR)) then
+  if SameText(pOptions.Impl, IMPL_ORM3) and (InForbiddenDir(pOptions.ClientDir) or InForbiddenDir(pOptions.ServerDir)) then
     raise EOrmGenError.Create('gen-lookup-layer: --impl orm3 refuses a folder inside ' + DL_LOOKUP_ORM3_FORBIDDEN_DIR +
       ': generated ORM3 objects live there; put lookup units beside the server / client sources');
 end;

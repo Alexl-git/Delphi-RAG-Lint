@@ -45,8 +45,7 @@ uses
   Data.DB;
 
 const
-  SQL_LOOKUP_ROWS = 'SELECT "DESTTABLE", "DESTKEY" FROM "DL_FIELDS_INFO" ' +
-    'WHERE "ISLOOKUP" <> 0 AND "DESTTABLE" IS NOT NULL AND TRIM("DESTTABLE") <> ''''';
+  SQL_LOOKUP_ROWS = 'SELECT "DESTTABLE", "DESTKEY" FROM "DL_FIELDS_INFO" WHERE ' + LOOKUP_ROW_WHERE;  // dl:ok sql-injection-concat@63f0 -- REVIEWED 2026-12-01 REVFIX-B S10: LOOKUP_ROW_WHERE is a compile-time constant (LookupTier), not input
   SQL_PK_COLUMNS = 'SELECT "FIELD_NAME" FROM "DL_FIELDS_INFO" WHERE UPPER("TABLE_NAME") = UPPER(:T) ' +
     'AND "PRIMARY_KEY" <> 0 ORDER BY "FIELD_NAME"';
   NO_ROWS = -1;
@@ -103,7 +102,7 @@ begin
     Exit;
   end;
   try
-    Result:= pDb.ExecSQLScalar('SELECT COUNT(*) FROM "' + StringReplace(pTable, '"', '""', [rfReplaceAll]) + '"');
+    Result:= pDb.ExecSQLScalar('SELECT COUNT(*) FROM "' + StringReplace(UpperCase(pTable), '"', '""', [rfReplaceAll]) + '"');
   except
     on Exception do
     begin

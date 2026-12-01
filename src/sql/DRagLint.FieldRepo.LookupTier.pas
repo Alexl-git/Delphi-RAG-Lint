@@ -14,6 +14,9 @@ uses
   DRagLint.Project.Settings;
 
 const
+  /// <summary>WHERE text of a lookup row of DL_FIELDS_INFO: ISLOOKUP set and a DESTTABLE. The resolver, the lint rule
+  /// and the generated registry (LookupTables) all use it, so a row that gets a tier-3 wire line is in the registry.</summary>
+  LOOKUP_ROW_WHERE = 'COALESCE("ISLOOKUP", 0) <> 0 AND TRIM(COALESCE("DESTTABLE", '''')) <> ''''';
   /// <summary>The settings object that holds every lookup key: {"fieldrepo": {"lookup": {...}}}.</summary>
   LOOKUP_SETTINGS_KEY = 'fieldrepo.lookup';
   /// <summary>The table-load command the resolver treats as a loader when fieldrepo.lookup.load_commands is not
