@@ -774,6 +774,7 @@ begin
     TMonitor.Exit(GFontLock);
   end;
 end;
+
 initialization
   GFontLock:= TObject.Create;
 
