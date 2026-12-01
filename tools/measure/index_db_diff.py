@@ -193,6 +193,15 @@ TABLES = {
         "lower(f.path), " + SK('s', 'sf') + ", x.ordinal, x.call_line, x.call_col, x.callee_name, x.receiver_text, "
         "x.arg_index, x.arg_count, x.lit_line, x.lit_col, x.lit_kind, x.value",
         "call_literal_args x JOIN files f ON f.id = x.file_id " + SYM('s', 'sf', 'x.symbol_id'), "lower(f.path)"),
+    # 1.63 EXT163-EMIT: the tables of the 1.63 extractor bump (DDL: SCHEMA_DDL_V163 in DRagLint.Storage.Schema).
+    'string_exprs': (
+        "lower(f.path), " + SK('s', 'sf') + ", x.ordinal, x.part_index, x.line, x.col, x.shape, x.part_line, "
+        "x.part_col, x.part_kind, x.part_text, x.param_index, x.fmt_arg_index",
+        "string_exprs x JOIN files f ON f.id = x.file_id " + SYM('s', 'sf', 'x.symbol_id'), "lower(f.path)"),
+    'member_string_writes': (
+        "lower(f.path), " + SK('s', 'sf') + ", x.ordinal, x.line, x.col, x.target_text, x.name_text, "
+        "x.receiver_text, x.value, x.complete, x.expr_ordinal",
+        "member_string_writes x JOIN files f ON f.id = x.file_id " + SYM('s', 'sf', 'x.symbol_id'), "lower(f.path)"),
     'indirect_edges': (
         "lower(tf.path), " + SK('t', 'tf') + ", " + SK('c', 'cf') + ", r.kind, r.name_text, r.start_line, r.start_col, "
         "x.kind, x.via_text, lower(bf.path), x.bind_line, x.bind_col, x.confidence",
@@ -214,10 +223,11 @@ TABLES = {
 }
 # 1.56: columns a 1.56 writer ALTERs onto an existing table; compared when the database has them
 # (a pair of pre-1.56 databases has neither).
-OPTIONAL_COLS = {'data_flows': ('x.val_class',), 'symbol_facts': ('x.must_writes',)}
+OPTIONAL_COLS = {'data_flows': ('x.val_class',), 'symbol_facts': ('x.must_writes',),
+                 'refs': ('r.access_mode',)}   # 1.63 X6-1
 # Per-file tables with no id column but file_id: every other column, grouped by the file's path.
 FILE_GENERIC = ('file_includes', 'dfm_nav_nodes', 'dfm_nav_props', 'dfm_properties', 'pp_regions', 'pp_directives',
-                'project_settings')
+                'project_settings', 'call_arg_counts')   # 1.63 X6-5
 # Tables that hold no per-file rows on the corpora this is used for; compared
 # generically (every column except ids and *_at) so a non-empty one is not skipped.
 GENERIC = ('fb_columns', 'fb_datasets', 'fb_enum_values', 'fb_field_info', 'fb_relations', 'orm_links',

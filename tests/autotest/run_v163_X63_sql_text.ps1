@@ -1,0 +1,33 @@
+<#
+  run_v163_X63_sql_text.ps1 -- 1.63 EXT163-FACTS row X6-3 (CONTRACTS-163 C1): table member_string_writes, one row
+  per assignment of a string-valued right side to a member path (`Q.SQL.Text := ...`), value folded when every
+  part is a literal or a constant declared in THIS file (complete = 1), else value '' and complete = 0.
+  RED on 1.61: the table does not exist.
+  Expected (uSqlText.pas): 22 literal; 23 file const C_SQL; 24 C_SQL + literal; 27-29 multi-line literal concat
+  -> complete 1 with the folded text. 25 uSqlConst.C_OTHER (other unit) and 26 F() -> complete 0, value ''.
+  Negative: F() is never folded.  Positive control: the plain literal row (22) is complete with the exact text.
+#>[CmdletBinding()]
+param([string]$Exe = '', [switch]$KeepScratch)
+$ErrorActionPreference = 'Stop'
+if ($PSVersionTable.PSVersion.Major -lt 7) { Write-Host 'needs pwsh 7' -ForegroundColor Red; exit 2 }
+$repo = (Resolve-Path "$PSScriptRoot\..\..").Path
+. (Join-Path $repo 'tests\fixtures\v163\_lib\V163Lib.ps1')
+$Exe = V163-Engine $repo $Exe
+if (-not (Test-Path $Exe)) { Write-Host "no engine at $Exe" -ForegroundColor Red; exit 2 }$work = V163-NewWork 'x63'
+try {
+  $i = V163-Index $Exe (Join-Path $repo 'tests\fixtures\v163\x63-sql-text') $work 'x63'
+  $r = V163-Sql $Exe $i.Db "SELECT w.line AS ln, w.target_text AS tt, w.name_text AS nm, w.value AS v, w.complete AS c FROM member_string_writes w JOIN files f ON f.id = w.file_id WHERE f.path LIKE '%uSqlText.pas' ORDER BY w.line"
+  V163-Check 'X6-3 member_string_writes answers' $script:V163SqlOk 'query failed = table missing (1.61)'
+  function At([int]$Ln) { $x = @(@($r) | Where-Object { [int]$_.ln -eq $Ln }); if ($x.Count -eq 1) { return "$($x[0].tt)|$($x[0].nm)|$($x[0].c)|$($x[0].v)" } return "rows=$($x.Count)" }
+  $want = @{
+    22 = 'Q.SQL.Text|Text|1|SELECT * FROM ORDERS'
+    23 = 'Q.SQL.Text|Text|1|SELECT ID, NAME FROM CUSTOMER'
+    24 = 'Q.SQL.Text|Text|1|SELECT ID, NAME FROM CUSTOMER WHERE ID = 1'
+    25 = 'Q.SQL.Text|Text|0|'
+    26 = 'Q.SQL.Text|Text|0|'
+    27 = 'Q.SQL.Text|Text|1|SELECT A FROM ITEMS WHERE A > 0'
+  }
+  foreach ($ln in ($want.Keys | Sort-Object)) { V163-Check "X6-3 line $ln" ((At $ln) -eq $want[$ln]) "got=$(At $ln)" }
+}
+finally { }
+V163-Finish 'run_v163_X63_sql_text' $work -Keep:$KeepScratch
