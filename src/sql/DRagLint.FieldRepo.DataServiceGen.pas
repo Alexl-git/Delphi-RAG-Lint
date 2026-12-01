@@ -176,7 +176,7 @@ begin
   DIText.Add('  uLoggingServiceP,   '               );
   DIText.Add('  iSetupDefaults,     '               );
   DIText.Add('  uSetupDefaults,     '               );
-  DIText.Add('  IuMicObject,        '               );
+  DIText.Add('  IuMicObject         '               );  // v162 ORMGEN5.2 D2: the last uses entry; the CLIENT units are listed only when referenced
 end;
 
 procedure AddServerRegistration(DIText, DIText2: TStringList; const TblName: string);  // dl:ok param-name-prefix@1687 -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
@@ -283,6 +283,9 @@ begin
     for T in Tables do
     begin
       TblName:= T.Replace('$', '_');
+      { v162 ORMGEN5.2 D1: an untyped column refuses the table; it stays out of both DI lists }
+      if RefuseTypeless(pRepo, T, ORM_PAS_PREFIX + TblName + '_SERVER' + ORM_FILE_EXT, pSkipped) then
+        Continue;
       PasText.Clear;
       Gen.GenerateNewServerObject(T, PasText);
       L.Add(OrmPlanFile(TPath.Combine(pServerDir, ORM_PAS_PREFIX + TblName + '_SERVER' + ORM_FILE_EXT), PasText));
@@ -290,7 +293,6 @@ begin
       PasText.Clear;
       Gen.GenerateNewClientObject(T, PasText);
       L.Add(OrmPlanFile(TPath.Combine(pClientDir, ORM_PAS_PREFIX + TblName + '_CLIENT' + ORM_FILE_EXT), PasText));
-      DITextClient.Add(Format('  u%s_CLIENT,', [TblName]));
       DIText2Client.Add(Format('  // %s: TDataService_%s_CLIENT.Create(APipe, ALogger)', [TblName, TblName]));
     end;
     FinishServerDI(DIText, DIText2);

@@ -1043,6 +1043,23 @@ function PlanUpgradeOrmHeaders(pRepo: TFDConnection; const pCodeDir: string; con
 /// </remarks>
 function OrmPlanFile(const pFileName: string; pLines: TStrings): TOrmFileChange;
 
+/// <summary>The columns of a table that gen-orm / gen-dataservice cannot type: FIELD_KIND = 1 rows that are neither
+/// calculated nor lookup and whose VAR_TYPE or FIELD_AS_TYPE is NULL or blank (v162 ORMGEN5.2 D1).</summary>
+/// <param name="pRepo">Open repository.</param>
+/// <param name="pTable">TABLE_NAME to check.</param>
+/// <returns>The FIELD_NAMEs, ordered by name; empty when every column is typed.</returns>
+/// <remarks>An untyped column makes the generated unit not compile (a field with no type), so PlanGenOrm and
+/// PlanGenDataService REFUSE such a table and name the first column. Reads only.</remarks>
+function TypelessColumns(pRepo: TFDConnection; const pTable: string): TArray<string>;
+/// <summary>Refuses a table with an untyped column (v162 ORMGEN5.2 D1): the line
+/// '&lt;pUnitFile&gt;: REFUSED, both units of &lt;table&gt; are left unchanged: column &lt;C&gt; has no VAR_TYPE / FIELD_AS_TYPE ...'.</summary>
+/// <param name="pRepo">Open repository.</param>
+/// <param name="pTable">TABLE_NAME to check.</param>
+/// <param name="pUnitFile">File name the line starts with.</param>
+/// <param name="pSkipped">Receives the line; nil = raise EOrmGenError with it.</param>
+/// <returns>True when the table is refused (the caller leaves it out of every plan and list).</returns>
+/// <exception cref="EOrmGenError">The table is refused and pSkipped is nil.</exception>
+function RefuseTypeless(pRepo: TFDConnection; const pTable, pUnitFile: string; pSkipped: TStrings): Boolean;
 /// <summary>Plans repo gen-orm: new i&lt;T&gt;.PAS and u&lt;T&gt;.PAS in pCodeDir per table.</summary>
 /// <param name="pRepo">Open repository.</param>
 /// <param name="pCodeDir">Target folder.</param>
@@ -4450,6 +4467,47 @@ begin
   end;
 end;
 
+function TypelessColumns(pRepo: TFDConnection; const pTable: string): TArray<string>;
+const
+  SQL_TYPELESS =
+    'SELECT FIELD_NAME FROM DL_FIELDS_INFO WHERE TABLE_NAME = :T AND FIELD_KIND = 1 ' +
+    'AND COALESCE(ISCALCULATED, 0) = 0 AND COALESCE(ISLOOKUP, 0) = 0 ' +
+    'AND (TRIM(COALESCE(VAR_TYPE, '''')) = '''' OR TRIM(COALESCE(FIELD_AS_TYPE, '''')) = '''') ORDER BY FIELD_NAME';
+var
+  Q: TFDQuery;
+begin
+  Result:= nil;
+  Q:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= pRepo;
+    Q.SQL.Text:= SQL_TYPELESS;
+    Q.ParamByName('T').AsString:= pTable;
+    Q.Open;
+    while not Q.Eof do
+    begin
+      Result:= Result + [Q.Fields[0].AsString];
+      Q.Next;
+    end;
+  finally
+    Q.Free;
+  end;
+end;
+
+function RefuseTypeless(pRepo: TFDConnection; const pTable, pUnitFile: string; pSkipped: TStrings): Boolean;
+var
+  Cols: TArray<string>;
+  Note: string;
+begin
+  Cols:= TypelessColumns(pRepo, pTable);
+  Result:= Cols <> nil;
+  if not Result then
+    Exit;
+  Note:= Format('%s: REFUSED, both units of %s are left unchanged: column %s has no VAR_TYPE / FIELD_AS_TYPE ' +
+    '(table %s; fill the repository row first)', [pUnitFile, pTable, Cols[0], pTable]);
+  if pSkipped = nil then
+    raise EOrmGenError.Create(Note);
+  pSkipped.Add(Note);
+end;
 function PlanGenOrm(pRepo: TFDConnection; const pCodeDir: string; const pTables: TArray<string>;
   const pGuidProvider: TFunc<TGUID>; const pResolver: TOrmUnitResolver; pSkipped: TStrings): TArray<TOrmFileChange>;
 var
@@ -4471,6 +4529,9 @@ begin
     Gen.UnitResolver:= pResolver;
     for T in CheckedTables(Gen, pTables) do
     begin
+      { v162 ORMGEN5.2 D1: a column with no type cannot be generated: refuse the table, name the column }
+      if RefuseTypeless(pRepo, T, ORM_INTF_PREFIX + T.Replace('$', '_') + ORM_FILE_EXT, pSkipped) then
+        Continue;
       Intf.Clear;
       Pas.Clear;
       Gen.GenerateNewTableObject(T, Intf, Pas);
