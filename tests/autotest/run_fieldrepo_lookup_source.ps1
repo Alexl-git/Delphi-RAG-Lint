@@ -53,6 +53,29 @@ try {
   if (-not $sum) { Write-Host 'FIELDREPO LOOKUP SOURCE: FAIL -- no SUMMARY line (the runner crashed)' -ForegroundColor Red; exit 1 }
   Write-Host "  $($sum.Line)"
   if (($code -ne 0) -or ($sum.Line -notmatch 'fail=0\b')) { Write-Host 'FIELDREPO LOOKUP SOURCE: FAIL' -ForegroundColor Red; exit 1 }
+  # ---- the verb, end to end (the engine built from THIS checkout: src\cli\Win64\Debug) ----
+  $cli = Join-Path $Repo 'src\cli\Win64\Debug\drag-lint.exe'
+  if (-not (Test-Path -LiteralPath $cli)) { Write-Host "FIELDREPO LOOKUP SOURCE: FAIL -- the checkout's engine is not built: $cli" -ForegroundColor Red; exit 1 }
+  $repoFile = Join-Path $work 'fix.dlrepo'
+  $form = Join-Path $fix 'forms\uOrders.dfm'
+  $cliFail = 0
+  function Test-Cli([string]$Name, [bool]$Ok, [string]$Detail) {
+    if ($Ok) { Write-Host "  PASS CLI $Name" } else { Write-Host "  FAIL CLI $Name $Detail" -ForegroundColor Red; $script:cliFail++ }
+  }
+  & { $ErrorActionPreference = 'Continue'; & $cli repo init --repo $repoFile *> $null; & $cli repo read-dfm --repo $repoFile --dfm $form --direction dfm-to-repo --apply *> $null }
+  $out = & { $ErrorActionPreference = 'Continue'; & $cli repo lookup-source --repo $repoFile --form $form --db $db 2>&1 }; $rc = $LASTEXITCODE
+  Test-Cli 'form + index: PROVED dmMain.qryUnits, exit 0' (($rc -eq 0) -and (($out -join "`n") -match 'status: PROVED  dmMain\.qryUnits')) ($out -join ' | ')
+  Test-Cli 'form + index: qryLocal filtered' ((($out -join "`n") -match '-  filtered  qryLocal')) ''
+  $out = & { $ErrorActionPreference = 'Continue'; & $cli repo lookup-source --repo $repoFile --form $form --db $db --json 2>&1 }; $rc = $LASTEXITCODE
+  $j = $null; try { $j = ($out -join "`n") | ConvertFrom-Json } catch { }
+  Test-Cli 'json: schema lookup-source/1, status proved, checked' (($rc -eq 0) -and $j -and ($j.schema -eq 'lookup-source/1') -and ($j.lookups[0].resolution.status -eq 'proved') -and ($j.lookups[0].resolution.checked -eq $true)) ($out -join ' ')
+  $out = & { $ErrorActionPreference = 'Continue'; & $cli repo lookup-source --repo $repoFile --form $form --fail-on ranked 2>&1 }; $rc = $LASTEXITCODE
+  Test-Cli 'no index: BLOCKED (1.61 parity: the module is in another folder) and --fail-on ranked -> exit 2' (($rc -eq 2) -and (($out -join "`n") -match 'status: BLOCKED')) "rc=$rc"
+  $out = & { $ErrorActionPreference = 'Continue'; & $cli repo lookup-source --repo $repoFile --table UNITS --db $db 2>&1 }; $rc = $LASTEXITCODE
+  Test-Cli '--table UNITS: 2 holders' (($rc -eq 0) -and (($out -join "`n") -match 'repo lookup-source: 2 holders of UNITS')) ($out -join ' | ')
+  $out = & { $ErrorActionPreference = 'Continue'; & $cli repo lookup-source --repo $repoFile 2>&1 }; $rc = $LASTEXITCODE
+  Test-Cli 'no --table/--form/--tables: exit 1' ($rc -eq 1) "rc=$rc"
+  if ($cliFail -gt 0) { Write-Host "FIELDREPO LOOKUP SOURCE: FAIL -- $cliFail CLI check(s)" -ForegroundColor Red; exit 1 }
   Write-Host 'FIELDREPO LOOKUP SOURCE: PASS' -ForegroundColor Green
   exit 0
 } finally {

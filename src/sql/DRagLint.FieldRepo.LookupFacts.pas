@@ -227,7 +227,9 @@ implementation
 
 uses
   System.SysUtils,
+  System.Classes,
   System.Variants,
+  Data.DB,
   System.IOUtils,
   System.DateUtils,
   System.RegularExpressions,
