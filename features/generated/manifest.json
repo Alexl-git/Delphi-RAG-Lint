@@ -17655,6 +17655,73 @@
       }
     },
     {
+      "id": "repo-gen-lookup-layer",
+      "title": "Generate the lookup layer interface unit from the field repository",
+      "group": "maintenance",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "1.61.0-alpha",
+      "summary": "Writes DLLookupLayerIntf.pas (and with --impl orm3 the ORM3 lookup units) into a client folder; dry run by default, backup on --apply",
+      "intro": "Read this when a client needs the repository-driven lookup layer. `drag-lint repo gen-lookup-layer --repo <file> --client-dir <folder>` prints the unit it would write; --apply writes DLLookupLayerIntf.pas with a backup (--no-backup skips it). --impl orm3 adds the ORM3 units but refuses a client folder inside COMMON\\OBJECTS.",
+      "wikiPage": "repo-gen-lookup-layer",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "repo",
+          "sub": "gen-lookup-layer",
+          "usage": "drag-lint repo gen-lookup-layer (--repo <file> | --project <project file>) --client-dir <folder> [--server-dir <folder>] [--impl none|orm3] [--table <T,...>] [--apply [--no-backup]] [--json]",
+          "flags": [
+            {
+              "name": "--repo",
+              "arg": "<file>"
+            },
+            {
+              "name": "--project",
+              "arg": "<project file>"
+            },
+            {
+              "name": "--client-dir",
+              "arg": "<folder>"
+            },
+            {
+              "name": "--server-dir",
+              "arg": "<folder>"
+            },
+            {
+              "name": "--impl",
+              "arg": "none|orm3"
+            },
+            {
+              "name": "--table",
+              "arg": "<T,...>"
+            },
+            {
+              "name": "--apply"
+            },
+            {
+              "name": "--no-backup"
+            },
+            {
+              "name": "--json"
+            }
+          ],
+          "helpOrder": 125,
+          "help": ["  drag-lint repo gen-lookup-layer (--repo <file> | --project <project file>) --client-dir <folder> [--server-dir <folder>] [--impl none|orm3] [--table <T,...>] [--apply [--no-backup]] [--json]   (writes the lookup layer interface unit DLLookupLayerIntf.pas into --client-dir; --impl orm3 also the ORM3 units, refused with exit 1 when --client-dir is in \\COMMON\\OBJECTS; no --apply = dry run; a changed file gets a backup unless --no-backup; exit 1 missing --client-dir / folder / write error, 2 usage)"]
+        }
+      ],
+      "audience": "both",
+      "questions": [
+        {
+          "ask": "How do I generate the lookup layer interface unit for a client from the field repository?",
+          "command": "drag-lint repo gen-lookup-layer --repo <file> --client-dir <folder>"
+        },
+        {
+          "ask": "How do I also generate the ORM3 lookup units?",
+          "command": "drag-lint repo gen-lookup-layer --repo <file> --client-dir <folder> --impl orm3 --apply"
+        }
+      ]
+    },
+    {
       "id": "grid-column-editors",
       "title": "Grid column editors in the field repository",
       "group": "maintenance",
