@@ -267,7 +267,7 @@ function StaggeredFanOuts(const pDot: string; pLevels: Integer): string;  // dl:
 /// <param name="pCacheDir">The folder fontconfig keeps its cache in.</param>
 /// <returns>A fontconfig XML document, LF line ends: one &lt;dir&gt; per folder and one &lt;cachedir&gt;, paths
 /// with forward slashes and XML-escaped. Pure; the same input gives the same bytes.</returns>
-function DotFontConfigText(const pFontDirs: TArray<string>; const pCacheDir: string): string;
+function DotFontConfigText(const pFontDirs: TArray<string>; const pCacheDir: string): string;  // dl:ok unused-public-symbol@176c -- REVIEWED G77S5 2026-12-01: a test seam, called from tests\charts\ChartsTests.CoreDot.pas, which the CLI project DB does not index (same index-scope gap as StaggeredFanOuts)
 
 /// <summary>Makes every dot.exe this process starts from now on lay text out through fontconfig with a
 /// persistent font cache, instead of the Win32 font map Pango builds from scratch in every process.</summary>
@@ -726,6 +726,32 @@ begin
     Result:= Result + [UserFonts];
 end;
 
+{ True when pDotExe's folder ships every DLL the fontconfig backend needs }
+function DotShipsFontconfig(const pDotExe: string): Boolean;
+begin
+  Result:= True;
+  for var Dll in DOT_FONTCONFIG_DLLS do
+    Result:= Result and FileExists(ExtractFilePath(pDotExe) + Dll);
+end;
+
+{ writes pText to pConf (only when it differs); False when the folder or the file cannot be written }
+function WriteFontConf(const pRoot, pConf, pText: string): Boolean;
+begin
+  Result:= True;
+  try
+    ForceDirectories(pRoot);  // dl:ok ignored-must-use-result@e266 -- REVIEWED G77S5 2026-12-01: a failed ForceDirectories surfaces at the write just below, which is caught and turns the cache off
+    if not FileExists(pConf) or (TFile.ReadAllText(pConf, TEncoding.ASCII) <> pText) then
+      TFile.WriteAllText(pConf, pText, TEncoding.ASCII);
+  except
+    on EInOutError do
+      Result:= False;
+    on EFileStreamError do
+      Result:= False;
+    on EOSError do
+      Result:= False;
+  end;
+end;
+
 function UseDotFontCache(const pDotExe, pRoot: string): Boolean;
 begin
   var Root:= pRoot;
@@ -736,28 +762,13 @@ begin
   var Config:= GetEnvironmentVariable(DOT_FONT_CONFIG_VAR);
   if (Backend = FC_BACKEND) and SameText(Config, Conf) then
     Exit(True);
-  if (Backend <> '') or (Config <> '') then
+  if (Backend <> '') or (Config <> '') or not DotShipsFontconfig(pDotExe) then
     Exit(False);
-  var Bin:= ExtractFilePath(pDotExe);
-  for var Dll in DOT_FONTCONFIG_DLLS do
-    if not FileExists(Bin + Dll) then
-      Exit(False);
   var Text:= DotFontConfigText(SystemFontDirs, TPath.Combine(Root, CACHE_SUBDIR));
   TMonitor.Enter(GFontLock);
   try
-    try
-      ForceDirectories(Root);  // dl:ok ignored-must-use-result -- REVIEWED G77S5 2026-12-01: a failed ForceDirectories surfaces at the write just below, which is caught and turns the cache off
-      if not FileExists(Conf) or (TFile.ReadAllText(Conf, TEncoding.ASCII) <> Text) then
-        TFile.WriteAllText(Conf, Text, TEncoding.ASCII);
-    except
-      on EInOutError do
-        Exit(False);
-      on EFileStreamError do
-        Exit(False);
-      on EOSError do
-        Exit(False);
-    end;
-    Result:= SetEnvironmentVariable(PChar(DOT_FONT_CONFIG_VAR), PChar(Conf)) and
+    Result:= WriteFontConf(Root, Conf, Text) and
+      SetEnvironmentVariable(PChar(DOT_FONT_CONFIG_VAR), PChar(Conf)) and
       SetEnvironmentVariable(PChar(DOT_FONT_BACKEND_VAR), PChar(FC_BACKEND));
   finally
     TMonitor.Exit(GFontLock);

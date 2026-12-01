@@ -328,7 +328,7 @@ end;
 { a fake Graphviz bin folder: dot.exe plus, when pFontconfig, the two DLLs the fontconfig backend needs }
 function FakeGraphviz(const pRoot: string; pFontconfig: Boolean): string;
 begin
-  ForceDirectories(pRoot);
+  TDirectory.CreateDirectory(pRoot);
   Result:= TPath.Combine(pRoot, 'dot.exe');
   TFile.WriteAllText(Result, '');
   if pFontconfig then
@@ -347,7 +347,7 @@ begin
     '  <dir>C:/Users/a&amp;b/Fonts</dir>'#10 +
     '  <cachedir>C:/x/cache</cachedir>'#10 +
     '</fontconfig>'#10,
-    DotFontConfigText(['C:\Windows\Fonts', 'C:\Users\a&b\Fonts'], 'C:\x\cache'));
+    DotFontConfigText(['C:\Windows\Fonts', 'C:\Users\a&b\Fonts'], 'C:\x\cache'));  // dl:ok hardcoded-absolute-path@0a32 -- REVIEWED G77S5 2026-12-01: inert test input of a pure text builder; nothing opens these paths
 end;
 
 procedure TCoreDotTests.FontCacheLeftAloneWithoutFontconfig;
