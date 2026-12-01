@@ -81,7 +81,7 @@ type
   strict private
     FConn: TFDConnection;
     FPath: string;
-    FSchema: Integer;
+    FSchemaVersion: Integer;
     function HasTable(const pName: string): Boolean;
     function SchemaOfFile: Integer;
     function NearestTables(const pTable: string): string;
@@ -121,7 +121,7 @@ type
     /// <remarks>The manifest step (rule 3) is not ported; pass an explicit path to Open instead.</remarks>
     class function LocateRepo(const pProjectFile: string): string;
     /// <summary>The schema version of the open repository (PRAGMA user_version), 0 when closed.</summary>
-    property SchemaVersion: Integer read FSchema;
+    property SchemaVersion: Integer read FSchemaVersion;
   end;
 
 /// <summary>Opens pRepo, describes pTable and closes again.</summary>
@@ -136,7 +136,7 @@ function DLRepoDescribe(const pRepo, pTable, pForm, pView: string): TDLRepoTable
 implementation
 
 uses
-  System.Generics.Collections, System.Generics.Defaults, System.IOUtils, System.JSON, System.StrUtils, Data.DB,
+  System.Generics.Collections, System.Generics.Defaults, System.IOUtils, System.JSON, System.StrUtils, System.Math, Data.DB,
   FireDAC.Stan.Intf, FireDAC.Stan.Option, FireDAC.Stan.Def, FireDAC.Stan.Param, FireDAC.Stan.Error,
   FireDAC.Stan.Async, FireDAC.Phys.Intf, FireDAC.Phys, FireDAC.Phys.SQLite, FireDAC.Phys.SQLiteWrapper.Stat,
   FireDAC.DApt, FireDAC.Comp.DataSet, FireDAC.Stan.Pool;
@@ -231,10 +231,7 @@ var
   VField: TField;
 begin
   VField := pQuery.FindField(pName);
-  if (VField = nil) or VField.IsNull then
-    Result := ''
-  else
-    Result := VField.AsString;
+  Result := if (VField = nil) or VField.IsNull then '' else VField.AsString;
 end;
 
 function QInt(pQuery: TFDQuery; const pName: string; pDefault: Integer): Integer;
@@ -242,10 +239,7 @@ var
   VField: TField;
 begin
   VField := pQuery.FindField(pName);
-  if (VField = nil) or VField.IsNull then
-    Result := pDefault
-  else
-    Result := VField.AsInteger;
+  Result := if (VField = nil) or VField.IsNull then pDefault else VField.AsInteger;
 end;
 
 function QBool(pQuery: TFDQuery; const pName: string; pDefault: Boolean): Boolean;
@@ -253,10 +247,7 @@ var
   VText: string;
 begin
   VText := QStr(pQuery, pName);
-  if VText = '' then
-    Result := pDefault
-  else
-    Result := (VText = '1') or SameText(VText, 'true');
+  Result := if VText = '' then pDefault else (VText = '1') or SameText(VText, 'true');
 end;
 
 function Lf(const pText: string): string;
@@ -309,17 +300,17 @@ begin
   VSub := QInt(pQuery, 'FIELD_SUBTYPE', 0);
   VScaled := QInt(pQuery, 'FIELD_SCALE', 0) <> 0;
   case VType of
-    FB_SHORT: Result := IfThen(VScaled, 'FMTBcd', 'SmallInt');
-    FB_LONG: Result := IfThen(VScaled, 'FMTBcd', 'Integer');
-    FB_INT64: Result := IfThen(VScaled, 'FMTBcd', 'LargeInt');
+    FB_SHORT: Result := if VScaled then 'FMTBcd' else 'SmallInt';
+    FB_LONG: Result := if VScaled then 'FMTBcd' else 'Integer';
+    FB_INT64: Result := if VScaled then 'FMTBcd' else 'LargeInt';
     FB_FLOAT: Result := 'Single';
     FB_DOUBLE: Result := 'Float';
     FB_DATE: Result := 'Date';
     FB_TIME, FB_TIME_TZ: Result := 'Time';
     FB_TIMESTAMP: Result := 'DateTime';
     FB_TIMESTAMP_TZ: Result := 'TimeStampOffset';
-    FB_CHAR, FB_VARCHAR: Result := IfThen(VSub = SUBTYPE_TEXT, 'Bytes', 'WideString');
-    FB_BLOB: Result := IfThen(VSub = SUBTYPE_TEXT, 'Memo', 'Blob');
+    FB_CHAR, FB_VARCHAR: Result := if VSub = SUBTYPE_TEXT then 'Bytes' else 'WideString';
+    FB_BLOB: Result := if VSub = SUBTYPE_TEXT then 'Memo' else 'Blob';
     FB_BOOLEAN: Result := 'Boolean';
     FB_DEC16, FB_DEC34, FB_INT128: Result := 'FMTBcd';
   else
@@ -386,10 +377,10 @@ begin
     FPath := VFull;
     if not HasTable('DL_FIELDS_INFO') then
       raise EDLRepoDescribe.Create(VFull + ': not a drag-lint field repository (no DL_FIELDS_INFO)');
-    FSchema := SchemaOfFile;
-    if FSchema < DL_REPO_DESCRIBE_MIN_SCHEMA then
+    FSchemaVersion := SchemaOfFile;
+    if FSchemaVersion < DL_REPO_DESCRIBE_MIN_SCHEMA then
       raise EDLRepoDescribe.CreateFmt('%s: schema %d is older than %d; run `drag-lint repo migrate` first',
-        [VFull, FSchema, DL_REPO_DESCRIBE_MIN_SCHEMA]);
+        [VFull, FSchemaVersion, DL_REPO_DESCRIBE_MIN_SCHEMA]);
   except
     on E: EDLRepoDescribe do
     begin
@@ -408,7 +399,7 @@ procedure TDLRepoDescribe.Close;
 begin
   if FConn.Connected then
     FConn.Connected := False;
-  FSchema := 0;
+  FSchemaVersion := 0;
   FPath := '';
 end;
 
@@ -445,7 +436,7 @@ begin
       VNames.Delete(VNames.Count - 1);
     Result := '';
     for I := 0 to VNames.Count - 1 do
-      Result := Result + IfThen(I > 0, ', ', '') + VNames[I];
+      Result := Result + (if I > 0 then ', ' else '') + VNames[I];
   finally
     VQuery.Free;
     VNames.Free;
@@ -468,36 +459,42 @@ var
   begin
     if not HasTable('DL_GRID_COLUMNS') then
       Exit;
-    VAux.Open('SELECT * FROM DL_GRID_COLUMNS WHERE UPPER(TABLE_NAME) = UPPER(:t)', [pTable]);
-    while not VAux.Eof do
-    begin
-      VRow.Form := QStr(VAux, 'FORM_NAME');
-      VRow.View := QStr(VAux, 'VIEW_NAME');
-      VRow.Column := QStr(VAux, 'COLUMN_NAME');
-      VRow.Field := QStr(VAux, 'FIELD_NAME');
-      VRow.PropClass := QStr(VAux, 'PROPERTIES_CLASS_NAME');
-      VRow.Props := Lf(QStr(VAux, 'PROPERTIES'));
-      VRow.Caption := QStr(VAux, 'CAPTION');
-      VRow.Events := QStr(VAux, 'EVENT_NAMES');
-      VRow.ColIndex := QInt(VAux, 'COLUMN_INDEX', 0);
-      VRow.Width := QInt(VAux, 'WIDTH', 0);
-      VGrid.Add(VRow);
-      VAux.Next;
+    try
+      VAux.Open('SELECT * FROM DL_GRID_COLUMNS WHERE UPPER(TABLE_NAME) = UPPER(:t)', [pTable]);
+      while not VAux.Eof do
+      begin
+        VRow.Form := QStr(VAux, 'FORM_NAME');
+        VRow.View := QStr(VAux, 'VIEW_NAME');
+        VRow.Column := QStr(VAux, 'COLUMN_NAME');
+        VRow.Field := QStr(VAux, 'FIELD_NAME');
+        VRow.PropClass := QStr(VAux, 'PROPERTIES_CLASS_NAME');
+        VRow.Props := Lf(QStr(VAux, 'PROPERTIES'));
+        VRow.Caption := QStr(VAux, 'CAPTION');
+        VRow.Events := QStr(VAux, 'EVENT_NAMES');
+        VRow.ColIndex := QInt(VAux, 'COLUMN_INDEX', 0);
+        VRow.Width := QInt(VAux, 'WIDTH', 0);
+        VGrid.Add(VRow);
+        VAux.Next;
+      end;
+    finally
+      VAux.Close;
     end;
-    VAux.Close;
   end;
 
   procedure LoadPrecisions;
   begin
     if not HasTable('DL_DOMAINS') then
       Exit;
-    VAux.Open('SELECT * FROM DL_DOMAINS');
-    while not VAux.Eof do
-    begin
-      VPrecisions.AddOrSetValue(UpperCase(QStr(VAux, 'DOMAIN_NAME')), QInt(VAux, 'FIELD_PRECISION', 0));
-      VAux.Next;
+    try
+      VAux.Open('SELECT * FROM DL_DOMAINS');
+      while not VAux.Eof do
+      begin
+        VPrecisions.AddOrSetValue(UpperCase(QStr(VAux, 'DOMAIN_NAME')), QInt(VAux, 'FIELD_PRECISION', 0));
+        VAux.Next;
+      end;
+    finally
+      VAux.Close;
     end;
-    VAux.Close;
   end;
 
   function AnyOverlayRow: Boolean;
@@ -520,13 +517,13 @@ var
     if not VOverlay then
       Exit;
     for VRow in VGrid do
-      if SameText(VRow.Field, pField) and SameText(VRow.Form, pForm) and SameText(VRow.View, pView) then
-        if (not Result) or (VRow.ColIndex < pRow.ColIndex) or
-          ((VRow.ColIndex = pRow.ColIndex) and (CompareStr(VRow.Column, pRow.Column) < 0)) then
-        begin
-          pRow := VRow;
-          Result := True;
-        end;
+      if SameText(VRow.Field, pField) and SameText(VRow.Form, pForm) and SameText(VRow.View, pView) and
+        ((not Result) or (VRow.ColIndex < pRow.ColIndex) or
+        ((VRow.ColIndex = pRow.ColIndex) and (CompareStr(VRow.Column, pRow.Column) < 0))) then
+      begin
+        pRow := VRow;
+        Result := True;
+      end;
   end;
 
   // The first row of the field with a non-empty properties class, ordered by FORM|VIEW|COLUMN (ordinal).
@@ -568,10 +565,10 @@ var
     VField.Kind := KindName(VCode, VKnown);
     if not VKnown then
       VRemarks.Add(Format('unknown FIELD_KIND %d for %s.%s', [VCode, Result.Table, VField.Field]));
-    if Pos(',' + VField.Kind + ',', VKinds) = 0 then
+    if not VKinds.Contains(',' + VField.Kind + ',') then
       Exit;
     VField.Order := VFields.Count + 1;
-    VField.Offer := IfThen(VField.Kind = 'unbound', 'unchecked', 'checked');
+    VField.Offer := if VField.Kind = 'unbound' then 'unchecked' else 'checked';
     VField.DataType := MapDataType(pQuery);
     if VField.DataType = 'WideString' then
     begin
@@ -616,9 +613,9 @@ var
         AddAttr(VAttrs, 'WIDTH', IntToStr(VOv.Width), 'grid')
       else if VWidth > 0 then
         AddAttr(VAttrs, 'WIDTH', IntToStr(VWidth * PIXELS_PER_CHAR), 'field');
-      AddAttr(VAttrs, 'VISIBLE', IfThen(QBool(pQuery, 'VISIBLE', True), '1', '0'), 'field');
+      AddAttr(VAttrs, 'VISIBLE', (if QBool(pQuery, 'VISIBLE', True) then '1' else '0'), 'field');
       VAlign := QInt(pQuery, 'ALIGNMENT', -1);
-      if (VAlign >= 0) and (VAlign <= ALIGN_MAX) then
+      if InRange(VAlign, 0, ALIGN_MAX) then
         AddAttr(VAttrs, 'ALIGNMENT', IntToStr(VAlign), 'field');
       VName := QStr(pQuery, 'DISPLAY_FORMAT');
       if VName <> '' then
@@ -626,8 +623,8 @@ var
       VName := QStr(pQuery, 'EDIT_FORMAT');
       if VName <> '' then
         AddAttr(VAttrs, 'EDIT_FORMAT', VName, 'field');
-      AddAttr(VAttrs, 'READONLY', IfThen(MatchText(VField.Kind, ['calc', 'lookup', 'internal-calc', 'aggregate']),
-        '1', '0'), 'kind');
+      AddAttr(VAttrs, 'READONLY', (if MatchText(VField.Kind, ['calc', 'lookup', 'internal-calc', 'aggregate']) then
+        '1' else '0'), 'kind');
       if VHasPr then
       begin
         AddAttr(VAttrs, 'PROPERTIES_CLASS', VPr.PropClass, 'grid');
@@ -643,7 +640,7 @@ var
       if VField.Kind = 'unbound' then
       begin
         VName := QStr(pQuery, 'UNBOUND_KIND');
-        AddAttr(VAttrs, 'UNBOUND_KIND', IfThen(VName = '', 'graphic', VName), 'field');
+        AddAttr(VAttrs, 'UNBOUND_KIND', (if VName = '' then 'graphic' else VName), 'field');
       end;
       // EVENTS: bodies of the field in fixed order, then the overlay's EVENT_NAMES not already listed.
       VEvList := TStringList.Create;
@@ -667,9 +664,9 @@ var
         begin
           VEvents := '';
           for VName in VEvList do
-            VEvents := VEvents + IfThen(VEvents <> '', ',', '') + VName;
-          AddAttr(VAttrs, 'EVENTS', VEvents, IfThen(VFromField and VFromGrid, 'field+grid',
-            IfThen(VFromGrid, 'grid', 'field')));
+            VEvents := VEvents + (if VEvents <> '' then ',' else '') + VName;
+          AddAttr(VAttrs, 'EVENTS', VEvents, (if VFromField and VFromGrid then 'field+grid'
+            else if VFromGrid then 'grid' else 'field'));
         end;
       finally
         VEvList.Free;
@@ -687,9 +684,9 @@ begin
     raise EDLRepoDescribe.Create('repository is not open');
   if (pForm = '') <> (pView = '') then
     raise EDLRepoDescribe.Create(FPath + ': form and view must be given together');
-  VKinds := LowerCase(Trim(IfThen(pKinds = '', DL_REPO_DEFAULT_KINDS, pKinds)));
+  VKinds := LowerCase(Trim((if pKinds = '' then DL_REPO_DEFAULT_KINDS else pKinds)));
   for VWord in VKinds.Split([',']) do
-    if Pos(',' + Trim(VWord) + ',', KIND_WORDS) = 0 then
+    if not KIND_WORDS.Contains(',' + Trim(VWord) + ',') then
       raise EDLRepoDescribe.CreateFmt('%s: unknown kind ''%s''', [FPath, VWord]);
   VKinds := ',' + StringReplace(VKinds, ' ', '', [rfReplaceAll]) + ',';
   VOverlay := pForm <> '';
@@ -704,7 +701,7 @@ begin
     VQuery.Connection := FConn;
     VAux.Connection := FConn;
     Result.Repo := FPath;
-    Result.Schema := FSchema;
+    Result.Schema := FSchemaVersion;
     Result.Form := pForm;
     Result.View := pView;
     VQuery.Open('SELECT * FROM DL_FIELDS_INFO WHERE UPPER(TABLE_NAME) = UPPER(:t) ORDER BY FIELD_NAME', [pTable]);
@@ -715,9 +712,9 @@ begin
         [FPath, pTable, NearestTables(pTable)]);
     end;
     Result.Table := QStr(VQuery, 'TABLE_NAME');
-    if FSchema > DL_REPO_DESCRIBE_MAX_SCHEMA then
+    if FSchemaVersion > DL_REPO_DESCRIBE_MAX_SCHEMA then
       VRemarks.Add(Format('schema %d is newer than this reader (%d): known columns only',
-        [FSchema, DL_REPO_DESCRIBE_MAX_SCHEMA]));
+        [FSchemaVersion, DL_REPO_DESCRIBE_MAX_SCHEMA]));
     LoadGrid;
     LoadPrecisions;
     if VOverlay and (not AnyOverlayRow) then
@@ -736,35 +733,37 @@ begin
     VRemarks.Free;
     VFields.Free;
     VGrid.Free;
+    VAux.Close;
+    VQuery.Close;
     VAux.Free;
     VQuery.Free;
   end;
 end;
 
-function FieldTypeOf(const pName: string): TFieldType;
-begin
-  case IndexText(pName, ['Integer', 'SmallInt', 'LargeInt', 'WideString', 'Bytes', 'Memo', 'Blob', 'Boolean', 'Date',
-    'Time', 'DateTime', 'TimeStampOffset', 'Single', 'Float', 'FMTBcd']) of
-    0: Result := ftInteger;
-    1: Result := ftSmallint;
-    2: Result := ftLargeint;
-    3: Result := ftWideString;
-    4: Result := ftVarBytes;
-    5: Result := ftMemo;
-    6: Result := ftBlob;
-    7: Result := ftBoolean;
-    8: Result := ftDate;
-    9: Result := ftTime;
-    10: Result := ftDateTime;
-    11: Result := ftTimeStampOffset;
-    12: Result := ftSingle;
-    13: Result := ftFloat;
-    14: Result := ftFMTBcd;
-  else
-    Result := ftUnknown;
+type
+  TTypeMap = record
+    Name: string;
+    DataType: TFieldType;
   end;
-end;
 
+const
+  TYPE_MAP: array[0..14] of TTypeMap = (
+    (Name: 'Integer'; DataType: ftInteger), (Name: 'SmallInt'; DataType: ftSmallint),
+    (Name: 'LargeInt'; DataType: ftLargeint), (Name: 'WideString'; DataType: ftWideString),
+    (Name: 'Bytes'; DataType: ftVarBytes), (Name: 'Memo'; DataType: ftMemo), (Name: 'Blob'; DataType: ftBlob),
+    (Name: 'Boolean'; DataType: ftBoolean), (Name: 'Date'; DataType: ftDate), (Name: 'Time'; DataType: ftTime),
+    (Name: 'DateTime'; DataType: ftDateTime), (Name: 'TimeStampOffset'; DataType: ftTimeStampOffset),
+    (Name: 'Single'; DataType: ftSingle), (Name: 'Float'; DataType: ftFloat), (Name: 'FMTBcd'; DataType: ftFMTBcd));
+
+function FieldTypeOf(const pName: string): TFieldType;
+var
+  VMap: TTypeMap;
+begin
+  Result := ftUnknown;
+  for VMap in TYPE_MAP do
+    if VMap.Name = pName then
+      Exit(VMap.DataType);
+end;
 function TDLRepoDescribe.FieldsAsDataSet(const pDesc: TDLRepoTableDesc; pOwner: TComponent): TFDMemTable;
 var
   VDesc: TDLRepoFieldDesc;
@@ -805,43 +804,47 @@ begin
   end;
 end;
 
-class function TDLRepoDescribe.LocateRepo(const pProjectFile: string): string;
+/// The "fieldRepository" of a project config; '' when the file is absent, unreadable or states none.
+function ConfigRepository(const pConfig, pDir: string): string;
 var
-  VDir, VConfig, VText, VCandidate: string;
-  VRoot: TJSONValue;
-  VNode: TJSONValue;
+  VRoot, VNode: TJSONValue;
 begin
   Result := '';
-  if pProjectFile = '' then
+  if not TFile.Exists(pConfig) then
     Exit;
-  VDir := ExtractFilePath(ExpandFileName(pProjectFile));
-  VConfig := TPath.Combine(VDir, '_D-RAG\drag-lint-project.json');
-  if TFile.Exists(VConfig) then
   try
-    VRoot := TJSONObject.ParseJSONValue(TFile.ReadAllText(VConfig));
+    VRoot := TJSONObject.ParseJSONValue(TFile.ReadAllText(pConfig));
     try
       if VRoot is TJSONObject then
       begin
         VNode := TJSONObject(VRoot).GetValue(CFG_KEY);
-        if VNode is TJSONString then
-        begin
-          VText := TJSONString(VNode).Value;
-          if VText <> '' then
-            Exit(TPath.GetFullPath(TPath.Combine(VDir, VText)));
-        end;
+        if (VNode is TJSONString) and (TJSONString(VNode).Value <> '') then
+          Result := TPath.GetFullPath(TPath.Combine(pDir, TJSONString(VNode).Value));
       end;
     finally
       VRoot.Free;
     end;
   except
     on Exception do
-      VText := '';  // an unreadable config is treated as absent, as the engine does
+      Result := '';  // an unreadable or malformed config is treated as absent, as the engine does (Locate.pas)
   end;
+end;
+
+class function TDLRepoDescribe.LocateRepo(const pProjectFile: string): string;
+var
+  VDir, VCandidate: string;
+begin
+  Result := '';
+  if pProjectFile = '' then
+    Exit;
+  VDir := ExtractFilePath(ExpandFileName(pProjectFile));
+  Result := ConfigRepository(TPath.Combine(VDir, '_D-RAG\drag-lint-project.json'), VDir);
+  if Result <> '' then
+    Exit;
   VCandidate := TPath.Combine(VDir, '_DL-REPO\' + TPath.GetFileNameWithoutExtension(pProjectFile) + '.dlrepo');
   if TFile.Exists(VCandidate) then
     Result := VCandidate;
 end;
-
 function DLRepoDescribe(const pRepo, pTable, pForm, pView: string): TDLRepoTableDesc;
 var
   VReader: TDLRepoDescribe;
