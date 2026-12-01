@@ -13,7 +13,8 @@ if ($PSVersionTable.PSVersion.Major -lt 7) { Write-Host 'needs pwsh 7' -Foregrou
 $repo = (Resolve-Path "$PSScriptRoot\..\..").Path
 . (Join-Path $repo 'tests\fixtures\v163\_lib\V163Lib.ps1')
 $Exe = V163-Engine $repo $Exe
-if (-not (Test-Path $Exe)) { Write-Host "no engine at $Exe" -ForegroundColor Red; exit 2 }$work = V163-NewWork 'x63'
+if (-not (Test-Path $Exe)) { Write-Host "no engine at $Exe" -ForegroundColor Red; exit 2 }
+$work = V163-NewWork 'x63'
 try {
   $i = V163-Index $Exe (Join-Path $repo 'tests\fixtures\v163\x63-sql-text') $work 'x63'
   $r = V163-Sql $Exe $i.Db "SELECT w.line AS ln, w.target_text AS tt, w.name_text AS nm, w.value AS v, w.complete AS c FROM member_string_writes w JOIN files f ON f.id = w.file_id WHERE f.path LIKE '%uSqlText.pas' ORDER BY w.line"

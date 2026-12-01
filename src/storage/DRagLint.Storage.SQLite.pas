@@ -16631,7 +16631,7 @@ begin
       else '';
     Q.SQL.Text:=
       if HasMemberAccesses then
-        'SELECT refs.*, ma.mode AS access_mode, ce.confidence AS edge_conf' + HostCols + ' FROM refs ' +
+        'SELECT refs.*, ma.mode AS ma_mode, ce.confidence AS edge_conf' + HostCols + ' FROM refs ' +
         'LEFT JOIN member_accesses ma ON ma.ref_id = refs.id ' +
         'LEFT JOIN call_edges ce ON ce.ref_id = refs.id ' +
         'WHERE (refs.name_text = :name COLLATE NOCASE' + ATTR_BOUND_TO_NAME + ') ORDER BY refs.file_id, refs.start_line'
@@ -16667,9 +16667,17 @@ begin
       if (RcvF <> nil) and not RcvF.IsNull then R.ReceiverText:= RcvF.AsString
       else R.ReceiverText:= '';
       R.ContextText:= ''; // v0.17: initialize context (unless set by FindCallersByNameWithContext)
-      var ModeF: TField:= Q.FindField('access_mode');
-      if (ModeF <> nil) and not ModeF.IsNull then R.AccessMode:= ModeF.AsString
-      else R.AccessMode:= '';
+      { 1.63 EXT163-FACTS.1b: two sources of the mode. refs.access_mode (X6-1, the parser, every
+        member access incl. a LIBRARY member) wins when it DECIDED the mode; NULL (a pre-1.63 DB, or
+        not a member access), '?' and 'addr' fall back to member_accesses.mode (ma_mode), which is
+        all a 1.61 DB has -- so a pre-1.63 DB buckets exactly as 1.61. Before this the join was
+        aliased access_mode too and FindField silently took whichever column came first. }
+      var ModeF  : TField:= Q.FindField('access_mode');
+      var MaModeF: TField:= Q.FindField('ma_mode');
+      R.AccessMode:= '';
+      if (ModeF <> nil) and not ModeF.IsNull then R.AccessMode:= ModeF.AsString;
+      if (R.AccessMode = '') or (R.AccessMode = REF_ACCESS_UNKNOWN) or (R.AccessMode = REF_ACCESS_ADDR) then
+        R.AccessMode:= if (MaModeF <> nil) and not MaModeF.IsNull then MaModeF.AsString else '';
       { XERJ item 3: resolution, DERIVED from columns the index already holds -- no
         resolver write. call_edges.ref_id is its PRIMARY KEY, so the LEFT JOIN cannot
         add or drop a row. }
@@ -23239,7 +23247,9 @@ begin
           parenthesised call still produces exactly one edge. }
     Q.SQL.Text:=
       'SELECT id, symbol_id, file_id, kind, name_text, start_line, start_col, ' +
-      '  end_line, end_col, enclosing_symbol_id, receiver_text FROM refs WHERE ' +
+      '  end_line, end_col, enclosing_symbol_id, receiver_text' +
+      { 1.63 X7-1: the parser's access mode, so ResolveOne derives member_accesses.mode for Inc / var args }
+      (if HasV163Tables then ', access_mode' else '') + ' FROM refs WHERE ' +
       '(' + CallSiteRefKindSql('refs') + ' OR refs.kind IN (''member-access'', ''' + REF_KIND_PROP_SPEC + ''', ''' + REF_KIND_REC_FIELD + ''', ''' + REF_KIND_INDEX_ACCESS + ''', ''' + REF_KIND_EXPORT + '''))';
     { The scoped pass narrows the SAME universe rather than defining its own:
       widen the kind test above and the scoped path follows automatically. }
@@ -23376,6 +23386,7 @@ begin
       BeatRefs:= 0;
       PfMark:= Resolver.ProfBegin(cpsStreamMain); { 151 PF: DRAGLINT_PROFILE_CALLS sections }
       BeatStreamOpen(FConn, Q, 'resolve calls');
+      var AccModeF: TField:= Q.FindField('access_mode'); { 1.63 X7-1: nil on a DB without the column }
       while not Q.Eof do
       begin
         Ref:= Default(TReference);
@@ -23394,6 +23405,7 @@ begin
           ResolveOne prefers it over re-reading the source line. NULL -> ''. }
         if not Q.FieldByName('receiver_text').IsNull then
           Ref.ReceiverText:= Q.FieldByName('receiver_text').AsString;
+        if (AccModeF <> nil) and not AccModeF.IsNull then Ref.AccessMode:= AccModeF.AsString; { 1.63 X7-1 }
 
         Inc(BeatRefs);
         if BeatRefs mod RESOLVE_BEAT_EVERY = 0 then BeatProgress(BeatRefs); { 1.40 heartbeat: the 37-minute pass is not silent }

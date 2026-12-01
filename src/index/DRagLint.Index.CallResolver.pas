@@ -2459,7 +2459,10 @@ type
     /// </remarks>
     function NearestClassMember(AClassId: Int64; const AName: string): TSymbol;
     /// <summary>E3: 'write' when the source after the member name (past any
-    /// `[...]` indexer) is `:=`, else 'read'. '' when the line is unavailable.</summary>
+    /// `[...]` indexer) is `:=`, else 'read'. '' when the line is unavailable.
+    /// 1.63 X7-1: a parser access mode of 'readwrite' (Inc / Dec first argument) or 'var' (a var /
+    /// out argument) answers 'write' first -- the line scan read those as 'read'. The vocabulary of
+    /// member_accesses.mode stays 'read' / 'write'.</summary>
     /// <param name="ARef"><!-- drag-lint:auto type -->const TReference</param>
     /// <returns><!-- drag-lint:auto -->string -- Observed: ''; 'read'; 'write'.</returns>
     /// <remarks>
@@ -10211,6 +10214,7 @@ var
   P    : Integer;
   Depth: Integer;
 begin
+  if (ARef.AccessMode = REF_ACCESS_READWRITE) or (ARef.AccessMode = REF_ACCESS_VAR) then Exit('write'); { 1.63 X7-1 }
   Result:= '';
   Lines:= LinesOf(ARef.FileId);
   if (Lines = nil) or (ARef.EndLine < 1) or (ARef.EndLine > Lines.Count) then Exit;

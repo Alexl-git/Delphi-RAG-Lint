@@ -15,7 +15,8 @@ if ($PSVersionTable.PSVersion.Major -lt 7) { Write-Host 'needs pwsh 7' -Foregrou
 $repo = (Resolve-Path "$PSScriptRoot\..\..").Path
 . (Join-Path $repo 'tests\fixtures\v163\_lib\V163Lib.ps1')
 $Exe = V163-Engine $repo $Exe
-if (-not (Test-Path $Exe)) { Write-Host "no engine at $Exe" -ForegroundColor Red; exit 2 }$work = V163-NewWork 'x61'
+if (-not (Test-Path $Exe)) { Write-Host "no engine at $Exe" -ForegroundColor Red; exit 2 }
+$work = V163-NewWork 'x61'
 try {
   $i = V163-Index $Exe (Join-Path $repo 'tests\fixtures\v163\x61-member-mode') $work 'x61'
   $pin = V163-Sql $Exe $i.Db "SELECT kind AS k FROM refs WHERE start_line = 32 AND name_text = 'Filtered'"
