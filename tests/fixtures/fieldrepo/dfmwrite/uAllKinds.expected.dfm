@@ -128,7 +128,6 @@ object frmAllKinds: TfrmAllKinds
       FieldName = 'TOOLID'
     end
     object memOrdersTOTAL: TFloatField
-      DisplayLabel = 'Total'
       DisplayWidth = 12
       FieldKind = fkCalculated
       FieldName = 'TOTAL'
@@ -139,7 +138,6 @@ object frmAllKinds: TfrmAllKinds
       FieldName = 'WHENAT'
     end
     object memOrdersTOOL: TStringField
-      DisplayLabel = 'Tool'
       FieldKind = fkLookup
       FieldName = 'TOOL'
       LookupDataSet = memTools
