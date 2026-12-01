@@ -4749,7 +4749,7 @@ begin
   end;
 end;
 
-class function TProjectLintRules.Run(const AStore: ISymbolStore; const ARuleId: string;  // dl:ok too-many-parameters@0c17, too-many-locals@3fec, method-too-long@d42c, cyclomatic-complexity@4517, cognitive-complexity@4477 -- REVIEWED 2026-11-21 SLZ-S05: 661 lines (v156 FP-PR re-stamp: 677 lines, 54 locals); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+class function TProjectLintRules.Run(const AStore: ISymbolStore; const ARuleId: string;  // dl:ok too-many-parameters@2ff3, too-many-locals@3fec, method-too-long@78a3, cyclomatic-complexity@dae5, cognitive-complexity@7335 -- REVIEWED 2026-11-21 SLZ-S05: 661 lines (v156 FP-PR re-stamp: 677 lines, 54 locals; REVFIX-162A re-stamp: 9 params (AIdeRequiredUnits), 709 lines); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
   const ASiblingStore: TSiblingStoreResolver; const ALibraryStore: ISymbolStore;
   const AOptInRules: TArray<string>; const AOnlyFileId: Int64;
   const AWholeGraph: TFunc<string, TArray<TLintFinding>>; const ASiblingNames: TSiblingProjectLister;
