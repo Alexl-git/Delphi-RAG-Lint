@@ -76,6 +76,9 @@ type
     /// With ASiblingStore, unused-public-symbol and unused-global judge a unit by EVERY project
     /// whose index lists it (plus its dl:shared header): reported only when none uses the symbol,
     /// and not reported when a listing project's index is missing or stale. nil = header only.</param>
+    /// <param name="AIdeRequiredUnits">REVFIX-162A S2: the "ide_required_units" prefixes of the config
+    /// this run belongs to (TLintConfig.EffectiveIdeRequiredUnits); nil = the built-in cx, dx. Passed per
+    /// run, never shared between runs, so two projects linted in one process do not leak lists.</param>
     /// <returns>Findings (file paths + lines); empty if none. With AOnlyFileId &gt; 0 the
     /// per-file rules contribute findings for that file only.</returns>
     /// <remarks>
@@ -98,7 +101,8 @@ type
                        const AOptInRules: TArray<string> = nil;
                        const AOnlyFileId: Int64 = 0;
                        const AWholeGraph: TFunc<string, TArray<TLintFinding>> = nil;
-                       const ASiblingNames: TSiblingProjectLister = nil): TArray<TLintFinding>;
+                       const ASiblingNames: TSiblingProjectLister = nil;
+                       const AIdeRequiredUnits: TArray<string> = nil): TArray<TLintFinding>;
     /// <summary>Computes ONE of the six whole-graph rules over AStore, exactly as Run does.</summary>
     /// <param name="ARuleId">circular-uses, duplicate-global-decl, enum-helper-separate-units,
     /// repeated-type-switch, enum-ordinal-persisted or dfm-event-handler-missing; any other id
@@ -236,7 +240,6 @@ implementation
 
 uses
   System.Math,
-  DRagLint.Lint.Config, { ActiveIdeRequiredUnits (v162 FP-WITH2.1b) }
   DRagLint.Lint.ReviewMarker,
   TreeSitter,
   DRagLint.Index.Glob,
@@ -355,17 +358,21 @@ end;
 /// <summary>v161 FP-SCOPE (FP-NOISE request 4, `ide_required_units`): True when AUnitName is a DevExpress unit
 /// (cx* / dx*) -- a unit the IDE re-adds to the uses clause of a form that carries a DevExpress component.</summary>
 /// <param name="AUnitName">The uses-clause unit name, any case.</param>
-/// <returns>True when the lower-cased name starts with one of the "ide_required_units" prefixes (default cx, dx).</returns>
+/// <param name="APrefixes">The run's "ide_required_units" prefixes (REVFIX-162A S2: per config, passed in);
+/// empty = the built-in cx, dx.</param>
+/// <returns>True when the lower-cased name starts with one of the prefixes.</returns>
 /// <remarks>Only a candidate: the caller applies it to a unit whose sibling .dfm instantiates a Tcx / Tdx component,
 /// so a cx / dx import of a unit with no such component is still reported. The prefix list is the
 /// "ide_required_units" config key (v162 FP-WITH2.1b; default cx, dx) -- the units a DFM needs are not nameable per
 /// component without the DevExpress catalogue.</remarks>
-function IsIdeRequiredUnit(const AUnitName: string): Boolean;
+function IsIdeRequiredUnit(const AUnitName: string; const APrefixes: TArray<string>): Boolean;
 begin
   var Low: string:= LowerCase(AUnitName);
   Result:= False;
-  for var Prefix: string in ActiveIdeRequiredUnits do
-    if Low.StartsWith(Prefix) then Exit(True);
+  var Prefixes: TArray<string>:= APrefixes;
+  if Length(Prefixes) = 0 then Prefixes:= ['cx', 'dx'];
+  for var Prefix: string in Prefixes do
+    if Low.StartsWith(LowerCase(Prefix)) then Exit(True);
 end;
 /// <summary>v156 FP-INJ: True when an attribute name is a dependency-injection attribute (Spring4D Inject / InjectAttribute), bare or unit-qualified.</summary>
 /// <param name="AName">Attribute name as indexed, possibly dotted (Spring.Container.Common.Inject).</param>
@@ -4742,10 +4749,11 @@ begin
   end;
 end;
 
-class function TProjectLintRules.Run(const AStore: ISymbolStore; const ARuleId: string;  // dl:ok too-many-parameters@0c17, too-many-locals@3fec, method-too-long@d42c, cyclomatic-complexity@4517, cognitive-complexity@4477 -- REVIEWED 2026-11-21 SLZ-S05: 661 lines (v156 FP-PR re-stamp: 677 lines, 54 locals); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+class function TProjectLintRules.Run(const AStore: ISymbolStore; const ARuleId: string;  // dl:ok too-many-parameters@2ff3, too-many-locals@3fec, method-too-long@78a3, cyclomatic-complexity@dae5, cognitive-complexity@7335 -- REVIEWED 2026-11-21 SLZ-S05: 661 lines (v156 FP-PR re-stamp: 677 lines, 54 locals; REVFIX-162A re-stamp: 9 params (AIdeRequiredUnits), 709 lines); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
   const ASiblingStore: TSiblingStoreResolver; const ALibraryStore: ISymbolStore;
   const AOptInRules: TArray<string>; const AOnlyFileId: Int64;
-  const AWholeGraph: TFunc<string, TArray<TLintFinding>>; const ASiblingNames: TSiblingProjectLister): TArray<TLintFinding>;
+  const AWholeGraph: TFunc<string, TArray<TLintFinding>>; const ASiblingNames: TSiblingProjectLister;
+  const AIdeRequiredUnits: TArray<string>): TArray<TLintFinding>;
 var
   Shared        : TSharedScope                ; { SHARED-UNIT-SCOPE: lazy, opens nothing until a shared candidate }
   Findings      : TList<TLintFinding>         ;
@@ -5819,7 +5827,7 @@ begin
                 unit whose facts prove its registration lands nowhere live is still checked below. }
               var DepTargets: string;
               if IsSideEffectUnit(U.UnitName) and (InitDepVerdict(U.UnitName, DepTargets) <> CInitDepDead) then Continue;
-              if DfmHasDx and IsIdeRequiredUnit(U.UnitName) then Continue; { v161 FP-SCOPE: IDE-required DevExpress unit of a DFM unit }
+              if DfmHasDx and IsIdeRequiredUnit(U.UnitName, AIdeRequiredUnits) then Continue; { v161 FP-SCOPE: IDE-required DevExpress unit of a DFM unit }
               { Skip known built-ins never in the index. }
               if SameText(U.UnitName, 'System') or SameText(U.UnitName, 'SysInit') then Continue;
               { WHAT THE UNIT EXPORTS is the only thing an import can keep alive.

@@ -26,6 +26,7 @@ uses
   System.StrUtils,
   System.Classes,
   System.IOUtils,
+  System.DateUtils,
   System.RegularExpressions,
   System.Hash,
   System.Generics.Collections,
@@ -1096,15 +1097,22 @@ begin
   end;
 end;
 { v162 ORMGEN5.2 D4: a unit carrying the generator's DB-RAD region marker is exempt from the six size / complexity
-  rules; every other rule still runs; the same finding in a unit without the marker is kept (positive control). }
+  rules; every other rule still runs; the same finding in a unit without the marker is kept (positive control).
+  REVFIX-162A S4: the METHOD-level rules (cyclomatic, cognitive, method-too-long, duplicate-code) are dropped only on
+  a line INSIDE a DB-RAD region -- a hand method outside the regions of a marked unit is still reported; god-class
+  and unit-too-large stay per unit. The marker cache is keyed on the file age: an edited file is re-read. }
 procedure TestGeneratedCodeExemption;
 const
+  { line 5 opens the region, 6 is generated, 7 closes it; 10-13 is a HAND method of the same (marked) unit }
+  MIXED_TEXT = 'unit uM;'#13#10'interface'#13#10'type'#13#10'  T = class'#13#10'{$REGION ''DB-RAD 1 hash=b591ea87b969450a''}'#13#10 +
+    '    fA: string;'#13#10'{$ENDREGION ''DB-RAD 1''}'#13#10'  end;'#13#10'implementation'#13#10'procedure Hand;'#13#10 +
+    'begin'#13#10'  Writeln(1);'#13#10'end;'#13#10'end.'#13#10;
   GEN_TEXT = 'unit uX;'#13#10'interface'#13#10'type'#13#10'  T = class'#13#10'{$REGION ''DB-RAD 1 hash=b591ea87b969450a''}'#13#10 +
     '    fA: string;'#13#10'{$ENDREGION ''DB-RAD 1''}'#13#10'  end;'#13#10'implementation'#13#10'end.'#13#10;
   HAND_TEXT = 'unit uY;'#13#10'interface'#13#10'type'#13#10'  T = class'#13#10'    fA: string;'#13#10'  end;'#13#10'implementation'#13#10'end.'#13#10;
   END_ONLY = 'unit uZ;'#13#10'interface'#13#10'{$ENDREGION ''DB-RAD 1''}'#13#10'implementation'#13#10'end.'#13#10;
 var
-  LGen, LHand, LRule: string;
+  LGen, LHand, LRule, LMixed: string;
 begin
   LGen := TPath.Combine(GDir, 'gen_marked.PAS');
   LHand := TPath.Combine(GDir, 'hand_plain.PAS');
@@ -1114,13 +1122,26 @@ begin
   Check('GC2 control: no region -> no marker; an END line alone is no marker', not HasGeneratorMarker(HAND_TEXT) and not HasGeneratorMarker(END_ONLY));
   for LRule in ['cyclomatic-complexity', 'cognitive-complexity', 'god-class', 'duplicate-code', 'unit-too-large', 'method-too-long'] do
   begin
-    Check('GC3 ' + LRule + ' is dropped for a marked unit', DropForGeneratedCode(LRule, LGen));
-    Check('GC4 control: ' + LRule + ' is kept for an unmarked unit', not DropForGeneratedCode(LRule, LHand));
+    Check('GC3 ' + LRule + ' is dropped inside the region of a marked unit', DropForGeneratedCode(LRule, LGen, 6));
+    Check('GC4 control: ' + LRule + ' is kept for an unmarked unit', not DropForGeneratedCode(LRule, LHand, 5));
   end;
   Check('GC5 every other rule still runs on a marked unit',
-    not DropForGeneratedCode('unused-unit-in-uses', LGen) and not DropForGeneratedCode('syntax-error', LGen) and
-    not DropForGeneratedCode('magic-literal', LGen));
-  Check('GC6 a missing file is not marked', not DropForGeneratedCode('god-class', TPath.Combine(GDir, 'nope.PAS')));
+    not DropForGeneratedCode('unused-unit-in-uses', LGen, 6) and not DropForGeneratedCode('syntax-error', LGen, 6) and
+    not DropForGeneratedCode('magic-literal', LGen, 6));
+  Check('GC6 a missing file is not marked', not DropForGeneratedCode('god-class', TPath.Combine(GDir, 'nope.PAS'), 1));
+  LMixed := TPath.Combine(GDir, 'gen_mixed.PAS');
+  TFile.WriteAllText(LMixed, MIXED_TEXT, TEncoding.ASCII);
+  for LRule in ['cyclomatic-complexity', 'cognitive-complexity', 'duplicate-code', 'method-too-long'] do
+  begin
+    Check('GC7 ' + LRule + ' on a hand method OUTSIDE the regions of a marked unit is kept', not DropForGeneratedCode(LRule, LMixed, 10));
+    Check('GC8 ' + LRule + ' inside the region of the same unit is dropped', DropForGeneratedCode(LRule, LMixed, 6));
+  end;
+  Check('GC9 god-class / unit-too-large stay per unit: dropped on a hand line of a marked unit',
+    DropForGeneratedCode('god-class', LMixed, 10) and DropForGeneratedCode('unit-too-large', LMixed, 1));
+  { the cache must notice an edit: drop the marker, move the file age on }
+  TFile.WriteAllText(LMixed, HAND_TEXT, TEncoding.ASCII);
+  TFile.SetLastWriteTime(LMixed, IncSecond(Now, 5));
+  Check('GC10 an edited file is re-read: marker removed -> god-class kept', not DropForGeneratedCode('god-class', LMixed, 1));
 end;
 procedure TestVerb(const pRepoFile: string);
 var

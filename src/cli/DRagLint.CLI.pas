@@ -1764,8 +1764,7 @@ begin
     { repo alter-table (1.54): DRagLint.CLI.RepoAlter reads these from ParamStr }
     else if (A = '--order') and (i < ParamCount) then Inc(i)
     else if (A = '--hook') and (i < ParamCount) then Inc(i)
-    { v162 LOOKUP-RES: repo lookup-source reads these from ParamStr (DRagLint.CLI.RepoLookup) }
-    else if (A = '--form') and (i < ParamCount) then Inc(i)
+    { v162 LOOKUP-RES: repo lookup-source reads these from ParamStr (DRagLint.CLI.RepoLookup); --form is the FR3-CLI arm above }
     else if A = '--tables' then { repo lookup-source: flag }
     else if (A = '--field') and (i < ParamCount) then Inc(i)
     { v156 GCP-C: repo copy-grid reads these values from ParamStr (DRagLint.CLI.RepoGridCopy); --dfm, --unit, --from, --to, --select, --apply, --dry-run, --list are parsed above }
@@ -13530,7 +13529,7 @@ begin
   Survivors:= nil;
   for F in AFindings do
   begin
-    if DRagLint.Lint.GeneratedCode.DropForGeneratedCode(F.RuleId, F.FilePath) then Continue;  { v162 ORMGEN5.2 D4: generated code is exempt from the size / complexity rules only }
+    if DRagLint.Lint.GeneratedCode.DropForGeneratedCode(F.RuleId, F.FilePath, F.StartLine) then Continue;  { v162 ORMGEN5.2 D4: generated code is exempt from the size / complexity rules only }
     if (AArgs.RuleList <> '') and not MatchText(F.RuleId, AArgs.RuleList.Split([','])) then Continue;
     if (AArgs.Rule <> '') and not SameText(F.RuleId, AArgs.Rule)
        and not (StartsText('review-marker-', F.RuleId) and ContainsText(F.Message, '"' + AArgs.Rule + '"')) then Continue;
@@ -16710,7 +16709,8 @@ begin
                                  RuleKeptByRun(AArgs, Cfg, Marked));
             for F in DRagLint.Lint.ProjectRules.TProjectLintRules.Run(
                        FlowStore, NarrowRule, MakeSiblingStoreResolver(AArgs, SibKeep, SibOwned), FlowLibStore,
-                       FileOptIn, {AOnlyFileId=}FlowFid, WholeGraph, MakeSiblingProjectLister(AArgs)) do
+                       FileOptIn, {AOnlyFileId=}FlowFid, WholeGraph, MakeSiblingProjectLister(AArgs),
+                       LoadLintConfig(AArgs).EffectiveIdeRequiredUnits) do
               if SameText(F.FilePath, MyPath) and ((NarrowRule = '') or (NarrowRule = F.RuleId)) then
                 Findings:= Findings + [F];
             { E18 T15b: circular-uses for EVERY unit of a cycle, on the uses line, with the
@@ -22025,7 +22025,7 @@ begin
     if LintRuleWants(Nr, LINT_GATE_PROJECT_RULES) then
       Findings:= Findings + DRagLint.Lint.ProjectRules.TProjectLintRules.Run(
         Store, LintSubRule(Nr, LINT_GATE_PROJECT_RULES), MakeSiblingStoreResolver(AArgs, SibKeep, SibOwned), LibStore, OptIn, 0, nil,
-        MakeSiblingProjectLister(AArgs));
+        MakeSiblingProjectLister(AArgs), Cfg.EffectiveIdeRequiredUnits);
     { E18 T16: a circular-uses message ends in a `cycles --fix` pointer; --project names the real
       project in it instead of the placeholder (the stem stays the finding's anchor unit). }
     if AArgs.ProjectPath <> '' then
@@ -22662,7 +22662,7 @@ begin
                                    [ProjLibWhy]));
     Findings:= DRagLint.Lint.ProjectRules.TProjectLintRules.Run(
       Store, AArgs.Rule, MakeSiblingStoreResolver(AArgs, SibKeep2, SibOwned2),
-      ProjLibStore, OptIn2, 0, nil, MakeSiblingProjectLister(AArgs));
+      ProjLibStore, OptIn2, 0, nil, MakeSiblingProjectLister(AArgs), LoadLintConfig(AArgs).EffectiveIdeRequiredUnits);
   finally
     SibKeep2 .Free;
     SibOwned2.Free;

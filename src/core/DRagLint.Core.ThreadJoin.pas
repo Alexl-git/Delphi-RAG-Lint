@@ -16,8 +16,14 @@ unit DRagLint.Core.ThreadJoin;
   THE FIX. On a join timeout the module that holds the thread's class AND the
   module that holds this unit are pinned (GetModuleHandleEx with
   GET_MODULE_HANDLE_EX_FLAG_PIN): FreeLibrary then leaves the image mapped
-  until the process ends, so the thread finishes in code that still exists. A
-  leaked thread and a leaked image at exit -- never an AV, never a hang.
+  until the process ends, so the thread finishes in code that still exists.
+
+  WHAT A PIN DOES NOT COVER (REVFIX-162A S1). The pin keeps the CODE mapped,
+  not the OBJECTS: a caller that frees an object the abandoned thread still
+  reads (its owner, a lock, a queue) has a use-after-free inside pinned code.
+  On False the caller must keep every object the thread touches alive -- leak
+  them (GhostText's FreeInstance, JobQueue, LspWriteQueue do). Only then is it
+  a leaked thread, objects and image at exit, and no AV.
 
   Core, not plugin: DRagLint.Core.GhostText needs it and is core code. No log
   of its own; the host routes GThreadJoinTrace into its log. }
@@ -44,7 +50,11 @@ type
 /// <returns>True when the thread finished inside the budget.</returns>
 /// <remarks>Thread-safe. Call it from the thread that owns AThread (normally
 /// the main thread during teardown). A thread created with FreeOnTerminate
-/// must not be passed: its object may be gone before the wait starts.</remarks>
+/// must not be passed: its object may be gone before the wait starts.
+/// STARTED threads only: a thread created suspended and never started waits
+/// the whole budget and is then pinned and counted as abandoned.
+/// On False only the code is safe: the caller must also keep alive (leak)
+/// every object the abandoned thread still reads or locks.</remarks>
 function JoinOrPin(AThread: TThread; ATimeoutMs: Cardinal; const AWho: string): Boolean;
 
 /// <summary>Pins the module that contains AAddress so FreeLibrary never
