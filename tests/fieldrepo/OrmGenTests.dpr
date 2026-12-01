@@ -654,7 +654,12 @@ begin
   vPlan := PlanGenDataService(pRepo, vSrv, vCli, []);
   Check('P7 gen-dataservice plans 8 files (6 + the two base units, v159 ORMGEN2 S4)', Length(vPlan) = 8, KindsOf(vPlan));
   Check('P8 server DI lists uORDERS_SERVER', (Length(vPlan) = 8) and vPlan[4].NewText.Contains('  uORDERS_SERVER,'));
-  Check('P9 client DI names LINE_ITEM', (Length(vPlan) = 8) and vPlan[5].NewText.Contains('  uLINE_ITEM_CLIENT,'));
+  { v162 ORMGEN5.2 D2: the CLIENT DI unit lists only referenced units; every _CLIENT call sits in the comment block }
+  Check('P9 client DI: no u<T>_CLIENT in uses, ends uses with IuMicObject, LINE_ITEM only in the comment block',
+    (Length(vPlan) = 8) and not vPlan[5].NewText.Contains('  uLINE_ITEM_CLIENT,') and
+    not vPlan[5].NewText.Substring(0, vPlan[5].NewText.IndexOf('// end uses')).Contains('_CLIENT') and
+    vPlan[5].NewText.Contains('  IuMicObject  ') and not vPlan[5].NewText.Contains('IuMicObject,') and
+    vPlan[5].NewText.Contains('TDataService_LINE_ITEM_CLIENT.Create'));
   ApplyOrmChanges(vPlan, True);
   TestBaseUnitsOnce(pRepo, vSrv, vCli);
   { update-orm right after generation must change nothing (regions of new units = region generators) }
@@ -1034,6 +1039,61 @@ begin
   end;
 end;
 
+{ v162 ORMGEN5.2 D1: a column with no VAR_TYPE / FIELD_AS_TYPE would generate a field with no type. gen-orm and
+  gen-dataservice refuse that table (nothing planned, left out of the DI lists) and name table + column. }
+procedure TestTypelessColumn;
+var
+  LConn: TFDConnection;
+  LFile: string;
+  LPlan: TArray<TOrmFileChange>;
+  LSkip: TStringList;
+  LRaised, LDI: string;
+  LChange: TOrmFileChange;
+begin
+  LFile := TPath.Combine(GDir, 'typeless.dlrepo');
+  if not DeleteFile(LFile) and TFile.Exists(LFile) then
+    raise EInOutError.Create('cannot remove ' + LFile);
+  CreateRepository(LFile);
+  LConn := OpenRepository(LFile, False);
+  LSkip := TStringList.Create;
+  try
+    AddRow(LConn, 'GOOD', 'ID', 'Int64', 'AsLargeInt', True, '');
+    AddRow(LConn, 'BADT', 'ID', 'Int64', 'AsLargeInt', True, '');
+    AddRow(LConn, 'BADT', 'LAYOUT', '', '', False, '');
+    AddRow(LConn, 'BADA', 'ID', 'Int64', 'AsLargeInt', True, '');
+    AddRow(LConn, 'BADA', 'LAYOUT', 'string', '', False, '');
+    { positive control: the typed table is planned, nothing refused }
+    LPlan := PlanGenOrm(LConn, TPath.Combine(GDir, 'TYPELESS'), ['GOOD'], FixedGuid, nil, LSkip);
+    Check('TL1 control: a fully typed table plans 2 units, nothing refused', (Length(LPlan) = 2) and (LSkip.Count = 0), LSkip.Text);
+    Check('TL2 TypelessColumns of a typed table is empty', Length(TypelessColumns(LConn, 'GOOD')) = 0);
+    Check('TL3 TypelessColumns names LAYOUT (empty VAR_TYPE and AS_TYPE)',
+      (Length(TypelessColumns(LConn, 'BADT')) = 1) and (TypelessColumns(LConn, 'BADT')[0] = 'LAYOUT'));
+    Check('TL4 an empty FIELD_AS_TYPE alone also counts', (Length(TypelessColumns(LConn, 'BADA')) = 1));
+    LPlan := PlanGenOrm(LConn, TPath.Combine(GDir, 'TYPELESS'), ['BADT', 'GOOD'], FixedGuid, nil, LSkip);
+    Check('TL5 gen-orm refuses BADT naming table and column, plans only GOOD',
+      (Length(LPlan) = 2) and (LSkip.Count = 1) and LSkip[0].Contains('REFUSED') and LSkip[0].Contains('BADT') and
+      LSkip[0].Contains('LAYOUT') and LSkip[0].Contains('no VAR_TYPE / FIELD_AS_TYPE'), LSkip.Text);
+    LRaised := '';
+    try
+      PlanGenOrm(LConn, TPath.Combine(GDir, 'TYPELESS'), ['BADT'], FixedGuid);
+    except
+      on E: EOrmGenError do
+        LRaised := E.Message;
+    end;
+    Check('TL6 without a skip list PlanGenOrm raises with the same reason', LRaised.Contains('LAYOUT') and LRaised.Contains('BADT'), LRaised);
+    LSkip.Clear;
+    LPlan := PlanGenDataService(LConn, TPath.Combine(GDir, 'TLS'), TPath.Combine(GDir, 'TLC'), [], osfLegacy, nil, nil, LSkip);
+    LDI := '';
+    for LChange in LPlan do
+      LDI := LDI + LChange.NewText;
+    Check('TL7 gen-dataservice refuses BADT and BADA, names the column, leaves them out of the DI lists',
+      (LSkip.Count = 2) and LSkip[0].Contains('LAYOUT') and not LDI.Contains('BADT') and not LDI.Contains('BADA') and
+      LDI.Contains('uGOOD_SERVER'), LSkip.Text);
+  finally
+    LSkip.Free;
+    LConn.Free;
+  end;
+end;
 procedure TestVerb(const pRepoFile: string);
 var
   vOpt: TOrmVerbOptions;
@@ -1863,6 +1923,7 @@ begin
     TestServerDefaults;
     TestWideMarker;
     TestHandTypesOutsideRegions;
+    TestTypelessColumn;
     TestGoldenDetectors;
     TestDiff;
     vRepo := NewFixtureRepo;
