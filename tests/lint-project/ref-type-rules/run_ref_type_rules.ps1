@@ -17,6 +17,8 @@ $ErrorActionPreference = "Stop"
 $repo = (Resolve-Path (Join-Path $PSScriptRoot "..\..\..")).Path
 Set-Location $repo
 $exePath = (Resolve-Path $Exe).Path
+# TESTINFRA3 (G79 / LINTSCOPE): an engine folder without its drag-lint.json has no platform library and gives other counts.
+. (Join-Path $repo 'tests\autotest\lib\EngineCompanions.ps1'); Assert-EngineCompanions -Exe $exePath -RequireConfig
 $scratch = Join-Path C:\TEMP "draglint_reftype_$PID"
 $script:fail = $false
 function Check([string]$Name, [bool]$Ok, [string]$Detail = '') {
@@ -115,3 +117,4 @@ try {
   if (Test-Path $scratch) { [System.IO.Directory]::Delete($scratch, $true) }
 }
 if ($script:fail) { Write-Host 'FAIL'; exit 1 } else { Write-Host 'PASS'; exit 0 }
+

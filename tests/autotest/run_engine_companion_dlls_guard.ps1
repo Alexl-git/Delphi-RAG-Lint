@@ -16,6 +16,7 @@
 param([string] $Repo = '')
 if (-not $Repo) { $Repo = Join-Path $PSScriptRoot '..\..' }
 $Repo = (Resolve-Path $Repo).Path
+$ErrorActionPreference = 'Stop'   # TESTINFRA3: a check that THROWS (e.g. an unknown parameter) must fail the guard, not print PASS
 . (Join-Path $Repo 'tests\autotest\lib\EngineCompanions.ps1')
 $script:fail = 0
 function Check([string]$Name, [bool]$Ok, [string]$Detail = '') {
@@ -43,6 +44,20 @@ try {
   Remove-Item (Join-Path $noTs 'tree-sitter*.dll')
   Check 'full copy minus tree-sitter DLLs FAILS (positive control)' (-not (Test-EngineCompanions -Exe (Join-Path $noTs 'drag-lint.exe')).Ok)
   Check 'missing exe FAILS' (-not (Test-EngineCompanions -Exe (Join-Path $work 'nope\drag-lint.exe')).Ok)   # exe-freshness: absent
+  # TESTINFRA3 (1.62, G79 / LINTSCOPE): an engine copy without its drag-lint.json runs without the platform library
+  # and gives other counts. -RequireConfig makes that a missing companion, for runners whose counts depend on it.
+  $noCfg = Join-Path $work 'nocfg'; [void](Copy-EngineFolder -Source $src -Dest $noCfg)
+  Check 'no -RequireConfig: folder without drag-lint.json still passes (old behaviour kept)' ((Test-EngineCompanions -Exe (Join-Path $noCfg 'drag-lint.exe')).Ok)
+  $rc = Test-EngineCompanions -Exe (Join-Path $noCfg 'drag-lint.exe') -RequireConfig
+  Check '-RequireConfig: folder without drag-lint.json FAILS (positive control)' ((-not $rc.Ok) -and ($rc.Message -match 'drag-lint\.json')) $rc.Message
+  [IO.File]::WriteAllText((Join-Path $src 'drag-lint.json'), '{}')
+  $withCfg = Join-Path $work 'withcfg'; [void](Copy-EngineFolder -Source $src -Dest $withCfg)
+  Check '-RequireConfig: folder with drag-lint.json passes' ((Test-EngineCompanions -Exe (Join-Path $withCfg 'drag-lint.exe') -RequireConfig).Ok)
+  $rcl = Join-Path $Repo 'tests\autotest\lib\EngineCompanions.ps1'
+  $o2 = & { $ErrorActionPreference = 'Continue'; & pwsh -NoProfile -Command ". '$rcl'; Assert-EngineCompanions -Exe '$noCfg\drag-lint.exe' -RequireConfig; 'REACHED'" 2>&1 | ForEach-Object { "$_" } } | Out-String   # exe-freshness: absent
+  Check 'Assert-EngineCompanions -RequireConfig: exits non-zero without the config' (($LASTEXITCODE -ne 0) -and ($o2 -notmatch 'REACHED') -and ($o2 -match 'drag-lint\.json')) "code=$LASTEXITCODE $o2"
+  $rtr = [IO.File]::ReadAllText((Join-Path $Repo 'tests\lint-project\ref-type-rules\run_ref_type_rules.ps1'))
+  Check 'run_ref_type_rules asserts the engine folder has its drag-lint.json' ($rtr -match 'Assert-EngineCompanions[^\r\n]*-RequireConfig')
 
   Write-Host '[2] Assert-EngineCompanions exit code'
   $lib = Join-Path $Repo 'tests\autotest\lib\EngineCompanions.ps1'
