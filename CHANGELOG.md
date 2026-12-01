@@ -3,7 +3,7 @@
 All notable changes to Delphi-RAG-Lint. This project is **alpha -- expect
 breaking changes** until v2.0.
 
-## v1.62.0-alpha -- unreleased
+## v1.62.0-alpha -- 2026-12-01
 
 Extractor and resolver fingerprints are unchanged: no re-parse after this release.
 
