@@ -1,0 +1,99 @@
+# repo lookup-source -- which dataset a lookup field takes its values from
+
+*drag-lint 1.62. Report only: writes nothing.*
+
+A lookup field (`FieldKind = fkLookup`) shows the value of a row of another table. The field repository stores
+WHAT is looked up (`DESTTABLE`, `DESTKEY`, `DESTVALUE`) and, since schema 7, the owner's choice of holder
+(`LOOKUP_DATASET`). At run time the lookup reads a DATASET: `LookupDataSet`. If that dataset holds only some rows
+of the table (a `WHERE`, parameters, a master link, a filter set in code), the lookup shows blanks for the others.
+
+`repo lookup-source` answers, for each lookup field: which dataset holds the lookup table UNFILTERED, how sure DL
+is, and what it would wire. `repo write-dfm` uses the same answer for its lookup changes.
+
+## Usage
+
+```
+drag-lint repo lookup-source (--table <T> | --form <file.dfm> | --tables) [--field <Dataset.Field>]
+    (--repo <file> | --project <project file>) [--db <index>] [--explain] [--fail-on blocked|ranked] [--json]
+```
+
+| Flag | Meaning |
+|---|---|
+| `--form <file.dfm>` | every lookup field of the form that the repository holds, each resolved |
+| `--table <T>` | alone: every holder of `T` in the project (needs the index); with `--form`: only lookups into `T` |
+| `--field <Dataset.Field>` | with `--form`: one field |
+| `--tables` | the lookup tables of the repository (distinct `DESTTABLE`, plus / minus `fieldrepo.lookup.layer.tables` / `.tables_exclude`) with the number of lookup fields and holders |
+| `--db <index>` | the project index; default: `<project folder>\_D-RAG\<project>.sqlite` of `--project` when it exists |
+| `--explain` | every reason with file:line under each candidate, and the stated limits |
+| `--fail-on blocked\|ranked` | exit 2 when the worst status reaches it |
+| `--json` | one object, schema `lookup-source/1` |
+
+Exit codes: 0 report printed (any status); 1 bad arguments, repository / DFM / index error; 2 only with `--fail-on`.
+
+## Example
+
+```
+tier: not set
+lookup uOrders.dfm qryOrders.UNITNAME -> UNITS (key ID, value NAME)
+  status: PROVED  dmMain.qryUnits
+  1  proved  dmMain.qryUnits  data module in uses  dfm  opened  stored  current
+  -  filtered  qryLocal  same form  uOrders.pas:48 Filter
+  fallback: none  not available: set fieldrepo.lookup.tier (1, 2 or 3) in drag-lint-project.json to generate a lookup source
+repo lookup-source: 1 lookups; 1 proved, 0 accepted, 0 ranked, 0 layer, 0 blocked
+```
+
+## Where DL looks (in this order)
+
+| Origin | What |
+|---|---|
+| same form | a dataset of the form (the lookup's own dataset excluded) |
+| inherited | an `inherited` dataset: its properties are tested along the whole ancestor DFM chain, its SELECT is the merged one |
+| data module in uses | a dataset of any data module of the project (index) whose unit the form's unit uses; any folder |
+| data module not in uses | the same, unit not used: offered with "adds the unit to the uses" |
+| frame | a dataset inside a frame the form hosts |
+| code-created | a dataset field created in code and loaded by a loader named in `fieldrepo.lookup.loaders` |
+
+Another FORM's dataset is never a candidate (the lookup breaks when that form is closed). Without an index only the
+form, its ancestors, its frames and the DFMs of the form's folder that its unit names are searched (the 1.61 rule),
+and the report says `index: none`.
+
+## How sure DL is
+
+* **DFM test** (always, on the DFM files): parameters, a master link, `Filtered = True`, `OnFilterRecord`,
+  `FetchOptions.RecsMax` / `RecsSkip`, `WHERE` / `HAVING` / `FIRST` / `SKIP` / `ROWS` / `FETCH` / `OFFSET` =
+  **filtered**; SQL macros, a SELECT that is not understood or does not read the table alone, no SELECT = a doubt.
+* **Code proof** (needs the index): every mention of the dataset's field in the project is checked against an allow
+  list. `Open`, `Close`, `Locate`, `First`, edits (`Edit`, `Post`, ...) and handing it to `LookupDataSet` /
+  `DataSet` / `Assigned` pass; `Filter`, `Filtered`, `SetRange`, `Params`, `MasterSource`, ... = **filtered**;
+  anything else (`SQL`, `Open(sql)`, passing it to a routine, an unresolved mention, `FindComponent`, an event handler
+  the index does not hold) = a doubt. The event handlers the DFM assigns are searched too. Settings
+  `fieldrepo.lookup.safe_members` / `unsafe_members` adjust the list.
+* **Reachability**: a data module must have its global variable and no construction in code.
+* **Opened**: `Active = True` or an `Open` / `Active` mention; "never opened" is a warning, never a block.
+
+## Status
+
+| Status | Meaning | write-dfm default |
+|---|---|---|
+| PROVED | one best holder, DFM test and code proof pass, same form / inherited / data module in uses | checked |
+| ACCEPTED | the current or stored holder is filtered or doubtful, and the field declaration carries `// dl:ok lookup-source-filtered@<hash> -- REVIEWED <date>: <why>` | checked |
+| RANKED | a doubt, a tie of two proved holders (`2 equal candidates: a, b`), or an origin that needs more (uses entry, frame, code) | unchecked |
+| LAYER | no usable holder; the `fieldrepo.lookup.tier` fallback supplies one | unchecked |
+| BLOCKED | no usable holder and no fallback (the reason names `fieldrepo.lookup.tier`) | -- |
+
+The current `LookupDataSet` and the stored `LOOKUP_DATASET` are the owner's choice: they win whatever else exists. A
+filtered one gives a warning with the exact `dl:ok` line to add (hash included), never a block. DL never picks a
+filtered holder nobody named. `LOOKUP_DATASET = @layer` skips the search; `@code:<field QName>` names a code-created
+holder.
+
+## Limits
+
+The proof is "against the project's indexed code": loops over `Components[]`, RTTI and code outside the index
+(packages, other executables) are not searched. A read of `Filtered` counts as a write (the index has no read / write
+mode for a library member) -- a false warning, never a false proof. Loaders are recognised only when named in
+`fieldrepo.lookup.loaders`.
+
+## See also
+
+[repo-write-dfm](repo-write-dfm.md), [repo-read-dfm](repo-read-dfm.md), the spec
+`docs\superpowers\specs\2026-12-01-fieldrepo-lookup-source-design.md`.

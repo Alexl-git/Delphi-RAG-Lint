@@ -1,0 +1,66 @@
+{
+  "id": "repo-lookup-source",
+  "title": "Which dataset a lookup field takes its values from",
+  "group": "maintenance",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "1.62.0-alpha",
+  "summary": "For each lookup field of a form: the dataset that holds its table unfiltered, proved from the DFM and the index, ranked, or the tier fallback",
+  "intro": "Read this before wiring a lookup with repo write-dfm, or when a lookup shows blanks. drag-lint repo lookup-source --form <file.dfm> resolves each lookup field of the form that the repository holds: PROVED, ACCEPTED (a filtered holder reviewed with dl:ok lookup-source-filtered), RANKED (offered, unchecked, with the doubt), LAYER (the fieldrepo.lookup.tier fallback) or BLOCKED. --table lists every holder of a table, --tables the lookup tables of the repository. It writes nothing.",
+  "wikiPage": "repo-lookup-source",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "repo",
+      "sub": "lookup-source",
+      "usage": "drag-lint repo lookup-source (--table <T> | --form <file.dfm> | --tables) [--field <Dataset.Field>] (--repo <file> | --project <project file>) [--db <index>] [--explain] [--fail-on blocked|ranked] [--json]",
+      "flags": [
+        {
+          "name": "--table",
+          "arg": "<T>"
+        },
+        {
+          "name": "--form",
+          "arg": "<file.dfm>"
+        },
+        {
+          "name": "--tables"
+        },
+        {
+          "name": "--field",
+          "arg": "<Dataset.Field>"
+        },
+        {
+          "name": "--repo",
+          "arg": "<file>"
+        },
+        {
+          "name": "--project",
+          "arg": "<project file>"
+        },
+        {
+          "name": "--db",
+          "arg": "<index>"
+        },
+        {
+          "name": "--explain"
+        },
+        {
+          "name": "--fail-on",
+          "arg": "blocked|ranked"
+        },
+        {
+          "name": "--json"
+        }
+      ],
+      "helpOrder": 122,
+      "help": ["  drag-lint repo lookup-source  (--table <T> | --form <file.dfm> | --tables) [--field <Dataset.Field>] (--repo <file> | --project <project file>) [--db <index>] [--explain] [--fail-on blocked|ranked] [--json]   (which dataset each lookup field of a form takes its values from: the holders of DESTTABLE in the form, its ancestors, its frames, the project's data modules (index) and code-created datasets named by fieldrepo.lookup.loaders; DFM test + code proof over the project index; PROVED / ACCEPTED (a dl:ok lookup-source-filtered review) / RANKED / LAYER (fieldrepo.lookup.tier fallback) / BLOCKED; --table alone = every holder of a table, --tables = the lookup tables of the repository; writes nothing; exit 1 bad arguments or a read error, 2 only with --fail-on)"]
+    }
+  ],
+  "audience": "both",
+  "verified": {
+    "date": "2026-12-01",
+    "by": "alexanderl",
+    "build": "1.61.0-alpha"
+  }
+}

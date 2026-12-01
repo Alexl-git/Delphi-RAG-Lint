@@ -177,7 +177,7 @@ const
   BDE_POLICY_KEY = 'fieldrepo.bde';
   BDE_POLICY_VALUES: array[0..2] of string = ('full', 'readonly', 'none');
 
-  SETTING_CATALOG: array[0..10] of TSettingDef = (
+  SETTING_CATALOG: array[0..11] of TSettingDef = (
     (Key: 'ownRoots'; Description: 'Folders whose files count as this project''s own code (project folder when unset)';
      Flag: ''; DefaultJson: '[]'; Kind: skPathList; LocalAllowed: False; Settable: True),
     (Key: 'excludeRoots'; Description: 'Folders inside the project that are vendored code, not linted as your own';
@@ -199,7 +199,11 @@ const
     (Key: 'taint.envSource'; Description: 'false = GetEnvironmentVariable is not a taint source in this project';
      Flag: ''; DefaultJson: 'true'; Kind: skBool; LocalAllowed: True; Settable: True),
     (Key: BDE_POLICY_KEY; Description: 'repo write-dfm on BDE datasets: full, readonly or none (no BDE in this project)';
-     Flag: ''; DefaultJson: '"full"'; Kind: skString; LocalAllowed: False; Settable: True)
+     Flag: ''; DefaultJson: '"full"'; Kind: skString; LocalAllowed: False; Settable: True),
+    { v162 LOOKUP-RES: read by DRagLint.FieldRepo.LookupTier (keys tier, local.component, local.module, layer.impl,
+      layer.tables, layer.tables_exclude, safe_members, unsafe_members, load_commands, loaders) }
+    (Key: 'fieldrepo.lookup'; Description: 'Lookup sources: {"tier": 1|2|3, "local", "layer", "loaders", ...}; edit the file by hand';
+     Flag: ''; DefaultJson: '{}'; Kind: skObject; LocalAllowed: False; Settable: False)
   );
 
   EMPTY_OWNROOTS_MSG = 'ownRoots: an empty list would make the project own nothing and report a clean project; unset it instead';
