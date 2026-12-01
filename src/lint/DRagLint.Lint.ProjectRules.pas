@@ -236,6 +236,7 @@ implementation
 
 uses
   System.Math,
+  DRagLint.Lint.Config, { ActiveIdeRequiredUnits (v162 FP-WITH2.1b) }
   DRagLint.Lint.ReviewMarker,
   TreeSitter,
   DRagLint.Index.Glob,
@@ -351,14 +352,17 @@ end;
 /// <summary>v161 FP-SCOPE (FP-NOISE request 4, `ide_required_units`): True when AUnitName is a DevExpress unit
 /// (cx* / dx*) -- a unit the IDE re-adds to the uses clause of a form that carries a DevExpress component.</summary>
 /// <param name="AUnitName">The uses-clause unit name, any case.</param>
-/// <returns>True when the lower-cased name starts with cx or dx.</returns>
+/// <returns>True when the lower-cased name starts with one of the "ide_required_units" prefixes (default cx, dx).</returns>
 /// <remarks>Only a candidate: the caller applies it to a unit whose sibling .dfm instantiates a Tcx / Tdx component,
-/// so a cx / dx import of a unit with no such component is still reported. Assumption: a fixed prefix pair, no
-/// config key yet (the units a DFM needs are not nameable per component without the DevExpress catalogue).</remarks>
+/// so a cx / dx import of a unit with no such component is still reported. The prefix list is the
+/// "ide_required_units" config key (v162 FP-WITH2.1b; default cx, dx) -- the units a DFM needs are not nameable per
+/// component without the DevExpress catalogue.</remarks>
 function IsIdeRequiredUnit(const AUnitName: string): Boolean;
 begin
   var Low: string:= LowerCase(AUnitName);
-  Result:= Low.StartsWith('cx') or Low.StartsWith('dx');
+  Result:= False;
+  for var Prefix: string in ActiveIdeRequiredUnits do
+    if Low.StartsWith(Prefix) then Exit(True);
 end;
 /// <summary>v156 FP-INJ: True when an attribute name is a dependency-injection attribute (Spring4D Inject / InjectAttribute), bare or unit-qualified.</summary>
 /// <param name="AName">Attribute name as indexed, possibly dotted (Spring.Container.Common.Inject).</param>
