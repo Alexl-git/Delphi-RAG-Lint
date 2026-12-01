@@ -9,6 +9,8 @@ program V163ExtFactsStoreTests;
     T3  a second PutExtFacts with FEWER rows leaves exactly the new set (stale parts of an
         expression, stale member writes and stale call positions are deleted).
     T4  UpsertReference stores AccessMode; '' stays NULL.
+    T5  (X1) a re-emit through the claimed-row paths (unchanged / moved / changed) keeps the ids
+        and leaves the rows a full UPDATE leaves.
   Build: build\_build_v163_extfacts_store_tests_local.bat; run from the repo root. }
 uses
   System.SysUtils,
@@ -17,6 +19,25 @@ uses
   DRagLint.Core.Model      in '..\src\core\DRagLint.Core.Model.pas',
   DRagLint.Core.Interfaces in '..\src\core\DRagLint.Core.Interfaces.pas',
   DRagLint.Storage.SQLite  in '..\src\storage\DRagLint.Storage.SQLite.pas';
+
+const
+  { fixture positions (any distinct values; the checks below spell the same numbers) }
+  EXPR_COL   = 10;
+  L_EXPR0    = 18;
+  L_EXPR1    = 20;
+  L_WRITE0   = 22;
+  L_WRITE1   = 23;
+  L_CALL0    = 30;
+  L_CALL1    = 31;
+  L_CALL2    = 32;
+  CALL_COL   = 5;
+  ARGS_TWO   = 2;
+  ARGS_THREE = 3;
+  PART_THIRD = 2;
+  L_TA       = 3;
+  L_TB       = 10;
+  L_TB_MOVED = 11;
+  L_TC       = 20;
 
 var
   GPass, GFail: Integer;
@@ -53,10 +74,10 @@ begin
   Result.Ordinal    := AOrd;
   Result.PartIndex  := AIdx;
   Result.Line       := ALine;
-  Result.Col        := 10;
+  Result.Col        := EXPR_COL;
   Result.Shape      := SE_SHAPE_CONCAT;
   Result.PartLine   := ALine;
-  Result.PartCol    := 10 + AIdx;
+  Result.PartCol    := EXPR_COL + AIdx;
   Result.PartKind   := AKind;
   Result.PartText   := AText;
   Result.ParamIndex := AParam;
@@ -99,6 +120,45 @@ begin
   end;
 end;
 
+function Sym3(const AName: string; ALine: Integer; const AMods: string): TSymbol;
+begin
+  Result:= Default(TSymbol);
+  Result.Kind         := skClass;
+  Result.Name         := AName;
+  Result.QualifiedName:= 'uSym.' + AName;
+  Result.ParentId     := -1;
+  Result.Modifiers    := AMods;
+  Result.StartLine    := ALine;
+  Result.StartCol     := 3;
+  Result.EndLine      := ALine + 2;
+  Result.EndCol       := 7;
+end;
+
+{ T5 (X1): a re-emit through the claimed-row paths -- unchanged (no write), moved (positions
+  only), changed (full UPDATE) -- keeps every id and leaves the rows a fresh write gives. }
+procedure TestClaimedRows(AObj: TSQLiteSymbolStore; AStore: ISymbolStore);
+var
+  Tok       : TFileTxToken;
+  IdA, IdB, IdC: Int64;
+  Ids2      : string;
+begin
+  Tok:= AStore.OpenFileTx('v163sym.pas', 0, 'sha', 'delphi13');
+  IdA:= AStore.UpsertSymbol(Tok, Sym3('TA', L_TA, ''));
+  IdB:= AStore.UpsertSymbol(Tok, Sym3('TB', L_TB, ''));
+  IdC:= AStore.UpsertSymbol(Tok, Sym3('TC', L_TC, ''));
+  AStore.CommitFileTx(Tok);
+  Tok:= AStore.OpenFileTx('v163sym.pas', 0, 'sha2', 'delphi13');
+  Ids2:= IntToStr(AStore.UpsertSymbol(Tok, Sym3('TA', L_TA, ''))) + ',' +
+         IntToStr(AStore.UpsertSymbol(Tok, Sym3('TB', L_TB_MOVED, ''))) + ',' +
+         IntToStr(AStore.UpsertSymbol(Tok, Sym3('TC', L_TC, 'sealed')));
+  AStore.CommitFileTx(Tok);
+  Check('T5 claimed ids kept', Ids2 = Format('%d,%d,%d', [IdA, IdB, IdC]), Ids2);
+  Check('T5 rows after unchanged / moved / changed re-emit',
+    Scalar(AObj, 'SELECT group_concat(name || '':'' || start_line || '':'' || end_line || '':'' || modifiers, ''|'') ' +
+      'FROM (SELECT * FROM symbols WHERE name IN (''TA'', ''TB'', ''TC'') ORDER BY id)') = 'TA:3:5:|TB:11:13:|TC:20:22:sealed',
+    Scalar(AObj, 'SELECT group_concat(name || '':'' || start_line || '':'' || modifiers, ''|'') FROM symbols'));
+end;
+
 procedure TestExtFacts;
 const
   DB_PATH = 'tests\v163extfacts.sqlite';
@@ -109,7 +169,7 @@ var
   Tok  : TFileTxToken;
   Ref  : TReference;
 begin
-  if FileExists(DB_PATH) then DeleteFile(DB_PATH);
+  if (not DeleteFile(DB_PATH)) and FileExists(DB_PATH) then raise EInOutError.Create('cannot delete ' + DB_PATH);
   Obj  := TSQLiteSymbolStore.Create(DB_PATH);
   Store:= Obj;
   Store.Migrate;
@@ -122,11 +182,11 @@ begin
 
   { T2: two expressions (3 parts + 2 parts), two member writes, three call positions }
   F:= Default(TExtFileFacts);
-  F.StringExprs:= [Part(0, 0, 18, SE_PART_LIT, 'SELECT * FROM ', -1), Part(0, 1, 18, SE_PART_PARAM, 'ATable', 0),
-                   Part(0, 2, 18, SE_PART_LIT, ' WHERE ', -1),
-                   Part(1, 0, 20, SE_PART_LIT, 'A', -1), Part(1, 1, 20, SE_PART_IDENT, 'X', -1)];
-  F.MemberStringWrites:= [Write1(22, 'SELECT * FROM ORDERS', 1), Write1(23, '', 0)];
-  F.CallArgCounts:= [ArgCount(30, 5, 0, 0), ArgCount(31, 5, 0, 1), ArgCount(32, 5, 2, 1)];
+  F.StringExprs:= [Part(0, 0, L_EXPR0, SE_PART_LIT, 'SELECT * FROM ', -1), Part(0, 1, L_EXPR0, SE_PART_PARAM, 'ATable', 0),
+                   Part(0, PART_THIRD, L_EXPR0, SE_PART_LIT, ' WHERE ', -1),
+                   Part(1, 0, L_EXPR1, SE_PART_LIT, 'A', -1), Part(1, 1, L_EXPR1, SE_PART_IDENT, 'X', -1)];
+  F.MemberStringWrites:= [Write1(L_WRITE0, 'SELECT * FROM ORDERS', 1), Write1(L_WRITE1, '', 0)];
+  F.CallArgCounts:= [ArgCount(L_CALL0, CALL_COL, 0, 0), ArgCount(L_CALL1, CALL_COL, 0, 1), ArgCount(L_CALL2, CALL_COL, ARGS_TWO, 1)];
   PutFacts(Store, F);
   Check('T2 string_exprs rows', Scalar(Obj, 'SELECT COUNT(*) FROM string_exprs') = '5', Scalar(Obj, 'SELECT COUNT(*) FROM string_exprs'));
   Check('T2 string_exprs part order', Scalar(Obj, 'SELECT group_concat(part_kind || '':'' || part_text || '':'' || param_index, ''|'') ' +
@@ -143,9 +203,9 @@ begin
   { T3: expression 0 loses its third part, expression 1 goes, one member write and the call at
     line 31 go, the call at line 32 changes its count }
   F:= Default(TExtFileFacts);
-  F.StringExprs:= [Part(0, 0, 18, SE_PART_LIT, 'SELECT * FROM ', -1), Part(0, 1, 18, SE_PART_PARAM, 'ATable', 0)];
-  F.MemberStringWrites:= [Write1(22, 'SELECT * FROM ORDERS', 1)];
-  F.CallArgCounts:= [ArgCount(30, 5, 0, 0), ArgCount(32, 5, 3, 1)];
+  F.StringExprs:= [Part(0, 0, L_EXPR0, SE_PART_LIT, 'SELECT * FROM ', -1), Part(0, 1, L_EXPR0, SE_PART_PARAM, 'ATable', 0)];
+  F.MemberStringWrites:= [Write1(L_WRITE0, 'SELECT * FROM ORDERS', 1)];
+  F.CallArgCounts:= [ArgCount(L_CALL0, CALL_COL, 0, 0), ArgCount(L_CALL2, CALL_COL, ARGS_THREE, 1)];
   PutFacts(Store, F);
   Check('T3 string_exprs cut back', Scalar(Obj, 'SELECT group_concat(ordinal || ''.'' || part_index, ''|'') ' +
     'FROM (SELECT * FROM string_exprs ORDER BY ordinal, part_index)') = '0.0|0.1',
@@ -179,8 +239,9 @@ begin
   Store.CommitFileTx(Tok);
   Check('T4 refs.access_mode written', Scalar(Obj, 'SELECT access_mode FROM refs WHERE name_text = ''Filtered''') = REF_ACCESS_WRITE);
   Check('T4 refs.access_mode empty -> NULL', Scalar(Obj, 'SELECT COUNT(*) FROM refs WHERE name_text = ''Q'' AND access_mode IS NULL') = '1');
+  TestClaimedRows(Obj, Store);
   Store:= nil;
-  if FileExists(DB_PATH) then DeleteFile(DB_PATH);
+  if (not DeleteFile(DB_PATH)) and FileExists(DB_PATH) then raise EInOutError.Create('cannot delete ' + DB_PATH);
 end;
 
 begin

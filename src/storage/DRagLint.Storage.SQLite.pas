@@ -242,7 +242,7 @@ type
       FHasDataFlowValClass   : Integer      ; { 1.56 EXT-S (B3): -1 unprobed, 0 absent, 1 present -- see HasDataFlowValClass }
       FHasMustWrites         : Integer      ; { 1.56 EXT-S (B5): -1 unprobed, 0 absent, 1 present -- see HasMustWrites }
       FHasV163Tables         : Integer      ; { 1.63 EXT163-EMIT: -1 unprobed, 0 absent, 1 present -- see HasV163Tables }
-      FQExtFacts             : array[0..16] of TFDQuery; { 1.56 EXT-S / 1.61 EMIT: PutExtFacts statements, prepared on first use (ExtFactsSql) }  // dl:ok referenced-never-set@1b28 -- FP: the array ELEMENTS are assigned in PutExtFacts.Prepared (FQExtFacts[AIdx]:= Result)
+      FQExtFacts             : array[0..16] of TFDQuery; { 1.56 EXT-S / 1.61 EMIT: PutExtFacts statements, prepared on first use (ExtFactsSql) }  // dl:ok referenced-never-set@7c8e -- REVIEWED 2026-12-01 EXT163-EMIT: FP -- the array ELEMENTS are assigned in PutExtFacts.Prepared (FQExtFacts[AIdx]:= Result); re-hashed after the 1.63 resize
       FQPutMustWrites        : TFDQuery     ; { 1.56 EXT-S (B5): symbol_facts.must_writes UPDATE, prepared on first use }
       FQFileFacts            : array[0..13] of TFDQuery; { 149 EX2: 3 deletes + 3 inserts (150 PP: + pp_directives delete / insert; 151 ST: + dfm_properties, comment_facts; 1.52 BK-EXTRA: + attributes), prepared on first use (FF_* in PutFileFacts) }  // dl:ok referenced-never-set@592a -- FP: the array ELEMENTS are assigned in PutFileFacts.Prepared (FQFileFacts[AIdx]:= Result)
       FQDeleteFileSymbols    : TFDQuery     ;
@@ -455,6 +455,7 @@ type
         See SYMBOL_ID_COLUMN_CLASSES above OpenFileTx. }
       FClaims                : TObject;
       FQUpdateSymbol         : TFDQuery;
+      FQUpdateSymbolPos      : TFDQuery; { 1.63 X1: positions-only rewrite of a claimed row, built by UpsertSymbol on first use }
       { Run counters for the calls-stage log line; cleared by ResetResolveScope. }
       FSymIdKept, FSymIdChanged, FSymIdAdded, FSymIdRemoved, FSymIdFiles: Integer;
       { 1.61 EMIT: in-place emit writes -- kept symbol rows rewritten / left alone, fact rows written
@@ -6398,98 +6399,115 @@ procedure TSQLiteSymbolStore.PutExtFacts(const AToken: TFileTxToken; const AFact
     else AQ.ParamByName('sid').Clear;
   end;
 
-  { 1.63 EXT163-EMIT: string_exprs (the producer's Ordinal / PartIndex; parts of one expression
-    are 0 .. k-1), member_string_writes (array index = ordinal) and call_arg_counts (keyed on the
-    call position). Same end state as a delete + re-insert; only differing rows are written. }
-  procedure PutV163Rows;
-  const
-    POS_SHIFT = 32; { call_arg_counts position key: (line shl POS_SHIFT) or col }
-    POS_MASK  = Int64($FFFFFFFF);
+  { 1.63 EXT163-EMIT: string_exprs. The producer sets Ordinal / PartIndex; the parts of one
+    expression are 0 .. k-1. Old part count per expression, upsert, then each expression cut back
+    to its new count. }
+  procedure PutStringExprs;
   var
-    J     : Integer;
-    Cnt   : Integer;
-    Key   : Int64;
-    VQ    : TFDQuery;
-    OldSe : TDictionary<Integer, Integer>;
-    NewSe : TDictionary<Integer, Integer>;
-    OldCac: TDictionary<Int64, Boolean>;
+    Cnt  : Integer;
+    VQ   : TFDQuery;
+    OldSe: TDictionary<Integer, Integer>;
+    NewSe: TDictionary<Integer, Integer>;
   begin
-    OldSe := nil;
-    NewSe := nil;
-    OldCac:= nil;
+    OldSe:= TDictionary<Integer, Integer>.Create;
     try
-      OldSe := TDictionary<Integer, Integer>.Create;
-      NewSe := TDictionary<Integer, Integer>.Create;
-      OldCac:= TDictionary<Int64, Boolean>.Create;
-      { string_exprs: old part count per expression, then upsert, then cut each expression back }
-      VQ:= Prepared(EXT_SEL_SE);
-      VQ.ParamByName('fid').AsLargeInt:= AToken.FileId;
-      VQ.Open;
+      NewSe:= TDictionary<Integer, Integer>.Create;
       try
-        while not VQ.Eof do
+        VQ:= Prepared(EXT_SEL_SE);
+        VQ.ParamByName('fid').AsLargeInt:= AToken.FileId;
+        VQ.Open;
+        try
+          while not VQ.Eof do
+          begin
+            OldSe.AddOrSetValue(VQ.Fields[0].AsInteger, VQ.Fields[1].AsInteger);
+            VQ.Next;
+          end;
+        finally
+          VQ.Close;
+        end;
+        VQ:= Prepared(EXT_INS_SE);
+        for var S: TStringExprPartRow in AFacts.StringExprs do
         begin
-          OldSe.AddOrSetValue(VQ.Fields[0].AsInteger, VQ.Fields[1].AsInteger);
-          VQ.Next;
+          VQ.ParamByName('fid').AsLargeInt  := AToken.FileId;
+          VQ.ParamByName('ord').AsLargeInt  := S.Ordinal;
+          VQ.ParamByName('pi' ).AsLargeInt  := S.PartIndex;
+          BindSid(VQ, S.SymbolId);
+          VQ.ParamByName('ln' ).AsLargeInt  := S.Line;
+          VQ.ParamByName('col').AsLargeInt  := S.Col;
+          VQ.ParamByName('shp').AsWideString:= S.Shape;
+          VQ.ParamByName('pl' ).AsLargeInt  := S.PartLine;
+          VQ.ParamByName('pc' ).AsLargeInt  := S.PartCol;
+          VQ.ParamByName('pk' ).AsWideString:= S.PartKind;
+          VQ.ParamByName('pt' ).AsWideString:= Copy(S.PartText, 1, CLA_VALUE_MAX);
+          VQ.ParamByName('px' ).AsLargeInt  := S.ParamIndex;
+          VQ.ParamByName('fx' ).AsLargeInt  := S.FmtArgIndex;
+          VQ.ExecSQL;  // dl:ok query-in-loop@9dc8 -- REVIEWED 2026-12-01 EXT163-EMIT: one prepared upsert per string_exprs row inside the open file transaction -- the PutExtFacts write-on-difference pattern
+          Tally(VQ);
+          if (not NewSe.TryGetValue(S.Ordinal, Cnt)) or (Cnt <= S.PartIndex) then
+            NewSe.AddOrSetValue(S.Ordinal, S.PartIndex + 1);
+        end;
+        VQ:= Prepared(EXT_DEL_SE);
+        for var P: TPair<Integer, Integer> in OldSe do
+        begin
+          if not NewSe.TryGetValue(P.Key, Cnt) then Cnt:= 0;
+          if P.Value <= Cnt then Continue;
+          VQ.ParamByName('fid').AsLargeInt:= AToken.FileId;
+          VQ.ParamByName('ord').AsLargeInt:= P.Key;
+          VQ.ParamByName('n'  ).AsLargeInt:= Cnt;
+          VQ.ExecSQL;  // dl:ok query-in-loop@9dc8 -- REVIEWED 2026-12-01 EXT163-EMIT: one prepared DELETE per expression that lost parts, only those
+          Inc(FEmitExtWritten, VQ.RowsAffected);
         end;
       finally
-        VQ.Close;
+        NewSe.Free;
       end;
-      VQ:= Prepared(EXT_INS_SE);
-      for var S: TStringExprPartRow in AFacts.StringExprs do
+    finally
+      OldSe.Free;
+    end;
+  end;
+
+  { 1.63 EXT163-EMIT: member_string_writes, ordinal = array index; the tail past the new count goes. }
+  procedure PutMemberStringWrites;
+  var
+    J : Integer;
+    VQ: TFDQuery;
+  begin
+    if Length(AFacts.MemberStringWrites) > 0 then
+    begin
+      VQ:= Prepared(EXT_INS_MSW);
+      for J:= 0 to High(AFacts.MemberStringWrites) do
       begin
+        var W: TMemberStringWriteRow:= AFacts.MemberStringWrites[J];
         VQ.ParamByName('fid').AsLargeInt  := AToken.FileId;
-        VQ.ParamByName('ord').AsLargeInt  := S.Ordinal;
-        VQ.ParamByName('pi' ).AsLargeInt  := S.PartIndex;
-        BindSid(VQ, S.SymbolId);
-        VQ.ParamByName('ln' ).AsLargeInt  := S.Line;
-        VQ.ParamByName('col').AsLargeInt  := S.Col;
-        VQ.ParamByName('shp').AsWideString:= S.Shape;
-        VQ.ParamByName('pl' ).AsLargeInt  := S.PartLine;
-        VQ.ParamByName('pc' ).AsLargeInt  := S.PartCol;
-        VQ.ParamByName('pk' ).AsWideString:= S.PartKind;
-        VQ.ParamByName('pt' ).AsWideString:= Copy(S.PartText, 1, CLA_VALUE_MAX);
-        VQ.ParamByName('px' ).AsLargeInt  := S.ParamIndex;
-        VQ.ParamByName('fx' ).AsLargeInt  := S.FmtArgIndex;
-        VQ.ExecSQL;  // dl:ok query-in-loop@6087 -- REVIEWED 2026-12-01 EXT163-EMIT: one prepared upsert per row inside the open transaction -- the PutExtFacts write pattern
+        VQ.ParamByName('ord').AsLargeInt  := J;
+        BindSid(VQ, W.SymbolId);
+        VQ.ParamByName('ln' ).AsLargeInt  := W.Line;
+        VQ.ParamByName('col').AsLargeInt  := W.Col;
+        VQ.ParamByName('tt' ).AsWideString:= W.TargetText;
+        VQ.ParamByName('nt' ).AsWideString:= W.NameText;
+        VQ.ParamByName('rcv').AsWideString:= W.ReceiverText;
+        VQ.ParamByName('val').AsWideString:= Copy(W.Value, 1, CLA_VALUE_MAX);
+        VQ.ParamByName('cpl').AsLargeInt  := W.Complete;
+        VQ.ParamByName('eo' ).AsLargeInt  := W.ExprOrdinal;
+        VQ.ExecSQL;  // dl:ok query-in-loop@9dc8 -- REVIEWED 2026-12-01 EXT163-EMIT: one prepared upsert per member_string_writes row inside the open file transaction -- the PutExtFacts pattern
         Tally(VQ);
-        if (not NewSe.TryGetValue(S.Ordinal, Cnt)) or (Cnt <= S.PartIndex) then
-          NewSe.AddOrSetValue(S.Ordinal, S.PartIndex + 1);
       end;
-      VQ:= Prepared(EXT_DEL_SE);
-      for var P: TPair<Integer, Integer> in OldSe do
-      begin
-        if not NewSe.TryGetValue(P.Key, Cnt) then Cnt:= 0;
-        if P.Value <= Cnt then Continue;
-        VQ.ParamByName('fid').AsLargeInt:= AToken.FileId;
-        VQ.ParamByName('ord').AsLargeInt:= P.Key;
-        VQ.ParamByName('n'  ).AsLargeInt:= Cnt;
-        VQ.ExecSQL;  // dl:ok query-in-loop@6087 -- REVIEWED 2026-12-01 EXT163-EMIT: one prepared DELETE per expression that lost parts, only those
-        Inc(FEmitExtWritten, VQ.RowsAffected);
-      end;
-      { member_string_writes }
-      if Length(AFacts.MemberStringWrites) > 0 then
-      begin
-        VQ:= Prepared(EXT_INS_MSW);
-        for J:= 0 to High(AFacts.MemberStringWrites) do
-        begin
-          var W: TMemberStringWriteRow:= AFacts.MemberStringWrites[J];
-          VQ.ParamByName('fid').AsLargeInt  := AToken.FileId;
-          VQ.ParamByName('ord').AsLargeInt  := J;
-          BindSid(VQ, W.SymbolId);
-          VQ.ParamByName('ln' ).AsLargeInt  := W.Line;
-          VQ.ParamByName('col').AsLargeInt  := W.Col;
-          VQ.ParamByName('tt' ).AsWideString:= W.TargetText;
-          VQ.ParamByName('nt' ).AsWideString:= W.NameText;
-          VQ.ParamByName('rcv').AsWideString:= W.ReceiverText;
-          VQ.ParamByName('val').AsWideString:= Copy(W.Value, 1, CLA_VALUE_MAX);
-          VQ.ParamByName('cpl').AsLargeInt  := W.Complete;
-          VQ.ParamByName('eo' ).AsLargeInt  := W.ExprOrdinal;
-          VQ.ExecSQL;  // dl:ok query-in-loop@6087 -- REVIEWED 2026-12-01 EXT163-EMIT: one prepared upsert per row inside the open transaction -- the PutExtFacts write pattern
-          Tally(VQ);
-        end;
-      end;
-      TrimTail(EXT_TRIM_MSW, Length(AFacts.MemberStringWrites));
-      { call_arg_counts: old positions, upsert, delete the positions not emitted again }
+    end;
+    TrimTail(EXT_TRIM_MSW, Length(AFacts.MemberStringWrites));
+  end;
+
+  { 1.63 EXT163-EMIT: call_arg_counts, keyed on the call position: old positions, upsert, then the
+    positions not emitted again are deleted. }
+  procedure PutCallArgCounts;
+  const
+    POS_SHIFT = 32; { position key: (line shl POS_SHIFT) or col }
+    POS_MASK  = Int64($FFFFFFFF);
+  var
+    Key   : Int64;
+    VQ    : TFDQuery;
+    OldCac: TDictionary<Int64, Boolean>;
+  begin
+    OldCac:= TDictionary<Int64, Boolean>.Create;
+    try
       VQ:= Prepared(EXT_SEL_CAC);
       VQ.ParamByName('fid').AsLargeInt:= AToken.FileId;
       VQ.Open;
@@ -6510,7 +6528,7 @@ procedure TSQLiteSymbolStore.PutExtFacts(const AToken: TFileTxToken; const AFact
         VQ.ParamByName('cc' ).AsLargeInt:= A.CallCol;
         VQ.ParamByName('an' ).AsLargeInt:= A.ArgCount;
         VQ.ParamByName('hp' ).AsLargeInt:= A.HasParens;
-        VQ.ExecSQL;  // dl:ok query-in-loop@6087 -- REVIEWED 2026-12-01 EXT163-EMIT: one prepared upsert per row inside the open transaction -- the PutExtFacts write pattern
+        VQ.ExecSQL;  // dl:ok query-in-loop@9dc8 -- REVIEWED 2026-12-01 EXT163-EMIT: one prepared upsert per call_arg_counts row inside the open file transaction -- the PutExtFacts pattern
         Tally(VQ);
         OldCac.Remove((Int64(A.CallLine) shl POS_SHIFT) or A.CallCol);
       end;
@@ -6520,13 +6538,11 @@ procedure TSQLiteSymbolStore.PutExtFacts(const AToken: TFileTxToken; const AFact
         VQ.ParamByName('fid').AsLargeInt:= AToken.FileId;
         VQ.ParamByName('cl' ).AsLargeInt:= Key shr POS_SHIFT;
         VQ.ParamByName('cc' ).AsLargeInt:= Key and POS_MASK;
-        VQ.ExecSQL;  // dl:ok query-in-loop@6087 -- REVIEWED 2026-12-01 EXT163-EMIT: one prepared DELETE per stale row, only the rows the file lost
+        VQ.ExecSQL;  // dl:ok query-in-loop@9dc8 -- REVIEWED 2026-12-01 EXT163-EMIT: one prepared DELETE per stale call position, only the rows the file lost
         Inc(FEmitExtWritten, VQ.RowsAffected);
       end;
     finally
       OldCac.Free;
-      NewSe.Free;
-      OldSe.Free;
     end;
   end;
 
@@ -6659,7 +6675,12 @@ begin
     end;
   end;
   TrimTail(EXT_TRIM_CLA, Length(AFacts.CallLiteralArgs));
-  if HasV163Tables then PutV163Rows;
+  if HasV163Tables then
+  begin
+    PutStringExprs;
+    PutMemberStringWrites;
+    PutCallArgCounts;
+  end;
 end;
 
 { The WHERE clause of a by-routine reader: one col = :param term per GIVEN (> 0) filter, so SQLite
@@ -8469,6 +8490,7 @@ begin
   FQFileStamp.Free;
   FQInsertSymbol.Free;
   FQUpdateSymbol.Free;
+  FQUpdateSymbolPos.Free;
   FClaims.Free;
   FQInsertTrigram.Free;
   FQInsertRef.Free;
@@ -11297,6 +11319,8 @@ type
     FOccurrence   : TDictionary<string, Integer>;
     FGroupLast    : TDictionary<string, Int64>;  { lower(name) -> the last id this emission gave the group }
     FOldPropSpec  : TDictionary<Int64, string>;  { old property id -> its property-spec refs }
+    FOldBound     : TDictionary<Int64, string>;  { 1.63 X1: old id -> SymbolBoundDigest of the stored row }
+    FOldPos       : TDictionary<Int64, string>;  { 1.63 X1: old id -> SymbolPosDigest of the stored row }
     FAdded, FChanged, FRemoved: TList<Int64>;
     function NewKey(const ASymbol: TSymbol): string;
     procedure NoteEmitted(AId: Int64; const AKey: string; const ASymbol: TSymbol);
@@ -11321,6 +11345,8 @@ begin
   FOccurrence   := TDictionary<string, Integer>.Create;
   FGroupLast    := TDictionary<string, Int64>.Create;
   FOldPropSpec  := nil; { set by LoadSymbolClaims }
+  FOldBound     := TDictionary<Int64, string>.Create;
+  FOldPos       := TDictionary<Int64, string>.Create;
   FAdded        := TList<Int64>.Create;
   FChanged      := TList<Int64>.Create;
   FRemoved      := TList<Int64>.Create;
@@ -11328,6 +11354,8 @@ end;
 
 destructor TSymbolClaimMap.Destroy;
 begin
+  FOldBound.Free;
+  FOldPos.Free;
   FOldIdByKey.Free;
   FOldFp.Free;
   FOldName.Free;
@@ -11358,19 +11386,32 @@ end;
   parent (compared through the key) and the positions. Reading the column list
   from the row, not from a fixed list, makes a column added later part of the
   fingerprint by default -- the conservative direction. }
-function SymbolRowFingerprint(ADs: TDataSet): string;
+function SymbolFingerprintFields(ADs: TDataSet): TArray<TField>;
 var
   I: Integer;
   F: TField;
+begin
+  Result:= nil;
+  for I:= 0 to ADs.FieldCount - 1 do
+  begin
+    F:= ADs.Fields[I];
+    if MatchText(F.FieldName, ['id', 'file_id', 'parent_id', 'start_line', 'start_col', 'end_line', 'end_col',
+                               'impl_start_line', 'impl_end_line']) then Continue;
+    Result:= Result + [F];
+  end;
+end;
+
+{ The CURRENT row's values of AFields, NULL-marked and separated. 1.63 X1: the field list is
+  resolved once per open dataset (SymbolFingerprintFields / FieldsByName), not per row. }
+function FieldsDigest(const AFields: TArray<TField>): string;
+var
+  F : TField;
   SB: TStringBuilder;
 begin
   SB:= TStringBuilder.Create;
   try
-    for I:= 0 to ADs.FieldCount - 1 do
+    for F in AFields do
     begin
-      F:= ADs.Fields[I];
-      if MatchText(F.FieldName, ['id', 'file_id', 'parent_id', 'start_line', 'start_col', 'end_line', 'end_col',
-                                 'impl_start_line', 'impl_end_line']) then Continue;
       if F.IsNull then SB.Append(SYMID_NULL) else SB.Append(F.AsString);
       SB.Append(SYMID_KEY_SEP);
     end;
@@ -11378,6 +11419,53 @@ begin
   finally
     SB.Free;
   end;
+end;
+
+{ 1.63 X1 (CONTRACTS-163 0.1). The columns FQUpdateSymbol SETs, split into the non-position
+  ones (SYM_BOUND_COLS, file_id left out: a claim never leaves its file) and the positions
+  (SYM_POS_COLS). SymbolBoundDigest / SymbolPosDigest render a TSymbol EXACTLY as
+  BindSymbolParams binds it and FieldsDigest reads it back (integers as decimal text, the
+  NULL-when-empty columns as SYMID_NULL; strings are stored and fetched untrimmed, StrsTrim off),
+  so "digests equal" is "every `col IS NOT :param` of FQUpdateSymbol is false". A digest that
+  differs only by rendering (an older row with NULL where the bind gives '') costs the full
+  UPDATE, never a skipped write. Any change to BindSymbolParams must change these two. }
+const
+  SYM_BOUND_COLS: array[0..14] of string = ('parent_id', 'kind', 'name', 'qualified_name', 'signature', 'modifiers',
+    'section', 'heritage', 'is_virtual', 'is_helper', 'prop_access', 'directives', 'vis_explicit', 'generic_params',
+    'is_class_method');
+  SYM_POS_COLS: array[0..5] of string = ('start_line', 'start_col', 'end_line', 'end_col', 'impl_start_line',
+    'impl_end_line');
+
+function FieldsByName(ADs: TDataSet; const ANames: array of string): TArray<TField>;
+var
+  N: string;
+begin
+  Result:= nil;
+  for N in ANames do Result:= Result + [ADs.FieldByName(N)];
+end;
+
+function SymbolBoundDigest(const ASymbol: TSymbol): string;
+
+  function NullIfEmpty(const AValue: string): string;
+  begin
+    Result:= if AValue = '' then SYMID_NULL else AValue;
+  end;
+
+begin
+  Result:= (if ASymbol.ParentId >= 0 then IntToStr(ASymbol.ParentId) else SYMID_NULL) + SYMID_KEY_SEP +
+    ASymbol.Kind.ToText + SYMID_KEY_SEP + ASymbol.Name + SYMID_KEY_SEP + ASymbol.QualifiedName + SYMID_KEY_SEP +
+    ASymbol.Signature + SYMID_KEY_SEP + ASymbol.Modifiers + SYMID_KEY_SEP + ASymbol.Section + SYMID_KEY_SEP +
+    NullIfEmpty(ASymbol.Heritage) + SYMID_KEY_SEP + IntToStr(Ord(ASymbol.IsVirtual)) + SYMID_KEY_SEP +
+    IntToStr(Ord(ASymbol.IsHelper)) + SYMID_KEY_SEP + NullIfEmpty(ASymbol.PropAccess) + SYMID_KEY_SEP +
+    ASymbol.Directives + SYMID_KEY_SEP + IntToStr(Ord(ASymbol.VisExplicit)) + SYMID_KEY_SEP +
+    NullIfEmpty(ASymbol.GenericParams) + SYMID_KEY_SEP + IntToStr(Ord(ASymbol.IsClassMethod)) + SYMID_KEY_SEP;
+end;
+
+function SymbolPosDigest(const ASymbol: TSymbol): string;
+begin
+  Result:= IntToStr(ASymbol.StartLine) + SYMID_KEY_SEP + IntToStr(ASymbol.StartCol) + SYMID_KEY_SEP +
+    IntToStr(ASymbol.EndLine) + SYMID_KEY_SEP + IntToStr(ASymbol.EndCol) + SYMID_KEY_SEP +
+    IntToStr(ASymbol.ImplStartLine) + SYMID_KEY_SEP + IntToStr(ASymbol.ImplEndLine) + SYMID_KEY_SEP;
 end;
 
 function TSymbolClaimMap.NewKey(const ASymbol: TSymbol): string;
@@ -11455,6 +11543,9 @@ begin
       SigFld  := Q.FieldByName('signature');
       NameFld := Q.FieldByName('name');
       IncFld  := Q.FindField('inc_variant');
+      var FpFields   : TArray<TField>:= SymbolFingerprintFields(Q);
+      var BoundFields: TArray<TField>:= FieldsByName(Q, SYM_BOUND_COLS);
+      var PosFields  : TArray<TField>:= FieldsByName(Q, SYM_POS_COLS);
       while not Q.Eof do
       begin
         Id:= IdFld.AsLargeInt;
@@ -11467,7 +11558,9 @@ begin
         Key:= Tuple + SYMID_OCC_SEP + IntToStr(N);
         OldKeyById.AddOrSetValue(Id, Key);
         Claims.FOldIdByKey.AddOrSetValue(Key, Id);
-        Claims.FOldFp.AddOrSetValue(Id, SymbolRowFingerprint(Q));
+        Claims.FOldFp.AddOrSetValue(Id, FieldsDigest(FpFields));
+        Claims.FOldBound.AddOrSetValue(Id, FieldsDigest(BoundFields));
+        Claims.FOldPos.AddOrSetValue(Id, FieldsDigest(PosFields));
         Claims.FOldName.AddOrSetValue(Id, NameFld.AsString);
         Claims.FOldKind.AddOrSetValue(Id, KindFld.AsString);
         if (IncFld <> nil) and (not IncFld.IsNull) and (IncFld.AsInteger <> 0) then Claims.FOldIncNonZero.AddOrSetValue(Id, True);
@@ -11594,11 +11687,12 @@ begin
       Q.ParamByName('f').AsLargeInt:= Claims.FFileId;
       Q.Open;
       var IdF: TField:= Q.FieldByName('id');
+      var FpFields: TArray<TField>:= SymbolFingerprintFields(Q);
       while not Q.Eof do
       begin
         Id:= IdF.AsLargeInt;
         if Claims.FClaimed.ContainsKey(Id) and Claims.FOldFp.TryGetValue(Id, OldFp) and
-           (SymbolRowFingerprint(Q) <> OldFp) then Claims.FChanged.Add(Id);
+           (FieldsDigest(FpFields) <> OldFp) then Claims.FChanged.Add(Id);
         Q.Next;
       end;
     finally
@@ -12231,11 +12325,44 @@ begin
     begin
       Claims.FClaimed.Add(OldId, True);
       Claims.FGroupLast.AddOrSetValue(LcGroup, OldId);
-      BindSymbolParams(FQUpdateSymbol, ASymbol);
-      FQUpdateSymbol.ParamByName('fid').AsLargeInt:= AToken.FileId;
-      FQUpdateSymbol.ParamByName('id' ).AsLargeInt:= OldId;
-      FQUpdateSymbol.ExecSQL;
-      if FQUpdateSymbol.RowsAffected > 0 then Inc(FEmitSymWritten) else Inc(FEmitSymSame);
+      { 1.63 X1 (CONTRACTS-163 0.1): decide in memory what the IS NOT guard of FQUpdateSymbol
+        decides in SQL. Every statement of an in-place emit costs far more than on a fresh
+        index (FK enforcement after OpenFileTx's cascaded deletes, measured), so an unchanged
+        row executes nothing, and a row whose only change is its position gets an UPDATE
+        that touches no indexed and no FK column. }
+      var OldDigest: string;
+      if Claims.FOldBound.TryGetValue(OldId, OldDigest) and (OldDigest = SymbolBoundDigest(ASymbol)) then
+      begin
+        if Claims.FOldPos.TryGetValue(OldId, OldDigest) and (OldDigest = SymbolPosDigest(ASymbol)) then
+          Inc(FEmitSymSame)
+        else
+        begin
+          if FQUpdateSymbolPos = nil then
+          begin
+            FQUpdateSymbolPos:= TFDQuery.Create(nil);
+            FQUpdateSymbolPos.Connection:= FConn;
+            FQUpdateSymbolPos.SQL.Text:= 'UPDATE symbols SET start_line = :sl, start_col = :sc, end_line = :el, ' +
+              'end_col = :ec, impl_start_line = :isl, impl_end_line = :iel WHERE id = :id';
+          end;
+          FQUpdateSymbolPos.ParamByName('sl' ).AsInteger := ASymbol.StartLine;
+          FQUpdateSymbolPos.ParamByName('sc' ).AsInteger := ASymbol.StartCol;
+          FQUpdateSymbolPos.ParamByName('el' ).AsInteger := ASymbol.EndLine;
+          FQUpdateSymbolPos.ParamByName('ec' ).AsInteger := ASymbol.EndCol;
+          FQUpdateSymbolPos.ParamByName('isl').AsInteger := ASymbol.ImplStartLine;
+          FQUpdateSymbolPos.ParamByName('iel').AsInteger := ASymbol.ImplEndLine;
+          FQUpdateSymbolPos.ParamByName('id' ).AsLargeInt:= OldId;
+          FQUpdateSymbolPos.ExecSQL;
+          Inc(FEmitSymWritten);
+        end;
+      end
+      else
+      begin
+        BindSymbolParams(FQUpdateSymbol, ASymbol);
+        FQUpdateSymbol.ParamByName('fid').AsLargeInt:= AToken.FileId;
+        FQUpdateSymbol.ParamByName('id' ).AsLargeInt:= OldId;
+        FQUpdateSymbol.ExecSQL;
+        if FQUpdateSymbol.RowsAffected > 0 then Inc(FEmitSymWritten) else Inc(FEmitSymSame);
+      end;
       { inc_variant defaults to 0 on an insert and TagSymbolIncVariant sets it next. }
       if Claims.FOldIncNonZero.ContainsKey(OldId) then
         FConn.ExecSQL('UPDATE symbols SET inc_variant = 0 WHERE id = ?', [OldId]);
