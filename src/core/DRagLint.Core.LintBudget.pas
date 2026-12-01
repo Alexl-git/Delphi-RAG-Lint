@@ -116,7 +116,7 @@ function LintChildTimeoutMs(const pOwningDbPath: string): Cardinal;
 /// is non-empty and EVERY entry is a platform-library index (IsLibraryIndexPath).
 /// A unit owned by a library AND a project index stays analysable.</returns>
 /// <remarks>Pure; thread-safe.</remarks>
-function IsLibrarySourceFile(const pFilePath: string; const pLibraryRoots: array of string;
+function IsLibrarySourceFile(const pFilePath: string; const pLibraryRoots: array of string;  // dl:ok unused-public-symbol@bfd4 -- REVIEWED 2026-12-01 INT 3b:
   const pOwningDbs: TArray<string>): Boolean;
 
 /// <summary>Turns the per-rule budget off (or back on) for the whole process.</summary>

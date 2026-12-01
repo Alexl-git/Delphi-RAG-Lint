@@ -40,9 +40,9 @@ uses
   FireDAC.Comp.Client,
   FireDAC.Stan.Param,
   DRagLint.Core.Model, // dl:unit DRagLint.Core.Model accepted -- DRAG_HOME_DIR names the _D-RAG folder of a project index
-  DRagLint.FieldRepo.Schema,
+  DRagLint.FieldRepo.Schema, // dl:unit DRagLint.FieldRepo.Schema accepted -- Schema owns the repository column names; the verb reads LOOKUP_DATASET by that name
   DRagLint.FieldRepo.DfmRead,
-  DRagLint.FieldRepo.LookupTier,
+  DRagLint.FieldRepo.LookupTier, // dl:unit DRagLint.FieldRepo.LookupTier accepted -- the lookup row filter is the tier contract (contracts-162 2.6) every lookup reader shares
   DRagLint.FieldRepo.LookupFacts,
   DRagLint.FieldRepo.LookupTables,
   DRagLint.FieldRepo.LookupSource,

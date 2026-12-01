@@ -88,7 +88,7 @@ function ReadLookupSettings(pSettings: TProjectSettings): TLookupSettings;
 /// <param name="pJson">The whole drag-lint-project.json text; '' = the defaults.</param>
 /// <returns>As ReadLookupSettings.</returns>
 /// <remarks>The seam ReadLookupSettings and the tests share. Never raises.</remarks>
-function ParseLookupSettings(const pJson: string): TLookupSettings;
+function ParseLookupSettings(const pJson: string): TLookupSettings;  // dl:ok unused-public-symbol@acf2 -- REVIEWED 2026-12-01 INT 3b: public API pinned by its DUnit test project under tests\fieldrepo (outside the cli closure) and by contracts-162
 
 implementation
 

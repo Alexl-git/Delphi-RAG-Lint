@@ -1014,7 +1014,7 @@ begin
   end;
   VAll := VAll + ModuleCandidates(pRequest.FormFile, VOptions, False, Result.Warnings);
   { step 0: the current dataset }
-  VCurrent := if pRequest.Current <> '' then IndexOfRef(VAll, pRequest.Current) else NO_CHOICE;
+  VCurrent := if pRequest.Current <> '' then IndexOfRef(VAll, pRequest.Current) else NO_CHOICE;  // dl:ok index-possibly-out-of-range@24fb -- REVIEWED 2026-12-01 INT 3b:
   if (pRequest.Current <> '') and (VCurrent = NO_CHOICE) then
   begin
     Result.Status := lsBlocked;

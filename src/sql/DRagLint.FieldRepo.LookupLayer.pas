@@ -20,27 +20,27 @@ const
   /// clash with its own function DLLookupLayer: dcc E2004).</summary>
   DL_LOOKUP_LAYER_UNIT = 'DLLookupLayerIntf';
   /// <summary>GUID of IDLLookupLayer (spec 5.3, fixed in revision 3).</summary>
-  DL_LOOKUP_LAYER_GUID = '{DF4E1767-DB78-4B7F-9FAD-4BEC612DCCD7}';
+  DL_LOOKUP_LAYER_GUID = '{DF4E1767-DB78-4B7F-9FAD-4BEC612DCCD7}';  // dl:ok unused-global@8626 -- REVIEWED 2026-12-01 INT 3b: spec 5.4 ORM3 wire / region vocabulary named for the contract; the generators emit these strings inside generated unit text, so no Pascal reference exists
   /// <summary>The form region that wires lookup fields in code.</summary>
   DL_LOOKUP_WIRE_REGION = 'DL-LOOKUP-WIRE';
   /// <summary>The form region that calls the wire method.</summary>
-  DL_LOOKUP_CALL_REGION = 'DL-LOOKUP-CALL';
+  DL_LOOKUP_CALL_REGION = 'DL-LOOKUP-CALL';  // dl:ok unused-global@5e1b -- REVIEWED 2026-12-01 INT 3b: spec 5.4 ORM3 wire / region vocabulary named for the contract; the generators emit these strings inside generated unit text, so no Pascal reference exists
   /// <summary>The generated wire method of a form.</summary>
   DL_LOOKUP_WIRE_METHOD = 'DLWireLookups';
   /// <summary>ORM3 wire (spec 5.4): the command that carries a lookup load; 'cmdLookupLoad' if S.0's T0 says unknown
   /// payload keys are rejected.</summary>
-  DL_LOOKUP_WIRE_COMMAND = 'cmdTableLoad';
+  DL_LOOKUP_WIRE_COMMAND = 'cmdTableLoad';  // dl:ok unused-global@d565 -- REVIEWED 2026-12-01 INT 3b: spec 5.4 ORM3 wire / region vocabulary named for the contract; the generators emit these strings inside generated unit text, so no Pascal reference exists
   /// <summary>ORM3 wire: the payload key that marks a lookup load (before WHERE=).</summary>
-  DL_LOOKUP_WIRE_SRC = 'SRC=LOOKUP';
+  DL_LOOKUP_WIRE_SRC = 'SRC=LOOKUP';  // dl:ok unused-global@d876 -- REVIEWED 2026-12-01 INT 3b: spec 5.4 ORM3 wire / region vocabulary named for the contract; the generators emit these strings inside generated unit text, so no Pascal reference exists
   /// <summary>ORM3 wire: the payload key of the client's table version.</summary>
-  DL_LOOKUP_WIRE_VER = 'VER=';
+  DL_LOOKUP_WIRE_VER = 'VER=';  // dl:ok unused-global@eee0 -- REVIEWED 2026-12-01 INT 3b: spec 5.4 ORM3 wire / region vocabulary named for the contract; the generators emit these strings inside generated unit text, so no Pascal reference exists
   /// <summary>ORM3 wire: the payload key of the reload-all request (E3).</summary>
-  DL_LOOKUP_WIRE_RELOAD = 'RELOAD=ALL';
+  DL_LOOKUP_WIRE_RELOAD = 'RELOAD=ALL';  // dl:ok unused-global@61dd -- REVIEWED 2026-12-01 INT 3b: spec 5.4 ORM3 wire / region vocabulary named for the contract; the generators emit these strings inside generated unit text, so no Pascal reference exists
   /// <summary>ORM3 wire: the TABLE= value of the reload-all request (the table-load command refuses an empty
   /// table).</summary>
-  DL_LOOKUP_WIRE_ALL_TABLE = '*';
+  DL_LOOKUP_WIRE_ALL_TABLE = '*';  // dl:ok unused-global@37cc -- REVIEWED 2026-12-01 INT 3b: spec 5.4 ORM3 wire / region vocabulary named for the contract; the generators emit these strings inside generated unit text, so no Pascal reference exists
   /// <summary>ORM3 wire: the answer key of the reload-all request, followed by the table count (E3).</summary>
-  DL_LOOKUP_WIRE_RELOADED = 'RELOADED=';
+  DL_LOOKUP_WIRE_RELOADED = 'RELOADED=';  // dl:ok unused-global@656e -- REVIEWED 2026-12-01 INT 3b: spec 5.4 ORM3 wire / region vocabulary named for the contract; the generators emit these strings inside generated unit text, so no Pascal reference exists
   /// <summary>--impl orm3 refuses a client / server dir that contains this folder (E7).</summary>
   DL_LOOKUP_ORM3_FORBIDDEN_DIR = '\COMMON\OBJECTS';
 
@@ -63,21 +63,21 @@ type
 
 /// <summary>The text of DLLookupLayerIntf.pas (spec 5.3, byte-exact, CRLF).</summary>
 /// <returns>The unit text, byte-equal to ORM3 CLIENT DLLookupLayerIntf.pas (hg 72cf2930cb82).</returns>
-function LookupLayerInterfaceUnit: string;
+function LookupLayerInterfaceUnit: string;  // dl:ok unused-public-symbol@8be9 -- REVIEWED 2026-12-01 INT 3b: public API pinned by its DUnit test project under tests\fieldrepo (outside the cli closure) and by contracts-162
 
 /// <summary>One line of the DL-LOOKUP-WIRE region.</summary>
 /// <param name="pDataset">The dataset that owns the lookup field.</param>
 /// <param name="pField">The lookup field.</param>
 /// <param name="pTable">The lookup table.</param>
 /// <returns>The line, without indent: '&lt;pDataset&gt;&lt;pField&gt;.LookupDataSet := DLLookupLayer.LookupTable(''&lt;pTable&gt;'');'.</returns>
-function LookupWireLine(const pDataset, pField, pTable: string): string;
+function LookupWireLine(const pDataset, pField, pTable: string): string;  // dl:ok unused-public-symbol@f515 -- REVIEWED 2026-12-01 INT 3b: public API pinned by its DUnit test project under tests\fieldrepo (outside the cli closure) and by contracts-162
 
 /// <summary>The DL-LOOKUP-WIRE region of a form.</summary>
 /// <param name="pFormClass">The form class.</param>
 /// <param name="pLines">The wire lines.</param>
 /// <returns>The DLFR region (marker lines with their hash, CRLF) holding the method DLWireLookups of pFormClass; '' when
 /// pLines is empty.</returns>
-function LookupWireRegion(const pFormClass: string; const pLines: TArray<string>): string;
+function LookupWireRegion(const pFormClass: string; const pLines: TArray<string>): string;  // dl:ok unused-public-symbol@ea97 -- REVIEWED 2026-12-01 INT 3b: public API pinned by its DUnit test project under tests\fieldrepo (outside the cli closure) and by contracts-162
 
 /// <summary>The file changes of `repo gen-lookup-layer`.</summary>
 /// <param name="pRepo">The open repository; read only.</param>
@@ -93,14 +93,14 @@ function PlanLookupLayer(pRepo: TFDConnection; const pOptions: TLookupLayerOptio
 /// <summary>The tier 3 probe.</summary>
 /// <param name="pSettings">The project's lookup settings.</param>
 /// <returns>The probe: Kind 'layer'; Available when the tier is 3 (the interface unit is always generatable).</returns>
-function LookupLayerProbe(const pSettings: TLookupSettings): TLookupFallbackProbe;
+function LookupLayerProbe(const pSettings: TLookupSettings): TLookupFallbackProbe;  // dl:ok unused-public-symbol@6005 -- REVIEWED 2026-12-01 INT 3b: public API pinned by its DUnit test project under tests\fieldrepo (outside the cli closure) and by contracts-162
 
 /// <summary>The tier 3 plan: the interface unit and the form's wire region.</summary>
 /// <param name="pSettings">The project's lookup settings.</param>
 /// <param name="pClientDir">Folder of the client units.</param>
 /// <returns>The plan callback: the interface unit (nil when pClientDir is '' or the tier is not 3) and pWireLine =
 /// LookupWireLine.</returns>
-function LookupLayerPlan(const pSettings: TLookupSettings; const pClientDir: string): TLookupFallbackPlan;
+function LookupLayerPlan(const pSettings: TLookupSettings; const pClientDir: string): TLookupFallbackPlan;  // dl:ok unused-public-symbol@e715 -- REVIEWED 2026-12-01 INT 3b: public API pinned by its DUnit test project under tests\fieldrepo (outside the cli closure) and by contracts-162
 
 implementation
 
@@ -109,7 +109,7 @@ uses
   System.IOUtils,
   DRagLint.Core.Encoding,
   DRagLint.FieldRepo.HandlersRegions,
-  DRagLint.FieldRepo.LookupLayerOrm3Client,
+  DRagLint.FieldRepo.LookupLayerOrm3Client,  // dl:ok circular-uses@6268 -- REVIEWED 2026-12-01 INT 3b:
   DRagLint.FieldRepo.LookupLayerOrm3Server;
 
 const

@@ -1,4 +1,4 @@
-unit DRagLint.FieldRepo.LookupLocal;
+unit DRagLint.FieldRepo.LookupLocal;  // dl:ok unit-used-by-no-unit@ff5f -- REVIEWED 2026-12-01 INT 3b:
 
 { drag-lint 1.62 -- lookup fallback tiers 1 / 2: the plan of a generated TFDTable / TFDQuery that holds a lookup table
   (spec docs\superpowers\specs\2026-12-01-fieldrepo-lookup-source-design.md section 5.2; contract
@@ -15,7 +15,7 @@ unit DRagLint.FieldRepo.LookupLocal;
 interface
 
 uses
-  DRagLint.FieldRepo.LookupTier,
+  DRagLint.FieldRepo.LookupTier, // dl:unit DRagLint.FieldRepo.LookupTier accepted -- the local lookup query is the tier contract (contracts-162 2.6) owned by LookupTier
   DRagLint.FieldRepo.LookupFacts,
   DRagLint.FieldRepo.LookupSource;
 
@@ -31,7 +31,7 @@ uses
 /// fieldrepo.lookup.local.module), the module not found, a DFM or unit that cannot be edited safely (the DFM writer's
 /// refusals: conditional compilation, a line that holds other code) or holds a non-ASCII byte.</returns>
 /// <remarks>The probe never writes. It reads the DFM of the form and of the module and the units beside them.</remarks>
-function LookupLocalProbe(const pSettings: TLookupSettings; const pFacts: ILookupFacts): TLookupFallbackProbe;
+function LookupLocalProbe(const pSettings: TLookupSettings; const pFacts: ILookupFacts): TLookupFallbackProbe;  // dl:ok unused-public-symbol@009d -- REVIEWED 2026-12-01 INT 3b: public API pinned by its DUnit test project under tests\fieldrepo (outside the cli closure) and by contracts-162
 
 /// <summary>The tier 1 / 2 plan: the file changes that add the local dataset.</summary>
 /// <param name="pSettings">The project's lookup settings.</param>
@@ -46,7 +46,7 @@ function LookupLocalProbe(const pSettings: TLookupSettings; const pFacts: ILooku
 /// <exception cref="EDfmWriteError">The fallback is not available, or the probe is stale.</exception>
 /// <remarks>The plan reads the files at the time of the call. The planner has to give a second lookup into the same
 /// table the files of the first one (or call the probe again after applying), else it generates the component twice.</remarks>
-function LookupLocalPlan(const pSettings: TLookupSettings; const pFacts: ILookupFacts): TLookupFallbackPlan;
+function LookupLocalPlan(const pSettings: TLookupSettings; const pFacts: ILookupFacts): TLookupFallbackPlan;  // dl:ok unused-public-symbol@325f -- REVIEWED 2026-12-01 INT 3b: public API pinned by its DUnit test project under tests\fieldrepo (outside the cli closure) and by contracts-162
 
 implementation
 

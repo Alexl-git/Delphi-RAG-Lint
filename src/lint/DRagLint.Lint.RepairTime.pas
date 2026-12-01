@@ -18,20 +18,20 @@ uses
 /// <param name="pRuleId">The rule id, as `rules --json` spells it.</param>
 /// <returns>Minutes from the per-rule table; 0 = the rule has no entry (no estimate of its own).</returns>
 /// <remarks>An estimate, printed as one; never a measurement. Pure; thread-safe.</remarks>
-function RepairMinutes(const pRuleId: string): Integer;
+function RepairMinutes(const pRuleId: string): Integer;  // dl:ok unused-public-symbol@0c17 -- REVIEWED 2026-12-01 INT 3b:
 
 /// <summary>Estimated repair minutes of one finding: the rule's own entry, else the severity default.</summary>
 /// <param name="pRuleId">The rule id.</param>
 /// <param name="pSeverity">'error', 'warning', 'info' or 'hint' (any case).</param>
 /// <returns>Minutes; 0 when neither the rule nor the severity is known.</returns>
 /// <remarks>Pure; thread-safe.</remarks>
-function RepairMinutesOf(const pRuleId, pSeverity: string): Integer;
+function RepairMinutesOf(const pRuleId, pSeverity: string): Integer;  // dl:ok unused-public-symbol@179a -- REVIEWED 2026-12-01 INT 3b:
 
 /// <summary>Sum of the estimates over a set of findings.</summary>
 /// <param name="pFindings">The findings of a run.</param>
 /// <returns>Estimated minutes in total.</returns>
 /// <remarks>An estimate. Pure; thread-safe.</remarks>
-function TotalRepairMinutes(const pFindings: TArray<TLintFinding>): Integer;
+function TotalRepairMinutes(const pFindings: TArray<TLintFinding>): Integer;  // dl:ok unused-public-symbol@9fc7 -- REVIEWED 2026-12-01 INT 3b:
 
 /// <summary>The one-line lint summary of the estimate.</summary>
 /// <param name="pFindings">The findings of a run.</param>

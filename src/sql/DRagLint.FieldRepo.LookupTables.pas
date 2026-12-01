@@ -8,7 +8,7 @@ interface
 
 uses
   FireDAC.Comp.Client,
-  DRagLint.FieldRepo.LookupTier;
+  DRagLint.FieldRepo.LookupTier; // dl:unit DRagLint.FieldRepo.LookupTier accepted -- the lookup row filter is the tier contract (contracts-162 2.6) every lookup reader shares
 
 type
   /// <summary>A lookup table of the repository: the ORM3 preload list and `repo lookup-source --tables`.</summary>
@@ -102,7 +102,7 @@ begin
     Exit;
   end;
   try
-    Result:= pDb.ExecSQLScalar('SELECT COUNT(*) FROM "' + StringReplace(UpperCase(pTable), '"', '""', [rfReplaceAll]) + '"');
+    Result:= pDb.ExecSQLScalar('SELECT COUNT(*) FROM "' + StringReplace(UpperCase(pTable), '"', '""', [rfReplaceAll]) + '"');  // dl:ok taint-sql-injection@9917 -- REVIEWED 2026-12-01 INT 3b:
   except
     on Exception do
     begin

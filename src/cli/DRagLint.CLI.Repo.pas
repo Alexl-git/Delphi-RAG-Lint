@@ -86,9 +86,9 @@ uses
   DRagLint.CLI.RepoGridWrite, { v160 FRAME: write-grid (lane FR-WRITE) }  // dl:ok uses-global-census@f4dd -- REVIEWED v160 INT: the repo dispatcher needs only the verb entry point of this unit
   DRagLint.CLI.RepoCalcGen, { v161 FRAME2: gen-calc (lane FR2-CALC) }  // dl:ok uses-global-census@6447 -- REVIEWED 2026-11-30 v161 INT: the repo dispatcher needs only the verb entry point and sub-verb list of this unit
   DRagLint.CLI.RepoEventGen, { v161 FRAME2: gen-events (lane FR2-EVENTS) }  // dl:ok uses-global-census@ded1 -- REVIEWED 2026-11-30 v161 INT: the repo dispatcher needs only the verb entry point and sub-verb list of this unit
-  DRagLint.CLI.RepoLookup, { v162 LOOKUP-RES: lookup-source }
-  DRagLint.CLI.RepoLookupLayer, { v162 LOOKUP-LAYER: gen-lookup-layer }
-  DRagLint.FieldRepo.Describe, { v162 FR3-CLI: describe }
+  DRagLint.CLI.RepoLookup, { v162 LOOKUP-RES: lookup-source } // dl:unit DRagLint.CLI.RepoLookup accepted -- the sub-verb list is the dispatch table of the repo verb RepoLookup implements
+  DRagLint.CLI.RepoLookupLayer, { v162 LOOKUP-LAYER: gen-lookup-layer } // dl:unit DRagLint.CLI.RepoLookupLayer accepted -- the sub-verb list is the dispatch table of the repo verb RepoLookupLayer implements
+  DRagLint.FieldRepo.Describe, { v162 FR3-CLI: describe } // dl:unit DRagLint.FieldRepo.Describe accepted -- the sub-verb list is the dispatch table of the repo verb Describe implements
   DRagLint.CLI.RepoFieldUsage { v156 FUSAGE } // dl:unit DRagLint.CLI.RepoFieldUsage accepted -- repo_fieldusage_subs is the sub-verb list of that verb; the dispatcher routes exactly those names
   ;
 

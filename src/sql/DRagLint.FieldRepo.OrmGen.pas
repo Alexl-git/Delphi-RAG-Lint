@@ -1050,7 +1050,7 @@ function OrmPlanFile(const pFileName: string; pLines: TStrings): TOrmFileChange;
 /// <returns>The FIELD_NAMEs, ordered by name; empty when every column is typed.</returns>
 /// <remarks>An untyped column makes the generated unit not compile (a field with no type), so PlanGenOrm and
 /// PlanGenDataService REFUSE such a table and name the first column. Reads only.</remarks>
-function TypelessColumns(pRepo: TFDConnection; const pTable: string): TArray<string>;
+function TypelessColumns(pRepo: TFDConnection; const pTable: string): TArray<string>;  // dl:ok unused-public-symbol@5e10 -- REVIEWED 2026-12-01 INT 3b: public API pinned by its DUnit test project under tests\fieldrepo (outside the cli closure) and by contracts-162
 /// <summary>Refuses a table with an untyped column (v162 ORMGEN5.2 D1): the line
 /// '&lt;pUnitFile&gt;: REFUSED, both units of &lt;table&gt; are left unchanged: column &lt;C&gt; has no VAR_TYPE / FIELD_AS_TYPE ...'.</summary>
 /// <param name="pRepo">Open repository.</param>

@@ -346,7 +346,7 @@ uses
   Data.DB,
   FireDAC.Stan.Param,
   DRagLint.FieldRepo.Handlers,
-  DRagLint.FieldRepo.GridWriteProps;
+  DRagLint.FieldRepo.GridWriteProps; // dl:unit DRagLint.FieldRepo.GridWriteProps accepted -- the cx property names and item-open line are GridWriteProps' DFM vocabulary; GridWrite plans with the same names it writes
 
 const
   PLAN_ID_LENGTH = 16;

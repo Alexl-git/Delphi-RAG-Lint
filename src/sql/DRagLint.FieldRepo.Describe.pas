@@ -42,7 +42,7 @@ uses
   System.Generics.Defaults,
   System.Math,
   FireDAC.Comp.Client,
-  DRagLint.FieldRepo.Schema;
+  DRagLint.FieldRepo.Schema; // dl:unit DRagLint.FieldRepo.Schema accepted -- Schema owns the repository table names; describe reads two of its tables
 
 const
   EXIT_OK = 0;

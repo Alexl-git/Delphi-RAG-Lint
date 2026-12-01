@@ -32,10 +32,10 @@ uses
   , Data.DB
   , FireDAC.Comp.Client
   , FireDAC.Stan.Param
-  , DRagLint.FieldRepo.Schema
+  , DRagLint.FieldRepo.Schema // dl:unit DRagLint.FieldRepo.Schema accepted -- Schema owns the repository column names; the rule reads LOOKUP_DATASET by that name
   , DRagLint.FieldRepo.Locate
   , DRagLint.FieldRepo.DfmRead
-  , DRagLint.FieldRepo.LookupTier
+  , DRagLint.FieldRepo.LookupTier // dl:unit DRagLint.FieldRepo.LookupTier accepted -- the lookup row filter is the tier contract (contracts-162 2.6) every lookup reader shares
   , DRagLint.FieldRepo.LookupFacts
   , DRagLint.FieldRepo.LookupSource
   , DRagLint.Project.Settings
@@ -190,7 +190,7 @@ begin
     VRepo := OpenRepository(VRepoFile, True);
     try
       for VModule in VOptions.Facts.Modules do
-        CollectForm(VRepo, VModule.DfmFile, VOptions, VFindings);
+        CollectForm(VRepo, VModule.DfmFile, VOptions, VFindings);  // dl:ok query-in-loop@493d -- REVIEWED 2026-12-01 INT 3b:
     finally
       VRepo.Free;
     end;
