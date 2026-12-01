@@ -800,6 +800,9 @@ end;
 /// resolved, so IList&lt;TFoo&gt; is judged on IList.</param>
 /// <param name="AStore">Symbol store used to resolve the type's KIND. When nil
 /// or when the type is not indexed, falls back to the naming convention.</param>
+/// <param name="ALibStore">v162 FP-ORM3C: the platform LIBRARY store, asked when
+/// the project store does not know the type (RTL records such as TRttiContext
+/// and TRectF live only there). Nil skips it.</param>
 /// <returns>True to SUPPRESS an object-leak finding for this variable.</returns>
 /// <remarks>INDEX-GROUNDED FIRST, convention only as a fallback. Resolving the
 /// kind through the store is what separates this from a name sniff: a CLASS
@@ -809,7 +812,7 @@ end;
 /// only when the index cannot answer, which is the same absence-over-a-wrong-
 /// verdict policy the ownership fact uses.</remarks>
 function TypeIsRefCountedOrValue(const ATypeText: string;
-  const AStore: ISymbolStore): Boolean;
+  const AStore: ISymbolStore; const ALibStore: ISymbolStore = nil): Boolean;
 var
   Head: string;
   P   : Integer;
@@ -825,15 +828,20 @@ begin
   if P > 0 then Head:= Trim(Copy(Head, 1, P - 1));
   if Head = '' then Exit;
 
-  { Index-grounded: an interface or a record cannot leak. }
-  if AStore <> nil then
+  { Index-grounded: an interface or a record cannot leak. The type IS indexed
+    and is not an interface/record -> it is a class or similar and CAN leak;
+    trust the index over the convention below. v162 FP-ORM3C: the project index
+    has never seen an RTL type, so the LIBRARY index is asked next, by the same
+    verdict rule. }
+  for var Store in [AStore, ALibStore] do
   begin
-    Syms:= AStore.FindSymbolsByExactName(Head);
+    if Store = nil then Continue;
+    Syms:= Store.FindSymbolsByExactName(Head);
+    if Length(Syms) = 0 then Continue;
+    Result:= False;
     for S in Syms do
-      if S.Kind in [skInterface, skRecord] then Exit(True);
-    { The type IS indexed and is not an interface/record -> it is a class or
-      similar and CAN leak. Trust the index over the convention below. }
-    if Length(Syms) > 0 then Exit(False);
+      if S.Kind in [skInterface, skRecord] then Result:= True;
+    Exit;
   end;
 
   { Fallback: RTL/third-party value types the index does not cover, plus the
@@ -847,7 +855,10 @@ begin
      or SameText(Head, 'THashSHA2') or SameText(Head, 'THashSHA1') or SameText(Head, 'THashMD5')
      or SameText(Head, 'THashBobJenkins') or SameText(Head, 'TStopwatch') or SameText(Head, 'TTimeSpan')
      { v156 LEAKFP }
-     or SameText(Head, 'TFormatSettings') then
+     or SameText(Head, 'TFormatSettings')
+     { v162 FP-ORM3C: System.Rtti / System.Types records with a Create (TTOTA, ORM3 PDFImport) }
+     or SameText(Head, 'TRttiContext') or SameText(Head, 'TRectF') or SameText(Head, 'TPointF')
+     or SameText(Head, 'TSizeF') or SameText(Head, 'TSize') then
     Exit(True);
   Result:= (Length(Head) >= 2) and (Head[1] = 'I') and CharInSet(Head[2], ['A'..'Z']);
 end;
@@ -881,6 +892,80 @@ begin
   { keep the last dotted segment -- the unit qualification is not the type }
   P:= LastDelimiter('.', Result);
   if P > 0 then Result:= Trim(Copy(Result, P + 1, MaxInt));
+end;
+
+{ v162 FP-ORM3C -- THE SELF-FREEING THREAD. ORM3 COMMON Pipes.Step2.Threads.pas
+  `Worker:= TPipeGreetingThread.Create(..); Worker.Start;` was reported as a leak:
+  an ancestor constructor sets FreeOnTerminate := True, so the thread frees
+  itself and a Free by the caller would be the bug. Text-level on purpose: the
+  question is one assignment inside a constructor body, which no index fact
+  carries. A wrong True only SUPPRESSES (the direction this rule is tuned for). }
+
+{ True when one `constructor <AClass>.<Name>` body in AText sets FreeOnTerminate
+  := True. A body runs to the next line that starts, in column 1, another
+  routine or a unit section. }
+function ConstructorSetsFreeOnTerminate(const AText, AClass: string): Boolean;
+const
+  CStop = '(?im)^(?:(?:constructor|destructor|procedure|function|class|implementation|initialization|finalization)\b|end\.)';
+  CSets = '(?i)\bFreeOnTerminate\s*:=\s*True\b';
+begin
+  Result:= False;
+  if (AText = '') or (AClass = '') then Exit;
+  for var M in TRegEx.Matches(AText, '(?im)^\s*constructor\s+' + TRegEx.Escape(AClass) + '\s*\.') do
+  begin
+    var Rest: string:= Copy(AText, M.Index + M.Length, MaxInt);
+    var Stop: TMatch:= TRegEx.Match(Rest, CStop);
+    if TRegEx.IsMatch(if Stop.Success then Copy(Rest, 1, Stop.Index - 1) else Rest, CSets) then Exit(True);
+  end;
+end;
+
+{ The first heritage name of `AClass = class(TParent, ..)` in AText; '' when the
+  class is not declared there or declares no parent. }
+function ClassParentInText(const AText, AClass: string): string;
+begin
+  var M: TMatch:= TRegEx.Match(AText, '(?i)\b' + TRegEx.Escape(AClass) + '\s*=\s*class\s*\(\s*([A-Za-z_][\w.]*)');
+  Result:= if M.Success then M.Groups[1].Value else '';
+  if Result.Contains('.') then Result:= Copy(Result, LastDelimiter('.', Result) + 1, MaxInt);
+end;
+
+{ True when a constructor of ATypeName, or of one of its ancestors, sets
+  FreeOnTerminate := True. The unit being linted is searched by text (store-free
+  too); with a store, the declaring files of the type and its resolved
+  ancestors are searched as well. Bounded: 16 in-unit hops. }
+function ConstructedThreadFreesItself(const ATypeName, AUnitText: string;
+  const AStore: ISymbolStore): Boolean;
+const
+  CMaxHops = 16;
+begin
+  Result:= False;
+  if ATypeName = '' then Exit;
+  var Cls: string:= ATypeName;
+  for var Hop:= 1 to CMaxHops do
+  begin
+    if ConstructorSetsFreeOnTerminate(AUnitText, Cls) then Exit(True);
+    Cls:= ClassParentInText(AUnitText, Cls);
+    if Cls = '' then Break;
+  end;
+  if AStore = nil then Exit;
+  for var S in AStore.FindSymbolsByExactName(ATypeName) do
+  begin
+    if S.Kind <> skClass then Continue;
+    var Chain: TArray<TTypeAncestor>:= AStore.GetTransitiveAncestors(S.Id);
+    var Own: TTypeAncestor:= Default(TTypeAncestor);
+    Own.Name:= S.Name;
+    Own.FileId:= S.FileId;
+    Own.Resolved:= True;
+    for var A in [Own] + Chain do
+    begin
+      if (not A.Resolved) or (A.FileId <= 0) then Continue;
+      var Path: string:= AStore.GetFilePath(A.FileId);
+      if (Path = '') or not TFile.Exists(Path) then Continue;
+      { ANSI never raises; the search is pure ASCII, so the code page of any
+        non-ASCII byte cannot change the answer. }
+      var Bytes: TBytes:= TFile.ReadAllBytes(Path);
+      if ConstructorSetsFreeOnTerminate(TEncoding.ANSI.GetString(Bytes), A.Name) then Exit(True);
+    end;
+  end;
 end;
 
 { True when the assignment's TARGET variable also appears among the constructor
@@ -3640,6 +3725,11 @@ end;
 /// value purpose whatsoever, so the release is the only thing it can be for.
 /// Exempting every <c>:= nil</c> instead would silence class references, where
 /// there is no refcount and nothing observable happens.</para>
+/// <para>v162 FP-ORM3C: an EMPTY ATypeText is an inline <c>var X:= F(..)</c>
+/// whose type is inferred -- the var table holds no type to resolve. Only a
+/// reference type can later take <c>nil</c>, and the function may return an
+/// interface (ORM3 uAutoTest.pas:1729, <c>CADVM:= nil</c>), so the nil store
+/// is treated as a possible release: a missed dead store, never wrong advice.</para>
 /// </remarks>
 function ReleasesInterfaceRef(const AAsg: TTSNode; const ASrc: TBytes;
   const ATypeText: string; const AStore: ISymbolStore; AFileId: Int64): Boolean;
@@ -3650,7 +3740,7 @@ begin
   Rhs := AAsg.ChildByField('rhs');
   if Rhs.IsNull then Exit;
   if not SameText(Trim(NodeStr(Rhs, ASrc)), 'nil') then Exit;
-  Result := IsInterfaceType(ATypeText, AStore, AFileId);
+  Result := (Trim(ATypeText) = '') or IsInterfaceType(ATypeText, AStore, AFileId);
 end;
 
 /// <summary>True when a store the liveness lattice calls DEAD carries a side
@@ -5262,7 +5352,9 @@ var
                  AssignmentTargetIndex's varAssignDef fix.) }
                and not TypeIsRefCountedOrValue(
                      if Trim(Vars.Get(I).TypeText) <> '' then Vars.Get(I).TypeText else CreateType[I],
-                     AStore)
+                     AStore, ALibStore)
+               { v162 FP-ORM3C: a thread whose constructor chain sets FreeOnTerminate frees itself }
+               and not ConstructedThreadFreesItself(CreateType[I], TEncoding.UTF8.GetString(PF.Src), AStore)
                { the variable is handed to a `finally` -- see FreedInFinallyBlock:
                  what remains open at the exit is the try..except modelling edge,
                  not a missed Free. }
