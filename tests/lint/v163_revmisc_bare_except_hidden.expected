@@ -1,0 +1,11 @@
+# v163 REV-MISC (REV-161 note: bare-except re-raise regex): a `then raise` that
+# survives only inside a { } or (* *) comment or a string literal must NOT
+# silence the rule -- lines 13, 20, 27, 32 fire. Controls: a real conditional
+# re-raise behind a {comment} / parenthesised condition (37) and a begin block
+# whose earlier line carries a // comment (42) stay silent.
+bare-except 13
+bare-except 20
+bare-except 27
+bare-except 32
+!bare-except 37
+!bare-except 42
