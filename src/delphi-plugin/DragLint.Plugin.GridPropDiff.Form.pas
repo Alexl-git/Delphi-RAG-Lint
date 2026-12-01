@@ -8,7 +8,7 @@ unit DragLint.Plugin.GridPropDiff.Form;
     By column    one page per selected column, plus "New columns".
     DFM text     object picker, Before / After side by side; After is rebuilt from the ticked hunks on every tick.
   Buttons: Tick all / Untick all (on this page), Write N (disabled at 0), Cancel. Inserts open ticked, property rows
-  unticked (controller ruling O1). Plain VCL so the dialog builds in a test exe (tests\plugin\gridprop). }
+  unticked (controller ruling O1). Plain VCL of the vcl package only (no vclx: no new equires in the dpk), so the dialog also builds in a test exe (tests\plugin\gridprop). }
 
 interface
 
@@ -22,7 +22,6 @@ uses
   Vcl.ComCtrls,
   Vcl.StdCtrls,
   Vcl.ExtCtrls,
-  Vcl.CheckLst,
   DragLint.Plugin.FieldSelectModel,
   DragLint.Plugin.GridPropDiff.Model;
 
@@ -310,7 +309,7 @@ end;
 function PickGridColumns(const pColumns: TArray<string>; out pChosen: TArray<string>): Boolean;
 var
   VForm: TForm;
-  VList: TCheckListBox;
+  VList: TListView;
   VOk, VCancel: TButton;
   VColumn: string;
   VI: Integer;
@@ -322,19 +321,27 @@ begin
     VForm.Position := poScreenCenter;
     VForm.ClientWidth := PICK_WIDTH;
     VForm.ClientHeight := PICK_HEIGHT;
-    VList := TCheckListBox.Create(VForm); // dl:ok object-leak@2276 -- REVIEWED v162 GRIDPROP: owned by VForm, freed with it
-    VList.Parent := VForm;
+    VList := TListView.Create(VForm);
+    VList.Parent := VForm; // dl:ok object-leak@d99f -- REVIEWED v162 GRIDPROP: created with Owner = VForm, freed with it
     VList.SetBounds(PICK_MARGIN, PICK_MARGIN, PICK_LIST_WIDTH, PICK_LIST_HEIGHT);
-    for VColumn in pColumns do
-      VList.Items.Add(VColumn);
-    VOk := TButton.Create(VForm); // dl:ok object-leak@afb3 -- REVIEWED v162 GRIDPROP: owned by VForm, freed with it
-    VOk.Parent := VForm;
+    VList.ViewStyle := vsList;
+    VList.Checkboxes := True;
+    VList.ReadOnly := True;
+    VList.Items.BeginUpdate;
+    try
+      for VColumn in pColumns do
+        VList.Items.Add.Caption := VColumn;
+    finally
+      VList.Items.EndUpdate;
+    end;
+    VOk := TButton.Create(VForm);
+    VOk.Parent := VForm; // dl:ok object-leak@88f1 -- REVIEWED v162 GRIDPROP: created with Owner = VForm, freed with it
     VOk.Caption := 'OK';
     VOk.ModalResult := mrOk;
     VOk.Default := True;
     VOk.SetBounds(PICK_OK_LEFT, PICK_BUTTON_TOP, PICK_BUTTON_WIDTH, PICK_BUTTON_HEIGHT);
-    VCancel := TButton.Create(VForm); // dl:ok object-leak@9db8 -- REVIEWED v162 GRIDPROP: owned by VForm, freed with it
-    VCancel.Parent := VForm;
+    VCancel := TButton.Create(VForm);
+    VCancel.Parent := VForm; // dl:ok object-leak@7176 -- REVIEWED v162 GRIDPROP: created with Owner = VForm, freed with it
     VCancel.Caption := 'Cancel';
     VCancel.ModalResult := mrCancel;
     VCancel.Cancel := True;
@@ -342,8 +349,8 @@ begin
     Result := VForm.ShowModal = mrOk;
     if Result then
       for VI := 0 to VList.Items.Count - 1 do
-        if VList.Checked[VI] then
-          pChosen := pChosen + [VList.Items[VI]];
+        if VList.Items[VI].Checked then
+          pChosen := pChosen + [VList.Items[VI].Caption];
     Result := Result and (Length(pChosen) > 0);
   finally
     VForm.Free;
