@@ -22,12 +22,17 @@ uses
   DRagLint.FieldRepo.LookupLayer in '..\..\src\sql\DRagLint.FieldRepo.LookupLayer.pas';
 
 const
-  ORM3_FILE = 'C:\Projects\DB\ORM3\CLIENT\DLLookupLayerIntf.pas';
+  MAX_ASCII = 127;
+  FIRST_ARG = 1;
+  LF = 10;
+  CR = 13;
+  TIER_LAYER = 3;
 
 var
   GPass: Integer = 0;
   GFail: Integer = 0;
   GBase: string;
+  GOrm3File: string;
 
 procedure Check(const pName: string; pCond: Boolean; const pDetail: string = '');
 begin
@@ -61,9 +66,9 @@ begin
   Golden:= TFile.ReadAllBytes(GBase + 'fixtures\lookupsrc\tier3-interface\DLLookupLayerIntf.pas');
   Check('I1 interface unit is byte-equal to the golden fixture', (Length(Gen) = Length(Golden)) and
     CompareMem(Gen, Golden, Length(Gen)), Format('gen=%d bytes golden=%d bytes', [Length(Gen), Length(Golden)]));
-  if TFile.Exists(ORM3_FILE) then
+  if (GOrm3File <> '') and TFile.Exists(GOrm3File) then
   begin
-    Golden:= TFile.ReadAllBytes(ORM3_FILE);
+    Golden:= TFile.ReadAllBytes(GOrm3File);
     Check('I2 interface unit is byte-equal to ORM3 CLIENT DLLookupLayerIntf.pas', (Length(Gen) = Length(Golden)) and
       CompareMem(Gen, Golden, Length(Gen)), Format('gen=%d bytes orm3=%d bytes', [Length(Gen), Length(Golden)]));
   end
@@ -71,11 +76,11 @@ begin
     Check('I2 ORM3 tree absent: the golden fixture stands for it', True);
   NonAscii:= False;
   for B in Gen do
-    if B > 127 then NonAscii:= True;
+    if B > MAX_ASCII then NonAscii:= True;
   Check('I3 7-bit ASCII', not NonAscii);
   BareLf:= False;
   for I:= 0 to High(Gen) do
-    if (Gen[I] = 10) and ((I = 0) or (Gen[I - 1] <> 13)) then BareLf:= True;
+    if (Gen[I] = LF) and ((I = 0) or (Gen[I - 1] <> CR)) then BareLf:= True;
   Check('I4 CRLF only, ends with CRLF', (not BareLf) and Text.EndsWith(#13#10));
   Check('I5 unit name = DL_LOOKUP_LAYER_UNIT', Text.StartsWith('unit ' + DL_LOOKUP_LAYER_UNIT + ';'));
   Check('I6 GUID constant is the interface GUID', Text.Contains('[''' + DL_LOOKUP_LAYER_GUID + ''']'));
@@ -140,7 +145,7 @@ begin
     Check('P7 orm3 + COMMON\OBJECTS client dir refused (E7)', Raised);
     Raised:= False;
     try
-      PlanLookupLayer(nil, Opts(Dir, 'X:\proj\common\objects\srv', 'orm3'), Steps);
+      PlanLookupLayer(nil, Opts(Dir, Dir + '\common\objects\srv', 'orm3'), Steps);
     except
       on E: EOrmGenError do Raised:= True;
     end;
@@ -150,7 +155,7 @@ begin
       Plan:= PlanLookupLayer(nil, Opts(Dir + '\COMMON\OBJECTS', '', 'none'), Steps);
       Raised:= Length(Plan) = 1;
     except
-      Raised:= False;
+      on E: Exception do Raised:= False;
     end;
     Check('P9 impl none does not refuse COMMON\OBJECTS (only orm3 does)', Raised);
     Raised:= False;
@@ -190,7 +195,7 @@ begin
   Req.FieldName:= 'CustId';
   Probe:= LookupLayerProbe(S);
   F:= Probe(Req);
-  Check('C1 tier 3: probe available, kind layer, tier 3', F.Available and (F.Kind = 'layer') and (F.Tier = 3), F.Reason);
+  Check('C1 tier 3: probe available, kind layer, tier 3', F.Available and (F.Kind = 'layer') and (F.Tier = TIER_LAYER), F.Reason);
   F:= LookupLayerProbe(ParseLookupSettings(''))(Req);
   Check('C2 tier not 3: probe unavailable with a reason', (not F.Available) and (F.Reason <> ''));
   Plan:= LookupLayerPlan(S, TPath.GetTempPath);
@@ -207,6 +212,7 @@ begin
     GBase:= IncludeTrailingPathDelimiter(ExtractFilePath(ParamStr(0)));
     if not TDirectory.Exists(GBase + 'fixtures') then
       GBase:= IncludeTrailingPathDelimiter(TPath.GetFullPath(GBase + '..\..\tests\fieldrepo'));
+    GOrm3File:= ParamStr(FIRST_ARG);
     TestInterfaceUnit;
     TestWire;
     TestPlan;
