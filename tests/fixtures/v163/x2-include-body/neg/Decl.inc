@@ -1,0 +1,2 @@
+const
+  DeclConst = 7;
