@@ -37,8 +37,8 @@ function GridPropDiffRows(pRepo: TFDConnection; const pDfmFile, pView: string;
 
 implementation
 
-function GridPropDiffRows(pRepo: TFDConnection; const pDfmFile, pView: string;
-  const pColumns: TArray<string>): TArray<TGridPropDiffRow>;
+function GridPropDiffRows(pRepo: TFDConnection; const pDfmFile, pView: string;  // dl:ok unused-parameter@d341 -- REVIEWED 2026-11-30 v162 scaffold (LOOKUP-SPEC commit 1): stub body; the owning lane's implementation uses the parameter
+  const pColumns: TArray<string>): TArray<TGridPropDiffRow>;  // dl:ok unused-parameter@f2f3 -- REVIEWED 2026-11-30 v162 scaffold (LOOKUP-SPEC commit 1): stub body; the owning lane's implementation uses the parameter
 begin
   Result:= nil;
 end;

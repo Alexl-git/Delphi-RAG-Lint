@@ -33,7 +33,7 @@ uses
 const
   NOT_BUILT = 'not built yet';
 
-function LookupLocalProbe(const pSettings: TLookupSettings; const pFacts: ILookupFacts): TLookupFallbackProbe;
+function LookupLocalProbe(const pSettings: TLookupSettings; const pFacts: ILookupFacts): TLookupFallbackProbe;  // dl:ok unused-parameter@009d -- REVIEWED 2026-11-30 v162 scaffold (LOOKUP-SPEC commit 1): stub body; the owning lane's implementation uses the parameter
 var
   Tier: Integer;
 begin
@@ -49,7 +49,7 @@ begin
     end;
 end;
 
-function LookupLocalPlan(const pSettings: TLookupSettings; const pFacts: ILookupFacts): TLookupFallbackPlan;
+function LookupLocalPlan(const pSettings: TLookupSettings; const pFacts: ILookupFacts): TLookupFallbackPlan;  // dl:ok unused-parameter@325f -- REVIEWED 2026-11-30 v162 scaffold (LOOKUP-SPEC commit 1): stub body; the owning lane's implementation uses the parameter
 begin
   Result:=
     function(const pRequest: TLookupRequest; const pFallback: TLookupFallback; out pWireLine: string):

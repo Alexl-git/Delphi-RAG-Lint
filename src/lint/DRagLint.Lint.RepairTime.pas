@@ -17,7 +17,7 @@ implementation
 const
   NO_ESTIMATE = 0;
 
-function RepairMinutes(const pRuleId: string): Integer;
+function RepairMinutes(const pRuleId: string): Integer;  // dl:ok unused-parameter@0c17 -- REVIEWED 2026-11-30 v162 scaffold (LOOKUP-SPEC commit 1): stub body; the owning lane's implementation uses the parameter
 begin
   Result:= NO_ESTIMATE;
 end;

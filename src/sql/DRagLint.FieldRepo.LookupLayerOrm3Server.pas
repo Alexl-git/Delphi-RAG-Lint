@@ -27,12 +27,12 @@ procedure Orm3LookupOwnerSteps(const pOptions: TLookupLayerOptions; pSteps: TStr
 
 implementation
 
-function Orm3LookupServerUnit(pRepo: TFDConnection; const pOptions: TLookupLayerOptions): string;
+function Orm3LookupServerUnit(pRepo: TFDConnection; const pOptions: TLookupLayerOptions): string;  // dl:ok unused-parameter@18a0 -- REVIEWED 2026-11-30 v162 scaffold (LOOKUP-SPEC commit 1): stub body; the owning lane's implementation uses the parameter
 begin
   Result:= '';
 end;
 
-procedure Orm3LookupOwnerSteps(const pOptions: TLookupLayerOptions; pSteps: TStrings);
+procedure Orm3LookupOwnerSteps(const pOptions: TLookupLayerOptions; pSteps: TStrings);  // dl:ok unused-parameter@cb98 -- REVIEWED 2026-11-30 v162 scaffold (LOOKUP-SPEC commit 1): stub body; the owning lane's implementation uses the parameter
 begin
   { scaffold: LOOKUP-ORM3-S (.2) adds the printed edits }
 end;

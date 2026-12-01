@@ -109,23 +109,23 @@ begin
   Result:= '';
 end;
 
-function LookupWireLine(const pDataset, pField, pTable: string): string;
+function LookupWireLine(const pDataset, pField, pTable: string): string;  // dl:ok unused-parameter@f515 -- REVIEWED 2026-11-30 v162 scaffold (LOOKUP-SPEC commit 1): stub body; the owning lane's implementation uses the parameter
 begin
   Result:= '';
 end;
 
-function LookupWireRegion(const pFormClass: string; const pLines: TArray<string>): string;
+function LookupWireRegion(const pFormClass: string; const pLines: TArray<string>): string;  // dl:ok unused-parameter@ea97 -- REVIEWED 2026-11-30 v162 scaffold (LOOKUP-SPEC commit 1): stub body; the owning lane's implementation uses the parameter
 begin
   Result:= '';
 end;
 
-function PlanLookupLayer(pRepo: TFDConnection; const pOptions: TLookupLayerOptions;
-  pOwnerSteps: TStrings): TArray<TOrmFileChange>;
+function PlanLookupLayer(pRepo: TFDConnection; const pOptions: TLookupLayerOptions;  // dl:ok unused-parameter@d39c -- REVIEWED 2026-11-30 v162 scaffold (LOOKUP-SPEC commit 1): stub body; the owning lane's implementation uses the parameter
+  pOwnerSteps: TStrings): TArray<TOrmFileChange>;  // dl:ok unused-parameter@8f7d -- REVIEWED 2026-11-30 v162 scaffold (LOOKUP-SPEC commit 1): stub body; the owning lane's implementation uses the parameter
 begin
   Result:= nil;
 end;
 
-function LookupLayerProbe(const pSettings: TLookupSettings): TLookupFallbackProbe;
+function LookupLayerProbe(const pSettings: TLookupSettings): TLookupFallbackProbe;  // dl:ok unused-parameter@6005 -- REVIEWED 2026-11-30 v162 scaffold (LOOKUP-SPEC commit 1): stub body; the owning lane's implementation uses the parameter
 begin
   Result:=
     function(const pRequest: TLookupRequest): TLookupFallback
@@ -138,7 +138,7 @@ begin
     end;
 end;
 
-function LookupLayerPlan(const pSettings: TLookupSettings; const pClientDir: string): TLookupFallbackPlan;
+function LookupLayerPlan(const pSettings: TLookupSettings; const pClientDir: string): TLookupFallbackPlan;  // dl:ok unused-parameter@e715 -- REVIEWED 2026-11-30 v162 scaffold (LOOKUP-SPEC commit 1): stub body; the owning lane's implementation uses the parameter
 begin
   Result:=
     function(const pRequest: TLookupRequest; const pFallback: TLookupFallback; out pWireLine: string):

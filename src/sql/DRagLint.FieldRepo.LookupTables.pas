@@ -37,8 +37,8 @@ function LookupTables(pRepo: TFDConnection; const pSettings: TLookupSettings;
 
 implementation
 
-function LookupTables(pRepo: TFDConnection; const pSettings: TLookupSettings;
-  pDb: TFDConnection): TArray<TLookupTableInfo>;
+function LookupTables(pRepo: TFDConnection; const pSettings: TLookupSettings;  // dl:ok unused-parameter@84af -- REVIEWED 2026-11-30 v162 scaffold (LOOKUP-SPEC commit 1): stub body; the owning lane's implementation uses the parameter
+  pDb: TFDConnection): TArray<TLookupTableInfo>;  // dl:ok unused-parameter@b54a -- REVIEWED 2026-11-30 v162 scaffold (LOOKUP-SPEC commit 1): stub body; the owning lane's implementation uses the parameter
 begin
   Result:= nil;
 end;

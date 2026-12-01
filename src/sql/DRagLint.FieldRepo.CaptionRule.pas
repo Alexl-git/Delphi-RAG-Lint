@@ -40,7 +40,7 @@ begin
   Result:= (Trim(pCaption) = '') or SameText(Trim(pCaption), Trim(pFieldName));
 end;
 
-function ChooseCaption(const pFieldName, pRepoCaption, pOther: string; out pOrigin: TCaptionOrigin): string;
+function ChooseCaption(const pFieldName, pRepoCaption, pOther: string; out pOrigin: TCaptionOrigin): string;  // dl:ok unused-parameter@64d5 -- REVIEWED 2026-11-30 v162 scaffold (LOOKUP-SPEC commit 1): stub body; the owning lane's implementation uses the parameter
 begin
   pOrigin:= coRepository;
   Result:= pRepoCaption;

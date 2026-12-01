@@ -32,7 +32,7 @@ function RepoDescribeJson(pRepo: TFDConnection; const pOptions: TRepoDescribeOpt
 
 implementation
 
-function RepoDescribeJson(pRepo: TFDConnection; const pOptions: TRepoDescribeOptions): string;
+function RepoDescribeJson(pRepo: TFDConnection; const pOptions: TRepoDescribeOptions): string;  // dl:ok unused-parameter@62ac -- REVIEWED 2026-11-30 v162 scaffold (LOOKUP-SPEC commit 1): stub body; the owning lane's implementation uses the parameter
 begin
   Result:= '';
 end;

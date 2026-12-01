@@ -41,7 +41,7 @@ begin
   Result:= (REPO_LOOKUPLAYER_SUBS <> '') and SameText(REPO_LOOKUPLAYER_SUBS, ', ' + pSub);
 end;
 
-function RunRepoLookupLayerVerb(const pSub, pPath: string; pJson: Boolean): Integer;
+function RunRepoLookupLayerVerb(const pSub, pPath: string; pJson: Boolean): Integer;  // dl:ok unused-parameter@443b -- REVIEWED 2026-11-30 v162 scaffold (LOOKUP-SPEC commit 1): stub body; the owning lane's implementation uses the parameter
 begin
   Writeln(ErrOutput, 'repo ', pSub, ': not built yet');
   Result:= EXIT_NOT_BUILT;

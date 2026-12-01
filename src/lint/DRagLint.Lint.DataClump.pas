@@ -24,7 +24,7 @@ function CollectDataClump(const AStore: ISymbolStore): TArray<TLintFinding>;
 
 implementation
 
-function CollectDataClump(const AStore: ISymbolStore): TArray<TLintFinding>;
+function CollectDataClump(const AStore: ISymbolStore): TArray<TLintFinding>;  // dl:ok unused-parameter@d71c -- REVIEWED 2026-11-30 v162 scaffold (LOOKUP-SPEC commit 1): stub body; the owning lane's implementation uses the parameter
 begin
   Result:= nil;
 end;

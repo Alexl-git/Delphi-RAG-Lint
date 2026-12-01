@@ -16,7 +16,7 @@ function Orm3LookupClientUnit(const pOptions: TLookupLayerOptions): string;
 
 implementation
 
-function Orm3LookupClientUnit(const pOptions: TLookupLayerOptions): string;
+function Orm3LookupClientUnit(const pOptions: TLookupLayerOptions): string;  // dl:ok unused-parameter@6f45 -- REVIEWED 2026-11-30 v162 scaffold (LOOKUP-SPEC commit 1): stub body; the owning lane's implementation uses the parameter
 begin
   Result:= '';
 end;

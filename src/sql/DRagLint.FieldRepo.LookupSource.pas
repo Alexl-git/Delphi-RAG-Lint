@@ -215,12 +215,12 @@ begin
   Result.Warnings:= pOptions.Settings.Warnings;
 end;
 
-function HoldersOfTable(const pTable: string; const pOptions: TLookupOptions): TArray<TLookupCandidate>;
+function HoldersOfTable(const pTable: string; const pOptions: TLookupOptions): TArray<TLookupCandidate>;  // dl:ok unused-parameter@4e07 -- REVIEWED 2026-11-30 v162 scaffold (LOOKUP-SPEC commit 1): stub body; the owning lane's implementation uses the parameter
 begin
   Result:= nil;
 end;
 
-function TableOfRef(const pFormFile, pRefName: string; const pOptions: TLookupOptions; out pReason: string): string;
+function TableOfRef(const pFormFile, pRefName: string; const pOptions: TLookupOptions; out pReason: string): string;  // dl:ok unused-parameter@174c -- REVIEWED 2026-11-30 v162 scaffold (LOOKUP-SPEC commit 1): stub body; the owning lane's implementation uses the parameter
 begin
   pReason:= NOT_BUILT;
   Result:= '';
