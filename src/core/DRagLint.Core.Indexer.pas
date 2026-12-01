@@ -2731,7 +2731,11 @@ begin
     sites those were; the include's entries are taken below. Delphi hosts only. }
   IncInUses:= nil;
   if (Length(IncSites) > 0) and MatchText(ExtractFileExt(AFilePath), ['.pas', '.dpr', '.dpk']) then
+  begin
     IncInUses:= MarkUsesListIncludes(IncSites, Utf8, ParseBytes);
+    { 1.63 X2: an include supplying a routine body / an expression gets a same-length placeholder. }
+    MarkBodyExprIncludes(IncSites, Utf8, ParseBytes);
+  end;
   if FIncludeContext and MatchText(ExtractFileExt(AFilePath), ['.pas', '.dpr', '.dpk']) then
     RememberIncludeSites(AFilePath, IncSites, PpProbes, PpUnitFiles);
   Inc(GProfPre, ProfNow - TPre);

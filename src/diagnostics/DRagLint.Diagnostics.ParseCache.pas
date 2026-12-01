@@ -464,7 +464,10 @@ begin
       next section and every rule saw a parser-error the indexer never had. Same call, same
       guard as TIndexer.IndexFileBody: Delphi hosts only, same-length patch (offsets kept). }
     if (Length(Sites) > 0) and MatchText(ExtractFileExt(AFile), ['.pas', '.dpr', '.dpk']) then
+    begin
       MarkUsesListIncludes(Sites, Normalised, Result);
+      MarkBodyExprIncludes(Sites, Normalised, Result); { 1.63 X2: same patch as the indexer }
+    end;
   except
     { FAIL-OPEN, matching the indexer (Indexer.pas:948). If preprocessing throws,
       lint the RAW bytes: findings are KEPT. The safe direction here is noise,
