@@ -13,14 +13,21 @@ program GhostTextStopTests;
 
   This test spawns such a child (inherit = True) after Start and asserts that
   Stop joins promptly, says so, and frees the port for a new server.
+  REVFIX-162A S1: a thread Stop had to ABANDON (provider still running past the
+  join budget) must not touch a freed server: Free leaks the server and its
+  lock instead, so the thread finishes its loop and says 'AcceptLoop: exit'
+  even after the freed memory was reused and scribbled.
+
   Prints PASS/FAIL lines and 'RESULT pass=N fail=M'; exit code = fail count. }
 
 {$APPTYPE CONSOLE}
 
 uses
     Winapi.Windows
+  , Winapi.Winsock2
   , System.Classes
   , System.SysUtils
+  , System.SyncObjs
   , DRagLint.Core.ThreadJoin in '..\..\src\core\DRagLint.Core.ThreadJoin.pas'
   , DRagLint.Core.GhostText in '..\..\src\core\DRagLint.Core.GhostText.pas'
   ;
@@ -30,6 +37,11 @@ const
   PORT_SPREAD    = 200;
   STOP_BUDGET_MS = 1500;
   CHILD_CMD      = 'cmd.exe /c ping -n 8 127.0.0.1 >nul';
+  ABANDON_GATE_MS = 20000;
+  ENTER_BUDGET_MS = 3000;
+  EXIT_BUDGET_MS  = 5000;
+  EXIT_POLL_MS    = 50;
+  SCRIBBLE_BLOCKS = 20000;
 
 var
   Passed: Integer = 0;
@@ -69,6 +81,98 @@ begin
 end;
 
 var
+  GGate   : TEvent = nil;
+  GEntered: TEvent = nil;
+  GLinesCS: TCriticalSection = nil;
+
+{ Blocks inside ServeOne until the test opens the gate, so Stop's join times
+  out and the accept thread is abandoned while it still runs. }
+function BlockingCompletion(const APrompt, ASuffix: string): string;
+begin
+  GEntered.SetEvent;
+  GGate.WaitFor(ABANDON_GATE_MS);
+  Result:= '';
+end;
+
+{ Opens a loopback connection and sends one complete POST, so the server's
+  accept thread enters ServeOne and calls the provider. }
+function SendRequest(APort: Integer): TSocket;
+var
+  Addr: TSockAddrIn;
+  Req : RawByteString;
+begin
+  Result:= socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
+  FillChar(Addr, SizeOf(Addr), 0);
+  Addr.sin_family     := AF_INET;
+  Addr.sin_port       := htons(Word(APort));
+  Addr.sin_addr.S_addr:= htonl(INADDR_LOOPBACK);
+  if connect(Result, TSockAddr(Addr), SizeOf(Addr)) = SOCKET_ERROR then
+    RaiseLastOSError;
+  Req:= 'POST /api/generate HTTP/1.1'#13#10'Content-Length: 2'#13#10#13#10'{}';
+  send(Result, Req[1], Length(Req), 0);
+end;
+
+{ Reuses freed small blocks: every block of these sizes is allocated and filled
+  with $FF, so a freed server or lock the abandoned thread still reads holds
+  garbage pointers. Deliberately leaked (the test process ends next). }
+procedure ScribbleFreedBlocks(ASizeA, ASizeB: Integer);
+var
+  I: Integer;
+  P: Pointer;
+begin
+  for I:= 1 to SCRIBBLE_BLOCKS do
+  begin
+    GetMem(P, ASizeA);
+    FillChar(P^, ASizeA, $FF);
+    GetMem(P, ASizeB);
+    FillChar(P^, ASizeB, $FF);
+  end;
+end;
+
+function TraceHas(ALines: TStringList; const ALine: string): Boolean;
+begin
+  GLinesCS.Enter;
+  try
+    Result:= ALines.IndexOf(ALine) >= 0;
+  finally
+    GLinesCS.Leave;
+  end;
+end;
+
+{ S1: abandon the accept thread mid-request, free the server, scribble the
+  freed memory, release the thread -- it must still finish its loop. }
+procedure TestAbandonedThreadOutlivesFree(ALines: TStringList);
+var
+  Wsa   : TWSAData;
+  Srv   : TGhostTextServer;
+  Client: TSocket;
+  Port  : Integer;
+  Before: Integer;
+  T0    : UInt64;
+begin
+  WSAStartup($0202, Wsa);
+  GLinesCS.Enter;
+  try ALines.Clear; finally GLinesCS.Leave; end;   { scenario 1's thread said 'exit' already }
+  Port:= PORT_BASE + PORT_SPREAD + Random(PORT_SPREAD);
+  Srv:= TGhostTextServer.StartWhen(True, Port, BlockingCompletion);
+  Check('S1 server listens', Srv <> nil, IntToStr(Port));
+  if Srv = nil then Exit;
+  Client:= SendRequest(Port);
+  Check('S1 provider entered', GEntered.WaitFor(ENTER_BUDGET_MS) = wrSignaled);
+  Before:= AbandonedThreadCount;
+  Srv.Stop;
+  Check('S1 Stop abandoned the busy thread', AbandonedThreadCount = Before + 1, IntToStr(AbandonedThreadCount));
+  Srv.Free;
+  ScribbleFreedBlocks(TGhostTextServer.InstanceSize, TCriticalSection.InstanceSize);
+  GGate.SetEvent;
+  T0:= GetTickCount64;
+  while (not TraceHas(ALines, 'AcceptLoop: exit')) and (GetTickCount64 - T0 < EXIT_BUDGET_MS) do
+    Sleep(EXIT_POLL_MS);
+  Check('S1 abandoned thread finished its loop after Free', TraceHas(ALines, 'AcceptLoop: exit'));
+  closesocket(Client);
+end;
+
+var
   Lines  : TStringList;
   Srv    : TGhostTextServer;
   Again  : TGhostTextServer;
@@ -78,8 +182,15 @@ var
   Elapsed: UInt64;
 begin
   Lines:= TStringList.Create;
+  GLinesCS:= TCriticalSection.Create;
+  GGate:= TEvent.Create(nil, True, False, '');
+  GEntered:= TEvent.Create(nil, True, False, '');
   try
-    GGhostTextTrace:= procedure(const AMsg: string) begin Lines.Add(AMsg); end;
+    GGhostTextTrace:= procedure(const AMsg: string)
+      begin
+        GLinesCS.Enter;
+        try Lines.Add(AMsg); finally GLinesCS.Leave; end;
+      end;
     Randomize;
     Port:= PORT_BASE + Random(PORT_SPREAD);
     Srv:= TGhostTextServer.StartWhen(True, Port, EmptyCompletion);
@@ -111,6 +222,7 @@ begin
       CloseHandle(Child.hThread);
     end;
     Srv.Free;
+    TestAbandonedThreadOutlivesFree(Lines);
   finally
     GGhostTextTrace:= nil;
     Lines.Free;

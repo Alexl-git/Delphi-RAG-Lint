@@ -97,6 +97,11 @@ type
         timeout -- see the note on Stop. }
       FClient  : TSocket             ;
       FClientCS: TCriticalSection    ;
+      { Set by Stop when the join timed out and the accept thread was
+        abandoned. That thread still reads FStopping/FListen/FClient and enters
+        FClientCS, so from then on neither the lock nor this object may be
+        freed: Destroy and FreeInstance leak them (REVFIX-162A S1). }
+      FAbandoned: Boolean            ;
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Core.GhostText.TAcceptThread.Execute (DRagLint.Core.GhostText.pas)</para>
@@ -157,6 +162,13 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       destructor Destroy; override;
+      /// <summary>Releases the instance memory -- unless Stop abandoned the
+      /// accept thread, in which case the memory is deliberately leaked.</summary>
+      /// <remarks>The abandoned thread keeps reading this object's fields and
+      /// its lock; pinning the module (JoinOrPin) keeps only the CODE mapped,
+      /// so the OBJECT must stay alive too. A leak at exit, never a
+      /// use-after-free.</remarks>
+      procedure FreeInstance; override;
       /// <summary>Binds and starts serving. False when the port is taken or
       /// WinSock is unavailable; the caller carries on regardless.</summary>
       /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False; True.</returns>
@@ -377,7 +389,17 @@ end;
 destructor TGhostTextServer.Destroy;
 begin
   Stop;
-  FreeAndNil(FClientCS);
+  { An abandoned accept thread may still enter FClientCS: keep it alive. }
+  if not FAbandoned then FreeAndNil(FClientCS);
+  inherited;
+end;
+
+procedure TGhostTextServer.FreeInstance;
+begin
+  { LEAK ON ABANDON (REVFIX-162A S1). Skipping the inherited call also skips
+    CleanupInstance, so FProvider -- which the thread may be executing -- stays
+    referenced too. }
+  if FAbandoned then Exit;
   inherited;
 end;
 
@@ -501,6 +523,9 @@ begin
       GT(Format('Stop: TIMEOUT -- accept thread did not exit within %d ms; ' +
                 'abandoned, module pinned', [STOP_JOIN_TIMEOUT_MS]));
       FThread:= nil;
+      { The thread still uses this object and FClientCS: Destroy and
+        FreeInstance now leak both instead of freeing them under it. }
+      FAbandoned:= True;
       { No WSACleanup under a live thread: it is what woke the abandoned accept
         in the field, racing the unload. }
       GT('Stop: DONE (thread abandoned)');
@@ -530,6 +555,10 @@ var
 begin
   while TInterlocked.CompareExchange(FStopping, 0, 0) = 0 do
   begin
+    { UNSYNCHRONISED READ, on purpose: Stop sets FListen to INVALID_SOCKET
+      BEFORE it closes the socket, so this thread sees either the live handle
+      (and select/accept fail once it is closed) or INVALID_SOCKET. An aligned
+      pointer-sized read cannot tear. }
     Listen:= FListen;
     if Listen = INVALID_SOCKET then Break;
     { POLL, THEN ACCEPT (v1.62 SHUTDOWN-AV). A bare accept() woke only when
@@ -586,6 +615,7 @@ begin
       FClientCS.Leave;
     end;
   end;
+  GT('AcceptLoop: exit');
 end;
 
 procedure TGhostTextServer.ServeOne(ASock: TSocket);
