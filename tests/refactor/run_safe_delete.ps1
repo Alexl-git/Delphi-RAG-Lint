@@ -27,7 +27,7 @@ Copy-Item (Join-Path $dir "Dead.pas") $tmp
 $db2 = Join-Path $env:TEMP "refactor_safedelete2_$PID.sqlite"; if (Test-Path $db2) { Remove-Item $db2 -Force }
 & $exe index $tmp --db $db2 | Out-Null
 $t = Join-Path $tmp "Dead.pas"
-& { $ErrorActionPreference = 'Continue'; & $exe safe-delete --name Dead.NeverCalled --apply --no-backup --db $db2 2>$null } | Out-Null
+& { $ErrorActionPreference = 'Continue'; & $exe safe-delete --name Dead.NeverCalled --apply --no-compile-gate --no-backup --db $db2 2>$null } | Out-Null
 $after = Get-Content $t -Raw
 Assert "apply removed the NeverCalled implementation body" ($after -notmatch "Writeln\('dead'\)")
 

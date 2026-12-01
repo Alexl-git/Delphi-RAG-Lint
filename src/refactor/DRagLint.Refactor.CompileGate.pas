@@ -206,6 +206,10 @@ type
     /// write and after it, on the same terms as Project; any failure refuses or rolls back, naming it. The repair pass
     /// does not run for them.</summary>
     AlsoProjects: TArray<string>;
+    /// <summary>1.62 OWED-FIX (find-unit --apply): True = a Project that does not build BEFORE the write is not refused
+    /// (dirty-baseline); the write goes on and is kept only when the project builds AFTER it, as always. A baseline that
+    /// TIMES OUT still refuses. AlsoProjects keep the strict rule. False (the default) = refused, nothing written.</summary>
+    BaselineMayFail: Boolean;
   end;
 
   /// <summary>What ApplyGated did.</summary>
@@ -1417,7 +1421,7 @@ begin
       Outcome.Baseline:= RunMsBuild(pReq.Project, pReq.Platform, Dir + 'baseline.log', 'baseline build');
       Outcome.BeforeBuilt   := not Outcome.Baseline.TimedOut;
       Outcome.BeforeMessages:= Outcome.Baseline.Messages;
-      if not Outcome.Baseline.Ok then
+      if not Outcome.Baseline.Ok and (Outcome.Baseline.TimedOut or not pReq.BaselineMayFail) then
       begin
         Outcome.Refusal:= if Outcome.Baseline.TimedOut then CGateBuildTimeout else CGateDirtyBaseline;
         Outcome.Detail := Format('the project does not build BEFORE the rewrite (%d dcc line(s), first: %s); nothing written',

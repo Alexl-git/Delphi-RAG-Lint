@@ -642,7 +642,7 @@ end;
 // these helpers that are defined later in the file.
 procedure SizeGuardCheck(const ADbPath: string; ASizeGuardMB: Integer; AForce32: Boolean); forward;
 function DoUnwith(const AArgs: TArgs): Integer; forward;
-function ApplyEditsGated(const AEdits: TArray<TTextEdit>; const AVerb: string; const AArgs: TArgs; out ATouched: Integer; const AAlsoProjects: TArray<string> = nil): Boolean; forward;
+function ApplyEditsGated(const AEdits: TArray<TTextEdit>; const AVerb: string; const AArgs: TArgs; out ATouched: Integer; const AAlsoProjects: TArray<string> = nil; ABaselineMayFail: Boolean = False): Boolean; forward;
 procedure WarmRuleCache(const AProjectDb, ALibraryDb: string); forward;
 procedure WarmRuleCacheAfterIndex(const AProjectDb, ALibraryDb: string); forward;
 function RuleCacheLibraryDb(const AArgs: TArgs): string; forward;
@@ -15572,13 +15572,15 @@ end;
 /// <param name="ATouched">Files written; 0 when refused.</param>
 /// <param name="AAlsoProjects">T09 (1.51.1): the other .dproj files that compile the edited units (a naming rename in a
 /// shared unit); each is built before and after too. nil = --project only.</param>
+/// <param name="ABaselineMayFail">1.62 OWED-FIX (find-unit): a project that does not build BEFORE the write is not
+/// refused; the write is still kept only when the project builds AFTER it. False = the gate's dirty-baseline refusal.</param>
 /// <returns>True when the project builds with the edits applied (and they are on disk); False when refused, the
 /// reason is on stderr and nothing is changed.</returns>
 /// <remarks>Used only when --apply AND --project are given (lint --fix: by default when --project names an existing
 /// .dproj, unless --no-compile-gate). Without --project the verb writes as it always did, with no build: a verb that
 /// never needed a project must keep working without one. Writes GateMessageReport to stderr (P14): the error, warning
 /// and hint counts of build 1 and build 2, every error line, and the warnings and hints build 2 added.</remarks>
-function ApplyEditsGated(const AEdits: TArray<TTextEdit>; const AVerb: string; const AArgs: TArgs; out ATouched: Integer; const AAlsoProjects: TArray<string>): Boolean;
+function ApplyEditsGated(const AEdits: TArray<TTextEdit>; const AVerb: string; const AArgs: TArgs; out ATouched: Integer; const AAlsoProjects: TArray<string>; ABaselineMayFail: Boolean): Boolean;
 begin
   ATouched:= 0;
   var Req:= Default(TGateRequest);
@@ -15620,6 +15622,7 @@ begin
   Req.Project := ExpandFileName(AArgs.ProjectPath);
   Req.AlsoProjects:= AAlsoProjects;
   Req.Platform:= AArgs.CheckPlatform;
+  Req.BaselineMayFail:= ABaselineMayFail; { 1.62 OWED-FIX: find-unit }
   Req.Verb    := AVerb;
   Req.NoBackup:= AArgs.NoBackup;
   Req.Header  := Format('[%s] %s --apply: %d edit(s)', [FormatDateTime('yyyy-mm-dd hh:nn:ss', Now), AVerb, Length(AEdits)]);
@@ -19719,6 +19722,51 @@ begin
   Result:= 0;
 end; // function
 
+/// <summary>1.62 OWED-FIX: writes the edits of a text fixer verb (find-unit, safe-delete) through the compile gate, as
+/// DoExtractMethod does (1.52 GATE2): the gate builds --project, else the database's project, else the project that
+/// names AFile.</summary>
+/// <param name="AEdits">The verb's edits; not empty.</param>
+/// <param name="AVerb">The verb: names the stderr lines, the backup header and the control channel.</param>
+/// <param name="AArgs">Parsed CLI args: --project, --db, --no-compile-gate, --no-backup, --platform, --rsvars,
+/// --build-timeout.</param>
+/// <param name="AFile">The unit the edits are for; '' skips the walk for its project.</param>
+/// <param name="ABaselineMayFail">Passed to ApplyEditsGated: True lets a project that does not build BEFORE the write
+/// through (find-unit); the write is kept only when it builds AFTER.</param>
+/// <param name="ATouched">Files written; 0 when refused.</param>
+/// <param name="AExit">The verb's exit code when the result is False: 2 = no project found (REFUSED (no-project)),
+/// 1 = the gate refused or was stood down (rolled back). 0 when the result is True.</param>
+/// <returns>True when the edits are on disk: gated and built, or written unbuilt under --no-compile-gate.</returns>
+/// <remarks>Writes the gate's note or refusal to stderr. With a --db the stand-down channel listens while the gate
+/// builds: `drag-lint shutdown --db` kills the build and rolls the write back. Runner:
+/// tests\autotest\run_v162_OWEDFIX.ps1 (N, G, P).</remarks>
+function WriteFixerEdits(const AEdits: TArray<TTextEdit>; const AVerb: string; const AArgs: TArgs; const AFile: string;
+  ABaselineMayFail: Boolean; out ATouched, AExit: Integer): Boolean;
+begin
+  ATouched:= 0;
+  AExit:= 0;
+  var GateArgs:= AArgs;
+  var GateMsg: string;
+  var Verdict:= ResolveFixerGate(AVerb, AArgs.ProjectPath, AArgs.DbPath, AFile, AArgs.NoCompileGate, GateArgs.ProjectPath, GateMsg);
+  Writeln(ErrOutput, GateMsg);
+  if Verdict = fgvRefused then
+  begin
+    AExit:= 2;
+    Exit(False);
+  end;
+  if Verdict = fgvUnbuilt then
+  begin
+    ATouched:= TTextEditApplier.Apply(AEdits, not AArgs.NoBackup);
+    Exit(True);
+  end;
+  if AArgs.DbPath <> '' then OpenGateStandDown(AVerb, AArgs.DbPath);
+  try
+    Result:= ApplyEditsGated(AEdits, AVerb, GateArgs, ATouched, nil, ABaselineMayFail);
+  finally
+    CloseGateStandDown;
+  end;
+  if not Result then AExit:= 1;
+end;
+
 // v0.69 D2b: drag-lint find-unit --name <Symbol> --in <file> [--json|--apply|--no-backup] --db <db>
 // Resolves the unit declaring Symbol and inserts it into InFile's uses clause.
 // Exit 0 on success or already-used; 1 if unresolvable or no edit; 2 on usage error.
@@ -19846,7 +19894,12 @@ begin
     Writeln(Format('Dry run: add unit "%s". Pass --apply to write. place=%s', [ResolvedUnit, UnitPlace]));
     Exit(0);
   end;
-  var Touched: Integer:= TTextEditApplier.Apply(Edits, not AArgs.NoBackup);
+  { 1.62 OWED-FIX: --apply writes through the compile gate by default, as extract-method (1.52 GATE2): --project, the
+    DB's project or the project that names --in; none = REFUSED (no-project), exit 2; --no-compile-gate writes unbuilt.
+    The BEFORE build may fail (the missing unit is why find-unit is called); the write is kept only when the project
+    builds AFTER it. `drag-lint shutdown --db` stops the build and rolls the write back (exit 1). }
+  var Touched: Integer;
+  if not WriteFixerEdits(Edits, 'find-unit', AArgs, AArgs.InFile, {pBaselineMayFail=}True, Touched, Result) then Exit;
   Writeln(Format('Applied: added "%s" (%d file). place=%s', [ResolvedUnit, Touched, UnitPlace]));
   Result:= 0;
 end; // function
@@ -19900,7 +19953,9 @@ begin
     Exit(0);
   end;
   if not AArgs.Apply then begin Writeln(TTextEditApplier.RenderDryRun(Edits)); Writeln(Format('Dry run: delete "%s". Pass --apply to write.', [AArgs.Name])); Exit(0); end;
-  var Touched: Integer:= TTextEditApplier.Apply(Edits, not AArgs.NoBackup);
+  { 1.62 OWED-FIX: through the compile gate by default (see DoFindUnit); the project must build before and after. }
+  var Touched: Integer;
+  if not WriteFixerEdits(Edits, 'safe-delete', AArgs, Edits[0].FilePath, {pBaselineMayFail=}False, Touched, Result) then Exit;
   Writeln(Format('Deleted "%s" (%d file).', [AArgs.Name, Touched]));
   Result:= 0;
 end; // function
@@ -20078,7 +20133,14 @@ begin
   Opts.NoBackup:= AArgs.NoBackup;
   Opts.Json:= AArgs.AsJson or SameText(AArgs.Format, 'json');
   Opts.ExcludeUnder:= AArgs.ExcludeUnder;
-  Result:= RunUnwith(Opts, Store, Lib);
+  { 1.62 OWED-FIX: an --apply run listens on the stand-down channel: `drag-lint shutdown --db` kills the gate's build
+    and rolls the rewrite back (exit 1), as extract-method (B21) and lint --fix (GATE 1.61). }
+  if Opts.Apply then OpenGateStandDown('unwith', AArgs.DbPath);
+  try
+    Result:= RunUnwith(Opts, Store, Lib);
+  finally
+    CloseGateStandDown;
+  end;
 end;
 
 // v0.25: drag-lint find-deadcode [--kind K] [--include-private] [--db PATH]

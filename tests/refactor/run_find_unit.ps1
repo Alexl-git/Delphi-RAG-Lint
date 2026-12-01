@@ -28,7 +28,7 @@ Copy-Item (Join-Path $dir "*.pas") $tmp
 $db2 = Join-Path $env:TEMP "refactor_findunit2_$PID.sqlite"; if (Test-Path $db2) { Remove-Item $db2 -Force }
 & $exe index $tmp --db $db2 | Out-Null
 $t = Join-Path $tmp "Target.pas"
-& { $ErrorActionPreference = 'Continue'; & $exe find-unit --name TWidget --in $t --apply --no-backup --db $db2 2>$null } | Out-Null
+& { $ErrorActionPreference = 'Continue'; & $exe find-unit --name TWidget --in $t --apply --no-compile-gate --no-backup --db $db2 2>$null } | Out-Null
 $after = Get-Content $t -Raw
 Assert "apply added Lib to a uses clause" ($after -match '\bLib\b')
 Assert "apply kept it compilable-looking (uses ... ;)" ($after -match 'uses[^;]*Lib[^;]*;')
