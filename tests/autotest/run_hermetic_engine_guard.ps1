@@ -39,6 +39,7 @@ $Reported = @(
   'run_v152_BK-GATE.ps1'       # 'no manifest/DB knows' is about PROJECT membership, not the exe-side drag-lint.json
   'run_v152_BK-TAILS-LSP.ps1'  # runs from its scratch dir so no CWD .drag-lint.json is walked; never reads the exe-side manifest
   'run_v152_BK-TOOLING2B.ps1'  # New-Engine copies exe + rules and writes each copy's OWN drag-lint.json (already hermetic)
+  'run_ref_type_rules.ps1'     # v162 INT3: TESTINFRA3 -RequireConfig FAILS loudly when the engine folder has no drag-lint.json; the phrase is the failure message, the guard needs the real manifest by design
 )
 
 $phrase = '(?i)\b(no|without|absent)\b[^\r\n]{0,30}(drag-lint\.json|manifest)'

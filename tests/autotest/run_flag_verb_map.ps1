@@ -402,6 +402,13 @@ $KnownNoField = [ordered]@{
   '--seed'             = 'verify-index: CLI.VerifyIndex reads ParamStr'
   '--warmup-ms'        = 'verify-index: CLI.VerifyIndex reads ParamStr'
   '--delphi-lsp-config' = 'verify-index: CLI.VerifyIndex reads ParamStr'
+  '--columns'          = 'repo write-grid / lookup: CLI.RepoGridWrite and CLI.RepoLookup read ParamStr'
+  '--field'            = 'repo lookup-source: CLI.RepoLookup reads ParamStr'
+  '--form'             = 'repo lookup-source: CLI.RepoLookup reads ParamStr (FR3-CLI arm)'
+  '--impl'             = 'repo lookup-source: CLI.RepoLookup reads ParamStr'
+  '--kinds'            = 'repo lookup-source: CLI.RepoLookup reads ParamStr'
+  '--tables'           = 'repo lookup-source: CLI.RepoLookup reads ParamStr (flag)'
+  '--view'             = 'repo lookup-source: CLI.RepoLookup reads ParamStr'
 }
 $nfUnlisted = @($map.NoField | Where-Object { -not $KnownNoField.Contains($_) })
 $nfStale    = @($KnownNoField.Keys | Where-Object { $map.NoField -notcontains $_ })
