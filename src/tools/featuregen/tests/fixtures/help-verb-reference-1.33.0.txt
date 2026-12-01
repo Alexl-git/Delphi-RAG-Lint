@@ -258,8 +258,8 @@
      --methods tobyte,frombyte,tointeger,frominteger,tostring,fromstring (default: all 6); --tostring rtti (default, RTTI GetEnumName) or case (explicit case statement)
      idempotent: a helper for the enum already indexed anywhere -> action=exists, no edit
   drag-lint helpers-of <T> [--json] --db <db>   - list record/class helper edges targeting type T anywhere in the index
-  drag-lint find-unit --name <Symbol> --in <file> [--json|--apply|--no-backup] --db <db> [--place library,project,repository] [--quiet]  - add the declaring unit to uses
-  drag-lint safe-delete --name <QName> [--json|--apply|--no-backup] --db <db>   - delete a symbol iff it has zero references
+  drag-lint find-unit --name <Symbol> --in <file> [--json|--apply|--no-backup] --db <db> [--place library,project,repository] [--quiet] [--project <X.dproj>] [--no-compile-gate] [--rsvars <bat>] [--build-timeout <s>]  - add the declaring unit to uses
+  drag-lint safe-delete --name <QName> [--json|--apply|--no-backup] --db <db> [--project <X.dproj>] [--no-compile-gate] [--rsvars <bat>] [--build-timeout <s>]   - delete a symbol iff it has zero references
   drag-lint extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> [--json|--apply|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]]  - pull a statement run into a new method
   drag-lint find-deadcode [--kind method|function|...] [--include-private] [--db PATH]
   drag-lint compile-check <target.dproj|.pas> [--project <X.dproj>] [--db PATH] [--format json|text]   (no --db: caches only into the project's unique manifest owner, else reports uncached; no index is required, the compile and report still run; exit 1 iff an Error finding)

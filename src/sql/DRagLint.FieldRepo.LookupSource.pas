@@ -481,9 +481,9 @@ var
   VI: Integer;
   VAge: TDateTime;
 begin
-  Result := pScan.Age = pAge;
+  Result := pScan.Age = pAge;  // dl:ok float-equality-comparison@efc1 -- REVIEWED 2026-12-01 INT-3: both ages are the FileAge stamp of the same file; equality means the stamp is unchanged, an exact identity test, not arithmetic
   for VI := 0 to High(pScan.Ancestors) do
-    if Result and not (FileAge(pScan.Ancestors[VI], VAge) and (VAge = pScan.AncestorAges[VI])) then
+    if Result and not (FileAge(pScan.Ancestors[VI], VAge) and (VAge = pScan.AncestorAges[VI])) then  // dl:ok float-equality-comparison@f004 -- REVIEWED 2026-12-01 INT-3: FileAge stamp identity of an ancestor form, exact by design
       Result := False;
 end;
 
@@ -808,7 +808,7 @@ begin
     Exit;
   try
     VForm := LoadDfmForm(pFormFile);
-  except  // dl:ok try-except-swallowed -- REVIEWED 2026-12-01 INT-2A: a form the readers cannot load yields no form facts; the caller already reports the missing facts as a note, so the load error itself adds nothing
+  except  // dl:ok try-except-swallowed@0d05 -- REVIEWED 2026-12-01 INT-2A: a form the readers cannot load yields no form facts; the caller already reports the missing facts as a note, so the load error itself adds nothing
     on Exception do
       Exit;
   end;
@@ -865,9 +865,9 @@ begin
   Result := Default(TLookupFallback);
   Result.Tier := pSettings.Tier;
   case pSettings.Tier of
-    1, 2:  // dl:ok case-magic-numbers -- REVIEWED 2026-12-01 INT-2A: 1, 2 and 3 are the documented values of the fieldrepo.lookup.tier setting (spec 2.1), not arbitrary numbers
+    1, 2:  // dl:ok case-magic-numbers@93b1 -- REVIEWED 2026-12-01 INT-2A: 1, 2 and 3 are the documented values of the fieldrepo.lookup.tier setting (spec 2.1), not arbitrary numbers
       Result.Kind := pSettings.LocalComponent;
-    3:  // dl:ok case-magic-numbers -- REVIEWED 2026-12-01 INT-2A: 3 is the documented tier-3 value of the fieldrepo.lookup.tier setting (spec 2.1)
+    3:  // dl:ok case-magic-numbers@d94a -- REVIEWED 2026-12-01 INT-2A: 3 is the documented tier-3 value of the fieldrepo.lookup.tier setting (spec 2.1)
       Result.Kind := 'layer';
   else
     Result.Kind := 'none';
@@ -973,7 +973,7 @@ begin
   end;
 end;
 
-function ResolveLookupSource(const pRequest: TLookupRequest; const pOptions: TLookupOptions): TLookupResolution;  // dl:ok cyclomatic-complexity -- REVIEWED 2026-12-01 INT-2A: one ordered resolution pipeline (spec 2.1-2.3) whose branches are the spec rows; splitting it would scatter the order the spec fixes // dl:ok too-many-exit-points -- REVIEWED 2026-12-01 INT-2A: the guard-clause exits are the early verdicts of that pipeline
+function ResolveLookupSource(const pRequest: TLookupRequest; const pOptions: TLookupOptions): TLookupResolution;  // dl:ok cyclomatic-complexity@773d -- REVIEWED 2026-12-01 INT-2A: one ordered resolution pipeline (spec 2.1-2.3) whose branches are the spec rows; splitting it would scatter the order the spec fixes // dl:ok too-many-exit-points@7f1a -- REVIEWED 2026-12-01 INT-2A: the guard-clause exits are the early verdicts of that pipeline
 var
   VOptions: TLookupOptions;
   VAll, VCands: TArray<TLookupCandidate>;
