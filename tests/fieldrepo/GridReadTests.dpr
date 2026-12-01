@@ -429,6 +429,20 @@ begin
     and (vForm.Views[0].Containers[1].Name = 'lvOrdersAuto1') and (vForm.Views[0].Containers[1].ParentName = 'lvOrdersGroup_Root')
     and (vForm.Views[0].Containers[2].ParentName = 'lvOrdersAuto1'),
     if Length(vForm.Views) = 1 then IntToStr(Length(vForm.Views[0].Containers)) else 'no view');
+  { REV-FR 1.63: the IDE streams an auto-created group WITHOUT an AutoCreated line (the class is the only marker; seen in
+    VBCM ContactsGridView.dfm, MSTST TestAssist.Main.dfm). read-grid stores the marker line write-grid keys on, so the
+    group is written back as a TdxLayoutAutoCreatedGroup and not as a bordered TdxLayoutGroup. }
+  vForm := ReadViews(ViewsText.Replace('      object lvOrdersGroup1: TdxLayoutGroup' + sLineBreak +
+    '        Parent = lvOrdersGroup_Root', '      object lvOrdersAuto1: TdxLayoutAutoCreatedGroup' + sLineBreak +
+    '        Parent = lvOrdersGroup_Root' + sLineBreak + '        LayoutDirection = ldHorizontal' + sLineBreak +
+    '        Index = 0' + sLineBreak + '      end' + sLineBreak + '      object lvOrdersGroup1: TdxLayoutGroup' + sLineBreak +
+    '        Parent = lvOrdersAuto1'), 'lvOrders');
+  Check('L5 REV-FR: an auto-created group streamed without an AutoCreated line is stored with one',
+    (Length(vForm.Views) = 1) and (Length(vForm.Views[0].Containers) = 3)
+    and (ContainerText(vForm.Views[0].Containers[1]) = 'lvOrdersAuto1|1|0|lvOrdersGroup_Root||0|'
+      + 'LayoutDirection = ldHorizontal\nAutoCreated = True'),
+    if (Length(vForm.Views) = 1) and (Length(vForm.Views[0].Containers) = 3)
+      then ContainerText(vForm.Views[0].Containers[1]) else 'no view');
 end;
 
 { REVFIX-161: a form whose layout view nests a group under an auto-created group is read AND stored -- before, the group
