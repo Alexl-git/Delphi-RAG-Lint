@@ -269,6 +269,24 @@ uses
   DRagLint.CLI.RepoEventGen in 'DRagLint.CLI.RepoEventGen.pas', { v161 FRAME2 scaffold, lane FR2-EVENTS }
   DRagLint.FieldRepo.CalcGen in '..\sql\DRagLint.FieldRepo.CalcGen.pas', { v161 FRAME2 scaffold, lane FR2-CALC }
   DRagLint.FieldRepo.EventGen in '..\sql\DRagLint.FieldRepo.EventGen.pas', { v161 FRAME2 scaffold, lane FR2-EVENTS }
+  DRagLint.FieldRepo.LookupTier in '..\sql\DRagLint.FieldRepo.LookupTier.pas', { v162 LOOKUP-SPEC commit 1, lane LOOKUP-SPEC }
+  DRagLint.FieldRepo.LookupFacts in '..\sql\DRagLint.FieldRepo.LookupFacts.pas', { v162 LOOKUP-SPEC commit 1, lane LOOKUP-RES }
+  DRagLint.FieldRepo.LookupTables in '..\sql\DRagLint.FieldRepo.LookupTables.pas', { v162 LOOKUP-SPEC commit 1, lane LOOKUP-ORM3-S }
+  DRagLint.FieldRepo.LookupSource in '..\sql\DRagLint.FieldRepo.LookupSource.pas', { v162 LOOKUP-SPEC commit 1, lane LOOKUP-RES }
+  DRagLint.FieldRepo.LookupLocal in '..\sql\DRagLint.FieldRepo.LookupLocal.pas', { v162 LOOKUP-SPEC commit 1, lane LOOKUP-LOCAL }
+  DRagLint.FieldRepo.LookupLayer in '..\sql\DRagLint.FieldRepo.LookupLayer.pas', { v162 LOOKUP-SPEC commit 1, lane LOOKUP-LAYER }
+  DRagLint.FieldRepo.LookupLayerOrm3Client in '..\sql\DRagLint.FieldRepo.LookupLayerOrm3Client.pas', { v162 LOOKUP-SPEC commit 1, lane LOOKUP-ORM3-C }
+  DRagLint.FieldRepo.LookupLayerOrm3Server in '..\sql\DRagLint.FieldRepo.LookupLayerOrm3Server.pas', { v162 LOOKUP-SPEC commit 1, lane LOOKUP-ORM3-S }
+  DRagLint.CLI.RepoLookup in 'DRagLint.CLI.RepoLookup.pas', { v162 LOOKUP-SPEC commit 1, lane LOOKUP-RES }
+  DRagLint.CLI.RepoLookupLayer in 'DRagLint.CLI.RepoLookupLayer.pas', { v162 LOOKUP-SPEC commit 1, lane LOOKUP-LAYER }
+  DRagLint.Lint.LookupSourceFiltered in '..\lint\DRagLint.Lint.LookupSourceFiltered.pas', { v162 LOOKUP-SPEC commit 1, lane LOOKUP-LINT }
+  DRagLint.FieldRepo.CaptionRule in '..\sql\DRagLint.FieldRepo.CaptionRule.pas', { v162 LOOKUP-SPEC commit 1, lane ORM3-FILL }
+  DRagLint.FieldRepo.Describe in '..\sql\DRagLint.FieldRepo.Describe.pas', { v162 LOOKUP-SPEC commit 1, lane FR3-CLI }
+  DRagLint.CLI.RepoDescribe in 'DRagLint.CLI.RepoDescribe.pas', { v162 LOOKUP-SPEC commit 1, lane FR3-CLI }
+  DRagLint.FieldRepo.GridWriteProps in '..\sql\DRagLint.FieldRepo.GridWriteProps.pas', { v162 LOOKUP-SPEC commit 1, lane GRIDPROP }
+  DRagLint.Lint.DataClump in '..\lint\DRagLint.Lint.DataClump.pas', { v162 LOOKUP-SPEC commit 1, lane Q2RULES }
+  DRagLint.Lint.SpeculativeGenerality in '..\lint\DRagLint.Lint.SpeculativeGenerality.pas', { v162 LOOKUP-SPEC commit 1, lane Q2RULES }
+  DRagLint.Lint.RepairTime in '..\lint\DRagLint.Lint.RepairTime.pas', { v162 LOOKUP-SPEC commit 1, lane Q2RULES }
   DRagLint.CLI.RepoFieldUsage in 'DRagLint.CLI.RepoFieldUsage.pas',
   DRagLint.CLI.RepoWiki in 'DRagLint.CLI.RepoWiki.pas',
   DRagLint.CLI.MigrateReports in 'DRagLint.CLI.MigrateReports.pas',
