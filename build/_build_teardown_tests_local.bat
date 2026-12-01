@@ -11,5 +11,7 @@ if errorlevel 1 goto done
 dcc32 -B -LUrtl -E"%OUT%" -NU"%OUT%\dcu" -NSSystem;Winapi TeardownHost.dpr
 if errorlevel 1 goto done
 dcc32 -B -E"%OUT%" -NU"%OUT%\dcu" -NSSystem;Winapi ThreadJoinTests.dpr
+if errorlevel 1 goto done
+dcc32 -B -E"%OUT%" -NU"%OUT%\dcu" -NSSystem;Winapi GhostTextStopTests.dpr
 :done
 echo BUILD_EXITCODE=%errorlevel%

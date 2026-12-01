@@ -5,6 +5,8 @@
   WHAT IT COVERS.
   A. ThreadJoinTests.exe: DRagLint.Core.ThreadJoin.JoinOrPin joins a finished thread, abandons a
      blocked one, counts it, pins the module, traces one line; ThreadJoinSummary text.
+  C. GhostTextStopTests.exe: TGhostTextServer.Stop joins its accept thread inside 1.5 s while a child
+     spawned with bInheritHandles=True is alive, and the port is free again (field log 08:17).
   B. TeardownHost.exe (Win32, built with the rtl runtime package like bds.exe) loads
      TeardownProbe.bpl, whose initialization starts a worker of a class in that package and whose
      finalization joins it through JoinOrPin with a 100 ms budget; the host unloads the package
@@ -56,6 +58,11 @@ Check 'B: package loaded and unloaded' (($h -match 'LOADED') -and ($h -match 'UN
 Check 'B: no access violation after the unload' ($h -notmatch 'AV at ') (($h -split "`n" | Where-Object { $_ -match 'AV at ' }) -join ' ')
 Check 'B: host survived (exit 0)' (($hp.ExitCode -eq 0) -and ($h -match 'SURVIVED')) "exit=$($hp.ExitCode)"
 Check 'B: probe image stays mapped (pinned)' ($h -match 'STILL MAPPED=Y')
+
+# C. ghost-text Stop with an inheriting child alive (the 08:17 field case)
+$out = & (Join-Path $WorkDir 'GhostTextStopTests.exe') 2>&1 | Out-String
+$out.Trim().Split("`n") | ForEach-Object { Write-Host "  $($_.TrimEnd())" }
+Check 'C: GhostTextStopTests all pass' (($LASTEXITCODE -eq 0) -and ($out -match 'RESULT pass=\d+ fail=0')) "exit=$LASTEXITCODE"
 
 if ($script:Fails -eq 0) { Write-Host 'PASS' -ForegroundColor Green; exit 0 }
 Write-Host "FAIL ($script:Fails)" -ForegroundColor Red; exit 1
