@@ -353,6 +353,32 @@ begin
     if SameText(Words[1], CLeadIn[I]) then Exit(True);
 end;
 
+{ v162 FP-WITH2.2 (noise audit, hardcoded-string): a piece of SQL text that does not start with a SQL
+  keyword -- a generated select-list `  NAME AS NAME,  NOTES AS NOTES`, a `VALUES (:ID, :REASON)`
+  tail, a bind-parameter list. Measured: 25 of 25 sampled MicroniteMW1Service findings were such
+  fragments. The tells are the upper-case word AS between two words, an upper-case VALUES before
+  '(', or a ':name' bind marker after '(', ',' or a blank. Human text never carries those. }
+function LooksLikeSqlFragment(const AText: string): Boolean;
+var
+  Words: TArray<string>;
+  I: Integer;
+begin
+  Result:= False;
+  Words:= AText.Split([' '], TStringSplitOptions.ExcludeEmpty);
+  for I:= 1 to High(Words) - 1 do
+    if SameStr(Words[I], 'AS') then Exit(True);
+  if (Length(Words) > 1) and SameStr(Words[0], 'VALUES') and StartsStr('(', Words[1]) then Exit(True);
+  for I:= 2 to Length(AText) do
+    if (AText[I] = ':') and CharInSet(AText[I - 1], [' ', '(', ',']) and (I < Length(AText))
+       and (AText[I + 1].IsLetter or (AText[I + 1] = '_')) then Exit(True);
+end;
+
+{ v162 FP-WITH2.2: a receiver segment that names SQL text (Q.SQL.Add, Cmd.CommandText.Add). }
+function SqlReceiver(const ASeg: string): Boolean;
+begin
+  Result:= SameText(ASeg, 'SQL') or SameText(ASeg, 'CommandText');
+end;
+
 { hardcoded-string: words a person would read, not a key, path, SQL or format token. }
 function IsHumanText(const AText: string): Boolean;
 const
@@ -369,6 +395,7 @@ begin
   if S.IndexOfAny(['\', '/', '<', '>', '{', '}', '=', ';', '|']) >= 0 then Exit;
   for I:= Low(CSQL) to High(CSQL) do
     if StartsWithWord(S, CSQL[I]) and not IsUiLeadIn(S) then Exit;
+  if LooksLikeSqlFragment(S) then Exit;
   Letters:= 0;
   for I:= 1 to Length(S) do
     if S[I].IsLetter or (S[I] = ' ') then Inc(Letters);
@@ -378,7 +405,7 @@ end;
 { Q19 (1.52.2): last-segment callees whose literals are keys, log text or option tables, not UI. }
 function ExcludedLastSegment(const ASeg: string): Boolean;
 const
-  CKeyCalls: array[0..24] of string = ('ReadString', 'WriteString', 'ReadInteger', 'WriteInteger',
+  CKeyCalls: array[0..26] of string = ('ReadBoolean', 'WriteBoolean', 'ReadString', 'WriteString', 'ReadInteger', 'WriteInteger',
     'ReadBool', 'WriteBool', 'ReadFloat', 'WriteFloat', 'ReadDate', 'WriteDate', 'ReadDateTime',
     'WriteDateTime', 'ReadTime', 'WriteTime', 'ReadSection', 'ReadSections', 'ReadSectionValues',
     'EraseSection', 'DeleteKey', 'ValueExists', 'SectionExists', 'OpenKey', 'OpenKeyReadOnly',
@@ -393,7 +420,7 @@ var
 begin
   Result:= SameText(ASeg, 'Assert') or SameText(ASeg, 'OutputDebugString')
     or StartsText('Trace', ASeg);
-  if Result or StartsText('Debug', ASeg) or StartsText('CodeSite', ASeg) then Exit(True);
+  if Result or StartsText('Debug', ASeg) or StartsText('Dbg', ASeg) or StartsText('CodeSite', ASeg) then Exit(True);
   for I:= Low(CLogCalls) to High(CLogCalls) do
     if SameText(ASeg, CLogCalls[I]) then Exit(True);
   for I:= Low(CKeyCalls) to High(CKeyCalls) do
@@ -420,7 +447,7 @@ begin
   if Length(Segs) = 0 then Exit;
   if ExcludedLastSegment(Segs[High(Segs)]) then Exit(True);
   for I:= 0 to High(Segs) - 1 do
-    if LoggerReceiver(Segs[I]) then Exit(True);
+    if LoggerReceiver(Segs[I]) or SqlReceiver(Segs[I]) then Exit(True);
 end;
 
 { Q19: a statement piece that starts a SQL command or clause (IsHumanText's own keyword list). }
