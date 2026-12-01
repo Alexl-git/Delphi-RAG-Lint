@@ -2160,6 +2160,90 @@ begin
   end;
 end;
 
+{ 1.63 X6-2 / X6-3 / X6-5: the same union for the 1.63 rows. An expression (string_exprs, keyed by its
+  start + shape), a member string write (by its target position) and an argument count (by its call
+  position) is taken from the first parse that has it; the string_exprs ordinals are renumbered
+  0..n-1 in that order and each member_string_writes.expr_ordinal follows its expression. }
+procedure MergeIncVariantV163Facts(const AParses: TArray<TParseResult>; var AMerged: TParseResult);
+var
+  SeOut  : TList<TStringExprPartRow>;
+  MswOut : TList<TMemberStringWriteRow>;
+  CacOut : TList<TCallArgCountRow>;
+  SeSeen : TDictionary<string, Integer>;  { line|col|shape -> merged ordinal }
+  PosSeen: TDictionary<string, Boolean>;  { 'w'|'c' + line|col }
+  OrdMap : TDictionary<Integer, Integer>; { this parse's ordinal -> merged ordinal; -1 = taken from an earlier parse }
+  Key    : string;
+  NewOrd : Integer;
+begin
+  SeOut  := TList<TStringExprPartRow>.Create;
+  MswOut := TList<TMemberStringWriteRow>.Create;
+  CacOut := TList<TCallArgCountRow>.Create;
+  SeSeen := TDictionary<string, Integer>.Create;
+  PosSeen:= TDictionary<string, Boolean>.Create;
+  OrdMap := TDictionary<Integer, Integer>.Create;
+  try
+    for var K:= 0 to High(AParses) do
+    begin
+      OrdMap.Clear;
+      for var S: TStringExprPartRow in AParses[K].StringExprs do
+      begin
+        if not OrdMap.TryGetValue(S.Ordinal, NewOrd) then
+        begin
+          Key:= string.Join('|', [IntToStr(S.Line), IntToStr(S.Col), S.Shape]);
+          if SeSeen.ContainsKey(Key) then NewOrd:= -1
+          else
+          begin
+            NewOrd:= SeSeen.Count;
+            SeSeen.Add(Key, NewOrd);
+          end;
+          OrdMap.Add(S.Ordinal, NewOrd);
+        end;
+        if NewOrd < 0 then Continue;
+        var Row:= S;
+        Row.Ordinal:= NewOrd;
+        SeOut.Add(Row);
+      end;
+      for var W: TMemberStringWriteRow in AParses[K].MemberStringWrites do
+      begin
+        Key:= 'w' + IntToStr(W.Line) + '|' + IntToStr(W.Col);
+        if PosSeen.ContainsKey(Key) then Continue;
+        PosSeen.Add(Key, True);
+        var Row:= W;
+        if (Row.ExprOrdinal >= 0) and not (OrdMap.TryGetValue(Row.ExprOrdinal, NewOrd) and (NewOrd >= 0)) then
+        begin
+          { the expression came from an earlier parse: find its merged ordinal by position }
+          NewOrd:= -1;
+          for var S: TStringExprPartRow in AParses[K].StringExprs do
+            if S.Ordinal = Row.ExprOrdinal then
+            begin
+              SeSeen.TryGetValue(string.Join('|', [IntToStr(S.Line), IntToStr(S.Col), S.Shape]), NewOrd);
+              Break;
+            end;
+        end;
+        if Row.ExprOrdinal >= 0 then Row.ExprOrdinal:= NewOrd;
+        MswOut.Add(Row);
+      end;
+      for var C: TCallArgCountRow in AParses[K].CallArgCounts do
+      begin
+        Key:= 'c' + IntToStr(C.CallLine) + '|' + IntToStr(C.CallCol);
+        if PosSeen.ContainsKey(Key) then Continue;
+        PosSeen.Add(Key, True);
+        CacOut.Add(C);
+      end;
+    end;
+    AMerged.StringExprs       := SeOut.ToArray;
+    AMerged.MemberStringWrites:= MswOut.ToArray;
+    AMerged.CallArgCounts     := CacOut.ToArray;
+  finally
+    OrdMap.Free;
+    PosSeen.Free;
+    SeSeen.Free;
+    CacOut.Free;
+    MswOut.Free;
+    SeOut.Free;
+  end;
+end;
+
 { 1.56 EXT-S2: the 1.56 parser facts of an include parsed in N define contexts, merged into AMerged.
   A symbol_extras row follows its symbol: it is taken from the parse the merged symbol row came
   from (ASrcK), with SymbolIdx remapped through AMapIdx, so a symbol only context K > 0 declares
@@ -2203,6 +2287,7 @@ begin
     end;
     AMerged.SymbolExtras   := Extras.ToArray;
     AMerged.CallLiteralArgs:= Args.ToArray;
+    MergeIncVariantV163Facts(AParses, AMerged);
   finally
     Seen.Free;
     Args.Free;
@@ -2915,6 +3000,9 @@ begin
         ExtFacts:= Default(TExtFileFacts);
         ExtFacts.SymbolExtras   := ParseRes.SymbolExtras;
         ExtFacts.CallLiteralArgs:= ParseRes.CallLiteralArgs;
+        ExtFacts.StringExprs       := ParseRes.StringExprs;        { 1.63 X6-2 }
+        ExtFacts.MemberStringWrites:= ParseRes.MemberStringWrites; { 1.63 X6-3 }
+        ExtFacts.CallArgCounts     := ParseRes.CallArgCounts;      { 1.63 X6-5 }
         { 150 EX3: a program / package root carries its project's unit scopes (the sibling
           .dproj's DCC_Namespace), replaced every parse of the .dpr / .dpk. }
         if MatchText(ExtractFileExt(AFilePath), ['.dpr', '.dpk']) then
@@ -3117,6 +3205,13 @@ begin
           if (ExtFacts.CallLiteralArgs[I].SymbolId <= 0) and InRange(ExtFacts.CallLiteralArgs[I].CallLine, 0, High(EnclosingByLine))
              and (EnclosingByLine[ExtFacts.CallLiteralArgs[I].CallLine] > 0) then
             ExtFacts.CallLiteralArgs[I].SymbolId:= EnclosingByLine[ExtFacts.CallLiteralArgs[I].CallLine];
+        { 1.63 X6-2 / X6-3: string_exprs and member_string_writes get the enclosing routine the same way. }
+        for I:= 0 to High(ExtFacts.StringExprs) do
+          if InRange(ExtFacts.StringExprs[I].Line, 0, High(EnclosingByLine)) and (EnclosingByLine[ExtFacts.StringExprs[I].Line] > 0) then
+            ExtFacts.StringExprs[I].SymbolId:= EnclosingByLine[ExtFacts.StringExprs[I].Line];
+        for I:= 0 to High(ExtFacts.MemberStringWrites) do
+          if InRange(ExtFacts.MemberStringWrites[I].Line, 0, High(EnclosingByLine)) and (EnclosingByLine[ExtFacts.MemberStringWrites[I].Line] > 0) then
+            ExtFacts.MemberStringWrites[I].SymbolId:= EnclosingByLine[ExtFacts.MemberStringWrites[I].Line];
         FStore.PutExtFacts(Token, ExtFacts, IdxToId);
         if FStoreSelfCheck then VerifyStoreSelfCheck(Token.FileId, AFilePath, ExtFacts, IdxToId);
         Inc(GProfFacts, ProfNow - TProf);
