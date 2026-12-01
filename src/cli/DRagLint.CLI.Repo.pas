@@ -88,7 +88,7 @@ uses
   DRagLint.CLI.RepoEventGen, { v161 FRAME2: gen-events (lane FR2-EVENTS) }  // dl:ok uses-global-census@ded1 -- REVIEWED 2026-11-30 v161 INT: the repo dispatcher needs only the verb entry point and sub-verb list of this unit
   DRagLint.CLI.RepoLookup, { v162 LOOKUP-RES: lookup-source }
   DRagLint.CLI.RepoLookupLayer, { v162 LOOKUP-LAYER: gen-lookup-layer }
-  DRagLint.CLI.RepoDescribe, { v162 FR3-CLI: describe }
+  DRagLint.FieldRepo.Describe, { v162 FR3-CLI: describe }
   DRagLint.CLI.RepoFieldUsage { v156 FUSAGE } // dl:unit DRagLint.CLI.RepoFieldUsage accepted -- repo_fieldusage_subs is the sub-verb list of that verb; the dispatcher routes exactly those names
   ;
 
@@ -517,7 +517,7 @@ begin
   if IsRepoEventGenSub(pSub) then Exit(RunRepoEventGenVerb(pSub, Path, pJson)); // v161 FR2-EVENTS
   if IsRepoLookupSub(pSub) then Exit(RunRepoLookupVerb(pSub, Path, pJson)); // v162 LOOKUP-RES
   if IsRepoLookupLayerSub(pSub) then Exit(RunRepoLookupLayerVerb(pSub, Path, pJson)); // v162 LOOKUP-LAYER
-  if IsRepoDescribeSub(pSub) then Exit(RunRepoDescribeVerb(pSub, Path, pJson)); // v162 FR3-CLI
+  if IsRepoDescribeSub(pSub) then Exit(RunRepoDescribeVerb(Path, pJson)); // v162 FR3-CLI describe
   { v156 BK-Z : --format sql|zip; text stays the default and goes through the case below }
   if SameText(pSub, 'backup') and IsRepoFormatBackup then Exit(RunRepoFormatBackup(Path, pOutFile));
   if SameText(pSub, 'restore') and IsRepoFormatBackup then Exit(RunRepoFormatRestore(Path, pInFile, pReplace));
@@ -537,7 +537,7 @@ end;
 function IsGridLaneSub(const pSub: string): Boolean;
 begin
   Result:= IsRepoGridCopySub(pSub) or IsRepoGridReadSub(pSub) or IsRepoGridWriteSub(pSub)
-    or IsRepoCalcGenSub(pSub) or IsRepoEventGenSub(pSub); { v161 FRAME2 }
+    or IsRepoCalcGenSub(pSub) or IsRepoEventGenSub(pSub) or IsRepoDescribeSub(pSub); { v161 FRAME2; v162 FR3-CLI }
 end;
 
 { v162: lookup-source (LOOKUP-RES), gen-lookup-layer (LOOKUP-LAYER), describe (FR3-CLI). }

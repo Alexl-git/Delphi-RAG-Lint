@@ -453,7 +453,6 @@
         <DCCReference Include="..\lint\DRagLint.Lint.LookupSourceFiltered.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.CaptionRule.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.Describe.pas"/>
-        <DCCReference Include="DRagLint.CLI.RepoDescribe.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.GridWriteProps.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.DataClump.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.SpeculativeGenerality.pas"/>

@@ -1,0 +1,58 @@
+{
+  "id": "fieldrepo-describe",
+  "title": "Field repository: describe a table's fields",
+  "group": "maintenance",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "1.61.0-alpha",
+  "summary": "Prints the per-field attributes of one repository table (kind, type, size, caption, width, events) as JSON or text, with an optional form/view overlay",
+  "intro": "Read this when a tool or grid provider needs to know what the field repository holds for one table: it returns every field with its attributes and where each value comes from. It only reads the repository.",
+  "wikiPage": "repo-describe",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "repo",
+      "sub": "describe",
+      "example": "drag-lint repo describe --table FOLDERS --repo fields.dlrepo --json",
+      "usage": "drag-lint repo describe --table <T> (--repo <file> | --project <project file>) [--form <F> --view <V>] [--kinds <list>] [--json]",
+      "flags": [
+        {
+          "name": "--table",
+          "arg": "<T>"
+        },
+        {
+          "name": "--repo",
+          "arg": "<file>"
+        },
+        {
+          "name": "--project",
+          "arg": "<project file>"
+        },
+        {
+          "name": "--form",
+          "arg": "<F>"
+        },
+        {
+          "name": "--view",
+          "arg": "<V>"
+        },
+        {
+          "name": "--kinds",
+          "arg": "<list>"
+        },
+        {
+          "name": "--json"
+        }
+      ],
+      "helpOrder": 123,
+      "help": ["  drag-lint repo describe       --table <T> (--repo <file> | --project <project file>) [--form <F> --view <V>] [--kinds <list>] [--json]   (the per-field attributes of one table: kind, type, size, caption, width, editor class, events, each with its source; --form + --view overlay the grid rows; --kinds default data,calc,lookup,unbound; read-only; exit 1 repository missing, 2 usage or unknown table)"]
+    }
+  ],
+  "audience": "both",
+  "related": ["field-repository", "field-repository-forms"],
+  "verified": {
+    "date": "2026-11-30",
+    "by": "alexanderl",
+    "build": "1.61.0-alpha"
+  }
+}

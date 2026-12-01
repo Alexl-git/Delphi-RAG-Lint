@@ -282,7 +282,6 @@ uses
   DRagLint.Lint.LookupSourceFiltered in '..\lint\DRagLint.Lint.LookupSourceFiltered.pas', { v162 LOOKUP-SPEC commit 1, lane LOOKUP-LINT }
   DRagLint.FieldRepo.CaptionRule in '..\sql\DRagLint.FieldRepo.CaptionRule.pas', { v162 LOOKUP-SPEC commit 1, lane ORM3-FILL }
   DRagLint.FieldRepo.Describe in '..\sql\DRagLint.FieldRepo.Describe.pas', { v162 LOOKUP-SPEC commit 1, lane FR3-CLI }
-  DRagLint.CLI.RepoDescribe in 'DRagLint.CLI.RepoDescribe.pas', { v162 LOOKUP-SPEC commit 1, lane FR3-CLI }
   DRagLint.FieldRepo.GridWriteProps in '..\sql\DRagLint.FieldRepo.GridWriteProps.pas', { v162 LOOKUP-SPEC commit 1, lane GRIDPROP }
   DRagLint.Lint.DataClump in '..\lint\DRagLint.Lint.DataClump.pas', { v162 LOOKUP-SPEC commit 1, lane Q2RULES }
   DRagLint.Lint.SpeculativeGenerality in '..\lint\DRagLint.Lint.SpeculativeGenerality.pas', { v162 LOOKUP-SPEC commit 1, lane Q2RULES }
