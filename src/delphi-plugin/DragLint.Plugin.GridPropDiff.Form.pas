@@ -8,7 +8,7 @@ unit DragLint.Plugin.GridPropDiff.Form;
     By column    one page per selected column, plus "New columns".
     DFM text     object picker, Before / After side by side; After is rebuilt from the ticked hunks on every tick.
   Buttons: Tick all / Untick all (on this page), Write N (disabled at 0), Cancel. Inserts open ticked, property rows
-  unticked (controller ruling O1). Plain VCL of the vcl package only (no vclx: no new equires in the dpk), so the dialog also builds in a test exe (tests\plugin\gridprop). }
+  unticked (controller ruling O1). Plain VCL of the vcl package only (no vclx: no new requires in the dpk), so the dialog also builds in a test exe (tests\plugin\gridprop). }
 
 interface
 

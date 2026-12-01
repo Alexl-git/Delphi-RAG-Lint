@@ -1,4 +1,5 @@
 <#
+# dl:serial: copies rules\*.scm/*.json into the shared exe dir's rules\ folder (a rules-writer; two copies racing under -Jobs would read half-written files)
   run_v162_fp_with2c.ps1 -- lane v162 FP-WITH2.2 (PLAN-162 row 4): noise-audit changes, each shape measured on a 25-site
   sample per rule per real DB (REPORT-FINAL.2.md). Each row: negative fixture + positive control.
     m  magic-literal      hex literal, long-precision float (coefficient), a literal in a call that also passes a

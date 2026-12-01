@@ -1,4 +1,5 @@
 <#
+# dl:serial: copies rules\*.scm/*.json into the shared exe dir's rules\ folder (a rules-writer; two copies racing under -Jobs would read half-written files)
   run_v162_fp_with2b.ps1 -- lane v162 FP-WITH2.1b (PLAN-162 row 3 rest). Each row: negative fixture + positive control.
     h  large-magic-number   a row-helper call statement C(Tab, 'X', ftString, 40) is a table row, not a quantity
     i  unused-unit-in-uses  config key ide_required_units (prefix list; default cx,dx; a list REPLACES the default)
