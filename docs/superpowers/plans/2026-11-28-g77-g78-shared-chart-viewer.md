@@ -86,3 +86,4 @@ Acceptance:
 * Owner decision on the Skia viewer (keep / retire), panel polish from the IDE test, site sample of
   drag-lint itself handed to WEBSITE for publication.
 * Acceptance: owner sign-off on the S2 IDE test results; no open S1-S4 tails.
+* Decided 2026-12-01 (Q162-9 A): no Skia work (revisit ~1.68); WebView2 stays -- docs\DECISION-2026-12-01-g77-s5-viewer.md.

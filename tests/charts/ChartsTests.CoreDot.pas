@@ -26,12 +26,18 @@ type
     [Test] procedure StaggerLeavesSmallFansAndChainLinesAlone;
     [Test] procedure DotLayoutNarrowsAWideFanOutUnderTwoToOne;
     [Test] procedure DotLayoutKeepsAWideLayoutNothingNarrows;
+    [Test] procedure FontConfigTextNamesTheDirsAndTheCache;
+    [Test] procedure FontCacheLeftAloneWithoutFontconfig;
+    [Test] procedure FontCacheSetWhenGraphvizShipsFontconfig;
+    [Test] procedure FontCacheLeavesTheUsersChoice;
+    [Test] procedure FontCacheKeepsTheSvgBytes;
   end;
 
 implementation
 
 uses
-  System.SysUtils, System.Classes, System.IOUtils, System.RegularExpressions, DRagLint.Charts.Dot, DRagLint.Charts.Tools;
+  Winapi.Windows, System.SysUtils, System.Classes, System.IOUtils, System.RegularExpressions, DRagLint.Charts.Dot,
+  DRagLint.Charts.Tools;
 
 const
   ROW_LINE = 12;
@@ -292,4 +298,142 @@ begin
       TDirectory.Delete(Dir, True);
   end;
 end;
+
+{ G77 S5: the font cache. The two variables are process-wide, so every case saves and restores them. }
+type
+  TFontEnv = record
+    Backend, Config: string;
+  end;
+
+function SaveFontEnv: TFontEnv;
+begin
+  Result.Backend:= GetEnvironmentVariable(DOT_FONT_BACKEND_VAR);
+  Result.Config:= GetEnvironmentVariable(DOT_FONT_CONFIG_VAR);
+end;
+
+procedure SetEnv(const pName, pValue: string);
+begin
+  if pValue = '' then
+    SetEnvironmentVariable(PChar(pName), nil)
+  else
+    SetEnvironmentVariable(PChar(pName), PChar(pValue));
+end;
+
+procedure RestoreFontEnv(const pEnv: TFontEnv);
+begin
+  SetEnv(DOT_FONT_BACKEND_VAR, pEnv.Backend);
+  SetEnv(DOT_FONT_CONFIG_VAR, pEnv.Config);
+end;
+
+{ a fake Graphviz bin folder: dot.exe plus, when pFontconfig, the two DLLs the fontconfig backend needs }
+function FakeGraphviz(const pRoot: string; pFontconfig: Boolean): string;
+begin
+  TDirectory.CreateDirectory(pRoot);
+  Result:= TPath.Combine(pRoot, 'dot.exe');
+  TFile.WriteAllText(Result, '');
+  if pFontconfig then
+    for var Dll in DOT_FONTCONFIG_DLLS do
+      TFile.WriteAllText(TPath.Combine(pRoot, Dll), '');
+end;
+
+procedure TCoreDotTests.FontConfigTextNamesTheDirsAndTheCache;
+begin
+  Assert.AreEqual(
+    '<?xml version="1.0"?>'#10 +
+    '<!DOCTYPE fontconfig SYSTEM "fonts.dtd">'#10 +
+    '<!-- written by drag-lint: Graphviz text layout through fontconfig with a cache that outlives dot.exe -->'#10 +
+    '<fontconfig>'#10 +
+    '  <dir>C:/Windows/Fonts</dir>'#10 +
+    '  <dir>C:/Users/a&amp;b/Fonts</dir>'#10 +
+    '  <cachedir>C:/x/cache</cachedir>'#10 +
+    '</fontconfig>'#10,
+    DotFontConfigText(['C:\Windows\Fonts', 'C:\Users\a&b\Fonts'], 'C:\x\cache'));  // dl:ok hardcoded-absolute-path@0a32 -- REVIEWED G77S5 2026-12-01: inert test input of a pure text builder; nothing opens these paths
+end;
+
+procedure TCoreDotTests.FontCacheLeftAloneWithoutFontconfig;
+begin
+  var Saved:= SaveFontEnv;
+  var Dir:= TPath.Combine(TPath.GetTempPath, 'charts-font-' + TGUID.NewGuid.ToString);
+  try
+    SetEnv(DOT_FONT_BACKEND_VAR, '');
+    SetEnv(DOT_FONT_CONFIG_VAR, '');
+    var Exe:= FakeGraphviz(TPath.Combine(Dir, 'bin'), False);
+    Assert.IsFalse(UseDotFontCache(Exe, TPath.Combine(Dir, 'cache')), 'no fontconfig DLLs -> left alone');
+    Assert.AreEqual('', GetEnvironmentVariable(DOT_FONT_BACKEND_VAR), 'backend not set');
+    Assert.AreEqual('', GetEnvironmentVariable(DOT_FONT_CONFIG_VAR), 'config not set');
+    Assert.IsFalse(DirectoryExists(TPath.Combine(Dir, 'cache')), 'nothing written');
+  finally
+    RestoreFontEnv(Saved);
+    if DirectoryExists(Dir) then
+      TDirectory.Delete(Dir, True);
+  end;
+end;
+
+procedure TCoreDotTests.FontCacheSetWhenGraphvizShipsFontconfig;
+begin
+  var Saved:= SaveFontEnv;
+  var Dir:= TPath.Combine(TPath.GetTempPath, 'charts-font-' + TGUID.NewGuid.ToString);
+  try
+    SetEnv(DOT_FONT_BACKEND_VAR, '');
+    SetEnv(DOT_FONT_CONFIG_VAR, '');
+    var Exe:= FakeGraphviz(TPath.Combine(Dir, 'bin'), True);
+    var Root:= TPath.Combine(Dir, 'cache');
+    Assert.IsTrue(UseDotFontCache(Exe, Root), 'fontconfig shipped -> cache used');
+    Assert.AreEqual('fc', GetEnvironmentVariable(DOT_FONT_BACKEND_VAR), 'pango told to use fontconfig');
+    var Conf:= TPath.Combine(Root, 'fonts.conf');
+    Assert.AreEqual(Conf, GetEnvironmentVariable(DOT_FONT_CONFIG_VAR), 'fontconfig told where its file is');
+    Assert.IsTrue(TFile.ReadAllText(Conf).Contains('<cachedir>' + TPath.Combine(Root, 'cache').Replace('\', '/') +
+      '</cachedir>'), 'the cache sits under the root');
+    Assert.IsTrue(UseDotFontCache(Exe, Root), 'a second call keeps it (idempotent)');
+  finally
+    RestoreFontEnv(Saved);
+    if DirectoryExists(Dir) then
+      TDirectory.Delete(Dir, True);
+  end;
+end;
+
+procedure TCoreDotTests.FontCacheLeavesTheUsersChoice;
+begin
+  var Saved:= SaveFontEnv;
+  var Dir:= TPath.Combine(TPath.GetTempPath, 'charts-font-' + TGUID.NewGuid.ToString);
+  try
+    SetEnv(DOT_FONT_BACKEND_VAR, 'win32');
+    SetEnv(DOT_FONT_CONFIG_VAR, '');
+    var Exe:= FakeGraphviz(TPath.Combine(Dir, 'bin'), True);
+    Assert.IsFalse(UseDotFontCache(Exe, TPath.Combine(Dir, 'cache')), 'the user picked a backend -> left alone');
+    Assert.AreEqual('win32', GetEnvironmentVariable(DOT_FONT_BACKEND_VAR), 'the user''s value kept');
+    Assert.AreEqual('', GetEnvironmentVariable(DOT_FONT_CONFIG_VAR), 'config not set');
+  finally
+    RestoreFontEnv(Saved);
+    if DirectoryExists(Dir) then
+      TDirectory.Delete(Dir, True);
+  end;
+end;
+
+{ the reason the cache is allowed at all: the SVG (and plain) dot draws through fontconfig are the same bytes as
+  through the Win32 font map, so charts, goldens and site pages do not change -- only the start-up time does }
+procedure TCoreDotTests.FontCacheKeepsTheSvgBytes;
+begin
+  var Saved:= SaveFontEnv;
+  var Dir:= TPath.Combine(TPath.GetTempPath, 'charts-font-' + TGUID.NewGuid.ToString);
+  try
+    var Exe:= ResolveGraphvizDot('', DragLintSettingsPath, '', '', SHARED_DOT_DEFAULT);
+    var Src:= 'digraph G {'#10'  rankdir=LR; node [shape=box, fontname="Consolas", fontsize=12];'#10 +
+      '  a [label="DRagLint.Site.Generator WWWWW iiiii"];'#10'  b [label="Used by", fontname="Segoe UI"];'#10 +
+      '  a -> b;'#10'}'#10;
+    SetEnv(DOT_FONT_BACKEND_VAR, 'win32');
+    SetEnv(DOT_FONT_CONFIG_VAR, '');
+    var Msgs: TArray<string>;
+    var Plain:= TFile.ReadAllBytes(DotLayout(Exe, Src, TPath.Combine(Dir, 'win32'), 'g', Msgs).Svg);
+    SetEnv(DOT_FONT_BACKEND_VAR, '');
+    Assert.IsTrue(UseDotFontCache(Exe, TPath.Combine(Dir, 'fc')), 'this machine''s Graphviz ships fontconfig');
+    var Cached:= TFile.ReadAllBytes(DotLayout(Exe, Src, TPath.Combine(Dir, 'fc'), 'g', Msgs).Svg);
+    Assert.AreEqual(TEncoding.ASCII.GetString(Plain), TEncoding.ASCII.GetString(Cached), 'same SVG bytes');
+  finally
+    RestoreFontEnv(Saved);
+    if DirectoryExists(Dir) then
+      TDirectory.Delete(Dir, True);
+  end;
+end;
+
 end.

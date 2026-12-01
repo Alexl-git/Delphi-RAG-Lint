@@ -32,6 +32,15 @@ under the editor. The window appears when the first chart arrives.
 * A fresh project index, and Graphviz for the pictures, as for every chart (see
   [Charts and the IDE](Charts-and-the-IDE)).
 
+## How long a chart takes
+Most of the wait for a chart used to be Graphviz starting up, not drawing: each `dot.exe` built a map of every
+installed font from scratch (1.6 to 2.2 s at rest, over 12 s on a busy machine). Since 1.62 drag-lint points
+Graphviz at a font cache that outlives one `dot.exe`, in `%LOCALAPPDATA%\drag-lint\fontconfig` (the first chart
+builds it, about 2 s): a Reports question then takes about 0.3 to 1 s instead of 3.3 to 3.6 s, and `site` about a
+third of the time. The pictures are the same bytes (SVG); PNG edges are smoothed slightly differently. It is used
+only when your Graphviz ships fontconfig (Graphviz 16 for Windows does) and you have not set
+`PANGOCAIRO_BACKEND` or `FONTCONFIG_FILE` yourself; set `PANGOCAIRO_BACKEND=win32` to turn it off.
+
 ## When it falls back to the browser
 * No `drag-lint-view.exe` found: the Reports menu asks with `--open`, and the chart opens in your browser as it
   did before 1.60.

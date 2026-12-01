@@ -68,14 +68,15 @@ function SiteChartDot(const pChart: TSiteChart): string;
 /// <exception cref="ESiteChart">dot could not be started, exited non-zero, or wrote no SVG for a graph.</exception>
 /// <remarks>dot.exe pays a fixed start-up cost per process (seconds on a loaded machine), so graphs are laid out
 /// SITE_CHART_BATCH at a time with -O; each graph's SVG depends only on its own text, so the batching never changes
-/// a byte.</remarks>
+/// a byte. Most of that start-up cost is the font map; the call turns on the persistent font cache first
+/// (DRagLint.Charts.Dot.UseDotFontCache, same SVG bytes).</remarks>
 function RenderSiteCharts(const pDotExe: string; const pDots: TArray<string>; const pWorkDir: string;
   pWorkers: Integer): TArray<string>;
 
 implementation
 
 uses
-  System.IOUtils, System.Classes, System.Math, System.Threading, DRagLint.Charts.Process;
+  System.IOUtils, System.Classes, System.Math, System.Threading, DRagLint.Charts.Process, DRagLint.Charts.Dot;
 
 const
   LF = #10;
@@ -223,6 +224,7 @@ begin
   SetLength(Result, N);
   if N = 0 then
     Exit;
+  UseDotFontCache(pDotExe, '');
   for var I:= 0 to N - 1 do
     TFile.WriteAllBytes(TPath.Combine(pWorkDir, IntToStr(I) + DOT_EXT), TEncoding.UTF8.GetBytes(pDots[I]));
   var Batches:= (N + SITE_CHART_BATCH - 1) div SITE_CHART_BATCH;

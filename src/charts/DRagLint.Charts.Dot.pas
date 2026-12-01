@@ -19,6 +19,12 @@ const
   NOTE_POINT_SIZE = 12;
   /// <summary>The longest output path dot.exe can open: MAX_PATH less the NUL (measured on dot 16.1).</summary>
   DOT_MAX_PATH = 259;
+  /// <summary>The variable Pango reads to pick its cairo font backend ('fc' = fontconfig).</summary>
+  DOT_FONT_BACKEND_VAR = 'PANGOCAIRO_BACKEND';
+  /// <summary>The variable fontconfig reads for the path of its configuration file.</summary>
+  DOT_FONT_CONFIG_VAR = 'FONTCONFIG_FILE';
+  /// <summary>The DLLs a Graphviz bin folder must ship for the fontconfig backend (Graphviz 16 win64 does).</summary>
+  DOT_FONTCONFIG_DLLS: array[0..1] of string = ('fontconfig-1.dll', 'pangoft2-1.0-0.dll');
 
 type
   /// <summary>dot.exe failed, could not be given a usable path, or a cluster row is empty.</summary>
@@ -228,7 +234,8 @@ function DotRun(const pDotExe, pDotFile, pSvg, pPlain, pPng, pPdf: string): TArr
 /// (StaggeredFanOuts, Graphviz unflatten's rule). A candidate is kept when it is at least 10% narrower than the
 /// best so far; the flip is also kept (S1) when the original is over 2:1 and the flip reaches 2:1 or is nearer
 /// square. A result still over 2:1 is drawn with ratio=0.5 (labels keep their size). The .dot file holds the text
-/// that was drawn. A layout no candidate narrows, and every layout up to the budget, keeps its bytes.
+/// that was drawn. A layout no candidate narrows, and every layout up to the budget, keeps its bytes. Every dot.exe
+/// run here goes through the persistent font cache (UseDotFontCache, called first; same SVG bytes).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Q.Architecture.Emit (DRagLint.Charts.Q.Architecture.pas), DRagLint.Charts.Q.Butterfly.Emit (DRagLint.Charts.Q.Butterfly.pas), DRagLint.Charts.Q.ChangeImpact.Emit (DRagLint.Charts.Q.ChangeImpact.pas), DRagLint.Charts.Q.ClassSurface.Emit (DRagLint.Charts.Q.ClassSurface.pas), DRagLint.Charts.Q.Consumers.TConsumersChart.Emit (DRagLint.Charts.Q.Consumers.pas) (+20 more)</para>
 /// <para>Calls: DRagLint.Charts.Dot.DotRun, ForceDirectories</para>
@@ -252,7 +259,34 @@ function DotLayout(const pDotExe, pDotText, pOutDir, pBase: string; out pMessage
 /// (`a -> b -> c`) or an undirected edge makes the degrees uncountable, so the graph is returned unchanged.
 /// Node and attribute lines are never rewritten, so the compare adapter reads the result like any chart's DOT.
 /// </remarks>
+
 function StaggeredFanOuts(const pDot: string; pLevels: Integer): string;  // dl:ok unused-public-symbol@a39c -- REVIEWED 2026-11-29 REVFIX: a test seam, called from tests\charts\ChartsTests.CoreDot.pas (the two seams have 5 call sites there, found by text search); lint-all reads only the CLI project DB, which does not index tests\charts, so the callers are invisible to it -- an index-scope gap, not dead code
+
+/// <summary>The fonts.conf that gives Graphviz's fontconfig a cache which outlives one dot.exe.</summary>
+/// <param name="pFontDirs">The font folders to scan, in order.</param>
+/// <param name="pCacheDir">The folder fontconfig keeps its cache in.</param>
+/// <returns>A fontconfig XML document, LF line ends: one &lt;dir&gt; per folder and one &lt;cachedir&gt;, paths
+/// with forward slashes and XML-escaped. Pure; the same input gives the same bytes.</returns>
+function DotFontConfigText(const pFontDirs: TArray<string>; const pCacheDir: string): string;  // dl:ok unused-public-symbol@176c -- REVIEWED G77S5 2026-12-01: a test seam, called from tests\charts\ChartsTests.CoreDot.pas, which the CLI project DB does not index (same index-scope gap as StaggeredFanOuts)
+
+/// <summary>Makes every dot.exe this process starts from now on lay text out through fontconfig with a
+/// persistent font cache, instead of the Win32 font map Pango builds from scratch in every process.</summary>
+/// <param name="pDotExe">The resolved dot.exe; its folder must ship DOT_FONTCONFIG_DLLS.</param>
+/// <param name="pRoot">The folder for fonts.conf and the cache; '' = %LOCALAPPDATA%\drag-lint\fontconfig.</param>
+/// <returns>True when DOT_FONT_BACKEND_VAR is 'fc' and DOT_FONT_CONFIG_VAR names pRoot's fonts.conf (set by this
+/// call or an earlier one). False, with nothing set or written, when the user already set either variable (their
+/// choice wins: PANGOCAIRO_BACKEND=win32 turns the cache off), when the Graphviz build has no fontconfig, or when
+/// fonts.conf could not be written.</returns>
+/// <remarks>
+/// G77 S5, measured 2026-12-01 on dot 16.1 win64: under load a two-node chart took 13.4 s, 12.2 s of it between
+/// the plugin load and the first font being resolved (Pango's Win32 font map enumerating every installed font); at
+/// rest 1.6-2.2 s per dot.exe through Win32 against 0.09-0.5 s through the warm cache (the first run builds it,
+/// ~2 s). SVG and -Tplain bytes are identical either way (pinned by ChartsTests.CoreDot.FontCacheKeepsTheSvgBytes);
+/// PNG anti-aliasing and PDF font subsets differ, as PDF already differs run to run. fontconfig rescans by itself
+/// when a font folder changes. The variables are process-wide and are inherited by every child process; only
+/// dot.exe reads them. Thread-safe (fonts.conf is written under a lock); idempotent.
+/// </remarks>
+function UseDotFontCache(const pDotExe, pRoot: string): Boolean;
 
 implementation
 
@@ -293,6 +327,18 @@ const
   G_TAIL = 1;
   G_HEAD = 2;
   G_ATTRS = 3;
+  LF_CHAR = #10;
+  FC_BACKEND = 'fc';
+  FONTS_CONF = 'fonts.conf';
+  CACHE_SUBDIR = 'cache';
+  FONTS_SUBDIR = 'Fonts';
+  USER_FONTS_SUBDIR = 'Microsoft\Windows\Fonts';
+  LOCAL_APP_DATA_VAR = 'LOCALAPPDATA';
+  FONT_CACHE_SUBDIR = 'drag-lint\fontconfig';
+
+var
+  { serialises the fonts.conf write of UseDotFontCache }
+  GFontLock: TObject;
 
 function IsBlank(const pS: string): Boolean;
 begin
@@ -488,6 +534,7 @@ end;
 
 function DotLayout(const pDotExe, pDotText, pOutDir, pBase: string; out pMessages: TArray<string>): TDotLayout;
 begin
+  UseDotFontCache(pDotExe, '');
   ForceDirectories(pOutDir);  // dl:ok ignored-must-use-result@3db3 -- REVIEWED SLZ-S11 2026-11-22: best-effort: a failed ForceDirectories surfaces at the next file write with the path; a failed DeleteFile of a temp/pruned file is retried or harmless
   Result.Dot:= TPath.Combine(pOutDir, pBase + '.dot');
   Result.Svg:= TPath.Combine(pOutDir, pBase + '.svg');
@@ -651,5 +698,87 @@ begin
     Degree.Free;
   end;
 end;
+
+{ a path as fontconfig reads it inside XML: forward slashes, &, <, > escaped }
+function FontConfigPath(const pPath: string): string;
+begin
+  Result:= pPath.Replace('\', '/').Replace('&', '&amp;').Replace('<', '&lt;').Replace('>', '&gt;');
+end;
+
+function DotFontConfigText(const pFontDirs: TArray<string>; const pCacheDir: string): string;
+begin
+  Result:= '<?xml version="1.0"?>' + LF_CHAR + '<!DOCTYPE fontconfig SYSTEM "fonts.dtd">' + LF_CHAR +
+    '<!-- written by drag-lint: Graphviz text layout through fontconfig with a cache that outlives dot.exe -->' +
+    LF_CHAR + '<fontconfig>' + LF_CHAR;
+  for var D in pFontDirs do
+    Result:= Result + '  <dir>' + FontConfigPath(D) + '</dir>' + LF_CHAR;
+  Result:= Result + '  <cachedir>' + FontConfigPath(pCacheDir) + '</cachedir>' + LF_CHAR + '</fontconfig>' + LF_CHAR;
+end;
+
+{ the font folders the Win32 font map sees: the system folder and, when it exists, the per-user one }
+function SystemFontDirs: TArray<string>;
+begin
+  var Win: array[0..MAX_PATH] of Char;
+  var Len:= GetWindowsDirectory(Win, Length(Win));
+  Result:= [TPath.Combine(Copy(string(Win), 1, Len), FONTS_SUBDIR)];
+  var UserFonts:= TPath.Combine(GetEnvironmentVariable(LOCAL_APP_DATA_VAR), USER_FONTS_SUBDIR);
+  if (GetEnvironmentVariable(LOCAL_APP_DATA_VAR) <> '') and DirectoryExists(UserFonts) then
+    Result:= Result + [UserFonts];
+end;
+
+{ True when pDotExe's folder ships every DLL the fontconfig backend needs }
+function DotShipsFontconfig(const pDotExe: string): Boolean;
+begin
+  Result:= True;
+  for var Dll in DOT_FONTCONFIG_DLLS do
+    Result:= Result and FileExists(ExtractFilePath(pDotExe) + Dll);
+end;
+
+{ writes pText to pConf (only when it differs); False when the folder or the file cannot be written }
+function WriteFontConf(const pRoot, pConf, pText: string): Boolean;
+begin
+  Result:= True;
+  try
+    ForceDirectories(pRoot);  // dl:ok ignored-must-use-result@e266 -- REVIEWED G77S5 2026-12-01: a failed ForceDirectories surfaces at the write just below, which is caught and turns the cache off
+    if not FileExists(pConf) or (TFile.ReadAllText(pConf, TEncoding.ASCII) <> pText) then
+      TFile.WriteAllText(pConf, pText, TEncoding.ASCII);
+  except
+    on EInOutError do
+      Result:= False;
+    on EFileStreamError do
+      Result:= False;
+    on EOSError do
+      Result:= False;
+  end;
+end;
+
+function UseDotFontCache(const pDotExe, pRoot: string): Boolean;
+begin
+  var Root:= pRoot;
+  if Root = '' then
+    Root:= TPath.Combine(GetEnvironmentVariable(LOCAL_APP_DATA_VAR), FONT_CACHE_SUBDIR);
+  var Conf:= TPath.Combine(Root, FONTS_CONF);
+  var Backend:= GetEnvironmentVariable(DOT_FONT_BACKEND_VAR);
+  var Config:= GetEnvironmentVariable(DOT_FONT_CONFIG_VAR);
+  if (Backend = FC_BACKEND) and SameText(Config, Conf) then
+    Exit(True);
+  if (Backend <> '') or (Config <> '') or not DotShipsFontconfig(pDotExe) then
+    Exit(False);
+  var Text:= DotFontConfigText(SystemFontDirs, TPath.Combine(Root, CACHE_SUBDIR));
+  TMonitor.Enter(GFontLock);
+  try
+    Result:= WriteFontConf(Root, Conf, Text) and
+      SetEnvironmentVariable(PChar(DOT_FONT_CONFIG_VAR), PChar(Conf)) and
+      SetEnvironmentVariable(PChar(DOT_FONT_BACKEND_VAR), PChar(FC_BACKEND));
+  finally
+    TMonitor.Exit(GFontLock);
+  end;
+end;
+
+initialization
+  GFontLock:= TObject.Create;
+
+finalization
+  GFontLock.Free;
 
 end.
