@@ -351,6 +351,7 @@ uses
   DRagLint.FieldRepo.ChangeSet in '..\sql\DRagLint.FieldRepo.ChangeSet.pas',
   DRagLint.FieldRepo.SchemaFacts in '..\sql\DRagLint.FieldRepo.SchemaFacts.pas',
   DRagLint.FieldRepo.Locate in '..\sql\DRagLint.FieldRepo.Locate.pas',
+  DRagLint.FieldRepo.Describe in '..\sql\DRagLint.FieldRepo.Describe.pas',
   DRagLint.FieldRepo.FbSchemaRead in '..\sql\DRagLint.FieldRepo.FbSchemaRead.pas',
   DRagLint.FieldRepo.FbDdl in '..\sql\DRagLint.FieldRepo.FbDdl.pas',
   DRagLint.FieldRepo.DbProvider in '..\sql\DRagLint.FieldRepo.DbProvider.pas',

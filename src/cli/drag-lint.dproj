@@ -522,6 +522,7 @@
         <DCCReference Include="..\sql\DRagLint.FieldRepo.ChangeSet.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.SchemaFacts.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.Locate.pas"/>
+        <DCCReference Include="..\sql\DRagLint.FieldRepo.Describe.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.FbSchemaRead.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.FbDdl.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.DbProvider.pas"/>

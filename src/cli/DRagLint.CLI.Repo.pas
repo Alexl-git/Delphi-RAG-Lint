@@ -86,6 +86,7 @@ uses
   DRagLint.CLI.RepoGridWrite, { v160 FRAME: write-grid (lane FR-WRITE) }  // dl:ok uses-global-census@f4dd -- REVIEWED v160 INT: the repo dispatcher needs only the verb entry point of this unit
   DRagLint.CLI.RepoCalcGen, { v161 FRAME2: gen-calc (lane FR2-CALC) }  // dl:ok uses-global-census@6447 -- REVIEWED 2026-11-30 v161 INT: the repo dispatcher needs only the verb entry point and sub-verb list of this unit
   DRagLint.CLI.RepoEventGen, { v161 FRAME2: gen-events (lane FR2-EVENTS) }  // dl:ok uses-global-census@ded1 -- REVIEWED 2026-11-30 v161 INT: the repo dispatcher needs only the verb entry point and sub-verb list of this unit
+  DRagLint.FieldRepo.Describe, { v162 FR3-CLI: describe }
   DRagLint.CLI.RepoFieldUsage { v156 FUSAGE } // dl:unit DRagLint.CLI.RepoFieldUsage accepted -- repo_fieldusage_subs is the sub-verb list of that verb; the dispatcher routes exactly those names
   ;
 
@@ -107,7 +108,7 @@ const
     + REPO_DFMWRITE_SUBS + REPO_HANDLERS_SUBS + REPO_FIB_SUBS // 1.54 scaffolds: '' until their lane names a sub-verb
     + REPO_WIKI_SUBS + REPO_GRIDCOPY_SUBS + REPO_GRIDREAD_SUBS + REPO_GRIDWRITE_SUBS
     + REPO_CALCGEN_SUBS + REPO_EVENTGEN_SUBS { v161 FRAME2 scaffolds }
-    + REPO_FIELDUSAGE_SUBS; { v156 FUSAGE: field-usage } // 1.56 scaffolds (WIKIGEN gen-wiki, GCP-C grid copy): '' until their lane names a sub-verb
+    + REPO_DESCRIBE_SUBS + REPO_FIELDUSAGE_SUBS; { v156 FUSAGE: field-usage } // 1.56 scaffolds (WIKIGEN gen-wiki, GCP-C grid copy): '' until their lane names a sub-verb
 
 function CommandLineFlag(const pFlag: string): Boolean;
 var
@@ -511,6 +512,7 @@ begin
   if IsRepoGridWriteSub(pSub) then Exit(RunRepoGridWriteVerb(pSub, Path, pJson)); // v160 FR-WRITE
   if IsRepoCalcGenSub(pSub) then Exit(RunRepoCalcGenVerb(pSub, Path, pJson)); // v161 FR2-CALC
   if IsRepoEventGenSub(pSub) then Exit(RunRepoEventGenVerb(pSub, Path, pJson)); // v161 FR2-EVENTS
+  if IsRepoDescribeSub(pSub) then Exit(RunRepoDescribeVerb(Path, pJson)); // v162 FR3-CLI describe
   { v156 BK-Z : --format sql|zip; text stays the default and goes through the case below }
   if SameText(pSub, 'backup') and IsRepoFormatBackup then Exit(RunRepoFormatBackup(Path, pOutFile));
   if SameText(pSub, 'restore') and IsRepoFormatBackup then Exit(RunRepoFormatRestore(Path, pInFile, pReplace));
@@ -530,7 +532,7 @@ end;
 function IsGridLaneSub(const pSub: string): Boolean;
 begin
   Result:= IsRepoGridCopySub(pSub) or IsRepoGridReadSub(pSub) or IsRepoGridWriteSub(pSub)
-    or IsRepoCalcGenSub(pSub) or IsRepoEventGenSub(pSub); { v161 FRAME2 }
+    or IsRepoCalcGenSub(pSub) or IsRepoEventGenSub(pSub) or IsRepoDescribeSub(pSub); { v161 FRAME2; v162 FR3-CLI }
 end;
 
 function IsLaneSub(const pSub: string): Boolean;
