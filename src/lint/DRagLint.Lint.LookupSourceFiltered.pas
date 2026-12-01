@@ -28,6 +28,7 @@ uses
   System.SysUtils
   , System.IOUtils
   , System.Generics.Collections
+  , Data.DB
   , FireDAC.Comp.Client
   , FireDAC.Stan.Param
   , DRagLint.FieldRepo.Schema
@@ -103,10 +104,11 @@ var
   VRequest: TLookupRequest;
   VRes: TLookupResolution;
   VCand: TLookupCandidate;
+  VFName, VFDest, VFStored: TField;
 begin
   try
     VForm := LoadDfmForm(pDfm);
-  except
+  except  // dl:ok try-except-swallowed@3897 -- REVIEWED 2026-12-01 LOOKUP-LINT.1b: an unreadable DFM is skipped on purpose (a lint rule must not abort the run; the DFM reader already reports it as a parse finding)
     on EDfmReadError do
       Exit;
   end;
@@ -122,16 +124,19 @@ begin
         Continue;
       VQuery.Close;
       VQuery.ParamByName('T').AsString := VTable;
-      VQuery.Open;
+      VQuery.Open;  // dl:ok query-in-loop@8761 -- REVIEWED 2026-12-01 LOOKUP-LINT.1b: one query per dataset of one form (a handful), each with its own table parameter; not a per-row query
+      VFName := VQuery.FieldByName('FIELD_NAME');
+      VFDest := VQuery.FieldByName('DESTTABLE');
+      VFStored := VQuery.FindField(REPO_COL_LOOKUP_DATASET);
       while not VQuery.Eof do
       begin
         VRequest := Default(TLookupRequest);
         VRequest.FormFile := pDfm;
         VRequest.DatasetName := VDataset.Name;
-        VRequest.FieldName := Trim(VQuery.FieldByName('FIELD_NAME').AsString);
-        VRequest.Table := Trim(VQuery.FieldByName('DESTTABLE').AsString);
-        if VQuery.FindField(REPO_COL_LOOKUP_DATASET) <> nil then
-          VRequest.Stored := Trim(VQuery.FieldByName(REPO_COL_LOOKUP_DATASET).AsString);
+        VRequest.FieldName := Trim(VFName.AsString);
+        VRequest.Table := Trim(VFDest.AsString);
+        if VFStored <> nil then
+          VRequest.Stored := Trim(VFStored.AsString);
         for VField in VDataset.Fields do
           if SameText(VField.FieldName, VRequest.FieldName) then
             VRequest.Current := VField.LookupDataSet;
