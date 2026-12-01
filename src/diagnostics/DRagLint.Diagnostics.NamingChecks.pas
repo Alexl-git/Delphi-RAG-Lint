@@ -564,6 +564,12 @@ var
     the published or implicit-first section are IDE-generated / DFM-wired and
     must not be renamed, so they are exempt from the PascalCase requirement. }
   CurSectionSkipsMethodCase: Boolean;
+  { method-pascalcase FP-DOC.1b: names of the declField members of the class being walked
+    (saved/restored around declClass), and the lowercase event-handler names the unit's
+    DFM binds (loaded lazily from the index's dfm-prop literals; DfmLoaded guards it). }
+  CurClassFields: TArray<string>;
+  DfmHandlers   : TArray<string>;
+  DfmLoaded     : Boolean;
   { True while the walker is inside a RECORD type declaration. The "F" backing-
     field convention is a CLASS convention: a record is a data carrier whose
     member names are part of its public shape, and an API-mapped record
@@ -800,6 +806,87 @@ var
     end;
   end;
 
+  { Names of every declField of AClass (any depth: declSection children). }
+  procedure CollectFieldNames(const AClass: TTSNode; var AAcc: TArray<string>);
+  begin
+    for var K: Integer:= 0 to AClass.NamedChildCount - 1 do
+    begin
+      var C: TTSNode:= AClass.NamedChild(K);
+      if C.NodeType = 'declField' then
+      begin
+        var FN: TTSNode:= C.ChildByField('name');
+        if not FN.IsNull then AAcc:= AAcc + [Trim(NodeStr(FN))];
+      end
+      else if C.NodeType = 'declSection' then CollectFieldNames(C, AAcc);
+    end;
+  end;
+
+  { True when the unit's own DFM binds AName as an event handler (an index
+    dfm-prop literal `OnXxx = AName` of the sibling .dfm). False without an index. }
+  function IsDfmBoundHandler(const AName: string): Boolean;
+  begin
+    if not DfmLoaded then
+    begin
+      DfmLoaded:= True;
+      if AStore <> nil then
+      begin
+        var Want: string:= ChangeFileExt(ExpandFileName(AFile), '.dfm');
+        for var Fid: Int64 in AStore.GetAllFileIds do
+        begin
+          if not SameText(ExpandFileName(AStore.GetFilePath(Fid)), Want) then Continue;
+          for var Lit: TStringLiteral in AStore.GetLiteralsByKind(Fid, 'dfm-prop') do
+          begin
+            var Prop: string:= Lit.OwnerName;
+            var P: Integer:= LastDelimiter('.', Prop);
+            if P > 0 then Prop:= Copy(Prop, P + 1, MaxInt);
+            if StartsStr('On', Prop) and (Trim(Lit.Text) <> '') and (not SameText(Trim(Lit.Text), 'nil')) then
+              DfmHandlers:= DfmHandlers + [Trim(Lit.Text)];
+          end;
+        end;
+      end;
+    end;
+    Result:= MatchText(AName, DfmHandlers);
+  end;
+
+  { method-pascalcase FP-DOC.1b (1.62): an IDE-generated component event handler
+    is named by the IDE after the component field and the event
+    (btnPrintFormClick, edtNameChange) and cannot be renamed without breaking
+    the DFM wiring -- but one the author declared in a non-published section
+    (so the section exemption does not apply) still looks like a method.
+    A CLASS method is exempt only when (a) the unit's DFM binds it as an event
+    handler (index dfm-prop facts), or (b) it starts with lowercase, its first
+    parameter is `Sender: TObject` (case-insensitive: the IDE has emitted both
+    Sender and sender) AND its name begins with the name of a field declared in
+    the same class (the component, plus a non-empty event suffix). Everything
+    else (doThing(Sender: TObject), setPAR1(val: Integer)) is reported. }
+  function IsComponentEventHandler(const AName: string; const AArgs: TTSNode): Boolean;
+  begin
+    Result:= False;
+    if AName = '' then Exit;
+    if IsDfmBoundHandler(AName) then Exit(True);
+    if (not CharInSet(AName[1], ['a'..'z'])) or AArgs.IsNull
+      or (AArgs.NamedChildCount = 0) then Exit;
+    var Arg: TTSNode:= AArgs.NamedChild(0);
+    var TypeNode: TTSNode:= Arg.ChildByField('type');
+    var HasSender: Boolean:= False;
+    if (Arg.NodeType = 'declArg') and (not TypeNode.IsNull) and SameText(Trim(NodeStr(TypeNode)), 'TObject') then
+      for var J: Integer:= 0 to Arg.NamedChildCount - 1 do
+        if (Arg.NamedChild(J).NodeType = 'identifier')
+          and SameText(Trim(NodeStr(Arg.NamedChild(J))), 'Sender') then
+          HasSender:= True;
+    if HasSender then
+      for var Fld: string in CurClassFields do
+        if (Fld <> '') and (Length(AName) > Length(Fld)) and StartsText(Fld, AName) then Result:= True;
+  end;
+  { method-pascalcase: a name the author cannot choose -- a Get/Set accessor named after
+    a DB column or type-library member (IsUnderscoreAccessor) or, for a CLASS method
+    only (AClassMethod), an IDE component event handler (IsComponentEventHandler). A
+    standalone routine is never an IDE handler. }
+  function IsUnrenamableMethodName(const AName: string; const AArgs: TTSNode;
+    AClassMethod: Boolean): Boolean;
+  begin
+    Result:= IsUnderscoreAccessor(AName) or (AClassMethod and IsComponentEventHandler(AName, AArgs));
+  end;
   { param-name-prefix (owner ruling Q7, 1.52.2). A parameter passes when it
     carries ONE of the accepted prefixes (ANaming.ParamPrefixes, default p and
     A; HasPrefix, so the next character must be uppercase), or -- while
@@ -918,7 +1005,7 @@ var
   end;
 
   { Walk the entire AST once; emit findings for each rule whose prefix is set. }
-  procedure Visit(const N: TTSNode);  // dl:ok method-too-long@8e0c, deep-nesting@e3cc, too-many-exit-points@7d6d, cyclomatic-complexity@886c, cognitive-complexity@96dc -- REVIEWED 2026-11-21 SLZ-S04: measured 311 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-11-29 FP-NOISE: 504 lines (+2 for the param-name-prefix verdict); SLZ-S04 deferral stands -- design-level, restructuring risks the checker behaviour
+  procedure Visit(const N: TTSNode);  // dl:ok method-too-long@ba31, deep-nesting@e3cc, too-many-exit-points@7d6d, cyclomatic-complexity@886c, cognitive-complexity@96dc -- REVIEWED 2026-11-21 SLZ-S04: measured 311 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-11-29 FP-NOISE: 504 lines (+2 for the param-name-prefix verdict); SLZ-S04 deferral stands -- design-level, restructuring risks the checker behaviour ; REVIEWED 2026-12-01 FP-DOC.1b: +4 lines (class-field capture at declClass), same deferral
   var
     I        : Integer;
     NameNode : TTSNode;
@@ -1099,6 +1186,9 @@ var
       var SavedSkipMeth   : Boolean:= CurSectionSkipsMethodCase;
       var SavedExplicit   : Boolean:= InExplicitSection;
       var SavedPrivate    : Boolean:= InPrivateSection;
+      var SavedFields     : TArray<string>:= CurClassFields;
+      CurClassFields:= nil;
+      CollectFieldNames(N, CurClassFields);
       CurSectionSkipsMethodCase := True; { implicit-first until a section is entered }
       InExplicitSection         := False;
       InPrivateSection          := False; { implicit-first members are published, never private }
@@ -1106,6 +1196,7 @@ var
       CurSectionSkipsMethodCase := SavedSkipMeth;
       InExplicitSection         := SavedExplicit;
       InPrivateSection          := SavedPrivate;
+      CurClassFields            := SavedFields;
       Exit;
     end;
 
@@ -1204,7 +1295,7 @@ var
         if ((MethName <> '') and (not StartsText('operator', MethName))  // dl:ok boolean-expression-complexity@60ef -- REVIEWED 2026-11-21 SLZ-S04: 7 and/or/xor operators; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
           and (LastDelimiter('.', MethName) = 0)) and ((not MatchesCase(MethName, ANaming.MethodCase))
             and (not IsShortAllCaps(MethName))
-            and (not IsUnderscoreAccessor(MethName))
+            and (not IsUnrenamableMethodName(MethName, N.ChildByField('args'), True))
             and (not IsTypeLibraryUnit)
             and (not HasTestAttribute(N))) then EmitAt(NameNode, 'method-pascalcase',
               Format('Method "%s" should be %s', [MethName, ANaming.MethodCase]));
@@ -1278,7 +1369,7 @@ var
                 authoritative check for them. }
               if (not MatchesCase(SimpleName, ANaming.MethodCase))
                 and (not IsShortAllCaps(SimpleName))
-                and (not IsUnderscoreAccessor(SimpleName))
+                and (not IsUnrenamableMethodName(SimpleName, HdrNode.ChildByField('args'), False))
                 and (not IsTypeLibraryUnit)
                 and (not HasTestAttribute(N)) then
                 EmitAt(NameNode, 'method-pascalcase',
@@ -1457,6 +1548,7 @@ begin
   InPrivateSection          := False; { ... which is never private, so F is not required there }
   InProcBody                := False; { not inside a routine body at the root level }
   CurSectionSkipsMethodCase := False; { root-level routines are always checked }
+  DfmLoaded := False;
   IsTypeLibraryUnit:= EndsText('_TLB.pas', AFile);
   try
     Visit(PF.Tree.RootNode);

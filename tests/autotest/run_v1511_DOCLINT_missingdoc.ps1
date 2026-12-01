@@ -95,7 +95,7 @@ try {
   Check 'SANITY: lint-all JSON parsed' ($rows.Count -ge 1) $la
   Check 'R2a: GetDocd not missing-doc'  (@(At $rows 'missing-doc' 16).Count -eq 0)
   Check 'R2a: SetDocd not missing-doc'  (@(At $rows 'missing-doc' 17).Count -eq 0)
-  Check 'R2a+ CONTROL: GetBare (undocumented property) still missing-doc' (@(At $rows 'missing-doc' 18).Count -ge 1) $la
+  Check 'R2a+ (1.62 FP-DOC): GetBare of an undocumented property is skipped, the property itself (line 25) still fires' ((@(At $rows 'missing-doc' 18).Count -eq 0) -and (@(At $rows 'missing-doc' 25).Count -ge 1)) $la
   Check 'R2b: override Destroy not missing-doc' (@(At $rows 'missing-doc' 20).Count -eq 0)
   Check 'R2+ CONTROL: PlainNoDoc still missing-doc' (@(At $rows 'missing-doc' 21).Count -ge 1) $la
   Check 'R2c: dfm-bound btnGoClick not missing-doc' (@(At $rows 'missing-doc' 22).Count -eq 0)

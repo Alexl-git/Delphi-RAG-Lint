@@ -1,0 +1,9 @@
+!method-pascalcase 8
+!method-pascalcase 9
+# not a handler: MUST fire (positive controls)
+method-pascalcase 10
+method-pascalcase 11
+# Sender but no component field and no DFM binding: MUST fire
+method-pascalcase 12
+# standalone routine is never an IDE handler: MUST fire (line 20)
+method-pascalcase 20
