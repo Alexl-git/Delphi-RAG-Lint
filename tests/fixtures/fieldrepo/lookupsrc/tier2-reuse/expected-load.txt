@@ -1,0 +1,1 @@
+tblLookupORDERLINE=TFDTable table=ORDERLINE readonly=TRUE connection=FDConnection1 published=TRUE

@@ -1,0 +1,1 @@
+qryLookupCUSTOMER=TFDQuery sql=SELECT * FROM CUSTOMER readonly=TRUE connection=FDConnection1 published=TRUE
