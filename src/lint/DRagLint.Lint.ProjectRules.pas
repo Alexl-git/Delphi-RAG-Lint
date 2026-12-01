@@ -247,6 +247,7 @@ uses
                                uses name exactly as the cycles graph does (A3-b) }
   DRagLint.Lint.EnumOrdinalPersisted, { CollectEnumOrdinalPersisted -- lane X6 }
   DRagLint.Lint.UnusedEnumValue, { CollectUnusedEnumValue -- lane B-ENUM } // dl:unit DRagLint.Lint.UnusedEnumValue accepted -- UNUSED_ENUM_VALUE_RULE is the rule id the dispatch (WantRule / OptedIn) names; it travels with CollectUnusedEnumValue, the collector this unit calls
+  DRagLint.Lint.LookupSourceFiltered, { CollectLookupSourceFiltered -- 1.62 lane LOOKUP-LINT } // dl:unit DRagLint.Lint.LookupSourceFiltered accepted -- LOOKUP_SOURCE_FILTERED_RULE is the rule id the dispatch (WantRule / OptedIn) names; it travels with CollectLookupSourceFiltered, the collector this unit calls
   DRagLint.Lint.UnusedGlobal, { CollectUnusedGlobal -- 1.40 lane unusedg } // dl:unit DRagLint.Lint.UnusedGlobal accepted -- UNUSED_GLOBAL_RULE is the rule id the dispatch (WantRule / OptedIn) names; it travels with CollectUnusedGlobal, the collector this unit calls
   DRagLint.Lint.RefTypeRules, { CollectRefTypeRules -- 1.44 lane rulesf1 } // dl:unit DRagLint.Lint.RefTypeRules accepted -- the rule-id constants the dispatch names travel with CollectRefTypeRules, the collector this unit calls
   DRagLint.Lint.DataModuleFormGlobal, { CollectDataModuleFormGlobal -- 1.42 lane ruleset } // dl:unit DRagLint.Lint.DataModuleFormGlobal accepted -- DATAMODULE_FORM_GLOBAL_RULE is the rule id the dispatch (WantRule / OptedIn) names; it travels with CollectDataModuleFormGlobal, the collector this unit calls
@@ -5604,6 +5605,10 @@ begin
     if WantRule(UNUSED_GLOBAL_RULE) and OptedIn(UNUSED_GLOBAL_RULE) then
       for var Ug in CollectUnusedGlobal(AStore, Shared) do Findings.Add(Ug);
     Lap('unused-global');
+    { lookup-source-filtered (1.62 lane LOOKUP-LINT, spec 4.1): OFF by default, OptedIn-gated -- it opens the field repository and resolves every lookup field. }
+    if WantRule(LOOKUP_SOURCE_FILTERED_RULE) and OptedIn(LOOKUP_SOURCE_FILTERED_RULE) then
+      for var Ls in CollectLookupSourceFiltered(AStore) do Findings.Add(Ls);
+    Lap('lookup-source-filtered');
     { read-never-assigned (owner request #5b, 1.40 lane flow): OptedIn-gated like unused-enum-value --
       a refs read per file plus source text, whole-project by nature (one unit cannot prove "never"). }
     if WantRule(READ_NEVER_ASSIGNED_RULE) and OptedIn(READ_NEVER_ASSIGNED_RULE) then
