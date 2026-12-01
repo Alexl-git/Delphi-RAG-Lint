@@ -1368,7 +1368,7 @@ CLI-only verbs).
 ### Lint rule pack (485 rules)
 
 Run `drag-lint rules` for the authoritative, always-current catalog (built-in +
-external `.scm`). As of v1.56.0-alpha: **485 rules across 18 categories -- 372
+external `.scm`). As of v1.56.0-alpha: **485 rules across 18 categories -- 373
 built-in and 112 external `.scm`, 386 enabled by default, and 132 with an
 auto-fix.** The table below is a small sample of the built-in rules:
 
