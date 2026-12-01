@@ -63,7 +63,14 @@ $unit = @(
   ''
   'type'
   '  TMystery = TUnresolvedElsewhere;'
+  '  { the RTL declares a CLASS TArray (System.Generics.Collections): a project DB with a library resolves TArray<T> to tcClass (TAILS161) }'
+  '  TArray = class'
+  '  end;'
   '  TIntRows = TArray<Integer>;'
+  '  THunk = record'
+  '    From: Integer;'
+  '    Lines: TArray<string>;'
+  '  end;'
   ''
   'procedure Run(const AItems: TArray<string>; const AOther: TArray<Integer>; D: Double; Count: Integer);'
   'function SumInts(const AItems: TArray<Integer>): Integer;'
@@ -75,6 +82,9 @@ $unit = @(
   'procedure FndVarParam(var Fnd: TArray<Integer>; Count: Integer);'
   'procedure FndOutParam(out Fnd: TArray<Integer>; Count: Integer);'
   'procedure FndString(const AItems: TArray<string>);'
+  'function StrRowsResult(const AItems: TArray<string>): TArray<string>;'
+  'procedure StrRowsLocal(const AItems: TArray<string>);'
+  'function ComposeHunks(const pBefore: TArray<string>; const pHunks: TArray<THunk>): TArray<string>;'
   ''
   'implementation'
   ''
@@ -201,6 +211,53 @@ $unit = @(
   '  Writeln(Fnd);'
   'end;'
   ''
+  'function StrRowsResult(const AItems: TArray<string>): TArray<string>;'
+  'var'
+  '  Item: string;'
+  'begin'
+  '  Result := nil;'
+  '  for Item in AItems do'
+  '  begin'
+  '    Result := Result + [Item];'
+  '    Result := Result + AItems;'
+  '  end;'
+  'end;'
+  ''
+  'procedure StrRowsLocal(const AItems: TArray<string>);'
+  'var'
+  '  Rows: TArray<string>;'
+  '  Item: string;'
+  'begin'
+  '  Rows := nil;'
+  '  for Item in AItems do'
+  '    Rows := Rows + AItems;'
+  '  Writeln(Length(Rows));'
+  'end;'
+  ''
+  'function ComposeHunks(const pBefore: TArray<string>; const pHunks: TArray<THunk>): TArray<string>;'
+  'var'
+  '  VHunk: THunk;'
+  '  VAt: Integer;'
+  ''
+  '  function Precedes(const pA, pB: THunk): Boolean;'
+  '  begin'
+  '    Result := pA.From < pB.From;'
+  '  end;'
+  ''
+  'begin'
+  '  Result := nil;'
+  '  VAt := 0;'
+  '  for VHunk in pHunks do'
+  '  begin'
+  '    while (VAt < VHunk.From) and (VAt < Length(pBefore)) do'
+  '    begin'
+  '      Result := Result + [pBefore[VAt]];'
+  '      Inc(VAt);'
+  '    end;'
+  '    Result := Result + VHunk.Lines;'
+  '  end;'
+  'end;'
+  ''
   'end.'
 ) -join "`r`n"
 $pas = Join-Path $WorkDir 'ConcatTyped.pas'
@@ -232,8 +289,13 @@ $ln = [ordered]@{
   AliasArr    = LineOf 'Al := Al + AOther;'
   FndString   = LineOf 'Fnd := Fnd + Item;'
   InlArrLit   = LineOf 'InlA := InlA + [Count];'
+  StrArrApp   = LineOf 'Result := Result + [Item];'
+  StrArrCat   = LineOf 'Result := Result + AItems;'
+  StrArrLocal = LineOf 'Rows := Rows + AItems;'
+  HunkApp     = LineOf 'Result := Result + [pBefore[VAt]];'
+  HunkCat     = LineOf 'Result := Result + VHunk.Lines;'
 }
-Check 'all thirteen fixture statements located' (@($ln.Values) -notcontains -1) (($ln.GetEnumerator() | ForEach-Object { "$($_.Key)=$($_.Value)" }) -join ' ')
+Check 'all eighteen fixture statements located' (@($ln.Values) -notcontains -1) (($ln.GetEnumerator() | ForEach-Object { "$($_.Key)=$($_.Value)" }) -join ' ')
 
 & { $ErrorActionPreference = 'Continue'; & $Exe index --project $dprPath --db $db 2>&1 | ForEach-Object { "$_" } } | Out-Null
 Check 'fixture indexed' ((Test-Path $db) -and $LASTEXITCODE -eq 0) "exit=$LASTEXITCODE"
@@ -301,6 +363,12 @@ foreach ($s in $surfaces.GetEnumerator()) {
   Check "$($s.Key): TArray local/var/out Fnd := Fnd + MakeRows(..) (name reused as string elsewhere) must NOT fire" `
     (@($fndArrLines | Where-Object { $fired -contains $_ }).Count -eq 0) ("lines=" + ($fndArrLines -join ','))
   Check "$($s.Key): string Fnd := Fnd + Item in the OTHER routine MUST fire (positive control)" ($fired -contains $ln.FndString)
+  # TAILS161 (1.62): an array of STRING is not a string build (GRIDPROP dl:ok at GridPropDiff.Model.pas:199)
+  Check "$($s.Key): TArray<string> function Result := Result + [Item] must NOT fire" (-not ($fired -contains $ln.StrArrApp))
+  Check "$($s.Key): TArray<string> function Result := Result + AItems must NOT fire" (-not ($fired -contains $ln.StrArrCat))
+  Check "$($s.Key): TArray<string> local Rows := Rows + AItems must NOT fire" (-not ($fired -contains $ln.StrArrLocal))
+  Check "$($s.Key): TArray<string> function with a nested function: Result := Result + [pBefore[VAt]] must NOT fire" (-not ($fired -contains $ln.HunkApp))
+  Check "$($s.Key): TArray<string> function with a nested function: Result := Result + VHunk.Lines must NOT fire" (-not ($fired -contains $ln.HunkCat))
   Check "$($s.Key): INLINE Double var Inl := Inl + D must NOT fire"                            (-not ($fired -contains $ln.InlineDbl))
 }
 
