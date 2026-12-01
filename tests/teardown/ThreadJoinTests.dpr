@@ -52,7 +52,7 @@ begin
   WaitForSingleObject(FGate, GATE_WAIT_MS);
 end;
 
-procedure TQueueThread.Execute; // dl:ok exception-escapes-thread@1a2b -- test fixture thread: one ForceQueueOwned call, nothing to raise
+procedure TQueueThread.Execute; // dl:ok exception-escapes-thread@7cca -- test fixture thread: one ForceQueueOwned call, nothing to raise
 begin
   ForceQueueOwned(procedure begin Ran[SLOT_WORKER]:= True; end);
 end;
@@ -81,6 +81,18 @@ begin
   Lines:= TStringList.Create;
   try
     GThreadJoinTrace:= procedure(const AMsg: string) begin Lines.Add(AMsg); end;
+
+    { v1.63 SHUT2: TeardownTrace routes a plugin unit's finalization BEGIN/END line
+      through the host's sink, so a headless unit needs no plugin log unit }
+    TeardownTrace('no sink yet: dropped');
+    GTeardownTrace:= procedure(const AMsg: string) begin Lines.Add('TD ' + AMsg); end;
+    TeardownTrace('X: finalization BEGIN');
+    Check('TeardownTrace reaches the sink once', (Lines.Count = 1) and (Lines[0] = 'TD X: finalization BEGIN'), Lines.Text);
+    GTeardownTrace:= procedure(const AMsg: string) begin raise EInvalidOpException.Create('broken sink'); end;
+    TeardownTrace('a broken sink must not raise');
+    Check('a broken sink does not raise', True);
+    GTeardownTrace:= nil;
+    Lines.Clear;
 
     Check('nil thread joins', JoinOrPin(nil, SHORT_JOIN_MS, 'nil'));
     Check('fresh summary', ThreadJoinSummary = 'abandoned threads=0, module pinned=N, queued pending=0', ThreadJoinSummary);
@@ -123,7 +135,7 @@ begin
     Check('CheckSynchronize runs the owned closure', Ran[1]);
     Check('pending back to zero after the run', OwnedQueuePending = 0, IntToStr(OwnedQueuePending));
     ForceQueueOwned(procedure begin Ran[2]:= True; end);
-    TThread.ForceQueue(nil, procedure begin Ran[4]:= True; end); // dl:ok queue-nil-in-package@5c1d -- test exe, not a package: the FOREIGN closure the stop must leave alone
+    TThread.ForceQueue(nil, procedure begin Ran[4]:= True; end); { test exe, not a package: the FOREIGN closure the stop must leave alone }
     QT:= TQueueThread.Create(False);
     { not QT.WaitFor: on the main thread it pumps CheckSynchronize itself }
     WaitForSingleObject(QT.Handle, INFINITE);

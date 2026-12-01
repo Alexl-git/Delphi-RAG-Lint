@@ -178,6 +178,7 @@ uses
     DRagLint.Index.Manifest
   , { LSP C13: LintChildTimeoutMs -- the lint-child budget shared with the LSP }
     DRagLint.Core.LintBudget
+  , DRagLint.Core.ThreadJoin { v1.63 SHUT2: QueueOwned / ForceQueueOwned (withdrawn at unload) }
   ;
 
 const
@@ -1140,8 +1141,7 @@ begin
         end;
         try TFile.Delete(Tmp); except end;
 
-        TThread.Queue(
-          nil,
+        QueueOwned(
           procedure
           var
             ErrCount, WarnCount, j: Integer;
@@ -1236,7 +1236,7 @@ begin
   { QUEUED, NOT CALLED. This arrives on the fan-out worker thread, and the gate
     is a plain record driven from the timer -- so touching it here would be a
     data race on the very state that decides whether the IDE spawns a process. }
-  TThread.Queue(nil,
+  QueueOwned(
     procedure
     begin
       if GRunner = nil then Exit;

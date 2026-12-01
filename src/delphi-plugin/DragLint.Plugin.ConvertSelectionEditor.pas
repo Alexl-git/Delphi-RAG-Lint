@@ -35,6 +35,7 @@ uses
   , DesignIntf
   , DesignEditors
   , DragLint.Plugin.ConvertLaunch
+  , DRagLint.Core.ThreadJoin { v1.63 SHUT2: QueueOwned / ForceQueueOwned (withdrawn at unload) }
   ;
 
 type
@@ -81,8 +82,8 @@ begin
     own popup handler; closing the designer under its menu is not safe. ForceQueue runs
     it on the main thread once the menu has returned. }
   case Index of
-    VERB_SELECTED   : TThread.ForceQueue(nil, procedure begin InvokeConvertSelectedComponents(nil); end);
-    VERB_ALL_OF_TYPE: TThread.ForceQueue(nil, procedure begin InvokeConvertAllOfTypeOnForm(nil); end);
+    VERB_SELECTED   : ForceQueueOwned(procedure begin InvokeConvertSelectedComponents(nil); end);
+    VERB_ALL_OF_TYPE: ForceQueueOwned(procedure begin InvokeConvertAllOfTypeOnForm(nil); end);
   end;
 end;
 

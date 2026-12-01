@@ -1009,7 +1009,7 @@ end;
 procedure DeliverReply(const ACallback: TLspReplyProc; const AFlag: IDLReplyFlag;
   AId: Integer; AStatus: TDLLspReplyStatus; AMsg: TJSONValue; AFinal: Boolean = True);
 begin
-  TThread.ForceQueue(nil,
+  ForceQueueOwned(
     procedure
     begin
       try
@@ -1563,7 +1563,7 @@ begin
   begin
     FState    := dlsFailed;
     FLastError:= 'initialize could not be sent (pipe not writable)';
-    if Assigned(ADone) then TThread.ForceQueue(nil, procedure begin ADone(False); end);
+    if Assigned(ADone) then ForceQueueOwned(procedure begin ADone(False); end);
   end;
 end;
 

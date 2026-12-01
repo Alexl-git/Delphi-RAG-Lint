@@ -96,7 +96,7 @@ procedure ForceQueueOwned(const AProc: TThreadProcedure; ADelayMs: Integer = 0);
 
 /// <summary>Number of owned closures queued and not yet run.</summary>
 /// <returns>The pending count; 0 after StopOwnedQueue.</returns>
-function OwnedQueuePending: Integer; // dl:ok unused-public-symbol@9c1e -- public for tests\teardown\ThreadJoinTests.dpr
+function OwnedQueuePending: Integer; // dl:ok unused-public-symbol@e615 -- public for tests\teardown\ThreadJoinTests.dpr
 
 /// <summary>Withdraws every owned closure still queued and refuses new ones:
 /// call it at package unload, after the joins, so the IDE's message loop
@@ -112,6 +112,17 @@ var
   /// <summary>Set by the host to receive abandon trace lines; every call is
   /// guarded so a broken log cannot break a teardown.</summary>
   GThreadJoinTrace: TThreadJoinTraceProc = nil;
+  /// <summary>Set by the host to receive teardown step lines (TeardownTrace);
+  /// guarded like GThreadJoinTrace.</summary>
+  GTeardownTrace: TThreadJoinTraceProc = nil;
+
+/// <summary>Writes one teardown step line (e.g. 'JobQueue: finalization BEGIN')
+/// through GTeardownTrace; a no-op while no sink is set.</summary>
+/// <param name="AMsg">The step line.</param>
+/// <remarks>Never raises: a broken sink is swallowed. Lets a plugin unit that
+/// also compiles headless bracket its finalization without the plugin's log
+/// unit (v1.63 SHUT2).</remarks>
+procedure TeardownTrace(const AMsg: string);
 
 implementation
 
@@ -129,6 +140,12 @@ procedure Trace(const AMsg: string);
 begin
   if Assigned(GThreadJoinTrace) then
     try GThreadJoinTrace(AMsg); except end; // dl:ok empty-except@7ef7, try-except-swallowed@7ef7 -- a broken trace sink must not break the teardown it is tracing (same contract as GGhostTextTrace)
+end;
+
+procedure TeardownTrace(const AMsg: string);
+begin
+  if Assigned(GTeardownTrace) then
+    try GTeardownTrace(AMsg); except end; // dl:ok empty-except@280b, try-except-swallowed@280b -- a broken trace sink must not break the teardown it is tracing (same contract as GGhostTextTrace)
 end;
 
 const
@@ -224,7 +241,7 @@ begin
       Exit;
     end;
     TInterlocked.Increment(GQueuePending);
-    TThread.ForceQueue(TThread(GQueueTag), Counted(AProc), ADelayMs); // dl:ok hard-cast@3e71 -- rtl uses AThread only as a pointer tag and an opaque Sender (System.Classes FThread: TObject); see the block comment above
+    TThread.ForceQueue(TThread(GQueueTag), Counted(AProc), ADelayMs); { tag cast: rtl uses AThread only as a pointer tag and an opaque Sender (System.Classes FThread: TObject); see the block comment above }
   finally
     GQueueLock.Leave;
   end;
@@ -254,7 +271,7 @@ begin
   GQueueLock.Enter;
   try
     GQueueStopped:= True;
-    TThread.RemoveQueuedEvents(TThread(GQueueTag)); // dl:ok hard-cast@3e71 -- the same tag EnqueueOwned queued under
+    TThread.RemoveQueuedEvents(TThread(GQueueTag)); { tag cast: the same tag EnqueueOwned queued under }
     Result:= TInterlocked.Exchange(GQueuePending, 0);
     TInterlocked.Add(GQueueWithdrawn, Result);
   finally

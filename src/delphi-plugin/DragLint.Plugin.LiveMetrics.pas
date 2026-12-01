@@ -241,6 +241,8 @@ end;
 initialization
 
 finalization
+  { v1.63 SHUT2: bracketed in the telemetry log -- a BEGIN with no END names where a shutdown died }
+  DLT('teardown', 'LiveMetrics: finalization BEGIN');
   if GFetches <> nil then
   begin
     { JoinOrPin, not WaitFor: WaitFor on the main thread pumps queued answers
@@ -259,4 +261,5 @@ finalization
   FreeAndNil(GInFlight);
   FreeAndNil(GCache);
 
+  DLT('teardown', 'LiveMetrics: finalization END');
 end.

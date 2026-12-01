@@ -21,6 +21,7 @@
      + new file leaves the mapped image running -- 'BPL replaced on disk' cannot cause the AV.
 
   RED BASELINE (2026-12-01, PinModuleOf stubbed to return False): see REPORT-FINAL.md.
+  F. (v1.63 SHUT2) static: seven teardown finalizations carry BEGIN/END telemetry lines.
   RED BASELINE D (2026-12-01, owned-queue API stubbed to TThread.ForceQueue(nil)): SHUT2 REPORT-FINAL.md.
   Spawns only its own processes, touches no database -- not dl:serial.
 
@@ -85,5 +86,13 @@ $out = & { $ErrorActionPreference = 'Continue'; & (Join-Path $WorkDir 'GhostText
 $out.Trim().Split("`n") | ForEach-Object { Write-Host "  $($_.TrimEnd())" }
 Check 'C: GhostTextStopTests all pass' (($LASTEXITCODE -eq 0) -and ($out -match 'RESULT pass=\d+ fail=0')) "exit=$LASTEXITCODE"
 
+# F. (v1.63 SHUT2) diagnosable teardown: every plugin finalization that stops a thread, a child or
+#    a server is bracketed in the telemetry log, so the last BEGIN with no END names where a
+#    shutdown died (REPORT-1 fix 4: these seven had no line at all)
+foreach ($u in 'JobQueue', 'LiveMetrics', 'StructureCache', 'CliAsync', 'ProcRun', 'OpenSourceServer', 'FanOut') {
+  $src = [IO.File]::ReadAllText((Join-Path $repo "src\delphi-plugin\DragLint.Plugin.$u.pas"))
+  $fin = $src.Substring([Math]::Max(0, $src.LastIndexOf("`nfinalization")))
+  Check "F: $u finalization is bracketed BEGIN/END" (($fin -match "'$($u): finalization BEGIN'") -and ($fin -match "'$($u): finalization END'"))
+}
 if ($script:Fails -eq 0) { Write-Host 'PASS' -ForegroundColor Green; exit 0 }
 Write-Host "FAIL ($script:Fails)" -ForegroundColor Red; exit 1

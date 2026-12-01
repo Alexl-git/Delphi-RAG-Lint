@@ -703,9 +703,12 @@ initialization
 GLiveCaches:= TList<TDragLintStructureCache>.Create;
 
 finalization
+  { v1.63 SHUT2: bracketed in the telemetry log -- a BEGIN with no END names where a shutdown died }
+  DLT('teardown', 'StructureCache: finalization BEGIN');
 StopStructureFetches;
 FreeAndNil(GFetches);
 FreeAndNil(GStructureCache);
 FreeAndNil(GLiveCaches);
 
+  DLT('teardown', 'StructureCache: finalization END');
 end.

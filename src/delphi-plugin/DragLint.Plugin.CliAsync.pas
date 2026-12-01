@@ -369,6 +369,8 @@ initialization
   GCliLock:= TCriticalSection.Create;
 
 finalization
+  { v1.63 SHUT2: bracketed in the telemetry log -- a BEGIN with no END names where a shutdown died }
+  DLT('teardown', 'CliAsync: finalization BEGIN');
   try
     { A late worker still enters GCliLock: free it only when every worker is back. }
     if StopAllCliRuns then FreeAndNil(GCliLock);
@@ -377,4 +379,5 @@ finalization
   end;
   FreeAndNil(GCliRuns);
 
+  DLT('teardown', 'CliAsync: finalization END');
 end.
