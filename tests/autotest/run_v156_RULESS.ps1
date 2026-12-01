@@ -5,7 +5,7 @@
          call it refused (catalogue and wiki agree)
     G61  unit-used-by-no-unit is DI aware: a registrar unit (no class, no initialization, nothing uses it, it
          calls GlobalContainer.RegisterType<TFoo>) is silent | UDeadUnit still fires (positive control)
-    G64  side-effect-in-short-circuit: UNCHANGED in 1.56 (owner question); `Ok:= Ok and Pop(N)` (free function)
+    G64  side-effect-in-short-circuit: `Ok:= Ok or Pop(N)` (free function; `Ok:= Ok and Pop(N)` is silent since v162 FP-ORM3C)
          and `Ok:= Ok and R.Bump` (writes a field) still fire (positive controls)
   Fixture tests\fixtures\v156\RULESS\app (copied to a temp folder).
   Run: pwsh -File tests\autotest\run_v156_RULESS.ps1 [-Exe <drag-lint.exe>] [-Wiki <compiler-messages.md>]
@@ -63,7 +63,8 @@ try {
   $lines = Get-Content -LiteralPath (Join-Path $work 'app\UChain.pas')
   function LineOf([string]$marker) { for ($i = 0; $i -lt $lines.Count; $i++) { if ($lines[$i] -match [regex]::Escape($marker)) { return $i + 1 } } return -1 }
   $hit = @($g | Where-Object { $_.rule -eq $rid } | ForEach-Object { [int]$_.start_line })
-  Check 'G64a RS-TRIGGER-1 (free function accumulator) fires' ($hit -contains (LineOf 'RS-TRIGGER-1')) ($hit -join ',')
+  Check 'G64a RS-TRIGGER-1 (free function or-accumulator) fires' ($hit -contains (LineOf 'RS-TRIGGER-1')) ($hit -join ',')
+  Check 'G64c RS-CONTROL-3 (and-accumulator over a fetch, FP-ORM3C) silent' (-not ($hit -contains (LineOf 'RS-CONTROL-3'))) ($hit -join ',')
   Check 'G64b RS-TRIGGER-2 (method writing a field) fires' ($hit -contains (LineOf 'RS-TRIGGER-2')) ($hit -join ',')
   $goff = LintAll @('--rule', $rid, '--enable', $rid, '--disable', $rid)
   Check 'G64e positive control: --disable silences the rule' (@($goff | Where-Object { $_.rule -eq $rid }).Count -eq 0)

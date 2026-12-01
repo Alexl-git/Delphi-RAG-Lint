@@ -1,7 +1,7 @@
 unit UChain;
 
-{ G-64: accumulator chains. A class-method fetch that fills a parameter is the fetch-chain idiom (silent);
-  a free function and a method that writes its own field stay flagged. }
+{ G-64: accumulator chains. An and-accumulator over a fetch (fills a parameter only) is the stop-at-the-first-failure
+  idiom (silent, v162 FP-ORM3C); an or-accumulator over a fetch and a method that writes its own field stay flagged. }
 
 interface
 
@@ -48,7 +48,8 @@ begin
   Ok:= N > 0;
   Ok:= Ok and R.Fetch(N);                      { RS-CONTROL-1: fetch chain, silent }
   Ok:= Ok and R.Fetch(N);                      { RS-CONTROL-2: fetch chain, silent }
-  Ok:= Ok and Pop(N);                          { RS-TRIGGER-1: free function accumulator }
+  Ok:= Ok or Pop(N);                           { RS-TRIGGER-1: free function or-accumulator }
+  Ok:= Ok and Pop(N);                          { RS-CONTROL-3: and-accumulator over a fetch, silent since v162 FP-ORM3C }
   Ok:= Ok and R.Bump;                          { RS-TRIGGER-2: method writing its own field }
   R.Free;
 end;
