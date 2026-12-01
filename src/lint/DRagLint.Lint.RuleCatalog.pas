@@ -131,7 +131,9 @@ const
     { 152b lane RTTI }
     'rtti-unavailable',
     { v156 TAINT-1 (G-14) }
-    'taint-log'];
+    'taint-log',
+    { v162 Q2RULES (G-58, G-59): metrics sections promoted to rules, OFF by default (Q162-7) }
+    'data-clump', 'speculative-generality'];
     { 1.52 IDXRANGE3: index-possibly-out-of-range is ON again (owner C3) -- BK-RULEFP fixed the six FP
       classes of the IDXRANGE2 gate, IDXRANGE3 the seven of the FPM2 re-measure (21 FP / 36); re-measured
       0 FP / 12 on YADF and ORM3 CLIENT, 0 / 5 on SERVER (run_v152_IDXRANGE3.ps1) }
@@ -1020,6 +1022,9 @@ begin
     B('ui-access-in-thread-typed', 'project-wide', 'warning', 'Thread code (Execute of any TThread descendant, a lambda or routine passed to TThread.CreateAnonymousThread, TTask.Run/Create/Future, TParallel.For) reads, writes or calls a member of a receiver whose static type descends from TControl, TCustomForm, TFmxObject, or is TApplication/TScreen, directly or over resolved calls, outside Synchronize/Queue; needs a 1.44 index (ref_types) and the library index; a thread class nothing constructs is labelled (class never constructed) and reported as a hint'); { ON since 1.47 (owner ruling a9, lane U1). }
     B('quit-from-thread', 'project-wide', 'warning', 'Thread code (Execute of a TThread descendant, a lambda passed to TThread.CreateAnonymousThread, TTask.Run/Create/Future, TParallel.For) calls PostQuitMessage, Application.Terminate, Halt or ExitProcess outside Synchronize/Queue: the call ends the process or posts WM_QUIT from the wrong thread; a quit reached over a called routine is not followed; a thread class nothing constructs is labelled (class never constructed) and reported as a hint; needs a 1.44 index (ref_types) and the library index', False); { OFF: 1.47 wave 148 lane PQ. }
     B('rtti-unavailable', 'project-wide', 'warning', 'A declaration loses classic or extended RTTI: an enum whose explicit ordinals are not contiguous from 0 (no type info, E2134) and a published property of such a type; a published property of a record type (TWriter skips it; info when DefineProperties streams it); $RTTI EXPLICIT without vcPublic / vcPublished, $M- / $TYPEINFO OFF over a published class, $WEAKLINKRTTI ON in a unit declaring components; a published section on a class without TPersistent ancestry or $M+. The message starts with the sub-kind', False); { OFF: 152b lane RTTI (INBOX rtti-availability-rule, owner request 2026-11-09 for ORM3 COMMON\OBJECTS). }
+    { v162 Q2RULES (G-58, G-59): the metrics sections "repeated parameter groups" and "single heirs" as project rules; OFF by default (Q162-7) }
+    B('data-clump', 'project-wide', 'hint', 'The same group of three or more parameters (name and type) travels together through three or more differently named routines -- the `metrics` repeated-parameter-group section as a rule; one finding per group at its first routine; group them in a record or class. OFF by default', False);
+    B('speculative-generality', 'project-wide', 'hint', 'An interface with exactly one implementor, or a class with exactly one direct descendant, counted inside this index -- the `metrics` single-heir section as a rule; one finding per base type; a heir outside the index is not seen. OFF by default', False);
     { taint wave T2: store-backed interprocedural taint (DRagLint.Lint.TaintRules; catalogues rules\taint-*.json) }
     B('taint-sql-injection', 'security', 'error', 'Tainted data reaches an SQL text sink -- a catalogued source (command line, edit control, request) flows across routines into ExecSQL / SQL.Text (CWE-89)');
     B('taint-command-injection', 'security', 'error', 'Tainted data reaches a process launch sink -- a catalogued source flows across routines into ShellExecute / CreateProcess / WinExec (CWE-78)');

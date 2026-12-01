@@ -252,6 +252,7 @@ uses
   , DRagLint.V151.APP.Support  { 1.54.1 CONSOLE: ProjectHasConsole }
   , DRagLint.V151.Dispatch  { v151 lane FRAME: the one entry to the v151 rule lanes }
   , DRagLint.Core.LintBudget  { 1.52 BUDGET: --no-budget, lint-all's rule-budget summary line }
+  , DRagLint.Lint.RepairTime  { v162 Q2RULES G-52: lint-all's estimated-repair-time line }
   , DRagLint.Diagnostics.FlowChecks
   , DRagLint.Analysis   .DataFlow  { DataFlowStats -- the solver iteration counters }
   , DRagLint.Index      .Manifest
@@ -14376,7 +14377,7 @@ const
     'used-before-assignment', 'not-assigned-interface', 'double-free', 'function-result-not-set',
     'out-param-not-set', 'overwrite-before-read', 'write-only-local', 'split-variable',
     'loop-var-after-loop', 'object-leak', 'local-only-out-arg', 'dead-store-before-out-arg');
-  LINT_GATE_PROJECT_RULES: array[0..48] of string = (
+  LINT_GATE_PROJECT_RULES: array[0..50] of string = (
     'unused-public-symbol', 'unused-private-member', 'circular-uses', 'cycle-participant-unit', 'global-only-uses-edge',
     'dfm-property-not-declared', 'dependent-project-not-recompiled', 'duplicate-global-decl',
     'uses-global-census', 'discarded-effect-free-result', 'query-name-with-effect',
@@ -14387,14 +14388,14 @@ const
     'side-effect-in-short-circuit', 'property-getter-with-effect', 'ui-access-in-thread-transitive',
     'effect-free-in-loop-invariant', 'ancestor-not-in-project', 'opaque-to-analysis', 'datamodule-form-global',
     'global-set-in-initialization-never-freed', 'heavy-initialization', 'finalization-after-dependency', 'init-order-hazard', 'cycle-edge-in-include',
-    'is-always-true', 'is-never-true', 'upcast-then-downcast', 'with-on-temporary', 'interface-holder-of-non-refcounted', 'argument-narrows', 'redundant-cast', 'unsafe-typecast-without-is', 'ui-access-in-thread-typed', 'parameter-type-too-wide', 'quit-from-thread', 'rtti-unavailable');
+    'is-always-true', 'is-never-true', 'upcast-then-downcast', 'with-on-temporary', 'interface-holder-of-non-refcounted', 'argument-narrows', 'redundant-cast', 'unsafe-typecast-without-is', 'ui-access-in-thread-typed', 'parameter-type-too-wide', 'quit-from-thread', 'rtti-unavailable', 'data-clump', 'speculative-generality');
   { The project rules TProjectLintRules.Run gates on OptedIn (global-only-uses-edge,
     uses-global-census, ...). `lint <file>` hands Run NO opt-in list, so even with an
     index it never evaluates them unless --rule names one: a dl:ok for one of them
     cannot be judged unused there (LintUnjudgedMarkerRules). Pinned against the
     OptedIn('<id>') calls in DRagLint.Lint.ProjectRules.pas by
     tests\autotest\run_marker_unused_optin_gated_rules.ps1. }
-  PROJECT_RULES_OPTIN_GATED: array[0..34] of string = (
+  PROJECT_RULES_OPTIN_GATED: array[0..36] of string = (
     'global-only-uses-edge', 'uses-global-census', 'dfm-property-not-declared',
     'dependent-project-not-recompiled', 'discarded-effect-free-result', 'cycle-participant-unit',
     'query-name-with-effect', 'assert-with-side-effect', 'virtual-never-overridden',
@@ -14402,7 +14403,7 @@ const
     'side-effect-in-short-circuit', 'property-getter-with-effect', 'ui-access-in-thread-transitive',
     'effect-free-in-loop-invariant', 'opaque-to-analysis', 'datamodule-form-global',
     'global-set-in-initialization-never-freed', 'heavy-initialization', 'finalization-after-dependency', 'init-order-hazard', 'cycle-edge-in-include',
-    'is-always-true', 'is-never-true', 'upcast-then-downcast', 'with-on-temporary', 'interface-holder-of-non-refcounted', 'argument-narrows', 'redundant-cast', 'unsafe-typecast-without-is', 'ui-access-in-thread-typed', 'parameter-type-too-wide', 'quit-from-thread', 'rtti-unavailable');
+    'is-always-true', 'is-never-true', 'upcast-then-downcast', 'with-on-temporary', 'interface-holder-of-non-refcounted', 'argument-narrows', 'redundant-cast', 'unsafe-typecast-without-is', 'ui-access-in-thread-typed', 'parameter-type-too-wide', 'quit-from-thread', 'rtti-unavailable', 'data-clump', 'speculative-generality');
   { The OptedIn-gated project rules that ship ON, and that `lint <file>` therefore
     opts in itself when a store CONTAINS the file (lane DIRLINT, 2026-10-27). Each
     is answered exactly for one file -- its own call sites, narrowed by AOnlyFileId
@@ -21927,6 +21928,10 @@ begin
       OptIn:= OptIn + ['datamodule-form-global'];
     if Cfg.ShouldKeep('rtti-unavailable', {ADefaultDisabled=}True) then   { 152b lane RTTI }
       OptIn:= OptIn + ['rtti-unavailable'];
+    if Cfg.ShouldKeep('data-clump', {ADefaultDisabled=}True) then   { v162 Q2RULES G-58 }
+      OptIn:= OptIn + ['data-clump'];
+    if Cfg.ShouldKeep('speculative-generality', {ADefaultDisabled=}True) then   { v162 Q2RULES G-59 }
+      OptIn:= OptIn + ['speculative-generality'];
     if Cfg.ShouldKeep('parameter-type-too-wide', {ADefaultDisabled=}False) then   { 1.46 lane t4; ON since 1.52 lane PTW (B7) }
       OptIn:= OptIn + ['parameter-type-too-wide'];
     for var Rt in REF_TYPE_RULES do   { 1.44 lane rulesf1 }
@@ -22282,6 +22287,7 @@ begin
     stays ON -- do NOT add it. }
   LintPhase('finalize+output');
   var MarkerUnion: TMarkerUnion:= RunMarkerPeers(AArgs, ProjectDb, FilePaths);
+  var RepairSurv: TArray<TLintFinding>:= nil; { v162 Q2RULES G-52: the survivors the text callback saw, for the repair-time line }
   try
   Result:= FinalizeAndOutput(
     { ...less the --rule id: naming a rule opts it back in for this run, the
@@ -22301,6 +22307,7 @@ begin
         else if SameText(FF.Severity, 'warning') then Inc(WC)
         else if SameText(FF.Severity, 'hint') then Inc(HC)
         else Inc(IC);
+      RepairSurv:= ASurv;
       Summary:= Format('lint-all: %d finding(s) -- %d error(s), %d warning(s), %d info, %d hint -- %d file(s) scanned',
         [Length(ASurv), EC, WC, IC, HC, Length(FilePaths)]) + OwnFilter.SummarySuffix;
       OL:= TStringBuilder.Create;
@@ -22422,6 +22429,12 @@ begin
   end;
   { 1.52 BUDGET (D9): the rules the per-rule time budget skipped, once per run (each file also got a rule-skipped-budget note) }
   if RuleBudgetSummaryLine <> '' then EmitNoteLine(AArgs, 'lint-all: ' + RuleBudgetSummaryLine);
+  { v162 Q2RULES (G-52): estimated repair time, once per text run; an estimate, labelled as one }
+  if RepairSurv <> nil then
+  begin
+    var RepairLine: string:= RepairTimeSummaryLine(RepairSurv);
+    if RepairLine <> '' then EmitNoteLine(AArgs, RepairLine);
+  end;
   { 100% means FINISHED -- the report is written and every phase is done. It is
     emitted exactly once, here, so a reader (and the IDE bar) can treat it as a
     completion signal rather than as "the scan loop ended", which is what it
@@ -22538,6 +22551,10 @@ begin
       OptIn2:= OptIn2 + ['datamodule-form-global'];
     if LoadLintConfig(AArgs).ShouldKeep('rtti-unavailable', {ADefaultDisabled=}True) then   { 152b lane RTTI }
       OptIn2:= OptIn2 + ['rtti-unavailable'];
+    if LoadLintConfig(AArgs).ShouldKeep('data-clump', {ADefaultDisabled=}True) then   { v162 Q2RULES G-58 }
+      OptIn2:= OptIn2 + ['data-clump'];
+    if LoadLintConfig(AArgs).ShouldKeep('speculative-generality', {ADefaultDisabled=}True) then   { v162 Q2RULES G-59 }
+      OptIn2:= OptIn2 + ['speculative-generality'];
     if LoadLintConfig(AArgs).ShouldKeep('parameter-type-too-wide', {ADefaultDisabled=}False) then   { 1.46 lane t4; ON since 1.52 lane PTW (B7) }
       OptIn2:= OptIn2 + ['parameter-type-too-wide'];
     for var Rt2 in REF_TYPE_RULES do   { 1.44 lane rulesf1 }

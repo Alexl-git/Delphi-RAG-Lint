@@ -179,6 +179,8 @@ $OwnRunner = @{
     'taint-html-output' = 'tests\autotest\run_v156_TAINT1.ps1'
     'taint-log' = 'tests\autotest\run_v156_TAINT1.ps1'
     'variant-in-loop' = 'tests\autotest\run_v156_OOB2.ps1'
+    'data-clump' = 'tests\autotest\run_q2rules.ps1'
+    'speculative-generality' = 'tests\autotest\run_q2rules.ps1'
 }
 function HasOwnRunner([string]$Id, [hashtable]$Map = $OwnRunner) {
   if (-not $Map.ContainsKey($Id)) { return $false }

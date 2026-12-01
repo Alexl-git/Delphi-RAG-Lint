@@ -256,6 +256,8 @@ uses
   DRagLint.Lint.AncestorNotInProject, { ancestor-not-in-project (1.42 enum) }
   DRagLint.Lint.OpaqueToAnalysis, { opaque-to-analysis (1.42 opaque) } // dl:unit DRagLint.Lint.OpaqueToAnalysis accepted -- OPAQUE_TO_ANALYSIS_RULE is the rule id the dispatch names; it travels with CollectOpaqueToAnalysis, the collector this unit calls
   DRagLint.Lint.RttiRules, { rtti-unavailable (wave 152b lane RTTI) } // dl:unit DRagLint.Lint.RttiRules accepted -- RTTI_UNAVAILABLE_RULE is the rule id the dispatch names; it travels with the rule unit, as OPAQUE_TO_ANALYSIS_RULE does
+  DRagLint.Lint.DataClump, { data-clump (v162 Q2RULES G-58) }
+  DRagLint.Lint.SpeculativeGenerality, { speculative-generality (v162 Q2RULES G-59) }
   DRagLint.Lint.IncludeCycleRules, { cycle-edge-in-include (wave 152c lane INCR) } // dl:unit DRagLint.Lint.IncludeCycleRules accepted -- CYCLE_EDGE_IN_INCLUDE_RULE is the rule id the dispatch names; it travels with CollectCycleEdgeInInclude, the collector this unit calls
   DRagLint.Lint.UsesAudit; { TUsesAuditor -- uses-movable-to-implementation (lane G8) } // dl:unit DRagLint.Lint.UsesAudit accepted -- USES_VERDICT_MOVE is how this unit reads the verdict TUsesAuditor returns; it travels with TUsesAuditor, the auditor this unit calls
 
@@ -5664,6 +5666,13 @@ begin
     if WantRule(RTTI_UNAVAILABLE_RULE) and OptedIn(RTTI_UNAVAILABLE_RULE) then
       for var Ru in CollectRttiUnavailable(AStore, ALibraryStore, AOnlyFileId) do Findings.Add(Ru);
     Lap('rtti-unavailable');
+    { data-clump / speculative-generality (v162 Q2RULES, G-58 / G-59): OFF, OptedIn-gated -- each reads the metrics sections of the index file. }
+    if WantRule(DATA_CLUMP_RULE) and OptedIn(DATA_CLUMP_RULE) then
+      for var Dc in CollectDataClump(AStore) do Findings.Add(Dc);
+    Lap('data-clump');
+    if WantRule(SPECULATIVE_GENERALITY_RULE) and OptedIn(SPECULATIVE_GENERALITY_RULE) then
+      for var Sg in CollectSpeculativeGenerality(AStore) do Findings.Add(Sg);
+    Lap('speculative-generality');
     if WantRule('dfm-password-edit-unmasked') then
       for var Pw in CollectDfmPasswordEditUnmasked(AStore) do Findings.Add(Pw);
     Lap('dfm-password-edit-unmasked');
