@@ -72,6 +72,8 @@ $Allowlist += @('taint-sql-injection', 'taint-command-injection', 'taint-path-tr
 $Allowlist += @('unused-enum-value')
 # doc-engine-refresh -> tests\autotest\run_v161_docdrift_split.ps1 (store-backed doc rule split out of doc-drift, 1.61 DOCDRIFT)
 $Allowlist += @('doc-engine-refresh')
+# lookup-source-filtered -> tests\autotest\run_fieldrepo_lookup_filtered_rule.ps1 (store-backed OFF/opt-in rule over a project DFM + repository; its runner holds the hit, the no-marker control and the opt-in check, 1.62 LOOKUP-LINT)
+$Allowlist += @('lookup-source-filtered')
 # unused-global -> tests\lint-project\unused-global\run_unused_global.ps1 (project rule, 1.40 lane unusedg)
 $Allowlist += @('unused-global')
 # Project rule over the .dproj and the index, not a per-file fixture: its own guard holds the fixture and RED control.

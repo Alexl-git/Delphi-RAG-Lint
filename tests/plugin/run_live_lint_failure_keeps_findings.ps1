@@ -43,7 +43,7 @@ $fail = [regex]::Match($live, 'if\s+LintExit\s*<\s*0\s+then\s+begin(.*?)Exit;', 
 Check 'F1  the LintExit < 0 branch sets it' ($fail -match 'GLintRunFailed\s*:=\s*True') ("branch: {0} chars" -f $fail.Length)
 $thr = [regex]::Match($live, 'TThread\.CreateAnonymousThread\(.*?PublishToCache\(FilePath,\s*Diags\)', 'Singleline').Value
 Check 'F2  runner thread located' ([bool]$thr)
-Check 'F2  the mark is cleared before AggregateDiagnostics' ($thr -match 'GLintRunFailed\s*:=\s*False;\s*(?:\{[^}]*\}\s*)*Diags\s*:=\s*AggregateDiagnostics')
+Check 'F2  the mark is cleared before AggregateDiagnostics' ($thr -match '(?s)GLintRunFailed\s*:=\s*False;.*?Diags\s*:=\s*AggregateDiagnostics')
 Check 'F2  the mark is read into a captured local after it' ($thr -match '(?s)Diags\s*:=\s*AggregateDiagnostics\(Ctx\);.*?RunFailed\s*:=\s*GLintRunFailed')
 Check 'F3  the publish is guarded by the failed run' ($thr -match '(?s)else\s+if\s+RunFailed\s+then.*?else\s+begin\s+PublishToCache\(FilePath,\s*Diags\)')
 

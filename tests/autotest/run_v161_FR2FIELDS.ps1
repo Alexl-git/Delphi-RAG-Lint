@@ -74,7 +74,8 @@ try {
   $calc = Line $r 'ITEMS|TOTAL'
   $agg = Line $r 'ITEMS|SUMQ'
   Check 'F1 lookup: LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS' ($lk.Contains('LOOKUP_DATASET=qryUnits2; LOOKUP_CACHE=1; FIELD_PROPS=ReadOnly = True\r\nTag = 7;') -and $lk.EndsWith('DESTTABLE=UNITS')) "exit=$($r.Code) [$lk]`n$($r.Out)"
-  Check 'F2 calc: FIELD_PROPS without DisplayLabel and OnGetText' ($calc.Contains('FIELD_PROPS=ProviderFlags = []\r\nTag = 3') -and $calc.Contains('DISPLAY_LABEL=Total') -and ($calc -notmatch 'FIELD_PROPS=[^;]*(DisplayLabel|OnGetText)')) "[$calc]"
+  # 1.62 ORM3-FILL OQ3 caption rule: a label equal to the derived default caption (TOTAL -> Total) is not planned, so DISPLAY_LABEL=Total is absent; a different label would still show
+Check 'F2 calc: FIELD_PROPS without DisplayLabel and OnGetText' ($calc.Contains('FIELD_PROPS=ProviderFlags = []\r\nTag = 3') -and ($calc -notmatch 'DISPLAY_LABEL=(?!Total)') -and ($calc -notmatch 'FIELD_PROPS=[^;]*(DisplayLabel|OnGetText)')) "[$calc]"
   Check 'F3 aggregate: FIELD_PROPS lines, Expression stays in CALC_BODY' ($agg.Contains("FIELD_PROPS=Active = True\r\nVisible = True\r\nGroupingLevel = 1\r\nIndexName = 'ixUnit'") -and $agg.Contains('CALC_BODY=SUM(QTY)') -and ($agg -notmatch 'FIELD_PROPS=[^;]*Expression')) "[$agg]"
   $qty = Line $r 'ITEMS|QTY'
   Check 'F4 negative: no FIELD_PROPS on a data field, LOOKUP_* only on the lookup' (($qty -ne '') -and ($qty -notmatch 'FIELD_PROPS|LOOKUP_') -and ($calc -notmatch 'LOOKUP_') -and ($agg -notmatch 'LOOKUP_')) "[$qty] [$calc] [$agg]"

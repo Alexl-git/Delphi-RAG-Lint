@@ -91,7 +91,7 @@ Check 'S1  fire gate found' $fire.Success
 Check 'S1  fire gate asks IsAnalysableFile(FilePath)' ($fire.Success -and $fire.Groups[1].Value -match 'IsAnalysableFile\(FilePath\)')
 Check 'S1b fire gate has no bare .pas extension test left' ($fire.Success -and $fire.Groups[1].Value -notmatch "SameText\(ExtractFileExt\(FilePath\), '\.pas'\)")
 
-$isA = [regex]::Match($live, '(?s)\nfunction IsAnalysableFile\(const APath: string\): Boolean;(.*?)\nend;')
+$isA = [regex]::Match($live, '(?s)\nfunction IsAnalysableFile\(const APath: string\): Boolean;\r?\n(?:var|begin)(.*?)\nend;')
 Check 'S2  IsAnalysableFile asks IsLibrarySourceFile' ($isA.Success -and $isA.Groups[1].Value -match 'IsLibrarySourceFile\(')
 
 $work = [regex]::Match($live, '(?s)TThread\.CreateAnonymousThread\((.*?)AggregateDiagnostics\(Ctx\)')
