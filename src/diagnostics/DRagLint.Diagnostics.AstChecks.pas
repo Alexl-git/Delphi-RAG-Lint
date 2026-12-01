@@ -5920,19 +5920,20 @@ var
       Names: TStringList;
       Cut  : Integer;
       F    : TLintFinding;
+      Idx  : Integer;
     begin
-      if not HideNames.TryGetValue(AKey, Names) then Exit;
+      if not (HideNames.TryGetValue(AKey, Names) and HideIdx.TryGetValue(AKey, Idx)) then Exit;
       for var I: Integer:= 0 to Names.Count - 1 do
         if SameText(Names[I], AName) then Exit;
       Names.Add(AName);
-      F:= Findings[HideIdx[AKey]];
+      F:= Findings[Idx];
       Cut:= F.Message.IndexOf(' (+');
       if Cut >= 0 then F.Message:= F.Message.Substring(0, Cut);
       var Rest: string:= '';
       for var I: Integer:= 1 to Names.Count - 1 do
         Rest:= Rest + IfThen(I > 1, ', ', '') + Names[I];
       F.Message:= Format('%s (+%d more: %s)', [F.Message, Names.Count - 1, Rest]);
-      Findings[HideIdx[AKey]]:= F;
+      Findings[Idx]:= F;
     end;
 
     procedure Consider(const N: TTSNode);  // dl:ok too-many-exit-points@8280 -- REVIEWED 2026-11-21 SLZ-S04: 6 Exit statements; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)

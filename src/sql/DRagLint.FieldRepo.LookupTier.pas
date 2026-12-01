@@ -296,8 +296,7 @@ begin
   try
     V:= nil;
     if Root is TJSONObject then V:= Child(TJSONObject(Root), 'fieldrepo');
-    if V is TJSONObject then V:= Child(TJSONObject(V), 'lookup')
-    else V:= nil;
+    V:= if V is TJSONObject then Child(TJSONObject(V), 'lookup') else nil;
     if V is TJSONObject then ReadLookupObject(TJSONObject(V), Result)
     else if V <> nil then Warn(Result, LOOKUP_SETTINGS_KEY + ': not an object, ignored');
   finally

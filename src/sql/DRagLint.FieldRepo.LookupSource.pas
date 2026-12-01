@@ -246,8 +246,6 @@ const
   MASTER_PROPS: TArray<string> = ['MasterSource', 'MasterFields', 'DataSource', 'DataSetField'];
   OPEN_MEMBERS: TArray<string> = ['Open', 'Active'];
   RECS_PROPS: TArray<string> = ['FetchOptions.RecsMax', 'FetchOptions.RecsSkip'];
-  ORIGIN_TEXT: array[TLookupOrigin] of string = ('same form', 'inherited', 'data module in uses',
-    'data module not in uses', 'frame', 'code-created');
   KIND_DATAMODULE = 'datamodule';
   KIND_FRAME = 'frame';
 
@@ -530,6 +528,7 @@ end;
 function Classify(const pMention: TLookupMention; const pKind, pPrefix: string; const pSettings: TLookupSettings;
   pLoader: Boolean; out pEvidence: TLookupEvidence): Boolean;
 begin
+  pEvidence := Default(TLookupEvidence);
   Result := True;
   if pMention.Member <> '' then
   begin
@@ -693,11 +692,11 @@ begin
       if ((not pAllKinds) and not SameText(VModule.Kind, KIND_DATAMODULE))
         or SameText(ExpandFileName(VModule.DfmFile), ExpandFileName(pFormFile)) then
         Continue;
-      if SameText(VModule.Kind, KIND_DATAMODULE) then
-        VOrigin := if (pFormFile <> '') and not pOptions.Facts.UnitUses(VUnitFile, VModule.UnitName) then loModuleNotInUses
-          else loModuleInUses
-      else
-        VOrigin := if SameText(VModule.Kind, KIND_FRAME) then loFrame else loSameForm;
+      VOrigin := if SameText(VModule.Kind, KIND_DATAMODULE) then
+          (if (pFormFile <> '') and not pOptions.Facts.UnitUses(VUnitFile, VModule.UnitName) then loModuleNotInUses
+           else loModuleInUses)
+        else if SameText(VModule.Kind, KIND_FRAME) then loFrame
+        else loSameForm;
       VCands := ScanDfm(VModule.DfmFile, VModule.RootName + '.', VOrigin, pWarnings);
       for VI := 0 to High(VCands) do
       begin

@@ -421,9 +421,6 @@ const
   GROUP_EDITOR = 'editor:';
   POSITION_PREFIX = 'Position.';
   SELECT_ALL = '*';
-  { where SetProp puts a property a column block does not state yet (the order the IDE streams them) }
-  CX_PROP_ORDER: array[0..6] of string = (PROP_CAPTION, PROP_FIELD_NAME, PROP_EDITOR_CLASS, PROP_WIDTH, PROP_BAND_INDEX,
-    PROP_COL_INDEX, PROP_ROW_INDEX);
   OP_NAMES: array[TFrChangeOp] of string = ('insert', 'update', 'delete');
   WHY_EDITOR_UNUSED ='editor %s: no item of the form uses it, so the form may not load it (write it in the designer first)';
   WHY_NO_SUCH_BAND = 'the view has no %s: moving a column into a band the form lacks is not offered (add the band in the designer)';

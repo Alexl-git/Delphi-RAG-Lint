@@ -1313,6 +1313,10 @@ begin
       // this gate was added to close on 2026-08-03 (the tool grading its own
       // output). An engine-marked param proves nothing about authorship, so it
       // does not count toward it; a body a human typed does.
+      // v162 INT 3b: an `<inheritdoc/>` block takes its <param> / <returns> from
+      // the declaration it implements (an interface method), so neither tag is
+      // missing there -- 64 false findings on FieldRepo.LookupFacts' 28 methods.
+      var InheritsDoc: Boolean:= ContainsText(ADoc.RawBlock, '<inheritdoc');
       var HandWrittenParams: Boolean:= False;
       for DP in ADoc.Params do
         if not TDocRegions.IsManagedDesc(DP.Desc) then
@@ -1323,7 +1327,7 @@ begin
       var HumanAuthored: Boolean:=
         ADoc.HasSummaryTag or HandWrittenParams or
         (not ContainsText(ADoc.RawBlock, AUTO_TOKEN));
-      if HumanAuthored then
+      if HumanAuthored and not InheritsDoc then
         for N in SigNames do
         begin
           var Documented: Boolean:= False;
@@ -1440,7 +1444,7 @@ begin
       // false positive on a tag that demonstrably exists, and no fix could
       // clear it either (the marker keeps ReturnsText non-empty on every
       // subsequent run). Pinned by tests\autodoc\run_doc_p3_drift_fixable.ps1.
-      if HasReturn and (Trim(ADoc.ReturnsText) = '') then
+      if HasReturn and (Trim(ADoc.ReturnsText) = '') and not InheritsDoc then
         Findings.Add(MakeFinding(ddValueButNoReturns,
           'function returns a value but has no <returns> tag',
           (not ADoc.HasReturnsTag) and (Length(Facts.ReturnCases) > 0), DocLine));

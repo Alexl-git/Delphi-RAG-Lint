@@ -375,6 +375,7 @@ begin
   for VRow in pRows do
     if not MatchText(VRow.ObjectName, VNames) then
       VNames := VNames + [VRow.ObjectName];
+  var VOrder: TArray<string> := CxPropOrder;
   for VName in VNames do
   begin
     VObject := pDoc.FindObject(VName, '');
@@ -389,7 +390,7 @@ begin
       else if VRow.Op = fcoDelete then
         pDoc.RemoveProp(VObject, VRow.PropertyName)
       else
-        pDoc.SetProp(VObject, VRow.PropertyName, VRow.Literal, CxPropOrder);
+        pDoc.SetProp(VObject, VRow.PropertyName, VRow.Literal, VOrder);
     if Length(VEditor) > 0 then
     begin
       pDoc.TryEditor(VObject, VClass, VText);
