@@ -257,6 +257,12 @@ type
       out AFound: Boolean; out AHasDoc: Boolean): TParsedDoc;
   end;
 
+/// <summary>How often TDocumenter.ExistingDocForSymbol read a file, for the DRAGLINT_PROFILE
+/// doc-drift breakdown (PERF3.1, 1.62).</summary>
+/// <returns>'&lt;reads&gt; file read(s) for &lt;calls&gt; decl(s)' since the process started.</returns>
+/// <remarks>Diagnostic only; thread-safe (reads the two counters under the memo lock).</remarks>
+function ExistingDocFileReads: string;
+
 implementation
 
 uses
@@ -1031,16 +1037,76 @@ begin
   if (ARegion.StartLine < 1) or (ARegion.StartLine > Length(Lines)) then Exit;
   Result:= Pos('///', TrimLeft(Lines[ARegion.StartLine - 1])) <> 1;
 end;
+{ PERF3.1 (1.62): ExistingDocForSymbol is called once per documented decl and
+  re-derived everything from the decl's FILE each time -- read the bytes, every
+  symbol of the file (a store query), sort their lines, scan the doc regions,
+  split the lines. MEASURED: 198 s of a 612 s doc-drift lint-all on drag-lint
+  (6,620 decls in 610 files); the DocRules note puts it at 454.9 s of
+  ORM3-Micronite2027's 732.3 s doc phase. Callers walk the decls file by file,
+  so ONE remembered file removes the repetition. The key is (store, path,
+  last-write time): a writer between two calls (document --apply) changes the
+  time and forces a re-read, and another store answers FindSymbolsByFile
+  differently. Read and replaced under GExistingDocLock, held for the call. }
+var
+  GExistingDocLock   : TObject = nil;
+  GExistingDocStore  : Pointer = nil;
+  GExistingDocPath   : string;
+  GExistingDocStamp  : TDateTime;
+  GExistingDocSrc    : string;
+  GExistingDocSyms   : TArray<TSymbol>;
+  GExistingDocStarts : TArray<Integer>;
+  GExistingDocRegions: System.Generics.Collections.TList<TDocCommentRegion> = nil;
+  GExistingDocLines  : TArray<string>;
+  GExistingDocCalls  : Int64 = 0;
+  GExistingDocReads  : Int64 = 0;
+
+function ExistingDocFileReads: string;
+begin
+  TMonitor.Enter(GExistingDocLock);
+  try
+    Result:= Format('%d file read(s) for %d decl(s)', [GExistingDocReads, GExistingDocCalls]);
+  finally
+    TMonitor.Exit(GExistingDocLock);
+  end;
+end;
+
+{ Fills the one-file memo for (AStore, APath, AStamp) unless it already holds
+  it. Caller holds GExistingDocLock. }
+procedure LoadExistingDocFile(const AStore: ISymbolStore; const APath: string; AStamp: TDateTime);
+var
+  Src  : string;
+  Syms : TArray<TSymbol>;
+  Lines: TArray<Integer>;
+begin
+  Inc(GExistingDocCalls);
+  if (GExistingDocRegions <> nil) and (GExistingDocStore = Pointer(AStore)) and
+     SameText(GExistingDocPath, APath) and (GExistingDocStamp = AStamp) then Exit;
+  Inc(GExistingDocReads);
+  Src:= TEncoding.ANSI.GetString(TFile.ReadAllBytes(APath));
+  // adp2-docregion-fix: every symbol's StartLine in this file, sorted
+  // ascending, so FindDocRegionAbove can reject a region separated from ASym
+  // by an intervening declaration (see its header comment).
+  Syms:= AStore.FindSymbolsByFile(APath);
+  SetLength(Lines, Length(Syms));
+  for var I:= 0 to High(Syms) do Lines[I]:= Syms[I].StartLine;
+  TArray.Sort<Integer>(Lines);
+  FreeAndNil(GExistingDocRegions);
+  GExistingDocStore  := nil;   { invalid until every field below is set }
+  GExistingDocRegions:= ScanDocRegions(Src);
+  GExistingDocLines  := SourceLines(Src);
+  GExistingDocSrc    := Src;
+  GExistingDocSyms   := Syms;
+  GExistingDocStarts := Lines;
+  GExistingDocPath   := APath;
+  GExistingDocStamp  := AStamp;
+  GExistingDocStore  := Pointer(AStore);
+end;
+
 class function TDocumenter.ExistingDocForSymbol(const AStore: ISymbolStore; const ASym: TSymbol;
   out AFound: Boolean; out AHasDoc: Boolean): TParsedDoc;
 var
-  Path         : string                                               ;
-  Src          : string                                               ;
-  Regions      : System.Generics.Collections.TList<TDocCommentRegion> ;
-  Region       : TDocCommentRegion                                    ;
-  FileSyms     : TArray<TSymbol>                                      ;
-  SymStartLines: TArray<Integer>                                      ;
-  I            : Integer                                              ;
+  Path  : string           ;
+  Region: TDocCommentRegion;
 begin
   Result := Default(TParsedDoc);
   AFound := False;
@@ -1050,38 +1116,31 @@ begin
   if (Path = '') or (not TFile.Exists(Path)) then Exit;
   AFound:= True;
 
-  Src:= TEncoding.ANSI.GetString(TFile.ReadAllBytes(Path));
-
-  // adp2-docregion-fix: every symbol's StartLine in this file, sorted
-  // ascending, so FindDocRegionAbove can reject a region separated from ASym
-  // by an intervening declaration (see its header comment).
-  FileSyms:= AStore.FindSymbolsByFile(Path);
-  SetLength(SymStartLines, Length(FileSyms));
-  for I:= 0 to High(FileSyms) do SymStartLines[I]:= FileSyms[I].StartLine;
-  TArray.Sort<Integer>(SymStartLines);
-
-  // N-17: a block above a line holding two declarations belongs to neither --
-  // BuildForSymbol skips them, so the checker must not grade it either (else
-  // doc-drift reports a block no command can clear).
-  if SharesDeclLine(ASym, FileSyms) then Exit;
-
-  // Same live-scan the Documenter uses: nearest doc-comment above the decl,
-  // allow a 1-line gap, skip loose regions. Kind = TDocCommentKind(-1) = none.
-  Regions:= ScanDocRegions(Src);
+  TMonitor.Enter(GExistingDocLock);
   try
+    LoadExistingDocFile(AStore, Path, TFile.GetLastWriteTime(Path));
+
+    // N-17: a block above a line holding two declarations belongs to neither --
+    // BuildForSymbol skips them, so the checker must not grade it either (else
+    // doc-drift reports a block no command can clear).
+    if SharesDeclLine(ASym, GExistingDocSyms) then Exit;
+
+    // Same live-scan the Documenter uses: nearest doc-comment above the decl,
+    // allow a 1-line gap, skip loose regions. Kind = TDocCommentKind(-1) = none.
     // v(ADP3 T3j review round 2, Important 2): DOC_ALLOW_GAP, not a literal 1.
     // The constant existed to close the literal-drift channel between the apply
     // and strip paths, but only Doc.Strip actually read it -- so setting it to 2
     // would have widened `--strip` alone, silently recreating the very
     // apply/strip asymmetry this task exists to prevent.
-    Region:= FindDocRegionAbove(Regions, ASym.StartLine, DOC_ALLOW_GAP, False, SymStartLines, SourceLines(Src));
-    if (Region.Kind <> TDocCommentKind(-1)) and (not RegionGluedToCode(Src, Region)) then
+    Region:= FindDocRegionAbove(GExistingDocRegions, ASym.StartLine, DOC_ALLOW_GAP, False,
+      GExistingDocStarts, GExistingDocLines);
+    if (Region.Kind <> TDocCommentKind(-1)) and (not RegionGluedToCode(GExistingDocSrc, Region)) then
     begin
       Result := TDocCommentParser.Dispatch(Region);
       AHasDoc:= True;
     end;
   finally
-    Regions.Free;
+    TMonitor.Exit(GExistingDocLock);
   end;
 end;
 
@@ -1723,9 +1782,12 @@ end;
 
 initialization
   GSkippedLock:= TObject.Create;
+  GExistingDocLock:= TObject.Create;
 
 finalization
   ReportSkippedCallers;
+  FreeAndNil(GExistingDocRegions);
+  GExistingDocLock.Free;
   GSkippedLock.Free;
 
 end.
