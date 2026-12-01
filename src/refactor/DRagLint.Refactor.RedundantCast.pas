@@ -990,7 +990,7 @@ begin
   Result:= (One <> '') or ((Length(FLibConns) > 0) and MatchText(pName, CIntrinsics));
 end;
 
-procedure TCastPlanner.Decide(pFileId: Int64; const pPath: string; pLine, pCol: Integer; const pName: string;  // dl:ok cyclomatic-complexity@50cc, too-many-exit-points@53b3 -- one branch per named refusal, documented on the public function (REVIEWED 2026-11-18 INT13: re-measured after 1.52 GA-1 counts if-expressions; shape and reason unchanged)
+procedure TCastPlanner.Decide(pFileId: Int64; const pPath: string; pLine, pCol: Integer; const pName: string;  // dl:ok cyclomatic-complexity@5fc7, too-many-exit-points@b340 -- one branch per named refusal, documented on the public function (REVIEWED 2026-12-01 v162 CASTLIB: +1 refusal branch, by-name procedural-type; shape and reason unchanged)
   pTypeId, pEnclosing: Int64);
 const
   CTypeKinds: array[0..4] of string = ('class', 'record', 'interface', 'enum', 'type');
