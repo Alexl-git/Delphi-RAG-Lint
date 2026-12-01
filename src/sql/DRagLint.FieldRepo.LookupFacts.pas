@@ -7,6 +7,7 @@ unit DRagLint.FieldRepo.LookupFacts;
 interface
 
 uses
+  FireDAC.Comp.Client,
   DRagLint.FieldRepo.LookupTier;
 
 type
@@ -131,17 +132,34 @@ type
   end;
 
   /// <summary>ILookupFacts over a project index + the platform library, opened read-only.</summary>
-  /// <remarks>Scaffold: every query answers empty / False. LOOKUP-RES fills the bodies.</remarks>
+  /// <remarks>Reads the FIRST database of pDbs (the project index); the platform library is not needed by any fact
+  /// (a data module / frame is recognised by its direct project ancestor chain). Facts the 1.61 index holds (T0 of
+  /// lane LOOKUP-RES): refs + ref_receivers (members), data_flows (assignments, Assigned, CreateForm order, loader
+  /// arguments), call_literal_args (literal arguments incl. the empty string, FindComponent), dfm_objects /
+  /// dfm_properties (roots, events), type_ancestors, unit_uses, files.mtime_unix. Only loaders NAMED in
+  /// fieldrepo.lookup.loaders are recognised (auto-detection is not built). An Open whose argument is no literal is
+  /// told from the source line (X6-5). The connection opens on first use and stays open until the object is freed.
+  /// Not thread-safe.</remarks>
   TIndexLookupFacts = class(TInterfacedObject, ILookupFacts)
   strict private
     FDbs: TArray<string>;
     FSettings: TLookupSettings;
+    FConn: TFDConnection;
+    FModules: TArray<TLookupModule>;
+    FModulesRead: Boolean;
+    function Conn: TFDConnection;
+    function Rows(const pSql: string; const pArgs: array of Variant): TArray<TArray<Variant>>;
+    function MemberMentions(const pWhere: string; const pArgs: array of Variant): TArray<TLookupMention>;
+    function ModuleKind(const pClass: string): string;
+    function DfmRootClass(const pDfmFile: string): string;
   public
     /// <summary>Opens the index files read-only.</summary>
     /// <param name="pDbs">Project DB + platform library, as IndexedBdeClasses in DRagLint.CLI.RepoDfmWrite resolves
     /// them.</param>
     /// <param name="pSettings">The project's lookup settings (loaders, load commands).</param>
     constructor Create(const pDbs: TArray<string>; const pSettings: TLookupSettings);
+    /// <summary>Closes the index.</summary>
+    destructor Destroy; override;
     /// <inheritdoc/>
     function HasIndex: Boolean;
     /// <inheritdoc/>
@@ -207,90 +225,417 @@ type
 
 implementation
 
+uses
+  System.SysUtils,
+  System.Variants,
+  System.IOUtils,
+  System.DateUtils,
+  System.RegularExpressions,
+  FireDAC.Stan.Def,
+  FireDAC.Stan.Async,
+  FireDAC.Stan.Param,
+  FireDAC.Phys,
+  FireDAC.Phys.SQLite,
+  FireDAC.DApt,
+  DRagLint.Storage.FileMembership;
+
 const
   NO_INDEX_NOTE = 'index: none -- the holders are proved from the DFM files only';
-  SCAFFOLD_NOTE = 'index: lookup facts are not built yet';
+  KIND_DATAMODULE = 'datamodule';
+  KIND_FRAME = 'frame';
+  KIND_FORM = 'form';
+  MAX_CHAIN = 16;
+  UNKNOWN = -1;
+  PAS_EXT = '.pas';
+  DPR_EXT = '.dpr';
+  STALE_SLACK_SECONDS = 2;
+  { the members a mention row may carry: the member-access refs chained to it }
+  MEMBER_SQL = '(SELECT m.name_text FROM ref_receivers rr JOIN refs m ON m.id = rr.ref_id ' +
+    'WHERE rr.receiver_ref_id = r.id AND m.kind = ''member-access'' ORDER BY m.start_col LIMIT 1)';
+
+function VarStr(const pValue: Variant): string;
+begin
+  Result := if VarIsNull(pValue) then '' else VarToStr(pValue);
+end;
+
+function VarInt(const pValue: Variant): Integer;
+begin
+  Result := if VarIsNull(pValue) then 0 else Integer(pValue);
+end;
 
 { TIndexLookupFacts }
 
 constructor TIndexLookupFacts.Create(const pDbs: TArray<string>; const pSettings: TLookupSettings);
 begin
   inherited Create;
-  FDbs:= pDbs;
-  FSettings:= pSettings;
+  FDbs := pDbs;
+  FSettings := pSettings;
+end;
+
+destructor TIndexLookupFacts.Destroy;
+begin
+  FConn.Free;
+  inherited;
+end;
+
+function TIndexLookupFacts.Conn: TFDConnection;
+begin
+  if FConn = nil then
+  begin
+    FConn := TFDConnection.Create(nil);
+    ConnectReadOnly(FConn, FDbs[0]);
+  end;
+  Result := FConn;
+end;
+
+function TIndexLookupFacts.Rows(const pSql: string; const pArgs: array of Variant): TArray<TArray<Variant>>;
+var
+  VQuery: TFDQuery;
+  VRow: TArray<Variant>;
+  VI: Integer;
+begin
+  Result := nil;
+  VQuery := TFDQuery.Create(nil);
+  try
+    VQuery.Connection := Conn;
+    VQuery.SQL.Text := pSql;
+    for VI := 0 to High(pArgs) do
+      VQuery.Params[VI].Value := pArgs[VI];
+    VQuery.Open;
+    while not VQuery.Eof do
+    begin
+      SetLength(VRow, VQuery.FieldCount);
+      for VI := 0 to VQuery.FieldCount - 1 do
+        VRow[VI] := VQuery.Fields[VI].Value;
+      Result := Result + [VRow];
+      VQuery.Next;
+    end;
+  finally
+    VQuery.Free;
+  end;
 end;
 
 function TIndexLookupFacts.HasIndex: Boolean;
 begin
-  Result:= Length(FDbs) > 0;
+  Result := (Length(FDbs) > 0) and FileExists(FDbs[0]);
 end;
 
 function TIndexLookupFacts.IndexNote: string;
 begin
-  Result:= SCAFFOLD_NOTE;
+  Result := if HasIndex then '' else NO_INDEX_NOTE;
+end;
+
+{ The kind of a root class: its project ancestor chain ends in TDataModule / TFrame / anything else. }
+function TIndexLookupFacts.ModuleKind(const pClass: string): string;
+var
+  VName: string;
+  VRows: TArray<TArray<Variant>>;
+  VDepth: Integer;
+begin
+  VName := pClass;
+  for VDepth := 1 to MAX_CHAIN do
+  begin
+    if SameText(VName, 'TDataModule') then
+      Exit(KIND_DATAMODULE);
+    if SameText(VName, 'TFrame') then
+      Exit(KIND_FRAME);
+    VRows := Rows('SELECT ta.ancestor_name FROM type_ancestors ta JOIN symbols s ON s.id = ta.symbol_id ' +
+      'WHERE s.kind = ''class'' AND s.name = :n COLLATE NOCASE ORDER BY ta.ordinal LIMIT 1', [VName]);
+    if Length(VRows) = 0 then
+      Break;
+    VName := VarStr(VRows[0][0]).Substring(VarStr(VRows[0][0]).LastIndexOf('.') + 1);
+  end;
+  Result := KIND_FORM;
 end;
 
 function TIndexLookupFacts.Modules: TArray<TLookupModule>;
+var
+  VRow, VVar: TArray<Variant>;
+  VModule: TLookupModule;
+  VOrder: TArray<TArray<Variant>>;
+  VI: Integer;
 begin
-  Result:= nil;
+  if FModulesRead or not HasIndex then
+    Exit(FModules);
+  FModulesRead := True;
+  FModules := nil;
+  VOrder := Rows('SELECT d.src_name FROM data_flows d WHERE d.dst_kind = ''arg'' AND d.dst_name = ''CreateForm'' ' +
+    'AND d.dst_index = 0 ORDER BY d.dst_line', []);
+  for VRow in Rows('SELECT f.path, o.name, o.class_name FROM dfm_objects o JOIN files f ON f.id = o.file_id ' +
+    'WHERE o.depth = 0 ORDER BY f.path', []) do
+  begin
+    VModule := Default(TLookupModule);
+    VModule.DfmFile := VarStr(VRow[0]);
+    VModule.RootName := VarStr(VRow[1]);
+    VModule.RootClass := VarStr(VRow[2]);
+    VModule.UnitName := TPath.GetFileNameWithoutExtension(VModule.DfmFile);
+    VModule.Kind := ModuleKind(VModule.RootClass);
+    VModule.GlobalVar := '';
+    for VVar in Rows('SELECT s.name FROM symbols s JOIN files f ON f.id = s.file_id WHERE s.kind = ''var'' ' +
+      'AND s.name = :n COLLATE NOCASE AND f.path = :p COLLATE NOCASE', [VModule.RootName,
+      ChangeFileExt(VModule.DfmFile, PAS_EXT)]) do
+      VModule.GlobalVar := VarStr(VVar[0]);
+    VModule.CreateSites := Length(Rows('SELECT r.id FROM refs r JOIN files f ON f.id = r.file_id WHERE r.kind = ''call'' ' +
+      'AND r.name_text = ''Create'' AND r.receiver_text = :c COLLATE NOCASE AND f.path NOT LIKE ''%' + DPR_EXT + '''',
+      [VModule.RootClass]));
+    VModule.DprOrdinal := UNKNOWN;
+    for VI := 0 to High(VOrder) do
+      if SameText(VarStr(VOrder[VI][0]), VModule.RootClass) then
+        VModule.DprOrdinal := VI;
+    FModules := FModules + [VModule];
+  end;
+  Result := FModules;
 end;
 
 function TIndexLookupFacts.UnitUses(const pUnitFile, pUnitName: string): Boolean;
 begin
-  Result:= False;
+  Result := HasIndex and (Length(Rows('SELECT u.id FROM unit_uses u JOIN files f ON f.id = u.file_id ' +
+    'WHERE f.path = :p COLLATE NOCASE AND u.unit_name = :u COLLATE NOCASE LIMIT 1',
+    [ExpandFileName(pUnitFile), pUnitName])) > 0);
+end;
+
+function TIndexLookupFacts.DfmRootClass(const pDfmFile: string): string;
+var
+  VRows: TArray<TArray<Variant>>;
+begin
+  VRows := Rows('SELECT o.class_name FROM dfm_objects o JOIN files f ON f.id = o.file_id WHERE o.depth = 0 ' +
+    'AND f.path = :p COLLATE NOCASE', [ExpandFileName(pDfmFile)]);
+  Result := if Length(VRows) > 0 then VarStr(VRows[0][0]) else '';
 end;
 
 function TIndexLookupFacts.FieldOfComponent(const pDfmFile, pComponent: string): string;
+var
+  VClass: string;
+  VRows: TArray<TArray<Variant>>;
 begin
-  Result:= '';
+  Result := '';
+  if not HasIndex then
+    Exit;
+  VClass := DfmRootClass(pDfmFile);
+  if VClass = '' then
+    Exit;
+  VRows := Rows('SELECT s.qualified_name FROM symbols s JOIN symbols c ON c.id = s.parent_id ' +
+    'WHERE s.kind = ''field'' AND s.name = :n COLLATE NOCASE AND c.kind = ''class'' AND c.name = :c COLLATE NOCASE',
+    [pComponent, VClass]);
+  if Length(VRows) = 1 then
+    Result := VarStr(VRows[0][0]);
+end;
+
+{ An Open whose argument is no literal: call_literal_args has no row, so the source line tells (X6-5). }
+function OpenArgCount(const pFile: string; pLine: Integer): Integer;
+var
+  VLines: TArray<string>;
+begin
+  Result := UNKNOWN;
+  if not FileExists(pFile) then
+    Exit;
+  VLines := TFile.ReadAllLines(pFile);
+  if (pLine < 1) or (pLine > Length(VLines)) then
+    Exit;
+  Result := if TRegEx.IsMatch(VLines[pLine - 1], '\bOpen\s*\(\s*[^)\s]', [roIgnoreCase]) then 1 else 0;
+end;
+
+{ Mention rows: path, line, member, routine, ref id, bare context. }
+function TIndexLookupFacts.MemberMentions(const pWhere: string; const pArgs: array of Variant): TArray<TLookupMention>;
+var
+  VRow, VFlow: TArray<Variant>;
+  VMention: TLookupMention;
+begin
+  Result := nil;
+  if not HasIndex then
+    Exit;
+  for VRow in Rows('SELECT f.path, r.start_line, ' + MEMBER_SQL + ', es.qualified_name, r.name_text, r.symbol_id, r.file_id, ' +
+    'r.kind FROM refs r JOIN files f ON f.id = r.file_id LEFT JOIN symbols es ON es.id = r.enclosing_symbol_id WHERE ' +
+    pWhere + ' AND r.kind IN (''read'', ''member-access'', ''write'') ORDER BY f.path, r.start_line, r.start_col', pArgs) do
+  begin
+    VMention := Default(TLookupMention);
+    VMention.FileName := VarStr(VRow[0]);
+    VMention.Line := VarInt(VRow[1]);
+    VMention.Member := VarStr(VRow[2]);
+    VMention.Routine := VarStr(VRow[3]);
+    VMention.ArgCount := UNKNOWN;
+    if SameText(VMention.Member, 'Open') then
+    begin
+      VMention.ArgCount := OpenArgCount(VMention.FileName, VMention.Line);
+    end;
+    if VMention.Member = '' then
+    begin
+      VMention.Context := if SameText(VarStr(VRow[7]), 'write') then 'assign:' else 'other';
+      for VFlow in Rows('SELECT d.dst_kind, d.dst_name FROM data_flows d WHERE d.file_id = :f AND d.src_line = :l ' +
+        'AND d.src_name = :n COLLATE NOCASE AND d.dst_kind IN (''write'', ''arg'')', [VRow[6], VMention.Line, VRow[4]]) do
+        VMention.Context := (if SameText(VarStr(VFlow[0]), 'write') then 'assign:' else 'arg:') + VarStr(VFlow[1]);
+    end;
+    Result := Result + [VMention];
+  end;
 end;
 
 function TIndexLookupFacts.Mentions(const pFieldQName: string): TArray<TLookupMention>;
 begin
-  Result:= nil;
+  Result := MemberMentions('r.symbol_id IN (SELECT id FROM symbols WHERE kind = ''field'' AND qualified_name = :q COLLATE NOCASE)',
+    [pFieldQName]);
 end;
 
 function TIndexLookupFacts.UnresolvedMentions(const pComponent: string): TArray<TLookupMention>;
+var
+  VRow: TArray<Variant>;
+  VMention: TLookupMention;
 begin
-  Result:= nil;
+  Result := MemberMentions('r.symbol_id IS NULL AND r.name_text = :n COLLATE NOCASE AND f.path NOT LIKE ''%.dfm''',
+    [pComponent]);
+  if not HasIndex then
+    Exit;
+  for VRow in Rows('SELECT f.path, a.call_line FROM call_literal_args a JOIN files f ON f.id = a.file_id ' +
+    'WHERE a.callee_name = ''FindComponent'' AND a.lit_kind = ''string'' AND a.value = :n COLLATE NOCASE', [pComponent]) do
+  begin
+    VMention := Default(TLookupMention);
+    VMention.FileName := VarStr(VRow[0]);
+    VMention.Line := VarInt(VRow[1]);
+    VMention.Context := 'arg:FindComponent';
+    VMention.ArgCount := UNKNOWN;
+    Result := Result + [VMention];
+  end;
 end;
 
 function TIndexLookupFacts.EventHandlers(const pDfmFile, pComponent: string): TArray<string>;
+var
+  VRow: TArray<Variant>;
+  VClass: string;
 begin
-  Result:= nil;
+  Result := nil;
+  if not HasIndex then
+    Exit;
+  VClass := DfmRootClass(pDfmFile);
+  for VRow in Rows('SELECT p.value_text FROM dfm_properties p JOIN dfm_objects o ON o.file_id = p.file_id ' +
+    'AND o.ordinal = p.object_ordinal JOIN files f ON f.id = p.file_id WHERE f.path = :p COLLATE NOCASE ' +
+    'AND o.name = :n COLLATE NOCASE AND (p.name LIKE ''On%'' OR p.name LIKE ''Before%'' OR p.name LIKE ''After%'')',
+    [ExpandFileName(pDfmFile), pComponent]) do
+    Result := Result + [TPath.GetFileNameWithoutExtension(pDfmFile) + '.' + VClass + '.' + VarStr(VRow[0])];
 end;
 
 function TIndexLookupFacts.HandlerMentions(const pRoutine: string): TArray<TLookupMention>;
+var
+  VRows: TArray<TArray<Variant>>;
+  VMention: TLookupMention;
 begin
-  Result:= nil;
+  Result := nil;
+  if not HasIndex then
+    Exit;
+  VRows := Rows('SELECT p.id FROM symbols p JOIN symbols m ON m.id = p.parent_id WHERE p.kind = ''param'' ' +
+    'AND m.qualified_name = :q COLLATE NOCASE ORDER BY p.start_line, p.start_col', [pRoutine]);
+  if Length(VRows) = 0 then
+  begin
+    { a handler the index does not hold is a doubt, never a pass }
+    VMention := Default(TLookupMention);
+    VMention.Context := 'handler not in the index';
+    VMention.ArgCount := UNKNOWN;
+    Result := [VMention];
+    Exit;
+  end;
+  { TDataSetNotifyEvent / TFilterRecordEvent: the dataset is the first parameter }
+  Result := MemberMentions('r.symbol_id = :s', [VRows[0][0]]);
 end;
 
 function TIndexLookupFacts.CodeDatasets(const pTable: string): TArray<TLookupLoadCall>;
+var
+  VLoader: TLookupLoaderSetting;
+  VRow, VWhere, VField: TArray<Variant>;
+  VLoad: TLookupLoadCall;
+  VRoutine: string;
 begin
-  Result:= nil;
+  Result := nil;
+  if not HasIndex then
+    Exit;
+  for VLoader in FSettings.Loaders do
+  begin
+    if (VLoader.TableArg < 0) or (VLoader.DatasetArg < 0) then
+      Continue;
+    VRoutine := VLoader.Routine.Substring(VLoader.Routine.LastIndexOf('.') + 1);
+    for VRow in Rows('SELECT a.file_id, f.path, a.call_line, a.call_col, a.symbol_id FROM call_literal_args a ' +
+      'JOIN files f ON f.id = a.file_id WHERE a.callee_name = :r COLLATE NOCASE AND a.arg_index = :i ' +
+      'AND a.lit_kind = ''string'' AND a.value = :t COLLATE NOCASE', [VRoutine, VLoader.TableArg, pTable]) do
+    begin
+      VLoad := Default(TLookupLoadCall);
+      VLoad.Table := pTable;
+      VLoad.FileName := VarStr(VRow[1]);
+      VLoad.Line := VarInt(VRow[2]);
+      VLoad.RolesGuessed := False;
+      VLoad.WhereKnown := VLoader.WhereArg < 0;
+      VLoad.WhereIsEmptyLiteral := VLoader.WhereArg < 0;
+      if VLoader.WhereArg >= 0 then
+        for VWhere in Rows('SELECT a.value, a.lit_kind FROM call_literal_args a WHERE a.file_id = :f AND a.call_line = :l ' +
+          'AND a.call_col = :c AND a.arg_index = :i', [VRow[0], VRow[2], VRow[3], VLoader.WhereArg]) do
+        begin
+          VLoad.WhereKnown := SameText(VarStr(VWhere[1]), 'string');
+          VLoad.WhereIsEmptyLiteral := VLoad.WhereKnown and (VarStr(VWhere[0]) = '');
+        end;
+      for VField in Rows('SELECT fs.qualified_name FROM data_flows d JOIN symbols rs ON rs.id = d.symbol_id ' +
+        'JOIN symbols fs ON fs.parent_id = rs.parent_id AND fs.kind = ''field'' AND fs.name = d.src_name COLLATE NOCASE ' +
+        'WHERE d.file_id = :f AND d.dst_kind = ''arg'' AND d.dst_name = :r COLLATE NOCASE AND d.dst_index = :i ' +
+        'AND d.src_kind = ''field'' AND d.symbol_id = :s', [VRow[0], VRoutine, VLoader.DatasetArg, VRow[4]]) do
+        VLoad.FieldQName := VarStr(VField[0]);
+      if VLoad.FieldQName <> '' then
+        Result := Result + [VLoad];
+    end;
+  end;
 end;
 
 function TIndexLookupFacts.FieldWrites(const pFieldQName: string): TArray<TLookupMention>;
+var
+  VRow: TArray<Variant>;
+  VMention: TLookupMention;
 begin
-  Result:= nil;
+  Result := nil;
+  if not HasIndex then
+    Exit;
+  for VRow in Rows('SELECT f.path, r.start_line FROM refs r JOIN files f ON f.id = r.file_id WHERE r.kind = ''write'' ' +
+    'AND r.symbol_id IN (SELECT id FROM symbols WHERE kind = ''field'' AND qualified_name = :q COLLATE NOCASE)',
+    [pFieldQName]) do
+  begin
+    VMention := Default(TLookupMention);
+    VMention.FileName := VarStr(VRow[0]);
+    VMention.Line := VarInt(VRow[1]);
+    VMention.Context := 'assign:';
+    VMention.ArgCount := UNKNOWN;
+    Result := Result + [VMention];
+  end;
 end;
 
 function TIndexLookupFacts.FieldDeclaration(const pFieldQName: string; out pUnitFile: string;
   out pLine: Integer): Boolean;
+var
+  VRows: TArray<TArray<Variant>>;
 begin
-  pUnitFile:= '';
-  pLine:= 0;
-  Result:= False;
+  pUnitFile := '';
+  pLine := 0;
+  Result := False;
+  if not HasIndex then
+    Exit;
+  VRows := Rows('SELECT f.path, s.start_line FROM symbols s JOIN files f ON f.id = s.file_id WHERE s.kind = ''field'' ' +
+    'AND s.qualified_name = :q COLLATE NOCASE', [pFieldQName]);
+  Result := Length(VRows) = 1;
+  if Result then
+  begin
+    pUnitFile := VarStr(VRows[0][0]);
+    pLine := VarInt(VRows[0][1]);
+  end;
 end;
 
 function TIndexLookupFacts.HasReviewMarker(const pUnitFile: string; pLine: Integer; const pRule: string): Boolean;
 begin
-  Result:= False;
+  { the resolver reads the marker from the declaration line itself (spec 4.1: "else the line text") }
+  Result := False;
 end;
 
 function TIndexLookupFacts.IsStale(const pFile: string): Boolean;
+var
+  VRows: TArray<TArray<Variant>>;
 begin
-  Result:= False;
+  Result := False;
+  if (not HasIndex) or not FileExists(pFile) then
+    Exit;
+  VRows := Rows('SELECT mtime_unix FROM files WHERE path = :p COLLATE NOCASE', [ExpandFileName(pFile)]);
+  Result := (Length(VRows) = 0)
+    or (DateTimeToUnix(TFile.GetLastWriteTimeUtc(pFile)) > Int64(VRows[0][0]) + STALE_SLACK_SECONDS);
 end;
 
 { TNoLookupFacts }

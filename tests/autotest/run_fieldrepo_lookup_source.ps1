@@ -9,13 +9,17 @@
   Parameters:
     -Repo       repo root (default: two levels above this script)
     -SkipBuild  run the exe already on disk
+    -Engine     drag-lint.exe that indexes the fixture tests\fixtures\fieldrepo\lookupsrc\index-basic into a temp DB
+                (default: the repo's third_party\dll-win64; lanes pass their private copy)
 #>
 [CmdletBinding()]
 param([string]$Repo = '',
+      [string]$Engine = '',
       [switch]$SkipBuild)
 # Defaults that need the script path are resolved HERE, not in param(): Windows PowerShell 5 run with
 # -File leaves $PSScriptRoot/$MyInvocation empty inside an advanced script's param block (Repo became C:\).
 if (-not $Repo) { $Repo = (Resolve-Path "$PSScriptRoot\..\..").Path }
+if (-not $Engine) { $Engine = Join-Path $Repo 'third_party\dll-win64\drag-lint.exe' }
 $ErrorActionPreference = 'Stop'
 Write-Host '== v162 LOOKUP-RES: lookup source resolver tests ==' -ForegroundColor Cyan
 $bat = Join-Path $Repo 'build\_build_fieldrepo_lookupsrc_tests_local.bat'
@@ -34,8 +38,13 @@ try {
     }
   }
   if (-not (Test-Path -LiteralPath $bin)) { Write-Host "FIELDREPO LOOKUP SOURCE: FAIL -- test exe not found: $bin" -ForegroundColor Red; exit 1 }
+  $fix = Join-Path $Repo 'tests\fixtures\fieldrepo\lookupsrc\index-basic'
+  $db = Join-Path $work 'index-basic.sqlite'
+  if (-not (Test-Path -LiteralPath $Engine)) { Write-Host "FIELDREPO LOOKUP SOURCE: FAIL -- engine not found: $Engine" -ForegroundColor Red; exit 1 }
+  & { $ErrorActionPreference = 'Continue'; & $Engine index --project (Join-Path $fix 'LookupFix.dpr') --db $db *> (Join-Path $work 'index.log') }
+  if (-not (Test-Path -LiteralPath $db)) { Write-Host "FIELDREPO LOOKUP SOURCE: FAIL -- the fixture index was not built (log: $work\index.log)" -ForegroundColor Red; exit 1 }
   $log = Join-Path $work 'run.log'
-  & { $ErrorActionPreference = 'Continue'; & $bin *> $log }
+  & { $ErrorActionPreference = 'Continue'; & $bin $db $fix *> $log }
   $code = $LASTEXITCODE
   $sum = Select-String -LiteralPath $log -Pattern '^SUMMARY ' | Select-Object -Last 1
   Select-String -LiteralPath $log -Pattern '^FAIL|^SKIP' | ForEach-Object { Write-Host "  $($_.Line)" -ForegroundColor Red }
