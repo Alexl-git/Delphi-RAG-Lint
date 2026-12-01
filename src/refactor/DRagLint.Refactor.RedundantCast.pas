@@ -260,6 +260,11 @@ type
 /// without a cast may be CALLED (procedural-type); the operand does not name an overloaded routine (overloaded-operand);
 /// neither the type nor the operand is declared under a conditional (conditional-decl); no `with` precedes it in its
 /// routine (with-body); every ancestor of the enclosing class is indexed (unresolved-ancestor).
+/// <para>A target the project does not declare is an identity by NAME only when the operand's type text is that very
+/// name and the name is `string`, a class, record, interface, enum or non-procedural alias the indexes declare under
+/// one qualified name, or (v162) an intrinsic scalar such as Integer or PChar that no index declares as a type or a
+/// routine and a library index is loaded; a procedural library alias is procedural-type, anything else
+/// type-not-indexed.</para>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Refactor.RedundantCast.RunRedundantCastFix (DRagLint.Refactor.RedundantCast.pas)</para>
 /// <para>Calls: DRagLint.Refactor.RedundantCast.TCastPlanner.Create, DRagLint.Refactor.RedundantCast.TCastPlanner.Run</para>
@@ -350,7 +355,7 @@ const
 
 type
   TNameRow = record
-    Kind, QName, GenericParams: string;
+    Kind, QName, GenericParams, Signature: string;
   end;
 
   TSymRow = record
@@ -392,7 +397,7 @@ type
     function RoutineStartLine(pEnclosing: Int64): Integer;
     function CastColsOf(pFileId: Int64; pLine: Integer): TList<Integer>;
     function DeclIsConditional(const pSym: TSymRow): Boolean;
-    function IdentityByName(const pName: string): Boolean;
+    function IdentityByName(const pName: string; out pRefusal: string): Boolean;
     procedure Decide(pFileId: Int64; const pPath: string; pLine, pCol: Integer; const pName: string;
       pTypeId, pEnclosing: Int64);
     procedure ReadCastRows;
@@ -683,7 +688,7 @@ var
     var Q:= TFDQuery.Create(nil);
     try
       Q.Connection:= pConn;
-      Q.SQL.Text:= 'SELECT kind, qualified_name, generic_params FROM symbols WHERE name = :n COLLATE NOCASE';
+      Q.SQL.Text:= 'SELECT kind, qualified_name, generic_params, signature FROM symbols WHERE name = :n COLLATE NOCASE';
       Q.ParamByName('n').AsWideString:= pName;
       Q.Open;
       while not Q.Eof do
@@ -692,6 +697,7 @@ var
         R.Kind         := Q.FieldByName('kind').AsString;  // dl:ok field-by-name-in-loop@bdc2 -- a few thousand rows at most; column names beat positions (magic-literal) here
         R.QName        := Q.FieldByName('qualified_name').AsString;
         R.GenericParams:= Q.FieldByName('generic_params').AsString;
+        R.Signature    := Q.FieldByName('signature').AsString;
         Rows.Add(R);
         Q.Next;
       end;
@@ -944,20 +950,44 @@ begin
   FRefused.Add(S);
 end;
 
-// True when a cast to pName the project does not declare is still an identity by name alone: the scalar `string`,
-// or a class/record/interface that the libraries declare under exactly ONE distinct qualified name (the library keeps
-// a forward stub beside the body: same qualified name, one type) and that no project symbol shadows or generics.
-function TCastPlanner.IdentityByName(const pName: string): Boolean;
+// True when a cast to pName the project does not declare is still an identity by name alone (the caller matched the
+// operand's type text to pName): the scalar `string`; a class, record, interface, enum or non-procedural alias that
+// the indexes declare under exactly ONE distinct qualified name (the library keeps a forward stub beside the body:
+// same qualified name, one type), not generic; or (v162 CASTLIB) an intrinsic type name (Integer, PChar, ...) that no
+// index declares as a type or a routine -- proved only when a library index is loaded, since only it rules out a
+// library shadow. Rows of a member or value kind (field, param, enum value, const, ...) are skipped: in code that
+// compiles they do not shadow a type name in a cast; --apply's compile gate checks the rest.
+// pRefusal: 'procedural-type' when that one type is a procedural (or unread) alias, else ''.
+function TCastPlanner.IdentityByName(const pName: string; out pRefusal: string): Boolean;
+const
+  CTypeKinds : array[0..4] of string = ('class', 'record', 'interface', 'enum', 'type');
+  CValueKinds: array[0..8] of string = ('enum_value', 'field', 'property', 'param', 'local_var', 'const', 'unit',
+    'program', 'library');
+  CIntrinsics: array[0..39] of string = ('Integer', 'Cardinal', 'ShortInt', 'SmallInt', 'LongInt', 'Int64', 'Byte',
+    'Word', 'LongWord', 'UInt64', 'Int8', 'Int16', 'Int32', 'UInt8', 'UInt16', 'UInt32', 'NativeInt', 'NativeUInt',
+    'Boolean', 'ByteBool', 'WordBool', 'LongBool', 'Char', 'AnsiChar', 'WideChar', 'Single', 'Double', 'Extended',
+    'Real', 'Currency', 'Comp', 'Pointer', 'PChar', 'PAnsiChar', 'PWideChar', 'AnsiString', 'WideString',
+    'UnicodeString', 'RawByteString', 'ShortString');
 begin
+  pRefusal:= '';
   if SameText(pName, 'string') then Exit(True);
   var One:= '';
+  var Procedural:= False;
   for var R in NamesOf(pName) do
   begin
-    if (R.GenericParams <> '') or not MatchText(R.Kind, ['class', 'record', 'interface']) then Exit(False);
+    if MatchText(R.Kind, CValueKinds) then Continue;
+    if (R.GenericParams <> '') or not MatchText(R.Kind, CTypeKinds) then Exit(False);
     if One = '' then One:= R.QName
     else if not SameText(One, R.QName) then Exit(False);
+    if SameText(R.Kind, 'type') and ((R.Signature = '') or
+      TRegEx.IsMatch(R.Signature, '^\s*(procedure|function|reference)\b', [roIgnoreCase])) then Procedural:= True;
   end;
-  Result:= One <> '';
+  if Procedural then
+  begin
+    pRefusal:= 'procedural-type';
+    Exit(False);
+  end;
+  Result:= (One <> '') or ((Length(FLibConns) > 0) and MatchText(pName, CIntrinsics));
 end;
 
 procedure TCastPlanner.Decide(pFileId: Int64; const pPath: string; pLine, pCol: Integer; const pName: string;  // dl:ok cyclomatic-complexity@50cc, too-many-exit-points@53b3 -- one branch per named refusal, documented on the public function (REVIEWED 2026-11-18 INT13: re-measured after 1.52 GA-1 counts if-expressions; shape and reason unchanged)
@@ -1074,9 +1104,17 @@ begin
     Exit;
   end;
   var ByName:= False;
-  { a target the project does not declare: identity by NAME when it is the scalar `string` or a library class
-    that the platform libraries hold exactly once (the operand row already carries that very name) }
-  if (OperandType <= 0) and (pTypeId <= 0) then ByName:= IdentityByName(pName);
+  var NameRefusal:= '';
+  { a target the project does not declare: identity by NAME when the operand's type text IS that name and the name
+    is the scalar `string`, a library type the indexes hold exactly once, or an unshadowed intrinsic (IdentityByName) }
+  if (OperandType <= 0) and (pTypeId <= 0) and
+    SameText(OperandQName.Substring(OperandQName.LastIndexOf('.') + 1), pName) then
+    ByName:= IdentityByName(pName, NameRefusal);
+  if NameRefusal <> '' then
+  begin
+    Refuse(Site, NameRefusal, 'a procedural value without its cast may be called instead of read');
+    Exit;
+  end;
   if (OperandType <= 0) and not ByName then
   begin
     { a name the project does not declare: `Integer(N)` has no cast row at all, so this is its only proof }
