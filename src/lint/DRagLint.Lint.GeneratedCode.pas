@@ -10,31 +10,14 @@ unit DRagLint.Lint.GeneratedCode;
 // guarded by a lock (serve / LSP lint many runs in one process).
 interface
 
-/// <summary>True for the size / complexity rules that skip generated code: cyclomatic-complexity,
-/// cognitive-complexity, god-class, duplicate-code, unit-too-large, method-too-long.</summary>
-/// <param name="pRuleId">Rule id of a finding.</param>
-/// <returns>True when a finding of the rule can be dropped for generated code.</returns>
-function IsGeneratedSizeRule(const pRuleId: string): Boolean;
 
 /// <summary>True when the text holds the generator header marker: a DB-RAD region start line
 /// (REGION 'DB-RAD &lt;id&gt; hash=&lt;16 hex&gt;' in a compiler-directive brace), which gen-orm / gen-dataservice / update-orm write and keep.</summary>
 /// <param name="pText">Source text.</param>
 /// <returns>True when the marker is present.</returns>
-function HasGeneratorMarker(const pText: string): Boolean;
+function HasGeneratorMarker(const pText: string): Boolean; // dl:ok unused-public-symbol@52d7 -- public for tests\fieldrepo\OrmGenTests.dpr GC1/GC2
 
-/// <summary>Per 1-based line of pText, True when the line lies inside a DB-RAD region (the region's own
-/// REGION / ENDREGION lines included).</summary>
-/// <param name="pText">Source text; lines split at LF.</param>
-/// <returns>Index 0 is unused; Length = line count + 1.</returns>
-/// <remarks>Any other REGION nests (its ENDREGION closes it, not the DB-RAD one); an ENDREGION closes the
-/// innermost open region. Same reading as Refactor.Unwith's GeneratedRegionRows for DB-RAD.</remarks>
-function GeneratedRegionLines(const pText: string): TArray<Boolean>;
 
-/// <summary>True when the file carries the generator marker anywhere.</summary>
-/// <param name="pFileName">Unit path; a missing or unreadable file is not marked.</param>
-/// <returns>True when HasGeneratorMarker holds for the file.</returns>
-/// <remarks>Thread-safe. Cached per path, re-read when the file age changes.</remarks>
-function IsGeneratorMarkedFile(const pFileName: string): Boolean;
 
 /// <summary>True when a finding must be dropped as generated code.</summary>
 /// <param name="pRuleId">Rule id of the finding.</param>
@@ -42,13 +25,13 @@ function IsGeneratorMarkedFile(const pFileName: string): Boolean;
 /// <param name="pLine">1-based line of the finding.</param>
 /// <returns>True = drop. god-class / unit-too-large: the file is marked. cyclomatic-complexity,
 /// cognitive-complexity, method-too-long, duplicate-code: pLine lies inside a DB-RAD region. Any other rule: False.</returns>
-/// <remarks>Thread-safe (see IsGeneratorMarkedFile).</remarks>
+/// <remarks>Thread-safe: the per-file cache (marker + region lines) is locked and keyed on the file age, so an edited file is re-read.</remarks>
 function DropForGeneratedCode(const pRuleId, pFileName: string; pLine: Integer): Boolean;
 
 implementation
 
 uses
-  System.SysUtils, System.IOUtils, System.StrUtils, System.SyncObjs, System.Generics.Collections;
+  System.SysUtils, System.IOUtils, System.StrUtils, System.Math, System.SyncObjs, System.Generics.Collections;
 
 const
   SIZE_RULES: array[0..5] of string = ('cyclomatic-complexity', 'cognitive-complexity', 'god-class', 'duplicate-code',
@@ -70,6 +53,7 @@ var
   GCache: TDictionary<string, TGenEntry>;
   GLock: TCriticalSection;
 
+{ True for the size / complexity rules that skip generated code (SIZE_RULES). }
 function IsGeneratedSizeRule(const pRuleId: string): Boolean;
 begin
   Result:= MatchText(pRuleId, SIZE_RULES);
@@ -90,6 +74,9 @@ begin
   Result:= False;
 end;
 
+{ Per 1-based line of pText, True when the line lies inside a DB-RAD region (the region's own REGION / ENDREGION
+  lines included). Index 0 is unused. Any other REGION nests; an ENDREGION closes the innermost open region --
+  the same reading as Refactor.Unwith's GeneratedRegionRows for DB-RAD. }
 function GeneratedRegionLines(const pText: string): TArray<Boolean>;
 var
   Lines: TArray<string>;
@@ -119,7 +106,7 @@ function EntryOf(const pFileName: string): TGenEntry;
 begin
   var Age: TDateTime:= 0;
   var Exists: Boolean:= FileAge(pFileName, Age);
-  if GCache.TryGetValue(pFileName, Result) and (Result.Exists = Exists) and (Result.Age = Age) then
+  if GCache.TryGetValue(pFileName, Result) and (Result.Exists = Exists) and (Result.Age = Age) then  // dl:ok float-equality-comparison@124f -- the SAME file stamp is the cache key: any change, however small, must re-read
     Exit;
   Result:= Default(TGenEntry);
   Result.Age:= Age;
@@ -130,22 +117,13 @@ begin
     Result.Marked:= HasGeneratorMarker(Text);
     if Result.Marked then
       Result.Rows:= GeneratedRegionLines(Text);
-  except
-    on Exception do  // dl:ok try-except-swallowed -- FAIL OPEN: an unreadable file is not generated, so its findings are kept
+  except  // dl:ok try-except-swallowed@6e1e -- FAIL OPEN: an unreadable file is not generated, so its findings are kept
+    on Exception do
       Result.Marked:= False;
   end;
   GCache.AddOrSetValue(pFileName, Result);
 end;
 
-function IsGeneratorMarkedFile(const pFileName: string): Boolean;
-begin
-  GLock.Enter;
-  try
-    Result:= EntryOf(pFileName).Marked;
-  finally
-    GLock.Leave;
-  end;
-end;
 
 function DropForGeneratedCode(const pRuleId, pFileName: string; pLine: Integer): Boolean;
 begin
@@ -158,7 +136,7 @@ begin
       Exit(False);
     if MatchText(pRuleId, UNIT_RULES) then
       Exit(True);
-    Result:= (pLine >= 1) and (pLine <= High(E.Rows)) and E.Rows[pLine];
+    Result:= InRange(pLine, 1, High(E.Rows)) and E.Rows[pLine];
   finally
     GLock.Leave;
   end;
