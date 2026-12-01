@@ -1080,7 +1080,7 @@ var
 begin
   Inc(GExistingDocCalls);
   if (GExistingDocRegions <> nil) and (GExistingDocStore = Pointer(AStore)) and
-     SameText(GExistingDocPath, APath) and (GExistingDocStamp = AStamp) then Exit;
+     SameText(GExistingDocPath, APath) and (GExistingDocStamp = AStamp) then Exit;  // dl:ok float-equality-comparison@b2ba -- REVIEWED 2026-12-01 PERF3.1: exact equality is the point -- both stamps come from TFile.GetLastWriteTime on the same path, any difference must invalidate the memo; an epsilon would hide a write
   Inc(GExistingDocReads);
   Src:= TEncoding.ANSI.GetString(TFile.ReadAllBytes(APath));
   // adp2-docregion-fix: every symbol's StartLine in this file, sorted
