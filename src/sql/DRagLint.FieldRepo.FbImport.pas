@@ -126,7 +126,7 @@ function OpenSourceConnection(const pConnectionString: string; out pDatabase: st
 /// <remarks>v162 ORM3-FILL (REPORT-0 risk 2): every SELECT of one import -- the four FIB$ tables, the generator --
 /// sees the same committed state, and the server refuses any write. The caller ends it (Commit or Rollback).
 /// Not thread-safe.</remarks>
-procedure StartSourceSnapshot(pSource: TFDConnection);
+procedure StartSourceSnapshot(pSource: TFDConnection);  // dl:ok unused-public-symbol@55a5 -- REVIEWED 2026-11-30 public so tests\fieldrepo\FbImportTests.dpr can check the snapshot options (outside the cli project closure)
 
 implementation
 

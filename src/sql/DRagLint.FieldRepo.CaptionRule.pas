@@ -45,7 +45,7 @@ function NormaliseCaption(const pCaption: string): string;
 /// <returns>pRepoCaption unchanged when it is not default; else NormaliseCaption(pOther) when that is not default;
 /// else pRepoCaption when it is not empty after trimming (coRepository); else '' (coNone).</returns>
 /// <remarks>Never asks. Pure.</remarks>
-function ChooseCaption(const pFieldName, pRepoCaption, pOther: string; out pOrigin: TCaptionOrigin): string;
+function ChooseCaption(const pFieldName, pRepoCaption, pOther: string; out pOrigin: TCaptionOrigin): string;  // dl:ok unused-public-symbol@64d5 -- REVIEWED 2026-11-30 public API pinned by tests\fieldrepo\CaptionRuleTests.dpr and kept for LOOKUP-SPEC (stub signature), outside the cli project closure
 
 /// <summary>The best of several captions other sources state for one field whose repository caption is default
 /// (OQ3 tie-break).</summary>
