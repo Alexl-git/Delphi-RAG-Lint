@@ -12992,9 +12992,9 @@ end;
 /// <returns>True for method-pascalcase / type-name-prefix / field-name-prefix
 /// when the sibling .dfm / .fmx starts with the binary signature `TPF0` and holds
 /// the identifier (case-insensitively, as a substring: conservative).</returns>
-/// <remarks>A TEXT form file is not a skip: the rename engine rewrites its
-/// `OnClick = Handler` / `object X: TX` rows with the .pas edits (pinned by
-/// tests\autotest\run_rules_fix_default_on.ps1 A1). A binary one is opaque to the
+/// <remarks>A TEXT form file is not a skip here: the rename engine rewrites its
+/// `OnClick = Handler` rows with the .pas edits, and NamingFixReferencedByUnindexedForm
+/// skips any other row naming the symbol. A binary one is opaque to the
 /// index, so the rename could not be proved complete and is skipped.</remarks>
 function NamingFixReferencedByBinaryForm(const AFinding: TLintFinding): Boolean;
 var
@@ -13017,16 +13017,19 @@ begin
   end;
 end;
 
-/// <summary>Does a TEXT form file in the finding's folder, other than the unit's
-/// own indexed form (same base name), name the symbol being renamed?</summary>
+/// <summary>Does a TEXT form file in the finding's folder name the symbol being
+/// renamed in a row the index holds no reference for?</summary>
 /// <param name="AFinding">A naming finding.</param>
 /// <returns>True for method-pascalcase / type-name-prefix / field-name-prefix when
-/// another .dfm / .fmx in the unit's folder holds the identifier as a whole word
-/// (case-insensitively).</returns>
-/// <remarks>Such a form (an inherited form, a form outside the .dproj) is not in the
-/// index, so the rename engine would leave its OnClick = Handler / inherited X:
-/// TX row stale: the .pas compiles and the form dies at load. Skipped, never
-/// rewritten (conservative). The unit's own same-named form is the engine's job.</remarks>
+/// another .dfm / .fmx in the unit's folder holds the identifier as a whole word,
+/// or the unit's own form (same base name) holds it in any row other than an
+/// <c>On* = Ident</c> event row (case-insensitively).</returns>
+/// <remarks>Another form (an inherited form, a form outside the .dproj) is not in
+/// the index; in the unit's own form only On* rows are indexed (event-binding refs),
+/// so an <c>AfterScroll = Handler</c> or <c>object X: TFoo</c> row is not. The
+/// rename engine would leave such a row stale: the .pas compiles and the form dies
+/// at load. Skipped, never rewritten (conservative; v162 INT 3b widened it to the
+/// own form, pinned by tests\autotest\run_rules_fix_default_on.ps1 A1).</remarks>
 function NamingFixReferencedByUnindexedForm(const AFinding: TLintFinding): Boolean;
 var
   Ident, Dir, Own, Pattern, FormFile: string;
@@ -13044,10 +13047,20 @@ begin
   for Mask in ['*.dfm', '*.fmx'] do
     for FormFile in TDirectory.GetFiles(Dir, Mask) do
     begin
-      if SameText(TPath.GetFileNameWithoutExtension(FormFile), Own) then Continue;
       var Bytes: TBytes:= TFile.ReadAllBytes(FormFile);
       if (Length(Bytes) >= Length(BINARY_FORM_MAGIC)) and (TEncoding.ASCII.GetString(Bytes, 0, Length(BINARY_FORM_MAGIC)) = BINARY_FORM_MAGIC) then Continue;
-      if TRegEx.IsMatch(TEncoding.ANSI.GetString(Bytes), Pattern, [roIgnoreCase]) then Exit(True);
+      var Body: string:= TEncoding.ANSI.GetString(Bytes);
+      if not SameText(TPath.GetFileNameWithoutExtension(FormFile), Own) then
+      begin
+        if TRegEx.IsMatch(Body, Pattern, [roIgnoreCase]) then Exit(True);
+        Continue;
+      end;
+      { The unit's own form: only an On* event row is an index reference (event-binding) the rename
+        engine rewrites; any other row naming the symbol (AfterScroll = H, object X: TFoo) would stay stale. }
+      for var Row: string in Body.Split([#10]) do
+        if TRegEx.IsMatch(Row, Pattern, [roIgnoreCase])
+          and not TRegEx.IsMatch(Row, '^\s*On[A-Za-z0-9_]*\s*=\s*' + TRegEx.Escape(Ident) + '\s*$', [roIgnoreCase]) then
+          Exit(True);
     end;
 end;
 /// <summary>Is the field a field-name-prefix finding names read bare inside a
@@ -13783,7 +13796,7 @@ begin
         Writeln(ErrOutput, Format('skipped (dfm-referenced): %d -- a binary form file names the symbol, so the rename ' +
           'could not be proved complete; nothing was written for it.', [DfmSkipped]));
       if UnindexedSkipped > 0 then
-        Writeln(ErrOutput, Format('skipped (dfm-unindexed): %d -- a text form file beside the unit names the symbol and is not the unit''s own indexed form, ' +
+        Writeln(ErrOutput, Format('skipped (dfm-unindexed): %d -- a text form file beside the unit names the symbol in a row the index holds no reference for (another form, or a non-On* row of its own form), ' +
           'so the rename could not be proved complete; nothing was written for it.', [UnindexedSkipped]));
       if WithSkipped > 0 then
         Writeln(ErrOutput, Format('skipped (with-block): %d -- the field is read bare inside a `with`, a site the index ' +

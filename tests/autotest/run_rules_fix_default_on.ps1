@@ -122,40 +122,46 @@ end.
   Check 'D5 ... one stderr note names "autofix_off"' ($o -match '"autofix" no longer gates fixes' -and $o -match 'autofix_off') ''
 
   # ---- A: DFM-referenced symbols ----
+  # v162 FP-DOC.1b: method-pascalcase no longer reports a handler the unit's DFM binds through an On* property
+  # (IDE-named, intended), so the old "OnClick row renamed with the .pas" path has no finding left to fix.
+  # A TDataSet event (AfterScroll) is not an On* row: the handler IS reported, and the index holds no
+  # reference for that row (event-binding refs are On* only), so the rename would leave it stale (compiles,
+  # dies at form load). v162 INT 3b: that rename is skipped and counted as dfm-unindexed.
   $form = @'
 unit uForm;
 
 interface
 
 uses
-  Vcl.Forms, Vcl.StdCtrls;
+  Vcl.Forms, Data.DB;
 
 type
   TfrmMain = class(TForm)
-    Button1: TButton;
+    Query1: TDataSet;
   public
-    procedure buttonClick(Sender: TObject);
+    procedure queryAfterScroll(DataSet: TDataSet);
   end;
 
 implementation
 
 {$R *.dfm}
 
-procedure TfrmMain.buttonClick(Sender: TObject);
+procedure TfrmMain.queryAfterScroll(DataSet: TDataSet);
 begin
   Tag:= 1;
 end;
 
 end.
 '@
-  $dfmText = "object frmMain: TfrmMain`n  Left = 0`n  object Button1: TButton`n    OnClick = buttonClick`n  end`nend`n"
+  $dfmText = "object frmMain: TfrmMain`n  Left = 0`n  object Query1: TDataSet`n    AfterScroll = queryAfterScroll`n  end`nend`n"
   $d6 = NewProject 'FormText' @{ 'uForm.pas' = $form; 'uForm.dfm' = $dfmText }
   $o = (& { $ErrorActionPreference = 'Continue'; & $ExeP lint @LibArgs --file (Join-Path $d6 'uForm.pas') --db (Join-Path $d6 'FormText.sqlite') --fix --apply 2>&1 | ForEach-Object { "$_" } } | Out-String)
-  Check 'A1 text .dfm: the handler is renamed in the .pas AND the .dfm OnClick row (both change)' `
-    (((Txt (Join-Path $d6 'uForm.pas')) -cmatch 'procedure ButtonClick') -and ((Txt (Join-Path $d6 'uForm.dfm')) -cmatch 'OnClick = ButtonClick')) (Say $o 'autofix')
+  Check 'A1 own text .dfm binds the handler through a non-On* row: .pas AND .dfm are left unchanged' `
+    (((Txt (Join-Path $d6 'uForm.pas')) -cmatch 'procedure queryAfterScroll') -and ((Txt (Join-Path $d6 'uForm.dfm')) -cmatch 'AfterScroll = queryAfterScroll')) (Say $o 'skipped|autofix')
+  Check 'A1b ... and the skip is counted: "skipped (dfm-unindexed): 1"' ($o -match 'skipped \(dfm-unindexed\): 1') (Say $o 'skipped|autofix')
 
   # binary .dfm: TPF0 header then the handler name as a length-prefixed string
-  $bin = [byte[]]([Text.Encoding]::ASCII.GetBytes("TPF0") + [byte[]](0x08) + [Text.Encoding]::ASCII.GetBytes("TfrmMain") + [byte[]](0x00, 0x07) + [Text.Encoding]::ASCII.GetBytes("OnClick") + [byte[]](0x06, 0x0B) + [Text.Encoding]::ASCII.GetBytes("buttonClick") + [byte[]](0x00, 0x00))
+  $bin = [byte[]]([Text.Encoding]::ASCII.GetBytes("TPF0") + [byte[]](0x08) + [Text.Encoding]::ASCII.GetBytes("TfrmMain") + [byte[]](0x00, 0x07) + [Text.Encoding]::ASCII.GetBytes("OnClick") + [byte[]](0x06, 0x10) + [Text.Encoding]::ASCII.GetBytes("queryAfterScroll") + [byte[]](0x00, 0x00))
   $d7 = NewProject 'FormBin' @{ 'uForm.pas' = $form; 'uForm.dfm' = $bin }
   $p7 = Join-Path $d7 'uForm.pas'; $b7 = Join-Path $d7 'uForm.dfm'
   $pre = Txt $p7; $hb = (Get-FileHash $b7).Hash
@@ -208,19 +214,21 @@ end.
   # ---- U: a TEXT form beside the unit that is NOT the unit's own indexed form ----
   # (an inherited form / a form outside the .dproj). The engine cannot rewrite what it
   # does not index: renaming the .pas would leave its row stale (compiles, dies at load).
-  $childDfm = "inherited frmChild: TfrmMain`n  Left = 0`n  object Button2: TButton`n    OnClick = buttonClick`n  end`nend`n"
-  $d9 = NewProject 'FormUnidx' @{ 'uForm.pas' = $form; 'uForm.dfm' = $dfmText; 'uChild.dfm' = $childDfm }
+  # The unit's own form does not name the handler here, so only the neighbour can block the rename.
+  $dfmPlain = "object frmMain: TfrmMain`n  Left = 0`n  object Query1: TDataSet`n  end`nend`n"
+  $childDfm = "inherited frmChild: TfrmMain`n  Left = 0`n  object Query2: TDataSet`n    AfterScroll = queryAfterScroll`n  end`nend`n"
+  $d9 = NewProject 'FormUnidx' @{ 'uForm.pas' = $form; 'uForm.dfm' = $dfmPlain; 'uChild.dfm' = $childDfm }
   $p9 = Join-Path $d9 'uForm.pas'; $c9 = Join-Path $d9 'uChild.dfm'
   $pre9 = Txt $p9; $preC9 = Txt $c9; $preD9 = Txt (Join-Path $d9 'uForm.dfm')
   $o = (& { $ErrorActionPreference = 'Continue'; & $ExeP lint @LibArgs --file $p9 --db (Join-Path $d9 'FormUnidx.sqlite') --fix --apply 2>&1 | ForEach-Object { "$_" } } | Out-String)
   Check 'U1 an unindexed text form names the handler: .pas, own .dfm and the other .dfm are all unchanged' `
     (((Txt $p9) -ceq $pre9) -and ((Txt $c9) -ceq $preC9) -and ((Txt (Join-Path $d9 'uForm.dfm')) -ceq $preD9)) (Say $o 'skipped|autofix')
   Check 'U2 ... and the skip is counted: "skipped (dfm-unindexed): 1"' ($o -match 'skipped \(dfm-unindexed\): 1') (Say $o 'skipped|autofix')
-  $otherDfm = "inherited frmChild: TfrmMain`n  object Button2: TButton`n    OnClick = SomethingElse`n  end`nend`n"
-  $d10 = NewProject 'FormUnidxCtl' @{ 'uForm.pas' = $form; 'uForm.dfm' = $dfmText; 'uChild.dfm' = $otherDfm }
+  $otherDfm = "inherited frmChild: TfrmMain`n  object Query2: TDataSet`n    AfterScroll = SomethingElse`n  end`nend`n"
+  $d10 = NewProject 'FormUnidxCtl' @{ 'uForm.pas' = $form; 'uForm.dfm' = $dfmPlain; 'uChild.dfm' = $otherDfm }
   $o = (& { $ErrorActionPreference = 'Continue'; & $ExeP lint @LibArgs --file (Join-Path $d10 'uForm.pas') --db (Join-Path $d10 'FormUnidxCtl.sqlite') --fix --apply 2>&1 | ForEach-Object { "$_" } } | Out-String)
-  Check 'U3 CONTROL: a neighbouring form that does not name the handler does not block the rename' `
-    (((Txt (Join-Path $d10 'uForm.pas')) -cmatch 'procedure ButtonClick') -and ((Txt (Join-Path $d10 'uForm.dfm')) -cmatch 'OnClick = ButtonClick') -and ($o -notmatch 'dfm-unindexed')) (Say $o 'skipped|autofix')
+  Check 'U3 CONTROL: a neighbouring form that does not name the handler does not block the rename (.pas renamed, own .dfm untouched)' `
+    (((Txt (Join-Path $d10 'uForm.pas')) -cmatch 'procedure QueryAfterScroll') -and ((Txt (Join-Path $d10 'uForm.dfm')) -ceq $dfmPlain.Replace("`n", "`r`n")) -and ($o -notmatch 'dfm-unindexed')) (Say $o 'skipped|autofix')
 
   # ---- C: a bare field read in the class's own method IS renamed; no review warning ----
   $bare = @'
