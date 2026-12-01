@@ -324,8 +324,31 @@ begin
     and VPlan.Remarks[0].Contains('no DBTable column event code for table ORDERS'), Joined(VPlan.Remarks));
 end;
 
-procedure TestBanded;
+{ REV-FR 1.63 (REV-GAP E2): a view in an inherited form that the descendant DFM restates (`inherited tvOrders`) lists
+  only the columns it changes; a column declared only in the ancestor DFM is not in these bytes. Its stored bodies get no
+  change -- and a remark says why, instead of the plan reading as if the view had no such column. }
+procedure TestInherited;
 var
+  VForm: TGridCopyForm;
+  VPlan: TEventGenPlan;
+  VRemarks: string;
+begin
+  VForm := Fixture;
+  VForm.DfmBytes := Bytes(Text(VForm.DfmBytes).Replace('object frmEvents: TfrmEvents', 'inherited frmEvents: TfrmEvents')
+    .Replace('    object tvOrders: TcxGridDBTableView', '    inherited tvOrders: TcxGridDBTableView')
+    .Replace('      object tvOrdersQTY: TcxGridDBColumn' + NL + '        Caption = ''Qty''' + NL
+      + '        DataBinding.FieldName = ''QTY''' + NL + '        Width = 50' + NL + '      end' + NL, ''));
+  VPlan := PlanEventGen(VForm, Request('tvOrders', TableRows));
+  Check('I1 control: the restated NOTE column is still planned', Joined(VPlan.Notes).Contains(SRC_TABLE)
+    and (Length(VPlan.Changes) = TV_CHANGES - 2), IntToStr(Length(VPlan.Changes)));
+  VRemarks := Joined(VPlan.Remarks);
+  CheckText('I2 the ancestor-only QTY column: no change, one remark naming the view, the field and where to generate',
+    if VRemarks.IndexOf('tvOrders is inherited') < 0 then VRemarks else VRemarks.Substring(VRemarks.IndexOf('tvOrders is inherited')),
+    'tvOrders is inherited: QTY has stored column event code but no column in uEventGen.dfm (it is declared in the '
+    + 'ancestor form only) -- generate in the ancestor''s DFM and unit');
+end;
+
+procedure TestBanded;var
   VPlan: TEventGenPlan;
   VOutputs: TArray<TDfmwOutput>;
 begin
@@ -484,6 +507,7 @@ begin
     TestSelectAndRefusals;
     TestBanded;
     TestLayout;
+    TestInherited;
     TestLoader;
   except
     on E: Exception do
