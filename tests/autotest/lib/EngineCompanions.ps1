@@ -127,12 +127,14 @@ function Set-NoErrorPopup {
 }
 
 <#
-  Test-EngineCompanions -Exe <path>   (LENG v158)
+  Test-EngineCompanions -Exe <path> [-RequireConfig]   (LENG v158; -RequireConfig 1.62 TESTINFRA3)
     An engine copy is only runnable with sqlite3.dll and at least one tree-sitter*.dll beside it.
+    -RequireConfig also demands drag-lint.json beside the exe: a copy without it runs without the platform library
+    and gives other counts (G79 / LINTSCOPE). Off by default: a bare build output legitimately lacks it.
     Returns [pscustomobject] Ok / Missing (names) / Message. Never throws, never launches the exe.
 #>
 function Test-EngineCompanions {
-  [CmdletBinding()] param([Parameter(Mandatory)][string] $Exe)
+  [CmdletBinding()] param([Parameter(Mandatory)][string] $Exe, [switch] $RequireConfig)
   $missing = New-Object System.Collections.Generic.List[string]
   if (-not (Test-Path -LiteralPath $Exe -PathType Leaf)) {
     $missing.Add('the exe itself')
@@ -141,6 +143,7 @@ function Test-EngineCompanions {
   $dir = Split-Path -Parent (Resolve-Path -LiteralPath $Exe).Path
   if (@(Get-ChildItem -LiteralPath $dir -Filter 'tree-sitter*.dll' -File -ErrorAction SilentlyContinue).Count -eq 0) { $missing.Add('tree-sitter*.dll') }
   if (-not (Test-Path -LiteralPath (Join-Path $dir 'sqlite3.dll'))) { $missing.Add('sqlite3.dll') }
+  if ($RequireConfig -and -not (Test-Path -LiteralPath (Join-Path $dir 'drag-lint.json'))) { $missing.Add('drag-lint.json') }
   if ($missing.Count -gt 0) {
     return [pscustomobject]@{ Ok = $false; Missing = $missing.ToArray(); Message = ("engine copy {0} has no companion DLLs beside it: {1}. Copy the WHOLE engine folder (Copy-EngineFolder), not drag-lint.exe alone." -f $Exe, ($missing -join ', ')) }
   }
@@ -148,15 +151,15 @@ function Test-EngineCompanions {
 }
 
 <#
-  Assert-EngineCompanions -Exe <path> [-ExitCode 2]   (LENG v158)
+  Assert-EngineCompanions -Exe <path> [-ExitCode 2] [-RequireConfig]   (LENG v158)
     Fails LOUD before an engine copy is launched: prints the message and `exit`s the calling script
     with a non-zero code when a companion DLL is missing. Also switches on no-popup mode, so a DLL
     that disappears later is an exit code, not a dialog.
 #>
 function Assert-EngineCompanions {
-  [CmdletBinding()] param([Parameter(Mandatory)][string] $Exe, [int] $ExitCode = 2)
+  [CmdletBinding()] param([Parameter(Mandatory)][string] $Exe, [int] $ExitCode = 2, [switch] $RequireConfig)
   [void](Set-NoErrorPopup)
-  $r = Test-EngineCompanions -Exe $Exe
+  $r = Test-EngineCompanions -Exe $Exe -RequireConfig:$RequireConfig
   if (-not $r.Ok) { Write-Host ("ENGINE COMPANIONS MISSING: " + $r.Message) -ForegroundColor Red; exit $ExitCode }
 }
 
