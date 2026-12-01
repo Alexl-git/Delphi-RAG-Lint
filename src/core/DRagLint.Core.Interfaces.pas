@@ -3838,6 +3838,13 @@ type
     // 1.56 (SPEC-SEARCH C-1): "this literal is argument k of that call", Delphi parser only.
     // The indexer resolves SymbolId (enclosing routine) and hands the rows to PutExtFacts.
     CallLiteralArgs: TArray<TCallLiteralArgRow>;
+    // 1.63 X6-2 (EXT163-FACTS): string_exprs parts, Delphi parser only; Ordinal / PartIndex set by
+    // the parser, SymbolId resolved by the indexer (enclosing routine by line).
+    StringExprs: TArray<TStringExprPartRow>;
+    // 1.63 X6-3: member_string_writes rows; SymbolId resolved by the indexer like StringExprs.
+    MemberStringWrites: TArray<TMemberStringWriteRow>;
+    // 1.63 X6-5: call_arg_counts rows, one per 'call' ref whose argument list the parser saw.
+    CallArgCounts: TArray<TCallArgCountRow>;
   end;
 
   /// <summary>1.56 B5 (lane EXT-C2): computes every indirect-call edge of the index after the calls

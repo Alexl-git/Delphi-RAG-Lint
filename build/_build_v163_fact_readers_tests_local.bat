@@ -1,0 +1,7 @@
+@echo off
+REM 1.63 EXT163-FACTS: build the V163FactReadersTests console runner (Win64) from THIS checkout.
+call "C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat"
+cd /D "%~dp0..\tests"
+if not exist "dcu-v163readers" mkdir "dcu-v163readers"
+dcc64 -B -Q -NUdcu-v163readers -NSSystem;Data;Winapi;System.Win;Data.Win;Xml -U..\src\preprocess;..\src\core;..\src\context;..\src\diagnostics;..\src\doc;..\src\forms;..\src\index;..\src\lint;..\src\lsp;..\src\mcp;..\src\output;..\src\parser;..\src\project;..\src\query;..\src\refactor;..\src\report;..\src\resolver;..\src\sql;..\src\storage;..\src\workspace;..\src\analysis;..\third_party\delphi-tree-sitter V163FactReadersTests.dpr
+echo BUILD_EXITCODE=%errorlevel%

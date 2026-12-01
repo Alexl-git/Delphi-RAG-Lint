@@ -12,7 +12,8 @@ if ($PSVersionTable.PSVersion.Major -lt 7) { Write-Host 'needs pwsh 7' -Foregrou
 $repo = (Resolve-Path "$PSScriptRoot\..\..").Path
 . (Join-Path $repo 'tests\fixtures\v163\_lib\V163Lib.ps1')
 $Exe = V163-Engine $repo $Exe
-if (-not (Test-Path $Exe)) { Write-Host "no engine at $Exe" -ForegroundColor Red; exit 2 }$work = V163-NewWork 'x3'
+if (-not (Test-Path $Exe)) { Write-Host "no engine at $Exe" -ForegroundColor Red; exit 2 }
+$work = V163-NewWork 'x3'
 try {
   $i = V163-Index $Exe (Join-Path $repo 'tests\fixtures\v163\x3-expr-args') $work 'x3'
   $r = V163-Sql $Exe $i.Db ("SELECT r.start_line AS ln, ce.confidence AS c, s.signature AS sig FROM refs r JOIN call_edges ce ON ce.ref_id = r.id " +

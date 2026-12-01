@@ -970,7 +970,8 @@ end; // function
 /// <param name="ARef">A reference from UsageRefsForName.</param>
 /// <returns>'reads' | 'writes' | 'calls' | 'types' | 'attributes' | 'events' |
 /// 'raises' | 'handles'. A 'member-access' or (1.52) 'index-access' ref goes by its AccessMode
-/// (member_accesses.mode): 'read' -> 'reads', 'write' -> 'writes'; one with no
+/// (refs.access_mode, else member_accesses.mode): 'read' -> 'reads'; 'write', (1.63) 'readwrite'
+/// (Inc / Dec first argument) and 'var' (a var / out argument: a possible write) -> 'writes'; one with no
 /// mode, and every unknown kind, stays in 'calls' as before. The exception facts
 /// (1.36.0): raise / raise-expr / reraise -> 'raises', handle / handle-all ->
 /// 'handles', so an exception class's raise and handler sites never inflate its
@@ -989,7 +990,8 @@ begin
   else if (ARef.Kind = REF_KIND_RAISE) or (ARef.Kind = REF_KIND_RAISE_EXPR) or (ARef.Kind = REF_KIND_RERAISE) then Result:= 'raises'
   else if (ARef.Kind = REF_KIND_HANDLE) or (ARef.Kind = REF_KIND_HANDLE_ALL) then Result:= 'handles'
   else if ((ARef.Kind = 'member-access') or (ARef.Kind = REF_KIND_INDEX_ACCESS)) and (ARef.AccessMode = 'read' ) then Result:= 'reads'
-  else if ((ARef.Kind = 'member-access') or (ARef.Kind = REF_KIND_INDEX_ACCESS)) and (ARef.AccessMode = 'write') then Result:= 'writes'
+  else if ((ARef.Kind = 'member-access') or (ARef.Kind = REF_KIND_INDEX_ACCESS)) and
+          ((ARef.AccessMode = REF_ACCESS_WRITE) or (ARef.AccessMode = REF_ACCESS_READWRITE) or (ARef.AccessMode = REF_ACCESS_VAR)) then Result:= 'writes'
   else Result:= 'calls'; { call + anything else }
 end; // function
 
