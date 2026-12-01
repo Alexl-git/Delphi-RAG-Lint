@@ -104,6 +104,21 @@ function IsLibraryIndexPath(const pDbPath: string): Boolean;
 /// </remarks>
 function LintChildTimeoutMs(const pOwningDbPath: string): Cardinal;
 
+/// <summary>Tells whether a source file is read-only library code that the IDE
+/// plugin must not lint or request diagnostics for (PERF3.1, 1.62).</summary>
+/// <param name="pFilePath">Full path of the source file; '' answers False.</param>
+/// <param name="pLibraryRoots">Install roots whose files are library code (the RAD
+/// Studio root, $(BDS)); empty entries are ignored; matched case-insensitively on
+/// whole folder names (a sibling folder sharing the prefix does not match).</param>
+/// <param name="pOwningDbs">The indexes that contain the file (resolve-dbs --in);
+/// may be empty when unknown.</param>
+/// <returns>True when the file lies under one of pLibraryRoots, or when pOwningDbs
+/// is non-empty and EVERY entry is a platform-library index (IsLibraryIndexPath).
+/// A unit owned by a library AND a project index stays analysable.</returns>
+/// <remarks>Pure; thread-safe.</remarks>
+function IsLibrarySourceFile(const pFilePath: string; const pLibraryRoots: array of string;
+  const pOwningDbs: TArray<string>): Boolean;
+
 /// <summary>Turns the per-rule budget off (or back on) for the whole process.</summary>
 /// <param name="pDisabled">True = no rule is ever skipped (the CLI's --no-budget).</param>
 /// <remarks>
@@ -329,6 +344,19 @@ var
 function IsLibraryIndexPath(const pDbPath: string): Boolean;
 begin
   Result:= LowerCase(ExtractFileName(pDbPath)).StartsWith('library-');
+end; // function
+
+function IsLibrarySourceFile(const pFilePath: string; const pLibraryRoots: array of string;
+  const pOwningDbs: TArray<string>): Boolean;
+begin
+  if pFilePath = '' then Exit(False);
+  var Lower: string:= LowerCase(pFilePath);
+  for var Root: string in pLibraryRoots do
+    if (Root <> '') and Lower.StartsWith(LowerCase(IncludeTrailingPathDelimiter(Root))) then Exit(True);
+  if Length(pOwningDbs) = 0 then Exit(False);
+  for var Db: string in pOwningDbs do
+    if not IsLibraryIndexPath(Db) then Exit(False);
+  Result:= True;
 end; // function
 
 function LintChildTimeoutMs(const pOwningDbPath: string): Cardinal;

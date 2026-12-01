@@ -2848,6 +2848,9 @@ begin
   Result:= False;
   if GLspClient = nil then Exit;
   if (AFile = '') or not SameText(ExtractFileExt(AFile), '.pas') then Exit;
+  { PERF3.1: a read-only library unit (DSDesign.pas, the RTL) gets no request.
+    True = "handled", so the first-view caller records it and does not retry. }
+  if not IsAnalysableFile(AFile) then Exit(True);
   Uri:= 'file:///' + StringReplace(AFile, '\', '/', [rfReplaceAll]);
   Params := TJSONObject.Create;
   TextDoc:= TJSONObject.Create;
