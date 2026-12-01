@@ -28,6 +28,10 @@ begin
     Writeln('  ', VColumn.Name, '|', VColumn.ClassName, '|', VColumn.DataBinding.FieldName, '|band=', VColumn.Position.BandIndex,
       '|col=', VColumn.Position.ColIndex, '|row=', VColumn.Position.RowIndex, '|lines=', VColumn.Position.LineCount,
       '|published=', (pForm.FieldAddress(VColumn.Name) <> nil) and (PPointer(pForm.FieldAddress(VColumn.Name))^ = Pointer(VColumn)));
+    { 1.62 GRIDPROP: the DevExpress fact behind placing a band-less column -- a column streamed without a band has no
+      Position.Band and is not shown }
+    Writeln('  shown|', VColumn.Name, '|hasband=', VColumn.Position.Band <> nil, '|visible=', VColumn.Visible,
+      '|visibleindex=', VColumn.VisibleIndex);
   end;
 end;
 
