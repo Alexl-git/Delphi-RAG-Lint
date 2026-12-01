@@ -1238,6 +1238,12 @@ var
     exactly what must be measured rather than assumed -- the previous four
     suspects were all obvious too. }
   GBOverloadTag, GCOverloadTag: Int64;
+  { PERF3.1 (1.62): the 'calls' bucket SPLIT. It holds four unrelated passes --
+    resolved callees (edges + one symbol read per edge + the arity tag), the
+    body-text scan, Implemented-by / Extended-by, and Used-in-units -- and was
+    716 s of a 1,172 s doc-drift lint-all on drag-lint with no way to tell which.
+    Measure, then fix. }
+  GBCallsEdges, GBCallsScan, GBCallsIface, GBCallsUsedIn: Int64;
   { 1.52 B42: the 'Used in:' direction pass (AddUseRows) and the setter arg-write echo
     (AddArgWriteEchoes) -- both read source files through IUseDirections, once per
     declaration (BK-USEEDGES left the cost unmeasured). Inside resolved-callers. }
@@ -1450,6 +1456,7 @@ begin
                   '                                 primary-query  %s (%d call(s), %s)'#13#10 +
                   '                                 extra-stores   %s (%d call(s), %s)'#13#10 +
                   '                                 rest-of-window %s'#13#10 +
+                  '        calls SPLIT -- resolved-callees %s | body-scan %s | implemented-by %s | used-in-units %s'#13#10 +
                   '        overload-arity-tag %s (%d call(s), %s) -- inside ToFactRef,'#13#10 +
                   '          so it is charged to BOTH resolved-callers and rest-of-window'#13#10 +
                   '        used-in directions %s (%d call(s), %s) -- inside resolved-callers'#13#10 +
@@ -1465,6 +1472,7 @@ begin
      S(GBUnresPrimary), GCUnresPrimary, Per(GBUnresPrimary, GCUnresPrimary),
      S(GBUnresExtra  ), GCUnresExtra  , Per(GBUnresExtra  , GCUnresExtra  ),
      S(GBUnresolved - GBUnresGate - GBUnresPrimary - GBUnresExtra),
+     S(GBCallsEdges), S(GBCallsScan), S(GBCallsIface), S(GBCallsUsedIn),
      S(GBOverloadTag), GCOverloadTag, Per(GBOverloadTag, GCOverloadTag),
      S(GBUsedIn), GCUsedIn, Per(GBUsedIn, GCUsedIn),
      GCSeeDecl,
@@ -5120,6 +5128,7 @@ begin
       ResolvedLeaves.CaseSensitive:= False;
 
       // 1. Resolved callees (qualified), via call_edges.
+      var TCe: Int64:= BTick;
       var Edges: TArray<TCallEdge>:= AStore.GetCallEdgesFromSymbol(ASym.Id);
       for var Edge in Edges do
         if Edge.TargetSymbolId > 0 then
@@ -5149,6 +5158,8 @@ begin
           end;
         end;
 
+      Inc(GBCallsEdges, BTick - TCe);
+      TCe:= BTick;
       // 2. Body-scan fallback (bare names), unchanged mechanism.
       var CallSet: TStringList:= TStringList.Create;
       try
@@ -5194,6 +5205,7 @@ begin
         CallSet.Free;
       end;
 
+      Inc(GBCallsScan, BTick - TCe);
       Result.CallsTotal:= FinalSet.Count;
       var ShownC: Integer:= DocDisplayCount(FinalSet.Count);
       SetLength(Result.Calls, ShownC);
@@ -5264,6 +5276,7 @@ begin
   //
   // Cost: two indexed CTE lookups, and ONLY for interface symbols -- the fact
   // gather for every class, record and routine is untouched.
+  var TCi: Int64:= BTick;
   if ASym.Kind = skInterface then
   begin
     var IfaceName: string:= LastSeg(ASym.QualifiedName);
@@ -5283,6 +5296,8 @@ begin
     for var K:= 0 to ShownEB - 1 do Result.ExtendedBy[K]:= ExtNames[K];
   end;
 
+  Inc(GBCallsIface, BTick - TCi);
+  TCi:= BTick;
   if ASym.Kind in [skClass, skInterface, skRecord] then
   begin
     var URefs: TArray<TReference>:= AStore.FindCallersByName(LastSeg(ASym.QualifiedName));
@@ -5325,6 +5340,7 @@ begin
     end;
   end;
 
+  Inc(GBCallsUsedIn, BTick - TCi);
   Inc(GBCalls, BTick - TB0);
   TB0:= BTick;
   // Raises: 'raise <Ident>' exception class names in the body, deduped.

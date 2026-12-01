@@ -53,6 +53,9 @@ type
     /// own-roots anchor when --project is not given, so a plan never reaches a unit outside the project (a library
     /// unit the compile closure pulled in). '' = the index is not in a _D-RAG home: no scoping, as before.</summary>
     OwnDir: string;
+    /// <summary>PERF3.1 (1.62): &gt; 0 = only the routines declared in this file id (lint &lt;file&gt;'s scope;
+    /// each routine is decided on its own, so the file's answers do not change); 0 = no file bound.</summary>
+    OnlyFileId: Int64;
   end;
 
   /// <summary>One parameter the planner decided.</summary>
@@ -119,6 +122,8 @@ type
     AlreadyNarrow: Integer;
     /// <summary>Member bindings, filled only with --show-bound.</summary>
     Bound: TArray<TNarrowBound>;
+    /// <summary>Routine rows the planner examined (DRAGLINT_PROFILE of parameter-type-too-wide).</summary>
+    Routines: Integer;
   end;
 
 /// <summary>Decides the class-typed parameters in scope.</summary>
@@ -1047,8 +1052,10 @@ begin
                  'f.path, s.is_virtual, s.vis_explicit, s.start_line, s.end_line, s.impl_start_line, s.impl_end_line ' +
                  'FROM symbols s JOIN files f ON f.id = s.file_id WHERE s.kind IN (' + CRoutineKinds + ') ' +
                  'AND EXISTS (SELECT 1 FROM symbols p WHERE p.parent_id = s.id AND p.kind = ''param'') ' +
-                 (if FOpts.All then '' else 'AND s.qualified_name = :q COLLATE NOCASE ') + 'ORDER BY f.path, s.start_line';
+                 (if FOpts.All then '' else 'AND s.qualified_name = :q COLLATE NOCASE ') +
+                 (if FOpts.OnlyFileId > 0 then 'AND s.file_id = :fid ' else '') + 'ORDER BY f.path, s.start_line';
     if not FOpts.All then Q.ParamByName('q').AsWideString:= FOpts.Routine;
+    if FOpts.OnlyFileId > 0 then Q.ParamByName('fid').AsLargeInt:= FOpts.OnlyFileId;
     Q.Open;
     while not Q.Eof do
     begin
@@ -1113,6 +1120,7 @@ begin
   Result.Refused      := FRefused.ToArray;
   Result.AlreadyNarrow:= FAlready;
   Result.Bound        := FBound.ToArray;
+  Result.Routines     := Length(Routines);
 end;
 
 function PlanNarrowParams(const pStore: ISymbolStore; const pLibraries: TArray<ISymbolStore>;

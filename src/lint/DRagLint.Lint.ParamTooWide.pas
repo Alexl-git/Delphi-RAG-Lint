@@ -29,6 +29,9 @@ const
 /// <returns>One 'parameter-type-too-wide' warning per parameter `narrow-param` can prove narrowable,
 /// anchored at the routine's declaration line; the message names the parameter, its type and the
 /// narrower type (and the unit that would join the uses clause).</returns>
+/// <param name="AOnlyFileId">0 (lint-all): every routine of the index. &gt; 0 (lint &lt;file&gt;): only the routines
+/// declared in that file -- the only findings that verb keeps; each routine is decided on its own, so the
+/// file's findings are the same either way (PERF3.1: 30-44 s -> the file's own share on ORM3).</param>
 /// <remarks>
 /// Not thread-safe. Reads the source files of the routines it examines (the planner masks
 /// comments and strings); writes nothing. Cost is the planner's: a full routine scan plus one
@@ -39,7 +42,7 @@ const
 /// <seealso cref="DRagLint.Refactor.NarrowParam.PlanNarrowParams"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function CollectParamTooWide(const AStore, ALibraryStore: ISymbolStore): TArray<TLintFinding>;
+function CollectParamTooWide(const AStore, ALibraryStore: ISymbolStore; AOnlyFileId: Int64 = 0): TArray<TLintFinding>;
 
 implementation
 
@@ -48,15 +51,18 @@ uses
   , DRagLint.Refactor.NarrowParam
   ;
 
-function CollectParamTooWide(const AStore, ALibraryStore: ISymbolStore): TArray<TLintFinding>;
+function CollectParamTooWide(const AStore, ALibraryStore: ISymbolStore; AOnlyFileId: Int64): TArray<TLintFinding>;
 begin
   Result:= nil;
   if AStore = nil then Exit;
   var Opts:= Default(TNarrowParamOptions);
   Opts.All:= True;
+  Opts.OnlyFileId:= AOnlyFileId;
   var Libs: TArray<ISymbolStore>:= nil;
   if ALibraryStore <> nil then Libs:= [ALibraryStore];
   var Plan:= PlanNarrowParams(AStore, Libs, Opts);
+  if GetEnvironmentVariable('DRAGLINT_PROFILE') <> '' then
+    Writeln(ErrOutput, Format('    %s: %d routine(s) planned', [PARAM_TOO_WIDE_RULE, Plan.Routines]));
   SetLength(Result, Length(Plan.Fixes));
   for var I:= 0 to High(Plan.Fixes) do
   begin

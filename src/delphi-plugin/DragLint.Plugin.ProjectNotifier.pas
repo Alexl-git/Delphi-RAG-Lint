@@ -264,7 +264,7 @@ begin
     { v0.46: kick the live-diagnostics runner when a .pas opens so findings
       (unused locals/H2164, syntax, lint) appear on VIEW -- not only after the
       first edit/save. The runner debounces + lints the active buffer. }
-    if SameText(ExtractFileExt(FileName), '.pas') then
+    if IsAnalysableFile(FileName) then  { PERF3.1: .pas AND not a library unit }
     try NotifyEditDirty; except end;
   end;
 

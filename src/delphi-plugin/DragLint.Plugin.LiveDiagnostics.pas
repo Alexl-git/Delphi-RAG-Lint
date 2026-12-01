@@ -55,6 +55,17 @@ procedure StopLiveDiagnostics;
 /// </remarks>
 procedure NotifyEditDirty;
 
+/// <summary>Tells whether the plugin may lint, or request diagnostics for, a file.</summary>
+/// <param name="APath">Full path of the file; '' answers False.</param>
+/// <returns>True for a .pas file that is not read-only library code; False for any
+/// other extension and for a library unit (DRagLint.Core.LintBudget.IsLibrarySourceFile:
+/// under the IDE root or $(BDS), or owned only by library-*.sqlite indexes per the
+/// cached resolve-dbs answer).</returns>
+/// <remarks>MAIN THREAD (asks IOTAServices); never runs the engine. Asked by every
+/// entry: tab switch, poll, the runner's fire point, ProjectNotifier's file-opened
+/// kick and TriggerDiagnosticsOnSave (PERF3.1).</remarks>
+function IsAnalysableFile(const APath: string): Boolean;
+
 /// <summary>Re-lints the active buffer on the next runner tick, even though
 /// its text has not changed.</summary>
 /// <remarks>
@@ -190,6 +201,24 @@ begin
   DLT('livediag', AMsg); { TEMP: route to the shared telemetry log }
 end;
 
+var
+  GLiveCandidates    : TDictionary<string, TArray<string>> = nil;
+  GLiveCandidatesLock: TObject = nil;
+
+{ The cached resolve-dbs answer for AFilePath, or nil when none is cached yet.
+  Never runs the engine, so the main thread may ask it. }
+function CachedLiveLintCandidates(const AFilePath: string): TArray<string>;
+begin
+  Result:= nil;
+  if (AFilePath = '') or (GLiveCandidatesLock = nil) then Exit;
+  TMonitor.Enter(GLiveCandidatesLock);
+  try
+    GLiveCandidates.TryGetValue(LowerCase(AFilePath), Result);
+  finally
+    TMonitor.Exit(GLiveCandidatesLock);
+  end;
+end; // function
+
 { IS THIS FILE OURS TO ANALYSE AT ALL?
 
   MEASURED 2026-09-11, and it cost the owner a hung IDE. A tier-3 finding
@@ -202,8 +231,16 @@ end;
 
   Embarcadero's own sources are never the user's code, are never what a
   diagnostic should be about, and are exactly the files big enough to turn a
-  background convenience into a hang. So they are refused at the one place every
-  path goes through, rather than guarded at each caller. }
+  background convenience into a hang. So they are refused here, and every entry
+  asks this function.
+
+  PERF3.1 (1.62): the claim above was not true -- the runner's fire point, the
+  LSP first-view / save request and ProjectNotifier's file-opened kick tested the
+  extension only, so opening DSDesign.pas still put 159 findings in the gutter.
+  All three now ask here. "Library" is DRagLint.Core.LintBudget.IsLibrarySourceFile:
+  under the IDE root or $(BDS), or every index that owns the file (the cached
+  resolve-dbs answer) a library-*.sqlite. Pinned by
+  tests\autotest\run_v162_perf3_libskip.ps1. }
 function IsAnalysableFile(const APath: string): Boolean;
 var
   Svc : IOTAServices;
@@ -212,21 +249,15 @@ begin
   Result:= False;
   if APath = '' then Exit;
   if not SameText(ExtractFileExt(APath), '.pas') then Exit;
+  Root:= '';
   try
-    if Supports(BorlandIDEServices, IOTAServices, Svc) and (Svc <> nil) then
-    begin
-      Root:= Svc.GetRootDirectory;
-      if Root <> '' then
-      begin
-        Root:= LowerCase(IncludeTrailingPathDelimiter(Root));
-        if Copy(LowerCase(APath), 1, Length(Root)) = Root then Exit(False);
-      end;
-    end;
+    if Supports(BorlandIDEServices, IOTAServices, Svc) and (Svc <> nil) then Root:= Svc.GetRootDirectory;
   except
     { A missing IOTAServices must not make every file unanalysable -- failing
       OPEN here is right, because the guard is a narrowing, not a permission. }
+    Root:= '';
   end;
-  Result:= True;
+  Result:= not IsLibrarySourceFile(APath, [Root, GetEnvironmentVariable('BDS')], CachedLiveLintCandidates(APath));
 end;
 { v0.46: cheap active-editor file name (no buffer read) -- used to auto-lint on
   tab/view switch. }
@@ -354,10 +385,6 @@ begin
     CloseHandle(ReadPipe);
   end; // try
 end; // function
-
-var
-  GLiveCandidates    : TDictionary<string, TArray<string>> = nil;
-  GLiveCandidatesLock: TObject = nil;
 
 { The DBs that contain AFilePath, per `drag-lint resolve-dbs --in --json`. That
   costs ~3 s (it opens every manifest DB), so a NON-EMPTY answer is cached for
@@ -1023,7 +1050,8 @@ begin
       analysis to a BACKGROUND thread so a slow lint can never block the editor.
       Results are marshalled back with TThread.Queue. }
     BufText:= ActiveBufferText(FilePath);
-    if (FilePath = '') or not SameText(ExtractFileExt(FilePath), '.pas') then
+    { PERF3.1: the same gate as tab switch and poll -- a library unit is never linted. }
+    if not IsAnalysableFile(FilePath) then
     begin
       FDirty:= False;
       Exit;
@@ -1082,9 +1110,23 @@ begin
           Ctx.ExePath   := Exe;
           Ctx.ActiveProjectDb:= ActiveDb;
           GLintRunFailed:= False;
-          Diags:= AggregateDiagnostics(Ctx); { runs the lint -- background }
-          RunFailed:= GLintRunFailed;
-          LiveLog(Format('runner: aggregated %d diag(s)', [Length(Diags)]));
+          { PERF3.1: a file outside the install root can still be library code
+            (a registry library path). Only the engine knows, so ask it here
+            (resolve-dbs, cached; the lint provider asks the same anyway). An
+            all-library answer publishes an EMPTY set -- clearing marks an older
+            run left -- and, now cached, makes IsAnalysableFile refuse the next
+            fire on the main thread. }
+          if IsLibrarySourceFile(FilePath, [], LiveLintCandidates(Exe, FilePath)) then
+          begin
+            LiveLog('runner: SKIP ' + FilePath + ' -- only library indexes own it');
+            SetLength(Diags, 0);
+          end
+          else
+          begin
+            Diags:= AggregateDiagnostics(Ctx); { runs the lint -- background }
+            RunFailed:= GLintRunFailed;
+            LiveLog(Format('runner: aggregated %d diag(s)', [Length(Diags)]));
+          end;
         except
           on E: Exception do
           begin

@@ -204,6 +204,9 @@ var
   TInstFloor  : Integer                          ; { v0.82 instability: noise floor on Ca+Ce (also guards div-by-zero) }
   CI          : TClassInfo                       ;
   NeedAllMembers: Boolean                        ; { T-04: load Methods/Fields for every class, not only AOnlyFileId's }
+  FanInSrcFiles : TDictionary<Int64, Boolean>    ; { PERF3.1: nil = every source class; else the files that can feed a read Ca }
+  FanInSrcTotal  : Integer                       ; { PERF3.1: classes ComputeAllFanIn visited / scanned (DRAGLINT_PROFILE) }
+  FanInSrcScanned: Integer                       ;
 
   { --rule narrows; ARuleKept drops what the caller's final filter would drop. }
   function WantRule(const AId: string): Boolean;
@@ -557,6 +560,11 @@ var
   begin
     for Src in Inv.Values do
     begin  // dl:ok duplicate-code@54dc -- REVIEWED 2026-11-21 SLZ-S05: 229 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+      Inc(FanInSrcTotal);
+      { PERF3.1: `lint <file>` -- only a class in a file that names one of the
+        file's classes can add to a Ca this run reads (see FanInSourceFiles). }
+      if (FanInSrcFiles <> nil) and not FanInSrcFiles.ContainsKey(Src.FileId) then Continue;
+      Inc(FanInSrcScanned);
       Coupled:= TDictionary<string, Boolean>.Create;
       Exclude:= TDictionary<string, Boolean>.Create;
       try
@@ -596,6 +604,32 @@ var
         Exclude.Free;
         Coupled.Free;
       end;
+    end;
+  end;
+
+  { PERF3.1 (1.62): the files whose classes can add to the Ca of AOnlyFileId's
+    classes -- the only Ca values `lint <file>` reads. ComputeAllFanIn adds +1 to
+    a target only through a type_use ref whose LowerCase(NameText) is a ByName
+    key of that target, i.e. the target's own lower-case name; so a file without
+    such a ref contributes nothing and need not be scanned. One store query
+    (FindRefsNamingInFiles over every file) replaces GetReferencesFromFile +
+    ResolveTypeCategory for every class of the project: measured 11-12 s of a
+    single-file lint on ORM3 CLIENT, for a unit with no class at all. Leaves
+    FanInSrcFiles nil (scan everything) for lint-all. }
+  procedure FanInSourceFiles;
+  begin
+    if AOnlyFileId <= 0 then Exit;
+    FanInSrcFiles:= TDictionary<Int64, Boolean>.Create;
+    var Names: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
+    try
+      for var T in Inv.Values do
+        if T.FileId = AOnlyFileId then Names.AddOrSetValue(LowerCase(T.Name), True);
+      if Names.Count = 0 then Exit;
+      for var R in AStore.FindRefsNamingInFiles(AStore.GetAllFileIds, Names.Keys.ToArray) do
+        if SameText(R.Kind, 'type_use') and Names.ContainsKey(LowerCase(R.NameText)) then
+          FanInSrcFiles.AddOrSetValue(R.FileId, True);
+    finally
+      Names.Free;
     end;
   end;
 
@@ -1135,6 +1169,7 @@ begin
   MemberToClass  := TDictionary<string, Int64>.Create;
   AmbiguousMember:= TDictionary<string, Boolean>.Create;
   Findings    := TList<TLintFinding>.Create;
+  FanInSrcFiles:= nil;
   try
     TNOC:= ACfg.ThresholdFor('too-many-children', 10);  // dl:ok magic-literal@a245 -- REVIEWED 2026-11-21 SLZ-S05: literal 10; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
     TDIT:= ACfg.ThresholdFor('deep-inheritance', 6);  // dl:ok magic-literal@098b -- REVIEWED 2026-11-21 SLZ-S05: literal 6; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
@@ -1161,7 +1196,13 @@ begin
       final filter would have dropped everything it led to. }
     var FanInWanted: Boolean:= WantRule('fan-in') or WantRule('instability');
     var TFI: Int64:= TStopwatch.GetTimeStamp;
-    if FanInWanted then ComputeAllFanIn;
+    FanInSrcTotal  := 0;
+    FanInSrcScanned:= 0;
+    if FanInWanted then
+    begin
+      FanInSourceFiles;
+      ComputeAllFanIn;
+    end;
     Inc(GBFanInAll, TStopwatch.GetTimeStamp - TFI);
     if WantRule('feature-envy') then BuildMemberMap;
 
@@ -1298,6 +1339,8 @@ begin
       Writeln(ErrOutput, Format('    %-26s %s', ['ComputeAllFanIn',
         if FanInWanted then Format('%8.2f s', [GBFanInAll / TStopwatch.Frequency])  // dl:ok locale-sensitive-conversion@b29a -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
         else 'skipped (fan-in, instability not kept)']));
+      if FanInWanted then
+        Writeln(ErrOutput, Format('    %-26s %d of %d class(es) scanned', ['fan-in sources', FanInSrcScanned, FanInSrcTotal]));
       Writeln(ErrOutput, Format('    %-26s %8d class(es)', ['per-class loop', Length(Ordered)]));
       Writeln(ErrOutput, '    (ResolveTypeCategory is called from INSIDE ComputeCBO/ComputeAllFanIn,');
       Writeln(ErrOutput, '     so its time is also counted in theirs -- the rows are not disjoint.)');
@@ -1313,6 +1356,7 @@ begin
     NocCount.Free;
     RefsCache.Free;
     RtcMemo.Free;
+    FanInSrcFiles.Free;
     FanIn.Free;
     MemberToClass.Free;
     AmbiguousMember.Free;
