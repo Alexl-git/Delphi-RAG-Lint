@@ -86,6 +86,7 @@ uses
   , DragLint.Plugin.Settings      { MigrateGhostTextDefault -- see Register }
   , DragLint.Plugin.DbResolver    { PublishLibraryDefaults -- see Register }
   , DragLint.Plugin.ConvertSelectionEditor { C12 N7 -- see Register }
+  , DragLint.Plugin.Telemetry     { v1.62 SHUTDOWN-AV: Destroyed BEGIN / END lines }
   ;
 
 {$R 'DragLintSplash.res'}
@@ -113,6 +114,9 @@ begin
     may have an engine child running RIGHT NOW. ShutdownFanOut kills that child
     and waits for it -- a dcc grandchild outliving the BPL that spawned it is a
     process nobody is left to reap. }
+  { v1.62 SHUTDOWN-AV: bracketed like the finalizations, so a shutdown that
+    dies inside Destroyed names it in drag-lint-telemetry.log. }
+  DLT('teardown', 'Wizard.Destroyed BEGIN');
   try ShutdownFanOut; except end;
   try UnregisterAllSaveNotifiers; except end;
   try UnregisterDragLintEditViewNotifier; except end;
@@ -123,6 +127,7 @@ begin
   try UnregisterDragLintOptions; except end;
   try UnregisterDragLintAbout; except end;
   try UnregisterProjectMenu; except end;
+  DLT('teardown', 'Wizard.Destroyed END');
 end; // procedure
 
 procedure TDragLintWizard.Modified;

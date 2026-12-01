@@ -689,4 +689,13 @@ begin
   FreeAndNil(GChildLock);
 end;
 
+initialization
+
+finalization
+  { v1.62 SHUTDOWN-AV: Wizard.Destroyed calls ShutdownFanOut first. A package
+    unloaded without it (uninstall, a failed load) left the tier-3 timer, the
+    ticker and the engine child alive with their code about to be unmapped.
+    Idempotent: a second call returns at once. }
+  try ShutdownFanOut; except on E: Exception do Log('finalization: ' + E.Message); end;
+
 end.

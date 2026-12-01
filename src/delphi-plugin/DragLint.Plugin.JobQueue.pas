@@ -524,6 +524,7 @@ uses
   System.Math
   , System.StrUtils
   , Winapi.Windows
+  , DRagLint.Core.ThreadJoin { v1.62 SHUTDOWN-AV: JoinOrPin }
   , DragLint.Plugin.ProcRun  // dl:unit DragLint.Plugin.ProcRun accepted -- PROCRUN_TIMED_OUT_EXIT_CODE is the runner's own result code; the job reads it to report a timeout
   { The gate's only new dependency. Core.EngineHold reads a sentinel file
     and touches no process and no ToolsAPI, so the unit still compiles
@@ -660,12 +661,10 @@ begin
     { 2026-10-29: BOUNDED. An unbounded WaitFor here is one of the waits that
       can keep bds.exe alive for minutes after its window closed. A worker that
       has not stood down inside the budget is abandoned together with what it
-      touches (deliberate leak) -- a leak at exit, not a hung IDE. }
-    if WaitForSingleObject(FWorker.Handle, JOB_QUEUE_JOIN_MS) <> WAIT_OBJECT_0 then
-    begin
-      OutputDebugString(PChar(Format('drag-lint job queue: worker did not stop within %d ms -- abandoned', [JOB_QUEUE_JOIN_MS]))); // dl:ok outputdebugstring@8872 -- runs during unit finalization at IDE exit, when the plugin log may already be torn down
-      Exit;
-    end;
+      touches (deliberate leak) -- a leak at exit, not a hung IDE. v1.62
+      SHUTDOWN-AV: JoinOrPin pins the BPL on that timeout (the worker's code
+      must outlive the package unload) and traces the abandon to the plugin log. }
+    if not JoinOrPin(FWorker, JOB_QUEUE_JOIN_MS, 'job queue worker') then Exit;
     FWorker.Free;
   end;
   FPending.Free;

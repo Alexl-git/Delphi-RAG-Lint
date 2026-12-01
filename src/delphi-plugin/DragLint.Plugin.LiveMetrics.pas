@@ -67,11 +67,16 @@ implementation
 
 uses
   Winapi.Windows, System.SysUtils, System.Classes, System.JSON, System.IOUtils, System.Generics.Collections,
-  DragLint.Plugin.ProcRun, DragLint.Plugin.Telemetry;
+  DragLint.Plugin.ProcRun, DragLint.Plugin.Telemetry,
+  DRagLint.Core.ThreadJoin; { v1.62 SHUTDOWN-AV: JoinOrPin }
 
 const
   /// <summary>Longest wait for one file's metrics answer.</summary>
   LIVE_METRICS_TIMEOUT_MS = 30000;
+  /// <summary>v1.62 SHUTDOWN-AV: the whole unload waits at most this long for
+  /// every pending fetch together (it waited 30 s PER fetch, then
+  /// TThread.Destroy waited again without a bound).</summary>
+  LIVE_METRICS_STOP_MS = 2000;
 
 type
   TCachedRows = record
@@ -237,8 +242,20 @@ initialization
 
 finalization
   if GFetches <> nil then
-    for var LFetch: TLiveMetricsFetch in GFetches do WaitForSingleObject(LFetch.Handle, LIVE_METRICS_TIMEOUT_MS); { not WaitFor: on the main thread it pumps queued answers (CheckSynchronize) }
-  FreeAndNil(GFetches); { frees each fetch: a queued answer that has not run is removed with it }
+  begin
+    { JoinOrPin, not WaitFor: WaitFor on the main thread pumps queued answers
+      (CheckSynchronize). One shared deadline; a fetch still running at it is
+      EXTRACTED (abandoned with the BPL pinned), never freed: TThread.Destroy
+      would wait on it again with no bound. }
+    var LDeadline: UInt64:= GetTickCount64 + LIVE_METRICS_STOP_MS;
+    for var LIndex:= GFetches.Count - 1 downto 0 do
+    begin
+      var LNow: UInt64:= GetTickCount64;
+      var LLeft: Cardinal:= if LNow >= LDeadline then 0 else Cardinal(LDeadline - LNow);
+      if not JoinOrPin(GFetches[LIndex], LLeft, 'live metrics fetch') then GFetches.Extract(GFetches[LIndex]);
+    end;
+  end;
+  FreeAndNil(GFetches); { frees each finished fetch: a queued answer that has not run is removed with it }
   FreeAndNil(GInFlight);
   FreeAndNil(GCache);
 

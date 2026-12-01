@@ -727,6 +727,7 @@ implementation
 uses
   DragLint.Plugin.LogPaths
   , DRagLint.Core.ControlChannel { 1.40 heartbeat: RequestEngineBeat, BeatDisplayText }
+  , DRagLint.Core.ThreadJoin { v1.62 SHUTDOWN-AV: JoinOrPin }
   ;
 
 { ---- Debug log ---- }
@@ -1073,7 +1074,7 @@ begin
     FTickerStop.SetEvent;
     { The ticker never blocks on the engine (it waits on FTickerStop only), but
       its join is bounded all the same: no infinite WaitFor in a stop. }
-    if WaitForSingleObject(FTicker.Handle, ABudgetMs div 2) = WAIT_OBJECT_0 then
+    if JoinOrPin(FTicker, ABudgetMs div 2, 'lsp ticker') then
     begin
       FreeAndNil(FTicker);
       FreeAndNil(FTickerStop);
@@ -1452,7 +1453,7 @@ begin
   if FReaderThread <> nil then
   begin
     FReaderThread.Terminate;
-    if WaitForSingleObject(FReaderThread.Handle, Left) = WAIT_OBJECT_0 then
+    if JoinOrPin(FReaderThread, Left, 'lsp reader') then { v1.62: pins the BPL on timeout }
     begin
       FReaderThread.Free;
       Step('reader joined');

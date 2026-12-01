@@ -283,6 +283,7 @@ implementation
 
 uses
   System.Math, System.Generics.Collections, System.Classes,
+  DRagLint.Core.ThreadJoin, { v1.62 SHUTDOWN-AV: JoinOrPin }
   DRagLint.Core.ControlChannel; // dl:unit DRagLint.Core.ControlChannel accepted -- lane X-BT: a graceful cancel sends the channel's own `shutdown` (ControlRequest, ControlPipeNameFor, CONTROL_MSG_SHUTDOWN); the wire stays defined in one unit
 
 const
@@ -872,7 +873,7 @@ begin
     { the child is gone (exited or killed), so its pipe is: the request has returned or fails now }
     if StandDown <> nil then
     begin
-      if WaitForSingleObject(StandDown.Handle, PROCRUN_STANDDOWN_JOIN_MS) = WAIT_OBJECT_0 then
+      if JoinOrPin(StandDown, PROCRUN_STANDDOWN_JOIN_MS, 'procrun stand-down') then
         StandDown.Free
       else
         StandDown.FreeOnTerminate:= True; { detach: a leaked thread beats a hung IDE }

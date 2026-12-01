@@ -279,6 +279,10 @@ type
 
 implementation
 
+uses
+  DRagLint.Core.ThreadJoin { v1.62 SHUTDOWN-AV: JoinOrPin }
+  ;
+
 const
   { Upper bound on Destroy's join, and the slice between CancelSynchronousIo
     retries inside it. }
@@ -364,8 +368,10 @@ begin
   begin
     { The writer still references FLock / FFrames / FWake. Freeing them under
       it would turn a stuck pipe into an access violation inside the IDE, so the
-      whole object is abandoned instead. Bounded: one per engine restart. }
-    Exit;
+      whole object is abandoned instead. Bounded: one per engine restart.
+      v1.62 SHUTDOWN-AV: the writer's code is in this BPL -- the zero-budget
+      JoinOrPin pins it (and traces the abandon) so an unload cannot unmap it. }
+    if not JoinOrPin(FThread, 0, 'lsp writer') then Exit;
   end;
   FThread.Free;
   FWake.Free;

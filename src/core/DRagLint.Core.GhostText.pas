@@ -225,7 +225,8 @@ var
 implementation
 
 uses
-    System.JSON   { System.SyncObjs moved to the INTERFACE uses -- the critical
+    DRagLint.Core.ThreadJoin
+  , System.JSON   { System.SyncObjs moved to the INTERFACE uses -- the critical
                     section guarding the in-flight client is a field. }
   ;
 
@@ -243,6 +244,10 @@ const
     that a request in flight finishes, short enough that no human calls it a
     hang. }
   STOP_JOIN_TIMEOUT_MS = 3000;
+
+  { One accept poll: the longest Stop waits for an idle accept thread. }
+  ACCEPT_POLL_MS = 200;
+  USEC_PER_MSEC  = 1000;
 
 type
   TAcceptThread = class(TThread)
@@ -389,6 +394,14 @@ begin
 
   FListen:= socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
   if FListen = INVALID_SOCKET then Exit;
+  { NOT INHERITABLE (v1.62 SHUTDOWN-AV). socket() returns an inheritable
+    handle, and every plugin child (engine, fan-out, LSP) is spawned with
+    bInheritHandles = True for its stdout pipe. A child alive at Stop then held
+    a second handle to this listener: closesocket closed only ours, accept()
+    stayed blocked, the join timed out, the thread was abandoned and the IDE
+    died in rtl370 after the BPL unloaded (field log 08:17). It also kept the
+    port bound after the IDE let go of it. }
+  SetHandleInformation(THandle(FListen), HANDLE_FLAG_INHERIT, 0);
 
   { Deliberately NOT SO_REUSEADDR for the address: on Windows that would let a
     second instance steal a port already in use, and two servers answering the
@@ -465,33 +478,34 @@ begin
     { BOUNDED JOIN (2026-08-26). This used to be an unbounded FThread.WaitFor,
       and bds.exe twice failed to exit with teardown parked exactly here.
 
-      The trade is deliberate and worth stating. Abandoning a live thread whose
-      code lives in a BPL that is about to unload is a real hazard -- but on IDE
-      SHUTDOWN the process dies moments later, whereas an unbounded wait hangs
-      the IDE forever and the user must kill it. A bounded wait converts an
-      indefinite hang into a bounded one, and says so loudly either way.
+      Abandoning a live thread whose code lives in a BPL that is about to
+      unload WAS the hazard: bds.exe unloads every package before it exits, the
+      thread woke in the unmapped image and rtl370 raised the shutdown AV
+      (v1.62 SHUTDOWN-AV). JoinOrPin now pins the BPL on timeout, so the bound
+      stays and the abandon is safe; it says so loudly either way.
 
       If this line ever reports a timeout, the accept thread is stuck in
       ServeOne, and the trace above says which stage. Do not raise the timeout
       to make it quiet. }
-    if FThread.Handle <> 0 then
+    if JoinOrPin(FThread, STOP_JOIN_TIMEOUT_MS, 'ghosttext accept') then
     begin
-      if WaitForSingleObject(FThread.Handle, STOP_JOIN_TIMEOUT_MS) = WAIT_OBJECT_0 then
-      begin
-        GT('Stop: accept thread joined cleanly');
-        FreeAndNil(FThread);
-      end
-      else
-      begin
-        { Deliberately NOT freed: TThread.Destroy waits on the thread, which is
-          the very wait that just timed out. Leaking the object is the lesser
-          harm and the process is exiting. }
-        GT(Format('Stop: TIMEOUT -- accept thread did not exit within %d ms; ' +
-                  'abandoning it rather than hanging the IDE', [STOP_JOIN_TIMEOUT_MS]));
-        FThread:= nil;
-      end;
+      GT('Stop: accept thread joined cleanly');
+      FreeAndNil(FThread);
     end
-    else FreeAndNil(FThread);
+    else
+    begin
+      { Deliberately NOT freed: TThread.Destroy waits on the thread, which is
+        the very wait that just timed out. v1.62: JoinOrPin pinned the BPL, so
+        the thread can never run in an unmapped image -- the rtl370 AV the old
+        "the process is exiting" reasoning missed (bds unloads packages first). }
+      GT(Format('Stop: TIMEOUT -- accept thread did not exit within %d ms; ' +
+                'abandoned, module pinned', [STOP_JOIN_TIMEOUT_MS]));
+      FThread:= nil;
+      { No WSACleanup under a live thread: it is what woke the abandoned accept
+        in the field, racing the unload. }
+      GT('Stop: DONE (thread abandoned)');
+      Exit;
+    end;
   end;
   WSACleanup;
   GT('Stop: DONE');
@@ -509,16 +523,50 @@ end;
 procedure TGhostTextServer.AcceptLoop;
 var
   Client: TSocket;
+  Listen: TSocket;
+  Ready : TFdSet;
+  Wait  : TTimeVal;
+  Polled: Integer;
 begin
   while TInterlocked.CompareExchange(FStopping, 0, 0) = 0 do
   begin
-    Client:= accept(FListen, nil, nil);
+    Listen:= FListen;
+    if Listen = INVALID_SOCKET then Break;
+    { POLL, THEN ACCEPT (v1.62 SHUTDOWN-AV). A bare accept() woke only when
+      closesocket cancelled it, and that is not guaranteed (an inherited copy
+      of the handle kept it blocked). Polling bounds every pass by
+      ACCEPT_POLL_MS, so Stop's flag alone ends the loop. }
+    FD_ZERO(Ready);
+    _FD_SET(Listen, Ready);
+    Wait.tv_sec := 0;
+    Wait.tv_usec:= ACCEPT_POLL_MS * USEC_PER_MSEC;
+    Polled:= select(0, @Ready, nil, nil, @Wait);
+    if Polled = SOCKET_ERROR then Break;   { closed by Stop, or a real error }
+    if Polled = 0 then Continue;           { nothing pending: re-check the flag }
+    Client:= accept(Listen, nil, nil);
     if Client = INVALID_SOCKET then Break;   { closed by Stop, or a real error }
+    SetHandleInformation(THandle(Client), HANDLE_FLAG_INHERIT, 0);
     { PUBLISH the connection being served, so Stop can reach in and close it.
       Without this the only way out of a blocked recv/send is its own timeout,
       and Stop's join gave up first. }
     FClientCS.Enter;
     try FClient:= Client; finally FClientCS.Leave; end;
+    { Stop may have run between accept and the publish: it found no client to
+      close, so a ServeOne started now would sit out its 5 s recv timeout. }
+    if TInterlocked.CompareExchange(FStopping, 0, 0) <> 0 then
+    begin
+      FClientCS.Enter;
+      try
+        if FClient <> INVALID_SOCKET then
+        begin
+          closesocket(FClient);
+          FClient:= INVALID_SOCKET;
+        end;
+      finally
+        FClientCS.Leave;
+      end;
+      Break;
+    end;
     try
       ServeOne(Client);
     except
