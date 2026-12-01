@@ -3,9 +3,8 @@ program RegenSchemaTests;
 {$APPTYPE CONSOLE}
 
 { drag-lint 1.63 lane RG-MODEL -- console tests for contract C3, repository schema 8 (PLAN-163 G1 + N1 + addendum E2a;
-  REGEN spec 2.1 read with the 7 -> 8 erratum of PLAN-163 0.3). Commit 1 pins the TABLE SET of schema 8: the columns
-  appended to existing tables, the four new tables and their keys; a file can be created at schema 8. The current
-  schema stays 7 until RG-MODEL.1 flips it (migration 7 -> 8, #DLREPO 8, capture).
+  REGEN spec 2.1 read with the 7 -> 8 erratum of PLAN-163 0.3). Commit 1 pinned the TABLE SET of schema 8 (columns
+  appended to existing tables, four new tables, their keys); RG-MODEL.1 makes 8 current: migration 7 -> 8, #DLREPO 8.
   Names are spelled out as strings on purpose: the file compiles against a schema-7 build too and FAILS there (RED).
 
   Output: one PASS / FAIL line per check, then "SUMMARY pass=N fail=M". Exit code 0 only when fail=0. }
@@ -37,7 +36,9 @@ uses
   FireDAC.Comp.DataSet,
   FireDAC.Comp.Client,
   DRagLint.FieldRepo.Schema in '..\..\src\sql\DRagLint.FieldRepo.Schema.pas',
-  DRagLint.FieldRepo.Kinds in '..\..\src\sql\DRagLint.FieldRepo.Kinds.pas';
+  DRagLint.FieldRepo.Kinds in '..\..\src\sql\DRagLint.FieldRepo.Kinds.pas',
+  DRagLint.FieldRepo.TextBackup in '..\..\src\sql\DRagLint.FieldRepo.TextBackup.pas',
+  DRagLint.FieldRepo.Migrate in '..\..\src\sql\DRagLint.FieldRepo.Migrate.pas';
 
 const
   V7 = 7;
@@ -184,8 +185,7 @@ begin
     (not TableNames(V7).Contains('DL_TABLES_INFO')) and (not ColumnNames(V7, 'DL_FIELDS_INFO').Contains('FIB_VERSION')) and
     (not ColumnNames(V7, 'DL_ENUMVALUES').Contains('ORDINAL')) and (ColumnNames(V7, 'DL_ENUMVALUES') <> ''));
   Check('S15 RepoTablesFor(9) raises (the range ends at 8)', RaisedClass(procedure begin RepoTablesFor(V8 + 1); end) = 'ERepoError');
-  Check('S16 stub stage: the current schema is still 7 (RG-MODEL.1 flips it with the 7 -> 8 migration)',
-    REPO_SCHEMA_VERSION = V7, IntToStr(REPO_SCHEMA_VERSION));
+  Check('S16 RG-MODEL.1: schema 8 is the current schema', REPO_SCHEMA_VERSION = V8, IntToStr(REPO_SCHEMA_VERSION));
 end;
 
 function RawConnection(const pPath: string): TFDConnection;
@@ -227,8 +227,140 @@ begin
   finally
     vConn.Free;
   end;
-  Check('C7 stub stage: OpenRepository refuses a schema-8 file while the current schema is 7',
-    RaisedClass(procedure begin OpenRepository(vPath, True).Free; end) = 'ERepoSchemaError');
+  Check('C7 OpenRepository opens and validates a schema-8 file',
+    RaisedClass(procedure begin OpenRepository(vPath, True).Free; end) = '');
+end;
+
+function Cell(pConn: TFDConnection; const pSql: string): string;
+var
+  vValue: Variant;
+begin
+  vValue := pConn.ExecSQLScalar(pSql);
+  Result := if VarIsNull(vValue) then '<NULL>' else string(vValue);
+end;
+
+procedure TestMigrate;
+var
+  vPath, vBefore: string;
+  vConn: TFDConnection;
+  vRes: TFrMigrateResult;
+begin
+  vPath := TPath.Combine(GDir, 'm7.dlrepo');
+  CreateRepository(vPath, V7);
+  vConn := OpenRepository(vPath, False);
+  try
+    vConn.ExecSQL('INSERT INTO "DL_ENUMVALUES" ("ENUMTYPE", "EORDER", "NAME", "ESTRING") VALUES (''TVERD'', 0, ''vdA'', ''A'')');
+    vConn.ExecSQL('INSERT INTO "DL_GENERATORS" ("GENERATOR_NAME") VALUES (''GEN_ORDERS'')');
+  finally
+    vConn.Free;
+  end;
+  vBefore := TFile.ReadAllText(vPath, TEncoding.ANSI);
+  vRes := MigrateRepository(vPath, False);
+  Check('M1 v7 -> v8 dry run plan: seven ADD lists, four CREATEs, user_version 8', vRes.Plan =
+    'v7 -> v8: add DL_FIELDS_INFO.' + Copy(FIELDS_ADD, 2, MaxInt).Replace(',', ', ') +
+    ', add DL_DATASETS_INFO.FIB_VERSION, add DL_ENUMVALUES.ORDINAL, LEGACY_CODE, CAPTION, IS_FILLER, add DL_ERROR_MESSAGES.FIB_VERSION, ' +
+    'add DL_DOMAINS.COLLATION, DB_DESCRIPTION, add DL_CONSTRAINTS.CHECK_SOURCE, INDEX_NAME, INDEX_DESCENDING, ' +
+    'add DL_GENERATORS.INITIAL_VALUE, INCREMENT_BY, DB_DESCRIPTION, create DL_TABLES_INFO, DL_INDICES, DL_INDEX_SEGMENTS, ' +
+    'DL_ENUM_TYPES, ALIGNMENT -2 to NULL in 0 rows, user_version 8', vRes.Plan);
+  Check('M2 the dry run changes no byte', TFile.ReadAllText(vPath, TEncoding.ANSI) = vBefore);
+  vRes := MigrateRepository(vPath, True);
+  Check('M3 v7 -> v8 apply', vRes.Applied);
+  vConn := nil;
+  try
+    Check('M4 the migrated file opens and validates', RaisedClass(procedure begin vConn := OpenRepository(vPath, False); end) = '');
+    if vConn <> nil then
+    begin
+      Check('M5 user_version 8, DL_META 8, the rows kept with NULL in the new cells',
+        (RepoSchemaVersion(vConn) = V8) and (GetRepoMeta(vConn, 'schema_version') = '8') and
+        (Cell(vConn, 'SELECT COUNT(*) FROM "DL_ENUMVALUES" WHERE "NAME" = ''vdA'' AND "ORDINAL" IS NULL AND ' +
+          '"LEGACY_CODE" IS NULL AND "CAPTION" IS NULL AND "IS_FILLER" IS NULL') = '1') and
+        (Cell(vConn, 'SELECT COUNT(*) FROM "DL_GENERATORS" WHERE "INITIAL_VALUE" IS NULL AND "INCREMENT_BY" IS NULL') = '1'));
+      Check('M6 the four new tables are there and empty', Cell(vConn, 'SELECT (SELECT COUNT(*) FROM "DL_TABLES_INFO") + ' +
+        '(SELECT COUNT(*) FROM "DL_INDICES") + (SELECT COUNT(*) FROM "DL_INDEX_SEGMENTS") + (SELECT COUNT(*) FROM "DL_ENUM_TYPES")') = '0');
+    end;
+  finally
+    vConn.Free;
+  end;
+  Check('M7 a second migrate is already current', MigrateRepository(vPath, True).AlreadyCurrent);
+end;
+
+procedure TestBackup;
+var
+  vPath, vRestored, vOldPath: string;
+  vConn, vBack: TFDConnection;
+  vText, vAgain, vOld: TStringList;
+begin
+  vPath := TPath.Combine(GDir, 'b8.dlrepo');
+  CreateRepository(vPath, V8);
+  vText := TStringList.Create;
+  vAgain := TStringList.Create;
+  vOld := TStringList.Create;
+  try
+    vConn := OpenRepository(vPath, False);
+    try
+      vConn.ExecSQL('INSERT INTO "DL_TABLES_INFO" ("TABLE_NAME", "RELATION_KIND", "DB_DESCRIPTION") VALUES ' +
+        '(''ORDERS'', ''persistent'', ''Customer orders'')');
+      vConn.ExecSQL('INSERT INTO "DL_INDEX_SEGMENTS" VALUES (''IX_ORDERS_DATE'', 0, ''ORDER_DATE'')');
+      vConn.ExecSQL('INSERT INTO "DL_ENUM_TYPES" ("ENUMTYPE", "BYTE_ENCODING", "LEGACY_HELPER") VALUES (''TINSPLEVEL'', ' +
+        '''twos-complement'', 1)');
+      vConn.ExecSQL('INSERT INTO "DL_ENUMVALUES" ("ENUMTYPE", "EORDER", "NAME", "ESTRING", "ORDINAL", "LEGACY_CODE", "CAPTION") ' +
+        'VALUES (''TVERD'', 0, ''vdA'', ''A'', 65, ''A'', ''Accepted'')');
+      BackupRepositoryToStrings(vConn, vText);
+    finally
+      vConn.Free;
+    end;
+    Check('B1 the backup is #DLREPO 8 and carries the schema-8 rows', (vText.Count > 0) and (vText[0] = '#DLREPO 8') and
+      vText.Text.Contains('#end DL_TABLES_INFO 1' + #13#10) and vText.Text.Contains('#end DL_INDEX_SEGMENTS 1' + #13#10) and
+      vText.Text.Contains('#end DL_ENUM_TYPES 1' + #13#10) and vText.Text.Contains('LEGACY_CODE=A' + #13#10),
+      Copy(vText.Text, 1, 40));
+    vRestored := TPath.Combine(GDir, 'r8.dlrepo');
+    CreateRepository(vRestored, V8);
+    vBack := OpenRepository(vRestored, False);
+    try
+      RestoreRepositoryFromStrings(vBack, vText, False);
+      BackupRepositoryToStrings(vBack, vAgain);
+      Check('B2 restore + backup gives the same text', vAgain.Text = vText.Text);
+    finally
+      vBack.Free;
+    end;
+    vOldPath := TPath.Combine(GDir, 'o7.dlrepo');
+    CreateRepository(vOldPath, V7);
+    vConn := OpenRepository(vOldPath, False);
+    try
+      vConn.ExecSQL('INSERT INTO "DL_GENERATORS" ("GENERATOR_NAME") VALUES (''GEN_ORDERS'')');
+      BackupRepositoryToStrings(vConn, vOld);
+    finally
+      vConn.Free;
+    end;
+    vRestored := TPath.Combine(GDir, 'r7.dlrepo');
+    CreateRepository(vRestored, V8);
+    vBack := OpenRepository(vRestored, False);
+    try
+      RestoreRepositoryFromStrings(vBack, vOld, False);
+      vAgain.Clear;
+      BackupRepositoryToStrings(vBack, vAgain);
+      Check('B3 a #DLREPO 7 backup restores into schema 8: the same rows under #DLREPO 8, four empty trailers added',
+        (vOld[0] = '#DLREPO 7') and (vAgain.Text = vOld.Text.Replace('#DLREPO 7', '#DLREPO 8').Replace('META_VALUE=7',
+        'META_VALUE=8') + '#end DL_TABLES_INFO 0' + #13#10 + '#end DL_INDICES 0' + #13#10 + '#end DL_INDEX_SEGMENTS 0' + #13#10 +
+        '#end DL_ENUM_TYPES 0' + #13#10), Copy(vAgain.Text, 1, 60));
+    finally
+      vBack.Free;
+    end;
+  finally
+    vOld.Free;
+    vAgain.Free;
+    vText.Free;
+  end;
+end;
+
+procedure Run(const pName: string; pProc: TProc);
+begin
+  try
+    pProc;
+  except
+    on E: Exception do
+      Check(pName + ' raised', False, E.ClassName + ': ' + E.Message);
+  end;
 end;
 
 begin
@@ -236,8 +368,10 @@ begin
     GDir := TPath.Combine(TPath.GetTempPath, 'dl-v163-rgmodel-' + IntToStr(GetCurrentProcessId));
     TDirectory.CreateDirectory(GDir);
     try
-      TestShape;
-      TestCreate;
+      Run('shape', TestShape);
+      Run('create', TestCreate);
+      Run('migrate', TestMigrate);
+      Run('backup', TestBackup);
     finally
       TDirectory.Delete(GDir, True);
     end;

@@ -90,7 +90,7 @@ Check 'F2 calc: FIELD_PROPS without DisplayLabel and OnGetText' ($calc.Contains(
   # a schema-6 repository: the backup of an empty one, version lines set to 6, restored into a new file
   $e7 = Join-Path $work 'e7.dlrepo'
   $null = Run @('repo', 'init', '--repo', $e7)
-  $t6 = (Backup $e7) -replace '(?m)^#DLREPO 7', '#DLREPO 6' -replace '(?m)^META_VALUE=7', 'META_VALUE=6' -replace '(?m)^#end DL_GRID_CONTAINERS 0\r?\n', ''
+  $t6 = (Backup $e7) -replace '(?m)^#DLREPO 8', '#DLREPO 6' -replace '(?m)^META_VALUE=8', 'META_VALUE=6' -replace '(?m)^#end DL_(GRID_CONTAINERS|TABLES_INFO|INDICES|INDEX_SEGMENTS|ENUM_TYPES) 0\r?\n', ''
   $b6 = Join-Path $work 'v6.txt'
   [IO.File]::WriteAllText($b6, $t6)
   $v6 = Join-Path $work 'v6.dlrepo'

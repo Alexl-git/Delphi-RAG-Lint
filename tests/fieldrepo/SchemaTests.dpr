@@ -146,8 +146,9 @@ begin
   Check('2f PkColumns of FIELDS_INFO in order',
     (Length(vTab.PkColumns) = 2) and (vTab.PkColumns[0].Name = 'TABLE_NAME') and (vTab.PkColumns[1].Name = 'FIELD_NAME'));
   FindRepoTable('DL_DATASETS_INFO', vTab);
-  Check('2g DATASETS_INFO has no FIB$VERSION and ends at CONDITIONS',
-    not vTab.FindColumn('FIB$VERSION', vCol) and (vTab.Columns[High(vTab.Columns)].Name = 'CONDITIONS'));
+  Check('2g DATASETS_INFO has no FIB$VERSION; 1.63 (N1) appends FIB_VERSION after CONDITIONS',
+    not vTab.FindColumn('FIB$VERSION', vCol) and (vTab.Columns[High(vTab.Columns)].Name = 'FIB_VERSION') and
+    (vTab.Columns[High(vTab.Columns) - 1].Name = 'CONDITIONS'));
   Check('2h UPDATE_ONLY_MODIFIED_FIELDS default 1',
     vTab.FindColumn('UPDATE_ONLY_MODIFIED_FIELDS', vCol) and (vCol.DefaultSql = '1'));
   FindRepoTable('DL_ERROR_MESSAGES', vTab);

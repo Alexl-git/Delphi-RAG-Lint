@@ -47,6 +47,8 @@ const
   BODY_OK = '{{FTRNAME}}.AsString := FloatToStr({{VALUE}}.AsFloat) + IntToStr({{MSC.DECIMALS}}.AsInteger);';
   PATH_OK = 'FK_IPCHART_INSP>FK_INSP_MSC';
 
+{$I Schema8Pins.inc}
+
 var
   GPass: Integer = 0;
   GFail: Integer = 0;
@@ -90,6 +92,8 @@ begin
 end;
 
 function TableNames(const pTables: TArray<TRepoTable>): string;
+{$I Schema8Pins.inc}
+
 var
   vTable: TRepoTable;
 begin
@@ -99,6 +103,8 @@ begin
 end;
 
 function Codes(const pFindings: TArray<TFrCheckFinding>): string;
+{$I Schema8Pins.inc}
+
 var
   vFinding: TFrCheckFinding;
 begin
@@ -108,6 +114,8 @@ begin
 end;
 
 function HasCode(const pFindings: TArray<TFrCheckFinding>; const pCode: string): Boolean;
+{$I Schema8Pins.inc}
+
 var
   vFinding: TFrCheckFinding;
 begin
@@ -149,6 +157,8 @@ end;
 
 { The clean IPCHART -> INSPRSLT -> MSCLIST fixture (design 2.1). }
 function NewCleanRepo: TFDConnection;
+{$I Schema8Pins.inc}
+
 var
   vPath: string;
 begin
@@ -174,6 +184,8 @@ begin
 end;
 
 procedure TestSchema;
+{$I Schema8Pins.inc}
+
 var
   vTabs: TArray<TRepoTable>;
   vTable: TRepoTable;
@@ -210,6 +222,8 @@ begin
 end;
 
 procedure TestMigrate;
+{$I Schema8Pins.inc}
+
 var
   vPath: string;
   vConn: TFDConnection;
@@ -228,9 +242,9 @@ begin
   vHash := FileHash(vPath);
   vRes := MigrateRepository(vPath, False);
   Check('M1 v3 -> v7 dry run plan: the schema-5, -6 and -7 columns, four CREATEs, nothing else', vRes.Plan =
-    'v3 -> v7: add DL_FIELDS_INFO.NOTES, DERIVED_KIND, UNBOUND_KIND, LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS, add DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME, PROPERTIES, ' +
+    Pin8('v3 -> v7: add DL_FIELDS_INFO.NOTES, DERIVED_KIND, UNBOUND_KIND, LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS, add DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME, PROPERTIES, ' +
     'VIEW_CLASS, CAPTION, WIDTH, EVENT_NAMES, CONTAINER_NAME, ROW_INDEX, COL_INDEX, LAYOUT, create DL_RELATIONS, DL_RELATION_COLUMNS, DL_FIELD_INPUTS, DL_GRID_CONTAINERS, ALIGNMENT -2 to NULL in 0 rows, ' +
-    'user_version 7', vRes.Plan);
+    'user_version 7'), vRes.Plan);
   Check('M2 the dry run changes no byte', vHash = FileHash(vPath));
   vRes := MigrateRepository(vPath, True);
   Check('M3 apply: migrated and a before-migrate backup written', vRes.Applied and TFile.Exists(vRes.BackupFile));
@@ -239,7 +253,7 @@ begin
   vConn := OpenRepository(vPath, True);
   try
     Check('M5 user_version 7, DL_META schema_version 7, the row kept',
-      (RepoSchemaVersion(vConn) = 7) and (GetRepoMeta(vConn, 'schema_version') = '7') and (RepoRowCount(vConn, 'DL_FIELDS_INFO') = 1));
+      (RepoSchemaVersion(vConn) = REPO_SCHEMA_VERSION) and (GetRepoMeta(vConn, 'schema_version') = IntToStr(REPO_SCHEMA_VERSION)) and (RepoRowCount(vConn, 'DL_FIELDS_INFO') = 1));
     Check('M6 the three new tables exist, empty', (RepoRowCount(vConn, REPO_TABLE_RELATIONS) = 0) and
       (RepoRowCount(vConn, REPO_TABLE_RELATION_COLUMNS) = 0) and (RepoRowCount(vConn, REPO_TABLE_FIELD_INPUTS) = 0));
   finally
@@ -251,10 +265,12 @@ begin
   vRes := MigrateRepository(vPath, False);
   Check('M8 v2 -> v7 plan also creates the three tables and still moves Field events',
     vRes.Plan.Contains('create DL_GRID_COLUMNS, DL_RELATIONS, DL_RELATION_COLUMNS, DL_FIELD_INPUTS,') and
-    vRes.Plan.Contains('move 0 Field events into columns') and vRes.Plan.EndsWith('user_version 7'), vRes.Plan);
+    vRes.Plan.Contains('move 0 Field events into columns') and vRes.Plan.EndsWith('user_version 8'), vRes.Plan);
 end;
 
 procedure TestBackup;
+{$I Schema8Pins.inc}
+
 var
   vConn, vOther: TFDConnection;
   vLines, vAgain, vOld: TStringList;
@@ -266,7 +282,7 @@ begin
   vOld := TStringList.Create;
   try
     BackupRepositoryToStrings(vConn, vLines);
-    Check('B1 a current-schema backup starts with #DLREPO 7', vLines[0] = '#DLREPO 7', vLines[0]);
+    Check('B1 a current-schema backup starts with #DLREPO 7', vLines[0] = '#DLREPO 8', vLines[0]);
     Check('B2 it carries the relation, its columns and the input row',
       vLines.Text.Contains('[DL_RELATIONS FK_IPCHART_INSP]') and vLines.Text.Contains('[DL_RELATION_COLUMNS FK_INSP_MSC|1]') and
       vLines.Text.Contains('[DL_FIELD_INPUTS IPCHART|FTRNAME||MSC]'), vLines.Text);
@@ -297,8 +313,8 @@ begin
       vAgain.Clear;
       BackupRepositoryToStrings(vOther, vAgain);
       Check('B4 a #DLREPO 3 backup restores into schema 7: the same rows, #DLREPO 7 and four empty trailers',
-        vAgain.Text = vOld.Text.Replace('#DLREPO 3', '#DLREPO 7').Replace('META_VALUE=3', 'META_VALUE=7') +
-        '#end DL_RELATIONS 0' + #13#10 + '#end DL_RELATION_COLUMNS 0' + #13#10 + '#end DL_FIELD_INPUTS 0' + #13#10 + '#end DL_GRID_CONTAINERS 0' + #13#10, vAgain.Text);
+        vAgain.Text = vOld.Text.Replace('#DLREPO 3', '#DLREPO 8').Replace('META_VALUE=3', 'META_VALUE=8') +
+        '#end DL_RELATIONS 0' + #13#10 + '#end DL_RELATION_COLUMNS 0' + #13#10 + '#end DL_FIELD_INPUTS 0' + #13#10 + '#end DL_GRID_CONTAINERS 0' + #13#10 + V8_TRAILERS, vAgain.Text);
     finally
       vOther.Free;
     end;
@@ -318,6 +334,8 @@ begin
 end;
 
 procedure TestMacros;
+{$I Schema8Pins.inc}
+
 var
   vMacros: TArray<TFrMacro>;
   vInputs: TArray<TFrInput>;
@@ -354,6 +372,8 @@ begin
 end;
 
 function NeedsText(const pNeeds: TArray<TFrNeed>): string;
+{$I Schema8Pins.inc}
+
 var
   vNeed: TFrNeed;
 begin
@@ -363,6 +383,8 @@ begin
 end;
 
 procedure TestClosure;
+{$I Schema8Pins.inc}
+
 var
   vNeeds: TArray<TFrNeed>;
   vBody: TFrBodyFunc;
@@ -407,6 +429,8 @@ end;
 
 { Runs repo check after pBreak changed a fresh clean fixture. }
 function CheckAfter(pBreak: TProc<TFDConnection>): TArray<TFrCheckFinding>;
+{$I Schema8Pins.inc}
+
 var
   vConn: TFDConnection;
 begin
@@ -421,6 +445,8 @@ begin
 end;
 
 procedure TestCheck;
+{$I Schema8Pins.inc}
+
 var
   vF: TArray<TFrCheckFinding>;
   vConn: TFDConnection;
@@ -534,6 +560,8 @@ end;
 
 { `--write-fixture <file>`: writes the text backup of the clean fixture (tests\fixtures\fieldrepo\xtable\xtable_v4.txt). }
 procedure WriteFixture(const pFile: string);
+{$I Schema8Pins.inc}
+
 var
   vConn: TFDConnection;
 begin

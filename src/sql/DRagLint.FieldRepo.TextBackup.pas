@@ -153,7 +153,7 @@ procedure RestoreRepository(pConnection: TFDConnection; const pFileName: string;
 
 /// <summary>Reads the schema version a backup file declares on its first line.</summary>
 /// <param name="pFileName">Backup file (ASCII).</param>
-/// <returns>N for `#DLREPO N` with N in REPO_SCHEMA_MIN_VERSION..REPO_SCHEMA_VERSION (1 to 5), 0 for any other first line (or an empty file).</returns>
+/// <returns>N for `#DLREPO N` with N in REPO_SCHEMA_MIN_VERSION..REPO_SCHEMA_VERSION (1 to 8), 0 for any other first line (or an empty file).</returns>
 /// <remarks>Used by `repo restore` to create a missing repository at the backup's own version.</remarks>
 function BackupFileVersion(const pFileName: string): Integer;
 

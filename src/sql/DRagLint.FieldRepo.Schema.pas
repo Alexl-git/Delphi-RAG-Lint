@@ -22,8 +22,9 @@ const
   /// DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME / PROPERTIES and DL_FIELDS_INFO.NOTES / DERIVED_KIND; version 6 (1.60) no table,
   /// five columns: DL_GRID_COLUMNS.VIEW_CLASS / CAPTION / WIDTH / EVENT_NAMES and DL_FIELDS_INFO.UNBOUND_KIND; version 7 (1.61,
   /// Field Repository slice 2) the table DL_GRID_CONTAINERS and seven columns: DL_FIELDS_INFO.LOOKUP_DATASET / LOOKUP_CACHE /
-  /// FIELD_PROPS and DL_GRID_COLUMNS.CONTAINER_NAME / ROW_INDEX / COL_INDEX / LAYOUT.</summary>
-  REPO_SCHEMA_VERSION = 7;
+  /// FIELD_PROPS and DL_GRID_COLUMNS.CONTAINER_NAME / ROW_INDEX / COL_INDEX / LAYOUT; version 8 (1.63, contract C3,
+  /// REPO_SCHEMA_VERSION_REGEN) the regeneration facts: four tables and the columns RepoTablesFor lists.</summary>
+  REPO_SCHEMA_VERSION = 8;
   /// <summary>Oldest schema version OpenRepository still accepts (1 = the 1.52 five-table layout).</summary>
   REPO_SCHEMA_MIN_VERSION = 1;
   /// <summary>First schema version with the four schema-5 columns (DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME /
@@ -116,9 +117,8 @@ const
   /// one of those references means schema 8 / migration 7 -> 8 / #DLREPO 8, shipped in 1.63; the schema-7 definition and
   /// its migration are frozen. Contract C3 = the table set RepoTablesFor(8) returns: every column appended to an existing
   /// table is NULL-able with no default (NULL = not captured yet), the four new tables follow DL_GRID_CONTAINERS. Other
-  /// lanes REQUEST columns from RG-MODEL (lanes\v163\REQUESTS.md), the one writer of the schema in 1.63. Stub stage
-  /// (RG-MODEL commit 1): REPO_SCHEMA_VERSION is still 7, so CreateRepository(f, 8) works and OpenRepository refuses an
-  /// 8 file; RG-MODEL.1 makes 8 current with the 7 -> 8 migration and the #DLREPO 8 text backup.</remarks>
+  /// lanes REQUEST columns from RG-MODEL (lanes\v163\REQUESTS.md), the one writer of the schema in 1.63. A 7 file migrates
+  /// to 8 by ADD COLUMN / CREATE TABLE only (no row step); a #DLREPO 7 text backup restores into 8 unchanged.</remarks>
   REPO_SCHEMA_VERSION_REGEN = 8;
   /// <summary>Column facts of schema 8 appended to DL_FIELDS_INFO (Firebird source in brackets): position in the table
   /// [RDB$FIELD_POSITION, 0-based], column-level DEFAULT text [RF.RDB$DEFAULT_SOURCE], COMPUTED BY text, identity type
@@ -308,7 +308,7 @@ function RepoTables: TArray<TRepoTable>;  // dl:ok unused-public-symbol@15fa -- 
 /// with the schema-8 columns appended to DL_FIELDS_INFO, DL_DATASETS_INFO, DL_ENUMVALUES, DL_ERROR_MESSAGES, DL_DOMAINS,
 /// DL_CONSTRAINTS and DL_GENERATORS, then DL_TABLES_INFO, DL_INDICES, DL_INDEX_SEGMENTS and DL_ENUM_TYPES.
 /// RepoTables is RepoTablesFor(REPO_SCHEMA_VERSION).</summary>
-/// <param name="pVersion">1 to 8 (8 is defined ahead of being current: stub stage of REPO_SCHEMA_VERSION_REGEN).</param>
+/// <param name="pVersion">1 to 8.</param>
 /// <returns>A fresh array of table descriptions.</returns>
 /// <exception cref="ERepoError">The version is outside REPO_SCHEMA_MIN_VERSION..REPO_SCHEMA_VERSION_REGEN.</exception>
 function RepoTablesFor(pVersion: Integer): TArray<TRepoTable>;
@@ -383,7 +383,7 @@ function DefaultRepoPath(const pProjectFile: string): string;
 
 /// <summary>Creates a new repository file with every table of the given schema version.</summary>
 /// <param name="pFileName">Target file; its folder is created.</param>
-/// <param name="pVersion">Schema version to create; default REPO_SCHEMA_VERSION (7). The older ones exist for
+/// <param name="pVersion">Schema version to create; default REPO_SCHEMA_VERSION (8). The older ones exist for
 /// restoring an older backup into a missing file and for tests.</param>
 /// <exception cref="ERepoError">The file already exists.</exception>
 /// <remarks>
@@ -404,7 +404,7 @@ function DefaultRepoPath(const pProjectFile: string): string;
 procedure CreateRepository(const pFileName: string; pVersion: Integer = REPO_SCHEMA_VERSION);
 
 /// <summary>Opens an existing repository and validates it against the table set of ITS OWN
-/// schema version (1 to 4).</summary>
+/// schema version (1 to 8).</summary>
 /// <param name="pFileName">Repository file.</param>
 /// <param name="pReadOnly">True opens with OpenMode=ReadOnly.</param>
 /// <returns>A connected connection; the caller frees it. Its FormatOptions.StrsTrim is
@@ -506,7 +506,7 @@ function CountRepoRowChanges(pConnection: TFDConnection; pFrom: Integer): TRepoR
 
 /// <summary>Brings rows of an older schema to schema pTo: FIELD_KIND 2 for ISCALCULATED rows (from schema 1),
 /// Field events into the event columns (from schema 2 or older, when pTo is 3 or later), ALIGNMENT -2 to NULL (pTo 3 or
-/// later), DL_META schema_version = pTo. Schema 4 adds tables only and schema 5 NULL-able columns only: no row step of their own.</summary>
+/// later), DL_META schema_version = pTo. Schemas 4 to 8 add tables and NULL-able columns only: no row step of their own.</summary>
 /// <param name="pConnection">Open read-write connection whose tables have the columns of schema pTo.</param>
 /// <param name="pFrom">Schema version the rows were written with, below pTo.</param>
 /// <param name="pTo">The file's schema: REPO_SCHEMA_VERSION for a migration, the target file's own schema for a restore
