@@ -97,7 +97,7 @@ pwsh -File installer\Build-Installer.ps1 -DryRun    # checks only
 
 The version comes from `DRAGLINT_VERSION`; the build stops if the engine being
 shipped reports a different one, or if any source file is missing. Sources
-default to the deployed `third_party\dll-win64` / `dll-win32`, `C:\Projects\YADF`
+default to the deployed `third_party\dll-win64` / `dll-win32`, the YADF build folder
 (Release builds), the Graphviz 16.1.0 `bin` folder and the newest Visual Studio C++ redist
 folder (for `vcruntime140.dll`: signature and bitness are checked, a missing one stops the
 build); each is a parameter. `-EngineSha256` pins the exact engine.

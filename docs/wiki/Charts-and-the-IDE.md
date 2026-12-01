@@ -59,8 +59,8 @@ a text trace; every other question answers with a picture (Graphviz).
   the repository's chart scripts find them by the first of: `-Engine` / `-Dot`; `DRAGLINT_ENGINE` /
   `DRAGLINT_DOT`; the `engine` / `dot` key of `%APPDATA%\drag-lint\settings.json`;
   the installed layout beside the scripts; then the shared defaults
-  (`C:\Projects\Delphi-RAG-lint\third_party\dll-win64\drag-lint.exe`, `dot.exe` on
-  PATH, `C:\Projects\GraphWiz\Graphviz-16.1.0-win64\bin\dot.exe`). A path you SET that
+  (the `drag-lint.exe` of the deployed engine folder, `dot.exe` on
+  PATH, the Graphviz `bin\dot.exe` of the install). A path you SET that
   does not exist is an error naming where it was set -- a typo never silently picks
   another file. The full order is in `charts\README.md` ("Where the engine and
   Graphviz are found").
@@ -109,7 +109,7 @@ answer as text; the engine answers it itself:
 
 ```
 drag-lint ask round-trip --target frmBlueprint4.dxDBGrid1FtrsVNum `
-    --project C:\Projects\MyApp\CLIENT\MyApp.dproj
+    --project <your project folder>\MyApp.dproj
 ```
 
 * It finds the project's index with the engine's `resolve-dbs` (`--project`, or

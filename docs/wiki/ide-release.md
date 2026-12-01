@@ -13,7 +13,7 @@ is merely *open* blocks the deploy step of an engine build:
 
 ```
   249716 lines, 12.41 seconds, 11077076 bytes code, 991240 bytes data.
-ERROR: failed to stage C:\Projects\Delphi-RAG-lint\third_party\dll-win64\drag-lint.exe
+ERROR: failed to stage <engine folder>\drag-lint.exe
 ```
 
 The compile succeeded. Only the copy failed, one line later, naming the file
