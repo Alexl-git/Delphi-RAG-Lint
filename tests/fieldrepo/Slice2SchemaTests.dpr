@@ -151,7 +151,7 @@ begin
   Check('S7 control: schema 6 has no DL_GRID_CONTAINERS and none of the seven columns',
     (not TableNames(6).Contains(CONTAINERS)) and (not ColumnNames(6, 'DL_FIELDS_INFO').Contains('LOOKUP_DATASET')) and
     (not ColumnNames(6, 'DL_GRID_COLUMNS').Contains('CONTAINER_NAME')) and (ColumnNames(6, 'DL_GRID_COLUMNS') <> ''));
-  Check('S8 RepoTablesFor(8) raises (control: the range ends at 7)', RaisedClass(procedure begin RepoTablesFor(8); end) = 'ERepoError');
+  Check('S8 RepoTablesFor(9) raises (control: the range ends at 8, 1.63 contract C3)', RaisedClass(procedure begin RepoTablesFor(9); end) = 'ERepoError');
 end;
 
 procedure TestCreate;

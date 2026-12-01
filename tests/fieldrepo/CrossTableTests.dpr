@@ -205,8 +205,8 @@ begin
   finally
     vConn.Free;
   end;
-  Check('S7 RepoTablesFor(current + 1) raises (control: the range ends at the current schema)',
-    RaisedClass(procedure begin RepoTablesFor(REPO_SCHEMA_VERSION + 1); end) = 'ERepoError');
+  Check('S7 RepoTablesFor(8 + 1) raises (control: the range ends at schema 8, 1.63 contract C3)',
+    RaisedClass(procedure begin RepoTablesFor(REPO_SCHEMA_VERSION_REGEN + 1); end) = 'ERepoError');
 end;
 
 procedure TestMigrate;

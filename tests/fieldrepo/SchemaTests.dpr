@@ -191,7 +191,7 @@ begin
     and vTabs[6].FindColumn('REASON', vCol) and vCol.NotNull and (vCol.PkOrder = 0));
   Check('12f RepoTablesFor(1) keeps 40 columns without CALC_BODY (positive control against 12c)',
     (Length(RepoTablesFor(1)[1].Columns) = 40) and not RepoTablesFor(1)[1].FindColumn('CALC_BODY', vCol));
-  Check('12g RepoTablesFor(8) raises ERepoError (1.61: the range ends at 7)', RaisedClass(procedure begin RepoTablesFor(8); end) = 'ERepoError');
+  Check('12g RepoTablesFor(9) raises ERepoError (1.63: the range ends at 8, contract C3)', RaisedClass(procedure begin RepoTablesFor(9); end) = 'ERepoError');
   Check('12h FindRepoTable finds a schema-2 table', FindRepoTable('dl_exceptions', vTab));
 
   vFile := NewPath('v2new');
@@ -218,8 +218,8 @@ begin
   finally
     vV1.Free;
   end;
-  Check('14e CreateRepository version 8 raises ERepoError',
-    RaisedClass(procedure begin CreateRepository(NewPath('v8'), 8); end) = 'ERepoError');
+  Check('14e CreateRepository version 9 raises ERepoError (1.63: schema 8 = contract C3 is the last defined)',
+    RaisedClass(procedure begin CreateRepository(NewPath('v9'), 9); end) = 'ERepoError');
 
   vRaw := RawConn(vFile, 'ReadWrite');
   try

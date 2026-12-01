@@ -219,7 +219,7 @@ begin
   finally
     vConn.Free;
   end;
-  Check('S11 RepoTablesFor(8) raises (control: the range ends at 7)', RaisedClass(procedure begin RepoTablesFor(8); end) = 'ERepoError');
+  Check('S11 RepoTablesFor(9) raises (control: the range ends at 8, 1.63 contract C3)', RaisedClass(procedure begin RepoTablesFor(9); end) = 'ERepoError');
   Check('S12 a schema-4 file still opens and validates as schema 4 (its tables lack the columns)',
     RaisedClass(procedure var vOld: TFDConnection; begin vOld := OpenRepository(NewOldRepo(4), True); vOld.Free; end) = '');
   Check('K1 derived kinds: direct, aggregate, unknown are known; '''' is "not derived", not a kind',
