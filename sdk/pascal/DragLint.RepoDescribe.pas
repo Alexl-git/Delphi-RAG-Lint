@@ -517,7 +517,7 @@ var
     if not VOverlay then
       Exit;
     for VRow in VGrid do
-      if SameText(VRow.Field, pField) and SameText(VRow.Form, pForm) and SameText(VRow.View, pView) and
+      if SameText(VRow.Field, pField) and SameText(VRow.Form, pForm) and SameText(VRow.View, pView) and  // dl:ok boolean-expression-complexity@6b3f -- REVIEWED 2026-11-30 FR3-SDK: the overlay pick order (lowest COLUMN_INDEX then ordinal COLUMN_NAME) is the CLI contract; one predicate mirrors DRagLint.FieldRepo.Describe, byte-parity gated
         ((not Result) or (VRow.ColIndex < pRow.ColIndex) or
         ((VRow.ColIndex = pRow.ColIndex) and (CompareStr(VRow.Column, pRow.Column) < 0))) then
       begin
@@ -547,7 +547,7 @@ var
       end;
   end;
 
-  procedure ReadOneField(const pQuery: TFDQuery);
+  procedure ReadOneField(const pQuery: TFDQuery);  // dl:ok cyclomatic-complexity@3242 -- REVIEWED 2026-11-30 FR3-SDK: one flat column-to-attribute mapping per repository field, mirrors the CLI builder; splitting would diverge from it, byte-parity gated
   var
     VField: TDLRepoFieldDesc;
     VAttrs: TList<TDLRepoAttr>;

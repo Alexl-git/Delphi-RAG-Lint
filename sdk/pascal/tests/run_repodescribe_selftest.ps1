@@ -3,13 +3,15 @@
   FR3-SDK runner: builds RepoDescribeParity (Win32 + Win64, dcc direct, own dcu folders under -Work), restores the
   fixture text backups to .dlrepo with the given engine, and runs `--selftest` on both builds.
   PASS = both exit 0. With -Golden the selftest also compares the 18 goldens byte for byte.
-  Usage: pwsh run_repodescribe_selftest.ps1 -Fixtures <dir with fr3-s4|s6|s7.txt> -Work <scratch> [-Engine <drag-lint.exe>] [-Golden <dir>]
+  With -CliEngine (a drag-lint.exe that has `repo describe`) the live parity step runs too: 6 cases x schemas 4/6/7 are run through the SDK\r\n  console and `repo describe --json`, "repo" blanked on both sides, byte-compared; plus one RED control (deliberately mismatched case must differ).
+  Usage: pwsh run_repodescribe_selftest.ps1 -Fixtures <dir with fr3-s4|s6|s7.txt> -Work <scratch> [-Engine <drag-lint.exe>] [-Golden <dir>] [-CliEngine <drag-lint.exe>]
 #>
 param(
   [Parameter(Mandatory)][string]$Fixtures,
   [Parameter(Mandatory)][string]$Work,
   [string]$Engine = (Join-Path $PSScriptRoot '..\..\..\third_party\dll-win64\drag-lint.exe'),
-  [string]$Golden = ''
+  [string]$Golden = '',
+  [string]$CliEngine = ''
 )
 $ErrorActionPreference = 'Stop'
 $here = $PSScriptRoot
@@ -41,6 +43,25 @@ foreach ($plat in 'Win32', 'Win64') {
   $out = & (Join-Path $bin 'RepoDescribeParity.exe') @argList
   Write-Output "$plat exit=$LASTEXITCODE $($out | Select-Object -Last 1)"
   if ($LASTEXITCODE -ne 0) { $out | Select-Object -First 10 | ForEach-Object { Write-Output "  $_" }; $fail++ }
+  if ($CliEngine) {
+    $sdkExe = Join-Path $bin 'RepoDescribeParity.exe'
+    $cases = [ordered]@{ 'plain' = @(); 'overlay' = @('--form', 'FoldersForm', '--view', 'gridFolders'); 'overlay-other' = @('--form', 'FoldersForm', '--view', 'gridOther'); 'nooverlay' = @('--form', 'NoForm', '--view', 'noView'); 'kinds-all' = @('--kinds', 'data,calc,lookup,unbound,aggregate'); 'kinds-table' = @('--table', 'KINDS') }
+    $blank = { param($s) [regex]::Replace($s.TrimEnd("`r", "`n"), '"repo":"(?:[^"\\]|\\.)*"', '"repo":""') }
+    $same = 0; $diff = 0; $sdkOut = @{}
+    foreach ($n in 4, 6, 7) {
+      foreach ($c in $cases.Keys) {
+        $a = @('--repo', (Join-Path $fx "fr3-s$n.dlrepo"), '--table', 'FOLDERS') + $cases[$c]
+        $a = if ($c -eq 'kinds-table') { @('--repo', (Join-Path $fx "fr3-s$n.dlrepo"), '--table', 'KINDS') } else { $a }
+        $cli = & $CliEngine repo describe @a --json | Out-String
+        $sdk = & $sdkExe @a | Out-String
+        $sdkOut["$n-$c"] = & $blank $sdk
+        if ((& $blank $cli) -ceq (& $blank $sdk)) { $same++ } else { $diff++; Write-Output "  PARITY DIFF s$n-$c" }
+      }
+    }
+    $red = ($sdkOut['7-plain'] -cne $sdkOut['7-overlay'])
+    Write-Output "$plat parity: $same equal, $diff differ of 18; RED control (mismatched case must differ): $(if ($red) { 'differs as required' } else { 'FAILED TO DIFFER' })"
+    if ($diff -or -not $red) { $fail++ }
+  }
 }
 if ($fail) { Write-Output "FAIL ($fail)"; exit 1 }
 Write-Output 'PASS'
