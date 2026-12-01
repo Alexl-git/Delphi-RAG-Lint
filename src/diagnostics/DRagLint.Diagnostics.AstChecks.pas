@@ -5763,6 +5763,8 @@ var
     SelfClass : string                      ;
     Layers    : TList<TWithLayer>               ;
     Reported  : TDictionary<string, Boolean>;
+    HideIdx   : TDictionary<string, Integer>;      { 1.62 FP-WITH2: with block key -> index of its finding }
+    HideNames : TObjectDictionary<string, TStringList>; { with block key -> every distinct hidden name, first = reported one }
 
     procedure CollectDecls(const N: TTSNode);
     var TypeN: TTSNode; TB: Integer; TName: string;
@@ -5910,6 +5912,29 @@ var
       Findings.Add(F);
     end;
 
+    { 1.62 FP-WITH2 (row 3): the block reports ONE finding at the first hiding use, but a with block can hide
+      many names. A further distinct hiding name is appended to that finding's message as ' (+N more: a, b)', so
+      the reader sees the whole blast radius without N findings. Same-name repeats (any case) add nothing. }
+    procedure NoteMoreHidden(const AKey, AName: string);
+    var
+      Names: TStringList;
+      Cut  : Integer;
+      F    : TLintFinding;
+    begin
+      if not HideNames.TryGetValue(AKey, Names) then Exit;
+      for var I: Integer:= 0 to Names.Count - 1 do
+        if SameText(Names[I], AName) then Exit;
+      Names.Add(AName);
+      F:= Findings[HideIdx[AKey]];
+      Cut:= F.Message.IndexOf(' (+');
+      if Cut >= 0 then F.Message:= F.Message.Substring(0, Cut);
+      var Rest: string:= '';
+      for var I: Integer:= 1 to Names.Count - 1 do
+        Rest:= Rest + IfThen(I > 1, ', ', '') + Names[I];
+      F.Message:= Format('%s (+%d more: %s)', [F.Message, Names.Count - 1, Rest]);
+      Findings[HideIdx[AKey]]:= F;
+    end;
+
     procedure Consider(const N: TTSNode);  // dl:ok too-many-exit-points@8280 -- REVIEWED 2026-11-21 SLZ-S04: 6 Exit statements; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
     var
       Nm : string ;
@@ -5968,8 +5993,15 @@ var
         gave fX and X as two findings on one line). The key is the with node
         that owns the winning layer, so a nested with is a different finding. }
       var K: string:= 'with@' + IntToStr(Layers[Win].WithByte);
-      if Reported.ContainsKey(K) then Exit;
+      if Reported.ContainsKey(K) then
+      begin
+        NoteMoreHidden(K, Nm);
+        Exit;
+      end;
       Reported.AddOrSetValue(K, True);
+      HideNames.Add(K, TStringList.Create);
+      HideNames[K].Add(Nm);
+      HideIdx.Add(K, Findings.Count);
 
       var P: TTSPoint:= N.StartPoint;
       var F: TLintFinding:= Default(TLintFinding);
@@ -6057,6 +6089,8 @@ var
     LocalTypes:= TDictionary<string, string> .Create;
     Layers    := TList<TWithLayer>               .Create;
     Reported  := TDictionary<string, Boolean>.Create;
+    HideIdx   := TDictionary<string, Integer>.Create;
+    HideNames := TObjectDictionary<string, TStringList>.Create([doOwnsValues]);
     try
       CollectDecls(ADefProc);
       SelfClass:= '';
@@ -6071,6 +6105,8 @@ var
       if Body.IsNull then Exit;
       WalkBody(Body);
     finally
+      HideNames .Free;
+      HideIdx   .Free;
       Reported  .Free;
       Layers    .Free;
       LocalTypes.Free;
