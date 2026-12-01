@@ -1,9 +1,14 @@
 unit DRagLint.Lint.SpeculativeGenerality;
 
-{ drag-lint 1.62 -- rule `speculative-generality` (G-59): an abstraction (abstract class, interface, parameter) that nothing needs.
-  Owned by lane Q2RULES; lane LOOKUP-SPEC wrote this scaffold (commit 1, contract
-  docs\superpowers\specs\2026-12-01-contracts-162.md section 10.4). OFF by default; the owning lane adds the lint-all
-  call in DRagLint.CLI.pas, the rules\ metadata, fixtures, runner and registry entry. }
+{ drag-lint 1.62 -- rule `speculative-generality` (G-59, promoted from the metrics section of DRagLint.Query.Metrics): an
+  abstraction that has exactly one user -- an interface with a single implementor, or a class with a single direct
+  descendant, counted inside this index.
+  Owned by lane Q2RULES (contract docs\superpowers\specs\2026-12-01-contracts-162.md section 10.4). OFF by default.
+
+  The rule is the `metrics` section "single heirs" as a lint rule (it asks LoadMetrics, so the two cannot disagree).
+  Only ancestor references the index resolved are counted: a heir in a unit outside the index is not seen, which is why
+  the rule is a hint and OFF by default. One finding per base type, anchored at its declaration. A dl:ok on that line
+  records "the second implementor / the mock is planned". }
 
 interface
 
@@ -17,16 +22,66 @@ const
   SPECULATIVE_GENERALITY_RULE = 'speculative-generality';
 
 /// <summary>Runs the rule over a project index.</summary>
-/// <param name="AStore">The project index; nil yields no findings.</param>
-/// <returns>One finding per abstraction with a single or no user. Scaffold: nil.</returns>
-/// <remarks>Project-wide (lint-all and lint --project). Not thread-safe.</remarks>
+/// <param name="AStore">The project index; nil, or a store without an on-disk file, yields no findings.</param>
+/// <returns>One 'hint' finding per interface with exactly one implementor and per class with exactly one direct
+/// descendant, anchored at the base declaration; the message names the single heir.</returns>
+/// <remarks>Project-wide (lint-all and lint --project). Reads the index file again through LoadMetrics (read-only); an
+/// index LoadMetrics cannot read yields no findings. Not thread-safe.</remarks>
 function CollectSpeculativeGenerality(const AStore: ISymbolStore): TArray<TLintFinding>;
 
 implementation
 
-function CollectSpeculativeGenerality(const AStore: ISymbolStore): TArray<TLintFinding>;  // dl:ok unused-parameter@0e68 -- REVIEWED 2026-11-30 v162 scaffold (LOOKUP-SPEC commit 1): stub body; the owning lane's implementation uses the parameter
+uses
+  System.SysUtils
+  , System.IOUtils
+  , System.Generics.Collections
+  , DRagLint.Query.Metrics { LoadMetrics -- the G-59 section this rule promotes }
+  ;
+
+const
+  SEVERITY_HINT = 'hint';
+  KIND_INTERFACE = 'interface';
+
+function CollectSpeculativeGenerality(const AStore: ISymbolStore): TArray<TLintFinding>;
+var
+  Report: TMetricsReport;
+  Findings: TList<TLintFinding>;
+  Fd: TLintFinding;
 begin
   Result:= nil;
+  if (AStore = nil) or (AStore.DbPath = '') or not TFile.Exists(AStore.DbPath) then Exit;
+  try
+    Report:= LoadMetrics(AStore.DbPath, DefaultMetricsOptions);
+  except  // dl:ok try-except-swallowed@0ba3 -- REVIEWED 2026-12-01 Q2RULES: an index the metrics reader cannot open (old schema) must give no findings, not abort the lint run
+    on EMetricsError do Exit;
+  end;
+  Findings:= TList<TLintFinding>.Create;
+  try
+    for var Item in Report.SingleHeirs do
+    begin
+      Fd:= Default(TLintFinding);
+      Fd.RuleId   := SPECULATIVE_GENERALITY_RULE;
+      Fd.FilePath := Item.Base.FilePath;
+      Fd.FileId   := AStore.FindFileIdByPath(Fd.FilePath);
+      Fd.StartLine:= Item.Base.Line;
+      Fd.EndLine  := Fd.StartLine;
+      Fd.StartCol := 1;
+      Fd.EndCol   := 1 + Length(Item.Base.Name);
+      Fd.Severity := SEVERITY_HINT;
+      Fd.SymbolName:= Item.Base.Name;
+      Fd.Message:= if SameText(Item.Kind, KIND_INTERFACE) then
+        Format('Speculative generality: interface %s has exactly one implementor (%s) in this project -- ' +
+          'inline it, or review with dl:ok if a second implementor or a test double is planned.', [Item.Base.Name, Item.Heir.Name])
+      else
+        Format('Speculative generality: class %s has exactly one descendant (%s) in this project -- ' +
+          'merge them, or review with dl:ok if a second descendant is planned.', [Item.Base.Name, Item.Heir.Name]);
+      Findings.Add(Fd);
+    end;
+    TLintFinding.SortByLocation(Findings);
+    Result:= Findings.ToArray;
+  finally
+    Findings.Free;
+  end;
 end;
 
 end.

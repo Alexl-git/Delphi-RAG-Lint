@@ -1,0 +1,24 @@
+{
+  "id": "lint-repair-time",
+  "title": "Estimated repair time (lint-all line)",
+  "group": "linting",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "1.61.0-alpha",
+  "summary": "lint-all prints one line with the estimated repair time of the run: per-rule minute constants summed, worded as an estimate (G-52)",
+  "intro": "Read this to see how the repair-time estimate is computed and what it is not: a planning aid from stated per-rule minute constants, never a measurement.",
+  "wikiPage": "smell-rules-and-repair-time",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <project.sqlite>"
+    }
+  ],
+  "audience": "both",
+  "verified": {
+    "date": "2026-11-30",
+    "by": "ENGINE",
+    "build": "1.61.0-alpha"
+  }
+}
