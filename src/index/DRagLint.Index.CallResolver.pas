@@ -705,6 +705,9 @@ type
     // (1.61) a built-in family type too; '' for any other argument. Filled
     // with FSiteShapes, valid while FSiteShapesState = 1.
     FSiteArgTypes   : TArray<string>;
+    // X9 (1.63): per argument, the type SYMBOL id TypeReceiverCore gave it (0 =
+    // no symbol in this index); filled with FSiteArgTypes.
+    FSiteArgTypeIds : TArray<Int64>;
     FSiteShapesState: Integer;
     // Per-run counters of the bare member-read pass.
     FMemberReadStats: TMemberReadStats;
@@ -2271,7 +2274,12 @@ type
     /// are compared; at each of them the argument's declared type must be known
     /// (FSiteArgTypes) or nothing is decided. A candidate survives when its
     /// parameter type equals the argument's type at every such position -- an
-    /// exact match is what the compiler picks over a conversion. Narrowing only:
+    /// exact match is what the compiler picks over a conversion. X9 (1.63): a
+    /// type is compared by SYMBOL id (the parameter's text resolved in the
+    /// candidate's own file) when both sides have one, so two units' `TFoo`
+    /// never match each other; textually when neither has one; when only one
+    /// side has an id and the leaf names agree, nothing is decided (doubt).
+    /// Two candidates differ at a position when their type texts or ids differ. Narrowing only:
     /// zero or several survivors leave AFit unchanged, so the site stays
     /// 'ambiguous'. A signature whose parameter groups do not align with its
     /// arity decides nothing. Call after SiteArgShapes has read the site.
@@ -2311,11 +2319,16 @@ type
     /// </remarks>
     function SiteArgShapes(AArgCount: Integer; out AShapes: TArray<TArgShape>): Boolean;
     /// <summary>rb5-ovl: the shape of a bare-identifier argument, from its
-    /// declared type as TypeReceiver reads it at the current site.</summary>
-    /// <param name="AName">The identifier.</param>
+    /// declared type as TypeReceiver reads it at the current site. X3 (1.63):
+    /// also a designator argument (`fX.ToByte`, `S.Trim`, `TBar(P)`, `L[i]`),
+    /// typed the way a receiver of that text is typed.</summary>
+    /// <param name="AName">The identifier or designator text (IsDesignatorArg).</param>
     /// <param name="ATypeKey">Out (151 RB-B, G79 1.61): the declared type text,
     /// lower case without blanks, whenever it is known -- a built-in family
     /// type (string, Integer, Int64, ...) included; '' otherwise.</param>
+    /// <param name="ATypeId">Out (X9, 1.63): the type symbol id the text
+    /// resolved to, without the implicit pointer dereference; 0 when the type
+    /// has no symbol in this index or is unknown.</param>
     /// <returns>An *Var shape for a built-in scalar or string type; asUnknown
     /// otherwise.</returns>
     /// <remarks>
@@ -2335,7 +2348,7 @@ type
     /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsEdge"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function VariableArgShape(const AName: string; out ATypeKey: string): TArgShape;
+    function VariableArgShape(const AName: string; out ATypeKey: string; out ATypeId: Int64): TArgShape;
     /// <summary>Given a resolved receiver TYPE symbol id, look up a method named
     /// AMethodName on the type's own children + its transitive ancestors. Sets
     /// AConfidence ('certain' one surviving candidate | 'ambiguous' >1) and
@@ -6414,12 +6427,52 @@ begin
     else if TRegEx.IsMatch(AArg, '^[+-]?\d+(\.\d+([eE][+-]?\d+)?|[eE][+-]?\d+)$') then asFloatLit
     else asUnknown;
 end;
-{ rb5-ovl: True when AArg is one plain identifier (no dot, call, selector or operator). }
-function IsPlainIdent(const AArg: string): Boolean;
+{ X3 (1.63): True when AArg is a DESIGNATOR -- an identifier followed by any run of `.ident`, `( .. )` and
+  `[ .. ]` (balanced, quotes skipped) with nothing else outside the brackets: `fX.ToByte`, `S.Trim`, `TBar(P)`,
+  `L[i].Name`. Its type is the type of a receiver of that text. An operator, a blank, `@`, `^` or `<` outside the
+  brackets makes an expression, whose type is not a fact (doubt). }
+function IsDesignatorArg(const AArg: string): Boolean;
+var
+  i, Len, Depth: Integer;
+  C            : Char;
 begin
-  if (AArg = '') or not IsIdentStart(AArg[1]) then Exit(False);
-  for var i:= 2 to Length(AArg) do
-    if not IsIdentPart(AArg[i]) then Exit(False);
+  Len:= Length(AArg);
+  if (Len = 0) or not IsIdentStart(AArg[1]) then Exit(False);
+  i:= 2;
+  while i <= Len do
+  begin
+    C:= AArg[i];
+    if IsIdentPart(C) then Inc(i)
+    else if C = '.' then
+    begin
+      if (i = Len) or not IsIdentStart(AArg[i + 1]) then Exit(False);
+      Inc(i);
+    end
+    else if (C = '(') or (C = '[') then
+    begin
+      Depth:= 0;
+      while i <= Len do
+      begin
+        C:= AArg[i];
+        if C = '''' then
+        begin
+          Inc(i);
+          while (i <= Len) and (AArg[i] <> '''') do Inc(i);
+        end
+        else if (C = '(') or (C = '[') then Inc(Depth)
+        else if (C = ')') or (C = ']') then
+        begin
+          Dec(Depth);
+          if Depth = 0 then Break;
+        end;
+        Inc(i);
+      end;
+      if (i > Len) or (Depth <> 0) then Exit(False);
+      Inc(i);
+      if (i <= Len) and not CharInSet(AArg[i], ['.', '(', '[']) then Exit(False);
+    end
+    else Exit(False);
+  end;
   Result:= True;
 end;
 
@@ -6453,19 +6506,24 @@ begin
   end;
 end;
 
-function TCallResolver.VariableArgShape(const AName: string; out ATypeKey: string): TArgShape;
+function TCallResolver.VariableArgShape(const AName: string; out ATypeKey: string; out ATypeId: Int64): TArgShape;
 var
   Txt  : TRcvTypeText;
   Saved: TWithScopeStats;
   Key  : string;
+  Id   : Int64;
 begin
   Result  := asUnknown;
   ATypeKey:= '';
+  ATypeId := 0;
   if (AName = '') or SameText(AName, 'Self') or SameText(AName, 'Result') then Exit;
   Saved:= FWith.Stats;
-  TypeReceiver(FSiteRef, AName, Txt);
+  { X9: the id WITHOUT TypeReceiver's implicit dereference -- an argument of a pointer type is that pointer
+    type, not its pointee, when overloads are told apart. }
+  Id:= TypeReceiverCore(FSiteRef, AName, Txt);
   FWith.Stats:= Saved;
   if (Txt.Pending <> '') or (Txt.Text = '') then Exit;
+  ATypeId:= Id;
   Key:= LowerCase(StringReplace(Txt.Text, ' ', '', [rfReplaceAll]));
   case ParamFamily(Key) of
     pfInt   : Result:= asIntVar;
@@ -6505,12 +6563,14 @@ begin
     if not LexCallArguments(Slice, 1, Col + Length(Name), Args) or (Length(Args) <> AArgCount) then Exit(False);
     SetLength(FSiteShapes, Length(Args));
     SetLength(FSiteArgTypes, Length(Args));
+    SetLength(FSiteArgTypeIds, Length(Args));
     for var i:= 0 to High(Args) do
     begin
-      FSiteShapes[i]  := ArgShapeOfText(Args[i]);
-      FSiteArgTypes[i]:= '';
-      if (FSiteShapes[i] = asUnknown) and IsPlainIdent(Args[i]) then
-        FSiteShapes[i]:= VariableArgShape(Args[i], FSiteArgTypes[i]);
+      FSiteShapes[i]    := ArgShapeOfText(Args[i]);
+      FSiteArgTypes[i]  := '';
+      FSiteArgTypeIds[i]:= 0;
+      if (FSiteShapes[i] = asUnknown) and IsDesignatorArg(Args[i]) then
+        FSiteShapes[i]:= VariableArgShape(Args[i], FSiteArgTypes[i], FSiteArgTypeIds[i]);
     end;
     FSiteShapesState:= 1;
   end;
@@ -6567,22 +6627,38 @@ begin
   Result:= Copy(AParamKey, Pos(':', AParamKey) + 1, MaxInt);
 end;
 
+// The leaf of a lower-case type key: 'ua9.tfoo' -> 'tfoo'.
+function TypeKeyLeaf(const AKey: string): string;
+begin
+  Result:= Copy(AKey, AKey.LastIndexOf('.') + 2, MaxInt);
+end;
+
 procedure TCallResolver.NarrowByExactArgTypes(AFit: TList<TSymbol>; AArgCount: Integer);
 var
   Params : TArray<TArray<string>>;
+  Ids    : TArray<TArray<Int64>>;
   Keep   : TList<TSymbol>;
   Lo, Hi : Integer;
   Decided: Boolean;
   Exact  : Boolean;
   Differs: Boolean;
   TypeKey: string;
+  TypeId : Int64;
+  ArgId  : Int64;
 begin
-  if (AFit.Count < 2) or (FSiteShapesState <> 1) or (Length(FSiteArgTypes) <> AArgCount) then Exit;
+  if (AFit.Count < 2) or (FSiteShapesState <> 1) or (Length(FSiteArgTypes) <> AArgCount)
+     or (Length(FSiteArgTypeIds) <> AArgCount) then Exit;
   SetLength(Params, AFit.Count);
+  SetLength(Ids, AFit.Count);
   for var C:= 0 to AFit.Count - 1 do
   begin
     Params[C]:= ParamTypeKey(AFit[C].Signature).Split([';'], TStringSplitOptions.ExcludeEmpty);
     if not SignatureArityRange(AFit[C].Signature, Lo, Hi) or (Length(Params[C]) <> Hi) or (AArgCount > Hi) then Exit;
+    { X9: each parameter type resolved where the candidate is declared -- `TFoo` there may be another unit's TFoo
+      than the argument's }
+    SetLength(Ids[C], AArgCount);
+    for var I:= 0 to AArgCount - 1 do
+      Ids[C][I]:= ResolveTypeNameToSymbol(ParamTypeOfKey(Params[C][I]), AFit[C].FileId);
   end;
   Decided:= False;
   Keep   := TList<TSymbol>.Create;
@@ -6593,13 +6669,26 @@ begin
       for var I:= 0 to AArgCount - 1 do
       begin
         TypeKey:= ParamTypeOfKey(Params[C][I]);
+        TypeId := Ids[C][I];
         Differs:= False;
         for var D:= 0 to AFit.Count - 1 do
-          if ParamTypeOfKey(Params[D][I]) <> TypeKey then Differs:= True;
+          if (ParamTypeOfKey(Params[D][I]) <> TypeKey) or (Ids[D][I] <> TypeId) then Differs:= True;
         if not Differs then Continue;
         if FSiteArgTypes[I] = '' then Exit; { the candidates differ where the argument's type is unknown }
         Decided:= True;
-        if TypeKey <> FSiteArgTypes[I] then Exact:= False;
+        ArgId  := FSiteArgTypeIds[I];
+        if (TypeId > 0) and (ArgId > 0) then
+        begin
+          if TypeId <> ArgId then Exact:= False;
+        end
+        else if (TypeId > 0) or (ArgId > 0) then
+        begin
+          { one side has a symbol, the other has none: a different type unless the names agree, and then it is
+            not known whether they are one type }
+          if TypeKeyLeaf(TypeKey) = TypeKeyLeaf(FSiteArgTypes[I]) then Exit;
+          Exact:= False;
+        end
+        else if TypeKey <> FSiteArgTypes[I] then Exact:= False;
       end;
       if Exact then Keep.Add(AFit[C]);
     end;
@@ -9327,6 +9416,18 @@ var
       var Next: string:= if ASel = '^' then (if TypeText.StartsWith('^') then Trim(Copy(TypeText, 2, MaxInt)) else '')
                          else ArrayElementTypeText(TypeText);
       if (Next = '') and (ASel = '[') then Next:= LibraryIndexedElementText(TypeText, TextFile);
+      if (Next = '') and (ASel = '[') and TypeText.Contains('<') then
+      begin
+        { X5 (1.63): `L[i]` with L: TGList<TFoo>, an OWN generic class whose default property is typed by its
+          parameter T -- the argument TFoo, read where the argument was written }
+        var ElemFile, ElemScope: Int64;
+        Next:= OwnIndexedElementText(TypeText, TextFile, TextScope, ElemFile, ElemScope);
+        if Next <> '' then
+        begin
+          TextFile := ElemFile;
+          TextScope:= ElemScope;
+        end;
+      end;
       if (Next <> '') and (ASel = '[') and NamesGenericHere(Next) then Exit;
       if Next <> '' then
       begin
