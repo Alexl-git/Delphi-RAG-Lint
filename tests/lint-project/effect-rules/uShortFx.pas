@@ -28,6 +28,11 @@ type
   public
     function Read(var AValue: Integer): Boolean;
   end;
+  { A stream reader whose summary is UNKNOWN (like the virtual TStream.Read): exempt by its Read name only. }
+  TURdr = class
+  public
+    function Read(var AValue: Integer): Boolean;
+  end;
 
 function Pop(var AList: Integer): Boolean;
 function NextId: Boolean;
@@ -39,6 +44,7 @@ function StoredCount: Boolean;
 function Grow(ACount: Integer): Integer;
 function GrowIf(ACount: Integer): Integer;
 function Advance(AIdx: Integer): Integer;
+function SaveTo(var AOut: Integer): Boolean;
 procedure Driver;
 
 var
@@ -68,6 +74,12 @@ end;
 function TRdr.Read(var AValue: Integer): Boolean;
 begin
   AValue:= 7;
+  Result:= AValue > 0;
+end;
+
+function TURdr.Read(var AValue: Integer): Boolean;
+begin
+  AValue:= Length(Trim('y'));
   Result:= AValue > 0;
 end;
 
@@ -154,12 +166,21 @@ begin
   Result:= AIdx * 2;
 end;
 
+{ Writes its var parameter AND calls something the summariser cannot see (Trim is unbound here):
+  summary 'p0 ?'. Its effects are UNKNOWN, not proven param-only, so it is no fetch (REVFIX-162A S6). }
+function SaveTo(var AOut: Integer): Boolean;
+begin
+  AOut:= Length(Trim('x'));
+  Result:= AOut > 0;
+end;
+
 procedure Driver;
 var
   N : Integer;
   B : TBox;
   B2: TBox;
   R : TRdr;
+  U : TURdr;
   Ok: Boolean;
 begin
   N := 3;
@@ -196,6 +217,9 @@ begin
   if (N > 0) and (Grow(N) > 0) then N:= 19;    { SC-TRIGGER-11: tests what it assigns, yet no memo }
   if (N > 0) and (GrowIf(N) > 0) then N:= 20;  { SC-TRIGGER-12: guarded writes, but it takes a parameter }
   if Ok and (Advance(N) > 3) then N:= 21;           { SC-CONTROL-15: moves only its by-value scalar parameter }
+  Ok:= Ok and SaveTo(N);                       { SC-TRIGGER-13: and-accumulator, Boolean callee with UNKNOWN effects is no fetch }
+  Ok:= Ok and B.Bump;                          { SC-TRIGGER-14: and-accumulator over a real self-field write }
+  Ok:= Ok and U.Read(N);                       { SC-CONTROL-19: and-accumulator over a Read with UNKNOWN effects (TStream.Read shape) }
   R.Free;
   B.Free;
 end;

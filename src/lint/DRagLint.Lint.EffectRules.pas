@@ -541,12 +541,35 @@ function IsMemoRoutine(const ARoot: TTSNode; const ASrc: TBytes; const ARoutine:
 { The callee-level half of the deliberate-short-circuit exemption; see the
   remarks on CollectSideEffectInShortCircuit. The parse happens last and only
   for a callee that could be a memo. }
-{ The fetch shape: a Boolean callee named Try<Word>, or one whose only proven
-  effect is writing its own parameters. Success is the answer; the parameters
-  carry the fetched value. }
+{ True for `Read` and `ReadRecord`, not for `Ready`: Read alone or followed by a new word. }
+function IsReadName(const AName: string): Boolean;
+const
+  CReadLen = Length('Read');
+begin
+  Result:= StartsText('Read', AName) and
+    ((Length(AName) = CReadLen) or CharInSet(AName[CReadLen + 1], ['A'..'Z', '_']));
+end;
+
+{ The fetch shape: a Boolean callee named Try<Word>, or one whose only effect --
+  PROVEN, with no unknown part -- is writing its own parameters. Success is the
+  answer; the parameters carry the fetched value.
+  REVFIX-162A S6: a summary with efUnknown ('?': an unbound, virtual or
+  unreached callee) proves nothing, so `Ok:= Ok and Saver.Commit(X)` with an
+  unproven Commit is NOT a fetch and still fires (the 1.42 hazard). }
 function CalleeIsFetch(const ASym: TSymbol; const ASum: TEffectSummary; ABoolRet: Boolean): Boolean;
 begin
-  Result:= ABoolRet and (IsTryName(ASym.Name) or (ASum.Flags * [efGlobal, efHeap, efSelfFields] = []));
+  Result:= ABoolRet and (IsTryName(ASym.Name) or
+    (ASum.Flags * [efGlobal, efHeap, efSelfFields, efUnknown] = []));
+end;
+
+{ The and-accumulator exemption (v162 FP-ORM3C; reverses the 1.42 "no
+  accumulator is exempt" decision for this one shape): a fetch, or a Boolean
+  Read<Word> -- the ORM3 stream reader `Result:= Result and S.Read(F)` (PROBE3
+  row 1), whose summary is unknown because TStream.Read is virtual. The Read
+  name is NOT a deliberate-call exemption elsewhere (`if Ok and ReadCfg then`). }
+function CalleeIsAccumulatorFetch(const ASym: TSymbol; const ASum: TEffectSummary; ABoolRet: Boolean): Boolean;
+begin
+  Result:= CalleeIsFetch(ASym, ASum, ABoolRet) or (ABoolRet and IsReadName(ASym.Name));
 end;
 
 function CalleeIsDeliberate(const AStore: ISymbolStore; const ASym: TSymbol; const ASum: TEffectSummary;
@@ -630,7 +653,7 @@ begin
         and ((efHeap not in Sum.Flags) or (efUnknown in Sum.Flags)) then Continue;
       var BoolRet: Boolean:= IsBooleanReturn(Sym.Signature);
       var Deliberate: Boolean:= CalleeIsDeliberate(AStore, Sym, Sum, SF.EffectWitness, BoolRet);
-      var Fetch: Boolean:= CalleeIsFetch(Sym, Sum, BoolRet);
+      var Fetch: Boolean:= CalleeIsAccumulatorFetch(Sym, Sum, BoolRet);
       for var C in AStore.FindResolvedCallers(Sym.Id) do
       begin
         var FileId: Int64;
@@ -655,9 +678,11 @@ begin
             AllGuarded:= False;
             Break;
           end;
-          { v162 FP-ORM3C: `X:= X and Fetch(..)` stops at the first failure on purpose. }
-          var LostCall: Boolean:= J.IsAccumulator and not (Fetch and J.AccumulatesWithAndOnly);
-          if LostCall or ((not Deliberate) and (not J.NilGuardsReceiver)) then
+          { v162 FP-ORM3C: `X:= X and Fetch(..)` stops at the first failure on purpose. That shape is
+            deliberate by itself (REVFIX-162A S6: a Read<Word> accumulator fetch is not Deliberate elsewhere). }
+          var AndFetch: Boolean:= J.IsAccumulator and Fetch and J.AccumulatesWithAndOnly;
+          var LostCall: Boolean:= J.IsAccumulator and not AndFetch;
+          if LostCall or ((not Deliberate) and (not AndFetch) and (not J.NilGuardsReceiver)) then
             AnyAccidental:= True;
         end;
         if (not AllGuarded) or (not AnyAccidental) then Continue;
