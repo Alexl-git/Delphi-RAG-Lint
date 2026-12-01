@@ -1,5 +1,5 @@
 {
-  "product": "1.61.0-alpha",
+  "product": "1.62.0-alpha",
   "extractor": "1.61.0-alpha",
   "resolver": "1.61.0-alpha",
   "schema": 28,
@@ -1753,7 +1753,7 @@
       "status": "shipped",
       "since": "0.69.0-alpha",
       "summary": "Finds which indexed unit declares a symbol, and adds that unit to a file's uses clause",
-      "intro": "Read this when a symbol is undeclared and you need the unit to add to uses. find-unit --name X --in file looks the declaring unit up in the index and can add it to the file (--apply, with a backup unless --no-backup). Without --apply it is a dry run: it prints the uses-clause edit, exits 0 and writes nothing (--json prints the edit set and never writes). Exit 0 for a preview, an applied edit or a unit already in uses; 1 when no unit declares the symbol or no edit can be computed; 2 on missing arguments or no database.",
+      "intro": "Read this when a symbol is undeclared and you need the unit to add to uses. find-unit --name X --in file looks the declaring unit up in the index and can add it to the file (--apply, with a backup unless --no-backup). Since 1.62 --apply is built with `--project <X.dproj>` and rolled back on a failed build (--no-compile-gate writes unbuilt). Without --apply it is a dry run that writes nothing (--json too). Exit 0 for a preview, an applied edit or a unit already in uses; 1 when no unit declares the symbol or no edit can be computed; 2 on missing arguments or no database.",
       "wikiPage": "find-unit",
       "surfaces": [
         {
@@ -1779,12 +1779,27 @@
               "name": "--no-backup"
             },
             {
+              "name": "--project",
+              "arg": "<X.dproj>"
+            },
+            {
+              "name": "--no-compile-gate"
+            },
+            {
+              "name": "--rsvars",
+              "arg": "<bat>"
+            },
+            {
+              "name": "--build-timeout",
+              "arg": "<s>"
+            },
+            {
               "name": "--db",
               "arg": "<db>"
             }
           ],
           "helpOrder": 66,
-          "help": ["  drag-lint find-unit --name <Symbol> --in <file> [--json|--apply|--no-backup] --db <db> [--place library,project,repository] [--quiet]  - add the declaring unit to uses"]
+          "help": ["  drag-lint find-unit --name <Symbol> --in <file> [--json|--apply|--no-backup] --db <db> [--place library,project,repository] [--quiet] [--project <X.dproj>] [--no-compile-gate] [--rsvars <bat>] [--build-timeout <s>]  - add the declaring unit to uses"]
         },
         {
           "type": "ide-menu",
@@ -1806,10 +1821,10 @@
         }
       ],
       "verified": {
-        "date": "2026-10-26",
+        "date": "2026-12-01",
         "by": "ENGINE",
-        "build": "1.35.1-alpha",
-        "surfaceHash": "40d24c8ad62169300ce5e93a76eef22d493a18b2f45355ba34292ef0eeaa7c2f"
+        "build": "1.62.0-alpha",
+        "surfaceHash": "7cdce30e12ac37a2cc2f33407a6bb86ca7aba67ae0d94003f253d0609392bbdc"
       }
     },
     {
@@ -3971,7 +3986,7 @@
       "verified": {
         "date": "2026-12-01",
         "by": "ENGINE",
-        "build": "1.61.0-alpha",
+        "build": "1.62.0-alpha",
         "surfaceHash": "264f656dd921eeadab888aee0f3c8a1f6afaa2b24e65f996e18c3a3b1ac310e3"
       }
     },
@@ -4433,7 +4448,7 @@
       "verified": {
         "date": "2026-12-01",
         "by": "ENGINE",
-        "build": "1.61.0-alpha",
+        "build": "1.62.0-alpha",
         "surfaceHash": "264f656dd921eeadab888aee0f3c8a1f6afaa2b24e65f996e18c3a3b1ac310e3"
       }
     },
@@ -6852,7 +6867,7 @@
       "verified": {
         "date": "2026-12-01",
         "by": "ENGINE",
-        "build": "1.61.0-alpha",
+        "build": "1.62.0-alpha",
         "surfaceHash": "264f656dd921eeadab888aee0f3c8a1f6afaa2b24e65f996e18c3a3b1ac310e3"
       }
     },
@@ -9578,7 +9593,7 @@
       "status": "shipped",
       "since": "0.69.0-alpha",
       "summary": "Deletes a symbol if and only if it has zero references in the index",
-      "intro": "Read this when you want to remove dead code without breaking a live caller: safe-delete deletes a symbol only if the index shows zero references to it. Without --apply it is a dry run: it prints the deletion and exits 0, writing nothing (--json prints the edit set and also never writes). Exit 0 for a preview or a completed delete, 1 when no edit is computed, 2 when the symbol is still referenced (REFUSED), the arguments are incomplete or the --db is missing.",
+      "intro": "Read this when you want to remove dead code without breaking a live caller: safe-delete deletes a symbol only if the index shows zero references to it. Since 1.62 --apply is built with `--project <X.dproj>` and rolled back on a failed build (--no-compile-gate writes unbuilt). Without --apply it is a dry run that writes nothing (--json too). Exit 0 for a preview or a completed delete, 1 when no edit is computed, 2 when the symbol is still referenced (REFUSED), the arguments are incomplete or the --db is missing.",
       "wikiPage": "safe-delete",
       "surfaces": [
         {
@@ -9600,12 +9615,27 @@
               "name": "--no-backup"
             },
             {
+              "name": "--project",
+              "arg": "<X.dproj>"
+            },
+            {
+              "name": "--no-compile-gate"
+            },
+            {
+              "name": "--rsvars",
+              "arg": "<bat>"
+            },
+            {
+              "name": "--build-timeout",
+              "arg": "<s>"
+            },
+            {
               "name": "--db",
               "arg": "<db>"
             }
           ],
           "helpOrder": 67,
-          "help": ["  drag-lint safe-delete --name <QName> [--json|--apply|--no-backup] --db <db>   - delete a symbol iff it has zero references"]
+          "help": ["  drag-lint safe-delete --name <QName> [--json|--apply|--no-backup] --db <db> [--project <X.dproj>] [--no-compile-gate] [--rsvars <bat>] [--build-timeout <s>]   - delete a symbol iff it has zero references"]
         },
         {
           "type": "ide-menu",
@@ -9626,10 +9656,10 @@
         }
       ],
       "verified": {
-        "date": "2026-10-26",
+        "date": "2026-12-01",
         "by": "ENGINE",
-        "build": "1.35.1-alpha",
-        "surfaceHash": "371260523f0cda2436bb928a0e5967355c5d3ee3f6ddaad00b3abff5b9f9b2a7"
+        "build": "1.62.0-alpha",
+        "surfaceHash": "25a546824ddfde9cec38fb33916c7723630073cf198499f1794e95fa4db2713e"
       }
     },
     {
@@ -9691,7 +9721,7 @@
       "status": "shipped",
       "since": "1.44.1-alpha",
       "summary": "Removes with blocks, proving every name binds to what it bound before",
-      "intro": "Read this when you want a with statement gone without a name silently changing meaning. --plan names, for every with in a file or a project, whether it can be removed and exactly why not; --apply rewrites through the compile gate, then re-indexes a copy of the DB and rolls back if any reference binds elsewhere. Since 1.52.2 the with fixes of lint --fix (fix all, the IDE's Fix all in unit) carry the same after proof and are declined when a binding would change; since 1.52.3 that proof re-indexes a scratch copy of the file and never writes your source, also not on a dry run.",
+      "intro": "Read this when you want a with statement gone without a name silently changing meaning. --plan names, for every with in a file or a project, whether it can be removed and exactly why not; --apply rewrites through the compile gate, then re-indexes a copy of the DB and rolls back if any reference binds elsewhere. Since 1.52.2 the with fixes of lint --fix (fix all, the IDE's Fix all in unit) carry the same after proof and are declined when a binding would change; since 1.52.3 that proof re-indexes a scratch copy and never writes your source. Since 1.62 a with in a generated region is refused.",
       "wikiPage": "unwith",
       "surfaces": [
         {
@@ -9811,9 +9841,9 @@
       ],
       "notes": "lane 144 unwith; guard tests\\autotest\\run_unwith.ps1",
       "verified": {
-        "date": "2026-11-21",
+        "date": "2026-12-01",
         "by": "ENGINE",
-        "build": "1.52.2-alpha",
+        "build": "1.62.0-alpha",
         "surfaceHash": "8433300beda108050279e7ee108a80c70294d2a5b1d82fa7b1fa165f9551b425"
       }
     },
@@ -17131,7 +17161,7 @@
       "verified": {
         "date": "2026-12-01",
         "by": "ENGINE",
-        "build": "1.61.0-alpha",
+        "build": "1.62.0-alpha",
         "surfaceHash": "5d66b88f7fd11208ee24128fe3088d3fd5a1bc0e9bec747dc36802f8e6b5e6a1"
       }
     },
@@ -17208,7 +17238,7 @@
       "verified": {
         "date": "2026-12-01",
         "by": "ENGINE",
-        "build": "1.61.0-alpha",
+        "build": "1.62.0-alpha",
         "surfaceHash": "e1555e4f4e7464883bf6276e670839537f559608339c072da5d8c01829e8dfc2"
       }
     },
@@ -17862,7 +17892,7 @@
       "verified": {
         "date": "2026-12-01",
         "by": "ENGINE",
-        "build": "1.61.0-alpha",
+        "build": "1.62.0-alpha",
         "surfaceHash": "9f4edfd8b50e575d50b01f06c346aa48ebcc701c4261122d5ce581368bbce9f2"
       }
     },
@@ -18938,7 +18968,7 @@
       "verified": {
         "date": "2026-12-01",
         "by": "ENGINE",
-        "build": "1.61.0-alpha",
+        "build": "1.62.0-alpha",
         "surfaceHash": "ff031bb6e6d15e34eb36cc4d6d0e60e2f4e773ef12846da009ded3ea617b3203"
       }
     },
@@ -19023,7 +19053,7 @@
       "verified": {
         "date": "2026-12-01",
         "by": "ENGINE",
-        "build": "1.61.0-alpha",
+        "build": "1.62.0-alpha",
         "surfaceHash": "042f5b653bb1fb0535d870851d8aced127a3106d6477b58bcc33d74b4b2366d0"
       }
     },
@@ -24348,6 +24378,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "lock-order-inversion"
+      },
+      {
+        "id": "rule.lookup-source-filtered",
+        "title": "lookup-source-filtered",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A lookup field (a field-repository row with a DESTTABLE) takes its values from a dataset that may not hold every row of the table --... (project-wide, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule lookup-source-filtered"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "lookup-source-filtered"
       },
       {
         "id": "rule.loop-condition-invariant",

@@ -761,6 +761,7 @@ One line per rule, linking the rule reference. Counts: see [Features](Features#l
 * [local-var-casing](rules#local-var-casing) -- naming, info, fixable
 * [locale-sensitive-conversion](rules#locale-sensitive-conversion) -- platform, warning, fixable
 * [lock-order-inversion](rules#lock-order-inversion) -- bug-patterns, warning
+* [lookup-source-filtered](rules#lookup-source-filtered) -- project-wide, warning
 * [loop-condition-invariant](rules#loop-condition-invariant) -- bug-patterns, warning
 * [loop-control-flag](rules#loop-control-flag) -- refactoring, hint
 * [loop-executes-at-most-once](rules#loop-executes-at-most-once) -- bug-patterns, warning

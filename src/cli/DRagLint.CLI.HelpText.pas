@@ -394,8 +394,8 @@ begin
   Writeln('     --methods tobyte,frombyte,tointeger,frominteger,tostring,fromstring (default: all 6); --tostring rtti (default, RTTI GetEnumName) or case (explicit case statement)');
   Writeln('     idempotent: a helper for the enum already indexed anywhere -> action=exists, no edit');
   Writeln('  drag-lint helpers-of <T> [--json] --db <db>   - list record/class helper edges targeting type T anywhere in the index');
-  Writeln('  drag-lint find-unit --name <Symbol> --in <file> [--json|--apply|--no-backup] --db <db> [--place library,project,repository] [--quiet]  - add the declaring unit to uses');
-  Writeln('  drag-lint safe-delete --name <QName> [--json|--apply|--no-backup] --db <db>   - delete a symbol iff it has zero references');
+  Writeln('  drag-lint find-unit --name <Symbol> --in <file> [--json|--apply|--no-backup] --db <db> [--place library,project,repository] [--quiet] [--project <X.dproj>] [--no-compile-gate] [--rsvars <bat>] [--build-timeout <s>]  - add the declaring unit to uses');
+  Writeln('  drag-lint safe-delete --name <QName> [--json|--apply|--no-backup] --db <db> [--project <X.dproj>] [--no-compile-gate] [--rsvars <bat>] [--build-timeout <s>]   - delete a symbol iff it has zero references');
   Writeln('  drag-lint extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> [--json|--apply|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]]  - pull a statement run into a new method');
   Writeln('  drag-lint unwith --db <db> [--in <F> [--line <N>]] (--plan | --apply --project <X.dproj>) [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <L>|none] [--exclude-under <dir>]... [--no-backup] [--build-config <c>] [--no-preprocess] [--json|--format json]  - remove with blocks, proved binding by binding');
   Writeln('  drag-lint find-deadcode [--kind method|function|...] [--include-private] [--db PATH]');
@@ -1410,12 +1410,12 @@ begin
   end;
   if pVerb = 'find-unit' then
   begin
-    Writeln('  drag-lint find-unit --name <Symbol> --in <file> [--json|--apply|--no-backup] --db <db> [--place library,project,repository] [--quiet]  - add the declaring unit to uses');
+    Writeln('  drag-lint find-unit --name <Symbol> --in <file> [--json|--apply|--no-backup] --db <db> [--place library,project,repository] [--quiet] [--project <X.dproj>] [--no-compile-gate] [--rsvars <bat>] [--build-timeout <s>]  - add the declaring unit to uses');
     Exit;
   end;
   if pVerb = 'safe-delete' then
   begin
-    Writeln('  drag-lint safe-delete --name <QName> [--json|--apply|--no-backup] --db <db>   - delete a symbol iff it has zero references');
+    Writeln('  drag-lint safe-delete --name <QName> [--json|--apply|--no-backup] --db <db> [--project <X.dproj>] [--no-compile-gate] [--rsvars <bat>] [--build-timeout <s>]   - delete a symbol iff it has zero references');
     Exit;
   end;
   if pVerb = 'extract-method' then

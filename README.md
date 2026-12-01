@@ -898,7 +898,7 @@ be written and writes nothing. This verb replaces `Register-DragLintProtocol.ps1
 |---|---:|---|
 | [Indexing](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#indexing) | 19 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#indexing) |
 | [Search and navigation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#search-and-navigation) | 40 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#search-and-navigation) |
-| [Linting](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#linting) | 96 (+ 484 rules, 132 fixable) | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#linting) |
+| [Linting](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#linting) | 96 (+ 485 rules, 132 fixable) | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#linting) |
 | [Documentation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#documentation) | 14 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#documentation) |
 | [Refactoring and code generation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#refactoring-and-code-generation) | 24 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#refactoring-and-code-generation) |
 | [Component conversion](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#component-conversion) | 26 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#component-conversion) |
@@ -1083,7 +1083,7 @@ Win64 build.
 
 #### Lint
 
-**484 rules across 18 categories -- 372 built-in + 112 external `.scm`, 386
+**485 rules across 18 categories -- 373 built-in + 112 external `.scm`, 386
 enabled by default, 132 with an auto-fix.**
 
 | Command | What it does | Notable flags |
@@ -1152,7 +1152,8 @@ warning and hint counts of both builds, every error line, and the warnings / hin
 
 | Command | What it does | Notable flags |
 |---|---|---|
-| `document --qname <q>` | Generate/repair a managed DocInsight comment for one symbol (every overload of the name) | `--apply`, `--json` |
+| `document --qname <q>` | Generate/repair a managed DocInsight comment for one symbol (every overload of the name) +
+
 | `document --unit <f.pas>` | Document every public decl in a unit (facts-only by default; trivial accessors skipped) | `--apply`, `--stubs`, `--include-accessors` |
 | `document --project <p>` | Document every public decl the project owns (vendored roots skipped unless told otherwise); `--apply` refuses (exit 1) an unfinished index and a file whose rescan failed | `--stubs`, `--apply`, `--reindex`, `--document-third-party` |
 | [`document-all`](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/document-all) | Document every public decl in every indexed unit (no project scope) | `--stubs`, `--apply` |
@@ -1171,8 +1172,9 @@ warning and hint counts of both builds, every error line, and the warnings / hin
 |---|---|---|
 | `rename --kind symbol --name <q> --to <new> --db <db>` | Cross-unit rename (declaration + every reference). Refuses (exit 2, naming the file) when the old name is used in an indexed `.inc` include: refs inside `{$I}` text are not indexed until extractor 1.22. Renaming an event handler also rewrites its `OnClick = Name` binding in the form's text `.dfm`; a binary `.dfm` that holds the name refuses (exit 2, naming the `.dfm`). `--json` reports each edit at the identifier it replaces **`--apply` is proved and gated (1.44.1):** every identifier token of the old name is decided as an edit, another symbol's (binding, or the receiver's static type via `ref_types` + `ref_receivers`), or a named refusal (exit 2, nothing written); every token of the new name is checked for capture, because a rename that compiles can still bind differently. A method renames with its overloads, overrides and implementers. `--plan [--json]` reports it all, exit 0. A write needs `--project <X.dproj>` (or a DB at `<folder>\_D-RAG\<base>.sqlite`, whose project it is) and passes the compile gate: baseline build, all-or-nothing write, after build, rollback. `--no-compile` is refused with `--apply`. A form component (a published field of a form class) renames with its text `.dfm` (`object` / `inherited` headers, `Prop = Name`) and its descendants' forms; a string that names it (`FindComponent('Name')`) refuses `[name-in-string]`, a frame's component overridden in a host form under `inline` refuses `[dfm-name-unbound]`; `--apply` prints the `compile gate:` lines of both builds on stderr (1.51). | `--apply`, `--no-backup`, `--json` |
 | `rename --kind param --in <f> --line <L> --col <C> --to <new>` | Routine-local rename (parameter/variable). An occurrence under a `with` is decided by the index (`--db`), else refused; a routine already using the new name refuses; `--apply` passes the compile gate like `--kind symbol` | `--apply` |
-| `find-unit --name <X> --in <file> --apply` | Add the declaring unit to `uses` | |
-| [`safe-delete`](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/safe-delete) `--name <q> --db <db>` | Delete a symbol iff it has zero references | `--apply`, `--json` |
+| `find-unit --name <X> --in <file> --apply` | Add the declaring unit to `uses` (gated by default) | `--project`, `--no-compile-gate`, `--rsvars`, `--build-timeout` |
+| [`safe-delete`](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/safe-delete) `--name <q> --db <db>` | Delete a symbol iff it has zero references +
+
 | [`extract-method`](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/extract-method) `--in <f> --from-line --to-line --name <n>` | Pull a statement run into a new method | `--apply` |
 | [`unwith`](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/unwith) `--db <db> [--in <f> [--line <n>]] --plan` | Remove `with` blocks, proved binding by binding; every refusal named | `--apply --project` |
 | [`narrow-param`](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/narrow-param) `--routine <QName> [--param <name>] --plan --db <db>` | Retype a class-typed parameter to the deepest ancestor its uses need; every refusal named | `--all`, `--apply --project`, `--show-bound` (each member binding with its reason); without `--project` the index's own project bounds the plan |
@@ -1193,6 +1195,8 @@ assumed: 10 markers in a real file survived a `drag-lint format` run with
 whitespace as the only difference, and one-line `try ... except end;` statements
 were not rewrapped. (Splitting or joining a line *would* re-hash a marker; that
 is the boundary of the guarantee.)
+
+**Generated units are exempt from the size rules (1.62).** A unit carrying a generator `DB-RAD` region marker with `hash=` (gen-orm / gen-dataservice output) is skipped by `cyclomatic-complexity`, `cognitive-complexity`, `god-class`, `duplicate-code`, `unit-too-large` and `method-too-long`; every other rule still runs.
 
 **Whole-routine metric reviews are bound to the number.** For the seven rules
 whose subject is an entire routine -- `too-many-exit-points`,
@@ -1361,10 +1365,10 @@ CLI-only verbs).
 | `run_compile_check` | Spawn dcc/msbuild against a file or project; return H/W/E/F diagnostics as JSON |
 | `check_init` | Is a unit variable or field set before it is used: SET, NEVER-SET or MAY-BE-UNSET (scaffold answer in 1.52 until the happens-before solver lands) |
 
-### Lint rule pack (484 rules)
+### Lint rule pack (485 rules)
 
 Run `drag-lint rules` for the authoritative, always-current catalog (built-in +
-external `.scm`). As of v1.56.0-alpha: **484 rules across 18 categories -- 372
+external `.scm`). As of v1.56.0-alpha: **485 rules across 18 categories -- 372
 built-in and 112 external `.scm`, 386 enabled by default, and 132 with an
 auto-fix.** The table below is a small sample of the built-in rules:
 

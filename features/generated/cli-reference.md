@@ -819,6 +819,10 @@ drag-lint find-unit --name <Symbol> --in <file> [--json|--apply|--no-backup] --d
 | `--json` |  |  |  |
 | `--apply` |  |  |  |
 | `--no-backup` |  |  |  |
+| `--project` | `<X.dproj>` |  |  |
+| `--no-compile-gate` |  |  |  |
+| `--rsvars` | `<bat>` |  |  |
+| `--build-timeout` | `<s>` |  |  |
 | `--db` | `<db>` |  |  |
 
 Described in [find-unit](../../docs/wiki/find-unit.md).
@@ -2172,6 +2176,10 @@ drag-lint safe-delete --name <QName> [--json|--apply|--no-backup] --db <db> - de
 | `--json` |  |  |  |
 | `--apply` |  |  |  |
 | `--no-backup` |  |  |  |
+| `--project` | `<X.dproj>` |  |  |
+| `--no-compile-gate` |  |  |  |
+| `--rsvars` | `<bat>` |  |  |
+| `--build-timeout` | `<s>` |  |  |
 | `--db` | `<db>` |  |  |
 
 Described in [safe-delete](../../docs/wiki/safe-delete.md).

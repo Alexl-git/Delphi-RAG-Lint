@@ -145,7 +145,7 @@ Find symbols, callers, callees, text and types in the index.
 
 Rules, autofix, suppression markers and project-wide checks.
 
-**484 rules. 132 have an auto-fix. 386 are on by default.** 372 are built-in checks; 112 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
+**485 rules. 132 have an auto-fix. 386 are on by default.** 373 are built-in checks; 112 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
 
 | Category | Rules | With auto-fix |
 |---|---:|---:|
@@ -161,13 +161,13 @@ Rules, autofix, suppression markers and project-wide checks.
 | other | 17 | 4 |
 | platform | 16 | 4 |
 | policy | 6 | - |
-| project-wide | 61 | 9 |
+| project-wide | 62 | 9 |
 | refactoring | 31 | 11 |
 | resource-lifetime | 24 | 9 |
 | review-markers | 6 | 2 |
 | security | 31 | 2 |
 | structure | 21 | 9 |
-| **Total** | **484** | **132** |
+| **Total** | **485** | **132** |
 
 | Feature | Surfaces | Status |
 |---|---|---|
@@ -227,7 +227,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Lint rules: ambiguous uses, narrowing assignments, open abstracts, dead handlers](v156-oo-a-rules) | `lint`; `lint-all`; `lint-all`; `lint-all` |  |
 | [Lint rules: class and literal hygiene (locals, literals, DUnitX, Variant loops)](v156-oob-rules) | `lint-all`; `lint`; `lint`; `lint` |  |
 | [Lint rules: Single-precision Math calls and form-file smells](v156-math-dfm-rules) | `lint`; `lint`; `lint` |  |
-| [Lint rules](rules) | 484 rules, 132 fixable; `rules` |  |
+| [Lint rules](rules) | 485 rules, 132 fixable; `rules` |  |
 | [lint-project](lint-project) | `lint-project`; drag-lint > Code Quality > Project Structure Rules (god-class, layering...)... |  |
 | [lint-tree](lint-tree) | `lint-tree` |  |
 | [Lock order inversion rule](v156-lock-order-rule) | `lint-all` |  |

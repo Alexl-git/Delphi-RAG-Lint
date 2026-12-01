@@ -17,6 +17,12 @@ Extractor and resolver fingerprints are unchanged: no re-parse after this releas
 - LINT (CASTLIB): redundant-cast proves library enums, non-procedural aliases and unshadowed intrinsic scalars by name.
 - PERF (PERF3): library units are not linted nor sent to the LSP; `lint <file>` is PTW + fan-in scoped (ORM3 live lint about 27 % faster); doc-drift reads once (198 s -> 9 s).
 - TESTS (TESTINFRA3): EngineCompanions `-RequireConfig`; battery log-count guard; companion guard hardened (it could not fail before). PYCONV: runners converted from python to PowerShell with unchanged counts.
+- SAFETY (OWED-FIX): `find-unit --apply` and `safe-delete --apply` are gated by default (build with `--project <X.dproj>`, `--rsvars`, `--build-timeout`; rolled back on a failed build; `--no-compile-gate` writes unbuilt); `unwith`, `find-unit` and `safe-delete` stand down on `shutdown --db`; `unwith` refuses a `with` in a generated region and passes `--rsvars` to the gate.
+- CHARTS (G77S5): dot.exe uses a persistent font cache; `ask` / site several times faster, SVG unchanged; `PANGOCAIRO_BACKEND=win32` disables it.
+- PLUGIN (SHUTDOWN-AV): fixed an IDE shutdown access violation in rtl370.bpl. The ghost-text listener was inheritable, so a running engine child kept `accept()` blocked; the plugin abandoned the thread and the BPL unloaded under it. The listener is now private, the accept loop polls, and every bounded plugin join pins the BPL if it times out.
+- REPO (ORMGEN5): `gen-orm` / `gen-dataservice` refuse a table with an untyped column; client DI lists only referenced units. Units carrying a generator `DB-RAD` region marker are exempt from the six size rules (cyclomatic-complexity, cognitive-complexity, god-class, duplicate-code, unit-too-large, method-too-long); other rules still apply.
+- RULES (FP-WITH2): `with-hides-outer-symbol` lists every further hidden name per with block as `(+N more: ...)`; `magic-literal` ignores wide hex, long-precision float coefficients, numbers in string-bearing calls and layout-property assignments; `hardcoded-string` skips SQL fragments, ReadBoolean/WriteBoolean keys and Dbg* calls.
+- RULES (LOOKUP-LINT): new OFF-by-default rule `lookup-source-filtered` -- a lookup field whose dataset holder is also filtered or ranked among the `repo lookup-source` candidates; accepted by a `dl:ok` marker (hash included). Rule count 484 -> 485.
 
 ## v1.61.0-alpha -- 2026-11-30
 
