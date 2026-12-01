@@ -23,6 +23,11 @@ const
     '{"view":"gridLines","class":"TDBGrid","dataset":"qLines","table":"","columns":[]}],' +
     '"changeSet":{"changes":[]},"applied":0,"written":false,"backups":[]}';
 
+  WRITE_PLAN_JSON = '{"verb":"write-grid","plan":"CD34","view":"tvOrders","columns":[' +
+    '{"column":"tvOrdersID","index":0,"field":"ID","new":false},' +
+    '{"column":"tvOrdersQTY","index":1,"field":"QTY","new":false},' +
+    '{"column":"tvOrdersNOTE","index":2,"field":"NOTE","new":true}],"changeSet":{"changes":[]}}';
+
 var
   GPass, GFail: Integer;
 
@@ -44,6 +49,7 @@ procedure Cases;
 var
   Views: TArray<TFsDataset>;
   Error: string;
+  Existing: TArray<string>;
 begin
   Check('A1 read all grids', GridArgs(SUB_READ_GRID, 'C:\f\u.dfm', '', True) = '--dfm "C:\f\u.dfm" --json', GridArgs(SUB_READ_GRID, 'C:\f\u.dfm', '', True));
   Check('A2 read one view', GridArgs(SUB_READ_GRID, 'C:\f\u.dfm', 'tvA', True) = '--dfm "C:\f\u.dfm" --from tvA --json', GridArgs(SUB_READ_GRID, 'C:\f\u.dfm', 'tvA', True));
@@ -61,6 +67,14 @@ begin
   Check('B6 not JSON = error', not ParseGridViews('exit 1: boom', Views, Error) and (Pos('boom', Error) > 0), Error);
   Check('B7 JSON without views = error', not ParseGridViews('{"verb":"read-grid"}', Views, Error) and (Error <> ''));
   Check('B8 empty output = error', not ParseGridViews('', Views, Error) and (Error <> ''));
+  Existing:= GridExistingColumns(WRITE_PLAN_JSON);
+  Check('C1 existing columns skip the new one', (Length(Existing) = 2) and (Existing[0] = 'tvOrdersID') and (Existing[1] = 'tvOrdersQTY'));
+  Check('C2 no JSON = no columns', Length(GridExistingColumns('exit 1: boom')) = 0);
+  Check('C3 selection keeps only existing columns, in designer order, any case',
+    string.Join(',', GridColumnsOfSelection(['tvOrdersQTY', 'Button1', 'TVORDERSID', 'tvOrdersNOTE'], Existing)) = 'tvOrdersQTY,tvOrdersID');
+  Check('C4 nothing selected = nothing', Length(GridColumnsOfSelection(nil, Existing)) = 0);
+  Check('C5 --columns argument', GridColumnsArg(['a', 'b']) = ' --columns "a,b"');
+  Check('C6 no columns = no argument (plan id stays the 1.61 one)', GridColumnsArg(nil) = '');
 end;
 
 procedure ViewsOf(const pFile: string);

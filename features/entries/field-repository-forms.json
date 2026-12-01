@@ -42,7 +42,7 @@
     {
       "type": "ide-menu",
       "path": "drag-lint > Field Repository > Write to Grid or Layout...",
-      "steps": ["Open the form; select the grid in the designer, or pick it from the list", "Choose drag-lint > Field Repository > Write to Grid or Layout...", "Check the columns to add (only columns the grid lacks are offered) and press Apply (repo write-grid --to --select); the form is reloaded"]
+      "steps": ["Open the form; select the grid in the designer, or pick it from the list", "Choose drag-lint > Field Repository > Write to Grid or Layout...", "Select the existing columns to compare in the designer (none selected: a list asks which; Cancel stops)", "In the diff dialog tick the columns to add and the properties to change (tabs All changes, By column, DFM text; a property change is unticked until you tick it) and press Write N (repo write-grid --to --columns --select); the form is reloaded"]
     },
     {
       "type": "ide-menu",
@@ -53,6 +53,11 @@
       "type": "ide-menu",
       "path": "drag-lint > Field Repository > Generate Grid Column Events...",
       "steps": ["Open the form (saved); select the grid in the designer, or pick it from the list", "Choose drag-lint > Field Repository > Generate Grid Column Events...", "Read the dry-run summary and answer Yes (repo gen-events --dfm --unit --to --apply); handlers for the unassigned column events the repository has code for are created and assigned, and the form is reloaded"]
+    },
+    {
+      "type": "ide-menu",
+      "path": "drag-lint > Field Repository > Lookup Sources of This Form...",
+      "steps": ["Open the form (saved)", "Choose drag-lint > Field Repository > Lookup Sources of This Form...", "Read the report (repo lookup-source --form): per lookup field the dataset that holds the lookup table unfiltered (proved, accepted or ranked), the generated fallback, or blocked with the reason; nothing is written"]
     }
   ],
   "audience": "both",

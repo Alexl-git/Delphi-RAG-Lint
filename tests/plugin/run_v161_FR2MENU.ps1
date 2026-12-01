@@ -2,7 +2,7 @@
 <#
   run_v161_FR2MENU.ps1 -- FR2-MENU (1.61): the Field Repository menu rows for slice 2 and the in-process apply wiring.
 
-  H  headless console build of Cmd152 + Cmd.FieldRepo (no ToolsAPI): 15 TTIDE rows incl. the two new ones, the
+  H  headless console build of Cmd152 + Cmd.FieldRepo (no ToolsAPI): 16 TTIDE rows incl. the two new ones, the
      gen-calc / gen-events argument builders, the in-process apply verdict (applied / failed / fallback)
   S  source anchors that cannot be built without ToolsAPI: dclDragLintWizard.dpk and .dproj list FormApply and
      FormApplyOta, ApplySelection calls ApplyPlanInProcess for write-dfm only, before RunCliAsync
@@ -55,7 +55,7 @@ begin
         if lCmd.Caption = 'Generate Calculated-Field Handlers...' then lHasCalc:= lCmd.Visible and (lCmd.ParentPath = 'Field Repository');
         if lCmd.Caption = 'Generate Grid Column Events...' then lHasEvents:= lCmd.Visible and (lCmd.ParentPath = 'Field Repository');
       end;
-    Check(lCount = 15, 'fifteen TTIDE rows, got ' + IntToStr(lCount));
+    Check(lCount = 16, 'sixteen TTIDE rows, got ' + IntToStr(lCount));
     Check(lHasCalc, 'gen-calc row visible under Field Repository');
     Check(lHasEvents, 'gen-events row visible under Field Repository');
     Check(FieldRepoCalcGenArgs('C:\a b\f.dfm', 'qry1', False) = '--dfm "C:\a b\f.dfm" --unit "C:\a b\f.pas" --dataset "qry1"', 'calc dry: ' + FieldRepoCalcGenArgs('C:\a b\f.dfm', 'qry1', False));

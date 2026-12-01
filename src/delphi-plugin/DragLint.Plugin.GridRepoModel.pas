@@ -30,7 +30,23 @@ function GridArgs(const pSub, pDfm, pView: string; pJson: Boolean): string;
 /// <param name="pError">Why there are none; '' on success.</param>
 /// <returns>True when the output is a read-grid object with a views array (which may be empty).</returns>
 function ParseGridViews(const pOutput: string; out pViews: TArray<TFsDataset>; out pError: string): Boolean;
+/// <summary>The columns a `repo write-grid --json` dry run says the view already has (`new` false).</summary>
+/// <param name="pOutput">What the engine printed.</param>
+/// <returns>The component names (the `column` key), in plan order; empty when the output is no write-grid plan.</returns>
+function GridExistingColumns(const pOutput: string): TArray<string>;
 
+/// <summary>The part of the designer selection that is a column of the view.</summary>
+/// <param name="pSelected">Names of the components selected in the form designer.</param>
+/// <param name="pExisting">GridExistingColumns of the dry run.</param>
+/// <returns>The existing columns that are selected (any case; the plan's spelling), in selection order, no duplicates;
+/// empty when none is.</returns>
+function GridColumnsOfSelection(const pSelected, pExisting: TArray<string>): TArray<string>;
+
+/// <summary>The `--columns` argument of write-grid.</summary>
+/// <param name="pNames">The compared columns.</param>
+/// <returns>` --columns "a,b"`; '' when there are none (no argument: the plan id stays the 1.61 one).</returns>
+/// <remarks>The dry run and the apply run must pass the same list: the selection is part of the plan id.</remarks>
+function GridColumnsArg(const pNames: TArray<string>): string;
 implementation
 
 uses
@@ -79,4 +95,42 @@ begin
   end;
 end;
 
+function GridExistingColumns(const pOutput: string): TArray<string>;
+var
+  Root: TJSONValue;
+  List: TJSONArray;
+  Item: TJSONValue;
+begin
+  Result:= nil;
+  Root:= TJSONObject.ParseJSONValue(pOutput);
+  try
+    if Root is not TJSONObject then Exit;
+    if not TJSONObject(Root).TryGetValue<TJSONArray>('columns', List) then Exit;
+    for Item in List do
+      if not Item.GetValue<Boolean>('new', False) then Result:= Result + [Item.GetValue<string>('column', '')];
+  finally
+    Root.Free;
+  end;
+end;
+
+function GridColumnsOfSelection(const pSelected, pExisting: TArray<string>): TArray<string>;
+var
+  Name, Column, Taken: string;
+  Seen: Boolean;
+begin
+  Result:= nil;
+  for Name in pSelected do
+    for Column in pExisting do
+    begin
+      if not SameText(Name, Column) then Continue;
+      Seen:= False;
+      for Taken in Result do Seen:= Seen or (Taken = Column);
+      if not Seen then Result:= Result + [Column];
+    end;
+end;
+
+function GridColumnsArg(const pNames: TArray<string>): string;
+begin
+  Result:= (if Length(pNames) = 0 then '' else ' --columns "' + string.Join(',', pNames) + '"');
+end;
 end.
