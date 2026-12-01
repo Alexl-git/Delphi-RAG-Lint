@@ -40,17 +40,15 @@
 
   Symbols are ENUMERATED FROM THE INDEX, not hardcoded: a fixture row added
   by a later task is swept automatically instead of silently escaping
-  coverage. Enumeration reads the index DB via Python's stdlib sqlite3
-  (C:\Python314\python, read-only ?mode=ro open) -- there is no sqlite3 on
-  PATH in this environment, and several runners in tests/autotest already
-  read the index this way.
+  coverage. Enumeration reads the index DB through the engine's own
+  sqlite3.dll (tests\DlSqlite.ps1, read-only open) -- there is no sqlite3 on
+  PATH in this environment.
 
   Runs from a NEUTRAL CWD (C:\TEMP), pwsh 7.
 #>
 [CmdletBinding()]
 param(
-  [string]$Exe = '',
-  [string]$Py  = 'C:\Python314\python.exe'
+  [string]$Exe = ''
 )
 # Defaults that need the script path are resolved HERE, not in param(): Windows PowerShell 5 run with
 # -File leaves $PSScriptRoot/$MyInvocation empty inside an advanced script's param block (Repo became C:\).
@@ -62,16 +60,10 @@ function Check($n,$ok,$d=''){ Write-Host ("[{0}] {1} {2}" -f (@('FAIL','PASS')[[
 $script:Failed = $false
 
 $exePath  = (Resolve-Path $Exe).Path
+. "$PSScriptRoot\..\DlSqlite.ps1"; Import-DlSqlite -Dll (Join-Path (Split-Path -Parent $exePath) 'sqlite3.dll')
 $fxPreserve = (Resolve-Path (Join-Path $PSScriptRoot 'fixtures\docp3\preserve_tags.pas')).Path
 $fxShapes   = (Resolve-Path (Join-Path $PSScriptRoot 'fixtures\docp3\idempotency_shapes.pas')).Path
 
-# The historical default, else the first python on PATH (backlog #30: a fixed
-# C:\Python314 made this runner fail or skip on any other machine).
-if (-not (Test-Path $Py)) { $pyCmd = Get-Command python -ErrorAction SilentlyContinue | Select-Object -First 1; if ($pyCmd) { $Py = $pyCmd.Source } }
-if (-not (Test-Path $Py)) {
-  Write-Host "SKIP: no python found ($Py, nor on PATH) -- needed to enumerate symbols from the index" -ForegroundColor Yellow
-  exit 77
-}
 
 # ---------------------------------------------------------------------------
 # Helpers (standalone by convention -- every runner in this directory carries
@@ -114,31 +106,13 @@ function Get-DocBlockAtLine([string[]]$lines, [int]$declLine1) {
 # (qualified_name, start_line) for every symbol the index holds for $pasPath,
 # ordered by start_line. Read-only open so a concurrently-held write lock can
 # never block or corrupt.
-$pyEnum = @'
-import sqlite3, sys
-db, suffix = sys.argv[1], sys.argv[2]
-c = sqlite3.connect('file:' + db.replace('\\', '/') + '?mode=ro', uri=True)
-sql = ("select s.qualified_name, min(s.start_line) as sl from symbols s "
-       "join files f on f.id = s.file_id where f.path like ? "
-       "group by s.qualified_name order by sl")
-for qn, sl in c.execute(sql, ('%' + suffix,)):
-    print('%s\t%d' % (qn, sl))
-'@
-# v(ADP3 T3d2 N8): PID-qualified filename -- a fixed shared path here would
-# race if two runners (or two invocations of this one) executed concurrently,
-# each overwriting the file the other is about to read. The battery driver
-# runs runners sequentially today, so this was latent, not live; the PID
-# suffix makes it non-racing unconditionally instead of resting on that
-# convention. Content and every downstream reference are unchanged -- only
-# the filename gained a suffix.
-$pyEnumPath = Join-Path ([IO.Path]::GetTempPath()) ('draglint_sweep_enum_' + $PID + '.py')
-[IO.File]::WriteAllText($pyEnumPath, $pyEnum)
-
 function Get-Symbols([string]$db, [string]$suffix) {
-  $out = & { $ErrorActionPreference = 'Continue'; & $Py $pyEnumPath $db $suffix 2>$null }
+  $q = $suffix -replace "'", "''"
+  $sql = "select s.qualified_name, min(s.start_line) as sl from symbols s join files f on f.id = s.file_id where f.path like '%$q' group by s.qualified_name order by sl"
   $res = New-Object System.Collections.Generic.List[object]
-  foreach ($line in $out) {
-    if ($line -match '^(.+)\t(\d+)$') { $res.Add([pscustomobject]@{ QName = $Matches[1]; Line = [int]$Matches[2] }) }
+  foreach ($row in [DlSqlite]::Query($db, $sql)) {
+    $qn = if ($null -eq $row[0]) { 'None' } else { [string]$row[0] }
+    $res.Add([pscustomobject]@{ QName = $qn; Line = [int]$row[1] })
   }
   return $res
 }

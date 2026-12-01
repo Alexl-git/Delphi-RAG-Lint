@@ -51,6 +51,7 @@ $script:Failed = $false
 function Check($n,$ok,$d=''){ Write-Host ("[{0}] {1} {2}" -f (@('FAIL','PASS')[[int][bool]$ok]),$n,$d) -ForegroundColor (@('Red','Green')[[int][bool]$ok]); if(-not $ok){$script:Failed=$true} }
 
 $exePath = (Resolve-Path $Exe).Path
+. "$PSScriptRoot\..\DlSqlite.ps1"; Import-DlSqlite -Dll (Join-Path (Split-Path -Parent $exePath) 'sqlite3.dll')
 $root = Join-Path ([IO.Path]::GetTempPath()) "dl-projtags-$PID"
 if (Test-Path $root) { Remove-Item -Recurse -Force $root }
 try {
@@ -395,9 +396,8 @@ Check 'NAME: no entry is ever tagged with the DB file name' (([IO.File]::ReadAll
 # deleting the row from a scratch copy.
 $dbL = Join-Path $root 'LegacyName.sqlite'
 Copy-Item -LiteralPath $dbX -Destination $dbL
-# No embedded double quotes in -c: Windows PowerShell 5.1 passes them to a native exe unescaped.
-python -c "import sqlite3,sys; c=sqlite3.connect(sys.argv[1]); c.execute('DELETE FROM schema_meta WHERE key=?', ('project_tag',)); c.commit(); print(c.execute('SELECT COUNT(*) FROM schema_meta WHERE key=?', ('project_tag',)).fetchone()[0]); c.close()" $dbL | Out-Null
-$left = python -c "import sqlite3,sys; c=sqlite3.connect(sys.argv[1]); print(c.execute('SELECT COUNT(*) FROM schema_meta WHERE key=?', ('project_tag',)).fetchone()[0]); c.close()" $dbL
+[void][DlSqlite]::Exec($dbL, "DELETE FROM schema_meta WHERE key='project_tag'")
+$left = [DlSqlite]::Scalar($dbL, "SELECT COUNT(*) FROM schema_meta WHERE key='project_tag'")
 Check 'FALLBACK setup: the copy has no project_tag row' ("$left".Trim() -eq '0') "rows=$left"
 $r = Run @('document', '--unit', $uShared, '--db', $dbL, '--apply', '--no-backup')
 $cf = CalledFrom (Shared)

@@ -18,6 +18,7 @@ $ErrorActionPreference = "Stop"
 $repo = (Resolve-Path (Join-Path $PSScriptRoot "..\..\..")).Path
 Set-Location $repo
 $exePath = (Resolve-Path $Exe).Path
+. "$PSScriptRoot\..\..\DlSqlite.ps1"; Import-DlSqlite -Dll (Join-Path (Split-Path -Parent $exePath) 'sqlite3.dll')
 $scratch = Join-Path C:\TEMP "draglint_dctypes_$PID"
 $script:fail = $false
 function Check([string]$Name, [bool]$Ok, [string]$Detail = '') {
@@ -53,9 +54,7 @@ try {
   & { $ErrorActionPreference = 'Continue'; & $exePath index $src --db $db 2>&1 | ForEach-Object { "$_" } } | Out-Null
   $old = Join-Path $scratch 'old.sqlite'
   Copy-Item $db $old
-  $py = Join-Path $scratch 'drop.py'
-  [IO.File]::WriteAllText($py, "import sqlite3, sys`nc = sqlite3.connect(sys.argv[1])`nc.execute('DROP TABLE ref_types')`nc.execute('DELETE FROM type_ancestors')`nc.commit()`nc.close()`n")
-  python -I $py $old
+  [void][DlSqlite]::Exec($old, 'DROP TABLE ref_types; DELETE FROM type_ancestors')
   $rows = @(& { $ErrorActionPreference = 'Continue'; & $exePath sql --db $db --query "SELECT count(*) FROM ref_types" 2>&1 | ForEach-Object { "$_" } }) -join ' '
   $gone = @(& { $ErrorActionPreference = 'Continue'; & $exePath sql --db $old --query "SELECT name FROM sqlite_master WHERE name = 'ref_types'" 2>&1 | ForEach-Object { "$_" } }) -join ' '
   Check 'the fixture DB has ref_types rows' ($rows -notmatch '\b0\b\s*$') $rows

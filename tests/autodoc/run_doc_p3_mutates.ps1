@@ -42,6 +42,7 @@ $script:Failed = $false
 function Check($n,$ok,$d=''){ Write-Host ("[{0}] {1} {2}" -f (@('FAIL','PASS')[[int]$ok]),$n,$d) -ForegroundColor (@('Red','Green')[[int]$ok]); if(-not $ok){$script:Failed=$true} }
 
 $exePath = (Resolve-Path $Exe).Path
+. "$PSScriptRoot\..\DlSqlite.ps1"; Import-DlSqlite -Dll (Join-Path (Split-Path -Parent $exePath) 'sqlite3.dll')
 $fx      = (Resolve-Path (Join-Path $PSScriptRoot 'fixtures\docp3\mutates.pas')).Path
 
 function Get-FileMd5([string]$p) { (Get-FileHash -Algorithm MD5 -Path $p).Hash }
@@ -82,16 +83,11 @@ function Get-MutatesLine([string]$block) {
 # symbol_facts.mutates_params for the routine named $name, read straight out of
 # the DB. '<null>' when the column is NULL, '<norow>' when there is no facts row.
 function Get-StoredMutates([string]$db, [string]$name) {
-  $py = @"
-import sqlite3, sys
-c = sqlite3.connect(r'$db')
-r = c.execute('''SELECT f.mutates_params FROM symbols s
-                 LEFT JOIN symbol_facts f ON f.symbol_id = s.id
-                 WHERE s.name = ? AND f.symbol_id IS NOT NULL''', ('$name',)).fetchall()
-if not r: print('<norow>')
-else: print('<null>' if r[0][0] is None else r[0][0])
-"@
-  return ((& { $ErrorActionPreference = 'Continue'; python -c $(if ($PSVersionTable.PSVersion.Major -lt 7) { $py.Replace('"', '\"') } else { $py }) 2>&1 | ForEach-Object { "$_" } }) -join ' ').Trim()
+  $qn = $name -replace "'", "''"
+  $r = [DlSqlite]::Query($db, "SELECT f.mutates_params FROM symbols s LEFT JOIN symbol_facts f ON f.symbol_id = s.id WHERE s.name = '$qn' AND f.symbol_id IS NOT NULL")
+  if ($r.Count -eq 0) { return '<norow>' }
+  if ($null -eq $r[0][0]) { return '<null>' }
+  return ([string]$r[0][0]).Trim()
 }
 
 Push-Location C:\TEMP

@@ -16,8 +16,8 @@
   HasContent disjunct stays False), plus a NoCommentControl with no doc
   comment at all.
 
-  Asserts, after `index` (queried via Python stdlib sqlite3, read-only
-  ?mode=ro -- no sqlite3 on PATH in this environment):
+  Asserts, after `index` (queried through the engine's sqlite3.dll, read-only,
+  tests\DlSqlite.ps1 -- no sqlite3 on PATH in this environment):
     1. A symbol_docs row EXISTS for each of ExampleOnlySymbol/
        SeeAlsoOnlySymbol/SinceOnlySymbol, with the tag's own column
        populated (example_text/seealso_json/since_text respectively).
@@ -30,8 +30,7 @@
 #>
 [CmdletBinding()]
 param(
-  [string]$Exe = '',
-  [string]$Py  = 'C:\Python314\python.exe'
+  [string]$Exe = ''
 )
 # Defaults that need the script path are resolved HERE, not in param(): Windows PowerShell 5 run with
 # -File leaves $PSScriptRoot/$MyInvocation empty inside an advanced script's param block (Repo became C:\).
@@ -42,15 +41,9 @@ $ErrorActionPreference = 'Continue'
 function Check($n,$ok,$d=''){ Write-Host ("[{0}] {1} {2}" -f (@('FAIL','PASS')[[int]$ok]),$n,$d) -ForegroundColor (@('Red','Green')[[int]$ok]); if(-not $ok){$script:Failed=$true} }
 $script:Failed = $false
 
-# The historical default, else the first python on PATH (backlog #30: a fixed
-# C:\Python314 made this runner fail or skip on any other machine).
-if (-not (Test-Path $Py)) { $pyCmd = Get-Command python -ErrorAction SilentlyContinue | Select-Object -First 1; if ($pyCmd) { $Py = $pyCmd.Source } }
-if (-not (Test-Path $Py)) {
-  Write-Host "SKIP: no python found ($Py, nor on PATH) -- needed to read symbol_docs directly" -ForegroundColor Yellow
-  exit 77
-}
 
 $exePath = (Resolve-Path $Exe).Path
+. "$PSScriptRoot\..\DlSqlite.ps1"; Import-DlSqlite -Dll (Join-Path (Split-Path -Parent $exePath) 'sqlite3.dll')
 $fixture = (Resolve-Path (Join-Path $PSScriptRoot 'fixtures\docp3\indexcoverage.pas')).Path
 
 $scratch = Join-Path C:\TEMP "draglint_docp3indexcoverage_$PID"
@@ -60,46 +53,24 @@ $target = Join-Path $scratch 'indexcoverage.pas'
 $db     = Join-Path $scratch 'indexcoverage.sqlite'
 Copy-Item $fixture $target -Force
 
-# query.py <db> <name> -> SYMFOUND=0|1  HASROW=0|1  EXAMPLE=...  SEEALSO=...  SINCE=...
-# HASROW is "does a symbol_docs row exist for this symbol_id at all" (fetchone()
-# None-vs-not), independent of which column the row's content lives in -- so a
+# Get-Row <name> -> SYMFOUND=0|1  HASROW=0|1  EXAMPLE=...  SEEALSO=...  SINCE=...
+# HASROW is "does a symbol_docs row exist for this symbol_id at all" (row count
+# 0-vs-not), independent of which column the row's content lives in -- so a
 # future row whose three tag columns all happened to be empty would still read
 # HASROW=1 correctly (not conflated with "no row"), and the three positive
 # checks below additionally require the tag's OWN text to be populated.
-$queryPy = @'
-import sqlite3, sys
-db, name = sys.argv[1], sys.argv[2]
-con = sqlite3.connect("file:{}?mode=ro".format(db.replace(chr(92), "/")), uri=True)
-cur = con.cursor()
-srow = cur.execute("SELECT id FROM symbols WHERE name = ?", (name,)).fetchone()
-if srow is None:
-    print("SYMFOUND=0")
-    sys.exit(0)
-print("SYMFOUND=1")
-drow = cur.execute(
-    "SELECT example_text, seealso_json, since_text FROM symbol_docs WHERE symbol_id = ?",
-    (srow[0],)).fetchone()
-if drow is None:
-    print("HASROW=0")
-    print("EXAMPLE=")
-    print("SEEALSO=")
-    print("SINCE=")
-else:
-    print("HASROW=1")
-    example, seealso, since = drow
-    print("EXAMPLE={}".format(example if example else ""))
-    print("SEEALSO={}".format(seealso if seealso else ""))
-    print("SINCE={}".format(since if since else ""))
-'@
-$queryPyPath = Join-Path $scratch 'query.py'
-[System.IO.File]::WriteAllText($queryPyPath, $queryPy, [System.Text.Encoding]::ASCII)
-
 function Get-Row([string]$name) {
-  $out = & { $ErrorActionPreference = 'Continue'; & $Py $queryPyPath $db $name 2>$null }
+  $qn = $name -replace "'", "''"
   $h = @{}
-  foreach ($ln in $out) {
-    $m = [regex]::Match($ln, '^(\w+)=(.*)$')
-    if ($m.Success) { $h[$m.Groups[1].Value] = $m.Groups[2].Value }
+  $srow = [DlSqlite]::Query($db, "SELECT id FROM symbols WHERE name = '$qn'")
+  if ($srow.Count -eq 0) { $h['SYMFOUND'] = '0'; return $h }
+  $h['SYMFOUND'] = '1'
+  $drow = [DlSqlite]::Query($db, "SELECT example_text, seealso_json, since_text FROM symbol_docs WHERE symbol_id = $([long]$srow[0][0])")
+  if ($drow.Count -eq 0) {
+    $h['HASROW'] = '0'; $h['EXAMPLE'] = ''; $h['SEEALSO'] = ''; $h['SINCE'] = ''
+  } else {
+    $h['HASROW'] = '1'
+    $h['EXAMPLE'] = [string]$drow[0][0]; $h['SEEALSO'] = [string]$drow[0][1]; $h['SINCE'] = [string]$drow[0][2]
   }
   return $h
 }
