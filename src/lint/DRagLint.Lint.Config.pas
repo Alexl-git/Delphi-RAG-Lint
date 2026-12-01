@@ -359,8 +359,8 @@ type
     /// <summary>"ide_required_units" (v162 FP-WITH2.1b): unit-name PREFIXES the IDE re-adds to the uses clause
     /// of a form that carries a matching component (unused-unit-in-uses skips them for a unit whose sibling .dfm
     /// instantiates a Tcx / Tdx component). Empty when absent.</summary>
-    /// <remarks>A non-empty list REPLACES the built-in default (cx, dx); list both to keep it. The effective list
-    /// is process-wide, see ActiveIdeRequiredUnits.</remarks>
+    /// <remarks>A non-empty list REPLACES the built-in default (cx, dx); list both to keep it. Per config (see
+    /// EffectiveIdeRequiredUnits): nothing is shared between two loaded configs.</remarks>
     IdeRequiredUnits: TArray<string>;
     /// <summary>"schema_rules" -> "local_naming_match" (owner FR-6, 1.54 G-72): a local named after a
     /// field (tDIMABBR, fldDIMABBR) counts as that field for the schema rules. False when absent.</summary>
@@ -406,6 +406,9 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function FormObjectUseDefaultList: Boolean;
+    /// <summary>REVFIX-162A S2: the "ide_required_units" prefixes THIS config gives.</summary>
+    /// <returns>Lower-case, trimmed prefixes; the built-in pair cx, dx when the key is absent or empty.</returns>
+    function EffectiveIdeRequiredUnits: TArray<string>;
     /// <summary>Unit-scope "Disable rule" (PLAN 1.52 D1): is ARuleId silenced in this unit?</summary>
     /// <param name="ARuleId">Rule id of the finding (case-insensitive).</param>
     /// <param name="AUnitOrPath">A unit name or a file path; the path is reduced to its
@@ -945,35 +948,8 @@ function TypePrefixGapMessage(const AAncestor, AClassName: string): string;
 /// </remarks>
 function IsTypePrefixGapMessage(const AMessage: string): Boolean;
 
-/// <summary>v162 FP-WITH2.1b: the unit-name prefixes of the "ide_required_units" config key as last loaded.</summary>
-/// <returns>The lower-case prefixes the IDE re-adds for a form with a matching component; the built-in pair
-/// cx, dx when no config gave the key.</returns>
-/// <remarks>Process-wide (the project rules run without a config argument): the last config that gave a
-/// non-empty list wins. Not thread-safe against a concurrent config load; configs load once at start-up.</remarks>
-function ActiveIdeRequiredUnits: TArray<string>;
-
-/// <summary>v162 FP-WITH2.1b: sets the list ActiveIdeRequiredUnits returns (called by TLintConfig on load).</summary>
-/// <param name="AUnits">Unit-name prefixes, any case; an empty list leaves the current one.</param>
-procedure SetActiveIdeRequiredUnits(const AUnits: TArray<string>);
-
 implementation
 
-var
-  GIdeRequiredUnits: TArray<string>;
-
-function ActiveIdeRequiredUnits: TArray<string>;
-begin
-  Result:= GIdeRequiredUnits;
-  if Length(Result) = 0 then Result:= ['cx', 'dx'];
-end;
-
-procedure SetActiveIdeRequiredUnits(const AUnits: TArray<string>);
-begin
-  if Length(AUnits) = 0 then Exit;
-  GIdeRequiredUnits:= nil;
-  for var U: string in AUnits do
-    if Trim(U) <> '' then GIdeRequiredUnits:= GIdeRequiredUnits + [LowerCase(Trim(U))];
-end;
 
 const
   TYPE_PREFIX_MSG_MARK = ' should start with the "';
@@ -1190,8 +1166,7 @@ begin
   ApplyList('platform_divergent_allow', PlatformDivergentAllow);
   ApplyList('vendored_folders', VendoredFolders);
   ApplyList('own_paths', OwnPaths);
-  ApplyList('ide_required_units', IdeRequiredUnits); { v162 FP-WITH2.1b }
-  SetActiveIdeRequiredUnits(IdeRequiredUnits);
+  ApplyList('ide_required_units', IdeRequiredUnits); { v162 FP-WITH2.1b; per config since REVFIX-162A S2 }
   { two-way modernize (1.38): a scalar, so a profile simply overrides it }
   if AObj.GetValue('target_compiler') <> nil then TargetCompiler:= Trim(AObj.GetValue('target_compiler').Value);
   if AObj.GetValue('severity') is TJSONObject then
@@ -1341,6 +1316,16 @@ end;
 function TLintConfig.FormObjectUseDefaultList: Boolean;
 begin
   Result:= not FormObjectNoDefaultList;
+end;
+
+function TLintConfig.EffectiveIdeRequiredUnits: TArray<string>;
+begin
+  { PER CONFIG (REVFIX-162A S2). This was a process-wide global set by every load and kept when a
+    later config had no key, so serve / LSP linting two projects used whichever loaded last. }
+  Result:= nil;
+  for var U: string in IdeRequiredUnits do
+    if Trim(U) <> '' then Result:= Result + [LowerCase(Trim(U))];
+  if Length(Result) = 0 then Result:= ['cx', 'dx'];
 end;
 
 function TLintConfig.IsRuleExcludedInUnit(const ARuleId, AUnitOrPath: string): Boolean;

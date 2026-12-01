@@ -350,9 +350,40 @@ begin
     if TFile.Exists(Path) then TFile.Delete(Path);
   end;
 end;
+{ REVFIX-162A S2: "ide_required_units" belongs to the config that gave it.
+  Loading config A (key = zz) and then config B (no key) must leave B with the
+  default cx, dx -- before the fix the list was a process-wide global that B
+  inherited from A (serve / LSP / plugin linting two projects). }
+procedure TestIdeRequiredUnitsPerConfig;
+var
+  PathA, PathB: string;
+  A, B, D     : TLintConfig;
+begin
+  PathA:= TPath.Combine(TPath.GetTempPath, 'dl-ideunits-a-' + IntToStr(Random(MaxInt)) + '.json');
+  PathB:= TPath.Combine(TPath.GetTempPath, 'dl-ideunits-b-' + IntToStr(Random(MaxInt)) + '.json');
+  try
+    TFile.WriteAllText(PathA, '{ "ide_required_units": [" ZZ "] }');
+    TFile.WriteAllText(PathB, '{ "disabled": ["magic-number"] }');
+    A:= TLintConfig.Load(PathA, '');
+    B:= TLintConfig.Load(PathB, '');
+    Check('IR1 config A keeps its own list (trimmed, lower-cased)',
+      string.Join(',', A.EffectiveIdeRequiredUnits) = 'zz');
+    Check('IR2 config B (no key) loaded AFTER A gets the default, not A''s list',
+      string.Join(',', B.EffectiveIdeRequiredUnits) = 'cx,dx');
+    Check('IR3 config A is unchanged by loading B',
+      string.Join(',', A.EffectiveIdeRequiredUnits) = 'zz');
+    D:= TLintConfig.Load('', '');
+    Check('IR4 no config at all: default cx,dx', string.Join(',', D.EffectiveIdeRequiredUnits) = 'cx,dx');
+  finally
+    if TFile.Exists(PathA) then TFile.Delete(PathA);
+    if TFile.Exists(PathB) then TFile.Delete(PathB);
+  end;
+end;
+
 begin
   GPass:= 0; GFail:= 0;
   try
+    TestIdeRequiredUnitsPerConfig;
     TestConfig;
     TestNaming;
     TestAutoFix;
