@@ -261,7 +261,7 @@ end;
 function TV163FactReader.MemberStringValues(const ATarget: string): TV163Answer;
 var
   Q   : TFDQuery;
-  Vals: string;
+  Vals: TArray<string>;
 begin
   if not HasV163Facts then Exit(Doubt('pre-1.63 index: no member_string_writes facts'));
   Q:= TFDQuery.Create(nil);
@@ -271,18 +271,18 @@ begin
       'WHERE w.target_text = :t COLLATE NOCASE ORDER BY f.path, w.ordinal';
     Q.ParamByName('t').AsString:= ATarget;
     Q.Open;
-    Vals:= '';
+    Vals:= nil;
     while not Q.Eof do
     begin
       if Q.Fields[0].AsInteger <> 1 then
         Exit(Doubt(Format('not foldable at parse time: %s:%d', [Q.Fields[2].AsString, Q.Fields[3].AsInteger])));
-      Vals:= Vals + IfThen(Vals <> '', LINE_FEED) + Q.Fields[1].AsString;
+      Vals:= Vals + [Q.Fields[1].AsString];
       Q.Next;
     end;
   finally
     Q.Free;
   end;
-  Result:= Proved(Vals, 'every assignment of ' + ATarget + ' folds');
+  Result:= Proved(string.Join(LINE_FEED, Vals), 'every assignment of ' + ATarget + ' folds');
 end;
 
 function TV163FactReader.ArgCountAt(const APathSuffix: string; ALine, ACol: Integer): TV163Answer;

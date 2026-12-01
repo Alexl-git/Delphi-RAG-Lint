@@ -5568,7 +5568,7 @@ const
   V163_KEY_SHIFT = 32;
 
 type
-  TV163Collector = class
+  TV163Collector = class  // dl:ok high-response@d122 -- REVIEWED 2026-12-01 EXT163-FACTS: one post-walk pass over the CST for three facts (X6-1/2/3) that share the visit, the constant map and the parameter scope; splitting it would duplicate the walk
   private
     FState   : TWalkState;
     FModeIdx : TDictionary<Int64, TArray<Integer>>; { position -> References indexes ('member-access') }
@@ -5576,6 +5576,8 @@ type
     FConstNm : TDictionary<string, Boolean>;        { lower names this file declares as a constant }
     FSeByNode: TDictionary<Int64, Integer>;         { node key -> string_exprs ordinal }
     FNextOrd : Integer;
+    FStringExprs : TList<TStringExprPartRow>;
+    FMemberWrites: TList<TMemberStringWriteRow>;
     function PosKey(const ANode: TTSNode): Int64;
     function NodeKey(const ANode: TTSNode): Int64;
     function Unparen(const ANode: TTSNode): TTSNode;
@@ -5594,11 +5596,13 @@ type
     procedure VisitAssignment(const ANode: TTSNode; const AParams: TArray<string>);
     procedure Visit(const ANode: TTSNode; const AParams: TArray<string>);
   public
-    StringExprs: TList<TStringExprPartRow>;
-    MemberWrites: TList<TMemberStringWriteRow>;
     constructor Create(AState: TWalkState);
     destructor Destroy; override;
     procedure Run(const ARoot: TTSNode);
+    { the X6-2 rows, in ordinal / part order; owned by the collector }
+    property StringExprs: TList<TStringExprPartRow> read FStringExprs;
+    { the X6-3 rows, in source order; owned by the collector }
+    property MemberWrites: TList<TMemberStringWriteRow> read FMemberWrites;
   end;
 
 constructor TV163Collector.Create(AState: TWalkState);
@@ -5611,16 +5615,16 @@ begin
   FConsts     := TDictionary<string, string>.Create;
   FConstNm    := TDictionary<string, Boolean>.Create;
   FSeByNode   := TDictionary<Int64, Integer>.Create;
-  StringExprs := TList<TStringExprPartRow>.Create;
-  MemberWrites:= TList<TMemberStringWriteRow>.Create;
+  FStringExprs := TList<TStringExprPartRow>.Create;
+  FMemberWrites:= TList<TMemberStringWriteRow>.Create;
   for var Sym: TSymbol in FState.Symbols do
     if Sym.Kind in CONSTANT_KINDS then FConstNm.AddOrSetValue(LowerCase(Sym.Name), True);
 end;
 
 destructor TV163Collector.Destroy;
 begin
-  MemberWrites.Free;
-  StringExprs.Free;
+  FMemberWrites.Free;
+  FStringExprs.Free;
   FSeByNode.Free;
   FConstNm.Free;
   FConsts.Free;
