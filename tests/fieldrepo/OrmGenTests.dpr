@@ -54,6 +54,7 @@ uses
   DRagLint.FieldRepo.Schema in '..\..\src\sql\DRagLint.FieldRepo.Schema.pas',
   DRagLint.FieldRepo.FbImport in '..\..\src\sql\DRagLint.FieldRepo.FbImport.pas',
   DRagLint.FieldRepo.OrmGen in '..\..\src\sql\DRagLint.FieldRepo.OrmGen.pas',
+  DRagLint.Lint.GeneratedCode in '..\..\src\lint\DRagLint.Lint.GeneratedCode.pas',
   DRagLint.FieldRepo.OrmHeaders in '..\..\src\sql\DRagLint.FieldRepo.OrmHeaders.pas',
   DRagLint.FieldRepo.OrmUses in '..\..\src\sql\DRagLint.FieldRepo.OrmUses.pas',
   DRagLint.FieldRepo.DataServiceGen in '..\..\src\sql\DRagLint.FieldRepo.DataServiceGen.pas';
@@ -1094,6 +1095,33 @@ begin
     LConn.Free;
   end;
 end;
+{ v162 ORMGEN5.2 D4: a unit carrying the generator's DB-RAD region marker is exempt from the six size / complexity
+  rules; every other rule still runs; the same finding in a unit without the marker is kept (positive control). }
+procedure TestGeneratedCodeExemption;
+const
+  GEN_TEXT = 'unit uX;'#13#10'interface'#13#10'type'#13#10'  T = class'#13#10'{$REGION ''DB-RAD 1 hash=b591ea87b969450a''}'#13#10 +
+    '    fA: string;'#13#10'{$ENDREGION ''DB-RAD 1''}'#13#10'  end;'#13#10'implementation'#13#10'end.'#13#10;
+  HAND_TEXT = 'unit uY;'#13#10'interface'#13#10'type'#13#10'  T = class'#13#10'    fA: string;'#13#10'  end;'#13#10'implementation'#13#10'end.'#13#10;
+  END_ONLY = 'unit uZ;'#13#10'interface'#13#10'{$ENDREGION ''DB-RAD 1''}'#13#10'implementation'#13#10'end.'#13#10;
+var
+  LGen, LHand, LRule: string;
+begin
+  LGen := TPath.Combine(GDir, 'gen_marked.PAS');
+  LHand := TPath.Combine(GDir, 'hand_plain.PAS');
+  TFile.WriteAllText(LGen, GEN_TEXT, TEncoding.ASCII);
+  TFile.WriteAllText(LHand, HAND_TEXT, TEncoding.ASCII);
+  Check('GC1 the marker is a DB-RAD region START with a hash', HasGeneratorMarker(GEN_TEXT));
+  Check('GC2 control: no region -> no marker; an END line alone is no marker', not HasGeneratorMarker(HAND_TEXT) and not HasGeneratorMarker(END_ONLY));
+  for LRule in ['cyclomatic-complexity', 'cognitive-complexity', 'god-class', 'duplicate-code', 'unit-too-large', 'method-too-long'] do
+  begin
+    Check('GC3 ' + LRule + ' is dropped for a marked unit', DropForGeneratedCode(LRule, LGen));
+    Check('GC4 control: ' + LRule + ' is kept for an unmarked unit', not DropForGeneratedCode(LRule, LHand));
+  end;
+  Check('GC5 every other rule still runs on a marked unit',
+    not DropForGeneratedCode('unused-unit-in-uses', LGen) and not DropForGeneratedCode('syntax-error', LGen) and
+    not DropForGeneratedCode('magic-literal', LGen));
+  Check('GC6 a missing file is not marked', not DropForGeneratedCode('god-class', TPath.Combine(GDir, 'nope.PAS')));
+end;
 procedure TestVerb(const pRepoFile: string);
 var
   vOpt: TOrmVerbOptions;
@@ -1924,6 +1952,7 @@ begin
     TestWideMarker;
     TestHandTypesOutsideRegions;
     TestTypelessColumn;
+    TestGeneratedCodeExemption;
     TestGoldenDetectors;
     TestDiff;
     vRepo := NewFixtureRepo;
