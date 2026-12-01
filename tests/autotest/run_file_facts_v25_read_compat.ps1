@@ -9,7 +9,7 @@
 
   Fixture: tests\fixtures\file-facts-149\facts (Pascal units + text .dfm) copied to
   a temp dir and indexed by -Exe. Copies of that index are made the way an older
-  engine would have left them (python stdlib sqlite3, a script FILE run with -I):
+  engine would have left them (the engine's own sqlite3.dll through SqliteHelper.ps1):
     v24 copy: dfm_properties + comment_facts dropped, schema_version stamped
               min(engine, 24).
     v23 copy: also file_includes, dfm_objects, pp_regions, pp_directives,
@@ -28,7 +28,7 @@
   POSITIVE CONTROL: -Exe <the 1.49.0-alpha base engine> FAILS FRESH and W (it
   never creates the tables). The lane ran it with SCHEMA_VERSION temporarily 25 in
   the wt (REPORT.md); at 24 the stamps are 24 / 23 and the checks are the same.
-  Needs python; missing python = FATAL, never a skip. Run from a NEUTRAL CWD, pwsh 7.
+  Needs sqlite3.dll beside the exe; missing = FATAL, never a skip. Run from a NEUTRAL CWD, pwsh 7.
 #>
 [CmdletBinding()]
 param([string]$Exe = '')
@@ -39,8 +39,10 @@ $repo = (Resolve-Path "$PSScriptRoot\..\..").Path
 if ($Exe -eq '') { $Exe = Join-Path $repo 'src\cli\Win64\Debug\drag-lint.exe' }
 if (-not (Test-Path $Exe)) { Write-Host "run_file_facts_v25_read_compat: no engine at $Exe" -ForegroundColor Red; exit 2 }
 $Exe = (Resolve-Path $Exe).Path
-$py = (Get-Command python -ErrorAction SilentlyContinue).Source
-if (-not $py) { Write-Host 'FATAL: python not found (needed to make the old-schema copies)'; exit 2 }
+$py = Join-Path (Split-Path $Exe -Parent) 'sqlite3.dll'
+if (-not (Test-Path $py)) { Write-Host 'FATAL: sqlite3.dll not found (needed to make the old-schema copies)'; exit 2 }
+. (Join-Path $PSScriptRoot 'SqliteHelper.ps1')
+Initialize-DlSqlite -Dll (Join-Path (Split-Path $Exe -Parent) 'sqlite3.dll')
 
 $work = Join-Path $env:TEMP ('dl-ff-v25-rc-' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
 New-Item -ItemType Directory -Force $work | Out-Null
@@ -81,16 +83,11 @@ try {
   Check 'FRESH the engine creates dfm_properties and comment_facts' (($names -contains 'dfm_properties') -and ($names -contains 'comment_facts')) ''
   Write-Host "  engine schema v$engine"
 
-  $stamp = Join-Path $work 'stamp.py'
-  [IO.File]::WriteAllText($stamp, @'
-import sqlite3, sys
-c = sqlite3.connect(sys.argv[1])
-c.execute("UPDATE schema_meta SET value = ? WHERE key = 'schema_version'", (sys.argv[2],))
-for t in sys.argv[3].split(","):
-    c.execute("DROP TABLE IF EXISTS " + t)
-c.commit()
-c.close()
-'@)
+  function Stamp-Db([string]$Db, [string]$Ver, [string]$DropList) {
+    $sql = "UPDATE schema_meta SET value = '" + $Ver.Replace("'", "''") + "' WHERE key = 'schema_version';"
+    foreach ($t in $DropList.Split(',')) { $sql += ' DROP TABLE IF EXISTS "' + $t + '";' }
+    return (Invoke-DlSqlite $Db $sql)
+  }
   $drop24 = 'dfm_properties,comment_facts'
   $drop23 = $drop24 + ',file_includes,dfm_objects,pp_regions,pp_directives,dfm_nav_nodes,dfm_nav_props,project_settings'
   $copies = @(
@@ -99,8 +96,7 @@ c.close()
   foreach ($c in $copies) {
     $db = Join-Path $work "$($c.Tag).sqlite"
     [IO.File]::Copy($fresh, $db, $true)
-    & $py -I $stamp $db "$($c.Ver)" $c.Drop
-    if ($LASTEXITCODE -ne 0) { throw "stamp $db failed" }
+    if ((Stamp-Db $db "$($c.Ver)" $c.Drop) -lt 0) { throw "stamp $db failed" }
     $c | Add-Member -NotePropertyName Db -NotePropertyValue $db
     Write-Host "  -- $($c.Tag): stamped v$($c.Ver), dropped $($c.Drop)" -ForegroundColor Cyan
 

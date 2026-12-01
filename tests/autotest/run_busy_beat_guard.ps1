@@ -7,7 +7,7 @@
   The holder is found through the heartbeat pipes: an engine answers
   `status<TAB>beat<TAB>writing` with `writing=<db>|...`, the databases it writes.
 
-  TWO PROCESSES hold and wait on one scratch DB: python (_fk_perp.py --hold-ms)
+  TWO PROCESSES hold and wait on one scratch DB: a pwsh holder (_fk_perp_hold.ps1)
   holds BEGIN IMMEDIATE; a PowerShell runspace serves a heartbeat pipe in the
   holder's place; the victim is a real `index --resolve-only`.
 
@@ -20,7 +20,7 @@
     BB5 a real `index` publishes writing=<its db> when asked (RED before 1.41)
     BB6 the same engine asked WITHOUT `writing` carries no writing= field (old shape)
 
-  Scratch only (-WorkDir); never a real project DB. Needs python on PATH. pwsh 7.
+  Scratch only (-WorkDir); never a real project DB. pwsh 7.
 #>
 [CmdletBinding()]
 param(
@@ -38,7 +38,7 @@ $script:Failed = $false
 function Check([string]$Name, [bool]$Ok, [string]$Detail = '') {
   if ($Ok) { Write-Host "PASS  $Name  $Detail" } else { Write-Host "FAIL  $Name  $Detail" -ForegroundColor Red; $script:Failed = $true }
 }
-$perp = Join-Path $PSScriptRoot '_fk_perp.py'
+$perp = Join-Path $PSScriptRoot '_fk_perp_hold.ps1'
 $sid  = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value
 $sess = (Get-Process -Id $PID).SessionId
 function BeatLeaf([int]$ProcId) { return "drag-lint-beat-$sid-s$sess-p$ProcId" }
@@ -104,10 +104,11 @@ function Run-Exe([string[]]$ArgList, [hashtable]$EnvVars) {
   return @{ Code = $p.ExitCode; Out = ($o.Result + $e.Result); Secs = $sw.Elapsed.TotalSeconds }
 }
 
-# One scenario: python holds the lock HoldMs; optional fake beat; the victim reindexes.
+# One scenario: a pwsh holder holds the lock HoldMs; optional fake beat; the victim reindexes.
 function Run-Case([string]$Mode, [string]$DbField) {
   $out = Join-Path $WorkDir "perp-$Mode.out"
-  $hp = Start-Process python -ArgumentList @('-I', $perp, $db, 'BusyUnit1.pas', '--hold-ms', "$HoldMs") -PassThru -NoNewWindow -RedirectStandardOutput $out; $null = $hp.Handle
+  if (Test-Path $out) { [IO.File]::Delete($out) }
+  $hp = Start-Process pwsh -ArgumentList @('-NoProfile', '-File', $perp, '-DbFile', $db, '-Suffix', 'BusyUnit1.pas', '-HoldMs', "$HoldMs", '-SqliteDll', (Join-Path (Split-Path $Exe -Parent) 'sqlite3.dll'), '-OutFile', $out) -PassThru -NoNewWindow; $null = $hp.Handle
   $sw = [System.Diagnostics.Stopwatch]::StartNew()
   while (((-not (Test-Path $out)) -or ((Get-Content $out -Raw) -notmatch 'READY')) -and $sw.ElapsedMilliseconds -lt 10000) { Start-Sleep -Milliseconds 100 }
   $fake = $null

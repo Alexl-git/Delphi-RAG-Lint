@@ -138,13 +138,15 @@ function Json([string]$s) {
   try { return ($s.Substring($a, $b - $a + 1) | ConvertFrom-Json | ForEach-Object { $_ }) } catch { return $null }
 }
 
-$py = 'C:\Python314\python.exe'
+$py = Join-Path (Split-Path $Exe -Parent) 'sqlite3.dll'
+. (Join-Path $PSScriptRoot 'SqliteHelper.ps1')
+Initialize-DlSqlite -Dll $py
 if (-not (Test-Path $py)) {
-  Check 'M0 python (to age the resolver stamp of a DB copy) is available' $false "missing: $py"
+  Check 'M0 sqlite3.dll (to age the resolver stamp of a DB copy) is available' $false "missing: $py"
 } else {
   $old = Join-Path $WorkDir 'old.sqlite'
   Copy-Item $db $old
-  & $py -c "import sqlite3,sys; c=sqlite3.connect(sys.argv[1]); c.execute('UPDATE schema_meta SET value=? WHERE key=?', ('r=1.11.0-alpha;schema=23', 'resolver_fingerprint')); c.commit(); c.close()" $old
+  [void](Invoke-DlSqlite $old "UPDATE schema_meta SET value='r=1.11.0-alpha;schema=23' WHERE key='resolver_fingerprint'")
   $o = (& { $ErrorActionPreference = 'Continue'; & $Exe convert-apply --unit (Join-Path $B 'MovedDM.pas') --rules (Join-Path $WorkDir 'mv.rules') --db $old --format json 2>&1 | ForEach-Object { "$_" } }) -join "`n"; $code = $LASTEXITCODE
   $j = Json $o
   Check 'M1 moved tree, r=1.11 DB that stores OTHER paths: REFUSED (exit 1), the reason names that DB' `

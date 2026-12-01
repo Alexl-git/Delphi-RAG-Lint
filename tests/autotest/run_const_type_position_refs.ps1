@@ -134,31 +134,23 @@ end.
 $db = Join-Path $WorkDir 'constpos.sqlite'
 & { $ErrorActionPreference = 'Continue'; & $Exe index $WorkDir --db $db --quiet 2>&1 | ForEach-Object { "$_" } } | Out-Null
 
-$py = Join-Path $WorkDir 'refs.py'
-@'
-import sqlite3, sys, json
-c = sqlite3.connect(sys.argv[1])
-out = {}
-def n(name, kind=None):
-    q = "SELECT COUNT(*) FROM refs WHERE name_text LIKE ? COLLATE NOCASE"
-    a = [name]
-    if kind:
-        q += " AND kind = ?"
-        a.append(kind)
-    return c.execute(q, a).fetchone()[0]
-for nm in ('CBoundType','CBoundRecField','CBoundClassField','CBoundVar','CStrLen',
-           'CSubHigh','CExprA','CExprB','CInitSrc','CPlainRead','CCaseLabel',
-           'TElemDeclType','TElemDeclVar','TElemField','TIndexEnum'):
-    out[nm] = n(nm)
-out['CBoundType_read']    = n('CBoundType', 'read')
-out['CBoundType_call']    = n('CBoundType', 'call')
-out['CStrLen_call']       = n('CStrLen', 'call')
-out['TElemDeclType_tu']   = n('TElemDeclType', 'type_use')
-out['TElemDeclType_call'] = n('TElemDeclType', 'call')
-print(json.dumps(out))
-c.close()
-'@ | Set-Content $py -Encoding ascii
-$r = (& python $py $db) -join "`n" | ConvertFrom-Json | ForEach-Object { $_ }
+. (Join-Path $PSScriptRoot 'SqliteHelper.ps1')
+Initialize-DlSqlite -Dll (Join-Path (Split-Path $Exe -Parent) 'sqlite3.dll')
+function RefCount([string]$Name, [string]$Kind = '') {
+  $q = "SELECT COUNT(*) AS n FROM refs WHERE name_text LIKE '$Name' COLLATE NOCASE"
+  if ($Kind) { $q += " AND kind = '$Kind'" }
+  return [int]@(Get-DlSqliteRows $db $q)[0]['n']
+}
+$r = [ordered]@{}
+foreach ($nm in 'CBoundType','CBoundRecField','CBoundClassField','CBoundVar','CStrLen',
+                'CSubHigh','CExprA','CExprB','CInitSrc','CPlainRead','CCaseLabel',
+                'TElemDeclType','TElemDeclVar','TElemField','TIndexEnum') { $r[$nm] = RefCount $nm }
+$r['CBoundType_read']    = RefCount 'CBoundType' 'read'
+$r['CBoundType_call']    = RefCount 'CBoundType' 'call'
+$r['CStrLen_call']       = RefCount 'CStrLen' 'call'
+$r['TElemDeclType_tu']   = RefCount 'TElemDeclType' 'type_use'
+$r['TElemDeclType_call'] = RefCount 'TElemDeclType' 'call'
+$r = [pscustomobject]$r
 
 Write-Host 'B1 -- a const in a TYPE POSITION emits a read' -ForegroundColor Cyan
 Check 'HAZARD: array bound in a type decl'        ($r.CBoundType       -ge 1) "refs=$($r.CBoundType)"
