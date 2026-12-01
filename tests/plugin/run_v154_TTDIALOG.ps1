@@ -107,9 +107,9 @@ try {
   # ---- R ----
   $entry = Get-Content (Join-Path $Repo 'features\entries\field-repository-forms.json') -Raw | ConvertFrom-Json | ForEach-Object { $_ }
   $paths = @($entry.surfaces | Where-Object type -eq 'ide-menu' | ForEach-Object { $_.path })
-  # 1.56 FRAME-2: the entry also carries the Copy Grid Columns... row (placeholder in 1.56), so seven paths since 1.60 (FR-MENU), the four form items first; 1.61 FR2-MENU adds Generate Calculated-Field Handlers... / Generate Grid Column Events... (nine).
-  $want = @('Read Field Info from Dataset', 'Read Field Info from All Datasets on Form', 'Write Field Info into Dataset...', 'Copy Grid Columns to Grid...', 'Read from Grid or Layout', 'Read from All Grids on This Form', 'Write to Grid or Layout...', 'Generate Calculated-Field Handlers...', 'Generate Grid Column Events...' | ForEach-Object { "drag-lint > Field Repository > $_" })
-  Check 'R1 the entry registers exactly the nine ide-menu paths' (($paths -join '|') -eq ($want -join '|')) ($paths -join '|')
+  # 1.56 FRAME-2: the entry also carries the Copy Grid Columns... row (placeholder in 1.56), so seven paths since 1.60 (FR-MENU), the four form items first; 1.61 FR2-MENU adds Generate Calculated-Field Handlers... / Generate Grid Column Events... (nine); 1.62 LOOKUP-LAYER adds Lookup Sources of This Form... (ten).
+  $want = @('Read Field Info from Dataset', 'Read Field Info from All Datasets on Form', 'Write Field Info into Dataset...', 'Copy Grid Columns to Grid...', 'Read from Grid or Layout', 'Read from All Grids on This Form', 'Write to Grid or Layout...', 'Generate Calculated-Field Handlers...', 'Generate Grid Column Events...', 'Lookup Sources of This Form...' | ForEach-Object { "drag-lint > Field Repository > $_" })
+  Check 'R1 the entry registers exactly the ten ide-menu paths' (($paths -join '|') -eq ($want -join '|')) ($paths -join '|')
   $wiki = Get-Content (Join-Path $Repo "docs\wiki\$($entry.wikiPage).md") -Raw
   Check 'R2 the wiki page names the seven items' (@($want | Where-Object { -not $wiki.Contains(($_ -split ' > ')[-1].TrimEnd('.')) }).Count -eq 0)
   # ---- S ----

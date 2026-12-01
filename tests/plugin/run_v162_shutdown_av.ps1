@@ -42,7 +42,7 @@ Check 'teardown probe, host and tests build (Win32)' (($b -match 'BUILD_EXITCODE
 if ($b -notmatch 'BUILD_EXITCODE=0') { Write-Host 'FAIL' -ForegroundColor Red; exit 1 }
 
 # A. JoinOrPin contract
-$out = & (Join-Path $WorkDir 'ThreadJoinTests.exe') 2>&1 | Out-String
+$out = & { $ErrorActionPreference = 'Continue'; & (Join-Path $WorkDir 'ThreadJoinTests.exe') 2>&1 } | Out-String
 $out.Trim().Split("`n") | ForEach-Object { Write-Host "  $($_.TrimEnd())" }
 Check 'A: ThreadJoinTests all pass' (($LASTEXITCODE -eq 0) -and ($out -match 'RESULT pass=\d+ fail=0')) "exit=$LASTEXITCODE"
 
@@ -60,7 +60,7 @@ Check 'B: host survived (exit 0)' (($hp.ExitCode -eq 0) -and ($h -match 'SURVIVE
 Check 'B: probe image stays mapped (pinned)' ($h -match 'STILL MAPPED=Y')
 
 # C. ghost-text Stop with an inheriting child alive (the 08:17 field case)
-$out = & (Join-Path $WorkDir 'GhostTextStopTests.exe') 2>&1 | Out-String
+$out = & { $ErrorActionPreference = 'Continue'; & (Join-Path $WorkDir 'GhostTextStopTests.exe') 2>&1 } | Out-String
 $out.Trim().Split("`n") | ForEach-Object { Write-Host "  $($_.TrimEnd())" }
 Check 'C: GhostTextStopTests all pass' (($LASTEXITCODE -eq 0) -and ($out -match 'RESULT pass=\d+ fail=0')) "exit=$LASTEXITCODE"
 

@@ -64,7 +64,7 @@ foreach ($v in 4, 6, 7) {
     Check "G s$v-$($c.n)" ($r.Code -eq 0 -and $oneLine -and $act.TrimEnd("`n") -ceq $gold) "exit=$($r.Code) err=$($r.Err) out=$($r.Out.Substring(0, [Math]::Min(300, $r.Out.Length)))"
   }
 }
-function Doc($v, [string[]]$a) { $r = Run (@('repo', 'describe', '--repo', $repos[$v]) + $a + '--json'); $r.Out | ConvertFrom-Json }
+function Doc($v, [string[]]$a) { $r = Run (@('repo', 'describe', '--repo', $repos[$v]) + $a + '--json'); $r.Out | ConvertFrom-Json | ForEach-Object { $_ } }
 function Fld($d, $n) { $d.fields | Where-Object { $_.field -eq $n } | Select-Object -First 1 }
 $plain = Doc 7 @('--table', 'FOLDERS'); $ov = Doc 7 @('--table', 'FOLDERS', '--form', 'FoldersForm', '--view', 'gridFolders')
 $q0 = Fld $plain 'QTY'; $q1 = Fld $ov 'QTY'

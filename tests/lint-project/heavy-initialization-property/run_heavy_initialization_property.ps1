@@ -57,7 +57,7 @@ try {
   # RUN 0: positive control on the DATA -- the assignments are member-access refs bound to the library property.
   $q = "SELECT COUNT(*) AS n FROM refs WHERE kind = 'member-access' AND external_target = 'HpLibProps.THpSettings.Name'"
   $raw = & { $ErrorActionPreference = 'Continue'; & $exePath sql --db $db --json --query $q 2>$null }
-  $n = -1; try { $n = [int](($raw -join "`n") | ConvertFrom-Json).rows[0][0] } catch { $n = -1 }
+  $n = -1; try { $n = [int](($raw -join "`n") | ConvertFrom-Json | ForEach-Object { $_ }).rows[0][0] } catch { $n = -1 }
   Check 'RUN 0 the index binds Name to the library property (write, section write, read)' ($n -eq 3) "$n ref(s)"
 
   $hits = @(RuleFindings $db @('--rule', $Rule, '--library-db', $libDb))

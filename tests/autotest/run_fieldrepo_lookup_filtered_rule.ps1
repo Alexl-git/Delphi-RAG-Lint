@@ -44,7 +44,7 @@ function Get-Findings($Fix, [string[]]$Extra) {
   $m = [regex]::Match($text, '(?m)^\[\s*(\r?\n)')
   $start = if ($m.Success) { $m.Index } else { -1 }
   if ($start -lt 0) { return @() }
-  try { return @($text.Substring($start) | ConvertFrom-Json) } catch { return @() }
+  try { return @($text.Substring($start) | ConvertFrom-Json | ForEach-Object { $_ }) } catch { return @() }
 }
 try {
   # ---- 1. the warning ----

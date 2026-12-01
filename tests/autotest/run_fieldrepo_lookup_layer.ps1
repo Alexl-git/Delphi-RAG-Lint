@@ -6,7 +6,7 @@
   A MISSING Delphi toolchain or test exe is a FAIL here, never a skip. Exit 0 only when the
   SUMMARY line reports fail=0 and the process exit code is 0.
 
-  Also drives the verb epo gen-lookup-layer through drag-lint.exe (dry run, --apply, unchanged, --json, the COMMON\OBJECTS refusal, a missing --client-dir).
+  Also drives the verb repo gen-lookup-layer through drag-lint.exe (dry run, --apply, unchanged, --json, the COMMON\OBJECTS refusal, a missing --client-dir).
 
   Parameters:
     -Repo       repo root (default: two levels above this script)
@@ -87,7 +87,7 @@ try {
     $r = Invoke-Verb @('repo', 'gen-lookup-layer', '--repo', $repoFile, '--client-dir', $cdir)
     Test-Check 'V3 second run: unchanged' (($r.Code -eq 0) -and ($r.Text -match '0 new, 0 changed, 1 unchanged')) $r.Text
     $r = Invoke-Verb @('repo', 'gen-lookup-layer', '--repo', $repoFile, '--client-dir', $cdir, '--json')
-    $j = $null; try { $j = $r.Text | ConvertFrom-Json } catch { $j = $null }
+    $j = $null; try { $j = $r.Text | ConvertFrom-Json | ForEach-Object { $_ } } catch { $j = $null }
     Test-Check 'V4 --json: one object with summary.unchanged = 1 and the owner step' (($null -ne $j) -and ($j.summary.unchanged -eq 1) -and ($j.verb -eq 'gen-lookup-layer') -and ($j.ownerSteps.Count -eq 1)) $r.Text
     $bad = Join-Path $work 'proj\COMMON\OBJECTS'
     $r = Invoke-Verb @('repo', 'gen-lookup-layer', '--repo', $repoFile, '--client-dir', $bad, '--impl', 'orm3')

@@ -79,7 +79,7 @@ try {
   # 3. client half: build + run
   Invoke-Bat 'build-client' @('@echo off', ('call "' + $rsvars + '"'), ('cd /D "' + $cl + '"'),
     'msbuild /t:Build /p:Config=Debug /p:Platform=Win64 /v:minimal DLLookupLayerTests.dproj', 'echo BUILD_EXITCODE=%errorlevel%')
-  $out = & (Join-Path $cl 'Win64\Debug\EXE\DLLookupLayerTests.exe') 2>&1
+  $out = & { $ErrorActionPreference = 'Continue'; & (Join-Path $cl 'Win64\Debug\EXE\DLLookupLayerTests.exe') 2>&1 }
   $ccode = $LASTEXITCODE
   $out | Where-Object { $_ -match '^FAIL' } | ForEach-Object { Write-Host "  $_" -ForegroundColor Red }
   $csum = $out | Where-Object { $_ -match '^DLLookupLayerTests: ' } | Select-Object -Last 1

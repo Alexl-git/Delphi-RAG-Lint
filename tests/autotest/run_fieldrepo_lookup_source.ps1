@@ -67,7 +67,7 @@ try {
   Test-Cli 'form + index: PROVED dmMain.qryUnits, exit 0' (($rc -eq 0) -and (($out -join "`n") -match 'status: PROVED  dmMain\.qryUnits')) ($out -join ' | ')
   Test-Cli 'form + index: qryLocal filtered' ((($out -join "`n") -match '-  filtered  qryLocal')) ''
   $out = & { $ErrorActionPreference = 'Continue'; & $cli repo lookup-source --repo $repoFile --form $form --db $db --json 2>&1 }; $rc = $LASTEXITCODE
-  $j = $null; try { $j = ($out -join "`n") | ConvertFrom-Json } catch { }
+  $j = $null; try { $j = ($out -join "`n") | ConvertFrom-Json | ForEach-Object { $_ } } catch { }
   Test-Cli 'json: schema lookup-source/1, status proved, checked' (($rc -eq 0) -and $j -and ($j.schema -eq 'lookup-source/1') -and ($j.lookups[0].resolution.status -eq 'proved') -and ($j.lookups[0].resolution.checked -eq $true)) ($out -join ' ')
   $out = & { $ErrorActionPreference = 'Continue'; & $cli repo lookup-source --repo $repoFile --form $form --fail-on ranked 2>&1 }; $rc = $LASTEXITCODE
   Test-Cli 'no index: BLOCKED (1.61 parity: the module is in another folder) and --fail-on ranked -> exit 2' (($rc -eq 2) -and (($out -join "`n") -match 'status: BLOCKED')) "rc=$rc"

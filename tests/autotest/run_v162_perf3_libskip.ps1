@@ -55,8 +55,9 @@ try {
     'echo BUILD_EXITCODE=%ERRORLEVEL%'
   ) -join "`r`n")
   [IO.File]::WriteAllText($batPath, $batBody, [Text.Encoding]::ASCII)
-  $null = Start-Process cmd.exe -ArgumentList '/c', "`"$batPath`"" `
+  $p = Start-Process cmd.exe -ArgumentList '/c', "`"$batPath`"" `
             -RedirectStandardOutput $logPath -RedirectStandardError "$logPath.err" -NoNewWindow -Wait -PassThru
+  $null = $p.Handle
   $log = Get-Content $logPath -Raw -ErrorAction SilentlyContinue
   $buildOk = ($log -match 'BUILD_EXITCODE=0') -and ($log -notmatch 'Error:')
   Check 'H   LibSkipHarness.dpr builds (Win64)' $buildOk ((($log -split "`r?`n") | Where-Object { $_ -match 'Error|Fatal' } | Select-Object -First 4) -join ' | ')

@@ -31,7 +31,7 @@ try {
   Check 'M0 GridRepoModelTests builds' $built (Get-Content -LiteralPath $log -Tail 5 | Out-String)
   $exe = Join-Path $work 'GridRepoModelTests.exe'
   if ($built -and (Test-Path -LiteralPath $exe)) {
-    $out = & $exe 2>&1 | Out-String
+    $out = & { $ErrorActionPreference = 'Continue'; & $exe 2>&1 } | Out-String
     Check 'M1 every case passes (C1-C6 included)' (($LASTEXITCODE -eq 0) -and ($out -match 'fail=0') -and ($out -match 'PASS C6')) $out
   }
   $plug = Join-Path $Repo 'src\delphi-plugin'

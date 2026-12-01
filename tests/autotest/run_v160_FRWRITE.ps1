@@ -29,7 +29,7 @@ if (-not $Exe) { $Exe = Join-Path $Repo 'src\cli\Win64\Debug\drag-lint.exe' }
 if (-not $OldExe) { $OldExe = $env:DL_FROZEN161_EXE }
 if (-not $OldExe) { $OldExe = Join-Path $Repo 'third_party\dll-win64\drag-lint.exe' }
 # The control needs the 1.61 engine: after the 1.62 deploy dll-win64 holds 1.62 and the control would compare the engine with itself.
-if ((Test-Path -LiteralPath $OldExe) -and (((& $OldExe --version 2>&1) | Out-String) -notmatch '1\.61\.')) {
+if ((Test-Path -LiteralPath $OldExe) -and (((& { $ErrorActionPreference = 'Continue'; & $OldExe --version 2>&1 }) | Out-String) -notmatch '1\.61\.')) {
   Write-Host "V160 FRWRITE: FAIL -- -OldExe must be a frozen 1.61 engine (set -OldExe or DL_FROZEN161_EXE): $OldExe" -ForegroundColor Red; exit 1 }
 $ErrorActionPreference = 'Stop'
 Write-Host '== v160 FR-WRITE: repo write-grid ==' -ForegroundColor Cyan
@@ -157,19 +157,19 @@ try {
     $o = (& { $ErrorActionPreference = 'Continue'; & $exe repo write-grid --repo $repoFile @a 2>&1 | ForEach-Object { "$_" } }) -join "`n"
     [pscustomobject]@{ Out = $o; Code = $LASTEXITCODE }
   }
-  function Strip($json) { $o = $json | ConvertFrom-Json -AsHashtable; foreach ($k in 'selection', 'propertyChanges', 'dfmText') { $o.Remove($k) }; $o | ConvertTo-Json -Depth 30 -Compress }
+  function Strip($json) { $o = $json | ConvertFrom-Json -AsHashtable | ForEach-Object { $_ }; foreach ($k in 'selection', 'propertyChanges', 'dfmText') { $o.Remove($k) }; $o | ConvertTo-Json -Depth 30 -Compress }
   foreach ($v in 'tvOrders', 'DBGrid1') {
     $old = RunWith $OldExe @('--dfm', $pdfm, '--to', $v)
     $new = RunWith $Exe @('--dfm', $pdfm, '--to', $v)
     $oj = RunWith $OldExe @('--dfm', $pdfm, '--to', $v, '--json')
     $nj = RunWith $Exe @('--dfm', $pdfm, '--to', $v, '--json')
-    $nk = $null; try { $nk = $nj.Out | ConvertFrom-Json } catch { }
+    $nk = $null; try { $nk = $nj.Out | ConvertFrom-Json | ForEach-Object { $_ } } catch { }
     Check "P1 $v without --columns: the text is the previous engine's byte for byte; the JSON too, apart from the three new keys (empty)" (($old.Code -eq 0) -and ($new.Out -eq $old.Out) -and ($null -ne $nk) -and (@($nk.selection).Count -eq 0) -and (@($nk.propertyChanges).Count -eq 0) -and (@($nk.dfmText).Count -eq 0) -and ((Strip $nj.Out) -eq (Strip $oj.Out))) "old:`n$($old.Out)`nnew:`n$($new.Out)"
   }
   $r = Run @('--dfm', $pdfm, '--to', 'tvOrders', '--columns', 'tvNope')
   Check 'P12 --columns naming a column the view lacks: exit 2, the message lists its columns' (($r.Code -eq 2) -and ($r.Out -match 'has no column tvNope; its columns: tvOrdersQTY')) $r.Out
   $r = Run @('--dfm', $pdfm, '--to', 'tvOrders', '--columns', 'tvOrdersQTY', '--json')
-  $j = $null; try { $j = $r.Out | ConvertFrom-Json } catch { }
+  $j = $null; try { $j = $r.Out | ConvertFrom-Json | ForEach-Object { $_ } } catch { }
   $pr = if ($j) { @($j.propertyChanges) } else { @() }
   Check 'P2 --columns tvOrdersQTY --json: the selection, one Caption row Quantity -> Qty from DL_FIELDS_INFO.DISPLAY_LABEL (id 8, unchecked), dfmText of the column' (($r.Code -eq 0) -and ($null -ne $j) -and (@($j.selection) -join ',') -eq 'tvOrdersQTY' -and ($pr.Count -eq 1) -and ($pr[0].id -eq 8) -and ($pr[0].property -eq 'Caption') -and ($pr[0].current -eq 'Quantity') -and ($pr[0].repository -eq 'Qty') -and ($pr[0].source -eq 'DL_FIELDS_INFO.DISPLAY_LABEL') -and (-not $j.changeSet.changes[7].checked) -and (@($j.dfmText | Where-Object { $_.object -eq 'tvOrdersQTY' }).Count -eq 1)) $r.Out
   $pplan = if ($j) { $j.plan } else { '' }
