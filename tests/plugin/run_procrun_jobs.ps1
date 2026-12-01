@@ -1,3 +1,4 @@
+# dl:serial: precondition reads the machine-wide engine-hold sentinel; a parallel run_engine_hold/ide-release runner made case 6 fail (1.62 battery, passed serially)
 <#
   run_procrun_jobs.ps1 -- build and run ProcRunJobsTests.dpr (wave 2 / 1.31.6 lane C).
 

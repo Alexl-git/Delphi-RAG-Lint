@@ -1,4 +1,5 @@
 #Requires -Version 7.3
+# dl:serial: builds a Win64 server project with msbuild/dcc; under -Jobs the build failed (1.62 battery, passed serially) -- one dcc build at a time
 <#
   run_fieldrepo_lookup_orm3_cache.ps1 -- the ORM3 server lookup cache run test on the GENERATED unit (1.62 lane LOOKUP-ORM3-S.2):
   LookupOrm3Tests.exe --emit writes uDLLookupCache_SERVER.PAS from a 16-table fixture repository; the fixture's copy of S.1's
