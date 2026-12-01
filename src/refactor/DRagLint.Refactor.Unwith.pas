@@ -472,7 +472,7 @@ begin
         if Q1 > 0 then
         begin
           Name:= Copy(Lines[I], Q1 + 1, MaxInt);
-          if Pos('''', Name) > 0 then Name:= Copy(Name, 1, Pos('''', Name) - 1);
+          if Name.Contains('''') then Name:= Copy(Name, 1, Pos('''', Name) - 1);
         end;
         Stack.Add(if UpperCase(Name).StartsWith('DB-RAD') or UpperCase(Name).StartsWith('DLFR') then Trim(Name) else '');
       end;
