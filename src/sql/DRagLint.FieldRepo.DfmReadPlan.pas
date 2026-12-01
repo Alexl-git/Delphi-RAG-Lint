@@ -503,6 +503,7 @@ type
     procedure PlanRelations;
     procedure PlanInputs;
     procedure UncheckOffered;
+    procedure UncheckOrphanInputs;
     function HasSchemaColumn(const pTable, pColumn: string; out pKnown: Boolean): Boolean;
     function CalcBodyOf(const pForm: TDfmrForm; const pDataset: TDfmrDataset; const pContext: TDfmrCodeContext;
       const pField: TDfmrField): TDfmrBody;
@@ -2608,6 +2609,53 @@ begin
     end;
 end;
 
+{ A change is applied only with its prerequisites (TAILS161 W1, 1.62): a checked DL_FIELD_INPUTS row whose DL_FIELDS_INFO
+  row is neither stored nor a CHECKED insert of this plan, or whose path has a DL_RELATIONS step that is neither stored
+  nor a CHECKED insert, would make a plain --apply abort (ApplyInput); it is unchecked and a warning names why.
+  Runs after every other step has set its marks (UncheckOffered, the plan extension). }
+procedure TDfmRead.UncheckOrphanInputs;
+var
+  VI: Integer;
+  VPair: TDfmrPair;
+  VTable, VField, VStep, VWhy: string;
+  VChecked: TDictionary<string, Boolean>;
+  VOk: Boolean;
+begin
+  VChecked := TDictionary<string, Boolean>.Create;
+  try
+    for VI := 0 to FItems.Count - 1 do
+      if FChanges[VI].Op = fcoInsert then
+        VChecked.AddOrSetValue(UpperCase(FChanges[VI].Target), FChanges[VI].Checked);
+    for VI := 0 to FItems.Count - 1 do
+      if (FItems[VI].RowTable = REPO_TABLE_FIELD_INPUTS) and FChanges[VI].Checked then
+      begin
+        VTable := '';
+        VField := '';
+        VWhy := '';
+        for VPair in FItems[VI].Columns do
+          if VPair.Name = COL_TABLE then
+            VTable := VPair.Value
+          else if VPair.Name = COL_FIELD then
+            VField := VPair.Value
+          else if VPair.Name = COL_PATH then
+            for VStep in SplitInputPath(VPair.Value) do
+              if (VWhy = '') and not MatchText(VStep, FStoredRelations) and
+                not (VChecked.TryGetValue(UpperCase(REPO_TABLE_RELATIONS + ' ' + VStep), VOk) and VOk) then
+                VWhy := 'its relation ' + VStep + ' is not checked';
+        if (VWhy = '') and not FRows.ContainsKey(KeyOf(VTable, VField)) and
+          not (VChecked.TryGetValue(UpperCase(FIELDS_TABLE + ' ' + VTable + '|' + VField), VOk) and VOk) then
+          VWhy := 'its field row ' + VTable + '.' + VField + ' is not checked';
+        if VWhy <> '' then
+        begin
+          FChanges.List[VI].Checked := False;
+          FWarnings.Add(Format('%s.%s input: unchecked: %s', [VTable, VField, VWhy]));
+        end;
+      end;
+  finally
+    VChecked.Free;
+  end;
+end;
+
 { The DL_RELATIONS rows the planned inputs need (design 2.3: an FK step gets its row when a binding first uses it;
   checked) and every offered FORM relation (XQ6: unchecked, confirmed once by choosing it). }
 procedure TDfmRead.PlanRelations;
@@ -2742,6 +2790,7 @@ begin
   if Assigned(GPlanExtension) then
     GPlanExtension(Self); { v156 GCR-2: the LIN-2 call line (DRagLint.FieldRepo.DfmReadDerived registers) }
   UncheckOffered;
+  UncheckOrphanInputs;
   FWarnings.AddStrings(FAncestry.Notes);
   FWarnings.AddStrings(FModules.Notes);
   FPlan.ChangeSet.Changes := FChanges.ToArray;

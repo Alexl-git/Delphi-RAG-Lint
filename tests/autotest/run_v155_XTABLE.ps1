@@ -195,6 +195,18 @@ try {
   $g = Run @('repo', 'gen-handlers', '--repo', $v3x, '--dfm', (Join-Path $xf 'uXMem.dfm'))
   Check 'E27 read-dfm and gen-handlers refuse schema 3 (run repo migrate)' (($r.Code -eq 1) -and ($r.Out -match 'the repository is schema 3: run repo migrate first') -and ($g.Code -ne 0) -and ($g.Out -match 'schema 3: run repo migrate first')) "$($r.Out)`n$($g.Out)"
 
+  # TAILS161 W1 (1.62): an input row is never ticked while the field row it needs is not (ORM3-FILL REPORT-1 W1)
+  $pf = Join-Path $work 'xpre'
+  [IO.Directory]::CreateDirectory($pf) | Out-Null
+  foreach ($n in 'uXPre.dfm', 'uXPre.pas') { [IO.File]::Copy((Join-Path $fix "xtable\$n"), (Join-Path $pf $n)) }
+  $pr = Join-Path $work 'xpre.dlrepo'
+  $null = Run @('repo', 'init', '--repo', $pr)
+  $null = Run @('repo', 'seed-fb', '--ddl', (Join-Path $fix 'xtable\xtable_schema.sql'), '--repo', $pr, '--apply')
+  $pd = Run @('repo', 'read-dfm', '--repo', $pr, '--dfm', (Join-Path $pf 'uXPre.dfm'), '--direction', 'dfm-to-repo')
+  $po = $pd.Out
+  Check 'E28a control: the over-long field insert is blocked or unchecked, so its input is too' ([regex]::IsMatch($po, '(?m)^\[\d+\] insert DL_FIELDS_INFO IPCHART\|L{70}:[^\n]*\r?\n  (\(unchecked\)|BLOCKED)') -and [regex]::IsMatch($po, '(?m)^\[\d+\] insert DL_FIELD_INPUTS IPCHART\|L{70}\|\|MSCLIST:[^\n]*\r?\n  \(unchecked\)')) $po
+  $pa = Run @('repo', 'read-dfm', '--repo', $pr, '--dfm', (Join-Path $pf 'uXPre.dfm'), '--direction', 'dfm-to-repo', '--apply')
+  Check 'E28b plain --apply of a plan with an unchecked field insert does not abort on its input' ($pa.Code -eq 0) "exit=$($pa.Code) $($pa.Out)"
   # MICRONITEV6A (design 3.2 measured check): the draft's pairs 274 / 1,089 / 1,653; more than one path 10 / 332 /
   # 1,165 with the two-column key FK_PROBLEMS12 counted ONCE (the draft's 11 / 334 / 1,168 counted it per column).
   $orig = $V6aRepo
