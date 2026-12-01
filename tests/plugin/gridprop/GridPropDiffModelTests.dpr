@@ -20,6 +20,7 @@ uses
   DRagLint.FieldRepo.DfmWrite in '..\..\..\src\sql\DRagLint.FieldRepo.DfmWrite.pas',
   DRagLint.FieldRepo.GridCopy in '..\..\..\src\sql\DRagLint.FieldRepo.GridCopy.pas',
   DRagLint.FieldRepo.GridModel in '..\..\..\src\sql\DRagLint.FieldRepo.GridModel.pas',
+  DRagLint.FieldRepo.GridWrite.Untangle in '..\..\..\src\sql\DRagLint.FieldRepo.GridWrite.Untangle.pas',
   DRagLint.FieldRepo.GridWrite in '..\..\..\src\sql\DRagLint.FieldRepo.GridWrite.pas',
   DRagLint.FieldRepo.DfmReadSelection in '..\..\..\src\sql\DRagLint.FieldRepo.DfmReadSelection.pas',
   DragLint.Plugin.FieldSelectModel in '..\..\..\src\delphi-plugin\DragLint.Plugin.FieldSelectModel.pas',

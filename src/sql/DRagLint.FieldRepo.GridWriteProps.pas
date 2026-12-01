@@ -9,7 +9,7 @@ interface
 uses
   System.SysUtils,
   DRagLint.FieldRepo.DfmWrite,
-  DRagLint.FieldRepo.GridWrite;
+  DRagLint.FieldRepo.GridWrite.Untangle;
 
 const
   CRLF = #13#10;

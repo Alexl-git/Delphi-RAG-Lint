@@ -23,7 +23,8 @@ uses
   DRagLint.FieldRepo.Kinds,
   DRagLint.FieldRepo.DfmWrite,
   DRagLint.FieldRepo.GridCopy,
-  DRagLint.FieldRepo.GridModel;
+  DRagLint.FieldRepo.GridModel,
+  DRagLint.FieldRepo.GridWrite.Untangle;
 
 type
   /// <summary>Raised when a write cannot be planned or applied: the view is missing or of another class, an id the
@@ -99,50 +100,7 @@ type
     Columns: TArray<string>;
   end;
 
-  /// <summary>1.62 GRIDPROP: one property of a selected existing column whose DFM value differs from the repository.
-  /// Mirrored in TGridWritePlan.Changes (same Id, Checked = False).</summary>
-  /// <remarks>A value type. Made by PlanGridWrite.</remarks>
-  TGridWritePropRow = record
-    /// <summary>Change id; property rows follow the inserts.</summary>
-    Id: Integer;
-    /// <summary>The column: component name (cxGrid) or `Columns[i]` (TDBGrid), and its field.</summary>
-    Column: string;
-    Field: string;
-    /// <summary>The DFM property: Caption / Title.Caption, Width, PropertiesClassName, Properties.X, Position.X.</summary>
-    PropertyName: string;
-    /// <summary>update (both state it), insert (only the repository), delete (only the DFM).</summary>
-    Op: TFrChangeOp;
-    /// <summary>The decoded DFM value ('' = not stated) and the decoded repository value.</summary>
-    Current: string;
-    Repository: string;
-    /// <summary>The one TABLE.COLUMN the repository value comes from.</summary>
-    Source: string;
-    /// <summary>`editor:COLUMN` for an editor row (all ticked rows of one column's editor are one SetEditor); ''.</summary>
-    Group: string;
-    /// <summary>Ids that must be chosen with this one.</summary>
-    Requires: TArray<Integer>;
-    /// <summary>Why it can never be applied; '' = it can.</summary>
-    Blocked: string;
-    /// <summary>What the user should know; ''.</summary>
-    Note: string;
-    /// <summary>Apply data: the DFM object the edit is made in (the column, or the TDBGrid) and, for a TDBGrid, the
-    /// index of the Columns item (-1 for a cxGrid column).</summary>
-    ObjectName: string;
-    ItemIndex: Integer;
-    /// <summary>Apply data: the value as SetProp takes it (a non-editor update / insert), or the whole
-    /// `Properties.X = ...` entry text (an editor line insert / update); '' otherwise.</summary>
-    Literal: string;
-  end;
 
-  /// <summary>1.62 GRIDPROP: one hunk of a DFM object's text: lines From..LineTo (0-based, inclusive) of Before are
-  /// replaced by Lines; LineTo = From - 1 inserts before line From.</summary>
-  TGridWriteHunk = record
-    /// <summary>The change id whose tick applies the hunk.</summary>
-    Id: Integer;
-    From: Integer;
-    LineTo: Integer;
-    Lines: TArray<string>;
-  end;
 
   /// <summary>1.62 GRIDPROP: the text of one DFM object a plan changes, and the hunks of its changes.</summary>
   /// <remarks>The hunks of one object never overlap; applying the hunks of the chosen ids, in From order (id order at one
@@ -388,7 +346,7 @@ uses
   Data.DB,
   FireDAC.Stan.Param,
   DRagLint.FieldRepo.Handlers,
-  DRagLint.FieldRepo.GridWriteProps;  // dl:ok circular-uses@d26f -- REVIEWED v162 GRIDPROP.1b: Props needs the plan row/hunk types of GridWrite's interface; GridWrite uses it only in the implementation
+  DRagLint.FieldRepo.GridWriteProps;
 
 const
   PLAN_ID_LENGTH = 16;

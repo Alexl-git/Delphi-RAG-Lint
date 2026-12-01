@@ -654,7 +654,8 @@ uses
   DRagLint.CLI.Explain in 'DRagLint.CLI.Explain.pas',
   DRagLint.CLI.ConfigAnchor in 'DRagLint.CLI.ConfigAnchor.pas',
   DRagLint.CLI.RuleScope in 'DRagLint.CLI.RuleScope.pas',
-  DRagLint.CLI in 'DRagLint.CLI.pas';
+  DRagLint.CLI in 'DRagLint.CLI.pas',
+  DRagLint.FieldRepo.GridWrite.Untangle in '..\sql\DRagLint.FieldRepo.GridWrite.Untangle.pas';
 
 begin
   { ONE number format, whatever the machine's locale. Every figure the engine
