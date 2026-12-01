@@ -1,4 +1,4 @@
-unit DRagLint.FieldRepo.GridWrite;  // dl:ok unit-too-large -- REVIEWED v162 GRIDPROP: the property-row planner shares the planner's DFM state; the helpers move to DRagLint.FieldRepo.GridWriteProps (the lane's commit-1 unit) once LOOKUP-SPEC commit 1 lands
+unit DRagLint.FieldRepo.GridWrite;  // dl:ok unit-too-large@6aa2 -- REVIEWED v162 GRIDPROP: the property-row planner shares the planner's DFM state; the helpers move to DRagLint.FieldRepo.GridWriteProps (the lane's commit-1 unit) once LOOKUP-SPEC commit 1 lands
 
 { drag-lint 1.60 -- lane FR-WRITE: the planner and writer behind `repo write-grid` (PLAN-160 item 6): the columns a
   grid view of a DFM lacks for the data, calculated and lookup fields and the unbound (graphic / text) entries of a
@@ -721,7 +721,7 @@ begin
     raise EDfmWriteError.CreateFmt('%s has no item %d', [PROP_COLUMNS, pRow.ItemIndex]);
   VLiteral := if pRow.Literal.StartsWith(' ') then pRow.Literal else ' ' + pRow.Literal;
   VAt := ItemPropLine(pLines, VFirst + 1, VLast - 1, pRow.PropertyName);
-  if (VAt >= 0) and (VAt <= High(pLines)) then
+  if InRange(VAt, 0, High(pLines)) then
   begin
     VIndent := IndentOf(pLines[VAt]);
     Delete(pLines, VAt, PropLineCount(pLines, VAt, VLast - 1));
@@ -1806,7 +1806,7 @@ begin
 end;
 
 { Adds a property row and its unchecked change; the result is its index in PropRows. }
-function TGridWritePlanner.AddPropRow(const pBase: TGridWritePropRow; const pProp: string; pOp: TFrChangeOp;  // dl:ok too-many-parameters -- REVIEWED v162 GRIDPROP: the eight cells of one row of REPORT-0 section 2; a record would only be filled field by field at each of the 14 call sites
+function TGridWritePlanner.AddPropRow(const pBase: TGridWritePropRow; const pProp: string; pOp: TFrChangeOp;  // dl:ok too-many-parameters@c001 -- REVIEWED v162 GRIDPROP: the eight cells of one row of REPORT-0 section 2; a record would only be filled field by field at each of the 14 call sites
   const pCurrent, pRepository, pSource, pLiteral, pWhy: string): Integer;
 var
   VRow: TGridWritePropRow;
@@ -2071,7 +2071,7 @@ begin
     VMutual := (VRow.Group <> '') and (Length(VRow.Requires) > 0);
     if (VRow.Blocked <> '') or (VMutual and (VRow.Id > VRow.Requires[0])) then
       Continue;
-    if VMutual then // dl:ok ifthen-to-if-expression -- REVIEWED v162 GRIDPROP: if .. then F else [VRow] reads [VRow] as a set constructor (E2001)
+    if VMutual then // dl:ok ifthen-to-if-expression@94b4 -- REVIEWED v162 GRIDPROP: if .. then F else [VRow] reads [VRow] as a set constructor (E2001)
       VRows := ChosenWith(VI)
     else
       VRows := [VRow];

@@ -2,7 +2,8 @@
 
 ```
 drag-lint repo write-grid --dfm <file.dfm> [--unit <file.pas>] --to <view> [--table <TABLE>]
-                          (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]
+                          (--repo <file> | --project <project file>) [--columns <names>]
+                          [--apply | --select <id file>] [--dry-run] [--json]
 ```
 
 Gives a grid of a form a column for every field and unbound entry of a repository table that the grid does not
@@ -33,9 +34,11 @@ already uses that `PropertiesClassName`, so that the form loads it; else a note 
 whose body is the `DLFR` region `repo handlers` keeps current (field macros such as `{{QTY}}` become the field
 component).
 
-**A banded column** is a `TcxGridDBBandedColumn` with `Position.BandIndex` (the stored band `Band<n>`), `ColIndex` and `RowIndex` when not 0, and the other `Position.*` lines of the stored `LAYOUT`. A band the view lacks is added to `Bands` from `DL_GRID_CONTAINERS` (Caption, Width, parent band, other lines), with every band below its index and its parent; existing `Bands` items stay byte for byte. `Columns` items with `FieldName`, `Title.Caption` and `Width`. A grid without persistent columns
+**A banded column** is a `TcxGridDBBandedColumn` with `Position.BandIndex` (the stored band `Band<n>`), `ColIndex` and `RowIndex` when not 0, and the other `Position.*` lines of the stored `LAYOUT`. A field the repository places in no band (no stored `CONTAINER_NAME`) is placed (1.62): in the band of the last existing column that has one (`Band0` when none; a view with no `Bands` gets `Band0`), `ColIndex` after the last column of row 0 of that band (the columns the same write adds count), and its note says so -- a banded column streamed without a band has no `Position.Band` and the grid does not show it (the test runner loads both shapes). A band the view lacks is added to `Bands` from `DL_GRID_CONTAINERS` (Caption, Width, parent band, other lines), with every band below its index and its parent; existing `Bands` items stay byte for byte. `Columns` items with `FieldName`, `Title.Caption` and `Width`. A grid without persistent columns
 (it showed every field of its dataset) gets a `Columns` list, so from then on it shows exactly the columns written:
 the plan says so.
+
+**Existing columns: `--columns` (1.62).** `--columns <names>` (comma-separated component names, `Columns[i]` of a TDBGrid or field names, any case; `*` = every column) compares those existing columns with the repository row each stands for and lists every property that differs as an UNCHECKED change after the inserts (`[id] update uForm.dfm tvOrdersQTY Caption: Quantity -> Qty  (unchecked)`): `Caption` (`Title.Caption` of a TDBGrid; repository `CAPTION`, else `DISPLAY_LABEL`), `Width` (`WIDTH`, else `DISPLAY_WIDTH`; not on a layout view), and for a column with a `DL_GRID_COLUMNS` row its editor -- `PropertiesClassName` and each `Properties.*` line (insert / update / delete per line; another class replaces the whole editor: the class row and the new lines require each other) -- and, on a banded view, `Position.BandIndex`, `ColIndex` / `RowIndex` and the other `Position.*` lines. Strings compare exactly, numbers by value, identifiers / sets ignoring case. `--apply` alone still writes only the inserts; a `--select` file writes the property ids it names (`all` includes them). A property change is blocked in an inherited view, for an editor class no item of the form uses, for a band the view lacks, and when the edit cannot be made (tried on a copy first); a missing unit does not block it. A `--select` file naming a change without one it requires, or a `--columns` name the view lacks, is a usage error (exit 2; the message lists the view's columns). Not offered (yet): field-name changes, renames, column order, events, `Visible` / `Options` / styles, band / group properties.
 
 **Blocked** (never applied): an unbound entry on a TDBGrid (`TDBGrid has no unbound column`); a cxGrid column
 without a unit that declares the form class; a view the DFM inherits; a handler name the unit already has; a handler
@@ -53,15 +56,17 @@ written form and LOADS it.
 |---|---|
 | 0 | ok, a dry run and a plan without changes included |
 | 1 | a DFM / unit that cannot be read, a view the form does not have or that is no table, banded, layout or TDBGrid view, a repository that is missing, below schema 6, or below schema 7 for a banded / layout view (`repo migrate --apply`), a plan the `--select` file does not belong to, a write failure |
-| 2 | usage: no `--dfm`, no `--to`, no table known, a `--select` file that is missing, has no plan line or names an unknown or blocked id |
+| 2 | usage: no `--dfm`, no `--to`, no table known, a `--select` file that is missing, has no plan line or names an unknown or blocked id or a change without one it requires, a `--columns` name the view does not have |
 
 `--json` prints one object: `verb` (`write-grid`), `mode` (`dry-run` / `apply` / `select`), `plan`, `form`, `dfm`,
 `view`, `class`, `table`, `columns[]` (the columns the view has after the write: `column`, `index`, `field`,
 `caption`, `width`, `propertiesClass`, `properties`, `events[]`, `unbound`, `new`, and for banded / layout views `container`, `rowIndex`, `colIndex`, `layout`), `containers[]` (the bands / groups the plan adds: `name`, `kind`, `index`, `parent`, `caption`, `width`, `new`), `changeSet` (direction
-`repo-to-dfm`), `notes[]` (one per change), `remarks[]`, `applied`, `written` and `backups[]`.
+`repo-to-dfm`), `notes[]` (one per change), `remarks[]`, `applied`, `written` and `backups[]`. 1.62: `selection[]` (the compared columns), `propertyChanges[]` (`id`, `column`, `field`, `property`, `op`, `current`, `repository`, `source` = the one `TABLE.COLUMN` the value comes from, `group` = `editor:<column>` for editor rows, `requires[]` when the change needs others, `blocked`, `note`) and `dfmText[]` (per changed object: `object`, `class`, `before[]` lines, `hunks[]` of `id`, `from`, `to` (0-based, inclusive; `to = from - 1` inserts), `lines[]`: applying the hunks of the chosen ids to `before` gives the text the write makes; a new column has an empty `before` and one hunk). All three are empty without `--columns`, and the plan id is then the one 1.61 gave.
+
+**IDE.** Write to Grid shows these changes in a dialog with three tabs -- All changes (tick / id / column / property / current / repository / source / op / note; blocked rows greyed with the reason as the tip), By column (one page per compared column plus New columns) and DFM text (before / after of the picked object, rebuilt on every tick) -- with Tick all / Untick all, Write N and Cancel; new columns open ticked, property changes unticked.
 
 Not built: event code for bound columns, kind-specific properties (a read-only
 calculated column, a lookup combo editor), other vendors' grids.
 
 Tests: `tests\autotest\run_v160_FRWRITE.ps1` (unit tests on the bytes, the CLI on a schema-6 repository, banded / layout views, and the
-written form compiled and loaded).
+written form compiled and loaded; 1.62: `--columns` and the placed band-less column) and `tests\autotest\run_v162_GRIDPROP.ps1` (the dialog's model: the composed DFM text equals the applied bytes for every tick combination).
