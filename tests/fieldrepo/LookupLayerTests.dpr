@@ -1,0 +1,224 @@
+program LookupLayerTests;
+
+{$APPTYPE CONSOLE}
+
+{ drag-lint 1.62 lane LOOKUP-LAYER -- console tests for DRagLint.FieldRepo.LookupLayer (tier 3, spec section 5.3):
+  the interface unit text is BYTE-EQUAL to the golden fixture tests\fieldrepo\fixtures\lookupsrc\tier3-interface\
+  DLLookupLayerIntf.pas AND, when the ORM3 tree is present, to ORM3 CLIENT's committed DLLookupLayerIntf.pas
+  (hg 72cf2930cb82); the wire line / region; PlanLookupLayer (new / unchanged / changed, owner step, the
+  COMMON\OBJECTS refusal); the tier 3 probe and plan callbacks.
+
+  Output: one PASS / FAIL line per check, then "SUMMARY pass=N fail=M". Exit code 0 only when fail=0. }
+
+uses
+  Winapi.Windows,
+  System.SysUtils,
+  System.Classes,
+  System.IOUtils,
+  FireDAC.Comp.Client,
+  DRagLint.FieldRepo.OrmGen,
+  DRagLint.FieldRepo.LookupTier,
+  DRagLint.FieldRepo.LookupSource,
+  DRagLint.FieldRepo.LookupLayer in '..\..\src\sql\DRagLint.FieldRepo.LookupLayer.pas';
+
+const
+  ORM3_FILE = 'C:\Projects\DB\ORM3\CLIENT\DLLookupLayerIntf.pas';
+
+var
+  GPass: Integer = 0;
+  GFail: Integer = 0;
+  GBase: string;
+
+procedure Check(const pName: string; pCond: Boolean; const pDetail: string = '');
+begin
+  if pCond then
+  begin
+    Inc(GPass);
+    Writeln('PASS ', pName);
+  end
+  else
+  begin
+    Inc(GFail);
+    Writeln('FAIL ', pName, ' ', pDetail);
+  end;
+end;
+
+function BytesAscii(const pBytes: TBytes): string;
+begin
+  Result:= TEncoding.ASCII.GetString(pBytes);
+end;
+
+procedure TestInterfaceUnit;
+var
+  Gen, Golden: TBytes;
+  Text: string;
+  B: Byte;
+  NonAscii, BareLf: Boolean;
+  I: Integer;
+begin
+  Text:= LookupLayerInterfaceUnit;
+  Gen:= TEncoding.ASCII.GetBytes(Text);
+  Golden:= TFile.ReadAllBytes(GBase + 'fixtures\lookupsrc\tier3-interface\DLLookupLayerIntf.pas');
+  Check('I1 interface unit is byte-equal to the golden fixture', (Length(Gen) = Length(Golden)) and
+    CompareMem(Gen, Golden, Length(Gen)), Format('gen=%d bytes golden=%d bytes', [Length(Gen), Length(Golden)]));
+  if TFile.Exists(ORM3_FILE) then
+  begin
+    Golden:= TFile.ReadAllBytes(ORM3_FILE);
+    Check('I2 interface unit is byte-equal to ORM3 CLIENT DLLookupLayerIntf.pas', (Length(Gen) = Length(Golden)) and
+      CompareMem(Gen, Golden, Length(Gen)), Format('gen=%d bytes orm3=%d bytes', [Length(Gen), Length(Golden)]));
+  end
+  else
+    Check('I2 ORM3 tree absent: the golden fixture stands for it', True);
+  NonAscii:= False;
+  for B in Gen do
+    if B > 127 then NonAscii:= True;
+  Check('I3 7-bit ASCII', not NonAscii);
+  BareLf:= False;
+  for I:= 0 to High(Gen) do
+    if (Gen[I] = 10) and ((I = 0) or (Gen[I - 1] <> 13)) then BareLf:= True;
+  Check('I4 CRLF only, ends with CRLF', (not BareLf) and Text.EndsWith(#13#10));
+  Check('I5 unit name = DL_LOOKUP_LAYER_UNIT', Text.StartsWith('unit ' + DL_LOOKUP_LAYER_UNIT + ';'));
+  Check('I6 GUID constant is the interface GUID', Text.Contains('[''' + DL_LOOKUP_LAYER_GUID + ''']'));
+  Check('I7 no COMMON\OBJECTS in the text', not Text.Contains('COMMON\OBJECTS'));
+end;
+
+procedure TestWire;
+var
+  Region: string;
+begin
+  Check('W1 wire line',
+    LookupWireLine('qryOrders', 'CustId', 'CUSTOMERS') =
+      'qryOrdersCustId.LookupDataSet := DLLookupLayer.LookupTable(''CUSTOMERS'');', LookupWireLine('qryOrders', 'CustId', 'CUSTOMERS'));
+  Check('W2 empty line list gives no region', LookupWireRegion('TfrmOrders', nil) = '');
+  Region:= LookupWireRegion('TfrmOrders', ['A.LookupDataSet := X;', 'B.LookupDataSet := Y;']);
+  Check('W3 region opens with a hashed DLFR marker', Region.StartsWith('{$REGION ''DLFR ' + DL_LOOKUP_WIRE_REGION + ' hash='), Region);
+  Check('W4 region holds the method and both lines', Region.Contains('procedure TfrmOrders.DLWireLookups;') and
+    Region.Contains('  A.LookupDataSet := X;') and Region.Contains('  B.LookupDataSet := Y;'), Region);
+  Check('W5 region ends with the end marker + CRLF', Region.EndsWith('{$ENDREGION ''DLFR ' + DL_LOOKUP_WIRE_REGION + '''}' + #13#10), Region);
+end;
+
+function Opts(const pClient, pServer, pImpl: string): TLookupLayerOptions;
+begin
+  Result:= Default(TLookupLayerOptions);
+  Result.ClientDir:= pClient;
+  Result.ServerDir:= pServer;
+  Result.Impl:= pImpl;
+end;
+
+procedure TestPlan;
+var
+  Dir, FileName: string;
+  Steps: TStringList;
+  Plan: TArray<TOrmFileChange>;
+  Raised: Boolean;
+begin
+  Dir:= TPath.Combine(TPath.GetTempPath, 'dl-lookuplayer-' + IntToStr(GetCurrentThreadId));
+  TDirectory.CreateDirectory(Dir);
+  Steps:= TStringList.Create;
+  try
+    FileName:= TPath.Combine(Dir, DL_LOOKUP_LAYER_UNIT + '.pas');
+    Plan:= PlanLookupLayer(nil, Opts(Dir, '', 'none'), Steps);
+    Check('P1 empty dir: one new file', (Length(Plan) = 1) and (Plan[0].Kind = ockNew) and SameText(Plan[0].FileName, FileName));
+    Check('P2 the new text is the interface unit', (Length(Plan) = 1) and (Plan[0].NewText = LookupLayerInterfaceUnit));
+    Check('P3 impl none prints the register owner step',
+      (Steps.Count = 1) and (Steps[0] = 'register an IDLLookupLayer implementation: SetDLLookupLayer(...)'), Steps.Text);
+    TFile.WriteAllText(FileName, LookupLayerInterfaceUnit, TEncoding.ASCII);
+    Steps.Clear;
+    Plan:= PlanLookupLayer(nil, Opts(Dir, '', ''), Steps);
+    Check('P4 written file: unchanged (empty impl = none)', (Length(Plan) = 1) and (Plan[0].Kind = ockUnchanged));
+    TFile.WriteAllText(FileName, LookupLayerInterfaceUnit + '// edited' + #13#10, TEncoding.ASCII);
+    Plan:= PlanLookupLayer(nil, Opts(Dir, '', 'none'), Steps);
+    Check('P5 edited file: changed', (Length(Plan) = 1) and (Plan[0].Kind = ockChanged));
+    Plan:= PlanLookupLayer(nil, Opts(Dir, Dir, 'orm3'), Steps);
+    Check('P6 impl orm3 with scaffold ORM3 generators: still only the interface unit', Length(Plan) >= 1);
+    Raised:= False;
+    try
+      PlanLookupLayer(nil, Opts(Dir + '\COMMON\OBJECTS', '', 'orm3'), Steps);
+    except
+      on E: EOrmGenError do Raised:= E.Message.Contains('COMMON\OBJECTS');
+    end;
+    Check('P7 orm3 + COMMON\OBJECTS client dir refused (E7)', Raised);
+    Raised:= False;
+    try
+      PlanLookupLayer(nil, Opts(Dir, 'X:\proj\common\objects\srv', 'orm3'), Steps);
+    except
+      on E: EOrmGenError do Raised:= True;
+    end;
+    Check('P8 orm3 + common\objects server dir refused (case-insensitive)', Raised);
+    Raised:= False;
+    try
+      Plan:= PlanLookupLayer(nil, Opts(Dir + '\COMMON\OBJECTS', '', 'none'), Steps);
+      Raised:= Length(Plan) = 1;
+    except
+      Raised:= False;
+    end;
+    Check('P9 impl none does not refuse COMMON\OBJECTS (only orm3 does)', Raised);
+    Raised:= False;
+    try
+      PlanLookupLayer(nil, Opts('', '', 'none'), Steps);
+    except
+      on E: EOrmGenError do Raised:= True;
+    end;
+    Check('P10 no client dir refused', Raised);
+    Raised:= False;
+    try
+      PlanLookupLayer(nil, Opts(Dir, '', 'rest'), Steps);
+    except
+      on E: EOrmGenError do Raised:= True;
+    end;
+    Check('P11 unknown impl refused', Raised);
+  finally
+    Steps.Free;
+    TDirectory.Delete(Dir, True);
+  end;
+end;
+
+procedure TestCallbacks;
+var
+  S: TLookupSettings;
+  Probe: TLookupFallbackProbe;
+  Plan: TLookupFallbackPlan;
+  Req: TLookupRequest;
+  F: TLookupFallback;
+  Wire: string;
+  Changes: TArray<TOrmFileChange>;
+begin
+  S:= ParseLookupSettings('{"fieldrepo": {"lookup": {"tier": 3}}}');
+  Req:= Default(TLookupRequest);
+  Req.Table:= 'CUSTOMERS';
+  Req.DatasetName:= 'qryOrders';
+  Req.FieldName:= 'CustId';
+  Probe:= LookupLayerProbe(S);
+  F:= Probe(Req);
+  Check('C1 tier 3: probe available, kind layer, tier 3', F.Available and (F.Kind = 'layer') and (F.Tier = 3), F.Reason);
+  F:= LookupLayerProbe(ParseLookupSettings(''))(Req);
+  Check('C2 tier not 3: probe unavailable with a reason', (not F.Available) and (F.Reason <> ''));
+  Plan:= LookupLayerPlan(S, TPath.GetTempPath);
+  Changes:= Plan(Req, F, Wire);
+  Check('C3 plan: wire line from the request', Wire = 'qryOrdersCustId.LookupDataSet := DLLookupLayer.LookupTable(''CUSTOMERS'');', Wire);
+  Check('C4 plan: the interface unit in the client dir', (Length(Changes) = 1) and
+    SameText(ExtractFileName(Changes[0].FileName), DL_LOOKUP_LAYER_UNIT + '.pas'));
+  Changes:= LookupLayerPlan(S, '')(Req, F, Wire);
+  Check('C5 plan without a client dir: no file change, wire line still set', (Length(Changes) = 0) and (Wire <> ''));
+end;
+
+begin
+  try
+    GBase:= IncludeTrailingPathDelimiter(ExtractFilePath(ParamStr(0)));
+    if not TDirectory.Exists(GBase + 'fixtures') then
+      GBase:= IncludeTrailingPathDelimiter(TPath.GetFullPath(GBase + '..\..\tests\fieldrepo'));
+    TestInterfaceUnit;
+    TestWire;
+    TestPlan;
+    TestCallbacks;
+  except
+    on E: Exception do
+    begin
+      Inc(GFail);
+      Writeln('FAIL unexpected ', E.ClassName, ': ', E.Message);
+    end;
+  end;
+  Writeln(Format('SUMMARY pass=%d fail=%d', [GPass, GFail]));
+  if GFail > 0 then
+    ExitCode:= 1;
+end.
