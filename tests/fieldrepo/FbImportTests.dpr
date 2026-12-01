@@ -451,6 +451,29 @@ begin
   end;
 end;
 
+{ v162 ORM3-FILL: the import reads its source inside ONE read-only snapshot transaction (REPORT-0 risk 2). }
+procedure TestSourceSnapshot;
+var
+  Conn: TFDConnection;
+begin
+  Conn := NewRepo;
+  try
+    { SQLite cannot begin a read-only snapshot (it raises); the options are what the Firebird source gets }
+    try
+      StartSourceSnapshot(Conn);
+    except
+      on EFDDBEngineException do
+        ;
+    end;
+    Check('snapshot: read-only', Conn.TxOptions.ReadOnly);
+    Check('snapshot: isolation is snapshot', Conn.TxOptions.Isolation = xiSnapshot);
+    if Conn.InTransaction then
+      Conn.Rollback;
+  finally
+    Conn.Free;
+  end;
+end;
+
 begin
   GDir := TPath.Combine(TPath.GetTempPath, Format('dl-fieldrepo-TTB-%d', [GetCurrentProcessId]));
   TDirectory.CreateDirectory(GDir);
@@ -462,6 +485,7 @@ begin
     TestDuplicateKey;
     TestCheckSourceColumns;
     TestV1SourceIntoV2;
+    TestSourceSnapshot;
   except
     on E: Exception do
     begin

@@ -326,9 +326,11 @@ uses
   DRagLint.FieldRepo.DfmReadInherit,
   DRagLint.FieldRepo.RelationRepo,
   DRagLint.FieldRepo.CrossTable,
-  DRagLint.FieldRepo.GridModel;
+  DRagLint.FieldRepo.GridModel,
+  DRagLint.FieldRepo.CaptionRule;
 
 const
+  COL_DISPLAY_LABEL = 'DISPLAY_LABEL'; // planned with the OQ3 caption rule (v162 ORM3-FILL)
   KIND_INHERITED = 'inherited'; // TDfmrDataset.ObjKind of a dataset the ancestor DFM declares
   CHAIN_LEVELS = 32;            // ancestor forms followed for handler code; more is a cycle
   FIELDS_TABLE = 'DL_FIELDS_INFO';
@@ -382,6 +384,7 @@ type
     Value: string;
     Blocked: string;
     Source: string;
+    Count: Integer; // how many components state this value (the OQ3 caption tie-break)
   end;
 
   { Everything the read datasets state about one column (or event) of a field. }
@@ -543,6 +546,7 @@ type
     procedure ListRoots(const pFolder: string);
     function PlanKind(pFacts: TFieldFacts; const pRow: TRepoRow; pQuery: TFDQuery): TFrFieldKind;
     procedure PlanColumn(pFacts: TFieldFacts; const pColumn: TFactColumn; const pOld: string);
+    procedure PlanCaption(pFacts: TFieldFacts; const pColumn: TFactColumn; const pOld: string);
     function NewRowBlock(pFacts: TFieldFacts): string;
     procedure PlanAll(const pFiles: TArray<string>; pDeletes: Boolean);
   public
@@ -633,13 +637,18 @@ end;
 procedure TFactColumn.Add(const pValue, pBlocked, pSource: string);
 var
   VValue: TFactValue;
+  VI: Integer;
 begin
-  for VValue in Values do
-    if SameCell(Name, VValue.Value, pValue) and (VValue.Blocked = pBlocked) then
+  for VI := 0 to High(Values) do
+    if SameCell(Name, Values[VI].Value, pValue) and (Values[VI].Blocked = pBlocked) then
+    begin
+      Inc(Values[VI].Count);
       Exit;
+    end;
   VValue.Value := pValue;
   VValue.Blocked := pBlocked;
   VValue.Source := pSource;
+  VValue.Count := 1;
   Values := Values + [VValue];
 end;
 
@@ -1754,7 +1763,10 @@ begin
   VFacts := FactsOf(pTable, pColumn);
   VFacts.Add(COL_KIND, IntToStr(FrKindToCode(pField.Kind)), '', VSource);
   for VPair in pField.Stated do
-    VFacts.Add(VPair.Name, VPair.Value, '', VSource);
+    if VPair.Name <> COL_DISPLAY_LABEL then
+      VFacts.Add(VPair.Name, VPair.Value, '', VSource)
+    else if not IsDefaultCaption(pColumn, NormaliseCaption(VPair.Value)) then
+      VFacts.Add(VPair.Name, NormaliseCaption(VPair.Value), '', VSource); // OQ3: a label = the field name says nothing
   for VPair in pField.Typed do
     VFacts.Add(VPair.Name, VPair.Value, '', VSource);
   if pField.Kind in NON_DATA_KINDS then
@@ -2180,6 +2192,11 @@ var
   VValue: TFactValue;
   VI: Integer;
 begin
+  if pColumn.Name = COL_DISPLAY_LABEL then
+  begin
+    PlanCaption(pFacts, pColumn, pOld);
+    Exit;
+  end;
   VValues := pColumn.Good;
   if (Length(VValues) = 1) and SameCell(pColumn.Name, VValues[0].Value, pOld) then
     Exit;
@@ -2195,6 +2212,42 @@ begin
     for VValue in VValues do
       FWarnings.Add(Format('%s.%s %s: datasets disagree: %s says %s', [pFacts.TableName, pFacts.FieldName, pColumn.Name,
         VValue.Source, Copy(VValue.Value.Replace(#13#10, ' '), 1, WARN_VALUE_LEN)]));
+end;
+
+{ DISPLAY_LABEL by the OQ3 caption rule (DRagLint.FieldRepo.CaptionRule): a real repository caption wins -- a DFM
+  label that differs is an unchecked alternative; a default one (empty or the field name) takes the best DFM label
+  (BestCaption: most components, then ordinal), the others unchecked. The fact values are normalised and never default
+  (ReadField). }
+procedure TDfmRead.PlanCaption(pFacts: TFieldFacts; const pColumn: TFactColumn; const pOld: string);
+var
+  VValues: TArray<TFactValue>;
+  VCandidates: TArray<TCaptionCandidate>;
+  VRepoWins: Boolean;
+  VBest, VI, VChange: Integer;
+begin
+  VValues := pColumn.Good;
+  VRepoWins := not IsDefaultCaption(pFacts.FieldName, pOld);
+  SetLength(VCandidates, Length(VValues));
+  for VI := 0 to High(VValues) do
+  begin
+    VCandidates[VI].Caption := VValues[VI].Value;
+    VCandidates[VI].Count := VValues[VI].Count;
+  end;
+  VBest := if VRepoWins then -1 else BestCaption(pFacts.FieldName, VCandidates);
+  for VI := 0 to High(VValues) do
+  begin
+    if (NormaliseCaption(pOld) = VValues[VI].Value) and (VValues[VI].Blocked = '') then
+      Continue;
+    VChange := AddChange(fcoUpdate, pFacts, pColumn.Name, pOld, VValues[VI].Value);
+    FChanges.List[VChange].Blocked := VValues[VI].Blocked;
+    FChanges.List[VChange].Checked := (VI = VBest) and (VValues[VI].Blocked = '');
+    if VRepoWins then
+      FWarnings.Add(Format('%s.%s %s: repository caption kept (OQ3): %s says %s', [pFacts.TableName, pFacts.FieldName,
+        pColumn.Name, VValues[VI].Source, Copy(VValues[VI].Value, 1, WARN_VALUE_LEN)]))
+    else if Length(VValues) > 1 then
+      FWarnings.Add(Format('%s.%s %s: datasets disagree: %s says %s (%d)', [pFacts.TableName, pFacts.FieldName,
+        pColumn.Name, VValues[VI].Source, Copy(VValues[VI].Value, 1, WARN_VALUE_LEN), VValues[VI].Count]));
+  end;
 end;
 
 { Why a field row the repository does not have cannot be inserted. }

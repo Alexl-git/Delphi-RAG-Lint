@@ -121,6 +121,13 @@ function ImportFromFirebird(const pConnectionString: string; pTarget: TFDConnect
 /// </remarks>
 function OpenSourceConnection(const pConnectionString: string; out pDatabase: string): TFDConnection;
 
+/// <summary>Starts the one transaction an import reads its source in: read-only, snapshot isolation.</summary>
+/// <param name="pSource">An OPEN source connection with no transaction running.</param>
+/// <remarks>v162 ORM3-FILL (REPORT-0 risk 2): every SELECT of one import -- the four FIB$ tables, the generator --
+/// sees the same committed state, and the server refuses any write. The caller ends it (Commit or Rollback).
+/// Not thread-safe.</remarks>
+procedure StartSourceSnapshot(pSource: TFDConnection);  // dl:ok unused-public-symbol@55a5 -- REVIEWED 2026-11-30 public so tests\fieldrepo\FbImportTests.dpr can check the snapshot options (outside the cli project closure)
+
 implementation
 
 uses
@@ -128,6 +135,7 @@ uses
   System.DateUtils,
   System.Variants,
   FireDAC.Stan.Error,
+  FireDAC.Stan.Option,
   FireDAC.Stan.Def,
   FireDAC.Stan.Pool,
   FireDAC.Stan.Async,
@@ -330,6 +338,13 @@ begin
   end;
 end;
 
+procedure StartSourceSnapshot(pSource: TFDConnection);
+begin
+  pSource.TxOptions.ReadOnly := True;
+  pSource.TxOptions.Isolation := xiSnapshot;
+  pSource.StartTransaction;
+end;
+
 function SourceTableExists(pSource: TFDConnection; const pName: string): Boolean;
 begin
   Result := Integer(pSource.ExecSQLScalar(
@@ -381,6 +396,7 @@ begin
   Source := OpenSourceConnection(pConnectionString, Database);
   try
     Result := nil;
+    StartSourceSnapshot(Source); // ended by Source.Free (no commit needed: nothing was written)
     pTarget.StartTransaction;
     try
       for Name in DATA_TABLES do
