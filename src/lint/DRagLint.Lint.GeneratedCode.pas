@@ -42,6 +42,7 @@ const
   REGION_MARK = '{$REGION ''DB-RAD ';
   HASH_MARK = ' hash=';
   HEAD_BYTES = 32768;
+  HASH_WINDOW = 40;
 
 var
   GMarked: TDictionary<string, Boolean>;
@@ -59,7 +60,7 @@ begin
   while P > 0 do
   begin
     // the start line also names a hash; the end-region line has none
-    if Pos(HASH_MARK, Copy(pText, P, 40)) > 0 then
+    if Copy(pText, P, HASH_WINDOW).Contains(HASH_MARK) then
       Exit(True);
     P:= PosEx(REGION_MARK, pText, P + 1);
   end;
@@ -68,7 +69,7 @@ end;
 
 function IsGeneratorMarkedFile(const pFileName: string): Boolean;
 var
-  FS: TFileStream;
+  Stream: TFileStream;
   Buf: TBytes;
   N: Integer;
 begin
@@ -77,16 +78,17 @@ begin
   Result:= False;
   if FileExists(pFileName) then
   try
-    FS:= TFileStream.Create(pFileName, fmOpenRead or fmShareDenyNone);
+    Stream:= TFileStream.Create(pFileName, fmOpenRead or fmShareDenyNone);
     try
       SetLength(Buf, HEAD_BYTES);
-      N:= FS.Read(Buf[0], HEAD_BYTES);
+      N:= Stream.Read(Buf[0], HEAD_BYTES);
       Result:= HasGeneratorMarker(TEncoding.ANSI.GetString(Buf, 0, N));
     finally
-      FS.Free;
+      Stream.Free;
     end;
   except
-    Result:= False;
+    on Exception do
+      Result:= False;
   end;
   GMarked.Add(pFileName, Result);
 end;
