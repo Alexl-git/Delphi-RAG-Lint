@@ -15,6 +15,8 @@ implementation
 procedure RunApp;
 var
   LParser: TParser;
+  LBag: TBag;
+  LItem: Integer;
 begin
   ParseSafe('x');
   LParser:= TParser.Create;
@@ -22,6 +24,13 @@ begin
     LParser.Load('y');
   finally
     LParser.Free;
+  end;
+  LBag:= TBag.Create;
+  try
+    for LItem in LBag do
+      WriteLn(LItem);
+  finally
+    LBag.Free;
   end;
 end;
 
