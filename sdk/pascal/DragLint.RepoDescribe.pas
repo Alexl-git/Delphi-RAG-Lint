@@ -390,7 +390,7 @@ begin
     on E: Exception do
     begin
       Close;
-      raise EDLRepoDescribe.Create(VFull + ': ' + E.Message.Replace(#13, ' ').Replace(#10, ' '));
+      raise EDLRepoDescribe.Create(VFull + ': ' + E.Message.Replace(#13, ' ').Replace(#10, ' '));  // dl:ok taint-path-traversal -- REVIEWED 2026-12-01 INT-2A: the SDK opens the repository file the caller names (that is its contract); the path only reaches a read-only SQLite open and this error text, no file is written
     end;
   end;
 end;

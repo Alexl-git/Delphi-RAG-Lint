@@ -9,8 +9,8 @@
   Parameters:
     -Repo       repo root (default: two levels above this script)
     -Exe        drag-lint.exe for part 2 (default: src\cli\Win64\Debug\drag-lint.exe of this checkout)
-    -OldExe     the previous (deployed) engine for the 1.62 GRIDPROP P1 / F10b controls (default:
-                third_party\dll-win64\drag-lint.exe): without --columns the text and JSON must be its own
+    -OldExe     the previous (deployed) engine for the 1.62 GRIDPROP P1 / F10b controls (default: $env:DL_FROZEN161_EXE, else
+                third_party\dll-win64\drag-lint.exe if that is still 1.61; must be a 1.61 engine): without --columns the text and JSON must be its own
     -SkipBuild  run the test exe already on disk (tests\fieldrepo\GridWriteTests.exe)
     -SkipForm   leave out part 3 (a machine without DevExpress)
 
@@ -26,7 +26,11 @@ param([string]$Repo = '',
       [switch]$SkipForm)
 if (-not $Repo) { $Repo = (Resolve-Path "$PSScriptRoot\..\..").Path }
 if (-not $Exe) { $Exe = Join-Path $Repo 'src\cli\Win64\Debug\drag-lint.exe' }
+if (-not $OldExe) { $OldExe = $env:DL_FROZEN161_EXE }
 if (-not $OldExe) { $OldExe = Join-Path $Repo 'third_party\dll-win64\drag-lint.exe' }
+# The control needs the 1.61 engine: after the 1.62 deploy dll-win64 holds 1.62 and the control would compare the engine with itself.
+if ((Test-Path -LiteralPath $OldExe) -and (((& $OldExe --version 2>&1) | Out-String) -notmatch '1\.61\.')) {
+  Write-Host "V160 FRWRITE: FAIL -- -OldExe must be a frozen 1.61 engine (set -OldExe or DL_FROZEN161_EXE): $OldExe" -ForegroundColor Red; exit 1 }
 $ErrorActionPreference = 'Stop'
 Write-Host '== v160 FR-WRITE: repo write-grid ==' -ForegroundColor Cyan
 $bat = Join-Path $Repo 'build\_build_fieldrepo_gridwrite_tests_local.bat'
