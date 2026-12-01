@@ -180,15 +180,22 @@ type
 /// <summary>Resolves the holder dataset of one lookup field (spec 3-4).</summary>
 /// <param name="pRequest">The lookup field.</param>
 /// <param name="pOptions">Facts, settings, fallback probe.</param>
-/// <returns>The resolution. Scaffold: Status lsBlocked, Chosen -1, Reason 'lookup source resolution is not built
-/// yet'.</returns>
-/// <remarks>Reads; never writes. Not thread-safe.</remarks>
+/// <returns>The resolution: the candidates ranked (K1 proof, K2 stored, K3 origin, K4 opened, K6 name), the chosen one,
+/// the status and the write-dfm default (Checked only for lsProved / lsAccepted). A current dataset that reads the
+/// table, or the one LOOKUP_DATASET names, is chosen whatever else exists (a filtered one with a warning); a FILTERED
+/// holder nobody named is never chosen; no usable holder = lsLayer when the fallback probe offers one, else lsBlocked
+/// naming fieldrepo.lookup.tier.</returns>
+/// <remarks>Reads the DFM files (the DFM test never trusts the index) and pOptions.Facts; never writes. An unknown is
+/// a doubt (RANKED), never a proof. Without an index a DFM-clean holder is proved 'DFM only' and keeps the 1.61
+/// default (checked) with a warning. DFM scans are cached per file and file age. Not thread-safe.</remarks>
 function ResolveLookupSource(const pRequest: TLookupRequest; const pOptions: TLookupOptions): TLookupResolution;
 
 /// <summary>Every dataset of the project that reads a table.</summary>
 /// <param name="pTable">The table name.</param>
 /// <param name="pOptions">Facts, settings.</param>
-/// <returns>The candidates, ranked. Scaffold: nil.</returns>
+/// <returns>The holders of every data module, frame and form DFM of the project index plus the code-created ones,
+/// each with its proof, ranked; nil without an index (pOptions.Facts.HasIndex = False).</returns>
+/// <remarks>Reachability is not tested (there is no form). Reads; never writes. Not thread-safe.</remarks>
 function HoldersOfTable(const pTable: string; const pOptions: TLookupOptions): TArray<TLookupCandidate>;
 
 /// <summary>The table a DFM reference reads, for read-dfm's DESTTABLE.</summary>
@@ -196,34 +203,938 @@ function HoldersOfTable(const pTable: string; const pOptions: TLookupOptions): T
 /// <param name="pRefName">The dataset reference as the DFM names it.</param>
 /// <param name="pOptions">Facts, settings.</param>
 /// <param name="pReason">Why the result is '' when it is.</param>
-/// <returns>The table name; '' when not known. Scaffold: '' with a reason.</returns>
+/// <returns>The table name; '' when not known (the reference is no dataset of the form, an ancestor, a frame it hosts
+/// or a reachable data module, or its table is not known).</returns>
 function TableOfRef(const pFormFile, pRefName: string; const pOptions: TLookupOptions; out pReason: string): string;
 
 implementation
 
+uses
+  System.SysUtils,
+  System.Classes,
+  System.IOUtils,
+  System.StrUtils,
+  System.RegularExpressions,
+  System.Generics.Collections,
+  System.Generics.Defaults,
+  DRagLint.FieldRepo.DfmWrite,
+  DRagLint.FieldRepo.DfmReadInherit,
+  DRagLint.Lint.MarkerHash;
+
 const
-  NOT_BUILT = 'lookup source resolution is not built yet';
   NO_CHOICE = -1;
+  RULE_ID = 'lookup-source-filtered';
+  OBJECT_KIND = 'object';
+  DFM_EXT = '.dfm';
+  PAS_EXT = '.pas';
+  MAX_ANCESTORS = 8;
+  NO_METRIC = 0;
+  { spec 3.2: members that leave the row set of a dataset as it is; edits are safe on purpose (N4) }
+  SAFE_MEMBERS: TArray<string> = ['Open', 'Close', 'Active', 'Refresh', 'Prepare', 'Unprepare', 'Prepared',
+    'FetchAll', 'First', 'Last', 'Next', 'Prior', 'MoveBy', 'Eof', 'Bof', 'RecordCount', 'RecNo', 'IsEmpty', 'Locate',
+    'Lookup', 'FieldByName', 'FindField', 'Fields', 'FieldCount', 'FieldValues', 'DisableControls', 'EnableControls',
+    'ControlsDisabled', 'GetBookmark', 'GotoBookmark', 'FreeBookmark', 'Bookmark', 'BookmarkValid', 'State', 'Name',
+    'Tag', 'Owner', 'ClassName', 'CheckBrowseMode', 'Edit', 'Insert', 'Append', 'Post', 'Cancel', 'Delete',
+    'UpdateStatus', 'ApplyUpdates', 'CommitUpdates', 'CancelUpdates', 'ChangeCount', 'CachedUpdates'];
+  { spec 3.2: members that make a dataset hold some rows only }
+  FILTER_MEMBERS: TArray<string> = ['Filter', 'Filtered', 'OnFilterRecord', 'SetRange', 'ApplyRange', 'MasterSource',
+    'MasterFields', 'Params', 'ParamByName', 'Macros', 'MacroByName'];
+  { spec 3.2: a bare mention that only hands the dataset to a lookup / data source, or tests it }
+  PASS_CONTEXTS: TArray<string> = ['assign:DataSet', 'assign:LookupDataSet', 'arg:Assigned'];
+  { spec 3.2: what a table loader does to the dataset it fills (O6) }
+  LOADER_MEMBERS: TArray<string> = ['LoadFromStream', 'EmptyDataSet', 'CachedUpdates'];
+  MASTER_PROPS: TArray<string> = ['MasterSource', 'MasterFields', 'DataSource', 'DataSetField'];
+  OPEN_MEMBERS: TArray<string> = ['Open', 'Active'];
+  RECS_PROPS: TArray<string> = ['FetchOptions.RecsMax', 'FetchOptions.RecsSkip'];
+  ORIGIN_TEXT: array[TLookupOrigin] of string = ('same form', 'inherited', 'data module in uses',
+    'data module not in uses', 'frame', 'code-created');
+  KIND_DATAMODULE = 'datamodule';
+  KIND_FRAME = 'frame';
+
+type
+  { One DFM read once: its datasets as candidates of every table. }
+  TScanned = record
+    Age: TDateTime;
+    Candidates: TArray<TLookupCandidate>;
+    Notes: TArray<string>;
+  end;
+
+var
+  { DFM file -> its scan; a file that changed on disk is read again. Not thread-safe (as the unit). }
+  GScans: TDictionary<string, TScanned>;
+
+function Ev(const pKind, pText: string; pFiltered: Boolean; const pFile: string = ''; pLine: Integer = 0): TLookupEvidence;
+begin
+  Result.Kind := pKind;
+  Result.Text := pText;
+  Result.Filtered := pFiltered;
+  Result.FileName := pFile;
+  Result.Line := pLine;
+end;
+
+function InList(const pName: string; const pList: TArray<string>): Boolean;
+var
+  VItem: string;
+begin
+  Result := False;
+  for VItem in pList do
+    if SameText(VItem, pName) then
+      Exit(True);
+end;
+
+function LastPart(const pRef: string): string;
+begin
+  Result := pRef.Substring(pRef.LastIndexOf('.') + 1);
+end;
+
+{ A SQL text without strings, quoted names and comments. }
+function BareSql(const pSql: string): string;
+begin
+  Result := TRegEx.Replace(pSql, '''[^'']*''|"[^"]*"|/\*.*?\*/|--[^\r\n]*', ' ', [roSingleLine]);
+end;
+
+{ The twin of DfmWritePlan.SourceOf (the rules of DfmReadPlan). }
+function SourceOfDataset(const pDataset: TDfmrDataset): TLookupDatasetSource;
+begin
+  Result := Default(TLookupDatasetSource);
+  Result.HasSql := (pDataset.TableName = '') and (pDataset.Sql <> '');
+  if Result.HasSql then
+    Result.Sql := ReadSelectSource(pDataset.Sql);
+  if pDataset.UpdateTableName <> '' then
+    Result.TableName := CleanTableName(pDataset.UpdateTableName)
+  else if pDataset.TableName <> '' then
+    Result.TableName := CleanTableName(pDataset.TableName)
+  else if not Result.HasSql then
+    Result.Reason := 'no TableName and no SQL in the DFM'
+  else if Result.Sql.Reason <> '' then
+    Result.Reason := Result.Sql.Reason
+  else if Length(Result.Sql.Tables) = 1 then
+    Result.TableName := Result.Sql.Tables[0].Name
+  else
+    Result.Reason := Format('the SQL reads %d tables', [Length(Result.Sql.Tables)]);
+end;
+
+{ ---- the DFM test (spec 3.1) ---- }
+
+{ What the properties of one DFM block say: master link, filter, row limits, Active. }
+procedure BlockTest(pDoc: TDfmDocument; pObject: Integer; var pEvidence: TArray<TLookupEvidence>; var pOpened: TLookupOpened);
+var
+  VProp, VText: string;
+begin
+  for VProp in MASTER_PROPS do
+    if pDoc.TryProp(pObject, VProp, VText) then
+      pEvidence := pEvidence + [Ev('dfm', 'is bound to a master (' + VProp + ')', True)];
+  if pDoc.TryProp(pObject, 'Filtered', VText) and SameText(VText, 'True') then
+    pEvidence := pEvidence + [Ev('dfm', 'is filtered (Filtered = True)', True)];
+  if pDoc.TryProp(pObject, 'OnFilterRecord', VText) then
+    pEvidence := pEvidence + [Ev('dfm', 'has OnFilterRecord (' + VText + ')', True)];
+  for VProp in RECS_PROPS do
+    if pDoc.TryProp(pObject, VProp, VText) and (StrToIntDef(VText, 0) > 0) then
+      pEvidence := pEvidence + [Ev('dfm', 'has ' + VProp + ' = ' + VText, True)];
+  if pDoc.TryProp(pObject, 'Active', VText) and SameText(VText, 'True') then
+    pOpened := opYes;
+end;
+
+{ What the SELECT (or the missing one) says about the rows of the dataset's table. }
+procedure SqlTest(const pDataset: TDfmrDataset; const pSource: TLookupDatasetSource; var pEvidence: TArray<TLookupEvidence>);
+var
+  VBare: string;
+  VMatch: TMatch;
+begin
+  if not pSource.HasSql then
+  begin
+    if (pDataset.TableName = '') and (pDataset.UpdateTableName = '') then
+      pEvidence := pEvidence + [Ev('dfm', 'has no SELECT in the DFM: its rows are set in code', False)];
+    Exit;
+  end;
+  VBare := BareSql(pDataset.Sql);
+  if TRegEx.IsMatch(VBare, ':\s*[A-Za-z_]') then
+    pEvidence := pEvidence + [Ev('dfm', 'has SQL parameters', True)];
+  if TRegEx.IsMatch(VBare, '[&!]\s*[A-Za-z_]') then
+    pEvidence := pEvidence + [Ev('dfm', 'has SQL macros', False)]
+  else if pSource.Sql.Reason <> '' then
+    pEvidence := pEvidence + [Ev('dfm', 'has a SELECT that is not understood: ' + pSource.Sql.Reason, False)]
+  else if (Length(pSource.Sql.Tables) <> 1) or not SameText(pSource.Sql.Tables[0].Name, pSource.TableName) then
+    pEvidence := pEvidence + [Ev('dfm', 'has a SELECT that does not read ' + pSource.TableName + ' alone', False)];
+  VMatch := TRegEx.Match(VBare, '\b(WHERE|HAVING|FIRST|SKIP|ROWS|FETCH|OFFSET)\b', [roIgnoreCase]);
+  if VMatch.Success then
+    pEvidence := pEvidence + [Ev('dfm', 'has a SELECT that may not return all rows (' + UpperCase(VMatch.Value) + ')', True)];
+end;
+
+function FindBlock(pDoc: TDfmDocument; const pName: string): Integer;
+begin
+  for Result := 1 to Length(pDoc.Objects) - 1 do
+    if SameText(pDoc.Objects[Result].Name, pName) then
+      Exit;
+  Result := -1;
+end;
+
+function LoadForm(const pFile: string): TDfmrForm;
+begin
+  Result := LoadDfmForm(pFile);
+end;
+
+{ An inherited dataset: the properties of every ancestor block are tested too, and the SELECT is the merged one. }
+procedure AncestorTest(const pFile: string; const pForm: TDfmrForm; var pDataset: TDfmrDataset;
+  var pEvidence: TArray<TLookupEvidence>; var pOpened: TLookupOpened);
+var
+  VAncestry: IDfmrAncestry;
+  VMerged: TDfmrDataset;
+  VFile, VNext: string;
+  VDoc: TDfmDocument;
+  VDepth, VBlock: Integer;
+begin
+  VAncestry := NewDfmrAncestry(LoadForm, NewDfmrModuleFinder);
+  VFile := pFile;
+  VDepth := 0;
+  repeat
+    VNext := VAncestry.AncestorFile(VFile);
+    if VNext = '' then
+    begin
+      if VDepth = 0 then
+        pEvidence := pEvidence + [Ev('dfm', 'an ancestor DFM is not readable: ' + string.Join('; ', VAncestry.Notes), False)];
+      Break;
+    end;
+    VDoc := TDfmDocument.Create(TFile.ReadAllBytes(VNext), ExtractFileName(VNext));
+    try
+      VBlock := FindBlock(VDoc, pDataset.Name);
+      if VBlock > 0 then
+        BlockTest(VDoc, VBlock, pEvidence, pOpened);
+      if (VBlock > 0) and (VDoc.Objects[VBlock].Kind = OBJECT_KIND) then
+        Break;
+    finally
+      VDoc.Free;
+    end;
+    VFile := VNext;
+    Inc(VDepth);
+  until VDepth >= MAX_ANCESTORS;
+  if VAncestry.FindDataset(pForm, pDataset.Name, VMerged) then
+    pDataset := VMerged;
+end;
+
+{ Every dataset of one DFM as a candidate of its own table, with the DFM test done. }
+function ScanDfmFile(const pFile, pPrefix: string; pTopOrigin: TLookupOrigin; out pNotes: TArray<string>): TArray<TLookupCandidate>;
+var
+  VForm: TDfmrForm;
+  VDoc: TDfmDocument;
+  VDataset: TDfmrDataset;
+  VCand: TLookupCandidate;
+  VNext, VParent: Integer;
+begin
+  Result := nil;
+  pNotes := nil;
+  VDoc := nil;
+  try
+    try
+      VForm := LoadDfmForm(pFile);
+      VDoc := TDfmDocument.Create(TFile.ReadAllBytes(pFile), ExtractFileName(pFile));
+      VNext := 1;
+      for VDataset in VForm.Datasets do
+      begin
+        while (VNext < Length(VDoc.Objects)) and not (SameText(VDoc.Objects[VNext].Name, VDataset.Name)
+          and SameText(VDoc.Objects[VNext].ObjClass, VDataset.DatasetClass)) do
+          Inc(VNext);
+        if VNext >= Length(VDoc.Objects) then
+        begin
+          pNotes := pNotes + [ExtractFileName(pFile) + ': the two DFM readers disagree about ' + VDataset.Name];
+          Break;
+        end;
+        VParent := VDoc.Objects[VNext].Parent;
+        VCand := Default(TLookupCandidate);
+        VCand.RefName := pPrefix + (if VParent > 0 then VDoc.Objects[VParent].Name + '.' else '') + VDataset.Name;
+        VCand.ComponentClass := VDataset.DatasetClass;
+        VCand.OwnerFile := pFile;
+        VCand.Origin := if VParent > 0 then loFrame else pTopOrigin;
+        VCand.Wiring := lwDfm;
+        VCand.Opened := opUnknown;
+        VCand.Dataset := VDataset;
+        BlockTest(VDoc, VNext, VCand.Reasons, VCand.Opened);
+        if VDataset.ObjKind <> OBJECT_KIND then
+        begin
+          if VCand.Origin = loSameForm then
+            VCand.Origin := loInherited;
+          AncestorTest(pFile, VForm, VCand.Dataset, VCand.Reasons, VCand.Opened);
+        end;
+        VCand.Source := SourceOfDataset(VCand.Dataset);
+        VCand.TableName := VCand.Source.TableName;
+        SqlTest(VCand.Dataset, VCand.Source, VCand.Reasons);
+        Result := Result + [VCand];
+        Inc(VNext);
+      end;
+    except
+      on E: Exception do
+        pNotes := pNotes + ['lookup datasets: ' + ExtractFileName(pFile) + ': ' + E.Message];
+    end;
+  finally
+    VDoc.Free;
+  end;
+end;
+
+{ ScanDfmFile, once per file and file age. }
+function ScanDfm(const pFile, pPrefix: string; pTopOrigin: TLookupOrigin; var pWarnings: TArray<string>): TArray<TLookupCandidate>;
+var
+  VKey: string;
+  VScan: TScanned;
+  VAge: TDateTime;
+  VI: Integer;
+begin
+  VKey := UpperCase(ExpandFileName(pFile)) + '|' + UpperCase(pPrefix) + '|' + IntToStr(Ord(pTopOrigin));
+  if not FileAge(pFile, VAge) then
+  begin
+    pWarnings := pWarnings + ['lookup datasets: ' + pFile + ' is missing'];
+    Exit(nil);
+  end;
+  if not (GScans.TryGetValue(VKey, VScan) and (VScan.Age = VAge)) then
+  begin
+    VScan.Age := VAge;
+    VScan.Candidates := ScanDfmFile(pFile, pPrefix, pTopOrigin, VScan.Notes);
+    GScans.AddOrSetValue(VKey, VScan);
+  end;
+  pWarnings := pWarnings + VScan.Notes;
+  Result := Copy(VScan.Candidates);
+  for VI := 0 to High(Result) do
+    Result[VI].Reasons := Copy(Result[VI].Reasons);
+end;
+
+{ ---- the code proof (spec 3.2) ---- }
+
+function IsSafe(const pMember: string; const pSettings: TLookupSettings): Boolean;
+begin
+  Result := (InList(pMember, SAFE_MEMBERS) or InList(pMember, pSettings.SafeMembers))
+    and not InList(pMember, pSettings.UnsafeMembers);
+end;
+
+{ The verdict on one mention; False = it passes. }
+function Classify(const pMention: TLookupMention; const pKind, pPrefix: string; const pSettings: TLookupSettings;
+  pLoader: Boolean; out pEvidence: TLookupEvidence): Boolean;
+begin
+  Result := True;
+  if pMention.Member <> '' then
+  begin
+    if IsSafe(pMention.Member, pSettings) then
+    begin
+      Result := SameText(pMention.Member, 'Open') and (pMention.ArgCount > 0);
+      pEvidence := Ev(pKind, pPrefix + 'Open with an argument (replaces the SQL)', False, pMention.FileName, pMention.Line);
+    end
+    else if InList(pMention.Member, FILTER_MEMBERS) and not InList(pMention.Member, pSettings.SafeMembers) then
+      pEvidence := Ev(pKind, pPrefix + pMention.Member, True, pMention.FileName, pMention.Line)
+    else if pLoader and InList(pMention.Member, LOADER_MEMBERS) then
+      Result := False
+    else
+      pEvidence := Ev(pKind, pPrefix + pMention.Member, False, pMention.FileName, pMention.Line);
+  end
+  else if InList(pMention.Context, PASS_CONTEXTS) then
+    Result := False
+  else
+    pEvidence := Ev(if pKind = 'member' then 'escape' else pKind, pPrefix + 'escapes'
+      + (if pMention.Context <> '' then ' (' + pMention.Context + ')' else ''), False, pMention.FileName, pMention.Line);
+end;
+
+procedure CodeProof(var pCand: TLookupCandidate; const pOptions: TLookupOptions; pLoader: Boolean);
+var
+  VFacts: ILookupFacts;
+  VMention: TLookupMention;
+  VEvidence: TLookupEvidence;
+  VHandler, VComponent: string;
+  VOpened: Boolean;
+begin
+  VFacts := pOptions.Facts;
+  if (VFacts = nil) or not VFacts.HasIndex then
+  begin
+    pCand.DfmOnly := pCand.Origin <> loCodeCreated;
+    Exit;
+  end;
+  VComponent := LastPart(pCand.RefName);
+  if pCand.Origin <> loCodeCreated then
+    pCand.FieldQName := VFacts.FieldOfComponent(pCand.OwnerFile, VComponent);
+  VOpened := False;
+  if pCand.FieldQName = '' then
+    pCand.Reasons := pCand.Reasons + [Ev('member', 'the index has no field for ' + VComponent + ': its code was not searched', False)]
+  else
+    for VMention in VFacts.Mentions(pCand.FieldQName) do
+    begin
+      VOpened := VOpened or InList(VMention.Member, OPEN_MEMBERS);
+      if Classify(VMention, 'member', '', pOptions.Settings, pLoader, VEvidence) then
+        pCand.Reasons := pCand.Reasons + [VEvidence];
+    end;
+  if pCand.Origin <> loCodeCreated then
+  begin
+    for VHandler in VFacts.EventHandlers(pCand.OwnerFile, VComponent) do
+      for VMention in VFacts.HandlerMentions(VHandler) do
+        if Classify(VMention, 'event', VHandler + ' ', pOptions.Settings, False, VEvidence) then
+          pCand.Reasons := pCand.Reasons + [VEvidence];
+    for VMention in VFacts.UnresolvedMentions(VComponent) do
+      pCand.Reasons := pCand.Reasons + [if SameText(VMention.Context, 'arg:FindComponent') then
+        Ev('find', 'FindComponent(''' + VComponent + ''')', False, VMention.FileName, VMention.Line)
+        else Ev('unresolved', 'unresolved mention' + (if VMention.Member <> '' then ' (' + VMention.Member + ')' else ''),
+        False, VMention.FileName, VMention.Line)];
+    if VFacts.IsStale(pCand.OwnerFile) then
+      pCand.Reasons := pCand.Reasons + [Ev('stale', 'index is older than ' + ExtractFileName(pCand.OwnerFile), False)];
+  end;
+  if VOpened then
+    pCand.Opened := opYes
+  else if pCand.Opened = opUnknown then
+    pCand.Opened := opNo;
+end;
+
+function ProofOf(const pReasons: TArray<TLookupEvidence>): TLookupProof;
+var
+  VEvidence: TLookupEvidence;
+begin
+  Result := lpProved;
+  for VEvidence in pReasons do
+    if VEvidence.Filtered then
+      Exit(lpFiltered)
+    else
+      Result := lpRanked;
+end;
+
+function EvidenceText(const pEvidence: TLookupEvidence): string;
+begin
+  Result := if pEvidence.FileName <> '' then Format('%s:%d %s', [ExtractFileName(pEvidence.FileName), pEvidence.Line,
+    pEvidence.Text]) else pEvidence.Text;
+end;
+
+{ The first reason of a candidate, filtered ones first. }
+function FirstReason(const pCand: TLookupCandidate): string;
+var
+  VEvidence: TLookupEvidence;
+begin
+  for VEvidence in pCand.Reasons do
+    if VEvidence.Filtered then
+      Exit(EvidenceText(VEvidence));
+  Result := if Length(pCand.Reasons) > 0 then EvidenceText(pCand.Reasons[0]) else '';
+end;
+
+{ ---- the search (spec 2) ---- }
+
+procedure ModuleReach(var pCand: TLookupCandidate; const pModule: TLookupModule);
+begin
+  if not SameText(pModule.GlobalVar, pModule.RootName) then
+    pCand.Reasons := pCand.Reasons + [Ev('reach', 'the data module ' + pModule.UnitName + ' declares no global variable '
+      + pModule.RootName + ': the name may not resolve when the form loads', False)]
+  else if pModule.CreateSites > 0 then
+    pCand.Reasons := pCand.Reasons + [Ev('reach', Format('the data module is created in code (%d sites): its name may not '
+      + 'resolve when the form loads', [pModule.CreateSites]), False)]
+  else if pModule.CreateSites < 0 then
+    pCand.Reasons := pCand.Reasons + [Ev('reach', 'the construction sites of the data module are not known', False)];
+end;
+
+{ Does the unit text name a unit (the 1.61 same-folder rule without an index)? }
+function UnitMentions(const pUnitText, pUnitName: string): Boolean;
+begin
+  Result := (pUnitText <> '') and TRegEx.IsMatch(pUnitText, '\b' + TRegEx.Escape(LastPart(pUnitName)) + '\b', [roIgnoreCase]);
+end;
+
+function ReadText(const pFile: string): string;
+begin
+  Result := if FileExists(pFile) then TFile.ReadAllText(pFile) else '';
+end;
+
+{ The DFMs of the ancestor chain of a form (they are the form itself at run time, never a module of it). }
+function AncestorFiles(const pFormFile: string): TArray<string>;
+var
+  VAncestry: IDfmrAncestry;
+  VFile: string;
+  VDepth: Integer;
+begin
+  Result := nil;
+  VAncestry := NewDfmrAncestry(LoadForm, NewDfmrModuleFinder);
+  VFile := VAncestry.AncestorFile(pFormFile);
+  VDepth := 0;
+  while (VFile <> '') and (VDepth < MAX_ANCESTORS) do
+  begin
+    Result := Result + [ExpandFileName(VFile)];
+    VFile := VAncestry.AncestorFile(VFile);
+    Inc(VDepth);
+  end;
+end;
+
+{ The datasets of the data modules a form can reach: every data module of the project (index), or the DFMs of the
+  form's folder that its unit names (no index, the 1.61 rule). }
+function ModuleCandidates(const pFormFile: string; const pOptions: TLookupOptions; pAllKinds: Boolean;
+  var pWarnings: TArray<string>): TArray<TLookupCandidate>;
+var
+  VModule: TLookupModule;
+  VCands: TArray<TLookupCandidate>;
+  VOrigin: TLookupOrigin;
+  VFile, VUnitText, VUnitFile: string;
+  VAncestors: TArray<string>;
+  VI: Integer;
+begin
+  Result := nil;
+  VUnitFile := ChangeFileExt(pFormFile, PAS_EXT);
+  if pOptions.Facts.HasIndex then
+  begin
+    for VModule in pOptions.Facts.Modules do
+    begin
+      if ((not pAllKinds) and not SameText(VModule.Kind, KIND_DATAMODULE))
+        or SameText(ExpandFileName(VModule.DfmFile), ExpandFileName(pFormFile)) then
+        Continue;
+      if SameText(VModule.Kind, KIND_DATAMODULE) then
+        VOrigin := if (pFormFile <> '') and not pOptions.Facts.UnitUses(VUnitFile, VModule.UnitName) then loModuleNotInUses
+          else loModuleInUses
+      else
+        VOrigin := if SameText(VModule.Kind, KIND_FRAME) then loFrame else loSameForm;
+      VCands := ScanDfm(VModule.DfmFile, VModule.RootName + '.', VOrigin, pWarnings);
+      for VI := 0 to High(VCands) do
+      begin
+        if SameText(VModule.Kind, KIND_DATAMODULE) then
+          ModuleReach(VCands[VI], VModule);
+        if VOrigin = loModuleNotInUses then
+          VCands[VI].NeedsUses := VModule.UnitName;
+      end;
+      Result := Result + VCands;
+    end;
+    Exit;
+  end;
+  if pFormFile = '' then
+    Exit;
+  VUnitText := ReadText(VUnitFile);
+  if VUnitText = '' then
+    Exit;
+  VAncestors := AncestorFiles(pFormFile);
+  for VFile in TDirectory.GetFiles(ExtractFilePath(pFormFile), '*' + DFM_EXT) do
+    if (not SameText(VFile, pFormFile)) and not InList(ExpandFileName(VFile), VAncestors)
+      and UnitMentions(VUnitText, TPath.GetFileNameWithoutExtension(VFile)) then
+      Result := Result + ScanDfm(VFile, DfmRootName(VFile) + '.', loModuleInUses, pWarnings);
+end;
+
+{ O6: code-held datasets loaded with the table (S1). }
+function CodeCandidates(const pTable, pUnitName, pFormClass: string; const pOptions: TLookupOptions;
+  var pWarnings: TArray<string>): TArray<TLookupCandidate>;
+var
+  VLoad: TLookupLoadCall;
+  VCand: TLookupCandidate;
+  VPrefix: string;
+begin
+  Result := nil;
+  if not pOptions.Facts.HasIndex then
+    Exit;
+  VPrefix := if pFormClass <> '' then pUnitName + '.' + pFormClass + '.' else '';
+  for VLoad in pOptions.Facts.CodeDatasets(pTable) do
+  begin
+    if Length(pOptions.Facts.FieldWrites(VLoad.FieldQName)) <> 1 then
+    begin
+      pWarnings := pWarnings + [Format('code-created %s, table not proved: not exactly one write to the field', [VLoad.FieldQName])];
+      Continue;
+    end;
+    VCand := Default(TLookupCandidate);
+    VCand.FieldQName := VLoad.FieldQName;
+    VCand.OwnerFile := VLoad.FileName;
+    VCand.TableName := pTable;
+    VCand.Origin := loCodeCreated;
+    VCand.Wiring := lwCode;
+    VCand.Opened := opYes;
+    VCand.Source.TableName := pTable;
+    if (VPrefix <> '') and StartsText(VPrefix, VLoad.FieldQName) then
+      VCand.RefName := VLoad.FieldQName.Substring(Length(VPrefix))
+    else
+      VCand.Reasons := VCand.Reasons + [Ev('reach', 'no path from the form to ' + VLoad.FieldQName, False)];
+    if VLoad.RolesGuessed then
+      VCand.Reasons := VCand.Reasons + [Ev('loader', 'loader roles are guessed: name it in fieldrepo.lookup.loaders', False,
+        VLoad.FileName, VLoad.Line)];
+    if not VLoad.WhereKnown then
+      VCand.Reasons := VCand.Reasons + [Ev('loader', 'the where argument is not known', False, VLoad.FileName, VLoad.Line)]
+    else if not VLoad.WhereIsEmptyLiteral then
+      VCand.Reasons := VCand.Reasons + [Ev('loader', 'loads with a where argument', True, VLoad.FileName, VLoad.Line)];
+    CodeProof(VCand, pOptions, True);
+    Result := Result + [VCand];
+  end;
+end;
+
+{ ---- ranking (spec 4) ---- }
+
+function OpenedRank(pOpened: TLookupOpened): Integer;
+begin
+  Result := if pOpened = opYes then 0 else if pOpened = opUnknown then 1 else 2;
+end;
+
+{ K1-K5 (K5 is not available in 1.62: X6-4); 0 = equal. }
+function CompareKeys(const pA, pB: TLookupCandidate): Integer;
+begin
+  Result := Ord(pA.Proof) - Ord(pB.Proof);
+  if Result = 0 then
+    Result := Ord(pB.IsStored) - Ord(pA.IsStored);
+  if Result = 0 then
+    Result := Ord(pA.Origin) - Ord(pB.Origin);
+  if Result = 0 then
+    Result := OpenedRank(pA.Opened) - OpenedRank(pB.Opened);
+end;
+
+procedure SortCandidates(var pCands: TArray<TLookupCandidate>);
+begin
+  TArray.Sort<TLookupCandidate>(pCands, TComparer<TLookupCandidate>.Construct(
+    function(const pA, pB: TLookupCandidate): Integer
+    begin
+      Result := CompareKeys(pA, pB);
+      if Result = 0 then
+        Result := CompareText(pA.RefName, pB.RefName);
+    end));
+end;
+
+{ ---- review (spec 4.1) ---- }
+
+function LookupComponent(const pFormFile, pDataset, pField: string): string;
+var
+  VForm: TDfmrForm;
+  VDataset: TDfmrDataset;
+  VField: TDfmrField;
+begin
+  Result := '';
+  if (pFormFile = '') or not FileExists(pFormFile) then
+    Exit;
+  try
+    VForm := LoadDfmForm(pFormFile);
+  except
+    on Exception do
+      Exit;
+  end;
+  for VDataset in VForm.Datasets do
+    if SameText(VDataset.Name, pDataset) then
+      for VField in VDataset.Fields do
+        if SameText(VField.FieldName, pField) then
+          Exit(VField.CompName);
+end;
+
+function ReviewOf(const pRequest: TLookupRequest; const pOptions: TLookupOptions): TLookupReview;
+var
+  VComponent, VQName: string;
+  VLines: TArray<string>;
+  VI: Integer;
+begin
+  Result := Default(TLookupReview);
+  VComponent := LookupComponent(pRequest.FormFile, pRequest.DatasetName, pRequest.FieldName);
+  if VComponent = '' then
+    Exit;
+  VQName := if pOptions.Facts.HasIndex then pOptions.Facts.FieldOfComponent(pRequest.FormFile, VComponent) else '';
+  if not ((VQName <> '') and pOptions.Facts.FieldDeclaration(VQName, Result.UnitFile, Result.Line)) then
+  begin
+    Result.UnitFile := ChangeFileExt(pRequest.FormFile, PAS_EXT);
+    Result.Line := 0;
+    if FileExists(Result.UnitFile) then
+    begin
+      VLines := TFile.ReadAllLines(Result.UnitFile);
+      for VI := 0 to High(VLines) do
+        if TRegEx.IsMatch(VLines[VI], '^\s*' + TRegEx.Escape(VComponent) + '\s*:', [roIgnoreCase]) then
+        begin
+          Result.Line := VI + 1;
+          Break;
+        end;
+    end;
+    if Result.Line = 0 then
+    begin
+      Result.UnitFile := '';
+      Exit;
+    end;
+  end;
+  VLines := if FileExists(Result.UnitFile) then TFile.ReadAllLines(Result.UnitFile) else nil;
+  Result.Accepted := pOptions.Facts.HasReviewMarker(Result.UnitFile, Result.Line, RULE_ID)
+    or ((Result.Line <= Length(VLines)) and TRegEx.IsMatch(VLines[Result.Line - 1], '\bdl:ok\b[^\r\n]*\b' + RULE_ID + '\b'));
+  if (not Result.Accepted) and (Result.Line <= Length(VLines)) then
+    Result.MarkerText := Format('// dl:ok %s@%s -- REVIEWED %s: <why this lookup may show some rows only>',
+      [RULE_ID, ExpectedHash(VLines, RULE_ID, Result.Line, NO_METRIC), FormatDateTime('yyyy-mm-dd', Date)]);
+end;
+
+{ ---- the resolution ---- }
+
+function DefaultFallback(const pSettings: TLookupSettings): TLookupFallback;
+begin
+  Result := Default(TLookupFallback);
+  Result.Tier := pSettings.Tier;
+  case pSettings.Tier of
+    1, 2:
+      Result.Kind := pSettings.LocalComponent;
+    3:
+      Result.Kind := 'layer';
+  else
+    Result.Kind := 'none';
+  end;
+  Result.Reason := if pSettings.Tier = 0 then
+    'set fieldrepo.lookup.tier (1, 2 or 3) in drag-lint-project.json to generate a lookup source'
+    else Format('the tier %d generator is not available in this run', [pSettings.Tier]);
+end;
+
+function IndexOfRef(const pCands: TArray<TLookupCandidate>; const pRef: string): Integer;
+var
+  VI, VHits: Integer;
+begin
+  for Result := 0 to High(pCands) do
+    if SameText(pCands[Result].RefName, pRef) then
+      Exit;
+  Result := NO_CHOICE;
+  VHits := 0;
+  if not pRef.Contains('.') then
+    for VI := 0 to High(pCands) do
+      if EndsText('.' + pRef, pCands[VI].RefName) then
+      begin
+        Inc(VHits);
+        Result := VI;
+      end;
+  if VHits > 1 then
+    Result := NO_CHOICE;
+end;
+
+function OriginReason(const pCand: TLookupCandidate): string;
+begin
+  case pCand.Origin of
+    loModuleNotInUses:
+      Result := Format('%s is in a data module the form unit does not use: adds %s to its uses', [pCand.RefName, pCand.NeedsUses]);
+    loFrame:
+      Result := Format('%s is inside a frame', [pCand.RefName]);
+    loCodeCreated:
+      Result := Format('%s is created in code: wired in code', [pCand.FieldQName]);
+  else
+    Result := '';
+  end;
+end;
+
+procedure Choose(var pResult: TLookupResolution; pIndex: Integer; pStatus: TLookupStatus; const pReason: string);
+var
+  VCand: TLookupCandidate;
+begin
+  pResult.Chosen := pIndex;
+  pResult.Status := pStatus;
+  pResult.Checked := pStatus in [lsProved, lsAccepted];
+  pResult.Reason := pReason;
+  VCand := pResult.Candidates[pIndex];
+  if VCand.DfmOnly then
+    pResult.Warnings := pResult.Warnings + ['code was not searched: pass --project'];
+  if VCand.Opened = opNo then
+    pResult.Warnings := pResult.Warnings + [Format('%s is never opened in the indexed code', [VCand.RefName])];
+end;
+
+{ The owner's choice (current dataset, or LOOKUP_DATASET): it stays, whatever else exists. }
+procedure ChooseNamed(var pResult: TLookupResolution; pIndex: Integer);
+var
+  VCand: TLookupCandidate;
+begin
+  VCand := pResult.Candidates[pIndex];
+  case VCand.Proof of
+    lpProved:
+      Choose(pResult, pIndex, if OriginReason(VCand) = '' then lsProved else lsRanked, OriginReason(VCand));
+    lpAccepted:
+      Choose(pResult, pIndex, lsAccepted, '');
+  else
+    Choose(pResult, pIndex, lsRanked, FirstReason(VCand));
+    pResult.Warnings := pResult.Warnings + [Format('filtered lookup: %s %s; accept with dl:ok %s%s', [VCand.RefName,
+      FirstReason(VCand), RULE_ID, if pResult.Review.UnitFile <> '' then Format(' on %s:%d', [ExtractFileName(
+      pResult.Review.UnitFile), pResult.Review.Line]) else ' (the field has no declaration: it cannot be accepted)'])];
+  end;
+end;
+
+function FilteredList(const pCands: TArray<TLookupCandidate>): string;
+var
+  VCand: TLookupCandidate;
+  VParts: TArray<string>;
+begin
+  VParts := nil;
+  for VCand in pCands do
+    VParts := VParts + [VCand.RefName + ' ' + FirstReason(VCand)];
+  Result := if Length(VParts) > 0 then ' (' + string.Join(', ', VParts) + ')' else '';
+end;
+
+procedure NoHolder(var pResult: TLookupResolution; const pTable: string);
+begin
+  pResult.Chosen := NO_CHOICE;
+  pResult.Checked := False;
+  if pResult.Fallback.Available then
+  begin
+    pResult.Status := lsLayer;
+    pResult.Reason := Format('no dataset holds %s unfiltered: the tier %d fallback supplies it', [pTable, pResult.Fallback.Tier]);
+  end
+  else
+  begin
+    pResult.Status := lsBlocked;
+    pResult.Reason := Format('no dataset of the form, its ancestors, its frames or the project''s data modules holds %s '
+      + 'unfiltered%s; %s', [pTable, FilteredList(pResult.Candidates), pResult.Fallback.Reason]);
+  end;
+end;
 
 function ResolveLookupSource(const pRequest: TLookupRequest; const pOptions: TLookupOptions): TLookupResolution;
+var
+  VOptions: TLookupOptions;
+  VAll, VCands: TArray<TLookupCandidate>;
+  VCand: TLookupCandidate;
+  VForm: TDfmrForm;
+  VI, VCurrent, VBest, VSecond: Integer;
+  VFormClass, VUnitName, VQName: string;
 begin
-  Result:= Default(TLookupResolution);
-  Result.Request:= pRequest;
-  Result.Status:= lsBlocked;
-  Result.Chosen:= NO_CHOICE;
-  Result.Reason:= NOT_BUILT;
-  Result.Warnings:= pOptions.Settings.Warnings;
+  VOptions := pOptions;
+  if VOptions.Facts = nil then
+    VOptions.Facts := TNoLookupFacts.Create;
+  Result := Default(TLookupResolution);
+  Result.Request := pRequest;
+  Result.Chosen := NO_CHOICE;
+  Result.Warnings := Copy(VOptions.Settings.Warnings);
+  Result.IndexNote := VOptions.Facts.IndexNote;
+  Result.Fallback := if Assigned(VOptions.Fallback) then VOptions.Fallback(pRequest) else DefaultFallback(VOptions.Settings);
+  Result.Review := ReviewOf(pRequest, VOptions);
+  if SameText(pRequest.Stored, '@layer') then
+  begin
+    NoHolder(Result, pRequest.Table);
+    Exit;
+  end;
+  { the search }
+  VAll := nil;
+  VFormClass := '';
+  if pRequest.FormFile <> '' then
+  begin
+    for VCand in ScanDfm(pRequest.FormFile, '', loSameForm, Result.Warnings) do
+      if VCand.RefName.Contains('.') or not SameText(VCand.RefName, pRequest.DatasetName) then
+        VAll := VAll + [VCand];
+    try
+      VForm := LoadDfmForm(pRequest.FormFile);
+      VFormClass := VForm.FormClass;
+    except
+      on Exception do
+        VFormClass := '';
+    end;
+  end;
+  VAll := VAll + ModuleCandidates(pRequest.FormFile, VOptions, False, Result.Warnings);
+  { step 0: the current dataset }
+  VCurrent := if pRequest.Current <> '' then IndexOfRef(VAll, pRequest.Current) else NO_CHOICE;
+  if (pRequest.Current <> '') and (VCurrent = NO_CHOICE) then
+  begin
+    Result.Status := lsBlocked;
+    Result.Reason := Format('the current lookup dataset %s is not in the form, an ancestor, a frame it hosts or a data '
+      + 'module of the project: its table is not known', [pRequest.Current]);
+    Exit;
+  end;
+  if (VCurrent <> NO_CHOICE) and (VAll[VCurrent].TableName = '') then
+  begin
+    Result.Status := lsBlocked;
+    Result.Reason := Format('the table of the current lookup dataset %s is not known: %s', [pRequest.Current,
+      VAll[VCurrent].Source.Reason]);
+    Exit;
+  end;
+  VCands := nil;
+  for VI := 0 to High(VAll) do
+    if SameText(VAll[VI].TableName, pRequest.Table) then
+    begin
+      VCand := VAll[VI];
+      VCand.IsCurrent := VI = VCurrent;
+      VCands := VCands + [VCand];
+    end;
+  VUnitName := TPath.GetFileNameWithoutExtension(pRequest.FormFile);
+  VCands := VCands + CodeCandidates(pRequest.Table, VUnitName, VFormClass, VOptions, Result.Warnings);
+  { proof, stored, review }
+  for VI := 0 to High(VCands) do
+  begin
+    if VCands[VI].Origin <> loCodeCreated then
+      CodeProof(VCands[VI], VOptions, False);
+    VCands[VI].Proof := ProofOf(VCands[VI].Reasons);
+  end;
+  if StartsText('@code:', pRequest.Stored) then
+  begin
+    VQName := pRequest.Stored.Substring(Length('@code:'));
+    for VI := 0 to High(VCands) do
+      VCands[VI].IsStored := SameText(VCands[VI].FieldQName, VQName);
+  end
+  else if pRequest.Stored <> '' then
+  begin
+    VI := IndexOfRef(VCands, pRequest.Stored);
+    if VI <> NO_CHOICE then
+      VCands[VI].IsStored := True
+    else
+      Result.Warnings := Result.Warnings + [Format('the stored lookup dataset %s is not in %s (not a dataset of it, of a '
+        + 'module in the project, or of a frame it hosts)', [pRequest.Stored, ExtractFileName(pRequest.FormFile)])];
+  end;
+  for VI := 0 to High(VCands) do
+    if (VCands[VI].IsStored or VCands[VI].IsCurrent) and (VCands[VI].Proof in [lpRanked, lpFiltered])
+      and Result.Review.Accepted then
+      VCands[VI].Proof := lpAccepted;
+  SortCandidates(VCands);
+  Result.Candidates := VCands;
+  { step 0 / the owner's name }
+  for VI := 0 to High(VCands) do
+    if VCands[VI].IsCurrent then
+    begin
+      ChooseNamed(Result, VI);
+      Exit;
+    end;
+  for VI := 0 to High(VCands) do
+    if VCands[VI].IsStored then
+    begin
+      ChooseNamed(Result, VI);
+      Exit;
+    end;
+  { steps 1 and 2 }
+  VBest := NO_CHOICE;
+  VSecond := NO_CHOICE;
+  for VI := 0 to High(VCands) do
+    if VCands[VI].Proof <> lpFiltered then
+      if VBest = NO_CHOICE then
+        VBest := VI
+      else if VSecond = NO_CHOICE then
+        VSecond := VI;
+  if VBest = NO_CHOICE then
+  begin
+    NoHolder(Result, pRequest.Table);
+    Exit;
+  end;
+  if VCands[VBest].Proof <> lpProved then
+    Choose(Result, VBest, lsRanked, FirstReason(VCands[VBest]))
+  else if (VSecond <> NO_CHOICE) and (CompareKeys(VCands[VBest], VCands[VSecond]) = 0) then
+    Choose(Result, VBest, lsRanked, Format('2 equal candidates: %s, %s', [VCands[VBest].RefName, VCands[VSecond].RefName]))
+  else if OriginReason(VCands[VBest]) <> '' then
+    Choose(Result, VBest, lsRanked, OriginReason(VCands[VBest]))
+  else
+    Choose(Result, VBest, lsProved, '');
 end;
 
 function HoldersOfTable(const pTable: string; const pOptions: TLookupOptions): TArray<TLookupCandidate>;
+var
+  VAll: TArray<TLookupCandidate>;
+  VCand: TLookupCandidate;
+  VWarnings: TArray<string>;
+  VI: Integer;
 begin
-  Result:= nil;
+  Result := nil;
+  if (pOptions.Facts = nil) or not pOptions.Facts.HasIndex then
+    Exit;
+  VWarnings := nil;
+  VAll := ModuleCandidates('', pOptions, True, VWarnings);
+  for VCand in VAll do
+    if SameText(VCand.TableName, pTable) then
+      Result := Result + [VCand];
+  Result := Result + CodeCandidates(pTable, '', '', pOptions, VWarnings);
+  for VI := 0 to High(Result) do
+  begin
+    if Result[VI].Origin <> loCodeCreated then
+      CodeProof(Result[VI], pOptions, False);
+    Result[VI].Proof := ProofOf(Result[VI].Reasons);
+  end;
+  SortCandidates(Result);
 end;
 
 function TableOfRef(const pFormFile, pRefName: string; const pOptions: TLookupOptions; out pReason: string): string;
+var
+  VOptions: TLookupOptions;
+  VAll: TArray<TLookupCandidate>;
+  VWarnings: TArray<string>;
+  VI: Integer;
 begin
-  pReason:= NOT_BUILT;
-  Result:= '';
+  VOptions := pOptions;
+  if VOptions.Facts = nil then
+    VOptions.Facts := TNoLookupFacts.Create;
+  VWarnings := nil;
+  VAll := ScanDfm(pFormFile, '', loSameForm, VWarnings) + ModuleCandidates(pFormFile, VOptions, False, VWarnings);
+  VI := IndexOfRef(VAll, pRefName);
+  if VI = NO_CHOICE then
+  begin
+    pReason := Format('%s is not a dataset of the form, an ancestor, a frame it hosts or a data module of the project',
+      [pRefName]);
+    Exit('');
+  end;
+  Result := VAll[VI].TableName;
+  pReason := if Result = '' then VAll[VI].Source.Reason else '';
 end;
+
+initialization
+  GScans := TDictionary<string, TScanned>.Create;
+
+finalization
+  GScans.Free;
 
 end.
