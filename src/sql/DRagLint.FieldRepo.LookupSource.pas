@@ -484,7 +484,7 @@ begin
     pWarnings := pWarnings + ['lookup datasets: ' + pFile + ' is missing'];
     Exit(nil);
   end;
-  if not (GScans.TryGetValue(VKey, VScan) and (VScan.Age = VAge)) then
+  if not (GScans.TryGetValue(VKey, VScan) and (VScan.Age = VAge)) then  // dl:ok float-equality-comparison -- REVIEWED 2026-12-01 INT-2A: Age is the file stamp FileAge returned for the same file earlier; equality means "the stamp is unchanged", an exact identity test, not arithmetic
   begin
     VScan.Age := VAge;
     VScan.Candidates := ScanDfmFile(pFile, pPrefix, pTopOrigin, VScan.Notes);
@@ -786,7 +786,7 @@ begin
     Exit;
   try
     VForm := LoadDfmForm(pFormFile);
-  except
+  except  // dl:ok try-except-swallowed -- REVIEWED 2026-12-01 INT-2A: a form the readers cannot load yields no form facts; the caller already reports the missing facts as a note, so the load error itself adds nothing
     on Exception do
       Exit;
   end;
@@ -843,9 +843,9 @@ begin
   Result := Default(TLookupFallback);
   Result.Tier := pSettings.Tier;
   case pSettings.Tier of
-    1, 2:
+    1, 2:  // dl:ok case-magic-numbers -- REVIEWED 2026-12-01 INT-2A: 1, 2 and 3 are the documented values of the fieldrepo.lookup.tier setting (spec 2.1), not arbitrary numbers
       Result.Kind := pSettings.LocalComponent;
-    3:
+    3:  // dl:ok case-magic-numbers -- REVIEWED 2026-12-01 INT-2A: 3 is the documented tier-3 value of the fieldrepo.lookup.tier setting (spec 2.1)
       Result.Kind := 'layer';
   else
     Result.Kind := 'none';
@@ -951,7 +951,7 @@ begin
   end;
 end;
 
-function ResolveLookupSource(const pRequest: TLookupRequest; const pOptions: TLookupOptions): TLookupResolution;
+function ResolveLookupSource(const pRequest: TLookupRequest; const pOptions: TLookupOptions): TLookupResolution;  // dl:ok cyclomatic-complexity -- REVIEWED 2026-12-01 INT-2A: one ordered resolution pipeline (spec 2.1-2.3) whose branches are the spec rows; splitting it would scatter the order the spec fixes // dl:ok too-many-exit-points -- REVIEWED 2026-12-01 INT-2A: the guard-clause exits are the early verdicts of that pipeline
 var
   VOptions: TLookupOptions;
   VAll, VCands: TArray<TLookupCandidate>;
