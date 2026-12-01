@@ -292,6 +292,9 @@ type
     /// gone while every count looked better.
     /// The window is bounded and stops after a line normalizing to `end`, so it
     /// covers the construct the reviewer actually accepted, not the file.
+    /// 1.62 (Q162-8): an attribute-only anchor (`[Column('X')]`) widens too, over the run
+    /// of attribute lines and the declaration they decorate, so changing the declaration
+    /// makes the marker stale; markers stamped on such a line before 1.62 read stale once.
     /// KNOWN OVER-SENSITIVITY, ACCEPTED DELIBERATELY: NormalizeLine is a
     /// per-line function and cannot see that a `{` opened on an earlier line, so
     /// prose inside a multi-line comment within the window counts as content.
@@ -782,6 +785,14 @@ begin
   Result:= False;
 end;
 
+{ True when the normalized line is an attribute and nothing else: `[...]` with no
+  code after the closing bracket (Q162-8). Such a line repeats verbatim on every
+  declaration that carries the attribute, so a hash over it alone cannot go stale. }
+function NormalizedIsAttributeOnly(const ANorm: string): Boolean;
+begin
+  Result:= (Length(ANorm) > 2) and (ANorm[1] = '[') and (ANorm[Length(ANorm)] = ']');
+end;
+
 class function TReviewMarkers.HashWindow(const ALines: TArray<string>;
   AStartIdx: Integer; AMaxLines: Integer): string;
 var
@@ -789,6 +800,7 @@ var
   I    : Integer       ;
   Taken: Integer       ;
   N    : string        ;
+  AttrMode: Boolean;
 begin
   if (AStartIdx < 0) or (AStartIdx > High(ALines)) then Exit(HashLine(''));
 
@@ -812,7 +824,11 @@ begin
     automatically, including the sibling keyword-anchored rules (empty-except,
     empty-finally, empty-on-handler, empty-conditional, empty-loop-body,
     empty-case-branch), and no rule that anchors on real code is disturbed. }
-  if not NormalizedIsLoneKeyword(NormalizeLine(ALines[AStartIdx])) then
+  { Q162-8 (1.62): an attribute-only anchor is widened the same way, over the run of
+    attribute lines AND the declaration they decorate, so a change to the
+    declaration makes the marker stale. A statement anchor is untouched. }
+  AttrMode:= NormalizedIsAttributeOnly(NormalizeLine(ALines[AStartIdx]));
+  if (not AttrMode) and (not NormalizedIsLoneKeyword(NormalizeLine(ALines[AStartIdx]))) then
     Exit(HashLine(ALines[AStartIdx]));
 
   SB:= TStringBuilder.Create;
@@ -834,7 +850,11 @@ begin
           of what was reviewed. Guarded on Taken > 1 so an anchor line that is
           itself an `end` cannot terminate the window at once and collapse this
           back to a single-line hash -- which is the exact failure being fixed. }
-        if (Taken > 1) and ((N = 'end') or (N = 'end;')) then Break;
+        if AttrMode then
+        begin
+          if not NormalizedIsAttributeOnly(N) then Break;
+        end
+        else if (Taken > 1) and ((N = 'end') or (N = 'end;')) then Break;
       end;
       Inc(I);
     end;

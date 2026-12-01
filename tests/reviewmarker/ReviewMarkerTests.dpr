@@ -494,6 +494,38 @@ begin
         'x := 1;', 'x := 3;', []), 'magic-number', ''), 12, MaxInt)) = 0);
 end;
 
+{ ---- A: a marker on an ATTRIBUTE line (Q162-8, 1.62 DEFAULTS2) -----------------
+
+  An attribute-only anchor such as `[Column('NAME')]` is the same text in every
+  field that carries it, so a hash over that line alone never goes stale however
+  the declaration below it changes (29 ORM3 markers). The window therefore covers
+  the run of attribute lines AND the declaration they decorate. Controls: a
+  statement anchor and a lone-keyword anchor keep their old behaviour. }
+procedure TestAttributeWindow;
+var
+  Base, Decl, Attr2, Plain: string;
+begin
+  Base := TReviewMarkers.HashWindow(['  [Column(''NAME'')]', '  FName: string;'], 0);
+  Decl := TReviewMarkers.HashWindow(['  [Column(''NAME'')]', '  FName: Integer;'], 0);
+  Check('A1 declaration change under an attribute line makes the hash differ', Base <> Decl);
+  Check('A2 no longer the single-line hash',
+    Base <> TReviewMarkers.HashLine('  [Column(''NAME'')]'));
+  Check('A3 reindent / comment / stamp keep the hash',
+    Base = TReviewMarkers.HashWindow(['[Column(''NAME'')] // dl:ok x@1a2b -- REVIEWED 2026-01-01 ok', '', '    // note', 'FName:string;'], 0));
+  Attr2:= TReviewMarkers.HashWindow(['[A]', '[B]', 'FX: string;'], 0);
+  Check('A4 a run of attribute lines is covered up to the declaration',
+    Attr2 <> TReviewMarkers.HashWindow(['[A]', '[B]', 'FX: Integer;'], 0));
+  Check('A5 the second attribute line is covered too',
+    Attr2 <> TReviewMarkers.HashWindow(['[A]', '[C]', 'FX: string;'], 0));
+  Check('A6 the window stops after the declaration (+ control)',
+    Attr2 = TReviewMarkers.HashWindow(['[A]', '[B]', 'FX: string;', 'FY: Integer;'], 0));
+  Plain:= '  x := Foo(1);';
+  Check('A7 control: a statement anchor is still HashLine',
+    TReviewMarkers.HashWindow([Plain, '  y := 2;'], 0) = TReviewMarkers.HashLine(Plain));
+  Check('A8 control: a bracketed line that is not attribute-only ([1]+[2];) stays a line hash',
+    TReviewMarkers.HashWindow(['x := [1] + [2];', 'y := 2;'], 0) = TReviewMarkers.HashLine('x := [1] + [2];'));
+end;
+
 begin
   GPass:= 0; GFail:= 0;
   try
@@ -504,6 +536,7 @@ begin
     TestPlaceholderHash;
     TestReviewStamp;
     TestRehashDropsStamp;
+    TestAttributeWindow;
   except
     on E: Exception do begin Writeln('EXCEPTION ', E.ClassName, ': ', E.Message); Inc(GFail); end;
   end;
