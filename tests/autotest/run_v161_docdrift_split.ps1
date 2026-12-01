@@ -13,6 +13,9 @@
        S3  `rules --json` lists the id: documentation / info / default ON
        S4  `--fix --apply --fix-rule doc-engine-refresh` clears S1
        S5  after the fix the block is current (no finding of either id)
+       M1  (v163 REV-MISC) an old dl:ok doc-drift marker does not cover it: the
+           finding comes back on the marked line (the migration is visible)
+       M2  re-marked dl:ok doc-engine-refresh covers it (M1's positive control)
 
   B. THE "Called from" FILE-NAME CASE FLIP (PROBE2-EXT REPORT-A row e). The
      renderer prints ExtractFileName(files.path), and the stored spelling follows
@@ -245,6 +248,29 @@ try {
   Check 'C2/S1 stale facts block is doc-engine-refresh' ($er.Count -ge 1) (Brief $r)
   Check 'S1 doc-engine-refresh severity is info' ($er.Count -ge 1 -and $er[0].severity -eq 'info') (Brief $er)
   Check 'S1 stale facts block is NOT doc-drift (facts message)' ((RowsOf $r 'doc-drift' $FACTS).Count -eq 0) (Brief $r)
+
+  # --- M1 / M2 (v163 REV-MISC, REV-161 should-fix 5): the split's MIGRATION is visible ---------
+  # No alias: a `dl:ok doc-drift` marker that used to cover a stale facts block no longer covers it,
+  # and the reviewer is TOLD by the finding itself coming back on the marked line (the CHANGELOG 1.61
+  # migration line says re-mark it). Re-marked as doc-engine-refresh it covers it. NOT asserted: a
+  # review-marker-unused on the old marker -- the finding sits on a /// line, and MarkerBearingLines
+  # (ReviewMarker.pas) never treats a /// line as marker-bearing for the unused reporter, by design.
+  $stale = [System.IO.File]::ReadAllText($target)
+  $erLine = if ($er.Count -ge 1) { [int]$er[0].start_line } else { 0 }
+  function With-Marker([string]$rule) {
+    $ls = $stale -split "`r`n"
+    $ls[$erLine - 1] = $ls[$erLine - 1] + "  // dl:ok $rule -- REVIEWED 2026-12-01 v163 REV-MISC: migration control"
+    [System.IO.File]::WriteAllText($target, ($ls -join "`r`n"), [System.Text.Encoding]::ASCII)
+    Reindex
+    return , (LintRows)
+  }
+  $r = With-Marker 'doc-drift'
+  Check 'M1 an old dl:ok doc-drift marker does NOT cover doc-engine-refresh (finding stays)' ((@($r | Where-Object { $_.rule -eq 'doc-engine-refresh' -and $_.start_line -eq $erLine })).Count -ge 1) "line $erLine :: $(Brief $r)"
+  # M2 is M1's positive control: the same line, the same marker shape, only the rule id differs.
+  $r = With-Marker 'doc-engine-refresh'
+  Check 'M2 re-marked dl:ok doc-engine-refresh covers it (no finding on the line)' ((@($r | Where-Object { $_.rule -eq 'doc-engine-refresh' -and $_.start_line -eq $erLine })).Count -eq 0) "line $erLine :: $(Brief $r)"
+  [System.IO.File]::WriteAllText($target, $stale, [System.Text.Encoding]::ASCII)
+  Reindex
 
   # --- S3: the catalogue ---------------------------------------------------------
   $rj = & { $ErrorActionPreference = 'Continue'; & $exePath rules --json --rule doc-engine-refresh 2>$null } | Out-String
