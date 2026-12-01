@@ -142,6 +142,7 @@ uses
   DragLint.Plugin.FieldSelectModel,
   DragLint.Plugin.FieldSelectDialog,
   DragLint.Plugin.GridRepoModel,
+  DragLint.Plugin.GridPropDiff.Form,
   DragLint.Plugin.FormApplyOta,
   {$ENDIF}
   DragLint.Plugin.Cmd.GridCopy,
@@ -161,6 +162,7 @@ const
   SUB_FIELD_USAGE = 'field-usage';
   SUB_GEN_CALC = 'gen-calc';
   SUB_GEN_EVENTS = 'gen-events';
+  SUB_LOOKUP_SOURCE = 'lookup-source';
   JSON_FLAG = '--json';
   NOT_WRITTEN_DIRTY = 'the form has unsaved changes now: nothing written';
   NO_PROJECT_MSG = 'drag-lint: open a project first; the field repository belongs to the active project.';
@@ -168,6 +170,8 @@ const
   READ_GRID_CMD_ID = 'field-repository-11-read-grid';
   READ_ALL_GRIDS_CMD_ID = 'field-repository-12-read-all-grids';
   WRITE_GRID_CMD_ID = 'field-repository-13-write-grid';
+  { v162 FR3-MENU: the lookup report row }
+  LOOKUP_SOURCE_CMD_ID = 'field-repository-16-lookup-source';
 
 function MaskedPrompt(const pText: string): string;
 begin
@@ -883,7 +887,45 @@ begin
   if ResolveForm('Write Field Info into Dataset', Form) then ForDataset(Form, SelectDatasetFields);
 end;
 
-{ repo read-grid / write-grid on the view pView ('' = every grid, read only): dry run, confirm, apply with the plan id. }
+{ Asks for the changes of a write-grid dry run in the property diff dialog (1.62): the inserts and, with --columns, the
+  differing properties of the chosen columns. False = nothing to write. }
+function ConfirmedGridDiff(const pForm: TFormContext; const pOutput: string; var pPlan: TFsPlan): Boolean;
+begin
+  Result:= Length(pPlan.Changes) > 0;
+  if Result then Result:= ConfirmGridPropDiff(pOutput, pPlan) and (pPlan.CheckedCount > 0)
+  else pForm.Show('no difference' + sLineBreak + string.Join(sLineBreak, pPlan.Warnings));
+end;
+
+{ write-grid, last step: the property diff dialog over the dry run pOutput, then the apply run. pColumns ('' = none) is part
+  of the plan id, so the dry run the dialog reads and the apply run both carry it. }
+procedure ConfirmGridWrite(const pForm: TFormContext; const pView, pColumns, pOutput: string);
+var
+  Plan: TFsPlan;
+begin
+  if not PlanOf(pForm, pOutput, Plan) or not ConfirmedGridDiff(pForm, pOutput, Plan) then Exit;
+  if ModuleIsDirty(OpenModuleOf(pForm.Dfm)) then pForm.Show(NOT_WRITTEN_DIRTY)
+  else ApplySelection(pForm, SUB_WRITE_GRID, GridArgs(SUB_WRITE_GRID, pForm.Dfm, pView, False) + pColumns, Plan);
+end;
+
+{ write-grid with the columns compared (pColumns <> ''): the dry run is repeated with them, then ConfirmGridWrite. }
+procedure WriteGridConfirm(const pForm: TFormContext; const pView, pColumns, pFirst: string);
+var
+  Form: TFormContext;
+  View, Columns: string;
+begin
+  Form:= pForm;
+  View:= pView;
+  Columns:= pColumns;
+  if Columns = '' then ConfirmGridWrite(Form, View, Columns, pFirst)
+  else RunFormStep(Form, SUB_WRITE_GRID, GridArgs(SUB_WRITE_GRID, Form.Dfm, View, True) + Columns,
+    procedure(const pOutput: string)
+    begin
+      ConfirmGridWrite(Form, View, Columns, pOutput);
+    end);
+end;
+{ repo read-grid / write-grid on the view pView ('' = every grid, read only): dry run, confirm, apply with the plan id.
+  write-grid (1.62): the columns selected in the designer, else the ones the user picks (over the dry run's existing
+  columns), are compared with the repository; the dialog is the property diff. }
 procedure GridPlan(const pForm: TFormContext; const pSub, pView: string);
 var
   Form: TFormContext;
@@ -896,13 +938,21 @@ begin
     procedure(const pOutput: string)
     var
       Plan: TFsPlan;
+      Existing, Chosen: TArray<string>;
     begin
+      if Sub = SUB_WRITE_GRID then
+      begin
+        Existing:= GridExistingColumns(pOutput);
+        Chosen:= GridColumnsOfSelection(Form.Selected, Existing);
+        if (Length(Chosen) = 0) and (Length(Existing) > 0) and not PickGridColumns(Existing, Chosen) then Exit;
+        WriteGridConfirm(Form, View, GridColumnsArg(Chosen), pOutput);
+        Exit;
+      end;
       if not PlanOf(Form, pOutput, Plan) or not Confirmed(Form, Plan) then Exit;
       if ModuleIsDirty(OpenModuleOf(Form.Dfm)) then Form.Show(NOT_WRITTEN_DIRTY)
       else ApplySelection(Form, Sub, GridArgs(Sub, Form.Dfm, View, False), Plan);
     end);
 end;
-
 procedure ReadGrid(const pForm: TFormContext; const pView: string);
 begin
   GridPlan(pForm, SUB_READ_GRID, pView);
@@ -1045,6 +1095,19 @@ begin
   if ResolveForm('Write to Grid or Layout', Form) then ForGridView(Form, WriteGrid);
 end;
 
+{ 1.62 FR3-MENU: repo lookup-source on the saved form -- report only (nothing is written): per lookup field the dataset that
+  holds the lookup table unfiltered (PROVED / ACCEPTED / RANKED), the generated fallback, or BLOCKED with the reason. }
+procedure InvokeLookupSource(Sender: TObject);
+var
+  Form: TFormContext;
+begin
+  if not ResolveForm('Lookup Sources of This Form', Form) then Exit;
+  RunFormStep(Form, SUB_LOOKUP_SOURCE, '--form "' + Form.Dfm + '"',
+    procedure(const pOutput: string)
+    begin
+      ShowRunResult(Form.Title, 0, pOutput);
+    end);
+end;
 {$ELSE}
 
 procedure InvokeGenCalc(Sender: TObject);
@@ -1072,6 +1135,10 @@ begin
   Cmd152NotYetAvailable(WRITE_GRID_CMD_ID);
 end;
 
+procedure InvokeLookupSource(Sender: TObject);
+begin
+  Cmd152NotYetAvailable(LOOKUP_SOURCE_CMD_ID);
+end;
 
 procedure InvokeReadDataset(Sender: TObject);
 begin
@@ -1155,6 +1222,8 @@ begin
   { v161 FR2-MENU: gen-calc and gen-events (same literal rule) }
   RegisterRow('field-repository-14-gen-calc', 'Generate Calculated-Field Handlers...', True, InvokeGenCalc);
   RegisterRow('field-repository-15-gen-events', 'Generate Grid Column Events...', True, InvokeGenEvents);
+  { v162 FR3-MENU: the lookup report (same literal rule) }
+  RegisterRow('field-repository-16-lookup-source', 'Lookup Sources of This Form...', True, InvokeLookupSource);
 end;
 
 initialization
