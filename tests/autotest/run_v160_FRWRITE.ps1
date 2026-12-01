@@ -9,6 +9,8 @@
   Parameters:
     -Repo       repo root (default: two levels above this script)
     -Exe        drag-lint.exe for part 2 (default: src\cli\Win64\Debug\drag-lint.exe of this checkout)
+    -OldExe     the previous (deployed) engine for the 1.62 GRIDPROP P1 / F10b controls (default:
+                third_party\dll-win64\drag-lint.exe): without --columns the text and JSON must be its own
     -SkipBuild  run the test exe already on disk (tests\fieldrepo\GridWriteTests.exe)
     -SkipForm   leave out part 3 (a machine without DevExpress)
 
@@ -19,10 +21,12 @@
 [CmdletBinding()]
 param([string]$Repo = '',
       [string]$Exe = '',
+      [string]$OldExe = '',
       [switch]$SkipBuild,
       [switch]$SkipForm)
 if (-not $Repo) { $Repo = (Resolve-Path "$PSScriptRoot\..\..").Path }
 if (-not $Exe) { $Exe = Join-Path $Repo 'src\cli\Win64\Debug\drag-lint.exe' }
+if (-not $OldExe) { $OldExe = Join-Path $Repo 'third_party\dll-win64\drag-lint.exe' }
 $ErrorActionPreference = 'Stop'
 Write-Host '== v160 FR-WRITE: repo write-grid ==' -ForegroundColor Cyan
 $bat = Join-Path $Repo 'build\_build_fieldrepo_gridwrite_tests_local.bat'
@@ -126,7 +130,8 @@ try {
   $r = Run @('--dfm', $vdfm, '--to', 'lvOrders', '--json')
   $j = $null; try { $j = $r.Out | ConvertFrom-Json | ForEach-Object { $_ } } catch { }
   $lq = if ($j) { @($j.columns | Where-Object { $_.column -eq 'lvOrdersQTY' })[0] } else { $null }
-  Check 'C12 a layout view by --json: class, QTY new in lvOrdersGroup2, the group added, the unbound entry with a draw body blocked' (($r.Code -eq 0) -and ($null -ne $j) -and ($j.class -eq 'TcxGridDBLayoutView') -and ($null -ne $lq) -and ($lq.container -eq 'lvOrdersGroup2') -and (@($j.containers).Count -eq 1) -and ($j.containers[0].name -eq 'lvOrdersGroup2') -and ($j.changeSet.blocked -eq 1)) $r.Out
+  $li = if ($j) { @($j.columns | Where-Object { $_.column -eq 'lvOrdersSTATUS_ICON' })[0] } else { $null }
+  Check 'C12 a layout view by --json: class, QTY new in lvOrdersGroup2, the group added; the unbound entry with a draw body gets its OnCustomDrawCell, nothing blocked (1.62 REV-GAP E1: the 1.61 WHY_LAYOUT_DRAW block was false and is gone)' (($r.Code -eq 0) -and ($null -ne $j) -and ($j.class -eq 'TcxGridDBLayoutView') -and ($null -ne $lq) -and ($lq.container -eq 'lvOrdersGroup2') -and (@($j.containers).Count -eq 1) -and ($j.containers[0].name -eq 'lvOrdersGroup2') -and ($j.changeSet.blocked -eq 0) -and ($null -ne $li) -and ($li.events[0].event -eq 'OnCustomDrawCell')) $r.Out
   $repo6 = Join-Path $work 'orders6.dlrepo'
   & { $ErrorActionPreference = 'Continue'; & $bin --make-repo6 $repo6 *> $null }
   $o6 = (& { $ErrorActionPreference = 'Continue'; & $Exe repo write-grid --repo $repo6 --dfm $vdfm --to bvOrders --table ORDERS 2>&1 | ForEach-Object { "$_" } }) -join "`n"
@@ -139,6 +144,51 @@ try {
   Check 'C16 --apply on the layout view writes the DFM and the unit' (($r.Code -eq 0) -and ($r.Out -match 'applied \d+, written 2')) $r.Out
   $r = Run @('--dfm', $vdfm, '--to', 'bvOrders')
   Check 'C17 a second write on the banded view has nothing to do' (($r.Code -eq 0) -and ($r.Out -match '0 changes, 0 blocked')) $r.Out
+
+  # ---- part 2c (1.62 GRIDPROP): --columns, the property rows of existing columns; P1 against the previous engine ----
+  if (-not (Test-Path -LiteralPath $OldExe)) { Write-Host "V160 FRWRITE: FAIL -- previous engine not found: $OldExe" -ForegroundColor Red; exit 1 }
+  $pc = NewForm 'props'
+  $pdfm = Join-Path $pc 'uGridWrite.dfm'
+  function RunWith($exe, [string[]]$a) {
+    $o = (& { $ErrorActionPreference = 'Continue'; & $exe repo write-grid --repo $repoFile @a 2>&1 | ForEach-Object { "$_" } }) -join "`n"
+    [pscustomobject]@{ Out = $o; Code = $LASTEXITCODE }
+  }
+  function Strip($json) { $o = $json | ConvertFrom-Json -AsHashtable; foreach ($k in 'selection', 'propertyChanges', 'dfmText') { $o.Remove($k) }; $o | ConvertTo-Json -Depth 30 -Compress }
+  foreach ($v in 'tvOrders', 'DBGrid1') {
+    $old = RunWith $OldExe @('--dfm', $pdfm, '--to', $v)
+    $new = RunWith $Exe @('--dfm', $pdfm, '--to', $v)
+    $oj = RunWith $OldExe @('--dfm', $pdfm, '--to', $v, '--json')
+    $nj = RunWith $Exe @('--dfm', $pdfm, '--to', $v, '--json')
+    $nk = $null; try { $nk = $nj.Out | ConvertFrom-Json } catch { }
+    Check "P1 $v without --columns: the text is the previous engine's byte for byte; the JSON too, apart from the three new keys (empty)" (($old.Code -eq 0) -and ($new.Out -eq $old.Out) -and ($null -ne $nk) -and (@($nk.selection).Count -eq 0) -and (@($nk.propertyChanges).Count -eq 0) -and (@($nk.dfmText).Count -eq 0) -and ((Strip $nj.Out) -eq (Strip $oj.Out))) "old:`n$($old.Out)`nnew:`n$($new.Out)"
+  }
+  $r = Run @('--dfm', $pdfm, '--to', 'tvOrders', '--columns', 'tvNope')
+  Check 'P12 --columns naming a column the view lacks: exit 2, the message lists its columns' (($r.Code -eq 2) -and ($r.Out -match 'has no column tvNope; its columns: tvOrdersQTY')) $r.Out
+  $r = Run @('--dfm', $pdfm, '--to', 'tvOrders', '--columns', 'tvOrdersQTY', '--json')
+  $j = $null; try { $j = $r.Out | ConvertFrom-Json } catch { }
+  $pr = if ($j) { @($j.propertyChanges) } else { @() }
+  Check 'P2 --columns tvOrdersQTY --json: the selection, one Caption row Quantity -> Qty from DL_FIELDS_INFO.DISPLAY_LABEL (id 8, unchecked), dfmText of the column' (($r.Code -eq 0) -and ($null -ne $j) -and (@($j.selection) -join ',') -eq 'tvOrdersQTY' -and ($pr.Count -eq 1) -and ($pr[0].id -eq 8) -and ($pr[0].property -eq 'Caption') -and ($pr[0].current -eq 'Quantity') -and ($pr[0].repository -eq 'Qty') -and ($pr[0].source -eq 'DL_FIELDS_INFO.DISPLAY_LABEL') -and (-not $j.changeSet.changes[7].checked) -and (@($j.dfmText | Where-Object { $_.object -eq 'tvOrdersQTY' }).Count -eq 1)) $r.Out
+  $pplan = if ($j) { $j.plan } else { '' }
+  $h0 = (Get-FileHash $pdfm).Hash
+  $r = Run @('--dfm', $pdfm, '--to', 'tvOrders', '--columns', 'tvOrdersQTY', '--apply', '--dry-run')
+  Check 'P9a --dry-run still wins' (($r.Code -eq 0) -and ((Get-FileHash $pdfm).Hash -eq $h0)) $r.Out
+  $sel = Join-Path $work 'props.txt'
+  [IO.File]::WriteAllText($sel, "# plan $pplan`r`n8`r`n")
+  $r = Run @('--dfm', $pdfm, '--to', 'tvOrders', '--columns', 'tvOrdersQTY', '--select', $sel)
+  Check 'P2b --select the property row alone: applied 1, only the DFM written (the unit has nothing to change), Caption now Qty' (($r.Code -eq 0) -and ($r.Out -match 'applied 1, written 1') -and ((Get-Content -LiteralPath $pdfm -Raw) -match "Caption = 'Qty'") -and ((Get-Content -LiteralPath $pdfm -Raw) -notmatch "Quantity")) $r.Out
+  $p9 = NewForm 'props9'
+  $r = Run @('--dfm', (Join-Path $p9 'uGridWrite.dfm'), '--to', 'tvOrders', '--columns', 'tvOrdersQTY', '--apply')
+  Check 'P9 --apply with --columns writes the 7 inserts only: the Caption stays Quantity' (($r.Code -eq 0) -and ($r.Out -match 'applied 7, written 2') -and ((Get-Content -LiteralPath (Join-Path $p9 'uGridWrite.dfm') -Raw) -match "Caption = 'Quantity'")) $r.Out
+  $pl = NewForm 'propload'
+  $pldfm = Join-Path $pl 'uGridWrite.dfm'
+  foreach ($pair in @(@('tvOrders', 'tvOrdersQTY'), @('DBGrid1', 'ID'))) {
+    $d = Run @('--dfm', $pldfm, '--to', $pair[0], '--columns', $pair[1])
+    $pp = ([regex]::Match($d.Out, '# plan ([0-9a-f]{16})')).Groups[1].Value
+    $f = Join-Path $work "all-$($pair[0]).txt"
+    [IO.File]::WriteAllText($f, "# plan $pp`r`nall`r`n")
+    $r = Run @('--dfm', $pldfm, '--to', $pair[0], '--columns', $pair[1], '--select', $f)
+    Check "P11a --select all on $($pair[0]) --columns $($pair[1]): the inserts and the property row written" (($r.Code -eq 0) -and ($r.Out -match 'applied \d+, written')) $r.Out
+  }
 
   if ($SkipForm) {
     if ($script:bad -gt 0) { Write-Host "V160 FRWRITE: FAIL -- $($script:bad) check(s)" -ForegroundColor Red; exit 1 }
@@ -176,6 +226,18 @@ try {
   $va = BuildViews $vw
   Check 'F8 the banded / layout form the CLI wrote compiles and loads: 3 bands (Band2 in Band1), QTY in band 2 with LineCount 2 (DevExpress compacts the lone ColIndex 1 to 0 on load; the DFM bytes are asserted in GridWriteTests B7), published' (($va -match 'LOADED$') -and ($va -match '(?m)^bvOrders\|TcxGridDBBandedTableView\|bands=3\|') -and ($va -match '(?m)^  band1\|caption=Amounts\|') -and ($va -match '(?m)^  band2\|caption=Detail\|width=80\|parent=1\r?$') -and ($va -match '(?m)^  bvOrdersQTY\|TcxGridDBBandedColumn\|QTY\|band=2\|col=\d\|row=0\|lines=2\|published=TRUE\r?$') -and ($va -match '(?m)^  bvOrdersID\|TcxGridDBBandedColumn\|ID\|band=0\|col=0\|row=0\|')) $va
   Check 'F9 the layout view: QTY has its layout item in the new group lvOrdersGroup2, published; the old item keeps its group' (($va -match '(?m)^  lvOrdersQTY\|TcxGridDBLayoutViewItem\|QTY\|layoutitem=lvOrdersLayoutItem2\|group=lvOrdersGroup2\|published=TRUE\r?$') -and ($va -match '(?m)^  lvOrdersID\|TcxGridDBLayoutViewItem\|ID\|layoutitem=lvOrdersLayoutItem1\|group=lvOrdersGroup1\|')) $va
+  # 1.62 GRIDPROP: a band-less column is placed; the previous engine's band-less write is the DevExpress control
+  Check 'F10 (1.62) the column the repository places in no band (NOTE) is placed in band 0 after the last column, has a band and is shown' (($va -match '(?m)^  bvOrdersNOTE\|TcxGridDBBandedColumn\|NOTE\|band=0\|col=[1-9]\d*\|row=0\|') -and ($va -match '(?m)^  shown\|bvOrdersNOTE\|hasband=TRUE\|visible=TRUE\|visibleindex=\d+\r?$')) $va
+  $v61 = NewViews 'vload61'
+  $o61 = (& { $ErrorActionPreference = 'Continue'; & $Exe repo write-grid --repo $repoFile --dfm (Join-Path $v61 'uGridPlace.dfm') --to bvOrders --apply 2>&1 | ForEach-Object { "$_" } }) -join "`n"
+  $d61 = Join-Path $v61 'uGridPlace.dfm'
+  $t61 = [IO.File]::ReadAllText($d61)
+  $t61 = [regex]::Replace($t61, "(?s)(object bvOrdersNOTE: TcxGridDBBandedColumn\r\n(?:(?!\s+end\r\n).)*?)\s+Position\.BandIndex = 0\r\n\s+Position\.ColIndex = \d+\r\n", "`$1`r`n")
+  [IO.File]::WriteAllText($d61, $t61, [Text.Encoding]::ASCII)
+  $vb61 = BuildViews $v61
+  Check 'F10b control (the DevExpress fact): the same column with its Position lines taken out (as 1.61 wrote it) loads with no band and is not shown' (($t61 -match 'object bvOrdersNOTE') -and ($vb61 -match 'LOADED$') -and ($vb61 -match '(?m)^  shown\|bvOrdersNOTE\|hasband=FALSE\|visible=TRUE\|visibleindex=-1\r?$')) "$o61`n$vb61"
+  $pa = BuildForm $pl
+  Check 'P11 the form with the property changes compiles and loads: tvOrdersQTY caption Qty (was Quantity), DBGrid1 item 0 title Id' (($pa -match 'LOADED$') -and ($pa -match '(?m)^  tvOrdersQTY\|TcxGridDBColumn\|QTY\|caption=Qty\|') -and ($pa -match '(?ms)^DBGrid1\|.*?^  0\|ID\|caption=Id\|width=40\r?$')) $pa
   if ($script:bad -gt 0) { Write-Host "V160 FRWRITE: FAIL -- $($script:bad) check(s)" -ForegroundColor Red; exit 1 }
   Write-Host 'V160 FRWRITE: PASS' -ForegroundColor Green
   exit 0
