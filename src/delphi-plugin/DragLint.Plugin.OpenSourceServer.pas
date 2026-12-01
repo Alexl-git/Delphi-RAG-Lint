@@ -51,6 +51,7 @@ uses
   , System.Classes
   , ToolsAPI
   , DragLint.Plugin.OpenSourcePath
+  , DRagLint.Core.ThreadJoin { v1.62 SHUTDOWN-AV: JoinOrPin }
   ;
 
 const
@@ -294,8 +295,9 @@ begin
     { Bounded final wait so a stuck listener can NEVER freeze the IDE (the old
     unbounded TThread.WaitFor was the freeze).  If it really did not stop, detach
     and let it self-free on terminate rather than free a live thread (which would
-    AV) -- a one-thread leak at unload beats a hung IDE. }
-    if WaitForSingleObject(GServer.Handle, 2000) = WAIT_OBJECT_0 then FreeAndNil(GServer)
+    AV) -- a one-thread leak at unload beats a hung IDE. v1.62 SHUTDOWN-AV: the
+    leaked thread's code is in this BPL, so JoinOrPin pins it on timeout. }
+    if JoinOrPin(GServer, 2000, 'open-source pipe server') then FreeAndNil(GServer)
     else
     begin
       GServer.FreeOnTerminate:= True;

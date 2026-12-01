@@ -17,6 +17,7 @@ program ProcRunEmptyExeTests;
 uses
   System.SysUtils,
   DRagLint.Core.OutputEncoding in '..\src\core\DRagLint.Core.OutputEncoding.pas',
+  DRagLint.Core.ThreadJoin in '..\src\core\DRagLint.Core.ThreadJoin.pas', { v1.62 SHUTDOWN-AV }
   DRagLint.Core.ControlChannel in '..\src\core\DRagLint.Core.ControlChannel.pas',
   DragLint.Plugin.ProcRun in '..\src\delphi-plugin\DragLint.Plugin.ProcRun.pas';
 

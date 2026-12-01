@@ -236,10 +236,11 @@ uses
   , System.IOUtils
   , DragLint.Plugin.ProcRun
   , DragLint.Plugin.Telemetry
+  , DRagLint.Core.ThreadJoin { v1.62 SHUTDOWN-AV: JoinOrPin }
   ;
 
 const
-  STRUCTURE_FETCH_STOP_MS = 15000; { the engine run is stall-bounded; a fetch past this is still freed, and TThread.Destroy then waits for its worker to end }
+  STRUCTURE_FETCH_STOP_MS = 2000; { v1.62 SHUTDOWN-AV: total unload budget for all fetches; one still running past it is abandoned (BPL pinned), not freed }
 
 { ---- module-level singleton ---- }
 
@@ -597,13 +598,26 @@ end;
 
 procedure StopStructureFetches;
 var
-  LFetch: TOutlineFetch;
+  LFetch  : TOutlineFetch;
+  I       : Integer;
+  Deadline: UInt64;
+  Now64   : UInt64;
 begin
   if GFetches = nil then Exit;
-  { WaitForSingleObject, not WaitFor: WaitFor on the main thread pumps queued answers. }
-  for LFetch in GFetches do
-    if not LFetch.FDelivered then WaitForSingleObject(LFetch.Handle, STRUCTURE_FETCH_STOP_MS);
-  GFetches.Clear; { frees each fetch: a queued answer that has not run is removed with it }
+  { JoinOrPin, not WaitFor: WaitFor on the main thread pumps queued answers.
+    v1.62 SHUTDOWN-AV: ONE deadline for all fetches (it was 15 s per fetch), and
+    a fetch still running at it is EXTRACTED -- abandoned with the BPL pinned --
+    never freed: TThread.Destroy would wait on it again with no bound. }
+  Deadline:= GetTickCount64 + STRUCTURE_FETCH_STOP_MS;
+  for I:= GFetches.Count - 1 downto 0 do
+  begin
+    LFetch:= GFetches[I];
+    if LFetch.FDelivered then Continue;
+    Now64:= GetTickCount64;
+    if not JoinOrPin(LFetch, if Now64 >= Deadline then 0 else Cardinal(Deadline - Now64), 'structure fetch') then
+      GFetches.Extract(LFetch);
+  end;
+  GFetches.Clear; { frees each finished fetch: a queued answer that has not run is removed with it }
 end;
 
 procedure TDragLintStructureCache.Deliver(const AKey, AFilePath: string; const ASymbols: TArray<TSymbolInfo>);
