@@ -5625,7 +5625,7 @@ begin
     Lap('datamodule-form-global');
     { parameter-type-too-wide (1.46 lane t4; ON since 1.52 lane PTW): the narrow-param plan's fixes -- a routine scan plus a file read per routine, which a post-hoc filter would hide while still charging for it. }
     if WantRule(PARAM_TOO_WIDE_RULE) and OptedIn(PARAM_TOO_WIDE_RULE) then
-      for var Pw in CollectParamTooWide(AStore, ALibraryStore) do Findings.Add(Pw);
+      for var Pw in CollectParamTooWide(AStore, ALibraryStore, AOnlyFileId) do Findings.Add(Pw);
     Lap('parameter-type-too-wide');
     { The rules on index fact F1 (1.44 lane rulesf1): OptedIn-gated -- one refs read and one parse per file.
       An index older than 1.44 answers nothing (see the unit). }
