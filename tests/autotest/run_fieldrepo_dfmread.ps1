@@ -72,7 +72,7 @@ try {
   Check 'D1a kinds and table of a TTable' (Has $r 'tblOrders (TTable) -> ORDERS: 5 data, 3 calc, 3 lookup, 1 internal-calc, 1 aggregate') $r.Out
   Check 'D1b one-table SELECT; the computed column has no table column' ((Has $r 'qryTools2 (TFDQuery) -> TOOLS: 3 data') -and (Has $r "`n  no table column: Cnt`n")) $r.Out
   Check 'D1c a join is read per field (1.54.1 ORIGIN); TFDMemTable unresolved, named, never guessed' ((Has $r 'qryJoin (TQuery) -> JOIN ORDERS TOOLS') -and (Has $r 'memX (TFDMemTable) -> UNRESOLVED (no TableName and no SQL in the DFM)')) $r.Out
-  Check 'D1d totals, header, dry run, no byte written' (($r.Code -eq 0) -and (Has $r 'total 6 datasets, 1 unresolved; 13 data, 4 calc, 3 lookup, 1 internal-calc, 1 aggregate; 3 without a table column') -and (Has $r 'direction dfm-to-repo, 21 changes, 4 blocked, 2 unchecked') -and (Has $r 'dry run: nothing written') -and ($h0 -eq (Get-FileHash -LiteralPath $x).Hash)) "exit=$($r.Code)`n$($r.Out)"
+  Check 'D1d totals, header, dry run, no byte written' (($r.Code -eq 0) -and (Has $r 'total 6 datasets, 1 unresolved; 13 data, 4 calc, 3 lookup, 1 internal-calc, 1 aggregate; 3 without a table column') -and (Has $r 'direction dfm-to-repo, 21 changes, 4 blocked, 1 unchecked') -and (Has $r 'dry run: nothing written') -and ($h0 -eq (Get-FileHash -LiteralPath $x).Hash)) "exit=$($r.Code)`n$($r.Out)"
   $ri = Dfm @() (Join-Path $fix 'uChild.dfm')
   Check 'D1e inherited dataset and fields are reported, not guessed' ((Has $ri 'tblOrders (TTable) -> UNRESOLVED (no TableName and no SQL in the DFM (inherited: its own properties are in the ancestor''s DFM))') -and (Has $ri '1 inherited fields not read (FieldName is in the ancestor''s DFM): tblOrdersQTY')) $ri.Out
   Check 'D2a calc body with macros' (Has $r 'ORDERS|TOTAL:  -> FIELD_KIND=2; FIELD_AS_TYPE=AsFloat; VAR_TYPE=double; CALC_BODY={{TOTAL}}.Value := {{QTY}}.Value * {{PRICE}}.Value;') $r.Out
@@ -86,7 +86,7 @@ try {
   Check 'D4a OnGetText stored in its column' (($r.Out -match 'insert DL_FIELDS_INFO ORDERS\|QTY: [^\n]*ONGETTEXT_BODY=if \{\{LATE\}\}\.Value then\\r\\n  Text := ''!'' \+ Sender\.AsString;') -and -not (Has $r 'DL_LAYOUT_EVENTS')) $r.Out
   Check 'D4b an empty handler is reported' (Has $r 'tblOrdersQTY.OnValidate: not read: the handler is empty') $r.Out
   Check 'D4c too long for its column BLOCKED' (Has $r "ORDERS|NOTE DISPLAY_FORMAT:  -> a display format that is too long`n  BLOCKED: longer than DISPLAY_FORMAT(20)") $r.Out
-  Check 'D5 disagreeing datasets: unchecked alternatives' ((Has $r "TOOLS|NAME DISPLAY_LABEL:  -> Tool name`n  (unchecked)") -and (Has $r "TOOLS|NAME DISPLAY_LABEL:  -> Other name`n  (unchecked)")) $r.Out
+  Check 'D5 disagreeing datasets: OQ3 tie-break checks one caption (same count -> ordinal first), the other unchecked' ((Has $r "TOOLS|NAME DISPLAY_LABEL:  -> Tool name`n  (unchecked)") -and (Has $r "TOOLS|NAME DISPLAY_LABEL:  -> Other name`n") -and -not (Has $r "TOOLS|NAME DISPLAY_LABEL:  -> Other name`n  (unchecked)")) $r.Out
   # binary
   $bin = Join-Path $work 'bin'
   [IO.Directory]::CreateDirectory($bin) | Out-Null
@@ -109,18 +109,22 @@ try {
   $e = Dfm @('--apply', '--dry-run')
   Check 'D8 usage errors exit 2, --dry-run wins, nothing written' ((($a.Code, $b.Code, $c.Code, $d.Code, $e.Code) -join ',') -eq '2,2,2,2,0' -and (Has $d 'unknown change id 999') -and ($h0 -eq (Get-FileHash -LiteralPath $x).Hash)) (($a.Code, $b.Code, $c.Code, $d.Code, $e.Code) -join ',')
   $r = Dfm @('--apply')
-  Check 'D9a --apply writes the 15 checked changes, one log line each' (($r.Code -eq 0) -and (Has $r 'applied: 15 changes') -and ([regex]::Matches($r.Out, '(?m)^replacing ').Count -eq 15)) $r.Out
+  Check 'D9a --apply writes the 16 checked changes, one log line each' (($r.Code -eq 0) -and (Has $r 'applied: 16 changes') -and ([regex]::Matches($r.Out, '(?m)^replacing ').Count -eq 16)) $r.Out
   $k = Run @('repo', 'check', '--repo', $x)
   Check 'D9b repo check: kinds and macros consistent (only the blocked lookup is incomplete)' ((-not (Has $k 'kind-flag-mismatch')) -and (-not (Has $k 'calc-')) -and (-not (Has $k 'layout-event')) -and (Has $k 'lookup-incomplete ORDERS.GONE')) $k.Out
   $r2 = Dfm @()
-  Check 'D9c a second read: nothing checked is left' ((Has $r2 'direction dfm-to-repo, 6 changes, 4 blocked, 2 unchecked')) $r2.Out
+  Check 'D9c a second read: nothing checked is left' ((Has $r2 'direction dfm-to-repo, 5 changes, 4 blocked, 1 unchecked')) $r2.Out
   # select
-  $ids = [regex]::Matches($r2.Out, '(?m)^\[(\d+)\] update DL_FIELDS_INFO TOOLS\|NAME DISPLAY_LABEL') | ForEach-Object { $_.Groups[1].Value }
-  [IO.File]::WriteAllText($sel, ($ids -join "`n"))
-  $s1 = Dfm @('--select', $sel)
-  [IO.File]::WriteAllText($sel, $ids[1])
-  $s2 = Dfm @('--select', $sel)
-  Check 'D10a both alternatives refused, one applied' (($s1.Code -eq 1) -and (Has $s1 'set the same value') -and ($s2.Code -eq 0) -and (Has $s2 'applied: 1 changes')) "$($s1.Out)`n$($s2.Out)"
+  # v162 ORM3-FILL: after apply the repository caption wins (OQ3), so the two alternatives are read on a fresh repository
+  $w = NewRepo 'w.dlrepo'
+  $rw = (Dfm @() $dfm $w).Out
+  $ins = [regex]::Match($rw, '(?m)^\[(\d+)\] insert DL_FIELDS_INFO TOOLS\|NAME:').Groups[1].Value
+  $ids = [regex]::Matches($rw, '(?m)^\[(\d+)\] update DL_FIELDS_INFO TOOLS\|NAME DISPLAY_LABEL') | ForEach-Object { $_.Groups[1].Value }
+  [IO.File]::WriteAllText($sel, ((@($ins) + $ids) -join "`n"))
+  $s1 = Dfm @('--select', $sel) $dfm $w
+  [IO.File]::WriteAllText($sel, ($ins + "`n" + $ids[0]))
+  $s2 = Dfm @('--select', $sel) $dfm $w
+  Check 'D10a both alternatives refused, one applied' (($s1.Code -eq 1) -and (Has $s1 'set the same value') -and ($s2.Code -eq 0) -and (Has $s2 'applied: 2 changes')) "$($s1.Out)`n$($s2.Out)"
   $y = NewRepo 'y.dlrepo'
   $upd = [regex]::Match((Dfm @() $dfm $y).Out, '(?m)^\[(\d+)\] update DL_FIELDS_INFO TOOLS\|NAME DISPLAY_LABEL').Groups[1].Value
   [IO.File]::WriteAllText($sel, $upd)
