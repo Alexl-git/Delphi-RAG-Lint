@@ -159,6 +159,7 @@ uses
   , { v0.47: GGutterAnchorHwnd for forced repaint }
     DragLint.Plugin.Settings
   , DragLint.Plugin.ExeResolver
+  , DRagLint.Core.StudioEnv
   , { pure line parser -- split out so a console harness can test it; see
       tests\lintoutputparse\ }
     DragLint.Plugin.LintOutputParse
@@ -245,6 +246,7 @@ function IsAnalysableFile(const APath: string): Boolean;
 var
   Svc : IOTAServices;
   Root: string      ;
+  StudioRoot, StudioDiag: string;
 begin
   Result:= False;
   if APath = '' then Exit;
@@ -257,7 +259,9 @@ begin
       OPEN here is right, because the guard is a narrowing, not a permission. }
     Root:= '';
   end;
-  Result:= not IsLibrarySourceFile(APath, [Root, GetEnvironmentVariable('BDS')], CachedLiveLintCandidates(APath));
+  { the BDS root is read ONLY by DRagLint.Core.StudioEnv (run_studio_root_guard routing rule) }
+  if not TStudioEnv.TryRoot(StudioRoot, StudioDiag) then StudioRoot:= '';
+  Result:= not IsLibrarySourceFile(APath, [Root, StudioRoot], CachedLiveLintCandidates(APath));
 end;
 { v0.46: cheap active-editor file name (no buffer read) -- used to auto-lint on
   tab/view switch. }
