@@ -6,7 +6,7 @@ drag-lint repo gen-lookup-layer (--repo <file> | --project <project file>) --cli
 ```
 
 Writes the repository-driven lookup layer into a client project: the interface unit `DLLookupLayerIntf.pas`, byte for
-byte the one the ORM3 CLIENT carries, into `--client-dir`. With `--server-dir` the server side is planned as well.
+byte the one the ORM3 CLIENT carries, into `--client-dir`. With `--server-dir` the server side is part of the plan as well.
 
 **Dry run by default.** Without `--apply` the verb prints the plan (the unit it would write, the project line to add
 and the owner step) and writes nothing. `--apply` writes the unit; a second run reports it `unchanged`. A file that

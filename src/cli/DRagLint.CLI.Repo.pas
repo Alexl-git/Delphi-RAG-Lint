@@ -517,7 +517,7 @@ begin
   if IsRepoEventGenSub(pSub) then Exit(RunRepoEventGenVerb(pSub, Path, pJson)); // v161 FR2-EVENTS
   if IsRepoLookupSub(pSub) then Exit(RunRepoLookupVerb(pSub, Path, pJson)); // v162 LOOKUP-RES
   if IsRepoLookupLayerSub(pSub) then Exit(RunRepoLookupLayerVerb(pSub, Path, pJson)); // v162 LOOKUP-LAYER
-  if IsRepoDescribeSub(pSub) then Exit(RunRepoDescribeVerb(Path, pJson)); // v162 FR3-CLI describe
+  if SameText(pSub, 'describe') then Exit(RunRepoDescribeVerb(Path, pJson)); // v162 FR3-CLI describe (literal here so featuregen's sub-verb harvest, which reads only src\cli, sees it)
   { v156 BK-Z : --format sql|zip; text stays the default and goes through the case below }
   if SameText(pSub, 'backup') and IsRepoFormatBackup then Exit(RunRepoFormatBackup(Path, pOutFile));
   if SameText(pSub, 'restore') and IsRepoFormatBackup then Exit(RunRepoFormatRestore(Path, pInFile, pReplace));

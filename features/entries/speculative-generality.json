@@ -4,7 +4,7 @@
   "group": "linting",
   "owner": "ENGINE",
   "status": "shipped",
-  "since": "1.61.0-alpha",
+  "since": "1.62.0-alpha",
   "summary": "Project rule, OFF by default: an interface with one implementor or a class with one direct descendant in the index (G-59)",
   "intro": "Read this to see what speculative-generality reports, why a heir outside the index is not seen, and how to review a finding. It runs in lint-all and lint-project over a project index.",
   "wikiPage": "smell-rules-and-repair-time",
@@ -17,8 +17,9 @@
   ],
   "audience": "both",
   "verified": {
-    "date": "2026-11-30",
+    "date": "2026-12-01",
     "by": "ENGINE",
-    "build": "1.61.0-alpha"
+    "build": "1.61.0-alpha",
+    "surfaceHash": "264f656dd921eeadab888aee0f3c8a1f6afaa2b24e65f996e18c3a3b1ac310e3"
   }
 }

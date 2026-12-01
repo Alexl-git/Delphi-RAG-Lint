@@ -4,7 +4,7 @@
   "group": "maintenance",
   "owner": "ENGINE",
   "status": "shipped",
-  "since": "1.61.0-alpha",
+  "since": "1.62.0-alpha",
   "summary": "Writes DLLookupLayerIntf.pas (and with --impl orm3 the ORM3 lookup units) into a client folder; dry run by default, backup on --apply",
   "intro": "Read this when a client needs the repository-driven lookup layer. `drag-lint repo gen-lookup-layer --repo <file> --client-dir <folder>` prints the unit it would write; --apply writes DLLookupLayerIntf.pas with a backup (--no-backup skips it). --impl orm3 adds the ORM3 units but refuses a client folder inside COMMON\\OBJECTS.",
   "wikiPage": "repo-gen-lookup-layer",
@@ -63,5 +63,11 @@
       "ask": "How do I also generate the ORM3 lookup units?",
       "command": "drag-lint repo gen-lookup-layer --repo <file> --client-dir <folder> --impl orm3 --apply"
     }
-  ]
+  ],
+  "verified": {
+    "date": "2026-12-01",
+    "by": "ENGINE",
+    "build": "1.61.0-alpha",
+    "surfaceHash": "9f4edfd8b50e575d50b01f06c346aa48ebcc701c4261122d5ce581368bbce9f2"
+  }
 }

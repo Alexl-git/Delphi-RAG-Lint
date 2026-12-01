@@ -3951,6 +3951,31 @@
       }
     },
     {
+      "id": "data-clump",
+      "title": "Data clump (lint rule)",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "1.62.0-alpha",
+      "summary": "Project rule, OFF by default: a group of 3+ parameters travels together through 3+ differently named routines (G-58)",
+      "intro": "Read this to see what data-clump reports, how it relates to the metrics section it was promoted from, and how to review a finding. It runs in lint-all and lint-project over a project index.",
+      "wikiPage": "smell-rules-and-repair-time",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <project.sqlite> --rule data-clump"
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-01",
+        "by": "ENGINE",
+        "build": "1.61.0-alpha",
+        "surfaceHash": "264f656dd921eeadab888aee0f3c8a1f6afaa2b24e65f996e18c3a3b1ac310e3"
+      }
+    },
+    {
       "id": "datamodule-form-global",
       "title": "Data module reaching a global form (lint rule)",
       "group": "linting",
@@ -4385,6 +4410,31 @@
         "by": "ENGINE",
         "build": "1.43.0-alpha",
         "surfaceHash": "5372b9900e3a52313e7772981f1d9acbd3eb9c5dd9083b10a47dcce1f117dcf0"
+      }
+    },
+    {
+      "id": "lint-repair-time",
+      "title": "Estimated repair time (lint-all line)",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "1.62.0-alpha",
+      "summary": "lint-all prints one line with the estimated repair time of the run: per-rule minute constants summed, worded as an estimate (G-52)",
+      "intro": "Read this to see how the repair-time estimate is computed and what it is not: a planning aid from stated per-rule minute constants, never a measurement.",
+      "wikiPage": "smell-rules-and-repair-time",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <project.sqlite>"
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-01",
+        "by": "ENGINE",
+        "build": "1.61.0-alpha",
+        "surfaceHash": "264f656dd921eeadab888aee0f3c8a1f6afaa2b24e65f996e18c3a3b1ac310e3"
       }
     },
     {
@@ -6779,6 +6829,31 @@
         "by": "ENGINE",
         "build": "1.54.0-alpha",
         "surfaceHash": "563d6196bbf11d9e058857f5620b69f23c822d22ea12b0326457de84c8a42b71"
+      }
+    },
+    {
+      "id": "speculative-generality",
+      "title": "Speculative generality (lint rule)",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "1.62.0-alpha",
+      "summary": "Project rule, OFF by default: an interface with one implementor or a class with one direct descendant in the index (G-59)",
+      "intro": "Read this to see what speculative-generality reports, why a heir outside the index is not seen, and how to review a finding. It runs in lint-all and lint-project over a project index.",
+      "wikiPage": "smell-rules-and-repair-time",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <project.sqlite> --rule speculative-generality"
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-01",
+        "by": "ENGINE",
+        "build": "1.61.0-alpha",
+        "surfaceHash": "264f656dd921eeadab888aee0f3c8a1f6afaa2b24e65f996e18c3a3b1ac310e3"
       }
     },
     {
@@ -17002,6 +17077,65 @@
       }
     },
     {
+      "id": "fieldrepo-describe",
+      "title": "Field repository: describe a table's fields",
+      "group": "maintenance",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "1.62.0-alpha",
+      "summary": "Prints the per-field attributes of one repository table (kind, type, size, caption, width, events) as JSON or text, with an optional form/view overlay",
+      "intro": "Read this when a tool or grid provider needs to know what the field repository holds for one table: it returns every field with its attributes and where each value comes from. It only reads the repository.",
+      "wikiPage": "repo-describe",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "repo",
+          "sub": "describe",
+          "example": "drag-lint repo describe --table FOLDERS --repo fields.dlrepo --json",
+          "usage": "drag-lint repo describe --table <T> (--repo <file> | --project <project file>) [--form <F> --view <V>] [--kinds <list>] [--json]",
+          "flags": [
+            {
+              "name": "--table",
+              "arg": "<T>"
+            },
+            {
+              "name": "--repo",
+              "arg": "<file>"
+            },
+            {
+              "name": "--project",
+              "arg": "<project file>"
+            },
+            {
+              "name": "--form",
+              "arg": "<F>"
+            },
+            {
+              "name": "--view",
+              "arg": "<V>"
+            },
+            {
+              "name": "--kinds",
+              "arg": "<list>"
+            },
+            {
+              "name": "--json"
+            }
+          ],
+          "helpOrder": 123,
+          "help": ["  drag-lint repo describe       --table <T> (--repo <file> | --project <project file>) [--form <F> --view <V>] [--kinds <list>] [--json]   (the per-field attributes of one table: kind, type, size, caption, width, editor class, events, each with its source; --form + --view overlay the grid rows; --kinds default data,calc,lookup,unbound; read-only; exit 1 repository missing, 2 usage or unknown table)"]
+        }
+      ],
+      "audience": "both",
+      "related": ["field-repository", "field-repository-forms"],
+      "verified": {
+        "date": "2026-12-01",
+        "by": "ENGINE",
+        "build": "1.61.0-alpha",
+        "surfaceHash": "5d66b88f7fd11208ee24128fe3088d3fd5a1bc0e9bec747dc36802f8e6b5e6a1"
+      }
+    },
+    {
       "id": "field-repository-forms",
       "title": "Field repository: fields of a form in the IDE",
       "group": "maintenance",
@@ -17045,7 +17179,7 @@
         {
           "type": "ide-menu",
           "path": "drag-lint > Field Repository > Write to Grid or Layout...",
-          "steps": ["Open the form; select the grid in the designer, or pick it from the list", "Choose drag-lint > Field Repository > Write to Grid or Layout...", "Check the columns to add (only columns the grid lacks are offered) and press Apply (repo write-grid --to --select); the form is reloaded"]
+          "steps": ["Open the form; select the grid in the designer, or pick it from the list", "Choose drag-lint > Field Repository > Write to Grid or Layout...", "Select the existing columns to compare in the designer (none selected: a list asks which; Cancel stops)", "In the diff dialog tick the columns to add and the properties to change (tabs All changes, By column, DFM text; a property change is unticked until you tick it) and press Write N (repo write-grid --to --columns --select); the form is reloaded"]
         },
         {
           "type": "ide-menu",
@@ -17056,6 +17190,11 @@
           "type": "ide-menu",
           "path": "drag-lint > Field Repository > Generate Grid Column Events...",
           "steps": ["Open the form (saved); select the grid in the designer, or pick it from the list", "Choose drag-lint > Field Repository > Generate Grid Column Events...", "Read the dry-run summary and answer Yes (repo gen-events --dfm --unit --to --apply); handlers for the unassigned column events the repository has code for are created and assigned, and the form is reloaded"]
+        },
+        {
+          "type": "ide-menu",
+          "path": "drag-lint > Field Repository > Lookup Sources of This Form...",
+          "steps": ["Open the form (saved)", "Choose drag-lint > Field Repository > Lookup Sources of This Form...", "Read the report (repo lookup-source --form): per lookup field the dataset that holds the lookup table unfiltered (proved, accepted or ranked), the generated fallback, or blocked with the reason; nothing is written"]
         }
       ],
       "audience": "both",
@@ -17067,10 +17206,10 @@
         }
       ],
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-01",
         "by": "ENGINE",
         "build": "1.61.0-alpha",
-        "surfaceHash": "20ef53749b239aac0dcb384bde684843bef24df5c50c62a03a4df0a7ed05faa2"
+        "surfaceHash": "e1555e4f4e7464883bf6276e670839537f559608339c072da5d8c01829e8dfc2"
       }
     },
     {
@@ -17660,7 +17799,7 @@
       "group": "maintenance",
       "owner": "ENGINE",
       "status": "shipped",
-      "since": "1.61.0-alpha",
+      "since": "1.62.0-alpha",
       "summary": "Writes DLLookupLayerIntf.pas (and with --impl orm3 the ORM3 lookup units) into a client folder; dry run by default, backup on --apply",
       "intro": "Read this when a client needs the repository-driven lookup layer. `drag-lint repo gen-lookup-layer --repo <file> --client-dir <folder>` prints the unit it would write; --apply writes DLLookupLayerIntf.pas with a backup (--no-backup skips it). --impl orm3 adds the ORM3 units but refuses a client folder inside COMMON\\OBJECTS.",
       "wikiPage": "repo-gen-lookup-layer",
@@ -17719,7 +17858,13 @@
           "ask": "How do I also generate the ORM3 lookup units?",
           "command": "drag-lint repo gen-lookup-layer --repo <file> --client-dir <folder> --impl orm3 --apply"
         }
-      ]
+      ],
+      "verified": {
+        "date": "2026-12-01",
+        "by": "ENGINE",
+        "build": "1.61.0-alpha",
+        "surfaceHash": "9f4edfd8b50e575d50b01f06c346aa48ebcc701c4261122d5ce581368bbce9f2"
+      }
     },
     {
       "id": "grid-column-editors",
@@ -18731,6 +18876,73 @@
       }
     },
     {
+      "id": "repo-lookup-source",
+      "title": "Which dataset a lookup field takes its values from",
+      "group": "maintenance",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "1.62.0-alpha",
+      "summary": "For each lookup field of a form: the dataset that holds its table unfiltered, proved from the DFM and the index, ranked, or the tier fallback",
+      "intro": "Read this before wiring a lookup with repo write-dfm, or when a lookup shows blanks. drag-lint repo lookup-source --form `<file.dfm>` resolves each lookup field of the form that the repository holds: PROVED, ACCEPTED (a filtered holder reviewed with dl:ok lookup-source-filtered), RANKED (offered, unchecked, with the doubt), LAYER (the fieldrepo.lookup.tier fallback) or BLOCKED. --table lists every holder of a table, --tables the lookup tables of the repository. It writes nothing.",
+      "wikiPage": "repo-lookup-source",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "repo",
+          "sub": "lookup-source",
+          "usage": "drag-lint repo lookup-source (--table <T> | --form <file.dfm> | --tables) [--field <Dataset.Field>] (--repo <file> | --project <project file>) [--db <index>] [--explain] [--fail-on blocked|ranked] [--json]",
+          "flags": [
+            {
+              "name": "--table",
+              "arg": "<T>"
+            },
+            {
+              "name": "--form",
+              "arg": "<file.dfm>"
+            },
+            {
+              "name": "--tables"
+            },
+            {
+              "name": "--field",
+              "arg": "<Dataset.Field>"
+            },
+            {
+              "name": "--repo",
+              "arg": "<file>"
+            },
+            {
+              "name": "--project",
+              "arg": "<project file>"
+            },
+            {
+              "name": "--db",
+              "arg": "<index>"
+            },
+            {
+              "name": "--explain"
+            },
+            {
+              "name": "--fail-on",
+              "arg": "blocked|ranked"
+            },
+            {
+              "name": "--json"
+            }
+          ],
+          "helpOrder": 122,
+          "help": ["  drag-lint repo lookup-source  (--table <T> | --form <file.dfm> | --tables) [--field <Dataset.Field>] (--repo <file> | --project <project file>) [--db <index>] [--explain] [--fail-on blocked|ranked] [--json]   (which dataset each lookup field of a form takes its values from: the holders of DESTTABLE in the form, its ancestors, its frames, the project's data modules (index) and code-created datasets named by fieldrepo.lookup.loaders; DFM test + code proof over the project index; PROVED / ACCEPTED (a dl:ok lookup-source-filtered review) / RANKED / LAYER (fieldrepo.lookup.tier fallback) / BLOCKED; --table alone = every holder of a table, --tables = the lookup tables of the repository; writes nothing; exit 1 bad arguments or a read error, 2 only with --fail-on)"]
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-01",
+        "by": "ENGINE",
+        "build": "1.61.0-alpha",
+        "surfaceHash": "ff031bb6e6d15e34eb36cc4d6d0e60e2f4e773ef12846da009ded3ea617b3203"
+      }
+    },
+    {
       "id": "repo-write-grid",
       "title": "Write grid columns from the field repository",
       "group": "maintenance",
@@ -18745,7 +18957,7 @@
           "type": "cli",
           "verb": "repo",
           "sub": "write-grid",
-          "usage": "drag-lint repo write-grid --dfm <file.dfm> [--unit <file.pas>] --to <view> [--table <TABLE>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]",
+          "usage": "drag-lint repo write-grid --dfm <file.dfm> [--unit <file.pas>] --to <view> [--table <TABLE>] (--repo <file> | --project <project file>) [--columns <names>] [--apply | --select <id file>] [--dry-run] [--json]",
           "flags": [
             {
               "name": "--dfm",
@@ -18772,6 +18984,10 @@
               "arg": "<project file>"
             },
             {
+              "name": "--columns",
+              "arg": "<names>"
+            },
+            {
               "name": "--apply"
             },
             {
@@ -18786,7 +19002,7 @@
             }
           ],
           "helpOrder": 118,
-          "help": ["  drag-lint repo write-grid     --dfm <file.dfm> [--unit <file.pas>] --to <view> [--table <TABLE>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]   (adds to a TcxGridDBTableView, TcxGridDBBandedTableView, TcxGridDBLayoutView or TDBGrid a column for every data / calculated / lookup field and unbound graphic / text entry of the table that it lacks, in repository order after the existing columns; never changes or deletes a column; a new cxGrid column is declared in the unit, an unbound entry gets its OnCustomDrawCell / OnGetDisplayText handler; a banded column gets its band (missing Bands items are made) and a layout item its layout item and group (missing groups are made), both from a schema-7 repository; table = --table, else the dataset's; every byte outside a change stays, the new text is checked by the Delphi reader first, each changed file gets a backup; no --apply = dry run; a --select file needs the # plan line of its dry run; exit 1 form / view / repository / write failure, 2 usage)"]
+          "help": ["  drag-lint repo write-grid     --dfm <file.dfm> [--unit <file.pas>] --to <view> [--table <TABLE>] (--repo <file> | --project <project file>) [--columns <names>] [--apply | --select <id file>] [--dry-run] [--json]   (adds to a TcxGridDBTableView, TcxGridDBBandedTableView, TcxGridDBLayoutView or TDBGrid a column for every data / calculated / lookup field and unbound graphic / text entry of the table that it lacks, in repository order after the existing columns; --columns <names|*> (comma-separated component, Columns[i] or field names) also lists every property of those existing columns that differs from the repository (Caption, Width, editor class and Properties lines, banded Position) as unchecked changes after the inserts, written only when a --select file names them -- --apply alone still only adds; a new cxGrid column is declared in the unit, an unbound entry gets its OnCustomDrawCell / OnGetDisplayText handler; a banded column gets its band (missing Bands items are made; a field with no stored band goes after the last column of the last band) and a layout item its layout item and group (missing groups are made), both from a schema-7 repository; table = --table, else the dataset's; every byte outside a change stays, the new text is checked by the Delphi reader first, each changed file gets a backup; no --apply = dry run; a --select file needs the # plan line of its dry run; exit 1 form / view / repository / write failure, 2 usage)"]
         }
       ],
       "audience": "both",
@@ -18798,13 +19014,17 @@
         {
           "ask": "How do I add the repository's columns to a plain TDBGrid?",
           "command": "drag-lint repo write-grid --dfm <form.dfm> --to DBGrid1 --repo <file> --apply"
+        },
+        {
+          "ask": "Which captions, widths and editors of my existing grid columns differ from the repository?",
+          "command": "drag-lint repo write-grid --dfm <form.dfm> --to <view> --repo <file> --columns * --json"
         }
       ],
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-01",
         "by": "ENGINE",
         "build": "1.61.0-alpha",
-        "surfaceHash": "903d0c93be97843169bda31d3e130f6812fa60460af7cfd75a0946c3d0c1f0b7"
+        "surfaceHash": "042f5b653bb1fb0535d870851d8aced127a3106d6477b58bcc33d74b4b2366d0"
       }
     },
     {
@@ -20368,6 +20588,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "cyclomatic-complexity"
+      },
+      {
+        "id": "rule.data-clump",
+        "title": "data-clump",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "The same group of three or more parameters (name and type) travels together through three or more differently named routines -- the `met... (project-wide, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule data-clump"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "data-clump"
       },
       {
         "id": "rule.datamodule-form-global",
@@ -26588,6 +26828,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "sleep-in-vcl"
+      },
+      {
+        "id": "rule.speculative-generality",
+        "title": "speculative-generality",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "An interface with exactly one implementor, or a class with exactly one direct descendant, counted inside this index -- the `metrics` sin... (project-wide, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule speculative-generality"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "speculative-generality"
       },
       {
         "id": "rule.split-variable",

@@ -6,7 +6,7 @@
   "status": "shipped",
   "since": "1.62.0-alpha",
   "summary": "For each lookup field of a form: the dataset that holds its table unfiltered, proved from the DFM and the index, ranked, or the tier fallback",
-  "intro": "Read this before wiring a lookup with repo write-dfm, or when a lookup shows blanks. drag-lint repo lookup-source --form <file.dfm> resolves each lookup field of the form that the repository holds: PROVED, ACCEPTED (a filtered holder reviewed with dl:ok lookup-source-filtered), RANKED (offered, unchecked, with the doubt), LAYER (the fieldrepo.lookup.tier fallback) or BLOCKED. --table lists every holder of a table, --tables the lookup tables of the repository. It writes nothing.",
+  "intro": "Read this before wiring a lookup with repo write-dfm, or when a lookup shows blanks. drag-lint repo lookup-source --form `<file.dfm>` resolves each lookup field of the form that the repository holds: PROVED, ACCEPTED (a filtered holder reviewed with dl:ok lookup-source-filtered), RANKED (offered, unchecked, with the doubt), LAYER (the fieldrepo.lookup.tier fallback) or BLOCKED. --table lists every holder of a table, --tables the lookup tables of the repository. It writes nothing.",
   "wikiPage": "repo-lookup-source",
   "surfaces": [
     {
@@ -60,7 +60,8 @@
   "audience": "both",
   "verified": {
     "date": "2026-12-01",
-    "by": "alexanderl",
-    "build": "1.61.0-alpha"
+    "by": "ENGINE",
+    "build": "1.61.0-alpha",
+    "surfaceHash": "ff031bb6e6d15e34eb36cc4d6d0e60e2f4e773ef12846da009ded3ea617b3203"
   }
 }

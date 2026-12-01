@@ -4,7 +4,7 @@
   "group": "maintenance",
   "owner": "ENGINE",
   "status": "shipped",
-  "since": "1.61.0-alpha",
+  "since": "1.62.0-alpha",
   "summary": "Prints the per-field attributes of one repository table (kind, type, size, caption, width, events) as JSON or text, with an optional form/view overlay",
   "intro": "Read this when a tool or grid provider needs to know what the field repository holds for one table: it returns every field with its attributes and where each value comes from. It only reads the repository.",
   "wikiPage": "repo-describe",
@@ -51,8 +51,9 @@
   "audience": "both",
   "related": ["field-repository", "field-repository-forms"],
   "verified": {
-    "date": "2026-11-30",
-    "by": "alexanderl",
-    "build": "1.61.0-alpha"
+    "date": "2026-12-01",
+    "by": "ENGINE",
+    "build": "1.61.0-alpha",
+    "surfaceHash": "5d66b88f7fd11208ee24128fe3088d3fd5a1bc0e9bec747dc36802f8e6b5e6a1"
   }
 }

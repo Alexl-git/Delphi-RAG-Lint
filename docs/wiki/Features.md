@@ -145,7 +145,7 @@ Find symbols, callers, callees, text and types in the index.
 
 Rules, autofix, suppression markers and project-wide checks.
 
-**482 rules. 132 have an auto-fix. 386 are on by default.** 370 are built-in checks; 112 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
+**484 rules. 132 have an auto-fix. 386 are on by default.** 372 are built-in checks; 112 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
 
 | Category | Rules | With auto-fix |
 |---|---:|---:|
@@ -161,13 +161,13 @@ Rules, autofix, suppression markers and project-wide checks.
 | other | 17 | 4 |
 | platform | 16 | 4 |
 | policy | 6 | - |
-| project-wide | 59 | 9 |
+| project-wide | 61 | 9 |
 | refactoring | 31 | 11 |
 | resource-lifetime | 24 | 9 |
 | review-markers | 6 | 2 |
 | security | 31 | 2 |
 | structure | 21 | 9 |
-| **Total** | **482** | **132** |
+| **Total** | **484** | **132** |
 
 | Feature | Surfaces | Status |
 |---|---|---|
@@ -183,6 +183,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Copy Diagnostics (Current File)](Copy-Diagnostics-Current-File) | About window: Copy Diagnostics (Current File); `lint` |  |
 | [Copy Selected Diagnostics](Copy-Selected-Diagnostics) | Structure form: Copy |  |
 | [Cycle edge written in an include (lint rule)](cycle-edge-in-include) | `lint-all`; `lint` |  |
+| [Data clump (lint rule)](smell-rules-and-repair-time) | `lint-all` |  |
 | [Data module reaching a global form (lint rule)](datamodule-form-global) | `lint-all` |  |
 | [Data-flow rules that know a parameter's mode](flow-out-arg-rules) | `lint-all` |  |
 | [Dataset and transaction lint rules](dataset-rules-v151) | `lint` |  |
@@ -192,6 +193,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Downgrade fixes (compat rules)](compat-downgrade-fixes) | `lint` | planned |
 | [drag-lint: Project Rules](drag-lint-Project-Rules) | Project Manager: drag-lint: Project Rules; `rules` |  |
 | [Effect-free call in a loop that could move out (lint rule)](effect-free-in-loop-invariant) | `lint-all` |  |
+| [Estimated repair time (lint-all line)](smell-rules-and-repair-time) | `lint-all` |  |
 | [Exception and inherited lint rules](exception-and-inherited-rules) | `lint`; `lint-all` |  |
 | [exceptions-sync](Features) | `exceptions-sync` |  |
 | [explain](explain) | `explain` |  |
@@ -225,7 +227,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Lint rules: ambiguous uses, narrowing assignments, open abstracts, dead handlers](v156-oo-a-rules) | `lint`; `lint-all`; `lint-all`; `lint-all` |  |
 | [Lint rules: class and literal hygiene (locals, literals, DUnitX, Variant loops)](v156-oob-rules) | `lint-all`; `lint`; `lint`; `lint` |  |
 | [Lint rules: Single-precision Math calls and form-file smells](v156-math-dfm-rules) | `lint`; `lint`; `lint` |  |
-| [Lint rules](rules) | 482 rules, 132 fixable; `rules` |  |
+| [Lint rules](rules) | 484 rules, 132 fixable; `rules` |  |
 | [lint-project](lint-project) | `lint-project`; drag-lint > Code Quality > Project Structure Rules (god-class, layering...)... |  |
 | [lint-tree](lint-tree) | `lint-tree` |  |
 | [Lock order inversion rule](v156-lock-order-rule) | `lint-all` |  |
@@ -249,6 +251,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Run Diagnostics (didSave)](Run-Diagnostics-didSave) | About window: Run Diagnostics (didSave) |  |
 | [Run Lint All (Full Report)](Run-Lint-All-Full-Report) | drag-lint > Code Quality > Run Lint All (Full Report)...; `lint-all` |  |
 | [Schema-aware lint (lint rules)](schema-lint) | `lint-all` |  |
+| [Speculative generality (lint rule)](smell-rules-and-repair-time) | `lint-all` |  |
 | [Stream buffer used after free (lint rule)](stream-buffer-after-free) | `lint-all` |  |
 | [Style, loop and ordering rules](v151-style-loop-rules) | `lint` |  |
 | [Taint analysis (SQL, command, path, deserialization, HTML, log)](taint-analysis) | `lint-all` |  |
@@ -491,7 +494,8 @@ Which databases cover what, drift checks, raw dumps, self-tests.
 | [FIB$ reader inventory](repo-fib-readers) | `repo fib-readers` |  |
 | [Field repository backup formats: text, SQL, zip](repo-backup-formats) | `repo backup` |  |
 | [Field repository wiki pages](repo-gen-wiki) | `repo gen-wiki` |  |
-| [Field repository: fields of a form in the IDE](field-repository-forms) | drag-lint > Field Repository > Read Field Info from Dataset; drag-lint > Field Repository > Read Field Info from All Datasets on Form; drag-lint > Field Repository > Write Field Info into Dataset...; drag-lint > Field Repository > Copy Grid Columns to Grid...; drag-lint > Field Repository > Read from Grid or Layout; drag-lint > Field Repository > Read from All Grids on This Form; drag-lint > Field Repository > Write to Grid or Layout...; drag-lint > Field Repository > Generate Calculated-Field Handlers...; drag-lint > Field Repository > Generate Grid Column Events... |  |
+| [Field repository: describe a table's fields](repo-describe) | `repo describe` |  |
+| [Field repository: fields of a form in the IDE](field-repository-forms) | drag-lint > Field Repository > Read Field Info from Dataset; drag-lint > Field Repository > Read Field Info from All Datasets on Form; drag-lint > Field Repository > Write Field Info into Dataset...; drag-lint > Field Repository > Copy Grid Columns to Grid...; drag-lint > Field Repository > Read from Grid or Layout; drag-lint > Field Repository > Read from All Grids on This Form; drag-lint > Field Repository > Write to Grid or Layout...; drag-lint > Field Repository > Generate Calculated-Field Handlers...; drag-lint > Field Repository > Generate Grid Column Events...; drag-lint > Field Repository > Lookup Sources of This Form... |  |
 | [Field repository: generated calc fields](field-repository-calc-gen) | `repo gen-calc` |  |
 | [Field repository: generated handlers](field-repository-handlers) | `repo gen-handlers`; `repo gen-maxlen`; `repo renumber-regions` |  |
 | [Field repository](field-repository) | `dl-field-repo.exe`; `dl-field-repo-std.exe`; `repo init`; `repo info`; `repo import-fb`; `repo seed-fb`; `repo refresh-schema`; `repo backup`; `repo restore`; `repo gen-memtable`; `repo gen-param-array`; `repo gen-orm`; `repo update-orm`; `repo upgrade-orm-headers`; `repo gen-dataservice`; `repo migrate`; `repo check`; `repo paths`; `repo gen-const`; `repo check-const`; drag-lint > Field Repository > Open Field Repository Editor...; drag-lint > Field Repository > Refresh Schema from Database...; drag-lint > Field Repository > FDMemTable from CSV...; drag-lint > Field Repository > Generate / Update ORM Source...; drag-lint > Field Repository > Generate DataService Units...; drag-lint > Field Repository > Param Array Assistant...; `repo` |  |
@@ -514,6 +518,7 @@ Which databases cover what, drift checks, raw dumps, self-tests.
 | [test-store-freshness](Maintenance) | `test-store-freshness` | internal |
 | [Verified database backups and their purge](repo-db-backup) | `repo backup` |  |
 | [Where a field is used](repo-field-usage) | `repo field-usage` |  |
+| [Which dataset a lookup field takes its values from](repo-lookup-source) | `repo lookup-source` |  |
 | [Write grid columns from the field repository](repo-write-grid) | `repo write-grid` |  |
 | [Write the field repository into a form](repo-write-dfm) | `repo write-dfm` |  |
 

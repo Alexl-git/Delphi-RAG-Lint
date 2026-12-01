@@ -3,6 +3,21 @@
 All notable changes to Delphi-RAG-Lint. This project is **alpha -- expect
 breaking changes** until v2.0.
 
+## v1.62.0-alpha -- unreleased
+
+Extractor and resolver fingerprints are unchanged: no re-parse after this release.
+
+- REPO (FR3-CLI): `repo describe` -- per-field attributes of one repository table as JSON / text for the FDGridProvider; `--table`, `--form` / `--view` overlay, `--kinds`, a source per attribute; docs\wiki\repo-describe.md. FR3-SDK: the Pascal reader of the same contract (sdk\pascal\DragLint.RepoDescribe.pas) with a live parity runner.
+- REPO (LOOKUP-RES): `repo lookup-source` verb (which holder / dataset feeds each lookup field of a form), settings key `fieldrepo.lookup`. LOOKUP-LAYER: `repo gen-lookup-layer --impl none|orm3` also writes the ORM3 units (refuses \COMMON\OBJECTS). LOOKUP-LOCAL: write-dfm lookup fallback tiers 1 / 2, generated TFDTable / TFDQuery (LookupLocal). LOOKUP-LINT: new OFF-by-default rule `lookup-source-filtered`.
+- REPO (GRIDPROP): `repo write-grid --columns <names|*>` lists differing properties of chosen existing columns as unchecked changes, written only via `--select`; `--apply` alone still only adds; plan JSON gains selection / propertyChanges / dfmText; IDE diff dialog; a band-less banded column is placed instead of written invisible. ORM3-FILL: caption rule (repository caption wins unless it equals the field name), read-only snapshot import.
+- RULES (Q2RULES): new OFF-by-default rules `data-clump`, `speculative-generality`; `lint-all` prints an estimated-repair-time line. G-65 retired.
+- RULES (FP): missing-doc no longer repeats an undocumented property's Get/Set accessors; method-pascalcase skips lowercase `<component><Event>(Sender: TObject)` handlers bound in the DFM; with-hides-outer-symbol lists every further hidden name per with block as `(+N more: ...)`; side-effect-in-short-circuit no longer reports `X := X` and `Fetch(..)`; object-leak silent on RTL records (TRttiContext, TRectF, TPointF, TSizeF, TSize) and threads whose constructor chain sets FreeOnTerminate; overwrite-before-read no longer reports `X := nil` on an inferred-type inline var; OOA2 reads ANSI sources as cp1252 regardless of locale.
+- CONFIG (FP-WITH2): unused-unit-in-uses: new config key `ide_required_units` (unit-name prefixes the IDE re-adds for a form with components; default cx, dx). large-magic-number skips a number in a statement call that also passes a string literal (table row helpers).
+- LINT (INITLIB): heavy-initialization follows a library property's read / write accessor; a bare Reset bound to a non-System routine is no longer file I/O.
+- LINT (CASTLIB): redundant-cast proves library enums, non-procedural aliases and unshadowed intrinsic scalars by name.
+- PERF (PERF3): library units are not linted nor sent to the LSP; `lint <file>` is PTW + fan-in scoped (ORM3 live lint about 27 % faster); doc-drift reads once (198 s -> 9 s).
+- TESTS (TESTINFRA3): EngineCompanions `-RequireConfig`; battery log-count guard; companion guard hardened (it could not fail before). PYCONV: runners converted from python to PowerShell with unchanged counts.
+
 ## v1.61.0-alpha -- 2026-11-30
 
 Extractor and resolver fingerprints change: every DB re-parses once (fresh) after this release.

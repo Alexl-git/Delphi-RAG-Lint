@@ -1365,6 +1365,7 @@ Described in:
 * [Complexity counts the if-expression](../../docs/wiki/complexity-if-expression.md)
 * [Compliance labels (CWE, CERT, MISRA)](../../docs/wiki/compliance-labels.md)
 * [Cycle edge written in an include (lint rule)](../../docs/wiki/cycle-edge-in-include.md)
+* [Data clump (lint rule)](../../docs/wiki/smell-rules-and-repair-time.md)
 * [Data module reaching a global form (lint rule)](../../docs/wiki/datamodule-form-global.md)
 * [doc-engine-refresh: engine-written doc text is behind the index](../../docs/wiki/doc-engine-refresh.md)
 * [Effect-free call in a loop that could move out (lint rule)](../../docs/wiki/effect-free-in-loop-invariant.md)
@@ -1377,6 +1378,7 @@ Described in:
 * [Initialization reaching a unit that initializes later (lint rule)](../../docs/wiki/init-order-hazard.md)
 * [Interfaced object set to nil (lint rule)](../../docs/wiki/interfaced-object-nil-leak.md)
 * [Lint only what changed since a revision](../../docs/wiki/lint-changed-since.md)
+* [Estimated repair time (lint-all line)](../../docs/wiki/smell-rules-and-repair-time.md)
 * [Opaque to analysis (lint rule)](../../docs/wiki/opaque-to-analysis.md)
 * [Parameter type too wide (lint rule)](../../docs/wiki/parameter-type-too-wide.md)
 * [Read but never assigned (lint rule)](../../docs/wiki/read-never-assigned.md)
@@ -1384,6 +1386,7 @@ Described in:
 * [RTTI unavailable (lint rule)](../../docs/wiki/rtti-unavailable.md)
 * [Run Lint All (Full Report)](../../docs/wiki/Run-Lint-All-Full-Report.md)
 * [Schema-aware lint (lint rules)](../../docs/wiki/schema-lint.md)
+* [Speculative generality (lint rule)](../../docs/wiki/smell-rules-and-repair-time.md)
 * [Stream buffer used after free (lint rule)](../../docs/wiki/stream-buffer-after-free.md)
 * [Taint analysis (SQL, command, path, deserialization, HTML, log)](../../docs/wiki/taint-analysis.md)
 * [Target compiler (--target-compiler)](../../docs/wiki/target-compiler.md)
@@ -1974,16 +1977,18 @@ drag-lint repo gen-calc --dfm <file.dfm> [--unit <file.pas>] [--dataset <Name>] 
 drag-lint repo <gen-handlers|gen-maxlen|renumber-regions> (--repo <file> | --project <project file>) [--dfm <file.dfm>[;...]] [--dataset <Name>] [--code-dir <folder>] [--table <T,...>] [--in <file.pas>[;...]] [--apply] [--dry-run] [--json]
 drag-lint repo gen-maxlen --code-dir <folder> [--table <T,...>] (--repo <file> | --project <project file>) [--apply] [--dry-run] [--json] (writes the <TABLE>_<FIELD>_MAXLEN constants into region DLFR 2a of each interface unit i<TABLE>.pas; no --apply = dry run; exit codes as gen-handlers)
 drag-lint repo renumber-regions (--code-dir <folder> | --in <file.pas>[;...]) (--repo <file> | --project <project file>) [--apply] [--dry-run] [--json] (renames the numbered ORM region markers DB-RAD n to DLFR n, whole units only; update-orm reads both; no --apply = dry run; exit codes as gen-handlers)
+drag-lint repo describe --table <T> (--repo <file> | --project <project file>) [--form <F> --view <V>] [--kinds <list>] [--json]
 drag-lint repo alter-table --table <T> --direction repo-to-db --connection "<Firebird connection string>" (--repo <file> | --project <project file>) [--safe-path] [--rename <OLD=NEW[,...]>] [--order <A,B,...>] [--hook <name>] [--code-dir <folder>] [--server-dir <folder>] [--client-dir <folder>] [--select <id file>] [--apply] [--dry-run] [--backup-dir <folder>] [--backup-name <name>] [--verify <full|quick>] [--json]
 drag-lint repo copy-grid --dfm <file.dfm> [--unit <file.pas>] (--from <view> --to <view> [--event <name> [--from-column <col> [--to-column <col>]]] | --list [--from <view>]) (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]
 drag-lint repo fib-readers (--db <index> | --project <project file>) [--all] [--json] [--output <file>]
 drag-lint repo field-usage --fields "A,B,C" [--json] [--db <index> | --project <project file>]
 drag-lint repo gen-events --dfm <file.dfm> [--unit <file.pas>] --to <view> [--table <TABLE>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]
 drag-lint repo gen-lookup-layer (--repo <file> | --project <project file>) --client-dir <folder> [--server-dir <folder>] [--impl none|orm3] [--table <T,...>] [--apply [--no-backup]] [--json]
+drag-lint repo lookup-source (--table <T> | --form <file.dfm> | --tables) [--field <Dataset.Field>] (--repo <file> | --project <project file>) [--db <index>] [--explain] [--fail-on blocked|ranked] [--json]
 drag-lint repo read-dfm --dfm <file.dfm>[;...] [--dataset <Name>] --direction dfm-to-repo (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json] [--db <project index>] (the persistent fields of a form's datasets as a change set: data, calc, lookup, internal-calc and aggregate fields, captions / formats / widths, lookup wiring, OnCalcFields code as CALC_BODY with {{FIELD}} component macros, OnGetText / OnSetText / OnValidate / OnChange code and OnGetDisplayText / OnCustomDrawCell code of TcxGridDBTableView columns, the column order of table and banded grid views and each column's in-place editor, PropertiesClassName and its Properties.* lines as the form has them (DL_GRID_COLUMNS; the editor needs schema 5, an older repository gets a warning); code in generated DLFR regions (hashed or volatile) is not read back; needs a schema-4 repository or later (schema 7: also LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS of non-data fields); text or binary DFM, BDE or FireDAC; the table comes from UpdateTableName, TableName or a one-table SELECT, a join gives every field its own table, a calc reading several tables goes to the child end with {{ALIAS.FIELD}} inputs (alias = the table name) and DL_FIELD_INPUTS / DL_RELATIONS rows (the form's ON / WHERE joins choose the path; a join on a parent key with no FK is offered as a FORM relation, unchecked), a memory table takes the source of its AttachedTo or of a literal AttachTable / CloneCursor / CopyDataSet / CopyData / AppendData / Data := (cycle or two sources = unresolved), a link source, a lookup dataset and a grid's dataset that the module only inherits are read from the DFM of the ancestor form / data module (ancestor class from the unit beside the DFM, the one DFM of the same folder with that root class; not found or two = a warning, nothing picked), AttachTable(X.Table, ...) links to dataset X, an inherited dataset of an inherited form or module is itself read from the ancestor DFM (handler code from the unit of the form that states it), a module dmX.tblY that is not in the form's folder is found through the units the form's unit uses, in the project folder (nearest folder with a .dpr/.dproj/.dpk, up to three levels up) and below it, folders starting with __ or . left out, two candidates = a warning, nothing picked, anything else is listed as UNRESOLVED; with --dataset --json also lists the persistent fields and the repository fields of the table; --db <project index> = the index the lineage facts are read from: a persistent data field without a table column that code fills from other fields is proposed as insert DL_FIELDS_INFO T|F: derived(direct|aggregate); inputs {{..}} + insert DL_FIELD_INPUTS T|F||ALIAS, all unchecked (write them with --select), without it one warning lineage: skipped (no index); no --apply = dry run; exit 1 read / apply failure, 2 usage or a bad --select file)
 drag-lint repo read-grid --dfm <file.dfm> [--unit <file.pas>] [--from <view>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]
 drag-lint repo write-dfm --dfm <file.dfm>[;...] [--dataset <Name> [--names <FIELD,...>|all]] --direction repo-to-dfm (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]
-drag-lint repo write-grid --dfm <file.dfm> [--unit <file.pas>] --to <view> [--table <TABLE>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]
+drag-lint repo write-grid --dfm <file.dfm> [--unit <file.pas>] --to <view> [--table <TABLE>] (--repo <file> | --project <project file>) [--columns <names>] [--apply | --select <id file>] [--dry-run] [--json]
 drag-lint repo gen-wiki (--repo <file> | --project <file>) --output <dir> [--per-field] [--table <T,...>] [--db <project db>] [--dry-run] [--json]
 ```
 
@@ -2030,6 +2035,9 @@ drag-lint repo gen-wiki (--repo <file> | --project <file>) --output <dir> [--per
 | `--to` | `<table>` |  |  |
 | `--depth` | `<n>` |  |  |
 | `--stats` |  |  |  |
+| `--form` | `<F>` |  |  |
+| `--view` | `<V>` |  |  |
+| `--kinds` | `<list>` |  |  |
 | `--safe-path` |  |  |  |
 | `--rename` | `<OLD=NEW[,...]>` |  |  |
 | `--order` | `<A,B,...>` |  |  |
@@ -2044,7 +2052,12 @@ drag-lint repo gen-wiki (--repo <file> | --project <file>) --output <dir> [--per
 | `--keep` | `<N>` |  |  |
 | `--fields` | `A,B,C` |  |  |
 | `--impl` | `none\|orm3` |  |  |
+| `--tables` |  |  |  |
+| `--field` | `<Dataset.Field>` |  |  |
+| `--explain` |  |  |  |
+| `--fail-on` | `blocked\|ranked` |  |  |
 | `--names` | `<FIELD,...>\|all` |  |  |
+| `--columns` | `<names>` |  |  |
 | `--per-field` |  |  |  |
 
 Described in:
@@ -2052,6 +2065,7 @@ Described in:
 * [Field repository](../../docs/wiki/field-repository.md)
 * [Field repository: generated calc fields](../../docs/wiki/field-repository-calc-gen.md)
 * [Field repository: generated handlers](../../docs/wiki/field-repository-handlers.md)
+* [Field repository: describe a table's fields](../../docs/wiki/repo-describe.md)
 * [Per-table ALTER from the field repository](../../docs/wiki/repo-alter-table.md)
 * [Field repository backup formats: text, SQL, zip](../../docs/wiki/repo-backup-formats.md)
 * [Copy events and columns between grid views](../../docs/wiki/repo-copy-grid.md)
@@ -2060,6 +2074,7 @@ Described in:
 * [Where a field is used](../../docs/wiki/repo-field-usage.md)
 * [Generate grid column event handlers from the field repository](../../docs/wiki/repo-gen-events.md)
 * [Generate the lookup layer interface unit from the field repository](../../docs/wiki/repo-gen-lookup-layer.md)
+* [Which dataset a lookup field takes its values from](../../docs/wiki/repo-lookup-source.md)
 * [Read a form into the field repository](../../docs/wiki/repo-read-dfm.md)
 * [Datasets of an inherited form or data module](../../docs/wiki/repo-read-dfm-ancestor.md)
 * [Read grid columns into the field repository](../../docs/wiki/repo-read-grid.md)

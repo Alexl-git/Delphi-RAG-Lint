@@ -20,7 +20,7 @@ Not a clump: two shared parameters; overloads of one name; the same names with a
 ## speculative-generality (G-59)
 An interface with exactly one implementor, or a class with exactly one direct descendant, counted inside the index. One finding per base type, anchored at its declaration; the message names the single heir.
 
-Limits, stated: only ancestor references the index resolved are counted, so a heir in a unit outside the index is not seen (that is why the rule is a hint and OFF by default); an interface with NO implementor is not reported (it is another rule's business); a planned second implementor or a test double is a reason for a `dl:ok` review, not a defect of the rule.
+Limits, stated: only ancestor references the index resolved are counted, so a heir in a unit outside the index is not seen (that is why the rule is a hint and OFF by default); an interface with NO implementor is not reported (it is another rule's business); a second implementor that is yet to come or a test double is a reason for a `dl:ok` review, not a defect of the rule.
 
 ## Estimated repair time (G-52)
 `lint-all` prints one extra line after its summary (text output only; never under `--json`, `--format json` or SARIF):
