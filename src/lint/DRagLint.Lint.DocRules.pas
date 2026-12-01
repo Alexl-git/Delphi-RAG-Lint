@@ -376,6 +376,27 @@ begin
   Result  := (Prop.Id > 0) and (Prop.Kind = skProperty) and (AStore.GetSymbolDoc(Prop.Id).RawBlock <> '');
 end;
 
+/// <summary>FP-DOC (1.62): True when ASym is a Get/Set routine of a class
+/// whose same-named property (Get/Set prefix dropped) is itself UNDOCUMENTED, so missing-doc reports the property.</summary>
+/// <param name="AStore">Symbol store used to look up the property among the routine's siblings.</param>
+/// <param name="ASym">The routine under test.</param>
+/// <returns>True when a same-class skProperty with the remainder name exists and has no doc block.</returns>
+/// <remarks>The accessor finding would only repeat the property's; documenting the
+/// property silences both (IsAccessorOfDocumentedProperty). A Get<X> with no
+/// property X is not matched and still fires.</remarks>
+function IsAccessorOfUndocumentedProperty(const AStore: ISymbolStore; const ASym: TSymbol): Boolean;
+const
+  PREFIX_LEN = 3; { 'Get' / 'Set' }
+var
+  Prop: TSymbol;
+begin
+  Result:= False;
+  if (ASym.ParentId <= 0) or (Length(ASym.Name) <= PREFIX_LEN) then Exit;
+  if not (SameText(Copy(ASym.Name, 1, PREFIX_LEN), 'Get') or SameText(Copy(ASym.Name, 1, PREFIX_LEN), 'Set')) then Exit;
+  Prop:= AStore.FindChildSymbolByName(ASym.ParentId, Copy(ASym.Name, PREFIX_LEN + 1, MaxInt));
+  Result:= (Prop.Id > 0) and (Prop.Kind = skProperty) and (AStore.GetSymbolDoc(Prop.Id).RawBlock = '');
+end;
+
 function DeclIsOverride(const AFilePath: string; ALine: Integer): Boolean;
 const
   MAX_DECL_LINES = 6;
@@ -481,6 +502,7 @@ begin
       if IsRoutineKind(Sym.Kind) then
       begin
         if IsAccessorOfDocumentedProperty(AStore, Sym) then Continue;
+        if IsAccessorOfUndocumentedProperty(AStore, Sym) then Continue;
         if DeclIsOverride(AStore.GetFilePath(Sym.FileId), Sym.StartLine) then Continue;
         if Handlers = nil then Handlers:= DfmBoundHandlers(AStore);
         if Handlers.ContainsKey(LowerCase(ChangeFileExt(AStore.GetFilePath(Sym.FileId), '.dfm')) + '|' + LowerCase(Sym.Name))

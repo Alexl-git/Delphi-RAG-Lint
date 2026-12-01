@@ -1,0 +1,6 @@
+!method-pascalcase 6
+!method-pascalcase 7
+# not a Sender handler: MUST fire (positive control)
+method-pascalcase 8
+method-pascalcase 9
+!method-pascalcase 16

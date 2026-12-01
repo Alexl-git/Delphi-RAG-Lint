@@ -800,6 +800,38 @@ var
     end;
   end;
 
+  { method-pascalcase FP-DOC (1.62): an IDE-generated component event handler
+    is named by the IDE after the component field and the event
+    (btnPrintFormClick, edtNameChange) and cannot be renamed without breaking
+    the DFM wiring -- but one the author declared in a non-published section
+    (so the section exemption does not apply) still looks like a method.
+    True when AName starts with a lowercase letter AND the first parameter is
+    `Sender: TObject` (the VCL event signature; name matched case-insensitively
+    because the IDE has emitted both Sender and sender). Anything else
+    (setPAR1(val: Integer), doThing) is NOT a handler and is still reported. }
+  function IsComponentEventHandler(const AName: string; const AArgs: TTSNode): Boolean;
+  begin
+    Result:= False;
+    if (AName = '') or (not CharInSet(AName[1], ['a'..'z'])) or AArgs.IsNull
+      or (AArgs.NamedChildCount = 0) then Exit;
+    var Arg: TTSNode:= AArgs.NamedChild(0);
+    if Arg.NodeType <> 'declArg' then Exit;
+    var TypeNode: TTSNode:= Arg.ChildByField('type');
+    if TypeNode.IsNull or (not SameText(Trim(NodeStr(TypeNode)), 'TObject')) then Exit;
+    for var J: Integer:= 0 to Arg.NamedChildCount - 1 do
+      if (Arg.NamedChild(J).NodeType = 'identifier')
+        and SameText(Trim(NodeStr(Arg.NamedChild(J))), 'Sender') then
+        Exit(True);
+  end;
+
+  { method-pascalcase: a name the author cannot choose -- a Get/Set accessor named after
+    a DB column or type-library member (IsUnderscoreAccessor) or an IDE component event
+    handler (IsComponentEventHandler). }
+  function IsUnrenamableMethodName(const AName: string; const AArgs: TTSNode): Boolean;
+  begin
+    Result:= IsUnderscoreAccessor(AName) or IsComponentEventHandler(AName, AArgs);
+  end;
+
   { param-name-prefix (owner ruling Q7, 1.52.2). A parameter passes when it
     carries ONE of the accepted prefixes (ANaming.ParamPrefixes, default p and
     A; HasPrefix, so the next character must be uppercase), or -- while
@@ -1204,7 +1236,7 @@ var
         if ((MethName <> '') and (not StartsText('operator', MethName))  // dl:ok boolean-expression-complexity@60ef -- REVIEWED 2026-11-21 SLZ-S04: 7 and/or/xor operators; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
           and (LastDelimiter('.', MethName) = 0)) and ((not MatchesCase(MethName, ANaming.MethodCase))
             and (not IsShortAllCaps(MethName))
-            and (not IsUnderscoreAccessor(MethName))
+            and (not IsUnrenamableMethodName(MethName, N.ChildByField('args')))
             and (not IsTypeLibraryUnit)
             and (not HasTestAttribute(N))) then EmitAt(NameNode, 'method-pascalcase',
               Format('Method "%s" should be %s', [MethName, ANaming.MethodCase]));
@@ -1278,7 +1310,7 @@ var
                 authoritative check for them. }
               if (not MatchesCase(SimpleName, ANaming.MethodCase))
                 and (not IsShortAllCaps(SimpleName))
-                and (not IsUnderscoreAccessor(SimpleName))
+                and (not IsUnrenamableMethodName(SimpleName, HdrNode.ChildByField('args')))
                 and (not IsTypeLibraryUnit)
                 and (not HasTestAttribute(N)) then
                 EmitAt(NameNode, 'method-pascalcase',
