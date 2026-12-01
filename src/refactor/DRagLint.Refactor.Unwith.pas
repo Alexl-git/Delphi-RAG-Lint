@@ -91,6 +91,10 @@ const
   CUwStale = 'stale-file';
   /// <summary>The file's encoding does not round-trip, so a rewrite could change bytes outside the edits.</summary>
   CUwEncoding = 'encoding-roundtrip';
+  /// <summary>1.62 OWED-FIX: the statement starts in, ends in or contains a line of a generated region
+  /// ({$REGION 'DB-RAD n'} or {$REGION 'DLFR n'}, any id): update-orm / gen-handlers regenerate that block, so a rewrite
+  /// there is undone by the next regenerate (268 of Micronite's 269 candidates sat in such regions).</summary>
+  CUwGeneratedRegion = 'generated-region';
   /// <summary>--apply: after the rewrite a ref binds to something else; rolled back.</summary>
   CUwRebindAfter = 'rebind-after';
   /// <summary>--apply: the after-proof's re-index could not run; rolled back.</summary>
@@ -379,6 +383,7 @@ type
     FClosures: TObjectDictionary<Int64, TClosure>;
     FFileUses: TArray<string>;
     FLineStart: TArray<Integer>;
+    FGenRegion: TArray<string>;
     FSplices: TList<TSplice>;
     FProof: TList<TUnwithProofPoint>;
     FProofOffsets: TList<Integer>;
@@ -444,6 +449,44 @@ end;
 function PosKey(pLine, pCol: Integer): string;
 begin
   Result:= IntToStr(pLine) + ':' + IntToStr(pCol);
+end;
+
+(* 1.62 OWED-FIX: per 0-based row of pRaw (UTF-8, rows split at LF as the tree counts them), the name of the innermost
+  GENERATED region holding it, '' = hand code. Generated = a region named DB-RAD... or DLFR... (the ORM / handler
+  generators' markers, as DRagLint.V151.OO.Support.DbRadRows and V152.DOCPOL read them); any other region is hand code
+  but still nests. A marker line belongs to its region. an ENDREGION directive, with or without a name, closes the innermost one. *)
+function GeneratedRegionRows(const pRaw: TBytes): TArray<string>;
+begin
+  var Lines:= TEncoding.UTF8.GetString(pRaw).Split([#10]);
+  SetLength(Result, Length(Lines));
+  var Stack:= TList<string>.Create;
+  try
+    for var I:= 0 to High(Lines) do
+    begin
+      var S:= UpperCase(Trim(Lines[I])).Replace(' ', '');
+      var Opens:= S.StartsWith('{$REGION');
+      if Opens then
+      begin
+        var Name:= '';
+        var Q1:= Pos('''', Lines[I]);
+        if Q1 > 0 then
+        begin
+          Name:= Copy(Lines[I], Q1 + 1, MaxInt);
+          if Name.Contains('''') then Name:= Copy(Name, 1, Pos('''', Name) - 1);
+        end;
+        Stack.Add(if UpperCase(Name).StartsWith('DB-RAD') or UpperCase(Name).StartsWith('DLFR') then Trim(Name) else '');
+      end;
+      for var K:= Stack.Count - 1 downto 0 do
+        if Stack[K] <> '' then
+        begin
+          Result[I]:= Stack[K];
+          Break;
+        end;
+      if (not Opens) and S.StartsWith('{$ENDREGION') and (Stack.Count > 0) then Stack.Delete(Stack.Count - 1);
+    end;
+  finally
+    Stack.Free;
+  end;
 end;
 
 /// <summary>True when pNew tells more than pOld about the same position: a binding, or the static type of the same binding.</summary>
@@ -1371,6 +1414,10 @@ begin
   PrefixAt:= TList<Integer>.Create;
   try
     try
+      for var Row:= Integer(W.StartPoint.Row) to Integer(W.EndPoint.Row) do
+        if (Row < Length(FGenRegion)) and (FGenRegion[Row] <> '') then
+          Refuse(CUwGeneratedRegion, Format('line %d is in the generated region ''%s'': its generator writes it again, ' +
+            'and a regenerate restores the with -- change the generator, or move the code out of the region', [Row + 1, FGenRegion[Row]]));
       if W.HasError then Refuse(CUwParseError, 'the parser reports an error inside this with');
       Body:= W.ChildByField('body');
       if Body.IsNull then Refuse(CUwParseError, 'a with with no body');
@@ -1499,6 +1546,7 @@ begin
   if PF.Tree = nil then Exit;
   FSrc:= PF.Src;
   FRaw:= if Length(PF.RawSrc) > 0 then PF.RawSrc else PF.Src;
+  FGenRegion:= GeneratedRegionRows(FRaw);
   if IsUnderTemp(FFile) then FSkipPrefix:= GetEnvironmentVariable(CTestSkipPrefixVar);
   Withs:= TList<TTSNode>.Create;
   try
@@ -1711,6 +1759,8 @@ Req.Platform:= pOpts.Platform;
 Req.Verb:= 'unwith';
 Req.Header:= 'unwith --apply';
 Req.NoBackup:= pOpts.NoBackup;
+{ 1.62 OWED-FIX: ApplyGated sets GRsVars from the request, so an empty one dropped the --rsvars DoUnwith had put there. }
+Req.RsVars:= GRsVars;
 Dir:= FreshScratchName('_unwith');
 Req.LogDir:= Dir;
 TDirectory.CreateDirectory(Dir);
