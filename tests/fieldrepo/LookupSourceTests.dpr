@@ -560,6 +560,19 @@ begin
   Check('inherited (O2): candidate qryUnits reads UNITS through the ancestor', (Length(R.Candidates) = 1)
     and (R.Candidates[0].Origin = loInherited) and SameText(R.Candidates[0].TableName, 'UNITS'), Dump(R));
   Check('inherited: PROVED (DFM only), checked', (R.Status = lsProved) and R.Checked, Dump(R));
+  { REVFIX-B S9: editing the ANCESTOR dfm (the form's own file unchanged) must not leave the cached scan in place }
+  TFile.WriteAllText(TPath.Combine(D, 'uBase.dfm'), 'object Base: TBase' + CRLF +
+    DsText('qryUnits', 'TFDQuery', 'SELECT ID, NAME FROM OTHERTABLE') + 'end' + CRLF, TEncoding.ASCII);
+  TFile.SetLastWriteTime(TPath.Combine(D, 'uBase.dfm'), Now + 1);
+  R:= ResolveLookupSource(Req(F, '', ''), Opts(TNoLookupFacts.Create));
+  Check('inherited, ancestor edited: the scan is read again (qryUnits no longer reads UNITS, so no candidate)',
+    Length(R.Candidates) = 0, Dump(R));
+  TFile.WriteAllText(TPath.Combine(D, 'uBase.dfm'), 'object Base: TBase' + CRLF +
+    DsText('qryUnits', 'TFDQuery', 'SELECT ID, NAME FROM UNITS') + 'end' + CRLF, TEncoding.ASCII);
+  TFile.SetLastWriteTime(TPath.Combine(D, 'uBase.dfm'), Now + 2);
+  R:= ResolveLookupSource(Req(F, '', ''), Opts(TNoLookupFacts.Create));
+  Check('inherited, ancestor edited back: the candidate returns (control: the candidate comes back)',
+    (Length(R.Candidates) = 1) and (R.Status = lsProved), Dump(R));
 end;
 
 procedure TestFallbackAndCode;

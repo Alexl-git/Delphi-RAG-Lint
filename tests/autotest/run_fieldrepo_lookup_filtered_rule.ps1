@@ -26,8 +26,8 @@ function Test-Check([string]$Name, [bool]$Ok, [string]$Detail) {
 function Invoke-Engine([string[]]$EngineArgs) {
   & { $ErrorActionPreference = 'Continue'; & $Engine @EngineArgs 2>&1 }
 }
-function Initialize-Fixture([string]$Name) {
-  $dir = Join-Path $work $Name
+function Initialize-Fixture([string]$Name, [string]$As = $Name) {
+  $dir = Join-Path $work $As
   Copy-Item -LiteralPath (Join-Path $Repo "tests\fixtures\fieldrepo\lookupsrc\$Name") -Destination $dir -Recurse
   New-Item -ItemType Directory -Path (Join-Path $dir '_D-RAG') -Force | Out-Null
   [IO.File]::WriteAllText((Join-Path $dir '_D-RAG\drag-lint-project.json'), '{"fieldRepository":"fix.dlrepo"}', [Text.Encoding]::ASCII)
@@ -67,6 +67,9 @@ try {
   $m = [regex]::Match($res, 'dl:ok lookup-source-filtered@([0-9a-f]+)')
   Test-Check 'repo lookup-source prints the marker text with a hash' $m.Success $res
   if ($m.Success) {
+    # control (REVFIX-B S7): the same fixture WITHOUT the marker reports exactly one finding, so the 0 below cannot come from an engine or JSON error (Get-Findings returns @() on both)
+    $f1 = @(Get-Findings $b @() | Where-Object { ($_.rule_id -eq 'lookup-source-filtered') -or ($_.rule -eq 'lookup-source-filtered') })
+    Test-Check 'no marker: exactly one finding (control for the suppression check)' ($f1.Count -eq 1) ('count=' + $f1.Count)
     $lines = [IO.File]::ReadAllLines($b.Pas)
     for ($i = 0; $i -lt $lines.Count; $i++) {
       if ($lines[$i] -match 'qryOrdersUNITNAME: TStringField;') {
@@ -84,6 +87,20 @@ try {
     $out4 = (Invoke-Engine @('lint', $b.Pas, '--db', $b.Db, '--enable', 'lookup-source-filtered,review-marker-unused,review-marker-stale', '--json')) -join "`n"
     Test-Check 'holder no longer filtered: the marker is reported unused or stale' ($out4 -match 'review-marker-(unused|stale)') $out4
   }
+  # ---- 5. (REVFIX-B S15) an indexed DFM that is gone from disk is skipped, the run does not abort ----
+  $c = Initialize-Fixture 'current-filtered-warning' 'deleted-dfm'
+  $before = @(Get-Findings $c @() | Where-Object { ($_.rule_id -eq 'lookup-source-filtered') -or ($_.rule -eq 'lookup-source-filtered') })
+  Test-Check 'deleted-DFM control: the finding is there while the DFM exists' ($before.Count -eq 1) ('count=' + $before.Count)
+  [IO.File]::Delete($c.Dfm)
+  $out5 = (Invoke-Engine @('lint-project', '--db', $c.Db, '--rule', 'lookup-source-filtered', '--json')) -join [Environment]::NewLine
+  Test-Check 'DFM deleted after indexing: no exception, a JSON array comes back' (($out5 -notmatch 'EFOpenError|EInOutError|Exception|Access violation') -and ($out5 -match '(?m)^\[')) $out5
+  # ---- 6. (REVFIX-B S15) a DFM that exists but cannot be opened (another process holds it) is skipped too ----
+  $d = Initialize-Fixture 'current-filtered-warning' 'locked-dfm'
+  $lock = [IO.File]::Open($d.Dfm, 'Open', 'Read', 'None')
+  try {
+    $out6 = (Invoke-Engine @('lint-project', '--db', $d.Db, '--rule', 'lookup-source-filtered', '--json')) -join [Environment]::NewLine
+  } finally { $lock.Dispose() }
+  Test-Check 'DFM locked by another process: no exception, a JSON array comes back' (($out6 -notmatch 'EFOpenError|EInOutError|Exception|Access violation') -and ($out6 -match '(?m)^\[')) $out6
 } finally {
   if (Test-Path -LiteralPath $work) { [IO.Directory]::Delete($work, $true) }
 }

@@ -26,6 +26,7 @@ implementation
 
 uses
   System.SysUtils
+  , System.Classes
   , System.IOUtils
   , System.Generics.Collections
   , Data.DB
@@ -106,17 +107,23 @@ var
   VCand: TLookupCandidate;
   VFName, VFDest, VFStored: TField;
 begin
+  if not FileExists(pDfm) then
+    Exit;  // an indexed DFM deleted from disk since: nothing to read
   try
     VForm := LoadDfmForm(pDfm);
-  except  // dl:ok try-except-swallowed@3897 -- REVIEWED 2026-12-01 LOOKUP-LINT.1b: an unreadable DFM is skipped on purpose (a lint rule must not abort the run; the DFM reader already reports it as a parse finding)
+  except  // dl:ok try-except-swallowed@90a8 -- REVIEWED 2026-12-01 LOOKUP-LINT.1b: an unreadable DFM is skipped on purpose (a lint rule must not abort the run; the DFM reader already reports it as a parse finding)
     on EDfmReadError do
+      Exit;
+    on EInOutError do
+      Exit;
+    on EFOpenError do
       Exit;
   end;
   VQuery := TFDQuery.Create(nil);
   try
     VQuery.Connection := pRepo;
     VQuery.SQL.Text := 'SELECT * FROM "DL_FIELDS_INFO" WHERE UPPER("TABLE_NAME") = UPPER(:T) ' +
-      'AND COALESCE("DESTTABLE", '''') <> '''' ORDER BY "FIELD_NAME"';
+      'AND ' + LOOKUP_ROW_WHERE + ' ORDER BY "FIELD_NAME"';
     for VDataset in VForm.Datasets do
     begin
       VTable := TableOfRef(pDfm, VDataset.Name, pOptions, VWhy);

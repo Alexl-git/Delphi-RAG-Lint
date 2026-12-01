@@ -547,7 +547,7 @@ begin
   end;
 end;
 
-// Swaps every loaded snapshot in under ONE write lock. pFirstLoad: version 1; otherwise version + 1.
+// Swaps every loaded snapshot in under ONE write lock. Every swap is version + 1.
 procedure TDLLookupCache_SERVER.SwapIn(const pDefs: TArray<TDLLookupTableDef>; const pSnaps: TArray<TBytes>;
   const pOk: TArray<Boolean>; pFirstLoad: Boolean; out pCount: Integer);
 var
@@ -560,7 +560,7 @@ begin
       if (I <= High(pOk)) and (I <= High(pSnaps)) and pOk[I] and FEntries.TryGetValue(pDefs[I].TableName, Entry) then
       begin
         Entry.Snapshot:= pSnaps[I];
-        Entry.Version := if pFirstLoad then 1 else Entry.Version + 1;
+        Entry.Version := Entry.Version + 1;
         Entry.Loaded  := True;
         FEntries[pDefs[I].TableName]:= Entry;
         Inc(pCount);

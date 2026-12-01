@@ -83,7 +83,8 @@ function ConfirmGridPropDiff(const pPlanJson: string; var pPlan: TFsPlan): Boole
 /// designer).</summary>
 /// <param name="pColumns">The view's columns.</param>
 /// <param name="pChosen">The ticked names.</param>
-/// <returns>True when the user pressed OK with at least one column ticked.</returns>
+/// <returns>True when the user pressed OK; False on Cancel. OK with nothing ticked is True with an empty pChosen: no
+/// --columns, the 1.61 write (insert the missing columns only).</returns>
 function PickGridColumns(const pColumns: TArray<string>; out pChosen: TArray<string>): Boolean;
 
 implementation
@@ -317,7 +318,7 @@ begin
   pChosen := nil;
   VForm := TForm.CreateNew(nil);
   try
-    VForm.Caption := 'Compare columns with the repository';
+    VForm.Caption := 'Compare columns with the repository (none ticked: only insert the missing columns)';
     VForm.Position := poScreenCenter;
     VForm.ClientWidth := PICK_WIDTH;
     VForm.ClientHeight := PICK_HEIGHT;
@@ -351,7 +352,6 @@ begin
       for VI := 0 to VList.Items.Count - 1 do
         if VList.Items[VI].Checked then
           pChosen := pChosen + [VList.Items[VI].Caption];
-    Result := Result and (Length(pChosen) > 0);
   finally
     VForm.Free;
   end;
