@@ -1,6 +1,7 @@
 program ThreadJoinTests;
 
-{ v1.62 SHUTDOWN-AV: contract of DRagLint.Core.ThreadJoin.JoinOrPin.
+{ v1.62 SHUTDOWN-AV: contract of DRagLint.Core.ThreadJoin.JoinOrPin; v1.63 SHUT2:
+  the owned main-thread queue (QueueOwned / ForceQueueOwned / StopOwnedQueue).
   Prints PASS/FAIL lines and 'RESULT pass=N fail=M'; exit code = fail count. }
 
 {$APPTYPE CONSOLE}
@@ -16,6 +17,8 @@ const
   SHORT_JOIN_MS = 50;
   LONG_JOIN_MS  = 5000;
   GATE_WAIT_MS  = 10000;
+  QUEUE_SLOTS   = 5;
+  SLOT_WORKER   = 3;
 
 type
   TGateThread = class(TThread)
@@ -27,8 +30,15 @@ type
       constructor Create(AGate: THandle);
   end;
 
+  /// <summary>Queues one owned closure from a worker thread.</summary>
+  TQueueThread = class(TThread)
+    protected
+      procedure Execute; override;
+  end;
+
 var
   Passed: Integer = 0;
+  Ran   : array[0..QUEUE_SLOTS] of Boolean;
   Failed: Integer = 0;
 
 constructor TGateThread.Create(AGate: THandle);
@@ -40,6 +50,11 @@ end;
 procedure TGateThread.Execute; // dl:ok exception-escapes-thread@70f9 -- test fixture thread: its body is one WaitForSingleObject, nothing to raise
 begin
   WaitForSingleObject(FGate, GATE_WAIT_MS);
+end;
+
+procedure TQueueThread.Execute; // dl:ok exception-escapes-thread@1a2b -- test fixture thread: one ForceQueueOwned call, nothing to raise
+begin
+  ForceQueueOwned(procedure begin Ran[SLOT_WORKER]:= True; end);
 end;
 
 procedure Check(const AName: string; AOk: Boolean; const ADetail: string = '');
@@ -61,13 +76,14 @@ var
   T     : TGateThread;
   Lines : TStringList;
   Joined: Boolean;
+  QT    : TQueueThread;
 begin
   Lines:= TStringList.Create;
   try
     GThreadJoinTrace:= procedure(const AMsg: string) begin Lines.Add(AMsg); end;
 
     Check('nil thread joins', JoinOrPin(nil, SHORT_JOIN_MS, 'nil'));
-    Check('fresh summary', ThreadJoinSummary = 'abandoned threads=0, module pinned=N', ThreadJoinSummary);
+    Check('fresh summary', ThreadJoinSummary = 'abandoned threads=0, module pinned=N, queued pending=0', ThreadJoinSummary);
 
     { a thread that finishes inside the budget: joined, nothing counted }
     Gate:= CreateEvent(nil, True, True, nil);
@@ -85,7 +101,7 @@ begin
     Check('blocked thread is abandoned', not JoinOrPin(T, SHORT_JOIN_MS, 'stuck'));
     Check('abandon is counted', AbandonedThreadCount = 1, IntToStr(AbandonedThreadCount));
     Check('module is pinned', ModulePinned);
-    Check('summary after abandon', ThreadJoinSummary = 'abandoned threads=1, module pinned=Y', ThreadJoinSummary);
+    Check('summary after abandon', ThreadJoinSummary = 'abandoned threads=1, module pinned=Y, queued pending=0', ThreadJoinSummary);
     Check('abandon is traced once', (Lines.Count = 1) and Lines[0].StartsWith('stuck: thread TGateThread did not exit within 50 ms'),
       Lines.Text);
     Check('trace names the pin', (Lines.Count = 1) and Lines[0].Contains('module pinned=True'), Lines.Text);
@@ -94,8 +110,34 @@ begin
     SetEvent(Gate); { let the abandoned worker end before the process does } // dl:ok ignored-must-use-result@ef53 -- test harness: a failed console write / close at exit changes no assertion
     Sleep(SHORT_JOIN_MS);
     CloseHandle(Gate);
-  finally
-    GThreadJoinTrace:= nil;
+
+    { v1.63 SHUT2 (H2): closures queued by the package are withdrawn at the stop,
+      a closure queued by anyone else is not, and nothing is queued after it. }
+    QueueOwned(procedure begin Ran[0]:= True; end);
+    Check('QueueOwned on the main thread runs at once', Ran[0]);
+    Check('nothing pending after a direct run', OwnedQueuePending = 0, IntToStr(OwnedQueuePending));
+    ForceQueueOwned(procedure begin Ran[1]:= True; end);
+    Check('ForceQueueOwned waits for the message loop', not Ran[1]);
+    Check('one closure pending', OwnedQueuePending = 1, IntToStr(OwnedQueuePending));
+    CheckSynchronize(0);
+    Check('CheckSynchronize runs the owned closure', Ran[1]);
+    Check('pending back to zero after the run', OwnedQueuePending = 0, IntToStr(OwnedQueuePending));
+    ForceQueueOwned(procedure begin Ran[2]:= True; end);
+    TThread.ForceQueue(nil, procedure begin Ran[4]:= True; end); // dl:ok queue-nil-in-package@5c1d -- test exe, not a package: the FOREIGN closure the stop must leave alone
+    QT:= TQueueThread.Create(False);
+    { not QT.WaitFor: on the main thread it pumps CheckSynchronize itself }
+    WaitForSingleObject(QT.Handle, INFINITE);
+    QT.Free;
+    Check('worker closure pending too', OwnedQueuePending = 2, IntToStr(OwnedQueuePending));
+    Check('StopOwnedQueue withdraws both', StopOwnedQueue = 2);
+    CheckSynchronize(0);
+    Check('withdrawn closures never run', not Ran[2] and not Ran[SLOT_WORKER]);
+    Check('a foreign queued closure still runs', Ran[4]);
+    ForceQueueOwned(procedure begin Ran[5]:= True; end);
+    CheckSynchronize(0);
+    Check('ForceQueueOwned after the stop is dropped', not Ran[5]);
+    Check('summary counts withdrawn + dropped', ThreadJoinSummary.EndsWith('queued pending=3'), ThreadJoinSummary);
+  finally    GThreadJoinTrace:= nil;
     Lines.Free;
   end;
   Writeln(Format('RESULT pass=%d fail=%d', [Passed, Failed]));

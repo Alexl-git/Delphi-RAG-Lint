@@ -14,7 +14,14 @@
      unmapped image and rtl370's ThreadProc faults: the owner's "AV in module rtl370.bpl". With it
      the host prints SURVIVED and the probe image is still mapped.
 
+  D. (v1.63 SHUT2, H2) TeardownHost queue: the probe queues a closure through ForceQueueOwned;
+     its finalization's StopOwnedQueue withdraws it, so the host's CheckSynchronize after the unload
+     never calls into the unmapped image.
+  E. (v1.63 SHUT2, H3) TeardownHost replace: the loaded BPL cannot be overwritten in place; a rename
+     + new file leaves the mapped image running -- 'BPL replaced on disk' cannot cause the AV.
+
   RED BASELINE (2026-12-01, PinModuleOf stubbed to return False): see REPORT-FINAL.md.
+  RED BASELINE D (2026-12-01, owned-queue API stubbed to TThread.ForceQueue(nil)): SHUT2 REPORT-FINAL.md.
   Spawns only its own processes, touches no database -- not dl:serial.
 
   Usage: pwsh -File tests\plugin\run_v162_shutdown_av.ps1 [-WorkDir <dir>]
@@ -46,18 +53,32 @@ $out = & { $ErrorActionPreference = 'Continue'; & (Join-Path $WorkDir 'ThreadJoi
 $out.Trim().Split("`n") | ForEach-Object { Write-Host "  $($_.TrimEnd())" }
 Check 'A: ThreadJoinTests all pass' (($LASTEXITCODE -eq 0) -and ($out -match 'RESULT pass=\d+ fail=0')) "exit=$LASTEXITCODE"
 
-# B. unload with a live worker (rtl370.bpl comes from the Studio bin folder, as in the IDE)
+# B / D / E: TeardownHost scenarios (rtl370.bpl comes from the Studio bin folder, as in the IDE)
 $env:PATH = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin;' + $env:PATH
-$hp = Start-Process (Join-Path $WorkDir 'TeardownHost.exe') -WorkingDirectory $WorkDir -NoNewWindow -PassThru `
-        -RedirectStandardOutput (Join-Path $WorkDir 'host.log') -RedirectStandardError (Join-Path $WorkDir 'host.err')
-$null = $hp.Handle
-if (-not $hp.WaitForExit(30000)) { $hp.Kill(); Check 'B: host finished within 30 s' $false; }
-$h = Get-Content (Join-Path $WorkDir 'host.log') -Raw
-$h.Trim().Split("`n") | ForEach-Object { Write-Host "  $($_.TrimEnd())" }
-Check 'B: package loaded and unloaded' (($h -match 'LOADED') -and ($h -match 'UNLOADED'))
-Check 'B: no access violation after the unload' ($h -notmatch 'AV at ') (($h -split "`n" | Where-Object { $_ -match 'AV at ' }) -join ' ')
-Check 'B: host survived (exit 0)' (($hp.ExitCode -eq 0) -and ($h -match 'SURVIVED')) "exit=$($hp.ExitCode)"
+function Invoke-Host([string]$Tag, [string]$Mode) {
+  $hl = Join-Path $WorkDir "host-$Mode.log"
+  $hp = Start-Process (Join-Path $WorkDir 'TeardownHost.exe') -ArgumentList $Mode -WorkingDirectory $WorkDir -NoNewWindow -PassThru `
+          -RedirectStandardOutput $hl -RedirectStandardError "$hl.err"
+  $null = $hp.Handle
+  if (-not $hp.WaitForExit(30000)) { $hp.Kill(); Check "${Tag}: host finished within 30 s" $false }
+  $h = Get-Content $hl -Raw
+  $h.Trim().Split("`n") | ForEach-Object { Write-Host "  $($_.TrimEnd())" }
+  Check "${Tag}: package loaded and unloaded" (($h -match 'LOADED') -and ($h -match 'UNLOADED'))
+  Check "${Tag}: no access violation after the unload" ($h -notmatch 'AV at ') (($h -split "`n" | Where-Object { $_ -match 'AV at ' }) -join ' ')
+  Check "${Tag}: host survived (exit 0)" (($hp.ExitCode -eq 0) -and ($h -match 'SURVIVED')) "exit=$($hp.ExitCode)"
+  return $h
+}
+# B. unload with a live worker
+$h = Invoke-Host 'B' 'thread'
 Check 'B: probe image stays mapped (pinned)' ($h -match 'STILL MAPPED=Y')
+# D. (v1.63 SHUT2, H2) a closure the package queued is withdrawn before the unload
+$h = Invoke-Host 'D' 'queue'
+Check 'D: nothing pinned, the image really unmapped' ($h -match 'STILL MAPPED=N')
+# E. (v1.63 SHUT2, H3 ruled out) BPL replaced on disk while loaded: in-place overwrite refused,
+#    rename + new file allowed, the loaded image keeps running (worker wakes after the unload)
+$h = Invoke-Host 'E' 'replace'
+Check 'E: in-place overwrite of a loaded BPL is refused' ($h -match 'OVERWRITE REFUSED=Y')
+Check 'E: rename + replace succeed' (($h -match 'RENAMED=Y') -and ($h -match 'REPLACED=Y'))
 
 # C. ghost-text Stop with an inheriting child alive (the 08:17 field case)
 $out = & { $ErrorActionPreference = 'Continue'; & (Join-Path $WorkDir 'GhostTextStopTests.exe') 2>&1 } | Out-String
