@@ -1,0 +1,9 @@
+# v162 FP-ORM3C object-leak: RTL records (67 TRttiContext, 75 TRectF, 77 inferred TPointF)
+# and a thread whose ancestor constructor sets FreeOnTerminate := True (85) must be silent.
+# Positive controls: 93 a thread whose constructor chain keeps FreeOnTerminate False, 101 a plain class.
+!object-leak 67
+!object-leak 75
+!object-leak 77
+!object-leak 85
+object-leak 93
+object-leak 101

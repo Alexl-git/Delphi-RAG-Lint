@@ -23,6 +23,12 @@ type
     function Guess: Boolean;
   end;
 
+  { A stream reader: each overload fills its var parameter and answers success. }
+  TRdr = class
+  public
+    function Read(var AValue: Integer): Boolean;
+  end;
+
 function Pop(var AList: Integer): Boolean;
 function NextId: Boolean;
 function Mask: Integer;
@@ -57,6 +63,12 @@ end;
 function TBox.Guess: Boolean;
 begin
   Result:= Trim('x') <> '';
+end;
+
+function TRdr.Read(var AValue: Integer): Boolean;
+begin
+  AValue:= 7;
+  Result:= AValue > 0;
 end;
 
 { Writes through its var parameter -- summary 'p0'. }
@@ -147,11 +159,13 @@ var
   N : Integer;
   B : TBox;
   B2: TBox;
+  R : TRdr;
   Ok: Boolean;
 begin
   N := 3;
   Ok:= N > 0;
   B := TBox.Create;
+  R := TRdr.Create;
   if (N > 0) and (Take(N) > 0) then N:= 1;     { SC-TRIGGER-1: p0, integer callee }
   if Ok or B.Bump then N:= 2;                  { SC-TRIGGER-2: s after or }
   Ok:= Ok and NextId();                        { SC-TRIGGER-3: g, assignment }
@@ -173,13 +187,16 @@ begin
   if Ok and StoredCount then N:= 15;           { SC-CONTROL-12: read-only SQL }
   if Assigned(B) and B.Bump then N:= 16;       { SC-CONTROL-13: nil guard of the receiver }
   if (B <> nil) and B.Bump then N:= 17;        { SC-CONTROL-14: nil guard of the receiver }
-  Ok:= Ok and Pop(N);                          { SC-TRIGGER-7: accumulator, the fetch shape still loses the call }
+  Ok:= Ok and Pop(N);                          { SC-CONTROL-16: and-accumulator over a fetch: stop at the first failure (v162 FP-ORM3C) }
+  Ok:= Ok and R.Read(N);                       { SC-CONTROL-17: the ORM3 stream reader, `Result:= Result and S.Read(F)` }
+  Ok:= Ok or Pop(N);                           { SC-TRIGGER-7: or-accumulator, the fetch shape still loses the call }
   Ok:= Ok or TryNext;                          { SC-TRIGGER-8: accumulator, the TryX idiom still loses the call }
   Ok:= (Ok or NextId) or Cached;               { SC-TRIGGER-9: accumulator over a chain, memo or not }
   if Assigned(B2) and B.Bump then N:= 18;      { SC-TRIGGER-10: the guard tests another object }
   if (N > 0) and (Grow(N) > 0) then N:= 19;    { SC-TRIGGER-11: tests what it assigns, yet no memo }
   if (N > 0) and (GrowIf(N) > 0) then N:= 20;  { SC-TRIGGER-12: guarded writes, but it takes a parameter }
   if Ok and (Advance(N) > 3) then N:= 21;           { SC-CONTROL-15: moves only its by-value scalar parameter }
+  R.Free;
   B.Free;
 end;
 

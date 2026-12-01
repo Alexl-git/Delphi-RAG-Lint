@@ -65,7 +65,14 @@ const
 /// SQL read; and a <c>Rcv.F</c> whose left operands include
 /// <c>Assigned(Rcv)</c> or <c>Rcv &lt;&gt; nil</c>. NONE of these exempts an
 /// ACCUMULATOR, <c>X:= X or F(..)</c>: there the call is lost once X is decided,
-/// which is the bug this rule exists for. Never raises.
+/// which is the bug this rule exists for -- with ONE exception (v162 FP-ORM3C,
+/// 2,001 of 2,007 findings on ORM3 CLIENT): an all-<c>and</c> accumulator over a
+/// FETCH (a Boolean callee named <c>Try&lt;Word&gt;</c> or whose only proven
+/// effect is writing its own parameters), <c>Result:= Result and S.Read(F)</c>.
+/// That is the stop-at-the-first-failure idiom: once X is False the fetch
+/// would only fill parameters whose contract is void on failure. An
+/// <c>or</c>-accumulator over a fetch, and an <c>and</c>-accumulator over any
+/// other effect, still fire. Never raises.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas)</para>
 /// <para>Calls: Default, DRagLint.Analysis.Purity.TEffectSummary.Decode, DRagLint.Core.Interfaces.ISymbolStore.FindResolvedCallers, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsWithFacts, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetAllSymbolFacts, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.Lint.EffectRules.AcceptCallSite (+13 more)</para>
@@ -383,6 +390,7 @@ type
     function BoolProven(const B: TTSNode): Boolean;
     function Guarded: Boolean;
     function IsAccumulator: Boolean;
+    function AccumulatesWithAndOnly: Boolean;
     function NilGuardsReceiver: Boolean;
   end;
 
@@ -471,6 +479,21 @@ begin
     SameText(Trim(NodeText(P.ChildByField('lhs'), Src)), Trim(NodeText(Left, Src)));
 end;
 
+{ v162 FP-ORM3C: True when every and/or from Binary up to the assigned tree is
+  an `and` -- `X:= X and F(..)`, `X:= (X and A) and F(..)`. Only meaningful after
+  IsAccumulator answered True. }
+function TShortCircuitJudge.AccumulatesWithAndOnly: Boolean;
+begin
+  if OperatorOf(Binary) <> 'kAnd' then Exit(False);
+  var P: TTSNode:= Binary.Parent;
+  while (not P.IsNull) and ((P.NodeType = 'exprParens') or (P.NodeType = 'exprBinary')) do
+  begin
+    if (P.NodeType = 'exprBinary') and (OperatorOf(P) <> 'kAnd') then Exit(False);
+    P:= P.Parent;
+  end;
+  Result:= True;
+end;
+
 { True for `Assigned(R) and .. R.F`, `(R <> nil) and .. R.F`: one of the `and`
   operands left of the call tests the very receiver it is called on. }
 function TShortCircuitJudge.NilGuardsReceiver: Boolean;
@@ -518,12 +541,20 @@ function IsMemoRoutine(const ARoot: TTSNode; const ASrc: TBytes; const ARoutine:
 { The callee-level half of the deliberate-short-circuit exemption; see the
   remarks on CollectSideEffectInShortCircuit. The parse happens last and only
   for a callee that could be a memo. }
+{ The fetch shape: a Boolean callee named Try<Word>, or one whose only proven
+  effect is writing its own parameters. Success is the answer; the parameters
+  carry the fetched value. }
+function CalleeIsFetch(const ASym: TSymbol; const ASum: TEffectSummary; ABoolRet: Boolean): Boolean;
+begin
+  Result:= ABoolRet and (IsTryName(ASym.Name) or (ASum.Flags * [efGlobal, efHeap, efSelfFields] = []));
+end;
+
 function CalleeIsDeliberate(const AStore: ISymbolStore; const ASym: TSymbol; const ASum: TEffectSummary;
   const AWitness: string; ABoolRet: Boolean): Boolean;
 const
   CSqlReadWitness = 'reads SQL ';
 begin
-  if ABoolRet and (IsTryName(ASym.Name) or (ASum.Flags * [efGlobal, efHeap, efSelfFields] = [])) then Exit(True);
+  if CalleeIsFetch(ASym, ASum, ABoolRet) then Exit(True);
   var StateOnly: Boolean:= (Length(ASum.Params) = 0) and (efHeap not in ASum.Flags);
   if StateOnly and (efSelfFields not in ASum.Flags) and StartsStr(CSqlReadWitness, AWitness) then Exit(True);
   if (not StateOnly) or (ASym.ImplStartLine <= 0) or ASym.Signature.Contains('(') then Exit(False);
@@ -599,6 +630,7 @@ begin
         and ((efHeap not in Sum.Flags) or (efUnknown in Sum.Flags)) then Continue;
       var BoolRet: Boolean:= IsBooleanReturn(Sym.Signature);
       var Deliberate: Boolean:= CalleeIsDeliberate(AStore, Sym, Sum, SF.EffectWitness, BoolRet);
+      var Fetch: Boolean:= CalleeIsFetch(Sym, Sum, BoolRet);
       for var C in AStore.FindResolvedCallers(Sym.Id) do
       begin
         var FileId: Int64;
@@ -623,7 +655,9 @@ begin
             AllGuarded:= False;
             Break;
           end;
-          if J.IsAccumulator or ((not Deliberate) and (not J.NilGuardsReceiver)) then
+          { v162 FP-ORM3C: `X:= X and Fetch(..)` stops at the first failure on purpose. }
+          var LostCall: Boolean:= J.IsAccumulator and not (Fetch and J.AccumulatesWithAndOnly);
+          if LostCall or ((not Deliberate) and (not J.NilGuardsReceiver)) then
             AnyAccidental:= True;
         end;
         if (not AllGuarded) or (not AnyAccidental) then Continue;

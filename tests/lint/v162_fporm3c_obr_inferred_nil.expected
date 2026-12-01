@@ -1,0 +1,6 @@
+# v162 FP-ORM3C: inferred-type interface release (ORM3 uAutoTest.pas:1729).
+# 36 = `Thing:= nil` on `var Thing:= MakeThing` (IThing) -- must be silent.
+# 49 (declared TObject) and 56 (inferred, non-nil value) are the positive controls.
+!overwrite-before-read 36
+overwrite-before-read 49
+overwrite-before-read 56
