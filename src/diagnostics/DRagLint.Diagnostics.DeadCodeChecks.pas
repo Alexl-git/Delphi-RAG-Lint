@@ -243,6 +243,62 @@ begin
   if TryStrToFloat(ALit, Dbl, TFormatSettings.Invariant) then
     Result:= (Abs(Dbl) < CNearZero) or (Abs(Dbl - 1) < CNearZero);
 end;
+{ v162 FP-WITH2.2 (noise audit, magic-literal): True when ALit is a hex literal of six or more digits
+  ($00FFFF80, $00D0D0C0) -- a colour or bit mask whose spelling is its meaning. Measured on the
+  Micronite2027 25-site sample: 2 of 25. A short hex ($FF, $41) is NOT exempt (v161 FP-SCOPE keeps it).
+  Examples: IsColourOrMaskHex('$00FFFF80')=True; IsColourOrMaskHex('$FF')=False. }
+function IsColourOrMaskHex(const ALit: string): Boolean;
+const
+  CWideHexLen = 7;  { '$' + six digits }
+begin
+  Result:= (Length(ALit) >= CWideHexLen) and (ALit[1] = '$');
+end;
+
+{ v162 FP-WITH2.2 (noise audit, magic-literal): True when ALit is a float spelled with ten or more
+  significant digits (15.9056225126211695515) -- an approximation coefficient copied from a
+  numerical reference, which a named constant would only rename. Measured on the Micronite2027
+  25-site sample: 4 of 25 findings. A hex literal is not asked here (it is exempt like the
+  integer rule's own $-hex exemption).
+  Examples: IsLongPrecisionFloat('15.9056225126211695515')=True; IsLongPrecisionFloat('0.375')=False;
+  IsLongPrecisionFloat('1234567890')=False (no fractional part). }
+function IsLongPrecisionFloat(const ALit: string): Boolean;
+const
+  CCoefficientDigits = 10;
+var
+  I, Digits: Integer;
+begin
+  Result:= False;
+  if (ALit = '') or (ALit[1] = '$') or (not ALit.Contains('.')) then Exit;
+  Digits:= 0;
+  for I:= 1 to Length(ALit) do
+  begin
+    if CharInSet(ALit[I], ['e', 'E']) then Break;
+    if CharInSet(ALit[I], ['1'..'9']) or ((ALit[I] = '0') and (Digits > 0)) then Inc(Digits);
+  end;
+  Result:= Digits >= CCoefficientDigits;
+end;
+
+{ v162 FP-WITH2.2 (noise audit, magic-literal): True when ATarget (the left-hand side text of an
+  assignment) names a layout property -- Left, Top, Width, Height, Client* / Min* / Max* sizes --
+  bare or dotted (`Lbl.Top`). A pixel offset assigned to a layout property is positioned by the
+  property's own name; measured on YADF.OptionsFrame (the only unit with findings): 9 of 24. }
+function IsLayoutTarget(const ATarget: string): Boolean;
+const
+  CLayout: array[0..9] of string = ('Left', 'Top', 'Width', 'Height', 'ClientWidth', 'ClientHeight',
+    'MinWidth', 'MinHeight', 'MaxWidth', 'MaxHeight');
+var
+  Last: string;
+  I: Integer;
+begin
+  Result:= False;
+  Last:= ATarget;
+  I:= LastDelimiter('.', Last);
+  if I > 0 then Last:= Copy(Last, I + 1, MaxInt);
+  Last:= Trim(Last);
+  for I:= Low(CLayout) to High(CLayout) do
+    if SameText(Last, CLayout[I]) then Exit(True);
+end;
+
 { True when ABareName (already lower-cased, unqualified) is the name of a
   published TForm/TFrame event handler.
 
@@ -1925,7 +1981,7 @@ var
 
   { PASS 2: Walk looking for defProc (unused-parameter) and ifElse
     (identical-then-else). }
-  procedure Visit(const N: TTSNode);  // dl:ok method-too-long@a117, deep-nesting@ffbc, cyclomatic-complexity@70dc, cognitive-complexity@34ac -- REVIEWED 2026-11-21 SLZ-S04: measured 327 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  procedure Visit(const N: TTSNode);  // dl:ok method-too-long@0a16, deep-nesting@ffbc, cyclomatic-complexity@915e, cognitive-complexity@5dce -- REVIEWED 2026-12-01 v162 FP-WITH2.2 (re-reviewed after the layout / string-argument exemptions were added; SLZ-S04 2026-11-21 original): measured 598 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
   var
     I       : Integer;
     ThenNode: TTSNode;
@@ -2091,9 +2147,11 @@ var
           else
           begin
             var NumArgs: Integer:= 0;
+            var HasStrArg: Boolean:= False;
             for var Ai: Integer:= 0 to Integer(ArgList.NamedChildCount) - 1 do
             begin
               var ArgN: TTSNode:= ArgList.NamedChild(Ai);
+              if ArgN.NodeType = 'literalString' then HasStrArg:= True;
               if (ArgN.NodeType = 'literalNumber') or
                  ((ArgN.NodeType = 'exprUnary') and (ArgN.NamedChildCount > 0)
                   and (ArgN.NamedChild(ArgN.NamedChildCount - 1).NodeType = 'literalNumber')) then
@@ -2101,6 +2159,11 @@ var
             end;
             const CDataRowArgs = 6;  { fewer numeric arguments is an ordinary call, not a table row }
             if NumArgs >= CDataRowArgs then IsExempt:= True;
+            { v162 FP-WITH2.2: a call that also passes a string literal -- AddBtn(66, 'Set R', ...),
+              ReadInteger('CMM', 'Column', 37), SetI('EDTLU5', 15) -- names its numbers by the
+              string beside them (an INI default, a table row). Same assumption as large-magic-number's
+              row-helper exemption; Pad(Buf, 91) with no string argument stays reported. }
+            if HasStrArg then IsExempt:= True;
           end;
         end;
         if not IsExempt then
@@ -2123,6 +2186,13 @@ var
               IsExempt := True;
               Break;
             end;
+            { v162 FP-WITH2.2: a pixel offset inside the rhs of `Lbl.Top := YIn + 13` / `Width := 900`;
+              the nearest enclosing assignment decides. }
+            if AncT = 'assignment' then
+            begin
+              if IsLayoutTarget(Trim(NodeStr(Anc.ChildByField('lhs')))) then IsExempt := True;
+              Break;
+            end;
             Anc := Anc.Parent;
             Inc(Hop);
           end;
@@ -2130,6 +2200,9 @@ var
         { v161 FP-SCOPE: 0 / 1 in a hex, float or zero-padded spelling is as innocent as the plain
           0 / 1; a field default inside Initialize is a schema table row (see IsInitializeFieldDefault). }
         if (not IsExempt) and IsZeroOrOneForm(LitTxt) then IsExempt:= True;
+        { v162 FP-WITH2.2 (noise audit): a wide hex literal ($00FFFF80) is a colour / mask; a long-precision
+          float is a coefficient from a numerical reference. A short hex ($FF) stays reported (v161 FP-SCOPE). }
+        if (not IsExempt) and (IsColourOrMaskHex(LitTxt) or IsLongPrecisionFloat(LitTxt)) then IsExempt:= True;
         if (not IsExempt) and (LitPT = 'assignment') and (LitPrnt.ChildByField('rhs') = N)
            and IsInitializeFieldDefault(LitPrnt) then
           IsExempt:= True;
