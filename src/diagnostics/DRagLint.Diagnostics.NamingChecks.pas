@@ -822,7 +822,10 @@ var
   end;
 
   { True when the unit's own DFM binds AName as an event handler (an index
-    dfm-prop literal `OnXxx = AName` of the sibling .dfm). False without an index. }
+    dfm-prop literal `OnXxx = AName` of the sibling .dfm). False without an index.
+    REVFIX-162A S5: the sibling .dfm is found by ONE indexed path lookup
+    (FindFileIdByPath, case-insensitive), not by walking every file of the
+    index -- that was O(units x files) store reads in lint-all. }
   function IsDfmBoundHandler(const AName: string): Boolean;
   begin
     if not DfmLoaded then
@@ -830,10 +833,8 @@ var
       DfmLoaded:= True;
       if AStore <> nil then
       begin
-        var Want: string:= ChangeFileExt(ExpandFileName(AFile), '.dfm');
-        for var Fid: Int64 in AStore.GetAllFileIds do
-        begin
-          if not SameText(ExpandFileName(AStore.GetFilePath(Fid)), Want) then Continue;
+        var Fid: Int64:= AStore.FindFileIdByPath(ChangeFileExt(ExpandFileName(AFile), '.dfm'));
+        if Fid > 0 then
           for var Lit: TStringLiteral in AStore.GetLiteralsByKind(Fid, 'dfm-prop') do
           begin
             var Prop: string:= Lit.OwnerName;
@@ -842,7 +843,6 @@ var
             if StartsStr('On', Prop) and (Trim(Lit.Text) <> '') and (not SameText(Trim(Lit.Text), 'nil')) then
               DfmHandlers:= DfmHandlers + [Trim(Lit.Text)];
           end;
-        end;
       end;
     end;
     Result:= MatchText(AName, DfmHandlers);
