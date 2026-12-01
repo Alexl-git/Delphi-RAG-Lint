@@ -86,7 +86,12 @@ function CollectFinalizationAfterDependency(const AStore: ISymbolStore): TArray<
 /// Not thread-safe. Evidence is positive only: the section's refs and the reached routines'
 /// refs against the curated names below, plus symbol_facts.touches (registry, network, transactions)
 /// and sql_reads / sql_writes of a reached routine. With a library index the walk also enters library routines
-/// (certain library call edges, at most LIBRARY_WALK_DEPTH levels). A path behind an `if` counts, because the index has
+/// (certain library call edges, at most LIBRARY_WALK_DEPTH levels). A library PROPERTY the section or a reached
+/// routine accesses enters the walk at its accessor routine: the `write` accessor its declaring text names when the
+/// access is assigned (`Obj.Prop := V`), the `read` accessor otherwise; a field accessor runs nothing and stays silent.
+/// A bare `Reset` / `Rewrite` / `AssignFile` / `FindFirst` the index bound to a routine outside the System units is
+/// that routine, not file I/O.
+/// A path behind an `if` counts, because the index has
 /// no branch conditions. TPath alone is not a file access. Certain call edges only.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas), DRagLint.Refactor.LazyInit.RunLazyInit (DRagLint.Refactor.LazyInit.pas)</para>
@@ -284,6 +289,7 @@ uses
   , System.RegularExpressions
   , System.Generics.Collections
   , System.Generics.Defaults
+  , DRagLint.Core.DeclText
   ;
 
 const
@@ -328,6 +334,10 @@ const
   HEAVY_MEMBER_DB: array[0..3] of string = ('ExecSQL', 'StartTransaction', 'Commit', 'Rollback');
   LIBRARY_WALK_DEPTH = 4;
   LIBRARY_WALK_NODES = 200;
+  ACCESSOR_READ = 'read';
+  ACCESSOR_WRITE = 'write';
+  ACCESSOR_PATTERN = '\b%s\s+([A-Za-z_][A-Za-z0-9_]*)';
+  SYSTEM_UNIT_PREFIX = 'System.';
   HEAVY_BARE_DIALOG: array[0..3] of string = ('ShowMessage', 'MessageDlg', 'MessageBox', 'InputBox');
 
 type
@@ -1350,6 +1360,34 @@ begin
   end;
 end;
 
+{ v162 INITLIB: the accessor a property's declaring text names -- the identifier after `write` (AWrite) or
+  `read`. '' when the clause is absent (`property X;` redeclares) or the text is ''. }
+function PropertyAccessorName(const ADecl: string; AWrite: Boolean): string;
+begin
+  var M: TMatch:= TRegEx.Match(ADecl, Format(ACCESSOR_PATTERN, [if AWrite then ACCESSOR_WRITE else ACCESSOR_READ]),
+    [roIgnoreCase]);
+  Result:= if M.Success then M.Groups[1].Value else '';
+end;
+
+{ v162 INITLIB: the member ref is assigned to -- on ALine (its source line) the text after its name reads `:=`.
+  Lexical and one line: `Obj.Prop` continued with `:=` on the next line reads as a read. }
+function IsAssignedMember(const ALine: string; const AReference: TReference): Boolean;
+begin
+  var I: Integer:= AReference.StartCol;
+  while (I <= Length(ALine)) and CharInSet(ALine[I], ['A'..'Z', 'a'..'z', '0'..'9', '_']) do Inc(I);
+  while (I <= Length(ALine)) and CharInSet(ALine[I], [' ', #9]) do Inc(I);
+  Result:= Copy(ALine, I, Length(ASSIGN_TOKEN)) = ASSIGN_TOKEN;
+end;
+
+{ v162 INITLIB: a bare `Reset` / `Rewrite` / `AssignFile` / `FindFirst` that the index bound to a routine outside the
+  System units is THAT routine (TdxVisualRefinements.Reset, reached from dxSettings' LoadAppearance), not file I/O.
+  AStore is the store that holds AReference. An unbound bare name keeps its file meaning. }
+function ShadowsBareFileRoutine(const AStore: ISymbolStore; const AReference: TReference): Boolean;
+begin
+  Result:= (AReference.SymbolId > 0) and (AReference.ReceiverText = '') and MatchText(AReference.NameText, HEAVY_BARE_FILE)
+    and not StartsText(SYSTEM_UNIT_PREFIX, AStore.GetSymbolById(AReference.SymbolId).QualifiedName);
+end;
+
 { The heavy categories a LIBRARY routine reaches (its own refs, its facts, its certain call edges, depth-bounded):
   category -> the qualified name of the library routine that shows it. Memoised per library symbol. }
 procedure LibraryHeavy(const ALib: ISymbolStore; ARootId: Int64; AWitness: TDictionary<string, string>;
@@ -1403,7 +1441,7 @@ begin
       var SymRefs: TArray<TReference>:= RefsOfLib(Sym);
       for var R in SymRefs do
       begin
-        var Category: string:= HeavyCategoryOfRef(R, HasMemberTwin(SymRefs, R));
+        var Category: string:= if ShadowsBareFileRoutine(ALib, R) then '' else HeavyCategoryOfRef(R, HasMemberTwin(SymRefs, R));
         if Category <> '' then Note(Category, Sym.QualifiedName);
       end;
       var Facts: TSymbolFacts:= ALib.GetSymbolFacts(Cur.Key);
@@ -1459,6 +1497,9 @@ var
 
 var
   Bound     : TDictionary<Int64, string>;
+  LibSyms   : TDictionary<Int64, TSymbol>;
+  Accessors : TDictionary<Int64, Int64>;
+  DeclText  : TDeclTextReader;
 
   { The one library routine an unresolved call names: same name, in a unit the calling file uses, and (with a
     receiver) the same type or unit. 0 when none or when the name is ambiguous. }
@@ -1504,10 +1545,45 @@ var
     LibTarget.Add(Key, Result);
   end;
 
+  { v162 INITLIB: a library PROPERTY runs its accessor. The index binds `Obj.Prop` to the property symbol and
+    keeps no call edge to its setter or getter, so the walk stopped there (Micronite2027.dxSettings.LoadAppearance
+    assigns eleven of them). ATarget mapped to the routine its declaring text names in the same class: `write`
+    when the ref is assigned, `read` otherwise. ATarget itself when it is not a property; 0 when the accessor is a
+    field, is not declared by that class (one routine of exactly that name), or the text cannot be read. }
+  function AccessorOf(ATarget: Int64; const AReference: TReference): Int64;
+  begin
+    var Sym: TSymbol;
+    if not LibSyms.TryGetValue(ATarget, Sym) then
+    begin
+      Sym:= ALibraryStore.GetSymbolById(ATarget);
+      LibSyms.Add(ATarget, Sym);
+    end;
+    if Sym.Kind <> skProperty then Exit(ATarget);
+    var IsWrite: Boolean:= IsAssignedMember(Graph.LineText(AReference.FileId, AReference.StartLine, 1), AReference);
+    var Key: Int64:= ATarget * 2 + Ord(IsWrite);
+    if Accessors.TryGetValue(Key, Result) then Exit;
+    Result:= 0;
+    var Name: string:= PropertyAccessorName(DeclText.TextOf(Sym), IsWrite);
+    if Name <> '' then
+    begin
+      var Wanted: string:= Copy(Sym.QualifiedName, 1, LastDelimiter('.', Sym.QualifiedName)) + Name;
+      var Hits: Integer:= 0;
+      for var S in LibSymbolsNamed(Name) do
+        if SameText(S.QualifiedName, Wanted) and (S.Kind <> skField) then
+        begin
+          Inc(Hits);
+          Result:= S.Id;
+        end;
+      if Hits <> 1 then Result:= 0;
+    end;
+    Accessors.Add(Key, Result);
+  end;
+
   procedure NoteLibrary(const ACaller: TSymbol; const AReference: TReference; const ABound: string;
     const AAt: TReference);
   begin
     var Target: Int64:= LibraryTarget(ACaller, AReference, ABound);
+    if Target <> 0 then Target:= AccessorOf(Target, AReference);
     if Target = 0 then Exit;
     var Found: TDictionary<string, string>;
     if not LibMemo.TryGetValue(Target, Found) then
@@ -1557,6 +1633,9 @@ begin
   LibUnit:= TDictionary<Int64, string>.Create;
   NameAsks:= 0;
   Bound:= TDictionary<Int64, string>.Create;
+  LibSyms:= TDictionary<Int64, TSymbol>.Create;
+  Accessors:= TDictionary<Int64, Int64>.Create;
+  DeclText:= TDeclTextReader.Create(ALibraryStore);
   try
     for var Pair in Graph.Units do
     begin
@@ -1570,13 +1649,15 @@ begin
         var ItemRefs: TArray<TReference>:= Graph.RefsOf(Item.Key);
         for var R in ItemRefs do
         begin
-          var Category: string:= HeavyCategoryOfRef(R, HasMemberTwin(ItemRefs, R));
+          var Category: string:= if ShadowsBareFileRoutine(AStore, R) then '' else HeavyCategoryOfRef(R, HasMemberTwin(ItemRefs, R));
           if Category = '' then
           begin
             if (ALibraryStore <> nil) and ((R.Kind = REF_CALL) or (R.Kind = REF_MEMBER)) and not Graph.HasEdge(Item.Key.Id, R.Id) then
             begin
               var Target: string;
               if not Bound.TryGetValue(R.Id, Target) then Target:= '';
+              { v162 INITLIB: a member-access ref (a property, a paren-less call) carries its own binding. }
+              if (Target = '') and (R.Kind = REF_MEMBER) and (R.ExternalKind = '') then Target:= R.ExternalTarget;
               var At: TReference:= if IsSection then R else Item.Value;
               var TargetCategory: string:= HeavyCategoryOfQName(Target);
               if TargetCategory <> '' then NoteVia(TargetCategory, Target, At);
@@ -1625,6 +1706,9 @@ begin
       Writeln(ErrOutput, Format('  %s: %d library name read(s) for %d lookup(s)',
         [HEAVY_INITIALIZATION_RULE, LibByName.Count, NameAsks]));
   finally
+    DeclText.Free;
+    Accessors.Free;
+    LibSyms.Free;
     Bound.Free;
     LibUnit.Free;
     LibByName.Free;
