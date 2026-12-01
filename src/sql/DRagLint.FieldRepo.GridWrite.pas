@@ -1,4 +1,4 @@
-unit DRagLint.FieldRepo.GridWrite;  // dl:ok unit-too-large@6aa2 -- REVIEWED v162 GRIDPROP: the property-row planner shares the planner's DFM state; the helpers move to DRagLint.FieldRepo.GridWriteProps (the lane's commit-1 unit) once LOOKUP-SPEC commit 1 lands
+unit DRagLint.FieldRepo.GridWrite;  // dl:ok unit-too-large@6aa2 -- REVIEWED v162 GRIDPROP.1b: the planner shares one DFM state; the property-row helpers already moved to GridWriteProps, the rest is the planner and its JSON
 
 { drag-lint 1.60 -- lane FR-WRITE: the planner and writer behind `repo write-grid` (PLAN-160 item 6): the columns a
   grid view of a DFM lacks for the data, calculated and lookup fields and the unbound (graphic / text) entries of a
@@ -387,14 +387,10 @@ uses
   System.Math,
   Data.DB,
   FireDAC.Stan.Param,
-  DRagLint.FieldRepo.Handlers;
+  DRagLint.FieldRepo.Handlers,
+  DRagLint.FieldRepo.GridWriteProps;  // dl:ok circular-uses@d26f -- REVIEWED v162 GRIDPROP.1b: Props needs the plan row/hunk types of GridWrite's interface; GridWrite uses it only in the implementation
 
 const
-  CRLF = #13#10;
-  STEP = '  ';
-  ITEM_STEP = '    '; // a collection item below its object: the property line, then the item
-  BYTE_LF = 10;
-  BYTE_CR = 13;
   PLAN_ID_LENGTH = 16;
   EVENT_PREFIX = 'On';
   EVENT_PREFIX_LENGTH = 2;
@@ -415,26 +411,15 @@ const
   UNIT_LAYOUT_GROUP = 'dxLayoutContainer';
   BAND_PREFIX = 'Band';
   PROP_BANDS = 'Bands';
-  PROP_BAND_INDEX = 'Position.BandIndex';
-  PROP_COL_INDEX = 'Position.ColIndex';
   { REVFIX-161: the plan says when the repository places a column of a banded / layout view nowhere. }
   NOTE_NO_GROUP = 'no layout group in the repository (DL_GRID_COLUMNS): written without a LayoutItem, the view does not show it until it is placed';
-  PROP_ROW_INDEX = 'Position.RowIndex';
   PROP_LAYOUT_ITEM = 'LayoutItem';
   PROP_PARENT = 'Parent';
   PROP_INDEX = 'Index';
   PROP_GROUP_CAPTION = 'CaptionOptions.Text';
   PROP_GROUP_WIDTH = 'SizeOptions.Width';
   LAYOUT_ITEM_LINE = '^LayoutItem\s*=\s*(\S+)\s*$';
-  ITEM_OPEN_LINE = '^\s*<?\s*item\s*$';
   LINE_EQ = ' = ';
-  PROP_FIELD_NAME = 'DataBinding.FieldName';
-  PROP_EDITOR_CLASS = 'PropertiesClassName';
-  PROP_CAPTION = 'Caption';
-  PROP_TITLE_CAPTION = 'Title.Caption';
-  PROP_WIDTH = 'Width';
-  PROP_COLUMNS = 'Columns';
-  PROP_FIELD = 'FieldName';
   PROP_DATASET = 'DataSet';
   PROP_SOURCE: array[TFrGridViewClass] of string = ('DataController.DataSource', 'DataSource', 'DataController.DataSource',
     'DataController.DataSource');
@@ -481,7 +466,6 @@ const
   { where SetProp puts a property a column block does not state yet (the order the IDE streams them) }
   CX_PROP_ORDER: array[0..6] of string = (PROP_CAPTION, PROP_FIELD_NAME, PROP_EDITOR_CLASS, PROP_WIDTH, PROP_BAND_INDEX,
     PROP_COL_INDEX, PROP_ROW_INDEX);
-  GRID_ITEM_ORDER: array[0..3] of string = ('Expanded', PROP_FIELD, PROP_TITLE_CAPTION, PROP_WIDTH);
   OP_NAMES: array[TFrChangeOp] of string = ('insert', 'update', 'delete');
   WHY_EDITOR_UNUSED ='editor %s: no item of the form uses it, so the form may not load it (write it in the designer first)';
   WHY_NO_SUCH_BAND = 'the view has no %s: moving a column into a band the form lacks is not offered (add the band in the designer)';
@@ -489,15 +473,6 @@ const
 function TGridWriteRow.IsUnbound: Boolean;
 begin
   Result := UnboundKind <> fukNone;
-end;
-
-function BytesText(const pBytes: TBytes; pFrom, pTo: Integer): string;
-var
-  VI: Integer;
-begin
-  SetLength(Result, pTo - pFrom);
-  for VI := pFrom to pTo - 1 do
-    Result[VI - pFrom + 1] := Char(pBytes[VI]);
 end;
 
 function IndexOfId(const pIds: TArray<Integer>; pId: Integer): Integer;
@@ -562,341 +537,6 @@ begin
             PropRowOf(pPlan, VId).Column, PropRowOf(pPlan, VId).PropertyName, VNeed, pPlan.Changes[VNeed - 1].Prop]);
 end;
 
-{ Where SetProp puts a property a column block does not state yet. }
-function CxPropOrder: TArray<string>;
-begin
-  Result := [PROP_CAPTION, PROP_FIELD_NAME, PROP_EDITOR_CLASS, PROP_WIDTH, PROP_BAND_INDEX, PROP_COL_INDEX, PROP_ROW_INDEX];
-end;
-
-{ The lines of a text, CR removed; none for ''. }
-function TextLines(const pText: string): TArray<string>;
-begin
-  if pText = '' then
-    Exit(nil);
-  Result := pText.Replace(#13, '').Split([#10]);
-end;
-
-{ The lines of an object block, from the start of its first line to its `end`. }
-function BlockLines(const pBytes: TBytes; pStart, pFinish: Integer): TArray<string>;
-var
-  VFrom: Integer;
-begin
-  VFrom := pStart;
-  while (VFrom > 0) and (pBytes[VFrom - 1] not in [BYTE_LF, BYTE_CR]) do
-    Dec(VFrom);
-  Result := TextLines(BytesText(pBytes, VFrom, pFinish));
-end;
-
-{ A DFM value as the user reads it: the string of a string literal, else the text. }
-function ShownValue(const pValue: string): string;
-begin
-  Result := if pValue.StartsWith('''') or pValue.StartsWith('#') then DfmLiteralText(pValue) else Trim(pValue);
-end;
-
-{ Section-3 compare: strings exact, integers numeric, identifiers / booleans / sets case-insensitive. }
-function SameDfmValue(const pA, pB: string): Boolean;
-var
-  VA, VB: Int64;
-begin
-  if pA.Contains(#10) or pB.Contains(#10) then
-    Exit(pA = pB);
-  if pA.StartsWith('''') or pA.StartsWith('#') or pB.StartsWith('''') or pB.StartsWith('#') then
-    Exit(DfmLiteralText(pA) = DfmLiteralText(pB));
-  if TryStrToInt64(Trim(pA), VA) and TryStrToInt64(Trim(pB), VB) then
-    Exit(VA = VB);
-  Result := SameText(pA.Replace(' ', ''), pB.Replace(' ', ''));
-end;
-
-{ The `Properties.X = value` entries of an editor text, each with its continuation lines. }
-function EditorEntries(const pText: string): TArray<string>;
-var
-  VLine: string;
-begin
-  Result := nil;
-  for VLine in TextLines(DfmEditorText(pText)) do
-    if ((VLine <> '') and (VLine[1] > ' ')) or (Length(Result) = 0) then
-      Result := Result + [VLine]
-    else
-      Result[High(Result)] := Result[High(Result)] + CRLF + VLine;
-end;
-
-function EntryKey(const pEntry: string): string;
-begin
-  Result := Trim(Copy(pEntry, 1, Pos('=', pEntry) - 1));
-end;
-
-function EntryValue(const pEntry: string): string;
-begin
-  Result := Trim(Copy(pEntry, Pos('=', pEntry) + 1, MaxInt));
-end;
-
-function EntryIndex(const pEntries: TArray<string>; const pKey: string): Integer;
-begin
-  for Result := 0 to High(pEntries) do
-    if SameText(EntryKey(pEntries[Result]), pKey) then
-      Exit;
-  Result := -1;
-end;
-
-{ The editor of a column after the chosen rows of its editor group: a class row replaces the whole editor (its line rows
-  then add the new lines); a line row updates, appends or removes one entry. }
-procedure ComposeEditor(const pClass, pText: string; const pRows: TArray<TGridWritePropRow>; out pNewClass,
-  pNewText: string);
-var
-  VEntries: TArray<string>;
-  VRow: TGridWritePropRow;
-  VAt: Integer;
-begin
-  pNewClass := pClass;
-  VEntries := EditorEntries(pText);
-  for VRow in pRows do
-    if SameText(VRow.PropertyName, PROP_EDITOR_CLASS) then
-    begin
-      pNewClass := if VRow.Op = fcoDelete then '' else VRow.Repository;
-      VEntries := nil;
-    end;
-  for VRow in pRows do
-    if not SameText(VRow.PropertyName, PROP_EDITOR_CLASS) then
-    begin
-      VAt := EntryIndex(VEntries, VRow.PropertyName);
-      if VRow.Op = fcoDelete then
-      begin
-        if VAt >= 0 then
-          Delete(VEntries, VAt, 1);
-      end
-      else if VAt >= 0 then
-        VEntries[VAt] := VRow.Literal
-      else
-        VEntries := VEntries + [VRow.Literal];
-    end;
-  pNewText := string.Join(CRLF, VEntries);
-end;
-
-function IndentOf(const pLine: string): Integer;
-begin
-  Result := 0;
-  while (Result < Length(pLine)) and (pLine[Result + 1] = ' ') do
-    Inc(Result);
-end;
-
-{ The line of property pName in lines pFirst..pLast (one level below the item line), -1 = none. }
-function ItemPropLine(const pLines: TArray<string>; pFirst, pLast: Integer; const pName: string): Integer;
-begin
-  for Result := pFirst to pLast do
-    if TRegEx.IsMatch(pLines[Result], '^\s*' + TRegEx.Escape(pName) + '\s*=', [roIgnoreCase]) then
-      Exit;
-  Result := -1;
-end;
-
-{ The lines pAt and its continuation lines (indented deeper). }
-function PropLineCount(const pLines: TArray<string>; pAt, pLast: Integer): Integer;
-begin
-  if (pAt < 0) or (pAt > High(pLines)) then
-    Exit(0);
-  Result := 1;
-  while (pAt + Result <= pLast) and (IndentOf(pLines[pAt + Result]) > IndentOf(pLines[pAt])) do
-    Inc(Result);
-end;
-
-{ One TDBGrid property row applied to the lines of the Columns value (item lines, the closing `>` removed). }
-procedure EditGridItem(var pLines: TArray<string>; const pRow: TGridWritePropRow);
-var
-  VI, VItem, VFirst, VLast, VAt, VRank, VOther, VIndent: Integer;
-  VLiteral: string;
-begin
-  VItem := -1;
-  VFirst := -1;
-  VLast := -1;
-  for VI := 0 to High(pLines) do
-    if TRegEx.IsMatch(pLines[VI], ITEM_OPEN_LINE, [roIgnoreCase]) then
-    begin
-      Inc(VItem);
-      if VItem = pRow.ItemIndex then
-        VFirst := VI;
-    end
-    else if (VFirst >= 0) and (VLast < 0) and (IndentOf(pLines[VI]) = IndentOf(pLines[VFirst]))
-      and TRegEx.IsMatch(pLines[VI], '^\s*end>?\s*$', [roIgnoreCase]) then
-      VLast := VI;
-  if (VFirst < 0) or (VLast < 0) or (VFirst > High(pLines)) or (VLast > High(pLines)) then
-    raise EDfmWriteError.CreateFmt('%s has no item %d', [PROP_COLUMNS, pRow.ItemIndex]);
-  VLiteral := if pRow.Literal.StartsWith(' ') then pRow.Literal else ' ' + pRow.Literal;
-  VAt := ItemPropLine(pLines, VFirst + 1, VLast - 1, pRow.PropertyName);
-  if InRange(VAt, 0, High(pLines)) then
-  begin
-    VIndent := IndentOf(pLines[VAt]);
-    Delete(pLines, VAt, PropLineCount(pLines, VAt, VLast - 1));
-    if pRow.Op <> fcoDelete then
-      Insert(StringOfChar(' ', VIndent) + pRow.PropertyName + ' =' + VLiteral, pLines, VAt);
-    Exit;
-  end;
-  if pRow.Op = fcoDelete then
-    Exit;
-  VRank := IndexText(pRow.PropertyName, GRID_ITEM_ORDER);
-  VAt := VFirst + 1;
-  for VI := VFirst + 1 to VLast - 1 do
-  begin
-    VOther := IndexText(Trim(Copy(pLines[VI], 1, Pos('=', pLines[VI]) - 1)), GRID_ITEM_ORDER);
-    if (IndentOf(pLines[VI]) = IndentOf(pLines[VFirst]) + Length(STEP)) and (VOther >= 0) and (VOther <= VRank) then
-      VAt := VI + PropLineCount(pLines, VI, VLast - 1);
-  end;
-  Insert(StringOfChar(' ', IndentOf(pLines[VFirst]) + Length(STEP)) + pRow.PropertyName + ' =' + VLiteral, pLines, VAt);
-end;
-
-{ The value of a TDBGrid's Columns, as SetProp takes it: the old items byte for byte except the chosen property rows,
-  then the new items. }
-function ColumnsLiteral(const pBytes: TBytes; pDoc: TDfmDocument; pGrid: Integer; const pProp: string;
-  const pEdits: TArray<TGridWritePropRow>; const pItems: TArray<string>): string;
-var
-  VProp: TDfmwProp;
-  VIndent, VLine: string;
-  VStart: Integer;
-  VLines: TArray<string>;
-  VEdit: TGridWritePropRow;
-begin
-  VStart := pDoc.Objects[pGrid].Start;
-  while (VStart > 0) and (pBytes[VStart - 1] not in [BYTE_LF, BYTE_CR]) do
-    Dec(VStart);
-  VIndent := BytesText(pBytes, VStart, pDoc.Objects[pGrid].Start);
-  VLines := ['<'];
-  for VProp in pDoc.Objects[pGrid].Props do
-    if SameText(VProp.Name, pProp) then
-    begin
-      VLines := nil;
-      for VLine in BytesText(pBytes, VProp.ValueStart, VProp.ValueEnd).Split([#10]) do
-        VLines := VLines + [(if (VLines <> nil) and VLine.StartsWith(VIndent) then VLine.Substring(Length(VIndent))
-          else VLine).TrimRight([#13])];
-      VLines[High(VLines)] := VLines[High(VLines)].Substring(0, Length(VLines[High(VLines)]) - 1); // the closing '>'
-    end;
-  for VEdit in pEdits do
-    EditGridItem(VLines, VEdit);
-  Result := string.Join(CRLF, VLines);
-  for VLine in pItems do
-    Result := Result + CRLF + ITEM_STEP + VLine;
-  Result := Result + '>';
-end;
-
-{ Records the chosen property rows in a document: TDBGrid rows (and the new items) as one Columns value; cxGrid rows
-  per column, the rows of an editor group as one SetEditor. }
-procedure RecordPropEdits(pDoc: TDfmDocument; const pBytes: TBytes; pView: Integer; pDbGrid: Boolean;
-  const pRows: TArray<TGridWritePropRow>; const pNewItems: TArray<string>);
-var
-  VNames: TArray<string>;
-  VName, VClass, VText, VNewClass, VNewText: string;
-  VRow: TGridWritePropRow;
-  VEditor: TArray<TGridWritePropRow>;
-  VObject: Integer;
-begin
-  if pDbGrid then
-  begin
-    if (Length(pRows) > 0) or (Length(pNewItems) > 0) then
-      pDoc.SetProp(pView, PROP_COLUMNS, ColumnsLiteral(pBytes, pDoc, pView, PROP_COLUMNS, pRows, pNewItems), nil);
-    Exit;
-  end;
-  VNames := nil;
-  for VRow in pRows do
-    if not MatchText(VRow.ObjectName, VNames) then
-      VNames := VNames + [VRow.ObjectName];
-  for VName in VNames do
-  begin
-    VObject := pDoc.FindObject(VName, '');
-    if VObject < 0 then
-      raise EDfmWriteError.Create('no column ' + VName);
-    VEditor := nil;
-    for VRow in pRows do
-      if not SameText(VRow.ObjectName, VName) then
-        Continue
-      else if VRow.Group <> '' then
-        VEditor := VEditor + [VRow]
-      else if VRow.Op = fcoDelete then
-        pDoc.RemoveProp(VObject, VRow.PropertyName)
-      else
-        pDoc.SetProp(VObject, VRow.PropertyName, VRow.Literal, CxPropOrder);
-    if Length(VEditor) > 0 then
-    begin
-      pDoc.TryEditor(VObject, VClass, VText);
-      ComposeEditor(VClass, VText, VEditor, VNewClass, VNewText);
-      pDoc.SetEditor(VObject, VNewClass, VNewText);
-    end;
-  end;
-end;
-
-{ Equal line lists. }
-function SameLines(const pA, pB: TArray<string>): Boolean;
-var
-  VI: Integer;
-begin
-  if Length(pA) <> Length(pB) then
-    Exit(False);
-  for VI := 0 to High(pA) do
-    if pA[VI] <> pB[VI] then
-      Exit(False);
-  Result := True;
-end;
-
-{ The hunk turning pBefore into pAfter (common head and tail kept); False when they are equal. }
-function DiffHunk(pId: Integer; const pBefore, pAfter: TArray<string>; out pHunk: TGridWriteHunk): Boolean;
-var
-  VHead, VTail: Integer;
-begin
-  VHead := 0;
-  while (VHead < Length(pBefore)) and (VHead < Length(pAfter)) and (pBefore[VHead] = pAfter[VHead]) do
-    Inc(VHead);
-  VTail := 0;
-  while (VTail < Length(pBefore) - VHead) and (VTail < Length(pAfter) - VHead)
-    and (pBefore[High(pBefore) - VTail] = pAfter[High(pAfter) - VTail]) do
-    Inc(VTail);
-  pHunk := Default(TGridWriteHunk);
-  pHunk.Id := pId;
-  pHunk.From := VHead;
-  pHunk.LineTo := Length(pBefore) - VTail - 1;
-  pHunk.Lines := Copy(pAfter, VHead, Length(pAfter) - VTail - VHead);
-  Result := (pHunk.LineTo >= pHunk.From) or (Length(pHunk.Lines) > 0);
-end;
-
-{ pBefore with the hunks applied: in From order, an insertion before a replacement at the same line, else id order. }
-function ComposeHunks(const pBefore: TArray<string>; const pHunks: TArray<TGridWriteHunk>): TArray<string>;
-var
-  VSorted: TArray<TGridWriteHunk>;
-  VHunk: TGridWriteHunk;
-  VI, VAt: Integer;
-
-  function Before(const pA, pB: TGridWriteHunk): Boolean;
-  begin
-    if pA.From <> pB.From then
-      Exit(pA.From < pB.From);
-    if (pA.LineTo < pA.From) <> (pB.LineTo < pB.From) then
-      Exit(pA.LineTo < pA.From);
-    Result := pA.Id < pB.Id;
-  end;
-
-begin
-  VSorted := nil;
-  for VHunk in pHunks do
-  begin
-    VI := Length(VSorted);
-    while (VI > 0) and Before(VHunk, VSorted[VI - 1]) do
-      Dec(VI);
-    Insert(VHunk, VSorted, VI);
-  end;
-  Result := nil;
-  VAt := 0;
-  for VHunk in VSorted do
-  begin
-    while (VAt < VHunk.From) and (VAt < Length(pBefore)) do
-    begin
-      Result := Result + [pBefore[VAt]];
-      Inc(VAt);
-    end;
-    Result := Result + VHunk.Lines;
-    if VHunk.LineTo + 1 > VAt then
-      VAt := VHunk.LineTo + 1;
-  end;
-  while VAt < Length(pBefore) do
-  begin
-    Result := Result + [pBefore[VAt]];
-    Inc(VAt);
-  end;
-end;
 
 type
   TGridWritePlanner = class  // dl:ok high-response@b015 -- REVIEWED 2026-11-29 FR-WRITE: one planner per write; DFM reader, unit check, dataset facts and the plan share its state (as TGridCopyPlanner)
