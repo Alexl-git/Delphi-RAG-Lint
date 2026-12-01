@@ -268,7 +268,7 @@ type
 implementation
 
 uses
-  System.JSON, System.StrUtils, System.Generics.Defaults, System.RegularExpressions, Data.DB, FireDAC.Comp.Client,
+  System.JSON, System.StrUtils, System.Generics.Defaults, System.RegularExpressions, System.Diagnostics, Data.DB, FireDAC.Comp.Client,
   FireDAC.Stan.Param, DRagLint.Core.Model, DRagLint.Core.Interfaces, DRagLint.Storage.SQLite, DRagLint.Query.Callers,
   DRagLint.Wiring;
 
@@ -1041,9 +1041,15 @@ begin
 end;
 
 { callers per listed routine / property (per symbol id, so each overload lists its own), impact per routine with a
-  caller (one walk per qualified name) }
+  caller (one walk per qualified name). DRAGLINT_PROFILE prints the split (v163 REV-MISC: the REV-161 'N+1' note
+  was measured before any batching was written). }
 procedure TSiteLoader.ReadCallers;
 begin
+  var CallerCalls:= 0;
+  var ImpactWalks:= 0;
+  var CallerTicks: Int64:= 0;
+  var ImpactTicks: Int64:= 0;
+  var Clock:= TStopwatch.Create;
   var ByQName:= TDictionary<string, TArray<TSiteImpact>>.Create;
   try
     for var P in FModel.Pages do
@@ -1054,7 +1060,11 @@ begin
         if not MatchText(Ms[I].Kind, CALLER_KINDS) then
           Continue;
         Ms[I].HasCallers:= True;
+        Clock.Reset;
+        Clock.Start;
         var Callers:= CallersOfId(FStore, Ms[I].Id, MatchText(Ms[I].Kind, ROUTINE_KINDS));
+        Inc(CallerTicks, Clock.ElapsedTicks);
+        Inc(CallerCalls);
         Ms[I].Callers:= Callers;
         if (Length(Callers) = 0) or not MatchText(Ms[I].Kind, ROUTINE_KINDS) then
           Continue;
@@ -1063,7 +1073,12 @@ begin
         begin
           Impact:= [];
           var Levels: TArray<TImpactLevel>;
-          if ImpactLevelsForQName(FStore, Ms[I].QName, SITE_IMPACT_DEPTH, Levels) then
+          Clock.Reset;
+          Clock.Start;
+          var HasLevels:= ImpactLevelsForQName(FStore, Ms[I].QName, SITE_IMPACT_DEPTH, Levels);
+          Inc(ImpactTicks, Clock.ElapsedTicks);
+          Inc(ImpactWalks);
+          if HasLevels then
             for var L in Levels do
             begin
               var S: TSiteImpact;
@@ -1078,6 +1093,9 @@ begin
       end;
       P.Members:= Ms;
     end;
+    if GetEnvironmentVariable('DRAGLINT_PROFILE') <> '' then
+      Writeln(ErrOutput, Format('site: callers %d lookup(s) %.2fs, impact %d walk(s) %.2fs', [CallerCalls,  // dl:ok locale-sensitive-conversion@0afd -- REVIEWED 2026-12-01 v163 REV-MISC: diagnostic stderr text, not data
+        CallerTicks / TStopwatch.Frequency, ImpactWalks, ImpactTicks / TStopwatch.Frequency]));
   finally
     ByQName.Free;
   end;
