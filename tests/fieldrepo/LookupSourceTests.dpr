@@ -617,6 +617,85 @@ begin
   Check('loader with a WHERE literal: FILTERED', (Length(R.Candidates) = 1) and (R.Candidates[0].Proof = lpFiltered), Dump(R));
 end;
 
+{ TIndexLookupFacts against the fixture index tests\fixtures\fieldrepo\lookupsrc\index-basic (the runner indexes it
+  and passes: <db> <fixture root>). }
+procedure TestIndexFacts(const pDb, pFix: string);
+var
+  Facts: ILookupFacts;
+  S: TLookupSettings;
+  Mods: TArray<TLookupModule>;
+  Mn: TArray<TLookupMention>;
+  L: TArray<TLookupLoadCall>;
+  O: TLookupOptions;
+  R: TLookupResolution;
+  Form, Dm, Members: string;
+  X: TLookupMention;
+  DmMod: TLookupModule;
+begin
+  S:= ParseLookupSettings('{"fieldrepo": {"lookup": {"loaders": [{"routine": "uOrders.TOrders.LoadTable", ' +
+    '"dataset": 0, "table": 1, "where": 2}]}}}');
+  Facts:= TIndexLookupFacts.Create([pDb], S);
+  Form:= TPath.Combine(pFix, 'forms\uOrders.dfm');
+  Dm:= TPath.Combine(pFix, 'data\dmMain.dfm');
+  Check('IX HasIndex', Facts.HasIndex);
+  Mods:= Facts.Modules;
+  DmMod:= Default(TLookupModule);
+  for var Md in Mods do
+    if SameText(Md.RootName, 'dmMain') then DmMod:= Md;
+  Check('IX Modules: 2 roots', Length(Mods) = 2, IntToStr(Length(Mods)));
+  Check('IX dmMain is a datamodule, global var, 0 create sites, CreateForm first', (DmMod.Kind = 'datamodule')
+    and SameText(DmMod.GlobalVar, 'dmMain') and (DmMod.CreateSites = 0) and (DmMod.DprOrdinal = 0),
+    Format('%s %s %d %d', [DmMod.Kind, DmMod.GlobalVar, DmMod.CreateSites, DmMod.DprOrdinal]));
+  Check('IX UnitUses uOrders -> dmMain', Facts.UnitUses(ChangeFileExt(Form, '.pas'), 'dmMain'));
+  Check('IX UnitUses dmMain -/-> uOrders', not Facts.UnitUses(ChangeFileExt(Dm, '.pas'), 'uOrders'));
+  Check('IX FieldOfComponent', Facts.FieldOfComponent(Dm, 'qryUnits') = 'dmMain.TdmMain.qryUnits',
+    Facts.FieldOfComponent(Dm, 'qryUnits'));
+  Mn:= Facts.Mentions('dmMain.TdmMain.qryUnits');
+  Members:= '';
+  for X in Mn do
+    Members:= Members + X.Member + '/' + X.Context + ' ';
+  Check('IX Mentions qryUnits: Open, Locate, assign:LookupDataSet', Members.Contains('Open/') and Members.Contains('Locate/')
+    and Members.Contains('/assign:LookupDataSet'), Members);
+  Mn:= Facts.Mentions('dmMain.TdmMain.qryCust');
+  Members:= '';
+  for X in Mn do
+    Members:= Members + X.Member + '/' + X.Context + ' ';
+  Check('IX Mentions qryCust: SQL, arg:Assigned', Members.Contains('SQL/') and Members.Contains('/arg:Assigned'), Members);
+  Check('IX EventHandlers qryLocal', (Length(Facts.EventHandlers(Form, 'qryLocal')) = 1)
+    and (Facts.EventHandlers(Form, 'qryLocal')[0] = 'uOrders.TOrders.qryLocalBeforeOpen'));
+  Mn:= Facts.HandlerMentions('uOrders.TOrders.qryLocalBeforeOpen');
+  Check('IX HandlerMentions: DataSet.Filtered', (Length(Mn) = 1) and (Mn[0].Member = 'Filtered'));
+  Mn:= Facts.HandlerMentions('dmMain.TdmMain.qryCodesBeforeOpen');
+  Check('IX a handler not in the index is a doubt', (Length(Mn) = 1) and (Mn[0].Member = '')
+    and (Mn[0].Context <> 'assign:DataSet'));
+  Check('IX FindComponent(''qryLocal'')', Length(Facts.UnresolvedMentions('qryLocal')) = 1);
+  L:= Facts.CodeDatasets('CODES');
+  Check('IX CodeDatasets CODES: FMTCodes, empty where', (Length(L) = 1) and (L[0].FieldQName = 'uOrders.TOrders.FMTCodes')
+    and L[0].WhereKnown and L[0].WhereIsEmptyLiteral, IntToStr(Length(L)));
+  Check('IX FieldWrites FMTCodes = 1', Length(Facts.FieldWrites('uOrders.TOrders.FMTCodes')) = 1);
+  Check('IX IsStale = False', not Facts.IsStale(Form));
+  { end to end }
+  O:= Default(TLookupOptions);
+  O.Facts:= Facts;
+  O.Settings:= S;
+  R:= ResolveLookupSource(Req(Form, 'dmMain.qryUnits', ''), O);
+  Check('IX UNITS: current dmMain.qryUnits PROVED (code proof, opened)', (R.Status = lsProved) and R.Checked
+    and (ChosenRef(R) = 'dmMain.qryUnits') and not R.Candidates[R.Chosen].DfmOnly, Dump(R));
+  Check('IX UNITS: qryLocal FILTERED (Filter, BeforeOpen, FindComponent, Open(sql))', (Length(R.Candidates) = 2)
+    and (R.Candidates[1].RefName = 'qryLocal') and (R.Candidates[1].Proof = lpFiltered), Dump(R));
+  var Rq:= Req(Form, '', '');
+  Rq.Table:= 'CUSTOMER';
+  R:= ResolveLookupSource(Rq, O);
+  Check('IX CUSTOMER: dmMain.qryCust RANKED (SQL set in code)', (R.Status = lsRanked) and R.Reason.Contains('SQL'), Dump(R));
+  Rq.Table:= 'CODES';
+  R:= ResolveLookupSource(Rq, O);
+  Check('IX CODES: FMTCodes (O6) + dmMain.qryCodes (handler not indexed) -> RANKED', (R.Status = lsRanked)
+    and (Length(R.Candidates) = 2), Dump(R));
+  Check('IX HoldersOfTable UNITS: dmMain.qryUnits + Orders.qryLocal', Length(HoldersOfTable('UNITS', O)) = 2,
+    IntToStr(Length(HoldersOfTable('UNITS', O))));
+end;
+
+
 begin
   GRoot:= TPath.Combine(TPath.GetTempPath, 'drag-lint-lookupsrc-' + IntToStr(GetCurrentProcessId));
   TDirectory.CreateDirectory(GRoot);
@@ -630,6 +709,10 @@ begin
       TestModules;
       TestFrameAndInherited;
       TestFallbackAndCode;
+      if ParamCount >= 2 then
+        TestIndexFacts(ParamStr(1), ParamStr(2))
+      else
+        Check('IX index facts (needs <db> <fixture root>: run through run_fieldrepo_lookup_source.ps1)', False);
     except
       on E: Exception do
       begin
