@@ -54,6 +54,11 @@ begin
   Pad(Buf, 4000);
   X := Compute(5000);
   if Check(7000) then X := 1;
+  Cache.Put('k', V, 86400);
+  Sock.Connect('host', 8080);
+  Exec('UPDATE T SET X = 1', 3600);
+  if X > 0 then C(Tab, 'Code', ftString, 2000);
+  FieldDefs.Add('Memo', ftMemo, 9000);
 end;
 
 end.
@@ -64,6 +69,12 @@ end.
   Check 'h3 control: Pad(Buf, 4000) (no string arg) fires' ($n -contains 13) "lines=$($n -join ',')"
   Check 'h4 control: X := Compute(5000) fires' ($n -contains 14) "lines=$($n -join ',')"
   Check 'h5 control: if Check(7000) fires' ($n -contains 15) "lines=$($n -join ',')"
+  # REVFIX-162A S3: a string argument alone is not a table row -- only a field-definition row (ftXxx) is.
+  Check 'h6 control: Cache.Put(k, V, 86400) TTL fires' ($n -contains 16) "lines=$($n -join ',')"
+  Check 'h7 control: Sock.Connect(host, 8080) fires' ($n -contains 17) "lines=$($n -join ',')"
+  Check 'h8 control: Exec(sql, 3600) fires' ($n -contains 18) "lines=$($n -join ',')"
+  Check 'h9 row after then: C(Tab, Code, ftString, 2000) silent' (-not ($n -contains 19)) "lines=$($n -join ',')"
+  Check 'h10 FieldDefs.Add(Memo, ftMemo, 9000) silent' (-not ($n -contains 20)) "lines=$($n -join ',')"
 }
 
 if ($Rows -contains 'i') {
