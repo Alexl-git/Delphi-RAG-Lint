@@ -91,7 +91,7 @@ const
   SEVERITY_INFO_MINUTES = 2;
   SEVERITY_HINT_MINUTES = 2;
 
-function RepairMinutes(const pRuleId: string): Integer;  // dl:ok unused-parameter@0c17 -- REVIEWED 2026-11-30 v162 scaffold (LOOKUP-SPEC commit 1): stub body; the owning lane's implementation uses the parameter
+function RepairMinutes(const pRuleId: string): Integer;
 begin
   Result:= 0;
   for var Row in RULE_TABLE do
