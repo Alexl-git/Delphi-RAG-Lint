@@ -266,10 +266,11 @@ function LoadGridWriteContainers(pConn: TFDConnection; const pFormName, pViewNam
 /// when its FieldName is the field. A new TcxGridDBColumn is named the row's ColumnName, else view name + field (only
 /// identifier characters), a number added until no component and no token of the unit has the name; its block
 /// states Caption, DataBinding.FieldName (a field only), the editor (only when another item of the DFM already states
-/// that PropertiesClassName, else Notes says it was left out), the handlers, Width; it is declared in the form class
+/// that PropertiesClassName, else Notes says it was left out), `Options.Editing = False` for a calculated field (1.64:
+/// read-only), the handlers, Width; it is declared in the form class
 /// after the view's columns. An unbound entry with code gets OnGetDisplayText / OnCustomDrawCell = COLUMN + event
 /// (without On), a new method whose body is the region `repo handlers` writes. A TDBGrid gets `Columns` items with
-/// FieldName, Title.Caption, Width (Columns is added when the grid has none). BLOCKED: an unbound entry on a TDBGrid
+/// FieldName, `ReadOnly = True` for a calculated field (1.64), Title.Caption, Width (Columns is added when the grid has none). BLOCKED: an unbound entry on a TDBGrid
 /// ("TDBGrid has no unbound column"); a cxGrid column without a unit that declares the form class, in a view the DFM
 /// inherits, with a handler name the unit has, a handler whose types the interface uses clause lacks
 /// (cxGridCustomTableView; cxGraphics for OnCustomDrawCell) or whose code names a field the dataset does not have.
@@ -357,7 +358,7 @@ function RenderGridWriteJson(const pPlan: TGridWritePlan): string;
 /// row), any other member (`.Clear`, `.FieldName`, ...), a field pFields lacks, `{{ALIAS.F}}` (as the TField dialect:
 /// not before repo compose-sql) and a malformed macro. A macro in a string or a comment is text. Pure; the caller
 /// checks that the unit uses `System.Variants` when the code calls VarIsNull / VarToStr.</remarks>
-function ProviderMacroBody(const pBody, pView, pRecord: string; const pFields: TArray<string>;  // dl:ok unused-public-symbol@5121 -- REVIEWED 2026-12-01 FR3-WRITE: public contract of the provider dialect, called by tests\fieldrepo\GridWriteTests.dpr PM1-PM14 (outside this index)
+function ProviderMacroBody(const pBody, pView, pRecord: string; const pFields: TArray<string>;
   out pCode, pReason: string): Boolean;
 
 implementation
@@ -444,6 +445,9 @@ const
   KIND_SUFFIX: array[TFrFieldKind] of string = ('', ' (calculated)', ' (lookup)', ' (internal calculated)',
     ' (aggregate)', '');
   WHY_UNBOUND_DBGRID = 'TDBGrid has no unbound column';
+  { 1.64 FR-TAILS: a new column of a calculated field is read-only (owner INBOX 2026-11-29 "calc -> read-only") }
+  LINE_CX_READ_ONLY = 'Options.Editing = False';
+  LINE_DBGRID_READ_ONLY = 'ReadOnly = True';
   WHY_INHERITED = 'the grid view is inherited: its columns are in the ancestor''s DFM';
   WHY_NO_UNIT ='no unit: a new column needs its declaration in the form class';
   SQL_ROWS = 'SELECT "FIELD_NAME", "FIELD_KIND", "DISPLAY_LABEL", "DISPLAY_WIDTH", "UNBOUND_KIND", ' +
@@ -1347,6 +1351,8 @@ begin
       on E: EDfmWriteError do
         VBlocked := Joined(VBlocked, 'the editor of ' + pRow.FieldName + ': ' + E.Message);
     end;
+  if pRow.Kind = frkCalc then
+    VStep.Lines := VStep.Lines + [STEP + LINE_CX_READ_ONLY];
   VNew := VStep.ObjClass + ' ' + (if pRow.IsUnbound then '(' + FrUnboundKindName(pRow.UnboundKind) + ' ' + pRow.FieldName + ')'
     else pRow.FieldName + KIND_SUFFIX[pRow.Kind]);
   if IsPlacedView(FPlan.ViewClass) and (pRow.ContainerName <> '') then
@@ -1407,6 +1413,8 @@ begin
   if VBlocked <> '' then
     Exit;
   VStep.Lines := ['item', STEP + PROP_FIELD + ' =' + DfmStringLiteral(pRow.FieldName)];
+  if pRow.Kind = frkCalc then
+    VStep.Lines := VStep.Lines + [STEP + LINE_DBGRID_READ_ONLY];
   if pRow.Caption <> '' then
     VStep.Lines := VStep.Lines + [STEP + PROP_TITLE_CAPTION + ' =' + DfmStringLiteral(pRow.Caption)];
   if pRow.Width > 0 then

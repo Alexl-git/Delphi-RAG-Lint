@@ -7,9 +7,22 @@ drag-lint repo gen-events --dfm <file.dfm> [--unit <file.pas>] --to <view> [--ta
 
 Puts the column event code the repository holds for a table into the form: for every column of the grid view `--to`
 whose `DataBinding.FieldName` is a field with stored code, a NEW handler is written into the form unit and the event is
-assigned in the DFM. `--to` names a `TcxGridDBTableView`, `TcxGridDBBandedTableView` or `TcxGridDBLayoutView`. The
-table is `--table`, else the table of the view's dataset (`UpdateOptions.UpdateTableName`, `UpdateTableName`,
-`TableName`).
+assigned in the DFM. `--to` names a `TcxGridDBTableView`, `TcxGridDBBandedTableView`, `TcxGridDBLayoutView` or (1.64)
+an FDGridProvider `TFDGPGridTableView`. The table is `--table`, else the table of the view's dataset
+(`UpdateOptions.UpdateTableName`, `UpdateTableName`, `TableName`; a `TFDGPGridTableView`: the `TABLE=` part of its
+`DescribeKey`, as `repo write-grid` reads it).
+
+**FDGridProvider view (1.64).** A `TFDGPGridTableView` is a table view (layout `DBTable`, the same stored code) whose
+columns are `TFDGPGridColumn`. Its rows hold values, not `TField` objects, so the field macros are expanded in the
+**provider dialect** of `repo write-grid` (same member table, Null-safe): `{{QTY}}` becomes
+`TFDGPGridTableView(VIEW).FieldValue(RECORD, 'QTY')`, where VIEW / RECORD are `Sender` / `AViewInfo.GridRecord` in
+`OnCustomDrawCell`, `Sender.GridView` / `Sender.GridView.ViewData.GetRecordByRecordIndex(ARecordIndex)` in
+`OnGetDataText` (a record the view does not show gives `nil`, so `Null`), and `Sender.GridView` / `ARecord` in the
+other events. A macro is checked against the table's `DL_FIELDS_INFO` field names (the view has no design-time
+dataset). Blocked in addition: a written macro, a member the dialect lacks, a field the table lacks, and code that
+calls `VarIsNull` / `VarToStr` in a unit whose interface uses clause lacks `System.Variants`. Tests:
+`tests\autotest\run_v164_FDGPEVENTS.ps1` (unit cases FG*, the CLI on `tests\fixtures\fieldrepo\eventgen-fdgp`, the
+written form compiled against the FDGridProvider sources, loaded, and its handlers run on a memtable).
 
 **Which code.** The layout type follows the view: `DBTable`, `DBBanded` or `DBLayout`. A table view takes
 `OnGetDisplayText` from `DL_FIELDS_INFO.GRID_DISPLAYTEXT_BODY`, `OnCustomDrawCell` from `GRID_DRAWCELL_BODY`, and
