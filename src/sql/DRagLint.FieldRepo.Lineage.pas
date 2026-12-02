@@ -555,11 +555,12 @@ begin
     from a scalar parameter / unit variable / call result exists only as a value row and is a lineage
     "unknown" reason. A numeric flow's '' row and its classed twin collapse in BuildWrite: inputs are keyed
     by field, reasons and via texts are sets. }
-  { positioned sources first: the unpositioned 'field' twin of a component read is judged after its 'ref' }
+  { 'field' rows last: the 'field' twin of a component read is judged after its 'ref' (which marks it seen).
+    1.63 REVFIX S1: by src_kind, not (src_line = 0) -- since FOLD-FLOW F1 a twin can carry a position. }
   Q := OpenQuery(FConn,
     'SELECT dst_line, dst_col, src_kind, src_line, src_col, src_name, via_local FROM data_flows ' +
     'WHERE file_id = :f AND dst_kind IN (''write'', ''dsfield'') ' +
-    'ORDER BY dst_line, dst_col, (src_line = 0), src_line, src_col, src_name', [FFileId]);
+    'ORDER BY dst_line, dst_col, (src_kind = ''field''), src_line, src_col, src_name', [FFileId]);
   try
     while not Q.Eof do
     begin

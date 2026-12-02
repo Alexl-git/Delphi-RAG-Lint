@@ -226,6 +226,18 @@ begin
     string.Join(',', GModel.ExternalWriters(UnitPath('uLinWhere'), 'tblOrdersY')));
 end;
 
+{ 1.63 REVFIX S1: a field component declared in code only (FAmt) is an input with no "unknown field" reason --
+  its unpositioned 'field' twin is read after its 'ref' row, which marks it seen. }
+procedure TestCodeField;
+var
+  F: TLineageField;
+begin
+  F := Field('uLinCode', 'tblOrders', 'Z');
+  Check('T11 Z := FAmt.AsFloat: derived', F.Derived);
+  CheckEq('T11 Z: inputs', 'FAmt', InputsText(F.Inputs));
+  CheckEq('T11 Z: no unknown reason', '', string.Join(' | ', F.Unknown));
+end;
+
 { Edges: a unit the index does not hold; an index without the facts; a unit changed after indexing. }
 procedure TestEdges(const pIndexDb: string);
 var
@@ -279,6 +291,7 @@ begin
       TestLoop;
       TestUnknown;
       TestWhere;
+      TestCodeField;
       TestEdges(ParamStr(1));
     finally
       GModel.Free;
