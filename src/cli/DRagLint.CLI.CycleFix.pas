@@ -1724,6 +1724,29 @@ begin
       [Length(pGate.Baseline.Errors), pGate.Baseline.Errors[0]]), 0)];
 end;
 
+// v163 REV-MISC (1.62 INT dogfood): ' -- the output file ...' when a baseline error is dcc F2039 "Could not
+// create output file '<f>'" and <f> (relative to the project folder) is the exe running this check -- cycles --fix
+// run by the very drag-lint.exe the project builds (drag-lint's own src\cli\Win64\Debug). Windows locks a running
+// exe, so the baseline can never pass from there; the project itself is fine. '' otherwise.
+function SelfOutputHint(const pErrors: TArray<string>; const pProject: string): string;
+const
+  F2039_FILE = 'F2039[^'']*''([^'']+)''';
+begin
+  Result:= '';
+  var RunningExe:= ExpandFileName(ParamStr(0));
+  for var E in pErrors do
+  begin
+    var M:= TRegEx.Match(E, F2039_FILE);
+    if not M.Success then Continue;
+    var Target:= M.Groups[1].Value;
+    if not TPath.IsPathRooted(Target) then
+      Target:= TPath.Combine(ExtractFilePath(ExpandFileName(pProject)), Target);
+    if SameFileName(ExpandFileName(Target), RunningExe) then
+      Exit(' -- the output file ' + ExtractFileName(RunningExe) + ' is the drag-lint running this check (Windows locks a ' +
+        'running exe), not a fault of the project: run cycles --fix from a copy of the engine in another folder');
+  end;
+end;
+
 // The baseline gate: the UNTOUCHED project must build before anything is planned or staged. False =
 // refused (no-compiler / dirty-baseline), already reported. pGate is filled either way.
 function PassBaselineGate(const pOpts: TCycleFixOptions; pAnyGroup: Boolean; out pGate: TGateReport): Boolean;
@@ -1751,8 +1774,8 @@ begin
       'the baseline build ' + pGate.Baseline.Errors[0], 0))
   else if not Result then
     ReportGateRefusal(pOpts, pGate, MakeRefusal('dirty-baseline', '', pOpts.Project,
-      Format('the project does not build before any edit (%d dcc error line(s), first: %s); fix it, then retry',
-        [Length(pGate.Baseline.Errors), pGate.Baseline.Errors[0]]), 0));
+      Format('the project does not build before any edit (%d dcc error line(s), first: %s)%s; fix it, then retry',
+        [Length(pGate.Baseline.Errors), pGate.Baseline.Errors[0], SelfOutputHint(pGate.Baseline.Errors, pOpts.Project)]), 0));
 end;
 
 // DRAGLINT_CYCLEFIX_REPAIR_PROBE (ProbeSpec): TryRepair on canned lines, or CompileAfter on the tree.
