@@ -23247,9 +23247,7 @@ begin
           parenthesised call still produces exactly one edge. }
     Q.SQL.Text:=
       'SELECT id, symbol_id, file_id, kind, name_text, start_line, start_col, ' +
-      '  end_line, end_col, enclosing_symbol_id, receiver_text' +
-      { 1.63 X7-1: the parser's access mode, so ResolveOne derives member_accesses.mode for Inc / var args }
-      (if HasV163Tables then ', access_mode' else '') + ' FROM refs WHERE ' +
+      '  end_line, end_col, enclosing_symbol_id, receiver_text FROM refs WHERE ' +
       '(' + CallSiteRefKindSql('refs') + ' OR refs.kind IN (''member-access'', ''' + REF_KIND_PROP_SPEC + ''', ''' + REF_KIND_REC_FIELD + ''', ''' + REF_KIND_INDEX_ACCESS + ''', ''' + REF_KIND_EXPORT + '''))';
     { The scoped pass narrows the SAME universe rather than defining its own:
       widen the kind test above and the scoped path follows automatically. }
@@ -23386,7 +23384,6 @@ begin
       BeatRefs:= 0;
       PfMark:= Resolver.ProfBegin(cpsStreamMain); { 151 PF: DRAGLINT_PROFILE_CALLS sections }
       BeatStreamOpen(FConn, Q, 'resolve calls');
-      var AccModeF: TField:= Q.FindField('access_mode'); { 1.63 X7-1: nil on a DB without the column }
       while not Q.Eof do
       begin
         Ref:= Default(TReference);
@@ -23405,7 +23402,6 @@ begin
           ResolveOne prefers it over re-reading the source line. NULL -> ''. }
         if not Q.FieldByName('receiver_text').IsNull then
           Ref.ReceiverText:= Q.FieldByName('receiver_text').AsString;
-        if (AccModeF <> nil) and not AccModeF.IsNull then Ref.AccessMode:= AccModeF.AsString; { 1.63 X7-1 }
 
         Inc(BeatRefs);
         if BeatRefs mod RESOLVE_BEAT_EVERY = 0 then BeatProgress(BeatRefs); { 1.40 heartbeat: the 37-minute pass is not silent }

@@ -9,7 +9,8 @@
   member_accesses.mode (a pre-1.63 DB has only that). Buckets: read -> reads; write, readwrite, var -> writes.
   Part A (pre-1.63 DB built by -OldExe, read by the lane exe): every bucket EQUALS 1.61's, line by line.
   Part B (1.63 DB): Filtered reads 28,35 / writes 30,32,34,37,39 / calls none; Count writes 38; Tag writes 33.
-  Part C (X7-1): member_accesses.mode 38 = write, 39 = write; positive control 35 = read, 37 = write.
+  Part C (X7-1, INT.4 ruling): 38 Inc = refs.access_mode readwrite, member_accesses.mode read; 39 TakeVar var arg =
+  access_mode var, mode read, accessor_kind var-arg (persisted); positive control 35 = read, 37 = write.
 #>
 [CmdletBinding()]
 param([string]$Exe = '', [string]$OldExe = '', [switch]$KeepScratch)
@@ -53,13 +54,17 @@ try {
     V163-Check "B 1.63 DB: usages $n" ($got -eq $want[$n]) "got $got"
   }
 
-  # Part C -- X7-1 member_accesses.mode from refs.access_mode
-  $r = V163-Sql $Exe $i.Db ("SELECT r.start_line AS ln, m.mode AS mm FROM refs r JOIN member_accesses m ON m.ref_id = r.id " +
-                            "WHERE r.kind = 'member-access' AND r.start_line BETWEEN 35 AND 39")
-  $mm = @{}; foreach ($x in @($r)) { $mm[[int]$x.ln] = "$($x.mm)" }
-  foreach ($p in @(@(38, 'write', 'X7-1 Inc(P.Count)'), @(39, 'write', 'X7-1 TakeVar(P.Filtered)'),
-                   @(35, 'read', 'control if P.Filtered'), @(37, 'write', 'control P.Filtered :='))) {
-    V163-Check "C member_accesses.mode line $($p[0]) = $($p[1]) ($($p[2]))" ($mm[[int]$p[0]] -eq $p[1]) "got=$($mm[[int]$p[0]])"
+  # Part C -- X7-1 (INT.4 ruling): the write of Inc / a var argument is carried by refs.access_mode and by
+  # member_accesses.accessor_kind (spec 2026-11-09 persist-arg-mode, option B: mode stays 'read'), NOT by
+  # member_accesses.mode -- a 'write' there is an ASSIGNMENT to ~10 readers (HappensBefore, IndirectCalls, Unwith,
+  # PersistArgUses, hub surface), and the parser's 'var' is a doubt (a by-value callee is unknown at parse time).
+  $r = V163-Sql $Exe $i.Db ("SELECT r.start_line AS ln, m.mode AS mm, r.access_mode AS am, m.accessor_kind AS ak FROM refs r " +
+                            "JOIN member_accesses m ON m.ref_id = r.id WHERE r.kind = 'member-access' AND r.start_line BETWEEN 35 AND 39")
+  $mm = @{}; foreach ($x in @($r)) { $mm[[int]$x.ln] = "$($x.mm)/$($x.am)/$($x.ak)" }
+  foreach ($p in @(@(38, 'read/readwrite/', 'X7-1 Inc(P.Count): readwrite in refs, read in member_accesses'),
+                   @(39, 'read/var/var-arg', 'X7-1 TakeVar(P.Filtered): the var-arg write persisted'),
+                   @(35, 'read/read/', 'control if P.Filtered'), @(37, 'write/write/', 'control P.Filtered :='))) {
+    V163-Check "C mode/access_mode/accessor_kind line $($p[0]) = $($p[1]) ($($p[2]))" ($mm[[int]$p[0]] -eq $p[1]) "got=$($mm[[int]$p[0]])"
   }
 }
 finally { }
