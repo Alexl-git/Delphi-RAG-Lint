@@ -9,8 +9,12 @@
   Parameters:
     -Repo       repo root (default: two levels above this script)
     -Exe        drag-lint.exe for part 2 (default: src\cli\Win64\Debug\drag-lint.exe of this checkout)
-    -OldExe     the previous (deployed) engine for the 1.62 GRIDPROP P1 / F10b controls (default: $env:DL_FROZEN161_EXE, else
-                third_party\dll-win64\drag-lint.exe if that is still 1.61; must be a 1.61 engine): without --columns the text and JSON must be its own
+    (no -OldExe since 1.64 TESTINFRA5c: the P1 controls compare against PINNED GOLDEN output of the 1.61 engine,
+     tests\fixtures\fieldrepo\gridwrite\golden\p1-1.61-*.{txt,json}. Why not a live frozen engine: 1.61/1.62 refuse a
+     schema-8 repository, which every 1.63+ test exe makes; a live control needed a schema-7 maker AND a frozen exe on the box.
+     The golden needs neither and cannot drift. Regenerate ONLY if the 1.61 contract is meant to change: GridWriteTests.exe
+     --make-repo7 r7.dlrepo, then the frozen 1.61 'repo write-grid --repo r7.dlrepo --dfm <fixture dfm> --to <view> [--json]',
+     the dfm path replaced by <DFM>, the '(loaded defaults ...)' line dropped.)
     -SkipBuild  run the test exe already on disk (tests\fieldrepo\GridWriteTests.exe)
     -SkipForm   leave out part 3 (a machine without DevExpress)
 
@@ -21,16 +25,10 @@
 [CmdletBinding()]
 param([string]$Repo = '',
       [string]$Exe = '',
-      [string]$OldExe = '',
       [switch]$SkipBuild,
       [switch]$SkipForm)
 if (-not $Repo) { $Repo = (Resolve-Path "$PSScriptRoot\..\..").Path }
 if (-not $Exe) { $Exe = Join-Path $Repo 'src\cli\Win64\Debug\drag-lint.exe' }
-if (-not $OldExe) { $OldExe = $env:DL_FROZEN161_EXE }
-if (-not $OldExe) { $OldExe = Join-Path $Repo 'third_party\dll-win64\drag-lint.exe' }
-# The control needs the 1.61 engine: after the 1.62 deploy dll-win64 holds 1.62 and the control would compare the engine with itself.
-if ((Test-Path -LiteralPath $OldExe) -and (((& { $ErrorActionPreference = 'Continue'; & $OldExe --version 2>&1 }) | Out-String) -notmatch '1\.61\.')) {
-  Write-Host "V160 FRWRITE: FAIL -- -OldExe must be a frozen 1.61 engine (set -OldExe or DL_FROZEN161_EXE): $OldExe" -ForegroundColor Red; exit 1 }
 $ErrorActionPreference = 'Stop'
 Write-Host '== v160 FR-WRITE: repo write-grid ==' -ForegroundColor Cyan
 $bat = Join-Path $Repo 'build\_build_fieldrepo_gridwrite_tests_local.bat'
@@ -150,7 +148,9 @@ try {
   Check 'C17 a second write on the banded view has nothing to do' (($r.Code -eq 0) -and ($r.Out -match '0 changes, 0 blocked')) $r.Out
 
   # ---- part 2c (1.62 GRIDPROP): --columns, the property rows of existing columns; P1 against the previous engine ----
-  if (-not (Test-Path -LiteralPath $OldExe)) { Write-Host "V160 FRWRITE: FAIL -- previous engine not found: $OldExe" -ForegroundColor Red; exit 1 }
+  $gold = Join-Path $fix 'golden'
+  foreach ($gf in 'p1-1.61-tvOrders.txt','p1-1.61-tvOrders.json','p1-1.61-DBGrid1.txt','p1-1.61-DBGrid1.json') {
+    if (-not (Test-Path -LiteralPath (Join-Path $gold $gf))) { Write-Host "V160 FRWRITE: FAIL -- pinned golden missing: $gf" -ForegroundColor Red; exit 1 } }
   $pc = NewForm 'props'
   $pdfm = Join-Path $pc 'uGridWrite.dfm'
   function RunWith($exe, [string[]]$a) {
@@ -158,13 +158,22 @@ try {
     [pscustomobject]@{ Out = $o; Code = $LASTEXITCODE }
   }
   function Strip($json) { $o = $json | ConvertFrom-Json -AsHashtable | ForEach-Object { $_ }; foreach ($k in 'selection', 'propertyChanges', 'dfmText') { $o.Remove($k) }; $o | ConvertTo-Json -Depth 30 -Compress }
+  function Norm([string]$s) {
+    $s = $s.Replace("`r`n", "`n").Replace($pdfm, '<DFM>').Replace($pdfm.Replace('\', '\\'), '<DFM>')
+    # the plan hash is a hash OVER the dfm path (measured: the same dfm in two folders gives two hashes), so it cannot be pinned
+    $s = $s -replace '(?m)^# plan [0-9a-f]+', '# plan <HASH>' -replace '"plan":"[0-9a-f]+"', '"plan":"<HASH>"'
+    (($s -split "`n") | Where-Object { $_ -notmatch '^\(loaded defaults' }) -join "`n"
+  }
   foreach ($v in 'tvOrders', 'DBGrid1') {
-    $old = RunWith $OldExe @('--dfm', $pdfm, '--to', $v)
+    $gt = Norm (Get-Content -LiteralPath (Join-Path $gold "p1-1.61-$v.txt") -Raw)
+    $gj = Norm (Get-Content -LiteralPath (Join-Path $gold "p1-1.61-$v.json") -Raw)
     $new = RunWith $Exe @('--dfm', $pdfm, '--to', $v)
-    $oj = RunWith $OldExe @('--dfm', $pdfm, '--to', $v, '--json')
     $nj = RunWith $Exe @('--dfm', $pdfm, '--to', $v, '--json')
+    $nt = (Norm $new.Out).TrimEnd("`n"); $gt = $gt.TrimEnd("`n"); $njn = (Norm $nj.Out).TrimEnd("`n"); $gj = $gj.TrimEnd("`n")
     $nk = $null; try { $nk = $nj.Out | ConvertFrom-Json | ForEach-Object { $_ } } catch { }
-    Check "P1 $v without --columns: the text is the previous engine's byte for byte; the JSON too, apart from the three new keys (empty)" (($old.Code -eq 0) -and ($new.Out -eq $old.Out) -and ($null -ne $nk) -and (@($nk.selection).Count -eq 0) -and (@($nk.propertyChanges).Count -eq 0) -and (@($nk.dfmText).Count -eq 0) -and ((Strip $nj.Out) -eq (Strip $oj.Out))) "old:`n$($old.Out)`nnew:`n$($new.Out)"
+    Check "P1 $v without --columns: the text is the 1.61 engine's (pinned golden) byte for byte; the JSON too, apart from the three new keys (empty)" (($new.Code -eq 0) -and ($nt -eq $gt) -and ($null -ne $nk) -and (@($nk.selection).Count -eq 0) -and (@($nk.propertyChanges).Count -eq 0) -and (@($nk.dfmText).Count -eq 0) -and ((Strip $njn) -eq (Strip $gj))) "golden:`n$gt`nnew:`n$nt"
+    # positive control: the comparison is CAPABLE of failing -- a golden with one byte changed must differ from the same output
+    Check "P1c $v positive control: a golden changed by one character is NOT equal to the engine output (text and JSON)" (($nt -ne ($gt + 'x')) -and ($nt -ne $gt.Replace('write-grid', 'write-gri')) -and ((Strip $njn) -ne (Strip ($gj.Replace('"verb"', '"verbX"'))))) 'the comparison cannot fail'
   }
   $r = Run @('--dfm', $pdfm, '--to', 'tvOrders', '--columns', 'tvNope')
   Check 'P12 --columns naming a column the view lacks: exit 2, the message lists its columns' (($r.Code -eq 2) -and ($r.Out -match 'has no column tvNope; its columns: tvOrdersQTY')) $r.Out

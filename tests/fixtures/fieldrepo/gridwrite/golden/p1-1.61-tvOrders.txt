@@ -1,0 +1,12 @@
+# plan 932cb6b8cc89aa01
+write-grid ORDERS -> tvOrders (TcxGridDBTableView) in uGridWrite.dfm: 7 changes, 0 blocked
+direction repo-to-dfm, 7 changes, 0 blocked, 0 unchecked
+[1] insert uGridWrite.dfm tvOrdersPRICE:  -> TcxGridDBColumn PRICE
+[2] insert uGridWrite.dfm tvOrdersID:  -> TcxGridDBColumn ID
+[3] insert uGridWrite.dfm tvOrdersSTATUS_ICON:  -> TcxGridDBColumn (graphic STATUS_ICON) OnCustomDrawCell = tvOrdersSTATUS_ICONCustomDrawCell
+[4] insert uGridWrite.dfm tvOrdersTOTAL:  -> TcxGridDBColumn TOTAL (calculated)
+[5] insert uGridWrite.dfm tvOrdersSTATUS_NAME:  -> TcxGridDBColumn STATUS_NAME (lookup)
+[6] insert uGridWrite.dfm tvOrdersNOTE:  -> TcxGridDBColumn NOTE
+  NOTE: memOrders has no persistent field NOTE: the column shows nothing until it has (Write Field Info into Dataset)
+[7] insert uGridWrite.dfm tvOrdersLABEL_TEXT:  -> TcxGridDBColumn (text LABEL_TEXT) OnGetDisplayText = tvOrdersLABEL_TEXTGetDisplayText
+dry run: nothing written (add --apply, or --select <file> with the # plan line and the ids, to write)
