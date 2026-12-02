@@ -319,6 +319,10 @@ begin
   Result:= ExtractIncludeUses(ASites, AParser, AHostPath, AImplementationLine, nil);
 end;
 
+{ 1.65 X11: the text of the depth-0 include at AIdx with each nested include's own (recursively composed)
+  text spliced over its directive; defined after DirectiveEnd. }
+function ComposeIncludeText(const ASites: TArray<TPPIncludeSite>; AIdx: Integer): string; forward;
+
 // 1.63 X2: one past the comment (line, brace or paren-star) that starts at
 // AText[K]; K itself when no comment starts there.
 function SkipCommentAt(const AText: string; K: Integer): Integer;
@@ -395,7 +399,7 @@ begin
     begin
       Site:= ASites[I];
       if Site.Depth <> 0 then Continue;
-      Body:= TEncoding.UTF8.GetString(Site.Resolved);
+      Body:= ComposeIncludeText(ASites, I); // 1.65 X11: nested includes spliced in
       InList:= (I < Length(AInUses)) and AInUses[I];
       Lines:= LineCount(Body);
       Shift1:= 0;
@@ -714,6 +718,54 @@ begin
   end;
 end;
 
+{ 1.65 X11: composed bytes of the include at AIdx (its subtree ends before ANext). }
+function ComposeBytes(const ASites: TArray<TPPIncludeSite>; AIdx: Integer; out ANext: Integer): TBytes;
+var
+  Raw         : TBytes;
+  J, Next     : Integer;
+  Offs, Stops : TList<Integer>;
+  Kids        : TList<TBytes>;
+  Off, Stop, N: Integer;
+begin
+  Raw:= ASites[AIdx].Resolved;
+  Offs := TList<Integer>.Create;
+  Stops:= TList<Integer>.Create;
+  Kids := TList<TBytes>.Create;
+  try
+    J:= AIdx + 1;
+    while (J < Length(ASites)) and (ASites[J].Depth > ASites[AIdx].Depth) do
+    begin
+      if ASites[J].Depth = ASites[AIdx].Depth + 1 then
+      begin
+        Off := OffsetOf(Raw, ASites[J].HostLine, ASites[J].HostCol);
+        Stop:= DirectiveEnd(Raw, Off);
+        Kids.Add(ComposeBytes(ASites, J, Next));
+        Offs.Add(Off);
+        Stops.Add(Stop);
+        J:= Next;
+      end
+      else
+        Inc(J);
+    end;
+    ANext:= J;
+    Result:= Raw;
+    for N:= Kids.Count - 1 downto 0 do
+      // Resolved holds the nested directive BLANKED (Preprocess discards child text): then Stop = Off and the child is inserted.
+        Result:= Copy(Result, 0, Offs[N]) + Kids[N] + Copy(Result, Stops[N], Length(Result));
+  finally
+    Kids.Free;
+    Stops.Free;
+    Offs.Free;
+  end;
+end;
+
+function ComposeIncludeText(const ASites: TArray<TPPIncludeSite>; AIdx: Integer): string;
+var
+  Next: Integer;
+begin
+  Result:= TEncoding.UTF8.GetString(ComposeBytes(ASites, AIdx, Next));
+end;
+
 function MarkUsesListIncludes(const ASites: TArray<TPPIncludeSite>; const ARaw: TBytes;
   var AParseBytes: TBytes): TArray<Boolean>;
 var
@@ -745,9 +797,9 @@ begin
       and not InUsesClause(AParseBytes, Off) then
     begin
       Result[I]:= False;
-      if LastSignificantChar(TEncoding.UTF8.GetString(ASites[I].Resolved)) = ',' then Continue;
+      if LastSignificantChar(ComposeIncludeText(ASites, I)) = ',' then Continue;
     end;
-    case LastSignificantChar(TEncoding.UTF8.GetString(ASites[I].Resolved)) of
+    case LastSignificantChar(ComposeIncludeText(ASites, I)) of
       ';': Term:= ';';
       ',': Term:= ',';
     else
@@ -841,7 +893,7 @@ begin
     if not AllBlank then Continue;
     Prev:= PrevSignificantByte(AParseBytes, Off);
     if Prev < 0 then Continue;
-    Text:= TEncoding.UTF8.GetString(ASites[I].Resolved);
+    Text:= ComposeIncludeText(ASites, I);
     // REVFIX B1: an include ending in ',' supplies a LIST HEAD ('({$I a.inc} b)' with a.inc = 'x,').
     // Left blank it parses in every list (enum, arguments, array-const table); '0' would not, and
     // even '0,' is a parse error in an enum. After ',' MarkUsesListIncludes already planted its name.
