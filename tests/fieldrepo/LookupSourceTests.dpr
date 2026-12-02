@@ -699,7 +699,20 @@ begin
   var Rq:= Req(Form, '', '');
   Rq.Table:= 'CUSTOMER';
   R:= ResolveLookupSource(Rq, O);
-  Check('IX CUSTOMER: dmMain.qryCust RANKED (SQL set in code)', (R.Status = lsRanked) and R.Reason.Contains('SQL'), Dump(R));
+  { 1.63 X6-3: with the index facts read, the code SQL ('SELECT ID FROM CUSTOMER', unfiltered) is tested like DFM SQL
+    and passes -> PROVED, still warned as never opened; an index without the facts (pre-1.63 stamp) keeps the 1.62
+    answer RANKED "SQL set in code". }
+  var CustSqlKnown:= False;
+  for X in Facts.Mentions('dmMain.TdmMain.qryCust') do
+    if SameText(X.Member, 'SQL') and X.CodeSqlKnown then
+      CustSqlKnown:= True;
+  if CustSqlKnown then
+    Check('IX CUSTOMER: dmMain.qryCust PROVED (1.63 code SQL unfiltered), warned never opened',
+      (R.Status = lsProved) and (ChosenRef(R) = 'dmMain.qryCust') and (Length(R.Warnings) > 0)
+      and R.Warnings[High(R.Warnings)].Contains('never opened'), Dump(R))
+  else
+    Check('IX CUSTOMER: dmMain.qryCust RANKED (SQL set in code, no 1.63 facts)', (R.Status = lsRanked)
+      and R.Reason.Contains('SQL'), Dump(R));
   Rq.Table:= 'CODES';
   R:= ResolveLookupSource(Rq, O);
   Check('IX CODES: FMTCodes (O6) + dmMain.qryCodes (handler not indexed) -> RANKED', (R.Status = lsRanked)

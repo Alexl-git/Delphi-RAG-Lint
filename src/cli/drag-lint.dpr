@@ -126,6 +126,7 @@ uses
   DRagLint.Lint.PlatformDivergent in '..\lint\DRagLint.Lint.PlatformDivergent.pas',
   DRagLint.Lint.ProjectChecks.Parse in '..\lint\DRagLint.Lint.ProjectChecks.Parse.pas',
   DRagLint.Lint.ProjectRules in '..\lint\DRagLint.Lint.ProjectRules.pas',
+  DRagLint.Lint.FormatSettingsWrites in '..\lint\DRagLint.Lint.FormatSettingsWrites.pas', { v163 FP-TAIL163 }
   DRagLint.Lint.TaintRules in '..\lint\DRagLint.Lint.TaintRules.pas',
   DRagLint.Lint.EnumOrdinalPersisted in '..\lint\DRagLint.Lint.EnumOrdinalPersisted.pas',
   DRagLint.Lint.SchemaRules in '..\lint\DRagLint.Lint.SchemaRules.pas',
@@ -273,6 +274,7 @@ uses
   DRagLint.FieldRepo.EventGen in '..\sql\DRagLint.FieldRepo.EventGen.pas', { v161 FRAME2 scaffold, lane FR2-EVENTS }
   DRagLint.FieldRepo.LookupTier in '..\sql\DRagLint.FieldRepo.LookupTier.pas', { v162 LOOKUP-SPEC commit 1, lane LOOKUP-SPEC }
   DRagLint.FieldRepo.LookupFacts in '..\sql\DRagLint.FieldRepo.LookupFacts.pas', { v162 LOOKUP-SPEC commit 1, lane LOOKUP-RES }
+  DRagLint.Analysis.V163Facts in '..\analysis\DRagLint.Analysis.V163Facts.pas', { v163 EXT163-FACTS readers; used by FieldRepo.LookupFacts (LK-PROOF) }
   DRagLint.FieldRepo.LookupTables in '..\sql\DRagLint.FieldRepo.LookupTables.pas', { v162 LOOKUP-SPEC commit 1, lane LOOKUP-ORM3-S }
   DRagLint.FieldRepo.LookupSource in '..\sql\DRagLint.FieldRepo.LookupSource.pas', { v162 LOOKUP-SPEC commit 1, lane LOOKUP-RES }
   DRagLint.FieldRepo.LookupLocal in '..\sql\DRagLint.FieldRepo.LookupLocal.pas', { v162 LOOKUP-SPEC commit 1, lane LOOKUP-LOCAL }
@@ -341,6 +343,8 @@ uses
   DRagLint.FieldRepo.ConstMark in '..\sql\DRagLint.FieldRepo.ConstMark.pas',
   DRagLint.FieldRepo.ConstGen in '..\sql\DRagLint.FieldRepo.ConstGen.pas',
   DRagLint.FieldRepo.FibConsumer in '..\sql\DRagLint.FieldRepo.FibConsumer.pas',
+  DRagLint.FieldRepo.RegenProc in '..\sql\DRagLint.FieldRepo.RegenProc.pas', { v163 RG-PROC; verbs in 1.64 (RG-CLI) }
+  DRagLint.FieldRepo.RegenProcFb in '..\sql\DRagLint.FieldRepo.RegenProcFb.pas', { v163 RG-PROC }
   DRagLint.FieldRepo.ConstDataModule in '..\sql\DRagLint.FieldRepo.ConstDataModule.pas',
   DRagLint.FieldRepo.SchemaSeed in '..\sql\DRagLint.FieldRepo.SchemaSeed.pas',
   DRagLint.FieldRepo.DfmRead in '..\sql\DRagLint.FieldRepo.DfmRead.pas',
