@@ -9404,7 +9404,7 @@ begin
   Result:= AName;
   for var I: Integer:= AFrom to High(AMarks) do
     if AMarks[I] = '^' then Exit('')
-    else Result:= Result + AMarks[I];
+    else Result:= Result + AMarks[I]; // dl:ok concat-in-loop@d313 -- 1.65 X5: one short mark per selector of ONE receiver segment (a handful at most)
 end;
 
 function TCallResolver.TypeOfSelectorChain(const ACallRef: TReference; const AReceiverExpr: string;

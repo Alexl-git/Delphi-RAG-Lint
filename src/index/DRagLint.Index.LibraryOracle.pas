@@ -1030,7 +1030,7 @@ end;
 { 1.65 EXT165-RES X4: AWord is one blank-separated word of ADirectives (`default` is not in `nodefault`). }
 function HasDirectiveWord(const ADirectives, AWord: string): Boolean;
 begin
-  Result:= Pos(' ' + LowerCase(AWord) + ' ', ' ' + LowerCase(Trim(ADirectives)) + ' ') > 0;
+  Result:= (' ' + LowerCase(Trim(ADirectives)) + ' ').Contains(' ' + LowerCase(AWord) + ' ');
 end;
 
 { 1.65 EXT165-RES X5: the index ranges of a STATIC array type text, split at the top-level commas of its first
@@ -1847,9 +1847,11 @@ begin
   AReason:= R_NO_MEMBER;
   { A member the subscript follows directly: an indexed property's subscript is its OWN index (`L.Items[0]`),
     an array member's is the array's. }
-  if (Last <> '') and not Last.EndsWith(']') and DeclaringMember(C, Last, Hit)
-     and (((Hit.Kind = skProperty) and HasDirectiveWord(Hit.Directives, PROPERTY_INDEXED_DIRECTIVE))
-          or (ArrayElementText(MemberTypeText(Hit)) <> '')) then Exit;
+  if (Last <> '') and not Last.EndsWith(']') and DeclaringMember(C, Last, Hit) then
+  begin
+    var OwnIndex: Boolean:= (Hit.Kind = skProperty) and HasDirectiveWord(Hit.Directives, PROPERTY_INDEXED_DIRECTIVE);
+    if OwnIndex or (ArrayElementText(MemberTypeText(Hit)) <> '') then Exit;
+  end;
   if not StepPending(C, Last, AUses, AReason) then Exit;
   var Props: TArray<TSymbol>:= DefaultProperties(C);
   AReason:= R_NO_MEMBER;
