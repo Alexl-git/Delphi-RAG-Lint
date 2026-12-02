@@ -421,11 +421,21 @@ begin
   Result:= False;
 end;
 
+{ v164 CLI-TAILS: the size of the linted source in bytes, 0 when it cannot be read (the budget then stays unscaled). }
+function SourceSizeOf(const APath: string): Int64;
+begin
+  try
+    Result:= if (APath <> '') and TFile.Exists(APath) then TFile.GetSize(APath) else 0;
+  except
+    on Exception do Result:= 0;
+  end;
+end;
+
 class function TV151Dispatch.CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>;
 begin
   Result:= nil;
   if Length(GIds) = 0 then Exit;
-  var BudgetMs: Integer:= RuleBudgetEffectiveMs(ACtx.Cfg.RuleTimeBudgetMs);
+  var BudgetMs: Integer:= RuleBudgetScaledMs(RuleBudgetEffectiveMs(ACtx.Cfg.RuleTimeBudgetMs), SourceSizeOf(ACtx.Path));
   RuleBudgetBeginFile(BudgetMs);
   try
     for var E: TLaneEntry in GLanes do

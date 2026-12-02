@@ -391,6 +391,8 @@ type
     FNotIdentBy: TDictionary<string, TConversionClass>;
     FLibMemberTypes: TDictionary<string, string>;
     FDecided   : TDictionary<string, Boolean>;
+    FSubProbe  : Integer; { v164: 0 not probed, 1 the index has ref_subscript_types, 2 it has not }
+    function HasSubscriptTypes: Boolean;
     function FileOf(const pPath: string): TMaskedSource;
     function LibMemberType(const pQName: string): string;
     function LibraryMemberOperand(pFileId: Int64; pLine, pCol: Integer; const pName: string; out pTypeText, pVia: string): Boolean;
@@ -559,13 +561,13 @@ begin
   Result:= CharInSet(pC, ['A'..'Z', 'a'..'z', '0'..'9', '_']);
 end;
 
-// The offset of the parenthesis closing the one at pOpen, within [pOpen, pEnd); 0 when the line ends first.
-function MatchingParen(const pMasked: string; pOpen, pEnd: Integer): Integer;
+// The offset of the closing delimiter pClose matching the pOpenCh at pOpen, within [pOpen, pEnd); 0 when the line ends first.
+function MatchingDelim(const pMasked: string; pOpen, pEnd: Integer; pOpenCh, pCloseCh: Char): Integer;
 begin
   var Depth:= 0;
   for var I:= pOpen to pEnd - 1 do
-    if pMasked[I] = '(' then Inc(Depth)
-    else if pMasked[I] = ')' then
+    if pMasked[I] = pOpenCh then Inc(Depth)
+    else if pMasked[I] = pCloseCh then
     begin
       Dec(Depth);
       if Depth = 0 then Exit(I);
@@ -573,15 +575,24 @@ begin
   Result:= 0;
 end;
 
+// The offset of the parenthesis closing the one at pOpen, within [pOpen, pEnd); 0 when the line ends first.
+function MatchingParen(const pMasked: string; pOpen, pEnd: Integer): Integer;
+begin
+  Result:= MatchingDelim(pMasked, pOpen, pEnd, '(', ')');
+end;
+
 // Reads `a.b(args).c` from pFrom up to pClose (exclusive). True when the operand is exactly such a chain; pLast is the
 // offset of its last identifier, pLen that identifier's length. pWhy names what stopped it otherwise.
-function ChainEnd(const pMasked: string; pFrom, pClose: Integer; out pLast, pLen: Integer; out pWhy: string): Boolean;
+// v164 CLI-TAILS: a chain may END in ONE subscript on a name that is not a call (`FArr[0]`, `a.B[i]`): pIndexed is then True and
+// pLast / pLen name the indexed identifier -- the row that types the operand is its ref_subscript_types row (the element type).
+function ChainEnd(const pMasked: string; pFrom, pClose: Integer; out pLast, pLen: Integer; out pIndexed: Boolean; out pWhy: string): Boolean;  // dl:ok too-many-exit-points -- REVIEWED 2026-12-02 v164 CLI-TAILS: guard clauses, each declining one operand shape and naming it in pWhy; the subscript arm adds the same kind
 var
   I: Integer;
 begin
   Result:= False;
   pLast := 0;
   pLen  := 0;
+  pIndexed:= False;
   pWhy  := 'the operand is not an identifier chain';
   I:= pFrom;
   while True do
@@ -601,14 +612,30 @@ begin
       Exit;
     end;
     while (I < pClose) and (pMasked[I] = ' ') do Inc(I);
+    var IsCall:= False;
     if (I < pClose) and (pMasked[I] = '(') then
     begin
       var Close:= MatchingParen(pMasked, I, pClose);
       if Close = 0 then Exit;
       I:= Close + 1;
+      IsCall:= True;
       while (I < pClose) and (pMasked[I] = ' ') do Inc(I);
     end;
     if I >= pClose then Exit(True);
+    if (pMasked[I] = '[') and not IsCall then
+    begin
+      var CloseBr:= MatchingDelim(pMasked, I, pClose, '[', ']');
+      if CloseBr = 0 then Exit;
+      I:= CloseBr + 1;
+      while (I < pClose) and (pMasked[I] = ' ') do Inc(I);
+      if I >= pClose then
+      begin
+        pIndexed:= True;
+        Exit(True);
+      end;
+      pWhy:= 'the operand is indexed more than once, or continues after its subscript';
+      Exit;
+    end;
     if pMasked[I] = '.' then
     begin
       Inc(I);
@@ -949,6 +976,24 @@ begin
   end;
 end;
 
+// v164 CLI-TAILS: an index older than 1.63 has no ref_subscript_types table; probed once.
+function TCastPlanner.HasSubscriptTypes: Boolean;
+begin
+  if FSubProbe = 0 then
+  begin
+    var Q:= TFDQuery.Create(nil);
+    try
+      Q.Connection:= FConn;
+      Q.SQL.Text:= 'SELECT 1 FROM sqlite_master WHERE type = ''table'' AND name = ''ref_subscript_types''';
+      Q.Open;
+      FSubProbe:= if Q.Eof then 2 else 1;
+    finally
+      Q.Free;
+    end;
+  end;
+  Result:= FSubProbe = 1;
+end;
+
 function TCastPlanner.DeclIsConditional(const pSym: TSymRow): Boolean;
 begin
   Result:= False;
@@ -1082,8 +1127,9 @@ begin
       Exit;
     end;
   var Last, Len: Integer;
+  var Indexed: Boolean;
   var Why: string;
-  if not ChainEnd(F.Masked, Open + 1, Close, Last, Len, Why) then
+  if not ChainEnd(F.Masked, Open + 1, Close, Last, Len, Indexed, Why) then
   begin
     Refuse(Site, 'operand-shape', Why);
     Exit;
@@ -1098,7 +1144,14 @@ begin
   var Q:= TFDQuery.Create(nil);
   try
     Q.Connection:= FConn;
-    Q.SQL.Text:= 'SELECT r.symbol_id, t.type_symbol_id, t.type_qname, t.via FROM refs r JOIN ref_types t ON t.ref_id = r.id ' +
+    { v164: `FArr[0]` -- the row is ref_subscript_types (1.63 F6) on the name the subscript follows, never ref_types (the container) }
+    if Indexed and not HasSubscriptTypes then
+    begin
+      Refuse(Site, 'operand-untyped', Format('the index has no ref_subscript_types (re-index with 1.63 or later): the element type of %s is not known', [OperandName]));
+      Exit;
+    end;
+    Q.SQL.Text:= (if Indexed then 'SELECT r.symbol_id, t.type_symbol_id, t.type_qname, ''subscript'' AS via FROM refs r JOIN ref_subscript_types t ON t.ref_id = r.id '
+                  else 'SELECT r.symbol_id, t.type_symbol_id, t.type_qname, t.via FROM refs r JOIN ref_types t ON t.ref_id = r.id ') +
                  'WHERE r.file_id = :f AND r.start_line = :l AND r.start_col = :c AND r.name_text = :n COLLATE NOCASE ORDER BY r.id LIMIT 1';
     Q.ParamByName('f').AsLargeInt  := pFileId;
     Q.ParamByName('l').AsInteger   := pLine;
@@ -1118,7 +1171,7 @@ begin
   end;
   { T6 (1.63): a library member (`Memo.Lines`, an inherited `Owner`) has no ref_types row; its declared type is read
     from the library index through the ref's external_target }
-  HasRow:= HasRow or LibraryMemberOperand(pFileId, pLine, OperandCol, OperandName, OperandQName, OperandVia);
+  HasRow:= HasRow or (not Indexed and LibraryMemberOperand(pFileId, pLine, OperandCol, OperandName, OperandQName, OperandVia));
   if not HasRow then
   begin
     Refuse(Site, 'operand-untyped', Format('the index has no static type for %s', [OperandName]));
@@ -1373,8 +1426,9 @@ begin
   var Close:= MatchingParen(F.Masked, Open, Stop);
   if Close = 0 then Exit;
   var Last, Len: Integer;
+  var Indexed: Boolean;
   var Why: string;
-  if ChainEnd(F.Masked, Open + 1, Close, Last, Len, Why) then Result:= Last - F.Starts[pLine] + 1;
+  if ChainEnd(F.Masked, Open + 1, Close, Last, Len, Indexed, Why) and not Indexed then Result:= Last - F.Starts[pLine] + 1;
 end;
 
 // T6 (1.63): `TStrings(Memo.Lines)`, `TComponent(Owner)` -- a call with no cast row and no binding whose operand ends in
