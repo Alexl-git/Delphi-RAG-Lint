@@ -15,6 +15,10 @@ begin
   Q.Open(Format('select id from t where a = %s and b = %d', [X, N]));  // FIRE sql-injection-format
   Q.ExecSQL(Format('delete from t where name = %s', [X]));  // FIRE sql-injection-format
   Q.Connection.ExecSQL(Format('update t set a = 1 where name = %s', [X]));  // FIRE sql-injection-format
+  Q.SQL.Text := Format('select * from t where a <> %s', [X]);  // FIRE sql-injection-format
+  Q.SQL.Text := Format('select * from t where a like %s', [X]);  // FIRE sql-injection-format
+  Q.SQL.Text := Format('select * from t where a in (1, %s)', [X]);  // FIRE sql-injection-format
+  Q.SQL.Text := Format('insert into t (a) values (%s)', [X]);  // FIRE sql-injection-format
   C.SSLOptions.Method := sslvSSLv3;  // FIRE weak-tls-version
   C.SSLOptions.SSLVersions := [sslvSSLv2, sslvTLSv1_2];  // FIRE weak-tls-version
   C.SSLOptions.SSLVersions := [sslvTLSv1];  // FIRE weak-tls-version
