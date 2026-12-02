@@ -23054,6 +23054,7 @@ begin
     outer TMaps/TClear are unconditional: they are two reads for the whole pass. }
   Profiled:= GetEnvironmentVariable('DRAGLINT_PROFILE') <> '';
   AccRes  := 0; AccRcv := 0; AccGuard:= 0; AccEdge:= 0;
+  TMark   := 0; { 1.63 F2: read only under `if Profiled`, but dcc cannot see that (W1036) }
   FollowUp:= False;
   { SCOPED OR WHOLE-DATABASE -- decided once, here, and reported on the pass's
     own line so an operator can see which shape ran. ScopedResolveIsSound carries
