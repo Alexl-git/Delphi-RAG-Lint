@@ -30,6 +30,9 @@ uses
   FireDAC.Phys.FB,
   FireDAC.Phys.FBDef,
   FireDAC.Phys.IBBase,
+  FireDAC.Phys.SQLite,
+  FireDAC.Phys.SQLiteDef,
+  FireDAC.Stan.ExprFuncs,
   FireDAC.ConsoleUI.Wait,
   FireDAC.Stan.Param,
   FireDAC.DatS,
@@ -37,6 +40,9 @@ uses
   FireDAC.DApt,
   FireDAC.Comp.DataSet,
   FireDAC.Comp.Client,
+  DRagLint.FieldRepo.Schema in '..\..\..\..\src\sql\DRagLint.FieldRepo.Schema.pas',
+  DRagLint.FieldRepo.ChangeSet in '..\..\..\..\src\sql\DRagLint.FieldRepo.ChangeSet.pas',
+  DRagLint.FieldRepo.SchemaSeed in '..\..\..\..\src\sql\DRagLint.FieldRepo.SchemaSeed.pas',
   DRagLint.FieldRepo.FbSchemaRead in '..\..\..\..\src\sql\DRagLint.FieldRepo.FbSchemaRead.pas',
   DRagLint.FieldRepo.BackupManifest in '..\..\..\..\src\sql\DRagLint.FieldRepo.BackupManifest.pas',
   DRagLint.FieldRepo.RegenProc in '..\..\..\..\src\sql\DRagLint.FieldRepo.RegenProc.pas',
@@ -44,7 +50,8 @@ uses
   DRagLint.FieldRepo.RegenSql in '..\..\..\..\src\sql\DRagLint.FieldRepo.RegenSql.pas',
   DRagLint.FieldRepo.RegenPlan in '..\..\..\..\src\sql\DRagLint.FieldRepo.RegenPlan.pas',
   DRagLint.FieldRepo.RegenVerify in '..\..\..\..\src\sql\DRagLint.FieldRepo.RegenVerify.pas',
-  DRagLint.FieldRepo.RegenVerifyFb in '..\..\..\..\src\sql\DRagLint.FieldRepo.RegenVerifyFb.pas';
+  DRagLint.FieldRepo.RegenVerifyFb in '..\..\..\..\src\sql\DRagLint.FieldRepo.RegenVerifyFb.pas',
+  DRagLint.CLI.RepoRegen in '..\..\..\..\src\cli\DRagLint.CLI.RepoRegen.pas';
 
 const
   FACTS_A = 'COLUMN T.A'#9'pos=0 type=INTEGER'#13#10'INDEX I1'#9'table=T'#13#10;
@@ -339,7 +346,7 @@ begin
     vInput.Procedural := ReadProceduralObjects(vConn, []);
     for vTable in vInput.Source.Tables do
       if vTable.RelationKind = 'persistent' then
-        vInput.RowCounts := vInput.RowCounts + [TRgTableCount.Create(vTable.Name,
+        vInput.RowCounts := vInput.RowCounts + [RgTableCount(vTable.Name,
           vConn.ExecSQLScalar('SELECT COUNT(*) FROM ' + QuoteName(vTable.Name)))];
   finally
     vConn.Free;
@@ -366,6 +373,76 @@ begin
   end;
 end;
 
+{ ---- C: the CLI adapter (repo regen-plan / regen-verify), end to end on the live files ------------------------------ }
+
+procedure TestCli(const pSourceFile, pTargetFile: string);
+var
+  vRepoPath, vPlanDir, vManifest: string;
+  vConn: TFDConnection;
+  vSources: TFbSchemaSources;
+  vModel: TFbSchemaModel;
+  vSet: TFrChangeSet;
+  vWarn: TArray<string>;
+  vArgs: TRegenArgs;
+  vEntry: TFrBackupEntry;
+  vHash: string;
+begin
+  vArgs := ParseRegenArgs(['--plan-dir', 'P', '--source', 'S', '--target', 'T', '--for-swap', '--select', 'all', '--json']);
+  Check('C1 flags parse', (vArgs.PlanDir = 'P') and (vArgs.Source = 'S') and (vArgs.Target = 'T') and vArgs.ForSwap
+    and (vArgs.Select = 'all') and vArgs.Json and (vArgs.Output = ''));
+  vRepoPath := TPath.Combine(GDir, 'live.dlrepo');
+  CreateRepository(vRepoPath, REPO_SCHEMA_VERSION_REGEN);
+  vPlanDir := TPath.Combine(GDir, 'cliplan');
+  Check('C2 regen-plan on a repository without captured facts is refused (2)',
+    RunRepoRegenPlan(vRepoPath, ParseRegenArgs(['--output', vPlanDir])) = 2);
+  vConn := OpenConn(pSourceFile, False);
+  try
+    vSources := OpenFbSchemaSources(vConn);
+    try
+      vModel := ReadSchemaModel(vSources, 'live', pSourceFile);
+    finally
+      FreeFbSchemaSources(vSources);
+    end;
+  finally
+    vConn.Free;
+  end;
+  vConn := OpenRepository(vRepoPath, False);
+  try
+    vSet := PlanSchemaChanges(vConn, vModel, ssmSeed, vWarn);
+    ApplySchemaChanges(vConn, vModel, ssmSeed, vSet.Changes, Now);
+  finally
+    vConn.Free;
+  end;
+  Check('C3 regen-plan without --output is refused (2)', RunRepoRegenPlan(vRepoPath, ParseRegenArgs(['--source', ScratchConn(pSourceFile)])) = 2);
+  Check('C4 an unknown --select id is refused (2)', RunRepoRegenPlan(vRepoPath, ParseRegenArgs(['--source', ScratchConn(pSourceFile),
+    '--output', TPath.Combine(GDir, 'bad'), '--select', 'drop-table:NOPE'])) = 2);
+  { SchemaSeed stores the quoted table "Mixed Case" with upper-cased column rows (filed by lane RG-A): the plan must
+    BLOCK dropping its two columns -- never drop them silently -- and keep the source shape (exit 1) }
+  Check('C5 regen-plan from the repository seeded by refresh-schema + the live source: written, BLOCKED present (1)',
+    (RunRepoRegenPlan(vRepoPath, ParseRegenArgs(['--source', ScratchConn(pSourceFile), '--output', vPlanDir])) = 1)
+    and CheckPlanDir(vPlanDir, vHash)
+    and TFile.ReadAllText(TPath.Combine(vPlanDir, RG_FILE_REPORT)).Contains('BLOCKED drop-column:Mixed Case.Id')
+    and TFile.ReadAllText(TPath.Combine(vPlanDir, RG_FILE_REPORT)).Contains('changes: 2, BLOCKED: 2'));
+  Check('C6 regen-verify of the built target against the CLI plan: 0 (the repository round trip lost no fact)',
+    RunRepoRegenVerify(ParseRegenArgs(['--plan-dir', vPlanDir, '--source', ScratchConn(pSourceFile), '--target', ScratchConn(pTargetFile)])) = 0);
+  Check('C7 regen-verify with a changed row: 1', RunRepoRegenVerify(ParseRegenArgs(['--plan-dir', vPlanDir, '--source', ScratchConn(pSourceFile),
+    '--target', ScratchConn(TPath.Combine(GDir, 'row.fdb'))])) = 1);
+  Check('C8 regen-verify without --target is refused (2)', RunRepoRegenVerify(ParseRegenArgs(['--plan-dir', vPlanDir, '--source',
+    ScratchConn(pSourceFile)])) = 2);
+  Check('C9 --for-swap without a backup that covers this source is refused (2)', RunRepoRegenVerify(ParseRegenArgs(['--plan-dir', vPlanDir, '--source',
+    ScratchConn(pSourceFile), '--target', ScratchConn(pTargetFile), '--for-swap'])) = 2);
+  vManifest := TPath.Combine(GDir, 'backups.txt');
+  vEntry := Default(TFrBackupEntry);
+  vEntry.FileName := TPath.Combine(GDir, 'src.fbk');
+  vEntry.Database := pSourceFile;
+  vEntry.Verified := fbvFull;
+  vEntry.CreatedUtc := IncMinute(TTimeZone.Local.ToUniversalTime(Now), 1);
+  vEntry.ModifiedUtc := vEntry.CreatedUtc;
+  AddToBackupManifest(vManifest, vEntry);
+  Check('C10 --for-swap with a verified backup newer than the source: 0 and the swap card',
+    RunRepoRegenVerify(ParseRegenArgs(['--plan-dir', vPlanDir, '--source', ScratchConn(pSourceFile), '--target', ScratchConn(pTargetFile),
+    '--for-swap', '--backup-manifest', vManifest])) = 0);
+end;
 procedure TestLive;
 var
   vEmbed, vSourceFile, vTargetFile, vPlanDir, vSql, vFailures, vStamp: string;
@@ -419,6 +496,7 @@ begin
   Check('F9 positive control: an extra duplicate row in a table without a key is a rows finding', HasKind(vItems, rvkRows, 'Mixed Case'),
     ItemsText(vItems));
 
+  TestCli(vSourceFile, vTargetFile);
   Check('F10 source as target is refused', Raises(procedure begin RunRegenVerify(vPlanDir, ScratchConn(vSourceFile),
     ScratchConn(vSourceFile)) end, 'same database'));
   TFile.AppendAllText(TPath.Combine(vPlanDir, '20-tables.sql'), '-- edited' + #13#10);

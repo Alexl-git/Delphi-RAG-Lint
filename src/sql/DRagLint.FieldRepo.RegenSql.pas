@@ -145,12 +145,12 @@ end;
 
 function FindDomain(const pModel: TFbSchemaModel; const pName: string; out pDomain: TFbDomain): Boolean;
 var
-  vDomain: TFbDomain;
+  VDomain: TFbDomain;
 begin
-  for vDomain in pModel.Domains do
-    if vDomain.Name = pName then
+  for VDomain in pModel.Domains do
+    if VDomain.Name = pName then
     begin
-      pDomain := vDomain;
+      pDomain := VDomain;
       Exit(True);
     end;
   pDomain := Default(TFbDomain);
@@ -165,18 +165,18 @@ end;
 
 function ColumnDeclaration(const pColumn: TFbColumn; const pModel: TFbSchemaModel): string;
 var
-  vDomain: TFbDomain;
-  vHasDomain: Boolean;
+  VDomain: TFbDomain;
+  VHasDomain: Boolean;
 begin
-  vHasDomain := (pColumn.DomainName <> '') and FindDomain(pModel, pColumn.DomainName, vDomain);
+  VHasDomain := (pColumn.DomainName <> '') and FindDomain(pModel, pColumn.DomainName, VDomain);
   Result := QuoteName(pColumn.ColumnName) + ' ' + ColumnTypeText(pColumn);
   if pColumn.Identity <> fiNone then
     Result := Result + IdentityClause(pColumn)
   else if pColumn.OwnDefaultSource <> '' then
     Result := Result + ' ' + pColumn.OwnDefaultSource;
-  if (pColumn.NullFlag = 1) and (pColumn.Identity = fiNone) and not (vHasDomain and (vDomain.NullFlag = 1)) then
+  if (pColumn.NullFlag = 1) and (pColumn.Identity = fiNone) and not (VHasDomain and (VDomain.NullFlag = 1)) then
     Result := Result + ' NOT NULL';
-  if (pColumn.Collation <> '') and not (vHasDomain and (vDomain.Collation = pColumn.Collation)) then
+  if (pColumn.Collation <> '') and not (VHasDomain and (VDomain.Collation = pColumn.Collation)) then
     Result := Result + ' COLLATE ' + pColumn.Collation;
 end;
 
@@ -197,44 +197,45 @@ end;
 
 function TableColumns(const pModel: TFbSchemaModel; const pTable: string; pComputed: Boolean): TArray<TFbColumn>;
 var
-  vColumn: TFbColumn;
-  vList: TList<TFbColumn>;
+  VColumn: TFbColumn;
+  VList: TList<TFbColumn>;
 begin
-  vList := TList<TFbColumn>.Create;
+  VList := TList<TFbColumn>.Create;
   try
-    for vColumn in pModel.Columns do
-      if (vColumn.TableName = pTable) and ((vColumn.ComputedSource <> '') = pComputed) then
-        vList.Add(vColumn);
-    vList.Sort(TComparer<TFbColumn>.Construct(
+    for VColumn in pModel.Columns do
+      if (VColumn.TableName = pTable) and ((VColumn.ComputedSource <> '') = pComputed) then
+        VList.Add(VColumn);
+    VList.Sort(TComparer<TFbColumn>.Construct(
       function(const pLeft, pRight: TFbColumn): Integer
       begin
         Result := pLeft.Position - pRight.Position;
         if Result = 0 then
           Result := CompareStr(pLeft.ColumnName, pRight.ColumnName);
       end));
-    Result := vList.ToArray;
+    Result := VList.ToArray;
   finally
-    vList.Free;
+    VList.Free;
   end;
 end;
 
 function CreateTableStatement(const pTable: TFbTable; const pModel: TFbSchemaModel): string;
 var
-  vColumns: TArray<TFbColumn>;
-  vParts: TArray<string>;
+  VColumns: TArray<TFbColumn>;
+  VParts: TArray<string>;
+  VRows: string;
+  VIsTemporary: Boolean;
   i: Integer;
 begin
-  vColumns := TableColumns(pModel, pTable.Name, False);
-  if Length(vColumns) = 0 then
+  VColumns := TableColumns(pModel, pTable.Name, False);
+  if Length(VColumns) = 0 then
     raise ERgSqlError.CreateFmt('table %s has no stored column', [pTable.Name]);
-  SetLength(vParts, Length(vColumns));
-  for i := 0 to High(vColumns) do
-    vParts[i] := ColumnDeclaration(vColumns[i], pModel);
-  if (pTable.RelationKind = REPO_RELKIND_GTT_PRESERVE) or (pTable.RelationKind = REPO_RELKIND_GTT_DELETE) then
-    Result := Format('CREATE GLOBAL TEMPORARY TABLE %s (%s) ON COMMIT %s ROWS', [QuoteName(pTable.Name),
-      string.Join(', ', vParts), if pTable.RelationKind = REPO_RELKIND_GTT_PRESERVE then 'PRESERVE' else 'DELETE'])
-  else
-    Result := Format('CREATE TABLE %s (%s)', [QuoteName(pTable.Name), string.Join(', ', vParts)]);
+  SetLength(VParts, Length(VColumns));
+  for i := 0 to High(VColumns) do
+    VParts[i] := ColumnDeclaration(VColumns[i], pModel);
+  VRows := if pTable.RelationKind = REPO_RELKIND_GTT_PRESERVE then 'PRESERVE' else 'DELETE';
+  VIsTemporary := (pTable.RelationKind = REPO_RELKIND_GTT_PRESERVE) or (pTable.RelationKind = REPO_RELKIND_GTT_DELETE);
+  Result := if VIsTemporary then Format('CREATE GLOBAL TEMPORARY TABLE %s (%s) ON COMMIT %s ROWS', [QuoteName(pTable.Name),
+    string.Join(', ', VParts), VRows]) else Format('CREATE TABLE %s (%s)', [QuoteName(pTable.Name), string.Join(', ', VParts)]);
 end;
 
 function SequenceStatement(const pGenerator: TFbGenerator): string;
@@ -245,13 +246,13 @@ end;
 
 function QuotedList(const pNames: TArray<string>): string;
 var
-  vParts: TArray<string>;
+  VParts: TArray<string>;
   i: Integer;
 begin
-  SetLength(vParts, Length(pNames));
+  SetLength(VParts, Length(pNames));
   for i := 0 to High(pNames) do
-    vParts[i] := QuoteName(pNames[i]);
-  Result := string.Join(', ', vParts);
+    VParts[i] := QuoteName(pNames[i]);
+  Result := string.Join(', ', VParts);
 end;
 
 function UsingIndex(const pConstraint: TFbConstraint): string;
@@ -271,64 +272,63 @@ end;
 
 function ReferencedColumns(const pConstraint: TFbConstraint; const pModel: TFbSchemaModel): TArray<string>;
 var
-  vCon: TFbConstraint;
+  VCon: TFbConstraint;
 begin
-  for vCon in pModel.Constraints do
-    if vCon.Name = pConstraint.RefConstraint then
-      Exit(vCon.Columns);
+  for VCon in pModel.Constraints do
+    if VCon.Name = pConstraint.RefConstraint then
+      Exit(VCon.Columns);
   raise ERgSqlError.CreateFmt('foreign key %s: the referenced constraint %s is not in the plan',
     [pConstraint.Name, pConstraint.RefConstraint]);
 end;
 
 function ConstraintStatement(const pConstraint: TFbConstraint; const pModel: TFbSchemaModel): string;
 var
-  vHead: string;
+  VHead: string;
 begin
-  vHead := 'ALTER TABLE ' + QuoteName(pConstraint.TableName) + ' ADD CONSTRAINT ' + QuoteName(pConstraint.Name) + ' ';
+  VHead := 'ALTER TABLE ' + QuoteName(pConstraint.TableName) + ' ADD CONSTRAINT ' + QuoteName(pConstraint.Name) + ' ';
   if pConstraint.Kind = KIND_PK then
-    Result := vHead + 'PRIMARY KEY (' + QuotedList(pConstraint.Columns) + ')' + UsingIndex(pConstraint)
+    Result := VHead + 'PRIMARY KEY (' + QuotedList(pConstraint.Columns) + ')' + UsingIndex(pConstraint)
   else if pConstraint.Kind = KIND_UNIQUE then
-    Result := vHead + 'UNIQUE (' + QuotedList(pConstraint.Columns) + ')' + UsingIndex(pConstraint)
+    Result := VHead + 'UNIQUE (' + QuotedList(pConstraint.Columns) + ')' + UsingIndex(pConstraint)
   else if pConstraint.Kind = KIND_FK then
-    Result := vHead + 'FOREIGN KEY (' + QuotedList(pConstraint.Columns) + ') REFERENCES ' + QuoteName(pConstraint.RefTable)
+    Result := VHead + 'FOREIGN KEY (' + QuotedList(pConstraint.Columns) + ') REFERENCES ' + QuoteName(pConstraint.RefTable)
       + ' (' + QuotedList(ReferencedColumns(pConstraint, pModel)) + ')' + RuleClause('UPDATE', pConstraint.UpdateRule)
       + RuleClause('DELETE', pConstraint.DeleteRule) + UsingIndex(pConstraint)
   else if (pConstraint.Kind = KIND_CHECK) and (pConstraint.CheckSource <> '') then
-    Result := vHead + pConstraint.CheckSource
+    Result := VHead + pConstraint.CheckSource
   else
     raise ERgSqlError.CreateFmt('constraint %s: kind %s without the facts to write it', [pConstraint.Name, pConstraint.Kind]);
 end;
 
 function IndexStatements(const pIndex: TFbIndex): TArray<string>;
 var
-  vText: string;
+  VText, VTail: string;
 begin
-  vText := 'CREATE ' + (if pIndex.Unique then 'UNIQUE ' else '') + (if pIndex.Descending then 'DESCENDING ' else '')
+  VText := 'CREATE ' + (if pIndex.Unique then 'UNIQUE ' else '') + (if pIndex.Descending then 'DESCENDING ' else '')
     + 'INDEX ' + QuoteName(pIndex.Name) + ' ON ' + QuoteName(pIndex.TableName) + ' ';
-  if pIndex.ExpressionSource <> '' then
-    vText := vText + 'COMPUTED BY ' + pIndex.ExpressionSource
-  else
-    vText := vText + '(' + QuotedList(pIndex.Segments) + ')';
-  Result := [vText];
+  VTail := if pIndex.ExpressionSource <> '' then 'COMPUTED BY ' + pIndex.ExpressionSource
+    else '(' + QuotedList(pIndex.Segments) + ')';
+  VText := VText + VTail;
+  Result := [VText];
   if pIndex.Inactive then
     Result := Result + ['ALTER INDEX ' + QuoteName(pIndex.Name) + ' INACTIVE'];
 end;
 
 function ComputedStatements(const pTable: string; const pModel: TFbSchemaModel): TArray<string>;
 var
-  vColumn: TFbColumn;
-  vType: string;
+  VColumn: TFbColumn;
+  VType: string;
 begin
   Result := nil;
-  for vColumn in TableColumns(pModel, pTable, True) do
+  for VColumn in TableColumns(pModel, pTable, True) do
   begin
-    vType := '';
-    if (vColumn.DomainName = '') and (vColumn.FieldType <> 0) then { 0 = the DDL reader left the type to Firebird }
-      vType := InlineType(TypeFactsOf(vColumn.FieldType, vColumn.SubType, vColumn.FieldLength, vColumn.CharLength,
-        vColumn.Scale, vColumn.Precision, vColumn.Charset), pTable + '.' + vColumn.ColumnName) + ' ';
-    Result := Result + [Format('ALTER TABLE %s ADD %s %sCOMPUTED BY %s', [QuoteName(pTable), QuoteName(vColumn.ColumnName),
-      vType, vColumn.ComputedSource]), Format('ALTER TABLE %s ALTER COLUMN %s POSITION %d', [QuoteName(pTable),
-      QuoteName(vColumn.ColumnName), vColumn.Position + 1])];
+    VType := '';
+    if (VColumn.DomainName = '') and (VColumn.FieldType <> 0) then { 0 = the DDL reader left the type to Firebird }
+      VType := InlineType(TypeFactsOf(VColumn.FieldType, VColumn.SubType, VColumn.FieldLength, VColumn.CharLength,
+        VColumn.Scale, VColumn.Precision, VColumn.Charset), pTable + '.' + VColumn.ColumnName) + ' ';
+    Result := Result + [Format('ALTER TABLE %s ADD %s %sCOMPUTED BY %s', [QuoteName(pTable), QuoteName(VColumn.ColumnName),
+      VType, VColumn.ComputedSource]), Format('ALTER TABLE %s ALTER COLUMN %s POSITION %d', [QuoteName(pTable),
+      QuoteName(VColumn.ColumnName), VColumn.Position + 1])];
   end;
 end;
 
@@ -339,45 +339,45 @@ end;
 
 function SchemaCommentStatements(const pModel: TFbSchemaModel): TArray<string>;
 var
-  vDomain: TFbDomain;
-  vGenerator: TFbGenerator;
-  vTable: TFbTable;
-  vColumn: TFbColumn;
-  vIndex: TFbIndex;
+  VDomain: TFbDomain;
+  VGenerator: TFbGenerator;
+  VTable: TFbTable;
+  VColumn: TFbColumn;
+  VIndex: TFbIndex;
 begin
   Result := nil;
-  for vDomain in pModel.Domains do
-    if vDomain.Description <> '' then
-      Result := Result + [CommentOn('DOMAIN ' + QuoteName(vDomain.Name), vDomain.Description)];
-  for vGenerator in pModel.GeneratorFacts do
-    if vGenerator.Description <> '' then
-      Result := Result + [CommentOn('SEQUENCE ' + QuoteName(vGenerator.Name), vGenerator.Description)];
-  for vTable in pModel.Tables do
-    if vTable.Description <> '' then
-      Result := Result + [CommentOn('TABLE ' + QuoteName(vTable.Name), vTable.Description)];
-  for vColumn in pModel.Columns do
-    if vColumn.Description <> '' then
-      Result := Result + [CommentOn('COLUMN ' + QuoteName(vColumn.TableName) + '.' + QuoteName(vColumn.ColumnName),
-        vColumn.Description)];
-  for vIndex in pModel.Indices do
-    if vIndex.Description <> '' then
-      Result := Result + [CommentOn('INDEX ' + QuoteName(vIndex.Name), vIndex.Description)];
+  for VDomain in pModel.Domains do
+    if VDomain.Description <> '' then
+      Result := Result + [CommentOn('DOMAIN ' + QuoteName(VDomain.Name), VDomain.Description)];
+  for VGenerator in pModel.GeneratorFacts do
+    if VGenerator.Description <> '' then
+      Result := Result + [CommentOn('SEQUENCE ' + QuoteName(VGenerator.Name), VGenerator.Description)];
+  for VTable in pModel.Tables do
+    if VTable.Description <> '' then
+      Result := Result + [CommentOn('TABLE ' + QuoteName(VTable.Name), VTable.Description)];
+  for VColumn in pModel.Columns do
+    if VColumn.Description <> '' then
+      Result := Result + [CommentOn('COLUMN ' + QuoteName(VColumn.TableName) + '.' + QuoteName(VColumn.ColumnName),
+        VColumn.Description)];
+  for VIndex in pModel.Indices do
+    if VIndex.Description <> '' then
+      Result := Result + [CommentOn('INDEX ' + QuoteName(VIndex.Name), VIndex.Description)];
 end;
 
 function SqlFileText(const pHeader, pStatements: TArray<string>): string;
 var
-  vBuilder: TStringBuilder;
-  vLine: string;
+  VBuilder: TStringBuilder;
+  VLine: string;
 begin
-  vBuilder := TStringBuilder.Create;
+  VBuilder := TStringBuilder.Create;
   try
-    for vLine in pHeader do
-      vBuilder.Append('-- ').Append(vLine).Append(#13#10);
-    for vLine in pStatements do
-      vBuilder.Append(vLine).Append(';').Append(#13#10);
-    Result := vBuilder.ToString;
+    for VLine in pHeader do
+      VBuilder.Append('-- ').Append(VLine).Append(#13#10);
+    for VLine in pStatements do
+      VBuilder.Append(VLine).Append(';').Append(#13#10);
+    Result := VBuilder.ToString;
   finally
-    vBuilder.Free;
+    VBuilder.Free;
   end;
 end;
 

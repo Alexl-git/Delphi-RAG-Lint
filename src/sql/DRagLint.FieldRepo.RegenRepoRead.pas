@@ -52,34 +52,31 @@ const
 
 function Txt(pData: TDataSet; const pName: string): string;
 var
-  vField: TField;
+  VField: TField;
 begin
-  vField := pData.FindField(pName);
+  VField := pData.FindField(pName);
   Result := '';
-  if (vField <> nil) and not vField.IsNull then
-    Result := Trim(vField.AsString);
+  if (VField <> nil) and not VField.IsNull then
+    Result := Trim(VField.AsString);
 end;
 
 function Num(pData: TDataSet; const pName: string): Int64;
 var
-  vField: TField;
+  VField: TField;
 begin
-  vField := pData.FindField(pName);
+  VField := pData.FindField(pName);
   Result := 0;
-  if (vField = nil) or vField.IsNull then
+  if (VField = nil) or VField.IsNull then
     Exit;
-  if vField.DataType = ftBoolean then
-    Result := Ord(vField.AsBoolean)
-  else
-    Result := vField.AsLargeInt;
+  Result := if VField.DataType = ftBoolean then Ord(VField.AsBoolean) else VField.AsLargeInt;
 end;
 
 function IsNullField(pData: TDataSet; const pName: string): Boolean;
 var
-  vField: TField;
+  VField: TField;
 begin
-  vField := pData.FindField(pName);
-  Result := (vField = nil) or vField.IsNull;
+  VField := pData.FindField(pName);
+  Result := (VField = nil) or VField.IsNull;
 end;
 
 function OpenQuery(pRepo: TFDConnection; const pSql: string): TFDQuery;
@@ -88,7 +85,7 @@ begin
   try
     Result.Connection := pRepo;
     Result.SQL.Text := pSql;
-    Result.Open;
+    Result.Open;  // dl:ok dataset-open-without-close -- REVIEWED 2026-12-02 RG-A: the open query IS the result; every caller frees it in its own try-finally (Free closes the cursor)
   except
     Result.Free;
     raise;
@@ -97,241 +94,241 @@ end;
 
 procedure ReadDomains(pRepo: TFDConnection; var pModel: TFbSchemaModel);
 var
-  vQuery: TFDQuery;
-  vDomain: TFbDomain;
+  VQuery: TFDQuery;
+  VDomain: TFbDomain;
 begin
-  vQuery := OpenQuery(pRepo, SQL_DOMAINS);
+  VQuery := OpenQuery(pRepo, SQL_DOMAINS);
   try
-    while not vQuery.Eof do
+    while not VQuery.Eof do
     begin
-      vDomain := Default(TFbDomain);
-      vDomain.Name := Txt(vQuery, 'DOMAIN_NAME');
-      vDomain.FieldType := Num(vQuery, 'FIELD_TYPE');
-      vDomain.SubType := Num(vQuery, 'FIELD_SUBTYPE');
-      vDomain.FieldLength := Num(vQuery, 'FIELD_LENGTH');
-      vDomain.CharLength := Num(vQuery, 'CHAR_LENGTH');
-      vDomain.Scale := Num(vQuery, 'FIELD_SCALE');
-      vDomain.Precision := Num(vQuery, 'FIELD_PRECISION');
-      vDomain.NullFlag := Num(vQuery, 'NULL_FLAG');
-      vDomain.DefaultSource := Txt(vQuery, 'DEFAULT_SOURCE');
-      vDomain.CheckSource := Txt(vQuery, 'CHECK_SOURCE');
-      vDomain.Charset := Txt(vQuery, 'CHARSET');
-      vDomain.Collation := Txt(vQuery, REPO_COL_COLLATION);
-      vDomain.Description := Txt(vQuery, REPO_COL_DB_DESCRIPTION);
-      pModel.Domains := pModel.Domains + [vDomain];
-      vQuery.Next;
+      VDomain := Default(TFbDomain);
+      VDomain.Name := Txt(VQuery, 'DOMAIN_NAME');
+      VDomain.FieldType := Num(VQuery, 'FIELD_TYPE');
+      VDomain.SubType := Num(VQuery, 'FIELD_SUBTYPE');
+      VDomain.FieldLength := Num(VQuery, 'FIELD_LENGTH');
+      VDomain.CharLength := Num(VQuery, 'CHAR_LENGTH');
+      VDomain.Scale := Num(VQuery, 'FIELD_SCALE');
+      VDomain.Precision := Num(VQuery, 'FIELD_PRECISION');
+      VDomain.NullFlag := Num(VQuery, 'NULL_FLAG');
+      VDomain.DefaultSource := Txt(VQuery, 'DEFAULT_SOURCE');
+      VDomain.CheckSource := Txt(VQuery, 'CHECK_SOURCE');
+      VDomain.Charset := Txt(VQuery, 'CHARSET');
+      VDomain.Collation := Txt(VQuery, REPO_COL_COLLATION);
+      VDomain.Description := Txt(VQuery, REPO_COL_DB_DESCRIPTION);
+      pModel.Domains := pModel.Domains + [VDomain];
+      VQuery.Next;
     end;
   finally
-    vQuery.Free;
+    VQuery.Free;
   end;
 end;
 
 function DomainDefault(const pModel: TFbSchemaModel; const pDomain: string): string;
 var
-  vDomain: TFbDomain;
+  VDomain: TFbDomain;
 begin
   Result := '';
-  for vDomain in pModel.Domains do
-    if vDomain.Name = pDomain then
-      Exit(vDomain.DefaultSource);
+  for VDomain in pModel.Domains do
+    if VDomain.Name = pDomain then
+      Exit(VDomain.DefaultSource);
 end;
 
 procedure ReadColumns(pRepo: TFDConnection; var pModel: TFbSchemaModel);
 var
-  vQuery: TFDQuery;
-  vColumn: TFbColumn;
+  VQuery: TFDQuery;
+  VColumn: TFbColumn;
 begin
-  vQuery := OpenQuery(pRepo, SQL_COLUMNS);
+  VQuery := OpenQuery(pRepo, SQL_COLUMNS);
   try
-    while not vQuery.Eof do
+    while not VQuery.Eof do
     begin
-      vColumn := Default(TFbColumn);
-      vColumn.TableName := Txt(vQuery, 'TABLE_NAME');
-      vColumn.ColumnName := Txt(vQuery, 'FIELD_NAME');
-      vColumn.DomainName := Txt(vQuery, 'DOMAIN_NAME');
-      vColumn.FieldType := Num(vQuery, 'FIELD_TYPE');
-      vColumn.SubType := Num(vQuery, 'FIELD_SUBTYPE');
-      vColumn.FieldLength := Num(vQuery, 'FIELD_LENGTH');
-      vColumn.CharLength := Num(vQuery, 'CHAR_LENGTH');
-      vColumn.Scale := Num(vQuery, 'FIELD_SCALE');
-      vColumn.NullFlag := Num(vQuery, 'NULL_FLAG');
-      vColumn.Position := Num(vQuery, REPO_COL_FIELD_POSITION);
-      vColumn.OwnDefaultSource := Txt(vQuery, REPO_COL_DEFAULT_SOURCE);
-      vColumn.DefaultSource := if vColumn.OwnDefaultSource <> '' then vColumn.OwnDefaultSource
-        else DomainDefault(pModel, vColumn.DomainName);
-      vColumn.ComputedSource := Txt(vQuery, REPO_COL_COMPUTED_SOURCE);
-      if not IsNullField(vQuery, REPO_COL_IDENTITY_TYPE) then
+      VColumn := Default(TFbColumn);
+      VColumn.TableName := Txt(VQuery, 'TABLE_NAME');
+      VColumn.ColumnName := Txt(VQuery, 'FIELD_NAME');
+      VColumn.DomainName := Txt(VQuery, 'DOMAIN_NAME');
+      VColumn.FieldType := Num(VQuery, 'FIELD_TYPE');
+      VColumn.SubType := Num(VQuery, 'FIELD_SUBTYPE');
+      VColumn.FieldLength := Num(VQuery, 'FIELD_LENGTH');
+      VColumn.CharLength := Num(VQuery, 'CHAR_LENGTH');
+      VColumn.Scale := Num(VQuery, 'FIELD_SCALE');
+      VColumn.NullFlag := Num(VQuery, 'NULL_FLAG');
+      VColumn.Position := Num(VQuery, REPO_COL_FIELD_POSITION);
+      VColumn.OwnDefaultSource := Txt(VQuery, REPO_COL_DEFAULT_SOURCE);
+      VColumn.DefaultSource := if VColumn.OwnDefaultSource <> '' then VColumn.OwnDefaultSource
+        else DomainDefault(pModel, VColumn.DomainName);
+      VColumn.ComputedSource := Txt(VQuery, REPO_COL_COMPUTED_SOURCE);
+      if not IsNullField(VQuery, REPO_COL_IDENTITY_TYPE) then
       begin
-        vColumn.Identity := if Num(vQuery, REPO_COL_IDENTITY_TYPE) = IDENTITY_ALWAYS then fiAlways else fiByDefault;
-        vColumn.IdentityStart := Num(vQuery, REPO_COL_IDENTITY_START);
-        vColumn.IdentityIncrement := Num(vQuery, REPO_COL_IDENTITY_INCREMENT);
+        VColumn.Identity := if Num(VQuery, REPO_COL_IDENTITY_TYPE) = IDENTITY_ALWAYS then fiAlways else fiByDefault;
+        VColumn.IdentityStart := Num(VQuery, REPO_COL_IDENTITY_START);
+        VColumn.IdentityIncrement := Num(VQuery, REPO_COL_IDENTITY_INCREMENT);
       end;
-      vColumn.Precision := Num(vQuery, REPO_COL_FIELD_PRECISION);
-      vColumn.Charset := Txt(vQuery, REPO_COL_CHARSET);
-      vColumn.Collation := Txt(vQuery, REPO_COL_COLLATION);
-      vColumn.Description := Txt(vQuery, REPO_COL_DB_DESCRIPTION);
-      pModel.Columns := pModel.Columns + [vColumn];
-      vQuery.Next;
+      VColumn.Precision := Num(VQuery, REPO_COL_FIELD_PRECISION);
+      VColumn.Charset := Txt(VQuery, REPO_COL_CHARSET);
+      VColumn.Collation := Txt(VQuery, REPO_COL_COLLATION);
+      VColumn.Description := Txt(VQuery, REPO_COL_DB_DESCRIPTION);
+      pModel.Columns := pModel.Columns + [VColumn];
+      VQuery.Next;
     end;
   finally
-    vQuery.Free;
+    VQuery.Free;
   end;
 end;
 
 function KeyColumns(pRepo: TFDConnection): TDictionary<string, TArray<string>>;
 var
-  vQuery: TFDQuery;
-  vName: string;
-  vList: TArray<string>;
+  VQuery: TFDQuery;
+  VName: string;
+  VList: TArray<string>;
 begin
   Result := TDictionary<string, TArray<string>>.Create;
-  vQuery := OpenQuery(pRepo, SQL_CONSTRAINT_COLUMNS);
+  VQuery := OpenQuery(pRepo, SQL_CONSTRAINT_COLUMNS);
   try
-    while not vQuery.Eof do
+    while not VQuery.Eof do
     begin
-      vName := Txt(vQuery, 'CONSTRAINT_NAME');
-      if not Result.TryGetValue(vName, vList) then
-        vList := nil;
-      Result.AddOrSetValue(vName, vList + [Txt(vQuery, 'COLUMN_NAME')]);
-      vQuery.Next;
+      VName := Txt(VQuery, 'CONSTRAINT_NAME');
+      if not Result.TryGetValue(VName, VList) then
+        VList := nil;
+      Result.AddOrSetValue(VName, VList + [Txt(VQuery, 'COLUMN_NAME')]);
+      VQuery.Next;
     end;
   finally
-    vQuery.Free;
+    VQuery.Free;
   end;
 end;
 
 procedure ReadConstraints(pRepo: TFDConnection; var pModel: TFbSchemaModel);
 var
-  vQuery: TFDQuery;
-  vConstraint: TFbConstraint;
-  vColumns: TDictionary<string, TArray<string>>;
+  VQuery: TFDQuery;
+  VConstraint: TFbConstraint;
+  VColumns: TDictionary<string, TArray<string>>;
 begin
-  vColumns := KeyColumns(pRepo);
+  VColumns := KeyColumns(pRepo);
   try
-    vQuery := OpenQuery(pRepo, SQL_CONSTRAINTS);
+    VQuery := OpenQuery(pRepo, SQL_CONSTRAINTS);
     try
-      while not vQuery.Eof do
+      while not VQuery.Eof do
       begin
-        vConstraint := Default(TFbConstraint);
-        vConstraint.Name := Txt(vQuery, 'CONSTRAINT_NAME');
-        vConstraint.TableName := Txt(vQuery, 'TABLE_NAME');
-        vConstraint.Kind := Txt(vQuery, 'KIND');
-        vConstraint.RefTable := Txt(vQuery, 'REF_TABLE');
-        vConstraint.RefConstraint := Txt(vQuery, 'REF_CONSTRAINT');
-        vConstraint.UpdateRule := Txt(vQuery, 'UPDATE_RULE');
-        vConstraint.DeleteRule := Txt(vQuery, 'DELETE_RULE');
-        if not vColumns.TryGetValue(vConstraint.Name, vConstraint.Columns) then
-          vConstraint.Columns := nil;
-        vConstraint.CheckSource := Txt(vQuery, REPO_COL_CHECK_SOURCE);
-        vConstraint.IndexName := Txt(vQuery, REPO_COL_INDEX_NAME);
-        vConstraint.IndexDescending := Num(vQuery, REPO_COL_INDEX_DESCENDING) <> 0;
-        if vConstraint.Kind <> KIND_FK then
+        VConstraint := Default(TFbConstraint);
+        VConstraint.Name := Txt(VQuery, 'CONSTRAINT_NAME');
+        VConstraint.TableName := Txt(VQuery, 'TABLE_NAME');
+        VConstraint.Kind := Txt(VQuery, 'KIND');
+        VConstraint.RefTable := Txt(VQuery, 'REF_TABLE');
+        VConstraint.RefConstraint := Txt(VQuery, 'REF_CONSTRAINT');
+        VConstraint.UpdateRule := Txt(VQuery, 'UPDATE_RULE');
+        VConstraint.DeleteRule := Txt(VQuery, 'DELETE_RULE');
+        if not VColumns.TryGetValue(VConstraint.Name, VConstraint.Columns) then
+          VConstraint.Columns := nil;
+        VConstraint.CheckSource := Txt(VQuery, REPO_COL_CHECK_SOURCE);
+        VConstraint.IndexName := Txt(VQuery, REPO_COL_INDEX_NAME);
+        VConstraint.IndexDescending := Num(VQuery, REPO_COL_INDEX_DESCENDING) <> 0;
+        if VConstraint.Kind <> KIND_FK then
         begin
-          vConstraint.RefTable := '';
-          vConstraint.RefConstraint := '';
+          VConstraint.RefTable := '';
+          VConstraint.RefConstraint := '';
         end;
-        pModel.Constraints := pModel.Constraints + [vConstraint];
-        vQuery.Next;
+        pModel.Constraints := pModel.Constraints + [VConstraint];
+        VQuery.Next;
       end;
     finally
-      vQuery.Free;
+      VQuery.Free;
     end;
   finally
-    vColumns.Free;
+    VColumns.Free;
   end;
 end;
 
 procedure ReadGenerators(pRepo: TFDConnection; var pModel: TFbSchemaModel);
 var
-  vQuery: TFDQuery;
-  vGenerator: TFbGenerator;
+  VQuery: TFDQuery;
+  VGenerator: TFbGenerator;
 begin
-  vQuery := OpenQuery(pRepo, SQL_GENERATORS);
+  VQuery := OpenQuery(pRepo, SQL_GENERATORS);
   try
-    while not vQuery.Eof do
+    while not VQuery.Eof do
     begin
-      vGenerator := Default(TFbGenerator);
-      vGenerator.Name := Txt(vQuery, 'GENERATOR_NAME');
-      vGenerator.InitialValue := Num(vQuery, REPO_COL_INITIAL_VALUE);
-      vGenerator.IncrementBy := Num(vQuery, REPO_COL_INCREMENT_BY);
-      vGenerator.Description := Txt(vQuery, REPO_COL_DB_DESCRIPTION);
-      pModel.Generators := pModel.Generators + [vGenerator.Name];
-      pModel.GeneratorFacts := pModel.GeneratorFacts + [vGenerator];
-      vQuery.Next;
+      VGenerator := Default(TFbGenerator);
+      VGenerator.Name := Txt(VQuery, 'GENERATOR_NAME');
+      VGenerator.InitialValue := Num(VQuery, REPO_COL_INITIAL_VALUE);
+      VGenerator.IncrementBy := Num(VQuery, REPO_COL_INCREMENT_BY);
+      VGenerator.Description := Txt(VQuery, REPO_COL_DB_DESCRIPTION);
+      pModel.Generators := pModel.Generators + [VGenerator.Name];
+      pModel.GeneratorFacts := pModel.GeneratorFacts + [VGenerator];
+      VQuery.Next;
     end;
   finally
-    vQuery.Free;
+    VQuery.Free;
   end;
 end;
 
 procedure ReadTables(pRepo: TFDConnection; var pModel: TFbSchemaModel);
 var
-  vQuery: TFDQuery;
-  vTable: TFbTable;
+  VQuery: TFDQuery;
+  VTable: TFbTable;
 begin
-  vQuery := OpenQuery(pRepo, SQL_TABLES);
+  VQuery := OpenQuery(pRepo, SQL_TABLES);
   try
-    while not vQuery.Eof do
+    while not VQuery.Eof do
     begin
-      vTable := Default(TFbTable);
-      vTable.Name := Txt(vQuery, 'TABLE_NAME');
-      vTable.RelationKind := Txt(vQuery, 'RELATION_KIND');
-      vTable.ExternalFile := Txt(vQuery, 'EXTERNAL_FILE');
-      vTable.Description := Txt(vQuery, REPO_COL_DB_DESCRIPTION);
-      vTable.OwnerName := Txt(vQuery, 'OWNER_NAME');
-      pModel.Tables := pModel.Tables + [vTable];
-      vQuery.Next;
+      VTable := Default(TFbTable);
+      VTable.Name := Txt(VQuery, 'TABLE_NAME');
+      VTable.RelationKind := Txt(VQuery, 'RELATION_KIND');
+      VTable.ExternalFile := Txt(VQuery, 'EXTERNAL_FILE');
+      VTable.Description := Txt(VQuery, REPO_COL_DB_DESCRIPTION);
+      VTable.OwnerName := Txt(VQuery, 'OWNER_NAME');
+      pModel.Tables := pModel.Tables + [VTable];
+      VQuery.Next;
     end;
   finally
-    vQuery.Free;
+    VQuery.Free;
   end;
 end;
 
 procedure ReadIndices(pRepo: TFDConnection; var pModel: TFbSchemaModel);
 var
-  vQuery: TFDQuery;
-  vIndex: TFbIndex;
-  vSegments: TDictionary<string, TArray<string>>;
-  vList: TArray<string>;
-  vName: string;
+  VQuery: TFDQuery;
+  VIndex: TFbIndex;
+  VSegments: TDictionary<string, TArray<string>>;
+  VList: TArray<string>;
+  VName: string;
 begin
-  vSegments := TDictionary<string, TArray<string>>.Create;
+  VSegments := TDictionary<string, TArray<string>>.Create;
   try
-    vQuery := OpenQuery(pRepo, SQL_SEGMENTS);
+    VQuery := OpenQuery(pRepo, SQL_SEGMENTS);
     try
-      while not vQuery.Eof do
+      while not VQuery.Eof do
       begin
-        vName := Txt(vQuery, REPO_COL_INDEX_NAME);
-        if not vSegments.TryGetValue(vName, vList) then
-          vList := nil;
-        vSegments.AddOrSetValue(vName, vList + [Txt(vQuery, 'COLUMN_NAME')]);
-        vQuery.Next;
+        VName := Txt(VQuery, REPO_COL_INDEX_NAME);
+        if not VSegments.TryGetValue(VName, VList) then
+          VList := nil;
+        VSegments.AddOrSetValue(VName, VList + [Txt(VQuery, 'COLUMN_NAME')]);
+        VQuery.Next;
       end;
     finally
-      vQuery.Free;
+      VQuery.Free;
     end;
-    vQuery := OpenQuery(pRepo, SQL_INDICES);
+    VQuery := OpenQuery(pRepo, SQL_INDICES);
     try
-      while not vQuery.Eof do
+      while not VQuery.Eof do
       begin
-        vIndex := Default(TFbIndex);
-        vIndex.Name := Txt(vQuery, REPO_COL_INDEX_NAME);
-        vIndex.TableName := Txt(vQuery, 'TABLE_NAME');
-        vIndex.Unique := Num(vQuery, 'UNIQUE_FLAG') <> 0;
-        vIndex.Descending := Num(vQuery, 'DESCENDING') <> 0;
-        vIndex.ExpressionSource := Txt(vQuery, 'EXPRESSION_SOURCE');
-        vIndex.Inactive := Num(vQuery, 'INACTIVE') <> 0;
-        vIndex.Description := Txt(vQuery, REPO_COL_DB_DESCRIPTION);
-        if (vIndex.ExpressionSource <> '') or not vSegments.TryGetValue(vIndex.Name, vIndex.Segments) then
-          vIndex.Segments := nil;
-        pModel.Indices := pModel.Indices + [vIndex];
-        vQuery.Next;
+        VIndex := Default(TFbIndex);
+        VIndex.Name := Txt(VQuery, REPO_COL_INDEX_NAME);
+        VIndex.TableName := Txt(VQuery, 'TABLE_NAME');
+        VIndex.Unique := Num(VQuery, 'UNIQUE_FLAG') <> 0;
+        VIndex.Descending := Num(VQuery, 'DESCENDING') <> 0;
+        VIndex.ExpressionSource := Txt(VQuery, 'EXPRESSION_SOURCE');
+        VIndex.Inactive := Num(VQuery, 'INACTIVE') <> 0;
+        VIndex.Description := Txt(VQuery, REPO_COL_DB_DESCRIPTION);
+        if (VIndex.ExpressionSource <> '') or not VSegments.TryGetValue(VIndex.Name, VIndex.Segments) then
+          VIndex.Segments := nil;
+        pModel.Indices := pModel.Indices + [VIndex];
+        VQuery.Next;
       end;
     finally
-      vQuery.Free;
+      VQuery.Free;
     end;
   finally
-    vSegments.Free;
+    VSegments.Free;
   end;
 end;
 

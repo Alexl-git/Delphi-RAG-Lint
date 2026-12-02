@@ -11,6 +11,9 @@ interface
 uses
   System.SysUtils,
   FireDAC.Comp.Client,
+  DRagLint.FieldRepo.FbSchemaRead,
+  DRagLint.FieldRepo.RegenProc,
+  DRagLint.FieldRepo.RegenPlan,
   DRagLint.FieldRepo.RegenVerify;
 
 type
@@ -36,8 +39,16 @@ type
 /// <remarks>A table that does not exist is left out of Data (verify reports it).</remarks>
 function ReadDbFacts(pConnection: TFDConnection; const pTables: TArray<TArray<TArray<string>>>): TRgDbFacts;
 
-/// <summary>repo regen-verify: checks a regenerated target against its plan and its source.</summary>
-/// <param name="pPlanDir">The plan directory regen-plan wrote.</param>
+/// <summary>What regen-plan reads from a source database: its live schema, its procedural extract and the row count
+/// of every stored table.</summary>
+/// <param name="pConnection">An open Firebird connection; only read (read-only SNAPSHOT transactions).</param>
+/// <param name="pModel">The live schema model.</param>
+/// <param name="pExtract">The procedural extract (DRagLint.FieldRepo.RegenProcFb.ReadProceduralObjects).</param>
+/// <param name="pCounts">COUNT(*) of every persistent table.</param>
+procedure ReadSourceForPlan(pConnection: TFDConnection; out pModel: TFbSchemaModel; out pExtract: TRgExtract;
+  out pCounts: TArray<TRgTableCount>);
+
+/// <summary>repo regen-verify: checks a regenerated target against its plan and its source.</summary>/// <param name="pPlanDir">The plan directory regen-plan wrote.</param>
 /// <param name="pSourceConnection">FireDAC string of the source; DRagLint.Sql.FbConnString rules apply.</param>
 /// <param name="pTargetConnection">FireDAC string of the target; the same rules apply.</param>
 /// <returns>The findings.</returns>
@@ -58,12 +69,9 @@ uses
   Data.DB,
   FireDAC.Stan.Option,
   DRagLint.Sql.FbConnString,
-  DRagLint.FieldRepo.FbSchemaRead,
   DRagLint.FieldRepo.FbImport,
-  DRagLint.FieldRepo.RegenProc,
   DRagLint.FieldRepo.RegenProcFb,
-  DRagLint.FieldRepo.RegenSql,
-  DRagLint.FieldRepo.RegenPlan;
+  DRagLint.FieldRepo.RegenSql;
 
 const
   FIELD_SEP = #1;
@@ -76,6 +84,7 @@ const
   SLOT_COLUMNS = 1;
   SLOT_KEYS = 2;
   KIND_PK = 'PK';
+  RELKIND_PERSISTENT = 'persistent';
 
 function StartSnapshot(pConnection: TFDConnection): TFDTransaction;
 begin
@@ -109,15 +118,15 @@ end;
 
 function FieldText(pField: TField): string;
 var
-  vHash: THashSHA2;
+  VHash: THashSHA2;
 begin
   if pField.IsNull then
     Exit(NULL_MARK);
   if pField.IsBlob then
   begin
-    vHash := THashSHA2.Create;
-    vHash.Update(pField.AsBytes);
-    Exit('B' + vHash.HashAsString);
+    VHash := THashSHA2.Create;
+    VHash.Update(pField.AsBytes);
+    Exit('B' + VHash.HashAsString);
   end;
   Result := 'V' + IntToStr(Length(pField.AsString)) + ':' + pField.AsString;
 end;
@@ -125,204 +134,235 @@ end;
 { count + digest of one table; pSpec = [[table], columns, keys] }
 function TableData(pTransaction: TFDTransaction; const pSpec: TArray<TArray<string>>): TRgTableData;
 var
-  vQuery: TFDQuery;
-  vCols: TArray<string>;
-  vHashes: TList<string>;
-  vRow: TStringBuilder;
-  vHash: THashSHA2;
-  vText: string;
+  VQuery: TFDQuery;
+  VCols: TArray<string>;
+  VHashes: TList<string>;
+  VRow: TStringBuilder;
+  VHash: THashSHA2;
+  VText: string;
   i: Integer;
 begin
   Result := Default(TRgTableData);
   Result.Table := pSpec[0][0];
-  SetLength(vCols, Length(pSpec[SLOT_COLUMNS]));
-  for i := 0 to High(vCols) do
-    vCols[i] := QuoteName(pSpec[SLOT_COLUMNS][i]);
-  vText := 'SELECT ' + (if Length(vCols) = 0 then '1' else string.Join(', ', vCols)) + ' FROM ' + QuoteName(Result.Table);
+  SetLength(VCols, Length(pSpec[SLOT_COLUMNS]));
+  for i := 0 to High(VCols) do
+    VCols[i] := QuoteName(pSpec[SLOT_COLUMNS][i]);
+  VText := 'SELECT ' + (if Length(VCols) = 0 then '1' else string.Join(', ', VCols)) + ' FROM ' + QuoteName(Result.Table);
   if Length(pSpec[SLOT_KEYS]) > 0 then
   begin
-    SetLength(vCols, Length(pSpec[SLOT_KEYS]));
-    for i := 0 to High(vCols) do
-      vCols[i] := QuoteName(pSpec[SLOT_KEYS][i]);
-    vText := vText + ' ORDER BY ' + string.Join(', ', vCols);
+    SetLength(VCols, Length(pSpec[SLOT_KEYS]));
+    for i := 0 to High(VCols) do
+      VCols[i] := QuoteName(pSpec[SLOT_KEYS][i]);
+    VText := VText + ' ORDER BY ' + string.Join(', ', VCols);
   end;
-  vHashes := TList<string>.Create;
+  VHashes := TList<string>.Create;
   try
-    vRow := TStringBuilder.Create;
-    vQuery := NewQuery(pTransaction, vText);
+    VRow := TStringBuilder.Create;
+    VQuery := NewQuery(pTransaction, VText);
     try
-      vQuery.Open;
-      while not vQuery.Eof do
+      VQuery.Open;
+      while not VQuery.Eof do
       begin
-        vRow.Clear;
-        for i := 0 to vQuery.FieldCount - 1 do
-          vRow.Append(FieldText(vQuery.Fields[i])).Append(FIELD_SEP);
-        vHashes.Add(THashSHA2.GetHashString(vRow.ToString));
-        vQuery.Next;
+        VRow.Clear;
+        for i := 0 to VQuery.FieldCount - 1 do
+          VRow.Append(FieldText(VQuery.Fields[i])).Append(FIELD_SEP);
+        VHashes.Add(THashSHA2.GetHashString(VRow.ToString));
+        VQuery.Next;
       end;
-      vQuery.Close;
+      VQuery.Close;
     finally
-      vQuery.Free;
-      vRow.Free;
+      VQuery.Free;
+      VRow.Free;
     end;
-    Result.Rows := vHashes.Count;
+    Result.Rows := VHashes.Count;
     if Length(pSpec[SLOT_KEYS]) = 0 then
-      vHashes.Sort(TStringComparer.Ordinal);
-    vHash := THashSHA2.Create;
-    for vText in vHashes do
-      vHash.Update(vText);
-    Result.Digest := vHash.HashAsString;
+      VHashes.Sort(TStringComparer.Ordinal);
+    VHash := THashSHA2.Create;
+    for VText in VHashes do
+      VHash.Update(VText);
+    Result.Digest := VHash.HashAsString;
   finally
-    vHashes.Free;
+    VHashes.Free;
   end;
 end;
 
 function TableExists(pTransaction: TFDTransaction; const pTable: string): Boolean;
 var
-  vQuery: TFDQuery;
+  VQuery: TFDQuery;
 begin
-  vQuery := NewQuery(pTransaction, SQL_EXISTS);
+  VQuery := NewQuery(pTransaction, SQL_EXISTS);
   try
-    vQuery.ParamByName('N').AsString := pTable;
-    vQuery.Open;
-    Result := vQuery.Fields[0].AsInteger > 0;
-    vQuery.Close;
+    VQuery.ParamByName('N').AsString := pTable;
+    VQuery.Open;
+    Result := VQuery.Fields[0].AsInteger > 0;
+    VQuery.Close;
   finally
-    vQuery.Free;
+    VQuery.Free;
   end;
 end;
 
 function FirstColumn(pTransaction: TFDTransaction; const pSql: string): TArray<string>;
 var
-  vQuery: TFDQuery;
+  VQuery: TFDQuery;
 begin
   Result := nil;
-  vQuery := NewQuery(pTransaction, pSql);
+  VQuery := NewQuery(pTransaction, pSql);
   try
-    vQuery.Open;
-    while not vQuery.Eof do
+    VQuery.Open;
+    while not VQuery.Eof do
     begin
-      Result := Result + [Trim(vQuery.Fields[0].AsString)];
-      vQuery.Next;
+      Result := Result + [Trim(VQuery.Fields[0].AsString)];
+      VQuery.Next;
     end;
-    vQuery.Close;
+    VQuery.Close;
   finally
-    vQuery.Free;
+    VQuery.Free;
   end;
 end;
 
 { GEN_ID(g, 0) reads the current value without changing it }
 function SequenceValues(pTransaction: TFDTransaction): TArray<TRgSequenceValue>;
 var
-  vName: string;
-  vValue: TRgSequenceValue;
-  vQuery: TFDQuery;
+  VName: string;
+  VValue: TRgSequenceValue;
+  VQuery: TFDQuery;
 begin
   Result := nil;
-  for vName in FirstColumn(pTransaction, SQL_SEQUENCES) do
+  for VName in FirstColumn(pTransaction, SQL_SEQUENCES) do
   begin
-    vQuery := NewQuery(pTransaction, 'SELECT GEN_ID(' + QuoteName(vName) + ', 0) FROM RDB$DATABASE');
+    VQuery := NewQuery(pTransaction, 'SELECT GEN_ID(' + QuoteName(VName) + ', 0) FROM RDB$DATABASE');
     try
-      vQuery.Open;
-      vValue.Name := vName;
-      vValue.Value := vQuery.Fields[0].AsLargeInt;
-      vQuery.Close;
+      VQuery.Open;
+      VValue.Name := VName;
+      VValue.Value := VQuery.Fields[0].AsLargeInt;
+      VQuery.Close;
     finally
-      vQuery.Free;
+      VQuery.Free;
     end;
-    Result := Result + [vValue];
+    Result := Result + [VValue];
   end;
 end;
 
 function ReadSchema(pConnection: TFDConnection): TFbSchemaModel;
 var
-  vSources: TFbSchemaSources;
+  VSources: TFbSchemaSources;
 begin
-  vSources := OpenFbSchemaSources(pConnection);
+  VSources := OpenFbSchemaSources(pConnection);
   try
-    Result := ReadSchemaModel(vSources, 'live', '');
+    Result := ReadSchemaModel(VSources, 'live', '');
   finally
-    FreeFbSchemaSources(vSources);
+    FreeFbSchemaSources(VSources);
   end;
 end;
 
 function ReadDbFacts(pConnection: TFDConnection; const pTables: TArray<TArray<TArray<string>>>): TRgDbFacts;
 var
-  vTransaction: TFDTransaction;
-  vSpec: TArray<TArray<string>>;
+  VTransaction: TFDTransaction;
+  VSpec: TArray<TArray<string>>;
 begin
   Result := Default(TRgDbFacts);
   Result.Schema := ReadSchema(pConnection);
   Result.Procedural := ReadProceduralObjects(pConnection, []);
-  vTransaction := StartSnapshot(pConnection);
+  VTransaction := StartSnapshot(pConnection);
   try
-    for vSpec in pTables do
-      if TableExists(vTransaction, vSpec[0][0]) then
-        Result.Data := Result.Data + [TableData(vTransaction, vSpec)];
-    Result.Sequences := SequenceValues(vTransaction);
-    Result.InactiveKeyIndices := FirstColumn(vTransaction, SQL_INACTIVE_KEYS);
+    for VSpec in pTables do
+      if TableExists(VTransaction, VSpec[0][0]) then
+        Result.Data := Result.Data + [TableData(VTransaction, VSpec)];
+    Result.Sequences := SequenceValues(VTransaction);
+    Result.InactiveKeyIndices := FirstColumn(VTransaction, SQL_INACTIVE_KEYS);
   finally
-    if vTransaction.Active then
-      vTransaction.Rollback;
-    vTransaction.Free;
+    if VTransaction.Active then
+      VTransaction.Rollback;
+    VTransaction.Free;
+  end;
+end;
+
+procedure ReadSourceForPlan(pConnection: TFDConnection; out pModel: TFbSchemaModel; out pExtract: TRgExtract;
+  out pCounts: TArray<TRgTableCount>);
+var
+  VTransaction: TFDTransaction;
+  VTable: TFbTable;
+  VQuery: TFDQuery;
+begin
+  pModel := ReadSchema(pConnection);
+  pExtract := ReadProceduralObjects(pConnection, []);
+  pCounts := nil;
+  VTransaction := StartSnapshot(pConnection);
+  try
+    for VTable in pModel.Tables do
+      if VTable.RelationKind = RELKIND_PERSISTENT then
+      begin
+        VQuery := NewQuery(VTransaction, 'SELECT COUNT(*) FROM ' + QuoteName(VTable.Name));
+        try
+          VQuery.Open;
+          pCounts := pCounts + [RgTableCount(VTable.Name, VQuery.Fields[0].AsLargeInt)];
+          VQuery.Close;
+        finally
+          VQuery.Free;
+        end;
+      end;
+  finally
+    if VTransaction.Active then
+      VTransaction.Rollback;
+    VTransaction.Free;
   end;
 end;
 
 function StoredNames(const pColumns: TArray<TFbColumn>): TArray<string>;
 var
-  vCol: TFbColumn;
+  VCol: TFbColumn;
 begin
   Result := nil;
-  for vCol in pColumns do
-    Result := Result + [vCol.ColumnName];
+  for VCol in pColumns do
+    Result := Result + [VCol.ColumnName];
 end;
 
 function PkOf(const pModel: TFbSchemaModel; const pTable: string): TArray<string>;
 var
-  vCon: TFbConstraint;
+  VCon: TFbConstraint;
 begin
   Result := nil;
-  for vCon in pModel.Constraints do
-    if (vCon.TableName = pTable) and (vCon.Kind = KIND_PK) then
-      Exit(vCon.Columns);
+  for VCon in pModel.Constraints do
+    if (VCon.TableName = pTable) and (VCon.Kind = KIND_PK) then
+      Exit(VCon.Columns);
 end;
 
 function AllIn(const pNames, pIn: TArray<string>): Boolean;
 var
-  vName, vOther: string;
-  vFound: Boolean;
+  VName, VOther: string;
+  VFound: Boolean;
 begin
   Result := True;
-  for vName in pNames do
+  for VName in pNames do
   begin
-    vFound := False;
-    for vOther in pIn do
-      vFound := vFound or (vOther = vName);
-    Result := Result and vFound;
+    VFound := False;
+    for VOther in pIn do
+      VFound := VFound or (VOther = VName);
+    Result := Result and VFound;
   end;
 end;
 
 { per table of the load map: the columns both databases store (sorted), and the target key when the source has it all }
 function DigestSpecs(const pLoads: TArray<TRgLoadEntry>; const pSource, pTarget: TFbSchemaModel): TArray<TArray<TArray<string>>>;
 var
-  vLoad: TRgLoadEntry;
-  vSrc, vTgt, vBoth, vKeys: TArray<string>;
-  vName: string;
+  VLoad: TRgLoadEntry;
+  VSrc, VTgt, VBoth, VKeys: TArray<string>;
+  VName: string;
 begin
   Result := nil;
-  for vLoad in pLoads do
+  for VLoad in pLoads do
   begin
-    vSrc := StoredNames(TableColumns(pSource, vLoad.Table, False));
-    vTgt := StoredNames(TableColumns(pTarget, vLoad.Table, False));
-    vBoth := nil;
-    for vName in vTgt do
-      if AllIn([vName], vSrc) then
-        vBoth := vBoth + [vName];
-    TArray.Sort<string>(vBoth, TStringComparer.Ordinal);
-    vKeys := PkOf(pTarget, vLoad.Table);
-    if not AllIn(vKeys, vBoth) then
-      vKeys := nil;
-    Result := Result + [[[vLoad.Table], vBoth, vKeys]];
+    VSrc := StoredNames(TableColumns(pSource, VLoad.Table, False));
+    VTgt := StoredNames(TableColumns(pTarget, VLoad.Table, False));
+    VBoth := nil;
+    for VName in VTgt do
+      if AllIn([VName], VSrc) then
+        VBoth := VBoth + [VName];
+    TArray.Sort<string>(VBoth, TStringComparer.Ordinal);
+    VKeys := PkOf(pTarget, VLoad.Table);
+    if not AllIn(VKeys, VBoth) then
+      VKeys := nil;
+    Result := Result + [[[VLoad.Table], VBoth, VKeys]];
   end;
 end;
 
@@ -333,12 +373,12 @@ end;
 
 function RunRegenVerify(const pPlanDir, pSourceConnection, pTargetConnection: string): TRgVerifyResult;
 var
-  vSource, vTarget: TFDConnection;
-  vSourceDb, vTargetDb: string;
-  vLoads: TArray<TRgLoadEntry>;
-  vSrcFacts, vTgtFacts: TRgDbFacts;
-  vSpecs: TArray<TArray<TArray<string>>>;
-  vLoad: TRgLoadEntry;
+  VSource, VTarget: TFDConnection;
+  VSourceDb, VTargetDb: string;
+  VLoads: TArray<TRgLoadEntry>;
+  VSrcFacts, VTgtFacts: TRgDbFacts;
+  VSpecs: TArray<TArray<TArray<string>>>;
+  VLoad: TRgLoadEntry;
 begin
   Result := Default(TRgVerifyResult);
   if not CheckPlanDir(pPlanDir, Result.PlanHash) then
@@ -346,28 +386,28 @@ begin
       'plan directory): re-run repo regen-plan', [pPlanDir]);
   RequireFbConnectionSafe(pSourceConnection);
   RequireFbConnectionSafe(pTargetConnection);
-  vLoads := ParseLoadMap(ReadPlanText(pPlanDir, RG_FILE_LOAD));
-  vSource := OpenSourceConnection(pSourceConnection, vSourceDb);
+  VLoads := ParseLoadMap(ReadPlanText(pPlanDir, RG_FILE_LOAD));
+  VSource := OpenSourceConnection(pSourceConnection, VSourceDb);
   try
-    vTarget := OpenSourceConnection(pTargetConnection, vTargetDb);
+    VTarget := OpenSourceConnection(pTargetConnection, VTargetDb);
     try
-      if SameText(ExpandFileName(vSourceDb), ExpandFileName(vTargetDb)) then
+      if SameText(ExpandFileName(VSourceDb), ExpandFileName(VTargetDb)) then
         raise ERgVerifyError.Create('--source and --target name the same database');
-      vSrcFacts.Schema := ReadSchema(vSource);
-      vTgtFacts.Schema := ReadSchema(vTarget);
-      vSpecs := DigestSpecs(vLoads, vSrcFacts.Schema, vTgtFacts.Schema);
-      vSrcFacts := ReadDbFacts(vSource, vSpecs);
-      vTgtFacts := ReadDbFacts(vTarget, vSpecs);
+      VSrcFacts.Schema := ReadSchema(VSource);
+      VTgtFacts.Schema := ReadSchema(VTarget);
+      VSpecs := DigestSpecs(VLoads, VSrcFacts.Schema, VTgtFacts.Schema);
+      VSrcFacts := ReadDbFacts(VSource, VSpecs);
+      VTgtFacts := ReadDbFacts(VTarget, VSpecs);
     finally
-      vTarget.Free;
+      VTarget.Free;
     end;
   finally
-    vSource.Free;
+    VSource.Free;
   end;
-  for vLoad in vLoads do
-    if vLoad.From = RG_FROM_SOURCE then
+  for VLoad in VLoads do
+    if VLoad.From = RG_FROM_SOURCE then
       Inc(Result.TablesCompared);
-  Result.Items := VerifyAgainstPlan(ReadPlanText(pPlanDir, RG_FILE_FACTS), vLoads, vSrcFacts, vTgtFacts);
+  Result.Items := VerifyAgainstPlan(ReadPlanText(pPlanDir, RG_FILE_FACTS), VLoads, VSrcFacts, VTgtFacts);
 end;
 
 end.

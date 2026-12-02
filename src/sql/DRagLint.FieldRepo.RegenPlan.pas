@@ -66,10 +66,6 @@ type
     Table: string;
     /// <summary>Rows.</summary>
     Rows: Int64;
-    /// <summary>Makes a count.</summary>
-    /// <param name="pTable">Table name.</param>
-    /// <param name="pRows">Rows.</param>
-    constructor Create(const pTable: string; pRows: Int64);
   end;
 
   /// <summary>Everything the planner reads.</summary>
@@ -148,6 +144,12 @@ type
     /// <summary>PlanHashOf(Files): SHA-256, lower-case hex.</summary>
     Hash: string;
   end;
+
+/// <summary>Makes a row count.</summary>
+/// <param name="pTable">Table name.</param>
+/// <param name="pRows">Rows.</param>
+/// <returns>The count.</returns>
+function RgTableCount(const pTable: string; pRows: Int64): TRgTableCount;
 
 /// <summary>The id word of a change kind (add-table, drop-column, widen-column, ...).</summary>
 /// <param name="pKind">The kind.</param>
@@ -247,10 +249,10 @@ const
     F_COMPUTED, F_CHECKS, F_FKS, F_INDICES, F_RESTART, F_PROCEDURAL, F_GRANTS, F_COMMENTS, RG_FILE_REPORT, RG_FILE_FACTS);
   HASH_KEY = '"plan_hash": "';
 
-constructor TRgTableCount.Create(const pTable: string; pRows: Int64);
+function RgTableCount(const pTable: string; pRows: Int64): TRgTableCount;
 begin
-  Table := pTable;
-  Rows := pRows;
+  Result.Table := pTable;
+  Result.Rows := pRows;
 end;
 
 function ChangeKindText(pKind: TRgChangeKind): string;
@@ -272,17 +274,17 @@ end;
 
 function DomainTypeKey(const pDomain: TFbDomain): string;
 var
-  vColumn: TFbColumn;
+  VColumn: TFbColumn;
 begin
-  vColumn := Default(TFbColumn);
-  vColumn.FieldType := pDomain.FieldType;
-  vColumn.SubType := pDomain.SubType;
-  vColumn.FieldLength := pDomain.FieldLength;
-  vColumn.CharLength := pDomain.CharLength;
-  vColumn.Scale := pDomain.Scale;
-  vColumn.Precision := pDomain.Precision;
-  vColumn.Charset := pDomain.Charset;
-  Result := TypeKey(vColumn);
+  VColumn := Default(TFbColumn);
+  VColumn.FieldType := pDomain.FieldType;
+  VColumn.SubType := pDomain.SubType;
+  VColumn.FieldLength := pDomain.FieldLength;
+  VColumn.CharLength := pDomain.CharLength;
+  VColumn.Scale := pDomain.Scale;
+  VColumn.Precision := pDomain.Precision;
+  VColumn.Charset := pDomain.Charset;
+  Result := TypeKey(VColumn);
 end;
 
 function Flag(pValue: Boolean): string;
@@ -322,56 +324,56 @@ end;
 { key -> value of every fact; keys 'DOMAIN D', 'SEQUENCE G', 'TABLE T', 'COLUMN T.C', 'CONSTRAINT N', 'INDEX I' }
 function FactMap(const pModel: TFbSchemaModel): TDictionary<string, string>;
 var
-  vDomain: TFbDomain;
-  vGenerator: TFbGenerator;
-  vTable: TFbTable;
-  vColumn: TFbColumn;
-  vConstraint: TFbConstraint;
-  vIndex: TFbIndex;
-  vTables: TList<string>;
-  vName: string;
-  vAll: TArray<TFbColumn>;
+  VDomain: TFbDomain;
+  VGenerator: TFbGenerator;
+  VTable: TFbTable;
+  VColumn: TFbColumn;
+  VConstraint: TFbConstraint;
+  VIndex: TFbIndex;
+  VTables: TList<string>;
+  VName: string;
+  VAll: TArray<TFbColumn>;
   i: Integer;
 begin
   Result := TDictionary<string, string>.Create;
-  for vDomain in pModel.Domains do
-    Result.AddOrSetValue('DOMAIN ' + vDomain.Name, Format('type=%s null=%d default=%s check=%s collate=%s desc=%s',
-      [DomainTypeKey(vDomain), vDomain.NullFlag, NormaliseSource(vDomain.DefaultSource), NormaliseSource(vDomain.CheckSource),
-      vDomain.Collation, NormaliseSource(vDomain.Description)]));
-  for vGenerator in pModel.GeneratorFacts do
-    Result.AddOrSetValue('SEQUENCE ' + vGenerator.Name, Format('start=%d inc=%d desc=%s', [vGenerator.InitialValue,
-      vGenerator.IncrementBy, NormaliseSource(vGenerator.Description)]));
-  vTables := TList<string>.Create;
+  for VDomain in pModel.Domains do
+    Result.AddOrSetValue('DOMAIN ' + VDomain.Name, Format('type=%s null=%d default=%s check=%s collate=%s desc=%s',
+      [DomainTypeKey(VDomain), VDomain.NullFlag, NormaliseSource(VDomain.DefaultSource), NormaliseSource(VDomain.CheckSource),
+      VDomain.Collation, NormaliseSource(VDomain.Description)]));
+  for VGenerator in pModel.GeneratorFacts do
+    Result.AddOrSetValue('SEQUENCE ' + VGenerator.Name, Format('start=%d inc=%d desc=%s', [VGenerator.InitialValue,
+      VGenerator.IncrementBy, NormaliseSource(VGenerator.Description)]));
+  VTables := TList<string>.Create;
   try
-    for vTable in pModel.Tables do
+    for VTable in pModel.Tables do
     begin
-      Result.AddOrSetValue('TABLE ' + vTable.Name, Format('kind=%s external=%s desc=%s', [vTable.RelationKind,
-        vTable.ExternalFile, NormaliseSource(vTable.Description)]));
-      vTables.Add(vTable.Name);
+      Result.AddOrSetValue('TABLE ' + VTable.Name, Format('kind=%s external=%s desc=%s', [VTable.RelationKind,
+        VTable.ExternalFile, NormaliseSource(VTable.Description)]));
+      VTables.Add(VTable.Name);
     end;
-    for vColumn in pModel.Columns do
-      if not vTables.Contains(vColumn.TableName) then
-        vTables.Add(vColumn.TableName);
-    for vName in vTables do
+    for VColumn in pModel.Columns do
+      if not VTables.Contains(VColumn.TableName) then
+        VTables.Add(VColumn.TableName);
+    for VName in VTables do
     begin
-      vAll := TableColumns(pModel, vName, False) + TableColumns(pModel, vName, True);
-      TArray.Sort<TFbColumn>(vAll, TComparer<TFbColumn>.Construct(
+      VAll := TableColumns(pModel, VName, False) + TableColumns(pModel, VName, True);
+      TArray.Sort<TFbColumn>(VAll, TComparer<TFbColumn>.Construct(
         function(const pLeft, pRight: TFbColumn): Integer
         begin
           Result := pLeft.Position - pRight.Position;
           if Result = 0 then
             Result := CompareStr(pLeft.ColumnName, pRight.ColumnName);
         end));
-      for i := 0 to High(vAll) do
-        Result.AddOrSetValue('COLUMN ' + vName + '.' + vAll[i].ColumnName, ColumnValue(vAll[i], i));
+      for i := 0 to High(VAll) do
+        Result.AddOrSetValue('COLUMN ' + VName + '.' + VAll[i].ColumnName, ColumnValue(VAll[i], i));
     end;
   finally
-    vTables.Free;
+    VTables.Free;
   end;
-  for vConstraint in pModel.Constraints do
-    Result.AddOrSetValue('CONSTRAINT ' + vConstraint.Name, ConstraintValue(vConstraint));
-  for vIndex in pModel.Indices do
-    Result.AddOrSetValue('INDEX ' + vIndex.Name, IndexValue(vIndex));
+  for VConstraint in pModel.Constraints do
+    Result.AddOrSetValue('CONSTRAINT ' + VConstraint.Name, ConstraintValue(VConstraint));
+  for VIndex in pModel.Indices do
+    Result.AddOrSetValue('INDEX ' + VIndex.Name, IndexValue(VIndex));
 end;
 
 function SortedKeys(pMap: TDictionary<string, string>): TArray<string>;
@@ -382,19 +384,20 @@ end;
 
 function SchemaFactsText(const pModel: TFbSchemaModel): string;
 var
-  vMap: TDictionary<string, string>;
-  vKey: string;
-  vBuilder: TStringBuilder;
+  VMap: TDictionary<string, string>;
+  VKey, VValue: string;
+  VBuilder: TStringBuilder;
 begin
-  vMap := FactMap(pModel);
-  vBuilder := TStringBuilder.Create;
+  VMap := FactMap(pModel);
+  VBuilder := TStringBuilder.Create;
   try
-    for vKey in SortedKeys(vMap) do
-      vBuilder.Append(vKey).Append(#9).Append(vMap[vKey]).Append(CRLF);
-    Result := vBuilder.ToString;
+    for VKey in SortedKeys(VMap) do
+      if VMap.TryGetValue(VKey, VValue) then
+        VBuilder.Append(VKey).Append(#9).Append(VValue).Append(CRLF);
+    Result := VBuilder.ToString;
   finally
-    vBuilder.Free;
-    vMap.Free;
+    VBuilder.Free;
+    VMap.Free;
   end;
 end;
 
@@ -402,12 +405,12 @@ end;
 
 function FindTable(const pModel: TFbSchemaModel; const pName: string; out pTable: TFbTable): Boolean;
 var
-  vTable: TFbTable;
+  VTable: TFbTable;
 begin
-  for vTable in pModel.Tables do
-    if vTable.Name = pName then
+  for VTable in pModel.Tables do
+    if VTable.Name = pName then
     begin
-      pTable := vTable;
+      pTable := VTable;
       Exit(True);
     end;
   pTable := Default(TFbTable);
@@ -416,12 +419,12 @@ end;
 
 function FindColumn(const pModel: TFbSchemaModel; const pTable, pColumn: string; out pCol: TFbColumn): Boolean;
 var
-  vCol: TFbColumn;
+  VCol: TFbColumn;
 begin
-  for vCol in pModel.Columns do
-    if (vCol.TableName = pTable) and (vCol.ColumnName = pColumn) then
+  for VCol in pModel.Columns do
+    if (VCol.TableName = pTable) and (VCol.ColumnName = pColumn) then
     begin
-      pCol := vCol;
+      pCol := VCol;
       Exit(True);
     end;
   pCol := Default(TFbColumn);
@@ -430,12 +433,12 @@ end;
 
 function DomainDefault(const pModel: TFbSchemaModel; const pDomain: string): string;
 var
-  vDomain: TFbDomain;
+  VDomain: TFbDomain;
 begin
   Result := '';
-  for vDomain in pModel.Domains do
-    if vDomain.Name = pDomain then
-      Exit(vDomain.DefaultSource);
+  for VDomain in pModel.Domains do
+    if VDomain.Name = pDomain then
+      Exit(VDomain.DefaultSource);
 end;
 
 function IsExternal(const pTable: TFbTable): Boolean;
@@ -450,50 +453,50 @@ end;
 
 function TableNames(const pModel: TFbSchemaModel): TArray<string>;
 var
-  vTable: TFbTable;
+  VTable: TFbTable;
 begin
   Result := nil;
-  for vTable in pModel.Tables do
-    Result := Result + [vTable.Name];
+  for VTable in pModel.Tables do
+    Result := Result + [VTable.Name];
 end;
 
 function ColumnNames(const pModel: TFbSchemaModel; const pTable: string): TArray<string>;
 var
-  vCol: TFbColumn;
+  VCol: TFbColumn;
 begin
   Result := nil;
-  for vCol in pModel.Columns do
-    if vCol.TableName = pTable then
-      Result := Result + [vCol.ColumnName];
+  for VCol in pModel.Columns do
+    if VCol.TableName = pTable then
+      Result := Result + [VCol.ColumnName];
 end;
 
 function UnionSorted(const pLeft, pRight: TArray<string>): TArray<string>;
 var
-  vList: TStringList;
-  vName: string;
+  VList: TStringList;
+  VName: string;
 begin
-  vList := TStringList.Create;
+  VList := TStringList.Create;
   try
-    vList.Sorted := True;
-    vList.Duplicates := dupIgnore;
-    vList.CaseSensitive := True;
-    for vName in pLeft do
-      vList.Add(vName);
-    for vName in pRight do
-      vList.Add(vName);
-    Result := vList.ToStringArray;
+    VList.Sorted := True;
+    VList.Duplicates := dupIgnore;
+    VList.CaseSensitive := True;
+    for VName in pLeft do
+      VList.Add(VName);
+    for VName in pRight do
+      VList.Add(VName);
+    Result := VList.ToStringArray;
   finally
-    vList.Free;
+    VList.Free;
   end;
 end;
 
 function Contains(const pList: TArray<string>; const pName: string): Boolean;
 var
-  vName: string;
+  VName: string;
 begin
   Result := False;
-  for vName in pList do
-    if vName = pName then
+  for VName in pList do
+    if VName = pName then
       Exit(True);
 end;
 
@@ -594,15 +597,15 @@ end;
 
 procedure TPlanner.ParseSelection;
 var
-  vToken: string;
+  VToken: string;
 begin
   FSelectAll := Trim(FIn.Select) = '';
   FSelected := nil;
-  for vToken in FIn.Select.Split([',']) do
-    if SameText(Trim(vToken), SELECT_ALL) then
+  for VToken in FIn.Select.Split([',']) do
+    if SameText(Trim(VToken), SELECT_ALL) then
       FSelectAll := True
-    else if Trim(vToken) <> '' then
-      FSelected := FSelected + [Trim(vToken)];
+    else if Trim(VToken) <> '' then
+      FSelected := FSelected + [Trim(VToken)];
 end;
 
 function TPlanner.ChangeId(pKind: TRgChangeKind; const pTable, pColumn: string): string;
@@ -617,18 +620,18 @@ end;
 
 procedure TPlanner.AddChange(pKind: TRgChangeKind; const pTable, pColumn, pDetail, pReason: string; pBlocked: Boolean);
 var
-  vChange: TRgChange;
+  VChange: TRgChange;
 begin
-  vChange := Default(TRgChange);
-  vChange.Kind := pKind;
-  vChange.Table := pTable;
-  vChange.Column := pColumn;
-  vChange.Id := if pKind = rgcObject then 'object:' + pTable else ChangeId(pKind, pTable, pColumn);
-  vChange.Detail := pDetail;
-  vChange.Blocked := pBlocked;
-  vChange.Reason := pReason;
-  vChange.Selected := (pKind = rgcObject) or IsSelected(vChange.Id, pBlocked);
-  FChanges.Add(vChange);
+  VChange := Default(TRgChange);
+  VChange.Kind := pKind;
+  VChange.Table := pTable;
+  VChange.Column := pColumn;
+  VChange.Id := if pKind = rgcObject then 'object:' + pTable else ChangeId(pKind, pTable, pColumn);
+  VChange.Detail := pDetail;
+  VChange.Blocked := pBlocked;
+  VChange.Reason := pReason;
+  VChange.Selected := (pKind = rgcObject) or IsSelected(VChange.Id, pBlocked);
+  FChanges.Add(VChange);
 end;
 
 procedure TPlanner.TakeColumn(const pColumn: TFbColumn);
@@ -638,103 +641,103 @@ end;
 
 procedure TPlanner.TakeTableFrom(const pModel: TFbSchemaModel; const pName: string; pWithColumns: Boolean);
 var
-  vTable: TFbTable;
-  vColumn: TFbColumn;
+  VTable: TFbTable;
+  VColumn: TFbColumn;
 begin
-  if FindTable(pModel, pName, vTable) then
-    FTarget.Tables := FTarget.Tables + [vTable];
+  if FindTable(pModel, pName, VTable) then
+    FTarget.Tables := FTarget.Tables + [VTable];
   if pWithColumns then
-    for vColumn in pModel.Columns do
-      if vColumn.TableName = pName then
-        TakeColumn(vColumn);
+    for VColumn in pModel.Columns do
+      if VColumn.TableName = pName then
+        TakeColumn(VColumn);
 end;
 
 procedure TPlanner.PlanBothColumns(const pTable: string);
 var
-  vName, vReason: string;
-  vSrc, vRepo: TFbColumn;
-  vInSrc, vInRepo, vBlocked: Boolean;
-  vKind: TRgChangeKind;
+  VName, VReason: string;
+  VSrc, VRepo: TFbColumn;
+  VInSrc, VInRepo, VBlocked: Boolean;
+  VKind: TRgChangeKind;
 begin
-  for vName in UnionSorted(ColumnNames(FIn.Source, pTable), ColumnNames(FIn.Repo, pTable)) do
+  for VName in UnionSorted(ColumnNames(FIn.Source, pTable), ColumnNames(FIn.Repo, pTable)) do
   begin
-    vInSrc := FindColumn(FIn.Source, pTable, vName, vSrc);
-    vInRepo := FindColumn(FIn.Repo, pTable, vName, vRepo);
-    if vInRepo and not vInSrc then
+    VInSrc := FindColumn(FIn.Source, pTable, VName, VSrc);
+    VInRepo := FindColumn(FIn.Repo, pTable, VName, VRepo);
+    if VInRepo and not VInSrc then
     begin
-      vBlocked := NeedsValue(vRepo, FIn.Repo);
-      AddChange(rgcAddColumn, pTable, vName, ' -> ' + ShapeOf(vRepo),
-        if vBlocked then 'NOT NULL without a default: the existing rows have no value for it' else '', vBlocked);
+      VBlocked := NeedsValue(VRepo, FIn.Repo);
+      AddChange(rgcAddColumn, pTable, VName, ' -> ' + ShapeOf(VRepo),
+        if VBlocked then 'NOT NULL without a default: the existing rows have no value for it' else '', VBlocked);
       if FChanges.Last.Selected then
-        TakeColumn(vRepo);
+        TakeColumn(VRepo);
     end
-    else if vInSrc and not vInRepo then
+    else if VInSrc and not VInRepo then
     begin
-      vBlocked := vSrc.ComputedSource = '';
-      AddChange(rgcDropColumn, pTable, vName, ShapeOf(vSrc) + ' -> ',
-        if vBlocked then 'the column holds data that would be lost' else '', vBlocked);
+      VBlocked := VSrc.ComputedSource = '';
+      AddChange(rgcDropColumn, pTable, VName, ShapeOf(VSrc) + ' -> ',
+        if VBlocked then 'the column holds data that would be lost' else '', VBlocked);
       if FChanges.Last.Selected then
       begin
-        if vBlocked then
-          FDropped.Add(pTable + '.' + vName);
+        if VBlocked then
+          FDropped.Add(pTable + '.' + VName);
       end
       else
-        TakeColumn(vSrc);
+        TakeColumn(VSrc);
     end
-    else if ColumnValue(vSrc, 0) = ColumnValue(vRepo, 0) then
-      TakeColumn(vRepo)
+    else if ColumnValue(VSrc, 0) = ColumnValue(VRepo, 0) then
+      TakeColumn(VRepo)
     else
     begin
-      vReason := '';
-      if TypeKey(vSrc) <> TypeKey(vRepo) then
+      VReason := '';
+      if TypeKey(VSrc) <> TypeKey(VRepo) then
       begin
-        vKind := if IsWidening(vSrc, vRepo) then rgcWidenColumn else rgcChangeColumn;
-        if vKind = rgcChangeColumn then
-          vReason := 'the type change is not a widening: values may not fit (pre-scan by regen-build)';
+        VKind := if IsWidening(VSrc, VRepo) then rgcWidenColumn else rgcChangeColumn;
+        if VKind = rgcChangeColumn then
+          VReason := 'the type change is not a widening: values may not fit (pre-scan by regen-build)';
       end
       else
       begin
-        vKind := rgcAlterColumn;
-        if (vRepo.NullFlag = 1) and (vSrc.NullFlag = 0) and (vRepo.Identity = fiNone) then
-          vReason := 'NOT NULL on a column that allows NULL: existing NULLs would fail the load';
+        VKind := rgcAlterColumn;
+        if (VRepo.NullFlag = 1) and (VSrc.NullFlag = 0) and (VRepo.Identity = fiNone) then
+          VReason := 'NOT NULL on a column that allows NULL: existing NULLs would fail the load';
       end;
-      AddChange(vKind, pTable, vName, ShapeOf(vSrc) + ' -> ' + ShapeOf(vRepo), vReason, vReason <> '');
+      AddChange(VKind, pTable, VName, ShapeOf(VSrc) + ' -> ' + ShapeOf(VRepo), VReason, VReason <> '');
       if FChanges.Last.Selected then
-        TakeColumn(vRepo)
+        TakeColumn(VRepo)
       else
-        TakeColumn(vSrc);
+        TakeColumn(VSrc);
     end;
   end;
 end;
 
 procedure TPlanner.PlanTable(const pName: string);
 var
-  vSrcTable, vRepoTable: TFbTable;
-  vInSrc, vInRepo, vBlocked: Boolean;
+  VSrcTable, VRepoTable: TFbTable;
+  VInSrc, VInRepo, VBlocked: Boolean;
 begin
-  vInSrc := FIn.HasSource and FindTable(FIn.Source, pName, vSrcTable);
-  vInRepo := FindTable(FIn.Repo, pName, vRepoTable);
-  if (vInRepo and IsExternal(vRepoTable)) or (vInSrc and IsExternal(vSrcTable)) then
+  VInSrc := FIn.HasSource and FindTable(FIn.Source, pName, VSrcTable);
+  VInRepo := FindTable(FIn.Repo, pName, VRepoTable);
+  if (VInRepo and IsExternal(VRepoTable)) or (VInSrc and IsExternal(VSrcTable)) then
   begin
     FSkipped.Add('external table ' + pName + ': not recreated (external files are refused)');
     Exit;
   end;
   if not FIn.HasSource then
     TakeTableFrom(FIn.Repo, pName, True)
-  else if vInRepo and not vInSrc then
+  else if VInRepo and not VInSrc then
   begin
-    AddChange(rgcAddTable, pName, '', ' -> ' + vRepoTable.RelationKind, '', False);
+    AddChange(rgcAddTable, pName, '', ' -> ' + VRepoTable.RelationKind, '', False);
     if FChanges.Last.Selected then
       TakeTableFrom(FIn.Repo, pName, True);
   end
-  else if vInSrc and not vInRepo then
+  else if VInSrc and not VInRepo then
   begin
-    vBlocked := not IsTemporary(vSrcTable);
-    AddChange(rgcDropTable, pName, '', vSrcTable.RelationKind + ' -> ',
-      if vBlocked then 'the table holds data that would be lost' else '', vBlocked);
+    VBlocked := not IsTemporary(VSrcTable);
+    AddChange(rgcDropTable, pName, '', VSrcTable.RelationKind + ' -> ',
+      if VBlocked then 'the table holds data that would be lost' else '', VBlocked);
     if FChanges.Last.Selected then
     begin
-      if vBlocked then
+      if VBlocked then
         FDropped.Add(pName);
     end
     else
@@ -751,157 +754,157 @@ end;
   the source keeps the source's. Anything that names a column or table the target lacks is left out and reported. }
 procedure TPlanner.TakeObjects;
 var
-  vTable: TFbTable;
-  vFromSource: TDictionary<string, Boolean>;
-  vConstraint, vFk: TFbConstraint;
-  vIndex: TFbIndex;
-  vCol: TFbColumn;
-  vName: string;
-  vOk: Boolean;
-  vKeys: TList<TFbConstraint>;
-  vFks: TList<TFbConstraint>;
-  vDomains: TArray<string>;
-  vDomain: TFbDomain;
-  vGenerator: TFbGenerator;
-  vRepoTable: TFbTable;
+  VTable: TFbTable;
+  VFromSource: TDictionary<string, Boolean>;
+  VConstraint, VFk: TFbConstraint;
+  VIndex: TFbIndex;
+  VCol: TFbColumn;
+  VName: string;
+  VOk: Boolean;
+  VKeys: TList<TFbConstraint>;
+  VFks: TList<TFbConstraint>;
+  VDomains: TArray<string>;
+  VDomain: TFbDomain;
+  VGenerator: TFbGenerator;
+  VRepoTable: TFbTable;
 
   function ColumnsExist(const pTable: string; const pNames: TArray<string>): Boolean;
   var
-    vN: string;
+    VN: string;
   begin
     Result := True;
-    for vN in pNames do
-      Result := Result and FindColumn(FTarget, pTable, vN, vCol);
+    for VN in pNames do
+      Result := Result and FindColumn(FTarget, pTable, VN, VCol);
   end;
 
   { the referenced key by name; else (a DDL-read repository could not resolve it) the primary key of the table }
   function ResolveKey(var pFk: TFbConstraint): Boolean;
   var
-    vK: TFbConstraint;
+    VK: TFbConstraint;
   begin
-    for vK in vKeys do
-      if (vK.Name = pFk.RefConstraint) and (vK.TableName = pFk.RefTable) then
+    for VK in VKeys do
+      if (VK.Name = pFk.RefConstraint) and (VK.TableName = pFk.RefTable) then
         Exit(True);
-    for vK in vKeys do
-      if (vK.TableName = pFk.RefTable) and (vK.Kind = KIND_PK) then
+    for VK in VKeys do
+      if (VK.TableName = pFk.RefTable) and (VK.Kind = KIND_PK) then
       begin
-        pFk.RefConstraint := vK.Name;
+        pFk.RefConstraint := VK.Name;
         Exit(True);
       end;
     Result := False;
   end;
 
 begin
-  vFromSource := TDictionary<string, Boolean>.Create;
-  vKeys := TList<TFbConstraint>.Create;
-  vFks := TList<TFbConstraint>.Create;
+  VFromSource := TDictionary<string, Boolean>.Create;
+  VKeys := TList<TFbConstraint>.Create;
+  VFks := TList<TFbConstraint>.Create;
   try
-    for vTable in FTarget.Tables do
-      vFromSource.Add(vTable.Name, FIn.HasSource and not FindTable(FIn.Repo, vTable.Name, vRepoTable));
-    for vTable in FTarget.Tables do
+    for VTable in FTarget.Tables do
+      VFromSource.Add(VTable.Name, FIn.HasSource and not FindTable(FIn.Repo, VTable.Name, VRepoTable));
+    for VTable in FTarget.Tables do
     begin
-      for vConstraint in (if vFromSource[vTable.Name] then FIn.Source.Constraints else FIn.Repo.Constraints) do
-        if vConstraint.TableName = vTable.Name then
+      for VConstraint in (if VFromSource[VTable.Name] then FIn.Source.Constraints else FIn.Repo.Constraints) do
+        if VConstraint.TableName = VTable.Name then
         begin
-          vOk := ColumnsExist(vTable.Name, vConstraint.Columns);
-          if not vOk then
-            FSkipped.Add(Format('constraint %s on %s: a key column is not in the target', [vConstraint.Name, vTable.Name]))
-          else if vConstraint.Kind = KIND_FK then
-            vFks.Add(vConstraint)
+          VOk := ColumnsExist(VTable.Name, VConstraint.Columns);
+          if not VOk then
+            FSkipped.Add(Format('constraint %s on %s: a key column is not in the target', [VConstraint.Name, VTable.Name]))
+          else if VConstraint.Kind = KIND_FK then
+            VFks.Add(VConstraint)
           else
-            vKeys.Add(vConstraint);
+            VKeys.Add(VConstraint);
         end;
-      for vIndex in (if vFromSource[vTable.Name] then FIn.Source.Indices else FIn.Repo.Indices) do
-        if vIndex.TableName = vTable.Name then
+      for VIndex in (if VFromSource[VTable.Name] then FIn.Source.Indices else FIn.Repo.Indices) do
+        if VIndex.TableName = VTable.Name then
         begin
-          if ColumnsExist(vTable.Name, vIndex.Segments) then
-            FTarget.Indices := FTarget.Indices + [vIndex]
+          if ColumnsExist(VTable.Name, VIndex.Segments) then
+            FTarget.Indices := FTarget.Indices + [VIndex]
           else
-            FSkipped.Add(Format('index %s on %s: a segment column is not in the target', [vIndex.Name, vTable.Name]));
+            FSkipped.Add(Format('index %s on %s: a segment column is not in the target', [VIndex.Name, VTable.Name]));
         end;
     end;
-    for vFk in vFks do
+    for VFk in VFks do
     begin
-      vConstraint := vFk;
-      if vFromSource.ContainsKey(vConstraint.RefTable) and ResolveKey(vConstraint) then
-        vKeys.Add(vConstraint)
+      VConstraint := VFk;
+      if VFromSource.ContainsKey(VConstraint.RefTable) and ResolveKey(VConstraint) then
+        VKeys.Add(VConstraint)
       else
-        FSkipped.Add(Format('foreign key %s on %s: the referenced %s (%s) is not in the target', [vConstraint.Name,
-          vConstraint.TableName, vConstraint.RefTable, vConstraint.RefConstraint]));
+        FSkipped.Add(Format('foreign key %s on %s: the referenced %s (%s) is not in the target', [VConstraint.Name,
+          VConstraint.TableName, VConstraint.RefTable, VConstraint.RefConstraint]));
     end;
-    FTarget.Constraints := vKeys.ToArray;
+    FTarget.Constraints := VKeys.ToArray;
   finally
-    vFks.Free;
-    vKeys.Free;
-    vFromSource.Free;
+    VFks.Free;
+    VKeys.Free;
+    VFromSource.Free;
   end;
   { domains: the repository's, plus the source domains a kept source column still uses }
   FTarget.Domains := FIn.Repo.Domains;
-  vDomains := nil;
-  for vDomain in FIn.Repo.Domains do
-    vDomains := vDomains + [vDomain.Name];
-  for vCol in FTarget.Columns do
-    if (vCol.DomainName <> '') and not Contains(vDomains, vCol.DomainName) then
-      for vDomain in FIn.Source.Domains do
-        if vDomain.Name = vCol.DomainName then
+  VDomains := nil;
+  for VDomain in FIn.Repo.Domains do
+    VDomains := VDomains + [VDomain.Name];
+  for VCol in FTarget.Columns do
+    if (VCol.DomainName <> '') and not Contains(VDomains, VCol.DomainName) then
+      for VDomain in FIn.Source.Domains do
+        if VDomain.Name = VCol.DomainName then
         begin
-          FTarget.Domains := FTarget.Domains + [vDomain];
-          vDomains := vDomains + [vDomain.Name];
+          FTarget.Domains := FTarget.Domains + [VDomain];
+          VDomains := VDomains + [VDomain.Name];
         end;
   { sequences: the repository's, plus the source's it does not have (procedural code may use them) }
   FTarget.GeneratorFacts := FIn.Repo.GeneratorFacts;
-  for vName in FIn.Repo.Generators do
-    FTarget.Generators := FTarget.Generators + [vName];
+  for VName in FIn.Repo.Generators do
+    FTarget.Generators := FTarget.Generators + [VName];
   if FIn.HasSource then
-    for vGenerator in FIn.Source.GeneratorFacts do
-      if not Contains(FTarget.Generators, vGenerator.Name) then
+    for VGenerator in FIn.Source.GeneratorFacts do
+      if not Contains(FTarget.Generators, VGenerator.Name) then
       begin
-        FTarget.GeneratorFacts := FTarget.GeneratorFacts + [vGenerator];
-        FTarget.Generators := FTarget.Generators + [vGenerator.Name];
+        FTarget.GeneratorFacts := FTarget.GeneratorFacts + [VGenerator];
+        FTarget.Generators := FTarget.Generators + [VGenerator.Name];
       end;
   SortSchemaModel(FTarget);
 end;
 
 procedure TPlanner.PlanObjectChanges;
 var
-  vSrc, vRepo: TDictionary<string, string>;
-  vKey, vLeft, vRight: string;
-  vKeys: TArray<string>;
+  VSrc, VRepo: TDictionary<string, string>;
+  VKey, VLeft, VRight: string;
+  VKeys: TArray<string>;
 begin
-  vSrc := FactMap(FIn.Source);
-  vRepo := FactMap(FIn.Repo);
+  VSrc := FactMap(FIn.Source);
+  VRepo := FactMap(FIn.Repo);
   try
-    vKeys := UnionSorted(SortedKeys(vSrc), SortedKeys(vRepo));
-    for vKey in vKeys do
+    VKeys := UnionSorted(SortedKeys(VSrc), SortedKeys(VRepo));
+    for VKey in VKeys do
     begin
-      if vKey.StartsWith('TABLE ') or vKey.StartsWith('COLUMN ') then
+      if VKey.StartsWith('TABLE ') or VKey.StartsWith('COLUMN ') then
         Continue;
-      if not vSrc.TryGetValue(vKey, vLeft) then
-        vLeft := '';
-      if not vRepo.TryGetValue(vKey, vRight) then
-        vRight := '';
-      if vLeft <> vRight then
-        AddChange(rgcObject, vKey, '', if vLeft = '' then 'added' else if vRight = '' then 'dropped' else 'changed', '', False);
+      if not VSrc.TryGetValue(VKey, VLeft) then
+        VLeft := '';
+      if not VRepo.TryGetValue(VKey, VRight) then
+        VRight := '';
+      if VLeft <> VRight then
+        AddChange(rgcObject, VKey, '', if VLeft = '' then 'added' else if VRight = '' then 'dropped' else 'changed', '', False);
     end;
   finally
-    vSrc.Free;
-    vRepo.Free;
+    VSrc.Free;
+    VRepo.Free;
   end;
 end;
 
 procedure TPlanner.CheckSelection;
 var
-  vId: string;
-  vChange: TRgChange;
-  vFound: Boolean;
+  VId: string;
+  VChange: TRgChange;
+  VFound: Boolean;
 begin
-  for vId in FSelected do
+  for VId in FSelected do
   begin
-    vFound := False;
-    for vChange in FChanges do
-      vFound := vFound or ((vChange.Kind <> rgcObject) and (vChange.Id = vId));
-    if not vFound then
-      raise ERgPlanError.CreateFmt('--select names %s, which is not a change of this plan', [vId]);
+    VFound := False;
+    for VChange in FChanges do
+      VFound := VFound or ((VChange.Kind <> rgcObject) and (VChange.Id = VId));
+    if not VFound then
+      raise ERgPlanError.CreateFmt('--select names %s, which is not a change of this plan', [VId]);
   end;
 end;
 
@@ -909,18 +912,24 @@ end;
 
 function JsonStr(const pText: string): string;
 var
-  vChar: Char;
+  VChar: Char;
+  VBuilder: TStringBuilder;
 begin
-  Result := '"';
-  for vChar in pText do
-    case vChar of
-      '"': Result := Result + '\"';
-      '\': Result := Result + '\\';
-      #0..#31: Result := Result + Format('\u%.4x', [Ord(vChar)]);
-    else
-      Result := Result + vChar;
-    end;
-  Result := Result + '"';
+  VBuilder := TStringBuilder.Create;
+  try
+    VBuilder.Append('"');
+    for VChar in pText do
+      case VChar of
+        '"': VBuilder.Append('\"');
+        '\': VBuilder.Append('\\');
+        #0..#31: VBuilder.Append(Format('\u%.4x', [Ord(VChar)]));
+      else
+        VBuilder.Append(VChar);
+      end;
+    Result := VBuilder.Append('"').ToString;
+  finally
+    VBuilder.Free;
+  end;
 end;
 
 function JsonBool(pValue: Boolean): string;
@@ -930,30 +939,30 @@ end;
 
 function JsonList(const pItems: TArray<string>): string;
 var
-  vParts: TArray<string>;
+  VParts: TArray<string>;
   i: Integer;
 begin
-  SetLength(vParts, Length(pItems));
+  SetLength(VParts, Length(pItems));
   for i := 0 to High(pItems) do
-    vParts[i] := JsonStr(pItems[i]);
-  Result := '[' + string.Join(', ', vParts) + ']';
+    VParts[i] := JsonStr(pItems[i]);
+  Result := '[' + string.Join(', ', VParts) + ']';
 end;
 
 function AsciiOnly(const pText: string): string;
 var
-  vBuilder: TStringBuilder;
-  vChar: Char;
+  VBuilder: TStringBuilder;
+  VChar: Char;
 begin
-  vBuilder := TStringBuilder.Create;
+  VBuilder := TStringBuilder.Create;
   try
-    for vChar in pText do
-      if Ord(vChar) > Ord(High(AnsiChar)) div 2 then
-        vBuilder.Append('?')
+    for VChar in pText do
+      if Ord(VChar) > Ord(High(AnsiChar)) div 2 then
+        VBuilder.Append('?')
       else
-        vBuilder.Append(vChar);
-    Result := vBuilder.ToString;
+        VBuilder.Append(VChar);
+    Result := VBuilder.ToString;
   finally
-    vBuilder.Free;
+    VBuilder.Free;
   end;
 end;
 
@@ -971,46 +980,46 @@ end;
 
 function PkColumns(const pModel: TFbSchemaModel; const pTable: string): TArray<string>;
 var
-  vConstraint: TFbConstraint;
+  VConstraint: TFbConstraint;
 begin
   Result := nil;
-  for vConstraint in pModel.Constraints do
-    if (vConstraint.TableName = pTable) and (vConstraint.Kind = KIND_PK) then
-      Exit(vConstraint.Columns);
+  for VConstraint in pModel.Constraints do
+    if (VConstraint.TableName = pTable) and (VConstraint.Kind = KIND_PK) then
+      Exit(VConstraint.Columns);
 end;
 
 function ConstraintsOfKind(const pModel: TFbSchemaModel; const pKind: string): TArray<string>;
 var
-  vConstraint: TFbConstraint;
+  VConstraint: TFbConstraint;
 begin
   Result := nil;
-  for vConstraint in pModel.Constraints do
-    if vConstraint.Kind = pKind then
-      Result := Result + [ConstraintStatement(vConstraint, pModel)];
+  for VConstraint in pModel.Constraints do
+    if VConstraint.Kind = pKind then
+      Result := Result + [ConstraintStatement(VConstraint, pModel)];
 end;
 
 function TPlanner.Run: TRgPlan;
 var
-  vName: string;
-  vChanges: TArray<TRgChange>;
+  VName: string;
+  VChanges: TArray<TRgChange>;
 begin
   ParseSelection;
-  for vName in UnionSorted(if FIn.HasSource then TableNames(FIn.Source) else nil, TableNames(FIn.Repo)) do
-    PlanTable(vName);
+  for VName in UnionSorted(if FIn.HasSource then TableNames(FIn.Source) else nil, TableNames(FIn.Repo)) do
+    PlanTable(VName);
   if FIn.HasSource then
     PlanObjectChanges;
   CheckSelection;
   TakeObjects;
-  vChanges := FChanges.ToArray;
-  TArray.Sort<TRgChange>(vChanges, TComparer<TRgChange>.Construct(
+  VChanges := FChanges.ToArray;
+  TArray.Sort<TRgChange>(VChanges, TComparer<TRgChange>.Construct(
     function(const pLeft, pRight: TRgChange): Integer
     begin
       Result := CompareStr(pLeft.Id, pRight.Id);
     end));
   Result := Default(TRgPlan);
-  Result.Changes := vChanges;
-  for var vChange in vChanges do
-    if vChange.Blocked then
+  Result.Changes := VChanges;
+  for var VChange in VChanges do
+    if VChange.Blocked then
       Inc(Result.BlockedCount);
   Result.Target := FTarget;
   Result.Skipped := FSkipped.ToArray;
@@ -1018,231 +1027,231 @@ end;
 
 function BuildLoads(const pInput: TRgPlanInput; const pPlan: TRgPlan): TArray<TRgLoad>;
 var
-  vTable, vSrcTable: TFbTable;
-  vLoad: TRgLoad;
-  vCol, vSrc: TFbColumn;
-  vLoadCol: TRgLoadColumn;
-  vCount: TRgTableCount;
-  vAdded: Boolean;
-  vSeed: string;
+  VTable, VSrcTable: TFbTable;
+  VLoad: TRgLoad;
+  VCol, VSrc: TFbColumn;
+  VLoadCol: TRgLoadColumn;
+  VCount: TRgTableCount;
+  VAdded: Boolean;
+  VSeed: string;
 begin
   Result := nil;
-  for vTable in pPlan.Target.Tables do
+  for VTable in pPlan.Target.Tables do
   begin
-    if IsTemporary(vTable) then
+    if IsTemporary(VTable) then
       Continue;
-    vLoad := Default(TRgLoad);
-    vLoad.Table := vTable.Name;
-    vLoad.ExpectedRows := UNKNOWN_ROWS;
-    vAdded := not (pInput.HasSource and FindTable(pInput.Source, vTable.Name, vSrcTable));
-    vLoad.From := RG_FROM_EMPTY;
-    if not vAdded then
-      vLoad.From := RG_FROM_SOURCE
+    VLoad := Default(TRgLoad);
+    VLoad.Table := VTable.Name;
+    VLoad.ExpectedRows := UNKNOWN_ROWS;
+    VAdded := not (pInput.HasSource and FindTable(pInput.Source, VTable.Name, VSrcTable));
+    VLoad.From := RG_FROM_EMPTY;
+    if not VAdded then
+      VLoad.From := RG_FROM_SOURCE
     else
-      for vSeed in pInput.SeedTables do
-        if SameText(vSeed, vTable.Name) then
-          vLoad.From := RG_FROM_SEED;
-    vLoad.OrderBy := PkColumns(pPlan.Target, vTable.Name);
-    for vCol in TableColumns(pPlan.Target, vTable.Name, False) do
+      for VSeed in pInput.SeedTables do
+        if SameText(VSeed, VTable.Name) then
+          VLoad.From := RG_FROM_SEED;
+    VLoad.OrderBy := PkColumns(pPlan.Target, VTable.Name);
+    for VCol in TableColumns(pPlan.Target, VTable.Name, False) do
     begin
-      vLoad.IdentityAlways := vLoad.IdentityAlways or (vCol.Identity = fiAlways);
-      if vLoad.From = RG_FROM_EMPTY then
+      VLoad.IdentityAlways := VLoad.IdentityAlways or (VCol.Identity = fiAlways);
+      if VLoad.From = RG_FROM_EMPTY then
         Continue;
-      vLoadCol.Name := vCol.ColumnName;
-      vLoadCol.Expression := QuoteName(vCol.ColumnName);
-      if vLoad.From = RG_FROM_SOURCE then
+      VLoadCol.Name := VCol.ColumnName;
+      VLoadCol.Expression := QuoteName(VCol.ColumnName);
+      if VLoad.From = RG_FROM_SOURCE then
       begin
-        if not FindColumn(pInput.Source, vTable.Name, vCol.ColumnName, vSrc) or (vSrc.ComputedSource <> '') then
-          vLoadCol.Expression := ''
-        else if TypeKey(vSrc) <> TypeKey(vCol) then
-          vLoadCol.Expression := 'CAST(' + QuoteName(vCol.ColumnName) + ' AS ' + ColumnTypeText(vCol) + ')';
+        if not FindColumn(pInput.Source, VTable.Name, VCol.ColumnName, VSrc) or (VSrc.ComputedSource <> '') then
+          VLoadCol.Expression := ''
+        else if TypeKey(VSrc) <> TypeKey(VCol) then
+          VLoadCol.Expression := 'CAST(' + QuoteName(VCol.ColumnName) + ' AS ' + ColumnTypeText(VCol) + ')';
       end;
-      vLoad.Columns := vLoad.Columns + [vLoadCol];
+      VLoad.Columns := VLoad.Columns + [VLoadCol];
     end;
-    if vLoad.From = RG_FROM_SOURCE then
-      for vCount in pInput.RowCounts do
-        if vCount.Table = vTable.Name then
-          vLoad.ExpectedRows := vCount.Rows;
-    Result := Result + [vLoad];
+    if VLoad.From = RG_FROM_SOURCE then
+      for VCount in pInput.RowCounts do
+        if VCount.Table = VTable.Name then
+          VLoad.ExpectedRows := VCount.Rows;
+    Result := Result + [VLoad];
   end;
 end;
 
 function LoadJson(const pLoads: TArray<TRgLoad>): string;
 var
-  vLoad: TRgLoad;
-  vCol: TRgLoadColumn;
-  vLines, vCols: TArray<string>;
+  VLoad: TRgLoad;
+  VCol: TRgLoadColumn;
+  VLines, VCols: TArray<string>;
 begin
-  vLines := nil;
-  for vLoad in pLoads do
+  VLines := nil;
+  for VLoad in pLoads do
   begin
-    vCols := nil;
-    for vCol in vLoad.Columns do
-      vCols := vCols + ['{"name": ' + JsonStr(vCol.Name) + ', "expr": ' + (if vCol.Expression = '' then 'null'
-        else JsonStr(vCol.Expression)) + '}'];
-    vLines := vLines + ['    {"table": ' + JsonStr(vLoad.Table) + ', "from": ' + JsonStr(vLoad.From) + ', "expected_rows": '
-      + (if vLoad.ExpectedRows < 0 then 'null' else IntToStr(vLoad.ExpectedRows)) + ', "order_by": ' + JsonList(vLoad.OrderBy)
-      + ', "identity_always": ' + JsonBool(vLoad.IdentityAlways) + ',' + CRLF + '     "columns": [' + string.Join(', ', vCols) + ']}'];
+    VCols := nil;
+    for VCol in VLoad.Columns do
+      VCols := VCols + ['{"name": ' + JsonStr(VCol.Name) + ', "expr": ' + (if VCol.Expression = '' then 'null'
+        else JsonStr(VCol.Expression)) + '}'];
+    VLines := VLines + ['    {"table": ' + JsonStr(VLoad.Table) + ', "from": ' + JsonStr(VLoad.From) + ', "expected_rows": '
+      + (if VLoad.ExpectedRows < 0 then 'null' else IntToStr(VLoad.ExpectedRows)) + ', "order_by": ' + JsonList(VLoad.OrderBy)
+      + ', "identity_always": ' + JsonBool(VLoad.IdentityAlways) + ',' + CRLF + '     "columns": [' + string.Join(', ', VCols) + ']}'];
   end;
   Result := '{' + CRLF + '  "format": "drag-lint regen-load 1",' + CRLF + '  "tables": [' + CRLF
-    + string.Join(',' + CRLF, vLines) + (if Length(vLines) > 0 then CRLF else '') + '  ]' + CRLF + '}' + CRLF;
+    + string.Join(',' + CRLF, VLines) + (if Length(VLines) > 0 then CRLF else '') + '  ]' + CRLF + '}' + CRLF;
 end;
 
 function RestartLines(const pModel: TFbSchemaModel): TArray<string>;
 var
-  vGenerator: TFbGenerator;
-  vCol: TFbColumn;
+  VGenerator: TFbGenerator;
+  VCol: TFbColumn;
 begin
   Result := ['drag-lint repo regen-plan: 60-generators -- values are computed by regen-build after the load, so this',
     'file holds the formula only (spec section 3): RESTART WITH max(source current value, highest value already used)'];
-  for vGenerator in pModel.GeneratorFacts do
-    Result := Result + [Format('ALTER SEQUENCE %s RESTART WITH max(source current value of %s)', [QuoteName(vGenerator.Name),
-      vGenerator.Name])];
-  for vCol in pModel.Columns do
-    if vCol.Identity <> fiNone then
-      Result := Result + [Format('ALTER TABLE %s ALTER COLUMN %s RESTART WITH max(%s) (identity)', [QuoteName(vCol.TableName),
-        QuoteName(vCol.ColumnName), QuoteName(vCol.ColumnName)])];
+  for VGenerator in pModel.GeneratorFacts do
+    Result := Result + [Format('ALTER SEQUENCE %s RESTART WITH max(source current value of %s)', [QuoteName(VGenerator.Name),
+      VGenerator.Name])];
+  for VCol in pModel.Columns do
+    if VCol.Identity <> fiNone then
+      Result := Result + [Format('ALTER TABLE %s ALTER COLUMN %s RESTART WITH max(%s) (identity)', [QuoteName(VCol.TableName),
+        QuoteName(VCol.ColumnName), QuoteName(VCol.ColumnName)])];
 end;
 
 function ProceduralFile(const pInput: TRgPlanInput; const pName, pTitle: string; const pStatements: TArray<string>): TRgPlanFile;
 var
-  vHeader: string;
+  VHeader: string;
 begin
-  vHeader := '-- drag-lint repo regen-plan: ' + pTitle + CRLF;
+  VHeader := '-- drag-lint repo regen-plan: ' + pTitle + CRLF;
   if not pInput.HasProcedural then
-    Exit(MakeFile(pName, vHeader + '-- no procedural extract: no --source was given' + CRLF, nil));
-  Result := MakeFile(pName, vHeader + ScriptText(pStatements), pStatements);
+    Exit(MakeFile(pName, VHeader + '-- no procedural extract: no --source was given' + CRLF, nil));
+  Result := MakeFile(pName, VHeader + ScriptText(pStatements), pStatements);
 end;
 
 function CommentStatementsOf(const pInput: TRgPlanInput; const pModel: TFbSchemaModel): TArray<string>;
 var
-  vStatement: string;
+  VStatement: string;
 begin
   Result := SchemaCommentStatements(pModel);
   if pInput.HasProcedural then
-    for vStatement in CommentStatements(pInput.Procedural) do
-      if not Contains(Result, vStatement) then
-        Result := Result + [vStatement];
+    for VStatement in CommentStatements(pInput.Procedural) do
+      if not Contains(Result, VStatement) then
+        Result := Result + [VStatement];
 end;
 
 function ComputedOf(const pModel: TFbSchemaModel): TArray<string>;
 var
-  vTable: TFbTable;
+  VTable: TFbTable;
 begin
   Result := nil;
-  for vTable in pModel.Tables do
-    Result := Result + ComputedStatements(vTable.Name, pModel);
+  for VTable in pModel.Tables do
+    Result := Result + ComputedStatements(VTable.Name, pModel);  // dl:ok concat-in-loop -- REVIEWED 2026-12-02 RG-A: a TArray<string> concatenation (one statement list per table), not a string build
 end;
 
 function DomainStatementsOf(const pModel: TFbSchemaModel): TArray<string>;
 var
-  vDomain: TFbDomain;
+  VDomain: TFbDomain;
 begin
   Result := nil;
-  for vDomain in pModel.Domains do
-    Result := Result + [DomainStatement(vDomain)];
+  for VDomain in pModel.Domains do
+    Result := Result + [DomainStatement(VDomain)];
 end;
 
 function TableStatementsOf(const pModel: TFbSchemaModel): TArray<string>;
 var
-  vTable: TFbTable;
+  VTable: TFbTable;
 begin
   Result := nil;
-  for vTable in pModel.Tables do
-    Result := Result + [CreateTableStatement(vTable, pModel)];
+  for VTable in pModel.Tables do
+    Result := Result + [CreateTableStatement(VTable, pModel)];
 end;
 
 function SequenceStatementsOf(const pModel: TFbSchemaModel): TArray<string>;
 var
-  vGenerator: TFbGenerator;
+  VGenerator: TFbGenerator;
 begin
   Result := nil;
-  for vGenerator in pModel.GeneratorFacts do
-    Result := Result + [SequenceStatement(vGenerator)];
+  for VGenerator in pModel.GeneratorFacts do
+    Result := Result + [SequenceStatement(VGenerator)];
 end;
 
 function IndexStatementsOf(const pModel: TFbSchemaModel): TArray<string>;
 var
-  vIndex: TFbIndex;
+  VIndex: TFbIndex;
 begin
   Result := nil;
-  for vIndex in pModel.Indices do
-    Result := Result + IndexStatements(vIndex);
+  for VIndex in pModel.Indices do
+    Result := Result + IndexStatements(VIndex);  // dl:ok concat-in-loop -- REVIEWED 2026-12-02 RG-A: a TArray<string> concatenation (one or two statements per index), not a string build
 end;
 
 function ReportText(const pInput: TRgPlanInput; const pPlan: TRgPlan; const pDropped: TArray<string>): string;
 var
-  vLines: TArray<string>;
-  vChange: TRgChange;
-  vLoad: TRgLoad;
-  vText: string;
+  VLines: TArray<string>;
+  VChange: TRgChange;
+  VLoad: TRgLoad;
+  VText: string;
 begin
-  vText := '(none: tables are created from the repository and loaded from seeds)';
+  VText := '(none: tables are created from the repository and loaded from seeds)';
   if pInput.HasSource then
-    vText := pInput.SourceName;
-  vLines := ['drag-lint repo regen-plan report', '', 'repository: ' + pInput.RepoName, 'source: ' + vText,
+    VText := pInput.SourceName;
+  VLines := ['drag-lint repo regen-plan report', '', 'repository: ' + pInput.RepoName, 'source: ' + VText,
     Format('changes: %d, BLOCKED: %d', [Length(pPlan.Changes), pPlan.BlockedCount]), ''];
-  for vChange in pPlan.Changes do
-    if vChange.Blocked then
+  for VChange in pPlan.Changes do
+    if VChange.Blocked then
     begin
-      vText := 'not selected: the source shape is kept';
-      if vChange.Selected then
-        vText := 'SELECTED: applied';
-      vLines := vLines + [Format('BLOCKED %s -- %s; %s (%s)', [vChange.Id, vChange.Reason, vText, vChange.Detail])];
+      VText := 'not selected: the source shape is kept';
+      if VChange.Selected then
+        VText := 'SELECTED: applied';
+      VLines := VLines + [Format('BLOCKED %s -- %s; %s (%s)', [VChange.Id, VChange.Reason, VText, VChange.Detail])];
     end;
-  for vChange in pPlan.Changes do
-    if not vChange.Blocked then
+  for VChange in pPlan.Changes do
+    if not VChange.Blocked then
     begin
-      vText := 'skip';
-      if vChange.Selected then
-        vText := 'apply';
-      vLines := vLines + [Format('%s %s (%s)', [vText, vChange.Id, vChange.Detail])];
+      VText := 'skip';
+      if VChange.Selected then
+        VText := 'apply';
+      VLines := VLines + [Format('%s %s (%s)', [VText, VChange.Id, VChange.Detail])];
     end;
   if Length(pDropped) > 0 then
   begin
-    vLines := vLines + ['', 'dropped data, written by regen-build before the build (spec 5.3):'];
-    for vText in pDropped do
-      vLines := vLines + ['  dropped\' + vText + '.csv'];
+    VLines := VLines + ['', 'dropped data, written by regen-build before the build (spec 5.3):'];
+    for VText in pDropped do
+      VLines := VLines + ['  dropped\' + VText + '.csv'];
   end;
   if Length(pPlan.Skipped) > 0 then
   begin
-    vLines := vLines + ['', 'left out:'];
-    for vText in pPlan.Skipped do
-      vLines := vLines + ['  ' + vText];
+    VLines := VLines + ['', 'left out:'];
+    for VText in pPlan.Skipped do
+      VLines := VLines + ['  ' + VText];
   end;
-  vLines := vLines + ['', 'load:'];
-  for vLoad in pPlan.Loads do
+  VLines := VLines + ['', 'load:'];
+  for VLoad in pPlan.Loads do
   begin
-    vText := '';
-    if vLoad.ExpectedRows >= 0 then
-      vText := Format(', %d rows', [vLoad.ExpectedRows]);
-    vLines := vLines + [Format('  %s from %s%s', [vLoad.Table, vLoad.From, vText])];
+    VText := '';
+    if VLoad.ExpectedRows >= 0 then
+      VText := Format(', %d rows', [VLoad.ExpectedRows]);
+    VLines := VLines + [Format('  %s from %s%s', [VLoad.Table, VLoad.From, VText])];
   end;
-  vLines := vLines + ['', 'users and other server-level objects are not created (spec 3, 80-grants); the hook statements',
+  VLines := VLines + ['', 'users and other server-level objects are not created (spec 3, 80-grants); the hook statements',
     'and the dropped-data CSV files are written by regen-build (RG-PUMP).'];
-  Result := string.Join(CRLF, vLines) + CRLF;
+  Result := string.Join(CRLF, VLines) + CRLF;
 end;
 
 function PlanJson(const pInput: TRgPlanInput; const pPlan: TRgPlan; const pHash: string): string;
 var
-  vLines, vSteps: TArray<string>;
-  vChange: TRgChange;
-  vFile: TRgPlanFile;
-  vStep: Integer;
+  VLines, VSteps: TArray<string>;
+  VChange: TRgChange;
+  VFile: TRgPlanFile;
+  VStep: Integer;
 begin
-  vLines := nil;
-  for vChange in pPlan.Changes do
-    vLines := vLines + [Format('    {"id": %s, "kind": %s, "blocked": %s, "selected": %s, "reason": %s, "detail": %s}',
-      [JsonStr(vChange.Id), JsonStr(ChangeKindText(vChange.Kind)), JsonBool(vChange.Blocked), JsonBool(vChange.Selected),
-      JsonStr(vChange.Reason), JsonStr(vChange.Detail)])];
-  vSteps := nil;
-  vStep := 0;
-  for vFile in pPlan.Files do
-    if vFile.Name.EndsWith('.sql') or (vFile.Name = RG_FILE_LOAD) then
+  VLines := nil;
+  for VChange in pPlan.Changes do
+    VLines := VLines + [Format('    {"id": %s, "kind": %s, "blocked": %s, "selected": %s, "reason": %s, "detail": %s}',
+      [JsonStr(VChange.Id), JsonStr(ChangeKindText(VChange.Kind)), JsonBool(VChange.Blocked), JsonBool(VChange.Selected),
+      JsonStr(VChange.Reason), JsonStr(VChange.Detail)])];
+  VSteps := nil;
+  VStep := 0;
+  for VFile in pPlan.Files do
+    if VFile.Name.EndsWith('.sql') or (VFile.Name = RG_FILE_LOAD) then
     begin
-      Inc(vStep);
-      vSteps := vSteps + [Format('    {"step": %d, "file": %s, "statements": %d}', [vStep, JsonStr(vFile.Name),
-        Length(vFile.Statements)])];
+      Inc(VStep);
+      VSteps := VSteps + [Format('    {"step": %d, "file": %s, "statements": %d}', [VStep, JsonStr(VFile.Name),
+        Length(VFile.Statements)])];
     end;
   Result := '{' + CRLF + '  "format": "drag-lint regen-plan 1",' + CRLF + '  ' + HASH_KEY + pHash + '",' + CRLF
     + '  "repository": ' + JsonStr(pInput.RepoName) + ',' + CRLF
@@ -1252,44 +1261,44 @@ begin
       else 'null') + ',' + CRLF
     + '  "selection": ' + JsonStr(if Trim(pInput.Select) = '' then SELECT_ALL else pInput.Select) + ',' + CRLF
     + '  "blocked": ' + IntToStr(pPlan.BlockedCount) + ',' + CRLF
-    + '  "changes": [' + CRLF + string.Join(',' + CRLF, vLines) + (if Length(vLines) > 0 then CRLF else '') + '  ],' + CRLF
-    + '  "steps": [' + CRLF + string.Join(',' + CRLF, vSteps) + CRLF + '  ]' + CRLF + '}' + CRLF;
+    + '  "changes": [' + CRLF + string.Join(',' + CRLF, VLines) + (if Length(VLines) > 0 then CRLF else '') + '  ],' + CRLF
+    + '  "steps": [' + CRLF + string.Join(',' + CRLF, VSteps) + CRLF + '  ]' + CRLF + '}' + CRLF;
 end;
 
 function PlanHashOf(const pFiles: TArray<TRgPlanFile>): string;
 var
-  vFile: TRgPlanFile;
-  vSorted: TArray<TRgPlanFile>;
-  vHash: THashSHA2;
+  VFile: TRgPlanFile;
+  VSorted: TArray<TRgPlanFile>;
+  VHash: THashSHA2;
 begin
-  vSorted := Copy(pFiles);
-  TArray.Sort<TRgPlanFile>(vSorted, TComparer<TRgPlanFile>.Construct(
+  VSorted := Copy(pFiles);
+  TArray.Sort<TRgPlanFile>(VSorted, TComparer<TRgPlanFile>.Construct(
     function(const pLeft, pRight: TRgPlanFile): Integer
     begin
       Result := CompareStr(pLeft.Name, pRight.Name);
     end));
-  vHash := THashSHA2.Create;
-  for vFile in vSorted do
-    if vFile.Name <> RG_FILE_PLAN then
-      vHash.Update(TEncoding.ASCII.GetBytes(vFile.Name + #10 + vFile.Text + #10));
-  Result := LowerCase(vHash.HashAsString);
+  VHash := THashSHA2.Create;
+  for VFile in VSorted do
+    if VFile.Name <> RG_FILE_PLAN then
+      VHash.Update(TEncoding.ASCII.GetBytes(VFile.Name + #10 + VFile.Text + #10));
+  Result := LowerCase(VHash.HashAsString);
 end;
 
 function BuildRegenPlan(const pInput: TRgPlanInput): TRgPlan;
 var
-  vPlanner: TPlanner;
-  vDropped: TArray<string>;
-  vFiles: TArray<TRgPlanFile>;
+  VPlanner: TPlanner;
+  VDropped: TArray<string>;
+  VFiles: TArray<TRgPlanFile>;
 begin
-  vPlanner := TPlanner.Create(pInput);
+  VPlanner := TPlanner.Create(pInput);
   try
-    Result := vPlanner.Run;
-    vDropped := vPlanner.FDropped.ToArray;
+    Result := VPlanner.Run;
+    VDropped := VPlanner.FDropped.ToArray;
   finally
-    vPlanner.Free;
+    VPlanner.Free;
   end;
   Result.Loads := BuildLoads(pInput, Result);
-  vFiles := [
+  VFiles := [
     MakeFile(F_DATABASE, SqlFileText(['drag-lint repo regen-plan: 00-database -- options as comments only, regen-build',
       'creates the database through the provider, never by script.', 'source: ' + (if pInput.HasSource then pInput.SourceName
       else '(none)'), 'SQL dialect 3, page size and default character set: those of the source, read at build time.'], nil), nil),
@@ -1307,26 +1316,26 @@ begin
     ProceduralFile(pInput, F_PROCEDURAL, '70-procedural (empty-body pass first)', ProceduralStatements(pInput.Procedural)),
     ProceduralFile(pInput, F_GRANTS, '80-grants (roles, grants; users are server-level)', GrantStatements(pInput.Procedural)),
     SqlFile(F_COMMENTS, '90-comments', CommentStatementsOf(pInput, Result.Target)),
-    MakeFile(RG_FILE_REPORT, ReportText(pInput, Result, vDropped), nil),
+    MakeFile(RG_FILE_REPORT, ReportText(pInput, Result, VDropped), nil),
     MakeFile(RG_FILE_FACTS, SchemaFactsText(Result.Target), nil)];
-  TArray.Sort<TRgPlanFile>(vFiles, TComparer<TRgPlanFile>.Construct(
+  TArray.Sort<TRgPlanFile>(VFiles, TComparer<TRgPlanFile>.Construct(
     function(const pLeft, pRight: TRgPlanFile): Integer
     begin
       Result := CompareStr(pLeft.Name, pRight.Name);
     end));
-  Result.Files := vFiles;
-  Result.Hash := PlanHashOf(vFiles);
+  Result.Files := VFiles;
+  Result.Hash := PlanHashOf(VFiles);
   Result.Files := Result.Files + [MakeFile(RG_FILE_PLAN, PlanJson(pInput, Result, Result.Hash), nil)];
 end;
 
 function FindPlanFile(const pPlan: TRgPlan; const pName: string; out pFile: TRgPlanFile): Boolean;
 var
-  vFile: TRgPlanFile;
+  VFile: TRgPlanFile;
 begin
-  for vFile in pPlan.Files do
-    if vFile.Name = pName then
+  for VFile in pPlan.Files do
+    if VFile.Name = pName then
     begin
-      pFile := vFile;
+      pFile := VFile;
       Exit(True);
     end;
   pFile := Default(TRgPlanFile);
@@ -1335,42 +1344,42 @@ end;
 
 procedure WriteRegenPlan(const pPlan: TRgPlan; const pDir: string);
 var
-  vFile: TRgPlanFile;
+  VFile: TRgPlanFile;
 begin
   if TFile.Exists(TPath.Combine(pDir, RG_FILE_JOURNAL)) then
     raise ERgPlanError.CreateFmt('%s holds %s: a build has started from this plan; write the new plan elsewhere',
       [pDir, RG_FILE_JOURNAL]);
   TDirectory.CreateDirectory(pDir);
-  for vFile in pPlan.Files do
-    TFile.WriteAllBytes(TPath.Combine(pDir, vFile.Name), TEncoding.ASCII.GetBytes(vFile.Text));
+  for VFile in pPlan.Files do
+    TFile.WriteAllBytes(TPath.Combine(pDir, VFile.Name), TEncoding.ASCII.GetBytes(VFile.Text));
 end;
 
 function CheckPlanDir(const pDir: string; out pHash: string): Boolean;
 var
-  vPlanText, vName, vPath: string;
-  vStart, vEnd: Integer;
-  vFiles: TArray<TRgPlanFile>;
+  VPlanText, VName, VPath: string;
+  VStart, VEnd: Integer;
+  VFiles: TArray<TRgPlanFile>;
 begin
   pHash := '';
-  vPath := TPath.Combine(pDir, RG_FILE_PLAN);
-  if not TFile.Exists(vPath) then
+  VPath := TPath.Combine(pDir, RG_FILE_PLAN);
+  if not TFile.Exists(VPath) then
     Exit(False);
-  vPlanText := TEncoding.ASCII.GetString(TFile.ReadAllBytes(vPath));
-  vStart := Pos(HASH_KEY, vPlanText);
-  if vStart = 0 then
+  VPlanText := TEncoding.ASCII.GetString(TFile.ReadAllBytes(VPath));
+  VStart := Pos(HASH_KEY, VPlanText);
+  if VStart = 0 then
     Exit(False);
-  Inc(vStart, Length(HASH_KEY));
-  vEnd := PosEx('"', vPlanText, vStart);
-  pHash := Copy(vPlanText, vStart, vEnd - vStart);
-  vFiles := nil;
-  for vName in HASHED_FILES do
+  Inc(VStart, Length(HASH_KEY));
+  VEnd := PosEx('"', VPlanText, VStart);
+  pHash := Copy(VPlanText, VStart, VEnd - VStart);
+  VFiles := nil;
+  for VName in HASHED_FILES do
   begin
-    vPath := TPath.Combine(pDir, vName);
-    if not TFile.Exists(vPath) then
+    VPath := TPath.Combine(pDir, VName);
+    if not TFile.Exists(VPath) then
       Exit(False);
-    vFiles := vFiles + [MakeFile(vName, TEncoding.ASCII.GetString(TFile.ReadAllBytes(vPath)), nil)];
+    VFiles := VFiles + [MakeFile(VName, TEncoding.ASCII.GetString(TFile.ReadAllBytes(VPath)), nil)];
   end;
-  Result := (pHash <> '') and (PlanHashOf(vFiles) = pHash);
+  Result := (pHash <> '') and (PlanHashOf(VFiles) = pHash);
 end;
 
 end.

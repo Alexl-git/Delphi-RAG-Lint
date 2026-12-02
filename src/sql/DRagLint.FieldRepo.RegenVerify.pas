@@ -129,41 +129,41 @@ const
 
 function ParseLoadMap(const pJson: string): TArray<TRgLoadEntry>;
 var
-  vRoot: TJSONValue;
-  vTables: TJSONArray;
-  vItem: TJSONValue;
-  vEntry: TRgLoadEntry;
+  VRoot: TJSONValue;
+  VTables: TJSONArray;
+  VItem: TJSONValue;
+  VEntry: TRgLoadEntry;
 begin
   Result := nil;
-  vRoot := TJSONObject.ParseJSONValue(pJson);
+  VRoot := TJSONObject.ParseJSONValue(pJson);
   try
-    if not (vRoot is TJSONObject) then
+    if VRoot is not TJSONObject then
       raise EJSONException.Create('30-load.json is not a JSON object');
-    vTables := TJSONObject(vRoot).GetValue<TJSONArray>('tables');
-    for vItem in vTables do
+    VTables := TJSONObject(VRoot).GetValue<TJSONArray>('tables');
+    for VItem in VTables do
     begin
-      vEntry.Table := vItem.GetValue<string>('table');
-      vEntry.From := vItem.GetValue<string>('from');
-      Result := Result + [vEntry];
+      VEntry.Table := VItem.GetValue<string>('table');
+      VEntry.From := VItem.GetValue<string>('from');
+      Result := Result + [VEntry];
     end;
   finally
-    vRoot.Free;
+    VRoot.Free;
   end;
 end;
 
 function FactLines(const pText: string): TDictionary<string, string>;
 var
-  vLine: string;
-  vAt: Integer;
+  VLine: string;
+  VAt: Integer;
 begin
   Result := TDictionary<string, string>.Create;
-  for vLine in pText.Split([#13#10, #10], TStringSplitOptions.ExcludeEmpty) do
+  for VLine in pText.Split([#13#10, #10], TStringSplitOptions.ExcludeEmpty) do
   begin
-    vAt := Pos(#9, vLine);
-    if vAt > 0 then
-      Result.AddOrSetValue(Copy(vLine, 1, vAt - 1), Copy(vLine, vAt + 1, MaxInt))
+    VAt := Pos(#9, VLine);
+    if VAt > 0 then
+      Result.AddOrSetValue(Copy(VLine, 1, VAt - 1), Copy(VLine, VAt + 1, MaxInt))
     else
-      Result.AddOrSetValue(vLine, '');
+      Result.AddOrSetValue(VLine, '');
   end;
 end;
 
@@ -176,46 +176,46 @@ end;
 
 function CompareSchemaFacts(const pExpected, pActual: string): TArray<TRgVerifyItem>;
 var
-  vExpected, vActual: TDictionary<string, string>;
-  vKeys: TStringList;
-  vKey, vLeft, vRight: string;
+  VExpected, VActual: TDictionary<string, string>;
+  VKeys: TStringList;
+  VKey, VLeft, VRight: string;
 begin
   Result := nil;
-  vExpected := FactLines(pExpected);
-  vActual := FactLines(pActual);
-  vKeys := TStringList.Create;
+  VExpected := FactLines(pExpected);
+  VActual := FactLines(pActual);
+  VKeys := TStringList.Create;
   try
-    vKeys.Sorted := True;
-    vKeys.Duplicates := dupIgnore;
-    vKeys.CaseSensitive := True;
-    for vKey in vExpected.Keys do
-      vKeys.Add(vKey);
-    for vKey in vActual.Keys do
-      vKeys.Add(vKey);
-    for vKey in vKeys do
+    VKeys.Sorted := True;
+    VKeys.Duplicates := dupIgnore;
+    VKeys.CaseSensitive := True;
+    for VKey in VExpected.Keys do
+      VKeys.Add(VKey);
+    for VKey in VActual.Keys do
+      VKeys.Add(VKey);
+    for VKey in VKeys do
     begin
-      if not vExpected.TryGetValue(vKey, vLeft) then
-        Result := Result + [Item(rvkSchema, vKey, 'EXTRA in the target: ' + vActual[vKey])]
-      else if not vActual.TryGetValue(vKey, vRight) then
-        Result := Result + [Item(rvkSchema, vKey, 'MISSING in the target (plan: ' + vLeft + ')')]
-      else if vLeft <> vRight then
-        Result := Result + [Item(rvkSchema, vKey, 'plan: ' + vLeft + ' | target: ' + vRight)];
+      if not VExpected.TryGetValue(VKey, VLeft) then
+        Result := Result + [Item(rvkSchema, VKey, 'EXTRA in the target: ' + VActual[VKey])]
+      else if not VActual.TryGetValue(VKey, VRight) then
+        Result := Result + [Item(rvkSchema, VKey, 'MISSING in the target (plan: ' + VLeft + ')')]
+      else if VLeft <> VRight then
+        Result := Result + [Item(rvkSchema, VKey, 'plan: ' + VLeft + ' | target: ' + VRight)];
     end;
   finally
-    vKeys.Free;
-    vActual.Free;
-    vExpected.Free;
+    VKeys.Free;
+    VActual.Free;
+    VExpected.Free;
   end;
 end;
 
 function FindData(const pFacts: TRgDbFacts; const pTable: string; out pData: TRgTableData): Boolean;
 var
-  vData: TRgTableData;
+  VData: TRgTableData;
 begin
-  for vData in pFacts.Data do
-    if vData.Table = pTable then
+  for VData in pFacts.Data do
+    if VData.Table = pTable then
     begin
-      pData := vData;
+      pData := VData;
       Exit(True);
     end;
   pData := Default(TRgTableData);
@@ -229,68 +229,68 @@ end;
 
 function DataItems(const pLoads: TArray<TRgLoadEntry>; const pSource, pTarget: TRgDbFacts): TArray<TRgVerifyItem>;
 var
-  vLoad: TRgLoadEntry;
-  vSrc, vTgt: TRgTableData;
+  VLoad: TRgLoadEntry;
+  VSrc, VTgt: TRgTableData;
 begin
   Result := nil;
-  for vLoad in pLoads do
+  for VLoad in pLoads do
   begin
-    if vLoad.From = RG_FROM_SEED then
+    if VLoad.From = RG_FROM_SEED then
       Continue;
-    if not FindData(pTarget, vLoad.Table, vTgt) then
+    if not FindData(pTarget, VLoad.Table, VTgt) then
     begin
-      Result := Result + [Item(rvkRows, vLoad.Table, 'not read from the target')];
+      Result := Result + [Item(rvkRows, VLoad.Table, 'not read from the target')];
       Continue;
     end;
-    if vLoad.From = RG_FROM_EMPTY then
+    if VLoad.From = RG_FROM_EMPTY then
     begin
-      if vTgt.Rows <> 0 then
-        Result := Result + [Item(rvkRows, vLoad.Table, Format('should start empty, holds %d rows', [vTgt.Rows]))];
+      if VTgt.Rows <> 0 then
+        Result := Result + [Item(rvkRows, VLoad.Table, Format('should start empty, holds %d rows', [VTgt.Rows]))];
       Continue;
     end;
-    if not FindData(pSource, vLoad.Table, vSrc) then
-      Result := Result + [Item(rvkRows, vLoad.Table, 'not read from the source')]
-    else if vSrc.Rows <> vTgt.Rows then
-      Result := Result + [Item(rvkRows, vLoad.Table, Format('source %d rows, target %d rows', [vSrc.Rows, vTgt.Rows]))]
-    else if vSrc.Digest <> vTgt.Digest then
-      Result := Result + [Item(rvkContent, vLoad.Table, Format('digest differs (source %s, target %s)', [Short(vSrc.Digest),
-        Short(vTgt.Digest)]))];
+    if not FindData(pSource, VLoad.Table, VSrc) then
+      Result := Result + [Item(rvkRows, VLoad.Table, 'not read from the source')]
+    else if VSrc.Rows <> VTgt.Rows then
+      Result := Result + [Item(rvkRows, VLoad.Table, Format('source %d rows, target %d rows', [VSrc.Rows, VTgt.Rows]))]
+    else if VSrc.Digest <> VTgt.Digest then
+      Result := Result + [Item(rvkContent, VLoad.Table, Format('digest differs (source %s, target %s)', [Short(VSrc.Digest),
+        Short(VTgt.Digest)]))];
   end;
 end;
 
 function SequenceItems(const pSource, pTarget: TRgDbFacts): TArray<TRgVerifyItem>;
 var
-  vSrc, vTgt: TRgSequenceValue;
-  vFound: Boolean;
+  VSrc, VTgt: TRgSequenceValue;
+  VFound: Boolean;
 begin
   Result := nil;
-  for vSrc in pSource.Sequences do
+  for VSrc in pSource.Sequences do
   begin
-    vFound := False;
-    for vTgt in pTarget.Sequences do
-      if vTgt.Name = vSrc.Name then
+    VFound := False;
+    for VTgt in pTarget.Sequences do
+      if VTgt.Name = VSrc.Name then
       begin
-        vFound := True;
-        if vTgt.Value < vSrc.Value then
-          Result := Result + [Item(rvkGenerator, vSrc.Name, Format('target %d is below the source %d', [vTgt.Value, vSrc.Value]))];
+        VFound := True;
+        if VTgt.Value < VSrc.Value then
+          Result := Result + [Item(rvkGenerator, VSrc.Name, Format('target %d is below the source %d', [VTgt.Value, VSrc.Value]))];
       end;
-    if not vFound then
-      Result := Result + [Item(rvkGenerator, vSrc.Name, 'missing in the target')];
+    if not VFound then
+      Result := Result + [Item(rvkGenerator, VSrc.Name, 'missing in the target')];
   end;
 end;
 
 function VerifyAgainstPlan(const pExpectedFacts: string; const pLoads: TArray<TRgLoadEntry>;
   const pSource, pTarget: TRgDbFacts): TArray<TRgVerifyItem>;
 var
-  vDiff: TRgDifference;
-  vName: string;
+  VDiff: TRgDifference;
+  VName: string;
 begin
   Result := CompareSchemaFacts(pExpectedFacts, SchemaFactsText(pTarget.Schema));
-  for vDiff in CompareExtracts(pSource.Procedural, pTarget.Procedural) do
-    Result := Result + [Item(rvkProcedural, vDiff.Key, DifferenceText(vDiff))];
+  for VDiff in CompareExtracts(pSource.Procedural, pTarget.Procedural) do
+    Result := Result + [Item(rvkProcedural, VDiff.Key, DifferenceText(VDiff))];
   Result := Result + DataItems(pLoads, pSource, pTarget) + SequenceItems(pSource, pTarget);
-  for vName in pTarget.InactiveKeyIndices do
-    Result := Result + [Item(rvkConstraint, vName, 'the index of a key constraint is INACTIVE')];
+  for VName in pTarget.InactiveKeyIndices do
+    Result := Result + [Item(rvkConstraint, VName, 'the index of a key constraint is INACTIVE')];
 end;
 
 function VerifyItemText(const pItem: TRgVerifyItem): string;
@@ -301,24 +301,24 @@ end;
 function BackupCoversSource(const pEntries: TArray<TFrBackupEntry>; const pDatabase: string;
   pLastWriteUtc: TDateTime): Boolean;
 var
-  vEntry: TFrBackupEntry;
+  VEntry: TFrBackupEntry;
 begin
   Result := False;
-  for vEntry in pEntries do
-    if SameText(vEntry.Database, pDatabase) and (vEntry.Verified <> fbvFailed) and (vEntry.CreatedUtc > pLastWriteUtc) then
+  for VEntry in pEntries do
+    if SameText(VEntry.Database, pDatabase) and (VEntry.Verified <> fbvFailed) and (VEntry.CreatedUtc > pLastWriteUtc) then
       Exit(True);
 end;
 
 function SwapCard(const pSourceFile, pTargetFile, pStamp: string): TArray<string>;
 var
-  vKept: string;
+  VKept: string;
 begin
-  vKept := ChangeFileExt(pSourceFile, '') + '.pre-regen-' + pStamp + ExtractFileExt(pSourceFile);
+  VKept := ChangeFileExt(pSourceFile, '') + '.pre-regen-' + pStamp + ExtractFileExt(pSourceFile);
   Result := ['SWAP CARD (owner steps, spec 5.8; drag-lint runs none of them)',
     '1. Stop the application server and every client.',
     '2. gfix -shut full -force 0 "' + pSourceFile + '"',
     '3. Final delta check: run repo regen-verify again with the shut-down source; any rows or content finding = rebuild.',
-    '4. ren "' + pSourceFile + '" "' + ExtractFileName(vKept) + '"',
+    '4. ren "' + pSourceFile + '" "' + ExtractFileName(VKept) + '"',
     '5. ren "' + pTargetFile + '" "' + ExtractFileName(pSourceFile) + '"   (move it first when it is in another folder)',
     '6. gfix -online "' + pSourceFile + '"',
     '7. Start the server, run the smoke card.',

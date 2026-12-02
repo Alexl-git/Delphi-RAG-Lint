@@ -116,7 +116,7 @@ begin
   Result.HasSource := True;
   Result.Source := ModelOf(SOURCE_DDL);
   Result.SourceName := 'C:\fixture\source.fdb';
-  Result.RowCounts := [TRgTableCount.Create('ORD', ORD_ROWS)];
+  Result.RowCounts := [RgTableCount('ORD', ORD_ROWS)];
   Result.Select := pSelect;
 end;
 
