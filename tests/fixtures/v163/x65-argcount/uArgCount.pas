@@ -35,4 +35,19 @@ begin
   Q.Open();
 end;
 
+type
+  TQ65b = class(TQ65)
+  public
+    procedure Open2;
+  end;
+
+{ REVFIX: every call shape keeps its call_arg_counts row (the call ref is the last ref when AddArgCount runs) }
+procedure TQ65b.Open2;
+begin
+  inherited Open;
+  inherited Open('y');
+  Open(Pick(Format('%d', [1])));
+  Self.Open2;
+end;
+
 end.
