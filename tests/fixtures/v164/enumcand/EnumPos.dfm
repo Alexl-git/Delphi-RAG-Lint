@@ -22,6 +22,20 @@ object EnumPosForm: TEnumPosForm
       'X')
     TabOrder = 0
   end
+  object rgOnly: TDBRadioGroup
+    Left = 8
+    Top = 120
+    Width = 185
+    Height = 40
+    Caption = 'Only'
+    DataField = 'ONLY_CODE'
+    DataSource = DS
+    Items.Strings = (
+      'Yes')
+    Values.Strings = (
+      'Y')
+    TabOrder = 1
+  end
   object DS: TDataSource
     DataSet = Q
     Left = 200

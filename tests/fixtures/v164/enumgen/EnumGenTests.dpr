@@ -56,6 +56,7 @@ end;
 var
   FixDir, OutDir, LUnit, LTests: string;
   LPlan: TEnumGenPlan;
+  LSpecA, LSpecB: TArray<TEnumGenSpec>;
   LSpec: TEnumGenSpec;
   LExisting: TArray<string>;
   LRaised: Boolean;
@@ -101,12 +102,28 @@ begin
   LTests:= TEnumGen.GenerateTests('GenEnums', LPlan.Specs);
   Check('G-1 both outputs are 7-bit ASCII with CRLF only', IsAscii7Crlf(LUnit) and IsAscii7Crlf(LTests));
   Check('G-2 the unit has no explicit enum value', Pos('Status_Active =', LUnit) = 0);
-  Check('G-3 the unit declares EEnumRange once and a helper per enum', (Pos('EEnumRange = class', LUnit) > 0) and (Pos('TStatusHelper = record helper for TStatus', LUnit) > 0)
+  Check('G-3 the unit declares EEnumRange once and a helper per enum', (Pos('EGenEnumsEnumRange = class', LUnit) > 0) and (Pos('TStatusHelper = record helper for TStatus', LUnit) > 0)
     and (Pos('TLevelHelper = record helper for TLevel', LUnit) > 0));
   Check('G-4 TTktVerd is not generated', Pos('TTktVerd', LUnit) = 0);
-  Check('G-5 DocInsight on the enum and the helper', (Pos('/// <summary>Closed code set of FIELD:STATUS', LUnit) > 0) and (Pos('/// <exception cref="EEnumRange">', LUnit) > 0));
+  Check('G-5 DocInsight on the enum and the helper', (Pos('/// <summary>Closed code set of FIELD:STATUS', LUnit) > 0) and (Pos('/// <exception cref="EGenEnumsEnumRange">', LUnit) > 0));
   TFile.WriteAllText(TPath.Combine(OutDir, 'GenEnums.pas'), LUnit, TEncoding.ASCII);
   TFile.WriteAllText(TPath.Combine(OutDir, 'GenEnumsTests.pas'), LTests, TEncoding.ASCII);
-  Writeln(IfThen(Failed = 0, 'PASS', 'FAIL'), ' (', Checks, ' checks)');
-  if Failed > 0 then ExitCode:= 1;
+  { INT-FIX-A: two generated units in one uses list declare two DISTINCT range exceptions (one per unit) }
+  LSpecA:= nil;
+  LSpecB:= nil;
+  for LSpec in LPlan.Specs do
+  begin
+    if LSpec.TypeName = 'TStatus' then LSpecA:= [LSpec];
+    if LSpec.TypeName = 'TLevel' then LSpecB:= [LSpec];
+  end;
+  Check('G-6 the exception name is per unit', (TEnumGen.RangeExcName('GenEnumsA') = 'EGenEnumsAEnumRange')
+    and (TEnumGen.RangeExcName('Orm3.Enums') = 'EOrm3EnumsEnumRange') and (TEnumGen.RangeExcName('A') <> TEnumGen.RangeExcName('B')));
+  Check('G-7 two units: each declares only its own exception class',
+    (Length(LSpecA) = 1) and (Length(LSpecB) = 1)
+    and (Pos('EGenEnumsAEnumRange = class', TEnumGen.GenerateUnit('GenEnumsA', LSpecA)) > 0)
+    and (Pos('EGenEnumsBEnumRange = class', TEnumGen.GenerateUnit('GenEnumsB', LSpecB)) > 0)
+    and (Pos('EEnumRange', TEnumGen.GenerateUnit('GenEnumsA', LSpecA) + TEnumGen.GenerateTests('GenEnumsA', LSpecA)) = 0));
+  TFile.WriteAllText(TPath.Combine(OutDir, 'GenEnumsA.pas'), TEnumGen.GenerateUnit('GenEnumsA', LSpecA), TEncoding.ASCII);
+  TFile.WriteAllText(TPath.Combine(OutDir, 'GenEnumsB.pas'), TEnumGen.GenerateUnit('GenEnumsB', LSpecB), TEncoding.ASCII);
+  Writeln(IfThen(Failed = 0, 'PASS', 'FAIL'), ' (', Checks, ' checks)');  if Failed > 0 then ExitCode:= 1;
 end.

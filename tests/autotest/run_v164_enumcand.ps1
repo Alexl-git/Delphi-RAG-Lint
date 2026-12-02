@@ -104,6 +104,22 @@ Check 'E1-7 text: HIGH line for FIELD:STATUS and the dfm line' (($txt -match "HI
 $rc = & { $ErrorActionPreference = 'Continue'; & $Exe repo enum-candidates --db (Join-Path $WorkDir 'none.sqlite') 2>&1 | Out-Null; $LASTEXITCODE }
 Check 'E1-8 a missing index is exit 1' ($rc -eq 1) "(rc $rc)"
 
+Write-Host 'INT-FIX-A single-value candidates and --repo' -ForegroundColor Cyan
+$only = if ($null -ne $j) { @($j.candidates | Where-Object { $_.identity -eq 'FIELD:ONLY_CODE' }) } else { @() }
+Check 'E1-9 a one-value candidate (FIELD:ONLY_CODE, one DFM value Y) is dropped: an enum needs 2 distinct values' ($null -ne $j -and $only.Count -eq 0) "($($only | ConvertTo-Json -Compress -Depth 3))"
+Check 'E1-9c control: the two-value candidates are still there (STATUS, KIND)' (($null -ne $status) -and ($null -ne $kind))
+$repoFile = Join-Path $WorkDir 'r.dlrepo'
+$ddl = Join-Path $WorkDir 's.sql'
+[IO.File]::WriteAllText($ddl, "CREATE TABLE ORDERS (ID INTEGER NOT NULL PRIMARY KEY, STATUS CHAR(1), KIND SMALLINT);`r`n", [Text.Encoding]::ASCII)
+$null = Get-Raw @('repo', 'init', '--repo', $repoFile)
+$null = Get-Raw @('repo', 'seed-fb', '--ddl', $ddl, '--repo', $repoFile, '--apply')
+$errR = & { $ErrorActionPreference = 'Continue'; & $Exe repo enum-candidates --db $Db --repo $repoFile --json 2>&1 | ForEach-Object { "$_" } }
+$rcR = $LASTEXITCODE
+$jr = $null; try { $jr = (($errR | Where-Object { $_ -notmatch '^\(loaded' }) -join "`n") | ConvertFrom-Json } catch { $jr = $null }
+Check 'E1-10 --repo <x.dlrepo> reads the boolean ISENUM column: exit 0, valid JSON' (($rcR -eq 0) -and ($null -ne $jr) -and ($jr.format -eq 'enum-candidates/1')) "(rc $rcR) $($errR -join ' ')"
+$sr = if ($null -ne $jr) { @($jr.candidates | Where-Object { $_.identity -eq 'FIELD:STATUS' }) | Select-Object -First 1 } else { $null }
+$cr = if ($null -ne $sr) { @($sr.columns | Where-Object { $_.table -eq 'ORDERS' }) | Select-Object -First 1 } else { $null }
+Check 'E1-11 the repository column type reaches the candidate: ORDERS CHAR(1), not ISENUM yet' (($null -ne $cr) -and ($cr.sqlType -eq 'CHAR(1)') -and (-not $cr.isEnum)) "($($cr | ConvertTo-Json -Compress -Depth 3))"
 Write-Host 'E1 repo enum-candidates --connection (embedded Firebird 4)' -ForegroundColor Cyan
 $embed = New-FirebirdEmbed (Join-Path $WorkDir 'fb')
 if (-not $embed) {

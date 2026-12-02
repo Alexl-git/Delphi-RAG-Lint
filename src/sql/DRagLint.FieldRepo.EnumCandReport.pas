@@ -189,7 +189,7 @@ type
     /// <exception cref="Exception">Raised when an index or the repository cannot be opened.</exception>
     class function Collect(const AOptions: TEnumCandOptions; out AStats: TEnumCandStats): TArray<TEnumCandidate>; static;
     /// <summary>(Re)computes Score, Confidence, Reasons and each column's OutOfSet, drops candidates scoring below
-    /// ENUM_SCORE_KEEP and sorts best first.</summary>
+    /// ENUM_SCORE_KEEP and candidates with exactly one distinct value (an enum needs two), and sorts best first.</summary>
     /// <param name="ACands">Candidates; replaced by the kept ones.</param>
     class procedure Score(var ACands: TArray<TEnumCandidate>); static;
     /// <summary>The candidates as one JSON object (format ENUM_CAND_FORMAT).</summary>
@@ -770,7 +770,7 @@ begin
         LCol.SqlType:= TEnumCandReport.FbTypeText(LType.AsInteger, LCol.CharLength);
       end;
       if LDomain <> nil then LCol.Domain:= Trim(LDomain.AsString);
-      LCol.IsEnum:= LIsEnum.AsInteger <> 0;
+      LCol.IsEnum:= (not LIsEnum.IsNull) and LIsEnum.AsBoolean;  { ISENUM is a boolean column of the repository (schema 8) }
       LCol.EnumType:= Trim(LEnumType.AsString);
       AddColumn(UpperCase(Trim(LName.AsString)), LCol);
       LQuery.Next;
@@ -965,6 +965,14 @@ begin
   else ACand.Confidence:= CONF_LOW;
 end;
 
+{ An enum needs at least two distinct values: a candidate whose code / DFM values and database values name exactly one is no enum. }
+function SingleValued(const ACand: TEnumCandidate): Boolean;
+begin
+  var LDistinct: Integer:= Length(ACand.AllValues);
+  for var LCol: TEnumCandColumn in ACand.Columns do LDistinct:= Max(LDistinct, Length(LCol.DbValues));
+  Result:= LDistinct = 1;
+end;
+
 class procedure TEnumCandReport.Score(var ACands: TArray<TEnumCandidate>);
 var
   LKept: TList<TEnumCandidate>;
@@ -974,7 +982,7 @@ begin
     for var I: Integer:= 0 to High(ACands) do
     begin
       ScoreOne(ACands[I]);
-      if ACands[I].Score >= ENUM_SCORE_KEEP then LKept.Add(ACands[I]);
+      if (ACands[I].Score >= ENUM_SCORE_KEEP) and not SingleValued(ACands[I]) then LKept.Add(ACands[I]);
     end;
     LKept.Sort(TComparer<TEnumCandidate>.Construct(
       function(const A, B: TEnumCandidate): Integer
