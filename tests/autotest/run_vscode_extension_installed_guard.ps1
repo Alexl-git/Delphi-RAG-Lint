@@ -44,7 +44,7 @@ param(
 # -File leaves $PSScriptRoot/$MyInvocation empty inside an advanced script's param block (Repo became C:\).
 if (-not $Dir) { $Dir = "$PSScriptRoot\..\..\editors\vscode\drag-lint" }
 if (-not $DistDir) { $DistDir = "$PSScriptRoot\..\..\dist" }
-if (-not $EngineExe) { $EngineExe = "$PSScriptRoot\..\..\third_party\dll-win64\drag-lint.exe" }
+if (-not $EngineExe) { $EngineExe = $(& "$PSScriptRoot\lib\DefaultEngineExe.ps1") } # v164 INT: Debug build > tree dll-win64 > main tree dll-win64 (a fresh worktree has no deployed engine)
 $ErrorActionPreference = 'Stop'
 $script:Failed = $false
 function Check($n, $ok, $d = '') {

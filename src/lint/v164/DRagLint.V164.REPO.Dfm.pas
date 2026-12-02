@@ -343,15 +343,15 @@ begin
   ADecls.Add(V151Rule(RULE_REPO_CAPTION_DRIFT, CATEGORY_PROJECT, SEVERITY_WARNING,
     'A DisplayLabel or grid column Caption that differs from the field repository', False));
   ADecls.Add(V151Rule(RULE_REPO_GRID_COLUMN_UNKNOWN, CATEGORY_PROJECT, SEVERITY_WARNING,
-    'A live grid column bound to a field the field repository does not have for its table'));
+    'A live grid column bound to a field the field repository does not have for its table', False)); { OFF: INT-164 MEASURE-164 ruling }
   ADecls.Add(V151Rule(RULE_REPO_PERSISTENT_UNKNOWN, CATEGORY_PROJECT, SEVERITY_WARNING,
-    'A persistent data field the field repository does not have for its table'));
+    'A persistent data field the field repository does not have for its table', False)); { OFF: INT-164 MEASURE-164 ruling }
   ADecls.Add(V151Rule(RULE_REPO_REQUIRED, CATEGORY_PROJECT, SEVERITY_WARNING,
     'A NOT NULL repository column whose persistent field does not say Required = True', False));
   ADecls.Add(V151Rule(RULE_REPO_SIZE_DRIFT, CATEGORY_PROJECT, SEVERITY_WARNING,
     'A TStringField.Size or grid column MaxLength that differs from the repository CHAR_LENGTH'));
   ADecls.Add(V151Rule(RULE_REPO_UPDATE_TABLE_DRIFT, CATEGORY_PROJECT, SEVERITY_WARNING,
-    'An UpdateTableName that differs from the table the field repository recorded for the dataset'));
+    'An UpdateTableName that differs from the table the field repository recorded for the dataset', False)); { OFF: INT-164 MEASURE-164 ruling }
 end;
 
 class function TV164REPODfmRules.CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>;
