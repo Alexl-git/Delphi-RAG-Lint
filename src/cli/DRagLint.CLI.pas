@@ -1767,6 +1767,7 @@ begin
     { v162 LOOKUP-RES: repo lookup-source reads these from ParamStr (DRagLint.CLI.RepoLookup); --form is the FR3-CLI arm above }
     else if A = '--tables' then { repo lookup-source: flag }
     else if (A = '--field') and (i < ParamCount) then Inc(i)
+    else if (A = '--server-unit') and (i < ParamCount) then Inc(i) { v163 LK-PROOF K5: repo lookup-source reads it from ParamStr }
     { v156 GCP-C: repo copy-grid reads these values from ParamStr (DRagLint.CLI.RepoGridCopy); --dfm, --unit, --from, --to, --select, --apply, --dry-run, --list are parsed above }
     else if (A = '--event') and (i < ParamCount) then Inc(i)
     else if (A = '--from-column') and (i < ParamCount) then Inc(i)

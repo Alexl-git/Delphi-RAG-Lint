@@ -1,0 +1,7 @@
+tier: not set
+index: none -- the holders are proved from the DFM files only
+lookup uOrders.dfm qryOrders.UNITNAME -> UNITS (key ID, value NAME)
+  status: BLOCKED  -  -- the current lookup dataset dmA.qryUnits is not in the form, an ancestor, a frame it hosts or a data module of the project: its table is not known
+  fallback: none  not available: set fieldrepo.lookup.tier (1, 2 or 3) in drag-lint-project.json to generate a lookup source
+limits: the code proof covers the project's indexed code: loops over Components[] / DataSetCount, RTTI (SetPropValue) and code outside the index (packages, other executables) are not searched
+repo lookup-source: 1 lookups; 0 proved, 0 accepted, 0 ranked, 0 layer, 1 blocked
