@@ -205,7 +205,8 @@ type
 /// holder nobody named is never chosen; no usable holder = lsLayer when the fallback probe offers one, else lsBlocked
 /// naming fieldrepo.lookup.tier.</returns>
 /// <remarks>Reads the DFM files (the DFM test never trusts the index) and pOptions.Facts; never writes. An unknown is
-/// a doubt (RANKED), never a proof. Without an index a DFM-clean holder is proved 'DFM only' and keeps the 1.61
+/// a doubt (RANKED), never a proof; so is a chosen holder nothing opens (not Active in the DFM, no opening mention
+/// in the indexed code): RANKED, reason "never opened" (1.63). Without an index a DFM-clean holder is proved 'DFM only' and keeps the 1.61
 /// default (checked) with a warning. DFM scans are cached per file and file age. Not thread-safe.</remarks>
 function ResolveLookupSource(const pRequest: TLookupRequest; const pOptions: TLookupOptions): TLookupResolution;
 
@@ -1011,15 +1012,28 @@ begin
   end;
 end;
 
+{ 1.63 REVFIX A (owner default RANKED): a dataset nothing opens (Opened = opNo: not Active in the DFM, no
+  opening mention in the indexed code) proves nothing about the rows the lookup will see -- PROVED drops to
+  RANKED, unchecked, reason "never opened". A dynamic open the index cannot see is the reason it stays a
+  candidate at all. }
 procedure Choose(var pResult: TLookupResolution; pIndex: Integer; pStatus: TLookupStatus; const pReason: string);
+const
+  NEVER_OPENED = 'never opened';
 var
   VCand: TLookupCandidate;
+  VStatus: TLookupStatus;
 begin
-  pResult.Chosen := pIndex;
-  pResult.Status := pStatus;
-  pResult.Checked := pStatus in [lsProved, lsAccepted];
-  pResult.Reason := pReason;
   VCand := pResult.Candidates[pIndex];
+  VStatus := pStatus;
+  pResult.Chosen := pIndex;
+  pResult.Reason := pReason;
+  if (VStatus = lsProved) and (VCand.Opened = opNo) then
+  begin
+    VStatus := lsRanked;
+    pResult.Reason := if pReason = '' then NEVER_OPENED else pReason + '; ' + NEVER_OPENED;
+  end;
+  pResult.Status := VStatus;
+  pResult.Checked := VStatus in [lsProved, lsAccepted];
   if VCand.DfmOnly then
     pResult.Warnings := pResult.Warnings + ['code was not searched: pass --project'];
   if VCand.Opened = opNo then
