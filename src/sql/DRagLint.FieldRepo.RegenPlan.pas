@@ -1140,7 +1140,7 @@ var
 begin
   Result := nil;
   for VTable in pModel.Tables do
-    Result := Result + ComputedStatements(VTable.Name, pModel);  // dl:ok concat-in-loop -- REVIEWED 2026-12-02 RG-A: a TArray<string> concatenation (one statement list per table), not a string build
+    Result := Result + ComputedStatements(VTable.Name, pModel);
 end;
 
 function DomainStatementsOf(const pModel: TFbSchemaModel): TArray<string>;
@@ -1176,7 +1176,7 @@ var
 begin
   Result := nil;
   for VIndex in pModel.Indices do
-    Result := Result + IndexStatements(VIndex);  // dl:ok concat-in-loop -- REVIEWED 2026-12-02 RG-A: a TArray<string> concatenation (one or two statements per index), not a string build
+    Result := Result + IndexStatements(VIndex);
 end;
 
 function ReportText(const pInput: TRgPlanInput; const pPlan: TRgPlan; const pDropped: TArray<string>): string;

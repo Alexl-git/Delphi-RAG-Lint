@@ -120,7 +120,6 @@ uses
   System.Classes,
   System.JSON,
   System.Generics.Collections,
-  System.Generics.Defaults,
   DRagLint.FieldRepo.RegenPlan;
 
 const

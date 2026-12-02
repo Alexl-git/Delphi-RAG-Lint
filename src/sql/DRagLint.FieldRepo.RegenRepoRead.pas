@@ -71,6 +71,17 @@ begin
   Result := if VField.DataType = ftBoolean then Ord(VField.AsBoolean) else VField.AsLargeInt;
 end;
 
+{ an Integer fact of the model; a stored value outside Integer is a damaged repository }
+function Int32Of(pData: TDataSet; const pName: string): Integer;
+var
+  VValue: Int64;
+begin
+  VValue := Num(pData, pName);
+  if (VValue < Low(Integer)) or (VValue > High(Integer)) then
+    raise ERgRepoReadError.CreateFmt('%s = %d is outside the Integer range', [pName, VValue]);
+  Result := Integer(VValue);
+end;
+
 function IsNullField(pData: TDataSet; const pName: string): Boolean;
 var
   VField: TField;
@@ -85,7 +96,7 @@ begin
   try
     Result.Connection := pRepo;
     Result.SQL.Text := pSql;
-    Result.Open;  // dl:ok dataset-open-without-close -- REVIEWED 2026-12-02 RG-A: the open query IS the result; every caller frees it in its own try-finally (Free closes the cursor)
+    Result.Open;  // dl:ok dataset-open-without-close@f8d5 -- REVIEWED 2026-12-02 RG-A: the open query IS the result; every caller frees it in its own try-finally (Free closes the cursor)
   except
     Result.Free;
     raise;
@@ -103,13 +114,13 @@ begin
     begin
       VDomain := Default(TFbDomain);
       VDomain.Name := Txt(VQuery, 'DOMAIN_NAME');
-      VDomain.FieldType := Num(VQuery, 'FIELD_TYPE');
-      VDomain.SubType := Num(VQuery, 'FIELD_SUBTYPE');
-      VDomain.FieldLength := Num(VQuery, 'FIELD_LENGTH');
-      VDomain.CharLength := Num(VQuery, 'CHAR_LENGTH');
-      VDomain.Scale := Num(VQuery, 'FIELD_SCALE');
-      VDomain.Precision := Num(VQuery, 'FIELD_PRECISION');
-      VDomain.NullFlag := Num(VQuery, 'NULL_FLAG');
+      VDomain.FieldType := Int32Of(VQuery, 'FIELD_TYPE');
+      VDomain.SubType := Int32Of(VQuery, 'FIELD_SUBTYPE');
+      VDomain.FieldLength := Int32Of(VQuery, 'FIELD_LENGTH');
+      VDomain.CharLength := Int32Of(VQuery, 'CHAR_LENGTH');
+      VDomain.Scale := Int32Of(VQuery, 'FIELD_SCALE');
+      VDomain.Precision := Int32Of(VQuery, 'FIELD_PRECISION');
+      VDomain.NullFlag := Int32Of(VQuery, 'NULL_FLAG');
       VDomain.DefaultSource := Txt(VQuery, 'DEFAULT_SOURCE');
       VDomain.CheckSource := Txt(VQuery, 'CHECK_SOURCE');
       VDomain.Charset := Txt(VQuery, 'CHARSET');
@@ -146,13 +157,13 @@ begin
       VColumn.TableName := Txt(VQuery, 'TABLE_NAME');
       VColumn.ColumnName := Txt(VQuery, 'FIELD_NAME');
       VColumn.DomainName := Txt(VQuery, 'DOMAIN_NAME');
-      VColumn.FieldType := Num(VQuery, 'FIELD_TYPE');
-      VColumn.SubType := Num(VQuery, 'FIELD_SUBTYPE');
-      VColumn.FieldLength := Num(VQuery, 'FIELD_LENGTH');
-      VColumn.CharLength := Num(VQuery, 'CHAR_LENGTH');
-      VColumn.Scale := Num(VQuery, 'FIELD_SCALE');
-      VColumn.NullFlag := Num(VQuery, 'NULL_FLAG');
-      VColumn.Position := Num(VQuery, REPO_COL_FIELD_POSITION);
+      VColumn.FieldType := Int32Of(VQuery, 'FIELD_TYPE');
+      VColumn.SubType := Int32Of(VQuery, 'FIELD_SUBTYPE');
+      VColumn.FieldLength := Int32Of(VQuery, 'FIELD_LENGTH');
+      VColumn.CharLength := Int32Of(VQuery, 'CHAR_LENGTH');
+      VColumn.Scale := Int32Of(VQuery, 'FIELD_SCALE');
+      VColumn.NullFlag := Int32Of(VQuery, 'NULL_FLAG');
+      VColumn.Position := Int32Of(VQuery, REPO_COL_FIELD_POSITION);
       VColumn.OwnDefaultSource := Txt(VQuery, REPO_COL_DEFAULT_SOURCE);
       VColumn.DefaultSource := if VColumn.OwnDefaultSource <> '' then VColumn.OwnDefaultSource
         else DomainDefault(pModel, VColumn.DomainName);
@@ -163,7 +174,7 @@ begin
         VColumn.IdentityStart := Num(VQuery, REPO_COL_IDENTITY_START);
         VColumn.IdentityIncrement := Num(VQuery, REPO_COL_IDENTITY_INCREMENT);
       end;
-      VColumn.Precision := Num(VQuery, REPO_COL_FIELD_PRECISION);
+      VColumn.Precision := Int32Of(VQuery, REPO_COL_FIELD_PRECISION);
       VColumn.Charset := Txt(VQuery, REPO_COL_CHARSET);
       VColumn.Collation := Txt(VQuery, REPO_COL_COLLATION);
       VColumn.Description := Txt(VQuery, REPO_COL_DB_DESCRIPTION);

@@ -83,7 +83,6 @@ implementation
 
 uses
   System.SysUtils,
-  System.StrUtils,
   System.IOUtils,
   FireDAC.Comp.Client,
   DRagLint.FieldRepo.Schema,
