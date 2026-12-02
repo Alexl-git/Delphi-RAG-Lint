@@ -1,0 +1,60 @@
+# DLTester -- the Delphi test battery (white-box)
+
+Plan: PLAN-DTEST (lane folder `lanes\v163\DTEST`), owner answers DT1-DT7: the whole battery moves to
+Delphi tester exes `DLTester1.exe`, `DLTester2.exe`, ... that link the engine units (route W).
+This folder is the harness (DTEST0, 1.64) plus the first proof twins.
+
+## Layout
+
+| path | owner | what |
+|---|---|---|
+| `DLTesterN.dpr` | INT | one tester exe: the engine unit list (generated include), `common\`, and ONE line per area manifest |
+| `common\DLT.*.pas` | DTEST0, then INT | harness: `DLT.Engine` (in-process verb run), `DLT.Process` (spawn + Job Object), `DLT.WorkDir`, `DLT.Json`, `DLT.Paths` |
+| `areas\<area>\DLT.Area.<Area>.pas` | the lane of that area | area manifest: `uses` every test unit of the area |
+| `areas\<area>\DLT.<Area>.<Name>.pas` | the lane of that area | one DUnitX fixture class per replaced runner |
+| `build_dltester.ps1` | DTEST0 | dcc64 build + engine-home staging |
+| `run_dltester.ps1` | DTEST0 | battery adapter: one shard, `[PASS]`/`[FAIL]` lines, exit 0/1/2 |
+
+## Running
+
+```
+pwsh -File tests\dltester\build_dltester.ps1                      # once (incremental ~10 s; a cold build compiles the engine)
+pwsh -File tests\dltester\run_dltester.ps1 -NoBuild -Include selftest
+pwsh -File tests\dltester\run_dltester.ps1 -NoBuild -Include ported -Exe <drag-lint.exe>
+tests\dltester\Win64\Debug\DLTester1.exe --include:ported --exitbehavior:Continue   # DUnitX console directly
+```
+
+`-Exe` / `DLTESTER_ENGINE_EXE` = the black-box engine for process-route tests; default the tree's
+`src\cli\Win64\Debug\drag-lint.exe`, then `third_party\dll-win64\drag-lint.exe`.
+`DL_KEEP_WORKDIR=1` keeps the per-run scratch root `%TEMP%\dltester-<pid>`.
+
+## Two routes
+
+* **In-process (`TDLEngine.Run(['verb', ...], WorkDir)`)** -- the default. Same exit code, stdout and
+  stderr bytes as the CLI process; compiled rule queries are shared across runs
+  (`TQueryRuleLoader.ShareCompiled`), so a second `lint` costs ~0.15 s instead of ~1.3-3 s.
+  Not for: verbs that `Halt` (control-channel stand-down, `glob-selftest`, `ignore-selftest`),
+  verbs that read stdin (`serve`, `lsp`), and contracts about the process itself (start-up cost,
+  closed pipe, exit-on-parent-death). One Run at a time per process.
+* **Process (`TDLProcess.Run(exe, [...], WorkDir, TimeoutMs)`)** -- the only place that spawns. Job
+  Object: a timeout kills the whole tree.
+
+## Porting a runner (the twin rules, PLAN-DTEST 4.2)
+
+1. One fixture class per runner, `[Category('<area>')]`; the unit's DocInsight `<remarks>` names the
+   replaced `.ps1` and the check count (`N checks -> N tests`).
+2. Same assertions: one `[Test]` per `Check` line of the runner; shared work in `[SetupFixture]`.
+   Every negative assertion keeps its positive control.
+3. RED-flip: flip one expectation, build, see the test fail with the expected message, restore.
+4. Time old runner vs twin (serial) and say so in the commit.
+5. The old runner is deleted only in a LATER commit, after its twin was GREEN in a full battery.
+
+## Slicing across parallel lanes (DTEST.1 and later)
+
+* A lane owns one or more `areas\<area>\` folders and edits nothing else; its manifest
+  `DLT.Area.<Area>.pas` lists its units, so two lanes never touch the same file.
+* A new area = one line in a `DLTesterN.dpr` (INT). Areas are grouped into testers by build time
+  and run time; every tester links the whole engine, so more testers = more build cost, not less.
+* Battery shards = DUnitX categories (`-Include <area>`), one process each, run in parallel
+  after ONE build in the prepare step.
+* Fixture data stays where it is (`tests\<area>\fixtures\...`); read it through `TDLPaths.Repo`.

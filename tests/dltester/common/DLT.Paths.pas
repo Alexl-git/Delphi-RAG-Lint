@@ -1,0 +1,104 @@
+unit DLT.Paths;
+
+/// <summary>Where the DLTester harness finds the repository, its fixtures and the
+/// engine home it runs in.</summary>
+/// <remarks>The tester exe IS the engine home for white-box runs: the engine resolves
+/// rules\, casts.castlib and its DLLs from ParamStr(0)'s folder, so
+/// build_dltester.ps1 stages those companions beside DLTesterN.exe. No drag-lint.json
+/// is staged there (hermetic: the machine manifest never reaches a test).</remarks>
+
+interface
+
+uses
+  System.SysUtils;
+
+type
+  /// <summary>Static path helpers; no state besides a cached repository root.</summary>
+  TDLPaths = class
+  public
+    /// <summary>The repository root (the folder holding rules\ and src\cli\).</summary>
+    /// <returns>Absolute path without a trailing delimiter.</returns>
+    /// <exception cref="EDLPathError">Raised when neither DLTESTER_REPO nor a parent of
+    /// the exe holds rules\ and src\cli\drag-lint.dpr.</exception>
+    /// <remarks>DLTESTER_REPO overrides the walk up from the exe folder.</remarks>
+    class function RepoRoot: string;
+    /// <summary>A path below the repository root.</summary>
+    /// <param name="pRelative">Relative path, backslash-separated (e.g. 'tests\autodoc\fixtures\cap').</param>
+    /// <returns>The absolute path; existence is not checked.</returns>
+    class function Repo(const pRelative: string): string;
+    /// <summary>The folder of the running tester exe (the engine home).</summary>
+    /// <returns>Absolute path without a trailing delimiter.</returns>
+    class function ExeDir: string;
+    /// <summary>The black-box engine for process-route tests.</summary>
+    /// <returns>DLTESTER_ENGINE_EXE when set and present, else the tree's
+    /// src\cli\Win64\Debug\drag-lint.exe, else its third_party\dll-win64\drag-lint.exe, else ''.</returns>
+    /// <remarks>A test that needs it and gets '' FAILS (the runners' FATAL exit 2); it never
+    /// passes vacuously.</remarks>
+    class function EngineExe: string;
+  end;
+
+  /// <summary>Raised when the harness cannot locate a path it needs.</summary>
+  EDLPathError = class(Exception);
+
+implementation
+
+uses
+  System.IOUtils;
+
+var
+  GRepoRoot: string;
+
+function LooksLikeRepo(const pDir: string): Boolean;
+begin
+  Result:= TDirectory.Exists(TPath.Combine(pDir, 'rules'))
+    and TFile.Exists(TPath.Combine(pDir, 'src\cli\drag-lint.dpr'));
+end;
+
+class function TDLPaths.RepoRoot: string;
+var
+  Dir: string;
+begin
+  if GRepoRoot <> '' then Exit(GRepoRoot);
+  Dir:= GetEnvironmentVariable('DLTESTER_REPO');
+  if (Dir <> '') and LooksLikeRepo(Dir) then
+  begin
+    GRepoRoot:= ExcludeTrailingPathDelimiter(TPath.GetFullPath(Dir));
+    Exit(GRepoRoot);
+  end;
+  Dir:= ExeDir;
+  while Dir <> '' do
+  begin
+    if LooksLikeRepo(Dir) then
+    begin
+      GRepoRoot:= Dir;
+      Exit(GRepoRoot);
+    end;
+    var Parent: string:= ExcludeTrailingPathDelimiter(ExtractFileDir(Dir));
+    if SameText(Parent, Dir) then Break;
+    Dir:= Parent;
+  end;
+  raise EDLPathError.Create('DLTester: repository root not found above ' + ExeDir + ' (set DLTESTER_REPO)');
+end;
+
+class function TDLPaths.Repo(const pRelative: string): string;
+begin
+  Result:= TPath.Combine(RepoRoot, pRelative);
+end;
+
+class function TDLPaths.ExeDir: string;
+begin
+  Result:= ExcludeTrailingPathDelimiter(ExtractFileDir(ParamStr(0)));
+end;
+
+class function TDLPaths.EngineExe: string;
+begin
+  Result:= GetEnvironmentVariable('DLTESTER_ENGINE_EXE');
+  if (Result <> '') and TFile.Exists(Result) then Exit;
+  { The same order as tests\autotest\lib\DefaultEngineExe.ps1: this tree's build, then its deployed copy. }
+  Result:= Repo('src\cli\Win64\Debug\drag-lint.exe');
+  if TFile.Exists(Result) then Exit;
+  Result:= Repo('third_party\dll-win64\drag-lint.exe');
+  if not TFile.Exists(Result) then Result:= '';
+end;
+
+end.
