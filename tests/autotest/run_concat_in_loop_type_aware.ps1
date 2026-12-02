@@ -377,6 +377,124 @@ Write-Host 'Without a store the .scm rule answers from the DECLARATION alone (dr
 $noStore = FiredText @(& { $ErrorActionPreference = 'Continue'; & $Exe lint $pas 2>$null })
 Check 'lint (no --db): Integer Total := Total + Count (declared in the routine) no longer fires' (-not ($noStore -contains $ln.IntegerVar)) ("fired=[" + ($noStore -join ', ') + "]")
 
+# ---------- INT-164 FIX-B: the SAME fixture with and without a store must agree ----------
+# THE DEFECT (1.64 RG-A incidental 5): `Acc := Acc + One` with Acc: TArray<string> declared in the routine
+# fired from bare `lint <file>` and was dropped by `lint --db` (DropNonStringConcat proves a container
+# non-string; the store-less #not-declared-numeric? predicate knew only numeric types). The store answer
+# is the right one: a dynamic array / set / TBytes / Variant target is never a string build. Every target
+# below is declared in its own routine with ONE written type, so the store-less path can type it too.
+Write-Host ''
+Write-Host 'Parity: one fixture, lint with and without --db, equal concat-in-loop lines' -ForegroundColor Cyan
+$parDir = Join-Path $WorkDir 'parity'
+New-Item -ItemType Directory $parDir | Out-Null
+$parUnit = @(
+  'unit ConcatParity;'
+  ''
+  'interface'
+  ''
+  'function ArrLocal(const AItems: TArray<string>): TArray<string>;'
+  'function ArrResult(const AItems: TArray<string>): TArray<string>;'
+  'procedure ArrVarParam(var pAcc: TArray<string>; const AItems: TArray<string>);'
+  'procedure OpenArrLocal(const AItems: TArray<string>);'
+  'procedure BytesLocal(const AItems: TArray<string>; const AChunk: TBytes);'
+  'procedure VariantLocal(const AItems: TArray<string>; const AV: Variant);'
+  'function StrJoin(const AItems: TArray<string>): string;'
+  ''
+  'implementation'
+  ''
+  'function ArrLocal(const AItems: TArray<string>): TArray<string>;'
+  'var'
+  '  Acc: TArray<string>;'
+  '  One: TArray<string>;'
+  '  S: string;'
+  'begin'
+  '  Acc := nil;'
+  '  for S in AItems do'
+  '  begin'
+  '    One := [S];'
+  '    Acc := Acc + One;'
+  '  end;'
+  '  Result := Acc;'
+  'end;'
+  ''
+  'function ArrResult(const AItems: TArray<string>): TArray<string>;'
+  'var'
+  '  K: Integer;'
+  'begin'
+  '  Result := nil;'
+  '  for K := 0 to 2 do'
+  '    Result := Result + AItems;'
+  'end;'
+  ''
+  'procedure ArrVarParam(var pAcc: TArray<string>; const AItems: TArray<string>);'
+  'var'
+  '  K: Integer;'
+  'begin'
+  '  for K := 0 to 2 do'
+  '    pAcc := pAcc + AItems;'
+  'end;'
+  ''
+  'procedure OpenArrLocal(const AItems: TArray<string>);'
+  'var'
+  '  Rows: array of string;'
+  '  K: Integer;'
+  'begin'
+  '  Rows := nil;'
+  '  for K := 0 to 2 do'
+  '    Rows := Rows + AItems;'
+  '  Writeln(Length(Rows));'
+  'end;'
+  ''
+  'procedure BytesLocal(const AItems: TArray<string>; const AChunk: TBytes);'
+  'var'
+  '  Buf: TBytes;'
+  '  S: string;'
+  'begin'
+  '  Buf := nil;'
+  '  for S in AItems do'
+  '    Buf := Buf + AChunk;'
+  '  Writeln(Length(Buf));'
+  'end;'
+  ''
+  'procedure VariantLocal(const AItems: TArray<string>; const AV: Variant);'
+  'var'
+  '  V: Variant;'
+  '  S: string;'
+  'begin'
+  '  V := 0;'
+  '  for S in AItems do'
+  '    V := V + AV;'
+  '  Writeln(V);'
+  'end;'
+  ''
+  'function StrJoin(const AItems: TArray<string>): string;'
+  'var'
+  '  S: string;'
+  'begin'
+  '  Result := '''';'
+  '  for S in AItems do'
+  '    Result := Result + S;'
+  'end;'
+  ''
+  'end.'
+) -join "`r`n"
+$parPas = Join-Path $parDir 'ConcatParity.pas'
+[IO.File]::WriteAllText($parPas, $parUnit + "`r`n", [Text.Encoding]::ASCII)
+$parDpr = Join-Path $parDir 'Par.dpr'
+[IO.File]::WriteAllText($parDpr, ((@('program Par;', '', 'uses', "  ConcatParity in 'ConcatParity.pas';", '', 'begin', 'end.') -join "`r`n") + "`r`n"), [Text.Encoding]::ASCII)
+$parDb = Join-Path $parDir 'Par.sqlite'
+& { $ErrorActionPreference = 'Continue'; & $Exe index --project $parDpr --db $parDb 2>&1 | ForEach-Object { "$_" } } | Out-Null
+Check 'parity fixture indexed' ((Test-Path $parDb) -and $LASTEXITCODE -eq 0) "exit=$LASTEXITCODE"
+$parLines = [IO.File]::ReadAllLines($parPas)
+$parJoin = -1
+for ($i = 0; $i -lt $parLines.Count; $i++) { if ($parLines[$i].Trim() -eq 'Result := Result + S;') { $parJoin = $i + 1 } }
+$parNo   = FiredText @(& { $ErrorActionPreference = 'Continue'; & $Exe lint $parPas --rule concat-in-loop 2>$null })
+$parWith = FiredText @(& { $ErrorActionPreference = 'Continue'; & $Exe lint $parPas --rule concat-in-loop --db $parDb 2>$null })
+Check 'parity: string Result := Result + S fires WITHOUT --db (positive control)' ($parNo -contains $parJoin) ("fired=[" + ($parNo -join ', ') + "]")
+Check 'parity: string Result := Result + S fires WITH --db (positive control)' ($parWith -contains $parJoin) ("fired=[" + ($parWith -join ', ') + "]")
+Check 'parity: lint with and without --db report the SAME concat-in-loop lines' (($parNo -join ',') -eq ($parWith -join ',')) ("no-db=[" + ($parNo -join ', ') + "] db=[" + ($parWith -join ', ') + "]")
+Check 'parity: only the string accumulation fires (array / TBytes / Variant targets dropped on both paths)' (($parNo -join ',') -eq "$parJoin") ("no-db=[" + ($parNo -join ', ') + "]")
+
 Write-Host ''
 if (Test-Path $WorkDir) { Remove-Item -Recurse -Force $WorkDir -ErrorAction SilentlyContinue }
 if ($script:Failed) { Write-Host 'FAIL' -ForegroundColor Red; exit 1 } else { Write-Host 'PASS' -ForegroundColor Green; exit 0 }

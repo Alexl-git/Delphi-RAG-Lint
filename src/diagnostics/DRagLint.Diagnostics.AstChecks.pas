@@ -237,7 +237,8 @@ type
       /// <remarks>
       /// A missing inherited Create skips ancestor initialization; a missing inherited Destroy
       /// skips ancestor cleanup (resource leak). Class constructors/destructors and asm-bodied routines
-      /// are skipped. The search ignores 'inherited' inside nested routines. Pure AST; no DB. Never raises.
+      /// are skipped, and so (INT-164 FIX-B) is a constructor of a record or record helper declared in
+      /// the same file -- a record has no ancestor and no inherited constructor. The search ignores 'inherited' inside nested routines. Pure AST; no DB. Never raises.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
       /// <para>Calls: CheckProc, ContainsText, Default, DelegatesToOwnCtor, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckMissingInherited.Visit, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, Format, HasInherited, Integer, SameText, SrcText, TreeSitter.TTSTree.RootNode</para>
@@ -2397,6 +2398,8 @@ var
   Src     : TBytes             ;
   PF      : TParsedFile        ;
   Findings: TList<TLintFinding>;
+  RecordTypes: TDictionary<string, Boolean>; { INT-164 FIX-B: record / record-helper names declared in the file }
+  ClassTypes : TDictionary<string, Boolean>; { class / object names: a name in both stays reported }
 
   { Does the subtree call 'inherited' anywhere, not counting nested routines? }
   function HasInherited(const N: TTSNode): Boolean;
@@ -2418,7 +2421,66 @@ var
     Result:= TRegEx.IsMatch(SrcText(ABody, Src), '(?<![\w.])(Self\s*\.\s*)?Create\w*\s*[(;]|\bSelf\s*\.\s*Create\w*', [roIgnoreCase]);
   end; // function
 
-  procedure CheckProc(const ADefProc: TTSNode);  // dl:ok too-many-exit-points@19e5 -- REVIEWED 2026-11-21 SLZ-S04: 7 Exit statements; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  { INT-164 FIX-B: the bare type name, lower-case, without generic arguments
+    ('TBox<T>' -> 'tbox', 'TOuter.TInner' -> 'tinner'). }
+  function BareTypeName(const AText: string): string;
+  var
+    Cut: Integer;
+  begin
+    Result:= Trim(AText);
+    Cut:= Pos('<', Result);
+    if Cut > 0 then Result:= Copy(Result, 1, Cut - 1);
+    Cut:= LastDelimiter('.', Result);
+    if Cut > 0 then Result:= Copy(Result, Cut + 1, MaxInt);
+    Result:= LowerCase(Trim(Result));
+  end; // function
+
+  { INT-164 FIX-B: every record (and record helper) type declared in the file,
+    nested ones included, by bare name. A record has no ancestor, so its
+    constructor has no inherited one to call; `object` and class types are not
+    collected. A name declared both as a record and as a class in one file is
+    dropped (ambiguous -> keep reporting). }
+  procedure CollectRecordTypes(const N: TTSNode; const ARecords, AClasses: TDictionary<string, Boolean>);
+  var
+    I     : Integer;
+    TypeN : TTSNode;
+    Shape : TTSNode;
+    HasRec: Boolean;
+    HasCls: Boolean;
+    Nm    : string;
+  begin
+    if N.IsNull then Exit;
+    if N.NodeType = 'declType' then
+    begin
+      TypeN:= N.ChildByField('type');
+      Shape:= TypeN;
+      if (not Shape.IsNull) and (Shape.NodeType <> 'declClass') and (Shape.NodeType <> 'declHelper') then
+      begin
+        Shape:= Default(TTSNode);
+        for I:= 0 to TypeN.ChildCount - 1 do
+          if (TypeN.Child(I).NodeType = 'declClass') or (TypeN.Child(I).NodeType = 'declHelper') then
+          begin
+            Shape:= TypeN.Child(I);
+            Break;
+          end;
+      end;
+      if not Shape.IsNull then
+      begin
+        HasRec:= False;
+        HasCls:= False;
+        for I:= 0 to Shape.ChildCount - 1 do
+          if Shape.Child(I).NodeType = 'kRecord' then HasRec:= True
+          else if (Shape.Child(I).NodeType = 'kClass') or (Shape.Child(I).NodeType = 'kObject') then HasCls:= True;
+        Nm:= BareTypeName(SrcText(N.ChildByField('name'), Src));
+        if Nm <> '' then
+          if HasRec and not HasCls then ARecords.AddOrSetValue(Nm, True)
+          else AClasses.AddOrSetValue(Nm, True);
+      end;
+    end;
+    for I:= 0 to N.NamedChildCount - 1 do CollectRecordTypes(N.NamedChild(I), ARecords, AClasses);
+  end; // procedure
+
+  procedure CheckProc(const ADefProc: TTSNode);  // dl:ok too-many-exit-points@0a3a -- REVIEWED 2026-12-02 INT-164 FIX-B: 8 Exit statements (one more guard clause: record ctor); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
   var
     Hdr  : TTSNode     ;
     Body : TTSNode     ;
@@ -2454,6 +2516,16 @@ var
       { BeforeDestruction leaves IsCtor False: the dtor id below }
       if SameText(HookName, 'AfterConstruction') then IsCtor:= True
       else if not SameText(HookName, 'BeforeDestruction') then Exit;
+    end;
+    { INT-164 FIX-B: a record constructor has no inherited one -- records have no ancestor }
+    if IsCtor and (HookName = '') then
+    begin
+      var QualN: TTSNode:= Hdr.ChildByField('name');
+      if (not QualN.IsNull) and (QualN.NodeType = 'genericDot') then
+      begin
+        var Owner: string:= BareTypeName(SrcText(QualN.ChildByField('lhs'), Src));
+        if RecordTypes.ContainsKey(Owner) and not ClassTypes.ContainsKey(Owner) then Exit;
+      end;
     end;
     Body:= ADefProc.ChildByField('body');
     if Body.IsNull then Exit;
@@ -2505,11 +2577,15 @@ begin
   if PF.Tree = nil then Exit;
   Src:= PF.Src;
   Findings:= TList<TLintFinding>.Create;
+  RecordTypes:= TDictionary<string, Boolean>.Create;
+  ClassTypes:= TDictionary<string, Boolean>.Create;
   try
-
+    CollectRecordTypes(PF.Tree.RootNode, RecordTypes, ClassTypes);
     Visit(PF.Tree.RootNode);
     Result:= Findings.ToArray;
   finally
+    ClassTypes.Free;
+    RecordTypes.Free;
     Findings.Free;
   end;
 end; // function
