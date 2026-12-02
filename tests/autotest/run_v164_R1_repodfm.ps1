@@ -86,11 +86,17 @@ try {
   $all = Lint $ix
   V163-Check 'T1 repository found' (@($all | Where-Object { $_ -ceq "facts`tok" }).Count -eq 1) ($all -join ' / ')
   $dfm = Join-Path $ix.Dir 'uCust.dfm'
+  # positive-control: repo-caption-drift
   CheckSet 'A1 caption drift: field label and column caption (CODE excepted, REGION / QTY same, ID label = field name)' $all $RCD 'cxGrid1DBTableView1ORDER_NO,qryCustNAME'
+  # positive-control: repo-grid-column-unknown-field
   CheckSet 'A2 grid column unknown: unread NEWCOL and recorded BADCOL (ORDER_NO / NOTAB / QTY / REF known)' $all $RGC 'cxGrid1DBTableView1NEWCOL,cxGrid1DBTableView2BADCOL'
+  # positive-control: repo-persistent-field-unknown
   CheckSet 'A3 persistent field unknown: GONE (CALCX calculated, lookups, unresolved datasets silent)' $all $RPF 'qryCustGONE'
+  # positive-control: repo-required-not-honoured
   CheckSet 'A4 required not honoured: NAME (ID has a sequence, REGION Required, CODE nullable)' $all $RRQ 'qryCustNAME'
+  # positive-control: repo-size-drift
   CheckSet 'A5 size drift: field Size 20 vs 40 and column MaxLength 10 vs 12 (CODE, REGION, REFOK equal)' $all $RSZ 'cxGrid1DBTableView1REF,qryCustNAME'
+  # positive-control: repo-update-table-drift
   CheckSet 'A14 update table drift: qryBad (CUSTOMER vs grid ORDERS); qryOrders ORDERS, qryCust no grid rows silent' $all $RUT 'qryBad'
   CheckAt 'A1 position: DisplayLabel line of qryCustNAME' (Found $all $RCD) 'qryCustNAME' 'DisplayLabel' $dfm
   CheckAt 'A1 position: Caption line of the column' (Found $all $RCD) 'cxGrid1DBTableView1ORDER_NO' 'Caption' $dfm
