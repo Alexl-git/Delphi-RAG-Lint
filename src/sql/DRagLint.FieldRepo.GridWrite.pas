@@ -179,6 +179,10 @@ type
     /// <summary>The DFM root object name (FORM_NAME) and the class of the view.</summary>
     FormName: string;
     ViewClass: TFrGridViewClass;
+    /// <summary>1.63 FR3-WRITE: True when the view is an FDGridProvider `TFDGPGridTableView` (ViewClass is then
+    /// fgvCxGridDBTableView): new columns are `TFDGPGridColumn`, the table may come from its `DescribeKey`
+    /// (`TABLE=X|...`) and handler macros are expanded in the provider dialect (ProviderMacroBody).</summary>
+    Provider: Boolean;
     /// <summary>The changes in id order (ids 1..n), one per new column: op insert; cxGrid: Target `FILE.dfm COLUMN`,
     /// NewValue `TcxGridDBColumn FIELD` (an unbound entry: `TcxGridDBColumn (graphic ENTRY)`); TDBGrid: Target
     /// `FILE.dfm GRID`, Prop `Columns[i]`, NewValue the field. Blocked = why it can never be applied. Every change
@@ -217,7 +221,8 @@ type
 /// <param name="pView">Component name of the TcxGridDBTableView or TDBGrid.</param>
 /// <param name="pFormName">Receives the DFM root object name.</param>
 /// <returns>The dataset's `UpdateOptions.UpdateTableName`, else `UpdateTableName`, else `TableName` (upper case,
-/// quotes removed); '' when the view has no data source of this form, the dataset states none of them (a query has
+/// quotes removed); 1.63: for a `TFDGPGridTableView` (no design-time dataset) the `TABLE=` part of its `DescribeKey`
+/// (`TABLE=X|BLOBS=0|WHERE=`, the MicroniteTable / DragLintRepo key syntax; upper case); '' when the view has no data source of this form, the dataset states none of them (a query has
 /// only SQL), or the form has no such view.</returns>
 /// <exception cref="EDfmWriteError">The DFM is binary or cannot be read.</exception>
 function GridWriteTableOf(const pForm: TGridCopyForm; const pView: string; out pFormName: string): string;
@@ -334,6 +339,27 @@ function RenderGridWriteText(const pPlan: TGridWritePlan): TArray<string>;
 /// then, so it is the 1.61 one.</returns>
 function RenderGridWriteJson(const pPlan: TGridWritePlan): string;
 
+/// <summary>1.63 FR3-WRITE: expands the field macros of a stored grid-event body in the FDGridProvider dialect. A
+/// provider row holds values, not TField objects: `{{F}}` becomes `TFDGPGridTableView(VIEW).FieldValue(RECORD, 'F')`
+/// (a Variant; Null when the row or the field is absent; works for the memtable and the flat-buffer source).</summary>
+/// <param name="pBody">The stored body (GRID_DRAWCELL_BODY / GRID_DISPLAYTEXT_BODY) with `{{FIELD}}` macros.</param>
+/// <param name="pView">Pascal expression of the grid view in the handler, e.g. `Sender` (OnCustomDrawCell) or
+/// `Sender.GridView` (OnGetDisplayText).</param>
+/// <param name="pRecord">Pascal expression of the drawn / displayed record, e.g. `AViewInfo.GridRecord` or `ARecord`.</param>
+/// <param name="pFields">The fields of the table a macro may name (case-insensitive); the macro keeps its spelling.</param>
+/// <param name="pCode">Receives the expanded code (no macro left); '' when the result is False.</param>
+/// <param name="pReason">Receives why the body cannot be expanded; '' when the result is True.</param>
+/// <returns>True when every macro was expanded. The member after a macro maps as TField would read it, Null-safe:
+/// `.Value` / `.AsVariant` = the value, `.IsNull` = `VarIsNull(v)`, `.AsString` / `.Text` / `.DisplayText` =
+/// `VarToStr(v)`, `.AsInteger` / `.AsLargeInt` / `.AsFloat` / `.AsCurrency` / `.AsBoolean` / `.AsDateTime` = the value
+/// converted, 0 / False when Null (Delphi 13 `if` expression); a macro with no member is the Variant itself.</returns>
+/// <remarks>False (the reason names it) for: a macro that is written (`{{F}} :=`, `{{F}}.AsX :=`: grid events read the
+/// row), any other member (`.Clear`, `.FieldName`, ...), a field pFields lacks, `{{ALIAS.F}}` (as the TField dialect:
+/// not before repo compose-sql) and a malformed macro. A macro in a string or a comment is text. Pure; the caller
+/// checks that the unit uses `System.Variants` when the code calls VarIsNull / VarToStr.</remarks>
+function ProviderMacroBody(const pBody, pView, pRecord: string; const pFields: TArray<string>;
+  out pCode, pReason: string): Boolean;
+
 implementation
 
 uses
@@ -387,6 +413,31 @@ const
   PARAMS_DRAW_CELL = 'Sender: TcxCustomGridTableView; ACanvas: TcxCanvas; AViewInfo: TcxGridTableDataCellViewInfo; ' +
     'var ADone: Boolean';
   PARAMS_DISPLAY_TEXT = 'Sender: TcxCustomGridTableItem; ARecord: TcxCustomGridRecord; var AText: string';
+  { 1.63 FR3-WRITE: the FDGridProvider target and its macro dialect }
+  FDGP_VIEW_CLASS = 'TFDGPGridTableView';
+  FDGP_COLUMN_CLASS = 'TFDGPGridColumn';
+  PROP_DESCRIBE_KEY = 'DescribeKey';
+  DESCRIBE_TABLE = 'TABLE=';
+  DESCRIBE_SEPARATOR = '|';
+  FDGP_VALUE = 'TFDGPGridTableView(%s).FieldValue(%s, %s)';
+  FDGP_DRAW_VIEW = 'Sender';
+  FDGP_DRAW_RECORD = 'AViewInfo.GridRecord';
+  FDGP_TEXT_VIEW = 'Sender.GridView';
+  FDGP_TEXT_RECORD = 'ARecord';
+  UNIT_VARIANTS: array[0..1] of string = ('System.Variants', 'Variants');
+  VARIANT_CALLS: array[0..1] of string = ('VarIsNull(', 'VarToStr(');
+  PAT_MEMBER = '^\s*\.\s*([A-Za-z_][A-Za-z0-9_]*)';
+  PAT_WRITTEN = '^\s*:=';
+  { a member after a provider macro and what it reads (%0:s = the Variant value of the row), Null-safe as TField reads }
+  PROVIDER_MEMBERS: array[0..11, 0..1] of string = (
+    ('Value', '%0:s'), ('AsVariant', '%0:s'), ('IsNull', 'VarIsNull(%0:s)'), ('AsString', 'VarToStr(%0:s)'),
+    ('Text', 'VarToStr(%0:s)'), ('DisplayText', 'VarToStr(%0:s)'),
+    ('AsInteger', '(if VarIsNull(%0:s) then 0 else Integer(%0:s))'),
+    ('AsLargeInt', '(if VarIsNull(%0:s) then 0 else Int64(%0:s))'),
+    ('AsFloat', '(if VarIsNull(%0:s) then 0 else Double(%0:s))'),
+    ('AsCurrency', '(if VarIsNull(%0:s) then 0 else Currency(%0:s))'),
+    ('AsBoolean', '(if VarIsNull(%0:s) then False else Boolean(%0:s))'),
+    ('AsDateTime', '(if VarIsNull(%0:s) then 0 else TDateTime(%0:s))'));
   UNIT_CX_TABLE = 'cxGridCustomTableView';
   UNIT_CX_GRAPHICS = 'cxGraphics';
   UNIT_CX_TABLE_VIEW = 'cxGridTableView';
@@ -461,6 +512,12 @@ end;
 function IsPlacedView(pClass: TFrGridViewClass): Boolean;
 begin
   Result := pClass in [fgvCxGridDBBandedTableView, fgvCxGridDBLayoutView];
+end;
+
+{ The class the text and JSON name: TFDGPGridTableView for an FDGridProvider view (1.63), else the model's name. }
+function PlanClassName(const pPlan: TGridWritePlan): string;
+begin
+  Result := if pPlan.Provider then FDGP_VIEW_CLASS else FrViewClassName(pPlan.ViewClass);
 end;
 
 { ---- 1.62 GRIDPROP: values, editor entries, Columns items, hunks ---- }
@@ -538,6 +595,7 @@ type
     procedure AddColumnInfo(const pName: string; const pRow: TGridWriteRow; const pEvents: TArray<TFrColumnEvent>;
       const pEditorClass, pEditor: string);
     function PlanHandler(const pColumn, pEvent, pBody: string; out pHandler: TGridWriteHandler): string;
+    function PlanProviderHandler(const pColumn, pEvent, pBody: string; var pHandler: TGridWriteHandler): string;
     procedure AddCxRow(pRow: TGridWriteRow);
     procedure AddGridRow(const pRow: TGridWriteRow);
     procedure PlaceBandless(var pRow: TGridWriteRow);
@@ -629,11 +687,15 @@ begin
       raise EGridWriteError.Create(FForm.DfmFile + ': no grid view ' + pName);
     Exit;
   end;
-  if not FrViewClassFromName(FDoc.Objects[FView].ObjClass, FPlan.ViewClass) then
+  { 1.63 FR3-WRITE: an FDGridProvider view is a table view whose columns are TFDGPGridColumn }
+  FPlan.Provider := SameText(FDoc.Objects[FView].ObjClass, FDGP_VIEW_CLASS);
+  if FPlan.Provider then
+    FPlan.ViewClass := fgvCxGridDBTableView
+  else if not FrViewClassFromName(FDoc.Objects[FView].ObjClass, FPlan.ViewClass) then
   begin
     if pRaise then
       raise EGridWriteError.Create(FForm.DfmFile + ': ' + pName + ' is a ' + FDoc.Objects[FView].ObjClass
-        + ', not a TcxGridDBTableView, TcxGridDBBandedTableView, TcxGridDBLayoutView or TDBGrid');
+        + ', not a TcxGridDBTableView, TcxGridDBBandedTableView, TcxGridDBLayoutView, TFDGPGridTableView or TDBGrid');
     Exit;
   end;
   VParent := FDoc.Objects[FView].Parent;
@@ -688,6 +750,11 @@ begin
     if Result <> '' then
       Exit;
   end;
+  { 1.63 FR3-WRITE: an FDGP view has no design-time dataset; its DescribeKey names the table (TABLE=X|...) }
+  if FPlan.Provider then
+    for VProp in PropText(FView, PROP_DESCRIBE_KEY).Split([DESCRIBE_SEPARATOR]) do
+      if VProp.Trim.StartsWith(DESCRIBE_TABLE, True) then
+        Exit(UpperCase(VProp.Trim.Substring(Length(DESCRIBE_TABLE)).Trim));
 end;
 
 procedure TGridWritePlanner.ReadCxColumns;
@@ -1197,7 +1264,46 @@ begin
     for VUnit in VUnits do
       if not FUnit.UsesAny([VUnit]) then
         Exit('the interface section of the unit does not use ' + VUnit + ' (' + pEvent + ')');
+  if FPlan.Provider then
+    Exit(PlanProviderHandler(pColumn, pEvent, pBody, pHandler));
   if not NewHandlerRegion(FFields, pColumn, pEvent, pBody, CRLF, pHandler.Body, Result) then
+    Exit(if Result = '' then 'the ' + pEvent + ' code cannot be generated' else Result);
+  Result := '';
+end;
+
+{ 1.63 FR3-WRITE: the body of a handler of an FDGP column -- the macros in the provider dialect (ProviderMacroBody),
+  the view and record of the event's parameters; the result is why it cannot be written ('' = it can). }
+function TGridWritePlanner.PlanProviderHandler(const pColumn, pEvent, pBody: string;
+  var pHandler: TGridWriteHandler): string;
+var
+  VRow: TGridWriteRow;
+  VFields: TArray<string>;
+  VCode, VCall, VView, VRecord: string;
+begin
+  VFields := nil;
+  for VRow in FPlan.Request.Rows do
+    if not VRow.IsUnbound then
+      VFields := VFields + [VRow.FieldName];
+  { plain if statements: with two conditional expressions as arguments of this call the first one arrived as ''
+    (observed with dcc64, Delphi 13; cause not isolated) }
+  if SameText(pEvent, EVENT_DRAW_CELL) then
+  begin
+    VView := FDGP_DRAW_VIEW;
+    VRecord := FDGP_DRAW_RECORD;
+  end
+  else
+  begin
+    VView := FDGP_TEXT_VIEW;
+    VRecord := FDGP_TEXT_RECORD;
+  end;
+  if not ProviderMacroBody(pBody, VView, VRecord, VFields, VCode, Result) then
+    Exit;
+  if FUnit <> nil then
+    for VCall in VARIANT_CALLS do
+      if VCode.Contains(VCall) and not FUnit.UsesAny([UNIT_VARIANTS[0], UNIT_VARIANTS[1]]) then
+        Exit('the interface section of the unit does not use ' + UNIT_VARIANTS[0] + ' (' + pEvent + ' calls '
+          + VCall.TrimRight(['(']) + ')');
+  if not NewHandlerRegion(nil, pColumn, pEvent, VCode, CRLF, pHandler.Body, Result) then
     Exit(if Result = '' then 'the ' + pEvent + ' code cannot be generated' else Result);
   Result := '';
 end;
@@ -1227,7 +1333,7 @@ begin
   end
   else if pRow.EditorClass <> '' then
     VNote := Joined(VNote, 'editor ' + pRow.EditorClass + ' left out: no item of the form uses it, so the form may not load it');
-  VStep.ObjClass := COLUMN_CLASS[FPlan.ViewClass];
+  VStep.ObjClass := if FPlan.Provider then FDGP_COLUMN_CLASS else COLUMN_CLASS[FPlan.ViewClass];
   VStep.Lines := ['object ' + VStep.Name + ': ' + VStep.ObjClass];
   if pRow.Caption <> '' then
     VStep.Lines := VStep.Lines + [STEP + PROP_CAPTION + ' =' + DfmStringLiteral(pRow.Caption)];
@@ -2129,7 +2235,7 @@ var
 begin
   Result := ['# plan ' + pPlan.PlanId,
     Format('write-grid %s -> %s (%s) in %s: %d changes, %d blocked', [pPlan.Request.TableName, pPlan.Request.View,
-      FrViewClassName(pPlan.ViewClass), ExtractFileName(pPlan.Form.DfmFile), Length(pPlan.Changes), BlockedCount(pPlan)])];
+      PlanClassName(pPlan), ExtractFileName(pPlan.Form.DfmFile), Length(pPlan.Changes), BlockedCount(pPlan)])];
   VSet.Direction := fdRepoToDfm;
   VSet.Changes := pPlan.Changes;
   Result := Result + [RenderChangeSetText(VSet)[0]];  // dl:ok duplicate-code@fd5b -- REVIEWED v160 INT: planner and DFM writer walk the same view shape; extracting it is a refactor for 1.61
@@ -2260,7 +2366,7 @@ begin
     VRoot.AddPair('form', pPlan.FormName);
     VRoot.AddPair('dfm', pPlan.Form.DfmFile);
     VRoot.AddPair('view', pPlan.Request.View);
-    VRoot.AddPair('class', FrViewClassName(pPlan.ViewClass));
+    VRoot.AddPair('class', PlanClassName(pPlan));
     VRoot.AddPair('table', pPlan.Request.TableName);
     VList := TJSONArray.Create;
     VRoot.AddPair('columns', VList);
@@ -2297,6 +2403,86 @@ begin
   finally
     VRoot.Free;
   end;
+end;
+
+{ The provider text of one macro at pMacro of pCode ('' + pReason when it cannot be expanded); pLen receives the length
+  of the source text it replaces (the macro and its member). }
+function ProviderMacroText(const pCode, pValue: string; const pMacro: TFrMacro; out pLen: Integer;
+  out pReason: string): string;
+var
+  VTail, VMember: string;
+  VMatch: TMatch;
+  VI: Integer;
+begin
+  Result := '';
+  pReason := '';
+  pLen := pMacro.Len;
+  VTail := Copy(pCode, pMacro.Offset + pMacro.Len);
+  VMatch := TRegEx.Match(VTail, PAT_MEMBER);
+  if not VMatch.Success then
+  begin
+    if TRegEx.IsMatch(VTail, PAT_WRITTEN) then
+      pReason := 'the provider dialect cannot write {{' + pMacro.Name + '}}: grid events read the row'
+    else
+      Result := pValue;
+    Exit;
+  end;
+  VMember := VMatch.Groups[1].Value;
+  if TRegEx.IsMatch(Copy(VTail, VMatch.Length + 1), PAT_WRITTEN) then
+  begin
+    pReason := 'the provider dialect cannot write {{' + pMacro.Name + '}}.' + VMember + ': grid events read the row';
+    Exit;
+  end;
+  for VI := Low(PROVIDER_MEMBERS) to High(PROVIDER_MEMBERS) do
+    if SameText(VMember, PROVIDER_MEMBERS[VI, 0]) then
+    begin
+      pLen := pMacro.Len + VMatch.Length;
+      Exit(Format(PROVIDER_MEMBERS[VI, 1], [pValue]));
+    end;
+  pReason := 'the provider dialect has no {{' + pMacro.Name + '}}.' + VMember
+    + ': a provider row gives values, not TField objects (use .Value, .IsNull, .AsString, .AsInteger, .AsFloat, ...)';
+end;
+
+function ProviderMacroBody(const pBody, pView, pRecord: string; const pFields: TArray<string>;
+  out pCode, pReason: string): Boolean;
+var
+  VMacros: TArray<TFrMacro>;
+  VI, VLen: Integer;
+  VCode, VText: string;
+begin
+  pCode := '';
+  pReason := '';
+  if Length(ForeignMacros(pBody)) > 0 then
+  begin
+    pReason := 'the code reads fields of other tables (' + string.Join(', ', ForeignMacros(pBody)) +
+      '): not generated before repo compose-sql brings them';
+    Exit(False);
+  end;
+  try
+    VMacros := ParseMacros(pBody);
+  except
+    on E: EFrKindError do
+    begin
+      pReason := E.Message;
+      Exit(False);
+    end;
+  end;
+  VCode := pBody;
+  for VI := High(VMacros) downto 0 do
+  begin
+    if not MatchText(VMacros[VI].Name, pFields) then
+    begin
+      pReason := 'the table has no field ' + VMacros[VI].Name + ' ({{' + VMacros[VI].Name + '}})';
+      Exit(False);
+    end;
+    VText := ProviderMacroText(VCode, Format(FDGP_VALUE, [pView, pRecord, QuotedStr(VMacros[VI].Name)]), VMacros[VI],
+      VLen, pReason);
+    if pReason <> '' then
+      Exit(False);
+    VCode := Copy(VCode, 1, VMacros[VI].Offset - 1) + VText + Copy(VCode, VMacros[VI].Offset + VLen);
+  end;
+  pCode := VCode;
+  Result := True;
 end;
 
 end.

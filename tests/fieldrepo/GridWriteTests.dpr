@@ -8,7 +8,8 @@ program GridWriteTests;
   Usage: GridWriteTests.exe [fixture folder]
        | GridWriteTests.exe --apply DIR VIEW     (writes every change that is not blocked into DIR\uGridWrite.*)
        | GridWriteTests.exe --make-repo FILE     (the repository of the fixture rows, for the CLI part)
-       | GridWriteTests.exe --make-repo6 FILE    (an empty schema-6 repository: banded / layout views are refused) }
+       | GridWriteTests.exe --make-repo6 FILE    (an empty schema-6 repository: banded / layout views are refused)
+       | GridWriteTests.exe --make-repo-fdgp FILE (1.63: the rows of the FDGridProvider fixture, gridfdgp) }
 
 {$APPTYPE CONSOLE}
 
@@ -775,7 +776,7 @@ begin
     (VPlanA.PlanId = VPlanB.PlanId) and (Length(VPlanB.Containers) = 0) and (Text(VA[0].NewBytes) = Text(VB[0].NewBytes))
     and (Text(VA[1].NewBytes) = Text(VB[1].NewBytes)));
   CheckRaises('T2 a TFDMemTable is still no view', procedure begin PlanGridWrite(VForm, Request('memOrders', nil)); end,
-    EGridWriteError, 'not a TcxGridDBTableView, TcxGridDBBandedTableView, TcxGridDBLayoutView or TDBGrid');
+    EGridWriteError, 'not a TcxGridDBTableView, TcxGridDBBandedTableView, TcxGridDBLayoutView, TFDGPGridTableView or TDBGrid');
 end;
 
 { ---- the repository side ---- }
@@ -1192,6 +1193,196 @@ begin
   end;
 end;
 
+{ ---- 1.63 FR3-WRITE: the FDGridProvider target (TFDGPGridTableView) and the provider macro dialect ---- }
+
+const
+  FDGP_TEXT_BODY = 'if {{NOTE}}.IsNull then' + NL + '  AText := ''-''' + NL + 'else' + NL +
+    '  AText := {{NOTE}}.AsString + ''/'' + IntToStr({{QTY}}.AsInteger);';
+  FD_TEXT_VIEW = 'TFDGPGridTableView(Sender.GridView).FieldValue(ARecord, ';
+  FD_DRAW_VIEW = 'TFDGPGridTableView(Sender).FieldValue(AViewInfo.GridRecord, ';
+  FD_ANCHOR = '        Width = 64' + NL + '      end' + NL;
+
+function FdgpForm: TGridCopyForm;
+var
+  VDir: string;
+begin
+  VDir := TPath.GetFullPath(TPath.Combine(GFixtures, '..\gridfdgp'));
+  Result := Default(TGridCopyForm);
+  Result.DfmFile := TPath.Combine(VDir, 'uGridFdgp.dfm');
+  Result.DfmBytes := TFile.ReadAllBytes(Result.DfmFile);
+  Result.UnitFile := TPath.Combine(VDir, 'uGridFdgp.pas');
+  Result.UnitBytes := TFile.ReadAllBytes(Result.UnitFile);
+end;
+
+{ FixtureRows with a display-text body that reads two fields (the --make-repo-fdgp rows). }
+function FdgpRows: TArray<TGridWriteRow>;
+begin
+  Result := FixtureRows;
+  Result[High(Result)].DisplayTextBody := FDGP_TEXT_BODY;
+end;
+
+function FdNames: TArray<string>;
+begin
+  Result := ['ID', 'QTY', 'PRICE', 'TOTAL', 'STATUS_NAME', 'NOTE'];
+end;
+
+function Expanded(const pBody: string): string;
+var
+  VReason: string;
+begin
+  if not ProviderMacroBody(pBody, 'Sender.GridView', 'ARecord', FdNames, Result, VReason) then
+    Result := 'REFUSED ' + VReason;
+end;
+
+procedure CheckRefused(const pName, pBody, pPart: string);
+var
+  VCode, VReason: string;
+  VOk: Boolean;
+begin
+  VOk := ProviderMacroBody(pBody, 'Sender.GridView', 'ARecord', FdNames, VCode, VReason);
+  Check(pName, not VOk and (VCode = '') and VReason.Contains(pPart), 'ok=' + BoolToStr(VOk, True) + ' code=<' + Shown(VCode)
+    + '> reason=<' + VReason + '>');
+end;
+
+procedure TestProviderDialect;
+const
+  V_QTY = FD_TEXT_VIEW + '''QTY'')';
+  V_NOTE = FD_TEXT_VIEW + '''NOTE'')';
+var
+  VCode, VReason: string;
+  VOk: Boolean;
+begin
+  CheckText('PM1 positive control: a body without macros is the code as stored', Expanded(TEXT_BODY), TEXT_BODY);
+  CheckText('PM2 .AsInteger: the row value, 0 when Null (one Delphi 13 if expression)', Expanded('X := {{QTY}}.AsInteger;'),
+    'X := (if VarIsNull(' + V_QTY + ') then 0 else Integer(' + V_QTY + '));');
+  CheckText('PM3 .IsNull and .AsString', Expanded('if {{NOTE}}.IsNull then AText := {{NOTE}}.AsString;'),
+    'if VarIsNull(' + V_NOTE + ') then AText := VarToStr(' + V_NOTE + ');');
+  CheckText('PM4 .Value, .AsVariant and a bare macro are the Variant itself', Expanded('V := {{QTY}}.Value; W := {{QTY}}.AsVariant; U := {{QTY}};'),
+    'V := ' + V_QTY + '; W := ' + V_QTY + '; U := ' + V_QTY + ';');
+  CheckText('PM5 .AsFloat / .AsCurrency / .AsLargeInt / .AsBoolean / .AsDateTime: converted, 0 / False when Null',
+    Expanded('A({{QTY}}.AsFloat, {{QTY}}.AsCurrency, {{QTY}}.AsLargeInt, {{QTY}}.AsBoolean, {{QTY}}.AsDateTime);'),
+    'A((if VarIsNull(' + V_QTY + ') then 0 else Double(' + V_QTY + ')), (if VarIsNull(' + V_QTY + ') then 0 else Currency('
+    + V_QTY + ')), (if VarIsNull(' + V_QTY + ') then 0 else Int64(' + V_QTY + ')), (if VarIsNull(' + V_QTY
+    + ') then False else Boolean(' + V_QTY + ')), (if VarIsNull(' + V_QTY + ') then 0 else TDateTime(' + V_QTY + ')));');
+  CheckText('PM6 .Text / .DisplayText read as text; case-insensitive member and field, the macro keeps its spelling',
+    Expanded('A({{qty}}.text, {{Note}}.DISPLAYTEXT);'),
+    'A(VarToStr(' + FD_TEXT_VIEW + '''qty'')), VarToStr(' + FD_TEXT_VIEW + '''Note'')));');
+  CheckText('PM7 a macro in a string or a comment is text', Expanded('AText := ''{{QTY}}''; // {{NOTE}}'),
+    'AText := ''{{QTY}}''; // {{NOTE}}');
+  VOk := ProviderMacroBody('B := {{QTY}};', 'Sender', 'AViewInfo.GridRecord', FdNames, VCode, VReason);
+  CheckText('PM8 the draw-cell view and record expressions', VCode + VReason + BoolToStr(VOk, True),
+    'B := ' + FD_DRAW_VIEW + '''QTY'');True');
+  CheckRefused('PM9 a written macro (member) is refused: grid events read the row', '{{QTY}}.AsInteger := 1;', 'cannot write {{QTY}}');
+  CheckRefused('PM10 a written macro (bare) is refused', '{{QTY}} := 1;', 'cannot write {{QTY}}');
+  CheckRefused('PM11 a member the dialect does not have is refused, named', '{{QTY}}.Clear;', '.Clear');
+  CheckRefused('PM12 a field the table does not have is refused, named', 'X := {{NOPE}}.AsInteger;', 'NOPE');
+  CheckRefused('PM13 a field of another table is refused as in the TField dialect', 'X := {{S.NAME}}.AsString;', 'other tables');
+  CheckRefused('PM14 a malformed macro is refused', 'X := {{QTY;', 'offset');
+end;
+
+procedure TestFdgp;
+var
+  VForm, VAgain, VBare: TGridCopyForm;
+  VPlan, VSecond, VCx: TGridWritePlan;
+  VOutputs: TArray<TDfmwOutput>;
+  VFormName, VDfm, VPas, VBlocks, VDecls: string;
+  VJson: TJSONObject;
+  VRows: TArray<TGridWriteRow>;
+begin
+  VForm := FdgpForm;
+  CheckText('FD1 the table of an FDGP view: the TABLE= part of DescribeKey, upper case',
+    GridWriteTableOf(VForm, 'fvOrders', VFormName) + '|' + VFormName, 'ORDERS|frmFdgp');
+  VPlan := PlanGridWrite(VForm, Request('fvOrders', FdgpRows));
+  CheckText('FD2 text: the FDGP class, TFDGPGridColumn inserts, nothing blocked, no persistent-field note (no design-time dataset)',
+    string.Join('|', RenderGridWriteText(VPlan)), '# plan ' + VPlan.PlanId
+    + '|write-grid ORDERS -> fvOrders (TFDGPGridTableView) in uGridFdgp.dfm: 7 changes, 0 blocked'
+    + '|direction repo-to-dfm, 7 changes, 0 blocked, 0 unchecked'
+    + '|[1] insert uGridFdgp.dfm fvOrdersID:  -> TFDGPGridColumn ID'
+    + '|[2] insert uGridFdgp.dfm fvOrdersSTATUS_ICON:  -> TFDGPGridColumn (graphic STATUS_ICON) OnCustomDrawCell = fvOrdersSTATUS_ICONCustomDrawCell'
+    + '|[3] insert uGridFdgp.dfm fvOrdersPRICE:  -> TFDGPGridColumn PRICE'
+    + '|[4] insert uGridFdgp.dfm fvOrdersTOTAL:  -> TFDGPGridColumn TOTAL (calculated)'
+    + '|  NOTE: editor TcxCalcEditProperties left out: no item of the form uses it, so the form may not load it'
+    + '|[5] insert uGridFdgp.dfm fvOrdersSTATUS_NAME:  -> TFDGPGridColumn STATUS_NAME (lookup)'
+    + '|[6] insert uGridFdgp.dfm fvOrdersNOTE:  -> TFDGPGridColumn NOTE'
+    + '|[7] insert uGridFdgp.dfm fvOrdersLABEL_TEXT:  -> TFDGPGridColumn (text LABEL_TEXT) OnGetDisplayText = fvOrdersLABEL_TEXTGetDisplayText');
+  Check('FD3 the plan says Provider; the cxGrid fixture plan does not (control)', VPlan.Provider and not PlanOf('tvOrders').Provider);
+  VJson := TJSONObject.ParseJSONValue(RenderGridWriteJson(VPlan)) as TJSONObject;
+  try
+    Check('FD4 JSON: class TFDGPGridTableView, table ORDERS, 8 columns (the existing QTY first)',
+      (VJson <> nil) and (VJson.GetValue<string>('class') = 'TFDGPGridTableView') and (VJson.GetValue<string>('table') = 'ORDERS')
+      and (VJson.GetValue<TJSONArray>('columns').Count = TV_NEW + 1)
+      and (VJson.GetValue<TJSONArray>('columns').Items[0].GetValue<string>('column') = 'fvOrdersQTY'),
+      if VJson = nil then 'no JSON' else VJson.ToJSON);
+  finally
+    VJson.Free;
+  end;
+  VOutputs := ApplyGridWrite(VPlan, GridWriteDefaultIds(VPlan));
+  VBlocks := TV_BLOCKS.Replace('tvOrders', 'fvOrders').Replace('TcxGridDBColumn', 'TFDGPGridColumn');
+  VDecls := TV_DECLS.Replace('tvOrders', 'fvOrders').Replace('TcxGridDBColumn', 'TFDGPGridColumn');
+  VDfm := OutputOf(VOutputs, '.dfm');
+  CheckText('FD5 the DFM is the fixture plus the 7 TFDGPGridColumn blocks after fvOrdersQTY, nothing else changed', VDfm,
+    Text(VForm.DfmBytes).Replace(FD_ANCHOR, FD_ANCHOR + VBlocks));
+  VPas := OutputOf(VOutputs, '.pas');
+  Check('FD6 the unit declares the 7 columns as TFDGPGridColumn after fvOrdersQTY', VPas.Contains(VDecls), Shown(VPas));
+  Check('FD7 the draw handler: the macro in the provider dialect (Sender / AViewInfo.GridRecord)',
+    VPas.Contains('if (if VarIsNull(' + FD_DRAW_VIEW + '''QTY'')) then 0 else Integer(' + FD_DRAW_VIEW + '''QTY''))) > 10 then'),
+    Shown(VPas));
+  Check('FD8 the text handler: the macros in the provider dialect (Sender.GridView / ARecord)',
+    VPas.Contains('if VarIsNull(' + FD_TEXT_VIEW + '''NOTE'')) then')
+    and VPas.Contains('AText := VarToStr(' + FD_TEXT_VIEW + '''NOTE'')) + ''/'' + IntToStr((if VarIsNull(' + FD_TEXT_VIEW
+      + '''QTY'')) then 0 else Integer(' + FD_TEXT_VIEW + '''QTY''))));')
+    and not VPas.Contains('{{'), Shown(VPas));
+  VAgain := VForm;
+  VAgain.DfmBytes := VOutputs[0].NewBytes;
+  VAgain.UnitBytes := VOutputs[1].NewBytes;
+  VSecond := PlanGridWrite(VAgain, Request('fvOrders', FdgpRows));
+  Check('FD9 a second write has nothing to do', (Length(VSecond.Changes) = 0) and (Length(VSecond.Remarks) = 1),
+    string.Join('|', RenderGridWriteText(VSecond)));
+  VBare := VForm;
+  VBare.UnitBytes := TEncoding.ANSI.GetBytes(Text(VForm.UnitBytes).Replace(' System.Variants,', ''));
+  VSecond := PlanGridWrite(VBare, Request('fvOrders', FdgpRows));
+  Check('FD10 a unit without System.Variants: both handler columns blocked, naming it; the 5 others not',
+    (ChangeCount(VSecond, True) = 2) and (ChangeCount(VSecond, False) = 5)
+    and VSecond.Changes[1].Blocked.Contains('System.Variants') and VSecond.Changes[6].Blocked.Contains('System.Variants'),
+    string.Join('|', RenderGridWriteText(VSecond)));
+  VRows := FdgpRows;
+  VRows[High(VRows)].DisplayTextBody := '{{NOTE}}.AsString := AText;';
+  VSecond := PlanGridWrite(VForm, Request('fvOrders', VRows));
+  Check('FD11 a body that writes a field: that column blocked (the dialect reads the row), the others not',
+    (ChangeCount(VSecond, True) = 1) and VSecond.Changes[6].Blocked.Contains('cannot write {{NOTE}}'),
+    string.Join('|', RenderGridWriteText(VSecond)));
+  VCx := PlanOf('tvOrders');
+  Check('FD12 control: the cxGrid table view still expands macros to the field component (TField dialect)',
+    OutputOf(ApplyGridWrite(VCx, GridWriteDefaultIds(VCx)), '.pas').Contains('if memOrdersQTY.AsInteger > 10 then'));
+  VSecond := PlanGridWrite(VForm, Selected('fvOrders', RowsWithQty(StoredRow('QTY', 'Qty', 0, '', '')), ['fvOrdersQTY']));
+  Check('FD13 --columns on an FDGP view: the existing column''s caption is a property row (Quantity -> Qty)',
+    (PropAt(VSecond, 'Caption') >= 0) and (VSecond.PropRows[PropAt(VSecond, 'Caption')].Current = 'Quantity')
+    and (VSecond.PropRows[PropAt(VSecond, 'Caption')].Repository = 'Qty'), PropList(VSecond));
+end;
+
+{ `--make-repo-fdgp FILE`: the rows of FdgpRows as a schema-7 repository (the CLI and the form-load part). }
+procedure MakeFdgpRepo(const pPath: string);
+var
+  VConn: TFDConnection;
+begin
+  if TFile.Exists(pPath) then
+    TFile.Delete(pPath);
+  CreateRepository(pPath, REPO_SCHEMA_VERSION);
+  VConn := OpenRepository(pPath, False);
+  try
+    InsertField(VConn, 'ORDERS', 'ID', Null, 'Id', 40, '', '', '');
+    InsertField(VConn, 'ORDERS', 'QTY', 1, 'Qty', 0, '', '', '');
+    InsertField(VConn, 'ORDERS', 'STATUS_ICON', 10, 'State', 24, 'graphic', '', DRAW_BODY);
+    InsertField(VConn, 'ORDERS', 'PRICE', 1, 'Price', 72, '', '', '');
+    InsertField(VConn, 'ORDERS', 'TOTAL', 2, 'Total', 0, '', '', '');
+    InsertField(VConn, 'ORDERS', 'STATUS_NAME', 3, 'Status', 0, '', '', '');
+    InsertField(VConn, 'ORDERS', 'NOTE', 1, 'Note', 0, '', '', '');
+    InsertField(VConn, 'ORDERS', 'LABEL_TEXT', 10, 'Label', 80, 'text', FDGP_TEXT_BODY, '');
+  finally
+    VConn.Free;
+  end;
+end;
+
 { `--apply DIR VIEW`: writes every change that is not blocked into DIR\uGridWrite.dfm / .pas (with backups). }procedure ApplyTo(const pDir, pView: string);
 var
   VPlan: TGridWritePlan;
@@ -1232,6 +1423,12 @@ begin
     Writeln('REPO ', ParamStr(ARG_FIRST));
     Exit;
   end;
+  if (ParamCount = ARG_FIRST) and (ParamStr(ARG_SWITCH) = '--make-repo-fdgp') then
+  begin
+    MakeFdgpRepo(ParamStr(ARG_FIRST));
+    Writeln('REPO ', ParamStr(ARG_FIRST));
+    Exit;
+  end;
   GFixtures := if ParamCount >= 1 then ParamStr(1)
     else TPath.GetFullPath(TPath.Combine(ExtractFilePath(ParamStr(0)), '..\fixtures\fieldrepo\gridwrite'));
   try
@@ -1244,6 +1441,8 @@ begin
     TestTableViewIgnoresPlacement;
     TestLoader;
     TestGridProp;
+    TestProviderDialect;
+    TestFdgp;
   except
     on E: Exception do
     begin
