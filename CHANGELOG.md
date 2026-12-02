@@ -36,6 +36,7 @@ Extractor and resolver fingerprints change (both 1.63.0-alpha): every index is r
 - PLUGIN (SHUT2): closures the IDE plugin queued for the main thread are withdrawn before the plugin unloads (a pending one could run in the unloaded BPL: access violation in rtl370.bpl at IDE exit). The teardown log brackets seven more finalizations and its last line adds `queued pending=N`.
 - PLUGIN (LK-MENU): the Field Repository field dialog shows the lookup tier and a Lookup source column (`repo lookup-source`); the General options page names `fieldrepo.lookup.tier`.
 - TESTS (TESTINFRA4): re-parse acceptance table tool (tests\autotest\reparse_acceptance.ps1); 5 load-flaky runners run serial; run_mcp_config_verb no longer aborts on a locked ~\.claude.json.
+- REVFIX (REV-163): `repo lookup-source` no longer PROVES a holder nothing opens -- not Active in the DFM and no opening mention in the indexed code -> RANKED, unchecked, reason `never opened` (was PROVED + a warning). Field lineage no longer adds a spurious `unknown field` reason for a code-declared field read (`Z := FAmt.AsFloat`). X6-3 SQL text folds constants per routine (two routines with their own `const cSQL` each get their own text; a shadowing local var is a doubt); an include ending in `,` right after `(` stays blank (no parse error in an enum / argument list).
 ## v1.62.0-alpha -- 2026-12-01
 
 Extractor and resolver fingerprints are unchanged: no re-parse after this release.
