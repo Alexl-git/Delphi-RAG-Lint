@@ -868,6 +868,33 @@ end;
   Parsing
   --------------------------------------------------------------------------- }
 
+{ True when a `///` doc-comment line carries a REAL trailing marker, as in
+  `/// <exception cref="E">x</exception>  // dl:ok doc-drift@7f20 -- why`
+  (v163 B4: such a line was always treated as prose, so an UNUSED marker there
+  was never reported). Prose QUOTING the grammar stays prose: the tag's `//`
+  must be preceded by a blank and sit outside a backtick code span (an even
+  number of backticks before it). AFrom is the 1-based position of the
+  leading `///`. }
+function DocLineCarriesMarker(const ALine: string; AFrom: Integer): Boolean;
+var
+  I, J, Ticks: Integer;
+  SlashPair, NotTriple: Boolean;
+begin
+  Result:= False;
+  Ticks := 0;
+  for I:= AFrom + Length('///') to Length(ALine) - 1 do
+  begin
+    if ALine[I] = '`' then Inc(Ticks);
+    SlashPair:= (ALine[I] = '/') and (ALine[I + 1] = '/') and CharInSet(ALine[I - 1], [' ', #9]);
+    NotTriple:= (I + 2 > Length(ALine)) or (ALine[I + 2] <> '/');
+    if SlashPair and NotTriple and (not Odd(Ticks)) then
+    begin
+      J:= I + 2;
+      while (J <= Length(ALine)) and CharInSet(ALine[J], [' ', #9]) do Inc(J);
+      if SameText(Copy(ALine, J, Length(REVIEW_MARK)), REVIEW_MARK) then Exit(True);
+    end;
+  end;
+end;
 class function TReviewMarkers.MarkerBearingLines(const ALines: TArray<string>): TArray<Boolean>;
 var
   Ignored: TArray<Boolean>;
@@ -957,7 +984,8 @@ begin
           reached here is in code state and can carry a real marker. Either way
           the rest of the line is comment, so block state cannot change again and
           the line is done. }
-        CanBear:= not ((I + 2 <= Len) and (Line[I + 2] = '/'));
+        CanBear:= not ((I + 2 <= Len) and (Line[I + 2] = '/'))
+          or DocLineCarriesMarker(Line, I);
         Break;
       end;
       Inc(I);
