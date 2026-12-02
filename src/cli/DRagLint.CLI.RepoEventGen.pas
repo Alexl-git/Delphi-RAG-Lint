@@ -154,6 +154,7 @@ begin
   VConn := OpenRepository(pPath, True);
   try
     Result.Rows := LoadEventGenRows(VConn, Result.TableName, VLayout);
+    Result.Fields := LoadEventGenFields(VConn, Result.TableName);
   finally
     VConn.Free;
   end;

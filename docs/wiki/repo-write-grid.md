@@ -30,7 +30,10 @@ New columns go after the last existing one.
 when the name is taken) and declared in the form class after the view's columns. It states `Caption`
 (`DISPLAY_LABEL`), `DataBinding.FieldName` (fields only), the stored editor (only when another item of the form
 already uses that `PropertiesClassName`, so that the form loads it; else a note says it was left out) and `Width`
-(`DISPLAY_WIDTH`). An unbound entry with code gets its handlers: `OnCustomDrawCell = <column>CustomDrawCell` from
+(`DISPLAY_WIDTH`). **Per field kind (1.64):** a calculated field's column is read-only (`Options.Editing = False`; a
+TDBGrid item `ReadOnly = True`); a lookup field's column gets no editor of its own unless the repository stores one
+-- the grid gives a column bound to a lookup field its registered lookup editor (`TcxLookupComboBoxProperties` when the
+application uses `cxDBLookupComboBox`); a data field and an unbound entry are as before. An unbound entry with code gets its handlers: `OnCustomDrawCell = <column>CustomDrawCell` from
 `GRID_DRAWCELL_BODY` and `OnGetDisplayText = <column>GetDisplayText` from `GRID_DISPLAYTEXT_BODY`, new methods
 whose body is the `DLFR` region `repo handlers` keeps current (field macros such as `{{QTY}}` become the field
 component).
@@ -93,15 +96,17 @@ from a `TFDDataSet` or a flat buffer at run time). It is written as a table view
   Blocked (the plan says why): a macro that is written (`{{F}} :=`, `{{F}}.AsString :=` -- grid events read the row),
   any other member (`.Clear`, `.FieldName`, ...), a macro naming no field of the table, `{{ALIAS.F}}` (as for every
   target: not before `repo compose-sql`), and a body that calls `VarIsNull` / `VarToStr` in a unit whose interface
-  uses clause lacks `System.Variants`. `repo gen-events` does not take a `TFDGPGridTableView` yet (it refuses the
-  view), so a provider region is generated once, by write-grid, for a NEW unbound column.
+  uses clause lacks `System.Variants`. write-grid generates a provider region for a NEW unbound column; 1.64:
+  `repo gen-events` takes a `TFDGPGridTableView` too (same dialect) and adds the stored column event code of bound
+  columns afterwards.
 
 JSON `class` is `TFDGPGridTableView`. Tests: `tests\autotest\run_v163_FR3WRITE.ps1` (unit cases PM* / FD*, the CLI on
 `tests\fixtures\fieldrepo\gridfdgp`, and the written form compiled against the FDGridProvider sources, loaded, and its
 generated `OnGetDisplayText` run on a memtable attached to the view).
 
-Not built: event code for bound columns, kind-specific properties (a read-only
-calculated column, a lookup combo editor), other vendors' grids.
+Not built: event code for bound columns (run `repo gen-events` after write-grid), internal-calculated and aggregate
+fields (not offered), a stored lookup editor's `Properties.ListSource` / key fields made from the lookup definition,
+other vendors' grids.
 
 Tests: `tests\autotest\run_v160_FRWRITE.ps1` (unit tests on the bytes, the CLI on a schema-6 repository, banded / layout views, and the
 written form compiled and loaded; 1.62: `--columns` and the placed band-less column) and `tests\autotest\run_v162_GRIDPROP.ps1` (the dialog's model: the composed DFM text equals the applied bytes for every tick combination).

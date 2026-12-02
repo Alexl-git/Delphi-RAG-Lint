@@ -539,6 +539,42 @@ begin
   end;
 end;
 
+{ 1.64 FR-TAILS: an FDGridProvider TFDGPGridTableView (fixture of run_v163_FR3WRITE) is read as a table view; its
+  table is the TABLE= part of DescribeKey (no design-time dataset); stored as VIEW_CLASS TcxGridDBTableView, the
+  class write-grid reads back for an FDGP view. }
+procedure TestFdgp;
+var
+  vPath: string;
+  vForm: TFrGridReadForm;
+  vConn: TFDConnection;
+  vPlan: TFrGridReadPlan;
+  vCols: TArray<TFrGridColumnInfo>;
+begin
+  vPath := TPath.GetFullPath(TPath.Combine(ExtractFilePath(ParamStr(0)), '..\fixtures\fieldrepo\gridfdgp\uGridFdgp.dfm'));
+  vForm := ReadGridForm(TFile.ReadAllBytes(vPath), vPath, '');
+  Check('FG1 read all: the TFDGPGridTableView is read, no warning', (Length(vForm.Views) = 1) and (Length(vForm.Warnings) = 0),
+    IntToStr(Length(vForm.Views)) + ' views, ' + string.Join('; ', vForm.Warnings));
+  vForm := ReadGridForm(TFile.ReadAllBytes(vPath), vPath, 'fvOrders');
+  Check('FG2 the named view: a table view, its TFDGPGridColumn bound to QTY with its editor and width',
+    (Length(vForm.Views) = 1) and (vForm.Views[0].ViewClass = fgvCxGridDBTableView) and (Length(vForm.Views[0].Columns) = 1)
+    and (vForm.Views[0].Columns[0].Column.ColumnName = 'fvOrdersQTY') and (vForm.Views[0].Columns[0].Column.FieldName = 'QTY')
+    and (vForm.Views[0].Columns[0].UnboundKind = fukNone)
+    and (vForm.Views[0].Columns[0].Column.PropertiesClassName = 'TcxSpinEditProperties')
+    and (vForm.Views[0].Columns[0].Width = 64));
+  vConn := NewRepo(REPO_SCHEMA_VERSION);
+  try
+    vPlan := PlanGridRead(vConn, vForm, nil);
+    Check('FG3 the plan: the table from DescribeKey, one column insert', (vPlan.Form.Views[0].TableName = 'ORDERS')
+      and (CountOp(vPlan, fcoInsert, 'DL_GRID_COLUMNS ') = 1), vPlan.Form.Views[0].TableName);
+    ApplyGridRead(vConn, vPlan, GridReadDefaultChanges(vPlan));
+    vCols := LoadGridColumns(vConn, 'frmFdgp', 'fvOrders');
+    Check('FG4 stored: table ORDERS, VIEW_CLASS TcxGridDBTableView', (Length(vCols) = 1)
+      and (vCols[0].Column.TableName = 'ORDERS') and (vCols[0].ViewClass = fgvCxGridDBTableView), IntToStr(Length(vCols)));
+  finally
+    vConn.Free;
+  end;
+end;
+
 procedure Run(const pName: string; pProc: TProc);
 begin
   try
@@ -564,6 +600,7 @@ begin
     Run('layout', TestLayout);
     Run('views plan apply', TestViewsPlanApply);
     Run('auto-created group apply', TestAutoGroupApply);
+    Run('fdgp', TestFdgp);
   finally
     TDirectory.Delete(GDir, True);
   end;

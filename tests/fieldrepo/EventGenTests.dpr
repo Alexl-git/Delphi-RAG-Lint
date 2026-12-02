@@ -80,6 +80,18 @@ const
     'var AText: string);';
   IMPL_TEXT = 'procedure TfrmEvents.tvOrdersQTYGetDisplayText(Sender: TcxCustomGridTableItem; ARecord: TcxCustomGridRecord; ' +
     'var AText: string);' + NL + 'begin' + NL + '  {$REGION ''DLFR tvOrdersQTY.OnGetDisplayText ';
+  { 1.64 FR-TAILS: the FDGridProvider view (fixture folder eventgen-fdgp) and its macro bodies }
+  FDGP_FOLDER = 'eventgen-fdgp';
+  FDGP_TEXT_BODY = 'AText := ''<'' + {{QTY}}.AsString + ''>'';';
+  FDGP_DATA_BODY = 'if {{NOTE}}.IsNull then' + NL + '  AText := ''-''' + NL + 'else' + NL +
+    '  AText := UpperCase({{NOTE}}.AsString);';
+  FDGP_TEXT_CODE = 'AText := ''<'' + VarToStr(TFDGPGridTableView(Sender.GridView).FieldValue(ARecord, ''QTY'')) + ''>'';';
+  FDGP_DRAW_CODE = 'if (if VarIsNull(TFDGPGridTableView(Sender).FieldValue(AViewInfo.GridRecord, ''QTY'')) then 0 else ' +
+    'Integer(TFDGPGridTableView(Sender).FieldValue(AViewInfo.GridRecord, ''QTY''))) > 10 then';
+  FDGP_DATA_CODE = 'if VarIsNull(TFDGPGridTableView(Sender.GridView).FieldValue(' +
+    'Sender.GridView.ViewData.GetRecordByRecordIndex(ARecordIndex), ''NOTE'')) then';
+  FDGP_CHANGES = 5;
+  FDGP_HANDLERS = 3;
 
 var
   GPass, GFail: Integer;
@@ -392,6 +404,113 @@ begin
     and VDfm.Contains('        LayoutItem = lvOrdersLayoutItem2' + NL + '        OnGetDataText = lvOrdersNOTEGetDataText' + NL));
 end;
 
+{ ---- 1.64 FR-TAILS: the FDGridProvider view ---- }
+function FdgpFixture: TGridCopyForm;
+begin
+  Result := Default(TGridCopyForm);
+  Result.DfmFile := TPath.GetFullPath(TPath.Combine(GFixtures, '..\' + FDGP_FOLDER + '\uEventGenFdgp.dfm'));
+  Result.DfmBytes := TFile.ReadAllBytes(Result.DfmFile);
+  Result.UnitFile := ChangeFileExt(Result.DfmFile, '.pas');
+  Result.UnitBytes := TFile.ReadAllBytes(Result.UnitFile);
+end;
+
+function WithUnitOf(const pForm: TGridCopyForm; const pFrom, pTo: string): TGridCopyForm;
+begin
+  Result := pForm;
+  Result.UnitBytes := Bytes(Text(Result.UnitBytes).Replace(pFrom, pTo));
+end;
+
+{ The DBTable rows LoadEventGenRows gives for the --make-repo-fdgp repository. }
+function FdgpRows: TArray<TEventGenRow>;
+begin
+  Result := [Row('ID', 'OnGetDisplayText', ID_BODY, SRC_TEXT), Row('QTY', 'OnGetDisplayText', FDGP_TEXT_BODY, SRC_TEXT),
+    Row('QTY', 'OnCustomDrawCell', DRAW_BODY, SRC_DRAW), Row('PRICE', 'OnGetDisplayText', PRICE_BODY, SRC_TEXT),
+    Row('ID', 'OnGetDisplayText', ID_LAYOUT_BODY, SRC_TABLE), Row('NOTE', 'OnFooBar', FOO_BODY, SRC_TABLE),
+    Row('NOTE', 'OnGetDataText', FDGP_DATA_BODY, SRC_TABLE)];
+end;
+
+function FdgpPlan(const pForm: TGridCopyForm; const pRows: TArray<TEventGenRow>): TEventGenPlan;
+var
+  VRequest: TEventGenRequest;
+begin
+  VRequest := Request('fvOrders', pRows);
+  VRequest.Fields := ['ID', 'QTY', 'PRICE', 'NOTE'];
+  Result := PlanEventGen(pForm, VRequest);
+end;
+
+function StepBody(const pPlan: TEventGenPlan; const pHandler: string): string;
+var
+  VStep: TEventGenStep;
+begin
+  Result := '';
+  for VStep in pPlan.Steps do
+    if VStep.Handler = pHandler then
+      Exit(VStep.Body);
+end;
+
+procedure TestProvider;
+var
+  VPlan: TEventGenPlan;
+  VFormName, VLayout, VTable, VDfm, VPas: string;
+  VJson: TJSONValue;
+begin
+  VTable := EventGenTableOf(FdgpFixture, 'fvOrders', VFormName, VLayout);
+  CheckText('FG1 a TFDGPGridTableView: layout DBTable, the table from DescribeKey TABLE=', VLayout + ' ' + VTable,
+    'DBTable ORDERS');
+  VPlan := FdgpPlan(FdgpFixture, FdgpRows);
+  Check('FG2 the plan: Provider, a table view, five changes, two blocked, three steps', VPlan.Provider
+    and (VPlan.ViewClass = fgvCxGridDBTableView) and (Length(VPlan.Changes) = FDGP_CHANGES)
+    and (Length(VPlan.Steps) = FDGP_HANDLERS), Format('changes=%d steps=%d', [Length(VPlan.Changes), Length(VPlan.Steps)]));
+  CheckText('FG3 the change lines (ID two bodies and NOTE OnFooBar blocked, PRICE assigned)',
+    Joined([ChangeLine(VPlan.Changes[0]), ChangeLine(VPlan.Changes[1]), ChangeLine(VPlan.Changes[2]),
+      ChangeLine(VPlan.Changes[3]), ChangeLine(VPlan.Changes[4])]),
+    'uEventGenFdgp.dfm fvOrdersQTY|OnGetDisplayText|fvOrdersQTYGetDisplayText|True' + NL +
+    'uEventGenFdgp.dfm fvOrdersQTY|OnCustomDrawCell|fvOrdersQTYCustomDrawCell|True' + NL +
+    'uEventGenFdgp.dfm fvOrdersNOTE|OnFooBar|fvOrdersNOTEFooBar|False' + NL +
+    'uEventGenFdgp.dfm fvOrdersNOTE|OnGetDataText|fvOrdersNOTEGetDataText|True' + NL +
+    'uEventGenFdgp.dfm fvOrdersID|OnGetDisplayText|fvOrdersIDGetDisplayText|False');
+  Check('FG4 OnGetDisplayText in the provider dialect: Sender.GridView and ARecord',
+    StepBody(VPlan, 'fvOrdersQTYGetDisplayText').Contains(FDGP_TEXT_CODE), StepBody(VPlan, 'fvOrdersQTYGetDisplayText'));
+  Check('FG5 OnCustomDrawCell: Sender and AViewInfo.GridRecord, .AsInteger Null-safe',
+    StepBody(VPlan, 'fvOrdersQTYCustomDrawCell').Contains(FDGP_DRAW_CODE), StepBody(VPlan, 'fvOrdersQTYCustomDrawCell'));
+  Check('FG6 OnGetDataText: the view data''s record of ARecordIndex',
+    StepBody(VPlan, 'fvOrdersNOTEGetDataText').Contains(FDGP_DATA_CODE), StepBody(VPlan, 'fvOrdersNOTEGetDataText'));
+  Check('FG7 the text names the provider class',
+    Joined(RenderEventGenText(VPlan)).Contains('-> fvOrders (TFDGPGridTableView, layout DBTable) in uEventGenFdgp.dfm: 5 changes, 2 blocked'),
+    Joined(RenderEventGenText(VPlan)));
+  VJson := TJSONObject.ParseJSONValue(RenderEventGenJson(VPlan));
+  try
+    Check('FG8 JSON class TFDGPGridTableView', (VJson <> nil) and (VJson.GetValue<string>('class') = 'TFDGPGridTableView'));
+  finally
+    VJson.Free;
+  end;
+  VPlan := FdgpPlan(FdgpFixture, [Row('QTY', 'OnGetDisplayText', 'AText := {{NOPE}}.AsString;', SRC_TEXT),
+    Row('NOTE', 'OnGetDisplayText', '{{NOTE}}.AsString := AText;', SRC_TEXT),
+    Row('ID', 'OnGetDisplayText', 'AText := {{ID}}.FieldName;', SRC_TEXT)]);
+  Check('FG9 blocked: a field the table lacks, a written macro, a member the dialect lacks', (Length(VPlan.Changes) = 3)
+    and VPlan.Changes[0].Blocked.Contains('the table has no field NOPE') and (VPlan.Changes[1].Blocked <> '')
+    and VPlan.Changes[2].Blocked.Contains('provider dialect'),
+    Joined([VPlan.Changes[0].Blocked, VPlan.Changes[1].Blocked, VPlan.Changes[2].Blocked]));
+  VPlan := FdgpPlan(WithUnitOf(FdgpFixture, 'System.Classes, System.Variants,', 'System.Classes,'),
+    [Row('QTY', 'OnGetDisplayText', FDGP_TEXT_BODY, SRC_TEXT), Row('NOTE', 'OnGetDataText', DATA_BODY, SRC_TABLE)]);
+  Check('FG10 a unit without System.Variants: the VarToStr body blocked, a body without a Variant call not (positive control)',
+    (Length(VPlan.Changes) = 2) and VPlan.Changes[0].Blocked.Contains('System.Variants') and (VPlan.Changes[1].Blocked = ''));
+  VPlan := PlanEventGen(FdgpFixture, Request('fvOrders', [Row('QTY', 'OnGetDisplayText', FDGP_TEXT_BODY, SRC_TEXT)]));
+  Check('FG11 no Fields in the request: a macro body is blocked (the provider has no dataset to check against)',
+    (Length(VPlan.Changes) = 1) and VPlan.Changes[0].Blocked.Contains('the table has no field QTY'));
+  VPlan := FdgpPlan(FdgpFixture, FdgpRows);
+  VDfm := OutputOf(ApplyEventGen(VPlan, EventGenDefaultIds(VPlan)), '.dfm');
+  VPas := OutputOf(ApplyEventGen(VPlan, EventGenDefaultIds(VPlan)), '.pas');
+  Check('FG12 apply: the events in the TFDGPGridColumn items, the handlers declared and implemented',
+    VDfm.Contains('        Width = 50' + NL + '        OnGetDisplayText = fvOrdersQTYGetDisplayText' + NL +
+      '        OnCustomDrawCell = fvOrdersQTYCustomDrawCell' + NL)
+    and VDfm.Contains('DataBinding.FieldName = ''NOTE''' + NL + '        OnGetDataText = fvOrdersNOTEGetDataText' + NL)
+    and VPas.Contains('    procedure fvOrdersNOTEGetDataText(Sender: TcxCustomGridTableItem; ARecordIndex: Integer; var AText: string);')
+    and VPas.Contains(FDGP_DATA_CODE), VDfm);
+  CheckRaises('FG13 a TcxGrid is still refused, the message names the provider class too',
+    procedure begin PlanEventGen(FdgpFixture, Request('cxGrid1', nil)); end, EEventGenError, 'or TFDGPGridTableView');
+end;
+
 { ---- the repository side ---- }
 function NullIfEmpty(const pText: string): Variant;
 begin
@@ -441,6 +560,28 @@ begin
   end;
 end;
 
+{ 1.64 FR-TAILS: the repository of the FDGP rows (FdgpRows), for run_v164_FDGPEVENTS.ps1. }
+procedure MakeRepoFdgp(const pPath: string);
+var
+  VConn: TFDConnection;
+begin
+  if TFile.Exists(pPath) then
+    TFile.Delete(pPath);
+  CreateRepository(pPath, REPO_SCHEMA_VERSION);
+  VConn := OpenRepository(pPath, False);
+  try
+    InsertField(VConn, 'ID', ID_BODY, '');
+    InsertField(VConn, 'QTY', FDGP_TEXT_BODY, DRAW_BODY);
+    InsertField(VConn, 'PRICE', PRICE_BODY, '');
+    InsertField(VConn, 'NOTE', '', '');
+    InsertEvent(VConn, 'ORDERS', 'NOTE', 'DBTable', 'OnGetDataText', FDGP_DATA_BODY);
+    InsertEvent(VConn, 'ORDERS', 'NOTE', 'DBTable', 'OnFooBar', FOO_BODY);
+    InsertEvent(VConn, 'ORDERS', 'ID', 'DBTable', 'OnGetDisplayText', ID_LAYOUT_BODY);
+  finally
+    VConn.Free;
+  end;
+end;
+
 function RowsText(const pRows: TArray<TEventGenRow>): string;
 var
   VRow: TEventGenRow;
@@ -471,6 +612,9 @@ begin
       Check('L4 a layout without rows gives none', Length(LoadEventGenRows(VConn, 'OTHER', 'DBLayout')) = 0);
       CheckText('L6 DBLayout: only its DL_LAYOUT_EVENTS rows', RowsText(LoadEventGenRows(VConn, 'ORDERS', 'DBLayout')),
         'NOTE OnGetDataText ' + SRC_LAYOUT + NL + 'QTY OnCustomDrawCell ' + SRC_LAYOUT + NL);
+      CheckText('L7 LoadEventGenFields: the table''s field names in rowid order; another table none',
+        Joined(LoadEventGenFields(VConn, 'orders')) + '|' + Joined(LoadEventGenFields(VConn, 'OTHER')),
+        'ID' + NL + 'QTY' + NL + 'PRICE' + NL + 'NOTE|');
     finally
       VConn.Free;
     end;
@@ -499,6 +643,12 @@ begin
     Writeln('REPO ', ParamStr(ARG_FIRST));
     Exit;
   end;
+  if (ParamCount = ARG_FIRST) and (ParamStr(ARG_SWITCH) = '--make-repo-fdgp') then
+  begin
+    MakeRepoFdgp(ParamStr(ARG_FIRST));
+    Writeln('REPO ', ParamStr(ARG_FIRST));
+    Exit;
+  end;
   GFixtures := if ParamCount >= 1 then ParamStr(1)
     else TPath.GetFullPath(TPath.Combine(ExtractFilePath(ParamStr(0)), '..\fixtures\fieldrepo\eventgen'));
   try
@@ -507,6 +657,7 @@ begin
     TestSelectAndRefusals;
     TestBanded;
     TestLayout;
+    TestProvider;
     TestInherited;
     TestLoader;
   except

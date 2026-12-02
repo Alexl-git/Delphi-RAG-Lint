@@ -82,6 +82,7 @@ const
     '      object tvOrdersTOTAL: TcxGridDBColumn' + NL +
     '        Caption = ''Total''' + NL +
     '        DataBinding.FieldName = ''TOTAL''' + NL +
+    '        Options.Editing = False' + NL +
     '      end' + NL +
     '      object tvOrdersSTATUS_NAME: TcxGridDBColumn' + NL +
     '        Caption = ''Status''' + NL +
@@ -118,6 +119,7 @@ const
     '      end' + NL +
     '      item' + NL +
     '        FieldName = ''TOTAL''' + NL +
+    '        ReadOnly = True' + NL +
     '        Title.Caption = ''Total''' + NL +
     '      end' + NL +
     '      item' + NL +
