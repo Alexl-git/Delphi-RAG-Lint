@@ -3027,4 +3027,4 @@ begin
   Result := pFinding.Check + ': ' + pFinding.Text;
 end;
 
-end.
+end.

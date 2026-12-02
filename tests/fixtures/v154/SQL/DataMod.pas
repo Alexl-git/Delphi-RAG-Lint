@@ -29,4 +29,4 @@ begin
   qNullDecl.ParamByName('B').AsInteger := 1;
   qNullDecl.Open;
 end;
-end.
+end.
