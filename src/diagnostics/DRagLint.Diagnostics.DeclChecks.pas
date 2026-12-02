@@ -95,6 +95,7 @@ type
     Fields  : TDictionary<string, Boolean>;  // dl:ok public-field@f78b -- plain data holder private to this unit
     NoStatic: TDictionary<string, Boolean>;  // dl:ok public-field@886b -- plain data holder private to this unit
     NoConst : TDictionary<string, Boolean>;  // dl:ok public-field@ec89 -- plain data holder private to this unit
+    IsPlainRecord: Boolean;  // dl:ok public-field@c034 -- plain data holder private to this unit; a record declared here with no method / operator / constructor
     constructor Create;
     destructor Destroy; override;
   end;
@@ -116,6 +117,8 @@ type
     class function StripGeneric(const S: string): string; static;
     class function LastSegment(const S: string): string; static;
     class function IsManagedType(const AType: string): Boolean; static;
+    class function PlainRecordText(const ADeclText: string): Boolean; static;
+    function IsPlainRecordType(const ATy: TTSNode): Boolean;
     class function IsInterfaceName(const S: string): Boolean; static;
     class function HasKeyword(const N: TTSNode; const AKinds: array of string): Boolean; static;
     procedure NoteAddr(const N: TTSNode);
@@ -263,6 +266,27 @@ begin
   Result:= MatchStr(LastSegment(T), MANAGED_TYPES) or StartsStr('arrayof', T)
     or StartsStr('tarray<', T) or StartsStr('ansistring(', T)
     or IsInterfaceName(Trim(AType));
+end;
+
+{ ADeclText is the lower-cased, blank-free text of a declType: a plain ecord (not packed-helper, not one with
+  a method / operator / constructor that could modify Self) is passed by value as a copy, so a read-only record
+  param should be const. v163 B5. }
+class function TDeclRun.PlainRecordText(const ADeclText: string): Boolean;
+var
+  Body, Word: string;
+begin
+  Body:= Copy(ADeclText, Pos('=', ADeclText) + 1, MaxInt);
+  if StartsStr('packed', Body) then Delete(Body, 1, Length('packed'));
+  Result:= StartsStr('record', Body) and (not StartsStr('recordhelper', Body));
+  for Word in ['procedure', 'function', 'constructor', 'destructor', 'operator'] do
+    if ContainsStr(Body, Word) then Exit(False);
+end;
+
+function TDeclRun.IsPlainRecordType(const ATy: TTSNode): Boolean;
+var
+  Info: TClassInfo;
+begin
+  Result:= FClasses.TryGetValue(LastSegment(StripGeneric(LowerText(ATy))), Info) and Info.IsPlainRecord;
 end;
 
 class function TDeclRun.HasKeyword(const N: TTSNode; const AKinds: array of string): Boolean;
@@ -485,6 +509,7 @@ begin
     begin
       Info:= TClassInfo.Create;
       ReadClass(Cls, Info);
+      Info.IsPlainRecord:= PlainRecordText(LowerText(N));
       FClasses.AddOrSetValue(LastSegment(StripGeneric(LowerText(N.ChildByField('name')))), Info);
     end;
   end;
@@ -633,7 +658,7 @@ begin
           ByValue:= False;
       if not ByValue then Continue;
       Ty:= Arg.ChildByField('type');
-      if Ty.IsNull or (not IsManagedType(NodeStr(Ty))) then Continue;
+      if Ty.IsNull or not (IsManagedType(NodeStr(Ty)) or IsPlainRecordType(Ty)) then Continue;
       TyStart:= Integer(Ty.StartByte);
       for J:= 0 to Arg.NamedChildCount - 1 do
       begin

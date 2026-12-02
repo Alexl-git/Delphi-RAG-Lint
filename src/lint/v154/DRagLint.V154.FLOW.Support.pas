@@ -111,8 +111,9 @@ type
     function MemberOnlyRead(const AName, AType: string): Boolean;
     function UseOnlyReads(const AUse: TTSNode; const AType: string): Boolean;
     procedure CheckVarParam(const ARoutine, AName: TTSNode; const AType: string);
-    function SetsParam(const AUse: TTSNode): Boolean;
-    procedure CheckValueParam(const ARoutine, AName: TTSNode);
+    function RecordType(const AType: string): Boolean;
+    function SetsParam(const AUse: TTSNode; ARecord: Boolean): Boolean;
+    procedure CheckValueParam(const ARoutine, AName: TTSNode; ARecord: Boolean);
     function ReturnedValue(const ANode: TTSNode; const AOwnName: string): TTSNode;
     procedure AddConstants(const ANode: TTSNode; const AOwnName: string; AValues: TList<string>; var ABad: Boolean);
     procedure CheckConstant(const ARoutine: TTSNode);
@@ -1364,16 +1365,54 @@ end;
 
 { ---- value-param-assigned ---- }
 
-function TFlowRun.SetsParam(const AUse: TTSNode): Boolean;
+{ A record type: declared in this unit, else every row of the name in the index / library is a record. A record
+  param is a COPY, so a write to one of its fields is as lost to the caller as an assignment to the whole. }
+function TFlowRun.RecordType(const AType: string): Boolean;
 var
-  Call: TTSNode;
+  Decl  : TTSNode;
+  Symbol: TSymbol;
+  Store : ISymbolStore;
+  Name  : string;
+begin
+  Result:= False;
+  Name  := LastName(AType);
+  if Name = '' then Exit;
+  if FTypes.TryGetValue(Name, Decl) then Exit(HasNode(Decl, ['kRecord']) and (not HasNode(Decl, ['kHelper'])));
+  for Store in [FCtx.Store, FCtx.LibStore] do
+  begin
+    if Store = nil then Continue;
+    for Symbol in Store.FindSymbolsByExactName(Name) do
+    begin
+      if Symbol.Kind not in [skInterface, skTypeAlias, skClass, skRecord, skEnum, skClassRef] then Continue;
+      Result:= Symbol.Kind = skRecord;
+      if not Result then Exit;
+    end;
+    if Result then Exit;
+  end;
+end;
+
+{ AUse sets the parameter: assigned, Inc / Dec'd, or -- for a record -- a field of it Inc / Dec'd or handed to a
+  var / out parameter. A plain field assignment (R.X := 1) stays silent on purpose: FlowParams.pas ValueField pins it. }
+function TFlowRun.SetsParam(const AUse: TTSNode; ARecord: Boolean): Boolean;
+var
+  Call, Path: TTSNode;
+  Args      : TArray<TTSNode>;
+  I         : Integer;
 begin
   if IsAssignTarget(AUse) then Exit(True);
   Call  := CallOfArgument(AUse);
   Result:= (not Call.IsNull) and MatchStr(Lower(Call.ChildByField('entity')), INC_CALLS) and (CallArguments(Call)[0] = AUse);
+  if Result or not ARecord then Exit;
+  Path:= PathOf(AUse);
+  Call:= CallOfArgument(Path);
+  if Call.IsNull then Exit;
+  Args:= CallArguments(Call);
+  if MatchStr(Lower(Call.ChildByField('entity')), INC_CALLS) then Exit((Length(Args) > 0) and (Args[0] = Path));
+  for I:= 0 to High(Args) do
+    if Args[I] = Path then Exit(CalleeParams(Call).ModeAt(I) in [pmVar, pmOut]);
 end;
 
-procedure TFlowRun.CheckValueParam(const ARoutine, AName: TTSNode);
+procedure TFlowRun.CheckValueParam(const ARoutine, AName: TTSNode; ARecord: Boolean);
 var
   List: TList<TTSNode>;
   Use : TTSNode;
@@ -1383,7 +1422,7 @@ begin
     AddUses(ARoutine, Text(AName), FSrc, List);
     for Use in List do
     begin
-      if not SetsParam(Use) then Continue;
+      if not SetsParam(Use, ARecord) then Continue;
       Emit(RULE_VALUE_SET, SEVERITY_HINT, Format('The by-value parameter "%s" is used as a local variable: the caller does not see the new value',
         [Text(AName)]), Use);
       Exit;
@@ -1392,7 +1431,6 @@ begin
     List.Free;
   end;
 end;
-
 procedure TFlowRun.CheckValueParams;
 var
   Routine, Arg, Name: TTSNode;
@@ -1400,7 +1438,7 @@ begin
   for Routine in FRoutines do
     for Arg in Arguments(Routine) do
       if not HasChild(Arg, ['kVar', 'kOut', 'kConst', 'kConstref']) then
-        for Name in DeclaredNames(Arg) do CheckValueParam(Routine, Name);
+        for Name in DeclaredNames(Arg) do CheckValueParam(Routine, Name, RecordType(LowerCase(Flat(Arg.ChildByField('type')))));
 end;
 
 { ---- constant-return ---- }
