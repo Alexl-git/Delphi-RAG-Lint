@@ -268,7 +268,7 @@ begin
     or IsInterfaceName(Trim(AType));
 end;
 
-{ ADeclText is the lower-cased, blank-free text of a declType: a plain ecord (not packed-helper, not one with
+{ ADeclText is the lower-cased, blank-free text of a declType: a plain record (not packed-helper, not one with
   a method / operator / constructor that could modify Self) is passed by value as a copy, so a read-only record
   param should be const. v163 B5. }
 class function TDeclRun.PlainRecordText(const ADeclText: string): Boolean;

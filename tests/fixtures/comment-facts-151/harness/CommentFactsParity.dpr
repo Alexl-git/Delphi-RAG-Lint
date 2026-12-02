@@ -240,8 +240,11 @@ begin
       if (I <= High(Bearing)) and Bearing[I] then
         for M in TReviewMarkers.Parse(Lines[I]) do
           Today.Add(Format('L%d %s@%s %s', [I + 1, M.RuleId, M.Hash, M.Reason]));
+    { v163 INT.4: since LINT-BUGS B4 (23653ea30) a `///` line carries a real trailing marker
+      (`/// ... // dl:ok rule@hash -- why`); the table keeps that line as ONE '///' row, so its
+      text is read by the same rule (MarkerBearingLines on the row alone). }
     for Row in Kept do
-      if Row.Kind = '//' then
+      if (Row.Kind = '//') or ((Row.Kind = '///') and TReviewMarkers.MarkerBearingLines([Row.Text])[0]) then
         for M in TReviewMarkers.Parse(Row.Text) do
           Table.Add(Format('L%d %s@%s %s', [Row.Line, M.RuleId, M.Hash, M.Reason]));
     Inc(Totals[2], Today.Count);
