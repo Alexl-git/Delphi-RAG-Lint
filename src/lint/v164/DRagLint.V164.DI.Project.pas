@@ -79,6 +79,7 @@ implementation
 uses
   System.IOUtils
   , System.StrUtils
+  , System.Math
   , System.RegularExpressions
   , Data.DB
   , FireDAC.Comp.Client
@@ -101,6 +102,9 @@ const
   RX_REG_NAME   = '(?i)\b(?:Implements|As)\s*<[^;()]*>\s*\(\s*''([^'']*)''';
   RX_AS_DEFAULT = '(?i)\.\s*AsDefault\b';
   TRY_RESOLVE   = 'tryresolve<';
+  RX_IDENT      = '[a-z0-9_]+';
+  { Generic parameters are collected from the resolving routine and at most this many enclosing types. }
+  PARENT_CHAIN_LIMIT = 8;
 
 type
   TDiBind = record
@@ -139,7 +143,7 @@ type
   end;
 
   { Facts of one project index for one CheckProject call. }
-  TDiProject = class
+  TDiProject = class  // dl:ok high-response@6d41 -- REVIEWED 2026-12-02 v164 D1: one fact holder per lint-all call (loaders, reachability walk, four checks share its caches); splitting it would pass the same caches around
   private
     FConn      : TFDConnection;
     FHasProgram: Boolean;
@@ -226,18 +230,11 @@ end;
 { Identifier tokens of a normalised type text. }
 function DiTokens(const ANorm: string): TArray<string>;
 var
-  Tok: string;
-  C  : Char;
+  M: TMatch;
 begin
   Result := nil;
-  Tok := '';
-  for C in ANorm + ' ' do
-    if IsIdentChar(C) then Tok := Tok + C
-    else if Tok <> '' then
-    begin
-      Result := Result + [Tok];
-      Tok := '';
-    end;
+  for M in TRegEx.Matches(ANorm, RX_IDENT) do
+    Result := Result + [M.Value];
 end;
 
 { The names a generic_params column declares: `I: IMicObject` -> [i]; `K, V; T: class` -> [k, v, t]. }
@@ -321,7 +318,7 @@ begin
   try
     Result.Connection := FConn;
     Result.SQL.Text := ASql;
-    Result.Open;
+    Result.Open;  // dl:ok dataset-open-without-close@f8d5 -- REVIEWED 2026-12-02 v164 D1: Query is the open-and-return helper; every caller frees the query in its own finally, and Free closes it
   except
     Result.Free;
     raise;
@@ -330,23 +327,23 @@ end;
 
 function TDiProject.SourceSpan(const APath: string; AFrom, ATo: Integer): string;
 var
-  Lines: TArray<string>;
-  I    : Integer;
+  Lines : TArray<string>;
+  Lo, Hi: Integer;
 begin
   if not FLines.TryGetValue(APath, Lines) then
   begin
     try
       Lines := TFile.ReadAllLines(APath);
-    except  // dl:ok try-except-swallowed -- an indexed file gone from disk or locked reads as empty: the span then names no registration name, the rules fall back to the index facts
+    except  // an indexed file gone from disk or locked reads as empty: the rules fall back to the index facts
       on EInOutError do Lines := nil;
       on EFileNotFoundException do Lines := nil;
       on EDirectoryNotFoundException do Lines := nil;
     end;
     FLines.Add(APath, Lines);
   end;
-  Result := '';
-  for I := AFrom to ATo do
-    if (I >= 1) and (I <= Length(Lines)) then Result := Result + Lines[I - 1] + ' ';
+  Lo := Max(AFrom, 1);
+  Hi := Min(ATo, Length(Lines));
+  Result := if Hi >= Lo then string.Join(' ', Copy(Lines, Lo - 1, Hi - Lo + 1)) else '';
 end;
 
 procedure TDiProject.LoadRoutines;
@@ -408,14 +405,15 @@ var
   Ids : TList<Int64>;
   Id  : Int64;
   Best: Integer;
+  R   : TDiRoutine;
 begin
   Result := 0;
   Best := -1;
   if not FByFile.TryGetValue(AFileId, Ids) then Exit;
   for Id in Ids do
   begin
-    var R := FRoutines[Id];
-    if (R.ImplStart <= ALine) and (ALine <= R.ImplEnd) and (R.ImplStart > Best) then
+    if not FRoutines.TryGetValue(Id, R) then Continue;
+    if InRange(ALine, R.ImplStart, R.ImplEnd) and (R.ImplStart > Best) then
     begin
       Best := R.ImplStart;
       Result := Id;
@@ -488,6 +486,8 @@ var
   Names, Ids: string;
   Q       : TFDQuery;
   Hits    : TList<Int64>;
+  Same    : TList<Int64>;
+  R       : TDiRoutine;
 begin
   if (ARoutine = 0) or not FHasProgram then Exit(True);
   if FLive.TryGetValue(ARoutine, Result) then Exit;
@@ -507,14 +507,15 @@ begin
       Ids := '';
       for Id in Frontier do
       begin
-        if FRoutines[Id].Root then Exit(True);
-        var N := LowerCase(FRoutines[Id].Name);
-        if not ByName.ContainsKey(N) then
+        if not FRoutines.TryGetValue(Id, R) or R.Root then Exit(True);
+        var N := LowerCase(R.Name);
+        if not ByName.TryGetValue(N, Same) then
         begin
-          ByName.Add(N, TList<Int64>.Create);
+          Same := TList<Int64>.Create;
+          ByName.Add(N, Same);
           Names := Names + (if Names = '' then '' else ', ') + QuotedStr(N);
         end;
-        ByName[N].Add(Id);
+        Same.Add(Id);
         Ids := Ids + (if Ids = '' then '' else ', ') + Id.ToString;
       end;
       Next.Clear;
@@ -531,8 +532,8 @@ begin
           begin
             if Frontier.Contains(Target) then Hits.Add(Target);
           end
-          else if ByName.ContainsKey(Q.Fields[0].AsString) then
-            Hits.AddRange(ByName[Q.Fields[0].AsString]);
+          else if ByName.TryGetValue(Q.Fields[0].AsString, Same) then
+            Hits.AddRange(Same);
           for Id in Hits do
           begin
             if Encl = Id then Continue;  // recursion is no caller
@@ -570,8 +571,10 @@ begin
 end;
 
 function TDiProject.OwnerLabel(AOwner: Int64; const APath: string): string;
+var
+  R: TDiRoutine;
 begin
-  Result := if AOwner <> 0 then FRoutines[AOwner].QName else 'the unit body of ' + ExtractFileName(APath);
+  Result := if FRoutines.TryGetValue(AOwner, R) then R.QName else 'the unit body of ' + ExtractFileName(APath);
 end;
 
 function TDiProject.GenericParamsAround(ASymbolId: Int64): TArray<string>;
@@ -583,7 +586,7 @@ begin
   Result := nil;
   Id := ASymbolId;
   Guard := 0;
-  while (Id <> 0) and (Guard < 8) do
+  while (Id <> 0) and (Guard < PARENT_CHAIN_LIMIT) do
   begin
     Inc(Guard);
     Q := Query('SELECT COALESCE(parent_id, 0), COALESCE(generic_params, '''') FROM symbols WHERE id = ' + Id.ToString);
@@ -644,8 +647,8 @@ begin
           Args := DiNorm(Q.Fields[2].AsString);
           ANames.AddOrSetValue(BaseOf(Norm), True);
           if Args <> '' then ANames.AddOrSetValue(BaseOf(Norm) + '<' + Args + '>', True);
-          if Q.Fields[1].AsLargeInt <> 0 then Found := [Q.Fields[1].AsLargeInt]
-          else Found := SymbolIdsNamed(BaseOf(Norm), '(''class'', ''interface'')');
+          Found := [Q.Fields[1].AsLargeInt];
+          if Found[0] = 0 then Found := SymbolIdsNamed(BaseOf(Norm), '(''class'', ''interface'')');
           if (Length(Found) = 0) and not MatchText(BaseOf(Norm), RTL_ROOTS)
             and not ((Length(Raw) > 1) and (Raw[1] = 'I') and CharInSet(Raw[2], ['A'..'Z'])) then
             AUnknownLeaf := True;  // an unindexed class: it may implement anything
@@ -813,6 +816,7 @@ var
   B     : TDiBind;
   U     : TDiUnres;
   Id    : Int64;
+  R     : TDiRoutine;
 
   procedure Count(AOwner: Int64);
   begin
@@ -834,9 +838,8 @@ begin
     for B in FBinds do Count(B.Owner);
     for U in FUnres do Count(U.Owner);
     for Id in Order do
-      if not IsLive(Id) then
+      if not IsLive(Id) and FRoutines.TryGetValue(Id, R) then
       begin
-        var R := FRoutines[Id];
         Result := Result + [MakeFinding(RULE_DI_REGISTRATION_UNREACHABLE, SEV_WARNING, R.Path, R.ImplStart, 1,
           Format('%s holds %d container registration(s) but nothing reaches it: no resolved or by-name caller chain ' +
             'leads to the program body, an initialization section, an event binding or a virtual, published or ' +
@@ -904,17 +907,17 @@ begin
     'heritage passes through a class the index does not hold. Project-wide'));
 end;
 
-class function TV164DIProjectRules.CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>;  // dl:ok unused-parameter -- fixed TV151 frame hook signature; the lane's rules are project-wide
+class function TV164DIProjectRules.CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>;  // dl:ok unused-parameter@366a -- REVIEWED 2026-12-02 v164 D1: fixed TV151 frame hook signature; the lane's rules are project-wide, so this hook has nothing to check
 begin
   Result := nil;
 end;
 
-class function TV164DIProjectRules.CheckDfm(const ACtx: TV151FileCtx): TArray<TLintFinding>;  // dl:ok unused-parameter -- fixed TV151 frame hook signature; the lane has no form check
+class function TV164DIProjectRules.CheckDfm(const ACtx: TV151FileCtx): TArray<TLintFinding>;  // dl:ok unused-parameter@ef0c -- REVIEWED 2026-12-02 v164 D1: fixed TV151 frame hook signature; the lane's rules are project-wide, so this hook has nothing to check
 begin
   Result := nil;
 end;
 
-class function TV164DIProjectRules.CheckRawBytes(const ACtx: TV151FileCtx; const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>;  // dl:ok unused-parameter -- fixed TV151 frame hook signature; the lane has no raw-bytes check
+class function TV164DIProjectRules.CheckRawBytes(const ACtx: TV151FileCtx; const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>;  // dl:ok unused-parameter@972c -- REVIEWED 2026-12-02 v164 D1: fixed TV151 frame hook signature; the lane's rules are project-wide, so this hook has nothing to check
 begin
   Result := nil;
 end;
