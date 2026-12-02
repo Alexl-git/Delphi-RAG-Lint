@@ -1,0 +1,14 @@
+{"format":"enum-candidates/1","units":2,"missingUnits":0,"subjects":8,"candidates":[
+ {"identity":"FIELD:STATUS","field":"STATUS","shown":"Q.FieldByName('STATUS')","literalKind":"text","values":["A","R","X"],"codeValues":["A","R","X"],"confidence":"high","score":10,"reasons":[],
+  "dfm":[{"file":"EnumPos.dfm","line":12,"component":"rgStatus","class":"TDBRadioGroup","values":["A","R","X"],"captions":["Active","Retired","Expired"]}],
+  "columns":[{"table":"ORDERS","sqlType":"CHAR(1)","charLength":1,"isEnum":false,"enumType":"","source":"database","dbChecked":true,"dbValues":[{"value":"A","count":3},{"value":"Z","count":1}],"dbNulls":1,"outOfSet":[{"value":"Z","count":1}]}]},
+ {"identity":"FIELD:KIND","field":"KIND","literalKind":"integer","values":["1","2","3","4"],"codeValues":["1","2","3","4"],"confidence":"medium","score":5,"reasons":[],"dfm":[],"columns":[]},
+ {"identity":"FIELD:LEVEL","field":"LEVEL","literalKind":"integer","values":["-3","-2","-1","0","1"],"codeValues":["-3","-2","-1","0","1"],"confidence":"high","score":7,"reasons":[],"dfm":[],"columns":[]},
+ {"identity":"FIELD:SIGN","field":"SIGN","literalKind":"text","values":["+","-","a","A"],"codeValues":["+","-","a","A"],"confidence":"high","score":7,"reasons":[],"dfm":[],"columns":[]},
+ {"identity":"SYM:Orders.TOrder.FMode","literalKind":"text","values":["OP","CL"],"codeValues":["OP","CL"],"confidence":"high","score":7,"reasons":[],"dfm":[],"columns":[]},
+ {"identity":"FIELD:VERDICT","field":"VERDICT","literalKind":"integer","values":["0","1","2"],"codeValues":["0","1","2"],"confidence":"high","score":7,"reasons":[],"dfm":[],
+  "columns":[{"table":"TICKETS","sqlType":"SMALLINT","isEnum":true,"enumType":"TTktVerd","source":"repo"}]},
+ {"identity":"FIELD:NOTE","field":"NOTE","literalKind":"text","values":["A","B"],"codeValues":["A","B"],"confidence":"low","score":2,"reasons":[],"dfm":[],"columns":[]},
+ {"identity":"FIELD:BIGCODE","field":"BIGCODE","literalKind":"integer","values":["1","300"],"codeValues":["1","300"],"confidence":"high","score":7,"reasons":[],"dfm":[],"columns":[]},
+ {"identity":"FIELD:CLASH","field":"CLASH","literalKind":"integer","values":["-1","255"],"codeValues":["-1","255"],"confidence":"high","score":7,"reasons":[],"dfm":[],"columns":[]}
+]}
