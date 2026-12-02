@@ -509,6 +509,7 @@
         <DCCReference Include="..\sql\DRagLint.FieldRepo.TextBackup.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.ConstMark.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.ConstGen.pas"/>
+        <DCCReference Include="..\sql\DRagLint.FieldRepo.FibConsumer.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.ConstDataModule.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.SchemaSeed.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.DfmRead.pas"/>
@@ -562,6 +563,7 @@
         <DCCReference Include="DRagLint.CLI.RepoModel.pas"/>
         <DCCReference Include="DRagLint.CLI.RepoPaths.pas"/>
         <DCCReference Include="DRagLint.CLI.RepoConstGen.pas"/>
+        <DCCReference Include="DRagLint.CLI.RepoFibConsumer.pas"/>
         <DCCReference Include="DRagLint.CLI.RepoSchema.pas"/>
         <DCCReference Include="DRagLint.CLI.RepoDfm.pas"/>
         <DCCReference Include="DRagLint.CLI.RepoDfmWrite.pas"/>

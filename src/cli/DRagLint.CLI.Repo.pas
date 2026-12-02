@@ -73,6 +73,7 @@ uses
   DRagLint.CLI.RepoModel,
   DRagLint.CLI.RepoPaths,
   DRagLint.CLI.RepoConstGen,
+  DRagLint.CLI.RepoFibConsumer, // v163 RG-FIB: gen-fib-consumer
   DRagLint.CLI.RepoSchema,
   DRagLint.CLI.RepoDfm,
   DRagLint.CLI.RepoDfmWrite,  // dl:ok uses-global-census@1292 -- REVIEWED 2026-11-24 INT-W2: the sub-verb list of the unit that runs them
@@ -110,6 +111,7 @@ const
     + REPO_DFMWRITE_SUBS + REPO_HANDLERS_SUBS + REPO_FIB_SUBS // 1.54 scaffolds: '' until their lane names a sub-verb
     + REPO_WIKI_SUBS + REPO_GRIDCOPY_SUBS + REPO_GRIDREAD_SUBS + REPO_GRIDWRITE_SUBS
     + REPO_CALCGEN_SUBS + REPO_EVENTGEN_SUBS { v161 FRAME2 scaffolds }
+    + REPO_FIBCONSUMER_SUBS { v163 RG-FIB }
     + REPO_LOOKUP_SUBS + REPO_LOOKUPLAYER_SUBS + REPO_DESCRIBE_SUBS { v162 scaffolds }
     + REPO_FIELDUSAGE_SUBS; { v156 FUSAGE: field-usage } // 1.56 scaffolds (WIKIGEN gen-wiki, GCP-C grid copy): '' until their lane names a sub-verb
 
@@ -505,6 +507,7 @@ begin
   if IsRepoPathsSub(pSub) then Exit(RunRepoPathsVerb(Path, pJson)); // 1.55 XTABLE X2: paths
   if MatchText(pSub, ['gen-const', 'check-const']) then // 1.53 FR-CONSTGEN / FR-PRELOAD
     Exit(if SameText(pSub, 'gen-const') then RunRepoGenConst(Path, pOutFile) else RunRepoCheckConst(Path));
+  if IsRepoFibConsumerSub(pSub) then Exit(RunRepoFibConsumerVerb(Path, pOutFile)); // v163 RG-FIB: gen-fib-consumer
   if IsRepoSchemaSub(pSub) then Exit(RunRepoSchemaVerb(pSub, Path, pConnection, pJson)); // 1.53 FR-SCHEMA: seed-fb, refresh-schema
   if IsRepoDfmSub(pSub) then Exit(RunRepoDfmVerb(Path, pJson)); // 1.54 TT-DFMREAD: read-dfm
   if IsRepoDfmWriteSub(pSub) then Exit(RunRepoDfmWriteVerb(pSub, Path, pJson)); // 1.54 TT-DFMWRITE
@@ -550,7 +553,7 @@ function IsLaneSub(const pSub: string): Boolean;
 begin
   Result:= IsRepoDfmSub(pSub) or IsRepoDfmWriteSub(pSub) or IsRepoHandlersSub(pSub)
     or IsRepoWikiSub(pSub);
-  Result:= Result or IsGridLaneSub(pSub) or IsV162LaneSub(pSub);
+  Result:= Result or IsGridLaneSub(pSub) or IsV162LaneSub(pSub) or IsRepoFibConsumerSub(pSub); { v163 RG-FIB }
 end;
 
 function IsImplementedSub(const pSub: string): Boolean;
