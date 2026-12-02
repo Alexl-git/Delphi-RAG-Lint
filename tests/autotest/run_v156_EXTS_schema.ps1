@@ -117,7 +117,7 @@ Check 'T1 concept_texts_fts exists (FTS5)' ($fts.Count -eq 1)
 
 # ---- T2 -------------------------------------------------------------------------
 $want = [ordered]@{
-  'symbol_extras'     = 'symbol_id,file_id,noreturn,variant_part,variant_tag,param_mode,param_index'
+  'symbol_extras'     = 'symbol_id,file_id,noreturn,variant_part,variant_tag,param_mode,param_index,variant_path'  # variant_path: 1.63 F8 (ALTER)
   'ds_field_accesses' = 'file_id,symbol_id,ordinal,mode,line,col,shape,dataset_text,field_text,field_name,name_kind,name_text,accessor,root_kind,root_name,root_index,with_ctx,rhs_start_line,rhs_start_col,rhs_end_line,rhs_end_col,stmt_line,stmt_col'
   'loop_facts'        = 'file_id,symbol_id,ordinal,parent,kind,start_line,start_col,end_line,end_col,cond_start_line,cond_start_col,cond_end_line,cond_end_col'
   'call_literal_args' = 'file_id,ordinal,symbol_id,call_line,call_col,callee_name,receiver_text,arg_index,arg_count,lit_line,lit_col,lit_kind,value'
