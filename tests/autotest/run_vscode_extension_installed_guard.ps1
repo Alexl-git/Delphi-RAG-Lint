@@ -10,7 +10,9 @@
     proves the result.
 
   CHECKS (per run):
-    1. dist\drag-lint-<package.json version>.vsix exists (missing -> FAIL).
+    1. dist\drag-lint-<package.json version>.vsix exists (missing -> FAIL), unless dist\ holds
+       no drag-lint-*.vsix at all: then checks 1 and 2 SKIP (nothing was built, so nothing can
+       be installed; a vsix that exists but is not installed still FAILs).
     2. every profile (default + each userDataProfiles entry of storage.json) whose
        extensions.json lists drag-lint.drag-lint points at an EXISTING folder whose
        version is package.json's. A profile with NO entry is a NOTE (the owner may
@@ -55,6 +57,10 @@ function Check($n, $ok, $d = '') {
 # Returns @{ Fails = <string[]>; Notes = <string[]> } for one tree.
 function Test-InstalledTree([string]$pUserDir, [string]$pExtRoot, [string]$pDistDir, [string]$pVersion) {
   $fails = @(); $notes = @()
+  # 1.64 TESTINFRA5b: nothing built (dist\ holds no drag-lint-*.vsix at all) means nothing was released to install: SKIP.
+  # A vsix that exists but is not the current version, or is not installed, still FAILs below.
+  $built = @(Get-ChildItem -LiteralPath $pDistDir -Filter 'drag-lint-*.vsix' -File -ErrorAction SilentlyContinue)
+  if ($built.Count -eq 0) { return @{ Fails = @(); Notes = @("SKIP: no built vsix in $pDistDir"); Skipped = $true } }
   $vsix = Join-Path $pDistDir "drag-lint-$pVersion.vsix"
   if (-not (Test-Path -LiteralPath $vsix)) { $fails += "vsix missing: $vsix" }
   $targets = @(@{ Name = '(default)'; Json = (Join-Path $pExtRoot 'extensions.json') })
@@ -75,7 +81,7 @@ function Test-InstalledTree([string]$pUserDir, [string]$pExtRoot, [string]$pDist
     if (-not (Test-Path -LiteralPath $path)) { $fails += "$($t.Name): points at a missing folder $path (version $($e[0].version))" }
     elseif ([string]$e[0].version -ne $pVersion) { $fails += "$($t.Name): installed $($e[0].version), need $pVersion" }
   }
-  return @{ Fails = $fails; Notes = $notes }
+  return @{ Fails = $fails; Notes = $notes; Skipped = $false }
 }
 
 # O15: the "drag-lint <version>" line of an engine exe, or '' when it cannot be run.
@@ -134,9 +140,21 @@ try {
   $r = Test-InstalledTree $u $x $d $ver
   Check 'existing folder of an OLD version still FAILs' (($r.Fails -join ';') -match 'installed 1.6.0, need') ($r.Fails -join ';')
   Write-Entry "$u\profiles\abc123\extensions.json" $ver
+  # a vsix of ANOTHER version is still a built vsix: the current one missing is a FAIL
+  [IO.File]::WriteAllText("$d\drag-lint-1.6.0.vsix", 'x')
   [IO.File]::Delete("$d\drag-lint-$ver.vsix")
   $r = Test-InstalledTree $u $x $d $ver
-  Check 'positive control: missing vsix FAILs' (($r.Fails -join ';') -match 'vsix missing') ($r.Fails -join ';')
+  Check 'positive control: current-version vsix missing (an old one present) FAILs' (($r.Fails -join ';') -match 'vsix missing') ($r.Fails -join ';')
+  # 1.64: dist\ with no vsix at all SKIPs, even though the DL profile still holds the stale 1.6.0 entry
+  [IO.File]::Delete("$d\drag-lint-1.6.0.vsix")
+  Write-Entry "$u\profiles\abc123\extensions.json" '1.6.0'
+  $r = Test-InstalledTree $u $x $d $ver
+  Check 'SKIP: dist\ holding no vsix at all is not a failure' ($r.Skipped -and $r.Fails.Count -eq 0) ($r.Fails -join ';')
+  # ... and the same stale profile with a built vsix present still FAILs (the skip is not vacuous)
+  [IO.File]::WriteAllText("$d\drag-lint-$ver.vsix", 'x')
+  [IO.Directory]::Delete("$x\drag-lint.drag-lint-1.6.0", $true)
+  $r = Test-InstalledTree $u $x $d $ver
+  Check 'positive control: a vsix exists but the profile is not on it still FAILs' ((-not $r.Skipped) -and (($r.Fails -join ';') -match 'DL: points at a missing folder')) ($r.Fails -join ';')
 
   # O15 controls: fake engines are .cmd files that print a version line.
   function New-FakeEngine([string]$pDir, [string]$pVer) {
@@ -166,7 +184,8 @@ if (-not (Test-Path -LiteralPath $UserDir)) {
   Write-Host "  [SKIP] VS Code user dir not found ($UserDir) -- VS Code is not installed here" -ForegroundColor DarkGray
 } else {
   $r = Test-InstalledTree $UserDir $ExtRoot $DistDir $ver
-  Check "dist vsix for $ver exists and every profile holds drag-lint $ver in an existing folder" ($r.Fails.Count -eq 0) ($r.Fails -join '; ')
+  if ($r.Skipped) { Write-Host "  [SKIP] no built vsix in $DistDir -- nothing to be installed" -ForegroundColor DarkGray }
+  else { Check "dist vsix for $ver exists and every profile holds drag-lint $ver in an existing folder" ($r.Fails.Count -eq 0) ($r.Fails -join '; ') }
   foreach ($n in $r.Notes) { Write-Host "  [NOTE] $n" -ForegroundColor DarkGray }
   $e = Test-EngineCopies $UserDir $EngineExe
   Check "every private engine copy runs the deployed engine's version" ($e.Fails.Count -eq 0) ($e.Fails -join '; ')

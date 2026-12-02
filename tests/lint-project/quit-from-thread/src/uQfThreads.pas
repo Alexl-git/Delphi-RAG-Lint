@@ -102,4 +102,4 @@ begin
   PostQuitMessage(0); // CONTROL-QF-NOT-A-THREAD
 end;
 
-end.
+end.
