@@ -149,7 +149,8 @@ uses
   DragLint.Plugin.ExeResolver,
   DragLint.Plugin.Settings,
   DragLint.Plugin.StatusBar,
-  DragLint.Plugin.Telemetry;
+  DragLint.Plugin.Telemetry,
+  DRagLint.Core.ThreadJoin; { v1.63 SHUT2: QueueOwned (withdrawn at unload) }
 
 const
   { A fan-out is bounded by the worst unit B0(b) measured (VARINSP.PAS, 914 KB,
@@ -445,7 +446,7 @@ begin
     on E: Exception do Log('worker EXC ' + E.ClassName + ': ' + E.Message);
   end;
 
-  TThread.Queue(nil,
+  QueueOwned(
     procedure
     var
       D: TFanOutDisposition;
@@ -692,10 +693,13 @@ end;
 initialization
 
 finalization
+  { v1.63 SHUT2: bracketed in the telemetry log -- a BEGIN with no END names where a shutdown died }
+  DLT('teardown', 'FanOut: finalization BEGIN');
   { v1.62 SHUTDOWN-AV: Wizard.Destroyed calls ShutdownFanOut first. A package
     unloaded without it (uninstall, a failed load) left the tier-3 timer, the
     ticker and the engine child alive with their code about to be unmapped.
     Idempotent: a second call returns at once. }
   try ShutdownFanOut; except on E: Exception do Log('finalization: ' + E.Message); end;
 
+  DLT('teardown', 'FanOut: finalization END');
 end.

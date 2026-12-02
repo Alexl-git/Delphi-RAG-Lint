@@ -390,6 +390,7 @@ uses
   , System.IOUtils
   , DragLint.Plugin.ProcRun   { RunCaptureStdout -- stall-bounded spawn }
   , DragLint.Plugin.Telemetry { DLT }
+  , DRagLint.Core.ThreadJoin { v1.63 SHUT2: QueueOwned / ForceQueueOwned (withdrawn at unload) }
   ;
 
 const
@@ -878,7 +879,7 @@ begin
           completion below must still run, or the in-flight mark stays set. }
         on E: Exception do DLT('codelens', 'fallback pass raised: ' + E.Message);
       end;
-      TThread.Queue(nil,
+      QueueOwned(
         procedure
         begin
           if (GLiveLensCaches = nil) or not GLiveLensCaches.Contains(Inst) then

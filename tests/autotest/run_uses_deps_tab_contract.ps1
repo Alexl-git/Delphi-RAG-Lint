@@ -183,7 +183,7 @@ Check '5a a successful apply reloads the affected modules' `
   'a stale IDE buffer silently overwrites the fix on the next save -- the fix appears to work, then vanishes'
 
 Check '5b the reload is deferred with ForceQueue, not called inline' `
-  ($src -match 'TThread\.ForceQueue') `
+  ($src -match '\b(TThread\.ForceQueue|ForceQueueOwned)\(') `
   'refreshing a module from inside a control''s own dispatch left a dangling TEditSource and closed the tab (Keyboard.pas)'
 
 Check '5c the project section reloads exactly the files the engine says it edited' `

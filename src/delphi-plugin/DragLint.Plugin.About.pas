@@ -66,6 +66,7 @@ uses
   , DragLint.Plugin.Editor
   , DragLint.Plugin.ExeResolver
   , DragLint.Plugin.LspClient
+  , DRagLint.Core.ThreadJoin { v1.63 SHUT2: QueueOwned / ForceQueueOwned (withdrawn at unload) }
   ;
 
 var
@@ -286,7 +287,7 @@ begin
       { Capture Block (an immutable local string) into the queued anonymous
         method's closure; no OTA/interface state crosses the thread boundary
         except through this string. }
-      TThread.Queue(nil,
+      QueueOwned(
         procedure
         begin
           try

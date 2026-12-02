@@ -733,6 +733,7 @@ uses
   , DRagLint.Hover.Contrast // EnsureReadable (T1)
   , DragLint.Plugin.Fonts   // GetIdeEditorFont (T5)
   , DragLint.Plugin.Theme   // session 27: shared IDE theming (was duplicated here)
+  , DRagLint.Core.ThreadJoin { v1.63 SHUT2: QueueOwned / ForceQueueOwned (withdrawn at unload) }
   ;
 
 var
@@ -1307,7 +1308,7 @@ begin
         memory (access violation in System.GetDynaMethod). Queue the close+navigate
         to run AFTER this mouse message has fully unwound. NavQName/NavLine are
         captured by value so the deferred block does not touch the form's fields. }
-      TThread.ForceQueue(nil,
+      ForceQueueOwned(
         procedure
         begin
           Close;
@@ -1333,7 +1334,7 @@ begin
         { AV fix (see the structured branch): defer close+action out of the mouse
           handler so the popup is not freed mid message-dispatch. }
         var LUnit: string:= AddUnit;
-        TThread.ForceQueue(nil,
+        ForceQueueOwned(
           procedure begin Close; if Assigned(GOnAddUnit) then GOnAddUnit(LUnit); end);
         Exit;
       end;
@@ -1364,7 +1365,7 @@ begin
   var LQname   : string := Qname;
   var LUnitName: string := UnitName;
   var LLineN   : Integer:= LineN;
-  TThread.ForceQueue(nil,
+  ForceQueueOwned(
     procedure
     begin
       Close;
@@ -1461,7 +1462,7 @@ begin
   if (FModelQName = '') or not Assigned(GOnNavigateToQname) then Exit;
   var NavQName: string := FModelQName ;
   var NavLine : Integer:= FModelDefLine;
-  TThread.ForceQueue(nil,
+  ForceQueueOwned(
     procedure
     begin
       Close;

@@ -108,6 +108,7 @@ uses
   , DragLint.Plugin.Editor
   , DragLint.Plugin.ExeResolver
   , DragLint.Plugin.IndexJob
+  , DRagLint.Core.ThreadJoin { v1.63 SHUT2: QueueOwned / ForceQueueOwned (withdrawn at unload) }
   ;
 
 { ---- IOTANotifier stubs ---- }
@@ -300,8 +301,7 @@ begin
   if ExePath = '' then Exit; { no usable engine: ENGINE_NOT_FOUND_MSG; nothing to spawn }
 
   { Post "indexing..." message to IDE Messages pane from main thread }
-  TThread.Queue(
-    nil,
+  QueueOwned(
     procedure var Svc: IOTAMessageServices; begin if Supports(BorlandIDEServices, IOTAMessageServices, Svc) then Svc.AddTitleMessage( Format('drag-lint: indexing project %s...',
           [ProjName])); end
   );

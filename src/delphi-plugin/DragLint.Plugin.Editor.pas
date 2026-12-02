@@ -943,8 +943,7 @@ begin
   end; // for
 
   { Post everything to the main thread for the IDE message pane }
-  TThread.Queue(
-    nil,
+  QueueOwned(
     procedure var MS: IOTAMessageServices; j: Integer; begin { v0.47: force the gutter to repaint so its glyphs match the cache we just
         updated (an LSP publish that clears/changes findings must not leave stale
         dots behind). } ForceGutterRepaint; if not Supports(BorlandIDEServices, IOTAMessageServices,
@@ -3544,7 +3543,7 @@ begin
       + CmdLine); ExitCode:= RunAndCaptureStdout(CmdLine, Output, 600000); DebugLog(Format('CompileDiagnose(async): exit=%d outLen=%d', [ExitCode,
               Length(Output)])); if ExitCode <> 2 then Parsed:= ParseAndPushCompileOutput(Output, nErr, nWarn, nHint, {APushOverlay=}False); DebugLog(Format('CompileDiagnose(async): parsed=%s E=%d W=%d H=%d', [BoolToStr(Parsed,
                 True), nErr, nWarn, nHint])); except on E: Exception do DebugLog('CompileDiagnose(async): EXC '
-      + E.Message); end; TThread.Queue(nil, procedure begin try RepaintActiveView; except end; { v0.48: tell the dock watch timer to jump to the Diagnostics section. } if Parsed then DragLint.Plugin.StructureForm.GScrollStructureToDiagPending:= True; if AInteractive then begin if Parsed then ShowMessage(Format( 'drag-lint Compile & Diagnose complete.'#13#10
+      + E.Message); end; QueueOwned(procedure begin try RepaintActiveView; except end; { v0.48: tell the dock watch timer to jump to the Diagnostics section. } if Parsed then DragLint.Plugin.StructureForm.GScrollStructureToDiagPending:= True; if AInteractive then begin if Parsed then ShowMessage(Format( 'drag-lint Compile & Diagnose complete.'#13#10
       + '%d error(s), %d warning(s), %d hint(s).'#13#10 + 'See the drag-lint Diagnostics pane.', [nErr, nWarn,
                   nHint])) else ShowMessage('drag-lint Compile & Diagnose: no parseable compiler '
       + 'output (build-configuration or msbuild error).'); end; end); AtomicExchange(GProjectBuildBusy, 0); end
@@ -3820,7 +3819,7 @@ begin
           DebugLog('FullCompileSweep(async): DONE -- refreshing IDE display');
           { Grab the active .pas on the worker thread (read-only OTA query is
             fine), then poke the LSP + repaint on the MAIN thread. }
-          TThread.Queue(nil,
+          QueueOwned(
             procedure
             begin
               try
@@ -4043,7 +4042,7 @@ begin
             no overlay) so startup / tab-switch triggers still show diagnostics. } CmdLine:= Format('"%s" compile-check "%s" --format json', [ExePath,
             ProjFile]); DebugLog(Format('Compile(state): %d overlay(s) START %s', [nOverlays,
               CmdLine])); ExitCode:= RunAndCaptureStdout(CmdLine, Output, 600000); DebugLog(Format('Compile(state): exit=%d outLen=%d', [ExitCode, Length(Output)])); if ExitCode <> 2 then Parsed:= ParseAndPushCompileOutput(Output, nErr, nWarn, nHint, {APushOverlay=}True); except on E: Exception do DebugLog('Compile(state): EXC '
-      + E.Message); end; for var T in Temps do try TFile.Delete(T); except end; TThread.Queue(nil, procedure begin try RepaintActiveView; except end; { v0.48: tell the dock watch timer to jump to the Diagnostics section. } if Parsed then DragLint.Plugin.StructureForm.GScrollStructureToDiagPending:= True; if AInteractive then begin if Parsed then begin if nOverlays > 0 then ShowMessage(Format('drag-lint compile (%d unsaved unit(s)):'#13#10
+      + E.Message); end; for var T in Temps do try TFile.Delete(T); except end; QueueOwned(procedure begin try RepaintActiveView; except end; { v0.48: tell the dock watch timer to jump to the Diagnostics section. } if Parsed then DragLint.Plugin.StructureForm.GScrollStructureToDiagPending:= True; if AInteractive then begin if Parsed then begin if nOverlays > 0 then ShowMessage(Format('drag-lint compile (%d unsaved unit(s)):'#13#10
       + '%d error(s), %d warning(s), %d hint(s).'#13#10 + 'Your files on disk were not changed.', [nOverlays, nErr, nWarn,
                     nHint])) else ShowMessage(Format('drag-lint compile (saved project):'#13#10 + '%d error(s), %d warning(s), %d hint(s).', [nErr, nWarn,
                     nHint])); end else ShowMessage('drag-lint compile: no parseable compiler output.'); end; end); AtomicExchange(GProjectBuildBusy, 0); end
@@ -4074,7 +4073,7 @@ begin
     procedure var CmdLine, Output: string; ExitCode: Integer; DidRecover: Boolean; begin DidRecover:= False; try CmdLine:= Format('"%s" ghost-recover "%s"', [ExePath,
             ProjFile]); ExitCode:= RunAndCaptureStdout(CmdLine, Output, 60000); DidRecover:= Pos('Recovered ', Output) > 0; DebugLog(Format('GhostRecover: exit=%d recovered=%s', [ExitCode,
               BoolToStr(DidRecover, True)])); except on E: Exception do DebugLog('GhostRecover: EXC ' + E.Message); end; if DidRecover
-      or AInteractive then TThread.Queue(nil, procedure var MS: IOTAMessageServices; begin if DidRecover and Supports(BorlandIDEServices, IOTAMessageServices,
+      or AInteractive then QueueOwned(procedure var MS: IOTAMessageServices; begin if DidRecover and Supports(BorlandIDEServices, IOTAMessageServices,
             MS) then MS.AddTitleMessage('drag-lint: recovered file(s) left by an ' + 'interrupted buffer-compile -- originals restored; crash-time '
       + 'content kept in the project _D-RAG folder.'); if AInteractive then begin if DidRecover then ShowMessage('drag-lint: recovered file(s) from an interrupted '
       + 'buffer-compile.'#13#10 + '(Originals restored; crash-time content saved in _D-RAG.)') else ShowMessage('drag-lint: nothing to recover.'); end; end); end
@@ -4801,8 +4800,7 @@ begin
     CloseHandle(PI.hThread );
   end;
 
-  TThread.Queue(
-    nil,
+  QueueOwned(
     procedure var MS: IOTAMessageServices; begin if Supports(BorlandIDEServices, IOTAMessageServices,
         MS) then MS.AddTitleMessage(Format( 'drag-lint: linted buffer snapshot of %s (-> %s)', [ExtractFileName(FilePath), ExtractFileName(TmpPath)])); end
   );
@@ -5104,7 +5102,7 @@ begin
       end;
       if Trim(Output) = '' then Output:= '(no output -- the command produced nothing)';
       try TFile.WriteAllText(OutPath, Output); except end;
-      TThread.Queue(nil, procedure begin DLOpenInEditor(OutPath); end);
+      QueueOwned(procedure begin DLOpenInEditor(OutPath); end);
     end).Start;
 end; // procedure
 
@@ -5454,7 +5452,7 @@ begin
       { v.b: capture the parsed value (or nil) and marshal the OTA Messages calls
         onto the main thread. V is freed inside the queued procedure -- it must
         stay alive until then (anonymous-method closure keeps the reference). }
-      TThread.Queue(nil,
+      QueueOwned(
         procedure
         var
           MS: IOTAMessageServices;
@@ -7872,7 +7870,7 @@ begin
     procedure
     begin
       DLT('exe', ENGINE_NOT_FOUND_MSG);
-      TThread.Queue(nil,
+      QueueOwned(
         procedure
         begin
           SetDragLintNote('drag-lint: ' + ENGINE_NOT_FOUND_MSG);
@@ -8077,6 +8075,12 @@ GThreadJoinTrace:=
   begin
     DLT('teardown', 'JoinOrPin ' + AMsg);
   end;
+{ v1.63 SHUT2: finalization BEGIN/END lines of units that also compile headless (JobQueue, ProcRun, OpenSourceServer). }
+GTeardownTrace:=
+  procedure(const AMsg: string)
+  begin
+    DLT('teardown', AMsg);
+  end;
 
 finalization
 { TEARDOWN BRACKETING. An access violation while the IDE closes leaves NOTHING
@@ -8089,6 +8093,11 @@ finalization
 UnregisterDragLintMenu;
 
   FreeAndNil(GEditorCommandRun);
+  { v1.63 SHUT2 (H2): closures the plugin queued for the main thread and that
+    have not run yet are withdrawn here -- after the unload the IDE's message
+    loop would call into the unmapped BPL (rtl370 AV). DRagLint.Core.ThreadJoin's
+    own finalization repeats it for anything queued later. }
+  TDStep('Editor: owned queue stopped; withdrawn=' + IntToStr(StopOwnedQueue));
   TDStep('Editor: finalization END; ' + ThreadJoinSummary);
 
 end.

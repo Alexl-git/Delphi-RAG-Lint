@@ -818,6 +818,7 @@ uses
   , DragLint.Plugin.JobQueue
   , Vcl.Dialogs    { MessageDlg: the Apply confirmation }
   , System.UITypes { mtConfirmation / mbYes / mbNo / mrYes }
+  , DRagLint.Core.ThreadJoin { v1.63 SHUT2: QueueOwned / ForceQueueOwned (withdrawn at unload) }
   ;
 
 const
@@ -1007,7 +1008,7 @@ var
 begin
   Paths:= Copy(APaths);
   if Length(Paths) = 0 then Exit;
-  TThread.ForceQueue(nil,
+  ForceQueueOwned(
     procedure
     var
       MS: IOTAModuleServices;

@@ -50,6 +50,7 @@ uses
   , DragLint.Plugin.RefactorForm
   , DragLint.Plugin.Telemetry
   , DragLint.Plugin.ExeResolver
+  , DRagLint.Core.ThreadJoin { v1.63 SHUT2: QueueOwned / ForceQueueOwned (withdrawn at unload) }
   ;
 
 { Forward decl: ExtractMethodKey (declared below, before InvokeExtractMethod's
@@ -322,7 +323,7 @@ begin
       callback; the module is re-resolved inside the queued proc. Exceptions
       are swallowed into the plugin log (a queued proc must never throw into
       the IDE message loop). }
-    TThread.ForceQueue(nil,
+    ForceQueueOwned(
       procedure
       var
         QMS : IOTAModuleServices;
