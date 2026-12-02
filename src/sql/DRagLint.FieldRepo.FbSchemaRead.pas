@@ -69,7 +69,7 @@ type
     /// <summary>Schema 8: START WITH of the identity (RDB$INITIAL_VALUE); 0 when no identity.</summary>
     IdentityStart: Int64;
     /// <summary>Schema 8: INCREMENT BY of the identity; 0 when no identity.</summary>
-    IdentityIncrement: Integer;
+    IdentityIncrement: Int64;
     /// <summary>Schema 8: precision of a NUMERIC / DECIMAL (own or the domain's); 0 otherwise.</summary>
     Precision: Integer;
     /// <summary>Schema 8: character set name; '' for a non-character type, or offline when the DDL does not say.</summary>
@@ -106,7 +106,7 @@ type
     /// <summary>START WITH (RDB$INITIAL_VALUE); Firebird 4 defaults to 1.</summary>
     InitialValue: Int64;
     /// <summary>INCREMENT BY (RDB$GENERATOR_INCREMENT); default 1.</summary>
-    IncrementBy: Integer;
+    IncrementBy: Int64;
     /// <summary>COMMENT ON SEQUENCE / GENERATOR text; '' when none.</summary>
     Description: string;
   end;
@@ -369,6 +369,11 @@ begin
   Result := if (pField = nil) or pField.IsNull then 0 else pField.AsLargeInt;
 end;
 
+function FactInt(pField: TField): Integer;
+begin
+  Result := if (pField = nil) or pField.IsNull then 0 else pField.AsInteger;
+end;
+
 function ReadDomains(pData: TDataSet; pFacts: Boolean): TArray<TFbDomain>;
 var
   VColDomainName: TField;
@@ -500,7 +505,7 @@ begin
       VItem.Scale := Num(VColFieldScale);
       VItem.NullFlag := Num(VColNullFlag);
       VItem.DefaultSource := VColDefaultSource.AsString;
-      VItem.Position := FactNum(VColPosition);
+      VItem.Position := FactInt(VColPosition);
       VItem.OwnDefaultSource := FactTxt(VColOwnDefault);
       VItem.ComputedSource := FactTxt(VColComputed);
       VItem.Identity := IdentityOf(VColIdentity);
@@ -509,7 +514,7 @@ begin
         VItem.IdentityStart := FactNum(VColIdStart);
         VItem.IdentityIncrement := FactNum(VColIdIncrement);
       end;
-      VItem.Precision := FactNum(VColPrecision);
+      VItem.Precision := FactInt(VColPrecision);
       VItem.Charset := FactTxt(VColCharset);
       VItem.Collation := FactTxt(VColCollation);
       VItem.Description := FactTxt(VColDescription);
@@ -739,9 +744,9 @@ begin
       VItem := Default(TFbIndex);
       VItem.Name := Txt(VColName);
       VItem.TableName := Txt(VColTable);
-      VItem.Unique := FactNum(VColUnique) <> 0;
+      VItem.Unique := FactInt(VColUnique) <> 0;
       VItem.Descending := FactNum(VColType) = FB_INDEX_DESCENDING;
-      VItem.Inactive := FactNum(VColInactive) <> 0;
+      VItem.Inactive := FactInt(VColInactive) <> 0;
       VItem.ExpressionSource := Txt(VColExpression);
       VItem.Description := Txt(VColDescription);
       VItem.Segments := SortedNames(VSegs, VItem.Name);
@@ -755,13 +760,24 @@ begin
   end;
 end;
 
+type
+  { sorts a list of records by their name, CompareStr (ordinal) so two reads of the same schema compare equal }
+  TByName = class
+    class procedure Sort<T>(var pItems: TArray<T>; const pName: TFunc<T, string>); static;
+  end;
+
+class procedure TByName.Sort<T>(var pItems: TArray<T>; const pName: TFunc<T, string>);
+begin
+  TArray.Sort<T>(pItems, TComparer<T>.Construct(
+    function(const pLeft, pRight: T): Integer
+    begin
+      Result := CompareStr(pName(pLeft), pName(pRight));
+    end));
+end;
+
 procedure SortSchemaModel(var pModel: TFbSchemaModel);
 begin
-  TArray.Sort<TFbDomain>(pModel.Domains, TComparer<TFbDomain>.Construct(
-    function(const pLeft, pRight: TFbDomain): Integer
-    begin
-      Result := CompareStr(pLeft.Name, pRight.Name);
-    end));
+  TByName.Sort<TFbDomain>(pModel.Domains, function(pItem: TFbDomain): string begin Result := pItem.Name; end);
   TArray.Sort<TFbColumn>(pModel.Columns, TComparer<TFbColumn>.Construct(
     function(const pLeft, pRight: TFbColumn): Integer
     begin
@@ -769,27 +785,11 @@ begin
       if Result = 0 then
         Result := CompareStr(pLeft.ColumnName, pRight.ColumnName);
     end));
-  TArray.Sort<TFbConstraint>(pModel.Constraints, TComparer<TFbConstraint>.Construct(
-    function(const pLeft, pRight: TFbConstraint): Integer
-    begin
-      Result := CompareStr(pLeft.Name, pRight.Name);
-    end));
+  TByName.Sort<TFbConstraint>(pModel.Constraints, function(pItem: TFbConstraint): string begin Result := pItem.Name; end);
   TArray.Sort<string>(pModel.Generators);
-  TArray.Sort<TFbGenerator>(pModel.GeneratorFacts, TComparer<TFbGenerator>.Construct(
-    function(const pLeft, pRight: TFbGenerator): Integer
-    begin
-      Result := CompareStr(pLeft.Name, pRight.Name);
-    end));
-  TArray.Sort<TFbTable>(pModel.Tables, TComparer<TFbTable>.Construct(
-    function(const pLeft, pRight: TFbTable): Integer
-    begin
-      Result := CompareStr(pLeft.Name, pRight.Name);
-    end));
-  TArray.Sort<TFbIndex>(pModel.Indices, TComparer<TFbIndex>.Construct(
-    function(const pLeft, pRight: TFbIndex): Integer
-    begin
-      Result := CompareStr(pLeft.Name, pRight.Name);
-    end));
+  TByName.Sort<TFbGenerator>(pModel.GeneratorFacts, function(pItem: TFbGenerator): string begin Result := pItem.Name; end);
+  TByName.Sort<TFbTable>(pModel.Tables, function(pItem: TFbTable): string begin Result := pItem.Name; end);
+  TByName.Sort<TFbIndex>(pModel.Indices, function(pItem: TFbIndex): string begin Result := pItem.Name; end);
 end;
 
 function ReadSchemaModel(const pSources: TFbSchemaSources; const pSource, pDatabase: string): TFbSchemaModel;

@@ -935,8 +935,8 @@ begin
     NullIfEmpty(pCol.Collation), NullIfEmpty(pCol.Description)];
   if pCol.Identity <> fiNone then
   begin
-    Result[4] := pCol.IdentityStart;  // dl:ok magic-literal -- index of IDENTITY_START in FIELD_FACT_COLS
-    Result[5] := pCol.IdentityIncrement;  // dl:ok magic-literal -- index of IDENTITY_INCREMENT in FIELD_FACT_COLS
+    Result[4] := pCol.IdentityStart;
+    Result[5] := pCol.IdentityIncrement;
   end;
 end;
 
@@ -1069,7 +1069,7 @@ begin
   Q := TFDQuery.Create(nil);
   try
     Q.Connection := FConn;
-    Q.Open('SELECT ' + List + ' FROM ' + QuoteRepoIdent(FIELDS_TABLE) +  // dl:ok path-traversal@6c57 -- SQL text, not a path: the identifiers go through QuoteRepoIdent
+    Q.Open('SELECT ' + List + ' FROM ' + QuoteRepoIdent(FIELDS_TABLE) +  // dl:ok path-traversal@9c5b -- REVIEWED 2026-12-01 RG-MODEL.2: SQL text, not a path: the identifiers go through QuoteRepoIdent
       ' WHERE "TABLE_NAME" = :T AND "FIELD_NAME" = :F', [pTable, pField]);
     if not Q.Eof then
       for i := 0 to High(pCols) do
@@ -1164,7 +1164,7 @@ begin
       if not SameVal(OldVals[i], NewVals[i]) then
         AddPlanned(fcoUpdate, FIELDS_TABLE, FIELD_KEY_COLS, Keys, SCHEMA_COLS[i], ValText(OldVals[i]),
           ValText(NewVals[i]), True, [SCHEMA_COLS[i]], [NewVals[i]]);
-    for i := 0 to High(ExtraCols) do  // dl:ok index-possibly-out-of-range@a553 -- REVIEWED 2026-11-22 FR-SCHEMA: index comes from the statement span the tokenizer produced (or a fixed column list sized with it), inside the array
+    for i := 0 to High(ExtraCols) do  // dl:ok index-possibly-out-of-range@a488 -- REVIEWED 2026-12-01 RG-MODEL.2: OldExtra comes from ReadExtras(.., ExtraCols) and NewExtra is built for the same ExtraCols: both arrays have Length(ExtraCols)
       if not SameVal(OldExtra[i], NewExtra[i]) then
         AddPlanned(fcoUpdate, FIELDS_TABLE, FIELD_KEY_COLS, Keys, ExtraCols[i], ValText(OldExtra[i]),
           ValText(NewExtra[i]), True, [ExtraCols[i]], [NewExtra[i]]);
