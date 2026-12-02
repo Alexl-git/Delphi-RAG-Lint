@@ -1,7 +1,7 @@
 {
-  "product": "1.62.0-alpha",
-  "extractor": "1.61.0-alpha",
-  "resolver": "1.61.0-alpha",
+  "product": "1.63.0-alpha",
+  "extractor": "1.63.0-alpha",
+  "resolver": "1.63.0-alpha",
   "schema": 28,
   "groups": [
     {
@@ -6847,6 +6847,41 @@
       }
     },
     {
+      "id": "smell-rules-g60",
+      "title": "Smell rules: replace temp with query, primitive obsession, derived variable",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "1.63.0-alpha",
+      "summary": "Three refactoring smells as per-file lint rules, OFF by default: temp to query, primitive signatures, derived fields (G-60)",
+      "intro": "Read this to see what replace-temp-with-query, primitive-obsession and derived-variable report, what each leaves alone, and how to switch them on (all three are off by default).",
+      "wikiPage": "smell-rules-g60-and-halstead",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --rule replace-temp-with-query"
+        },
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <project.sqlite> --rule primitive-obsession"
+        },
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <project.sqlite> --rule derived-variable"
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-01",
+        "by": "ENGINE",
+        "build": "1.63.0-alpha",
+        "surfaceHash": "989ae4fd1b04ebdaf8fc76c3b29a8c41f765e242eb82dc9ea38117319d2295d2"
+      }
+    },
+    {
       "id": "speculative-generality",
       "title": "Speculative generality (lint rule)",
       "group": "linting",
@@ -12351,6 +12386,36 @@
       }
     },
     {
+      "id": "metrics-halstead",
+      "title": "Halstead counts and maintainability index (metrics)",
+      "group": "graphs-reports",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "1.63.0-alpha",
+      "summary": "metrics --halstead (opt-in, G-53): Halstead volume, difficulty, effort and a 0..100 maintainability index per routine; without it the 1.62 output",
+      "intro": "Read this to see when to pass --halstead, what it costs, how the Halstead numbers and the maintainability index in metrics are counted, how they roll up from routine to unit, folder and total, and when a routine stays unmeasured.",
+      "wikiPage": "smell-rules-g60-and-halstead",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "metrics",
+          "example": "drag-lint metrics --db <db> --level routine --halstead --json",
+          "flags": [
+            {
+              "name": "--halstead"
+            }
+          ]
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-01",
+        "by": "ENGINE",
+        "build": "1.63.0-alpha",
+        "surfaceHash": "4ca152969c7138b41eba5456b2fdc1a7c520f12e74e2a663a979ff07a4c7b0b7"
+      }
+    },
+    {
       "id": "impact-blast-radius-symbol",
       "title": "Impact / Blast Radius (symbol)",
       "group": "graphs-reports",
@@ -12585,7 +12650,7 @@
         {
           "type": "cli",
           "verb": "metrics",
-          "usage": "drag-lint metrics --db <file.sqlite> [--level routine,class,unit,folder|all] [--in <path prefix>] [--top <n>] [--save] [--trend] [--json]",
+          "usage": "drag-lint metrics --db <file.sqlite> [--level routine,class,unit,folder|all] [--in <path prefix>] [--top <n>] [--save] [--trend] [--halstead] [--json]",
           "flags": [
             {
               "name": "--db",
@@ -12610,11 +12675,14 @@
               "name": "--trend"
             },
             {
+              "name": "--halstead"
+            },
+            {
               "name": "--json"
             }
           ],
           "helpOrder": 123,
-          "help": ["  drag-lint metrics            --db <db> [--level routine,class,unit,folder|all] [--in <path prefix>] [--top <n>] [--save] [--trend] [--json]", "                               size and complexity rows from the index (read-only): a total, then folders, units, classes and", "                               routines with cyclomatic (sum / max), routines, body_loc, lines, comment lines, params, fan_in, fan_out.", "                               fan: routine = distinct callers / callees; class = heirs in the index / declared ancestors;", "                               unit = units using it / units it uses; folder = the same across the folder boundary.", "                               A folder row covers the units directly in it. Nothing is estimated: a routine without stored facts has no row.", "                               Then two sections: repeated parameter groups (3+ parameters shared by 3+ differently named routines)", "                               and one implementor / one descendant (interfaces and classes with exactly one heir inside this index).", "                               Text shows the --top rows (default 20, 0 = all) with the highest cyclomatic value; --json is never cut.", "                               --level picks the row tables; --in keeps the files under a path (fan still counted over the index).", "                               --save appends a snapshot (total + unit rows) to <db>.metrics.jsonl beside the index; the index is not written.", "                               --trend compares the last two snapshots: total deltas, and each unit added / removed / changed.", "                               --trend with fewer than two snapshots is refused and says how many the file holds. --save --trend = save, then compare.", "                               json: schema \"metrics/1\", db, indexed_at_unix, total{row}, folders[], units[], classes[], routines[] (row = level, name,", "                               parent, kind, file, line, symbol_id, nested, units, classes, interfaces, routines, cyclomatic, cyclomatic_max, body_loc,", "                               body_loc_max, lines, comment_lines, params, fan_in, fan_out; null fan = not measured),", "                               param_groups[{params[], routines[{name, file, line}]}], single_heirs[{kind, name, file, line, heir, heir_file, heir_line}].", "                               --trend --json: schema \"metrics-trend/1\", snapshots, from, to, total{number: {from, to, delta}},", "                               units[{status added|removed|changed, name, file, numbers}], units_unchanged.", "                               Exit 0 = answered; 1 = history file unreadable / not writable; 2 = no --db, missing or unreadable index,", "                               unknown --level, --save/--trend with --in, --trend with fewer than two snapshots; 3 = unknown flag."]
+          "help": ["  drag-lint metrics            --db <db> [--level routine,class,unit,folder|all] [--in <path prefix>] [--top <n>] [--save] [--trend] [--halstead] [--json]", "                               size and complexity rows from the index (read-only): a total, then folders, units, classes and", "                               routines with cyclomatic (sum / max), routines, body_loc, lines, comment lines, params, fan_in, fan_out.", "                               fan: routine = distinct callers / callees; class = heirs in the index / declared ancestors;", "                               unit = units using it / units it uses; folder = the same across the folder boundary.", "                               A folder row covers the units directly in it. Nothing is estimated: a routine without stored facts has no row.", "                               Then two sections: repeated parameter groups (3+ parameters shared by 3+ differently named routines)", "                               and one implementor / one descendant (interfaces and classes with exactly one heir inside this index).", "                               Text shows the --top rows (default 20, 0 = all) with the highest cyclomatic value; --json is never cut.", "                               --level picks the row tables; --in keeps the files under a path (fan still counted over the index).", "                               --save appends a snapshot (total + unit rows) to <db>.metrics.jsonl beside the index; the index is not written.", "                               --trend compares the last two snapshots: total deltas, and each unit added / removed / changed.", "                               --trend with fewer than two snapshots is refused and says how many the file holds. --save --trend = save, then compare.", "                               --halstead (1.63, opt-in) adds per routine Halstead volume / difficulty / effort and a 0..100 maintainability index (json halstead_*, maintainability(_min); text column mi).", "                               json: schema \"metrics/1\", db, indexed_at_unix, total{row}, folders[], units[], classes[], routines[] (row = level, name,", "                               parent, kind, file, line, symbol_id, nested, units, classes, interfaces, routines, cyclomatic, cyclomatic_max, body_loc,", "                               body_loc_max, lines, comment_lines, params, fan_in, fan_out; null fan = not measured),", "                               param_groups[{params[], routines[{name, file, line}]}], single_heirs[{kind, name, file, line, heir, heir_file, heir_line}].", "                               --trend --json: schema \"metrics-trend/1\", snapshots, from, to, total{number: {from, to, delta}},", "                               units[{status added|removed|changed, name, file, numbers}], units_unchanged.", "                               Exit 0 = answered; 1 = history file unreadable / not writable; 2 = no --db, missing or unreadable index,", "                               unknown --level, --save/--trend with --in, --trend with fewer than two snapshots; 3 = unknown flag."]
         }
       ],
       "audience": "both",
@@ -12638,10 +12706,10 @@
       ],
       "access": "cli-only",
       "verified": {
-        "date": "2026-11-27",
+        "date": "2026-12-01",
         "by": "ENGINE",
-        "build": "1.55.0-alpha",
-        "surfaceHash": "0fbdce4e093d8db22d45b801fab2bec4d00fe5507b4ba37e8b14d3a6e21e1047"
+        "build": "1.63.0-alpha",
+        "surfaceHash": "14632153f021d92664f62da3f678a4934d2f906028c983d326145fc36a140031"
       }
     },
     {
@@ -17010,6 +17078,78 @@
       }
     },
     {
+      "id": "repo-gen-fib-consumer",
+      "title": "FIB$ table consumers (generated)",
+      "group": "maintenance",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "1.63.0-alpha",
+      "summary": "Generates the code that reads one FIB$ registry table from the field repository: a constant array with a Find function, or a pre-filled data module with Locate",
+      "intro": "Read this when a routine still reads FIB$FIELDS_INFO, FIB$DATASETS_INFO, FIB$ENUMVALUES or FIB$ERROR_MESSAGES. repo import-fb copies those tables (FIB$VERSION too, schema 8) into the repository; repo fib-readers lists the routines to switch; `drag-lint repo gen-fib-consumer --table <T> --mode const|dfm --output <file.pas>` writes per table a unit with the rows as a constant array and `Find<Stem>Row(key)`, or a data module with the rows in its form and `Locate<Stem>Row(module, key)`. Deterministic; repo check-const tells when it is stale. Firebird is never written.",
+      "wikiPage": "repo-gen-fib-consumer",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "repo",
+          "sub": "gen-fib-consumer",
+          "usage": "drag-lint repo gen-fib-consumer (--repo <file> | --project <project file>) --table <DL_ or FIB$ table> [--mode const|dfm] [--unit <name>] [--datamodule <name>] --output <file.pas>",
+          "flags": [
+            {
+              "name": "--repo",
+              "arg": "<file>"
+            },
+            {
+              "name": "--project",
+              "arg": "<project file>"
+            },
+            {
+              "name": "--table",
+              "arg": "<DL_ or FIB$ table>"
+            },
+            {
+              "name": "--mode",
+              "arg": "const|dfm"
+            },
+            {
+              "name": "--unit",
+              "arg": "<name>"
+            },
+            {
+              "name": "--datamodule",
+              "arg": "<name>"
+            },
+            {
+              "name": "--output",
+              "arg": "<file.pas>"
+            }
+          ],
+          "helpOrder": 130,
+          "help": ["  drag-lint repo gen-fib-consumer (--repo <file> | --project <project file>) --table <DL_ or FIB$ table> [--mode const|dfm] [--unit <name>] [--datamodule <name>] --output <file.pas>   (the consumer of one FIB$ table: const = constant array + Find<Stem>Row, dfm = pre-filled data module + Locate<Stem>Row)"]
+        }
+      ],
+      "audience": "both",
+      "questions": [
+        {
+          "ask": "How do I replace the reads of FIB$ERROR_MESSAGES with code that needs no database?",
+          "command": "drag-lint repo gen-fib-consumer --repo <file.dlrepo> --table FIB$ERROR_MESSAGES --output uFibErrorMessages.pas"
+        },
+        {
+          "ask": "I need FIB$ENUMVALUES as a dataset (for a lookup grid), filled at design time -- what do I generate?",
+          "command": "drag-lint repo gen-fib-consumer --repo <file.dlrepo> --table DL_ENUMVALUES --mode dfm --output uFibEnumvaluesDm.pas"
+        },
+        {
+          "ask": "Is my generated FIB$ consumer still current after the repository changed?",
+          "command": "drag-lint repo check-const --repo <file.dlrepo> --unit-file uFibErrorMessages.pas"
+        }
+      ],
+      "verified": {
+        "date": "2026-12-01",
+        "by": "ENGINE",
+        "build": "1.63.0-alpha",
+        "surfaceHash": "8470460d0f1b6fb2bbed452dee511f8746f605d97cb00c0e5b4cb2b7f5ddb99d"
+      }
+    },
+    {
       "id": "repo-backup-formats",
       "title": "Field repository backup formats: text, SQL, zip",
       "group": "maintenance",
@@ -17189,7 +17329,7 @@
         {
           "type": "ide-menu",
           "path": "drag-lint > Field Repository > Write Field Info into Dataset...",
-          "steps": ["Open the form; select the dataset in the designer, or pick it from the list", "Choose drag-lint > Field Repository > Write Field Info into Dataset...", "Check the fields the dataset should have and press Preview...", "Check the changes you want and press Apply (repo write-dfm --names --select); the open form is changed in the designer (not saved; File > Revert undoes it), or, when it cannot be, the .dfm is written and the form is reloaded"]
+          "steps": ["Open the form; select the dataset in the designer, or pick it from the list", "Choose drag-lint > Field Repository > Write Field Info into Dataset...", "Check the fields the dataset should have and press Preview...", "Check the changes you want and press Apply (repo write-dfm --names --select); the open form is changed in the designer (not saved; File > Revert undoes it), or, when it cannot be, the .dfm is written and the form is reloaded", "The field list shows the lookup tier under the hint (fieldrepo.lookup.tier of drag-lint-project.json) and, for lookup fields, a Lookup source column from repo lookup-source: the status and holder, or the generated fallback; it is information, nothing is written from it"]
         },
         {
           "type": "ide-menu",
@@ -17238,7 +17378,7 @@
       "verified": {
         "date": "2026-12-01",
         "by": "ENGINE",
-        "build": "1.62.0-alpha",
+        "build": "1.63.0-alpha",
         "surfaceHash": "e1555e4f4e7464883bf6276e670839537f559608339c072da5d8c01829e8dfc2"
       }
     },
@@ -17685,7 +17825,7 @@
             }
           ],
           "helpOrder": 116,
-          "help": ["  drag-lint repo init           (--repo <file> | --project <project file>)   (create an empty field repository; exit 1 when the file exists)", "  drag-lint repo info           (--repo <file> | --project <project file>) [--json|--format json]   (path, schema version, rows per table, DL_META keys; exit 1 when not a repository)", "  drag-lint repo import-fb      --connection \"<Firebird connection string>\" (--repo <file> | --project <project file>) [--replace]   (copy the FIB$ registry tables; ALIGNMENT -2 becomes NULL; read-only on Firebird; --replace writes a before-import text backup first; exit 1 failure, 2 schema drift)", "  drag-lint repo seed-fb        (--connection \"<Firebird connection string>\" | --ddl <file.sql>[;...]) (--repo <file> | --project <project file>) [--apply | --select <id file>] [--json]   (fill an EMPTY repository from the Firebird schema or a DDL script; prints the change set and writes nothing unless --apply or --select; read-only on Firebird)", "  drag-lint repo refresh-schema (--connection \"<Firebird connection string>\" | --ddl <file.sql>[;...]) (--repo <file> | --project <project file>) [--apply | --select <id file>] [--json]   (re-read the schema into a filled repository as a change set: new and changed values are checked, vanished ones are unchecked deletes; hand-edited columns are never touched; no --apply = dry run; --select <id file> writes exactly the listed ids)", "  drag-lint repo backup         (--repo <file> | --project <project file>) [--format text|sql|zip] [--output <file>]   (write a backup of the field repository: text = the diffable text file (the default, <repo>.txt), sql = an SQL script of the DDL and one INSERT per row (<repo>.sql), zip = a zip of a consistent copy of the repository file (<repo>.zip); a backup of the DATABASE is repo backup --connection)", "  drag-lint repo restore        --in <backup file> (--repo <file> | --project <project file>) [--format text|sql|zip] [--replace]   (create the repository when missing; give the --format the file was written in; a malformed or damaged backup prints a message, exits 2 and changes nothing)", "  drag-lint repo gen-memtable   --in <csv file> [--name <Name>] [--output <file>]   (Pascal source that builds the fields of a TFDMemTable from a field-definition CSV; exit 2 on a bad CSV)", "  drag-lint repo gen-param-array (--in <unit.pas> [--dfm <file>] | --project <X.dproj> --all [--only <unit,...>]) [--query <Name>] [--table <Name>] [--step-size <n>] [--progress-form <Form>] [--prepare-queries] [--plan | --apply --project <X.dproj> [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]] [--json]   (FireDAC Array-DML loop from the unit's DFM, inserted as a braced comment before the final end.; no flag prints the block, --plan the diff, --apply writes through ONE compile gate; --prepare-queries first does the IDE assistant's query preparation (each SELECT TFDQuery gets its TFDUpdateSQL INSERT SQL, ObjectView=False, no CachedUpdates; update object / schema adapter renamed ZZZ*, persistent fields removed with their declarations; .dfm + .pas diffs in --plan, both written through the gate); exit 1 a unit refused or no block, 2 bad flags or a baseline that does not build)", "  drag-lint repo gen-orm        (--repo <file> | --project <project file>) --code-dir <folder> [--table <T,...>] [--db <index>] [--library-db <db>] [--apply [--no-backup]]   (new i<T>.PAS + u<T>.PAS ORM units per repository table; --db / --library-db: each uses clause lists the unit the index says declares a symbol, the generator's table where it does not know; dry run prints the diff, --apply writes 7-bit ASCII, an existing file is first copied to <file>.BCKn; prints add to project: per new file)", "  drag-lint repo update-orm     (--repo <file> | --project <project file>) --code-dir <folder> [--server-dir <folder>] [--client-dir <folder>] [--table <T,...>] [--save-form legacy|current] [--overwrite-edited <id,...|all>] [--db <index>] [--library-db <db>] [--apply [--no-backup]]   (rewrites ONLY the DB-RAD regions of the existing i/u/_SERVER/_CLIENT units, every other byte kept -- except, with --db / --library-db, the uses clauses: a needed unit is added (uses +X), a TableTools unit is removed (uses -X) only when every name the unit uses resolves and none needs it, and a clause holding {$IFDEF} or a comment is never rewritten (its changes are listed as uses ?-X / ?+X); a region of an id it does not generate (DB-RAD 99) is hand code and kept; a unit whose markers cannot be trusted is REFUSED and left unchanged, the others are written, exit 1 with --apply (a dry run lists them, exit 0); each regenerated start marker carries the hash of its body (a legacy marker gets one on its first write), and a region whose body no longer matches its hash is hand-edited: kept and listed as REFUSED region (exit 1 with --apply) unless --overwrite-edited names it or all, or you answer YES at the console question (asked only when stdin is a console); --save-form legacy (default) = the FIELD_AS_TYPE parameter binding the ORM3 units carry, current = TableTools 2026-05-19 .Value / .AsWideMemo / Set1Byte / NULL-timestamp Clear)", "  drag-lint repo upgrade-orm-headers (--repo <file> | --project <project file>) --code-dir <folder> [--table <T,...>] [--apply [--no-backup]]   (one-time, 1.54: replaces the generated with-header of Assign / AssignTo and the unused Reader locals in the existing u<T> units, and AssignI by the overloaded Assign in each i<T> + u<T> pair (both units or neither); dry-run diff unless --apply; a hand-edited header or pair is listed and left alone; every remaining call of AssignI is listed as file(line) and never edited; run repo update-orm as well, it rewrites the regions)", "  drag-lint repo gen-dataservice (--repo <file> | --project <project file>) --server-dir <folder> --client-dir <folder> [--code-dir <folder>] [--table <T,...>] [--save-form legacy|current] [--db <index>] [--library-db <db>] [--apply [--no-backup]]   (new u<T>_SERVER.PAS + u<T>_CLIENT.PAS per table and the two DI container units; the base units uMicServerDataService / uMicClientDataService only when absent from their target folder, from --code-dir (ORM3 COMMON) and from the index: a customised copy is never overwritten, a skipped one is listed; --db / --library-db: uses clauses from the index, as gen-orm; prints add to project: per new file)", "  drag-lint repo migrate        (--repo <file> | --project <project file>) [--apply]   (schema 1 .. 6 -> 7: adds DL_GRID_CONTAINERS (bands / layout groups), DL_FIELDS_INFO.LOOKUP_DATASET / LOOKUP_CACHE / FIELD_PROPS and DL_GRID_COLUMNS.CONTAINER_NAME / ROW_INDEX / COL_INDEX / LAYOUT, from schema 5 also DL_FIELDS_INFO.UNBOUND_KIND and DL_GRID_COLUMNS.VIEW_CLASS / CAPTION / WIDTH / EVENT_NAMES, from schema 4 also DL_FIELDS_INFO.NOTES / DERIVED_KIND and DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME / PROPERTIES, from schema 3 also DL_RELATIONS, DL_RELATION_COLUMNS and DL_FIELD_INPUTS (cross-table fields), from schema 2 also the event columns of DL_FIELDS_INFO and DL_GRID_COLUMNS, from schema 1 also CALC_BODY, DL_LAYOUT_EVENTS, DL_EXCEPTIONS, the schema-fact tables and FIELD_KIND 2 for ISCALCULATED rows; ALIGNMENT -2 becomes NULL; no --apply = dry run that changes no byte; --apply writes <repo>.before-migrate-<yyyymmdd-hhnnss>.txt first; a schema-7 file prints already at schema 7)", "  drag-lint repo check          (--repo <file> | --project <project file>) [--json]   (read-only: FIELD_KIND vs ISCALCULATED/ISLOOKUP, lookup wiring, calc and event macros, dependency cycles, ALIGNMENT, layout-event and grid-column rows; schema 4: {{ALIAS.FIELD}} inputs, their paths and bindings, relations and their parent keys; exit 0 clean, 1 findings)", "  drag-lint repo paths          (--from <table> --to <table> | --stats) [--depth <n>] (--repo <file> | --project <project file>) [--json]   (read-only, 1.55: the relation paths from a home table UP to a parent table within --depth steps (default 3): FKs onto a PK / UNIQUE of the schema facts plus confirmed FORM / HAND relations; a parent with no key is never an edge; each path with its default input alias (TABLE, TABLE_2, ...) and the rule that chooses it: stored IS_DEFAULT, exactly one path, or ambiguous (asked once, never chosen by data); --stats instead counts the reachable and ambiguous table pairs at depth 1..n; exit 0 listed, 1 no path, 2 usage)", "  drag-lint repo gen-const      (--repo <file> | --project <project file>) [--unit <UnitName>] --output <file.pas> [--table <T,...>] [--datamodule <Name>] [--dry-run]   (the repository as ONE read-only Pascal unit shared by SERVER and CLIENT: constant record arrays per table; with --datamodule <Name> instead a data module unit plus its .dfm whose TFDMemTables open PRE-FILLED and read only, no fill code; default tables DL_FIELDS_INFO, DL_DATASETS_INFO, DL_ENUMVALUES, DL_ERROR_MESSAGES; writes only --output and the .dfm beside it; exit 2 on a bad --table / --unit / --datamodule / --output)", "  drag-lint repo check-const    (--repo <file> | --project <project file>) --unit-file <file.pas>   (does a unit written by gen-const still match the repository? exit 0 current, 1 stale naming the changed tables or the edited form, 2 the check could not be made; a pre-build step)", "  drag-lint repo read-dfm       --dfm <file.dfm>[;...] [--dataset <Name>] --direction dfm-to-repo (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json] [--db <project index>]   (the persistent fields of a form's datasets as a change set: data, calc, lookup, internal-calc and aggregate fields, captions / formats / widths, lookup wiring, OnCalcFields code as CALC_BODY with {{FIELD}} component macros, OnGetText / OnSetText / OnValidate / OnChange code and OnGetDisplayText / OnCustomDrawCell code of TcxGridDBTableView columns, the column order of table and banded grid views and each column's in-place editor, PropertiesClassName and its Properties.* lines as the form has them (DL_GRID_COLUMNS; the editor needs schema 5, an older repository gets a warning); code in generated DLFR regions (hashed or volatile) is not read back; needs a schema-4 repository or later (schema 7: also LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS of non-data fields); text or binary DFM, BDE or FireDAC; the table comes from UpdateTableName, TableName or a one-table SELECT, a join gives every field its own table, a calc reading several tables goes to the child end with {{ALIAS.FIELD}} inputs (alias = the table name) and DL_FIELD_INPUTS / DL_RELATIONS rows (the form's ON / WHERE joins choose the path; a join on a parent key with no FK is offered as a FORM relation, unchecked), a memory table takes the source of its AttachedTo or of a literal AttachTable / CloneCursor / CopyDataSet / CopyData / AppendData / Data := (cycle or two sources = unresolved), a link source, a lookup dataset and a grid's dataset that the module only inherits are read from the DFM of the ancestor form / data module (ancestor class from the unit beside the DFM, the one DFM of the same folder with that root class; not found or two = a warning, nothing picked), AttachTable(X.Table, ...) links to dataset X, an inherited dataset of an inherited form or module is itself read from the ancestor DFM (handler code from the unit of the form that states it), a module dmX.tblY that is not in the form's folder is found through the units the form's unit uses, in the project folder (nearest folder with a .dpr/.dproj/.dpk, up to three levels up) and below it, folders starting with __ or . left out, two candidates = a warning, nothing picked, anything else is listed as UNRESOLVED; with --dataset --json also lists the persistent fields and the repository fields of the table; --db <project index> = the index the lineage facts are read from: a persistent data field without a table column that code fills from other fields is proposed as insert DL_FIELDS_INFO T|F: derived(direct|aggregate); inputs {{..}} + insert DL_FIELD_INPUTS T|F||ALIAS, all unchecked (write them with --select), without it one warning lineage: skipped (no index); no --apply = dry run; exit 1 read / apply failure, 2 usage or a bad --select file)"]
+          "help": ["  drag-lint repo init           (--repo <file> | --project <project file>)   (create an empty field repository; exit 1 when the file exists)", "  drag-lint repo info           (--repo <file> | --project <project file>) [--json|--format json]   (path, schema version, rows per table, DL_META keys; exit 1 when not a repository)", "  drag-lint repo import-fb      --connection \"<Firebird connection string>\" (--repo <file> | --project <project file>) [--replace]   (copy the FIB$ registry tables; ALIGNMENT -2 becomes NULL; read-only on Firebird; --replace writes a before-import text backup first; exit 1 failure, 2 schema drift)", "  drag-lint repo seed-fb        (--connection \"<Firebird connection string>\" | --ddl <file.sql>[;...]) (--repo <file> | --project <project file>) [--apply | --select <id file>] [--json]   (fill an EMPTY repository from the Firebird schema or a DDL script; prints the change set and writes nothing unless --apply or --select; read-only on Firebird)", "  drag-lint repo refresh-schema (--connection \"<Firebird connection string>\" | --ddl <file.sql>[;...]) (--repo <file> | --project <project file>) [--apply | --select <id file>] [--json]   (re-read the schema into a filled repository as a change set: new and changed values are checked, vanished ones are unchecked deletes; hand-edited columns are never touched; no --apply = dry run; --select <id file> writes exactly the listed ids; schema 8: also column position, own default, COMPUTED BY, identity, precision, charset, collation, COMMENT ON text, CHECK text, constraint index, sequence options, tables (global temporary, external) and indices, then DL_META schema_facts_version = 8 once every fact change is applied)", "  drag-lint repo backup         (--repo <file> | --project <project file>) [--format text|sql|zip] [--output <file>]   (write a backup of the field repository: text = the diffable text file (the default, <repo>.txt), sql = an SQL script of the DDL and one INSERT per row (<repo>.sql), zip = a zip of a consistent copy of the repository file (<repo>.zip); a backup of the DATABASE is repo backup --connection)", "  drag-lint repo restore        --in <backup file> (--repo <file> | --project <project file>) [--format text|sql|zip] [--replace]   (create the repository when missing; give the --format the file was written in; a malformed or damaged backup prints a message, exits 2 and changes nothing)", "  drag-lint repo gen-memtable   --in <csv file> [--name <Name>] [--output <file>]   (Pascal source that builds the fields of a TFDMemTable from a field-definition CSV; exit 2 on a bad CSV)", "  drag-lint repo gen-param-array (--in <unit.pas> [--dfm <file>] | --project <X.dproj> --all [--only <unit,...>]) [--query <Name>] [--table <Name>] [--step-size <n>] [--progress-form <Form>] [--prepare-queries] [--plan | --apply --project <X.dproj> [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]] [--json]   (FireDAC Array-DML loop from the unit's DFM, inserted as a braced comment before the final end.; no flag prints the block, --plan the diff, --apply writes through ONE compile gate; --prepare-queries first does the IDE assistant's query preparation (each SELECT TFDQuery gets its TFDUpdateSQL INSERT SQL, ObjectView=False, no CachedUpdates; update object / schema adapter renamed ZZZ*, persistent fields removed with their declarations; .dfm + .pas diffs in --plan, both written through the gate); exit 1 a unit refused or no block, 2 bad flags or a baseline that does not build)", "  drag-lint repo gen-orm        (--repo <file> | --project <project file>) --code-dir <folder> [--table <T,...>] [--db <index>] [--library-db <db>] [--apply [--no-backup]]   (new i<T>.PAS + u<T>.PAS ORM units per repository table; --db / --library-db: each uses clause lists the unit the index says declares a symbol, the generator's table where it does not know; dry run prints the diff, --apply writes 7-bit ASCII, an existing file is first copied to <file>.BCKn; prints add to project: per new file)", "  drag-lint repo update-orm     (--repo <file> | --project <project file>) --code-dir <folder> [--server-dir <folder>] [--client-dir <folder>] [--table <T,...>] [--save-form legacy|current] [--overwrite-edited <id,...|all>] [--db <index>] [--library-db <db>] [--apply [--no-backup]]   (rewrites ONLY the DB-RAD regions of the existing i/u/_SERVER/_CLIENT units, every other byte kept -- except, with --db / --library-db, the uses clauses: a needed unit is added (uses +X), a TableTools unit is removed (uses -X) only when every name the unit uses resolves and none needs it, and a clause holding {$IFDEF} or a comment is never rewritten (its changes are listed as uses ?-X / ?+X); a region of an id it does not generate (DB-RAD 99) is hand code and kept; a unit whose markers cannot be trusted is REFUSED and left unchanged, the others are written, exit 1 with --apply (a dry run lists them, exit 0); each regenerated start marker carries the hash of its body (a legacy marker gets one on its first write), and a region whose body no longer matches its hash is hand-edited: kept and listed as REFUSED region (exit 1 with --apply) unless --overwrite-edited names it or all, or you answer YES at the console question (asked only when stdin is a console); --save-form legacy (default) = the FIELD_AS_TYPE parameter binding the ORM3 units carry, current = TableTools 2026-05-19 .Value / .AsWideMemo / Set1Byte / NULL-timestamp Clear)", "  drag-lint repo upgrade-orm-headers (--repo <file> | --project <project file>) --code-dir <folder> [--table <T,...>] [--apply [--no-backup]]   (one-time, 1.54: replaces the generated with-header of Assign / AssignTo and the unused Reader locals in the existing u<T> units, and AssignI by the overloaded Assign in each i<T> + u<T> pair (both units or neither); dry-run diff unless --apply; a hand-edited header or pair is listed and left alone; every remaining call of AssignI is listed as file(line) and never edited; run repo update-orm as well, it rewrites the regions)", "  drag-lint repo gen-dataservice (--repo <file> | --project <project file>) --server-dir <folder> --client-dir <folder> [--code-dir <folder>] [--table <T,...>] [--save-form legacy|current] [--db <index>] [--library-db <db>] [--apply [--no-backup]]   (new u<T>_SERVER.PAS + u<T>_CLIENT.PAS per table and the two DI container units; the base units uMicServerDataService / uMicClientDataService only when absent from their target folder, from --code-dir (ORM3 COMMON) and from the index: a customised copy is never overwritten, a skipped one is listed; --db / --library-db: uses clauses from the index, as gen-orm; prints add to project: per new file)", "  drag-lint repo migrate        (--repo <file> | --project <project file>) [--apply]   (schema 1 .. 7 -> 8: adds DL_TABLES_INFO, DL_INDICES, DL_INDEX_SEGMENTS, DL_ENUM_TYPES and the schema-8 fact columns of DL_FIELDS_INFO, DL_DOMAINS, DL_CONSTRAINTS, DL_GENERATORS, DL_ENUMVALUES, DL_DATASETS_INFO and DL_ERROR_MESSAGES, from schema 6 also DL_GRID_CONTAINERS (bands / layout groups), DL_FIELDS_INFO.LOOKUP_DATASET / LOOKUP_CACHE / FIELD_PROPS and DL_GRID_COLUMNS.CONTAINER_NAME / ROW_INDEX / COL_INDEX / LAYOUT, from schema 5 also DL_FIELDS_INFO.UNBOUND_KIND and DL_GRID_COLUMNS.VIEW_CLASS / CAPTION / WIDTH / EVENT_NAMES, from schema 4 also DL_FIELDS_INFO.NOTES / DERIVED_KIND and DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME / PROPERTIES, from schema 3 also DL_RELATIONS, DL_RELATION_COLUMNS and DL_FIELD_INPUTS (cross-table fields), from schema 2 also the event columns of DL_FIELDS_INFO and DL_GRID_COLUMNS, from schema 1 also CALC_BODY, DL_LAYOUT_EVENTS, DL_EXCEPTIONS, the schema-fact tables and FIELD_KIND 2 for ISCALCULATED rows; ALIGNMENT -2 becomes NULL; no --apply = dry run that changes no byte; --apply writes <repo>.before-migrate-<yyyymmdd-hhnnss>.txt first; a schema-8 file prints already at schema 8)", "  drag-lint repo check          (--repo <file> | --project <project file>) [--json]   (read-only: FIELD_KIND vs ISCALCULATED/ISLOOKUP, lookup wiring, calc and event macros, dependency cycles, ALIGNMENT, layout-event and grid-column rows; schema 4: {{ALIAS.FIELD}} inputs, their paths and bindings, relations and their parent keys; schema 8: indices and their segments, identity and computed columns, table kinds, CHECK text; exit 0 clean, 1 findings)", "  drag-lint repo paths          (--from <table> --to <table> | --stats) [--depth <n>] (--repo <file> | --project <project file>) [--json]   (read-only, 1.55: the relation paths from a home table UP to a parent table within --depth steps (default 3): FKs onto a PK / UNIQUE of the schema facts plus confirmed FORM / HAND relations; a parent with no key is never an edge; each path with its default input alias (TABLE, TABLE_2, ...) and the rule that chooses it: stored IS_DEFAULT, exactly one path, or ambiguous (asked once, never chosen by data); --stats instead counts the reachable and ambiguous table pairs at depth 1..n; exit 0 listed, 1 no path, 2 usage)", "  drag-lint repo gen-const      (--repo <file> | --project <project file>) [--unit <UnitName>] --output <file.pas> [--table <T,...>] [--datamodule <Name>] [--dry-run]   (the repository as ONE read-only Pascal unit shared by SERVER and CLIENT: constant record arrays per table; with --datamodule <Name> instead a data module unit plus its .dfm whose TFDMemTables open PRE-FILLED and read only, no fill code; default tables DL_FIELDS_INFO, DL_DATASETS_INFO, DL_ENUMVALUES, DL_ERROR_MESSAGES; writes only --output and the .dfm beside it; exit 2 on a bad --table / --unit / --datamodule / --output)", "  drag-lint repo check-const    (--repo <file> | --project <project file>) --unit-file <file.pas>   (does a unit written by gen-const still match the repository? exit 0 current, 1 stale naming the changed tables or the edited form, 2 the check could not be made; a pre-build step)", "  drag-lint repo read-dfm       --dfm <file.dfm>[;...] [--dataset <Name>] --direction dfm-to-repo (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json] [--db <project index>]   (the persistent fields of a form's datasets as a change set: data, calc, lookup, internal-calc and aggregate fields, captions / formats / widths, lookup wiring, OnCalcFields code as CALC_BODY with {{FIELD}} component macros, OnGetText / OnSetText / OnValidate / OnChange code and OnGetDisplayText / OnCustomDrawCell code of TcxGridDBTableView columns, the column order of table and banded grid views and each column's in-place editor, PropertiesClassName and its Properties.* lines as the form has them (DL_GRID_COLUMNS; the editor needs schema 5, an older repository gets a warning); code in generated DLFR regions (hashed or volatile) is not read back; needs a schema-4 repository or later (schema 7: also LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS of non-data fields); text or binary DFM, BDE or FireDAC; the table comes from UpdateTableName, TableName or a one-table SELECT, a join gives every field its own table, a calc reading several tables goes to the child end with {{ALIAS.FIELD}} inputs (alias = the table name) and DL_FIELD_INPUTS / DL_RELATIONS rows (the form's ON / WHERE joins choose the path; a join on a parent key with no FK is offered as a FORM relation, unchecked), a memory table takes the source of its AttachedTo or of a literal AttachTable / CloneCursor / CopyDataSet / CopyData / AppendData / Data := (cycle or two sources = unresolved), a link source, a lookup dataset and a grid's dataset that the module only inherits are read from the DFM of the ancestor form / data module (ancestor class from the unit beside the DFM, the one DFM of the same folder with that root class; not found or two = a warning, nothing picked), AttachTable(X.Table, ...) links to dataset X, an inherited dataset of an inherited form or module is itself read from the ancestor DFM (handler code from the unit of the form that states it), a module dmX.tblY that is not in the form's folder is found through the units the form's unit uses, in the project folder (nearest folder with a .dpr/.dproj/.dpk, up to three levels up) and below it, folders starting with __ or . left out, two candidates = a warning, nothing picked, anything else is listed as UNRESOLVED; with --dataset --json also lists the persistent fields and the repository fields of the table; --db <project index> = the index the lineage facts are read from: a persistent data field without a table column that code fills from other fields is proposed as insert DL_FIELDS_INFO T|F: derived(direct|aggregate); inputs {{..}} + insert DL_FIELD_INPUTS T|F||ALIAS, all unchecked (write them with --select), without it one warning lineage: skipped (no index); no --apply = dry run; exit 1 read / apply failure, 2 usage or a bad --select file)"]
         }
       ],
       "audience": "both",
@@ -17740,10 +17880,10 @@
         }
       ],
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-01",
         "by": "ENGINE",
-        "build": "1.61.0-alpha",
-        "surfaceHash": "0eae65ccb6610867b018c9b4b79709ff436927d58d52f066691e06a22aa5cb47"
+        "build": "1.63.0-alpha",
+        "surfaceHash": "186a56e413ddbec4a571f033f02da31365010acf37c10510e8efdfea0870d4c5"
       }
     },
     {
@@ -18047,6 +18187,30 @@
         "by": "ENGINE",
         "build": "1.35.1-alpha",
         "surfaceHash": "dee01c5d781c59a86d8e20ab10145493102d02073a4f663511cfc014c3409914"
+      }
+    },
+    {
+      "id": "lookup-layer-sdk",
+      "title": "Lookup layer SDK (interface, fake, conformance suite)",
+      "group": "maintenance",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "1.63.0-alpha",
+      "summary": "The tier-3 lookup layer interface for Pascal clients, an in-memory fake for tests, and a conformance suite LC01-LC11 any implementation can run",
+      "intro": "Read this when you implement or test the tier-3 lookup layer (fieldrepo.lookup.tier = 3) outside the ORM3 golden: sdk\\pascal\\lookup\\DLLookupLayerIntf.pas is the interface the generated wiring calls, DLLookupLayerFake.pas a TFDMemTable-backed fake, and DLLookupLayerConformance.pas runs LC01-LC11 (7 required, 4 recommended) against any implementation.",
+      "wikiPage": "lookup-layer-sdk",
+      "surfaces": [
+        {
+          "type": "script",
+          "path": "sdk\\pascal\\lookup\\tests\\run_lookup_conformance_selftest.ps1"
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-01",
+        "by": "ENGINE",
+        "build": "1.63.0-alpha",
+        "surfaceHash": "cc707ee890aba7362f103344b39af6533e6dd2cdfef9985be76ceaf67adae38e"
       }
     },
     {
@@ -18920,7 +19084,7 @@
           "type": "cli",
           "verb": "repo",
           "sub": "lookup-source",
-          "usage": "drag-lint repo lookup-source (--table <T> | --form <file.dfm> | --tables) [--field <Dataset.Field>] (--repo <file> | --project <project file>) [--db <index>] [--explain] [--fail-on blocked|ranked] [--json]",
+          "usage": "drag-lint repo lookup-source (--table <T> | --form <file.dfm> | --tables) [--field <Dataset.Field>] (--repo <file> | --project <project file>) [--db <index>] [--server-unit <file>] [--explain] [--fail-on blocked|ranked] [--json]",
           "flags": [
             {
               "name": "--table",
@@ -18950,6 +19114,10 @@
               "arg": "<index>"
             },
             {
+              "name": "--server-unit",
+              "arg": "<file>"
+            },
+            {
               "name": "--explain"
             },
             {
@@ -18961,15 +19129,15 @@
             }
           ],
           "helpOrder": 122,
-          "help": ["  drag-lint repo lookup-source  (--table <T> | --form <file.dfm> | --tables) [--field <Dataset.Field>] (--repo <file> | --project <project file>) [--db <index>] [--explain] [--fail-on blocked|ranked] [--json]   (which dataset each lookup field of a form takes its values from: the holders of DESTTABLE in the form, its ancestors, its frames, the project's data modules (index) and code-created datasets named by fieldrepo.lookup.loaders; DFM test + code proof over the project index; PROVED / ACCEPTED (a dl:ok lookup-source-filtered review) / RANKED / LAYER (fieldrepo.lookup.tier fallback) / BLOCKED; --table alone = every holder of a table, --tables = the lookup tables of the repository; writes nothing; exit 1 bad arguments or a read error, 2 only with --fail-on)"]
+          "help": ["  drag-lint repo lookup-source  (--table <T> | --form <file.dfm> | --tables) [--field <Dataset.Field>] (--repo <file> | --project <project file>) [--db <index>] [--server-unit <file>] [--explain] [--fail-on blocked|ranked] [--json]   (which dataset each lookup field of a form takes its values from: the holders of DESTTABLE in the form, its ancestors, its frames, the project's data modules (index) and code-created datasets named by fieldrepo.lookup.loaders or auto-detected (a load command + LoadFromStream on one parameter); --server-unit = the ORM3 server cache unit whose region DL-LOOKUP-TABLES proves the server route per table; DFM test + code proof over the project index; PROVED / ACCEPTED (a dl:ok lookup-source-filtered review) / RANKED / LAYER (fieldrepo.lookup.tier fallback) / BLOCKED; --table alone = every holder of a table, --tables = the lookup tables of the repository; writes nothing; exit 1 bad arguments or a read error, 2 only with --fail-on)"]
         }
       ],
       "audience": "both",
       "verified": {
         "date": "2026-12-01",
         "by": "ENGINE",
-        "build": "1.62.0-alpha",
-        "surfaceHash": "ff031bb6e6d15e34eb36cc4d6d0e60e2f4e773ef12846da009ded3ea617b3203"
+        "build": "1.63.0-alpha",
+        "surfaceHash": "dfe0a1e13160c8fcc250b4695185cb4db0c251e0d74242b20d04c3b3fe0c1a26"
       }
     },
     {
@@ -18979,8 +19147,8 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "1.60.0-alpha",
-      "summary": "Adds the columns a cxGrid table / banded / layout view or TDBGrid lacks for the fields and unbound entries of a repository table; add only, dry run by default",
-      "intro": "Read this when a grid of a form should show the fields of its table. `drag-lint repo write-grid --dfm <form.dfm> --to <view> --repo <file>` prints the columns it would add, in repository order after the existing ones; --apply or --select writes them with a backup of the DFM and the unit. An existing column is never changed and nothing is deleted. Unbound entries get their draw / display-text handlers; a TDBGrid gets Columns items. A banded view gets bands and Position, a layout view its items and groups (schema 7: repo migrate --apply).",
+      "summary": "Adds the columns a cxGrid view, an FDGridProvider TFDGPGridTableView or a TDBGrid lacks for the fields of a repository table; add only, dry run by default",
+      "intro": "Read this when a grid of a form should show the fields of its table. `drag-lint repo write-grid --dfm <form.dfm> --to <view> --repo <file>` prints the columns it would add after the existing ones; --apply or --select writes them with a backup. Nothing existing is changed or deleted. Unbound entries get their handlers; a TDBGrid gets Columns items; banded and layout views get bands / groups (schema 7+). An FDGridProvider TFDGPGridTableView (1.63) gets TFDGPGridColumn items, its table from DescribeKey TABLE= and provider-dialect handler macros.",
       "wikiPage": "repo-write-grid",
       "surfaces": [
         {
@@ -19032,7 +19200,7 @@
             }
           ],
           "helpOrder": 118,
-          "help": ["  drag-lint repo write-grid     --dfm <file.dfm> [--unit <file.pas>] --to <view> [--table <TABLE>] (--repo <file> | --project <project file>) [--columns <names>] [--apply | --select <id file>] [--dry-run] [--json]   (adds to a TcxGridDBTableView, TcxGridDBBandedTableView, TcxGridDBLayoutView or TDBGrid a column for every data / calculated / lookup field and unbound graphic / text entry of the table that it lacks, in repository order after the existing columns; --columns <names|*> (comma-separated component, Columns[i] or field names) also lists every property of those existing columns that differs from the repository (Caption, Width, editor class and Properties lines, banded Position) as unchecked changes after the inserts, written only when a --select file names them -- --apply alone still only adds; a new cxGrid column is declared in the unit, an unbound entry gets its OnCustomDrawCell / OnGetDisplayText handler; a banded column gets its band (missing Bands items are made; a field with no stored band goes after the last column of the last band) and a layout item its layout item and group (missing groups are made), both from a schema-7 repository; table = --table, else the dataset's; every byte outside a change stays, the new text is checked by the Delphi reader first, each changed file gets a backup; no --apply = dry run; a --select file needs the # plan line of its dry run; exit 1 form / view / repository / write failure, 2 usage)"]
+          "help": ["  drag-lint repo write-grid     --dfm <file.dfm> [--unit <file.pas>] --to <view> [--table <TABLE>] (--repo <file> | --project <project file>) [--columns <names>] [--apply | --select <id file>] [--dry-run] [--json]   (adds to a TcxGridDBTableView, TcxGridDBBandedTableView, TcxGridDBLayoutView, FDGridProvider TFDGPGridTableView or TDBGrid a column for every data / calculated / lookup field and unbound graphic / text entry of the table that it lacks, in repository order after the existing columns; --columns <names|*> (comma-separated component, Columns[i] or field names) also lists every property of those existing columns that differs from the repository (Caption, Width, editor class and Properties lines, banded Position) as unchecked changes after the inserts, written only when a --select file names them -- --apply alone still only adds; a new cxGrid column is declared in the unit, an unbound entry gets its OnCustomDrawCell / OnGetDisplayText handler; a banded column gets its band (missing Bands items are made; a field with no stored band goes after the last column of the last band) and a layout item its layout item and group (missing groups are made), both from a schema-7 repository; a TFDGPGridTableView gets TFDGPGridColumn items and its handler macros in the provider dialect (FieldValue of the drawn row, Null-safe; a field write is blocked); table = --table, else the dataset's (FDGP: DescribeKey TABLE=); every byte outside a change stays, the new text is checked by the Delphi reader first, each changed file gets a backup; no --apply = dry run; a --select file needs the # plan line of its dry run; exit 1 form / view / repository / write failure, 2 usage)"]
         }
       ],
       "audience": "both",
@@ -19048,12 +19216,16 @@
         {
           "ask": "Which captions, widths and editors of my existing grid columns differ from the repository?",
           "command": "drag-lint repo write-grid --dfm <form.dfm> --to <view> --repo <file> --columns * --json"
+        },
+        {
+          "ask": "How do I add repository columns to an FDGridProvider TFDGPGridTableView?",
+          "command": "drag-lint repo write-grid --dfm <form.dfm> --to <FDGP view> --repo <file>"
         }
       ],
       "verified": {
         "date": "2026-12-01",
         "by": "ENGINE",
-        "build": "1.62.0-alpha",
+        "build": "1.63.0-alpha",
         "surfaceHash": "042f5b653bb1fb0535d870851d8aced127a3106d6477b58bcc33d74b4b2366d0"
       }
     },
@@ -20898,6 +21070,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "deprecated-rtl-function"
+      },
+      {
+        "id": "rule.derived-variable",
+        "title": "derived-variable",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A field that the methods of its class assign at two or more places, always with the same expression over other fields of the class (a con... (refactoring, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule derived-variable"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "derived-variable"
       },
       {
         "id": "rule.destroy-called-directly",
@@ -25760,6 +25952,26 @@
         "wikiAnchor": "prefer-case"
       },
       {
+        "id": "rule.primitive-obsession",
+        "title": "primitive-obsession",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A routine signature of four or more parameters, every one of a built-in simple type, three or more of the same type: the concept they car... (refactoring, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule primitive-obsession"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "primitive-obsession"
+      },
+      {
         "id": "rule.processmessages-in-handler",
         "title": "processmessages-in-handler",
         "group": "linting",
@@ -26358,6 +26570,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "repeated-type-switch"
+      },
+      {
+        "id": "rule.replace-temp-with-query",
+        "title": "replace-temp-with-query",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A local of a method written once, unconditionally, from a computation over fields / properties / constants only (no local, parameter, Res... (refactoring, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule replace-temp-with-query"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "replace-temp-with-query"
       },
       {
         "id": "rule.reraise-loses-stack",

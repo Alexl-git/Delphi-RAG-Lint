@@ -4,8 +4,8 @@
   "group": "graphs-reports",
   "owner": "ENGINE",
   "status": "shipped",
-  "since": "1.62.0-alpha",
-  "summary": "metrics --halstead (opt-in) adds Halstead volume, difficulty, effort and the 0..100 maintainability index of each routine body to the rows (G-53); without the flag metrics parses nothing and keeps the 1.62 output",
+  "since": "1.63.0-alpha",
+  "summary": "metrics --halstead (opt-in, G-53): Halstead volume, difficulty, effort and a 0..100 maintainability index per routine; without it the 1.62 output",
   "intro": "Read this to see when to pass --halstead, what it costs, how the Halstead numbers and the maintainability index in metrics are counted, how they roll up from routine to unit, folder and total, and when a routine stays unmeasured.",
   "wikiPage": "smell-rules-g60-and-halstead",
   "surfaces": [
@@ -24,7 +24,7 @@
   "verified": {
     "date": "2026-12-01",
     "by": "ENGINE",
-    "build": "1.62.0-alpha",
-    "surfaceHash": "0fbdce4e093d8db22d45b801fab2bec4d00fe5507b4ba37e8b14d3a6e21e1047"
+    "build": "1.63.0-alpha",
+    "surfaceHash": "4ca152969c7138b41eba5456b2fdc1a7c520f12e74e2a663a979ff07a4c7b0b7"
   }
 }

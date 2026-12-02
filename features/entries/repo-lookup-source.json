@@ -13,7 +13,7 @@
       "type": "cli",
       "verb": "repo",
       "sub": "lookup-source",
-      "usage": "drag-lint repo lookup-source (--table <T> | --form <file.dfm> | --tables) [--field <Dataset.Field>] (--repo <file> | --project <project file>) [--db <index>] [--explain] [--fail-on blocked|ranked] [--json]",
+      "usage": "drag-lint repo lookup-source (--table <T> | --form <file.dfm> | --tables) [--field <Dataset.Field>] (--repo <file> | --project <project file>) [--db <index>] [--server-unit <file>] [--explain] [--fail-on blocked|ranked] [--json]",
       "flags": [
         {
           "name": "--table",
@@ -43,6 +43,10 @@
           "arg": "<index>"
         },
         {
+          "name": "--server-unit",
+          "arg": "<file>"
+        },
+        {
           "name": "--explain"
         },
         {
@@ -54,14 +58,14 @@
         }
       ],
       "helpOrder": 122,
-      "help": ["  drag-lint repo lookup-source  (--table <T> | --form <file.dfm> | --tables) [--field <Dataset.Field>] (--repo <file> | --project <project file>) [--db <index>] [--explain] [--fail-on blocked|ranked] [--json]   (which dataset each lookup field of a form takes its values from: the holders of DESTTABLE in the form, its ancestors, its frames, the project's data modules (index) and code-created datasets named by fieldrepo.lookup.loaders; DFM test + code proof over the project index; PROVED / ACCEPTED (a dl:ok lookup-source-filtered review) / RANKED / LAYER (fieldrepo.lookup.tier fallback) / BLOCKED; --table alone = every holder of a table, --tables = the lookup tables of the repository; writes nothing; exit 1 bad arguments or a read error, 2 only with --fail-on)"]
+      "help": ["  drag-lint repo lookup-source  (--table <T> | --form <file.dfm> | --tables) [--field <Dataset.Field>] (--repo <file> | --project <project file>) [--db <index>] [--server-unit <file>] [--explain] [--fail-on blocked|ranked] [--json]   (which dataset each lookup field of a form takes its values from: the holders of DESTTABLE in the form, its ancestors, its frames, the project's data modules (index) and code-created datasets named by fieldrepo.lookup.loaders or auto-detected (a load command + LoadFromStream on one parameter); --server-unit = the ORM3 server cache unit whose region DL-LOOKUP-TABLES proves the server route per table; DFM test + code proof over the project index; PROVED / ACCEPTED (a dl:ok lookup-source-filtered review) / RANKED / LAYER (fieldrepo.lookup.tier fallback) / BLOCKED; --table alone = every holder of a table, --tables = the lookup tables of the repository; writes nothing; exit 1 bad arguments or a read error, 2 only with --fail-on)"]
     }
   ],
   "audience": "both",
   "verified": {
     "date": "2026-12-01",
     "by": "ENGINE",
-    "build": "1.62.0-alpha",
-    "surfaceHash": "ff031bb6e6d15e34eb36cc4d6d0e60e2f4e773ef12846da009ded3ea617b3203"
+    "build": "1.63.0-alpha",
+    "surfaceHash": "dfe0a1e13160c8fcc250b4695185cb4db0c251e0d74242b20d04c3b3fe0c1a26"
   }
 }

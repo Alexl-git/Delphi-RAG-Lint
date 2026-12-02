@@ -4,7 +4,7 @@
   "group": "linting",
   "owner": "ENGINE",
   "status": "shipped",
-  "since": "1.62.0-alpha",
+  "since": "1.63.0-alpha",
   "summary": "Three refactoring smells as per-file lint rules, OFF by default: temp to query, primitive signatures, derived fields (G-60)",
   "intro": "Read this to see what replace-temp-with-query, primitive-obsession and derived-variable report, what each leaves alone, and how to switch them on (all three are off by default).",
   "wikiPage": "smell-rules-g60-and-halstead",
@@ -29,7 +29,7 @@
   "verified": {
     "date": "2026-12-01",
     "by": "ENGINE",
-    "build": "1.62.0-alpha",
+    "build": "1.63.0-alpha",
     "surfaceHash": "989ae4fd1b04ebdaf8fc76c3b29a8c41f765e242eb82dc9ea38117319d2295d2"
   }
 }

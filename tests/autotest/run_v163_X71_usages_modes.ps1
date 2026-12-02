@@ -13,6 +13,7 @@
 #>
 [CmdletBinding()]
 param([string]$Exe = '', [string]$OldExe = '', [switch]$KeepScratch)
+if (-not $OldExe -and $env:DRAGLINT_OLD_EXE) { $OldExe = $env:DRAGLINT_OLD_EXE }   # battery: INT sets DRAGLINT_OLD_EXE to a pre-1.63 engine (the battery passes no -OldExe)
 $ErrorActionPreference = 'Stop'
 if ($PSVersionTable.PSVersion.Major -lt 7) { Write-Host 'needs pwsh 7' -ForegroundColor Red; exit 2 }
 $repo = (Resolve-Path "$PSScriptRoot\..\..").Path

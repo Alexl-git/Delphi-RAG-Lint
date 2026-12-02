@@ -3,6 +3,34 @@
 All notable changes to Delphi-RAG-Lint. This project is **alpha -- expect
 breaking changes** until v2.0.
 
+## v1.63.0-alpha -- 2026-12-02
+
+Extractor and resolver fingerprints change (both 1.63.0-alpha): every index is re-parsed on first use after this release. Heavy CPU for a while on large projects.
+
+- EXTRACTION (X1, EMIT): a kept symbol is updated in memory (no-op / positions-only / full UPDATE); re-indexing position-moving edits is several times faster (in-place symbols 0.76-1.16 s -> 0.08-0.16 s on 800 classes).
+- EXTRACTION (X2, PP): an include that supplies a routine body or an expression no longer breaks the host parse (same-length placeholder, no line shift); X8: incremental index notices include / transitive-constant inputs.
+- EXTRACTION (X6, FACTS): new facts for the lookup proof -- read / write mode of a library member access (X6-1), operand order of a string concat / Format (X6-2), folded string value assigned to a member such as `SQL.Text` (X6-3), argument count of a call with non-literal arguments (X6-5); X7-1: `usages` / `find-callers` bucket read-write and var-argument accesses as writes.
+- RESOLVER (X3, X4, X5, X9, RES): WriteB-style calls with expression arguments bind (G-79 residual); cast refs bind library types; `A[i].X` binds through the element type (rename of `L[i].X` on an own generic default property); overload narrowing compares parameter types by symbol, not by text.
+- GUARDS (EXT-PIN): the extractor-version guard also hashes the Storage emit SQL / column constants, the symbol-claim routines and Storage.Schema.pas.
+- REPO (LK-PROOF): `repo lookup-source` code proof reads the 1.63 index facts. A read of Filter/Filtered is no longer a doubt; SQL set in code is tested like DFM SQL; Open's argument count comes from the index (fixes a 1.62 false proof for `Open(` + line break); the .dpr CreateForm order breaks a tie between data modules; table loaders are auto-detected and provable from their TABLE= / WHERE= payload. New `--server-unit <file>` proves the ORM3 server's lookup route from region DL-LOOKUP-TABLES. An older index, and the no-index path, answer as 1.62.
+- REPO (RG-MODEL): field repository schema 8 -- column facts, FIB_VERSION, enum ordinal / legacy code / caption, DL_TABLES_INFO / DL_INDICES / DL_INDEX_SEGMENTS / DL_ENUM_TYPES; `repo migrate` takes a schema-7 file to 8; #DLREPO 8. `repo refresh-schema` / `seed-fb` capture the schema-8 facts (column position, own default, COMPUTED BY, identity, precision, charset, collation, COMMENT ON, CHECK text, constraint index, sequence options, global temporary / external tables, indices) from a live database or `--ddl` and stamp DL_META schema_facts_version = 8; `repo check` gains 9 schema-8 rules.
+- REPO (RG-FIB): `repo import-fb` fills FIB_VERSION (schema 8); new `repo gen-fib-consumer --table T --mode const|dfm`.
+- REPO (RG-PROC): procedural-object regeneration engine (RegenProc: generate from the model; RegenProcFb: read back, rebuild on Firebird and compare); no verb yet, the `repo regen` verbs come with 1.64.
+- REPO (FR3-WRITE): `repo write-grid` writes into an FDGridProvider TFDGPGridTableView: new columns are TFDGPGridColumn, the table comes from DescribeKey TABLE=, and the handler macros of unbound entries are expanded in the provider dialect (`TFDGPGridTableView(view).FieldValue(record, 'F')`, Null-safe `.AsX` map). Writes, unknown members and a unit without System.Variants are blocked. Covered by a compile + load + run test.
+- REPO (FR-BUGS): `repo describe --json` emits LF in PROPERTIES; seed stores generator values above 2^31; `repo restore` of a #DLREPO 7 backup yields schema 8.
+- REPO (REV-FR): `repo read-grid` stores an auto-created layout group (TdxLayoutAutoCreatedGroup) so `write-grid` writes it back as auto-created, not as a bordered group; `repo gen-events` remarks each field of an inherited-form view whose column only the ancestor declares; layout-view gen-events covered by a compile + load test.
+- SDK (FR3-FDGP2): the Pascal reader DragLint.RepoDescribe accepts repository schema 8 (no newer-schema remark). FDGridProvider designer: re-apply repository attributes to existing columns with a tabbed diff (FDGP hg 3e0ca8ff0383).
+- SDK (LK-IFACE): lookup layer SDK (sdk\pascal\lookup): interface, in-memory fake, conformance suite LC01-LC11.
+- RULES (Q2RULES2, G-60): new OFF-by-default hint rules `replace-temp-with-query`, `primitive-obsession`, `derived-variable`. Rule count 485 -> 488.
+- METRICS (Q2RULES2 G-53, METRICS-PERF): Halstead volume / difficulty / effort and a 0..100 maintainability index per routine (sum / max / mean / min above routine level), JSON `halstead_*` + `maintainability(_min)`, text column `mi` -- opt-in `metrics --halstead`; the default `metrics` run is not slower than 1.62 (tree walk by cursor).
+- RULES (FP-TAIL163): hardcoded-string skips DUnit/DUnitX assertion text, programmer-error exception constructors and `CodeLocation:` diagnostics outside dialogs; method-pascalcase skips handlers bound by After* / Before* DFM events; global-formatsettings-modified also reports Inc / var-argument writes of FormatSettings members (lint-all, 1.63 index); find-callers tags [readwrite] / [var].
+- RULES (LINT-BUGS): review-marker-unused reports a dead `// dl:ok` trailing a `///` line; value-param-assigned catches Inc / Dec / var-argument writes of a by-value record parameter's fields; missing-const-param covers read-only plain records.
+- LINT (EXT-READERS): redundant-cast proves a cast to a library type whose operand is a library property or field (`TStrings(Memo.Lines)`, `TComponent(Owner)`) from the platform library index; such a site was silent before.
+- REVFIX (REV-MISC): bare-except no longer counts a `raise` inside a string or comment; `cycles --fix` explains the F2039 self-lock; site `DRAGLINT_PROFILE` splits callers / impact.
+- SITE (SITE-PERF): resolved callers are read once per symbol and impact walks over the cache (site build about 20 % faster on a 1168-page index).
+- PLUGIN (SHUT2): closures the IDE plugin queued for the main thread are withdrawn before the plugin unloads (a pending one could run in the unloaded BPL: access violation in rtl370.bpl at IDE exit). The teardown log brackets seven more finalizations and its last line adds `queued pending=N`.
+- PLUGIN (LK-MENU): the Field Repository field dialog shows the lookup tier and a Lookup source column (`repo lookup-source`); the General options page names `fieldrepo.lookup.tier`.
+- TESTS (TESTINFRA4): re-parse acceptance table tool (tests\autotest\reparse_acceptance.ps1); 5 load-flaky runners run serial; run_mcp_config_verb no longer aborts on a locked ~\.claude.json.
 ## v1.62.0-alpha -- 2026-12-01
 
 Extractor and resolver fingerprints are unchanged: no re-parse after this release.

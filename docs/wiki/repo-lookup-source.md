@@ -118,7 +118,14 @@ In the IDE the field dialogs of the Field Repository menu (Write Field Info into
 hint (`Lookup tier: 2 (a generated TFDQuery)`; `unknown` when the engine has no `repo lookup-source`) and a **Lookup source**
 column: for a lookup field the status and the holder that `repo lookup-source --form <dfm> --json` chose (`PROVED dmMain.qryUnits`),
 else the generated fallback (`BLOCKED qryLookupUNITS`); blank for every other field. The dialog only reports: the tier is changed
-in the project file, and Options > drag-lint > General > Field Repository names the key.
+in the project file, and the Field Repository group on the General page of the drag-lint IDE options names the key.
+
+## 1.63: what is proved
+
+With a 1.63 index the code proof reads the new index facts (filter reads, SQL set in code, Open's argument count,
+CreateForm order, table loaders): see [repo-lookup-source-proof](repo-lookup-source-proof.md). The flag
+`--server-unit <uDLLookupCache_SERVER.PAS>` adds one line per table, `server: route for <T> proved | not served | not known -- <reason>`,
+read from the unit's DL-LOOKUP-TABLES region; it is refused with `--tables`.
 
 ## See also
 

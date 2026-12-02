@@ -5,8 +5,8 @@
   "owner": "ENGINE",
   "status": "shipped",
   "since": "1.60.0-alpha",
-  "summary": "Adds the columns a cxGrid table / banded / layout view, an FDGridProvider TFDGPGridTableView or a TDBGrid lacks for the fields and unbound entries of a repository table; add only, dry run by default",
-  "intro": "Read this when a grid of a form should show the fields of its table. `drag-lint repo write-grid --dfm <form.dfm> --to <view> --repo <file>` prints the columns it would add, in repository order after the existing ones; --apply or --select writes them with a backup of the DFM and the unit. An existing column is never changed and nothing is deleted. Unbound entries get their draw / display-text handlers; a TDBGrid gets Columns items. A banded view gets bands and Position, a layout view its items and groups (schema 7: repo migrate --apply). An FDGridProvider TFDGPGridTableView (1.63) gets TFDGPGridColumn items, its table from DescribeKey TABLE=, and handler macros read the provider row (TFDGPGridTableView(view).FieldValue(record, 'F')).",
+  "summary": "Adds the columns a cxGrid view, an FDGridProvider TFDGPGridTableView or a TDBGrid lacks for the fields of a repository table; add only, dry run by default",
+  "intro": "Read this when a grid of a form should show the fields of its table. `drag-lint repo write-grid --dfm <form.dfm> --to <view> --repo <file>` prints the columns it would add after the existing ones; --apply or --select writes them with a backup. Nothing existing is changed or deleted. Unbound entries get their handlers; a TDBGrid gets Columns items; banded and layout views get bands / groups (schema 7+). An FDGridProvider TFDGPGridTableView (1.63) gets TFDGPGridColumn items, its table from DescribeKey TABLE= and provider-dialect handler macros.",
   "wikiPage": "repo-write-grid",
   "surfaces": [
     {
@@ -83,7 +83,7 @@
   "verified": {
     "date": "2026-12-01",
     "by": "ENGINE",
-    "build": "1.62.0-alpha",
+    "build": "1.63.0-alpha",
     "surfaceHash": "042f5b653bb1fb0535d870851d8aced127a3106d6477b58bcc33d74b4b2366d0"
   }
 }
