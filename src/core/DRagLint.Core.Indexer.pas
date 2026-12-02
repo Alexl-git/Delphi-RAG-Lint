@@ -2602,7 +2602,7 @@ begin
       Inc(LineStart);
     end;
     Off:= LineStart + S.HostCol - 1;
-    if (Line <> S.HostLine) or (Off + 1 >= N) then Continue;
+    if (Line <> S.HostLine) or (Off < 0) or (Off + 1 >= N) then Continue;
     E:= Off + 1;
     if ARaw[Off] = BRACE_OPEN then
     begin
