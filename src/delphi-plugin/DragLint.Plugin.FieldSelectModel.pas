@@ -291,6 +291,7 @@ implementation
 uses
   System.SysUtils,
   System.StrUtils,
+  System.Math,
   System.JSON;
 
 const
@@ -599,16 +600,12 @@ begin
 end;
 
 function LookupTierText(pTier: Integer): string;
+const
+  TIER_TEXT: array[0..3] of string = ('not set (fieldrepo.lookup.tier in drag-lint-project.json)', '1 (a generated TFDTable)',
+    '2 (a generated TFDQuery)', '3 (the ORM3 lookup layer)');
 begin
-  case pTier of
-    0: Result := 'not set (fieldrepo.lookup.tier in drag-lint-project.json)';
-    1: Result := '1 (a generated TFDTable)';
-    2: Result := '2 (a generated TFDQuery)';
-    3: Result := '3 (the ORM3 lookup layer)';
-  else
-    Result := 'unknown (no answer from repo lookup-source)';
-  end;
-  Result := 'Lookup tier: ' + Result;
+  Result := 'Lookup tier: ' + (if InRange(pTier, Low(TIER_TEXT), High(TIER_TEXT)) then TIER_TEXT[pTier]
+    else 'unknown (no answer from repo lookup-source)');
 end;
 
 { The source of one lookup: the chosen holder with its status, else the generated fallback, else the status alone. }
