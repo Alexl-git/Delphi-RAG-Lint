@@ -1881,7 +1881,8 @@ type
     /// <summary>Column companion of DstLine (same base as refs.start_col).</summary>
     DstCol     : Integer;
     /// <summary>'arg': 0-based argument position; 'outparam': 0-based declared parameter position; a 'global'
-    /// row the calls pass derived from a var / out argument: that argument's position; else -1.</summary>
+    /// row the calls pass derived from a var / out argument: that argument's position (1.63 FOLD-FLOW F11: also a
+    /// 'field' row from a var / out argument F or Self.F, and a qualified U.G argument); else -1.</summary>
     DstIndex   : Integer;
     /// <summary>Callee / member / field / global leaf name as written; '' for 'result' and 'outparam' (the
     /// parameter name for 'outparam').</summary>
@@ -1892,7 +1893,9 @@ type
     SrcKind    : string ;
     /// <summary>'param': 0-based declared position (Self excluded); 'argout': the argument position; else -1.</summary>
     SrcIndex   : Integer;
-    /// <summary>'ref': the feeding ref's start_line; 'argout': the earlier call ref's start_line; else 0.</summary>
+    /// <summary>'ref': the feeding ref's start_line; 'argout': the earlier call ref's start_line; 'field' (1.63 FOLD-FLOW
+    /// F1): the field read's start_line (bare F or Self.F; through a local: the read, not the use) -- an index
+    /// written before 1.63 has 0 there; else 0.</summary>
     SrcLine    : Integer;
     /// <summary>Column companion of SrcLine; 0 when SrcLine is 0.</summary>
     SrcCol     : Integer;
