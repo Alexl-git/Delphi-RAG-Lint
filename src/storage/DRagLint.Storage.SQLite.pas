@@ -22931,7 +22931,7 @@ var
     begin
       Ids:= nil;
       QAnc.ParamByName('o').AsLargeInt:= AOwner;
-      QAnc.Open;
+      QAnc.Open;  // dl:ok dataset-open-without-close@2460 -- REVIEWED 2026-12-02 (v163 INT2): memo read of a local SQLite query; QAnc is freed (and so closed) in PersistGlobalArgWrites' outer finally, and an exception here aborts the whole pass
       while not QAnc.Eof do
       begin
         Ids:= Ids + [QAnc.Fields[0].AsLargeInt];
@@ -23031,7 +23031,7 @@ begin
       if (Length(Src) > 0)
          and ((not IsField) or (SelfReceiver(Src, FLine.AsInteger, FCol.AsInteger)
                                 and OwnsField(FOwn.AsLargeInt, FCls.AsLargeInt)))
-         and LocateArgument(Src, FLine.AsInteger, FCol.AsInteger, Callee, CL, CC, Idx) then
+         and LocateArgument(Src, FLine.AsInteger, FCol.AsInteger, Callee, CL, CC, Idx) then  // dl:ok duplicate-code@9e3b -- REVIEWED 2026-12-02 (v163 INT2): the argout-global pass mirrors PersistArgUses' locate + per-file callee-row load on purpose (FOLD-FLOW F11); the two differ in the filter and the row written, a shared helper would hide that
       begin
         if FFile.AsLargeInt <> RowsFile then
         begin

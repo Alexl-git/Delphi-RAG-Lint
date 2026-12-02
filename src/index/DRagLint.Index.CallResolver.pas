@@ -13487,7 +13487,7 @@ end;
       procedural value) or the project declares a routine / class member of
       the name, BindBare -- the enclosing class's library ancestor,
       then a library routine of a used unit. }
-function TCallResolver.BindExternally(const ACallRef: TReference; const AReceiver: string; ATypeId: Int64;  // dl:ok too-many-exit-points@0825 -- REVIEWED 2026-10-28 (item 4, lane R4R): one exit per receiver shape -- bare, project type, by-name type, untyped head -- plus the declines that keep a library name from overriding the project's own declaration; each is a distinct outcome the comment above lists in order.
+function TCallResolver.BindExternally(const ACallRef: TReference; const AReceiver: string; ATypeId: Int64;  // dl:ok too-many-exit-points@48d3, cyclomatic-complexity@3e6a -- REVIEWED 2026-12-02 (v163 INT2, after FOLD-RES F5 mark strip; first 2026-10-28 item 4, lane R4R): one exit per receiver shape -- bare, project type, by-name type, untyped head -- plus the declines that keep a library name from overriding the project's own declaration; each is a distinct outcome the comment above lists in order; complexity 35 is the same shape ladder (FOLD-RES F5 added the subscript-mark strip).
   var AText: TRcvTypeText): string;
 var
   Reason  : string;

@@ -1034,7 +1034,7 @@ begin
   Result:= True;
 end;
 
-function TRefTypeScan.StaticType(const ANode: TTSNode): TExprType;  // dl:ok too-many-exit-points@59e0 -- REVIEWED 2026-11-05: guard clauses, each declining a shape the rule cannot prove
+function TRefTypeScan.StaticType(const ANode: TTSNode): TExprType;  // dl:ok too-many-exit-points@8609 -- REVIEWED 2026-12-02 (v163 INT2, after FOLD-RES F6 subscript exit): guard clauses, each declining a shape the rule cannot prove
 var
   Fact: TRefFact;
 begin
