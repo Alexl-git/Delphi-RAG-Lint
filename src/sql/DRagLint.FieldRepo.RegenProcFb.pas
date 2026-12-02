@@ -1,4 +1,4 @@
-unit DRagLint.FieldRepo.RegenProcFb;  // dl:ok unit-used-by-no-unit@8157 -- RG-PROC engine listed in drag-lint.dpr for index completeness (unit-not-in-dpr); its caller is the 1.64 RG-CLI regen verb + RegenProcTests.dpr
+unit DRagLint.FieldRepo.RegenProcFb;
 
 { drag-lint 1.63 -- lane RG-PROC (PLAN-163 G3 + N2): the Firebird half of procedural-object regeneration.
   ReadProceduralObjects reads the catalog of a source database in ONE read-only SNAPSHOT transaction;

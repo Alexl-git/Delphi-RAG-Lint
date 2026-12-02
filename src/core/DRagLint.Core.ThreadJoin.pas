@@ -129,6 +129,7 @@ implementation
 uses
     Winapi.Windows
   , System.SysUtils
+  , System.Math
   , System.SyncObjs
   ;
 
@@ -218,13 +219,15 @@ begin
   Result:= GetCurrentThreadId = MainThreadID;
 end;
 
-{ Wraps AProc so the pending count drops when it runs. }
+{ Wraps AProc so the pending count drops when it runs. v164 CLI-TAILS: StopOwnedQueue has already zeroed the count (and
+  booked the closures as withdrawn); a closure RemoveQueuedEvents could not withdraw (a delayed ForceQueue) that still runs
+  afterwards must not decrement it again, or the count goes negative and the summary subtracts a closure it already added. }
 function Counted(const AProc: TThreadProcedure): TThreadProcedure;
 begin
   Result:=
     procedure
     begin
-      TInterlocked.Decrement(GQueuePending);
+      if not GQueueStopped then TInterlocked.Decrement(GQueuePending);
       AProc();
     end;
 end;
@@ -261,7 +264,7 @@ end;
 
 function OwnedQueuePending: Integer;
 begin
-  Result:= TInterlocked.CompareExchange(GQueuePending, 0, 0);
+  Result:= Max(0, TInterlocked.CompareExchange(GQueuePending, 0, 0));
 end;
 
 function StopOwnedQueue: Integer;

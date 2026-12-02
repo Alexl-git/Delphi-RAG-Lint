@@ -10750,7 +10750,7 @@ var
   JHandles   : TJSONArray    ; { 1.36.0 handle / handle-all rows }
   JImpact    : TJSONArray    ;
 
-  procedure AddRefRow(AArr: TJSONArray; const AFile: string; ALine, ACol: Integer; const AResolution: string);
+  procedure AddRefRow(AArr: TJSONArray; const AFile: string; ALine, ACol: Integer; const AResolution, AAccess: string);
   var
     O: TJSONObject;
   begin
@@ -10758,6 +10758,8 @@ var
     O.AddPair('file', AFile);
     O.AddPair('line', TJSONNumber.Create(ALine));
     O.AddPair('col' , TJSONNumber.Create(ACol ));
+    { v164 CLI-TAILS: a readwrite / var site sits in writes but is NOT a plain write -- say so (absent on a plain row and on a pre-1.63 index). }
+    if MatchText(AAccess, [REF_ACCESS_READWRITE, REF_ACCESS_VAR]) then O.AddPair('access', AAccess);
     if AResolution <> '' then O.AddPair('resolution', AResolution); { XERJ item 3: LAST key }
     AArr.AddElement(O);
   end;
@@ -10793,7 +10795,8 @@ var
       begin
         if (AArgs.Limit > 0) and (I >= AArgs.Limit) then Break;
         var O: TJSONObject:= AGroups[G].Items[I] as TJSONObject;
-        Writeln(Format('  %-10s %s:%s:%s%s', [ANames[G], O.GetValue<string>('file'), O.GetValue<string>('line'), O.GetValue<string>('col'),
+        Writeln(Format('  %-10s %s:%s:%s%s%s', [ANames[G], O.GetValue<string>('file'), O.GetValue<string>('line'), O.GetValue<string>('col'),
+          if O.GetValue('access') <> nil then '  [' + O.GetValue<string>('access') + ']' else '',
           if O.GetValue('resolution') <> nil then '  [' + O.GetValue<string>('resolution') + ']' else '']));
       end;
   end;
@@ -10981,7 +10984,7 @@ begin
         JDecls.AddElement(DeclO);
       end;
 
-      for R in Refs do AddRefRow(GroupFor(R, Decls), Store.GetFilePath(R.FileId), R.StartLine, R.StartCol, R.Resolution);
+      for R in Refs do AddRefRow(GroupFor(R, Decls), Store.GetFilePath(R.FileId), R.StartLine, R.StartCol, R.Resolution, R.AccessMode);
 
       { GitHub #14 follow-up (1.52): a routine walks its RESOLVED callers, as impact does; a type or
         variable keeps the by-name walk. }

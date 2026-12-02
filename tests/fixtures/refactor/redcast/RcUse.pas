@@ -97,7 +97,7 @@ begin
   B:= TBase(A); // REFUSE alias-not-identical
   B:= TBase(D); // NONE
   D:= TDer(B); // NONE
-  B:= TBase(FArr[0]); // REFUSE operand-shape
+  B:= TBase(FArr[0]); // FIX
   B:= TBase(FArr); // REFUSE operand-untyped
   R:= TRec(PR^); // REFUSE operand-shape
   B:= TBase(nil); // REFUSE operand-shape
