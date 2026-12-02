@@ -246,6 +246,12 @@ type
       FQExtFacts             : array[0..16] of TFDQuery; { 1.56 EXT-S / 1.61 EMIT: PutExtFacts statements, prepared on first use (ExtFactsSql) }  // dl:ok referenced-never-set@7c8e -- REVIEWED 2026-12-01 EXT163-EMIT: FP -- the array ELEMENTS are assigned in PutExtFacts.Prepared (FQExtFacts[AIdx]:= Result); re-hashed after the 1.63 resize
       FQPutMustWrites        : TFDQuery     ; { 1.56 EXT-S (B5): symbol_facts.must_writes UPDATE, prepared on first use }
     FQInsSymbolFacts       : TFDQuery     ; { 1.63 F4: FQPutSymbolFacts' INSERT OR IGNORE twin, prepared on first use }
+      FQInsSymbolDoc         : TFDQuery     ; { 1.65 X13: FQUpsertSymbolDoc's INSERT OR IGNORE twin, prepared on first use }
+      FPassMemoDepth         : Integer      ; { 1.65 X13: > 0 while ResolveCallTargets runs -- see BeginPassReadMemo }
+      FPassSymRows           : TDictionary<Int64, TSymbol>; { 1.65 X13: GetSymbolById rows read a FILE at a time during the pass }
+      FPassSymMissing        : TDictionary<Int64, Boolean>; { 1.65 X13: ids GetSymbolById found no row for during the pass }
+      FPassHelpers           : TDictionary<Int64, TArray<THelperEdge>>; { 1.65 X13: FindHelpersOfTypeSymbol answers during the pass }
+      FQSymFileBlock         : TFDQuery     ; { 1.65 X13: every symbols row of the file that holds :id, prepared on first use }
       FQFileFacts            : array[0..13] of TFDQuery; { 149 EX2: 3 deletes + 3 inserts (150 PP: + pp_directives delete / insert; 151 ST: + dfm_properties, comment_facts; 1.52 BK-EXTRA: + attributes), prepared on first use (FF_* in PutFileFacts) }  // dl:ok referenced-never-set@592a -- FP: the array ELEMENTS are assigned in PutFileFacts.Prepared (FQFileFacts[AIdx]:= Result)
       FQDeleteFileSymbols    : TFDQuery     ;
       FQDeleteFileRefs       : TFDQuery     ;
@@ -1130,6 +1136,10 @@ type
       procedure CorrectFtsShadowStats;
       procedure DropSearchTriggers;
       procedure RebuildSearchFts;
+      { 1.65 X13: the call pass's read memo; see the notes at the bodies. }
+      procedure BeginPassReadMemo;
+      procedure EndPassReadMemo;
+      function PassSymbolById(AId: Int64; out ASymbol: TSymbol): Boolean;
       procedure FinishSymbolClaims;
       procedure CommitSymbolClaimScope;
       procedure DetachSymbolIds(ASkipEmitOwned: Boolean);
@@ -8542,6 +8552,11 @@ begin
   for var EXQ: TFDQuery in FQExtFacts do EXQ.Free; { 1.56 EXT-S }
   FQPutMustWrites.Free;
   FQInsSymbolFacts.Free;
+  FQInsSymbolDoc.Free;
+  FQSymFileBlock.Free;
+  FPassSymRows.Free;
+  FPassSymMissing.Free;
+  FPassHelpers.Free;
   FQGetSymbolFacts.Free;
   FQFindByDocTag.Free;
   FQFindUndocumented.Free;
@@ -16984,35 +16999,54 @@ procedure TSQLiteSymbolStore.UpsertSymbolDoc(const AToken: TFileTxToken; ASymbol
 // Helper: assign a nullable text param without changing its pre-declared
 // DataType. Using AsString would silently flip DataType to ftString and break
 // the next call with [SQLite]-338 "Param type changed".
-  procedure SetNullableText(const AParamName: string; const AValue: string);
+  procedure SetNullableText(AQ: TFDQuery; const AParamName: string; const AValue: string);
   begin
-    with FQUpsertSymbolDoc.ParamByName(AParamName) do
-      if AValue = '' then Clear else Value:= AValue;
+    if AValue = '' then AQ.ParamByName(AParamName).Clear else AQ.ParamByName(AParamName).Value:= AValue;
   end;
+
+  procedure BindDoc(AQ: TFDQuery);
+  begin
+    AQ.ParamByName('sid').AsLargeInt:= ASymbolId;
+    AQ.ParamByName('fmt').AsWideString:= DocFormatToStr(ADoc.Format);
+    AQ.ParamByName('raw').AsWideString:= ADoc.RawBlock;
+    // Use Value := (not AsString :=) so DataType stays as pre-declared ftWideMemo.
+    // AsString := implicitly changes DataType to ftString, which raises
+    // [SQLite]-338 on subsequent calls once the query is Prepared.
+    SetNullableText(AQ, 'sum', ADoc.Summary    );
+    SetNullableText(AQ, 'rem', ADoc.Remarks    );
+    SetNullableText(AQ, 'ret', ADoc.ReturnsText);
+    if Length(ADoc.Params) = 0 then AQ.ParamByName('pj').Clear
+    else AQ.ParamByName('pj').Value:= ParamsToJson(ADoc.Params);
+    if Length(ADoc.Exceptions) = 0 then AQ.ParamByName('ej').Clear
+    else AQ.ParamByName('ej').Value:= ExceptionsToJson(ADoc.Exceptions);
+    SetNullableText(AQ, 'ex', ADoc.ExampleText);
+    if Length(ADoc.SeeAlso) = 0 then AQ.ParamByName('sj').Clear
+    else AQ.ParamByName('sj').Value:= SeeAlsoToJson(ADoc.SeeAlso);
+    SetNullableText(AQ, 'since', ADoc.SinceText);
+    AQ.ParamByName('dep').AsInteger:= Ord(ADoc.Deprecated);
+    AQ.ParamByName('sl').AsInteger:= ADoc.StartLine;
+    AQ.ParamByName('el').AsInteger:= ADoc.EndLine;
+  end;
+
 begin
   if not ADoc.HasContent then Exit;
-  FQUpsertSymbolDoc.ParamByName('sid').AsLargeInt:= ASymbolId;
-  FQUpsertSymbolDoc.ParamByName('fmt').AsWideString:= DocFormatToStr(ADoc.Format);
-  FQUpsertSymbolDoc.ParamByName('raw').AsWideString:= ADoc.RawBlock;
-
-  // Use Value := (not AsString :=) so DataType stays as pre-declared ftWideMemo.
-  // AsString := implicitly changes DataType to ftString, which raises
-  // [SQLite]-338 on subsequent calls once the query is Prepared.
-  SetNullableText('sum', ADoc.Summary    );
-  SetNullableText('rem', ADoc.Remarks    );
-  SetNullableText('ret', ADoc.ReturnsText);
-  if Length(ADoc.Params) = 0 then FQUpsertSymbolDoc.ParamByName('pj').Clear
-  else FQUpsertSymbolDoc.ParamByName('pj').Value:= ParamsToJson(ADoc.Params);
-  if Length(ADoc.Exceptions) = 0 then FQUpsertSymbolDoc.ParamByName('ej').Clear
-  else FQUpsertSymbolDoc.ParamByName('ej').Value:= ExceptionsToJson(ADoc.Exceptions);
-  SetNullableText('ex', ADoc.ExampleText);
-  if Length(ADoc.SeeAlso) = 0 then FQUpsertSymbolDoc.ParamByName('sj').Clear
-  else FQUpsertSymbolDoc.ParamByName('sj').Value:= SeeAlsoToJson(ADoc.SeeAlso);
-  SetNullableText('since', ADoc.SinceText);
-
-  FQUpsertSymbolDoc.ParamByName('dep').AsInteger:= Ord(ADoc.Deprecated);
-  FQUpsertSymbolDoc.ParamByName('sl').AsInteger:= ADoc.StartLine;
-  FQUpsertSymbolDoc.ParamByName('el').AsInteger:= ADoc.EndLine;
+  { 1.65 X13: the 1.63 F4 shape (PutSymbolFacts) for symbol_docs -- INSERT OR IGNORE first, the
+    INSERT OR REPLACE only when that wrote nothing (a row for the symbol exists). Same row either
+    way: with no conflict REPLACE IS an insert. In place every REPLACE pays the conflict path
+    against the FTS5 / FK state the re-emit left (measured on symbol_facts in 1.63: ~10x). }
+  if FQInsSymbolDoc = nil then
+  begin
+    FQInsSymbolDoc:= TFDQuery.Create(nil);
+    FQInsSymbolDoc.Connection:= FConn;
+    FQInsSymbolDoc.SQL.Text  := StringReplace(FQUpsertSymbolDoc.SQL.Text, 'INSERT OR REPLACE INTO', 'INSERT OR IGNORE INTO', []);
+    for var P:= 0 to FQUpsertSymbolDoc.Params.Count - 1 do
+      FQInsSymbolDoc.Params[P].DataType:= FQUpsertSymbolDoc.Params[P].DataType;
+    FQInsSymbolDoc.Prepare;
+  end;
+  BindDoc(FQInsSymbolDoc);
+  FQInsSymbolDoc.ExecSQL;
+  if FQInsSymbolDoc.RowsAffected > 0 then Exit;
+  BindDoc(FQUpsertSymbolDoc);
   FQUpsertSymbolDoc.ExecSQL;
 end; // begin
 
@@ -17958,6 +17992,7 @@ begin
     per-call TFDQuery setup, on EVERY index run that wrote a file.
     run_purity_symbol_lookup_cost.ps1. Same SQL and row mapper as the fallback
     below, so the row returned is identical. }
+  if (FPassMemoDepth > 0) and PassSymbolById(AId, Result) then Exit;
   if FQGetSymbolById <> nil then
   begin
     if FQGetSymbolById.Active then FQGetSymbolById.Close;
@@ -17980,6 +18015,67 @@ begin
   finally
     Q.Free;
   end;
+end;
+
+{ 1.65 X13 PASS READ MEMO. ResolveCallTargets asks GetSymbolById for every distinct symbol a
+  ref binds to (the resolver memoizes per id, so the cost is one FireDAC open per DISTINCT
+  id): 35k bare value reads on a 1,226-file corpus, ~10 s of one fresh index -- almost all of
+  them locals and parameters of the file being resolved. During the pass a miss reads the
+  WHOLE file that holds the id in one statement and answers its other rows from memory.
+  Sound because nothing the pass runs writes the symbols or type_helpers tables (both are
+  final before the calls stage; the pass writes refs, edges and derived rows only); the
+  rows come from the same SELECT * and the same mapper, so each answer is the row the
+  single-row read returns. Depth-counted: a nested pass shares the memo, the outermost
+  End frees it. Bounded: above PASS_SYM_ROWS_MAX rows the row memo starts again. }
+const
+  PASS_SYM_ROWS_MAX = 200000;
+
+procedure TSQLiteSymbolStore.BeginPassReadMemo;
+begin
+  Inc(FPassMemoDepth);
+  if FPassMemoDepth > 1 then Exit;
+  FPassSymRows:= TDictionary<Int64, TSymbol>.Create;
+  FPassHelpers:= TDictionary<Int64, TArray<THelperEdge>>.Create;
+end;
+
+procedure TSQLiteSymbolStore.EndPassReadMemo;
+begin
+  if FPassMemoDepth <= 0 then Exit;
+  Dec(FPassMemoDepth);
+  if FPassMemoDepth > 0 then Exit;
+  FreeAndNil(FPassSymRows);
+  FreeAndNil(FPassHelpers);
+end;
+
+{ True when the memo answered: the row read with its file's block. False (the caller reads
+  the one row as before) when the block holds no row with that id. }
+function TSQLiteSymbolStore.PassSymbolById(AId: Int64; out ASymbol: TSymbol): Boolean;
+var
+  S: TSymbol;
+begin
+  if FPassSymRows.TryGetValue(AId, ASymbol) then Exit(True);
+  if FPassSymRows.Count >= PASS_SYM_ROWS_MAX then FPassSymRows.Clear;
+  if FQSymFileBlock = nil then
+  begin
+    FQSymFileBlock:= TFDQuery.Create(nil);
+    FQSymFileBlock.Connection:= FConn;
+    FQSymFileBlock.SQL.Text  := 'SELECT * FROM symbols WHERE file_id = (SELECT file_id FROM symbols WHERE id = :id)';
+    FQSymFileBlock.ParamByName('id').DataType:= ftLargeint;
+    FQSymFileBlock.Prepare;
+  end;
+  FQSymFileBlock.ParamByName('id').AsLargeInt:= AId;
+  FQSymFileBlock.Open;
+  try
+    while not FQSymFileBlock.Eof do
+    begin
+      S:= ReadSymbolFromQuery(FQSymFileBlock);
+      FPassSymRows.AddOrSetValue(S.Id, S);
+      FQSymFileBlock.Next;
+    end;
+  finally
+    FQSymFileBlock.Close;
+  end;
+  Result:= FPassSymRows.TryGetValue(AId, ASymbol);
 end;
 
 { The canonical long spelling of an existing path (every 8.3 component
@@ -23338,6 +23434,7 @@ begin
     this pass would still pay, so it must be measured separately from the stream
     below rather than hidden inside one total. }
   TMaps:= ResolveSecs(T0) - TClear;
+  BeginPassReadMemo; { 1.65 X13: ended in the finally below }
   Q         := TFDQuery.Create(nil);
   UpdRcv    := TFDQuery.Create(nil);
   QIsRoutine:= TFDQuery.Create(nil);
@@ -24066,6 +24163,7 @@ begin
     QTwin.Free;
     QStale.Free;
     Resolver.Free;
+    EndPassReadMemo;
   end; // try
   { 1.53.0 GH18: bindings that moved outside the changed files can move others in their
     routines -- see "WHAT ELSE DEPENDS ON A CHANGED SYMBOL". }
@@ -24639,6 +24737,8 @@ var
   Q   : TFDQuery           ;
   List: TList<THelperEdge>;
 begin
+  { 1.65 X13: during ResolveCallTargets the answer per type is read once -- see PASS READ MEMO }
+  if (FPassMemoDepth > 0) and FPassHelpers.TryGetValue(ATargetSymbolId, Result) then Exit;
   List:= TList<THelperEdge>.Create;
   Q:= TFDQuery.Create(nil);
   try
@@ -24654,6 +24754,7 @@ begin
     Q.Free;
     List.Free;
   end;
+  if FPassMemoDepth > 0 then FPassHelpers.AddOrSetValue(ATargetSymbolId, Result);
 end;
 
 function TSQLiteSymbolStore.FindHelperMemberNamesInUnit(AUnitSymbolId: Int64): TArray<string>;
