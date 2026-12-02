@@ -8,13 +8,22 @@
 [CmdletBinding()]
 param(
   [string]$Dpr     = '',
-  [string]$WorkDir = "$env:TEMP\drag-lint-receiver-match-$PID"
+  [string]$WorkDir = "$env:TEMP\drag-lint-receiver-match-$PID",
+  # 1.64 TESTINFRA5c: a prebuilt ReceiverMatchTests.exe to run instead of compiling the dpr (default: build it, as before).
+  [string]$Exe    = ''
 )
 # Defaults that need the script path are resolved HERE, not in param(): Windows PowerShell 5 run with
 # -File leaves $PSScriptRoot/$MyInvocation empty inside an advanced script's param block (Repo became C:\).
 if (-not $Dpr) { $Dpr = "$PSScriptRoot\..\ReceiverMatchTests.dpr" }
 try {
 $ErrorActionPreference = 'Stop'
+if ($Exe) {
+  if (-not (Test-Path -LiteralPath $Exe)) { Write-Host "FATAL: -Exe not found: $Exe" -ForegroundColor Red; exit 2 }
+  & $Exe
+  $rc0 = $LASTEXITCODE
+  if ($rc0 -eq 0) { Write-Host 'PASS' -ForegroundColor Green } else { Write-Host 'FAIL' -ForegroundColor Red }
+  exit $rc0
+}
 if (-not (Test-Path $Dpr)) { Write-Host "FATAL: dpr not found: $Dpr" -ForegroundColor Red; exit 2 }
 $Dpr     = (Resolve-Path $Dpr).Path
 $DprDir  = Split-Path $Dpr -Parent

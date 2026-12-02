@@ -1,0 +1,14 @@
+# plan 04a08a1a04fb6f64
+write-grid ORDERS -> DBGrid1 (TDBGrid) in uGridWrite.dfm: 7 changes, 2 blocked
+direction repo-to-dfm, 7 changes, 2 blocked, 0 unchecked
+[1] insert uGridWrite.dfm DBGrid1 Columns[1]:  -> QTY
+[2] insert uGridWrite.dfm DBGrid1 Columns:  -> STATUS_ICON
+  BLOCKED: TDBGrid has no unbound column
+[3] insert uGridWrite.dfm DBGrid1 Columns[2]:  -> PRICE
+[4] insert uGridWrite.dfm DBGrid1 Columns[3]:  -> TOTAL (calculated)
+[5] insert uGridWrite.dfm DBGrid1 Columns[4]:  -> STATUS_NAME (lookup)
+[6] insert uGridWrite.dfm DBGrid1 Columns[5]:  -> NOTE
+  NOTE: memOrders has no persistent field NOTE: the column shows nothing until it has (Write Field Info into Dataset)
+[7] insert uGridWrite.dfm DBGrid1 Columns:  -> LABEL_TEXT
+  BLOCKED: TDBGrid has no unbound column
+dry run: nothing written (add --apply, or --select <file> with the # plan line and the ids, to write)

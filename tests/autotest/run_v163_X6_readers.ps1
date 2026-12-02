@@ -1,3 +1,4 @@
+# dl:serial: may build V163FactReadersTests.exe with dcc64 when it is missing -- one dcc build at a time
 <#
   run_v163_X6_readers.ps1 -- 1.63 EXT163-FACTS (CONTRACTS-163 C1, rule R1 b / c): one READER per new fact,
   each with a positive control (the same fixture WITHOUT the decisive line gives the other answer) and
@@ -26,8 +27,17 @@ $repo = (Resolve-Path "$PSScriptRoot\..\..").Path
 $Exe = V163-Engine $repo $Exe
 if ($Reader -eq '') { $Reader = Join-Path $repo 'tests\V163FactReadersTests.exe' }
 if (-not (Test-Path $Exe)) { Write-Host "no engine at $Exe" -ForegroundColor Red; exit 2 }
-if (-not (Test-Path $Reader)) { Write-Host "no reader exe at $Reader (build\_build_v163_fact_readers_tests_local.bat)" -ForegroundColor Red; exit 2 }
-$work = V163-NewWork 'x6r'
+if (-not (Test-Path $Reader)) {
+  # 1.64 TESTINFRA5c: build the reader exe when it is missing (untracked artefact) instead of failing for a state the battery cannot see.
+  # At most 3 dcc machine-wide: counted before the build; a full box SKIPs (exit 77, a SKIP: line the battery prints) -- never a silent pass.
+  $bat = Join-Path $repo 'build\_build_v163_fact_readers_tests_local.bat'
+  if (-not (Test-Path $bat)) { Write-Host "no reader exe at $Reader and no build script $bat" -ForegroundColor Red; exit 2 }
+  if (@(Get-Process dcc32, dcc64 -ErrorAction SilentlyContinue).Count -ge 3) { Write-Host 'SKIP: V163FactReadersTests.exe is not built and 3 dcc processes already run (machine-wide limit); build it with build\_build_v163_fact_readers_tests_local.bat'; exit 77 }
+  $blog = Join-Path ([IO.Path]::GetTempPath()) "x6-readers-build-$PID.log"
+  Start-Process -FilePath cmd.exe -ArgumentList ('/c ""' + $bat + '" > "' + $blog + '" 2>&1"') -Wait -NoNewWindow
+  $bl = Get-Content -LiteralPath $blog -Raw -ErrorAction SilentlyContinue
+  if (($bl -notmatch 'BUILD_EXITCODE=0') -or ($bl -match '\[dcc\w*\] Error|: error ') -or -not (Test-Path $Reader)) { Write-Host "reader exe did not build (log: $blog)" -ForegroundColor Red; exit 2 }
+}$work = V163-NewWork 'x6r'
 $env:PATH = (Split-Path -Parent $Exe) + ';' + $env:PATH   # the reader exe loads sqlite3.dll from the engine folder
 
 function Ask([string]$Db, [string]$Min, [string[]]$A) {
