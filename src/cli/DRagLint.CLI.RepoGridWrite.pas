@@ -3,7 +3,8 @@ unit DRagLint.CLI.RepoGridWrite;
 { drag-lint 1.60 -- lane FR-WRITE: `repo write-grid`, columns for the data, calculated and lookup fields and the
   unbound (graphic / text) entries of a repository table into a TcxGridDBTableView or TDBGrid of a form (1.61
   FR2-VIEWS-W: also a TcxGridDBBandedTableView or TcxGridDBLayoutView, with the placement and the bands / groups the
-  repository holds; a schema-6 repository is refused for those) (PLAN-160
+  repository holds; a schema-6 repository is refused for those; 1.63 FR3-WRITE: also an FDGridProvider
+  TFDGPGridTableView, whose handler macros are expanded in the provider dialect) (PLAN-160
   item 6; owner defaults Q160-3 A, Q160-5 A: only missing columns are added, nothing is changed or deleted; Q160-6 A).
   DRagLint.CLI.Repo resolves the repository path and dispatches here in ONE line; the flags are read from the command
   line (ParseArgs already accepts every flag: --dfm, --unit, --to, --table, --select, --apply, --dry-run, --json).
@@ -29,12 +30,14 @@ function IsRepoGridWriteSub(const pSub: string): Boolean;
 /// table, columns, changeSet, notes, remarks, applied, written, backups) instead of text. 1.61: every column also has
 /// container, rowIndex, colIndex, layout; `containers` lists the bands and layout groups the plan adds.</param>
 /// <returns>0 = ok (a dry run and a plan without changes included); 1 = a form or unit that cannot be read, a view
-/// the form does not have or that is no TcxGridDBTableView / TDBGrid, a repository that does not exist or is below
+/// the form does not have or that is no TcxGridDBTableView / TcxGridDBBandedTableView / TcxGridDBLayoutView /
+/// TFDGPGridTableView / TDBGrid, a repository that does not exist or is below
 /// schema 6, a plan the --select file does not belong to, a file that cannot be written; 2 = a usage error: no --dfm,
 /// no --to, no table (no --table and the view's dataset names none), a --select file that does not exist, has no
 /// `# plan ID` line or names an unknown or blocked id (nothing is written).</returns>
 /// <remarks>--unit defaults to the .pas beside the DFM. --table defaults to the table of the view's dataset
-/// (UpdateOptions.UpdateTableName / UpdateTableName / TableName), else the TABLE_NAME of the repository's
+/// (UpdateOptions.UpdateTableName / UpdateTableName / TableName; 1.63: the TABLE= part of a TFDGPGridTableView's
+/// DescribeKey), else the TABLE_NAME of the repository's
 /// DL_GRID_COLUMNS rows of the view. The default is a DRY RUN: no file changes. --apply writes every change that is
 /// not blocked, --select exactly the ids its file names (one id per line, or `all`; the file must hold the `# plan ID`
 /// line of the dry run); --dry-run wins over both. Every changed file (.dfm, .pas) gets a backup beside it. Not
@@ -119,7 +122,7 @@ begin
   if Result.DfmFile = '' then
     pError := 'give the form: --dfm <file.dfm>'
   else if Result.View = '' then
-    pError := 'give the grid view (TcxGridDBTableView, TcxGridDBBandedTableView, TcxGridDBLayoutView or TDBGrid) to write into: --to <view>'
+    pError := 'give the grid view (TcxGridDBTableView, TcxGridDBBandedTableView, TcxGridDBLayoutView, TFDGPGridTableView or TDBGrid) to write into: --to <view>'
   else if (Result.SelectFile <> '') and not TFile.Exists(Result.SelectFile) then
     pError := 'the --select file does not exist: ' + Result.SelectFile;
 end;
