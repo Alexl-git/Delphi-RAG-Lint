@@ -173,13 +173,13 @@ const
   REPO_RELKIND_GTT_DELETE = 'gtt-delete';
   /// <summary>DL_ENUM_TYPES.BYTE_ENCODING values: stored value = ordinal; negative codes by two's complement (-1 = 255);
   /// stored value + BYTE_OFFSET = ordinal.</summary>
-  REPO_ENC_DIRECT = 'direct';
-  REPO_ENC_TWOS_COMPLEMENT = 'twos-complement';
-  REPO_ENC_OFFSET = 'offset';
+  REPO_ENC_DIRECT = 'direct';  // dl:ok unused-global@1a1d -- schema-8 DL_ENUM_TYPES value vocabulary (BYTE_ENCODING / OUT_OF_RANGE), stored and documented for repository consumers; the 1.64 enum regeneration names them
+  REPO_ENC_TWOS_COMPLEMENT = 'twos-complement';  // dl:ok unused-global@b295 -- schema-8 DL_ENUM_TYPES value vocabulary (BYTE_ENCODING / OUT_OF_RANGE), stored and documented for repository consumers; the 1.64 enum regeneration names them
+  REPO_ENC_OFFSET = 'offset';  // dl:ok unused-global@852e -- schema-8 DL_ENUM_TYPES value vocabulary (BYTE_ENCODING / OUT_OF_RANGE), stored and documented for repository consumers; the 1.64 enum regeneration names them
   /// <summary>DL_ENUM_TYPES.OUT_OF_RANGE values: raise, fall back to FALLBACK_MEMBER (legacy only), report and keep.</summary>
-  REPO_RANGE_RAISE = 'raise';
-  REPO_RANGE_FALLBACK = 'fallback';
-  REPO_RANGE_REPORT = 'report';
+  REPO_RANGE_RAISE = 'raise';  // dl:ok unused-global@f9cc -- schema-8 DL_ENUM_TYPES value vocabulary (BYTE_ENCODING / OUT_OF_RANGE), stored and documented for repository consumers; the 1.64 enum regeneration names them
+  REPO_RANGE_FALLBACK = 'fallback';  // dl:ok unused-global@631f -- schema-8 DL_ENUM_TYPES value vocabulary (BYTE_ENCODING / OUT_OF_RANGE), stored and documented for repository consumers; the 1.64 enum regeneration names them
+  REPO_RANGE_REPORT = 'report';  // dl:ok unused-global@f63b -- schema-8 DL_ENUM_TYPES value vocabulary (BYTE_ENCODING / OUT_OF_RANGE), stored and documented for repository consumers; the 1.64 enum regeneration names them
 
 type
   /// <summary>Number of rows each data step of a migration changes.</summary>

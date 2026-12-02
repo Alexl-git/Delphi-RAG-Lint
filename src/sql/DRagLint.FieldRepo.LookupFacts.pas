@@ -8,7 +8,7 @@ interface
 
 uses
   FireDAC.Comp.Client,
-  DRagLint.Analysis.V163Facts,
+  DRagLint.Analysis.V163Facts,  // dl:ok uses-global-census@9c1f -- the 1.63 fact-kind const travels with the V163Facts readers it is read through
   DRagLint.FieldRepo.LookupTier;
 
 type

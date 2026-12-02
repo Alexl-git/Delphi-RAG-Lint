@@ -138,6 +138,9 @@ begin
 end;
 
 procedure SelfTestSchema(const pDir: string; pSchema: Integer);
+const
+  SchemaRestoredFrom = 7;  // a schema-7 fixture is migrated on open (FR-BUGS B3) ...
+  SchemaRestoredAs = 8;    // ... and reads as schema 8
 var
   VPath, VTag: string;
   VPlain, VOver, VOther, VAll: TDLRepoTableDesc;
@@ -151,7 +154,7 @@ begin
   VOver := DescribeOf(VPath, 'FOLDERS', 'FoldersForm', 'gridFolders', '');
   VOther := DescribeOf(VPath, 'FOLDERS', 'FoldersForm', 'gridOther', '');
   VAll := DescribeOf(VPath, 'FOLDERS', '', '', ALL_KINDS);
-  Check((VPlain.Schema = (if pSchema = 7 then 8 else pSchema)) and (VPlain.Table = 'FOLDERS'), VTag + 'schema number, table spelling as stored');
+  Check((VPlain.Schema = (if pSchema = SchemaRestoredFrom then SchemaRestoredAs else pSchema)) and (VPlain.Table = 'FOLDERS'), VTag + 'schema number, table spelling as stored');
   VOk := True;
   for VF in VPlain.Fields do
     VOk := VOk and VF.HasAttr('VISIBLE') and VF.HasAttr('READONLY');

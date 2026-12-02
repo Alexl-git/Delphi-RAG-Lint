@@ -73,7 +73,7 @@ uses
   DRagLint.CLI.RepoModel,
   DRagLint.CLI.RepoPaths,
   DRagLint.CLI.RepoConstGen,
-  DRagLint.CLI.RepoFibConsumer, // v163 RG-FIB: gen-fib-consumer
+  DRagLint.CLI.RepoFibConsumer, // v163 RG-FIB: gen-fib-consumer  // dl:ok uses-global-census@5471 -- the sub-verb name const lives with its verb unit RepoFibConsumer (as every repo sub-verb)
   DRagLint.CLI.RepoSchema,
   DRagLint.CLI.RepoDfm,
   DRagLint.CLI.RepoDfmWrite,  // dl:ok uses-global-census@1292 -- REVIEWED 2026-11-24 INT-W2: the sub-verb list of the unit that runs them

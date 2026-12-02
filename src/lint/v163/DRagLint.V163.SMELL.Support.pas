@@ -91,7 +91,6 @@ const
   N_INLINE_VAR_NOINIT = 'varDef';
   N_VARS = 'declVars';
   N_VAR = 'declVar';
-  N_PARAMS = 'declArgs';
   N_PARAM = 'declArg';
   N_FIELD = 'declField';
   N_CLASS = 'declClass';

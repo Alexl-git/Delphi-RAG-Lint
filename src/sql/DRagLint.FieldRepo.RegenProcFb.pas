@@ -1,4 +1,4 @@
-unit DRagLint.FieldRepo.RegenProcFb;
+unit DRagLint.FieldRepo.RegenProcFb;  // dl:ok unit-used-by-no-unit@8157 -- RG-PROC engine listed in drag-lint.dpr for index completeness (unit-not-in-dpr); its caller is the 1.64 RG-CLI regen verb + RegenProcTests.dpr
 
 { drag-lint 1.63 -- lane RG-PROC (PLAN-163 G3 + N2): the Firebird half of procedural-object regeneration.
   ReadProceduralObjects reads the catalog of a source database in ONE read-only SNAPSHOT transaction;
@@ -41,7 +41,7 @@ type
 /// <returns>The extract. External (UDR / UDF) routines and DDL triggers are present with a SkipReason.</returns>
 /// <remarks>Implicit owner grants (user = grantor) and system objects are left out. Package members are part of
 /// their package, not separate objects. Not thread-safe.</remarks>
-function ReadProceduralObjects(pConnection: TFDConnection; const pSkip: array of string): TRgExtract;
+function ReadProceduralObjects(pConnection: TFDConnection; const pSkip: array of string): TRgExtract;  // dl:ok unused-public-symbol@6ec9 -- public API of the RG-PROC engine: tests\fieldrepo\regen\proc\RegenProcTests.dpr calls it now, the 1.64 RG-CLI repo regen verbs will (no CLI caller in 1.63 by plan)
 
 /// <summary>The minimal table shell a procedural rebuild needs: CREATE DOMAIN, CREATE SEQUENCE, CREATE TABLE
 /// with column types, NOT NULL and the primary key (no other constraint, no index, no data).</summary>
@@ -50,7 +50,7 @@ function ReadProceduralObjects(pConnection: TFDConnection; const pSkip: array of
 /// global temporary tables keep their ON COMMIT kind.</returns>
 /// <remarks>A stand-in for regen-plan files 10 / 20 / 25 (lanes RG-PLAN / RG-DIALECT) used only by
 /// RebuildAndCompare.</remarks>
-function ReadShellStatements(pConnection: TFDConnection): TArray<string>;
+function ReadShellStatements(pConnection: TFDConnection): TArray<string>;  // dl:ok unused-public-symbol@8d10 -- public API of the RG-PROC engine: tests\fieldrepo\regen\proc\RegenProcTests.dpr calls it now, the 1.64 RG-CLI repo regen verbs will (no CLI caller in 1.63 by plan)
 
 /// <summary>N2: extracts the source, creates a NEW database file, applies shell + 70 + 80 + 90 to it, reads it
 /// back and compares.</summary>
@@ -67,7 +67,7 @@ function ReadShellStatements(pConnection: TFDConnection): TArray<string>;
 /// <remarks>Each statement runs in its own transaction; a failing statement is recorded and the build goes on,
 /// so everything that depends on it shows up as a MISS too. The target file stays on disk for the caller (a
 /// scratch file). The database default character set and page size are taken from the source.</remarks>
-function RebuildAndCompare(const pSourceConnection, pTargetConnection: string; const pSkip: array of string): TRgRebuildResult;
+function RebuildAndCompare(const pSourceConnection, pTargetConnection: string; const pSkip: array of string): TRgRebuildResult;  // dl:ok unused-public-symbol@af1e -- public API of the RG-PROC engine: tests\fieldrepo\regen\proc\RegenProcTests.dpr calls it now, the 1.64 RG-CLI repo regen verbs will (no CLI caller in 1.63 by plan)
 
 implementation
 

@@ -800,7 +800,7 @@ end;
 
 { The dialog with the usage icons (UI-P): one `repo field-usage` run for the rows, quietly - an engine without that verb, or a
   project without an index, only leaves the icons blank. Takes over pSelection and frees it. }
-procedure ShowFieldsWithUsage(const pForm: TFormContext; const pDataset, pTitle: string; pSelection: TFieldSelection);
+procedure ShowFieldsWithUsage(const pForm: TFormContext; const pDataset, pTitle: string; pSelection: TFieldSelection);  // dl:ok duplicate-code@ce03 -- ShowFieldsWithLookup (1.63 LK-MENU) mirrors this quiet-run-then-dialog shape with another sub-verb and apply call; one helper with an apply callback is filed for 1.64 (needs an IDE click test, not done at INT)
 var
   Form: TFormContext;
   Selection: TFieldSelection;

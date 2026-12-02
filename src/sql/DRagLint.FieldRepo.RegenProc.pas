@@ -143,7 +143,7 @@ function TriggerTypeText(pType: Int64; out pText: string): Boolean;
 /// <summary>The fact key of an object, e.g. PROCEDURE P1 or TRIGGER T_BIU.</summary>
 /// <param name="pObject">The object.</param>
 /// <returns>Kind word, a space, the stored name.</returns>
-function ObjectKey(const pObject: TRgObject): string;
+function ObjectKey(const pObject: TRgObject): string;  // dl:ok unused-public-symbol@f0e5 -- public API of the RG-PROC engine: tests\fieldrepo\regen\proc\RegenProcTests.dpr calls it now, the 1.64 RG-CLI repo regen verbs will (no CLI caller in 1.63 by plan)
 
 /// <summary>Creation order: exceptions, procedures + functions (stub pass), package headers, views, then the
 /// bodies, triggers last.</summary>
@@ -152,7 +152,7 @@ function ObjectKey(const pObject: TRgObject): string;
 /// other kinds by name; triggers by relation, type, position, name.</returns>
 /// <remarks>A dependency cycle does not hang: the rest of the cycle follows in name order. DependsOn names that
 /// are not in the list are ignored.</remarks>
-function OrderObjects(const pObjects: TArray<TRgObject>): TArray<TRgObject>;
+function OrderObjects(const pObjects: TArray<TRgObject>): TArray<TRgObject>;  // dl:ok unused-public-symbol@620d -- public API of the RG-PROC engine: tests\fieldrepo\regen\proc\RegenProcTests.dpr calls it now, the 1.64 RG-CLI repo regen verbs will (no CLI caller in 1.63 by plan)
 
 /// <summary>The statements of file 70-procedural.sql (spec section 3), one string per statement, no terminator.</summary>
 /// <param name="pExtract">The source extract.</param>
@@ -177,13 +177,13 @@ function CommentStatements(const pExtract: TRgExtract): TArray<string>;
 /// TERM ; ^.</summary>
 /// <param name="pStatements">Statements without terminators.</param>
 /// <returns>The script; every line break is CRLF; same input = same text.</returns>
-function ScriptText(const pStatements: TArray<string>): string;
+function ScriptText(const pStatements: TArray<string>): string;  // dl:ok unused-public-symbol@8803 -- public API of the RG-PROC engine: tests\fieldrepo\regen\proc\RegenProcTests.dpr calls it now, the 1.64 RG-CLI repo regen verbs will (no CLI caller in 1.63 by plan)
 
 /// <summary>The comparable facts of an extract (spec 6.2): per object its declaration and normalised source,
 /// trigger relation / type / position / active flag; roles; grants; comments; dependency lines.</summary>
 /// <param name="pExtract">An extract.</param>
 /// <returns>Facts sorted by key then field. Skipped objects are included.</returns>
-function ExtractFacts(const pExtract: TRgExtract): TArray<TRgFact>;
+function ExtractFacts(const pExtract: TRgExtract): TArray<TRgFact>;  // dl:ok unused-public-symbol@a607 -- public API of the RG-PROC engine: tests\fieldrepo\regen\proc\RegenProcTests.dpr calls it now, the 1.64 RG-CLI repo regen verbs will (no CLI caller in 1.63 by plan)
 
 /// <summary>The equality check: every fact of the source that the rebuilt extract lacks is a MISS, every fact
 /// only the rebuilt one has is an EXTRA, a field with another value is CHANGED.</summary>
@@ -196,7 +196,7 @@ function CompareExtracts(const pSource, pRebuilt: TRgExtract): TArray<TRgDiffere
 /// <summary>One report line: MISS key, EXTRA key, or CHANGED key: detail.</summary>
 /// <param name="pDifference">The difference.</param>
 /// <returns>The line.</returns>
-function DifferenceText(const pDifference: TRgDifference): string;
+function DifferenceText(const pDifference: TRgDifference): string;  // dl:ok unused-public-symbol@6223 -- public API of the RG-PROC engine: tests\fieldrepo\regen\proc\RegenProcTests.dpr calls it now, the 1.64 RG-CLI repo regen verbs will (no CLI caller in 1.63 by plan)
 
 implementation
 

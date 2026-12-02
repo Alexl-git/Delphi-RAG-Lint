@@ -228,7 +228,7 @@ uses
   System.Generics.Collections,
   System.Generics.Defaults,
   FireDAC.Stan.Option,
-  DRagLint.FieldRepo.Schema;
+  DRagLint.FieldRepo.Schema;  // dl:ok uses-global-census@7cd7 -- the REPO_* schema-8 vocabulary consts of FieldRepo.Schema are the one source of the values the live reader stores
 
 const
   { RDB$RELATION_TYPE values (Firebird 3+) and RDB$INDEX_TYPE / RDB$IDENTITY_TYPE codes }
