@@ -351,6 +351,17 @@ function BeatSnapshot: TEngineBeat;
 /// </remarks>
 procedure BeatTestHold;
 
+/// <summary>TEST SEAM: a named rendezvous a guard can use to change the world at one exact point of a run.</summary>
+/// <param name="AName">The gate's name; the guard sets DRAGLINT_TEST_GATE_&lt;AName&gt; to a folder.</param>
+/// <remarks>
+/// Unset = returns at once. Set: writes &lt;folder&gt;\&lt;AName&gt;.reached, then waits until the guard writes
+/// &lt;folder&gt;\&lt;AName&gt;.go (polled every 20 ms, at most 60 s, so a guard that died cannot wedge the run).
+/// v163 HOTFIX-RANGE: run_argwrite_source_drift_guard edits a source file at gate 'argwrites' -- after the
+/// binding streams, before PersistGlobalArgWrites re-reads the sources from disk. Not thread-safe across
+/// two gates of one name; the index runs one resolve pass at a time.
+/// </remarks>
+procedure TestGate(const AName: string);
+
 /// <summary>One-line human text for a snapshot, e.g. <c>index: resolve 120/400</c>.</summary>
 /// <param name="ABeat">The snapshot.</param>
 /// <returns>The text; 'idle' for an empty action.</returns>
@@ -983,6 +994,19 @@ begin
     Sleep(HOLD_SLICE_MS);
     if Moves then BeatProgress;
   end;
+end;
+
+procedure TestGate(const AName: string);
+const
+  GATE_SLICE_MS = 20;
+  GATE_MAX_MS   = 60000;
+begin
+  var Dir: string:= GetEnvironmentVariable('DRAGLINT_TEST_GATE_' + AName);
+  if Dir = '' then Exit;
+  TFile.WriteAllText(TPath.Combine(Dir, AName + '.reached'), 'reached');
+  var Go: string:= TPath.Combine(Dir, AName + '.go');
+  var T0: UInt64:= GetTickCount64;
+  while (not FileExists(Go)) and (GetTickCount64 - T0 < GATE_MAX_MS) do Sleep(GATE_SLICE_MS);
 end;
 
 function BeatSnapshot: TEngineBeat;
