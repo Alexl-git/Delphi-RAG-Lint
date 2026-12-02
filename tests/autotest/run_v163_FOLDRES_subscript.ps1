@@ -46,7 +46,7 @@ $Db = Join-Path $WorkDir 'fs.sqlite'
 # sql --json rows are positional: map them onto the column names.
 function Sql([string]$Query) {
   $o = (& { $ErrorActionPreference = 'Continue'; & $Exe sql --db $Db --query $Query --json 2>$null } | Out-String)
-  $j = $null; try { $j = $o | ConvertFrom-Json } catch { }
+  $j = $null; try { $j = $o | ConvertFrom-Json | ForEach-Object { $_ } } catch { }
   if (-not $j) { return , @() }
   $names = @($j.columns | ForEach-Object { $_.name })
   $out = foreach ($r in @($j.rows)) {
@@ -82,7 +82,7 @@ try {
 
   $lo = (& { $ErrorActionPreference = 'Continue'; & $Exe lint-all --db $Db --enable redundant-cast --json 2>$null } | Out-String)
   $fs = @()
-  try { $fs = @($lo | ConvertFrom-Json) } catch { }
+  try { $fs = @($lo | ConvertFrom-Json | ForEach-Object { $_ }) } catch { }
   $rc = @($fs | Where-Object { $_.rule -eq 'redundant-cast' -and $_.file_path -like '*FsUse.pas' } | ForEach-Object { [int]$_.start_line })
   Check 'POSITIVE CONTROL: TFoo(ABox.Head) at line 24 fires (ref_types path)' ($rc -contains 24) ("lines: " + ($rc -join ','))
   foreach ($ln in 18, 19, 20, 21) { Check "redundant-cast fires on the subscript operand at line $ln" ($rc -contains $ln) ("lines: " + ($rc -join ',')) }

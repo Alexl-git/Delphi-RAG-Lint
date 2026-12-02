@@ -57,7 +57,7 @@ function Index-Profiled([string]$Dir, [string]$Db, [string]$Log) {
 
 function Dump([string]$Db, [string]$Table, [string]$Order) {
   $raw = & { $ErrorActionPreference = 'Continue'; & $Exe sql --query "SELECT * FROM $Table ORDER BY $Order" --db $Db --json --limit 0 --timeout-ms 120000 2>$null }
-  try { $j = ($raw -join "`n") | ConvertFrom-Json } catch { return '<query failed>' }
+  try { $j = ($raw -join "`n") | ConvertFrom-Json | ForEach-Object { $_ } } catch { return '<query failed>' }
   return (@($j.rows) | ForEach-Object { ($_ | ForEach-Object { "$_" }) -join "`t" }) -join "`n"
 }
 

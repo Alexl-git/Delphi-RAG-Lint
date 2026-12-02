@@ -45,7 +45,7 @@ $Db  = Join-Path $WorkDir 'app.sqlite'
 
 function Sql([string]$Query) {
   $o = (& { $ErrorActionPreference = 'Continue'; & $Exe sql --db $Db --query $Query --json 2>$null } | Out-String)
-  $j = $null; try { $j = $o | ConvertFrom-Json } catch { }
+  $j = $null; try { $j = $o | ConvertFrom-Json | ForEach-Object { $_ } } catch { }
   if (-not $j) { return , @() }
   $names = @($j.columns | ForEach-Object { $_.name })
   $out = foreach ($r in @($j.rows)) {

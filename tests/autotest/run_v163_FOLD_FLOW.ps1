@@ -244,7 +244,7 @@ $env:DRAGLINT_ASK_REPORT = Join-Path $WorkDir 'no-such-Ask-Report.ps1'
 & { $ErrorActionPreference = 'Continue'; & $Exe ask value-use --target FfUse.TFoo.FV --db $xv --plain --out-root $askOut 2>&1 | ForEach-Object { "$_" } } | Out-Null
 Check 'VU value-use exits 0' ($LASTEXITCODE -eq 0)
 $meta = @(Get-ChildItem $askOut -Recurse -Filter 'meta.json' -ErrorAction SilentlyContinue)
-$em = if ($meta.Count) { (Get-Content -Raw $meta[0].FullName | ConvertFrom-Json).emitter } else { $null }
+$em = if ($meta.Count) { (Get-Content -Raw $meta[0].FullName | ConvertFrom-Json | ForEach-Object { $_ }).emitter } else { $null }
 $dot = if ($meta.Count) { Get-Content -Raw (Join-Path $meta[0].DirectoryName 'graph.dot') } else { '' }
 Check 'VU two hops, one per routine (Rows=2, Step1=2)' (($null -ne $em) -and ($em.Rows -eq 2) -and ($em.Step1 -eq 2)) "Rows=$($em.Rows) Step1=$($em.Step1)"
 $once = [regex]::Match($dot, "TITLE=""Take\(S\) -- FfUse\.pas:$lO -- [^""]*""").Value
