@@ -2054,6 +2054,8 @@ var
   GProfParse, GProfDocScan, GProfSymbols, GProfRefs,
   GProfUses, GProfLiterals, GProfFacts, GProfCommit, GProfFiles,
   GProfPre, GProfOpenTx: Int64;
+  { 1.63 F4: the PutSymbolFacts share of GProfFacts (printed apart, not added to TOTAL). }
+  GProfFactsPut: Int64;
   { Whole IndexFile calls, split by outcome: files left as they were (the stamp
     checks of an incremental run) and files parsed (everything, buckets or not). }
   GProfWholeSkipped, GProfWholeParsed, GProfSkippedFiles: Int64;
@@ -3104,7 +3106,9 @@ begin
           FactsBody:= SliceBodyLines(SourceLines, Sym.ImplStartLine, Sym.ImplEndLine);
           Facts:= TSymbolFactsAnalyzer.Analyze(Sym, AFilePath, FactsBody, FStore, FactsAst);
           Facts.SymbolId:= NewSymId;
+          var TPut: Int64:= ProfNow;
           FStore.PutSymbolFacts(Facts);
+          Inc(GProfFactsPut, ProfNow - TPut);
           { 1.56 EXT-S2: the self-check reads back the must_writes the REAL analysis wrote (no seed) }
           if FStoreSelfCheck then SelfCheckMustWrites(FStore, Sym, Facts.MustWrites, AFilePath);
           // taint T1 (2026-10-27): the routine's data_flows rows, from the SAME
@@ -3538,6 +3542,7 @@ begin
   Line('commit'    , GProfCommit  );
   Line('TOTAL'     , GProfPre + GProfOpenTx + GProfParse + GProfDocScan + GProfSymbols + GProfRefs +
                      GProfUses + GProfLiterals + GProfFacts + GProfCommit);
+  Line('facts-put' , GProfFactsPut); { 1.63 F4: inside 'facts' above }
 end;
 
 initialization

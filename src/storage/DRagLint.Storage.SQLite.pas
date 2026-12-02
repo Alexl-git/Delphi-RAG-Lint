@@ -244,6 +244,7 @@ type
       FHasV163Tables         : Integer      ; { 1.63 EXT163-EMIT: -1 unprobed, 0 absent, 1 present -- see HasV163Tables }
       FQExtFacts             : array[0..16] of TFDQuery; { 1.56 EXT-S / 1.61 EMIT: PutExtFacts statements, prepared on first use (ExtFactsSql) }  // dl:ok referenced-never-set@7c8e -- REVIEWED 2026-12-01 EXT163-EMIT: FP -- the array ELEMENTS are assigned in PutExtFacts.Prepared (FQExtFacts[AIdx]:= Result); re-hashed after the 1.63 resize
       FQPutMustWrites        : TFDQuery     ; { 1.56 EXT-S (B5): symbol_facts.must_writes UPDATE, prepared on first use }
+    FQInsSymbolFacts       : TFDQuery     ; { 1.63 F4: FQPutSymbolFacts' INSERT OR IGNORE twin, prepared on first use }
       FQFileFacts            : array[0..13] of TFDQuery; { 149 EX2: 3 deletes + 3 inserts (150 PP: + pp_directives delete / insert; 151 ST: + dfm_properties, comment_facts; 1.52 BK-EXTRA: + attributes), prepared on first use (FF_* in PutFileFacts) }  // dl:ok referenced-never-set@592a -- FP: the array ELEMENTS are assigned in PutFileFacts.Prepared (FQFileFacts[AIdx]:= Result)
       FQDeleteFileSymbols    : TFDQuery     ;
       FQDeleteFileRefs       : TFDQuery     ;
@@ -8515,6 +8516,7 @@ begin
   for var FFQ: TFDQuery in FQFileFacts do FFQ.Free; { 149 EX2 }
   for var EXQ: TFDQuery in FQExtFacts do EXQ.Free; { 1.56 EXT-S }
   FQPutMustWrites.Free;
+  FQInsSymbolFacts.Free;
   FQGetSymbolFacts.Free;
   FQFindByDocTag.Free;
   FQFindUndocumented.Free;
@@ -17018,27 +17020,51 @@ procedure TSQLiteSymbolStore.PutSymbolFacts(const AFacts: TSymbolFacts);
 // DataType (mirrors UpsertSymbolDoc.SetNullableText -- AsString would
 // silently flip DataType to ftString and break the next call with
 // [SQLite]-338 "Param type changed").
-  procedure SetNullableText(const AParamName: string; const AValue: string);
+  procedure SetNullableText(AQ: TFDQuery; const AParamName: string; const AValue: string);
   begin
-    with FQPutSymbolFacts.ParamByName(AParamName) do
+    with AQ.ParamByName(AParamName) do
       if AValue = '' then Clear else Value:= AValue;
   end;
+
+  procedure BindFacts(AQ: TFDQuery);
+  begin
+    AQ.ParamByName('sid').AsLargeInt:= AFacts.SymbolId;
+    SetNullableText(AQ, 'reads' , AFacts.ReadsFields );
+    SetNullableText(AQ, 'writes', AFacts.WritesFields);
+    SetNullableText(AQ, 'ret'   , AFacts.ReturnsOwner);
+    AQ.ParamByName('cyc').AsInteger:= AFacts.Cyclomatic;
+    AQ.ParamByName('loc').AsInteger:= AFacts.BodyLoc;
+    SetNullableText(AQ, 'dfm' , AFacts.DfmEvent );
+    SetNullableText(AQ, 'sqlr', AFacts.SqlReads );
+    SetNullableText(AQ, 'sqlw', AFacts.SqlWrites);
+    SetNullableText(AQ, 'cov' , AFacts.CoveredBy);
+    SetNullableText(AQ, 'mut' , AFacts.MutatesParams);
+    SetNullableText(AQ, 'uia' , AFacts.UiAffinity  );
+    SetNullableText(AQ, 'tch' , AFacts.Touches     );
+    SetNullableText(AQ, 'wir' , AFacts.Wiring      );
+  end;
 begin
-  FQPutSymbolFacts.ParamByName('sid').AsLargeInt:= AFacts.SymbolId;
-  SetNullableText('reads' , AFacts.ReadsFields );
-  SetNullableText('writes', AFacts.WritesFields);
-  SetNullableText('ret'   , AFacts.ReturnsOwner);
-  FQPutSymbolFacts.ParamByName('cyc').AsInteger:= AFacts.Cyclomatic;
-  FQPutSymbolFacts.ParamByName('loc').AsInteger:= AFacts.BodyLoc;
-  SetNullableText('dfm' , AFacts.DfmEvent );
-  SetNullableText('sqlr', AFacts.SqlReads );
-  SetNullableText('sqlw', AFacts.SqlWrites);
-  SetNullableText('cov' , AFacts.CoveredBy);
-  SetNullableText('mut' , AFacts.MutatesParams);
-  SetNullableText('uia' , AFacts.UiAffinity  );
-  SetNullableText('tch' , AFacts.Touches     );
-  SetNullableText('wir' , AFacts.Wiring      );
-  FQPutSymbolFacts.ExecSQL;
+  { 1.63 F4: INSERT OR IGNORE first, the 1.62 INSERT OR REPLACE only when that wrote nothing (the
+    row exists: a second put for the symbol). Same row either way -- with no conflict REPLACE IS an
+    insert. Measured: after the in-place re-emit has deleted the file's symbol_search rows (FTS5
+    triggers), every REPLACE into symbol_facts costs ~10x a plain insert (n=1600 classes:
+    PutSymbolFacts 3.4 s in place vs 0.36 s fresh); OR IGNORE does not. }
+  if FQInsSymbolFacts = nil then
+  begin
+    FQInsSymbolFacts:= TFDQuery.Create(nil);
+    FQInsSymbolFacts.Connection:= FConn;
+    FQInsSymbolFacts.SQL.Text  := StringReplace(FQPutSymbolFacts.SQL.Text, 'INSERT OR REPLACE INTO', 'INSERT OR IGNORE INTO', []);
+    for var P:= 0 to FQPutSymbolFacts.Params.Count - 1 do
+      FQInsSymbolFacts.Params[P].DataType:= FQPutSymbolFacts.Params[P].DataType;
+    FQInsSymbolFacts.Prepare;
+  end;
+  BindFacts(FQInsSymbolFacts);
+  FQInsSymbolFacts.ExecSQL;
+  if FQInsSymbolFacts.RowsAffected = 0 then
+  begin
+    BindFacts(FQPutSymbolFacts);
+    FQPutSymbolFacts.ExecSQL;
+  end;
   { 1.56 B5: must_writes is written APART (FQPutSymbolFacts is prepared by the constructor, before
     Migrate can have added the column). The INSERT OR REPLACE above left it NULL, so only a
     non-empty value needs the UPDATE. }
