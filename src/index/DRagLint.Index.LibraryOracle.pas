@@ -543,8 +543,18 @@ type
     /// </remarks>
     function StepPending(var ACand: TLibCand; const APending: string; const AHelperUses: TArray<string>;
       out AReason: string): Boolean;
-    { 1.63 FOLD-RES F5: the `indexed default` property ACand or its nearest ancestor declares (what `X[i]` reads). }
+    { 1.63 FOLD-RES F5: the `indexed default` property ACand or its nearest ancestor declares (what `X[i]` reads).
+      1.65 EXT165-RES X4: an OVERLOADED default property (several rows of one name) answers only when every
+      overload has the same type -- the oracle cannot tell which overload the site's index picks. }
     function DefaultProperty(const ACand: TLibCand; out AHit: TSymbol): Boolean;
+    { 1.65 EXT165-RES X4: every `indexed default` property row of the nearest type in ACand's lookup order that
+      declares one ([] when none does); `indexed` and `default` are matched as WORDS, never inside `nodefault`. }
+    function DefaultProperties(const ACand: TLibCand): TArray<TSymbol>;
+    { 1.65 EXT165-RES X1: the qualified name of the default property an `index-access` ref (`L[0]`) reaches on the
+      library type ATypeText after APending; '' (AReason no-member) for the OWN index of an indexed property
+      (`L.Items[0]`), an array or string value, or no default property. Overloads share one qualified name. }
+    function IndexDefaultTarget(const ATypeText, APending: string; const AUses: TArray<string>;
+      out AReason: string): string;
     { 1.63 FOLD-RES F5: ACand's rows, then every resolved ancestor -- the order a member is looked up in. }
     function VisitIds(const ACand: TLibCand): TArray<Int64>;
     { 1.63 FOLD-RES F5: True when ATypeText names a generic parameter of the type declaring AMember (`TList<T>.Items: T`):
@@ -650,6 +660,12 @@ type
     /// A name no library type answers (a built-in such as string or Boolean, at the head or
     /// as a pending segment's type) is answered by its one library helper visible from the
     /// calling file (`S.Split` -> TStringHelper.Split); two visible helpers decline.
+    /// 1.65 EXT165-RES: a name only a visible library POINTER alias answers (`PRxRec = ^TRxRec`)
+    /// is read as its pointee -- Delphi dereferences `PRxRec(P).Count` implicitly. A pending
+    /// subscript mark carries its group's arity (`[]` one index, `[,]` two), so `Grid[0][1]` and
+    /// `Grid[0, 1]` both take the two dimensions of `array [a, b] of X`. AMember =
+    /// REF_NAME_INDEX_ACCESS (`[]`, an `index-access` ref) answers the default property the
+    /// subscript reaches (IndexDefaultTarget).
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.CallGraph.EmitExternalCallees (DRagLint.CLI.CallGraph.pas), DRagLint.Context.Bundler.OracleTarget (DRagLint.Context.Bundler.pas), DRagLint.Index.CallResolver.TCallResolver.BindExternally (DRagLint.Index.CallResolver.pas)</para>
     /// <para>Calls: DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember, DRagLint.Index.LibraryOracle.TLibraryOracle.BindBare, DRagLint.Index.LibraryOracle.TLibraryOracle.Count, DRagLint.Index.LibraryOracle.TLibraryOracle.MemberOf, DRagLint.Index.LibraryOracle.TLibraryOracle.PickTypeOrHelper, DRagLint.Index.LibraryOracle.TLibraryOracle.StepPending</para>
@@ -1009,6 +1025,64 @@ begin
   end
   else if (Lc.StartsWith(TARRAY_HEAD) or Lc.StartsWith('system.' + TARRAY_HEAD)) and Lc.EndsWith('>') then
     Result:= Trim(Copy(T, Pos('<', T) + 1, Length(T) - Pos('<', T) - 1));
+end;
+
+{ 1.65 EXT165-RES X4: AWord is one blank-separated word of ADirectives (`default` is not in `nodefault`). }
+function HasDirectiveWord(const ADirectives, AWord: string): Boolean;
+begin
+  Result:= Pos(' ' + LowerCase(AWord) + ' ', ' ' + LowerCase(Trim(ADirectives)) + ' ') > 0;
+end;
+
+{ 1.65 EXT165-RES X5: the index ranges of a STATIC array type text, split at the top-level commas of its first
+  bracket group -- `array [0 .. 1, Byte] of X` -> ['0 .. 1', 'Byte']; [] for `array of X`, `TArray<X>` or anything
+  that is not an array text. }
+function ArrayDimTexts(const ATypeText: string): TArray<string>;
+begin
+  Result:= [];
+  var T: string:= Trim(ATypeText);
+  if not T.StartsWith('array', True) then Exit;
+  T:= Trim(Copy(T, Length('array') + 1, MaxInt));
+  if not T.StartsWith('[') then Exit;
+  var Depth: Integer:= 0;
+  var Start: Integer:= 2;
+  for var I: Integer:= 1 to Length(T) do
+  begin
+    if CharInSet(T[I], ['[', '(']) then Inc(Depth)
+    else if CharInSet(T[I], [']', ')']) then
+    begin
+      Dec(Depth);
+      if Depth = 0 then
+      begin
+        Result:= Result + [Trim(Copy(T, Start, I - Start))];
+        Exit;
+      end;
+    end
+    else if (T[I] = ',') and (Depth = 1) then
+    begin
+      Result:= Result + [Trim(Copy(T, Start, I - Start))];
+      Start := I + 1;
+    end;
+  end;
+  Result:= []; { unbalanced }
+end;
+
+{ 1.65 EXT165-RES X5: takes up to ALeft index dimensions off the array type text AText -- `array [a, b] of X` has
+  two, `array of X` / `TArray<X>` one -- leaving the rest (`array [b] of X`) or the element X, and ALeft lowered by
+  what was taken; False (both unchanged) when AText is not an array type text. }
+function StepArrayDims(var AText: string; var ALeft: Integer): Boolean;
+begin
+  var Element: string:= ArrayElementText(AText);
+  Result:= Element <> '';
+  if not Result then Exit;
+  var Dims: TArray<string>:= ArrayDimTexts(AText);
+  if Length(Dims) <= ALeft then
+  begin
+    Dec(ALeft, if Length(Dims) = 0 then 1 else Length(Dims));
+    AText:= Element;
+    Exit;
+  end;
+  AText:= 'array [' + string.Join(', ', Dims, ALeft, Length(Dims) - ALeft) + '] of ' + Element;
+  ALeft:= 0;
 end;
 
 { The declared type text a member stands for: a field's type, a property's type
@@ -1456,6 +1530,17 @@ begin
   if Result or (AReason <> R_NO_TYPE) then Exit;
   var Leaf: string:= NormalizeTypeLeaf(ATypeText);
   if (Leaf = '') or Leaf.StartsWith('^') then Exit;
+  { 1.65 EXT165-RES X2: no type of the name, but exactly one visible library POINTER alias (`PRxRec = ^TRxRec`):
+    `PRxRec(P).Count` dereferences implicitly, so the pointee answers, named in the unit that declared the alias. }
+  var Ptrs: TArray<TLibCand>:= [];
+  for var A: TLibCand in InQualifier(ATypeText, VisibleOf(Cached(FAliases, Leaf, [skTypeAlias], False), ATypeUses)) do
+    if Trim(A.Sig).StartsWith('^') then Ptrs:= Ptrs + [A];
+  if Length(Ptrs) = 1 then
+  begin
+    var Pointee: string:= Trim(Copy(Trim(Ptrs[0].Sig), 2, MaxInt));
+    if (Pointee <> '') and not Pointee.StartsWith('^') then
+      Exit(PickType(Pointee, LibraryUses(Ptrs[0].Store, Ptrs[0].FileId) + [IMPLICIT_ROOT_UNIT, 'sysinit'], ACand, AReason));
+  end;
   var Seen: TArray<TLibCand>:= VisibleOf(HelperCands(Leaf), AHelperUses);
   if Length(Seen) = 1 then
   begin
@@ -1624,7 +1709,8 @@ end;
 function TLibraryOracle.StepPending(var ACand: TLibCand; const APending: string;  // dl:ok too-many-exit-points@b009 -- 1.63 F5: one decline per step that cannot be proved (no member, generic parameter, no default property, no type)
   const AHelperUses: TArray<string>; out AReason: string): Boolean;
 const
-  MARK = '[]';
+  MARK_OPEN  = '[';
+  MARK_CLOSE = ']';
   INDEXED_DIRECTIVE = 'indexed';
 var
   Hit : TSymbol ;
@@ -1643,14 +1729,21 @@ begin
   if APending = '' then Exit(True);
   for var Seg: string in APending.Split(['.']) do
   begin
-    { 1.63 FOLD-RES F5: a segment is a member name, then one `[]` per subscript group; `[]` alone is the
-      element of the value so far. }
-    var Name : string:= Trim(Seg);
-    var Marks: Integer:= 0;
-    while Name.EndsWith(MARK) do
+    { 1.63 FOLD-RES F5: a segment is a member name, then one mark per subscript group; a mark alone is the
+      element of the value so far. 1.65 EXT165-RES X5: a mark is `[` + one `,` per further index + `]` -- the
+      group's ARITY, which is how many dimensions of a static array it takes. }
+    var Name  : string:= Trim(Seg);
+    var Groups: TArray<Integer>:= [];
+    while Name.EndsWith(MARK_CLOSE) do
     begin
-      Inc(Marks);
-      Name:= TrimRight(Copy(Name, 1, Length(Name) - Length(MARK)));
+      var Open: Integer:= Name.LastIndexOf(MARK_OPEN);
+      if (Open < 0) or (Copy(Name, Open + 2, Length(Name) - Open - 2).Replace(',', '') <> '') then
+      begin
+        AReason:= R_NO_MEMBER;
+        Exit(False);
+      end;
+      Groups:= [Length(Name) - Open - 1] + Groups;
+      Name  := TrimRight(Copy(Name, 1, Open));
     end;
     var Text    : string:= '';
     var TextUses: TArray<string>:= nil;
@@ -1675,38 +1768,41 @@ begin
         Exit(False);
       end;
     end
-    else if Marks = 0 then
+    else if Length(Groups) = 0 then
     begin
       AReason:= R_NO_MEMBER;
       Exit(False);
     end;
-    for var M: Integer:= 1 to Marks do
+    for var Arity: Integer in Groups do
     begin
       if OwnIndex then
       begin
         OwnIndex:= False; { an indexed property's own [..]: its type IS the element }
         Continue;
       end;
-      var Element: string:= ArrayElementText(Text);
-      if Element <> '' then
+      var Left: Integer:= Arity;
+      while Left > 0 do
       begin
-        if NamesOwnerGeneric(ACand.Store, TextHit, Element) then { TArray<T> of a generic type: T is unknown here }
+        if StepArrayDims(Text, Left) then
+        begin
+          if NamesOwnerGeneric(ACand.Store, TextHit, Text) then { TArray<T> of a generic type: T is unknown here }
+          begin
+            AReason:= R_NO_MEMBER;
+            Exit(False);
+          end;
+          Continue;
+        end;
+        if (Text <> '') and not Pick(Text, TextUses) then Exit(False);
+        if not DefaultProperty(ACand, Hit) or NamesOwnerGeneric(ACand.Store, Hit, MemberTypeText(Hit)) then
         begin
           AReason:= R_NO_MEMBER;
           Exit(False);
         end;
-        Text:= Element;
-        Continue;
+        Text    := MemberTypeText(Hit);
+        TextUses:= LibraryUses(ACand.Store, Hit.FileId);
+        TextHit := Hit;
+        Left    := 0; { a default property's own index takes the whole group }
       end;
-      if (Text <> '') and not Pick(Text, TextUses) then Exit(False);
-      if not DefaultProperty(ACand, Hit) or NamesOwnerGeneric(ACand.Store, Hit, MemberTypeText(Hit)) then
-      begin
-        AReason:= R_NO_MEMBER;
-        Exit(False);
-      end;
-      Text    := MemberTypeText(Hit);
-      TextUses:= LibraryUses(ACand.Store, Hit.FileId);
-      TextHit := Hit;
     end;
     if (Text <> '') and not Pick(Text, TextUses) then Exit(False);
   end;
@@ -1714,19 +1810,54 @@ begin
 end;
 
 function TLibraryOracle.DefaultProperty(const ACand: TLibCand; out AHit: TSymbol): Boolean;
-const
-  INDEXED_DIRECTIVE = 'indexed';
-  DEFAULT_DIRECTIVE = 'default';
 begin
   AHit := Default(TSymbol);
+  var Props: TArray<TSymbol>:= DefaultProperties(ACand);
+  if Length(Props) = 0 then Exit(False);
+  for var P: TSymbol in Props do
+    if not SameText(MemberTypeText(P), MemberTypeText(Props[0])) then Exit(False);
+  AHit  := Props[0];
+  Result:= True;
+end;
+
+function TLibraryOracle.DefaultProperties(const ACand: TLibCand): TArray<TSymbol>;
+begin
+  Result:= [];
   for var Id: Int64 in VisitIds(ACand) do
+  begin
     for var S: TSymbol in Kids(ACand.Store, Id) do
-      if (S.Kind = skProperty) and StartsText(INDEXED_DIRECTIVE, S.Directives) and ContainsText(S.Directives, DEFAULT_DIRECTIVE) then
-      begin
-        AHit:= S;
-        Exit(True);
-      end;
-  Result:= False;
+      if (S.Kind = skProperty) and HasDirectiveWord(S.Directives, PROPERTY_INDEXED_DIRECTIVE)
+         and HasDirectiveWord(S.Directives, PROPERTY_DEFAULT_DIRECTIVE) then
+        Result:= Result + [S];
+    if Length(Result) > 0 then Exit;
+  end;
+end;
+
+function TLibraryOracle.IndexDefaultTarget(const ATypeText, APending: string; const AUses: TArray<string>;
+  out AReason: string): string;
+var
+  C  : TLibCand;
+  Hit: TSymbol;
+begin
+  Result:= '';
+  var Dot : Integer:= APending.LastIndexOf('.');
+  var Head: string:= if Dot >= 0 then Copy(APending, 1, Dot) else '';
+  var Last: string:= Copy(APending, Dot + 2, MaxInt);
+  if not PickType(ATypeText, AUses, C, AReason) or not StepPending(C, Head, AUses, AReason) then Exit;
+  AReason:= R_NO_MEMBER;
+  { A member the subscript follows directly: an indexed property's subscript is its OWN index (`L.Items[0]`),
+    an array member's is the array's. }
+  if (Last <> '') and not Last.EndsWith(']') and DeclaringMember(C, Last, Hit)
+     and (((Hit.Kind = skProperty) and HasDirectiveWord(Hit.Directives, PROPERTY_INDEXED_DIRECTIVE))
+          or (ArrayElementText(MemberTypeText(Hit)) <> '')) then Exit;
+  if not StepPending(C, Last, AUses, AReason) then Exit;
+  var Props: TArray<TSymbol>:= DefaultProperties(C);
+  AReason:= R_NO_MEMBER;
+  if Length(Props) = 0 then Exit;
+  for var P: TSymbol in Props do
+    if not SameText(P.QualifiedName, Props[0].QualifiedName) then Exit;
+  AReason:= '';
+  Result := Props[0].QualifiedName;
 end;
 
 function TLibraryOracle.NamesOwnerGeneric(AStore: Integer; const AMember: TSymbol; const ATypeText: string): Boolean;
@@ -1793,6 +1924,8 @@ begin
   Result := '';
   AReason:= '';
   if Length(FStores) = 0 then AReason:= R_NO_STORE
+  else if AMember = REF_NAME_INDEX_ACCESS then
+    Result:= IndexDefaultTarget(ATypeText, APending, AUsesUnits + ['system', 'sysinit'], AReason)
   else if PickTypeOrHelper(ATypeText, AUsesUnits + ['system', 'sysinit'], AUsesUnits + ['system', 'sysinit'], C, AReason)
           and StepPending(C, APending, AUsesUnits + ['system', 'sysinit'], AReason) then
     Result:= MemberOf(C, AMember, AKind, AReason)
