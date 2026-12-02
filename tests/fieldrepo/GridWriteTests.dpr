@@ -1360,7 +1360,9 @@ begin
     and (VSecond.PropRows[PropAt(VSecond, 'Caption')].Repository = 'Qty'), PropList(VSecond));
 end;
 
-{ `--make-repo-fdgp FILE`: the rows of FdgpRows as a schema-7 repository (the CLI and the form-load part). }
+{ `--make-repo-fdgp FILE`: the rows of FdgpRows as a schema-7 repository (the CLI and the form-load part), and the stored
+  PRICE column of fvOrders as read-grid stored it BEFORE the view became a TFDGPGridTableView (VIEW_CLASS
+  TcxGridDBTableView: ORM3 converted its DB views in place, keeping the component names; read-grid has no FDGP arm). }
 procedure MakeFdgpRepo(const pPath: string);
 var
   VConn: TFDConnection;
@@ -1378,6 +1380,9 @@ begin
     InsertField(VConn, 'ORDERS', 'STATUS_NAME', 3, 'Status', 0, '', '', '');
     InsertField(VConn, 'ORDERS', 'NOTE', 1, 'Note', 0, '', '', '');
     InsertField(VConn, 'ORDERS', 'LABEL_TEXT', 10, 'Label', 80, 'text', FDGP_TEXT_BODY, '');
+    Exec(VConn, 'INSERT INTO "DL_GRID_COLUMNS" ("FORM_NAME", "VIEW_NAME", "COLUMN_NAME", "TABLE_NAME", "FIELD_NAME", ' +
+      '"COLUMN_INDEX", "VIEW_CLASS", "PROPERTIES_CLASS_NAME", "PROPERTIES") VALUES (''frmFdgp'', ''fvOrders'', ''fvOrdersPRICE'', ' +
+      '''ORDERS'', ''PRICE'', 0, ''TcxGridDBTableView'', ''TcxSpinEditProperties'', ''Properties.ValueType = vtFloat'')');
   finally
     VConn.Free;
   end;
