@@ -321,7 +321,12 @@ const
     * refs.receiver_text: the cap is 4096 chars (was 512), and a longer receiver is recorded as the
       sentinel '(?)' instead of '' -- '' read as "no receiver" to every reader (item 10). A subscript
       whose entity passes the cap now gets its index-access ref (was none). }
-  DRAGLINT_EXTRACTOR_VERSION = '1.61.0-alpha';
+  { 1.61.0 -> 1.63.0 (2026-12-01, 1.63, lane EXT-PIN -- ONE bump for 1.63; every index re-parses once):
+    * new fact tables (contract C1, EXT163-EMIT / -FACTS): refs.access_mode (X6-1), string_exprs (X6-2),
+      member_string_writes (X6-3), call_arg_counts (X6-5); member_accesses.mode for Inc / var args (X7-1).
+    * an include supplying a routine body or an expression gets a same-length placeholder (X2, EXT163-PP).
+    * kept symbols of an incremental run are decided in memory (X1, EXT163-EMIT). }
+  DRAGLINT_EXTRACTOR_VERSION = '1.63.0-alpha';
   /// <summary>The identity of what this build DERIVES from parses it already
   /// has -- call_edges, type_ancestors, type_helpers and unit_uses targets.
   /// Deliberately SEPARATE from <see cref="DRAGLINT_EXTRACTOR_VERSION"/>.</summary>
@@ -600,7 +605,11 @@ const
   /// <para>1.59.0-alpha -&gt; 1.61.0-alpha (2026-11-29, 1.61, rides the 1.61.0 extractor re-parse):
   /// receivers past 512 chars are now parse facts (cap 4096, sentinel '(?)' beyond), so the
   /// resolver no longer persists its one-line scan over an empty fact (lane EXT item 10).</para>
-  DRAGLINT_RESOLVER_VERSION = '1.61.0-alpha';
+  /// <para>1.61.0-alpha -&gt; 1.63.0-alpha (2026-12-01, 1.63, rides the 1.63.0 extractor re-parse):
+  /// designator arguments are typed (X3), an indexed generic element binds (X5), overloads pick by
+  /// exact argument types by id (X9) (lane EXT163-RES); member_accesses.mode is read / write /
+  /// readwrite / var per reference (TCallResolver.MemberAccessMode, lane EXT163-FACTS X7-1).</para>
+  DRAGLINT_RESOLVER_VERSION = '1.63.0-alpha';
   /// <summary>Hidden per-project folder holding everything drag-lint keeps for
   /// one Delphi project: its index, its drag-lint-project.json, its reports, and
   /// the ghost-compile journal that first created the folder.</summary>
