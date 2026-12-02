@@ -216,7 +216,7 @@ function UsageText(pKinds: TFsUseKinds): string;
 
 /// <summary>The tier row of the field dialog.</summary>
 /// <param name="pTier">fieldrepo.lookup.tier: 1, 2, 3; 0 = not set; below 0 = unknown.</param>
-/// <returns>'Lookup tier: ' and 1 (a generated TFDTable), 2 (a generated TFDQuery), 3 (the ORM3 lookup layer), not set, or unknown.</returns>
+/// <returns>'Lookup tier: ' and 1 (a generated TFDTable), 2 (a generated TFDQuery), 3 (the generated lookup layer), not set, or unknown.</returns>
 function LookupTierText(pTier: Integer): string;
 
 /// <summary>The datasets of a `repo read-dfm --json` run.</summary>
@@ -602,7 +602,7 @@ end;
 function LookupTierText(pTier: Integer): string;
 const
   TIER_TEXT: array[0..3] of string = ('not set (fieldrepo.lookup.tier in drag-lint-project.json)', '1 (a generated TFDTable)',
-    '2 (a generated TFDQuery)', '3 (the ORM3 lookup layer)');
+    '2 (a generated TFDQuery)', '3 (the generated lookup layer)');
 begin
   Result := 'Lookup tier: ' + (if InRange(pTier, Low(TIER_TEXT), High(TIER_TEXT)) then TIER_TEXT[pTier]
     else 'unknown (no answer from repo lookup-source)');

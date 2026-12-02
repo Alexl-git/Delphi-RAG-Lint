@@ -774,7 +774,7 @@ begin
   GY:= GH - CAPTION_INSET;
   DLNewLabel(FGrpRepo, 'Lookup tier: key fieldrepo.lookup.tier of drag-lint-project.json', LM, GY);
   Inc(GY, LABEL_H);
-  DLNewLabel(FGrpRepo, '1 = TFDTable, 2 = TFDQuery, 3 = ORM3 layer; shown in the field dialog', LM, GY);
+  DLNewLabel(FGrpRepo, '1 = TFDTable, 2 = TFDQuery, 3 = lookup layer; shown in the field dialog', LM, GY);
 end; // procedure
 
 procedure TDLGeneralOptionsFrame.LoadControls;

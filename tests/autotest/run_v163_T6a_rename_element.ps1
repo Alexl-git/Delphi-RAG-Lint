@@ -23,7 +23,7 @@ if (-not (Test-Path $Exe)) { Write-Host "no engine at $Exe" -ForegroundColor Red
 $work = V163-NewWork 't6a'
 function Plan-Rename([string]$Db, [string]$QName) {
   $o = & { $ErrorActionPreference = 'Continue'; & $Exe rename --kind symbol --name $QName --to Renamed --db $Db --library-db none --plan --json 2>$null }
-  try { $j = ($o -join "`n") | ConvertFrom-Json } catch { return $null }
+  try { $j = ($o -join "`n") | ConvertFrom-Json -NoEnumerate } catch { return $null }
   return @{
     Edits   = @($j.edits | Where-Object { "$($_.file)" -like '*uT6Use.pas' } | ForEach-Object { [int]$_.line })
     Refused = @($j.refusals | Where-Object { "$($_.file)" -like '*uT6Use.pas' } | ForEach-Object { '{0}:{1}' -f $_.line, $_.kind })

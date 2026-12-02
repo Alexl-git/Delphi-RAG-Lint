@@ -25,7 +25,7 @@ if (-not (Test-Path $Exe)) { Write-Host "no engine at $Exe" -ForegroundColor Red
 $work = V163-NewWork 't6b'
 function Plan-Fixes([string]$Db, [string]$Lib) {
   $o = & { $ErrorActionPreference = 'Continue'; & $Exe lint --fix --fix-rule redundant-cast --db $Db --library-db $Lib --format json 2>$null }
-  try { $j = ($o -join "`n") | ConvertFrom-Json } catch { return $null }
+  try { $j = ($o -join "`n") | ConvertFrom-Json -NoEnumerate } catch { return $null }
   return ,@($j.fixes | ForEach-Object { [int]$_.line })
 }
 try {

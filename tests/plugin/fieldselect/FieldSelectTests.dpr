@@ -382,7 +382,7 @@ begin
     CheckText('tier row text 0', LookupTierText(0), 'Lookup tier: not set (fieldrepo.lookup.tier in drag-lint-project.json)');
     CheckText('tier row text 1', LookupTierText(1), 'Lookup tier: 1 (a generated TFDTable)');
     CheckText('tier row text 2', LookupTierText(2), 'Lookup tier: 2 (a generated TFDQuery)');
-    CheckText('tier row text 3', LookupTierText(3), 'Lookup tier: 3 (the ORM3 lookup layer)');
+    CheckText('tier row text 3', LookupTierText(3), 'Lookup tier: 3 (the generated lookup layer)');
     CheckText('tier row text unknown', LookupTierText(-1), 'Lookup tier: unknown (no answer from repo lookup-source)');
   finally
     VSel.Free;

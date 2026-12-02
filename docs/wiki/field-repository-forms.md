@@ -52,7 +52,7 @@ column) and `tableFields` (field, kind, sourceKey, body).
 ## Tiers
 
 The field dialog of **Write Field Info into Dataset...** has a tier row and a source column for lookup fields. Under the hint:
-`Lookup tier: 1 (a generated TFDTable)`, `2 (a generated TFDQuery)`, `3 (the ORM3 lookup layer)`, `not set` or `unknown` (the
+`Lookup tier: 1 (a generated TFDTable)`, `2 (a generated TFDQuery)`, `3 (the generated lookup layer)`, `not set` or `unknown` (the
 engine did not answer). The tier is the project setting `fieldrepo.lookup.tier` of `drag-lint-project.json` (Options > drag-lint >
 General > Field Repository shows the key); see [repo lookup-source](repo-lookup-source.md) for what each tier generates.
 

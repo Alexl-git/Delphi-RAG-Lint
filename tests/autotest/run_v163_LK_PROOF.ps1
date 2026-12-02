@@ -70,7 +70,7 @@ try {
   # the extractor stamp of THIS checkout's engine (lane mode until EXT-PIN)
   $fp = & { $ErrorActionPreference = 'Continue'; & $cli sql --query "SELECT value FROM schema_meta WHERE key = 'indexer_fingerprint'" --db $dbNew --json 2>$null }
   $ver = ''
-  try { $ver = ((($fp -join "`n") | ConvertFrom-Json).rows[0][0] -split ';' | Where-Object { $_ -like 'v=*' } | Select-Object -First 1).Substring(2) } catch { }
+  try { $ver = ((($fp -join "`n") | ConvertFrom-Json -NoEnumerate).rows[0][0] -split ';' | Where-Object { $_ -like 'v=*' } | Select-Object -First 1).Substring(2) } catch { }
   if (-not $ver) { Write-Host 'LK-PROOF: FAIL -- the extractor version of the fixture index is not readable' -ForegroundColor Red; exit 1 }
   $min = '-'
   $num = [version](($ver -split '-')[0])
@@ -108,7 +108,7 @@ try {
     Test-One 'K6 verb (LANE MODE): the default fact gate stays closed on a v=1.61 index -- UNITS FILTERED, as 1.62' ($r.Out -match '-  filtered  dmA\.qryUnits') $r.Out
   }
   $r = Run-Cli @('--form', $form, '--db', $dbNew, '--server-unit', $served, '--json')
-  $j = $null; try { $j = $r.Out | ConvertFrom-Json } catch { }
+  $j = $null; try { $j = $r.Out | ConvertFrom-Json -NoEnumerate } catch { }
   $route = ''; $rtable = ''
   try { $route = [string]$j.lookups[0].server.route; $rtable = [string]$j.lookups[0].server.table } catch { }
   Test-One 'K5 verb: --json carries lookups[0].server.route = proved' (($route -eq 'proved') -and ($rtable -eq 'UNITS')) $r.Out

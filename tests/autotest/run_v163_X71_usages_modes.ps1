@@ -25,7 +25,7 @@ $work = V163-NewWork 'x71'
 
 function Get-Buckets([string]$E, [string]$Db, [string]$Name) {
   $raw = & { $ErrorActionPreference = 'Continue'; & $E usages --name $Name --db $Db --json 2>$null }
-  try { $j = ($raw -join "`n") | ConvertFrom-Json } catch { return $null }
+  try { $j = ($raw -join "`n") | ConvertFrom-Json -NoEnumerate } catch { return $null }
   $o = [ordered]@{}
   foreach ($b in 'reads', 'writes', 'calls') { $o[$b] = (@($j.$b | ForEach-Object { [int]$_.line }) | Sort-Object) -join ',' }
   return [pscustomobject]$o

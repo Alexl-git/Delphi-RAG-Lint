@@ -26,7 +26,7 @@ function V163-Sql([string]$Exe, [string]$Db, [string]$Query) {
   $script:V163SqlOk = $false
   $raw = & { $ErrorActionPreference = 'Continue'; & $Exe sql --query $Query --db $Db --json 2>$null }
   if ($LASTEXITCODE -ne 0 -or -not $raw) { return $null }
-  try { $j = ($raw -join "`n") | ConvertFrom-Json } catch { return $null }
+  try { $j = ($raw -join "`n") | ConvertFrom-Json -NoEnumerate } catch { return $null }
   $cols = @($j.columns | ForEach-Object { if ($_ -is [string]) { $_ } else { $_.name } })
   $out = New-Object System.Collections.Generic.List[object]
   foreach ($r in @($j.rows)) {

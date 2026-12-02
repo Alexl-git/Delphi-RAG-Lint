@@ -23,7 +23,7 @@ function Copy-Repo([string]$Dst) {
   if (Test-Path (Join-Path $repo 'tests\resolver-surface.txt')) { Copy-Item (Join-Path $repo 'tests\resolver-surface.txt') (Join-Path $Dst 'tests') }
 }
 function Guard-Line([string]$Dst) {
-  $out = & { $ErrorActionPreference = 'Continue'; & pwsh -NoProfile -File (Join-Path $Dst 'tests\autotest\run_extractor_version_guard.ps1') -Exe 'C:\none\drag-lint.exe' 2>&1 }
+  $out = & { $ErrorActionPreference = 'Continue'; & pwsh -NoProfile -File (Join-Path $Dst 'tests\autotest\run_extractor_version_guard.ps1') -Exe 'C:\none\drag-lint.exe' 2>&1 }   # exe-freshness: absent
   return @($out | ForEach-Object { "$_" } | Where-Object { $_ -match 'no storage writer is outside the emit list' }) -join ' '
 }
 try {

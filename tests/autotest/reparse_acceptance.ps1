@@ -76,15 +76,15 @@ if ($oldFull -ieq $newFull) { Setup 'OldDb and NewDb are the same file' }
 foreach ($p in @($oldFull, $newFull)) { if ($p -match '(?i)\\_D-RAG\\') { Setup "refusing a DB inside a _D-RAG folder (a real project DB, not a copy): $p" } }
 
 function Get-Tables([string]$Db) {
-  $j = (& $Exe schema --db $Db --format json 2>&1 | Out-String)
-  try { $o = $j | ConvertFrom-Json } catch { Setup "schema JSON unreadable for ${Db}: $($j.Substring(0, [Math]::Min(200, $j.Length)))" }
+  $j = (& { $ErrorActionPreference = 'Continue'; & $Exe schema --db $Db --format json 2>&1 } | Out-String)
+  try { $o = $j | ConvertFrom-Json -NoEnumerate } catch { Setup "schema JSON unreadable for ${Db}: $($j.Substring(0, [Math]::Min(200, $j.Length)))" }
   $h = [ordered]@{}
   foreach ($t in $o.tables) { $h[[string]$t.name] = [long]$t.row_count }
   return $h
 }
 function Get-Scalar([string]$Db, [string]$Sql) {
-  $j = (& $Exe sql --db $Db --json --query $Sql 2>&1 | Out-String)
-  try { $o = $j | ConvertFrom-Json } catch { return $null }
+  $j = (& { $ErrorActionPreference = 'Continue'; & $Exe sql --db $Db --json --query $Sql 2>&1 } | Out-String)
+  try { $o = $j | ConvertFrom-Json -NoEnumerate } catch { return $null }
   if ($null -eq $o.rows -or @($o.rows).Count -lt 1) { return $null }
   return [double]@($o.rows)[0][0]   # rows are POSITIONAL arrays
 }
