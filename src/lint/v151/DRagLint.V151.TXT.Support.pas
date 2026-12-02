@@ -379,6 +379,27 @@ begin
   Result:= SameText(ASeg, 'SQL') or SameText(ASeg, 'CommandText');
 end;
 
+{ v163 FP-TAIL163 (PROBE3 (b), hardcoded-string ~50 % true on CLIENT): a diagnostic that opens with
+  a code location -- `TFieldsInfoFactory: ...`, `CompGroup2.ViewModel: ...`, `PersistScanToDB: ...`.
+  The lead token runs up to a ':' with no blank before it and reads as code: it holds a '.', or a
+  lower-case letter directly followed by an upper-case one, or it is `T` + upper-case. A plain word
+  (`Error: ...`) or a phrase (`Import OGP: ...`) is not a code location and stays human text. }
+function HasCodeLocationPrefix(const AText: string): Boolean;
+var
+  P, I: Integer;
+  Lead: string;
+begin
+  Result:= False;
+  P:= Pos(':', AText);
+  if P < 3 then Exit;  // dl:ok magic-literal@3b61 -- REVIEWED 2026-12-01 v163 FP-TAIL163: shortest lead token worth testing (two characters), read at its single use site
+  Lead:= Copy(AText, 1, P - 1);
+  if Lead.IndexOfAny([' ', #9]) >= 0 then Exit;
+  if Lead.Contains('.') then Exit(True);
+  if (Lead[1] = 'T') and Lead[2].IsUpper then Exit(True);
+  for I:= 2 to Length(Lead) do
+    if Lead[I - 1].IsLower and Lead[I].IsUpper then Exit(True);
+end;
+
 { hardcoded-string: words a person would read, not a key, path, SQL or format token. }
 function IsHumanText(const AText: string): Boolean;
 const
@@ -415,6 +436,10 @@ const
     'LogWarning', 'LogInfo', 'LogDebug', 'LogTrace', 'LogFmt', 'LogFormat', 'LogException', 'LogEvent',
     'LogText', 'LogLine', 'LogFatal', 'LogVerbose', 'LogToFile', 'LogStr');
   COptPrefix: array[0..4] of string = ('MakeOpt', 'AddOpt', 'RegisterOption', 'DefineOption', 'NewOpt');
+  { v163 FP-TAIL163 (PROBE3 (b), uAutoTest): DUnit / DUnitX assertion calls carry test diagnostics. }
+  CTestCalls: array[0..13] of string = ('Check', 'CheckTrue', 'CheckFalse', 'CheckEquals', 'CheckNotEquals',
+    'CheckNull', 'CheckNotNull', 'CheckSame', 'CheckIs', 'CheckException', 'Fail', 'FailNotEquals',
+    'FailEquals', 'CheckEqualsString');
 var
   I: Integer;
 begin
@@ -427,6 +452,24 @@ begin
     if SameText(ASeg, CKeyCalls[I]) then Exit(True);
   for I:= Low(COptPrefix) to High(COptPrefix) do
     if StartsText(COptPrefix[I], ASeg) then Exit(True);
+  for I:= Low(CTestCalls) to High(CTestCalls) do
+    if SameText(ASeg, CTestCalls[I]) then Exit(True);
+end;
+
+{ v163 FP-TAIL163 (PROBE3 (b)): exception classes that report a programming error; their message is
+  for the developer, never shown as UI text. The callee chain must end in a Create* constructor. }
+function ProgrammerErrorRaise(const ASegs: TArray<string>): Boolean;
+const
+  CDevExceptions: array[0..10] of string = ('EArgumentException', 'EArgumentNilException',
+    'EArgumentOutOfRangeException', 'ENotImplemented', 'ENotSupportedException', 'EInvalidOperation',
+    'EInvalidOpException', 'EAssertionFailed', 'EInvalidPointer', 'EInvalidCast', 'EAbstractError');
+var
+  I: Integer;
+begin
+  Result:= False;
+  if (Length(ASegs) < 2) or not StartsText('Create', ASegs[High(ASegs)]) then Exit;
+  for I:= Low(CDevExceptions) to High(CDevExceptions) do
+    if SameText(ASegs[High(ASegs) - 1], CDevExceptions[I]) then Exit(True);
 end;
 
 { Q19 (1.52.2): a receiver segment that names a logger (FLog, Logger, AppLog, CodeSite). }
@@ -445,9 +488,30 @@ begin
   Segs:= AChain.Split(['.']);
   Result:= False;
   if Length(Segs) = 0 then Exit;
-  if ExcludedLastSegment(Segs[High(Segs)]) then Exit(True);
+  if ExcludedLastSegment(Segs[High(Segs)]) or ProgrammerErrorRaise(Segs) then Exit(True);
   for I:= 0 to High(Segs) - 1 do
-    if LoggerReceiver(Segs[I]) or SqlReceiver(Segs[I]) then Exit(True);
+    if LoggerReceiver(Segs[I]) or SqlReceiver(Segs[I]) or SameText(Segs[I], 'Assert') then Exit(True);
+end;
+
+{ v163 FP-TAIL163: a callee that shows its text to a person in a dialog (ShowMessage('OpenDrawing: no row
+  selected.') keeps its finding even with a code-location prefix). }
+function UiMessageCallee(const AChain: string): Boolean;
+var
+  Seg: string;
+begin
+  Seg:= AChain.Substring(AChain.LastIndexOf('.') + 1);
+  Result:= MatchText(Seg, ['ShowMessage', 'ShowMessageFmt', 'ShowMessagePos', 'MessageDlg', 'MessageDlgPos',
+    'MessageBox', 'TaskMessageDlg']);
+end;
+
+{ v163 FP-TAIL163: AText opens with a code location and no enclosing call (AParens: the open callee
+  chains) shows it in a dialog. }
+function CodeLocationOutsideDialog(const AText: string; AParens: TList<string>): Boolean;
+begin
+  Result:= HasCodeLocationPrefix(AText);
+  if Result then
+    for var Chain: string in AParens do
+      if UiMessageCallee(Chain) then Exit(False);
 end;
 
 { Q19: a statement piece that starts a SQL command or clause (IsHumanText's own keyword list). }
@@ -556,7 +620,7 @@ begin
           if AWantHard and (Depth > 0) and (NHard < TXT_MAX_PER_RULE) and IsHumanText(Content)  // dl:ok boolean-expression-complexity@c4a9 -- REVIEWED 2026-11-14 v151 INT: one flat predicate over fixed values; splitting it does not make it clearer
             and (PrevOp <> '=') and (PrevOp <> '<>') then
           begin
-            InExcluded:= False;
+            InExcluded:= CodeLocationOutsideDialog(Content, Parens);
             for K:= 0 to Parens.Count - 1 do
               if ExcludedCallee(Parens[K]) then InExcluded:= True;
             if not InExcluded then
