@@ -417,8 +417,17 @@ type
     { 1.63 X6-5: "the call ref at (CallLine, CallCol) has ArgCount arguments", one row per call ref
       whose argument list the walk saw (AddArgCount). }
     ArgCounts: TList<TCallArgCountRow>;
+    { 1.63 F3: routine symbols (skProcedure..skDestructor) by LowerCase(Name) -> their Symbols
+      indices, ascending. Filled lazily by RoutineCandidates up to RoutinesIndexed. Exact because
+      Symbols is append-only during the walk and Emit's Kind / Name are never rewritten. }
+    RoutinesByLeaf: TObjectDictionary<string, TList<Integer>>;
+    RoutinesIndexed: Integer;
     constructor Create(const ASource: TBytes);
     destructor Destroy; override;
+    { 1.63 F3: the Symbols indices (ascending) of the routine symbols whose Name equals ALeaf
+      (SameText); nil when there is none. The list is owned by the state -- do not free or keep
+      it across an Emit. Replaces the whole-list scans that made one big unit's parse quadratic. }
+    function RoutineCandidates(const ALeaf: string): TList<Integer>;
     { 1.56 EXT-A1: one symbol_extras row for Symbols[ASymbolIdx]. A second call for the same
       symbol adds a second row (the store keeps the last), so each emit site calls it once. }
     procedure AddExtra(ASymbolIdx, ANoReturn, AVariantPart: Integer; AVariantTag: Boolean; const AParamMode: string; AParamIndex: Integer);
@@ -459,6 +468,29 @@ begin
   Extras     := TList<TSymbolExtraRow   >.Create;
   LiteralArgs:= TList<TCallLiteralArgRow>.Create;
   ArgCounts  := TList<TCallArgCountRow  >.Create;
+  RoutinesByLeaf:= TObjectDictionary<string, TList<Integer>>.Create([doOwnsValues]);
+end;
+
+function TWalkState.RoutineCandidates(const ALeaf: string): TList<Integer>;
+var
+  Key: string;
+  L  : TList<Integer>;
+begin
+  while RoutinesIndexed < Symbols.Count do
+  begin
+    if Symbols.List[RoutinesIndexed].Kind in [skProcedure, skFunction, skMethod, skConstructor, skDestructor] then
+    begin
+      Key:= LowerCase(Symbols.List[RoutinesIndexed].Name);
+      if not RoutinesByLeaf.TryGetValue(Key, L) then
+      begin
+        L:= TList<Integer>.Create;
+        RoutinesByLeaf.Add(Key, L);
+      end;
+      L.Add(RoutinesIndexed);
+    end;
+    Inc(RoutinesIndexed);
+  end;
+  if not RoutinesByLeaf.TryGetValue(LowerCase(ALeaf), Result) then Result:= nil;
 end;
 
 procedure TWalkState.AddArgCount(ARefCountBefore, AArgCount, AHasParens: Integer);
@@ -499,6 +531,7 @@ begin
   References.Free;
   UsesEntries.Free;
   DiBindings.Free;
+  RoutinesByLeaf.Free;
   inherited;
 end;
 
@@ -3257,11 +3290,14 @@ end; // procedure
   so redundant-cast's HasOverloads saw no overload (run_redcast_dpr.ps1). }
 function FreeRoutineSymbolExists(const AState: TWalkState; const AName: string): Boolean;
 var
-  i: Integer;
+  Cands: TList<Integer>;
+  c    : Integer;
 begin
   Result:= False;
-  for i:= 0 to AState.Symbols.Count - 1 do
-    if (AState.Symbols[i].Kind in [skProcedure, skFunction]) and (AState.Symbols[i].ImplStartLine = 0) and SameText(AState.Symbols[i].Name, AName) then Exit(True);
+  Cands := AState.RoutineCandidates(AName); { 1.63 F3: same-leaf routines only (existence: order free) }
+  if Cands = nil then Exit;
+  for c:= 0 to Cands.Count - 1 do
+    if (AState.Symbols.List[Cands[c]].Kind in [skProcedure, skFunction]) and (AState.Symbols.List[Cands[c]].ImplStartLine = 0) then Exit(True);
 end;
 
 { v9: stamp a routine's implementation body span onto its symbol so "which routine
@@ -3394,9 +3430,11 @@ var
 begin
   Result := False;
   LastSeg:= Copy(ADottedName, LastDelimiter('.', ADottedName) + 1, MaxInt);
-  for var i:= 0 to AState.Symbols.Count - 1 do
+  var Cands:= AState.RoutineCandidates(LastSeg); { 1.63 F3: same-leaf routines only (existence: order free) }
+  if Cands = nil then Exit;
+  for var c:= 0 to Cands.Count - 1 do
   begin
-    var Sym:= AState.Symbols[i];
+    var Sym:= AState.Symbols[Cands[c]];
     if (Sym.Kind in [skProcedure, skFunction, skMethod, skConstructor, skDestructor]) and (Sym.ImplStartLine = 0)
        and SameText(Sym.Name, LastSeg)
        and (SameText(Sym.QualifiedName, ADottedName) or Sym.QualifiedName.EndsWith('.' + ADottedName, True)) then Exit(True);
@@ -3418,6 +3456,8 @@ var
   ShapeIdx   : Integer;
   FallbackIdx: Integer;
   SameClass  : Boolean;
+  Cands      : TList<Integer>;
+  c          : Integer;
 
   { A routine declaration named AName (same last segment, qualified name equal or ending in '.' + AName)
     that still waits for its body. }
@@ -3437,17 +3477,22 @@ begin
   ShapeIdx   := -1;
   FallbackIdx:= -1;
   SameClass  := False;
-  for i:= AState.Symbols.Count - 1 downto 0 do
+  { 1.63 F3: only the same-leaf routines can pass Waiting -- walk those, highest index first, as
+    the whole-list scans did. }
+  Cands:= AState.RoutineCandidates(LastSeg);
+  if Cands = nil then Exit;
+  for c:= Cands.Count - 1 downto 0 do
   begin
-    Sym:= AState.Symbols[i];
+    Sym:= AState.Symbols[Cands[c]];
     if Waiting(Sym) and (Sym.IsClassMethod = AIsClass) then
     begin
       SameClass:= True;
       Break;
     end;
   end;
-  for i:= AState.Symbols.Count - 1 downto 0 do
+  for c:= Cands.Count - 1 downto 0 do
   begin
+    i  := Cands[c];
     Sym:= AState.Symbols[i];
     if Waiting(Sym) and ((not SameClass) or (Sym.IsClassMethod = AIsClass)) then
     begin
@@ -3486,13 +3531,18 @@ var
   i      : Integer;
   Sym    : TSymbol;
   LastSeg: string ;
+  Cands  : TList<Integer>;
+  c      : Integer;
 begin
   Result:= -1;
   if AName = '' then Exit;
   LastSeg:= AName;
   if Pos('.', LastSeg) > 0 then LastSeg:= Copy(LastSeg, LastDelimiter('.', LastSeg) + 1, MaxInt);
-  for i:= AState.Symbols.Count - 1 downto 0 do
+  Cands:= AState.RoutineCandidates(LastSeg); { 1.63 F3: same-leaf routines only, highest index first }
+  if Cands = nil then Exit;
+  for c:= Cands.Count - 1 downto 0 do
   begin
+    i  := Cands[c];
     Sym:= AState.Symbols[i];
     if (Sym.Kind in [skProcedure, skFunction, skMethod, skConstructor, skDestructor]) and SameText(Sym.Name, LastSeg)
        and (SameText(Sym.QualifiedName, AName) or Sym.QualifiedName.EndsWith('.' + AName, True)) then
