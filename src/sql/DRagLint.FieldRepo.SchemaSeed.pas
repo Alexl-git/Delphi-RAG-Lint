@@ -660,8 +660,8 @@ begin
   Src.First;
   while not Src.Eof do
   begin
-    Table := NameOf(Src, 'TABLE_NAME').ToUpper;
-    Field := NameOf(Src, 'FIELD_NAME').ToUpper;
+    Table := NameOf(Src, 'TABLE_NAME');
+    Field := NameOf(Src, 'FIELD_NAME');
     FbType := IntOf(Src, 'FIELD_TYPE');
     FbSub := IntOf(Src, 'FIELD_SUB_TYPE');
     FbLen := IntOf(Src, 'FIELD_LENGTH');
@@ -977,19 +977,19 @@ begin
   FScope := TDictionary<string, Boolean>.Create;
   for Con in FModel.Constraints do
   begin
-    FScope.AddOrSetValue(Con.TableName.ToUpper, True);
+    FScope.AddOrSetValue(Con.TableName, True);
     if Con.Kind = 'PK' then
     begin
       Keys := TList<string>.Create;
       for Name in Con.Columns do
-        Keys.Add(Name.ToUpper);
-      FPk.AddOrSetValue(Con.TableName.ToUpper, Keys);
+        Keys.Add(Name);
+      FPk.AddOrSetValue(Con.TableName, Keys);
     end;
   end;
   for Col in FModel.Columns do
-    FScope.AddOrSetValue(Col.TableName.ToUpper, True);
+    FScope.AddOrSetValue(Col.TableName, True);
   for Name in FModel.Generators do
-    FGenerators.AddOrSetValue(Name.ToUpper, True);
+    FGenerators.AddOrSetValue(Name, True);
 end;
 
 constructor TSeedRun.CreateForModel(pConn: TFDConnection; const pModel: TFbSchemaModel; pStampUtc: TDateTime);
@@ -1092,7 +1092,7 @@ end;
 { A DDL source is partial: only the tables it declares are candidates for "vanished". }
 function TSeedRun.IsInScope(const pTable: string): Boolean;
 begin
-  Result := (not FFromDdl) or FScope.ContainsKey(pTable.ToUpper);
+  Result := (not FFromDdl) or FScope.ContainsKey(pTable);
 end;
 
 function TSeedRun.AddPlanned(pOp: TFrChangeOp; const pTable: string; const pKeyCols: TArray<string>;  // dl:ok too-many-parameters@0851 -- REVIEWED 2026-11-22 FR-SCHEMA: one planned change per call; a record would only rename the same ten values
@@ -1133,8 +1133,8 @@ begin
     ExtraCols := ExtraCols + FIELD_FACT_COLS;
   for Col in FModel.Columns do
   begin
-    Table := Col.TableName.ToUpper;
-    Field := Col.ColumnName.ToUpper;
+    Table := Col.TableName;
+    Field := Col.ColumnName;
     ColIn := Default(TColumnIn);
     ColIn.Table := Table;
     ColIn.Field := Field;
@@ -1183,7 +1183,7 @@ begin
   Q := TFDQuery.Create(nil);
   try
     for Col in FModel.Columns do
-      Seen.AddOrSetValue(Col.TableName.ToUpper + KEY_SEP + Col.ColumnName.ToUpper, True);
+      Seen.AddOrSetValue(Col.TableName + KEY_SEP + Col.ColumnName, True);
     Q.Connection := FConn;
     Q.Open('SELECT "TABLE_NAME", "FIELD_NAME", "FIELD_TYPE", "FIELD_LENGTH" FROM ' + QuoteRepoIdent(FIELDS_TABLE) +  // dl:ok path-traversal@b689 -- SQL text, not a path: the identifier goes through QuoteRepoIdent
       ' WHERE "ISCALCULATED" = 0 AND "ISLOOKUP" = 0 AND ("FIELD_KIND" IS NULL OR "FIELD_KIND" = 1) AND ' +

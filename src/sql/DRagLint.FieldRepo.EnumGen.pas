@@ -13,7 +13,7 @@ unit DRagLint.FieldRepo.EnumGen;
     code is its two's-complement byte (-1 = 255). The enum is declared WITHOUT explicit values (explicit
     values lose RTTI): ordinal 0 not used by a code is `<Name>_Undefined`, every other gap is a named
     filler `<Name>_Filler<n>`. Fillers are never valid.
-  * a value outside the set is a bug: FromByte / FromInteger / FromString RAISE EEnumRange, TryFrom*
+  * a value outside the set is a bug: FromByte / FromInteger / FromString RAISE the unit's own E<Unit>EnumRange (RangeExcName), TryFrom*
     returns False. Nothing falls back to Low(T). Database values outside the set are reported by the verb,
     never added.
   * an enum that already exists in the legacy sources (a type or a `record helper for` of that name,
@@ -120,7 +120,11 @@ type
     /// skipped; a candidate whose codes cannot be a byte enum is skipped with the reason.</returns>
     /// <exception cref="EEnumGenError">Raised when pJson is not an enum-candidates/1 document.</exception>
     class function Plan(const pJson: string; const pExistingTypes: TArray<string>): TEnumGenPlan; static;
-    /// <summary>The generated unit: the exception class, then per spec the enum and its record helper.</summary>
+    /// <summary>The name of the range exception a generated unit declares: E + the unit name (dots dropped) + EnumRange.</summary>
+    /// <param name="pUnitName">The unit name of the generated enum unit.</param>
+    /// <returns>The class name; unique per generated unit, so two generated units in one uses list never share or hide each other's exception.</returns>
+    class function RangeExcName(const pUnitName: string): string; static;
+    /// <summary>The generated unit: the exception class (RangeExcName), then per spec the enum and its record helper.</summary>
     /// <param name="pUnitName">The unit name (its file name without .pas).</param>
     /// <param name="pSpecs">The enums, from Plan.</param>
     /// <returns>Delphi source, 7-bit ASCII, CRLF line ends.</returns>
@@ -590,18 +594,18 @@ begin
   Line(pBuf);
 end;
 
-procedure EmitHelperDecl(pBuf: TStringBuilder; const pSpec: TEnumGenSpec);
+procedure EmitHelperDecl(pBuf: TStringBuilder; const pSpec: TEnumGenSpec; const pExc: string);
 var
   LName: string;
 begin
   LName:= pSpec.TypeName;
   Line(pBuf, '  /// <summary>Conversions of ' + LName + ' to and from its stored code, text and caption.</summary>');
-  Line(pBuf, '  /// <remarks>Stateless. A value that is not a member (a filler, past the last ordinal) raises EEnumRange in FromByte / FromInteger / FromString; TryFromByte / TryFromString report False instead. Nothing maps to Low(' + LName + ').</remarks>');
+  Line(pBuf, '  /// <remarks>Stateless. A value that is not a member (a filler, past the last ordinal) raises ' + pExc + ' in FromByte / FromInteger / FromString; TryFromByte / TryFromString report False instead. Nothing maps to Low(' + LName + ').</remarks>');
   Line(pBuf, '  ' + LName + 'Helper = record helper for ' + LName);
   Line(pBuf, '    /// <summary>The member whose ordinal is the stored byte.</summary>');
   Line(pBuf, '    /// <param name="pValue">The stored byte.</param>');
   Line(pBuf, '    /// <returns>The member.</returns>');
-  Line(pBuf, '    /// <exception cref="EEnumRange">Raised when pValue is not a member.</exception>');
+  Line(pBuf, '    /// <exception cref="' + pExc + '">Raised when pValue is not a member.</exception>');
   Line(pBuf, '    class function FromByte(const pValue: Byte): ' + LName + '; static;');
   Line(pBuf, '    /// <summary>Like FromByte, without raising.</summary>');
   Line(pBuf, '    /// <param name="pValue">The stored byte.</param>');
@@ -611,12 +615,12 @@ begin
   Line(pBuf, '    /// <summary>The member of a stored integer code' + IfThen(pSpec.HasNegative, ' (a negative code maps to its two''s-complement byte)', '') + '.</summary>');
   Line(pBuf, '    /// <param name="pValue">The stored code, ' + IfThen(pSpec.HasNegative, '-128', '0') + '..255.</param>');
   Line(pBuf, '    /// <returns>The member.</returns>');
-  Line(pBuf, '    /// <exception cref="EEnumRange">Raised when pValue is outside the range or not a member.</exception>');
+  Line(pBuf, '    /// <exception cref="' + pExc + '">Raised when pValue is outside the range or not a member.</exception>');
   Line(pBuf, '    class function FromInteger(const pValue: Integer): ' + LName + '; static;');
   Line(pBuf, '    /// <summary>The member of a stored text code (' + IfThen(pSpec.Kind = egText, 'one character', 'decimal digits') + ').</summary>');
   Line(pBuf, '    /// <param name="pValue">The stored code as text.</param>');
   Line(pBuf, '    /// <returns>The member.</returns>');
-  Line(pBuf, '    /// <exception cref="EEnumRange">Raised when pValue is not the code of a member.</exception>');
+  Line(pBuf, '    /// <exception cref="' + pExc + '">Raised when pValue is not the code of a member.</exception>');
   Line(pBuf, '    class function FromString(const pValue: string): ' + LName + '; static;');
   Line(pBuf, '    /// <summary>Like FromString, without raising.</summary>');
   Line(pBuf, '    /// <param name="pValue">The stored code as text.</param>');
@@ -631,7 +635,7 @@ begin
   Line(pBuf, '    function ToInteger: Integer;');
   Line(pBuf, '    /// <summary>The stored code as text (' + IfThen(pSpec.Kind = egText, 'the one character', 'decimal') + ').</summary>');
   Line(pBuf, '    /// <returns>The code text.</returns>');
-  Line(pBuf, '    /// <exception cref="EEnumRange">Raised when Self is not a member.</exception>');
+  Line(pBuf, '    /// <exception cref="' + pExc + '">Raised when Self is not a member.</exception>');
   Line(pBuf, '    function ToString: string;');
   Line(pBuf, '    /// <summary>The caption (the DFM caption of the code, else the code text).</summary>');
   Line(pBuf, '    /// <returns>The caption; empty for a non-member.</returns>');
@@ -643,7 +647,7 @@ begin
   Line(pBuf);
 end;
 
-procedure EmitHelperImpl(pBuf: TStringBuilder; const pSpec: TEnumGenSpec);
+procedure EmitHelperImpl(pBuf: TStringBuilder; const pSpec: TEnumGenSpec; const pExc: string);
 var
   LName, LHelper, LCaption: string;
   LLow: Integer;
@@ -667,13 +671,13 @@ begin
   Line(pBuf, 'class function ' + LHelper + '.FromByte(const pValue: Byte): ' + LName + ';');
   Line(pBuf, 'begin');
   Line(pBuf, '  if not TryFromByte(pValue, Result) then');
-  Line(pBuf, '    raise EEnumRange.CreateFmt(''' + LName + ': %d is not a member'', [pValue]);');
+  Line(pBuf, '    raise ' + pExc + '.CreateFmt(''' + LName + ': %d is not a member'', [pValue]);');
   Line(pBuf, 'end;');
   Line(pBuf);
   Line(pBuf, 'class function ' + LHelper + '.FromInteger(const pValue: Integer): ' + LName + ';');
   Line(pBuf, 'begin');
   Line(pBuf, '  if (pValue < ' + IntToStr(LLow) + ') or (pValue > 255) then');
-  Line(pBuf, '    raise EEnumRange.CreateFmt(''' + LName + ': %d is outside ' + IntToStr(LLow) + '..255'', [pValue]);');
+  Line(pBuf, '    raise ' + pExc + '.CreateFmt(''' + LName + ': %d is outside ' + IntToStr(LLow) + '..255'', [pValue]);');
   Line(pBuf, '  Result:= FromByte(Byte(pValue and $FF));');
   Line(pBuf, 'end;');
   Line(pBuf);
@@ -698,7 +702,7 @@ begin
   Line(pBuf, 'class function ' + LHelper + '.FromString(const pValue: string): ' + LName + ';');
   Line(pBuf, 'begin');
   Line(pBuf, '  if not TryFromString(pValue, Result) then');
-  Line(pBuf, '    raise EEnumRange.CreateFmt(''' + LName + ': %s is not a member'', [pValue]);');
+  Line(pBuf, '    raise ' + pExc + '.CreateFmt(''' + LName + ': %s is not a member'', [pValue]);');
   Line(pBuf, 'end;');
   Line(pBuf);
   Line(pBuf, 'function ' + LHelper + '.ToByte: Byte;');
@@ -715,7 +719,7 @@ begin
   Line(pBuf, 'function ' + LHelper + '.ToString: string;');
   Line(pBuf, 'begin');
   Line(pBuf, '  if not IsValid then');
-  Line(pBuf, '    raise EEnumRange.CreateFmt(''' + LName + ': ordinal %d is not a member'', [Ord(Self)]);');
+  Line(pBuf, '    raise ' + pExc + '.CreateFmt(''' + LName + ': ordinal %d is not a member'', [Ord(Self)]);');
   if pSpec.Kind = egText then Line(pBuf, '  Result:= Char(Ord(Self));')
   else Line(pBuf, '  Result:= IntToStr(ToInteger);');
   Line(pBuf, 'end;');
@@ -742,10 +746,17 @@ begin
   Line(pBuf);
 end;
 
+class function TEnumGen.RangeExcName(const pUnitName: string): string;
+begin
+  Result:= 'E' + pUnitName.Replace('.', '') + 'EnumRange';
+end;
+
 class function TEnumGen.GenerateUnit(const pUnitName: string; const pSpecs: TArray<TEnumGenSpec>): string;
 var
   LBuf: TStringBuilder;
+  LExc: string;
 begin
+  LExc:= RangeExcName(pUnitName);
   LBuf:= TStringBuilder.Create;
   try
     Line(LBuf, 'unit ' + pUnitName + ';');
@@ -762,16 +773,16 @@ begin
     Line(LBuf, 'type');
     Line(LBuf, '  /// <summary>Raised when a stored code is not a member of the enum asked for.</summary>');
     Line(LBuf, '  /// <remarks>Owner rule: a value outside the enum is a bug, reported, never mapped to a default.</remarks>');
-    Line(LBuf, '  EEnumRange = class(Exception);');
+    Line(LBuf, '  ' + LExc + ' = class(Exception);');
     Line(LBuf);
     for var LSpec: TEnumGenSpec in pSpecs do
     begin
       EmitEnumDecl(LBuf, LSpec);
-      EmitHelperDecl(LBuf, LSpec);
+      EmitHelperDecl(LBuf, LSpec, LExc);
     end;
     Line(LBuf, 'implementation');
     Line(LBuf);
-    for var LSpec: TEnumGenSpec in pSpecs do EmitHelperImpl(LBuf, LSpec);
+    for var LSpec: TEnumGenSpec in pSpecs do EmitHelperImpl(LBuf, LSpec, LExc);
     Line(LBuf, 'end.');
     Result:= LBuf.ToString;
   finally
@@ -779,7 +790,7 @@ begin
   end;
 end;
 
-procedure EmitTestsFor(pBuf: TStringBuilder; const pSpec: TEnumGenSpec; pDecl: Boolean);
+procedure EmitTestsFor(pBuf: TStringBuilder; const pSpec: TEnumGenSpec; pDecl: Boolean; const pExc: string);
 var
   LName, LFix, LHolder: string;
 begin
@@ -807,7 +818,7 @@ begin
     Line(pBuf, '    [Test] procedure TextRoundTrip;');
     Line(pBuf, '    /// <summary>_Undefined and the fillers are not valid and raise in FromByte.</summary>');
     Line(pBuf, '    [Test] procedure FillersAreInvalid;');
-    Line(pBuf, '    /// <summary>A code past the last member raises EEnumRange and TryFromByte reports False.</summary>');
+    Line(pBuf, '    /// <summary>A code past the last member raises ' + pExc + ' and TryFromByte reports False.</summary>');
     Line(pBuf, '    [Test] procedure OutOfRangeRaises;');
     Line(pBuf, '    /// <summary>Every member survives WriteComponent / ReadComponent of a published property.</summary>');
     Line(pBuf, '    [Test] procedure ComponentStreamRoundTrip;');
@@ -847,8 +858,8 @@ begin
   Line(pBuf, '    var LValue: ' + LName + ':= ' + LName + '(LOrd);');
   Line(pBuf, '    if LValue.IsValid then Continue;');
   Line(pBuf, '    var LByte: Byte:= Byte(LOrd);');
-  Line(pBuf, '    Assert.WillRaise(procedure begin ' + LName + '.FromByte(LByte); end, EEnumRange, ''filler'');');
-  Line(pBuf, '    Assert.WillRaise(procedure begin LValue.ToString; end, EEnumRange, ''filler text'');');
+  Line(pBuf, '    Assert.WillRaise(procedure begin ' + LName + '.FromByte(LByte); end, ' + pExc + ', ''filler'');');
+  Line(pBuf, '    Assert.WillRaise(procedure begin LValue.ToString; end, ' + pExc + ', ''filler text'');');
   Line(pBuf, '  end;');
   Line(pBuf, 'end;');
   Line(pBuf);
@@ -858,10 +869,10 @@ begin
   begin
     Line(pBuf, '  var LResult: ' + LName + ';');
     Line(pBuf, '  Assert.IsFalse(' + LName + '.TryFromByte(255, LResult), ''255 is past the last member'');');
-    Line(pBuf, '  Assert.WillRaise(procedure begin ' + LName + '.FromByte(255); end, EEnumRange, ''255'');');
+    Line(pBuf, '  Assert.WillRaise(procedure begin ' + LName + '.FromByte(255); end, ' + pExc + ', ''255'');');
   end;
-  Line(pBuf, '  Assert.WillRaise(procedure begin ' + LName + '.FromInteger(256); end, EEnumRange, ''256'');');
-  Line(pBuf, '  Assert.WillRaise(procedure begin ' + LName + '.FromString(''''); end, EEnumRange, ''empty text'');');
+  Line(pBuf, '  Assert.WillRaise(procedure begin ' + LName + '.FromInteger(256); end, ' + pExc + ', ''256'');');
+  Line(pBuf, '  Assert.WillRaise(procedure begin ' + LName + '.FromString(''''); end, ' + pExc + ', ''empty text'');');
   Line(pBuf, 'end;');
   Line(pBuf);
   Line(pBuf, 'procedure ' + LFix + '.ComponentStreamRoundTrip;');
@@ -892,7 +903,9 @@ end;
 class function TEnumGen.GenerateTests(const pUnitName: string; const pSpecs: TArray<TEnumGenSpec>): string;
 var
   LBuf: TStringBuilder;
+  LExc: string;
 begin
+  LExc:= RangeExcName(pUnitName);
   LBuf:= TStringBuilder.Create;
   try
     Line(LBuf, 'unit ' + pUnitName + 'Tests;');
@@ -909,10 +922,10 @@ begin
     Line(LBuf, '  ;');
     Line(LBuf);
     Line(LBuf, 'type');
-    for var LSpec: TEnumGenSpec in pSpecs do EmitTestsFor(LBuf, LSpec, True);
+    for var LSpec: TEnumGenSpec in pSpecs do EmitTestsFor(LBuf, LSpec, True, LExc);
     Line(LBuf, 'implementation');
     Line(LBuf);
-    for var LSpec: TEnumGenSpec in pSpecs do EmitTestsFor(LBuf, LSpec, False);
+    for var LSpec: TEnumGenSpec in pSpecs do EmitTestsFor(LBuf, LSpec, False, LExc);
     Line(LBuf, 'initialization');
     for var LSpec: TEnumGenSpec in pSpecs do
       Line(LBuf, '  TDUnitX.RegisterTestFixture(' + LSpec.TypeName + 'HelperTests);');

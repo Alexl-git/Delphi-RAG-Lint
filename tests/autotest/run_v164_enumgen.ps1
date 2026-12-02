@@ -78,6 +78,17 @@ try {
     }
   }
 
+  Write-Host 'INT-FIX-A TWO GENERATED UNITS IN ONE USES LIST' -ForegroundColor Cyan
+  $haveTwo = (Test-Path (Join-Path $WorkDir 'GenEnumsA.pas')) -and (Test-Path (Join-Path $WorkDir 'GenEnumsB.pas'))
+  Check 'T-0 the harness wrote GenEnumsA.pas and GenEnumsB.pas' $haveTwo
+  if ($haveTwo) {
+    $okT = Invoke-Dcc (Join-Path $Fix 'TwoUnits.dpr') $WorkDir
+    Check 'T-1 both units compile in one program (dcc64, no error)' $okT (Get-Errors 'TwoUnits')
+    if ($okT) {
+      $o5 = & { $ErrorActionPreference = 'Continue'; & (Join-Path $WorkDir 'TwoUnits.exe') 2>&1 | ForEach-Object { "$_" } }
+      Check 'T-2 each unit raises its OWN range exception class (two distinct classes)' (($LASTEXITCODE -eq 0) -and (($o5 -join "`n") -match 'TWOUNITS OK')) ($o5 -join ' ')
+    }
+  }
   if ($Exe) {
     Write-Host 'E4 THE VERB repo enum-gen' -ForegroundColor Cyan
     $Exe = (Resolve-Path $Exe).Path
@@ -87,7 +98,7 @@ try {
     $rc3 = $LASTEXITCODE
     Check 'V-1 exit 0, the unit and its Tests unit are written' (($rc3 -eq 0) -and (Test-Path $genOut) -and (Test-Path ($genOut -replace '\.pas$', 'Tests.pas'))) "(rc $rc3) $($o3 -join ' ')"
     Check 'V-2 the report names TTktVerd as skipped and the out-of-set Z=1' ((($o3 -join "`n") -match 'skipped FIELD:VERDICT') -and (($o3 -join "`n") -match 'OUT OF SET.*Z=1')) ($o3 -join ' ')
-    $same = (Test-Path $genOut) -and ((Get-Content $genOut -Raw) -eq ((Get-Content (Join-Path $WorkDir 'GenEnums.pas') -Raw) -replace 'unit GenEnums;', 'unit Orm3Enums;'))
+    $same = (Test-Path $genOut) -and ((Get-Content $genOut -Raw) -eq ((Get-Content (Join-Path $WorkDir 'GenEnums.pas') -Raw) -replace 'GenEnums', 'Orm3Enums'))
     Check 'V-3 the verb writes the same code as the library' $same
     $o4 = & { $ErrorActionPreference = 'Continue'; & $Exe repo enum-gen --in (Join-Path $Fix 'Legacy.pas') 2>&1 | ForEach-Object { "$_" } }
     Check 'V-4 an input that is not enum-candidates/1 is exit 1' ($LASTEXITCODE -eq 1) ($o4 -join ' ')

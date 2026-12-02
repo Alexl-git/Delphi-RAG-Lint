@@ -416,14 +416,12 @@ begin
   Check('C3 regen-plan without --output is refused (2)', RunRepoRegenPlan(vRepoPath, ParseRegenArgs(['--source', ScratchConn(pSourceFile)])) = 2);
   Check('C4 an unknown --select id is refused (2)', RunRepoRegenPlan(vRepoPath, ParseRegenArgs(['--source', ScratchConn(pSourceFile),
     '--output', TPath.Combine(GDir, 'bad'), '--select', 'drop-table:NOPE'])) = 2);
-  { SchemaSeed stores the quoted table "Mixed Case" with upper-cased column rows (filed by lane RG-A): the plan must
-    BLOCK dropping its two columns -- never drop them silently -- and keep the source shape (exit 1) }
-  Check('C5 regen-plan from the repository seeded by refresh-schema + the live source: written, BLOCKED present (1)',
-    (RunRepoRegenPlan(vRepoPath, ParseRegenArgs(['--source', ScratchConn(pSourceFile), '--output', vPlanDir])) = 1)
+  { INT-FIX-A: SchemaSeed keeps the quoted table "Mixed Case" and its column rows under the real name (it used to
+    upper-case the columns, and this plan then had to BLOCK dropping them): the plan has no change and no BLOCKED. }
+  Check('C5 regen-plan from the repository seeded by refresh-schema + the live source: written, no change, nothing BLOCKED (0)',
+    (RunRepoRegenPlan(vRepoPath, ParseRegenArgs(['--source', ScratchConn(pSourceFile), '--output', vPlanDir])) = 0)
     and CheckPlanDir(vPlanDir, vHash)
-    and TFile.ReadAllText(TPath.Combine(vPlanDir, RG_FILE_REPORT)).Contains('BLOCKED drop-column:Mixed Case.Id')
-    and TFile.ReadAllText(TPath.Combine(vPlanDir, RG_FILE_REPORT)).Contains('changes: 2, BLOCKED: 2'));
-  Check('C6 regen-verify of the built target against the CLI plan: 0 (the repository round trip lost no fact)',
+    and TFile.ReadAllText(TPath.Combine(vPlanDir, RG_FILE_REPORT)).Contains('changes: 0, BLOCKED: 0'));  Check('C6 regen-verify of the built target against the CLI plan: 0 (the repository round trip lost no fact)',
     RunRepoRegenVerify(ParseRegenArgs(['--plan-dir', vPlanDir, '--source', ScratchConn(pSourceFile), '--target', ScratchConn(pTargetFile)])) = 0);
   Check('C7 regen-verify with a changed row: 1', RunRepoRegenVerify(ParseRegenArgs(['--plan-dir', vPlanDir, '--source', ScratchConn(pSourceFile),
     '--target', ScratchConn(TPath.Combine(GDir, 'row.fdb'))])) = 1);
