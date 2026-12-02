@@ -22813,19 +22813,68 @@ end;
   pass's MARK: an extractor 'global' row always has dst_index -1, so the pass deletes exactly its own
   rows before it re-derives them. The callee and the mode come from PersistArgUses' machinery
   (LocateArgument + the ref at the callee position + ParamModeAt). Not derived: a library callee
-  (no project signature -- FreeAndNil, Inc / Dec), a qualified `U.G` argument, a field. }
+  (no project signature -- FreeAndNil, Inc / Dec).
+  1.63 FOLD-FLOW F11: a QUALIFIED `U.G` argument (its G ref is a 'member-access' bound to the unit
+  variable) gets the same 'global' row; a class FIELD of Self -- a bare `F` or `Self.F` ('read' ref
+  bound to a field of the enclosing routine's class or of one of its resolved ancestors) -- gets the
+  row the extractor writes for `F := e`: dst_kind 'field', same columns and the same dst_index mark,
+  owner_id = the routine's class. A field of another object (`B.F`, a 'member-access') is not
+  derived; a bare `F` inside `with X do` where X has the routine's class is (the extractor's own
+  field rows make the same by-name call). }
 procedure PersistGlobalArgWrites(AConn: TFDConnection; const AScopeWhere, AStaleWhere: string;
   out ACandidates, AStored: Int64);
 var
   Q    : TFDQuery;
   QTgt : TFDQuery;
   QSig : TFDQuery;
+  QAnc : TFDQuery;
   Ins  : TFDQuery;
   Lines: TDictionary<string, TArray<string>>;
   Rows : TDictionary<Int64, TArray<TArgCalleeRow>>;
+  Ancs : TDictionary<Int64, TArray<Int64>>;
   RowsFile: Int64;
   Callee: string;
   CL, CC, Idx: Integer;
+
+  { F11: is AFieldClass the class AOwner or one of its resolved ancestors (memoized per owner) }
+  function OwnsField(AOwner, AFieldClass: Int64): Boolean;
+  var
+    Ids: TArray<Int64>;
+  begin
+    if AOwner <= 0 then Exit(False);
+    if not Ancs.TryGetValue(AOwner, Ids) then
+    begin
+      Ids:= nil;
+      QAnc.ParamByName('o').AsLargeInt:= AOwner;
+      QAnc.Open;
+      while not QAnc.Eof do
+      begin
+        Ids:= Ids + [QAnc.Fields[0].AsLargeInt];
+        QAnc.Next;
+      end;
+      QAnc.Close;
+      Ancs.Add(AOwner, Ids);
+    end;
+    Result:= False;
+    for var Id: Int64 in Ids do
+      if Id = AFieldClass then Exit(True);
+  end;
+
+  { F11: a field ref is Self's when it is bare or written `Self.F` (the text before it) }
+  function SelfReceiver(const ASrc: TArray<string>; ALine, ACol: Integer): Boolean;
+  begin
+    if (ALine < 1) or (ALine > Length(ASrc)) then Exit(False);
+    var Text: string:= ASrc[ALine - 1];
+    var C: Integer:= ACol - 1;
+    while (C >= 1) and CharInSet(Text[C], [' ', #9]) do Dec(C);
+    if (C < 1) or (Text[C] <> '.') then Exit(True);
+    Dec(C);
+    while (C >= 1) and CharInSet(Text[C], [' ', #9]) do Dec(C);
+    var E: Integer:= C;
+    while (C >= 1) and CharInSet(Text[C], ['A'..'Z', 'a'..'z', '0'..'9', '_']) do Dec(C);
+    Result:= SameText(Copy(Text, C + 1, E - C), 'Self');
+  end;
+
 begin
   ACandidates:= 0;
   AStored    := 0;
@@ -22833,9 +22882,11 @@ begin
   Q    := TFDQuery.Create(nil);
   QTgt := TFDQuery.Create(nil);
   QSig := TFDQuery.Create(nil);
+  QAnc := TFDQuery.Create(nil);
   Ins  := TFDQuery.Create(nil);
   Lines:= TDictionary<string, TArray<string>>.Create;
   Rows := TDictionary<Int64, TArray<TArgCalleeRow>>.Create;
+  Ancs := TDictionary<Int64, TArray<Int64>>.Create;
   RowsFile:= 0;
   try
     Q.Connection:= AConn;
@@ -22845,25 +22896,38 @@ begin
     Q.Close;
     if not HasFlows then Exit;
     { the pass's own rows (dst_index >= 0 on a 'global' row), in the files it re-derives }
-    var DelSql: string:= 'DELETE FROM data_flows WHERE dst_kind = :dk AND src_kind = :sk AND dst_index >= 0';
+    var DelSql: string:= 'DELETE FROM data_flows WHERE dst_kind IN (:dk, :fk) AND src_kind = :sk AND dst_index >= 0';
     if Filter <> '' then DelSql:= DelSql + ' AND file_id IN (SELECT DISTINCT refs.file_id FROM refs WHERE 1 = 1' + Filter + ')';
-    AConn.ExecSQL(DelSql, [DF_DST_GLOBAL, DF_SRC_ARGOUT]);
+    AConn.ExecSQL(DelSql, [DF_DST_GLOBAL, DF_DST_FIELD, DF_SRC_ARGOUT]);
     QTgt.Connection:= AConn;
     QTgt.SQL.Text  := ARG_CALLEE_SQL;
     QSig.Connection:= AConn;
     QSig.SQL.Text  := 'SELECT signature FROM symbols WHERE id = :id AND kind IN (''procedure'', ''function'', ''method'', ' +
                       '''constructor'', ''destructor'')';
+    QAnc.Connection:= AConn;
+    QAnc.SQL.Text  := 'WITH RECURSIVE anc(id, depth) AS (SELECT :o, 0 UNION SELECT ta.ancestor_symbol_id, anc.depth + 1 ' +
+                      'FROM type_ancestors ta JOIN anc ON ta.symbol_id = anc.id WHERE ta.ancestor_symbol_id > 0 ' +
+                      'AND anc.depth < 64) SELECT DISTINCT id FROM anc';
     Ins.Connection := AConn;
+    { :o = NULL keeps the 1.52 owner rule of a 'global' row; a 'field' row names the routine's class }
     Ins.SQL.Text   := 'INSERT INTO data_flows (file_id, symbol_id, owner_id, dst_kind, dst_line, dst_col, dst_index, ' +
       'dst_name, dst_receiver, src_kind, src_index, src_line, src_col, src_name, via_local, cond) VALUES (:f, :s, ' +
-      'COALESCE((SELECT d.owner_id FROM data_flows d WHERE d.symbol_id = :s LIMIT 1), 0), ''' + DF_DST_GLOBAL +
-      ''', :dl, :dc, :ix, :dn, '''', ''' + DF_SRC_ARGOUT + ''', :ix, :cl, :cc, :cn, 0, 0)';
-    Q.SQL.Text:= 'SELECT refs.file_id, refs.start_line, refs.start_col, refs.name_text, refs.enclosing_symbol_id, f.path ' +
+      'COALESCE(:o, (SELECT d.owner_id FROM data_flows d WHERE d.symbol_id = :s LIMIT 1), 0), :dk' +
+      ', :dl, :dc, :ix, :dn, '''', ''' + DF_SRC_ARGOUT + ''', :ix, :cl, :cc, :cn, 0, 0)';
+    Q.SQL.Text:= 'SELECT refs.file_id, refs.start_line, refs.start_col, refs.name_text, refs.enclosing_symbol_id, f.path, ' +
+                 '''' + DF_DST_GLOBAL + ''' AS dk, 0 AS fcls, 0 AS owner ' +
                  'FROM refs JOIN symbols g ON g.id = refs.symbol_id JOIN symbols u ON u.id = g.parent_id ' +
                  'JOIN files f ON f.id = refs.file_id ' +
-                 'WHERE refs.kind = ''read'' AND g.kind = ''var'' AND u.kind IN (''unit'', ''program'', ''library'', ''package'') ' +
+                 'WHERE refs.kind IN (''read'', ''member-access'') AND g.kind = ''var'' ' +
+                 'AND u.kind IN (''unit'', ''program'', ''library'', ''package'') ' +
                  'AND refs.enclosing_symbol_id > 0' + Filter +
-                 ' ORDER BY refs.file_id, refs.start_line, refs.start_col';
+                 ' UNION ALL ' +
+                 'SELECT refs.file_id, refs.start_line, refs.start_col, refs.name_text, refs.enclosing_symbol_id, f.path, ' +
+                 '''' + DF_DST_FIELD + ''' AS dk, g.parent_id AS fcls, COALESCE(e.parent_id, 0) AS owner ' +
+                 'FROM refs JOIN symbols g ON g.id = refs.symbol_id JOIN symbols e ON e.id = refs.enclosing_symbol_id ' +
+                 'JOIN files f ON f.id = refs.file_id ' +
+                 'WHERE refs.kind = ''read'' AND g.kind = ''field'' AND refs.enclosing_symbol_id > 0' + Filter +
+                 ' ORDER BY 1, 2, 3';
     Q.Open;
     var FFile: TField:= Q.FieldByName('file_id');
     var FLine: TField:= Q.FieldByName('start_line');
@@ -22871,11 +22935,18 @@ begin
     var FName: TField:= Q.FieldByName('name_text');
     var FEnc : TField:= Q.FieldByName('enclosing_symbol_id');
     var FPath: TField:= Q.FieldByName('path');
+    var FDk  : TField:= Q.FieldByName('dk');
+    var FCls : TField:= Q.FieldByName('fcls');
+    var FOwn : TField:= Q.FieldByName('owner');
     while not Q.Eof do
     begin
       Inc(ACandidates);
       var Src: TArray<string>:= CachedSourceLines(Lines, FPath.AsString);
-      if (Length(Src) > 0) and LocateArgument(Src, FLine.AsInteger, FCol.AsInteger, Callee, CL, CC, Idx) then
+      var IsField: Boolean:= FDk.AsString = DF_DST_FIELD;
+      if (Length(Src) > 0)
+         and ((not IsField) or (SelfReceiver(Src, FLine.AsInteger, FCol.AsInteger)
+                                and OwnsField(FOwn.AsLargeInt, FCls.AsLargeInt)))
+         and LocateArgument(Src, FLine.AsInteger, FCol.AsInteger, Callee, CL, CC, Idx) then
       begin
         if FFile.AsLargeInt <> RowsFile then
         begin
@@ -22893,6 +22964,13 @@ begin
           begin
             Ins.ParamByName('f' ).AsLargeInt  := FFile.AsLargeInt;
             Ins.ParamByName('s' ).AsLargeInt  := FEnc.AsLargeInt;
+            if IsField then Ins.ParamByName('o').AsLargeInt:= FOwn.AsLargeInt
+            else
+            begin
+              Ins.ParamByName('o').DataType:= ftLargeint;
+              Ins.ParamByName('o').Clear;
+            end;
+            Ins.ParamByName('dk').AsWideString:= FDk.AsString;
             Ins.ParamByName('dl').AsInteger   := FLine.AsInteger;
             Ins.ParamByName('dc').AsInteger   := FCol.AsInteger;
             Ins.ParamByName('ix').AsInteger   := Idx;
@@ -22909,9 +22987,11 @@ begin
     end;
     Q.Close;
   finally
+    Ancs.Free;
     Rows.Free;
     Lines.Free;
     Ins.Free;
+    QAnc.Free;
     QSig.Free;
     QTgt.Free;
     Q.Free;
