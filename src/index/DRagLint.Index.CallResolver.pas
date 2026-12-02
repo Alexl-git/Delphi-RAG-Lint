@@ -9557,8 +9557,18 @@ var
     Result:= (TypeId > 0) or (TypeText <> '');
   end;
 
+  { 1.63 FOLD-RES F5: a segment as the oracle steps it -- the name, then one `[]` per subscript group
+    (arguments dropped); '' when it has a selector the oracle cannot step (`^`). }
+  function PendingSegment(const AName, ASels: string): string;
+  begin
+    Result:= AName;
+    for var Sel: Char in ASels do
+      if Sel = '[' then Result:= Result + '[]'
+      else Exit('');
+  end;
+
   { Item 4: the text a chain stopped at, when every segment from the failing
-    member on is a plain name the oracle can step: `T.Panels` yes, `T.Items[0]` no. }
+    member on is a name the oracle can step: `T.Panels` yes; 1.63 F5: `T.Items[0]` too. }
   procedure StopAt(AFailIx: Integer);
   var
     Names: TArray<string>;
@@ -9566,10 +9576,32 @@ var
     Names:= [];
     for var K:= AFailIx to High(Segs) do
     begin
-      if not SplitSelectorSegment(Segs[K], Name, Sels) or (Sels <> '') then Exit;
-      Names:= Names + [Name];
+      if not SplitSelectorSegment(Segs[K], Name, Sels) or (PendingSegment(Name, Sels) = '') then Exit;
+      Names:= Names + [PendingSegment(Name, Sels)];
     end;
     AText.Text   := NormalizeTypeLeaf(PrevText);
+    AText.Pending:= if AText.Text = '' then '' else string.Join('.', Names);
+  end;
+
+  { 1.63 FOLD-RES F5: a `[` that failed on a LIBRARY type text (`AParams[0]`, `DS.Fields[0]`): the chain stops at
+    that type; the oracle steps the element (the type's `indexed default` property) and the rest. ASelIx is the
+    0-based index of the failed selector in Sels; ATypeText the type the selector was applied to. }
+  procedure StopAtSelector(const ATypeText: string; ASelIx: Integer);
+  var
+    Names: TArray<string>;
+  begin
+    if (ATypeText = '') or (ResolveTypeNameToSymbol(ATypeText, TextFile) > 0) or NamesGenericHere(ATypeText)
+       or (ArrayElementTypeText(ATypeText) <> '') or ATypeText.StartsWith('^') then Exit;
+    var Own: string:= PendingSegment('', Copy(Sels, ASelIx + 1, MaxInt));
+    if Own = '' then Exit;
+    Names:= [Own];
+    for var K:= SegIx + 1 to High(Segs) do
+    begin
+      var NextName, NextSels: string;
+      if not SplitSelectorSegment(Segs[K], NextName, NextSels) or (PendingSegment(NextName, NextSels) = '') then Exit;
+      Names:= Names + [PendingSegment(NextName, NextSels)];
+    end;
+    AText.Text   := NormalizeTypeLeaf(ATypeText);
     AText.Pending:= if AText.Text = '' then '' else string.Join('.', Names);
   end;
 
@@ -9592,11 +9624,17 @@ begin
          or (SplitSelectorSegment(Segs[SegIx], Name, Sels)
              and (if SegIx = 0 then TypeHead(Name) else TypeMember(Name)));
     if (not Ok) and (SegIx > 0) and (PrevText <> '') then StopAt(SegIx);
-    for var Sel: Char in Sels do
+    for var SelIx: Integer:= 0 to Length(Sels) - 1 do
     begin
+      var Sel: Char:= Sels.Chars[SelIx];
       FIndexDefaultProp:= 0; // 1.52 RENFACT: only the LAST selector's default-property step counts
       if Ok and Indexed and (Sel = '[') then Indexed:= False // the property's own index: its type IS the element
-      else Ok:= Ok and ApplySelector(Sel);
+      else if Ok then
+      begin
+        var Before: string:= TypeText; { 1.63 F5: a library text the selector may fail on }
+        Ok:= ApplySelector(Sel);
+        if (not Ok) and (Sel = '[') then StopAtSelector(Before, SelIx);
+      end;
     end;
     Inc(SegIx);
   end;
@@ -13493,6 +13531,8 @@ begin
   if ProjId > 0 then
   begin
     var First: string:= if AText.Pending <> '' then AText.Pending.Split(['.'])[0] else ACallRef.NameText;
+    if First.IndexOf('[') >= 0 then First:= Copy(First, 1, First.IndexOf('[')); { 1.63 F5: `Fields[]` names Fields }
+    if First = '' then Exit; { 1.63 F5: `[]` first -- the element of a PROJECT type is the project's to answer }
     var Anc: string:= FirstUnresolvedAncestorName(ProjId);
     { A class whose chain is complete ends at the root no ancestor row records. }
     if (Anc = '') and (SymbolById(ProjId).Kind = skClass) then Anc:= IMPLICIT_ROOT_CLASS;
