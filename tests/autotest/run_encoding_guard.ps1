@@ -300,21 +300,24 @@ $badHi  = New-Object System.Collections.Generic.List[string]
 if (-not ('DragLintEncScan' -as [type])) {
   Add-Type -TypeDefinition @"
 public static class DragLintEncScan {
-  // returns { lone LF, bytes > 127, C0 controls other than TAB/CR/LF }
+  // returns { lone LF, bytes > 127, C0 controls other than TAB/CR/LF, bare CR }
+  // bare CR = a CR not followed by LF (v164 TESTINFRA5: the C0 clause excluded CR, so a stray #13 passed)
   public static int[] Count(byte[] b) {
-    int lone = 0, hi = 0, ctl = 0;
+    int lone = 0, hi = 0, ctl = 0, bare = 0;
     for (int i = 0; i < b.Length; i++) {
       byte c = b[i];
-      if (c == 10) { if (i == 0 || b[i - 1] != 13) lone++; }
+      if (c == 13) { if (i + 1 >= b.Length || b[i + 1] != 10) bare++; }
+      else if (c == 10) { if (i == 0 || b[i - 1] != 13) lone++; }
       else if (c > 127) hi++;
-      else if (c < 32 && c != 9 && c != 13) ctl++;
+      else if (c < 32 && c != 9) ctl++;
     }
-    return new int[] { lone, hi, ctl };
+    return new int[] { lone, hi, ctl, bare };
   }
 }
 "@
 }
 $badCtl = New-Object System.Collections.Generic.List[string]
+$badCr  = New-Object System.Collections.Generic.List[string]
 $scanned = 0
 
 # PLUGIN-IDX-GUARD (1.41): a scratch dir a lane keeps INSIDE its worktree is untracked and is not the
@@ -347,15 +350,16 @@ foreach ($ext in $roots.Keys) {
       # B37 (1.52 BK-TOOLING): the per-byte loop was a PowerShell for-loop (about 2 minutes over the
       # whole tree); the same classification now runs in a compiled helper (seconds). Same counts.
       $cnt = [DragLintEncScan]::Count($b)
-      $lone = $cnt[0]; $hi = $cnt[1]; $ctl = $cnt[2]
+      $lone = $cnt[0]; $hi = $cnt[1]; $ctl = $cnt[2]; $bare = $cnt[3]
       $bom = ($b.Length -ge 3 -and $b[0] -eq 0xEF -and $b[1] -eq 0xBB -and $b[2] -eq 0xBF) -or
              ($b.Length -ge 2 -and (($b[0] -eq 0xFF -and $b[1] -eq 0xFE) -or ($b[0] -eq 0xFE -and $b[1] -eq 0xFF)))
       if ($null -ne $gitKnown -and -not $gitKnown.Contains($rel)) {
-        if ($lone -gt 0 -or $hi -gt 0 -or $ctl -gt 0 -or $bom) { $badUntracked.Add($rel) }
+        if ($lone -gt 0 -or $hi -gt 0 -or $ctl -gt 0 -or $bare -gt 0 -or $bom) { $badUntracked.Add($rel) }
         return
       }
       if ($lone -gt 0) { $badLf.Add(("{0}  ({1} lone LF)" -f $rel, $lone)) }
       if ($ctl -gt 0) { $badCtl.Add(("{0}  ({1} stray control byte(s))" -f $rel, $ctl)) }
+      if ($bare -gt 0) { $badCr.Add(("{0}  ({1} bare CR)" -f $rel, $bare)) }
       if ($bom) { $badBom.Add($rel) }
       # The BOM itself is three high bytes; do not double-report it.
       if ($hi -gt 0 -and -not ($bom -and $hi -le 3)) { $badHi.Add(("{0}  ({1} bytes >127)" -f $rel, $hi)) }
@@ -389,6 +393,15 @@ if ($badCtl.Count -gt 0) {
   Write-Host '          happened twice in this phase. It also breaks the engine: the returns' -ForegroundColor Yellow
   Write-Host '          miner masks with the in-band sentinels #1 and #2 on the stated' -ForegroundColor Yellow
   Write-Host '          grounds that a .pas cannot contain them.' -ForegroundColor Yellow
+}
+
+Check 'no bare CR (a CR not followed by LF)' ($badCr.Count -eq 0) "($($badCr.Count) offender(s))"
+foreach ($x in $badCr) { Write-Host "        $x" -ForegroundColor Red }
+if ($badCr.Count -gt 0) {
+  Write-Host '        ^ a stray #13 inside a line (or ending a file). A scripted edit that' -ForegroundColor Yellow
+  Write-Host '          splits on LF and rejoins, or a CR-only paste, leaves one; the diff, dcc' -ForegroundColor Yellow
+  Write-Host '          and a green battery do not show it. Positive control:' -ForegroundColor Yellow
+  Write-Host '          run_encoding_guard_barecr_control.ps1.' -ForegroundColor Yellow
 }
 
 Check 'no BOM in any source file' ($badBom.Count -eq 0) "($($badBom.Count) offender(s))"
