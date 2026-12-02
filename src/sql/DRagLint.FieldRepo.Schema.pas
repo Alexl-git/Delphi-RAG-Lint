@@ -120,6 +120,10 @@ const
   /// lanes REQUEST columns from RG-MODEL (lanes\v163\REQUESTS.md), the one writer of the schema in 1.63. A 7 file migrates
   /// to 8 by ADD COLUMN / CREATE TABLE only (no row step); a #DLREPO 7 text backup restores into 8 unchanged.</remarks>
   REPO_SCHEMA_VERSION_REGEN = 8;
+  /// <summary>DL_META key written by `repo refresh-schema` / `repo seed-schema` after a capture that stored every schema-8
+  /// fact of the source (value '8'); absent or '' = the facts were never captured completely, so a NULL schema-8 column
+  /// means "not captured yet". The regeneration plan (RG-PLAN) refuses a repository without it.</summary>
+  REPO_META_SCHEMA_FACTS_VERSION = 'schema_facts_version';
   /// <summary>Column facts of schema 8 appended to DL_FIELDS_INFO (Firebird source in brackets): position in the table
   /// [RDB$FIELD_POSITION, 0-based], column-level DEFAULT text [RF.RDB$DEFAULT_SOURCE], COMPUTED BY text, identity type
   /// [RDB$IDENTITY_TYPE: NULL none, 0 ALWAYS, 1 BY DEFAULT], identity start and increment, precision of an inline
