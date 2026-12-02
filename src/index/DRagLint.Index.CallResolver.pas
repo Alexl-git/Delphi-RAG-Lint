@@ -12213,7 +12213,7 @@ end;
 
 function TCallResolver.FileTypesOf(AFileId: Int64): TArray<TSymbol>;
 const
-  TYPE_LIKE: TSymbolKindSet = [skClass, skInterface, skRecord, skTypeAlias, skEnum];
+  TYPE_LIKE: TSymbolKindSet = [skClass, skInterface, skRecord, skTypeAlias, skEnum, skClassRef];
 var
   S: TSymbol;
 begin
@@ -12302,7 +12302,7 @@ end;
 
 function TCallResolver.LookupTypeName(const ARef: TReference; out AReason: string): Int64;
 const
-  TYPE_LIKE: TSymbolKindSet = [skClass, skInterface, skRecord, skTypeAlias, skEnum];
+  TYPE_LIKE: TSymbolKindSet = [skClass, skInterface, skRecord, skTypeAlias, skEnum, skClassRef];
 
 var
   Lines: TStringList     ;
