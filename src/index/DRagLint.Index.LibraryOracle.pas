@@ -545,6 +545,8 @@ type
       out AReason: string): Boolean;
     { 1.63 FOLD-RES F5: the `indexed default` property ACand or its nearest ancestor declares (what `X[i]` reads). }
     function DefaultProperty(const ACand: TLibCand; out AHit: TSymbol): Boolean;
+    { 1.63 FOLD-RES F5: ACand's rows, then every resolved ancestor -- the order a member is looked up in. }
+    function VisitIds(const ACand: TLibCand): TArray<Int64>;
     { 1.63 FOLD-RES F5: True when ATypeText names a generic parameter of the type declaring AMember (`TList<T>.Items: T`):
       the library declaration cannot say what T is at the site, so the step declines. }
     function NamesOwnerGeneric(AStore: Integer; const AMember: TSymbol; const ATypeText: string): Boolean;
@@ -1480,16 +1482,18 @@ begin
   FAncestors.Add(K, Result);
 end;
 
-function TLibraryOracle.DeclaringMember(const ACand: TLibCand; const AName: string; out AHit: TSymbol): Boolean;
-var
-  Visit: TArray<Int64>;
+function TLibraryOracle.VisitIds(const ACand: TLibCand): TArray<Int64>;
 begin
-  AHit := Default(TSymbol);
-  Visit:= ACand.Ids;
+  Result:= ACand.Ids;
   for var Id: Int64 in ACand.Ids do
     for var A: TTypeAncestor in Ancestors(ACand.Store, Id) do
-      if A.Resolved and (A.SymbolId > 0) then Visit:= Visit + [A.SymbolId];
-  for var Id: Int64 in Visit do
+      if A.Resolved and (A.SymbolId > 0) then Result:= Result + [A.SymbolId];
+end;
+
+function TLibraryOracle.DeclaringMember(const ACand: TLibCand; const AName: string; out AHit: TSymbol): Boolean;
+begin
+  AHit := Default(TSymbol);
+  for var Id: Int64 in VisitIds(ACand) do
     for var S: TSymbol in Kids(ACand.Store, Id) do
       if SameText(S.Name, AName) and (S.Kind <> skParam) then
       begin
@@ -1617,7 +1621,7 @@ begin
     Result:= Result and CandProvesAbsent(C, AMember, AProjectStore);
 end;
 
-function TLibraryOracle.StepPending(var ACand: TLibCand; const APending: string;  // dl:ok too-many-exit-points -- 1.63 F5: one decline per step that cannot be proved (no member, generic parameter, no default property, no type)
+function TLibraryOracle.StepPending(var ACand: TLibCand; const APending: string;  // dl:ok too-many-exit-points@b009 -- 1.63 F5: one decline per step that cannot be proved (no member, generic parameter, no default property, no type)
   const AHelperUses: TArray<string>; out AReason: string): Boolean;
 const
   MARK = '[]';
@@ -1713,15 +1717,9 @@ function TLibraryOracle.DefaultProperty(const ACand: TLibCand; out AHit: TSymbol
 const
   INDEXED_DIRECTIVE = 'indexed';
   DEFAULT_DIRECTIVE = 'default';
-var
-  Visit: TArray<Int64>;
 begin
   AHit := Default(TSymbol);
-  Visit:= ACand.Ids;
-  for var Id: Int64 in ACand.Ids do
-    for var A: TTypeAncestor in Ancestors(ACand.Store, Id) do
-      if A.Resolved and (A.SymbolId > 0) then Visit:= Visit + [A.SymbolId];
-  for var Id: Int64 in Visit do
+  for var Id: Int64 in VisitIds(ACand) do
     for var S: TSymbol in Kids(ACand.Store, Id) do
       if (S.Kind = skProperty) and StartsText(INDEXED_DIRECTIVE, S.Directives) and ContainsText(S.Directives, DEFAULT_DIRECTIVE) then
       begin
@@ -1734,7 +1732,7 @@ end;
 function TLibraryOracle.NamesOwnerGeneric(AStore: Integer; const AMember: TSymbol; const ATypeText: string): Boolean;
 begin
   Result:= False;
-  if (ATypeText = '') or (AMember.ParentId <= 0) then Exit;
+  if (ATypeText = '') or (AMember.ParentId <= 0) or (AStore < 0) or (AStore > High(FStores)) then Exit;
   var Params: string:= FStores[AStore].GetSymbolById(AMember.ParentId).GenericParams;
   if Params = '' then Exit;
   { the type ITSELF, not an argument of it: IEnumerator<T> is still a type whose members the library declares }

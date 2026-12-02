@@ -22339,8 +22339,8 @@ begin
   else FConn.ExecSQL('DELETE FROM ref_types WHERE ref_id IN (SELECT refs.id FROM refs WHERE ' + RT_UNIVERSE + Suffix + ')');  // dl:ok sql-injection-concat@472b -- Suffix is SQL this pass BUILT (MaterializeResolveScope's and the stale prescan's refs predicates), never user text
   if Suffix = '' then FConn.ExecSQL('DELETE FROM ref_element_types')  // dl:ok sql-update-delete-without-where@38e7 -- a whole-database pass rewrites every row of this derived table, as ref_types above (146 int)
   else FConn.ExecSQL('DELETE FROM ref_element_types WHERE ref_id IN (SELECT refs.id FROM refs WHERE ' + RT_UNIVERSE + Suffix + ')');  // dl:ok sql-injection-concat@b7c1 -- Suffix is built from the engine's own scope predicates, as ref_types above; no user text (146 int)
-  if Suffix = '' then FConn.ExecSQL('DELETE FROM ref_subscript_types')  // dl:ok sql-update-delete-without-where -- a whole-database pass rewrites every row of this derived table, as ref_types above (1.63 F6)
-  else FConn.ExecSQL('DELETE FROM ref_subscript_types WHERE ref_id IN (SELECT refs.id FROM refs WHERE ' + RT_UNIVERSE + Suffix + ')');  // dl:ok sql-injection-concat -- Suffix is built from the engine's own scope predicates, as ref_types above; no user text (1.63 F6)
+  if Suffix = '' then FConn.ExecSQL('DELETE FROM ref_subscript_types')  // dl:ok sql-update-delete-without-where@62dc -- a whole-database pass rewrites every row of this derived table, as ref_types above (1.63 F6)
+  else FConn.ExecSQL('DELETE FROM ref_subscript_types WHERE ref_id IN (SELECT refs.id FROM refs WHERE ' + RT_UNIVERSE + Suffix + ')');  // dl:ok sql-injection-concat@c46f -- Suffix is built from the engine's own scope predicates, as ref_types above; no user text (1.63 F6)
   Q  := TFDQuery.Create(nil);
   Ins:= TFDQuery.Create(nil);
   var InsElem: TFDQuery:= TFDQuery.Create(nil);
@@ -22421,7 +22421,7 @@ begin
         if RefType.TypeSymbolId > 0 then InsSub.ParamByName('tid').AsLargeInt:= RefType.TypeSymbolId
         else InsSub.ParamByName('tid').Clear;
         InsSub.ParamByName('q').AsWideString:= RefType.TypeQName;
-        InsSub.ExecSQL;
+        InsSub.ExecSQL; // dl:ok query-in-loop@0839 -- one prepared INSERT per typed ref while the ref stream is read, as Ins / InsElem above; a set write would need the resolver's answers in SQL (1.63 F6)
       end;
       Q.Next;
     end;

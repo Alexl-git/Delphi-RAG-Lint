@@ -9561,10 +9561,8 @@ var
     (arguments dropped); '' when it has a selector the oracle cannot step (`^`). }
   function PendingSegment(const AName, ASels: string): string;
   begin
-    Result:= AName;
-    for var Sel: Char in ASels do
-      if Sel = '[' then Result:= Result + '[]'
-      else Exit('');
+    if ASels.Replace('[', '') <> '' then Exit(''); { only subscripts step }
+    Result:= AName + StringOfChar('[', Length(ASels)).Replace('[', '[]');
   end;
 
   { Item 4: the text a chain stopped at, when every segment from the failing
@@ -13320,6 +13318,42 @@ begin
   Result   := AType.TypeQName <> '';
 end;
 
+{ 1.63 FOLD-RES F5/F6: the subscript groups that follow a name on its line, from AFrom (just past the name):
+  `[i]`, `[i][j]`, `[a, F(b)]`, spaces between them dropped; '' when no `[` follows, a group does not close on the
+  line, or a quote or comment opens inside one (the text could not be trusted). }
+function SubscriptGroupsText(const ALine: string; AFrom: Integer): string;
+begin
+  Result:= '';
+  var I:= AFrom;
+  while (I <= Length(ALine)) and (ALine[I] = ' ') do Inc(I);
+  var Groups:= TStringBuilder.Create;
+  try
+    while (I <= Length(ALine)) and (ALine[I] = '[') do
+    begin
+      var Open := I;
+      var Depth:= 0;
+      var Close:= 0;
+      while (I <= Length(ALine)) and (Close = 0) do
+      begin
+        if CharInSet(ALine[I], ['''', '{']) or ((ALine[I] = '/') and (I < Length(ALine)) and (ALine[I + 1] = '/')) then Exit('');
+        if CharInSet(ALine[I], ['[', '(']) then Inc(Depth)
+        else if CharInSet(ALine[I], [']', ')']) then
+        begin
+          Dec(Depth);
+          if Depth = 0 then Close:= I;
+        end;
+        Inc(I);
+      end;
+      if (Close = 0) or (ALine[Close] <> ']') then Exit('');
+      Groups.Append(Copy(ALine, Open, Close - Open + 1));
+      while (I <= Length(ALine)) and (ALine[I] = ' ') do Inc(I);
+    end;
+    Result:= Groups.ToString;
+  finally
+    Groups.Free;
+  end;
+end;
+
 function TCallResolver.RefSubscriptType(const ARef: TReference; out AType: TRefStaticType): Boolean;
 const
   INHERITED_WORD = 'inherited';
@@ -13328,45 +13362,14 @@ var
 begin
   AType := Default(TRefStaticType);
   Result:= False;
-  if (ARef.NameText = '') or (ARef.StartLine < 1) or (ARef.StartCol < 1) then Exit;
-  if SameText(ARef.ReceiverText, INHERITED_WORD) or ARef.ReceiverText.StartsWith(INHERITED_WORD + ' ', True) then Exit;
+  if (ARef.NameText = '') or (ARef.StartLine < 1) or (ARef.StartCol < 1) or SameText(ARef.ReceiverText, INHERITED_WORD)
+     or ARef.ReceiverText.StartsWith(INHERITED_WORD + ' ', True) then Exit;
   var Lines:= LinesOf(ARef.FileId);
   if (Lines = nil) or FileIsStale(ARef.FileId) or (ARef.StartLine > Lines.Count) then Exit;
   var Line:= Lines[ARef.StartLine - 1];
-  if not SameText(Copy(Line, ARef.StartCol, Length(ARef.NameText)), ARef.NameText) then Exit;
-  var I:= ARef.StartCol + Length(ARef.NameText);
-  while (I <= Length(Line)) and (Line[I] = ' ') do Inc(I);
-  if (I > Length(Line)) or (Line[I] <> '[') then Exit;
-  { every adjacent group `[..]`, nesting counted; a quote or a comment inside declines }
-  var Groups:= '';
-  while (I <= Length(Line)) and (Line[I] = '[') do
-  begin
-    var Open := I;
-    var Depth:= 0;
-    var Close:= 0;
-    while I <= Length(Line) do
-    begin
-      case Line[I] of
-        '''', '{': Exit;
-        '/': if (I < Length(Line)) and (Line[I + 1] = '/') then Exit;
-        '[', '(': Inc(Depth);
-        ']', ')':
-          begin
-            Dec(Depth);
-            if Depth = 0 then
-            begin
-              Close:= I;
-              Break;
-            end;
-          end;
-      end;
-      Inc(I);
-    end;
-    if (Close = 0) or (Line[Close] <> ']') then Exit;
-    Groups:= Groups + Copy(Line, Open, Close - Open + 1);
-    I:= Close + 1;
-    while (I <= Length(Line)) and (Line[I] = ' ') do Inc(I);
-  end;
+  var Groups:= if SameText(Copy(Line, ARef.StartCol, Length(ARef.NameText)), ARef.NameText)
+               then SubscriptGroupsText(Line, ARef.StartCol + Length(ARef.NameText)) else '';
+  if Groups = '' then Exit;
   var Text:= if ARef.ReceiverText <> '' then ARef.ReceiverText + '.' + ARef.NameText + Groups else ARef.NameText + Groups;
   var Saved: TWithScopeStats:= FWith.Stats;
   AType.TypeSymbolId:= TypeReceiver(ARef, Text, RcvText);
