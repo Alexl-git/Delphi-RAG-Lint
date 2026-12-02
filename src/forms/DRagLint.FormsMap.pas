@@ -117,6 +117,14 @@ function GenerateFormsCsv(const ADbPath, AProjectFile, ARootForm: string): strin
 /// </remarks>
 function GenerateFormsCsv(const ADbPaths: TArray<string>; const AProjectFile, ARootForm: string): string; overload;
 
+/// <summary>Same CSV as GenerateFormsCsv(ADbPath, ...) but opens the index READ-ONLY and never runs Migrate, so it cannot write the DB. For lint rules (form-no-ui-path): a lint must not modify the index.</summary>
+/// <param name="ADbPath">The project index; must already be at a readable schema.</param>
+/// <param name="AProjectFile">Project (.dpr/.dproj) whose units scope the inventory.</param>
+/// <param name="ARootForm">Root form class; '' = auto-detect.</param>
+/// <returns>ANSI CSV text incl. the provenance footer.</returns>
+/// <exception cref="ESchemaUnreadable">Index schema below the readable minimum (never migrated).</exception>
+function GenerateFormsCsvReadOnly(const ADbPath, AProjectFile, ARootForm: string): string;
+
 implementation
 
 uses
@@ -2996,7 +3004,7 @@ end;
 /// stores. APrimary is project-scoped (form enumeration + PAS lines); AExtras
 /// are searched only when resolving callers. Caller owns lifetime of both
 /// APrimary and AExtras (this function never constructs/frees a store).</summary>
-function GenerateFormsCsvCore(APrimary: TSQLiteSymbolStore; const AExtras: TArray<TSQLiteSymbolStore>; const AProjectFile, ARootForm, APrimaryDbPath: string): string;  // dl:ok cyclomatic-complexity@6db9, cognitive-complexity@12d9, too-many-locals@07af -- REVIEWED SLZ-S11 2026-11-22: measured 34 locals (max 25); split deferred with the routine's complexity
+function GenerateFormsCsvCore(APrimary: TSQLiteSymbolStore; const AExtras: TArray<TSQLiteSymbolStore>; const AProjectFile, ARootForm, APrimaryDbPath: string; AReadOnly: Boolean = False): string;  // dl:ok cyclomatic-complexity@a520, cognitive-complexity@d870, too-many-locals@dba7 -- REVIEWED SLZ-S11 2026-11-22: measured 34 locals (max 25); split deferred with the routine's complexity
 var
   Nodes      : TList<TFormNode>              ;
   Sb         : TStringBuilder                ;
@@ -3035,7 +3043,7 @@ var
 begin
   Sb:= TStringBuilder.Create;
   try
-    APrimary.Migrate;
+    if not AReadOnly then APrimary.Migrate;
     ProjUnits:= LoadProjectUnits(AProjectFile);
     Nodes:= LoadInventory(APrimary, ProjUnits);
     try
@@ -3284,6 +3292,18 @@ end;
 function GenerateFormsCsv(const ADbPath, AProjectFile, ARootForm: string): string;
 begin
   Result:= GenerateFormsCsv([ADbPath], AProjectFile, ARootForm);
+end;
+
+function GenerateFormsCsvReadOnly(const ADbPath, AProjectFile, ARootForm: string): string;
+var
+  Primary: TSQLiteSymbolStore;
+begin
+  Primary:= TSQLiteSymbolStore.CreateReadable(ADbPath, {AReadOnly=}True);
+  try
+    Result:= GenerateFormsCsvCore(Primary, nil, AProjectFile, ARootForm, ADbPath, {AReadOnly=}True);
+  finally
+    Primary.Free;
+  end;
 end;
 
 end.

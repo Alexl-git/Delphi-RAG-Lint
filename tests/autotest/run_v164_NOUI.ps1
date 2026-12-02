@@ -95,6 +95,16 @@ $dpr = Join-Path $C.Dir 'NoUiApp.dpr'
 $gotC = Get-Found $C @('--rule', $Rule)
 Check 'a library .dpr is silent (programs only)' ($gotC.Count -eq 0) "(got: $($gotC -join ', '))"
 
+Write-Host 'READ-ONLY (a lint must not write the index)' -ForegroundColor Cyan
+$D = New-Copy 'd'
+$md5Before = (Get-FileHash $D.Db -Algorithm MD5).Hash
+$mtBefore  = (Get-Item $D.Db).LastWriteTimeUtc.Ticks
+Start-Sleep -Milliseconds 1100
+$gotD = Get-Found $D @('--rule', $Rule)
+Check 'read-only control: the rule still fires on the copy' ($gotD.Count -eq $want.Count) "(got: $($gotD -join ', '))"
+Check 'lint-all leaves the DB byte-identical (MD5)' ((Get-FileHash $D.Db -Algorithm MD5).Hash -eq $md5Before)
+Check 'lint-all leaves the DB mtime unchanged' ((Get-Item $D.Db).LastWriteTimeUtc.Ticks -eq $mtBefore)
+
 Write-Host ("{0} checks, {1}" -f $script:Checks, $(if ($script:Failed) { 'FAILED' } else { 'all passed' }))
 if ($script:Failed) { exit 1 } else { exit 0 }
 } finally {
