@@ -5674,12 +5674,21 @@ const
   V163_KEY_SHIFT = 32;
 
 type
+  { REVFIX B2: one name of a routine scope -- a local constant whose value folds (Foldable, Value), or a
+    parameter / local variable / local constant that does not fold and so hides an outer constant. }
+  TV163Local = record
+    Foldable: Boolean;
+    Value   : string ;
+  end;
+
   TV163Collector = class  // dl:ok high-response@d122 -- REVIEWED 2026-12-01 EXT163-FACTS: one post-walk pass over the CST for three facts (X6-1/2/3) that share the visit, the constant map and the parameter scope; splitting it would duplicate the walk
   private
     FState   : TWalkState;
     FModeIdx : TDictionary<Int64, TArray<Integer>>; { position -> References indexes ('member-access') }
     FConsts  : TDictionary<string, string>;         { lower name -> folded string value }
     FConstNm : TDictionary<string, Boolean>;        { lower names this file declares as a constant }
+    FConstBad: TDictionary<string, Boolean>;        { REVFIX B2: unit-level names declared twice, values differ }
+    FScopes  : TObjectList<TDictionary<string, TV163Local>>; { REVFIX B2: routine scopes, innermost last }
     FSeByNode: TDictionary<Int64, Integer>;         { node key -> string_exprs ordinal }
     FNextOrd : Integer;
     FStringExprs : TList<TStringExprPartRow>;
@@ -5695,6 +5704,9 @@ type
     procedure Flatten(const ANode: TTSNode; var AParts: TArray<TTSNode>);
     procedure SetMode(const ANameNode: TTSNode; const AMode: string);
     procedure GatherConsts(const ANode: TTSNode);
+    procedure AddUnitConst(const AName: string; AFoldable: Boolean; const AValue: string);
+    procedure GatherLocals(const ANode: TTSNode; AScope: TDictionary<string, TV163Local>);
+    procedure PushRoutineScope(const ADefProc: TTSNode; const AParams: TArray<string>);
     procedure AddPart(AOrdinal, AIndex: Integer; const ATop, APart: TTSNode; const AShape: string;
       const AParams: TArray<string>; AFmtArg: Integer);
     procedure EmitConcat(const ATop: TTSNode; const AParts: TArray<TTSNode>; const AParams: TArray<string>);
@@ -5720,6 +5732,8 @@ begin
   FModeIdx    := TDictionary<Int64, TArray<Integer>>.Create;
   FConsts     := TDictionary<string, string>.Create;
   FConstNm    := TDictionary<string, Boolean>.Create;
+  FConstBad   := TDictionary<string, Boolean>.Create;
+  FScopes     := TObjectList<TDictionary<string, TV163Local>>.Create(True);
   FSeByNode   := TDictionary<Int64, Integer>.Create;
   FStringExprs := TList<TStringExprPartRow>.Create;
   FMemberWrites:= TList<TMemberStringWriteRow>.Create;
@@ -5732,6 +5746,8 @@ begin
   FMemberWrites.Free;
   FStringExprs.Free;
   FSeByNode.Free;
+  FScopes.Free;
+  FConstBad.Free;
   FConstNm.Free;
   FConsts.Free;
   FModeIdx.Free;
@@ -5815,6 +5831,15 @@ begin
   begin
     var Nm:= LowerCase(Trim(NodeText(N, FState.Source)));
     if MatchStr(Nm, AParams) then Exit;
+    { REVFIX B2: the innermost routine scope that declares the name decides, then the unit level }
+    var Loc: TV163Local;
+    for var S:= FScopes.Count - 1 downto 0 do
+      if FScopes[S].TryGetValue(Nm, Loc) then
+      begin
+        if Loc.Foldable then AText:= Loc.Value;
+        Exit(Loc.Foldable);
+      end;
+    if FConstBad.ContainsKey(Nm) then Exit;
     Exit(FConsts.TryGetValue(Nm, AText));
   end;
   if IsPlus(N) and FoldStr(N.ChildByField('lhs'), AParams, L) and FoldStr(N.ChildByField('rhs'), AParams, R) then
@@ -5849,13 +5874,14 @@ begin
   end;
 end;
 
-{ Every `Name = <string>` constant of the file, in source order, so a constant built from an
-  earlier one folds too. }
+{ Every UNIT-LEVEL `Name = <string>` constant of the file, in source order, so a constant built from
+  an earlier one folds too. REVFIX B2: a routine's own constants are not gathered here -- Visit pushes
+  them as that routine's scope (PushRoutineScope), so routine A never folds routine B's constant. }
 procedure TV163Collector.GatherConsts(const ANode: TTSNode);
 var
   S: string;
 begin
-  if ANode.IsNull then Exit;
+  if ANode.IsNull or (ANode.NodeType = 'defProc') then Exit;
   if ANode.NodeType = 'declConst' then
   begin
     var NameNode:= ANode.ChildByField('name');
@@ -5864,11 +5890,74 @@ begin
     begin
       var Nm:= LowerCase(Trim(NodeText(NameNode, FState.Source)));
       FConstNm.AddOrSetValue(Nm, True);
-      if FoldStr(Dv.NamedChild(Dv.NamedChildCount - 1), nil, S) then FConsts.AddOrSetValue(Nm, S);
+      var Ok:= FoldStr(Dv.NamedChild(Dv.NamedChildCount - 1), nil, S);
+      AddUnitConst(Nm, Ok, S);
     end;
     Exit;
   end;
   for var I:= 0 to ANode.NamedChildCount - 1 do GatherConsts(ANode.NamedChild(I));
+end;
+
+{ REVFIX B2: a unit-level name seen twice (two class-scoped constants, an $IFDEF pair) folds only while
+  every declaration folds to the same value; otherwise it is never folded. }
+procedure TV163Collector.AddUnitConst(const AName: string; AFoldable: Boolean; const AValue: string);
+var
+  Old: string;
+begin
+  if FConstBad.ContainsKey(AName) then Exit;
+  if FConsts.TryGetValue(AName, Old) then
+  begin
+    if (not AFoldable) or (Old <> AValue) then
+    begin
+      FConsts.Remove(AName);
+      FConstBad.AddOrSetValue(AName, True);
+    end;
+  end
+  else if AFoldable then FConsts.AddOrSetValue(AName, AValue);
+end;
+
+{ REVFIX B2: the names one routine declares, in source order -- `var` / inline `var` names (never
+  foldable: they hide an outer constant) and local constants (foldable when their value folds, seen by
+  the constants after them). Nested routines keep their own names; an anonymous method's names count
+  for the whole routine (conservative: they can only stop a fold). }
+procedure TV163Collector.GatherLocals(const ANode: TTSNode; AScope: TDictionary<string, TV163Local>);
+var
+  Loc: TV163Local;
+begin
+  if ANode.IsNull then Exit;
+  var NT:= ANode.NodeType;
+  if NT = 'defProc' then Exit;
+  if NT = 'declConst' then
+  begin
+    var NameNode:= ANode.ChildByField('name');
+    var Dv:= ANode.ChildByField('defaultValue');
+    if NameNode.IsNull then Exit;
+    Loc:= Default(TV163Local);
+    if (not Dv.IsNull) and (Dv.NamedChildCount > 0) then
+      Loc.Foldable:= FoldStr(Dv.NamedChild(Dv.NamedChildCount - 1), nil, Loc.Value);
+    AScope.AddOrSetValue(LowerCase(Trim(NodeText(NameNode, FState.Source))), Loc);
+    Exit;
+  end;
+  if (NT = 'declVar') or (NT = 'varDef') or (NT = 'varAssignDef') then
+  begin
+    Loc:= Default(TV163Local);
+    for var I:= 0 to ANode.NamedChildCount - 1 do
+      if ANode.NamedChild(I).NodeType = 'identifier' then
+        AScope.AddOrSetValue(LowerCase(Trim(NodeText(ANode.NamedChild(I), FState.Source))), Loc);
+    Exit;
+  end;
+  for var I:= 0 to ANode.NamedChildCount - 1 do GatherLocals(ANode.NamedChild(I), AScope);
+end;
+
+{ REVFIX B2: opens the scope of one routine -- its parameters (never foldable) then its own
+  declarations -- as the innermost scope FoldStr consults. Visit pops it after the routine. }
+procedure TV163Collector.PushRoutineScope(const ADefProc: TTSNode; const AParams: TArray<string>);
+begin
+  var Scope:= TDictionary<string, TV163Local>.Create;
+  FScopes.Add(Scope);
+  for var P in AParams do Scope.AddOrSetValue(P, Default(TV163Local));
+  for var I:= 0 to ADefProc.NamedChildCount - 1 do
+    if ADefProc.NamedChild(I).NodeType <> 'declProc' then GatherLocals(ADefProc.NamedChild(I), Scope);
 end;
 
 procedure TV163Collector.AddPart(AOrdinal, AIndex: Integer; const ATop, APart: TTSNode; const AShape: string;
@@ -6005,7 +6094,12 @@ begin
   if NT = 'defProc' then
   begin
     var P:= ParamsOf(ANode.ChildByField('header'));
-    for var I:= 0 to ANode.NamedChildCount - 1 do Visit(ANode.NamedChild(I), P);
+    PushRoutineScope(ANode, P);
+    try
+      for var I:= 0 to ANode.NamedChildCount - 1 do Visit(ANode.NamedChild(I), P);
+    finally
+      FScopes.Delete(FScopes.Count - 1);
+    end;
     Exit;
   end;
   if NT = 'assignment' then

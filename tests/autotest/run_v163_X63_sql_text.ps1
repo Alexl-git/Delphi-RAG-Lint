@@ -29,6 +29,19 @@ try {
     27 = 'Q.SQL.Text|Text|1|SELECT A FROM ITEMS WHERE A > 0'
   }
   foreach ($ln in ($want.Keys | Sort-Object)) { V163-Check "X6-3 line $ln" ((At $ln) -eq $want[$ln]) "got=$(At $ln)" }
+  # REVFIX B2 (REV-163b blocker 2): constants are scoped per routine over unit level. LoadA / LoadB each
+  # declare a local cSQL -- each write folds to ITS OWN text (was: one file-wide map, last wins, so
+  # line 26 carried B's SQL with complete = 1). A local var shadowing a unit constant is not foldable
+  # (41); the unit constant itself still folds where nothing shadows it (46, positive control).
+  $j = V163-Index $Exe (Join-Path $repo 'tests\fixtures\v163\x63-sql-scope') $work 'x63scope'
+  $r = V163-Sql $Exe $j.Db "SELECT w.line AS ln, w.target_text AS tt, w.name_text AS nm, w.value AS v, w.complete AS c FROM member_string_writes w JOIN files f ON f.id = w.file_id WHERE f.path LIKE '%uSqlScope.pas' ORDER BY w.line"
+  $want = @{
+    26 = 'Q.SQL.Text|Text|1|SELECT * FROM A_TABLE'
+    33 = 'Q.SQL.Text|Text|1|SELECT * FROM B_TABLE'
+    41 = 'Q.SQL.Text|Text|0|'
+    46 = 'Q.SQL.Text|Text|1|SELECT * FROM UNITLEVEL'
+  }
+  foreach ($ln in ($want.Keys | Sort-Object)) { V163-Check "B2 scoped const line $ln" ((At $ln) -eq $want[$ln]) "got=$(At $ln)" }
 }
 finally { }
 V163-Finish 'run_v163_X63_sql_text' $work -Keep:$KeepScratch
