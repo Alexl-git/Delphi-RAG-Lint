@@ -1,6 +1,6 @@
 unit DragLint.RepoDescribe;
 
-{ FR3-SDK (drag-lint 1.62): read-only reader of a drag-lint field repository (.dlrepo, schema 2..7) that returns the
+{ FR3-SDK (drag-lint 1.62; schema 8 since 1.63): read-only reader of a drag-lint field repository (.dlrepo, schema 2..8) that returns the
   contract of `drag-lint repo describe --json` as Delphi records. Standalone: RTL + FireDAC only, no DRagLint.* unit,
   so a third party (FDGridProvider, ORM3 tools) can compile it from the sdk folder alone.
   Contract: FR3-CLI CONTRACT-describe.md (frozen) -- the parity runner holds both sides to the same bytes. }
@@ -12,7 +12,7 @@ uses
 
 const
   /// <summary>Highest repository schema this reader knows; a newer file is read by its known columns only.</summary>
-  DL_REPO_DESCRIBE_MAX_SCHEMA = 7;
+  DL_REPO_DESCRIBE_MAX_SCHEMA = 8;
   /// <summary>Lowest schema the reader accepts; an older file must go through `drag-lint repo migrate` first.</summary>
   DL_REPO_DESCRIBE_MIN_SCHEMA = 2;
   /// <summary>Kinds offered when the caller names none (internal-calc and aggregate are never offered by default).</summary>
