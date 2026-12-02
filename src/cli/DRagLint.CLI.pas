@@ -9677,7 +9677,7 @@ begin
           begin
             Writeln(Format('%s:%d:%d  %s%s%s', [Store.GetFilePath(Rf.FileId), Rf.StartLine, Rf.StartCol, Rf.NameText, ResolutionSuffix(Rf.Resolution),
               if SameText(Rf.Kind, 'write') or SameText(Rf.Kind, 'read') then '  [' + LowerCase(Rf.Kind) + ']'
-              else if SameText(Rf.AccessMode, 'write') or SameText(Rf.AccessMode, 'read') then '  [' + LowerCase(Rf.AccessMode) + ']' else '']));
+              else if MatchText(Rf.AccessMode, ['read', 'write', 'readwrite', 'var']) then '  [' + LowerCase(Rf.AccessMode) + ']' else '']));
             if Rf.ContextText <> '' then Writeln('  ' + StringReplace(Rf.ContextText, sLineBreak, sLineBreak + '  ', [rfReplaceAll]));
             RefTally.Add(Rf.Resolution);
           end;
