@@ -1,0 +1,26 @@
+{ Schema8Pins.inc -- 1.63 lane RG-MODEL: how a pinned schema-7 expectation reads once schema 8 (contract C3) is current.
+  Included by the older schema tests so their v7 plan / backup literals stay readable as written in 1.61. }
+
+const
+  { The columns schema 8 appends to DL_FIELDS_INFO, then the three FIB$-table adds (N1, E2a), as the migration plan lists them. }
+  V8_PLAN_ADDS = ', FIELD_POSITION, DEFAULT_SOURCE, COMPUTED_SOURCE, IDENTITY_TYPE, IDENTITY_START, IDENTITY_INCREMENT, ' +
+    'FIELD_PRECISION, CHARSET, COLLATION, DB_DESCRIPTION, FIB_VERSION, add DL_DATASETS_INFO.FIB_VERSION, add DL_ENUMVALUES.ORDINAL, ' +
+    'LEGACY_CODE, CAPTION, IS_FILLER, add DL_ERROR_MESSAGES.FIB_VERSION';
+  { The schema-8 adds of the schema-fact tables; only a file of schema 2 or later has those tables to alter. }
+  V8_PLAN_FACTS = ', add DL_DOMAINS.COLLATION, DB_DESCRIPTION, add DL_CONSTRAINTS.CHECK_SOURCE, INDEX_NAME, INDEX_DESCENDING, ' +
+    'add DL_GENERATORS.INITIAL_VALUE, INCREMENT_BY, DB_DESCRIPTION';
+  V8_PLAN_CREATES = ', DL_TABLES_INFO, DL_INDICES, DL_INDEX_SEGMENTS, DL_ENUM_TYPES';
+  { The empty trailers a schema-8 text backup adds after #end DL_GRID_CONTAINERS. }
+  V8_TRAILERS = '#end DL_TABLES_INFO 0' + #13#10 + '#end DL_INDICES 0' + #13#10 + '#end DL_INDEX_SEGMENTS 0' + #13#10 +
+    '#end DL_ENUM_TYPES 0' + #13#10;
+
+{ A 1.61 "vN -> v7" migration plan as the schema-8 build prints it. }
+function Pin8(const pPlan7: string): string;
+var
+  vAdds: string;
+begin
+  Result := pPlan7.Replace(' -> v7: ', ' -> v8: ').Replace('user_version 7', 'user_version 8').Replace(
+    'DL_GRID_CONTAINERS, ', 'DL_GRID_CONTAINERS' + V8_PLAN_CREATES + ', ');
+  vAdds := V8_PLAN_ADDS + (if Result.Contains('DL_DOMAINS') then '' else V8_PLAN_FACTS);
+  Result := Result.Replace('FIELD_PROPS, ', 'FIELD_PROPS' + vAdds + ', ');
+end;

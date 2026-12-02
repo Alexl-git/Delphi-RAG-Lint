@@ -5,8 +5,13 @@ unit DRagLint.FieldRepo.FbDdl;
   section 5) into the same TFbSchemaModel the live reader fills:
     CREATE DOMAIN, CREATE [GLOBAL TEMPORARY] TABLE, CREATE GENERATOR / SEQUENCE,
     ALTER TABLE ... ADD [COLUMN] / ADD [CONSTRAINT] ...
-  CREATE INDEX is ignored, SET TERM blocks (procedure / trigger bodies) are skipped, every other statement is
-  counted and listed with its line, never fatal. A malformed CREATE TABLE is an error naming file and line. }
+  1.63 lane RG-MODEL.2 (schema-8 facts): COLLATE, COMPUTED BY / GENERATED ALWAYS AS (expr), GENERATED ... AS IDENTITY
+  (START WITH / INCREMENT BY), CHECK text, USING [DESC] INDEX, ON COMMIT PRESERVE / DELETE ROWS, EXTERNAL [FILE],
+  CREATE [UNIQUE] [ASC | DESC] INDEX (columns or COMPUTED BY), ALTER INDEX ACTIVE / INACTIVE, sequence START WITH /
+  INCREMENT BY and ALTER SEQUENCE INCREMENT BY, COMMENT ON TABLE / COLUMN / DOMAIN / INDEX / SEQUENCE / GENERATOR.
+  SET TERM blocks (procedure / trigger bodies) are skipped, every other statement is counted and listed with its line,
+  never fatal. A malformed CREATE TABLE is an error naming file and line; a malformed CREATE INDEX, a COMMENT ON another
+  object kind and a COMMENT ON / ALTER INDEX / ALTER SEQUENCE naming nothing declared are listed as unknown. }
 
 interface
 
@@ -43,7 +48,11 @@ type
 /// <remarks>Unquoted identifiers are upper-cased, quoted ones are kept exactly (a quoted name may contain $).
 /// FIELD_LENGTH is the byte length: VARCHAR(n) CHARACTER SET UTF8 is 4n, any other charset n (the database default
 /// charset is not known offline); CHAR_LENGTH is always n. A column of a domain declared later in the files takes
-/// that domain's type at the end of the read.</remarks>
+/// that domain's type at the end of the read (with its precision, charset and collation; its default stays the
+/// effective DefaultSource, never OwnDefaultSource). Schema 8: FactsVersion is 8; an identity or sequence without
+/// START WITH / INCREMENT BY gets Firebird 4's 1 / 1; a COLLATE naming the charset's default collation reads as '';
+/// a constraint's IndexName is its USING name, else its explicit CONSTRAINT name, else '' (Firebird names it);
+/// OwnerName is always ''.</remarks>
 function ReadDdlFiles(const pFiles: TArray<string>): TFbDdlResult;
 
 /// <summary>Parses DDL text; the file name is used in messages and in the unknown list.</summary>
@@ -59,7 +68,8 @@ uses
   System.Classes,
   System.IOUtils,
   System.StrUtils,
-  System.Generics.Collections;
+  System.Generics.Collections,
+  DRagLint.FieldRepo.Schema;
 
 const
   FB_SHORT = 7;
@@ -91,6 +101,14 @@ const
   UTF8_BYTES = 4;
   UNKNOWN_TEXT_MAX = 60;
   DEFAULT_PREFIX = 'DEFAULT ';
+  { Firebird 4: an identity or sequence without START WITH / INCREMENT BY starts at 1 and steps by 1 }
+  IDENTITY_DEFAULT_START = 1;
+  IDENTITY_DEFAULT_INCREMENT = 1;
+  { token offsets of the schema-8 statements }
+  GENERATED_EXPR_OFFSET = 3;      { GENERATED ALWAYS AS <(expr)> }
+  ON_COMMIT_KIND_OFFSET = 3;      { <)> ON COMMIT <PRESERVE | DELETE> ROWS }
+  STMT_ARG_TOKEN = 3;             { ALTER SEQUENCE / INDEX name <arg>; COMMENT ON kind <name> }
+  INDEX_KEY_OFFSET = 3;           { <name> ON table <key> }
 
 type
   TTokKind = (tkWord, tkQuoted, tkString, tkNumber, tkSym);
@@ -107,6 +125,22 @@ type
     FieldType, SubType, FieldLength, CharLength, Scale, Precision: Integer;
     Domain, Charset, DefaultSource, CheckSource: string;
     NotNull: Boolean;
+    { schema 8 }
+    Collation, ComputedSource: string;
+    Identity: TFbIdentity;
+    IdentityStart: Int64;
+    IdentityIncrement: Int64;
+  end;
+
+  { a COMMENT ON / ALTER INDEX applied after the last file (its object may be declared later) }
+  TPendingKind = (pkComment, pkIndexState);
+
+  TPending = record
+    Kind: TPendingKind;
+    ObjectKind, Name, Column, Text: string;
+    Inactive: Boolean;
+    FileName, Statement: string;
+    Line: Integer;
   end;
 
   TDdlParser = class  // dl:ok high-response@d1aa -- REVIEWED 2026-11-22 FR-SCHEMA: one parser object holds the token list and the model being built; the clause routines share both
@@ -118,11 +152,29 @@ type
     FDomains: TList<TFbDomain>;
     FColumns: TList<TFbColumn>;
     FConstraints: TList<TFbConstraint>;
-    FGenerators: TList<string>;
+    FGenerators: TList<TFbGenerator>;
     FUnknown: TList<TFbDdlUnknown>;
     FSkipped: Integer;
     FAutoNames: TDictionary<string, Integer>;
+    { schema 8 }
+    FTables: TList<TFbTable>;
+    FIndices: TList<TFbIndex>;
+    FPending: TList<TPending>;
+    FNextPos: TDictionary<string, Integer>;
     procedure Fail(pLine: Integer; const pMsg: string);
+    procedure AddUnknown(const pFile: string; pLine: Integer; const pText: string);
+    function IntAt(var pIdx: Integer): Int64;
+    procedure SetLastIndex(const pIndexName: string; pDescending: Boolean);
+    procedure SetCheckSource(const pSource: string);
+    function ParseUsing(var pIdx: Integer): Boolean;
+    procedure ParseIdentityOptions(var pIdx: Integer; pEnd: Integer; var pSpec: TColSpec);
+    function ParseComputedOrIdentity(var pIdx: Integer; pEnd: Integer; var pSpec: TColSpec; pLine: Integer): Boolean;
+    procedure ParseCreateSequence(pIdx: Integer);
+    procedure ParseAlterSequence;
+    procedure ParseCreateIndex(pIdx: Integer; pUnique, pDescending: Boolean);
+    procedure ParseAlterIndex;
+    procedure ParseComment;
+    procedure ApplyPending;
     procedure Tokenize(const pChunk: string; pFirstLine: Integer);
     function IsWord(pIdx: Integer; const pWord: string): Boolean;
     function IsSym(pIdx: Integer; const pSym: string): Boolean;
@@ -134,7 +186,7 @@ type
     procedure ParseAttrs(var pIdx: Integer; pEnd: Integer; var pSpec: TColSpec; const pTable, pColumn: string;
       pLine: Integer);
     procedure ParseCreateDomain(pLine: Integer);
-    procedure ParseCreateTable(pStart: Integer; pLine: Integer);
+    procedure ParseCreateTable(pStart: Integer; pLine: Integer; pTemporary: Boolean);
     procedure ParseTableBody(const pTable: string; pOpen, pClose, pLine: Integer);
     procedure ParseColumn(const pTable: string; pFrom, pTo, pLine: Integer);
     procedure ParseTableConstraint(const pTable: string; pFrom, pTo, pLine: Integer);
@@ -173,13 +225,21 @@ begin
   FDomains := TList<TFbDomain>.Create;
   FColumns := TList<TFbColumn>.Create;
   FConstraints := TList<TFbConstraint>.Create;
-  FGenerators := TList<string>.Create;
+  FGenerators := TList<TFbGenerator>.Create;
   FUnknown := TList<TFbDdlUnknown>.Create;
   FAutoNames := TDictionary<string, Integer>.Create;
+  FTables := TList<TFbTable>.Create;
+  FIndices := TList<TFbIndex>.Create;
+  FPending := TList<TPending>.Create;
+  FNextPos := TDictionary<string, Integer>.Create;
 end;
 
 destructor TDdlParser.Destroy;
 begin
+  FNextPos.Free;
+  FPending.Free;
+  FIndices.Free;
+  FTables.Free;
   FAutoNames.Free;
   FUnknown.Free;
   FGenerators.Free;
@@ -192,6 +252,105 @@ end;
 procedure TDdlParser.Fail(pLine: Integer; const pMsg: string);
 begin
   raise EFbDdlError.CreateFmt('%s(%d): %s', [FFile, pLine, pMsg]);
+end;
+
+procedure TDdlParser.AddUnknown(const pFile: string; pLine: Integer; const pText: string);
+var
+  VUnknown: TFbDdlUnknown;
+begin
+  VUnknown := Default(TFbDdlUnknown);
+  VUnknown.FileName := pFile;
+  VUnknown.Line := pLine;
+  VUnknown.Text := LeftStr(string.Join(' ', Trim(pText).Split([#13, #10, #9, ' '], TStringSplitOptions.ExcludeEmpty)),
+    UNKNOWN_TEXT_MAX);
+  FUnknown.Add(VUnknown);
+end;
+
+{ a signed integer literal at pIdx ('-' / '+' then a number); pIdx moves past it; 0 when there is none }
+function TDdlParser.IntAt(var pIdx: Integer): Int64;
+var
+  VSign: Int64;
+begin
+  VSign := 1;
+  if IsSym(pIdx, '-') then
+  begin
+    VSign := -1;
+    Inc(pIdx);
+  end
+  else if IsSym(pIdx, '+') then
+    Inc(pIdx);
+  Result := 0;
+  if (pIdx < Length(FToks)) and (FToks[pIdx].Kind = tkNumber) then
+  begin
+    Result := VSign * StrToInt64Def(FToks[pIdx].Value, 0);
+    Inc(pIdx);
+  end;
+end;
+
+{ the backing index of the constraint added last }
+procedure TDdlParser.SetLastIndex(const pIndexName: string; pDescending: Boolean);
+var
+  VCon: TFbConstraint;
+begin
+  if FConstraints.Count = 0 then
+    Exit;
+  VCon := FConstraints.Last;
+  VCon.IndexName := pIndexName;
+  VCon.IndexDescending := pDescending;
+  FConstraints[FConstraints.Count - 1] := VCon;
+end;
+
+{ the CHECK text of the constraint added last }
+procedure TDdlParser.SetCheckSource(const pSource: string);
+var
+  VCon: TFbConstraint;
+begin
+  VCon := FConstraints.Last;
+  VCon.CheckSource := pSource;
+  FConstraints[FConstraints.Count - 1] := VCon;
+end;
+
+{ USING [ASC[ENDING] | DESC[ENDING]] INDEX name at pIdx: applied to the constraint added last; False when absent }
+function TDdlParser.ParseUsing(var pIdx: Integer): Boolean;
+var
+  VDesc: Boolean;
+begin
+  Result := IsWord(pIdx, 'USING');
+  if not Result then
+    Exit;
+  Inc(pIdx);
+  VDesc := IsWord(pIdx, 'DESC') or IsWord(pIdx, 'DESCENDING');
+  if VDesc or IsWord(pIdx, 'ASC') or IsWord(pIdx, 'ASCENDING') then
+    Inc(pIdx);
+  if IsWord(pIdx, 'INDEX') then
+    Inc(pIdx);
+  SetLastIndex(NameAt(pIdx), VDesc);
+  Inc(pIdx);
+end;
+
+{ ( START WITH n INCREMENT [BY] m ) of an identity column, or of CREATE / ALTER SEQUENCE without the parentheses }
+procedure TDdlParser.ParseIdentityOptions(var pIdx: Integer; pEnd: Integer; var pSpec: TColSpec);
+begin
+  while pIdx < pEnd do
+    if IsWord(pIdx, 'START') and IsWord(pIdx + 1, 'WITH') then
+    begin
+      Inc(pIdx, 2);
+      pSpec.IdentityStart := IntAt(pIdx);
+    end
+    else if IsWord(pIdx, 'INCREMENT') then
+    begin
+      Inc(pIdx);
+      if IsWord(pIdx, 'BY') then
+        Inc(pIdx);
+      pSpec.IdentityIncrement := IntAt(pIdx);
+    end
+    else if IsSym(pIdx, ')') then
+    begin
+      Inc(pIdx);
+      Break;
+    end
+    else
+      Inc(pIdx);
 end;
 
 procedure TDdlParser.Tokenize(const pChunk: string; pFirstLine: Integer);
@@ -337,6 +496,12 @@ end;
 function CharBytes(const pCharset: string): Integer;
 begin
   Result := if SameText(pCharset, 'UTF8') then UTF8_BYTES else 1;
+end;
+
+{ COLLATE as stored: '' when it names the charset's default collation (same name as the charset), as Firebird reads it }
+function CollationOf(const pSpec: TColSpec): string;
+begin
+  Result := if SameText(pSpec.Collation, pSpec.Charset) then '' else pSpec.Collation;
 end;
 
 procedure TDdlParser.ParseType(var pIdx: Integer; var pSpec: TColSpec; pLine: Integer);  // dl:ok cyclomatic-complexity@ee32, cognitive-complexity@c0a2 -- REVIEWED 2026-11-22 FR-SCHEMA: grammar-driven parser routine: one branch per DDL clause, splitting would hide the clause order
@@ -578,7 +743,51 @@ begin
   FConstraints.Add(VItem);
 end;
 
-procedure TDdlParser.ParseAttrs(var pIdx: Integer; pEnd: Integer; var pSpec: TColSpec; const pTable, pColumn: string;  // dl:ok cyclomatic-complexity@38e3 -- REVIEWED 2026-11-22 FR-SCHEMA: grammar-driven parser routine: one branch per DDL clause, splitting would hide the clause order
+{ COMPUTED [BY] (expr), GENERATED ALWAYS AS (expr) or GENERATED ALWAYS / BY DEFAULT AS IDENTITY [(options)] at pIdx;
+  False (pIdx unchanged) when none of them starts there }
+function TDdlParser.ParseComputedOrIdentity(var pIdx: Integer; pEnd: Integer; var pSpec: TColSpec; pLine: Integer): Boolean;
+var
+  VStart: Integer;
+begin
+  Result := True;
+  if IsWord(pIdx, 'COMPUTED') then
+  begin
+    Inc(pIdx);
+    if IsWord(pIdx, 'BY') then
+      Inc(pIdx);
+    VStart := pIdx;
+    if IsSym(pIdx, '(') then
+      pIdx := AfterClose(pIdx, pLine);
+    pSpec.ComputedSource := SpanText(VStart, pIdx);
+  end
+  else if IsWord(pIdx, 'GENERATED') and IsWord(pIdx + 1, 'ALWAYS') and IsWord(pIdx + 2, 'AS')
+    and IsSym(pIdx + GENERATED_EXPR_OFFSET, '(') then
+  begin
+    { GENERATED ALWAYS AS (expr) is the SQL-standard spelling of COMPUTED BY (expr) }
+    VStart := pIdx + GENERATED_EXPR_OFFSET;
+    pIdx := AfterClose(VStart, pLine);
+    pSpec.ComputedSource := SpanText(VStart, pIdx);
+  end
+  else if IsWord(pIdx, 'GENERATED') then
+  begin
+    Inc(pIdx);
+    pSpec.Identity := if IsWord(pIdx, 'ALWAYS') then fiAlways else fiByDefault;
+    while (pIdx < pEnd) and not IsWord(pIdx, 'IDENTITY') do
+      Inc(pIdx);
+    Inc(pIdx);
+    pSpec.IdentityStart := IDENTITY_DEFAULT_START;
+    pSpec.IdentityIncrement := IDENTITY_DEFAULT_INCREMENT;
+    if IsSym(pIdx, '(') then
+    begin
+      Inc(pIdx);
+      ParseIdentityOptions(pIdx, pEnd, pSpec);
+    end;
+  end
+  else
+    Result := False;
+end;
+
+procedure TDdlParser.ParseAttrs(var pIdx: Integer; pEnd: Integer; var pSpec: TColSpec; const pTable, pColumn: string;  // dl:ok cyclomatic-complexity@7219 -- REVIEWED 2026-12-01 RG-MODEL.2: grammar-driven column-attribute loop, one branch per DDL clause; COMPUTED / IDENTITY extracted to ParseComputedOrIdentity
   pLine: Integer);
 var
   VStart, VClose: Integer;
@@ -605,6 +814,15 @@ begin
           Inc(pIdx);
       pSpec.DefaultSource := DEFAULT_PREFIX + SpanText(VStart, pIdx);
     end
+    else if IsWord(pIdx, 'COLLATE') then
+    begin
+      pSpec.Collation := UpperCase(NameAt(pIdx + 1));
+      Inc(pIdx, 2);
+    end
+    else if ParseComputedOrIdentity(pIdx, pEnd, pSpec, pLine) then
+      { COMPUTED BY / GENERATED ...: consumed }
+    else if ParseUsing(pIdx) then
+      { USING [DESC] INDEX after a column-level PRIMARY KEY / UNIQUE / REFERENCES: consumed }
     else if IsWord(pIdx, 'NOT') and IsWord(pIdx + 1, 'NULL') then
     begin
       pSpec.NotNull := True;
@@ -618,12 +836,14 @@ begin
     else if IsWord(pIdx, 'PRIMARY') and IsWord(pIdx + 1, 'KEY') then
     begin
       AddKey(pTable, ConstraintName(pTable, 'PK', VExplicit), 'PK', [pColumn]);
+      SetLastIndex(VExplicit, False);
       VExplicit := '';
       Inc(pIdx, 2);
     end
     else if IsWord(pIdx, 'UNIQUE') then
     begin
       AddKey(pTable, ConstraintName(pTable, 'UNIQUE', VExplicit), 'UNIQUE', [pColumn]);
+      SetLastIndex(VExplicit, False);
       VExplicit := '';
       Inc(pIdx);
     end
@@ -634,9 +854,10 @@ begin
       if IsSym(VStart, '(') then
         VStart := AfterClose(VStart, pLine);
       while (VStart < pEnd) and not (IsWord(VStart, 'CONSTRAINT') or IsWord(VStart, 'NOT') or IsWord(VStart, 'CHECK')  // dl:ok boolean-expression-complexity@5439 -- REVIEWED 2026-11-22 FR-SCHEMA: one token-class test of the DDL grammar, kept whole so the accepted forms read in one place
-        or IsWord(VStart, 'DEFAULT') or IsWord(VStart, 'COLLATE')) do
+        or IsWord(VStart, 'DEFAULT') or IsWord(VStart, 'COLLATE') or IsWord(VStart, 'USING')) do
         Inc(VStart);
       AddForeignKey(pTable, ConstraintName(pTable, 'FK', VExplicit), [pColumn], VClose, VStart, pLine);
+      SetLastIndex(VExplicit, False);
       VExplicit := '';
       pIdx := VStart;
     end
@@ -651,7 +872,10 @@ begin
         Fail(pLine, 'unbalanced parenthesis in CHECK');
       pSpec.CheckSource := SpanText(VStart, pIdx);
       if pColumn <> '' then
+      begin
         AddKey(pTable, ConstraintName(pTable, 'CHECK', VExplicit), 'CHECK', nil);
+        SetCheckSource(pSpec.CheckSource);
+      end;
       VExplicit := '';
     end
     else
@@ -665,7 +889,9 @@ var
   VIdx: Integer;
   VCol: TFbColumn;
   VName: string;
+  VPos: Integer;
 begin
+  VPos := 0;
   VName := NameAt(pFrom);
   if VName = '' then
     Fail(FToks[pFrom].Line, 'a column name is expected');  // dl:ok index-possibly-out-of-range@4923 -- REVIEWED 2026-11-22 FR-SCHEMA: index comes from the statement span the tokenizer produced (or a fixed column list sized with it), inside the array
@@ -673,9 +899,8 @@ begin
   if VIdx >= pTo then
     Fail(FToks[pFrom].Line, 'column ' + VName + ' has no data type');
   VSpec := Default(TColSpec);
-  if IsWord(VIdx, 'COMPUTED') or IsWord(VIdx, 'GENERATED') then
-    VIdx := pTo
-  else
+  { COMPUTED BY / GENERATED ALWAYS AS without a type: ParseAttrs reads the expression }
+  if not (IsWord(VIdx, 'COMPUTED') or IsWord(VIdx, 'GENERATED')) then
     ParseType(VIdx, VSpec, FToks[pFrom].Line);
   ParseAttrs(VIdx, pTo, VSpec, pTable, VName, FToks[pFrom].Line);
   VCol := Default(TFbColumn);
@@ -690,6 +915,17 @@ begin
   VCol.Scale := VSpec.Scale;
   VCol.NullFlag := Ord(VSpec.NotNull);
   VCol.DefaultSource := VSpec.DefaultSource;
+  FNextPos.TryGetValue(pTable, VPos);
+  VCol.Position := VPos;
+  FNextPos.AddOrSetValue(pTable, VPos + 1);
+  VCol.OwnDefaultSource := VSpec.DefaultSource;
+  VCol.ComputedSource := VSpec.ComputedSource;
+  VCol.Identity := VSpec.Identity;
+  VCol.IdentityStart := VSpec.IdentityStart;
+  VCol.IdentityIncrement := VSpec.IdentityIncrement;
+  VCol.Precision := VSpec.Precision;
+  VCol.Charset := VSpec.Charset;
+  VCol.Collation := CollationOf(VSpec);
   FColumns.Add(VCol);
 end;
 
@@ -710,11 +946,13 @@ begin
   begin
     VCols := ColumnList(VIdx + 2, VClose, pLine);
     AddKey(pTable, ConstraintName(pTable, 'PK', VName), 'PK', VCols);
+    SetLastIndex(VName, False);
   end
   else if IsWord(VIdx, 'UNIQUE') then
   begin
     VCols := ColumnList(VIdx + 1, VClose, pLine);
     AddKey(pTable, ConstraintName(pTable, 'UNIQUE', VName), 'UNIQUE', VCols);
+    SetLastIndex(VName, False);
   end
   else if IsWord(VIdx, 'FOREIGN') then
   begin
@@ -722,6 +960,7 @@ begin
     if not IsWord(VClose + 1, 'REFERENCES') then
       Fail(FToks[VIdx].Line, 'FOREIGN KEY needs REFERENCES');
     AddForeignKey(pTable, ConstraintName(pTable, 'FK', VName), VCols, VClose + 2, pTo, FToks[VIdx].Line);
+    SetLastIndex(VName, False);
   end
   else if IsWord(VIdx, 'CHECK') then
   begin
@@ -729,9 +968,15 @@ begin
     if (not IsSym(VIdx + 1, '(')) or (MatchClose(VIdx + 1) < 0) then
       Fail(FToks[VIdx].Line, 'unbalanced parenthesis in CHECK');
     AddKey(pTable, ConstraintName(pTable, VKind, VName), VKind, nil);
+    SetCheckSource(SpanText(VIdx, MatchClose(VIdx + 1) + 1));
+    Exit;
   end
   else
     Fail(FToks[pFrom].Line, 'unknown table constraint');
+  { USING [DESC] INDEX name: the last clause of a PRIMARY KEY / UNIQUE / FOREIGN KEY }
+  while VIdx < pTo do
+    if not ParseUsing(VIdx) then
+      Inc(VIdx);
 end;
 
 procedure TDdlParser.ParseTableBody(const pTable: string; pOpen, pClose, pLine: Integer);
@@ -767,23 +1012,43 @@ begin
   Part(VFrom, pClose);
 end;
 
-procedure TDdlParser.ParseCreateTable(pStart: Integer; pLine: Integer);
+procedure TDdlParser.ParseCreateTable(pStart: Integer; pLine: Integer; pTemporary: Boolean);
 var
   VTable: string;
   VOpen, VClose: Integer;
+  VInfo: TFbTable;
 begin
   VTable := NameAt(pStart);
   if VTable = '' then
     Fail(pLine, 'CREATE TABLE needs a table name');
+  VInfo := Default(TFbTable);
+  VInfo.Name := VTable;
+  VInfo.RelationKind := REPO_RELKIND_PERSISTENT;
   VOpen := pStart + 1;
   if IsWord(VOpen, 'EXTERNAL') then
-    VOpen := pStart + 4;  // dl:ok magic-literal@cc3c -- REVIEWED 2026-11-22 FR-SCHEMA: column width / type code of a schema table definition, named by the column beside it
+  begin
+    { EXTERNAL [FILE] 'file' }
+    Inc(VOpen);
+    if IsWord(VOpen, 'FILE') then
+      Inc(VOpen);
+    if (VOpen < Length(FToks)) and (FToks[VOpen].Kind = tkString) then
+    begin
+      VInfo.ExternalFile := FToks[VOpen].Value.Replace('''''', '''');
+      Inc(VOpen);
+    end;
+    VInfo.RelationKind := REPO_RELKIND_EXTERNAL;
+  end;
   if not IsSym(VOpen, '(') then
     Fail(pLine, 'CREATE TABLE ' + VTable + ' needs a ( column list )');
   VClose := MatchClose(VOpen);
   if VClose < 0 then
     Fail(pLine, 'unbalanced parenthesis in CREATE TABLE ' + VTable);
   ParseTableBody(VTable, VOpen, VClose, pLine);
+  if pTemporary then
+    { ON COMMIT PRESERVE ROWS; ON COMMIT DELETE ROWS is the default }
+    VInfo.RelationKind := if IsWord(VClose + ON_COMMIT_KIND_OFFSET, 'PRESERVE') then REPO_RELKIND_GTT_PRESERVE
+      else REPO_RELKIND_GTT_DELETE;
+  FTables.Add(VInfo);
 end;
 
 procedure TDdlParser.ParseCreateDomain(pLine: Integer);
@@ -815,6 +1080,7 @@ begin
   VItem.DefaultSource := VSpec.DefaultSource;
   VItem.CheckSource := VSpec.CheckSource;
   VItem.Charset := VSpec.Charset;
+  VItem.Collation := CollationOf(VSpec);
   FDomains.Add(VItem);
 end;
 
@@ -845,10 +1111,213 @@ begin
     ParseColumn(VTable, VIdx, Length(FToks), pLine);
 end;
 
-procedure TDdlParser.Statement(const pChunk: string; pFirstLine: Integer; pInBlock: Boolean);  // dl:ok too-many-exit-points@1c46 -- REVIEWED 2026-11-22 FR-SCHEMA: statement dispatcher: one guard Exit per statement kind
+{ CREATE SEQUENCE / GENERATOR name [START WITH n] [INCREMENT [BY] m] }
+procedure TDdlParser.ParseCreateSequence(pIdx: Integer);
+var
+  VSpec: TColSpec;
+  VGen: TFbGenerator;
+begin
+  VGen := Default(TFbGenerator);
+  VGen.Name := NameAt(pIdx);
+  if VGen.Name = '' then
+    Fail(FToks[0].Line, 'CREATE GENERATOR needs a name');
+  VSpec := Default(TColSpec);
+  VSpec.IdentityStart := IDENTITY_DEFAULT_START;
+  VSpec.IdentityIncrement := IDENTITY_DEFAULT_INCREMENT;
+  Inc(pIdx);
+  ParseIdentityOptions(pIdx, Length(FToks), VSpec);
+  VGen.InitialValue := VSpec.IdentityStart;
+  VGen.IncrementBy := VSpec.IdentityIncrement;
+  FGenerators.Add(VGen);
+end;
+
+{ ALTER SEQUENCE / GENERATOR name [RESTART [WITH n]] [INCREMENT [BY] m]: the increment is kept, a restart value is a
+  current value (not stored) }
+procedure TDdlParser.ParseAlterSequence;
+var
+  VIdx, VGen: Integer;
+  VSpec: TColSpec;
+  VItem: TFbGenerator;
+begin
+  for VGen := 0 to FGenerators.Count - 1 do
+    if FGenerators[VGen].Name = NameAt(2) then
+    begin
+      VItem := FGenerators[VGen];
+      VSpec := Default(TColSpec);
+      VSpec.IdentityIncrement := VItem.IncrementBy;
+      VIdx := STMT_ARG_TOKEN;
+      ParseIdentityOptions(VIdx, Length(FToks), VSpec);
+      VItem.IncrementBy := VSpec.IdentityIncrement;
+      FGenerators[VGen] := VItem;
+      Exit;
+    end;
+  AddUnknown(FFile, FToks[0].Line, FChunk);
+end;
+
+{ CREATE [UNIQUE] [ASC | DESC] INDEX name ON table, then (columns) or COMPUTED [BY] (expr), then [WHERE ...];
+  malformed = unknown }
+procedure TDdlParser.ParseCreateIndex(pIdx: Integer; pUnique, pDescending: Boolean);
+var
+  VItem: TFbIndex;
+  VClose: Integer;
+begin
+  VItem := Default(TFbIndex);
+  VItem.Name := NameAt(pIdx);
+  VItem.Unique := pUnique;
+  VItem.Descending := pDescending;
+  VItem.TableName := NameAt(pIdx + 2);
+  pIdx := pIdx + INDEX_KEY_OFFSET;
+  if (VItem.Name = '') or (VItem.TableName = '') or not IsWord(pIdx - 2, 'ON') then
+  begin
+    AddUnknown(FFile, FToks[0].Line, FChunk);
+    Exit;
+  end;
+  if IsWord(pIdx, 'COMPUTED') then
+  begin
+    Inc(pIdx);
+    if IsWord(pIdx, 'BY') then
+      Inc(pIdx);
+    VClose := if IsSym(pIdx, '(') then MatchClose(pIdx) else -1;
+    if VClose < 0 then
+    begin
+      AddUnknown(FFile, FToks[0].Line, FChunk);
+      Exit;
+    end;
+    VItem.ExpressionSource := SpanText(pIdx, VClose + 1);
+  end
+  else if IsSym(pIdx, '(') and (MatchClose(pIdx) > 0) then
+    VItem.Segments := ColumnList(pIdx, VClose, FToks[0].Line)
+  else
+  begin
+    AddUnknown(FFile, FToks[0].Line, FChunk);
+    Exit;
+  end;
+  FIndices.Add(VItem);
+end;
+
+{ ALTER INDEX name ACTIVE | INACTIVE: applied after the last file }
+procedure TDdlParser.ParseAlterIndex;
+var
+  VItem: TPending;
+begin
+  VItem := Default(TPending);
+  VItem.Kind := pkIndexState;
+  VItem.Name := NameAt(2);
+  VItem.Inactive := IsWord(STMT_ARG_TOKEN, 'INACTIVE');
+  VItem.FileName := FFile;
+  VItem.Line := FToks[0].Line;
+  VItem.Statement := FChunk;
+  if (VItem.Name = '') or not (VItem.Inactive or IsWord(STMT_ARG_TOKEN, 'ACTIVE')) then
+    AddUnknown(FFile, FToks[0].Line, FChunk)
+  else
+    FPending.Add(VItem);
+end;
+
+{ COMMENT ON TABLE / DOMAIN / INDEX / SEQUENCE / GENERATOR name, or COLUMN t.c, IS 'text' or NULL: applied after the last
+  file; any other object kind is listed as unknown (not stored) }
+procedure TDdlParser.ParseComment;
+var
+  VItem: TPending;
+  VIdx: Integer;
+begin
+  VItem := Default(TPending);
+  VItem.Kind := pkComment;
+  VItem.ObjectKind := if IsWord(2, 'GENERATOR') then 'SEQUENCE' else NameAt(2);
+  VItem.FileName := FFile;
+  VItem.Line := FToks[0].Line;
+  VItem.Statement := FChunk;
+  VIdx := STMT_ARG_TOKEN;
+  VItem.Name := NameAt(VIdx);
+  Inc(VIdx);
+  if (VItem.ObjectKind = 'COLUMN') and IsSym(VIdx, '.') then
+  begin
+    VItem.Column := NameAt(VIdx + 1);
+    Inc(VIdx, 2);
+  end;
+  if not (MatchText(VItem.ObjectKind, ['TABLE', 'COLUMN', 'DOMAIN', 'INDEX', 'SEQUENCE']) and IsWord(VIdx, 'IS')) then
+  begin
+    AddUnknown(FFile, FToks[0].Line, FChunk);
+    Exit;
+  end;
+  Inc(VIdx);
+  if (VIdx < Length(FToks)) and (FToks[VIdx].Kind = tkString) then
+    VItem.Text := FToks[VIdx].Value.Replace('''''', '''');
+  FPending.Add(VItem);
+end;
+
+{ COMMENT ON / ALTER INDEX against everything the files declared; a target that does not exist is listed as unknown }
+procedure TDdlParser.ApplyPending;
+var
+  VItem: TPending;
+  VFound: Boolean;
+  i: Integer;
+  VTab: TFbTable;
+  VCol: TFbColumn;
+  VDom: TFbDomain;
+  VIdx: TFbIndex;
+  VGen: TFbGenerator;
+begin
+  for VItem in FPending do
+  begin
+    VFound := False;
+    if (VItem.Kind = pkIndexState) or (VItem.ObjectKind = 'INDEX') then
+      for i := 0 to FIndices.Count - 1 do
+        if FIndices[i].Name = VItem.Name then
+        begin
+          VIdx := FIndices[i];
+          if VItem.Kind = pkIndexState then
+            VIdx.Inactive := VItem.Inactive
+          else
+            VIdx.Description := VItem.Text;
+          FIndices[i] := VIdx;
+          VFound := True;
+        end;
+    if VItem.ObjectKind = 'TABLE' then
+      for i := 0 to FTables.Count - 1 do
+        if FTables[i].Name = VItem.Name then
+        begin
+          VTab := FTables[i];
+          VTab.Description := VItem.Text;
+          FTables[i] := VTab;
+          VFound := True;
+        end;
+    if VItem.ObjectKind = 'COLUMN' then
+      for i := 0 to FColumns.Count - 1 do
+        if (FColumns[i].TableName = VItem.Name) and (FColumns[i].ColumnName = VItem.Column) then
+        begin
+          VCol := FColumns[i];
+          VCol.Description := VItem.Text;  // dl:ok duplicate-code@6b6f -- REVIEWED 2026-12-01 RG-MODEL.2: one lookup per COMMENT ON target kind; the lists hold different record types
+          FColumns[i] := VCol;
+          VFound := True;
+        end;
+    if VItem.ObjectKind = 'DOMAIN' then
+      for i := 0 to FDomains.Count - 1 do
+        if FDomains[i].Name = VItem.Name then
+        begin
+          VDom := FDomains[i];
+          VDom.Description := VItem.Text;
+          FDomains[i] := VDom;
+          VFound := True;
+        end;
+    if VItem.ObjectKind = 'SEQUENCE' then
+      for i := 0 to FGenerators.Count - 1 do
+        if FGenerators[i].Name = VItem.Name then
+        begin
+          VGen := FGenerators[i];
+          VGen.Description := VItem.Text;
+          FGenerators[i] := VGen;
+          VFound := True;
+        end;
+    if not VFound then
+      AddUnknown(VItem.FileName, VItem.Line, VItem.Statement);
+  end;
+end;
+
+procedure TDdlParser.Statement(const pChunk: string; pFirstLine: Integer; pInBlock: Boolean);  // dl:ok too-many-exit-points@b636 -- REVIEWED 2026-12-01 RG-MODEL.2: statement dispatcher, one guard Exit per statement kind (schema 8 added ALTER SEQUENCE / ALTER INDEX / COMMENT ON / CREATE INDEX)
 var
   VUnknown: TFbDdlUnknown;
   VIdx: Integer;
+  VTemporary, VUnique, VDescending: Boolean;
 begin
   Tokenize(pChunk, pFirstLine);
   if Length(FToks) = 0 then
@@ -865,7 +1334,8 @@ begin
   begin
     if IsWord(VIdx, 'OR') then
       Inc(VIdx, 2);
-    if IsWord(VIdx, 'GLOBAL') then
+    VTemporary := IsWord(VIdx, 'GLOBAL');
+    if VTemporary then
       Inc(VIdx, 2);
     if IsWord(VIdx, 'DOMAIN') then
     begin
@@ -874,25 +1344,47 @@ begin
     end;
     if IsWord(VIdx, 'TABLE') then
     begin
-      ParseCreateTable(VIdx + 1, FToks[0].Line);
+      ParseCreateTable(VIdx + 1, FToks[0].Line, VTemporary);
       Exit;
     end;
     if IsWord(VIdx, 'GENERATOR') or IsWord(VIdx, 'SEQUENCE') then
     begin
-      if NameAt(VIdx + 1) = '' then
-        Fail(FToks[0].Line, 'CREATE GENERATOR needs a name');
-      FGenerators.Add(NameAt(VIdx + 1));
+      ParseCreateSequence(VIdx + 1);
       Exit;
     end;
+    VUnique := False;
+    VDescending := False;
     while IsWord(VIdx, 'UNIQUE') or IsWord(VIdx, 'ASC') or IsWord(VIdx, 'ASCENDING') or IsWord(VIdx, 'DESC')
       or IsWord(VIdx, 'DESCENDING') do
+    begin
+      VUnique := VUnique or IsWord(VIdx, 'UNIQUE');
+      VDescending := VDescending or IsWord(VIdx, 'DESC') or IsWord(VIdx, 'DESCENDING');
       Inc(VIdx);
+    end;
     if IsWord(VIdx, 'INDEX') then
+    begin
+      ParseCreateIndex(VIdx + 1, VUnique, VDescending);
       Exit;
+    end;
   end
   else if IsWord(0, 'ALTER') and IsWord(1, 'TABLE') then
   begin
     ParseAlterTable(FToks[0].Line);
+    Exit;
+  end
+  else if IsWord(0, 'ALTER') and (IsWord(1, 'SEQUENCE') or IsWord(1, 'GENERATOR')) then
+  begin
+    ParseAlterSequence;
+    Exit;
+  end
+  else if IsWord(0, 'ALTER') and IsWord(1, 'INDEX') then
+  begin
+    ParseAlterIndex;
+    Exit;
+  end
+  else if IsWord(0, 'COMMENT') and IsWord(1, 'ON') then
+  begin
+    ParseComment;
     Exit;
   end;
   VUnknown := Default(TFbDdlUnknown);
@@ -1044,6 +1536,11 @@ begin
             VCol.DefaultSource := FDomains[VDom].DefaultSource;
           if FDomains[VDom].NullFlag <> 0 then
             VCol.NullFlag := 1;
+          VCol.Precision := FDomains[VDom].Precision;
+          if VCol.Charset = '' then
+            VCol.Charset := FDomains[VDom].Charset;
+          if VCol.Collation = '' then
+            VCol.Collation := FDomains[VDom].Collation;
           FColumns[VIdx] := VCol;
           Break;
         end;
@@ -1070,9 +1567,12 @@ begin
     end;
     FConstraints[VIdx] := VFk;
   end;
+  ApplyPending;
 end;
 
 function TDdlParser.Result(const pDatabase: string): TFbDdlResult;
+var
+  VGen: TFbGenerator;
 begin
   Finish;
   Result := Default(TFbDdlResult);
@@ -1081,7 +1581,12 @@ begin
   Result.Model.Domains := FDomains.ToArray;
   Result.Model.Columns := FColumns.ToArray;
   Result.Model.Constraints := FConstraints.ToArray;
-  Result.Model.Generators := FGenerators.ToArray;
+  for VGen in FGenerators do
+    Result.Model.Generators := Result.Model.Generators + [VGen.Name];
+  Result.Model.GeneratorFacts := FGenerators.ToArray;
+  Result.Model.Tables := FTables.ToArray;
+  Result.Model.Indices := FIndices.ToArray;
+  Result.Model.FactsVersion := REPO_SCHEMA_VERSION_REGEN;
   SortSchemaModel(Result.Model);
   Result.Unknown := FUnknown.ToArray;
   Result.SkippedBlockStatements := FSkipped;

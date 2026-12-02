@@ -52,6 +52,8 @@ const
     '  ''Two'')';
   PROPS_CLASS = 'TcxComboBoxProperties';
 
+{$I Schema8Pins.inc}
+
 var
   GPass: Integer = 0;
   GFail: Integer = 0;
@@ -95,6 +97,8 @@ begin
 end;
 
 function TableNames(const pTables: TArray<TRepoTable>): string;
+{$I Schema8Pins.inc}
+
 var
   vTable: TRepoTable;
 begin
@@ -104,6 +108,8 @@ begin
 end;
 
 function ColumnNames(pVersion: Integer; const pTable: string): string;
+{$I Schema8Pins.inc}
+
 var
   vTable: TRepoTable;
   vCol: TRepoColumn;
@@ -117,6 +123,8 @@ end;
 
 { 'kind/maxlen/notnull/default' of one column of the current schema; '' when the column is missing. }
 function ColumnShape(const pTable, pColumn: string): string;
+{$I Schema8Pins.inc}
+
 var
   vTable: TRepoTable;
   vCol: TRepoColumn;
@@ -128,6 +136,8 @@ end;
 
 { The cell as text; '<NULL>' for NULL. }
 function Cell(pConn: TFDConnection; const pSql: string): string;
+{$I Schema8Pins.inc}
+
 var
   vValue: Variant;
 begin
@@ -148,6 +158,8 @@ end;
 
 { A repository of schema pVersion with two field rows and, from schema 3 on, two grid column rows. }
 function NewOldRepo(pVersion: Integer): string;
+{$I Schema8Pins.inc}
+
 var
   vConn: TFDConnection;
 begin
@@ -169,6 +181,8 @@ end;
 
 { A schema-5 repository whose TOTAL row and column carry the four new cells. }
 function NewFullRepo: TFDConnection;
+{$I Schema8Pins.inc}
+
 var
   vPath: string;
 begin
@@ -181,12 +195,14 @@ begin
 end;
 
 procedure TestSchema;
+{$I Schema8Pins.inc}
+
 var
   vConn: TFDConnection;
   vPath: string;
   vColumn: TFrGridColumn;
 begin
-  Check('S1 REPO_SCHEMA_VERSION is 7 (1.61 schema 7 follows 6)', REPO_SCHEMA_VERSION = 7, IntToStr(REPO_SCHEMA_VERSION));
+  Check('S1 REPO_SCHEMA_VERSION is 8 (1.63 schema 8 follows 7)', REPO_SCHEMA_VERSION = 8, IntToStr(REPO_SCHEMA_VERSION));
   Check('S2 schema 5 has the tables of schema 4, no new table', TableNames(RepoTablesFor(5)) = TableNames(RepoTablesFor(4)),
     TableNames(RepoTablesFor(5)));
   Check('S3 DL_FIELDS_INFO 5 = 4 + NOTES, DERIVED_KIND (last, in this order)',
@@ -210,7 +226,7 @@ begin
   vConn := OpenRepository(vPath, False);
   try
     Check('S9 a new repository is user_version 7, DL_META 7 and validates',
-      (RepoSchemaVersion(vConn) = 7) and (GetRepoMeta(vConn, 'schema_version') = '7'));
+      (RepoSchemaVersion(vConn) = REPO_SCHEMA_VERSION) and (GetRepoMeta(vConn, 'schema_version') = IntToStr(REPO_SCHEMA_VERSION)));
     Check('S10 a row written without the new columns holds NULL in all four',
       (Cell(vConn, 'SELECT "NOTES" FROM "DL_FIELDS_INFO" WHERE "FIELD_NAME" = ''ID''') = '<NULL>') and
       (Cell(vConn, 'SELECT "DERIVED_KIND" FROM "DL_FIELDS_INFO" WHERE "FIELD_NAME" = ''ID''') = '<NULL>') and
@@ -219,7 +235,7 @@ begin
   finally
     vConn.Free;
   end;
-  Check('S11 RepoTablesFor(8) raises (control: the range ends at 7)', RaisedClass(procedure begin RepoTablesFor(8); end) = 'ERepoError');
+  Check('S11 RepoTablesFor(9) raises (control: the range ends at 8, 1.63 contract C3)', RaisedClass(procedure begin RepoTablesFor(9); end) = 'ERepoError');
   Check('S12 a schema-4 file still opens and validates as schema 4 (its tables lack the columns)',
     RaisedClass(procedure var vOld: TFDConnection; begin vOld := OpenRepository(NewOldRepo(4), True); vOld.Free; end) = '');
   Check('K1 derived kinds: direct, aggregate, unknown are known; '''' is "not derived", not a kind',
@@ -236,6 +252,8 @@ begin
 end;
 
 procedure TestMigrate;
+{$I Schema8Pins.inc}
+
 var
   vPath, vHash, vText: string;
   vConn: TFDConnection;
@@ -246,8 +264,8 @@ begin
   vHash := FileHash(vPath);
   vRes := MigrateRepository(vPath, False);
   Check('M1 v4 -> v7 dry run plan: the schema-5, -6 and -7 columns in two tables, the schema-7 CREATE', vRes.Plan =
-    'v4 -> v7: add DL_FIELDS_INFO.NOTES, DERIVED_KIND, UNBOUND_KIND, LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS, add DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME, PROPERTIES, ' +
-    'VIEW_CLASS, CAPTION, WIDTH, EVENT_NAMES, CONTAINER_NAME, ROW_INDEX, COL_INDEX, LAYOUT, create DL_GRID_CONTAINERS, ALIGNMENT -2 to NULL in 0 rows, user_version 7', vRes.Plan);
+    Pin8('v4 -> v7: add DL_FIELDS_INFO.NOTES, DERIVED_KIND, UNBOUND_KIND, LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS, add DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME, PROPERTIES, ' +
+    'VIEW_CLASS, CAPTION, WIDTH, EVENT_NAMES, CONTAINER_NAME, ROW_INDEX, COL_INDEX, LAYOUT, create DL_GRID_CONTAINERS, ALIGNMENT -2 to NULL in 0 rows, user_version 7'), vRes.Plan);
   Check('M2 the dry run changes no byte', vHash = FileHash(vPath));
   vRes := MigrateRepository(vPath, True);
   Check('M3 apply: migrated and a before-migrate backup written', vRes.Applied and TFile.Exists(vRes.BackupFile));
@@ -261,7 +279,7 @@ begin
     if vConn <> nil then
     begin
       Check('M6 user_version 7, DL_META schema_version 7, every row kept',
-        (RepoSchemaVersion(vConn) = 7) and (GetRepoMeta(vConn, 'schema_version') = '7') and
+        (RepoSchemaVersion(vConn) = REPO_SCHEMA_VERSION) and (GetRepoMeta(vConn, 'schema_version') = IntToStr(REPO_SCHEMA_VERSION)) and
         (RepoRowCount(vConn, 'DL_FIELDS_INFO') = 2) and (RepoRowCount(vConn, 'DL_GRID_COLUMNS') = 2));
       Check('M7 the old rows hold NULL in the four new columns, the old cells are unchanged',
         (Cell(vConn, 'SELECT COUNT(*) FROM "DL_FIELDS_INFO" WHERE "NOTES" IS NULL AND "DERIVED_KIND" IS NULL') = '2') and
@@ -277,13 +295,14 @@ begin
   Check('M9 a second migrate is already current', MigrateRepository(vPath, True).AlreadyCurrent);
   vRes := MigrateRepository(NewOldRepo(3), False);
   Check('M10 v3 -> v7 plan: both adds, then the schema-4 and schema-7 tables',
-    vRes.Plan = 'v3 -> v7: add DL_FIELDS_INFO.NOTES, DERIVED_KIND, UNBOUND_KIND, LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS, add DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME, PROPERTIES, ' +
+    vRes.Plan = Pin8('v3 -> v7: add DL_FIELDS_INFO.NOTES, DERIVED_KIND, UNBOUND_KIND, LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS, add DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME, PROPERTIES, ' +
     'VIEW_CLASS, CAPTION, WIDTH, EVENT_NAMES, CONTAINER_NAME, ROW_INDEX, COL_INDEX, LAYOUT, create DL_RELATIONS, DL_RELATION_COLUMNS, DL_FIELD_INPUTS, DL_GRID_CONTAINERS, ALIGNMENT -2 to NULL in 0 rows, ' +
-    'user_version 7', vRes.Plan);
+    'user_version 7'), vRes.Plan);
   vRes := MigrateRepository(NewOldRepo(2), False);
   Check('M11 v2 -> v7 plan: DL_GRID_COLUMNS is created whole, not altered',
-    vRes.Plan.Contains('GRID_DRAWCELL_BODY, NOTES, DERIVED_KIND, UNBOUND_KIND, LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS, create DL_GRID_COLUMNS, DL_RELATIONS,') and
-    (not vRes.Plan.Contains('add DL_GRID_COLUMNS')) and vRes.Plan.EndsWith('user_version 7'), vRes.Plan);
+    vRes.Plan.Contains('GRID_DRAWCELL_BODY, NOTES, DERIVED_KIND, UNBOUND_KIND, LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS, FIELD_POSITION,') and
+    vRes.Plan.Contains('DB_DESCRIPTION, create DL_GRID_COLUMNS, DL_RELATIONS,') and
+    (not vRes.Plan.Contains('add DL_GRID_COLUMNS')) and vRes.Plan.EndsWith('user_version 8'), vRes.Plan);
   for vFrom := 1 to 3 do
   begin
     vPath := NewOldRepo(vFrom);
@@ -292,7 +311,7 @@ begin
     try
       Check(Format('M12.%d v%d -> v7 apply: opens as schema 7 with its 2 field rows', [vFrom, vFrom]), vRes.Applied and
         (RaisedClass(procedure begin vConn := OpenRepository(vPath, True); end) = '') and (vConn <> nil) and
-        (RepoSchemaVersion(vConn) = 7) and (RepoRowCount(vConn, 'DL_FIELDS_INFO') = 2), vRes.Plan);
+        (RepoSchemaVersion(vConn) = REPO_SCHEMA_VERSION) and (RepoRowCount(vConn, 'DL_FIELDS_INFO') = 2), vRes.Plan);
     finally
       vConn.Free;
     end;
@@ -300,6 +319,8 @@ begin
 end;
 
 procedure TestBackup;
+{$I Schema8Pins.inc}
+
 var
   vConn, vOther: TFDConnection;
   vLines, vAgain, vOld: TStringList;
@@ -311,7 +332,7 @@ begin
   vOld := TStringList.Create;
   try
     BackupRepositoryToStrings(vConn, vLines);
-    Check('B1 a schema-7 backup starts with #DLREPO 7', vLines[0] = '#DLREPO 7', vLines[0]);
+    Check('B1 a schema-7 backup starts with #DLREPO 7', vLines[0] = '#DLREPO 8', vLines[0]);
     Check('B2 it names the four new cells on the TOTAL row and column, and none on the ID ones',
       vLines.Text.Contains('DERIVED_KIND=direct' + CRLF) and vLines.Text.Contains('PROPERTIES_CLASS_NAME=' + PROPS_CLASS + CRLF) and
       (Length(vLines.Text.Split([CRLF + 'NOTES:' + CRLF])) = 2) and (Length(vLines.Text.Split([CRLF + 'PROPERTIES:' + CRLF])) = 2) and
@@ -345,8 +366,8 @@ begin
     try
       RestoreRepository(vOther, vFile, False);
       BackupRepository(vOther, vFile2);
-      Check('B7 file round trip: backup, restore, backup gives the same bytes; the file says version 7',
-        (FileHash(vFile) = FileHash(vFile2)) and (BackupFileVersion(vFile) = 7), IntToStr(BackupFileVersion(vFile)));
+      Check('B7 file round trip: backup, restore, backup gives the same bytes; the file says the current version',
+        (FileHash(vFile) = FileHash(vFile2)) and (BackupFileVersion(vFile) = REPO_SCHEMA_VERSION), IntToStr(BackupFileVersion(vFile)));
     finally
       vOther.Free;
     end;
@@ -365,13 +386,13 @@ begin
       vAgain.Clear;
       BackupRepositoryToStrings(vOther, vAgain);
       Check('B8 a #DLREPO 4 backup restores into schema 7: the same rows under #DLREPO 7, one empty trailer added',
-        (vOld[0] = '#DLREPO 4') and (vAgain.Text = vOld.Text.Replace('#DLREPO 4', '#DLREPO 7').Replace('META_VALUE=4', 'META_VALUE=7') +
-        '#end DL_GRID_CONTAINERS 0' + CRLF),
+        (vOld[0] = '#DLREPO 4') and (vAgain.Text = vOld.Text.Replace('#DLREPO 4', '#DLREPO 8').Replace('META_VALUE=4', 'META_VALUE=8') +
+        '#end DL_GRID_CONTAINERS 0' + CRLF + V8_TRAILERS),
         vAgain.Text);
       Check('B9 and its rows are there: 2 fields, 2 grid columns, the new cells NULL',
         (RepoRowCount(vOther, 'DL_FIELDS_INFO') = 2) and (RepoRowCount(vOther, 'DL_GRID_COLUMNS') = 2) and
         (Cell(vOther, 'SELECT COUNT(*) FROM "DL_GRID_COLUMNS" WHERE "PROPERTIES" IS NULL') = '2') and
-        (GetRepoMeta(vOther, 'schema_version') = '7'));
+        (GetRepoMeta(vOther, 'schema_version') = IntToStr(REPO_SCHEMA_VERSION)));
     finally
       vOther.Free;
     end;

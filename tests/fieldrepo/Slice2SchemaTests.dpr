@@ -51,6 +51,8 @@ const
   INSERT_BAND = 'INSERT INTO "DL_GRID_CONTAINERS" ("FORM_NAME", "VIEW_NAME", "CONTAINER_NAME", "CONTAINER_KIND", ' +
     '"CONTAINER_INDEX", "CAPTION", "WIDTH") VALUES (''frmOrders'', ''bvOrders'', ''Band0'', ''band'', 0, ''Order'', 200)';
 
+{$I Schema8Pins.inc}
+
 var
   GPass: Integer = 0;
   GFail: Integer = 0;
@@ -96,6 +98,8 @@ begin
 end;
 
 function ColumnNames(pVersion: Integer; const pTable: string): string;
+{$I Schema8Pins.inc}
+
 var
   vTable: TRepoTable;
   vCol: TRepoColumn;
@@ -108,6 +112,8 @@ begin
 end;
 
 function PkNames(pVersion: Integer; const pTable: string): string;
+{$I Schema8Pins.inc}
+
 var
   vTable: TRepoTable;
   vCol: TRepoColumn;
@@ -120,6 +126,8 @@ begin
 end;
 
 function TableNames(pVersion: Integer): string;
+{$I Schema8Pins.inc}
+
 var
   vTable: TRepoTable;
 begin
@@ -129,6 +137,8 @@ begin
 end;
 
 function Cell(pConn: TFDConnection; const pSql: string): string;
+{$I Schema8Pins.inc}
+
 var
   vValue: Variant;
 begin
@@ -138,7 +148,7 @@ end;
 
 procedure TestShape;
 begin
-  Check('S1 schema 7 is the current schema', REPO_SCHEMA_VERSION = SLICE2, IntToStr(REPO_SCHEMA_VERSION));
+  Check('S1 schema 7 is followed by the current schema 8 (1.63 contract C3)', REPO_SCHEMA_VERSION = SLICE2 + 1, IntToStr(REPO_SCHEMA_VERSION));
   Check('S2 schema 7 = the tables of schema 6, then DL_GRID_CONTAINERS', TableNames(SLICE2) = TableNames(6) + ',' + CONTAINERS,
     TableNames(SLICE2));
   Check('S3 DL_FIELDS_INFO 7 = 6 + LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS (last, in this order)',
@@ -151,10 +161,12 @@ begin
   Check('S7 control: schema 6 has no DL_GRID_CONTAINERS and none of the seven columns',
     (not TableNames(6).Contains(CONTAINERS)) and (not ColumnNames(6, 'DL_FIELDS_INFO').Contains('LOOKUP_DATASET')) and
     (not ColumnNames(6, 'DL_GRID_COLUMNS').Contains('CONTAINER_NAME')) and (ColumnNames(6, 'DL_GRID_COLUMNS') <> ''));
-  Check('S8 RepoTablesFor(8) raises (control: the range ends at 7)', RaisedClass(procedure begin RepoTablesFor(8); end) = 'ERepoError');
+  Check('S8 RepoTablesFor(9) raises (control: the range ends at 8, 1.63 contract C3)', RaisedClass(procedure begin RepoTablesFor(9); end) = 'ERepoError');
 end;
 
 procedure TestCreate;
+{$I Schema8Pins.inc}
+
 var
   vConn: TFDConnection;
   vPath: string;
@@ -163,8 +175,8 @@ begin
   CreateRepository(vPath, REPO_SCHEMA_VERSION);
   vConn := OpenRepository(vPath, False);
   try
-    Check('C1 a new repository is user_version 7, DL_META 7', (RepoSchemaVersion(vConn) = SLICE2) and
-      (GetRepoMeta(vConn, 'schema_version') = IntToStr(SLICE2)), IntToStr(RepoSchemaVersion(vConn)));
+    Check('C1 a new repository is user_version 8, DL_META 8 (1.63)', (RepoSchemaVersion(vConn) = REPO_SCHEMA_VERSION) and
+      (GetRepoMeta(vConn, 'schema_version') = IntToStr(REPO_SCHEMA_VERSION)), IntToStr(RepoSchemaVersion(vConn)));
     Check('C2 a band row goes in', RaisedClass(procedure begin vConn.ExecSQL(INSERT_BAND); end) = '');
     Check('C3 the same key twice is refused', RaisedClass(procedure begin vConn.ExecSQL(INSERT_BAND); end) <> '');
     Check('C4 an unstated PARENT_NAME / PROPERTIES is NULL', (Cell(vConn, 'SELECT "PARENT_NAME" FROM "DL_GRID_CONTAINERS"') = '<NULL>')
@@ -184,6 +196,8 @@ begin
 end;
 
 procedure TestMigrate;
+{$I Schema8Pins.inc}
+
 var
   vPath, vBefore: string;
   vConn: TFDConnection;
@@ -201,8 +215,8 @@ begin
   vBefore := TFile.ReadAllText(vPath, TEncoding.ANSI);
   vRes := MigrateRepository(vPath, False);
   Check('M1 v6 -> v7 dry run plan: three + four columns, one CREATE', vRes.Plan =
-    'v6 -> v7: add DL_FIELDS_INFO.LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS, add DL_GRID_COLUMNS.CONTAINER_NAME, ROW_INDEX, ' +
-    'COL_INDEX, LAYOUT, create DL_GRID_CONTAINERS, ALIGNMENT -2 to NULL in 0 rows, user_version 7', vRes.Plan);
+    Pin8('v6 -> v7: add DL_FIELDS_INFO.LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS, add DL_GRID_COLUMNS.CONTAINER_NAME, ROW_INDEX, ' +
+    'COL_INDEX, LAYOUT, create DL_GRID_CONTAINERS, ALIGNMENT -2 to NULL in 0 rows, user_version 7'), vRes.Plan);
   Check('M2 the dry run changes no byte', TFile.ReadAllText(vPath, TEncoding.ANSI) = vBefore);
   vRes := MigrateRepository(vPath, True);
   Check('M3 v6 -> v7 apply', vRes.Applied);
@@ -212,7 +226,7 @@ begin
     if vConn <> nil then
     begin
       Check('M5 user_version 7, DL_META 7, the row kept with NULL in the four new cells',
-        (RepoSchemaVersion(vConn) = SLICE2) and (GetRepoMeta(vConn, 'schema_version') = IntToStr(SLICE2)) and
+        (RepoSchemaVersion(vConn) = REPO_SCHEMA_VERSION) and (GetRepoMeta(vConn, 'schema_version') = IntToStr(REPO_SCHEMA_VERSION)) and
         (Cell(vConn, 'SELECT "CAPTION" FROM "DL_GRID_COLUMNS"') = 'Qty') and
         (Cell(vConn, 'SELECT COUNT(*) FROM "DL_GRID_COLUMNS" WHERE "CONTAINER_NAME" IS NULL AND "ROW_INDEX" IS NULL AND ' +
           '"COL_INDEX" IS NULL AND "LAYOUT" IS NULL') = '1'));
@@ -225,6 +239,8 @@ begin
 end;
 
 procedure TestBackup;
+{$I Schema8Pins.inc}
+
 var
   vPath, vRestored: string;
   vConn, vBack: TFDConnection;
@@ -246,7 +262,7 @@ begin
       vConn.Free;
     end;
     Check('B1 the backup is #DLREPO 7 and carries the container row and the new cell', (vText.Count > 0) and
-      (vText[0] = '#DLREPO 7') and vText.Text.Contains('#end DL_GRID_CONTAINERS 1' + CRLF) and
+      (vText[0] = '#DLREPO 8') and vText.Text.Contains('#end DL_GRID_CONTAINERS 1' + CRLF) and
       vText.Text.Contains('LOOKUP_DATASET=qryUnits' + CRLF), Copy(vText.Text, 1, 40));
     vRestored := NewPath;
     CreateRepository(vRestored, REPO_SCHEMA_VERSION);
