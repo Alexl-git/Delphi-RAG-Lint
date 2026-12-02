@@ -127,7 +127,7 @@ type
   end;
 
   { One run over one unit; owns nothing but its lists. }
-  TSmellRun = class
+  TSmellRun = class  // dl:ok high-response@88bd -- REVIEWED 2026-12-01 v163 Q2RULES2: one private run object for three tree-walking rules that share the walk helpers; splitting it per rule would duplicate the helpers
   private
     FFile: string;
     FSrc: TBytes;
@@ -147,11 +147,19 @@ type
     function IsPossibleWrite(const AIdent: TTSNode): Boolean;
     function MethodClass(const ARoutine: TTSNode; out AMethod: string): string;
     { replace-temp-with-query }
+    function TempOf(const AAssign: TTSNode): TTSNode;
+    function TempReads(const ATarget: TTSNode; AIdents: TList<TTSNode>): Integer;
+    function ReadsOnlyStable(const ARhs: TTSNode; ALocals, AParams, AWritten: TDictionary<string, Boolean>): Boolean;
     procedure CheckTemps(const ARoutine: TTSNode);
     { primitive-obsession }
     procedure CheckSignature(const AHeader: TTSNode);
     procedure CheckSignatures;
     { derived-variable }
+    procedure ClassFields(const AClass: TTSNode; AFields: TDictionary<string, TTSNode>);
+    class function IsLiteral(const N: TTSNode): Boolean; static;
+    procedure CollectSites(const ARoutine: TTSNode; const AMethod: string; AFields: TDictionary<string, TTSNode>;
+      ASites: TObjectDictionary<string, TList<TFieldSite>>; ABlocked: TDictionary<string, Boolean>);
+    procedure ReportDerived(const AField: string; ASites: TList<TFieldSite>; AFields: TDictionary<string, TTSNode>);
     procedure CheckClass(const AClass: TTSNode; const AName: string; ARoutines: TList<TTSNode>);
     procedure CheckDerived;
   public
@@ -184,7 +192,7 @@ end;
 function TSmellRun.Shown(const N: TTSNode): string;
 begin
   Result:= Trim(CmpText(FSrc, N));
-  while Pos('  ', Result) > 0 do
+  while Result.Contains('  ') do
     Result:= StringReplace(Result, '  ', ' ', [rfReplaceAll]);
   Result:= StringReplace(StringReplace(Result, #13, '', [rfReplaceAll]), #10, ' ', [rfReplaceAll]);
   if Length(Result) > MAX_SHOWN_EXPR then
@@ -307,10 +315,8 @@ begin
       while (not LTarget.IsNull) and (LTarget.NodeType = N_DOT) do
       begin
         var LLeft: TTSNode:= LTarget.ChildByField(F_LHS);
-        if (not LLeft.IsNull) and (LLeft.NodeType = N_IDENT) and (Low(LLeft) = NAME_SELF) then
-          LTarget:= LTarget.ChildByField(F_RHS)
-        else
-          LTarget:= LLeft;
+        LTarget:= if (not LLeft.IsNull) and (LLeft.NodeType = N_IDENT) and (Low(LLeft) = NAME_SELF) then
+          LTarget.ChildByField(F_RHS) else LLeft;
       end;
       if (not LTarget.IsNull) and (LTarget.NodeType = N_IDENT) then AOut.AddOrSetValue(Low(LTarget), True);
     end;
@@ -320,6 +326,22 @@ begin
       if IsPossibleWrite(LIdent) then AOut.AddOrSetValue(Low(LIdent), True);
   finally
     LNodes.Free;
+  end;
+end;
+
+{ AText with every <...> generic argument list cut out: `touter.tfoo<t>.bar` -> `touter.tfoo.bar`. }
+function WithoutGenericArgs(const AText: string): string;
+begin
+  var LDepth: Integer:= 0;
+  var LPlain: TStringBuilder:= TStringBuilder.Create;
+  try
+    for var C: Char in AText do
+      if C = '<' then Inc(LDepth)
+      else if C = '>' then Dec(LDepth)
+      else if LDepth = 0 then LPlain.Append(C);
+    Result:= LPlain.ToString;
+  finally
+    LPlain.Free;
   end;
 end;
 
@@ -333,14 +355,7 @@ begin
   if LName.IsNull then Exit;
   AMethod:= Trim(CmpText(FSrc, LName));
   if LName.NodeType <> N_GENERIC_DOT then Exit;
-  var LText: string:= Low(LName);
-  var LDepth: Integer:= 0;
-  var LPlain: string:= '';
-  for var C: Char in LText do
-    if C = '<' then Inc(LDepth)
-    else if C = '>' then Dec(LDepth)
-    else if LDepth = 0 then LPlain:= LPlain + C;
-  var LParts: TArray<string>:= LPlain.Split(['.']);
+  var LParts: TArray<string>:= WithoutGenericArgs(Low(LName)).Split(['.']);
   if Length(LParts) < 2 then Exit;
   Result:= LParts[High(LParts) - 1];
   AMethod:= Trim(CmpText(FSrc, LName.ChildByField(F_RHS)));
@@ -348,11 +363,56 @@ end;
 
 { ---- replace-temp-with-query ---- }
 
+{ The temp a top-level statement assigns (`T := ...` or `var T := ...`); a null node otherwise. }
+function TSmellRun.TempOf(const AAssign: TTSNode): TTSNode;
+begin
+  Result:= Default(TTSNode);
+  if AAssign.NodeType <> N_ASSIGN then Exit;
+  var LTarget: TTSNode:= AAssign.ChildByField(F_LHS);
+  if LTarget.NodeType = N_INLINE_VAR then
+    for var K: Integer:= 0 to LTarget.NamedChildCount - 1 do
+      if LTarget.NamedChild(K).NodeType = N_IDENT then Exit(LTarget.NamedChild(K));
+  if LTarget.NodeType = N_IDENT then Result:= LTarget;
+end;
+
+{ How often the temp ATarget assigns is read elsewhere in the body; -1 when it is written again,
+  passed as a call argument, taken the address of or used as a loop variable. }
+function TSmellRun.TempReads(const ATarget: TTSNode; AIdents: TList<TTSNode>): Integer;
+begin
+  Result:= 0;
+  var LTemp: string:= Low(ATarget);
+  for var LIdent: TTSNode in AIdents do
+  begin
+    if IsMemberName(LIdent) or (Low(LIdent) <> LTemp) or SameNode(LIdent, ATarget) then Continue;
+    var P: TTSNode:= LIdent.Parent;
+    if (P.NodeType = N_INLINE_VAR) or (P.NodeType = N_INLINE_VAR_NOINIT) or
+      ((P.NodeType = N_ASSIGN) and SameNode(P.ChildByField(F_LHS), LIdent)) or IsPossibleWrite(LIdent) then Exit(-1);
+    Inc(Result);
+  end;
+end;
+
+{ True when ARhs reads at least one name and every name it reads is neither a local, a parameter,
+  Result nor written anywhere in the routine (AWritten). }
+function TSmellRun.ReadsOnlyStable(const ARhs: TTSNode; ALocals, AParams, AWritten: TDictionary<string, Boolean>): Boolean;
+var
+  LNames: TList<string>;
+begin
+  LNames:= TList<string>.Create;
+  try
+    ReadNames(ARhs, LNames);
+    Result:= LNames.Count > 0;
+    for var LName: string in LNames do
+      if ALocals.ContainsKey(LName) or AParams.ContainsKey(LName) or (LName = NAME_RESULT) or
+        AWritten.ContainsKey(LName) then Exit(False);
+  finally
+    LNames.Free;
+  end;
+end;
+
 procedure TSmellRun.CheckTemps(const ARoutine: TTSNode);
 var
   LLocals, LParams, LWritten: TDictionary<string, Boolean>;
-  LIdents, LReads: TList<TTSNode>;
-  LNames: TList<string>;
+  LIdents: TList<TTSNode>;
   LMethod: string;
 begin
   if MethodClass(ARoutine, LMethod) = '' then Exit;
@@ -362,62 +422,28 @@ begin
   LParams:= TDictionary<string, Boolean>.Create;
   LWritten:= TDictionary<string, Boolean>.Create;
   LIdents:= TList<TTSNode>.Create;
-  LReads:= TList<TTSNode>.Create;
-  LNames:= TList<string>.Create;
   try
     LocalNames(ARoutine, LLocals);
     if LLocals.Count = 0 then Exit;
     ParamNames(ARoutine.ChildByField(F_HEADER), LParams);
     WrittenNames(LBody, LWritten);
     Collect(LBody, N_IDENT, LIdents);
-    { the candidates: top-level assignments of a local }
+    { the candidates: top-level (unconditional) assignments of a local }
     for var I: Integer:= 0 to LBody.NamedChildCount - 1 do
     begin
       var LAssign: TTSNode:= LBody.NamedChild(I);
-      if LAssign.NodeType <> N_ASSIGN then Continue;
-      var LTarget: TTSNode:= LAssign.ChildByField(F_LHS);
-      if LTarget.NodeType = N_INLINE_VAR then
-        for var K: Integer:= 0 to LTarget.NamedChildCount - 1 do
-          if LTarget.NamedChild(K).NodeType = N_IDENT then
-          begin
-            LTarget:= LTarget.NamedChild(K);
-            Break;
-          end;
-      if LTarget.NodeType <> N_IDENT then Continue;
-      var LTemp: string:= Low(LTarget);
-      if not LLocals.ContainsKey(LTemp) then Continue;
+      var LTarget: TTSNode:= TempOf(LAssign);
+      if LTarget.IsNull or not LLocals.ContainsKey(Low(LTarget)) then Continue;
       var LRhs: TTSNode:= LAssign.ChildByField(F_RHS);
       if LRhs.IsNull or not Contains(LRhs, N_BINARY) or Contains(LRhs, N_CALL) then Continue;
-      { every other occurrence of the temp must be a plain read }
-      var LWrites: Integer:= 0;
-      var LBad: Boolean:= False;
-      LReads.Clear;
-      for var LIdent: TTSNode in LIdents do
-      begin
-        if IsMemberName(LIdent) or (Low(LIdent) <> LTemp) or SameNode(LIdent, LTarget) then Continue;
-        var P: TTSNode:= LIdent.Parent;
-        if (P.NodeType = N_INLINE_VAR) or (P.NodeType = N_INLINE_VAR_NOINIT) or
-          ((P.NodeType = N_ASSIGN) and SameNode(P.ChildByField(F_LHS), LIdent)) then Inc(LWrites)
-        else if IsPossibleWrite(LIdent) then LBad:= True
-        else LReads.Add(LIdent);
-      end;
-      if LBad or (LWrites > 0) or (LReads.Count = 0) then Continue;
-      { the expression reads fields / properties / constants only, none of them written here }
-      LNames.Clear;
-      ReadNames(LRhs, LNames);
-      if LNames.Count = 0 then Continue;
-      for var LName: string in LNames do
-        if LLocals.ContainsKey(LName) or LParams.ContainsKey(LName) or (LName = NAME_RESULT) or
-          LWritten.ContainsKey(LName) then LBad:= True;
-      if LBad then Continue;
+      var LReads: Integer:= TempReads(LTarget, LIdents);
+      if (LReads <= 0) or not ReadsOnlyStable(LRhs, LLocals, LParams, LWritten) then Continue;
       Emit(RULE_REPLACE_TEMP_WITH_QUERY, Format('Local "%s" holds "%s" (no local, parameter or call in it), ' +
         'is assigned once and read %d time(s) in %s: replace the temp with a query -- a parameterless method ' +
-        'of the class returning the expression', [Trim(CmpText(FSrc, LTarget)), Shown(LRhs), LReads.Count, LMethod]),
+        'of the class returning the expression', [Trim(CmpText(FSrc, LTarget)), Shown(LRhs), LReads, LMethod]),
         LAssign, LAssign);
     end;
   finally
-    LNames.Free;
-    LReads.Free;
     LIdents.Free;
     LWritten.Free;
     LParams.Free;
@@ -502,112 +528,148 @@ end;
 
 { ---- derived-variable ---- }
 
-procedure TSmellRun.CheckClass(const AClass: TTSNode; const AName: string; ARoutines: TList<TTSNode>);
+{ The fields AClass declares itself (a nested class keeps its own), by lower-case name. }
+procedure TSmellRun.ClassFields(const AClass: TTSNode; AFields: TDictionary<string, TTSNode>);
 var
-  LFields: TDictionary<string, TTSNode>;
-  LSites: TObjectDictionary<string, TList<TFieldSite>>;
-  LBlocked: TDictionary<string, Boolean>;
-  LFieldNodes, LNodes: TList<TTSNode>;
-  LLocals: TDictionary<string, Boolean>;
-  LNames: TList<string>;
-  LList: TList<TFieldSite>;
-  LMethod: string;
+  LFieldNodes: TList<TTSNode>;
 begin
-  LFields:= TDictionary<string, TTSNode>.Create;
-  LSites:= TObjectDictionary<string, TList<TFieldSite>>.Create([doOwnsValues]);
-  LBlocked:= TDictionary<string, Boolean>.Create;
   LFieldNodes:= TList<TTSNode>.Create;
-  LNodes:= TList<TTSNode>.Create;
-  LLocals:= TDictionary<string, Boolean>.Create;
-  LNames:= TList<string>.Create;
   try
     Collect(AClass, N_FIELD, LFieldNodes);
     for var LField: TTSNode in LFieldNodes do
     begin
-      { a field of a nested class belongs to that class }
       var P: TTSNode:= LField.Parent;
       while (not P.IsNull) and (P.NodeType <> N_CLASS) do P:= P.Parent;
       if not SameNode(P, AClass) then Continue;
       for var J: Integer:= 0 to LField.NamedChildCount - 1 do
         if LField.NamedChild(J).NodeType = N_IDENT then
-          LFields.AddOrSetValue(Low(LField.NamedChild(J)), LField.NamedChild(J));
+          AFields.AddOrSetValue(Low(LField.NamedChild(J)), LField.NamedChild(J));
     end;
-    if LFields.Count < 2 then Exit;
-    for var LRoutine: TTSNode in ARoutines do
+  finally
+    LFieldNodes.Free;
+  end;
+end;
+
+{ True for the zero value a constructor or destructor may assign: a literal, nil, True, False. }
+class function TSmellRun.IsLiteral(const N: TTSNode): Boolean;
+begin
+  Result:= N.NodeType.StartsWith('literal') or MatchStr(N.NodeType, ['kNil', 'kTrue', 'kFalse']);
+end;
+
+{ Adds every field assignment of one method to ASites; a field passed as a call argument, taken
+  the address of, or assigned from a local / parameter / Result goes to ABlocked. }
+procedure TSmellRun.CollectSites(const ARoutine: TTSNode; const AMethod: string; AFields: TDictionary<string, TTSNode>;
+  ASites: TObjectDictionary<string, TList<TFieldSite>>; ABlocked: TDictionary<string, Boolean>);
+var
+  LNodes: TList<TTSNode>;
+  LLocals: TDictionary<string, Boolean>;
+  LNames: TList<string>;
+  LList: TList<TFieldSite>;
+begin
+  var LBody: TTSNode:= ARoutine.ChildByField(F_BODY);
+  var LHeader: TTSNode:= ARoutine.ChildByField(F_HEADER);
+  var LLifecycle: Boolean:= Contains(LHeader, K_CONSTRUCTOR) or Contains(LHeader, K_DESTRUCTOR);
+  LNodes:= TList<TTSNode>.Create;
+  LLocals:= TDictionary<string, Boolean>.Create;
+  LNames:= TList<string>.Create;
+  try
+    LocalNames(ARoutine, LLocals);
+    ParamNames(LHeader, LLocals);
+    Collect(LBody, N_IDENT, LNodes);
+    for var LIdent: TTSNode in LNodes do
+      if IsPossibleWrite(LIdent) then ABlocked.AddOrSetValue(Low(LIdent), True);
+    LNodes.Clear;
+    Collect(LBody, N_ASSIGN, LNodes);
+    for var LAssign: TTSNode in LNodes do
     begin
-      if MethodClass(LRoutine, LMethod) <> AName then Continue;
-      var LBody: TTSNode:= LRoutine.ChildByField(F_BODY);
-      if Contains(LBody, K_WITH) then Exit;
-      var LHeader: TTSNode:= LRoutine.ChildByField(F_HEADER);
-      var LLifecycle: Boolean:= Contains(LHeader, K_CONSTRUCTOR) or Contains(LHeader, K_DESTRUCTOR);
-      LLocals.Clear;
-      LocalNames(LRoutine, LLocals);
-      ParamNames(LHeader, LLocals);
-      LNodes.Clear;
-      Collect(LBody, N_IDENT, LNodes);
-      for var LIdent: TTSNode in LNodes do
-        if IsPossibleWrite(LIdent) then LBlocked.AddOrSetValue(Low(LIdent), True);
-      LNodes.Clear;
-      Collect(LBody, N_ASSIGN, LNodes);
-      for var LAssign: TTSNode in LNodes do
-      begin
-        var LTarget: TTSNode:= LAssign.ChildByField(F_LHS);
-        if (LTarget.NodeType = N_DOT) and (Low(LTarget.ChildByField(F_LHS)) = NAME_SELF) then
-          LTarget:= LTarget.ChildByField(F_RHS);
-        if LTarget.NodeType <> N_IDENT then Continue;
-        var LField: string:= Low(LTarget);
-        if (not LFields.ContainsKey(LField)) or LLocals.ContainsKey(LField) then Continue;
-        var LSite: TFieldSite;
-        LSite.Rhs:= LAssign.ChildByField(F_RHS);
-        LSite.Method:= LMethod;
-        if LSite.Rhs.IsNull then Continue;
-        if LLifecycle and LSite.Rhs.NodeType.StartsWith('literal') then Continue;
-        if LLifecycle and ((LSite.Rhs.NodeType = 'kNil') or (LSite.Rhs.NodeType = 'kTrue') or (LSite.Rhs.NodeType = 'kFalse')) then Continue;
-        LNames.Clear;
-        ReadNames(LSite.Rhs, LNames);
-        for var LName: string in LNames do
-          if LLocals.ContainsKey(LName) or (LName = NAME_RESULT) then LBlocked.AddOrSetValue(LField, True);
-        if not LSites.TryGetValue(LField, LList) then
-        begin
-          LList:= TList<TFieldSite>.Create;
-          LSites.Add(LField, LList);
-        end;
-        LList.Add(LSite);
-      end;
-    end;
-    for var LPair: TPair<string, TList<TFieldSite>> in LSites do
-    begin
-      if LBlocked.ContainsKey(LPair.Key) or (LPair.Value.Count < DERIVED_MIN_SITES) then Continue;
-      var LExpr: string:= Low(LPair.Value[0].Rhs);
-      var LSame: Boolean:= True;
-      for var LSite: TFieldSite in LPair.Value do
-        if Low(LSite.Rhs) <> LExpr then LSame:= False;
-      if not LSame then Continue;
+      var LTarget: TTSNode:= LAssign.ChildByField(F_LHS);
+      if (LTarget.NodeType = N_DOT) and (Low(LTarget.ChildByField(F_LHS)) = NAME_SELF) then
+        LTarget:= LTarget.ChildByField(F_RHS);
+      var LField: string:= Low(LTarget);
+      if (LTarget.NodeType <> N_IDENT) or not AFields.ContainsKey(LField) or LLocals.ContainsKey(LField) then Continue;
+      var LSite: TFieldSite;
+      LSite.Rhs:= LAssign.ChildByField(F_RHS);
+      LSite.Method:= AMethod;
+      if LSite.Rhs.IsNull or (LLifecycle and IsLiteral(LSite.Rhs)) then Continue;
       LNames.Clear;
-      ReadNames(LPair.Value[0].Rhs, LNames);
-      var LOthers: Integer:= 0;
+      ReadNames(LSite.Rhs, LNames);
       for var LName: string in LNames do
-        if LName = LPair.Key then LSame:= False
-        else if LFields.ContainsKey(LName) then Inc(LOthers);
-      if (not LSame) or (LOthers = 0) then Continue;
-      var LMethods: TList<string>:= TList<string>.Create;
-      try
-        for var LSite: TFieldSite in LPair.Value do
-          if not LMethods.Contains(LSite.Method) then LMethods.Add(LSite.Method);
-        var LNode: TTSNode:= LFields[LPair.Key];
-        Emit(RULE_DERIVED_VARIABLE, Format('Field "%s" is always recomputed as "%s" from other fields (%d sites: %s): ' +
-          'replace the derived variable with a query -- a function or a read-only property computing it on demand',
-          [Trim(CmpText(FSrc, LNode)), Shown(LPair.Value[0].Rhs), LPair.Value.Count, string.Join(', ', LMethods.ToArray)]),
-          LNode, LNode);
-      finally
-        LMethods.Free;
+        if LLocals.ContainsKey(LName) or (LName = NAME_RESULT) then ABlocked.AddOrSetValue(LField, True);
+      if not ASites.TryGetValue(LField, LList) then
+      begin
+        LList:= TList<TFieldSite>.Create;
+        ASites.Add(LField, LList);
       end;
+      LList.Add(LSite);
     end;
   finally
     LNames.Free;
     LLocals.Free;
     LNodes.Free;
-    LFieldNodes.Free;
+  end;
+end;
+
+{ Reports AField when all its sites assign one expression that reads another field and not AField. }
+procedure TSmellRun.ReportDerived(const AField: string; ASites: TList<TFieldSite>; AFields: TDictionary<string, TTSNode>);
+var
+  LNames, LMethods: TList<string>;
+begin
+  if ASites.Count < DERIVED_MIN_SITES then Exit;
+  var LExpr: string:= Low(ASites[0].Rhs);
+  for var LSite: TFieldSite in ASites do
+    if Low(LSite.Rhs) <> LExpr then Exit;
+  LNames:= TList<string>.Create;
+  LMethods:= TList<string>.Create;
+  try
+    ReadNames(ASites[0].Rhs, LNames);
+    if LNames.Contains(AField) then Exit;
+    var LOthers: Integer:= 0;
+    for var LName: string in LNames do
+      if AFields.ContainsKey(LName) then Inc(LOthers);
+    if LOthers = 0 then Exit;
+    for var LSite: TFieldSite in ASites do
+      if not LMethods.Contains(LSite.Method) then LMethods.Add(LSite.Method);
+    var LNode: TTSNode:= AFields[AField];
+    Emit(RULE_DERIVED_VARIABLE, Format('Field "%s" is always recomputed as "%s" from other fields (%d sites: %s): ' +
+      'replace the derived variable with a query -- a function or a read-only property computing it on demand',
+      [Trim(CmpText(FSrc, LNode)), Shown(ASites[0].Rhs), ASites.Count, string.Join(', ', LMethods.ToArray)]),
+      LNode, LNode);
+  finally
+    LMethods.Free;
+    LNames.Free;
+  end;
+end;
+
+procedure TSmellRun.CheckClass(const AClass: TTSNode; const AName: string; ARoutines: TList<TTSNode>);
+var
+  LFields: TDictionary<string, TTSNode>;
+  LSites: TObjectDictionary<string, TList<TFieldSite>>;
+  LBlocked: TDictionary<string, Boolean>;
+  LMethods: TList<TTSNode>;
+  LMethod: string;
+begin
+  LFields:= TDictionary<string, TTSNode>.Create;
+  LSites:= TObjectDictionary<string, TList<TFieldSite>>.Create([doOwnsValues]);
+  LBlocked:= TDictionary<string, Boolean>.Create;
+  LMethods:= TList<TTSNode>.Create;
+  try
+    ClassFields(AClass, LFields);
+    if LFields.Count < 2 then Exit;
+    for var LRoutine: TTSNode in ARoutines do
+      if MethodClass(LRoutine, LMethod) = AName then
+      begin
+        if Contains(LRoutine.ChildByField(F_BODY), K_WITH) then Exit;
+        LMethods.Add(LRoutine);
+      end;
+    for var LRoutine: TTSNode in LMethods do
+    begin
+      MethodClass(LRoutine, LMethod);
+      CollectSites(LRoutine, LMethod, LFields, LSites, LBlocked);
+    end;
+    for var LPair: TPair<string, TList<TFieldSite>> in LSites do
+      if not LBlocked.ContainsKey(LPair.Key) then ReportDerived(LPair.Key, LPair.Value, LFields);
+  finally
+    LMethods.Free;
     LBlocked.Free;
     LSites.Free;
     LFields.Free;
@@ -628,8 +690,7 @@ begin
       var P: TTSNode:= LClass.Parent;
       while (not P.IsNull) and (P.NodeType <> N_TYPE_DECL) and (P.NodeType <> N_CLASS) do P:= P.Parent;
       if P.IsNull or (P.NodeType <> N_TYPE_DECL) then Continue;
-      var LName: string:= Low(P.ChildByField(F_NAME));
-      if Pos('<', LName) > 0 then LName:= Copy(LName, 1, Pos('<', LName) - 1);
+      var LName: string:= WithoutGenericArgs(Low(P.ChildByField(F_NAME)));
       if LName <> '' then CheckClass(LClass, LName, LRoutines);
     end;
   finally

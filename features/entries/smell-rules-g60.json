@@ -28,7 +28,8 @@
   "audience": "both",
   "verified": {
     "date": "2026-12-01",
-    "by": "alexanderl",
-    "build": "1.62.0-alpha"
+    "by": "ENGINE",
+    "build": "1.62.0-alpha",
+    "surfaceHash": "989ae4fd1b04ebdaf8fc76c3b29a8c41f765e242eb82dc9ea38117319d2295d2"
   }
 }

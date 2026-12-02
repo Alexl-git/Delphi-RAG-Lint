@@ -87,17 +87,17 @@ begin
   Result:= TSmellChecks.Check(ACtx.Path, LParsed.Src, LParsed.Tree.RootNode, LWants);
 end;
 
-class function TV163SmellRules.CheckDfm(const ACtx: TV151FileCtx): TArray<TLintFinding>;  // dl:ok unused-parameter -- REVIEWED 2026-12-01 v163 Q2RULES2: fixed TV151 frame hook signature; the lane has no check here
+class function TV163SmellRules.CheckDfm(const ACtx: TV151FileCtx): TArray<TLintFinding>;  // dl:ok unused-parameter@c79d -- REVIEWED 2026-12-01 v163 Q2RULES2: fixed TV151 frame hook signature; the lane has no check here
 begin
   Result:= nil;
 end;
 
-class function TV163SmellRules.CheckRawBytes(const ACtx: TV151FileCtx; const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>;  // dl:ok unused-parameter -- REVIEWED 2026-12-01 v163 Q2RULES2: fixed TV151 frame hook signature; the lane has no check here
+class function TV163SmellRules.CheckRawBytes(const ACtx: TV151FileCtx; const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>;  // dl:ok unused-parameter@557e -- REVIEWED 2026-12-01 v163 Q2RULES2: fixed TV151 frame hook signature; the lane has no check here
 begin
   Result:= nil;
 end;
 
-class function TV163SmellRules.CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>;  // dl:ok unused-parameter -- REVIEWED 2026-12-01 v163 Q2RULES2: fixed TV151 frame hook signature; the lane has no check here
+class function TV163SmellRules.CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>;  // dl:ok unused-parameter@4c23 -- REVIEWED 2026-12-01 v163 Q2RULES2: fixed TV151 frame hook signature; the lane has no check here
 begin
   Result:= nil;
 end;

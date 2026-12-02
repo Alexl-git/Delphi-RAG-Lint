@@ -56,12 +56,6 @@ type
     Counts: THalsteadCounts;
   end;
 
-/// <summary>Counts the Halstead operators and operands of every token under a node.</summary>
-/// <param name="pSrc">The bytes the tree was parsed from (UTF-8).</param>
-/// <param name="pNode">Usually a routine's body block; a null node gives zero counts.</param>
-/// <returns>The counts (see the unit header for what is an operator and an operand).</returns>
-function CountHalstead(const pSrc: TBytes; const pNode: TTSNode): THalsteadCounts;
-
 /// <summary>One span per routine definition (defProc) in a parse tree, nested routines included.</summary>
 /// <param name="pSrc">The bytes the tree was parsed from (UTF-8).</param>
 /// <param name="pRoot">The root node of the unit.</param>
@@ -85,7 +79,7 @@ function MaintainabilityIndex(pVolume: Double; pCyclomatic, pLoc: Integer): Doub
 implementation
 
 uses
-  System.Math, System.Generics.Collections;
+  System.Math, System.StrUtils, System.Generics.Collections;
 
 const
   NODE_ROUTINE = 'defProc';
@@ -100,6 +94,7 @@ const
   MI_LOC = 16.2;
   MI_SCALE = 100.0;
   HALF = 2.0;
+  OPERAND_KINDS: array[0..6] of string = (NODE_IDENTIFIER, 'literalNumber', 'literalString', 'literalChar', 'kNil', 'kTrue', 'kFalse');
 
 function THalsteadCounts.Volume: Double;
 begin
@@ -127,8 +122,7 @@ end;
 
 function IsOperandKind(const pKind: string): Boolean;
 begin
-  Result:= (pKind = NODE_IDENTIFIER) or (pKind = 'literalNumber') or (pKind = 'literalString') or
-    (pKind = 'literalChar') or (pKind = 'kNil') or (pKind = 'kTrue') or (pKind = 'kFalse');
+  Result:= MatchStr(pKind, OPERAND_KINDS);
 end;
 
 procedure Walk(const pSrc: TBytes; const pNode: TTSNode; pOperators, pOperands: TDictionary<string, Integer>;
@@ -155,6 +149,7 @@ begin
     Walk(pSrc, pNode.Child(I), pOperators, pOperands, pCounts);
 end;
 
+{ The Halstead counts of every token under pNode (a null node gives zero counts). }
 function CountHalstead(const pSrc: TBytes; const pNode: TTSNode): THalsteadCounts;
 begin
   Result:= Default(THalsteadCounts);
@@ -207,7 +202,7 @@ begin
   Result:= False;
   pSpan:= Default(THalsteadSpan);
   for var LSpan: THalsteadSpan in pSpans do
-    if (LSpan.FirstLine <= pLine) and (pLine <= LSpan.LastLine) and
+    if InRange(pLine, LSpan.FirstLine, LSpan.LastLine) and
       ((not Result) or (LSpan.LastLine - LSpan.FirstLine < pSpan.LastLine - pSpan.FirstLine)) then
     begin
       pSpan:= LSpan;
