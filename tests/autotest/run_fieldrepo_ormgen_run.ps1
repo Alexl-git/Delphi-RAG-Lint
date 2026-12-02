@@ -1,4 +1,5 @@
 #Requires -Version 7.3
+# dl:serial: compiles generated units with dcc64 in the temp tree; own build failed under -Jobs 4 (1.62 battery, passed serially) -- one dcc build at a time
 <#
   run_fieldrepo_ormgen_run.ps1 -- lane TT-GENFIX (1.54): COMPILES AND RUNS code the ORM generator
   (DRagLint.FieldRepo.OrmGen) writes, against the stub units of tests\fieldrepo\ormgen.
