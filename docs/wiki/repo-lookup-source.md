@@ -103,6 +103,23 @@ reused per table: a second lookup into the same table in the same form takes the
 ## Lint rule lookup-source-filtered
 
 The rule `lookup-source-filtered` (OFF by default, opt-in via `--enable lookup-source-filtered`) reports a lookup field whose chosen, current or stored dataset holder is also filtered or ranked among the candidates that `repo lookup-source` lists. The warning is anchored at the field declaration (or DFM line 1 when no field is declared). To accept a filtered source on purpose, put the `dl:ok` marker text printed by `drag-lint repo lookup-source` (it carries a hash) on the declaration; a marker on a field that is no longer filtered is reported by `review-marker-unused`. The rule needs the `fieldRepository` setting to open the repo, and it finds nothing when no indexed DFM resolves a DESTTABLE row.
+## Tiers
+
+The project setting `fieldrepo.lookup.tier` in `drag-lint-project.json` picks what DL generates when no usable holder exists:
+
+| Tier | Generated | Where it shows |
+|---|---|---|
+| not set | nothing; the report says `not available: set fieldrepo.lookup.tier` | `tier: not set` |
+| 1 | a `tblLookup<T>: TFDTable` in the form or data module | `fallback: tier 1 (TFDTable)` |
+| 2 | a `qryLookup<T>: TFDQuery` | `fallback: tier 2 (TFDQuery)` |
+| 3 | the interface unit and the generated wiring of the ORM3 lookup layer (implementation: `fieldrepo.lookup.layer.impl`) | `fallback: tier 3` |
+
+In the IDE the field dialogs of the Field Repository menu (Write Field Info into Dataset...) show the tier in the line under the
+hint (`Lookup tier: 2 (a generated TFDQuery)`; `unknown` when the engine has no `repo lookup-source`) and a **Lookup source**
+column: for a lookup field the status and the holder that `repo lookup-source --form <dfm> --json` chose (`PROVED dmMain.qryUnits`),
+else the generated fallback (`BLOCKED qryLookupUNITS`); blank for every other field. The dialog only reports: the tier is changed
+in the project file, and Options > drag-lint > General > Field Repository names the key.
+
 ## See also
 
 [repo-write-dfm](repo-write-dfm.md), [repo-read-dfm](repo-read-dfm.md), the spec

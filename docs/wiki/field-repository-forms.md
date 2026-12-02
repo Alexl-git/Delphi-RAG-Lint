@@ -48,3 +48,15 @@ The calculation code of an added field is not written into the unit: see
 
 `repo read-dfm --dataset <Name> --json` has what the dialog shows: `persistent` (field, component, class, kind, table,
 column) and `tableFields` (field, kind, sourceKey, body).
+
+## Tiers
+
+The field dialog of **Write Field Info into Dataset...** has a tier row and a source column for lookup fields. Under the hint:
+`Lookup tier: 1 (a generated TFDTable)`, `2 (a generated TFDQuery)`, `3 (the ORM3 lookup layer)`, `not set` or `unknown` (the
+engine did not answer). The tier is the project setting `fieldrepo.lookup.tier` of `drag-lint-project.json` (Options > drag-lint >
+General > Field Repository shows the key); see [repo lookup-source](repo-lookup-source.md) for what each tier generates.
+
+The column **Lookup source** is filled for the lookup fields of the dataset: `PROVED` / `ACCEPTED` / `RANKED` and the dataset that
+holds the lookup table unfiltered, or `BLOCKED` and the generated fallback. It is one quiet `repo lookup-source --form --json` run on
+the saved form before the dialog opens; without an index, without the verb or without lookups the column stays blank and nothing else
+changes. Checking a row never writes the source: it is information.

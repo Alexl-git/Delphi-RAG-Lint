@@ -22,7 +22,7 @@
     {
       "type": "ide-menu",
       "path": "drag-lint > Field Repository > Write Field Info into Dataset...",
-      "steps": ["Open the form; select the dataset in the designer, or pick it from the list", "Choose drag-lint > Field Repository > Write Field Info into Dataset...", "Check the fields the dataset should have and press Preview...", "Check the changes you want and press Apply (repo write-dfm --names --select); the open form is changed in the designer (not saved; File > Revert undoes it), or, when it cannot be, the .dfm is written and the form is reloaded"]
+      "steps": ["Open the form; select the dataset in the designer, or pick it from the list", "Choose drag-lint > Field Repository > Write Field Info into Dataset...", "Check the fields the dataset should have and press Preview...", "Check the changes you want and press Apply (repo write-dfm --names --select); the open form is changed in the designer (not saved; File > Revert undoes it), or, when it cannot be, the .dfm is written and the form is reloaded", "The field list shows the lookup tier under the hint (fieldrepo.lookup.tier of drag-lint-project.json) and, for lookup fields, a Lookup source column from repo lookup-source: the status and holder, or the generated fallback; it is information, nothing is written from it"]
     },
     {
       "type": "ide-menu",
