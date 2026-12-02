@@ -585,7 +585,7 @@ end;
 // offset of its last identifier, pLen that identifier's length. pWhy names what stopped it otherwise.
 // v164 CLI-TAILS: a chain may END in ONE subscript on a name that is not a call (`FArr[0]`, `a.B[i]`): pIndexed is then True and
 // pLast / pLen name the indexed identifier -- the row that types the operand is its ref_subscript_types row (the element type).
-function ChainEnd(const pMasked: string; pFrom, pClose: Integer; out pLast, pLen: Integer; out pIndexed: Boolean; out pWhy: string): Boolean;  // dl:ok too-many-exit-points -- REVIEWED 2026-12-02 v164 CLI-TAILS: guard clauses, each declining one operand shape and naming it in pWhy; the subscript arm adds the same kind
+function ChainEnd(const pMasked: string; pFrom, pClose: Integer; out pLast, pLen: Integer; out pIndexed: Boolean; out pWhy: string): Boolean;  // dl:ok too-many-exit-points@a84c -- REVIEWED 2026-12-02 v164 CLI-TAILS: guard clauses, each declining one operand shape and naming it in pWhy; the subscript arm adds the same kind
 var
   I: Integer;
 begin

@@ -80,7 +80,7 @@ begin
     Result.TxOptions.ReadOnly:= True;
     Result.TxOptions.Isolation:= xiSnapshot;
     Result.TxOptions.AutoCommit:= False;
-    Result.Open;
+    Result.Open;  // dl:ok dataset-open-without-close@f8d5 -- REVIEWED 2026-12-02 v164 INT: OpenFb returns the open connection to its caller, which owns and frees it; the except arm frees it on a failed open
   except
     Result.Free;
     raise;

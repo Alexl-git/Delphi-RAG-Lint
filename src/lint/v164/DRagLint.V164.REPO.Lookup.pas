@@ -66,9 +66,7 @@ const
 implementation
 
 uses
-  System.StrUtils
-  , DRagLint.Core.Interfaces
-  , DRagLint.FieldRepo.Exceptions
+  DRagLint.FieldRepo.Exceptions
   , DRagLint.V164.RepoFacts
   ;
 
@@ -115,12 +113,18 @@ end;
 { A key list normalised for comparison: parts split on ';', trimmed, upper case, joined with ';'. }
 function NormList(const pText: string): string;
 var
-  VPart: string;
+  VParts: TArray<string>;
+  I, N: Integer;
 begin
-  Result := '';
-  for VPart in pText.Split([LIST_SEP]) do
-    if Trim(VPart) <> '' then
-      Result := Result + IfThen(Result = '', '', LIST_SEP) + UpperCase(Trim(VPart));
+  VParts := pText.Split([LIST_SEP]);
+  N := 0;
+  for I := 0 to High(VParts) do
+    if Trim(VParts[I]) <> '' then
+    begin
+      VParts[N] := UpperCase(Trim(VParts[I]));
+      Inc(N);
+    end;
+  Result := string.Join(LIST_SEP, VParts, 0, N);
 end;
 
 { The component part of a LOOKUP_DATASET reference: `dm.qryX` -> `qryX`. }
