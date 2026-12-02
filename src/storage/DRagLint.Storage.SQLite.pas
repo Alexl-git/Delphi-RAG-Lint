@@ -249,7 +249,6 @@ type
       FQInsSymbolDoc         : TFDQuery     ; { 1.65 X13: FQUpsertSymbolDoc's INSERT OR IGNORE twin, prepared on first use }
       FPassMemoDepth         : Integer      ; { 1.65 X13: > 0 while ResolveCallTargets runs -- see BeginPassReadMemo }
       FPassSymRows           : TDictionary<Int64, TSymbol>; { 1.65 X13: GetSymbolById rows read a FILE at a time during the pass }
-      FPassSymMissing        : TDictionary<Int64, Boolean>; { 1.65 X13: ids GetSymbolById found no row for during the pass }
       FPassHelpers           : TDictionary<Int64, TArray<THelperEdge>>; { 1.65 X13: FindHelpersOfTypeSymbol answers during the pass }
       FQSymFileBlock         : TFDQuery     ; { 1.65 X13: every symbols row of the file that holds :id, prepared on first use }
       FQFileFacts            : array[0..13] of TFDQuery; { 149 EX2: 3 deletes + 3 inserts (150 PP: + pp_directives delete / insert; 151 ST: + dfm_properties, comment_facts; 1.52 BK-EXTRA: + attributes), prepared on first use (FF_* in PutFileFacts) }  // dl:ok referenced-never-set@592a -- FP: the array ELEMENTS are assigned in PutFileFacts.Prepared (FQFileFacts[AIdx]:= Result)
@@ -8555,7 +8554,6 @@ begin
   FQInsSymbolDoc.Free;
   FQSymFileBlock.Free;
   FPassSymRows.Free;
-  FPassSymMissing.Free;
   FPassHelpers.Free;
   FQGetSymbolFacts.Free;
   FQFindByDocTag.Free;
