@@ -170,6 +170,11 @@ type
     PathPrefix: string;
     /// <summary>G-58: how many differently named routines must share a group.</summary>
     ParamGroupMinRoutines: Integer;
+    /// <summary>G-53: parse the files of the included routines and fill the Halstead / maintainability
+    /// members. False (the default) leaves them unmeasured and costs no parse.</summary>
+    /// <remarks>Opt-in since lane METRICS-PERF: the parse of every file is the cost (`metrics --halstead`
+    /// on 610 files is several times a plain run).</remarks>
+    Halstead: Boolean;
   end;
 
   /// <summary>The answer of LoadMetrics.</summary>
@@ -189,6 +194,9 @@ type
     Total: TMetricRow;
     ParamGroups: TArray<TParamGroup>;
     SingleHeirs: TArray<TSingleHeir>;
+    /// <summary>The options asked for Halstead (TMetricsOptions.Halstead): the rows carry measured
+    /// Halstead members and the JSON / text writers show them.</summary>
+    HalsteadMeasured: Boolean;
   end;
 
 /// <summary>The options of a plain run: every file, PARAM_GROUP_MIN_ROUTINES.</summary>
@@ -217,16 +225,21 @@ function TryParseMetricLevel(const pText: string; out pLevel: TMetricLevel): Boo
 
 /// <summary>One row as a JSON object.</summary>
 /// <param name="pRow">The row.</param>
+/// <param name="pHalstead">True: also write halstead_routines, halstead_volume, halstead_difficulty,
+/// halstead_effort, maintainability, maintainability_min (null when the row has no measured routine).
+/// False: none of them (the 1.62 shape).</param>
 /// <returns>A new object the caller owns. Members: level, name, parent, kind, file, line,
 /// symbol_id, nested, units, classes, interfaces, routines, cyclomatic, cyclomatic_max, body_loc,
-/// body_loc_max, lines, comment_lines, params, fan_in, fan_out (null = not measured).</returns>
-function MetricRowToJson(const pRow: TMetricRow): TJSONObject;
+/// body_loc_max, lines, comment_lines, params, fan_in, fan_out (null = not measured), then the
+/// Halstead members when pHalstead.</returns>
+function MetricRowToJson(const pRow: TMetricRow; pHalstead: Boolean = False): TJSONObject;
 
 /// <summary>The report as the `metrics --json` document.</summary>
 /// <param name="pReport">The report.</param>
 /// <param name="pLevels">Which row arrays to write; mlTotal is always written.</param>
 /// <returns>A new object the caller owns: schema (METRICS_JSON_SCHEMA), db, indexed_at_unix,
-/// total (a row), then the arrays folders / units / classes / routines for the levels asked,
+/// total (a row), then the arrays folders / units / classes / routines for the levels asked
+/// (rows carry the Halstead members only when pReport.HalsteadMeasured),
 /// then param_groups ([{params: [..], routines: [{name, file, line}]}]) and single_heirs
 /// ([{kind, name, file, line, heir, heir_file, heir_line}]).</returns>
 function MetricsToJson(const pReport: TMetricsReport; pLevels: TMetricLevels): TJSONObject;
@@ -342,6 +355,7 @@ function DefaultMetricsOptions: TMetricsOptions;
 begin
   Result.PathPrefix:= '';
   Result.ParamGroupMinRoutines:= PARAM_GROUP_MIN_ROUTINES;
+  Result.Halstead:= False;
 end;
 
 function MetricLevelName(pLevel: TMetricLevel): string;
@@ -373,7 +387,7 @@ begin
     else TJSONValue(TJSONNumber.Create(RoundTo(pValue, MEASURE_DIGITS)));
 end;
 
-function MetricRowToJson(const pRow: TMetricRow): TJSONObject;
+function MetricRowToJson(const pRow: TMetricRow; pHalstead: Boolean): TJSONObject;
 begin
   Result:= TJSONObject.Create;
   Result.AddPair('level', MetricLevelName(pRow.Level));
@@ -397,6 +411,7 @@ begin
   Result.AddPair('params', TJSONNumber.Create(pRow.Params));
   Result.AddPair('fan_in', FanJson(pRow.FanIn));
   Result.AddPair('fan_out', FanJson(pRow.FanOut));
+  if not pHalstead then Exit;
   Result.AddPair('halstead_routines', TJSONNumber.Create(pRow.HalsteadRoutines));
   Result.AddPair('halstead_volume', MeasureJson(pRow, pRow.HalsteadVolume));
   Result.AddPair('halstead_difficulty', MeasureJson(pRow, pRow.HalsteadDifficulty));
@@ -405,11 +420,11 @@ begin
   Result.AddPair('maintainability_min', MeasureJson(pRow, pRow.MaintainabilityMin));
 end;
 
-function RowsJson(const pRows: TArray<TMetricRow>): TJSONArray;
+function RowsJson(const pRows: TArray<TMetricRow>; pHalstead: Boolean): TJSONArray;
 begin
   Result:= TJSONArray.Create;
   for var LRow in pRows do
-    Result.AddElement(MetricRowToJson(LRow));
+    Result.AddElement(MetricRowToJson(LRow, pHalstead));
 end;
 
 function SiteJson(const pSite: TMetricSite): TJSONObject;
@@ -461,15 +476,15 @@ begin
   Result.AddPair('schema', METRICS_JSON_SCHEMA);
   Result.AddPair('db', pReport.DbPath);
   Result.AddPair('indexed_at_unix', TJSONNumber.Create(pReport.IndexedAtUnix));
-  Result.AddPair('total', MetricRowToJson(pReport.Total));
+  Result.AddPair('total', MetricRowToJson(pReport.Total, pReport.HalsteadMeasured));
   if mlFolder in pLevels then
-    Result.AddPair('folders', RowsJson(pReport.Folders));
+    Result.AddPair('folders', RowsJson(pReport.Folders, pReport.HalsteadMeasured));
   if mlUnit in pLevels then
-    Result.AddPair('units', RowsJson(pReport.Units));
+    Result.AddPair('units', RowsJson(pReport.Units, pReport.HalsteadMeasured));
   if mlClass in pLevels then
-    Result.AddPair('classes', RowsJson(pReport.Classes));
+    Result.AddPair('classes', RowsJson(pReport.Classes, pReport.HalsteadMeasured));
   if mlRoutine in pLevels then
-    Result.AddPair('routines', RowsJson(pReport.Routines));
+    Result.AddPair('routines', RowsJson(pReport.Routines, pReport.HalsteadMeasured));
   Result.AddPair('param_groups', ParamGroupsJson(pReport.ParamGroups));
   Result.AddPair('single_heirs', SingleHeirsJson(pReport.SingleHeirs));
 end;
@@ -1304,6 +1319,7 @@ var
 begin
   Result:= Default(TMetricsReport);
   Result.DbPath:= pDbPath;
+  Result.HalsteadMeasured:= FOptions.Halstead;
   Q:= Open(SQL_INDEXED_AT);
   try
     if not Q.Eof then
@@ -1314,7 +1330,8 @@ begin
   LoadFiles;
   LoadComments;
   LoadRoutines;
-  LoadHalstead;
+  if FOptions.Halstead then
+    LoadHalstead;
   LoadParams;
   LoadCallFans;
   LoadTypes;

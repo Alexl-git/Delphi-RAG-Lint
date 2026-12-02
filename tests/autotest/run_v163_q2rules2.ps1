@@ -11,9 +11,10 @@
     SmellPos.pas holds the positive controls, SmellNeg.pas the near misses (negative fixture). Each rule
     must fire on every FIRE line (an engine without the rule fails here), be silent elsewhere, stay
     silent in a plain lint-all (OFF by default) and be listed by `rules --json`.
-  METRICS: HalUnit.pas has two routines counted by hand (see the comments at M1 / M2); the run checks
+  METRICS (opt-in --halstead): HalUnit.pas has two routines counted by hand (see the comments at M1 / M2); the run checks
     the routine rows, the unit roll-up (sum / mean / min), the text output and that a file gone from
-    disk leaves its routines unmeasured (null, halstead_routines 0).
+    disk leaves its routines unmeasured (null, halstead_routines 0). M8-M10: without --halstead no row carries a
+    Halstead member and the text keeps the 1.62 columns; with it every member is there.
   Parameters: -Exe <engine> (default src\cli\Win64\Debug\drag-lint.exe), -WorkDir.
   Exit 0 only when every check passed.
 #>
@@ -90,8 +91,8 @@ foreach ($r in $Rules) {
   Check "rules lists $r as a refactoring hint, OFF by default" (($row.Count -eq 1) -and ($row[0].category -eq 'refactoring') -and ($row[0].default_severity -eq 'hint') -and (-not $row[0].default_enabled)) "($($row | ConvertTo-Json -Compress))"
 }
 
-Write-Host 'METRICS (G-53)' -ForegroundColor Cyan
-$raw = & { $ErrorActionPreference = 'Continue'; & $Exe metrics --db $Db --json 2>$null }
+Write-Host 'METRICS (G-53, opt-in --halstead since lane METRICS-PERF)' -ForegroundColor Cyan
+$raw = & { $ErrorActionPreference = 'Continue'; & $Exe metrics --db $Db --json --halstead 2>$null }
 $m = $null; try { $m = (($raw | Where-Object { $_ -is [string] }) -join "`n") | ConvertFrom-Json } catch { $m = $null }
 Check 'metrics --json answers' ($null -ne $m)
 function Near($a, $b, $tol = 0.011) { return ($null -ne $a) -and ([math]::Abs([double]$a - [double]$b) -le $tol) }
@@ -118,10 +119,27 @@ if ($null -ne $m) {
   $measured = @($m.routines | Where-Object { $_.halstead_routines -eq 1 }).Count
   Check 'M5 total row counts every measured routine' (($m.total.halstead_routines -eq $measured) -and ($measured -ge 2)) "(total $($m.total.halstead_routines), routines measured $measured)"
 }
-$txt = (& { $ErrorActionPreference = 'Continue'; & $Exe metrics --db $Db --top 0 2>$null } | Out-String)
+$txt = (& { $ErrorActionPreference = 'Continue'; & $Exe metrics --db $Db --top 0 --halstead 2>$null } | Out-String)
 Check 'M6 text: the maintainability line and the mi column' (($txt -match 'maintainability index \(0\.\.100\): mean \d+\.\d, lowest \d+\.\d over \d+ measured routine') -and ($txt -match 'fan_out\s+mi\s+name')) ''
-[IO.File]::Delete((Join-Path $Src 'HalUnit.pas'))
+# M8 / M9 (lane METRICS-PERF): Halstead is OPT-IN. Without --halstead the JSON rows carry no halstead_* /
+# maintainability member at all and the text has neither the mi column nor the maintainability line (the 1.62
+# shape); the --halstead run above (M1-M6) is the positive control that the same build does measure.
+$HalKeys = @('halstead_routines', 'halstead_volume', 'halstead_difficulty', 'halstead_effort', 'maintainability', 'maintainability_min')
 $raw = & { $ErrorActionPreference = 'Continue'; & $Exe metrics --db $Db --json 2>$null }
+$m0 = $null; try { $m0 = (($raw | Where-Object { $_ -is [string] }) -join "`n") | ConvertFrom-Json } catch { $m0 = $null }
+$rows0 = if ($null -ne $m0) { @($m0.total) + @($m0.units) + @($m0.routines) + @($m0.folders) + @($m0.classes) | Where-Object { $null -ne $_ } } else { @() }
+$leak = @($rows0 | Where-Object { $r = $_; @($HalKeys | Where-Object { $r.PSObject.Properties.Name -contains $_ }).Count -gt 0 }).Count
+$addPlain = @($rows0 | Where-Object { $_.name -eq 'HalUnit.Add' }) | Select-Object -First 1
+Check 'M8 default --json: no halstead_* / maintainability member on any row (rows present, Add row present)' (($rows0.Count -ge 3) -and ($null -ne $addPlain) -and ($leak -eq 0)) "(rows $($rows0.Count), rows with a Halstead member $leak)"
+$txt0 = (& { $ErrorActionPreference = 'Continue'; & $Exe metrics --db $Db --top 0 2>$null } | Out-String)
+Check 'M9 default text: fan_out is the last number column, no maintainability line' (($txt0 -match 'fan_out\s+name') -and ($txt0 -notmatch 'maintainability index') -and ($txt0 -notmatch 'fan_out\s+mi\s')) ''
+$rawH = & { $ErrorActionPreference = 'Continue'; & $Exe metrics --db $Db --json --halstead --level unit 2>$null }
+$mH = $null; try { $mH = (($rawH | Where-Object { $_ -is [string] }) -join "`n") | ConvertFrom-Json } catch { $mH = $null }
+$unitH = if ($null -ne $mH) { @($mH.units | Where-Object { $_.name -eq 'HalUnit' }) | Select-Object -First 1 } else { $null }
+$allKeys = ($null -ne $unitH) -and (@($HalKeys | Where-Object { $unitH.PSObject.Properties.Name -contains $_ }).Count -eq $HalKeys.Count) -and (@($HalKeys | Where-Object { $mH.total.PSObject.Properties.Name -contains $_ }).Count -eq $HalKeys.Count)
+Check 'M10 --halstead --level unit: every Halstead member on the unit and total rows, unit measured' ($allKeys -and ($unitH.halstead_routines -eq 2)) "($($unitH | ConvertTo-Json -Compress))"
+[IO.File]::Delete((Join-Path $Src 'HalUnit.pas'))
+$raw = & { $ErrorActionPreference = 'Continue'; & $Exe metrics --db $Db --json --halstead 2>$null }
 $m2 = $null; try { $m2 = (($raw | Where-Object { $_ -is [string] }) -join "`n") | ConvertFrom-Json } catch { $m2 = $null }
 $gone = if ($null -ne $m2) { @($m2.routines | Where-Object { $_.name -eq 'HalUnit.Add' }) | Select-Object -First 1 } else { $null }
 Check 'M7 a file gone from disk leaves its routines unmeasured (null, halstead_routines 0)' (($null -ne $gone) -and ($gone.halstead_routines -eq 0) -and ($null -eq $gone.halstead_volume) -and ($null -eq $gone.maintainability)) "($($gone | ConvertTo-Json -Compress))"

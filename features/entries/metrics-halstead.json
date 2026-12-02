@@ -5,14 +5,19 @@
   "owner": "ENGINE",
   "status": "shipped",
   "since": "1.62.0-alpha",
-  "summary": "metrics rows carry Halstead volume, difficulty, effort and the 0..100 maintainability index of each routine body (G-53)",
-  "intro": "Read this to see how the Halstead numbers and the maintainability index in metrics are counted, how they roll up from routine to unit, folder and total, and when a routine stays unmeasured.",
+  "summary": "metrics --halstead (opt-in) adds Halstead volume, difficulty, effort and the 0..100 maintainability index of each routine body to the rows (G-53); without the flag metrics parses nothing and keeps the 1.62 output",
+  "intro": "Read this to see when to pass --halstead, what it costs, how the Halstead numbers and the maintainability index in metrics are counted, how they roll up from routine to unit, folder and total, and when a routine stays unmeasured.",
   "wikiPage": "smell-rules-g60-and-halstead",
   "surfaces": [
     {
       "type": "cli",
       "verb": "metrics",
-      "example": "drag-lint metrics --db <db> --level routine --json"
+      "example": "drag-lint metrics --db <db> --level routine --halstead --json",
+      "flags": [
+        {
+          "name": "--halstead"
+        }
+      ]
     }
   ],
   "audience": "both",

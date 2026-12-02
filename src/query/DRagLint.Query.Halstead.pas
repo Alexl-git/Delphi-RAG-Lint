@@ -125,63 +125,148 @@ begin
   Result:= MatchStr(pKind, OPERAND_KINDS);
 end;
 
-procedure Walk(const pSrc: TBytes; const pNode: TTSNode; pOperators, pOperands: TDictionary<string, Integer>;
-  var pCounts: THalsteadCounts);
+type
+  { What a node kind is to the count. Decided ONCE per grammar symbol from its kind name (the text
+    rules of the unit header), so the walk compares a small integer per node instead of building
+    and matching a kind string for every node. }
+  TKindClass = (kcUnknown, kcSkip, kcIdentifier, kcOperand, kcRoutine, kcOther);
+
+  { Lane METRICS-PERF: one walker per parse tree. Iterates with a tree cursor (ts_node_child(i) is
+    linear in i, which made the old child-index walk quadratic in a node's child count), caches the
+    kind class and kind name per symbol, and reuses the two distinct-token sets across routines. }
+  THalsteadWalker = class
+  strict private
+    FSrc: TBytes;
+    FClass: TArray<TKindClass>;
+    FName: TArray<string>;
+    FOperators: TDictionary<string, Integer>;
+    FOperands: TDictionary<string, Integer>;
+    function ClassOf(const pNode: TTSNode): TKindClass;
+    function Count(const pBody: TTSNode): THalsteadCounts;
+    procedure CountNode(const pCursor: TTSTreeCursor; pClass: TKindClass; var pCounts: THalsteadCounts);
+  public
+    constructor Create(const pSrc: TBytes);
+    destructor Destroy; override;
+    procedure Collect(const pRoot: TTSNode; pOut: TList<THalsteadSpan>);
+  end;
+
+constructor THalsteadWalker.Create(const pSrc: TBytes);
 begin
-  var LKind: string:= pNode.NodeType;
-  if (LKind = NODE_COMMENT) or LKind.StartsWith(PP_PREFIX) then Exit;
-  if IsOperandKind(LKind) then
-  begin
-    var LKey: string:= NodeText(pSrc, pNode);
-    if LKind = NODE_IDENTIFIER then LKey:= LowerCase(LKey);
-    Inc(pCounts.TotalOperands);
-    if not pOperands.ContainsKey(LKey) then pOperands.Add(LKey, 0);
-    Exit;
-  end;
-  if pNode.ChildCount = 0 then
-  begin
-    if pNode.EndByte <= pNode.StartByte then Exit;  // a MISSING token the parser invented
-    Inc(pCounts.TotalOperators);
-    if not pOperators.ContainsKey(LKind) then pOperators.Add(LKind, 0);
-    Exit;
-  end;
-  for var I: Integer:= 0 to pNode.ChildCount - 1 do
-    Walk(pSrc, pNode.Child(I), pOperators, pOperands, pCounts);
+  inherited Create;
+  FSrc:= pSrc;
+  FOperators:= TDictionary<string, Integer>.Create;
+  FOperands:= TDictionary<string, Integer>.Create;
 end;
 
-{ The Halstead counts of every token under pNode (a null node gives zero counts). }
-function CountHalstead(const pSrc: TBytes; const pNode: TTSNode): THalsteadCounts;
+destructor THalsteadWalker.Destroy;
+begin
+  FOperands.Free;
+  FOperators.Free;
+  inherited;
+end;
+
+function THalsteadWalker.ClassOf(const pNode: TTSNode): TKindClass;
+begin
+  var LSymbol: TSSymbol:= pNode.Symbol;  // dl:ok index-possibly-out-of-range@f7de -- REVIEWED 2026-12-01 METRICS-PERF: LSymbol is a TSSymbol (UInt16, never below 0) and the SetLength right below grows FClass / FName to LSymbol + 1 before the access
+  if LSymbol >= Length(FClass) then
+  begin
+    SetLength(FClass, LSymbol + 1);
+    SetLength(FName, LSymbol + 1);
+  end;
+  Result:= FClass[LSymbol];
+  if Result <> kcUnknown then Exit;
+  var LKind: string:= pNode.NodeType;
+  if (LKind = NODE_COMMENT) or LKind.StartsWith(PP_PREFIX) then Result:= kcSkip
+  else if LKind = NODE_IDENTIFIER then Result:= kcIdentifier
+  else if IsOperandKind(LKind) then Result:= kcOperand
+  else if LKind = NODE_ROUTINE then Result:= kcRoutine
+  else Result:= kcOther;
+  FClass[LSymbol]:= Result;
+  FName[LSymbol]:= LKind;
+end;
+
+{ One node under the cursor: an operand, a leaf operator, or (kcSkip) nothing. Inner nodes are
+  not counted themselves; the caller descends into them. }
+procedure THalsteadWalker.CountNode(const pCursor: TTSTreeCursor; pClass: TKindClass; var pCounts: THalsteadCounts);
+begin
+  var LNode: TTSNode:= pCursor.CurrentNode;
+  if pClass in [kcIdentifier, kcOperand] then
+  begin
+    var LKey: string:= NodeText(FSrc, LNode);
+    if pClass = kcIdentifier then LKey:= LowerCase(LKey);
+    Inc(pCounts.TotalOperands);
+    FOperands.TryAdd(LKey, 0);
+  end
+  else if (pClass <> kcSkip) and (LNode.EndByte > LNode.StartByte) then  // zero width = a MISSING token
+  begin
+    Inc(pCounts.TotalOperators);
+    FOperators.TryAdd(FName[LNode.Symbol], 0);
+  end;
+end;
+
+{ The Halstead counts of every token under pBody: comments and preprocessor nodes are skipped with
+  their subtree, an operand is not descended into, every other leaf is an operator. }
+function THalsteadWalker.Count(const pBody: TTSNode): THalsteadCounts;
 begin
   Result:= Default(THalsteadCounts);
-  if pNode.IsNull then Exit;
-  var LOperators: TDictionary<string, Integer>:= TDictionary<string, Integer>.Create;
-  var LOperands: TDictionary<string, Integer>:= TDictionary<string, Integer>.Create;
+  FOperators.Clear;
+  FOperands.Clear;
+  var LCursor: TTSTreeCursor:= TTSTreeCursor.Create(pBody);
   try
-    Walk(pSrc, pNode, LOperators, LOperands, Result);
-    Result.DistinctOperators:= LOperators.Count;
-    Result.DistinctOperands:= LOperands.Count;
+    var LDepth: Integer:= 0;
+    repeat
+      var LClass: TKindClass:= ClassOf(LCursor.CurrentNode);
+      if (LClass in [kcRoutine, kcOther]) and LCursor.GotoFirstChild then
+      begin
+        Inc(LDepth);
+        Continue;
+      end;
+      CountNode(LCursor, LClass, Result);
+      while (LDepth > 0) and not LCursor.GotoNextSibling do
+      begin
+        LCursor.GotoParent;
+        Dec(LDepth);
+      end;
+    until LDepth = 0;
   finally
-    LOperands.Free;
-    LOperators.Free;
+    LCursor.Free;
   end;
+  Result.DistinctOperators:= FOperators.Count;
+  Result.DistinctOperands:= FOperands.Count;
 end;
 
-procedure CollectRoutines(const pSrc: TBytes; const pNode: TTSNode; pOut: TList<THalsteadSpan>);
+{ Every routine definition (defProc) with a begin..end body, nested ones included, in source order. }
+procedure THalsteadWalker.Collect(const pRoot: TTSNode; pOut: TList<THalsteadSpan>);
 begin
-  if pNode.NodeType = NODE_ROUTINE then
-  begin
-    var LBody: TTSNode:= pNode.ChildByField('body');
-    if (not LBody.IsNull) and (LBody.NodeType = NODE_BLOCK) then
-    begin
-      var LSpan: THalsteadSpan;
-      LSpan.FirstLine:= Integer(pNode.StartPoint.Row) + 1;
-      LSpan.LastLine:= Integer(pNode.EndPoint.Row) + 1;
-      LSpan.Counts:= CountHalstead(pSrc, LBody);
-      pOut.Add(LSpan);
-    end;
+  var LCursor: TTSTreeCursor:= TTSTreeCursor.Create(pRoot);
+  try
+    var LDepth: Integer:= 0;
+    repeat
+      var LNode: TTSNode:= LCursor.CurrentNode;
+      if ClassOf(LNode) = kcRoutine then
+      begin
+        var LBody: TTSNode:= LNode.ChildByField('body');
+        if (not LBody.IsNull) and (LBody.NodeType = NODE_BLOCK) then
+        begin
+          var LSpan: THalsteadSpan;
+          LSpan.FirstLine:= Integer(LNode.StartPoint.Row) + 1;
+          LSpan.LastLine:= Integer(LNode.EndPoint.Row) + 1;
+          LSpan.Counts:= Count(LBody);
+          pOut.Add(LSpan);
+        end;
+      end;
+      if LCursor.GotoFirstChild then
+        Inc(LDepth)
+      else
+        while (LDepth > 0) and not LCursor.GotoNextSibling do
+        begin
+          LCursor.GotoParent;
+          Dec(LDepth);
+        end;
+    until LDepth = 0;
+  finally
+    LCursor.Free;
   end;
-  for var I: Integer:= 0 to pNode.NamedChildCount - 1 do
-    CollectRoutines(pSrc, pNode.NamedChild(I), pOut);
 end;
 
 function HalsteadOfRoutines(const pSrc: TBytes; const pRoot: TTSNode): TArray<THalsteadSpan>;
@@ -189,10 +274,12 @@ begin
   Result:= nil;
   if pRoot.IsNull then Exit;
   var LList: TList<THalsteadSpan>:= TList<THalsteadSpan>.Create;
+  var LWalker: THalsteadWalker:= THalsteadWalker.Create(pSrc);
   try
-    CollectRoutines(pSrc, pRoot, LList);
+    LWalker.Collect(pRoot, LList);
     Result:= LList.ToArray;
   finally
+    LWalker.Free;
     LList.Free;
   end;
 end;
