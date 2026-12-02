@@ -5899,7 +5899,8 @@ begin
 end;
 
 { REVFIX B2: a unit-level name seen twice (two class-scoped constants, an $IFDEF pair) folds only while
-  every declaration folds to the same value; otherwise it is never folded. }
+  every declaration folds to the same value; otherwise it is never folded -- whichever declaration
+  comes first (REV-163c: a non-foldable first one marks the name bad as well). }
 procedure TV163Collector.AddUnitConst(const AName: string; AFoldable: Boolean; const AValue: string);
 var
   Old: string;
@@ -5913,7 +5914,8 @@ begin
       FConstBad.AddOrSetValue(AName, True);
     end;
   end
-  else if AFoldable then FConsts.AddOrSetValue(AName, AValue);
+  else if AFoldable then FConsts.AddOrSetValue(AName, AValue)
+  else FConstBad.AddOrSetValue(AName, True); { REV-163c: a non-foldable FIRST declaration blocks a later fold too }
 end;
 
 { REVFIX B2: the names one routine declares, in source order -- `var` / inline `var` names (never

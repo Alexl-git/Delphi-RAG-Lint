@@ -42,6 +42,16 @@ try {
     46 = 'Q.SQL.Text|Text|1|SELECT * FROM UNITLEVEL'
   }
   foreach ($ln in ($want.Keys | Sort-Object)) { V163-Check "B2 scoped const line $ln" ((At $ln) -eq $want[$ln]) "got=$(At $ln)" }
+  # REV-163c item 10 (B2 order hole): TA's Sql (first, does not fold) then TB's Sql = '...' (folds).
+  # The name must never fold: TA.Go's write stays incomplete (was: B's text, complete = 1).
+  V163-Check 'B2 order: a non-foldable FIRST declaration still blocks a later fold (line 74)' ((At 74) -eq 'Q.SQL.Text|Text|0|') "got=$(At 74)"
+  # REV-163c item 9 (B2 regression): Format(<routine-local const>, ...) still emits its string_exprs
+  # rows, the same shape and part kinds as Format(<unit const>, ...) (line 88, positive control).
+  $se = @(V163-Sql $Exe $j.Db "SELECT line AS ln, part_index AS pi, part_kind AS pk FROM string_exprs WHERE line IN (83, 88) ORDER BY line, part_index")
+  $loc = (@($se | Where-Object { [int]$_.ln -eq 83 }) | ForEach-Object { "$($_.pi):$($_.pk)" }) -join ','
+  $uni = (@($se | Where-Object { [int]$_.ln -eq 88 }) | ForEach-Object { "$($_.pi):$($_.pk)" }) -join ','
+  V163-Check 'B2 fmt: the unit-level Format constant emits string_exprs (positive control, line 88)' ($uni -ne '') "unit=[$uni]"
+  V163-Check 'B2 fmt: a routine-local Format constant emits the same string_exprs parts (line 83)' (($loc -ne '') -and ($loc -eq $uni)) "local=[$loc] unit=[$uni]"
 }
 finally { }
 V163-Finish 'run_v163_X63_sql_text' $work -Keep:$KeepScratch
