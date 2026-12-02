@@ -398,6 +398,8 @@
         <DCCReference Include="..\lint\v156\DRagLint.V156.FACTA.pas"/>
         <DCCReference Include="..\lint\v156\DRagLint.V156.G32.Support.pas"/>
         <DCCReference Include="..\lint\v156\DRagLint.V156.G32.pas"/>
+        <DCCReference Include="..\lint\v163\DRagLint.V163.SMELL.Support.pas"/>
+        <DCCReference Include="..\lint\v163\DRagLint.V163.SMELL.pas"/>
         <DCCReference Include="..\lint\v156\DRagLint.V156.MEMA.Support.pas"/>
         <DCCReference Include="..\lint\v156\DRagLint.V156.MEMA.pas"/>
         <DCCReference Include="..\lint\v156\DRagLint.V156.MEMB.Support.pas"/>
@@ -465,6 +467,7 @@
         <DCCReference Include="..\query\DRagLint.Query.PlaceRows.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.Regions.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.Metrics.pas"/>
+        <DCCReference Include="..\query\DRagLint.Query.Halstead.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.Vcs.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.HappensBefore.Verb.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.HappensBefore.Judge.pas"/>

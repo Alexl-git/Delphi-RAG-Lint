@@ -187,6 +187,12 @@ begin
   Result:= if pValue = METRIC_NOT_MEASURED then '-' else IntToStr(pValue);
 end;
 
+{ G-53: the maintainability index (mean above routine level) with one decimal, '-' when not measured. }
+function MaintainabilityText(const pRow: TMetricRow): string;
+begin
+  Result:= if pRow.HalsteadRoutines = 0 then '-' else FormatFloat('0.0', pRow.Maintainability, TFormatSettings.Invariant);
+end;
+
 function CompareByCyclomatic(const pLeft, pRight: TMetricRow): Integer;
 begin
   Result:= pRight.Cyclomatic - pLeft.Cyclomatic;
@@ -205,15 +211,15 @@ begin
   LPlace:= '';
   if pRow.Level in [mlRoutine, mlClass] then
     LPlace:= Format('  %s:%d', [pRow.FilePath, pRow.Line]);
-  Writeln(Format('  %8d %6d %6d %8d %7d %8d %6d %6s %7s  %s%s', [pRow.Cyclomatic, pRow.CyclomaticMax,
+  Writeln(Format('  %8d %6d %6d %8d %7d %8d %6d %6s %7s %5s  %s%s', [pRow.Cyclomatic, pRow.CyclomaticMax,
     pRow.Routines, pRow.BodyLoc, pRow.Lines, pRow.CommentLines, pRow.Params, FanText(pRow.FanIn),
-    FanText(pRow.FanOut), pRow.Name, LPlace]));
+    FanText(pRow.FanOut), MaintainabilityText(pRow), pRow.Name, LPlace]));
 end;
 
 procedure WriteHeaderLine;
 begin
-  Writeln(Format('  %8s %6s %6s %8s %7s %8s %6s %6s %7s  %s', ['cyclo', 'max', 'rtns', 'body_loc',
-    'lines', 'comments', 'params', 'fan_in', 'fan_out', 'name']));
+  Writeln(Format('  %8s %6s %6s %8s %7s %8s %6s %6s %7s %5s  %s', ['cyclo', 'max', 'rtns', 'body_loc',
+    'lines', 'comments', 'params', 'fan_in', 'fan_out', 'mi', 'name']));
 end;
 
 { One table: the rows with the highest cyclomatic value first, cut at pTop (0 = all). }
@@ -272,6 +278,10 @@ begin
     'body_loc %d (max %d), lines %d, comment lines %d', [pReport.Total.Units, pReport.Total.Classes,
     pReport.Total.Interfaces, pReport.Total.Routines, pReport.Total.Cyclomatic, pReport.Total.CyclomaticMax,
     pReport.Total.BodyLoc, pReport.Total.BodyLocMax, pReport.Total.Lines, pReport.Total.CommentLines]));
+  if pReport.Total.HalsteadRoutines > 0 then
+    Writeln(Format('maintainability index (0..100): mean %s, lowest %s over %d measured routine(s); Halstead volume %s',
+      [MaintainabilityText(pReport.Total), FormatFloat('0.0', pReport.Total.MaintainabilityMin, TFormatSettings.Invariant),
+      pReport.Total.HalsteadRoutines, FormatFloat('0', pReport.Total.HalsteadVolume, TFormatSettings.Invariant)]));
   if mlFolder in pOpts.Levels then
     WriteTable('folders', pReport.Folders, pOpts.Top);
   if mlUnit in pOpts.Levels then

@@ -1,0 +1,24 @@
+{
+  "id": "metrics-halstead",
+  "title": "Halstead counts and maintainability index (metrics)",
+  "group": "graphs-reports",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "1.62.0-alpha",
+  "summary": "metrics rows carry Halstead volume, difficulty, effort and the 0..100 maintainability index of each routine body (G-53)",
+  "intro": "Read this to see how the Halstead numbers and the maintainability index in metrics are counted, how they roll up from routine to unit, folder and total, and when a routine stays unmeasured.",
+  "wikiPage": "smell-rules-g60-and-halstead",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "metrics",
+      "example": "drag-lint metrics --db <db> --level routine --json"
+    }
+  ],
+  "audience": "both",
+  "verified": {
+    "date": "2026-12-01",
+    "by": "alexanderl",
+    "build": "1.62.0-alpha"
+  }
+}
