@@ -358,7 +358,7 @@ function RenderGridWriteJson(const pPlan: TGridWritePlan): string;
 /// row), any other member (`.Clear`, `.FieldName`, ...), a field pFields lacks, `{{ALIAS.F}}` (as the TField dialect:
 /// not before repo compose-sql) and a malformed macro. A macro in a string or a comment is text. Pure; the caller
 /// checks that the unit uses `System.Variants` when the code calls VarIsNull / VarToStr.</remarks>
-function ProviderMacroBody(const pBody, pView, pRecord: string; const pFields: TArray<string>;  // dl:ok unused-public-symbol@5121 -- REVIEWED 2026-12-01 FR3-WRITE: public contract of the provider dialect, called by tests\fieldrepo\GridWriteTests.dpr PM1-PM14 (outside this index)
+function ProviderMacroBody(const pBody, pView, pRecord: string; const pFields: TArray<string>;
   out pCode, pReason: string): Boolean;
 
 implementation
