@@ -9279,6 +9279,13 @@ begin
           '  type_symbol_id INTEGER REFERENCES symbols(id) ON DELETE SET NULL,' +
           '  type_qname     TEXT NOT NULL)');
   TryExec('CREATE INDEX IF NOT EXISTS idx_ref_element_types_type ON ref_element_types(type_symbol_id)');
+  { 1.63 FOLD-RES F6: the static type of the subscripted designator a ref HEADS, `A[i]` on the ref `A`, written by
+    ResolveRefTypes from TCallResolver.RefSubscriptType. ADDITIVE and probed for by its readers, as ref_element_types. }
+  TryExec('CREATE TABLE IF NOT EXISTS ref_subscript_types (' +
+          '  ref_id         INTEGER PRIMARY KEY REFERENCES refs(id) ON DELETE CASCADE,' +
+          '  type_symbol_id INTEGER REFERENCES symbols(id) ON DELETE SET NULL,' +
+          '  type_qname     TEXT NOT NULL)');
+  TryExec('CREATE INDEX IF NOT EXISTS idx_ref_subscript_types_type ON ref_subscript_types(type_symbol_id)');
   { 2026-10-27 (taint wave T0, plan 2026-10-27-taint-interprocedural-plan.md section 2):
     per-routine data-flow facts, written by the indexer (PutDataFlows) inside the file tx.
     ADDITIVE and probed for (HasDataFlows), so NO SCHEMA_VERSION bump -- the member_accesses /
@@ -11239,7 +11246,7 @@ end;
   tests\autotest\run_v153_symid_fk_classes.ps1 parses this list and FAILS on a
   column that holds a symbol id and is not in it (spec A10). }
 const
-  SYMBOL_ID_COLUMN_CLASSES: array [0..42] of string = (
+  SYMBOL_ID_COLUMN_CLASSES: array [0..43] of string = (
     'attributes.symbol_id=E',                  { PutFileFacts, per file }
     'comment_facts.anchor_symbol_id=E',        { PutFileFacts, per file }
     'data_flows.symbol_id=E',                  { PutDataFlows; PersistGlobalArgWrites rebuilds its kinds whole }
@@ -11259,6 +11266,7 @@ const
     'member_accesses.accessor_symbol_id=R',
     'ref_types.type_symbol_id=R',
     'ref_element_types.type_symbol_id=R',
+    'ref_subscript_types.type_symbol_id=R',
     'ref_host_bindings.symbol_id=R',
     'fb_relations.sql_table_symbol_id=R',
     'fb_columns.sql_column_symbol_id=R',
@@ -11736,6 +11744,7 @@ begin
     FConn.ExecSQL('CREATE TEMP TABLE IF NOT EXISTS dl_symid_typed(r INTEGER PRIMARY KEY)');
     FConn.ExecSQL('INSERT OR IGNORE INTO temp.dl_symid_typed(r) SELECT ref_id FROM ref_types WHERE type_symbol_id IN (SELECT id FROM temp.dl_symid_ids)');
     FConn.ExecSQL('INSERT OR IGNORE INTO temp.dl_symid_typed(r) SELECT ref_id FROM ref_element_types WHERE type_symbol_id IN (SELECT id FROM temp.dl_symid_ids)');
+    FConn.ExecSQL('INSERT OR IGNORE INTO temp.dl_symid_typed(r) SELECT ref_id FROM ref_subscript_types WHERE type_symbol_id IN (SELECT id FROM temp.dl_symid_ids)');
     FConn.ExecSQL('DELETE FROM symbols WHERE id IN (SELECT id FROM temp.dl_symid_ids)');
   end;
 end;
@@ -22306,6 +22315,7 @@ begin
   FConn.ExecSQL('INSERT OR IGNORE INTO temp.dl_scope_rt(r) SELECT id FROM refs WHERE id IN (SELECT r FROM temp.dl_symid_typed)'); { 1.53.0 GH18 }
   FConn.ExecSQL('INSERT OR IGNORE INTO temp.dl_scope_rt(r) SELECT ref_id FROM ref_types WHERE type_symbol_id IS NULL AND type_qname IN (SELECT qualified_name FROM symbols)');
   FConn.ExecSQL('INSERT OR IGNORE INTO temp.dl_scope_rt(r) SELECT ref_id FROM ref_element_types WHERE type_symbol_id IS NULL AND type_qname IN (SELECT qualified_name FROM symbols)');
+  FConn.ExecSQL('INSERT OR IGNORE INTO temp.dl_scope_rt(r) SELECT ref_id FROM ref_subscript_types WHERE type_symbol_id IS NULL AND type_qname IN (SELECT qualified_name FROM symbols)');
   FConn.ExecSQL('INSERT OR IGNORE INTO temp.dl_scope_rt_files(f) SELECT DISTINCT refs.file_id FROM refs JOIN temp.dl_scope_rt s ON s.r = refs.id');
   ATypesWhere    := 'refs.id IN (SELECT r FROM temp.dl_scope_rt)';
   AReceiversWhere:= 'refs.file_id IN (SELECT f FROM temp.dl_scope_rt_files)';
@@ -22329,10 +22339,19 @@ begin
   else FConn.ExecSQL('DELETE FROM ref_types WHERE ref_id IN (SELECT refs.id FROM refs WHERE ' + RT_UNIVERSE + Suffix + ')');  // dl:ok sql-injection-concat@472b -- Suffix is SQL this pass BUILT (MaterializeResolveScope's and the stale prescan's refs predicates), never user text
   if Suffix = '' then FConn.ExecSQL('DELETE FROM ref_element_types')  // dl:ok sql-update-delete-without-where@38e7 -- a whole-database pass rewrites every row of this derived table, as ref_types above (146 int)
   else FConn.ExecSQL('DELETE FROM ref_element_types WHERE ref_id IN (SELECT refs.id FROM refs WHERE ' + RT_UNIVERSE + Suffix + ')');  // dl:ok sql-injection-concat@b7c1 -- Suffix is built from the engine's own scope predicates, as ref_types above; no user text (146 int)
+  if Suffix = '' then FConn.ExecSQL('DELETE FROM ref_subscript_types')  // dl:ok sql-update-delete-without-where -- a whole-database pass rewrites every row of this derived table, as ref_types above (1.63 F6)
+  else FConn.ExecSQL('DELETE FROM ref_subscript_types WHERE ref_id IN (SELECT refs.id FROM refs WHERE ' + RT_UNIVERSE + Suffix + ')');  // dl:ok sql-injection-concat -- Suffix is built from the engine's own scope predicates, as ref_types above; no user text (1.63 F6)
   Q  := TFDQuery.Create(nil);
   Ins:= TFDQuery.Create(nil);
   var InsElem: TFDQuery:= TFDQuery.Create(nil);
+  var InsSub : TFDQuery:= TFDQuery.Create(nil);
   try
+    InsSub.Connection:= FConn;
+    InsSub.SQL.Text  := 'INSERT OR REPLACE INTO ref_subscript_types(ref_id, type_symbol_id, type_qname) VALUES (:rid, :tid, :q)';
+    InsSub.ParamByName('rid').DataType:= ftLargeint;
+    InsSub.ParamByName('tid').DataType:= ftLargeint;
+    InsSub.ParamByName('q'  ).DataType:= ftString;
+    InsSub.Prepare;
     InsElem.Connection:= FConn;
     InsElem.SQL.Text  := 'INSERT OR REPLACE INTO ref_element_types(ref_id, type_symbol_id, type_qname) VALUES (:rid, :tid, :q)';
     InsElem.ParamByName('rid').DataType:= ftLargeint;
@@ -22396,6 +22415,14 @@ begin
         InsElem.ParamByName('q').AsWideString:= RefType.TypeQName;
         InsElem.ExecSQL;
       end;
+      if AResolver.RefSubscriptType(Ref, RefType) then
+      begin
+        InsSub.ParamByName('rid').AsLargeInt:= Ref.Id;
+        if RefType.TypeSymbolId > 0 then InsSub.ParamByName('tid').AsLargeInt:= RefType.TypeSymbolId
+        else InsSub.ParamByName('tid').Clear;
+        InsSub.ParamByName('q').AsWideString:= RefType.TypeQName;
+        InsSub.ExecSQL;
+      end;
       Q.Next;
     end;
     Q.Close;
@@ -22403,6 +22430,7 @@ begin
     Q.Free;
     Ins.Free;
     InsElem.Free;
+    InsSub.Free;
   end;
 end;
 

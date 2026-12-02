@@ -4493,6 +4493,21 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function RefElementType(const ARef: TReference; out AType: TRefStaticType): Boolean;
+    /// <summary>1.63 FOLD-RES F6: the static type of the subscripted designator a reference HEADS,
+    /// `A[i]` on the ref `A` (`TFoo(A[i])`, `Box[i]` through a default property, `M[i][j]`).
+    /// The ref's own row in ref_types types `A`, never the element.</summary>
+    /// <param name="ARef">Any reference of the ref-types universe; its own name must be followed,
+    /// on its line, by one or more subscript groups.</param>
+    /// <param name="AType">Out: TypeSymbolId of a project type, TypeQName always, Via = 'subscript'.</param>
+    /// <returns>True when a subscript follows the name and the selector chain typed the whole
+    /// designator. A type the project does not declare has only its text.</returns>
+    /// <remarks>
+    /// Declines (False): an unreadable or stale line, a name the line does not hold at the ref's
+    /// column, no `[` after the name, a group that does not close on the line or holds a string
+    /// literal or comment, an `inherited` receiver, a chain the resolver cannot type.
+    /// Not thread-safe: the pass's one resolver, one thread. Leaves the with-scope counters alone.
+    /// </remarks>
+    function RefSubscriptType(const ARef: TReference; out AType: TRefStaticType): Boolean;
 
     /// <summary>Per-run counters of the value-read pass.</summary>
     /// <remarks>Cumulative over the resolver's lifetime.</remarks>
@@ -13264,6 +13279,63 @@ begin
   AType.TypeQName:= if AType.TypeSymbolId > 0 then SymbolById(AType.TypeSymbolId).QualifiedName
                     else if RcvText.Pending = '' then RcvText.Text else '';
   AType.Via:= 'element';
+  Result   := AType.TypeQName <> '';
+end;
+
+function TCallResolver.RefSubscriptType(const ARef: TReference; out AType: TRefStaticType): Boolean;
+const
+  INHERITED_WORD = 'inherited';
+var
+  RcvText: TRcvTypeText;
+begin
+  AType := Default(TRefStaticType);
+  Result:= False;
+  if (ARef.NameText = '') or (ARef.StartLine < 1) or (ARef.StartCol < 1) then Exit;
+  if SameText(ARef.ReceiverText, INHERITED_WORD) or ARef.ReceiverText.StartsWith(INHERITED_WORD + ' ', True) then Exit;
+  var Lines:= LinesOf(ARef.FileId);
+  if (Lines = nil) or FileIsStale(ARef.FileId) or (ARef.StartLine > Lines.Count) then Exit;
+  var Line:= Lines[ARef.StartLine - 1];
+  if not SameText(Copy(Line, ARef.StartCol, Length(ARef.NameText)), ARef.NameText) then Exit;
+  var I:= ARef.StartCol + Length(ARef.NameText);
+  while (I <= Length(Line)) and (Line[I] = ' ') do Inc(I);
+  if (I > Length(Line)) or (Line[I] <> '[') then Exit;
+  { every adjacent group `[..]`, nesting counted; a quote or a comment inside declines }
+  var Groups:= '';
+  while (I <= Length(Line)) and (Line[I] = '[') do
+  begin
+    var Open := I;
+    var Depth:= 0;
+    var Close:= 0;
+    while I <= Length(Line) do
+    begin
+      case Line[I] of
+        '''', '{': Exit;
+        '/': if (I < Length(Line)) and (Line[I + 1] = '/') then Exit;
+        '[', '(': Inc(Depth);
+        ']', ')':
+          begin
+            Dec(Depth);
+            if Depth = 0 then
+            begin
+              Close:= I;
+              Break;
+            end;
+          end;
+      end;
+      Inc(I);
+    end;
+    if (Close = 0) or (Line[Close] <> ']') then Exit;
+    Groups:= Groups + Copy(Line, Open, Close - Open + 1);
+    I:= Close + 1;
+    while (I <= Length(Line)) and (Line[I] = ' ') do Inc(I);
+  end;
+  var Text:= if ARef.ReceiverText <> '' then ARef.ReceiverText + '.' + ARef.NameText + Groups else ARef.NameText + Groups;
+  var Saved: TWithScopeStats:= FWith.Stats;
+  AType.TypeSymbolId:= TypeReceiver(ARef, Text, RcvText);
+  FWith.Stats:= Saved;
+  AType.TypeQName:= if AType.TypeSymbolId > 0 then SymbolById(AType.TypeSymbolId).QualifiedName
+                    else if RcvText.Pending = '' then RcvText.Text else '';
+  AType.Via:= 'subscript';
   Result   := AType.TypeQName <> '';
 end;
 

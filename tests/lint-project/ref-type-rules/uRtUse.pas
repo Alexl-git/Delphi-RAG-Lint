@@ -176,6 +176,7 @@ procedure IsTests(ALeaf: TRtLeaf; ABase: TRtBase; const AObj: TObject);
 var
   Holder: TRtLeaf;
   Items : array of TRtLeaf;
+  Bases : array of TRtBase;
 begin
   Holder:= ALeaf;
   if ALeaf is TRtLeaf then Exit;  // TRIGGER-ALWAYS-SAME
@@ -187,7 +188,8 @@ begin
   if AObj is TRtBase then Exit;  // CONTROL-ALWAYS-OBJECT
   if Holder.Base is TRtMid then Exit;  // CONTROL-ALWAYS-CHAINDOWN
   if MakeBase is TRtLeaf then Exit;  // CONTROL-ALWAYS-RESULTDOWN
-  if Items[0] is TRtBase then Exit;  // CONTROL-ALWAYS-SUBSCRIPT
+  if Items[0] is TRtBase then Exit;  // TRIGGER-ALWAYS-SUBSCRIPT (1.63 F6: the element type of Items[0], ref_subscript_types)
+  if Bases[0] is TRtLeaf then Exit;  // CONTROL-ALWAYS-SUBSCRIPTDOWN
   with Holder do
     if Link is TRtBase then Exit;  // CONTROL-ALWAYS-WITH
 end;
