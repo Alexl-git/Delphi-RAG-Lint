@@ -81,7 +81,9 @@ type
 /// Properties. Layout view (1.61): the columns are its TcxGridDBLayoutViewItem children; ContainerName = the Parent of
 /// the TcxGridLayoutItem its LayoutItem names, Layout = `LayoutItem = NAME` and that layout item's other lines;
 /// Containers = one fckGroup per TdxLayoutGroup or TdxLayoutAutoCreatedGroup child (REVFIX-161), Name = the component, Index, ParentName = Parent, Caption =
-/// CaptionOptions.Text, Width = SizeOptions.Width, the other lines in Properties. Every `Name = value` line is written
+/// CaptionOptions.Text, Width = SizeOptions.Width, the other lines in Properties (an auto-created group's Properties
+/// end with `AutoCreated = True` -- the IDE streams it without one, the class is its only marker; write-grid keys on
+/// the line, DevExpress reads it and ignores it). Every `Name = value` line is written
 /// as the DFM states it (TryEditor form: a value over several lines keeps its lines, without the property's
 /// indent).</returns>
 /// <exception cref="EFrGridReadError">pViewName is not in the DFM, is not a view of the four classes, or is in a frame
@@ -108,6 +110,10 @@ const
   CLASS_LAYOUT_GROUP = 'TdxLayoutGroup';
   { REVFIX-161: the IDE streams auto-created groups too; an item or group under one names it as Parent. }
   CLASS_LAYOUT_AUTO_GROUP = 'TdxLayoutAutoCreatedGroup';
+  { REV-FR 1.63: the marker line write-grid writes a group back as TdxLayoutAutoCreatedGroup by (TdxCustomLayoutGroup
+    reads the legacy AutoCreated property and ignores it, so the line also loads). }
+  PROP_AUTO_CREATED = 'AutoCreated';
+  LINE_AUTO_CREATED = PROP_AUTO_CREATED + ' = True';
   KIND_INLINE = 'inline';
   PROP_CX_FIELD = 'DataBinding.FieldName';
   PROP_CX_CAPTION = 'Caption';
@@ -545,6 +551,8 @@ begin
       VGroup.Caption := PropText(pDoc, VI, PROP_GROUP_CAPTION);
       VGroup.Width := PropInt(pDoc, VI, PROP_GROUP_WIDTH);
       VGroup.Properties := LinesExcept(pDoc, pBytes, VI, [PROP_PARENT, PROP_INDEX, PROP_GROUP_CAPTION, PROP_GROUP_WIDTH]);
+      if SameText(pDoc.Objects[VI].ObjClass, CLASS_LAYOUT_AUTO_GROUP) and not ContainsText(VGroup.Properties, PROP_AUTO_CREATED) then
+        AddLine(VGroup.Properties, LINE_AUTO_CREATED);
       pView.Containers := pView.Containers + [VGroup];
     end;
 end;

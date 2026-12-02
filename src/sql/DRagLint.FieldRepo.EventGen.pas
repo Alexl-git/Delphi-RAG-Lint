@@ -93,7 +93,8 @@ type
     Changes: TArray<TFrChange>;
     /// <summary>One entry per change, same index: where the body is stored.</summary>
     Notes: TArray<string>;
-    /// <summary>Remarks about the whole plan: every event assigned already (not replaced), why there is no change.</summary>
+    /// <summary>Remarks about the whole plan: every event assigned already (not replaced), why there is no change, and
+    /// (an inherited view) each field with stored code whose column only the ancestor DFM declares.</summary>
     Remarks: TArray<string>;
     /// <summary>One step per change that is not blocked, in id order.</summary>
     Steps: TArray<TEventGenStep>;
@@ -228,6 +229,7 @@ const
   EVENT_PREFIX_LENGTH = 2;
   EVENTS_SCHEMA = 3; // the schema that gave DL_FIELDS_INFO its event columns
   KIND_INLINE = 'inline';
+  KIND_INHERITED = 'inherited';
   PROP_FIELD_NAME = 'DataBinding.FieldName';
   PROP_SOURCE = 'DataController.DataSource';
   PROP_DATASET = 'DataSet';
@@ -307,6 +309,7 @@ type
     function BodyCount(const pField, pEvent: string): Integer;
     function AddChange(const pColumn, pEvent, pHandler, pBlocked, pNote: string): Integer;
     procedure PlanColumn(pColumn: Integer; const pRow: TEventGenRow);
+    procedure RemarkAncestorColumns(const pSeen: TArray<string>);
     procedure Seal;
   public
     constructor Create(const pForm: TGridCopyForm);
@@ -526,8 +529,27 @@ begin
   FPlan.Steps := FPlan.Steps + [VStep];
 end;
 
-procedure TEventGenPlanner.Seal;
+{ REV-FR 1.63 (REV-GAP E2): a view the descendant DFM restates (`inherited`) lists only the columns it changes; one
+  remark per field with stored code and no column here, so the missing changes are explained, not silent. }
+procedure TEventGenPlanner.RemarkAncestorColumns(const pSeen: TArray<string>);
 var
+  VRow: TEventGenRow;
+  VDone: TArray<string>;
+begin
+  if not SameText(FDoc.Objects[FView].Kind, KIND_INHERITED) then
+    Exit;
+  VDone := nil;
+  for VRow in FPlan.Request.Rows do
+    if not MatchText(VRow.FieldName, pSeen) and not MatchText(VRow.FieldName, VDone) then
+    begin
+      VDone := VDone + [VRow.FieldName];
+      FPlan.Remarks := FPlan.Remarks + [FPlan.Request.View + ' is inherited: ' + VRow.FieldName
+        + ' has stored column event code but no column in ' + FFileName + ' (it is declared in the ancestor form only) '
+        + '-- generate in the ancestor''s DFM and unit'];
+    end;
+end;
+
+procedure TEventGenPlanner.Seal;var
   VText: string;
 begin
   VText := THashSHA2.GetHashString(BytesText(FForm.DfmBytes, 0, Length(FForm.DfmBytes))) + #10
@@ -542,17 +564,19 @@ var
   VColumn: Integer;
   VField: string;
   VRow: TEventGenRow;
-  VDone: TArray<string>;
+  VDone, VSeen: TArray<string>;
 begin
   FPlan.Form := FForm;
   FPlan.Request := pRequest;
   OpenView(pRequest.View);
   CheckUnit;
+  VSeen := nil;
   for VColumn in Children(FView) do
   begin
     VField := PropText(VColumn, PROP_FIELD_NAME);
     if VField = '' then
       Continue;
+    VSeen := VSeen + [VField];
     VDone := nil;
     for VRow in pRequest.Rows do
       if SameText(VRow.FieldName, VField) and not MatchText(VRow.Event, VDone) then
@@ -561,6 +585,7 @@ begin
         PlanColumn(VColumn, VRow);
       end;
   end;
+  RemarkAncestorColumns(VSeen);
   if Length(pRequest.Rows) = 0 then
     FPlan.Remarks := FPlan.Remarks + ['the repository holds no ' + FPlan.Layout + ' column event code for table '
       + pRequest.TableName]
