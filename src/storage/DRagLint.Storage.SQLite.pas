@@ -14523,9 +14523,13 @@ begin
       `TMyEnum.ToString` is an everyday Delphi idiom, and a method call on an
       enum-typed receiver can ONLY be a helper method -- an enum declares none
       of its own. So this is precise, not a widening: it admits exactly the
-      receivers whose calls were unresolvable by construction. }
+      receivers whose calls were unresolvable by construction.
+
+      'classref' joined 1.63 (FOLD-PROBE): `TXClass = class of TX` is a type name, so a
+      type_use of it binds and a `C: TXClass` receiver types to it; its ordinal-0
+      type_ancestors row (TX) carries the climb to TX's constructors and class methods. }
     Q.SQL.Text  := 'SELECT id, file_id, kind, name FROM symbols ' +
-                   'WHERE kind IN (''class'',''interface'',''record'',''type'',''enum'')';
+                   'WHERE kind IN (''class'',''interface'',''record'',''type'',''enum'',''classref'')';
     Q.Open;
     while not Q.Eof do
     begin
@@ -22168,9 +22172,10 @@ end;
 procedure TSQLiteSymbolStore.ResolveTypeUseRefs(AResolver: TCallResolver;
   const AScopeWhere, AStaleWhere: string; out ACandidates, ABound: Int64);
 const
-  { The candidates: a `type_use` spelled like any indexed type. }
+  { The candidates: a `type_use` spelled like any indexed type. 1.63 FOLD-PROBE: 'classref'
+    (`TXClass = class of TX`) is a type too -- `C: TXClass` stayed NULL without it. }
   TYPE_UNIVERSE = 'refs.kind = ''type_use'' AND refs.name_text COLLATE NOCASE IN ' +
-                  '(SELECT name FROM symbols WHERE kind IN (''class'', ''interface'', ''record'', ''type'', ''enum''))';
+                  '(SELECT name FROM symbols WHERE kind IN (''class'', ''interface'', ''record'', ''type'', ''enum'', ''classref''))';
 var
   Suffix: string;
 begin
