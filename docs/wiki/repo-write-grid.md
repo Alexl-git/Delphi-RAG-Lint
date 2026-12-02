@@ -8,7 +8,8 @@ drag-lint repo write-grid --dfm <file.dfm> [--unit <file.pas>] --to <view> [--ta
 
 Gives a grid of a form a column for every field and unbound entry of a repository table that the grid does not
 show yet (IDE: `drag-lint > Field Repository > Write to Grid or Layout...`). `--to` names the grid: a
-`TcxGridDBTableView`, a `TcxGridDBBandedTableView`, a `TcxGridDBLayoutView` or a plain `TDBGrid`. The table is `--table`, else the
+`TcxGridDBTableView`, a `TcxGridDBBandedTableView`, a `TcxGridDBLayoutView`, an FDGridProvider `TFDGPGridTableView`
+(1.63, see below) or a plain `TDBGrid`. The table is `--table`, else the
 table of the grid's dataset (`UpdateOptions.UpdateTableName`, `UpdateTableName`, `TableName`), else the table the
 repository's `DL_GRID_COLUMNS` rows of that view name.
 
@@ -64,6 +65,40 @@ written form and LOADS it.
 `repo-to-dfm`), `notes[]` (one per change), `remarks[]`, `applied`, `written` and `backups[]`. 1.62: `selection[]` (the compared columns), `propertyChanges[]` (`id`, `column`, `field`, `property`, `op`, `current`, `repository`, `source` = the one `TABLE.COLUMN` the value comes from, `group` = `editor:<column>` for editor rows, `requires[]` when the change needs others, `blocked`, `note`) and `dfmText[]` (per changed object: `object`, `class`, `before[]` lines, `hunks[]` of `id`, `from`, `to` (0-based, inclusive; `to = from - 1` inserts), `lines[]`: applying the hunks of the chosen ids to `before` gives the text the write makes; a new column has an empty `before` and one hunk). All three are empty without `--columns`, and the plan id is then the one 1.61 gave.
 
 **IDE.** Write to Grid shows these changes in a dialog with three tabs -- All changes (tick / id / column / property / current / repository / source / op / note; blocked rows greyed with the reason as the tip), By column (one page per compared column plus New columns) and DFM text (before / after of the picked object, rebuilt on every tick) -- with Tick all / Untick all, Write N and Cancel; new columns open ticked, property changes unticked.
+
+**FDGridProvider view (1.63).** `--to` may name a `TFDGPGridTableView` (FDGridProvider: a table view whose rows come
+from a `TFDDataSet` or a flat buffer at run time). It is written as a table view, with these differences:
+
+* a new column is a `TFDGPGridColumn` (same `Caption`, `DataBinding.FieldName`, editor and `Width` lines), declared in
+  the form class like any column;
+* the view has no design-time dataset, so the table is `--table`, else the `TABLE=` part of its `DescribeKey`
+  (`TABLE=ORDERS|BLOBS=0|WHERE=`, the MicroniteTable key), else the repository's `DL_GRID_COLUMNS` rows of the view
+  (rows stored while the view was still a `TcxGridDBTableView` count: ORM3 converted its views keeping the names); no
+  persistent-field note is given;
+* the field macros of an unbound entry's `GRID_DRAWCELL_BODY` / `GRID_DISPLAYTEXT_BODY` are expanded in the **provider
+  dialect**: a provider row holds values, not `TField` objects, so `{{QTY}}` becomes
+  `TFDGPGridTableView(Sender).FieldValue(AViewInfo.GridRecord, 'QTY')` in `OnCustomDrawCell` and
+  `TFDGPGridTableView(Sender.GridView).FieldValue(ARecord, 'QTY')` in `OnGetDisplayText` (a `Variant`, `Null` when
+  the field is absent; works with both sources). The member after the macro is read as `TField` would read it,
+  Null-safe:
+
+| Macro | Becomes (v = the FieldValue call) |
+|---|---|
+| `{{F}}`, `{{F}}.Value`, `{{F}}.AsVariant` | `v` |
+| `{{F}}.IsNull` | `VarIsNull(v)` |
+| `{{F}}.AsString`, `.Text`, `.DisplayText` | `VarToStr(v)` |
+| `{{F}}.AsInteger` / `.AsLargeInt` / `.AsFloat` / `.AsCurrency` / `.AsDateTime` | `(if VarIsNull(v) then 0 else Integer(v))` (Int64, Double, Currency, TDateTime) |
+| `{{F}}.AsBoolean` | `(if VarIsNull(v) then False else Boolean(v))` |
+
+  Blocked (the plan says why): a macro that is written (`{{F}} :=`, `{{F}}.AsString :=` -- grid events read the row),
+  any other member (`.Clear`, `.FieldName`, ...), a macro naming no field of the table, `{{ALIAS.F}}` (as for every
+  target: not before `repo compose-sql`), and a body that calls `VarIsNull` / `VarToStr` in a unit whose interface
+  uses clause lacks `System.Variants`. `repo gen-events` does not take a `TFDGPGridTableView` yet (it refuses the
+  view), so a provider region is generated once, by write-grid, for a NEW unbound column.
+
+JSON `class` is `TFDGPGridTableView`. Tests: `tests\autotest\run_v163_FR3WRITE.ps1` (unit cases PM* / FD*, the CLI on
+`tests\fixtures\fieldrepo\gridfdgp`, and the written form compiled against the FDGridProvider sources, loaded, and its
+generated `OnGetDisplayText` run on a memtable attached to the view).
 
 Not built: event code for bound columns, kind-specific properties (a read-only
 calculated column, a lookup combo editor), other vendors' grids.
