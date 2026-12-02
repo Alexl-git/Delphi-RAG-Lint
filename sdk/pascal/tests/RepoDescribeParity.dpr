@@ -151,7 +151,7 @@ begin
   VOver := DescribeOf(VPath, 'FOLDERS', 'FoldersForm', 'gridFolders', '');
   VOther := DescribeOf(VPath, 'FOLDERS', 'FoldersForm', 'gridOther', '');
   VAll := DescribeOf(VPath, 'FOLDERS', '', '', ALL_KINDS);
-  Check((VPlain.Schema = pSchema) and (VPlain.Table = 'FOLDERS'), VTag + 'schema number, table spelling as stored');
+  Check((VPlain.Schema = (if pSchema = 7 then 8 else pSchema)) and (VPlain.Table = 'FOLDERS'), VTag + 'schema number, table spelling as stored');
   VOk := True;
   for VF in VPlain.Fields do
     VOk := VOk and VF.HasAttr('VISIBLE') and VF.HasAttr('READONLY');

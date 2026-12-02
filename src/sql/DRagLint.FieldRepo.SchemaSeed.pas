@@ -961,6 +961,7 @@ begin
   if FindRepoTable(pTable, Tab) and Tab.FindColumn(pColumn, Col) then
     case Col.Kind of
       rckString: Result := ftWideString;
+      rckInteger: Result := ftLargeint; { 64-bit: a generator START WITH / identity start can exceed 2^31 (FR-BUGS B2) }
       rckText: Result := ftWideMemo;
       rckBoolean: Result := ftBoolean;
     end;
