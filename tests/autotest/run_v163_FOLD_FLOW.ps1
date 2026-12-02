@@ -201,6 +201,57 @@ Check 'F11 the field rows carry the owning class TBar (owner_id)' ($own -match '
 $n = Sql $x11 "select count(*) from data_flows where src_kind='argout' and dst_kind in ('global','field') and dst_index >= 0"
 Check 'F11 a re-index re-derives the rows once (5, not 10)' ($n -match '^\s*5\s*$') $n
 
+# ---- VU pin: value-use through a field-source hop (Charts.Q.ValueFlow HopSql) ----
+# HopSql unions a BOUND arm (src_kind 'ref', joined by src_line/src_col) and a NAME arm (src_kind 'field').
+# Now that field rows carry src_line > 0 the arms must still not both return one row: a single read is
+# one hop with no "N rows" note. Positive control: two reads into one argument ARE two rows ("2 rows").
+$vusrc = @"
+unit FfUse;
+
+interface
+
+type
+  TFoo = class
+    FV: string;
+    procedure RunOnce;
+    procedure RunTwice;
+  end;
+
+procedure Take(const S: string);
+
+implementation
+
+procedure Take(const S: string);
+begin
+end;
+
+procedure TFoo.RunOnce;
+begin
+  Take(FV); { m-once }
+end;
+
+procedure TFoo.RunTwice;
+begin
+  Take(FV + FV); { m-twice }
+end;
+
+end.
+"@
+$xv = IndexDir 'vu' @{ 'FfUse.pas' = $vusrc }
+$lO = (Pos $vusrc 'm-once' 'FV')[0]; $lT = (Pos $vusrc 'm-twice' 'FV')[0]
+$askOut = Join-Path $WorkDir 'vu-ask'
+$env:DRAGLINT_ASK_REPORT = Join-Path $WorkDir 'no-such-Ask-Report.ps1'
+& { $ErrorActionPreference = 'Continue'; & $Exe ask value-use --target FfUse.TFoo.FV --db $xv --plain --out-root $askOut 2>&1 | ForEach-Object { "$_" } } | Out-Null
+Check 'VU value-use exits 0' ($LASTEXITCODE -eq 0)
+$meta = @(Get-ChildItem $askOut -Recurse -Filter 'meta.json' -ErrorAction SilentlyContinue)
+$em = if ($meta.Count) { (Get-Content -Raw $meta[0].FullName | ConvertFrom-Json).emitter } else { $null }
+$dot = if ($meta.Count) { Get-Content -Raw (Join-Path $meta[0].DirectoryName 'graph.dot') } else { '' }
+Check 'VU two hops, one per routine (Rows=2, Step1=2)' (($null -ne $em) -and ($em.Rows -eq 2) -and ($em.Step1 -eq 2)) "Rows=$($em.Rows) Step1=$($em.Step1)"
+$once = [regex]::Match($dot, "TITLE=""Take\(S\) -- FfUse\.pas:$lO -- [^""]*""").Value
+$twice = [regex]::Match($dot, "TITLE=""Take\(S\) -- FfUse\.pas:$lT -- [^""]*""").Value
+Check "VU a single read (line $lO) is ONE row: no duplicate from the two HopSql arms" (($once -ne '') -and ($once -notmatch '\d+ rows')) $once
+Check "VU positive control: two reads (line $lT) say 2 rows" ($twice -match ', 2 rows') $twice
+
 Write-Host ''
 Write-Host ("v163 FOLD-FLOW: {0} pass, {1} fail" -f $script:Pass, $script:Fail)
 if ($script:Fail -gt 0) { Write-Host 'FAIL' -ForegroundColor Red; exit 1 } else { Write-Host 'PASS' -ForegroundColor Green; exit 0 }
