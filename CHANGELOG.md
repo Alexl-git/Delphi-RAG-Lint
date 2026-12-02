@@ -7,6 +7,8 @@ breaking changes** until v2.0.
 
 Extractor and resolver fingerprints change (both 1.63.0-alpha): every index is re-parsed on first use after this release. Heavy CPU for a while on large projects.
 
+Field repository schema 8: 1.63 creates NEW repositories at schema 8, and a schema-7 file becomes schema 8 through `repo migrate --apply` or a `repo restore` into a new file from a #DLREPO 7 / 8 backup. Opening a repository never migrates it (a schema 1-7 file stays as it is and 1.63 reads it). Once a file is at schema 8, the 1.61 / 1.62 engines and IDE plugins refuse it (`Unsupported repository schema: user_version is 8, expected 1..7`) and cannot restore a #DLREPO 8 backup: keep the `.before-migrate-*.txt` backup (or the old file) if an older engine must still read it.
+
 - EXTRACTION (X1, EMIT): a kept symbol is updated in memory (no-op / positions-only / full UPDATE); re-indexing position-moving edits is several times faster (in-place symbols 0.76-1.16 s -> 0.08-0.16 s on 800 classes).
 - EXTRACTION (X2, PP): an include that supplies a routine body or an expression no longer breaks the host parse (same-length placeholder, no line shift); X8: incremental index notices include / transitive-constant inputs.
 - EXTRACTION (X6, FACTS): new facts for the lookup proof -- read / write mode of a library member access (X6-1), operand order of a string concat / Format (X6-2), folded string value assigned to a member such as `SQL.Text` (X6-3), argument count of a call with non-literal arguments (X6-5); X7-1: `usages` / `find-callers` bucket read-write and var-argument accesses as writes.
@@ -37,6 +39,7 @@ Extractor and resolver fingerprints change (both 1.63.0-alpha): every index is r
 - PLUGIN (LK-MENU): the Field Repository field dialog shows the lookup tier and a Lookup source column (`repo lookup-source`); the General options page names `fieldrepo.lookup.tier`.
 - TESTS (TESTINFRA4): re-parse acceptance table tool (tests\autotest\reparse_acceptance.ps1); 5 load-flaky runners run serial; run_mcp_config_verb no longer aborts on a locked ~\.claude.json.
 - REVFIX (REV-163): `repo lookup-source` no longer PROVES a holder nothing opens -- not Active in the DFM and no opening mention in the indexed code -> RANKED, unchecked, reason `never opened` (was PROVED + a warning). Field lineage no longer adds a spurious `unknown field` reason for a code-declared field read (`Z := FAmt.AsFloat`). X6-3 SQL text folds constants per routine (two routines with their own `const cSQL` each get their own text; a shadowing local var is a doubt); an include ending in `,` right after `(` stays blank (no parse error in an enum / argument list).
+- FIX (INT.6, f51be965c): `lint` / `lint-all` with a 1.63 engine on an index written by 1.62 or older no longer dies FATAL (EConvertError, exit 3) in redundant-cast and the other subscript-type checks: the new ref_subscript_types columns are read only when present (not NULL).
 ## v1.62.0-alpha -- 2026-12-01
 
 Extractor and resolver fingerprints are unchanged: no re-parse after this release.
