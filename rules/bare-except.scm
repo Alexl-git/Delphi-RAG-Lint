@@ -47,8 +47,19 @@
 ; survives in a comment still fires. Handlers that only log, or that fall back
 ; to a default with no raise anywhere, keep firing.
 ; Guard: tests\lint\v161_fporm3b_bare_except_cond.pas.
+;
+; v163 REV-MISC (REV-161 note, bare-except re-raise regex): the @h text is the
+; raw handler source, comments and string literals included, so `{ then raise; }`,
+; `(* then raise *)` and `'... then raise;'` used to silence the rule. The scan
+; now steps OVER a whole string, { } and (* *) comment as one token (before the
+; `then` / `else` on its line and inside the begin block), so a re-raise that
+; only exists in such text cannot satisfy it; a `//` line inside the begin
+; block is stepped over too, so a commented earlier line no longer hides a
+; real re-raise. Limit: a { } / (* *) comment that OPENS on an earlier line is
+; not tracked (the scan is per line before `then`).
+; Guard: tests\lint\v163_revmisc_bare_except_hidden.pas.
 ((try
   (kExcept) @warn
   except: (statements (_) @last .) @h)
   (#not-match? @last "^(?i)raise\\s*;?$")
-  (#not-match? @h "(?im)^[^/\\n]*\\b(then|else)\\s+(begin\\b[^/]*?)?raise\\s*(;|end\\b|$)"))
+  (#not-match? @h "(?im)^(?:[^/{'(\\n]|\\((?!\\*)|'[^'\\n]*'|\\{[^}\\n]*\\}|\\(\\*(?:(?!\\*\\)).)*\\*\\))*\\b(then|else)\\s+(begin\\b(?:[^/{'(]|//[^\\n]*|\\((?!\\*)|'[^'\\n]*'|\\{[^}]*\\}|\\(\\*[\\s\\S]*?\\*\\))*?)?raise\\s*(;|end\\b|$)"))

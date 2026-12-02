@@ -17,6 +17,11 @@
     { "id": "CVE-TEST-0014", "routines": ["AcmeParse.TParser.GetSize"] },
     { "id": "CVE-TEST-0015", "routines": ["AcmeParse.TVec.Add"] },
     { "id": "CVE-TEST-0016", "routines": ["AcmeParse.TParser.Exec"] },
-    { "id": "CVE-TEST-0017", "routines": ["AcmeParse.TParser.WMPing"] }
+    { "id": "CVE-TEST-0017", "routines": ["AcmeParse.TParser.WMPing"] },
+    { "id": "CVE-TEST-0018", "routines": ["AcmeParse.TParser.Tick"] },
+    { "id": "CVE-TEST-0019", "routines": ["AcmeParse.TBagEnum.MoveNext"] },
+    { "id": "CVE-TEST-0020", "routines": ["AcmeParse.TBag.GetEnumerator"] },
+    { "id": "CVE-TEST-0021", "routines": ["AcmeParse.TRunner.Run"] },
+    { "id": "CVE-TEST-0022", "routines": ["AcmeParse.TIdleEnum.MoveNext"] }
   ]
 }
