@@ -564,9 +564,8 @@ begin
   BaseDir:= TPath.GetDirectoryName(ProjectAbs);
   Ext:= LowerCase(TPath.GetExtension(ProjectAbs));
 
-  // Determine .dpr and .dproj paths from whichever was given. v164 CLI-TAILS: a package (.dpk) is the source file like a
-  // .dpr (its `contains` clause is read by the closure and by CollectDprMembers); its .dproj is the sibling.
-  if (Ext = '.dpr') or (Ext = '.dpk') then
+  // Determine .dpr and .dproj paths from whichever was given.
+  if Ext = '.dpr' then
   begin
     DprPath:= ProjectAbs;
     DprojPath:= TPath.ChangeExtension(ProjectAbs, '.dproj');
@@ -993,8 +992,6 @@ begin
   ProjectAbs:= TPath.GetFullPath(AProjectFile);
   Ext:= LowerCase(TPath.GetExtension(ProjectAbs));
   ProjectDir:= TPath.GetDirectoryName(ProjectAbs);
-  { v164 CLI-TAILS: reconcile-project READS a .dpk; --apply edits a uses clause and a package has `contains`: write nothing. }
-  if Ext = '.dpk' then Exit;
 
   if Ext = '.dpr' then
   begin

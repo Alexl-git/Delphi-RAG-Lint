@@ -186,6 +186,26 @@ $OwnRunner = @{
     'replace-temp-with-query' = 'tests\autotest\run_v163_q2rules2.ps1'
     'primitive-obsession' = 'tests\autotest\run_v163_q2rules2.ps1'
     'derived-variable' = 'tests\autotest\run_v163_q2rules2.ps1'
+    # v164 lanes (INT-164): each rule's own lane runner carries its trigger + control fixtures.
+    'di-resolve-unregistered' = 'tests\autotest\run_v164_di_project.ps1'
+    'di-duplicate-registration' = 'tests\autotest\run_v164_di_project.ps1'
+    'di-registration-unreachable' = 'tests\autotest\run_v164_di_project.ps1'
+    'di-impl-not-implementing' = 'tests\autotest\run_v164_di_project.ps1'
+    'di-resolve-in-loop' = 'tests\autotest\run_v164_D2_di_ast.ps1'
+    'di-service-locator' = 'tests\autotest\run_v164_D2_di_ast.ps1'
+    'di-registration-error-swallowed' = 'tests\autotest\run_v164_D2_di_ast.ps1'
+    'sql-injection-format' = 'tests\autotest\run_v164_S1_sonar.ps1'
+    'weak-tls-version' = 'tests\autotest\run_v164_S1_sonar.ps1'
+    'form-no-ui-path' = 'tests\autotest\run_v164_NOUI.ps1'
+    'used-as-enum' = 'tests\autotest\run_v164_enumcand.ps1'
+    'repo-caption-drift' = 'tests\autotest\run_v164_R1_repodfm.ps1'
+    'repo-grid-column-unknown-field' = 'tests\autotest\run_v164_R1_repodfm.ps1'
+    'repo-persistent-field-unknown' = 'tests\autotest\run_v164_R1_repodfm.ps1'
+    'repo-required-not-honoured' = 'tests\autotest\run_v164_R1_repodfm.ps1'
+    'repo-size-drift' = 'tests\autotest\run_v164_R1_repodfm.ps1'
+    'repo-update-table-drift' = 'tests\autotest\run_v164_R1_repodfm.ps1'
+    'repo-lookup-keyfields-drift' = 'tests\autotest\run_v164_R2_repolookup.ps1'
+    'repo-lookup-dataset-missing' = 'tests\autotest\run_v164_R2_repolookup.ps1'
 }
 function HasOwnRunner([string]$Id, [hashtable]$Map = $OwnRunner) {
   if (-not $Map.ContainsKey($Id)) { return $false }

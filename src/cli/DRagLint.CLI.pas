@@ -1905,6 +1905,13 @@ begin
     else if (Result.Command = 'repo') and (A = '--server-dir') and (i < ParamCount) then Inc(i)
     else if (Result.Command = 'repo') and (A = '--client-dir') and (i < ParamCount) then Inc(i)
     else if (Result.Command = 'repo') and (A = '--impl') and (i < ParamCount) then Inc(i) { v162 LOOKUP-LAYER: gen-lookup-layer, read by CLI.RepoLookupLayer }
+    { v164 RG-A: repo regen-plan / regen-verify; DRagLint.CLI.RepoRegen reads the values with ParamStr }
+    else if (Result.Command = 'repo') and (A = '--plan-dir') and (i < ParamCount) then Inc(i)
+    else if (Result.Command = 'repo') and (A = '--seed-dir') and (i < ParamCount) then Inc(i)
+    else if (Result.Command = 'repo') and (A = '--backup-manifest') and (i < ParamCount) then Inc(i)
+    else if (Result.Command = 'repo') and (A = '--for-swap') then { switch, read by DRagLint.CLI.RepoRegen with ParamStr }
+    { v164 ENUMGEN: repo enum-gen; DRagLint.CLI.RepoEnumGen reads every --legacy with ParamStr }
+    else if (Result.Command = 'repo') and (A = '--legacy') and (i < ParamCount) then Inc(i)
     else if (Result.Command = 'repo') and (A = '--overwrite-edited') and (i < ParamCount) then Inc(i) { 1.55 UPDORM: update-orm, read by CLI.Repo }
     else if (Result.Command = 'repo') and (A = '--save-form') and (i < ParamCount) then Inc(i) { --table: the gen-param-array branch above already consumes it }
     else raise Exception.Create(UNKNOWN_ARG_PREFIX + A);
