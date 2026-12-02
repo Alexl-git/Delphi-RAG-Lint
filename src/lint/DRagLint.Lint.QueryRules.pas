@@ -1451,9 +1451,10 @@ end;
   `Result` -- its return type; then the enclosing routine's, for a nested one.
   The name's type must be written and unique there; anything else (a field, a
   global, an inline `var X := e`, two different declarations) is UNKNOWN, and
-  unknown keeps the finding. Only a declared numeric type drops it, so a real
-  string accumulation can never be hidden by this. Char is not numeric here:
-  Char + Char is a string. }
+  unknown keeps the finding. Only a declared numeric type -- or (INT-164 FIX-B)
+  a declared dynamic array / set / TBytes / Variant, the same non-string set the
+  store path drops -- drops it, so a real string accumulation can never be
+  hidden by this. Char is not numeric here: Char + Char is a string. }
 function DeclaredTypeInRoutine(const AId: TTSNode; const ASource: TBytes): string;  // dl:ok too-many-exit-points@bdff -- REVIEWED 2026-10-30: guard clauses of a scope walk (no id, no name, lambda, Result, unique/ambiguous hit); a single exit would nest every guard
 const
   UNKNOWN = ''; { not declared with a single written type in reach }
@@ -1575,14 +1576,34 @@ begin
   Result:= False;
 end;
 
+{ INT-164 FIX-B: a written type that can never hold a string although it is not
+  numeric -- a dynamic array (`TArray<..>`, `array of ..`), a set, TBytes, or a
+  Variant / OleVariant. TAstChecker.DropNonStringConcat (the store path) already
+  drops these targets; without this the store-less path kept them, so the same
+  file gave different concat-in-loop findings with and without --db
+  (`Acc := Acc + One`, Acc: TArray<string>). Text-only, like the store path's
+  IsContainerType: an alias (`TRows = TArray<string>`) stays unknown here. }
+function IsNonStringNonNumericTypeText(const AType: string): Boolean;
+var
+  T: string;
+begin
+  T:= LowerCase(Trim(AType));
+  Result:= T.StartsWith('tarray<') or T.StartsWith('system.tarray<') or T.StartsWith('array of')
+    or T.StartsWith('set of') or MatchText(T, ['tbytes', 'system.sysutils.tbytes', 'variant', 'olevariant',
+    'system.variant', 'system.olevariant']);
+end;
+
 function EvalDeclaredNumeric(const AMatch: TTSQueryMatch; const ASource: TBytes;
   const AArgs: TArray<TPredicateArg>; ANegated: Boolean): Boolean;
 const
   OP_AND_CAPTURE = 2;
   CAP_ARG        = 1;
+var
+  T: string;
 begin
   if (Length(AArgs) <> OP_AND_CAPTURE) or not AArgs[CAP_ARG].IsCapture then Exit(True);
-  Result:= IsNumericTypeText(DeclaredTypeInRoutine(ResolveCaptureNode(AMatch, AArgs[CAP_ARG].CaptureIndex), ASource));
+  T:= DeclaredTypeInRoutine(ResolveCaptureNode(AMatch, AArgs[CAP_ARG].CaptureIndex), ASource);
+  Result:= IsNumericTypeText(T) or IsNonStringNonNumericTypeText(T);
   if ANegated then Result:= not Result;
 end;
 
