@@ -768,6 +768,36 @@ begin
     end);
 end;
 
+{ 1.63 LK-MENU K7: the last quiet run before the dialog, `repo lookup-source --form --json`: the tier row and the source column. An
+  engine without the verb, a form without lookups or a failed run only leaves the tier `unknown` and the column blank.
+  Takes over pSelection and frees it. }
+procedure ShowFieldsWithLookup(const pForm: TFormContext; const pDataset, pTitle: string; pSelection: TFieldSelection);
+var
+  Form: TFormContext;
+  Selection: TFieldSelection;
+  Dataset, Title: string;
+begin
+  Form:= pForm;
+  Selection:= pSelection;
+  Dataset:= pDataset;
+  Title:= pTitle;
+  RunCliAsync(FieldRepoCommandLine(Form.Exe, SUB_LOOKUP_SOURCE, Form.Project,
+      '--form ' + AnsiQuotedStr(Form.Dfm, '"') + ' ' + JSON_FLAG),
+    procedure(pExitCode: Integer; const pOutput: string)
+    begin
+      Form.Guarded(
+        procedure
+        begin
+          try
+            if pExitCode = 0 then Selection.ApplyLookupSource(pOutput, Dataset);
+            if SelectFields(Title, Selection, ApplyIdeTheme) then WriteSelection(Form, Dataset, Selection);
+          finally
+            Selection.Free;
+          end;
+        end);
+    end, REPO_STALL_MS);
+end;
+
 { The dialog with the usage icons (UI-P): one `repo field-usage` run for the rows, quietly - an engine without that verb, or a
   project without an index, only leaves the icons blank. Takes over pSelection and frees it. }
 procedure ShowFieldsWithUsage(const pForm: TFormContext; const pDataset, pTitle: string; pSelection: TFieldSelection);
@@ -789,10 +819,11 @@ begin
         begin
           try
             if pExitCode = 0 then Selection.ApplyUsage(pOutput);
-            if SelectFields(Title, Selection, ApplyIdeTheme) then WriteSelection(Form, Dataset, Selection);
-          finally
+          except
             Selection.Free;
+            raise;
           end;
+          ShowFieldsWithLookup(Form, Dataset, Title, Selection);
         end);
     end, REPO_STALL_MS);
 end;

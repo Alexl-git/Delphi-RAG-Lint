@@ -310,20 +310,21 @@ constructor TFsFieldsForm.CreateFor(const pTitle: string; pSelection: TFieldSele
 var
   VI: Integer;
 begin
-  inherited CreateFor(pTitle, HINT_FIELDS, pPpi);
+  inherited CreateFor(pTitle, HINT_FIELDS + sLineBreak + LookupTierText(pSelection.LookupTier), pPpi);
   FSelection := pSelection;
   List.Checkboxes := True;
   BuildUsageIcons;
   AddColumn('Field', COL_NAME);
   AddColumn('Kind', COL_KIND);
   AddColumn('Used in', COL_NAME);
+  AddColumn('Lookup source', COL_NAME);
   AddColumn('In the form', COL_NAME);
   AddColumn('Note', COL_WIDE);
   FUpdating := True;
   try
     for VI := 0 to FSelection.Count - 1 do
     begin
-      AddRow([FSelection[VI].Name, FrKindName(FSelection[VI].Kind), UsageText(FSelection[VI].Used),
+      AddRow([FSelection[VI].Name, FrKindName(FSelection[VI].Kind), UsageText(FSelection[VI].Used), FSelection[VI].Source,
         FSelection[VI].Component, FSelection[VI].Locked]);
       List.Items[VI].ImageIndex := UsageIcon(FSelection[VI].Used);
     end;
