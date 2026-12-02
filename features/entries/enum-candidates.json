@@ -1,0 +1,63 @@
+{
+  "id": "enum-candidates",
+  "title": "Enum candidates: repo enum-candidates",
+  "group": "maintenance",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "1.64.0-alpha",
+  "summary": "Reports columns, fields and properties that are really enums, scored from code, DFMs, the repository and the database; read only",
+  "intro": "Read this when you look for the places a Delphi enum (and the D_BYTETAG domain) should replace a bare code. `drag-lint repo enum-candidates --db <index>` scans the indexes with the same engine as the used-as-enum rule (the per-file view of the same facts), joins the repository (--repo reads the ISENUM column) and the database (--connection), drops a candidate with one distinct value, and prints a ranked report. It writes nothing; `repo enum-gen` turns the report into code.",
+  "wikiPage": "enum-candidates",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "repo",
+      "sub": "enum-candidates",
+      "usage": "drag-lint repo enum-candidates --db <index> [--db <index> ...] [--project <x.dproj>] [--repo <file.dlrepo>] [--connection \"<firebird>\"] [--fields \"A,B\"] [--json] [--output <file>]",
+      "flags": [
+        {
+          "name": "--db",
+          "arg": "<index>"
+        },
+        {
+          "name": "--project",
+          "arg": "<x.dproj>"
+        },
+        {
+          "name": "--repo",
+          "arg": "<file.dlrepo>"
+        },
+        {
+          "name": "--connection",
+          "arg": "\"<firebird>\""
+        },
+        {
+          "name": "--fields",
+          "arg": "\"A,B\""
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--output",
+          "arg": "<file>"
+        }
+      ],
+      "helpOrder": 131,
+      "help": ["  drag-lint repo enum-candidates --db <index> [--db <index> ...] [--project <x.dproj>] [--repo <file.dlrepo>] [--connection \"<firebird>\"] [--fields \"A,B\"] [--json] [--output <file>]   (ORM3 E1, read-only: the columns, fields and properties that are really enums -- a CHAR(1) holding A / R, a SMALLINT holding 1 / 2 / 3 -- scored high / medium / low from the code of the indexes, the DFMs, the repository (--repo reads its ISENUM column) and the live database (--connection); a candidate with one distinct value is dropped; the used-as-enum rule (OFF by default) is the per-file view of the same facts)"]
+    }
+  ],
+  "audience": "both",
+  "questions": [
+    {
+      "ask": "Which columns and fields are really enums?",
+      "command": "drag-lint repo enum-candidates --db <client.sqlite> --db <server.sqlite> --json --output c.json"
+    }
+  ],
+  "verified": {
+    "date": "2026-12-02",
+    "by": "ENGINE",
+    "build": "1.64.0-alpha",
+    "surfaceHash": "13b49dc3e75bcfd4eed3328c49881e25930371fadc001142bf2de83a7a8e5b11"
+  }
+}

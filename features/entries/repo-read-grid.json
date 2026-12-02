@@ -50,7 +50,7 @@
         }
       ],
       "helpOrder": 117,
-      "help": ["  drag-lint repo read-grid      --dfm <file.dfm> [--unit <file.pas>] [--from <view>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]   (reads the columns of every TcxGridDBTableView and TDBGrid of the form, or with --from ONE view or grid, into the field repository: DL_GRID_COLUMNS caption, field, width, editor class + Properties lines, event names; a column with no field or a field its dataset lacks becomes a graphic (OnCustomDrawCell) or text unbound entry of the table; banded / layout views are 1.61; a stored column the view lost is an unchecked delete; no --apply = dry run; the repository gets a backup before the first write; a --select file needs the # plan line of its dry run; needs repository schema 6, schema 7 for banded / layout views (repo migrate --apply); exit 1 form / view / write failure, 2 usage or bad --select file)"]
+      "help": ["  drag-lint repo read-grid      --dfm <file.dfm> [--unit <file.pas>] [--from <view>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]   (reads the columns of every TcxGridDBTableView, FDGridProvider TFDGPGridTableView (1.64: stored as TcxGridDBTableView, table from DescribeKey TABLE=) and TDBGrid of the form, or with --from ONE view or grid, into the field repository: DL_GRID_COLUMNS caption, field, width, editor class + Properties lines, event names; a column with no field or a field its dataset lacks becomes a graphic (OnCustomDrawCell) or text unbound entry of the table; banded / layout views are 1.61; a stored column the view lost is an unchecked delete; no --apply = dry run; the repository gets a backup before the first write; a --select file needs the # plan line of its dry run; needs repository schema 6, schema 7 for banded / layout views (repo migrate --apply); exit 1 form / view / write failure, 2 usage or bad --select file)"]
     }
   ],
   "audience": "both",
@@ -69,9 +69,9 @@
     }
   ],
   "verified": {
-    "date": "2026-11-30",
+    "date": "2026-12-02",
     "by": "ENGINE",
-    "build": "1.61.0-alpha",
-    "surfaceHash": "1050ca3145f85664a1803326973cfa667d611e06eb5fb0add8d2f30ce179cc5f"
+    "build": "1.64.0-alpha",
+    "surfaceHash": "b3a4bd01a748f2475cf5a367f5cac2c88a850c06d543b9fa354aa76690ab496b"
   }
 }

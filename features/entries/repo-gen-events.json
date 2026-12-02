@@ -54,7 +54,7 @@
         }
       ],
       "helpOrder": 120,
-      "help": ["  drag-lint repo gen-events     --dfm <file.dfm> [--unit <file.pas>] --to <view> [--table <TABLE>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]   (for every column of a TcxGridDBTableView / TcxGridDBBandedTableView / TcxGridDBLayoutView bound to a field whose repository row holds event code: a NEW handler COLUMN+Event (published declaration + method whose body is a hashed DLFR region with {{FIELD}} macros expanded) and the event assigned in the DFM; events: OnGetDisplayText, OnCustomDrawCell, OnGetDataText, OnGetProperties, OnGetCellHint; a table view takes OnGetDisplayText / OnCustomDrawCell from DL_FIELDS_INFO.GRID_DISPLAYTEXT_BODY / GRID_DRAWCELL_BODY and every other event from DL_LAYOUT_EVENTS layout DBTable, a banded / layout view from DL_LAYOUT_EVENTS layout DBBanded / DBLayout; add only: an assigned event is reported, never replaced; blocked: no unit, an unknown event, two bodies for one field and event, a handler name the unit has, a type unit the interface uses clause lacks, a macro the dataset cannot resolve; table = --table, else the dataset's; every byte outside a change stays, the new DFM is checked by the Delphi reader first, each changed file gets a backup; no --apply = dry run; a --select file needs the # plan line of its dry run; exit 1 form / view / repository (below schema 3) / write error, 2 usage)"]
+      "help": ["  drag-lint repo gen-events     --dfm <file.dfm> [--unit <file.pas>] --to <view> [--table <TABLE>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]   (for every column of a TcxGridDBTableView / TcxGridDBBandedTableView / TcxGridDBLayoutView / FDGridProvider TFDGPGridTableView (1.64: macros in the provider dialect, table from DescribeKey TABLE=) bound to a field whose repository row holds event code: a NEW handler COLUMN+Event (published declaration + method whose body is a hashed DLFR region with {{FIELD}} macros expanded) and the event assigned in the DFM; events: OnGetDisplayText, OnCustomDrawCell, OnGetDataText, OnGetProperties, OnGetCellHint; a table view takes OnGetDisplayText / OnCustomDrawCell from DL_FIELDS_INFO.GRID_DISPLAYTEXT_BODY / GRID_DRAWCELL_BODY and every other event from DL_LAYOUT_EVENTS layout DBTable, a banded / layout view from DL_LAYOUT_EVENTS layout DBBanded / DBLayout; add only: an assigned event is reported, never replaced; blocked: no unit, an unknown event, two bodies for one field and event, a handler name the unit has, a type unit the interface uses clause lacks, a macro the dataset cannot resolve; table = --table, else the dataset's; every byte outside a change stays, the new DFM is checked by the Delphi reader first, each changed file gets a backup; no --apply = dry run; a --select file needs the # plan line of its dry run; exit 1 form / view / repository (below schema 3) / write error, 2 usage)"]
     }
   ],
   "audience": "both",
@@ -69,9 +69,9 @@
     }
   ],
   "verified": {
-    "date": "2026-11-30",
+    "date": "2026-12-02",
     "by": "ENGINE",
-    "build": "1.61.0-alpha",
-    "surfaceHash": "364fef0a840364dd7582264dc0bcc56d31014ae162c1d9e010f2373ccb8da040"
+    "build": "1.64.0-alpha",
+    "surfaceHash": "169231cfbf42081317481a27e2a4ba5e33bee9fb9e1661d9e1f6707ee1f67237"
   }
 }

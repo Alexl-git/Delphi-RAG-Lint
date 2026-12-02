@@ -36,3 +36,16 @@ Not reported: `IBar` not declared in the index (a library interface), `TFoo` not
 
 ## Fixtures
 `tests\fixtures\v164\di-project\` (`main`, `noreg`, `nodpr`), runner `tests\autotest\run_v164_di_project.ps1`: every `// FIRE <rule>` line must report and every other line stay silent.
+## Spring4D AST rules (1.64, lane D2)
+
+Three more `dependency-injection` rules that read one parse tree (no index fact):
+
+* `di-resolve-in-loop` (hint, ON): a `Resolve` call inside a loop body.
+* `di-service-locator` (hint, OFF): a `Resolve` call outside the composition root (service-locator use).
+* `di-registration-error-swallowed` (warning, ON): a registration inside a `try ... except` whose handler
+  swallows the exception. One finding per swallowing helper routine, not one per call site. Same-unit
+  helpers only.
+
+```
+drag-lint lint <file.pas> --rule di-resolve-in-loop
+```
