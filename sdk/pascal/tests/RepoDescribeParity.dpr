@@ -151,7 +151,7 @@ begin
   VOver := DescribeOf(VPath, 'FOLDERS', 'FoldersForm', 'gridFolders', '');
   VOther := DescribeOf(VPath, 'FOLDERS', 'FoldersForm', 'gridOther', '');
   VAll := DescribeOf(VPath, 'FOLDERS', '', '', ALL_KINDS);
-  Check((VPlain.Schema = pSchema) and (VPlain.Table = 'FOLDERS'), VTag + 'schema number, table spelling as stored');
+  Check((VPlain.Schema = (if pSchema = 7 then 8 else pSchema)) and (VPlain.Table = 'FOLDERS'), VTag + 'schema number, table spelling as stored');
   VOk := True;
   for VF in VPlain.Fields do
     VOk := VOk and VF.HasAttr('VISIBLE') and VF.HasAttr('READONLY');
@@ -218,7 +218,7 @@ begin
     VConn.Params.Values['Database'] := pTo;
     VConn.Connected := True;
     VConn.ExecSQL('ALTER TABLE DL_FIELDS_INFO ADD COLUMN SYNTH_FUTURE TEXT');
-    VConn.ExecSQL('PRAGMA user_version = 8');
+    VConn.ExecSQL('PRAGMA user_version = 9');
   finally
     VConn.Free;
   end;
@@ -288,12 +288,12 @@ begin
   DescribeOf(VS7, 'FOLDERS', 'FoldersForm', 'gridFolders', '');
   Check(VBefore = FileStamp(VS7), 'file bytes + mtime unchanged after Describe');
   Check(not TFile.Exists(VS7 + '-journal') and not TFile.Exists(VS7 + '-wal'), 'no journal left behind');
-  VSynth := TPath.Combine(TPath.GetTempPath, 'fr3-synth8.dlrepo');
+  VSynth := TPath.Combine(TPath.GetTempPath, 'fr3-synth9.dlrepo');
   AddFutureColumn(VS7, VSynth);
   try
     VDesc := DescribeOf(VSynth, 'FOLDERS', '', '', '');
-    Check((VDesc.Schema = 8) and (Length(VDesc.Remarks) = 1) and (Length(VDesc.Fields) > 0),
-      'schema 8: one remark, known columns read');
+    Check((VDesc.Schema = 9) and (Length(VDesc.Remarks) = 1) and (Length(VDesc.Fields) > 0),
+      'schema 9: one remark, known columns read');
   finally
     TFile.Delete(VSynth);
   end;

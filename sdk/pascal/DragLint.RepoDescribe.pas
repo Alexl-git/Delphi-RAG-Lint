@@ -12,7 +12,7 @@ uses
 
 const
   /// <summary>Highest repository schema this reader knows; a newer file is read by its known columns only.</summary>
-  DL_REPO_DESCRIBE_MAX_SCHEMA = 7;
+  DL_REPO_DESCRIBE_MAX_SCHEMA = 8;
   /// <summary>Lowest schema the reader accepts; an older file must go through `drag-lint repo migrate` first.</summary>
   DL_REPO_DESCRIBE_MIN_SCHEMA = 2;
   /// <summary>Kinds offered when the caller names none (internal-calc and aggregate are never offered by default).</summary>

@@ -382,7 +382,7 @@ end;
 
 procedure TestSeed;
 var
-  vModel, vOld: TFbSchemaModel;
+  vModel, vOld, vBig: TFbSchemaModel;
   vConn: TFDConnection;
   vSet: TFrChangeSet;
   vWarn: TArray<string>;
@@ -463,6 +463,19 @@ begin
     vSet := PlanSchemaChanges(vConn, vModel, ssmSeed, vWarn);
     Check('S13 a schema-7 repository gets no schema-8 change (it has no such tables)',
       (CountOf(vSet, 'DL_TABLES_INFO', fcoInsert) = 0) and (CountOf(vSet, 'DL_FIELDS_INFO', fcoInsert) > 0));
+  finally
+    vConn.Free;
+  end;
+
+  { FR-BUGS B2: a generator START WITH above 2^31 must survive the seed (the integer parameters were 32-bit) }
+  vBig := ReadDdlText('CREATE SEQUENCE SEQ_BIG START WITH 3000000000 INCREMENT BY 1;', 'big.sql').Model;
+  vConn := NewRepo('seed8big');
+  try
+    vSet := PlanSchemaChanges(vConn, vBig, ssmSeed, vWarn);
+    ApplySchemaChanges(vConn, vBig, ssmSeed, vSet.Changes, Now);
+    Check('S14 a generator INITIAL_VALUE of 3000000000 is stored as 3000000000 (64-bit parameters)',
+      Scalar(vConn, 'SELECT "INITIAL_VALUE" || '''' FROM "DL_GENERATORS" WHERE "GENERATOR_NAME" = ''SEQ_BIG''') = '3000000000',
+      Scalar(vConn, 'SELECT "INITIAL_VALUE" || '''' FROM "DL_GENERATORS" WHERE "GENERATOR_NAME" = ''SEQ_BIG'''));
   finally
     vConn.Free;
   end;
