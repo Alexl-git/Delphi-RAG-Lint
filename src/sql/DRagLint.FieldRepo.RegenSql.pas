@@ -1,0 +1,384 @@
+unit DRagLint.FieldRepo.RegenSql;
+
+{ drag-lint 1.64 -- lane RG-A (SPEC-db-regeneration sections 3 and 4, files 10 / 20 / 25 / 40 / 45 / 50 / 55 / 57 /
+  90): the DDL text of a regeneration plan, written from the schema model of DRagLint.FieldRepo.FbSchemaRead.
+  Pure: no database is touched. Types come from the Firebird dialect of DRagLint.FieldRepo.DbProviderFb
+  (TypeClause); the statements the dialect does not have yet (CREATE TABLE without constraints, keys, indices,
+  sequences, computed columns -- the RG-DIALECT items that did not ship in 1.63) live here until they are folded
+  into IFrDbDialect. }
+
+interface
+
+uses
+  System.SysUtils,
+  DRagLint.FieldRepo.FbSchemaRead;
+
+type
+  /// <summary>Raised when a schema fact cannot be written as DDL (a type the dialect has no clause for).</summary>
+  ERgSqlError = class(Exception);
+
+/// <summary>The type part of a column declaration: the quoted domain name, or the inline type with its character
+/// set (CHAR / VARCHAR / text BLOB).</summary>
+/// <param name="pColumn">The column.</param>
+/// <returns>E.g. "D_CODE", VARCHAR(40) CHARACTER SET UTF8, NUMERIC(15,2), BLOB SUB_TYPE 1 CHARACTER SET UTF8.</returns>
+/// <exception cref="ERgSqlError">The inline type has no DDL clause (unknown type code, no length, odd charset).</exception>
+function ColumnTypeText(const pColumn: TFbColumn): string;
+
+/// <summary>A full column declaration for CREATE TABLE: name, type, identity, own default, NOT NULL, COLLATE.</summary>
+/// <param name="pColumn">A stored (not computed) column.</param>
+/// <param name="pModel">The model the column belongs to (its domains decide whether NOT NULL / COLLATE are the
+/// domain's or the column's own).</param>
+/// <returns>The declaration without a trailing comma.</returns>
+/// <exception cref="ERgSqlError">As ColumnTypeText.</exception>
+/// <remarks>NOT NULL is written only when the domain does not already carry it; an identity column is NOT NULL by
+/// itself and gets no clause. COLLATE only when it differs from the domain's.</remarks>
+function ColumnDeclaration(const pColumn: TFbColumn; const pModel: TFbSchemaModel): string;
+
+/// <summary>CREATE DOMAIN with type, default, NOT NULL, CHECK and COLLATE (file 10-domains.sql).</summary>
+/// <param name="pDomain">The domain.</param>
+/// <returns>One statement without terminator.</returns>
+/// <exception cref="ERgSqlError">The domain type has no DDL clause.</exception>
+function DomainStatement(const pDomain: TFbDomain): string;
+
+/// <summary>CREATE TABLE with the stored columns only -- no key, no CHECK, no computed column (file 20-tables.sql).</summary>
+/// <param name="pTable">The table; gtt-preserve / gtt-delete become CREATE GLOBAL TEMPORARY TABLE ... ON COMMIT.</param>
+/// <param name="pModel">The model holding the table's columns and the domains.</param>
+/// <returns>One statement; columns in Position order (ties by name).</returns>
+/// <exception cref="ERgSqlError">The table has no stored column, or a column type has no DDL clause.</exception>
+function CreateTableStatement(const pTable: TFbTable; const pModel: TFbSchemaModel): string;
+
+/// <summary>CREATE SEQUENCE with START WITH and INCREMENT BY (file 25-generators.sql).</summary>
+/// <param name="pGenerator">The sequence.</param>
+/// <returns>One statement.</returns>
+function SequenceStatement(const pGenerator: TFbGenerator): string;
+
+/// <summary>ALTER TABLE ADD CONSTRAINT for a PK, UNIQUE, CHECK or FOREIGN KEY constraint (files 40 / 50 / 55).</summary>
+/// <param name="pConstraint">The constraint.</param>
+/// <param name="pModel">The model; a FOREIGN KEY's referenced columns come from its RefConstraint there.</param>
+/// <returns>One statement; the backing index name is kept with USING [DESC] INDEX when the model knows it.</returns>
+/// <exception cref="ERgSqlError">Unknown kind, a CHECK without text, or a FOREIGN KEY whose referenced constraint is
+/// not in the model.</exception>
+function ConstraintStatement(const pConstraint: TFbConstraint; const pModel: TFbSchemaModel): string;
+
+/// <summary>CREATE [UNIQUE] [DESCENDING] INDEX on columns or COMPUTED BY, plus ALTER INDEX INACTIVE when the index is
+/// inactive (file 57-indices.sql).</summary>
+/// <param name="pIndex">The index.</param>
+/// <returns>One or two statements.</returns>
+function IndexStatements(const pIndex: TFbIndex): TArray<string>;
+
+/// <summary>The computed columns of one table: ALTER TABLE ADD ... COMPUTED BY, then ALTER COLUMN POSITION back to the
+/// source position (file 45-computed.sql).</summary>
+/// <param name="pTable">Table name.</param>
+/// <param name="pModel">The model.</param>
+/// <returns>Two statements per computed column, in Position order; empty when the table has none.</returns>
+/// <exception cref="ERgSqlError">A computed column type has no DDL clause.</exception>
+function ComputedStatements(const pTable: string; const pModel: TFbSchemaModel): TArray<string>;
+
+/// <summary>COMMENT ON for every described table, column, domain, sequence and index of the model (part of file
+/// 90-comments.sql; procedural objects come from DRagLint.FieldRepo.RegenProc).</summary>
+/// <param name="pModel">The model.</param>
+/// <returns>Statements in kind order (domains, sequences, tables, columns, indices), each kind by name.</returns>
+function SchemaCommentStatements(const pModel: TFbSchemaModel): TArray<string>;
+
+/// <summary>A plain SQL file: the header lines as -- comments, then every statement followed by ';'.</summary>
+/// <param name="pHeader">Comment lines (without the -- prefix).</param>
+/// <param name="pStatements">Statements without terminator.</param>
+/// <returns>The text; every line ends with CRLF; same input = same text.</returns>
+function SqlFileText(const pHeader, pStatements: TArray<string>): string;
+
+/// <summary>The stored columns of a table, or its computed ones, in Position order (ties by name).</summary>
+/// <param name="pModel">The model.</param>
+/// <param name="pTable">Table name (exact).</param>
+/// <param name="pComputed">True = only COMPUTED BY columns; False = only stored ones.</param>
+/// <returns>The columns.</returns>
+function TableColumns(const pModel: TFbSchemaModel; const pTable: string; pComputed: Boolean): TArray<TFbColumn>;
+
+implementation
+
+uses
+  System.Generics.Collections,
+  System.Generics.Defaults,
+  DRagLint.FieldRepo.Schema,
+  DRagLint.FieldRepo.DbProvider,
+  DRagLint.FieldRepo.DbProviderFb,
+  DRagLint.FieldRepo.RegenProc;
+
+const
+  FB_BLOB_TYPE = 261;
+  BLOB_SUB_TEXT = 1;
+  RULE_DEFAULT = 'RESTRICT';
+  SYSTEM_PREFIX = 'RDB$';
+  KIND_PK = 'PK';
+  KIND_UNIQUE = 'UNIQUE';
+  KIND_FK = 'FK';
+  KIND_CHECK = 'CHECK';
+
+function TypeFactsOf(pType, pSub, pLength, pChars, pScale, pPrecision: Integer; const pCharset: string): TFrTypeFacts;
+begin
+  Result := Default(TFrTypeFacts);
+  Result.FieldType := pType;
+  Result.SubType := pSub;
+  Result.ByteLength := pLength;
+  Result.CharLength := pChars;
+  Result.Scale := pScale;
+  Result.Precision := pPrecision;
+  Result.Charset := pCharset;
+end;
+
+{ The inline type with its character set; '' never returned (raises instead). }
+function InlineType(const pFacts: TFrTypeFacts; const pWhat: string): string;
+begin
+  Result := FirebirdDialect.TypeClause(pFacts, True);
+  if Result = '' then
+    raise ERgSqlError.CreateFmt('%s: type %d sub_type %d has no DDL clause', [pWhat, pFacts.FieldType, pFacts.SubType]);
+  if (pFacts.FieldType = FB_BLOB_TYPE) and (pFacts.SubType = BLOB_SUB_TEXT) and (pFacts.Charset <> '') then
+    Result := Result + ' CHARACTER SET ' + pFacts.Charset;
+end;
+
+function ColumnTypeText(const pColumn: TFbColumn): string;
+begin
+  if pColumn.DomainName <> '' then
+    Exit(QuoteName(pColumn.DomainName));
+  Result := InlineType(TypeFactsOf(pColumn.FieldType, pColumn.SubType, pColumn.FieldLength, pColumn.CharLength,
+    pColumn.Scale, pColumn.Precision, pColumn.Charset), pColumn.TableName + '.' + pColumn.ColumnName);
+end;
+
+function FindDomain(const pModel: TFbSchemaModel; const pName: string; out pDomain: TFbDomain): Boolean;
+var
+  vDomain: TFbDomain;
+begin
+  for vDomain in pModel.Domains do
+    if vDomain.Name = pName then
+    begin
+      pDomain := vDomain;
+      Exit(True);
+    end;
+  pDomain := Default(TFbDomain);
+  Result := False;
+end;
+
+function IdentityClause(const pColumn: TFbColumn): string;
+begin
+  Result := Format(' GENERATED %s AS IDENTITY (START WITH %d INCREMENT BY %d)',
+    [if pColumn.Identity = fiAlways then 'ALWAYS' else 'BY DEFAULT', pColumn.IdentityStart, pColumn.IdentityIncrement]);
+end;
+
+function ColumnDeclaration(const pColumn: TFbColumn; const pModel: TFbSchemaModel): string;
+var
+  vDomain: TFbDomain;
+  vHasDomain: Boolean;
+begin
+  vHasDomain := (pColumn.DomainName <> '') and FindDomain(pModel, pColumn.DomainName, vDomain);
+  Result := QuoteName(pColumn.ColumnName) + ' ' + ColumnTypeText(pColumn);
+  if pColumn.Identity <> fiNone then
+    Result := Result + IdentityClause(pColumn)
+  else if pColumn.OwnDefaultSource <> '' then
+    Result := Result + ' ' + pColumn.OwnDefaultSource;
+  if (pColumn.NullFlag = 1) and (pColumn.Identity = fiNone) and not (vHasDomain and (vDomain.NullFlag = 1)) then
+    Result := Result + ' NOT NULL';
+  if (pColumn.Collation <> '') and not (vHasDomain and (vDomain.Collation = pColumn.Collation)) then
+    Result := Result + ' COLLATE ' + pColumn.Collation;
+end;
+
+function DomainStatement(const pDomain: TFbDomain): string;
+begin
+  Result := 'CREATE DOMAIN ' + QuoteName(pDomain.Name) + ' AS ' + InlineType(TypeFactsOf(pDomain.FieldType,
+    pDomain.SubType, pDomain.FieldLength, pDomain.CharLength, pDomain.Scale, pDomain.Precision, pDomain.Charset),
+    'domain ' + pDomain.Name);
+  if pDomain.DefaultSource <> '' then
+    Result := Result + ' ' + pDomain.DefaultSource;
+  if pDomain.NullFlag = 1 then
+    Result := Result + ' NOT NULL';
+  if pDomain.CheckSource <> '' then
+    Result := Result + ' ' + pDomain.CheckSource;
+  if pDomain.Collation <> '' then
+    Result := Result + ' COLLATE ' + pDomain.Collation;
+end;
+
+function TableColumns(const pModel: TFbSchemaModel; const pTable: string; pComputed: Boolean): TArray<TFbColumn>;
+var
+  vColumn: TFbColumn;
+  vList: TList<TFbColumn>;
+begin
+  vList := TList<TFbColumn>.Create;
+  try
+    for vColumn in pModel.Columns do
+      if (vColumn.TableName = pTable) and ((vColumn.ComputedSource <> '') = pComputed) then
+        vList.Add(vColumn);
+    vList.Sort(TComparer<TFbColumn>.Construct(
+      function(const pLeft, pRight: TFbColumn): Integer
+      begin
+        Result := pLeft.Position - pRight.Position;
+        if Result = 0 then
+          Result := CompareStr(pLeft.ColumnName, pRight.ColumnName);
+      end));
+    Result := vList.ToArray;
+  finally
+    vList.Free;
+  end;
+end;
+
+function CreateTableStatement(const pTable: TFbTable; const pModel: TFbSchemaModel): string;
+var
+  vColumns: TArray<TFbColumn>;
+  vParts: TArray<string>;
+  i: Integer;
+begin
+  vColumns := TableColumns(pModel, pTable.Name, False);
+  if Length(vColumns) = 0 then
+    raise ERgSqlError.CreateFmt('table %s has no stored column', [pTable.Name]);
+  SetLength(vParts, Length(vColumns));
+  for i := 0 to High(vColumns) do
+    vParts[i] := ColumnDeclaration(vColumns[i], pModel);
+  if (pTable.RelationKind = REPO_RELKIND_GTT_PRESERVE) or (pTable.RelationKind = REPO_RELKIND_GTT_DELETE) then
+    Result := Format('CREATE GLOBAL TEMPORARY TABLE %s (%s) ON COMMIT %s ROWS', [QuoteName(pTable.Name),
+      string.Join(', ', vParts), if pTable.RelationKind = REPO_RELKIND_GTT_PRESERVE then 'PRESERVE' else 'DELETE'])
+  else
+    Result := Format('CREATE TABLE %s (%s)', [QuoteName(pTable.Name), string.Join(', ', vParts)]);
+end;
+
+function SequenceStatement(const pGenerator: TFbGenerator): string;
+begin
+  Result := Format('CREATE SEQUENCE %s START WITH %d INCREMENT BY %d', [QuoteName(pGenerator.Name),
+    pGenerator.InitialValue, pGenerator.IncrementBy]);
+end;
+
+function QuotedList(const pNames: TArray<string>): string;
+var
+  vParts: TArray<string>;
+  i: Integer;
+begin
+  SetLength(vParts, Length(pNames));
+  for i := 0 to High(pNames) do
+    vParts[i] := QuoteName(pNames[i]);
+  Result := string.Join(', ', vParts);
+end;
+
+function UsingIndex(const pConstraint: TFbConstraint): string;
+begin
+  Result := '';
+  { a system name (RDB$PRIMARY7, RDB$FOREIGN3 ...) is Firebird's to give again }
+  if (pConstraint.IndexName <> '') and not pConstraint.IndexName.StartsWith(SYSTEM_PREFIX) then
+    Result := ' USING ' + (if pConstraint.IndexDescending then 'DESC ' else '') + 'INDEX ' + QuoteName(pConstraint.IndexName);
+end;
+
+function RuleClause(const pWord, pRule: string): string;
+begin
+  Result := '';
+  if (pRule <> '') and not SameText(pRule, RULE_DEFAULT) then
+    Result := ' ON ' + pWord + ' ' + pRule;
+end;
+
+function ReferencedColumns(const pConstraint: TFbConstraint; const pModel: TFbSchemaModel): TArray<string>;
+var
+  vCon: TFbConstraint;
+begin
+  for vCon in pModel.Constraints do
+    if vCon.Name = pConstraint.RefConstraint then
+      Exit(vCon.Columns);
+  raise ERgSqlError.CreateFmt('foreign key %s: the referenced constraint %s is not in the plan',
+    [pConstraint.Name, pConstraint.RefConstraint]);
+end;
+
+function ConstraintStatement(const pConstraint: TFbConstraint; const pModel: TFbSchemaModel): string;
+var
+  vHead: string;
+begin
+  vHead := 'ALTER TABLE ' + QuoteName(pConstraint.TableName) + ' ADD CONSTRAINT ' + QuoteName(pConstraint.Name) + ' ';
+  if pConstraint.Kind = KIND_PK then
+    Result := vHead + 'PRIMARY KEY (' + QuotedList(pConstraint.Columns) + ')' + UsingIndex(pConstraint)
+  else if pConstraint.Kind = KIND_UNIQUE then
+    Result := vHead + 'UNIQUE (' + QuotedList(pConstraint.Columns) + ')' + UsingIndex(pConstraint)
+  else if pConstraint.Kind = KIND_FK then
+    Result := vHead + 'FOREIGN KEY (' + QuotedList(pConstraint.Columns) + ') REFERENCES ' + QuoteName(pConstraint.RefTable)
+      + ' (' + QuotedList(ReferencedColumns(pConstraint, pModel)) + ')' + RuleClause('UPDATE', pConstraint.UpdateRule)
+      + RuleClause('DELETE', pConstraint.DeleteRule) + UsingIndex(pConstraint)
+  else if (pConstraint.Kind = KIND_CHECK) and (pConstraint.CheckSource <> '') then
+    Result := vHead + pConstraint.CheckSource
+  else
+    raise ERgSqlError.CreateFmt('constraint %s: kind %s without the facts to write it', [pConstraint.Name, pConstraint.Kind]);
+end;
+
+function IndexStatements(const pIndex: TFbIndex): TArray<string>;
+var
+  vText: string;
+begin
+  vText := 'CREATE ' + (if pIndex.Unique then 'UNIQUE ' else '') + (if pIndex.Descending then 'DESCENDING ' else '')
+    + 'INDEX ' + QuoteName(pIndex.Name) + ' ON ' + QuoteName(pIndex.TableName) + ' ';
+  if pIndex.ExpressionSource <> '' then
+    vText := vText + 'COMPUTED BY ' + pIndex.ExpressionSource
+  else
+    vText := vText + '(' + QuotedList(pIndex.Segments) + ')';
+  Result := [vText];
+  if pIndex.Inactive then
+    Result := Result + ['ALTER INDEX ' + QuoteName(pIndex.Name) + ' INACTIVE'];
+end;
+
+function ComputedStatements(const pTable: string; const pModel: TFbSchemaModel): TArray<string>;
+var
+  vColumn: TFbColumn;
+  vType: string;
+begin
+  Result := nil;
+  for vColumn in TableColumns(pModel, pTable, True) do
+  begin
+    vType := '';
+    if (vColumn.DomainName = '') and (vColumn.FieldType <> 0) then { 0 = the DDL reader left the type to Firebird }
+      vType := InlineType(TypeFactsOf(vColumn.FieldType, vColumn.SubType, vColumn.FieldLength, vColumn.CharLength,
+        vColumn.Scale, vColumn.Precision, vColumn.Charset), pTable + '.' + vColumn.ColumnName) + ' ';
+    Result := Result + [Format('ALTER TABLE %s ADD %s %sCOMPUTED BY %s', [QuoteName(pTable), QuoteName(vColumn.ColumnName),
+      vType, vColumn.ComputedSource]), Format('ALTER TABLE %s ALTER COLUMN %s POSITION %d', [QuoteName(pTable),
+      QuoteName(vColumn.ColumnName), vColumn.Position + 1])];
+  end;
+end;
+
+function CommentOn(const pTarget, pText: string): string;
+begin
+  Result := 'COMMENT ON ' + pTarget + ' IS ' + QuoteText(pText);
+end;
+
+function SchemaCommentStatements(const pModel: TFbSchemaModel): TArray<string>;
+var
+  vDomain: TFbDomain;
+  vGenerator: TFbGenerator;
+  vTable: TFbTable;
+  vColumn: TFbColumn;
+  vIndex: TFbIndex;
+begin
+  Result := nil;
+  for vDomain in pModel.Domains do
+    if vDomain.Description <> '' then
+      Result := Result + [CommentOn('DOMAIN ' + QuoteName(vDomain.Name), vDomain.Description)];
+  for vGenerator in pModel.GeneratorFacts do
+    if vGenerator.Description <> '' then
+      Result := Result + [CommentOn('SEQUENCE ' + QuoteName(vGenerator.Name), vGenerator.Description)];
+  for vTable in pModel.Tables do
+    if vTable.Description <> '' then
+      Result := Result + [CommentOn('TABLE ' + QuoteName(vTable.Name), vTable.Description)];
+  for vColumn in pModel.Columns do
+    if vColumn.Description <> '' then
+      Result := Result + [CommentOn('COLUMN ' + QuoteName(vColumn.TableName) + '.' + QuoteName(vColumn.ColumnName),
+        vColumn.Description)];
+  for vIndex in pModel.Indices do
+    if vIndex.Description <> '' then
+      Result := Result + [CommentOn('INDEX ' + QuoteName(vIndex.Name), vIndex.Description)];
+end;
+
+function SqlFileText(const pHeader, pStatements: TArray<string>): string;
+var
+  vBuilder: TStringBuilder;
+  vLine: string;
+begin
+  vBuilder := TStringBuilder.Create;
+  try
+    for vLine in pHeader do
+      vBuilder.Append('-- ').Append(vLine).Append(#13#10);
+    for vLine in pStatements do
+      vBuilder.Append(vLine).Append(';').Append(#13#10);
+    Result := vBuilder.ToString;
+  finally
+    vBuilder.Free;
+  end;
+end;
+
+end.
