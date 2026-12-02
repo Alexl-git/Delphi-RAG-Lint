@@ -133,6 +133,10 @@ TABLES = {
     'ref_element_types': (
         RK('r', 'f') + ", x.type_qname, " + SK('t', 'tf'),
         "ref_element_types x " + REF('r', 'f', 'x.ref_id') + " " + SYM('t', 'tf', 'x.type_symbol_id'), "lower(f.path)"),
+    # 1.63 FOLD-RES F6: element type of an A[i] subscript (same shape as ref_element_types).
+    'ref_subscript_types': (
+        RK('r', 'f') + ", x.type_qname, " + SK('t', 'tf'),
+        "ref_subscript_types x " + REF('r', 'f', 'x.ref_id') + " " + SYM('t', 'tf', 'x.type_symbol_id'), "lower(f.path)"),
     'ref_receivers': (
         RK('r', 'f') + ", " + RK('q', 'qf'),
         "ref_receivers x " + REF('r', 'f', 'x.ref_id') + " " + REF('q', 'qf', 'x.receiver_ref_id'), "lower(f.path)"),
