@@ -353,7 +353,7 @@ begin
   if Length(FormSyms) = 0 then Exit;
   var Csv: string;
   try
-    Csv:= GenerateFormsCsv(AStore.DbPath, if AProjectPath <> '' then AProjectPath else Dpr, '');
+    Csv:= GenerateFormsCsvReadOnly(AStore.DbPath, if AProjectPath <> '' then AProjectPath else Dpr, '');
   except
     on E: Exception do
     begin
