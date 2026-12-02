@@ -54,10 +54,18 @@ type
     property Components[Index: Integer]: TLrComponent read GetComponent;
   end;
 
+  TLrEnum<T> = class
+  public
+    Current: T;
+    Index: Integer;
+  end;
+
   TLrGList<T> = class
   private
     function GetItem(Index: Integer): T;
   public
+    Arr: TArray<T>;
+    function GetEnumerator: TLrEnum<T>;
     property Items[Index: Integer]: T read GetItem; default;
   end;
 
@@ -86,6 +94,11 @@ end;
 function TLrGList<T>.GetItem(Index: Integer): T;
 begin
   Result := Default(T);
+end;
+
+function TLrGList<T>.GetEnumerator: TLrEnum<T>;
+begin
+  Result := nil;
 end;
 
 end.

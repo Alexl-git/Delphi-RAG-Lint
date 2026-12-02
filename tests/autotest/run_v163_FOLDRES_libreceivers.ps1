@@ -11,9 +11,9 @@
   of the library type declaring it (`TLrGList<T>.Items: T`) -- the library cannot say what T is at the site, and the
   library's own global type named `T` must not be picked.
   Hermetic: tests\fixtures\v163-foldres\libreceivers\lib is indexed as the library store, app as the project.
-  POSITIVE CONTROL: `DS.FieldByName('A').AsString` (line 32, a call receiver) binds on the base engine already.
-  NEGATIVE TWINS: `H.GL[0].Name` (generic default property) and `DS.Fields[0].Missing` (no such member) stay unbound.
-  RED on lane/v163-ext-int ae9b5d56c: lines 24-29 unbound.
+  POSITIVE CONTROL: `DS.FieldByName('A').AsString` (line 33, a call receiver) binds on the base engine already.
+  NEGATIVE TWINS: `H.GL[0].Name` (generic default property, line 31) and `DS.Fields[0].Missing` (no such member, line 32) stay unbound.
+  RED on lane/v163-ext-int ae9b5d56c: lines 25-30 unbound. Twins 34-36 pin the generic guard: a type ARGUMENT steps, the parameter itself declines.
 
   Usage: pwsh -File tests\autotest\run_v163_FOLDRES_libreceivers.ps1 [-Exe <drag-lint.exe>]
 #>
@@ -65,30 +65,35 @@ try {
 
   $rows = Sql ("SELECT r.start_line AS l, r.start_col AS c, r.name_text AS n, r.external_target AS x FROM refs r " +
                "JOIN files f ON f.id = r.file_id WHERE f.path LIKE '%LrUse.pas' AND r.kind IN ('member-access', 'call') " +
-               "AND r.start_line BETWEEN 24 AND 32 ORDER BY r.start_line, r.start_col")
+               "AND r.start_line BETWEEN 25 AND 36 ORDER BY r.start_line, r.start_col")
   function LastAt([int]$Line) { @($rows | Where-Object { [int]$_.l -eq $Line }) | Select-Object -Last 1 }
   $want = [ordered]@{
-    '24' = @('AsString', 'LrLib.TLrField.AsString', 'DS.Fields[0].AsString (member of a library type, then its default property)')
-    '25' = @('AsString', 'LrLib.TLrParam.AsString', 'AParams[0].AsString (a library-typed parameter, default property)')
-    '26' = @('Name', 'LrLib.TLrParam.Name', 'AParams.Items[1].Name (indexed default property by name)')
-    '27' = @('Name', 'LrLib.TLrComponent.Name', 'Comp.Components[0].Name (indexed, not default)')
-    '28' = @('AsString', 'LrLib.TLrField.AsString', 'DS.Arr[0].AsString (TArray<TLrField> member)')
-    '29' = @('AsString', 'LrLib.TLrField.AsString', 'DS.Fields[0].DataSet.Fields[1].AsString (two subscripts)')
-    '32' = @('AsString', 'LrLib.TLrField.AsString', 'POSITIVE CONTROL: DS.FieldByName(..).AsString')
+    '25' = @('AsString', 'LrLib.TLrField.AsString', 'DS.Fields[0].AsString (member of a library type, then its default property)')
+    '26' = @('AsString', 'LrLib.TLrParam.AsString', 'AParams[0].AsString (a library-typed parameter, default property)')
+    '27' = @('Name', 'LrLib.TLrParam.Name', 'AParams.Items[1].Name (indexed default property by name)')
+    '28' = @('Name', 'LrLib.TLrComponent.Name', 'Comp.Components[0].Name (indexed, not default)')
+    '29' = @('AsString', 'LrLib.TLrField.AsString', 'DS.Arr[0].AsString (TArray<TLrField> member)')
+    '30' = @('AsString', 'LrLib.TLrField.AsString', 'DS.Fields[0].DataSet.Fields[1].AsString (two subscripts)')
+    '33' = @('AsString', 'LrLib.TLrField.AsString', 'POSITIVE CONTROL: DS.FieldByName(..).AsString')
   }
   foreach ($k in $want.Keys) {
     $r = LastAt ([int]$k)
     Check ("line {0}: {1} -> {2}" -f $k, $want[$k][2], $want[$k][1]) (($null -ne $r) -and ($r.n -eq $want[$k][0]) -and ($r.x -eq $want[$k][1])) ("got: " + ($r | ConvertTo-Json -Compress))
   }
-  $mid = @($rows | Where-Object { [int]$_.l -eq 29 -and $_.n -eq 'DataSet' })
-  Check 'line 29: the middle step DataSet binds to LrLib.TLrField.DataSet' (($mid.Count -eq 1) -and ($mid[0].x -eq 'LrLib.TLrField.DataSet')) ("got: " + ($mid | ConvertTo-Json -Compress))
-  $g = LastAt 30
-  Check 'NEGATIVE TWIN line 30: H.GL[0].Name (generic default property) stays unbound -- never LrLib.T.Name' (($null -ne $g) -and ($g.n -eq 'Name') -and ($null -eq $g.x)) ("got: " + ($g | ConvertTo-Json -Compress))
-  $m = LastAt 31
-  Check 'NEGATIVE TWIN line 31: DS.Fields[0].Missing (no such member) stays unbound' (($null -ne $m) -and ($m.n -eq 'Missing') -and ($null -eq $m.x)) ("got: " + ($m | ConvertTo-Json -Compress))
+  $mid = @($rows | Where-Object { [int]$_.l -eq 30 -and $_.n -eq 'DataSet' })
+  Check 'line 30: the middle step DataSet binds to LrLib.TLrField.DataSet' (($mid.Count -eq 1) -and ($mid[0].x -eq 'LrLib.TLrField.DataSet')) ("got: " + ($mid | ConvertTo-Json -Compress))
+  $g = LastAt 31
+  Check 'NEGATIVE TWIN line 31: H.GL[0].Name (generic default property) stays unbound -- never LrLib.T.Name' (($null -ne $g) -and ($g.n -eq 'Name') -and ($null -eq $g.x)) ("got: " + ($g | ConvertTo-Json -Compress))
+  $m = LastAt 32
+  Check 'NEGATIVE TWIN line 32: DS.Fields[0].Missing (no such member) stays unbound' (($null -ne $m) -and ($m.n -eq 'Missing') -and ($null -eq $m.x)) ("got: " + ($m | ConvertTo-Json -Compress))
+  $en = LastAt 34
+  Check 'line 34: GL.GetEnumerator.Index -> LrLib.TLrEnum.Index (a generic ARGUMENT does not block the step)' (($null -ne $en) -and ($en.n -eq 'Index') -and ($en.x -eq 'LrLib.TLrEnum.Index')) ("got: " + ($en | ConvertTo-Json -Compress))
+  $cu = LastAt 35
+  Check 'NEGATIVE TWIN line 35: GL.GetEnumerator.Current.Name (Current: T) stays unbound' (($null -ne $cu) -and ($cu.n -eq 'Name') -and ($null -eq $cu.x)) ("got: " + ($cu | ConvertTo-Json -Compress))
+  $ar = LastAt 36
+  Check 'NEGATIVE TWIN line 36: GL.Arr[0].Name (Arr: TArray<T>) stays unbound' (($null -ne $ar) -and ($ar.n -eq 'Name') -and ($null -eq $ar.x)) ("got: " + ($ar | ConvertTo-Json -Compress))
 }
 finally { Pop-Location }
-
 if (-not $KeepWorkDir) { try { [IO.Directory]::Delete($WorkDir, $true) } catch { } }
 Write-Host ("run_v163_FOLDRES_libreceivers: {0} passed, {1} failed" -f $script:Passed, $script:FailCount)
 if ($script:Failed) { exit 1 } else { exit 0 }

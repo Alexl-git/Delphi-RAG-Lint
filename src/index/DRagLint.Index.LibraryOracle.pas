@@ -1650,6 +1650,7 @@ begin
     end;
     var Text    : string:= '';
     var TextUses: TArray<string>:= nil;
+    var TextHit : TSymbol:= Default(TSymbol); { the member whose declaration wrote Text }
     var OwnIndex: Boolean:= False;
     if Name <> '' then
     begin
@@ -1662,6 +1663,7 @@ begin
         what that unit uses -- never the project file's uses. }
       Text    := MemberTypeText(Hit);
       TextUses:= LibraryUses(ACand.Store, Hit.FileId);
+      TextHit := Hit;
       OwnIndex:= (Hit.Kind = skProperty) and StartsText(INDEXED_DIRECTIVE, Hit.Directives);
       if NamesOwnerGeneric(ACand.Store, Hit, Text) then
       begin
@@ -1684,6 +1686,11 @@ begin
       var Element: string:= ArrayElementText(Text);
       if Element <> '' then
       begin
+        if NamesOwnerGeneric(ACand.Store, TextHit, Element) then { TArray<T> of a generic type: T is unknown here }
+        begin
+          AReason:= R_NO_MEMBER;
+          Exit(False);
+        end;
         Text:= Element;
         Continue;
       end;
@@ -1695,6 +1702,7 @@ begin
       end;
       Text    := MemberTypeText(Hit);
       TextUses:= LibraryUses(ACand.Store, Hit.FileId);
+      TextHit := Hit;
     end;
     if (Text <> '') and not Pick(Text, TextUses) then Exit(False);
   end;
@@ -1729,10 +1737,11 @@ begin
   if (ATypeText = '') or (AMember.ParentId <= 0) then Exit;
   var Params: string:= FStores[AStore].GetSymbolById(AMember.ParentId).GenericParams;
   if Params = '' then Exit;
-  var Words: TArray<string>:= ATypeText.Split(['<', '>', ',', ' ', '^', '[', ']', '(', ')', ';', ':'], TStringSplitOptions.ExcludeEmpty);
+  { the type ITSELF, not an argument of it: IEnumerator<T> is still a type whose members the library declares }
+  var Leaf: string:= Trim(ATypeText);
+  if Leaf.IndexOf('<') >= 0 then Leaf:= Trim(Copy(Leaf, 1, Leaf.IndexOf('<')));
   for var P: string in Params.Split([',', ';', ' ', '<', '>', ':'], TStringSplitOptions.ExcludeEmpty) do
-    for var W: string in Words do
-      if SameText(Trim(W), Trim(P)) then Exit(True);
+    if SameText(Leaf, Trim(P)) then Exit(True);
 end;
 
 function TLibraryOracle.MemberOf(const ACand: TLibCand; const AMember: string; AKind: TExternalKind;
