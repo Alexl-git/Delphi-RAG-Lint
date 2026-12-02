@@ -362,6 +362,60 @@ function DropRefsThatCannotBeCallers(const AStore: ISymbolStore;
 function CollapseRefsAtSameSite(const ARefs: TArray<TReference>): TArray<TReference>;
 
 type
+  /// <summary>1.65 ORMQ165 (T14): one resolved call site of `find-callers --receiver-type`.</summary>
+  TReceiverCallerRow = record
+    /// <summary>Qualified name of the routine that holds the site; '(unit level)' when unknown.</summary>
+    CallerQName      : string ;
+    /// <summary>Full path of the caller's file.</summary>
+    FullPath         : string ;
+    /// <summary>1-based line / column of the site (refs.start_line / start_col).</summary>
+    Line             : Integer;
+    Col              : Integer;
+    /// <summary>Qualified name of the routine the call resolved to (call_edges.target_symbol_id), or for a
+    /// library-bound site refs.external_target (System.Classes.TStrings.Assign).</summary>
+    TargetQName      : string ;
+    /// <summary>call_edges.confidence ('certain' | 'ambiguous'), or 'external' for a library-bound site.</summary>
+    Confidence       : string ;
+    /// <summary>The receiver as written left of the dot; '' for an unqualified (implicit Self) call.</summary>
+    ReceiverText     : string ;
+    /// <summary>The receiver's static type name: the symbol of call_edges.receiver_type_symbol_id, or
+    /// failing that refs.receiver_type_text when it names one type.</summary>
+    ReceiverType     : string ;
+    /// <summary>The receiver type's qualified name; '' when it came from refs.receiver_type_text.</summary>
+    ReceiverTypeQName: string ;
+  end;
+
+  /// <summary>1.65 ORMQ165 (T14): what `find-callers --receiver-type` left out, for its total line.</summary>
+  TReceiverCallerTally = record
+    /// <summary>Resolved sites whose receiver type is known and does not match the mask.</summary>
+    OtherType: Integer;
+    /// <summary>Resolved sites whose receiver type the index does not know.</summary>
+    Untyped  : Integer;
+  end;
+
+/// <summary>Whether a receiver type passes a `--receiver-type` mask.</summary>
+/// <param name="AMask">A type name, a qualified name, or a mask with `*` / `?`; case-insensitive.</param>
+/// <param name="ATypeName">The receiver type's bare name; '' when unknown.</param>
+/// <param name="ATypeQName">The receiver type's qualified name; '' when unknown.</param>
+/// <returns>True when the mask matches the bare name or the qualified name; False for an unknown type.</returns>
+function ReceiverTypeMatches(const AMask, ATypeName, ATypeQName: string): Boolean;
+
+/// <summary>1.65 ORMQ165 (T14): the RESOLVED call sites of every routine named AName whose receiver's
+/// static type matches AMask -- e.g. only the Assign calls made on a generated class.</summary>
+/// <param name="AStore">An open store; must be a TSQLiteSymbolStore, otherwise the answer is empty.</param>
+/// <param name="AName">The bare routine name (find-callers spelling), case-insensitive.</param>
+/// <param name="AMask">The receiver type mask (see ReceiverTypeMatches); must not be ''.</param>
+/// <param name="ATally">Accumulates the sites left out; the caller initialises it (several stores add up).</param>
+/// <returns>The kept sites ordered by file path, line, column.</returns>
+/// <remarks>Reads call_edges (ref, target, receiver_type_symbol_id) joined to refs / symbols / files: facts
+/// the index already stores, so no extraction change. The type is the receiver's STATIC type, not the
+/// class that declares the target: `Bar.Assign` with Bar: TGenBar (a TGenFoo descendant that does not
+/// override Assign) has receiver type TGenBar and target TGenFoo.Assign. Calls only -- no property or
+/// field accesses. Read-only; not thread-shared.</remarks>
+function ReceiverTypedCallersForName(const AStore: ISymbolStore; const AName, AMask: string;
+  var ATally: TReceiverCallerTally): TArray<TReceiverCallerRow>;
+
+type
   /// <summary>One user of a member, as `usages --rw` lists it.</summary>
   /// <remarks>
   /// Via says by which route the site reaches the member: 'property'
@@ -600,8 +654,95 @@ implementation
 uses
   System.IOUtils,
   System.Math,
+  System.Masks,
   System.RegularExpressions,
-  System.StrUtils;
+  System.StrUtils,
+  Data.DB,
+  FireDAC.Comp.Client,
+  DRagLint.Storage.SQLite;
+
+function ReceiverTypeMatches(const AMask, ATypeName, ATypeQName: string): Boolean;
+begin
+  if (AMask = '') or ((ATypeName = '') and (ATypeQName = '')) then Exit(False);
+  if AMask.Contains('*') or AMask.Contains('?') then
+    Exit(((ATypeName <> '') and MatchesMask(ATypeName, AMask)) or ((ATypeQName <> '') and MatchesMask(ATypeQName, AMask)));
+  Result:= SameText(ATypeName, AMask) or SameText(ATypeQName, AMask);
+end;
+
+function ReceiverTypedCallersForName(const AStore: ISymbolStore; const AName, AMask: string;
+  var ATally: TReceiverCallerTally): TArray<TReceiverCallerRow>;
+const
+  SQL_SITES =
+    'SELECT f.path, r.start_line, r.start_col, COALESCE(enc.qualified_name, ''''), t.qualified_name, ce.confidence, ' +
+    '       COALESCE(rt.name, ''''), COALESCE(rt.qualified_name, ''''), COALESCE(r.receiver_text, ''''), ' +
+    '       COALESCE(r.receiver_type_text, '''') ' +
+    'FROM call_edges ce ' +
+    'JOIN refs r     ON r.id = ce.ref_id ' +
+    'JOIN symbols t  ON t.id = ce.target_symbol_id ' +
+    'JOIN files f    ON f.id = r.file_id ' +
+    'LEFT JOIN symbols rt  ON rt.id  = ce.receiver_type_symbol_id ' +
+    'LEFT JOIN symbols enc ON enc.id = r.enclosing_symbol_id ' +
+    'WHERE t.name = :n COLLATE NOCASE ' +
+    { A LIBRARY-bound site (RTL / VCL / DevExpress Assign) has no call_edges row: its target is
+      refs.external_target and its type only refs.receiver_type_text. A site stored as both a 'call'
+      and a 'member-access' row is deduplicated below by position. }
+    'UNION ALL ' +
+    'SELECT f.path, r.start_line, r.start_col, COALESCE(enc.qualified_name, ''''), r.external_target, ''external'', ' +
+    '       '''', '''', COALESCE(r.receiver_text, ''''), COALESCE(r.receiver_type_text, '''') ' +
+    'FROM refs r ' +
+    'JOIN files f ON f.id = r.file_id ' +
+    'LEFT JOIN symbols enc ON enc.id = r.enclosing_symbol_id ' +
+    'WHERE r.name_text = :n2 COLLATE NOCASE AND r.kind IN (''call'', ''member-access'') ' +
+    '  AND COALESCE(r.external_target, '''') <> '''' ' +
+    '  AND NOT EXISTS (SELECT 1 FROM call_edges x WHERE x.ref_id = r.id) ' +
+    'ORDER BY 1, 2, 3';
+begin
+  Result:= nil;
+  if (AStore = nil) or (Trim(AName) = '') or (AMask = '') then Exit;
+  var Obj: TObject:= AStore as TObject;
+  if Obj is not TSQLiteSymbolStore then Exit;
+  var Q: TFDQuery:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= TSQLiteSymbolStore(Obj).GetConnection;
+    Q.ResourceOptions.MacroCreate:= False;
+    Q.SQL.Text:= SQL_SITES;
+    Q.ParamByName('n' ).AsString:= Trim(AName);
+    Q.ParamByName('n2').AsString:= Trim(AName);
+    Q.Open;
+    var LastSite: string:= '';
+    while not Q.Eof do
+    begin
+      var Site: string:= Format('%s:%d:%d', [Q.Fields[0].AsString, Q.Fields[1].AsInteger, Q.Fields[2].AsInteger]);
+      if Site = LastSite then
+      begin
+        Q.Next;
+        Continue;
+      end;
+      LastSite:= Site;
+      var R: TReceiverCallerRow;
+      R.FullPath         := Q.Fields[0].AsString ;
+      R.Line             := Q.Fields[1].AsInteger;
+      R.Col              := Q.Fields[2].AsInteger;
+      R.CallerQName      := Q.Fields[3].AsString ;
+      if R.CallerQName = '' then R.CallerQName:= '(unit level)';
+      R.TargetQName      := Q.Fields[4].AsString ;
+      R.Confidence       := Q.Fields[5].AsString ;
+      R.ReceiverType     := Q.Fields[6].AsString ;
+      R.ReceiverTypeQName:= Q.Fields[7].AsString ;
+      R.ReceiverText     := Q.Fields[8].AsString ;
+      { No typed symbol: refs.receiver_type_text names the type when it is ONE leaf type name; a
+        '<Type>.<seg>' value is a chain typed only part way, so it says nothing about the receiver. }
+      var TypeText: string:= Q.Fields[9].AsString;
+      if (R.ReceiverType = '') and (TypeText <> '') and not TypeText.Contains('.') then R.ReceiverType:= TypeText;
+      if (R.ReceiverType = '') and (R.ReceiverTypeQName = '') then Inc(ATally.Untyped)
+      else if not ReceiverTypeMatches(AMask, R.ReceiverType, R.ReceiverTypeQName) then Inc(ATally.OtherType)
+      else Result:= Result + [R];
+      Q.Next;
+    end;
+  finally
+    Q.Free;
+  end;
+end;
 
 { Pull the call site's OWN line out of the indexed context blob.
   FindCallersByNameWithContext formats each line as '%5d: %s', so after Trim the
