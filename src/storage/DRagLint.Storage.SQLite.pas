@@ -17022,8 +17022,8 @@ procedure TSQLiteSymbolStore.PutSymbolFacts(const AFacts: TSymbolFacts);
 // [SQLite]-338 "Param type changed").
   procedure SetNullableText(AQ: TFDQuery; const AParamName: string; const AValue: string);
   begin
-    with AQ.ParamByName(AParamName) do
-      if AValue = '' then Clear else Value:= AValue;
+    var P:= AQ.ParamByName(AParamName);
+    if AValue = '' then P.Clear else P.Value:= AValue;
   end;
 
   procedure BindFacts(AQ: TFDQuery);
