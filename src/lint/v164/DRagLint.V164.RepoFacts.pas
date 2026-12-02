@@ -113,10 +113,14 @@ type
   ILintRepoFacts = interface
     ['{6F0C9C3E-2A52-4D7B-9C3B-7E1F5A0D4B21}']
     /// <summary>The repository file the facts were read from.</summary>
+    /// <returns>The path as located; never ''.</returns>
     function RepoFile: string;
     /// <summary>The cache key: file, stamp of the file and of its -wal.</summary>
+    /// <returns>&lt;file&gt;|&lt;stamp&gt;|&lt;wal stamp&gt;.</returns>
     function StampKey: string;
     /// <summary>True when DL_FIELDS_INFO has at least one row of the table (case-insensitive).</summary>
+    /// <param name="pTable">Table name.</param>
+    /// <returns>False for an unknown table.</returns>
     function KnowsTable(const pTable: string): Boolean;
     /// <summary>The DL_FIELDS_INFO row of a table and field (case-insensitive).</summary>
     /// <param name="pTable">Table name.</param>
@@ -125,10 +129,15 @@ type
     /// <returns>True when the row exists.</returns>
     function FindField(const pTable, pField: string; out pFact: TRepoFieldFact): Boolean;
     /// <summary>Every DL_FIELDS_INFO row of a table, in repository order; empty when the table is unknown.</summary>
+    /// <param name="pTable">Table name.</param>
+    /// <returns>The rows; nil when none.</returns>
     function FieldsOf(const pTable: string): TArray<TRepoFieldFact>;
     /// <summary>Every DL_FIELDS_INFO row whose LOOKUP_DATASET is the component (case-insensitive).</summary>
+    /// <param name="pLookupDataset">The lookup dataset component name.</param>
+    /// <returns>The rows; nil when none.</returns>
     function LookupFieldsOf(const pLookupDataset: string): TArray<TRepoFieldFact>;
     /// <summary>Every DL_FIELDS_INFO row.</summary>
+    /// <returns>A copy of the rows, by table and field.</returns>
     function AllFields: TArray<TRepoFieldFact>;
     /// <summary>The DL_GRID_COLUMNS row of a form's column component (case-insensitive; the view is not needed:
     /// component names are unique in a form).</summary>
@@ -138,6 +147,8 @@ type
     /// <returns>True when the row exists.</returns>
     function FindGridColumn(const pForm, pColumn: string; out pColumnRow: TRepoGridColumn): Boolean;
     /// <summary>Every DL_GRID_COLUMNS row of a form.</summary>
+    /// <param name="pForm">The form's root object name.</param>
+    /// <returns>The rows by view and COLUMN_INDEX; nil when none.</returns>
     function GridColumnsOf(const pForm: string): TArray<TRepoGridColumn>;
     /// <summary>The DL_DATASETS_INFO row whose UPDATE_TABLE_NAME is the table (case-insensitive).</summary>
     /// <param name="pUpdateTable">Table name.</param>
@@ -145,9 +156,12 @@ type
     /// <returns>True when exactly one row names the table.</returns>
     function FindDatasetInfo(const pUpdateTable: string; out pInfo: TRepoDatasetInfo): Boolean;
     /// <summary>The DL_ENUMVALUES rows of an enum type, by EORDER; empty when none.</summary>
+    /// <param name="pEnumType">ENUMTYPE.</param>
+    /// <returns>The rows; nil when none.</returns>
     function EnumValuesOf(const pEnumType: string): TArray<TRepoEnumValue>;
     /// <summary>True when a DL_EXCEPTIONS row silences the finding (DRagLint.FieldRepo.Exceptions.IsExcepted).</summary>
     /// <param name="pFinding">Rule, DatasetKey (`&lt;unit&gt;.&lt;component&gt;`, IRepoForm.DatasetKey), table, field, property.</param>
+    /// <returns>True when the finding is to be dropped.</returns>
     function Excepted(const pFinding: TFrFinding): Boolean;
   end;
 
@@ -183,9 +197,13 @@ type
     /// <summary>Depth-0 properties in DFM order.</summary>
     Props: TArray<TRepoDfmProp>;
     /// <summary>The property of that name (case-insensitive).</summary>
+    /// <param name="pName">Dotted property name.</param>
+    /// <param name="pProp">The property; Default when not stated.</param>
     /// <returns>False when the DFM does not state it (the published default applies).</returns>
     function Prop(const pName: string; out pProp: TRepoDfmProp): Boolean;
-    /// <summary>The value of the property; '' when the DFM does not state it.</summary>
+    /// <summary>The value of the property.</summary>
+    /// <param name="pName">Dotted property name.</param>
+    /// <returns>The unquoted value; '' when the DFM does not state it.</returns>
     function Value(const pName: string): string;
   end;
 
@@ -217,18 +235,28 @@ type
   /// <remarks>Immutable; cached per index file and sha256 and per repository stamp. Thread-safe.</remarks>
   IRepoForm = interface
     ['{B3D1E4A7-5C6F-4E21-8A9D-0C2B7F3E6D54}']
-    /// <summary>files.id and files.path of the .dfm.</summary>
+    /// <summary>files.id of the .dfm.</summary>
+    /// <returns>The id in the index.</returns>
     function FileId: Int64;
+    /// <summary>files.path of the .dfm.</summary>
+    /// <returns>The path as indexed.</returns>
     function DfmPath: string;
     /// <summary>The root object name (DL_GRID_COLUMNS.FORM_NAME).</summary>
+    /// <returns>'' only for a .dfm without a root object row.</returns>
     function FormName: string;
     /// <summary>The .dfm base name without extension (the unit part of a DL_EXCEPTIONS DatasetKey).</summary>
+    /// <returns>For example uCust.</returns>
     function FormUnit: string;
     /// <summary>Every component, root included, in DFM order.</summary>
+    /// <returns>A copy of the array.</returns>
     function Components: TArray<TRepoDfmComponent>;
     /// <summary>The component of that name (case-insensitive).</summary>
+    /// <param name="pName">Component name.</param>
+    /// <param name="pComp">The component; Default when not found.</param>
+    /// <returns>True when the form has it.</returns>
     function FindComponent(const pName: string; out pComp: TRepoDfmComponent): Boolean;
     /// <summary>The dataset a view or grid is bound to: DataController.DataSource (else DataSource) -> DataSet.</summary>
+    /// <param name="pView">View, grid or tree list component name.</param>
     /// <returns>'' when not wired, or wired to a component of another module (`dm.ds`).</returns>
     function DatasetOfView(const pView: string): string;
     /// <summary>The repository table of a dataset component of this form.</summary>
@@ -243,7 +271,9 @@ type
     /// <remarks>A column with a recorded DL_GRID_COLUMNS row whose TABLE_NAME is set takes that table; any other
     /// column takes its view's dataset table, a field its parent dataset's (DatasetTable).</remarks>
     function RepoKeyOf(const pComponent: string; out pKey: TRepoKey): Boolean;
-    /// <summary>`&lt;unit&gt;.&lt;dataset&gt;`, the DatasetKey of TFrFinding / DL_EXCEPTIONS.</summary>
+    /// <summary>The DatasetKey of TFrFinding / DL_EXCEPTIONS.</summary>
+    /// <param name="pDataset">Dataset component name.</param>
+    /// <returns>`&lt;unit&gt;.&lt;dataset&gt;`.</returns>
     function DatasetKey(const pDataset: string): string;
   end;
 
@@ -282,7 +312,6 @@ implementation
 uses
   System.SysUtils
   , System.IOUtils
-  , System.StrUtils
   , System.DateUtils
   , System.Generics.Collections
   , Winapi.Windows
@@ -296,7 +325,8 @@ uses
 
 const
   LOCATE_TTL_MS = 2000;      // how long a located repository path is trusted inside one run
-  DFM_EXT = '.dfm';
+  SQL_DFM_FILES = 'SELECT id, path, sha256 FROM files WHERE lower(path) LIKE ''%.dfm'' ORDER BY path';
+  SQL_DFM_FILE = 'SELECT id, path, sha256 FROM files WHERE lower(path) LIKE ''%.dfm'' AND id = :id';
   FIELD_CLASS_SUFFIX = 'Field';
   PROP_FIELD_NAME = 'FieldName';
   PROP_COLUMN_FIELD = 'DataBinding.FieldName';
@@ -458,20 +488,26 @@ begin
   end;
 end;
 
-{ Opens SELECT * over a repository table; nil when the table does not exist (an older schema). Caller frees. }
-function OpenAll(pRepo: TFDConnection; const pTable, pOrder: string): TFDQuery;
+{ Calls pRow for every row of pSql, a SELECT over the repository table pTable; nothing when the table does not exist
+  (an older schema). }
+procedure ForEachRow(pRepo: TFDConnection; const pTable, pSql: string; const pRow: TProc<TFDQuery>);
+var
+  VQuery: TFDQuery;
 begin
-  Result := nil;
   if not TableExists(pRepo, pTable) then
     Exit;
-  Result := TFDQuery.Create(nil);
+  VQuery := TFDQuery.Create(nil);
   try
-    Result.Connection := pRepo;
-    Result.SQL.Text := 'SELECT * FROM ' + pTable + ' ORDER BY ' + pOrder;
-    Result.Open;
-  except
-    Result.Free;
-    raise;
+    VQuery.Connection := pRepo;
+    VQuery.Open(pSql);
+    while not VQuery.Eof do
+    begin
+      pRow(VQuery);
+      VQuery.Next;
+    end;
+    VQuery.Close;
+  finally
+    VQuery.Free;
   end;
 end;
 
@@ -502,15 +538,11 @@ begin
 end;
 
 procedure TLintRepoFacts.ReadFields(pRepo: TFDConnection);
-var
-  VQuery: TFDQuery;
-  VFact: TRepoFieldFact;
 begin
-  VQuery := OpenAll(pRepo, 'DL_FIELDS_INFO', 'TABLE_NAME, FIELD_NAME');
-  if VQuery = nil then
-    Exit;
-  try
-    while not VQuery.Eof do
+  ForEachRow(pRepo, 'DL_FIELDS_INFO', 'SELECT * FROM DL_FIELDS_INFO ORDER BY TABLE_NAME, FIELD_NAME',
+    procedure(VQuery: TFDQuery)
+    var
+      VFact: TRepoFieldFact;
     begin
       VFact := Default(TRepoFieldFact);
       VFact.Table := ColStr(VQuery, 'TABLE_NAME');
@@ -538,23 +570,15 @@ begin
       TMapHelp.AddTo<TRepoFieldFact>(FByTable, Up(VFact.Table), VFact);
       if VFact.LookupDataset <> '' then
         TMapHelp.AddTo<TRepoFieldFact>(FByLookup, Up(VFact.LookupDataset), VFact);
-      VQuery.Next;
-    end;
-  finally
-    VQuery.Free;
-  end;
+    end);
 end;
 
 procedure TLintRepoFacts.ReadColumns(pRepo: TFDConnection);
-var
-  VQuery: TFDQuery;
-  VCol: TRepoGridColumn;
 begin
-  VQuery := OpenAll(pRepo, 'DL_GRID_COLUMNS', 'FORM_NAME, VIEW_NAME, COLUMN_INDEX');
-  if VQuery = nil then
-    Exit;
-  try
-    while not VQuery.Eof do
+  ForEachRow(pRepo, 'DL_GRID_COLUMNS', 'SELECT * FROM DL_GRID_COLUMNS ORDER BY FORM_NAME, VIEW_NAME, COLUMN_INDEX',
+    procedure(VQuery: TFDQuery)
+    var
+      VCol: TRepoGridColumn;
     begin
       VCol := Default(TRepoGridColumn);
       VCol.Form := ColStr(VQuery, 'FORM_NAME');
@@ -569,23 +593,15 @@ begin
       VCol.ColumnIndex := ColInt(VQuery, 'COLUMN_INDEX');
       FColumns.AddOrSetValue(Key2(VCol.Form, VCol.Column), VCol);
       TMapHelp.AddTo<TRepoGridColumn>(FColumnsByForm, Up(VCol.Form), VCol);
-      VQuery.Next;
-    end;
-  finally
-    VQuery.Free;
-  end;
+    end);
 end;
 
 procedure TLintRepoFacts.ReadDatasets(pRepo: TFDConnection);
-var
-  VQuery: TFDQuery;
-  VInfo: TRepoDatasetInfo;
 begin
-  VQuery := OpenAll(pRepo, 'DL_DATASETS_INFO', 'DS_ID');
-  if VQuery = nil then
-    Exit;
-  try
-    while not VQuery.Eof do
+  ForEachRow(pRepo, 'DL_DATASETS_INFO', 'SELECT * FROM DL_DATASETS_INFO ORDER BY DS_ID',
+    procedure(VQuery: TFDQuery)
+    var
+      VInfo: TRepoDatasetInfo;
     begin
       VInfo := Default(TRepoDatasetInfo);
       VInfo.DsId := ColInt(VQuery, 'DS_ID');
@@ -595,23 +611,15 @@ begin
       VInfo.SelectSql := ColStr(VQuery, 'SELECT_SQL');
       if VInfo.UpdateTable <> '' then
         TMapHelp.AddTo<TRepoDatasetInfo>(FDatasets, Up(VInfo.UpdateTable), VInfo);
-      VQuery.Next;
-    end;
-  finally
-    VQuery.Free;
-  end;
+    end);
 end;
 
 procedure TLintRepoFacts.ReadEnums(pRepo: TFDConnection);
-var
-  VQuery: TFDQuery;
-  VValue: TRepoEnumValue;
 begin
-  VQuery := OpenAll(pRepo, 'DL_ENUMVALUES', 'ENUMTYPE, EORDER');
-  if VQuery = nil then
-    Exit;
-  try
-    while not VQuery.Eof do
+  ForEachRow(pRepo, 'DL_ENUMVALUES', 'SELECT * FROM DL_ENUMVALUES ORDER BY ENUMTYPE, EORDER',
+    procedure(VQuery: TFDQuery)
+    var
+      VValue: TRepoEnumValue;
     begin
       VValue := Default(TRepoEnumValue);
       VValue.EnumType := ColStr(VQuery, 'ENUMTYPE');
@@ -620,11 +628,7 @@ begin
       VValue.EString := ColStr(VQuery, 'ESTRING');
       VValue.Value := ColInt(VQuery, 'EVALUE');
       TMapHelp.AddTo<TRepoEnumValue>(FEnums, Up(VValue.EnumType), VValue);
-      VQuery.Next;
-    end;
-  finally
-    VQuery.Free;
-  end;
+    end);
 end;
 
 procedure TLintRepoFacts.Load(pRepo: TFDConnection);
@@ -1200,8 +1204,7 @@ begin
   VQuery := TFDQuery.Create(nil);
   try
     VQuery.Connection := VStore.GetConnection;
-    VQuery.SQL.Text := 'SELECT id, path, sha256 FROM files WHERE lower(path) LIKE ''%' + DFM_EXT + '''' +
-      IfThen(pOnlyId <> 0, ' AND id = :id') + ' ORDER BY path';
+    VQuery.SQL.Text := if pOnlyId <> 0 then SQL_DFM_FILE else SQL_DFM_FILES;
     if pOnlyId <> 0 then
       VQuery.ParamByName('id').AsLargeInt := pOnlyId;
     VQuery.Open;

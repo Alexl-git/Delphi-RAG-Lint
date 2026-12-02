@@ -168,6 +168,7 @@ var
   VForm: IRepoForm;
   VComp: TRepoDfmComponent;
   VKey: TRepoKey;
+  VOk: Boolean;
   VTable: string;
   VSource: TRepoTableSource;
   VSeen: TDictionary<string, Boolean>;
@@ -191,8 +192,11 @@ begin
       for VComp in VForm.Components do
       begin
         if VComp.Role <> rdrOther then
-          Say(['key', VComp.Name, ROLE_TEXT[VComp.Role], BoolToStr(VForm.RepoKeyOf(VComp.Name, VKey), True), VKey.Table,
+        begin
+          VOk := VForm.RepoKeyOf(VComp.Name, VKey);
+          Say(['key', VComp.Name, ROLE_TEXT[VComp.Role], BoolToStr(VOk, True), VKey.Table,
             VKey.Field, VKey.RecordedField, BoolToStr(VKey.ColumnRow, True), VKey.Dataset, SOURCE_TEXT[VKey.TableSource]]);
+        end;
         if VComp.ClassName.StartsWith('TFD') and not VSeen.ContainsKey(VComp.Name) then
         begin
           VSeen.Add(VComp.Name, True);
