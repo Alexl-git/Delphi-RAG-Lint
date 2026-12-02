@@ -34,6 +34,17 @@ try {
   V163-Check 'negative: declaration-position include stays parse-errors=0' ($neg.Summary -match 'parse-errors=0') $neg.Summary
   $d = (V163-Sql $Exe $neg.Db "SELECT start_line AS ln FROM symbols WHERE qualified_name = 'uDeclHost.AfterDecl'" | ForEach-Object { $_.ln }) -join ','
   V163-Check 'negative: uDeclHost.AfterDecl stays at line 7' ($d -eq '7') "got=$d"
+  # REVFIX B1 (REV-163b blocker 1): an include ENDING IN ',' right after '(' (enum, argument list,
+  # array-const table) must not become '(0 b)' -- it stays blank, which parses in every one of those
+  # positions (a '0' in an enum is a parse error even with its comma). After ',' the uses-list pass
+  # already plants its identifier placeholder, so '(' is the shape that reached the expression fill.
+  $cm = V163-Index $Exe (Join-Path $fx 'comma') $work 'comma'
+  foreach ($h in 'uEnumHost.pas', 'uArgHost.pas', 'uArrHost.pas') {
+    $diag = @(Get-Content $cm.Log | Where-Object { $_ -match 'DIAG:' -and $_ -match [regex]::Escape($h) -and $_ -match 'parse error' })
+    V163-Check "B1 ${h}: comma-ending include is no parse error" ($diag.Count -eq 0) ($(if ($diag.Count) { $diag[0].Trim() } else { '' }))
+  }
+  $c = (V163-Sql $Exe $cm.Db "SELECT qualified_name AS qn FROM symbols WHERE qualified_name IN ('uEnumHost.TColorX.clBlue','uEnumHost.AfterEnum','uArgHost.AfterArgs','uArrHost.AfterArr') ORDER BY 1" | ForEach-Object { $_.qn }) -join ','
+  V163-Check 'B1 symbols after the comma includes survive' ($c -eq 'uArgHost.AfterArgs,uArrHost.AfterArr,uEnumHost.AfterEnum,uEnumHost.TColorX.clBlue') "got=[$c]"
 }
 finally { }
 V163-Finish 'run_v163_X2_include_body' $work -Keep:$KeepScratch

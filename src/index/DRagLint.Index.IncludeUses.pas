@@ -130,6 +130,8 @@ function MarkUsesListIncludes(const ASites: TArray<TPPIncludeSite>; const ARaw: 
 /// * body -- the host token is `;` (a routine header or a statement) and the
 ///   include text starts with the word `begin` or `asm`: the span becomes
 ///   `begin end` (plus `;` when the include text ends with one).
+/// An include whose text ENDS in `,` (a list head after `(`, e.g. an enum or
+/// argument list) is never filled: blank parses in every list, `0` does not.
 /// Everything else stays blank (the 1.61 behaviour), as does a site whose
 /// span is too short for its placeholder, is not all spaces (already patched,
 /// e.g. a uses-list site) or is not depth 0. Offset identity holds: the
@@ -768,6 +770,10 @@ begin
     Prev:= PrevSignificantByte(AParseBytes, Off);
     if Prev < 0 then Continue;
     Text:= TEncoding.UTF8.GetString(ASites[I].Resolved);
+    // REVFIX B1: an include ending in ',' supplies a LIST HEAD ('({$I a.inc} b)' with a.inc = 'x,').
+    // Left blank it parses in every list (enum, arguments, array-const table); '0' would not, and
+    // even '0,' is a parse error in an enum. After ',' MarkUsesListIncludes already planted its name.
+    if LastSignificantChar(Text) = ',' then Continue;
     ScanIncludeText(Text, Word, Semis, Colons);
     Term:= if LastSignificantChar(Text) = ';' then ';' else '';
     Fill:= '';
