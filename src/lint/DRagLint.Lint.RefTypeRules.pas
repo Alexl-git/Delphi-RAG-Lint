@@ -822,7 +822,9 @@ begin
       F.Via         := FQuery.Fields[COL_VIA].AsString;
       F.MemberSym   := F.SymbolId;
       if FQuery.Fields[COL_CONF].AsString = CONFIDENCE_CERTAIN then F.CallTarget:= FQuery.Fields[COL_CALL].AsLargeInt;
-      F.SubTypeId   := FQuery.Fields[COL_SUB_TID].AsLargeInt;
+      { a pre-1.63 index selects bare NULLs here: FireDAC types them as strings, so AsLargeInt
+        would raise EConvertError on '' -- read them only when the row carries a value }
+      if not FQuery.Fields[COL_SUB_TID].IsNull then F.SubTypeId:= FQuery.Fields[COL_SUB_TID].AsLargeInt;
       F.SubQName    := FQuery.Fields[COL_SUB_QNAME].AsString;
       var Old: TRefFact;
       if FRefs.TryGetValue(Key, Old) then
