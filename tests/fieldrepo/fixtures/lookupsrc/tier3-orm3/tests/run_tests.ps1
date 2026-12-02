@@ -8,7 +8,7 @@
 param([string]$Work = (Join-Path $PSScriptRoot 'Win64\Debug\run'))
 $ErrorActionPreference = 'Stop'
 $exe = Join-Path $PSScriptRoot 'Win64\Debug\EXE\DLLookupCacheTests.exe'
-if (-not (Test-Path -LiteralPath $exe)) { Write-Output "FAIL: $exe not built"; exit 1 }
+if (-not (Test-Path -LiteralPath $exe)) { Write-Output "SKIP: $exe is not built; this fixture file builds only inside the generated ORM3 tree -- run tests\autotest\run_fieldrepo_lookup_orm3_cache.ps1, which builds and runs it"; exit 77 }
 $src = @('C:\Firebird\Firebird_4_0', 'C:\Program Files\Firebird\Firebird_4_0') |
   Where-Object { Test-Path -LiteralPath (Join-Path $_ 'plugins\engine13.dll') } | Select-Object -First 1
 if (-not $src) { Write-Output 'FAIL: no Firebird 4 installed'; exit 1 }
