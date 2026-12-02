@@ -2556,6 +2556,117 @@ begin
     and CompareMem(@ABytes[0], @BinaryDfmTpf0[0], Length(BinaryDfmTpf0)));
 end;
 
+{ 1.65 EXT165-STORE (REQUEST EXT165-PP): INCLUDE PATCH SPOTS. IncludeUses patches the parse bytes
+  at a depth-0 include directive so the host parses: MarkUsesListIncludes writes the DLINC
+  placeholder identifier where the directive follows `uses` or a comma (outside a uses clause it
+  stays when the include does not end with a comma: `Foo(1, <$I two.inc>)`, `(clA, <$I x.inc>)`),
+  MarkBodyExprIncludes writes `0` fills for an expression include (one per top-level item). Those
+  bytes are not the program: the parser makes a symbol / ref / literal of them. A spot is the
+  directive's span on its host line, in the character columns the index rows carry. }
+type
+  TIncPatchSpot = record
+    Line       : Integer;
+    ColFrom    : Integer; { 1-based character column of the directive's first byte }
+    ColTo      : Integer; { exclusive }
+    Placeholder: Boolean; { True: the DLINC identifier; False: a '0' expression fill }
+  end;
+
+const
+  INC_PLACEHOLDER_PREFIX = 'DLINC'; { IncludeUses' PLACEHOLDER_NAME }
+
+{ The patched depth-0 sites of one host. ARaw = the bytes before preprocessing (the directive is
+  read there), AParseBytes = the patched bytes the parser saw (same length, offset identity). }
+function IncludePatchSpots(const ASites: TArray<TPPIncludeSite>; const ARaw, AParseBytes: TBytes): TArray<TIncPatchSpot>;
+const
+  LF_BYTE     = 10;
+  BRACE_OPEN  = Ord('{');
+  BRACE_CLOSE = Ord('}');
+  PAREN_OPEN  = Ord('(');
+  PAREN_CLOSE = Ord(')');
+  STAR        = Ord('*');
+  ZERO_DIGIT  = Ord('0');
+var
+  N, LineStart, Line, Off, E: Integer;
+  Spot                      : TIncPatchSpot;
+begin
+  Result:= nil;
+  N:= Min(Length(ARaw), Length(AParseBytes));
+  for var S: TPPIncludeSite in ASites do
+  begin
+    if (S.Depth <> 0) or (S.HostLine < 1) or (S.HostCol < 1) then Continue;
+    LineStart:= 0;
+    Line     := 1;
+    while (Line < S.HostLine) and (LineStart < N) do
+    begin
+      if ARaw[LineStart] = LF_BYTE then Inc(Line);
+      Inc(LineStart);
+    end;
+    Off:= LineStart + S.HostCol - 1;
+    if (Line <> S.HostLine) or (Off + 1 >= N) then Continue;
+    E:= Off + 1;
+    if ARaw[Off] = BRACE_OPEN then
+    begin
+      while (E < N) and (ARaw[E] <> BRACE_CLOSE) and (ARaw[E] <> LF_BYTE) do Inc(E);
+      if (E < N) and (ARaw[E] = BRACE_CLOSE) then Inc(E);
+    end
+    else if (ARaw[Off] = PAREN_OPEN) and (ARaw[Off + 1] = STAR) then
+    begin
+      E:= Off + 2;
+      while (E + 1 < N) and (ARaw[E] <> LF_BYTE) and not ((ARaw[E] = STAR) and (ARaw[E + 1] = PAREN_CLOSE)) do Inc(E);
+      if (E + 1 < N) and (ARaw[E] = STAR) then Inc(E, 2);
+    end
+    else Continue;
+    Spot.Placeholder:= (Off + Length(INC_PLACEHOLDER_PREFIX) <= N) and
+      SameText(TEncoding.ASCII.GetString(AParseBytes, Off, Length(INC_PLACEHOLDER_PREFIX)), INC_PLACEHOLDER_PREFIX);
+    if not (Spot.Placeholder or (AParseBytes[Off] = ZERO_DIGIT)) then Continue;
+    Spot.Line   := S.HostLine;
+    Spot.ColFrom:= Utf8ByteColToCharCol(AParseBytes, Cardinal(Off), Cardinal(Off - LineStart)) + 1;
+    Spot.ColTo  := Utf8ByteColToCharCol(AParseBytes, Cardinal(E), Cardinal(E - LineStart)) + 1;
+    Result:= Result + [Spot];
+  end;
+end;
+
+{ A row at (ALine, ACol) is patch text: the placeholder named at the very spot's first column, or
+  a fill anywhere inside the spot's span. }
+function InIncPatch(const ASpots: TArray<TIncPatchSpot>; ALine, ACol: Integer; APlaceholder: Boolean): Boolean;
+begin
+  for var Sp: TIncPatchSpot in ASpots do
+    if (Sp.Line = ALine) and (Sp.Placeholder = APlaceholder) and
+       (if APlaceholder then ACol = Sp.ColFrom else (ACol >= Sp.ColFrom) and (ACol < Sp.ColTo)) then Exit(True);
+  Result:= False;
+end;
+
+function IsIncPlaceholderAt(const ASpots: TArray<TIncPatchSpot>; const AName: string; ALine, ACol: Integer): Boolean;
+begin
+  Result:= (Length(ASpots) > 0) and StartsText(INC_PLACEHOLDER_PREFIX, AName) and InIncPatch(ASpots, ALine, ACol, True);
+end;
+
+{ The call_literal_args rows the patch made: the placeholder as an 'ident' argument, a '0' fill as
+  a 'number' argument. Every other row is kept in order. }
+function DropIncPatchLiterals(const ARows: TArray<TCallLiteralArgRow>; const ASpots: TArray<TIncPatchSpot>): TArray<TCallLiteralArgRow>;
+begin
+  if Length(ASpots) = 0 then Exit(ARows);
+  Result:= nil;
+  for var R: TCallLiteralArgRow in ARows do
+  begin
+    if (R.LitKind = CLA_KIND_IDENT) and IsIncPlaceholderAt(ASpots, R.Value, R.LitLine, R.LitCol) then Continue;
+    if (R.LitKind = CLA_KIND_NUMBER) and (R.Value = '0') and InIncPatch(ASpots, R.LitLine, R.LitCol, False) then Continue;
+    Result:= Result + [R];
+  end;
+end;
+
+{ The data_flows rows that name the placeholder as their source or destination. }
+function DropIncPatchFlows(const ARows: TArray<TDataFlowRow>; const ASpots: TArray<TIncPatchSpot>): TArray<TDataFlowRow>;
+begin
+  if Length(ASpots) = 0 then Exit(ARows);
+  Result:= nil;
+  for var R: TDataFlowRow in ARows do
+  begin
+    if IsIncPlaceholderAt(ASpots, R.SrcName, R.SrcLine, R.SrcCol) or IsIncPlaceholderAt(ASpots, R.DstName, R.DstLine, R.DstCol) then Continue;
+    Result:= Result + [R];
+  end;
+end;
+
 procedure TIndexer.IndexFile(const AFilePath: string);
 begin
   var T:= ProfNow;
@@ -2817,11 +2928,13 @@ begin
     swallowed the next section. Patch the parse bytes (same length) and remember which
     sites those were; the include's entries are taken below. Delphi hosts only. }
   IncInUses:= nil;
+  var IncSpots: TArray<TIncPatchSpot>:= nil; { 1.65 EXT165-STORE: see INCLUDE PATCH SPOTS }
   if (Length(IncSites) > 0) and MatchText(ExtractFileExt(AFilePath), ['.pas', '.dpr', '.dpk']) then
   begin
     IncInUses:= MarkUsesListIncludes(IncSites, Utf8, ParseBytes);
     { 1.63 X2: an include supplying a routine body / an expression gets a same-length placeholder. }
     MarkBodyExprIncludes(IncSites, Utf8, ParseBytes);
+    IncSpots:= IncludePatchSpots(IncSites, Utf8, ParseBytes);
   end;
   if FIncludeContext and MatchText(ExtractFileExt(AFilePath), ['.pas', '.dpr', '.dpk']) then
     RememberIncludeSites(AFilePath, IncSites, PpProbes, PpUnitFiles);
@@ -2920,6 +3033,9 @@ begin
         for I:= 0 to High(ParseRes.Symbols) do
         begin
           Sym:= ParseRes.Symbols[I];
+          { 1.65 EXT165-STORE: the include placeholder is no declaration; it gets no id, and every
+            later reader of IdxToId already skips an index without one. }
+          if IsIncPlaceholderAt(IncSpots, Sym.Name, Sym.StartLine, Sym.StartCol) then Continue;
           // Translate in-array parent index to actual DB id
           if (Sym.ParentId >= 0) and IdxToId.TryGetValue(Integer(Sym.ParentId), ResolvedParent) then Sym.ParentId:= ResolvedParent
           else Sym.ParentId:= -1;
@@ -2975,6 +3091,7 @@ begin
         for I:= 0 to High(ParseRes.References) do
         begin
           var Ref := ParseRes.References[I];
+          if IsIncPlaceholderAt(IncSpots, Ref.NameText, Ref.StartLine, Ref.StartCol) then Continue; { 1.65 EXT165-STORE }
           if (Ref.StartLine >= 0) and (Ref.StartLine <= High(EnclosingByLine)) then
             Ref.EnclosingSymbolId:= EnclosingByLine[Ref.StartLine]
           else
@@ -3005,7 +3122,7 @@ begin
           once, before the commit. }
         ExtFacts:= Default(TExtFileFacts);
         ExtFacts.SymbolExtras   := ParseRes.SymbolExtras;
-        ExtFacts.CallLiteralArgs:= ParseRes.CallLiteralArgs;
+        ExtFacts.CallLiteralArgs:= DropIncPatchLiterals(ParseRes.CallLiteralArgs, IncSpots); { 1.65 EXT165-STORE }
         ExtFacts.StringExprs       := ParseRes.StringExprs;        { 1.63 X6-2 }
         ExtFacts.MemberStringWrites:= ParseRes.MemberStringWrites; { 1.63 X6-3 }
         ExtFacts.CallArgCounts     := ParseRes.CallArgCounts;      { 1.63 X6-5 }
@@ -3155,7 +3272,7 @@ begin
             HookCtx.Globals    := DfGlobals;
             HookCtx.FileSymbols:= ParseRes.Symbols;
             RunRoutineFactsHooks(HookCtx, DfRows, ExtFacts);
-            FStore.PutDataFlows(Token, DfRows);
+            FStore.PutDataFlows(Token, DropIncPatchFlows(DfRows, IncSpots)); { 1.65 EXT165-STORE }
           end;
           // v23 (spec F1): hold the candidates for the facts-inherited pass.
           // Only a routine with an owning class AND something unclassified is
@@ -3204,7 +3321,7 @@ begin
           HookCtx.FileSymbols:= ParseRes.Symbols;
           HookCtx.IsMainBlock:= True;
           RunRoutineFactsHooks(HookCtx, DfRows, ExtFacts);
-          FStore.PutDataFlows(Token, DfRows);
+          FStore.PutDataFlows(Token, DropIncPatchFlows(DfRows, IncSpots)); { 1.65 EXT165-STORE }
           Break;
         end;
         { 1.56 EXT-S: a call literal the producer left without a routine gets the enclosing one by

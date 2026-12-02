@@ -103,6 +103,27 @@ $line = ($r10[1] -split "`n" | Where-Object { $_ -match 'global arg-writes' }) -
 Check 'X15 the log line exists (positive control)' ($line -ne '') $line
 Check 'X15 the log line names unit-variable / Self-field reads' ($line -match 'global arg-writes: \d+ of \d+ unit-variable / Self-field read\(s\)') $line
 
+# ---- PP filter (REQUEST EXT165-PP): include placeholders never reach the index ----
+# A depth-0 {$I} standing after ',' gets the DLINC placeholder (IncludeUses.MarkUsesListIncludes) and one
+# standing as an expression gets '0' fills (MarkBodyExprIncludes); both exist only so the host parses.
+$fx = Join-Path $PSScriptRoot '..\fixtures\v165\ext165-store\dlinc'
+$dbP = Join-Path $WorkDir 'dlinc.sqlite'
+& { $ErrorActionPreference = 'Continue'; & $Exe index $fx --db $dbP 2>&1 | ForEach-Object { "$_" } } | Out-Null
+Check 'PP index dlinc exits 0' ($LASTEXITCODE -eq 0)
+$s = Sql $dbP "select kind, name from symbols where name like 'DLINC%'"
+Check 'PP no DLINC placeholder symbol (enum member after a comma)' ($s -eq '') $s
+$en = Sql $dbP "select name from symbols where kind = 'enum_value' order by name"
+Check 'PP positive control: the real enum member clA stays' ($en -match '(?m)^clA\s*$') $en
+$r = Sql $dbP "select kind, name_text, start_line from refs where name_text like 'DLINC%'"
+Check 'PP no DLINC placeholder ref (argument after a comma)' ($r -eq '') $r
+$d = Sql $dbP "select dst_kind, src_kind, src_name from data_flows where src_name like 'DLINC%' or dst_name like 'DLINC%'"
+Check 'PP no data_flows row naming the placeholder' ($d -eq '') $d
+$lit = Sql $dbP "select call_line, arg_index, lit_kind, value from call_literal_args order by call_line, arg_index"
+Check 'PP no call_literal_args row for the placeholder' (-not ($lit -match 'DLINC')) $lit
+Check 'PP no call_literal_args row for the 0 fill of Foo({$I two.inc}) (line 22)' (-not ($lit -match '(?m)^22\s')) $lit
+Check 'PP positive control: Foo(7, ...) keeps its literal 7' ($lit -match '(?m)^21\s+0\s+number\s+7\s*$') $lit
+Check 'PP positive control: Bar(0) keeps its real literal 0' ($lit -match '(?m)^25\s+0\s+number\s+0\s*$') $lit
+
 Write-Host ''
 Write-Host ("v165 EXT165-STORE: {0} pass, {1} fail" -f $script:Pass, $script:Fail)
 if ($script:Fail -gt 0) { Write-Host 'FAIL' -ForegroundColor Red; exit 1 } else { Write-Host 'PASS' -ForegroundColor Green; exit 0 }
