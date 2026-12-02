@@ -4494,6 +4494,21 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function RefElementType(const ARef: TReference; out AType: TRefStaticType): Boolean;
+    /// <summary>1.63 FOLD-RES F6: the static type of the subscripted designator a reference HEADS,
+    /// `A[i]` on the ref `A` (`TFoo(A[i])`, `Box[i]` through a default property, `M[i][j]`).
+    /// The ref's own row in ref_types types `A`, never the element.</summary>
+    /// <param name="ARef">Any reference of the ref-types universe; its own name must be followed,
+    /// on its line, by one or more subscript groups.</param>
+    /// <param name="AType">Out: TypeSymbolId of a project type, TypeQName always, Via = 'subscript'.</param>
+    /// <returns>True when a subscript follows the name and the selector chain typed the whole
+    /// designator. A type the project does not declare has only its text.</returns>
+    /// <remarks>
+    /// Declines (False): an unreadable or stale line, a name the line does not hold at the ref's
+    /// column, no `[` after the name, a group that does not close on the line or holds a string
+    /// literal or comment, an `inherited` receiver, a chain the resolver cannot type.
+    /// Not thread-safe: the pass's one resolver, one thread. Leaves the with-scope counters alone.
+    /// </remarks>
+    function RefSubscriptType(const ARef: TReference; out AType: TRefStaticType): Boolean;
 
     /// <summary>Per-run counters of the value-read pass.</summary>
     /// <remarks>Cumulative over the resolver's lifetime.</remarks>
@@ -9543,8 +9558,16 @@ var
     Result:= (TypeId > 0) or (TypeText <> '');
   end;
 
+  { 1.63 FOLD-RES F5: a segment as the oracle steps it -- the name, then one `[]` per subscript group
+    (arguments dropped); '' when it has a selector the oracle cannot step (`^`). }
+  function PendingSegment(const AName, ASels: string): string;
+  begin
+    if ASels.Replace('[', '') <> '' then Exit(''); { only subscripts step }
+    Result:= AName + StringOfChar('[', Length(ASels)).Replace('[', '[]');
+  end;
+
   { Item 4: the text a chain stopped at, when every segment from the failing
-    member on is a plain name the oracle can step: `T.Panels` yes, `T.Items[0]` no. }
+    member on is a name the oracle can step: `T.Panels` yes; 1.63 F5: `T.Items[0]` too. }
   procedure StopAt(AFailIx: Integer);
   var
     Names: TArray<string>;
@@ -9552,10 +9575,32 @@ var
     Names:= [];
     for var K:= AFailIx to High(Segs) do
     begin
-      if not SplitSelectorSegment(Segs[K], Name, Sels) or (Sels <> '') then Exit;
-      Names:= Names + [Name];
+      if not SplitSelectorSegment(Segs[K], Name, Sels) or (PendingSegment(Name, Sels) = '') then Exit;
+      Names:= Names + [PendingSegment(Name, Sels)];
     end;
     AText.Text   := NormalizeTypeLeaf(PrevText);
+    AText.Pending:= if AText.Text = '' then '' else string.Join('.', Names);
+  end;
+
+  { 1.63 FOLD-RES F5: a `[` that failed on a LIBRARY type text (`AParams[0]`, `DS.Fields[0]`): the chain stops at
+    that type; the oracle steps the element (the type's `indexed default` property) and the rest. ASelIx is the
+    0-based index of the failed selector in Sels; ATypeText the type the selector was applied to. }
+  procedure StopAtSelector(const ATypeText: string; ASelIx: Integer);
+  var
+    Names: TArray<string>;
+  begin
+    if (ATypeText = '') or (ResolveTypeNameToSymbol(ATypeText, TextFile) > 0) or NamesGenericHere(ATypeText)
+       or (ArrayElementTypeText(ATypeText) <> '') or ATypeText.StartsWith('^') then Exit;
+    var Own: string:= PendingSegment('', Copy(Sels, ASelIx + 1, MaxInt));
+    if Own = '' then Exit;
+    Names:= [Own];
+    for var K:= SegIx + 1 to High(Segs) do
+    begin
+      var NextName, NextSels: string;
+      if not SplitSelectorSegment(Segs[K], NextName, NextSels) or (PendingSegment(NextName, NextSels) = '') then Exit;
+      Names:= Names + [PendingSegment(NextName, NextSels)];
+    end;
+    AText.Text   := NormalizeTypeLeaf(ATypeText);
     AText.Pending:= if AText.Text = '' then '' else string.Join('.', Names);
   end;
 
@@ -9578,11 +9623,17 @@ begin
          or (SplitSelectorSegment(Segs[SegIx], Name, Sels)
              and (if SegIx = 0 then TypeHead(Name) else TypeMember(Name)));
     if (not Ok) and (SegIx > 0) and (PrevText <> '') then StopAt(SegIx);
-    for var Sel: Char in Sels do
+    for var SelIx: Integer:= 0 to Length(Sels) - 1 do
     begin
+      var Sel: Char:= Sels.Chars[SelIx];
       FIndexDefaultProp:= 0; // 1.52 RENFACT: only the LAST selector's default-property step counts
       if Ok and Indexed and (Sel = '[') then Indexed:= False // the property's own index: its type IS the element
-      else Ok:= Ok and ApplySelector(Sel);
+      else if Ok then
+      begin
+        var Before: string:= TypeText; { 1.63 F5: a library text the selector may fail on }
+        Ok:= ApplySelector(Sel);
+        if (not Ok) and (Sel = '[') then StopAtSelector(Before, SelIx);
+      end;
     end;
     Inc(SegIx);
   end;
@@ -13267,6 +13318,68 @@ begin
   Result   := AType.TypeQName <> '';
 end;
 
+{ 1.63 FOLD-RES F5/F6: the subscript groups that follow a name on its line, from AFrom (just past the name):
+  `[i]`, `[i][j]`, `[a, F(b)]`, spaces between them dropped; '' when no `[` follows, a group does not close on the
+  line, or a quote or comment opens inside one (the text could not be trusted). }
+function SubscriptGroupsText(const ALine: string; AFrom: Integer): string;
+begin
+  Result:= '';
+  var I:= AFrom;
+  while (I <= Length(ALine)) and (ALine[I] = ' ') do Inc(I);
+  var Groups:= TStringBuilder.Create;
+  try
+    while (I <= Length(ALine)) and (ALine[I] = '[') do
+    begin
+      var Open := I;
+      var Depth:= 0;
+      var Close:= 0;
+      while (I <= Length(ALine)) and (Close = 0) do
+      begin
+        if CharInSet(ALine[I], ['''', '{']) or ((ALine[I] = '/') and (I < Length(ALine)) and (ALine[I + 1] = '/')) then Exit('');
+        if CharInSet(ALine[I], ['[', '(']) then Inc(Depth)
+        else if CharInSet(ALine[I], [']', ')']) then
+        begin
+          Dec(Depth);
+          if Depth = 0 then Close:= I;
+        end;
+        Inc(I);
+      end;
+      if (Close = 0) or (ALine[Close] <> ']') then Exit('');
+      Groups.Append(Copy(ALine, Open, Close - Open + 1));
+      while (I <= Length(ALine)) and (ALine[I] = ' ') do Inc(I);
+    end;
+    Result:= Groups.ToString;
+  finally
+    Groups.Free;
+  end;
+end;
+
+function TCallResolver.RefSubscriptType(const ARef: TReference; out AType: TRefStaticType): Boolean;
+const
+  INHERITED_WORD = 'inherited';
+var
+  RcvText: TRcvTypeText;
+begin
+  AType := Default(TRefStaticType);
+  Result:= False;
+  if (ARef.NameText = '') or (ARef.StartLine < 1) or (ARef.StartCol < 1) or SameText(ARef.ReceiverText, INHERITED_WORD)
+     or ARef.ReceiverText.StartsWith(INHERITED_WORD + ' ', True) then Exit;
+  var Lines:= LinesOf(ARef.FileId);
+  if (Lines = nil) or FileIsStale(ARef.FileId) or (ARef.StartLine > Lines.Count) then Exit;
+  var Line:= Lines[ARef.StartLine - 1];
+  var Groups:= if SameText(Copy(Line, ARef.StartCol, Length(ARef.NameText)), ARef.NameText)
+               then SubscriptGroupsText(Line, ARef.StartCol + Length(ARef.NameText)) else '';
+  if Groups = '' then Exit;
+  var Text:= if ARef.ReceiverText <> '' then ARef.ReceiverText + '.' + ARef.NameText + Groups else ARef.NameText + Groups;
+  var Saved: TWithScopeStats:= FWith.Stats;
+  AType.TypeSymbolId:= TypeReceiver(ARef, Text, RcvText);
+  FWith.Stats:= Saved;
+  AType.TypeQName:= if AType.TypeSymbolId > 0 then SymbolById(AType.TypeSymbolId).QualifiedName
+                    else if RcvText.Pending = '' then RcvText.Text else '';
+  AType.Via:= 'subscript';
+  Result   := AType.TypeQName <> '';
+end;
+
 function TCallResolver.OracleStats: TOracleStats;
 begin
   Result:= FOracle.Stats;
@@ -13421,6 +13534,8 @@ begin
   if ProjId > 0 then
   begin
     var First: string:= if AText.Pending <> '' then AText.Pending.Split(['.'])[0] else ACallRef.NameText;
+    if First.IndexOf('[') >= 0 then First:= Copy(First, 1, First.IndexOf('[')); { 1.63 F5: `Fields[]` names Fields }
+    if First = '' then Exit; { 1.63 F5: `[]` first -- the element of a PROJECT type is the project's to answer }
     var Anc: string:= FirstUnresolvedAncestorName(ProjId);
     { A class whose chain is complete ends at the root no ancestor row records. }
     if (Anc = '') and (SymbolById(ProjId).Kind = skClass) then Anc:= IMPLICIT_ROOT_CLASS;
