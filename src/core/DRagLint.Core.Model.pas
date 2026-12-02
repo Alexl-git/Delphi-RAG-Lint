@@ -2209,6 +2209,17 @@ type
     ParamMode  : string ;
     /// <summary>B8, parameters: 0-based declared position (Self excluded); -1 = not a parameter / unknown.</summary>
     ParamIndex : Integer;
+    /// <summary>1.63 F8 (G-39), record fields: where the field's storage sits inside the record that owns
+    /// its symbol, outermost first, '/'-joined. A NUMBER step is a variant branch (numbered as VariantPart
+    /// numbers it, over the record scope holding the branch); a NAME step is the field whose ANONYMOUS
+    /// record type holds this one. '' when no step is a branch (stored as NULL).</summary>
+    /// <remarks>Two fields of one record overlap in memory iff their paths first differ at two NUMBER
+    /// steps; one path a prefix of the other = containment; a differing NAME step = disjoint storage.
+    /// Invariant: VariantPart &gt; 0 iff the last step is a number, which then equals VariantPart.
+    /// A field inside an anonymous record inside a branch has a row with VariantPart 0 and a path.
+    /// Old DB: a row written before 1.63 reads '' with VariantPart &gt; 0 -- a reader then knows only
+    /// VariantPart (MAY overlap on distinct values).</remarks>
+    VariantPath: string ;
   end;
 
   /// <summary>One call_literal_args row (SPEC-SEARCH C-1): "this literal is argument ArgIndex of that

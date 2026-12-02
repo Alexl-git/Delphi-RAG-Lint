@@ -241,6 +241,7 @@ type
       FHasConceptTables      : Integer      ; { 1.56 EXT-S: -1 unprobed, 0 absent, 1 present -- see HasConceptTables }
       FHasDataFlowValClass   : Integer      ; { 1.56 EXT-S (B3): -1 unprobed, 0 absent, 1 present -- see HasDataFlowValClass }
       FHasMustWrites         : Integer      ; { 1.56 EXT-S (B5): -1 unprobed, 0 absent, 1 present -- see HasMustWrites }
+      FHasVariantPath        : Integer      ; { 1.63 FOLD-VREC (F8): -1 unprobed, 0 absent, 1 present -- see HasVariantPath }
       FHasV163Tables         : Integer      ; { 1.63 EXT163-EMIT: -1 unprobed, 0 absent, 1 present -- see HasV163Tables }
       FQExtFacts             : array[0..16] of TFDQuery; { 1.56 EXT-S / 1.61 EMIT: PutExtFacts statements, prepared on first use (ExtFactsSql) }  // dl:ok referenced-never-set@7c8e -- REVIEWED 2026-12-01 EXT163-EMIT: FP -- the array ELEMENTS are assigned in PutExtFacts.Prepared (FQExtFacts[AIdx]:= Result); re-hashed after the 1.63 resize
       FQPutMustWrites        : TFDQuery     ; { 1.56 EXT-S (B5): symbol_facts.must_writes UPDATE, prepared on first use }
@@ -3457,7 +3458,8 @@ type
       /// <summary>1.56 B1 / B2 / B8: the symbol_extras row of one symbol.</summary>
       /// <param name="ASymbolId">symbols.id.</param>
       /// <returns>The row; when the symbol has none (or HasV156Facts is False) the defaults:
-      /// NoReturn NORETURN_NONE, VariantPart 0, VariantTag False, ParamMode '', ParamIndex -1.
+      /// NoReturn NORETURN_NONE, VariantPart 0, VariantTag False, ParamMode '', ParamIndex -1, VariantPath ''
+      /// (also '' on a row of an index no 1.63 writer opened: HasVariantPath False).
       /// SymbolIdx is -1, SymbolId is ASymbolId.</returns>
       function GetSymbolExtra(ASymbolId: Int64): TSymbolExtraRow;
       /// <summary>1.56 B1 / B2 / B8: every symbol_extras row of one file, by symbol id.</summary>
@@ -3523,6 +3525,13 @@ type
       /// <summary>1.56 B5: True when symbol_facts has the must_writes column; probed once, forgotten by Migrate.</summary>
       /// <returns>False on an index no 1.56 writer has opened: facts then read MustWrites ''.</returns>
       function HasMustWrites: Boolean;
+      /// <summary>1.63 F8: True when symbol_extras has the variant_path column; probed once, forgotten by Migrate.</summary>
+      /// <returns>False on an index no 1.63 writer has opened: rows then read VariantPath ''.</returns>
+      function HasVariantPath: Boolean;
+      /// <summary>1.63 F8: the symbol_extras SELECT list ReadSymbolExtraRow maps positionally:
+      /// SYMBOL_EXTRAS_COLS, then variant_path (NULL AS variant_path on an older index).</summary>
+      /// <returns>The column list.</returns>
+      function SymbolExtrasSelectCols: string;
       /// <summary>1.56 B3: the data_flows SELECT list: DATA_FLOWS_COLS, plus val_class when the DB has it.</summary>
       /// <returns>The column list ReadDataFlowRows maps positionally.</returns>
       function DataFlowSelectCols: string;
@@ -5962,6 +5971,7 @@ begin
   FHasConceptTables   := -1;
   FHasDataFlowValClass:= -1;
   FHasMustWrites      := -1;
+  FHasVariantPath     := -1;
   FLateAncCache  := TDictionary<string, TSymbol>.Create;
   FAnchorCache   := TDictionary<Int64, string>.Create; // Task 3c; see FrameworkAnchorForFile
   FQBySql        := TObjectDictionary<string, TFDQuery>.Create([doOwnsValues]); // 152b O6F; see CachedQuery
@@ -6153,8 +6163,8 @@ const
   EXT_MSW_PARAMS = ':fid, :ord, :sid, :ln, :col, :tt, :nt, :rcv, :val, :cpl, :eo';
   EXT_CAC_COLS  = 'file_id, call_line, call_col, arg_count, has_parens';
   EXT_CAC_PARAMS = ':fid, :cl, :cc, :an, :hp';
-  EXT_SYX_COLS  = 'symbol_id, file_id, noreturn, variant_part, variant_tag, param_mode, param_index';
-  EXT_SYX_PARAMS = ':sid, :fid, :nr, :vp, :vt, :pm, :pix';
+  EXT_SYX_COLS  = 'symbol_id, file_id, noreturn, variant_part, variant_tag, param_mode, param_index, variant_path';
+  EXT_SYX_PARAMS = ':sid, :fid, :nr, :vp, :vt, :pm, :pix, :vph';
   EXT_DFA_COLS  = 'file_id, symbol_id, ordinal, mode, line, col, shape, dataset_text, field_text, field_name, ' +
     'name_kind, name_text, accessor, root_kind, root_name, root_index, with_ctx, rhs_start_line, rhs_start_col, ' +
     'rhs_end_line, rhs_end_col, stmt_line, stmt_col';
@@ -6217,8 +6227,8 @@ end;
 
 const
   { Parameters bound as text; every other ExtFactsSql parameter is an integer. }
-  EXT_TEXT_PARAMS: array[0..20] of string = ('pm', 'md', 'shp', 'dst', 'ftx', 'fnm', 'nk', 'ntx', 'acc', 'rk', 'rn',
-    'wc', 'knd', 'cn', 'rcv', 'lk', 'val', 'pk', 'pt', 'tt', 'nt');
+  EXT_TEXT_PARAMS: array[0..21] of string = ('pm', 'md', 'shp', 'dst', 'ftx', 'fnm', 'nk', 'ntx', 'acc', 'rk', 'rn',
+    'wc', 'knd', 'cn', 'rcv', 'lk', 'val', 'pk', 'pt', 'tt', 'nt', 'vph');
   DS_FIELD_ACCESSES_COLS = 'file_id, symbol_id, ordinal, mode, line, col, shape, dataset_text, field_text, field_name, ' +
     'name_kind, name_text, accessor, root_kind, root_name, root_index, with_ctx, rhs_start_line, rhs_start_col, ' +
     'rhs_end_line, rhs_end_col, stmt_line, stmt_col';
@@ -6336,6 +6346,17 @@ function TSQLiteSymbolStore.HasMustWrites: Boolean;
 begin
   if FHasMustWrites < 0 then FHasMustWrites:= if ColumnExists('symbol_facts', 'must_writes') then 1 else 0;
   Result:= FHasMustWrites = 1;
+end;
+
+function TSQLiteSymbolStore.HasVariantPath: Boolean;
+begin
+  if FHasVariantPath < 0 then FHasVariantPath:= if ColumnExists('symbol_extras', 'variant_path') then 1 else 0;
+  Result:= FHasVariantPath = 1;
+end;
+
+function TSQLiteSymbolStore.SymbolExtrasSelectCols: string;
+begin
+  Result:= SYMBOL_EXTRAS_COLS + (if HasVariantPath then ', variant_path' else ', NULL AS variant_path');
 end;
 
 function TSQLiteSymbolStore.DataFlowSelectCols: string;
@@ -6579,6 +6600,9 @@ begin
       Q.ParamByName('vt' ).AsLargeInt  := Ord(X.VariantTag);
       Q.ParamByName('pm' ).AsWideString:= X.ParamMode;
       Q.ParamByName('pix').AsLargeInt  := X.ParamIndex;
+      { 1.63 FOLD-VREC (F8): '' (no branch holds the symbol) is stored as NULL, like a pre-1.63 row }
+      if X.VariantPath = '' then Q.ParamByName('vph').Clear { prepared as ftWideString (EXT_TEXT_PARAMS) }
+      else Q.ParamByName('vph').AsWideString:= X.VariantPath;
       Q.ExecSQL;  // dl:ok query-in-loop@6087 -- REVIEWED 2026-11-26 EXT-S: one prepared INSERT per row inside the open transaction -- the store's write pattern (PutFileFacts, PutDataFlows)
       Tally(Q);
       OldSyx.Remove(Sid);
@@ -6733,6 +6757,7 @@ begin
   Result.VariantTag := C.Int <> 0;
   Result.ParamMode  := C.Str;
   Result.ParamIndex := C.Int;
+  Result.VariantPath:= C.Str; { 1.63 F8: NULL (or the NULL the reader selects on an older DB) -> '' }
 end;
 
 function TSQLiteSymbolStore.GetSymbolExtra(ASymbolId: Int64): TSymbolExtraRow;
@@ -6744,7 +6769,7 @@ begin
   Result.SymbolId  := ASymbolId;
   Result.ParamIndex:= -1;
   if not HasV156Facts then Exit;
-  Q:= NewExtQuery('SELECT ' + SYMBOL_EXTRAS_COLS + ' FROM symbol_extras WHERE symbol_id = :s', [ASymbolId]);
+  Q:= NewExtQuery('SELECT ' + SymbolExtrasSelectCols + ' FROM symbol_extras WHERE symbol_id = :s', [ASymbolId]);
   try
     Q.Open;
     if not Q.IsEmpty then Result:= ReadSymbolExtraRow(Q);
@@ -6761,7 +6786,7 @@ begin
   Result:= nil;
   if not HasV156Facts then Exit;
   L:= TList<TSymbolExtraRow>.Create;
-  Q:= NewExtQuery('SELECT ' + SYMBOL_EXTRAS_COLS + ' FROM symbol_extras WHERE file_id = :f ORDER BY symbol_id', [AFileId]);
+  Q:= NewExtQuery('SELECT ' + SymbolExtrasSelectCols + ' FROM symbol_extras WHERE file_id = :f ORDER BY symbol_id', [AFileId]);
   try
     Q.Open;
     while not Q.Eof do
@@ -9487,6 +9512,7 @@ begin
     (HasV163Tables; readers: HasV163Facts once it exists); SCHEMA_VERSION does not move. }
   for I:= Low(SCHEMA_DDL_V163) to High(SCHEMA_DDL_V163) do TryExec(SCHEMA_DDL_V163[I]);
   for I:= Low(SCHEMA_DDL_V163_ALTER) to High(SCHEMA_DDL_V163_ALTER) do TryExec(SCHEMA_DDL_V163_ALTER[I]);
+  FHasVariantPath     := -1; { 1.63 FOLD-VREC (F8): symbol_extras.variant_path may have just appeared }
   FHasV163Tables      := -1;
   { v0.85 PERF -- the three FK child columns that had no index.
 

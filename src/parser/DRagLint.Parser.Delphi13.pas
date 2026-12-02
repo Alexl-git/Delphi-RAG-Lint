@@ -429,8 +429,10 @@ type
       it across an Emit. Replaces the whole-list scans that made one big unit's parse quadratic. }
     function RoutineCandidates(const ALeaf: string): TList<Integer>;
     { 1.56 EXT-A1: one symbol_extras row for Symbols[ASymbolIdx]. A second call for the same
-      symbol adds a second row (the store keeps the last), so each emit site calls it once. }
-    procedure AddExtra(ASymbolIdx, ANoReturn, AVariantPart: Integer; AVariantTag: Boolean; const AParamMode: string; AParamIndex: Integer);
+      symbol adds a second row (the store keeps the last), so each emit site calls it once.
+      1.63 FOLD-VREC: AVariantPath = TSymbolExtraRow.VariantPath ('' for every non-field row). }
+    procedure AddExtra(ASymbolIdx, ANoReturn, AVariantPart: Integer; AVariantTag: Boolean; const AParamMode: string; AParamIndex: Integer;
+      const AVariantPath: string = '');
     { X4: True when the last SCOPEDENUMS switch before byte AOffset is ON;
       False with no switch before it (the compiler default is OFF). }
     function ScopedEnumsAt(AOffset: Integer): Boolean;
@@ -507,7 +509,8 @@ begin
   ArgCounts.Add(Row);
 end;
 
-procedure TWalkState.AddExtra(ASymbolIdx, ANoReturn, AVariantPart: Integer; AVariantTag: Boolean; const AParamMode: string; AParamIndex: Integer);
+procedure TWalkState.AddExtra(ASymbolIdx, ANoReturn, AVariantPart: Integer; AVariantTag: Boolean; const AParamMode: string; AParamIndex: Integer;
+  const AVariantPath: string);
 var
   Row: TSymbolExtraRow;
 begin
@@ -519,6 +522,7 @@ begin
   Row.VariantTag := AVariantTag;
   Row.ParamMode  := AParamMode;
   Row.ParamIndex := AParamIndex;
+  Row.VariantPath:= AVariantPath;
   Extras.Add(Row);
 end;
 
@@ -3851,6 +3855,56 @@ begin
   Result:= VariantClauseCount(Top, Clause.StartByte);
 end;
 
+{ 1.63 FOLD-VREC (F8, G-39): symbol_extras.variant_path of a field (or nested tag) node -- where
+  its storage sits inside the record that owns its symbol, outermost first, '/'-joined. A NUMBER
+  step is a variant branch, numbered as VariantBranchOf numbers it (over the record scope holding
+  the branch); a NAME step is the field whose ANONYMOUS record type holds the node (`Pair: record
+  .. end`; its first name). '' when no step is a branch. Two fields of one record overlap iff their
+  paths first differ at two NUMBER steps. The walk stops at the named type / var / const / routine
+  declaration. Pinned by tests\autotest\run_v163_VREC_variant_path.ps1. }
+function VariantPathOf(const ANode: TTSNode; const AState: TWalkState): string;
+var
+  Node     : TTSNode;
+  Top      : TTSNode;
+  Child    : TTSNode;
+  T        : string ;
+  Step     : string ;
+  HasBranch: Boolean;
+  I        : Integer;
+begin
+  Result   := '';
+  HasBranch:= False;
+  Node     := ANode.Parent;
+  while not Node.IsNull do
+  begin
+    T:= Node.NodeType;
+    if (T = 'declType') or (T = 'declVar') or (T = 'declConst') or (T = 'declProc') or (T = 'defProc') then Break;
+    Step:= '';
+    if T = 'declVariantClause' then
+    begin
+      Top:= Node.Parent;
+      while (not Top.IsNull) and (not Top.Parent.IsNull) and (Top.Parent.NodeType = 'declVariantClause')
+        and (not Top.Parent.Parent.IsNull) do Top:= Top.Parent.Parent;
+      if not Top.IsNull then
+      begin
+        Step     := IntToStr(VariantClauseCount(Top, Node.StartByte));
+        HasBranch:= True;
+      end;
+    end
+    else if (T = 'declField') or (T = 'declFieldNoSemi') then
+      for I:= 0 to Node.NamedChildCount - 1 do
+      begin
+        Child:= Node.NamedChild(I);
+        if Child.NodeType <> 'identifier' then Continue;
+        Step:= NodeText(Child, AState.Source);
+        Break;
+      end;
+    if Step <> '' then Result:= if Result = '' then Step else Step + '/' + Result;
+    Node:= Node.Parent;
+  end;
+  if not HasBranch then Result:= '';
+end;
+
 { 1.56 EXT-A1 (B2): the tag of `case Tag: T of` is a real field of the record and had no symbol
   row. Emits it as skField (range = the tag identifier, signature = the tag type) with
   variant_tag = 1; a tagless part (`case Integer of`) emits nothing. The caller still recurses,
@@ -3869,7 +3923,7 @@ begin
   AState.AddExtra(
     AState.Emit(skField, TagName, TagQN, AParentSymbolIdx, TagNode, TypeTextOf(ANode, AState.Source), AState.CurrentVisibility,
                 '', False, False, '', '', AState.CurrentVisExplicit),
-    NORETURN_NONE, VariantBranchOf(ANode), True, PARAM_MODE_VALUE, -1);
+    NORETURN_NONE, VariantBranchOf(ANode), True, PARAM_MODE_VALUE, -1, VariantPathOf(ANode, AState));
 end;
 
 const
@@ -4456,6 +4510,7 @@ begin
   if (NodeType = 'declField') or (NodeType = 'declFieldNoSemi') then
   begin
     var FVariantPart:= VariantBranchOf(ANode); { 1.56 EXT-A1 (B2): 0 outside a variant part }
+    var FVariantPath:= VariantPathOf(ANode, AState); { 1.63 FOLD-VREC (F8): '' when no branch holds it }
     var FTypeNode:= ANode.ChildByField('type');
     var FTypeText:= TypeTextOf(ANode, AState.Source);
     var FFirst:= True;
@@ -4478,7 +4533,8 @@ begin
         said True. }
       var FIdx:= AState.Emit(skField, FName, FQName, AParentSymbolIdx, ANode, FTypeText, AState.CurrentVisibility,
                              '', False, False, '', '', AState.CurrentVisExplicit);
-      if FVariantPart > 0 then AState.AddExtra(FIdx, NORETURN_NONE, FVariantPart, False, PARAM_MODE_VALUE, -1);
+      if (FVariantPart > 0) or (FVariantPath <> '') then
+        AState.AddExtra(FIdx, NORETURN_NONE, FVariantPart, False, PARAM_MODE_VALUE, -1, FVariantPath);
       if not FFirst then
       begin
         var FSym:= AState.Symbols[FIdx];

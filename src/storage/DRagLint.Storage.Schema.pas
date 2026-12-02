@@ -710,11 +710,15 @@ const
     '  PRIMARY KEY (file_id, call_line, call_col))');
 
   /// <summary>1.63 EXT163-EMIT: the columns the bump adds to EXISTING tables (X6-1,
-  /// contract 0.4): refs.access_mode, written by UpsertReference from TReference.AccessMode.</summary>
-  /// <remarks>NULL = not recorded (a pre-1.63 row, or a ref that is no member access). Run by
-  /// Migrate through TryExec (a duplicate column is tolerated); never referenced from SCHEMA_DDL.</remarks>
-  SCHEMA_DDL_V163_ALTER: array[0..0] of string = (
-    'ALTER TABLE refs ADD COLUMN access_mode TEXT');
+  /// contract 0.4): refs.access_mode, written by UpsertReference from TReference.AccessMode;
+  /// FOLD-VREC (F8): symbol_extras.variant_path, written by PutExtFacts from
+  /// TSymbolExtraRow.VariantPath.</summary>
+  /// <remarks>NULL = not recorded (a pre-1.63 row, a ref that is no member access, a symbol in no
+  /// variant branch). Run by Migrate through TryExec (a duplicate column is tolerated); never
+  /// referenced from SCHEMA_DDL. Readers of variant_path probe for it (ColumnExists).</remarks>
+  SCHEMA_DDL_V163_ALTER: array[0..1] of string = (
+    'ALTER TABLE refs ADD COLUMN access_mode TEXT',
+    'ALTER TABLE symbol_extras ADD COLUMN variant_path TEXT');
 
   /// <summary>The per-file 1.63 fact tables ISymbolStore.PutExtFacts replaces (the writer probes
   /// for all of them; a store without them writes none of their rows).</summary>

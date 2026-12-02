@@ -1279,7 +1279,7 @@ end;
 function SelfCheckSig(const R: TSymbolExtraRow): string; overload;
 begin
   Result:= string.Join('|', [IntToStr(R.NoReturn), IntToStr(R.VariantPart), BoolToStr(R.VariantTag, True), R.ParamMode,
-    IntToStr(R.ParamIndex)]);
+    IntToStr(R.ParamIndex), R.VariantPath]);
 end;
 
 procedure SelfCheckExpect(ACond: Boolean; const AWhat, AFilePath: string);

@@ -3175,7 +3175,8 @@ type
     /// <summary>1.56 B1 / B2 / B8: the symbol_extras row of one symbol.</summary>
     /// <param name="ASymbolId">symbols.id.</param>
     /// <returns>The row; when the symbol has none (or HasV156Facts is False) the defaults:
-    /// NoReturn NORETURN_NONE, VariantPart 0, VariantTag False, ParamMode '', ParamIndex -1.
+    /// NoReturn NORETURN_NONE, VariantPart 0, VariantTag False, ParamMode '', ParamIndex -1, VariantPath ''
+      /// (also '' on a row of an index no 1.63 writer opened: HasVariantPath False).
     /// SymbolIdx is -1, SymbolId is ASymbolId.</returns>
     function GetSymbolExtra(ASymbolId: Int64): TSymbolExtraRow;
     /// <summary>1.56 B1 / B2 / B8: every symbol_extras row of one file, by symbol id.</summary>
