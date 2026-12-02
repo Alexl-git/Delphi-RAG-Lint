@@ -10,7 +10,7 @@ implementation
 
 procedure SafeRegister(const AProc: TProc);
 begin
-  try
+  try  // FIRE di-registration-error-swallowed
     AProc();
   except
     on E: Exception do; // swallow duplicate registration errors
@@ -49,7 +49,15 @@ begin
   end;
   SafeRegister(procedure
     begin
-      GlobalContainer.RegisterType<TD>.Implements<ID>.AsSingleton;  // FIRE di-registration-error-swallowed
+      GlobalContainer.RegisterType<TD>.Implements<ID>.AsSingleton;
+    end);
+  SafeRegister(procedure
+    begin
+      GlobalContainer.RegisterType<TD2>.Implements<ID2>.AsSingleton;
+    end);
+  SafeRegister(procedure
+    begin
+      GlobalContainer.RegisterType<TD3>.Implements<ID3>.AsSingleton;
     end);
   GlobalContainer.RegisterType<TE>.Implements<IE>.AsSingleton;
   try

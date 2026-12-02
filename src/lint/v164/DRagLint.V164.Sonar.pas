@@ -93,6 +93,7 @@ implementation
 
 uses
   System.StrUtils
+  , System.Math
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.V151.CMP.Support
   ;
@@ -188,7 +189,31 @@ begin
     if ContainsText(T, K) then Exit(True);
 end;
 
-{ The kinds of format specifier: counts %s specifiers and those right after an identifier quote. }
+{ True when the text before a %s is an SQL position that needs an identifier (a table, column or generator name):
+  GEN_ID(%s, 1), after FROM / INTO / UPDATE / JOIN / TABLE / SELECT / BY, or a list element after a comma or an
+  opening bracket whose nearest clause keyword is a select / order by / group by / from / into list. A value
+  position (after = <> like in ( values ( where set and or) is not one: only a bound parameter fits there. }
+function IsIdentifierPosition(const APrefix: string): Boolean;
+begin
+  var P: string:= ' ' + LowerCase(TrimRight(APrefix));
+  if P.EndsWith('gen_id(') then Exit(True);
+  if P.EndsWith(',') or P.EndsWith('(') then
+  begin
+    var LIdent: Integer:= 0;
+    var LValue: Integer:= 0;
+    var Q: string:= StringReplace(P, '(', ' ( ', [rfReplaceAll]) + ' ';
+    for var K: string in ['select', 'order by', 'group by', 'from', 'into', 'join', 'update'] do
+      LIdent:= Max(LIdent, Q.LastIndexOf(' ' + K + ' ') + 1);
+    for var K: string in ['where', 'values', 'set', 'and', 'or', 'in', 'like', 'having', 'on'] do
+      LValue:= Max(LValue, Q.LastIndexOf(' ' + K + ' ') + 1);
+    Exit(LIdent > LValue);
+  end;
+  var LWord: string:= P.Substring(P.LastIndexOf(' ') + 1);
+  Result:= MatchText(LWord, ['from', 'into', 'update', 'join', 'table', 'by', 'select', 'distinct', 'generator']);
+end;
+
+{ The kinds of format specifier: counts %s specifiers and those in an identifier position (right after an
+  identifier quote, or where IsIdentifierPosition holds). }
 procedure ScanSpecifiers(const AFormat: string; out AStringSpecs, AQuotedSpecs: Integer);
 begin
   AStringSpecs:= 0;
@@ -211,7 +236,7 @@ begin
     if (J <= Length(AFormat)) and CharInSet(AFormat[J], ['s', 'S']) then
     begin
       Inc(AStringSpecs);
-      if (I > 1) and IDENT_QUOTES.Contains(AFormat[I - 1]) then Inc(AQuotedSpecs);
+      if ((I > 1) and IDENT_QUOTES.Contains(AFormat[I - 1])) or IsIdentifierPosition(Copy(AFormat, 1, I - 1)) then Inc(AQuotedSpecs);
     end;
     I:= J + 1;
   end;

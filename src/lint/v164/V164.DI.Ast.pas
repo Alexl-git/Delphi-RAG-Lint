@@ -21,7 +21,9 @@ unit V164.DI.Ast;
     anonymous method passed as an argument to a routine of this unit that swallows (SafeRegister(procedure
     begin ... end)). A try swallows when its except section is empty (`except end`) or holds an `on E: T do ;`
     handler with no statement. A routine swallows when it has a parameter and contains a swallowing try. A
-    duplicate or broken registration is then lost silently. }
+    duplicate or broken registration is then lost silently. An inline try reports at the registration; a
+    swallowing helper reports ONCE, on its own swallowing try, however many call sites feed it (ORM3 SERVER gave
+    264 identical findings per call site). }
 
 interface
 
@@ -140,7 +142,7 @@ type
     FOut: TList<TLintFinding>;
     FResolves: TList<TTSNode>;
     FRegisters: TList<TTSNode>;
-    FSwallowers: TDictionary<string, Boolean>;
+    FSwallowers: TDictionary<string, TTSNode>;
     FOwnResolve: Boolean;
     function Low(const N: TTSNode): string;
     procedure Emit(const ARule, ASeverity, AMessage: string; const ANode: TTSNode);
@@ -153,9 +155,9 @@ type
     function IsEmptyBody(const ABody: TTSNode): Boolean;
     function HandlerBody(const AHandler: TTSNode): TTSNode;
     procedure FindSwallowers(ARoutines, ATries: TList<TTSNode>);
-    function ClosureSwallowed(const ALambda: TTSNode): Boolean;
+    function ClosureSwallowed(const ALambda: TTSNode; out AHelper: string): Boolean;
     function InLoopBody(const ANode: TTSNode): Boolean;
-    function SwallowedAround(const ANode: TTSNode): Boolean;
+    function SwallowedAround(const ANode: TTSNode; out AHelper: string): Boolean;
     procedure CheckResolveInLoop;
     procedure CheckServiceLocator;
     procedure CheckSwallowed;
@@ -174,7 +176,7 @@ begin
   FOut:= TList<TLintFinding>.Create;
   FResolves:= TList<TTSNode>.Create;
   FRegisters:= TList<TTSNode>.Create;
-  FSwallowers:= TDictionary<string, Boolean>.Create;
+  FSwallowers:= TDictionary<string, TTSNode>.Create;
 end;
 
 destructor TDiRun.Destroy;
@@ -304,16 +306,17 @@ begin
     for var LTry: TTSNode in ATries do
       if Within(LTry, LRoutine) and IsSwallowingTry(LTry) then
       begin
-        FSwallowers.AddOrSetValue(RoutineName(LRoutine), True);
+        FSwallowers.AddOrSetValue(RoutineName(LRoutine), LTry);
         Break;
       end;
   end;
 end;
 
 { The anonymous method is an argument of a call to a swallowing routine of this unit. }
-function TDiRun.ClosureSwallowed(const ALambda: TTSNode): Boolean;
+function TDiRun.ClosureSwallowed(const ALambda: TTSNode; out AHelper: string): Boolean;
 begin
   Result:= False;
+  AHelper:= '';
   var LArgs: TTSNode:= ALambda.Parent;
   if LArgs.IsNull or (LArgs.NodeType <> N_ARGS) then Exit;
   var LCall: TTSNode:= LArgs.Parent;
@@ -322,6 +325,7 @@ begin
   if LEntity.IsNull then Exit;
   if LEntity.NodeType = N_DOT then LEntity:= LEntity.ChildByField(F_RHS);
   Result:= (not LEntity.IsNull) and (LEntity.NodeType = N_IDENT) and FSwallowers.ContainsKey(Low(LEntity));
+  if Result then AHelper:= Low(LEntity);
 end;
 
 { The node runs once per iteration of an enclosing loop of its routine. }
@@ -342,15 +346,16 @@ begin
 end;
 
 { The registration sits in the try part of a swallowing try, or in a closure given to a swallowing routine. }
-function TDiRun.SwallowedAround(const ANode: TTSNode): Boolean;
+function TDiRun.SwallowedAround(const ANode: TTSNode; out AHelper: string): Boolean;
 begin
   Result:= False;
+  AHelper:= '';
   var LUp: TTSNode:= ANode.Parent;
   while not LUp.IsNull do
   begin
     var LType: string:= LUp.NodeType;
     if LType = N_ROUTINE then Exit;
-    if LType = N_LAMBDA then Exit(ClosureSwallowed(LUp));
+    if LType = N_LAMBDA then Exit(ClosureSwallowed(LUp, AHelper));
     if (LType = N_TRY) and Within(ANode, LUp.ChildByField(F_TRY)) and IsSwallowingTry(LUp) then Exit(True);
     LUp:= LUp.Parent;
   end;
@@ -371,11 +376,28 @@ begin
     Emit(RULE_DI_SERVICE_LOCATOR, SEV_HINT, 'Resolve in a unit that registers nothing -- service-locator use outside the composition root; take the dependency by constructor instead', LResolve);
 end;
 
+{ A registration inside an inline swallowing try is reported at the registration; one handed to a swallowing helper
+  (SafeRegister) is reported ONCE, on the helper's swallowing try, however many call sites feed it. }
 procedure TDiRun.CheckSwallowed;
 begin
-  for var LRegister: TTSNode in FRegisters do
-    if SwallowedAround(LRegister) then
-      Emit(RULE_DI_REGISTRATION_SWALLOWED, SEV_WARNING, 'Registration inside an exception handler that swallows (try..except or a closure given to a swallowing routine) -- a duplicate or broken registration is lost silently', LRegister);
+  var LReported: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
+  try
+    for var LRegister: TTSNode in FRegisters do
+    begin
+      var LHelper: string;
+      var LTry: TTSNode;
+      if not SwallowedAround(LRegister, LHelper) then Continue;
+      if LHelper = '' then
+        Emit(RULE_DI_REGISTRATION_SWALLOWED, SEV_WARNING, 'Registration inside an exception handler that swallows -- a duplicate or broken registration is lost silently', LRegister)
+      else if FSwallowers.TryGetValue(LHelper, LTry) and not LReported.ContainsKey(LHelper) then
+      begin
+        LReported.Add(LHelper, True);
+        Emit(RULE_DI_REGISTRATION_SWALLOWED, SEV_WARNING, 'Helper ' + LHelper + ' swallows every exception of the registrations handed to it -- a duplicate or broken registration is lost silently (reported once for all call sites)', LTry);
+      end;
+    end;
+  finally
+    LReported.Free;
+  end;
 end;
 
 function TDiRun.Run(const AWants: TDiAstWants): TArray<TLintFinding>;
@@ -425,7 +447,7 @@ begin
   ADecls.Add(V151Rule(RULE_DI_SERVICE_LOCATOR, DI_CATEGORY, SEV_HINT, 'Resolve<I> in a unit that holds no registration: ' +
     'the unit is not a composition root, so this is service-locator use; take the dependency by constructor. OFF by default', False));
   ADecls.Add(V151Rule(RULE_DI_REGISTRATION_SWALLOWED, DI_CATEGORY, SEV_WARNING, 'A container registration inside a try..except ' +
-    'that swallows, or inside a closure given to a routine that swallows (SafeRegister): duplicate or broken registrations are lost silently'));
+    'that swallows (one finding per registration), or inside a closure given to a routine that swallows (SafeRegister: ONE finding on the helper, not per call site): duplicate or broken registrations are lost silently'));
 end;
 
 class function TV164DiAstRules.CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>;
