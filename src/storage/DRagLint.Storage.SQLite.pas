@@ -23771,7 +23771,7 @@ begin
       { 1.52 EXTGAPS2 (HB3): after every binding stream -- it reads the bound callee of each argument. }
       var GlobArgCandidates, GlobArgStored: Int64;
       PersistGlobalArgWrites(FConn, ScopeWhere, StaleWhere, GlobArgCandidates, GlobArgStored);
-      ResolveLog(Format('calls      global arg-writes: %d of %d unit-variable read(s) written as a var / out argument', [GlobArgStored, GlobArgCandidates]));
+      ResolveLog(Format('calls      global arg-writes: %d of %d unit-variable / Self-field read(s) written as a var / out argument', [GlobArgStored, GlobArgCandidates]));
       { B9 F1: the LAST stream, it reads what all the others wrote. }
       TMark:= TStopwatch.GetTimeStamp;
       { 149 IC round 3: the derived streams get a WIDER scope than the binding streams. }
