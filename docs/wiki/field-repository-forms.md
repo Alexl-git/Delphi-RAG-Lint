@@ -12,8 +12,8 @@ The `Field Repository` submenu of the drag-lint menu has nine commands for the f
 | Read from Grid or Layout | reads the columns of one grid view (TcxGridDBTableView or TDBGrid), their captions, widths, editors, events and unbound columns into the repository | [repo read-grid](repo-read-grid.md) `--from` |
 | Read from All Grids on This Form | the same for every grid of the form | [repo read-grid](repo-read-grid.md) |
 | Write to Grid or Layout... | adds the columns the repository has for the table and the grid lacks to a TcxGridDBTableView or TDBGrid; the columns selected in the designer (or picked from a list) are also compared with the repository and every property that differs is offered, unticked (diff dialog, 1.62) | [repo write-grid](repo-write-grid.md) `--to` |
-| Generate Calculated-Field Handlers... | writes the calculation code of the calculated and internal-calc fields of a dataset into the OnCalcFields handler the form names (one volatile region, rewritten on every run) | epo gen-calc |
-| Generate Grid Column Events... | creates and assigns the column event handlers (OnGetDisplayText, OnCustomDrawCell and the layout events) the repository has code for, in a grid view; an event already assigned is reported, never replaced | epo gen-events --to |
+| Generate Calculated-Field Handlers... | writes the calculation code of the calculated and internal-calc fields of a dataset into the OnCalcFields handler the form names (one volatile region, rewritten on every run) | `repo gen-calc` |
+| Generate Grid Column Events... | creates and assigns the column event handlers (OnGetDisplayText, OnCustomDrawCell and the layout events) the repository has code for, in a grid view; an event already assigned is reported, never replaced | `repo gen-events --to` |
 | Lookup Sources of This Form... | reports, for each lookup field of the saved form, the dataset that holds the lookup table unfiltered (proved, accepted or ranked), the generated fallback, or blocked with the reason; writes nothing | [repo lookup-source](repo-lookup-source.md) `--form` |
 
 **The form.** It is read from disk: unsaved changes are saved first, after a question. The dataset is the one selected in
@@ -48,3 +48,15 @@ The calculation code of an added field is not written into the unit: see
 
 `repo read-dfm --dataset <Name> --json` has what the dialog shows: `persistent` (field, component, class, kind, table,
 column) and `tableFields` (field, kind, sourceKey, body).
+
+## Tiers
+
+The field dialog of **Write Field Info into Dataset...** has a tier row and a source column for lookup fields. Under the hint:
+`Lookup tier: 1 (a generated TFDTable)`, `2 (a generated TFDQuery)`, `3 (the generated lookup layer)`, `not set` or `unknown` (the
+engine did not answer). The tier is the project setting `fieldrepo.lookup.tier` of `drag-lint-project.json` (Options > drag-lint >
+General > Field Repository shows the key); see [repo lookup-source](repo-lookup-source.md) for what each tier generates.
+
+The column **Lookup source** is filled for the lookup fields of the dataset: `PROVED` / `ACCEPTED` / `RANKED` and the dataset that
+holds the lookup table unfiltered, or `BLOCKED` and the generated fallback. It is one quiet `repo lookup-source --form --json` run on
+the saved form before the dialog opens; without an index, without the verb or without lookups the column stays blank and nothing else
+changes. Checking a row never writes the source: it is information.

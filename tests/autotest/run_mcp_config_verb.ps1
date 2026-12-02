@@ -95,7 +95,13 @@ $RealVSCode = Join-Path $env:APPDATA 'Code\User\mcp.json'
 $RealCursor = Join-Path $env:USERPROFILE '.cursor\mcp.json'
 function Get-Print([string]$Path) {
   if (-not (Test-Path -LiteralPath $Path)) { return 'absent' }
-  (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash
+  # v163 TESTINFRA4: a running Claude Code session holds ~\.claude.json; Get-FileHash then dies with
+  # 'Access denied' (1.62 battery: runner aborted, work dir left, TEMP GROWTH GUARD red). Open with a shared
+  # read; a file that still cannot be read answers 'unreadable' (the mcpServers comparison then decides).
+  try {
+    $fs = [IO.File]::Open($Path, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::ReadWrite -bor [IO.FileShare]::Delete)
+    try { [BitConverter]::ToString([Security.Cryptography.SHA256]::HashData($fs)) } finally { $fs.Dispose() }
+  } catch { 'unreadable' }
 }
 function Get-Siblings([string]$Path) {
   $dir = Split-Path -Parent $Path
@@ -478,7 +484,7 @@ Check-Parity 'MC-ALL-SKIP' $r 'skipped,skipped,skipped' $null $null
     Check 'MC-REAL-CCD' ($okCcd -and (((@(Get-Siblings $RealCcd)) -join '|') -eq $RealBefore.CcdSibs)) `
       "$RealCcd (your CLAUDE_CONFIG_DIR) unchanged or its mcpServers identical; no .bak-*/.tmp-* beside it"
   }
-  Remove-Item -LiteralPath $Work -Recurse -Force -ErrorAction SilentlyContinue
+  try { [IO.Directory]::Delete($Work, $true) } catch { Write-Host "WARNING: could not remove work dir: $Work" -ForegroundColor Yellow }
 }
 
 if ($script:Failed) { Write-Host 'FAIL -- run_mcp_config_verb' -ForegroundColor Red; exit 1 }

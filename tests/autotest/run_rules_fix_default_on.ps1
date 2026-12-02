@@ -127,6 +127,9 @@ end.
   # A TDataSet event (AfterScroll) is not an On* row: the handler IS reported, and the index holds no
   # reference for that row (event-binding refs are On* only), so the rename would leave it stale (compiles,
   # dies at form load). v162 INT 3b: that rename is skipped and counted as dfm-unindexed.
+  # v163 INT.4: FP-TAIL163 (10640687f) made the rule skip After* / Before* rows too (IDE-named), so the row
+  # below is a method-pointer property with no On / After / Before prefix (`Handler`): still reported, still
+  # unindexed -- the skip-and-count path this case exists for.
   $form = @'
 unit uForm;
 
@@ -153,11 +156,11 @@ end;
 
 end.
 '@
-  $dfmText = "object frmMain: TfrmMain`n  Left = 0`n  object Query1: TDataSet`n    AfterScroll = queryAfterScroll`n  end`nend`n"
+  $dfmText = "object frmMain: TfrmMain`n  Left = 0`n  object Query1: TDataSet`n    Handler = queryAfterScroll`n  end`nend`n"
   $d6 = NewProject 'FormText' @{ 'uForm.pas' = $form; 'uForm.dfm' = $dfmText }
   $o = (& { $ErrorActionPreference = 'Continue'; & $ExeP lint @LibArgs --file (Join-Path $d6 'uForm.pas') --db (Join-Path $d6 'FormText.sqlite') --fix --apply 2>&1 | ForEach-Object { "$_" } } | Out-String)
   Check 'A1 own text .dfm binds the handler through a non-On* row: .pas AND .dfm are left unchanged' `
-    (((Txt (Join-Path $d6 'uForm.pas')) -cmatch 'procedure queryAfterScroll') -and ((Txt (Join-Path $d6 'uForm.dfm')) -cmatch 'AfterScroll = queryAfterScroll')) (Say $o 'skipped|autofix')
+    (((Txt (Join-Path $d6 'uForm.pas')) -cmatch 'procedure queryAfterScroll') -and ((Txt (Join-Path $d6 'uForm.dfm')) -cmatch 'Handler = queryAfterScroll')) (Say $o 'skipped|autofix')
   Check 'A1b ... and the skip is counted: "skipped (dfm-unindexed): 1"' ($o -match 'skipped \(dfm-unindexed\): 1') (Say $o 'skipped|autofix')
 
   # binary .dfm: TPF0 header then the handler name as a length-prefixed string

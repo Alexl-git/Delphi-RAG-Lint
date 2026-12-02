@@ -1,0 +1,72 @@
+{
+  "id": "repo-gen-fib-consumer",
+  "title": "FIB$ table consumers (generated)",
+  "group": "maintenance",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "1.63.0-alpha",
+  "summary": "Generates the code that reads one FIB$ registry table from the field repository: a constant array with a Find function, or a pre-filled data module with Locate",
+  "intro": "Read this when a routine still reads FIB$FIELDS_INFO, FIB$DATASETS_INFO, FIB$ENUMVALUES or FIB$ERROR_MESSAGES. repo import-fb copies those tables (FIB$VERSION too, schema 8) into the repository; repo fib-readers lists the routines to switch; `drag-lint repo gen-fib-consumer --table <T> --mode const|dfm --output <file.pas>` writes per table a unit with the rows as a constant array and `Find<Stem>Row(key)`, or a data module with the rows in its form and `Locate<Stem>Row(module, key)`. Deterministic; repo check-const tells when it is stale. Firebird is never written.",
+  "wikiPage": "repo-gen-fib-consumer",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "repo",
+      "sub": "gen-fib-consumer",
+      "usage": "drag-lint repo gen-fib-consumer (--repo <file> | --project <project file>) --table <DL_ or FIB$ table> [--mode const|dfm] [--unit <name>] [--datamodule <name>] --output <file.pas>",
+      "flags": [
+        {
+          "name": "--repo",
+          "arg": "<file>"
+        },
+        {
+          "name": "--project",
+          "arg": "<project file>"
+        },
+        {
+          "name": "--table",
+          "arg": "<DL_ or FIB$ table>"
+        },
+        {
+          "name": "--mode",
+          "arg": "const|dfm"
+        },
+        {
+          "name": "--unit",
+          "arg": "<name>"
+        },
+        {
+          "name": "--datamodule",
+          "arg": "<name>"
+        },
+        {
+          "name": "--output",
+          "arg": "<file.pas>"
+        }
+      ],
+      "helpOrder": 130,
+      "help": ["  drag-lint repo gen-fib-consumer (--repo <file> | --project <project file>) --table <DL_ or FIB$ table> [--mode const|dfm] [--unit <name>] [--datamodule <name>] --output <file.pas>   (the consumer of one FIB$ table: const = constant array + Find<Stem>Row, dfm = pre-filled data module + Locate<Stem>Row)"]
+    }
+  ],
+  "audience": "both",
+  "questions": [
+    {
+      "ask": "How do I replace the reads of FIB$ERROR_MESSAGES with code that needs no database?",
+      "command": "drag-lint repo gen-fib-consumer --repo <file.dlrepo> --table FIB$ERROR_MESSAGES --output uFibErrorMessages.pas"
+    },
+    {
+      "ask": "I need FIB$ENUMVALUES as a dataset (for a lookup grid), filled at design time -- what do I generate?",
+      "command": "drag-lint repo gen-fib-consumer --repo <file.dlrepo> --table DL_ENUMVALUES --mode dfm --output uFibEnumvaluesDm.pas"
+    },
+    {
+      "ask": "Is my generated FIB$ consumer still current after the repository changed?",
+      "command": "drag-lint repo check-const --repo <file.dlrepo> --unit-file uFibErrorMessages.pas"
+    }
+  ],
+  "verified": {
+    "date": "2026-12-01",
+    "by": "ENGINE",
+    "build": "1.63.0-alpha",
+    "surfaceHash": "8470460d0f1b6fb2bbed452dee511f8746f605d97cb00c0e5b4cb2b7f5ddb99d"
+  }
+}

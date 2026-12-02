@@ -145,7 +145,7 @@ Find symbols, callers, callees, text and types in the index.
 
 Rules, autofix, suppression markers and project-wide checks.
 
-**485 rules. 132 have an auto-fix. 386 are on by default.** 373 are built-in checks; 112 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
+**488 rules. 132 have an auto-fix. 386 are on by default.** 376 are built-in checks; 112 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
 
 | Category | Rules | With auto-fix |
 |---|---:|---:|
@@ -162,12 +162,12 @@ Rules, autofix, suppression markers and project-wide checks.
 | platform | 16 | 4 |
 | policy | 6 | - |
 | project-wide | 62 | 9 |
-| refactoring | 31 | 11 |
+| refactoring | 34 | 11 |
 | resource-lifetime | 24 | 9 |
 | review-markers | 6 | 2 |
 | security | 31 | 2 |
 | structure | 21 | 9 |
-| **Total** | **485** | **132** |
+| **Total** | **488** | **132** |
 
 | Feature | Surfaces | Status |
 |---|---|---|
@@ -227,7 +227,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Lint rules: ambiguous uses, narrowing assignments, open abstracts, dead handlers](v156-oo-a-rules) | `lint`; `lint-all`; `lint-all`; `lint-all` |  |
 | [Lint rules: class and literal hygiene (locals, literals, DUnitX, Variant loops)](v156-oob-rules) | `lint-all`; `lint`; `lint`; `lint` |  |
 | [Lint rules: Single-precision Math calls and form-file smells](v156-math-dfm-rules) | `lint`; `lint`; `lint` |  |
-| [Lint rules](rules) | 485 rules, 132 fixable; `rules` |  |
+| [Lint rules](rules) | 488 rules, 132 fixable; `rules` |  |
 | [lint-project](lint-project) | `lint-project`; drag-lint > Code Quality > Project Structure Rules (god-class, layering...)... |  |
 | [lint-tree](lint-tree) | `lint-tree` |  |
 | [Lock order inversion rule](v156-lock-order-rule) | `lint-all` |  |
@@ -251,6 +251,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Run Diagnostics (didSave)](Run-Diagnostics-didSave) | About window: Run Diagnostics (didSave) |  |
 | [Run Lint All (Full Report)](Run-Lint-All-Full-Report) | drag-lint > Code Quality > Run Lint All (Full Report)...; `lint-all` |  |
 | [Schema-aware lint (lint rules)](schema-lint) | `lint-all` |  |
+| [Smell rules: replace temp with query, primitive obsession, derived variable](smell-rules-g60-and-halstead) | `lint`; `lint-all`; `lint-all` |  |
 | [Speculative generality (lint rule)](smell-rules-and-repair-time) | `lint-all` |  |
 | [Stream buffer used after free (lint rule)](stream-buffer-after-free) | `lint-all` |  |
 | [Style, loop and ordering rules](v151-style-loop-rules) | `lint` |  |
@@ -374,6 +375,7 @@ Call graphs, dependency reports, dead code, tester spreadsheets.
 | [Export to Obsidian](Export-to-Obsidian) | drag-lint > Generate & Export > Export to Obsidian...; `export obsidian` |  |
 | [Find Dead Code](Find-Dead-Code) | drag-lint > Code Quality > Find Dead Code...; `find-deadcode` |  |
 | [Forms for testers (CSV)](Generate-Test-Helper-CSV) | drag-lint > Reports > Forms for testers (CSV)...; `forms-csv` |  |
+| [Halstead counts and maintainability index (metrics)](smell-rules-g60-and-halstead) | `metrics` |  |
 | [Impact / Blast Radius (symbol)](Impact-Blast-Radius-symbol) | drag-lint > Uses & Dependencies > Impact / Blast Radius (symbol)...; `impact` |  |
 | [import-coverage](import-coverage) | `import-coverage` | internal |
 | [Interface Implementors Report](interface-implementors) | `implementors`; `query implementors`; `mcp get_implementors`; `lsp textDocument/implementation`; `lsp textDocument/codeLens` |  |
@@ -492,6 +494,7 @@ Which databases cover what, drift checks, raw dumps, self-tests.
 | [Feature registry](Feature-Registry) | `tools\publish-release.ps1 -Version -DryRun`; procedure: `docs\wiki\Feature-Registry.md` |  |
 | [featuregen](featuregen) | `featuregen.exe`; `build\_build_featuregen_local.bat builds featuregen.exe from this checkout`; `tools\featuregen-gate.ps1 -Repo -Full`; procedure: `docs\wiki\featuregen.md` | internal |
 | [FIB$ reader inventory](repo-fib-readers) | `repo fib-readers` |  |
+| [FIB$ table consumers (generated)](repo-gen-fib-consumer) | `repo gen-fib-consumer` |  |
 | [Field repository backup formats: text, SQL, zip](repo-backup-formats) | `repo backup` |  |
 | [Field repository wiki pages](repo-gen-wiki) | `repo gen-wiki` |  |
 | [Field repository: describe a table's fields](repo-describe) | `repo describe` |  |
@@ -504,6 +507,7 @@ Which databases cover what, drift checks, raw dumps, self-tests.
 | [Grid column editors in the field repository](grid-column-editors) | procedure: `docs\wiki\grid-column-editors.md` |  |
 | [info](info) | `info` |  |
 | [Library Drift Check](Library-Drift-Check) | drag-lint > Index & Maintenance > Library Drift Check...; `library-drift` |  |
+| [Lookup layer SDK (interface, fake, conformance suite)](lookup-layer-sdk) | `sdk\pascal\lookup\tests\run_lookup_conformance_selftest.ps1` |  |
 | [Maintenance](Maintenance) | procedure: `docs\wiki\Maintenance.md` |  |
 | [manifest where / migrate (installed layout v2)](installed-layout-v2) | `manifest where`; `manifest migrate` |  |
 | [Open Plugin Log](Open-Plugin-Log) | About window: Open Plugin Log |  |

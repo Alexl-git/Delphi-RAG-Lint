@@ -151,7 +151,10 @@ procedure FreeSchemaSources(var pSources: TSchemaSources);  // dl:ok unused-publ
 /// changed schema-derived values are checked updates, one per column; rows whose source vanished are deletes,
 /// UNCHECKED. Hand-kept columns (captions, formats, widths, kinds, calc code, ...) never appear.</returns>
 /// <exception cref="ERepoError">The repository is schema 1 ("run repo migrate first") or, for seed, not empty.</exception>
-/// <remarks>Ids are 1-based in plan order, so the same repository and model always give the same ids.</remarks>
+/// <remarks>Ids are 1-based in plan order, so the same repository and model always give the same ids. Schema 8: when the
+/// model carries the facts (FactsVersion 8) AND the repository is schema 8, the fact columns of DL_FIELDS_INFO, DL_DOMAINS,
+/// DL_CONSTRAINTS and DL_GENERATORS and the rows of DL_TABLES_INFO, DL_INDICES and DL_INDEX_SEGMENTS are planned too;
+/// otherwise none of them is (NULL stays "not captured"). A DDL source never plans OWNER_NAME.</remarks>
 function PlanSchemaChanges(pRepo: TFDConnection; const pModel: TFbSchemaModel; pMode: TSchemaSeedMode;
   out pWarnings: TArray<string>): TFrChangeSet;
 
@@ -178,7 +181,9 @@ type
 /// <exception cref="ERepoError">A chosen change is not in the plan the repository and model give now (re-run the dry run);
 /// nothing is written.</exception>
 /// <remarks>Writes DL_META schema_read_at_utc, schema_source and schema_database (the Database value only, never a
-/// password) and schema_refreshed_at_utc even when nothing was chosen, so the read itself is on record.</remarks>
+/// password) and schema_refreshed_at_utc even when nothing was chosen, so the read itself is on record. Schema 8: writes
+/// DL_META schema_facts_version = 8 when the model carries the facts and every fact change of the plan was applied;
+/// otherwise clears it (a warning names how many fact changes were left out).</remarks>
 function ApplySchemaChanges(pRepo: TFDConnection; const pModel: TFbSchemaModel; pMode: TSchemaSeedMode;
   const pChosen: TArray<TFrChange>; pStampUtc: TDateTime): TSchemaApplyResult;
 
@@ -282,6 +287,8 @@ type
     Vals: TArray<Variant>;
     { DL_FIELDS_INFO insert: the 14 computed schema values (WriteField), the extras go through Cols / Vals }
     FieldValues: TArray<Variant>;
+    { schema 8: the change writes a schema-8 fact (schema_facts_version is stamped only when every such change is applied) }
+    Facts: Boolean;
   end;
 
   { A row the model says should exist in a schema table. }
@@ -306,11 +313,16 @@ type
     FPlanned: TList<TPlanned>;
     FFromDdl: Boolean;
     FScope: TDictionary<string, Boolean>;
+    { schema 8: the model carries the facts AND the repository has their columns }
+    FFacts: Boolean;
+    function IsFactChange(pOp: TFrChangeOp; const pTable: string; const pCols: TArray<string>): Boolean;
+    procedure PlanFactTables(pNotDdl: TFunc<TArray<Variant>, Boolean>);
+    procedure StampFacts(pApplied: TList<Integer>);
     procedure LoadMaps;
     procedure LoadModelMaps;
     function ComputeValues(const pIn: TColumnIn; const pOld: TArray<Variant>; pEnumVar: Boolean;
       const pEnumType: string): TArray<Variant>;
-    function ReadExtras(const pTable, pField: string): TArray<Variant>;
+    function ReadExtras(const pTable, pField: string; const pCols: TArray<string>): TArray<Variant>;
     function KeyText(const pKeyVals: TArray<Variant>): string;
     function IsInScope(const pTable: string): Boolean;
     function AddPlanned(pOp: TFrChangeOp; const pTable: string; const pKeyCols: TArray<string>;
@@ -882,6 +894,16 @@ const
   CONSTRAINT_COLS: TArray<string> = ['TABLE_NAME', 'KIND', 'REF_TABLE', 'REF_CONSTRAINT', 'UPDATE_RULE',
     'DELETE_RULE'];
   SUMMARY_MAX = 60;
+  { schema 8 (contract C3): the facts columns written when the model carries them (TFbSchemaModel.FactsVersion) }
+  FIELD_FACT_COLS: TArray<string> = [REPO_COL_FIELD_POSITION, REPO_COL_DEFAULT_SOURCE, REPO_COL_COMPUTED_SOURCE,
+    REPO_COL_IDENTITY_TYPE, REPO_COL_IDENTITY_START, REPO_COL_IDENTITY_INCREMENT, REPO_COL_FIELD_PRECISION, REPO_COL_CHARSET,
+    REPO_COL_COLLATION, REPO_COL_DB_DESCRIPTION];
+  DOMAIN_FACT_COLS: TArray<string> = [REPO_COL_COLLATION, REPO_COL_DB_DESCRIPTION];
+  CONSTRAINT_FACT_COLS: TArray<string> = [REPO_COL_CHECK_SOURCE, REPO_COL_INDEX_NAME, REPO_COL_INDEX_DESCENDING];
+  GENERATOR_FACT_COLS: TArray<string> = [REPO_COL_INITIAL_VALUE, REPO_COL_INCREMENT_BY, REPO_COL_DB_DESCRIPTION];
+  INDEX_COLS: TArray<string> = ['TABLE_NAME', 'UNIQUE_FLAG', 'DESCENDING', 'EXPRESSION_SOURCE', 'INACTIVE',
+    REPO_COL_DB_DESCRIPTION];
+  FB_IDENTITY_CODE: array[TFbIdentity] of Integer = (-1, 0, 1);
 
 function NullIfEmpty(const pValue: string): Variant;
 begin
@@ -895,6 +917,27 @@ begin
   Result := Null;
   if pValue <> 0 then
     Result := pValue;
+end;
+
+{ RDB$IDENTITY_TYPE as stored: NULL for an ordinary column }
+function IdentityTypeOf(pIdentity: TFbIdentity): Variant;
+begin
+  Result := Null;
+  if pIdentity <> fiNone then
+    Result := FB_IDENTITY_CODE[pIdentity];
+end;
+
+{ the FIELD_FACT_COLS values of one model column, in that order }
+function FieldFactsOf(const pCol: TFbColumn): TArray<Variant>;
+begin
+  Result := [pCol.Position, NullIfEmpty(pCol.OwnDefaultSource), NullIfEmpty(pCol.ComputedSource),
+    IdentityTypeOf(pCol.Identity), Null, Null, NullIfZero(pCol.Precision), NullIfEmpty(pCol.Charset),
+    NullIfEmpty(pCol.Collation), NullIfEmpty(pCol.Description)];
+  if pCol.Identity <> fiNone then
+  begin
+    Result[4] := pCol.IdentityStart;
+    Result[5] := pCol.IdentityIncrement;
+  end;
 end;
 
 function SummaryOf(const pCols: TArray<string>; const pVals: TArray<Variant>): string;
@@ -918,6 +961,7 @@ begin
   if FindRepoTable(pTable, Tab) and Tab.FindColumn(pColumn, Col) then
     case Col.Kind of
       rckString: Result := ftWideString;
+      rckInteger: Result := ftLargeint; { 64-bit: a generator START WITH / identity start can exceed 2^31 (FR-BUGS B2) }
       rckText: Result := ftWideMemo;
       rckBoolean: Result := ftBoolean;
     end;
@@ -953,6 +997,7 @@ begin
   Create(pConn, Default(TSchemaSources), pStampUtc);
   FModel := pModel;
   FFromDdl := SameText(pModel.Source, 'ddl');
+  FFacts := (pModel.FactsVersion >= REPO_SCHEMA_VERSION_REGEN) and (RepoSchemaVersion(pConn) >= REPO_SCHEMA_VERSION_REGEN);
   FPlanned := TList<TPlanned>.Create;
   LoadColumnLimits;
   LoadModelMaps;
@@ -1009,21 +1054,27 @@ begin
   end;
 end;
 
-function TSeedRun.ReadExtras(const pTable, pField: string): TArray<Variant>;
+function TSeedRun.ReadExtras(const pTable, pField: string; const pCols: TArray<string>): TArray<Variant>;
 var
   Q: TFDQuery;
+  List: string;
+  i: Integer;
 begin
-  Result := [Null, Null];
+  SetLength(Result, Length(pCols));
+  List := '';
+  for i := 0 to High(pCols) do
+  begin
+    Result[i] := Null;
+    List := List + (if i = 0 then '' else ', ') + QuoteRepoIdent(pCols[i]);
+  end;
   Q := TFDQuery.Create(nil);
   try
     Q.Connection := FConn;
-    Q.Open('SELECT "DOMAIN_NAME", "CHAR_LENGTH" FROM ' + QuoteRepoIdent(FIELDS_TABLE) +  // dl:ok path-traversal@6c57 -- SQL text, not a path: the identifier goes through QuoteRepoIdent
+    Q.Open('SELECT ' + List + ' FROM ' + QuoteRepoIdent(FIELDS_TABLE) +  // dl:ok path-traversal@9c5b -- REVIEWED 2026-12-01 RG-MODEL.2: SQL text, not a path: the identifiers go through QuoteRepoIdent
       ' WHERE "TABLE_NAME" = :T AND "FIELD_NAME" = :F', [pTable, pField]);
     if not Q.Eof then
-    begin
-      Result[EXTRA_DOMAIN] := Q.Fields[EXTRA_DOMAIN].Value;
-      Result[EXTRA_CHARLEN] := Q.Fields[EXTRA_CHARLEN].Value;
-    end;
+      for i := 0 to High(pCols) do
+        Result[i] := Q.Fields[i].Value;
   finally
     Q.Free;
   end;
@@ -1062,6 +1113,7 @@ begin
   Item.Change.OldValue := pOld;
   Item.Change.NewValue := pNew;
   Item.Change.Checked := pChecked;
+  Item.Facts := IsFactChange(pOp, pTable, pCols);
   Result := FPlanned.Add(Item);
 end;
 
@@ -1074,7 +1126,11 @@ var
   Exists, EnumVar: Boolean;
   i, Idx: Integer;
   Item: TPlanned;
+  ExtraCols: TArray<string>;
 begin
+  ExtraCols := FIELD_EXTRA_COLS;
+  if FFacts then
+    ExtraCols := ExtraCols + FIELD_FACT_COLS;
   for Col in FModel.Columns do
   begin
     Table := Col.TableName.ToUpper;
@@ -1092,12 +1148,14 @@ begin
     Exists := ReadOld(Table, Field, OldVals, EnumVar, EnumType);
     NewVals := ComputeValues(ColIn, OldVals, EnumVar, EnumType);
     NewExtra := [NullIfEmpty(Col.DomainName), NullIfZero(Col.CharLength)];
-    OldExtra := ReadExtras(Table, Field);
+    if FFacts then
+      NewExtra := NewExtra + FieldFactsOf(Col);
+    OldExtra := ReadExtras(Table, Field, ExtraCols);
     Keys := [Table, Field];
     if not Exists then
     begin
       Idx := AddPlanned(fcoInsert, FIELDS_TABLE, FIELD_KEY_COLS, Keys, '', '',
-        Format('type=%d sub=%d len=%d', [Col.FieldType, Col.SubType, Col.FieldLength]), True, FIELD_EXTRA_COLS, NewExtra);
+        Format('type=%d sub=%d len=%d', [Col.FieldType, Col.SubType, Col.FieldLength]), True, ExtraCols, NewExtra);
       Item := FPlanned[Idx];
       Item.FieldValues := NewVals;
       FPlanned[Idx] := Item;
@@ -1107,10 +1165,10 @@ begin
       if not SameVal(OldVals[i], NewVals[i]) then
         AddPlanned(fcoUpdate, FIELDS_TABLE, FIELD_KEY_COLS, Keys, SCHEMA_COLS[i], ValText(OldVals[i]),
           ValText(NewVals[i]), True, [SCHEMA_COLS[i]], [NewVals[i]]);
-    for i := 0 to High(FIELD_EXTRA_COLS) do  // dl:ok index-possibly-out-of-range@a553 -- REVIEWED 2026-11-22 FR-SCHEMA: index comes from the statement span the tokenizer produced (or a fixed column list sized with it), inside the array
+    for i := 0 to High(ExtraCols) do  // dl:ok index-possibly-out-of-range@a488 -- REVIEWED 2026-12-01 RG-MODEL.2: OldExtra comes from ReadExtras(.., ExtraCols) and NewExtra is built for the same ExtraCols: both arrays have Length(ExtraCols)
       if not SameVal(OldExtra[i], NewExtra[i]) then
-        AddPlanned(fcoUpdate, FIELDS_TABLE, FIELD_KEY_COLS, Keys, FIELD_EXTRA_COLS[i], ValText(OldExtra[i]),
-          ValText(NewExtra[i]), True, [FIELD_EXTRA_COLS[i]], [NewExtra[i]]);
+        AddPlanned(fcoUpdate, FIELDS_TABLE, FIELD_KEY_COLS, Keys, ExtraCols[i], ValText(OldExtra[i]),
+          ValText(NewExtra[i]), True, [ExtraCols[i]], [NewExtra[i]]);
   end;
 end;
 
@@ -1218,6 +1276,7 @@ var
   Dom: TFbDomain;
   Con: TFbConstraint;
   Gen: string;
+  GenFacts: TFbGenerator;
   Rows: TArray<TDesiredRow>;
   Row: TDesiredRow;
   i: Integer;
@@ -1234,9 +1293,11 @@ begin
     Row.KeyVals := [Dom.Name];
     Row.Vals := [Dom.FieldType, Dom.SubType, Dom.FieldLength, NullIfZero(Dom.CharLength), Dom.Scale, Dom.Precision,
       Dom.NullFlag, NullIfEmpty(Dom.DefaultSource), NullIfEmpty(Dom.CheckSource), NullIfEmpty(Dom.Charset)];
+    if FFacts then
+      Row.Vals := Row.Vals + [NullIfEmpty(Dom.Collation), NullIfEmpty(Dom.Description)];
     Rows := Rows + [Row];
   end;
-  PlanTable(DOMAINS_TABLE, ['DOMAIN_NAME'], DOMAIN_COLS, Rows, NotDdl);
+  PlanTable(DOMAINS_TABLE, ['DOMAIN_NAME'], if FFacts then DOMAIN_COLS + DOMAIN_FACT_COLS else DOMAIN_COLS, Rows, NotDdl);
 
   Rows := nil;
   ModelCons := TDictionary<string, Boolean>.Create;
@@ -1247,9 +1308,13 @@ begin
       Row.KeyVals := [Con.Name];
       Row.Vals := [Con.TableName, Con.Kind, NullIfEmpty(Con.RefTable), NullIfEmpty(Con.RefConstraint),
         NullIfEmpty(Con.UpdateRule), NullIfEmpty(Con.DeleteRule)];
+      if FFacts then
+        Row.Vals := Row.Vals + [NullIfEmpty(Con.CheckSource), NullIfEmpty(Con.IndexName),
+          if Con.IndexName = '' then Null else Variant(Ord(Con.IndexDescending))];
       Rows := Rows + [Row];
     end;
-    PlanTable(CONSTRAINTS_TABLE, ['CONSTRAINT_NAME'], CONSTRAINT_COLS, Rows, NotDdl);
+    PlanTable(CONSTRAINTS_TABLE, ['CONSTRAINT_NAME'], if FFacts then CONSTRAINT_COLS + CONSTRAINT_FACT_COLS else CONSTRAINT_COLS,
+      Rows, NotDdl);
 
     Rows := nil;
     for Con in FModel.Constraints do
@@ -1269,6 +1334,18 @@ begin
   end;
 
   Rows := nil;
+  if FFacts then
+  begin
+    for GenFacts in FModel.GeneratorFacts do
+    begin
+      Row.KeyVals := [GenFacts.Name];
+      Row.Vals := [GenFacts.InitialValue, GenFacts.IncrementBy, NullIfEmpty(GenFacts.Description)];
+      Rows := Rows + [Row];
+    end;
+    PlanTable(GENERATORS_TABLE, ['GENERATOR_NAME'], GENERATOR_FACT_COLS, Rows, NotDdl);
+    PlanFactTables(NotDdl);
+    Exit;
+  end;
   for Gen in FModel.Generators do
   begin
     Row.KeyVals := [Gen];
@@ -1276,6 +1353,71 @@ begin
     Rows := Rows + [Row];
   end;
   PlanTable(GENERATORS_TABLE, ['GENERATOR_NAME'], nil, Rows, NotDdl);
+end;
+
+{ schema 8: DL_TABLES_INFO, DL_INDICES and DL_INDEX_SEGMENTS (the segments of constraint indices included) }
+procedure TSeedRun.PlanFactTables(pNotDdl: TFunc<TArray<Variant>, Boolean>);
+var
+  Tab: TFbTable;
+  Idx: TFbIndex;
+  Con: TFbConstraint;
+  Rows: TArray<TDesiredRow>;
+  Row: TDesiredRow;
+  Cols: TArray<string>;
+  i: Integer;
+begin
+  { OWNER_NAME is report-only and unknown offline: a DDL read leaves it as it is }
+  Cols := ['RELATION_KIND', 'EXTERNAL_FILE', REPO_COL_DB_DESCRIPTION];
+  if not FFromDdl then
+    Cols := Cols + ['OWNER_NAME'];
+  Rows := nil;
+  for Tab in FModel.Tables do
+  begin
+    Row.KeyVals := [Tab.Name];
+    Row.Vals := [Tab.RelationKind, NullIfEmpty(Tab.ExternalFile), NullIfEmpty(Tab.Description)];
+    if not FFromDdl then
+      Row.Vals := Row.Vals + [NullIfEmpty(Tab.OwnerName)];
+    Rows := Rows + [Row];
+  end;
+  PlanTable(REPO_TABLE_TABLES_INFO, ['TABLE_NAME'], Cols, Rows, pNotDdl);
+  Rows := nil;
+  for Idx in FModel.Indices do
+  begin
+    Row.KeyVals := [Idx.Name];
+    Row.Vals := [Idx.TableName, Idx.Unique, Idx.Descending, NullIfEmpty(Idx.ExpressionSource), Idx.Inactive,
+      NullIfEmpty(Idx.Description)];
+    Rows := Rows + [Row];
+  end;
+  PlanTable(REPO_TABLE_INDICES, [REPO_COL_INDEX_NAME], INDEX_COLS, Rows, pNotDdl);
+  Rows := nil;
+  for Idx in FModel.Indices do
+    for i := 0 to High(Idx.Segments) do
+    begin
+      Row.KeyVals := [Idx.Name, i];
+      Row.Vals := [Idx.Segments[i]];
+      Rows := Rows + [Row];
+    end;
+  for Con in FModel.Constraints do
+    if Con.IndexName <> '' then
+      for i := 0 to High(Con.Columns) do
+      begin
+        Row.KeyVals := [Con.IndexName, i];
+        Row.Vals := [Con.Columns[i]];
+        Rows := Rows + [Row];
+      end;
+  PlanTable(REPO_TABLE_INDEX_SEGMENTS, [REPO_COL_INDEX_NAME, 'POSITION'], ['COLUMN_NAME'], Rows, pNotDdl);
+end;
+
+{ schema 8: does a planned change write a fact? (every insert of a facts run, an update of a fact column, any row of
+  the three fact tables; never a delete) }
+function TSeedRun.IsFactChange(pOp: TFrChangeOp; const pTable: string; const pCols: TArray<string>): Boolean;
+begin
+  if (not FFacts) or (pOp = fcoDelete) then
+    Exit(False);
+  if (pOp = fcoInsert) or MatchText(pTable, [REPO_TABLE_TABLES_INFO, REPO_TABLE_INDICES, REPO_TABLE_INDEX_SEGMENTS]) then
+    Exit(True);
+  Result := (Length(pCols) = 1) and (MatchText(pCols[0], FIELD_FACT_COLS) or MatchText(pCols[0], DOMAIN_FACT_COLS) or
+    MatchText(pCols[0], CONSTRAINT_FACT_COLS) or MatchText(pCols[0], GENERATOR_FACT_COLS));
 end;
 
 function TSeedRun.Plan: TFrChangeSet;
@@ -1385,6 +1527,29 @@ begin
       ExecInsert(pItem);
   end;
 end;
+{ schema 8: DL_META schema_facts_version = 8 only when every fact change of the plan was applied; cleared when a
+  fact change was left out, or when the source carried no facts (a schema-8 repository's facts are then not current) }
+procedure TSeedRun.StampFacts(pApplied: TList<Integer>);
+var
+  i, Missing: Integer;
+begin
+  if RepoSchemaVersion(FConn) < REPO_SCHEMA_VERSION_REGEN then
+    Exit;
+  Missing := 0;
+  for i := 0 to FPlanned.Count - 1 do
+    if FPlanned[i].Facts and (pApplied.IndexOf(i + 1) < 0) then
+      Inc(Missing);
+  if FFacts and (Missing = 0) then
+    SetRepoMeta(FConn, REPO_META_SCHEMA_FACTS_VERSION, IntToStr(REPO_SCHEMA_VERSION_REGEN))
+  else
+  begin
+    SetRepoMeta(FConn, REPO_META_SCHEMA_FACTS_VERSION, '');
+    if FFacts then
+      FWarnings.Add(Format('%d schema-8 fact change(s) not applied: %s not set (apply them to capture the facts)',
+        [Missing, REPO_META_SCHEMA_FACTS_VERSION]));
+  end;
+end;
+
 function TSeedRun.Apply(const pChosen: TArray<TFrChange>; pStampUtc: TDateTime): TSchemaApplyResult;
 var
   Ch: TFrChange;
@@ -1435,6 +1600,7 @@ begin
       SetRepoMeta(FConn, META_SCHEMA_SOURCE, FModel.Source);
       SetRepoMeta(FConn, META_SCHEMA_DATABASE, FModel.Database);
       SetRepoMeta(FConn, META_REFRESHED, Stamp);
+      StampFacts(Ids);
       FConn.Commit;
     except
       FConn.Rollback;

@@ -1,3 +1,4 @@
+# dl:serial: uses-fix verifies each move by compiling the fixture; the compile check failed under -Jobs 4 load (1.62 battery, passed serially)
 <#
   run_uses_fix_include_skip.ps1 -- N-06 T7: the uses EDITORS never edit an
   entry that lives in a {$I} include.

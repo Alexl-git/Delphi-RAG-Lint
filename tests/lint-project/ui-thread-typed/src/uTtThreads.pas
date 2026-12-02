@@ -94,7 +94,7 @@ begin
   if FLabel.Name = '' then Terminate; // CONTROL-UIT-NAME
   if FLabel.ClassName = '' then Terminate; // CONTROL-UIT-CLASSNAME
   if Application.Terminated then Terminate; // CONTROL-UIT-APP-TERMINATED
-  FLabels[0].Hide; // CONTROL-UIT-UNTYPED-SUBSCRIPT
+  FLabels[0].Hide; { 1.63 FOLD-RES F5 binds the array-of-TLabel element: a true finding } // TRIGGER-UIT-SUBSCRIPT
   FObj.Hide; // CONTROL-UIT-UNTYPED-RECEIVER
   with FLabel do Hide; // CONTROL-UIT-WITH
   P := procedure

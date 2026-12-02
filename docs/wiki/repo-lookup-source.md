@@ -69,7 +69,9 @@ and the report says `index: none`.
   the index does not hold) = a doubt. The event handlers the DFM assigns are searched too. Settings
   `fieldrepo.lookup.safe_members` / `unsafe_members` adjust the list.
 * **Reachability**: a data module must have its global variable and no construction in code.
-* **Opened**: `Active = True` or an `Open` / `Active` mention; "never opened" is a warning, never a block.
+* **Opened**: `Active = True` or an `Open` / `Active` mention. A holder nothing opens is never PROVED (1.63):
+  it drops to RANKED, unchecked, reason "never opened", with the warning; never a block (a dynamic open the index
+  cannot see keeps it a candidate). Without an index (DFM only) nothing is known about opening: unchanged.
 
 ## Status
 
@@ -103,6 +105,30 @@ reused per table: a second lookup into the same table in the same form takes the
 ## Lint rule lookup-source-filtered
 
 The rule `lookup-source-filtered` (OFF by default, opt-in via `--enable lookup-source-filtered`) reports a lookup field whose chosen, current or stored dataset holder is also filtered or ranked among the candidates that `repo lookup-source` lists. The warning is anchored at the field declaration (or DFM line 1 when no field is declared). To accept a filtered source on purpose, put the `dl:ok` marker text printed by `drag-lint repo lookup-source` (it carries a hash) on the declaration; a marker on a field that is no longer filtered is reported by `review-marker-unused`. The rule needs the `fieldRepository` setting to open the repo, and it finds nothing when no indexed DFM resolves a DESTTABLE row.
+## Tiers
+
+The project setting `fieldrepo.lookup.tier` in `drag-lint-project.json` picks what DL generates when no usable holder exists:
+
+| Tier | Generated | Where it shows |
+|---|---|---|
+| not set | nothing; the report says `not available: set fieldrepo.lookup.tier` | `tier: not set` |
+| 1 | a `tblLookup<T>: TFDTable` in the form or data module | `fallback: tier 1 (TFDTable)` |
+| 2 | a `qryLookup<T>: TFDQuery` | `fallback: tier 2 (TFDQuery)` |
+| 3 | the interface unit and the generated wiring of the ORM3 lookup layer (implementation: `fieldrepo.lookup.layer.impl`) | `fallback: tier 3` |
+
+In the IDE the field dialogs of the Field Repository menu (Write Field Info into Dataset...) show the tier in the line under the
+hint (`Lookup tier: 2 (a generated TFDQuery)`; `unknown` when the engine has no `repo lookup-source`) and a **Lookup source**
+column: for a lookup field the status and the holder that `repo lookup-source --form <dfm> --json` chose (`PROVED dmMain.qryUnits`),
+else the generated fallback (`BLOCKED qryLookupUNITS`); blank for every other field. The dialog only reports: the tier is changed
+in the project file, and the Field Repository group on the General page of the drag-lint IDE options names the key.
+
+## 1.63: what is proved
+
+With a 1.63 index the code proof reads the new index facts (filter reads, SQL set in code, Open's argument count,
+CreateForm order, table loaders): see [repo-lookup-source-proof](repo-lookup-source-proof.md). The flag
+`--server-unit <uDLLookupCache_SERVER.PAS>` adds one line per table, `server: route for <T> proved | not served | not known -- <reason>`,
+read from the unit's DL-LOOKUP-TABLES region; it is refused with `--tables`.
+
 ## See also
 
 [repo-write-dfm](repo-write-dfm.md), [repo-read-dfm](repo-read-dfm.md), the spec

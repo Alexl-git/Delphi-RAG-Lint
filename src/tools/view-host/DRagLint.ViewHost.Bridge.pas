@@ -23,7 +23,10 @@ unit DRagLint.ViewHost.Bridge;
   The host obeys a parent -> host message only from the --parent-hwnd window, or (when --parent-pid was given)
   from any window of that process (1.61: any other sender is refused; BridgeSenderAllowed). This is a SANITY filter,
   not authentication: the sender handle is WM_COPYDATA's wParam, which the sending process chooses, so a process on
-  the same desktop that names the parent's window passes. It stops a stray or careless sender, never a hostile one. *)
+  the same desktop that names the parent's window passes. It stops a stray or careless sender, never a hostile one.
+  No per-launch nonce (v163 REV-MISC ruling on REV-161 note): UIPI already refuses WM_COPYDATA from a LOWER-integrity
+  process (nothing here calls ChangeWindowMessageFilter), and a same-integrity process can read a nonce off the host's
+  command line or inject into either process, so a nonce would raise no bar a real attacker meets. *)
 
 interface
 

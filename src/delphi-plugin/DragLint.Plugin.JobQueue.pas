@@ -996,7 +996,7 @@ begin
     var DoneOut : string  := Output;
     var DoneBusy: Boolean := AJob.Busy;
     AJob.Busy:= False; { released here; the worker's exception path must not release it again }
-    TThread.Queue(nil,
+    QueueOwned(
       procedure
       begin
         { release FIRST: a preview's OnDone confirms and queues the apply,
@@ -1012,7 +1012,7 @@ begin
       end);
   end;
   if AJob.Kind = jkReindex then
-    TThread.Queue(nil,
+    QueueOwned(
       procedure
       begin
         { read at run time: the runner may have stopped since the job began }
@@ -1159,7 +1159,7 @@ begin
       end;
       { RunOne clears Busy once it has queued the release; still set means it
         raised first, and the count must not stay up (a stuck wait cursor) }
-      if Job.Busy then TThread.Queue(nil, procedure begin AdjustBusy(-1); end);
+      if Job.Busy then QueueOwned(procedure begin AdjustBusy(-1); end);
       var WasIndex: Boolean:= Job.Kind = jkReindex;
       Job.Free;
 
@@ -1197,6 +1197,9 @@ end;
 initialization
 
 finalization
+  { v1.63 SHUT2: bracketed in the telemetry log -- a BEGIN with no END names where a shutdown died }
+  TeardownTrace('JobQueue: finalization BEGIN');
   try ShutdownJobQueue; except end;
 
+  TeardownTrace('JobQueue: finalization END');
 end.

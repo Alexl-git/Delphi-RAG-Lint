@@ -8,6 +8,7 @@ interface
 
 uses
   FireDAC.Comp.Client,
+  DRagLint.Analysis.V163Facts,  // dl:ok uses-global-census@9c1f -- the 1.63 fact-kind const travels with the V163Facts readers it is read through
   DRagLint.FieldRepo.LookupTier;
 
 type
@@ -25,6 +26,15 @@ type
     Routine: string;
     /// <summary>Calls: the argument count; -1 = not known.</summary>
     ArgCount: Integer;
+    /// <summary>1.63 X6-1: how the code uses Member -- 'read', 'write', 'readwrite', 'var', 'addr', '?'; '' = not
+    /// recorded (no member, or an index without the 1.63 facts).</summary>
+    Access: string;
+    /// <summary>1.63 X6-3: the folded string the mention's statement assigns to `&lt;mention&gt;.SQL.Text`; valid
+    /// only when CodeSqlKnown.</summary>
+    CodeSql: string;
+    /// <summary>1.63 X6-3: True when the index folded the whole right side of a `.SQL.Text :=` on this mention's
+    /// line (member_string_writes.complete = 1).</summary>
+    CodeSqlKnown: Boolean;
   end;
 
   /// <summary>One DFM root of the project: data module, frame or form.</summary>
@@ -63,6 +73,8 @@ type
     FileName: string;
     /// <summary>1-based line of the call.</summary>
     Line: Integer;
+    /// <summary>The loader routine's bare name (the callee of the call); passing the field to it is the load.</summary>
+    Loader: string;
   end;
 
   /// <summary>The index facts the lookup resolver reads (spec 7.1).</summary>
@@ -136,10 +148,14 @@ type
   /// (a data module / frame is recognised by its direct project ancestor chain). Facts the 1.61 index holds (T0 of
   /// lane LOOKUP-RES): refs + ref_receivers (members), data_flows (assignments, Assigned, CreateForm order, loader
   /// arguments), call_literal_args (literal arguments incl. the empty string, FindComponent), dfm_objects /
-  /// dfm_properties (roots, events), type_ancestors, unit_uses, files.mtime_unix. Only loaders NAMED in
-  /// fieldrepo.lookup.loaders are recognised (auto-detection is not built). An Open whose argument is no literal is
-  /// told from the source line (X6-5). The connection opens on first use and stays open until the object is freed.
-  /// Not thread-safe.</remarks>
+  /// dfm_properties (roots, events), type_ancestors, unit_uses, files.mtime_unix. 1.63 (LK-PROOF K6), only when
+  /// TV163FactReader.HasV163Facts says the index carries them: refs.access_mode of the member (X6-1, Access),
+  /// member_string_writes on a `.SQL.Text :=` line (X6-3, CodeSql), call_arg_counts of an Open (X6-5; without a row,
+  /// and on an older index, the source line tells), string_exprs (X6-2: the TABLE= / WHERE= roles of an
+  /// auto-detected loader). Loaders: the ones NAMED in fieldrepo.lookup.loaders, plus every routine that references
+  /// a fieldrepo.lookup.load_commands value and calls LoadFromStream on exactly one of its parameters (auto-detected:
+  /// roles proved by X6-2, else guessed -- RolesGuessed). The connection opens on first use and stays open until the
+  /// object is freed. Not thread-safe.</remarks>
   TIndexLookupFacts = class(TInterfacedObject, ILookupFacts)  // dl:ok high-response@52f2 -- the class IS the index-facts surface of the lookup resolver (holders, code proof, reachability); its response set is the SQL and the per-fact readers
   strict private
     FDbs: TArray<string>;
@@ -147,17 +163,23 @@ type
     FConn: TFDConnection;
     FModules: TArray<TLookupModule>;
     FModulesRead: Boolean;
+    FMinExtractor: string;
+    FV163: TV163FactReader;
     function Conn: TFDConnection;
+    function HasFacts: Boolean;
+    function LoaderSettings(out pGuessed: TArray<Boolean>): TArray<TLookupLoaderSetting>;
     function Rows(const pSql: string; const pArgs: array of Variant): TArray<TArray<Variant>>;
     function MemberMentions(const pWhere: string; const pArgs: array of Variant): TArray<TLookupMention>;
     function ModuleKind(const pClass: string): string;
     function DfmRootClass(const pDfmFile: string): string;
   public
-    /// <summary>Opens the index files read-only.</summary>
+    /// <summary>Binds the index files; they are opened read-only on first use.</summary>
     /// <param name="pDbs">Project DB + platform library, as IndexedBdeClasses in DRagLint.CLI.RepoDfmWrite resolves
-    /// them.</param>
+    /// them; only the first is read.</param>
     /// <param name="pSettings">The project's lookup settings (loaders, load commands).</param>
-    constructor Create(const pDbs: TArray<string>; const pSettings: TLookupSettings);
+    /// <param name="pMinExtractor">The oldest extractor version whose index carries the 1.63 facts (X6-1 .. X6-5);
+    /// '' = V163_FACTS_MIN_EXTRACTOR. An older index answers as 1.62 did (tests pass a lane build's own version).</param>
+    constructor Create(const pDbs: TArray<string>; const pSettings: TLookupSettings; const pMinExtractor: string = '');
     /// <summary>Closes the index.</summary>
     destructor Destroy; override;
     /// <inheritdoc/>
@@ -233,6 +255,8 @@ uses
   System.IOUtils,
   System.DateUtils,
   System.RegularExpressions,
+  System.StrUtils,
+  System.Generics.Collections,
   FireDAC.Stan.Def,
   FireDAC.Stan.Async,
   FireDAC.Stan.Param,
@@ -248,12 +272,24 @@ const
   KIND_FORM = 'form';
   MAX_CHAIN = 16;
   UNKNOWN = -1;
+  { a loader whose LoadFromStream reaches two parameters: not auto-detected }
+  AMBIGUOUS = -2;
   PAS_EXT = '.pas';
   DPR_EXT = '.dpr';
   STALE_SLACK_SECONDS = 2;
   { the members a mention row may carry: the member-access refs chained to it }
   MEMBER_SQL = '(SELECT m.name_text FROM ref_receivers rr JOIN refs m ON m.id = rr.ref_id ' +
     'WHERE rr.receiver_ref_id = r.id AND m.kind = ''member-access'' ORDER BY m.start_col LIMIT 1)';
+  { 1.63 X6-1: the access mode of that member (only selected when the column exists) }
+  MEMBER_ACCESS_SQL = '(SELECT m.access_mode FROM ref_receivers rr JOIN refs m ON m.id = rr.ref_id ' +
+    'WHERE rr.receiver_ref_id = r.id AND m.kind = ''member-access'' ORDER BY m.start_col LIMIT 1)';
+  { the column of that member: the position of its call ref (call_arg_counts) }
+  MEMBER_COL_SQL = '(SELECT m.start_col FROM ref_receivers rr JOIN refs m ON m.id = rr.ref_id ' +
+    'WHERE rr.receiver_ref_id = r.id AND m.kind = ''member-access'' ORDER BY m.start_col LIMIT 1)';
+  SQL_TEXT_TAIL = '.SQL.Text';
+  { X6-2: the payload keys of the generic table-load route (spec 5.4) }
+  TABLE_MARKER = 'TABLE=';
+  WHERE_MARKER = 'WHERE=';
 
 function VarStr(const pValue: Variant): string;
 begin
@@ -267,17 +303,30 @@ end;
 
 { TIndexLookupFacts }
 
-constructor TIndexLookupFacts.Create(const pDbs: TArray<string>; const pSettings: TLookupSettings);
+constructor TIndexLookupFacts.Create(const pDbs: TArray<string>; const pSettings: TLookupSettings;
+  const pMinExtractor: string);
 begin
   inherited Create;
   FDbs := pDbs;
   FSettings := pSettings;
+  FMinExtractor := pMinExtractor;
 end;
 
 destructor TIndexLookupFacts.Destroy;
 begin
+  FV163.Free;
   FConn.Free;
   inherited;
+end;
+
+{ The 1.63 facts are read only from an index whose extractor wrote them (R1 c): an older index answers as 1.62. }
+function TIndexLookupFacts.HasFacts: Boolean;
+begin
+  if not HasIndex then
+    Exit(False);
+  if FV163 = nil then
+    FV163 := TV163FactReader.Create(Conn, if FMinExtractor <> '' then FMinExtractor else V163_FACTS_MIN_EXTRACTOR);
+  Result := FV163.HasV163Facts;
 end;
 
 function TIndexLookupFacts.Conn: TFDConnection;
@@ -434,21 +483,26 @@ begin
   VLines := TFile.ReadAllLines(pFile);
   if (pLine < 1) or (pLine > Length(VLines)) then
     Exit;
-  Result := if TRegEx.IsMatch(VLines[pLine - 1], '\bOpen\s*\(\s*[^)\s]', [roIgnoreCase]) then 1 else 0;
+  { an argument on the next line (`Open(` + line break) is an argument too }
+  Result := if TRegEx.IsMatch(VLines[pLine - 1], '\bOpen\s*\(\s*([^)\s]|$)', [roIgnoreCase]) then 1 else 0;
 end;
 
 { Mention rows: path, line, member, routine, ref id, bare context. }
 function TIndexLookupFacts.MemberMentions(const pWhere: string; const pArgs: array of Variant): TArray<TLookupMention>;
 var
   VRow, VFlow: TArray<Variant>;
+  VCount, VSql: TArray<TArray<Variant>>;
   VMention: TLookupMention;
+  VFacts: Boolean;
 begin
   Result := nil;
   if not HasIndex then
     Exit;
+  VFacts := HasFacts;
   for VRow in Rows('SELECT f.path, r.start_line, ' + MEMBER_SQL + ', es.qualified_name, r.name_text, r.symbol_id, r.file_id, ' +
-    'r.kind FROM refs r JOIN files f ON f.id = r.file_id LEFT JOIN symbols es ON es.id = r.enclosing_symbol_id WHERE ' +
-    pWhere + ' AND r.kind IN (''read'', ''member-access'', ''write'') ORDER BY f.path, r.start_line, r.start_col', pArgs) do
+    'r.kind, ' + (if VFacts then MEMBER_ACCESS_SQL else 'NULL') + ', ' + MEMBER_COL_SQL + ' FROM refs r JOIN files f ON ' +
+    'f.id = r.file_id LEFT JOIN symbols es ON es.id = r.enclosing_symbol_id WHERE ' + pWhere +
+    ' AND r.kind IN (''read'', ''member-access'', ''write'') ORDER BY f.path, r.start_line, r.start_col', pArgs) do
   begin
     VMention := Default(TLookupMention);
     VMention.FileName := VarStr(VRow[0]);
@@ -456,14 +510,30 @@ begin
     VMention.Member := VarStr(VRow[2]);
     VMention.Routine := VarStr(VRow[3]);
     VMention.ArgCount := UNKNOWN;
+    VMention.Access := VarStr(VRow[8]);
     if SameText(VMention.Member, 'Open') then
     begin
-      VMention.ArgCount := OpenArgCount(VMention.FileName, VMention.Line);
+      VCount := nil;
+      if VFacts then
+        VCount := Rows('SELECT a.arg_count FROM call_arg_counts a WHERE a.file_id = :f AND a.call_line = :l ' +
+          'AND a.call_col = :c', [VRow[6], VMention.Line, VRow[9]]);
+      { X6-5: the index tells; without its row (or on an older index) the source line does }
+      VMention.ArgCount := if Length(VCount) = 1 then VarInt(VCount[0][0]) else OpenArgCount(VMention.FileName, VMention.Line);
+    end
+    else if VFacts and SameText(VMention.Member, 'SQL') then
+    begin
+      { X6-3: `<mention>.SQL.Text := <folded string>` on this line }
+      VSql := Rows('SELECT w.value, w.complete FROM member_string_writes w WHERE w.file_id = :f AND w.line = :l ' +
+        'AND w.name_text = ''Text'' COLLATE NOCASE AND (w.target_text = :t COLLATE NOCASE OR w.target_text LIKE :e)',
+        [VRow[6], VMention.Line, VarStr(VRow[4]) + SQL_TEXT_TAIL, '%.' + VarStr(VRow[4]) + SQL_TEXT_TAIL]);
+      VMention.CodeSqlKnown := (Length(VSql) = 1) and (VarInt(VSql[0][1]) = 1);
+      if VMention.CodeSqlKnown then
+        VMention.CodeSql := VarStr(VSql[0][0]);
     end;
     if VMention.Member = '' then
     begin
       VMention.Context := if SameText(VarStr(VRow[7]), 'write') then 'assign:' else 'other';
-      for VFlow in Rows('SELECT d.dst_kind, d.dst_name FROM data_flows d WHERE d.file_id = :f AND d.src_line = :l ' +
+      for VFlow in Rows('SELECT d.dst_kind, d.dst_name FROM data_flows d WHERE d.file_id = :f AND (d.src_line = :l OR (d.src_line = 0 AND d.dst_line = :l)) ' +
         'AND d.src_name = :n COLLATE NOCASE AND d.dst_kind IN (''write'', ''arg'')', [VRow[6], VMention.Line, VRow[4]]) do
         VMention.Context := (if SameText(VarStr(VFlow[0]), 'write') then 'assign:' else 'arg:') + VarStr(VFlow[1]);
     end;
@@ -537,21 +607,110 @@ begin
   Result := MemberMentions('r.symbol_id = :s', [VRows[0][0]]);
 end;
 
+{ The bare name of a loader routine as the settings write it. }
+function BareRoutine(const pRoutine: string): string;
+begin
+  Result := pRoutine.Substring(pRoutine.LastIndexOf('.') + 1);
+end;
+
+{ The loaders named in the settings (roles given) and the auto-detected ones (spec 2.4): a routine that references a
+  load command and calls LoadFromStream on exactly one of its parameters. Their TABLE= / WHERE= roles are proved by
+  X6-2 when the index holds string_exprs, else guessed (the first other string parameter; the parameter whose name
+  contains 'Where'). pGuessed[i] = the roles of Result[i] are guessed. }
+function TIndexLookupFacts.LoaderSettings(out pGuessed: TArray<Boolean>): TArray<TLookupLoaderSetting>;
+var
+  VLoader: TLookupLoaderSetting;
+  VCommand, VName: string;
+  VRoutine, VParam, VRecv: TArray<Variant>;
+  VParams: TArray<TArray<Variant>>;
+  VTable, VWhere: TV163Answer;
+  VI, VDataset: Integer;
+  VNamed: TArray<string>;
+  VFacts: Boolean;
+begin
+  Result := nil;
+  pGuessed := nil;
+  VNamed := nil;
+  for VLoader in FSettings.Loaders do
+  begin
+    Result := Result + [VLoader];
+    pGuessed := pGuessed + [False];
+    VNamed := VNamed + [UpperCase(BareRoutine(VLoader.Routine))];
+  end;
+  for VCommand in FSettings.LoadCommands do
+    for VRoutine in Rows('SELECT DISTINCT s.id, s.name FROM refs r JOIN symbols s ON s.id = r.enclosing_symbol_id ' +
+      'WHERE r.name_text = :c COLLATE NOCASE ORDER BY s.name', [VCommand]) do
+    begin
+      VName := VarStr(VRoutine[1]);
+      if (VName = '') or (TArray.IndexOf<string>(VNamed, UpperCase(VName)) >= 0) then
+        Continue;
+      VNamed := VNamed + [UpperCase(VName)];
+      VParams := Rows('SELECT p.name, p.signature FROM symbols p WHERE p.parent_id = :r AND p.kind = ''param'' ' +
+        'ORDER BY p.start_line, p.start_col', [VRoutine[0]]);
+      VDataset := UNKNOWN;
+      for VRecv in Rows('SELECT DISTINCT r.receiver_text FROM refs r WHERE r.enclosing_symbol_id = :r ' +
+        'AND r.kind = ''member-access'' AND r.name_text = ''LoadFromStream''', [VRoutine[0]]) do
+        for VI := 0 to High(VParams) do
+          if SameText(VarStr(VParams[VI][0]), VarStr(VRecv[0])) then
+            VDataset := if VDataset = UNKNOWN then VI else AMBIGUOUS;
+      if (VDataset = UNKNOWN) or (VDataset = AMBIGUOUS) then
+        Continue;
+      VLoader := Default(TLookupLoaderSetting);
+      VLoader.Routine := VName;
+      VLoader.DatasetArg := VDataset;
+      VFacts := HasFacts;
+      VTable := Default(TV163Answer);
+      VTable.Verdict := v163Doubt;
+      VWhere := VTable;
+      if VFacts then
+      begin
+        VTable := FV163.ParamAfterMarker(VName, TABLE_MARKER);  // dl:ok query-in-loop@c12d -- one query per auto-detected loader routine (routines that reference a load command: a handful per project), not per row
+        VWhere := FV163.ParamAfterMarker(VName, WHERE_MARKER);  // dl:ok query-in-loop@2a0c -- one query per auto-detected loader routine (routines that reference a load command: a handful per project), not per row
+      end;
+      if VFacts and (VTable.Verdict = v163Proved) and (VWhere.Verdict = v163Proved) then
+      begin
+        VLoader.TableArg := StrToInt(VTable.Value);
+        VLoader.WhereArg := StrToInt(VWhere.Value);
+        pGuessed := pGuessed + [False];
+      end
+      else
+      begin
+        VLoader.TableArg := UNKNOWN;
+        VLoader.WhereArg := UNKNOWN;
+        for VI := 0 to High(VParams) do
+        begin
+          VParam := VParams[VI];
+          if (VI <> VDataset) and (VLoader.TableArg = UNKNOWN) and SameText(VarStr(VParam[1]), 'string') then
+            VLoader.TableArg := VI
+          else if (VI <> VDataset) and ContainsText(VarStr(VParam[0]), 'Where') then
+            VLoader.WhereArg := VI;
+        end;
+        pGuessed := pGuessed + [True];
+      end;
+      Result := Result + [VLoader];
+    end;
+end;
+
 function TIndexLookupFacts.CodeDatasets(const pTable: string): TArray<TLookupLoadCall>;
 var
   VLoader: TLookupLoaderSetting;
+  VLoaders: TArray<TLookupLoaderSetting>;
+  VGuessed: TArray<Boolean>;
   VRow, VWhere, VField: TArray<Variant>;
   VLoad: TLookupLoadCall;
   VRoutine: string;
+  VL: Integer;
 begin
   Result := nil;
   if not HasIndex then
     Exit;
-  for VLoader in FSettings.Loaders do
+  VLoaders := LoaderSettings(VGuessed);
+  for VL := 0 to High(VLoaders) do
   begin
+    VLoader := VLoaders[VL];
     if (VLoader.TableArg < 0) or (VLoader.DatasetArg < 0) then
       Continue;
-    VRoutine := VLoader.Routine.Substring(VLoader.Routine.LastIndexOf('.') + 1);
+    VRoutine := BareRoutine(VLoader.Routine);
     for VRow in Rows('SELECT a.file_id, f.path, a.call_line, a.call_col, a.symbol_id FROM call_literal_args a ' +
       'JOIN files f ON f.id = a.file_id WHERE a.callee_name = :r COLLATE NOCASE AND a.arg_index = :i ' +
       'AND a.lit_kind = ''string'' AND a.value = :t COLLATE NOCASE', [VRoutine, VLoader.TableArg, pTable]) do
@@ -560,7 +719,8 @@ begin
       VLoad.Table := pTable;
       VLoad.FileName := VarStr(VRow[1]);
       VLoad.Line := VarInt(VRow[2]);
-      VLoad.RolesGuessed := False;
+      VLoad.Loader := VRoutine;
+      VLoad.RolesGuessed := (VL > High(VGuessed)) or VGuessed[VL];
       VLoad.WhereKnown := VLoader.WhereArg < 0;
       VLoad.WhereIsEmptyLiteral := VLoader.WhereArg < 0;
       if VLoader.WhereArg >= 0 then

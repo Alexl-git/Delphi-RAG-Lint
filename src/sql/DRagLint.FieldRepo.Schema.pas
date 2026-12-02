@@ -22,8 +22,9 @@ const
   /// DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME / PROPERTIES and DL_FIELDS_INFO.NOTES / DERIVED_KIND; version 6 (1.60) no table,
   /// five columns: DL_GRID_COLUMNS.VIEW_CLASS / CAPTION / WIDTH / EVENT_NAMES and DL_FIELDS_INFO.UNBOUND_KIND; version 7 (1.61,
   /// Field Repository slice 2) the table DL_GRID_CONTAINERS and seven columns: DL_FIELDS_INFO.LOOKUP_DATASET / LOOKUP_CACHE /
-  /// FIELD_PROPS and DL_GRID_COLUMNS.CONTAINER_NAME / ROW_INDEX / COL_INDEX / LAYOUT.</summary>
-  REPO_SCHEMA_VERSION = 7;
+  /// FIELD_PROPS and DL_GRID_COLUMNS.CONTAINER_NAME / ROW_INDEX / COL_INDEX / LAYOUT; version 8 (1.63, contract C3,
+  /// REPO_SCHEMA_VERSION_REGEN) the regeneration facts: four tables and the columns RepoTablesFor lists.</summary>
+  REPO_SCHEMA_VERSION = 8;
   /// <summary>Oldest schema version OpenRepository still accepts (1 = the 1.52 five-table layout).</summary>
   REPO_SCHEMA_MIN_VERSION = 1;
   /// <summary>First schema version with the four schema-5 columns (DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME /
@@ -109,6 +110,76 @@ const
   REPO_FOLDER_NAME = '_DL-REPO';
   /// <summary>Name of the key/value table with repository metadata.</summary>
   REPO_META_TABLE = 'DL_META';
+  /// <summary>Schema 8 (1.63, contract C3: regeneration facts, PLAN-163 G1 + N1 + addendum E2a). A reader compares
+  /// RepoSchemaVersion with it before it names a schema-8 table or column.</summary>
+  /// <remarks>ERRATUM (PLAN-163 0.3): the REGEN spec says "schema 7 / migration 6 -> 7 / #DLREPO 7" in its sections 2.1,
+  /// 6.1, 10, 11.6 and Q-RG1. Schema 7 already shipped in 1.61 (slice 2: DL_GRID_CONTAINERS plus seven columns). Every
+  /// one of those references means schema 8 / migration 7 -> 8 / #DLREPO 8, shipped in 1.63; the schema-7 definition and
+  /// its migration are frozen. Contract C3 = the table set RepoTablesFor(8) returns: every column appended to an existing
+  /// table is NULL-able with no default (NULL = not captured yet), the four new tables follow DL_GRID_CONTAINERS. Other
+  /// lanes REQUEST columns from RG-MODEL (lanes\v163\REQUESTS.md), the one writer of the schema in 1.63. A 7 file migrates
+  /// to 8 by ADD COLUMN / CREATE TABLE only (no row step); a #DLREPO 7 text backup restores into 8 unchanged.</remarks>
+  REPO_SCHEMA_VERSION_REGEN = 8;
+  /// <summary>DL_META key written by `repo refresh-schema` / `repo seed-schema` after a capture that stored every schema-8
+  /// fact of the source (value '8'); absent or '' = the facts were never captured completely, so a NULL schema-8 column
+  /// means "not captured yet". The regeneration plan (RG-PLAN) refuses a repository without it.</summary>
+  REPO_META_SCHEMA_FACTS_VERSION = 'schema_facts_version';
+  /// <summary>Column facts of schema 8 appended to DL_FIELDS_INFO (Firebird source in brackets): position in the table
+  /// [RDB$FIELD_POSITION, 0-based], column-level DEFAULT text [RF.RDB$DEFAULT_SOURCE], COMPUTED BY text, identity type
+  /// [RDB$IDENTITY_TYPE: NULL none, 0 ALWAYS, 1 BY DEFAULT], identity start and increment, precision of an inline
+  /// NUMERIC / DECIMAL, character set and collation names, and COMMENT ON text. *_SOURCE text is stored as Firebird
+  /// gives it, trimmed.</summary>
+  REPO_COL_FIELD_POSITION = 'FIELD_POSITION';
+  REPO_COL_DEFAULT_SOURCE = 'DEFAULT_SOURCE';
+  REPO_COL_COMPUTED_SOURCE = 'COMPUTED_SOURCE';
+  REPO_COL_IDENTITY_TYPE = 'IDENTITY_TYPE';
+  REPO_COL_IDENTITY_START = 'IDENTITY_START';
+  REPO_COL_IDENTITY_INCREMENT = 'IDENTITY_INCREMENT';
+  REPO_COL_FIELD_PRECISION = 'FIELD_PRECISION';
+  REPO_COL_CHARSET = 'CHARSET';
+  REPO_COL_COLLATION = 'COLLATION';
+  REPO_COL_DB_DESCRIPTION = 'DB_DESCRIPTION';
+  /// <summary>N1: the FIB$VERSION stamp of a FIB$FIELDS_INFO / FIB$DATASETS_INFO / FIB$ERROR_MESSAGES row, filled by
+  /// import-fb (named without the $ like ORM3's own FIB$VERSION AS FIB_VERSION alias, so backup key lines stay plain).</summary>
+  REPO_COL_FIB_VERSION = 'FIB_VERSION';
+  /// <summary>Schema 8 on DL_CONSTRAINTS: the CHECK text, the backing index name and its order (USING [DESC] INDEX;
+  /// 1 = descending).</summary>
+  REPO_COL_CHECK_SOURCE = 'CHECK_SOURCE';
+  REPO_COL_INDEX_NAME = 'INDEX_NAME';
+  REPO_COL_INDEX_DESCENDING = 'INDEX_DESCENDING';
+  /// <summary>Schema 8 on DL_GENERATORS: START WITH and INCREMENT BY (the current value is not stored).</summary>
+  REPO_COL_INITIAL_VALUE = 'INITIAL_VALUE';
+  REPO_COL_INCREMENT_BY = 'INCREMENT_BY';
+  /// <summary>E2a, schema 8 on DL_ENUMVALUES: the Delphi ordinal of the member (= the stored byte under the type's
+  /// BYTE_ENCODING; contiguous 0..n, holes filled by filler rows), the legacy stored code as text ('A', '-1', '3'), the
+  /// display caption, and 1 for a generated filler member (NULL / 0 = a real member).</summary>
+  REPO_COL_ORDINAL = 'ORDINAL';
+  REPO_COL_LEGACY_CODE = 'LEGACY_CODE';
+  REPO_COL_ENUM_CAPTION = 'CAPTION';
+  REPO_COL_IS_FILLER = 'IS_FILLER';
+  /// <summary>Schema 8: one row per table (views are not stored); RELATION_KIND is one of REPO_RELKIND_*.</summary>
+  REPO_TABLE_TABLES_INFO = 'DL_TABLES_INFO';
+  /// <summary>Schema 8: indices that do not back a constraint, and the columns of every index (POSITION 0-based).</summary>
+  REPO_TABLE_INDICES = 'DL_INDICES';
+  REPO_TABLE_INDEX_SEGMENTS = 'DL_INDEX_SEGMENTS';
+  /// <summary>E2a, schema 8: per-enum metadata (owner Q-E4a: legacy enums are not uniform): Delphi type, storage type,
+  /// byte encoding (REPO_ENC_*) and offset, valid range, undefined value, out-of-range policy (REPO_RANGE_*) and fallback
+  /// member, and LEGACY_HELPER 1 = keep the existing record helper (never generate one). NULL = not decided.</summary>
+  REPO_TABLE_ENUM_TYPES = 'DL_ENUM_TYPES';
+  /// <summary>DL_TABLES_INFO.RELATION_KIND values (RDB$RELATION_TYPE 0 / 2 / 4 / 5).</summary>
+  REPO_RELKIND_PERSISTENT = 'persistent';
+  REPO_RELKIND_EXTERNAL = 'external';
+  REPO_RELKIND_GTT_PRESERVE = 'gtt-preserve';
+  REPO_RELKIND_GTT_DELETE = 'gtt-delete';
+  /// <summary>DL_ENUM_TYPES.BYTE_ENCODING values: stored value = ordinal; negative codes by two's complement (-1 = 255);
+  /// stored value + BYTE_OFFSET = ordinal.</summary>
+  REPO_ENC_DIRECT = 'direct';  // dl:ok unused-global@1a1d -- schema-8 DL_ENUM_TYPES value vocabulary (BYTE_ENCODING / OUT_OF_RANGE), stored and documented for repository consumers; the 1.64 enum regeneration names them
+  REPO_ENC_TWOS_COMPLEMENT = 'twos-complement';  // dl:ok unused-global@b295 -- schema-8 DL_ENUM_TYPES value vocabulary (BYTE_ENCODING / OUT_OF_RANGE), stored and documented for repository consumers; the 1.64 enum regeneration names them
+  REPO_ENC_OFFSET = 'offset';  // dl:ok unused-global@852e -- schema-8 DL_ENUM_TYPES value vocabulary (BYTE_ENCODING / OUT_OF_RANGE), stored and documented for repository consumers; the 1.64 enum regeneration names them
+  /// <summary>DL_ENUM_TYPES.OUT_OF_RANGE values: raise, fall back to FALLBACK_MEMBER (legacy only), report and keep.</summary>
+  REPO_RANGE_RAISE = 'raise';  // dl:ok unused-global@f9cc -- schema-8 DL_ENUM_TYPES value vocabulary (BYTE_ENCODING / OUT_OF_RANGE), stored and documented for repository consumers; the 1.64 enum regeneration names them
+  REPO_RANGE_FALLBACK = 'fallback';  // dl:ok unused-global@631f -- schema-8 DL_ENUM_TYPES value vocabulary (BYTE_ENCODING / OUT_OF_RANGE), stored and documented for repository consumers; the 1.64 enum regeneration names them
+  REPO_RANGE_REPORT = 'report';  // dl:ok unused-global@f63b -- schema-8 DL_ENUM_TYPES value vocabulary (BYTE_ENCODING / OUT_OF_RANGE), stored and documented for repository consumers; the 1.64 enum regeneration names them
 
 type
   /// <summary>Number of rows each data step of a migration changes.</summary>
@@ -237,10 +308,13 @@ function RepoTables: TArray<TRepoTable>;  // dl:ok unused-public-symbol@15fa -- 
 /// PROPERTIES_CLASS_NAME and PROPERTIES appended to DL_GRID_COLUMNS; v6 = the tables of v5 with UNBOUND_KIND appended to
 /// DL_FIELDS_INFO and VIEW_CLASS, CAPTION, WIDTH, EVENT_NAMES appended to DL_GRID_COLUMNS; v7 = the tables of v6 with
 /// LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS appended to DL_FIELDS_INFO and CONTAINER_NAME, ROW_INDEX, COL_INDEX, LAYOUT
-/// appended to DL_GRID_COLUMNS, then DL_GRID_CONTAINERS. RepoTables is RepoTablesFor(REPO_SCHEMA_VERSION).</summary>
-/// <param name="pVersion">1 to 7.</param>
+/// appended to DL_GRID_COLUMNS, then DL_GRID_CONTAINERS; v8 (contract C3, REPO_SCHEMA_VERSION_REGEN) = the tables of v7
+/// with the schema-8 columns appended to DL_FIELDS_INFO, DL_DATASETS_INFO, DL_ENUMVALUES, DL_ERROR_MESSAGES, DL_DOMAINS,
+/// DL_CONSTRAINTS and DL_GENERATORS, then DL_TABLES_INFO, DL_INDICES, DL_INDEX_SEGMENTS and DL_ENUM_TYPES.
+/// RepoTables is RepoTablesFor(REPO_SCHEMA_VERSION).</summary>
+/// <param name="pVersion">1 to 8.</param>
 /// <returns>A fresh array of table descriptions.</returns>
-/// <exception cref="ERepoError">The version is outside REPO_SCHEMA_MIN_VERSION..REPO_SCHEMA_VERSION.</exception>
+/// <exception cref="ERepoError">The version is outside REPO_SCHEMA_MIN_VERSION..REPO_SCHEMA_VERSION_REGEN.</exception>
 function RepoTablesFor(pVersion: Integer): TArray<TRepoTable>;
 
 /// <summary>Reads PRAGMA user_version of an open repository connection.</summary>
@@ -313,7 +387,7 @@ function DefaultRepoPath(const pProjectFile: string): string;
 
 /// <summary>Creates a new repository file with every table of the given schema version.</summary>
 /// <param name="pFileName">Target file; its folder is created.</param>
-/// <param name="pVersion">Schema version to create; default REPO_SCHEMA_VERSION (7). The older ones exist for
+/// <param name="pVersion">Schema version to create; default REPO_SCHEMA_VERSION (8). The older ones exist for
 /// restoring an older backup into a missing file and for tests.</param>
 /// <exception cref="ERepoError">The file already exists.</exception>
 /// <remarks>
@@ -334,7 +408,7 @@ function DefaultRepoPath(const pProjectFile: string): string;
 procedure CreateRepository(const pFileName: string; pVersion: Integer = REPO_SCHEMA_VERSION);
 
 /// <summary>Opens an existing repository and validates it against the table set of ITS OWN
-/// schema version (1 to 4).</summary>
+/// schema version (1 to 8).</summary>
 /// <param name="pFileName">Repository file.</param>
 /// <param name="pReadOnly">True opens with OpenMode=ReadOnly.</param>
 /// <returns>A connected connection; the caller frees it. Its FormatOptions.StrsTrim is
@@ -436,7 +510,7 @@ function CountRepoRowChanges(pConnection: TFDConnection; pFrom: Integer): TRepoR
 
 /// <summary>Brings rows of an older schema to schema pTo: FIELD_KIND 2 for ISCALCULATED rows (from schema 1),
 /// Field events into the event columns (from schema 2 or older, when pTo is 3 or later), ALIGNMENT -2 to NULL (pTo 3 or
-/// later), DL_META schema_version = pTo. Schema 4 adds tables only and schema 5 NULL-able columns only: no row step of their own.</summary>
+/// later), DL_META schema_version = pTo. Schemas 4 to 8 add tables and NULL-able columns only: no row step of their own.</summary>
 /// <param name="pConnection">Open read-write connection whose tables have the columns of schema pTo.</param>
 /// <param name="pFrom">Schema version the rows were written with, below pTo.</param>
 /// <param name="pTo">The file's schema: REPO_SCHEMA_VERSION for a migration, the target file's own schema for a restore
@@ -478,11 +552,16 @@ const
   SOURCE_LEN = 10;
   BINDING_LEN = 160;
   PATH_LEN = 1000;
+  { column widths of the schema-8 additions }
+  RELATION_KIND_LEN = 15;
+  ENUM_CODE_LEN = 20;
+  ENUM_POLICY_LEN = 20;
   { Tables a seed or an import of the field registry never writes. }
-  SIDE_TABLES: array[0..11] of string = (REPO_META_TABLE, REPO_TABLE_LAYOUT_EVENTS, REPO_TABLE_EXCEPTIONS,
+  SIDE_TABLES: array[0..15] of string = (REPO_META_TABLE, REPO_TABLE_LAYOUT_EVENTS, REPO_TABLE_EXCEPTIONS,
     REPO_TABLE_DOMAINS, REPO_TABLE_CONSTRAINTS, REPO_TABLE_CONSTRAINT_COLUMNS, REPO_TABLE_GENERATORS,
     REPO_TABLE_GRID_COLUMNS, REPO_TABLE_RELATIONS, REPO_TABLE_RELATION_COLUMNS, REPO_TABLE_FIELD_INPUTS,
-    REPO_TABLE_GRID_CONTAINERS);
+    REPO_TABLE_GRID_CONTAINERS, REPO_TABLE_TABLES_INFO, REPO_TABLE_INDICES, REPO_TABLE_INDEX_SEGMENTS,
+    REPO_TABLE_ENUM_TYPES);
   META_SCHEMA_VERSION = 'schema_version';
   WHERE_CALC = ' WHERE "ISCALCULATED" = 1 AND ("FIELD_KIND" IS NULL OR "FIELD_KIND" = 1)';
   WHERE_ALIGNMENT = ' WHERE "ALIGNMENT" = -2';
@@ -529,6 +608,12 @@ end;
 function Txt(const pName: string; const pDefault: string = ''): TRepoColumn;
 begin
   Result := Col(pName, rckText, 0, False, pDefault, 0);
+end;
+
+{ A NULL-able integer column with no default (every integer a schema-8 migration appends). }
+function Int(const pName: string): TRepoColumn;
+begin
+  Result := Col(pName, rckInteger, 0, False, '', 0);
 end;
 
 function MakeTable(const pName, pSource: string; const pCols: TArray<TRepoColumn>): TRepoTable;
@@ -601,6 +686,11 @@ begin
   if pVersion >= REPO_SCHEMA_VERSION_SLICE2 then
     Result.Columns := Result.Columns + [Str(REPO_COL_LOOKUP_DATASET, COMPONENT_NAME_LEN), Small(REPO_COL_LOOKUP_CACHE),
       Txt(REPO_COL_FIELD_PROPS)];
+  if pVersion >= REPO_SCHEMA_VERSION_REGEN then
+    Result.Columns := Result.Columns + [Int(REPO_COL_FIELD_POSITION), Txt(REPO_COL_DEFAULT_SOURCE),
+      Txt(REPO_COL_COMPUTED_SOURCE), Small(REPO_COL_IDENTITY_TYPE), Int(REPO_COL_IDENTITY_START),
+      Int(REPO_COL_IDENTITY_INCREMENT), Small(REPO_COL_FIELD_PRECISION), Str(REPO_COL_CHARSET, IDENT_LEN),
+      Str(REPO_COL_COLLATION, IDENT_LEN), Txt(REPO_COL_DB_DESCRIPTION), Int(REPO_COL_FIB_VERSION)];
 end;
 
 function GridColumnsTable(pVersion: Integer): TRepoTable;
@@ -638,7 +728,7 @@ begin
     Txt(REPO_COL_PROPERTIES)]);
 end;
 
-function DomainsTable: TRepoTable;
+function DomainsTable(pVersion: Integer): TRepoTable;
 begin
   Result := MakeTable(REPO_TABLE_DOMAINS, '', [
     Str('DOMAIN_NAME', 68, True, 1),  // dl:ok large-magic-number@2380, magic-literal@2380
@@ -646,9 +736,11 @@ begin
     Col('CHAR_LENGTH', rckInteger, 0, False, '', 0),
     Small('FIELD_SCALE'), Small('FIELD_PRECISION'), Small('NULL_FLAG'),
     Txt('DEFAULT_SOURCE'), Txt('CHECK_SOURCE'), Str('CHARSET', 63)]);  // dl:ok large-magic-number@6836, magic-literal@6836
+  if pVersion >= REPO_SCHEMA_VERSION_REGEN then
+    Result.Columns := Result.Columns + [Str(REPO_COL_COLLATION, IDENT_LEN), Txt(REPO_COL_DB_DESCRIPTION)];
 end;
 
-function ConstraintsTable: TRepoTable;
+function ConstraintsTable(pVersion: Integer): TRepoTable;
 begin
   Result := MakeTable(REPO_TABLE_CONSTRAINTS, '', [
     Str('CONSTRAINT_NAME', 68, True, 1),  // dl:ok large-magic-number@3079, magic-literal@3079
@@ -658,6 +750,9 @@ begin
     Str('REF_CONSTRAINT', 68),  // dl:ok large-magic-number@9139, magic-literal@9139
     Str('UPDATE_RULE', 11),  // dl:ok magic-literal@941e
     Str('DELETE_RULE', 11)]);  // dl:ok magic-literal@cbf5
+  if pVersion >= REPO_SCHEMA_VERSION_REGEN then
+    Result.Columns := Result.Columns + [Txt(REPO_COL_CHECK_SOURCE), Str(REPO_COL_INDEX_NAME, TABLE_NAME_LEN),
+      Small(REPO_COL_INDEX_DESCENDING)];
 end;
 
 function ConstraintColumnsTable: TRepoTable;
@@ -668,9 +763,62 @@ begin
     Str('COLUMN_NAME', 68, True)]);  // dl:ok large-magic-number@bb5d, magic-literal@bb5d
 end;
 
-function GeneratorsTable: TRepoTable;
+function GeneratorsTable(pVersion: Integer): TRepoTable;
 begin
   Result := MakeTable(REPO_TABLE_GENERATORS, '', [Str('GENERATOR_NAME', 68, True, 1)]);  // dl:ok large-magic-number@5823, magic-literal@5823
+  if pVersion >= REPO_SCHEMA_VERSION_REGEN then
+    Result.Columns := Result.Columns + [Int(REPO_COL_INITIAL_VALUE), Int(REPO_COL_INCREMENT_BY), Txt(REPO_COL_DB_DESCRIPTION)];
+end;
+
+{ Schema 8: one row per stored table; views are not stored (Q-RG1 A). }
+function TablesInfoTable: TRepoTable;
+begin
+  Result := MakeTable(REPO_TABLE_TABLES_INFO, '', [
+    Str('TABLE_NAME', TABLE_NAME_LEN, True, 1),
+    Str('RELATION_KIND', RELATION_KIND_LEN, True),
+    Txt('EXTERNAL_FILE'),
+    Txt(REPO_COL_DB_DESCRIPTION),
+    Str('OWNER_NAME', IDENT_LEN)]);
+end;
+
+{ Schema 8: an index that does not back a constraint (those are DL_CONSTRAINTS.INDEX_NAME). }
+function IndicesTable: TRepoTable;
+begin
+  Result := MakeTable(REPO_TABLE_INDICES, '', [
+    Str(REPO_COL_INDEX_NAME, TABLE_NAME_LEN, True, 1),
+    Str('TABLE_NAME', TABLE_NAME_LEN, True),
+    Bool('UNIQUE_FLAG', '0'),
+    Bool('DESCENDING', '0'),
+    Txt('EXPRESSION_SOURCE'),
+    Bool('INACTIVE', '0'),
+    Txt(REPO_COL_DB_DESCRIPTION)]);
+end;
+
+{ Schema 8: the columns of every index, constraint-backing ones included; POSITION is 0-based as in Firebird. }
+function IndexSegmentsTable: TRepoTable;
+begin
+  Result := MakeTable(REPO_TABLE_INDEX_SEGMENTS, '', [
+    Str(REPO_COL_INDEX_NAME, TABLE_NAME_LEN, True, 1),
+    Col('POSITION', rckInteger, 0, True, '', 2),
+    Str('COLUMN_NAME', TABLE_NAME_LEN, True)]);
+end;
+
+{ Schema 8, E2a: per-enum metadata; ENUMTYPE matches DL_ENUMVALUES.ENUMTYPE / DL_FIELDS_INFO.ENUMTYPE. }
+function EnumTypesTable: TRepoTable;
+begin
+  Result := MakeTable(REPO_TABLE_ENUM_TYPES, '', [
+    Str('ENUMTYPE', IDENT_LEN, True, 1),
+    Str('DELPHI_TYPE', IDENT_LEN),
+    Str('STORAGE_TYPE', IDENT_LEN),
+    Str('BYTE_ENCODING', ENUM_POLICY_LEN),
+    Int('BYTE_OFFSET'),
+    Int('VALID_MIN'),
+    Int('VALID_MAX'),
+    Int('UNDEFINED_VALUE'),
+    Str('OUT_OF_RANGE', ENUM_POLICY_LEN),
+    Str('FALLBACK_MEMBER', IDENT_LEN),
+    Bool('LEGACY_HELPER', '0'),
+    Txt('DOCUMENTATION')]);
 end;
 
 function LayoutEventsTable: TRepoTable;
@@ -727,7 +875,7 @@ begin
     Str('TARGET_TABLE', TABLE_NAME_LEN, True)]);
 end;
 
-function DatasetsInfoTable: TRepoTable;
+function DatasetsInfoTable(pVersion: Integer): TRepoTable;
 begin
   Result := MakeTable('DL_DATASETS_INFO', 'FIB$DATASETS_INFO', [
     Col('DS_ID', rckInteger, 0, True, '', 1),
@@ -742,9 +890,11 @@ begin
     Str('UPDATE_TABLE_NAME', 68),  // dl:ok large-magic-number@84dd, magic-literal@84dd
     Bool('UPDATE_ONLY_MODIFIED_FIELDS', '1'),
     Txt('CONDITIONS')]);
+  if pVersion >= REPO_SCHEMA_VERSION_REGEN then
+    Result.Columns := Result.Columns + [Int(REPO_COL_FIB_VERSION)];
 end;
 
-function EnumValuesTable: TRepoTable;
+function EnumValuesTable(pVersion: Integer): TRepoTable;
 begin
   Result := MakeTable('DL_ENUMVALUES', 'FIB$ENUMVALUES', [
     Str('ENUMTYPE', 15, True, 1),  // dl:ok magic-literal@9df7
@@ -753,30 +903,38 @@ begin
     Str('ESTRING', 50, True),  // dl:ok magic-literal@3eb3
     Str('DOCUMENTATION', 220),  // dl:ok large-magic-number@7465, magic-literal@7465
     Col('EVALUE', rckByte, 0, False, '0', 0)]);
+  if pVersion >= REPO_SCHEMA_VERSION_REGEN then
+    Result.Columns := Result.Columns + [Int(REPO_COL_ORDINAL), Str(REPO_COL_LEGACY_CODE, ENUM_CODE_LEN),
+      Str(REPO_COL_ENUM_CAPTION, CAPTION_LEN), Small(REPO_COL_IS_FILLER)];
 end;
 
-function ErrorMessagesTable: TRepoTable;
+function ErrorMessagesTable(pVersion: Integer): TRepoTable;
 begin
   Result := MakeTable('DL_ERROR_MESSAGES', 'FIB$ERROR_MESSAGES', [
     Str('CONSTRAINT_NAME', 68, True, 1),  // dl:ok large-magic-number@3079, magic-literal@3079
     Str('MESSAGE_STRING', 220),  // dl:ok large-magic-number@cb9e, magic-literal@cb9e
     Col('CONSTR_TYPE', rckString, 15, True, '''UNIQUE''', 0)]);  // dl:ok magic-literal@2a00
+  if pVersion >= REPO_SCHEMA_VERSION_REGEN then
+    Result.Columns := Result.Columns + [Int(REPO_COL_FIB_VERSION)];
 end;
 
 function RepoTablesFor(pVersion: Integer): TArray<TRepoTable>;
 begin
-  if (pVersion < REPO_SCHEMA_MIN_VERSION) or (pVersion > REPO_SCHEMA_VERSION) then
+  if (pVersion < REPO_SCHEMA_MIN_VERSION) or (pVersion > REPO_SCHEMA_VERSION_REGEN) then
     raise ERepoError.CreateFmt('Unknown repository schema version %d', [pVersion]);
-  Result := [MetaTable, FieldsInfoTable(pVersion), DatasetsInfoTable, EnumValuesTable, ErrorMessagesTable];
+  Result := [MetaTable, FieldsInfoTable(pVersion), DatasetsInfoTable(pVersion), EnumValuesTable(pVersion),
+    ErrorMessagesTable(pVersion)];
   if pVersion >= VERSION_MODEL then
-    Result := Result + [LayoutEventsTable, ExceptionsTable, DomainsTable, ConstraintsTable,
-      ConstraintColumnsTable, GeneratorsTable];
+    Result := Result + [LayoutEventsTable, ExceptionsTable, DomainsTable(pVersion), ConstraintsTable(pVersion),
+      ConstraintColumnsTable, GeneratorsTable(pVersion)];
   if pVersion >= VERSION_EVENT_COLUMNS then
     Result := Result + [GridColumnsTable(pVersion)];
   if pVersion >= VERSION_CROSS_TABLE then
     Result := Result + [RelationsTable, RelationColumnsTable, FieldInputsTable];
   if pVersion >= REPO_SCHEMA_VERSION_SLICE2 then
     Result := Result + [GridContainersTable];
+  if pVersion >= REPO_SCHEMA_VERSION_REGEN then
+    Result := Result + [TablesInfoTable, IndicesTable, IndexSegmentsTable, EnumTypesTable];
 end;
 
 function RepoTables: TArray<TRepoTable>;

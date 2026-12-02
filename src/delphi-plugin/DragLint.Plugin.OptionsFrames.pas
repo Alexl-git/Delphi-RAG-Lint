@@ -171,6 +171,7 @@ type
     FCbCompileOnSwitch  : TCheckBox;
     FCbJumpToDiagnostics: TCheckBox;
     FGrpHelp     : TGroupBox;
+    FGrpRepo     : TGroupBox;
     FEdHelpRoot  : TEdit    ;
     FBtnHelpTest : TButton  ;
     /// <param name="Sender"><!-- drag-lint:auto type -->TObject</param>
@@ -693,7 +694,7 @@ const
   GH = 28;
   CH = 22;
   EH = 24;
-  FRAME_HEIGHT = 530; { room for the Help group }
+  FRAME_HEIGHT = 610; { room for the Help and Field Repository groups }
   LABEL_H      = 16;
   ROW_GAP      = 6;
   BTN_W        = 68;
@@ -768,6 +769,12 @@ begin
   FBtnHelpTest.OnClick:= BtnHelpTestClick;
   Inc(GY, EH + ROW_GAP);
   DLNewLabel(FGrpHelp, 'Default ' + DL_DEFAULT_HELP_ROOT + ' -- or a folder holding an offline copy of help\dl', LM, GY);
+  { --- Field Repository (1.63 LK-MENU K7): a read-only line, the tier itself is a project setting. --- }
+  FGrpRepo:= DLNewGroup(Self, 'Field Repository', Y, GH + LABEL_H + LABEL_H + GM);
+  GY:= GH - CAPTION_INSET;
+  DLNewLabel(FGrpRepo, 'Lookup tier: key fieldrepo.lookup.tier of drag-lint-project.json', LM, GY);
+  Inc(GY, LABEL_H);
+  DLNewLabel(FGrpRepo, '1 = TFDTable, 2 = TFDQuery, 3 = lookup layer; shown in the field dialog', LM, GY);
 end; // procedure
 
 procedure TDLGeneralOptionsFrame.LoadControls;

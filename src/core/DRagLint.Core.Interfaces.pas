@@ -3175,7 +3175,8 @@ type
     /// <summary>1.56 B1 / B2 / B8: the symbol_extras row of one symbol.</summary>
     /// <param name="ASymbolId">symbols.id.</param>
     /// <returns>The row; when the symbol has none (or HasV156Facts is False) the defaults:
-    /// NoReturn NORETURN_NONE, VariantPart 0, VariantTag False, ParamMode '', ParamIndex -1.
+    /// NoReturn NORETURN_NONE, VariantPart 0, VariantTag False, ParamMode '', ParamIndex -1, VariantPath ''
+      /// (also '' on a row of an index no 1.63 writer opened: HasVariantPath False).
     /// SymbolIdx is -1, SymbolId is ASymbolId.</returns>
     function GetSymbolExtra(ASymbolId: Int64): TSymbolExtraRow;
     /// <summary>1.56 B1 / B2 / B8: every symbol_extras row of one file, by symbol id.</summary>
@@ -3838,6 +3839,13 @@ type
     // 1.56 (SPEC-SEARCH C-1): "this literal is argument k of that call", Delphi parser only.
     // The indexer resolves SymbolId (enclosing routine) and hands the rows to PutExtFacts.
     CallLiteralArgs: TArray<TCallLiteralArgRow>;
+    // 1.63 X6-2 (EXT163-FACTS): string_exprs parts, Delphi parser only; Ordinal / PartIndex set by
+    // the parser, SymbolId resolved by the indexer (enclosing routine by line).
+    StringExprs: TArray<TStringExprPartRow>;
+    // 1.63 X6-3: member_string_writes rows; SymbolId resolved by the indexer like StringExprs.
+    MemberStringWrites: TArray<TMemberStringWriteRow>;
+    // 1.63 X6-5: call_arg_counts rows, one per 'call' ref whose argument list the parser saw.
+    CallArgCounts: TArray<TCallArgCountRow>;
   end;
 
   /// <summary>1.56 B5 (lane EXT-C2): computes every indirect-call edge of the index after the calls

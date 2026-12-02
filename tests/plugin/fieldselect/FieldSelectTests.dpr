@@ -359,6 +359,36 @@ begin
   end;
 end;
 
+procedure TestLookupSource;
+const
+  LOOK_JSON = '{"schema":"lookup-source/1","tier":2,"lookups":[' +
+    '{"dataset":"qryA","field":"TOOL","resolution":{"status":"proved","chosen":"dmMain.qryUnits","fallback":{"tier":2,"ref":"qryLookupUNITS"}}},' +
+    '{"dataset":"qryA","field":"BAR","resolution":{"status":"blocked","chosen":null,"fallback":{"tier":2,"ref":"qryLookupBAR"}}},' +
+    '{"dataset":"OTHER","field":"QTY","resolution":{"status":"proved","chosen":"x.y"}}]}';
+var
+  VSel: TFieldSelection;
+begin
+  VSel := TFieldSelection.Create(FirstDataset(READ_JSON));
+  try
+    CheckText('tier before any answer is unknown (-1)', IntToStr(VSel.LookupTier), '-1');
+    Check('lookup-source JSON accepted', VSel.ApplyLookupSource('note' + sLineBreak + LOOK_JSON, 'qryA'));
+    CheckText('tier read from the engine', IntToStr(VSel.LookupTier), '2');
+    CheckText('chosen holder with status', VSel[RowOf(VSel, 'TOOL')].Source, 'PROVED dmMain.qryUnits');
+    CheckText('no holder: status and fallback ref', VSel[RowOf(VSel, 'BAR')].Source, 'BLOCKED qryLookupBAR');
+    CheckText('a lookup of another dataset is ignored', VSel[RowOf(VSel, 'QTY')].Source, '');
+    CheckText('a row the engine did not name stays blank', VSel[RowOf(VSel, 'ID')].Source, '');
+    Check('no JSON -> False, tier and sources kept', (not VSel.ApplyLookupSource('error: unknown verb', 'qryA')) and
+      (VSel.LookupTier = 2) and (VSel[RowOf(VSel, 'TOOL')].Source <> ''));
+    CheckText('tier row text 0', LookupTierText(0), 'Lookup tier: not set (fieldrepo.lookup.tier in drag-lint-project.json)');
+    CheckText('tier row text 1', LookupTierText(1), 'Lookup tier: 1 (a generated TFDTable)');
+    CheckText('tier row text 2', LookupTierText(2), 'Lookup tier: 2 (a generated TFDQuery)');
+    CheckText('tier row text 3', LookupTierText(3), 'Lookup tier: 3 (the generated lookup layer)');
+    CheckText('tier row text unknown', LookupTierText(-1), 'Lookup tier: unknown (no answer from repo lookup-source)');
+  finally
+    VSel.Free;
+  end;
+end;
+
 procedure Clicks(pSel: TFieldSelection; pFrom: Integer);
 var
   VI: Integer;
@@ -432,6 +462,7 @@ begin
       TestAfterWrite;
       TestUsageIcons;
       TestUsageFromEngine;
+      TestLookupSource;
       Writeln(Format('Summary: pass=%d fail=%d', [GPass, GFail]));
       if GFail > 0 then
         ExitCode := 1;

@@ -1,4 +1,5 @@
 #Requires -Version 7
+# dl:serial: timing-based LSP session (fixed settle sleeps); the SAVE re-resolve missed its window under -Jobs 4 load (1.62 battery, passed serially)
 <#
   run_lsp_project_created_mid_session_guard.ps1 -- 144 lspctx tail (148 LS): a project file
   created while the language server runs is seen without a restart. Before 148 the folder
@@ -77,6 +78,7 @@ WriteAnsi "$R\proj3\Q.dproj" (DprojText '..\app3\uLoose3.pas')
 Close $own; Close $sib; Close $kept
 Open $own; Open $sib; Open $kept
 Save $sav   # still open: no didClose cleared its memo
+Start-Sleep -Seconds $settle   # v163 TESTINFRA4: let the save-triggered re-resolve answer before shutdown (was racing it under load)
 Send @{ jsonrpc='2.0'; id=99; method='shutdown'; params=@{} }
 Send @{ jsonrpc='2.0'; method='exit'; params=@{} }
 $p.StandardInput.Close()

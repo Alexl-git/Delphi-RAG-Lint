@@ -409,6 +409,8 @@ $KnownNoField = [ordered]@{
   '--kinds'            = 'repo lookup-source: CLI.RepoLookup reads ParamStr'
   '--tables'           = 'repo lookup-source: CLI.RepoLookup reads ParamStr (flag)'
   '--view'             = 'repo lookup-source: CLI.RepoLookup reads ParamStr'
+  '--server-unit'      = '1.63 repo lookup-source: CLI.RepoLookup reads ParamStr (LK-PROOF K5)'
+  '--mode'             = '1.63 repo gen-fib-consumer: CLI.RepoFibConsumer reads ParamStr (RG-FIB)'
 }
 $nfUnlisted = @($map.NoField | Where-Object { -not $KnownNoField.Contains($_) })
 $nfStale    = @($KnownNoField.Keys | Where-Object { $map.NoField -notcontains $_ })

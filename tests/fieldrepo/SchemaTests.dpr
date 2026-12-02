@@ -146,8 +146,9 @@ begin
   Check('2f PkColumns of FIELDS_INFO in order',
     (Length(vTab.PkColumns) = 2) and (vTab.PkColumns[0].Name = 'TABLE_NAME') and (vTab.PkColumns[1].Name = 'FIELD_NAME'));
   FindRepoTable('DL_DATASETS_INFO', vTab);
-  Check('2g DATASETS_INFO has no FIB$VERSION and ends at CONDITIONS',
-    not vTab.FindColumn('FIB$VERSION', vCol) and (vTab.Columns[High(vTab.Columns)].Name = 'CONDITIONS'));
+  Check('2g DATASETS_INFO has no FIB$VERSION; 1.63 (N1) appends FIB_VERSION after CONDITIONS',
+    not vTab.FindColumn('FIB$VERSION', vCol) and (vTab.Columns[High(vTab.Columns)].Name = 'FIB_VERSION') and
+    (vTab.Columns[High(vTab.Columns) - 1].Name = 'CONDITIONS'));
   Check('2h UPDATE_ONLY_MODIFIED_FIELDS default 1',
     vTab.FindColumn('UPDATE_ONLY_MODIFIED_FIELDS', vCol) and (vCol.DefaultSql = '1'));
   FindRepoTable('DL_ERROR_MESSAGES', vTab);
@@ -191,7 +192,7 @@ begin
     and vTabs[6].FindColumn('REASON', vCol) and vCol.NotNull and (vCol.PkOrder = 0));
   Check('12f RepoTablesFor(1) keeps 40 columns without CALC_BODY (positive control against 12c)',
     (Length(RepoTablesFor(1)[1].Columns) = 40) and not RepoTablesFor(1)[1].FindColumn('CALC_BODY', vCol));
-  Check('12g RepoTablesFor(8) raises ERepoError (1.61: the range ends at 7)', RaisedClass(procedure begin RepoTablesFor(8); end) = 'ERepoError');
+  Check('12g RepoTablesFor(9) raises ERepoError (1.63: the range ends at 8, contract C3)', RaisedClass(procedure begin RepoTablesFor(9); end) = 'ERepoError');
   Check('12h FindRepoTable finds a schema-2 table', FindRepoTable('dl_exceptions', vTab));
 
   vFile := NewPath('v2new');
@@ -218,8 +219,8 @@ begin
   finally
     vV1.Free;
   end;
-  Check('14e CreateRepository version 8 raises ERepoError',
-    RaisedClass(procedure begin CreateRepository(NewPath('v8'), 8); end) = 'ERepoError');
+  Check('14e CreateRepository version 9 raises ERepoError (1.63: schema 8 = contract C3 is the last defined)',
+    RaisedClass(procedure begin CreateRepository(NewPath('v9'), 9); end) = 'ERepoError');
 
   vRaw := RawConn(vFile, 'ReadWrite');
   try

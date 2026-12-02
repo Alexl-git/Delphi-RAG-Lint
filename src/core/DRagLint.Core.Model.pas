@@ -17,7 +17,7 @@ const
   /// This unit is the right home because it is the one both sides already use:
   /// DRagLint.LSP.Server uses Core.Model, and CLI uses LSP.Server, so a
   /// constant here reaches both with no new dependency and no cycle.</remarks>
-  DRAGLINT_VERSION = '1.62.0-alpha';
+  DRAGLINT_VERSION = '1.63.0-alpha';
 
   /// <summary>The identity of what this build EXTRACTS from a byte sequence.
   /// Part of the indexer fingerprint; <see cref="DRAGLINT_VERSION"/> is not.
@@ -321,7 +321,12 @@ const
     * refs.receiver_text: the cap is 4096 chars (was 512), and a longer receiver is recorded as the
       sentinel '(?)' instead of '' -- '' read as "no receiver" to every reader (item 10). A subscript
       whose entity passes the cap now gets its index-access ref (was none). }
-  DRAGLINT_EXTRACTOR_VERSION = '1.61.0-alpha';
+  { 1.61.0 -> 1.63.0 (2026-12-01, 1.63, lane EXT-PIN -- ONE bump for 1.63; every index re-parses once):
+    * new fact tables (contract C1, EXT163-EMIT / -FACTS): refs.access_mode (X6-1), string_exprs (X6-2),
+      member_string_writes (X6-3), call_arg_counts (X6-5); member_accesses.mode for Inc / var args (X7-1).
+    * an include supplying a routine body or an expression gets a same-length placeholder (X2, EXT163-PP).
+    * kept symbols of an incremental run are decided in memory (X1, EXT163-EMIT). }
+  DRAGLINT_EXTRACTOR_VERSION = '1.63.0-alpha';
   /// <summary>The identity of what this build DERIVES from parses it already
   /// has -- call_edges, type_ancestors, type_helpers and unit_uses targets.
   /// Deliberately SEPARATE from <see cref="DRAGLINT_EXTRACTOR_VERSION"/>.</summary>
@@ -600,7 +605,11 @@ const
   /// <para>1.59.0-alpha -&gt; 1.61.0-alpha (2026-11-29, 1.61, rides the 1.61.0 extractor re-parse):
   /// receivers past 512 chars are now parse facts (cap 4096, sentinel '(?)' beyond), so the
   /// resolver no longer persists its one-line scan over an empty fact (lane EXT item 10).</para>
-  DRAGLINT_RESOLVER_VERSION = '1.61.0-alpha';
+  /// <para>1.61.0-alpha -&gt; 1.63.0-alpha (2026-12-01, 1.63, rides the 1.63.0 extractor re-parse):
+  /// designator arguments are typed (X3), an indexed generic element binds (X5), overloads pick by
+  /// exact argument types by id (X9) (lane EXT163-RES); member_accesses.mode is read / write /
+  /// readwrite / var per reference (TCallResolver.MemberAccessMode, lane EXT163-FACTS X7-1).</para>
+  DRAGLINT_RESOLVER_VERSION = '1.63.0-alpha';
   /// <summary>Hidden per-project folder holding everything drag-lint keeps for
   /// one Delphi project: its index, its drag-lint-project.json, its reports, and
   /// the ghost-compile journal that first created the folder.</summary>
@@ -1041,6 +1050,8 @@ type
     // (`AJob.Streaming`, `LJob.Streaming := True`; refs.kind 'member-access'
     // carries no direction of its own). '' when there is no member_accesses
     // row. Filled by FindCallersByName only; `usages` buckets on it.
+    // 1.63 X6-1: on WRITE, UpsertReference stores it in refs.access_mode (one of
+    // REF_ACCESS_*; '' -> NULL) -- the parser fills it for 'member-access' refs.
     AccessMode: string;
     // item 4 (untypable receivers): refs.receiver_type_text and refs.external_target of the
     // call ref, filled by GetUnresolvedCallsFromSymbol only ('' when NULL or absent column).
@@ -1870,7 +1881,8 @@ type
     /// <summary>Column companion of DstLine (same base as refs.start_col).</summary>
     DstCol     : Integer;
     /// <summary>'arg': 0-based argument position; 'outparam': 0-based declared parameter position; a 'global'
-    /// row the calls pass derived from a var / out argument: that argument's position; else -1.</summary>
+    /// row the calls pass derived from a var / out argument: that argument's position (1.63 FOLD-FLOW F11: also a
+    /// 'field' row from a var / out argument F or Self.F, and a qualified U.G argument); else -1.</summary>
     DstIndex   : Integer;
     /// <summary>Callee / member / field / global leaf name as written; '' for 'result' and 'outparam' (the
     /// parameter name for 'outparam').</summary>
@@ -1881,7 +1893,9 @@ type
     SrcKind    : string ;
     /// <summary>'param': 0-based declared position (Self excluded); 'argout': the argument position; else -1.</summary>
     SrcIndex   : Integer;
-    /// <summary>'ref': the feeding ref's start_line; 'argout': the earlier call ref's start_line; else 0.</summary>
+    /// <summary>'ref': the feeding ref's start_line; 'argout': the earlier call ref's start_line; 'field' (1.63 FOLD-FLOW
+    /// F1): the field read's start_line (bare F or Self.F; through a local: the read, not the use) -- an index
+    /// written before 1.63 has 0 there; else 0.</summary>
     SrcLine    : Integer;
     /// <summary>Column companion of SrcLine; 0 when SrcLine is 0.</summary>
     SrcCol     : Integer;
@@ -2041,6 +2055,38 @@ const
   /// <summary>Longest call_literal_args.value stored; a longer literal is cut.</summary>
   CLA_VALUE_MAX   = 400;
 
+  /// <summary>string_exprs.shape (1.63 X6-2): a `+` chain with at least one string literal operand.</summary>
+  SE_SHAPE_CONCAT = 'concat';
+  /// <summary>string_exprs.shape: a Format( / FormatSQL( call with a literal / file-local constant format.</summary>
+  SE_SHAPE_FORMAT = 'format';
+  /// <summary>string_exprs.part_kind: a string literal (part_text decoded).</summary>
+  SE_PART_LIT     = 'lit';
+  /// <summary>string_exprs.part_kind: a constant declared in this file.</summary>
+  SE_PART_CONST   = 'const';
+  /// <summary>string_exprs.part_kind: another identifier (local, field, global).</summary>
+  SE_PART_IDENT   = 'ident';
+  /// <summary>string_exprs.part_kind: a parameter of the enclosing routine (param_index set).</summary>
+  SE_PART_PARAM   = 'param';
+  /// <summary>string_exprs.part_kind: a call result.</summary>
+  SE_PART_CALL    = 'call';
+  /// <summary>string_exprs.part_kind: any other expression, and the tail past SE_MAX_PARTS (a doubt).</summary>
+  SE_PART_EXPR    = 'expr';
+  /// <summary>Most string_exprs parts of one expression; more become one SE_PART_EXPR tail.</summary>
+  SE_MAX_PARTS    = 64;
+
+  /// <summary>refs.access_mode (1.63 X6-1, contract 0.4): the member is read.</summary>
+  REF_ACCESS_READ      = 'read';
+  /// <summary>refs.access_mode: assignment target (incl. `with X do Y :=`).</summary>
+  REF_ACCESS_WRITE     = 'write';
+  /// <summary>refs.access_mode: read and written (Inc / Dec first argument, compound).</summary>
+  REF_ACCESS_READWRITE = 'readwrite';
+  /// <summary>refs.access_mode: var / out argument of a call (callee unknown at parse time: a doubt).</summary>
+  REF_ACCESS_VAR       = 'var';
+  /// <summary>refs.access_mode: address taken (`@X.Y`).</summary>
+  REF_ACCESS_ADDR      = 'addr';
+  /// <summary>refs.access_mode: the parser could not decide.</summary>
+  REF_ACCESS_UNKNOWN   = '?';
+
   /// <summary>indirect_edges.kind: a call through a method-pointer / procedural variable, field or
   /// parameter (`FCallback(X)`), bound by an assignment the pass found.</summary>
   IE_KIND_METHOD_POINTER = 'method-pointer';
@@ -2166,6 +2212,17 @@ type
     ParamMode  : string ;
     /// <summary>B8, parameters: 0-based declared position (Self excluded); -1 = not a parameter / unknown.</summary>
     ParamIndex : Integer;
+    /// <summary>1.63 F8 (G-39), record fields: where the field's storage sits inside the record that owns
+    /// its symbol, outermost first, '/'-joined. A NUMBER step is a variant branch (numbered as VariantPart
+    /// numbers it, over the record scope holding the branch); a NAME step is the field whose ANONYMOUS
+    /// record type holds this one. '' when no step is a branch (stored as NULL).</summary>
+    /// <remarks>Two fields of one record overlap in memory iff their paths first differ at two NUMBER
+    /// steps; one path a prefix of the other = containment; a differing NAME step = disjoint storage.
+    /// Invariant: VariantPart &gt; 0 iff the last step is a number, which then equals VariantPart.
+    /// A field inside an anonymous record inside a branch has a row with VariantPart 0 and a path.
+    /// Old DB: a row written before 1.63 reads '' with VariantPart &gt; 0 -- a reader then knows only
+    /// VariantPart (MAY overlap on distinct values).</remarks>
+    VariantPath: string ;
   end;
 
   /// <summary>One call_literal_args row (SPEC-SEARCH C-1): "this literal is argument ArgIndex of that
@@ -2206,6 +2263,90 @@ type
     Value       : string ;
   end;
 
+  /// <summary>One string_exprs row (1.63 X6-2, contract C1): PART PartIndex of the string
+  /// concatenation / Format call number Ordinal of the file.</summary>
+  /// <remarks>Key (file, Ordinal, PartIndex); the PRODUCER sets Ordinal (0-based expression number in
+  /// the file) and PartIndex (0-based, in source order), the store writes them as given. Line / Col =
+  /// the expression start; every part of one expression repeats them. SymbolId 0 is stored NULL.
+  /// PartText is cut at CLA_VALUE_MAX; at most SE_MAX_PARTS parts, the rest is one SE_PART_EXPR tail
+  /// (a doubt).</remarks>
+  TStringExprPartRow = record
+    /// <summary>files.id; ignored on write, filled by the readers.</summary>
+    FileId     : Int64  ;
+    /// <summary>symbols.id of the enclosing routine; 0 = none (unit level).</summary>
+    SymbolId   : Int64  ;
+    /// <summary>0-based expression number within the file.</summary>
+    Ordinal    : Integer;
+    /// <summary>0-based part number within the expression.</summary>
+    PartIndex  : Integer;
+    /// <summary>Line of the expression start.</summary>
+    Line       : Integer;
+    /// <summary>Column of the expression start.</summary>
+    Col        : Integer;
+    /// <summary>SE_SHAPE_CONCAT or SE_SHAPE_FORMAT.</summary>
+    Shape      : string ;
+    /// <summary>Line of the part.</summary>
+    PartLine   : Integer;
+    /// <summary>Column of the part.</summary>
+    PartCol    : Integer;
+    /// <summary>One of SE_PART_*.</summary>
+    PartKind   : string ;
+    /// <summary>The decoded literal, or the normalised text as written.</summary>
+    PartText   : string ;
+    /// <summary>Index of the enclosing routine's parameter for SE_PART_PARAM, else -1.</summary>
+    ParamIndex : Integer;
+    /// <summary>Format: position in the open-array argument; -1 for the format string and for concat parts.</summary>
+    FmtArgIndex: Integer;
+  end;
+
+  /// <summary>One member_string_writes row (1.63 X6-3, contract C1): "the member TargetText is
+  /// assigned a string here".</summary>
+  /// <remarks>Ordinal = the row's index in TExtFileFacts.MemberStringWrites (set by the store).
+  /// Value is the folded text when every part is a literal or a constant declared in THIS file
+  /// (Complete = 1), else '' with Complete = 0 (a doubt). ExprOrdinal = string_exprs ordinal of the
+  /// right side, -1 when it is one literal / constant. SymbolId 0 is stored NULL.</remarks>
+  TMemberStringWriteRow = record
+    /// <summary>files.id; ignored on write, filled by the readers.</summary>
+    FileId      : Int64  ;
+    /// <summary>symbols.id of the enclosing routine; 0 = none.</summary>
+    SymbolId    : Int64  ;
+    /// <summary>0-based order within the file; set by the store.</summary>
+    Ordinal     : Integer;
+    /// <summary>Line of the assignment target start.</summary>
+    Line        : Integer;
+    /// <summary>Column of the assignment target start.</summary>
+    Col         : Integer;
+    /// <summary>Normalised left side ('qry.SQL.Text').</summary>
+    TargetText  : string ;
+    /// <summary>Last segment of the left side ('Text').</summary>
+    NameText    : string ;
+    /// <summary>Text before the last dot of the left side ('qry.SQL'); '' when bare.</summary>
+    ReceiverText: string ;
+    /// <summary>The folded value; '' when not foldable here. Cut at CLA_VALUE_MAX.</summary>
+    Value       : string ;
+    /// <summary>1 = Value is the whole right side; 0 = not foldable at parse time.</summary>
+    Complete    : Integer;
+    /// <summary>string_exprs.ordinal of the right side; -1 = none.</summary>
+    ExprOrdinal : Integer;
+  end;
+
+  /// <summary>One call_arg_counts row (1.63 X6-5, contract 0.3): the argument count of the call ref
+  /// at (CallLine, CallCol).</summary>
+  /// <remarks>Key (file, CallLine, CallCol); a second row at the same position replaces the first.
+  /// `Q.Open;` -> 0 / HasParens 0, `Q.Open()` -> 0 / 1. No row (pre-1.63 DB) = count unknown.</remarks>
+  TCallArgCountRow = record
+    /// <summary>files.id; ignored on write, filled by the readers.</summary>
+    FileId   : Int64  ;
+    /// <summary>Line of the call ref (refs.start_line).</summary>
+    CallLine : Integer;
+    /// <summary>Column of the call ref (refs.start_col).</summary>
+    CallCol  : Integer;
+    /// <summary>Number of arguments.</summary>
+    ArgCount : Integer;
+    /// <summary>1 when the call is written with parentheses.</summary>
+    HasParens: Integer;
+  end;
+
   /// <summary>One indirect_edges row (B5, lane EXT-C2): "the call site / event CAN run TargetId".
   /// A DERIVED whole-table fact: the indirect pass returns every row, ISymbolStore.ReplaceIndirectEdges
   /// replaces the table.</summary>
@@ -2233,8 +2374,8 @@ type
     Confidence: string ;
   end;
 
-  /// <summary>Every 1.56 per-file fact of one file, written in one call by ISymbolStore.PutExtFacts
-  /// (which REPLACES the file's rows in all four tables, also when an array is empty).</summary>
+  /// <summary>Every 1.56 / 1.63 per-file fact of one file, written in one call by ISymbolStore.PutExtFacts
+  /// (which REPLACES the file's rows in all seven tables, also when an array is empty).</summary>
   /// <remarks>Filled by the indexer: SymbolExtras and CallLiteralArgs start from the parser's
   /// TParseResult arrays; the routine-facts hooks (TIndexer.RegisterRoutineFactsHook) append to any of
   /// the four. A hook appends (`A:= A + [Row]`), never reorders: an array index is the row's ordinal and
@@ -2248,6 +2389,12 @@ type
     LoopFacts      : TArray<TLoopFactRow>      ;
     /// <summary>call_literal_args rows (C-1).</summary>
     CallLiteralArgs: TArray<TCallLiteralArgRow>;
+    /// <summary>1.63 string_exprs rows (X6-2); the producer sets Ordinal / PartIndex.</summary>
+    StringExprs       : TArray<TStringExprPartRow>   ;
+    /// <summary>1.63 member_string_writes rows (X6-3).</summary>
+    MemberStringWrites: TArray<TMemberStringWriteRow>;
+    /// <summary>1.63 call_arg_counts rows (X6-5).</summary>
+    CallArgCounts     : TArray<TCallArgCountRow>     ;
   end;
   /// <summary>One hop of a finding's path (taint: source -> hops -> sink), serialised as an element of
   /// the `path` array in `lint --format json` and as a SARIF threadFlow location.</summary>

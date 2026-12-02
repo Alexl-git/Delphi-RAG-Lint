@@ -189,7 +189,7 @@ begin
     if AFile = '' then Exit;
 
     { OTAPI must run on the IDE main thread. }
-    TThread.Queue(nil, MakeOpenProc(AFile, ALine, ACol));
+    QueueOwned(MakeOpenProc(AFile, ALine, ACol));
   end; // procedure
 
 { ---- listener thread ----------------------------------------------------- }
@@ -310,6 +310,9 @@ begin
 initialization
 
 finalization
+  { v1.63 SHUT2: bracketed in the telemetry log -- a BEGIN with no END names where a shutdown died }
+  TeardownTrace('OpenSourceServer: finalization BEGIN');
 try StopOpenSourceServer; except end;
 
+  TeardownTrace('OpenSourceServer: finalization END');
 end.

@@ -536,7 +536,7 @@ begin
   begin
     pField.Add('PROPERTIES_CLASS', RowStr(VProps, 'PROPERTIES_CLASS_NAME'), 'grid');
     if RowHas(VProps, 'PROPERTIES') then
-      pField.Add('PROPERTIES', RowStr(VProps, 'PROPERTIES'), 'grid');
+      pField.Add('PROPERTIES', RowStr(VProps, 'PROPERTIES').Replace(#13#10, #10).Replace(#13, #10), 'grid'); { FR-BUGS B1: LF, as the SDK reader and the frozen contract }
   end;
   if pOverlay <> nil then
   begin

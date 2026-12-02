@@ -2,7 +2,7 @@ program EventGenTests;
 
 { Self-contained console test runner (no DUnitX) for `repo gen-events` (drag-lint 1.61 lane FR2-EVENTS):
   DRagLint.FieldRepo.EventGen on the bytes of tests\fixtures\fieldrepo\eventgen (a table view with four columns, one of
-  them with a hand-written OnGetDisplayText; a banded view with one column) and on a schema-7 repository made in TEMP.
+  them with a hand-written OnGetDisplayText; a banded view with one column; a layout view with two items under groups) and on a schema-7 repository made in TEMP.
   Every applied plan is compared byte for byte with the fixture plus the expected lines and converted to a binary DFM
   by the RTL. One PASS/FAIL line per case, a summary line, exit code 1 on any failure.
   Usage: EventGenTests.exe [fixture folder]
@@ -69,10 +69,12 @@ const
   SRC_DRAW = 'DL_FIELDS_INFO.GRID_DRAWCELL_BODY';
   SRC_TABLE = 'DL_LAYOUT_EVENTS DBTable';
   SRC_BANDED = 'DL_LAYOUT_EVENTS DBBanded';
+  SRC_LAYOUT = 'DL_LAYOUT_EVENTS DBLayout';
   QTY_ANCHOR = '        Width = 50' + NL;
   QTY_EVENTS = '        OnGetDisplayText = tvOrdersQTYGetDisplayText' + NL +
     '        OnCustomDrawCell = tvOrdersQTYCustomDrawCell' + NL;
-  NOTE_ANCHOR = '        DataBinding.FieldName = ''NOTE''' + NL;
+  { REV-FR 1.63: with the Caption line, so the layout view's NOTE item (no caption) does not match too. }
+  NOTE_ANCHOR = '        Caption = ''Note''' + NL + '        DataBinding.FieldName = ''NOTE''' + NL;
   NOTE_EVENTS = '        OnGetDataText = tvOrdersNOTEGetDataText' + NL;
   DECL_TEXT = '    procedure tvOrdersQTYGetDisplayText(Sender: TcxCustomGridTableItem; ARecord: TcxCustomGridRecord; ' +
     'var AText: string);';
@@ -322,8 +324,31 @@ begin
     and VPlan.Remarks[0].Contains('no DBTable column event code for table ORDERS'), Joined(VPlan.Remarks));
 end;
 
-procedure TestBanded;
+{ REV-FR 1.63 (REV-GAP E2): a view in an inherited form that the descendant DFM restates (`inherited tvOrders`) lists
+  only the columns it changes; a column declared only in the ancestor DFM is not in these bytes. Its stored bodies get no
+  change -- and a remark says why, instead of the plan reading as if the view had no such column. }
+procedure TestInherited;
 var
+  VForm: TGridCopyForm;
+  VPlan: TEventGenPlan;
+  VRemarks: string;
+begin
+  VForm := Fixture;
+  VForm.DfmBytes := Bytes(Text(VForm.DfmBytes).Replace('object frmEvents: TfrmEvents', 'inherited frmEvents: TfrmEvents')
+    .Replace('    object tvOrders: TcxGridDBTableView', '    inherited tvOrders: TcxGridDBTableView')
+    .Replace('      object tvOrdersQTY: TcxGridDBColumn' + NL + '        Caption = ''Qty''' + NL
+      + '        DataBinding.FieldName = ''QTY''' + NL + '        Width = 50' + NL + '      end' + NL, ''));
+  VPlan := PlanEventGen(VForm, Request('tvOrders', TableRows));
+  Check('I1 control: the restated NOTE column is still planned', Joined(VPlan.Notes).Contains(SRC_TABLE)
+    and (Length(VPlan.Changes) = TV_CHANGES - 2), IntToStr(Length(VPlan.Changes)));
+  VRemarks := Joined(VPlan.Remarks);
+  CheckText('I2 the ancestor-only QTY column: no change, one remark naming the view, the field and where to generate',
+    if VRemarks.IndexOf('tvOrders is inherited') < 0 then VRemarks else VRemarks.Substring(VRemarks.IndexOf('tvOrders is inherited')),
+    'tvOrders is inherited: QTY has stored column event code but no column in uEventGen.dfm (it is declared in the '
+    + 'ancestor form only) -- generate in the ancestor''s DFM and unit');
+end;
+
+procedure TestBanded;var
   VPlan: TEventGenPlan;
   VOutputs: TArray<TDfmwOutput>;
 begin
@@ -340,8 +365,34 @@ begin
     VPlan.Changes[0].Blocked.Contains('does not use System.Types or Types or Winapi.Windows or Windows'), VPlan.Changes[0].Blocked);
 end;
 
-{ ---- the repository side ---- }
+{ REV-FR 1.63 (REVIEW-2 should-fix 2, REV-GAP E1 / E3): a layout view as the IDE streams it -- the items are direct
+  children of the view, their TcxGridLayoutItem sits under a group or an auto-created group. Both items are planned and
+  OnCustomDrawCell is not blocked (published on TcxCustomGridTableItem); run_v161_FR2EVENTS part 3 compiles and loads it. }
+procedure TestLayout;
+var
+  VPlan: TEventGenPlan;
+  VFormName, VLayout: string;
+  VDfm: string;
+begin
+  EventGenTableOf(Fixture, 'lvOrders', VFormName, VLayout);
+  CheckText('LV1 a layout view is layout DBLayout', VLayout, 'DBLayout');
+  VPlan := PlanOf('lvOrders', [Row('QTY', 'OnCustomDrawCell', DRAW_BODY, SRC_LAYOUT),
+    Row('NOTE', 'OnGetDataText', DATA_BODY, SRC_LAYOUT)]);
+  Check('LV2 the plan is of a TcxGridDBLayoutView with two changes', (VPlan.ViewClass = fgvCxGridDBLayoutView)
+    and (Length(VPlan.Changes) = 2), IntToStr(Length(VPlan.Changes)));
+  if Length(VPlan.Changes) <> 2 then
+    Exit;
+  CheckText('LV3 both items (QTY under the auto-created group, NOTE under a group) get a change, none blocked',
+    Joined([ChangeLine(VPlan.Changes[0]), ChangeLine(VPlan.Changes[1])]),
+    'uEventGen.dfm lvOrdersQTY|OnCustomDrawCell|lvOrdersQTYCustomDrawCell|True' + NL +
+    'uEventGen.dfm lvOrdersNOTE|OnGetDataText|lvOrdersNOTEGetDataText|True');
+  VDfm := OutputOf(ApplyEventGen(VPlan, EventGenDefaultIds(VPlan)), '.dfm');
+  Check('LV4 apply: each event after the LayoutItem line of its item',
+    VDfm.Contains('        LayoutItem = lvOrdersLayoutItem1' + NL + '        OnCustomDrawCell = lvOrdersQTYCustomDrawCell' + NL)
+    and VDfm.Contains('        LayoutItem = lvOrdersLayoutItem2' + NL + '        OnGetDataText = lvOrdersNOTEGetDataText' + NL));
+end;
 
+{ ---- the repository side ---- }
 function NullIfEmpty(const pText: string): Variant;
 begin
   if pText = '' then
@@ -381,6 +432,8 @@ begin
     InsertEvent(VConn, 'ORDERS', 'NOTE', 'DBTable', 'OnFooBar', FOO_BODY);
     InsertEvent(VConn, 'ORDERS', 'ID', 'DBTable', 'OnGetDisplayText', ID_LAYOUT_BODY);
     InsertEvent(VConn, 'ORDERS', 'QTY', 'DBBanded', 'OnGetCellHint', HINT_BODY);
+    InsertEvent(VConn, 'ORDERS', 'QTY', 'DBLayout', 'OnCustomDrawCell', DRAW_BODY);
+    InsertEvent(VConn, 'ORDERS', 'NOTE', 'DBLayout', 'OnGetDataText', DATA_BODY);
     InsertEvent(VConn, 'ORDERS', '', 'DBTable', 'OnCustomDrawCell', VIEW_BODY);
     InsertEvent(VConn, 'OTHER', 'QTY', 'DBTable', 'OnGetDataText', DATA_BODY);
   finally
@@ -414,7 +467,10 @@ begin
       Check('L2 the bodies as stored', (Length(VRows) = Length(TableRows)) and (VRows[2].Body = DRAW_BODY) and (VRows[6].Body = DATA_BODY));
       CheckText('L3 DBBanded: only its DL_LAYOUT_EVENTS rows (no field-row body: those are DBTable only)',
         RowsText(LoadEventGenRows(VConn, 'ORDERS', 'dbbanded')), 'QTY OnGetCellHint ' + SRC_BANDED + NL);
-      Check('L4 a layout without rows gives none', Length(LoadEventGenRows(VConn, 'ORDERS', 'DBLayout')) = 0);
+      { REV-FR 1.63: ORDERS has DBLayout rows now (the layout-view fixture); a table without rows keeps the pin. }
+      Check('L4 a layout without rows gives none', Length(LoadEventGenRows(VConn, 'OTHER', 'DBLayout')) = 0);
+      CheckText('L6 DBLayout: only its DL_LAYOUT_EVENTS rows', RowsText(LoadEventGenRows(VConn, 'ORDERS', 'DBLayout')),
+        'NOTE OnGetDataText ' + SRC_LAYOUT + NL + 'QTY OnCustomDrawCell ' + SRC_LAYOUT + NL);
     finally
       VConn.Free;
     end;
@@ -450,6 +506,8 @@ begin
     TestApply;
     TestSelectAndRefusals;
     TestBanded;
+    TestLayout;
+    TestInherited;
     TestLoader;
   except
     on E: Exception do

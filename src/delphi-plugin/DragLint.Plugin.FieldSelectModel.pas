@@ -76,6 +76,9 @@ type
     Checked: Boolean;
     /// <summary>The kinds in which the project uses the field; empty until SetUsage.</summary>
     Used: TFsUseKinds;
+    /// <summary>Where a lookup field takes its values from (LK-MENU K7): the dataset holding the lookup table, or the status
+    /// and generated fallback; '' = not a lookup field or no repo lookup-source answer.</summary>
+    Source: string;
   end;
 
   /// <summary>The field selection of one dataset (FR-2).</summary>
@@ -87,6 +90,7 @@ type
     FRows: TArray<TFsRow>;
     FNoTable: string;
     FMissingNote: string;
+    FLookupTier: Integer;
     procedure AddRepositoryRow(const pField: TFrSelectionField; const pDataset: TFsDataset);
     procedure AddOtherRows(const pDataset: TFsDataset);
     function IndexOf(const pName: string): Integer;
@@ -130,6 +134,12 @@ type
     /// {"usage":[{"field":"ID","kinds":["dfm","grid","lookup","code"]}]}. An unknown kind word and an unknown field are ignored.</param>
     /// <returns>False = no usage object in the output; the rows keep what they had.</returns>
     function ApplyUsage(const pOutput: string): Boolean;
+    /// <summary>Takes the lookup tier and the source of each lookup field of one dataset (repo lookup-source --form --json).</summary>
+    /// <param name="pOutput">The engine output; the first line that is a JSON object is read (schema lookup-source/1).</param>
+    /// <param name="pDataset">Component name of the dataset the rows belong to; lookups of other datasets are ignored.</param>
+    /// <returns>False = no lookup-source object in the output; the rows and the tier keep what they had.</returns>
+    /// <remarks>A row's Source is 'STATUS ref' (the chosen holder, else the generated fallback), or 'BLOCKED' alone.</remarks>
+    function ApplyLookupSource(const pOutput, pDataset: string): Boolean;
     /// <summary>The value of write-dfm --names.</summary>
     /// <returns>The checked repository fields and what they need, comma-separated; '' when none is checked.</returns>
     /// <exception cref="EFrSelectionError">As ExpandSelection.</exception>
@@ -148,6 +158,8 @@ type
     property Rows[pIndex: Integer]: TFsRow read GetRows; default;
     /// <summary>What the fields of the form need and the form does not have, as a sentence; '' = nothing.</summary>
     property MissingNote: string read FMissingNote;
+    /// <summary>fieldrepo.lookup.tier as the engine reported it: 1, 2 or 3; 0 = not set; -1 = no answer (no engine run yet).</summary>
+    property LookupTier: Integer read FLookupTier;
   end;
 
   /// <summary>One change of a dry run.</summary>
@@ -201,6 +213,11 @@ function UsageIcon(pKinds: TFsUseKinds): Integer;
 /// <param name="pKinds">The kinds.</param>
 /// <returns>`edit control, grid column, lookup, code` in that order, comma-separated; '' = unused.</returns>
 function UsageText(pKinds: TFsUseKinds): string;
+
+/// <summary>The tier row of the field dialog.</summary>
+/// <param name="pTier">fieldrepo.lookup.tier: 1, 2, 3; 0 = not set; below 0 = unknown.</param>
+/// <returns>'Lookup tier: ' and 1 (a generated TFDTable), 2 (a generated TFDQuery), 3 (the generated lookup layer), not set, or unknown.</returns>
+function LookupTierText(pTier: Integer): string;
 
 /// <summary>The datasets of a `repo read-dfm --json` run.</summary>
 /// <param name="pOutput">Output of the run; lines that are not the JSON object are ignored.</param>
@@ -274,6 +291,7 @@ implementation
 uses
   System.SysUtils,
   System.StrUtils,
+  System.Math,
   System.JSON;
 
 const
@@ -467,6 +485,7 @@ var
   VField: TFrSelectionField;
 begin
   inherited Create;
+  FLookupTier := -1;
   if pDataset.TableName = '' then
     FNoTable := pDataset.Name + ' has no table: ' + pDataset.Unresolved
   else if Length(pDataset.TableFields) = 0 then
@@ -575,6 +594,55 @@ begin
               Include(VKinds, VKind);
       SetUsage(TextOf(VItem, 'field'), VKinds);
     end;
+  finally
+    VRoot.Free;
+  end;
+end;
+
+function LookupTierText(pTier: Integer): string;
+const
+  TIER_TEXT: array[0..3] of string = ('not set (fieldrepo.lookup.tier in drag-lint-project.json)', '1 (a generated TFDTable)',
+    '2 (a generated TFDQuery)', '3 (the generated lookup layer)');
+begin
+  Result := 'Lookup tier: ' + (if InRange(pTier, Low(TIER_TEXT), High(TIER_TEXT)) then TIER_TEXT[pTier]
+    else 'unknown (no answer from repo lookup-source)');
+end;
+
+{ The source of one lookup: the chosen holder with its status, else the generated fallback, else the status alone. }
+function SourceOf(pLookup: TJSONValue): string;
+var
+  VResolution, VFallback: TJSONValue;
+  VStatus, VRef: string;
+begin
+  Result := '';
+  if not pLookup.TryGetValue<TJSONValue>('resolution', VResolution) then
+    Exit;
+  VStatus := UpperCase(TextOf(VResolution, 'status'));
+  VRef := TextOf(VResolution, 'chosen');
+  if (VRef = '') and VResolution.TryGetValue<TJSONValue>('fallback', VFallback) then
+    VRef := TextOf(VFallback, 'ref');
+  Result := Trim(VStatus + ' ' + VRef);
+end;
+
+function TFieldSelection.ApplyLookupSource(const pOutput, pDataset: string): Boolean;
+var
+  VRoot: TJSONObject;
+  VItem: TJSONValue;
+  VIndex: Integer;
+begin
+  VRoot := ObjectOf(pOutput);
+  Result := (VRoot <> nil) and (ArrayOf(VRoot, 'lookups') <> nil);
+  try
+    if not Result then
+      Exit;
+    FLookupTier := StrToIntDef(TextOf(VRoot, 'tier'), 0);
+    for VItem in ArrayOf(VRoot, 'lookups') do
+      if SameText(TextOf(VItem, 'dataset'), pDataset) then
+      begin
+        VIndex := IndexOf(TextOf(VItem, 'field'));
+        if VIndex >= 0 then
+          FRows[VIndex].Source := SourceOf(VItem);
+      end;
   finally
     VRoot.Free;
   end;

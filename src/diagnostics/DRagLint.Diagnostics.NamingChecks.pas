@@ -827,6 +827,22 @@ var
     (FindFileIdByPath, case-insensitive), not by walking every file of the
     index -- that was O(units x files) store reads in lint-all. }
   function IsDfmBoundHandler(const AName: string): Boolean;
+
+    { v163 FP-TAIL163: an event property is On<X>, After<X> or Before<X> with an
+      upper-case X (OnClick, AfterScroll, BeforePost -- the TDataSet events carry no
+      On prefix). FP-DOC.1b read only On* rows, so a handler bound only by
+      AfterScroll was still reported. `Afterward` is not an event property. }
+    function IsEventPropName(const AProp: string): Boolean;
+    const
+      CEventPrefixes: array[0..2] of string = ('On', 'After', 'Before');
+    begin
+      Result:= False;
+      for var Pfx: string in CEventPrefixes do
+        if StartsStr(Pfx, AProp) and (Length(AProp) > Length(Pfx))
+          and CharInSet(AProp[Length(Pfx) + 1], ['A'..'Z']) then
+          Exit(True);
+    end;
+
   begin
     if not DfmLoaded then
     begin
@@ -840,7 +856,7 @@ var
             var Prop: string:= Lit.OwnerName;
             var P: Integer:= LastDelimiter('.', Prop);
             if P > 0 then Prop:= Copy(Prop, P + 1, MaxInt);
-            if StartsStr('On', Prop) and (Trim(Lit.Text) <> '') and (not SameText(Trim(Lit.Text), 'nil')) then
+            if IsEventPropName(Prop) and (Trim(Lit.Text) <> '') and (not SameText(Trim(Lit.Text), 'nil')) then
               DfmHandlers:= DfmHandlers + [Trim(Lit.Text)];
           end;
       end;

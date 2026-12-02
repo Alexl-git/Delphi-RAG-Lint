@@ -166,6 +166,7 @@
         <DCCReference Include="..\lint\DRagLint.Lint.PlatformDivergent.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.ProjectChecks.Parse.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.ProjectRules.pas"/>
+        <DCCReference Include="..\lint\DRagLint.Lint.FormatSettingsWrites.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.TaintRules.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.EnumOrdinalPersisted.pas"/>
         <DCCReference Include="..\lint\DRagLint.Lint.SchemaRules.pas"/>
@@ -398,6 +399,8 @@
         <DCCReference Include="..\lint\v156\DRagLint.V156.FACTA.pas"/>
         <DCCReference Include="..\lint\v156\DRagLint.V156.G32.Support.pas"/>
         <DCCReference Include="..\lint\v156\DRagLint.V156.G32.pas"/>
+        <DCCReference Include="..\lint\v163\DRagLint.V163.SMELL.Support.pas"/>
+        <DCCReference Include="..\lint\v163\DRagLint.V163.SMELL.pas"/>
         <DCCReference Include="..\lint\v156\DRagLint.V156.MEMA.Support.pas"/>
         <DCCReference Include="..\lint\v156\DRagLint.V156.MEMA.pas"/>
         <DCCReference Include="..\lint\v156\DRagLint.V156.MEMB.Support.pas"/>
@@ -443,6 +446,7 @@
         <DCCReference Include="..\sql\DRagLint.FieldRepo.EventGen.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.LookupTier.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.LookupFacts.pas"/>
+        <DCCReference Include="..\analysis\DRagLint.Analysis.V163Facts.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.LookupTables.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.LookupSource.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.LookupLocal.pas"/>
@@ -465,6 +469,7 @@
         <DCCReference Include="..\query\DRagLint.Query.PlaceRows.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.Regions.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.Metrics.pas"/>
+        <DCCReference Include="..\query\DRagLint.Query.Halstead.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.Vcs.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.HappensBefore.Verb.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.HappensBefore.Judge.pas"/>
@@ -509,6 +514,9 @@
         <DCCReference Include="..\sql\DRagLint.FieldRepo.TextBackup.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.ConstMark.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.ConstGen.pas"/>
+        <DCCReference Include="..\sql\DRagLint.FieldRepo.FibConsumer.pas"/>
+        <DCCReference Include="..\sql\DRagLint.FieldRepo.RegenProc.pas"/>
+        <DCCReference Include="..\sql\DRagLint.FieldRepo.RegenProcFb.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.ConstDataModule.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.SchemaSeed.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.DfmRead.pas"/>
@@ -562,6 +570,7 @@
         <DCCReference Include="DRagLint.CLI.RepoModel.pas"/>
         <DCCReference Include="DRagLint.CLI.RepoPaths.pas"/>
         <DCCReference Include="DRagLint.CLI.RepoConstGen.pas"/>
+        <DCCReference Include="DRagLint.CLI.RepoFibConsumer.pas"/>
         <DCCReference Include="DRagLint.CLI.RepoSchema.pas"/>
         <DCCReference Include="DRagLint.CLI.RepoDfm.pas"/>
         <DCCReference Include="DRagLint.CLI.RepoDfmWrite.pas"/>

@@ -18,7 +18,7 @@ const
 function IsRepoLookupSub(const pSub: string): Boolean;
 
 /// <summary>Runs `repo lookup-source (--table T | --form F.dfm | --tables) [--field Dataset.Field] (--repo R |
-/// --project P) [--db INDEX] [--explain] [--fail-on blocked|ranked] [--json]`.</summary>
+/// --project P) [--db INDEX] [--server-unit FILE] [--explain] [--fail-on blocked|ranked] [--json]`.</summary>
 /// <param name="pSub">The sub-verb, for messages.</param>
 /// <param name="pPath">The repository file (already resolved from --repo / --project); opened read-only.</param>
 /// <param name="pJson">--json: one `lookup-source/1` object instead of text.</param>
@@ -27,7 +27,10 @@ function IsRepoLookupSub(const pSub: string): Boolean;
 /// blocked: BLOCKED).</returns>
 /// <remarks>The index is --db, else `&lt;project folder&gt;\_D-RAG\&lt;project base name&gt;.sqlite` of --project when it
 /// exists, else none (the report then says `index: none`). Settings: fieldrepo.lookup.* of the project settings
-/// (--project, else the repository's folder). Not thread-safe; reads ParamStr.</remarks>
+/// (--project, else the repository's folder). --server-unit (1.63 K5, with --form or --table): the ORM3 server cache
+/// unit whose region DL-LOOKUP-TABLES proves the server's lookup route per table (`server: route for <T> proved |
+/// not served | not known -- <reason>`; JSON `server`); read only, never written; without it the output is the
+/// 1.62 output. Not thread-safe; reads ParamStr.</remarks>
 function RunRepoLookupVerb(const pSub, pPath: string; pJson: Boolean): Integer;
 
 implementation
@@ -65,6 +68,8 @@ const
   WIRING_TEXT: array[TLookupWiring] of string = ('dfm', 'code');
   OPENED_TEXT: array[TLookupOpened] of string = ('?', 'opened', 'not opened');
   OPENED_JSON: array[TLookupOpened] of string = ('unknown', 'yes', 'no');
+  ROUTE_TEXT: array[TLookupRouteState] of string = ('proved', 'not served', 'not known');
+  ROUTE_JSON: array[TLookupRouteState] of string = ('proved', 'not served', 'unknown');
   NO_ROWS = -1;
   LIMITS_TEXT = 'the code proof covers the project''s indexed code: loops over Components[] / DataSetCount, RTTI ' +
     '(SetPropValue) and code outside the index (packages, other executables) are not searched';
@@ -78,7 +83,7 @@ type
   end;
 
   TRunArgs = record
-    Table, Form, Field, FailOn: string;
+    Table, Form, Field, FailOn, ServerUnit: string;
     Tables, Explain, Json: Boolean;
   end;
 
@@ -253,7 +258,36 @@ begin
   end;
 end;
 
-procedure PrintLookup(const pOne: TReportLookup; pExplain: Boolean);
+{ K5: the route line of one table. }
+function RouteText(const pServerUnit, pTable: string): string;
+var
+  VRoute: TLookupRoute;
+begin
+  VRoute := LookupRouteProof(pServerUnit, pTable);
+  Result := 'server: route for ' + pTable + ' ' + ROUTE_TEXT[VRoute.State] + (if VRoute.State = rsUnknown then
+    ' -- ' + VRoute.Reason else ' (' + ExtractFileName(pServerUnit) + ')');
+end;
+
+{ K5: prints the route line of one table; nothing without --server-unit. }
+procedure WriteRoute(const pServerUnit, pTable, pIndent: string);
+begin
+  if pServerUnit <> '' then
+    Writeln(pIndent, RouteText(pServerUnit, pTable));
+end;
+
+{ K5: adds the route of one table as `server`; nothing without --server-unit. }
+procedure AddRoute(pObject: TJSONObject; const pServerUnit, pTable: string);
+var
+  VRoute: TLookupRoute;
+begin
+  if pServerUnit = '' then
+    Exit;
+  VRoute := LookupRouteProof(pServerUnit, pTable);
+  pObject.AddPair('server', TJSONObject.Create.AddPair('unit', pServerUnit).AddPair('table', pTable)
+    .AddPair('route', ROUTE_JSON[VRoute.State]).AddPair('reason', VRoute.Reason));
+end;
+
+procedure PrintLookup(const pOne: TReportLookup; pExplain: Boolean; const pServerUnit: string);
 var
   VRes: TLookupResolution;
   VI, VRank: Integer;
@@ -277,6 +311,7 @@ begin
           else '', VEvidence.Text);
   end;
   Writeln('  fallback: ', FallbackText(VRes));
+  WriteRoute(pServerUnit, VRes.Request.Table, '  ');
   if (not VRes.Review.Accepted) and (VRes.Review.MarkerText <> '') and (VRes.Status = lsRanked) then
     Writeln(Format('  review: add to %s:%d  %s', [ExtractFileName(VRes.Review.UnitFile), VRes.Review.Line,
       VRes.Review.MarkerText]));
@@ -359,6 +394,7 @@ begin
   Result.Tables := ArgFlag('--tables');
   Result.Explain := ArgFlag('--explain');
   Result.FailOn := LowerCase(ArgValue('--fail-on'));
+  Result.ServerUnit := ArgValue('--server-unit');
   if (Result.Table = '') and (Result.Form = '') and not Result.Tables then
     pError := 'give --table <T>, --form <file.dfm> or --tables'
   else if Result.Tables and ((Result.Table <> '') or (Result.Form <> '')) then
@@ -367,6 +403,10 @@ begin
     pError := '--field <Dataset.Field> needs --form'
   else if (Result.Form <> '') and not FileExists(Result.Form) then
     pError := 'the --form DFM does not exist: ' + Result.Form
+  else if Result.Tables and (Result.ServerUnit <> '') then
+    pError := '--server-unit takes --form or --table'
+  else if ArgFlag('--server-unit') and (Result.ServerUnit = '') then
+    pError := '--server-unit needs the server cache unit (uDLLookupCache_SERVER.PAS)'
   else if (Result.FailOn <> '') and (Result.FailOn <> 'blocked') and (Result.FailOn <> 'ranked') then
     pError := '--fail-on takes blocked or ranked';
 end;
@@ -436,6 +476,7 @@ begin
           .AddPair('field', VOne.Resolution.Request.FieldName).AddPair('table', VOne.Resolution.Request.Table)
           .AddPair('key', VOne.Key).AddPair('value', VOne.Value).AddPair('current', VOne.Resolution.Request.Current)
           .AddPair('stored', VOne.Resolution.Request.Stored).AddPair('resolution', ResolutionJson(VOne.Resolution));
+        AddRoute(VItem, pArgs.ServerUnit, VOne.Resolution.Request.Table);
         VList.Add(VItem);
       end;
       VRoot.AddPair('lookups', VList);
@@ -445,6 +486,7 @@ begin
         for VI := 0 to High(VHolders) do
           VList.Add(CandidateJson(VHolders[VI]));
         VRoot.AddPair('holders', VList);
+        AddRoute(VRoot, pArgs.ServerUnit, pArgs.Table);
       end;
       VList := TJSONArray.Create;
       for VI := 0 to High(VTables) do
@@ -491,7 +533,7 @@ begin
     else if pArgs.Form <> '' then
     begin
       for VOne in VLookups do
-        PrintLookup(VOne, pArgs.Explain);
+        PrintLookup(VOne, pArgs.Explain, pArgs.ServerUnit);
       if pArgs.Explain then
         Writeln('limits: ', LIMITS_TEXT);
       Writeln(Format('repo %s: %d lookups; %d proved, %d accepted, %d ranked, %d layer, %d blocked', [pSub,
@@ -502,6 +544,7 @@ begin
       Writeln('holders of ', pArgs.Table, ':');
       for VI := 0 to High(VHolders) do
         Writeln(CandidateLine(VI + 1, VHolders[VI]));
+      WriteRoute(pArgs.ServerUnit, pArgs.Table, '');
       Writeln(Format('repo %s: %d holders of %s', [pSub, Length(VHolders), pArgs.Table]));
     end;
   end;

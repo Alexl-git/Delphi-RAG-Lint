@@ -374,7 +374,9 @@ begin
   { never opened }
   Facts:= IndexedSameForm('never-opened', [M('Locate')], F);
   R:= ResolveLookupSource(Req(F, '', ''), Opts(Facts));
-  Check('never opened: still PROVED, warning', (R.Status = lsProved) and HasText(R.Warnings, 'never opened'), Dump(R));
+  { 1.63 REVFIX A (owner default RANKED): a proof on a dataset nothing opens is not a proof -- RANKED, unchecked }
+  Check('never opened: RANKED (not PROVED), unchecked, reason + warning', (R.Status = lsRanked) and not R.Checked
+    and R.Reason.Contains('never opened') and HasText(R.Warnings, 'never opened'), Dump(R));
   { unresolved mention (S-NAME) }
   Facts:= IndexedSameForm('s-name', [M('Open')], F);
   Facts.Unresolved.Add('QRYUNITS', [M('Close', 60)]);
@@ -699,13 +701,146 @@ begin
   var Rq:= Req(Form, '', '');
   Rq.Table:= 'CUSTOMER';
   R:= ResolveLookupSource(Rq, O);
-  Check('IX CUSTOMER: dmMain.qryCust RANKED (SQL set in code)', (R.Status = lsRanked) and R.Reason.Contains('SQL'), Dump(R));
+  { 1.63 X6-3: with the index facts read, the code SQL ('SELECT ID FROM CUSTOMER', unfiltered) is tested like DFM SQL
+    and passes, but nothing opens qryCust -> RANKED "never opened" (1.63 REVFIX A; was PROVED + a warning); an index
+    without the facts (pre-1.63 stamp) keeps the 1.62 answer RANKED "SQL set in code". }
+  var CustSqlKnown:= False;
+  for X in Facts.Mentions('dmMain.TdmMain.qryCust') do
+    if SameText(X.Member, 'SQL') and X.CodeSqlKnown then
+      CustSqlKnown:= True;
+  if CustSqlKnown then
+    Check('IX CUSTOMER: dmMain.qryCust RANKED never opened (1.63 code SQL unfiltered, nothing opens it)',
+      (R.Status = lsRanked) and R.Reason.Contains('never opened') and (ChosenRef(R) = 'dmMain.qryCust') and (Length(R.Warnings) > 0)
+      and R.Warnings[High(R.Warnings)].Contains('never opened'), Dump(R))
+  else
+    Check('IX CUSTOMER: dmMain.qryCust RANKED (SQL set in code, no 1.63 facts)', (R.Status = lsRanked)
+      and R.Reason.Contains('SQL'), Dump(R));
   Rq.Table:= 'CODES';
   R:= ResolveLookupSource(Rq, O);
   Check('IX CODES: FMTCodes (O6) + dmMain.qryCodes (handler not indexed) -> RANKED', (R.Status = lsRanked)
     and (Length(R.Candidates) = 2), Dump(R));
   Check('IX HoldersOfTable UNITS: dmMain.qryUnits + Orders.qryLocal', Length(HoldersOfTable('UNITS', O)) = 2,
     IntToStr(Length(HoldersOfTable('UNITS', O))));
+end;
+
+{ ---- 1.63 LK-PROOF K6: the resolver consumes the 1.63 facts (fixture tests\fixtures\fieldrepo\lookupsrc\index-v163).
+  Each case flips with the facts and keeps its negative twin; the same fixture indexed by a pre-1.63 engine, and the
+  1.63 index behind a closed version gate, answer as 1.62 did (doubt, never a proof). ---- }
+
+function V163Req(const pForm, pTable: string): TLookupRequest;
+begin
+  Result:= Req(pForm, '', '');
+  Result.Table:= pTable;
+end;
+
+function CandOf(const pR: TLookupResolution; const pRef: string; out pC: TLookupCandidate): Boolean;
+var
+  C: TLookupCandidate;
+begin
+  Result:= False;
+  pC:= Default(TLookupCandidate);
+  for C in pR.Candidates do
+    if SameText(C.RefName, pRef) then
+    begin
+      pC:= C;
+      Exit(True);
+    end;
+end;
+
+function ProofOfRef(const pFacts: ILookupFacts; const pForm, pTable, pRef: string; out pDump: string): TLookupProof;
+var
+  O: TLookupOptions;
+  R: TLookupResolution;
+  C: TLookupCandidate;
+begin
+  O:= Opts(pFacts);
+  R:= ResolveLookupSource(V163Req(pForm, pTable), O);
+  pDump:= Dump(R);
+  Result:= if CandOf(R, pRef, C) then C.Proof else TLookupProof(-1);
+end;
+
+procedure TestV163(const pDb, pFix, pMin, pOldDb: string);
+var
+  Facts, Gated, Old: ILookupFacts;
+  S: TLookupSettings;
+  Form, D: string;
+  R: TLookupResolution;
+  C: TLookupCandidate;
+  Mn: TArray<TLookupMention>;
+  X: TLookupMention;
+  Ok: Boolean;
+begin
+  S:= ParseLookupSettings('{}');
+  Facts:= TIndexLookupFacts.Create([pDb], S, if pMin = '-' then '' else pMin);
+  Gated:= TIndexLookupFacts.Create([pDb], S, '99.0.0');
+  Old:= TIndexLookupFacts.Create([pOldDb], S, if pMin = '-' then '' else pMin);
+  Form:= TPath.Combine(pFix, 'forms\uOrders.dfm');
+  { X6-1: the facts carry the access mode of the member }
+  Mn:= Facts.Mentions('dmA.TdmA.qryUnits');
+  Ok:= False;
+  for X in Mn do
+    Ok:= Ok or (SameText(X.Member, 'Filtered') and (X.Access = 'read'));
+  Check('V163 X6-1 Mentions qryUnits: Filtered with access read', Ok, IntToStr(Length(Mn)));
+  { X6-1: `if dmA.qryUnits.Filtered then` is a read -- no false doubt }
+  Check('V163 X6-1 UNITS (if qryUnits.Filtered): PROVED', ProofOfRef(Facts, Form, 'UNITS', 'dmA.qryUnits', D) = lpProved, D);
+  Check('V163 X6-1 twin UNITW (qryUnitW.Filtered := True): FILTERED',
+    ProofOfRef(Facts, Form, 'UNITW', 'dmA.qryUnitW', D) = lpFiltered, D);
+  Check('V163 X6-1 pre-1.63 index: UNITS stays FILTERED (doubt kept)',
+    ProofOfRef(Old, Form, 'UNITS', 'dmA.qryUnits', D) = lpFiltered, D);
+  Check('V163 X6-1 version gate closed: UNITS stays FILTERED',
+    ProofOfRef(Gated, Form, 'UNITS', 'dmA.qryUnits', D) = lpFiltered, D);
+  { X6-3: SQL set in code is understood like SQL in the DFM }
+  Check('V163 X6-3 CUSTOMER (SQL.Text := the same unfiltered SELECT): PROVED',
+    ProofOfRef(Facts, Form, 'CUSTOMER', 'dmA.qryCust', D) = lpProved, D);
+  Check('V163 X6-3 twin CUSTF (SQL.Text := GetSql, not foldable): RANKED',
+    ProofOfRef(Facts, Form, 'CUSTF', 'dmA.qryCustF', D) = lpRanked, D);
+  Check('V163 X6-3 twin CUSTW (SQL.Text := a SELECT with WHERE): FILTERED',
+    ProofOfRef(Facts, Form, 'CUSTW', 'dmA.qryCustW', D) = lpFiltered, D);
+  Check('V163 X6-3 pre-1.63 index: CUSTOMER stays RANKED', ProofOfRef(Old, Form, 'CUSTOMER', 'dmA.qryCust', D) = lpRanked, D);
+  Check('V163 X6-3 version gate closed: CUSTOMER stays RANKED',
+    ProofOfRef(Gated, Form, 'CUSTOMER', 'dmA.qryCust', D) = lpRanked, D);
+  { X6-5: the argument count comes from the index, not from the source line (`Open(` + newline + `S)`) }
+  Check('V163 X6-5 OPENS (Open( over two lines): RANKED', ProofOfRef(Facts, Form, 'OPENS', 'dmA.qryOpenArg', D) = lpRanked, D);
+  Check('V163 X6-5 twin OPENZ (Open;): PROVED', ProofOfRef(Facts, Form, 'OPENZ', 'dmA.qryOpenNone', D) = lpProved, D);
+  Check('V163 X6-5 pre-1.63 index: OPENS RANKED (the line read sees the open parenthesis)',
+    ProofOfRef(Old, Form, 'OPENS', 'dmA.qryOpenArg', D) = lpRanked, D);
+  { X6-4 / K5: the data module the .dpr creates before the form wins the tie }
+  R:= ResolveLookupSource(V163Req(Form, 'ITEMS'), Opts(Facts));
+  Check('V163 K5 ITEMS: dmA (before the form) beats dmB (after it): PROVED dmA.qryItems, checked',
+    (R.Status = lsProved) and (ChosenRef(R) = 'dmA.qryItems') and R.Checked, Dump(R));
+  R:= ResolveLookupSource(V163Req(Form, 'TWINS'), Opts(Facts));
+  Check('V163 K5 twin TWINS: dmA and dmC both before the form: RANKED 2 equal candidates',
+    (R.Status = lsRanked) and R.Reason.Contains('2 equal candidates'), Dump(R));
+  { X6-2 + X6-6: an auto-detected loader whose payload puts TABLE= / WHERE= right before its parameters }
+  R:= ResolveLookupSource(V163Req(Form, 'CODES'), Opts(Facts));
+  Check('V163 X6-2 CODES: FMTCodes (LoadOne, roles proved, empty where) PROVED',
+    CandOf(R, 'FMTCodes', C) and (C.Proof = lpProved) and (C.Origin = loCodeCreated), Dump(R));
+  R:= ResolveLookupSource(V163Req(Form, 'CODEG'), Opts(Facts));
+  Check('V163 X6-2 twin CODEG: FMTCodeG (LoadTwo, payload built by Build) RANKED, roles guessed',
+    CandOf(R, 'FMTCodeG', C) and (C.Proof = lpRanked) and (Length(C.Reasons) > 0) and C.Reasons[0].Text.Contains('guessed'),
+    Dump(R));
+  R:= ResolveLookupSource(V163Req(Form, 'CODES'), Opts(Old));
+  Check('V163 X6-2 pre-1.63 index: CODES RANKED (roles guessed)', CandOf(R, 'FMTCodes', C) and (C.Proof = lpRanked), Dump(R));
+end;
+
+procedure TestRoute(const pFix: string);
+var
+  Rt: TLookupRoute;
+  U: string;
+begin
+  U:= TPath.Combine(pFix, 'server\served\uDLLookupCache_SERVER.PAS');
+  Rt:= LookupRouteProof(U, 'units');
+  Check('K5 route: UNITS in DL-LOOKUP-TABLES -> proved', Rt.State = rsProved, Rt.Reason);
+  Check('K5 route: the region lists CODES, UNITS', string.Join(',', Rt.Tables) = 'CODES,UNITS', string.Join(',', Rt.Tables));
+  Rt:= LookupRouteProof(U, 'ITEMS');
+  Check('K5 route: ITEMS not in the region -> not served', Rt.State = rsNotServed, Rt.Reason);
+  Rt:= LookupRouteProof(TPath.Combine(pFix, 'server\noregion\uDLLookupCache_SERVER.PAS'), 'UNITS');
+  Check('K5 route: no region -> unknown, never proved (the table text alone is not a proof)',
+    (Rt.State = rsUnknown) and Rt.Reason.Contains('DL-LOOKUP-TABLES'), Rt.Reason);
+  Rt:= LookupRouteProof(TPath.Combine(pFix, 'server\unclosed\uDLLookupCache_SERVER.PAS'), 'UNITS');
+  Check('K5 route: unterminated region -> unknown', (Rt.State = rsUnknown) and Rt.Reason.Contains('endregion'), Rt.Reason);
+  Rt:= LookupRouteProof(TPath.Combine(pFix, 'server\missing\uDLLookupCache_SERVER.PAS'), 'UNITS');
+  Check('K5 route: missing unit -> unknown', (Rt.State = rsUnknown) and Rt.Reason.Contains('not found'), Rt.Reason);
 end;
 
 
@@ -726,6 +861,12 @@ begin
         TestIndexFacts(ParamStr(1), ParamStr(2))
       else
         Check('IX index facts (needs <db> <fixture root>: run through run_fieldrepo_lookup_source.ps1)', False);
+      { 1.63 LK-PROOF: <v163 db> <v163 fixture root> <min extractor or -> <pre-1.63 db of the same fixture> }
+      if ParamCount >= 6 then
+      begin
+        TestV163(ParamStr(3), ParamStr(4), ParamStr(5), ParamStr(6));
+        TestRoute(ParamStr(4));
+      end;
     except
       on E: Exception do
       begin

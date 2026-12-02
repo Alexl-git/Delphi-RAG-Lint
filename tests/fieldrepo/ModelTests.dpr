@@ -42,6 +42,8 @@ uses
   DRagLint.FieldRepo.Migrate in '..\..\src\sql\DRagLint.FieldRepo.Migrate.pas',
   DRagLint.FieldRepo.ChangeSet in '..\..\src\sql\DRagLint.FieldRepo.ChangeSet.pas';
 
+{$I Schema8Pins.inc}
+
 var
   GPass: Integer = 0;
   GFail: Integer = 0;
@@ -99,6 +101,8 @@ end;
 
 { A fresh repository of the given version restored from a fixture; returns the open read-write connection. }
 function NewRepoFrom(const pFixture: string; pVersion: Integer): TFDConnection;
+{$I Schema8Pins.inc}
+
 var
   vPath: string;
 begin
@@ -114,6 +118,8 @@ begin
 end;
 
 function ScalarStr(pConn: TFDConnection; const pSql: string): string;
+{$I Schema8Pins.inc}
+
 var
   vQuery: TFDQuery;
 begin
@@ -145,6 +151,8 @@ begin
 end;
 
 procedure TestKinds;
+{$I Schema8Pins.inc}
+
 var
   vMacros: TArray<TFrMacro>;
   vKind: TFrFieldKind;
@@ -235,12 +243,14 @@ end;
 
 { The v1 backup text of the migrate test repository, transformed the way the migration must change it. }
 function ExpectedMigrated(const pV1Text: string): string;
+{$I Schema8Pins.inc}
+
 var
   vLines: TArray<string>;
   vOut: TStringList;
   vLine, vCur: string;
 begin
-  vLines := pV1Text.Replace('#DLREPO 1', '#DLREPO 7').Replace('META_VALUE=1', 'META_VALUE=7').Split([#13#10]);
+  vLines := pV1Text.Replace('#DLREPO 1', '#DLREPO 8').Replace('META_VALUE=1', 'META_VALUE=8').Split([#13#10]);
   vOut := TStringList.Create;
   try
     vCur := '';
@@ -262,11 +272,13 @@ begin
   { TStringList.Text ends with a line break; the split left one empty last element, so the join is exact }
   Result := Result.Substring(0, Length(Result) - Length(sLineBreak))
     + '#end DL_LAYOUT_EVENTS 0' + #13#10 + '#end DL_EXCEPTIONS 0' + #13#10 + '#end DL_DOMAINS 0' + #13#10 + '#end DL_CONSTRAINTS 0' + #13#10 + '#end DL_CONSTRAINT_COLUMNS 0' + #13#10 + '#end DL_GENERATORS 0' + #13#10 + '#end DL_GRID_COLUMNS 0' + #13#10
-    + '#end DL_RELATIONS 0' + #13#10 + '#end DL_RELATION_COLUMNS 0' + #13#10 + '#end DL_FIELD_INPUTS 0' + #13#10 + '#end DL_GRID_CONTAINERS 0' + #13#10;
+    + '#end DL_RELATIONS 0' + #13#10 + '#end DL_RELATION_COLUMNS 0' + #13#10 + '#end DL_FIELD_INPUTS 0' + #13#10 + '#end DL_GRID_CONTAINERS 0' + #13#10 + V8_TRAILERS;
 end;
 
 { The backup of a new v3 repository that pFile (in the work folder) was restored into. }
 function RestoredIntoV3(const pFile: string): string;
+{$I Schema8Pins.inc}
+
 var
   vPath: string;
   vConn: TFDConnection;
@@ -284,6 +296,8 @@ begin
 end;
 
 procedure TestMigrate;
+{$I Schema8Pins.inc}
+
 var
   vPath, vText, vExpect: string;
   vConn: TFDConnection;
@@ -310,9 +324,9 @@ begin
   vAfter := TFile.ReadAllBytes(vPath);
   Check('M1a dry run reports 2 calc rows and the plan line (NULL and 1 count, 10 does not)',
     (not vRes.AlreadyCurrent) and (not vRes.Applied) and (vRes.CalcRows = 2)
-    and (vRes.Plan = 'v1 -> v7: add DL_FIELDS_INFO.CALC_BODY, DOMAIN_NAME, CHAR_LENGTH, ONGETTEXT_BODY, ONSETTEXT_BODY, ONVALIDATE_BODY, '
+    and (vRes.Plan = Pin8('v1 -> v7: add DL_FIELDS_INFO.CALC_BODY, DOMAIN_NAME, CHAR_LENGTH, ONGETTEXT_BODY, ONSETTEXT_BODY, ONVALIDATE_BODY, '
       + 'ONCHANGE_BODY, GRID_DISPLAYTEXT_BODY, GRID_DRAWCELL_BODY, NOTES, DERIVED_KIND, UNBOUND_KIND, LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS, create DL_LAYOUT_EVENTS, DL_EXCEPTIONS, DL_DOMAINS, DL_CONSTRAINTS, '
-      + 'DL_CONSTRAINT_COLUMNS, DL_GENERATORS, DL_GRID_COLUMNS, DL_RELATIONS, DL_RELATION_COLUMNS, DL_FIELD_INPUTS, DL_GRID_CONTAINERS, FIELD_KIND 2 for 2 ISCALCULATED rows, ALIGNMENT -2 to NULL in 0 rows, user_version 7'), vRes.Plan);
+      + 'DL_CONSTRAINT_COLUMNS, DL_GENERATORS, DL_GRID_COLUMNS, DL_RELATIONS, DL_RELATION_COLUMNS, DL_FIELD_INPUTS, DL_GRID_CONTAINERS, FIELD_KIND 2 for 2 ISCALCULATED rows, ALIGNMENT -2 to NULL in 0 rows, user_version 7')), vRes.Plan);
   Check('M1b dry run leaves the file byte-identical', (Length(vBefore) = Length(vAfter))
     and CompareMem(@vBefore[0], @vAfter[0], Length(vBefore)));
   Check('M1c dry run wrote no backup file', Length(TDirectory.GetFiles(GDir, ExtractFileName(vPath) + '.before-migrate-*')) = 0);
@@ -323,8 +337,8 @@ begin
   Check('M2b the before-migrate backup is the v1 text byte for byte', FileBytesText(vRes.BackupFile) = vV1Text);
   vConn := OpenRepository(vPath, False);
   try
-    Check('M2c user_version 7 and DL_META schema_version 7', (RepoSchemaVersion(vConn) = 7)
-      and (ScalarStr(vConn, 'SELECT "META_VALUE" FROM "DL_META" WHERE "META_KEY" = ''schema_version''') = '7'));
+    Check('M2c user_version and DL_META schema_version are the current schema', (RepoSchemaVersion(vConn) = REPO_SCHEMA_VERSION)
+      and (ScalarStr(vConn, 'SELECT "META_VALUE" FROM "DL_META" WHERE "META_KEY" = ''schema_version''') = IntToStr(REPO_SCHEMA_VERSION)));
     Check('M2d ISCALCULATED rows with kind NULL / 1 became kind 2',
       (ScalarInt(vConn, 'SELECT "FIELD_KIND" FROM "DL_FIELDS_INFO" WHERE "FIELD_NAME" = ''CALCX''') = 2)
       and (ScalarInt(vConn, 'SELECT "FIELD_KIND" FROM "DL_FIELDS_INFO" WHERE "FIELD_NAME" = ''CALCY''') = 2));
@@ -339,7 +353,7 @@ begin
   end;
   vText := FileBytesText(TPath.Combine(GDir, 'v2-after.txt'));
   Check('M2g backup(migrated) starts with #DLREPO 7 and ends with the empty trailers',
-    vText.StartsWith('#DLREPO 7' + #13#10) and vText.EndsWith('#end DL_LAYOUT_EVENTS 0' + #13#10 + '#end DL_EXCEPTIONS 0' + #13#10 + '#end DL_DOMAINS 0' + #13#10 + '#end DL_CONSTRAINTS 0' + #13#10 + '#end DL_CONSTRAINT_COLUMNS 0' + #13#10 + '#end DL_GENERATORS 0' + #13#10 + '#end DL_GRID_COLUMNS 0' + #13#10 + '#end DL_RELATIONS 0' + #13#10 + '#end DL_RELATION_COLUMNS 0' + #13#10 + '#end DL_FIELD_INPUTS 0' + #13#10 + '#end DL_GRID_CONTAINERS 0' + #13#10));
+    vText.StartsWith('#DLREPO 8' + #13#10) and vText.EndsWith('#end DL_LAYOUT_EVENTS 0' + #13#10 + '#end DL_EXCEPTIONS 0' + #13#10 + '#end DL_DOMAINS 0' + #13#10 + '#end DL_CONSTRAINTS 0' + #13#10 + '#end DL_CONSTRAINT_COLUMNS 0' + #13#10 + '#end DL_GENERATORS 0' + #13#10 + '#end DL_GRID_COLUMNS 0' + #13#10 + '#end DL_RELATIONS 0' + #13#10 + '#end DL_RELATION_COLUMNS 0' + #13#10 + '#end DL_FIELD_INPUTS 0' + #13#10 + '#end DL_GRID_CONTAINERS 0' + #13#10 + V8_TRAILERS));
   vExpect := ExpectedMigrated(vV1Text);
   Check('M2i the v1 backup restored into a v3 file = the migrated file', RestoredIntoV3('v1-before.txt') = vText, RestoredIntoV3('v1-before.txt'));
   Check('M2h the migrated backup differs from the v1 backup ONLY by magic, schema_version, FIELD_KIND 2 and the trailers',
@@ -353,15 +367,17 @@ end;
 { The v2 backup text as the migration must change it: TOTAL has its OnGetText column, AMOUNT no ALIGNMENT. }
 function ExpectedFromV2(const pText: string): string;
 begin
-  Result := pText.Replace('#DLREPO 2', '#DLREPO 7').Replace('META_VALUE=2', 'META_VALUE=7').Replace('ALIGNMENT=-2' + #13#10, '')
+  Result := pText.Replace('#DLREPO 2', '#DLREPO 8').Replace('META_VALUE=2', 'META_VALUE=8').Replace('ALIGNMENT=-2' + #13#10, '')
     .Replace(' |{{TOTAL}} := {{AMOUNT}} * 2;' + #13#10, ' |{{TOTAL}} := {{AMOUNT}} * 2;' + #13#10 + 'ONGETTEXT_BODY:' + #13#10
       + ' |Text := ''T'';' + #13#10)
     .Replace('[DL_LAYOUT_EVENTS ORDERS|TOTAL|Field|OnGetText]' + #13#10 + 'EVENT_CODE:' + #13#10 + ' |Text := ''T'';' + #13#10 + #13#10, '')
-    .Replace('#end DL_LAYOUT_EVENTS 5', '#end DL_LAYOUT_EVENTS 4') + '#end DL_GRID_COLUMNS 0' + #13#10 + '#end DL_RELATIONS 0' + #13#10 + '#end DL_RELATION_COLUMNS 0' + #13#10 + '#end DL_FIELD_INPUTS 0' + #13#10 + '#end DL_GRID_CONTAINERS 0' + #13#10;
+    .Replace('#end DL_LAYOUT_EVENTS 5', '#end DL_LAYOUT_EVENTS 4') + '#end DL_GRID_COLUMNS 0' + #13#10 + '#end DL_RELATIONS 0' + #13#10 + '#end DL_RELATION_COLUMNS 0' + #13#10 + '#end DL_FIELD_INPUTS 0' + #13#10 + '#end DL_GRID_CONTAINERS 0' + #13#10 + V8_TRAILERS;
 end;
 
 { A data step that fails restores nothing. }
 procedure TestRestoreFailure;
+{$I Schema8Pins.inc}
+
 var
   vPath, vBefore: string;
   vConn: TFDConnection;
@@ -384,6 +400,8 @@ end;
 
 { A migration that fails after some DDL ran leaves the v2 file byte for byte as it was. }
 procedure TestMigrateFailure;
+{$I Schema8Pins.inc}
+
 var
   vPath: string;
   vConn: TFDConnection;
@@ -406,6 +424,8 @@ end;
 
 { EVCOLS: schema 2 -> 3. }
 procedure TestMigrateV2;
+{$I Schema8Pins.inc}
+
 var
   vPath, vText: string;
   vConn: TFDConnection;
@@ -429,8 +449,8 @@ begin
   vBefore := TFile.ReadAllBytes(vPath);
   vRes := MigrateRepository(vPath, False);
   vAfter := TFile.ReadAllBytes(vPath);
-  Check('M5a v2 -> v7 plan', vRes.Plan = 'v2 -> v7: add DL_FIELDS_INFO.ONGETTEXT_BODY, ONSETTEXT_BODY, ONVALIDATE_BODY, ONCHANGE_BODY, '
-    + 'GRID_DISPLAYTEXT_BODY, GRID_DRAWCELL_BODY, NOTES, DERIVED_KIND, UNBOUND_KIND, LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS, create DL_GRID_COLUMNS, DL_RELATIONS, DL_RELATION_COLUMNS, DL_FIELD_INPUTS, DL_GRID_CONTAINERS, ALIGNMENT -2 to NULL in 1 rows, move 1 Field events into columns, user_version 7', vRes.Plan);
+  Check('M5a v2 -> v7 plan', vRes.Plan = Pin8('v2 -> v7: add DL_FIELDS_INFO.ONGETTEXT_BODY, ONSETTEXT_BODY, ONVALIDATE_BODY, ONCHANGE_BODY, '
+    + 'GRID_DISPLAYTEXT_BODY, GRID_DRAWCELL_BODY, NOTES, DERIVED_KIND, UNBOUND_KIND, LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS, create DL_GRID_COLUMNS, DL_RELATIONS, DL_RELATION_COLUMNS, DL_FIELD_INPUTS, DL_GRID_CONTAINERS, ALIGNMENT -2 to NULL in 1 rows, move 1 Field events into columns, user_version 7'), vRes.Plan);
   Check('M5b dry run leaves the file byte-identical', (Length(vBefore) = Length(vAfter)) and CompareMem(@vBefore[0], @vAfter[0], Length(vBefore)));
   vRes := MigrateRepository(vPath, True);
   vText := FileBytesText(TPath.Combine(GDir, 'v2-before.txt'));
@@ -478,6 +498,8 @@ end;
 { ---- FR-4: layout events -------------------------------------------------------- }
 
 procedure TestLayoutEvents;
+{$I Schema8Pins.inc}
+
 var
   vConn: TFDConnection;
 begin
@@ -520,6 +542,8 @@ begin
 end;
 
 procedure TestExceptions;
+{$I Schema8Pins.inc}
+
 var
   vConn: TFDConnection;
   vRows: TArray<TFrException>;
@@ -559,6 +583,8 @@ end;
 { ---- task 8: check ------------------------------------------------------------ }
 
 function CodesOf(const pFindings: TArray<TFrCheckFinding>): string;
+{$I Schema8Pins.inc}
+
 var
   vFinding: TFrCheckFinding;
 begin
@@ -568,6 +594,8 @@ begin
 end;
 
 procedure TestCheck;
+{$I Schema8Pins.inc}
+
 var
   vConn: TFDConnection;
   vFindings: TArray<TFrCheckFinding>;
@@ -630,6 +658,8 @@ end;
 
 { EVCOLS: what repo check adds on schema 3. }
 procedure TestCheckV3;
+{$I Schema8Pins.inc}
+
 var
   vConn: TFDConnection;
   vCodes: string;
@@ -683,6 +713,8 @@ begin
 end;
 
 procedure TestChangeSet;
+{$I Schema8Pins.inc}
+
 var
   vSet: TFrChangeSet;
   vText: TArray<string>;

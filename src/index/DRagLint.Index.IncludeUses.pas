@@ -110,6 +110,37 @@ function HasUsesWord(const AText: string): Boolean;
 function MarkUsesListIncludes(const ASites: TArray<TPPIncludeSite>; const ARaw: TBytes;
   var AParseBytes: TBytes): TArray<Boolean>;
 
+/// <summary>1.63 X2: gives a depth-0 include that supplies a routine BODY or an
+/// EXPRESSION a same-length placeholder in the parse bytes, so the host parses
+/// clean where the blanked directive used to leave a hole.</summary>
+/// <param name="ASites">The host's include sites (3-arg Preprocess overload);
+/// Resolved holds each include's own preprocessed text.</param>
+/// <param name="ARaw">The host bytes BEFORE preprocessing (UTF-8); the
+/// directive's extent is read here, since the preprocessor blanked it.</param>
+/// <param name="AParseBytes">The preprocessed host bytes the parser will see;
+/// patched in place. Call it AFTER MarkUsesListIncludes.</param>
+/// <returns>The number of sites patched.</returns>
+/// <remarks>
+/// Two shapes, both decided by the last significant host token before the
+/// directive (whitespace and brace / paren-star comments skipped) AND the
+/// include's own text:
+/// * expression -- the host token is `=` (also the end of `:=`), `(` or `,`, and
+///   the include text has no significant `:` and no significant `;` except a
+///   final one: the span becomes `0` (plus that final `;` when present);
+/// * body -- the host token is `;` (a routine header or a statement) and the
+///   include text starts with the word `begin` or `asm`: the span becomes
+///   `begin end` (plus `;` when the include text ends with one).
+/// An include whose text ENDS in `,` (a list head after `(`, e.g. an enum or
+/// argument list) is never filled: blank parses in every list, `0` does not.
+/// Everything else stays blank (the 1.61 behaviour), as does a site whose
+/// span is too short for its placeholder, is not all spaces (already patched,
+/// e.g. a uses-list site) or is not depth 0. Offset identity holds: the
+/// placeholder is padded with spaces to the directive's length, so no later
+/// byte moves. An unresolved include has no site and stays blank. Pure.
+/// </remarks>
+function MarkBodyExprIncludes(const ASites: TArray<TPPIncludeSite>; const ARaw: TBytes;
+  var AParseBytes: TBytes): Integer;
+
 /// <summary>149 EX2 (F4): removes the placeholder uses entries
 /// MarkUsesListIncludes planted from a host's parsed uses entries.</summary>
 /// <param name="ASites">The sites MarkUsesListIncludes saw.</param>
@@ -288,11 +319,37 @@ begin
   Result:= ExtractIncludeUses(ASites, AParser, AHostPath, AImplementationLine, nil);
 end;
 
+// 1.63 X2: one past the comment (line, brace or paren-star) that starts at
+// AText[K]; K itself when no comment starts there.
+function SkipCommentAt(const AText: string; K: Integer): Integer;
+var
+  N: Integer;
+begin
+  Result:= K;
+  N:= Length(AText);
+  if (AText[K] = '/') and (K < N) and (AText[K + 1] = '/') then
+  begin
+    while (Result <= N) and (AText[Result] <> #10) do Inc(Result);
+  end
+  else if AText[K] = #123 then
+  begin
+    while (Result <= N) and (AText[Result] <> #125) do Inc(Result);
+    Inc(Result);
+  end
+  else if (AText[K] = '(') and (K < N) and (AText[K + 1] = '*') then
+  begin
+    Inc(Result, 2);
+    while (Result < N) and not ((AText[Result] = '*') and (AText[Result + 1] = ')')) do Inc(Result);
+    Inc(Result, 2);
+  end;
+end;
+
 // 149 EX2: the last character of AText outside comments and whitespace
 // (#0 when there is none). Strings are skipped as one significant token.
 function LastSignificantChar(const AText: string): Char;
 var
   K: Integer;
+  J: Integer;
   N: Integer;
 begin
   Result:= #0;
@@ -300,22 +357,10 @@ begin
   K:= 1;
   while K <= N do
   begin
-    if (AText[K] = '/') and (K < N) and (AText[K + 1] = '/') then
+    J:= SkipCommentAt(AText, K);
+    if J > K then
     begin
-      while (K <= N) and (AText[K] <> #10) do Inc(K);
-      Continue;
-    end;
-    if AText[K] = #123 then
-    begin
-      while (K <= N) and (AText[K] <> #125) do Inc(K);
-      Inc(K);
-      Continue;
-    end;
-    if (AText[K] = '(') and (K < N) and (AText[K + 1] = '*') then
-    begin
-      Inc(K, 2);
-      while (K < N) and not ((AText[K] = '*') and (AText[K + 1] = ')')) do Inc(K);
-      Inc(K, 2);
+      K:= J;
       Continue;
     end;
     if AText[K] = '''' then
@@ -640,6 +685,108 @@ begin
     Patch:= Copy(PLACEHOLDER_NAME + StringOfChar('_', Stop - Off), 1, Stop - Off - Length(Term)) + Term;
     for K:= 1 to Length(Patch) do
       AParseBytes[Off + K - 1]:= Ord(Patch[K]);
+  end;
+end;
+
+const
+  // 1.63 X2: the same-length placeholders MarkBodyExprIncludes writes.
+  EXPR_PLACEHOLDER = '0';
+  BODY_PLACEHOLDER = 'begin end';
+  BODY_WORDS: array[0..1] of string = ('begin', 'asm');
+
+{ 1.63 X2: one pass over an include's text outside comments and strings --
+  its first word (lowercase, '' when it does not start with one) and how many
+  significant semicolons and colons it holds. }
+procedure ScanIncludeText(const AText: string; out AFirstWord: string; out ASemis, AColons: Integer);
+var
+  K, J  : Integer;
+  N     : Integer;
+  Seen  : Boolean;
+begin
+  AFirstWord:= '';
+  ASemis    := 0;
+  AColons   := 0;
+  Seen      := False;
+  N:= Length(AText);
+  K:= 1;
+  while K <= N do
+  begin
+    J:= SkipCommentAt(AText, K);
+    if J > K then
+    begin
+      K:= J;
+      Continue;
+    end;
+    if CharInSet(AText[K], [' ', #9, #10, #13]) then
+    begin
+      Inc(K);
+      Continue;
+    end;
+    if (not Seen) and IsIdentChar(AText[K]) then
+    begin
+      J:= K;
+      while (J <= N) and IsIdentChar(AText[J]) do Inc(J);
+      AFirstWord:= LowerCase(Copy(AText, K, J - K));
+    end;
+    Seen:= True;
+    if AText[K] = '''' then
+    begin
+      Inc(K);
+      while (K <= N) and (AText[K] <> '''') do Inc(K);
+    end
+    else if AText[K] = ';' then
+      Inc(ASemis)
+    else if AText[K] = ':' then
+      Inc(AColons);
+    Inc(K);
+  end;
+end;
+
+function MarkBodyExprIncludes(const ASites: TArray<TPPIncludeSite>; const ARaw: TBytes;
+  var AParseBytes: TBytes): Integer;
+var
+  I, K     : Integer;
+  Off, Stop: Integer;
+  Prev     : Integer;
+  Text     : string ;
+  Word     : string ;
+  Semis    : Integer;
+  Colons   : Integer;
+  Term     : string ;
+  Fill     : string ;
+  AllBlank : Boolean;
+begin
+  Result:= 0;
+  for I:= 0 to High(ASites) do
+  begin
+    if ASites[I].Depth <> 0 then Continue;
+    Off:= OffsetOf(AParseBytes, ASites[I].HostLine, ASites[I].HostCol);
+    Stop:= DirectiveEnd(ARaw, Off);
+    if (Stop <= Off) or (Stop > Length(AParseBytes)) then Continue;
+    AllBlank:= True;
+    for K:= Off to Stop - 1 do
+      if AParseBytes[K] <> BYTE_SPACE then AllBlank:= False;
+    if not AllBlank then Continue;
+    Prev:= PrevSignificantByte(AParseBytes, Off);
+    if Prev < 0 then Continue;
+    Text:= TEncoding.UTF8.GetString(ASites[I].Resolved);
+    // REVFIX B1: an include ending in ',' supplies a LIST HEAD ('({$I a.inc} b)' with a.inc = 'x,').
+    // Left blank it parses in every list (enum, arguments, array-const table); '0' would not, and
+    // even '0,' is a parse error in an enum. After ',' MarkUsesListIncludes already planted its name.
+    if LastSignificantChar(Text) = ',' then Continue;
+    ScanIncludeText(Text, Word, Semis, Colons);
+    Term:= if LastSignificantChar(Text) = ';' then ';' else '';
+    Fill:= '';
+    if (AParseBytes[Prev] in [Ord('='), Ord('('), Ord(',')]) and (Colons = 0)
+      and (Semis = Length(Term)) and (LastSignificantChar(Text) <> #0) then
+      Fill:= EXPR_PLACEHOLDER
+    else if (AParseBytes[Prev] = Ord(';')) and MatchText(Word, BODY_WORDS) then
+      Fill:= BODY_PLACEHOLDER;
+    if (Fill = '') or (Length(Fill) + Length(Term) > Stop - Off) then Continue;
+    Fill:= Fill + Term;
+    for K:= 0 to Stop - Off - 1 do
+      AParseBytes[Off + K]:= if K < Length(Fill) then Ord(Fill[K + 1]) else BYTE_SPACE;
+    Inc(Result);
   end;
 end;
 

@@ -1629,7 +1629,8 @@ begin
   if (Nm = '') or (Nm = 'self') then Exit;
   Slot:= SlotOf(N);
   if Slot >= 0 then Exit(ReadSlot(ASt, Slot));
-  if FFields.ContainsKey(Nm) then Exit(TypedTokVal(DF_SRC_FIELD, 0, 0, Text(N), FieldCls(Nm)));
+  { 1.63 FOLD-FLOW F1: a field source carries the read's position, like a 'ref' (was 0 / 0) }
+  if FFields.ContainsKey(Nm) then Exit(TypedTokVal(DF_SRC_FIELD, Integer(N.StartPoint.Row) + 1, Utf8ByteColToCharCol(FSrc, N.StartByte, N.StartPoint.Column) + 1, Text(N), FieldCls(Nm)));
   if FGlobals.ContainsKey(Nm) then Exit(TypedTokVal(DF_SRC_GLOBAL, 0, 0, Text(N), GlobalCls(Nm)));
   Result:= TypedTokVal(DF_SRC_REF, Integer(N.StartPoint.Row) + 1, Utf8ByteColToCharCol(FSrc, N.StartByte, N.StartPoint.Column) + 1, Text(N), BareResultCls(Nm));
 end;
@@ -1646,7 +1647,7 @@ begin
   if (not L.IsNull) and (L.NodeType = 'identifier') and SameText(Text(L), 'Self') then
   begin
     if R.IsNull or (R.NodeType <> 'identifier') then Exit(Eval(ASt, R));
-    if FFields.ContainsKey(LowerCase(Text(R))) then Exit(TypedTokVal(DF_SRC_FIELD, 0, 0, Text(R), FieldCls(LowerCase(Text(R)))));
+    if FFields.ContainsKey(LowerCase(Text(R))) then Exit(TypedTokVal(DF_SRC_FIELD, Integer(R.StartPoint.Row) + 1, Utf8ByteColToCharCol(FSrc, R.StartByte, R.StartPoint.Column) + 1, Text(R), FieldCls(LowerCase(Text(R)))));
     Exit(TypedTokVal(DF_SRC_REF, Integer(R.StartPoint.Row) + 1, Utf8ByteColToCharCol(FSrc, R.StartByte, R.StartPoint.Column) + 1, Text(R), ScopedCls(DF_DECL_RESULT, FScope, LowerCase(Text(R)))));
   end;
   LV:= Eval(ASt, L);

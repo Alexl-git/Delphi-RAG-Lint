@@ -41,7 +41,7 @@ the fields keep their defaults.
 | UNBOUND_KIND | unbound fields only (`graphic` when not stated) | field |
 | EVENTS | event names of the stored bodies (OnGetText, OnSetText, OnValidate, OnChange, OnGetDisplayText, OnCustomDrawCell), then those the overlay names | field / grid / field+grid |
 
-Schemas 2 to 7 are read; an attribute whose column does not exist in the repository's schema is simply absent (a schema-4
+Schemas 2 to 8 are read; an attribute whose column does not exist in the repository's schema is simply absent (a schema-4
 repository has no grid captions, no unbound kinds).
 
 **JSON.** One compact line (LF-terminated, 7-bit ASCII, non-ASCII as `\uXXXX`):

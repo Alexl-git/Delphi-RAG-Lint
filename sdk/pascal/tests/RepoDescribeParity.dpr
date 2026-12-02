@@ -138,6 +138,9 @@ begin
 end;
 
 procedure SelfTestSchema(const pDir: string; pSchema: Integer);
+const
+  SchemaRestoredFrom = 7;  // a schema-7 fixture is migrated on open (FR-BUGS B3) ...
+  SchemaRestoredAs = 8;    // ... and reads as schema 8
 var
   VPath, VTag: string;
   VPlain, VOver, VOther, VAll: TDLRepoTableDesc;
@@ -151,7 +154,7 @@ begin
   VOver := DescribeOf(VPath, 'FOLDERS', 'FoldersForm', 'gridFolders', '');
   VOther := DescribeOf(VPath, 'FOLDERS', 'FoldersForm', 'gridOther', '');
   VAll := DescribeOf(VPath, 'FOLDERS', '', '', ALL_KINDS);
-  Check((VPlain.Schema = pSchema) and (VPlain.Table = 'FOLDERS'), VTag + 'schema number, table spelling as stored');
+  Check((VPlain.Schema = (if pSchema = SchemaRestoredFrom then SchemaRestoredAs else pSchema)) and (VPlain.Table = 'FOLDERS'), VTag + 'schema number, table spelling as stored');
   VOk := True;
   for VF in VPlain.Fields do
     VOk := VOk and VF.HasAttr('VISIBLE') and VF.HasAttr('READONLY');
@@ -206,7 +209,7 @@ begin
     Check(FindIn(VPlain, 'QTY', VF) and VF.HasAttr('PROPERTIES_CLASS'), VTag + 'QTY PROPERTIES_CLASS');
 end;
 
-procedure AddFutureColumn(const pFrom, pTo: string);
+procedure AddFutureColumn(const pFrom, pTo: string; pVersion: Integer);
 var
   VConn: TFDConnection;
 begin
@@ -218,7 +221,7 @@ begin
     VConn.Params.Values['Database'] := pTo;
     VConn.Connected := True;
     VConn.ExecSQL('ALTER TABLE DL_FIELDS_INFO ADD COLUMN SYNTH_FUTURE TEXT');
-    VConn.ExecSQL('PRAGMA user_version = 8');
+    VConn.ExecSQL('PRAGMA user_version = ' + IntToStr(pVersion));
   finally
     VConn.Free;
   end;
@@ -274,6 +277,9 @@ begin
 end;
 
 procedure SelfTestShared(const pDir: string);
+const
+  SchemaKnown = 8;  // newest schema the reader knows (1.63, contract C3)
+  SchemaNewer = 9;  // one above it: read by known columns, one remark
 var
   VS7, VSynth, VBefore, VMsg: string;
   VDesc: TDLRepoTableDesc;
@@ -289,11 +295,20 @@ begin
   Check(VBefore = FileStamp(VS7), 'file bytes + mtime unchanged after Describe');
   Check(not TFile.Exists(VS7 + '-journal') and not TFile.Exists(VS7 + '-wal'), 'no journal left behind');
   VSynth := TPath.Combine(TPath.GetTempPath, 'fr3-synth8.dlrepo');
-  AddFutureColumn(VS7, VSynth);
+  AddFutureColumn(VS7, VSynth, SchemaKnown);
   try
     VDesc := DescribeOf(VSynth, 'FOLDERS', '', '', '');
-    Check((VDesc.Schema = 8) and (Length(VDesc.Remarks) = 1) and (Length(VDesc.Fields) > 0),
-      'schema 8: one remark, known columns read');
+    Check((VDesc.Schema = SchemaKnown) and (Length(VDesc.Remarks) = 0) and (Length(VDesc.Fields) > 0),
+      'schema 8 (1.63, C3): known schema, no remark, an extra column ignored');
+  finally
+    TFile.Delete(VSynth);
+  end;
+  VSynth := TPath.Combine(TPath.GetTempPath, 'fr3-synth9.dlrepo');
+  AddFutureColumn(VS7, VSynth, SchemaNewer);
+  try
+    VDesc := DescribeOf(VSynth, 'FOLDERS', '', '', '');
+    Check((VDesc.Schema = SchemaNewer) and (Length(VDesc.Remarks) = 1) and (Length(VDesc.Fields) > 0),
+      'schema 9: one remark, known columns read');
   finally
     TFile.Delete(VSynth);
   end;

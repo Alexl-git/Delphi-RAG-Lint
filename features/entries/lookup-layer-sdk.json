@@ -1,0 +1,24 @@
+{
+  "id": "lookup-layer-sdk",
+  "title": "Lookup layer SDK (interface, fake, conformance suite)",
+  "group": "maintenance",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "1.63.0-alpha",
+  "summary": "The tier-3 lookup layer interface for Pascal clients, an in-memory fake for tests, and a conformance suite LC01-LC11 any implementation can run",
+  "intro": "Read this when you implement or test the tier-3 lookup layer (fieldrepo.lookup.tier = 3) outside the ORM3 golden: sdk\\pascal\\lookup\\DLLookupLayerIntf.pas is the interface the generated wiring calls, DLLookupLayerFake.pas a TFDMemTable-backed fake, and DLLookupLayerConformance.pas runs LC01-LC11 (7 required, 4 recommended) against any implementation.",
+  "wikiPage": "lookup-layer-sdk",
+  "surfaces": [
+    {
+      "type": "script",
+      "path": "sdk\\pascal\\lookup\\tests\\run_lookup_conformance_selftest.ps1"
+    }
+  ],
+  "audience": "both",
+  "verified": {
+    "date": "2026-12-01",
+    "by": "ENGINE",
+    "build": "1.63.0-alpha",
+    "surfaceHash": "cc707ee890aba7362f103344b39af6533e6dd2cdfef9985be76ceaf67adae38e"
+  }
+}

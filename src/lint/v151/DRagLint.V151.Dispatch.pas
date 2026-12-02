@@ -220,6 +220,7 @@ uses
   , DRagLint.V156.OOB1
   , DRagLint.V156.OOB2
   , DRagLint.V156.THR
+  , DRagLint.V163.SMELL
   ;
 
 type
@@ -300,7 +301,9 @@ begin
     Lane('OOA2',   TV156OOA2Rules.Catalog, TV156OOA2Rules.CheckFile, TV156OOA2Rules.CheckDfm, TV156OOA2Rules.CheckRawBytes, TV156OOA2Rules.CheckProject),
     Lane('OOB1',   TV156OOB1Rules.Catalog, TV156OOB1Rules.CheckFile, TV156OOB1Rules.CheckDfm, TV156OOB1Rules.CheckRawBytes, TV156OOB1Rules.CheckProject),
     Lane('OOB2',   TV156OOB2Rules.Catalog, TV156OOB2Rules.CheckFile, TV156OOB2Rules.CheckDfm, TV156OOB2Rules.CheckRawBytes, TV156OOB2Rules.CheckProject),
-    Lane('THR',    TV156THRRules.Catalog, TV156THRRules.CheckFile, TV156THRRules.CheckDfm, TV156THRRules.CheckRawBytes, TV156THRRules.CheckProject)];
+    Lane('THR',    TV156THRRules.Catalog, TV156THRRules.CheckFile, TV156THRRules.CheckDfm, TV156THRRules.CheckRawBytes, TV156THRRules.CheckProject),
+    // v163 lanes (1.63.0-alpha): same provider mechanism.
+    Lane('SMELL',  TV163SmellRules.Catalog, TV163SmellRules.CheckFile, TV163SmellRules.CheckDfm, TV163SmellRules.CheckRawBytes, TV163SmellRules.CheckProject)];
 end;
 
 procedure BuildDecls;

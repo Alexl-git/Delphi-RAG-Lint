@@ -265,6 +265,11 @@ type
 /// one qualified name, or (v162) an intrinsic scalar such as Integer or PChar that no index declares as a type or a
 /// routine and a library index is loaded; a procedural library alias is procedural-type, anything else
 /// type-not-indexed.</para>
+/// <para>(1.63 T6) An operand whose last name is a LIBRARY member (`TStrings(Memo.Lines)`, an inherited `Owner`) has no
+/// ref_types row: its type is the declared type of the one library property or field its ref is bound to
+/// (refs.external_target), read from the library indexes; a routine, a type or two different types under that name
+/// leave it untyped. Such a site is decided only when that type is the cast's very name; any other is no identity.
+/// Without a library index nothing changes.</para>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Refactor.RedundantCast.RunRedundantCastFix (DRagLint.Refactor.RedundantCast.pas)</para>
 /// <para>Calls: DRagLint.Refactor.RedundantCast.TCastPlanner.Create, DRagLint.Refactor.RedundantCast.TCastPlanner.Run</para>
@@ -352,6 +357,7 @@ const
   CFixRule     = 'lint --fix --fix-rule redundant-cast';
   CSchema      = 'redundant-cast/1';
   CRootClass   = 'TObject';
+  CViaLibMember = 'library-member'; // OperandVia of an operand typed from the library index (T6, 1.63)
 
 type
   TNameRow = record
@@ -366,7 +372,7 @@ type
   end;
 
   /// <summary>One planning run; owns the file and symbol caches.</summary>
-  TCastPlanner = class  // dl:ok high-response@2693 -- one planner class holds one proof and its caches
+  TCastPlanner = class  // dl:ok high-response@2693, god-class@2693 -- one planner class holds one proof and its caches (v163 T6: +library-member reader and its two caches)
   strict private
     FStore     : ISymbolStore;
     FConn      : TFDConnection;
@@ -383,7 +389,13 @@ type
     FRefused   : TList<TCastSite>;
     FNotIdent  : Integer;
     FNotIdentBy: TDictionary<string, TConversionClass>;
+    FLibMemberTypes: TDictionary<string, string>;
+    FDecided   : TDictionary<string, Boolean>;
     function FileOf(const pPath: string): TMaskedSource;
+    function LibMemberType(const pQName: string): string;
+    function LibraryMemberOperand(pFileId: Int64; pLine, pCol: Integer; const pName: string; out pTypeText, pVia: string): Boolean;
+    function OperandEndCol(const pPath: string; pLine, pCol: Integer; const pName: string): Integer;
+    procedure ReadLibraryMemberCalls;
     function StampOk(const pPath: string): Boolean;
     function NamesOf(const pName: string): TArray<TNameRow>;
     function SymOf(pId: Int64): TSymRow;
@@ -639,10 +651,14 @@ begin
   FFixes    := TList<TCastSite>.Create;
   FRefused  := TList<TCastSite>.Create;
   FNotIdentBy:= TDictionary<string, TConversionClass>.Create;
+  FLibMemberTypes:= TDictionary<string, string>.Create;
+  FDecided  := TDictionary<string, Boolean>.Create;
 end;
 
 destructor TCastPlanner.Destroy;
 begin
+  FDecided.Free;
+  FLibMemberTypes.Free;
   FNotIdentBy.Free;
   FRefused.Free;
   FFixes.Free;
@@ -990,12 +1006,14 @@ begin
   Result:= (One <> '') or ((Length(FLibConns) > 0) and MatchText(pName, CIntrinsics));
 end;
 
-procedure TCastPlanner.Decide(pFileId: Int64; const pPath: string; pLine, pCol: Integer; const pName: string;  // dl:ok cyclomatic-complexity@5fc7, too-many-exit-points@b340 -- one branch per named refusal, documented on the public function (REVIEWED 2026-12-01 v162 CASTLIB: +1 refusal branch, by-name procedural-type; shape and reason unchanged)
+procedure TCastPlanner.Decide(pFileId: Int64; const pPath: string; pLine, pCol: Integer; const pName: string;  // dl:ok cyclomatic-complexity@60eb, too-many-exit-points@8381, cognitive-complexity@2f7b -- one branch per named refusal, documented on the public function (REVIEWED 2026-12-01 v162 CASTLIB: +1 refusal branch, by-name procedural-type; v163 T6: library-member operand typing + its no-identity exit; shape and reason unchanged)
   pTypeId, pEnclosing: Int64);
 const
   CTypeKinds: array[0..4] of string = ('class', 'record', 'interface', 'enum', 'type');
 begin
   if TakeStandDown then raise ECompileGateCancelled.Create('cancelled'); // B25: shutdown / Cancel stops the plan
+  { one verdict per site: ReadLibraryMemberCalls skips a site another reader already decided }
+  FDecided.AddOrSetValue(Format('%d:%d:%d', [pFileId, pLine, pCol]), True);
   var Site:= Default(TCastSite);
   Site.FilePath:= pPath;
   Site.Line    := pLine;
@@ -1098,11 +1116,17 @@ begin
   finally
     Q.Free;
   end;
+  { T6 (1.63): a library member (`Memo.Lines`, an inherited `Owner`) has no ref_types row; its declared type is read
+    from the library index through the ref's external_target }
+  HasRow:= HasRow or LibraryMemberOperand(pFileId, pLine, OperandCol, OperandName, OperandQName, OperandVia);
   if not HasRow then
   begin
     Refuse(Site, 'operand-untyped', Format('the index has no static type for %s', [OperandName]));
     Exit;
   end;
+  { a library member of another type than the target: no identity, so nothing for this fix (as for a project operand) }
+  if (OperandVia = CViaLibMember) and (pTypeId <= 0) and
+    not SameText(OperandQName.Substring(OperandQName.LastIndexOf('.') + 1), pName) then Exit;
   var ByName:= False;
   var NameRefusal:= '';
   { a target the project does not declare: identity by NAME when the operand's type text IS that name and the name
@@ -1267,6 +1291,137 @@ begin
   end;
 end;
 
+// T6 (1.63): the declared type of a library property or field, by qualified name, from the library indexes: '' unless
+// every row of that name in every library is a property or field and all of them name ONE plain type (a redeclared
+// published property reads `: TStrings`). A routine, a type or a disagreement under that name is a doubt.
+function TCastPlanner.LibMemberType(const pQName: string): string;
+begin
+  var Key:= LowerCase(pQName);
+  if FLibMemberTypes.TryGetValue(Key, Result) then Exit;
+  Result:= '';
+  var One:= '';
+  var Sound:= True;
+  for var Conn in FLibConns do
+  begin
+    var Q:= TFDQuery.Create(nil);
+    try
+      Q.Connection:= Conn;
+      Q.SQL.Text:= 'SELECT kind, signature FROM symbols WHERE qualified_name = :q COLLATE NOCASE';
+      Q.ParamByName('q').AsWideString:= pQName;
+      Q.Open;
+      while Sound and not Q.Eof do
+      begin
+        var Txt:= Trim(Q.Fields[1].AsString);
+        if Txt.StartsWith(':') then Txt:= Trim(Txt.Substring(1));
+        if not MatchText(Q.Fields[0].AsString, ['property', 'field']) or not IsValidIdent(Txt, True) then Sound:= False
+        else if One = '' then One:= Txt
+        else if not SameText(One, Txt) then Sound:= False;
+        Q.Next;
+      end;
+    finally
+      Q.Free;
+    end;
+  end;
+  if Sound then Result:= One;
+  FLibMemberTypes.Add(Key, Result);
+end;
+
+// T6 (1.63): the operand's last name is a ref the resolver bound to ONE library member (refs.external_target, no
+// project symbol) and that member has one declared type in the library indexes; pTypeText is that type and pVia is
+// CViaLibMember then (both '' otherwise).
+function TCastPlanner.LibraryMemberOperand(pFileId: Int64; pLine, pCol: Integer; const pName: string; out pTypeText, pVia: string): Boolean;
+begin
+  pTypeText:= '';
+  pVia     := '';
+  if Length(FLibConns) = 0 then Exit(False);
+  var Target: string;
+  var Q:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= FConn;
+    Q.SQL.Text:= 'SELECT DISTINCT r.external_target FROM refs r WHERE r.file_id = :f AND r.start_line = :l AND r.start_col = :c ' +
+                 'AND r.name_text = :n COLLATE NOCASE AND r.symbol_id IS NULL AND r.external_target IS NOT NULL AND r.external_target <> ''''';
+    Q.ParamByName('f').AsLargeInt  := pFileId;
+    Q.ParamByName('l').AsInteger   := pLine;
+    Q.ParamByName('c').AsInteger   := pCol;
+    Q.ParamByName('n').AsWideString:= pName;
+    Q.Open;
+    if Q.Eof then Exit(False);
+    Target:= Q.Fields[0].AsString;
+    Q.Next;
+    if not Q.Eof then Exit(False); { two different bindings at one spot: a doubt }
+  finally
+    Q.Free;
+  end;
+  pTypeText:= LibMemberType(Target);
+  Result:= pTypeText <> '';
+  if Result then pVia:= CViaLibMember;
+end;
+
+// T6 (1.63): the column of the last name of a one-line cast's operand chain `T(a.b.c)` at pLine:pCol; 0 for anything
+// Decide would not read as a plain cast. A pre-filter only: Decide checks the site again and names its refusals.
+function TCastPlanner.OperandEndCol(const pPath: string; pLine, pCol: Integer; const pName: string): Integer;
+begin
+  Result:= 0;
+  if not StampOk(pPath) or not MatchText(ExtractFileExt(pPath), ['.pas', '.dpr', '.dpk']) then Exit;
+  var F:= FileOf(pPath);
+  var At:= F.OffsetOf(pLine, pCol);
+  if (At < 1) or not SameText(Copy(F.Text, At, Length(pName)), pName) then Exit;
+  var Stop:= F.LineEnd(pLine);
+  var Open:= At + Length(pName);
+  while (Open < Stop) and (F.Masked[Open] = ' ') do Inc(Open);
+  if (Open >= Stop) or (F.Masked[Open] <> '(') then Exit;
+  var Close:= MatchingParen(F.Masked, Open, Stop);
+  if Close = 0 then Exit;
+  var Last, Len: Integer;
+  var Why: string;
+  if ChainEnd(F.Masked, Open + 1, Close, Last, Len, Why) then Result:= Last - F.Starts[pLine] + 1;
+end;
+
+// T6 (1.63): `TStrings(Memo.Lines)`, `TComponent(Owner)` -- a call with no cast row and no binding whose operand ends in
+// a LIBRARY member: the resolver writes no ref_types row for it, so ReadUntypedCalls never sees the site. Decided when
+// that member's declared type (LibMemberType) is the call's very name; any other site stays outside this fix.
+procedure TCastPlanner.ReadLibraryMemberCalls;
+begin
+  if Length(FLibConns) = 0 then Exit;
+  var Q:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= FConn;
+    Q.SQL.Text:= 'SELECT c.file_id, f.path, c.start_line, c.start_col, c.name_text, c.enclosing_symbol_id, o.start_col AS o_col, o.external_target ' +
+                 'FROM refs c JOIN files f ON f.id = c.file_id ' +
+                 'JOIN refs o ON o.file_id = c.file_id AND o.start_line = c.start_line AND o.start_col > c.end_col ' +
+                 'LEFT JOIN ref_types ct ON ct.ref_id = c.id ' +
+                 'WHERE c.kind = ''call'' AND c.symbol_id IS NULL AND ct.ref_id IS NULL AND (c.receiver_text IS NULL OR c.receiver_text = '''') ' +
+                 'AND (c.external_target IS NULL OR c.external_target = '''') ' +
+                 'AND o.symbol_id IS NULL AND o.external_target IS NOT NULL AND o.external_target <> '''' ' +
+                 'AND NOT EXISTS (SELECT 1 FROM ref_types ot WHERE ot.ref_id = o.id) ' +
+                 'ORDER BY f.path, c.start_line, c.start_col';
+    Q.Open;
+    var FFile  := Q.FieldByName('file_id');
+    var FPath  := Q.FieldByName('path');
+    var FLine  := Q.FieldByName('start_line');
+    var FCol   := Q.FieldByName('start_col');
+    var FName  := Q.FieldByName('name_text');
+    var FEncl  := Q.FieldByName('enclosing_symbol_id');
+    var FOpCol := Q.FieldByName('o_col');
+    var FTarget:= Q.FieldByName('external_target');
+    while not Q.Eof do
+    begin
+      var Path:= FPath.AsString;
+      var Line:= FLine.AsInteger;
+      var Col := FCol.AsInteger;
+      var Name:= FName.AsString;
+      var TypeText:= LibMemberType(FTarget.AsString);
+      if InScope(Path, Line) and SameText(TypeText.Substring(TypeText.LastIndexOf('.') + 1), Name) and
+        not FDecided.ContainsKey(Format('%d:%d:%d', [FFile.AsLargeInt, Line, Col])) and
+        (OperandEndCol(Path, Line, Col, Name) = FOpCol.AsInteger) then
+        Decide(FFile.AsLargeInt, Path, Line, Col, Name, 0, FEncl.AsLargeInt);
+      Q.Next;
+    end;
+  finally
+    Q.Free;
+  end;
+end;
+
 // SQLite's progress callback, on the main thread inside a running SELECT: a pending stand-down is taken and interrupts it.
 procedure TCastPlanner.StandDownProbe(pDb: TSQLiteDatabase; var pCancel: Boolean);
 begin
@@ -1296,6 +1451,7 @@ begin
     try
       ReadCastRows;
       ReadUntypedCalls;
+      ReadLibraryMemberCalls;
     except
       on E: Exception do
         if (E is not ECompileGateCancelled) and TakeStandDown then raise ECompileGateCancelled.Create('cancelled')

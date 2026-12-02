@@ -61,6 +61,18 @@ foreach ($plat in 'Win32', 'Win64') {
     $red = ($sdkOut['7-plain'] -cne $sdkOut['7-overlay'])
     Write-Output "$plat parity: $same equal, $diff differ of 18; RED control (mismatched case must differ): $(if ($red) { 'differs as required' } else { 'FAILED TO DIFFER' })"
     if ($diff -or -not $red) { $fail++ }
+    # FR-BUGS B1: a PROPERTIES value that holds CR LF in the repository: CLI and SDK must both emit LF (byte parity)
+    $crlfTxt = Join-Path $Work 'fr3-s7-crlf.txt'
+    [IO.File]::WriteAllText($crlfTxt, [IO.File]::ReadAllText((Join-Path $Fixtures 'fr3-s7.txt'), [Text.Encoding]::Latin1).Replace(" |MinValue=0`r`n", " |MinValue=0\r`r`n"), [Text.Encoding]::Latin1)
+    $crlfRepo = Join-Path $fx 'crlf.dlrepo'
+    if (Test-Path $crlfRepo) { [IO.File]::Delete($crlfRepo) }
+    & $Engine repo restore --in $crlfTxt --repo $crlfRepo --format text | Out-Null
+    $ca = @('--repo', $crlfRepo, '--table', 'FOLDERS', '--form', 'FoldersForm', '--view', 'gridFolders')
+    $cliC = & $blank (& $CliEngine repo describe @ca --json | Out-String)
+    $sdkC = & $blank (& $sdkExe @ca | Out-String)
+    $crOk = ($cliC -ceq $sdkC) -and $cliC.Contains('MinValue=0\nMaxValue=999') -and -not $cliC.Contains('\r')
+    Write-Output "$plat CRLF parity (PROPERTIES with CR LF stored): $(if ($crOk) { 'equal, LF' } else { 'DIFFER' })"
+    if (-not $crOk) { $fail++ }
   }
 }
 if ($fail) { Write-Output "FAIL ($fail)"; exit 1 }

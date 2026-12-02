@@ -1757,6 +1757,7 @@ begin
     else if (A = '--dataset') and (i < ParamCount) then Inc(i) // repo read-dfm: DRagLint.CLI.RepoDfm reads it from ParamStr
     else if (A = '--select') and (i < ParamCount) then Inc(i) // repo seed-fb / refresh-schema: the change-set id file, read from ParamStr
     else if (A = '--table') and (i < ParamCount) then Inc(i)
+    else if (A = '--mode') and (Result.Command = 'repo') and (i < ParamCount) then Inc(i) // repo gen-fib-consumer (v163 RG-FIB): DRagLint.CLI.RepoFibConsumer reads it from ParamStr
     else if (A = '--form') and (i < ParamCount) then Inc(i) // repo describe (v162 FR3-CLI): DRagLint.FieldRepo.Describe reads it from ParamStr
     else if (A = '--view') and (i < ParamCount) then Inc(i) // repo describe: ditto
     else if (A = '--kinds') and (i < ParamCount) then Inc(i) // repo describe: ditto
@@ -1767,6 +1768,7 @@ begin
     { v162 LOOKUP-RES: repo lookup-source reads these from ParamStr (DRagLint.CLI.RepoLookup); --form is the FR3-CLI arm above }
     else if A = '--tables' then { repo lookup-source: flag }
     else if (A = '--field') and (i < ParamCount) then Inc(i)
+    else if (A = '--server-unit') and (i < ParamCount) then Inc(i) { v163 LK-PROOF K5: repo lookup-source reads it from ParamStr }
     { v156 GCP-C: repo copy-grid reads these values from ParamStr (DRagLint.CLI.RepoGridCopy); --dfm, --unit, --from, --to, --select, --apply, --dry-run, --list are parsed above }
     else if (A = '--event') and (i < ParamCount) then Inc(i)
     else if (A = '--from-column') and (i < ParamCount) then Inc(i)
@@ -9677,7 +9679,7 @@ begin
           begin
             Writeln(Format('%s:%d:%d  %s%s%s', [Store.GetFilePath(Rf.FileId), Rf.StartLine, Rf.StartCol, Rf.NameText, ResolutionSuffix(Rf.Resolution),
               if SameText(Rf.Kind, 'write') or SameText(Rf.Kind, 'read') then '  [' + LowerCase(Rf.Kind) + ']'
-              else if SameText(Rf.AccessMode, 'write') or SameText(Rf.AccessMode, 'read') then '  [' + LowerCase(Rf.AccessMode) + ']' else '']));
+              else if MatchText(Rf.AccessMode, ['read', 'write', 'readwrite', 'var']) then '  [' + LowerCase(Rf.AccessMode) + ']' else '']));
             if Rf.ContextText <> '' then Writeln('  ' + StringReplace(Rf.ContextText, sLineBreak, sLineBreak + '  ', [rfReplaceAll]));
             RefTally.Add(Rf.Resolution);
           end;
@@ -14400,7 +14402,7 @@ const
     'used-before-assignment', 'not-assigned-interface', 'double-free', 'function-result-not-set',
     'out-param-not-set', 'overwrite-before-read', 'write-only-local', 'split-variable',
     'loop-var-after-loop', 'object-leak', 'local-only-out-arg', 'dead-store-before-out-arg');
-  LINT_GATE_PROJECT_RULES: array[0..51] of string = (
+  LINT_GATE_PROJECT_RULES: array[0..52] of string = (
     'unused-public-symbol', 'unused-private-member', 'circular-uses', 'cycle-participant-unit', 'global-only-uses-edge',
     'dfm-property-not-declared', 'dependent-project-not-recompiled', 'duplicate-global-decl',
     'uses-global-census', 'discarded-effect-free-result', 'query-name-with-effect',
@@ -14411,7 +14413,8 @@ const
     'side-effect-in-short-circuit', 'property-getter-with-effect', 'ui-access-in-thread-transitive',
     'effect-free-in-loop-invariant', 'ancestor-not-in-project', 'opaque-to-analysis', 'datamodule-form-global',
     'global-set-in-initialization-never-freed', 'heavy-initialization', 'finalization-after-dependency', 'init-order-hazard', 'cycle-edge-in-include',
-    'is-always-true', 'is-never-true', 'upcast-then-downcast', 'with-on-temporary', 'interface-holder-of-non-refcounted', 'argument-narrows', 'redundant-cast', 'unsafe-typecast-without-is', 'ui-access-in-thread-typed', 'parameter-type-too-wide', 'quit-from-thread', 'rtti-unavailable', 'data-clump', 'speculative-generality', 'lookup-source-filtered');
+    'is-always-true', 'is-never-true', 'upcast-then-downcast', 'with-on-temporary', 'interface-holder-of-non-refcounted', 'argument-narrows', 'redundant-cast', 'unsafe-typecast-without-is', 'ui-access-in-thread-typed', 'parameter-type-too-wide', 'quit-from-thread', 'rtti-unavailable', 'data-clump', 'speculative-generality', 'lookup-source-filtered',
+    'global-formatsettings-modified');  { 1.63 FP-TAIL163: its index arm (Inc / var-arg writes) runs in the project pass }
   { The project rules TProjectLintRules.Run gates on OptedIn (global-only-uses-edge,
     uses-global-census, ...). `lint <file>` hands Run NO opt-in list, so even with an
     index it never evaluates them unless --rule names one: a dl:ok for one of them

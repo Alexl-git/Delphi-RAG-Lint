@@ -224,6 +224,7 @@ uses
   , DragLint.Plugin.Telemetry
   , { RequestRelint once a reindex lands }
     DragLint.Plugin.LiveDiagnostics
+  , DRagLint.Core.ThreadJoin { v1.63 SHUT2: QueueOwned / ForceQueueOwned (withdrawn at unload) }
   ;
 
 { ---- helpers ---- }
@@ -406,8 +407,7 @@ begin
     end;
 
     if ChooseSaveReindex(Queued, DbPath) <> sraNone then
-      TThread.Queue(
-        nil,
+      QueueOwned(
         procedure var Svc: IOTAMessageServices; begin try if Supports(BorlandIDEServices, IOTAMessageServices, Svc) then Svc.AddTitleMessage( Format('drag-lint: reindexing %s...',
                 [ExtractFileName(SavedFile)])); except { swallow } end; end
       );

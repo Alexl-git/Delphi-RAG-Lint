@@ -9,9 +9,10 @@ unit DRagLint.Lint.RefTypeRules;  // dl:ok unit-too-large@cf10 -- REVIEWED 2026-
     * x, a.b.c, F(y) -- the ref_types row of the last name;
     * TFoo(x), x as TFoo -- the written type.
 
-  Anything else (a subscript, a dereference, an arithmetic expression) has no
-  static type here and the rules stay silent. A subscript is excluded on purpose:
-  the row of `List` in `List[i]` is the type of the list, not of the element.
+  Anything else (a dereference, an arithmetic expression) has no static type
+  here and the rules stay silent. A subscript is typed ONLY from its own fact
+  (1.63 F6, ref_subscript_types on the name it follows): the row of `List` in
+  `List[i]` is the type of the list, not of the element.
 
   A class's ancestry is the transitive closure of type_ancestors in the project,
   continued by name in the library index. Homonyms are intersected: an ancestor
@@ -334,6 +335,7 @@ const
   NODE_TYPEREF_DOT = 'typerefDot';
   NODE_CALL        = 'exprCall';
   NODE_PARENS      = 'exprParens';
+  NODE_SUBSCRIPT   = 'exprSubscript';
   { The grammar aliases exprAs to exprBinary: `x as T` is told apart by its operator node. }
   OP_NODE_AS       = 'kAs';
   NODE_BINARY      = 'exprBinary';
@@ -431,6 +433,10 @@ type
     MemberSym   : Int64;
     /// <summary>The certain call_edges target of any row at this position; 0 when none.</summary>
     CallTarget  : Int64;
+    /// <summary>1.63 F6: ref_subscript_types -- the type of `Name[..]` this ref heads; '' none.</summary>
+    SubQName    : string;
+    /// <summary>1.63 F6: the project type id of SubQName; 0 a type the project does not declare.</summary>
+    SubTypeId   : Int64;
   end;
 
   /// <summary>One thing thread code does: a UI access, or a resolved call.</summary>
@@ -511,6 +517,8 @@ type
         as the lexical check's are: a guard elsewhere silences, which errs towards silence. }
       FGuards  : TDictionary<string, Boolean>;
       FWithDepth: Integer;
+      { 1.63 F6: 0 not probed yet, 1 the index has ref_subscript_types, 2 it has not }
+      FSubProbe: Integer;
       FOwnRefCount: TArray<string>;
       FOwnRefCountRead: Boolean;
       { ui-access-in-thread-typed }
@@ -566,6 +574,9 @@ type
       function WrittenType(const ANode: TTSNode): TTypeFacts;
       function CastTarget(const ANode: TTSNode; out AFacts: TTypeFacts; out AOperand: TTSNode): Boolean;
       function StaticType(const ANode: TTSNode): TExprType;
+      { 1.63 F6: `A[i]` / `a.B[i]` / `M[i][j]` typed from the ref_subscript_types row of the name the
+        subscripts follow; unknown without that row, inside a with body for a bare head, or on another shape. }
+      function SubscriptType(const ANode: TTSNode): TExprType;
       function CastParts(const ANode: TTSNode; out ATarget: TTypeFacts; out AOperand: TTSNode): Boolean;
       procedure CheckUpcastThenDowncast(const ANode: TTSNode; const AOuter: TTypeFacts; const AOperand: TTSNode);
       procedure CheckRedundantCast(const ANode: TTSNode; const AOuter: TTypeFacts; const AOperand: TTSNode);
@@ -772,14 +783,30 @@ end;
 procedure TRefTypeScan.LoadRefs(AFileId: Int64);
 const
   COL_LINE = 0; COL_COL = 1; COL_NAME = 2; COL_SYM = 3; COL_ENCL = 4; COL_TID = 5; COL_QNAME = 6; COL_VIA = 7;
-  COL_CALL = 8; COL_CONF = 9;
+  COL_CALL = 8; COL_CONF = 9; COL_SUB_TID = 10; COL_SUB_QNAME = 11;
   CONFIDENCE_CERTAIN = 'certain';
+  PROBE_YES = 1;
+  PROBE_NO = 2;
 begin
   FRefs.Clear;
+  if FSubProbe = 0 then
+  begin
+    FQuery.SQL.Text:= 'SELECT 1 FROM sqlite_master WHERE type = ''table'' AND name = ''ref_subscript_types''';
+    FQuery.Open;
+    try
+      FSubProbe:= if FQuery.Eof then PROBE_NO else PROBE_YES;
+    finally
+      FQuery.Close;
+    end;
+  end;
+  { 1.63 F6: an index older than 1.63 has no ref_subscript_types: two NULL columns keep one reader }
   FQuery.SQL.Text:= 'SELECT r.start_line, r.start_col, r.name_text, r.symbol_id, r.enclosing_symbol_id, ' +
-                    '  t.type_symbol_id, t.type_qname, t.via, e.target_symbol_id, e.confidence ' +
+                    '  t.type_symbol_id, t.type_qname, t.via, e.target_symbol_id, e.confidence, ' +
+                    (if FSubProbe = PROBE_YES then '  s.type_symbol_id, s.type_qname ' else '  NULL, NULL ') +
                     'FROM refs r LEFT JOIN ref_types t ON t.ref_id = r.id ' +
-                    'LEFT JOIN call_edges e ON e.ref_id = r.id WHERE r.file_id = :f';
+                    'LEFT JOIN call_edges e ON e.ref_id = r.id ' +
+                    (if FSubProbe = PROBE_YES then 'LEFT JOIN ref_subscript_types s ON s.ref_id = r.id ' else '') +
+                    'WHERE r.file_id = :f';
   FQuery.ParamByName('f').AsLargeInt:= AFileId;
   FQuery.Open;
   try
@@ -795,9 +822,14 @@ begin
       F.Via         := FQuery.Fields[COL_VIA].AsString;
       F.MemberSym   := F.SymbolId;
       if FQuery.Fields[COL_CONF].AsString = CONFIDENCE_CERTAIN then F.CallTarget:= FQuery.Fields[COL_CALL].AsLargeInt;
+      { a pre-1.63 index selects bare NULLs here: FireDAC types them as strings, so AsLargeInt
+        would raise EConvertError on '' -- read them only when the row carries a value }
+      if not FQuery.Fields[COL_SUB_TID].IsNull then F.SubTypeId:= FQuery.Fields[COL_SUB_TID].AsLargeInt;
+      F.SubQName    := FQuery.Fields[COL_SUB_QNAME].AsString;
       var Old: TRefFact;
       if FRefs.TryGetValue(Key, Old) then
       begin
+        var NewSub: TRefFact:= F;
         var AnySym : Int64:= if F.MemberSym > 0 then F.MemberSym else Old.MemberSym;
         var AnyCall: Int64:= if F.CallTarget > 0 then F.CallTarget else Old.CallTarget;
         { A second ref at one position: an untyped one adds nothing; a typed one
@@ -806,6 +838,11 @@ begin
         else if (Old.TypeQName <> '') and not SameText(Old.TypeQName, F.TypeQName) then F.Conflict:= True;
         F.MemberSym := AnySym;
         F.CallTarget:= AnyCall;
+        { the subscript row follows the same rule: a disagreeing second one leaves no answer }
+        if NewSub.SubQName = '' then NewSub:= Old;
+        if (Old.SubQName <> '') and not SameText(Old.SubQName, NewSub.SubQName) then NewSub.SubQName:= '';
+        F.SubQName := NewSub.SubQName;
+        F.SubTypeId:= if F.SubQName = '' then 0 else NewSub.SubTypeId;
       end;
       FRefs.AddOrSetValue(Key, F);
       FQuery.Next;
@@ -999,7 +1036,7 @@ begin
   Result:= True;
 end;
 
-function TRefTypeScan.StaticType(const ANode: TTSNode): TExprType;  // dl:ok too-many-exit-points@59e0 -- REVIEWED 2026-11-05: guard clauses, each declining a shape the rule cannot prove
+function TRefTypeScan.StaticType(const ANode: TTSNode): TExprType;  // dl:ok too-many-exit-points@8609 -- REVIEWED 2026-12-02 (v163 INT2, after FOLD-RES F6 subscript exit): guard clauses, each declining a shape the rule cannot prove
 var
   Fact: TRefFact;
 begin
@@ -1014,6 +1051,7 @@ begin
     Exit;
   end;
   var Name: TTSNode:= Default(TTSNode);
+  if NT = NODE_SUBSCRIPT then Exit(SubscriptType(ANode));
   if NT = TYPE_NODE_ID then Name:= ANode
   else if NT = NODE_DOT then Name:= ANode.ChildByField(FIELD_RHS)
   else if NT = NODE_CALL then
@@ -1035,6 +1073,27 @@ begin
   if (FWithDepth > 0) and ((NT = TYPE_NODE_ID) or (ANode.ChildByField(FIELD_LHS).IsNull)) then Exit;
   if not FactAt(Name, Fact) or (Fact.TypeQName = '') then Exit;
   Result.Facts:= if Fact.TypeSymbolId > 0 then FactsOfId(Fact.TypeSymbolId) else FactsOfName(Fact.TypeQName);
+  Result.Known:= Result.Facts.Known;
+end;
+
+function TRefTypeScan.SubscriptType(const ANode: TTSNode): TExprType;
+var
+  Fact: TRefFact;
+begin
+  Result:= Default(TExprType);
+  var Head: TTSNode:= ANode;
+  while (not Head.IsNull) and (Head.NodeType = NODE_SUBSCRIPT) do Head:= Head.ChildByField(FIELD_ENTITY);
+  if Head.IsNull then Exit;
+  var Name: TTSNode:= Default(TTSNode);
+  if Head.NodeType = TYPE_NODE_ID then
+  begin
+    if FWithDepth > 0 then Exit; { a bare head may be a member of the with-expression }
+    Name:= Head;
+  end
+  else if Head.NodeType = NODE_DOT then Name:= Head.ChildByField(FIELD_RHS);
+  if Name.IsNull or (Name.NodeType <> TYPE_NODE_ID) then Exit;
+  if not FactAt(Name, Fact) or (Fact.SubQName = '') then Exit;
+  Result.Facts:= if Fact.SubTypeId > 0 then FactsOfId(Fact.SubTypeId) else FactsOfName(Fact.SubQName);
   Result.Known:= Result.Facts.Known;
 end;
 

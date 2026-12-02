@@ -4,7 +4,8 @@ unit DRagLint.FieldRepo.Check;
   (design 2026-11-22-field-repository-v2-design.md section 4.6): kind / flag consistency (4.1), lookup wiring
   (4.2), calc macro targets and dependency cycles (4.3), layout-event rows; 1.54 (rulings 2026-11-23): event bodies,
   ALIGNMENT, grid column rows. The 1.54 editor calls the same function to warn early at save (Q13). 1.55 (lane XTABLE,
-  design 2026-11-26-cross-table-fields-design.md 2.3): input aliases, their paths, relations and their parent keys. }
+  design 2026-11-26-cross-table-fields-design.md 2.3): input aliases, their paths, relations and their parent keys.
+  1.63 (lane RG-MODEL.2, schema 8): the database facts refresh-schema captures (CheckFacts). }
 
 interface
 
@@ -25,7 +26,9 @@ type
     /// grid-column-unknown-field; schema 4: input-alias-undeclared, input-unknown-field, input-no-field-row,
     /// input-path-broken, input-target-mismatch, binding-no-default, binding-alias-set, relation-source-invalid,
     /// relation-no-columns, relation-two-defaults, relation-key-unknown (WARN), relation-key-not-unique, relation-fk-missing,
-    /// relation-fk-gone (WARN), relation-fk-mismatch.</summary>
+    /// relation-fk-gone (WARN), relation-fk-mismatch; schema 8: index-unknown-table, index-segment-unknown-column,
+    /// index-segment-orphan (WARN), index-no-segments, identity-incomplete, computed-with-default, relation-kind-invalid,
+    /// external-file-mismatch, check-source-missing (WARN, only once DL_META schema_facts_version is set).</summary>
     Code: string;
     /// <summary>Where: `TABLE.FIELD`, `TABLE.FIELD COLUMN` for an event body, `layout TYPE TABLE.FIELD EVENT` for a
     /// layout-event row, `grid FORM.VIEW.COLUMN` for a grid column row, `input TABLE.FIELD [BINDING] ALIAS` for an input row,
@@ -45,7 +48,8 @@ type
 /// reads as data (so a legacy ISCALCULATED row with a NULL kind is a kind/flag mismatch until `repo migrate`).
 /// A cycle is named once, rotated to start at its alphabetically first field: `A -> B -> A`; a cycle through input aliases
 /// names every node `TABLE.FIELD` (`calc dependency cycle across tables`). Schema 4: a body may use `{{ALIAS.FIELD}}`
-/// when the field declares ALIAS in its default binding; the alias's TARGET_TABLE must have FIELD.</remarks>
+/// when the field declares ALIAS in its default binding; the alias's TARGET_TABLE must have FIELD. Schema 8: the captured
+/// database facts (indices and their segments, identity and computed columns, table kinds, CHECK text) come last.</remarks>
 function CheckRepository(pConn: TFDConnection): TArray<TFrCheckFinding>;
 
 /// <summary>Renders findings as text lines plus a summary line.</summary>
@@ -843,8 +847,67 @@ begin
   end;
 end;
 
-function CheckRepository(pConn: TFDConnection): TArray<TFrCheckFinding>;
+{ ---- schema 8 (1.63 RG-MODEL.2): the captured database facts ---------------------------------------------------- }
+
+{ One fact rule: pSql returns (where, detail); every row is one finding "pMessage: detail". }
+procedure FactRule(pConn: TFDConnection; pSeverity: TFrCheckSeverity; const pCode, pSql, pMessage: string;
+  var pOut: TArray<TFrCheckFinding>);
 var
+  VQuery: TFDQuery;
+begin
+  VQuery := OpenQuery(pConn, pSql);
+  try
+    while not VQuery.Eof do
+    begin
+      Add(pOut, pSeverity, pCode, VQuery.Fields[0].AsString, pMessage + VQuery.Fields[1].AsString);
+      VQuery.Next;
+    end;
+  finally
+    VQuery.Free;
+  end;
+end;
+
+{ Indices, identity / computed columns, table kinds and CHECK text; the last only once DL_META says the facts were
+  captured (before that a NULL means "not captured yet"). }
+procedure CheckFacts(pConn: TFDConnection; var pOut: TArray<TFrCheckFinding>);
+const
+  INDEX_TABLES = '(SELECT "INDEX_NAME", "TABLE_NAME" FROM "DL_INDICES" UNION ' +
+    'SELECT "INDEX_NAME", "TABLE_NAME" FROM "DL_CONSTRAINTS" WHERE "INDEX_NAME" IS NOT NULL)';
+  HAS_TABLE = 'EXISTS (SELECT 1 FROM "DL_FIELDS_INFO" F WHERE F."TABLE_NAME" = %s)';
+begin
+  FactRule(pConn, fcsError, 'index-unknown-table', 'SELECT ''index '' || I."INDEX_NAME", I."TABLE_NAME" FROM "DL_INDICES" I ' +
+    'WHERE NOT ' + Format(HAS_TABLE, ['I."TABLE_NAME"']) + ' ORDER BY 1', 'the index belongs to a table with no field rows: ', pOut);
+  FactRule(pConn, fcsError, 'index-segment-unknown-column', 'SELECT ''index '' || S."INDEX_NAME", T."TABLE_NAME" || ''.'' || ' +
+    'S."COLUMN_NAME" FROM "DL_INDEX_SEGMENTS" S INNER JOIN ' + INDEX_TABLES + ' T ON T."INDEX_NAME" = S."INDEX_NAME" WHERE ' +
+    Format(HAS_TABLE, ['T."TABLE_NAME"']) + ' AND NOT EXISTS (SELECT 1 FROM "DL_FIELDS_INFO" F WHERE F."TABLE_NAME" = ' +
+    'T."TABLE_NAME" AND F."FIELD_NAME" = S."COLUMN_NAME") ORDER BY 1, 2', 'a segment names a column that is not in DL_FIELDS_INFO: ', pOut);
+  FactRule(pConn, fcsWarn, 'index-segment-orphan', 'SELECT DISTINCT ''index '' || S."INDEX_NAME", S."INDEX_NAME" FROM ' +
+    '"DL_INDEX_SEGMENTS" S WHERE S."INDEX_NAME" NOT IN (SELECT "INDEX_NAME" FROM ' + INDEX_TABLES + ') ORDER BY 1',
+    'segments of an index that is neither in DL_INDICES nor a constraint''s INDEX_NAME: ', pOut);
+  FactRule(pConn, fcsError, 'index-no-segments', 'SELECT ''index '' || I."INDEX_NAME", I."TABLE_NAME" FROM "DL_INDICES" I ' +
+    'WHERE I."EXPRESSION_SOURCE" IS NULL AND NOT EXISTS (SELECT 1 FROM "DL_INDEX_SEGMENTS" S WHERE S."INDEX_NAME" = ' +
+    'I."INDEX_NAME") ORDER BY 1', 'a column index without segments (and no COMPUTED BY expression) on ', pOut);
+  FactRule(pConn, fcsError, 'identity-incomplete', 'SELECT "TABLE_NAME" || ''.'' || "FIELD_NAME", COALESCE("IDENTITY_TYPE", '''') ' +
+    'FROM "DL_FIELDS_INFO" WHERE "IDENTITY_TYPE" IS NOT NULL AND ("IDENTITY_TYPE" NOT IN (0, 1) OR "IDENTITY_START" IS NULL ' +
+    'OR "IDENTITY_INCREMENT" IS NULL) ORDER BY 1', 'IDENTITY_TYPE needs 0 (ALWAYS) or 1 (BY DEFAULT) with IDENTITY_START ' +
+    'and IDENTITY_INCREMENT; type ', pOut);
+  FactRule(pConn, fcsError, 'computed-with-default', 'SELECT "TABLE_NAME" || ''.'' || "FIELD_NAME", "COMPUTED_SOURCE" ' +
+    'FROM "DL_FIELDS_INFO" WHERE "COMPUTED_SOURCE" IS NOT NULL AND ("DEFAULT_SOURCE" IS NOT NULL OR "IDENTITY_TYPE" IS NOT NULL) ' +
+    'ORDER BY 1', 'a COMPUTED BY column has no DEFAULT and is no identity: ', pOut);
+  FactRule(pConn, fcsError, 'relation-kind-invalid', Format('SELECT ''table '' || "TABLE_NAME", "RELATION_KIND" FROM ' +
+    '"DL_TABLES_INFO" WHERE "RELATION_KIND" NOT IN (''%s'', ''%s'', ''%s'', ''%s'') ORDER BY 1', [REPO_RELKIND_PERSISTENT,
+    REPO_RELKIND_EXTERNAL, REPO_RELKIND_GTT_PRESERVE, REPO_RELKIND_GTT_DELETE]),
+    'RELATION_KIND is none of persistent, external, gtt-preserve, gtt-delete: ', pOut);
+  FactRule(pConn, fcsError, 'external-file-mismatch', Format('SELECT ''table '' || "TABLE_NAME", "RELATION_KIND" FROM ' +
+    '"DL_TABLES_INFO" WHERE ("RELATION_KIND" = ''%s'') <> ("EXTERNAL_FILE" IS NOT NULL) ORDER BY 1', [REPO_RELKIND_EXTERNAL]),
+    'EXTERNAL_FILE is set exactly when RELATION_KIND is external; kind ', pOut);
+  if GetRepoMeta(pConn, REPO_META_SCHEMA_FACTS_VERSION) <> '' then
+    FactRule(pConn, fcsWarn, 'check-source-missing', 'SELECT "TABLE_NAME" || '' '' || "CONSTRAINT_NAME", "CONSTRAINT_NAME" ' +
+      'FROM "DL_CONSTRAINTS" WHERE "KIND" = ''CHECK'' AND "CHECK_SOURCE" IS NULL ORDER BY 1',
+      'the facts were captured but this CHECK has no text (a regeneration cannot write it): ', pOut);
+end;
+
+function CheckRepository(pConn: TFDConnection): TArray<TFrCheckFinding>;var
   VVersion: Integer;
   VRows: TArray<TFieldRow>;
   VFields: TDictionary<string, string>;
@@ -908,6 +971,8 @@ begin
       CheckInputs(VInputs, VRelations, VFields, Result);
       CheckRelations(VRelations, VConstraints, Result);
     end;
+    if VVersion >= REPO_SCHEMA_VERSION_REGEN then
+      CheckFacts(pConn, Result);
   finally
     VConstraints.Free;
     VRelations.Free;

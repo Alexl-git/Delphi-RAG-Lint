@@ -72,14 +72,57 @@ function AbandonedThreadCount: Integer; // dl:ok unused-public-symbol@4b6e -- pu
 function ModulePinned: Boolean; // dl:ok unused-public-symbol@1b36 -- public for tests\teardown\ThreadJoinTests.dpr
 
 /// <summary>The teardown summary fragment for the plugin's last log line:
-/// 'abandoned threads=N, module pinned=Y|N'.</summary>
-/// <returns>The fragment, e.g. 'abandoned threads=0, module pinned=N'.</returns>
+/// 'abandoned threads=N, module pinned=Y|N, queued pending=N'.</summary>
+/// <returns>The fragment, e.g. 'abandoned threads=0, module pinned=N, queued pending=0'.</returns>
 function ThreadJoinSummary: string;
+
+/// <summary>TThread.Queue for code that lives in a package: runs AProc on
+/// the main thread, tagged as this module's so StopOwnedQueue can withdraw it
+/// before the package unloads.</summary>
+/// <param name="AProc">The closure to run; its code and its interface VMT
+/// live in the calling module.</param>
+/// <remarks>Thread-safe. On the main thread AProc runs at once (as
+/// TThread.Queue does). From another thread it is queued; after
+/// StopOwnedQueue it is dropped and counted, never queued.</remarks>
+procedure QueueOwned(const AProc: TThreadProcedure);
+
+/// <summary>TThread.ForceQueue for code that lives in a package: always
+/// queues AProc for the main thread's next CheckSynchronize, tagged as this
+/// module's so StopOwnedQueue can withdraw it before the package unloads.</summary>
+/// <param name="AProc">The closure to run later on the main thread.</param>
+/// <param name="ADelayMs">Optional delay as in TThread.ForceQueue.</param>
+/// <remarks>Thread-safe. After StopOwnedQueue the call is dropped and counted.</remarks>
+procedure ForceQueueOwned(const AProc: TThreadProcedure; ADelayMs: Integer = 0);
+
+/// <summary>Number of owned closures queued and not yet run.</summary>
+/// <returns>The pending count; 0 after StopOwnedQueue.</returns>
+function OwnedQueuePending: Integer; // dl:ok unused-public-symbol@e615 -- public for tests\teardown\ThreadJoinTests.dpr
+
+/// <summary>Withdraws every owned closure still queued and refuses new ones:
+/// call it at package unload, after the joins, so the IDE's message loop
+/// never calls into the unmapped image (SHUTDOWN-AV H2).</summary>
+/// <returns>The closures withdrawn by this call.</returns>
+/// <remarks>Main thread only. Idempotent; the module's finalization calls it
+/// again as a safety net. Withdrawn closures never run: the objects they
+/// would touch are being torn down. Closures queued with TThread.Queue(nil)
+/// by other code are left alone.</remarks>
+function StopOwnedQueue: Integer;
 
 var
   /// <summary>Set by the host to receive abandon trace lines; every call is
   /// guarded so a broken log cannot break a teardown.</summary>
   GThreadJoinTrace: TThreadJoinTraceProc = nil;
+  /// <summary>Set by the host to receive teardown step lines (TeardownTrace);
+  /// guarded like GThreadJoinTrace.</summary>
+  GTeardownTrace: TThreadJoinTraceProc = nil;
+
+/// <summary>Writes one teardown step line (e.g. 'JobQueue: finalization BEGIN')
+/// through GTeardownTrace; a no-op while no sink is set.</summary>
+/// <param name="AMsg">The step line.</param>
+/// <remarks>Never raises: a broken sink is swallowed. Lets a plugin unit that
+/// also compiles headless bracket its finalization without the plugin's log
+/// unit (v1.63 SHUT2).</remarks>
+procedure TeardownTrace(const AMsg: string);
 
 implementation
 
@@ -97,6 +140,12 @@ procedure Trace(const AMsg: string);
 begin
   if Assigned(GThreadJoinTrace) then
     try GThreadJoinTrace(AMsg); except end; // dl:ok empty-except@7ef7, try-except-swallowed@7ef7 -- a broken trace sink must not break the teardown it is tracing (same contract as GGhostTextTrace)
+end;
+
+procedure TeardownTrace(const AMsg: string);
+begin
+  if Assigned(GTeardownTrace) then
+    try GTeardownTrace(AMsg); except end; // dl:ok empty-except@280b, try-except-swallowed@280b -- a broken trace sink must not break the teardown it is tracing (same contract as GGhostTextTrace)
 end;
 
 const
@@ -147,11 +196,105 @@ begin
   Result:= TInterlocked.CompareExchange(GPinned, 0, 0) <> 0;
 end;
 
+
+{ H2 (v1.63 SHUT2). A closure queued with TThread.Queue(nil) / ForceQueue(nil)
+  sits in rtl's SyncList; its code and interface VMT live in the module that
+  created it. If the package unloads first, the IDE's next CheckSynchronize
+  calls into the unmapped image (reproduced: TeardownHost queue, AV in
+  rtl370.bpl). rtl can withdraw queued entries only by their AThread tag, and
+  uses that tag only as an opaque Sender (ApplicationHandleException,
+  WakeMainThread) -- so owned closures carry GQueueTag, a plain TObject whose
+  class lives in rtl, and StopOwnedQueue withdraws exactly those. }
+var
+  GQueueTag    : TObject = nil;
+  GQueueLock   : TCriticalSection = nil;
+  GQueueStopped: Boolean = False;
+  GQueuePending: Integer = 0;
+  GQueueDropped: Integer = 0;
+  GQueueWithdrawn: Integer = 0;
+
+function OnMainThread: Boolean;
+begin
+  Result:= GetCurrentThreadId = MainThreadID;
+end;
+
+{ Wraps AProc so the pending count drops when it runs. }
+function Counted(const AProc: TThreadProcedure): TThreadProcedure;
+begin
+  Result:=
+    procedure
+    begin
+      TInterlocked.Decrement(GQueuePending);
+      AProc();
+    end;
+end;
+
+{ Queues under the lock so a stop cannot slip between the check and the
+  enqueue (a closure queued after the withdraw would outlive the unload). }
+procedure EnqueueOwned(const AProc: TThreadProcedure; ADelayMs: Integer);
+begin
+  GQueueLock.Enter;
+  try
+    if GQueueStopped then
+    begin
+      TInterlocked.Increment(GQueueDropped);
+      Exit;
+    end;
+    TInterlocked.Increment(GQueuePending);
+    TThread.ForceQueue(TThread(GQueueTag), Counted(AProc), ADelayMs); { tag cast: rtl uses AThread only as a pointer tag and an opaque Sender (System.Classes FThread: TObject); see the block comment above }
+  finally
+    GQueueLock.Leave;
+  end;
+end;
+
+procedure QueueOwned(const AProc: TThreadProcedure);
+begin
+  { TThread.Queue from the main thread runs at once; outside the lock, so a
+    closure that queues again or waits cannot deadlock on it. }
+  if OnMainThread then AProc() else EnqueueOwned(AProc, 0);
+end;
+
+procedure ForceQueueOwned(const AProc: TThreadProcedure; ADelayMs: Integer);
+begin
+  EnqueueOwned(AProc, ADelayMs);
+end;
+
+function OwnedQueuePending: Integer;
+begin
+  Result:= TInterlocked.CompareExchange(GQueuePending, 0, 0);
+end;
+
+function StopOwnedQueue: Integer;
+begin
+  Result:= 0;
+  if GQueueLock = nil then Exit;
+  GQueueLock.Enter;
+  try
+    GQueueStopped:= True;
+    TThread.RemoveQueuedEvents(TThread(GQueueTag)); { tag cast: the same tag EnqueueOwned queued under }
+    Result:= TInterlocked.Exchange(GQueuePending, 0);
+    TInterlocked.Add(GQueueWithdrawn, Result);
+  finally
+    GQueueLock.Leave;
+  end;
+end;
+
 function ThreadJoinSummary: string;
 const
   YES_NO: array[Boolean] of string = ('N', 'Y');
 begin
-  Result:= Format('abandoned threads=%d, module pinned=%s', [AbandonedThreadCount, YES_NO[ModulePinned]]);
+  Result:= Format('abandoned threads=%d, module pinned=%s, queued pending=%d', [AbandonedThreadCount,
+    YES_NO[ModulePinned], OwnedQueuePending + TInterlocked.CompareExchange(GQueueWithdrawn, 0, 0)
+    + TInterlocked.CompareExchange(GQueueDropped, 0, 0)]);
 end;
+
+initialization
+  GQueueTag := TObject.Create;
+  GQueueLock:= TCriticalSection.Create;
+
+finalization
+  StopOwnedQueue; { safety net: a host that never called it }
+  FreeAndNil(GQueueLock);
+  FreeAndNil(GQueueTag);
 
 end.

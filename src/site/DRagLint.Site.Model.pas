@@ -268,7 +268,7 @@ type
 implementation
 
 uses
-  System.JSON, System.StrUtils, System.Generics.Defaults, System.RegularExpressions, Data.DB, FireDAC.Comp.Client,
+  System.JSON, System.StrUtils, System.Generics.Defaults, System.RegularExpressions, System.Diagnostics, Data.DB, FireDAC.Comp.Client,
   FireDAC.Stan.Param, DRagLint.Core.Model, DRagLint.Core.Interfaces, DRagLint.Storage.SQLite, DRagLint.Query.Callers,
   DRagLint.Wiring;
 
@@ -1011,12 +1011,89 @@ begin
   end;
 end;
 
+type
+  { resolved caller rows by target symbol id, owned by one ReadCallers run }
+  TResolvedCache = TDictionary<Int64, TArray<TResolvedCaller>>;
+
+{ ISymbolStore.FindResolvedCallers(pId), read from the DB once per symbol id per site build. The page callers lists and
+  the impact walks ask for the same ids again and again (a walk's level-1 frontier IS the page's own member; walks of
+  different routines share their level-2 / level-3 callers), and each uncached call is a four-arm UNION query. }
+function ResolvedCallersCached(const pStore: ISymbolStore; pCache: TResolvedCache; pId: Int64): TArray<TResolvedCaller>;
+begin
+  if not pCache.TryGetValue(pId, Result) then
+  begin
+    Result:= pStore.FindResolvedCallers(pId);
+    pCache.Add(pId, Result);
+  end;
+end;
+
+{ ImpactLevelsForQName (DRagLint.Wiring), the same walk over the cached caller rows: the resolved-caller BFS from
+  the routine symbols of pQName, else (no routine symbol) the store's name-matched transitive callers. Only counts
+  leave the walk, so row order never matters. Pinned against the uncached walk by run_v163_SITEPERF.ps1. }
+function SiteImpactLevels(const pStore: ISymbolStore; pCache: TResolvedCache; const pQName: string; pDepth: Integer;
+  out pLevels: TArray<TImpactLevel>): Boolean;
+begin
+  pLevels:= nil;
+  var Syms:= pStore.FindSymbolsByQualifiedName(pQName);
+  if Length(Syms) = 0 then
+    Syms:= pStore.FindSymbolsByExactName(pQName);
+  Result:= Length(Syms) > 0;
+  if not Result then
+    Exit;
+  var Frontier: TArray<Int64>:= [];
+  for var S in Syms do
+    if S.Kind in [skProcedure, skFunction, skMethod, skConstructor, skDestructor] then
+      Frontier:= Frontier + [S.Id];
+  if Length(Frontier) = 0 then
+  begin
+    var Dot:= LastDelimiter('.', pQName);
+    pLevels:= pStore.FindTransitiveCallers(if Dot > 0 then Copy(pQName, Dot + 1, MaxInt) else pQName, pDepth);
+    Exit;
+  end;
+  var Seen:= TDictionary<string, Boolean>.Create;  // dl:ok duplicate-code@28a1 -- SITE-PERF: the impact walk of DRagLint.Wiring re-run over the per-symbol resolved-callers cache (the site build reads callers once); folding both into one walk with a callers provider is filed for 1.64
+  var Units: TDictionary<string, Boolean>:= nil;
+  try
+    for var Id in Frontier do
+      Seen.AddOrSetValue(IntToStr(Id), True);
+    for var Lvl:= 1 to pDepth do
+    begin
+      var Next : TArray<Int64>:= [];
+      var Count: Integer:= 0;
+      FreeAndNil(Units);
+      Units:= TDictionary<string, Boolean>.Create;
+      for var Id in Frontier do
+        for var C in ResolvedCallersCached(pStore, pCache, Id) do  // dl:ok duplicate-code@0d88 -- SITE-PERF: the impact walk of DRagLint.Wiring re-run over the per-symbol resolved-callers cache (the site build reads callers once); folding both into one walk with a callers provider is filed for 1.64
+        begin
+          var Key:= if C.EnclosingSymbolId > 0 then IntToStr(C.EnclosingSymbolId) else 'file:' + LowerCase(C.FullPath);
+          if Seen.ContainsKey(Key) then
+            Continue;
+          Seen.Add(Key, True);
+          Inc(Count);
+          Units.AddOrSetValue(LowerCase(C.FullPath), True);
+          if C.EnclosingSymbolId > 0 then
+            Next:= Next + [C.EnclosingSymbolId];
+        end;
+      if Count = 0 then
+        Break;
+      var L:= Default(TImpactLevel);
+      L.Depth:= Lvl;
+      L.CallerCount:= Count;
+      L.UnitCount:= Units.Count;
+      pLevels:= pLevels + [L];
+      Frontier:= Next;
+    end;
+  finally
+    Units.Free;
+    Seen.Free;
+  end;
+end;
+
 { the resolved callers of ONE target symbol, as ResolvedCallersForName lists them under that target: its call_edges /
   member-access rows, then (a routine) the sites that reach it through the interface method it implements }
-function CallersOfId(const pStore: ISymbolStore; pId: Int64; pRoutine: Boolean): TArray<TSiteCaller>;
+function CallersOfId(const pStore: ISymbolStore; pCache: TResolvedCache; pId: Int64; pRoutine: Boolean): TArray<TSiteCaller>;
 begin
   Result:= [];
-  for var RC in pStore.FindResolvedCallers(pId) do
+  for var RC in ResolvedCallersCached(pStore, pCache, pId) do
   begin
     var C: TSiteCaller;
     C.CallerQName:= RC.EnclosingQName;
@@ -1041,10 +1118,17 @@ begin
 end;
 
 { callers per listed routine / property (per symbol id, so each overload lists its own), impact per routine with a
-  caller (one walk per qualified name) }
+  caller (one walk per qualified name). DRAGLINT_PROFILE prints the split (v163 REV-MISC: the REV-161 'N+1' note
+  was measured before any batching was written). }
 procedure TSiteLoader.ReadCallers;
 begin
+  var CallerCalls:= 0;
+  var ImpactWalks:= 0;
+  var CallerTicks: Int64:= 0;
+  var ImpactTicks: Int64:= 0;
+  var Clock:= TStopwatch.Create;
   var ByQName:= TDictionary<string, TArray<TSiteImpact>>.Create;
+  var Cache:= TResolvedCache.Create;
   try
     for var P in FModel.Pages do
     begin
@@ -1054,7 +1138,11 @@ begin
         if not MatchText(Ms[I].Kind, CALLER_KINDS) then
           Continue;
         Ms[I].HasCallers:= True;
-        var Callers:= CallersOfId(FStore, Ms[I].Id, MatchText(Ms[I].Kind, ROUTINE_KINDS));
+        Clock.Reset;
+        Clock.Start;
+        var Callers:= CallersOfId(FStore, Cache, Ms[I].Id, MatchText(Ms[I].Kind, ROUTINE_KINDS));
+        Inc(CallerTicks, Clock.ElapsedTicks);
+        Inc(CallerCalls);
         Ms[I].Callers:= Callers;
         if (Length(Callers) = 0) or not MatchText(Ms[I].Kind, ROUTINE_KINDS) then
           Continue;
@@ -1063,7 +1151,12 @@ begin
         begin
           Impact:= [];
           var Levels: TArray<TImpactLevel>;
-          if ImpactLevelsForQName(FStore, Ms[I].QName, SITE_IMPACT_DEPTH, Levels) then
+          Clock.Reset;
+          Clock.Start;
+          var HasLevels:= SiteImpactLevels(FStore, Cache, Ms[I].QName, SITE_IMPACT_DEPTH, Levels);
+          Inc(ImpactTicks, Clock.ElapsedTicks);
+          Inc(ImpactWalks);
+          if HasLevels then
             for var L in Levels do
             begin
               var S: TSiteImpact;
@@ -1078,7 +1171,11 @@ begin
       end;
       P.Members:= Ms;
     end;
+    if GetEnvironmentVariable('DRAGLINT_PROFILE') <> '' then
+      Writeln(ErrOutput, Format('site: callers %d lookup(s) %.2fs, impact %d walk(s) %.2fs, %d distinct symbol(s) read', [CallerCalls,  // dl:ok locale-sensitive-conversion@8fb0 -- REVIEWED 2026-12-01 v163 REV-MISC, SITE-PERF re-hashed (one more %d arg): diagnostic stderr text, not data
+        CallerTicks / TStopwatch.Frequency, ImpactWalks, ImpactTicks / TStopwatch.Frequency, Cache.Count]));
   finally
+    Cache.Free;
     ByQName.Free;
   end;
 end;

@@ -31,6 +31,13 @@ unit DRagLint.Query.Metrics;
                     unit     units of this index that use it / units it uses (uses clauses)
                     folder   outside units using a unit of the folder / units used outside it
                     total    METRIC_NOT_MEASURED
+    halstead_*      1.63 G-53 (DRagLint.Query.Halstead): routine: volume, difficulty, effort of its body,
+                    counted on the tree-sitter parse of its file at `metrics` time (no index fact).
+                    Above: volume and effort SUM, difficulty MAX over the measured covered routines;
+                    halstead_routines says how many were measured (a file that no longer parses or is
+                    gone leaves its routines unmeasured, and every Halstead member of such a row is null)
+    maintainability routine: the 0..100 maintainability index from its volume, cyclomatic and body_loc.
+                    Above: the MEAN over the measured covered routines; maintainability_min the lowest
   A folder row covers the units DIRECTLY in that folder (no roll-up into parent folders).
   Nothing is estimated: a routine without a symbol_facts row has no routine row. }
 
@@ -111,6 +118,19 @@ type
     FanIn: Integer;
     /// <summary>Outgoing coupling of the level, or METRIC_NOT_MEASURED.</summary>
     FanOut: Integer;
+    /// <summary>Covered routines whose body was parsed for Halstead counts (routine: 0 or 1). 0 = the
+    /// Halstead and maintainability members below are not measured (JSON writes null).</summary>
+    HalsteadRoutines: Integer;
+    /// <summary>Halstead volume: own value, or the sum over the measured covered routines.</summary>
+    HalsteadVolume: Double;
+    /// <summary>Halstead difficulty: own value, or the largest among the measured covered routines.</summary>
+    HalsteadDifficulty: Double;
+    /// <summary>Halstead effort: own value, or the sum over the measured covered routines.</summary>
+    HalsteadEffort: Double;
+    /// <summary>Maintainability index 0..100: own value, or the mean over the measured covered routines.</summary>
+    Maintainability: Double;
+    /// <summary>Lowest maintainability index among the measured covered routines (routine: its own).</summary>
+    MaintainabilityMin: Double;
   end;
 
   /// <summary>A named place in the source: what a section row points at.</summary>
@@ -150,6 +170,11 @@ type
     PathPrefix: string;
     /// <summary>G-58: how many differently named routines must share a group.</summary>
     ParamGroupMinRoutines: Integer;
+    /// <summary>G-53: parse the files of the included routines and fill the Halstead / maintainability
+    /// members. False (the default) leaves them unmeasured and costs no parse.</summary>
+    /// <remarks>Opt-in since lane METRICS-PERF: the parse of every file is the cost (`metrics --halstead`
+    /// on 610 files is several times a plain run).</remarks>
+    Halstead: Boolean;
   end;
 
   /// <summary>The answer of LoadMetrics.</summary>
@@ -169,6 +194,9 @@ type
     Total: TMetricRow;
     ParamGroups: TArray<TParamGroup>;
     SingleHeirs: TArray<TSingleHeir>;
+    /// <summary>The options asked for Halstead (TMetricsOptions.Halstead): the rows carry measured
+    /// Halstead members and the JSON / text writers show them.</summary>
+    HalsteadMeasured: Boolean;
   end;
 
 /// <summary>The options of a plain run: every file, PARAM_GROUP_MIN_ROUTINES.</summary>
@@ -197,16 +225,21 @@ function TryParseMetricLevel(const pText: string; out pLevel: TMetricLevel): Boo
 
 /// <summary>One row as a JSON object.</summary>
 /// <param name="pRow">The row.</param>
+/// <param name="pHalstead">True: also write halstead_routines, halstead_volume, halstead_difficulty,
+/// halstead_effort, maintainability, maintainability_min (null when the row has no measured routine).
+/// False: none of them (the 1.62 shape).</param>
 /// <returns>A new object the caller owns. Members: level, name, parent, kind, file, line,
 /// symbol_id, nested, units, classes, interfaces, routines, cyclomatic, cyclomatic_max, body_loc,
-/// body_loc_max, lines, comment_lines, params, fan_in, fan_out (null = not measured).</returns>
-function MetricRowToJson(const pRow: TMetricRow): TJSONObject;
+/// body_loc_max, lines, comment_lines, params, fan_in, fan_out (null = not measured), then the
+/// Halstead members when pHalstead.</returns>
+function MetricRowToJson(const pRow: TMetricRow; pHalstead: Boolean = False): TJSONObject;
 
 /// <summary>The report as the `metrics --json` document.</summary>
 /// <param name="pReport">The report.</param>
 /// <param name="pLevels">Which row arrays to write; mlTotal is always written.</param>
 /// <returns>A new object the caller owns: schema (METRICS_JSON_SCHEMA), db, indexed_at_unix,
-/// total (a row), then the arrays folders / units / classes / routines for the levels asked,
+/// total (a row), then the arrays folders / units / classes / routines for the levels asked
+/// (rows carry the Halstead members only when pReport.HalsteadMeasured),
 /// then param_groups ([{params: [..], routines: [{name, file, line}]}]) and single_heirs
 /// ([{kind, name, file, line, heir, heir_file, heir_line}]).</returns>
 function MetricsToJson(const pReport: TMetricsReport; pLevels: TMetricLevels): TJSONObject;
@@ -216,7 +249,7 @@ implementation
 uses
   System.Classes, System.Generics.Collections, System.Generics.Defaults, System.Math,
   FireDAC.Stan.Option, FireDAC.Comp.Client,
-  DRagLint.Storage.SQLite;
+  DRagLint.Storage.SQLite, DRagLint.Diagnostics.ParseCache, DRagLint.Query.Halstead;
 
 const
   LEVEL_NAMES: array[TMetricLevel] of string = ('routine', 'class', 'unit', 'folder', 'total');
@@ -230,6 +263,8 @@ const
     so the 3-subsets of one routine stay at 220 at most. }
   PARAM_GROUP_SCAN_CAP = 12;
   KEY_SEP = #1;
+  { RoundTo digits of a Halstead / maintainability number in JSON (2 decimals). }
+  MEASURE_DIGITS = -2;
 
   SQL_FILES = 'SELECT id, path FROM files';
   SQL_UNIT_SYMBOLS = 'SELECT file_id, id, name, kind, end_line FROM symbols ' +
@@ -300,6 +335,7 @@ type
     procedure LoadFiles;
     procedure LoadComments;
     procedure LoadRoutines;
+    procedure LoadHalstead;
     procedure LoadParams;
     procedure LoadCallFans;
     procedure LoadTypes;
@@ -319,6 +355,7 @@ function DefaultMetricsOptions: TMetricsOptions;
 begin
   Result.PathPrefix:= '';
   Result.ParamGroupMinRoutines:= PARAM_GROUP_MIN_ROUTINES;
+  Result.Halstead:= False;
 end;
 
 function MetricLevelName(pLevel: TMetricLevel): string;
@@ -343,7 +380,14 @@ begin
   Result:= if pValue = METRIC_NOT_MEASURED then TJSONValue(TJSONNull.Create) else TJSONValue(TJSONNumber.Create(pValue));
 end;
 
-function MetricRowToJson(const pRow: TMetricRow): TJSONObject;
+{ A Halstead / maintainability number rounded to 2 decimals, or null when the row has no measured routine. }
+function MeasureJson(const pRow: TMetricRow; pValue: Double): TJSONValue;
+begin
+  Result:= if pRow.HalsteadRoutines = 0 then TJSONValue(TJSONNull.Create)
+    else TJSONValue(TJSONNumber.Create(RoundTo(pValue, MEASURE_DIGITS)));
+end;
+
+function MetricRowToJson(const pRow: TMetricRow; pHalstead: Boolean): TJSONObject;
 begin
   Result:= TJSONObject.Create;
   Result.AddPair('level', MetricLevelName(pRow.Level));
@@ -367,13 +411,20 @@ begin
   Result.AddPair('params', TJSONNumber.Create(pRow.Params));
   Result.AddPair('fan_in', FanJson(pRow.FanIn));
   Result.AddPair('fan_out', FanJson(pRow.FanOut));
+  if not pHalstead then Exit;
+  Result.AddPair('halstead_routines', TJSONNumber.Create(pRow.HalsteadRoutines));
+  Result.AddPair('halstead_volume', MeasureJson(pRow, pRow.HalsteadVolume));
+  Result.AddPair('halstead_difficulty', MeasureJson(pRow, pRow.HalsteadDifficulty));
+  Result.AddPair('halstead_effort', MeasureJson(pRow, pRow.HalsteadEffort));
+  Result.AddPair('maintainability', MeasureJson(pRow, pRow.Maintainability));
+  Result.AddPair('maintainability_min', MeasureJson(pRow, pRow.MaintainabilityMin));
 end;
 
-function RowsJson(const pRows: TArray<TMetricRow>): TJSONArray;
+function RowsJson(const pRows: TArray<TMetricRow>; pHalstead: Boolean): TJSONArray;
 begin
   Result:= TJSONArray.Create;
   for var LRow in pRows do
-    Result.AddElement(MetricRowToJson(LRow));
+    Result.AddElement(MetricRowToJson(LRow, pHalstead));
 end;
 
 function SiteJson(const pSite: TMetricSite): TJSONObject;
@@ -425,15 +476,15 @@ begin
   Result.AddPair('schema', METRICS_JSON_SCHEMA);
   Result.AddPair('db', pReport.DbPath);
   Result.AddPair('indexed_at_unix', TJSONNumber.Create(pReport.IndexedAtUnix));
-  Result.AddPair('total', MetricRowToJson(pReport.Total));
+  Result.AddPair('total', MetricRowToJson(pReport.Total, pReport.HalsteadMeasured));
   if mlFolder in pLevels then
-    Result.AddPair('folders', RowsJson(pReport.Folders));
+    Result.AddPair('folders', RowsJson(pReport.Folders, pReport.HalsteadMeasured));
   if mlUnit in pLevels then
-    Result.AddPair('units', RowsJson(pReport.Units));
+    Result.AddPair('units', RowsJson(pReport.Units, pReport.HalsteadMeasured));
   if mlClass in pLevels then
-    Result.AddPair('classes', RowsJson(pReport.Classes));
+    Result.AddPair('classes', RowsJson(pReport.Classes, pReport.HalsteadMeasured));
   if mlRoutine in pLevels then
-    Result.AddPair('routines', RowsJson(pReport.Routines));
+    Result.AddPair('routines', RowsJson(pReport.Routines, pReport.HalsteadMeasured));
   Result.AddPair('param_groups', ParamGroupsJson(pReport.ParamGroups));
   Result.AddPair('single_heirs', SingleHeirsJson(pReport.SingleHeirs));
 end;
@@ -443,6 +494,23 @@ begin
   Result:= Default(TMetricRow);
   Result.Level:= pLevel;
   Result.Kind:= pKind;
+end;
+
+{ Adds the Halstead numbers of a measured row (routine, unit or folder) to the row above it:
+  volume and effort add up, difficulty and the lowest index take the extreme, the mean index is
+  weighted by the measured routines on both sides. }
+procedure CoverHalstead(var pInto: TMetricRow; const pFrom: TMetricRow);
+begin
+  if pFrom.HalsteadRoutines = 0 then Exit;
+  var LCount: Integer:= pInto.HalsteadRoutines + pFrom.HalsteadRoutines;
+  pInto.Maintainability:= (pInto.Maintainability * pInto.HalsteadRoutines +
+    pFrom.Maintainability * pFrom.HalsteadRoutines) / LCount;
+  pInto.MaintainabilityMin:= if pInto.HalsteadRoutines = 0 then pFrom.MaintainabilityMin
+    else Min(pInto.MaintainabilityMin, pFrom.MaintainabilityMin);
+  pInto.HalsteadDifficulty:= Max(pInto.HalsteadDifficulty, pFrom.HalsteadDifficulty);
+  pInto.HalsteadVolume:= pInto.HalsteadVolume + pFrom.HalsteadVolume;
+  pInto.HalsteadEffort:= pInto.HalsteadEffort + pFrom.HalsteadEffort;
+  pInto.HalsteadRoutines:= LCount;
 end;
 
 { Adds a routine row's numbers to the row that covers it. }
@@ -455,6 +523,7 @@ begin
     Inc(pInto.BodyLoc, pRoutine.BodyLoc);
   pInto.BodyLocMax:= Max(pInto.BodyLocMax, pRoutine.BodyLoc);
   pInto.Params:= Max(pInto.Params, pRoutine.Params);
+  CoverHalstead(pInto, pRoutine);
 end;
 
 { Adds a unit (or folder) row to the folder (or total) row above it. }
@@ -471,6 +540,7 @@ begin
   Inc(pInto.Lines, pUnit.Lines);
   Inc(pInto.CommentLines, pUnit.CommentLines);
   pInto.Params:= Max(pInto.Params, pUnit.Params);
+  CoverHalstead(pInto, pUnit);
 end;
 
 function CompareByPlace(const pLeft, pRight: TMetricRow): Integer;
@@ -732,6 +802,56 @@ begin
       LRow.Parent:= FRoutines[LOuter].Name;
       FRoutines[LIndex]:= LRow;
     end;
+end;
+
+{ G-53: parses each file that holds an included routine with a body ONCE, and gives every such
+  routine the Halstead counts of the innermost routine definition around its implementation line.
+  A file that is gone or does not parse leaves its routines unmeasured (HalsteadRoutines = 0). }
+procedure TMetricsLoader.LoadHalstead;
+var
+  LByFile: TObjectDictionary<Int64, TList<Integer>>;
+  LList: TList<Integer>;
+  LSpan: THalsteadSpan;
+begin
+  LByFile:= TObjectDictionary<Int64, TList<Integer>>.Create([doOwnsValues]);
+  try
+    for var LIndex: Integer:= 0 to FRoutines.Count - 1 do
+      if (FRoutines[LIndex].Lines > 0) and (FRoutines[LIndex].FilePath <> '') and Included(FRoutines[LIndex].FilePath) then
+      begin
+        if not LByFile.TryGetValue(FRoutines[LIndex].FileId, LList) then
+        begin
+          LList:= TList<Integer>.Create;
+          LByFile.Add(FRoutines[LIndex].FileId, LList);
+        end;
+        LList.Add(LIndex);
+      end;
+    for var LPair: TPair<Int64, TList<Integer>> in LByFile do
+    begin
+      var LPath: string:= FFilePath[LPair.Key];
+      if not FileExists(LPath) then Continue;
+      var LParsed: TParsedFile:= TAstParseCache.Get(LPath);
+      try
+        if (LParsed.Tree = nil) or (LParsed.Src = nil) then Continue;
+        var LSpans: TArray<THalsteadSpan>:= HalsteadOfRoutines(LParsed.Src, LParsed.Tree.RootNode);
+        for var LIndex: Integer in LPair.Value do
+          if FindHalsteadSpan(LSpans, FRoutines[LIndex].Line, LSpan) then
+          begin
+            var LRow: TMetricRow:= FRoutines[LIndex];
+            LRow.HalsteadRoutines:= 1;
+            LRow.HalsteadVolume:= LSpan.Counts.Volume;
+            LRow.HalsteadDifficulty:= LSpan.Counts.Difficulty;
+            LRow.HalsteadEffort:= LSpan.Counts.Effort;
+            LRow.Maintainability:= MaintainabilityIndex(LRow.HalsteadVolume, LRow.Cyclomatic, LRow.BodyLoc);
+            LRow.MaintainabilityMin:= LRow.Maintainability;
+            FRoutines[LIndex]:= LRow;
+          end;
+      finally
+        TAstParseCache.Clear;  { one tree at a time: a large project must not hold every tree }
+      end;
+    end;
+  finally
+    LByFile.Free;
+  end;
 end;
 
 procedure TMetricsLoader.LoadParams;
@@ -1199,6 +1319,7 @@ var
 begin
   Result:= Default(TMetricsReport);
   Result.DbPath:= pDbPath;
+  Result.HalsteadMeasured:= FOptions.Halstead;
   Q:= Open(SQL_INDEXED_AT);
   try
     if not Q.Eof then
@@ -1209,6 +1330,8 @@ begin
   LoadFiles;
   LoadComments;
   LoadRoutines;
+  if FOptions.Halstead then
+    LoadHalstead;
   LoadParams;
   LoadCallFans;
   LoadTypes;

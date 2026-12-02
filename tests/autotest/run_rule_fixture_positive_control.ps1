@@ -183,6 +183,9 @@ $OwnRunner = @{
     'variant-in-loop' = 'tests\autotest\run_v156_OOB2.ps1'
     'data-clump' = 'tests\autotest\run_q2rules.ps1'
     'speculative-generality' = 'tests\autotest\run_q2rules.ps1'
+    'replace-temp-with-query' = 'tests\autotest\run_v163_q2rules2.ps1'
+    'primitive-obsession' = 'tests\autotest\run_v163_q2rules2.ps1'
+    'derived-variable' = 'tests\autotest\run_v163_q2rules2.ps1'
 }
 function HasOwnRunner([string]$Id, [hashtable]$Map = $OwnRunner) {
   if (-not $Map.ContainsKey($Id)) { return $false }

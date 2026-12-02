@@ -49,7 +49,7 @@ try {
   # 1.56 UI-P / UI-M added model cases (81 -> 104) and form cases (72 -> 74): exact pins move with them.
   $u = @(& { $ErrorActionPreference = 'Continue'; & (Join-Path $work 'FieldSelectTests.exe') 2>&1 | ForEach-Object { "$_" } }); $uc = $LASTEXITCODE
   $u | Where-Object { $_ -cmatch '^(FAIL|EXCEPTION)' } | ForEach-Object { Write-Host "  $_" -ForegroundColor Red }
-  Check "M1 model tests ($($u | Select-Object -Last 1)), none skipped" (($uc -eq 0) -and (($u | Select-Object -Last 1) -eq 'Summary: pass=104 fail=0')) ($u | Select-Object -Last 1)
+  Check "M1 model tests ($($u | Select-Object -Last 1)), none skipped" (($uc -eq 0) -and (($u | Select-Object -Last 1) -eq 'Summary: pass=117 fail=0'))  # 1.63 LK-MENU: +13 tier row / Lookup source column cases ($u | Select-Object -Last 1)
   if ($SkipForms) { Write-Host 'SKIP F0-F1 (-SkipForms)' }
   else {
     Check 'F0 the forms build without ToolsAPI' ($bl -match 'FORMS_EXITCODE=0') $blog
@@ -126,7 +126,7 @@ try {
   Check 'S6 the form is looked at again after the write' ($cmd -match '(?s)System\.SysUtils\.DeleteFile\(SelectFile\);.{0,400}?AfterWrite\(Form, pExitCode, Before\)')
   Check 'S6b AfterWrite asks for dirty, then reloads or says why not' ($cmd -match '(?s)function AfterWrite\(.*?ReloadStep\(pExitCode, Module <> nil, ModuleIsDirty\(Module\),.*?ApplyNotice\(')
   Check 'S7 a read looks for unsaved changes before it writes' ($cmd -match '(?s)if ModuleIsDirty\(OpenModuleOf\(Form\.Dfm\)\) then Form\.Show\([^\r\n]*\r\n\s+else if Newer\.Fingerprint = Plan\.Fingerprint then ApplySelection\(Form, SUB_READ_DFM')
-  Check 'S8 an exception of a step is shown, not only logged' (($cmd -match '(?s)procedure TFormContext\.Guarded\(.*?on E: Exception do\s+begin.*?DLT\(.*?Show\(') -and ([regex]::Matches($cmd, '\bForm\.Guarded\(').Count -eq 5))  # 1.56 UI-P: ShowFieldsWithUsage is the third guarded step; 1.61 FR2-MENU: gen-calc / gen-events are the fourth and fifth
+  Check 'S8 an exception of a step is shown, not only logged' (($cmd -match '(?s)procedure TFormContext\.Guarded\(.*?on E: Exception do\s+begin.*?DLT\(.*?Show\(') -and ([regex]::Matches($cmd, '\bForm\.Guarded\(').Count -eq 6))  # 1.63 LK-MENU: + ShowFieldsWithLookup  # 1.56 UI-P: ShowFieldsWithUsage is the third guarded step; 1.61 FR2-MENU: gen-calc / gen-events are the fourth and fifth
   # S5 scope: the TT-DIALOG section only. 1.61 FR2-MENU (after it) runs repo gen-calc / gen-events, code generators with no --select: dry run, question, then --apply.
   $ttStart = $cmd.IndexOf('1.54 TT-DIALOG: the form'); $ttEnd = $cmd.IndexOf('1.61 FR2-MENU: repo gen-calc'); if ($ttEnd -lt 0) { $ttEnd = $cmd.Length }
   Check 'S5 --apply is never used: only --select writes' (($ttStart -ge 0) -and ([regex]::Matches($cmd.Substring($ttStart, $ttEnd - $ttStart), '--apply').Count -eq 0))

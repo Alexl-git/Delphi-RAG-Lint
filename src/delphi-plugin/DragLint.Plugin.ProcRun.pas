@@ -981,7 +981,10 @@ initialization
   GJobs    := TDictionary<THandle, THandle>.Create;
 
 finalization
+  { v1.63 SHUT2: bracketed in the telemetry log -- a BEGIN with no END names where a shutdown died }
+  TeardownTrace('ProcRun: finalization BEGIN');
   FreeAndNil(GJobs);
   FreeAndNil(GJobsLock);
 
+  TeardownTrace('ProcRun: finalization END');
 end.

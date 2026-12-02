@@ -543,6 +543,13 @@ type
     /// </remarks>
     function StepPending(var ACand: TLibCand; const APending: string; const AHelperUses: TArray<string>;
       out AReason: string): Boolean;
+    { 1.63 FOLD-RES F5: the `indexed default` property ACand or its nearest ancestor declares (what `X[i]` reads). }
+    function DefaultProperty(const ACand: TLibCand; out AHit: TSymbol): Boolean;
+    { 1.63 FOLD-RES F5: ACand's rows, then every resolved ancestor -- the order a member is looked up in. }
+    function VisitIds(const ACand: TLibCand): TArray<Int64>;
+    { 1.63 FOLD-RES F5: True when ATypeText names a generic parameter of the type declaring AMember (`TList<T>.Items: T`):
+      the library declaration cannot say what T is at the site, so the step declines. }
+    function NamesOwnerGeneric(AStore: Integer; const AMember: TSymbol; const ATypeText: string): Boolean;
     /// <param name="ACand"><!-- drag-lint:auto type -->const TLibCand</param>
     /// <param name="AMember"><!-- drag-lint:auto type -->const string</param>
     /// <param name="AKind"><!-- drag-lint:auto type -->TExternalKind</param>
@@ -929,6 +936,9 @@ const
 
 implementation
 
+uses
+  System.StrUtils;
+
 const
   IMPLICIT_ROOT_UNIT = 'system';
   OK_CALL   : TOracleKindSet = [skProcedure, skFunction, skMethod, skConstructor, skDestructor];
@@ -974,6 +984,31 @@ begin
   var Dot: Integer:= Result.LastDelimiter('.');
   if Dot >= 0 then Result:= Trim(Copy(Result, Dot + 2, MaxInt));
   Result:= if Result = '' then '' else Ptr + Result;
+end;
+
+{ 1.63 FOLD-RES F5: the element type text of an array type text -- `array of X`, `array [..] of X`, `TArray<X>`;
+  '' for anything else (a named type is stepped through its default property instead). }
+function ArrayElementText(const ATypeText: string): string;
+const
+  ARRAY_WORD = 'array';
+  OF_WORD = ' of ';
+  TARRAY_HEAD = 'tarray<';
+begin
+  Result:= '';
+  var T: string:= Trim(ATypeText);
+  var Lc: string:= LowerCase(T);
+  if Lc.StartsWith(ARRAY_WORD) then
+  begin
+    var Depth: Integer:= 0;
+    for var I: Integer:= Length(ARRAY_WORD) + 1 to Length(Lc) - Length(OF_WORD) + 1 do
+    begin
+      if Lc[I] = '[' then Inc(Depth)
+      else if Lc[I] = ']' then Dec(Depth)
+      else if (Depth = 0) and (Copy(Lc, I, Length(OF_WORD)) = OF_WORD) then Exit(Trim(Copy(T, I + Length(OF_WORD), MaxInt)));
+    end;
+  end
+  else if (Lc.StartsWith(TARRAY_HEAD) or Lc.StartsWith('system.' + TARRAY_HEAD)) and Lc.EndsWith('>') then
+    Result:= Trim(Copy(T, Pos('<', T) + 1, Length(T) - Pos('<', T) - 1));
 end;
 
 { The declared type text a member stands for: a field's type, a property's type
@@ -1447,16 +1482,18 @@ begin
   FAncestors.Add(K, Result);
 end;
 
-function TLibraryOracle.DeclaringMember(const ACand: TLibCand; const AName: string; out AHit: TSymbol): Boolean;
-var
-  Visit: TArray<Int64>;
+function TLibraryOracle.VisitIds(const ACand: TLibCand): TArray<Int64>;
 begin
-  AHit := Default(TSymbol);
-  Visit:= ACand.Ids;
+  Result:= ACand.Ids;
   for var Id: Int64 in ACand.Ids do
     for var A: TTypeAncestor in Ancestors(ACand.Store, Id) do
-      if A.Resolved and (A.SymbolId > 0) then Visit:= Visit + [A.SymbolId];
-  for var Id: Int64 in Visit do
+      if A.Resolved and (A.SymbolId > 0) then Result:= Result + [A.SymbolId];
+end;
+
+function TLibraryOracle.DeclaringMember(const ACand: TLibCand; const AName: string; out AHit: TSymbol): Boolean;
+begin
+  AHit := Default(TSymbol);
+  for var Id: Int64 in VisitIds(ACand) do
     for var S: TSymbol in Kids(ACand.Store, Id) do
       if SameText(S.Name, AName) and (S.Kind <> skParam) then
       begin
@@ -1584,32 +1621,125 @@ begin
     Result:= Result and CandProvesAbsent(C, AMember, AProjectStore);
 end;
 
-function TLibraryOracle.StepPending(var ACand: TLibCand; const APending: string;
+function TLibraryOracle.StepPending(var ACand: TLibCand; const APending: string;  // dl:ok too-many-exit-points@b009 -- 1.63 F5: one decline per step that cannot be proved (no member, generic parameter, no default property, no type)
   const AHelperUses: TArray<string>; out AReason: string): Boolean;
+const
+  MARK = '[]';
+  INDEXED_DIRECTIVE = 'indexed';
 var
   Hit : TSymbol ;
   Next: TLibCand;
+
+  { The type text in hand becomes the candidate: the text is named in Uses (the unit that wrote it). }
+  function Pick(const AText: string; const AUses: TArray<string>): Boolean;
+  begin
+    Result:= PickTypeOrHelper(AText, AUses, AHelperUses, Next, AReason);
+    if Result then ACand:= Next
+    else if AReason = R_NO_TYPE then AReason:= R_NO_MEMBER;
+  end;
+
 begin
   AReason:= '';
   if APending = '' then Exit(True);
   for var Seg: string in APending.Split(['.']) do
   begin
-    if not DeclaringMember(ACand, Trim(Seg), Hit)
-       or (Hit.Kind not in STEP_KINDS) then
+    { 1.63 FOLD-RES F5: a segment is a member name, then one `[]` per subscript group; `[]` alone is the
+      element of the value so far. }
+    var Name : string:= Trim(Seg);
+    var Marks: Integer:= 0;
+    while Name.EndsWith(MARK) do
+    begin
+      Inc(Marks);
+      Name:= TrimRight(Copy(Name, 1, Length(Name) - Length(MARK)));
+    end;
+    var Text    : string:= '';
+    var TextUses: TArray<string>:= nil;
+    var TextHit : TSymbol:= Default(TSymbol); { the member whose declaration wrote Text }
+    var OwnIndex: Boolean:= False;
+    if Name <> '' then
+    begin
+      if not DeclaringMember(ACand, Name, Hit) or (Hit.Kind not in STEP_KINDS) or Name.Contains('[') then
+      begin
+        AReason:= R_NO_MEMBER;
+        Exit(False);
+      end;
+      { The member's type is named in ITS declaring unit: prefer that unit, then
+        what that unit uses -- never the project file's uses. }
+      Text    := MemberTypeText(Hit);
+      TextUses:= LibraryUses(ACand.Store, Hit.FileId);
+      TextHit := Hit;
+      OwnIndex:= (Hit.Kind = skProperty) and StartsText(INDEXED_DIRECTIVE, Hit.Directives);
+      if NamesOwnerGeneric(ACand.Store, Hit, Text) then
+      begin
+        AReason:= R_NO_MEMBER;
+        Exit(False);
+      end;
+    end
+    else if Marks = 0 then
     begin
       AReason:= R_NO_MEMBER;
       Exit(False);
     end;
-    { The member's type is named in ITS declaring unit: prefer that unit, then
-      what that unit uses -- never the project file's uses. }
-    if not PickTypeOrHelper(MemberTypeText(Hit), LibraryUses(ACand.Store, Hit.FileId), AHelperUses, Next, AReason) then
+    for var M: Integer:= 1 to Marks do
     begin
-      if AReason = R_NO_TYPE then AReason:= R_NO_MEMBER;
-      Exit(False);
+      if OwnIndex then
+      begin
+        OwnIndex:= False; { an indexed property's own [..]: its type IS the element }
+        Continue;
+      end;
+      var Element: string:= ArrayElementText(Text);
+      if Element <> '' then
+      begin
+        if NamesOwnerGeneric(ACand.Store, TextHit, Element) then { TArray<T> of a generic type: T is unknown here }
+        begin
+          AReason:= R_NO_MEMBER;
+          Exit(False);
+        end;
+        Text:= Element;
+        Continue;
+      end;
+      if (Text <> '') and not Pick(Text, TextUses) then Exit(False);
+      if not DefaultProperty(ACand, Hit) or NamesOwnerGeneric(ACand.Store, Hit, MemberTypeText(Hit)) then
+      begin
+        AReason:= R_NO_MEMBER;
+        Exit(False);
+      end;
+      Text    := MemberTypeText(Hit);
+      TextUses:= LibraryUses(ACand.Store, Hit.FileId);
+      TextHit := Hit;
     end;
-    ACand:= Next;
+    if (Text <> '') and not Pick(Text, TextUses) then Exit(False);
   end;
   Result:= True;
+end;
+
+function TLibraryOracle.DefaultProperty(const ACand: TLibCand; out AHit: TSymbol): Boolean;
+const
+  INDEXED_DIRECTIVE = 'indexed';
+  DEFAULT_DIRECTIVE = 'default';
+begin
+  AHit := Default(TSymbol);
+  for var Id: Int64 in VisitIds(ACand) do
+    for var S: TSymbol in Kids(ACand.Store, Id) do
+      if (S.Kind = skProperty) and StartsText(INDEXED_DIRECTIVE, S.Directives) and ContainsText(S.Directives, DEFAULT_DIRECTIVE) then
+      begin
+        AHit:= S;
+        Exit(True);
+      end;
+  Result:= False;
+end;
+
+function TLibraryOracle.NamesOwnerGeneric(AStore: Integer; const AMember: TSymbol; const ATypeText: string): Boolean;
+begin
+  Result:= False;
+  if (ATypeText = '') or (AMember.ParentId <= 0) or (AStore < 0) or (AStore > High(FStores)) then Exit;
+  var Params: string:= FStores[AStore].GetSymbolById(AMember.ParentId).GenericParams;
+  if Params = '' then Exit;
+  { the type ITSELF, not an argument of it: IEnumerator<T> is still a type whose members the library declares }
+  var Leaf: string:= Trim(ATypeText);
+  if Leaf.IndexOf('<') >= 0 then Leaf:= Trim(Copy(Leaf, 1, Leaf.IndexOf('<')));
+  for var P: string in Params.Split([',', ';', ' ', '<', '>', ':'], TStringSplitOptions.ExcludeEmpty) do
+    if SameText(Leaf, Trim(P)) then Exit(True);
 end;
 
 function TLibraryOracle.MemberOf(const ACand: TLibCand; const AMember: string; AKind: TExternalKind;

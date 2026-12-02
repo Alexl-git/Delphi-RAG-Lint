@@ -837,8 +837,10 @@ begin
   if Owner < 0 then Exit;
   for I:= 0 to High(FCtx.FileSymbols) do
   begin
+    { 1.63 F3: test in place, copy only a hit -- the record copy of EVERY file symbol per routine
+      made one big unit's facts pass quadratic in copies. }
+    if (FCtx.FileSymbols[I].Kind <> skField) or (FCtx.FileSymbols[I].ParentId <> Owner) then Continue;
     S:= FCtx.FileSymbols[I];
-    if (S.Kind <> skField) or (S.ParentId <> Owner) then Continue;
     Vis:= LowerCase(Trim(S.Modifiers));
     if (Vis = VIS_PUBLISHED) or ((Vis = VIS_PUBLIC) and not S.VisExplicit) then Continue;
     FFields:= FFields + [LowerCase(S.Name)];

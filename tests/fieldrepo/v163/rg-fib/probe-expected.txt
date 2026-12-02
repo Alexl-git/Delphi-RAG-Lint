@@ -1,0 +1,8 @@
+const DL_FIELDS_INFO ok rows=6 CUSTOMER|ID fib_version=2
+const DL_DATASETS_INFO ok rows=2 1 fib_version=5
+const DL_ENUMVALUES ok rows=3 COLOR|1 name=cBlue
+const DL_ERROR_MESSAGES ok rows=1 INTEG_27 fib_version=3 message=Duplicate customer
+dfm DL_FIELDS_INFO ok rows=6 CUSTOMER|ID fib_version=2
+dfm DL_DATASETS_INFO ok rows=2 1 fib_version=5
+dfm DL_ENUMVALUES ok rows=3 COLOR|1 name=cBlue
+dfm DL_ERROR_MESSAGES ok rows=1 INTEG_27 fib_version=3 message=Duplicate customer

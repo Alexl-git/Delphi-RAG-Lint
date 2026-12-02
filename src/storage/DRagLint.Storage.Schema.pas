@@ -652,6 +652,77 @@ const
   /// <summary>The CONCEPT tables ISymbolStore.HasConceptTables probes for (the FTS5 mirror is
   /// probed apart: it is absent on a SQLite build without FTS5).</summary>
   V156_CONCEPT_TABLES: array[0..3] of string = ('repo_copy', 'concept_fields', 'concept_texts', 'concept_links');
+
+  /// <summary>1.63 EXT163-EMIT (contract C1, CONTRACTS-163 sections 0.3 / 2): the per-file fact
+  /// tables of the 1.63 extractor bump -- string_exprs (X6-2), member_string_writes (X6-3) and
+  /// call_arg_counts (X6-5). Run by TSQLiteSymbolStore.Migrate through its additive TryExec on
+  /// every writable open; ADDITIVE and probed, so SCHEMA_VERSION / SCHEMA_READ_MIN do not move.</summary>
+  /// <remarks>
+  /// Written only by ISymbolStore.PutExtFacts (one file transaction, upsert on the row key, stale
+  /// rows deleted). Column semantics: TStringExprPartRow, TMemberStringWriteRow, TCallArgCountRow
+  /// in DRagLint.Core.Model. symbol_id (enclosing routine) is nullable like
+  /// call_literal_args.symbol_id, classified 'E' in SYMBOL_ID_COLUMN_CLASSES and leads an index
+  /// (the v0.85 FK rule). Readers join refs on (file_id, start_line, start_col).
+  /// </remarks>
+  SCHEMA_DDL_V163: array[0..7] of string = (
+    { X6-2: one row per PART of a string concatenation / Format call }
+    'CREATE TABLE IF NOT EXISTS string_exprs (' +
+    '  file_id       INTEGER NOT NULL REFERENCES files(id) ON DELETE CASCADE,' +
+    '  ordinal       INTEGER NOT NULL,' +
+    '  part_index    INTEGER NOT NULL,' +
+    '  symbol_id     INTEGER REFERENCES symbols(id) ON DELETE CASCADE,' +
+    '  line          INTEGER NOT NULL,' +
+    '  col           INTEGER NOT NULL,' +
+    '  shape         TEXT    NOT NULL,' +
+    '  part_line     INTEGER NOT NULL,' +
+    '  part_col      INTEGER NOT NULL,' +
+    '  part_kind     TEXT    NOT NULL,' +
+    '  part_text     TEXT    NOT NULL,' +
+    '  param_index   INTEGER NOT NULL DEFAULT -1,' +
+    '  fmt_arg_index INTEGER NOT NULL DEFAULT -1,' +
+    '  PRIMARY KEY (file_id, ordinal, part_index))',
+    'CREATE INDEX IF NOT EXISTS idx_string_exprs_pos ON string_exprs(file_id, line, col)',
+    'CREATE INDEX IF NOT EXISTS idx_string_exprs_sym ON string_exprs(symbol_id)',
+    { X6-3: a folded string value assigned to a member }
+    'CREATE TABLE IF NOT EXISTS member_string_writes (' +
+    '  file_id       INTEGER NOT NULL REFERENCES files(id) ON DELETE CASCADE,' +
+    '  ordinal       INTEGER NOT NULL,' +
+    '  symbol_id     INTEGER REFERENCES symbols(id) ON DELETE CASCADE,' +
+    '  line          INTEGER NOT NULL,' +
+    '  col           INTEGER NOT NULL,' +
+    '  target_text   TEXT    NOT NULL,' +
+    '  name_text     TEXT    NOT NULL,' +
+    '  receiver_text TEXT    NOT NULL DEFAULT '''',' +
+    '  value         TEXT    NOT NULL DEFAULT '''',' +
+    '  complete      INTEGER NOT NULL DEFAULT 0,' +
+    '  expr_ordinal  INTEGER NOT NULL DEFAULT -1,' +
+    '  PRIMARY KEY (file_id, ordinal))',
+    'CREATE INDEX IF NOT EXISTS idx_member_string_writes_pos  ON member_string_writes(file_id, line, col)',
+    'CREATE INDEX IF NOT EXISTS idx_member_string_writes_name ON member_string_writes(name_text COLLATE NOCASE)',
+    'CREATE INDEX IF NOT EXISTS idx_member_string_writes_sym  ON member_string_writes(symbol_id)',
+    { X6-5: the argument count of every call ref }
+    'CREATE TABLE IF NOT EXISTS call_arg_counts (' +
+    '  file_id    INTEGER NOT NULL REFERENCES files(id) ON DELETE CASCADE,' +
+    '  call_line  INTEGER NOT NULL,' +
+    '  call_col   INTEGER NOT NULL,' +
+    '  arg_count  INTEGER NOT NULL,' +
+    '  has_parens INTEGER NOT NULL,' +
+    '  PRIMARY KEY (file_id, call_line, call_col))');
+
+  /// <summary>1.63 EXT163-EMIT: the columns the bump adds to EXISTING tables (X6-1,
+  /// contract 0.4): refs.access_mode, written by UpsertReference from TReference.AccessMode;
+  /// FOLD-VREC (F8): symbol_extras.variant_path, written by PutExtFacts from
+  /// TSymbolExtraRow.VariantPath.</summary>
+  /// <remarks>NULL = not recorded (a pre-1.63 row, a ref that is no member access, a symbol in no
+  /// variant branch). Run by Migrate through TryExec (a duplicate column is tolerated); never
+  /// referenced from SCHEMA_DDL. Readers of variant_path probe for it (ColumnExists).</remarks>
+  SCHEMA_DDL_V163_ALTER: array[0..1] of string = (
+    'ALTER TABLE refs ADD COLUMN access_mode TEXT',
+    'ALTER TABLE symbol_extras ADD COLUMN variant_path TEXT');
+
+  /// <summary>The per-file 1.63 fact tables ISymbolStore.PutExtFacts replaces (the writer probes
+  /// for all of them; a store without them writes none of their rows).</summary>
+  V163_FILE_FACT_TABLES: array[0..2] of string = ('string_exprs', 'member_string_writes', 'call_arg_counts');
 /// <summary>True when an index whose stored schema_version is AFound can be opened
 /// for READING by this engine: AFound >= SCHEMA_READ_MIN (150 SC).</summary>
 /// <param name="AFound">The stored schema_version (ISymbolStore.IsSchemaCurrent's

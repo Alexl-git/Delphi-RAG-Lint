@@ -276,7 +276,8 @@ $builtins = @($json.rules | Where-Object { $_.source -eq 'builtin' })
 #   + fresh-instance-as-argument moved from .scm to built-in (MEM-B; .scm 113 -> 112).
 # 1.61 DOCDRIFT: +1 -> 370 (doc-engine-refresh, split out of doc-drift).
 # 1.62 INT: +3 -> 373 (data-clump, speculative-generality: Q2RULES; lookup-source-filtered: LOOKUP-LINT, OFF/opt-in).
-$ExpectedBuiltins = 373
+# 1.63 INT: +3 -> 376 (replace-temp-with-query, primitive-obsession, derived-variable: Q2RULES2 G-60, OFF).
+$ExpectedBuiltins = 376
 Assert ("built-in rule count = {0} (118 + doc-orphan-block + stat-gated-destructive + global-only-uses-edge + duplicate-global-decl + uses-global-census + with-hides-outer-symbol + review-marker-malformed + hardcoded-absolute-path + dfm-property-not-declared + dependent-project-not-recompiled + discarded-effect-free-result + query-name-with-effect + enum-read-inside-with + assert-with-side-effect + ifdef-undefined-symbol + review-marker-placeholder-hash + review-marker-reason-unreviewed + cycle-participant-unit + confusable-identifier + line-too-long + enum-bare-read-scoped + platform-divergent-define + enum-ordinal-persisted + 49 gaps-wave built-ins + ancestor-not-in-project + 6 wave-3 rules + 87 wave-v151 built-ins + 12 net v152 built-ins (1.52 INT12: OWNGATED -1 by-value-arg-before-assignment, ATTRRULES +1 debug-display-placeholder + 2 net v153 FR-LINT built-ins: schema-maxlen-drift, schema-length-bound + 2 v154 SQL: sql-param-mismatch, query-in-loop + 6 v154 EXPR + 7 v154 DFM + 8 v154 FLOW + 3 v154 SCHEMA + 19 v156 (18 new + fresh-instance-as-argument from .scm))); got {1}" -f $ExpectedBuiltins, $builtins.Count) ($builtins.Count -eq $ExpectedBuiltins)
 
 $docBuiltins = @($builtins | Where-Object { $_.category -eq 'documentation' })

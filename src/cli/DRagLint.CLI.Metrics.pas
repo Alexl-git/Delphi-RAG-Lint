@@ -43,17 +43,17 @@ const
   CTrendMinSnapshots = 2;
   CLevelAll = 'all';
   CUsageLine = 'usage: drag-lint metrics --db <file.sqlite> [--level routine,class,unit,folder|all] ' +
-    '[--in <path prefix>] [--top <n>] [--save] [--trend] [--json]';
+    '[--in <path prefix>] [--top <n>] [--save] [--trend] [--halstead] [--json]';
 
 type
   /// <summary>The flags metrics accepts.</summary>
-  TMetricsFlag = (mfDb, mfLevel, mfIn, mfTop, mfSave, mfTrend, mfJson, mfHelp, mfOutputEncoding);
+  TMetricsFlag = (mfDb, mfLevel, mfIn, mfTop, mfSave, mfTrend, mfJson, mfHelp, mfOutputEncoding, mfHalstead);
 
 const
   /// <summary>The spelling of each flag; the docs-sync guard reads this table as the verb's
   /// accepted-flag set.</summary>
   METRICS_FLAG_NAMES: array[TMetricsFlag] of string = ('--db', '--level', '--in', '--top', '--save',
-    '--trend', '--json', '--help', '--output-encoding');
+    '--trend', '--json', '--help', '--output-encoding', '--halstead');
   /// <summary>The flags that take the next token as their value.</summary>
   METRICS_VALUE_FLAGS = [mfDb, mfLevel, mfIn, mfTop, mfOutputEncoding];
   { The numbers a snapshot keeps per row and a trend compares, by JSON member name. }
@@ -71,6 +71,8 @@ type
     Trend     : Boolean;
     AsJson    : Boolean;
     ShowHelp  : Boolean;
+    { G-53, opt-in: parse the sources for Halstead / maintainability (JSON members, text mi column). }
+    Halstead  : Boolean;
   end;
 
 function Usage(const pWhy: string; pAsJson: Boolean): Integer;
@@ -174,6 +176,7 @@ begin
       mfJson : pOpts.AsJson:= True;
       mfHelp : pOpts.ShowHelp:= True;
       mfOutputEncoding: ; { consumed by Run before the dispatch; accepted so it is not "unknown" }
+      mfHalstead: pOpts.Halstead:= True;
     end;
     Inc(I);
   end;
@@ -187,6 +190,12 @@ begin
   Result:= if pValue = METRIC_NOT_MEASURED then '-' else IntToStr(pValue);
 end;
 
+{ G-53: the maintainability index (mean above routine level) with one decimal, '-' when not measured. }
+function MaintainabilityText(const pRow: TMetricRow): string;
+begin
+  Result:= if pRow.HalsteadRoutines = 0 then '-' else FormatFloat('0.0', pRow.Maintainability, TFormatSettings.Invariant);
+end;
+
 function CompareByCyclomatic(const pLeft, pRight: TMetricRow): Integer;
 begin
   Result:= pRight.Cyclomatic - pLeft.Cyclomatic;
@@ -198,26 +207,29 @@ begin
     Result:= pLeft.Line - pRight.Line;
 end;
 
-procedure WriteRowLine(const pRow: TMetricRow);
+{ pMi (metrics --halstead): the mi column after fan_out; without it the line is the 1.62 one. }
+procedure WriteRowLine(const pRow: TMetricRow; pMi: Boolean);
 var
   LPlace: string;
 begin
   LPlace:= '';
   if pRow.Level in [mlRoutine, mlClass] then
     LPlace:= Format('  %s:%d', [pRow.FilePath, pRow.Line]);
-  Writeln(Format('  %8d %6d %6d %8d %7d %8d %6d %6s %7s  %s%s', [pRow.Cyclomatic, pRow.CyclomaticMax,
+  var LMi: string:= if pMi then Format(' %5s', [MaintainabilityText(pRow)]) else '';
+  Writeln(Format('  %8d %6d %6d %8d %7d %8d %6d %6s %7s%s  %s%s', [pRow.Cyclomatic, pRow.CyclomaticMax,
     pRow.Routines, pRow.BodyLoc, pRow.Lines, pRow.CommentLines, pRow.Params, FanText(pRow.FanIn),
-    FanText(pRow.FanOut), pRow.Name, LPlace]));
+    FanText(pRow.FanOut), LMi, pRow.Name, LPlace]));
 end;
 
-procedure WriteHeaderLine;
+procedure WriteHeaderLine(pMi: Boolean);
 begin
-  Writeln(Format('  %8s %6s %6s %8s %7s %8s %6s %6s %7s  %s', ['cyclo', 'max', 'rtns', 'body_loc',
-    'lines', 'comments', 'params', 'fan_in', 'fan_out', 'name']));
+  var LMi: string:= if pMi then Format(' %5s', ['mi']) else '';
+  Writeln(Format('  %8s %6s %6s %8s %7s %8s %6s %6s %7s%s  %s', ['cyclo', 'max', 'rtns', 'body_loc',
+    'lines', 'comments', 'params', 'fan_in', 'fan_out', LMi, 'name']));
 end;
 
 { One table: the rows with the highest cyclomatic value first, cut at pTop (0 = all). }
-procedure WriteTable(const pTitle: string; const pRows: TArray<TMetricRow>; pTop: Integer);
+procedure WriteTable(const pTitle: string; const pRows: TArray<TMetricRow>; pTop: Integer; pMi: Boolean);
 var
   LRows: TArray<TMetricRow>;
   LShown: Integer;
@@ -232,9 +244,9 @@ begin
   else
     Writeln(Format('%s: %d', [pTitle, Length(LRows)]));
   if LShown > 0 then
-    WriteHeaderLine;
+    WriteHeaderLine(pMi);
   for var I:= 0 to LShown - 1 do
-    WriteRowLine(LRows[I]);
+    WriteRowLine(LRows[I], pMi);
 end;
 
 procedure WriteSections(const pReport: TMetricsReport; pTop: Integer);
@@ -272,14 +284,18 @@ begin
     'body_loc %d (max %d), lines %d, comment lines %d', [pReport.Total.Units, pReport.Total.Classes,
     pReport.Total.Interfaces, pReport.Total.Routines, pReport.Total.Cyclomatic, pReport.Total.CyclomaticMax,
     pReport.Total.BodyLoc, pReport.Total.BodyLocMax, pReport.Total.Lines, pReport.Total.CommentLines]));
+  if pReport.Total.HalsteadRoutines > 0 then
+    Writeln(Format('maintainability index (0..100): mean %s, lowest %s over %d measured routine(s); Halstead volume %s',
+      [MaintainabilityText(pReport.Total), FormatFloat('0.0', pReport.Total.MaintainabilityMin, TFormatSettings.Invariant),
+      pReport.Total.HalsteadRoutines, FormatFloat('0', pReport.Total.HalsteadVolume, TFormatSettings.Invariant)]));
   if mlFolder in pOpts.Levels then
-    WriteTable('folders', pReport.Folders, pOpts.Top);
+    WriteTable('folders', pReport.Folders, pOpts.Top, pReport.HalsteadMeasured);
   if mlUnit in pOpts.Levels then
-    WriteTable('units', pReport.Units, pOpts.Top);
+    WriteTable('units', pReport.Units, pOpts.Top, pReport.HalsteadMeasured);
   if mlClass in pOpts.Levels then
-    WriteTable('classes', pReport.Classes, pOpts.Top);
+    WriteTable('classes', pReport.Classes, pOpts.Top, pReport.HalsteadMeasured);
   if mlRoutine in pOpts.Levels then
-    WriteTable('routines', pReport.Routines, pOpts.Top);
+    WriteTable('routines', pReport.Routines, pOpts.Top, pReport.HalsteadMeasured);
   WriteSections(pReport, pOpts.Top);
 end;
 
@@ -585,6 +601,7 @@ begin
     Exit(RunTrend(pOpts));
   LOptions:= DefaultMetricsOptions;
   LOptions.PathPrefix:= pOpts.PathPrefix;
+  LOptions.Halstead:= pOpts.Halstead;
   try
     LReport:= LoadMetrics(pOpts.DbPath, LOptions);
   except

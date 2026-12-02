@@ -6,7 +6,13 @@ unit TeardownProbe.Threads;
   IDE does at exit) joins it with a short budget through JoinOrPin and, on
   timeout, abandons it. The host then unloads the package and releases the
   event: before the fix the worker wakes in an unmapped image and rtl's
-  ThreadProc reads its VMT there -- the owner's rtl370 shutdown AV. }
+  ThreadProc reads its VMT there -- the owner's rtl370 shutdown AV.
+
+  v1.63 SHUT2 (H2): in mode 'queue' initialization instead queues a closure
+  (code and interface VMT in THIS package) on the main thread, as the plugin's
+  ~30 Queue / ForceQueue sites do; finalization stops the owned queue as the
+  plugin's Editor finalization does. Before the fix the host's CheckSynchronize
+  after the unload calls into the unmapped image. }
 
 interface
 
@@ -22,6 +28,10 @@ uses
 const
   /// Environment variable naming the host's gate event.
   GATE_ENV = 'DL_TEARDOWN_PROBE_GATE';
+  /// Environment variable naming the scenario (see TeardownHost.dpr).
+  MODE_ENV = 'DL_TEARDOWN_PROBE_MODE';
+  /// The H2 scenario: queue a closure instead of starting a worker.
+  MODE_QUEUE = 'queue';
   /// The finalization join budget: far shorter than the host's gate delay.
   PROBE_JOIN_MS = 100;
   /// The worker never waits longer than this for the gate.
@@ -40,6 +50,7 @@ type
 var
   GProbe: TProbeThread = nil;
   GGate : THandle = 0;
+  GQueuedRan: Boolean = False;
 
 constructor TProbeThread.Create(AGate: THandle);
 begin
@@ -54,9 +65,13 @@ end;
 
 initialization
   GGate:= OpenEvent(SYNCHRONIZE, False, PChar(GetEnvironmentVariable(GATE_ENV)));
-  if GGate <> 0 then GProbe:= TProbeThread.Create(GGate);
+  if GetEnvironmentVariable(MODE_ENV) = MODE_QUEUE then
+    ForceQueueOwned(procedure begin GQueuedRan:= True; end)
+  else if GGate <> 0 then
+    GProbe:= TProbeThread.Create(GGate);
 
 finalization
+  StopOwnedQueue;
   if JoinOrPin(GProbe, PROBE_JOIN_MS, 'probe') then GProbe.Free;
   GProbe:= nil;
 
