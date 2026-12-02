@@ -88,6 +88,25 @@ type
     Dataset: TDfmrDataset;
     /// <summary>Where its rows come from.</summary>
     Source: TLookupDatasetSource;
+    /// <summary>Ranking key K5 (1.63): for a data module candidate 0 = the .dpr auto-creates it BEFORE the form, 1 =
+    /// after the form, not auto-created, or the order is not known; 0 for every other candidate (K3 orders those).</summary>
+    LoadOrder: Integer;
+  end;
+
+  /// <summary>K5 route proof: does the server's lookup cache serve a table?</summary>
+  TLookupRouteState = (rsProved, rsNotServed, rsUnknown);
+
+  /// <summary>The answer of LookupRouteProof.</summary>
+  TLookupRoute = record
+    /// <summary>rsProved: the table is in region DL-LOOKUP-TABLES; rsNotServed: the region is read and the table is
+    /// not in it; rsUnknown: the unit or its region cannot be read (Reason says why).</summary>
+    State: TLookupRouteState;
+    /// <summary>The server unit read.</summary>
+    UnitFile: string;
+    /// <summary>Why rsUnknown; '' otherwise.</summary>
+    Reason: string;
+    /// <summary>Every table the region lists, in its order; nil when rsUnknown.</summary>
+    Tables: TArray<string>;
   end;
 
   /// <summary>One lookup field to resolve.</summary>
@@ -180,7 +199,7 @@ type
 /// <summary>Resolves the holder dataset of one lookup field (spec 3-4).</summary>
 /// <param name="pRequest">The lookup field.</param>
 /// <param name="pOptions">Facts, settings, fallback probe.</param>
-/// <returns>The resolution: the candidates ranked (K1 proof, K2 stored, K3 origin, K4 opened, K6 name), the chosen one,
+/// <returns>The resolution: the candidates ranked (K1 proof, K2 stored, K3 origin, K4 opened, K5 load order, K6 name), the chosen one,
 /// the status and the write-dfm default (Checked only for lsProved / lsAccepted). A current dataset that reads the
 /// table, or the one LOOKUP_DATASET names, is chosen whatever else exists (a filtered one with a warning); a FILTERED
 /// holder nobody named is never chosen; no usable holder = lsLayer when the fallback probe offers one, else lsBlocked
@@ -206,6 +225,19 @@ function HoldersOfTable(const pTable: string; const pOptions: TLookupOptions): T
 /// <returns>The table name; '' when not known (the reference is no dataset of the form, an ancestor, a frame it hosts
 /// or a reachable data module, or its table is not known).</returns>
 function TableOfRef(const pFormFile, pRefName: string; const pOptions: TLookupOptions; out pReason: string): string;
+
+/// <summary>K5 (PLAN-163; LOOKUP spec 5.4 rev 2): proves from the committed ORM3 server cache unit that the server's
+/// lookup route serves a table.</summary>
+/// <param name="pServerUnit">The server cache unit (uDLLookupCache_SERVER.PAS); read only, never written.</param>
+/// <param name="pTable">The lookup table; compared without case.</param>
+/// <returns>rsProved when the ONE region `// region DL-LOOKUP-TABLES` .. `// endregion DL-LOOKUP-TABLES` of the unit
+/// lists `TableName: '&lt;pTable&gt;'`; rsNotServed when that region is read and does not list it; rsUnknown (with the
+/// reason) when the file is missing or unreadable, or the region is absent, repeated, unterminated or lists no
+/// table -- an unknown is never a proof.</returns>
+/// <remarks>Reads the file text as it is on disk (the working copy, not the version control state). The route is
+/// the generic cmdTableLoad route with SRC=LOOKUP (spec 5.4): the region IS its whitelist, since
+/// DLLookupAnswerTableLoad answers only the tables the region registers. Never raises; thread-safe (no state).</remarks>
+function LookupRouteProof(const pServerUnit, pTable: string): TLookupRoute;
 
 implementation
 
@@ -245,6 +277,18 @@ const
   LOADER_MEMBERS: TArray<string> = ['LoadFromStream', 'EmptyDataSet', 'CachedUpdates'];
   MASTER_PROPS: TArray<string> = ['MasterSource', 'MasterFields', 'DataSource', 'DataSetField'];
   OPEN_MEMBERS: TArray<string> = ['Open', 'Active'];
+  { 1.63 X6-1: filter members whose READ changes no rows (a value, not an object the code can change through) }
+  READ_SAFE_MEMBERS: TArray<string> = ['Filter', 'Filtered', 'MasterFields', 'OnFilterRecord'];
+  ACCESS_READ = 'read';
+  { the bare write a code-created holder's one creating assignment gives (TLookupMention.Context) }
+  ASSIGN_CONTEXT = 'assign:';
+  { a loader whose name is not known (no mention context names it) }
+  LOADER_UNNAMED = '?';
+  { K5: a data module the .dpr auto-creates before the form / anything else }
+  LOAD_BEFORE = 0;
+  LOAD_OTHER = 1;
+  REGION_BEGIN = '// region DL-LOOKUP-TABLES';
+  REGION_END = '// endregion DL-LOOKUP-TABLES';
   RECS_PROPS: TArray<string> = ['FetchOptions.RecsMax', 'FetchOptions.RecsSkip'];
   KIND_DATAMODULE = 'datamodule';
   KIND_FRAME = 'frame';
@@ -524,9 +568,46 @@ begin
     and not InList(pMember, pSettings.UnsafeMembers);
 end;
 
-{ The verdict on one mention; False = it passes. }
-function Classify(const pMention: TLookupMention; const pKind, pPrefix: string; const pSettings: TLookupSettings;
-  pLoader: Boolean; out pEvidence: TLookupEvidence): Boolean;
+{ 1.63 X6-3: the SQL a mention's statement sets in code, tested like a DFM SELECT (spec 3.1); False = it passes. }
+function CodeSqlDoubt(const pMention: TLookupMention; const pKind, pPrefix, pTable: string;
+  out pEvidence: TLookupEvidence): Boolean;
+var
+  VDataset: TDfmrDataset;
+  VSource: TLookupDatasetSource;
+  VFound: TArray<TLookupEvidence>;
+  VItem: TLookupEvidence;
+begin
+  pEvidence := Default(TLookupEvidence);
+  VDataset := Default(TDfmrDataset);
+  VDataset.Sql := pMention.CodeSql;
+  VSource := SourceOfDataset(VDataset);
+  VFound := nil;
+  if (VSource.TableName <> '') and not SameText(VSource.TableName, pTable) then
+    VFound := [Ev(pKind, 'the SQL set in code reads ' + VSource.TableName + ', not ' + pTable, False)]
+  else
+  begin
+    VSource.TableName := pTable;
+    SqlTest(VDataset, VSource, VFound);
+  end;
+  Result := Length(VFound) > 0;
+  if not Result then
+    Exit;
+  pEvidence := VFound[0];
+  for VItem in VFound do
+    if VItem.Filtered then
+    begin
+      pEvidence := VItem;
+      Break;
+    end;
+  pEvidence := Ev(pKind, pPrefix + 'SQL set in code ' + pEvidence.Text.Replace(' in the DFM', ''), pEvidence.Filtered,
+    pMention.FileName, pMention.Line);
+end;
+
+{ The verdict on one mention; False = it passes. pLoader: '' = the holder is no code-created one; else it is filled by a
+  loader -- its bare name, or LOADER_UNNAMED -- and its one creating write, LoadFromStream / EmptyDataSet / CachedUpdates
+  and passing the field to that loader are its load. }
+function Classify(const pMention: TLookupMention; const pKind, pPrefix, pTable: string; const pSettings: TLookupSettings;
+  const pLoader: string; out pEvidence: TLookupEvidence): Boolean;
 begin
   pEvidence := Default(TLookupEvidence);
   Result := True;
@@ -538,20 +619,29 @@ begin
       pEvidence := Ev(pKind, pPrefix + 'Open with an argument (replaces the SQL)', False, pMention.FileName, pMention.Line);
     end
     else if InList(pMention.Member, FILTER_MEMBERS) and not InList(pMention.Member, pSettings.SafeMembers) then
-      pEvidence := Ev(pKind, pPrefix + pMention.Member, True, pMention.FileName, pMention.Line)
-    else if pLoader and InList(pMention.Member, LOADER_MEMBERS) then
+    begin
+      { 1.63 X6-1: reading a filter value (`if X.Filtered then`) changes no rows }
+      Result := not (InList(pMention.Member, READ_SAFE_MEMBERS) and SameText(pMention.Access, ACCESS_READ));
+      if Result then
+        pEvidence := Ev(pKind, pPrefix + pMention.Member, True, pMention.FileName, pMention.Line);
+    end
+    else if (pLoader <> '') and InList(pMention.Member, LOADER_MEMBERS) then
       Result := False
+    else if SameText(pMention.Member, 'SQL') and pMention.CodeSqlKnown then
+      Result := CodeSqlDoubt(pMention, pKind, pPrefix, pTable, pEvidence)
     else
       pEvidence := Ev(pKind, pPrefix + pMention.Member, False, pMention.FileName, pMention.Line);
   end
   else if InList(pMention.Context, PASS_CONTEXTS) then
+    Result := False
+  else if (pLoader <> '') and ((pMention.Context = ASSIGN_CONTEXT) or SameText(pMention.Context, 'arg:' + pLoader)) then
     Result := False
   else
     pEvidence := Ev(if pKind = 'member' then 'escape' else pKind, pPrefix + 'escapes'
       + (if pMention.Context <> '' then ' (' + pMention.Context + ')' else ''), False, pMention.FileName, pMention.Line);
 end;
 
-procedure CodeProof(var pCand: TLookupCandidate; const pOptions: TLookupOptions; pLoader: Boolean);
+procedure CodeProof(var pCand: TLookupCandidate; const pOptions: TLookupOptions; const pLoader: string);
 var
   VFacts: ILookupFacts;
   VMention: TLookupMention;
@@ -575,14 +665,14 @@ begin
     for VMention in VFacts.Mentions(pCand.FieldQName) do
     begin
       VOpened := VOpened or InList(VMention.Member, OPEN_MEMBERS);
-      if Classify(VMention, 'member', '', pOptions.Settings, pLoader, VEvidence) then
+      if Classify(VMention, 'member', '', pCand.TableName, pOptions.Settings, pLoader, VEvidence) then
         pCand.Reasons := pCand.Reasons + [VEvidence];
     end;
   if pCand.Origin <> loCodeCreated then
   begin
     for VHandler in VFacts.EventHandlers(pCand.OwnerFile, VComponent) do
       for VMention in VFacts.HandlerMentions(VHandler) do
-        if Classify(VMention, 'event', VHandler + ' ', pOptions.Settings, False, VEvidence) then
+        if Classify(VMention, 'event', VHandler + ' ', pCand.TableName, pOptions.Settings, '', VEvidence) then
           pCand.Reasons := pCand.Reasons + [VEvidence];
     for VMention in VFacts.UnresolvedMentions(VComponent) do
       pCand.Reasons := pCand.Reasons + [if SameText(VMention.Context, 'arg:FindComponent') then
@@ -681,12 +771,16 @@ var
   VOrigin: TLookupOrigin;
   VFile, VUnitText, VUnitFile: string;
   VAncestors: TArray<string>;
-  VI: Integer;
+  VI, VFormOrdinal: Integer;
 begin
   Result := nil;
   VUnitFile := ChangeFileExt(pFormFile, PAS_EXT);
   if pOptions.Facts.HasIndex then
   begin
+    VFormOrdinal := NO_CHOICE;
+    for VModule in pOptions.Facts.Modules do
+      if (pFormFile <> '') and SameText(ExpandFileName(VModule.DfmFile), ExpandFileName(pFormFile)) then
+        VFormOrdinal := VModule.DprOrdinal;
     for VModule in pOptions.Facts.Modules do
     begin
       if ((not pAllKinds) and not SameText(VModule.Kind, KIND_DATAMODULE))
@@ -701,7 +795,12 @@ begin
       for VI := 0 to High(VCands) do
       begin
         if SameText(VModule.Kind, KIND_DATAMODULE) then
+        begin
           ModuleReach(VCands[VI], VModule);
+          { K5 (X6-4): the .dpr creates the data module before the form }
+          VCands[VI].LoadOrder := if (VModule.DprOrdinal >= 0) and (VFormOrdinal >= 0)
+            and (VModule.DprOrdinal < VFormOrdinal) then LOAD_BEFORE else LOAD_OTHER;
+        end;
         if VOrigin = loModuleNotInUses then
           VCands[VI].NeedsUses := VModule.UnitName;
       end;
@@ -759,7 +858,7 @@ begin
       VCand.Reasons := VCand.Reasons + [Ev('loader', 'the where argument is not known', False, VLoad.FileName, VLoad.Line)]
     else if not VLoad.WhereIsEmptyLiteral then
       VCand.Reasons := VCand.Reasons + [Ev('loader', 'loads with a where argument', True, VLoad.FileName, VLoad.Line)];
-    CodeProof(VCand, pOptions, True);
+    CodeProof(VCand, pOptions, if VLoad.Loader <> '' then VLoad.Loader else LOADER_UNNAMED);
     Result := Result + [VCand];
   end;
 end;
@@ -771,7 +870,7 @@ begin
   Result := if pOpened = opYes then 0 else if pOpened = opUnknown then 1 else 2;
 end;
 
-{ K1-K5 (K5 is not available in 1.62: X6-4); 0 = equal. }
+{ K1-K5 (K5 since 1.63: the .dpr's CreateForm order, LoadOrder); 0 = equal. }
 function CompareKeys(const pA, pB: TLookupCandidate): Integer;
 begin
   Result := Ord(pA.Proof) - Ord(pB.Proof);
@@ -781,6 +880,8 @@ begin
     Result := Ord(pA.Origin) - Ord(pB.Origin);
   if Result = 0 then
     Result := OpenedRank(pA.Opened) - OpenedRank(pB.Opened);
+  if Result = 0 then
+    Result := pA.LoadOrder - pB.LoadOrder;
 end;
 
 procedure SortCandidates(var pCands: TArray<TLookupCandidate>);
@@ -1043,7 +1144,7 @@ begin
   for VI := 0 to High(VCands) do
   begin
     if VCands[VI].Origin <> loCodeCreated then
-      CodeProof(VCands[VI], VOptions, False);
+      CodeProof(VCands[VI], VOptions, '');
     VCands[VI].Proof := ProofOf(VCands[VI].Reasons);
   end;
   if StartsText('@code:', pRequest.Stored) then
@@ -1123,7 +1224,7 @@ begin
   for VI := 0 to High(Result) do
   begin
     if Result[VI].Origin <> loCodeCreated then
-      CodeProof(Result[VI], pOptions, False);
+      CodeProof(Result[VI], pOptions, '');
     Result[VI].Proof := ProofOf(Result[VI].Reasons);
   end;
   SortCandidates(Result);
@@ -1152,6 +1253,45 @@ begin
   pReason := if Result = '' then VAll[VI].Source.Reason else '';
 end;
 
+function LookupRouteProof(const pServerUnit, pTable: string): TLookupRoute;
+var
+  VText: string;
+  VStart, VStop: Integer;
+  VMatch: TMatch;
+begin
+  Result := Default(TLookupRoute);
+  Result.UnitFile := pServerUnit;
+  Result.State := rsUnknown;
+  VText := '';
+  if not FileExists(pServerUnit) then
+    Result.Reason := 'the server unit is not found: ' + pServerUnit
+  else
+    try
+      VText := TFile.ReadAllText(pServerUnit);
+    except
+      on E: Exception do
+        Result.Reason := 'the server unit is not readable: ' + E.Message;
+    end;
+  VStart := Pos(REGION_BEGIN, VText);
+  VStop := if VStart > 0 then Pos(REGION_END, VText, VStart) else 0;
+  if Result.Reason <> '' then
+    Exit;
+  if VStart = 0 then
+    Result.Reason := 'the server unit has no region DL-LOOKUP-TABLES'
+  else if Pos(REGION_BEGIN, VText, VStart + Length(REGION_BEGIN)) > 0 then
+    Result.Reason := 'the server unit has region DL-LOOKUP-TABLES twice'
+  else if VStop = 0 then
+    Result.Reason := 'region DL-LOOKUP-TABLES has no endregion'
+  else
+  begin
+    for VMatch in TRegEx.Matches(Copy(VText, VStart, VStop - VStart), 'TableName\s*:\s*''([^'']*)''', [roIgnoreCase]) do
+      Result.Tables := Result.Tables + [VMatch.Groups[1].Value];
+    if Length(Result.Tables) = 0 then
+      Result.Reason := 'region DL-LOOKUP-TABLES lists no table'
+    else
+      Result.State := if InList(pTable, Result.Tables) then rsProved else rsNotServed;
+  end;
+end;
 initialization
   GScans := TDictionary<string, TScanned>.Create;
 
