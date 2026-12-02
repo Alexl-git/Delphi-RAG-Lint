@@ -35,8 +35,8 @@ type
 /// <param name="pExtra">Source fields the repository table does not have.</param>
 /// <param name="pMissing">Repository columns the source does not have.</param>
 /// <remarks>
-/// Names compare case-insensitively. FIB$VERSION is ignored in the source
-/// (owner ruling A4: the version column is not migrated).
+/// Names compare case-insensitively. FIB$VERSION is never an extra field of the source; a FIB_VERSION column
+/// of pTable (schema 8, PLAN-163 N1) is read from the source field FIB$VERSION.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.FbImport.ImportTableFromDataSet (DRagLint.FieldRepo.FbImport.pas)</para>
 /// <para>Calls: DRagLint.FieldRepo.Schema.TRepoTable.FindColumn, SameText</para>
@@ -70,14 +70,16 @@ function ImportTableFromDataSet(pSource: TDataSet; pTarget: TFDConnection;  // d
   const pTable: TRepoTable): Integer;
 
 /// <summary>Copies one Firebird registry (FIB$) dataset into the repository table of the same name.</summary>
-/// <param name="pSource">The FIB$ dataset (v1 column shape; FIB$VERSION ignored).</param>
+/// <param name="pSource">The FIB$ dataset (v1 column shape, FIB$VERSION optional).</param>
 /// <param name="pTarget">An open, writable repository of any schema version.</param>
 /// <param name="pTargetName">Repository table name, e.g. DL_FIELDS_INFO.</param>
 /// <returns>Rows copied.</returns>
 /// <exception cref="ERepoError">The source columns do not match the table, or the table is unknown.</exception>
 /// <remarks>The Firebird registry has the schema-1 columns only: the source is compared against the schema-1 column
 /// list whatever the target version is, and columns a newer schema added (CALC_BODY, DOMAIN_NAME, ...) stay NULL.
-/// An ALIGNMENT of -2 (TableTools: not set) becomes NULL; every other value is copied.</remarks>
+/// An ALIGNMENT of -2 (TableTools: not set) becomes NULL; every other value is copied.
+/// FIB$VERSION (1.63, PLAN-163 N1): copied into FIB_VERSION when the source has the field and the target table
+/// has the column (schema 8: DL_FIELDS_INFO, DL_DATASETS_INFO, DL_ERROR_MESSAGES); otherwise ignored.</remarks>
 function ImportSourceDataSet(pSource: TDataSet; pTarget: TFDConnection; const pTargetName: string): Integer;  // dl:ok unused-public-symbol@9e0e -- REVIEWED 2026-11-23: public API of the importer: tests/fieldrepo/FbImportTests.dpr calls it directly (error paths); outside this project index
 /// <summary>Imports the FIB$ registry tables of a Firebird database into a repository.</summary>
 /// <param name="pConnectionString">FireDAC-style 'Database=..;User=..;Password=..' list separated by ';'.</param>
@@ -156,6 +158,15 @@ begin
   Result := string.Join(', ', pNames);
 end;
 
+{ The source field a repository column is read from; nil when there is none. FIB_VERSION (schema 8, PLAN-163 N1)
+  falls back to the Firebird name FIB$VERSION. }
+function SourceField(pSource: TDataSet; const pColumn: string): TField;
+begin
+  Result := pSource.FindField(pColumn);
+  if (Result = nil) and SameText(pColumn, REPO_COL_FIB_VERSION) then
+    Result := pSource.FindField(FIB_VERSION_COLUMN);
+end;
+
 procedure CheckSourceColumns(pSource: TDataSet; const pTable: TRepoTable;
   out pExtra, pMissing: TArray<string>);
 var
@@ -175,7 +186,7 @@ begin
       Extra := Extra + [Name];
   end;
   for Col in pTable.Columns do
-    if pSource.FindField(Col.Name) = nil then
+    if SourceField(pSource, Col.Name) = nil then
       Missing := Missing + [Col.Name];
   pExtra := Extra;
   pMissing := Missing;
@@ -278,7 +289,7 @@ begin
     PrepareParams(Query, pTable);
     SetLength(Fields, Length(pTable.Columns));
     for I := 0 to High(Fields) do
-      Fields[I] := pSource.FieldByName(pTable.Columns[I].Name);  // dl:ok field-by-name-in-loop@0e05 -- this IS the loop that builds the TField cache, run once per import
+      Fields[I] := SourceField(pSource, pTable.Columns[I].Name); // never nil: CheckSourceColumns found every column
     pSource.First;
     while not pSource.Eof do
     begin
@@ -292,15 +303,34 @@ begin
   end;
 end;
 
-function ImportSourceDataSet(pSource: TDataSet; pTarget: TFDConnection; const pTargetName: string): Integer;
+{ The FIB_VERSION column of pTargetName in the target's own schema; False below schema 8 and for DL_ENUMVALUES. }
+function TargetFibVersionColumn(pTarget: TFDConnection; const pTargetName: string; out pColumn: TRepoColumn): Boolean;
 var
   Table: TRepoTable;
 begin
+  pColumn := Default(TRepoColumn);
+  for Table in RepoTablesFor(RepoSchemaVersion(pTarget)) do
+    if SameText(Table.Name, pTargetName) then
+      Exit(Table.FindColumn(REPO_COL_FIB_VERSION, pColumn));
+  Result := False;
+end;
+
+function ImportSourceDataSet(pSource: TDataSet; pTarget: TFDConnection; const pTargetName: string): Integer;
+var
+  Table, Work: TRepoTable;
+  VersionCol: TRepoColumn;
+begin
   { the source shape is the schema-1 table; its columns are a subset of every later schema's, so the INSERT works
-    on a v2 target and leaves the v2-only columns NULL }
+    on a v2 target and leaves the v2-only columns NULL. N1 (1.63): FIB$VERSION, when the source has it and the
+    target table has FIB_VERSION (schema 8), is copied too. }
   for Table in RepoTablesFor(REPO_SCHEMA_MIN_VERSION) do
     if SameText(Table.Name, pTargetName) then
-      Exit(ImportTableFromDataSet(pSource, pTarget, Table));
+    begin
+      Work := Table;
+      if (pSource.FindField(FIB_VERSION_COLUMN) <> nil) and TargetFibVersionColumn(pTarget, pTargetName, VersionCol) then
+        Work.Columns := Work.Columns + [VersionCol];
+      Exit(ImportTableFromDataSet(pSource, pTarget, Work));
+    end;
   raise ERepoError.CreateFmt('Not a repository table: %s', [pTargetName]);
 end;
 
