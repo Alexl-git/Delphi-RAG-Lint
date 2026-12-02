@@ -374,7 +374,9 @@ begin
   { never opened }
   Facts:= IndexedSameForm('never-opened', [M('Locate')], F);
   R:= ResolveLookupSource(Req(F, '', ''), Opts(Facts));
-  Check('never opened: still PROVED, warning', (R.Status = lsProved) and HasText(R.Warnings, 'never opened'), Dump(R));
+  { 1.63 REVFIX A (owner default RANKED): a proof on a dataset nothing opens is not a proof -- RANKED, unchecked }
+  Check('never opened: RANKED (not PROVED), unchecked, reason + warning', (R.Status = lsRanked) and not R.Checked
+    and R.Reason.Contains('never opened') and HasText(R.Warnings, 'never opened'), Dump(R));
   { unresolved mention (S-NAME) }
   Facts:= IndexedSameForm('s-name', [M('Open')], F);
   Facts.Unresolved.Add('QRYUNITS', [M('Close', 60)]);
@@ -700,15 +702,15 @@ begin
   Rq.Table:= 'CUSTOMER';
   R:= ResolveLookupSource(Rq, O);
   { 1.63 X6-3: with the index facts read, the code SQL ('SELECT ID FROM CUSTOMER', unfiltered) is tested like DFM SQL
-    and passes -> PROVED, still warned as never opened; an index without the facts (pre-1.63 stamp) keeps the 1.62
-    answer RANKED "SQL set in code". }
+    and passes, but nothing opens qryCust -> RANKED "never opened" (1.63 REVFIX A; was PROVED + a warning); an index
+    without the facts (pre-1.63 stamp) keeps the 1.62 answer RANKED "SQL set in code". }
   var CustSqlKnown:= False;
   for X in Facts.Mentions('dmMain.TdmMain.qryCust') do
     if SameText(X.Member, 'SQL') and X.CodeSqlKnown then
       CustSqlKnown:= True;
   if CustSqlKnown then
-    Check('IX CUSTOMER: dmMain.qryCust PROVED (1.63 code SQL unfiltered), warned never opened',
-      (R.Status = lsProved) and (ChosenRef(R) = 'dmMain.qryCust') and (Length(R.Warnings) > 0)
+    Check('IX CUSTOMER: dmMain.qryCust RANKED never opened (1.63 code SQL unfiltered, nothing opens it)',
+      (R.Status = lsRanked) and R.Reason.Contains('never opened') and (ChosenRef(R) = 'dmMain.qryCust') and (Length(R.Warnings) > 0)
       and R.Warnings[High(R.Warnings)].Contains('never opened'), Dump(R))
   else
     Check('IX CUSTOMER: dmMain.qryCust RANKED (SQL set in code, no 1.63 facts)', (R.Status = lsRanked)

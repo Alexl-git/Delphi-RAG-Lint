@@ -44,6 +44,12 @@ try {
   V163-Check 'X6-5 negative: every row joins a call ref' (($null -ne $orphan) -and ([int]$orphan[0].n -eq 0)) "n=$(if ($orphan) { $orphan[0].n } else { 'query failed' })"
   $pc = V163-Sql $Exe $i.Db "SELECT c.arg_count AS lit, a.arg_count AS cnt FROM call_literal_args c JOIN call_arg_counts a ON a.file_id = c.file_id AND a.call_line = c.call_line AND a.call_col = c.call_col WHERE c.call_line = 34"
   V163-Check 'X6-5 positive control: agrees with call_literal_args.arg_count' (($null -ne $pc) -and (@($pc).Count -eq 1) -and ([int]$pc[0].lit -eq [int]$pc[0].cnt)) ''
+  # REVFIX (REV-163b "not established"): AddArgCount keys its row on References.Last, so a call ref that is not
+  # the LAST ref when it runs would lose its row. Every call ref of the fixture -- inherited (bare / with args),
+  # nested Open(Pick(Format(.., [..]))), statement Self.Open2 -- must have one. 13 call refs (7 + 6) keep it non-vacuous.
+  $cr = V163-Sql $Exe $i.Db ("SELECT COUNT(*) AS n, SUM(CASE WHEN EXISTS (SELECT 1 FROM call_arg_counts a WHERE a.file_id = r.file_id " +
+                             "AND a.call_line = r.start_line AND a.call_col = r.start_col) THEN 0 ELSE 1 END) AS miss FROM refs r WHERE r.kind = 'call'")
+  V163-Check 'X6-5 every call ref has its call_arg_counts row (call ref emitted last)' (($null -ne $cr) -and ([int]$cr[0].n -eq 13) -and ([int]$cr[0].miss -eq 0)) "calls=$(if ($cr) { $cr[0].n } else { 'query failed' }) missing=$(if ($cr) { $cr[0].miss } else { '' })"
 }
 finally { }
 V163-Finish 'run_v163_X6_t0' $work -Keep:$KeepScratch
