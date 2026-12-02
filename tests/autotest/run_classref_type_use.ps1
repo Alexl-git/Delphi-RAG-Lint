@@ -15,6 +15,7 @@
     POS-CLASS TItemA type_use binds to the class (positive control: unchanged path)
     POS-CTOR  `TItemA.Create` member-access has a certain edge to TItemA.Create (control)
     CTOR-VAR  `C.Create` (C: TItemClass) member-access binds to TItemA.Create
+    CTOR-IDX  `ItemClasses[I].Create` (const array of TItemClass) binds to TItemA.Create
 
   Usage: pwsh -File tests\autotest\run_classref_type_use.ps1 [-Exe <drag-lint.exe>]
 #>
@@ -92,6 +93,10 @@ Check 'POS-CTOR TItemA.Create binds with an edge' (($null -ne $p) -and ($p.q -eq
 $v = $byLine[35]
 Check 'CTOR-VAR C.Create (C: TItemClass) binds to TItemA.Create' (($null -ne $v) -and ($v.q -eq 'CrBase.TItemA.Create') -and ([int]$v.ne -eq 1)) `
   $(if ($v) { "q=$($v.q) edges=$($v.ne)" } else { 'no ref' })
+
+$x = $byLine[39]
+Check 'CTOR-IDX ItemClasses[I].Create (array of TItemClass) binds to TItemA.Create' (($null -ne $x) -and ($x.q -eq 'CrBase.TItemA.Create') -and ([int]$x.ne -eq 1)) `
+  $(if ($x) { "q=$($x.q) edges=$($x.ne)" } else { 'no ref' })
 
 if ($script:fail) { Write-Host 'run_classref_type_use: FAIL'; exit 1 }
 Write-Host 'run_classref_type_use: PASS'
