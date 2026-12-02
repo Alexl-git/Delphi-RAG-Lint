@@ -69,7 +69,9 @@ and the report says `index: none`.
   the index does not hold) = a doubt. The event handlers the DFM assigns are searched too. Settings
   `fieldrepo.lookup.safe_members` / `unsafe_members` adjust the list.
 * **Reachability**: a data module must have its global variable and no construction in code.
-* **Opened**: `Active = True` or an `Open` / `Active` mention; "never opened" is a warning, never a block.
+* **Opened**: `Active = True` or an `Open` / `Active` mention. A holder nothing opens is never PROVED (1.63):
+  it drops to RANKED, unchecked, reason "never opened", with the warning; never a block (a dynamic open the index
+  cannot see keeps it a candidate). Without an index (DFM only) nothing is known about opening: unchanged.
 
 ## Status
 
