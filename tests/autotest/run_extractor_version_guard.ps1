@@ -88,6 +88,10 @@ foreach ($a in @('DRagLint.Analysis.Cfg.pas', 'DRagLint.Analysis.DataFlow.pas', 
 # StrsTrim := False, which decides whether a stored TEXT value keeps its trailing spaces -- a
 # change to it changes stored rows, so it is extraction surface (joined with extractor 1.37.0).
 $files += @(Get-ChildItem (Join-Path $repo 'src\storage') -File -Filter 'DRagLint.Storage.FileMembership.pas')
+# v163 EXT-PIN.3 (2026-12-01): DRagLint.Storage.Schema.pas holds the DDL of every stored table --
+# a column added, dropped or retyped there changes what a stored row CAN hold, so the whole file
+# is extraction surface (joined with extractor 1.63.0, hash-only re-pin).
+$files += @(Get-ChildItem (Join-Path $repo 'src\storage') -File -Filter 'DRagLint.Storage.Schema.pas')
 
 # F3 (deep review 2026-10-25): the storage WRITE side decides what a stored row
 # CONTAINS (receiver_text, member_accesses.mode, ...), so it is part of the
@@ -107,7 +111,33 @@ $emitRoutines = @('UpsertSymbol','UpsertReference','UpsertDiBinding','UpsertStri
                   'PutProjectSettings',   # 2026-11-09 150 EX3: project_settings rows of a .dpr / .dpk (file tx)
                   'PutDfmNav',   # 2026-11-10 150 Y2: dfm_nav_nodes / dfm_nav_props rows of a .dfm (file tx)
                   'PutExtFacts',   # 2026-11-26 1.56 EXT-S: symbol_extras / ds_field_accesses / loop_facts / call_literal_args rows (file tx)
-                  'PutIncVariants')   # 2026-11-17 152 EXTINC: inc_variants rows, one per distinct inclusion context of an .inc (file tx)
+                  'PutIncVariants',   # 2026-11-17 152 EXTINC: inc_variants rows, one per distinct inclusion context of an .inc (file tx)
+                  # v163 EXT-PIN.3 (2026-12-01): helpers that decide what the writers above STORE, though
+                  # their names are not Upsert*/Put*/Insert*/Write* (so the drift check never saw them):
+                  'ExtFactsSql','ExtUpsertSql',          # the SQL text PutExtFacts runs (columns, upsert keys)
+                  'SymbolFingerprintFields','FieldsDigest','LoadSymbolClaims','FinishSymbolClaims',   # X1: which symbol rows an incremental run keeps vs rewrites
+                  'PrepareStatements',                   # the prepared emit statements (SQL text of every writer)
+                  'Migrate')                             # DDL applied to an existing DB (columns a row can hold)
+# v163 EXT-PIN.3 (2026-12-01): column-list CONSTANTS. A top-level const block is not a routine; the
+# routine slicer above attaches it to whichever routine header PRECEDES it, so it was hashed only by
+# accident of position (EXT_*_COLS sat inside the PutDataFlows span; SYMBOL_FACTS_BASE_COLS sits before
+# the first header and was in no span at all). So constants are hashed by DECLARATION SPAN, by name
+# pattern, independent of position: every declaration in Storage.SQLite whose name matches $ConstRx,
+# from its `NAME ... =` line through the first line that ends in ';' (trailing // comment ignored).
+# Pattern-based on purpose: a new *_COLS / EXT_*_PARAMS constant joins the hash without a list edit.
+$ConstRx   = [regex]'^\s*([A-Z][A-Z0-9_]*(_COLS|_PARAMS))\s*(:[^=]*)?=(?!=)'
+$ConstEnd  = [regex]';\s*(//.*)?$'
+function Get-ConstSpans([string]$Path) {
+  $lines = [System.IO.File]::ReadAllLines($Path)
+  $out = New-Object System.Collections.Generic.List[string]
+  for ($i = 0; $i -lt $lines.Count; $i++) {
+    $mm = $ConstRx.Match($lines[$i]); if (-not $mm.Success) { continue }
+    $j = $i; while ($j -lt $lines.Count - 1 -and -not $ConstEnd.IsMatch($lines[$j])) { $j++ }
+    # Identity = name + text, never the line number: an edit elsewhere in the file must not move the hash.
+    $out.Add("$($mm.Groups[1].Value)`n" + ($lines[$i..$j] -join "`n")); $i = $j
+  }
+  ,$out
+}
 $notEmit      = @('UpsertCallEdge','WriteExternalStores','WriteRefHostBindings')   # resolver surface (resolver-surface.txt); WriteExternalStores = schema_meta.external_stores, written by the resolve pass (R2, 2026-10-28); WriteRefHostBindings = ref_host_bindings, written after the calls pass from Resolver.HostBindings (INC2 B10, 1.51.1)
 $HdrRx  = [regex]'^(?i)(function|procedure|constructor|destructor)\s+([A-Za-z0-9_]+\.)?([A-Za-z0-9_]+)'
 $ImplRx = [regex]'^(?i)implementation\s*$'
@@ -143,6 +173,14 @@ $rel = @($files | ForEach-Object { $_.FullName.Substring($repo.Length + 1) } | S
 Check 'the extraction surface is non-empty' ($rel.Count -gt 5) "$($rel.Count) file(s)"
 Check 'the surface holds Storage.FileMembership.pas (StrsTrim decides stored TEXT)' `
   ($rel -contains 'src\storage\DRagLint.Storage.FileMembership.pas') 'missing from $files'
+Check 'the surface holds Storage.Schema.pas (the DDL of every stored table)' `
+  ($rel -contains 'src\storage\DRagLint.Storage.Schema.pas') 'missing from $files'
+# Constant spans, sorted so moving a declaration within the file does not move the hash.
+$constSpans = @((Get-ConstSpans (Join-Path $repo $storagePas)) | Sort-Object)
+$constNames = @($constSpans | ForEach-Object { ($_ -split "`n", 2)[0] })
+Check 'the column-list constants are hashed (*_COLS / *_PARAMS by declaration span)' `
+  ($constNames -contains 'EXT_SE_COLS' -and $constNames -contains 'SYMBOL_FACTS_BASE_COLS') "$($constSpans.Count) constant(s)"
+foreach ($c in $constSpans) { $emitSlices += "$storagePas::const::$c" }
 
 $sha = [System.Security.Cryptography.SHA256]::Create()
 $acc = New-Object System.IO.MemoryStream
