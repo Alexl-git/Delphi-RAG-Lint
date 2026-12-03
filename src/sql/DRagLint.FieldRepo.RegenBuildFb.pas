@@ -135,6 +135,9 @@ const
   SQL_USER_INDICES = 'SELECT TRIM(RDB$INDEX_NAME) FROM RDB$INDICES WHERE COALESCE(RDB$SYSTEM_FLAG, 0) = 0 AND ' +
     'COALESCE(RDB$INDEX_INACTIVE, 0) = 0 ORDER BY 1';
   INCOMPLETE_MARK = 'drag-lint regen-build INCOMPLETE plan ';
+  SQL_ARRAY_COLUMNS = 'SELECT TRIM(RF.RDB$RELATION_NAME), TRIM(RF.RDB$FIELD_NAME) FROM RDB$RELATION_FIELDS RF ' +
+    'JOIN RDB$FIELDS F ON F.RDB$FIELD_NAME = RF.RDB$FIELD_SOURCE WHERE COALESCE(F.RDB$DIMENSIONS, 0) > 0 ' +
+    'AND COALESCE(RF.RDB$SYSTEM_FLAG, 0) = 0 ORDER BY 1, 2';
 
 type
   { ---- the Firebird row source: one read-only SNAPSHOT over the whole load ---- }
@@ -549,6 +552,7 @@ type
     procedure Journal(const pWord, pDetail: string);
     function Refusal: string;
     procedure ReadSource;
+    procedure RefuseArrays;
     procedure DryRun;
     procedure WriteDropped;
     procedure CreateTarget;
@@ -645,6 +649,7 @@ begin
   if THashSHA2.GetHashString(SchemaFactsText(VModel)) <> FPlan.SourceFactsHash then
     raise ERgBuildError.Create('the source schema changed since the plan was written (its facts hash differs): ' +
       'write the plan again and review it');
+  RefuseArrays;
   FPageSize := Scalar(FSource, SQL_PAGE_SIZE);
   VInfo := Column(FSource, SQL_DB_INFO);
   if Length(VInfo) > 0 then
@@ -652,6 +657,25 @@ begin
     FCharset := VInfo[0][0];
     FDescription := VInfo[0][1];
   end;
+end;
+
+{ the repository holds no array dimensions (schema 8), so the plan declares an ARRAY column as its element type: the
+  load would truncate or fail half-way (rehearsal 2026-12-02, employee.fdb JOB.LANGUAGE_REQ). Refuse before anything
+  is written. }
+procedure TBuild.RefuseArrays;
+var
+  VLoaded: TArray<string>;
+begin
+  VLoaded := nil;
+  for var VRow in Column(FSource, SQL_ARRAY_COLUMNS) do
+    for var VLoad in FPlan.Loads do
+      if (VLoad.Table = VRow[0]) and (VLoad.From = RG_FROM_SOURCE) then
+        for var VColumn in LoadedColumns(VLoad) do
+          if VColumn.Name = VRow[1] then
+            VLoaded := VLoaded + [VRow[0] + '.' + VRow[1]];
+  if VLoaded <> nil then
+    raise ERgBuildError.Create('ARRAY column(s) cannot be regenerated in 1.65 (the repository has no array dimensions; ' +
+      'the plan would declare the element type and lose the data): ' + string.Join(', ', VLoaded));
 end;
 
 procedure TBuild.DryRun;

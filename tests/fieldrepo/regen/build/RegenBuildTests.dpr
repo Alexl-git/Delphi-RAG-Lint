@@ -593,6 +593,39 @@ begin
     and (Count(vOther, 'SEED_T') = SEED_ROWS) and (ScalarOf(vOther, 'SELECT COUNT(*) FROM SEED_T WHERE PARENT_ID IS NULL') = 1),
     vResult.Failed + ' | ' + GLog.Text);
 
+  { an ARRAY column: the repository has no dimension facts, so the build must refuse before it creates anything }
+  vOther := TPath.Combine(GDir, 'arrays.fdb');
+  vConn := OpenConn(vOther, True);
+  try
+    vConn.ExecSQL('CREATE TABLE ARR (ID INTEGER NOT NULL PRIMARY KEY, A INTEGER[3], B VARCHAR(5))');
+    vConn.ExecSQL('INSERT INTO ARR (ID, B) VALUES (1, ''x'')');
+  finally
+    vConn.Free;
+  end;
+  vText := WritePlan(SourceInput(vOther), 'plan-arrays');
+  vResult := Build(vText, Conn(vOther), Conn(TPath.Combine(GDir, 'arrays-new.fdb')), True);
+  Check('L25 a source with an ARRAY column is refused (2) before anything is created, naming ARR.A', (vResult.ExitCode = EXIT_REFUSED)
+    and vResult.Failed.Contains('ARR.A') and not TFile.Exists(TPath.Combine(GDir, 'arrays-new.fdb')) and (Journal(vText) = ''), vResult.Failed);
+  { constraints without a name: Firebird calls them INTEG_n, and the target's own NOT NULL constraints take those
+    numbers first (rehearsal 2026-12-02, employee.fdb: ADD CONSTRAINT INTEG_10 collided). The build must not replay
+    a system name, and verify must still match the constraints. }
+  vOther := TPath.Combine(GDir, 'auto.fdb');
+  vConn := OpenConn(vOther, True);
+  try
+    vConn.ExecSQL('CREATE TABLE U1 (ID INTEGER NOT NULL PRIMARY KEY, A INTEGER NOT NULL, B INTEGER CHECK (B > 0), C INTEGER NOT NULL UNIQUE)');
+    vConn.ExecSQL('CREATE TABLE U2 (ID INTEGER NOT NULL PRIMARY KEY, U1_ID INTEGER REFERENCES U1, D INTEGER NOT NULL)');
+    vConn.ExecSQL('INSERT INTO U1 VALUES (1, 1, 1, 1)');
+    vConn.ExecSQL('INSERT INTO U2 VALUES (1, 1, 1)');
+  finally
+    vConn.Free;
+  end;
+  vText := WritePlan(SourceInput(vOther), 'plan-auto');
+  vResult := Build(vText, Conn(vOther), Conn(TPath.Combine(GDir, 'auto-new.fdb')), True);
+  Check('L26 unnamed (INTEG_n) PK / UNIQUE / FK / CHECK: built and verified (0), no name clash', (vResult.ExitCode = EXIT_OK)
+    and (Length(vResult.Verify.Items) = 0), vResult.Failed + ' | ' + GLog.Text);
+  Check('L27 ... and the target enforces them (5 constraints on U1 + U2 besides NOT NULL: 2 PK, UNIQUE, CHECK, FK)',
+    ScalarOf(TPath.Combine(GDir, 'auto-new.fdb'), 'SELECT COUNT(*) FROM RDB$RELATION_CONSTRAINTS WHERE RDB$RELATION_NAME IN (''U1'', ''U2'') ' +
+    'AND RDB$CONSTRAINT_TYPE <> ''NOT NULL''') = 5);
   Check('L24 the source is unchanged: same schema facts, same rows, same sequence',
     (SchemaFactsText(SourceInput(vSource).Source) = vFacts) and (Count(vSource, 'CUSTOMER') = DROPPED_ROWS)
     and (ScalarOf(vSource, 'SELECT GEN_ID(G_ORD, 0) FROM RDB$DATABASE') = SEQ_SOURCE));

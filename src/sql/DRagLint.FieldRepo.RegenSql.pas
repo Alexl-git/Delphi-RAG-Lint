@@ -55,10 +55,17 @@ function SequenceStatement(const pGenerator: TFbGenerator): string;
 /// <summary>ALTER TABLE ADD CONSTRAINT for a PK, UNIQUE, CHECK or FOREIGN KEY constraint (files 40 / 50 / 55).</summary>
 /// <param name="pConstraint">The constraint.</param>
 /// <param name="pModel">The model; a FOREIGN KEY's referenced columns come from its RefConstraint there.</param>
-/// <returns>One statement; the backing index name is kept with USING [DESC] INDEX when the model knows it.</returns>
+/// <returns>One statement; the backing index name is kept with USING [DESC] INDEX when the model knows it. A name Firebird
+/// made up (IsSystemConstraintName) is not replayed: the target names the constraint itself (v165 RG-B).</returns>
 /// <exception cref="ERgSqlError">Unknown kind, a CHECK without text, or a FOREIGN KEY whose referenced constraint is
 /// not in the model.</exception>
 function ConstraintStatement(const pConstraint: TFbConstraint; const pModel: TFbSchemaModel): string;
+
+/// <summary>True for a constraint name Firebird made up for an unnamed constraint (INTEG_ followed by digits): it is not a
+/// schema fact, a new database numbers its own (its NOT NULL constraints take those numbers first).</summary>
+/// <param name="pName">The constraint name.</param>
+/// <returns>True for INTEG_&lt;digits&gt;.</returns>
+function IsSystemConstraintName(const pName: string): Boolean;
 
 /// <summary>CREATE [UNIQUE] [DESCENDING] INDEX on columns or COMPUTED BY, plus ALTER INDEX INACTIVE when the index is
 /// inactive (file 57-indices.sql).</summary>
@@ -108,6 +115,7 @@ const
   BLOB_SUB_TEXT = 1;
   RULE_DEFAULT = 'RESTRICT';
   SYSTEM_PREFIX = 'RDB$';
+  SYSTEM_CONSTRAINT_PREFIX = 'INTEG_';
   KIND_PK = 'PK';
   KIND_UNIQUE = 'UNIQUE';
   KIND_FK = 'FK';
@@ -281,11 +289,19 @@ begin
     [pConstraint.Name, pConstraint.RefConstraint]);
 end;
 
+function IsSystemConstraintName(const pName: string): Boolean;
+begin
+  Result := pName.StartsWith(SYSTEM_CONSTRAINT_PREFIX) and (Length(pName) > Length(SYSTEM_CONSTRAINT_PREFIX));
+  for var i := Length(SYSTEM_CONSTRAINT_PREFIX) + 1 to Length(pName) do
+    Result := Result and CharInSet(pName[i], ['0'..'9']);
+end;
+
 function ConstraintStatement(const pConstraint: TFbConstraint; const pModel: TFbSchemaModel): string;
 var
   VHead: string;
 begin
-  VHead := 'ALTER TABLE ' + QuoteName(pConstraint.TableName) + ' ADD CONSTRAINT ' + QuoteName(pConstraint.Name) + ' ';
+  VHead := 'ALTER TABLE ' + QuoteName(pConstraint.TableName) + ' ADD ' +
+    (if IsSystemConstraintName(pConstraint.Name) then '' else 'CONSTRAINT ' + QuoteName(pConstraint.Name) + ' ');
   if pConstraint.Kind = KIND_PK then
     Result := VHead + 'PRIMARY KEY (' + QuotedList(pConstraint.Columns) + ')' + UsingIndex(pConstraint)
   else if pConstraint.Kind = KIND_UNIQUE then
