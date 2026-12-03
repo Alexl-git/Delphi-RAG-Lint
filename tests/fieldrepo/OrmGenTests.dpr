@@ -1235,6 +1235,21 @@ begin
   end;
 end;
 
+{ 1.65 ORMT-A3: the new text without each region 16 / 17 (marker lines and body) the old text does not have --
+  update-orm inserts them into a unit that predates them; every other byte stays in the comparison }
+function WithoutInserted1617(const pOld, pNew: string): string;
+const
+  INSERTED_IDS: array [0 .. 1] of string = ('16', '17');
+var
+  vId: string;
+begin
+  Result := pNew;
+  for vId in INSERTED_IDS do
+    if not TRegEx.IsMatch(pOld, '\{\$REGION ''(DB-RAD|DLFR) ' + vId + '[ '']') then
+      Result := TRegEx.Replace(Result, '^[ \t]*\{\$REGION ''(DB-RAD|DLFR) ' + vId + '[ ''][^\r\n]*\r?\n.*?^[ \t]*\{\$ENDREGION ''(DB-RAD|DLFR) ' +
+        vId + '''\}[^\r\n]*\r?\n', '', [roMultiLine, roSingleLine]);
+end;
+
 { v158 ORMGEN S3: region 8 reads the row inside try .. finally QRYLoad.Close; TableTools read it
   after Open with no try. Returns the TableTools form. }
 function LegacyLoadRead(const pBody: string): string;
@@ -1519,6 +1534,13 @@ begin
   { positive controls: the golden's detectors must be able to fire }
   Check('G1 outside change is detected', OutsideRegions(vA) <> OutsideRegions('y'#13#10 + Region('1', 'a b'#13#10)));
   Check('G2 region-only change is not an outside change', OutsideRegions(vA) = OutsideRegions('x'#13#10 + Region('1', 'zzz'#13#10)));
+  { 1.65 ORMT-A3: update-orm inserts regions 16 / 17 a unit lacks; only those whole blocks are not an outside change }
+  Check('G12 inserted regions 16 / 17 are not an outside change', OutsideRegions(vA) =
+    OutsideRegions(WithoutInserted1617(vA, 'x'#13#10 + Region('16', 'd'#13#10) + Region('1', 'a b'#13#10) + Region('17', 'e'#13#10))));
+  Check('G13 inserted region 16 plus an outside byte is an outside change', OutsideRegions(vA) <>
+    OutsideRegions(WithoutInserted1617(vA, 'y'#13#10 + Region('16', 'd'#13#10) + Region('1', 'a b'#13#10))));
+  Check('G14 a region 16 the old text has stays part of the comparison', WithoutInserted1617(Region('16', 'd'#13#10),
+    Region('16', 'e'#13#10)) = Region('16', 'e'#13#10));
   Check('G3 blank-only difference = level 1', (DifferingRegions(vA, 'x'#13#10 + Region('1', 'ab'#13#10), vLevel, vDel) = '') and (vLevel = 1), IntToStr(vLevel));
   Check('G4 case-only difference = level 2', (DifferingRegions(vA, 'x'#13#10 + Region('1', 'A B'#13#10), vLevel, vDel) = '') and (vLevel = 2), IntToStr(vLevel));
   Check('G5 real difference = level 4 with the id', (DifferingRegions(vA, 'x'#13#10 + Region('1', 'c'#13#10), vLevel, vDel) = '1') and (vLevel = LEVEL_DIFFERENT), IntToStr(vLevel));
@@ -1560,7 +1582,7 @@ begin
       vIds := DifferingRegions(C.OldText, C.NewText, vLevel, vDeliberate);
       Inc(vCounts[vLevel]);
       vNoRegion := '';
-      if OutsideRegions(C.OldText) <> OutsideRegions(C.NewText) then
+      if OutsideRegions(C.OldText) <> OutsideRegions(WithoutInserted1617(C.OldText, C.NewText)) then
       begin
         Inc(vOutsideBad);
         vNoRegion := ' OUTSIDE-CHANGED';
@@ -1882,8 +1904,11 @@ begin
       Body := RegionOf('3', 'ENUMSI');
       Check('X6 region 3: each enumeration starts at Low(T)', Body.Contains(':= Low(TOrderKind);') and Body.Contains(':= Low(TOrderStatus);'), Body);
       Check('X6b LegacyForm 3 drops the Low(T) lines', not LegacyForm('3', Body).Contains('Low('), LegacyForm('3', Body));
-      Body := RegionOf('2', 'ENUMSI');
+      { 1.65 ORMT-A3: stored False only in a unit that has (or gets) regions 16 / 17 }
+      Body := RegionBody(Gen.UpdateRegions(Region('2', '') + Region('16', '') + Region('17', ''), 'ENUMSI', False, RegionCount), '2');
       Check('X7 region 2: an enumeration property is stored False', Body.Contains(' write SetKIND stored False; '), Body);
+      Check('X7c region 2 alone (no 16 / 17, nowhere to put them): no stored False, a stream note',
+        not RegionOf('2', 'ENUMSI').Contains('stored False') and (Length(Gen.StreamNotes) = 1), RegionOf('2', 'ENUMSI'));
       Check('X7b LegacyForm 2 drops stored False', not LegacyForm('2', Body).Contains('stored False') and LegacyForm('2', Body).Contains(' write SetKIND; '), LegacyForm('2', Body));
       Body := RegionOf('8', 'ENUMSI');
       Check('X8 region 8: the SMALLINT enumeration key is bound with ToInteger', Body.Contains('QRYLoad.ParamByName(''KIND'').AsSmallInt:= Obj.KIND.ToInteger ;'), Body);

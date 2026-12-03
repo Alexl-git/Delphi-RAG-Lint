@@ -196,6 +196,10 @@ type
     FOverwriteEdited: TArray<string>;
     FKeptEdited: TArray<string>;
     FChangedRegions: TArray<string>;
+    { 1.65 ORMT-A3: True only inside an UpdateRegions pass that could not place the missing regions 16 / 17; region 2
+      then writes no stored False, so the enumerations keep their published streaming }
+    FNoByteStream: Boolean;
+    FStreamNotes: TArray<string>;
     { v158 ORMGEN S1: the names the text gets for the template parameters Obj / Source / Dest
       and the _SERVER fields QRYLoad / QRYSave / CmdNextID; see UseParamNamesOf and ApplyParamNames }
     FParamNames: array [0 .. 5] of string;
@@ -811,7 +815,11 @@ type
     /// CRLF. The start marker of each regenerated region carries the hash of its new body (1.55: a legacy marker without
     /// a hash gets one). A region whose body no longer matches the hash of its marker (hand-edited) is kept byte for byte
     /// and named in KeptEdited, unless its id or ALL is in OverwriteEdited. A region of an id it does not generate is
-    /// hand code and kept.</returns>
+    /// hand code and kept. 1.65 ORMT-A3: a u unit (region 2, not pIsInterface) of a table with an enumeration column that
+    /// lacks region 16 or 17 gets them -- two marker lines each, region 16 after the AssignTo declaration, region 17 after
+    /// the end of Initialize (the line ending region 3), spelled like its region 2 -- and they are filled like any other.
+    /// When an anchor is missing or ambiguous, or the class declares its own DefineProperties, nothing is inserted,
+    /// region 2 writes no stored False and StreamNotes says why.</returns>
     /// <exception cref="EOrmGenError">Unknown table.</exception>
     /// <exception cref="EOrmRegionError">A start without its end (missing, unnamed, another known id), a known marker
     /// that shares its line, a known region holding another region or across a conditional, a text that cannot be scanned.</exception>
@@ -850,6 +858,9 @@ type
     /// <summary>Per region the last UpdateRegions call regenerated with another body: `&lt;id&gt;: &lt;n&gt;`, n = the
     /// lines removed plus the lines added (a longest-common-subsequence line diff of the two bodies).</summary>
     property ChangedRegions: TArray<string> read FChangedRegions;
+    /// <summary>1.65 ORMT-A3: why the last UpdateRegions call did not insert the regions 16 / 17 a u unit with an
+    /// enumeration column lacks (its region 2 then has no stored False); empty when they were present or inserted.</summary>
+    property StreamNotes: TArray<string> read FStreamNotes;
     /// <summary>True writes the pre-1.59 _SERVER / _CLIENT units (every service carries its own Load / Save
     /// scaffolding); False (the default) writes thin units on TMicServerDataService / TMicClientDataService
     /// (v159 ORMGEN2 S4). Tests use the old form to exercise update-orm on the units ORM3 has.</summary>
@@ -3644,10 +3655,11 @@ begin
       SectionCode.Add('/// </remarks>               ');
     end;
     SectionCode.Add('{$ENDREGION}                 ');
-    { 1.65 ORMT-A1 (E2b): an enumeration streams as its byte (region 17), never by identifier }
+    { 1.65 ORMT-A1 (E2b): an enumeration streams as its byte (region 17), never by identifier; ORMT-A3: unless update-orm
+      could not give the unit its regions 16 / 17 -- then the identifier stream stays }
     SectionCode.Add(Format('    property %s: %s read Get%s write Set%s%s; ',
         [CurField.GetCurrentFieldName.PadRight(PAD_NAME), RealType, CurField.GetCurrentFieldName, CurField.GetCurrentFieldName,
-        if CurField.ISENUM then ' stored False' else '']));
+        if CurField.ISENUM and not FNoByteStream then ' stored False' else '']));
   end; // for
 end; // procedure
 
@@ -4361,6 +4373,127 @@ begin
     end;
 end;
 
+{ 1.65 ORMT-A3: the offset of the line 'implementation'; behind the text when there is none. }
+function InterfacePartEnd(const pText: string): Integer;
+const
+  PAT_IMPLEMENTATION = '(?im)^[ \t]*implementation\b';
+var
+  Impl: TMatch;
+begin
+  Impl:= TRegEx.Match(pText, PAT_IMPLEMENTATION);
+  Result:= if Impl.Success then Impl.Index else Length(pText) + 1;
+end;
+
+{ 1.65 ORMT-A3: True when the interface part declares a DefineProperties of its own (ORM3 uFOLDERS / uINSPRSLT stream
+  their time stamps that way); a region 16 would declare a second one. }
+function DeclaresDefineProperties(const pText: string): Boolean;
+const
+  PAT_DEFINE_PROPERTIES = '(?im)^[ \t]*procedure[ \t]+DefineProperties\b';
+var
+  M: TMatch;
+begin
+  M:= TRegEx.Match(pText, PAT_DEFINE_PROPERTIES);
+  Result:= M.Success and (M.Index < InterfacePartEnd(pText));
+end;
+
+{ 1.65 ORMT-A3: the offset (1-based, the insertion goes before it) behind the one AssignTo declaration of the interface
+  part, outside every region; 0 when there is none or more than one. }
+function AssignToAnchor(const pText: string; const pRegions: TArray<TDlfrRegion>): Integer;
+const
+  PAT_ASSIGN_TO = '(?im)^[ \t]*procedure[ \t]+AssignTo[ \t]*\([^)\r\n]*\)[ \t]*;[ \t]*override[ \t]*;[^\r\n]*\r?\n';
+var
+  M: TMatch;
+  Limit: Integer;
+  Region: TDlfrRegion;
+begin
+  Result:= 0;
+  Limit:= InterfacePartEnd(pText);
+  for M in TRegEx.Matches(pText, PAT_ASSIGN_TO) do
+    if M.Index < Limit then
+    begin
+      if Result <> 0 then
+        Exit(0);
+      Result:= M.Index + M.Length;
+    end;
+  for Region in pRegions do
+    if (Result > Region.Start.Start) and (Result <= Region.Finish.Start) then
+      Exit(0);
+end;
+
+{ 1.65 ORMT-A3: the offset behind the line 'end;' that closes Initialize -- the first non-blank line after the end
+  marker of region 3, a tail comment allowed (ORM3 writes 'end; // procedure'); 0 when it is not there. }
+function InitializeEndAnchor(const pText: string; const pRegion3: TDlfrRegion): Integer;
+const
+  PAT_END_LINE = '\A[^\r\n]*\r?\n(?:[ \t]*\r?\n)*[ \t]*end[ \t]*;[ \t]*(?://[^\r\n]*)?\r?\n';
+var
+  M: TMatch;
+begin
+  M:= TRegEx.Match(Copy(pText, pRegion3.Finish.Finish, MaxInt), PAT_END_LINE, [roIgnoreCase]);
+  Result:= if M.Success then pRegion3.Finish.Finish + M.Length else 0;
+end;
+
+{ 1.65 ORMT-A3: a u unit that predates ORMT-A1 has region 2 but no region 16 / 17. Inserts the missing ones as empty
+  marker pairs at the places gen-orm writes them (region 16 after the AssignTo declaration, region 17 after the end of
+  Initialize), spelled like region 2 (DB-RAD / DLFR); the region pass then fills them. Nothing else changes: removing the
+  inserted lines gives pText back. All or nothing: when an anchor is missing, pText comes back and pNote says why. }
+function InsertByteStreamRegions(const pText: string; out pNote: string): string;
+var
+  Regions: TArray<TDlfrRegion>;
+  Region, Region3: TDlfrRegion;
+  Kind, Eol: string;
+  Has16, Has17, Has3: Boolean;
+  At16, At17: Integer;
+
+  function Pair(const pId: string): string;
+  begin
+    Result:= Format('{$REGION ''%s %s''}%s{$ENDREGION ''%s %s''}%s', [Kind, pId, Eol, Kind, pId, Eol]);
+  end;
+
+begin
+  Result:= pText;
+  pNote:= '';
+  Regions:= TrustedRegions(pText);
+  Kind:= '';
+  Has16:= False;
+  Has17:= False;
+  Has3:= False;
+  for Region in Regions do
+    if Region.Id = '2' then
+      Kind:= Trim(Region.Start.RegionName).Split([' '])[0]
+    else if Region.Id = '16' then
+      Has16:= True
+    else if Region.Id = '17' then
+      Has17:= True
+    else if Region.Id = '3' then
+    begin
+      Has3:= True;
+      Region3:= Region;
+    end;
+  if (Kind = '') or (Has16 and Has17) then
+    Exit;
+  At16:= if Has16 then 0 else AssignToAnchor(pText, Regions);
+  At17:= if Has17 or not Has3 then 0 else InitializeEndAnchor(pText, Region3);
+  if not Has16 and DeclaresDefineProperties(pText) then
+    pNote:= 'the class declares its own DefineProperties'
+  else if not Has16 and (At16 = 0) then
+    pNote:= 'no single AssignTo declaration outside the regions to place region 16 after'
+  else if not Has17 and (At17 = 0) then
+    pNote:= 'no line end; after region 3 (Initialize) to place region 17 after'
+  else if not Has16 and not Has17 and (At16 >= At17) then
+    pNote:= 'the AssignTo declaration does not come before Initialize';
+  if pNote <> '' then
+  begin
+    pNote:= 'regions 16 / 17 not inserted: ' + pNote + '; the enumerations keep their identifier stream (no stored False)';
+    Exit;
+  end;
+  Eol:= if pText.Contains(#13#10) then #13#10 else #10;
+  { the later offset first, so the earlier one still holds }
+  if not Has17 then
+    Result:= Copy(Result, 1, At17 - 1) + Pair('17') + Copy(Result, At17, MaxInt);
+  if not Has16 then
+    Result:= Copy(Result, 1, At16 - 1) + Pair('16') + Copy(Result, At16, MaxInt);
+end;
+
 function TOrmGenerator.UpdateRegions(const pText, pTableName: string; pIsInterface: Boolean;
   out pRegionCount: Integer): string;
 var
@@ -4369,7 +4502,7 @@ var
   SB: TStringBuilder;
   Code: TStringList;
   Kept: Integer;
-  Body, OldBody: string;
+  Body, OldBody, Text, Note: string;
 begin
   pRegionCount:= 0;
   if FLoadedTable <> pTableName then
@@ -4377,7 +4510,16 @@ begin
   UseParamNamesOf(pText);
   FKeptEdited:= nil;
   FChangedRegions:= nil;
-  Regions:= TrustedRegions(pText);
+  FStreamNotes:= nil;
+  Text:= pText;
+  if not pIsInterface and HasEnum(FFieldList) then
+  begin
+    Text:= InsertByteStreamRegions(pText, Note);
+    if Note <> '' then
+      FStreamNotes:= [Note];
+  end;
+  FNoByteStream:= FStreamNotes <> nil;
+  Regions:= TrustedRegions(Text);
   SB:= TStringBuilder.Create;
   Code:= TStringList.Create;
   try
@@ -4385,7 +4527,7 @@ begin
     for Region in Regions do
     begin
       { 1.55 UPDORM Q2: a hand-edited body is kept unless its id (or ALL) is in OverwriteEdited }
-      if OrmRegionEdited(pText, Region) and not MatchText(Region.Id, FOverwriteEdited) and
+      if OrmRegionEdited(Text, Region) and not MatchText(Region.Id, FOverwriteEdited) and
         not MatchText(OVERWRITE_ALL, FOverwriteEdited) then
       begin
         FKeptEdited:= FKeptEdited + [Region.Id];
@@ -4395,18 +4537,18 @@ begin
       GenerateRegion(Region.Id, pIsInterface, Code);
       ApplyParamNames(Code);
       Body:= OrmJoinLines(Code);
-      OldBody:= Copy(pText, Region.Body.First, Region.Body.Last - Region.Body.First);
+      OldBody:= Copy(Text, Region.Body.First, Region.Body.Last - Region.Body.First);
       { 1.55 R-155-ORMWS: a body that differs only in whitespace is the generated one: kept byte for byte, not listed }
       if OrmContentHash(OldBody) = OrmContentHash(Body) then
         Body:= OldBody
       else
         FChangedRegions:= FChangedRegions + [Format('%s: %d', [Region.Id, DifferingLines(OldBody, Body)])];
-      SB.Append(Copy(pText, Kept, Region.Start.Start - Kept)).Append(OrmStartMarker(Region.Start.RegionName, Body))
-        .Append(Copy(pText, Region.Start.Finish, Region.Body.First - Region.Start.Finish)).Append(Body);
+      SB.Append(Copy(Text, Kept, Region.Start.Start - Kept)).Append(OrmStartMarker(Region.Start.RegionName, Body))
+        .Append(Copy(Text, Region.Start.Finish, Region.Body.First - Region.Start.Finish)).Append(Body);
       Kept:= Region.Body.Last;
     end;
     pRegionCount:= Length(Regions);
-    Result:= SB.Append(Copy(pText, Kept, MaxInt)).ToString;
+    Result:= SB.Append(Copy(Text, Kept, MaxInt)).ToString;
     { v159 ORMGEN2 S6: with the index, the uses clauses follow what the unit names }
     FUsesChanges:= nil;
     if Assigned(FUnitResolver) then
@@ -4420,6 +4562,7 @@ begin
     end;
   finally
     Code.Free;
+    FNoByteStream:= False;
     SB.Free;
   end;
 end;
@@ -4511,6 +4654,8 @@ var
       for Id in Gen.KeptEdited do
         pSkipped.Add(Format('%s: REFUSED region %s, hand-edited (its body does not match the hash of its start marker); ' +
           'kept -- --overwrite-edited %s overwrites it', [pFile, Id, Id]));
+      for Id in Gen.StreamNotes do
+        pSkipped.Add(pFile + ': ' + Id);
       Change:= ChangeOf(pFile, OldL, NewL, True);
       Change.Regions:= Gen.ChangedRegions;
       Change.UsesChanges:= Gen.UsesChanges;
