@@ -1230,10 +1230,15 @@ begin
     for VText in pDropped do
       VLines := VLines + ['  dropped\' + VText + '.csv'];
   end;
-  if Length(pPlan.Skipped) > 0 then
+  { v166 RG-C: procedural objects with a skip reason and grants onto / to dropped objects are listed too }
+  var VLeftOut: TArray<string> := pPlan.Skipped + pInput.Procedural.LeftOut;
+  for var VObject in pInput.Procedural.Objects do
+    if VObject.SkipReason <> '' then
+      VLeftOut := VLeftOut + [ObjectKey(VObject) + ': not recreated -- ' + VObject.SkipReason];
+  if Length(VLeftOut) > 0 then
   begin
     VLines := VLines + ['', 'left out:'];
-    for VText in pPlan.Skipped do
+    for VText in VLeftOut do
       VLines := VLines + ['  ' + VText];
   end;
   VLines := VLines + ['', 'load:'];
