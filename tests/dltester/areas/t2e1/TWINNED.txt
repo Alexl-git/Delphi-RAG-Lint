@@ -1,0 +1,17 @@
+run_document_glued_block_skips.ps1 -> DLT.T2e1.DocumentGluedBlockSkips
+run_document_qname_all_overloads.ps1 -> DLT.T2e1.DocumentQnameAllOverloads
+run_document_two_decls_one_line.ps1 -> DLT.T2e1.DocumentTwoDeclsOneLine
+run_dpk_project_target.ps1 -> DLT.T2e1.DpkProjectTarget
+run_dpr_own_calls.ps1 -> DLT.T2e1.DprOwnCalls
+run_dpr_uses_ignores_comments.ps1 -> DLT.T2e1.DprUsesIgnoresComments
+run_ex3_lint_uses_include.ps1 -> DLT.T2e1.Ex3LintUsesInclude
+run_ex3_project_facts.ps1 -> DLT.T2e1.Ex3ProjectFacts
+run_file_includes_no_reader.ps1 -> DLT.T2e1.FileIncludesNoReader
+run_exports_clause_refs.ps1 -> DLT.T2e1.ExportsClauseRefs
+run_extractor_multi_name_fields.ps1 -> DLT.T2e1.ExtractorMultiNameFields
+
+SKIPPED
+run_flow_inline_vardef_not_a_read.ps1 -- needs compiler (dcc) -- deferred 1.67
+
+SKIP-ONLY
+(none)
