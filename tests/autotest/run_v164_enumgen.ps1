@@ -70,6 +70,8 @@ try {
   if ($haveGen) {
     $okG = Invoke-Dcc (Join-Path $Fix 'GenRoundTrip.dpr') "$WorkDir;$DUnitX"
     Check 'R-1 the generated unit and tests compile (dcc64, no error)' $okG (Get-Errors 'GenRoundTrip')
+    $w = @(Get-Content (Join-Path $WorkDir 'GenRoundTrip.log') -ErrorAction SilentlyContinue | Where-Object { $_ -match 'GenEnums.*W1023' })
+    Check 'R-1b the generated unit compiles with 0 W1023 (signed/unsigned compare, FIX165b)' (($okG) -and ($w.Count -eq 0)) (($w | Select-Object -First 2) -join ' | ')
     if ($okG) {
       $o2 = & { $ErrorActionPreference = 'Continue'; & (Join-Path $WorkDir 'GenRoundTrip.exe') 2>&1 | ForEach-Object { "$_" } }
       $rc = $LASTEXITCODE

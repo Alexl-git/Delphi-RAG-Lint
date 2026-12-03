@@ -18823,6 +18823,7 @@ begin
   if not FileExists(AArgs.DbPath) then begin Writeln(Format('Database not found: %s', [AArgs.DbPath])); Exit(2); end;
   Store:= OpenReadOnlyStore(AArgs.DbPath, Ok);
   if not Ok then Exit(2);
+  ClearDocFactsMemos; { FIX165b: memos are keyed by store pointer + id; a previous --db in this process must not leak into this one }
   if DocIndexUnfinished(AArgs, Store) then Exit(1);
   TSharedFacts.ProjectTag:= ProjectTagFor(Store, AArgs.DbPath, AArgs); { D27: the index's recorded project, not its file name }
 
@@ -19071,6 +19072,7 @@ begin
   begin
     Store:= OpenReadOnlyStore(AArgs.DbPath, Ok);
     if not Ok then Exit(2);
+    ClearDocFactsMemos; { FIX165b: memos are keyed by store pointer + id; a previous --db in this process must not leak into this one }
     if DocIndexUnfinished(AArgs, Store) then Exit(1);
     TSharedFacts.ProjectTag:= ProjectTagFor(Store, AArgs.DbPath, AArgs); { D27: the index's recorded project, not its file name }
   end;
@@ -19144,6 +19146,7 @@ begin
   if not FileExists(AArgs.DbPath) then begin Writeln(Format('Database not found: %s', [AArgs.DbPath])); Exit(2); end;
   Store:= OpenReadOnlyStore(AArgs.DbPath, Ok);
   if not Ok then Exit(2);
+  ClearDocFactsMemos; { FIX165b: memos are keyed by store pointer + id; a previous --db in this process must not leak into this one }
   if DocIndexUnfinished(AArgs, Store) then Exit(1);
   TSharedFacts.ProjectTag:= ProjectTagFor(Store, AArgs.DbPath, AArgs); { D27: the index's recorded project, not its file name }
 
@@ -19643,6 +19646,7 @@ begin
   if not FileExists(AArgs.DbPath) then begin Writeln(Format('Database not found: %s', [AArgs.DbPath])); Exit(2); end;
   Store:= OpenReadOnlyStore(AArgs.DbPath, Ok);
   if not Ok then Exit(2);
+  ClearDocFactsMemos; { FIX165b: memos are keyed by store pointer + id; a previous --db in this process must not leak into this one }
   if DocIndexUnfinished(AArgs, Store) then Exit(1);
   TSharedFacts.ProjectTag:= ProjectTagFor(Store, AArgs.DbPath, AArgs); { D27: the index's recorded project, not its file name }
 
