@@ -1,0 +1,25 @@
+run_autodoc_document_is_fixed_point.ps1 -> DLT.T2a2.AutodocDocumentIsFixedPoint
+run_autodoc_pure_not_on_side_effecting_handlers.ps1 -> DLT.T2a2.AutodocPureNotOnSideEffectingHandlers
+run_autofix_apply_accounting.ps1 -> DLT.T2a2.AutofixApplyAccounting
+run_autofix_quality.ps1 -> DLT.T2a2.AutofixQuality
+run_bare_call_in_exprif_refs.ps1 -> DLT.T2a2.BareCallInExprifRefs
+run_bare_except_anchor.ps1 -> DLT.T2a2.BareExceptAnchor
+run_bare_ident_uses_scope_guard.ps1 -> DLT.T2a2.BareIdentUsesScopeGuard
+run_bare_raise_no_exception.ps1 -> DLT.T2a2.BareRaiseNoException
+run_bare_rhs_refs.ps1 -> DLT.T2a2.BareRhsRefs
+run_bind_parity.ps1 -> DLT.T2a2.BindParity
+run_bookmarks.ps1 -> DLT.T2a2.Bookmarks
+run_bookmarks_strip_restore.ps1 -> DLT.T2a2.BookmarksStripRestore
+run_build_bat_outdir_guard.ps1 -> DLT.T2a2.BuildBatOutdirGuard
+
+SKIPPED
+run_backlog_index_guard.ps1 -- docs-tree guard over the gitignored docs\INBOX-*.md (SKIPs on a clean checkout); its self-test respawns the .ps1 itself with pwsh; no engine verb involved
+run_battery_heartbeat_guard.ps1 -- tests tests\run_battery.ps1 (the PowerShell battery driver: banners/heartbeat via Start-Process of the driver); nothing in-process to port
+run_battery_jobs_guard.ps1 -- tests run_battery.ps1 -Jobs and the `# dl:serial:` marker reader of the PowerShell driver (lsp-proxy family list); driver-only
+run_battery_logcount_guard.ps1 -- tests the PowerShell function Get-RunnerFailCount (lib\BatteryLogCount.ps1); a Delphi twin would test a reimplementation, not the code
+run_battery_pwsh7_guard.ps1 -- spawns powershell.exe (PS5) and pwsh against tests\run_battery.ps1; pure wrapper of the PowerShell driver
+run_battery_stderr_guard.ps1 -- executes tests\run_battery.ps1 and parses its stderr/parse errors; PowerShell-driver only
+run_battery_temp_growth_guard.ps1 -- self-test of the PowerShell snapshot/compare of TEMP work dirs used by run_battery.ps1; driver-only, no engine
+
+SKIP-ONLY
+none (no t2a2 check reports Assert.Pass('SKIP...'); every check runs)
