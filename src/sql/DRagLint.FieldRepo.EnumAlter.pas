@@ -105,6 +105,7 @@ type
     /// <summary>Columns or --select ids left out, one line each.</summary>
     Refusals: TArray<string>;
     /// <summary>The number of BLOCKED changes not selected.</summary>
+    /// <returns>How many entries of Changes are BLOCKED and not selected (0 = the plan can be written as is).</returns>
     function UnselectedBlocked: Integer;
     /// <summary>True when the change of that kind for that column is selected.</summary>
     /// <param name="pColumnIndex">Index into Columns.</param>
@@ -175,7 +176,7 @@ uses
   System.Classes
   , System.JSON
   , System.RegularExpressions
-  , DRagLint.FieldRepo.EnumGen
+  , DRagLint.FieldRepo.EnumGen  // dl:ok uses-global-census@4b98 -- REVIEWED 2026-12-03 INT-165: reads EnumGen's kind constants on purpose: the default map must agree with enum-gen
   ;
 
 const
@@ -576,6 +577,13 @@ begin
     end;
 end;
 
+function IsAsciiName(const pText: string): Boolean;
+begin
+  Result:= True;
+  for var VC: Char in pText do
+    if Ord(VC) > High(ShortInt) then Exit(False);
+end;
+
 class function TEnumAlter.Plan(const pJson, pMap, pSelect: string): TEnumAlterPlan;
 var
   VDoc: TJSONValue;
@@ -598,6 +606,12 @@ begin
     VGen:= TEnumGen.Plan(pJson, nil);
     for var VEntry: TEnumAlterMapEntry in VEntries do
     begin
+      { REVFIX-165: the scripts are 7-bit ASCII; a name above 127 would be written as '?' and name the wrong identifier }
+      if not IsAsciiName(VEntry.Table + VEntry.Column + VEntry.EnumType) then
+      begin
+        Result.Refusals:= Result.Refusals + [Format('%s.%s has a non-ASCII character: the scripts are 7-bit ASCII', [VEntry.Table, VEntry.Column])];
+        Continue;
+      end;
       if not FindColumn(VCandidates, VEntry.Table, VEntry.Column, VFound) then
       begin
         Result.Refusals:= Result.Refusals + [Format('%s.%s is not a column of any candidate in the input', [VEntry.Table, VEntry.Column])];

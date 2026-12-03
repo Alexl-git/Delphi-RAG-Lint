@@ -12,7 +12,7 @@ interface
 
 uses
   System.SysUtils,
-  DRagLint.FieldRepo.RegenBuild,
+  DRagLint.FieldRepo.RegenBuild,  // dl:ok uses-global-census@618f -- REVIEWED 2026-12-03 INT-165: shares the regen-build journal/batch constants on purpose (one journal format)
   DRagLint.FieldRepo.RegenVerifyFb;
 
 type
@@ -107,7 +107,7 @@ uses
   DRagLint.Sql.FbConnString,
   DRagLint.FieldRepo.FbSchemaRead,
   DRagLint.FieldRepo.RegenProc,
-  DRagLint.FieldRepo.RegenPlan,
+  DRagLint.FieldRepo.RegenPlan,  // dl:ok uses-global-census@677d -- REVIEWED 2026-12-03 INT-165: shares the regen-plan file-name constants on purpose (one plan directory layout)
   DRagLint.FieldRepo.RegenVerify;
 
 const
@@ -942,7 +942,7 @@ begin
   Journal('STEP', Format('statistics: %d index(es)', [VCount]));
 end;
 
-function TBuild.Run: TRgBuildResult;
+function TBuild.Run: TRgBuildResult;  // dl:ok too-many-exit-points@0028 -- REVIEWED 2026-12-03 REVFIX-165: guard clauses, each refusal / failure journals and exits with its own code; one more for a verify that raises after BUILT
 var
   VReason: string;
   VWatch: TStopwatch;
@@ -1007,7 +1007,7 @@ begin
     on E: Exception do
     begin
       FResult.Failed := FStep + ': ' + E.Message;
-      Journal(RG_J_FAILED, FResult.Failed + ' -- the target is INCOMPLETE; remove it with repo regen-build --discard');
+      Journal(RG_J_FAILED, FResult.Failed + (if FResult.Created then ' -- the target is INCOMPLETE; remove it with repo regen-build --discard' else ' -- no target was created'));
       FResult.ExitCode := EXIT_REFUSED;
       Exit(FResult);
     end;
@@ -1018,7 +1018,18 @@ begin
     Exit(FResult);
   end;
   FreeAndNil(FSource);
-  FResult.Verify := RunRegenVerify(FPlan.Dir, FOpt.Source, FOpt.Target);
+  try
+    FResult.Verify := RunRegenVerify(FPlan.Dir, FOpt.Source, FOpt.Target);
+  except
+    on E: Exception do
+    begin
+      { REVFIX-165: a verify that raises after BUILT must still end in a journal line and a refusal exit, not a FATAL 3 }
+      FResult.Failed := 'regen-verify: ' + E.Message;
+      Journal(RG_J_FAILED, FResult.Failed + ' -- do not swap; remove the target with --discard');
+      FResult.ExitCode := EXIT_REFUSED;
+      Exit(FResult);
+    end;
+  end;
   FResult.Verified := True;
   for var VItem in FResult.Verify.Items do
     Say('  ' + VerifyItemText(VItem));
@@ -1056,7 +1067,7 @@ begin
     raise ERgBuildError.Create(VReason);
   Result := ExpandFileName(ConnDatabase(pTarget));
   if (VHash = '') or not TFile.Exists(VJournal) or not JournalOwnsTarget(TFile.ReadAllText(VJournal), Result, VHash) then
-    raise ERgBuildError.CreateFmt('the journal of %s does not say this plan created %s: not deleted', [pPlanDir, Result]);
+    raise ERgBuildError.CreateFmt('the journal of %s does not mark %s as an unfinished or failed target this plan created (a built and verified target is a live database): not deleted', [pPlanDir, Result]);
   if not TFile.Exists(Result) then
     raise ERgBuildError.CreateFmt('%s does not exist: nothing to discard', [Result]);
   TFile.Delete(Result);

@@ -85,7 +85,6 @@ uses
   System.Classes
   , System.IOUtils
   , System.RegularExpressions
-  , DRagLint.Core.Interfaces
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.V151.CMP.Support
   , DRagLint.V165.RCA
@@ -147,7 +146,7 @@ end;
 { AOffset is 1-based into the masked text of ANode, which starts where the node starts. }
 procedure TRcdRun.Report(const ANode: TTSNode; const AMasked: string; AOffset: Integer; const ARule, AMsg: string);
 begin
-  var LLine: Integer:= 0;
+  var LLine: Integer:= 0;  // dl:ok duplicate-code@a210 -- REVIEWED 2026-12-03 INT-165: sibling rule-lane scaffolding (per-lane provider pattern); merging lanes is a refactor of its own, not part of the 1.65 integration
   var LLineStart: Integer:= 1;
   for var I: Integer:= 1 to AOffset - 1 do
     if AMasked[I] = #10 then

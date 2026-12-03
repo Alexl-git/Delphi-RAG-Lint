@@ -135,4 +135,14 @@ begin
   Screen.Cursor := crDefault; {OK}
 end;
 
+procedure WideCursorRestoreVar;
+var
+  crOld: TCursor;
+begin
+  crOld:= SavedCursor;
+  Screen.Cursor := crOld; {OK}
+  DoWork;
+  Screen.Cursor := crDefault;
+end;
+
 end.

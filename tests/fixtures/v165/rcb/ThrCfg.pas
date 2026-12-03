@@ -32,6 +32,7 @@ procedure NearList;
 procedure NearCall;
 procedure NearPlain;
 procedure NearReassign;
+procedure NearCallThenConfig;
 
 implementation
 
@@ -117,6 +118,15 @@ begin
   W:= TCfgWorker.Create(True);
   W.Data:= 4;
   W.Start;
+end;
+
+procedure NearCallThenConfig;
+var
+  W: TCfgWorker;
+begin
+  W:= TCfgWorker.Create(False);
+  W.Terminate;
+  W.Name:= 'w';
 end;
 
 end.

@@ -2012,7 +2012,7 @@ begin
   end; // try
 end; // procedure
 
-procedure TOrmGenerator.GenerateNewTableObject(const TableName0: string; InterfaceObject, PasObject: TStringList);  // dl:ok method-too-long@a569, param-name-prefix@f0af -- REVIEWED 2026-11-17 v152 TTGEN: verbatim TableTools generator (one Add per emitted line); splitting it risks the byte-identical output; param names: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane (REVIEWED SLZ-S11 2026-11-22); REVIEWED 2026-11-23 v154 GENFIX-3: verbatim TableTools generator (one Add per emitted line); splitting it risks the byte-identical output; grew by the Assign overload lines; REVIEWED 2026-12-02 v165 ORMT-A1: re-hashed, grew by the DB-RAD 16 / 17 enumeration regions (294 lines)
+procedure TOrmGenerator.GenerateNewTableObject(const TableName0: string; InterfaceObject, PasObject: TStringList);  // dl:ok method-too-long@a569 -- REVIEWED 2026-11-17 v152 TTGEN: verbatim TableTools generator (one Add per emitted line); splitting it risks the byte-identical output; param names: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane (REVIEWED SLZ-S11 2026-11-22); REVIEWED 2026-11-23 v154 GENFIX-3: verbatim TableTools generator (one Add per emitted line); splitting it risks the byte-identical output; grew by the Assign overload lines; REVIEWED 2026-12-02 v165 ORMT-A1: re-hashed, grew by the DB-RAD 16 / 17 enumeration regions (294 lines)
 var
   IntfGUID    : TGUID;
   TableId   : string;
@@ -4472,7 +4472,7 @@ begin
   if (Kind = '') or (Has16 and Has17) then
     Exit;
   At16:= if Has16 then 0 else AssignToAnchor(pText, Regions);
-  At17:= if Has17 or not Has3 then 0 else InitializeEndAnchor(pText, Region3);
+  At17:= if Has17 or not Has3 then 0 else InitializeEndAnchor(pText, Region3);  // dl:ok used-before-assignment@225f -- REVIEWED 2026-12-03 INT-165: has3 is set exactly where region3 is assigned (witness flag); the read is guarded
   if not Has16 and DeclaresDefineProperties(pText) then
     pNote:= 'the class declares its own DefineProperties'
   else if not Has16 and (At16 = 0) then
@@ -4609,7 +4609,7 @@ begin
   Result:= pTables;
 end;
 
-function PlanUpdateOrm(pRepo: TFDConnection; const pCodeDir, pServerDir, pClientDir: string;  // dl:ok too-many-parameters@12ce -- REVIEWED 2026-11-26 v155 UPDORM: pOverwrite / pAsk are defaulted additions (Q2) beside pSaveForm; the plan's callers pass the verb options straight through, a record would only move the same list
+function PlanUpdateOrm(pRepo: TFDConnection; const pCodeDir, pServerDir, pClientDir: string;  // dl:ok too-many-parameters@2f17 -- REVIEWED 2026-11-26 v155 UPDORM: pOverwrite / pAsk are defaulted additions (Q2) beside pSaveForm; the plan's callers pass the verb options straight through, a record would only move the same list
   const pTables: TArray<string>; pSkipped: TStrings; pSaveForm: TOrmSaveForm;
   const pOverwrite: TArray<string>; const pAsk: TOrmAskOverwrite; const pResolver: TOrmUnitResolver): TArray<TOrmFileChange>;
 var
@@ -4630,6 +4630,12 @@ var
       Exit;
     end;
     OldL:= ReadUnitText(pFile);
+    { REVFIX-165: the plan is written as 7-bit ASCII (ApplyOrmChanges); a character above 127 (an accented comment) would become '?' in a unit the verb merely meant to refresh, so the unit is refused like adopt-regions does }
+    if not IsAsciiText(OldL) then
+    begin
+      pSkipped.Add(pFile + ': REFUSED, the unit is left unchanged: the unit holds a character above 127; update-orm writes 7-bit ASCII only');
+      Exit;
+    end;
     if (Gen.HasColumn('SOURCE') and HasOrmWithHeader(OldL, Ident, 'Source')) or
       (Gen.HasColumn('DEST') and HasOrmWithHeader(OldL, Ident, 'Dest')) then
     begin

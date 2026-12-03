@@ -55,8 +55,6 @@ const
   CSV_NAME = 'container_map.csv';
   CSV_HEADER = 'interface,state,registrations,lifetimes,resolve_sites,registered_in,resolved_in';
   GENERIC_PARAM_LEN = 1;
-  NOT_FOUND = -1;
-  NO_LINE = 0;
 
   STATE_UNREGISTERED = 'unregistered';
   STATE_UNBOUND = 'unbound';

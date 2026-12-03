@@ -8,6 +8,7 @@
                OnShow = FormShow is redeclared on TfrmInh (most-derived wins, so TBaseLocal.FormShow is NOT bound).
     DataMod    object DM: TDM (data module) with a child TTimer; THelper repeats both handler names.
     FrameU     object Frame1: TFrame1 (frame) with a child button; TOtherFrame repeats the handler name.
+    NoHerForm  object frmNoHer: TfrmNoHer whose class has NO heritage list (EXTFIX-165: ERangeError dropped the unit).
 
   N* (negative, RED on the lane/v164-int build): the unrelated same-named methods carry NO dfm_event.
   P* (positive controls, green before and after): the root-class / ancestor handlers keep their wiring.
@@ -32,8 +33,9 @@ $Work = Join-Path $WorkDir 'fx'
 New-Item -ItemType Directory $Work -Force | Out-Null
 Copy-Item (Join-Path $PSScriptRoot '..\fixtures\v165\extdfmev\*') $Work
 $Db = Join-Path $WorkDir 'fx.sqlite'
-& { $ErrorActionPreference = 'Continue'; & $Exe index $Work --db $Db 2>&1 | ForEach-Object { "$_" } } | Out-Null
+$ixLog = (& { $ErrorActionPreference = 'Continue'; & $Exe index $Work --db $Db 2>&1 | ForEach-Object { "$_" } }) -join "`n"
 Check 'index built' (Test-Path $Db)
+Check 'I1 no file FAILED to index (EXTFIX-165)' ($ixLog -notmatch 'FAILED to index|ERROR indexing') (($ixLog -split "`n" | Where-Object { $_ -match 'ERROR indexing|FAILED to index' }) -join ' | ')
 
 # sql --json rows are POSITIONAL arrays: map them onto columns[].name.
 $q = 'SELECT s.qualified_name, COALESCE(f.dfm_event, '''') FROM symbols s JOIN symbol_facts f ON f.symbol_id = s.id'
@@ -60,6 +62,8 @@ Want 'N4 data module: unrelated class (root event)'         'DataMod.THelper.Dat
 Want 'N5 data module: unrelated class (child event)'        'DataMod.THelper.Timer1Timer'     ''
 Want 'P6 frame root: child-component handler'               'FrameU.TFrame1.Button1Click'     'Button1.OnClick'
 Want 'N6 frame: second frame class not bound'               'FrameU.TOtherFrame.Button1Click' ''
+Want 'P7 root class without heritage list: handler bound'   'NoHerForm.TfrmNoHer.FormCreate'  'frmNoHer.OnCreate'
+Want 'N7 heritage-less unrelated class not bound'           'NoHerForm.TPlainNoHer.FormCreate' ''
 
 if (Test-Path $WorkDir) { [IO.Directory]::Delete($WorkDir, $true) }
 if ($script:fail) { Write-Host 'FAIL' -ForegroundColor Red; exit 1 }

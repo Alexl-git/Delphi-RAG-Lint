@@ -94,6 +94,7 @@ implementation
 
 uses
   System.IOUtils
+  , System.StrUtils
   , System.Math
   , System.RegularExpressions
   , FireDAC.Stan.Param
@@ -119,7 +120,6 @@ const
   F_ARGS = 'args';
   { The Execute walk: Execute is level 1, at most this many levels deep (ui-access-in-thread-transitive's cap). }
   MAX_LEVELS = 8;
-  CONFIDENCE_CERTAIN = 'certain';
   P_ID = 'id';
   P_NAME = 'n';
   P_RECV = 'recv';
@@ -236,7 +236,7 @@ type
   end;
 
   { One run of waitfor-synchronize-deadlock over one index. }
-  TRcbDeadlock = class
+  TRcbDeadlock = class  // dl:ok high-response@bc43 -- REVIEWED 2026-12-03 INT-165: one deadlock walker (call graph + thread ancestry); splitting it would only spread the same calls
   private
     FStore: ISymbolStore;
     FReader: TExprTypeReader;
@@ -342,7 +342,13 @@ begin
       LCreateLine:= Integer(LStmt.StartPoint.Row) + 1;
       Continue;
     end;
-    if (LRunning = '') or (LStmt.NodeType <> N_ASSIGN) then Continue;
+    if LRunning = '' then Continue;
+    { REVFIX-165: a call on the thread (T.Terminate, T.WaitFor ...) ends the case, as the comment above says }
+    if LStmt.NodeType <> N_ASSIGN then
+    begin
+      if StartsText(LowerCase(LRunning) + '.', LowerCase(Text(LStmt))) then LRunning:= '';
+      Continue;
+    end;
     var LLhs: TTSNode:= LStmt.ChildByField(F_LHS);
     if LLhs.IsNull then Continue;
     if (LLhs.NodeType = N_IDENT) and SameText(Text(LLhs), LRunning) then
@@ -490,9 +496,9 @@ begin
   try
     Result:= TFile.ReadAllLines(APath);
   except
-    on EInOutError do Result:= nil;
     on EFileNotFoundException do Result:= nil;
     on EDirectoryNotFoundException do Result:= nil;
+    on EInOutError do Result:= nil;
   end;
   FLines.Add(APath, Result);
 end;

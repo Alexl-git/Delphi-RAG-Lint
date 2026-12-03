@@ -11,7 +11,7 @@ interface
 uses
   System.SysUtils,
   Data.DB,
-  DRagLint.FieldRepo.RegenPlan;
+  DRagLint.FieldRepo.RegenPlan;  // dl:ok uses-global-census@a629 -- REVIEWED 2026-12-03 INT-165: shares the regen-plan file-name constants on purpose (one plan directory layout)
 
 const
   /// <summary>Folder inside the plan directory that receives the data of a selected drop-column (spec 5.3).</summary>
@@ -165,7 +165,7 @@ function JournalLine(pWhen: TDateTime; const pWord, pDetail: string): string;
 /// <param name="pJournal">journal.txt text.</param>
 /// <param name="pTargetFile">The target file (compared case-insensitively, expanded).</param>
 /// <param name="pHash">The plan hash.</param>
-/// <returns>True when --discard may delete the file.</returns>
+/// <returns>True when --discard may delete the file: created by this plan, not discarded, and not BUILT-and-verified (a BUILT line with no FAILED line after it marks a live database).</returns>
 function JournalOwnsTarget(const pJournal, pTargetFile, pHash: string): Boolean;
 
 /// <summary>Parses CSV text: the first row is the header; a quoted field may hold the separator, "" and line breaks;
@@ -176,9 +176,10 @@ function JournalOwnsTarget(const pJournal, pTargetFile, pHash: string): Boolean;
 /// <exception cref="ERgBuildError">A row has another number of fields than the header, or a quote is not closed.</exception>
 function ParseSeedCsv(const pText: string; out pHeader: TArray<string>): TArray<TArray<Variant>>;
 
-/// <summary>One CSV field as ParseSeedCsv reads it back: Null -> empty, anything else quoted with "" doubled.</summary>
+/// <summary>One CSV field as ParseSeedCsv reads it back: Null -> empty, anything else quoted with "" doubled; floats and currency in the invariant form, timestamps as 'yyyy-mm-dd hh:nn:ss.zzz'.</summary>
 /// <param name="pValue">The value (its string form is written).</param>
 /// <returns>The field text.</returns>
+/// <exception cref="ERgBuildError">The value is binary or an array (cannot round-trip).</exception>
 function CsvField(const pValue: Variant): string;
 
 /// <summary>Moves one table's rows from a source to a sink in batches.</summary>
@@ -212,6 +213,7 @@ const
   ID_SEP = ':';
   QUOTE = '"';
   CSV_SEP = ',';
+  CSV_TIMESTAMP = 'yyyy-mm-dd hh:nn:ss.zzz';
   JOURNAL_STAMP = 'yyyy-mm-dd hh:nn:ss';
   TARGET_KEY = 'target=';
   PLAN_KEY = 'plan=';
@@ -495,19 +497,35 @@ end;
 function JournalOwnsTarget(const pJournal, pTargetFile, pHash: string): Boolean;
 var
   VTarget: string;
+  VBuilt: Boolean;
 begin
   Result := False;
+  VBuilt := False;
   VTarget := ExpandFileName(pTargetFile);
   for var VLine in pJournal.Split([#10]) do
   begin
     var VClean := VLine.TrimRight([#13]) + ' ';
+    { a FAILED line (verify found differences) carries no target= key; it makes a BUILT target discardable again }
+    if VClean.Contains(' ' + RG_J_FAILED + ' ') then
+    begin
+      VBuilt := False;
+      Continue;
+    end;
     if not VClean.ToUpper.Contains((TARGET_KEY + VTarget + ' ').ToUpper) then
       Continue;
     if VClean.Contains(' ' + RG_J_CREATED + ' ') then
-      Result := VClean.Contains(PLAN_KEY + pHash)
+    begin
+      Result := VClean.Contains(PLAN_KEY + pHash);
+      VBuilt := False;
+    end
     else if VClean.Contains(' ' + RG_J_DISCARDED + ' ') then
-      Result := False;
+      Result := False
+    else if VClean.Contains(' ' + RG_J_BUILT + ' ') then
+      VBuilt := True;
   end;
+  { REVFIX-165: a BUILT target that never failed verification is a live database -- never deletable by --discard }
+  if VBuilt then
+    Result := False;
 end;
 
 { ---- CSV ------------------------------------------------------------------------------------------------------------- }
@@ -601,11 +619,29 @@ begin
   end;
 end;
 
+{ REVFIX-165: the dropped-column CSV is the only copy of the data, so every type is written in one invariant form (never the
+  locale's) and a type that cannot round-trip is refused instead of degraded. }
+function CsvText(const pValue: Variant): string;
+begin
+  case VarType(pValue) and varTypeMask of
+    varDate:
+      Result := FormatDateTime(CSV_TIMESTAMP, VarToDateTime(pValue));
+    varSingle, varDouble:
+      Result := FloatToStr(Double(pValue), TFormatSettings.Invariant);
+    varCurrency:
+      Result := CurrToStr(Currency(pValue), TFormatSettings.Invariant);
+  else
+    if VarIsArray(pValue) then
+      raise ERgBuildError.Create('CSV: a binary / array value cannot be written to the dropped-column backup without loss');
+    Result := VarToStr(pValue);
+  end;
+end;
+
 function CsvField(const pValue: Variant): string;
 begin
   if VarIsNull(pValue) or VarIsEmpty(pValue) then
     Exit('');
-  Result := QUOTE + StringReplace(VarToStr(pValue), QUOTE, QUOTE + QUOTE, [rfReplaceAll]) + QUOTE;
+  Result := QUOTE + StringReplace(CsvText(pValue), QUOTE, QUOTE + QUOTE, [rfReplaceAll]) + QUOTE;
 end;
 
 { ---- the pump -------------------------------------------------------------------------------------------------------- }

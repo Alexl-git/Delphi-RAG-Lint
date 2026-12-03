@@ -79,7 +79,6 @@ implementation
 uses
   System.Classes
   , System.Math
-  , System.StrUtils
   , FireDAC.Comp.Client
   , FireDAC.Stan.Param
   , DRagLint.Core.Interfaces
@@ -103,9 +102,6 @@ const
   PROP_FIELD_EDIT = 'EditFormat';
   PROP_COLUMN_DISPLAY = 'Properties.DisplayFormat';
   PROP_COLUMN_EDIT = 'Properties.EditFormat';
-  KIND_FK = 'FK';
-  KIND_UNIQUE = 'UNIQUE';
-  KIND_CHECK = 'CHECK';
 
 type
   { Everything one form pass needs. }
@@ -151,7 +147,7 @@ end;
 
 { ---- helpers ---- }
 
-function MakeFinding(const pRule: string; const pForm: IRepoForm; const pComp: TRepoDfmComponent; const pProp: string;
+function MakeFinding(const pRule: string; const pForm: IRepoForm; const pComp: TRepoDfmComponent; const pProp: string;  // dl:ok duplicate-code@f7e2 -- REVIEWED 2026-12-03 INT-165: sibling rule-lane scaffolding (per-lane provider pattern); merging lanes is a refactor of its own, not part of the 1.65 integration
   const pMessage: string): TLintFinding;
 var
   VProp: TRepoDfmProp;

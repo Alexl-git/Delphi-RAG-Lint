@@ -9428,7 +9428,7 @@ begin
       if StaleDbRefusesRun(AArgs, 'query', DbPath) then Exit(2);
       Continue;
     end;
-    RtRows:= RtRows + ReceiverTypedCallersForName(  // dl:ok concat-in-loop@6c78 -- an ARRAY append, once per database (one or two), not a string
+    RtRows:= RtRows + ReceiverTypedCallersForName(  // an ARRAY append, once per database (one or two), not a string
       Store, AArgs.Name, AArgs.ReceiverType, RtTally);
   end;
   if AArgs.AsJson then
@@ -9896,7 +9896,11 @@ begin
 
   if AArgs.SubCommand = 'hints' then begin Result:= DoQueryHints(AArgs); Exit; end;
 
-  if AArgs.SubCommand = 'regions' then begin Result:= DoQueryRegions(AArgs, PathsToScan); Exit; end; { 1.65 ORMQ165 (T13) }
+  if AArgs.SubCommand = 'regions' then  { 1.65 ORMQ165 (T13) }
+  begin
+    Result:= DoQueryRegions(AArgs, PathsToScan);
+    Exit;
+  end;
 
   if AArgs.SubCommand = 'find' then begin Result:= DoQueryFind(AArgs); Exit; end;
 
@@ -19642,7 +19646,11 @@ begin
 
   if AArgs.ProjectPath <> '' then Exit(DoDocumentProject(AArgs));
   if AArgs.DocUnit <> '' then Exit(DoDocumentUnit(AArgs));
-  if AArgs.QName = '' then begin Writeln('Usage: drag-lint document (--qname X | --unit F | --project P) [--stubs|--strip|--apply|--json|--no-backup] [--db PATH]'); Exit (2 ); end;
+  if AArgs.QName = '' then
+  begin
+    Writeln('Usage: drag-lint document (--qname X | --unit F | --project P) [--stubs|--strip|--apply|--json|--no-backup] [--db PATH]');
+    Exit(2);
+  end;
   if not FileExists(AArgs.DbPath) then begin Writeln(Format('Database not found: %s', [AArgs.DbPath])); Exit(2); end;
   Store:= OpenReadOnlyStore(AArgs.DbPath, Ok);
   if not Ok then Exit(2);
@@ -21852,7 +21860,7 @@ begin
         if LintRuleWants(Nr, ['raise-in-finally']) then
           ScanAdd( 4, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckRaiseInFinally      (PasPath));
         if LintRuleWants(Nr, ['code-after-exit']) then
-          ScanAdd( 5, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckCodeAfterExit       (PasPath));
+          ScanAdd( 5, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckCodeAfterExit       (PasPath));  // dl:ok magic-literal@8007 -- REVIEWED 2026-12-03 INT-165: ScanAdd slot number: the fixed order of the per-file checks (LAZYQ list append), same as every sibling line
         if LintRuleWants(Nr, ['control-flow-in-finally']) then
           ScanAdd( 6, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckControlFlowInFinally(PasPath));
         if LintRuleWants(Nr, LINT_GATE_MISSING_INHERITED) then
@@ -21884,7 +21892,7 @@ begin
         if LintRuleWants(Nr, ['path-traversal']) then
           ScanAdd(18, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckPathTraversal            (PasPath));
         if LintRuleWants(Nr, ['hardcoded-absolute-path']) then
-          ScanAdd(19, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckHardcodedPath            (PasPath, Store)); { hardcoded-absolute-path: sink-anchored, replaces the retired .scm }
+          ScanAdd(19, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckHardcodedPath            (PasPath, Store)); { hardcoded-absolute-path: sink-anchored, replaces the retired .scm }  // dl:ok magic-literal@3cff, large-magic-number@3cff -- REVIEWED 2026-12-03 INT-165: ScanAdd slot number: the fixed order of the per-file checks (LAZYQ list append), same as every sibling line
         if LintRuleWants(Nr, ['loop-executes-at-most-once']) then
           ScanAdd(20, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckLoopAtMostOnce           (PasPath));
         if LintRuleWants(Nr, LINT_GATE_FORMAT_CALL) then
@@ -21912,7 +21920,7 @@ begin
           optional here -- the owner's own case (Width/Height on a form)
           lives on TCustomForm, which no project index can resolve. }
         if LintRuleWants(Nr, LINT_GATE_WITH_HIDING) then
-          ScanAdd(30, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckWithHiding(PasPath, Store, LibStore, Store.FindFileIdByPath(PasPath)));
+          ScanAdd(30, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckWithHiding(PasPath, Store, LibStore, Store.FindFileIdByPath(PasPath)));  // dl:ok magic-literal@4eaf -- REVIEWED 2026-12-03 INT-165: ScanAdd slot number: the fixed order of the per-file checks (LAZYQ list append), same as every sibling line
         if LintRuleWants(Nr, ['enum-bare-read-scoped']) then { X4 }
           ScanAdd(31, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckEnumBareReadScoped(PasPath, Store, Store.FindFileIdByPath(PasPath)));  // dl:ok magic-literal@0fe1, large-magic-number@0fe1 -- profiler scan-slot id of the ScanAdd table, not a quantity
         if LintRuleWants(Nr, [MISSING_USES_RULE]) then
@@ -21929,7 +21937,7 @@ begin
           v0.70-72: + redundant-parens/commented-out-code/function-result-ignored + #5/#6/#7 rules }
         if LintRuleWants(Nr, LINT_GATE_DEAD_CODE) then
           for F in DRagLint.Diagnostics.DeadCodeChecks.TDeadCodeChecker.Check(
-            PasPath, Cfg.ThresholdFor('case-with-too-few-branches', 2), Cfg.ThresholdFor('boolean-expression-complexity', 4), Cfg.ThresholdFor('unit-too-large', 2000),
+            PasPath, Cfg.ThresholdFor('case-with-too-few-branches', 2), Cfg.ThresholdFor('boolean-expression-complexity', 4), Cfg.ThresholdFor('unit-too-large', 2000),  // dl:ok large-magic-number@489a -- REVIEWED 2026-12-03 INT-165: catalog default thresholds passed through ThresholdFor (the config overrides them)
             Cfg.ThresholdFor('message-chain', 4), Store, Store.FindFileIdByPath(PasPath), LibStore) do ScanList.Add(F);
         { Clippy-parity wave (L0): the seven new per-file checker units. }
         if LintRuleWants(Nr, LINT_GATE_CONTROL_FLOW) then
@@ -21941,7 +21949,7 @@ begin
         if LintRuleWants(Nr, LINT_GATE_SIZE) then
           for F in DRagLint.Diagnostics.SizeChecks.TSizeChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath)) do ScanList.Add(F);
         if LintRuleWants(Nr, LINT_GATE_CONCURRENCY) then
-          for F in DRagLint.Diagnostics.ConcurrencyChecks.TConcurrencyChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath), LibStore) do ScanList.Add(F);  // dl:ok duplicate-code@7997 -- REVIEWED 2026-11-06: sibling calls of the two lint paths (per-file and whole-project) differ only in their store arguments; merging them is a refactor of its own, not part of this wave
+          for F in DRagLint.Diagnostics.ConcurrencyChecks.TConcurrencyChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath), LibStore) do ScanList.Add(F);
         if LintRuleWants(Nr, LINT_GATE_DISALLOWED) then
           for F in DRagLint.Diagnostics.DisallowedChecks.TDisallowedChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath)) do ScanList.Add(F);
         if LintRuleWants(Nr, LINT_GATE_MODERNIZE) then
@@ -21954,7 +21962,7 @@ begin
         if LintRuleWants(Nr, LINT_GATE_BOUNDS_NIL) then
           for F in DRagLint.Diagnostics.BoundsNilChecks.TBoundsNilChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath)) do ScanList.Add(F);
         if LintRuleWants(Nr, LINT_GATE_EXCEPTION_THREAD) then
-          for F in DRagLint.Diagnostics.ExceptionThreadChecks.TExceptionThreadChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath), LibStore) do ScanList.Add(F);  // dl:ok duplicate-code@af6c -- REVIEWED 2026-11-06: sibling calls of the two lint paths (per-file and whole-project) differ only in their store arguments; merging them is a refactor of its own, not part of this wave
+          for F in DRagLint.Diagnostics.ExceptionThreadChecks.TExceptionThreadChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath), LibStore) do ScanList.Add(F);
         if LintRuleWants(Nr, LINT_GATE_DECL_PARITY) then
           for F in DRagLint.Diagnostics.DeclParityChecks.TDeclParityChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath)) do ScanList.Add(F);
         if LintRuleWants(Nr, LINT_GATE_PARITY_EXT) then

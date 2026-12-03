@@ -11,3 +11,7 @@ sizeof-managed-type 30
 !sizeof-managed-type 34
 !sizeof-managed-type 35
 !sizeof-managed-type 36
+# REVFIX-165: interface variable 45, dynamic array variable 46, Integer 47 stays silent (the pattern escaped \w / \. once, so I[A-Z]\w* never matched IInterface).
+sizeof-managed-type 45
+sizeof-managed-type 46
+!sizeof-managed-type 47
