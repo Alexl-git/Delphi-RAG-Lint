@@ -1,0 +1,14 @@
+object TypeForm: TTypeForm
+  Left = 0
+  Top = 0
+  Caption = 'A caption value that dfm-prop already indexed'
+  object edFirst: TZzWidget
+    Hint = 'first hint'
+  end
+  object edSecond: TZzWidget
+    Hint = 'second hint'
+  end
+  object gridOne: TQqGrid
+    Hint = 'grid hint'
+  end
+end

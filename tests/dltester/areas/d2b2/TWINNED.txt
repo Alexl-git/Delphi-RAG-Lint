@@ -1,0 +1,27 @@
+run_diag_context_no_dbargs_guard.ps1 -> DLT.D2b2.DiagContextNoDbargsGuard
+run_directives_in_index.ps1 -> DLT.D2b2.DirectivesInIndex
+run_doc_apply_keeps_unseen_entries.ps1 -> DLT.D2b2.DocApplyKeepsUnseenEntries
+run_doc_apply_never_deletes_code.ps1 -> DLT.D2b2.DocApplyNeverDeletesCode
+run_doc_apply_refuse_capped_calls.ps1 -> DLT.D2b2.DocApplyRefuseCappedCalls
+run_doc_apply_refuses_unseen_calls.ps1 -> DLT.D2b2.DocApplyRefusesUnseenCalls
+run_doc_attr_decl_apply_152b.ps1 -> DLT.D2b2.DocAttrDeclApply152b
+run_doc_body_call_site_label.ps1 -> DLT.D2b2.DocBodyCallSiteLabel
+run_doc_callers_foreign_receiver.ps1 -> DLT.D2b2.DocCallersForeignReceiver
+run_doc_cap_parity.ps1 -> DLT.D2b2.DocCapParity
+run_doc_cheap_facts.ps1 -> DLT.D2b2.DocCheapFacts
+run_doc_crossdb_member_callers.ps1 -> DLT.D2b2.DocCrossdbMemberCallers
+run_doc_drift_attr_and_orphan_152b.ps1 -> DLT.D2b2.DocDriftAttrAndOrphan152b
+run_doc_drift_document_apply.ps1 -> DLT.D2b2.DocDriftDocumentApply
+run_doc_drift_extra_stores.ps1 -> DLT.D2b2.DocDriftExtraStores
+run_doc_drift_order_insensitive.ps1 -> DLT.D2b2.DocDriftOrderInsensitive
+run_doc_drift_procedure_marker.ps1 -> DLT.D2b2.DocDriftProcedureMarker
+run_doc_drift_shared_tag_bookkeeping.ps1 -> DLT.D2b2.DocDriftSharedTagBookkeeping
+
+SKIPPED:
+run_diaglist_harness.ps1 -- builds and runs a separate dcc64 harness exe (tests\autotest\fixtures\diaglist\DiagListHarness.dpr, 114 key=value checks of DragLint.Plugin.DiagList); a wrapper of an existing harness program, not an engine-verb test. Follow-up for 1.66: link DragLint.Plugin.DiagList straight into a tester and port the key=value checks.
+run_dfm_reemit.ps1 -- NOT DONE (time/context budget): 136 checks over the hidden convert-reemit verb (in-process capable, fixture ReemitFix.pas inline); JSON report assertions. Left for 1.66.
+
+SKIP-ONLY (Assert.Pass('SKIP...') by data):
+DLT.D2b2.DocDriftOrderInsensitive.ControlTamperedResidualIsDrift -- passes without asserting when the fixture renders no residual fact line (same as the old runner).
+
+NOTE: every verb except in-process index/query is SPAWNED from TDLPaths.EngineExe (document caches across --db in-process); index is spawned too wherever a spawned document/lint follows, because the tester links the newest engine while DLTESTER_ENGINE_EXE may be older (resolver-version warning contains the word REFUSED). dl:ok on the manifest unit-used-by-no-unit is the Misc-manifest style (store rule, not run without --db).

@@ -1,0 +1,44 @@
+unit uDerefCall;
+
+interface
+
+type
+  PRec = ^TRec;
+  TRec = record
+    M: Integer;
+    N: Integer;
+    K: Integer;
+    L: Integer;
+  end;
+
+function F: PRec;
+function G(A, B: Integer): PRec;
+procedure Run(P: Pointer);
+
+implementation
+
+var
+  R: TRec;
+
+function F: PRec;
+begin
+  Result := @R;
+end;
+
+function G(A, B: Integer): PRec;
+begin
+  Result := @R;
+end;
+
+procedure Run(P: Pointer);
+var
+  X: Integer;
+begin
+  X := F()^.M;
+  X := G(1, 2)^.N;
+  X := PRec(P)^.K;
+  X := F().L;
+  if X = 0 then;
+end;
+
+end.

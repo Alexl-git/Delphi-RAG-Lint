@@ -1,0 +1,27 @@
+run_dc_fp_152b.ps1 -> DLT.D2b1.DcFp152b
+run_dead_store_overwritten_in_try.ps1 -> DLT.D2b1.DeadStoreOverwrittenInTry
+run_deep_nesting_else_forms.ps1 -> DLT.D2b1.DeepNestingElseForms
+run_defasgn_gen_memo.ps1 -> DLT.D2b1.DefasgnGenMemo
+run_default_section_visibility.ps1 -> DLT.D2b1.DefaultSectionVisibility
+run_deps_report.ps1 -> DLT.D2b1.DepsReport
+run_deref_call_receiver_refs.ps1 -> DLT.D2b1.DerefCallReceiverRefs
+run_descendants_alias_hop.ps1 -> DLT.D2b1.DescendantsAliasHop
+run_dfm_event_binding_encoding.ps1 -> DLT.D2b1.DfmEventBindingEncoding
+run_dfm_event_handler_missing.ps1 -> DLT.D2b1.DfmEventHandlerMissing
+run_dfm_nonascii_identifier.ps1 -> DLT.D2b1.DfmNonasciiIdentifier
+run_dfm_object_type_is_searchable.ps1 -> DLT.D2b1.DfmObjectTypeIsSearchable
+run_dfm_password_edit_unmasked.ps1 -> DLT.D2b1.DfmPasswordEditUnmasked
+run_dfm_prop_all_value_kinds.ps1 -> DLT.D2b1.DfmPropAllValueKinds
+
+SKIPPED
+run_dbselect_all_library_sections.ps1 -- needs --library-db / platform library DBs (brief: skip)
+run_deep_expr_stack.ps1 -- contract is the engine exe's PE stack reserve (MAXSTACKSIZE) on an 810-operand expression; an in-process run uses the tester's own stack (process-itself contract)
+run_default_engine_fallback_guard.ps1 -- tests PowerShell helper scripts (FreshEngineExe.ps1, registry guard fallback block) with stub exes, not the engine (pure wrapper of script logic)
+run_deployed_engine_stage_guard.ps1 -- tests PowerShell helper Initialize-DeployedEngineStage (EngineCompanions.ps1) and prepare_battery.ps1 text, not the engine
+run_dfm_grammar_corpus_ab.ps1 -- A/B of two tree-sitter-dfm DLLs over the real Embarcadero / DevExpress source corpus via a PowerShell-compiled C# harness (external corpus + DLL pair, no engine verb)
+run_dfm_properties_151.ps1 -- needs raw sqlite3.dll writes to corrupt copies of the DB (C1-C3), spawned engines with DRAGLINT_NO_FILE_FACTS A/B, optional BaseExe; left for a later pass (not done in DTEST2b helper 1)
+
+SKIP-ONLY
+(none) -- no twin reports Assert.Pass('SKIP...'); all 155 tests assert.
+Notes
+run_defasgn_gen_memo twin spawns the engine (TFX.Document) because DRAGLINT_VERIFY_GEN / DRAGLINT_PROFILE are read once per process (the in-process attempt failed V3).

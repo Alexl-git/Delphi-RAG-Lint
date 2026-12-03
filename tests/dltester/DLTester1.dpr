@@ -38,7 +38,11 @@ uses
   DLT.Area.T2a1 in 'areas\t2a1\DLT.Area.T2a1.pas',
   DLT.Area.T2a2 in 'areas\t2a2\DLT.Area.T2a2.pas',
   DLT.Area.T2a3 in 'areas\t2a3\DLT.Area.T2a3.pas',
-  DLT.Area.T2a4 in 'areas\t2a4\DLT.Area.T2a4.pas';
+  DLT.Area.T2a4 in 'areas\t2a4\DLT.Area.T2a4.pas',
+  DLT.Area.D2b1 in 'areas\d2b1\DLT.Area.D2b1.pas',
+  DLT.Area.D2b2 in 'areas\d2b2\DLT.Area.D2b2.pas',
+  DLT.Area.D2b3 in 'areas\d2b3\DLT.Area.D2b3.pas',
+  DLT.Area.D2b4 in 'areas\d2b4\DLT.Area.D2b4.pas';
 
 const
   EXIT_FAILED = 1;
