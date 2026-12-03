@@ -37,4 +37,35 @@ function secondsLeft(raw, nowSec) {
   return left;
 }
 
-module.exports = { holdFilePath, secondsLeft, HOLD_MAX_SECONDS };
+// v165 LSP-B: the hold has to stop the RESPAWN too, not only the running server. Up
+// to 1.64 a server killed inside a hold came straight back (closed() -> Restart) and
+// a restart command, a settings change or the activation started one inside a hold.
+// `stop-now` reaches `lsp --proxy` since 1.65; the proxy sends this notification
+// right before it exits, so the exit is a planned one.
+const STAND_DOWN_METHOD = 'draglint/standDown';
+// After a stand-down with no hold in place the server stays down this long, so the
+// caller (stage-engine.ps1, a re-parse) gets its window even if it set no hold.
+const STAND_DOWN_QUIET_MS = 60000;
+
+/**
+ * What the client's closed() handler does when the server process ended.
+ * @param {number} holdLeft seconds the engine hold has left (secondsLeft)
+ * @param {boolean} stoodDown the server announced STAND_DOWN_METHOD before it ended
+ * @returns {'stay-down'|'restart'} 'stay-down' = no respawn (the hold watch starts it later);
+ *   'restart' = the normal restart budget decides
+ */
+function closeDecision(holdLeft, stoodDown) {
+  return holdLeft > 0 || stoodDown ? 'stay-down' : 'restart';
+}
+
+/**
+ * @param {number} holdLeft seconds the engine hold has left
+ * @param {number} nowMs current time, ms
+ * @param {number} quietUntilMs end of the stand-down quiet period, ms (0 = none)
+ * @returns {boolean} true when a language server may be started now
+ */
+function mayStart(holdLeft, nowMs, quietUntilMs) {
+  return !(holdLeft > 0) && nowMs >= (quietUntilMs || 0);
+}
+
+module.exports = { holdFilePath, secondsLeft, HOLD_MAX_SECONDS, STAND_DOWN_METHOD, STAND_DOWN_QUIET_MS, closeDecision, mayStart };
