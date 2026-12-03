@@ -1319,4 +1319,4 @@
 # 2026-12-02 v163 REVFIX: hash re-pinned WITHOUT a bump under the ONE 1.63 bump (1.63.0-alpha never shipped; its re-parse has not run) -- REV-163b blockers: B1 IncludeUses.MarkBodyExprIncludes leaves an include ending in ',' blank (was '0' -> parse error in an enum / argument list / array-const table); B2 Parser.Delphi13 TV163Collector folds constants per routine scope over unit level (member_string_writes no longer stores another routine's constant; shadowed / twice-declared names are complete = 0).
 # 2026-12-02 v163 INT.6: hash re-pinned WITHOUT a bump under the ONE 1.63 bump (1.63.0-alpha never shipped; its re-parse has not run) -- REV-163c item 10: Parser.Delphi13 TV163Collector.AddUnitConst marks a unit-level name bad when its FIRST declaration does not fold, so a later foldable homonym never folds (member_string_writes complete = 0 instead of another class's text).
 # superseded (hash-only): 1.63.0-alpha|f7841e040e5c2431462dfd8191e859bb96afac74e20411300475b701d78657ad
-1.63.0-alpha|8d300410d99a030a2c666306aaef2edbfd90d8733e2f8bf1732212886c0f118a
+1.65.0-alpha|f66865178fbc49e278bba78b8b8e608d84b7b3cdedda23b7327d31eb60f7aa16
