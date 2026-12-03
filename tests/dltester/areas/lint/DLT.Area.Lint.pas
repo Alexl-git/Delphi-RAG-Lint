@@ -1,0 +1,13 @@
+unit DLT.Area.Lint;  // dl:ok unit-used-by-no-unit@3041 -- REVIEWED 2026-12-03 DTEST1a: area manifest by design: DLTester1.dpr links it so its uses' initialization sections register the DUnitX fixtures
+
+/// <summary>Area manifest "lint": the twin of tests\lint\run_lint_tests.ps1 (DTEST1a).</summary>
+/// <remarks>The old runner stays until the twin has been GREEN in a full battery (PLAN-DTEST 4.2 rule 5).</remarks>
+
+interface
+
+implementation
+
+uses
+  DLT.Lint.Fixtures;  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST1a: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+
+end.

@@ -27,7 +27,9 @@ uses
   DLT.Json in 'common\DLT.Json.pas',
   { ---- areas: one line per area manifest (INT adds a new area) ---- }
   DLT.Area.SelfTest in 'areas\selftest\DLT.Area.SelfTest.pas',
-  DLT.Area.Ported in 'areas\ported\DLT.Area.Ported.pas';
+  DLT.Area.Ported in 'areas\ported\DLT.Area.Ported.pas',
+  DLT.Area.Lint in 'areas\lint\DLT.Area.Lint.pas',
+  DLT.Area.CallResolve in 'areas\callresolve\DLT.Area.CallResolve.pas';
 
 const
   EXIT_FAILED = 1;

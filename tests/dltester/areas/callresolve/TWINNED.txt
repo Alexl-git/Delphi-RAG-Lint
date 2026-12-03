@@ -1,0 +1,6 @@
+# callresolve runners with a green DLTester twin (DTEST1a). Old runners are NOT deleted yet (PLAN-DTEST 4.2 rule 5).
+run_unit_var_array_head_bind.ps1 -> DLT.CR.UnitVarArrayHeadBind
+run_calledfrom_resolved.ps1 -> DLT.CR.CalledFromResolved
+run_receiver_qualified_cross_unit.ps1 -> DLT.CR.ReceiverQualifiedCrossUnit
+run_call_path.ps1 -> DLT.CR.CallPath
+run_ambiguous_calls.ps1 -> DLT.CR.AmbiguousCalls
