@@ -2201,7 +2201,11 @@ begin
   for I:= 0 to High(AFileSymbols) do
     if (AFileSymbols[I].Kind = skClass) and SameText(AFileSymbols[I].Name, AClass) then
     begin
-      Anc:= Trim(AFileSymbols[I].Heritage.Split([','])[0]);
+      { EXTFIX-165: no Split()[0] -- a class with no heritage list (`TFoo = class`) has Heritage = '' and
+        Split returns an EMPTY array, so [0] raised ERangeError and dropped the whole unit from the index. }
+      Anc:= AFileSymbols[I].Heritage;
+      K:= Pos(',', Anc);
+      if K > 0 then Anc:= Copy(Anc, 1, K - 1);
       K:= Pos('<', Anc);
       if K > 0 then Anc:= Copy(Anc, 1, K - 1);
       AAncestor:= LowerCase(LastDotSegment(Trim(Anc)));

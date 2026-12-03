@@ -80,8 +80,11 @@ foreach ($Case in @('hot', 'build', 'nobuild', 'buildunit', 'noreg')) {
   New-Item -ItemType Directory $Src | Out-Null
   Copy-Item "$Fix\$Case\*" $Src
   $Db = Join-Path $WorkDir "$Case.sqlite"
-  & { $ErrorActionPreference = 'Continue'; & $Exe index $Src --db $Db 2>&1 | ForEach-Object { "$_" } } | Out-Null
+  $ixLog = @(& { $ErrorActionPreference = 'Continue'; & $Exe index $Src --db $Db 2>&1 | ForEach-Object { "$_" } })
   Check "$Case indexed" (Test-Path $Db)
+  # EXTFIX-165: a unit that throws during indexing drops out silently; this runner only went red by missing FIRE lines.
+  $ixBad = @($ixLog | Where-Object { $_ -match 'FAILED to index|ERROR indexing' })
+  Check "$Case no file FAILED to index" ($ixBad.Count -eq 0) ($ixBad -join ' | ')
   $plain = @(Get-Found @('lint-all', '--db', $Db, '--config', $Cfg) | ForEach-Object { $_ })
   $allLines = @()
   foreach ($R in $Rules) {
