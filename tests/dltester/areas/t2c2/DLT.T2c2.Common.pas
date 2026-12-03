@@ -31,7 +31,6 @@ type
     /// <param name="pDir">Target folder.</param>
     /// <param name="pName">File name.</param>
     /// <param name="pText">Text; LF or CRLF.</param>
-    /// <exception cref="EEncodingError">The text holds a non-ASCII character.</exception>
     class procedure Put(const pDir, pName, pText: string);
     /// <summary>Runs `index &lt;pSrc&gt; --db &lt;pDb&gt;` in-process.</summary>
     /// <param name="pSrc">Folder to index.</param>

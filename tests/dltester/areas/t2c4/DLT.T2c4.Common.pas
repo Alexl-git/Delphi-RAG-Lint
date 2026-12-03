@@ -27,7 +27,7 @@ type
     FOk: TDictionary<string, Boolean>;
     FDetail: TDictionary<string, string>;
   public
-    /// <summary>Creates an empty recorder.</summary>
+    /// <summary>Constructor: creates an empty recorder.</summary>
     constructor Create;
     /// <summary>Frees the recorder.</summary>
     destructor Destroy; override;
@@ -170,7 +170,7 @@ type
   /// <summary>Test-case provider: one case per registered check id of a test method.</summary>
   TC4Provider = class(TTestDataProvider)
   public
-    /// <summary>Nothing to set up: the ids come from TC4Registry.</summary>
+    /// <summary>Constructor: nothing to set up: the ids come from TC4Registry.</summary>
     constructor Create; override;
     /// <summary>Number of ids registered for the method.</summary>
     /// <param name="pMethodName">Test method name.</param>

@@ -46,7 +46,6 @@ uses
   System.IOUtils,
   System.JSON,
   System.Classes,
-  System.RegularExpressions,
   DLT.T2a1;
 
 const
@@ -242,7 +241,7 @@ begin
 end;
 
 /// <summary>Row rendered for a failure message.</summary>
-function Show(pRow: TJSONObject): string;
+function Show(pRow: TJSONAncestor): string;
 begin
   Result:= (if pRow = nil then '<no row>' else pRow.ToString);
 end;

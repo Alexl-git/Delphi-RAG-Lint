@@ -40,62 +40,84 @@ type
     /// <summary>V: the fixture index was built.</summary>
     [Test] procedure V_IndexBuilt;
     /// <summary>Batch root-first / reversed --apply exits 0.</summary>
+    /// <param name="pTag">Case tag.</param>
+    /// <param name="pCase">Case key.</param>
     [TestCase('RF', 'RF,rf')]
     [TestCase('RV', 'RV,rv')]
     procedure BatchApplyExit0(const pTag, pCase: string);
     /// <summary>One process per unit: every run exits 0 (RS no reindex, RI with reindex).</summary>
+    /// <param name="pTag">Case tag.</param>
+    /// <param name="pCase">Case key.</param>
     [TestCase('RS', 'RS,rs')]
     [TestCase('RI', 'RI,ri')]
     procedure PerUnitApplyExit0(const pTag, pCase: string);
     /// <summary>No From type, From property or old unit is left in any unit.</summary>
+    /// <param name="pTag">Case tag.</param>
+    /// <param name="pCase">Case key.</param>
     [TestCase('RF', 'RF,rf')]
     [TestCase('RV', 'RV,rv')]
     [TestCase('RS', 'RS,rs')]
     [TestCase('RI', 'RI,ri')]
     procedure Chain_NothingOldLeft(const pTag, pCase: string);
     /// <summary>Leaf: inherited Q1 retyped, keyword kept, override converted.</summary>
+    /// <param name="pTag">Case tag.</param>
+    /// <param name="pCase">Case key.</param>
     [TestCase('RF', 'RF,rf')]
     [TestCase('RV', 'RV,rv')]
     [TestCase('RS', 'RS,rs')]
     [TestCase('RI', 'RI,ri')]
     procedure Chain_LeafQ1Retyped(const pTag, pCase: string);
     /// <summary>Leaf: order-only [1] kept on the retype.</summary>
+    /// <param name="pTag">Case tag.</param>
+    /// <param name="pCase">Case key.</param>
     [TestCase('RF', 'RF,rf')]
     [TestCase('RV', 'RV,rv')]
     [TestCase('RS', 'RS,rs')]
     [TestCase('RI', 'RI,ri')]
     procedure Chain_LeafOrderKept(const pTag, pCase: string);
     /// <summary>Leaf: own instance is an object block.</summary>
+    /// <param name="pTag">Case tag.</param>
+    /// <param name="pCase">Case key.</param>
     [TestCase('RF', 'RF,rf')]
     [TestCase('RV', 'RV,rv')]
     [TestCase('RS', 'RS,rs')]
     [TestCase('RI', 'RI,ri')]
     procedure Chain_LeafOwnObject(const pTag, pCase: string);
     /// <summary>Leaf: a property the block does not stream stays inherited.</summary>
+    /// <param name="pTag">Case tag.</param>
+    /// <param name="pCase">Case key.</param>
     [TestCase('RF', 'RF,rf')]
     [TestCase('RV', 'RV,rv')]
     [TestCase('RS', 'RS,rs')]
     [TestCase('RI', 'RI,ri')]
     procedure Chain_LeafNoSizeWritten(const pTag, pCase: string);
     /// <summary>Host: inline frame child retyped, keyword kept.</summary>
+    /// <param name="pTag">Case tag.</param>
+    /// <param name="pCase">Case key.</param>
     [TestCase('RF', 'RF,rf')]
     [TestCase('RV', 'RV,rv')]
     [TestCase('RS', 'RS,rs')]
     [TestCase('RI', 'RI,ri')]
     procedure Chain_HostInlineRetyped(const pTag, pCase: string);
     /// <summary>Root: To unit in the INTERFACE uses, implementation uses untouched.</summary>
+    /// <param name="pTag">Case tag.</param>
+    /// <param name="pCase">Case key.</param>
     [TestCase('RF', 'RF,rf')]
     [TestCase('RV', 'RV,rv')]
     [TestCase('RS', 'RS,rs')]
     [TestCase('RI', 'RI,ri')]
     procedure Chain_RootUses(const pTag, pCase: string);
     /// <summary>Leaf: To unit in the INTERFACE uses, once.</summary>
+    /// <param name="pTag">Case tag.</param>
+    /// <param name="pCase">Case key.</param>
     [TestCase('RF', 'RF,rf')]
     [TestCase('RV', 'RV,rv')]
     [TestCase('RS', 'RS,rs')]
     [TestCase('RI', 'RI,ri')]
     procedure Chain_LeafUses(const pTag, pCase: string);
     /// <summary>Leaf: code sites rewritten.</summary>
+    /// <param name="pTag">Case tag.</param>
+    /// <param name="pCase">Case key.</param>
     [TestCase('RF', 'RF,rf')]
     [TestCase('RV', 'RV,rv')]
     [TestCase('RS', 'RS,rs')]

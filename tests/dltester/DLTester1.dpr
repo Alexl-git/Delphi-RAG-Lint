@@ -54,7 +54,11 @@ uses
   DLT.Area.D2b2 in 'areas\d2b2\DLT.Area.D2b2.pas',
   DLT.Area.D2b3 in 'areas\d2b3\DLT.Area.D2b3.pas',
   DLT.Area.D2b4 in 'areas\d2b4\DLT.Area.D2b4.pas',
-  DLT.Area.Hyg in 'areas\hyg\DLT.Area.Hyg.pas';
+  DLT.Area.Hyg in 'areas\hyg\DLT.Area.Hyg.pas',
+  DLT.Area.T2c1 in 'areas\t2c1\DLT.Area.T2c1.pas',
+  DLT.Area.T2c2 in 'areas\t2c2\DLT.Area.T2c2.pas',
+  DLT.Area.T2c3 in 'areas\t2c3\DLT.Area.T2c3.pas',
+  DLT.Area.T2c4 in 'areas\t2c4\DLT.Area.T2c4.pas';
 
 const
   EXIT_FAILED = 1;

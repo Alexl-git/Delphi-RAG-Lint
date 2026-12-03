@@ -39,8 +39,7 @@ uses
   System.SysUtils,
   System.IOUtils,
   System.JSON,
-  System.RegularExpressions,
-  DLT.T2a1;
+  System.RegularExpressions;
 
 const
   LIB_S = '''

@@ -36,8 +36,7 @@ implementation
 
 uses
   System.SysUtils,
-  System.IOUtils,
-  DLT.T2a1;
+  System.IOUtils;
 
 const
   LIB_T = 'unit LibT;'#10#10'interface'#10#10'uses'#10'  Classes;'#10#10'type'#10'  TSrcBtn = class(TPersistent)'#10'  private'#10'    FCaption: string;'#10'  published'#10 +

@@ -22,7 +22,7 @@ type
     FOut: TDictionary<string, string>;
     FJson: TDictionary<string, TJSONValue>;
   public
-    /// <summary>Creates an empty recorder.</summary>
+    /// <summary>Constructor: creates an empty recorder.</summary>
     constructor Create;
     /// <summary>Frees the recorder and every parsed JSON value.</summary>
     destructor Destroy; override;
