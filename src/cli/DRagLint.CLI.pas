@@ -5542,14 +5542,10 @@ end; // function ResolveIndexDb
   which is a different thing entirely. Timing it separately is the only way to
   stop that confusion recurring.
 
-  The target is reached through a pointer set once before the loop, so the call
-  sites stay short enough to read as a list of checks rather than as
-  instrumentation. }
-type
-  { Two steps: Delphi will not parse `^TArray<T>` directly -- a pointer type
-    needs a named target, not an inline generic instantiation. }
-  TFindingArray = TArray<TLintFinding>;
-  PFindingArray = ^TFindingArray;
+  The target is a list set once before the loop, so the call sites stay short
+  enough to read as a list of checks rather than as instrumentation. v165 LAZYQ:
+  it was a pointer to the growing findings ARRAY, and every append copied that
+  array -- quadratic in the finding count; a TList appends in amortised O(1). }
 const
   SCAN_SLOTS = 36;
   { Slots in execution order, named for the routine that owns each -- a hot slot
@@ -5572,10 +5568,10 @@ var
   GScanN     : array[0..SCAN_SLOTS - 1] of Int64; { files the slot ran on    }
   GScanAppend: Int64;                             { pooled cost of the appends }
   GScanPrev  : Int64;                             { start of the current slot  }
-  GScanTgt   : PFindingArray;
+  GScanTgt   : TList<TLintFinding>;               { the scan's findings; nil outside the loop }
 
 { Close the window that opened at GScanPrev, charge it to AIdx, and leave a new
-  window open. For the `for F in X do Findings := Findings + [F]` sites, whose
+  window open. For the `for F in X do ScanList.Add(F)` sites, whose
   append cannot be separated without changing what they do. }
 procedure ScanMark(AIdx: Integer);
 begin
@@ -5595,7 +5591,7 @@ begin
   var N: Int64:= TStopwatch.GetTimeStamp;
   Inc(GScanT[AIdx], N - GScanPrev);
   Inc(GScanN[AIdx]);
-  GScanTgt^:= GScanTgt^ + AF;
+  GScanTgt.AddRange(AF);
   var M: Int64:= TStopwatch.GetTimeStamp;
   Inc(GScanAppend, M - N);
   GScanPrev:= M;
@@ -13658,16 +13654,20 @@ begin
     Order is preserved -- the first occurrence wins. }
   var SeenF: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
   try
-    var Uniq: TArray<TLintFinding>:= nil;
-    for F in AFindings do
-    begin
-      var K: string:= LowerCase(F.FilePath) + '|' + IntToStr(F.StartLine) + '|' + IntToStr(F.StartCol)
-                      + '|' + LowerCase(F.RuleId) + '|' + F.Message;
-      if SeenF.ContainsKey(K) then Continue;
-      SeenF.Add(K, True);
-      Uniq:= Uniq + [F];
+    var Uniq: TList<TLintFinding>:= TList<TLintFinding>.Create; { v165 LAZYQ: a per-finding array append was quadratic }
+    try
+      for F in AFindings do
+      begin
+        var K: string:= LowerCase(F.FilePath) + '|' + IntToStr(F.StartLine) + '|' + IntToStr(F.StartCol)
+                        + '|' + LowerCase(F.RuleId) + '|' + F.Message;
+        if SeenF.ContainsKey(K) then Continue;
+        SeenF.Add(K, True);
+        Uniq.Add(F);
+      end;
+      AFindings:= Uniq.ToArray;
+    finally
+      Uniq.Free;
     end;
-    AFindings:= Uniq;
   finally
     SeenF.Free;
   end;
@@ -13742,21 +13742,35 @@ begin
   if GRunTargetGate.Active then
     Writeln(ErrOutput, Format('target-compiler: %d (%s) -- %d modernize rule(s) gated, %d compat rule(s) on',
       [GRunTargetGate.Target, CompilerDisplayName(GRunTargetGate.Target), Length(GRunTargetGate.Gated), Length(GRunTargetGate.CompatOn)]));
-  Survivors:= nil;
-  for F in AFindings do
-  begin
-    if DRagLint.Lint.GeneratedCode.DropForGeneratedCode(F.RuleId, F.FilePath, F.StartLine) then Continue;  { v162 ORMGEN5.2 D4: generated code is exempt from the size / complexity rules only }
-    if (AArgs.RuleList <> '') and not MatchText(F.RuleId, AArgs.RuleList.Split([','])) then Continue;
-    if (AArgs.Rule <> '') and not SameText(F.RuleId, AArgs.Rule)
-       and not (StartsText('review-marker-', F.RuleId) and ContainsText(F.Message, '"' + AArgs.Rule + '"')) then Continue;
-    { 1.38: a modernize finding the target compiler cannot take is not advice }
-    if GRunTargetGate.Drops(F.RuleId) then Continue;
-    IsDefDis:= False;
-    for DId in ADefaultDisabled do
-      if SameText(DId, F.RuleId) then begin IsDefDis:= True; Break; end;
-    { 1.38: a compat rule is OFF by default and ON when the target predates its construct }
-    if IsDefDis and GRunTargetGate.ForcesOn(F.RuleId) then IsDefDis:= False;
-    if Cfg.ShouldKeep(F.RuleId, IsDefDis) then begin MF:= F; MF.Severity:= Cfg.ApplySeverity(F.RuleId, F.Severity); Survivors:= Survivors + [MF]; end;
+  var SurvivorList: TList<TLintFinding>:= TList<TLintFinding>.Create; { v165 LAZYQ: a per-finding array append was quadratic }
+  try
+    for F in AFindings do
+    begin
+      if DRagLint.Lint.GeneratedCode.DropForGeneratedCode(F.RuleId, F.FilePath, F.StartLine) then Continue;  { v162 ORMGEN5.2 D4: generated code is exempt from the size / complexity rules only }
+      if (AArgs.RuleList <> '') and not MatchText(F.RuleId, AArgs.RuleList.Split([','])) then Continue;
+      if (AArgs.Rule <> '') and not SameText(F.RuleId, AArgs.Rule)
+         and not (StartsText('review-marker-', F.RuleId) and ContainsText(F.Message, '"' + AArgs.Rule + '"')) then Continue;
+      { 1.38: a modernize finding the target compiler cannot take is not advice }
+      if GRunTargetGate.Drops(F.RuleId) then Continue;
+      IsDefDis:= False;
+      for DId in ADefaultDisabled do
+        if SameText(DId, F.RuleId) then
+        begin
+          IsDefDis:= True;
+          Break;
+        end;
+      { 1.38: a compat rule is OFF by default and ON when the target predates its construct }
+      if IsDefDis and GRunTargetGate.ForcesOn(F.RuleId) then IsDefDis:= False;
+      if Cfg.ShouldKeep(F.RuleId, IsDefDis) then
+      begin
+        MF:= F;
+        MF.Severity:= Cfg.ApplySeverity(F.RuleId, F.Severity);
+        SurvivorList.Add(MF);
+      end;
+    end;
+    Survivors:= SurvivorList.ToArray;
+  finally
+    SurvivorList.Free;
   end;
 
   { 2a: --write-baseline records the current (config-filtered) state and exits. }
@@ -21773,6 +21787,7 @@ begin
   var MissingMemo: TMissingUsesMemo:= TMissingUsesMemo.Create;
   var MissingLookups, MissingReads: Int64;
   LastPct:= -1;
+  var ScanList: TList<TLintFinding>:= TList<TLintFinding>.Create; { v165 LAZYQ: see the join after the loop }
   try
     for FileIdx:= 0 to Length(FilePaths) - 1 do
     begin
@@ -21801,7 +21816,7 @@ begin
         { v12 (M1): the precise store-path string-equality built-in (in CheckTypeAware
           below) supersedes the broad .scm rule when a store is present -- drop the
           .scm findings so we don't double-report and so its type-blind FPs are gone. }
-        GScanTgt := @Findings;              { B2 attribution -- see ScanAdd }
+        GScanTgt := ScanList;               { B2 attribution -- see ScanAdd }
         GScanPrev:= TStopwatch.GetTimeStamp;
         var LintF: TArray<TLintFinding>;
         var QueryOracle: ITypeOracle:= nil;
@@ -21835,14 +21850,14 @@ begin
         if LintRuleWants(Nr, ['control-flow-in-finally']) then
           ScanAdd( 6, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckControlFlowInFinally(PasPath));
         if LintRuleWants(Nr, LINT_GATE_MISSING_INHERITED) then
-          for F in DRagLint.Diagnostics.AstChecks.TAstChecker.CheckMissingInherited(PasPath) do Findings:= Findings + [F];
+          for F in DRagLint.Diagnostics.AstChecks.TAstChecker.CheckMissingInherited(PasPath) do ScanList.Add(F);
         ScanMark(7);
         if LintRuleWants(Nr, LINT_GATE_ROUTINE_METRICS) then
-          for F in RoutineMetricFindings(PasPath, 'method-too-long', Cfg) do Findings:= Findings + [F];
+          for F in RoutineMetricFindings(PasPath, 'method-too-long', Cfg) do ScanList.Add(F);
         ScanMark(8);
         if LintRuleWants(Nr, LINT_GATE_TYPE_AWARE) then
           for F in DRagLint.Diagnostics.AstChecks.TAstChecker.CheckTypeAware(PasPath, Store, Store.FindFileIdByPath(PasPath), LibStore) do { v11 (M1): exact type resolution }
-            Findings:= Findings + [F];
+            ScanList.Add(F);
         ScanMark(9);
         if LintRuleWants(Nr, ['firedac-open-execsql-mismatch']) then
           ScanAdd(10, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckFireDacSqlMismatch       (PasPath));
@@ -21867,7 +21882,7 @@ begin
         if LintRuleWants(Nr, ['loop-executes-at-most-once']) then
           ScanAdd(20, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckLoopAtMostOnce           (PasPath));
         if LintRuleWants(Nr, LINT_GATE_FORMAT_CALL) then
-          for F in DRagLint.Diagnostics.AstChecks.TAstChecker.CheckFormatCall(PasPath) do Findings:= Findings + [F];
+          for F in DRagLint.Diagnostics.AstChecks.TAstChecker.CheckFormatCall(PasPath) do ScanList.Add(F);
         ScanMark(21);
         if LintRuleWants(Nr, ['try-except-swallowed']) then
           ScanAdd(22, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckSwallowedExcept(PasPath));
@@ -21895,52 +21910,52 @@ begin
         if LintRuleWants(Nr, ['enum-bare-read-scoped']) then { X4 }
           ScanAdd(31, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckEnumBareReadScoped(PasPath, Store, Store.FindFileIdByPath(PasPath)));  // dl:ok magic-literal@0fe1, large-magic-number@0fe1 -- profiler scan-slot id of the ScanAdd table, not a quantity
         if LintRuleWants(Nr, [MISSING_USES_RULE]) then
-          for F in TMissingUsesChecker.Check(PasPath, Store, Store.FindFileIdByPath(PasPath), [Store, LibStore], MissingMemo) do Findings:= Findings + [F];
+          for F in TMissingUsesChecker.Check(PasPath, Store, Store.FindFileIdByPath(PasPath), [Store, LibStore], MissingMemo) do ScanList.Add(F);
         ScanMark(32);  // dl:ok magic-literal@605a -- REVIEWED 2026-11-09 PF2: profiler scan-slot id of the SCAN_NAMES table, not a quantity
         if LintRuleWants(Nr, [ENUM_ORDINAL_CAST_RULE]) then { B-ENUM }
-          for F in TEnumOrdinalCastChecker.Check(PasPath, Store, Store.FindFileIdByPath(PasPath)) do Findings:= Findings + [F];
+          for F in TEnumOrdinalCastChecker.Check(PasPath, Store, Store.FindFileIdByPath(PasPath)) do ScanList.Add(F);
         ScanMark(33);  // dl:ok magic-literal@0301, large-magic-number@0301 -- REVIEWED 2026-11-09 PF2: profiler scan-slot id of the SCAN_NAMES table, not a quantity
         { v0.68: naming-convention prefix rules (store-optional; store enables exception-ancestry sub-check, + library store continues the chain) }
         if LintRuleWants(Nr, LINT_GATE_NAMING) then
-          for F in DRagLint.Diagnostics.NamingChecks.TNamingChecker.Check(PasPath, Cfg.Naming, Store, Store.FindFileIdByPath(PasPath), LibStore) do Findings:= Findings + [F];
+          for F in DRagLint.Diagnostics.NamingChecks.TNamingChecker.Check(PasPath, Cfg.Naming, Store, Store.FindFileIdByPath(PasPath), LibStore) do ScanList.Add(F);
         ScanMark(34);  // dl:ok magic-literal@6e09, large-magic-number@6e09 -- REVIEWED 2026-11-09 PF2: profiler scan-slot id of the SCAN_NAMES table, not a quantity
         { v0.68: dead-code checks (unused-parameter, identical-then-else, referenced-never-set);
           v0.70-72: + redundant-parens/commented-out-code/function-result-ignored + #5/#6/#7 rules }
         if LintRuleWants(Nr, LINT_GATE_DEAD_CODE) then
           for F in DRagLint.Diagnostics.DeadCodeChecks.TDeadCodeChecker.Check(
             PasPath, Cfg.ThresholdFor('case-with-too-few-branches', 2), Cfg.ThresholdFor('boolean-expression-complexity', 4), Cfg.ThresholdFor('unit-too-large', 2000),
-            Cfg.ThresholdFor('message-chain', 4), Store, Store.FindFileIdByPath(PasPath), LibStore) do Findings:= Findings + [F];  // dl:ok magic-literal@6fee -- REVIEWED 2026-11-06: the scan-slot number and threshold default every sibling call on this list spells inline; this wave only added an argument
+            Cfg.ThresholdFor('message-chain', 4), Store, Store.FindFileIdByPath(PasPath), LibStore) do ScanList.Add(F);
         { Clippy-parity wave (L0): the seven new per-file checker units. }
         if LintRuleWants(Nr, LINT_GATE_CONTROL_FLOW) then
-          for F in DRagLint.Diagnostics.ControlFlowChecks.TControlFlowChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath)) do Findings:= Findings + [F];
+          for F in DRagLint.Diagnostics.ControlFlowChecks.TControlFlowChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath)) do ScanList.Add(F);
         if LintRuleWants(Nr, LINT_GATE_EXPR) then
-          for F in DRagLint.Diagnostics.ExprChecks.TExprChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath), LibStore) do Findings:= Findings + [F];
+          for F in DRagLint.Diagnostics.ExprChecks.TExprChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath), LibStore) do ScanList.Add(F);
         if LintRuleWants(Nr, LINT_GATE_DECL) then
-          for F in DRagLint.Diagnostics.DeclChecks.TDeclChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath)) do Findings:= Findings + [F];
+          for F in DRagLint.Diagnostics.DeclChecks.TDeclChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath)) do ScanList.Add(F);
         if LintRuleWants(Nr, LINT_GATE_SIZE) then
-          for F in DRagLint.Diagnostics.SizeChecks.TSizeChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath)) do Findings:= Findings + [F];
+          for F in DRagLint.Diagnostics.SizeChecks.TSizeChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath)) do ScanList.Add(F);
         if LintRuleWants(Nr, LINT_GATE_CONCURRENCY) then
-          for F in DRagLint.Diagnostics.ConcurrencyChecks.TConcurrencyChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath), LibStore) do Findings:= Findings + [F];  // dl:ok duplicate-code@7997 -- REVIEWED 2026-11-06: sibling calls of the two lint paths (per-file and whole-project) differ only in their store arguments; merging them is a refactor of its own, not part of this wave
+          for F in DRagLint.Diagnostics.ConcurrencyChecks.TConcurrencyChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath), LibStore) do ScanList.Add(F);  // dl:ok duplicate-code@7997 -- REVIEWED 2026-11-06: sibling calls of the two lint paths (per-file and whole-project) differ only in their store arguments; merging them is a refactor of its own, not part of this wave
         if LintRuleWants(Nr, LINT_GATE_DISALLOWED) then
-          for F in DRagLint.Diagnostics.DisallowedChecks.TDisallowedChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath)) do Findings:= Findings + [F];
+          for F in DRagLint.Diagnostics.DisallowedChecks.TDisallowedChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath)) do ScanList.Add(F);
         if LintRuleWants(Nr, LINT_GATE_MODERNIZE) then
-          for F in DRagLint.Diagnostics.ModernizeChecks.TModernizeChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath)) do Findings:= Findings + [F];
+          for F in DRagLint.Diagnostics.ModernizeChecks.TModernizeChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath)) do ScanList.Add(F);
         if LintRuleWants(Nr, LINT_GATE_PP) then
-          for F in DRagLint.Diagnostics.PpChecks.TPpChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath)) do Findings:= Findings + [F];
+          for F in DRagLint.Diagnostics.PpChecks.TPpChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath)) do ScanList.Add(F);
         { Gap-rules wave (G0): the five new per-file checker units. }
         if LintRuleWants(Nr, LINT_GATE_OWNERSHIP) then
-          for F in DRagLint.Diagnostics.OwnershipChecks.TOwnershipChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath)) do Findings:= Findings + [F];
+          for F in DRagLint.Diagnostics.OwnershipChecks.TOwnershipChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath)) do ScanList.Add(F);
         if LintRuleWants(Nr, LINT_GATE_BOUNDS_NIL) then
-          for F in DRagLint.Diagnostics.BoundsNilChecks.TBoundsNilChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath)) do Findings:= Findings + [F];
+          for F in DRagLint.Diagnostics.BoundsNilChecks.TBoundsNilChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath)) do ScanList.Add(F);
         if LintRuleWants(Nr, LINT_GATE_EXCEPTION_THREAD) then
-          for F in DRagLint.Diagnostics.ExceptionThreadChecks.TExceptionThreadChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath), LibStore) do Findings:= Findings + [F];  // dl:ok duplicate-code@af6c -- REVIEWED 2026-11-06: sibling calls of the two lint paths (per-file and whole-project) differ only in their store arguments; merging them is a refactor of its own, not part of this wave
+          for F in DRagLint.Diagnostics.ExceptionThreadChecks.TExceptionThreadChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath), LibStore) do ScanList.Add(F);  // dl:ok duplicate-code@af6c -- REVIEWED 2026-11-06: sibling calls of the two lint paths (per-file and whole-project) differ only in their store arguments; merging them is a refactor of its own, not part of this wave
         if LintRuleWants(Nr, LINT_GATE_DECL_PARITY) then
-          for F in DRagLint.Diagnostics.DeclParityChecks.TDeclParityChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath)) do Findings:= Findings + [F];
+          for F in DRagLint.Diagnostics.DeclParityChecks.TDeclParityChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath)) do ScanList.Add(F);
         if LintRuleWants(Nr, LINT_GATE_PARITY_EXT) then
-          for F in DRagLint.Diagnostics.ParityExtChecks.TParityExtChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath)) do Findings:= Findings + [F];
+          for F in DRagLint.Diagnostics.ParityExtChecks.TParityExtChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath)) do ScanList.Add(F);
         if LintRuleWants(Nr, LINT_GATE_LIFETIME_SHAPE) then
           for F in TLifetimeShapeChecker.Check(PasPath, Store, Store.FindFileIdByPath(PasPath),
-              (Nr = IDENTIFIER_CASE_MISMATCH_RULE) or Cfg.ShouldKeep(IDENTIFIER_CASE_MISMATCH_RULE, {ADefaultDisabled=}True)) do Findings:= Findings + [F];
+              (Nr = IDENTIFIER_CASE_MISMATCH_RULE) or Cfg.ShouldKeep(IDENTIFIER_CASE_MISMATCH_RULE, {ADefaultDisabled=}True)) do ScanList.Add(F);
         { v151 lane FRAME: the v151 rule lanes, per file (same hook as DoLint). }
         if V151Wanted then
           for var V151Nr: string in V151Runs do
@@ -21948,7 +21963,7 @@ begin
             var FileCtx: TV151FileCtx:= TV151FileCtx.Make(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath), LibStore, V151Nr);
             FileCtx.ProgramHasConsole:= HasConsole;
             for F in TV151Dispatch.CheckFile(FileCtx) do
-              if (Length(V151Runs) = 1) or SameText(F.RuleId, V151Nr) then Findings:= Findings + [F];
+              if (Length(V151Runs) = 1) or SameText(F.RuleId, V151Nr) then ScanList.Add(F);
           end;
         ScanMark(35);  // dl:ok magic-literal@4d39, large-magic-number@4d39 -- REVIEWED 2026-11-09 PF2: profiler scan-slot id of the SCAN_NAMES table, not a quantity
       except
@@ -21957,6 +21972,10 @@ begin
       { Free cached tree for this file before moving to the next }
       DRagLint.Diagnostics.ParseCache.TAstParseCache.Clear;
     end; // for
+    { v165 LAZYQ: the scan collects into a TList and joins Findings ONCE, in the same order. Appending
+      to the growing array per finding (and per check) copied it every time -- quadratic in the
+      finding count, the bulk of the 36+ min self-tree lint-all (INBOX-lint-all-self-slow). }
+    Findings:= Findings + ScanList.ToArray;
     { AFTER the loop and BEFORE the linter dies. A class's message routinely
       lives in a different unit from the bare raise, so this cannot be done
       per-file; and Linter.Free below is long before FinalizeAndOutput, so it
@@ -21978,7 +21997,8 @@ begin
     MissingLookups:= MissingMemo.Lookups;
     MissingReads  := MissingMemo.StoreReads;
     MissingMemo.Free;
-    GScanTgt:= nil; { the pointer must not outlive Findings' frame }
+    GScanTgt:= nil; { the list dies below; ScanAdd must not see it again }
+    ScanList.Free;
   end; // try
   if LintStoodAt >= 0 then
   begin
