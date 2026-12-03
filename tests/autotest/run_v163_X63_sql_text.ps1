@@ -52,6 +52,39 @@ try {
   $uni = (@($se | Where-Object { [int]$_.ln -eq 88 }) | ForEach-Object { "$($_.pi):$($_.pk)" }) -join ','
   V163-Check 'B2 fmt: the unit-level Format constant emits string_exprs (positive control, line 88)' ($uni -ne '') "unit=[$uni]"
   V163-Check 'B2 fmt: a routine-local Format constant emits the same string_exprs parts (line 83)' (($loc -ne '') -and ($loc -eq $uni)) "local=[$loc] unit=[$uni]"
+  # 1.65 EXT165-PARSE (REV-163c, fixture tests\fixtures\v165\x65-parse-scope\uScope165.pas).
+  # X6: an anonymous method is its own scope -- its const / var / parameters neither leak into the
+  # enclosing routine (was: flattened, last wins: 44 carried the lambda's INNER_T, 57 lost the unit
+  # constant) nor are missed inside it (was: 73 folded the unit constant through the lambda parameter).
+  # X7: inside a method, a field / method / property of the class (or a same-file ancestor) named like a
+  # unit constant hides it (was: 86 / 91 / 96 / 101 folded the unit text). Positive controls: 49 (the
+  # lambda's own constant), 75 (unit constant outside the lambda), 106 (free routine folds cField).
+  # B2 fixtures (no code change expected, GREEN before and after): nested routine own / inherited
+  # constant (118 / 123 / 127), typed constant folds ($J- default, 134), forward-declared routine (148),
+  # parameter shadowing a unit constant (153).
+  $k = V163-Index $Exe (Join-Path $repo 'tests\fixtures\v165\x65-parse-scope') $work 'x65scope'
+  V163-Check 'x65 fixture parses clean' ($k.Summary -match 'parse-errors=0') $k.Summary
+  $r = V163-Sql $Exe $k.Db "SELECT w.line AS ln, w.target_text AS tt, w.name_text AS nm, w.value AS v, w.complete AS c FROM member_string_writes w JOIN files f ON f.id = w.file_id WHERE f.path LIKE '%uScope165.pas' ORDER BY w.line"
+  $want = @{
+    44  = @('X6 outer const not overwritten by the lambda const', 'Q.SQL.Text|Text|1|SELECT * FROM OUTER_T')
+    49  = @('X6 lambda folds its own const (control)', 'Q.SQL.Text|Text|1|SELECT * FROM INNER_T')
+    57  = @('X6 lambda var does not hide the unit const outside it', 'Q.SQL.Text|Text|1|SELECT * FROM UNIT_NAME')
+    63  = @('X6 lambda var hides the unit const inside it', 'Q.SQL.Text|Text|0|')
+    73  = @('X6 lambda parameter hides the unit const', 'Q.SQL.Text|Text|0|')
+    75  = @('X6 unit const outside the lambda (control)', 'Q.SQL.Text|Text|1|SELECT * FROM UNIT_NAME')
+    86  = @('X7 class field hides the unit const', 'Q.SQL.Text|Text|0|')
+    91  = @('X7 class method hides the unit const', 'Q.SQL.Text|Text|0|')
+    96  = @('X7 class property hides the unit const', 'Q.SQL.Text|Text|0|')
+    101 = @('X7 same-file ancestor field hides the unit const', 'Q.SQL.Text|Text|0|')
+    106 = @('X7 free routine folds the unit const (control)', 'Q.SQL.Text|Text|1|SELECT * FROM UNIT_FIELD')
+    118 = @('B2 nested routine folds its own const', 'Q.SQL.Text|Text|1|SELECT * FROM NEST_INNER')
+    123 = @('B2 nested routine sees the outer routine const', 'Q.SQL.Text|Text|1|SELECT * FROM NEST_OUTER')
+    127 = @('B2 outer routine not overwritten by the nested const', 'Q.SQL.Text|Text|1|SELECT * FROM NEST_OUTER')
+    134 = @('B2 typed const folds', 'Q.SQL.Text|Text|1|SELECT * FROM TYPED')
+    148 = @('B2 forward-declared routine folds its own const', 'Q.SQL.Text|Text|1|SELECT * FROM FWD')
+    153 = @('B2 parameter hides the unit const', 'Q.SQL.Text|Text|0|')
+  }
+  foreach ($ln in ($want.Keys | Sort-Object)) { V163-Check "$($want[$ln][0]) (line $ln)" ((At $ln) -eq $want[$ln][1]) "got=$(At $ln)" }
 }
 finally { }
 V163-Finish 'run_v163_X63_sql_text' $work -Keep:$KeepScratch

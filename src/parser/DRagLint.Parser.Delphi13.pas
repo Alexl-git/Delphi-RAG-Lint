@@ -5689,6 +5689,8 @@ type
     FConstNm : TDictionary<string, Boolean>;        { lower names this file declares as a constant }
     FConstBad: TDictionary<string, Boolean>;        { REVFIX B2: unit-level names declared twice, values differ }
     FScopes  : TObjectList<TDictionary<string, TV163Local>>; { REVFIX B2: routine scopes, innermost last }
+    FClasses : TObjectDictionary<string, TDictionary<string, TV163Local>>; { 1.65 X7: lower class name -> its members }
+    FClassBase: TDictionary<string, string>;        { 1.65 X7: lower class name -> lower first heritage name }
     FSeByNode: TDictionary<Int64, Integer>;         { node key -> string_exprs ordinal }
     FNextOrd : Integer;
     FStringExprs : TList<TStringExprPartRow>;
@@ -5707,6 +5709,9 @@ type
     procedure AddUnitConst(const AName: string; AFoldable: Boolean; const AValue: string);
     procedure GatherLocals(const ANode: TTSNode; AScope: TDictionary<string, TV163Local>);
     procedure PushRoutineScope(const ADefProc: TTSNode; const AParams: TArray<string>);
+    procedure GatherClasses(const ANode: TTSNode);
+    procedure GatherMembers(const ANode: TTSNode; AScope: TDictionary<string, TV163Local>);
+    function PushClassScope(const ADefProc: TTSNode): Boolean;
     procedure AddPart(AOrdinal, AIndex: Integer; const ATop, APart: TTSNode; const AShape: string;
       const AParams: TArray<string>; AFmtArg: Integer);
     procedure EmitConcat(const ATop: TTSNode; const AParts: TArray<TTSNode>; const AParams: TArray<string>);
@@ -5734,6 +5739,8 @@ begin
   FConstNm    := TDictionary<string, Boolean>.Create;
   FConstBad   := TDictionary<string, Boolean>.Create;
   FScopes     := TObjectList<TDictionary<string, TV163Local>>.Create(True);
+  FClasses    := TObjectDictionary<string, TDictionary<string, TV163Local>>.Create([doOwnsValues]);
+  FClassBase  := TDictionary<string, string>.Create;
   FSeByNode   := TDictionary<Int64, Integer>.Create;
   FStringExprs := TList<TStringExprPartRow>.Create;
   FMemberWrites:= TList<TMemberStringWriteRow>.Create;
@@ -5746,6 +5753,8 @@ begin
   FMemberWrites.Free;
   FStringExprs.Free;
   FSeByNode.Free;
+  FClassBase.Free;
+  FClasses.Free;
   FScopes.Free;
   FConstBad.Free;
   FConstNm.Free;
@@ -5920,15 +5929,16 @@ end;
 
 { REVFIX B2: the names one routine declares, in source order -- `var` / inline `var` names (never
   foldable: they hide an outer constant) and local constants (foldable when their value folds, seen by
-  the constants after them). Nested routines keep their own names; an anonymous method's names count
-  for the whole routine (conservative: they can only stop a fold). }
+  the constants after them). Nested routines keep their own names; 1.65 X6: so does an anonymous
+  method (`lambda`) -- Visit pushes its parameters and names as its own scope, so they neither leak
+  into the enclosing routine (was: flattened, last wins) nor go missing inside it. }
 procedure TV163Collector.GatherLocals(const ANode: TTSNode; AScope: TDictionary<string, TV163Local>);
 var
   Loc: TV163Local;
 begin
   if ANode.IsNull then Exit;
   var NT:= ANode.NodeType;
-  if NT = 'defProc' then Exit;
+  if (NT = 'defProc') or (NT = 'lambda') then Exit;
   if NT = 'declConst' then
   begin
     var NameNode:= ANode.ChildByField('name');
@@ -5960,6 +5970,119 @@ begin
   for var P in AParams do Scope.AddOrSetValue(P, Default(TV163Local));
   for var I:= 0 to ADefProc.NamedChildCount - 1 do
     if ADefProc.NamedChild(I).NodeType <> 'declProc' then GatherLocals(ADefProc.NamedChild(I), Scope);
+end;
+
+{ 1.65 X7: records every class / record type of the file with its members (GatherMembers) and the
+  first name of its heritage list, so a method body can see the names its class declares. Nested
+  types are recorded under their own bare name. Runs after GatherConsts (a class constant folds
+  through the unit-level constants). }
+procedure TV163Collector.GatherClasses(const ANode: TTSNode);
+var
+  Members: TDictionary<string, TV163Local>;
+begin
+  if ANode.IsNull then Exit;
+  if ANode.NodeType = 'declType' then
+  begin
+    var Wrap:= ANode.ChildByField('type');
+    var NameNode:= ANode.ChildByField('name');
+    if (not Wrap.IsNull) and (not NameNode.IsNull) then
+    begin
+      var ClassNode:= FindNamedChildOfType(Wrap, 'declClass');
+      if not ClassNode.IsNull then
+      begin
+        var Key:= LowerCase(Trim(StripGenericSegments(NodeText(NameNode, FState.Source))));
+        if not FClasses.TryGetValue(Key, Members) then
+        begin
+          Members:= TDictionary<string, TV163Local>.Create;
+          FClasses.Add(Key, Members);
+        end;
+        GatherMembers(ClassNode, Members);
+        var Base:= FindNamedChildOfType(ClassNode, 'typeref');
+        if not Base.IsNull then
+        begin
+          var BaseName:= StripGenericSegments(NodeText(Base, FState.Source));
+          var Dot:= LastDelimiter('.', BaseName);
+          FClassBase.AddOrSetValue(Key, LowerCase(Trim(Copy(BaseName, Dot + 1, MaxInt))));
+        end;
+      end;
+    end;
+  end;
+  for var I:= 0 to ANode.NamedChildCount - 1 do GatherClasses(ANode.NamedChild(I));
+end;
+
+{ 1.65 X7: the names one class body declares -- fields, properties and methods (never foldable: they
+  hide a unit constant of the same name) and class constants (foldable when their value folds).
+  Stops at a nested type: GatherClasses records it as a class of its own. }
+procedure TV163Collector.GatherMembers(const ANode: TTSNode; AScope: TDictionary<string, TV163Local>);
+var
+  Loc: TV163Local;
+begin
+  if ANode.IsNull or (ANode.NodeType = 'declType') then Exit;
+  var NT:= ANode.NodeType;
+  Loc:= Default(TV163Local);
+  if (NT = 'declField') or (NT = 'declFieldNoSemi') then
+  begin
+    var TypeNode:= ANode.ChildByField('type');
+    for var I:= 0 to ANode.NamedChildCount - 1 do
+    begin
+      var C:= ANode.NamedChild(I);
+      if (not TypeNode.IsNull) and (C.StartByte >= TypeNode.StartByte) then Break;
+      if C.NodeType = 'identifier' then AScope.AddOrSetValue(LowerCase(Trim(NodeText(C, FState.Source))), Loc);
+    end;
+  end
+  else if (NT = 'declProp') or (NT = 'declProc') then
+  begin
+    var NameNode:= ANode.ChildByField('name');
+    if not NameNode.IsNull then
+      AScope.AddOrSetValue(LowerCase(Trim(StripGenericSegments(NodeText(NameNode, FState.Source)))), Loc);
+  end
+  else if NT = 'declConst' then
+  begin
+    var NameNode:= ANode.ChildByField('name');
+    var Dv:= ANode.ChildByField('defaultValue');
+    if NameNode.IsNull then Exit;
+    if (not Dv.IsNull) and (Dv.NamedChildCount > 0) then
+      Loc.Foldable:= FoldStr(Dv.NamedChild(Dv.NamedChildCount - 1), nil, Loc.Value);
+    AScope.AddOrSetValue(LowerCase(Trim(NodeText(NameNode, FState.Source))), Loc);
+  end
+  else
+    for var I:= 0 to ANode.NamedChildCount - 1 do GatherMembers(ANode.NamedChild(I), AScope);
+end;
+
+{ 1.65 X7: for a method body (`TFoo.Bar`, `TOuter.TFoo.Bar`), pushes one scope with the members of
+  TFoo and of its same-file ancestors (the class's own member wins). Returns False and pushes nothing
+  for a free routine or a class this file does not declare. A member of an ancestor in ANOTHER unit is
+  not seen (that unit's constant table is not read here either). }
+function TV163Collector.PushClassScope(const ADefProc: TTSNode): Boolean;
+const
+  MaxBaseDepth = 32;
+var
+  Members: TDictionary<string, TV163Local>;
+  Chain  : TArray<string>;
+  Base   : string;
+begin
+  Result:= False;
+  var Header:= ADefProc.ChildByField('header');
+  if Header.IsNull then Exit;
+  var NameNode:= Header.ChildByField('name');
+  if NameNode.IsNull then Exit;
+  var Segs:= StripGenericSegments(NodeText(NameNode, FState.Source)).Split(['.']);
+  if Length(Segs) < 2 then Exit;
+  var Key:= LowerCase(Trim(Segs[High(Segs) - 1]));
+  Chain:= nil;
+  while FClasses.ContainsKey(Key) and (not MatchStr(Key, Chain)) and (Length(Chain) < MaxBaseDepth) do
+  begin
+    Chain:= Chain + [Key];
+    if not FClassBase.TryGetValue(Key, Base) then Break;
+    Key:= Base;
+  end;
+  if Chain = nil then Exit;
+  var Scope:= TDictionary<string, TV163Local>.Create;
+  FScopes.Add(Scope);
+  for var I:= High(Chain) downto 0 do
+    if FClasses.TryGetValue(Chain[I], Members) then
+      for var Pair in Members do Scope.AddOrSetValue(Pair.Key, Pair.Value);
+  Result:= True;
 end;
 
 procedure TV163Collector.AddPart(AOrdinal, AIndex: Integer; const ATop, APart: TTSNode; const AShape: string;
@@ -6096,9 +6219,27 @@ begin
   if NT = 'defProc' then
   begin
     var P:= ParamsOf(ANode.ChildByField('header'));
-    PushRoutineScope(ANode, P);
+    var HasClass:= PushClassScope(ANode); { 1.65 X7: the class's members, outside the routine's own scope }
     try
-      for var I:= 0 to ANode.NamedChildCount - 1 do Visit(ANode.NamedChild(I), P);
+      PushRoutineScope(ANode, P);
+      try
+        for var I:= 0 to ANode.NamedChildCount - 1 do Visit(ANode.NamedChild(I), P);
+      finally
+        FScopes.Delete(FScopes.Count - 1);
+      end;
+    finally
+      if HasClass then FScopes.Delete(FScopes.Count - 1);
+    end;
+    Exit;
+  end;
+  if NT = 'lambda' then
+  begin
+    { 1.65 X6: an anonymous method is a scope of its own -- its parameters (header-less: `args` hangs
+      off the lambda) and its const / var names. AParams stays the enclosing routine's: the
+      string_exprs param ordinals keep naming the named routine's parameters. }
+    PushRoutineScope(ANode, ParamsOf(ANode));
+    try
+      for var I:= 0 to ANode.NamedChildCount - 1 do Visit(ANode.NamedChild(I), AParams);
     finally
       FScopes.Delete(FScopes.Count - 1);
     end;
@@ -6155,6 +6296,7 @@ begin
     FModeIdx.AddOrSetValue(K, Idx + [I]);
   end;
   GatherConsts(ARoot);
+  GatherClasses(ARoot); { 1.65 X7 }
   Visit(ARoot, nil);
 end;
 
