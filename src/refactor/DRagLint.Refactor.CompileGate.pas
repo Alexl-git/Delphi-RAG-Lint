@@ -289,6 +289,10 @@ var
   GProgressDb : string; // the run's --db, expanded: the progress lines name the `stop-now --db` that cancels it
   /// <summary>The verb the progress lines name.</summary>
   GGateVerb: string = 'cycles --fix';
+  /// <summary>GATE-B (1.66): '' (the default) = every gate build writes where the project says; else the exe, dcu, bpl
+  /// and dcp outputs of every gate build go to this folder (ProveInScratch: a mirror build must never overwrite the real
+  /// project's output through an absolute output path). Set and reset by the caller; not thread-safe.</summary>
+  GGateOutputDir: string = '';
 
 /// <summary>Builds a whole project with msbuild, the recipe of tools\score-cycle-playbook.ps1
 /// Invoke-Build: a generated `.bat` calls rsvars.bat, changes to the project folder and runs
@@ -957,6 +961,15 @@ begin
   end;
 end;
 
+{ GATE-B (1.66): the msbuild properties that move every output into GGateOutputDir; '' when it is not set. }
+function OutputDirProps: string;
+begin
+  Result:= '';
+  if GGateOutputDir = '' then Exit;
+  Result:= Format(' "/p:DCC_ExeOutput=%0:s" "/p:DCC_DcuOutput=%0:s" "/p:DCC_BplOutput=%0:s" "/p:DCC_DcpOutput=%0:s"',
+    [ExcludeTrailingPathDelimiter(GGateOutputDir)]);
+end;
+
 function RunMsBuild(const pProject, pPlatform, pLogPath: string; const pWhat: string = 'build'): TBuildOutcome;
 begin
   Result:= Default(TBuildOutcome);
@@ -978,8 +991,8 @@ begin
     Format('cd /d "%s"', [ExcludeTrailingPathDelimiter(ExtractFilePath(Project))]),
     { DCC_Hints=true (GATE-A): a project that hides hints still shows them here, so the build proof's hints reach the
       log, and build 1 and build 2 report the same kind of messages }
-    Format('msbuild /t:Build /p:Config=Debug /p:Platform=%s /p:DCC_Hints=true /v:minimal "%s" > "%s" 2>&1',
-      [MsBuildPlatform(pPlatform), Project, Log]),
+    Format('msbuild /t:Build /p:Config=Debug /p:Platform=%s /p:DCC_Hints=true /v:minimal%s "%s" > "%s" 2>&1',
+      [MsBuildPlatform(pPlatform), OutputDirProps, Project, Log]),
     { redirection FIRST: `echo X=%ERRORLEVEL%>> f` expands to `X=0>> f`, a redirect of handle 0 }
     Format('>> "%s" echo BUILD_EXITCODE=%%ERRORLEVEL%%', [Log])]) + #13#10, TEncoding.ASCII);  // dl:ok locale-sensitive-conversion@9aa5 -- diagnostic / batch text, not data; locale formatting is harmless here -- SLZ-S10 2026-11-22
   var Watch:= TStopwatch.StartNew;
