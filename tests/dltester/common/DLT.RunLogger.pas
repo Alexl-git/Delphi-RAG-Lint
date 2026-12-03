@@ -1,0 +1,196 @@
+unit DLT.RunLogger;
+
+/// <summary>The DUnitX logger that ties the hygiene plan together for one tester run:
+/// temp scopes (DLT.Temp), the shared pResults file (DLT.Results) and progress on request
+/// (DLT.Progress).</summary>
+/// <remarks>Per test: OnBeginTest opens the temp test scope and marks the current test;
+/// OnEndTest writes the pResults line, then -- in a finally -- closes the temp scope
+/// (folders deleted on PASS and on FAIL) and rewrites progress.json. Per pFixture the
+/// same for [SetupFixture] folders. A `stop` request is honoured after the test in
+/// flight: RUN-END is written, temp is cleaned up and the process ends with
+/// DLT_EXIT_STOPPED. Single-threaded DUnitX runs only (the default).</remarks>
+
+interface
+
+uses
+  System.SysUtils,
+  System.Diagnostics,
+  DUnitX.TestFramework,
+  DUnitX.Loggers.Null,
+  DLT.Results,
+  DLT.Progress;
+
+type
+  /// <summary>ITestLogger implementation (the events it does not need stay TDUnitXNullLogger's no-ops); add it to the runner before Execute.</summary>
+  TDLRunLogger = class(TDUnitXNullLogger)
+  private
+    FResults: TDLResultsWriter;
+    FProgress: TDLProgress;
+    FServer: TDLStatusServer;
+    FProgressPath: string;
+    FRunWatch: TStopwatch;
+    FTestWatch: TStopwatch;
+    FPass: Integer;
+    FFail: Integer;
+    FSkip: Integer;
+    procedure WriteProgress;
+    procedure StopNow;
+  public
+    /// <summary>Begins the DLT.Temp run (if not yet begun) and opens the pResults writer.</summary>
+    constructor Create;
+    /// <summary>Stops the status pipe and frees the writer and counters.</summary>
+    destructor Destroy; override;
+    /// <summary>The area column for a test: its first category, else its pFixture's, else '-'.</summary>
+    /// <param name="pTest">The test.</param>
+    /// <returns>The area text.</returns>
+    class function AreaOf(const pTest: ITestInfo): string;
+    /// <summary>RUN-START, progress.json and the status pipe.</summary>
+    /// <param name="pThreadId">DUnitX thread id (unused: single-threaded runs).</param>
+    /// <param name="pTestCount">Tests registered.</param>
+    /// <param name="pTestActiveCount">Tests the run will execute (the progress total).</param>
+    procedure OnTestingStarts(const pThreadId: TThreadID; pTestCount, pTestActiveCount: Cardinal); override;
+    /// <summary>Opens the pFixture temp scope.</summary>
+    /// <param name="pThreadId">DUnitX thread id (unused: single-threaded runs).</param>
+    /// <param name="pFixture">The fixture.</param>
+    procedure OnStartTestFixture(const pThreadId: TThreadID; const pFixture: ITestFixtureInfo); override;
+    /// <summary>Opens the test temp scope; marks the current test.</summary>
+    /// <param name="pThreadId">DUnitX thread id (unused: single-threaded runs).</param>
+    /// <param name="pTest">The test.</param>
+    procedure OnBeginTest(const pThreadId: TThreadID; const pTest: ITestInfo); override;
+    /// <summary>Results line; then (finally) closes the test temp scope, rewrites progress.json and honours `stop`.</summary>
+    /// <param name="pThreadId">DUnitX thread id (unused: single-threaded runs).</param>
+    /// <param name="pTest">The test.</param>
+    procedure OnEndTest(const pThreadId: TThreadID; const pTest: ITestResult); override;
+    /// <summary>Closes the pFixture temp scope (kept on failure only with DLTESTER_KEEP_TEMP=1).</summary>
+    /// <param name="pThreadId">DUnitX thread id (unused: single-threaded runs).</param>
+    /// <param name="pResults">The fixture results (failure + error counts).</param>
+    procedure OnEndTestFixture(const pThreadId: TThreadID; const pResults: IFixtureResult); override;
+    /// <summary>RUN-END; progress state done; the status pipe stops.</summary>
+    /// <param name="pRunResults">The run results.</param>
+    procedure OnTestingEnds(const pRunResults: IRunResults); override;
+  end;
+
+const
+  /// <summary>Exit code of a run ended by a `stop` request.</summary>
+  DLT_EXIT_STOPPED = 4;
+
+implementation
+
+uses
+  System.IOUtils,
+  System.Generics.Collections,
+  DLT.Temp;
+
+const
+  EXIT_FAILED = 1;
+
+constructor TDLRunLogger.Create;
+begin
+  inherited Create;
+  var Run: TDLTempRun:= TDLTemp.BeginRun;
+  var Exe: string:= ExtractFileName(ParamStr(0));
+  FResults:= TDLResultsWriter.Create(TDLResultsWriter.DefaultPath(Run.Base), Run.RunId, Exe);
+  FProgress:= TDLProgress.Create(Run.RunId, Exe);
+  FProgressPath:= TPath.Combine(Run.Root, 'progress.json');
+  FRunWatch:= TStopwatch.StartNew;
+end;
+
+destructor TDLRunLogger.Destroy;
+begin
+  FreeAndNil(FServer);
+  FProgress.Free;
+  FResults.Free;
+  inherited;
+end;
+
+class function TDLRunLogger.AreaOf(const pTest: ITestInfo): string;
+begin
+  Result:= '-';
+  var Cats: TList<string>:= pTest.GetCategories;
+  if (Cats <> nil) and (Cats.Count > 0) then Exit(Cats.Items[0]);
+  if pTest.Fixture = nil then Exit;
+  Cats:= pTest.Fixture.GetCategories;
+  if (Cats <> nil) and (Cats.Count > 0) then Result:= Cats.Items[0];
+end;
+procedure TDLRunLogger.WriteProgress;
+begin
+  try
+    if TDirectory.Exists(ExtractFileDir(FProgressPath)) then FProgress.WriteAtomic(FProgressPath);
+  except
+    on E: Exception do System.Writeln(ErrOutput, 'DLT.RunLogger: progress.json not written -- ', E.Message);
+  end;
+end;
+
+procedure TDLRunLogger.StopNow;
+begin
+  FProgress.SetState('stopped');
+  FResults.RunEnd(FProgress.Done, FPass, FFail, FSkip, FRunWatch.ElapsedMilliseconds, DLT_EXIT_STOPPED);
+  FreeAndNil(FServer);
+  TDLTemp.EndRun;
+  System.Writeln(ErrOutput, 'DLTester: stopped on request after ', FProgress.Done, ' test(s)');
+  Halt(DLT_EXIT_STOPPED);  // dl:ok halt-in-library@7689 -- REVIEWED 2026-12-03 DTEST-HYG: the plan's `stop` contract ends the tester after the test in flight; DUnitX offers no abort, and RUN-END + temp cleanup ran just above
+end;
+
+procedure TDLRunLogger.OnTestingStarts(const pThreadId: TThreadID; pTestCount, pTestActiveCount: Cardinal);
+begin
+  FProgress.SetTotal(pTestActiveCount);
+  FResults.RunStart(pTestActiveCount);
+  WriteProgress;
+  FServer:= TDLStatusServer.Create(FProgress);
+end;
+
+procedure TDLRunLogger.OnStartTestFixture(const pThreadId: TThreadID; const pFixture: ITestFixtureInfo);
+begin
+  TDLTemp.Run.EnterFixture;
+end;
+
+procedure TDLRunLogger.OnBeginTest(const pThreadId: TThreadID; const pTest: ITestInfo);
+begin
+  TDLTemp.Run.EnterTest;
+  FProgress.BeginTest(pTest.FullName);
+  WriteProgress;
+  FTestWatch:= TStopwatch.StartNew;
+end;
+
+procedure TDLRunLogger.OnEndTest(const pThreadId: TThreadID; const pTest: ITestResult);
+begin
+  var Ms: Int64:= FTestWatch.ElapsedMilliseconds;
+  var Outcome: TDLOutcome;
+  case pTest.ResultType of
+    TTestResultType.Pass, TTestResultType.Warning: Outcome:= doPass;
+    TTestResultType.Ignored: Outcome:= doSkip;
+  else
+    Outcome:= doFail;
+  end;
+  try
+    case Outcome of
+      doPass: Inc(FPass);
+      doFail: Inc(FFail);
+      doSkip: Inc(FSkip);
+    end;
+    FResults.TestLine(AreaOf(pTest.Test), pTest.Test.FullName, Outcome, Ms, pTest.Message);
+  finally
+    try
+      TDLTemp.Run.LeaveTest(Outcome = doFail);
+    finally
+      FProgress.EndTest(Ord(Outcome), Ms);
+      WriteProgress;
+    end;
+  end;
+  if FProgress.StopRequested then StopNow;
+end;
+
+procedure TDLRunLogger.OnEndTestFixture(const pThreadId: TThreadID; const pResults: IFixtureResult);
+begin
+  TDLTemp.Run.LeaveFixture((pResults.FailureCount + pResults.ErrorCount) > 0);
+end;
+
+procedure TDLRunLogger.OnTestingEnds(const pRunResults: IRunResults);
+begin
+  var ExitCode: Integer:= if pRunResults.AllPassed then 0 else EXIT_FAILED;
+  FProgress.SetState('done');
+  FResults.RunEnd(FPass + FFail + FSkip, FPass, FFail, FSkip, FRunWatch.ElapsedMilliseconds, ExitCode);
+  FreeAndNil(FServer);
+end;
+
+end.

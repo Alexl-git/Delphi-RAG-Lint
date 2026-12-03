@@ -228,8 +228,8 @@ begin
     if not GHookInstalled then
       raise EDLEngineBusy.Create('DLT.Engine: the GetCommandLineW import slot was not found; ParamStr cannot be redirected');
     var Tag: string:= Format('dltester-%d-%s', [GetCurrentProcessId, TDLWorkDir.UniqueTag]);
-    OutPath:= TPath.Combine(TPath.GetTempPath, Tag + '.out');
-    ErrPath:= TPath.Combine(TPath.GetTempPath, Tag + '.err');
+    OutPath:= TPath.Combine(TDLWorkDir.Root, Tag + '.out');
+    ErrPath:= TPath.Combine(TDLWorkDir.Root, Tag + '.err');
     EnsureTextOpen(Output);
     EnsureTextOpen(ErrOutput);
     Flush(Output);

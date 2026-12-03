@@ -8,7 +8,14 @@ program DLTester1;
 
   Command line: the DUnitX console options, e.g.
     DLTester1.exe --include:selftest --xml:<file.xml> --exitbehavior:Continue
-  Exit code: 0 = every test passed, 1 = a failure or error. }
+  Exit code: 0 = every test passed, 1 = a failure or error, 4 = ended by a `stop` request.
+
+  Hygiene (DTEST-HYG, docs\PLAN-dltester-temp-hygiene-and-progress.md): every run gets ONE
+  temp root %DLTESTER_TEMP%\<runId> (default %TEMP%\dltester\<runId>) that TEMP/TMP of the
+  run and its children point into and that is deleted at run end; one line per test is
+  appended to %DLTESTER_RESULTS% (default <base>\results.tsv); progress.json + the pipe
+  \\.\pipe\dltester-<pid> answer `status` / `stop`.
+    DLTester1.exe --status [--pid N]     one JSON line per running tester; exit 1 = none }
 
 {$APPTYPE CONSOLE}
 { The engine's parser recurses per expression node; drag-lint.dpr reserves 64 MB of
@@ -25,6 +32,10 @@ uses
   DLT.Process in 'common\DLT.Process.pas',
   DLT.WorkDir in 'common\DLT.WorkDir.pas',
   DLT.Json in 'common\DLT.Json.pas',
+  DLT.Temp in 'common\DLT.Temp.pas',
+  DLT.Results in 'common\DLT.Results.pas',
+  DLT.Progress in 'common\DLT.Progress.pas',
+  DLT.RunLogger in 'common\DLT.RunLogger.pas',
   { ---- areas: one line per area manifest (INT adds a new area) ---- }
   DLT.Area.SelfTest in 'areas\selftest\DLT.Area.SelfTest.pas',
   DLT.Area.Ported in 'areas\ported\DLT.Area.Ported.pas',
@@ -42,7 +53,8 @@ uses
   DLT.Area.D2b1 in 'areas\d2b1\DLT.Area.D2b1.pas',
   DLT.Area.D2b2 in 'areas\d2b2\DLT.Area.D2b2.pas',
   DLT.Area.D2b3 in 'areas\d2b3\DLT.Area.D2b3.pas',
-  DLT.Area.D2b4 in 'areas\d2b4\DLT.Area.D2b4.pas';
+  DLT.Area.D2b4 in 'areas\d2b4\DLT.Area.D2b4.pas',
+  DLT.Area.Hyg in 'areas\hyg\DLT.Area.Hyg.pas';
 
 const
   EXIT_FAILED = 1;
@@ -51,9 +63,22 @@ const
 var
   Runner : ITestRunner;
   Results: IRunResults;
+  StatusExit: Integer;
+  Leftovers: Integer;
 
 begin
+  if TDLTemp.HandleCleanupCommandLine(StatusExit) then
+  begin
+    System.ExitCode:= StatusExit;
+    Exit;
+  end;
+  if TDLStatusClient.HandleCommandLine(StatusExit) then
+  begin
+    System.ExitCode:= StatusExit;
+    Exit;
+  end;
   try
+    TDLTemp.BeginRun;
     TDUnitX.CheckCommandLine;
     Runner:= TDUnitX.CreateRunner;
     Runner.UseRTTI:= True;
@@ -62,8 +87,11 @@ begin
       Runner.AddLogger(TDUnitXConsoleLogger.Create(TDUnitX.Options.ConsoleMode = TDunitXConsoleMode.Quiet));
     if TDUnitX.Options.XMLOutputFile <> '' then
       Runner.AddLogger(TDUnitXXMLNUnitFileLogger.Create(TDUnitX.Options.XMLOutputFile));
+    Runner.AddLogger(TDLRunLogger.Create);
     Results:= Runner.Execute;
     System.ExitCode:= if Results.AllPassed then 0 else EXIT_FAILED;
+    Leftovers:= TDLTemp.EndRun;
+    if Leftovers > 0 then Writeln(ErrOutput, 'DLTester1: run end swept ', Leftovers, ' leftover temp item(s)');
   except
     on E: Exception do
     begin

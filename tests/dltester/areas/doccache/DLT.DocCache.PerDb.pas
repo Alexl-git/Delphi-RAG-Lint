@@ -33,7 +33,8 @@ implementation
 uses
   System.SysUtils,
   System.IOUtils,
-  DLT.Engine;
+  DLT.Engine,
+  DLT.Temp;
 
 const
   SRC_A =
@@ -78,12 +79,10 @@ end;
 /// <param name="pAFirst">True: A then B; False: B then A.</param>
 /// <returns>stdout of the SECOND run.</returns>
 function SecondRunOutput(pAFirst: Boolean): string;
-const
-  GUID_TAIL = 8;
 var
   LRoot, LDbA, LDbB: string;
 begin
-  LRoot:= TPath.Combine(TPath.GetTempPath, 'dl-doccache-' + TGUID.NewGuid.ToString.Substring(1, GUID_TAIL));
+  LRoot:= TDLTemp.NewTestDir('DocCachePerDb', 'second-run');
   try
     LDbA:= MakeDb(LRoot, 'A', SRC_A);
     LDbB:= MakeDb(LRoot, 'B', SRC_B);
@@ -98,7 +97,7 @@ begin
       Result:= DocumentTarget(LRoot, LDbA);
     end;
   finally
-    TDirectory.Delete(LRoot, True);
+    TDLTemp.DeleteTree(LRoot);
   end;
 end;
 

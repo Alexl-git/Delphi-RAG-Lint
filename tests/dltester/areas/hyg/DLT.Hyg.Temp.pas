@@ -1,0 +1,212 @@
+unit DLT.Hyg.Temp;
+
+/// <summary>Pins DLT.Temp (PLAN-dltester-temp-hygiene-and-progress section 1): one run
+/// root, per-test folders deleted on PASS and on FAIL, DLTESTER_KEEP_TEMP keeping failed
+/// tests only, the run end deleting the root, the crashed-run sweep and the TEMP redirect.</summary>
+/// <remarks>Replaces no PowerShell runner (harness self-test, DTEST-HYG 1.66). Category hyg.
+/// Each test builds a PRIVATE TDLTempRun under its own TDLTemp.NewTestDir folder, so the
+/// process run the tester itself uses is never disturbed.</remarks>
+
+interface
+
+uses
+  DUnitX.TestFramework;
+
+type
+  /// <summary>DLT.Temp contract tests.</summary>
+  [TestFixture]
+  [Category('hyg')]
+  THygTempTests = class
+  public
+    /// <summary>NewTestDir makes an existing folder under &lt;root&gt;\work.</summary>
+    [Test] procedure NewTestDirIsUnderRunRootWork;
+    /// <summary>A test-scope folder is deleted when its test passes.</summary>
+    [Test] procedure LeaveTestDeletesOnPass;
+    /// <summary>A test-scope folder is deleted when its test fails (no KEEP_TEMP).</summary>
+    [Test] procedure LeaveTestDeletesOnFail;
+    /// <summary>KEEP_TEMP keeps the failed test's folder and deletes the passed test's.</summary>
+    [Test] procedure KeepFailedKeepsOnlyFailedTests;
+    /// <summary>A folder made outside a test (SetupFixture) survives the fixture's tests and dies with the fixture.</summary>
+    [Test] procedure FixtureScopeOutlivesTestsOnly;
+    /// <summary>EndRun deletes the root and counts the items a test left behind.</summary>
+    [Test] procedure EndRunDeletesRootAndCountsLeftovers;
+    /// <summary>EndRun with a kept folder spares it and deletes the rest.</summary>
+    [Test] procedure EndRunSparesKeptFolders;
+    /// <summary>SweepStale deletes a dead, old run root only: a young dead one, a live one and a non-run folder stay.</summary>
+    [Test] procedure SweepStaleDeletesDeadOldRootsOnly;
+    /// <summary>The process run points TEMP, TMP and DRAGLINT_TEMP (and so GetTempPath) at &lt;root&gt;\tmp.</summary>
+    [Test] procedure ProcessRunRedirectsTemp;
+    /// <summary>The pid is read from the end of a run-root name; a name without one reads 0.</summary>
+    [Test] procedure PidOfRunNameParses;
+  end;
+
+implementation
+
+uses
+  Winapi.Windows,
+  System.SysUtils,
+  System.IOUtils,
+  DLT.Temp;
+
+const
+  TWO_HOURS = 2 / 24;
+  STALE_SEC = 3600;
+  FAKE_PID = 4242;
+  HIGH_PID = $7FFFFFF0;
+  PID_STEP = 4; { Windows pids are multiples of 4 }
+
+function PrivateRun(pKeep: Boolean): TDLTempRun;
+begin
+  Result:= TDLTempRun.Create(TDLTemp.NewTestDir('HygTemp', 'base'), TDLTemp.NewRunId, pKeep);
+end;
+
+procedure THygTempTests.NewTestDirIsUnderRunRootWork;
+begin
+  var R: TDLTempRun:= PrivateRun(False);
+  try
+    var D: string:= R.NewTestDir('TFix', 'TestA');
+    Assert.IsTrue(TDirectory.Exists(D), 'folder exists');
+    Assert.StartsWith(IncludeTrailingPathDelimiter(TPath.Combine(R.Root, 'work')), D, 'under work\');
+  finally
+    R.Free;
+  end;
+end;
+
+procedure THygTempTests.LeaveTestDeletesOnPass;
+begin
+  var R: TDLTempRun:= PrivateRun(False);
+  try
+    R.EnterTest;
+    var D: string:= R.NewTestDir('TFix', 'Pass');
+    TFile.WriteAllText(TPath.Combine(D, 'a.txt'), 'x');
+    R.LeaveTest(False);
+    Assert.IsFalse(TDirectory.Exists(D), 'deleted on PASS');
+  finally
+    R.Free;
+  end;
+end;
+
+procedure THygTempTests.LeaveTestDeletesOnFail;
+begin
+  var R: TDLTempRun:= PrivateRun(False);
+  try
+    R.EnterTest;
+    var D: string:= R.NewTestDir('TFix', 'Fail');
+    R.LeaveTest(True);
+    Assert.IsFalse(TDirectory.Exists(D), 'deleted on FAIL without KEEP_TEMP');
+    Assert.AreEqual(0, Integer(Length(R.Kept)), 'nothing kept');
+  finally
+    R.Free;
+  end;
+end;
+
+procedure THygTempTests.KeepFailedKeepsOnlyFailedTests;
+begin
+  var R: TDLTempRun:= PrivateRun(True);
+  try
+    R.EnterTest;
+    var Failed: string:= R.NewTestDir('TFix', 'Failed');
+    R.LeaveTest(True);
+    R.EnterTest;
+    var Passed: string:= R.NewTestDir('TFix', 'Passed');
+    R.LeaveTest(False);
+    Assert.IsTrue(TDirectory.Exists(Failed), 'failed test kept');
+    Assert.IsFalse(TDirectory.Exists(Passed), 'passed test deleted even with KEEP_TEMP');
+    Assert.AreEqual(1, Integer(Length(R.Kept)), 'one kept');
+  finally
+    R.Free;
+  end;
+end;
+
+procedure THygTempTests.FixtureScopeOutlivesTestsOnly;
+begin
+  var R: TDLTempRun:= PrivateRun(False);
+  try
+    R.EnterFixture;
+    var Shared: string:= R.NewTestDir('TFix', 'SetupFixture');
+    R.EnterTest;
+    R.LeaveTest(False);
+    Assert.IsTrue(TDirectory.Exists(Shared), 'fixture folder survives a test end');
+    R.LeaveFixture(False);
+    Assert.IsFalse(TDirectory.Exists(Shared), 'fixture folder deleted at fixture end');
+  finally
+    R.Free;
+  end;
+end;
+
+procedure THygTempTests.EndRunDeletesRootAndCountsLeftovers;
+begin
+  var R: TDLTempRun:= PrivateRun(False);
+  try
+    var Leak: string:= R.NewTestDir('TFix', 'Forgotten'); { run scope: nobody drops it }
+    TFile.WriteAllText(TPath.Combine(TPath.Combine(R.Root, 'tmp'), 'stray.sqlite'), 'x');
+    Assert.AreEqual(2, R.EndRun, 'leftovers counted: the forgotten folder and the stray tmp file');
+    Assert.IsFalse(TDirectory.Exists(R.Root), 'root deleted');
+    Assert.IsFalse(TDirectory.Exists(Leak), 'leftover deleted');
+  finally
+    R.Free;
+  end;
+end;
+
+procedure THygTempTests.EndRunSparesKeptFolders;
+begin
+  var R: TDLTempRun:= PrivateRun(True);
+  try
+    R.EnterTest;
+    var Kept: string:= R.NewTestDir('TFix', 'Failed');
+    R.LeaveTest(True);
+    var Other: string:= R.NewTestDir('TFix', 'Other');
+    R.EndRun;
+    Assert.IsTrue(TDirectory.Exists(Kept), 'kept folder survives the run end');
+    Assert.IsFalse(TDirectory.Exists(Other), 'everything else deleted');
+  finally
+    R.Free;
+  end;
+end;
+
+/// <summary>A pid no live process holds: walk down from far above any pid Windows hands out.</summary>
+function DeadPid: Cardinal;
+begin
+  Result:= HIGH_PID;
+  while TDLTemp.PidAlive(Result) do Dec(Result, PID_STEP);
+end;
+
+procedure THygTempTests.SweepStaleDeletesDeadOldRootsOnly;
+begin
+  var Base: string:= TDLTemp.NewTestDir('HygTemp', 'sweep');
+  var Dead: Cardinal:= DeadPid;
+  var OldDead: string:= TPath.Combine(Base, '20261201-000000-' + IntToStr(Dead));
+  var YoungDead: string:= TPath.Combine(Base, '20261201-000001-' + IntToStr(Dead));
+  var Live: string:= TPath.Combine(Base, '20261201-000002-' + IntToStr(GetCurrentProcessId));
+  var NotARun: string:= TPath.Combine(Base, 'notarun');
+  for var D: string in [OldDead, YoungDead, Live, NotARun] do TDirectory.CreateDirectory(D);
+  for var D: string in [OldDead, Live, NotARun] do TDirectory.SetCreationTime(D, Now - TWO_HOURS);
+  Assert.AreEqual(1, TDLTemp.SweepStale(Base, STALE_SEC), 'one root swept');
+  Assert.IsFalse(TDirectory.Exists(OldDead), 'dead + old: swept');
+  Assert.IsTrue(TDirectory.Exists(YoungDead), 'dead but young: kept');
+  Assert.IsTrue(TDirectory.Exists(Live), 'live owner: kept');
+  Assert.IsTrue(TDirectory.Exists(NotARun), 'not a run root: kept');
+end;
+
+procedure THygTempTests.ProcessRunRedirectsTemp;
+begin
+  var Tmp: string:= TPath.Combine(TDLTemp.Run.Root, 'tmp');
+  Assert.AreEqual(Tmp, GetEnvironmentVariable('TEMP'), 'TEMP');  // dl-hyg:ok asserts the redirect itself
+  Assert.AreEqual(Tmp, GetEnvironmentVariable('TMP'), 'TMP');  // dl-hyg:ok asserts the redirect itself
+  Assert.AreEqual(Tmp, GetEnvironmentVariable('DRAGLINT_TEMP'), 'DRAGLINT_TEMP');
+  Assert.AreEqual(IncludeTrailingPathDelimiter(Tmp), TPath.GetTempPath, 'GetTempPath follows TMP');  // dl-hyg:ok asserts the redirect itself
+  Assert.AreNotEqual('', TDLTemp.OriginalTemp, 'the original TEMP is remembered');
+  Assert.IsFalse(SameText(TDLTemp.OriginalTemp, Tmp), 'and differs from the redirect');
+end;
+
+procedure THygTempTests.PidOfRunNameParses;
+begin
+  Assert.AreEqual(Cardinal(FAKE_PID), TDLTemp.PidOfRunName('20261203-120000-' + IntToStr(FAKE_PID)), 'pid read');
+  Assert.AreEqual(Cardinal(0), TDLTemp.PidOfRunName('notarun'), 'no dash');
+  Assert.AreEqual(Cardinal(0), TDLTemp.PidOfRunName('results-x'), 'not a number');
+end;
+
+initialization
+  TDUnitX.RegisterTestFixture(THygTempTests);
+
+end.
