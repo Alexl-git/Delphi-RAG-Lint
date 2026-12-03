@@ -1,0 +1,29 @@
+run_called_from_type_filter.ps1 -> DLT.Doc1.CalledFromTypeFilter
+run_doc_covered_by_dispatch.ps1 -> DLT.Doc1.CoveredByDispatch
+run_doc_ctor_bodyless.ps1 -> DLT.Doc1.CtorBodyless
+run_doc_deprecated.ps1 -> DLT.Doc1.Deprecated
+run_doc_cap.ps1 -> DLT.Doc1.DocCap
+run_doc_dedupe.ps1 -> DLT.Doc1.DocDedupe
+run_doc_drift_engine.ps1 -> DLT.Doc1.DriftEngine
+run_doc_drift_fix_overloads.ps1 -> DLT.Doc1.DriftFixOverloads
+run_doc_drift_input_only.ps1 -> DLT.Doc1.DriftInputOnly
+run_doc_drift_private_member.ps1 -> DLT.Doc1.DriftPrivateMember
+run_doc_exception_raise_shapes.ps1 -> DLT.Doc1.ExceptionRaiseShapes
+run_doc_exception_reraise_var.ps1 -> DLT.Doc1.ExceptionReraiseVar
+run_doc_exception_transitive_caught.ps1 -> DLT.Doc1.ExceptionTransitiveCaught
+run_doc_generate.ps1 -> DLT.Doc1.Generate
+run_doc_idempotent.ps1 -> DLT.Doc1.Idempotent
+run_doc_idempotent_unit.ps1 -> DLT.Doc1.IdempotentUnit
+run_doc_intrinsics_not_calls.ps1 -> DLT.Doc1.IntrinsicsNotCalls
+run_doc_leafname_localvar_collision.ps1 -> DLT.Doc1.LeafnameLocalvarCollision
+run_doc_legacy_pure_untouched.ps1 -> DLT.Doc1.LegacyPureUntouched
+run_doc_malformed_region_holds.ps1 -> DLT.Doc1.MalformedRegionHolds
+run_doc_multiline.ps1 -> DLT.Doc1.Multiline
+run_doc_no_fabricated_callers.ps1 -> DLT.Doc1.NoFabricatedCallers
+run_doc_p2_complexity.ps1 -> DLT.Doc1.P2Complexity
+run_doc_p2_dfm.ps1 -> DLT.Doc1.P2Dfm
+
+HELPER: DLT.Doc1.Util (TD1: staging, spawned engine calls, PowerShell -match semantics, doc-block / doc-drift / lint-all helpers); shared DLT.FX.
+
+SKIPPED: none (all 24 runners twinned).
+NOTE: every verb except index and sql runs in a SPAWNED engine process (in-process document caches across --db); the old runners ran from C:\TEMP, the twins from their scratch folder.
