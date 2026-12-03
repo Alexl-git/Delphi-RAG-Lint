@@ -1,0 +1,62 @@
+[
+  {
+    "rule": "empty-except",
+    "severity": "warning",
+    "file_path": "C:\\moved\\FMBusy.pas",
+    "start_line": 19,
+    "start_col": 3,
+    "end_line": 19,
+    "end_col": 9,
+    "message": "Empty except block"
+  },
+  {
+    "rule": "empty-except",
+    "severity": "warning",
+    "file_path": "C:\\moved\\FMBusy.pas",
+    "start_line": 23,
+    "start_col": 3,
+    "end_line": 23,
+    "end_col": 9,
+    "message": "Empty except block"
+  },
+  {
+    "rule": "unused-local",
+    "severity": "hint",
+    "file_path": "C:\\moved\\FMBusy.pas",
+    "start_line": 13,
+    "start_col": 3,
+    "end_line": 13,
+    "end_col": 9,
+    "message": "Unused1 unused"
+  },
+  {
+    "rule": "unused-local",
+    "severity": "hint",
+    "file_path": "C:\\moved\\FMBusy.pas",
+    "start_line": 14,
+    "start_col": 3,
+    "end_line": 14,
+    "end_col": 9,
+    "message": "Unused2 unused"
+  },
+  {
+    "rule": "magic-literal",
+    "severity": "info",
+    "file_path": "C:\\moved\\FMBig.pas",
+    "start_line": 21,
+    "start_col": 3,
+    "end_line": 21,
+    "end_col": 9,
+    "message": "magic 7"
+  },
+  {
+    "rule": "empty-except",
+    "severity": "warning",
+    "file_path": "C:\\moved\\FMClean.pas",
+    "start_line": 14,
+    "start_col": 3,
+    "end_line": 14,
+    "end_col": 9,
+    "message": "Empty except block"
+  }
+]
