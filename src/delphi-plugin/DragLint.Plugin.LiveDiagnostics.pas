@@ -1101,7 +1101,7 @@ begin
       end;
     end;
 
-    TThread.CreateAnonymousThread(
+    CreateOwnedAnonymousThread(
       procedure
       var Ctx: TDragLintDiagContext;
       Diags: TDragLintDiagItems;

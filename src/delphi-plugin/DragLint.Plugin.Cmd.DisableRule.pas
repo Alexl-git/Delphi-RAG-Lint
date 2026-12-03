@@ -26,7 +26,8 @@ uses
   DragLint.Plugin.Cmd152,
   DragLint.Plugin.DiagnosticCache,
   DragLint.Plugin.ExeResolver,
-  DragLint.Plugin.ProcRun;
+  DragLint.Plugin.ProcRun,
+  DRagLint.Core.ThreadJoin;
 
 const
   COMMAND_ID = 'disable-rule';
@@ -153,7 +154,7 @@ begin
   var Cmd: string:= DisableCommandLine(Exe, Rule, Scope, FileName, Line0 + 1, Trim(Reason), ActiveProjectFile);
   { Off the main thread: the engine may take a second. The dialog runs back on the main thread
     (Synchronize, not Queue: nothing stays queued if the package unloads). }
-  TThread.CreateAnonymousThread(
+  CreateOwnedAnonymousThread(
     procedure
     var
       Output: string;

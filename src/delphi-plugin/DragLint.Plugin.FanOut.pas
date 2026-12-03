@@ -546,7 +546,7 @@ begin
     end;
   end;
 
-  TThread.CreateAnonymousThread(
+  CreateOwnedAnonymousThread(
     procedure
     begin
       FanOutWorker(Ctx);

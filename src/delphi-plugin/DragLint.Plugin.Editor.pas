@@ -3536,7 +3536,7 @@ begin
   end;
   ExePath:= DLExe64;
 
-  TThread.CreateAnonymousThread(
+  CreateOwnedAnonymousThread(
     procedure var CmdLine, Output: string; ExitCode, nErr, nWarn,
     nHint: Integer; Parsed: Boolean; begin nErr:= 0; nWarn:= 0; nHint:= 0; Parsed:= False; try CmdLine:= Format('"%s" compile-check "%s" --format json', [ExePath,
             AProjFile]); DebugLog('CompileDiagnose(async): START '
@@ -3787,7 +3787,7 @@ begin
   ExePath:= DLExe64;
   if not DLEngineFound(ExePath) then Exit;
 
-  TThread.CreateAnonymousThread(
+  CreateOwnedAnonymousThread(
     procedure
     var
       CmdLine : string             ;
@@ -4035,7 +4035,7 @@ begin
   ExePath:= DLExe64;
   Plat:= GetActiveProjectPlatform;
 
-  TThread.CreateAnonymousThread(
+  CreateOwnedAnonymousThread(
     procedure var CmdLine, Output: string; ExitCode, nErr, nWarn,
     nHint: Integer; Parsed: Boolean; begin nErr:= 0; nWarn:= 0; nHint:= 0; Parsed:= False; try if nOverlays > 0 then CmdLine:= Format('"%s" ghost-check "%s" --overlays "%s" --platform %s --format json',
           [ExePath, ProjFile, Manifest, Plat]) else { nothing unsaved -> a plain compile of the saved project (same errors,
@@ -4069,7 +4069,7 @@ begin
   if ProjFile = '' then
   begin if AInteractive then ShowMessage('drag-lint: no active project.'); Exit; end;
   ExePath:= DLExe64;
-  TThread.CreateAnonymousThread(
+  CreateOwnedAnonymousThread(
     procedure var CmdLine, Output: string; ExitCode: Integer; DidRecover: Boolean; begin DidRecover:= False; try CmdLine:= Format('"%s" ghost-recover "%s"', [ExePath,
             ProjFile]); ExitCode:= RunAndCaptureStdout(CmdLine, Output, 60000); DidRecover:= Pos('Recovered ', Output) > 0; DebugLog(Format('GhostRecover: exit=%d recovered=%s', [ExitCode,
               BoolToStr(DidRecover, True)])); except on E: Exception do DebugLog('GhostRecover: EXC ' + E.Message); end; if DidRecover
@@ -5090,7 +5090,7 @@ begin
   Cmd:= Format('"%s" %s', [DLExe64, ACmdTail]);
   OutPath:= TPath.Combine(TPath.GetTempPath, ABaseName);
   DLT('menu', 'run(async): ' + Cmd);
-  TThread.CreateAnonymousThread(
+  CreateOwnedAnonymousThread(
     procedure
     var Output: string;
     begin
@@ -5432,7 +5432,7 @@ begin
 
   var Cmd: string:= Format('"%s" reverse-calltree --qname "%s" --db "%s" --depth 3 --format json', [DLExe64, Q, Db]);
   DLT('menu', 'run(async): ' + Cmd);
-  TThread.CreateAnonymousThread(
+  CreateOwnedAnonymousThread(
     procedure
     var
       Output: string;
@@ -8058,6 +8058,11 @@ begin
         TDStep('COMPLETE -- teardown returned normally');
       end; // procedure
 
+const
+  { v1.66 IDE-AV: one budget for joining every owned anonymous worker at unload;
+    a worker that misses it is abandoned with the BPL pinned, so the IDE never waits longer. }
+  OWNED_THREADS_JOIN_MS = 500;
+
     initialization
 
 { Install the LSP-backed caller-count source. Done HERE and not in the cache
@@ -8093,6 +8098,11 @@ finalization
 UnregisterDragLintMenu;
 
   FreeAndNil(GEditorCommandRun);
+  { v1.66 IDE-AV: anonymous workers (CreateOwnedAnonymousThread) still running
+    here are joined inside one budget or abandoned with the BPL pinned -- after
+    the unload they would wake in the unmapped image. BEFORE the queue stop: a
+    worker that ends now may queue a last closure, which the stop withdraws. }
+  TDStep('Editor: owned threads abandoned=' + IntToStr(StopOwnedThreads(OWNED_THREADS_JOIN_MS)));
   { v1.63 SHUT2 (H2): closures the plugin queued for the main thread and that
     have not run yet are withdrawn here -- after the unload the IDE's message
     loop would call into the unmapped BPL (rtl370 AV). DRagLint.Core.ThreadJoin's
