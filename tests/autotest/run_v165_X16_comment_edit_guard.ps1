@@ -2,7 +2,7 @@
   run_v165_X16_comment_edit_guard.ps1 -- v165 EXT-PIN X16: a COMMENT-ONLY edit in a hashed unit must
   not force a re-pin of the extractor or the resolver version guard; a CODE edit still must.
 
-  Part A (unit): ConvertTo-PascalCodeOnly (tests\autotest\lib\PascalCodeOnly.ps1) drops // { } (* *)
+  Part A (unit): ConvertTo-PascalCodeOnly (the '# >>> PascalCodeOnly' block, identical in both guards) drops // { } (* *)
   comments, keeps {$..} directives and '...' strings verbatim, and collapses whitespace.
   Part B (end to end): a scratch copy of the repo's *.pas + the two guards + their baselines; each guard
   is pinned on the copy, then one file is edited at a time and the guard's exit code read:
@@ -22,10 +22,17 @@ function Check([bool]$Ok, [string]$What) {
 }
 
 # ---- Part A: the normaliser ---------------------------------------------------------------------
-$lib = Join-Path $PSScriptRoot 'lib\PascalCodeOnly.ps1'
-Check (Test-Path -LiteralPath $lib) 'A0 lib\PascalCodeOnly.ps1 exists'
-if (Test-Path -LiteralPath $lib) {
-  . $lib
+function Get-NormBlock([string]$Guard) {
+  $g = [IO.File]::ReadAllText((Join-Path $PSScriptRoot $Guard))
+  $m = [regex]::Match($g, '(?s)# >>> PascalCodeOnly.*?# <<< PascalCodeOnly')
+  if ($m.Success) { $m.Value } else { '' }
+}
+$blkE = Get-NormBlock 'run_extractor_version_guard.ps1'
+$blkR = Get-NormBlock 'run_resolver_version_guard.ps1'
+Check ($blkE.Length -gt 0) 'A0 the extractor guard carries the PascalCodeOnly block'
+Check ($blkE.Length -gt 0 -and $blkE -eq $blkR) 'A0 the resolver guard carries the IDENTICAL block (no drift between the two guards)'
+if ($blkE.Length -gt 0) {
+  . ([scriptblock]::Create($blkE))
   $n = { param($s) ConvertTo-PascalCodeOnly $s }
   Check ((& $n "a := 1; // note`r`nb := 2;") -eq (& $n "a := 1;`r`nb := 2;")) 'A1 // line comment dropped'
   Check ((& $n "a{x}b") -eq 'a b') 'A2 { } comment separates tokens (a{x}b = a b)'
@@ -43,7 +50,7 @@ if (Test-Path -LiteralPath $lib) {
 # ---- Part B: both guards on a scratch repo copy ---------------------------------------------------
 $work = Join-Path $env:TEMP ('x16guard-' + [guid]::NewGuid().ToString('N'))
 try {
-  [void][IO.Directory]::CreateDirectory("$work\tests\autotest\lib")
+  [void][IO.Directory]::CreateDirectory("$work\tests\autotest")
   $null = robocopy (Join-Path $repo 'src') "$work\src" *.pas /E /NFL /NDL /NJH /NJS /R:0 /W:0
   foreach ($f in 'extractor-version.baseline', 'resolver-version.baseline', 'resolver-surface.txt') {
     Copy-Item (Join-Path $repo "tests\$f") "$work\tests\$f"
@@ -51,7 +58,6 @@ try {
   foreach ($g in 'run_extractor_version_guard.ps1', 'run_resolver_version_guard.ps1') {
     Copy-Item (Join-Path $PSScriptRoot $g) "$work\tests\autotest\$g"
   }
-  if (Test-Path -LiteralPath $lib) { Copy-Item $lib "$work\tests\autotest\lib\" }
 
   function Invoke-Guard([string]$Name) {
     $o = & pwsh -NoProfile -File "$work\tests\autotest\$Name" 2>&1 | Out-String

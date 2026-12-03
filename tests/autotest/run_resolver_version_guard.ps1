@@ -49,8 +49,26 @@ if (-not $Repo) { $Repo = "$PSScriptRoot\..\.." }
 
 $ErrorActionPreference = 'Stop'; $script:fail = $false
 # v165 EXT-PIN X16: every hashed span is reduced to its CODE first (comments dropped, directives and
-# strings kept, whitespace collapsed) -- a comment-only edit no longer forces a re-pin. lib\PascalCodeOnly.ps1.
-. (Join-Path $PSScriptRoot 'lib\PascalCodeOnly.ps1')
+# strings kept, whitespace collapsed) -- a comment-only edit no longer forces a re-pin. See the PascalCodeOnly block below.
+# >>> PascalCodeOnly (v165 EXT-PIN X16) -- kept IDENTICAL in run_extractor_version_guard.ps1 and
+# run_resolver_version_guard.ps1 (run_v165_X16_comment_edit_guard.ps1 asserts it). Inline, not a lib: runners copy
+# a guard alone into a scratch tree (P1_guard_drift, v156_FIXRA, BK-TOOLING). Comments dropped ( // { } (* *) ),
+# {$..} / (*$..*) directives and '...' strings kept verbatim, whitespace + comment runs collapse to one space.
+$script:PascalCodeOnlyRx = [regex]::new(
+  "('[^'\r\n]*')" +                                       # 1: string literal (kept)
+  "|(\{\$[^}]*\}|\(\*\$[\s\S]*?\*\))" +                   # 2: compiler directive (kept)
+  "|((?:\s|//[^\r\n]*|\{(?!\$)[^}]*\}|\(\*(?!\$)[\s\S]*?\*\))+)",   # 3: whitespace / comments -> one space
+  [System.Text.RegularExpressions.RegexOptions]::Compiled)
+
+function ConvertTo-PascalCodeOnly([string]$Text) {
+  if ([string]::IsNullOrEmpty($Text)) { return '' }
+  $out = $script:PascalCodeOnlyRx.Replace($Text, {
+      param($m)
+      if ($m.Groups[3].Success) { ' ' } else { $m.Value }
+    })
+  return $out.Trim()
+}
+# <<< PascalCodeOnly
 function Check($n,$ok,$detail=''){
   Write-Host ("[{0}] {1}{2}" -f (@('FAIL','PASS')[[int]$ok]),$n,$(if($detail){" -- $detail"}else{''})) `
     -ForegroundColor (@('Red','Green')[[int]$ok]); if(-not $ok){$script:fail=$true} }
