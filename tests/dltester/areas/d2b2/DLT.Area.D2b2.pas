@@ -9,6 +9,7 @@ implementation
 
 uses
   DLT.D2b2.DiagContextNoDbargsGuard,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2b: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.D2b2.DirectivesInIndex,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2b: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.D2b2.DocApplyKeepsUnseenEntries,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2b: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.D2b2.DocApplyNeverDeletesCode,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2b: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.D2b2.DocApplyRefuseCappedCalls,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2b: area manifest: linked for the unit's initialization (DUnitX fixture registration)
