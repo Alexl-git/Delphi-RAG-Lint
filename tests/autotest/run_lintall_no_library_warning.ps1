@@ -43,8 +43,8 @@ try {
   Check 'W2 the line says what is lost and what to do' (($none -match 'are dropped') -and ($none -match '--library-db')) $none
   Check 'C1 control: --library-db none says nothing' ((Err @('--library-db', 'none')) -notmatch $Warn)
   Check 'C2 control: a named library says nothing' ((Err @('--library-db', $Db)) -notmatch $Warn)
-  Check 'C3 --quiet says nothing' ((Err @('--quiet')) -notmatch $Warn)
-  Check 'C4 --json keeps its stderr clean, as the loaded-defaults banner does' ((Err @('--json')) -notmatch $Warn)
+  Check 'C3 --quiet still warns (1.65 FIX165 item 3: the warning is in EVERY output mode)' ((Err @('--quiet')) -match $Warn)
+  Check 'C4 --json still warns on stderr (1.65 FIX165 item 3; stderr never carries the JSON)' ((Err @('--json')) -match $Warn)
 }
 finally {
   try { [IO.Directory]::Delete($Tmp, $true) } catch { Write-Host "note: scratch left: $Tmp" }
