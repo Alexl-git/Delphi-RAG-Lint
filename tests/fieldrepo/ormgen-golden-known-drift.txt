@@ -8,6 +8,8 @@ iFIB_FIELDS_INFO.PAS                 repository has UI_TAG (and other columns) t
 uFIB_FIELDS_INFO.PAS                 same
 uFIB_FIELDS_INFO_SERVER.PAS          same
 uSTATIONS_SERVER.PAS                 region 9 hand-edited (Year > 0 guard, AsMemo, AsByteStr for STATIONTYPE)
+uGRIDLAYT.PAS                        1.65 ORMT-A2 (A9): TPicture is owned now -- regions 14 / 15 gain its Create / Free (LegacyForm cannot tell a TPicture Free from a list Free)
+uTOOLS.PAS                           same
 # @region <id> <the one change>: a region that differs from the unit ONLY by that change counts as
 # DELIBERATE-DRIFT (LegacyForm in OrmGenTests.dpr reverses exactly it). Any other difference in the
 # same region is still DIFFERENT. An @region no unit shows any more is STALE and fails: delete it.
@@ -16,12 +18,13 @@ uSTATIONS_SERVER.PAS                 region 9 hand-edited (Year > 0 guard, AsMem
 @region 4   1.54 TT-GENFIX: 'fX:= X' -> 'var LSource' + 'Self.fX:= LSource.X' (Assign copied nothing)
 @region 5   1.54 TT-GENFIX: fX:= Value.X -> var LX:= Value.X + a content copy of an owned list / stream (AssignI took over the list)
 @region 6   1.54 TT-GENFIX: 'X:= fX' -> 'var LDest' + 'LDest.X:= Self.fX' (AssignTo copied nothing)
-@region 7   1.54 TT-GENFIX: GetZNAME/SetZNAME -> GetNAME/SetNAME
-@region 11  1.54 TT-GENFIX: ByteTemp of the method header -> 'var EnumByte' of the region (unused-local)
-@region 3   v158 ORMGEN S3: StrToDate / StrToTime / StrToDateTime default -> the same call with FormatSettings (locale-sensitive-conversion)
-@region 8   v158 ORMGEN S3: STmp if-statement -> if-expression (ifthen-to-if-expression); the row read inside try .. finally QRYLoad.Close (dataset-open-without-close)
+@region 7   1.54 TT-GENFIX: GetZNAME/SetZNAME -> GetNAME/SetNAME; 1.65 ORMT-A2: owned setter copies the content (A5 / A9), TBytes setter Copy(Value) (A7)
+@region 11  1.54 TT-GENFIX: ByteTemp of the method header -> 'var EnumByte' of the region (unused-local); 1.65 ORMT-A2: TBytes count read (A7), list via a temporary (A10), enumeration into the field (A11)
+@region 3   v158 ORMGEN S3: StrToDate / StrToTime / StrToDateTime default -> the same call with FormatSettings (locale-sensitive-conversion); 1.65 ORMT-A2: a reset line per column (A13), zero time -> 0 (A14) (TemplateNeutral)
+@region 8   v158 ORMGEN S3: STmp if-statement -> if-expression (ifthen-to-if-expression); the row read inside try .. finally QRYLoad.Close (dataset-open-without-close); 1.65 ORMT-A2: not IsEmpty + if result (A15), no Ord test on an enumeration key (A16)
 @region 9   v158 ORMGEN S3: STmp if-statement -> if-expression (ifthen-to-if-expression)
 @region CL-LOAD    v158 ORMGEN S3: one Exit per key -> one KeyError chain and one Exit (too-many-exit-points)
 @region CL-SAVE    v158 ORMGEN S3: same as CL-LOAD
 @region CL-DEL     v158 ORMGEN S3: same as CL-LOAD
+@region 10  1.65 ORMT-A2 (A7): Writer writes the TBytes count before the bytes
 @region CL-NEXTID  v158 ORMGEN S3: payload length 8 -> SizeOf(Result) (magic-literal)

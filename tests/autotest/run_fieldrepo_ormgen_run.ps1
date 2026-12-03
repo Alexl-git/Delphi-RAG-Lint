@@ -68,7 +68,7 @@ foreach ($form in 'new', 'old', 'legacy') {
     $rl = @(& { $ErrorActionPreference = 'Continue'; & $bin 2>&1 | ForEach-Object { "$_" } })
     $rl | Where-Object { $_ -match '^FAIL' } | ForEach-Object { Write-Host "  ${form}: $_" -ForegroundColor Red }
     $sum = $rl | Where-Object { $_ -match '^SUMMARY ' } | Select-Object -Last 1
-    $want = if ($form -eq 'legacy') { 'pass=3 fail=0' } else { 'pass=66 fail=0' }  # v158 ORMGEN S7: +1 registry check
+    $want = if ($form -eq 'legacy') { 'pass=3 fail=0' } else { 'pass=67 fail=0' }  # v158 ORMGEN S7: +1 registry check; 1.65 ORMT-A2: +1 N0 (TPicture setter)
     Check "${form}: the program passes ($sum)" ($sum -match ($want + '$'))
   } else { Check "${form}: program built" $false }
 }

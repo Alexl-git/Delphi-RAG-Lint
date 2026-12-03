@@ -5,12 +5,14 @@ program OrmGenAssignRun;
 { drag-lint 1.54 lane TT-GENFIX -- runs code the ORM generator wrote (OrmGenTests --emit-fixture).
   The stub units of this folder stand in for ORM3. Contract: the generated Assign (object and Imc overload) / AssignTo copy
   every stored column; a list the generator owns (created in DB-RAD 14, freed in 15) is copied by
-  content into the receiver's own list; a class column it does not own (TPicture) stays a reference.
+  content into the receiver's own list; since 1.65 ORMT-A2 (A9) a TPicture is owned too and copied by content, and the
+  setter of an owned column copies the content (A5), so a test that needs a nil or shared field sets it through RTTI.
   One PASS / FAIL line per check, then "SUMMARY pass=N fail=M". }
 
 uses
   System.SysUtils,
   System.Classes,
+  System.Rtti,
   Vcl.Graphics,
   Data.SqlTimSt,
   Data.FmtBcd,
@@ -83,13 +85,21 @@ begin
     Result := Result + vState.SmallBlockTypeStates[I].UseableBlockSize * vState.SmallBlockTypeStates[I].AllocatedBlockCount;
 end;
 
-{ the list a setter replaced is the caller's to free }
+{ sets the private field pField of pObj (the setter of an owned column copies the content since 1.65 ORMT-A2) }
+procedure SetField(pObj: TObject; const pField: string; pValue: TObject);
+var
+  vCtx: TRttiContext;
+begin
+  vCtx.GetType(pObj.ClassType).GetField(pField).SetValue(pObj, pValue);
+end;
+
+{ the list the field held is the caller's to free once the field is nil }
 procedure DropMemo(pObj: TmcORMFIX);
 var
   vOld: TStringList;
 begin
   vOld := pObj.MEMO;
-  pObj.MEMO := nil;
+  SetField(pObj, 'fMEMO', nil);
   vOld.Free;
 end;
 
@@ -171,7 +181,7 @@ begin
     TFixAccess(vSrc).AssignTo(vDst);
     Check('O5 nil source list empties the copy (AssignTo)', (vDst.MEMO <> nil) and (vDst.MEMO.Count = 0));
     { nil destination list }
-    vSrc.MEMO := TStringList.Create;
+    SetField(vSrc, 'fMEMO', TStringList.Create);
     vSrc.MEMO.Text := 'kept';
     DropMemo(vDst);
     vHit := 0;
@@ -223,13 +233,11 @@ begin
   vPic := TPicture.Create;
   try
     vSrc.PIC := vPic;
+    Check('N0 the TPicture setter keeps the own instance (1.65 A9)', (vSrc.PIC <> nil) and (vSrc.PIC <> vPic));
     vDst.Assign(vSrc);
-    Check('N1 a class column the generator does not own stays a reference (Assign)', vDst.PIC = vPic);
-    vDst.PIC := nil;
+    Check('N1 the TPicture column is owned: Assign keeps the own instance (1.65 A9)', (vDst.PIC <> nil) and (vDst.PIC <> vSrc.PIC) and (vDst.PIC <> vPic));
     TFixAccess(vSrc).AssignTo(vDst);
-    Check('N2 same for AssignTo', vDst.PIC = vPic);
-    vDst.PIC := nil;
-    vSrc.PIC := nil;
+    Check('N2 same for AssignTo', (vDst.PIC <> nil) and (vDst.PIC <> vSrc.PIC));
   finally
     vPic.Free;
     vDst.Free;
@@ -268,7 +276,7 @@ var
   vOld: TABZMemoryStream;
 begin
   vOld := pObj.STRM;
-  pObj.STRM := nil;
+  SetField(pObj, 'fSTRM', nil);
   vOld.Free;
 end;
 
@@ -302,7 +310,7 @@ begin
       CopyBy(vMode, vSrc, vDst);
       Check('M' + IntToStr(vMode) + 'd nil source stream empties the copy', (vDst.STRM <> nil) and (vDst.STRM.Size = 0));
       { nil destination stream: skipped }
-      vSrc.STRM := TABZMemoryStream.Create;
+      SetField(vSrc, 'fSTRM', TABZMemoryStream.Create);
       FillStrm(vSrc);
       DropStrm(vDst);
       vHit := 0;
@@ -343,7 +351,7 @@ begin
     DropMemo(vSrc);
     vDst.Assign(vSrcI);
     Check('I3 nil source list empties the copy', (vDst.MEMO <> nil) and (vDst.MEMO.Count = 0));
-    vSrc.MEMO := TStringList.Create;
+    SetField(vSrc, 'fMEMO', TStringList.Create);
     vSrc.MEMO.Text := 'kept';
     DropMemo(vDst);
     vHit := 0;
@@ -353,9 +361,9 @@ begin
       Inc(vHit);
     end;
     Check('I4 nil destination list: no exception, nothing created', (vHit = 0) and (vDst.MEMO = nil));
-    { both objects hold one list instance (the setter shares it) }
+    { both objects hold one list instance (only RTTI can share it since 1.65) }
     vShared := vSrc.MEMO;
-    vDst.MEMO := vShared;
+    SetField(vDst, 'fMEMO', vShared);
     vHit := 0;
     try
       vDst.Assign(vSrcI);
@@ -363,7 +371,7 @@ begin
       Inc(vHit);
     end;
     Check('I5 aliased list: skipped, content intact', (vHit = 0) and (vShared.Text = 'kept'#13#10));
-    vDst.MEMO := nil;
+    SetField(vDst, 'fMEMO', nil);
     vSrc.Assign(vSrcI);
     Check('I6 Assign(Imc) from an interface of Self keeps the list', vSrc.MEMO.Text = 'kept'#13#10);
   finally
