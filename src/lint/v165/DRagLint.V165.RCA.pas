@@ -36,6 +36,11 @@ const
   /// <summary>Rule id: a Move / CopyMemory / MoveMemory / FillChar count larger than the destination.</summary>
   RULE_MEMORY_OP_COUNT = 'memory-op-count-exceeds-buffer';
 
+/// <summary>The text with comments and string-literal contents blanked; line breaks and length are kept.</summary>
+/// <param name="AText">Source text.</param>
+/// <returns>Text of the same length where an offset is an offset in AText.</returns>
+function MaskCode(const AText: string): string;
+
 type
   /// <summary>The two RC-A rules over one parsed unit.</summary>
   /// <remarks>Stateless; class methods only. Never touches the index.</remarks>
