@@ -44,8 +44,10 @@ projects that name the unit (pass `--project` to choose one).
 ## Limits
 
 The unit is matched to a project by FILE NAME in the project text, so a
-same-named unit in another folder can match. The gate then builds a project
-the edit does not reach; it still refuses a project that does not build.
+same-named unit in another folder can match. Before 1.66 the gate then built a
+project the edit does not reach and kept the edit. Since 1.66 the gate proves
+what build 2 compiled (see [Lint --fix through the compile gate](lint-fix-compile-gate),
+"Build proof"): such a run is `REFUSED (not-compiled)`, exit 1, rolled back.
 
 Runner: `tests\autotest\run_v152_GATE2_fixers.ps1`.
 

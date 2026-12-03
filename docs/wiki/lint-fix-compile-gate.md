@@ -38,6 +38,24 @@ A **naming rename** (the casing and prefix fixes, which rewrite a declaration an
 `naming renames are written through the compile gate of <X.dproj> even with --no-compile-gate`. Guard: `tests\autotest\run_naming_fix_gate.ps1`.
 Guard for the default, the messages and the diff: `tests\autotest\run_v151_GATE_compile_gate.ps1`.
 
+## Build proof (1.66)
+
+A clean build 2 proves nothing when the project does not compile the rewritten unit (a sibling copy, a unit outside
+the project, a same-named unit found first on the search path). Before 1.66 the gate kept such a rewrite, even one
+that does not compile at all. Since 1.66 every gated verb (this one, `extract-method`, `create-enum-helper`,
+`narrow-param`, `redundant-cast`, `unwith`, `rename`, ...) proves it:
+
+* For build 2 each changed `.pas` / `.dpr` / `.dpk` gets one `{$MESSAGE HINT 'dlgp-...'}` line at its very top. No
+  other file is touched. The gate builds with `msbuild /t:Build /p:DCC_Hints=true`: the whole closure is compiled and
+  a project that hides hints shows them, so a missing hint means the unit was not compiled.
+* Every hint in the log: `compile gate: proof: build 2 compiled every rewritten source file (N)`.
+* A rewritten file's hint missing: `REFUSED (not-compiled)`, the files named, exit 1, rolled back.
+
+The lines come out again before the run ends; the proof hints are never counted in the build 2 line or reported as
+new. `.dfm`, `.inc` and other non-source files carry no proof (an `.inc`'s includer may switch hints off). Since
+every gate build forces `DCC_Hints=true`, a project that hides hints now sees them counted in builds 1 and 2 alike.
+Guard: `tests\autotest\run_v166_GATE_A_proof.ps1`.
+
 ## Example
 
 A rule fixes `Take(AWalk as TObject)` to `Take(AWalk)`. When `AWalk` is an interface that removes the only way to its
