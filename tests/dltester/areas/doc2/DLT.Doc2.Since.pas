@@ -117,7 +117,8 @@ end;
 procedure TDLD2SinceTest.TearDownFixture;
 begin
   TDLWorkDir.Drop(FWork);
-  TDLWorkDir.Drop(FWork2); TDLWorkDir.Drop(FWork3);
+  TDLWorkDir.Drop(FWork2);
+  TDLWorkDir.Drop(FWork3);
 end;
 
 procedure TDLD2SinceTest.Apply1ExitsZero;

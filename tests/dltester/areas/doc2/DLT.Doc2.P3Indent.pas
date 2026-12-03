@@ -424,6 +424,8 @@ type
 
 const
   CYCLES = 3;
+  IX_DAMAGED = 6;
+  IX_TAB = 3;
   MD5_SHOWN = 8;
   MAX_ASCII = 126;
   TAB_CHAR = #9;
@@ -670,7 +672,7 @@ begin
   // STRIP round trip: an indented engine block must still be strippable
   for var I: Integer:= 0 to High(Sh) do
   begin
-    if I = 6 then Continue;
+    if I = IX_DAMAGED then Continue;
     var R: TSweep:= Res[I];
     pRec.Check('strip|' + Sh[I].Name + '|index', TDLEngine.Run(['index', R.Scratch, '--db', R.Db], R.Scratch).ExitCode = 0);
     var SR: TDLProcResult:= TFX.Document(['document', '--qname', Sh[I].QName, '--db', R.Db, '--strip', '--apply'], R.Scratch);
@@ -680,7 +682,7 @@ begin
     pRec.Check('strip|' + Sh[I].Name + '|remarks', not JoinLf(Res[I].Stripped).Contains('<remarks>'), JoinBar(Res[I].Stripped));
   end;
   pRec.Check('strip-fresh-gone', Length(Res[7].Stripped) = 0, JoinBar(Res[7].Stripped));
-  for var I: Integer:= 0 to 3 do
+  for var I: Integer:= 0 to IX_TAB do
     pRec.Check('strip-pristine|' + Sh[I].Name, (Length(Pristine[I]) > 0) and (JoinLf(Res[I].Stripped) = JoinLf(Pristine[I])), 'pristine=[' + JoinBar(Pristine[I]) + '] after=[' + JoinBar(Res[I].Stripped) + ']');
   pRec.Check('strip-residual', Holds(Res[4].Stripped, '    ' + RESIDUAL_VALUE), JoinBar(Res[4].Stripped));
   pRec.Check('strip-gapped-pinned', (Length(Res[5].Stripped) > 0) and (Length(Offenders(Res[5].Stripped, '    ')) = 0), JoinBar(Res[5].Stripped));

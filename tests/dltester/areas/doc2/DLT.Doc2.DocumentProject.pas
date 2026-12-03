@@ -150,7 +150,9 @@ end;
 procedure TDLD2DocumentProjectTest.TearDownFixture;
 begin
   TDLWorkDir.Drop(FWork);
-  TDLWorkDir.Drop(FWork2); TDLWorkDir.Drop(FWork3); TDLWorkDir.Drop(FWork4);
+  TDLWorkDir.Drop(FWork2);
+  TDLWorkDir.Drop(FWork3);
+  TDLWorkDir.Drop(FWork4);
 end;
 
 procedure TDLD2DocumentProjectTest.ProjectApplyExitsZero;

@@ -91,20 +91,20 @@ end;
 
 function HasSymId(const pDb, pWork: string; pId: Integer): Boolean;
 begin
-  Result:= Scalar(pDb, pWork, 'SELECT COUNT(*) AS n FROM symbol_facts WHERE symbol_id = ' + IntToStr(pId)) > 0;
+  Result:= Scalar(pDb, pWork, Format('SELECT COUNT(*) AS n FROM symbol_facts WHERE symbol_id = %d', [pId])) > 0;
 end;
 
 function Snap(const pDb, pWork, pName: string): TArray<Integer>;
 begin
   SetLength(Result, IX_ORPHANS + 1);
   Result[IX_ID]:= -1;
-  var R: TDLSqlResult:= TFX.Sql(pDb, pWork, 'SELECT id AS n FROM symbols WHERE name = ''' + pName + ''' AND ' + ROUTINE_FILTER);
+  var R: TDLSqlResult:= TFX.Sql(pDb, pWork, Format('SELECT id AS n FROM symbols WHERE name = ''%s'' AND %s', [pName, ROUTINE_FILTER]));
   if R.RowCount > 0 then Result[IX_ID]:= StrToIntDef(R.Cell(0, 'n'), -1);
   Result[IX_PRESENT]:= 0;
   if Result[IX_ID] >= 0 then
-    Result[IX_PRESENT]:= Scalar(pDb, pWork, 'SELECT COUNT(*) AS n FROM symbol_facts WHERE symbol_id = ' + IntToStr(Result[IX_ID]));
+    Result[IX_PRESENT]:= Scalar(pDb, pWork, Format('SELECT COUNT(*) AS n FROM symbol_facts WHERE symbol_id = %d', [Result[IX_ID]]));
   Result[IX_TOTAL]:= Scalar(pDb, pWork, 'SELECT COUNT(*) AS n FROM symbol_facts');
-  Result[IX_ROUTINES]:= Scalar(pDb, pWork, 'SELECT COUNT(*) AS n FROM symbols WHERE ' + ROUTINE_FILTER);
+  Result[IX_ROUTINES]:= Scalar(pDb, pWork, Format('SELECT COUNT(*) AS n FROM symbols WHERE %s', [ROUTINE_FILTER]));
   Result[IX_ORPHANS]:= Scalar(pDb, pWork, 'SELECT COUNT(*) AS n FROM symbol_facts sf LEFT JOIN symbols s ON s.id = sf.symbol_id WHERE s.id IS NULL');
 end;
 

@@ -87,10 +87,7 @@ const
 function Stored(const pDb, pWork, pColumn, pName: string): string;
 begin
   var R: TDLSqlResult:= TFX.Sql(pDb, pWork, 'SELECT f.' + pColumn + ' AS v FROM symbols s JOIN symbol_facts f ON f.symbol_id = s.id WHERE s.name = ''' + pName + '''');
-  if R.RowCount = 0 then
-    Result:= '<norow>'
-  else
-    Result:= R.Cell(0, 'v').Trim;
+  Result:= if R.RowCount = 0 then '<norow>' else R.Cell(0, 'v').Trim;
 end;
 
 function BlockOf(const pDb, pWork, pTarget, pName: string): string;

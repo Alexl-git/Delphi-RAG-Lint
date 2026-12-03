@@ -431,7 +431,7 @@ begin
   var J: Integer:= D - 1;
   while (J >= 0) and TRegEx.IsMatch(Ls[J], '^\s*///') do
   begin
-    if Acc = '' then Acc:= Ls[J] else Acc:= Ls[J] + #10 + Acc;
+    Acc:= if Acc = '' then Ls[J] else Ls[J] + #10 + Acc;
     Dec(J);
   end;
   Acc:= TRegEx.Replace(Acc, '\n\s*///\s*', ' ');

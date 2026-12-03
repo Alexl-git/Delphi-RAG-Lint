@@ -160,7 +160,9 @@ end;
 procedure TDLD2P2OwnerTest.TearDownFixture;
 begin
   TDLWorkDir.Drop(FWork);
-  FAfter.Free; FBefore.Free; FBlocks.Free;
+  FAfter.Free;
+  FBefore.Free;
+  FBlocks.Free;
 end;
 
 procedure TDLD2P2OwnerTest.IndexExitsZero;

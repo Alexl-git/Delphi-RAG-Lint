@@ -124,10 +124,7 @@ begin
   for var L: string in pBlock.Split([#10]) do
     Flat:= Flat + TRegEx.Replace(TRegEx.Replace(L, '^\s*///\s?', ''), '</?para>', '') + ' ';
   var M: TMatch:= TRegEx.Match(Flat.TrimRight, '<summary>(?:<!-- drag-lint:auto(?: sum)? -->)?\s*(.*?)\s*</summary>');
-  if M.Success then
-    Result:= TRegEx.Replace(M.Groups[1].Value, '\s+', ' ').Trim
-  else
-    Result:= '';
+  Result:= if M.Success then TRegEx.Replace(M.Groups[1].Value, '\s+', ' ').Trim else '';
 end;
 
 function LineIndex(const pBlock, pPattern: string): Integer;

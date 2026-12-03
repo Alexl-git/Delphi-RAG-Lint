@@ -199,7 +199,7 @@ end;
 class function TD2.Grp(const pText, pPattern: string; pGroup: Integer): string;
 begin
   var M: TMatch:= TRegEx.Match(pText, pPattern);
-  if M.Success then Result:= M.Groups[pGroup].Value else Result:= '<no match>';
+  Result:= if M.Success then M.Groups[pGroup].Value else '<no match>';
 end;
 
 class function TD2.Jval(const pText, pKey: string): string;
@@ -214,7 +214,7 @@ begin
     begin
       var V: TJSONValue:= TJSONObject(Root).GetValue(pKey);
       if V <> nil then
-        if V is TJSONString then Result:= TJSONString(V).Value else Result:= V.ToJSON;
+        Result:= if V is TJSONString then TJSONString(V).Value else V.ToJSON;
     end;
   finally
     Root.Free;
