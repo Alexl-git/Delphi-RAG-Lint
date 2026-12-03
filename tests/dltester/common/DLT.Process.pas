@@ -207,7 +207,7 @@ begin
       Si.hStdError:= HErr;
       UniqueString(CmdLine); { CreateProcessW may write into the buffer }
       Sw:= TStopwatch.StartNew;
-      if not CreateProcess(PChar(ResolveExe(pExe)), PChar(CmdLine), nil, nil, True, CREATE_SUSPENDED or CREATE_NO_WINDOW, nil,  // dl:ok taint-command-injection@b061 -- REVIEWED 2026-12-02 DTEST0: test harness: DLTESTER_REPO / DLTESTER_ENGINE_EXE are set by the operator who runs the tests; trusting them is the point
+      if not CreateProcess(PChar(ResolveExe(pExe)), PChar(CmdLine), nil, nil, True, CREATE_SUSPENDED or CREATE_NO_WINDOW, nil,
         if pWorkDir = '' then nil else PChar(pWorkDir), Si, Pi) then RaiseLastOSError;
       try
         AssignProcessToJobObject(Job, Pi.hProcess);
