@@ -248,6 +248,7 @@ uses
   DRagLint.V165.REPO.Ext in '..\lint\v165\DRagLint.V165.REPO.Ext.pas',
   DRagLint.V165.REPO.Ext2 in '..\lint\v165\DRagLint.V165.REPO.Ext2.pas',
   DRagLint.Charts.Q.ContainerMap in '..\charts\DRagLint.Charts.Q.ContainerMap.pas',
+  DRagLint.Charts.Q.FieldJourney in '..\charts\DRagLint.Charts.Q.FieldJourney.pas',
   DRagLint.FieldRepo.EnumAlter in '..\sql\DRagLint.FieldRepo.EnumAlter.pas',
   DRagLint.FieldRepo.OrmAdopt in '..\sql\DRagLint.FieldRepo.OrmAdopt.pas',
   DRagLint.FieldRepo.OrmPlanJson in '..\sql\DRagLint.FieldRepo.OrmPlanJson.pas',

@@ -419,6 +419,7 @@
         <DCCReference Include="..\lint\v165\DRagLint.V165.REPO.Ext.pas"/>
         <DCCReference Include="..\lint\v165\DRagLint.V165.REPO.Ext2.pas"/>
         <DCCReference Include="..\charts\DRagLint.Charts.Q.ContainerMap.pas"/>
+        <DCCReference Include="..\charts\DRagLint.Charts.Q.FieldJourney.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.EnumAlter.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmAdopt.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmPlanJson.pas"/>
