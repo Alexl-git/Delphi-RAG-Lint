@@ -35,7 +35,8 @@ if (-not $NoBuild) {
   if ($LASTEXITCODE -ne 0) { Write-Host "FATAL: $Tester did not build" -ForegroundColor Red; exit 2 }
 }
 if (-not (Test-Path -LiteralPath $testerExe)) { Write-Host "FATAL: $testerExe not found (run build_dltester.ps1)" -ForegroundColor Red; exit 2 }
-if ($Exe) { $env:DLTESTER_ENGINE_EXE = (Resolve-Path $Exe).Path }
+# A machine drag-lint.json beside -Exe would outrank the ported guards' fixtures (run_hermetic_engine_guard H1): run a manifest-less copy.
+if ($Exe) { . (Join-Path $repo 'tests\autotest\lib\HermeticEngine.ps1'); $env:DLTESTER_ENGINE_EXE = Get-HermeticEngine $Exe }
 
 $work = Join-Path ([IO.Path]::GetTempPath()) ("dltester-run-{0}-{1}" -f $PID, [guid]::NewGuid().ToString('N').Substring(0, 8))
 [void][IO.Directory]::CreateDirectory($work)
