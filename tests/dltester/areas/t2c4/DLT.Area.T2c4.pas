@@ -12,6 +12,7 @@ uses
   DLT.T2c4.Migrate,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2c: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.T2c4.MigrateType,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2c: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.T2c4.MovedTree,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2c: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.T2c4.Multiblock,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2c: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.T2c4.Multidb,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2c: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.T2c4.OldPlatformEnum,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2c: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.T2c4.Only,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2c: area manifest: linked for the unit's initialization (DUnitX fixture registration)
