@@ -64,7 +64,8 @@ function RunRepoRegenPlan(const pRepoPath: string; const pArgs: TRegenArgs): Int
 /// the repo backup manifest in %LOCALAPPDATA%\drag-lint).</param>
 /// <returns>0 = the target equals the plan (and, with --for-swap, the backup rule holds: the swap card is printed);
 /// 1 = findings; 2 = refused or error (stale plan directory, same database twice, refused connection string, no
-/// verified backup newer than the source's last write).</returns>
+/// verified backup newer than the source's last write, a database that is missing or cannot be opened or read, e.g. a
+/// source with an ARRAY column; the reason goes to stderr).</returns>
 /// <remarks>Read only on both databases. Not thread-safe; main thread only.</remarks>
 function RunRepoRegenVerify(const pArgs: TRegenArgs): Integer;
 
@@ -334,6 +335,10 @@ begin
       Exit(Refuse(SUB_VERIFY, E.Message));
     on E: EFbConnStringError do
       Exit(Refuse(SUB_VERIFY, E.Message));
+    { FIX165 item 1: a missing or unreachable database and a source the verifier cannot read (an ARRAY column) escaped to the
+      top-level handler as "FATAL", exit 3. The documented contract is exit 2 with the reason. }
+    on E: Exception do
+      Exit(Refuse(SUB_VERIFY, E.ClassName + ': ' + E.Message));
   end;
   PrintVerify(VResult, pArgs);
   Result := if Length(VResult.Items) = 0 then EXIT_OK else EXIT_DIFF;
