@@ -380,11 +380,11 @@
     "version": "1.51.1-alpha"
   },
   "features/enum-candidates.md": {
-    "hash": "12fea5246bed5765f50a8861c14adb1e89c5cc5ff517143c93b09e5bc00d3762",
+    "hash": "a7b5d26d3605a53b6a749e1362132cd030b0c8e62e7ba50a3d036e97088774c3",
     "version": "1.64.0-alpha"
   },
   "features/enum-gen.md": {
-    "hash": "6d88362dc3e851b0de0321a364b3d544a7983ff69386ae51dcdf207be5d9661c",
+    "hash": "cd8473423d6a8c675b21caf0f1535d8c30a0d8db5770e47cbe0e2251643fc00f",
     "version": "1.64.0-alpha"
   },
   "features/exception-facts.md": {

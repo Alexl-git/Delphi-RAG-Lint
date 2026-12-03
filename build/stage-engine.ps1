@@ -60,7 +60,8 @@ param(
 )
 # @(...) around the whole if: a one-element result unrolls to a scalar string, and splatting a
 # string passes it character by character (the engine saw "-": Unknown argument: -).
-$StandDownScope = @(if ($StandDownDb) { '--db'; $StandDownDb } else { '--all' })
+# Since 1.64 the engine refuses `stop-now --all`: without --db it already stops every engine of the user.
+$StandDownScope = @(if ($StandDownDb) { '--db'; $StandDownDb } else { @() })
 
 $ErrorActionPreference = 'Stop'
 
