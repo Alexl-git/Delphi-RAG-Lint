@@ -9,9 +9,15 @@ run_ex3_project_facts.ps1 -> DLT.T2e1.Ex3ProjectFacts
 run_file_includes_no_reader.ps1 -> DLT.T2e1.FileIncludesNoReader
 run_exports_clause_refs.ps1 -> DLT.T2e1.ExportsClauseRefs
 run_extractor_multi_name_fields.ps1 -> DLT.T2e1.ExtractorMultiNameFields
+run_heavy_init_long_receiver.ps1 -> DLT.T2e1.HeavyInitLongReceiver
+run_find_callers_json_one_document.ps1 -> DLT.T2e1.FindCallersJsonOneDocument
+run_find_callers_no_duplicate_sites.ps1 -> DLT.T2e1.FindCallersNoDuplicateSites
+run_function_result_own_name_method.ps1 -> DLT.T2e1.FunctionResultOwnNameMethod
+run_function_result_while_true_exit.ps1 -> DLT.T2e1.FunctionResultWhileTrueExit
 
 SKIPPED
 run_flow_inline_vardef_not_a_read.ps1 -- needs compiler (dcc) -- deferred 1.67
+run_forin_site.ps1 -- needs compiler (dcc) -- deferred 1.67
 
 SKIP-ONLY
 (none)
