@@ -272,7 +272,7 @@ uses
   DLT.WorkDir;
 
 const
-  RSVARS = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';
+  RSVARS = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';  // dl:ok hardcoded-absolute-path -- REVIEWED 2026-12-03 DTEST2c: the RAD Studio 37.0 install path is fixed on every build box (as in delphi-build)
 
 var
   GIds: TDictionary<string, TArray<string>>;
@@ -303,7 +303,9 @@ procedure TC4Rec.AssertCheck(const pId: string);
 begin
   var Ok: Boolean;
   Assert.IsTrue(FOk.TryGetValue(pId, Ok), 'check ' + pId + ' never ran (the script stopped before it)');
-  Assert.IsTrue(Ok, pId + ' failed: ' + FDetail[pId]);
+  var Detail: string;
+  FDetail.TryGetValue(pId, Detail);
+  Assert.IsTrue(Ok, pId + ' failed: ' + Detail);
 end;
 
 function TC4Rec.Count: Integer;
@@ -326,7 +328,7 @@ begin
 end;
 
 constructor TC4Provider.Create;  // dl:ok missing-inherited-ctor -- REVIEWED 2026-12-03 DTEST2c: TTestDataProvider.Create is abstract; calling inherited raises EAbstractError
-begin
+begin  // dl:ok empty-procedure-body -- REVIEWED 2026-12-03 DTEST2c: intentionally empty, TTestDataProvider.Create is abstract and must not be inherited
 end;
 
 function TC4Provider.GetCaseCount(const pMethodName: string): Integer;
@@ -351,7 +353,7 @@ begin
   if pJ = nil then
     Exit;
   var Arr: TJSONValue:= pJ.GetValue<TJSONValue>('items', nil);
-  if not (Arr is TJSONArray) then
+  if Arr is not TJSONArray then
     Exit;
   for var V: TJSONValue in TJSONArray(Arr) do
     if (V is TJSONObject) and SameStr(C4Str(V, 'kind'), pKind) then
@@ -579,7 +581,8 @@ end;
 
 function TC4Fx.Orig(const pName: string): TBytes;
 begin
-  Result:= FBytes[FNames.IndexOf(pName)];
+  var I: Integer:= FNames.IndexOf(pName);
+  Result:= (if I < 0 then nil else FBytes[I]);
 end;
 
 function TC4Fx.Run(const pArgs: array of string): TC4Res;
