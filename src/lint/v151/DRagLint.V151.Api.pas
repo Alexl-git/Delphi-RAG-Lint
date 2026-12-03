@@ -31,6 +31,8 @@ type
   /// <summary>Answers whether the linted file's program is a console program.</summary>
   /// <returns>True = console program; False = GUI program, library, package, or not decidable.</returns>
   TProgramConsoleProbe = reference to function: Boolean;
+  /// <summary>Answers whether this run reports a rule (catalog default, --enable/--disable, --rule): the CLI's RuleKeptByRun.</summary>
+  TRuleKeptProbe = reference to function(const ARuleId: string): Boolean;
 
   /// <summary>One rule id a v151 lane unit may emit.</summary>
   /// <remarks>
@@ -146,9 +148,12 @@ type
     /// paths plus the manifest Library "include" folders); nil when the caller has none.</summary>
     /// <remarks>Set by lint-all after Make; unit-not-in-dpr drops closure units under them. Make leaves it nil.</remarks>
     LibraryRoots: TArray<string>;
+    /// <summary>Whether the run reports a rule at all, with the rule's catalog default; nil = judge by Cfg alone.</summary>
+    /// <remarks>FIX165 item 4: set by lint-all after Make from RuleKeptByRun. Make leaves it nil, so a ctx built without the CLI still honours Cfg (--disable / --enable) but treats every rule as default-on.</remarks>
+    RuleKept: TRuleKeptProbe;
     /// <summary>True when this run reports ARuleId.</summary>
     /// <param name="ARuleId">A rule id the lane is about to compute.</param>
-    /// <returns>False only when --rule names another rule.</returns>
+    /// <returns>False when --rule names another rule, or when the run does not report ARuleId: --disable / config disabled it, or it is OFF by default and not enabled (FIX165 item 4; RuleKept, else Cfg alone).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.OO.TV151OORules.CheckProject (DRagLint.V151.OO.pas), DRagLint.V151.RTLCOLL.TV151RTLCOLLRules.CheckProject (DRagLint.V151.RTLCOLL.pas), DRagLint.V152.APP2.TV152APP2Rules.CheckProject (DRagLint.V152.APP2.pas), DRagLint.V152.ATLA.TV152ATLARules.CheckProject (DRagLint.V152.ATLA.pas), DRagLint.V152.ATLB.TV152ATLBRules.CheckProject (DRagLint.V152.ATLB.pas) (+1 more)</para>
@@ -289,6 +294,8 @@ end;
 function TV151ProjectCtx.Wants(const ARuleId: string): Boolean;
 begin
   Result:= (NarrowRule = '') or SameText(NarrowRule, ARuleId);
+  if Result then
+    Result:= if Assigned(RuleKept) then RuleKept(ARuleId) else Cfg.ShouldKeep(ARuleId, False);
 end;
 
 class function TV151ProjectCtx.Make(const AStore, ALibStore: ISymbolStore; const ACfg: TLintConfig;
