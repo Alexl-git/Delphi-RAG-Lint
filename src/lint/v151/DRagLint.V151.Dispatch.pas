@@ -224,6 +224,7 @@ uses
   , DRagLint.V164.DI.Project
   , V164.DI.Ast
   , DRagLint.V164.Sonar
+  , DRagLint.V165.DivZeroFlow
   , DRagLint.V164.NOUI
   , DRagLint.V164.EnumCand
   , DRagLint.V164.REPO.Dfm
@@ -330,7 +331,9 @@ begin
     Lane('NOUI',     TV164NoUiRules.Catalog, TV164NoUiRules.CheckFile, TV164NoUiRules.CheckDfm, TV164NoUiRules.CheckRawBytes, TV164NoUiRules.CheckProject),
     Lane('REPODFM',  TV164REPODfmRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV164REPODfmRules.CheckProject),
     Lane('REPOLOOKUP', TV164RepoLookupRules.Catalog, TV164RepoLookupRules.CheckFile, TV164RepoLookupRules.CheckDfm, TV164RepoLookupRules.CheckRawBytes, TV164RepoLookupRules.CheckProject),
-    Lane('SONAR',    TV164SonarRules.Catalog, TV164SonarRules.CheckFile, TV164SonarRules.CheckDfm, TV164SonarRules.CheckRawBytes, TV164SonarRules.CheckProject)];
+    Lane('SONAR',    TV164SonarRules.Catalog, TV164SonarRules.CheckFile, TV164SonarRules.CheckDfm, TV164SonarRules.CheckRawBytes, TV164SonarRules.CheckProject),
+    // v165 lanes (1.65.0-alpha)
+    Lane('DIVZFLOW', TV165DivZeroFlowRules.Catalog, TV165DivZeroFlowRules.CheckFile, TV165DivZeroFlowRules.CheckDfm, TV165DivZeroFlowRules.CheckRawBytes, TV165DivZeroFlowRules.CheckProject)];
 end;
 
 procedure BuildDecls;
