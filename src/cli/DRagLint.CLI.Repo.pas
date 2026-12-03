@@ -576,6 +576,7 @@ function RunRepoVerb(const pSub, pRepo, pProject, pConnection, pInFile, pOutFile
 begin
   if SameText(pSub, 'gen-param-array') then Exit(RunGenParamArray(pProject, pInFile, pJson)); // reads no repository: dispatched before ResolveRepoPath
   if IsRepoEnumCandSub(pSub) then Exit(RunRepoEnumCandVerb(pSub, pRepo, pProject, pConnection, pOutFile, pJson)); { v164 ENUMCAND: reads the project indexes; --repo / --connection optional }
+  if SameText(pSub, 'alter-table') and IsAlterToBytetag then Exit(RunRepoAlterToBytetag(pInFile, pOutFile)); { v165 ORMT-C E3: reads no repository, opens no database }
   if IsRepoEnumGenSub(pSub) then Exit(RunRepoEnumGenVerb(pSub, pRepo, pProject, pConnection, pInFile, pOutFile)); { v164 ENUMGEN: reads no repository }
   if IsRepoRegenVerifySub(pSub) then Exit(RunRepoRegenVerifyVerb); { v164 RG-A: reads no repository }
   if IsRepoFieldUsageSub(pSub) then Exit(RunRepoFieldUsageVerb(pSub, pProject, pJson)); { v156 FUSAGE: reads the project index, no repository }

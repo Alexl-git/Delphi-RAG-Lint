@@ -1913,6 +1913,9 @@ begin
     else if (Result.Command = 'repo') and (A = '--for-swap') then { switch, read by DRagLint.CLI.RepoRegen with ParamStr }
     { v164 ENUMGEN: repo enum-gen; DRagLint.CLI.RepoEnumGen reads every --legacy with ParamStr }
     else if (Result.Command = 'repo') and (A = '--legacy') and (i < ParamCount) then Inc(i)
+    { v165 ORMT-C: repo alter-table --to-bytetag (E3); DRagLint.CLI.RepoAlter reads both with ParamStr }
+    else if (Result.Command = 'repo') and (A = '--map') and (i < ParamCount) then Inc(i)
+    else if (Result.Command = 'repo') and (A = '--to-bytetag') then { switch }
     else if (Result.Command = 'repo') and (A = '--overwrite-edited') and (i < ParamCount) then Inc(i) { 1.55 UPDORM: update-orm, read by CLI.Repo }
     else if (Result.Command = 'repo') and (A = '--save-form') and (i < ParamCount) then Inc(i) { --table: the gen-param-array branch above already consumes it }
     else raise Exception.Create(UNKNOWN_ARG_PREFIX + A);
