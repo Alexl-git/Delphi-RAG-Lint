@@ -1,0 +1,13 @@
+# Hits: Move 27, WriteBuffer 28, FillChar 29, ReadBuffer 30 -- SizeOf of a string / TBytes as the byte count, buffer elsewhere.
+# Non-hits: Length*SizeOf(Char) 31, buffer is the variable itself 32 (wrong-size-memory-op owns it), record 33,
+# @S buffer 34 (managed-type-raw-memory owns it), TBytes passed itself 35, static array 36.
+sizeof-managed-type 27
+sizeof-managed-type 28
+sizeof-managed-type 29
+sizeof-managed-type 30
+!sizeof-managed-type 31
+!sizeof-managed-type 32
+!sizeof-managed-type 33
+!sizeof-managed-type 34
+!sizeof-managed-type 35
+!sizeof-managed-type 36

@@ -1,0 +1,11 @@
+# Hits: 32-bit identifier >= 32 (18, 20), small literal >= 32 (19), 64-bit identifier >= 64 (21).
+# Non-hits: Int64 cast, Int64 variable by 40, non-literal count, in-range counts (22-26).
+shift-count-out-of-range 18
+shift-count-out-of-range 19
+shift-count-out-of-range 20
+shift-count-out-of-range 21
+!shift-count-out-of-range 22
+!shift-count-out-of-range 23
+!shift-count-out-of-range 24
+!shift-count-out-of-range 25
+!shift-count-out-of-range 26
