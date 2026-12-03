@@ -99,12 +99,13 @@ try {
     $o5 = Join-Path $WorkDir 'cli5'
     $r = Invoke-Verb @('repo', 'alter-table', '--to-bytetag', '--in', $json, '--map', 'ITEMS.FLAG', '--output', $o5)
     Check 'V-9 an unmapped database value: exit 2, REFUSED in the report' (($r.rc -eq 2) -and ($r.out -match 'REFUSED ITEMS.FLAG.*Z=1')) "(rc $($r.rc)) $($r.out)"
+    Check 'V-12 refusals: only report.txt is written, no alter.sql / rollback.sql, and the exit is non-zero' ((-not (Test-Path "$o5\alter.sql")) -and (-not (Test-Path "$o5\rollback.sql")) -and (Test-Path "$o5\report.txt") -and ($r.out -match 'NOT written')) $r.out
     $r = Invoke-Verb @('repo', 'alter-table', '--to-bytetag', '--map', 'ORDERS.STATUS', '--output', $o5)
     Check 'V-10 no --in: exit 2' (($r.rc -eq 2) -and ($r.out -match 'give --in')) "(rc $($r.rc)) $($r.out)"
     $r = Invoke-Verb @('repo', 'alter-table', '--to-bytetag', '--in', (Join-Path $Fix 'EnumAlterTests.dpr'), '--map', 'ORDERS.STATUS', '--output', $o5)
     Check 'V-11 an input that is not enum-candidates/1: exit 2' (($r.rc -eq 2) -and ($r.out -match 'not a enum-candidates/1')) "(rc $($r.rc)) $($r.out)"
   } else {
-    Write-Host '  [SKIP] no -Exe and no worktree build: the verb section (V-1..V-11) did not run' -ForegroundColor Yellow
+    Check 'V-0 an engine is available (pass -Exe or build the worktree): without it V-1..V-12 did not run' $false 'no -Exe and no worktree build'
   }
 } finally {
   if (($WorkDir -like "$env:TEMP\drag-lint-v165-ormtc-$PID*") -and (Test-Path -LiteralPath $WorkDir)) {

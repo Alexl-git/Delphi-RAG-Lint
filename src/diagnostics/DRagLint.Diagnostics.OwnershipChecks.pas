@@ -67,6 +67,7 @@ uses
   ;
 
 const
+  CURSOR_BEGIN_CONSTS: array[0..22] of string = ('crnone', 'crarrow', 'crcross', 'cribeam', 'crsize', 'crsizenesw', 'crsizens', 'crsizenwse', 'crsizewe', 'cruparrow', 'crhourglass', 'crdrag', 'crnodrop', 'crhsplit', 'crvsplit', 'crmultidrag', 'crsqlwait', 'crno', 'crappstart', 'crhelp', 'crhandpoint', 'crsizeall', 'crwait');
   RULE_FIELD   = 'field-created-not-freed' ;
   RULE_OWNED   = 'free-of-owned-item'      ;
   RULE_MISMATCH= 'mismatched-alloc-free'   ;
@@ -1091,8 +1092,8 @@ begin
       PC.Node:= D;
       PC.Recv:= 'screen';
       PC.Idx := PAIR_SCREEN;
-      { FIX165 item 6: any cursor constant but crDefault starts a section (crCross, crNo, crWait ...), not only the three busy cursors; a variable (a restore) is neither. }
-      if StartsText('cr', Rhs) and (Rhs <> 'crdefault') then PC.IsBegin:= True
+      { FIX165 item 6 / REVFIX: any Vcl cursor constant but crDefault starts a section (crCross, crNo, crWait ...), not only the three busy cursors; a variable (a restore, e.g. crOld) is neither -- matched by the constant list, not by a 'cr' prefix. }
+      if MatchText(Rhs, CURSOR_BEGIN_CONSTS) then PC.IsBegin:= True
       else if Rhs <> 'crdefault' then Continue;
       Context(D, PC.InFin, PC.InExc);
       Calls.Add(PC);

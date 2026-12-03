@@ -94,6 +94,7 @@ implementation
 
 uses
   System.IOUtils
+  , System.StrUtils
   , System.Math
   , System.RegularExpressions
   , FireDAC.Stan.Param
@@ -341,7 +342,13 @@ begin
       LCreateLine:= Integer(LStmt.StartPoint.Row) + 1;
       Continue;
     end;
-    if (LRunning = '') or (LStmt.NodeType <> N_ASSIGN) then Continue;
+    if LRunning = '' then Continue;
+    { REVFIX-165: a call on the thread (T.Terminate, T.WaitFor ...) ends the case, as the comment above says }
+    if LStmt.NodeType <> N_ASSIGN then
+    begin
+      if StartsText(LowerCase(LRunning) + '.', LowerCase(Text(LStmt))) then LRunning:= '';
+      Continue;
+    end;
     var LLhs: TTSNode:= LStmt.ChildByField(F_LHS);
     if LLhs.IsNull then Continue;
     if (LLhs.NodeType = N_IDENT) and SameText(Text(LLhs), LRunning) then

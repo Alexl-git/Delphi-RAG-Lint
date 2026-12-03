@@ -36,4 +36,14 @@ begin
   Stream.WriteBuffer(Buf, SizeOf(Buf));
 end;
 
+procedure Run2(P: PChar; Stream: TStream);
+var
+  Intf: IInterface;
+  Arr: array of Integer;
+  N: Integer;
+begin
+  Stream.WriteBuffer(P^, SizeOf(Intf));
+  Move(P^, Arr[0], SizeOf(Arr));
+  Stream.WriteBuffer(P^, SizeOf(N));
+end;
 end.

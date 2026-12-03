@@ -263,11 +263,38 @@ begin
   Check('P15 ... not for a file whose name only starts the same', not JournalOwnsTarget(VJournal, 'C:\x\new.fd', 'abc'));
   Check('P16 ... not after a DISCARDED line', not JournalOwnsTarget(VJournal + JournalLine(Now, RG_J_DISCARDED,
     'target=C:\x\new.fdb plan=abc') + #13#10, 'C:\x\new.fdb', 'abc'));
+  Check('P16a a BUILT target (no FAILED after it) is a live database: --discard refuses', not JournalOwnsTarget(VJournal + JournalLine(Now, RG_J_BUILT,
+    'target=C:\x\new.fdb in 3 s') + #13#10 + JournalLine(Now, RG_J_VERIFIED, '0 findings') + #13#10, 'C:\x\new.fdb', 'abc'));
+  Check('P16b ... a BUILT target whose verify FAILED is discardable', JournalOwnsTarget(VJournal + JournalLine(Now, RG_J_BUILT,
+    'target=C:\x\new.fdb in 3 s') + #13#10 + JournalLine(Now, RG_J_FAILED, 'regen-verify: 2 finding(s)') + #13#10, 'C:\x\new.fdb', 'abc'));
   VRows := ParseSeedCsv('ID,NAME,NOTE'#13#10'1,"a,b",'#13#10'2,"say ""hi""",""'#13#10, VHeader);
   Check('P17 seed CSV: header, quoted separator, doubled quote, NULL vs empty string', (Length(VHeader) = 3)
     and (Length(VRows) = 2) and (VRows[0][1] = 'a,b') and VarIsNull(VRows[0][2]) and (VRows[1][1] = 'say "hi"')
     and not VarIsNull(VRows[1][2]) and (VRows[1][2] = ''));
   Check('P18 CsvField writes what ParseSeedCsv reads', (CsvField(Null) = '') and (CsvField('a"b') = '"a""b"'));
+  Check('P18a CsvField: timestamp keeps its milliseconds', CsvField(VarFromDateTime(EncodeDate(2026, 12, 3) + EncodeTime(4, 5, 6, 789))) = '"2026-12-03 04:05:06.789"');
+  Check('P18b CsvField: a float ignores the locale decimal separator', (function: Boolean
+    var
+      VSaved: Char;
+    begin
+      VSaved := FormatSettings.DecimalSeparator;
+      FormatSettings.DecimalSeparator := ',';
+      try
+        Result := CsvField(Double(1.5)) = '"1.5"';
+      finally
+        FormatSettings.DecimalSeparator := VSaved;
+      end;
+    end)());
+  Check('P18c CsvField: a binary value is refused, not degraded', (function: Boolean
+    begin
+      Result := False;
+      try
+        CsvField(VarArrayOf([1, 2]));
+      except
+        on ERgBuildError do
+          Result := True;
+      end;
+    end)());
   Check('P19 a CSV row with a missing field is refused', (function: Boolean
     begin
       try

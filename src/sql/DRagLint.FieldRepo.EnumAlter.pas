@@ -577,6 +577,13 @@ begin
     end;
 end;
 
+function IsAsciiName(const pText: string): Boolean;
+begin
+  Result:= True;
+  for var VC: Char in pText do
+    if Ord(VC) > High(ShortInt) then Exit(False);
+end;
+
 class function TEnumAlter.Plan(const pJson, pMap, pSelect: string): TEnumAlterPlan;
 var
   VDoc: TJSONValue;
@@ -599,6 +606,12 @@ begin
     VGen:= TEnumGen.Plan(pJson, nil);
     for var VEntry: TEnumAlterMapEntry in VEntries do
     begin
+      { REVFIX-165: the scripts are 7-bit ASCII; a name above 127 would be written as '?' and name the wrong identifier }
+      if not IsAsciiName(VEntry.Table + VEntry.Column + VEntry.EnumType) then
+      begin
+        Result.Refusals:= Result.Refusals + [Format('%s.%s has a non-ASCII character: the scripts are 7-bit ASCII', [VEntry.Table, VEntry.Column])];
+        Continue;
+      end;
       if not FindColumn(VCandidates, VEntry.Table, VEntry.Column, VFound) then
       begin
         Result.Refusals:= Result.Refusals + [Format('%s.%s is not a column of any candidate in the input', [VEntry.Table, VEntry.Column])];

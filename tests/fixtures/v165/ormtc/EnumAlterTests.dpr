@@ -179,6 +179,8 @@ begin
     Check('R-10 VARCHAR(1) without database values: planned, the report says so', (Length(Plan.Columns) = 1) and
       Rep.Contains('values not read'), Rep);
 
+    Plan:= TEnumAlter.Plan(Json.Replace('ORDERS', 'ORDER' + Chr($D6)), 'ORDER' + Chr($D6) + '.STATUS', '');
+    Check('R-11 a non-ASCII identifier is refused, not written as ?', RefusalHas(Plan, 'non-ASCII') and (Plan.Columns = nil) and (Plan.ResultCode = 2));
     Writeln('E3 OUTPUT');
     Plan:= TEnumAlter.Plan(Json, 'ORDERS.STATUS;TESTS.LEVEL;ITEMS.FLAG:Z=78', 'all,drop-old-column:ORDERS.STATUS');
     Sql:= TEnumAlter.AlterScript(Plan);

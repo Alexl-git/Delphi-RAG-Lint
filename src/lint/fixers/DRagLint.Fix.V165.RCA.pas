@@ -48,14 +48,24 @@ begin
   end;
 end;
 
-{ True when AName is handed to a call other than Inc / Dec in lines AFrom..ATo. }
+{ True when AName is handed to a call other than Inc / Dec in lines AFrom..ATo, as an argument at any nesting depth and on
+  any continuation line: the lines are joined, so Foo(Bar(x), i) and a call split over two lines both count (REVFIX-165). }
 function PassedAsArgument(ALines: TStringList; const AName: string; AFrom, ATo: Integer): Boolean;
 begin
   Result:= False;
-  var LArg: string:= '(?:^|,)\s*' + TRegEx.Escape(AName) + '\s*(?:,|$)';
-  for var I: Integer:= AFrom to ATo do
-    for var M: TMatch in TRegEx.Matches(ALines[I - 1], '\b(\w+)\s*\(([^()]*)\)') do
-      if not (SameText(M.Groups[1].Value, 'Inc') or SameText(M.Groups[1].Value, 'Dec')) and TRegEx.IsMatch(M.Groups[2].Value, LArg, [roIgnoreCase]) then Exit(True);
+  var LText: TStringBuilder:= TStringBuilder.Create;
+  try
+    for var I: Integer:= AFrom to ATo do
+      LText.Append(ALines[I - 1]).Append(' ');
+    for var M: TMatch in TRegEx.Matches(LText.ToString, '(?:\b(\w+)\s*\(\s*|,\s*)\b' + TRegEx.Escape(AName) + '\b\s*(?=[,)])', [roIgnoreCase]) do
+    begin
+      { the ", name" form has no call head: its group 1 did not take part and Groups[1] is out of range }
+      var LHead: string:= if M.Groups.Count > 1 then M.Groups[1].Value else '';
+      if not (SameText(LHead, 'Inc') or SameText(LHead, 'Dec')) then Exit(True);
+    end;
+  finally
+    LText.Free;
+  end;
 end;
 
 { The loop header of the finding: counter name and the routine head above it; False when it is not a for line. }

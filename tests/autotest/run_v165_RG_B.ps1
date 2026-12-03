@@ -23,7 +23,7 @@ $ErrorActionPreference = 'Stop'
 Write-Host '== v165 RG-B regen-build tests ==' -ForegroundColor Cyan
 $bat = Join-Path $Repo 'build\_build_fieldrepo_regenbuild_tests_local.bat'
 $bin = Join-Path $Repo 'tests\fieldrepo\regen\build\RegenBuildTests.exe'
-$expectedPass = 55
+$expectedPass = 60
 $controls = @('PASS L16 POSITIVE CONTROL', 'PASS L20 POSITIVE CONTROL', 'PASS L9 ', 'PASS L14 ', 'PASS L25 ', 'PASS L26 ', 'PASS L28 ', 'PASS L29 ', 'PASS L30 ')
 $work = Join-Path ([IO.Path]::GetTempPath()) ('drag-lint-v165-rgb-' + [guid]::NewGuid().ToString('N'))
 [IO.Directory]::CreateDirectory($work) | Out-Null

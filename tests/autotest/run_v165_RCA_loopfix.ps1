@@ -25,7 +25,7 @@ $F = Join-Path $WorkDir 'LoopFix.pas'
 Copy-Item $Src $F
 function Run([string[]]$a) { & { $ErrorActionPreference = 'Continue'; & $Exe lint $F @a 2>&1 | ForEach-Object { "$_" } } }
 function Count-Rule { $r = (& { $ErrorActionPreference = 'Continue'; & $Exe lint $F --json 2>$null }) -join "`n"; $i = $r.IndexOf('['); @(($r.Substring($i) | ConvertFrom-Json) | Where-Object { $_.rule -eq 'loop-var-too-narrow' }).Count }
-Check 'rule fires on all three routines before the fix (4 loops)' ((Count-Rule) -eq 4) "got $(Count-Rule)"
+Check 'rule fires on all five routines before the fix (6 loops)' ((Count-Rule) -eq 6) "got $(Count-Rule)"
 $dry = Run @('--fix', '--fix-rule', 'loop-var-too-narrow')
 Check 'dry run proposes exactly one edit' (@($dry | Where-Object { $_ -match '^\s+replace L' }).Count -eq 1) ($dry -join ' | ')
 Check 'dry run flags the fix risky' (($dry -join "`n") -match 'risky')
@@ -34,7 +34,9 @@ $t = [IO.File]::ReadAllText($F)
 Check 'b is now Integer' ($t -match '(?m)^\s*b: Integer;')
 Check 'i, j: Byte untouched (shared declaration declined)' ($t -match 'i, j: Byte;')
 Check 'w: Word untouched (passed to a call declined)' ($t -match 'w: Word;')
-Check 'only the declined loops still report (2)' ((Count-Rule) -eq 2) "got $(Count-Rule)"
+Check 'nx: Byte untouched (passed as an argument beside a nested call)' ($t -match 'nx: Byte;')
+Check 'ml: Byte untouched (passed as an argument on a continuation line)' ($t -match 'ml: Byte;')
+Check 'only the declined loops still report (4)' ((Count-Rule) -eq 4) "got $(Count-Rule)"
 $again = Run @('--fix', '--fix-rule', 'loop-var-too-narrow', '--apply')
 Check 'second --fix applies nothing' (-not (($again -join "`n") -match 'applied [1-9]')) ($again -join ' | ')
 if ($script:Failed) { Write-Host 'FAIL' -ForegroundColor Red; exit 1 }

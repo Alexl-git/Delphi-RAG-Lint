@@ -4609,7 +4609,7 @@ begin
   Result:= pTables;
 end;
 
-function PlanUpdateOrm(pRepo: TFDConnection; const pCodeDir, pServerDir, pClientDir: string;  // dl:ok too-many-parameters@12ce -- REVIEWED 2026-11-26 v155 UPDORM: pOverwrite / pAsk are defaulted additions (Q2) beside pSaveForm; the plan's callers pass the verb options straight through, a record would only move the same list
+function PlanUpdateOrm(pRepo: TFDConnection; const pCodeDir, pServerDir, pClientDir: string;  // dl:ok too-many-parameters@2f17 -- REVIEWED 2026-11-26 v155 UPDORM: pOverwrite / pAsk are defaulted additions (Q2) beside pSaveForm; the plan's callers pass the verb options straight through, a record would only move the same list
   const pTables: TArray<string>; pSkipped: TStrings; pSaveForm: TOrmSaveForm;
   const pOverwrite: TArray<string>; const pAsk: TOrmAskOverwrite; const pResolver: TOrmUnitResolver): TArray<TOrmFileChange>;
 var
@@ -4630,6 +4630,12 @@ var
       Exit;
     end;
     OldL:= ReadUnitText(pFile);
+    { REVFIX-165: the plan is written as 7-bit ASCII (ApplyOrmChanges); a character above 127 (an accented comment) would become '?' in a unit the verb merely meant to refresh, so the unit is refused like adopt-regions does }
+    if not IsAsciiText(OldL) then
+    begin
+      pSkipped.Add(pFile + ': REFUSED, the unit is left unchanged: the unit holds a character above 127; update-orm writes 7-bit ASCII only');
+      Exit;
+    end;
     if (Gen.HasColumn('SOURCE') and HasOrmWithHeader(OldL, Ident, 'Source')) or
       (Gen.HasColumn('DEST') and HasOrmWithHeader(OldL, Ident, 'Dest')) then
     begin
