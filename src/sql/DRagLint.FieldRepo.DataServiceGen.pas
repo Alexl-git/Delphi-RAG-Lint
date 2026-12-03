@@ -63,7 +63,7 @@ type
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TOrmVerbOptions = record
-    /// <summary>Sub-verb: 'gen-orm', 'update-orm', 'gen-dataservice' or 'upgrade-orm-headers'.</summary>
+    /// <summary>Sub-verb: 'gen-orm', 'update-orm', 'gen-dataservice', 'upgrade-orm-headers' or 'adopt-regions' (1.65).</summary>
     Sub: string;
     /// <summary>Repository file (opened read-only).</summary>
     RepoPath: string;
@@ -90,6 +90,10 @@ type
     /// <summary>The drag-lint index the generated uses clauses are computed from (--db / --library-db; v159 ORMGEN2 S6);
     /// nil = the generator's own table, and update-orm then leaves existing uses clauses alone.</summary>
     Resolver: TOrmUnitResolver;
+    /// <summary>1.65 ORMT-B (T7): True prints one JSON plan document (OrmPlanJson) instead of the text lines and diffs.</summary>
+    Json: Boolean;
+    /// <summary>1.65 ORMT-B: adopt-regions --include-edited (PlanAdoptRegions pIncludeEdited).</summary>
+    IncludeEdited: Boolean;
   end;
 
 /// <summary>Runs one generator verb: plans, then prints the dry-run diff (default) or writes
@@ -105,7 +109,9 @@ type
 /// unknown table or a repository / generator error (the message is in pOut), or (Apply only) a unit or a region
 /// update-orm REFUSED, or a table gen-orm REFUSED because an existing unit declares a type the generated code names
 /// outside the DB-RAD regions (its 'skipped &lt;file&gt;: REFUSED ...' line is in pOut; the other units are still
-/// written). A dry run lists the same REFUSED lines and returns 0.</returns>
+/// written). A dry run lists the same REFUSED lines and returns 0. adopt-regions (1.65 ORMT-B) plans with
+/// PlanAdoptRegions and reports with ReportAdoptPlan; it needs at least one of --code-dir / --server-dir / --client-dir.
+/// With pOptions.Json the plan is one JSON document (OrmPlanJson) in place of the text lines and diffs.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Repo.RepoOrmVerb (DRagLint.CLI.Repo.pas)</para>
@@ -124,7 +130,10 @@ uses
   System.IOUtils,
   System.StrUtils,
   System.Generics.Collections,
+  System.JSON,
   DRagLint.FieldRepo.OrmBase, // dl:unit DRagLint.FieldRepo.OrmBase accepted -- the generated base-unit names (ORM_SERVER/CLIENT_BASE_UNIT) are one source the ORM generator and this unit share
+  DRagLint.FieldRepo.OrmAdopt,
+  DRagLint.FieldRepo.OrmPlanJson,
   DRagLint.FieldRepo.Schema;
 
 const
@@ -136,6 +145,8 @@ const
   SUB_UPDATE_ORM = 1;
   SUB_GEN_DATASERVICE = 2;
   SUB_UPGRADE_HEADERS = 3;
+  { 1.65 ORMT-B: the sub-verb RunOrmGenVerb sends to DRagLint.FieldRepo.OrmAdopt }
+  SUB_ADOPT_NAME = 'adopt-regions';
 
 procedure GenerateDIServerObjectStart(DIText: TStringList);  // dl:ok param-name-prefix@eade -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
 begin
@@ -386,6 +397,17 @@ var
   Counts: array [TOrmChangeKind] of Integer;
   S, Tail: string;
 begin
+  if pOptions.Json then
+  begin
+    var Written: Integer:= if pOptions.Apply then ApplyOrmChanges(pPlan, pOptions.Backup) else 0;
+    var Root: TJSONObject:= OrmPlanJson(pOptions.Sub, pOptions.Apply, pPlan, pSkipped, Written);
+    try
+      pOut.Add(Root.ToJSON);
+    finally
+      Root.Free;
+    end;
+    Exit;
+  end;
   FillChar(Counts, SizeOf(Counts), 0);
   for C in pPlan do
   begin
@@ -417,14 +439,12 @@ end;
 
 { True when a skipped line is a unit or a region PlanUpdateOrm refused ('<file>: REFUSED, ...' / '<file>: REFUSED region ...'). }
 function AnyRefused(pSkipped: TStrings): Boolean;
-const
-  REFUSED_MARK = ': REFUSED';
 var
   S: string;
 begin
   Result:= False;
   for S in pSkipped do
-    if S.Contains(REFUSED_MARK) then
+    if IsRefusedLine(S) then
       Exit(True);
 end;
 
@@ -442,9 +462,28 @@ begin
     try
       Conn:= OpenRepository(pOptions.RepoPath, True);
       try
-        if not PlanVerb(Conn, pOptions, Tables, Skipped, Plan, pOut) then
-          Exit;
-        ReportPlan(pOptions, Plan, Skipped, pOut);
+        if SameText(pOptions.Sub, SUB_ADOPT_NAME) then
+        begin
+          { 1.65 ORMT-B (T4): adopt-regions -- each folder it is given must exist, at least one is needed }
+          if (pOptions.CodeDir = '') and (pOptions.ServerDir = '') and (pOptions.ClientDir = '') then
+          begin
+            pOut.Add('repo adopt-regions: give --code-dir, --server-dir and / or --client-dir <existing folder>');
+            Exit;
+          end;
+          if ((pOptions.CodeDir <> '') and not RequireDir(pOptions.CodeDir, '--code-dir', pOptions.Sub, pOut)) or
+            ((pOptions.ServerDir <> '') and not RequireDir(pOptions.ServerDir, '--server-dir', pOptions.Sub, pOut)) or
+            ((pOptions.ClientDir <> '') and not RequireDir(pOptions.ClientDir, '--client-dir', pOptions.Sub, pOut)) then
+            Exit;
+          ReportAdoptPlan(PlanAdoptRegions(Conn, pOptions.CodeDir, pOptions.ServerDir, pOptions.ClientDir, Tables, Skipped,
+            pOptions.IncludeEdited),
+            pOptions.Apply, pOptions.Backup, pOptions.Json, Skipped, pOut);
+        end
+        else
+        begin
+          if not PlanVerb(Conn, pOptions, Tables, Skipped, Plan, pOut) then
+            Exit;
+          ReportPlan(pOptions, Plan, Skipped, pOut);
+        end;
         { 1.55 UPDORM Q9 (owner 2026-11-26): a refused unit or region fails an --apply run; the other units are written.
           A dry run lists the REFUSED lines and exits 0, so a dry-run-then-apply caller (the IDE menu command) can still
           offer to write the units that are not refused. }

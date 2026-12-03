@@ -1913,6 +1913,7 @@ begin
     { v164 ENUMGEN: repo enum-gen; DRagLint.CLI.RepoEnumGen reads every --legacy with ParamStr }
     else if (Result.Command = 'repo') and (A = '--legacy') and (i < ParamCount) then Inc(i)
     else if (Result.Command = 'repo') and (A = '--overwrite-edited') and (i < ParamCount) then Inc(i) { 1.55 UPDORM: update-orm, read by CLI.Repo }
+    else if (Result.Command = 'repo') and (A = '--include-edited') then { 1.65 ORMT-B: adopt-regions switch, read by CLI.Repo with ParamStr }
     else if (Result.Command = 'repo') and (A = '--save-form') and (i < ParamCount) then Inc(i) { --table: the gen-param-array branch above already consumes it }
     else raise Exception.Create(UNKNOWN_ARG_PREFIX + A);
     Inc(i);
