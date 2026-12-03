@@ -1,0 +1,48 @@
+unit uDN;
+interface
+procedure SixPlain;
+procedure SixTrailingElse;
+procedure SevenPlain;
+procedure LongElseIfChain;
+implementation
+procedure SixPlain;
+begin
+  if A1 then
+    if A2 then
+      if A3 then
+        if A4 then
+          if A5 then
+            if A6 then Go1;
+end;
+procedure SixTrailingElse;
+begin
+  if A1 then
+    if A2 then
+      if A3 then
+        if A4 then
+          if A5 then
+            if A6 then Go1 else Go2;
+end;
+procedure SevenPlain;
+begin
+  if A1 then
+    if A2 then
+      if A3 then
+        if A4 then
+          if A5 then
+            if A6 then
+              if A7 then Go1;
+end;
+procedure LongElseIfChain;
+begin
+  if A1 then Go1
+  else if A2 then Go2
+  else if A3 then Go3
+  else if A4 then Go4
+  else if A5 then Go5
+  else if A6 then Go6
+  else if A7 then Go7
+  else if A8 then Go8
+  else Go9;
+end;
+end.

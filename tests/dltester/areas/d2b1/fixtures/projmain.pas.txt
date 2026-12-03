@@ -1,0 +1,8 @@
+unit projmain;
+interface
+uses
+  ProjHelper, NotIndexedLib, System.SysUtils;
+implementation
+uses
+  LibUnit;
+end.
