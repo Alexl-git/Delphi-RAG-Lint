@@ -219,6 +219,111 @@ begin
   if Result.Contains('.') then Result:= Copy(Result, LastDelimiter('.', Result) + 1, MaxInt);
 end;
 
+{ 1.65 FP165: the entries of a heritage list with unit qualifiers and generic arguments dropped:
+  'TInterfacedObject, IDataSvc<TPair<A, B>>, U.IBar' -> TInterfacedObject, IDataSvc, IBar. }
+function SplitHeritage(const AList: string): TArray<string>;
+var
+  Depth: Integer;
+  Start: Integer;
+  Names: TList<string>;
+
+  { The entry AList[Start..AEnd-1]: generic arguments and unit qualifier cut. }
+  procedure Flush(AEnd: Integer);
+  var
+    Cur: string;
+  begin
+    Cur:= Copy(AList, Start, AEnd - Start);
+    if Cur.Contains('<') then Cur:= Copy(Cur, 1, Pos('<', Cur) - 1);
+    Cur:= Trim(Cur);
+    if Cur.Contains('.') then Cur:= Copy(Cur, LastDelimiter('.', Cur) + 1, MaxInt);
+    if Cur <> '' then Names.Add(Cur);
+    Start:= AEnd + 1;
+  end;
+
+begin
+  Names:= TList<string>.Create;
+  try
+    Depth:= 0;
+    Start:= 1;
+    for var I: Integer:= 1 to Length(AList) do
+      if AList[I] = '<' then Inc(Depth)
+      else if AList[I] = '>' then Dec(Depth)
+      else if (AList[I] = ',') and (Depth = 0) then Flush(I);
+    Flush(Length(AList) + 1);
+    Result:= Names.ToArray;
+  finally
+    Names.Free;
+  end;
+end;
+
+{ 1.65 FP165: the heritage list of a declClass node's text, '' when it names none:
+  'class(TInterfacedObject, IFoo) ... end' -> 'TInterfacedObject, IFoo'; `class abstract(TBase)`
+  and `class sealed(TBase)` included. }
+function ClassHeritageText(const AClassText: string): string;
+var
+  S    : string ;
+  Depth: Integer;
+begin
+  Result:= '';
+  S:= Trim(AClassText);
+  if not StartsText('class', S) then Exit;
+  S:= Trim(Copy(S, Length('class') + 1, MaxInt));
+  if StartsText('abstract', S) then S:= Trim(Copy(S, Length('abstract') + 1, MaxInt))
+  else if StartsText('sealed', S) then S:= Trim(Copy(S, Length('sealed') + 1, MaxInt));
+  if (S = '') or (S[1] <> '(') then Exit;
+  Depth:= 0;
+  for var I: Integer:= 1 to Length(S) do
+  begin
+    if S[I] = '(' then Inc(Depth)
+    else if S[I] = ')' then
+    begin
+      Dec(Depth);
+      if Depth = 0 then Exit(Copy(S, 2, I - 2));
+    end;
+  end;
+end;
+
+{ 1.65 FP165: the methods the interfaces named in AHeritage declare, their ancestor interfaces
+  included (the project index, then the library; depth-capped against a cyclic index). A class
+  method with one of these names implements the interface, so the interface declaration -- not
+  the implementor -- chose its parameter names. Empty when neither store is given. }
+function InterfaceMethodNames(const AStore, ALibStore: ISymbolStore; const AHeritage: TArray<string>): TArray<string>;
+const
+  CMaxDepth = 8;
+var
+  Names: TList<string>;
+  Seen : TList<string>;
+
+  procedure Walk(const AName: string; ADepth: Integer);
+  begin
+    if (ADepth > CMaxDepth) or Seen.Contains(LowerCase(AName)) then Exit;
+    Seen.Add(LowerCase(AName));
+    for var Store: ISymbolStore in [AStore, ALibStore] do
+    begin
+      if Store = nil then Continue;
+      for var Sym: TSymbol in Store.FindSymbolsByExactName(AName) do
+      begin
+        if Sym.Kind <> skInterface then Continue;
+        for var Kid: TSymbol in Store.FindAllChildSymbols(Sym.Id) do
+          if (Kid.Kind in [skMethod, skFunction, skProcedure]) and not Names.Contains(LowerCase(Kid.Name)) then
+            Names.Add(LowerCase(Kid.Name));
+        for var Anc: string in SplitHeritage(Sym.Heritage) do Walk(Anc, ADepth + 1);
+      end;
+    end;
+  end;
+
+begin
+  Names:= TList<string>.Create;
+  Seen := TList<string>.Create;
+  try
+    for var H: string in AHeritage do Walk(H, 0);
+    Result:= Names.ToArray;
+  finally
+    Seen .Free;
+    Names.Free;
+  end;
+end;
+
 type
   { Where a class's ancestry ends: an Exception descendant, a plain class, or
     not decidable from the indexes at hand. }
@@ -568,6 +673,9 @@ var
     (saved/restored around declClass), and the lowercase event-handler names the unit's
     DFM binds (loaded lazily from the index's dfm-prop literals; DfmLoaded guards it). }
   CurClassFields: TArray<string>;
+  { param-name-prefix 1.65 FP165: lowercase names of the interface methods the class being walked
+    implements (InterfaceMethodNames; saved/restored around declClass). }
+  CurClassIntfMethods: TArray<string>;
   DfmHandlers   : TArray<string>;
   DfmLoaded     : Boolean;
   { True while the walker is inside a RECORD type declaration. The "F" backing-
@@ -775,6 +883,8 @@ var
     ANotChosen on ParamPrefixCheck carries this verdict for the whole header.
       * `override`  -- the ancestor's declaration names them (AssignTo(Dest));
       * `external`  -- an import mirrors the C header (PrintWindow(hdcBlt));
+      * 1.65 FP165: a class method whose name an implemented interface declares -- the interface
+        declaration names them and is checked itself (CurClassIntfMethods);
       * an IDE event handler: a published / implicit-first section method with a
         `Sender` parameter -- the event type names Key, Shift, CanClose
         (AInEventSection = CurSectionSkipsMethodCase, as method-pascalcase);
@@ -784,7 +894,10 @@ var
   function ParamNamesNotChosen(const AProc, AArgs, ANameNode: TTSNode;
     AInEventSection: Boolean): Boolean;
   begin
-    if (not ANameNode.IsNull) and (LastDelimiter('.', Trim(NodeStr(ANameNode))) > 0) then Exit(True);
+    { A qualified header, or (1.65 FP165) a class method implementing an interface method -- the
+      interface names them (MatchText of an empty CurClassIntfMethods is False). }
+    if (not ANameNode.IsNull) and ((LastDelimiter('.', Trim(NodeStr(ANameNode))) > 0)
+      or MatchText(Trim(NodeStr(ANameNode)), CurClassIntfMethods)) then Exit(True);
     { Directives are direct named children or sit under procAttribute (as
       TDeclRun.HasKeyword reads them). }
     for var K: Integer:= 0 to AProc.NamedChildCount - 1 do
@@ -1021,7 +1134,7 @@ var
   end;
 
   { Walk the entire AST once; emit findings for each rule whose prefix is set. }
-  procedure Visit(const N: TTSNode);  // dl:ok method-too-long@ba31, deep-nesting@e3cc, too-many-exit-points@7d6d, cyclomatic-complexity@886c, cognitive-complexity@96dc -- REVIEWED 2026-11-21 SLZ-S04: measured 311 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-11-29 FP-NOISE: 504 lines (+2 for the param-name-prefix verdict); SLZ-S04 deferral stands -- design-level, restructuring risks the checker behaviour ; REVIEWED 2026-12-01 FP-DOC.1b: +4 lines (class-field capture at declClass), same deferral
+  procedure Visit(const N: TTSNode);  // dl:ok method-too-long@676b, deep-nesting@e3cc, too-many-exit-points@7d6d, cyclomatic-complexity@0d99, cognitive-complexity@b3c9 -- REVIEWED 2026-11-21 SLZ-S04: measured 311 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-11-29 FP-NOISE: 504 lines (+2 for the param-name-prefix verdict); SLZ-S04 deferral stands -- design-level, restructuring risks the checker behaviour ; REVIEWED 2026-12-01 FP-DOC.1b: +4 lines (class-field capture at declClass), same deferral; REVIEWED 2026-12-02 FP165: +5 lines (interface-method capture at declClass for param-name-prefix), same deferral
   var
     I        : Integer;
     NameNode : TTSNode;
@@ -1203,8 +1316,12 @@ var
       var SavedExplicit   : Boolean:= InExplicitSection;
       var SavedPrivate    : Boolean:= InPrivateSection;
       var SavedFields     : TArray<string>:= CurClassFields;
+      var SavedIntfMeths  : TArray<string>:= CurClassIntfMethods;
       CurClassFields:= nil;
       CollectFieldNames(N, CurClassFields);
+      CurClassIntfMethods:= nil;
+      if (Length(ANaming.ParamPrefixes) > 0) and ((AStore <> nil) or (ALibStore <> nil)) then
+        CurClassIntfMethods:= InterfaceMethodNames(AStore, ALibStore, SplitHeritage(ClassHeritageText(NodeStr(N))));
       CurSectionSkipsMethodCase := True; { implicit-first until a section is entered }
       InExplicitSection         := False;
       InPrivateSection          := False; { implicit-first members are published, never private }
@@ -1213,6 +1330,7 @@ var
       InExplicitSection         := SavedExplicit;
       InPrivateSection          := SavedPrivate;
       CurClassFields            := SavedFields;
+      CurClassIntfMethods       := SavedIntfMeths;
       Exit;
     end;
 

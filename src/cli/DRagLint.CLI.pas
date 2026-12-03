@@ -16371,11 +16371,12 @@ begin
       { ...and only for a run that asks a checker which READS it (D3): the
         with-hiding walk, the flow checker and the project pass, and the
         type-name-prefix ancestry hop (the exception-ancestry chain continues
-        into the library index). }
+        into the library index), and param-name-prefix (1.65 FP165: the methods of a
+        library interface the class implements, e.g. IInterface / ToolsAPI). }
       if (FlowStore <> nil) and
          (LintRuleWants(NarrowRule, ['with-hides-outer-symbol', 'enum-read-inside-with'])
           or LintRuleWants(NarrowRule, LINT_GATE_FLOW) or LintRuleWants(NarrowRule, LINT_GATE_PROJECT_RULES)
-          or LintRuleWants(NarrowRule, ['type-name-prefix', MISSING_USES_RULE])
+          or LintRuleWants(NarrowRule, ['type-name-prefix', 'param-name-prefix', MISSING_USES_RULE])
           or LintRuleWants(NarrowRule, LINT_GATE_TYPE_AWARE) or LintRuleWants(NarrowRule, LINT_GATE_DEAD_CODE)
           or LintRuleWants(NarrowRule, LINT_GATE_EXPR) or LintRuleWants(NarrowRule, LINT_GATE_CONCURRENCY)
           or LintRuleWants(NarrowRule, LINT_GATE_EXCEPTION_THREAD) or LintRuleWants(NarrowRule, ['dataset-open-without-close'])
