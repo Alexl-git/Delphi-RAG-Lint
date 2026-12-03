@@ -132,6 +132,35 @@ try {
   $r = Lint $ixr
   CheckSet 'P7 A14: qryOrders UpdateTableName INVOICE vs grid rows ORDERS -> a second finding appears' $r $RUT 'qryBad,qryOrders'
 
+  Write-Host '-- L real lint-all (default config): the five OFF rules stay silent, repo-size-drift (ON) reports'
+  # REVFIX-164 SF1: CheckProject computed and returned all six rules on every lint-all; the five OFF ones
+  # (A1 A2 A3 A4 A14) must not reach the output unless enabled or named by --rule.
+  $ixl = Setup 'l' $null $true
+  function LintAll([string[]]$Extra) {
+    $raw = Run $Exe (@('lint-all', '--db', $ixl.Db, '--project', (Join-Path $ixl.Dir 'RepoLint.dproj')) + $Extra + @('--json'))
+    $txt = $raw -join "`n"; $i = $txt.IndexOf('[')
+    if ($i -lt 0) { return ,@() }
+    return ,@($txt.Substring($i) | ConvertFrom-Json | ForEach-Object { $_ } | ForEach-Object { "$($_.rule)" })
+  }
+  $la = LintAll @()
+  $offIds = @($RCD, $RGC, $RPF, $RRQ, $RUT)
+  $offHits = @($la | Where-Object { $offIds -contains $_ })
+  V163-Check 'L1 plain lint-all: 0 findings of the five OFF repo DFM rules' ($offHits.Count -eq 0) "$($offHits.Count): $(($offHits | Sort-Object -Unique) -join ',')"
+  V163-Check 'L2 plain lint-all: repo-size-drift (ON) still reports its 2 findings' (@($la | Where-Object { $_ -eq $RSZ }).Count -eq 2) "$(@($la | Where-Object { $_ -eq $RSZ }).Count)"
+  $le = LintAll @('--enable', $RCD)
+  V163-Check 'L3 lint-all --enable repo-caption-drift: it reports (positive control for L1)' (@($le | Where-Object { $_ -eq $RCD }).Count -eq 2) "$(@($le | Where-Object { $_ -eq $RCD }).Count)"
+  $lr = LintAll @('--rule', $RUT)
+  V163-Check 'L4 lint-all --rule repo-update-table-drift: an OFF rule named by --rule reports' (@($lr | Where-Object { $_ -eq $RUT }).Count -eq 1) "$(@($lr | Where-Object { $_ -eq $RUT }).Count)"
+
+  Write-Host '-- G CheckProject gate (white-box: the OFF rules are not even computed)'
+  function Project([string[]]$Extra) { return Run $Tester (@('lint', $ixl.Db, '--project', (Join-Path $ixl.Dir 'RepoLint.dproj'), '--check-project') + $Extra) }
+  $g = Project @()
+  V163-Check 'G1 CheckProject, default config: only repo-size-drift is computed (2), none of the five OFF rules' ((CountFindings $g) -eq 2 -and @(Found $g $RSZ).Count -eq 2) ($g -join ' / ')
+  $ge = Project @('--enable', $RCD)
+  V163-Check 'G2 CheckProject --enable repo-caption-drift: caption drift (2) + size drift (2)' ((CountFindings $ge) -eq 4 -and @(Found $ge $RCD).Count -eq 2) ($ge -join ' / ')
+  $gr = Project @('--rule', $RUT)
+  V163-Check 'G3 CheckProject --rule repo-update-table-drift: the OFF rule named by --rule is computed, nothing else' ((CountFindings $gr) -eq 1 -and @(Found $gr $RUT).Count -eq 1) ($gr -join ' / ')
+
   Write-Host '-- S silence'
   $ixn = Setup 'n' $null $false
   $s = Lint $ixn

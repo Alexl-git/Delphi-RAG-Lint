@@ -261,6 +261,28 @@ begin
       [pComp.Name, VFact.LookupDataset, VKey.Table, VKey.Field])));
 end;
 
+{ REVFIX-164 SF1: True when the run reports pRule -- named by --rule, or kept by the config at the rule's catalog
+  default (OFF rules need --enable). A rule the run would drop is not computed at all. }
+function RuleRuns(const pCtx: TV151ProjectCtx; const pRule: string): Boolean;
+var
+  VDecls: TList<TV151RuleDecl>;
+  VDecl: TV151RuleDecl;
+begin
+  Result := False;
+  if not pCtx.Wants(pRule) then
+    Exit;
+  if SameText(pCtx.NarrowRule, pRule) then
+    Exit(True);
+  VDecls := TList<TV151RuleDecl>.Create;
+  try
+    TV164RepoLookupRules.Catalog(VDecls);
+    for VDecl in VDecls do
+      if SameText(VDecl.Id, pRule) then
+        Exit(pCtx.Cfg.ShouldKeep(pRule, not VDecl.Enabled));
+  finally
+    VDecls.Free;
+  end;
+end;
 class function TV164RepoLookupRules.CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>;
 var
   VFacts: ILintRepoFacts;
@@ -272,8 +294,8 @@ var
   VDrift, VMissing: Boolean;
 begin
   Result := nil;
-  VDrift := ACtx.Wants(RULE_LOOKUP_KEYFIELDS_DRIFT);
-  VMissing := ACtx.Wants(RULE_LOOKUP_DATASET_MISSING);
+  VDrift := RuleRuns(ACtx, RULE_LOOKUP_KEYFIELDS_DRIFT);
+  VMissing := RuleRuns(ACtx, RULE_LOOKUP_DATASET_MISSING);
   if not (VDrift or VMissing) then
     Exit;
   VFacts := LintRepoFactsOf(ACtx.Store);

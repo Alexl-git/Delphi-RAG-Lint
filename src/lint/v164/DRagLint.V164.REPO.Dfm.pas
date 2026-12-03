@@ -59,17 +59,19 @@ type
 /// <param name="pStore">The project index; not nil.</param>
 /// <param name="pFacts">The repository facts; nil gives nil (silent).</param>
 /// <param name="pNarrowRule">'' = all six rules; a rule id = only that one.</param>
+/// <param name="pSkipRules">Rule ids not to compute at all (the run has them OFF); nil = none skipped.</param>
 /// <returns>Findings with the .dfm path, the position of the property (or of the component when the property is
 /// absent) and FileId; nil when none.</returns>
 /// <remarks>A finding that a DL_EXCEPTIONS row names (rule, dataset key, table, field, property) is dropped.
 /// Thread-safe over the immutable facts and forms.</remarks>
 function RepoDfmFindings(const pStore: ISymbolStore; const pFacts: ILintRepoFacts;
-  const pNarrowRule: string): TArray<TLintFinding>;
+  const pNarrowRule: string; const pSkipRules: TArray<string> = nil): TArray<TLintFinding>;
 
 implementation
 
 uses
   System.SysUtils
+  , System.StrUtils
   , DRagLint.FieldRepo.Exceptions
   ;
 
@@ -104,12 +106,13 @@ type
     Form: IRepoForm;
     Facts: ILintRepoFacts;
     Narrow: string;
+    Skip: TArray<string>;
     Found: TList<TLintFinding>;
   end;
 
 function Wants(const pPass: TFormPass; const pRule: string): Boolean;
 begin
-  Result := (pPass.Narrow = '') or SameText(pPass.Narrow, pRule);
+  Result := ((pPass.Narrow = '') or SameText(pPass.Narrow, pRule)) and not MatchText(pRule, pPass.Skip);
 end;
 
 procedure Report(const pPass: TFormPass; const pRule, pMessage: string; const pComp: TRepoDfmComponent;
@@ -314,7 +317,7 @@ begin
 end;
 
 function RepoDfmFindings(const pStore: ISymbolStore; const pFacts: ILintRepoFacts;
-  const pNarrowRule: string): TArray<TLintFinding>;
+  const pNarrowRule: string; const pSkipRules: TArray<string>): TArray<TLintFinding>;
 var
   VPass: TFormPass;
   VForm: IRepoForm;
@@ -325,6 +328,7 @@ begin
   VPass := Default(TFormPass);
   VPass.Facts := pFacts;
   VPass.Narrow := pNarrowRule;
+  VPass.Skip := pSkipRules;
   VPass.Found := TList<TLintFinding>.Create;
   try
     for VForm in RepoFormsOf(pStore, pFacts) do
@@ -355,8 +359,27 @@ begin
 end;
 
 class function TV164REPODfmRules.CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>;
+var
+  VDecls: TList<TV151RuleDecl>;
+  VDecl: TV151RuleDecl;
+  VSkip: TArray<string>;
 begin
-  Result := RepoDfmFindings(ACtx.Store, LintRepoFactsOf(ACtx.Store), ACtx.NarrowRule);
+  { REVFIX-164 SF1: a rule the run does not report (OFF by default and not --enable'd, --disable'd, or another
+    --rule) is not computed at all; the CLI dropped its findings afterwards, but only after the work. }
+  Result := nil;
+  VSkip := nil;
+  VDecls := TList<TV151RuleDecl>.Create;
+  try
+    Catalog(VDecls);
+    for VDecl in VDecls do
+      if not (ACtx.Wants(VDecl.Id) and (SameText(ACtx.NarrowRule, VDecl.Id) or ACtx.Cfg.ShouldKeep(VDecl.Id, not VDecl.Enabled))) then
+        VSkip := VSkip + [VDecl.Id];
+    if Length(VSkip) = VDecls.Count then
+      Exit;
+  finally
+    VDecls.Free;
+  end;
+  Result := RepoDfmFindings(ACtx.Store, LintRepoFactsOf(ACtx.Store), ACtx.NarrowRule, VSkip);
 end;
 
 end.
