@@ -225,6 +225,7 @@ uses
   , V164.DI.Ast
   , DRagLint.V164.Sonar
   , DRagLint.V165.RCA
+  , DRagLint.V165.RCC
   , DRagLint.V164.NOUI
   , DRagLint.V164.EnumCand
   , DRagLint.V164.REPO.Dfm
@@ -333,7 +334,8 @@ begin
     Lane('REPOLOOKUP', TV164RepoLookupRules.Catalog, TV164RepoLookupRules.CheckFile, TV164RepoLookupRules.CheckDfm, TV164RepoLookupRules.CheckRawBytes, TV164RepoLookupRules.CheckProject),
     Lane('SONAR',    TV164SonarRules.Catalog, TV164SonarRules.CheckFile, TV164SonarRules.CheckDfm, TV164SonarRules.CheckRawBytes, TV164SonarRules.CheckProject),
     // v165 lanes (1.65.0-alpha): same provider mechanism.
-    Lane('RCA',      TV165RCARules.Catalog, TV165RCARules.CheckFile, TV165RCARules.CheckDfm, TV165RCARules.CheckRawBytes, TV165RCARules.CheckProject)];
+    Lane('RCA',      TV165RCARules.Catalog, TV165RCARules.CheckFile, TV165RCARules.CheckDfm, TV165RCARules.CheckRawBytes, TV165RCARules.CheckProject),
+    Lane('RCC',      TV165RCCRules.Catalog, TV165RCCRules.CheckFile, TV165RCCRules.CheckDfm, TV165RCCRules.CheckRawBytes, TV165RCCRules.CheckProject)];
 end;
 
 procedure BuildDecls;

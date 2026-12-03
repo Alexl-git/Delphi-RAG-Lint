@@ -1,0 +1,7 @@
+{
+  "id": "waitfor-result-ignored",
+  "severity": "warning",
+  "category": "concurrency",
+  "message": "The TWaitResult of WaitFor(<timeout>) is discarded: a timeout or an abandoned wait goes unnoticed (CWE-252). Test the result (= wrSignaled).",
+  "warn_capture": "warn"
+}

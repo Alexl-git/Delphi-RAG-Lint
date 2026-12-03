@@ -1,0 +1,10 @@
+# Hits: the result of CompareStr / CompareText / StrComp compared with 1 or -1 (16-19).
+# Non-hits: > 0, = 0, AnsiCompareStr, CompareValue (20-23).
+compare-result-equals-literal 16
+compare-result-equals-literal 17
+compare-result-equals-literal 18
+compare-result-equals-literal 19
+!compare-result-equals-literal 20
+!compare-result-equals-literal 21
+!compare-result-equals-literal 22
+!compare-result-equals-literal 23
