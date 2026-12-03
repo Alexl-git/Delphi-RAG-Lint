@@ -126,12 +126,12 @@ end;
 
 procedure TDLD2b2DocDriftProcedureMarkerTest.CLintAll;
 begin
-  Assert.AreEqual(0, FAll[2], 'doc-drift rows on procedure Clean3');  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST2b: slot index of the Clean3 tally
+  Assert.AreEqual(0, FAll[2], 'doc-drift rows on procedure Clean3');
 end;
 
 procedure TDLD2b2DocDriftProcedureMarkerTest.DLintAll;
 begin
-  Assert.IsTrue(FAll[3] >= 1, 'function Val must still report the missing <returns>');  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST2b: slot index of the Val tally
+  Assert.IsTrue(FAll[3] >= 1, 'function Val must still report the missing <returns>');
 end;
 
 procedure TDLD2b2DocDriftProcedureMarkerTest.SanityLint;
@@ -151,12 +151,12 @@ end;
 
 procedure TDLD2b2DocDriftProcedureMarkerTest.CLint;
 begin
-  Assert.AreEqual(0, FOne[2], 'doc-drift rows on procedure Clean3');  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST2b: slot index of the Clean3 tally
+  Assert.AreEqual(0, FOne[2], 'doc-drift rows on procedure Clean3');
 end;
 
 procedure TDLD2b2DocDriftProcedureMarkerTest.DLint;
 begin
-  Assert.IsTrue(FOne[3] >= 1, 'function Val must still report the missing <returns>');  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST2b: slot index of the Val tally
+  Assert.IsTrue(FOne[3] >= 1, 'function Val must still report the missing <returns>');
 end;
 
 initialization

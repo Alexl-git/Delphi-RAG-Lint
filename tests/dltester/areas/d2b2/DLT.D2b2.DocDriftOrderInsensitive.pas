@@ -125,10 +125,10 @@ begin
     if P.Trim <> '' then
       Parts:= Parts + [P];
   FPartCount:= Length(Parts);
-  if FPartCount >= 2 then  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST2b: two entries are needed to swap / drop one
+  if FPartCount >= 2 then
   begin
     var Swapped: string:= Parts[1] + ', ' + Parts[0];
-    for var I: Integer:= 2 to High(Parts) do  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST2b: entries after the swapped pair
+    for var I: Integer:= 2 to High(Parts) do
       Swapped:= Swapped + ', ' + Parts[I];
     var NewLine: string:= Orig.Replace(Body, Swapped);
     S.ReplaceLine(Orig, NewLine);
@@ -185,18 +185,18 @@ end;
 
 procedure TDLD2b2DocDriftOrderInsensitiveTest.SetupTwoEntries;
 begin
-  Assert.IsTrue(FPartCount >= 2, Format('only %d entries -- nothing to reorder', [FPartCount]));  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST2b: two entries are needed to swap
+  Assert.IsTrue(FPartCount >= 2, Format('only %d entries -- nothing to reorder', [FPartCount]));
 end;
 
 procedure TDLD2b2DocDriftOrderInsensitiveTest.ReorderedIsNotDrift;
 begin
-  Assert.IsTrue(FPartCount >= 2, 'nothing to reorder');  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST2b: two entries are needed to swap
+  Assert.IsTrue(FPartCount >= 2, 'nothing to reorder');
   Assert.IsFalse(FReorderedStale, 'the same entries in a different order are still reported stale -- this is what the ruling forbids');
 end;
 
 procedure TDLD2b2DocDriftOrderInsensitiveTest.ControlDroppedIsDrift;
 begin
-  Assert.IsTrue(FPartCount >= 2, 'nothing to drop');  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST2b: two entries are needed to drop one
+  Assert.IsTrue(FPartCount >= 2, 'nothing to drop');
   Assert.IsTrue(FDroppedStale, 'an entry the fresh render finds and the source lacks must always be drift');
 end;
 

@@ -56,7 +56,7 @@ begin
   FFoundComp:= RecordBody(Src, 'TDragLintCompletionContext', FComp);
   FUseHits:= 0;
   for var F: string in TDirectory.GetFiles(Plug, '*.pas') do
-    FUseHits:= FUseHits + TRegEx.Matches(TFile.ReadAllText(F, TEncoding.ANSI), '\bACtx\.DbArgs\b|\bCtx\.DbArgs\b').Count;
+    Inc(FUseHits, TRegEx.Matches(TFile.ReadAllText(F, TEncoding.ANSI), '\bACtx\.DbArgs\b|\bCtx\.DbArgs\b').Count);
 end;
 
 procedure TDLD2b2DiagContextNoDbargsGuardTest.FoundDiagRecord;

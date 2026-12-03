@@ -97,6 +97,11 @@ uses
   DLT.WorkDir,
   DLT.Doc1.Util;
 
+const
+  FIRST_NON_ASCII = 128;
+  BYTE_LF = 10;
+  BYTE_CR = 13;
+
 function TestEntries(const pBlock: string): TArray<string>;
 begin
   var L: TList<string>:= TList<string>.Create;
@@ -138,7 +143,7 @@ begin
   FWork:= TD1.NewWork('d2b2keepunseen', Src);
   var Proj: string:= FWork + '\proj';
   var Tst: string:= Proj + '\Tests';
-  ForceDirectories(Tst);
+  TDirectory.CreateDirectory(Tst);
   var UProd: string:= Proj + '\uProd.pas';
   TD1.Put(UProd, 'unit uProd;'#10'interface'#10'type'#10'  TProd = class'#10'  public'#10 +
     '    procedure Ping;'#10'    procedure ProdOnly;'#10'    /// <summary>Hand-written, and it stays.</summary>'#10 +
@@ -176,7 +181,7 @@ begin
   var Bytes: TBytes:= TFile.ReadAllBytes(UProd);
   FAsciiCrlf:= True;
   for var I: Integer:= 0 to High(Bytes) do
-    if (Bytes[I] > 127) or ((Bytes[I] = 10) and ((I = 0) or (Bytes[I - 1] <> 13))) then  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST2b: byte values 127 (ASCII limit), 10 (LF), 13 (CR) of the 7-bit CRLF check
+    if (Bytes[I] >= FIRST_NON_ASCII) or ((Bytes[I] = BYTE_LF) and ((I = 0) or (Bytes[I - 1] <> BYTE_CR))) then
       FAsciiCrlf:= False;
   FDocAfter:= Above(UProd, 'procedure OnlyTestedDoc;');
   TD1.Spawn(['index', '--project', Dpr, '--db', Prod], FWork);
@@ -218,7 +223,7 @@ end;
 
 procedure TDLD2b2DocApplyKeepsUnseenEntriesTest.SetupPingTwoTestCallers;
 begin
-  Assert.IsTrue(Length(FTestsBefore) >= 2, IntToStr(Length(FTestsBefore)) + ' test entries');  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST2b: the old runner's "at least two test callers"
+  Assert.IsTrue(Length(FTestsBefore) >= 2, IntToStr(Length(FTestsBefore)) + ' test entries');
 end;
 
 procedure TDLD2b2DocApplyKeepsUnseenEntriesTest.SetupPingCoveredBy;

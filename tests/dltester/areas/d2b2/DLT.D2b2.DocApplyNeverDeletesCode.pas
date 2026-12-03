@@ -156,7 +156,7 @@ begin
   FBytesSame:= SameBytes(Armed, TFile.ReadAllBytes(Unit2));
   // R: a lone CR (CR CR LF) above a doc block
   var SrcR: string:= FWork + '\srcR';
-  ForceDirectories(SrcR);
+  TDirectory.CreateDirectory(SrcR);
   var UnitR: string:= SrcR + '\uLoneCR.pas';
   var Body: string:= 'unit uLoneCR;'#13#10'interface'#13#13#10'type'#13#10'  TLoneCR = class'#13#10'  public'#13#10 +
     '    function BackupJobName(const AFile: string): string; virtual;'#13#10 +
@@ -170,8 +170,8 @@ begin
     '  AMess := '''';'#13#10'  Result := BackupJobName(AFile) <> '''';'#13#10'end;'#13#10'end.'#13#10;
   TFile.WriteAllBytes(UnitR, TEncoding.ASCII.GetBytes(Body));
   var RBytes: TBytes:= TFile.ReadAllBytes(UnitR);
-  FRCr:= CountByte(RBytes, 13);  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST2b: CR byte value
-  FRLf:= CountByte(RBytes, 10);  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST2b: LF byte value
+  FRCr:= CountByte(RBytes, 13);  // dl:ok magic-literal@0173 -- REVIEWED 2026-12-03 DTEST2b: CR byte value
+  FRLf:= CountByte(RBytes, 10);  // dl:ok magic-literal@b0ad -- REVIEWED 2026-12-03 DTEST2b: LF byte value
   FRDeclsBefore:= DeclCount(UnitR);
   var DbR: string:= FWork + '\r.sqlite';
   TD1.Spawn(['index', SrcR, '--db', DbR], FWork);
@@ -224,7 +224,7 @@ end;
 
 procedure TDLD2b2DocApplyNeverDeletesCodeTest.N1ControlDeclarations;
 begin
-  Assert.AreEqual(3, FArmedDecls, 'if the fixture had no declarations, N1 would pass vacuously');  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST2b: declaration count of the fixture
+  Assert.AreEqual(3, FArmedDecls, 'if the fixture had no declarations, N1 would pass vacuously');
 end;
 
 procedure TDLD2b2DocApplyNeverDeletesCodeTest.RControlLoneCr;
@@ -234,17 +234,17 @@ end;
 
 procedure TDLD2b2DocApplyNeverDeletesCodeTest.RControlThreeDecls;
 begin
-  Assert.AreEqual(3, FRDeclsBefore, 'the skew must have a declaration to land on');  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST2b: declaration count of the fixture
+  Assert.AreEqual(3, FRDeclsBefore, 'the skew must have a declaration to land on');
 end;
 
 procedure TDLD2b2DocApplyNeverDeletesCodeTest.RNoDeclarationLost;
 begin
-  Assert.AreEqual(3, FRDeclsAfter, 'this is the reported defect reaching disk; exit=' + IntToStr(FRExit));  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST2b: declaration count of the fixture
+  Assert.AreEqual(3, FRDeclsAfter, 'this is the reported defect reaching disk; exit=' + IntToStr(FRExit));  // dl:ok magic-literal@d0cc -- REVIEWED 2026-12-03 DTEST2b: declaration count of the fixture
 end;
 
 procedure TDLD2b2DocApplyNeverDeletesCodeTest.REitherRefusedOrClean;
 begin
-  Assert.IsTrue(((FRExit <> 0) and TD1.M(FROut, 'refus')) or ((FRExit = 0) and (FRDeclsAfter = 3)), FROut);  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST2b: declaration count of the fixture
+  Assert.IsTrue(((FRExit <> 0) and TD1.M(FROut, 'refus')) or ((FRExit = 0) and (FRDeclsAfter = 3)), FROut);  // dl:ok magic-literal@9f86 -- REVIEWED 2026-12-03 DTEST2b: declaration count of the fixture
 end;
 
 procedure TDLD2b2DocApplyNeverDeletesCodeTest.R2DocumentsSuccessfully;

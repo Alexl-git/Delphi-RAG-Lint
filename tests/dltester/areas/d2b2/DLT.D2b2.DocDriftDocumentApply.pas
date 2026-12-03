@@ -69,6 +69,7 @@ type
 implementation
 
 uses
+  System.IOUtils,
   System.SysUtils,
   System.Generics.Collections,
   DLT.WorkDir,
@@ -106,7 +107,7 @@ begin
   var Src: string;
   FWork:= TD1.NewWork('d2b2docapply', Src);
   var Proj: string:= FWork + '\proj';
-  ForceDirectories(Proj + '\Tests');
+  TDirectory.CreateDirectory(Proj + '\Tests');
   var UProd: string:= Proj + '\uProd.pas';
   TD1.Put(UProd, 'unit uProd;'#10'interface'#10'type'#10'  TProd = class'#10'  public'#10'    procedure Ping;'#10 +
     '    procedure ProdOnly;'#10'    procedure OnlyTested;'#10'  end;'#10'implementation'#10'procedure TProd.Ping; begin end;'#10 +

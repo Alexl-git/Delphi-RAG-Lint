@@ -154,7 +154,7 @@ begin
   for var A: string in After do
     if A.Contains('S, WordDelims') or A.Contains('var Pos') then
       Keep:= Keep + [A];
-  FKeepOk:= (FBeforeCount = 3) and InList(Keep, Before[0]) and InList(Keep, Before[1]);  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST2b: the fixture's three tags
+  FKeepOk:= (FBeforeCount = 3) and InList(Keep, Before[0]) and InList(Keep, Before[1]);  // dl:ok magic-literal@3605 -- REVIEWED 2026-12-03 DTEST2b: the fixture's three tags
   FNotStale:= True;
   for var K: string in Keep do
     if TD1.M(K, 'no longer exists') then
@@ -165,7 +165,7 @@ begin
     if A.Contains('AViewInfo') then
       Orph:= Orph + [A];
   FOrphanMarked:= (Length(Orph) = 1) and TD1.M(Orph[0], 'param no longer exists');
-  FOrphanBytes:= (FBeforeCount = 3) and (Length(Orph) = 1) and Orph[0].StartsWith(Before[2]);  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST2b: the fixture's third tag (AViewInfo)
+  FOrphanBytes:= (FBeforeCount = 3) and (Length(Orph) = 1) and Orph[0].StartsWith(Before[2]);  // dl:ok magic-literal@923e -- REVIEWED 2026-12-03 DTEST2b: the fixture's third tag (AViewInfo)
   TD1.Spawn(['index', Dir, '--db', Db, '--library-db', 'none'], Dir);
   var H1: string:= TD1.Md5(Src);
   TD1.Spawn(['document', '--unit', Src, '--apply', '--db', Db, '--library-db', 'none'], Dir);
@@ -209,7 +209,7 @@ end;
 
 procedure TDLD2b2DocDriftAttrAndOrphan152bTest.SanityThreeTags;
 begin
-  Assert.AreEqual(3, FBeforeCount, 'tags in the fixture');  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST2b: the fixture's three tags
+  Assert.AreEqual(3, FBeforeCount, 'tags in the fixture');
 end;
 
 procedure TDLD2b2DocDriftAttrAndOrphan152bTest.BTagsKeepBytes;

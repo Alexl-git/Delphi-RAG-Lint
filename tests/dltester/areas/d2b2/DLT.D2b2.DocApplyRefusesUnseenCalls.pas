@@ -55,6 +55,7 @@ type
 implementation
 
 uses
+  System.IOUtils,
   System.SysUtils,
   DLT.WorkDir,
   DLT.Doc1.Util;
@@ -64,8 +65,8 @@ begin
   FWork:= TDLWorkDir.New('d2b2refuseunseen');
   var A: string:= FWork + '\a';
   var B: string:= FWork + '\b';
-  ForceDirectories(A);
-  ForceDirectories(B);
+  TDirectory.CreateDirectory(A);
+  TDirectory.CreateDirectory(B);
   TD1.Put(B + '\uB.pas', 'unit uB;'#10'interface'#10'procedure Q;'#10'implementation'#10'procedure Q; begin end;'#10'end.'#10);
   var UA: string:= A + '\uA.pas';
   TD1.Put(UA, 'unit uA;'#10'interface'#10'uses uB;'#10'procedure P;'#10'implementation'#10 +

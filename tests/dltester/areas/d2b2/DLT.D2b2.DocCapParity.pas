@@ -67,7 +67,7 @@ const
 
 procedure SetCap(const pManifest: string; pCap: Integer);
 begin
-  TFile.WriteAllText(pManifest, '{ "docs": { "max_return_cases": ' + IntToStr(pCap) + ', "max_callers": 5 } }', TEncoding.ASCII);  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST2b: max_callers value of the old runner's manifest
+  TFile.WriteAllText(pManifest, '{ "docs": { "max_return_cases": ' + IntToStr(pCap) + ', "max_callers": 5 } }', TEncoding.ASCII);
 end;
 
 procedure TDLD2b2DocCapParityTest.SetupFixture;
@@ -75,12 +75,12 @@ begin
   var Dir: string;
   FWork:= TD1.NewWork('d2b2capparity', Dir);
   Dir:= FWork + '\fx';
-  ForceDirectories(Dir);
+  TDirectory.CreateDirectory(Dir);
   var UnitFile: string:= Dir + '\uCapPar.pas';
   var Db: string:= Dir + '\fx.sqlite';
   var Manifest: string:= Dir + '\.drag-lint.json';
   TD1.Put(UnitFile, FIXTURE);
-  SetCap(Manifest, 6);  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST2b: docs.max_return_cases cap under test
+  SetCap(Manifest, 6);  // dl:ok magic-literal@dfd2 -- REVIEWED 2026-12-03 DTEST2b: docs.max_return_cases cap under test
   TD1.Spawn(['index', Dir, '--db', Db], Dir);
   TD1.Spawn(['document', '--qname', 'uCapPar.Grab', '--db', Db, '--apply', '--no-backup'], Dir);
   var Text: string:= TD1.Get(UnitFile);
@@ -98,9 +98,9 @@ begin
   TD1.Spawn(['index', Dir, '--db', Db], Dir);
   // doc-drift is a lint-all rule: `lint <file>` omits it (see the old runner's header)
   FStale6:= TRegEx.Matches(TD1.Spawn(['lint-all', '--db', Db], Dir).Both, 'managed facts block is out of date').Count;
-  SetCap(Manifest, 20);  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST2b: diverging cap of the negative control
+  SetCap(Manifest, 20);  // dl:ok magic-literal@8ab6 -- REVIEWED 2026-12-03 DTEST2b: diverging cap of the negative control
   FStale20:= TRegEx.Matches(TD1.Spawn(['lint-all', '--db', Db], Dir).Both, 'managed facts block is out of date').Count;
-  SetCap(Manifest, 6);  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST2b: docs.max_return_cases cap under test
+  SetCap(Manifest, 6);  // dl:ok magic-literal@dfd2 -- REVIEWED 2026-12-03 DTEST2b: docs.max_return_cases cap under test
   var Before: string:= TD1.Get(UnitFile);
   FSecondOut:= TD1.Spawn(['document', '--qname', 'uCapPar.Grab', '--db', Db, '--apply', '--no-backup'], Dir).Both;
   FSame:= Before = TD1.Get(UnitFile);
@@ -118,7 +118,7 @@ end;
 
 procedure TDLD2b2DocCapParityTest.PreconditionSixOfNineShown;
 begin
-  Assert.AreEqual(6, FShown, 'cases shown (cap took effect)');  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST2b: the cap under test
+  Assert.AreEqual(6, FShown, 'cases shown (cap took effect)');
 end;
 
 procedure TDLD2b2DocCapParityTest.PreconditionSeventhAbsent;

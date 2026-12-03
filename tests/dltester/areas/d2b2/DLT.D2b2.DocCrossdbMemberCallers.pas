@@ -83,8 +83,8 @@ end;
 procedure TDLD2b2DocCrossdbMemberCallersTest.SetupFixture;
 begin
   FWork:= TDLWorkDir.New('d2b2crossdb');
-  ForceDirectories(FWork + '\shared');
-  ForceDirectories(FWork + '\bside');
+  TDirectory.CreateDirectory(FWork + '\shared');
+  TDirectory.CreateDirectory(FWork + '\bside');
   var ThingFile: string:= FWork + '\shared\thing.pas';
   TD1.Put(ThingFile, THING);
   TD1.Put(FWork + '\bside\user.pas', USER);

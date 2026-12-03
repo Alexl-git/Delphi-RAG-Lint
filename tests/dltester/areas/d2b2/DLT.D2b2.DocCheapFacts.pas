@@ -123,7 +123,7 @@ begin
   FBase:= BlockAboveNth(L, '^\s*procedure DoPaint; virtual; abstract;\s*$', 1);
   FDerived:= BlockAboveNth(L, '^\s*procedure DoPaint; override;\s*$', 1);
   // occurrence 2: IGreeter's own declaration (no block) comes first in the file
-  FGreeter:= BlockAboveNth(L, '^\s*function Greet: string;\s*$', 2);  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST2b: second occurrence, as in the old runner
+  FGreeter:= BlockAboveNth(L, '^\s*function Greet: string;\s*$', 2);
   FLogS:= BlockAboveNth(L, '^\s*procedure Log\(const S: string\); overload;\s*$', 1);
   FCombine:= BlockAboveNth(L, '^\s*function Combine\(A, B: Integer\): Integer; overload;\s*$', 1);
 end;

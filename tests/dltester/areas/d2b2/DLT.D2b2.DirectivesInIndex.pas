@@ -111,6 +111,7 @@ type
 implementation
 
 uses
+  System.IOUtils,
   System.SysUtils,
   DLT.Engine,
   DLT.WorkDir;
@@ -135,7 +136,7 @@ begin
   FOwned:= TObjectList<TJSONValue>.Create(True);
   FWork:= TDLWorkDir.New('d2b2directives');
   var Src: string:= FWork + '\fixture';
-  ForceDirectories(Src);
+  TDirectory.CreateDirectory(Src);
   TDLWorkDir.WriteAsciiCrlf(Src + '\uDirs.pas', FIXTURE);
   FDb:= FWork + '\dirs.sqlite';
   FIndexExit:= TDLEngine.Run(['index', Src, '--db', FDb], FWork).ExitCode;
@@ -155,7 +156,7 @@ begin
   if A < 0 then
     Exit;
   var Arr: TJSONValue:= TJSONObject.ParseJSONValue(Raw.Substring(A));
-  if not (Arr is TJSONArray) then
+  if Arr is not TJSONArray then
   begin
     Arr.Free;
     Exit;
@@ -195,7 +196,7 @@ begin
   var S: TJSONObject:= Sym(pName);
   Assert.IsNotNull(S, pName + ' is not indexed');
   var V: TJSONValue:= S.GetValue('directives');
-  Assert.IsTrue((V <> nil) and not (V is TJSONNull) and (V.Value = ''), pName + ' directives must be EMPTY, not null');
+  Assert.IsTrue((V <> nil) and (V is not TJSONNull) and (V.Value = ''), pName + ' directives must be EMPTY, not null');
 end;
 
 procedure TDLD2b2DirectivesInIndexTest.ModifiersUnchanged(const pName: string);

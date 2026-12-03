@@ -81,7 +81,7 @@ procedure TDLD2b2DocDriftSharedTagBookkeepingTest.SetupFixture;
 begin
   FWork:= TDLWorkDir.New('d2b2sharedtag');
   for var D: string in ['shared', 'common', 'bside'] do
-    ForceDirectories(FWork + '\' + D);
+    TDirectory.CreateDirectory(FWork + '\' + D);
   var ThingFile: string:= FWork + '\shared\thing.pas';
   TD1.Put(ThingFile, THING);
   TD1.Put(FWork + '\common\user.pas', USER);

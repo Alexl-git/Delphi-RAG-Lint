@@ -151,7 +151,7 @@ begin
     end;
   FBoundOwners:= '';
   if Ids <> '' then
-    FBoundOwners:= TD1.Spawn(['sql', '--query', 'SELECT s.qualified_name FROM refs r JOIN symbols s ON s.id = r.enclosing_symbol_id WHERE r.id IN (' + Ids + ')',
+    FBoundOwners:= TD1.Spawn(['sql', '--query', 'SELECT s.qualified_name FROM refs r JOIN symbols s ON s.id = r.enclosing_symbol_id WHERE r.id IN (' + Ids + ')',  // dl:ok sql-injection-concat@e0e3 -- REVIEWED 2026-12-03 DTEST2b: Ids are numeric ref ids read from the engine's own call-edge dump of a scratch DB
       '--db', Db, '--json'], FWork).StdOut;
   R:= TD1.Spawn(['document', '--qname', 'Sets2.TAncSet.Recompute', '--db', Db], FWork);
   FC3:= TRegEx.Match(R.StdOut, 'Called from:[^<]*', [roIgnoreCase]).Value;
