@@ -84,5 +84,6 @@ $a = Run-Fix (New-Case 'byfixrule') @('--fix-rule', 'param-name-prefix')
 Check 'FIXRULE: Count renamed to pCount' ($a -cmatch $renamed) $a
 
 if ($script:Failed) { Write-Host 'RESULT: FAIL' -ForegroundColor Red; exit 1 }
+if (Test-Path $WorkDir) { [IO.Directory]::Delete($WorkDir, $true) }   # v164 BATTFIX2: a green run leaves no work dir (battery TEMP GROWTH GUARD); a red one keeps it as evidence
 Write-Host 'RESULT: PASS' -ForegroundColor Green; exit 0
 } catch { Write-Host "FATAL: $_" -ForegroundColor Red; exit 2 }
