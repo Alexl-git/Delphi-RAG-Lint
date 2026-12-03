@@ -1,3 +1,10 @@
+# positive-control: repo-key-field-drift
+# positive-control: repo-generator-drift
+# positive-control: repo-enum-drift
+# positive-control: repo-displayformat-drift
+# positive-control: repo-visible-drift
+# positive-control: repo-field-unused
+# positive-control: repo-constraint-without-message
 <#
   run_v165_R3b_repoext2.ps1 -- 1.65 lane R3b REPO-EXT2 (PLAN-RULES-165 section A: A11 A12 A13 A15 A16 A17 A19), on tests\fixtures\repo-ext2\form1.
   TRIGGERS (key rule|component-or-name|prop):

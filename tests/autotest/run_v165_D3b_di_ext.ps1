@@ -1,4 +1,6 @@
-# positive-control: di-resolve-in-hot-handler di-register-after-build di-build-missing
+# positive-control: di-resolve-in-hot-handler
+# positive-control: di-register-after-build
+# positive-control: di-build-missing
 <#
   run_v165_D3b_di_ext.ps1 -- 1.65 lane D3b (PLAN-RULES-165 B9, B10, B11): three Spring4D rules on
   tests\fixtures\v165\di-ext.
