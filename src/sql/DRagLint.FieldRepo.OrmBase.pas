@@ -21,6 +21,9 @@ const
   ORM_SERVER_BASE_CLASS = 'TMicServerDataService';
   /// <summary>Class a thin _CLIENT unit derives from (followed by &lt;Imc&lt;T&gt;&gt;).</summary>
   ORM_CLIENT_BASE_CLASS = 'TMicClientDataService';
+  /// <summary>Unit (and file stem) of StreamOut / StreamIn, the per-column stream helpers the Writer / Reader of a
+  /// generated data class call (v166 ORMGEN6); repo gen-orm plans it once, when absent.</summary>
+  ORM_STREAM_UNIT = 'uMicStreamFields';
 
 /// <summary>Appends the unit uMicServerDataService: TMicServerDataService&lt;I: IMicObject&gt;, the
 /// FireDAC Load / Save / NextID of one table with the per-table parts as abstract methods.</summary>

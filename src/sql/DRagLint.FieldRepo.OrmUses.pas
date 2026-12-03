@@ -104,7 +104,7 @@ uses
 
 const
   { every symbol the templates name -> its unit (the TableTools / ORM3 runtime layout) }
-  DEFAULT_UNITS: array [0 .. 79] of array [0 .. 1] of string = (
+  DEFAULT_UNITS: array [0 .. 81] of array [0 .. 1] of string = (
     ('Format', 'System.SysUtils'), ('Exception', 'System.SysUtils'), ('Trim', 'System.SysUtils'),
     ('SysErrorMessage', 'System.SysUtils'), ('TEncoding', 'System.SysUtils'), ('TBytes', 'System.SysUtils'),
     ('StrToDate', 'System.SysUtils'), ('StrToTime', 'System.SysUtils'), ('StrToDateTime', 'System.SysUtils'),
@@ -135,7 +135,9 @@ const
     ('Set1Byte', 'MStreams'), ('GetBytes', 'MStreams'), ('SetBytes', 'MStreams'),
     ('LoadImageField', 'MStreams'), ('SaveImageField', 'MStreams'), ('TMicObjectBase', 'uMicObjectBase'),
     ('TMicServerDataService', 'uMicServerDataService'), ('TMicClientDataService', 'uMicClientDataService'),
-    ('IntegerToBcd', 'Data.FmtBcd'), ('DateTimeToSQLTimeStamp', 'Data.SqlTimSt'));
+    ('IntegerToBcd', 'Data.FmtBcd'), ('DateTimeToSQLTimeStamp', 'Data.SqlTimSt'),
+    { v166 ORMGEN6: the region 10 / 11 stream helpers (generated once, beside the units) }
+    ('StreamOut', 'uMicStreamFields'), ('StreamIn', 'uMicStreamFields'));
 
   { a member access whose type (helper, inline setter) must be in scope although no identifier names it }
   MEMBER_NEEDS: array [0 .. 9] of array [0 .. 1] of string = (
