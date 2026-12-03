@@ -1109,7 +1109,7 @@ begin
   FOwnsQuery:= AOwnsQuery;
   InitFromSidecar(AQuerySource, AScmPath, AJsonPath);
   var Err: string:= AdoptQuery(AQuery, AErrOff, AErrType, AOwnsQuery);
-  if Err <> '' then raise Exception.Create(Err); // dl:ok raise-bare-exception -- REVIEWED 2026-12-02 v165 LAZYQ: a rule-load failure is only shown as text by the loader (RULE-LOAD-FAIL), which catches Exception; a subclass would add nothing for any caller
+  if Err <> '' then raise Exception.Create(Err); // dl:ok raise-bare-exception@5e2a -- REVIEWED 2026-12-02 v165 LAZYQ: a rule-load failure is only shown as text by the loader (RULE-LOAD-FAIL), which catches Exception; a subclass would add nothing for any caller
 end; // constructor
 
 constructor TQueryRule.CreateDeferred(const ALanguage: PTSLanguage; const AQuerySource, AScmPath, AJsonPath: string);
@@ -2792,7 +2792,7 @@ begin
               Shared[AIdx]:= True;
             end;
           end;
-        except  // dl:ok try-except-swallowed -- not swallowed: the message is kept in LoadErrs and printed as RULE-LOAD-FAIL in order by the serial loop
+        except  // dl:ok try-except-swallowed@e8d3 -- not swallowed: the message is kept in LoadErrs and printed as RULE-LOAD-FAIL in order by the serial loop
           on E: Exception do LoadErrs[AIdx]:= E.Message;
         end;
         Ticks[AIdx]:= TStopwatch.GetTimeStamp - T0;

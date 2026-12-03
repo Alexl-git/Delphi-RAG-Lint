@@ -13563,7 +13563,11 @@ begin
       if GRunTargetGate.Drops(F.RuleId) then Continue;
       IsDefDis:= False;
       for DId in ADefaultDisabled do
-        if SameText(DId, F.RuleId) then begin IsDefDis:= True; Break; end;
+        if SameText(DId, F.RuleId) then
+        begin
+          IsDefDis:= True;
+          Break;
+        end;
       { 1.38: a compat rule is OFF by default and ON when the target predates its construct }
       if IsDefDis and GRunTargetGate.ForcesOn(F.RuleId) then IsDefDis:= False;
       if Cfg.ShouldKeep(F.RuleId, IsDefDis) then
@@ -21729,7 +21733,7 @@ begin
         if LintRuleWants(Nr, LINT_GATE_DEAD_CODE) then
           for F in DRagLint.Diagnostics.DeadCodeChecks.TDeadCodeChecker.Check(
             PasPath, Cfg.ThresholdFor('case-with-too-few-branches', 2), Cfg.ThresholdFor('boolean-expression-complexity', 4), Cfg.ThresholdFor('unit-too-large', 2000),
-            Cfg.ThresholdFor('message-chain', 4), Store, Store.FindFileIdByPath(PasPath), LibStore) do ScanList.Add(F);  // dl:ok magic-literal@6fee -- REVIEWED 2026-11-06: the scan-slot number and threshold default every sibling call on this list spells inline; this wave only added an argument
+            Cfg.ThresholdFor('message-chain', 4), Store, Store.FindFileIdByPath(PasPath), LibStore) do ScanList.Add(F);
         { Clippy-parity wave (L0): the seven new per-file checker units. }
         if LintRuleWants(Nr, LINT_GATE_CONTROL_FLOW) then
           for F in DRagLint.Diagnostics.ControlFlowChecks.TControlFlowChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath)) do ScanList.Add(F);
