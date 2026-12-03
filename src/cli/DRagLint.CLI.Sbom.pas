@@ -24,8 +24,14 @@ unit DRagLint.CLI.Sbom;
   Conservative by construction -- it never says "exploitable" or "affected":
     not_affected / code_not_present   -- with --map: no unit of the routine is linked;
     not_affected / code_not_reachable -- no reference by the routine's NAME anywhere in the closure (the project
-      index: every file; a library index: the closure's units only), the routine's own body excluded;
-    in_triage                         -- everything else: referenced by name (the first site is named),
+      index: every file; a library index: the closure's units only), the routine's own body excluded; or
+      (1.66, lane SBOM-VEX) every such reference sits in a library routine the caller walk (ReachedFrom) proves
+      nothing in the project reaches -- each reference is followed back through the routine that holds it, and
+      project code, a reference outside any routine (a unit-level table, an exports clause), a non-routine owner
+      (initialization / finalization, a property spec) and a published or dispatch-reached routine all count as
+      reachable;
+    in_triage                         -- everything else: reachable by the caller walk (the first site and the
+      chain are named),
       published (RTTI / form file), reachable by a dispatch no name shows (virtual / override / dynamic /
       message, a destructor, a class operator, an interface implementation; REVFIX-161), no source, not
       declared, not in the closure and no map to prove absence.
@@ -108,8 +114,16 @@ const
   CVexSourceUrl = 'url';
   CVexDescription = 'description';
   CVexRoutines = 'routines';
-  CVexMethod = 'Method: drag-lint name match over the source closure; a call through RTTI by string, ' +
-    'GetProcAddress or an exports clause is not seen.';
+  CVexMethod = 'Method: drag-lint name match over the source closure, each reference followed back through the ' +
+    'routine that holds it until project code or a published, dispatch-reached or non-routine owner is found; ' +
+    'a call through RTTI by string, GetProcAddress or an exports clause is not seen.';
+  { 1.66 SBOM-VEX: the owner of a reference, and the routine rows the caller walk may pass through. }
+  SQL_ENCLOSING = 'select coalesce(s.kind, ''''), coalesce(s.qualified_name, ''''), s.file_id from symbols s where s.id = :id';
+  CVexRoutineKinds: array[0..4] of string = ('function', 'procedure', 'method', 'constructor', 'destructor');
+  /// <summary>The most routines the --vex caller walk visits per vulnerable routine; past it the routine reads
+  /// in_triage (a walk cut short proves nothing).</summary>
+  CVexWalkLimit = 500;
+  CVexDeadNamed = 5; { dead callers named in a code_not_reachable detail; the rest are counted }
   /// <summary>The members a --vex row may carry; any other member is an error (a typo never disables a row).</summary>
   VEX_ROW_MEMBERS: array[0..3] of string = (CVexId, CVexSource, CVexDescription, CVexRoutines);
   /// <summary>The units every Delphi unit uses without naming them.</summary>
@@ -210,6 +224,23 @@ type
     UnitNo: Integer;
   end;
 
+  /// <summary>One reference by name in the closure (--vex): the index it is in, the routine that holds it
+  /// (0 = none: a unit-level table, an exports clause) and its site as the document shows it.</summary>
+  TNameRef = record
+    Index    : Integer;
+    Enclosing: Int64;
+    Site     : string;
+  end;
+
+  /// <summary>One routine of the --vex caller walk: its index, its symbol ids, its qualified name and the node
+  /// whose reference led to it (-1 = the vulnerable routine itself).</summary>
+  TReachNode = record
+    Index : Integer;
+    Ids   : TArray<Int64>;
+    QName : string;
+    Parent: Integer;
+  end;
+
   /// <summary>The state of one run: the indexes read, and the model being filled.</summary>
   TSbomRun = class
   private
@@ -234,8 +265,8 @@ type
     function JudgeAbsent(const pQName: string; out pWhy: string): TRoutineVerdict;
     function JudgeRoutine(const pQueries: TObjectList<TFDQuery>; const pQName: string; out pUnitNo: Integer;
       out pWhy: string): TRoutineVerdict;
-    function CountNameRefs(const pQueries: TObjectList<TFDQuery>; pOwnIndex: Integer; const pOwnIds: TArray<Int64>;
-      const pName: string; out pFirstSite: string): Integer;
+    function ReadRefs(const pQueries: TObjectList<TFDQuery>; const pName: string): TArray<TNameRef>;
+    function ReachedFrom(const pQueries: TObjectList<TFDQuery>; const pStart: TReachNode; out pDead: string): string;
   public
     constructor Create(const pOpts: TSbomOptions);
     destructor Destroy; override;
@@ -591,48 +622,6 @@ begin
   Result:= if pPath.StartsWith(FProjectDir, True) then pPath.Substring(Length(FProjectDir)) else ExtractFileName(pPath);
 end;
 
-{ References by name pName in the closure, the routine's own body (pOwnIds in index pOwnIndex) excluded.
-  The project index counts every file (its .dfm too); a library index only the closure's units. }
-function TSbomRun.CountNameRefs(const pQueries: TObjectList<TFDQuery>; pOwnIndex: Integer;
-  const pOwnIds: TArray<Int64>; const pName: string; out pFirstSite: string): Integer;
-var
-  I: Integer;
-  LQuery: TFDQuery;
-  LFileId, LEnclosing, LOwn: Int64;
-  LInClosure, LOwnBody: Boolean;
-begin
-  Result:= 0;
-  pFirstSite:= '';
-  for I:= 0 to pQueries.Count - 1 do
-  begin
-    LQuery:= pQueries[I];
-    LQuery.SQL.Text:= SQL_NAME_REFS;
-    LQuery.ParamByName('n').AsString:= pName;
-    LQuery.Open;
-    try
-      while not LQuery.Eof do
-      begin
-        LFileId:= LQuery.Fields[0].AsLargeInt;
-        LEnclosing:= LQuery.Fields[3].AsLargeInt;
-        LInClosure:= (I = CProjectDb) or FKnown.ContainsKey(Format('%d:%d', [I, LFileId]));
-        LOwnBody:= False;
-        if I = pOwnIndex then
-          for LOwn in pOwnIds do
-            LOwnBody:= LOwnBody or (LEnclosing = LOwn);
-        if LInClosure and not LOwnBody then
-        begin
-          Inc(Result);
-          if pFirstSite = '' then
-            pFirstSite:= SitePath(LQuery.Fields[1].AsString) + ':' + LQuery.Fields[2].AsString;
-        end;
-        LQuery.Next;
-      end;
-    finally
-      LQuery.Close;
-    end;
-  end;
-end;
-
 { Why a routine row of SQL_ROUTINE (pQuery on that row) is reachable by a dispatch no name reference shows,
   or '' when nothing marks it so. REVFIX-161: before it, only published routines were demoted, so a virtual /
   override / dynamic / message method, a destructor (reached through Free), a class operator and an interface
@@ -653,17 +642,195 @@ begin
     Result:= 'its type implements an interface no index read declares: may be reached through that interface';
 end;
 
-function TSbomRun.JudgeRoutine(const pQueries: TObjectList<TFDQuery>; const pQName: string; out pUnitNo: Integer;  // dl:ok too-many-exit-points@d2aa -- REVIEWED 2026-11-30 v161 SBOMVEX + REVFIX-161: one guard exit per verdict row of the documented VEX table (map absent / no source / not declared / published / dispatch-reachable / referenced); folding them hides which row decided
+{ The rows of routine pQName in file pFileId (SQL_ROUTINE on pQuery): its symbol ids ([] = not declared), whether
+  one is published, and why dispatch reaches it ('' = nothing marks it so). }
+function ReadRoutine(const pQuery: TFDQuery; pFileId: Int64; const pQName: string; out pPublished: Boolean;
+  out pDispatch: string): TArray<Int64>;
+begin
+  Result:= nil;
+  pPublished:= False;
+  pDispatch:= '';
+  pQuery.SQL.Text:= SQL_ROUTINE;
+  pQuery.ParamByName('f').AsLargeInt:= pFileId;
+  pQuery.ParamByName('q').AsString:= pQName;
+  pQuery.Open;
+  try
+    while not pQuery.Eof do
+    begin
+      Result:= Result + [pQuery.Fields[0].AsLargeInt];
+      pPublished:= pPublished or pQuery.Fields[1].AsString.Contains(CVexPublished);
+      if pDispatch = '' then
+        pDispatch:= DispatchReach(pQuery);
+      pQuery.Next;
+    end;
+  finally
+    pQuery.Close;
+  end;
+end;
+
+{ The last dot-part of a qualified name. }
+function LeafName(const pQName: string): string;
+begin
+  Result:= pQName.Substring(pQName.LastIndexOf('.') + 1);
+end;
+
+{ True when pId is one of pIds. }
+function HasId(const pIds: TArray<Int64>; pId: Int64): Boolean;
+var
+  LId: Int64;
+begin
+  Result:= False;
+  for LId in pIds do
+    if LId = pId then
+      Exit(True);
+end;
+
+{ Every reference by name pName in the closure, in index order. The project index counts every file (its .dfm
+  too); a library index only the closure's units. }
+function TSbomRun.ReadRefs(const pQueries: TObjectList<TFDQuery>; const pName: string): TArray<TNameRef>;
+var
+  I: Integer;
+  LQuery: TFDQuery;
+  LRef: TNameRef;
+begin
+  Result:= nil;
+  for I:= 0 to pQueries.Count - 1 do
+  begin
+    LQuery:= pQueries[I];
+    LQuery.SQL.Text:= SQL_NAME_REFS;
+    LQuery.ParamByName('n').AsString:= pName;
+    LQuery.Open;
+    try
+      while not LQuery.Eof do
+      begin
+        if (I = CProjectDb) or FKnown.ContainsKey(Format('%d:%d', [I, LQuery.Fields[0].AsLargeInt])) then
+        begin
+          LRef.Index:= I;
+          LRef.Enclosing:= LQuery.Fields[3].AsLargeInt;
+          LRef.Site:= SitePath(LQuery.Fields[1].AsString) + ':' + LQuery.Fields[2].AsString;
+          Result:= Result + [LRef];
+        end;
+        LQuery.Next;
+      end;
+    finally
+      LQuery.Close;
+    end;
+  end;
+end;
+
+{ 1.66 SBOM-VEX: the caller walk. Follows every reference to pStart back through the routine that holds it,
+  breadth first, and returns why project code may reach pStart -- the first root found, with the chain -- or ''
+  when no root is reachable (pDead then names the library routines visited, none of which anything reaches).
+  A root: a reference in the project index; one outside any routine (a unit-level table, an exports clause); one
+  whose owner is no routine (initialization / finalization, a property spec, a type); one inside a published
+  routine or one dispatch reaches (DispatchReach). A routine's own body never reaches it (recursion), and each
+  routine is visited once, so a cycle nothing outside enters is not reachable. Past CVexWalkLimit routines the
+  walk stops and reports that as reachable: a walk cut short proves nothing. }
+function TSbomRun.ReachedFrom(const pQueries: TObjectList<TFDQuery>; const pStart: TReachNode;
+  out pDead: string): string;
+var
+  LNodes: TList<TReachNode>;
+  LSeen: TDictionary<string, Boolean>;
+  LNode, LNext: TReachNode;
+  LRef: TNameRef;
+  LCur, I: Integer;
+  LQuery: TFDQuery;
+  LKind, LCaller, LDispatch, LChain: string;
+  LFileId: Int64;
+  LPublished: Boolean;
+begin
+  Result:= '';
+  pDead:= '';
+  LNodes:= TList<TReachNode>.Create;
+  LSeen:= TDictionary<string, Boolean>.Create;
+  try
+    LNodes.Add(pStart);
+    LSeen.Add(Format('%d:%s', [pStart.Index, pStart.QName.ToLower]), True);
+    LCur:= 0;
+    while (Result = '') and (LCur < LNodes.Count) do
+    begin
+      if LNodes.Count > CVexWalkLimit then
+        Exit(Format('the caller walk stopped after %d routines without proof', [CVexWalkLimit]));
+      LNode:= LNodes[LCur];
+      for LRef in ReadRefs(pQueries, LeafName(LNode.QName)) do
+      begin
+        if (LRef.Index = LNode.Index) and HasId(LNode.Ids, LRef.Enclosing) then
+          Continue;
+        if LRef.Index = CProjectDb then
+          Result:= 'project code at ' + LRef.Site
+        else if LRef.Enclosing = 0 then
+          Result:= 'outside any routine at ' + LRef.Site + ' (a unit-level table or an exports clause)'
+        else
+        begin
+          LQuery:= pQueries[LRef.Index];
+          LQuery.SQL.Text:= SQL_ENCLOSING;
+          LQuery.ParamByName('id').AsLargeInt:= LRef.Enclosing;
+          LQuery.Open;
+          try
+            LKind:= if LQuery.Eof then '' else LQuery.Fields[0].AsString;
+            LCaller:= if LQuery.Eof then '' else LQuery.Fields[1].AsString;
+            LFileId:= if LQuery.Eof then 0 else LQuery.Fields[2].AsLargeInt;
+          finally
+            LQuery.Close;
+          end;
+          if not MatchText(LKind, CVexRoutineKinds) then
+            Result:= Trim(LKind + ' ' + LCaller) + ' at ' + LRef.Site
+          else
+          begin
+            LNext.Ids:= ReadRoutine(LQuery, LFileId, LCaller, LPublished, LDispatch);
+            if LPublished then
+              Result:= 'published ' + LCaller + ' at ' + LRef.Site
+            else if LDispatch <> '' then
+              Result:= LCaller + ' at ' + LRef.Site + ' (' + LDispatch + ')'
+            else if LSeen.TryAdd(Format('%d:%s', [LRef.Index, LCaller.ToLower]), True) then
+            begin
+              LNext.Index:= LRef.Index;
+              LNext.QName:= LCaller;
+              LNext.Parent:= LCur;
+              LNodes.Add(LNext);
+            end;
+          end;
+        end;
+        if Result <> '' then
+          Break;
+      end;
+      if (Result <> '') and (LCur > 0) then
+      begin
+        LChain:= '';
+        I:= LCur;
+        while I >= 0 do
+        begin
+          LChain:= LChain + (if LChain = '' then '' else ' -> ') + LNodes[I].QName;
+          I:= LNodes[I].Parent;
+        end;
+        Result:= Result + ' through ' + LChain;
+      end;
+      Inc(LCur);
+    end;
+    if Result = '' then
+    begin
+      for I:= 1 to LNodes.Count - 1 do
+        if I <= CVexDeadNamed then
+          pDead:= pDead + (if pDead = '' then '' else ', ') + LNodes[I].QName;
+      if LNodes.Count - 1 > CVexDeadNamed then
+        pDead:= pDead + Format(' (%d in all)', [LNodes.Count - 1]);
+    end;
+  finally
+    LSeen.Free;
+    LNodes.Free;
+  end;
+end;
+
+function TSbomRun.JudgeRoutine(const pQueries: TObjectList<TFDQuery>; const pQName: string; out pUnitNo: Integer;  // dl:ok too-many-exit-points@415c -- REVIEWED 2026-12-03 v161 SBOMVEX + REVFIX-161: one guard exit per verdict row of the documented VEX table (map absent / no source / not declared / published / dispatch-reachable / no reference / reachable by the caller walk, 1.66 SBOM-VEX); folding them hides which row decided
   out pWhy: string): TRoutineVerdict;
 var
-  LUnitName, LSite, LLeaf, LDispatch: string;
+  LUnitName, LSite, LLeaf, LDispatch, LReach, LDead: string;
   LNode: TPending;
-  LQuery: TFDQuery;
-  LIds: TArray<Int64>;
+  LStart: TReachNode;
+  LRef: TNameRef;
   LPublished: Boolean;
   LCount: Integer;
 begin
-  LDispatch:= '';
   pUnitNo:= ClosureUnit(pQName, LUnitName);
   if pUnitNo < 0 then
     Exit(JudgeAbsent(pQName, pWhy));
@@ -677,26 +844,8 @@ begin
     pWhy:= 'unit ' + LUnitName + ' has no source in any index read';
     Exit(rvTriage);
   end;
-  LIds:= nil;
-  LPublished:= False;
-  LQuery:= pQueries[LNode.Index];
-  LQuery.SQL.Text:= SQL_ROUTINE;
-  LQuery.ParamByName('f').AsLargeInt:= LNode.FileId;
-  LQuery.ParamByName('q').AsString:= pQName;
-  LQuery.Open;
-  try
-    while not LQuery.Eof do
-    begin
-      LIds:= LIds + [LQuery.Fields[0].AsLargeInt];
-      LPublished:= LPublished or LQuery.Fields[1].AsString.Contains(CVexPublished);
-      if LDispatch = '' then
-        LDispatch:= DispatchReach(LQuery);
-      LQuery.Next;
-    end;
-  finally
-    LQuery.Close;
-  end;
-  if Length(LIds) = 0 then
+  LStart.Ids:= ReadRoutine(pQueries[LNode.Index], LNode.FileId, pQName, LPublished, LDispatch);
+  if Length(LStart.Ids) = 0 then
   begin
     pWhy:= 'not declared in unit ' + LUnitName + ' (' + SitePath(FModel.Units[pUnitNo].Path) + ')';
     Exit(rvTriage);
@@ -711,17 +860,34 @@ begin
     pWhy:= LDispatch;
     Exit(rvTriage);
   end;
-  LLeaf:= pQName.Substring(pQName.LastIndexOf('.') + 1);
-  LCount:= CountNameRefs(pQueries, LNode.Index, LIds, LLeaf, LSite);
-  if LCount > 0 then
+  LLeaf:= LeafName(pQName);
+  LCount:= 0;
+  LSite:= '';
+  for LRef in ReadRefs(pQueries, LLeaf) do
+    if (LRef.Index <> LNode.Index) or not HasId(LStart.Ids, LRef.Enclosing) then
+    begin
+      Inc(LCount);
+      if LSite = '' then
+        LSite:= LRef.Site;
+    end;
+  if LCount = 0 then
   begin
-    pWhy:= Format('%d reference(s) to %s in the closure, first at %s', [LCount, LLeaf, LSite]);
+    pWhy:= 'no reference to ' + LLeaf + ' in the source closure outside its own body';
+    Exit(rvNotReachable);
+  end;
+  LStart.Index:= LNode.Index;
+  LStart.QName:= pQName;
+  LStart.Parent:= -1;
+  LReach:= ReachedFrom(pQueries, LStart, LDead);
+  pWhy:= Format('%d reference(s) to %s in the closure, first at %s', [LCount, LLeaf, LSite]);
+  if LReach <> '' then
+  begin
+    pWhy:= pWhy + '; reachable: ' + LReach;
     Exit(rvTriage);
   end;
-  pWhy:= 'no reference to ' + LLeaf + ' in the source closure outside its own body';
+  pWhy:= pWhy + ', all from routines no project code reaches (' + LDead + ')';
   Result:= rvNotReachable;
 end;
-
 procedure TSbomRun.AnalyseVex(const pRows: TArray<TVexInput>);
 var
   LStores: TObjectList<TSQLiteSymbolStore>;
