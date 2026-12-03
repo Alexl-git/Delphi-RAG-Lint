@@ -63,7 +63,7 @@ begin
     FRec.Add('V', TFile.Exists(Fx.Db));
     var U1: string:= Fx.P('TForm1.pas');
     var R: TC4Res:= Fx.Apply(U1, Fx.P('two.rules'), ['--format', 'json']);
-    FRec.Add('C0', (R.Code = 0) and (R.J <> nil) and (C4Len(R.J, 'converted') = 4), R.Out);
+    FRec.Add('C0', (R.Code = 0) and (R.J <> nil) and (C4Len(R.J, 'converted') = 4), R.Out);  // dl:ok magic-literal@30a4 -- REVIEWED 2026-12-03 DTEST2c: the literal is the expected count / line number / size of the twinned runner Check, not a tunable constant
     R:= Fx.Apply(U1, Fx.P('two.rules'), ['--format', 'json', '--only-type', 'TSrcLbl']);
     var Conv: TArray<string>:= C4Strs(R.J, 'converted');
     FRec.Add('T1', (R.Code = 0) and (R.J <> nil) and (Length(Conv) = 1) and C4Rx(Conv[0], 'lblOne') and (C4Len(R.J, 'only_unmatched') = 0), R.Out);
@@ -78,9 +78,9 @@ begin
       if C4Rx(S, 'btnIn') then
         Inc(NIn);
     end;
-    FRec.Add('T2', (R.Code = 0) and (R.J <> nil) and (C4Len(R.J, 'converted') = 3) and (NLbl = 0) and (NIn = 1), R.Out);
+    FRec.Add('T2', (R.Code = 0) and (R.J <> nil) and (C4Len(R.J, 'converted') = 3) and (NLbl = 0) and (NIn = 1), R.Out);  // dl:ok magic-literal@f080 -- REVIEWED 2026-12-03 DTEST2c: the literal is the expected count / line number / size of the twinned runner Check, not a tunable constant
     R:= Fx.Apply(U1, Fx.P('two.rules'), ['--format', 'json', '--only-type', 'tsrclbl,TSrcBtn']);
-    FRec.Add('T3', (R.Code = 0) and (R.J <> nil) and (C4Len(R.J, 'converted') = 4), R.Out);
+    FRec.Add('T3', (R.Code = 0) and (R.J <> nil) and (C4Len(R.J, 'converted') = 4), R.Out);  // dl:ok magic-literal@ceda -- REVIEWED 2026-12-03 DTEST2c: the literal is the expected count / line number / size of the twinned runner Check, not a tunable constant
     R:= Fx.Apply(U1, Fx.P('two.rules'), ['--format', 'json', '--only-type', 'TNoSuch']);
     FRec.Add('T4', (R.Code = 1) and (R.J <> nil) and (C4Len(R.J, 'converted') = 0) and (string.Join(',', C4Strs(R.J, 'only_unmatched')) = 'TNoSuch'), R.Out);
     R:= Fx.Apply(U1, Fx.P('two.rules'), ['--format', 'json', '--only-type', 'TSrcLbl,TNoSuch']);

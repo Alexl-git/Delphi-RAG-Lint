@@ -72,7 +72,7 @@ begin
     Result:= Result + (if Result = '' then '' else ' | ') + C4Str(It, 'path') + '@' + C4Str(It, 'line') + ': ' + C4Str(It, 'text');
 end;
 
-procedure TDLT2c4MigrateTypeTest.SetupFixture;
+procedure TDLT2c4MigrateTypeTest.SetupFixture;  // dl:ok cognitive-complexity@8a52, cyclomatic-complexity@8a52 -- REVIEWED 2026-12-03 DTEST2c: SetupFixture runs the runner script once; its sequential Check list mirrors the ps1 1:1 and splitting it would break the run order
 begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t2c4migtype');
@@ -94,7 +94,7 @@ begin
       if (SameText(C4Str(It, 'path'), 'scoWait') and SameText(C4Str(It, 'value'), 'scnWait')) or
         (SameText(C4Str(It, 'path'), 'scoDefault') and SameText(C4Str(It, 'value'), 'scnDefault')) then
         Inc(NWait);
-    FRec.Add('T4', NWait = 3, Arrow(Ma));
+    FRec.Add('T4', NWait = 3, Arrow(Ma));  // dl:ok magic-literal@4492 -- REVIEWED 2026-12-03 DTEST2c: the literal is the expected count / line number / size of the twinned runner Check, not a tunable constant
     var BadLine: Integer:= 0;
     for var It: TJSONObject in Ma do
       if (C4Int(It, 'line') <= 0) or (C4Int(It, 'rule_line') <= 0) then
@@ -114,7 +114,7 @@ begin
     FRec.Add('C1', (R.Code = 0) and (Length(C4Kinds(R.J, 'migrate-applied')) + Length(C4Kinds(R.J, 'migrate-check')) = 0), R.Out);
     R:= Fx.Apply(Fx.P('CvUse.pas'), Fx.P('control.rules'), ['--apply', '--no-backup']);
     var T: string:= Fx.Text('CvUse.pas');
-    FRec.Add('C2', (R.Code = 0) and (C4Cnt(T, '\bTScreenCursorOld\b') = 10) and T.Contains('  C:= scoWait;') and T.Contains('O is TOldThing'), T);
+    FRec.Add('C2', (R.Code = 0) and (C4Cnt(T, '\bTScreenCursorOld\b') = 10) and T.Contains('  C:= scoWait;') and T.Contains('O is TOldThing'), T);  // dl:ok magic-literal@7d26 -- REVIEWED 2026-12-03 DTEST2c: the literal is the expected count / line number / size of the twinned runner Check, not a tunable constant
     Fx.Restore;
     Fx.Index;
 
@@ -122,7 +122,7 @@ begin
     R:= Fx.Apply(Fx.P('CvUse.pas'), Fx.P('type.rules'), ['--apply', '--no-backup']);
     T:= Fx.Text('CvUse.pas');
     FRec.Add('A1', R.Code = 0, R.Out);
-    FRec.Add('A2', T.Contains('    FCur: TScreenCursorNew;') and T.Contains('    function Cur(P: TScreenCursorNew): TScreenCursorNew;') and
+    FRec.Add('A2', T.Contains('    FCur: TScreenCursorNew;') and T.Contains('    function Cur(P: TScreenCursorNew): TScreenCursorNew;') and  // dl:ok boolean-expression-complexity@49c3 -- REVIEWED 2026-12-03 DTEST2c: one Check expression of the twinned runner kept 1:1 with the ps1 so the doc-comment, the test and the runner agree
       T.Contains('function TCvUse.Cur(P: TScreenCursorNew): TScreenCursorNew;') and T.Contains('  C: TScreenCursorNew;') and
       T.Contains('  L: TList<TScreenCursorNew>;') and T.Contains('C:= TScreenCursorNew(1);') and T.Contains('L:= TList<TScreenCursorNew>.Create;'), T);
     FRec.Add('A3', T.Contains('  C:= scnWait;') and T.Contains('if P = scnDefault then') and T.Contains('if P = scnHourGlass then C:= scnDefault;'), T);
@@ -134,7 +134,7 @@ begin
 
     // ---- uses placement: unit absent from uses, usage only in the implementation section
     var Ib: TBytes:= Fx.Orig('CvImpl.pas');
-    R:= Fx.Apply(Fx.P('CvImpl.pas'), Fx.P('type.rules'), []);
+    Fx.Apply(Fx.P('CvImpl.pas'), Fx.P('type.rules'), []);
     FRec.Add('U1', C4SameBytes(Fx.Bytes('CvImpl.pas'), Ib) and not C4Rx(Fx.Text('CvImpl.pas'), 'CvNew'), Fx.Text('CvImpl.pas'));
     R:= Fx.Apply(Fx.P('CvImpl.pas'), Fx.P('type.rules'), ['--apply', '--no-backup']);
     T:= Fx.Text('CvImpl.pas');
@@ -176,7 +176,7 @@ begin
         Inc(N2);
       if SameText(C4Str(It, 'path'), 'TOldThing2') and (C4Int(It, 'line') = LineOf('  T: TOldThing2;')) and C4Rx(C4Str(It, 'text'), 'TNoSuchType') then
         Inc(N3);
-      if (C4Int(It, 'line') = 0) and (C4Int(It, 'rule_line') = 5) and SameText(C4Str(It, 'path'), 'TOldThing2') and
+      if (C4Int(It, 'line') = 0) and (C4Int(It, 'rule_line') = 5) and SameText(C4Str(It, 'path'), 'TOldThing2') and  // dl:ok magic-literal@fc4d -- REVIEWED 2026-12-03 DTEST2c: the literal is the expected count / line number / size of the twinned runner Check, not a tunable constant
         C4Rx(C4Str(It, 'text'), 'the target TNoSuchType resolves in no supplied index') then
         Inc(N3b);
       if SameText(C4Str(It, 'path'), 'scoWait') and (C4Int(It, 'line') = LineOf('  C:= CvLib.scoWait;')) then
@@ -197,7 +197,7 @@ begin
       (C4Tally(C4Kinds(R.J, 'migrate-applied')) = WANT_CODE), R.Out);
     R:= Fx.Apply(Fx.P('CvCode.pas'), Fx.P('type.rules'), ['--apply', '--no-backup']);
     T:= Fx.Text('CvCode.pas');
-    FRec.Add('N2', (R.Code = 0) and T.Contains('  C: TScreenCursorNew;') and T.Contains('  C:= scnWait;') and T.Contains('  if C = scnDefault then Exit;') and
+    FRec.Add('N2', (R.Code = 0) and T.Contains('  C: TScreenCursorNew;') and T.Contains('  C:= scnWait;') and T.Contains('  if C = scnDefault then Exit;') and  // dl:ok boolean-expression-complexity@7e24 -- REVIEWED 2026-12-03 DTEST2c: one Check expression of the twinned runner kept 1:1 with the ps1 so the doc-comment, the test and the runner agree
       (C4Cnt(T, '\bCvNew\b') = 1) and C4Rx(T, '(?s)implementation\s+uses[^;]*\bCvNew\b[^;]*;') and not TFile.Exists(Fx.P('CvCode.dfm')), R.Out + #10 + T);
     var Nb: TBytes:= Fx.Bytes('CvNoInst.dfm');
     R:= Fx.Apply(Fx.P('CvNoInst.pas'), Fx.P('type.rules'), ['--format', 'json']);

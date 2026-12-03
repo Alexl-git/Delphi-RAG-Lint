@@ -69,7 +69,7 @@ begin
     for var S: string in C4Strs(R.J, 'access_sites') do
       if C4Rx(S, '^mbtn\.Caption -> mbtn\.Title') then
         Inc(Hits);
-    FRec.Add('M2', (R.Code = 0) and (R.J <> nil) and (TT2a1.PathStr(R.J, 'ok') = 'true') and (C4Len(R.J, 'converted') = 1) and (Hits = 1) and
+    FRec.Add('M2', (R.Code = 0) and (R.J <> nil) and (TT2a1.PathStr(R.J, 'ok') = 'true') and (C4Len(R.J, 'converted') = 1) and (Hits = 1) and  // dl:ok boolean-expression-complexity@1532 -- REVIEWED 2026-12-03 DTEST2c: one Check expression of the twinned runner kept 1:1 with the ps1 so the doc-comment, the test and the runner agree
       (TT2a1.PathStr(R.J, 'access_sites_unverified') = '0'), R.Out);
   finally
     Fx.Free;

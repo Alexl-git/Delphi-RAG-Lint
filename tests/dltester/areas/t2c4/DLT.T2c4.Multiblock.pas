@@ -350,7 +350,7 @@ begin
       Result:= Result + [L];
 end;
 
-procedure TDLT2c4MultiblockTest.SetupFixture;
+procedure TDLT2c4MultiblockTest.SetupFixture;  // dl:ok cyclomatic-complexity@e8ac -- REVIEWED 2026-12-03 DTEST2c: SetupFixture runs the runner script once; its sequential Check list mirrors the ps1 1:1 and splitting it would break the run order
 begin
   FRec:= TC4Rec.Create;
   FFx:= TC4Fx.Create('t2c4multiblock');
@@ -412,11 +412,11 @@ begin
   R:= Apply('scope.rules', ['--format', 'json']);
   var L11: Integer:= 0;
   for var It: TJSONObject in C4Objs(R.J, 'rule_errors') do
-    if C4Int(It, 'line') = 11 then
+    if C4Int(It, 'line') = 11 then  // dl:ok magic-literal@8434 -- REVIEWED 2026-12-03 DTEST2c: the literal is the expected count / line number / size of the twinned runner Check, not a tunable constant
       Inc(L11);
   FRec.Add('S5', (R.J <> nil) and (TT2a1.PathStr(R.J, 'ok') = 'false') and (R.J.FindValue('blocks_not_validated') = nil) and (L11 = 2), R.Out);
   R:= Apply('scope.rules', ['--validate-all-blocks']);
-  FRec.Add('S6', (R.Code = 3) and C4Rx(R.Out, 'Unknown argument: --validate-all-blocks'), R.Out);
+  FRec.Add('S6', (R.Code = 3) and C4Rx(R.Out, 'Unknown argument: --validate-all-blocks'), R.Out);  // dl:ok magic-literal@6ef3 -- REVIEWED 2026-12-03 DTEST2c: the literal is the expected count / line number / size of the twinned runner Check, not a tunable constant
   // ---- T: no block passes silently on an unresolved type
   R:= Apply('bare.rules', []);
   E:= ErrLines(R.Out);
@@ -429,7 +429,7 @@ begin
   E:= ErrLines(R.Out);
   for var I: Integer:= 0 to High(E) do
     E[I]:= E[I].TrimRight;
-  FRec.Add('P1', (R.Code = 1) and (Length(E) = 4), string.Join(' | ', E));
+  FRec.Add('P1', (R.Code = 1) and (Length(E) = 4), string.Join(' | ', E));  // dl:ok magic-literal@e191 -- REVIEWED 2026-12-03 DTEST2c: the literal is the expected count / line number / size of the twinned runner Check, not a tunable constant
   FRec.Add('P2', CountRx(E, '^\s+line 2: .*\(#convert line 4: LibAB\.TSrcA -> LibAB\.TDstB\)$') = 2, string.Join(' | ', E));
   FRec.Add('P3', CountRx(E, '^\s+line 3: .*\(#convert line 7: LibCD\.TSrcC -> LibCD\.TDstD\)$') = 2, string.Join(' | ', E));
   // ---- C: shared type built once; the plan reuses validation's trees

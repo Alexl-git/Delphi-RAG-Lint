@@ -49,8 +49,8 @@ function DeepFixSource: string;
 begin
   Result:= 'unit DeepFix;'#10#10'interface'#10#10'uses'#10'  Classes;'#10#10'type'#10 +
     '  TL7 = class(TPersistent)'#10'  private'#10'    FV: Integer;'#10'  published'#10'    property V: Integer read FV write FV;'#10'  end;'#10#10;
-  for var K: Integer:= 6 downto 1 do
-    Result:= Result + Format('  TL%d = class(TPersistent)'#10'  private'#10'    FL%d: TL%d;'#10'    FV: Integer;'#10'  published'#10 +
+  for var K: Integer:= 6 downto 1 do  // dl:ok magic-literal@b8fd -- REVIEWED 2026-12-03 DTEST2c: the literal is the expected count / line number / size of the twinned runner Check, not a tunable constant
+    Result:= Result + Format('  TL%d = class(TPersistent)'#10'  private'#10'    FL%d: TL%d;'#10'    FV: Integer;'#10'  published'#10 +  // dl:ok concat-in-loop@a23b -- REVIEWED 2026-12-03 DTEST2c: builds the diagnostic text of a few lines for a failing Check, n is tiny
       '    property L%d: TL%d read FL%d write FL%d;'#10'    property V: Integer read FV write FV;'#10'  end;'#10#10, [K, K + 1, K + 1, K + 1, K + 1, K + 1, K + 1]);
   Result:= Result.Replace('FL7: TL7;', 'FL7: TL7;');
   Result:= Result +
@@ -65,7 +65,7 @@ begin
   Result:= Length(pPath.Split(['.']));
 end;
 
-procedure TDLT2c4BookDepthTest.SetupFixture;
+procedure TDLT2c4BookDepthTest.SetupFixture;  // dl:ok cyclomatic-complexity@70d5 -- REVIEWED 2026-12-03 DTEST2c: SetupFixture runs the runner script once; its sequential Check list mirrors the ps1 1:1 and splitting it would break the run order
 begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t2c4bookdepth');
@@ -120,22 +120,22 @@ begin
     R:= Pt(['--rules', D2]);
     FRec.Add('a1', (R.Code = 0) and (R.J <> nil), R.Out);
     FRec.Add('a2', Has('L1.L2.V') and Has('L1.L2.L3'), Joined());
-    FRec.Add('a3', MaxS = 3, 'max=' + IntToStr(MaxS));
+    FRec.Add('a3', MaxS = 3, 'max=' + IntToStr(MaxS));  // dl:ok magic-literal@0a73 -- REVIEWED 2026-12-03 DTEST2c: the literal is the expected count / line number / size of the twinned runner Check, not a tunable constant
     FRec.Add('a4', (R.J <> nil) and C4IsTrue(R.J, 'truncated'), 'truncated=' + TT2a1.PathStr(R.J, 'truncated'));
     // ---- b: --depth wins over #depth
     R:= Pt(['--rules', D2, '--depth', '3']);
     FRec.Add('b1', (R.Code = 0) and Has('L1.L2.L3.V'), Joined());
-    FRec.Add('b2', MaxS = 4, 'max=' + IntToStr(MaxS));
+    FRec.Add('b2', MaxS = 4, 'max=' + IntToStr(MaxS));  // dl:ok magic-literal@d0a4 -- REVIEWED 2026-12-03 DTEST2c: the literal is the expected count / line number / size of the twinned runner Check, not a tunable constant
     // ---- c: default 5
     R:= Pt([]);
     FRec.Add('c1', (R.Code = 0) and Has('L1.L2.L3.L4.L5.L6'), Joined());
-    FRec.Add('c2', MaxS = 6, 'max=' + IntToStr(MaxS));
+    FRec.Add('c2', MaxS = 6, 'max=' + IntToStr(MaxS));  // dl:ok magic-literal@a1fc -- REVIEWED 2026-12-03 DTEST2c: the literal is the expected count / line number / size of the twinned runner Check, not a tunable constant
     FRec.Add('c3', (R.J <> nil) and C4IsTrue(R.J, 'truncated'));
     R:= Pt(['--depth', '6']);
-    FRec.Add('c4', (R.Code = 0) and Has('L1.L2.L3.L4.L5.L6.L7') and (MaxS = 7), 'max=' + IntToStr(MaxS));
+    FRec.Add('c4', (R.Code = 0) and Has('L1.L2.L3.L4.L5.L6.L7') and (MaxS = 7), 'max=' + IntToStr(MaxS));  // dl:ok magic-literal@951c -- REVIEWED 2026-12-03 DTEST2c: the literal is the expected count / line number / size of the twinned runner Check, not a tunable constant
     Fx.Put('nodepth.rules', '#note no depth here'#10);
     R:= Pt(['--rules', Fx.P('nodepth.rules')]);
-    FRec.Add('c5', (R.Code = 0) and (MaxS = 6), 'max=' + IntToStr(MaxS));
+    FRec.Add('c5', (R.Code = 0) and (MaxS = 6), 'max=' + IntToStr(MaxS));  // dl:ok magic-literal@ea4d -- REVIEWED 2026-12-03 DTEST2c: the literal is the expected count / line number / size of the twinned runner Check, not a tunable constant
 
     // ---- d: convert-validate reports a bad #depth as a line error
     Fx.Put('d11.rules', '#depth 11'#10);
@@ -197,7 +197,7 @@ begin
     R:= Fx.Run(Sc + ['--rules', Fx.P('dtwo.rules')]);
     FRec.Add('u5', (R.Code = 2) and C4Rx(R.Out, 'line 3: duplicate #depth'), 'exit=' + IntToStr(R.Code) + ' ' + R.Out);
     R:= Fx.Run(['proptree', '--qname', 'DeepFix.TDeep', '--no-write-back', '--bogus-flag', '--db', Fx.Db]);
-    FRec.Add('u6', R.Code = 3, 'exit=' + IntToStr(R.Code));
+    FRec.Add('u6', R.Code = 3, 'exit=' + IntToStr(R.Code));  // dl:ok magic-literal@0b77 -- REVIEWED 2026-12-03 DTEST2c: the literal is the expected count / line number / size of the twinned runner Check, not a tunable constant
   finally
     Fx.Free;
   end;

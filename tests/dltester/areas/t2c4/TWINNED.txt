@@ -14,6 +14,8 @@ run_convert_apply_strip_db.ps1 -> DLT.T2c4.StripDb
 run_convert_book_depth.ps1 -> DLT.T2c4.BookDepth
 run_convert_apply_pas_uses.ps1 -> DLT.T2c4.PasUses
 run_convert_apply_multiblock.ps1 -> DLT.T2c4.Multiblock
+run_convert_apply_semantics_controls.ps1 -> DLT.T2c4.SemanticsControls
+run_convert_apply_unit_rules.ps1 -> DLT.T2c4.UnitRules
 
 SKIPPED
 (none skipped by rule)
@@ -21,13 +23,11 @@ SKIPPED
 SKIP-ONLY
 run_convert_apply_moved_tree.ps1 check M1 (DLT.T2c4.MovedTree.M1StaleStampRefusedSkip: Assert.Pass('SKIP ...')) -- needs sqlite3.dll to UPDATE schema_meta.resolver_fingerprint of a DB copy; DLTester has no raw sqlite write helper. V and M2 of that runner are real twins.
 
-NOT DONE (4 of the 20 on list4.txt; out of this helper's context budget, left for a follow-up)
-run_convert_apply_semantics_controls.ps1 (25 checks; needs lib\FireDacLoad.ps1 -> TC4Fx.CheckerExe('FireDacLoad','System;Winapi;System.Win;Data;Vcl') is ready for it)
-run_convert_apply_unit_rules.ps1 (80 checks, dcc64)
+NOT DONE (2 of the 20 on list4.txt; out of the helper context budget, left for a follow-up)
 run_convert_apply_uses_reconcile.ps1 (79 checks, dcc64)
 run_convert_apply.ps1 (177 checks)
 
 Notes
 Shared helper DLT.T2c4.Common: one twin = the runner script executed ONCE in [SetupFixture], every Check recorded into a TC4Rec, one DUnitX test case per Check id via TestCaseProvider 'DLTC4Checks' (ids registered in each unit's initialization with TC4Registry.Add). A check that never ran (script aborted) is red.
 Uses DLT.T2a1 (area t2a1) for TT2a1.Path/PathStr/HashOf.
-Engine defects: none seen; every twin was green on the first complete run with the lane engine.
+Engine defects: none seen; every twin was green on the first complete run with the lane engine.

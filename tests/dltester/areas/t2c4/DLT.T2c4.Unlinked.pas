@@ -206,7 +206,7 @@ begin
     begin
       FRec.Add('j_props', TT2a1.PathStr(R.J, 'unlinked_source_properties') = '3', 'got=' + TT2a1.PathStr(R.J, 'unlinked_source_properties'));
       FRec.Add('j_sites', TT2a1.PathStr(R.J, 'unlinked_source_property_sites') = '4', 'got=' + TT2a1.PathStr(R.J, 'unlinked_source_property_sites'));
-      FRec.Add('j_len', C4Len(R.J, 'unlinked') = 3, 'got=' + IntToStr(C4Len(R.J, 'unlinked')));
+      FRec.Add('j_len', C4Len(R.J, 'unlinked') = 3, 'got=' + IntToStr(C4Len(R.J, 'unlinked')));  // dl:ok magic-literal@a405 -- REVIEWED 2026-12-03 DTEST2c: the literal is the expected count / line number / size of the twinned runner Check, not a tunable constant
       var Btn, BtnOk, Edt, EdtOk: Integer;
       Btn:= 0;
       BtnOk:= 0;
@@ -223,7 +223,7 @@ begin
         if SameText(C4Str(It, 'from_type'), 'TOldEdit') and SameText(C4Str(It, 'path'), 'Style') then
         begin
           Inc(Edt);
-          if (C4Int(It, 'sites') = 1) and (C4Int(It, 'instances') = 3) then
+          if (C4Int(It, 'sites') = 1) and (C4Int(It, 'instances') = 3) then  // dl:ok magic-literal@4560 -- REVIEWED 2026-12-03 DTEST2c: the literal is the expected count / line number / size of the twinned runner Check, not a tunable constant
             Inc(EdtOk);
         end;
       end;
@@ -240,8 +240,8 @@ begin
         if (C4Str(It, 'from_type') <> '') and (C4Str(It, 'path') <> '') then
           Inc(Struct);
       end;
-      FRec.Add('j_items', (Length(Kinds) = 3) and (Warn = 3), 'n=' + IntToStr(Length(Kinds)));
-      FRec.Add('j_struct', Struct = 3, R.Out);
+      FRec.Add('j_items', (Length(Kinds) = 3) and (Warn = 3), 'n=' + IntToStr(Length(Kinds)));  // dl:ok magic-literal@f4ba -- REVIEWED 2026-12-03 DTEST2c: the literal is the expected count / line number / size of the twinned runner Check, not a tunable constant
+      FRec.Add('j_struct', Struct = 3, R.Out);  // dl:ok magic-literal@8591 -- REVIEWED 2026-12-03 DTEST2c: the literal is the expected count / line number / size of the twinned runner Check, not a tunable constant
       // Invariant 1 survives: items = sum of the six arrays (unlinked[] is OUTSIDE it)
       var Sum: Integer:= C4Len(R.J, 'converted') + C4Len(R.J, 'access_sites') + C4Len(R.J, 'creator_sites') + C4Len(R.J, 'todos') +
         C4Len(R.J, 'reemit_notes') + C4Len(R.J, 'warnings');
@@ -257,7 +257,7 @@ begin
     if R.J <> nil then
     begin
       FRec.Add('qj_counts', (TT2a1.PathStr(R.J, 'unlinked_source_properties') = '3') and (TT2a1.PathStr(R.J, 'unlinked_source_property_sites') = '4'), R.Out);
-      FRec.Add('qj_len', C4Len(R.J, 'unlinked') = 3, R.Out);
+      FRec.Add('qj_len', C4Len(R.J, 'unlinked') = 3, R.Out);  // dl:ok magic-literal@4e4a -- REVIEWED 2026-12-03 DTEST2c: the literal is the expected count / line number / size of the twinned runner Check, not a tunable constant
       FRec.Add('qj_noitem', Length(C4Kinds(R.J, 'unlinked-source-property')) = 0);
     end;
 

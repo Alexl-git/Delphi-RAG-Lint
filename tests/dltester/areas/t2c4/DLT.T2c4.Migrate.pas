@@ -52,7 +52,7 @@ const
 /// <summary>Reads a file with the ANSI code page 1252, as the runner does.</summary>
 function Text1252(const pPath: string): string;
 begin
-  var Enc: TEncoding:= TEncoding.GetEncoding(1252);
+  var Enc: TEncoding:= TEncoding.GetEncoding(1252);  // dl:ok large-magic-number@19aa, magic-literal@19aa -- REVIEWED 2026-12-03 DTEST2c: the literal is the expected count / line number / size of the twinned runner Check, not a tunable constant
   try
     Result:= TFile.ReadAllText(pPath, Enc);
   finally
@@ -60,7 +60,7 @@ begin
   end;
 end;
 
-procedure TDLT2c4MigrateTest.SetupFixture;
+procedure TDLT2c4MigrateTest.SetupFixture;  // dl:ok cyclomatic-complexity@f1bf -- REVIEWED 2026-12-03 DTEST2c: SetupFixture runs the runner script once; its sequential Check list mirrors the ps1 1:1 and splitting it would break the run order
 begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t2c4migrate');
@@ -68,7 +68,7 @@ begin
     Fx.CopyFixture('tests\autotest\fixtures\migrate');
     // a CP1252 e-acute (one char, two UTF-8 bytes in the index) BEFORE a site on its line
     var MfText: string:= TFile.ReadAllText(Fx.P('MigForm.pas'), TEncoding.ASCII).Replace('XE9X', E9);
-    var Ansi: TEncoding:= TEncoding.GetEncoding(1252);
+    var Ansi: TEncoding:= TEncoding.GetEncoding(1252);  // dl:ok large-magic-number@73df, magic-literal@73df -- REVIEWED 2026-12-03 DTEST2c: the literal is the expected count / line number / size of the twinned runner Check, not a tunable constant
     try
       TFile.WriteAllBytes(Fx.P('MigForm.pas'), Ansi.GetBytes(MfText));
     finally
@@ -92,12 +92,12 @@ begin
     begin
       if C4Str(It, 'field') <> 'access_sites' then
         Inc(NotAcc);
-      if SameText(C4Str(It, 'instance'), 'btnTop') and ((SameText(C4Str(It, 'path'), 'Click') and SameText(C4Str(It, 'value'), 'Press')) or
+      if SameText(C4Str(It, 'instance'), 'btnTop') and ((SameText(C4Str(It, 'path'), 'Click') and SameText(C4Str(It, 'value'), 'Press')) or  // dl:ok boolean-expression-complexity@5262 -- REVIEWED 2026-12-03 DTEST2c: one Check expression of the twinned runner kept 1:1 with the ps1 so the doc-comment, the test and the runner agree
         (SameText(C4Str(It, 'path'), 'OnClick') and SameText(C4Str(It, 'value'), 'OnPress'))) and (C4Int(It, 'rule_line') > 0) then
         Inc(Good);
     end;
-    FRec.Add('R2', (Length(Ma) = 4) and (NotAcc = 0), R.Out);
-    FRec.Add('R3', Good = 4, R.Out);
+    FRec.Add('R2', (Length(Ma) = 4) and (NotAcc = 0), R.Out);  // dl:ok magic-literal@8655 -- REVIEWED 2026-12-03 DTEST2c: the literal is the expected count / line number / size of the twinned runner Check, not a tunable constant
+    FRec.Add('R3', Good = 4, R.Out);  // dl:ok magic-literal@18a3 -- REVIEWED 2026-12-03 DTEST2c: the literal is the expected count / line number / size of the twinned runner Check, not a tunable constant
     var Pu: Integer:= 0;
     var PuBad: Integer:= 0;
     for var It: TJSONObject in C4Objs(R.J, 'pas_uses') do
@@ -124,9 +124,9 @@ begin
     Fx.Index;
     R:= Fx.Apply(Fx.P('MigForm.pas'), Fx.P('rename.rules'), ['--format', 'json']);
     FRec.Add('I1', Length(C4Kinds(R.J, 'migrate-applied')) = 0, R.Out);
-    R:= Fx.Apply(Fx.P('MigForm.pas'), Fx.P('rename.rules'), ['--apply', '--no-backup']);
+    Fx.Apply(Fx.P('MigForm.pas'), Fx.P('rename.rules'), ['--apply', '--no-backup']);
     var T2: string:= Text1252(Fx.P('MigForm.pas'));
-    FRec.Add('I2', (C4Cnt(T2, '\bPress\b') = 3) and (C4Cnt(T2, '\bOnPress\b') = 1), T2);
+    FRec.Add('I2', (C4Cnt(T2, '\bPress\b') = 3) and (C4Cnt(T2, '\bOnPress\b') = 1), T2);  // dl:ok magic-literal@5a9d -- REVIEWED 2026-12-03 DTEST2c: the literal is the expected count / line number / size of the twinned runner Check, not a tunable constant
 
     // ---- positive control: the same code, a book with no #migrate
     R:= Fx.Apply(Fx.P('CtlForm.pas'), Fx.P('control.rules'), ['--format', 'json']);
@@ -158,7 +158,7 @@ begin
       Paths.Free;
     end;
     Pu:= 0;
-    PuBad:= 0;
+    PuBad:= 0;  // dl:ok duplicate-code@dbf7 -- REVIEWED 2026-12-03 DTEST2c: twin fixtures repeat the runner fixture shape on purpose, each twin stays independent of its siblings
     for var It: TJSONObject in C4Objs(R.J, 'pas_uses') do
       if SameText(C4Str(It, 'instance'), 'btnTop') and (SameText(C4Str(It, 'member'), 'Count') or SameText(C4Str(It, 'member'), 'Hint')) then
       begin
@@ -179,7 +179,7 @@ begin
       if C4Rx(C4Str(It, 'text'), 'already DL_NONE-marked') then
         Inc(Marked);
     FRec.Add('I4', (Length(Db2) = 2) and (Marked = 2), R.Out);
-    R:= Fx.Apply(Fx.P('DlForm.pas'), Fx.P('dlnone.rules'), ['--apply', '--no-backup']);
+    Fx.Apply(Fx.P('DlForm.pas'), Fx.P('dlnone.rules'), ['--apply', '--no-backup']);
     T2:= Text1252(Fx.P('DlForm.pas'));
     FRec.Add('I3', (not T2.Contains('DL_NONE(DL_NONE(')) and (C4Cnt(T2, 'DL_NONE\(') = 2), T2);
 

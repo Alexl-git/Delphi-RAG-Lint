@@ -272,7 +272,7 @@ uses
   DLT.WorkDir;
 
 const
-  RSVARS = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';  // dl:ok hardcoded-absolute-path -- REVIEWED 2026-12-03 DTEST2c: the RAD Studio 37.0 install path is fixed on every build box (as in delphi-build)
+  RSVARS = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';  // dl:ok hardcoded-absolute-path@5c05 -- REVIEWED 2026-12-03 DTEST2c: the RAD Studio 37.0 install path is fixed on every build box (as in delphi-build)
 
 var
   GIds: TDictionary<string, TArray<string>>;
@@ -327,8 +327,8 @@ begin
     Result:= nil;
 end;
 
-constructor TC4Provider.Create;  // dl:ok missing-inherited-ctor -- REVIEWED 2026-12-03 DTEST2c: TTestDataProvider.Create is abstract; calling inherited raises EAbstractError
-begin  // dl:ok empty-procedure-body -- REVIEWED 2026-12-03 DTEST2c: intentionally empty, TTestDataProvider.Create is abstract and must not be inherited
+constructor TC4Provider.Create;  // dl:ok missing-inherited-ctor@1f5c, empty-procedure-body@1f5c -- REVIEWED 2026-12-03 DTEST2c: TTestDataProvider.Create is abstract; calling inherited raises EAbstractError; REVIEWED 2026-12-03 DTEST2c: intentionally empty, TTestDataProvider.Create is abstract and must not be inherited
+begin
 end;
 
 function TC4Provider.GetCaseCount(const pMethodName: string): Integer;

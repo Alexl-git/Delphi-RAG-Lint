@@ -46,7 +46,7 @@ begin
   Result:= string.Join(',', C4Strs(pJ, pPath));
 end;
 
-procedure TDLT2c4OnlyTest.SetupFixture;
+procedure TDLT2c4OnlyTest.SetupFixture;  // dl:ok cyclomatic-complexity@912b -- REVIEWED 2026-12-03 DTEST2c: SetupFixture runs the runner script once; its sequential Check list mirrors the ps1 1:1 and splitting it would break the run order
 begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t2c4only');
@@ -57,16 +57,16 @@ begin
     var F: string:= Fx.P('R26Form.pas');
     // ---- N3
     var R: TC4Res:= Fx.Apply(F, Fx.P('r26convert.rules'), ['--only', 'btnOne', '--format', 'json']);
-    FRec.Add('N3a', (R.Code = 0) and (R.J <> nil) and (C4Len(R.J, 'converted') = 1) and (Arr(R.J, 'only_matched') = 'btnOne') and
+    FRec.Add('N3a', (R.Code = 0) and (R.J <> nil) and (C4Len(R.J, 'converted') = 1) and (Arr(R.J, 'only_matched') = 'btnOne') and  // dl:ok boolean-expression-complexity@e723 -- REVIEWED 2026-12-03 DTEST2c: one Check expression of the twinned runner kept 1:1 with the ps1 so the doc-comment, the test and the runner agree
       (R.J.FindValue('only_unmatched') <> nil) and (C4Len(R.J, 'only_unmatched') = 0), R.Out);
     R:= Fx.Apply(F, Fx.P('r26convert.rules'), ['--only', 'btnOne,Nope', '--format', 'json']);
-    FRec.Add('N3b', (R.Code = 0) and (R.J <> nil) and (TT2a1.PathStr(R.J, 'ok') = 'true') and (C4Len(R.J, 'converted') = 1) and
+    FRec.Add('N3b', (R.Code = 0) and (R.J <> nil) and (TT2a1.PathStr(R.J, 'ok') = 'true') and (C4Len(R.J, 'converted') = 1) and  // dl:ok boolean-expression-complexity@1a25 -- REVIEWED 2026-12-03 DTEST2c: one Check expression of the twinned runner kept 1:1 with the ps1 so the doc-comment, the test and the runner agree
       (Arr(R.J, 'only_matched') = 'btnOne') and (Arr(R.J, 'only_unmatched') = 'Nope'), R.Out);
     R:= Fx.Apply(F, Fx.P('r26convert.rules'), ['--only', 'BTNONE', '--format', 'json']);
     var Conv: TArray<string>:= C4Strs(R.J, 'converted');
     FRec.Add('N3c', (R.Code = 0) and (R.J <> nil) and (C4Len(R.J, 'converted') = 1) and C4Rx(Conv[0], 'btnOne') and (Arr(R.J, 'only_matched') = 'BTNONE'), R.Out);
     R:= Fx.Apply(F, Fx.P('r26convert.rules'), ['--format', 'json']);
-    FRec.Add('N3d', (R.Code = 0) and (R.J <> nil) and (R.J.FindValue('only_matched') <> nil) and (C4Len(R.J, 'only_matched') = 0) and
+    FRec.Add('N3d', (R.Code = 0) and (R.J <> nil) and (R.J.FindValue('only_matched') <> nil) and (C4Len(R.J, 'only_matched') = 0) and  // dl:ok boolean-expression-complexity@4ffc -- REVIEWED 2026-12-03 DTEST2c: one Check expression of the twinned runner kept 1:1 with the ps1 so the doc-comment, the test and the runner agree
       (C4Len(R.J, 'only_unmatched') = 0) and (C4Len(R.J, 'converted') = 2), R.Out);
     R:= Fx.Apply(F, Fx.P('r26convert.rules'), ['--only', 'btnOne,Nope,Zip']);
     FRec.Add('N3e', (R.Code = 0) and C4Rx(R.Out, '(?m)^--only: no #convert instance named Nope, Zip \(ignored\)\r?$'), R.Out);
@@ -87,7 +87,7 @@ begin
       if SameText(C4Str(U, 'action'), 'skipped') then
         Inc(Skipped);
     end;
-    FRec.Add('N4e', (R.Code = 0) and (R.J <> nil) and (C4Len(R.J, 'converted') = 2) and (TT2a1.PathStr(R.J, 'uses_removed') = '1') and
+    FRec.Add('N4e', (R.Code = 0) and (R.J <> nil) and (C4Len(R.J, 'converted') = 2) and (TT2a1.PathStr(R.J, 'uses_removed') = '1') and  // dl:ok boolean-expression-complexity@3fd0 -- REVIEWED 2026-12-03 DTEST2c: one Check expression of the twinned runner kept 1:1 with the ps1 so the doc-comment, the test and the runner agree
       (Removed = 1) and (Skipped = 0), R.Out);
     R:= Fx.Apply(F, Fx.P('r26unuse.rules'), ['--only', 'btnOne', '--apply', '--no-backup', '--format', 'json']);
     var T: string:= Fx.Text('R26Form.pas');

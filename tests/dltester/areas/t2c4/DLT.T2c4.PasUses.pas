@@ -250,7 +250,7 @@ end;
 /// <summary>A field equals a text (PowerShell -eq: case-insensitive, the field must be present).</summary>
 function Eq(pRow: TJSONObject; const pKey, pValue: string): Boolean;
 begin
-  Result:= (pRow <> nil) and (pRow.FindValue(pKey) <> nil) and not (pRow.FindValue(pKey) is TJSONNull) and SameText(C4Str(pRow, pKey), pValue);
+  Result:= (pRow <> nil) and (pRow.FindValue(pKey) <> nil) and (pRow.FindValue(pKey) is not TJSONNull) and SameText(C4Str(pRow, pKey), pValue);
 end;
 
 /// <summary>True when a row resolved to the VCL TCustomLabel member of the given kind.</summary>
@@ -289,7 +289,7 @@ begin
   FFx.Put('capp\' + pName + '.dfm', 'object ' + pName + ': T' + pName + #10'  object Label1: TLabel'#10'  end'#10'end'#10);
 end;
 
-procedure TDLT2c4PasUsesTest.SetupFixture;
+procedure TDLT2c4PasUsesTest.SetupFixture;  // dl:ok cognitive-complexity@044d, cyclomatic-complexity@c83d -- REVIEWED 2026-12-03 DTEST2c: SetupFixture runs the runner script once; its sequential Check list mirrors the ps1 1:1 and splitting it would break the run order
 begin
   FRec:= TC4Rec.Create;
   FFx:= TC4Fx.Create('t2c4pasuses');
@@ -314,13 +314,13 @@ begin
   var R: TC4Res:= J('F1Form.pas', 'p.rules', []);
   FRec.Add('S0', (R.Code = 0) and (R.J <> nil) and (TT2a1.Path(R.J, 'pas_uses') is TJSONArray) and (C4Len(R.J, 'converted') = 1), R.Out);
   var X: TJSONObject:= Row(R.J, 'pic1', 'Caption');
-  FRec.Add('M1', Eq(X, 'status', 'mapped') and Eq(X, 'kind', 'property') and Eq(X, 'visibility', 'published') and Eq(X, 'declared_in', 'TPicOld') and
+  FRec.Add('M1', Eq(X, 'status', 'mapped') and Eq(X, 'kind', 'property') and Eq(X, 'visibility', 'published') and Eq(X, 'declared_in', 'TPicOld') and  // dl:ok boolean-expression-complexity@7745 -- REVIEWED 2026-12-03 DTEST2c: one Check expression of the twinned runner kept 1:1 with the ps1 so the doc-comment, the test and the runner agree
     Eq(X, 'declaring_unit', 'LibOld') and (Lines(X) = '22') and (C4Int(X, 'count') = 1) and Eq(X, 'from_type', 'TPicOld') and Eq(X, 'to_type', 'TPicNew'), Show(X));
   X:= Row(R.J, 'pic1', 'Picture');
   FRec.Add('M2', Eq(X, 'status', 'cast-refused') and Eq(X, 'kind', 'property') and (Lines(X) = '23'), Show(X));
   var Cna: Integer:= 0;
   for var It: TJSONObject in C4Kinds(R.J, 'cast-not-applied') do
-    if C4Int(It, 'line') = 23 then
+    if C4Int(It, 'line') = 23 then  // dl:ok large-magic-number@237b, magic-literal@237b -- REVIEWED 2026-12-03 DTEST2c: the literal is the expected count / line number / size of the twinned runner Check, not a tunable constant
       Inc(Cna);
   FRec.Add('M2b', Cna = 1, R.Out);
   X:= Row(R.J, 'pic1', 'Tag2');
@@ -328,7 +328,7 @@ begin
   X:= Row(R.J, 'pic1', 'Refresh');
   FRec.Add('M4', Eq(X, 'status', 'same-name') and Eq(X, 'kind', 'method') and Eq(X, 'visibility', 'public') and Eq(X, 'declared_in', 'TPicBase') and (Lines(X) = '25'), Show(X));
   X:= Row(R.J, 'pic1', 'DoOld');
-  FRec.Add('M5', Eq(X, 'status', 'unmapped') and Eq(X, 'kind', 'method') and Eq(X, 'visibility', 'public') and Eq(X, 'declared_in', 'TPicOld') and
+  FRec.Add('M5', Eq(X, 'status', 'unmapped') and Eq(X, 'kind', 'method') and Eq(X, 'visibility', 'public') and Eq(X, 'declared_in', 'TPicOld') and  // dl:ok boolean-expression-complexity@1795 -- REVIEWED 2026-12-03 DTEST2c: one Check expression of the twinned runner kept 1:1 with the ps1 so the doc-comment, the test and the runner agree
     Eq(X, 'declaring_unit', 'LibOld') and (Lines(X) = '26,28') and (C4Int(X, 'count') = 2), Show(X));
   X:= Row(R.J, 'pic1', 'OldOnly');
   FRec.Add('M6', Eq(X, 'status', 'unmapped') and Eq(X, 'kind', 'method') and (Lines(X) = '27'), Show(X));
@@ -353,7 +353,7 @@ begin
   finally
     Names.Free;
   end;
-  FRec.Add('N1', (C4Len(R.J, 'pas_uses') = 11) and (Row(R.J, 'pic1', 'Data') = nil), R.Out);
+  FRec.Add('N1', (C4Len(R.J, 'pas_uses') = 11) and (Row(R.J, 'pic1', 'Data') = nil), R.Out);  // dl:ok magic-literal@cbf4 -- REVIEWED 2026-12-03 DTEST2c: the literal is the expected count / line number / size of the twinned runner Check, not a tunable constant
   // a TYPED class const has Modifiers 'typed', not a visibility; the row says '' (unknown), never 'typed'
   X:= Row(R.J, 'pic1', 'TypedK');
   FRec.Add('V2', Eq(X, 'kind', 'const') and (C4Str(X, 'visibility') = ''), Show(X));
@@ -386,7 +386,7 @@ begin
   for var It: TJSONObject in C4Objs(Nr.J, 'pas_uses') do
     if SameText(C4Str(It, 'status'), 'global-dangling') then
       Inc(Gd);
-  FRec.Add('R1', (C4Len(Nr.J, 'pas_uses') = 9) and (Gd = 0), Nr.Out);
+  FRec.Add('R1', (C4Len(Nr.J, 'pas_uses') = 9) and (Gd = 0), Nr.Out);  // dl:ok magic-literal@096b -- REVIEWED 2026-12-03 DTEST2c: the literal is the expected count / line number / size of the twinned runner Check, not a tunable constant
   // ---- text mode
   var T: TC4Res:= Run('F1Form.pas', 'p.rules', []);
   FRec.Add('T1', C4Rx(T.Out, '(?m)^pas uses: 5 unmapped, 2 global-dangling, 2 same-name, 1 mapped, 1 cast-refused, 0 not-rewritten\s*$'), T.Out);
@@ -406,7 +406,7 @@ begin
     C4Rx(T3.Out, '(?m)^  not-rewritten pic1\.Caption \(property, published, TPicOld in LibOld\) -- line 22\s*$'), T3.Out);
   // ---- --apply reports the same rows
   var A: TC4Res:= J('F1Form.pas', 'p.rules', ['--apply', '--no-backup', '--no-reindex']);
-  FRec.Add('A1', (A.Code = 0) and (C4Len(A.J, 'pas_uses') = 11) and (TT2a1.Path(A.J, 'pas_uses').ToString = Dry), 'apply: ' + A.Out);
+  FRec.Add('A1', (A.Code = 0) and (C4Len(A.J, 'pas_uses') = 11) and (TT2a1.Path(A.J, 'pas_uses').ToString = Dry), 'apply: ' + A.Out);  // dl:ok magic-literal@c63a -- REVIEWED 2026-12-03 DTEST2c: the literal is the expected count / line number / size of the twinned runner Check, not a tunable constant
 
   // ---- SAME-NAMED CLASSES: the From class comes through the UNIT'S SCOPE
   FFx.Put('clib\FMX.StdCtrls.pas', 'unit FMX.StdCtrls;'#10#10'interface'#10#10'type'#10'  TLabel = class'#10'  private'#10'    FWordWrap: Boolean;'#10'  public'#10'    property WordWrap: Boolean read FWordWrap write FWordWrap;'#10'  end;'#10#10'implementation'#10#10'end.'#10);

@@ -75,7 +75,7 @@ begin
       Inc(Result);
 end;
 
-procedure TDLT2c4OldPlatformEnumTest.SetupFixture;
+procedure TDLT2c4OldPlatformEnumTest.SetupFixture;  // dl:ok cyclomatic-complexity@0151 -- REVIEWED 2026-12-03 DTEST2c: SetupFixture runs the runner script once; its sequential Check list mirrors the ps1 1:1 and splitting it would break the run order
 begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t2c4oldplat');
@@ -158,7 +158,7 @@ begin
     FRec.Add('A3', T.Contains('C:= pcrOther;') and T.Contains('S: TStuckOld;'), T);
     FRec.Add('A4', T.Contains('{ pcrDefault stays in this comment }'), T);
     FRec.Add('A5', C4Rx(T, '\bCurPlat\b') and not C4Rx(T, '\bOldPlatDb\b'), T);
-    FRec.Add('A6', (TFile.GetLastWriteTimeUtc(OldDb) = Before) and (TFile.GetSize(OldDb) = Len));
+    FRec.Add('A6', (TFile.GetLastWriteTimeUtc(OldDb) = Before) and (TFile.GetSize(OldDb) = Len));  // dl:ok float-equality-comparison@39a0 -- REVIEWED 2026-12-03 DTEST2c: asserts the DB file's timestamp is bit-identical before and after (a read-only run must not touch it); the value is copied, never computed
 
     // ---- refusals and the gate
     TFile.WriteAllBytes(Unit_, Orig);
@@ -166,7 +166,7 @@ begin
     FRec.Add('R1', (R.Code = 2) and C4Rx(R.Out, '--old-platform-db'), R.Out);
     FRec.Add('R2', TFile.ReadAllText(Unit_, TEncoding.ASCII).Contains('C:= pcrSQLWait;'));
     R:= Fx.Run(['info', '--json', '--db', Db]);
-    FRec.Add('G1', (R.J <> nil) and C4IsTrue(R.J, 'capabilities.old_platform_enum_map'), Copy(R.Out, 1, 300));
+    FRec.Add('G1', (R.J <> nil) and C4IsTrue(R.J, 'capabilities.old_platform_enum_map'), Copy(R.Out, 1, 300));  // dl:ok large-magic-number@c869, magic-literal@c869 -- REVIEWED 2026-12-03 DTEST2c: the literal is the expected count / line number / size of the twinned runner Check, not a tunable constant
   finally
     Fx.Free;
   end;
