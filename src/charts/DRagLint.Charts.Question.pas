@@ -590,7 +590,7 @@ const
   V156_CAPTION = 1;
   V156_LEFT = 2;
   V156_RIGHT = 3;
-  V156_QUESTIONS: array[0..10] of array[V156_ID..V156_RIGHT] of string = (
+  V156_QUESTIONS: array[0..11] of array[V156_ID..V156_RIGHT] of string = (
     ('class-diagram', 'Class diagram of this type...', 'classes', 'relations'),
     ('sequence', 'Sequence of calls in this routine...', 'calls', 'participants'),
     ('control-flow', 'Control flow of this routine...', 'nodes', 'edges'),
@@ -604,7 +604,9 @@ const
     { v156 G46 }
     ('change-coupling', 'Units that change together...', 'units', 'coupled pairs'),
     { v165 CH1a }
-    ('container-map', 'DI container map (registrations and resolves)...', 'registrations', 'resolved, registered nowhere'));
+    ('container-map', 'DI container map (registrations and resolves)...', 'registrations', 'resolved, registered nowhere'),
+    { v165 CH1b }
+    ('field-journey', 'Field journey: column to save path...', 'controls', 'writers'));
   NO_ROW = -1;
 
 var

@@ -52,6 +52,7 @@
     "hotspots":         { "wikiPage": "ask-hotspots", "aliases": ["treemap", "size map", "complexity map"] },
     "architecture-delta": { "wikiPage": "ask-architecture-delta", "aliases": ["architecture drift", "dependency changes", "what changed in the architecture", "new cycles"] },
     "change-coupling":  { "wikiPage": "ask-change-coupling", "aliases": ["change coupling", "co-change", "units that change together", "hidden coupling"] },
-    "container-map":    { "wikiPage": "ask-container-map", "aliases": ["di container map", "spring4d container", "registrations and resolves", "who registers what"] }
+    "container-map":    { "wikiPage": "ask-container-map", "aliases": ["di container map", "spring4d container", "registrations and resolves", "who registers what"] },
+    "field-journey":    { "wikiPage": "ask-field-journey", "aliases": ["field journey", "column journey", "where does this column go", "round-trip chart"] }
   }
 }
