@@ -71,7 +71,7 @@ function Publishes([byte[]]$b) {
     $len = [Math]::Min([int]$m.Groups[1].Value, $b.Length - $start)
     $body = [Text.Encoding]::UTF8.GetString($b, $start, $len)
     $pos = $start + $len
-    try { $j = $body | ConvertFrom-Json -AsHashtable } catch { continue }
+    try { $j = $body | ConvertFrom-Json -AsHashtable | ForEach-Object { $_ } } catch { continue }
     if ($j -and $j['method'] -eq 'textDocument/publishDiagnostics') {
       $res += [pscustomobject]@{ Uri = $j['params']['uri']; Sources = @($j['params']['diagnostics'] | ForEach-Object { $_['source'] }); Body = $body }
     }

@@ -77,7 +77,7 @@ end.
 '@
   [IO.File]::WriteAllText($f, ($src -replace "`r?`n", "`r`n"), [Text.Encoding]::ASCII)
   $raw = & { $ErrorActionPreference = 'Continue'; & $Exe lint $f --json --quiet --rules-dir $Rules --rule unsafe-shellexecute 2>&1 | ForEach-Object { "$_" } }
-  $txt = $raw -join "`n"; $rows = @(); $b = $txt.IndexOf('['); if ($b -ge 0) { $rows = @(($txt.Substring($b) | ConvertFrom-Json) | ForEach-Object { $_ }) }
+  $txt = $raw -join "`n"; $rows = @(); $b = $txt.IndexOf('['); if ($b -ge 0) { $rows = @(($txt.Substring($b) | ConvertFrom-Json | ForEach-Object { $_ }) | ForEach-Object { $_ }) }
   $got = (@($rows | Where-Object { $_.rule -eq 'unsafe-shellexecute' } | ForEach-Object { [int]$_.start_line } | Sort-Object -Unique)) -join ','
   $n = 0; $want = @(); foreach ($l in [IO.File]::ReadAllLines($f)) { $n++; if ($l -match '//\s*TP\b') { $want += $n } }
   $want = $want -join ','

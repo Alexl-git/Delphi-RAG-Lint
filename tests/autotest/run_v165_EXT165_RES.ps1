@@ -154,7 +154,7 @@ try {
     $raw = & { $ErrorActionPreference = 'Continue'; & $Exe usages --name $n --db $Db --json 2>$null }
     $got = 'no answer'
     try {
-      $j = ($raw -join "`n") | ConvertFrom-Json
+      $j = ($raw -join "`n") | ConvertFrom-Json | ForEach-Object { $_ }
       $got = ('reads=' + ((@($j.reads | ForEach-Object { [int]$_.line }) | Sort-Object) -join ',') +
               ' writes=' + ((@($j.writes | ForEach-Object { [int]$_.line }) | Sort-Object) -join ',') +
               ' calls=' + ((@($j.calls | ForEach-Object { [int]$_.line }) | Sort-Object) -join ','))

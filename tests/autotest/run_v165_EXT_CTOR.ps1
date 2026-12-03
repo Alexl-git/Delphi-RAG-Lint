@@ -46,7 +46,7 @@ $q = 'SELECT s.qualified_name || ''|'' || COALESCE(s.signature, ''''), s.kind, s
 $raw = (& { $ErrorActionPreference = 'Continue'; & $Exe sql --query $q --db $Db --json --limit 0 2>$null }) -join "`n"
 $rows = @{}
 try {
-  $j = $raw | ConvertFrom-Json
+  $j = $raw | ConvertFrom-Json | ForEach-Object { $_ }
   foreach ($r in $j.rows) {
     $rows[[string]$r[0]] = [pscustomobject]@{ Kind = [string]$r[1]; Start = [int]$r[2]; Impl = [int]$r[3]; Cls = [int]$r[4]; Docs = [int]$r[5]; Attrs = [int]$r[6] }
   }

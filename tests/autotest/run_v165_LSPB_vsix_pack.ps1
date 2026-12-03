@@ -35,7 +35,7 @@ try {
   $null = & { $ErrorActionPreference = 'Continue'; & node (Join-Path $ext 'scripts\package.js') *> $log }
   $code = $LASTEXITCODE
   Check '(a) package.js exits 0' ($code -eq 0) "exit=$code; log $log"
-  $ver = (Get-Content (Join-Path $ext 'package.json') -Raw | ConvertFrom-Json).version
+  $ver = (Get-Content (Join-Path $ext 'package.json') -Raw | ConvertFrom-Json | ForEach-Object { $_ }).version
   $vsix = Join-Path $WorkDir "dist\drag-lint-$ver.vsix"
   Check '(b) vsix produced' (Test-Path $vsix) $vsix
   if (Test-Path $vsix) {

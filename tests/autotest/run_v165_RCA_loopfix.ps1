@@ -24,7 +24,7 @@ New-Item -ItemType Directory $WorkDir | Out-Null
 $F = Join-Path $WorkDir 'LoopFix.pas'
 Copy-Item $Src $F
 function Run([string[]]$a) { & { $ErrorActionPreference = 'Continue'; & $Exe lint $F @a 2>&1 | ForEach-Object { "$_" } } }
-function Count-Rule { $r = (& { $ErrorActionPreference = 'Continue'; & $Exe lint $F --json 2>$null }) -join "`n"; $i = $r.IndexOf('['); @(($r.Substring($i) | ConvertFrom-Json) | Where-Object { $_.rule -eq 'loop-var-too-narrow' }).Count }
+function Count-Rule { $r = (& { $ErrorActionPreference = 'Continue'; & $Exe lint $F --json 2>$null }) -join "`n"; $i = $r.IndexOf('['); @(($r.Substring($i) | ConvertFrom-Json | ForEach-Object { $_ }) | Where-Object { $_.rule -eq 'loop-var-too-narrow' }).Count }
 Check 'rule fires on all five routines before the fix (6 loops)' ((Count-Rule) -eq 6) "got $(Count-Rule)"
 $dry = Run @('--fix', '--fix-rule', 'loop-var-too-narrow')
 Check 'dry run proposes exactly one edit' (@($dry | Where-Object { $_ -match '^\s+replace L' }).Count -eq 1) ($dry -join ' | ')

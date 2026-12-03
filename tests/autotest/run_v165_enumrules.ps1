@@ -88,7 +88,7 @@ Write-Host 'DEFAULT OFF + CATALOG' -ForegroundColor Cyan
 $plain = @(); foreach ($pf in Get-ChildItem $Src -Filter *.pas) { $plain += Get-Lint @('lint', $pf.FullName, '--db', $Db, '--config', $Cfg) }
 $leak = @($plain | Where-Object { $Rules -contains (RuleOf $_) })
 Check 'no new rule fires without --rule / --enable (the plain run did report other rules)' (($leak.Count -eq 0) -and ($plain.Count -gt 0)) "($($plain.Count) findings, $($leak.Count) leaked)"
-$cat = (Get-Raw @('rules', '--json')) | ConvertFrom-Json
+$cat = (Get-Raw @('rules', '--json')) | ConvertFrom-Json | ForEach-Object { $_ }
 foreach ($rule in $Rules) {
   $row = @($cat.rules | Where-Object { $_.id -eq $rule })
   Check "rules lists $rule as a hint, OFF by default" (($row.Count -eq 1) -and ($row[0].default_severity -eq 'hint') -and (-not $row[0].default_enabled)) "($($row | ConvertTo-Json -Compress))"

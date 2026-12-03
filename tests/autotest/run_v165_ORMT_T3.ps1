@@ -200,7 +200,7 @@ try {  # a repository with one table ORDERS (ID key, NAME), made through the pro
   # L10 --json
   $c = CaseOf 'l10' { param($t) LegacyCreate $t }
   $r = RunJson (@('repo', 'adopt-regions', '--repo', $rp, '--server-dir', $c[0], '--table', 'ORDERS', '--json'))
-  $j = $null; try { $j = $r.Out | ConvertFrom-Json -ErrorAction Stop } catch { }
+  $j = $null; try { $j = $r.Out | ConvertFrom-Json -ErrorAction Stop | ForEach-Object { $_ } } catch { }
   $srvJ = if ($j) { @($j.units | Where-Object { $_.file -like '*uORDERS_SERVER.PAS' })[0] } else { $null }
   $crJ = if ($srvJ) { @($srvJ.adopted | Where-Object { $_.id -eq 'A-CREATE' })[0] } else { $null }
   $rrJ = if ($srvJ) { @($srvJ.adopted | Where-Object { $_.id -eq 'A-READROW' })[0] } else { $null }

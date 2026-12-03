@@ -208,7 +208,7 @@ try {  # a repository with one table ORDERS (ID key, NAME), made through the pro
   $d = NewCase 'a7'
   $hashes = @($names | ForEach-Object { Hash (Join-Path $d $_) })
   $r = RunJson (@('repo', 'adopt-regions', '--repo', $rp, '--code-dir', $d, '--server-dir', $d, '--client-dir', $d, '--table', 'ORDERS', '--json'))
-  $j = $null; try { $j = $r.Out | ConvertFrom-Json -ErrorAction Stop } catch { }
+  $j = $null; try { $j = $r.Out | ConvertFrom-Json -ErrorAction Stop | ForEach-Object { $_ } } catch { }
   $srvJ = if ($j) { @($j.units | Where-Object { $_.file -like '*uORDERS_SERVER.PAS' })[0] } else { $null }
   Check 'A7a adopt-regions --json: one document, verb, apply=false, units with adopted / kept, summary, nothing written' (
     ($r.Code -eq 0) -and ($null -ne $j) -and ($j.verb -eq 'adopt-regions') -and ($j.apply -eq $false) -and (@($j.units).Count -eq 4) -and
@@ -218,7 +218,7 @@ try {  # a repository with one table ORDERS (ID key, NAME), made through the pro
   Check 'A7d fresh units: no generated member is listed as kept (members inside numbered regions are silent)' (($null -ne $j) -and
     (@($j.units | ForEach-Object { @($_.kept) } | Where-Object { $_ }).Count -eq 0) -and (@($j.units | Where-Object { $_.file -like '*uORDERS.PAS' })[0].adopted.Count -ge 3))
   $r = RunJson @('repo', 'update-orm', '--repo', $rp, '--code-dir', $d, '--server-dir', $d, '--client-dir', $d, '--table', 'ORDERS', '--json')
-  $j = $null; try { $j = $r.Out | ConvertFrom-Json -ErrorAction Stop } catch { }
+  $j = $null; try { $j = $r.Out | ConvertFrom-Json -ErrorAction Stop | ForEach-Object { $_ } } catch { }
   Check 'A7b update-orm --json (T7 plan): one document with units (kind, regions, uses), skipped and a summary' (
     ($r.Code -eq 0) -and ($null -ne $j) -and ($j.verb -eq 'update-orm') -and (@($j.units).Count -eq 4) -and
     ($null -ne $j.units[0].kind) -and ($null -ne $j.summary) -and ($null -ne $j.summary.unchanged) -and ($j.summary.refused -eq 0)) $r.Out
@@ -226,7 +226,7 @@ try {  # a repository with one table ORDERS (ID key, NAME), made through the pro
   $fu = Join-Path $d 'uORDERS.PAS'
   WriteText $fu ((ReadText $fu) -replace "(?m)^implementation[ \t]*\r\n", "implementation`r`n`r`n{`$REGION 'DB-RAD 4'}`r`n")
   $r = RunJson (@('repo', 'adopt-regions', '--repo', $rp, '--code-dir', $d, '--server-dir', $d, '--client-dir', $d, '--table', 'ORDERS', '--json'))
-  $j = $null; try { $j = $r.Out | ConvertFrom-Json -ErrorAction Stop } catch { }
+  $j = $null; try { $j = $r.Out | ConvertFrom-Json -ErrorAction Stop | ForEach-Object { $_ } } catch { }
   Check 'A7c --json with a refused unit: skipped[] names it refused, summary.refused = 1' (($null -ne $j) -and ($j.summary.refused -eq 1) -and
     (@($j.skipped | Where-Object { $_.refused -and $_.text -like '*uORDERS.PAS*' }).Count -eq 1)) $r.Out
 

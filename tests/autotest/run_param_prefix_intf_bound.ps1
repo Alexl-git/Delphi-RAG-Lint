@@ -93,7 +93,7 @@ end.
   $db = Join-Path $WorkDir 'p.sqlite'
   & { $ErrorActionPreference = 'Continue'; & $Exe index $src --db $db 2>&1 | ForEach-Object { "$_" } } | Out-Null
   $raw = & { $ErrorActionPreference = 'Continue'; & $Exe lint-all --db $db --rule param-name-prefix --json --quiet 2>$null } | Out-String
-  $rows = @(); $b = $raw.IndexOf('['); if ($b -ge 0) { $rows = @(($raw.Substring($b) | ConvertFrom-Json) | ForEach-Object { $_ }) }
+  $rows = @(); $b = $raw.IndexOf('['); if ($b -ge 0) { $rows = @(($raw.Substring($b) | ConvertFrom-Json | ForEach-Object { $_ }) | ForEach-Object { $_ }) }
   $rows | ForEach-Object { Write-Host ("    {0}:{1} {2}" -f [IO.Path]::GetFileName($_.file_path), $_.start_line, $_.message) }
   function At($file, $line) { @($rows | Where-Object { $_.file_path -match "$file\.pas$" -and [int]$_.start_line -eq $line }).Count }
   Check 'BOUND: TStoreImpl.Save Obj (uImpl.pas:11) silent' ((At 'uImpl' 11) -eq 0)
@@ -116,7 +116,7 @@ end.
   $pdb = Join-Path $WorkDir 'prj.sqlite'
   & { $ErrorActionPreference = 'Continue'; & $Exe index $psrc --db $pdb 2>&1 | ForEach-Object { "$_" } } | Out-Null
   $lraw = & { $ErrorActionPreference = 'Continue'; & $Exe lint $pf --db $pdb --library-db $ldb --rule param-name-prefix --json --quiet 2>$null } | Out-String
-  $lrows = @(); $lb = $lraw.IndexOf('['); if ($lb -ge 0) { $lrows = @(($lraw.Substring($lb) | ConvertFrom-Json) | ForEach-Object { $_ }) }
+  $lrows = @(); $lb = $lraw.IndexOf('['); if ($lb -ge 0) { $lrows = @(($lraw.Substring($lb) | ConvertFrom-Json | ForEach-Object { $_ }) | ForEach-Object { $_ }) }
   Check 'LIBRARY: TRunner.Run Ctx (uUseLib.pas:11, ILibSvc in the library only) silent under lint --rule' (@($lrows | Where-Object { [int]$_.start_line -eq 11 }).Count -eq 0)
   Check 'LIBRARY control: TRunner.Other Num (uUseLib.pas:12) fires' (@($lrows | Where-Object { [int]$_.start_line -eq 12 }).Count -eq 1)
 } finally { [IO.Directory]::Delete($WorkDir, $true) }

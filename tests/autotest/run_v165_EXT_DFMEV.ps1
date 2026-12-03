@@ -41,7 +41,7 @@ Check 'I1 no file FAILED to index (EXTFIX-165)' ($ixLog -notmatch 'FAILED to ind
 $q = 'SELECT s.qualified_name, COALESCE(f.dfm_event, '''') FROM symbols s JOIN symbol_facts f ON f.symbol_id = s.id'
 $raw = (& { $ErrorActionPreference = 'Continue'; & $Exe sql --query $q --db $Db --json --limit 0 2>$null }) -join "`n"
 $facts = @{}
-try { $j = $raw | ConvertFrom-Json; foreach ($r in $j.rows) { $facts[[string]$r[0]] = [string]$r[1] } } catch { }
+try { $j = $raw | ConvertFrom-Json | ForEach-Object { $_ }; foreach ($r in $j.rows) { $facts[[string]$r[0]] = [string]$r[1] } } catch { }
 Check 'facts read back (instrument: >= 10 routine rows)' ($facts.Count -ge 10) ("got " + $facts.Count + " rows; raw: " + $raw.Substring(0, [Math]::Min(300, $raw.Length)))
 
 function Ev([string]$QName) { if ($facts.ContainsKey($QName)) { return $facts[$QName] } return '<no row>' }

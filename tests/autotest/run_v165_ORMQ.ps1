@@ -73,9 +73,10 @@ try {
     '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"find_callers","arguments":{"name":"Assign","receiver_type":"TGen*"}}}')
   [IO.File]::WriteAllText($in, (($req -join "`n") + "`n"), [Text.Encoding]::ASCII)
   $proc = Start-Process $Exe -ArgumentList 'serve', '--db', "`"$db`"" -WorkingDirectory $work -RedirectStandardInput $in -RedirectStandardOutput $out -RedirectStandardError $err -NoNewWindow -PassThru
+  $null = $proc.Handle
   if (-not $proc.WaitForExit(60000)) { $proc.Kill(); Check $false 'MCP serve ended within 60 s' }
   $reply = @(Get-Content -LiteralPath $out | Where-Object { $_ -match '"id":\s*1\b' }) | Select-Object -First 1
-  $txt = if ($reply) { (($reply | ConvertFrom-Json).result.content | ForEach-Object { $_.text }) -join "`n" } else { '' }
+  $txt = if ($reply) { (($reply | ConvertFrom-Json | ForEach-Object { $_ }).result.content | ForEach-Object { $_.text }) -join "`n" } else { '' }
   Check ($txt -match '2 caller\(s\) with receiver type matching "TGen\*"') "MCP find_callers receiver_type TGen* gives 2 sites (got: $($txt -replace "`r?`n", ' | '))"
   Write-Host 'T13 query regions'
   $rj = Run @('query', 'regions', '--file', $pas, '--db', $db, '--json')

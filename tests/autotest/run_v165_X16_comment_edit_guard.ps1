@@ -63,7 +63,7 @@ try {
   }
 
   function Invoke-Guard([string]$Name) {
-    $o = & pwsh -NoProfile -File "$work\tests\autotest\$Name" 2>&1 | Out-String
+    $o = & { $ErrorActionPreference = 'Continue'; & pwsh -NoProfile -File "$work\tests\autotest\$Name" 2>&1 | ForEach-Object { "$_" } } | Out-String
     [pscustomobject]@{ Exit = $LASTEXITCODE; Out = $o }
   }
   # Pin a guard on the copy: a probe version line makes it print the CURRENT <version>|<hash>.
