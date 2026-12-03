@@ -1,0 +1,69 @@
+unit ConcatPrecision;
+
+interface
+
+procedure P;
+
+implementation
+
+procedure P;
+var
+  i, k, Count: Integer;
+  S: string;
+  C: Char;
+  Arr: TArray<Integer>;
+begin
+  i := 0; k := 0; Count := 2; S := ''; C := 'x';
+  Arr := nil;
+  while i < 10 do
+  begin
+    S := S + C;
+    S := S + 'x';
+    i := i + 1;
+    k := k - 1;
+    k := k + 2;
+    i := i + Count;
+    Arr := Arr + [i];
+  end;
+  Writeln(S, i, k, Length(Arr));
+end;
+
+procedure Q;
+var
+  T, U, V, W, Acc: string;
+  j, k2: Integer;
+begin
+  Acc := ''; U := ''; V := ''; W := '';
+  for j := 1 to 10 do
+  begin
+    T := 'row ';
+    T := T + IntToStr(j);
+    U := U + 'a';
+    Writeln(T, U);
+  end;
+  for j := 1 to 10 do
+  begin
+    W := W + 'c';
+    Writeln(W);
+    W := '';
+  end;
+  for j := 1 to 10 do
+  begin
+    Acc := Acc + 'd';
+    if j = 5 then Acc := '';
+  end;
+  for j := 1 to 10 do
+  begin
+    T := T + 'e';
+    T := Trim(T);
+  end;
+  for j := 1 to 10 do
+  begin
+    for k2 := 1 to 3 do V := V + 'f';
+    Writeln(V);
+    V := '';
+  end;
+  Writeln(Acc, T);
+end;
+
+end.

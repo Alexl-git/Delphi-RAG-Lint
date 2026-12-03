@@ -1,0 +1,113 @@
+unit Fx7;
+
+interface
+
+type
+  TAcc = class
+    FText: string;
+    procedure Grow(const L: TArray<string>);
+  end;
+
+function SumI(const Names: TArray<string>): Integer;
+function SumD(const V: TArray<Double>): Double;
+function SumL(N: Integer): Int64;
+function SumC(const V: TArray<Currency>): Currency;
+function SumInline(N: Integer): Integer;
+function JoinSec(const L: TArray<string>): string;
+function JoinInl(const L: TArray<string>): string;
+function JoinRes(const L: TArray<string>): string;
+function JoinChr(const L: TArray<Char>): string;
+
+implementation
+
+function SumI(const Names: TArray<string>): Integer;
+begin
+  Result := 0;
+  for var I := 0 to High(Names) do
+    Result := Result + I; { NUM_SUMI }
+end;
+
+function SumD(const V: TArray<Double>): Double;
+begin
+  Result := 0;
+  for var X in V do
+    Result := Result + X; { NUM_SUMD }
+end;
+
+function SumL(N: Integer): Int64;
+var
+  Total, K: Int64;
+begin
+  Total := 0;
+  K := N;
+  while K > 0 do
+  begin
+    Total := Total + K; { NUM_SUML }
+    Dec(K);
+  end;
+  Result := Total;
+end;
+
+function SumC(const V: TArray<Currency>): Currency;
+var
+  Cur: Currency;
+begin
+  Cur := 0;
+  for var X in V do
+    Cur := Cur + X; { NUM_SUMC }
+  Result := Cur;
+end;
+
+function SumInline(N: Integer): Integer;
+begin
+  var Acc: Integer := 0;
+  for var I := 1 to N do
+    Acc := Acc + I; { NUM_INLINE }
+  Result := Acc;
+end;
+
+function JoinSec(const L: TArray<string>): string;
+var
+  S: string;
+begin
+  S := '';
+  for var X in L do
+    S := S + X; { STR_SEC }
+  Result := S;
+end;
+
+function JoinInl(const L: TArray<string>): string;
+begin
+  var Acc: string := '';
+  for var X in L do
+    Acc := Acc + X; { STR_INL }
+  var Acc2 := '';
+  for var X in L do
+    Acc2 := Acc2 + X; { STR_UNTYPED }
+  Result := Acc + Acc2;
+end;
+
+function JoinRes(const L: TArray<string>): string;
+begin
+  Result := '';
+  for var X in L do
+    Result := Result + X; { STR_RES }
+end;
+
+function JoinChr(const L: TArray<Char>): string;
+var
+  Line: string;
+begin
+  Line := '';
+  for var X in L do
+    Line := Line + X; { CHR }
+  Result := Line;
+end;
+
+procedure TAcc.Grow(const L: TArray<string>);
+begin
+  for var X in L do
+    FText := FText + X; { FIELD }
+end;
+
+end.

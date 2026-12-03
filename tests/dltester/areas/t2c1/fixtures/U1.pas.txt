@@ -1,0 +1,20 @@
+unit U1;
+
+interface
+
+procedure Go;
+
+implementation
+
+procedure Go;
+var
+  Idle: Integer;
+begin
+  try
+    Writeln('x');
+  except
+    Writeln('failed');
+  end;
+end;
+
+end.

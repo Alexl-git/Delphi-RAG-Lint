@@ -1,0 +1,8 @@
+program App;
+
+uses
+  U1 in 'U1.pas';
+
+begin
+  Go;
+end.
