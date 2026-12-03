@@ -113,6 +113,8 @@ try {
   Check 'C9 TDBGrid2 (no persistent columns): 6 applied, the remark says it showed every field before' (($r.Code -eq 0) -and ($r.Out -match 'applied 6, written 1') -and ($r.Out -match 'DBGrid2 had no persistent columns')) $r.Out
   $r = Run @('--dfm', $dfm, '--to', 'tvOrders')
   Check 'C10 a second write has nothing to do' (($r.Code -eq 0) -and ($r.Out -match '0 changes, 0 blocked') -and ($r.Out -match 'tvOrders has a column for every field and entry of ORDERS already')) $r.Out
+  $r = Run @('--dfm', $dfm, '--to', 'tvOrders', '--table', 'ORDER_TOTALS')
+  Check 'C10b (1.65 FR165) --table ORDER_TOTALS: the internal-calc and the aggregate field are offered (2 changes, none blocked), the aggregate with its note (RED on 1.64: 0 changes)' (($r.Code -eq 0) -and ($r.Out -match '2 changes, 0 blocked') -and ($r.Out -match 'tvOrdersINTERNAL:  -> TcxGridDBColumn INTERNAL \(internal calculated\)') -and ($r.Out -match 'tvOrdersSUMQTY:  -> TcxGridDBColumn SUMQTY \(aggregate\)') -and ($r.Out -match 'every row shows the same value')) $r.Out
 
   # ---- part 2b (1.61 FR2-VIEWS-W): banded and layout views ----
   $viewsFix = Join-Path $Repo 'tests\fixtures\fieldrepo\gridviews'
