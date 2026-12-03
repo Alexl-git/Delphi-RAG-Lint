@@ -664,7 +664,9 @@ $effectiveTimeout = $(if ($Jobs -gt 1) { $TimeoutSec * 2 } else { $TimeoutSec })
 # 1.52.3 INT-FINAL (2026-11-22): run_lint_tests took 1135 s standalone at INT-W2b and 1423 s standalone
 # (458/0) on the merged INT-FINAL build -- TIMEOUT at 1200 both in the -Jobs 4 battery and serially;
 # floor raised to 2100 (~1.5x the measured standalone time).
-$RunnerBudgetSec = @{ 'run_doctests_v021.ps1' = 3000; 'run_lint_tests.ps1' = 2100; 'run_fix_fixtures.ps1' = 1200; 'run_docregions_equivalence.ps1' = 2400 }
+$RunnerBudgetSec = @{ 'run_doctests_v021.ps1' = 3000; 'run_lint_tests.ps1' = 2100; 'run_fix_fixtures.ps1' = 1200; 'run_docregions_equivalence.ps1' = 2400; 'run_featuregen_tests.ps1' = 1500 }
+# run_featuregen_tests (v164 BATTFIX): builds FeatureGenTests + harvests the live plugin index; 794 s in the 1.63 INT
+# battery (-Jobs, budget 1200) and 918 s on 2026-11-29 -> TIMEOUT at the serial 600 s default in 1.64 INT; floor 1500 s.
 # run_docregions_equivalence: 14 engine runs per project over a copy of a real DB; measured standalone 2026-11-16
 # 627 s for TableTools370P ALONE (DataCopy + YADF took the first ~550 s of the 600 s default) -> floor 2400 s.
 
