@@ -131,12 +131,12 @@ begin
   var Target: string:= TDLWorkDir.CopyInto(Src, FWork);
   var Bak: string:= Target + '.bak';
   var Head: TArray<string>;
-  if pForm = 'file' then
+  if pForm = 'file' then  // dl:ok ifthen-to-if-expression@5f0e -- REVIEWED 2026-12-03 DTEST1b: the ternary does not infer a dynamic-array literal type
     Head:= ['lint', '--file', Target]
   else
     Head:= ['lint', Target];
   if TFile.Exists(Bak) then
-    TFile.Delete(Bak);
+    TFile.Delete(Bak);  // dl:ok stat-gated-destructive@eebe -- REVIEWED 2026-12-03 DTEST1b: reset of a scratch file in a private work folder; a failed stat only skips a reset the next write replaces
   var Before: TArray<Byte>:= TFix.Bytes(Target);
   Result.Preview:= TFix.Rows(TDLEngine.Run(Head + ['--fix', '--fix-line', '7', '--fix-rule', RULE, '--json'], FWork).StdOut);
   var After: TArray<Byte>:= TFix.Bytes(Target);
@@ -144,11 +144,11 @@ begin
   Result.PreviewBak:= TFile.Exists(Bak);
   TDLWorkDir.CopyInto(Src, FWork);
   if TFile.Exists(Bak) then
-    TFile.Delete(Bak);
+    TFile.Delete(Bak);  // dl:ok stat-gated-destructive@eebe -- REVIEWED 2026-12-03 DTEST1b: reset of a scratch file in a private work folder; a failed stat only skips a reset the next write replaces
   Result.Apply:= TFix.Rows(TDLEngine.Run(Head + ['--fix', '--fix-line', '7', '--fix-rule', RULE, '--json', '--apply'],
     FWork).StdOut);
   var Lines: TArray<string>:= TFile.ReadAllLines(Target);
-  Result.Line7:= (if Length(Lines) >= 7 then Lines[6] else '');  // dl:ok magic-literal@0472 -- REVIEWED 2026-12-03 DTEST1b: fixture line number of the old runner check
+  Result.Line7:= (if Length(Lines) >= 7 then Lines[6] else '');  // dl:ok magic-literal@a04a -- REVIEWED 2026-12-03 DTEST1b: fixture line number / expected count of the old runner check
   Result.ApplyBak:= TFile.Exists(Bak);
   Result.BakText:= (if Result.ApplyBak then TFile.ReadAllText(Bak) else '');
 end;
@@ -179,7 +179,7 @@ procedure TDLFixSingleTest.PreviewLine(const pForm: string);
 var
   Row: TFixRow;
 begin
-  Assert.IsTrue(FRuns[FormIndex(pForm)].Preview.First(RULE, Row) and (Row.Line = 7), 'line = 7');  // dl:ok magic-literal@0472 -- REVIEWED 2026-12-03 DTEST1b: fixture line number of the old runner check
+  Assert.IsTrue(FRuns[FormIndex(pForm)].Preview.First(RULE, Row) and (Row.Line = 7), 'line = 7');  // dl:ok magic-literal@960a -- REVIEWED 2026-12-03 DTEST1b: fixture line number / expected count of the old runner check
 end;
 
 procedure TDLFixSingleTest.PreviewFixable(const pForm: string);

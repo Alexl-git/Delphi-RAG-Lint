@@ -72,12 +72,12 @@ end;
 
 procedure TDLFixRespectsConfigTest.DisabledRuleLineUnchanged;
 begin
-  Assert.IsTrue((Length(FLines) > 11) and (FLines[11].Trim = 'X := X;'), 'line 12 must stay X := X;');  // dl:ok magic-literal@0472 -- REVIEWED 2026-12-03 DTEST1b: fixture line number of the old runner check
+  Assert.IsTrue((Length(FLines) > 11) and (FLines[11].Trim = 'X := X;'), 'line 12 must stay X := X;');  // dl:ok magic-literal@f739 -- REVIEWED 2026-12-03 DTEST1b: fixture line number / expected count of the old runner check
 end;
 
 procedure TDLFixRespectsConfigTest.EnabledRuleLineFixed;
 begin
-  Assert.IsTrue((Length(FLines) > 13) and (FLines[13].Trim = 'B := Flag;'), 'line 14 must be B := Flag;');  // dl:ok magic-literal@0472 -- REVIEWED 2026-12-03 DTEST1b: fixture line number of the old runner check
+  Assert.IsTrue((Length(FLines) > 13) and (FLines[13].Trim = 'B := Flag;'), 'line 14 must be B := Flag;');  // dl:ok magic-literal@5b9e -- REVIEWED 2026-12-03 DTEST1b: fixture line number / expected count of the old runner check
 end;
 
 initialization

@@ -160,7 +160,7 @@ begin
     Exit(-1);
   Result:= 0;
   for var R: TFixRow in Rows.Items do
-    if (R.Rule = pRule) and (TPath.GetFileName(R.FileName) = pFileName) and R.Message.Contains(pNeedle) then
+    if (R.Rule = pRule) and (TPath.GetFileName(R.FileName) = pFileName) and R.Message.Contains(pNeedle) then  // dl:ok filename-compare-case@9b04 -- REVIEWED 2026-12-03 DTEST1b: both names come from the same Windows API on one scratch tree
       Inc(Result);
 end;
 
@@ -256,7 +256,7 @@ begin
   var C: TStoreCase:= CopyCase(FWork, 'uses', 'unused-unit-in-uses');
   Rec('uses.ubhelp', 'ubhelp reported', AllRows(C, 'unused-unit-in-uses', 'uuses.pas', '''ubhelp''') = 1);
   Rec('uses.leading', 'leading-comma entries reported (2 + 2)',
-    (AllRows(C, 'unused-unit-in-uses', 'uusesl1.pas', '''') = 2) and (AllRows(C, 'unused-unit-in-uses', 'uusesl2.pas', '''') = 2));  // dl:ok magic-literal@0472 -- REVIEWED 2026-12-03 DTEST1b: expected finding counts of the old runner check
+    (AllRows(C, 'unused-unit-in-uses', 'uusesl1.pas', '''') = 2) and (AllRows(C, 'unused-unit-in-uses', 'uusesl2.pas', '''') = 2));
   Rec('uses.uihelp', 'uihelp reported with its initialization caveat',
     AllRows(C, 'unused-unit-in-uses', 'uuses.pas', '''uihelp''') = 1);
   FixAll(C, 'unused-unit-in-uses', nil);
@@ -289,22 +289,22 @@ begin
     'class function TBox.IsBox: Boolean;', 'begin', '  Result:= Self.ClassName = ''TBox'';', 'end;', '',
     'function TBox.IsForm(X: TObject): Boolean;', 'begin', '  Result:= X.ClassName = ''TNoSuchForm'';', 'end;', '', 'end.']);
   var MBefore: string:= TFile.ReadAllText(M.FileName);
-  Rec('clsmeta.fires', 'rule fires twice', Fires(M, 'classname-string-compare', nil) = 2);  // dl:ok magic-literal@0472 -- REVIEWED 2026-12-03 DTEST1b: expected finding count of the old runner check
+  Rec('clsmeta.fires', 'rule fires twice', Fires(M, 'classname-string-compare', nil) = 2);
   FixOnce(M, 'classname-string-compare', nil);
   Rec('clsmeta.same', 'metaclass compares must stay', TFile.ReadAllText(M.FileName) = MBefore);
 end;
 
-procedure TDLFixStoreFixesTest.ScenarioEmpty;
+procedure TDLFixStoreFixesTest.ScenarioEmpty;  // dl:ok duplicate-code@b9e3 -- REVIEWED 2026-12-03 DTEST1b: scaffolding repeated per twin on purpose; each twin stays standalone like its old runner
 begin
   var L: TStoreCase:= NewCase(FWork, 'emptylive', ['unit uemptylive;', '', 'interface', '', 'type', '  TBox = class',
     '  public', '    procedure AfterConstruction; override;', '    procedure Hook;', '    procedure Run;', '  end;', '',
     'implementation', '', 'procedure TBox.AfterConstruction;', 'begin', 'end;', '', 'procedure TBox.Hook;', 'begin', 'end;',
     '', 'procedure TBox.Run;', 'begin', '  Hook;', 'end;', '', 'end.']);
   var LBefore: string:= TFile.ReadAllText(L.FileName);
-  Rec('emptylive.fires', 'rule fires twice', Fires(L, 'empty-procedure-body', nil) = 2);  // dl:ok magic-literal@0472 -- REVIEWED 2026-12-03 DTEST1b: expected finding count of the old runner check
+  Rec('emptylive.fires', 'rule fires twice', Fires(L, 'empty-procedure-body', nil) = 2);
   FixOnce(L, 'empty-procedure-body', nil);
   Rec('emptylive.same', 'override and called empty bodies must stay', TFile.ReadAllText(L.FileName) = LBefore);
-  var S: TStoreCase:= NewCase(FWork, 'emptystale', ['unit uemptystale;', '', 'interface', '', 'procedure Run;', '',
+  var S: TStoreCase:= NewCase(FWork, 'emptystale', ['unit uemptystale;', '', 'interface', '', 'procedure Run;', '',  // dl:ok duplicate-code@8957 -- REVIEWED 2026-12-03 DTEST1b: scaffolding repeated per twin on purpose; each twin stays standalone like its old runner
     'implementation', '', 'procedure Lonely;', 'begin', 'end;', '', 'procedure Other;', 'begin', 'end;', '', 'procedure Run;',
     'begin', '  Other;', 'end;', '', 'end.']);
   FixOnce(S, 'empty-procedure-body', nil);
@@ -359,7 +359,7 @@ end;
 procedure TDLFixStoreFixesTest.Check(const pKey: string);
 begin
   Assert.IsTrue(FOk.ContainsKey(pKey), 'the scenario recorded no result for ' + pKey);
-  Assert.IsTrue(FOk[pKey], pKey + ': ' + FWhy[pKey]);
+  Assert.IsTrue(FOk[pKey], pKey + ': ' + FWhy[pKey]);  // dl:ok dictionary-get-without-check@a792 -- REVIEWED 2026-12-03 DTEST1b: key asserted present on the line before; a miss is a test failure
 end;
 
 initialization

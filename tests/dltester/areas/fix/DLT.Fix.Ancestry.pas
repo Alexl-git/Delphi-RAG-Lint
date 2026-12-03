@@ -165,7 +165,7 @@ begin
   end;
 end;
 
-procedure TDLFixAncestryTest.ChildNotUnrelated;
+procedure TDLFixAncestryTest.ChildNotUnrelated;  // dl:ok duplicate-code@9391 -- REVIEWED 2026-12-03 DTEST1b: scaffolding repeated per twin on purpose; each twin stays standalone like its old runner
 begin
   var Root: TJSONValue:= TFix.JsonFrom(TDLEngine.Run(['query', 'ancestors', '--name', 'TChild', '--of', 'TUnrelated',
     '--db', FDb, '--json'], FWork).StdOut, '{');

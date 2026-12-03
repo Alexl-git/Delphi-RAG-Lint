@@ -118,7 +118,7 @@ begin
   TDLWorkDir.CopyInto(TFX.Fixture('tests\autofix\fixtures\proj\unitb.pas'), FWork);
   for var F: string in [FA + '.bak', FB + '.bak'] do
     if TFile.Exists(F) then
-      TFile.Delete(F);
+      TFile.Delete(F);  // dl:ok stat-gated-destructive@46de -- REVIEWED 2026-12-03 DTEST1b: reset of a scratch file in a private work folder; a failed stat only skips a reset the next write replaces
   Inc(FDbNo);  // the in-process engine keeps the previous index open, so every reset gets its own file
   FDb:= TPath.Combine(FWork, 'proj' + IntToStr(FDbNo) + '.sqlite');
   TFX.Index(FWork, FDb, FWork);
@@ -224,7 +224,7 @@ end;
 
 procedure TDLFixProjectTest.JsonTwoElements;
 begin
-  Assert.IsTrue(FJson.Parsed and (Length(FJson.Items) = 2), 'rows: ' + FJson.Summary);  // dl:ok magic-literal@0472 -- REVIEWED 2026-12-03 DTEST1b: expected row count of the old runner check
+  Assert.IsTrue(FJson.Parsed and (Length(FJson.Items) = 2), 'rows: ' + FJson.Summary);
 end;
 
 procedure TDLFixProjectTest.JsonARule;
@@ -276,7 +276,7 @@ end;
 
 procedure TDLFixProjectTest.ApplyAParens;
 begin
-  Assert.IsTrue((Length(FLinesA) >= 7) and (FLinesA[6].Trim = 'X := (A + B);'), 'unita line 7');  // dl:ok magic-literal@0472 -- REVIEWED 2026-12-03 DTEST1b: fixture line number of the old runner check
+  Assert.IsTrue((Length(FLinesA) >= 7) and (FLinesA[6].Trim = 'X := (A + B);'), 'unita line 7');  // dl:ok magic-literal@30f8 -- REVIEWED 2026-12-03 DTEST1b: fixture line number / expected count of the old runner check
 end;
 
 procedure TDLFixProjectTest.ApplyANoDoubleParens;
@@ -295,7 +295,7 @@ end;
 
 procedure TDLFixProjectTest.ApplyBLineCount;
 begin
-  Assert.AreEqual<Integer>(9, Length(FLinesB), 'unitb line count');  // dl:ok magic-literal@0472 -- REVIEWED 2026-12-03 DTEST1b: expected line count of the old runner check
+  Assert.AreEqual<Integer>(9, Length(FLinesB), 'unitb line count');
 end;
 
 procedure TDLFixProjectTest.ApplyBakA;

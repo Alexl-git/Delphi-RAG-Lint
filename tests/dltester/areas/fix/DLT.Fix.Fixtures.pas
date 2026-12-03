@@ -69,7 +69,7 @@ type
     function GetCaseParams(const pMethodName: string; const pCaseNumber: Integer): TValueArray; override;
   end;
 
-constructor TDLFixFixtureProvider.Create;  // dl:ok missing-inherited-ctor -- REVIEWED 2026-12-03 DTEST1b: TTestDataProvider.Create is abstract; calling inherited raises EAbstractError
+constructor TDLFixFixtureProvider.Create;  // dl:ok missing-inherited-ctor@9c9d -- REVIEWED 2026-12-03 DTEST1b: TTestDataProvider.Create is abstract; calling inherited raises EAbstractError
 begin
   var Names: TList<string>:= TList<string>.Create;
   try

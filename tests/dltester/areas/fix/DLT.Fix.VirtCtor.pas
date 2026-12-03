@@ -67,13 +67,13 @@ end;
 
 procedure TDLFixVirtCtorTest.FiresOnVirtual;
 begin
-  Assert.IsTrue(Has(23), FRows.Summary);  // dl:ok magic-literal@0472 -- REVIEWED 2026-12-03 DTEST1b: fixture line number of the old runner check
+  Assert.IsTrue(Has(23), FRows.Summary);  // dl:ok large-magic-number@4433,magic-literal@4433 -- REVIEWED 2026-12-03 DTEST1b: fixture line number / expected count of the old runner check
 end;
 
 procedure TDLFixVirtCtorTest.SilentOnNonVirtual;
 begin
-  Assert.IsTrue(Has(23), 'positive control: the rule fired on the virtual call: ' + FRows.Summary);  // dl:ok magic-literal@0472 -- REVIEWED 2026-12-03 DTEST1b: fixture line number of the old runner check
-  Assert.IsFalse(Has(24), 'fires on the non-virtual call');  // dl:ok magic-literal@0472 -- REVIEWED 2026-12-03 DTEST1b: fixture line number of the old runner check
+  Assert.IsTrue(Has(23), 'positive control: the rule fired on the virtual call: ' + FRows.Summary);  // dl:ok large-magic-number@f590,magic-literal@f590 -- REVIEWED 2026-12-03 DTEST1b: fixture line number / expected count of the old runner check
+  Assert.IsFalse(Has(24), 'fires on the non-virtual call');  // dl:ok magic-literal@fe3e -- REVIEWED 2026-12-03 DTEST1b: fixture line number / expected count of the old runner check
 end;
 
 initialization

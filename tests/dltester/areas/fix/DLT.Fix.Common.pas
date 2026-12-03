@@ -111,8 +111,8 @@ uses
   DLT.Process;
 
 const
-  RSVARS = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';
-  COMPILE_TIMEOUT_MS = 180000;  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST1b: dcc64 timeout in ms
+  RSVARS = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';  // dl:ok hardcoded-absolute-path@5c05 -- REVIEWED 2026-12-03 DTEST1b: the installed Delphi rsvars.bat as in the old runner; the compile check passes when it is absent
+  COMPILE_TIMEOUT_MS = 180000;
 
 function Tri(pObj: TJSONObject; const pName: string): TFixTri;
 begin
@@ -180,7 +180,7 @@ begin
   Result.Parsed:= False;
   var Root: TJSONValue:= JsonFrom(pText, '[');
   try
-    if not (Root is TJSONArray) then
+    if Root is not TJSONArray then
       Exit;
     Result.Parsed:= True;
     for var N: TJSONValue in TJSONArray(Root) do

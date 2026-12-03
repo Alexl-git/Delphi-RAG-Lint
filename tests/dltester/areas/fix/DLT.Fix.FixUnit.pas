@@ -119,7 +119,7 @@ end;
 
 procedure TDLFixUnitTest.ApplyParensStripped;
 begin
-  Assert.IsTrue((Length(FLines) >= 7) and (FLines[6].Trim = 'X := (A + B);'), 'line 7');  // dl:ok magic-literal@0472 -- REVIEWED 2026-12-03 DTEST1b: fixture line number of the old runner check
+  Assert.IsTrue((Length(FLines) >= 7) and (FLines[6].Trim = 'X := (A + B);'), 'line 7');  // dl:ok magic-literal@37e0 -- REVIEWED 2026-12-03 DTEST1b: fixture line number / expected count of the old runner check
 end;
 
 procedure TDLFixUnitTest.ApplySelfAssignmentRemoved;
@@ -133,7 +133,7 @@ end;
 
 procedure TDLFixUnitTest.ApplyLineCount;
 begin
-  Assert.AreEqual<Integer>(10, Length(FLines), 'line count after the fix');  // dl:ok magic-literal@0472 -- REVIEWED 2026-12-03 DTEST1b: expected line count of the old runner check
+  Assert.AreEqual<Integer>(10, Length(FLines), 'line count after the fix');
 end;
 
 procedure TDLFixUnitTest.ApplyBakWritten;

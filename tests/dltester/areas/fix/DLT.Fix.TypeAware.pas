@@ -73,31 +73,31 @@ end;
 
 procedure TDLFixTypeAwareTest.FloatEqualityViaAlias;
 begin
-  Assert.IsTrue(Has(FTc, 'float-equality-comparison', 30), FTc.Summary);  // dl:ok magic-literal@0472 -- REVIEWED 2026-12-03 DTEST1b: fixture line number of the old runner check
+  Assert.IsTrue(Has(FTc, 'float-equality-comparison', 30), FTc.Summary);
 end;
 
 procedure TDLFixTypeAwareTest.FreeAndNilOnInterface;
 begin
-  Assert.IsTrue(Has(FTc, 'freeandnil-on-interface', 31), FTc.Summary);  // dl:ok magic-literal@0472 -- REVIEWED 2026-12-03 DTEST1b: fixture line number of the old runner check
+  Assert.IsTrue(Has(FTc, 'freeandnil-on-interface', 31), FTc.Summary);  // dl:ok large-magic-number@80f0 -- REVIEWED 2026-12-03 DTEST1b: fixture line number / expected count of the old runner check
 end;
 
 procedure TDLFixTypeAwareTest.FreeAndNilSuppressedOnIClass;
 begin
-  Assert.IsTrue(FTc.Parsed and Has(FTc, 'float-equality-comparison', 30), 'positive control: the file was analysed: ' +  // dl:ok magic-literal@0472 -- REVIEWED 2026-12-03 DTEST1b: fixture line number of the old runner check
+  Assert.IsTrue(FTc.Parsed and Has(FTc, 'float-equality-comparison', 30), 'positive control: the file was analysed: ' +
     FTc.Summary);
-  Assert.IsFalse(Has(FTc, 'freeandnil-on-interface', 32), 'fires on the I-prefixed class');  // dl:ok magic-literal@0472 -- REVIEWED 2026-12-03 DTEST1b: fixture line number of the old runner check
+  Assert.IsFalse(Has(FTc, 'freeandnil-on-interface', 32), 'fires on the I-prefixed class');
 end;
 
 procedure TDLFixTypeAwareTest.StringEqualityNotOnInteger;
 begin
-  Assert.IsTrue(FSe.Parsed and Has(FSe, 'string-equality-comparison', 19), 'positive control: the file was analysed: ' +  // dl:ok magic-literal@0472 -- REVIEWED 2026-12-03 DTEST1b: fixture line number of the old runner check
+  Assert.IsTrue(FSe.Parsed and Has(FSe, 'string-equality-comparison', 19), 'positive control: the file was analysed: ' +  // dl:ok large-magic-number@9827 -- REVIEWED 2026-12-03 DTEST1b: fixture line number / expected count of the old runner check
     FSe.Summary);
-  Assert.IsFalse(Has(FSe, 'string-equality-comparison', 18), 'fires on the integer comparison');  // dl:ok magic-literal@0472 -- REVIEWED 2026-12-03 DTEST1b: fixture line number of the old runner check
+  Assert.IsFalse(Has(FSe, 'string-equality-comparison', 18), 'fires on the integer comparison');  // dl:ok large-magic-number@e175 -- REVIEWED 2026-12-03 DTEST1b: fixture line number / expected count of the old runner check
 end;
 
 procedure TDLFixTypeAwareTest.StringEqualityOnString;
 begin
-  Assert.IsTrue(Has(FSe, 'string-equality-comparison', 19), FSe.Summary);  // dl:ok magic-literal@0472 -- REVIEWED 2026-12-03 DTEST1b: fixture line number of the old runner check
+  Assert.IsTrue(Has(FSe, 'string-equality-comparison', 19), FSe.Summary);  // dl:ok large-magic-number@e602 -- REVIEWED 2026-12-03 DTEST1b: fixture line number / expected count of the old runner check
 end;
 
 initialization
