@@ -419,6 +419,7 @@ const
     '        Title.Caption = ''Status''' + NL +
     '      end>';
   NOTE_AGG = 'every row shows the same value';
+  KIND_NEW = 3; { the three rows of the test, each a new column }
 var
   VForm: TGridCopyForm;
   VRows: TArray<TGridWriteRow>;
@@ -431,7 +432,7 @@ begin
   VPlan := PlanGridWrite(VForm, Request('tvOrders', VRows));
   VText := string.Join('|', RenderGridWriteText(VPlan));
   Check('K1 a cxGrid view: internal-calc, aggregate and lookup each get a column, none blocked',
-    (Length(VPlan.Changes) = 3) and (Length(GridWriteDefaultIds(VPlan)) = 3), VText);
+    (Length(VPlan.Changes) = KIND_NEW) and (Length(GridWriteDefaultIds(VPlan)) = KIND_NEW), VText);
   Check('K2 the plan names the kinds and the aggregate''s note',
     VText.Contains('TcxGridDBColumn INTERNAL (internal calculated)') and VText.Contains('TcxGridDBColumn SUMQTY (aggregate)')
     and VText.Contains(NOTE_AGG) and VText.Contains('TcxGridDBColumn STATUS_NAME (lookup)'), VText);
@@ -442,7 +443,7 @@ begin
   VPlan := PlanGridWrite(VForm, Request('DBGrid1', VRows));
   VText := string.Join('|', RenderGridWriteText(VPlan));
   Check('K4 a TDBGrid: the three are offered too, none blocked, the aggregate''s note',
-    (Length(GridWriteDefaultIds(VPlan)) = 3) and VText.Contains(NOTE_AGG), VText);
+    (Length(GridWriteDefaultIds(VPlan)) = KIND_NEW) and VText.Contains(NOTE_AGG), VText);
   CheckText('K5 TDBGrid items: internal-calc and aggregate ReadOnly = True, lookup as a data field',
     OutputOf(ApplyGridWrite(VPlan, GridWriteDefaultIds(VPlan)), '.dfm'),
     Text(VForm.DfmBytes).Replace(GRID1_ANCHOR, '        Visible = True' + NL + '      end' + NL + KIND_ITEMS));
