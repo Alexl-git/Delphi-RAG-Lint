@@ -22,7 +22,7 @@ try {
   $before = (Get-ChildItem $work -File | Sort-Object Name | ForEach-Object { (Get-FileHash $_.FullName).Hash }) -join ','
   $out = (& { $ErrorActionPreference = 'Continue'; & $Exe reconcile-project (Join-Path $work 'P.dpk') --json 2>$null }) -join "`n"
   $rc = $LASTEXITCODE
-  $doc = $null; try { $doc = $out.Substring($out.IndexOf('{')) | ConvertFrom-Json } catch { }
+  $doc = $null; try { $doc = $out.Substring($out.IndexOf('{')) | ConvertFrom-Json | ForEach-Object { $_ } } catch { }
   Check (($rc -eq 0) -and ($null -ne $doc) -and ($null -ne $doc.PSObject.Properties['missing'])) "K1 .dpk accepted, JSON with 'missing' (exit $rc)"
   Check (($null -ne $doc) -and (@($doc.missing | Where-Object { ($_ | ConvertTo-Json -Compress) -match 'PkgB' }).Count -ge 1)) 'K2 PkgB (in contains, not in the .dproj) is missing'
   & { $ErrorActionPreference = 'Continue'; & $Exe reconcile-project (Join-Path $work 'P.dpk') --apply *> $null }

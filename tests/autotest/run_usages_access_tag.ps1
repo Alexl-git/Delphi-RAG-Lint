@@ -24,7 +24,7 @@ try {
   & { $ErrorActionPreference = 'Continue'; & $exePath index $scratch --db $db *> (Join-Path $scratch 'index.log') }
   if ($LASTEXITCODE -ne 0) { Write-Host "FATAL: index exit $LASTEXITCODE" -ForegroundColor Red; exit 2 }
   $raw = (& { $ErrorActionPreference = 'Continue'; & $exePath usages --name TCnt.FCount --db $db --format json 2>$null }) -join "`n"
-  $u = $raw.Substring($raw.IndexOf('{')) | ConvertFrom-Json
+  $u = $raw.Substring($raw.IndexOf('{')) | ConvertFrom-Json | ForEach-Object { $_ }
   $rows = @(@($u.reads) + @($u.writes) + @($u.calls)) | Where-Object { $_ }
   $tagged = @($rows | Where-Object { $_.PSObject.Properties['access'] })
   $modes = @($tagged | ForEach-Object { $_.access } | Sort-Object -Unique)

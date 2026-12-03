@@ -79,12 +79,12 @@ Write-Host 'E5 DEFAULT OFF + CATALOG' -ForegroundColor Cyan
 $all = Get-Lint @('lint-all', '--db', $Db, '--config', $Cfg)
 $leak = @($all | Where-Object { (RuleOf $_) -eq $Rule })
 Check "$Rule does not fire without --rule / --enable (the plain run did report other rules)" (($leak.Count -eq 0) -and (@($all).Count -gt 0)) "($(@($all).Count) findings, $($leak.Count) leaked)"
-$cat = (Get-Raw @('rules', '--json')) | ConvertFrom-Json
+$cat = (Get-Raw @('rules', '--json')) | ConvertFrom-Json | ForEach-Object { $_ }
 $row = @($cat.rules | Where-Object { $_.id -eq $Rule })
 Check "rules lists $Rule as a refactoring hint, OFF by default" (($row.Count -eq 1) -and ($row[0].category -eq 'refactoring') -and ($row[0].default_severity -eq 'hint') -and (-not $row[0].default_enabled)) "($($row | ConvertTo-Json -Compress))"
 
 Write-Host 'E1 repo enum-candidates (code + DFM)' -ForegroundColor Cyan
-$j = $null; try { $j = (Get-Raw @('repo', 'enum-candidates', '--db', $Db, '--json')) | ConvertFrom-Json } catch { $j = $null }
+$j = $null; try { $j = (Get-Raw @('repo', 'enum-candidates', '--db', $Db, '--json')) | ConvertFrom-Json | ForEach-Object { $_ } } catch { $j = $null }
 Check 'E1-0 --json answers, format enum-candidates/1, 2 units scanned' (($null -ne $j) -and ($j.format -eq 'enum-candidates/1') -and ($j.units -eq 2)) "($($j | ConvertTo-Json -Compress -Depth 2))"
 $ids = if ($null -ne $j) { @($j.candidates | ForEach-Object { $_.identity }) } else { @() }
 $status = if ($null -ne $j) { @($j.candidates | Where-Object { $_.identity -eq 'FIELD:STATUS' }) | Select-Object -First 1 } else { $null }
@@ -97,7 +97,7 @@ $mode = if ($null -ne $j) { @($j.candidates | Where-Object { $_.identity -match 
 Check 'E1-4 the field FMode (resolved symbol) with OP, CL' (($null -ne $mode) -and ($mode.identity -like 'SYM:*') -and (($mode.codeValues -join ',') -eq 'OP,CL')) "(ids: $($ids -join ', '))"
 $bad = @($ids | Where-Object { $_ -match '(FCount|FName|FCode|FFlag|FLevel|FBig|AOther)$' })
 Check 'E1-5 no near miss of EnumNeg is a candidate' ($bad.Count -eq 0) ($bad -join ', ')
-$jf = $null; try { $jf = (Get-Raw @('repo', 'enum-candidates', '--db', $Db, '--fields', 'kind', '--json')) | ConvertFrom-Json } catch { $jf = $null }
+$jf = $null; try { $jf = (Get-Raw @('repo', 'enum-candidates', '--db', $Db, '--fields', 'kind', '--json')) | ConvertFrom-Json | ForEach-Object { $_ } } catch { $jf = $null }
 Check 'E1-6 --fields kind keeps exactly FIELD:KIND' (($null -ne $jf) -and (@($jf.candidates).Count -eq 1) -and ($jf.candidates[0].identity -eq 'FIELD:KIND')) "($(@($jf.candidates | ForEach-Object { $_.identity }) -join ', '))"
 $txt = Get-Raw @('repo', 'enum-candidates', '--db', $Db)
 Check 'E1-7 text: HIGH line for FIELD:STATUS and the dfm line' (($txt -match "HIGH\s+FIELD:STATUS\s+values 'A', 'R', 'X'") -and ($txt -match 'dfm .*EnumPos\.dfm:\d+ rgStatus: TDBRadioGroup A, R, X')) "($txt)"
@@ -115,7 +115,7 @@ $null = Get-Raw @('repo', 'init', '--repo', $repoFile)
 $null = Get-Raw @('repo', 'seed-fb', '--ddl', $ddl, '--repo', $repoFile, '--apply')
 $errR = & { $ErrorActionPreference = 'Continue'; & $Exe repo enum-candidates --db $Db --repo $repoFile --json 2>&1 | ForEach-Object { "$_" } }
 $rcR = $LASTEXITCODE
-$jr = $null; try { $jr = (($errR | Where-Object { $_ -notmatch '^\(loaded' }) -join "`n") | ConvertFrom-Json } catch { $jr = $null }
+$jr = $null; try { $jr = (($errR | Where-Object { $_ -notmatch '^\(loaded' }) -join "`n") | ConvertFrom-Json | ForEach-Object { $_ } } catch { $jr = $null }
 Check 'E1-10 --repo <x.dlrepo> reads the boolean ISENUM column: exit 0, valid JSON' (($rcR -eq 0) -and ($null -ne $jr) -and ($jr.format -eq 'enum-candidates/1')) "(rc $rcR) $($errR -join ' ')"
 $sr = if ($null -ne $jr) { @($jr.candidates | Where-Object { $_.identity -eq 'FIELD:STATUS' }) | Select-Object -First 1 } else { $null }
 $cr = if ($null -ne $sr) { @($sr.columns | Where-Object { $_.table -eq 'ORDERS' }) | Select-Object -First 1 } else { $null }
@@ -137,7 +137,7 @@ if (-not $embed) {
   & { $ErrorActionPreference = 'Continue'; & (Join-Path $embed 'isql.exe') -q -i $sql 2>&1 | Out-Null }
   Check 'E1-D0 the test database was created' (Test-Path $fdb)
   $conn = "Database=$fdb;User_Name=SYSDBA;Password=masterkey;CharacterSet=UTF8"
-  $jd = $null; try { $jd = (Get-Raw @('repo', 'enum-candidates', '--db', $Db, '--connection', $conn, '--json')) | ConvertFrom-Json } catch { $jd = $null }
+  $jd = $null; try { $jd = (Get-Raw @('repo', 'enum-candidates', '--db', $Db, '--connection', $conn, '--json')) | ConvertFrom-Json | ForEach-Object { $_ } } catch { $jd = $null }
   $s2 = if ($null -ne $jd) { @($jd.candidates | Where-Object { $_.identity -eq 'FIELD:STATUS' }) | Select-Object -First 1 } else { $null }
   $col = if ($null -ne $s2) { @($s2.columns | Where-Object { $_.table -eq 'ORDERS' }) | Select-Object -First 1 } else { $null }
   Check 'E1-D1 STATUS column ORDERS CHAR(1) from the database' (($null -ne $col) -and ($col.sqlType -eq 'CHAR(1)') -and ($col.source -eq 'database') -and $col.dbChecked) "($($col | ConvertTo-Json -Compress -Depth 3))"

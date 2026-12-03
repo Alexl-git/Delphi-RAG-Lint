@@ -136,7 +136,7 @@ foreach ($t in @(@{ Exe = 'V164RepoFactsTests';  Bat = '_build_v164_repofacts_te
   Need $tExe ($t.Exe + '.exe') { $null = Invoke-Wrapped $t.Exe ('call "{0}"' -f (Join-Path $root ('build\' + $t.Bat))) }
 }
 $dlt = Join-Path $root 'tests\dltester\Win64\Debug\DLTester1.exe'
-Need $dlt 'DLTester1.exe' { $null = & pwsh -NoProfile -File (Join-Path $root 'tests\dltester\build_dltester.ps1') -Tester DLTester1 2>&1 | ForEach-Object { "$_" } }
+Need $dlt 'DLTester1.exe' { $null = & { $ErrorActionPreference = 'Continue'; & pwsh -NoProfile -File (Join-Path $root 'tests\dltester\build_dltester.ps1') -Tester DLTester1 2>&1 } | ForEach-Object { "$_" } }
 
 }
 # --- self-index ----------------------------------------------------------

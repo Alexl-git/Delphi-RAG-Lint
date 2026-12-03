@@ -44,7 +44,7 @@ try { $exe = Get-FeatureGenExe -Repo $Repo }
 catch { Stop-Broken "$($_.Exception.Message) (build\_build_featuregen_local.bat builds it)" }
 if (-not (Test-Path -LiteralPath $Engine)) { Stop-Broken "engine not found: $Engine (pass -Engine)" }
 function Invoke-Check([string]$RepoDir) {
-  $out = & $exe build --check --engine $Engine --repo $RepoDir 2>&1 | Out-String
+  $out = & { $ErrorActionPreference = 'Continue'; & $exe build --check --engine $Engine --repo $RepoDir 2>&1 } | Out-String
   $rc = $LASTEXITCODE
   $m = [regex]::Match($out, 'changed=(\d+)')
   [pscustomobject]@{ Rc = $rc; Changed = $(if ($m.Success) { [int]$m.Groups[1].Value } else { -1 }); Out = $out.Trim() }

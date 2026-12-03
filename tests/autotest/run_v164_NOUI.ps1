@@ -65,7 +65,7 @@ function Same($a, $b) { return ($a.Count -eq $b.Count) -and (@($a | Where-Object
 Write-Host 'CATALOG' -ForegroundColor Cyan
 $rj = (& { $ErrorActionPreference = 'Continue'; & $Exe rules --json 2>$null }) -join "`n"
 $row = $null
-if ($rj.IndexOf('{') -ge 0) { $row = ($rj.Substring($rj.IndexOf('{')) | ConvertFrom-Json).rules | Where-Object { $_.id -eq $Rule } }
+if ($rj.IndexOf('{') -ge 0) { $row = ($rj.Substring($rj.IndexOf('{')) | ConvertFrom-Json | ForEach-Object { $_ }).rules | Where-Object { $_.id -eq $Rule } }
 Check "rules --json lists $Rule" ($null -ne $row)
 Check "$Rule is project-wide, warning, ON" ($row -and $row.category -eq 'project-wide' -and $row.default_severity -eq 'warning' -and $row.default_enabled) "($($row | ConvertTo-Json -Compress -Depth 3))"
 
