@@ -321,6 +321,19 @@ begin
     string.Join(',', pIndex.Segments), NormaliseSource(pIndex.Description)]);
 end;
 
+{ the fact name of a constraint: its own name, or -- for a name Firebird made up (INTEG_n, v165 RG-B) -- table, kind and
+  columns (a CHECK: its source), so a regenerated database with other INTEG_ numbers has the same facts }
+function ConstraintFactName(const pModel: TFbSchemaModel; const pName: string): string;
+begin
+  Result := pName;
+  if not IsSystemConstraintName(pName) then
+    Exit;
+  for var VConstraint in pModel.Constraints do
+    if VConstraint.Name = pName then
+      Exit(VConstraint.TableName + ':' + VConstraint.Kind + ':' + (if VConstraint.Kind = KIND_CHECK then
+        NormaliseSource(VConstraint.CheckSource) else string.Join(',', VConstraint.Columns)));
+end;
+
 { key -> value of every fact; keys 'DOMAIN D', 'SEQUENCE G', 'TABLE T', 'COLUMN T.C', 'CONSTRAINT N', 'INDEX I' }
 function FactMap(const pModel: TFbSchemaModel): TDictionary<string, string>;
 var
@@ -371,7 +384,11 @@ begin
     VTables.Free;
   end;
   for VConstraint in pModel.Constraints do
-    Result.AddOrSetValue('CONSTRAINT ' + VConstraint.Name, ConstraintValue(VConstraint));
+  begin
+    var VFact := VConstraint;
+    VFact.RefConstraint := ConstraintFactName(pModel, VConstraint.RefConstraint);
+    Result.AddOrSetValue('CONSTRAINT ' + ConstraintFactName(pModel, VConstraint.Name), ConstraintValue(VFact));
+  end;
   for VIndex in pModel.Indices do
     Result.AddOrSetValue('INDEX ' + VIndex.Name, IndexValue(VIndex));
 end;

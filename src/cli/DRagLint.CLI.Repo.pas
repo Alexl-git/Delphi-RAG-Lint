@@ -564,7 +564,7 @@ begin
   Result:= IsRepoDfmSub(pSub) or IsRepoDfmWriteSub(pSub) or IsRepoHandlersSub(pSub)
     or IsRepoWikiSub(pSub);
   Result:= Result or IsGridLaneSub(pSub) or IsV162LaneSub(pSub) or IsRepoFibConsumerSub(pSub); { v163 RG-FIB }
-  Result:= Result or IsRepoRegenPlanSub(pSub) or IsRepoRegenVerifySub(pSub); { v164 RG-A }
+  Result:= Result or IsRepoRegenPlanSub(pSub) or IsRepoRegenVerifySub(pSub) or IsRepoRegenBuildSub(pSub); { v164 RG-A, v165 RG-B }
 end;
 
 function IsImplementedSub(const pSub: string): Boolean;
@@ -582,6 +582,7 @@ begin
   if SameText(pSub, 'alter-table') and IsAlterToBytetag then Exit(RunRepoAlterToBytetag(pInFile, pOutFile)); { v165 ORMT-C E3: reads no repository, opens no database }
   if IsRepoEnumGenSub(pSub) then Exit(RunRepoEnumGenVerb(pSub, pRepo, pProject, pConnection, pInFile, pOutFile)); { v164 ENUMGEN: reads no repository }
   if IsRepoRegenVerifySub(pSub) then Exit(RunRepoRegenVerifyVerb); { v164 RG-A: reads no repository }
+  if IsRepoRegenBuildSub(pSub) then Exit(RunRepoRegenBuildVerb); { v165 RG-B: reads no repository }
   if IsRepoFieldUsageSub(pSub) then Exit(RunRepoFieldUsageVerb(pSub, pProject, pJson)); { v156 FUSAGE: reads the project index, no repository }
   if IsRepoFibSub(pSub) then Exit(RunRepoFibVerb(pSub, pProject, pOutFile, pJson)); // 1.54 TT-FIB: reads no repository either
   if IsRepoDbBackup(pSub, pConnection) then Exit(RunRepoDbBackup(pRepo, pConnection, pJson)); // 1.54 ALTERBK: a database backup needs no repository

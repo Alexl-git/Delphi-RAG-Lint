@@ -1921,6 +1921,7 @@ begin
     else if (Result.Command = 'repo') and (A = '--seed-dir') and (i < ParamCount) then Inc(i)
     else if (Result.Command = 'repo') and (A = '--backup-manifest') and (i < ParamCount) then Inc(i)
     else if (Result.Command = 'repo') and (A = '--for-swap') then { switch, read by DRagLint.CLI.RepoRegen with ParamStr }
+    else if (Result.Command = 'repo') and (A = '--discard') then { v165 RG-B: regen-build switch, read by DRagLint.CLI.RepoRegen with ParamStr }
     { v164 ENUMGEN: repo enum-gen; DRagLint.CLI.RepoEnumGen reads every --legacy with ParamStr }
     else if (Result.Command = 'repo') and (A = '--legacy') and (i < ParamCount) then Inc(i)
     { v165 ORMT-C: repo alter-table --to-bytetag (E3); DRagLint.CLI.RepoAlter reads both with ParamStr }
