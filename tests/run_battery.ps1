@@ -279,7 +279,7 @@ function Resolve-OldEngine([string]$explicit) {
     foreach ($d in (Get-ChildItem -LiteralPath 'C:\TEMP' -Directory -Filter 'rel-*' -ErrorAction SilentlyContinue)) {
       if ($d.Name -notmatch '^rel-(\d+\.\d+\.\d+)') { continue }
       $v = [version]$Matches[1]
-      $exe = Join-Path $d.FullName ("drag-lint-v{0}-win64\drag-lint.exe" -f ($d.Name -replace '^rel-',''))   # exe-freshness: absent -- a C:\TEMP\rel-* release engine, never a target of this tree
+      $exe = Join-Path $d.FullName ("drag-lint-v{0}-win64\drag-lint.exe" -f ($d.Name -replace '^rel-',''))   # exe-freshness: absent -- a rel-* release engine under the temp root, never a target of this tree
       if ($v -lt $cur -and $v -gt $bestV -and (Test-Path -LiteralPath $exe)) { $best = $exe; $bestV = $v }
     }
     $cand = $best
@@ -302,7 +302,7 @@ function Resolve-OldEngine([string]$explicit) {
 if (-not $List) {
   $oldResolved = @(Resolve-OldEngine $OldExe) | Where-Object { $_ } | Select-Object -Last 1
   if ($oldResolved) { $env:DRAGLINT_OLD_EXE = $oldResolved; Write-Host "  old engine (DRAGLINT_OLD_EXE)                   : $oldResolved" }
-  else { Remove-Item Env:\DRAGLINT_OLD_EXE -ErrorAction SilentlyContinue; Write-Host '  WARNING: no previous-release engine found (C:\TEMP\rel-*); old-vs-new runners will SKIP/FAIL' -ForegroundColor Yellow }
+  else { Remove-Item Env:\DRAGLINT_OLD_EXE -ErrorAction SilentlyContinue; Write-Host '  WARNING: no previous-release engine found (no rel-* release folder in the temp root); old-vs-new runners will SKIP/FAIL' -ForegroundColor Yellow }
 }
 
 # A fresh worktree lacks the untracked artifacts ~7 guards need; create them first.
