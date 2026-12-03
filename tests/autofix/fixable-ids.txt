@@ -130,3 +130,7 @@ index-possibly-out-of-range
 large-magic-number
 magic-literal
 parameter-type-too-wide
+compare-result-equals-literal
+fillchar-args-swapped
+loop-var-too-narrow
+setfocus-in-formcreate
