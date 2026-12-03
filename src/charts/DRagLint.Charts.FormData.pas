@@ -1,0 +1,376 @@
+unit DRagLint.Charts.FormData;
+
+{ drag-lint 1.66 -- lane CH2a: the data side of ONE form or data module, read from the index (dfm_objects,
+  dfm_properties; nothing is parsed, nothing is extracted). Shared by the chart questions form-data-map and
+  table-relations (its per-form filter).
+
+  A form is found by its root object name (FDMForm), its form class (TFDMForm) or the base name of its .dfm
+  (FDMForm, FDMForm.dfm, FDMForm.pas), case-insensitive; the first by path wins.
+
+  Roles of a component (DFM shapes as V164.RepoFacts and V151.DFMB read them):
+    dataset      class ending in Query, Table, DataSet, MemTable or StoredProc, or any object that states a table
+                 (TableName, UpdateTableName, UpdateOptions.UpdateTableName), an SQL list or a MasterSource --
+                 never a class ending in DataSource, Field, Provider or View
+    data source  class ending in DataSource
+    field        class ending in Field (a persistent field; its dataset is the parent object)
+  The tables of a dataset: its table properties, and every table named right after FROM / JOIN / UPDATE / INTO in
+  its SQL list (quotes, a schema prefix and a Paradox .db suffix dropped), upper case, first seen first. }
+
+interface
+
+uses
+  System.Generics.Collections,
+  DRagLint.Charts.Index;
+
+type
+  /// <summary>One component of a .dfm with its own (depth 0) properties.</summary>
+  /// <remarks>A list property (SQL.Strings) holds its items joined by one space. Owned by its TFormDfm.</remarks>
+  TFormObject = class
+  strict private
+    FProps: TDictionary<string, string>;
+    FOrdinal, FLine: Integer;
+    FName, FClsName, FParentName: string;
+  public
+    /// <summary>Creates an object with no property.</summary>
+    /// <param name="pOrdinal">dfm_objects.ordinal.</param>
+    /// <param name="pLine">Where the object starts in the .dfm (1-based).</param>
+    /// <param name="pName">Component name.</param>
+    /// <param name="pClsName">Class name.</param>
+    /// <param name="pParentName">The enclosing object; '' for the root.</param>
+    constructor Create(pOrdinal, pLine: Integer; const pName, pClsName, pParentName: string);
+    /// <summary>Frees the property map.</summary>
+    destructor Destroy; override;
+    /// <summary>Sets a property (a later value of the same name is appended after one space: list items).</summary>
+    /// <param name="pName">Dotted property name.</param>
+    /// <param name="pValue">The value as stored.</param>
+    procedure AddProp(const pName, pValue: string);
+    /// <summary>The value of a property, case-insensitive.</summary>
+    /// <param name="pName">Dotted property name.</param>
+    /// <returns>The value; '' when the DFM does not state it.</returns>
+    function Value(const pName: string): string;
+    /// <summary>The first of several properties the DFM states.</summary>
+    /// <param name="pNames">Dotted property names, in order of preference.</param>
+    /// <returns>The value; '' when none is stated.</returns>
+    function FirstValue(const pNames: array of string): string;
+    /// <summary>dfm_objects.ordinal.</summary>
+    property Ordinal: Integer read FOrdinal;
+    /// <summary>Where the object starts in the .dfm (1-based).</summary>
+    property Line: Integer read FLine;
+    /// <summary>Component name.</summary>
+    property Name: string read FName;
+    /// <summary>Class name.</summary>
+    property ClsName: string read FClsName;
+    /// <summary>The enclosing object; '' for the root.</summary>
+    property ParentName: string read FParentName;
+  end;
+
+  /// <summary>One .dfm of the index with its components.</summary>
+  /// <remarks>Owns its objects. Built by LoadFormDfm; read-only afterwards.</remarks>
+  TFormDfm = class
+  private
+    { set by LoadFormDfm only }
+    FObjects: TObjectList<TFormObject>;
+    FFileId: Integer;
+    FPath, FRootName, FRootClass: string;
+  public
+    /// <summary>Creates an empty form.</summary>
+    constructor Create;
+    /// <summary>Frees every object.</summary>
+    destructor Destroy; override;
+    /// <summary>Every component, root included, in DFM order.</summary>
+    /// <returns>The owned list; do not free.</returns>
+    function Objects: TObjectList<TFormObject>;
+    /// <summary>The component of that name, case-insensitive.</summary>
+    /// <param name="pName">Component name.</param>
+    /// <returns>nil when the form has none.</returns>
+    function Find(const pName: string): TFormObject;
+    /// <summary>True for a dataset component (see the unit header).</summary>
+    /// <param name="pObj">A component of this form.</param>
+    /// <returns>False for nil.</returns>
+    function IsDataset(pObj: TFormObject): Boolean;
+    /// <summary>True for a data source component (class ending in DataSource).</summary>
+    /// <param name="pObj">A component of this form.</param>
+    /// <returns>False for nil.</returns>
+    function IsDataSource(pObj: TFormObject): Boolean;
+    /// <summary>True for a persistent field (class ending in Field).</summary>
+    /// <param name="pObj">A component of this form.</param>
+    /// <returns>False for nil.</returns>
+    function IsField(pObj: TFormObject): Boolean;
+    /// <summary>The tables a dataset reads (see the unit header).</summary>
+    /// <param name="pObj">A dataset of this form.</param>
+    /// <returns>Upper-case table names, first seen first; empty when none is stated.</returns>
+    function TablesOf(pObj: TFormObject): TArray<string>;
+    /// <summary>files.id of the .dfm.</summary>
+    property FileId: Integer read FFileId;
+    /// <summary>files.path of the .dfm.</summary>
+    property Path: string read FPath;
+    /// <summary>The root object's name.</summary>
+    property RootName: string read FRootName;
+    /// <summary>The root object's class.</summary>
+    property RootClass: string read FRootClass;
+  end;
+
+/// <summary>The .dfm a chart target names: root object name, form class or .dfm base name (case-insensitive).</summary>
+/// <param name="pIndex">The open index.</param>
+/// <param name="pTarget">The target as given; a .dfm / .pas extension is ignored.</param>
+/// <returns>files.id of the .dfm, the first by path; -1 when none matches.</returns>
+function FindFormFile(pIndex: TChartsIndex; const pTarget: string): Integer;
+
+/// <summary>Reads one .dfm of the index: its objects and their own properties.</summary>
+/// <param name="pIndex">The open index.</param>
+/// <param name="pFileId">files.id of the .dfm.</param>
+/// <returns>A new form the caller frees; nil when the file has no object row.</returns>
+function LoadFormDfm(pIndex: TChartsIndex; pFileId: Integer): TFormDfm;
+
+/// <summary>A table property value as a bare upper-case table name: quotes, brackets, a schema prefix and a
+/// Paradox .db suffix dropped.</summary>
+/// <param name="pValue">TableName / UpdateTableName value.</param>
+/// <returns>The table key; '' for a blank value.</returns>
+function TableKeyOf(const pValue: string): string;
+
+/// <summary>Text for a double-quoted DOT attribute (label, tooltip): backslash and double quote escaped.</summary>
+/// <param name="pText">Plain text.</param>
+/// <returns>The escaped text.</returns>
+function DotEscape(const pText: string): string;
+
+implementation
+
+uses
+  System.SysUtils, System.Classes, System.IOUtils, System.Generics.Defaults, System.RegularExpressions;
+
+const
+  NOT_FOUND = -1;
+  ROOT_DEPTH = 0;
+  PROP_DEPTH = 0;
+  PARADOX_SUFFIX = '.DB';
+  DATASET_SUFFIXES: array[0..4] of string = ('QUERY', 'TABLE', 'DATASET', 'MEMTABLE', 'STOREDPROC');
+  NOT_DATASET_SUFFIXES: array[0..3] of string = ('DATASOURCE', 'FIELD', 'PROVIDER', 'VIEW');
+  DATASOURCE_SUFFIX = 'DATASOURCE';
+  FIELD_SUFFIX = 'FIELD';
+  TABLE_PROPS: array[0..2] of string = ('TableName', 'UpdateTableName', 'UpdateOptions.UpdateTableName');
+  SQL_PROPS: array[0..3] of string = ('SQL.Strings', 'SelectSQL.Strings', 'SQL', 'SelectSQL');
+  PROP_MASTER = 'MasterSource';
+  { FROM / JOIN / UPDATE / INTO, an optional "schema". prefix, then the table (group 1), quoted or not }
+  SQL_TABLES_RX = '(?i)\b(?:FROM|JOIN|UPDATE|INTO)\s+(?:["\[]?[\w$]+["\]]?\.)?["\[]?([\w$]+)';
+
+function EndsWithAny(const pText: string; const pSuffixes: array of string): Boolean;
+begin
+  Result:= False;
+  var U:= UpperCase(pText);
+  for var S in pSuffixes do
+    if U.EndsWith(S) then
+      Exit(True);
+end;
+
+function TableKeyOf(const pValue: string): string;
+begin
+  Result:= UpperCase(pValue.Trim).Replace('"', '').Replace('[', '').Replace(']', '').Replace('`', '');
+  if Result.EndsWith(PARADOX_SUFFIX) then
+    Result:= Result.Substring(0, Result.Length - PARADOX_SUFFIX.Length);
+  var Dot:= Result.LastIndexOf('.');
+  if Dot >= 0 then
+    Result:= Result.Substring(Dot + 1);
+end;
+
+function DotEscape(const pText: string): string;
+begin
+  Result:= pText.Replace('\', '\\').Replace('"', '\"');
+end;
+
+{ TFormObject }
+
+constructor TFormObject.Create(pOrdinal, pLine: Integer; const pName, pClsName, pParentName: string);
+begin
+  inherited Create;
+  FOrdinal:= pOrdinal;
+  FLine:= pLine;
+  FName:= pName;
+  FClsName:= pClsName;
+  FParentName:= pParentName;
+  FProps:= TDictionary<string, string>.Create(TIStringComparer.Ordinal);
+end;
+
+destructor TFormObject.Destroy;
+begin
+  FProps.Free;
+  inherited;
+end;
+
+procedure TFormObject.AddProp(const pName, pValue: string);
+var
+  Old: string;
+begin
+  if FProps.TryGetValue(pName, Old) then
+    FProps[pName]:= Old + ' ' + pValue
+  else
+    FProps.Add(pName, pValue);
+end;
+
+function TFormObject.Value(const pName: string): string;
+begin
+  if not FProps.TryGetValue(pName, Result) then
+    Result:= '';
+end;
+
+function TFormObject.FirstValue(const pNames: array of string): string;
+begin
+  Result:= '';
+  for var N in pNames do
+  begin
+    Result:= Value(N).Trim;
+    if Result <> '' then
+      Exit;
+  end;
+end;
+
+{ TFormDfm }
+
+constructor TFormDfm.Create;
+begin
+  inherited Create;
+  FObjects:= TObjectList<TFormObject>.Create(True);
+end;
+
+destructor TFormDfm.Destroy;
+begin
+  FObjects.Free;
+  inherited;
+end;
+
+function TFormDfm.Objects: TObjectList<TFormObject>;
+begin
+  Result:= FObjects;
+end;
+
+function TFormDfm.Find(const pName: string): TFormObject;
+begin
+  Result:= nil;
+  for var O in FObjects do
+    if SameText(O.Name, pName.Trim) then
+      Exit(O);
+end;
+
+function TFormDfm.IsDataSource(pObj: TFormObject): Boolean;
+begin
+  Result:= (pObj <> nil) and UpperCase(pObj.ClsName).EndsWith(DATASOURCE_SUFFIX);
+end;
+
+function TFormDfm.IsField(pObj: TFormObject): Boolean;
+begin
+  Result:= (pObj <> nil) and UpperCase(pObj.ClsName).EndsWith(FIELD_SUFFIX);
+end;
+
+function TFormDfm.IsDataset(pObj: TFormObject): Boolean;
+begin
+  if (pObj = nil) or (pObj.ParentName = '') or EndsWithAny(pObj.ClsName, NOT_DATASET_SUFFIXES) then
+    Exit(False);
+  Result:= EndsWithAny(pObj.ClsName, DATASET_SUFFIXES) or (pObj.FirstValue(TABLE_PROPS) <> '') or
+    (pObj.FirstValue(SQL_PROPS) <> '') or (pObj.Value(PROP_MASTER) <> '');
+end;
+
+function TFormDfm.TablesOf(pObj: TFormObject): TArray<string>;
+begin
+  Result:= [];
+  if pObj = nil then
+    Exit;
+  var Seen:= TStringList.Create(dupIgnore, False, False);
+  try
+    for var P in TABLE_PROPS do
+    begin
+      var T:= TableKeyOf(pObj.Value(P));
+      if (T <> '') and (Seen.IndexOf(T) < 0) then
+        Seen.Add(T);
+    end;
+    for var P in SQL_PROPS do
+      for var M in TRegEx.Matches(pObj.Value(P), SQL_TABLES_RX) do
+      begin
+        var T:= TableKeyOf(M.Groups[1].Value);
+        if (T <> '') and (Seen.IndexOf(T) < 0) then
+          Seen.Add(T);
+      end;
+    Result:= Seen.ToStringArray;
+  finally
+    Seen.Free;
+  end;
+end;
+
+function FindFormFile(pIndex: TChartsIndex; const pTarget: string): Integer;
+begin
+  Result:= NOT_FOUND;
+  var T:= pTarget.Trim;
+  var Ext:= LowerCase(TPath.GetExtension(T));
+  if (Ext = '.dfm') or (Ext = '.pas') then
+    T:= TPath.GetFileNameWithoutExtension(T);
+  if T = '' then
+    Exit;
+  var Q:= TChartsIndex.SqlText(UpperCase(T));
+  var Rows:= pIndex.Query(
+    'SELECT o.file_id AS fid, f.path AS p FROM dfm_objects o JOIN files f ON f.id = o.file_id' + sLineBreak +  // dl:ok sql-injection-concat@e234 -- REVIEWED 2026-12-03 CH2a: the one variable is the chart target through TChartsIndex.SqlText (quotes doubled) on a read-only index connection that has no parameter API
+    ' WHERE o.depth = ' + IntToStr(ROOT_DEPTH) + sLineBreak +
+    '   AND (UPPER(o.name) = ''' + Q + ''' OR UPPER(o.class_name) = ''' + Q + '''' + sLineBreak +
+    '        OR UPPER(f.path) LIKE ''%\' + Q + '.DFM'')' + sLineBreak +
+    ' ORDER BY CASE WHEN UPPER(o.name) = ''' + Q + ''' THEN 0 WHEN UPPER(o.class_name) = ''' + Q + ''' THEN 1 ELSE 2 END,' +
+    ' f.path LIMIT 1');
+  try
+    if Rows.Count > 0 then
+      Result:= Rows[0].I('fid');
+  finally
+    Rows.Free;
+  end;
+end;
+
+function LoadFormDfm(pIndex: TChartsIndex; pFileId: Integer): TFormDfm;
+begin
+  Result:= nil;
+  var Rows:= pIndex.Query(
+    'SELECT o.ordinal AS ord, o.name AS n, o.class_name AS c, o.parent_name AS up, o.depth AS d,' + sLineBreak +
+    '       o.start_line AS line, f.path AS p' + sLineBreak +
+    '  FROM dfm_objects o JOIN files f ON f.id = o.file_id' + sLineBreak +
+    ' WHERE o.file_id = ' + IntToStr(pFileId) + ' ORDER BY o.ordinal');
+  try
+    if Rows.Count = 0 then
+      Exit;
+    Result:= TFormDfm.Create;
+    Result.FFileId:= pFileId;
+    Result.FPath:= Rows[0].S('p');
+    for var R in Rows do
+    begin
+      var O:= TFormObject.Create(R.I('ord'), R.I('line'), R.S('n'), R.S('c'), R.S('up'));
+      Result.FObjects.Add(O);
+      if (R.I('d') = ROOT_DEPTH) and (Result.RootName = '') then
+      begin
+        Result.FRootName:= O.Name;
+        Result.FRootClass:= O.ClsName;
+      end;
+    end;
+  finally
+    Rows.Free;
+  end;
+  { own properties, and the items of a list property (children of a depth-0 property) joined onto it }
+  var Props:= pIndex.Query(
+    'SELECT p.object_ordinal AS ord, COALESCE(l.name, p.name) AS n, p.value_text AS v' + sLineBreak +
+    '  FROM dfm_properties p' + sLineBreak +
+    '  LEFT JOIN dfm_properties l ON l.file_id = p.file_id AND l.ordinal = p.parent AND l.depth = ' + IntToStr(PROP_DEPTH) + sLineBreak +
+    ' WHERE p.file_id = ' + IntToStr(pFileId) + sLineBreak +
+    '   AND (p.depth = ' + IntToStr(PROP_DEPTH) + ' OR l.ordinal IS NOT NULL)' + sLineBreak +
+    ' ORDER BY p.ordinal');
+  try
+    var ByOrd:= TDictionary<Integer, TFormObject>.Create;
+    try
+      for var O in Result.Objects do
+        ByOrd.AddOrSetValue(O.Ordinal, O);
+      for var R in Props do
+      begin
+        var O: TFormObject;
+        if ByOrd.TryGetValue(R.I('ord'), O) and (R.S('n') <> '') then
+          O.AddProp(R.S('n'), R.S('v'));
+      end;
+    finally
+      ByOrd.Free;
+    end;
+  finally
+    Props.Free;
+  end;
+end;
+
+end.
