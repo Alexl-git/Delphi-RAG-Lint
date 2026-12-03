@@ -248,6 +248,7 @@ const
   MS_PER_SECOND      = 1000;
   STATUS_FIXED_FIELDS= 4;    { status<TAB>pid<TAB>version<TAB>extractor, then the databases }
   FORCED_EXIT_CODE   = 3;    { the code a --force'd engine dies with: distinguishable from 0 and from a crash }
+  EXIT_STOPNOW_REFUSED = 2;  { usage refused: `stop-now --all` (v164) }
 type
   TEngineRow = record
     Pipe   : string        ;
@@ -294,6 +295,16 @@ var
   end;
 
 begin
+  { v164 owner ruling 2026-12-02: `stop-now --all` was parsed and silently ignored (stop-now with no
+    --db already stops every engine). Refuse it BEFORE any engine is signalled, so a caller who meant
+    "all" is told what the verb does. The hidden alias `shutdown --all` stays accepted: release
+    scripts and the documented stand-down recipe use it. }
+  if AArgs.IndexAll and SameText(AArgs.Command, 'stop-now') then
+  begin
+    Writeln(ErrOutput, 'ERROR: stop-now takes no --all: without --db it already stops every engine of this user; '
+      + 'with --db <file.sqlite> only the engines holding that database. Nothing was signalled.');
+    Exit(EXIT_STOPNOW_REFUSED);
+  end;
   WaitMs:= AArgs.WaitSeconds * MS_PER_SECOND;
   if AArgs.WaitSeconds <= 0 then WaitMs:= CONTROL_DEFAULT_WAIT_MS;
   if WaitMs > CONTROL_MAX_WAIT_MS then WaitMs:= CONTROL_MAX_WAIT_MS;

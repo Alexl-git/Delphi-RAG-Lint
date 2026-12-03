@@ -355,7 +355,7 @@ Check 'HOSTILE: its declaration is still one legal line' `
 # already canonical. IDEMPOTENCE above is what actually catches a regression;
 # this pins the reason.
 Check 'WHITESPACE: the padded message is stored trimmed' `
-  ($block1 -match '(?m)^  EPaddedMessageNeedsTrimming = class\([^)]*\); // Padded message needs trimming?$') `
+  ($block1 -match '(?m)^  EPaddedMessageNeedsTrimming = class\([^)]*\); // Padded message needs trimming\r?$') `
   'written verbatim, it would not survive its own read-back'
 
 # 10 -- the specifier-only pair collapses.

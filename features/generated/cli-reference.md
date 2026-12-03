@@ -1289,6 +1289,7 @@ Described in:
 * [Copy All Diagnostics](../../docs/wiki/Copy-All-Diagnostics.md)
 * [Copy Diagnostics (Current File)](../../docs/wiki/Copy-Diagnostics-Current-File.md)
 * [Cycle edge written in an include (lint rule)](../../docs/wiki/cycle-edge-in-include.md)
+* [Spring4D AST rules: resolve in loop, service locator, swallowed errors](../../docs/wiki/di-container-rules.md)
 * [Fix all in unit](../../docs/wiki/Fix-all-in-unit.md)
 * [Fix all reliability (1.31.3)](../../docs/wiki/Fix-all-reliability.md)
 * [Fix it](../../docs/wiki/Fix-it.md)
@@ -1297,6 +1298,7 @@ Described in:
 * [Rename across every project that compiles a shared unit](../../docs/wiki/Multi-Project-Rename.md)
 * [Remove redundant casts (compile-gated)](../../docs/wiki/redundant-cast-fix.md)
 * [Smell rules: replace temp with query, primitive obsession, derived variable](../../docs/wiki/smell-rules-g60-and-halstead.md)
+* [Lint rule: SQL built with Format (sql-injection-format)](../../docs/wiki/sonar-security-rules.md)
 * [Target compiler (--target-compiler)](../../docs/wiki/target-compiler.md)
 * [type-name-prefix: expected letter from the ancestor chain](../../docs/wiki/Type-Name-Prefix-Origin.md)
 * [Missing unit in uses (unit-missing-from-uses)](../../docs/wiki/unit-missing-from-uses.md)
@@ -1333,6 +1335,7 @@ Described in:
 * [Lint rule for calls that never return (noreturn)](../../docs/wiki/v156-noreturn-contract.md)
 * [Lint rules: ambiguous uses, narrowing assignments, open abstracts, dead handlers](../../docs/wiki/v156-oo-a-rules.md)
 * [Lint rules: class and literal hygiene (locals, literals, DUnitX, Variant loops)](../../docs/wiki/v156-oob-rules.md)
+* [Lint rule: weak TLS version (weak-tls-version)](../../docs/wiki/sonar-security-rules.md)
 
 ### lint-all
 
@@ -1372,11 +1375,13 @@ Described in:
 * [Cycle edge written in an include (lint rule)](../../docs/wiki/cycle-edge-in-include.md)
 * [Data clump (lint rule)](../../docs/wiki/smell-rules-and-repair-time.md)
 * [Data module reaching a global form (lint rule)](../../docs/wiki/datamodule-form-global.md)
+* [Spring4D container rules: unregistered resolve, duplicate, dead registrations](../../docs/wiki/di-container-rules.md)
 * [doc-engine-refresh: engine-written doc text is behind the index](../../docs/wiki/doc-engine-refresh.md)
 * [Effect-free call in a loop that could move out (lint rule)](../../docs/wiki/effect-free-in-loop-invariant.md)
 * [Finalization reaching a unit already finalized (lint rule)](../../docs/wiki/finalization-after-dependency.md)
 * [Fix all in project](../../docs/wiki/Fix-all-in-project.md)
 * [Data-flow rules that know a parameter's mode](../../docs/wiki/flow-out-arg-rules.md)
+* [Lint rule: form no menu or click reaches (form-no-ui-path)](../../docs/wiki/form-no-ui-path.md)
 * [Global set in initialization and never freed (lint rule)](../../docs/wiki/global-set-in-initialization-never-freed.md)
 * [Heavy work in an initialization section (lint rule)](../../docs/wiki/heavy-initialization.md)
 * [Identifier case mismatch (lint rule)](../../docs/wiki/identifier-case-mismatch.md)
@@ -1388,6 +1393,8 @@ Described in:
 * [Parameter type too wide (lint rule)](../../docs/wiki/parameter-type-too-wide.md)
 * [Read but never assigned (lint rule)](../../docs/wiki/read-never-assigned.md)
 * [Lint rules on the static type of a reference](../../docs/wiki/ref-type-rules.md)
+* [Field repository DFM lint rules (repo-size-drift and five more)](../../docs/wiki/repo-lint-rules.md)
+* [Field repository lookup lint rules (keyfields drift, dataset missing)](../../docs/wiki/repo-lint-rules.md)
 * [RTTI unavailable (lint rule)](../../docs/wiki/rtti-unavailable.md)
 * [Run Lint All (Full Report)](../../docs/wiki/Run-Lint-All-Full-Report.md)
 * [Schema-aware lint (lint rules)](../../docs/wiki/schema-lint.md)
@@ -1959,10 +1966,12 @@ Described in [Rename Symbol](../../docs/wiki/Rename-Symbol.md).
 
 ### repo
 
-Keeps the TableTools field registry in one SQLite file per database, filled from Firebird (read-only), with a diffable text backup.
+Reports columns, fields and properties that are really enums, scored from code, DFMs, the repository and the database; read only.
 
 ```text
 drag-lint repo <init|info|import-fb|seed-fb|refresh-schema|backup|restore|gen-memtable|gen-param-array|gen-orm|update-orm|upgrade-orm-headers|gen-dataservice|migrate|check|paths|gen-const|check-const|read-dfm> (--repo <file> | --project <project file>) [--connection "<Firebird connection string>"] [--ddl <file.sql>[;...]] [--select <file>] [--in <file>] [--output <file>] [--name <Name>] [--replace] [--apply] [--dry-run] [--json] [--unit <UnitName>] [--datamodule <Name>] [--unit-file <file.pas>] [--dfm <file.dfm>[;...]] [--dataset <Name>] [--direction dfm-to-repo] [--from <table>] [--to <table>] [--depth <n>] [--stats] [--format text|sql|zip] [--db <project index>] [--library-db <library index>]   (the field repository: one SQLite file per database; Firebird is only read; gen-param-array needs no repository)
+drag-lint repo enum-candidates --db <index> [--db <index> ...] [--project <x.dproj>] [--repo <file.dlrepo>] [--connection "<firebird>"] [--fields "A,B"] [--json] [--output <file>]
+drag-lint repo enum-gen [--in <enum-candidates.json> | --db <index> ... | --project <x.dproj>] [--repo <file.dlrepo>] [--connection "<firebird>"] [--fields "A,B"] [--legacy <file.pas|dir> ...] [--output <Unit.pas>]
 drag-lint repo init (--repo <file> | --project <project file>) (create an empty field repository; exit 1 when the file exists)
 drag-lint repo info (--repo <file> | --project <project file>) [--json|--format json] (path, schema version, rows per table, DL_META keys; exit 1 when not a repository)
 drag-lint repo import-fb --connection "<Firebird connection string>" (--repo <file> | --project <project file>) [--replace] (copy the FIB$ registry tables; ALIGNMENT -2 becomes NULL; read-only on Firebird; --replace writes a before-import text backup first; exit 1 failure, 2 schema drift)
@@ -1996,6 +2005,8 @@ drag-lint repo gen-lookup-layer (--repo <file> | --project <project file>) --cli
 drag-lint repo lookup-source (--table <T> | --form <file.dfm> | --tables) [--field <Dataset.Field>] (--repo <file> | --project <project file>) [--db <index>] [--server-unit <file>] [--explain] [--fail-on blocked|ranked] [--json]
 drag-lint repo read-dfm --dfm <file.dfm>[;...] [--dataset <Name>] --direction dfm-to-repo (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json] [--db <project index>] (the persistent fields of a form's datasets as a change set: data, calc, lookup, internal-calc and aggregate fields, captions / formats / widths, lookup wiring, OnCalcFields code as CALC_BODY with {{FIELD}} component macros, OnGetText / OnSetText / OnValidate / OnChange code and OnGetDisplayText / OnCustomDrawCell code of TcxGridDBTableView columns, the column order of table and banded grid views and each column's in-place editor, PropertiesClassName and its Properties.* lines as the form has them (DL_GRID_COLUMNS; the editor needs schema 5, an older repository gets a warning); code in generated DLFR regions (hashed or volatile) is not read back; needs a schema-4 repository or later (schema 7: also LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS of non-data fields); text or binary DFM, BDE or FireDAC; the table comes from UpdateTableName, TableName or a one-table SELECT, a join gives every field its own table, a calc reading several tables goes to the child end with {{ALIAS.FIELD}} inputs (alias = the table name) and DL_FIELD_INPUTS / DL_RELATIONS rows (the form's ON / WHERE joins choose the path; a join on a parent key with no FK is offered as a FORM relation, unchecked), a memory table takes the source of its AttachedTo or of a literal AttachTable / CloneCursor / CopyDataSet / CopyData / AppendData / Data := (cycle or two sources = unresolved), a link source, a lookup dataset and a grid's dataset that the module only inherits are read from the DFM of the ancestor form / data module (ancestor class from the unit beside the DFM, the one DFM of the same folder with that root class; not found or two = a warning, nothing picked), AttachTable(X.Table, ...) links to dataset X, an inherited dataset of an inherited form or module is itself read from the ancestor DFM (handler code from the unit of the form that states it), a module dmX.tblY that is not in the form's folder is found through the units the form's unit uses, in the project folder (nearest folder with a .dpr/.dproj/.dpk, up to three levels up) and below it, folders starting with __ or . left out, two candidates = a warning, nothing picked, anything else is listed as UNRESOLVED; with --dataset --json also lists the persistent fields and the repository fields of the table; --db <project index> = the index the lineage facts are read from: a persistent data field without a table column that code fills from other fields is proposed as insert DL_FIELDS_INFO T|F: derived(direct|aggregate); inputs {{..}} + insert DL_FIELD_INPUTS T|F||ALIAS, all unchecked (write them with --select), without it one warning lineage: skipped (no index); no --apply = dry run; exit 1 read / apply failure, 2 usage or a bad --select file)
 drag-lint repo read-grid --dfm <file.dfm> [--unit <file.pas>] [--from <view>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]
+drag-lint repo regen-plan (--repo <file> | --project <project file>) [--source "<connection>"] [--seed-dir <folder of TABLE.csv>] [--select <id,...|all>] --output <plan dir> [--json]
+drag-lint repo regen-verify --plan-dir <plan dir> --source "<connection>" --target "<connection>" [--for-swap [--backup-manifest <file>]] [--json]
 drag-lint repo write-dfm --dfm <file.dfm>[;...] [--dataset <Name> [--names <FIELD,...>|all]] --direction repo-to-dfm (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]
 drag-lint repo write-grid --dfm <file.dfm> [--unit <file.pas>] --to <view> [--table <TABLE>] (--repo <file> | --project <project file>) [--columns <names>] [--apply | --select <id file>] [--dry-run] [--json]
 drag-lint repo gen-wiki (--repo <file> | --project <file>) --output <dir> [--per-field] [--table <T,...>] [--db <project db>] [--dry-run] [--json]
@@ -2003,6 +2014,15 @@ drag-lint repo gen-wiki (--repo <file> | --project <file>) --output <dir> [--per
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
+| `--db` | `<index>` |  |  |
+| `--project` | `<x.dproj>` |  |  |
+| `--repo` | `<file.dlrepo>` |  |  |
+| `--connection` | `"<firebird>"` |  |  |
+| `--fields` | `"A,B"` |  |  |
+| `--json` |  |  |  |
+| `--output` | `<file>` |  |  |
+| `--in` | `<enum-candidates.json>` |  |  |
+| `--legacy` | `<file.pas\|dir>` |  |  |
 | `--all` |  |  |  |
 | `--apply` |  |  |  |
 | `--build-timeout` | `<s>` |  |  |
@@ -2021,19 +2041,12 @@ drag-lint repo gen-wiki (--repo <file> | --project <file>) --output <dir> [--per
 | `--dataset` | `<Name>` |  |  |
 | `--direction` | `dfm-to-repo` |  |  |
 | `--unit-file` | `<file.pas>` |  |  |
-| `--connection` | `<Firebird connection string>` |  |  |
 | `--ddl` | `<file.sql>[;...]` |  |  |
 | `--select` | `<id file>` |  |  |
-| `--db` | `<project index>` |  |  |
 | `--dry-run` |  |  |  |
 | `--format` | `text\|sql\|zip` |  |  |
-| `--in` | `<backup file>` |  |  |
-| `--json` |  |  |  |
 | `--name` | `<Name>` |  |  |
-| `--output` | `<file>` |  |  |
-| `--project` | `<project file>` |  |  |
 | `--replace` |  |  |  |
-| `--repo` | `<file>` |  |  |
 | `--prepare-queries` |  |  |  |
 | `--code-dir` | `<folder>` |  |  |
 | `--server-dir` | `<folder>` |  |  |
@@ -2059,7 +2072,6 @@ drag-lint repo gen-wiki (--repo <file> | --project <file>) --output <dir> [--per
 | `--to-column` | `<col>` |  |  |
 | `--list` |  |  |  |
 | `--keep` | `<N>` |  |  |
-| `--fields` | `A,B,C` |  |  |
 | `--mode` | `const\|dfm` |  |  |
 | `--impl` | `none\|orm3` |  |  |
 | `--tables` |  |  |  |
@@ -2067,12 +2079,20 @@ drag-lint repo gen-wiki (--repo <file> | --project <file>) --output <dir> [--per
 | `--server-unit` | `<file>` |  |  |
 | `--explain` |  |  |  |
 | `--fail-on` | `blocked\|ranked` |  |  |
+| `--source` | `"<connection>"` |  |  |
+| `--seed-dir` | `<folder of TABLE.csv>` |  |  |
+| `--plan-dir` | `<plan dir>` |  |  |
+| `--target` | `"<connection>"` |  |  |
+| `--for-swap` |  |  |  |
+| `--backup-manifest` | `<file>` |  |  |
 | `--names` | `<FIELD,...>\|all` |  |  |
 | `--columns` | `<names>` |  |  |
 | `--per-field` |  |  |  |
 
 Described in:
 
+* [Enum candidates: repo enum-candidates](../../docs/wiki/enum-candidates.md)
+* [Enum helper generator: repo enum-gen](../../docs/wiki/enum-gen.md)
 * [Field repository](../../docs/wiki/field-repository.md)
 * [Field repository: generated calc fields](../../docs/wiki/field-repository-calc-gen.md)
 * [Field repository: generated handlers](../../docs/wiki/field-repository-handlers.md)
@@ -2090,6 +2110,7 @@ Described in:
 * [Read a form into the field repository](../../docs/wiki/repo-read-dfm.md)
 * [Datasets of an inherited form or data module](../../docs/wiki/repo-read-dfm-ancestor.md)
 * [Read grid columns into the field repository](../../docs/wiki/repo-read-grid.md)
+* [Database regeneration: plan and verify](../../docs/wiki/repo-regen-db.md)
 * [Write the field repository into a form](../../docs/wiki/repo-write-dfm.md)
 * [Write grid columns from the field repository](../../docs/wiki/repo-write-grid.md)
 * [Field repository wiki pages](../../docs/wiki/repo-gen-wiki.md)
@@ -2350,7 +2371,7 @@ Described in:
 Ask running engines (lsp, cycles --fix, index, lint-all) to stand down cleanly, so an index can be rebuilt or an engine replaced.
 
 ```text
-drag-lint stop-now [--db <file.sqlite>]... [--wait <sec>] [--dry-run] [--all] [--force] (ask running engines to stand down: close every store, exit 0; `index` and `lint-all` runs exit 4)
+drag-lint stop-now [--db <file.sqlite>]... [--wait <sec>] [--dry-run] [--force] (ask running engines to stand down: close every store, exit 0; `index` and `lint-all` runs exit 4)
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -2358,7 +2379,6 @@ drag-lint stop-now [--db <file.sqlite>]... [--wait <sec>] [--dry-run] [--all] [-
 | `--db` | `<file.sqlite>` |  |  |
 | `--wait` | `<sec>` |  |  |
 | `--dry-run` |  |  |  |
-| `--all` |  |  |  |
 | `--force` |  |  |  |
 
 Described in [stop-now](../../docs/wiki/Features.md).

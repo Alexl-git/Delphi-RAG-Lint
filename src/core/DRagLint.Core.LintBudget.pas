@@ -56,6 +56,10 @@ const
   /// <summary>Test seam: '&lt;rule-id&gt;=&lt;ms&gt;' sleeps that long the first time a
   /// lane asks for the rule in a file (tests\autotest\run_v152_BUDGET.ps1).</summary>
   ENV_RULE_BUDGET_TEST_SLEEP = 'DRAGLINT_TEST_RULE_SLEEP_MS';
+  /// <summary>v164: the budget grows by one base budget per this many KB of the file (see RuleBudgetScaledMs).</summary>
+  RULE_BUDGET_SCALE_STEP_KB = 256;
+  /// <summary>v164: the scaled budget is at most this many times the base budget.</summary>
+  RULE_BUDGET_SCALE_MAX = 8;
   /// <summary>A unit this close (percent) below the parse limit gets a warning at index time.</summary>
   PARSE_LIMIT_WARN_PERCENT = 10;
 
@@ -142,6 +146,16 @@ procedure SetRuleBudgetDisabled(pDisabled: Boolean);
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RuleBudgetEffectiveMs(pConfigMs: Integer): Integer;
+
+/// <summary>Scales the per-rule budget with the size of the file it applies to (v164 CLI-TAILS).</summary>
+/// <param name="pBudgetMs">The effective budget, in ms (RuleBudgetEffectiveMs); 0 or less stays 0 (off).</param>
+/// <param name="pSizeBytes">Size of the source file, in bytes; 0 or less = unknown (no scaling).</param>
+/// <returns>pBudgetMs for a file up to RULE_BUDGET_SCALE_STEP_KB; one more pBudgetMs for every further
+/// RULE_BUDGET_SCALE_STEP_KB, at most RULE_BUDGET_SCALE_MAX times pBudgetMs. A rule's time grows with the file, so a flat
+/// budget skipped rules on the largest units (CLI.pas, Storage.SQLite.pas) as soon as the machine was busy; the unit is
+/// never edited to fit the budget.</returns>
+/// <remarks>Pure; thread-safe.</remarks>
+function RuleBudgetScaledMs(pBudgetMs: Integer; pSizeBytes: Int64): Integer;
 
 /// <summary>Opens the budget of one file on the calling thread.</summary>
 /// <param name="pBudgetMs">Per-rule budget in ms; 0 or less = off (no rule is skipped).</param>
@@ -295,6 +309,7 @@ implementation
 
 uses
   System.SysUtils
+  , System.Math
   , System.Classes
   , System.Diagnostics
   , System.SyncObjs
@@ -462,6 +477,14 @@ begin
   pRule:= Trim(Copy(Raw, 1, Eq - 1));
   pMs  := StrToIntDef(Trim(Copy(Raw, Eq + 1, MaxInt)), 0);
   Result:= pMs > 0;
+end;
+
+function RuleBudgetScaledMs(pBudgetMs: Integer; pSizeBytes: Int64): Integer;
+begin
+  Result:= pBudgetMs;
+  if (pBudgetMs <= 0) or (pSizeBytes <= 0) then Exit;
+  var Steps: Int64:= pSizeBytes div (Int64(RULE_BUDGET_SCALE_STEP_KB) * BYTES_PER_KB);
+  Result:= pBudgetMs * Integer(Min(Steps + 1, RULE_BUDGET_SCALE_MAX));
 end;
 
 procedure RuleBudgetBeginFile(pBudgetMs: Integer);

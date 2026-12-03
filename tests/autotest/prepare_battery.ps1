@@ -127,6 +127,17 @@ foreach ($t in 'T2_typecheck','T3_regions','T4_xmldoc','T5_pasdoc','T6_dispatch'
   }
 }
 
+# --- v164 test exes (R0/R1/R2 field-repo lint) + DLTester1 (DTEST0) -------
+# Each lane bat is itself a 3-line rsvars wrapper; run it from Invoke-Wrapped so its output lands in a log.
+foreach ($t in @(@{ Exe = 'V164RepoFactsTests';  Bat = '_build_v164_repofacts_tests_local.bat' },
+                 @{ Exe = 'V164RepoDfmTests';    Bat = '_build_v164_repodfm_tests_local.bat' },
+                 @{ Exe = 'V164RepoLookupTests'; Bat = '_build_v164_repolookup_tests_local.bat' })) {
+  $tExe = Join-Path $root ('tests\' + $t.Exe + '.exe')
+  Need $tExe ($t.Exe + '.exe') { $null = Invoke-Wrapped $t.Exe ('call "{0}"' -f (Join-Path $root ('build\' + $t.Bat))) }
+}
+$dlt = Join-Path $root 'tests\dltester\Win64\Debug\DLTester1.exe'
+Need $dlt 'DLTester1.exe' { $null = & { $ErrorActionPreference = 'Continue'; & pwsh -NoProfile -File (Join-Path $root 'tests\dltester\build_dltester.ps1') -Tester DLTester1 2>&1 } | ForEach-Object { "$_" } }
+
 }
 # --- self-index ----------------------------------------------------------
 if (-not $SkipSelfIndex) {

@@ -1,0 +1,35 @@
+{
+  "id": "di-ast-rules",
+  "title": "Spring4D AST rules: resolve in loop, service locator, swallowed errors",
+  "group": "linting",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "1.64.0-alpha",
+  "summary": "Three dependency-injection rules on one parse tree: Resolve in a loop (ON), service locator (OFF), registration error swallowed (ON)",
+  "intro": "Read this to see what di-resolve-in-loop, di-service-locator and di-registration-error-swallowed report and which defaults they ship with.",
+  "wikiPage": "di-container-rules",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint <file.pas> --rule di-resolve-in-loop"
+    },
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint <file.pas> --rule di-service-locator"
+    },
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint <file.pas> --rule di-registration-error-swallowed"
+    }
+  ],
+  "audience": "both",
+  "verified": {
+    "date": "2026-12-02",
+    "by": "ENGINE",
+    "build": "1.64.0-alpha",
+    "surfaceHash": "c64b3404080a52524931e776729b22b1e2683294f663e6e03895b52c13a944a5"
+  }
+}

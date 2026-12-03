@@ -596,6 +596,53 @@ begin
   end;
 end;
 
+{ INT-FIX-A: a quoted mixed-case table keeps its real name in the field rows (it was upper-cased, so the
+  repository lost the columns while DL_TABLES_INFO kept the real name). }
+procedure TestMixedCase;
+var
+  vConn: TFDConnection;
+  vSrc: TSchemaSources;
+  vRes: TSchemaSeedResult;
+  vF, vP: TFDMemTable;
+begin
+  vF := NewMem(['TABLE_NAME', 'FIELD_NAME', 'DEFAULT_SOURCE', 'FIELD_LENGTH', 'FIELD_TYPE',
+    'FIELD_SUB_TYPE', 'NULL_FLAG', 'CHARACTER_LEN', 'FIELD_SCALE'],
+    [ftString, ftString, ftWideMemo, ftInteger, ftInteger, ftInteger, ftInteger, ftInteger, ftInteger]);
+  AddField(vF, 'MixedTbl', 'Id', 16, 0, 8, -1, 1, Null);
+  AddField(vF, 'MixedTbl', 'Qty', 8, 0, 4, -1, 0, Null);
+  AddField(vF, 'PLAIN', 'ID', 16, 0, 8, -1, 1, Null);
+  vP := NewMem(['TABLE_NAME', 'FIELD_NAME', 'FIELD_POSITION'], [ftString, ftString, ftInteger]);
+  AddPk(vP, 'MixedTbl', 'Id', 0);
+  vSrc.Fields := vF;
+  vSrc.RelationFields := NewMem(['RELATION_NAME', 'FIELD_NAME'], [ftString, ftString]);
+  TFDMemTable(vSrc.RelationFields).AppendRecord(['MixedTbl', 'Id']);
+  TFDMemTable(vSrc.RelationFields).AppendRecord(['MixedTbl', 'Qty']);
+  TFDMemTable(vSrc.RelationFields).AppendRecord(['PLAIN', 'ID']);
+  vSrc.PrimaryKeys := vP;
+  vSrc.Generators := NewMem(['GENERATOR_NAME'], [ftString]);
+  TFDMemTable(vSrc.Generators).AppendRecord(['GEN_MixedTbl_Id']);
+  vConn := NewRepo('mixed');
+  try
+    vRes := RunSchemaSeed(vConn, vSrc, ssmSeed, False, GStamp);
+    Check('M1 seed adds the mixed-case table columns under their real name',
+      (vRes.Added = 3) and (FieldVal(vConn, 'MixedTbl', 'Qty', 'FIELD_AS_TYPE') = 'AsInteger'),
+      Format('added=%d qty=%s', [vRes.Added, FieldVal(vConn, 'MixedTbl', 'Qty', 'FIELD_AS_TYPE')]));
+    Check('M2 no upper-cased twin row is written',
+      Integer(Scalar(vConn, 'SELECT COUNT(*) FROM "DL_FIELDS_INFO" WHERE "TABLE_NAME" = ''MIXEDTBL''')) = 0);
+    Check('M3 the mixed-case key column is the primary key and gets its generator',
+      (BoolVal(vConn, 'MixedTbl', 'Id', 'PRIMARY_KEY') = 1) and
+      (FieldVal(vConn, 'MixedTbl', 'Id', 'SEQUENCE_NAME') = 'GEN_MixedTbl_Id'),
+      FieldVal(vConn, 'MixedTbl', 'Id', 'SEQUENCE_NAME'));
+    vRes := RunSchemaSeed(vConn, vSrc, ssmRefresh, False, GStamp);
+    Check('M4 a second run changes nothing (control: unquoted PLAIN row stays)',
+      (vRes.Added = 0) and (vRes.Changed = 0) and (FieldVal(vConn, 'PLAIN', 'ID', 'FIELD_AS_TYPE') = 'AsLargeInt'),
+      Format('added=%d changed=%d', [vRes.Added, vRes.Changed]));
+  finally
+    vConn.Free;
+    FreeSchemaSources(vSrc);
+  end;
+end;
+
 begin
   GStamp := EncodeDate(2026, 11, 17) + EncodeTime(12, 0, 0, 0);
   GDir := TPath.Combine(TPath.GetTempPath, 'dl-fieldrepo-TTS-' + IntToStr(GetCurrentProcessId));
@@ -606,6 +653,7 @@ begin
     TestRefresh;
     TestDryRun;
     TestBadSources;
+    TestMixedCase;
   except
     on E: Exception do
     begin

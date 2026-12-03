@@ -1,0 +1,240 @@
+unit DLT.Process;
+
+/// <summary>Process route (PLAN-DTEST 3.3 DLTest.Process): the ONLY place the harness
+/// spawns a child -- the black-box drag-lint.exe, dcc64, cmd. One Job Object per call, so
+/// a timeout kills the whole tree (the 1.61 orphan lessons).</summary>
+/// <remarks>stdout / stderr go to two temp files (no pipe-reader threads, no deadlock on a
+/// chatty child) and are read back as UTF-8. The child inherits this process's
+/// environment; set a variable with SetEnvironmentVariable before the call and clear it
+/// after. Thread-safe: every call owns its handles and files.</remarks>
+
+interface
+
+uses
+  System.SysUtils;
+
+const
+  /// <summary>Default hard limit of one child: 10 minutes.</summary>
+  DLT_DEFAULT_TIMEOUT_MS = 600000;
+
+type
+  /// <summary>What one child process produced.</summary>
+  TDLProcResult = record
+    /// <summary>The child's exit code; -1 when it was killed on timeout.</summary>
+    ExitCode: Integer;
+    /// <summary>stdout, decoded as UTF-8.</summary>
+    StdOut: string;
+    /// <summary>stderr, decoded as UTF-8.</summary>
+    StdErr: string;
+    /// <summary>Wall time in milliseconds.</summary>
+    ElapsedMs: Int64;
+    /// <summary>True when the timeout fired and the job (child + descendants) was terminated.</summary>
+    TimedOut: Boolean;
+    /// <summary>StdOut followed by StdErr, the shape of a `2&gt;&amp;1` capture.</summary>
+    /// <returns>The two texts concatenated.</returns>
+    function Both: string;
+  end;
+
+  /// <summary>Spawns one child process with captured output and a hard timeout.</summary>
+  TDLProcess = class
+  public
+    /// <summary>Runs pExe with pArgs and waits for it (and its job) to end.</summary>
+    /// <param name="pExe">Full path of the executable (or a name on PATH, e.g. 'cmd.exe').</param>
+    /// <param name="pArgs">Arguments; one with whitespace or a quote is quoted with the MSVC
+    /// rules (CommandLineToArgvW), which drag-lint's own Delphi ParamStr reads the same way
+    /// for every argument without an embedded quote.</param>
+    /// <param name="pWorkDir">Child's current directory ('' = this process's).</param>
+    /// <param name="pTimeoutMs">Hard limit; at expiry the whole job is terminated (TimedOut = True).</param>
+    /// <returns>Exit code, captured output, elapsed time, timeout flag.</returns>
+    /// <exception cref="EOSError">CreateProcess or the job set-up failed.</exception>
+    class function Run(const pExe: string; const pArgs: array of string; const pWorkDir: string = '';
+      pTimeoutMs: Cardinal = DLT_DEFAULT_TIMEOUT_MS): TDLProcResult;
+    /// <summary>Quotes one argument for a Windows command line.</summary>
+    /// <param name="pArg">The raw argument.</param>
+    /// <returns>pArg unchanged when it has no whitespace or quote and is not empty; else quoted.</returns>
+    class function QuoteArg(const pArg: string): string;
+  end;
+
+implementation
+
+uses
+  Winapi.Windows,
+  System.Diagnostics,
+  System.IOUtils,
+  DLT.WorkDir;
+
+const
+  JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE_FLAG = $00002000;
+  JOB_OBJECT_EXTENDED_LIMIT_INFO_CLASS = 9;
+  KILL_WAIT_MS = 10000; { how long a terminated job gets to die before the streams are read }
+
+type
+  TIoCounters = record
+    ReadOperationCount, WriteOperationCount, OtherOperationCount: UInt64;
+    ReadTransferCount, WriteTransferCount, OtherTransferCount: UInt64;
+  end;
+
+  TJobBasicLimit = record
+    PerProcessUserTimeLimit: Int64;
+    PerJobUserTimeLimit: Int64;
+    LimitFlags: DWORD;
+    MinimumWorkingSetSize: NativeUInt;
+    MaximumWorkingSetSize: NativeUInt;
+    ActiveProcessLimit: DWORD;
+    Affinity: NativeUInt;
+    PriorityClass: DWORD;
+    SchedulingClass: DWORD;
+  end;
+
+  TJobExtendedLimit = record
+    BasicLimitInformation: TJobBasicLimit;
+    IoInfo: TIoCounters;
+    ProcessMemoryLimit: NativeUInt;
+    JobMemoryLimit: NativeUInt;
+    PeakProcessMemoryUsed: NativeUInt;
+    PeakJobMemoryUsed: NativeUInt;
+  end;
+
+function CreateJobObjectW(lpJobAttributes: PSecurityAttributes; lpName: PWideChar): THandle; stdcall; external kernel32;
+function SetInformationJobObject(hJob: THandle; JobObjectInfoClass: Integer; lpJobObjectInfo: Pointer;
+  cbJobObjectInfoLength: DWORD): BOOL; stdcall; external kernel32;
+function AssignProcessToJobObject(hJob, hProcess: THandle): BOOL; stdcall; external kernel32;
+function TerminateJobObject(hJob: THandle; uExitCode: UINT): BOOL; stdcall; external kernel32;
+
+function OpenInheritable(const pPath: string; pAccess, pDisposition: DWORD): THandle;
+var
+  Sa: TSecurityAttributes;
+begin
+  Sa.nLength:= SizeOf(Sa);
+  Sa.lpSecurityDescriptor:= nil;
+  Sa.bInheritHandle:= True;
+  Result:= CreateFile(PChar(pPath), pAccess, FILE_SHARE_READ or FILE_SHARE_WRITE, @Sa, pDisposition, 0, 0);
+  if Result = INVALID_HANDLE_VALUE then RaiseLastOSError;
+end;
+
+{ The full path of pExe: as given when it names a file, else the first hit on PATH. }
+function ResolveExe(const pExe: string): string;
+var
+  Buf : array[0..MAX_PATH] of Char;
+  Part: PChar;
+begin
+  if TFile.Exists(pExe) then Exit(TPath.GetFullPath(pExe));
+  if SearchPath(nil, PChar(pExe), nil, Length(Buf), Buf, Part) = 0 then
+    raise EOSError.CreateFmt('DLT.Process: executable not found: %s', [pExe]);
+  Result:= Buf;
+end;
+
+function ReadAndDrop(const pPath: string): string;
+begin
+  Result:= TDLWorkDir.ReadShared(pPath);
+  Winapi.Windows.DeleteFile(PChar(pPath));
+end;
+
+{ TDLProcResult }
+
+function TDLProcResult.Both: string;
+begin
+  Result:= StdOut + StdErr;
+end;
+
+{ TDLProcess }
+
+class function TDLProcess.QuoteArg(const pArg: string): string;
+var
+  NeedsQuotes: Boolean;
+  Slashes    : Integer;
+begin
+  NeedsQuotes:= pArg = '';
+  for var C: Char in pArg do
+    if (C <= ' ') or (C = '"') then NeedsQuotes:= True;
+  if not NeedsQuotes then Exit(pArg);
+  { CommandLineToArgvW: backslashes are literal unless they precede a quote. }
+  Result:= '"';
+  Slashes:= 0;
+  for var C: Char in pArg do
+  begin
+    if C = '\' then Inc(Slashes)
+    else if C = '"' then
+    begin
+      Result:= Result + StringOfChar('\', Slashes * 2 + 1) + '"';
+      Slashes:= 0;
+      Continue;
+    end
+    else
+    begin
+      Result:= Result + StringOfChar('\', Slashes) + C;
+      Slashes:= 0;
+      Continue;
+    end;
+  end;
+  Result:= Result + StringOfChar('\', Slashes * 2) + '"';
+end;
+
+class function TDLProcess.Run(const pExe: string; const pArgs: array of string; const pWorkDir: string;
+  pTimeoutMs: Cardinal): TDLProcResult;
+var
+  Si     : TStartupInfo;
+  Pi     : TProcessInformation;
+  Job    : THandle;
+  Limit  : TJobExtendedLimit;
+  HOut, HErr, HIn: THandle;
+  Code   : DWORD;
+  Sw     : TStopwatch;
+begin
+  Result:= Default(TDLProcResult);
+  var CmdLine: string:= QuoteArg(pExe);
+  for var A: string in pArgs do CmdLine:= CmdLine + ' ' + QuoteArg(A);
+  var Tag: string:= Format('dltester-p%d-%s', [GetCurrentProcessId, TDLWorkDir.UniqueTag]);
+  var OutPath: string:= TPath.Combine(TPath.GetTempPath, Tag + '.out');
+  var ErrPath: string:= TPath.Combine(TPath.GetTempPath, Tag + '.err');
+  Job:= CreateJobObjectW(nil, nil);
+  if Job = 0 then RaiseLastOSError;
+  try
+    Limit:= Default(TJobExtendedLimit);
+    Limit.BasicLimitInformation.LimitFlags:= JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE_FLAG;
+    if not SetInformationJobObject(Job, JOB_OBJECT_EXTENDED_LIMIT_INFO_CLASS, @Limit, SizeOf(Limit)) then RaiseLastOSError;
+    HOut:= OpenInheritable(OutPath, GENERIC_WRITE, CREATE_ALWAYS);
+    HErr:= INVALID_HANDLE_VALUE;
+    HIn:= INVALID_HANDLE_VALUE;
+    try
+      HErr:= OpenInheritable(ErrPath, GENERIC_WRITE, CREATE_ALWAYS);
+      HIn:= OpenInheritable('NUL', GENERIC_READ, OPEN_EXISTING);
+      Si:= Default(TStartupInfo);
+      Si.cb:= SizeOf(Si);
+      Si.dwFlags:= STARTF_USESTDHANDLES;
+      Si.hStdInput:= HIn;
+      Si.hStdOutput:= HOut;
+      Si.hStdError:= HErr;
+      UniqueString(CmdLine); { CreateProcessW may write into the buffer }
+      Sw:= TStopwatch.StartNew;
+      if not CreateProcess(PChar(ResolveExe(pExe)), PChar(CmdLine), nil, nil, True, CREATE_SUSPENDED or CREATE_NO_WINDOW, nil,
+        if pWorkDir = '' then nil else PChar(pWorkDir), Si, Pi) then RaiseLastOSError;
+      try
+        AssignProcessToJobObject(Job, Pi.hProcess);
+        ResumeThread(Pi.hThread);
+        if WaitForSingleObject(Pi.hProcess, pTimeoutMs) = WAIT_TIMEOUT then
+        begin
+          TerminateJobObject(Job, Cardinal(-1));
+          WaitForSingleObject(Pi.hProcess, KILL_WAIT_MS);
+          Result.TimedOut:= True;
+          Result.ExitCode:= -1;
+        end
+        else if GetExitCodeProcess(Pi.hProcess, Code) then Result.ExitCode:= Integer(Code);
+        Result.ElapsedMs:= Sw.ElapsedMilliseconds;
+      finally
+        CloseHandle(Pi.hThread);
+        CloseHandle(Pi.hProcess);
+      end;
+    finally
+      CloseHandle(HOut);
+      if HErr <> INVALID_HANDLE_VALUE then CloseHandle(HErr);
+      if HIn <> INVALID_HANDLE_VALUE then CloseHandle(HIn);
+    end;
+  finally
+    CloseHandle(Job); { KILL_ON_JOB_CLOSE: a grandchild still running dies here }
+  end;
+  Result.StdOut:= ReadAndDrop(OutPath);
+  Result.StdErr:= ReadAndDrop(ErrPath);
+end;
+
+end.

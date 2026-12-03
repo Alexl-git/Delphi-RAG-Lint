@@ -39,6 +39,12 @@
     pwsh -File tests\run_battery.ps1 -Include callresolve -TimeoutSec 300
     pwsh -File tests\run_battery.ps1 -List                 # enumerate only
     pwsh -File tests\run_battery.ps1 -LogDir C:\TEMP\battery
+    pwsh -File tests\run_battery.ps1 -OldExe C:\TEMP\rel-1.62.0-alpha\drag-lint-v1.62.0-alpha-win64\drag-lint.exe
+
+  -OldExe / DRAGLINT_OLD_EXE: the OLD engine for old-vs-new runners. Default = the newest frozen previous-release
+  copy under C:\TEMP\rel-*; REFUSED (exit 2) if it is the engine under test (see Resolve-OldEngine). With -Include
+  or -Exclude, a SECOND positional word is an error (PositionalBinding off): write -Include a,b, not -Include a b
+  (v163: 'b' silently bound to -Exclude and removed the suite it was meant to select).
 
   -Include / -Exclude match against the repo-relative path with forward slashes
   (e.g. 'tests/autodoc/run_doc_p3_marker.ps1'), so a bare suite name like
@@ -73,7 +79,7 @@
     1  at least one FAIL or TIMEOUT
     2  the filters selected ZERO runners -- never reported as green
 #>
-[CmdletBinding()]
+[CmdletBinding(PositionalBinding=$false)]
 param(
   # Substring/wildcard filters kept from the enumerated set. Default: everything.
   [string[]]$Include = @(),
@@ -223,7 +229,10 @@ param(
 
   # Do not run tests\autotest\prepare_battery.ps1 (builds the untracked fixtures,
   # sqlite DBs and exes the guards need; idempotent, fast when they exist).
-  [switch]$SkipPrepare
+  [switch]$SkipPrepare,
+
+  # Previous-release engine for old-vs-new runners (see Resolve-OldEngine). Default: newest frozen C:\TEMP\rel-*.
+  [string]$OldExe = ''
 )
 
 # Guards run under pwsh 7: Windows PowerShell 5 dies on the engine's stderr banner (NativeCommandError under
@@ -248,6 +257,53 @@ $repoRoot  = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 # fixture manifest never reads the real %APPDATA%\drag-lint\drag-lint.json. The layout
 # guards set DRAGLINT_LAYOUT per engine run themselves. Children inherit this.
 $env:DRAGLINT_LAYOUT = 'v1'
+
+# DRAGLINT_OLD_EXE -- the OLD engine for old-vs-new comparisons (v163 runners: fp_tail_facts, LK_PROOF, X6_readers,
+# X71_usages_modes). It must be the PREVIOUS RELEASE engine, a frozen copy outside the tree (default: the newest
+# C:\TEMP\rel-<ver>\drag-lint-v<ver>-win64\drag-lint.exe whose <ver> is below DRAGLINT_VERSION), NEVER the engine
+# under test: an old==new comparison passes whatever the engine does (v163 INT: X71 defaulted to dll-win64).
+# Override with -OldExe <path> or a pre-set env DRAGLINT_OLD_EXE. An override that is inside this tree or is
+# byte-identical to third_party\dll-win64\drag-lint.exe is REFUSED (exit 2). None found -> variable stays unset and
+# the comparing runners SKIP/FAIL loudly; a WARNING line says so.
+function Resolve-OldEngine([string]$explicit) {
+  $cand = $explicit
+  if (-not $cand) { $cand = $env:DRAGLINT_OLD_EXE }
+  if (-not $cand) {
+    $cur = [version]'0.0.0'
+    $mf = Join-Path $repoRoot 'src\core\DRagLint.Core.Model.pas'
+    if (Test-Path -LiteralPath $mf) {
+      $m = Select-String -LiteralPath $mf -Pattern "DRAGLINT_VERSION\s*=\s*'(\d+\.\d+\.\d+)" | Select-Object -First 1
+      if ($m) { $cur = [version]$m.Matches[0].Groups[1].Value }
+    }
+    $best = $null; $bestV = [version]'0.0.0'
+    foreach ($d in (Get-ChildItem -LiteralPath 'C:\TEMP' -Directory -Filter 'rel-*' -ErrorAction SilentlyContinue)) {
+      if ($d.Name -notmatch '^rel-(\d+\.\d+\.\d+)') { continue }
+      $v = [version]$Matches[1]
+      $exe = Join-Path $d.FullName ("drag-lint-v{0}-win64\drag-lint.exe" -f ($d.Name -replace '^rel-',''))   # exe-freshness: absent -- a rel-* release engine under the temp root, never a target of this tree
+      if ($v -lt $cur -and $v -gt $bestV -and (Test-Path -LiteralPath $exe)) { $best = $exe; $bestV = $v }
+    }
+    $cand = $best
+  }
+  if (-not $cand) { return '' }
+  if (-not (Test-Path -LiteralPath $cand)) { Write-Host "run_battery: DRAGLINT_OLD_EXE not found: $cand" -ForegroundColor Red; exit 2 }
+  $full = (Resolve-Path -LiteralPath $cand).Path
+  $under = $repoRoot.TrimEnd('\') + '\'
+  $same = $false; $h = (Get-FileHash -LiteralPath $full -Algorithm SHA256).Hash
+  foreach ($rel in 'third_party\dll-win64\drag-lint.exe','src\cli\Win64\Debug\drag-lint.exe') {
+    $test = Join-Path $repoRoot $rel
+    if ((Test-Path -LiteralPath $test) -and ((Get-FileHash -LiteralPath $test -Algorithm SHA256).Hash -eq $h)) { $same = $true }
+  }
+  if ($full.StartsWith($under, [StringComparison]::OrdinalIgnoreCase) -or $same) {
+    Write-Host "run_battery: REFUSED -- DRAGLINT_OLD_EXE ($full) is the engine under test (inside the tree or byte-identical to the tree's third_party\dll-win64 / src\cli\Win64\Debug engine). Use a frozen previous-release copy." -ForegroundColor Red
+    exit 2
+  }
+  return $full
+}
+if (-not $List) {
+  $oldResolved = @(Resolve-OldEngine $OldExe) | Where-Object { $_ } | Select-Object -Last 1
+  if ($oldResolved) { $env:DRAGLINT_OLD_EXE = $oldResolved; Write-Host "  old engine (DRAGLINT_OLD_EXE)                   : $oldResolved" }
+  else { Remove-Item Env:\DRAGLINT_OLD_EXE -ErrorAction SilentlyContinue; Write-Host '  WARNING: no previous-release engine found (no rel-* release folder in the temp root); old-vs-new runners will SKIP/FAIL' -ForegroundColor Yellow }
+}
 
 # A fresh worktree lacks the untracked artifacts ~7 guards need; create them first.
 # DRAGLINT_BATTERY_PREPARED stops a nested battery run (the battery_*_guard
@@ -608,7 +664,9 @@ $effectiveTimeout = $(if ($Jobs -gt 1) { $TimeoutSec * 2 } else { $TimeoutSec })
 # 1.52.3 INT-FINAL (2026-11-22): run_lint_tests took 1135 s standalone at INT-W2b and 1423 s standalone
 # (458/0) on the merged INT-FINAL build -- TIMEOUT at 1200 both in the -Jobs 4 battery and serially;
 # floor raised to 2100 (~1.5x the measured standalone time).
-$RunnerBudgetSec = @{ 'run_doctests_v021.ps1' = 3000; 'run_lint_tests.ps1' = 2100; 'run_fix_fixtures.ps1' = 1200; 'run_docregions_equivalence.ps1' = 2400 }
+$RunnerBudgetSec = @{ 'run_doctests_v021.ps1' = 3000; 'run_lint_tests.ps1' = 2100; 'run_fix_fixtures.ps1' = 1200; 'run_docregions_equivalence.ps1' = 2400; 'run_featuregen_tests.ps1' = 1500 }
+# run_featuregen_tests (v164 BATTFIX): builds FeatureGenTests + harvests the live plugin index; 794 s in the 1.63 INT
+# battery (-Jobs, budget 1200) and 918 s on 2026-11-29 -> TIMEOUT at the serial 600 s default in 1.64 INT; floor 1500 s.
 # run_docregions_equivalence: 14 engine runs per project over a copy of a real DB; measured standalone 2026-11-16
 # 627 s for TableTools370P ALONE (DataCopy + YADF took the first ~550 s of the 600 s default) -> floor 2400 s.
 

@@ -60,6 +60,9 @@ type
     TableName: string;
     /// <summary>The stored bodies offered, in repository order (LoadEventGenRows).</summary>
     Rows: TArray<TEventGenRow>;
+    /// <summary>1.64: the FIELD_NAMEs of the table (LoadEventGenFields). Read only for a `TFDGPGridTableView`: it has
+    /// no design-time dataset, so its macros are checked against these; empty = every macro is blocked.</summary>
+    Fields: TArray<string>;
   end;
 
   /// <summary>How ApplyEventGen carries out one change. Made by PlanEventGen; read-only for callers.</summary>
@@ -87,6 +90,9 @@ type
     FormName: string;
     ViewClass: TFrGridViewClass;
     Layout: string;
+    /// <summary>1.64: True when the view is an FDGridProvider `TFDGPGridTableView` (ViewClass is then
+    /// fgvCxGridDBTableView, Layout DBTable): macros are expanded in the provider dialect (ProviderMacroBody).</summary>
+    Provider: Boolean;
     /// <summary>The changes in id order (ids 1..n), one per column and event: op insert, Target `FILE.dfm COLUMN`,
     /// Prop the event, NewValue the new handler. Blocked = why it can never be applied; every other change is
     /// checked.</summary>
@@ -120,9 +126,10 @@ function EventGenParams(const pEvent: string): string;  // dl:ok unused-public-s
 /// <param name="pFormName">Receives the DFM root object name.</param>
 /// <param name="pLayout">Receives DBTable, DBBanded or DBLayout.</param>
 /// <returns>The dataset's `UpdateOptions.UpdateTableName`, else `UpdateTableName`, else `TableName` (upper case, quotes
-/// removed); '' when the view's dataset is not on this form or states none of them.</returns>
+/// removed); 1.64, a `TFDGPGridTableView` (layout DBTable): the `TABLE=` part of its `DescribeKey`; '' when the view's
+/// dataset is not on this form or states none of them.</returns>
 /// <exception cref="EEventGenError">The form has no such component, it is not a TcxGridDBTableView /
-/// TcxGridDBBandedTableView / TcxGridDBLayoutView, or it belongs to a frame instance.</exception>
+/// TcxGridDBBandedTableView / TcxGridDBLayoutView / TFDGPGridTableView, or it belongs to a frame instance.</exception>
 /// <exception cref="EDfmWriteError">The DFM is binary or cannot be read.</exception>
 function EventGenTableOf(const pForm: TGridCopyForm; const pView: string; out pFormName, pLayout: string): string;
 
@@ -137,6 +144,13 @@ function EventGenTableOf(const pForm: TGridCopyForm; const pView: string; out pF
 /// <exception cref="EEventGenError">The repository is below schema 3 (no event columns).</exception>
 function LoadEventGenRows(pConn: TFDConnection; const pTableName, pLayout: string): TArray<TEventGenRow>;
 
+/// <summary>1.64: the field names of one table, for the macros of a `TFDGPGridTableView` (TEventGenRequest.Fields).</summary>
+/// <param name="pConn">An open repository connection (read only is enough).</param>
+/// <param name="pTableName">TABLE_NAME (case-insensitive).</param>
+/// <returns>The non-blank FIELD_NAMEs of the table's DL_FIELDS_INFO rows, in rowid order (unbound entries included:
+/// a macro naming one is still refused by the provider dialect only when the name is not here).</returns>
+function LoadEventGenFields(pConn: TFDConnection; const pTableName: string): TArray<string>;
+
 /// <summary>Plans a run; nothing is written.</summary>
 /// <param name="pForm">The form: DFM bytes, and the unit's bytes when there is a unit.</param>
 /// <param name="pRequest">The view and the stored bodies.</param>
@@ -146,7 +160,13 @@ function LoadEventGenRows(pConn: TFDConnection; const pTableName, pLayout: strin
 /// declares the form class; an event without a known signature; a second body for the same field and event (both
 /// changes); a handler name the unit already has; a handler whose types the interface uses clause lacks
 /// (cxGridCustomTableView; cxGraphics for OnCustomDrawCell; cxEdit for OnGetProperties; System.Types / Winapi.Windows
-/// and Vcl.Controls for OnGetCellHint); code whose macro names a field the view's dataset does not have.</returns>
+/// and Vcl.Controls for OnGetCellHint); code whose macro names a field the view's dataset does not have.
+/// 1.64, a `TFDGPGridTableView`: its `TFDGPGridColumn` items are planned as a table view's columns and the macros
+/// are expanded in the provider dialect (ProviderMacroBody: `{{F}}` = `TFDGPGridTableView(VIEW).FieldValue(RECORD,
+/// 'F')`; VIEW / RECORD = `Sender` / `AViewInfo.GridRecord` in OnCustomDrawCell, `Sender.GridView` /
+/// `Sender.GridView.ViewData.GetRecordByRecordIndex(ARecordIndex)` in OnGetDataText, else `Sender.GridView` /
+/// `ARecord`); BLOCKED in addition: a macro naming no field of pRequest.Fields, a written macro or a member the
+/// dialect lacks, and code that calls VarIsNull / VarToStr in a unit whose interface lacks System.Variants.</returns>
 /// <exception cref="EEventGenError">As EventGenTableOf.</exception>
 /// <exception cref="EDfmWriteError">The DFM is binary or cannot be read.</exception>
 function PlanEventGen(const pForm: TGridCopyForm; const pRequest: TEventGenRequest): TEventGenPlan;
@@ -198,6 +218,7 @@ uses
   System.JSON,
   FireDAC.Stan.Param,
   DRagLint.FieldRepo.Handlers,
+  DRagLint.FieldRepo.GridWrite,
   DRagLint.FieldRepo.Schema;
 
 type
@@ -253,6 +274,21 @@ const
   COL_EVENT = 1;
   COL_CODE = 2;
   COL_LAYOUT = 3;
+  { 1.64: the FDGridProvider view and the expressions its handlers read a row with (ProviderMacroBody) }
+  FDGP_VIEW_CLASS = 'TFDGPGridTableView';
+  PROP_DESCRIBE_KEY = 'DescribeKey';
+  DESCRIBE_SEPARATOR = '|';
+  DESCRIBE_TABLE = 'TABLE=';
+  FDGP_ITEM_VIEW = 'Sender.GridView';
+  FDGP_ITEM_RECORD = 'ARecord';
+  FDGP_DRAW_VIEW = 'Sender';
+  FDGP_DRAW_RECORD = 'AViewInfo.GridRecord';
+  FDGP_DATA_RECORD = 'Sender.GridView.ViewData.GetRecordByRecordIndex(ARecordIndex)';
+  EVENT_DATA_TEXT = 'OnGetDataText';
+  VARIANT_CALLS: array[0..1] of string = ('VarIsNull(', 'VarToStr(');
+  UNIT_VARIANTS: array[0..1] of string = ('System.Variants', 'Variants');
+  SQL_FIELD_NAMES = 'SELECT "FIELD_NAME" FROM "DL_FIELDS_INFO" WHERE UPPER("TABLE_NAME") = UPPER(:T) ' +
+    'AND TRIM(COALESCE("FIELD_NAME", '''')) <> '''' ORDER BY rowid';
 
 function SignatureIndex(const pEvent: string): Integer;
 begin
@@ -308,6 +344,7 @@ type
     function MissingUnit(const pEvent: string): string;
     function BodyCount(const pField, pEvent: string): Integer;
     function AddChange(const pColumn, pEvent, pHandler, pBlocked, pNote: string): Integer;
+    function ProviderBody(const pColumn: string; const pRow: TEventGenRow; out pBody: string): string;
     procedure PlanColumn(pColumn: Integer; const pRow: TEventGenRow);
     procedure RemarkAncestorColumns(const pSeen: TArray<string>);
     procedure Seal;
@@ -376,9 +413,14 @@ begin
   FView := if pName = '' then -1 else FDoc.FindObject(pName, '');
   if FView < 0 then
     raise EEventGenError.Create(FForm.DfmFile + ': no grid view ' + pName);
-  if not FrViewClassFromName(FDoc.Objects[FView].ObjClass, FPlan.ViewClass) or (LAYOUTS[FPlan.ViewClass] = '') then
+  { 1.64: an FDGridProvider view is a table view (layout DBTable) whose columns are TFDGPGridColumn }
+  FPlan.Provider := SameText(FDoc.Objects[FView].ObjClass, FDGP_VIEW_CLASS);
+  if FPlan.Provider then
+    FPlan.ViewClass := fgvCxGridDBTableView
+  else if not FrViewClassFromName(FDoc.Objects[FView].ObjClass, FPlan.ViewClass) or (LAYOUTS[FPlan.ViewClass] = '') then
     raise EEventGenError.Create(FForm.DfmFile + ': ' + pName + ' is a ' + FDoc.Objects[FView].ObjClass
-      + ', not a TcxGridDBTableView, TcxGridDBBandedTableView or TcxGridDBLayoutView (only their columns have events)');
+      + ', not a TcxGridDBTableView, TcxGridDBBandedTableView, TcxGridDBLayoutView or TFDGPGridTableView (only their '
+      + 'columns have events)');
   VParent := FDoc.Objects[FView].Parent;
   while VParent > 0 do
   begin
@@ -430,6 +472,11 @@ begin
     if Result <> '' then
       Exit;
   end;
+  { 1.64: an FDGP view has no design-time dataset; its DescribeKey names the table (TABLE=X|...), as write-grid reads it }
+  if FPlan.Provider then
+    for VProp in PropText(FView, PROP_DESCRIBE_KEY).Split([DESCRIBE_SEPARATOR]) do
+      if VProp.Trim.StartsWith(DESCRIBE_TABLE, True) then
+        Exit(UpperCase(VProp.Trim.Substring(Length(DESCRIBE_TABLE)).Trim));
 end;
 
 { Why no handler can be added; '' = the unit declares the form class. }
@@ -487,6 +534,35 @@ begin
   Result := VChange.Id;
 end;
 
+{ 1.64: the handler region of an FDGP column -- the macros in the provider dialect, the view and record expressions of
+  the event's parameters (OnGetDataText has a record index only: the view data's record of that index, nil -> Null);
+  the result is why it cannot be generated ('' = it can). }
+function TEventGenPlanner.ProviderBody(const pColumn: string; const pRow: TEventGenRow; out pBody: string): string;
+var
+  VView, VRecord, VCode, VCall: string;
+begin
+  pBody := '';
+  VView := FDGP_ITEM_VIEW;
+  VRecord := FDGP_ITEM_RECORD;
+  if SameText(pRow.Event, EVENT_DRAW_CELL) then
+  begin
+    VView := FDGP_DRAW_VIEW;
+    VRecord := FDGP_DRAW_RECORD;
+  end
+  else if SameText(pRow.Event, EVENT_DATA_TEXT) then
+    VRecord := FDGP_DATA_RECORD;
+  if not ProviderMacroBody(pRow.Body, VView, VRecord, FPlan.Request.Fields, VCode, Result) then
+    Exit;
+  if FUnit <> nil then
+    for VCall in VARIANT_CALLS do
+      if VCode.Contains(VCall) and not FUnit.UsesAny([UNIT_VARIANTS[0], UNIT_VARIANTS[1]]) then
+        Exit('the interface section of the unit does not use ' + UNIT_VARIANTS[0] + ' (' + pRow.Event + ' calls '
+          + VCall.TrimRight(['(']) + ')');
+  if not NewHandlerRegion(nil, pColumn, pRow.Event, VCode, CRLF, pBody, Result) then
+    Exit(if Result = '' then 'the ' + pRow.Event + ' code cannot be generated' else Result);
+  Result := '';
+end;
+
 { One stored body for one column: a remark when the event is assigned, else one change. }
 procedure TEventGenPlanner.PlanColumn(pColumn: Integer; const pRow: TEventGenRow);
 var
@@ -519,7 +595,9 @@ begin
     if VUnitName <> '' then
       VBlocked := 'the interface section of the unit does not use ' + VUnitName + ' (' + pRow.Event + ')';
   end;
-  if (VBlocked = '') and not NewHandlerRegion(FFields, VName, pRow.Event, pRow.Body, CRLF, VStep.Body, VReason) then
+  if (VBlocked = '') and FPlan.Provider then
+    VBlocked := ProviderBody(VName, pRow, VStep.Body)
+  else if (VBlocked = '') and not NewHandlerRegion(FFields, VName, pRow.Event, pRow.Body, CRLF, VStep.Body, VReason) then
     VBlocked := if VReason = '' then 'the ' + pRow.Event + ' code cannot be generated' else VReason;
   VStep.Params := EventGenParams(pRow.Event);
   VStep.ChangeId := AddChange(VName, pRow.Event, VStep.Handler, VBlocked, pRow.Source);
@@ -661,6 +739,31 @@ begin
   end;
 end;
 
+function LoadEventGenFields(pConn: TFDConnection; const pTableName: string): TArray<string>;
+var
+  VQuery: TFDQuery;
+begin
+  Result := nil;
+  VQuery := TFDQuery.Create(nil);
+  try
+    VQuery.Connection := pConn;
+    VQuery.Open(SQL_FIELD_NAMES, [pTableName]);
+    while not VQuery.Eof do
+    begin
+      Result := Result + [Trim(VQuery.Fields[COL_FIELD].AsString)];
+      VQuery.Next;
+    end;
+  finally
+    VQuery.Free;
+  end;
+end;
+
+{ The class the text and JSON name: TFDGPGridTableView for an FDGridProvider view (1.64), else the model's name. }
+function PlanViewClassName(const pPlan: TEventGenPlan): string;
+begin
+  Result := if pPlan.Provider then FDGP_VIEW_CLASS else FrViewClassName(pPlan.ViewClass);
+end;
+
 function PlanEventGen(const pForm: TGridCopyForm; const pRequest: TEventGenRequest): TEventGenPlan;
 var
   VPlanner: TEventGenPlanner;
@@ -769,7 +872,7 @@ var
 begin
   Result := ['# plan ' + pPlan.PlanId,
     Format('gen-events %s -> %s (%s, layout %s) in %s: %d changes, %d blocked', [pPlan.Request.TableName,
-      pPlan.Request.View, FrViewClassName(pPlan.ViewClass), pPlan.Layout, ExtractFileName(pPlan.Form.DfmFile),
+      pPlan.Request.View, PlanViewClassName(pPlan), pPlan.Layout, ExtractFileName(pPlan.Form.DfmFile),
       Length(pPlan.Changes), BlockedCount(pPlan)])];
   VSet.Direction := fdRepoToDfm;
   VSet.Changes := pPlan.Changes;
@@ -811,7 +914,7 @@ begin
     VRoot.AddPair('dfm', pPlan.Form.DfmFile);
     VRoot.AddPair('unit', pPlan.Form.UnitFile);
     VRoot.AddPair('view', pPlan.Request.View);
-    VRoot.AddPair('class', FrViewClassName(pPlan.ViewClass));
+    VRoot.AddPair('class', PlanViewClassName(pPlan));
     VRoot.AddPair('layout', pPlan.Layout);
     VRoot.AddPair('table', pPlan.Request.TableName);
     VList := TJSONArray.Create;

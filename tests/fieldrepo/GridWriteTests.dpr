@@ -8,6 +8,7 @@ program GridWriteTests;
   Usage: GridWriteTests.exe [fixture folder]
        | GridWriteTests.exe --apply DIR VIEW     (writes every change that is not blocked into DIR\uGridWrite.*)
        | GridWriteTests.exe --make-repo FILE     (the repository of the fixture rows, for the CLI part)
+       | GridWriteTests.exe --make-repo7 FILE    (the same rows as a schema-7 repository: what the frozen 1.61 / 1.62 engines can read; P1 golden)
        | GridWriteTests.exe --make-repo6 FILE    (an empty schema-6 repository: banded / layout views are refused)
        | GridWriteTests.exe --make-repo-fdgp FILE (1.63: the rows of the FDGridProvider fixture, gridfdgp) }
 
@@ -82,6 +83,7 @@ const
     '      object tvOrdersTOTAL: TcxGridDBColumn' + NL +
     '        Caption = ''Total''' + NL +
     '        DataBinding.FieldName = ''TOTAL''' + NL +
+    '        Options.Editing = False' + NL +
     '      end' + NL +
     '      object tvOrdersSTATUS_NAME: TcxGridDBColumn' + NL +
     '        Caption = ''Status''' + NL +
@@ -118,6 +120,7 @@ const
     '      end' + NL +
     '      item' + NL +
     '        FieldName = ''TOTAL''' + NL +
+    '        ReadOnly = True' + NL +
     '        Title.Caption = ''Total''' + NL +
     '      end' + NL +
     '      item' + NL +
@@ -832,13 +835,13 @@ begin
   SaveGridContainers(pConn, 'frmPlace', 'lvOrders', VGroups);
 end;
 { The schema-6 repository of the fixture rows (table ORDERS) plus rows the loader must leave out. }
-procedure MakeRepo(const pPath: string);
+procedure MakeRepo(const pPath: string; pVersion: Integer = REPO_SCHEMA_VERSION);
 var
   VConn: TFDConnection;
 begin
   if TFile.Exists(pPath) then
     TFile.Delete(pPath);
-  CreateRepository(pPath, REPO_SCHEMA_VERSION);
+  CreateRepository(pPath, pVersion);
   VConn := OpenRepository(pPath, False);
   try
     InsertField(VConn, 'ORDERS', 'ID', Null, 'Id', 40, '', '', '');
@@ -1425,6 +1428,12 @@ begin
   if (ParamCount = ARG_FIRST) and (ParamStr(ARG_SWITCH) = '--make-repo') then
   begin
     MakeRepo(ParamStr(ARG_FIRST));
+    Writeln('REPO ', ParamStr(ARG_FIRST));
+    Exit;
+  end;
+  if (ParamCount = ARG_FIRST) and (ParamStr(ARG_SWITCH) = '--make-repo7') then
+  begin
+    MakeRepo(ParamStr(ARG_FIRST), REPO_SCHEMA_VERSION_SLICE2);
     Writeln('REPO ', ParamStr(ARG_FIRST));
     Exit;
   end;

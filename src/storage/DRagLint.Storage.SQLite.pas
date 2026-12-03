@@ -22945,11 +22945,15 @@ var
       if Id = AFieldClass then Exit(True);
   end;
 
-  { F11: a field ref is Self's when it is bare or written `Self.F` (the text before it) }
+  { F11: a field ref is Self's when it is bare or written `Self.F` (the text before it).
+    v163 HOTFIX-RANGE: the source is re-read from DISK here, after the binding streams; a file edited
+    since can hold a line shorter than ACol -- then the ref is not on it (False, as LocateArgument would
+    answer next), never Text[ACol - 1] past the end (ERangeError rolled back the whole calls pass). }
   function SelfReceiver(const ASrc: TArray<string>; ALine, ACol: Integer): Boolean;
   begin
     if (ALine < 1) or (ALine > Length(ASrc)) then Exit(False);
     var Text: string:= ASrc[ALine - 1];
+    if (ACol < 1) or (ACol > Length(Text)) then Exit(False);
     var C: Integer:= ACol - 1;
     while (C >= 1) and CharInSet(Text[C], [' ', #9]) do Dec(C);
     if (C < 1) or (Text[C] <> '.') then Exit(True);
@@ -22963,6 +22967,7 @@ var
 begin
   ACandidates:= 0;
   AStored    := 0;
+  TestGate('argwrites'); { TEST SEAM (run_argwrite_source_drift_guard): a source edited from here on is re-read below }
   var Filter: string:= ArgPassFilter(AScopeWhere, AStaleWhere);
   Q    := TFDQuery.Create(nil);
   QTgt := TFDQuery.Create(nil);

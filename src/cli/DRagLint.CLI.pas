@@ -335,7 +335,7 @@ const
   /// tests\autotest\run_help_env_table.ps1: every quoted 'DRAGLINT_*' literal
   /// under src\ must be a Name here and --help must print every Name. A new
   /// variable is added HERE in the same change, or that guard fails.</remarks>
-  ENV_VARS_HELP: array[0..103] of TEnvVarHelp = (
+  ENV_VARS_HELP: array[0..104] of TEnvVarHelp = (
     (Name: 'DRAGLINT_BUSY_TIMEOUT_MS';                Purpose: 'writer busy timeout in ms (overrides the built-in default; a non-negative integer)'),
     (Name: 'DRAGLINT_CHARTS_ALLOW_LIVE_DB';           Purpose: 'charts: lets CloneDb accept a non-clone (live) database'),
     (Name: 'DRAGLINT_CHARTS_DIR';                     Purpose: 'charts: folder of the charts scripts'),
@@ -411,6 +411,7 @@ const
     (Name: 'DRAGLINT_TEST_DUMP_PLAN';                 Purpose: 'test hook: dumps the plan'),
     (Name: 'DRAGLINT_TEST_FAIL_ROLLBACK';             Purpose: 'test hook: fails the rollback'),
     (Name: 'DRAGLINT_TEST_FAIL_WRITE_AT';             Purpose: 'test hook: fails a write at the named step'),
+    (Name: 'DRAGLINT_TEST_GATE_';                     Purpose: 'test hook: DRAGLINT_TEST_GATE_<name> = a folder; TestGate writes <name>.reached there and waits (20 ms polls, 60 s cap) for <name>.go'),
     (Name: 'DRAGLINT_TEST_HANG_STORE_CLOSE_MS';       Purpose: 'test hook: hangs the store close'),
     (Name: 'DRAGLINT_TEST_HOVER_SLOW_MS';              Purpose: 'test hook: ms of cancellable artificial work in the slow section of a full LSP hover'),
     (Name: 'DRAGLINT_TEST_INDEX_FILE_DELAY_MS';       Purpose: 'test hook: delay per indexed file'),
@@ -1905,6 +1906,13 @@ begin
     else if (Result.Command = 'repo') and (A = '--server-dir') and (i < ParamCount) then Inc(i)
     else if (Result.Command = 'repo') and (A = '--client-dir') and (i < ParamCount) then Inc(i)
     else if (Result.Command = 'repo') and (A = '--impl') and (i < ParamCount) then Inc(i) { v162 LOOKUP-LAYER: gen-lookup-layer, read by CLI.RepoLookupLayer }
+    { v164 RG-A: repo regen-plan / regen-verify; DRagLint.CLI.RepoRegen reads the values with ParamStr }
+    else if (Result.Command = 'repo') and (A = '--plan-dir') and (i < ParamCount) then Inc(i)
+    else if (Result.Command = 'repo') and (A = '--seed-dir') and (i < ParamCount) then Inc(i)
+    else if (Result.Command = 'repo') and (A = '--backup-manifest') and (i < ParamCount) then Inc(i)
+    else if (Result.Command = 'repo') and (A = '--for-swap') then { switch, read by DRagLint.CLI.RepoRegen with ParamStr }
+    { v164 ENUMGEN: repo enum-gen; DRagLint.CLI.RepoEnumGen reads every --legacy with ParamStr }
+    else if (Result.Command = 'repo') and (A = '--legacy') and (i < ParamCount) then Inc(i)
     else if (Result.Command = 'repo') and (A = '--overwrite-edited') and (i < ParamCount) then Inc(i) { 1.55 UPDORM: update-orm, read by CLI.Repo }
     else if (Result.Command = 'repo') and (A = '--save-form') and (i < ParamCount) then Inc(i) { --table: the gen-param-array branch above already consumes it }
     else raise Exception.Create(UNKNOWN_ARG_PREFIX + A);
@@ -10750,7 +10758,7 @@ var
   JHandles   : TJSONArray    ; { 1.36.0 handle / handle-all rows }
   JImpact    : TJSONArray    ;
 
-  procedure AddRefRow(AArr: TJSONArray; const AFile: string; ALine, ACol: Integer; const AResolution: string);
+  procedure AddRefRow(AArr: TJSONArray; const AFile: string; ALine, ACol: Integer; const AResolution, AAccess: string);
   var
     O: TJSONObject;
   begin
@@ -10758,6 +10766,8 @@ var
     O.AddPair('file', AFile);
     O.AddPair('line', TJSONNumber.Create(ALine));
     O.AddPair('col' , TJSONNumber.Create(ACol ));
+    { v164 CLI-TAILS: a readwrite / var site sits in writes but is NOT a plain write -- say so (absent on a plain row and on a pre-1.63 index). }
+    if MatchText(AAccess, [REF_ACCESS_READWRITE, REF_ACCESS_VAR]) then O.AddPair('access', AAccess);
     if AResolution <> '' then O.AddPair('resolution', AResolution); { XERJ item 3: LAST key }
     AArr.AddElement(O);
   end;
@@ -10793,7 +10803,8 @@ var
       begin
         if (AArgs.Limit > 0) and (I >= AArgs.Limit) then Break;
         var O: TJSONObject:= AGroups[G].Items[I] as TJSONObject;
-        Writeln(Format('  %-10s %s:%s:%s%s', [ANames[G], O.GetValue<string>('file'), O.GetValue<string>('line'), O.GetValue<string>('col'),
+        Writeln(Format('  %-10s %s:%s:%s%s%s', [ANames[G], O.GetValue<string>('file'), O.GetValue<string>('line'), O.GetValue<string>('col'),
+          if O.GetValue('access') <> nil then '  [' + O.GetValue<string>('access') + ']' else '',
           if O.GetValue('resolution') <> nil then '  [' + O.GetValue<string>('resolution') + ']' else '']));
       end;
   end;
@@ -10981,7 +10992,7 @@ begin
         JDecls.AddElement(DeclO);
       end;
 
-      for R in Refs do AddRefRow(GroupFor(R, Decls), Store.GetFilePath(R.FileId), R.StartLine, R.StartCol, R.Resolution);
+      for R in Refs do AddRefRow(GroupFor(R, Decls), Store.GetFilePath(R.FileId), R.StartLine, R.StartCol, R.Resolution, R.AccessMode);
 
       { GitHub #14 follow-up (1.52): a routine walks its RESOLVED callers, as impact does; a type or
         variable keeps the by-name walk. }

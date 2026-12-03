@@ -1,0 +1,297 @@
+unit DLT.Engine;
+
+/// <summary>White-box route (PLAN-DTEST 3.1 route W): runs one drag-lint verb
+/// IN-PROCESS through DRagLint.CLI.Run and returns its exit code, stdout and stderr
+/// exactly as the CLI process would have written them.</summary>
+/// <remarks>
+/// <para>Three harness-side tricks keep every engine unit untouched:</para>
+/// <para>1. Arguments: the CLI reads ParamStr / ParamCount, which the RTL re-parses from
+/// GetCommandLineW on every call. The import slot of GetCommandLineW in the tester exe is
+/// patched once to return the command line of the current Run.</para>
+/// <para>2. Output: the engine's Output / ErrOutput drivers (DRagLint.Core.OutputEncoding)
+/// and its raw GetStdHandle writers all end in WriteFile on the std handle. Run points
+/// both the Text records and the process std handles at two temp files for the call, so
+/// the captured bytes are the bytes a redirected CLI process writes (encoding included).</para>
+/// <para>3. Exit code: the CLI's Run RETURNS the code the dpr assigns to ExitCode; Run
+/// returns it too and restores System.ExitCode afterwards.</para>
+/// <para>Not in-process safe (use DLT.Process): verbs that Halt (the control-channel
+/// stand-down and the self-test verbs glob-selftest / ignore-selftest), verbs that read
+/// stdin (serve, lsp), and anything whose contract is the process itself (start-up cost,
+/// exit on a closed pipe). Thread-safety: one Run at a time per process; a call from a
+/// second thread raises EDLEngineBusy. Parallelism is by process (DUnitX shards).</para>
+/// </remarks>
+
+interface
+
+uses
+  System.SysUtils;
+
+type
+  /// <summary>What one in-process verb run produced.</summary>
+  TDLRunResult = record
+    /// <summary>The value the CLI's Run returned (= the process exit code of the same command).</summary>
+    ExitCode: Integer;
+    /// <summary>Everything written to stdout, decoded as UTF-8.</summary>
+    StdOut: string;
+    /// <summary>Everything written to stderr, decoded as UTF-8.</summary>
+    StdErr: string;
+    /// <summary>Wall time of the Run call in milliseconds.</summary>
+    ElapsedMs: Int64;
+    /// <summary>ClassName + ': ' + Message of an exception that escaped the CLI's Run, else ''.
+    /// The CLI catches its own exceptions, so a non-empty value is itself a finding.</summary>
+    Escaped: string;
+    /// <summary>StdOut split into lines (CRLF or LF); never nil-dangerous: an empty output gives an empty array.</summary>
+    /// <returns>The lines without terminators; a trailing empty line is dropped.</returns>
+    function OutLines: TArray<string>;
+    /// <summary>StdOut followed by StdErr, the shape of a `2&gt;&amp;1` capture.</summary>
+    /// <returns>The two texts concatenated.</returns>
+    function Both: string;
+  end;
+
+  /// <summary>Raised when Run is entered while another Run is in flight.</summary>
+  EDLEngineBusy = class(Exception);
+
+  /// <summary>In-process drag-lint verb runner (route W).</summary>
+  TDLEngine = class
+  public
+    /// <summary>Runs `drag-lint &lt;pArgs...&gt;` in this process.</summary>
+    /// <param name="pArgs">The verb and its arguments, unquoted (as a PowerShell `&amp; $Exe @args` call
+    /// would pass them). An argument may contain spaces but not a double quote, and may not be
+    /// empty -- the Delphi RTL's ParamStr cannot carry either, in or out of process.</param>
+    /// <param name="pWorkDir">Current directory for the call ('' = keep); restored afterwards.
+    /// Tests pass a scratch dir so no drag-lint.json above the cwd is picked up.</param>
+    /// <returns>Exit code, captured stdout / stderr, elapsed time.</returns>
+    /// <exception cref="EArgumentException">An argument is empty or contains a double quote.</exception>
+    /// <exception cref="EDLEngineBusy">Another Run is in flight.</exception>
+    class function Run(const pArgs: array of string; const pWorkDir: string = ''): TDLRunResult;
+    /// <summary>The command line Run hands the CLI for pArgs.</summary>
+    /// <param name="pArgs">As for Run.</param>
+    /// <returns>'"&lt;exe&gt;" arg1 "arg 2" ...'.</returns>
+    /// <exception cref="EArgumentException">As for Run.</exception>
+    class function CommandLineFor(const pArgs: array of string): string;
+    /// <summary>True once the GetCommandLineW import slot is patched (first Run).</summary>
+    /// <returns>Whether ParamStr is redirectable in this process.</returns>
+    class function ArgsHookInstalled: Boolean;
+  end;
+
+implementation
+
+uses
+  Winapi.Windows,
+  System.Classes,
+  System.Diagnostics,
+  System.IOUtils,
+  System.SyncObjs,
+  DLT.WorkDir,
+  DRagLint.CLI,
+  DRagLint.Lint.QueryRules;
+
+type
+  TGetCommandLineW = function: PWideChar; stdcall;
+
+var
+  GRealGetCommandLineW: TGetCommandLineW;
+  GFakeCommandLine    : string;
+  GHookInstalled      : Boolean;
+  GHookTried          : Boolean;
+  GBusy               : Integer;
+
+function HookedGetCommandLineW: PWideChar; stdcall;
+begin
+  Result:= if GFakeCommandLine <> '' then PWideChar(GFakeCommandLine) else GRealGetCommandLineW;
+end;
+
+{ Rewrites every import slot of pModule that holds pOld to pNew; returns how many. }
+function PatchImportSlots(pModule: HMODULE; pOld, pNew: Pointer): Integer;
+var
+  Dos    : PImageDosHeader;
+  Nt     : PImageNtHeaders;
+  Imp    : PImageImportDescriptor;
+  Slot   : PNativeUInt;
+  OldProt: DWORD;
+begin
+  Result:= 0;
+  Dos:= PImageDosHeader(pModule);
+  Nt:= PImageNtHeaders(PByte(pModule) + Dos._lfanew);
+  if Nt.OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_IMPORT].VirtualAddress = 0 then Exit;
+  Imp:= PImageImportDescriptor(PByte(pModule) + Nt.OptionalHeader.DataDirectory[IMAGE_DIRECTORY_ENTRY_IMPORT].VirtualAddress);
+  while Imp.Name <> 0 do
+  begin
+    Slot:= PNativeUInt(PByte(pModule) + Imp.FirstThunk);
+    while Slot^ <> 0 do
+    begin
+      if Pointer(Slot^) = pOld then
+      begin
+        if VirtualProtect(Slot, SizeOf(NativeUInt), PAGE_READWRITE, OldProt) then
+        begin
+          Slot^:= NativeUInt(pNew);
+          VirtualProtect(Slot, SizeOf(NativeUInt), OldProt, OldProt);
+          Inc(Result);
+        end;
+      end;
+      Inc(Slot);
+    end;
+    Inc(Imp);
+  end;
+end;
+
+procedure EnsureArgsHook;
+begin
+  if GHookTried then Exit;
+  GHookTried:= True;
+  @GRealGetCommandLineW:= GetProcAddress(GetModuleHandle(kernel32), 'GetCommandLineW');
+  if not Assigned(GRealGetCommandLineW) then Exit;
+  GHookInstalled:= PatchImportSlots(HInstance, @GRealGetCommandLineW, @HookedGetCommandLineW) > 0;
+end;
+
+{ Opens a std Text record the way the RTL's first write would, so swapping its
+  Handle below is not undone by a lazy open later (same as OutputEncoding.EnsureOpen). }
+procedure EnsureTextOpen(var pText: Text);
+begin
+  if TTextRec(pText).Mode <> fmOutput then
+  begin
+    TTextRec(pText).Flags:= tfCRLF * Byte(DefaultTextLineBreakStyle);
+    Rewrite(pText);
+  end;
+end;
+
+function OpenCapture(const pPath: string): THandle;
+var
+  Sa: TSecurityAttributes;
+begin
+  Sa.nLength:= SizeOf(Sa);
+  Sa.lpSecurityDescriptor:= nil;
+  Sa.bInheritHandle:= True; { a child the verb spawns writes to the same capture }
+  Result:= CreateFile(PChar(pPath), GENERIC_WRITE, FILE_SHARE_READ or FILE_SHARE_WRITE, @Sa,
+    CREATE_ALWAYS, FILE_ATTRIBUTE_TEMPORARY, 0);
+  if Result = INVALID_HANDLE_VALUE then RaiseLastOSError;
+end;
+
+function ReadCapture(const pPath: string): string;
+begin
+  Result:= TDLWorkDir.ReadShared(pPath);
+  { A capture still held open by a straggler child stays in TEMP; the text was read. }
+  Winapi.Windows.DeleteFile(PChar(pPath));
+end;
+
+{ TDLRunResult }
+
+function TDLRunResult.OutLines: TArray<string>;
+begin
+  Result:= StdOut.Replace(#13#10, #10).Split([#10]);
+  if (Length(Result) > 0) and (Result[High(Result)] = '') then SetLength(Result, Length(Result) - 1);
+end;
+
+function TDLRunResult.Both: string;
+begin
+  Result:= StdOut + StdErr;
+end;
+
+{ TDLEngine }
+
+class function TDLEngine.CommandLineFor(const pArgs: array of string): string;
+begin
+  Result:= '"' + ParamStr(0) + '"';
+  for var A: string in pArgs do
+  begin
+    if A = '' then raise EArgumentException.Create('DLT.Engine: an empty argument cannot be passed through ParamStr');
+    if A.Contains('"') then raise EArgumentException.Create('DLT.Engine: an argument with a double quote cannot be passed through ParamStr: ' + A);
+    var NeedsQuotes: Boolean:= False;
+    for var C: Char in A do
+      if C <= ' ' then NeedsQuotes:= True;
+    Result:= Result + ' ' + (if NeedsQuotes then '"' + A + '"' else A);
+  end;
+end;
+
+class function TDLEngine.ArgsHookInstalled: Boolean;
+begin
+  EnsureArgsHook;
+  Result:= GHookInstalled;
+end;
+
+class function TDLEngine.Run(const pArgs: array of string; const pWorkDir: string): TDLRunResult;
+var
+  OutPath, ErrPath: string;
+  HOut, HErr, HIn : THandle;
+  OldOut, OldErr  : THandle;
+  OldStdOut, OldStdErr, OldStdIn: THandle;
+  OldCwd          : string;
+  OldExitCode     : Integer;
+  Sw              : TStopwatch;
+begin
+  Result:= Default(TDLRunResult);
+  var CmdLine: string:= CommandLineFor(pArgs);
+  if TInterlocked.CompareExchange(GBusy, 1, 0) <> 0 then
+    raise EDLEngineBusy.Create('DLT.Engine: Run re-entered while another Run is in flight');
+  try
+    EnsureArgsHook;
+    if not GHookInstalled then
+      raise EDLEngineBusy.Create('DLT.Engine: the GetCommandLineW import slot was not found; ParamStr cannot be redirected');
+    var Tag: string:= Format('dltester-%d-%s', [GetCurrentProcessId, TDLWorkDir.UniqueTag]);
+    OutPath:= TPath.Combine(TPath.GetTempPath, Tag + '.out');
+    ErrPath:= TPath.Combine(TPath.GetTempPath, Tag + '.err');
+    EnsureTextOpen(Output);
+    EnsureTextOpen(ErrOutput);
+    Flush(Output);
+    Flush(ErrOutput);
+    HOut:= OpenCapture(OutPath);
+    HErr:= OpenCapture(ErrPath);
+    HIn:= CreateFile('NUL', GENERIC_READ, FILE_SHARE_READ or FILE_SHARE_WRITE, nil, OPEN_EXISTING, 0, 0);
+    OldOut:= TTextRec(Output).Handle;
+    OldErr:= TTextRec(ErrOutput).Handle;
+    OldStdOut:= GetStdHandle(STD_OUTPUT_HANDLE);
+    OldStdErr:= GetStdHandle(STD_ERROR_HANDLE);
+    OldStdIn:= GetStdHandle(STD_INPUT_HANDLE);
+    OldCwd:= GetCurrentDir;
+    OldExitCode:= System.ExitCode;
+    try
+      TTextRec(Output).Handle:= HOut;
+      TTextRec(ErrOutput).Handle:= HErr;
+      SetStdHandle(STD_OUTPUT_HANDLE, HOut);
+      SetStdHandle(STD_ERROR_HANDLE, HErr);
+      if HIn <> INVALID_HANDLE_VALUE then SetStdHandle(STD_INPUT_HANDLE, HIn);
+      if (pWorkDir <> '') and not SetCurrentDir(pWorkDir) then
+        raise EDirectoryNotFoundException.Create('DLT.Engine: work dir not found: ' + pWorkDir);
+      GFakeCommandLine:= CmdLine;
+      { The CLI dpr's two lines before Run (drag-lint.dpr): one number format. }
+      FormatSettings.DecimalSeparator:= '.';  // dl:ok global-formatsettings-modified@b707 -- REVIEWED 2026-12-02 DTEST0: the in-process twin of drag-lint.dpr's own first statement; the engine prints through the global
+      FormatSettings.ThousandSeparator:= ',';  // dl:ok global-formatsettings-modified@5da9 -- REVIEWED 2026-12-02 DTEST0: the in-process twin of drag-lint.dpr's own second statement
+      Sw:= TStopwatch.StartNew;
+      try
+        Result.ExitCode:= DRagLint.CLI.Run;
+      except
+        on E: Exception do
+        begin
+          Result.ExitCode:= -1;
+          Result.Escaped:= E.ClassName + ': ' + E.Message;
+        end;
+      end;
+      Result.ElapsedMs:= Sw.ElapsedMilliseconds;
+    finally
+      GFakeCommandLine:= '';
+      Flush(Output);
+      Flush(ErrOutput);
+      TTextRec(Output).Handle:= OldOut;
+      TTextRec(ErrOutput).Handle:= OldErr;
+      SetStdHandle(STD_OUTPUT_HANDLE, OldStdOut);
+      SetStdHandle(STD_ERROR_HANDLE, OldStdErr);
+      SetStdHandle(STD_INPUT_HANDLE, OldStdIn);
+      SetCurrentDir(OldCwd);  // dl:ok ignored-must-use-result@aae9 -- REVIEWED 2026-12-02 DTEST0: restores the tester's own cwd in a finally; it existed a moment ago and a raise here would mask the verb result
+      System.ExitCode:= OldExitCode;
+      CloseHandle(HOut);
+      CloseHandle(HErr);
+      if HIn <> INVALID_HANDLE_VALUE then CloseHandle(HIn);
+    end;
+    Result.StdOut:= ReadCapture(OutPath);
+    Result.StdErr:= ReadCapture(ErrPath);
+  finally
+    TInterlocked.Exchange(GBusy, 0);
+  end;
+end;
+
+initialization
+  { The warm start the harness exists for: compiled rule queries survive from one
+    in-process lint to the next (DRagLint.Lint.QueryRules, ENG-START). }
+  TQueryRuleLoader.ShareCompiled:= True;
+
+end.

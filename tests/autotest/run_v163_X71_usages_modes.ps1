@@ -21,7 +21,7 @@ $repo = (Resolve-Path "$PSScriptRoot\..\..").Path
 . (Join-Path $repo 'tests\fixtures\v163\_lib\V163Lib.ps1')
 $Exe = V163-Engine $repo $Exe
 if (-not (Test-Path $Exe)) { Write-Host "no engine at $Exe" -ForegroundColor Red; exit 2 }
-if ($OldExe -eq '') { $OldExe = Join-Path $repo 'third_party\dll-win64\drag-lint.exe' }
+if ($OldExe -eq '') { Write-Host 'X71: no -OldExe / DRAGLINT_OLD_EXE (a frozen previous-release engine; never the engine under test)' -ForegroundColor Red; exit 2 }
 $work = V163-NewWork 'x71'
 
 function Get-Buckets([string]$E, [string]$Db, [string]$Name) {

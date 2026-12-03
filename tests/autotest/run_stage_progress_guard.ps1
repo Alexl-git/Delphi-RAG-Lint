@@ -8,7 +8,7 @@
     P2 control: the same hold with a counter that stands still shows no rate above 0
     P3 `shutdown --all --dry-run` shows the running engine's step from outside; it asks nothing
        (the engine still ends 0 with its rows)
-    P4 the resolve streams report N of an exact M: esolve calls on the beat line, over a fixture of known size
+    P4 the resolve streams report N of an exact M: resolve calls on the beat line, over a fixture of known size
     P5 purity and search name their step on the beat line; the search stage is held open by
        DRAGLINT_TEST_SEARCH_HOLD_MS over a bulk-size fixture, so a beat landing in it is not a race
 

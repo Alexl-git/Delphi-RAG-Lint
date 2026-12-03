@@ -1,0 +1,482 @@
+unit V164.DI.Ast;
+
+{ Wave v164 (1.64) lane D2 -- the three per-file Spring4D dependency-injection rules B5-B7 of PLAN-RULES-165,
+  read from ONE unit's parse tree (no index, no library, no extraction fact):
+
+  di-resolve-in-loop (B5, ON, hint): a generic `Resolve<I>` / `TryResolve<I>` (any receiver, or bare) that runs
+    once per iteration of a for / for-in / while / repeat loop of its routine: the body of a for or for-in, the
+    condition or body of a while or repeat. The `for` bounds and the for-in iterable run once and are not
+    reported. The walk up stops at the routine and at an anonymous method (a closure does not run per
+    iteration of the loop that creates it). A unit that declares a routine of its own named Resolve is skipped:
+    the call is then its own method, not the container's.
+
+  di-service-locator (B6, OFF, hint): a `Resolve<I>` / `TryResolve<I>` in a unit that holds no registration
+    (no generic call whose name starts with Register) -- the unit is not a composition root, so it pulls its
+    dependency from the container instead of receiving it. OFF by default: policy, high false-positive rate
+    by design. The same own-Resolve skip as B5. The .dpr is never linted by this per-file check and so is never
+    reported.
+
+  di-registration-error-swallowed (B7, ON, warning): a generic `Register...<T>` call (RegisterType,
+    RegisterInstance, RegisterFactory ...) inside the `try` part of a try..except that swallows, or inside an
+    anonymous method passed as an argument to a routine of this unit that swallows (SafeRegister(procedure
+    begin ... end)). A try swallows when its except section is empty (`except end`) or holds an `on E: T do ;`
+    handler with no statement. A routine swallows when it has a parameter and contains a swallowing try. A
+    duplicate or broken registration is then lost silently. An inline try reports at the registration; a
+    swallowing helper reports ONCE, on its own swallowing try, however many call sites feed it (ORM3 SERVER gave
+    264 identical findings per call site). }
+
+interface
+
+uses
+  System.SysUtils, System.Generics.Collections, TreeSitter, DRagLint.Core.Model, DRagLint.V151.Api;
+
+const
+  /// <summary>Rule id: Resolve of a container service per iteration of a loop.</summary>
+  RULE_DI_RESOLVE_IN_LOOP = 'di-resolve-in-loop';
+  /// <summary>Rule id: Resolve outside a composition root (OFF by default).</summary>
+  RULE_DI_SERVICE_LOCATOR = 'di-service-locator';
+  /// <summary>Rule id: a registration whose errors are swallowed.</summary>
+  RULE_DI_REGISTRATION_SWALLOWED = 'di-registration-error-swallowed';
+  /// <summary>Catalog category of the three rules (new in 1.64; INT adds it to the category list).</summary>
+  DI_CATEGORY = 'dependency-injection';
+
+type
+  /// <summary>Which of the three DI rules a run computes.</summary>
+  TDiAstWants = record
+    /// <summary>Compute di-resolve-in-loop.</summary>
+    ResolveInLoop: Boolean;
+    /// <summary>Compute di-service-locator.</summary>
+    ServiceLocator: Boolean;
+    /// <summary>Compute di-registration-error-swallowed.</summary>
+    RegistrationSwallowed: Boolean;
+  end;
+
+  /// <summary>The B5-B7 checks over one parsed unit.</summary>
+  /// <remarks>Stateless; class methods only. Never touches the index.</remarks>
+  TDiAstChecks = class
+  public
+    /// <summary>Runs the wanted DI rules over one unit.</summary>
+    /// <param name="AFile">Path reported in the findings.</param>
+    /// <param name="ASrc">The bytes the tree was parsed from (UTF-8).</param>
+    /// <param name="ARoot">Root node of the unit's parse tree.</param>
+    /// <param name="AWants">Which rules to compute.</param>
+    /// <returns>Findings in source order per rule; nil when none.</returns>
+    class function Check(const AFile: string; const ASrc: TBytes; const ARoot: TTSNode;
+      const AWants: TDiAstWants): TArray<TLintFinding>; static;
+  end;
+
+  /// <summary>Provider entry points of lane D2; every method is called by TV151Dispatch (INT registers the lane).</summary>
+  /// <remarks>Stateless; class methods only. A method that has nothing to check returns nil.</remarks>
+  TV164DiAstRules = class
+  public
+    /// <summary>Declares the three rule ids (B6 OFF by default).</summary>
+    /// <param name="ADecls">List to append to; owned by the caller.</param>
+    /// <remarks>Called ONCE at start-up; must not touch files or stores.</remarks>
+    class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
+    /// <summary>Per-file check of one .pas: the DI rules this run enabled, from the parse tree.</summary>
+    /// <param name="ACtx">The file being linted; Store is not used.</param>
+    /// <returns>Findings; nil when none, when no DI rule is enabled or the unit does not parse.</returns>
+    class function CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
+    /// <summary>Per-file check of the sibling form file; the lane has none.</summary>
+    /// <param name="ACtx">The file being linted.</param>
+    /// <returns>Always nil.</returns>
+    class function CheckDfm(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
+    /// <summary>Raw-bytes check; the lane has none.</summary>
+    /// <param name="ACtx">The file being linted.</param>
+    /// <param name="AFilePath">The file the bytes come from.</param>
+    /// <param name="ABytes">The file content exactly as on disk.</param>
+    /// <returns>Always nil.</returns>
+    class function CheckRawBytes(const ACtx: TV151FileCtx; const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>; static;
+    /// <summary>Project-wide check; the lane has none.</summary>
+    /// <param name="ACtx">The project.</param>
+    /// <returns>Always nil.</returns>
+    class function CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>; static;
+  end;
+
+implementation
+
+uses
+  System.StrUtils, DRagLint.Diagnostics.ParseCache, DRagLint.V151.CMP.Support;
+
+const
+  N_TPL = 'exprTpl';
+  N_DOT = 'exprDot';
+  N_CALL = 'exprCall';
+  N_ARGS = 'exprArgs';
+  N_IDENT = 'identifier';
+  N_ROUTINE = 'defProc';
+  N_HEADER = 'declProc';
+  N_PARAM = 'declArg';
+  N_LAMBDA = 'lambda';
+  N_TRY = 'try';
+  N_HANDLER = 'exceptionHandler';
+  N_FOR = 'for';
+  N_FOREACH = 'foreach';
+  N_WHILE = 'while';
+  N_REPEAT = 'repeat';
+  N_BLOCK = 'block';
+  N_STATEMENT = 'statement';
+  K_EXCEPT = 'kExcept';
+  K_END = 'kEnd';
+  K_BEGIN = 'kBegin';
+  K_DO = 'kDo';
+  F_ENTITY = 'entity';
+  F_RHS = 'rhs';
+  F_NAME = 'name';
+  F_HEADER = 'header';
+  F_BODY = 'body';
+  F_TRY = 'try';
+  F_ARGS = 'args';
+  RESOLVE_NAMES: array[0..1] of string = ('resolve', 'tryresolve');
+  REGISTER_PREFIX = 'register';
+  SEV_HINT = 'hint';
+  SEV_WARNING = 'warning';
+
+type
+  { One run over one unit; owns nothing but its lists. }
+  TDiRun = class
+  private
+    FFile: string;
+    FSrc: TBytes;
+    FRoot: TTSNode;
+    FOut: TList<TLintFinding>;
+    FResolves: TList<TTSNode>;
+    FRegisters: TList<TTSNode>;
+    FSwallowers: TDictionary<string, TTSNode>;
+    FOwnResolve: Boolean;
+    function Low(const N: TTSNode): string;
+    procedure Emit(const ARule, ASeverity, AMessage: string; const ANode: TTSNode);
+    class procedure Collect(const N: TTSNode; ARoutines, ATries, ATpls: TList<TTSNode>); static;
+    class function SameNode(const A, B: TTSNode): Boolean; static;
+    class function Within(const AInner, AOuter: TTSNode): Boolean; static;
+    function TplName(const ATpl: TTSNode): string;
+    function RoutineName(const ARoutine: TTSNode): string;
+    function IsSwallowingTry(const ATry: TTSNode): Boolean;
+    function IsEmptyBody(const ABody: TTSNode): Boolean;
+    function HandlerBody(const AHandler: TTSNode): TTSNode;
+    procedure FindSwallowers(ARoutines, ATries: TList<TTSNode>);
+    function ClosureSwallowed(const ALambda: TTSNode; out AHelper: string): Boolean;
+    function InLoopBody(const ANode: TTSNode): Boolean;
+    function SwallowedAround(const ANode: TTSNode; out AHelper: string): Boolean;
+    procedure CheckResolveInLoop;
+    procedure CheckServiceLocator;
+    procedure CheckSwallowed;
+  public
+    constructor Create(const AFile: string; const ASrc: TBytes; const ARoot: TTSNode);
+    destructor Destroy; override;
+    function Run(const AWants: TDiAstWants): TArray<TLintFinding>;
+  end;
+
+constructor TDiRun.Create(const AFile: string; const ASrc: TBytes; const ARoot: TTSNode);
+begin
+  inherited Create;
+  FFile:= AFile;
+  FSrc:= ASrc;
+  FRoot:= ARoot;
+  FOut:= TList<TLintFinding>.Create;
+  FResolves:= TList<TTSNode>.Create;
+  FRegisters:= TList<TTSNode>.Create;
+  FSwallowers:= TDictionary<string, TTSNode>.Create;
+end;
+
+destructor TDiRun.Destroy;
+begin
+  FSwallowers.Free;
+  FRegisters.Free;
+  FResolves.Free;
+  FOut.Free;
+  inherited Destroy;
+end;
+
+function TDiRun.Low(const N: TTSNode): string;
+begin
+  Result:= CmpLow(FSrc, N);
+end;
+
+procedure TDiRun.Emit(const ARule, ASeverity, AMessage: string; const ANode: TTSNode);
+begin
+  FOut.Add(CmpFinding(FFile, ARule, ASeverity, AMessage, ANode, ANode));
+end;
+
+class function TDiRun.SameNode(const A, B: TTSNode): Boolean;
+begin
+  Result:= (not A.IsNull) and (not B.IsNull) and (A.StartByte = B.StartByte) and (A.EndByte = B.EndByte);
+end;
+
+class function TDiRun.Within(const AInner, AOuter: TTSNode): Boolean;
+begin
+  Result:= (not AInner.IsNull) and (not AOuter.IsNull) and (AInner.StartByte >= AOuter.StartByte) and
+    (AInner.EndByte <= AOuter.EndByte);
+end;
+
+{ The method name a generic call names: `Resolve` of `C.Resolve<IFoo>`, lower case; '' when none. }
+function TDiRun.TplName(const ATpl: TTSNode): string;
+begin
+  var LEntity: TTSNode:= ATpl.ChildByField(F_ENTITY);
+  if LEntity.IsNull then Exit('');
+  if LEntity.NodeType = N_DOT then LEntity:= LEntity.ChildByField(F_RHS);
+  Result:= if (not LEntity.IsNull) and (LEntity.NodeType = N_IDENT) then Low(LEntity) else '';
+end;
+
+{ The last name of a routine header (`TFoo.Bar` -> bar), lower case. }
+function TDiRun.RoutineName(const ARoutine: TTSNode): string;
+begin
+  var LHeader: TTSNode:= ARoutine.ChildByField(F_HEADER);
+  if LHeader.IsNull then Exit('');
+  var LName: TTSNode:= LHeader.ChildByField(F_NAME);
+  if LName.IsNull then Exit('');
+  Result:= Low(LName);
+  var LGeneric: Integer:= Pos('<', Result);
+  if LGeneric > 0 then Result:= Copy(Result, 1, LGeneric - 1);
+  var LDot: Integer:= LastDelimiter('.', Result);
+  if LDot > 0 then Result:= Copy(Result, LDot + 1, MaxInt);
+end;
+
+{ One walk collecting the routines, the tries and the generic calls. }
+class procedure TDiRun.Collect(const N: TTSNode; ARoutines, ATries, ATpls: TList<TTSNode>);
+begin
+  if N.IsNull then Exit;
+  var LType: string:= N.NodeType;
+  if LType = N_ROUTINE then ARoutines.Add(N)
+  else if LType = N_TRY then ATries.Add(N)
+  else if LType = N_TPL then ATpls.Add(N);
+  for var I: Integer:= 0 to N.NamedChildCount - 1 do
+    Collect(N.NamedChild(I), ARoutines, ATries, ATpls);
+end;
+
+{ An empty handler body: no body at all, an empty block, or a statement without content. }
+function TDiRun.IsEmptyBody(const ABody: TTSNode): Boolean;
+begin
+  if ABody.IsNull then Exit(True);
+  if ABody.NodeType = N_BLOCK then
+  begin
+    for var I: Integer:= 0 to ABody.NamedChildCount - 1 do
+    begin
+      var LType: string:= ABody.NamedChild(I).NodeType;
+      if (LType <> K_BEGIN) and (LType <> K_END) then Exit(False);
+    end;
+    Exit(True);
+  end;
+  Result:= (ABody.NodeType = N_STATEMENT) and (ABody.NamedChildCount = 0);
+end;
+
+{ The first named child after the do of an on E: T do ... handler; a null node when the handler has none. }
+function TDiRun.HandlerBody(const AHandler: TTSNode): TTSNode;
+begin
+  Result:= Default(TTSNode);
+  var LAfterDo: Boolean:= False;
+  for var I: Integer:= 0 to AHandler.NamedChildCount - 1 do
+  begin
+    var LKid: TTSNode:= AHandler.NamedChild(I);
+    if LAfterDo then Exit(LKid);
+    if LKid.NodeType = K_DO then LAfterDo:= True;
+  end;
+end;
+
+{ try ... except end, or an except section holding an `on E: T do ;` handler with no statement. }
+function TDiRun.IsSwallowingTry(const ATry: TTSNode): Boolean;
+begin
+  Result:= False;
+  var LSeenExcept: Boolean:= False;
+  var LPrev: string:= '';
+  for var I: Integer:= 0 to ATry.NamedChildCount - 1 do
+  begin
+    var LKid: TTSNode:= ATry.NamedChild(I);
+    var LType: string:= LKid.NodeType;
+    if LType = K_EXCEPT then LSeenExcept:= True
+    else if (LType = K_END) and (LPrev = K_EXCEPT) then Exit(True)
+    else if LSeenExcept and (LType = N_HANDLER) and IsEmptyBody(HandlerBody(LKid)) then Exit(True);
+    LPrev:= LType;
+  end;
+end;
+
+{ Routines of the unit that have a parameter and contain a swallowing try: SafeRegister(AProc). }
+procedure TDiRun.FindSwallowers(ARoutines, ATries: TList<TTSNode>);
+begin
+  for var LRoutine: TTSNode in ARoutines do
+  begin
+    var LHeader: TTSNode:= LRoutine.ChildByField(F_HEADER);
+    if LHeader.IsNull then Continue;
+    var LArgs: TTSNode:= LHeader.ChildByField(F_ARGS);
+    if LArgs.IsNull then Continue;
+    var LHasParam: Boolean:= False;
+    for var I: Integer:= 0 to LArgs.NamedChildCount - 1 do
+      if LArgs.NamedChild(I).NodeType = N_PARAM then LHasParam:= True;
+    if not LHasParam then Continue;
+    for var LTry: TTSNode in ATries do
+      if Within(LTry, LRoutine) and IsSwallowingTry(LTry) then
+      begin
+        FSwallowers.AddOrSetValue(RoutineName(LRoutine), LTry);
+        Break;
+      end;
+  end;
+end;
+
+{ The anonymous method is an argument of a call to a swallowing routine of this unit. }
+function TDiRun.ClosureSwallowed(const ALambda: TTSNode; out AHelper: string): Boolean;
+begin
+  Result:= False;
+  AHelper:= '';
+  var LArgs: TTSNode:= ALambda.Parent;
+  if LArgs.IsNull or (LArgs.NodeType <> N_ARGS) then Exit;
+  var LCall: TTSNode:= LArgs.Parent;
+  if LCall.IsNull or (LCall.NodeType <> N_CALL) then Exit;
+  var LEntity: TTSNode:= LCall.ChildByField(F_ENTITY);
+  if LEntity.IsNull then Exit;
+  if LEntity.NodeType = N_DOT then LEntity:= LEntity.ChildByField(F_RHS);
+  Result:= (not LEntity.IsNull) and (LEntity.NodeType = N_IDENT) and FSwallowers.ContainsKey(Low(LEntity));
+  if Result then AHelper:= Low(LEntity);
+end;
+
+{ The node runs once per iteration of an enclosing loop of its routine. }
+function TDiRun.InLoopBody(const ANode: TTSNode): Boolean;
+begin
+  Result:= False;
+  var LChild: TTSNode:= ANode;
+  var LUp: TTSNode:= ANode.Parent;
+  while not LUp.IsNull do
+  begin
+    var LType: string:= LUp.NodeType;
+    if (LType = N_ROUTINE) or (LType = N_LAMBDA) then Exit;
+    if (LType = N_WHILE) or (LType = N_REPEAT) then Exit(True);
+    if ((LType = N_FOR) or (LType = N_FOREACH)) and Within(LChild, LUp.ChildByField(F_BODY)) then Exit(True);
+    LChild:= LUp;
+    LUp:= LUp.Parent;
+  end;
+end;
+
+{ The registration sits in the try part of a swallowing try, or in a closure given to a swallowing routine. }
+function TDiRun.SwallowedAround(const ANode: TTSNode; out AHelper: string): Boolean;
+begin
+  Result:= False;
+  AHelper:= '';
+  var LUp: TTSNode:= ANode.Parent;
+  while not LUp.IsNull do
+  begin
+    var LType: string:= LUp.NodeType;
+    if LType = N_ROUTINE then Exit;
+    if LType = N_LAMBDA then Exit(ClosureSwallowed(LUp, AHelper));
+    if (LType = N_TRY) and Within(ANode, LUp.ChildByField(F_TRY)) and IsSwallowingTry(LUp) then Exit(True);
+    LUp:= LUp.Parent;
+  end;
+end;
+
+procedure TDiRun.CheckResolveInLoop;
+begin
+  if FOwnResolve then Exit;
+  for var LResolve: TTSNode in FResolves do
+    if InLoopBody(LResolve) then
+      Emit(RULE_DI_RESOLVE_IN_LOOP, SEV_HINT, 'Container lookup on every iteration of this loop -- resolve once before the loop and reuse the instance', LResolve);
+end;
+
+procedure TDiRun.CheckServiceLocator;
+begin
+  if FOwnResolve or (FRegisters.Count > 0) then Exit;
+  for var LResolve: TTSNode in FResolves do
+    Emit(RULE_DI_SERVICE_LOCATOR, SEV_HINT, 'Resolve in a unit that registers nothing -- service-locator use outside the composition root; take the dependency by constructor instead', LResolve);
+end;
+
+{ A registration inside an inline swallowing try is reported at the registration; one handed to a swallowing helper
+  (SafeRegister) is reported ONCE, on the helper's swallowing try, however many call sites feed it. }
+procedure TDiRun.CheckSwallowed;
+begin
+  var LReported: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
+  try
+    for var LRegister: TTSNode in FRegisters do
+    begin
+      var LHelper: string;
+      var LTry: TTSNode;
+      if not SwallowedAround(LRegister, LHelper) then Continue;
+      if LHelper = '' then
+        Emit(RULE_DI_REGISTRATION_SWALLOWED, SEV_WARNING, 'Registration inside an exception handler that swallows -- a duplicate or broken registration is lost silently', LRegister)
+      else if FSwallowers.TryGetValue(LHelper, LTry) and not LReported.ContainsKey(LHelper) then
+      begin
+        LReported.Add(LHelper, True);
+        Emit(RULE_DI_REGISTRATION_SWALLOWED, SEV_WARNING, 'Helper ' + LHelper + ' swallows every exception of the registrations handed to it -- a duplicate or broken registration is lost silently (reported once for all call sites)', LTry);
+      end;
+    end;
+  finally
+    LReported.Free;
+  end;
+end;
+
+function TDiRun.Run(const AWants: TDiAstWants): TArray<TLintFinding>;
+var
+  LRoutines, LTries, LTpls: TList<TTSNode>;
+begin
+  LRoutines:= TList<TTSNode>.Create;
+  LTries:= TList<TTSNode>.Create;
+  LTpls:= TList<TTSNode>.Create;
+  try
+    Collect(FRoot, LRoutines, LTries, LTpls);
+    for var LTpl: TTSNode in LTpls do
+    begin
+      var LName: string:= TplName(LTpl);
+      if (LName = RESOLVE_NAMES[0]) or (LName = RESOLVE_NAMES[1]) then FResolves.Add(LTpl)
+      else if LName.StartsWith(REGISTER_PREFIX) then FRegisters.Add(LTpl);
+    end;
+    for var LRoutine: TTSNode in LRoutines do
+      if RoutineName(LRoutine) = RESOLVE_NAMES[0] then FOwnResolve:= True;
+    FindSwallowers(LRoutines, LTries);
+    if AWants.ResolveInLoop then CheckResolveInLoop;
+    if AWants.ServiceLocator then CheckServiceLocator;
+    if AWants.RegistrationSwallowed then CheckSwallowed;
+  finally
+    LTpls.Free;
+    LTries.Free;
+    LRoutines.Free;
+  end;
+  Result:= FOut.ToArray;
+end;
+
+class function TDiAstChecks.Check(const AFile: string; const ASrc: TBytes; const ARoot: TTSNode;
+  const AWants: TDiAstWants): TArray<TLintFinding>;
+begin
+  var LRun: TDiRun:= TDiRun.Create(AFile, ASrc, ARoot);
+  try
+    Result:= LRun.Run(AWants);
+  finally
+    LRun.Free;
+  end;
+end;
+
+class procedure TV164DiAstRules.Catalog(const ADecls: TList<TV151RuleDecl>);
+begin
+  ADecls.Add(V151Rule(RULE_DI_RESOLVE_IN_LOOP, DI_CATEGORY, SEV_HINT, 'Resolve<I> of the container runs on every iteration ' +
+    'of a for / while / repeat loop: resolve once before the loop and reuse the instance'));
+  ADecls.Add(V151Rule(RULE_DI_SERVICE_LOCATOR, DI_CATEGORY, SEV_HINT, 'Resolve<I> in a unit that holds no registration: ' +
+    'the unit is not a composition root, so this is service-locator use; take the dependency by constructor. OFF by default', False));
+  ADecls.Add(V151Rule(RULE_DI_REGISTRATION_SWALLOWED, DI_CATEGORY, SEV_WARNING, 'A container registration inside a try..except ' +
+    'that swallows (one finding per registration), or inside a closure given to a routine that swallows (SafeRegister: ONE finding on the helper, not per call site): duplicate or broken registrations are lost silently'));
+end;
+
+class function TV164DiAstRules.CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>;
+begin
+  Result:= nil;
+  var LWants: TDiAstWants;
+  LWants.ResolveInLoop:= ACtx.Wants(RULE_DI_RESOLVE_IN_LOOP);
+  LWants.ServiceLocator:= (SameText(ACtx.NarrowRule, RULE_DI_SERVICE_LOCATOR) or ACtx.Cfg.IsEnabled(RULE_DI_SERVICE_LOCATOR)) and
+    ACtx.Wants(RULE_DI_SERVICE_LOCATOR);
+  LWants.RegistrationSwallowed:= ACtx.Wants(RULE_DI_REGISTRATION_SWALLOWED);
+  if not (LWants.ResolveInLoop or LWants.ServiceLocator or LWants.RegistrationSwallowed) then Exit;
+  var LParsed: TParsedFile:= TAstParseCache.Get(ACtx.Path);
+  if (LParsed.Tree = nil) or (LParsed.Src = nil) then Exit;
+  Result:= TDiAstChecks.Check(ACtx.Path, LParsed.Src, LParsed.Tree.RootNode, LWants);
+end;
+
+class function TV164DiAstRules.CheckDfm(const ACtx: TV151FileCtx): TArray<TLintFinding>;  // dl:ok unused-parameter@d2f1 -- REVIEWED 2026-12-02 v164 D2: fixed TV151 frame hook signature; the lane has no check here
+begin
+  Result:= nil;
+end;
+
+class function TV164DiAstRules.CheckRawBytes(const ACtx: TV151FileCtx; const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>;  // dl:ok unused-parameter@5b65 -- REVIEWED 2026-12-02 v164 D2: fixed TV151 frame hook signature; the lane has no check here
+begin
+  Result:= nil;
+end;
+
+class function TV164DiAstRules.CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>;  // dl:ok unused-parameter@0add -- REVIEWED 2026-12-02 v164 D2: fixed TV151 frame hook signature; the lane has no check here
+begin
+  Result:= nil;
+end;
+
+end.

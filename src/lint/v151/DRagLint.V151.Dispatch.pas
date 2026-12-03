@@ -221,6 +221,13 @@ uses
   , DRagLint.V156.OOB2
   , DRagLint.V156.THR
   , DRagLint.V163.SMELL
+  , DRagLint.V164.DI.Project
+  , V164.DI.Ast
+  , DRagLint.V164.Sonar
+  , DRagLint.V164.NOUI
+  , DRagLint.V164.EnumCand
+  , DRagLint.V164.REPO.Dfm
+  , DRagLint.V164.REPO.Lookup
   ;
 
 type
@@ -253,6 +260,18 @@ begin
   Result.OnDfm  := AOnDfm;
   Result.OnBytes:= AOnBytes;
   Result.OnProj := AOnProj;
+end;
+
+{ Per-file / raw-byte entry point of a lane that checks the project only (v164 REPODFM). }
+function NoFileCheck(const ACtx: TV151FileCtx): TArray<TLintFinding>;
+begin
+  Result:= nil;
+end;
+
+{ Raw-byte entry point of a lane that checks the project only (v164 REPODFM). }
+function NoBytesCheck(const ACtx: TV151FileCtx; const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>;
+begin
+  Result:= nil;
 end;
 
 procedure BuildLanes;
@@ -303,7 +322,15 @@ begin
     Lane('OOB2',   TV156OOB2Rules.Catalog, TV156OOB2Rules.CheckFile, TV156OOB2Rules.CheckDfm, TV156OOB2Rules.CheckRawBytes, TV156OOB2Rules.CheckProject),
     Lane('THR',    TV156THRRules.Catalog, TV156THRRules.CheckFile, TV156THRRules.CheckDfm, TV156THRRules.CheckRawBytes, TV156THRRules.CheckProject),
     // v163 lanes (1.63.0-alpha): same provider mechanism.
-    Lane('SMELL',  TV163SmellRules.Catalog, TV163SmellRules.CheckFile, TV163SmellRules.CheckDfm, TV163SmellRules.CheckRawBytes, TV163SmellRules.CheckProject)];
+    Lane('SMELL',  TV163SmellRules.Catalog, TV163SmellRules.CheckFile, TV163SmellRules.CheckDfm, TV163SmellRules.CheckRawBytes, TV163SmellRules.CheckProject),
+    // v164 lanes (1.64.0-alpha): same provider mechanism. REPODFM is project-wide only (no per-file entry points).
+    Lane('DIPROJ',   TV164DIProjectRules.Catalog, TV164DIProjectRules.CheckFile, TV164DIProjectRules.CheckDfm, TV164DIProjectRules.CheckRawBytes, TV164DIProjectRules.CheckProject),
+    Lane('DIAST',    TV164DiAstRules.Catalog, TV164DiAstRules.CheckFile, TV164DiAstRules.CheckDfm, TV164DiAstRules.CheckRawBytes, TV164DiAstRules.CheckProject),
+    Lane('ENUMCAND', TV164EnumCandRules.Catalog, TV164EnumCandRules.CheckFile, TV164EnumCandRules.CheckDfm, TV164EnumCandRules.CheckRawBytes, TV164EnumCandRules.CheckProject),
+    Lane('NOUI',     TV164NoUiRules.Catalog, TV164NoUiRules.CheckFile, TV164NoUiRules.CheckDfm, TV164NoUiRules.CheckRawBytes, TV164NoUiRules.CheckProject),
+    Lane('REPODFM',  TV164REPODfmRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV164REPODfmRules.CheckProject),
+    Lane('REPOLOOKUP', TV164RepoLookupRules.Catalog, TV164RepoLookupRules.CheckFile, TV164RepoLookupRules.CheckDfm, TV164RepoLookupRules.CheckRawBytes, TV164RepoLookupRules.CheckProject),
+    Lane('SONAR',    TV164SonarRules.Catalog, TV164SonarRules.CheckFile, TV164SonarRules.CheckDfm, TV164SonarRules.CheckRawBytes, TV164SonarRules.CheckProject)];
 end;
 
 procedure BuildDecls;
@@ -421,11 +448,21 @@ begin
   Result:= False;
 end;
 
+{ v164 CLI-TAILS: the size of the linted source in bytes, 0 when it cannot be read (the budget then stays unscaled). }
+function SourceSizeOf(const APath: string): Int64;
+begin
+  try
+    Result:= if (APath <> '') and TFile.Exists(APath) then TFile.GetSize(APath) else 0;
+  except
+    on Exception do Result:= 0;
+  end;
+end;
+
 class function TV151Dispatch.CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>;
 begin
   Result:= nil;
   if Length(GIds) = 0 then Exit;
-  var BudgetMs: Integer:= RuleBudgetEffectiveMs(ACtx.Cfg.RuleTimeBudgetMs);
+  var BudgetMs: Integer:= RuleBudgetScaledMs(RuleBudgetEffectiveMs(ACtx.Cfg.RuleTimeBudgetMs), SourceSizeOf(ACtx.Path));
   RuleBudgetBeginFile(BudgetMs);
   try
     for var E: TLaneEntry in GLanes do

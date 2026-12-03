@@ -1,0 +1,18 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <MainSource>NoUiApp.dpr</MainSource>
+  </PropertyGroup>
+  <ItemGroup>
+    <DCCReference Include="uMainN.pas"><Form>frmMainN</Form><FormType>dfm</FormType></DCCReference>
+    <DCCReference Include="uMenuChildN.pas"><Form>frmMenuChildN</Form><FormType>dfm</FormType></DCCReference>
+    <DCCReference Include="uOrphanN.pas"><Form>frmOrphanN</Form><FormType>dfm</FormType></DCCReference>
+    <DCCReference Include="uOrphan2N.pas"><Form>frmOrphan2N</Form><FormType>dfm</FormType></DCCReference>
+    <DCCReference Include="uPopupN.pas"><Form>frmPopupN</Form><FormType>dfm</FormType></DCCReference>
+    <DCCReference Include="uSliderN.pas"><Form>frmSliderN</Form><FormType>dfm</FormType></DCCReference>
+    <DCCReference Include="uByNameN.pas"><Form>frmByNameN</Form><FormType>dfm</FormType></DCCReference>
+    <DCCReference Include="uContainerN.pas"><Form>frmContainerN</Form><FormType>dfm</FormType></DCCReference>
+    <DCCReference Include="uTimerN.pas"><Form>frmTimerN</Form><FormType>dfm</FormType></DCCReference>
+    <DCCReference Include="uSplashN.pas"><Form>frmSplashN</Form><FormType>dfm</FormType></DCCReference>
+    <DCCReference Include="uTypeOnlyN.pas"><Form>frmTypeOnlyN</Form><FormType>dfm</FormType></DCCReference>
+  </ItemGroup>
+</Project>

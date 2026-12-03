@@ -1,0 +1,30 @@
+{
+  "id": "repo-dfm-rules",
+  "title": "Field repository DFM lint rules (repo-size-drift and five more)",
+  "group": "linting",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "1.64.0-alpha",
+  "summary": "Six project-wide rules comparing a form with the field repository: size, caption, unknown column or field, Required, UpdateTableName",
+  "intro": "Read this to see what each repository DFM rule compares, when it stays silent (no repository, unresolved table, empty repository value) and which are OFF by default.",
+  "wikiPage": "repo-lint-rules",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule repo-size-drift"
+    },
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule repo-caption-drift"
+    }
+  ],
+  "audience": "both",
+  "verified": {
+    "date": "2026-12-02",
+    "by": "ENGINE",
+    "build": "1.64.0-alpha",
+    "surfaceHash": "1f11bc0e587967a79d1adc4ef9660bcdc11e7e491388fb782b513123babe87e9"
+  }
+}

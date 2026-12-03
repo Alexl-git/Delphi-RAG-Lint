@@ -1,0 +1,951 @@
+unit DRagLint.V164.DI.Project;
+
+{ Wave v164 (1.64) lane D1 -- the project-wide Spring4D container rules B1-B4 of
+  PLAN-RULES-165 (category dependency-injection, all ON by default):
+
+    di-resolve-unregistered     B1  Resolve<I> reachable from the program, I registered nowhere
+    di-duplicate-registration   B2  one interface (+ registration name) registered by two reachable
+                                    routines; ONE finding per pair of registering routines
+    di-registration-unreachable B3  a routine holding registrations that nothing reaches
+    di-impl-not-implementing    B4  RegisterType<TFoo>.Implements<IBar>, TFoo does not implement IBar
+
+  Facts: di_bindings (fluent RegisterType<T>.Implements<I> chains), refs kind di-resolve /
+  di-unresolved, symbols, type_ancestors, call_edges -- all present since index schema 8, so no
+  extractor change. Read through a private read-only connection on the project index.
+
+  Reachability (B1, B2, B3) is a bounded backward walk over callers: a routine is LIVE when a
+  resolved call edge or a by-name reference chain leads to code outside any routine (the program
+  body, an initialization section, a DFM event binding, a class declaration), or to a virtual /
+  override / dynamic / message / published routine or one named like an interface method. A walk
+  that exceeds its budget answers LIVE. Without a program in the index the closure is not whole:
+  every routine counts as live and B1 / B3 stay silent.
+  Called only by DRagLint.V151.Dispatch (the provider mechanism of the v151 lanes). }
+
+interface
+
+uses
+  System.SysUtils
+  , System.Generics.Collections
+  , DRagLint.Core.Model
+  , DRagLint.V151.Api
+  ;
+
+const
+  /// <summary>B1: a reachable Resolve of an interface no registration in the project names.</summary>
+  RULE_DI_RESOLVE_UNREGISTERED = 'di-resolve-unregistered';
+  /// <summary>B2: one interface registered by two reachable routines (one finding per routine pair).</summary>
+  RULE_DI_DUPLICATE_REGISTRATION = 'di-duplicate-registration';
+  /// <summary>B3: a routine holding container registrations that nothing reaches.</summary>
+  RULE_DI_REGISTRATION_UNREACHABLE = 'di-registration-unreachable';
+  /// <summary>B4: RegisterType&lt;TFoo&gt;.Implements&lt;IBar&gt; where TFoo does not implement IBar.</summary>
+  RULE_DI_IMPL_NOT_IMPLEMENTING = 'di-impl-not-implementing';
+
+type
+  /// <summary>Checker entry points of v164 lane D1; every method is called by TV151Dispatch.</summary>
+  /// <remarks>Stateless; class methods only. The four rules are project-wide: only CheckProject
+  /// reports. Not thread-safe (one private connection per call).</remarks>
+  TV164DIProjectRules = class
+  public
+    /// <summary>Declares the four rule ids (category dependency-injection, ON by default).</summary>
+    /// <param name="ADecls">List to append to; owned by the caller.</param>
+    /// <remarks>Called ONCE at start-up; must not touch files or stores.</remarks>
+    class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
+    /// <summary>Per-file check; the lane has none (its rules need the whole project).</summary>
+    /// <param name="ACtx">The file being linted.</param>
+    /// <returns>Always nil.</returns>
+    class function CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
+    /// <summary>Per-file check of the sibling form file; the lane has none.</summary>
+    /// <param name="ACtx">The file being linted.</param>
+    /// <returns>Always nil.</returns>
+    class function CheckDfm(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
+    /// <summary>Raw-bytes check; the lane has none.</summary>
+    /// <param name="ACtx">The file being linted.</param>
+    /// <param name="AFilePath">The file the bytes come from.</param>
+    /// <param name="ABytes">The file content exactly as on disk.</param>
+    /// <returns>Always nil.</returns>
+    class function CheckRawBytes(const ACtx: TV151FileCtx; const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>; static;
+    /// <summary>Project-wide check (lint-all): the four container rules this run enabled.</summary>
+    /// <param name="ACtx">The project; Store is the project index.</param>
+    /// <returns>Findings; nil when no rule is enabled, the index holds no container fact or
+    /// Store is nil.</returns>
+    /// <remarks>B1 anchors at the resolve site, B2 at the later registration of the pair's first
+    /// shared interface, B3 at the routine's implementation header, B4 at the registration.
+    /// Reads the index and the registration source lines; writes nothing.</remarks>
+    class function CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>; static;
+  end;
+
+implementation
+
+uses
+  System.IOUtils
+  , System.StrUtils
+  , System.Math
+  , System.RegularExpressions
+  , Data.DB
+  , FireDAC.Comp.Client
+  , DRagLint.Storage.FileMembership
+  ;
+
+const
+  CATEGORY    = 'dependency-injection';
+  SEV_WARNING = 'warning';
+  SEV_ERROR   = 'error';
+  ROUTINE_KINDS_SQL = '(''procedure'', ''function'', ''method'', ''constructor'', ''destructor'')';
+  { One reachability question visits at most this many routines; past it the answer is LIVE. }
+  REACH_NODE_BUDGET = 400;
+  ROOT_DIRECTIVES: array[0..4] of string = ('virtual', 'override', 'dynamic', 'abstract', 'message');
+  { Heritage leaves the project index cannot resolve and that can never implement a PROJECT
+    interface; any other unresolved class leaf makes B4 silent. }
+  RTL_ROOTS: array[0..10] of string = ('tobject', 'tinterfacedobject', 'taggregatedobject',
+    'tcontainedobject', 'tsingletonimplementation', 'tnorefcountobject', 'tinterfacedpersistent',
+    'tpersistent', 'tcomponent', 'iinterface', 'iunknown');
+  RX_REG_NAME   = '(?i)\b(?:Implements|As)\s*<[^;()]*>\s*\(\s*''([^'']*)''';
+  RX_AS_DEFAULT = '(?i)\.\s*AsDefault\b';
+  TRY_RESOLVE   = 'tryresolve<';
+  RX_IDENT      = '[a-z0-9_]+';
+  { Generic parameters are collected from the resolving routine and at most this many enclosing types. }
+  PARENT_CHAIN_LIMIT = 8;
+
+type
+  TDiBind = record
+    FileId  : Int64;
+    Path    : string;
+    Intf    : string;
+    Impl    : string;
+    IntfNorm: string;
+    Line    : Integer;
+    Col     : Integer;
+    Owner   : Int64;    // innermost routine whose body holds the registration; 0 = unit / program body
+    RegName : string;   // lowercased registration name, '' when unnamed
+    IsDefault: Boolean; // .AsDefault -- a deliberate override, never a duplicate
+  end;
+
+  TDiRoutine = record
+    Id       : Int64;
+    Name     : string;
+    QName    : string;
+    Path     : string;
+    FileId   : Int64;
+    ImplStart: Integer;
+    ImplEnd  : Integer;
+    Root     : Boolean;
+  end;
+
+  TDiUnres = record
+    Owner  : Int64;
+    SpanArgs: TArray<string>;
+  end;
+
+  TDiPairHit = record
+    Count  : Integer;
+    First  : TDiBind;  // the earlier registration of the anchor instance
+    Anchor : TDiBind;  // the later one -- where the finding is reported
+  end;
+
+  { Facts of one project index for one CheckProject call. }
+  TDiProject = class  // dl:ok high-response@6d41 -- REVIEWED 2026-12-02 v164 D1: one fact holder per lint-all call (loaders, reachability walk, four checks share its caches); splitting it would pass the same caches around
+  private
+    FConn      : TFDConnection;
+    FHasProgram: Boolean;
+    FBinds     : TList<TDiBind>;
+    FUnres     : TList<TDiUnres>;
+    FRoutines  : TDictionary<Int64, TDiRoutine>;
+    FByFile    : TObjectDictionary<Int64, TList<Int64>>;
+    FLive      : TDictionary<Int64, Boolean>;
+    FLines     : TDictionary<string, TArray<string>>;
+    function Query(const ASql: string): TFDQuery;
+    function SourceSpan(const APath: string; AFrom, ATo: Integer): string;
+    function OwnerOf(AFileId: Int64; ALine: Integer): Int64;
+    procedure LoadRoutines;
+    procedure LoadBindings;
+    procedure LoadUnresolved;
+    function OwnerLabel(AOwner: Int64; const APath: string): string;
+    function GenericParamsAround(ASymbolId: Int64): TArray<string>;
+    function SymbolIdsNamed(const ANorm, AKindsSql: string): TArray<Int64>;
+    procedure AncestorClosure(const AStart: TArray<Int64>; ANames: TDictionary<string, Boolean>; out AUnknownLeaf: Boolean);
+  public
+    constructor Create(const ADbPath: string);
+    destructor Destroy; override;
+    function IsLive(ARoutine: Int64): Boolean;
+    function CheckUnregistered: TArray<TLintFinding>;
+    function CheckDuplicates: TArray<TLintFinding>;
+    function CheckUnreachable: TArray<TLintFinding>;
+    function CheckImplements: TArray<TLintFinding>;
+  end;
+
+function IsIdentChar(C: Char): Boolean;
+begin
+  Result := CharInSet(C, ['A'..'Z', 'a'..'z', '0'..'9', '_']);
+end;
+
+{ Canonical text of a type as written: no whitespace, lower case, every unit qualifier dropped
+  (`DIIntf.IAlpha` -> `ialpha`, `IGen< X.TFoo >` -> `igen<tfoo>`). }
+function DiNorm(const AText: string): string;
+var
+  SB: TStringBuilder;
+  C : Char;
+begin
+  SB := TStringBuilder.Create;
+  try
+    for C in AText do
+      if C = '.' then
+        while (SB.Length > 0) and IsIdentChar(SB.Chars[SB.Length - 1]) do SB.Length := SB.Length - 1
+      else if not CharInSet(C, [#9, #10, #13, ' ']) then
+        SB.Append(LowerCase(C));
+    Result := SB.ToString;
+  finally
+    SB.Free;
+  end;
+end;
+
+{ Every complete type / call argument of a normalised span: the text between `<` or `(` or `,`
+  and the next `,` or closing bracket, nested ones included (`registertype<igen<tfoo>>` gives
+  `tfoo` and `igen<tfoo>`). }
+function DiSpanArgs(const ANorm: string): TArray<string>;
+var
+  Starts: TStack<Integer>;
+  I     : Integer;
+  Arg   : string;
+begin
+  Result := nil;
+  Starts := TStack<Integer>.Create;
+  try
+    for I := 1 to Length(ANorm) do
+      case ANorm[I] of
+        '<', '(': Starts.Push(I + 1);
+        ',', '>', ')':
+          if Starts.Count > 0 then
+          begin
+            Arg := Copy(ANorm, Starts.Peek, I - Starts.Peek);
+            if Arg <> '' then Result := Result + [Arg];
+            Starts.Pop;
+            if ANorm[I] = ',' then Starts.Push(I + 1);
+          end;
+      end;
+  finally
+    Starts.Free;
+  end;
+end;
+
+{ Identifier tokens of a normalised type text. }
+function DiTokens(const ANorm: string): TArray<string>;
+var
+  M: TMatch;
+begin
+  Result := nil;
+  for M in TRegEx.Matches(ANorm, RX_IDENT) do
+    Result := Result + [M.Value];
+end;
+
+{ The names a generic_params column declares: `I: IMicObject` -> [i]; `K, V; T: class` -> [k, v, t]. }
+function DiGenericParamNames(const AParams: string): TArray<string>;
+var
+  Part, Names, N: string;
+begin
+  Result := nil;
+  for Part in AParams.Split([';']) do
+  begin
+    Names := Part;
+    if Names.Contains(':') then Names := Names.Substring(0, Names.IndexOf(':'));
+    for N in Names.Split([',']) do
+      if Trim(N) <> '' then Result := Result + [LowerCase(Trim(N))];
+  end;
+end;
+
+function BaseOf(const ANorm: string): string;
+begin
+  Result := if ANorm.Contains('<') then ANorm.Substring(0, ANorm.IndexOf('<')) else ANorm;
+end;
+
+function MakeFinding(const ARule, ASeverity, APath: string; ALine, ACol: Integer; const AMessage, ASymbol: string): TLintFinding;
+begin
+  Result := Default(TLintFinding);
+  Result.RuleId := ARule;
+  Result.Severity := ASeverity;
+  Result.FilePath := APath;
+  Result.StartLine := ALine;
+  Result.EndLine := ALine;
+  Result.StartCol := ACol;
+  Result.EndCol := ACol;
+  Result.Message := AMessage;
+  Result.SymbolName := ASymbol;
+end;
+
+function LaterThan(const A, B: TDiBind): Boolean;
+begin
+  Result := (CompareText(A.Path, B.Path) > 0) or (SameText(A.Path, B.Path) and (A.Line > B.Line));
+end;
+
+{ TDiProject }
+
+constructor TDiProject.Create(const ADbPath: string);
+begin
+  inherited Create;
+  FBinds := TList<TDiBind>.Create;
+  FUnres := TList<TDiUnres>.Create;
+  FRoutines := TDictionary<Int64, TDiRoutine>.Create;
+  FByFile := TObjectDictionary<Int64, TList<Int64>>.Create([doOwnsValues]);
+  FLive := TDictionary<Int64, Boolean>.Create;
+  FLines := TDictionary<string, TArray<string>>.Create;
+  FConn := TFDConnection.Create(nil);
+  ConnectReadOnly(FConn, ADbPath);
+  var Q := Query('SELECT 1 FROM symbols WHERE kind = ''program'' LIMIT 1');
+  try
+    FHasProgram := not Q.Eof;
+  finally
+    Q.Free;
+  end;
+  LoadRoutines;
+  LoadBindings;
+  LoadUnresolved;
+end;
+
+destructor TDiProject.Destroy;
+begin
+  FConn.Free;
+  FLines.Free;
+  FLive.Free;
+  FByFile.Free;
+  FRoutines.Free;
+  FUnres.Free;
+  FBinds.Free;
+  inherited;
+end;
+
+function TDiProject.Query(const ASql: string): TFDQuery;
+begin
+  Result := TFDQuery.Create(nil);
+  try
+    Result.Connection := FConn;
+    Result.SQL.Text := ASql;
+    Result.Open;  // dl:ok dataset-open-without-close@f8d5 -- REVIEWED 2026-12-02 v164 D1: Query is the open-and-return helper; every caller frees the query in its own finally, and Free closes it
+  except
+    Result.Free;
+    raise;
+  end;
+end;
+
+function TDiProject.SourceSpan(const APath: string; AFrom, ATo: Integer): string;
+var
+  Lines : TArray<string>;
+  Lo, Hi: Integer;
+begin
+  if not FLines.TryGetValue(APath, Lines) then
+  begin
+    try
+      Lines := TFile.ReadAllLines(APath);
+    except  // an indexed file gone from disk or locked reads as empty: the rules fall back to the index facts
+      on EInOutError do Lines := nil;
+      on EFileNotFoundException do Lines := nil;
+      on EDirectoryNotFoundException do Lines := nil;
+    end;
+    FLines.Add(APath, Lines);
+  end;
+  Lo := Max(AFrom, 1);
+  Hi := Min(ATo, Length(Lines));
+  Result := if Hi >= Lo then string.Join(' ', Copy(Lines, Lo - 1, Hi - Lo + 1)) else '';
+end;
+
+procedure TDiProject.LoadRoutines;
+var
+  R  : TDiRoutine;
+  Dir: string;
+  D  : string;
+  IntfMethods: TDictionary<string, Boolean>;
+  Q  : TFDQuery;
+begin
+  IntfMethods := TDictionary<string, Boolean>.Create;
+  try
+    Q := Query('SELECT DISTINCT lower(m.name) FROM symbols m JOIN symbols p ON p.id = m.parent_id WHERE p.kind = ''interface''');
+    try
+      while not Q.Eof do
+      begin
+        IntfMethods.AddOrSetValue(Q.Fields[0].AsString, True);
+        Q.Next;
+      end;
+    finally
+      Q.Free;
+    end;
+    Q := Query('SELECT s.id, s.name, s.qualified_name, s.file_id, f.path, COALESCE(s.impl_start_line, 0), ' +
+      'COALESCE(s.impl_end_line, 0), COALESCE(s.directives, ''''), COALESCE(s.modifiers, '''') ' +
+      'FROM symbols s JOIN files f ON f.id = s.file_id WHERE s.kind IN ' + ROUTINE_KINDS_SQL);
+    try
+      while not Q.Eof do
+      begin
+        R := Default(TDiRoutine);
+        R.Id := Q.Fields[0].AsLargeInt;
+        R.Name := Q.Fields[1].AsString;
+        R.QName := Q.Fields[2].AsString;
+        R.FileId := Q.Fields[3].AsLargeInt;
+        R.Path := Q.Fields[4].AsString;
+        R.ImplStart := Q.Fields[5].AsInteger;
+        R.ImplEnd := Q.Fields[6].AsInteger;
+        Dir := ' ' + LowerCase(Q.Fields[7].AsString) + ' ';
+        R.Root := LowerCase(Q.Fields[8].AsString).Contains('published') or IntfMethods.ContainsKey(LowerCase(R.Name));
+        for D in ROOT_DIRECTIVES do
+          if Dir.Contains(' ' + D + ' ') then R.Root := True;
+        FRoutines.AddOrSetValue(R.Id, R);
+        if R.ImplStart > 0 then
+        begin
+          if not FByFile.ContainsKey(R.FileId) then FByFile.Add(R.FileId, TList<Int64>.Create);
+          FByFile[R.FileId].Add(R.Id);
+        end;
+        Q.Next;
+      end;
+    finally
+      Q.Free;
+    end;
+  finally
+    IntfMethods.Free;
+  end;
+end;
+
+function TDiProject.OwnerOf(AFileId: Int64; ALine: Integer): Int64;
+var
+  Ids : TList<Int64>;
+  Id  : Int64;
+  Best: Integer;
+  R   : TDiRoutine;
+begin
+  Result := 0;
+  Best := -1;
+  if not FByFile.TryGetValue(AFileId, Ids) then Exit;
+  for Id in Ids do
+  begin
+    if not FRoutines.TryGetValue(Id, R) then Continue;
+    if InRange(ALine, R.ImplStart, R.ImplEnd) and (R.ImplStart > Best) then
+    begin
+      Best := R.ImplStart;
+      Result := Id;
+    end;
+  end;
+end;
+
+procedure TDiProject.LoadBindings;
+var
+  B   : TDiBind;
+  Span: string;
+  M   : TMatch;
+  Q   : TFDQuery;
+begin
+  Q := Query('SELECT d.file_id, f.path, d.interface_name, d.impl_name, d.start_line, d.start_col, d.end_line ' +
+    'FROM di_bindings d JOIN files f ON f.id = d.file_id ORDER BY f.path, d.start_line, d.start_col');
+  try
+    while not Q.Eof do
+    begin
+      B := Default(TDiBind);
+      B.FileId := Q.Fields[0].AsLargeInt;
+      B.Path := Q.Fields[1].AsString;
+      B.Intf := Q.Fields[2].AsString;
+      B.Impl := Q.Fields[3].AsString;
+      B.IntfNorm := DiNorm(B.Intf);
+      B.Line := Q.Fields[4].AsInteger;
+      B.Col := Q.Fields[5].AsInteger;
+      B.Owner := OwnerOf(B.FileId, B.Line);
+      Span := SourceSpan(B.Path, B.Line, Q.Fields[6].AsInteger);
+      M := TRegEx.Match(Span, RX_REG_NAME);
+      if M.Success then B.RegName := LowerCase(M.Groups[1].Value);
+      B.IsDefault := TRegEx.IsMatch(Span, RX_AS_DEFAULT);
+      FBinds.Add(B);
+      Q.Next;
+    end;
+  finally
+    Q.Free;
+  end;
+end;
+
+procedure TDiProject.LoadUnresolved;
+var
+  U: TDiUnres;
+  Q: TFDQuery;
+begin
+  Q := Query('SELECT r.file_id, f.path, r.start_line, r.end_line, COALESCE(r.enclosing_symbol_id, 0) ' +
+    'FROM refs r JOIN files f ON f.id = r.file_id WHERE r.kind = ''di-unresolved''');
+  try
+    while not Q.Eof do
+    begin
+      U := Default(TDiUnres);
+      U.Owner := Q.Fields[4].AsLargeInt;
+      if not FRoutines.ContainsKey(U.Owner) then U.Owner := 0;
+      U.SpanArgs := DiSpanArgs(DiNorm(SourceSpan(Q.Fields[1].AsString, Q.Fields[2].AsInteger, Q.Fields[3].AsInteger)));
+      FUnres.Add(U);
+      Q.Next;
+    end;
+  finally
+    Q.Free;
+  end;
+end;
+
+function TDiProject.IsLive(ARoutine: Int64): Boolean;
+var
+  Visited : TDictionary<Int64, Boolean>;
+  Frontier: TList<Int64>;
+  Next    : TList<Int64>;
+  ByName  : TObjectDictionary<string, TList<Int64>>;
+  Id, Encl, Target: Int64;
+  Names, Ids: string;
+  Q       : TFDQuery;
+  Hits    : TList<Int64>;
+  Same    : TList<Int64>;
+  R       : TDiRoutine;
+begin
+  if (ARoutine = 0) or not FHasProgram then Exit(True);
+  if FLive.TryGetValue(ARoutine, Result) then Exit;
+  Result := False;
+  Visited := TDictionary<Int64, Boolean>.Create;
+  Frontier := TList<Int64>.Create;
+  Next := TList<Int64>.Create;
+  ByName := TObjectDictionary<string, TList<Int64>>.Create([doOwnsValues]);
+  Hits := TList<Int64>.Create;
+  try
+    Visited.Add(ARoutine, True);
+    Frontier.Add(ARoutine);
+    while (Frontier.Count > 0) and not Result do
+    begin
+      ByName.Clear;
+      Names := '';
+      Ids := '';
+      for Id in Frontier do
+      begin
+        if not FRoutines.TryGetValue(Id, R) or R.Root then Exit(True);
+        var N := LowerCase(R.Name);
+        if not ByName.TryGetValue(N, Same) then
+        begin
+          Same := TList<Int64>.Create;
+          ByName.Add(N, Same);
+          Names := Names + (if Names = '' then '' else ', ') + QuotedStr(N);
+        end;
+        Same.Add(Id);
+        Ids := Ids + (if Ids = '' then '' else ', ') + Id.ToString;
+      end;
+      Next.Clear;
+      Q := Query('SELECT lower(r.name_text), COALESCE(r.enclosing_symbol_id, 0), COALESCE(ce.target_symbol_id, 0) ' +
+        'FROM refs r LEFT JOIN call_edges ce ON ce.ref_id = r.id ' +
+        'WHERE lower(r.name_text) IN (' + Names + ') OR ce.target_symbol_id IN (' + Ids + ')');
+      try
+        while not Q.Eof and not Result do
+        begin
+          Encl := Q.Fields[1].AsLargeInt;
+          Target := Q.Fields[2].AsLargeInt;
+          Hits.Clear;
+          if Target <> 0 then
+          begin
+            if Frontier.Contains(Target) then Hits.Add(Target);
+          end
+          else if ByName.TryGetValue(Q.Fields[0].AsString, Same) then
+            Hits.AddRange(Same);
+          for Id in Hits do
+          begin
+            if Encl = Id then Continue;  // recursion is no caller
+            if not FRoutines.ContainsKey(Encl) then
+            begin
+              Result := True;  // program body, initialization, event binding, declaration
+              Break;
+            end;
+            if not Visited.ContainsKey(Encl) then
+            begin
+              Visited.Add(Encl, True);
+              Next.Add(Encl);
+            end;
+          end;
+          Q.Next;
+        end;
+      finally
+        Q.Free;
+      end;
+      if Visited.Count > REACH_NODE_BUDGET then Result := True;  // undecided: never report it
+      Frontier.Clear;
+      Frontier.AddRange(Next);
+    end;
+    if Result then FLive.AddOrSetValue(ARoutine, True)
+    else
+      for Id in Visited.Keys do FLive.AddOrSetValue(Id, False);  // the whole closure has no root
+  finally
+    Hits.Free;
+    ByName.Free;
+    Next.Free;
+    Frontier.Free;
+    Visited.Free;
+  end;
+  if Result then FLive.AddOrSetValue(ARoutine, True);
+end;
+
+function TDiProject.OwnerLabel(AOwner: Int64; const APath: string): string;
+var
+  R: TDiRoutine;
+begin
+  Result := if FRoutines.TryGetValue(AOwner, R) then R.QName else 'the unit body of ' + ExtractFileName(APath);
+end;
+
+function TDiProject.GenericParamsAround(ASymbolId: Int64): TArray<string>;
+var
+  Id   : Int64;
+  Guard: Integer;
+  Q    : TFDQuery;
+begin
+  Result := nil;
+  Id := ASymbolId;
+  Guard := 0;
+  while (Id <> 0) and (Guard < PARENT_CHAIN_LIMIT) do
+  begin
+    Inc(Guard);
+    Q := Query('SELECT COALESCE(parent_id, 0), COALESCE(generic_params, '''') FROM symbols WHERE id = ' + Id.ToString);
+    try
+      if Q.Eof then Break;
+      Result := Result + DiGenericParamNames(Q.Fields[1].AsString);
+      Id := Q.Fields[0].AsLargeInt;
+    finally
+      Q.Free;
+    end;
+  end;
+end;
+
+function TDiProject.SymbolIdsNamed(const ANorm, AKindsSql: string): TArray<Int64>;
+var
+  Q: TFDQuery;
+begin
+  Result := nil;
+  Q := Query('SELECT id FROM symbols WHERE lower(name) = ' + QuotedStr(ANorm) + ' AND kind IN ' + AKindsSql);
+  try
+    while not Q.Eof do
+    begin
+      Result := Result + [Q.Fields[0].AsLargeInt];
+      Q.Next;
+    end;
+  finally
+    Q.Free;
+  end;
+end;
+
+procedure TDiProject.AncestorClosure(const AStart: TArray<Int64>; ANames: TDictionary<string, Boolean>; out AUnknownLeaf: Boolean);
+var
+  Seen : TDictionary<Int64, Boolean>;
+  Work : TQueue<Int64>;
+  Id   : Int64;
+  Raw, Norm, Args: string;
+  Found: TArray<Int64>;
+  Q    : TFDQuery;
+begin
+  AUnknownLeaf := False;
+  Seen := TDictionary<Int64, Boolean>.Create;
+  Work := TQueue<Int64>.Create;
+  try
+    for Id in AStart do
+    begin
+      Seen.AddOrSetValue(Id, True);
+      Work.Enqueue(Id);
+    end;
+    while Work.Count > 0 do
+    begin
+      Q := Query('SELECT ancestor_name, COALESCE(ancestor_symbol_id, 0), COALESCE(ancestor_type_args, '''') ' +
+        'FROM type_ancestors WHERE symbol_id = ' + Work.Dequeue.ToString);
+      try
+        while not Q.Eof do
+        begin
+          Raw := Q.Fields[0].AsString;
+          Norm := DiNorm(Raw);
+          Args := DiNorm(Q.Fields[2].AsString);
+          ANames.AddOrSetValue(BaseOf(Norm), True);
+          if Args <> '' then ANames.AddOrSetValue(BaseOf(Norm) + '<' + Args + '>', True);
+          Found := [Q.Fields[1].AsLargeInt];
+          if Found[0] = 0 then Found := SymbolIdsNamed(BaseOf(Norm), '(''class'', ''interface'')');
+          if (Length(Found) = 0) and not MatchText(BaseOf(Norm), RTL_ROOTS)
+            and not ((Length(Raw) > 1) and (Raw[1] = 'I') and CharInSet(Raw[2], ['A'..'Z'])) then
+            AUnknownLeaf := True;  // an unindexed class: it may implement anything
+          for Id in Found do
+            if not Seen.ContainsKey(Id) then
+            begin
+              Seen.Add(Id, True);
+              Work.Enqueue(Id);
+            end;
+          Q.Next;
+        end;
+      finally
+        Q.Free;
+      end;
+    end;
+  finally
+    Work.Free;
+    Seen.Free;
+  end;
+end;
+
+function TDiProject.CheckUnregistered: TArray<TLintFinding>;
+var
+  Registered: TDictionary<string, Boolean>;
+  Closure   : TDictionary<string, Boolean>;
+  B         : TDiBind;
+  U         : TDiUnres;
+  Arg, Norm, Tok, P: string;
+  Unknown, Wild: Boolean;
+  Q         : TFDQuery;
+begin
+  Result := nil;
+  if not FHasProgram or ((FBinds.Count = 0) and (FUnres.Count = 0)) then Exit;
+  Registered := TDictionary<string, Boolean>.Create;
+  Closure := TDictionary<string, Boolean>.Create;
+  try
+    for B in FBinds do
+    begin
+      Registered.AddOrSetValue(B.IntfNorm, True);
+      Registered.AddOrSetValue(DiNorm(B.Impl), True);
+    end;
+    { RegisterInstance<I> / RegisterFactory<I> / RegisterType<T> without Implements: every type
+      the span names counts, and a class named there counts for every interface it implements. }
+    for U in FUnres do
+      for Arg in U.SpanArgs do
+      begin
+        Registered.AddOrSetValue(Arg, True);
+        var Ids := SymbolIdsNamed(Arg, '(''class'')');
+        if Length(Ids) > 0 then
+        begin
+          Closure.Clear;
+          AncestorClosure(Ids, Closure, Unknown);
+          for Norm in Closure.Keys do Registered.AddOrSetValue(Norm, True);
+        end;
+      end;
+    Q := Query('SELECT f.path, r.name_text, r.start_line, r.start_col, r.end_line, COALESCE(r.enclosing_symbol_id, 0) ' +
+      'FROM refs r JOIN files f ON f.id = r.file_id WHERE r.kind = ''di-resolve'' ORDER BY f.path, r.start_line');
+    try
+      while not Q.Eof do
+      begin
+        Norm := DiNorm(Q.Fields[1].AsString);
+        var Encl := Q.Fields[5].AsLargeInt;
+        Wild := False;
+        if not Registered.ContainsKey(Norm) and (Encl <> 0) then
+          for P in GenericParamsAround(Encl) do
+            for Tok in DiTokens(Norm) do
+              if Tok = P then Wild := True;
+        if not Registered.ContainsKey(Norm) and not Wild
+          and not DiNorm(SourceSpan(Q.Fields[0].AsString, Q.Fields[2].AsInteger, Q.Fields[4].AsInteger)).Contains(TRY_RESOLVE)
+          and IsLive(if FRoutines.ContainsKey(Encl) then Encl else 0) then
+          Result := Result + [MakeFinding(RULE_DI_RESOLVE_UNREGISTERED, SEV_WARNING, Q.Fields[0].AsString,
+            Q.Fields[2].AsInteger, Q.Fields[3].AsInteger,
+            Format('Resolve<%s> is reachable from the program, but no registration in the project names %0:s ' +
+              '(RegisterType..Implements, RegisterInstance, RegisterFactory or a self-registered class implementing ' +
+              'it): the container raises when this line runs. Register it, or resolve it with TryResolve', [Q.Fields[1].AsString]),
+            Q.Fields[1].AsString)];
+        Q.Next;
+      end;
+    finally
+      Q.Free;
+    end;
+  finally
+    Closure.Free;
+    Registered.Free;
+  end;
+end;
+
+function TDiProject.CheckDuplicates: TArray<TLintFinding>;
+var
+  Groups: TObjectDictionary<string, TList<TDiBind>>;
+  Pairs : TDictionary<string, TDiPairHit>;
+  Keys  : TList<string>;
+  B, A2, B2: TDiBind;
+  List  : TList<TDiBind>;
+  I, J  : Integer;
+  Key, PairKey: string;
+  Hit   : TDiPairHit;
+  OA, OB: Int64;
+begin
+  Result := nil;
+  Groups := TObjectDictionary<string, TList<TDiBind>>.Create([doOwnsValues]);
+  Pairs := TDictionary<string, TDiPairHit>.Create;
+  Keys := TList<string>.Create;
+  try
+    for B in FBinds do
+    begin
+      if B.IsDefault or not IsLive(B.Owner) then Continue;
+      Key := B.IntfNorm + '|' + B.RegName;
+      if not Groups.ContainsKey(Key) then Groups.Add(Key, TList<TDiBind>.Create);
+      Groups[Key].Add(B);  // FBinds is in (path, line) order, so each list is too
+    end;
+    for List in Groups.Values do
+      for I := 0 to List.Count - 2 do
+        for J := I + 1 to List.Count - 1 do
+        begin
+          A2 := List[I];
+          B2 := List[J];
+          OA := if A2.Owner <> 0 then A2.Owner else -A2.FileId;
+          OB := if B2.Owner <> 0 then B2.Owner else -B2.FileId;
+          PairKey := if OA <= OB then OA.ToString + ':' + OB.ToString else OB.ToString + ':' + OA.ToString;
+          if Pairs.TryGetValue(PairKey, Hit) then
+          begin
+            Inc(Hit.Count);
+            if LaterThan(Hit.Anchor, B2) then
+            begin
+              Hit.Anchor := B2;
+              Hit.First := A2;
+            end;
+          end
+          else
+          begin
+            Keys.Add(PairKey);
+            Hit.Count := 1;
+            Hit.Anchor := B2;
+            Hit.First := A2;
+          end;
+          Pairs.AddOrSetValue(PairKey, Hit);
+        end;
+    for PairKey in Keys do
+    begin
+      Hit := Pairs[PairKey];
+      var Who := if (Hit.First.Owner = Hit.Anchor.Owner) and (Hit.First.FileId = Hit.Anchor.FileId) then
+        Format('twice in %s', [OwnerLabel(Hit.Anchor.Owner, Hit.Anchor.Path)])
+      else
+        Format('by both %s and %s, and both run', [OwnerLabel(Hit.First.Owner, Hit.First.Path), OwnerLabel(Hit.Anchor.Owner, Hit.Anchor.Path)]);
+      Result := Result + [MakeFinding(RULE_DI_DUPLICATE_REGISTRATION, SEV_WARNING, Hit.Anchor.Path, Hit.Anchor.Line, Hit.Anchor.Col,
+        Format('%s is registered again here (first at %s:%d), %s%s: the container keeps both and which one Resolve ' +
+          'returns depends on the registration order. Register it once, name the registrations, or mark the ' +
+          'intended one AsDefault',
+          [Hit.Anchor.Intf, ExtractFileName(Hit.First.Path), Hit.First.Line, Who,
+           if Hit.Count > 1 then Format(' (%d duplicate registrations between these two)', [Hit.Count]) else '']),
+        Hit.Anchor.Intf)];
+    end;
+  finally
+    Keys.Free;
+    Pairs.Free;
+    Groups.Free;
+  end;
+end;
+
+function TDiProject.CheckUnreachable: TArray<TLintFinding>;
+var
+  Counts: TDictionary<Int64, Integer>;
+  Order : TList<Int64>;
+  B     : TDiBind;
+  U     : TDiUnres;
+  Id    : Int64;
+  R     : TDiRoutine;
+
+  procedure Count(AOwner: Int64);
+  begin
+    if AOwner = 0 then Exit;
+    if not Counts.ContainsKey(AOwner) then
+    begin
+      Counts.Add(AOwner, 0);
+      Order.Add(AOwner);
+    end;
+    Counts[AOwner] := Counts[AOwner] + 1;
+  end;
+
+begin
+  Result := nil;
+  if not FHasProgram then Exit;
+  Counts := TDictionary<Int64, Integer>.Create;
+  Order := TList<Int64>.Create;
+  try
+    for B in FBinds do Count(B.Owner);
+    for U in FUnres do Count(U.Owner);
+    for Id in Order do
+      if not IsLive(Id) and FRoutines.TryGetValue(Id, R) then
+      begin
+        Result := Result + [MakeFinding(RULE_DI_REGISTRATION_UNREACHABLE, SEV_WARNING, R.Path, R.ImplStart, 1,
+          Format('%s holds %d container registration(s) but nothing reaches it: no resolved or by-name caller chain ' +
+            'leads to the program body, an initialization section, an event binding or a virtual, published or ' +
+            'interface method, so these registrations never run (a dead container configuration). Call it from the ' +
+            'composition root or delete it', [R.QName, Counts[Id]]),
+          R.Name)];
+      end;
+  finally
+    Order.Free;
+    Counts.Free;
+  end;
+end;
+
+function TDiProject.CheckImplements: TArray<TLintFinding>;
+var
+  B      : TDiBind;
+  Base   : string;
+  Ids    : TArray<Int64>;
+  Names  : TDictionary<string, Boolean>;
+  Unknown: Boolean;
+begin
+  Result := nil;
+  Names := TDictionary<string, Boolean>.Create;
+  try
+    for B in FBinds do
+    begin
+      if DiNorm(B.Impl).Contains('<') then Continue;  // a generic implementation: heritage substitutes
+      Base := BaseOf(B.IntfNorm);
+      if Length(SymbolIdsNamed(Base, '(''interface'')')) = 0 then Continue;  // a library interface
+      Ids := SymbolIdsNamed(DiNorm(B.Impl), '(''class'')');
+      if Length(Ids) = 0 then Continue;  // a library class
+      Names.Clear;
+      AncestorClosure(Ids, Names, Unknown);
+      if Unknown or Names.ContainsKey(Base) then Continue;
+      Result := Result + [MakeFinding(RULE_DI_IMPL_NOT_IMPLEMENTING, SEV_ERROR, B.Path, B.Line, B.Col,
+        Format('%s is registered as implementing %s, but neither %0:s nor any of its ancestors implements %1:s: ' +
+          'Spring4D raises ERegistrationException when the container is built', [B.Impl, B.Intf]),
+        B.Impl)];
+    end;
+  finally
+    Names.Free;
+  end;
+end;
+
+{ TV164DIProjectRules }
+
+class procedure TV164DIProjectRules.Catalog(const ADecls: TList<TV151RuleDecl>);
+begin
+  ADecls.Add(V151Rule(RULE_DI_RESOLVE_UNREGISTERED, CATEGORY, SEV_WARNING, 'A Spring4D Resolve<I> reachable from the ' +
+    'program for an interface that no registration in the project names (RegisterType..Implements, RegisterInstance, ' +
+    'RegisterFactory, or a self-registered class implementing it). Generic parameters of the enclosing routine or ' +
+    'class are wildcards; TryResolve and resolves in routines nothing reaches are skipped. Project-wide; silent ' +
+    'without a program or without any registration in the index'));
+  ADecls.Add(V151Rule(RULE_DI_DUPLICATE_REGISTRATION, CATEGORY, SEV_WARNING, 'One interface (and registration name) ' +
+    'registered twice by reachable code: one finding per pair of registering routines, at the later registration. ' +
+    'A registration marked AsDefault and one in a routine nothing reaches (di-registration-unreachable) do not count. ' +
+    'Project-wide'));
+  ADecls.Add(V151Rule(RULE_DI_REGISTRATION_UNREACHABLE, CATEGORY, SEV_WARNING, 'A routine holding Spring4D container ' +
+    'registrations that nothing reaches: no resolved or by-name caller chain leads to the program body, an ' +
+    'initialization section, an event binding or a virtual, published or interface method -- a dead container ' +
+    'configuration whose registrations never run. Project-wide; silent without a program in the index'));
+  ADecls.Add(V151Rule(RULE_DI_IMPL_NOT_IMPLEMENTING, CATEGORY, SEV_ERROR, 'RegisterType<TFoo>.Implements<IBar> where ' +
+    'neither TFoo nor any ancestor implements IBar (interface inheritance counts): Spring4D raises ' +
+    'ERegistrationException when the container is built. Silent when IBar or TFoo is not in the index or the ' +
+    'heritage passes through a class the index does not hold. Project-wide'));
+end;
+
+class function TV164DIProjectRules.CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>;  // dl:ok unused-parameter@366a -- REVIEWED 2026-12-02 v164 D1: fixed TV151 frame hook signature; the lane's rules are project-wide, so this hook has nothing to check
+begin
+  Result := nil;
+end;
+
+class function TV164DIProjectRules.CheckDfm(const ACtx: TV151FileCtx): TArray<TLintFinding>;  // dl:ok unused-parameter@ef0c -- REVIEWED 2026-12-02 v164 D1: fixed TV151 frame hook signature; the lane's rules are project-wide, so this hook has nothing to check
+begin
+  Result := nil;
+end;
+
+class function TV164DIProjectRules.CheckRawBytes(const ACtx: TV151FileCtx; const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>;  // dl:ok unused-parameter@972c -- REVIEWED 2026-12-02 v164 D1: fixed TV151 frame hook signature; the lane's rules are project-wide, so this hook has nothing to check
+begin
+  Result := nil;
+end;
+
+class function TV164DIProjectRules.CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>;
+
+  function Enabled(const ARule: string): Boolean;
+  begin
+    Result := ACtx.Wants(ARule) and (SameText(ACtx.NarrowRule, ARule) or ACtx.Cfg.IsEnabled(ARule));
+  end;
+
+begin
+  Result := nil;
+  var LUnreg := Enabled(RULE_DI_RESOLVE_UNREGISTERED);
+  var LDup := Enabled(RULE_DI_DUPLICATE_REGISTRATION);
+  var LDead := Enabled(RULE_DI_REGISTRATION_UNREACHABLE);
+  var LImpl := Enabled(RULE_DI_IMPL_NOT_IMPLEMENTING);
+  if not (LUnreg or LDup or LDead or LImpl) then Exit;
+  if (ACtx.Store = nil) or (ACtx.Store.DbPath = '') or not FileExists(ACtx.Store.DbPath) then Exit;
+  var P := TDiProject.Create(ACtx.Store.DbPath);
+  try
+    if LUnreg then Result := Result + P.CheckUnregistered;
+    if LDup then Result := Result + P.CheckDuplicates;
+    if LDead then Result := Result + P.CheckUnreachable;
+    if LImpl then Result := Result + P.CheckImplements;
+  finally
+    P.Free;
+  end;
+end;
+
+end.

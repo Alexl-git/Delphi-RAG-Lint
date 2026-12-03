@@ -474,6 +474,8 @@ begin
   for VI := 0 to High(FPlan.Form.Views) do
   begin
     FPlan.Form.Views[VI].TableName := TableOfDataset(pTables, FPlan.Form.Views[VI].Dataset);
+    if FPlan.Form.Views[VI].TableName = '' then // 1.64: an FDGP view has no dataset; its DescribeKey names the table
+      FPlan.Form.Views[VI].TableName := FPlan.Form.Views[VI].DescribeTable;
     VFields := if FPlan.Form.Views[VI].TableName = '' then Default(TTableFields)
       else TableFieldsOf(FConn, FPlan.Form.Views[VI].TableName);
     for VJ := 0 to High(FPlan.Form.Views[VI].Columns) do

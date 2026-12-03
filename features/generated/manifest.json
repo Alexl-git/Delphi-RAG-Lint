@@ -1,5 +1,5 @@
 {
-  "product": "1.63.0-alpha",
+  "product": "1.64.0-alpha",
   "extractor": "1.63.0-alpha",
   "resolver": "1.63.0-alpha",
   "schema": 28,
@@ -3337,7 +3337,7 @@
             }
           ],
           "helpOrder": 5,
-          "help": ["  drag-lint usages             --name <X> | --in <file> --line <L> [--col <C>] [--scope symbol|project|group|everywhere] [--group <x.groupproj>] [--width narrow|wide|very-wide] [--db <path>] [--depth N] [--format json|--json] [--limit N] [--rw] [--in <file> [--no-create]] [--library-db <lib.sqlite>]", "                               grouped usage report; backs the IDE Symbol Search dialog's Usages view.", "                               --width wide|very-wide prints one `<group> file:line:col` site row per usage instead of the group counts.", "                               --scope (1.52): symbol (default) = the declaration --in/--line/--col or a qualified --name is BOUND to, in this project; project = every object of the name in this project (symbol and project skip a library-*.sqlite --db unless every --db is one); group = the name in every project of --group <x.groupproj>; everywhere = the name in every index the manifest knows. A bare --name with no position binds nothing and is answered as scope project (the JSON says scope, scope_note, databases).", "                               --limit N keeps the first N rows of each JSON group (declarations included) and adds", "                               \"limit\" and \"totals\" (the full counts); without it nothing is capped.", "                               --rw: the users of a member split into readers and writers, one block per declaration: a property with its backing field and accessor methods, a field with its properties, a getter (reads) or setter (writes). Rows name the route (property, field, getter, setter, direct).", "                               With no --db, --in <file> finds the unit's project and its database. No DB: prints the index command, exits 2. Two projects list it: names both, exits 2. No project: a library unit on an assumed platform, unless it uses units the library lacks (names them, exits 2). With neither --db nor --in the verb exits 2."]
+          "help": ["  drag-lint usages             --name <X> | --in <file> --line <L> [--col <C>] [--scope symbol|project|group|everywhere] [--group <x.groupproj>] [--width narrow|wide|very-wide] [--db <path>] [--depth N] [--format json|--json] [--limit N] [--rw] [--in <file> [--no-create]] [--library-db <lib.sqlite>]", "                               grouped usage report; backs the IDE Symbol Search dialog's Usages view.", "                               --width wide|very-wide prints one `<group> file:line:col` site row per usage instead of the group counts.", "                               --scope (1.52): symbol (default) = the declaration --in/--line/--col or a qualified --name is BOUND to, in this project; project = every object of the name in this project (symbol and project skip a library-*.sqlite --db unless every --db is one); group = the name in every project of --group <x.groupproj>; everywhere = the name in every index the manifest knows. A bare --name with no position binds nothing and is answered as scope project (the JSON says scope, scope_note, databases).", "                               --limit N keeps the first N rows of each JSON group (declarations included) and adds", "                               \"limit\" and \"totals\" (the full counts); without it nothing is capped.", "                               --rw: the users of a member split into readers and writers, one block per declaration: a property with its backing field and accessor methods, a field with its properties, a getter (reads) or setter (writes). Rows name the route (property, field, getter, setter, direct). 1.64: a use that reads and writes in one place is tagged [readwrite] and a var / out argument [var] (JSON field access).", "                               With no --db, --in <file> finds the unit's project and its database. No DB: prints the index command, exits 2. Two projects list it: names both, exits 2. No project: a library unit on an assumed platform, unless it uses units the library lacks (names them, exits 2). With neither --db nor --in the verb exits 2."]
         },
         {
           "type": "ide-menu",
@@ -3365,10 +3365,10 @@
         }
       ],
       "verified": {
-        "date": "2026-11-18",
+        "date": "2026-12-02",
         "by": "ENGINE",
-        "build": "1.52.0-alpha",
-        "surfaceHash": "f170754cb7e95f69502fcd629b339e8ae5c398f636d4ad4f6c10c01d9d3b2dd6"
+        "build": "1.64.0-alpha",
+        "surfaceHash": "a134bdb552b4f5857eaef886ac41e0f94b06499cf8986b5f956b8e645f8c56f3"
       }
     },
     {
@@ -4617,6 +4617,66 @@
       }
     },
     {
+      "id": "repo-dfm-rules",
+      "title": "Field repository DFM lint rules (repo-size-drift and five more)",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "1.64.0-alpha",
+      "summary": "Six project-wide rules comparing a form with the field repository: size, caption, unknown column or field, Required, UpdateTableName",
+      "intro": "Read this to see what each repository DFM rule compares, when it stays silent (no repository, unresolved table, empty repository value) and which are OFF by default.",
+      "wikiPage": "repo-lint-rules",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule repo-size-drift"
+        },
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule repo-caption-drift"
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-02",
+        "by": "ENGINE",
+        "build": "1.64.0-alpha",
+        "surfaceHash": "1f11bc0e587967a79d1adc4ef9660bcdc11e7e491388fb782b513123babe87e9"
+      }
+    },
+    {
+      "id": "repo-lookup-rules",
+      "title": "Field repository lookup lint rules (keyfields drift, dataset missing)",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "1.64.0-alpha",
+      "summary": "Two project-wide rules, OFF by default: lookup KeyFields drift from the repository, and a LOOKUP_DATASET no component declares",
+      "intro": "Read this to see what the two lookup rules compare with the repository lookup rows and when they stay silent.",
+      "wikiPage": "repo-lint-rules",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule repo-lookup-keyfields-drift"
+        },
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule repo-lookup-dataset-missing"
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-02",
+        "by": "ENGINE",
+        "build": "1.64.0-alpha",
+        "surfaceHash": "1f11bc0e587967a79d1adc4ef9660bcdc11e7e491388fb782b513123babe87e9"
+      }
+    },
+    {
       "id": "finalization-after-dependency",
       "title": "Finalization reaching a unit already finalized (lint rule)",
       "group": "linting",
@@ -5487,6 +5547,86 @@
         "date": "2026-11-30",
         "by": "ENGINE",
         "build": "1.61.0-alpha",
+        "surfaceHash": "f3d9fc9fe5ed09d8fbce71d2ba38a284de00a9f5e0e543ce31ff1626797258cb"
+      }
+    },
+    {
+      "id": "form-no-ui-path",
+      "title": "Lint rule: form no menu or click reaches (form-no-ui-path)",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "1.64.0-alpha",
+      "summary": "Project-wide lint rule: a form of the program that no menu / click path from the main form reaches (forms-csv walker, registries and by-name lookups excluded)",
+      "intro": "Read this to see when form-no-ui-path reports a form, which possible callers (popupForms, class registries, FindClass by name, the .dpr) keep it quiet, and how to accept a finding.",
+      "wikiPage": "form-no-ui-path",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj>"
+        },
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule form-no-ui-path"
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-02",
+        "by": "ENGINE",
+        "build": "1.64.0-alpha",
+        "surfaceHash": "1f11bc0e587967a79d1adc4ef9660bcdc11e7e491388fb782b513123babe87e9"
+      }
+    },
+    {
+      "id": "sql-injection-format",
+      "title": "Lint rule: SQL built with Format (sql-injection-format)",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "1.64.0-alpha",
+      "summary": "Security rule, ON: a Format(..) string whose %s lands in a value position of SQL text; identifier positions are not reported",
+      "intro": "Read this to see when sql-injection-format reports, which %s positions it leaves alone, and how it differs from sql-injection-concat.",
+      "wikiPage": "sonar-security-rules",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --rule sql-injection-format"
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-02",
+        "by": "ENGINE",
+        "build": "1.64.0-alpha",
+        "surfaceHash": "f3d9fc9fe5ed09d8fbce71d2ba38a284de00a9f5e0e543ce31ff1626797258cb"
+      }
+    },
+    {
+      "id": "weak-tls-version",
+      "title": "Lint rule: weak TLS version (weak-tls-version)",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "1.64.0-alpha",
+      "summary": "Security rule, ON: a weak protocol constant (SSL 2 / SSL 3 / TLS 1.0 / TLS 1.1) used as a TLS version",
+      "intro": "Read this to see which constants weak-tls-version reports and what it cannot see (a weak protocol held in a variable).",
+      "wikiPage": "sonar-security-rules",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --rule weak-tls-version"
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-02",
+        "by": "ENGINE",
+        "build": "1.64.0-alpha",
         "surfaceHash": "f3d9fc9fe5ed09d8fbce71d2ba38a284de00a9f5e0e543ce31ff1626797258cb"
       }
     },
@@ -6904,6 +7044,81 @@
         "by": "ENGINE",
         "build": "1.62.0-alpha",
         "surfaceHash": "264f656dd921eeadab888aee0f3c8a1f6afaa2b24e65f996e18c3a3b1ac310e3"
+      }
+    },
+    {
+      "id": "di-ast-rules",
+      "title": "Spring4D AST rules: resolve in loop, service locator, swallowed errors",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "1.64.0-alpha",
+      "summary": "Three dependency-injection rules on one parse tree: Resolve in a loop (ON), service locator (OFF), registration error swallowed (ON)",
+      "intro": "Read this to see what di-resolve-in-loop, di-service-locator and di-registration-error-swallowed report and which defaults they ship with.",
+      "wikiPage": "di-container-rules",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --rule di-resolve-in-loop"
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --rule di-service-locator"
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --rule di-registration-error-swallowed"
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-02",
+        "by": "ENGINE",
+        "build": "1.64.0-alpha",
+        "surfaceHash": "c64b3404080a52524931e776729b22b1e2683294f663e6e03895b52c13a944a5"
+      }
+    },
+    {
+      "id": "di-container-rules",
+      "title": "Spring4D container rules: unregistered resolve, duplicate, dead registrations",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "1.64.0-alpha",
+      "summary": "Four project-wide Spring4D container rules: unregistered Resolve, duplicate registration, unreachable configuration, impl not implementing",
+      "intro": "Read this to see what the four dependency-injection rules report, how they decide that a registration or a resolve actually runs, and what they deliberately leave alone.",
+      "wikiPage": "di-container-rules",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <project.sqlite> --rule di-resolve-unregistered"
+        },
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <project.sqlite> --rule di-duplicate-registration"
+        },
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <project.sqlite> --rule di-registration-unreachable"
+        },
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <project.sqlite> --rule di-impl-not-implementing"
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-02",
+        "by": "ENGINE",
+        "build": "1.64.0-alpha",
+        "surfaceHash": "8d49127cb764d28149f5db1251c43654ce93e40fbbfb25955256c60713870e01"
       }
     },
     {
@@ -15640,13 +15855,17 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "0.4.0-alpha",
-      "summary": "Exposes the index to MCP clients as 19 tools",
-      "intro": "The drag-lint MCP server lets an MCP client (an AI assistant) query the index and run checks through 19 tools. It opens every index read-only (an old schema is refused, never migrated), find_callers answers from the call graph, a tool that fails answers isError instead of ending the server, and a stale index adds a freshness note.",
+      "summary": "Exposes the index to MCP clients as 20 tools",
+      "intro": "The drag-lint MCP server lets an MCP client (an AI assistant) query the index and run checks through 20 tools. It opens every index read-only (an old schema is refused, never migrated), find_callers answers from the call graph, a tool that fails answers isError instead of ending the server, and a stale index adds a freshness note.",
       "wikiPage": "Register-MCP-Server",
       "surfaces": [
         {
           "type": "mcp",
           "tool": "find_symbol"
+        },
+        {
+          "type": "mcp",
+          "tool": "find_usages"
         },
         {
           "type": "mcp",
@@ -15730,10 +15949,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-11-17",
+        "date": "2026-12-02",
         "by": "ENGINE",
-        "build": "1.51.1-alpha",
-        "surfaceHash": "54238dbe14546a9adc7642ae77efcf4256ccccd619a32b671fa068c1022aa2c1"
+        "build": "1.64.0-alpha",
+        "surfaceHash": "8362907b669df8e6357dc8f5b26585f9e9b533b8736f321e5353c2eed27a2700"
       }
     },
     {
@@ -16587,6 +16806,95 @@
       }
     },
     {
+      "id": "repo-regen-db",
+      "title": "Database regeneration: plan and verify",
+      "group": "maintenance",
+      "owner": "ENGINE",
+      "status": "experimental",
+      "since": "1.64.0-alpha",
+      "summary": "Plans a NEW Firebird database from the repository's schema-8 facts and verifies a regenerated one; never writes an existing database",
+      "intro": "regen-plan writes a reviewable plan directory (DDL in gbak order, load map, report, plan hash) with data-losing changes BLOCKED until selected by id; regen-verify compares schema facts, procedural objects, rows, content digests, sequences and key indices; --for-swap checks the backup rule and prints the swap card. regen-build follows in 1.65.",
+      "wikiPage": "repo-regen-db",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "repo",
+          "sub": "regen-plan",
+          "usage": "drag-lint repo regen-plan (--repo <file> | --project <project file>) [--source \"<connection>\"] [--seed-dir <folder of TABLE.csv>] [--select <id,...|all>] --output <plan dir> [--json]",
+          "flags": [
+            {
+              "name": "--repo",
+              "arg": "<file>"
+            },
+            {
+              "name": "--project",
+              "arg": "<project file>"
+            },
+            {
+              "name": "--source",
+              "arg": "\"<connection>\""
+            },
+            {
+              "name": "--seed-dir",
+              "arg": "<folder of TABLE.csv>"
+            },
+            {
+              "name": "--select",
+              "arg": "<id,...|all>"
+            },
+            {
+              "name": "--output",
+              "arg": "<plan dir>"
+            },
+            {
+              "name": "--json"
+            }
+          ],
+          "helpOrder": 133,
+          "help": ["  drag-lint repo regen-plan     (--repo <file> | --project <project file>) [--source \"<connection>\"] [--seed-dir <folder of TABLE.csv>] [--select <id,...|all>] --output <plan dir> [--json]   (internal, 1.64: plans a NEW Firebird database from the repository's schema-8 facts and a source database; writes a plan directory (DDL in gbak order, load map, report, plan hash); a data-losing change is BLOCKED until selected by id; never writes an existing database; exit 0 planned, 1 BLOCKED present, 2 refused)"]
+        },
+        {
+          "type": "cli",
+          "verb": "repo",
+          "sub": "regen-verify",
+          "usage": "drag-lint repo regen-verify --plan-dir <plan dir> --source \"<connection>\" --target \"<connection>\" [--for-swap [--backup-manifest <file>]] [--json]",
+          "flags": [
+            {
+              "name": "--plan-dir",
+              "arg": "<plan dir>"
+            },
+            {
+              "name": "--source",
+              "arg": "\"<connection>\""
+            },
+            {
+              "name": "--target",
+              "arg": "\"<connection>\""
+            },
+            {
+              "name": "--for-swap"
+            },
+            {
+              "name": "--backup-manifest",
+              "arg": "<file>"
+            },
+            {
+              "name": "--json"
+            }
+          ],
+          "helpOrder": 134,
+          "help": ["  drag-lint repo regen-verify   --plan-dir <plan dir> --source \"<connection>\" --target \"<connection>\" [--for-swap [--backup-manifest <file>]] [--json]   (internal, 1.64, read-only: compares a regenerated database with the plan and the source -- schema facts, procedural objects, rows, content digests, sequences, key indices; --for-swap also checks the backup rule (--backup-manifest, default %LOCALAPPDATA%\\drag-lint\\db-backups.json) and prints the swap card; exit 0 equal, 1 findings, 2 refused)"]
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-02",
+        "by": "ENGINE",
+        "build": "1.64.0-alpha",
+        "surfaceHash": "85c8fe04560de783374245de2177c9ea9df907ddd5b0c715cf1407e974279311"
+      }
+    },
+    {
       "id": "repo-read-dfm-ancestor",
       "title": "Datasets of an inherited form or data module",
       "group": "maintenance",
@@ -16918,6 +17226,137 @@
         "by": "ENGINE",
         "build": "1.33.0-alpha",
         "surfaceHash": "d4a070974443246aa8a821f604a21cdc813d0f43bdbd81c03ba1a10042631d97"
+      }
+    },
+    {
+      "id": "enum-candidates",
+      "title": "Enum candidates: repo enum-candidates",
+      "group": "maintenance",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "1.64.0-alpha",
+      "summary": "Reports columns, fields and properties that are really enums, scored from code, DFMs, the repository and the database; read only",
+      "intro": "Read this when you look for the places a Delphi enum (and the D_BYTETAG domain) should replace a bare code. `drag-lint repo enum-candidates --db <index>` scans the indexes with the same engine as the used-as-enum rule (the per-file view of the same facts), joins the repository (--repo reads the ISENUM column) and the database (--connection), drops a candidate with one distinct value, and prints a ranked report. It writes nothing; `repo enum-gen` turns the report into code.",
+      "wikiPage": "enum-candidates",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "repo",
+          "sub": "enum-candidates",
+          "usage": "drag-lint repo enum-candidates --db <index> [--db <index> ...] [--project <x.dproj>] [--repo <file.dlrepo>] [--connection \"<firebird>\"] [--fields \"A,B\"] [--json] [--output <file>]",
+          "flags": [
+            {
+              "name": "--db",
+              "arg": "<index>"
+            },
+            {
+              "name": "--project",
+              "arg": "<x.dproj>"
+            },
+            {
+              "name": "--repo",
+              "arg": "<file.dlrepo>"
+            },
+            {
+              "name": "--connection",
+              "arg": "\"<firebird>\""
+            },
+            {
+              "name": "--fields",
+              "arg": "\"A,B\""
+            },
+            {
+              "name": "--json"
+            },
+            {
+              "name": "--output",
+              "arg": "<file>"
+            }
+          ],
+          "helpOrder": 131,
+          "help": ["  drag-lint repo enum-candidates --db <index> [--db <index> ...] [--project <x.dproj>] [--repo <file.dlrepo>] [--connection \"<firebird>\"] [--fields \"A,B\"] [--json] [--output <file>]   (ORM3 E1, read-only: the columns, fields and properties that are really enums -- a CHAR(1) holding A / R, a SMALLINT holding 1 / 2 / 3 -- scored high / medium / low from the code of the indexes, the DFMs, the repository (--repo reads its ISENUM column) and the live database (--connection); a candidate with one distinct value is dropped; the used-as-enum rule (OFF by default) is the per-file view of the same facts)"]
+        }
+      ],
+      "audience": "both",
+      "questions": [
+        {
+          "ask": "Which columns and fields are really enums?",
+          "command": "drag-lint repo enum-candidates --db <client.sqlite> --db <server.sqlite> --json --output c.json"
+        }
+      ],
+      "verified": {
+        "date": "2026-12-02",
+        "by": "ENGINE",
+        "build": "1.64.0-alpha",
+        "surfaceHash": "13b49dc3e75bcfd4eed3328c49881e25930371fadc001142bf2de83a7a8e5b11"
+      }
+    },
+    {
+      "id": "enum-gen",
+      "title": "Enum helper generator: repo enum-gen",
+      "group": "maintenance",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "1.64.0-alpha",
+      "summary": "Generates Delphi enums with record helpers and DUnitX tests from the enum candidates (ORM3 E4); ordinal = stored code, fillers for gaps, out of range raises",
+      "intro": "Read this to turn the enum-candidates report into code. `drag-lint repo enum-gen --in candidates.json --output Orm3Enums.pas` writes `Unit.pas` (an enum and a record helper per closed code set: ToByte/FromByte, ToInteger/FromInteger, ToString/FromString, ToCaption, IsValid, TryFrom*) and `UnitTests.pas` (a DUnitX round trip). The ordinal is the stored code, gaps become named fillers, a value out of range raises `E<Unit>EnumRange` (one exception class per generated unit), existing legacy enums are skipped and database values outside the set are reported.",
+      "wikiPage": "enum-gen",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "repo",
+          "sub": "enum-gen",
+          "usage": "drag-lint repo enum-gen [--in <enum-candidates.json> | --db <index> ... | --project <x.dproj>] [--repo <file.dlrepo>] [--connection \"<firebird>\"] [--fields \"A,B\"] [--legacy <file.pas|dir> ...] [--output <Unit.pas>]",
+          "flags": [
+            {
+              "name": "--in",
+              "arg": "<enum-candidates.json>"
+            },
+            {
+              "name": "--db",
+              "arg": "<index>"
+            },
+            {
+              "name": "--project",
+              "arg": "<x.dproj>"
+            },
+            {
+              "name": "--repo",
+              "arg": "<file.dlrepo>"
+            },
+            {
+              "name": "--connection",
+              "arg": "\"<firebird>\""
+            },
+            {
+              "name": "--fields",
+              "arg": "\"A,B\""
+            },
+            {
+              "name": "--legacy",
+              "arg": "<file.pas|dir>"
+            },
+            {
+              "name": "--output",
+              "arg": "<Unit.pas>"
+            }
+          ],
+          "helpOrder": 132,
+          "help": ["  drag-lint repo enum-gen [--in <enum-candidates.json> | --db <index> ... | --project <x.dproj>] [--repo <file.dlrepo>] [--connection \"<firebird>\"] [--fields \"A,B\"] [--legacy <file.pas|dir> ...] [--output <Unit.pas>]   (ORM3 E4: writes `Unit.pas` (enum + record helper per closed code set) and `UnitTests.pas` (DUnitX round trip); ordinal = stored code, gaps become named fillers, out of range raises E<Unit>EnumRange; legacy enums skipped; no --output = unit on standard output)"]
+        }
+      ],
+      "audience": "both",
+      "questions": [
+        {
+          "ask": "How do I generate enum helpers for the candidates?",
+          "command": "drag-lint repo enum-gen --in c.json --legacy <MSCTYPES.PAS> --output Orm3Enums.pas"
+        }
+      ],
+      "verified": {
+        "date": "2026-12-02",
+        "by": "ENGINE",
+        "build": "1.64.0-alpha",
+        "surfaceHash": "af6893c282414910f638438cc9ec90bf9dce8800389f3f51c887b8bbd6557bf2"
       }
     },
     {
@@ -17942,7 +18381,7 @@
             }
           ],
           "helpOrder": 120,
-          "help": ["  drag-lint repo gen-events     --dfm <file.dfm> [--unit <file.pas>] --to <view> [--table <TABLE>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]   (for every column of a TcxGridDBTableView / TcxGridDBBandedTableView / TcxGridDBLayoutView bound to a field whose repository row holds event code: a NEW handler COLUMN+Event (published declaration + method whose body is a hashed DLFR region with {{FIELD}} macros expanded) and the event assigned in the DFM; events: OnGetDisplayText, OnCustomDrawCell, OnGetDataText, OnGetProperties, OnGetCellHint; a table view takes OnGetDisplayText / OnCustomDrawCell from DL_FIELDS_INFO.GRID_DISPLAYTEXT_BODY / GRID_DRAWCELL_BODY and every other event from DL_LAYOUT_EVENTS layout DBTable, a banded / layout view from DL_LAYOUT_EVENTS layout DBBanded / DBLayout; add only: an assigned event is reported, never replaced; blocked: no unit, an unknown event, two bodies for one field and event, a handler name the unit has, a type unit the interface uses clause lacks, a macro the dataset cannot resolve; table = --table, else the dataset's; every byte outside a change stays, the new DFM is checked by the Delphi reader first, each changed file gets a backup; no --apply = dry run; a --select file needs the # plan line of its dry run; exit 1 form / view / repository (below schema 3) / write error, 2 usage)"]
+          "help": ["  drag-lint repo gen-events     --dfm <file.dfm> [--unit <file.pas>] --to <view> [--table <TABLE>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]   (for every column of a TcxGridDBTableView / TcxGridDBBandedTableView / TcxGridDBLayoutView / FDGridProvider TFDGPGridTableView (1.64: macros in the provider dialect, table from DescribeKey TABLE=) bound to a field whose repository row holds event code: a NEW handler COLUMN+Event (published declaration + method whose body is a hashed DLFR region with {{FIELD}} macros expanded) and the event assigned in the DFM; events: OnGetDisplayText, OnCustomDrawCell, OnGetDataText, OnGetProperties, OnGetCellHint; a table view takes OnGetDisplayText / OnCustomDrawCell from DL_FIELDS_INFO.GRID_DISPLAYTEXT_BODY / GRID_DRAWCELL_BODY and every other event from DL_LAYOUT_EVENTS layout DBTable, a banded / layout view from DL_LAYOUT_EVENTS layout DBBanded / DBLayout; add only: an assigned event is reported, never replaced; blocked: no unit, an unknown event, two bodies for one field and event, a handler name the unit has, a type unit the interface uses clause lacks, a macro the dataset cannot resolve; table = --table, else the dataset's; every byte outside a change stays, the new DFM is checked by the Delphi reader first, each changed file gets a backup; no --apply = dry run; a --select file needs the # plan line of its dry run; exit 1 form / view / repository (below schema 3) / write error, 2 usage)"]
         }
       ],
       "audience": "both",
@@ -17957,10 +18396,10 @@
         }
       ],
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-02",
         "by": "ENGINE",
-        "build": "1.61.0-alpha",
-        "surfaceHash": "364fef0a840364dd7582264dc0bcc56d31014ae162c1d9e010f2373ccb8da040"
+        "build": "1.64.0-alpha",
+        "surfaceHash": "169231cfbf42081317481a27e2a4ba5e33bee9fb9e1661d9e1f6707ee1f67237"
       }
     },
     {
@@ -18643,7 +19082,7 @@
             }
           ],
           "helpOrder": 117,
-          "help": ["  drag-lint repo read-grid      --dfm <file.dfm> [--unit <file.pas>] [--from <view>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]   (reads the columns of every TcxGridDBTableView and TDBGrid of the form, or with --from ONE view or grid, into the field repository: DL_GRID_COLUMNS caption, field, width, editor class + Properties lines, event names; a column with no field or a field its dataset lacks becomes a graphic (OnCustomDrawCell) or text unbound entry of the table; banded / layout views are 1.61; a stored column the view lost is an unchecked delete; no --apply = dry run; the repository gets a backup before the first write; a --select file needs the # plan line of its dry run; needs repository schema 6, schema 7 for banded / layout views (repo migrate --apply); exit 1 form / view / write failure, 2 usage or bad --select file)"]
+          "help": ["  drag-lint repo read-grid      --dfm <file.dfm> [--unit <file.pas>] [--from <view>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]   (reads the columns of every TcxGridDBTableView, FDGridProvider TFDGPGridTableView (1.64: stored as TcxGridDBTableView, table from DescribeKey TABLE=) and TDBGrid of the form, or with --from ONE view or grid, into the field repository: DL_GRID_COLUMNS caption, field, width, editor class + Properties lines, event names; a column with no field or a field its dataset lacks becomes a graphic (OnCustomDrawCell) or text unbound entry of the table; banded / layout views are 1.61; a stored column the view lost is an unchecked delete; no --apply = dry run; the repository gets a backup before the first write; a --select file needs the # plan line of its dry run; needs repository schema 6, schema 7 for banded / layout views (repo migrate --apply); exit 1 form / view / write failure, 2 usage or bad --select file)"]
         }
       ],
       "audience": "both",
@@ -18662,10 +19101,10 @@
         }
       ],
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-02",
         "by": "ENGINE",
-        "build": "1.61.0-alpha",
-        "surfaceHash": "1050ca3145f85664a1803326973cfa667d611e06eb5fb0add8d2f30ce179cc5f"
+        "build": "1.64.0-alpha",
+        "surfaceHash": "b3a4bd01a748f2475cf5a367f5cac2c88a850c06d543b9fa354aa76690ab496b"
       }
     },
     {
@@ -18847,7 +19286,7 @@
         {
           "type": "cli",
           "verb": "stop-now",
-          "usage": "drag-lint stop-now [--db <file.sqlite>]... [--wait <sec>] [--dry-run] [--all] [--force] (ask running engines to stand down: close every store, exit 0; `index` and `lint-all` runs exit 4)",
+          "usage": "drag-lint stop-now [--db <file.sqlite>]... [--wait <sec>] [--dry-run] [--force] (ask running engines to stand down: close every store, exit 0; `index` and `lint-all` runs exit 4)",
           "flags": [
             {
               "name": "--db",
@@ -18861,25 +19300,22 @@
               "name": "--dry-run"
             },
             {
-              "name": "--all"
-            },
-            {
               "name": "--force"
             }
           ],
           "helpOrder": 51,
-          "help": ["  drag-lint stop-now [--db <file.sqlite>]... [--wait <sec>] [--dry-run] [--all] [--force]   (ask running engines to stand down: close every store, exit 0; `index` and `lint-all` runs exit 4)", "                               transport: a Windows NAMED PIPE, never a TCP port -- \\\\.\\pipe\\drag-lint-ctl-<sid>-s<session>-p<pid>, created with an", "                               explicit DACL for the creating user only, so another user or session cannot signal your engines. Engines in", "                               `lsp`, `cycles --fix`, `index` (incl. --all), `lint-all` and `warm-rule-cache` mode listen (`serve` and other one-shot verbs do not): an index run stops between files, database consistent, same command resumes; lint-all prints PARTIAL findings; a warm stops at once (exit 4). --all (the default) asks every", "                               reachable engine; --db keeps only engines holding that index; --dry-run lists them and changes nothing.", "                               --wait (default 5 s) bounds the graceful wait per engine: one inside a request answers BUSY and keeps", "                               running (exit 1). --force TerminateProcess'es ONLY an engine that refused or did not answer, and says", "                               ESCALATING when it does. Every honoured or refused request is audited on the engine's stderr and in", "                               %LOCALAPPDATA%\\drag-lint\\control-channel-audit.log (who asked: pid + exe, when)."]
+          "help": ["  drag-lint stop-now [--db <file.sqlite>]... [--wait <sec>] [--dry-run] [--force]   (ask running engines to stand down: close every store, exit 0; `index` and `lint-all` runs exit 4)", "                               transport: a Windows NAMED PIPE, never a TCP port -- \\\\.\\pipe\\drag-lint-ctl-<sid>-s<session>-p<pid>, created with an", "                               explicit DACL for the creating user only, so another user or session cannot signal your engines. Engines in", "                               `lsp`, `cycles --fix`, `index` (incl. --all), `lint-all` and `warm-rule-cache` mode listen (`serve` and other one-shot verbs do not): an index run stops between files, database consistent, same command resumes; lint-all prints PARTIAL findings; a warm stops at once (exit 4). stop-now asks every", "                               reachable engine (1.64: `--all` is refused with an error, exit 2; the hidden alias `shutdown --all` is still accepted); --db keeps only engines holding that index; --dry-run lists them and changes nothing.", "                               --wait (default 5 s) bounds the graceful wait per engine: one inside a request answers BUSY and keeps", "                               running (exit 1). --force TerminateProcess'es ONLY an engine that refused or did not answer, and says", "                               ESCALATING when it does. Every honoured or refused request is audited on the engine's stderr and in", "                               %LOCALAPPDATA%\\drag-lint\\control-channel-audit.log (who asked: pid + exe, when)."]
         }
       ],
       "audience": "both",
       "questions": [
         {
           "ask": "How do I stop running engines so I can rebuild an index?",
-          "command": "drag-lint stop-now --all --wait 30"
+          "command": "drag-lint stop-now --wait 30"
         },
         {
           "ask": "Can I see what it would stop first?",
-          "command": "drag-lint stop-now --all --dry-run"
+          "command": "drag-lint stop-now --dry-run"
         }
       ],
       "notes": "seed: needs own page",
@@ -18889,10 +19325,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-11-08",
+        "date": "2026-12-02",
         "by": "ENGINE",
-        "build": "1.50.0-alpha",
-        "surfaceHash": "1ec133398b13dd5b6640e87d8b3604d65295b5cbb4698cfb41f2b46682d8a72d"
+        "build": "1.64.0-alpha",
+        "surfaceHash": "4d72482678dd7dc36b47b3c12768f9a0b56f386c283ca3855b654ff84522df20"
       }
     },
     {
@@ -19200,7 +19636,7 @@
             }
           ],
           "helpOrder": 118,
-          "help": ["  drag-lint repo write-grid     --dfm <file.dfm> [--unit <file.pas>] --to <view> [--table <TABLE>] (--repo <file> | --project <project file>) [--columns <names>] [--apply | --select <id file>] [--dry-run] [--json]   (adds to a TcxGridDBTableView, TcxGridDBBandedTableView, TcxGridDBLayoutView, FDGridProvider TFDGPGridTableView or TDBGrid a column for every data / calculated / lookup field and unbound graphic / text entry of the table that it lacks, in repository order after the existing columns; --columns <names|*> (comma-separated component, Columns[i] or field names) also lists every property of those existing columns that differs from the repository (Caption, Width, editor class and Properties lines, banded Position) as unchecked changes after the inserts, written only when a --select file names them -- --apply alone still only adds; a new cxGrid column is declared in the unit, an unbound entry gets its OnCustomDrawCell / OnGetDisplayText handler; a banded column gets its band (missing Bands items are made; a field with no stored band goes after the last column of the last band) and a layout item its layout item and group (missing groups are made), both from a schema-7 repository; a TFDGPGridTableView gets TFDGPGridColumn items and its handler macros in the provider dialect (FieldValue of the drawn row, Null-safe; a field write is blocked); table = --table, else the dataset's (FDGP: DescribeKey TABLE=); every byte outside a change stays, the new text is checked by the Delphi reader first, each changed file gets a backup; no --apply = dry run; a --select file needs the # plan line of its dry run; exit 1 form / view / repository / write failure, 2 usage)"]
+          "help": ["  drag-lint repo write-grid     --dfm <file.dfm> [--unit <file.pas>] --to <view> [--table <TABLE>] (--repo <file> | --project <project file>) [--columns <names>] [--apply | --select <id file>] [--dry-run] [--json]   (adds to a TcxGridDBTableView, TcxGridDBBandedTableView, TcxGridDBLayoutView, FDGridProvider TFDGPGridTableView or TDBGrid a column for every data / calculated / lookup field and unbound graphic / text entry of the table that it lacks, in repository order after the existing columns; --columns <names|*> (comma-separated component, Columns[i] or field names) also lists every property of those existing columns that differs from the repository (Caption, Width, editor class and Properties lines, banded Position) as unchecked changes after the inserts, written only when a --select file names them -- --apply alone still only adds; a new cxGrid column is declared in the unit, an unbound entry gets its OnCustomDrawCell / OnGetDisplayText handler; a banded column gets its band (missing Bands items are made; a field with no stored band goes after the last column of the last band) and a layout item its layout item and group (missing groups are made), both from a schema-7 repository; a TFDGPGridTableView gets TFDGPGridColumn items and its handler macros in the provider dialect (FieldValue of the drawn row, Null-safe; a field write is blocked); the new column of a calculated field is read-only (1.64: Options.Editing = False; TDBGrid ReadOnly = True); table = --table, else the dataset's (FDGP: DescribeKey TABLE=); every byte outside a change stays, the new text is checked by the Delphi reader first, each changed file gets a backup; no --apply = dry run; a --select file needs the # plan line of its dry run; exit 1 form / view / repository / write failure, 2 usage)"]
         }
       ],
       "audience": "both",
@@ -19223,10 +19659,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-01",
+        "date": "2026-12-02",
         "by": "ENGINE",
-        "build": "1.63.0-alpha",
-        "surfaceHash": "042f5b653bb1fb0535d870851d8aced127a3106d6477b58bcc33d74b4b2366d0"
+        "build": "1.64.0-alpha",
+        "surfaceHash": "da0cf1ffb0b5b094f99a183bdad888a32d9127a4b8fdc002baeca2ec5ecbb9a5"
       }
     },
     {
@@ -21492,6 +21928,146 @@
         "wikiAnchor": "dfm-required-field-without-control"
       },
       {
+        "id": "rule.di-duplicate-registration",
+        "title": "di-duplicate-registration",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "One interface (and registration name) registered twice by reachable code: one finding per pair of registering routines, at th... (dependency-injection, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule di-duplicate-registration"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "di-duplicate-registration"
+      },
+      {
+        "id": "rule.di-impl-not-implementing",
+        "title": "di-impl-not-implementing",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "RegisterType<TFoo>.Implements<IBar> where neither TFoo nor any ancestor implements IBar (interface inheritance counts): Spring4... (dependency-injection, error)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule di-impl-not-implementing"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "di-impl-not-implementing"
+      },
+      {
+        "id": "rule.di-registration-error-swallowed",
+        "title": "di-registration-error-swallowed",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A container registration inside a try..except that swallows (one finding per registration), or inside a closure given to a ro... (dependency-injection, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule di-registration-error-swallowed"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "di-registration-error-swallowed"
+      },
+      {
+        "id": "rule.di-registration-unreachable",
+        "title": "di-registration-unreachable",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A routine holding Spring4D container registrations that nothing reaches: no resolved or by-name caller chain leads to the pro... (dependency-injection, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule di-registration-unreachable"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "di-registration-unreachable"
+      },
+      {
+        "id": "rule.di-resolve-in-loop",
+        "title": "di-resolve-in-loop",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Resolve<I> of the container runs on every iteration of a for / while / repeat loop: resolve once before the loop and reuse the i... (dependency-injection, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule di-resolve-in-loop"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "di-resolve-in-loop"
+      },
+      {
+        "id": "rule.di-resolve-unregistered",
+        "title": "di-resolve-unregistered",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A Spring4D Resolve<I> reachable from the program for an interface that no registration in the project names (RegisterType..Im... (dependency-injection, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule di-resolve-unregistered"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "di-resolve-unregistered"
+      },
+      {
+        "id": "rule.di-service-locator",
+        "title": "di-service-locator",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Resolve<I> in a unit that holds no registration: the unit is not a composition root, so this is service-locator use; take the de... (dependency-injection, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule di-service-locator"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "di-service-locator"
+      },
+      {
         "id": "rule.dictionary-get-without-check",
         "title": "dictionary-get-without-check",
         "group": "linting",
@@ -22890,6 +23466,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "form-field-without-object"
+      },
+      {
+        "id": "rule.form-no-ui-path",
+        "title": "form-no-ui-path",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A form of the program that no menu / click path from the main form reaches (forms-csv walker: unresolved). A form named in a class re... (project-wide, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule form-no-ui-path"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "form-no-ui-path"
       },
       {
         "id": "rule.form-object-without-field",
@@ -26592,6 +27188,166 @@
         "wikiAnchor": "replace-temp-with-query"
       },
       {
+        "id": "rule.repo-caption-drift",
+        "title": "repo-caption-drift",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A DisplayLabel or grid column Caption that differs from the field repository (project-wide, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule repo-caption-drift"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "repo-caption-drift"
+      },
+      {
+        "id": "rule.repo-grid-column-unknown-field",
+        "title": "repo-grid-column-unknown-field",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A live grid column bound to a field the field repository does not have for its table (project-wide, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule repo-grid-column-unknown-field"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "repo-grid-column-unknown-field"
+      },
+      {
+        "id": "rule.repo-lookup-dataset-missing",
+        "title": "repo-lookup-dataset-missing",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Field repository lookup row whose LOOKUP_DATASET names a component that no form of the project declares (field-repo, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule repo-lookup-dataset-missing"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "repo-lookup-dataset-missing"
+      },
+      {
+        "id": "rule.repo-lookup-keyfields-drift",
+        "title": "repo-lookup-keyfields-drift",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Lookup field whose KeyFields / LookupKeyFields / LookupResultField differs from the field repository (SOURCEKEY / DESTKEY / DESTVALUE) (field-repo, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule repo-lookup-keyfields-drift"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "repo-lookup-keyfields-drift"
+      },
+      {
+        "id": "rule.repo-persistent-field-unknown",
+        "title": "repo-persistent-field-unknown",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A persistent data field the field repository does not have for its table (project-wide, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule repo-persistent-field-unknown"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "repo-persistent-field-unknown"
+      },
+      {
+        "id": "rule.repo-required-not-honoured",
+        "title": "repo-required-not-honoured",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A NOT NULL repository column whose persistent field does not say Required = True (project-wide, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule repo-required-not-honoured"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "repo-required-not-honoured"
+      },
+      {
+        "id": "rule.repo-size-drift",
+        "title": "repo-size-drift",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A TStringField.Size or grid column MaxLength that differs from the repository CHAR_LENGTH (project-wide, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule repo-size-drift"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "repo-size-drift"
+      },
+      {
+        "id": "rule.repo-update-table-drift",
+        "title": "repo-update-table-drift",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "An UpdateTableName that differs from the table the field repository recorded for the dataset (project-wide, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule repo-update-table-drift"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "repo-update-table-drift"
+      },
+      {
         "id": "rule.reraise-loses-stack",
         "title": "reraise-loses-stack",
         "group": "linting",
@@ -27170,6 +27926,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "sql-injection-concat"
+      },
+      {
+        "id": "rule.sql-injection-format",
+        "title": "sql-injection-format",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Format() with a %s value builds an SQL statement handed to SQL.Text / CommandText / SQL.Add / Open / ExecSQL: bind the value as a paramet... (security, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule sql-injection-format"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "sql-injection-format"
       },
       {
         "id": "rule.sql-param-mismatch",
@@ -28612,6 +29388,26 @@
         "wikiAnchor": "use-after-free"
       },
       {
+        "id": "rule.used-as-enum",
+        "title": "used-as-enum",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A variable, parameter, field, property or dataset field that the unit only compares with, tests with `in`, case's over or assigns a close... (refactoring, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule used-as-enum"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "used-as-enum"
+      },
+      {
         "id": "rule.used-before-assignment",
         "title": "used-before-assignment",
         "group": "linting",
@@ -28910,6 +29706,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "weak-random-for-security"
+      },
+      {
+        "id": "rule.weak-tls-version",
+        "title": "weak-tls-version",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A protocol older than TLS 1.2 (SSLv2, SSLv3, TLS 1.0, TLS 1.1) is enabled on an Indy SSLOptions.Method / SSLVersions or a THTTPClient.Sec... (security, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule weak-tls-version"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "weak-tls-version"
       },
       {
         "id": "rule.win64-pointer-cast",

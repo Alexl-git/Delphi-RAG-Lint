@@ -34,6 +34,9 @@ type
     Dataset: string;
     /// <summary>The repository table the dataset maps to; '' = unknown (set by the plan, not by the DFM read).</summary>
     TableName: string;
+    /// <summary>1.64: the TABLE= part of a TFDGPGridTableView's DescribeKey (upper case); '' for any other view. The plan
+    /// takes it as TableName when no dataset table is known.</summary>
+    DescribeTable: string;
     /// <summary>The FieldName of every persistent field of the dataset in DFM order; nil = the dataset has none in
     /// this DFM (then the repository decides which columns are unbound).</summary>
     DatasetFields: TArray<string>;
@@ -61,7 +64,9 @@ type
   end;
 
 /// <summary>Reads the columns of the TcxGridDBTableView, TcxGridDBBandedTableView, TcxGridDBLayoutView and TDBGrid
-/// views of a text DFM, with the bands / layout groups of the banded and layout views.</summary>
+/// views of a text DFM, with the bands / layout groups of the banded and layout views. 1.64: an FDGridProvider
+/// `TFDGPGridTableView` is read as a table view (ViewClass fgvCxGridDBTableView, its TFDGPGridColumn children,
+/// DescribeTable = the TABLE= part of its DescribeKey; it has no design-time dataset).</summary>
 /// <param name="pDfmBytes">The bytes of the text DFM.</param>
 /// <param name="pDfmFile">Its path (absolute, for messages and TFrGridReadForm.DfmFile).</param>
 /// <param name="pViewName">'' = every view of the four classes of the form ("Read from All Grids on This Form");
@@ -144,7 +149,12 @@ const
   BYTE_LF = 10;
   { a continuation line of an item value, below its property (the TryEditor form) }
   ITEM_VALUE_INDENT = '  ';
-  SLICE_CLASSES = 'TcxGridDBTableView, TcxGridDBBandedTableView, TcxGridDBLayoutView and TDBGrid';
+  SLICE_CLASSES = 'TcxGridDBTableView, TcxGridDBBandedTableView, TcxGridDBLayoutView, TFDGPGridTableView and TDBGrid';
+  { 1.64 FR-TAILS: an FDGridProvider view is read as a table view; its DescribeKey names the table (TABLE=X|...) }
+  CLASS_FDGP_VIEW = 'TFDGPGridTableView';
+  PROP_DESCRIBE_KEY = 'DescribeKey';
+  DESCRIBE_SEPARATOR = '|';
+  DESCRIBE_TABLE = 'TABLE=';
 
 { The entry name of an unbound column without a field: its name without the view name in front, when something is
   left. }
@@ -557,11 +567,28 @@ begin
     end;
 end;
 
+{ 1.64: the TABLE= part of an FDGP view's DescribeKey, upper case; '' for any other view or no such part. }
+function DescribeTableOf(pDoc: TDfmDocument; pObject: Integer): string;
+var
+  VPart: string;
+begin
+  Result := '';
+  if not SameText(pDoc.Objects[pObject].ObjClass, CLASS_FDGP_VIEW) then
+    Exit;
+  for VPart in PropText(pDoc, pObject, PROP_DESCRIBE_KEY).Split([DESCRIBE_SEPARATOR]) do
+    if VPart.Trim.StartsWith(DESCRIBE_TABLE, True) then
+      Exit(UpperCase(VPart.Trim.Substring(Length(DESCRIBE_TABLE)).Trim));
+end;
+
 function ViewOfObject(pDoc: TDfmDocument; const pBytes: TBytes; pObject: Integer; const pFormName: string): TFrGridReadView;
 begin
   Result := Default(TFrGridReadView);
   Result.ViewName := pDoc.Objects[pObject].Name;
-  FrViewClassFromName(pDoc.Objects[pObject].ObjClass, Result.ViewClass);
+  if SameText(pDoc.Objects[pObject].ObjClass, CLASS_FDGP_VIEW) then
+    Result.ViewClass := fgvCxGridDBTableView
+  else
+    FrViewClassFromName(pDoc.Objects[pObject].ObjClass, Result.ViewClass);
+  Result.DescribeTable := DescribeTableOf(pDoc, pObject);
   Result.DataSource := PropText(pDoc, pObject, if Result.ViewClass = fgvDBGrid then PROP_DB_SOURCE else PROP_CX_SOURCE);
   ReadDataset(pDoc, Result);
   if Result.ViewClass = fgvDBGrid then
@@ -579,7 +606,7 @@ function IsSliceClass(const pClass: string): Boolean;
 var
   VClass: TFrGridViewClass;
 begin
-  Result := FrViewClassFromName(pClass, VClass);
+  Result := FrViewClassFromName(pClass, VClass) or SameText(pClass, CLASS_FDGP_VIEW);
 end;
 
 { A grid view class read-grid does not read: another TcxGrid*View, e.g. a card or chart view. }

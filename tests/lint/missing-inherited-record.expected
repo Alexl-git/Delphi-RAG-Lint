@@ -1,0 +1,6 @@
+# INT-164 FIX-B: record (29), generic record (34), nested record (39) and record-helper (44) ctors have no inherited ctor and must not fire; the class ctor (49) still must
+!missing-inherited-ctor 29
+!missing-inherited-ctor 34
+!missing-inherited-ctor 39
+!missing-inherited-ctor 44
+missing-inherited-ctor 49

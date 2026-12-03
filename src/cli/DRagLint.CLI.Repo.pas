@@ -90,6 +90,9 @@ uses
   DRagLint.CLI.RepoLookup, { v162 LOOKUP-RES: lookup-source } // dl:unit DRagLint.CLI.RepoLookup accepted -- the sub-verb list is the dispatch table of the repo verb RepoLookup implements
   DRagLint.CLI.RepoLookupLayer, { v162 LOOKUP-LAYER: gen-lookup-layer } // dl:unit DRagLint.CLI.RepoLookupLayer accepted -- the sub-verb list is the dispatch table of the repo verb RepoLookupLayer implements
   DRagLint.FieldRepo.Describe, { v162 FR3-CLI: describe } // dl:unit DRagLint.FieldRepo.Describe accepted -- the sub-verb list is the dispatch table of the repo verb Describe implements
+  DRagLint.CLI.RepoEnumCand, { v164 ENUMCAND: enum-candidates } // dl:unit DRagLint.CLI.RepoEnumCand accepted -- the sub-verb list is the dispatch table of the repo verb RepoEnumCand implements
+  DRagLint.CLI.RepoEnumGen, { v164 ENUMGEN: enum-gen } // dl:unit DRagLint.CLI.RepoEnumGen accepted -- the sub-verb list is the dispatch table of the repo verb RepoEnumGen implements
+  DRagLint.CLI.RepoRegen, { v164 RG-A: regen-plan / regen-verify } // dl:unit DRagLint.CLI.RepoRegen accepted -- the sub-verb list is the dispatch table of the repo verb RepoRegen implements
   DRagLint.CLI.RepoFieldUsage { v156 FUSAGE } // dl:unit DRagLint.CLI.RepoFieldUsage accepted -- repo_fieldusage_subs is the sub-verb list of that verb; the dispatcher routes exactly those names
   ;
 
@@ -113,6 +116,7 @@ const
     + REPO_CALCGEN_SUBS + REPO_EVENTGEN_SUBS { v161 FRAME2 scaffolds }
     + REPO_FIBCONSUMER_SUBS { v163 RG-FIB }
     + REPO_LOOKUP_SUBS + REPO_LOOKUPLAYER_SUBS + REPO_DESCRIBE_SUBS { v162 scaffolds }
+    + REPO_ENUMCAND_SUBS + REPO_ENUMGEN_SUBS + REPO_REGEN_SUBS { v164 ENUMCAND, ENUMGEN, RG-A }
     + REPO_FIELDUSAGE_SUBS; { v156 FUSAGE: field-usage } // 1.56 scaffolds (WIKIGEN gen-wiki, GCP-C grid copy): '' until their lane names a sub-verb
 
 function CommandLineFlag(const pFlag: string): Boolean;
@@ -523,6 +527,7 @@ begin
   if IsRepoLookupSub(pSub) then Exit(RunRepoLookupVerb(pSub, Path, pJson)); // v162 LOOKUP-RES
   if IsRepoLookupLayerSub(pSub) then Exit(RunRepoLookupLayerVerb(pSub, Path, pJson)); // v162 LOOKUP-LAYER
   if SameText(pSub, 'describe') then Exit(RunRepoDescribeVerb(Path, pJson)); // v162 FR3-CLI describe (literal here so featuregen's sub-verb harvest, which reads only src\cli, sees it)
+  if IsRepoRegenPlanSub(pSub) then Exit(RunRepoRegenPlanVerb(Path)); // v164 RG-A regen-plan
   { v156 BK-Z : --format sql|zip; text stays the default and goes through the case below }
   if SameText(pSub, 'backup') and IsRepoFormatBackup then Exit(RunRepoFormatBackup(Path, pOutFile));
   if SameText(pSub, 'restore') and IsRepoFormatBackup then Exit(RunRepoFormatRestore(Path, pInFile, pReplace));
@@ -556,6 +561,7 @@ begin
   Result:= IsRepoDfmSub(pSub) or IsRepoDfmWriteSub(pSub) or IsRepoHandlersSub(pSub)
     or IsRepoWikiSub(pSub);
   Result:= Result or IsGridLaneSub(pSub) or IsV162LaneSub(pSub) or IsRepoFibConsumerSub(pSub); { v163 RG-FIB }
+  Result:= Result or IsRepoRegenPlanSub(pSub) or IsRepoRegenVerifySub(pSub); { v164 RG-A }
 end;
 
 function IsImplementedSub(const pSub: string): Boolean;
@@ -569,6 +575,9 @@ function RunRepoVerb(const pSub, pRepo, pProject, pConnection, pInFile, pOutFile
   pReplace, pJson: Boolean): Integer;
 begin
   if SameText(pSub, 'gen-param-array') then Exit(RunGenParamArray(pProject, pInFile, pJson)); // reads no repository: dispatched before ResolveRepoPath
+  if IsRepoEnumCandSub(pSub) then Exit(RunRepoEnumCandVerb(pSub, pRepo, pProject, pConnection, pOutFile, pJson)); { v164 ENUMCAND: reads the project indexes; --repo / --connection optional }
+  if IsRepoEnumGenSub(pSub) then Exit(RunRepoEnumGenVerb(pSub, pRepo, pProject, pConnection, pInFile, pOutFile)); { v164 ENUMGEN: reads no repository }
+  if IsRepoRegenVerifySub(pSub) then Exit(RunRepoRegenVerifyVerb); { v164 RG-A: reads no repository }
   if IsRepoFieldUsageSub(pSub) then Exit(RunRepoFieldUsageVerb(pSub, pProject, pJson)); { v156 FUSAGE: reads the project index, no repository }
   if IsRepoFibSub(pSub) then Exit(RunRepoFibVerb(pSub, pProject, pOutFile, pJson)); // 1.54 TT-FIB: reads no repository either
   if IsRepoDbBackup(pSub, pConnection) then Exit(RunRepoDbBackup(pRepo, pConnection, pJson)); // 1.54 ALTERBK: a database backup needs no repository

@@ -1407,7 +1407,7 @@ begin
     for var I: Integer:= 0 to High(Units) do
     begin
       if not UseJson then Writeln(Format('=== unit %d of %d: %s ===', [I + 1, Length(Units), Units[I]]));
-      var Code: Integer;
+      var Code: Integer:= 2; { v164 CLI-TAILS: set on both paths below; the init silences the compiler's W1036 on the except branch }
       var Before: Integer:= if UseJson then BatchJson.Count else 0;
       SliceStart[I]:= Before;
       try

@@ -12,6 +12,12 @@ Form**); `--from <view>` reads that one view or grid (IDE: **Field Repository > 
 Banded, card and layout views are not read in 1.60 (a warning names them; `--from` on one is exit 1). A view inside a
 frame instance is read from the frame's own DFM.
 
+**FDGridProvider view (1.64).** A `TFDGPGridTableView` is read like a `TcxGridDBTableView` (its `TFDGPGridColumn`
+children; stored with `VIEW_CLASS` `TcxGridDBTableView`, the class `repo write-grid` reads back for an FDGP view).
+It has no design-time dataset, so its table is the `TABLE=` part of its `DescribeKey` (`TABLE=ORDERS|BLOBS=0|WHERE=`)
+and a column is unbound only when it has no `DataBinding.FieldName` or the repository table lacks the field. Tests:
+`tests\fieldrepo\GridReadTests.dpr` cases FG1-FG4 (fixture `tests\fixtures\fieldrepo\gridfdgp`).
+
 Per column the repository keeps (table `DL_GRID_COLUMNS`, repository schema 6):
 
 | Cell | TcxGridDBTableView column | TDBGrid column |

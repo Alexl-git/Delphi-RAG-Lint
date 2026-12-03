@@ -5,13 +5,17 @@
   "owner": "ENGINE",
   "status": "shipped",
   "since": "0.4.0-alpha",
-  "summary": "Exposes the index to MCP clients as 19 tools",
-  "intro": "The drag-lint MCP server lets an MCP client (an AI assistant) query the index and run checks through 19 tools. It opens every index read-only (an old schema is refused, never migrated), find_callers answers from the call graph, a tool that fails answers isError instead of ending the server, and a stale index adds a freshness note.",
+  "summary": "Exposes the index to MCP clients as 20 tools",
+  "intro": "The drag-lint MCP server lets an MCP client (an AI assistant) query the index and run checks through 20 tools. It opens every index read-only (an old schema is refused, never migrated), find_callers answers from the call graph, a tool that fails answers isError instead of ending the server, and a stale index adds a freshness note.",
   "wikiPage": "Register-MCP-Server",
   "surfaces": [
     {
       "type": "mcp",
       "tool": "find_symbol"
+    },
+    {
+      "type": "mcp",
+      "tool": "find_usages"
     },
     {
       "type": "mcp",
@@ -100,9 +104,9 @@
     "build": "1.32.0-alpha"
   },
   "verified": {
-    "date": "2026-11-17",
+    "date": "2026-12-02",
     "by": "ENGINE",
-    "build": "1.51.1-alpha",
-    "surfaceHash": "54238dbe14546a9adc7642ae77efcf4256ccccd619a32b671fa068c1022aa2c1"
+    "build": "1.64.0-alpha",
+    "surfaceHash": "8362907b669df8e6357dc8f5b26585f9e9b533b8736f321e5353c2eed27a2700"
   }
 }

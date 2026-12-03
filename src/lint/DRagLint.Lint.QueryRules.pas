@@ -111,6 +111,7 @@ type
   TQueryRule = class  // dl:ok high-response@f0d0 -- REVIEWED 2026-11-21 SLZ-S05: RFC 59; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
     strict private
       FQuery          : TTSQuery       ;
+      FOwnsQuery      : Boolean        ; { False = FQuery belongs to TQueryRuleLoader's shared cache }
       FId             : string         ;
       FSeverity       : string         ;
       FMessage        : string         ;
@@ -319,6 +320,8 @@ type
       /// rule at entry, so it is freed even when this constructor raises.</param>
       /// <param name="AErrOff">ts_query_new error offset, reported on failure.</param>
       /// <param name="AErrType">ts_query_new error type, reported on failure.</param>
+      /// <param name="AOwnsQuery">False for a query from the loader's shared cache (ShareCompiled):
+      /// the rule then never frees it. Default True (the rule owns AQuery).</param>
       /// <exception cref="Exception">AQuery is nil or did not compile.</exception>
       /// <remarks>
       /// Same observable effects, in the same order, as Create.
@@ -336,7 +339,7 @@ type
       /// <seealso cref="DRagLint.Lint.QueryRules.TQueryRule.Create"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      constructor CreateCompiled(const AQuerySource, AScmPath, AJsonPath: string; const AQuery: TTSQuery; const AErrOff: UInt32; const AErrType: TTSQueryError);
+      constructor CreateCompiled(const AQuerySource, AScmPath, AJsonPath: string; const AQuery: TTSQuery; const AErrOff: UInt32; const AErrType: TTSQueryError; const AOwnsQuery: Boolean = True);
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Reads: FQuery</para>
@@ -441,6 +444,26 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function LoadAll(const ALanguage: PTSLanguage; const ARulesDir: string): TArray<TQueryRule>;
+      /// <summary>Number of compiled queries the process-wide cache holds (0 while
+      /// <see cref="ShareCompiled"/> has never been on).</summary>
+      /// <returns>The cache entry count; one entry per distinct (language, query text).</returns>
+      /// <remarks>Thread-safe. Pinned by tests\dltester\areas\selftest\DLT.SelfTest.RuleQueryCache.pas.</remarks>
+      class function CompiledCacheCount: Integer;
+      /// <summary>Frees every cached compiled query and empties the cache.</summary>
+      /// <remarks>The caller must have freed every TQueryRule that a shared load returned
+      /// first: those rules point at the cached queries and do not own them. Runs at unit
+      /// finalization as well.</remarks>
+      class procedure ClearCompiledCache;
+      /// <summary>Opt-in (default False): LoadAll keeps each compiled query in a
+      /// process-wide cache keyed by (language, exact .scm text) and hands later loads the
+      /// same compiled query instead of running ts_query_new again.</summary>
+      /// <remarks>For processes that run many lint verbs in one address space (the
+      /// DLTester white-box harness): ts_query_new is ~all of a single-file lint's fixed
+      /// start (114 rules, 1.3-3.1 s wall, measured 2026-12-02). A CLI process loads the
+      /// rules once and leaves it off, so its behaviour and output are unchanged. The
+      /// RULE-LOAD-FAIL / RULE-DUPLICATE-ID messages still print on every load; a query
+      /// that failed to compile is never cached. Set it before the first load.</remarks>
+      class var ShareCompiled: Boolean;
   end;
 
   /// <summary>One rule's share of the .scm query cost, accumulated across every
@@ -992,7 +1015,7 @@ begin
   CreateCompiled(AQuerySource, AScmPath, AJsonPath, TTSQuery.Create(ALanguage, AQuerySource, ErrOff, ErrType), ErrOff, ErrType);
 end; // constructor
 
-constructor TQueryRule.CreateCompiled(const AQuerySource, AScmPath, AJsonPath: string; const AQuery: TTSQuery; const AErrOff: UInt32; const AErrType: TTSQueryError);
+constructor TQueryRule.CreateCompiled(const AQuerySource, AScmPath, AJsonPath: string; const AQuery: TTSQuery; const AErrOff: UInt32; const AErrType: TTSQueryError; const AOwnsQuery: Boolean);
 var
   JSON   : TJSONObject  ;
   RawJson: string       ;
@@ -1001,6 +1024,7 @@ var
 begin
   inherited Create;
   FQuery:= AQuery; { first: Destroy frees it if anything below raises }
+  FOwnsQuery:= AOwnsQuery;
   FSourcePath:= AScmPath;
   FId:= TPath.GetFileNameWithoutExtension(AScmPath);
   FSeverity:= 'warning';
@@ -1082,7 +1106,7 @@ end; // constructor
 
 destructor TQueryRule.Destroy;
 begin
-  FQuery.Free;
+  if FOwnsQuery then FQuery.Free;
   inherited;
 end;
 
@@ -1427,9 +1451,10 @@ end;
   `Result` -- its return type; then the enclosing routine's, for a nested one.
   The name's type must be written and unique there; anything else (a field, a
   global, an inline `var X := e`, two different declarations) is UNKNOWN, and
-  unknown keeps the finding. Only a declared numeric type drops it, so a real
-  string accumulation can never be hidden by this. Char is not numeric here:
-  Char + Char is a string. }
+  unknown keeps the finding. Only a declared numeric type -- or (INT-164 FIX-B)
+  a declared dynamic array / set / TBytes / Variant, the same non-string set the
+  store path drops -- drops it, so a real string accumulation can never be
+  hidden by this. Char is not numeric here: Char + Char is a string. }
 function DeclaredTypeInRoutine(const AId: TTSNode; const ASource: TBytes): string;  // dl:ok too-many-exit-points@bdff -- REVIEWED 2026-10-30: guard clauses of a scope walk (no id, no name, lambda, Result, unique/ambiguous hit); a single exit would nest every guard
 const
   UNKNOWN = ''; { not declared with a single written type in reach }
@@ -1551,14 +1576,34 @@ begin
   Result:= False;
 end;
 
+{ INT-164 FIX-B: a written type that can never hold a string although it is not
+  numeric -- a dynamic array (`TArray<..>`, `array of ..`), a set, TBytes, or a
+  Variant / OleVariant. TAstChecker.DropNonStringConcat (the store path) already
+  drops these targets; without this the store-less path kept them, so the same
+  file gave different concat-in-loop findings with and without --db
+  (`Acc := Acc + One`, Acc: TArray<string>). Text-only, like the store path's
+  IsContainerType: an alias (`TRows = TArray<string>`) stays unknown here. }
+function IsNonStringNonNumericTypeText(const AType: string): Boolean;
+var
+  T: string;
+begin
+  T:= LowerCase(Trim(AType));
+  Result:= T.StartsWith('tarray<') or T.StartsWith('system.tarray<') or T.StartsWith('array of')
+    or T.StartsWith('set of') or MatchText(T, ['tbytes', 'system.sysutils.tbytes', 'variant', 'olevariant',
+    'system.variant', 'system.olevariant']);
+end;
+
 function EvalDeclaredNumeric(const AMatch: TTSQueryMatch; const ASource: TBytes;
   const AArgs: TArray<TPredicateArg>; ANegated: Boolean): Boolean;
 const
   OP_AND_CAPTURE = 2;
   CAP_ARG        = 1;
+var
+  T: string;
 begin
   if (Length(AArgs) <> OP_AND_CAPTURE) or not AArgs[CAP_ARG].IsCapture then Exit(True);
-  Result:= IsNumericTypeText(DeclaredTypeInRoutine(ResolveCaptureNode(AMatch, AArgs[CAP_ARG].CaptureIndex), ASource));
+  T:= DeclaredTypeInRoutine(ResolveCaptureNode(AMatch, AArgs[CAP_ARG].CaptureIndex), ASource);
+  Result:= IsNumericTypeText(T) or IsNonStringNonNumericTypeText(T);
   if ANegated then Result:= not Result;
 end;
 
@@ -2482,6 +2527,50 @@ end; // function
 
 { TQueryRuleLoader }
 
+{ ENG-START (DTEST0): the process-wide compiled-query cache behind ShareCompiled. Key =
+  language pointer + the exact .scm text, so an edited rule is a new entry and never a
+  stale hit. The dictionary owns its queries; a rule built from one does not. }
+var
+  GQueryCache    : TObjectDictionary<string, TTSQuery>;
+  GQueryCacheLock: TObject;
+
+function QueryCacheKey(ALanguage: PTSLanguage; const ASource: string): string;
+begin
+  Result:= IntToHex(NativeUInt(ALanguage)) + #1 + ASource;
+end;
+
+{ The cached query for (ALanguage, ASource), or nil. Thread-safe. }
+function CachedQuery(ALanguage: PTSLanguage; const ASource: string): TTSQuery;
+begin
+  Result:= nil;
+  TMonitor.Enter(GQueryCacheLock);
+  try
+    if GQueryCache <> nil then GQueryCache.TryGetValue(QueryCacheKey(ALanguage, ASource), Result);
+  finally
+    TMonitor.Exit(GQueryCacheLock);
+  end;
+end;
+
+{ Hands AQuery (compiled, owned by the caller) to the cache and returns the cached
+  instance: AQuery itself, or -- when another thread published the same text first --
+  that one, with AQuery freed. Thread-safe. }
+function PublishQuery(ALanguage: PTSLanguage; const ASource: string; AQuery: TTSQuery): TTSQuery;
+begin
+  TMonitor.Enter(GQueryCacheLock);
+  try
+    if GQueryCache = nil then GQueryCache:= TObjectDictionary<string, TTSQuery>.Create([doOwnsValues]);
+    var Key: string:= QueryCacheKey(ALanguage, ASource);
+    if GQueryCache.TryGetValue(Key, Result) then AQuery.Free  // dl:ok free-of-parameter@1652 -- REVIEWED 2026-12-02 DTEST0: ownership of AQuery moves INTO PublishQuery (documented above it); the only caller overwrites its reference with the returned instance in the same statement
+    else
+    begin
+      GQueryCache.Add(Key, AQuery);
+      Result:= AQuery;
+    end;
+  finally
+    TMonitor.Exit(GQueryCacheLock);
+  end;
+end;
+
 class function TQueryRuleLoader.LoadAll(const ALanguage: PTSLanguage; const ARulesDir: string): TArray<TQueryRule>;
 var
   Files   : TArray<string>   ;
@@ -2501,6 +2590,8 @@ var
   Ticks   : TArray<Int64>    ;
   Lang    : PTSLanguage      ;
   I       : Integer          ;
+  Share   : Boolean          ;
+  Shared  : TArray<Boolean>  ;
 begin
   SetLength(Result, 0);
   if not TDirectory.Exists(ARulesDir) then Exit;
@@ -2519,6 +2610,8 @@ begin
     serial loop below, in sorted-path order, exactly as before.
     Guard: tests\autotest\run_rule_load_parallel.ps1. }
   Lang:= ALanguage;
+  Share:= ShareCompiled; { read once: one load is all-shared or all-owned }
+  SetLength(Shared, Length(Files));
   SetLength(Sources, Length(Files));
   SetLength(LoadErrs, Length(Files));
   SetLength(Queries, Length(Files));
@@ -2534,7 +2627,18 @@ begin
         var T0: Int64:= TStopwatch.GetTimeStamp;
         try
           Sources[AIdx]:= TFile.ReadAllText(Files[AIdx], TEncoding.UTF8);
-          Queries[AIdx]:= TTSQuery.Create(Lang, Sources[AIdx], ErrOffs[AIdx], ErrTypes[AIdx]);
+          if Share then Queries[AIdx]:= CachedQuery(Lang, Sources[AIdx]);
+          if Queries[AIdx] <> nil then Shared[AIdx]:= True
+          else
+          begin
+            Queries[AIdx]:= TTSQuery.Create(Lang, Sources[AIdx], ErrOffs[AIdx], ErrTypes[AIdx]);
+            { Only a query that compiled is shared; a failure stays owned and is reported below. }
+            if Share and (Queries[AIdx].Query <> nil) then
+            begin
+              Queries[AIdx]:= PublishQuery(Lang, Sources[AIdx], Queries[AIdx]);
+              Shared[AIdx]:= True;
+            end;
+          end;
         except  // dl:ok try-except-swallowed@e8d3 -- not swallowed: the message is kept in LoadErrs and printed as RULE-LOAD-FAIL in path order by the serial loop
           on E: Exception do LoadErrs[AIdx]:= E.Message;
         end;
@@ -2560,7 +2664,7 @@ begin
             query itself when it raises, so the finally below must not see it. }
           var Q: TTSQuery:= Queries[I];
           Queries[I]:= nil;
-          Rule:= TQueryRule.CreateCompiled(Sources[I], ScmPath, JsonPath, Q, ErrOffs[I], ErrTypes[I]);
+          Rule:= TQueryRule.CreateCompiled(Sources[I], ScmPath, JsonPath, Q, ErrOffs[I], ErrTypes[I], not Shared[I]);
           if Seen.TryGetValue(Rule.Id + '|' + LowerCase(ExtractFileName(ScmPath)), FirstAt) then
           begin
             Writeln(ErrOutput, Format('  RULE-DUPLICATE-ID %s: %s ignored (already loaded from %s)', [Rule.Id, ScmPath, FirstAt]));
@@ -2582,8 +2686,36 @@ begin
       List.Free;
     end; // try
   finally
-    for I:= 0 to High(Queries) do Queries[I].Free; { only a query no rule took over }
+    for I:= 0 to High(Queries) do { only a query no rule took over, and never a shared one }
+      if not Shared[I] then Queries[I].Free;
   end; // try
 end; // function
+
+class function TQueryRuleLoader.CompiledCacheCount: Integer;
+begin
+  TMonitor.Enter(GQueryCacheLock);
+  try
+    Result:= if GQueryCache = nil then 0 else GQueryCache.Count;
+  finally
+    TMonitor.Exit(GQueryCacheLock);
+  end;
+end;
+
+class procedure TQueryRuleLoader.ClearCompiledCache;
+begin
+  TMonitor.Enter(GQueryCacheLock);
+  try
+    FreeAndNil(GQueryCache);
+  finally
+    TMonitor.Exit(GQueryCacheLock);
+  end;
+end;
+
+initialization
+  GQueryCacheLock:= TObject.Create;
+
+finalization
+  TQueryRuleLoader.ClearCompiledCache;
+  GQueryCacheLock.Free;
 
 end.

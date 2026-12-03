@@ -1,0 +1,89 @@
+{
+  "id": "repo-regen-db",
+  "title": "Database regeneration: plan and verify",
+  "group": "maintenance",
+  "owner": "ENGINE",
+  "status": "experimental",
+  "since": "1.64.0-alpha",
+  "summary": "Plans a NEW Firebird database from the repository's schema-8 facts and verifies a regenerated one; never writes an existing database",
+  "intro": "regen-plan writes a reviewable plan directory (DDL in gbak order, load map, report, plan hash) with data-losing changes BLOCKED until selected by id; regen-verify compares schema facts, procedural objects, rows, content digests, sequences and key indices; --for-swap checks the backup rule and prints the swap card. regen-build follows in 1.65.",
+  "wikiPage": "repo-regen-db",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "repo",
+      "sub": "regen-plan",
+      "usage": "drag-lint repo regen-plan (--repo <file> | --project <project file>) [--source \"<connection>\"] [--seed-dir <folder of TABLE.csv>] [--select <id,...|all>] --output <plan dir> [--json]",
+      "flags": [
+        {
+          "name": "--repo",
+          "arg": "<file>"
+        },
+        {
+          "name": "--project",
+          "arg": "<project file>"
+        },
+        {
+          "name": "--source",
+          "arg": "\"<connection>\""
+        },
+        {
+          "name": "--seed-dir",
+          "arg": "<folder of TABLE.csv>"
+        },
+        {
+          "name": "--select",
+          "arg": "<id,...|all>"
+        },
+        {
+          "name": "--output",
+          "arg": "<plan dir>"
+        },
+        {
+          "name": "--json"
+        }
+      ],
+      "helpOrder": 133,
+      "help": ["  drag-lint repo regen-plan     (--repo <file> | --project <project file>) [--source \"<connection>\"] [--seed-dir <folder of TABLE.csv>] [--select <id,...|all>] --output <plan dir> [--json]   (internal, 1.64: plans a NEW Firebird database from the repository's schema-8 facts and a source database; writes a plan directory (DDL in gbak order, load map, report, plan hash); a data-losing change is BLOCKED until selected by id; never writes an existing database; exit 0 planned, 1 BLOCKED present, 2 refused)"]
+    },
+    {
+      "type": "cli",
+      "verb": "repo",
+      "sub": "regen-verify",
+      "usage": "drag-lint repo regen-verify --plan-dir <plan dir> --source \"<connection>\" --target \"<connection>\" [--for-swap [--backup-manifest <file>]] [--json]",
+      "flags": [
+        {
+          "name": "--plan-dir",
+          "arg": "<plan dir>"
+        },
+        {
+          "name": "--source",
+          "arg": "\"<connection>\""
+        },
+        {
+          "name": "--target",
+          "arg": "\"<connection>\""
+        },
+        {
+          "name": "--for-swap"
+        },
+        {
+          "name": "--backup-manifest",
+          "arg": "<file>"
+        },
+        {
+          "name": "--json"
+        }
+      ],
+      "helpOrder": 134,
+      "help": ["  drag-lint repo regen-verify   --plan-dir <plan dir> --source \"<connection>\" --target \"<connection>\" [--for-swap [--backup-manifest <file>]] [--json]   (internal, 1.64, read-only: compares a regenerated database with the plan and the source -- schema facts, procedural objects, rows, content digests, sequences, key indices; --for-swap also checks the backup rule (--backup-manifest, default %LOCALAPPDATA%\\drag-lint\\db-backups.json) and prints the swap card; exit 0 equal, 1 findings, 2 refused)"]
+    }
+  ],
+  "audience": "both",
+  "verified": {
+    "date": "2026-12-02",
+    "by": "ENGINE",
+    "build": "1.64.0-alpha",
+    "surfaceHash": "85c8fe04560de783374245de2177c9ea9df907ddd5b0c715cf1407e974279311"
+  }
+}
