@@ -12,14 +12,6 @@ uses
   System.JSON,
   DRagLint.FieldRepo.OrmGen;
 
-/// <summary>The JSON object of one planned unit.</summary>
-/// <param name="pChange">The planned file.</param>
-/// <param name="pWithDiff">True adds "diff": the dry-run diff text (OrmChangeDiff, '' for an unchanged unit).</param>
-/// <returns>A new object (the caller owns it): "file", "kind" (new / changed / unchanged), "regions" (one
-/// {"id", "differing_lines"} per '&lt;id&gt;: &lt;n&gt;' entry of pChange.Regions), "uses" (pChange.UsesChanges) and,
-/// with pWithDiff, "diff".</returns>
-function OrmUnitJson(const pChange: TOrmFileChange; pWithDiff: Boolean): TJSONObject;
-
 /// <summary>The JSON plan document of one generator verb run.</summary>
 /// <param name="pSub">The sub-verb ('update-orm', 'adopt-regions', ...).</param>
 /// <param name="pApply">True when the run wrote the files (--apply); the units then carry no diff.</param>
@@ -54,6 +46,12 @@ begin
   Result := pLine.Contains(REFUSED_MARK);
 end;
 
+/// <summary>The JSON object of one planned unit.</summary>
+/// <param name="pChange">The planned file.</param>
+/// <param name="pWithDiff">True adds "diff": the dry-run diff text (OrmChangeDiff, '' for an unchanged unit).</param>
+/// <returns>A new object (the caller owns it): "file", "kind" (new / changed / unchanged), "regions" (one
+/// {"id", "differing_lines"} per '&lt;id&gt;: &lt;n&gt;' entry of pChange.Regions), "uses" (pChange.UsesChanges) and,
+/// with pWithDiff, "diff".</returns>
 function OrmUnitJson(const pChange: TOrmFileChange; pWithDiff: Boolean): TJSONObject;
 var
   VRegions, VUses: TJSONArray;

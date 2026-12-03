@@ -470,9 +470,10 @@ begin
             pOut.Add('repo adopt-regions: give --code-dir, --server-dir and / or --client-dir <existing folder>');
             Exit;
           end;
-          if ((pOptions.CodeDir <> '') and not RequireDir(pOptions.CodeDir, '--code-dir', pOptions.Sub, pOut)) or
-            ((pOptions.ServerDir <> '') and not RequireDir(pOptions.ServerDir, '--server-dir', pOptions.Sub, pOut)) or
-            ((pOptions.ClientDir <> '') and not RequireDir(pOptions.ClientDir, '--client-dir', pOptions.Sub, pOut)) then
+          var DirsOk: Boolean:= (pOptions.CodeDir = '') or RequireDir(pOptions.CodeDir, '--code-dir', pOptions.Sub, pOut);
+          DirsOk:= DirsOk and ((pOptions.ServerDir = '') or RequireDir(pOptions.ServerDir, '--server-dir', pOptions.Sub, pOut));
+          DirsOk:= DirsOk and ((pOptions.ClientDir = '') or RequireDir(pOptions.ClientDir, '--client-dir', pOptions.Sub, pOut));
+          if not DirsOk then
             Exit;
           ReportAdoptPlan(PlanAdoptRegions(Conn, pOptions.CodeDir, pOptions.ServerDir, pOptions.ClientDir, Tables, Skipped,
             pOptions.IncludeEdited),

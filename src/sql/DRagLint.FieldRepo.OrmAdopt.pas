@@ -75,35 +75,6 @@ type
     HandMembers: TArray<string>;
   end;
 
-/// <summary>Wraps the generated, unmarked members of one unit in DB-RAD A- regions.</summary>
-/// <param name="pOld">The unit text.</param>
-/// <param name="pGenerated">What the generator writes for this unit; more than one text when it has more than one
-/// form (the fat and the thin data service). A member matches when it equals the same-named member of any of them.</param>
-/// <param name="pUnit">Receives Adopted / Kept / HandMembers (Change is left to the caller).</param>
-/// <param name="pIncludeEdited">False (default): a member that differs from the generator is kept unmarked. True: it is
-/// adopted too, Edited, with the hash of the closest generated form on its start marker (not of its own body), so the
-/// hash rule of update-orm reads it as hand-edited and nothing overwrites it without --overwrite-edited.</param>
-/// <returns>The new text: pOld with a start marker line before and an end marker line behind each adopted member, in
-/// the indentation of the member's first line and the line end of the unit (EolOf). pOld when nothing is adopted.</returns>
-/// <exception cref="EOrmRegionError">The unit is refused and must be left unchanged: it holds a byte above 127, a comment
-/// or string left open, regions that do not nest, or markers repo update-orm refuses (OrmRegionIds).</exception>
-/// <remarks>
-/// <para>Members: in the interface section a 'T... = class / interface / record' declaration up to the 'end;' of its
-/// own indentation; in the implementation section a routine whose header starts in column 1 up to the next 'end;' in
-/// column 1. Comments, strings and directives are blanked before the structure is read (ScanPascal), so code in a
-/// comment is never a member. Members match by name and occurrence.</para>
-/// <para>Comparison (both sides): every region nested in the member is replaced by its id (an ORM region by
-/// 'ORM:&lt;id&gt;', any other by its name without a hash), drag-lint:auto BEGIN..END doc blocks are dropped, an
-/// interface GUID literal is masked, then all whitespace is removed. A nested region is part of the adopted member, so
-/// repo update-orm can still rewrite it.</para>
-/// <para>Hash: OrmContentHash of the member with every nested region replaced by a '{$REGION ''&lt;id&gt;''}' line, so a
-/// later update-orm of a nested region does not make the adopted region read hand-edited.</para>
-/// <para>A second run adopts nothing new: a member inside a DB-RAD A- region, or inside a numbered ORM region (already
-/// the generator's), is skipped silently.</para>
-/// </remarks>
-function AdoptRegionsText(const pOld: string; const pGenerated: TArray<string>; out pUnit: TOrmAdoptUnit;
-  pIncludeEdited: Boolean = False): string;
-
 /// <summary>Plans repo adopt-regions for i&lt;T&gt;.PAS / u&lt;T&gt;.PAS in pCodeDir, u&lt;T&gt;_SERVER.PAS in pServerDir and
 /// u&lt;T&gt;_CLIENT.PAS in pClientDir per table (an empty folder argument skips that kind).</summary>
 /// <param name="pRepo">Open repository.</param>
@@ -171,6 +142,8 @@ const
   GUID_MASK = '[GUID]';
   PAT_HASH = '\s+hash=[0-9a-f]{16}$';
   KIND_WORD: array [TOrmChangeKind] of string = ('new', 'changed', 'unchanged');
+  { characters reserved per adopted member for its two marker lines (a guess; the builder grows past it) }
+  MARKER_PAIR_CAPACITY = 128;
 
 type
   { One member of a unit: 0-based first and last line. }
@@ -472,8 +445,8 @@ begin
       pSilent := StartsText(DBRAD_ADOPT, VRegion.Name) or (OrmRegionId(VRegion.Name) <> '');
       Exit(Format('inside the region ''%s''', [VRegion.Name]));
     end;
-    VInFirst := (VRegion.StartLine >= pMember.First) and (VRegion.StartLine <= pMember.Last);
-    VInLast := (VRegion.EndLine >= pMember.First) and (VRegion.EndLine <= pMember.Last);
+    VInFirst := InRange(VRegion.StartLine, pMember.First, pMember.Last);
+    VInLast := InRange(VRegion.EndLine, pMember.First, pMember.Last);
     if VInFirst <> VInLast then
       Exit('a region marker crosses the member');
   end;
@@ -549,6 +522,32 @@ begin
     else Format('differs from the generator (%d generated line(s) missing or moved)', [VNew]);
 end;
 
+/// <summary>Wraps the generated, unmarked members of one unit in DB-RAD A- regions.</summary>
+/// <param name="pOld">The unit text.</param>
+/// <param name="pGenerated">What the generator writes for this unit; more than one text when it has more than one
+/// form (the fat and the thin data service). A member matches when it equals the same-named member of any of them.</param>
+/// <param name="pUnit">Receives Adopted / Kept / HandMembers (Change is left to the caller).</param>
+/// <param name="pIncludeEdited">False (default): a member that differs from the generator is kept unmarked. True: it is
+/// adopted too, Edited, with the hash of the closest generated form on its start marker (not of its own body), so the
+/// hash rule of update-orm reads it as hand-edited and nothing overwrites it without --overwrite-edited.</param>
+/// <returns>The new text: pOld with a start marker line before and an end marker line behind each adopted member, in
+/// the indentation of the member's first line and the line end of the unit (EolOf). pOld when nothing is adopted.</returns>
+/// <exception cref="EOrmRegionError">The unit is refused and must be left unchanged: it holds a byte above 127, a comment
+/// or string left open, regions that do not nest, or markers repo update-orm refuses (OrmRegionIds).</exception>
+/// <remarks>
+/// <para>Members: in the interface section a 'T... = class / interface / record' declaration up to the 'end;' of its
+/// own indentation; in the implementation section a routine whose header starts in column 1 up to the next 'end;' in
+/// column 1. Comments, strings and directives are blanked before the structure is read (ScanPascal), so code in a
+/// comment is never a member. Members match by name and occurrence.</para>
+/// <para>Comparison (both sides): every region nested in the member is replaced by its id (an ORM region by
+/// 'ORM:&lt;id&gt;', any other by its name without a hash), drag-lint:auto BEGIN..END doc blocks are dropped, an
+/// interface GUID literal is masked, then all whitespace is removed. A nested region is part of the adopted member, so
+/// repo update-orm can still rewrite it.</para>
+/// <para>Hash: OrmContentHash of the member with every nested region replaced by a '{$REGION ''&lt;id&gt;''}' line, so a
+/// later update-orm of a nested region does not make the adopted region read hand-edited.</para>
+/// <para>A second run adopts nothing new: a member inside a DB-RAD A- region, or inside a numbered ORM region (already
+/// the generator's), is skipped silently.</para>
+/// </remarks>
 function AdoptRegionsText(const pOld: string; const pGenerated: TArray<string>; out pUnit: TOrmAdoptUnit;
   pIncludeEdited: Boolean): string;
 var
@@ -637,7 +636,7 @@ begin
     end;
     if pUnit.Adopted = nil then
       Exit(pOld);
-    VBuilder := TStringBuilder.Create(Length(pOld) + VStarts.Count * 2 * 64);
+    VBuilder := TStringBuilder.Create(Length(pOld) + VStarts.Count * MARKER_PAIR_CAPACITY);
     try
       for var VLine := 0 to High(VModel.Raw) do
       begin
@@ -720,7 +719,7 @@ begin
     for var VTable in CheckedTables(VGen, pTables) do
     begin
       var VIdent: string := VTable.Replace('$', '_');
-      VGen.LoadTable(VTable);
+      VGen.LoadTable(VTable);  // dl:ok query-in-loop@9da8 -- REVIEWED 2026-12-02 v165 ORMT-B: one generator load per table is the plan itself (PlanUpdateOrm does the same); adopt-regions runs once per redo, not per keystroke
       if VGen.FieldCount = 0 then
       begin
         pSkipped.Add(VTable + ': no field row with FIELD_KIND = 1; units left unchanged');
@@ -732,7 +731,7 @@ begin
       begin
         VIntf.Clear;
         VImpl.Clear;
-        VGen.GenerateNewTableObject(VTable, VIntf, VImpl);
+        VGen.GenerateNewTableObject(VTable, VIntf, VImpl);  // dl:ok query-in-loop@17a8 -- REVIEWED 2026-12-02 v165 ORMT-B: one generator load per table is the plan itself (PlanUpdateOrm does the same); adopt-regions runs once per redo, not per keystroke
         One(TPath.Combine(pCodeDir, ORM_INTF_PREFIX + VIdent + ORM_FILE_EXT), [OrmJoinLines(VIntf)]);
         One(TPath.Combine(pCodeDir, ORM_PAS_PREFIX + VIdent + ORM_FILE_EXT), [OrmJoinLines(VImpl)]);
       end;
@@ -747,9 +746,9 @@ begin
           VGen.FatServices := VFat;
           VImpl.Clear;
           if VServer then
-            VGen.GenerateNewServerObject(VTable, VImpl)
+            VGen.GenerateNewServerObject(VTable, VImpl)  // dl:ok query-in-loop@1439 -- REVIEWED 2026-12-02 v165 ORMT-B: one generator load per table is the plan itself (PlanUpdateOrm does the same); adopt-regions runs once per redo, not per keystroke
           else
-            VGen.GenerateNewClientObject(VTable, VImpl);
+            VGen.GenerateNewClientObject(VTable, VImpl);  // dl:ok query-in-loop@9066 -- REVIEWED 2026-12-02 v165 ORMT-B: one generator load per table is the plan itself (PlanUpdateOrm does the same); adopt-regions runs once per redo, not per keystroke
           VForms := VForms + [OrmJoinLines(VImpl)];
         end;
         VGen.FatServices := False;
