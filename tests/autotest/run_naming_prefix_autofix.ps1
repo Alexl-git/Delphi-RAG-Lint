@@ -502,7 +502,8 @@ Check 'DETERMINISM: both runs actually applied the fix (sanity, not a no-op matc
 Write-Host ''
 Write-Host 'WARNING: field-name-prefix --fix warns on stderr; type-name-prefix (ref-gap E) and param-name-prefix do not' -ForegroundColor Cyan
 $WarnNeedle    = 'bare field read used as an expression operand'
-$AnyWarnNeedle = 'drag-lint: warning:'
+# regex, not literal: 1.65 FIX165 item 3 prints 'drag-lint: warning: no platform library ...' on every run without a library; that is not an unrenamed-references warning.
+$AnyWarnNeedle = 'drag-lint: warning: (?!no platform library)'
 
 # The captured stderr as ONE [string], '' when the file is empty or missing.
 # NOT `Get-Content -Raw`: on a 0-byte file it returns no object at all
@@ -541,11 +542,12 @@ Check 'WARN-A: field-name-prefix --fix no longer emits the stale warning' `
 # fed WARN-A's stderr (which does warn), must come out False -- and fed an
 # empty capture, True -- or those two checks cannot tell a warning from silence.
 Check 'WARN POSITIVE CONTROL: the no-warning test rejects a stderr that warns' `
-  (-not (('drag-lint: warning: x') -notmatch [regex]::Escape($AnyWarnNeedle)))
+  (-not (('drag-lint: warning: x') -notmatch $AnyWarnNeedle))
+Check 'WARN POSITIVE CONTROL: the no-warning test ignores the no-platform-library line' (('drag-lint: warning: no platform library for this run') -notmatch $AnyWarnNeedle)
 $emptyErr = Join-Path $warnDir 'empty-stderr.txt'
 [System.IO.File]::WriteAllText($emptyErr, '')
 Check 'WARN POSITIVE CONTROL: the no-warning test accepts a 0-byte stderr' `
-  ([bool]((Read-Stderr $emptyErr) -notmatch [regex]::Escape($AnyWarnNeedle)))
+  ([bool]((Read-Stderr $emptyErr) -notmatch $AnyWarnNeedle))
 
 # --- sub-case B: type-name-prefix --fix --apply must NOT warn (ref-gap E). ---
 $warnDir2 = Join-Path $WorkDir 'warn-type'
@@ -565,7 +567,7 @@ Start-Process -FilePath $Exe -ArgumentList @('lint-all','--db',$warnDb2,'--confi
   -NoNewWindow -Wait -RedirectStandardOutput $warnStdout2 -RedirectStandardError $warnStderr2
 $warnErrText2 = Read-Stderr $warnStderr2
 Check 'WARN-B: type-name-prefix --fix --apply does NOT emit the unrenamed-references warning (ref-gap E covers all type sites)' `
-  ($warnErrText2 -notmatch [regex]::Escape($AnyWarnNeedle)) $warnErrText2
+  ($warnErrText2 -notmatch $AnyWarnNeedle) $warnErrText2
 
 # --- sub-case C: param-name-prefix-only --fix must NOT warn (safe rule). ---
 $warnDir3 = Join-Path $WorkDir 'warn-param'
@@ -585,7 +587,7 @@ Start-Process -FilePath $Exe -ArgumentList @('lint-all','--db',$warnDb3,'--confi
   -NoNewWindow -Wait -RedirectStandardOutput $warnStdout3 -RedirectStandardError $warnStderr3
 $warnErrText3 = Read-Stderr $warnStderr3
 Check 'WARN-C: param-name-prefix-only --fix does NOT emit any unrenamed-references warning' `
-  ($warnErrText3 -notmatch [regex]::Escape($AnyWarnNeedle)) $warnErrText3
+  ($warnErrText3 -notmatch $AnyWarnNeedle) $warnErrText3
 
 Write-Host ''
 if ($script:Failed) { Write-Host 'FAIL' -ForegroundColor Red; exit 1 } else { Write-Host 'PASS' -ForegroundColor Green; exit 0 }
