@@ -292,12 +292,12 @@ begin
   Result := 'Database=' + pFile + ';User_Name=SYSDBA;Password=unused';
 end;
 
-function OpenConn(const pFile: string; pCreate: Boolean): TFDConnection;
+function OpenConn(const pFile: string; pCreate: Boolean; const pCharset: string = 'UTF8'): TFDConnection;
 begin
   Result := TFDConnection.Create(nil);
   Result.LoginPrompt := False;
   Result.Params.Text := 'DriverID=FB' + sLineBreak + StringReplace(Conn(pFile), ';', sLineBreak, [rfReplaceAll]) + sLineBreak +
-    'CharacterSet=UTF8' + (if pCreate then sLineBreak + 'OpenMode=Create' + sLineBreak + 'PageSize=8192' + sLineBreak +
+    'CharacterSet=' + pCharset + (if pCreate then sLineBreak + 'OpenMode=Create' + sLineBreak + 'PageSize=8192' + sLineBreak +
     'SQLDialect=3' else '');
   Result.ResourceOptions.MacroCreate := False;
   Result.ResourceOptions.MacroExpand := False;
@@ -610,19 +610,37 @@ begin
     numbers first (rehearsal 2026-12-02, employee.fdb: ADD CONSTRAINT INTEG_10 collided). The build must not replay
     a system name, and verify must still match the constraints. }
   vOther := TPath.Combine(GDir, 'auto.fdb');
-  vConn := OpenConn(vOther, True);
+  vConn := OpenConn(vOther, True, 'NONE');
   try
     vConn.ExecSQL('CREATE TABLE U1 (ID INTEGER NOT NULL PRIMARY KEY, A INTEGER NOT NULL, B INTEGER CHECK (B > 0), C INTEGER NOT NULL UNIQUE)');
     vConn.ExecSQL('CREATE TABLE U2 (ID INTEGER NOT NULL PRIMARY KEY, U1_ID INTEGER REFERENCES U1, D INTEGER NOT NULL)');
     vConn.ExecSQL('INSERT INTO U1 VALUES (1, 1, 1, 1)');
     vConn.ExecSQL('INSERT INTO U2 VALUES (1, 1, 1)');
-  finally
+    { rehearsal: SALARY_HISTORY.UPDATER_ID, VARCHAR NONE whose values all have one length, came back as 9 UTF-8 bytes }
+    vConn.ExecSQL('CREATE TABLE N1 (ID INTEGER NOT NULL PRIMARY KEY, U VARCHAR(20) CHARACTER SET NONE NOT NULL, F CHAR(3))');
+    vConn.ExecSQL('INSERT INTO N1 VALUES (1, ''admin2'', ''abc'')');
+    vConn.ExecSQL('INSERT INTO N1 VALUES (2, ''elaine'', ''de'')');
+    vConn.ExecSQL('CREATE TABLE N2 (EMP_NO SMALLINT NOT NULL, CHANGE_DATE TIMESTAMP DEFAULT ''NOW'' NOT NULL, UPDATER_ID VARCHAR(20) NOT NULL, ' +
+      'OLD_SALARY NUMERIC(10,2) NOT NULL, PERCENT_CHANGE DOUBLE PRECISION DEFAULT 0 NOT NULL, PRIMARY KEY (EMP_NO, CHANGE_DATE, UPDATER_ID))');
+    vConn.ExecSQL('INSERT INTO N2 VALUES (2, TIMESTAMP ''1992-12-15 00:00:00'', ''admin2'', 98000, 8.0612)');
+    vConn.ExecSQL('INSERT INTO N2 VALUES (4, TIMESTAMP ''1992-12-15 00:00:00'', ''elaine'', 90000, 8.3333)');
+    vConn.ExecSQL('INSERT INTO N2 VALUES (5, TIMESTAMP ''1993-01-01 00:00:00'', ''tj'', 95000.5, 4.25)');
+    { rehearsal: with the target's default charset UTF8 instead of NONE, PSQL picked up a dependency on UTF8 }
+    vConn.ExecSQL('CREATE PROCEDURE P1 RETURNS (R VARCHAR(10)) AS BEGIN R = ''x''; SUSPEND; END');  finally
     vConn.Free;
   end;
   vText := WritePlan(SourceInput(vOther), 'plan-auto');
   vResult := Build(vText, Conn(vOther), Conn(TPath.Combine(GDir, 'auto-new.fdb')), True);
   Check('L26 unnamed (INTEG_n) PK / UNIQUE / FK / CHECK: built and verified (0), no name clash', (vResult.ExitCode = EXIT_OK)
     and (Length(vResult.Verify.Items) = 0), vResult.Failed + ' | ' + GLog.Text);
+  Check('L28 the target gets the source''s default character set (NONE), not the connection''s (UTF8)',
+    Trim(VarToStr(ScalarOf(TPath.Combine(GDir, 'auto-new.fdb'), 'SELECT RDB$CHARACTER_SET_NAME FROM RDB$DATABASE'))) = 'NONE');
+  Check('L29 a VARCHAR NONE value keeps its bytes (admin2 = 6 octets, not re-encoded)',
+    ScalarOf(TPath.Combine(GDir, 'auto-new.fdb'), 'SELECT OCTET_LENGTH(U) FROM N1 WHERE ID = 1') = 6);
+  Check('L30 the rehearsal''s SALARY_HISTORY shape keeps every VARCHAR NONE value byte for byte (6 + 6 + 2 octets)',
+    ScalarOf(TPath.Combine(GDir, 'auto-new.fdb'), 'SELECT SUM(OCTET_LENGTH(UPDATER_ID)) FROM N2') = 14,
+    VarToStr(ScalarOf(TPath.Combine(GDir, 'auto-new.fdb'), 'SELECT LIST(OCTET_LENGTH(UPDATER_ID) || '':'' || HEX_ENCODE(UPDATER_ID), '' '') FROM N2')) + ' src ' +
+    VarToStr(ScalarOf(TPath.Combine(GDir, 'auto.fdb'), 'SELECT LIST(TRIM(RF.RDB$FIELD_NAME) || ''='' || COALESCE(F.RDB$CHARACTER_SET_ID, -1), '' '') FROM RDB$RELATION_FIELDS RF JOIN RDB$FIELDS F ON F.RDB$FIELD_NAME = RF.RDB$FIELD_SOURCE WHERE RF.RDB$RELATION_NAME = ''N2''')));
   Check('L27 ... and the target enforces them (5 constraints on U1 + U2 besides NOT NULL: 2 PK, UNIQUE, CHECK, FK)',
     ScalarOf(TPath.Combine(GDir, 'auto-new.fdb'), 'SELECT COUNT(*) FROM RDB$RELATION_CONSTRAINTS WHERE RDB$RELATION_NAME IN (''U1'', ''U2'') ' +
     'AND RDB$CONSTRAINT_TYPE <> ''NOT NULL''') = 5);

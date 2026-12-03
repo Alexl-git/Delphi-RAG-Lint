@@ -26,7 +26,7 @@ const
   RG_J_FAILED = 'FAILED';
   /// <summary>Journal word: --discard deleted the target.</summary>
   RG_J_DISCARDED = 'DISCARDED';
-  /// <summary>Rows per Array DML batch (spec section 4: 1000 - 5000).</summary>
+  /// <summary>Rows per batch between row source and row sink (spec section 4: 1000 - 5000).</summary>
   RG_BATCH_ROWS = 2000;
 
 type

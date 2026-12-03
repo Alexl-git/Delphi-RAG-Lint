@@ -2,8 +2,8 @@ unit DRagLint.FieldRepo.RegenBuildFb;
 
 { drag-lint 1.65 -- lane RG-B, RG-PUMP (SPEC-db-regeneration sections 4 and 5): `repo regen-build` on Firebird 4.
   Executes a reviewed plan directory into a NEW local database file: create (page size + default character set of the
-  source), domains / tables / sequences, the data load (ONE read-only SNAPSHOT of the source, Array DML batches, one
-  commit per table), keys / computed / checks / FKs / indices, sequence values, procedural objects / grants /
+  source), domains / tables / sequences, the data load (ONE read-only SNAPSHOT of the source, row batches, one prepared
+  insert executed per row -- see TFbRowSink.WriteBatch -- one commit per table), keys / computed / checks / FKs / indices, sequence values, procedural objects / grants /
   comments, index statistics, then regen-verify. The source is only read; an existing target is refused; every step
   goes to <plan>\journal.txt; a failed build leaves the target marked INCOMPLETE for --discard. The rows move through
   IRegenRowSource / IRegenRowSink (errata E5). Not thread-safe; one build per process at a time. }
@@ -28,7 +28,7 @@ type
     SeedDir: string;
     /// <summary>--apply: build; without it nothing is written (dry run).</summary>
     Apply: Boolean;
-    /// <summary>Rows per Array DML batch; 0 = RG_BATCH_ROWS.</summary>
+    /// <summary>Rows per batch handed from the row source to the row sink; 0 = RG_BATCH_ROWS.</summary>
     BatchRows: Integer;
     /// <summary>Test seam: wraps the row sink (positive controls); nil = the Firebird sink as is.</summary>
     WrapSink: TFunc<IRegenRowSink, IRegenRowSink>;
@@ -121,6 +121,13 @@ const
   SHOWN_SQL = 160;
   CRLF = #13#10;
   CHARSET_NONE = 'NONE';
+  CHARSET_UTF8 = 'UTF8';
+  { the character set PSQL was compiled under: a literal takes the attachment's charset and records a dependency on its
+    collation (type 17), so procedural objects are compiled again under the charset their source dependencies name }
+  SQL_PSQL_CHARSET = 'SELECT TRIM(CS.RDB$CHARACTER_SET_NAME), COUNT(*) FROM RDB$DEPENDENCIES D ' +
+    'JOIN RDB$COLLATIONS C ON C.RDB$COLLATION_NAME = D.RDB$DEPENDED_ON_NAME ' +
+    'JOIN RDB$CHARACTER_SETS CS ON CS.RDB$CHARACTER_SET_ID = C.RDB$CHARACTER_SET_ID ' +
+    'WHERE D.RDB$DEPENDED_ON_TYPE = 17 AND D.RDB$DEPENDENT_TYPE IN (1, 2, 5, 15, 18, 19) GROUP BY 1 ORDER BY 2 DESC, 1';
   F_DOMAINS = '10-domains.sql';
   F_TABLES = '20-tables.sql';
   F_SEQUENCES = '25-generators.sql';
@@ -172,7 +179,7 @@ type
     procedure EndLoad;
   end;
 
-  { ---- the Firebird row sink: Array DML, one commit per table ---- }
+  { ---- the Firebird row sink: one prepared insert per row, one commit per table ---- }
   TFbRowSink = class(TInterfacedObject, IRegenRowSink)
   private
     FConn: TFDConnection;
@@ -186,6 +193,11 @@ type
     procedure WriteBatch(const pBatch: TRgRowBatch);
     function CloseTable: Int64;
   end;
+
+function IsStringType(pType: TFieldType): Boolean;
+begin
+  Result := pType in [ftString, ftWideString, ftFixedChar, ftFixedWideChar];
+end;
 
 function SelectList(const pLoad: TRgLoad): string;
 var
@@ -279,7 +291,14 @@ begin
   begin
     SetLength(VRow, FQuery.FieldCount);
     for var i := 0 to FQuery.FieldCount - 1 do
-      VRow[i] := FQuery.Fields[i].Value;
+      { text through AsString: TField.Value of a CHARACTER SET NONE column over the UTF8 connection handed back its
+        bytes as UTF-16 (rehearsal 2026-12-02, SALARY_HISTORY.UPDATER_ID) }
+      if FQuery.Fields[i].IsNull then
+        VRow[i] := Null
+      else if IsStringType(FQuery.Fields[i].DataType) then
+        VRow[i] := FQuery.Fields[i].AsString
+      else
+        VRow[i] := FQuery.Fields[i].Value;
     pBatch.Rows := pBatch.Rows + [VRow];
     VRow := nil;
     FQuery.Next;
@@ -408,36 +427,41 @@ begin
   FTx.StartTransaction;
 end;
 
-function IsStringType(pType: TFieldType): Boolean;
+function WideType(pType: TFieldType): TFieldType;
 begin
-  Result := pType in [ftString, ftWideString, ftFixedChar, ftFixedWideChar];
+  case pType of
+    ftString:
+      Result := ftWideString;
+    ftFixedChar:
+      Result := ftFixedWideChar;
+  else
+    Result := pType;
+  end;
 end;
 
 procedure TFbRowSink.WriteBatch(const pBatch: TRgRowBatch);
-var
-  VCount: Integer;
 begin
-  VCount := Length(pBatch.Rows);
-  FQuery.Params.ArraySize := VCount;
+  { ONE ROW PER EXECUTE of the prepared insert, never Array DML: a FireDAC Array DML batch (ArraySize > 1) over Firebird 4
+    wrote a CHARACTER SET NONE VARCHAR next to TIMESTAMP / NUMERIC / DOUBLE parameters as its bytes read as UTF-16
+    (rehearsal 2026-12-02, employee.fdb SALARY_HISTORY.UPDATER_ID 'admin2' -> 12 octets; RegenBuildTests L30). The same
+    load row by row is byte-exact. Text goes as a WIDE parameter with a UnicodeString value. }
+  FQuery.Params.ArraySize := 1;
   for var i := 0 to FQuery.Params.Count - 1 do
+    FQuery.Params[i].DataType := WideType(pBatch.Types[i]);
+  for var VRow in pBatch.Rows do
   begin
-    var VParam := FQuery.Params[i];
-    VParam.DataType := pBatch.Types[i];
-    if IsStringType(pBatch.Types[i]) then
-    begin
-      var VSize := 1;
-      for var r := 0 to VCount - 1 do
-        if not VarIsNull(pBatch.Rows[r][i]) then
-          VSize := Max(VSize, Length(VarToStr(pBatch.Rows[r][i])));
-      VParam.Size := VSize;
-    end;
-    for var r := 0 to VCount - 1 do
-      VParam.Values[r] := pBatch.Rows[r][i];
+    for var i := 0 to FQuery.Params.Count - 1 do
+      if IsStringType(pBatch.Types[i]) and not VarIsNull(VRow[i]) then
+        FQuery.Params[i].AsWideString := VarToStr(VRow[i])
+      else
+      begin
+        FQuery.Params[i].DataType := WideType(pBatch.Types[i]);
+        FQuery.Params[i].Value := VRow[i];
+      end;
+    FQuery.ExecSQL;
+    Inc(FWritten);
   end;
-  FQuery.Execute(VCount, 0);
-  Inc(FWritten, VCount);
 end;
-
 function TFbRowSink.CloseTable: Int64;
 begin
   FTx.Commit;
@@ -447,7 +471,9 @@ end;
 
 { ---- connections ------------------------------------------------------------------------------------------------- }
 
-function OpenFb(const pConnection: string; pCreate: Boolean; pPageSize: Integer): TFDConnection;
+{ pCharset <> '': the connection character set -- on create FireDAC also makes it the DATABASE default, so the build
+  creates with the source's default (rehearsal 2026-12-02: UTF8 instead of NONE gave PSQL a dependency on UTF8) }
+function OpenFb(const pConnection: string; pCreate: Boolean; pPageSize: Integer; const pCharset: string = ''): TFDConnection;
 var
   VParams: TStringList;
 begin
@@ -461,7 +487,9 @@ begin
           VParams.Add(Trim(Copy(VPair, 1, Pos('=', VPair) - 1)) + '=' + Trim(Copy(VPair, Pos('=', VPair) + 1, MaxInt)));
       if VParams.IndexOfName('DriverID') < 0 then
         VParams.Add('DriverID=FB');
-      if VParams.IndexOfName('CharacterSet') < 0 then
+      if pCharset <> '' then
+        VParams.Values['CharacterSet'] := pCharset
+      else if VParams.IndexOfName('CharacterSet') < 0 then
         VParams.Add('CharacterSet=UTF8');
       if pCreate then
       begin
@@ -545,7 +573,7 @@ type
     FSourceFile, FTargetFile: string;
     FSource, FTarget: TFDConnection;
     FPageSize: Integer;
-    FCharset, FDescription: string;
+    FCharset, FDescription, FPsqlCharset: string;
     FResult: TRgBuildResult;
     FStep: string;
     procedure Say(const pText: string);
@@ -651,6 +679,8 @@ begin
       'write the plan again and review it');
   RefuseArrays;
   FPageSize := Scalar(FSource, SQL_PAGE_SIZE);
+  VInfo := Column(FSource, SQL_PSQL_CHARSET);
+  FPsqlCharset := if Length(VInfo) > 0 then VInfo[0][0] else CHARSET_NONE;
   VInfo := Column(FSource, SQL_DB_INFO);
   if Length(VInfo) > 0 then
   begin
@@ -750,15 +780,13 @@ end;
 procedure TBuild.CreateTarget;
 begin
   FStep := 'create';
-  FTarget := OpenFb(FOpt.Target, True, FPageSize);
+  FTarget := OpenFb(FOpt.Target, True, FPageSize, if FCharset = '' then CHARSET_UTF8 else FCharset);
   FResult.Created := True;
-  Journal(RG_J_CREATED, Format('target=%s plan=%s page_size=%d', [FTargetFile, FPlan.Hash, FPageSize]));
+  Journal(RG_J_CREATED, Format('target=%s plan=%s page_size=%d charset=%s', [FTargetFile, FPlan.Hash, FPageSize,
+    if FCharset = '' then CHARSET_UTF8 else FCharset]));
+  FreeAndNil(FTarget); { reopen with the UTF8 connection every later step uses }
+  FTarget := OpenFb(FOpt.Target, False, 0);
   FTarget.ExecSQL('COMMENT ON DATABASE IS ' + SqlLiteral(INCOMPLETE_MARK + FPlan.Hash));
-  if (FCharset <> '') and not SameText(FCharset, CHARSET_NONE) then
-  begin
-    FTarget.ExecSQL('ALTER DATABASE SET DEFAULT CHARACTER SET ' + FCharset);
-    Journal('CHARSET', FCharset);
-  end;
 end;
 
 procedure TBuild.RunFileInOneTx(const pName: string);
@@ -964,6 +992,10 @@ begin
       RunFileEach(VName);
     SetSequences;
     SetIdentities;
+    { procedural objects under the charset their source was compiled with (SQL_PSQL_CHARSET) }
+    FreeAndNil(FTarget);
+    FTarget := OpenFb(FOpt.Target, False, 0, if FPsqlCharset = '' then CHARSET_UTF8 else FPsqlCharset);
+    Journal('PSQL', 'compiled under character set ' + (if FPsqlCharset = '' then CHARSET_UTF8 else FPsqlCharset));
     for var VName in F_LAST do
       RunFileEach(VName);
     SetStatistics;
