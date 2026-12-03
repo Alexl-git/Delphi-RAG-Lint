@@ -132,11 +132,11 @@ procedure TDLCrReceiverCstCaptureTest.Probe(const pId, pNeedle, pName, pKind: st
 begin
   var Ln: string:= LineOf(pNeedle).ToString;
   var R: TDLSqlResult:= TCR.Sql(FDb, FWork,
-    'SELECT COALESCE(receiver_text, ''<null>'') AS t FROM refs WHERE kind = ''' + pKind + ''' AND start_line = ' + Ln +
+    'SELECT COALESCE(receiver_text, ''<null>'') AS t FROM refs WHERE kind = ''' + pKind + ''' AND start_line = ' + Ln +  // dl:ok sql-injection-concat@5064 -- REVIEWED 2026-12-03 DTEST1a-3: SQL text is built from test-controlled constants against a throwaway fixture DB, never user input
     ' AND name_text = ''' + pName + '''');
   FFacts.AddOrSetValue(pId + '.rcv', if R.RowCount <> 1 then '<' + R.RowCount.ToString + ' refs>' else R.Cell(0, 't'));
   var B: TDLSqlResult:= TCR.Sql(FDb, FWork,
-    'SELECT DISTINCT s.qualified_name AS q FROM refs r JOIN symbols s ON s.id = r.symbol_id WHERE r.start_line = ' + Ln +
+    'SELECT DISTINCT s.qualified_name AS q FROM refs r JOIN symbols s ON s.id = r.symbol_id WHERE r.start_line = ' + Ln +  // dl:ok sql-injection-concat@0e30 -- REVIEWED 2026-12-03 DTEST1a-3: SQL text is built from test-controlled constants against a throwaway fixture DB, never user input
     ' AND r.name_text = ''' + pName + ''' AND r.kind IN (''call'',''member-access'') ' +
     'UNION SELECT s.qualified_name FROM refs r JOIN call_edges ce ON ce.ref_id = r.id JOIN symbols s ON s.id = ce.target_symbol_id ' +
     'WHERE r.start_line = ' + Ln + ' AND r.name_text = ''' + pName + '''');
@@ -161,7 +161,7 @@ end;
 
 procedure TDLCrReceiverCstCaptureTest.Want(const pKey, pExpected: string);
 begin
-  Assert.AreEqual(pExpected, FFacts[pKey], pKey);
+  Assert.AreEqual(pExpected, FFacts[pKey], pKey);  // dl:ok dictionary-get-without-check@e251 -- REVIEWED 2026-12-03 DTEST1a-3: key was just stored by the fixture; a miss is a test failure
 end;
 
 procedure TDLCrReceiverCstCaptureTest.SetupFixture;

@@ -317,7 +317,7 @@ begin
   Assert.AreEqual(1, N, Show(R));
 end;
 
-procedure TDLCrWithScopeBindTest.OwnFieldRead;
+procedure TDLCrWithScopeBindTest.OwnFieldRead;  // dl:ok duplicate-code@c431 -- REVIEWED 2026-12-03 DTEST1a-3: fixture/test scaffolding repeated per twin on purpose; each twin stays standalone like its old runner
 begin
   var R: TArray<TRow>:= RefsAt('OWN-FIELD', 'FCountH');
   var N: Integer:= 0;

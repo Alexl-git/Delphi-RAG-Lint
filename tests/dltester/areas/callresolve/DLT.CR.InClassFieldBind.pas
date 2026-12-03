@@ -187,7 +187,7 @@ procedure TDLCrInClassFieldBindTest.BareFieldReadBinds(const pMarker, pName, pQN
 begin
   var R: TArray<TRow>:= RefsAt(pMarker, pName);
   Assert.IsTrue(Length(R) = 1, pMarker + ' rows: ' + Show(R));
-  Assert.IsTrue((R[0].Kind = 'read') and (R[0].Sq = pQName) and (R[0].Sk = 'field') and (R[0].Mode = 'read') and
+  Assert.IsTrue((R[0].Kind = 'read') and (R[0].Sq = pQName) and (R[0].Sk = 'field') and (R[0].Mode = 'read') and  // dl:ok boolean-expression-complexity@32fb -- REVIEWED 2026-12-03 DTEST1a-3: one flat row-match predicate mirroring the old runner check
     (R[0].Acc = '') and (R[0].Rtq = 'uIfUse.TIfLeaf') and (R[0].Edges = '0'), Show(R));
 end;
 

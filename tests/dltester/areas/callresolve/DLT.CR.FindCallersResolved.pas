@@ -111,7 +111,7 @@ end;
 
 procedure TDLCrFindCallersResolvedTest.AtLeastFourResolved;
 begin
-  Assert.IsTrue(Length(FRows) >= 4, 'rows: ' + IntToStr(Length(FRows)));  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST1a: minimum caller count from the old runner check
+  Assert.IsTrue(Length(FRows) >= 4, 'rows: ' + IntToStr(Length(FRows)));  // dl:ok magic-literal@1b8a -- REVIEWED 2026-12-03 DTEST1a: minimum caller count from the old runner check
 end;
 
 procedure TDLCrFindCallersResolvedTest.AlphaHasTwoCallers;

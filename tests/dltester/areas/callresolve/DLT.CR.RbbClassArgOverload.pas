@@ -55,7 +55,7 @@ uses
   DLT.WorkDir;
 
 const
-  MIN_EDGES = 6; // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST1a: the runner's lower bound of probe edges
+  MIN_EDGES = 6;
 
 function TDLCrRbbClassArgOverloadTest.SiteRow(const pFrom, pCallee: string): Integer;
 begin

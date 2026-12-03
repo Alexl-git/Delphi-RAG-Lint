@@ -226,7 +226,7 @@ end;
 
 procedure TDLCrResolveCallsProfileTest.I1TablesIdentical;
 begin
-  Assert.IsTrue((FDiff = '') and (FRowsTotal > 10), 'tables differing: ' + FDiff + ' ; dumped lines ' + IntToStr(FRowsTotal));  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST1a: minimum dump size from the old runner check
+  Assert.IsTrue((FDiff = '') and (FRowsTotal > 10), 'tables differing: ' + FDiff + ' ; dumped lines ' + IntToStr(FRowsTotal));  // dl:ok magic-literal@d56e -- REVIEWED 2026-12-03 DTEST1a: minimum dump size from the old runner check
 end;
 
 procedure TDLCrResolveCallsProfileTest.A1AccessorKindsOn;

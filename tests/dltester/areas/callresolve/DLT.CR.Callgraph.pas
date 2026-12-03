@@ -75,8 +75,8 @@ uses
   DLT.WorkDir;
 
 const
-  CYCLE_CAP_MS = 15000;  // dl:ok large-magic-number -- REVIEWED 2026-12-03 DTEST1a: the runner's 15 s hard cap
-  CYCLE_MAX_LINES = 200; // dl:ok large-magic-number -- REVIEWED 2026-12-03 DTEST1a: the runner's bounded-output cap
+  CYCLE_CAP_MS = 15000;
+  CYCLE_MAX_LINES = 200;
 
 procedure TDLCrCallgraphTest.SetupFixture;
 begin

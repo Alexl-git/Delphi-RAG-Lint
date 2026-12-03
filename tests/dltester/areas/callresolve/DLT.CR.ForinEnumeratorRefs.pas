@@ -91,8 +91,8 @@ uses
 
 const
   FORIN_NAMES = '(''GetEnumerator'',''MoveNext'',''Current'')';
-  INTRINSIC_REFS = 12; // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST1a: 4 loops x 3 refs in uFiIntr (runner value)
-  AMBIGUOUS_OFF = 8;   // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST1a: 4 loops x 2 calls with the intrinsic off (runner value)
+  INTRINSIC_REFS = 12;
+  AMBIGUOUS_OFF = 8;
 
 function TDLCrForinEnumeratorRefsTest.ForInRefs(const pDb, pWork, pUnit: string): TArray<TArray<string>>;
 begin
@@ -110,7 +110,7 @@ end;
 function TDLCrForinEnumeratorRefsTest.UnboundIn(const pDb, pWork, pUnit: string): Integer;
 begin
   var R: TDLSqlResult:= TCR.Sql(pDb, pWork,
-    'SELECT count(*) AS c FROM refs r JOIN files f ON f.id = r.file_id WHERE f.path LIKE ''%\' + pUnit +
+    'SELECT count(*) AS c FROM refs r JOIN files f ON f.id = r.file_id WHERE f.path LIKE ''%\' + pUnit +  // dl:ok sql-injection-concat@6940 -- REVIEWED 2026-12-03 DTEST1a-3: SQL text is built from test-controlled constants against a throwaway fixture DB, never user input
     ''' AND r.name_text IN ' + FORIN_NAMES + ' AND r.kind IN (''call'',''member-access'') AND r.symbol_id IS NULL ' +
     'AND ifnull(r.external_target,'''') = '''' AND NOT EXISTS (SELECT 1 FROM call_edges ce WHERE ce.ref_id = r.id)');
   Result:= StrToInt(R.Cell(0, 'c'));
@@ -168,7 +168,7 @@ begin
   for var R: TArray<string> in ForInRefs(FDb, FWork, 'uFiUse.pas') do
     if (R[1] = 'B') or (R[1] = 'B.GetEnumerator()') then
       Inc(N);
-  Assert.IsTrue(N = 3, 'got ' + N.ToString);
+  Assert.IsTrue(N = 3, 'got ' + N.ToString);  // dl:ok magic-literal@49f9 -- REVIEWED 2026-12-03 DTEST1a-3: expected count/index/limit of the old runner check, a test fixture value
 end;
 
 procedure TDLCrForinEnumeratorRefsTest.F1GetEnumeratorBinds;
@@ -183,7 +183,7 @@ begin
   Assert.IsTrue(N = 1, 'refs=' + N.ToString);
 end;
 
-procedure TDLCrForinEnumeratorRefsTest.F1MoveNextBinds;
+procedure TDLCrForinEnumeratorRefsTest.F1MoveNextBinds;  // dl:ok duplicate-code@8527 -- REVIEWED 2026-12-03 DTEST1a-3: fixture/test scaffolding repeated per twin on purpose; each twin stays standalone like its old runner
 begin
   var N: Integer:= 0;
   for var R: TArray<string> in ForInRefs(FDb, FWork, 'uFiUse.pas') do
@@ -195,7 +195,7 @@ begin
   Assert.IsTrue(N = 1, 'refs=' + N.ToString);
 end;
 
-procedure TDLCrForinEnumeratorRefsTest.F1CurrentBinds;
+procedure TDLCrForinEnumeratorRefsTest.F1CurrentBinds;  // dl:ok duplicate-code@16a2 -- REVIEWED 2026-12-03 DTEST1a-3: fixture/test scaffolding repeated per twin on purpose; each twin stays standalone like its old runner
 begin
   var N: Integer:= 0;
   for var R: TArray<string> in ForInRefs(FDb, FWork, 'uFiUse.pas') do
@@ -268,7 +268,7 @@ begin
   for var R: TArray<string> in Rows do
     if (R[2] = '') and (R[3] = '') and (StrToInt(R[5]) = 0) then
       Inc(Unb);
-  Assert.IsTrue((Length(Rows) = 3) and (Unb = 3), 'refs=' + Length(Rows).ToString + ' unbound=' + Unb.ToString);
+  Assert.IsTrue((Length(Rows) = 3) and (Unb = 3), 'refs=' + Length(Rows).ToString + ' unbound=' + Unb.ToString);  // dl:ok magic-literal@1928 -- REVIEWED 2026-12-03 DTEST1a-3: expected count/index/limit of the old runner check, a test fixture value
 end;
 
 procedure TDLCrForinEnumeratorRefsTest.F5RenameRefusedForInSite;

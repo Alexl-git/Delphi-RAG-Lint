@@ -66,7 +66,7 @@ begin
     Exit;
   var Arr: TJSONValue:= TJSONObject.ParseJSONValue(Raw.Substring(B));
   try
-    if not (Arr is TJSONArray) then
+    if Arr is not TJSONArray then
       Exit;
     for var Item: TJSONValue in TJSONArray(Arr) do
       if (Item.GetValue<string>('kind', '') = 'param') and (Item.GetValue<string>('qualified_name', '') = pQName) then

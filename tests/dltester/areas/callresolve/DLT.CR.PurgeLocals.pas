@@ -99,8 +99,8 @@ uses
   DLT.WorkDir;
 
 const
-  PAGE_SLACK = 4096; // dl:ok large-magic-number -- REVIEWED 2026-12-03 DTEST1a: one SQLite page, the runner's slack
-  TWO_PAGES = 8192;  // dl:ok large-magic-number -- REVIEWED 2026-12-03 DTEST1a: two SQLite pages, the runner's mutation growth
+  PAGE_SLACK = 4096;
+  TWO_PAGES = 8192;
 
 function TDLCrPurgeLocalsTest.KindCount(const pDb, pName, pKind: string): Integer;
 begin
@@ -219,7 +219,7 @@ end;
 
 procedure TDLCrPurgeLocalsTest.BeforeEdgesPopulated;
 begin
-  Assert.IsTrue(FEdgeCountBefore >= 5, 'edges=' + FEdgeCountBefore.ToString);
+  Assert.IsTrue(FEdgeCountBefore >= 5, 'edges=' + FEdgeCountBefore.ToString);  // dl:ok magic-literal@78cf -- REVIEWED 2026-12-03 DTEST1a-3: expected count/index/limit of the old runner check, a test fixture value
 end;
 
 procedure TDLCrPurgeLocalsTest.PurgeExitsZero;

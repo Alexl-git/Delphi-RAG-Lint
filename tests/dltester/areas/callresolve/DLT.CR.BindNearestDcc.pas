@@ -54,7 +54,7 @@ uses
   DLT.WorkDir;
 
 const
-  DCC = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\dcc64.exe';
+  DCC = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\dcc64.exe';  // dl:ok hardcoded-absolute-path@203b -- REVIEWED 2026-12-03 DTEST1a-3: the installed Delphi compiler path, as in the old runner; the test is skipped when absent
   CRLF = #13#10;
   BASE = '  TBase = class' + CRLF + '    procedure M(A: Integer); overload; virtual;' + CRLF +
     '    procedure M(const S: string); overload;' + CRLF + '  end;' + CRLF;

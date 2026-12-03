@@ -167,12 +167,12 @@ begin
       if (FRes.Cell(I, 'kind') = 'intrinsic') and FRes.Cell(I, 'ext').StartsWith('System.@intrinsic.ForIn.', True) then
         Inc(Bound);
     end;
-  Assert.IsTrue((Total = 3) and (Bound = 3), pFrom + ': rows=' + IntToStr(Total) + ' intrinsic=' + IntToStr(Bound));  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST1a: GetEnumerator/MoveNext/Current = 3 implied refs per for-in
+  Assert.IsTrue((Total = 3) and (Bound = 3), pFrom + ': rows=' + IntToStr(Total) + ' intrinsic=' + IntToStr(Bound));  // dl:ok magic-literal@1fca -- REVIEWED 2026-12-03 DTEST1a: GetEnumerator/MoveNext/Current = 3 implied refs per for-in
 end;
 
 procedure TDLCrForinAnonArrayFieldTest.FifteenImpliedRefs;
 begin
-  Assert.AreEqual(15, FRes.RowCount, 'rows');  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST1a: expected implied for-in refs of the fixture
+  Assert.AreEqual(15, FRes.RowCount, 'rows');
 end;
 
 procedure TDLCrForinAnonArrayFieldTest.OwnDynIntrinsic;
@@ -201,7 +201,7 @@ begin
       if FRes.Cell(I, 'sym').StartsWith('ufaf.T', True) and (FRes.Cell(I, 'ext') = '') then
         Inc(Bound);
     end;
-  Assert.IsTrue((Total = 3) and (Bound = 3), 'RunBag: rows=' + IntToStr(Total) + ' project-bound=' + IntToStr(Bound));  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST1a: GetEnumerator/MoveNext/Current = 3 implied refs per for-in
+  Assert.IsTrue((Total = 3) and (Bound = 3), 'RunBag: rows=' + IntToStr(Total) + ' project-bound=' + IntToStr(Bound));  // dl:ok magic-literal@77f3 -- REVIEWED 2026-12-03 DTEST1a: GetEnumerator/MoveNext/Current = 3 implied refs per for-in
 end;
 
 procedure TDLCrForinAnonArrayFieldTest.PlainStaysUnbound;

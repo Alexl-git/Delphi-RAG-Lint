@@ -154,20 +154,20 @@ end;
 
 procedure TDLCrEnumCastBindTest.CheckBind(const pPhase, pMarker, pWant: string);
 begin
-  var Rows: string:= FFacts[pPhase + '|' + pMarker + '|rows'];
+  var Rows: string:= FFacts[pPhase + '|' + pMarker + '|rows'];  // dl:ok dictionary-get-without-check@57c9 -- REVIEWED 2026-12-03 DTEST1a-3: key was just stored by the fixture; a miss is a test failure
   var Got: string:= if Rows = '1' then FFacts[pPhase + '|' + pMarker + '|tq'] else 'rows=' + Rows;
   Assert.AreEqual(pWant, Got, pPhase + ' ' + pMarker);
 end;
 
 procedure TDLCrEnumCastBindTest.CheckNoEdge(const pPhase, pMarker: string);
 begin
-  Assert.AreEqual('1', FFacts[pPhase + '|' + pMarker + '|rows'], pPhase + ' ' + pMarker + ' rows');
+  Assert.AreEqual('1', FFacts[pPhase + '|' + pMarker + '|rows'], pPhase + ' ' + pMarker + ' rows');  // dl:ok dictionary-get-without-check@b9bf -- REVIEWED 2026-12-03 DTEST1a-3: key was just stored by the fixture; a miss is a test failure
   Assert.AreEqual('0', FFacts[pPhase + '|' + pMarker + '|edges'], pPhase + ' ' + pMarker + ' edges');
 end;
 
 procedure TDLCrEnumCastBindTest.CheckClassUnbound(const pPhase: string);
 begin
-  Assert.IsTrue(StrToInt(FFacts[pPhase + '|NEG-CLASS|rows']) >= 1, 'no TLibClass ref');
+  Assert.IsTrue(StrToInt(FFacts[pPhase + '|NEG-CLASS|rows']) >= 1, 'no TLibClass ref');  // dl:ok dictionary-get-without-check@bae9 -- REVIEWED 2026-12-03 DTEST1a-3: key was just stored by the fixture; a miss is a test failure
   Assert.AreEqual('0', FFacts[pPhase + '|NEG-CLASS|bound'], 'TLibClass is bound');
 end;
 

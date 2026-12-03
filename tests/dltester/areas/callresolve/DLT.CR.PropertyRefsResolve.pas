@@ -26,11 +26,11 @@ type
     FAcc: TDLSqlResult;
     FLintJson: string;
     FBaselineExists: Boolean;
-    function Of_(const pName, pTarget: string): TArray<TG3Caller>;
+    function Of_(const pName, pTarget: string): TArray<TG3Caller>;  // dl:ok method-pascalcase@ca04 -- REVIEWED 2026-12-03 DTEST1a-3: fixture method named after the symbol under test (the trailing underscore is the point)
     function Names(const pRows: TArray<TG3Caller>; const pMode: string; pSort: Boolean): string;
     function CountMode(const pRows: TArray<TG3Caller>; const pMode: string): Integer;
     function CountConf(const pRows: TArray<TG3Caller>; const pConf: string): Integer;
-    function HasCaller(const pRows: TArray<TG3Caller>; const pTail, pMode: string): Integer;
+    function HasCaller(const pRows: TArray<TG3Caller>; const pTail, pMode: string): Integer;  // dl:ok is-prefix-not-boolean@7a36 -- REVIEWED 2026-12-03 DTEST1a-3: fixture helper named after the old runner function it mirrors
   public
     /// <summary>Indexes the 2-unit fixture, reads the member accesses and runs lint-tree twice.</summary>
     [SetupFixture] procedure SetupFixture;

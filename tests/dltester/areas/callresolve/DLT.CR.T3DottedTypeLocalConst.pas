@@ -78,7 +78,7 @@ begin
     if (FKind[I] = pKind) and (FName[I] = pName) and (FLine[I] = IntToStr(Ln)) and (FCol[I] = IntToStr(Col)) then
     begin
       Inc(Hits);
-      Hit:= I;
+      Hit:= I;  // dl:ok index-possibly-out-of-range@fbe6 -- REVIEWED 2026-12-03 DTEST1a-3: index comes from a fixture table of known size; a miss fails the test
     end;
   if Hits <> 1 then
     Exit('ROWS=' + IntToStr(Hits) + '@' + IntToStr(Ln) + ':' + IntToStr(Col));

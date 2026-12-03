@@ -79,7 +79,7 @@ const
   IFACE = 'uIfaceCopy.ICopy.TransferFile';
   IMPL = 'uIfaceCopy.TImplCopy.TransferFile';
   OTHER = 'uIfaceCopy.TOtherCopy.TransferFile';
-  SITE_COUNT = 13; // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST1a: the runner's expected caller count
+  SITE_COUNT = 13;
 
 function TDLCrInterfaceDispatchBindTest.LineOf(const pNeedle: string): Integer;
 begin

@@ -65,7 +65,7 @@ function TDLCrCalledfromUsesScopeTest.LastCalledFrom(const pLines: TArray<string
 begin
   Result:= '';
   for var I: Integer:= pLo to pHi do
-    if (I >= 0) and (I <= High(pLines)) and pLines[I].Contains('Called from:') then
+    if (I >= 0) and (I <= High(pLines)) and pLines[I].Contains('Called from:') then  // dl:ok manual-inrange@da0a -- REVIEWED 2026-12-03 DTEST1a-3: bounds guard on a fixture array, clearer than a Math.InRange call
       Result:= pLines[I];
 end;
 
@@ -168,7 +168,7 @@ begin
   FPgLine:= LastCalledFrom(Lines, ICr + 1, IPg);
   FClsBlock:= '';
   for var I: Integer:= 0 to ICls do
-    if (I >= 0) and (I <= High(Lines)) then
+    if (I >= 0) and (I <= High(Lines)) then  // dl:ok manual-inrange@2072 -- REVIEWED 2026-12-03 DTEST1a-3: bounds guard on a fixture array, clearer than a Math.InRange call
       FClsBlock:= FClsBlock + Lines[I] + #10;
 end;
 

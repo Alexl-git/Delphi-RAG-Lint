@@ -72,13 +72,13 @@ end;
 
 procedure TDLCrX4rDprReceiverTest.R1DprRoutineNoReceiver;
 begin
-  var E: string:= Edge('X4RProg.dpr', 31, 'X4RLocal');  // dl:ok large-magic-number -- REVIEWED 2026-12-03 DTEST1a: expected fixture source line number
+  var E: string:= Edge('X4RProg.dpr', 31, 'X4RLocal');  // dl:ok large-magic-number@0feb -- REVIEWED 2026-12-03 DTEST1a: expected fixture source line number
   Assert.IsTrue(E = '-|X4RProg.X4RLocal', 'edge=' + E);
 end;
 
 procedure TDLCrX4rDprReceiverTest.R2UnitRoutineNoReceiver;
 begin
-  var E: string:= Edge('uX4RUnit.pas', 18, 'X4RUnitPriv');  // dl:ok large-magic-number -- REVIEWED 2026-12-03 DTEST1a: expected fixture source line number
+  var E: string:= Edge('uX4RUnit.pas', 18, 'X4RUnitPriv');  // dl:ok large-magic-number@858a -- REVIEWED 2026-12-03 DTEST1a: expected fixture source line number
   Assert.IsTrue(E = '-|uX4RUnit.X4RUnitPriv', 'edge=' + E);
 end;
 
@@ -90,7 +90,7 @@ end;
 
 procedure TDLCrX4rDprReceiverTest.C2QualifiedKeepsClassReceiver;
 begin
-  var E: string:= Edge('X4RProg.dpr', 33, 'Bar');  // dl:ok large-magic-number -- REVIEWED 2026-12-03 DTEST1a: expected fixture source line number
+  var E: string:= Edge('X4RProg.dpr', 33, 'Bar');  // dl:ok large-magic-number@be02 -- REVIEWED 2026-12-03 DTEST1a: expected fixture source line number
   Assert.IsTrue(E = 'class:X4RProg.TX4RFoo|X4RProg.TX4RFoo.Bar', 'edge=' + E);
 end;
 

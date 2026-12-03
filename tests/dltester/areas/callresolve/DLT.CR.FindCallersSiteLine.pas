@@ -220,14 +220,14 @@ begin
     end;
 end;
 
-procedure TDLCrFindCallersSiteLineTest.FixtureControl(const pArm, pName, pCaller, pTag, pConf, pMode: string);
+procedure TDLCrFindCallersSiteLineTest.FixtureControl(const pArm, pName, pCaller, pTag, pConf, pMode: string);  // dl:ok unused-parameter@50c7 -- REVIEWED 2026-12-03 DTEST1a-3: fixture routine shaped like the engine API under test; the parameters are part of the call shape being resolved
 begin
   var Site: Integer:= TG3.LineOf(FUnit, '// SITE-' + pTag);
   var Decl: Integer:= TG3.LineOf(FUnit, '// DECL-' + pTag);
   Assert.AreNotEqual(Site, Decl, pArm + ': declaration line equals site line');
 end;
 
-procedure TDLCrFindCallersSiteLineTest.JsonOneRow(const pArm, pName, pCaller, pTag, pConf, pMode: string);
+procedure TDLCrFindCallersSiteLineTest.JsonOneRow(const pArm, pName, pCaller, pTag, pConf, pMode: string);  // dl:ok unused-parameter@90eb -- REVIEWED 2026-12-03 DTEST1a-3: fixture routine shaped like the engine API under test; the parameters are part of the call shape being resolved
 begin
   var L, CL, N: Integer;
   Pick(pName, pCaller, pConf, pMode, L, CL, N);
@@ -245,7 +245,7 @@ begin
     Assert.Fail(pArm + ': no unique row (rows=' + IntToStr(N) + ')');
 end;
 
-procedure TDLCrFindCallersSiteLineTest.JsonCallerLineIsDecl(const pArm, pName, pCaller, pTag, pConf, pMode: string);
+procedure TDLCrFindCallersSiteLineTest.JsonCallerLineIsDecl(const pArm, pName, pCaller, pTag, pConf, pMode: string);  // dl:ok duplicate-code@7859 -- REVIEWED 2026-12-03 DTEST1a-3: fixture/test scaffolding repeated per twin on purpose; each twin stays standalone like its old runner
 begin
   var L, CL, N: Integer;
   Pick(pName, pCaller, pConf, pMode, L, CL, N);
@@ -255,7 +255,7 @@ begin
     Assert.Fail(pArm + ': no unique row (rows=' + IntToStr(N) + ')');
 end;
 
-procedure TDLCrFindCallersSiteLineTest.TextPrintsSiteLine(const pArm, pName, pCaller, pTag, pConf, pMode: string);
+procedure TDLCrFindCallersSiteLineTest.TextPrintsSiteLine(const pArm, pName, pCaller, pTag, pConf, pMode: string);  // dl:ok unused-parameter@8da5 -- REVIEWED 2026-12-03 DTEST1a-3: fixture routine shaped like the engine API under test; the parameters are part of the call shape being resolved
 begin
   var Site: Integer:= TG3.LineOf(FUnit, '// SITE-' + pTag);
   var Txt: string:= TDLEngine.Run(['query', 'find-callers', '--name', pName, '--resolved', '--db', FDb], FWork).StdOut;

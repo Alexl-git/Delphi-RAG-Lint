@@ -125,7 +125,7 @@ end;
 
 procedure TDLCrIncludeHostRefsTest.IncludesProducedRefs;
 begin
-  Assert.IsTrue(FRows.RowCount >= 25, 'refs: ' + IntToStr(FRows.RowCount));  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST1a: minimum ref count from the old runner check
+  Assert.IsTrue(FRows.RowCount >= 25, 'refs: ' + IntToStr(FRows.RowCount));  // dl:ok magic-literal@1aea,large-magic-number@1aea -- REVIEWED 2026-12-03 DTEST1a: minimum ref count from the old runner check
 end;
 
 procedure TDLCrIncludeHostRefsTest.HostTypeQualifier;
@@ -135,7 +135,7 @@ end;
 
 procedure TDLCrIncludeHostRefsTest.HiddenLocalType;
 begin
-  Expect('IncHostH_impl.inc', 3, 'THidden', 'type_use', 'IncHostH.pas:27');  // dl:ok large-magic-number -- REVIEWED 2026-12-03 DTEST1a: expected fixture source line number
+  Expect('IncHostH_impl.inc', 3, 'THidden', 'type_use', 'IncHostH.pas:27');
 end;
 
 procedure TDLCrIncludeHostRefsTest.SelfMethodCall;
@@ -145,22 +145,22 @@ end;
 
 procedure TDLCrIncludeHostRefsTest.HostRoutineCall;
 begin
-  Expect('IncHostH_impl.inc', 6, 'HostProc', 'call', 'IncHostH.pas:21');  // dl:ok large-magic-number -- REVIEWED 2026-12-03 DTEST1a: expected fixture source line number
+  Expect('IncHostH_impl.inc', 6, 'HostProc', 'call', 'IncHostH.pas:21');
 end;
 
 procedure TDLCrIncludeHostRefsTest.HostGlobalWrite;
 begin
-  Expect('IncHostH_impl.inc', 7, 'gHost', 'write', 'IncHostH.pas:19');  // dl:ok large-magic-number -- REVIEWED 2026-12-03 DTEST1a: expected fixture source line number
+  Expect('IncHostH_impl.inc', 7, 'gHost', 'write', 'IncHostH.pas:19');
 end;
 
 procedure TDLCrIncludeHostRefsTest.HostConstRead;
 begin
-  Expect('IncHostH_impl.inc', 7, 'cHost', 'read', 'IncHostH.pas:16');  // dl:ok large-magic-number -- REVIEWED 2026-12-03 DTEST1a: expected fixture source line number
+  Expect('IncHostH_impl.inc', 7, 'cHost', 'read', 'IncHostH.pas:16');
 end;
 
 procedure TDLCrIncludeHostRefsTest.HostFnParenless;
 begin
-  Expect('IncHostH_impl.inc', 7, 'HostFn', 'read', 'IncHostH.pas:22');  // dl:ok large-magic-number -- REVIEWED 2026-12-03 DTEST1a: expected fixture source line number
+  Expect('IncHostH_impl.inc', 7, 'HostFn', 'read', 'IncHostH.pas:22');
 end;
 
 procedure TDLCrIncludeHostRefsTest.UsedUnitConst;
@@ -180,12 +180,12 @@ end;
 
 procedure TDLCrIncludeHostRefsTest.HostTypeInFreeRoutine;
 begin
-  Expect('IncHostH_impl.inc', 14, 'THost', 'type_use', 'IncHostH.pas:9');  // dl:ok large-magic-number -- REVIEWED 2026-12-03 DTEST1a: expected fixture source line number
+  Expect('IncHostH_impl.inc', 14, 'THost', 'type_use', 'IncHostH.pas:9');
 end;
 
 procedure TDLCrIncludeHostRefsTest.HostCreateReceiver;
 begin
-  Expect('IncHostH_impl.inc', 16, 'THost', 'read', 'IncHostH.pas:9');  // dl:ok large-magic-number -- REVIEWED 2026-12-03 DTEST1a: expected fixture source line number
+  Expect('IncHostH_impl.inc', 16, 'THost', 'read', 'IncHostH.pas:9');
 end;
 
 procedure TDLCrIncludeHostRefsTest.HostProcHasCallEdge;

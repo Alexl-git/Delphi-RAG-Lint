@@ -136,7 +136,7 @@ end;
 
 procedure TDLCrBindNearestWinsTest.EdgeMapPopulated;
 begin
-  Assert.IsTrue(FEdges.Count >= 10, 'rows=' + FEdges.Count.ToString);
+  Assert.IsTrue(FEdges.Count >= 10, 'rows=' + FEdges.Count.ToString);  // dl:ok magic-literal@2c7f -- REVIEWED 2026-12-03 DTEST1a-3: expected count/index/limit of the old runner check, a test fixture value
 end;
 
 procedure TDLCrBindNearestWinsTest.OverrideOwnEdge;

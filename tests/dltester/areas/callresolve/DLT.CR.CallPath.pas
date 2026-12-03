@@ -170,7 +170,7 @@ end;
 
 procedure TDLCrCallPathTest.JsonFourNodes;
 begin
-  Assert.IsTrue(Length(FPath) = 4, 'path nodes: ' + IntToStr(Length(FPath)));  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST1a: expected edge count/index of the old runner check
+  Assert.IsTrue(Length(FPath) = 4, 'path nodes: ' + IntToStr(Length(FPath)));  // dl:ok magic-literal@0472 -- REVIEWED 2026-12-03 DTEST1a: expected edge count/index of the old runner check
 end;
 
 procedure TDLCrCallPathTest.JsonFirstNode;
@@ -180,7 +180,7 @@ end;
 
 procedure TDLCrCallPathTest.JsonLastNode;
 begin
-  Assert.IsTrue((Length(FPath) > 3) and (FPath[3] = 'callchain.TChainD.StepD'), 'path[3]');  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST1a: expected edge count/index of the old runner check
+  Assert.IsTrue((Length(FPath) > 3) and (FPath[3] = 'callchain.TChainD.StepD'), 'path[3]');  // dl:ok magic-literal@981b -- REVIEWED 2026-12-03 DTEST1a: expected edge count/index of the old runner check
 end;
 
 procedure TDLCrCallPathTest.NoPathExitOne;

@@ -102,7 +102,7 @@ begin
         Break;
     end;
     if D >= 1 then
-      Inner:= Inner + Ch;
+      Inner:= Inner + Ch;  // dl:ok concat-in-loop@a7b1 -- REVIEWED 2026-12-03 DTEST1a-3: short test-side string, a handful of iterations
   end;
   Inner:= Trim(Inner);
   if Inner = '' then
@@ -258,7 +258,7 @@ end;
 procedure TDLCrOverloadArityTest.Pick2BindsThreeArg;
 begin
   var E: TArityEdge;
-  Assert.IsTrue(ByArity(2, 'Pick', E) and (E.TargetArity = 3), 'target arity=' + IntToStr(E.TargetArity));  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST1a: expected overload arity from the old runner
+  Assert.IsTrue(ByArity(2, 'Pick', E) and (E.TargetArity = 3), 'target arity=' + IntToStr(E.TargetArity));  // dl:ok magic-literal@80d8 -- REVIEWED 2026-12-03 DTEST1a: expected overload arity from the old runner
 end;
 
 procedure TDLCrOverloadArityTest.Pick2Certain;
@@ -288,7 +288,7 @@ end;
 procedure TDLCrOverloadArityTest.MultilineCountsThree;
 begin
   var E: TArityEdge;
-  Assert.IsTrue(ByName('DriveMultiline', 'Pick', E) and (E.TargetArity = 3), 'target arity=' + IntToStr(E.TargetArity));  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST1a: expected overload arity from the old runner
+  Assert.IsTrue(ByName('DriveMultiline', 'Pick', E) and (E.TargetArity = 3), 'target arity=' + IntToStr(E.TargetArity));  // dl:ok magic-literal@21b2 -- REVIEWED 2026-12-03 DTEST1a: expected overload arity from the old runner
 end;
 
 procedure TDLCrOverloadArityTest.SameArityStaysUncertain;

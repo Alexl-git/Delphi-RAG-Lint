@@ -276,7 +276,7 @@ begin
     if not Found then
       Inc(Lost);
   end;
-  Assert.IsTrue((CertDriver = 4) and (Dbl = 0) and (Lost = 0),  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST1a: four certain Driver rows from the old runner check
+  Assert.IsTrue((CertDriver = 4) and (Dbl = 0) and (Lost = 0),  // dl:ok magic-literal@751c -- REVIEWED 2026-12-03 DTEST1a: four certain Driver rows from the old runner check
     'certain=' + IntToStr(CertDriver) + ' doubleListed=' + IntToStr(Dbl) + ' lostCallbacks=' + IntToStr(Lost));
 end;
 
@@ -311,7 +311,7 @@ begin
     for var I: Integer in ReadRows(Db, Work, LineOf(Use, 'POS-METHOD'), 'Tick') do
       if MR.Cell(I, 'tid') <> '' then
         Inc(Meth);
-    Assert.IsTrue(Scoped and (Total = 3) and (Still = 0) and (Meth = 1),  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST1a: three Driver reads from the old runner check
+    Assert.IsTrue(Scoped and (Total = 3) and (Still = 0) and (Meth = 1),  // dl:ok magic-literal@83ed -- REVIEWED 2026-12-03 DTEST1a: three Driver reads from the old runner check
       'scoped=' + BoolToStr(Scoped, True) + ' reads=' + IntToStr(Total) + ' stillBound=' + IntToStr(Still) + ' methodEdge=' + IntToStr(Meth));
   finally
     TDLWorkDir.Drop(Work);

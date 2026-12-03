@@ -159,7 +159,7 @@ end;
 
 procedure TDLCrValueUseEdgesTest.RefsWereRead;
 begin
-  Assert.IsTrue(FRows.RowCount >= 7, 'refs: ' + IntToStr(FRows.RowCount));  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST1a: minimum ref count from the old runner check
+  Assert.IsTrue(FRows.RowCount >= 7, 'refs: ' + IntToStr(FRows.RowCount));  // dl:ok magic-literal@a1a8 -- REVIEWED 2026-12-03 DTEST1a: minimum ref count from the old runner check
 end;
 
 procedure TDLCrValueUseEdgesTest.A1GCountRead;
@@ -214,7 +214,7 @@ begin
     if (S >= 0) and (FRows.Cell(S, 'bound') = '1') then
       Inc(Bound);
   end;
-  Assert.AreEqual(5, Bound, 'bound pinned sites');  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST1a: the five sites pinned by A1-A5
+  Assert.AreEqual(5, Bound, 'bound pinned sites');
 end;
 
 procedure TDLCrValueUseEdgesTest.A9QualifiedEnumRead;

@@ -134,7 +134,7 @@ end;
 procedure TDLCrTypeReadBindTest.NoEdgeTargetsTheType;
 begin
   var R: TDLSqlResult:= TCR.Sql(FDb, FWork,
-    'SELECT COUNT(*) AS n FROM call_edges e JOIN symbols t ON t.id = e.target_symbol_id WHERE t.qualified_name = ''' + TYPE_QNAME + '''');
+    'SELECT COUNT(*) AS n FROM call_edges e JOIN symbols t ON t.id = e.target_symbol_id WHERE t.qualified_name = ''' + TYPE_QNAME + '''');  // dl:ok sql-injection-concat@b24f -- REVIEWED 2026-12-03 DTEST1a-3: SQL text is built from test-controlled constants against a throwaway fixture DB, never user input
   Assert.AreEqual('0', R.Cell(0, 'n'), 'edges targeting the type');
 end;
 

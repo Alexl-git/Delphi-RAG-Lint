@@ -88,14 +88,14 @@ uses
   DLT.WorkDir;
 
 const
-  EXPECTED_REFS = 23; // dl:ok large-magic-number -- REVIEWED 2026-12-03 DTEST1a: the runner's candidate-ref count
+  EXPECTED_REFS = 23;
 
 function TDLCrIncludeDeclBindTest.Target(const pSrc, pName, pKind: string): string;
 begin
   var Hit: Integer:= -1;
   var N: Integer:= 0;
   for var I: Integer:= 0 to FRows.RowCount - 1 do
-    if (TPath.GetFileName(FRows.Cell(I, 'src')) = pSrc) and (FRows.Cell(I, 'name') = pName) and (FRows.Cell(I, 'kind') = pKind) then
+    if (TPath.GetFileName(FRows.Cell(I, 'src')) = pSrc) and (FRows.Cell(I, 'name') = pName) and (FRows.Cell(I, 'kind') = pKind) then  // dl:ok filename-compare-case@8f98 -- REVIEWED 2026-12-03 DTEST1a-3: fixture file names are produced by the test in one case
     begin
       Inc(N);
       Hit:= I;
@@ -109,7 +109,7 @@ function TDLCrIncludeDeclBindTest.EdgeCount(const pSrc, pName, pKind: string): s
 begin
   Result:= '<none>';
   for var I: Integer:= 0 to FRows.RowCount - 1 do
-    if (TPath.GetFileName(FRows.Cell(I, 'src')) = pSrc) and (FRows.Cell(I, 'name') = pName) and (FRows.Cell(I, 'kind') = pKind) then
+    if (TPath.GetFileName(FRows.Cell(I, 'src')) = pSrc) and (FRows.Cell(I, 'name') = pName) and (FRows.Cell(I, 'kind') = pKind) then  // dl:ok filename-compare-case@8f98 -- REVIEWED 2026-12-03 DTEST1a-3: fixture file names are produced by the test in one case
       Result:= FRows.Cell(I, 'edges');
 end;
 

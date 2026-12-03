@@ -58,7 +58,7 @@ begin
   for var L: string in FLines do
   begin
     var P: TArray<string>:= L.Split(['|']);
-    if (Length(P) >= 3) and (P[1] = pQName) and (P[2] = pConf) then  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST1a: record field index / minimum edge count from the old runner check
+    if (Length(P) >= 3) and (P[1] = pQName) and (P[2] = pConf) then  // dl:ok magic-literal@3d68 -- REVIEWED 2026-12-03 DTEST1a: record field index / minimum edge count from the old runner check
       Exit(True);
   end;
 end;
@@ -93,7 +93,7 @@ end;
 
 procedure TDLCrResolveTargetsTest.EdgesPopulated;
 begin
-  Assert.IsTrue(Length(FLines) >= 5, 'edges: ' + IntToStr(Length(FLines)));  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST1a: record field index / minimum edge count from the old runner check
+  Assert.IsTrue(Length(FLines) >= 5, 'edges: ' + IntToStr(Length(FLines)));  // dl:ok magic-literal@c851 -- REVIEWED 2026-12-03 DTEST1a: record field index / minimum edge count from the old runner check
 end;
 
 procedure TDLCrResolveTargetsTest.FieldReceiverCertain;
@@ -123,7 +123,7 @@ end;
 
 procedure TDLCrResolveTargetsTest.NoCreateFreeEdges;
 begin
-  Assert.IsTrue(Length(FLines) >= 5, 'positive control: edges were dumped');  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST1a: record field index / minimum edge count from the old runner check
+  Assert.IsTrue(Length(FLines) >= 5, 'positive control: edges were dumped');  // dl:ok magic-literal@e571 -- REVIEWED 2026-12-03 DTEST1a: record field index / minimum edge count from the old runner check
   for var L: string in FLines do
     Assert.IsFalse(TRegEx.IsMatch(L.Split(['|'])[1], '\.(Create|Free)$'), 'spurious edge: ' + L);
 end;

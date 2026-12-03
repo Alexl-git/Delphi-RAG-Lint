@@ -71,7 +71,7 @@ uses
   DLT.WorkDir;
 
 const
-  MIN_ROWS = 14; // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST1a: the runner's lower bound of call rows
+  MIN_ROWS = 14;
 
 function TDLCrOverloadExactVarTypeTest.SiteRow(const pFrom: string): Integer;
 begin

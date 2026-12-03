@@ -130,7 +130,7 @@ begin
   FLines:= TFile.ReadAllLines(TPath.Combine(Src, 'uRl.pas'));
   FChain12:= 'S';
   for var I: Integer:= 1 to CHAIN_LINKS do
-    FChain12:= FChain12 + LINK;
+    FChain12:= FChain12 + LINK;  // dl:ok concat-in-loop@506b -- REVIEWED 2026-12-03 DTEST1a-3: short test-side string, a handful of iterations
   { R7: a for-in over an iterable that fits the 4096 cap, so <iterable>.GetEnumerator() does not. }
   var Dir7: string:= TPath.Combine(FWork, 'forin7');
   TDirectory.CreateDirectory(Dir7);
@@ -204,14 +204,14 @@ procedure TDLCrReceiverTextLongTest.R3IndexAccessCarriesChain;
 begin
   var A, B, C: string;
   RefAt(LineOf('[1];'), '[]', 'index-access', A, B, C);
-  Assert.IsTrue(A = FChain12, 'rcv=' + A.Substring(0, Min(40, Length(A))));
+  Assert.IsTrue(A = FChain12, 'rcv=' + A.Substring(0, Min(40, Length(A))));  // dl:ok large-magic-number@26d1,magic-literal@26d1 -- REVIEWED 2026-12-03 DTEST1a-3: cap or expected value of the old runner check, a test fixture value
 end;
 
 procedure TDLCrReceiverTextLongTest.R4PastCapIsSentinel;
 begin
   var A, B, C: string;
   RefAt(LineOf('.MLen;', 2), 'MLen', 'member-access', A, B, C);
-  Assert.IsTrue(A = '(?)', 'rcv=' + A.Substring(0, Min(40, Length(A))));
+  Assert.IsTrue(A = '(?)', 'rcv=' + A.Substring(0, Min(40, Length(A))));  // dl:ok large-magic-number@2e1f,magic-literal@2e1f -- REVIEWED 2026-12-03 DTEST1a-3: cap or expected value of the old runner check, a test fixture value
 end;
 
 procedure TDLCrReceiverTextLongTest.R4NotBoundToGlobal;
@@ -225,14 +225,14 @@ procedure TDLCrReceiverTextLongTest.R5ReceiverTextWholeChain;
 begin
   var A, B, C: string;
   RefAt(LineOf('.Replace(''x'', ''y'').MCall(''tail'');'), 'MCall', 'call', A, B, C);
-  Assert.IsTrue(A = FChain12 + '.Replace(''x'',''y'')', 'len=' + IntToStr(Length(A)) + ' rcv=' + A.Substring(0, Min(40, Length(A))));
+  Assert.IsTrue(A = FChain12 + '.Replace(''x'',''y'')', 'len=' + IntToStr(Length(A)) + ' rcv=' + A.Substring(0, Min(40, Length(A))));  // dl:ok large-magic-number@2fe2,magic-literal@2fe2 -- REVIEWED 2026-12-03 DTEST1a-3: cap or expected value of the old runner check, a test fixture value
 end;
 
 procedure TDLCrReceiverTextLongTest.R6TypedChainReceiverText;
 begin
   var Want: string:= 'N.Next';
   for var I: Integer:= 1 to TYPED_LINKS do
-    Want:= Want + '.Self2.Next';
+    Want:= Want + '.Self2.Next';  // dl:ok concat-in-loop@0580 -- REVIEWED 2026-12-03 DTEST1a-3: short test-side string, a handful of iterations
   Want:= Want + '.Self2';
   var A, B, C: string;
   RefAt(LineOf('.Self2.Foo;'), 'Foo', 'call', A, B, C);

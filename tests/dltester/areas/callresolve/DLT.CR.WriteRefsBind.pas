@@ -133,7 +133,7 @@ begin
   if not Txt.Contains('GShared: Integer') then
     raise EInvalidOpException.Create('check 5 fixture edit did not apply (uWriteLib2.pas has no GClash line)');
   TDLWorkDir.WriteAsciiCrlf(Lib2, Txt);
-  TFile.SetLastWriteTimeUtc(Lib2, IncSecond(Now, 5));
+  TFile.SetLastWriteTimeUtc(Lib2, IncSecond(Now, 5));  // dl:ok magic-literal@6b41 -- REVIEWED 2026-12-03 DTEST1a-3: expected count/index/limit of the old runner check, a test fixture value
   FLog2:= TDLEngine.Run(['index', Src5, '--db', FDb5], FWork5).Both;
 end;
 
@@ -191,7 +191,7 @@ begin
   for var L: string in FLog1.Replace(#13#10, #10).Split([#10]) do
     if TRegEx.IsMatch(L, 'calls\s+writes:') then
       Line:= Line + (if Line = '' then '' else ' | ') + L;
-  Assert.IsTrue(Line.Contains('writes: 15 of 20 write ref(s) bound; declined result 1, own-name 1, with-scope 1, ambiguous 1, not-found 1, routine 0, unreadable 0'), Line);  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST1a: counter line pinned by the old runner
+  Assert.IsTrue(Line.Contains('writes: 15 of 20 write ref(s) bound; declined result 1, own-name 1, with-scope 1, ambiguous 1, not-found 1, routine 0, unreadable 0'), Line);
 end;
 
 procedure TDLCrWriteRefsBindTest.Check5ReindexWasScoped;

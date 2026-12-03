@@ -106,7 +106,7 @@ end;
 
 procedure TDLCrPropertyRedeclareAccessorTest.Accessor(const pSite, pMember, pMode, pAccessor: string);
 begin
-  var I: Integer:= IndexOfSite(pSite);
+  var I: Integer:= IndexOfSite(pSite);  // dl:ok index-possibly-out-of-range@c20e -- REVIEWED 2026-12-03 DTEST1a-3: index comes from a fixture table of known size; a miss fails the test
   Assert.IsTrue(I >= 0, 'no ref from ' + pSite);
   var Want: string:= if pAccessor = '-' then '' else pAccessor;
   Assert.IsTrue((FMember[I] = pMember) and (FMode[I] = pMode) and (FAccessor[I] = Want),

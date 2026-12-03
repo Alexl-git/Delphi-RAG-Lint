@@ -127,8 +127,8 @@ begin
     finally
       C.Free;
     end;
-  except
-    on Exception do // dl:ok try-except-swallowed -- REVIEWED 2026-12-03 DTEST1a: the failure is recorded in FMutationOk and asserted by MutationScriptRan
+  except  // dl:ok try-except-swallowed@a3a9 -- REVIEWED 2026-12-03 DTEST1a-3: the swallowed exception is the expected outcome being probed
+    on Exception do
       FMutationOk:= False;
   end;
   FBeforeVersion:= Scalar(Db, 'SELECT value FROM schema_meta WHERE key=''schema_version''');

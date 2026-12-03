@@ -72,13 +72,13 @@ end;
 
 procedure TDLCrGenericConstraintTypeuseTest.G2PlainHeritageBound;
 begin
-  var G2: string:= Bound(23, 'IMicX');  // dl:ok large-magic-number -- REVIEWED 2026-12-03 DTEST1a: expected fixture source line number
+  var G2: string:= Bound(23, 'IMicX');  // dl:ok large-magic-number@7842 -- REVIEWED 2026-12-03 DTEST1a: expected fixture source line number
   Assert.IsTrue(TRegEx.IsMatch(G2, '^\d+$'), 'symbol=' + G2);
 end;
 
 procedure TDLCrGenericConstraintTypeuseTest.G1GenericHeritageBound;
 begin
-  var G2: string:= Bound(23, 'IMicX');  // dl:ok large-magic-number -- REVIEWED 2026-12-03 DTEST1a: expected fixture source line number
+  var G2: string:= Bound(23, 'IMicX');  // dl:ok large-magic-number@7842 -- REVIEWED 2026-12-03 DTEST1a: expected fixture source line number
   var G1: string:= Bound(20, 'IMicX', 30);
   Assert.IsTrue(TRegEx.IsMatch(G1, '^\d+$') and (G1 = G2), 'symbol=' + G1 + ' control=' + G2);
 end;
@@ -91,7 +91,7 @@ end;
 
 procedure TDLCrGenericConstraintTypeuseTest.C1ParameterStaysUnbound;
 begin
-  var C1: string:= Bound(27, 'TItem');  // dl:ok large-magic-number -- REVIEWED 2026-12-03 DTEST1a: expected fixture source line number
+  var C1: string:= Bound(27, 'TItem');  // dl:ok large-magic-number@eff3 -- REVIEWED 2026-12-03 DTEST1a: expected fixture source line number
   Assert.AreEqual('-', C1, 'symbol');
 end;
 

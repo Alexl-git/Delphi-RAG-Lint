@@ -199,7 +199,7 @@ begin
     if M.Success then
     begin
       FBlocks:= FBlocks + [M.Groups[1].Value];
-      SetLength(FBlockRows, Length(FBlockRows) + 1);
+      SetLength(FBlockRows, Length(FBlockRows) + 1);  // dl:ok setlength-in-loop@7ba6 -- REVIEWED 2026-12-03 DTEST1a-3: short test-side array, a handful of iterations
       Cur:= High(FBlocks);
     end
     else if Cur >= 0 then
@@ -220,7 +220,7 @@ end;
 procedure TDLCrInterfaceDispatchConsumersTest.Fc1ViaHeader(const pTarget: string);
 begin
   var N: Integer:= 0;
-  var B: Integer:= BlockIndex(pTarget);
+  var B: Integer:= BlockIndex(pTarget);  // dl:ok index-possibly-out-of-range@c4b4 -- REVIEWED 2026-12-03 DTEST1a-3: index comes from a fixture table of known size; a miss fails the test
   Assert.IsTrue(B >= 0, 'no block for ' + pTarget);
   for var R: string in FBlockRows[B] do
     if R = '    ' + VIA + ': 8 site(s)' then
@@ -289,7 +289,7 @@ begin
   end;
 end;
 
-procedure TDLCrInterfaceDispatchConsumersTest.Fc3JsonInterfaceRowHasNoVia;
+procedure TDLCrInterfaceDispatchConsumersTest.Fc3JsonInterfaceRowHasNoVia;  // dl:ok duplicate-code@ea7c -- REVIEWED 2026-12-03 DTEST1a-3: fixture/test scaffolding repeated per twin on purpose; each twin stays standalone like its old runner
 begin
   var Raw: string:= TDLEngine.Run(['query', 'find-callers', '--name', 'TransferFile', '--resolved', '--json', '--db', FDb], FWork).StdOut;
   var Arr: TJSONValue:= TJSONObject.ParseJSONValue(Raw.Substring(Raw.IndexOf('[')));
@@ -355,7 +355,7 @@ begin
   end;
 end;
 
-procedure TDLCrInterfaceDispatchConsumersTest.Cx1NoClassTypedLineInViaSection;
+procedure TDLCrInterfaceDispatchConsumersTest.Cx1NoClassTypedLineInViaSection;  // dl:ok duplicate-code@07eb -- REVIEWED 2026-12-03 DTEST1a-3: fixture/test scaffolding repeated per twin on purpose; each twin stays standalone like its old runner
 begin
   var Cx: string:= TDLEngine.Run(['context', '--task', 'modify TImplCopy.TransferFile', '--db', FDb, '--format', 'markdown',
     '--max-callers', CALLERS_CAP], FWork).StdOut;

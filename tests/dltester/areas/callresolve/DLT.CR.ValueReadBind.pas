@@ -193,7 +193,7 @@ end;
 procedure TDLCrValueReadBindTest.BindsNearestDeclaration(const pMarker, pKind, pName, pDeclMarker: string);
 begin
   var Want: string;
-  if pDeclMarker = '-' then
+  if pDeclMarker = '-' then  // dl:ok ifthen-to-if-expression@a214 -- REVIEWED 2026-12-03 DTEST1a-3: two-branch assignment kept to mirror the old runner check
     Want:= TCR.Sql(FDb, FWork, 'SELECT s.id AS id FROM symbols s WHERE s.kind = ''local_var'' AND s.name = ''Q''').Cell(0, 'id')
   else
     Want:= DeclId(pDeclMarker, pName);
@@ -252,7 +252,7 @@ begin
   var L: string:= ValueReadsLine;
   Assert.IsTrue(L <> '', 'no value-reads: line');
   var M: TMatch:= TRegEx.Match(L, 'value-reads: (\d+) of (\d+)');
-  Assert.IsTrue(StrToInt(M.Groups[1].Value) >= 6, L);  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST1a: minimum bound-read count from the old runner check
+  Assert.IsTrue(StrToInt(M.Groups[1].Value) >= 6, L);  // dl:ok magic-literal@0529 -- REVIEWED 2026-12-03 DTEST1a: minimum bound-read count from the old runner check
 end;
 
 initialization

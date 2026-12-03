@@ -108,7 +108,7 @@ end;
 
 function TDLCrUnitQualifiedValueBindTest.SymbolId(const pQName: string): string;
 begin
-  var R: TDLSqlResult:= TCR.Sql(FDb, FWork, 'SELECT id FROM symbols WHERE qualified_name = ''' + pQName + '''');
+  var R: TDLSqlResult:= TCR.Sql(FDb, FWork, 'SELECT id FROM symbols WHERE qualified_name = ''' + pQName + '''');  // dl:ok sql-injection-concat@8180 -- REVIEWED 2026-12-03 DTEST1a-3: SQL text is built from test-controlled constants against a throwaway fixture DB, never user input
   if R.RowCount <> 1 then
     raise EInvalidOpException.Create('expected ONE symbol ''' + pQName + ''', found ' + IntToStr(R.RowCount));
   Result:= R.Cell(0, 'id');

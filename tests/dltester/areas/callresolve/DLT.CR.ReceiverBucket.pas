@@ -65,7 +65,7 @@ uses
 
 const
   /// Padding routines that shift the fixture's symbol ids (see the remarks of the fixture class).
-  FILLER_ROUTINES = 200;  // dl:ok large-magic-number -- REVIEWED 2026-12-03 DTEST1a: pad size, only has to exceed the symbol count of any other fixture
+  FILLER_ROUTINES = 200;
 
 procedure TDLCrReceiverBucketTest.SetupFixture;
 begin

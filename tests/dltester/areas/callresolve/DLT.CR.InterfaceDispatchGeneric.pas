@@ -221,7 +221,7 @@ end;
 
 procedure TDLCrInterfaceDispatchGenericTest.FourReaderOverloads;
 begin
-  Assert.IsTrue(FBase.RowCount = 4, 'n=' + FBase.RowCount.ToString);
+  Assert.IsTrue(FBase.RowCount = 4, 'n=' + FBase.RowCount.ToString);  // dl:ok magic-literal@d01c -- REVIEWED 2026-12-03 DTEST1a-3: expected count/index/limit of the old runner check, a test fixture value
 end;
 
 procedure TDLCrInterfaceDispatchGenericTest.Overload1;
@@ -241,7 +241,7 @@ end;
 
 procedure TDLCrInterfaceDispatchGenericTest.Overload4;
 begin
-  CheckOverload(3);
+  CheckOverload(3);  // dl:ok magic-literal@fd7e -- REVIEWED 2026-12-03 DTEST1a-3: expected count/index/limit of the old runner check, a test fixture value
 end;
 
 initialization

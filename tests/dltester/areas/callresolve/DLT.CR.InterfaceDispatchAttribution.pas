@@ -105,7 +105,7 @@ end;
 procedure TDLCrInterfaceDispatchAttributionTest.CheckA1(pIdx: Integer);
 begin
   Assert.IsTrue(pIdx <= High(FIntf), 'site ' + pIdx.ToString + ' missing');
-  var I: Integer:= FIntf[pIdx];
+  var I: Integer:= FIntf[pIdx];  // dl:ok index-possibly-out-of-range@3245 -- REVIEWED 2026-12-03 DTEST1a-3: index comes from a fixture table of known size; a miss fails the test
   Assert.IsTrue((FRows.Cell(I, 'conf') = 'certain') and (FRows.Cell(I, 'tgt') = 'uRB5.ICopy.TransferFile') and (FRows.Cell(I, 'sid') = '1'),
     'got ' + FRows.Cell(I, 'conf') + ' ' + FRows.Cell(I, 'tgt') + ' sid=' + FRows.Cell(I, 'sid'));
 end;
@@ -113,7 +113,7 @@ end;
 procedure TDLCrInterfaceDispatchAttributionTest.CheckA2(pIdx: Integer);
 begin
   Assert.IsTrue(pIdx <= High(FIntf), 'site ' + pIdx.ToString + ' missing');
-  Assert.AreEqual('interface', FRows.Cell(FIntf[pIdx], 'pk'), 'derived dispatch kind');
+  Assert.AreEqual('interface', FRows.Cell(FIntf[pIdx], 'pk'), 'derived dispatch kind');  // dl:ok index-possibly-out-of-range@0f27 -- REVIEWED 2026-12-03 DTEST1a-3: index comes from a fixture table of known size; a miss fails the test
 end;
 
 procedure TDLCrInterfaceDispatchAttributionTest.IndexBuilt;
@@ -123,12 +123,12 @@ end;
 
 procedure TDLCrInterfaceDispatchAttributionTest.SevenSitesRead;
 begin
-  Assert.IsTrue(FRows.RowCount = 7, 'rows=' + FRows.RowCount.ToString);
+  Assert.IsTrue(FRows.RowCount = 7, 'rows=' + FRows.RowCount.ToString);  // dl:ok magic-literal@5cca -- REVIEWED 2026-12-03 DTEST1a-3: expected count/index/limit of the old runner check, a test fixture value
 end;
 
 procedure TDLCrInterfaceDispatchAttributionTest.SixInterfaceSites;
 begin
-  Assert.IsTrue(Length(FIntf) = 6, 'interface-shaped sites=' + Length(FIntf).ToString);
+  Assert.IsTrue(Length(FIntf) = 6, 'interface-shaped sites=' + Length(FIntf).ToString);  // dl:ok magic-literal@d7b2 -- REVIEWED 2026-12-03 DTEST1a-3: expected count/index/limit of the old runner check, a test fixture value
 end;
 
 procedure TDLCrInterfaceDispatchAttributionTest.A1Local;
@@ -163,32 +163,32 @@ end;
 
 procedure TDLCrInterfaceDispatchAttributionTest.A1DerivedInterfaceField;
 begin
-  CheckA1(3);
+  CheckA1(3);  // dl:ok magic-literal@f01a -- REVIEWED 2026-12-03 DTEST1a-3: expected count/index/limit of the old runner check, a test fixture value
 end;
 
 procedure TDLCrInterfaceDispatchAttributionTest.A2DerivedInterfaceField;
 begin
-  CheckA2(3);
+  CheckA2(3);  // dl:ok magic-literal@22ee -- REVIEWED 2026-12-03 DTEST1a-3: expected count/index/limit of the old runner check, a test fixture value
 end;
 
 procedure TDLCrInterfaceDispatchAttributionTest.A1FunctionResult;
 begin
-  CheckA1(4);
+  CheckA1(4);  // dl:ok magic-literal@05d3 -- REVIEWED 2026-12-03 DTEST1a-3: expected count/index/limit of the old runner check, a test fixture value
 end;
 
 procedure TDLCrInterfaceDispatchAttributionTest.A2FunctionResult;
 begin
-  CheckA2(4);
+  CheckA2(4);  // dl:ok magic-literal@b3c7 -- REVIEWED 2026-12-03 DTEST1a-3: expected count/index/limit of the old runner check, a test fixture value
 end;
 
 procedure TDLCrInterfaceDispatchAttributionTest.A1WithStatement;
 begin
-  CheckA1(5);
+  CheckA1(5);  // dl:ok magic-literal@62f5 -- REVIEWED 2026-12-03 DTEST1a-3: expected count/index/limit of the old runner check, a test fixture value
 end;
 
 procedure TDLCrInterfaceDispatchAttributionTest.A2WithStatement;
 begin
-  CheckA2(5);
+  CheckA2(5);  // dl:ok magic-literal@4836 -- REVIEWED 2026-12-03 DTEST1a-3: expected count/index/limit of the old runner check, a test fixture value
 end;
 
 procedure TDLCrInterfaceDispatchAttributionTest.A1NoEdgeToImplementors;
