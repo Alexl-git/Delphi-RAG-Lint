@@ -279,7 +279,7 @@ function Resolve-OldEngine([string]$explicit) {
     foreach ($d in (Get-ChildItem -LiteralPath 'C:\TEMP' -Directory -Filter 'rel-*' -ErrorAction SilentlyContinue)) {
       if ($d.Name -notmatch '^rel-(\d+\.\d+\.\d+)') { continue }
       $v = [version]$Matches[1]
-      $exe = Join-Path $d.FullName ("drag-lint-v{0}-win64\drag-lint.exe" -f ($d.Name -replace '^rel-',''))
+      $exe = Join-Path $d.FullName ("drag-lint-v{0}-win64\drag-lint.exe" -f ($d.Name -replace '^rel-',''))   # exe-freshness: absent -- a C:\TEMP\rel-* release engine, never a target of this tree
       if ($v -lt $cur -and $v -gt $bestV -and (Test-Path -LiteralPath $exe)) { $best = $exe; $bestV = $v }
     }
     $cand = $best
