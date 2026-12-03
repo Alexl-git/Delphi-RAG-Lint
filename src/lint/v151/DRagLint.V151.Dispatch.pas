@@ -232,6 +232,8 @@ uses
   , DRagLint.V164.NOUI
   , DRagLint.V164.EnumCand
   , DRagLint.V165.EnumRules
+  , DRagLint.V165.REPO.Ext
+  , DRagLint.V165.REPO.Ext2
   , DRagLint.V164.REPO.Dfm
   , DRagLint.V164.REPO.Lookup
   ;
@@ -343,7 +345,9 @@ begin
     Lane('RCB',      TV165RCBRules.Catalog, TV165RCBRules.CheckFile, TV165RCBRules.CheckDfm, TV165RCBRules.CheckRawBytes, TV165RCBRules.CheckProject),
     Lane('RCD',      TV165RCDRules.Catalog, TV165RCDRules.CheckFile, TV165RCDRules.CheckDfm, TV165RCDRules.CheckRawBytes, TV165RCDRules.CheckProject),
     Lane('SONAR2',   TV165Sonar2Rules.Catalog, TV165Sonar2Rules.CheckFile, TV165Sonar2Rules.CheckDfm, TV165Sonar2Rules.CheckRawBytes, TV165Sonar2Rules.CheckProject),
-    Lane('ENUMRULES', TV165EnumRules.Catalog, TV165EnumRules.CheckFile, TV165EnumRules.CheckDfm, TV165EnumRules.CheckRawBytes, TV165EnumRules.CheckProject)];
+    Lane('ENUMRULES', TV165EnumRules.Catalog, TV165EnumRules.CheckFile, TV165EnumRules.CheckDfm, TV165EnumRules.CheckRawBytes, TV165EnumRules.CheckProject),
+    Lane('REPOEXT',  TV165RepoExtRules.Catalog, TV165RepoExtRules.CheckFile, TV165RepoExtRules.CheckDfm, TV165RepoExtRules.CheckRawBytes, TV165RepoExtRules.CheckProject),
+    Lane('REPOEXT2', TV165RepoExt2Rules.Catalog, TV165RepoExt2Rules.CheckFile, TV165RepoExt2Rules.CheckDfm, TV165RepoExt2Rules.CheckRawBytes, TV165RepoExt2Rules.CheckProject)];
 end;
 
 procedure BuildDecls;

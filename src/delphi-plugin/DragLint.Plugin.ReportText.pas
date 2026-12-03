@@ -97,7 +97,7 @@ const
   REPORT_DOC_MAX_LINE = DOCINSIGHT_MAX_LINE;
 
   /// <summary>Number of questions in REPORT_QUESTIONS.</summary>
-  REPORT_QUESTION_COUNT = 39;
+  REPORT_QUESTION_COUNT = 40;
 
   /// <summary>Every question of charts\src\New-DiagramArtifact.ps1's
   /// ValidateSet, in menu order within each group. Grouping follows the "You
@@ -144,7 +144,8 @@ const
     (Id: 'architecture-delta'; Caption: 'What changed in the unit dependencies (before and after)...'; Kind: rtkProject),
     (Id: 'risk'            ; Caption: 'Risky untested routines (complexity x missing coverage)...'; Kind: rtkProject),
     (Id: 'hotspots'        ; Caption: 'Hotspots: size and complexity (treemap)...'           ; Kind: rtkProject),
-    (Id: 'change-coupling' ; Caption: 'Units that change together...'                        ; Kind: rtkProject));
+    (Id: 'change-coupling' ; Caption: 'Units that change together...'                        ; Kind: rtkProject),
+    (Id: 'container-map'   ; Caption: 'DI container map (registrations and resolves)...'     ; Kind: rtkProject));
 
 /// <summary>The section header the menu shows above a group of questions.</summary>
 /// <param name="pKind">The selection kind the group is asked of.</param>
