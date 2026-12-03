@@ -42,7 +42,7 @@ uses
   System.IOUtils,
   System.Threading,
   DLT.Temp,
-  DLT.Results;  // dl:ok uses-global-census -- REVIEWED 2026-12-03 DTEST-HYG: a contract test of DLT.Results reads the two caps it asserts; the other constants are not under test here
+  DLT.Results;  // dl:ok uses-global-census@82b5 -- REVIEWED 2026-12-03 DTEST-HYG: a contract test of DLT.Results reads the two caps it asserts; the other constants are not under test here
 
 const
   COLUMNS = 8;

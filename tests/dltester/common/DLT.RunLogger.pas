@@ -36,7 +36,7 @@ type
     procedure WriteProgress;
     procedure StopNow;
   public
-    /// <summary>Creates the logger: begins the DLT.Temp run (if not yet begun) and opens the results writer.</summary>
+    /// <summary>Constructor: begins the DLT.Temp run (if not yet begun) and opens the results writer.</summary>
     constructor Create;
     /// <summary>Stops the status pipe and frees the writer and counters.</summary>
     destructor Destroy; override;
