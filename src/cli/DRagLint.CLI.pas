@@ -30803,7 +30803,38 @@ begin
         ProxyOpt.DbPaths         := Args.DbPaths;
         ProxyOpt.ResolveDbs      := MakeConsumerDbResolver(Args);   { P0 review I1: lazy, on the merge worker }
         ProxyOpt.PrepareLint     := MakeLspLintSetup(Args);         { C14: plain lsp's lint setup, lazily }
-        Exit(DRagLint.LSP.Proxy.RunLspProxy(ProxyOpt));
+        { v165 LSP-B: the proxy listens on the maintenance control channel too, so
+          `stop-now` (and stage-engine.ps1 / a re-parse) can stand down a VS Code or
+          IDE proxy that holds the index open. Up to 1.64 only plain lsp listened. The
+          stores named are the --db list (the merge engine resolves the rest lazily, so
+          a proxy without --db is reached by `stop-now --all`, not by --db). }
+        var ProxyCtl: TControlChannel:= nil;
+        try
+          if ControlChannelEnabledFor(Args.Command) then
+          begin
+            var CtlDbs: TArray<string>:= nil;
+            for var CtlDb in Args.DbPaths do CtlDbs:= CtlDbs + [ExpandFileName(CtlDb)];
+            ProxyCtl:= TControlChannel.Create(CtlDbs, DRAGLINT_VERSION, DRAGLINT_EXTRACTOR_VERSION, 'lsp');
+            var ProxyCtlErr: string;
+            if ProxyCtl.Start(ProxyCtlErr) then
+              Writeln(ErrOutput, 'drag-lint lsp --proxy: control channel listening on ', ProxyCtl.PipeName,
+                ' (DACL: ', ProxyCtl.OwnerSid, ' only; local named pipe; accepts status and shutdown)')
+            else
+            begin
+              Writeln(ErrOutput, 'drag-lint lsp --proxy: control channel NOT started: ', ProxyCtlErr);
+              FreeAndNil(ProxyCtl);
+            end;
+          end;
+          ProxyOpt.ControlChannel:= ProxyCtl;
+          Result:= DRagLint.LSP.Proxy.RunLspProxy(ProxyOpt);
+        finally
+          if ProxyCtl <> nil then
+          begin
+            ProxyCtl.StandDownComplete;
+            ProxyCtl.Free;
+          end;
+        end;
+        Exit;
       end;
       var DbList: TArray<string>;
       DbList:= ResolveConsumerDbs(Args);

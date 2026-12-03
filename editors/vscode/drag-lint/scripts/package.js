@@ -7,7 +7,9 @@
 // point of 1.4.0 -- never reached the editor. Two versions of drift with no
 // build step is exactly how that happens silently.
 //
-//   npm install && npm run package
+//   node scripts\package.js        (or: npm run package)
+//
+// node_modules is restored automatically with `npm ci` when vsce is missing.
 //
 // Output: <repo root>\dist\drag-lint-<version>.vsix
 
@@ -41,7 +43,18 @@ const out = path.join(distDir, 'drag-lint-' + version + '.vsix');
 // Run vsce's JS entry point under this node, not the .bin\vsce.cmd shim:
 // spawning a .cmd needs shell:true, and shell:true with args is DEP0190.
 const vsce = path.join(extDir, 'node_modules', '@vscode', 'vsce', 'vsce');
-if (!fs.existsSync(vsce)) fail('vsce not found -- run "npm install" first (it is a devDependency)');
+// v165 LSP-B: the 1.64 release shipped WITHOUT a .vsix because this box had no
+// node_modules here and the script only said so. Restore it from package-lock.json
+// (`npm ci`: exact pinned versions, local to this folder, never a global install)
+// and carry on. npm-cli.js is run under this node for the same DEP0190 reason as vsce.
+if (!fs.existsSync(vsce)) {
+  const npmCli = path.join(path.dirname(process.execPath), 'node_modules', 'npm', 'bin', 'npm-cli.js');
+  if (!fs.existsSync(npmCli)) fail('vsce not found and npm-cli.js not beside node (' + npmCli + ') -- run "npm ci" in ' + extDir);
+  console.log('vsce not installed: restoring node_modules with "npm ci" in ' + extDir);
+  const ci = spawnSync(process.execPath, [npmCli, 'ci', '--no-audit', '--no-fund'], { cwd: extDir, stdio: 'inherit' });
+  if (ci.status !== 0) fail('"npm ci" exited with ' + ci.status);
+  if (!fs.existsSync(vsce)) fail('vsce still not found after "npm ci" -- is @vscode/vsce in devDependencies and package-lock.json?');
+}
 
 console.log('packaging drag-lint ' + version + ' -> ' + out);
 

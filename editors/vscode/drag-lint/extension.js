@@ -100,6 +100,14 @@ function makeBudgetErrorHandler() {
       return { action: ErrorAction.Continue };
     },
     closed() {
+      // v165 LSP-B: a server that ended inside an engine hold (killed by stage-engine.ps1
+      // or a re-parse) or after announcing a stop-now stand-down is NOT respawned; the hold
+      // watch starts it again when the hold ends / the quiet period is over.
+      if (enginehold.closeDecision(readHold(), stoodDown) === 'stay-down') {
+        holdStopped = true;
+        log('language server ended ' + (stoodDown ? 'after a stop-now stand-down' : 'inside an engine hold') + ': not respawning until it is released');
+        return { action: CloseAction.DoNotRestart };
+      }
       const now = Date.now();
       restartTimes = restartTimes.filter((t) => now - t < RESTART_WINDOW_MS);
       restartTimes.push(now);
@@ -502,6 +510,12 @@ function makeClient(exe) {
   // Tolerant: a server without this notification just leaves the status bar at
   // "context unknown".
   c.onNotification('draglint/context', (ctx) => showContext(ctx));
+  // v165 LSP-B: `stop-now` reached the engine (lsp --proxy says so before it exits).
+  c.onNotification(enginehold.STAND_DOWN_METHOD, () => {
+    stoodDown = true;
+    standDownQuietUntil = Date.now() + enginehold.STAND_DOWN_QUIET_MS;
+    log('engine stand-down requested (stop-now): the language server stays down for at least ' + (enginehold.STAND_DOWN_QUIET_MS / 1000) + ' s and while an engine hold lasts');
+  });
   return c;
 }
 
@@ -568,7 +582,18 @@ async function pushDelphiLspConfig(c, onlyIfChanged) {
   c.sendNotification('workspace/didChangeConfiguration', params);
 }
 
-async function restartServer() {
+// pExplicit: the user ran "Restart Language Server" -- that skips the stand-down quiet
+// period, never an engine hold (a hold means a build or a re-parse needs the files).
+async function restartServer(pExplicit) {
+  // v165 LSP-B: nothing starts a server inside a hold -- not a settings change, not
+  // "Update Engine Copy Now", not the command. The hold watch starts it when it ends.
+  const left = readHold();
+  if (!enginehold.mayStart(left, Date.now(), pExplicit === true ? 0 : standDownQuietUntil)) {
+    holdStopped = true;
+    log('restart deferred: ' + (left > 0 ? 'engine hold active (' + left + ' s left)' : 'stand-down quiet period') + '; the language server starts when it ends');
+    window.setStatusBarMessage('drag-lint: engine released for a rebuild -- the language server starts when the hold ends', 5000);
+    return;
+  }
   const exe = resolveExe();
   if (!exe || !fs.existsSync(exe)) {
     window.showErrorMessage(
@@ -583,6 +608,9 @@ async function restartServer() {
   // command exists for; stopClientPlanned swallows that.
   await stopClientPlanned();
   restartTimes = [];
+  stoodDown = false;
+  standDownQuietUntil = 0;
+  holdStopped = false;
   restartState.starting = true;
   try {
     client = makeClient(exe);
@@ -911,6 +939,10 @@ function startStaleNotice(context) {
 const HOLD_POLL_MS = 5000;
 let holdTimer;
 let holdStopped = false;
+// v165 LSP-B: set by the engine's draglint/standDown notification (stop-now); cleared
+// when a fresh client starts. standDownQuietUntil = earliest restart after it (ms).
+let stoodDown = false;
+let standDownQuietUntil = 0;
 function readHold() {
   const p = enginehold.holdFilePath(process.env.LOCALAPPDATA || '');
   let raw = null;
@@ -924,9 +956,9 @@ function startHoldWatch(context) {
       holdStopped = true;
       log('engine hold active (' + left + ' s left): stopping the language server until it ends');
       await stopClientPlanned();
-    } else if (left === 0 && holdStopped) {
+    } else if (holdStopped && enginehold.mayStart(left, Date.now(), standDownQuietUntil)) {
       holdStopped = false;
-      log('engine hold ended: starting the language server again');
+      log('engine hold ended / stand-down quiet period over: starting the language server again');
       await restartServer();
     }
   }, HOLD_POLL_MS);
@@ -961,7 +993,7 @@ function activate(context) {
   // activation, the user fixes the path and needs a way to start the server
   // without reloading the window -- registering only on the happy path would
   // mean the recovery command is absent exactly when it is needed.
-  context.subscriptions.push(commands.registerCommand('dragLint.restartServer', restartServer));
+  context.subscriptions.push(commands.registerCommand('dragLint.restartServer', () => restartServer(true)));
   // A running server keeps the argv it was started with, so flipping the switch
   // must restart it or the setting would appear to do nothing until a reload.
   context.subscriptions.push(workspace.onDidChangeConfiguration((e) => {
@@ -1003,8 +1035,15 @@ function activate(context) {
     return;
   }
 
-  client = makeClient(exe);
-  client.start().then(() => pushDelphiLspConfig(client), () => {});
+  // v165 LSP-B: a window opened inside an engine hold does not start the server (it
+  // would lock the very files the hold is for); the hold watch starts it when it ends.
+  if (enginehold.mayStart(readHold(), Date.now(), 0)) {
+    client = makeClient(exe);
+    client.start().then(() => pushDelphiLspConfig(client), () => {});
+  } else {
+    holdStopped = true;
+    log('engine hold active at activation: the language server starts when it ends');
+  }
   startStaleNotice(context);
   startHoldWatch(context);
   context.subscriptions.push({

@@ -23,8 +23,9 @@
   is using that engine. Never cut a real release with it: the archive then carries
   whatever was last built, which is not necessarily this checkout.
 
-  -NoProfileInstall skips the final step that packages the VS Code extension and installs
-  dist\drag-lint-<package.json version>.vsix into EVERY local VS Code profile
+  The VS Code extension is ALWAYS packaged (dist\drag-lint-<package.json version>.vsix, copied into
+  the output folder and printed as VSIX:, a release asset since 1.65). -NoProfileInstall skips only
+  the final step that installs it into EVERY local VS Code profile
   (build\install-vsix-all-profiles.ps1; default ON since 2026-11-11, when a profile
   pointing at a deleted folder silently left the extension unloaded).
 
@@ -279,10 +280,19 @@ foreach ($plat in 'win64','win32') {
   }
   $zips += $z
 }
+# v165 LSP-B: the .vsix is a release asset, so it is packaged on EVERY pack (1.64 shipped
+# without one: packaging sat behind the profile install and vsce was not installed).
+# package.js restores node_modules with `npm ci` itself. -NoProfileInstall skips only the install.
+& node (Join-Path $repo "editors\vscode\drag-lint\scripts\package.js")
+if ($LASTEXITCODE -ne 0) { Write-Host "PACK STOPPED: vsix packaging failed" -ForegroundColor Red; exit 1 }
+$vsixVer = (Get-Content (Join-Path $repo 'editors\vscode\drag-lint\package.json') -Raw | ConvertFrom-Json).version
+$vsixSrc = Join-Path $repo "dist\drag-lint-$vsixVer.vsix"
+if (-not (Test-Path -LiteralPath $vsixSrc)) { Write-Host "PACK STOPPED: $vsixSrc not produced" -ForegroundColor Red; exit 1 }
+$vsix = Join-Path $rel "drag-lint-$vsixVer.vsix"
+Copy-Item -LiteralPath $vsixSrc -Destination $vsix -Force
 if (-not $NoProfileInstall) {
-  & node (Join-Path $repo "editors\vscode\drag-lint\scripts\package.js")
-  if ($LASTEXITCODE -ne 0) { Write-Host "PACK STOPPED: vsix packaging failed" -ForegroundColor Red; exit 1 }
   & pwsh -NoProfile -File (Join-Path $PSScriptRoot "install-vsix-all-profiles.ps1")
   if ($LASTEXITCODE -ne 0) { Write-Host "PACK STOPPED: vsix install into a VS Code profile failed (-NoProfileInstall skips this step)" -ForegroundColor Red; exit 1 }
 }
 Write-Host ("ZIPS: " + ($zips -join " "))
+Write-Host ("VSIX: " + $vsix)
