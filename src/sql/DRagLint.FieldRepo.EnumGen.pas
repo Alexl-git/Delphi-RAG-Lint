@@ -660,7 +660,7 @@ begin
   Line(pBuf, 'class function ' + LHelper + '.TryFromByte(const pValue: Byte; out pResult: ' + LName + '): Boolean;');
   Line(pBuf, 'begin');
   Line(pBuf, '  pResult:= Low(' + LName + ');');
-  Line(pBuf, '  Result:= pValue <= Ord(High(' + LName + '));');
+  Line(pBuf, '  Result:= Integer(pValue) <= Ord(High(' + LName + '));'); // Integer(): Byte vs Ord() is W1023 under dcc64
   Line(pBuf, '  if Result then');
   Line(pBuf, '  begin');
   Line(pBuf, '    pResult:= ' + LName + '(pValue);');
