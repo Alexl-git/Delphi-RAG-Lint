@@ -1,0 +1,17 @@
+unit StreamedDM;
+
+interface
+
+uses
+  System.Classes, LibA;
+
+type
+  TStreamedDM = class(TDataModule)
+    v: TSrcVal;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.

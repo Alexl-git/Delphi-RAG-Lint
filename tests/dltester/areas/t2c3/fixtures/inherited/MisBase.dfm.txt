@@ -1,0 +1,4 @@
+object MisBase: TMisBase
+  object mis: TBox
+  end
+end

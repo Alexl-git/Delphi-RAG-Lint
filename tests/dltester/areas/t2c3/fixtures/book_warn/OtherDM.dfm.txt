@@ -1,0 +1,5 @@
+object OtherDM: TOtherDM
+  object db2: TSrcDb
+    DatabaseName = 'OtherDB'
+  end
+end

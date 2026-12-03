@@ -1,0 +1,16 @@
+unit CaseForm;
+
+interface
+
+uses
+  Classes, Forms, LibA, MidForm;
+
+type
+  TCaseForm = class(TMidForm)
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.

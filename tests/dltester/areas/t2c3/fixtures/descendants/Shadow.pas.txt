@@ -1,0 +1,23 @@
+unit Shadow;
+
+interface
+
+uses
+  Classes, Forms, LibA, AncForm;
+
+type
+  TShadow = class(TAncForm)
+    btnX: TSrcA;
+    procedure Touch;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TShadow.Touch;
+begin
+  btnX.Caption := 's';
+end;
+
+end.

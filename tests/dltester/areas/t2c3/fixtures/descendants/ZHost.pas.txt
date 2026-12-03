@@ -1,0 +1,17 @@
+unit ZHost;
+
+interface
+
+uses
+  Classes, Forms, LibA, ZFrame;
+
+type
+  TZHost = class(TForm)
+    zf: TZFrame;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.

@@ -1,0 +1,38 @@
+unit LibB;
+
+interface
+
+uses
+  System.Classes;
+
+type
+  TDstB = class(TComponent)
+  private
+    FTitle: string;
+    FHint: string;
+    FSize: Integer;
+    FColor: Integer;
+  published
+    property Title: string read FTitle write FTitle;
+    property Hint: string read FHint write FHint;
+    property Size: Integer read FSize write FSize;
+    property Color: Integer read FColor write FColor;
+  end;
+
+  TDstT = class(TComponent)
+  private
+    FTitle: string;
+  published
+    property Title: string read FTitle write FTitle;
+  end;
+
+  TDstF = class(TComponent)
+  private
+    FTitle: string;
+  published
+    property Title: string read FTitle write FTitle;
+  end;
+
+implementation
+
+end.

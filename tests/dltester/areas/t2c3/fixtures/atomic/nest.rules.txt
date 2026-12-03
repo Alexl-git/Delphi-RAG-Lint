@@ -1,0 +1,5 @@
+#convert LibA.TSrcTable -> LibB.TDstTable, LibB
+#link Title <- Caption
+#convert LibA.TSrcField -> LibB.TDstField, LibB
+#link Title <- Caption
+#link Flag2 <- Flag

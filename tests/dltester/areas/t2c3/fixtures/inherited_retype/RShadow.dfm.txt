@@ -1,0 +1,2 @@
+inherited RShadow: TRShadow
+end

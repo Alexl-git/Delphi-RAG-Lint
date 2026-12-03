@@ -1,0 +1,16 @@
+unit Dup2Mid;
+
+interface
+
+uses
+  Classes, Forms, LibA, Dup2Base;
+
+type
+  TDup2Mid = class(TDup2Base)
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.

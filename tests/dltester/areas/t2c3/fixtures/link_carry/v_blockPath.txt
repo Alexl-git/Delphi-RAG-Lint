@@ -1,0 +1,7 @@
+object Btn1: TOldBtn
+  Caption = 'A'
+  Font.Name = 'Tahoma'
+  Font.Size = 9
+  Font.Color = 5
+  Glyph.Kind = 1
+end

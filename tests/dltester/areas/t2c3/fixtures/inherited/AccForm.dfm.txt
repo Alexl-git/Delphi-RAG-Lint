@@ -1,0 +1,8 @@
+inherited AccForm: TAccForm
+  inherited btnA: TSrcA
+    Caption = 'acc'
+  end
+  object accOwn: TSrcA
+    Caption = 'o'
+  end
+end

@@ -1,0 +1,25 @@
+unit LocalUse;
+
+interface
+
+uses
+  Classes, Forms, LibA, AncForm;
+
+type
+  TLocalUse = class(TAncForm)
+    procedure Touch;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TLocalUse.Touch;
+var
+  btnX: TSrcA;
+begin
+  btnX := nil;
+  btnX.Caption := 'l';
+end;
+
+end.

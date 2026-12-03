@@ -1,0 +1,17 @@
+unit Lonely;
+
+interface
+
+uses
+  Classes, Forms, LibA;
+
+type
+  TLonely = class(TForm)
+    btnL: TSrcA;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.

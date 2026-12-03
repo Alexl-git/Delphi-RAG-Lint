@@ -1,0 +1,5 @@
+inherited ChMid2: TChMid2
+  object Qm: TOldQ
+    SqlText = 'mid'
+  end
+end

@@ -1,0 +1,17 @@
+unit ZFrame;
+
+interface
+
+uses
+  Classes, Forms, LibA;
+
+type
+  TZFrame = class(TFrame)
+    btnX: TSrcA;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.

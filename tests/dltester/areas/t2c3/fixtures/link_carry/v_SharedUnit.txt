@@ -1,0 +1,22 @@
+unit SharedUnit;
+
+interface
+
+uses
+  Classes;
+
+type
+  TFontX = class(TPersistent)
+  private
+    FName: string;
+    FSize: Integer;
+    FColor: Integer;
+  published
+    property Name: string read FName write FName;
+    property Size: Integer read FSize write FSize;
+    property Color: Integer read FColor write FColor;
+  end;
+
+implementation
+
+end.

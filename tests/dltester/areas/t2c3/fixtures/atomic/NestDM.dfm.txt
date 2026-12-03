@@ -1,0 +1,17 @@
+object NestDM: TNestDM
+  object tbl: TSrcTable
+    Caption = 't'
+    object tblID: TSrcField
+      Caption = 'id'
+    end
+    object tblName: TSrcField
+      Caption = 'name'
+    end
+  end
+  object tbl2: TSrcTable
+    Caption = 't2'
+    object tbl2ID: TSrcField
+      Caption = 'id2'
+    end
+  end
+end

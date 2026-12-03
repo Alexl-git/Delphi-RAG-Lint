@@ -1,0 +1,32 @@
+run_convert_apply_ancestor_order.ps1 -> DLT.T2c3.AncestorOrder
+run_convert_apply_atomic.ps1 -> DLT.T2c3.Atomic
+run_convert_apply_backup_set.ps1 -> DLT.T2c3.BackupSet
+run_convert_apply_batch.ps1 -> DLT.T2c3.Batch
+run_convert_apply_book_nothing_to_do.ps1 -> DLT.T2c3.BookNothingToDo
+run_convert_apply_book_warn.ps1 -> DLT.T2c3.BookWarn
+run_convert_apply_child_pos.ps1 -> DLT.T2c3.ChildPos
+run_convert_apply_collections.ps1 -> DLT.T2c3.Collections
+run_convert_apply_default_values.ps1 -> DLT.T2c3.DefaultValues
+run_convert_apply_descendants.ps1 -> DLT.T2c3.Descendants
+run_convert_apply_dfm_facts.ps1 -> DLT.T2c3.DfmFacts
+run_convert_apply_encoding.ps1 -> DLT.T2c3.Encoding
+
+PARTLY TWINNED (the listed checks of these runners are NOT in the twin; the rest are)
+run_convert_apply_atomic.ps1 -- C1 (dcc64 compile of the converted modules) and LOAD1 (lib\DfmLoadCheck.ps1 driver): spawn the Delphi compiler
+run_convert_apply_book_warn.ps1 -- 'V load checker available' and L (lib\DfmLoadCheck.ps1): compiled Delphi helper
+run_convert_apply_child_pos.ps1 -- 'V chain loader available', P4, P5 (real VCL load via lib\DfmChainLoad.ps1) and LOAD1: compiled Delphi helper
+run_convert_apply_collections.ps1 -- LOAD1 (lib\DfmLoadCheck.ps1)
+run_convert_apply_default_values.ps1 -- 'V load checker available', G1, G2, G3 (positive controls of the DfmLoadCheck guard itself), D3a, D3b (DfmLoadCheck)
+run_convert_apply_descendants.ps1 -- LOAD1 (lib\DfmLoadCheck.ps1)
+
+SKIP-ONLY (Assert.Pass('SKIP...') checks): none
+
+NOT DONE (this helper ran out of working context; nothing here was attempted beyond reading the first runner header)
+run_convert_apply_glyph_framing.ps1 -- builds System.Drawing image bytes + castlib; not started
+run_convert_apply_index_precondition.ps1 -- not started
+run_convert_apply_inherited_chain_bytes.ps1 -- not started (also compiles with dcc64 in CompileRun)
+run_convert_apply_inherited_collection.ps1 -- not started
+run_convert_apply_inherited_retype.ps1 -- not started (1063 lines; also a dcc64 compile step)
+run_convert_apply_inherited.ps1 -- not started (875 lines)
+run_convert_apply_interface_uses.ps1 -- not started (also a dcc64 compile step)
+run_convert_apply_link_carry.ps1 -- not started

@@ -1,0 +1,11 @@
+unit CvBase;
+interface
+uses System.Classes, CvLib;
+type
+  TCvBase = class(TComponent)
+  public
+    Q: TOldQuery;
+    F: TOldField;
+  end;
+implementation
+end.

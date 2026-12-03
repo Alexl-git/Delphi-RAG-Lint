@@ -1,0 +1,21 @@
+unit WarnDM;
+
+interface
+
+uses
+  System.Classes, LibS;
+
+type
+  TWarnDM = class(TDataModule)
+    db: TSrcDb;
+    tGood: TSrcTable;
+    tPath: TSrcTable;
+    tDang: TSrcTable;
+    tOther: TSrcTable;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.

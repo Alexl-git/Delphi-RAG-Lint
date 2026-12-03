@@ -1,0 +1,16 @@
+unit NoDfmChild;
+
+interface
+
+uses
+  Classes, Forms, LibA, NoDfmMid;
+
+type
+  TNoDfmChild = class(TNoDfmMid)
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.

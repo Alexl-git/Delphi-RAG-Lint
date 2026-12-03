@@ -1,0 +1,29 @@
+unit OldUnit;
+
+interface
+
+uses
+  Classes, SharedUnit;
+
+type
+  TPicX = class(TPersistent)
+  private
+    FKind: Integer;
+  published
+    property Kind: Integer read FKind write FKind;
+  end;
+
+  TOldBtn = class(TComponent)
+  private
+    FCaption: string;
+    FFont: TFontX;
+    FGlyph: TPicX;
+  published
+    property Caption: string read FCaption write FCaption;
+    property Font: TFontX read FFont write FFont;
+    property Glyph: TPicX read FGlyph write FGlyph;
+  end;
+
+implementation
+
+end.

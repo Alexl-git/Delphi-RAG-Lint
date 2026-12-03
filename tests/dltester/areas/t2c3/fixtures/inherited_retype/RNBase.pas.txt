@@ -1,0 +1,18 @@
+unit RNBase;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, LibA, LibB;
+
+type
+  TRNBase = class(TForm)
+    nt: TDstT;
+    ntF: TDstF;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.

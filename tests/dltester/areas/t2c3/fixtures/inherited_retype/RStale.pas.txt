@@ -1,0 +1,25 @@
+unit RStale;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, LibA, RMid;
+
+type
+  TRStale = class(TRMid)
+    procedure Touch;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TRStale.Touch;
+var
+  xbtn: TSrcA;
+begin
+  xbtn := nil;
+  xbtn.Caption := 'stale';
+end;
+
+end.

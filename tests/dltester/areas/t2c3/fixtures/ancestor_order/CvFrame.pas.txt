@@ -1,0 +1,10 @@
+unit CvFrame;
+interface
+uses System.Classes, CvLib;
+type
+  TCvFrame = class(TComponent)
+  public
+    Q: TOldQuery;
+  end;
+implementation
+end.

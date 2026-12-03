@@ -1,0 +1,4 @@
+#convert LibA.TSrcSet -> LibB.TDstSet, LibB
+#link Title <- Caption
+#link Idx.Items.Name <- Idx.Items.Name
+#ignore Idx

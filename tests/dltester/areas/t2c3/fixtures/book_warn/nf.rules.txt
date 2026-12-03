@@ -1,0 +1,3 @@
+#convert LibS.TSrcTable -> LibT.TDstTable, LibT
+#default ConnectionName = 'Somewhere'
+#check-ref ConnectionName TSrcDb.DatabaseName

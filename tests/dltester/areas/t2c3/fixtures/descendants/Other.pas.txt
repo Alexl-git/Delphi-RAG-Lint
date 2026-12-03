@@ -1,0 +1,16 @@
+unit Other;
+
+interface
+
+uses
+  Classes, Forms, LibA, AncForm;
+
+type
+  TOther = class(TAncForm)
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.

@@ -1,0 +1,5 @@
+inherited MisChild: TMisChild
+  inherited mis: TSrcA
+    Caption = 'm'
+  end
+end

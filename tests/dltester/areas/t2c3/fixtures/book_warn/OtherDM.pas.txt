@@ -1,0 +1,17 @@
+unit OtherDM;
+
+interface
+
+uses
+  System.Classes, LibS;
+
+type
+  TOtherDM = class(TDataModule)
+    db2: TSrcDb;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.

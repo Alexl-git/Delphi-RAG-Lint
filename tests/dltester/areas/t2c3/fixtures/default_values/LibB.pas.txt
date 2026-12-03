@@ -1,0 +1,39 @@
+unit LibB;
+
+interface
+
+uses
+  System.Classes, LibA;
+
+type
+  TDstVal = class(TComponent)
+  private
+    FFlag : Boolean;
+    FMode : TMyEnum;
+    FOpts : TMySet;
+    FCount: Integer;
+    FRatio: Double;
+    FText : string;
+    FMemo : string;
+    FCh   : Char;
+    FData : TBlob;
+    FDefs : TMyDefs;
+    FSub  : TSubOpts;
+  public
+    property Sub: TSubOpts read FSub write FSub;
+  published
+    property Flag: Boolean read FFlag write FFlag;
+    property Mode: TMyEnum read FMode write FMode;
+    property Opts: TMySet read FOpts write FOpts;
+    property Count: Integer read FCount write FCount;
+    property Ratio: Double read FRatio write FRatio;
+    property Text: string read FText write FText;
+    property Memo: string read FMemo write FMemo;
+    property Ch: Char read FCh write FCh;
+    property Data: TBlob read FData write FData;
+    property Defs: TMyDefs read FDefs write FDefs;
+  end;
+
+implementation
+
+end.

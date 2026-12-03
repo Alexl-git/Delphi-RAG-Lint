@@ -1,0 +1,16 @@
+unit MisChild;
+
+interface
+
+uses
+  Classes, Forms, LibA, MisBase;
+
+type
+  TMisChild = class(TMisBase)
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.

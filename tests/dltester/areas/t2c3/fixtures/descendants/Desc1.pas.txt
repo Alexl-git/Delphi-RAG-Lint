@@ -1,0 +1,16 @@
+unit Desc1;
+
+interface
+
+uses
+  Classes, Forms, LibA, AncForm;
+
+type
+  TDesc1 = class(TAncForm)
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.

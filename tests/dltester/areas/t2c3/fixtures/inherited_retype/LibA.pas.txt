@@ -1,0 +1,40 @@
+unit LibA;
+
+interface
+
+uses
+  System.Classes;
+
+type
+  TSrcA = class(TComponent)
+  private
+    FCaption: string;
+    FHint: string;
+    FSize: Integer;
+  published
+    property Caption: string read FCaption write FCaption;
+    property Hint: string read FHint write FHint;
+    property Size: Integer read FSize write FSize default 3;
+  end;
+
+  TBox = class(TComponent)
+  end;
+
+  { a table and its field, for a retyped-inside-retyped block }
+  TSrcT = class(TComponent)
+  private
+    FCaption: string;
+  published
+    property Caption: string read FCaption write FCaption;
+  end;
+
+  TSrcF = class(TComponent)
+  private
+    FCaption: string;
+  published
+    property Caption: string read FCaption write FCaption;
+  end;
+
+implementation
+
+end.

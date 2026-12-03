@@ -1,0 +1,4 @@
+#convert TGlyphSrcBtn -> TGlyphDstBtn, LibB
+#link Caption <- Caption
+#link OptionsImage.Glyph <- Picture : AssignGraphic
+#link OptionsImage.NumGlyphs <- NumGlyphs

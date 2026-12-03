@@ -1,0 +1,13 @@
+#warn Note "file-scope note on <name>: <value>"
+
+#convert LibS.TSrcTable -> LibT.TDstTable, LibT
+#link ConnectionName <- DatabaseName
+#link IndexName <- IndexName
+#link TableName <- TableName
+#ignore Note
+#warn IndexName "index <value> must exist on table {TableName} in the target database (<name>)"
+#warn TableName "table <value> idx [{IndexName}]"
+#check-ref ConnectionName TSrcDb.DatabaseName, TDstConn.ConnectionName
+
+#convert LibS.TSrcDb -> LibT.TDstConn, LibT
+#link ConnectionName <- DatabaseName

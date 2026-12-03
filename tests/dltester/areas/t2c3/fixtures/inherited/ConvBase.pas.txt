@@ -1,0 +1,17 @@
+unit ConvBase;
+
+interface
+
+uses
+  Classes, Forms, LibB;
+
+type
+  TConvBase = class(TForm)
+    cbtn: TDstB;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.

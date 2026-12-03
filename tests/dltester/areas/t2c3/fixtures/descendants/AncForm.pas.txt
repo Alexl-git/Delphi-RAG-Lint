@@ -1,0 +1,19 @@
+unit AncForm;
+
+interface
+
+uses
+  Classes, Forms, LibA;
+
+type
+  TAncForm = class(TForm)
+    btnX: TSrcA;
+    btnY: TSrcA;
+    pnl: TBox;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.

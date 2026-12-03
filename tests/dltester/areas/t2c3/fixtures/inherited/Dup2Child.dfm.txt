@@ -1,0 +1,5 @@
+inherited Dup2Child: TDup2Child
+  inherited dup: TSrcA
+    Caption = 'c'
+  end
+end

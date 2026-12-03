@@ -1,0 +1,27 @@
+unit LibB;
+
+interface
+
+uses
+  System.Classes;
+
+type
+  TDstTable = class(TComponent)
+  private
+    FTitle: string;
+  published
+    property Title: string read FTitle write FTitle;
+  end;
+
+  TDstField = class(TComponent)
+  private
+    FTitle: string;
+    FFlag2: Boolean;
+  published
+    property Title: string read FTitle write FTitle;
+    property Flag2: Boolean read FFlag2 write FFlag2 default False;
+  end;
+
+implementation
+
+end.

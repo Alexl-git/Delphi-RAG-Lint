@@ -1,0 +1,17 @@
+object RBase: TRBase
+  object rbtn: TDstB
+    Title = 'B'
+    Size = 7
+  end
+  object rpnl: TBox
+    object rnest: TDstB
+      Title = 'N'
+    end
+  end
+  object rcode: TDstB
+    Title = 'C'
+  end
+  object ubtn: TSrcA
+    Caption = 'U'
+  end
+end
