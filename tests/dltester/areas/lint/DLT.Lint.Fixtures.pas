@@ -69,7 +69,7 @@ begin
     Result:= TPath.ChangeExtension(pFixturePath, '.expected');
 end;
 
-constructor TDLLintFixtureProvider.Create;
+constructor TDLLintFixtureProvider.Create;  // dl:ok missing-inherited-ctor -- REVIEWED 2026-12-03 DTEST1a: TTestDataProvider.Create is abstract; calling inherited raises EAbstractError
 begin
   var Names: TList<string>:= TList<string>.Create;
   try
@@ -96,24 +96,24 @@ end;
 
 function TDLLintFixtureProvider.GetCaseName(const pMethodName: string; const pCaseNumber: Integer): string;
 begin
+  if (pCaseNumber < 0) or (pCaseNumber >= Length(FNames)) then
+    raise EArgumentOutOfRangeException.Create('case number out of range: ' + IntToStr(pCaseNumber));
   Result:= FNames[pCaseNumber];
 end;
 
 function TDLLintFixtureProvider.GetCaseParams(const pMethodName: string; const pCaseNumber: Integer): TValueArray;
 begin
   SetLength(Result, 1);
-  Result[0]:= TValue.From<string>(FNames[pCaseNumber]);
+  Result[0]:= TValue.From<string>(GetCaseName(pMethodName, pCaseNumber));
 end;
 
 procedure TDLLintFixturesTest.Fixture(const pFixture: string);
 begin
   var Path: string:= TPath.Combine(TDLPaths.Repo(LINT_DIR), pFixture);
   var Cfg: string:= TPath.ChangeExtension(Path, '.config.json');
-  var Res: TDLRunResult;
-  if TFile.Exists(Cfg) then
-    Res:= TDLEngine.Run(['lint', Path, '--config', Cfg, '--json'], TDLPaths.RepoRoot)
-  else
-    Res:= TDLEngine.Run(['lint', Path, '--json'], TDLPaths.RepoRoot);
+  var Res: TDLRunResult:= if TFile.Exists(Cfg)
+    then TDLEngine.Run(['lint', Path, '--config', Cfg, '--json'], TDLPaths.RepoRoot)
+    else TDLEngine.Run(['lint', Path, '--json'], TDLPaths.RepoRoot);
   var Found: TDLFindings:= TDLJson.Findings(Res.StdOut);   // unparseable output = no findings, as the runner
   var Problems: TStringList:= TStringList.Create;
   try

@@ -55,7 +55,7 @@ begin
   FTarget:= TPath.Combine(Src, 'calledfrom.pas');
   var Db: string:= TPath.Combine(FWork, 'cf.sqlite');
   TCR.Index(Src, Db, FWork);
-  TDLEngine.Run(['document', '--qname', 'calledfrom.TAlpha.Run', '--db', Db, '--apply'], FWork);
+  TCR.Document(['document', '--qname', 'calledfrom.TAlpha.Run', '--db', Db, '--apply'], FWork);
   FLine:= '';
   for var L: string in TFile.ReadAllText(FTarget).Replace(#13#10, #10).Split([#10]) do
     if L.Contains('Called from:') then
