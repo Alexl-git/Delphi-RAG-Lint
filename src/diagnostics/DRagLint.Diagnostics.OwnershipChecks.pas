@@ -1091,7 +1091,8 @@ begin
       PC.Node:= D;
       PC.Recv:= 'screen';
       PC.Idx := PAIR_SCREEN;
-      if (Rhs = 'crhourglass') or (Rhs = 'crsqlwait') or (Rhs = 'crappstart') then PC.IsBegin:= True
+      { FIX165 item 6: any cursor constant but crDefault starts a section (crCross, crNo, crWait ...), not only the three busy cursors; a variable (a restore) is neither. }
+      if StartsText('cr', Rhs) and (Rhs <> 'crdefault') then PC.IsBegin:= True
       else if Rhs <> 'crdefault' then Continue;
       Context(D, PC.InFin, PC.InExc);
       Calls.Add(PC);

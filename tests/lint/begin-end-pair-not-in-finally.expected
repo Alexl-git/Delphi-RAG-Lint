@@ -17,3 +17,7 @@ begin-end-pair-not-in-finally 87
 begin-end-pair-not-in-finally 94
 !begin-end-pair-not-in-finally 101
 !begin-end-pair-not-in-finally 111
+# FIX165 item 6: any non-crDefault cursor
+begin-end-pair-not-in-finally 118
+!begin-end-pair-not-in-finally 125
+!begin-end-pair-not-in-finally 135
