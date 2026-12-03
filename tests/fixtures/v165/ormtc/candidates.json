@@ -1,0 +1,16 @@
+{"format":"enum-candidates/1","units":1,"missingUnits":0,"subjects":7,"candidates":[
+ {"identity":"FIELD:STATUS","field":"STATUS","literalKind":"text","values":["A","R","X"],"codeValues":["A","R","X"],"confidence":"high","score":10,"reasons":[],"dfm":[],
+  "columns":[{"table":"ORDERS","sqlType":"CHAR(1)","charLength":1,"isEnum":false,"enumType":"","source":"database","dbChecked":true,"dbValues":[{"value":"A","count":3},{"value":"R","count":2}],"dbNulls":1,"outOfSet":[]}]},
+ {"identity":"FIELD:FLAG","field":"FLAG","literalKind":"text","values":["N","Y"],"codeValues":["N","Y"],"confidence":"high","score":8,"reasons":[],"dfm":[],
+  "columns":[{"table":"ITEMS","sqlType":"CHAR(1)","charLength":1,"isEnum":false,"enumType":"","source":"database","dbChecked":true,"dbValues":[{"value":"N","count":1},{"value":"Y","count":2},{"value":"Z","count":1}],"dbNulls":0,"outOfSet":[{"value":"Z","count":1}]}]},
+ {"identity":"FIELD:LEVEL","field":"LEVEL","literalKind":"integer","values":["-1","0","2"],"codeValues":["-1","0","2"],"confidence":"high","score":7,"reasons":[],"dfm":[],
+  "columns":[{"table":"TESTS","sqlType":"SMALLINT","isEnum":true,"enumType":"TTestLevel","source":"repo","dbChecked":true,"dbValues":[{"value":"-1","count":2},{"value":"0","count":1},{"value":"2","count":4}],"dbNulls":0,"outOfSet":[]}]},
+ {"identity":"FIELD:MODE","field":"MODE","literalKind":"text","values":["OP","CL"],"codeValues":["OP","CL"],"confidence":"high","score":7,"reasons":[],"dfm":[],
+  "columns":[{"table":"JOBS","sqlType":"CHAR(2)","charLength":2,"isEnum":false,"enumType":"","source":"database","dbChecked":true,"dbValues":[{"value":"OP","count":1}],"dbNulls":0,"outOfSet":[]}]},
+ {"identity":"FIELD:TAG","field":"TAG","literalKind":"integer","values":["1","2"],"codeValues":["1","2"],"confidence":"high","score":7,"reasons":[],"dfm":[],
+  "columns":[{"table":"TAGS","sqlType":"BINARY(1)","isEnum":true,"enumType":"TTag","source":"repo","dbChecked":false}]},
+ {"identity":"FIELD:SHADE","field":"SHADE","literalKind":"text","values":["L","D"],"codeValues":["L","D"],"confidence":"low","score":2,"reasons":[],"dfm":[],
+  "columns":[{"table":"PAINT","sqlType":"CHAR(1)","charLength":1,"isEnum":false,"enumType":"","source":"database","dbChecked":true,"dbValues":[{"value":"L","count":1},{"value":"D","count":5}],"dbNulls":0,"outOfSet":[]}]},
+ {"identity":"FIELD:GRADE","field":"GRADE","literalKind":"text","values":["B","C"],"codeValues":["B","C"],"confidence":"high","score":7,"reasons":[],"dfm":[],
+  "columns":[{"table":"MARKS","sqlType":"VARCHAR(1)","charLength":1,"isEnum":false,"enumType":"","source":"repo","dbChecked":false}]}
+]}
