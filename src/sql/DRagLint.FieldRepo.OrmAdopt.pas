@@ -45,6 +45,9 @@ type
     Edited: Boolean;
     /// <summary>Edited only: non-blank lines of the member no generated line matches.</summary>
     DifferingLines: Integer;
+    /// <summary>The OrmLegacyForm names the match needed (ORM_LEGACY_FORM_NAMES, in their order); empty for a member
+    /// that equals the generator whitespace aside, and for an Edited one.</summary>
+    LegacyForms: TArray<string>;
   end;
 
   /// <summary>One member the generator writes that adopt-regions leaves unmarked.</summary>
@@ -120,6 +123,7 @@ uses
   System.Generics.Collections,
   DRagLint.Core.Encoding,
   DRagLint.FieldRepo.HandlersRegions,
+  DRagLint.FieldRepo.OrmLegacyForm,
   DRagLint.FieldRepo.OrmPlanJson;
 
 const
@@ -376,13 +380,12 @@ begin
   end;
 end;
 
-{ The comparison form of a masked member: no auto doc block, no GUID, no whitespace. }
-function Normalized(const pMasked: string): string;
+{ A masked member without its auto doc blocks, its GUIDs masked; line ends kept. }
+function Prepared(const pMasked: string): string;
 var
   VBuilder: TStringBuilder;
   VLine: string;
   VInAuto: Boolean;
-  VChar: Char;
 begin
   VBuilder := TStringBuilder.Create;
   try
@@ -392,12 +395,27 @@ begin
       if VLine.Contains(AUTO_BEGIN) then
         VInAuto := True;
       if not VInAuto then
-        for VChar in Rx(PAT_GUID).Replace(VLine, GUID_MASK) do
-          if not VChar.IsWhiteSpace then
-            VBuilder.Append(VChar);
+        VBuilder.Append(Rx(PAT_GUID).Replace(VLine, GUID_MASK)).Append(#10);
       if VLine.Contains(AUTO_END) then
         VInAuto := False;
     end;
+    Result := VBuilder.ToString;
+  finally
+    VBuilder.Free;
+  end;
+end;
+
+{ The strict comparison form of a masked member: Prepared, then no whitespace. }
+function Normalized(const pMasked: string): string;
+var
+  VBuilder: TStringBuilder;
+  VChar: Char;
+begin
+  VBuilder := TStringBuilder.Create;
+  try
+    for VChar in Prepared(pMasked) do
+      if not VChar.IsWhiteSpace then
+        VBuilder.Append(VChar);
     Result := VBuilder.ToString;
   finally
     VBuilder.Free;
@@ -543,6 +561,9 @@ end;
 /// 'ORM:&lt;id&gt;', any other by its name without a hash), drag-lint:auto BEGIN..END doc blocks are dropped, an
 /// interface GUID literal is masked, then all whitespace is removed. A nested region is part of the adopted member, so
 /// repo update-orm can still rewrite it.</para>
+/// <para>Legacy forms (1.65 ORMT-T3): a member that fails that strict comparison is compared once more under the named
+/// equivalences of DRagLint.FieldRepo.OrmLegacyForm (OrmLegacyMatch); equal there, it is adopted as generated (its own
+/// hash, not Edited) and LegacyForms names the forms the match needed. Every other difference keeps it.</para>
 /// <para>Hash: OrmContentHash of the member with every nested region replaced by a '{$REGION ''&lt;id&gt;''}' line, so a
 /// later update-orm of a nested region does not make the adopted region read hand-edited.</para>
 /// <para>A second run adopts nothing new: a member inside a DB-RAD A- region, or inside a numbered ORM region (already
@@ -559,6 +580,7 @@ var
   VMember: TMember;
   VMasked, VReason, VEol, VIndent, VText, VHashed: string;
   VSilent, VMatched: Boolean;
+  VNeeded: TOrmLegacyForms;
   VUsed: TStringList;
   VAdopt: TOrmAdoptedRegion;
   VStarts, VEnds: TDictionary<Integer, string>;
@@ -613,6 +635,14 @@ begin
         if Normalized(VText) = Normalized(VMasked) then
           VMatched := True;
       VAdopt := Default(TOrmAdoptedRegion);
+      if not VMatched then
+        for VText in VForms do
+          if OrmLegacyMatch(Prepared(VMasked), Prepared(VText), VNeeded) then
+          begin
+            VMatched := True;
+            VAdopt.LegacyForms := OrmLegacyFormNames(VNeeded);
+            Break;
+          end;
       VHashed := VMasked;
       if not VMatched then
       begin
@@ -782,6 +812,10 @@ begin
     VItem.AddPair('last_line', TJSONNumber.Create(VAdopt.LastLine));
     VItem.AddPair('edited', TJSONBool.Create(VAdopt.Edited));
     VItem.AddPair('differing_lines', TJSONNumber.Create(VAdopt.DifferingLines));
+    var VForms: TJSONArray := TJSONArray.Create;
+    VItem.AddPair('legacy_forms', VForms);
+    for var VName in VAdopt.LegacyForms do
+      VForms.Add(VName);
   end;
   VArray := TJSONArray.Create;
   pUnitJson.AddPair('kept', VArray);
@@ -844,7 +878,8 @@ begin
     for var VAdopt in VUnit.Adopted do
       pOut.Add(Format('  adopt %s: lines %d-%d (%d line(s))%s', [VAdopt.Id, VAdopt.FirstLine, VAdopt.LastLine,
         VAdopt.LastLine - VAdopt.FirstLine + 1, if VAdopt.Edited then Format(', hand-edited: %d line(s) the generator ' +
-        'does not write; the marker carries the generated hash', [VAdopt.DifferingLines]) else '']));
+        'does not write; the marker carries the generated hash', [VAdopt.DifferingLines])
+        else if VAdopt.LegacyForms <> nil then '; legacy forms: ' + string.Join(', ', VAdopt.LegacyForms) else '']));
     for var VKeep in VUnit.Kept do
       pOut.Add(Format('  keep %s: %s (lines %d-%d)', [VKeep.Member, VKeep.Reason, VKeep.FirstLine, VKeep.LastLine]));
     if VUnit.HandMembers <> nil then
