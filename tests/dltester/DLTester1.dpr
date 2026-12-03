@@ -29,7 +29,8 @@ uses
   DLT.Area.SelfTest in 'areas\selftest\DLT.Area.SelfTest.pas',
   DLT.Area.Ported in 'areas\ported\DLT.Area.Ported.pas',
   DLT.Area.Lint in 'areas\lint\DLT.Area.Lint.pas',
-  DLT.Area.CallResolve in 'areas\callresolve\DLT.Area.CallResolve.pas';
+  DLT.Area.CallResolve in 'areas\callresolve\DLT.Area.CallResolve.pas',
+  DLT.Area.DocCache in 'areas\doccache\DLT.Area.DocCache.pas';
 
 const
   EXIT_FAILED = 1;
