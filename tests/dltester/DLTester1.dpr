@@ -54,6 +54,7 @@ uses
   DLT.Area.D2b2 in 'areas\d2b2\DLT.Area.D2b2.pas',
   DLT.Area.D2b3 in 'areas\d2b3\DLT.Area.D2b3.pas',
   DLT.Area.D2b4 in 'areas\d2b4\DLT.Area.D2b4.pas',
+  DLT.Area.T2d1 in 'areas\t2d1\DLT.Area.T2d1.pas',
   DLT.Area.Hyg in 'areas\hyg\DLT.Area.Hyg.pas';
 
 const

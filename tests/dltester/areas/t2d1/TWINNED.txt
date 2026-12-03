@@ -1,0 +1,15 @@
+# DTEST2d (release 1.66) -- t2d1 twins
+run_cyclefix_dotted_unit.ps1 -> DLT.T2d1.CyclefixDotted
+run_cyclefix_include_refuse.ps1 -> DLT.T2d1.CyclefixIncludeRefuse
+run_convert_validate_raw_arrow.ps1 -> DLT.T2d1.ConvertValidateRawArrow
+run_convert_defaults_file_scope.ps1 -> DLT.T2d1.ConvertDefaultsFileScope
+run_cycle_participant_unit.ps1 -> DLT.T2d1.CycleParticipantUnit
+run_cyclefix_c3_false_positives.ps1 -> DLT.T2d1.CyclefixC3FalsePositives
+run_cyclefix_edge_surface.ps1 -> DLT.T2d1.CyclefixEdgeSurface
+run_convert_single_pass.ps1 -> DLT.T2d1.ConvertSinglePass
+run_convert_scaffold.ps1 -> DLT.T2d1.ConvertScaffold
+
+SKIPPED (not twinned)
+run_cyclefix_a1_reindex.ps1 : --apply builds the copy with the compiler (RAD Studio) and cycles scratch under C:\TEMP
+run_cyclefix_metaclass_initorder.ps1 : needs the platform library DB (RegisterClass parameter type)
+run_cyclefix_plan_wording.ps1 : drives tools\follow-cycle-plan.ps1 (separate pwsh process applying a plan)
