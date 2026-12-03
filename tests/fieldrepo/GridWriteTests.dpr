@@ -70,6 +70,7 @@ const
     '      end' + NL +
     '      object tvOrdersSTATUS_ICON: TcxGridDBColumn' + NL +
     '        Caption = ''State''' + NL +
+    '        Options.Editing = False' + NL +
     '        OnCustomDrawCell = tvOrdersSTATUS_ICONCustomDrawCell' + NL +
     '        Width = 24' + NL +
     '      end' + NL +
@@ -95,6 +96,7 @@ const
     '      end' + NL +
     '      object tvOrdersLABEL_TEXT: TcxGridDBColumn' + NL +
     '        Caption = ''Label''' + NL +
+    '        Options.Editing = False' + NL +
     '        OnGetDisplayText = tvOrdersLABEL_TEXTGetDisplayText' + NL +
     '        Width = 80' + NL +
     '      end' + NL;
@@ -380,6 +382,70 @@ begin
     Text(VForm.DfmBytes).Replace(GRID2_ANCHOR, GRID2_ANCHOR + '    Columns = <' + NL + GRID2_ID_ITEM + GRID_ITEMS_TAIL + NL));
   Check('G6 ...and a remark that the grid showed every field before',
     (Length(VPlan.Remarks) = 1) and VPlan.Remarks[0].Contains('DBGrid2 had no persistent columns'), string.Join('|', VPlan.Remarks));
+end;
+
+{ ---- 1.65 FR165: the remaining field kinds (owner INBOX 2026-11-29 "a column for every kind of persistent field") ---- }
+
+procedure TestKinds165;
+const
+  KIND_BLOCKS =
+    '      object tvOrdersINTERNAL: TcxGridDBColumn' + NL +
+    '        Caption = ''Internal''' + NL +
+    '        DataBinding.FieldName = ''INTERNAL''' + NL +
+    '        Options.Editing = False' + NL +
+    '      end' + NL +
+    '      object tvOrdersSUMQTY: TcxGridDBColumn' + NL +
+    '        Caption = ''Sum''' + NL +
+    '        DataBinding.FieldName = ''SUMQTY''' + NL +
+    '        Options.Editing = False' + NL +
+    '      end' + NL +
+    '      object tvOrdersSTATUS_NAME: TcxGridDBColumn' + NL +
+    '        Caption = ''Status''' + NL +
+    '        DataBinding.FieldName = ''STATUS_NAME''' + NL +
+    '      end' + NL;
+  KIND_ITEMS =
+    '      item' + NL +
+    '        FieldName = ''INTERNAL''' + NL +
+    '        ReadOnly = True' + NL +
+    '        Title.Caption = ''Internal''' + NL +
+    '      end' + NL +
+    '      item' + NL +
+    '        FieldName = ''SUMQTY''' + NL +
+    '        ReadOnly = True' + NL +
+    '        Title.Caption = ''Sum''' + NL +
+    '      end' + NL +
+    '      item' + NL +
+    '        FieldName = ''STATUS_NAME''' + NL +
+    '        Title.Caption = ''Status''' + NL +
+    '      end>';
+  NOTE_AGG = 'every row shows the same value';
+var
+  VForm: TGridCopyForm;
+  VRows: TArray<TGridWriteRow>;
+  VPlan: TGridWritePlan;
+  VText: string;
+begin
+  VForm := Fixture;
+  VRows := [Row('INTERNAL', frkInternalCalc, 'Internal', 0), Row('SUMQTY', frkAggregate, 'Sum', 0),
+    Row('STATUS_NAME', frkLookup, 'Status', 0)];
+  VPlan := PlanGridWrite(VForm, Request('tvOrders', VRows));
+  VText := string.Join('|', RenderGridWriteText(VPlan));
+  Check('K1 a cxGrid view: internal-calc, aggregate and lookup each get a column, none blocked',
+    (Length(VPlan.Changes) = 3) and (Length(GridWriteDefaultIds(VPlan)) = 3), VText);
+  Check('K2 the plan names the kinds and the aggregate''s note',
+    VText.Contains('TcxGridDBColumn INTERNAL (internal calculated)') and VText.Contains('TcxGridDBColumn SUMQTY (aggregate)')
+    and VText.Contains(NOTE_AGG) and VText.Contains('TcxGridDBColumn STATUS_NAME (lookup)'), VText);
+  CheckText('K3 internal-calc and aggregate columns are read-only; the lookup column has no editor of its own (the grid ' +
+    'takes the lookup list from the field: cxDBLookupEdit.pas GetLookupField / cxEditDBRegisteredRepositoryItems)',
+    OutputOf(ApplyGridWrite(VPlan, GridWriteDefaultIds(VPlan)), '.dfm'),
+    Text(VForm.DfmBytes).Replace(QTY_ANCHOR, QTY_ANCHOR + KIND_BLOCKS));
+  VPlan := PlanGridWrite(VForm, Request('DBGrid1', VRows));
+  VText := string.Join('|', RenderGridWriteText(VPlan));
+  Check('K4 a TDBGrid: the three are offered too, none blocked, the aggregate''s note',
+    (Length(GridWriteDefaultIds(VPlan)) = 3) and VText.Contains(NOTE_AGG), VText);
+  CheckText('K5 TDBGrid items: internal-calc and aggregate ReadOnly = True, lookup as a data field',
+    OutputOf(ApplyGridWrite(VPlan, GridWriteDefaultIds(VPlan)), '.dfm'),
+    Text(VForm.DfmBytes).Replace(GRID1_ANCHOR, '        Visible = True' + NL + '      end' + NL + KIND_ITEMS));
 end;
 
 { ---- selection and refusals ---- }
@@ -850,8 +916,10 @@ begin
     InsertField(VConn, 'ORDERS', 'STATUS_ICON', 10, 'State', 24, 'graphic', '', DRAW_BODY);
     InsertField(VConn, 'ORDERS', 'PRICE', 1, 'Price', 72, '', '', '');
     InsertField(VConn, 'ORDERS', 'TOTAL', 2, 'Total', 0, '', '', '');
-    InsertField(VConn, 'ORDERS', 'INTERNAL', 4, 'Internal', 0, '', '', '');
-    InsertField(VConn, 'ORDERS', 'SUMQTY', 5, 'Sum', 0, '', '', '');
+    { 1.65 FR165: internal-calc and aggregate fields are offered now; they live in their own table so that the ORDERS
+      pins (and the 1.61 P1 goldens made from them) keep their meaning }
+    InsertField(VConn, 'ORDER_TOTALS', 'INTERNAL', 4, 'Internal', 0, '', '', '');
+    InsertField(VConn, 'ORDER_TOTALS', 'SUMQTY', 5, 'Sum', 0, '', '', '');
     InsertField(VConn, 'ORDERS', 'STATUS_NAME', 3, 'Status', 0, '', '', '');
     InsertField(VConn, 'ORDERS', 'NOTE', 1, 'Note', 0, '', '', '');
     InsertField(VConn, 'ORDERS', 'LABEL_TEXT', 10, 'Label', 80, 'text', TEXT_BODY, '');
@@ -904,6 +972,10 @@ begin
         (VRows[0].FieldName = 'TOTAL') and (VRows[0].Caption = 'Sum total') and (VRows[0].Width = 99)
         and (VRows[0].ColumnName = 'tvOtherTOTAL'));
       Check('L5 a table without rows gives none', Length(LoadGridWriteRows(VConn, 'frmWrite', 'tvOrders', 'NOSUCH')) = 0);
+      VRows := LoadGridWriteRows(VConn, 'frmWrite', 'tvOrders', 'ORDER_TOTALS');
+      Check('L11 (1.65) internal-calc (4) and aggregate (5) fields are offered, with their kinds',
+        (RowNames(VRows) = 'INTERNAL,SUMQTY,') and (VRows[0].Kind = frkInternalCalc) and (VRows[1].Kind = frkAggregate),
+        RowNames(VRows));
       VRows := LoadGridWriteRows(VConn, 'frmPlace', 'bvOrders', 'ORDERS');
       Check('L7 a stored banded column carries its placement (band, row, column, the Layout line); the others none',
         (VRows[0].FieldName = 'QTY') and (VRows[0].ContainerName = 'Band2') and (VRows[0].RowIndex = 0) and (VRows[0].ColIndex = 1)
@@ -1449,6 +1521,7 @@ begin
     TestPlanTableView;
     TestApplyTableView;
     TestDbGrid;
+    TestKinds165;
     TestSelectAndRefusals;
     TestBanded;
     TestLayout;

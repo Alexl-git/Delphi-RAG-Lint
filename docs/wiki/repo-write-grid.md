@@ -14,8 +14,8 @@ table of the grid's dataset (`UpdateOptions.UpdateTableName`, `UpdateTableName`,
 repository's `DL_GRID_COLUMNS` rows of that view name.
 
 **What is offered.** Every `DL_FIELDS_INFO` row of the table that is a data field (FIELD_KIND NULL or 1), a
-calculated field (2), a lookup field (3) or an unbound entry (10: a column with no data field, `graphic` or `text`,
-see `UNBOUND_KIND`). Internal-calc and aggregate fields are not offered.
+calculated field (2), a lookup field (3), an internal-calculated field (4, 1.65), an aggregate field (5, 1.65) or an
+unbound entry (10: a column with no data field, `graphic` or `text`, see `UNBOUND_KIND`).
 
 **Add only (owner ruling Q160-5 A).** A column the grid already has is never touched and nothing is deleted. A cxGrid
 column stands for a row when its `DataBinding.FieldName` is the field, or its name is the `COLUMN_NAME` the
@@ -33,7 +33,11 @@ already uses that `PropertiesClassName`, so that the form loads it; else a note 
 (`DISPLAY_WIDTH`). **Per field kind (1.64):** a calculated field's column is read-only (`Options.Editing = False`; a
 TDBGrid item `ReadOnly = True`); a lookup field's column gets no editor of its own unless the repository stores one
 -- the grid gives a column bound to a lookup field its registered lookup editor (`TcxLookupComboBoxProperties` when the
-application uses `cxDBLookupComboBox`); a data field and an unbound entry are as before. An unbound entry with code gets its handlers: `OnCustomDrawCell = <column>CustomDrawCell` from
+application uses `cxDBLookupComboBox`), and a lookup editor bound to a lookup field takes its list, key and result
+fields from the field (DevExpress `cxDBLookupEdit.pas`), so none are written. **1.65:** an internal-calculated or
+aggregate field's column is read-only like a calculated one (cxGrid `Options.Editing = False`, TDBGrid `ReadOnly = True`),
+and an aggregate's change has a note (every row shows the same value; a footer summary may suit better); an unbound
+graphic / text column is read-only too (`Options.Editing = False`: it shows drawn or generated content). A data field is as before. An unbound entry with code gets its handlers: `OnCustomDrawCell = <column>CustomDrawCell` from
 `GRID_DRAWCELL_BODY` and `OnGetDisplayText = <column>GetDisplayText` from `GRID_DISPLAYTEXT_BODY`, new methods
 whose body is the `DLFR` region `repo handlers` keeps current (field macros such as `{{QTY}}` become the field
 component).
@@ -104,9 +108,8 @@ JSON `class` is `TFDGPGridTableView`. Tests: `tests\autotest\run_v163_FR3WRITE.p
 `tests\fixtures\fieldrepo\gridfdgp`, and the written form compiled against the FDGridProvider sources, loaded, and its
 generated `OnGetDisplayText` run on a memtable attached to the view).
 
-Not built: event code for bound columns (run `repo gen-events` after write-grid), internal-calculated and aggregate
-fields (not offered), a stored lookup editor's `Properties.ListSource` / key fields made from the lookup definition,
-other vendors' grids.
+Not built: event code for bound columns (run `repo gen-events` after write-grid), a footer summary for an aggregate
+field, other vendors' grids.
 
 Tests: `tests\autotest\run_v160_FRWRITE.ps1` (unit tests on the bytes, the CLI on a schema-6 repository, banded / layout views, and the
 written form compiled and loaded; 1.62: `--columns` and the placed band-less column) and `tests\autotest\run_v162_GRIDPROP.ps1` (the dialog's model: the composed DFM text equals the applied bytes for every tick combination).
