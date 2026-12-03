@@ -34,7 +34,8 @@ uses
   DLT.Area.Doc1 in 'areas\doc1\DLT.Area.Doc1.pas',
   DLT.Area.Doc2 in 'areas\doc2\DLT.Area.Doc2.pas',
   DLT.Area.Fix in 'areas\fix\DLT.Area.Fix.pas',
-  DLT.Area.Misc in 'areas\misc\DLT.Area.Misc.pas';
+  DLT.Area.Misc in 'areas\misc\DLT.Area.Misc.pas',
+  DLT.Area.InProc in 'areas\inproc\DLT.Area.InProc.pas';
 
 const
   EXIT_FAILED = 1;

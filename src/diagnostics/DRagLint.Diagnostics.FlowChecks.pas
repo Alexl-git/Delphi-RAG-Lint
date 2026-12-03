@@ -5866,6 +5866,15 @@ begin
     SlKinds.Free;
     UnitSigs.Free;
     Findings.Free;
+    { 1.66 INPROC: every closure above lives in ONE frame, and ParamMode (via StoreModes) and
+      ArgMode (via ParamMode) hold closures of that same frame -- a reference cycle that kept the
+      frame, and with it AStore, alive after Check returned. In-process (DLTester, the IDE / MCP
+      hosts) that left the index open: lint-all --db could not be renamed or re-indexed. }
+    ArgMode := nil;
+    ParamMode := nil;
+    StoreModes := nil;
+    RecMethodDef := nil;
+    OwnsOracle := nil;
   end;
 end;
 

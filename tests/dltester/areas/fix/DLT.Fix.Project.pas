@@ -20,7 +20,6 @@ type
   strict private
     FWork: string;
     FDb: string;
-    FDbNo: Integer;
     FReport: string;
     FA: string;
     FB: string;
@@ -119,9 +118,7 @@ begin
   for var F: string in [FA + '.bak', FB + '.bak'] do
     if TFile.Exists(F) then
       TFile.Delete(F);  // dl:ok stat-gated-destructive@46de -- REVIEWED 2026-12-03 DTEST1b: reset of a scratch file in a private work folder; a failed stat only skips a reset the next write replaces
-  Inc(FDbNo);  // the in-process engine keeps the previous index open, so every reset gets its own file
-  FDb:= TPath.Combine(FWork, 'proj' + IntToStr(FDbNo) + '.sqlite');
-  TFX.Index(FWork, FDb, FWork);
+  TFX.Index(FWork, FDb, FWork);  // the same index file every reset: 1.66 INPROC closes it after each in-process run
 end;
 
 function TDLFixProjectTest.RowFor(const pUnit: string; out pRow: TFixRow): Boolean;

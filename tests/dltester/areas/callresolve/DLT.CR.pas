@@ -31,12 +31,11 @@ type
     /// <param name="pWork">Working directory for the call.</param>
     /// <returns>The run result (exit code, stdout, stderr).</returns>
     class function Index(const pSrc, pDb, pWork: string): TDLRunResult;
-    /// <summary>Runs the `document` verb in a SPAWNED engine process (never in-process).</summary>
+    /// <summary>Runs the `document` verb in-process (TDLEngine) and returns it in the process-result shape.</summary>
     /// <param name="pArgs">Arguments after the exe, starting with 'document'.</param>
     /// <param name="pWork">Working directory for the call.</param>
     /// <returns>The process result (exit code, stdout, stderr).</returns>
-    /// <exception cref="EInvalidOpException">No engine exe was found.</exception>
-    /// <remarks>Why a process: the in-process `document` verb keeps a cache keyed by symbol ids that is NOT reset when another --db is opened, so a second fixture in the same tester run read the first DB's callers (found by DTEST1a-2). Reported as an engine defect.</remarks>
+    /// <remarks>In-process since 1.66 INPROC: the doc-fact memos are keyed by store identity (DRagLint.Doc.Facts StoreKey), so a second fixture database no longer reads the first one's callers (the DTEST1a-2 defect this used to spawn around).</remarks>
     class function Document(const pArgs: array of string; const pWork: string): TDLProcResult;
     /// <summary>Runs `sql --db --json --limit 5000 --query` and parses the result.</summary>
     /// <param name="pDb">Database path.</param>
@@ -92,13 +91,13 @@ begin
 end;
 
 class function TCR.Document(const pArgs: array of string; const pWork: string): TDLProcResult;
-const
-  TIMEOUT_MS = 120000;  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST1a: process timeout in ms
 begin
-  var Exe: string:= TDLPaths.EngineExe;
-  if Exe = '' then
-    raise EInvalidOpException.Create('engine exe not found (set DLTESTER_ENGINE_EXE or build src\cli)');
-  Result:= TDLProcess.Run(Exe, pArgs, pWork, TIMEOUT_MS);
+  var R: TDLRunResult:= TDLEngine.Run(pArgs, pWork);
+  Result:= Default(TDLProcResult);
+  Result.ExitCode := R.ExitCode;
+  Result.StdOut   := R.StdOut;
+  Result.StdErr   := R.StdErr;
+  Result.ElapsedMs:= R.ElapsedMs;
 end;
 
 class function TCR.Sql(const pDb, pWork, pQuery: string): TDLSqlResult;

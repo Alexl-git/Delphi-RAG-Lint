@@ -549,6 +549,14 @@ type
     class var MigrateLegacyPure: Boolean;
   end;
 
+/// <summary>Forgets the run-level closure-set cache (keyed by the store's address) and the two
+/// class vars a CLI run sets.</summary>
+/// <remarks>1.66 INPROC: an in-process host (DLTester, the IDE / MCP hosts) opens one project's
+/// store where the previous Run's store of ANOTHER project lived, and the address key then served
+/// that project's unit set -- a shared unit documented against two indexes ping-ponged its
+/// `Registered as:` tags. DRagLint.CLI.Run calls this after every command. Not thread-safe.</remarks>
+procedure ResetSharedFactsRunState;
+
 implementation
 
 uses
@@ -1037,6 +1045,14 @@ begin
     if Key <> '' then FClosureNames.AddOrSetValue(Key, 1);
   end;
   Result:= FClosureNames;
+end;
+
+procedure ResetSharedFactsRunState;
+begin
+  FreeAndNil(FClosureNames);
+  FClosureKey:= nil;
+  TSharedFacts.ProjectTag:= '';
+  TSharedFacts.MigrateLegacyPure:= False;
 end;
 
 function UnitInClosure(const AStore: ISymbolStore; const AEntry: string): Boolean;

@@ -921,6 +921,12 @@ var
   InParen    : Boolean; { star-paren comment -- spans lines }
   Line       : string ;
   CanBear    : Boolean;
+  InMulti    : Boolean; { inside a ''' multi-line string literal -- spans lines }
+  MultiQuotes: Integer; { the quote count that opened it, and closes it }
+  Quotes     : Integer;
+  J          : Integer;
+const
+  MULTI_STRING_MIN_QUOTES = 3; { ''' opens a multi-line string; '' is one escaped quote }
 begin
   SetLength(ACanBear, Length(ALines));
   SetLength(AInBlockAtStart, Length(ALines));
@@ -929,6 +935,8 @@ begin
     are re-initialised per line below. }
   InBrace:= False;
   InParen:= False;
+  InMulti:= False;
+  MultiQuotes:= 0;
   for LI:= 0 to High(ALines) do
   begin
     AInBlockAtStart[LI]:= InBrace or InParen;
@@ -936,6 +944,23 @@ begin
     Len    := Length(Line);
     CanBear:= False;
     I      := 1;
+    { 1.66 INPROC: a Delphi 12+ multi-line string (an odd run of 3+ quotes ending its line)
+      runs until a line whose first non-blank characters are the same quote run. Its lines
+      are TEXT: a `// dl:ok` or a brace in them is neither a marker nor a comment. }
+    if InMulti then
+    begin
+      J:= 1;
+      while (J <= Len) and CharInSet(Line[J], [' ', #9]) do Inc(J);
+      Quotes:= 0;
+      while (J + Quotes <= Len) and (Line[J + Quotes] = '''') do Inc(Quotes);
+      if Quotes < MultiQuotes then
+      begin
+        ACanBear[LI]:= False;
+        Continue;
+      end;
+      InMulti:= False;
+      I:= J + MultiQuotes;
+    end;
     while I <= Len do
     begin
       if InBrace then
@@ -959,6 +984,14 @@ begin
         quote just re-opens the literal on the next pass -- same net state. }
       if Line[I] = '''' then
       begin
+        Quotes:= 0;
+        while (I + Quotes <= Len) and (Line[I + Quotes] = '''') do Inc(Quotes);
+        if (Quotes >= MULTI_STRING_MIN_QUOTES) and Odd(Quotes) and (Trim(Copy(Line, I + Quotes, MaxInt)) = '') then
+        begin
+          InMulti    := True;
+          MultiQuotes:= Quotes;
+          Break;
+        end;
         Inc(I);
         while I <= Len do
         begin

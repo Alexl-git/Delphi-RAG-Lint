@@ -743,6 +743,14 @@ function AcquireIndexLock(const ADbPath: string; AQuiet: Boolean = False; const 
 /// </remarks>
 procedure ReleaseIndexLock(const ADbPath: string);
 
+/// <summary>Ends one CLI run inside a longer-lived process: gives back every index lock this process
+/// still holds and forgets the once-per-run stderr notes (index freshness, run in progress, incomplete).</summary>
+/// <remarks>1.66 INPROC. A CLI process gets this for free from its exit; an in-process host (DLTester,
+/// the IDE / MCP hosts) calls DRagLint.CLI.Run many times in one process, so without it the second
+/// call found `&lt;db&gt;.indexing.lock` still held and printed no note the first call had printed.
+/// Called by DRagLint.CLI.Run after every command. Not thread-safe: one Run at a time.</remarks>
+procedure EndCliRunState;
+
 /// <summary>True when there is no database to open, having said why on STDERR (B-21); every caller exits 2 on True.</summary>
 /// <param name="ADbPath">The resolved database, '' when none.</param>
 /// <param name="AVerb">The verb named in the message.</param>
@@ -1660,6 +1668,20 @@ begin
   if not GIndexLocks.TryGetValue(Key, H) then Exit;
   CloseHandle(H);
   GIndexLocks.Remove(Key);
+end;
+
+procedure EndCliRunState;
+begin
+  if GIndexLocks <> nil then
+  begin
+    for var H: THandle in GIndexLocks.Values do CloseHandle(H);
+    GIndexLocks.Clear;
+  end;
+  GFreshnessNoted := False;
+  GFreshnessDb    := '';
+  GFreshnessRep   := Default(TFreshnessReport);
+  GInProgressNoted:= '';
+  GIncompleteNoted:= '';
 end;
 
 { ONE PLACE THAT SAYS WHY THERE IS NO DATABASE (2026-08-26).

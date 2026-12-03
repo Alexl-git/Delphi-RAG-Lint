@@ -1001,12 +1001,12 @@ function DocFactsBuildProfile: string;
 /// instance, id): the overload tag, the see-also sibling lists, the routine name
 /// counts and the C14 receiver lookups.</summary>
 /// <remarks>
-/// 151 CF. The memos are keyed by the store's interface POINTER, which is
-/// sound only while every store stays open for the whole process. A long-lived host
-/// (the LSP) frees and opens stores -- after a re-index, on a context switch, for
-/// each loose file's ephemeral index -- and a new store can reuse a freed address
-/// over different ids. Such a host calls this before it opens any store. Not
-/// thread-safe: call it from the thread that runs Build.
+/// 151 CF; 1.66 INPROC. The memo keys carry the store's identity (a generation number
+/// held through a [Weak] reference), not its address, so a store opened where a freed one
+/// lived never reads the old one's answers, and a dead store's memos are dropped when the
+/// next store is first seen. This call is now only for memory: DRagLint.CLI.Run calls it
+/// after every command, and a long-lived host (the LSP) may call it when it reopens its
+/// stores. Not thread-safe: call it from the thread that runs Build.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoDocument (DRagLint.CLI.pas), DRagLint.CLI.DoDocumentUnit (DRagLint.CLI.pas), DRagLint.LSP.Server.TLSPServer.BuildEphemeralStore (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.OpenReaderStore (DRagLint.LSP.Server.pas)</para>
 /// <para>Calls: DRagLint.Doc.SymbolFacts.ClearCoveredByMemos</para>
@@ -1346,15 +1346,77 @@ begin
   Result:= TStopwatch.GetTimeStamp;
 end;
 
+type
+  { 1.66 INPROC: one store the memos have seen. Store is a [Weak] reference, so it reads nil
+    once that store is destroyed -- which is how a NEW store at a freed address is told apart
+    from the old one. Gen is the identity the memo keys carry instead of the address. }
+  TDocMemoStore = class
+  strict private
+    [Weak] FStore: ISymbolStore;
+    FGen: Integer;
+  public
+    constructor Create(const AStore: ISymbolStore; AGen: Integer);
+    { The store's interface pointer, nil once that store is destroyed. }
+    function StorePtr: Pointer;
+    property Gen: Integer read FGen;
+  end;
+
+constructor TDocMemoStore.Create(const AStore: ISymbolStore; AGen: Integer);
+begin
+  inherited Create;
+  FStore:= AStore;
+  FGen  := AGen;
+end;
+
+function TDocMemoStore.StorePtr: Pointer;
+begin
+  Result:= Pointer(FStore);
+end;
+
+var
+  GMemoStores: TObjectList<TDocMemoStore>;
+  GMemoGen   : Integer;
+
+procedure ClearMemoTables;
+begin
+  GOverloadMemo     .Clear;
+  GSiblingMemo      .Clear;
+  GRoutineNameCounts.Clear;
+  GScopeMemberMemo  .Clear;
+  GForeignKnownMemo .Clear;
+  ClearCoveredByMemos; // 152b O6: Doc.SymbolFacts' ComputeCoveredBy memos, keyed by store pointer
+end;
+
+{ The identity of AStore for the memo keys: the same number for as long as that store lives, a
+  new one for every other store -- also for one the allocator placed at a freed store's address.
+  When a store the memos had seen has died, every memo is dropped: Doc.SymbolFacts' covered-by
+  memos are keyed by the bare pointer and cannot tell the two apart. }
+function StoreGen(const AStore: ISymbolStore): Integer;
+begin
+  for var E: TDocMemoStore in GMemoStores do
+    if E.StorePtr = Pointer(AStore) then Exit(E.Gen);
+  var Died: Boolean:= False;
+  for var I: Integer:= GMemoStores.Count - 1 downto 0 do
+    if GMemoStores[I].StorePtr = nil then
+    begin
+      GMemoStores.Delete(I);
+      Died:= True;
+    end;
+  if Died then ClearMemoTables;
+  Inc(GMemoGen);
+  GMemoStores.Add(TDocMemoStore.Create(AStore, GMemoGen));
+  Result:= GMemoGen;
+end;
+
 { Run-level cache key for anything keyed on a STORE plus a per-DB id. The store
   is part of the key because symbol ids are numbered per database: two stores in
   one multi-DB run both number from 1, so a bare id would return one DB's answer
-  for another DB's symbol. The interface pointer identifies the instance, and
-  every store consulted during a run is held alive by its caller for the whole
-  run, so the pointer cannot be recycled underneath a memo. }
-function StoreKey(const AStore: ISymbolStore; AId: Int64): string; inline;
+  for another DB's symbol. 1.66 INPROC: the store part is its StoreGen identity, not
+  its address -- an in-process host (DLTester, LSP, MCP) frees stores and the next
+  one may sit at the same address over different ids (FIX165b's leak). }
+function StoreKey(const AStore: ISymbolStore; AId: Int64): string;
 begin
-  Result:= IntToStr(NativeInt(Pointer(AStore))) + ':' + IntToStr(AId);
+  Result:= IntToStr(StoreGen(AStore)) + ':' + IntToStr(AId);
 end;
 
 { The ROUTINE-kind children of one container type, memoised per (store, parent
@@ -1418,13 +1480,10 @@ end;
 
 procedure ClearDocFactsMemos;
 begin
-  GOverloadMemo     .Clear;
-  GSiblingMemo      .Clear;
-  GRoutineNameCounts.Clear;
-  GScopeMemberMemo  .Clear;
-  GForeignKnownMemo .Clear;
-  ClearCoveredByMemos; // 152b O6: Doc.SymbolFacts' ComputeCoveredBy memos, same store-pointer keys
+  ClearMemoTables;
+  GMemoStores.Clear;
 end;
+
 
 function DocFactsBuildProfile: string;
   function S(ATicks: Int64): string;
@@ -4657,6 +4716,9 @@ var
 
 begin
   Result:= Default(TDocFacts);
+  { 1.66 INPROC: register AStore first, so a dead store's pointer-keyed covered-by memos are
+    dropped before ComputeCoveredBy below can read them (StoreGen). }
+  if AStore <> nil then StoreGen(AStore);
 
   // v(ADP3 T4): carry the symbol's OWN kind to the renderer, which selects the
   // reference line's verb from it (see TDocFacts.SymbolKind). Set FIRST, before
@@ -5794,12 +5856,14 @@ initialization
   GRoutineNameCounts:= TObjectDictionary<string, TDictionary<string, Integer>>.Create([doOwnsValues]);
   GScopeMemberMemo  := TDictionary<string, TSymbol>.Create;
   GForeignKnownMemo := TDictionary<string, Boolean>.Create;
+  GMemoStores       := TObjectList<TDocMemoStore>.Create(True);
   GSrcFilesRead     := TStringList.Create;
   GSrcFilesRead.Sorted       := True;
   GSrcFilesRead.Duplicates   := dupIgnore;
   GSrcFilesRead.CaseSensitive:= False;
 
 finalization
+  GMemoStores.Free;
   GSrcFilesRead.Free;
   GSiblingMemo  .Free;
   GRoutineNameCounts.Free;
