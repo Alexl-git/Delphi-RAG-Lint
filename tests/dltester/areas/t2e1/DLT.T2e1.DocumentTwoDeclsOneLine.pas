@@ -106,9 +106,8 @@ begin
   R:= DocUnit(B, Db);
   FO.Rec('StackedNotRefused', (not R.Both.Contains('overlapping')) and (R.ExitCode = 0), 'exit ' + IntToStr(R.ExitCode) + ': ' + R.Both);
   FO.Rec('StackedLeftAlone', TFile.ReadAllText(B) = Before, 'the block was rewritten');
-  var Drift: Integer:= 0;
   var F: TDLFindings:= TDLJson.Findings(TT2e.Eng(['lint-all', '--db', Db, '--json'], FWork).StdOut);
-  Drift:= F.CountOf('doc-drift') + F.CountOf('doc-engine-refresh');
+  var Drift: Integer:= F.CountOf('doc-drift') + F.CountOf('doc-engine-refresh');
   FO.Rec('NoDocDriftOnSharedLine', Drift = 0, 'doc-drift fired ' + IntToStr(Drift) + 'x');
   TT2e.Eng(['lint-all', '--db', Db, '--fix', '--apply'], FWork);
   FO.Rec('FixKeepsUnattributable', TFile.ReadAllText(B).Contains('Used in units: uTwo'), 'doc-drift --fix deleted the remarks');

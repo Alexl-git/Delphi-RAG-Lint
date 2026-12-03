@@ -69,6 +69,10 @@ uses
   DLT.Paths,
   DLT.WorkDir;
 
+const
+  QUAL_AT = 20;
+  QUAL_LEN = 10;
+
 function FileLike(const pName: string): string;
 begin
   Result:= 'f.path LIKE ''%\' + pName + '''';
@@ -121,11 +125,11 @@ begin
   var C: TDLSqlResult:= RowsOf(Db, 'SELECT s.id, s.kind, p.name FROM symbols s JOIN symbols p ON p.id=s.parent_id WHERE s.name=''CLocal''');
   FO.Rec('E1aLocalConst', (C.RowCount = 1) and (Cell(C, 0, 1) = 'const') and (Cell(C, 0, 2) = 'LocalSum'), 'rows=' + IntToStr(C.RowCount));
   var CId: string:= if C.RowCount = 1 then Cell(C, 0, 0) else '-1';
-  var Cr: TDLSqlResult:= RowsOf(Db, 'SELECT count(*) FROM refs WHERE name_text=''CLocal'' AND kind=''read'' AND symbol_id=' + CId);
+  var Cr: TDLSqlResult:= RowsOf(Db, 'SELECT count(*) FROM refs WHERE name_text=''CLocal'' AND kind=''read'' AND symbol_id=' + CId);  // dl:ok sql-injection-concat@0847 -- REVIEWED 2026-12-03 DTEST2e: test SQL on a scratch fixture DB; CId is a numeric symbol id read back from that DB
   FO.Rec('E1bLocalConstReadsBound', (Cr.RowCount = 1) and (Cell(Cr, 0, 0) = '2'), 'rows=' + IntToStr(Cr.RowCount));
   var T: TDLSqlResult:= RowsOf(Db, 'SELECT r.name_text, r.symbol_id, r.start_col FROM refs r JOIN files f ON f.id=r.file_id WHERE ' + FileLike('uEx3Local.pas') + ' AND r.kind=''type_use'' AND r.start_line=23');
   var Line23: string:= TFile.ReadAllLines(TPath.Combine(Fx, 'uEx3Local.pas'))[22];
-  FO.Rec('E7aDottedIsTypeUse', (T.RowCount = 1) and (Cell(T, 0, 0) = 'TEx3Runner') and (Cell(T, 0, 2) = '31') and (Line23.Substring(20, 10) = 'uEx3Types.'), 'rows=' + IntToStr(T.RowCount));
+  FO.Rec('E7aDottedIsTypeUse', (T.RowCount = 1) and (Cell(T, 0, 0) = 'TEx3Runner') and (Cell(T, 0, 2) = '31') and (Line23.Substring(QUAL_AT, QUAL_LEN) = 'uEx3Types.'), 'rows=' + IntToStr(T.RowCount));
   var B: TDLSqlResult:= RowsOf(Db, 'SELECT r.name_text FROM refs r JOIN files f ON f.id=r.file_id WHERE ' + FileLike('uEx3Local.pas') + ' AND r.kind=''type_use'' AND r.start_line=24');
   FO.Rec('E7cBareIsKeepsName', (B.RowCount = 1) and (Cell(B, 0, 0) = 'TEx3Base'), 'rows=' + IntToStr(B.RowCount));
   var Tw: TDLSqlResult:= RowsOf(Db, 'SELECT r.kind FROM refs r JOIN files f ON f.id=r.file_id WHERE ' + FileLike('Ex3App.dpr') + ' AND r.start_line=18 AND r.start_col=8 ORDER BY r.kind');

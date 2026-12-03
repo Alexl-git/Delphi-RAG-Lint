@@ -47,13 +47,16 @@ uses
   DLT.Paths,
   DLT.WorkDir;
 
+const
+  CHAIN_LINKS = 12;
+
 procedure TDLT2eHeavyInitLongReceiverTest.SetupFixture;
 begin
   FO:= TT2eOutcomes.Create;
   FWork:= TDLWorkDir.New('heavyrcv');
   var Link: string:= '    .Replace(''@@ABCDEFGHIJKLMNOPQRSTUVWXYZ@@'', ''abcdefghijkl'')' + sLineBreak;
   var Chain: string:= '';
-  for var I: Integer:= 1 to 12 do
+  for var I: Integer:= 1 to CHAIN_LINKS do
     Chain:= Chain + Link;
   var Pre: string:= 'unit %s;' + sLineBreak + 'interface' + sLineBreak + 'implementation' + sLineBreak + 'var S: string;' + sLineBreak + 'initialization' + sLineBreak + '  S' + sLineBreak;
   TT2e.Put(TPath.Combine(FWork, 'System.pas'), 'unit System;' + sLineBreak + 'interface' + sLineBreak + 'implementation' + sLineBreak + 'end.' + sLineBreak);

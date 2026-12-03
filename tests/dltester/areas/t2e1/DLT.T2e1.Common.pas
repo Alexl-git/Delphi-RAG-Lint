@@ -87,9 +87,10 @@ end;
 procedure TT2eOutcomes.Expect(const pName: string);
 begin
   var Ok: Boolean;
-  if not FOk.TryGetValue(pName, Ok) then
+  var Why: string;
+  if not (FOk.TryGetValue(pName, Ok) and FWhy.TryGetValue(pName, Why)) then
     Assert.Fail('outcome "' + pName + '" was never recorded');
-  Assert.IsTrue(Ok, pName + ' :: ' + FWhy[pName]);
+  Assert.IsTrue(Ok, pName + ' :: ' + Why);
 end;
 
 class function TT2e.Eng(const pArgs: array of string; const pCwd: string): TDLRunResult;

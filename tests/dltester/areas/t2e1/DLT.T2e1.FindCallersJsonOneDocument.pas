@@ -67,7 +67,7 @@ function WithContext(pArr: TJSONArray): Integer;
 begin
   Result:= 0;
   for var V: TJSONValue in pArr do
-    if (V is TJSONObject) and (TJSONObject(V).GetValue('context') <> nil) and not (TJSONObject(V).GetValue('context') is TJSONNull) then
+    if (V is TJSONObject) and (TJSONObject(V).GetValue('context') <> nil) and (TJSONObject(V).GetValue('context') is not TJSONNull) then
       Inc(Result);
 end;
 
