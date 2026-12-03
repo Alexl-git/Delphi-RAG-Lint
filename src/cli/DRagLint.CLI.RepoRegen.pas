@@ -96,7 +96,7 @@ function RunRepoRegenVerifyVerb: Integer;
 /// (dry run: BLOCKED changes in the plan); 2 = refused or failed (the target is then INCOMPLETE: --discard).</returns>
 /// <remarks>Writes only a NEW local database file and journal.txt / dropped\ in the plan directory; the source is read only.
 /// Not thread-safe; main thread only.</remarks>
-function RunRepoRegenBuild(const pArgs: TRegenArgs): Integer;
+function RunRepoRegenBuild(const pArgs: TRegenArgs): Integer;  // dl:ok unused-public-symbol@482d -- REVIEWED 2026-12-02 v165 RG-B: public test seam: tests\fieldrepo\regen\build\RegenBuildTests.dpr calls it with an argument array; the verb calls it through RunRepoRegenBuildVerb
 
 /// <summary>`drag-lint repo regen-build --plan-dir DIR --target CONN [--source CONN] [--seed-dir D] [--apply | --discard]
 /// [--json]` (internal, 1.65).</summary>

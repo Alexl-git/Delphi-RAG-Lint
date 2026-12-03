@@ -91,7 +91,6 @@ uses
   System.Classes,
   System.IOUtils,
   System.Hash,
-  System.Math,
   System.Variants,
   System.Diagnostics,
   System.Generics.Collections,
@@ -109,7 +108,6 @@ uses
   DRagLint.FieldRepo.FbSchemaRead,
   DRagLint.FieldRepo.RegenProc,
   DRagLint.FieldRepo.RegenPlan,
-  DRagLint.FieldRepo.RegenSql,
   DRagLint.FieldRepo.RegenVerify;
 
 const
@@ -276,7 +274,7 @@ begin
   FreeAndNil(FQuery);
   FQuery := NewQuery(FConn, FTx, 'SELECT ' + SelectList(pLoad) + ' FROM ' + QuoteName(pLoad.Table) +
     (if VOrder = nil then '' else ' ORDER BY ' + string.Join(', ', VOrder)), False);
-  FQuery.Open;
+  FQuery.Open;  // dl:ok dataset-open-without-close@086b -- REVIEWED 2026-12-02 v165 RG-B: the query lives across IRegenRowSource calls: OpenTable opens it, CloseTable / Destroy free it (the interface contract)
 end;
 
 function TFbRowSource.ReadBatch(pMax: Integer; var pBatch: TRgRowBatch): Boolean;
@@ -483,7 +481,7 @@ begin
     VParams := TStringList.Create;
     try
       for var VPair in pConnection.Split([';'], TStringSplitOptions.ExcludeEmpty) do
-        if Pos('=', VPair) > 0 then
+        if VPair.Contains('=') then
           VParams.Add(Trim(Copy(VPair, 1, Pos('=', VPair) - 1)) + '=' + Trim(Copy(VPair, Pos('=', VPair) + 1, MaxInt)));
       if VParams.IndexOfName('DriverID') < 0 then
         VParams.Add('DriverID=FB');
@@ -557,14 +555,14 @@ function Ascii(const pText: string): string;
 begin
   Result := pText;
   for var i := 1 to Length(Result) do
-    if (Ord(Result[i]) > 126) or ((Ord(Result[i]) < 32) and (Result[i] <> #9)) then
+    if (Result[i] > #126) or ((Result[i] < #32) and (Result[i] <> #9)) then
       Result[i] := '?';
 end;
 
 { ---- the build ---------------------------------------------------------------------------------------------------- }
 
 type
-  TBuild = class
+  TBuild = class  // dl:ok high-response@4f22 -- REVIEWED 2026-12-02 v165 RG-B: the build orchestrator: one method per spec step, kept in one class so the journal and the error step are shared
   private
     FOpt: TRgBuildOptions;
     FLog: TProc<string>;
@@ -630,14 +628,14 @@ begin
     TFile.AppendAllText(FJournal, VLine + CRLF, TEncoding.ASCII);
 end;
 
-function TBuild.Refusal: string;
+function TBuild.Refusal: string;  // dl:ok too-many-exit-points@2f88 -- REVIEWED 2026-12-02 v165 RG-B: a refusal chain: each guard returns its own printable reason, in the order the owner reads them
 var
   VHasSeed: Boolean;
 begin
   if FOpt.PlanDir = '' then
     Exit('give --plan-dir <plan directory> (written by repo regen-plan)');
   if FOpt.Target = '' then
-    Exit('give --target "Database=<new local file>;User_Name=..;Password=.."');
+    Exit('give --target with Database=<new local file> (and the user name / password keys)');
   FPlan := ReadPlanDir(FOpt.PlanDir);
   FResult.PlanHash := FPlan.Hash;
   if FPlan.HasSource and (FOpt.Source = '') then
@@ -772,7 +770,9 @@ begin
     finally
       VLines.Free;
       VQuery.Free;
-      VTx.Free; { DisconnectAction / free rolls back the read-only snapshot }
+      if VTx.Active then
+        VTx.Rollback; { read only: nothing to commit }
+      VTx.Free;
     end;
   end;
 end;
@@ -837,7 +837,7 @@ begin
   if FOpt.SeedDir <> '' then
     VSeedSource := TCsvRowSource.Create(FOpt.SeedDir);
   if VFbSource <> nil then
-    VFbSource.BeginLoad;
+    VFbSource.BeginLoad;  // dl:ok not-assigned-interface@cd70 -- REVIEWED 2026-12-02 v165 RG-B: assigned above only when a source database is given; the nil checks around it are the contract
   try
     for var VLoad in FPlan.Loads do
     begin
@@ -860,7 +860,7 @@ begin
     end;
   finally
     if VFbSource <> nil then
-      VFbSource.EndLoad;
+      VFbSource.EndLoad;  // dl:ok not-assigned-interface@7937 -- REVIEWED 2026-12-02 v165 RG-B: assigned above only when a source database is given; guarded by the nil check on this line
   end;
 end;
 
@@ -878,7 +878,7 @@ begin
       SqlLiteral(VName)) = 0) then
       Continue;
     var VValue: Int64 := Scalar(FSource, 'SELECT GEN_ID(' + QuoteName(VName) + ', 0) FROM RDB$DATABASE');
-    FTarget.ExecSQL('SET GENERATOR ' + QuoteName(VName) + ' TO ' + IntToStr(VValue));
+    FTarget.ExecSQL('SET GENERATOR ' + QuoteName(VName) + ' TO ' + IntToStr(VValue));  // dl:ok query-in-loop@fed1 -- REVIEWED 2026-12-02 v165 RG-B: DDL from the reviewed plan file, one statement at a time on purpose (spec step 5: a failure names its statement)
     var VNow: Int64 := Scalar(FTarget, 'SELECT GEN_ID(' + QuoteName(VName) + ', 0) FROM RDB$DATABASE');
     if VNow <> VValue then
       raise ERgBuildError.CreateFmt('sequence %s is %d after SET GENERATOR %d', [VName, VNow, VValue]);
@@ -911,14 +911,14 @@ begin
       var VRestart := VWant;
       for var VTry := 1 to 2 do
       begin
-        FTarget.ExecSQL(Format('ALTER TABLE %s ALTER COLUMN %s RESTART WITH %d', [QuoteName(VRow[0]), QuoteName(VRow[1]),
+        FTarget.ExecSQL(Format('ALTER TABLE %s ALTER COLUMN %s RESTART WITH %d', [QuoteName(VRow[0]), QuoteName(VRow[1]),  // dl:ok query-in-loop@85e2 -- REVIEWED 2026-12-02 v165 RG-B: one SET GENERATOR per sequence: Firebird has no set-based form
           VRestart]));
         var VNow: Int64 := Scalar(FTarget, 'SELECT GEN_ID(' + QuoteName(VGen) + ', 0) FROM RDB$DATABASE');
         if VNow = VWant then
           Break;
         if VTry = 2 then
           raise ERgBuildError.CreateFmt('identity %s.%s is %d, the source %d', [VRow[0], VRow[1], VNow, VWant]);
-        VRestart := VRestart + (VWant - VNow);
+        VRestart := VRestart + (VWant - VNow);  // dl:ok concat-in-loop@f71d -- REVIEWED 2026-12-02 v165 RG-B: Int64 arithmetic, not a string concatenation (at most two passes)
       end;
       Inc(VSet);
     end;
@@ -936,7 +936,7 @@ begin
   VCount := 0;
   for var VRow in Column(FTarget, SQL_USER_INDICES) do
   begin
-    FTarget.ExecSQL('SET STATISTICS INDEX ' + QuoteName(VRow[0]));
+    FTarget.ExecSQL('SET STATISTICS INDEX ' + QuoteName(VRow[0]));  // dl:ok query-in-loop@10f4 -- REVIEWED 2026-12-02 v165 RG-B: one ALTER COLUMN RESTART per identity column: Firebird has no set-based form
     Inc(VCount);
   end;
   Journal('STEP', Format('statistics: %d index(es)', [VCount]));

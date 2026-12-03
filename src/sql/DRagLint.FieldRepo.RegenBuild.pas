@@ -115,13 +115,13 @@ type
 /// <returns>The statements without terminator, trimmed, in order; comment-only lines between statements dropped.</returns>
 /// <remarks>Pure. ';' inside '...' strings, "..." identifiers, -- line comments and /* */ comments does not end a
 /// statement.</remarks>
-function SplitPlanSql(const pText: string): TArray<string>;
+function SplitPlanSql(const pText: string): TArray<string>;  // dl:ok unused-public-symbol@d623 -- REVIEWED 2026-12-02 v165 RG-B: public test seam: tests\fieldrepo\regen\build\RegenBuildTests.dpr (outside the cli project) calls it
 
 /// <summary>Reads a 30-load.json fully (every column and its expression).</summary>
 /// <param name="pJson">The file text.</param>
 /// <returns>The load entries in file order.</returns>
 /// <exception cref="ERgBuildError">The text is not a regen-load 1 document.</exception>
-function ParseBuildLoads(const pJson: string): TArray<TRgLoad>;
+function ParseBuildLoads(const pJson: string): TArray<TRgLoad>;  // dl:ok unused-public-symbol@5695 -- REVIEWED 2026-12-02 v165 RG-B: public test seam: tests\fieldrepo\regen\build\RegenBuildTests.dpr (outside the cli project) calls it
 
 /// <summary>The columns a load fills from its source: the entries with an expression, in order.</summary>
 /// <param name="pLoad">The load entry.</param>
@@ -522,10 +522,7 @@ var
 
   procedure EndField;
   begin
-    if VQuoted or (VField.Length > 0) then
-      VRow := VRow + [VField.ToString]
-    else
-      VRow := VRow + [Null];
+    VRow := VRow + [if VQuoted or (VField.Length > 0) then Variant(VField.ToString) else Null];
     VField.Clear;
     VQuoted := False;
   end;
