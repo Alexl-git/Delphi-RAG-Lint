@@ -45,4 +45,4 @@ assert.strictEqual(lib.nextNotified('old', 'new', false), 'old');
 assert.strictEqual(lib.nextNotified('', 'new', undefined), '');
 assert.ok(/staleLastNotified = engineautoupdate\.nextNotified\(/.test(ext), 'extension.js advances the stamp only via nextNotified');
 assert.ok(!/engineStaleAction=auto[\s\S]{0,400}staleLastNotified = now;\s*\n\s*log\(/.test(ext), 'auto path no longer sets the stamp before the swap');
-assert.strictEqual(pkg.version, '1.6.15');console.log('engineautoupdate.test.js: all assertions passed');
+assert.strictEqual(pkg.version, '1.6.16');console.log('engineautoupdate.test.js: all assertions passed');
