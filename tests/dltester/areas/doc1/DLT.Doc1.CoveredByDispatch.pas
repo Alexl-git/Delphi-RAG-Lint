@@ -216,7 +216,7 @@ end;
 
 procedure TDLDoc1CoveredByDispatchTest.CoveredLinesNotVacuous;
 begin
-  Assert.IsTrue(Length(FBefore) >= 3, 'count=' + IntToStr(Length(FBefore)));  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST1b: minimum line count of the old runner check
+  Assert.IsTrue(Length(FBefore) >= 3, 'count=' + IntToStr(Length(FBefore)));  // dl:ok magic-literal@8714 -- REVIEWED 2026-12-03 DTEST1b: minimum line count of the old runner check
 end;
 
 procedure TDLDoc1CoveredByDispatchTest.CoveredLinesIdempotent;

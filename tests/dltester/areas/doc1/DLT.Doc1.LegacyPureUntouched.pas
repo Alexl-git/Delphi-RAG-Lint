@@ -218,7 +218,7 @@ end;
 
 procedure TDLDoc1LegacyPureUntouchedTest.SetupProvenEffectFree;
 begin
-  Assert.IsTrue(FProven >= 3, 'relabel case needs the v2 line to exist, found ' + IntToStr(FProven));  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST1b: Twice, Caller, Drifted
+  Assert.IsTrue(FProven >= 3, 'relabel case needs the v2 line to exist, found ' + IntToStr(FProven));  // dl:ok magic-literal@b7e3 -- REVIEWED 2026-12-03 DTEST1b: Twice, Caller, Drifted
 end;
 
 procedure TDLDoc1LegacyPureUntouchedTest.SetupBumpManagedBlock;
@@ -303,7 +303,7 @@ end;
 
 procedure TDLDoc1LegacyPureUntouchedTest.MigrateProposesEdits;
 begin
-  Assert.IsTrue(FMigrateEdits >= 3, FMigrateOut.Trim);  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST1b: minimum edit count of the old runner check
+  Assert.IsTrue(FMigrateEdits >= 3, FMigrateOut.Trim);  // dl:ok magic-literal@7869 -- REVIEWED 2026-12-03 DTEST1b: minimum edit count of the old runner check
 end;
 
 procedure TDLDoc1LegacyPureUntouchedTest.MigrateDryRunWroteNothing;

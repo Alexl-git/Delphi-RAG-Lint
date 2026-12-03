@@ -120,7 +120,7 @@ end;
 
 procedure TDLDoc1LeafnameLocalvarCollisionTest.ExactlyFiveWriteRows;
 begin
-  Assert.IsTrue(FRcOk and (FChildWriteRows = 5), FRcJson);  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST1b: the five local variables of the fixture
+  Assert.IsTrue(FRcOk and (FChildWriteRows = 5), FRcJson);  // dl:ok magic-literal@f5cd -- REVIEWED 2026-12-03 DTEST1b: the five local variables of the fixture
 end;
 
 procedure TDLDoc1LeafnameLocalvarCollisionTest.AnchorHasResolvedCaller;

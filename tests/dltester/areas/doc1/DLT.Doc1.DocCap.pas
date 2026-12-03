@@ -83,7 +83,7 @@ end;
 
 procedure TDLDoc1DocCapTest.FiveNamedShown;
 begin
-  Assert.AreEqual(5, TRegEx.Matches(FLine, 'cap_callers\.Caller\d{2}', [roIgnoreCase]).Count, FLine);
+  Assert.AreEqual(5, TRegEx.Matches(FLine, 'cap_callers\.Caller\d{2}', [roIgnoreCase]).Count, FLine);  // dl:ok magic-literal@498a -- REVIEWED 2026-12-03 DTEST1b: the display cap of the old runner check
 end;
 
 procedure TDLDoc1DocCapTest.Caller01Shown;

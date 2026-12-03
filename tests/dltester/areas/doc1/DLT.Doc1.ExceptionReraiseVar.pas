@@ -207,7 +207,7 @@ end;
 procedure TDLDoc1ExceptionReraiseVarTest.TwoHandlersNothingElse;
 begin
   var B: string:= TD1.DocBlock(FText, 'ReRaiseTwoHandlers');
-  Assert.AreEqual(2, TRegEx.Matches(B, '<exception cref=', [roIgnoreCase]).Count, B);  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST1b: exactly two handler types in the fixture
+  Assert.AreEqual(2, TRegEx.Matches(B, '<exception cref=', [roIgnoreCase]).Count, B);
 end;
 
 procedure TDLDoc1ExceptionReraiseVarTest.PlainCtorMinedMessage;
@@ -252,7 +252,7 @@ begin
   for var L: string in TD1.Lines(FText2) do
     if TD1.M(L, '^\s*///') then
       for var C: Char in L do
-        if Ord(C) > 126 then Inc(Bad);  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST1b: 7-bit ASCII upper bound of the old runner check
+        if C > '~' then Inc(Bad);
   Assert.AreEqual(0, Bad, 'non-ASCII chars in /// lines');
 end;
 

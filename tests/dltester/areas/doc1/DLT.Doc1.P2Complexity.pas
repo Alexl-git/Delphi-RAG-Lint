@@ -128,7 +128,7 @@ end;
 
 procedure TDLDoc1P2ComplexityTest.ComplexityAtLeastTen;
 begin
-  Assert.IsTrue(FMatchOk and (FCx >= 10), FComplexBlock);  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST1b: docs.complexity_min default of the old runner check
+  Assert.IsTrue(FMatchOk and (FCx >= 10), FComplexBlock);  // dl:ok magic-literal@412e -- REVIEWED 2026-12-03 DTEST1b: docs.complexity_min default of the old runner check
 end;
 
 procedure TDLDoc1P2ComplexityTest.ComplexityLinesPositive;

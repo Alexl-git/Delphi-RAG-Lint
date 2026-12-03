@@ -118,7 +118,7 @@ end;
 
 procedure TDLDoc1DriftInputOnlyTest.NonVacuous;
 begin
-  Assert.IsTrue(FHits >= 3, 'count=' + IntToStr(FHits) + '; lint-all findings=' + IntToStr(FTotal));  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST1b: minimum finding count of the old runner check
+  Assert.IsTrue(FHits >= 3, 'count=' + IntToStr(FHits) + '; lint-all findings=' + IntToStr(FTotal));  // dl:ok magic-literal@fb47 -- REVIEWED 2026-12-03 DTEST1b: minimum finding count of the old runner check
 end;
 
 initialization

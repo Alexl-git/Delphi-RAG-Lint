@@ -155,7 +155,7 @@ uses
     Result:= Length(pA) = Length(pB);
     if Result then
       for var I: Integer:= 0 to High(pA) do
-        if pA[I] <> pB[I] then
+        if (I > High(pB)) or (pA[I] <> pB[I]) then
         begin
           pMissing:= pA[I].Trim;
           Exit(False);
@@ -227,7 +227,7 @@ end;
 
 procedure TDLDoc1DriftFixOverloadsTest.RefreshReportsStaleBlocks;
 begin
-  Assert.IsTrue(FStale >= 2, 'lines=' + FStaleLines);  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST1b: both overload blocks are stale
+  Assert.IsTrue(FStale >= 2, 'lines=' + FStaleLines);
 end;
 
 procedure TDLDoc1DriftFixOverloadsTest.FixKeepsCodeLines;

@@ -69,7 +69,8 @@ implementation
 
 uses
   System.SysUtils,
-  DLT.WorkDir;
+  DLT.WorkDir,
+  System.Math;
 
   const
     SOURCE =
@@ -136,7 +137,7 @@ uses
     Result:= '';
     if pIdx <= 0 then Exit;
     var J: Integer:= pIdx - 1;
-    while (J >= 0) and TD1.M(pLines[J], '^\s*///') do
+    while InRange(J, 0, High(pLines)) and TD1.M(pLines[J], '^\s*///') do
     begin
       Result:= pLines[J] + #10 + Result;
       Dec(J);
@@ -255,7 +256,7 @@ begin
   for var L: string in TD1.Lines(FText) do
     if TD1.M(L, '^\s*///') then
       for var C: Char in L do
-        if Ord(C) > 126 then Inc(Bad);  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST1b: 7-bit ASCII upper bound of the old runner check
+        if C > '~' then Inc(Bad);
   Assert.AreEqual(0, Bad, 'non-ASCII chars in /// lines');
 end;
 
