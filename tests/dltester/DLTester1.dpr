@@ -34,7 +34,11 @@ uses
   DLT.Area.Doc1 in 'areas\doc1\DLT.Area.Doc1.pas',
   DLT.Area.Doc2 in 'areas\doc2\DLT.Area.Doc2.pas',
   DLT.Area.Fix in 'areas\fix\DLT.Area.Fix.pas',
-  DLT.Area.Misc in 'areas\misc\DLT.Area.Misc.pas';
+  DLT.Area.Misc in 'areas\misc\DLT.Area.Misc.pas',
+  DLT.Area.D2b1 in 'areas\d2b1\DLT.Area.D2b1.pas',
+  DLT.Area.D2b2 in 'areas\d2b2\DLT.Area.D2b2.pas',
+  DLT.Area.D2b3 in 'areas\d2b3\DLT.Area.D2b3.pas',
+  DLT.Area.D2b4 in 'areas\d2b4\DLT.Area.D2b4.pas';
 
 const
   EXIT_FAILED = 1;
