@@ -4,3 +4,7 @@ run_calledfrom_resolved.ps1 -> DLT.CR.CalledFromResolved
 run_receiver_qualified_cross_unit.ps1 -> DLT.CR.ReceiverQualifiedCrossUnit
 run_call_path.ps1 -> DLT.CR.CallPath
 run_ambiguous_calls.ps1 -> DLT.CR.AmbiguousCalls
+run_x4r_dpr_receiver.ps1 -> DLT.CR.X4rDprReceiver
+run_generic_constraint_typeuse.ps1 -> DLT.CR.GenericConstraintTypeuse
+run_find_callees.ps1 -> DLT.CR.FindCallees
+run_chain_stepped_no_type_fallback.ps1 -> DLT.CR.ChainSteppedNoTypeFallback
