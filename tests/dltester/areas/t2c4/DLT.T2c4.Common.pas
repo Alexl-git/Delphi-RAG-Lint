@@ -150,6 +150,11 @@ type
     /// <param name="pUnits">Unit names (found in the scratch folder).</param>
     /// <returns>The compiler output, ending in BUILD_EXITCODE=n.</returns>
     function Compile(const pProg: string; const pUnits: array of string): string;
+    /// <summary>Compiles an existing project file with dcc64 (rsvars + bat, Win64) into bin and dcu subfolders of its folder.</summary>
+    /// <param name="pDir">The folder holding the project and its units.</param>
+    /// <param name="pDpr">Project file name inside the folder.</param>
+    /// <returns>The compiler output, ending in BUILD_EXITCODE=n.</returns>
+    function CompileProject(const pDir, pDpr: string): string;
     /// <summary>Builds (once per process) a small Delphi checker from tests\autotest\lib\<pName>.dpr with dcc64.</summary>
     /// <param name="pName">Checker name, e.g. DfmLoadCheck.</param>
     /// <param name="pNamespaces">dcc64 -NS value (unit scope names).</param>
@@ -617,6 +622,16 @@ begin
     'dcc64 -Q -B -NSSystem -E"' + FWork + '\bin_' + pProg + '" -NU"' + FWork + '\dcu_' + pProg + '" ' + pProg + '.dpr'#10 +
     'echo BUILD_EXITCODE=%ERRORLEVEL%'#10);
   Result:= TDLProcess.Run('cmd.exe', ['/c', P('compile_' + pProg + '.bat')], FWork).StdOut;
+end;
+
+function TC4Fx.CompileProject(const pDir, pDpr: string): string;
+begin
+  TDirectory.CreateDirectory(TPath.Combine(pDir, 'bin'));
+  TDirectory.CreateDirectory(TPath.Combine(pDir, 'dcu'));
+  var Bat: string:= TPath.Combine(pDir, 'c.bat');
+  TFile.WriteAllText(Bat, '@echo off'#13#10'call "' + RSVARS + '"'#13#10'cd /d "' + pDir + '"'#13#10 +
+    'dcc64 -Q -B -NSSystem -E"' + pDir + '\bin" -NU"' + pDir + '\dcu" ' + pDpr + #13#10'echo BUILD_EXITCODE=%ERRORLEVEL%'#13#10, TEncoding.ASCII);
+  Result:= TDLProcess.Run('cmd.exe', ['/c', Bat], pDir).StdOut;
 end;
 
 class function TC4Fx.CheckerExe(const pName, pNamespaces: string): string;
