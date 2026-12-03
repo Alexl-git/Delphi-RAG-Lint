@@ -6,4 +6,15 @@ interface
 
 implementation
 
+uses
+  DLT.Doc2.P2Fields,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST1b: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.Doc2.P2IndexHatch,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST1b: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.Doc2.P2IndexReuse,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST1b: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.Doc2.P2Owner,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST1b: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.Doc2.P2Sql,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST1b: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.Doc2.P2Store,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST1b: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.Doc2.P3FactsDecay,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST1b: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.Doc2.P3Store19,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST1b: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.Doc2.Verb;  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST1b: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+
 end.
