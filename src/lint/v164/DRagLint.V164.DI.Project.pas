@@ -197,6 +197,7 @@ type
     function SymbolIdsNamed(const ANorm, AKindsSql: string): TArray<Int64>;
     procedure AncestorClosure(const AStart: TArray<Int64>; ANames: TDictionary<string, Boolean>; out AUnknownLeaf: Boolean);
     function BaseClassOf(AClass: Int64): Int64;
+    function ParamDeps(ACtor: Int64; ALives: TDictionary<string, string>; out ARegCnt: Integer): TArray<TDiDep>;
     function CtorParams(AClass: Int64; ALives: TDictionary<string, string>): TArray<TDiDep>;
     function InjectedMembers(AClass: Int64; ALives: TDictionary<string, string>): TArray<TDiDep>;
   public
@@ -947,6 +948,38 @@ begin
   end;
 end;
 
+{ B8: the captive parameters of one constructor; ARegCnt counts every parameter of a registered type. }
+function TDiProject.ParamDeps(ACtor: Int64; ALives: TDictionary<string, string>; out ARegCnt: Integer): TArray<TDiDep>;
+var
+  D   : TDiDep;
+  Life: string;
+  P   : TFDQuery;
+begin
+  Result := nil;
+  ARegCnt := 0;
+  P := Query('SELECT name, COALESCE(signature, '''') FROM symbols WHERE kind = ''param'' AND parent_id = ' +
+    ACtor.ToString + ' ORDER BY start_line, start_col');
+  try
+    while not P.Eof do
+    begin
+      if ALives.TryGetValue(DiNorm(P.Fields[1].AsString), Life) then
+      begin
+        Inc(ARegCnt);
+        if Life <> '' then
+        begin
+          D.Member := P.Fields[0].AsString;
+          D.TypeText := P.Fields[1].AsString;
+          D.Life := Life;
+          Result := Result + [D];
+        end;
+      end;
+      P.Next;
+    end;
+  finally
+    P.Free;
+  end;
+end;
+
 { B8: the captive parameters of the constructor Spring4D would call -- the one marked [Inject], else
   the greediest (most parameters of a registered type) -- of the nearest class in the heritage chain
   that declares a constructor. ALives maps a normalised type to LIFE_TRANSIENT / LIFE_PER_THREAD when
@@ -961,13 +994,11 @@ type
 var
   Ctors : TList<TCtor>;
   C     : TCtor;
-  D     : TDiDep;
   Cls   : Int64;
   Depth : Integer;
   AnyInj: Boolean;
   Best  : Integer;
-  Life  : string;
-  Q, P  : TFDQuery;
+  Q     : TFDQuery;
 begin
   Result := nil;
   Ctors := TList<TCtor>.Create;
@@ -988,27 +1019,7 @@ begin
           begin
             C := Default(TCtor);
             C.Inject := Q.Fields[5].AsInteger > 0;
-            P := Query('SELECT name, COALESCE(signature, '''') FROM symbols WHERE kind = ''param'' AND parent_id = ' +
-              Q.Fields[0].AsString + ' ORDER BY start_line, start_col');
-            try
-              while not P.Eof do
-              begin
-                if ALives.TryGetValue(DiNorm(P.Fields[1].AsString), Life) then
-                begin
-                  Inc(C.RegCnt);
-                  if Life <> '' then
-                  begin
-                    D.Member := P.Fields[0].AsString;
-                    D.TypeText := P.Fields[1].AsString;
-                    D.Life := Life;
-                    C.Deps := C.Deps + [D];
-                  end;
-                end;
-                P.Next;
-              end;
-            finally
-              P.Free;
-            end;
+            C.Deps := ParamDeps(Q.Fields[0].AsLargeInt, ALives, C.RegCnt);
             Ctors.Add(C);
           end;
           Q.Next;
