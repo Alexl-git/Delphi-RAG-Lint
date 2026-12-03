@@ -63,3 +63,25 @@ Not reported: a `TFunc<IFoo>`, `Lazy<IFoo>` or `ILazy<IFoo>` parameter (resolved
 drag-lint lint-all --db <project.sqlite> --rule di-captive-dependency
 ```
 Fixture `tests\fixtures\v165\di-captive\main`, runner `tests\autotest\run_v165_di_captive.ps1`.
+
+## di-resolve-in-hot-handler (hint, 1.65, lane D3b)
+A container `Resolve<I>` / `TryResolve<I>` inside a handler that runs for every row or every paint, so the lookup repeats each time. Hot handlers are procedures that
+
+* are named after the event: the name ends in `CalcFields`, `GetText`, `DrawCell` (so `CustomDrawCell` too), `Timer` or `Paint` (`Query1CalcFields`, `ViewCustomDrawCell`, `Timer1Timer`, an overridden `Paint`), and are a method whose header is a `procedure`; or
+* are bound in the form's `.dfm` to `OnCalcFields`, `OnGetText`, `OnDrawCell`, `OnCustomDrawCell`, `OnTimer` or `OnPaint`, whatever their name (the binding is matched through the `.dfm` / `.pas` pair of the same base name).
+
+One finding per Resolve, at the Resolve. Fix: resolve once in the constructor or `FormCreate` and keep the instance.
+
+Not reported: a handler bound only to another event (`OnClick`), a Resolve in `FormCreate`, a function named `GetText` (a getter), a plain (non-method) procedure named `DrawCell`, a method that merely contains `Timer` in the middle of its name. An index without `dfm_properties` finds hot handlers by name only.
+
+## di-register-after-build (warning, 1.65, lane D3b)
+A `Register...<T>` call on the container `R` that follows an `R.Build` in the same routine, in source order. The container is already built, so the registration is lost or raises. The receiver text is compared without case (`GlobalContainer`, a local `C`); a registration on another container, in another routine, or in the other branch of one `if ... else` is not reported. One finding per registration. Per-file, from the parse tree (`lint <file.pas>` works); the `.dpr` is not linted by per-file rules.
+
+## di-build-missing (warning, 1.65, lane D3b)
+The project registers types with a Spring4D container (a fluent `RegisterType<T>.Implements<I>` chain in the index) and no call named `Build` exists anywhere in it. One finding for the project, on the first registration. A `Build` call counts whatever its receiver (the index does not type the container), except one the index resolved to a class that is no container (`TReportBuilder.Build`). Silent without a program in the index or without a registration. A `Build` inside a package the index does not hold is not seen: the rule can then be wrong, which is why it is a warning to review, not an error.
+
+```
+drag-lint lint-all --db <project.sqlite> --rule di-resolve-in-hot-handler,di-build-missing
+drag-lint lint <file.pas> --rule di-register-after-build
+```
+Fixtures `tests\fixtures\v165\di-ext\` (`hot`, `build`, `nobuild`, `buildunit`, `noreg`), runner `tests\autotest\run_v165_D3b_di_ext.ps1`.

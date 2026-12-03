@@ -30,7 +30,15 @@ unit DRagLint.V164.DI.Project;
   greediest constructor (most parameters of a registered type) of the nearest class in the
   heritage chain that declares one, plus every [Inject] field or property along that chain. A
   TFunc<I> / Lazy<I> / ILazy<I> parameter is a different type and never matches. Pooled and
-  custom lifetimes, and an interface also registered as a singleton, are out of scope. }
+  custom lifetimes, and an interface also registered as a singleton, are out of scope.
+
+  Wave v165 (1.65) lane D3b adds two more rules to the same fact holder (B10 is per-file, in V164.DI.Ast):
+
+    di-resolve-in-hot-handler   B9  a container Resolve in a handler that runs per row or per paint: a procedure
+                                    named like OnCalcFields / OnGetText / OnDrawCell / OnCustomDrawCell /
+                                    OnTimer / Paint, or bound to one of those events in the form's .dfm
+    di-build-missing            B11 the project registers types and calls no container Build anywhere (a
+                                    Build that resolves to a class that is no container does not count) }
 
 interface
 
@@ -53,6 +61,10 @@ const
   /// <summary>B8 (1.65): a singleton whose constructor / [Inject] member takes an interface registered
   /// only transient or singleton-per-thread -- the dependency is captured for the program's life.</summary>
   RULE_DI_CAPTIVE_DEPENDENCY = 'di-captive-dependency';
+  /// <summary>B9 (1.65): a container Resolve inside a handler that runs per row or per paint.</summary>
+  RULE_DI_RESOLVE_IN_HOT_HANDLER = 'di-resolve-in-hot-handler';
+  /// <summary>B11 (1.65): registrations in the project and no call to the container's Build.</summary>
+  RULE_DI_BUILD_MISSING = 'di-build-missing';
 
 type
   /// <summary>Checker entry points of v164 lane D1; every method is called by TV151Dispatch.</summary>
@@ -60,7 +72,7 @@ type
   /// reports. Not thread-safe (one private connection per call).</remarks>
   TV164DIProjectRules = class
   public
-    /// <summary>Declares the five rule ids B1-B4 and B8 (category dependency-injection, ON by default).</summary>
+    /// <summary>Declares the seven rule ids B1-B4, B8, B9 and B11 (category dependency-injection, ON by default).</summary>
     /// <param name="ADecls">List to append to; owned by the caller.</param>
     /// <remarks>Called ONCE at start-up; must not touch files or stores.</remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
@@ -78,13 +90,14 @@ type
     /// <param name="ABytes">The file content exactly as on disk.</param>
     /// <returns>Always nil.</returns>
     class function CheckRawBytes(const ACtx: TV151FileCtx; const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>; static;
-    /// <summary>Project-wide check (lint-all): the container rules (B1-B4, B8) this run enabled.</summary>
+    /// <summary>Project-wide check (lint-all): the container rules (B1-B4, B8, B9, B11) this run enabled.</summary>
     /// <param name="ACtx">The project; Store is the project index.</param>
     /// <returns>Findings; nil when no rule is enabled, the index holds no container fact or
     /// Store is nil.</returns>
     /// <remarks>B1 anchors at the resolve site, B2 at the later registration of the pair's first
     /// shared interface, B3 at the routine's implementation header, B4 and B8 at the registration
-    /// (B8: one finding per singleton registration, naming every captured dependency).
+    /// (B8: one finding per singleton registration, naming every captured dependency), B9 at the
+    /// resolve, B11 ONCE, at the first registration of the project.
     /// Reads the index and the registration source lines; writes nothing.</remarks>
     class function CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>; static;
   end;
@@ -105,6 +118,7 @@ const
   CATEGORY    = 'dependency-injection';
   SEV_WARNING = 'warning';
   SEV_ERROR   = 'error';
+  SEV_HINT    = 'hint';
   ROUTINE_KINDS_SQL = '(''procedure'', ''function'', ''method'', ''constructor'', ''destructor'')';
   { One reachability question visits at most this many routines; past it the answer is LIVE. }
   REACH_NODE_BUDGET = 400;
@@ -130,6 +144,11 @@ const
   { A constructor carrying an attribute is filed as kind 'method': its declaration text decides. }
   RX_CTOR_WORD = '(?i)\bconstructor\b';
   INJECT_ATTRS_SQL = '(''inject'', ''injectattribute'')';
+  { B9: the events that fire per row or per paint, as .dfm properties, and the handler-name endings.
+    A handler is found by its name only when its header is a procedure (a GetText function is a getter). }
+  HOT_EVENT_PROPS_SQL = '(''oncalcfields'', ''ongettext'', ''ondrawcell'', ''oncustomdrawcell'', ''ontimer'', ''onpaint'')';
+  HOT_NAME_ENDS: array[0..4] of string = ('calcfields', 'gettext', 'drawcell', 'timer', 'paint');
+  RX_PROCEDURE_HEADER = '(?i)^\s*(?:class\s+)?procedure\b';
 
 type
   TDiBind = record
@@ -200,6 +219,9 @@ type
     function ParamDeps(ACtor: Int64; ALives: TDictionary<string, string>; out ARegCnt: Integer): TArray<TDiDep>;
     function CtorParams(AClass: Int64; ALives: TDictionary<string, string>): TArray<TDiDep>;
     function InjectedMembers(AClass: Int64; ALives: TDictionary<string, string>): TArray<TDiDep>;
+    function TableExists(const AName: string): Boolean;
+    function HotBindings: TDictionary<string, string>;
+    function HotNameEvent(const AName, AKind: string; AImplLine: Integer; const APath: string): string;
   public
     constructor Create(const ADbPath: string);
     destructor Destroy; override;
@@ -209,6 +231,8 @@ type
     function CheckUnreachable: TArray<TLintFinding>;
     function CheckImplements: TArray<TLintFinding>;
     function CheckCaptive: TArray<TLintFinding>;
+    function CheckHotHandler: TArray<TLintFinding>;
+    function CheckBuildMissing: TArray<TLintFinding>;
   end;
 
 function IsIdentChar(C: Char): Boolean;
@@ -1125,6 +1149,117 @@ begin
   end;
 end;
 
+function TDiProject.TableExists(const AName: string): Boolean;
+var
+  Q: TFDQuery;
+begin
+  Q := Query('SELECT 1 FROM sqlite_master WHERE type = ''table'' AND name = ' + QuotedStr(AName));
+  try
+    Result := not Q.Eof;
+  finally
+    Q.Free;
+  end;
+end;
+
+{ Handlers a .dfm binds to a per-row / per-paint event: 'basepath|handler' (lower case, the unit path
+  without extension) -> the event name. An index without dfm_properties has none. }
+function TDiProject.HotBindings: TDictionary<string, string>;
+var
+  Q: TFDQuery;
+begin
+  Result := TDictionary<string, string>.Create;
+  if not TableExists('dfm_properties') then Exit;
+  Q := Query('SELECT f.path, p.name, p.value_text FROM dfm_properties p JOIN files f ON f.id = p.file_id ' +
+    'WHERE lower(p.name) IN ' + HOT_EVENT_PROPS_SQL + ' AND p.value_kind = ''ident''');
+  try
+    while not Q.Eof do
+    begin
+      Result.AddOrSetValue(LowerCase(TPath.ChangeExtension(Q.Fields[0].AsString, '')) + '|' + LowerCase(Q.Fields[2].AsString),
+        Q.Fields[1].AsString);
+      Q.Next;
+    end;
+  finally
+    Q.Free;
+  end;
+end;
+
+{ The event a handler is named after (`Query1CalcFields` -> calcfields); '' when the name ends in none of them,
+  the routine is no method or its header is not a procedure. }
+function TDiProject.HotNameEvent(const AName, AKind: string; AImplLine: Integer; const APath: string): string;
+var
+  E: string;
+begin
+  Result := '';
+  if not SameText(AKind, 'method') then Exit;
+  for E in HOT_NAME_ENDS do
+    if LowerCase(AName).EndsWith(E) then
+    begin
+      if TRegEx.IsMatch(SourceSpan(APath, AImplLine, AImplLine), RX_PROCEDURE_HEADER) then Result := E;
+      Exit;
+    end;
+end;
+
+function TDiProject.CheckHotHandler: TArray<TLintFinding>;
+var
+  Bound: TDictionary<string, string>;
+  Q    : TFDQuery;
+  R    : TDiRoutine;
+  Event: string;
+begin
+  Result := nil;
+  Bound := HotBindings;
+  try
+    Q := Query('SELECT f.path, r.name_text, r.start_line, r.start_col, COALESCE(r.enclosing_symbol_id, 0), COALESCE(s.kind, '''') ' +
+      'FROM refs r JOIN files f ON f.id = r.file_id LEFT JOIN symbols s ON s.id = r.enclosing_symbol_id ' +
+      'WHERE r.kind = ''di-resolve'' ORDER BY f.path, r.start_line, r.start_col');
+    try
+      while not Q.Eof do
+      begin
+        if FRoutines.TryGetValue(Q.Fields[4].AsLargeInt, R) then
+        begin
+          if not Bound.TryGetValue(LowerCase(TPath.ChangeExtension(R.Path, '')) + '|' + LowerCase(R.Name), Event) then
+            Event := HotNameEvent(R.Name, Q.Fields[5].AsString, R.ImplStart, R.Path);
+          if Event <> '' then
+            Result := Result + [MakeFinding(RULE_DI_RESOLVE_IN_HOT_HANDLER, SEV_HINT, Q.Fields[0].AsString,
+              Q.Fields[2].AsInteger, Q.Fields[3].AsInteger,
+              Format('Resolve<%s> in %s, a handler of the %s event: it runs for every row or paint, so the container ' +
+                'lookup repeats each time. Resolve once (in the constructor or FormCreate) and keep the instance',
+                [Q.Fields[1].AsString, R.QName, Event]),
+              Q.Fields[1].AsString)];
+        end;
+        Q.Next;
+      end;
+    finally
+      Q.Free;
+    end;
+  finally
+    Bound.Free;
+  end;
+end;
+
+function TDiProject.CheckBuildMissing: TArray<TLintFinding>;
+var
+  Q: TFDQuery;
+begin
+  Result := nil;
+  if not FHasProgram or (FBinds.Count = 0) then Exit;
+  { A call named Build counts unless the index resolved it to a class that is no container. }
+  Q := Query('SELECT 1 FROM refs r LEFT JOIN call_edges ce ON ce.ref_id = r.id LEFT JOIN symbols t ON t.id = ce.target_symbol_id ' +
+    'LEFT JOIN symbols c ON c.id = t.parent_id WHERE lower(r.name_text) = ''build'' AND r.kind IN (''call'', ''member-access'') ' +
+    'AND (t.id IS NULL OR lower(c.name) LIKE ''%container%'') LIMIT 1');
+  try
+    if not Q.Eof then Exit;
+  finally
+    Q.Free;
+  end;
+  var B := FBinds[0];
+  Result := [MakeFinding(RULE_DI_BUILD_MISSING, SEV_WARNING, B.Path, B.Line, B.Col,
+    Format('The project registers %d type(s) with a Spring4D container, but nothing in it calls Build: the registrations ' +
+      'are never completed and the container cannot be resolved from. Call Container.Build once after the last registration ' +
+      '(reported once, on the first registration)', [FBinds.Count]),
+    B.Impl)];
+end;
+
 { TV164DIProjectRules }
 
 class procedure TV164DIProjectRules.Catalog(const ADecls: TList<TV151RuleDecl>);
@@ -1152,6 +1287,14 @@ begin
     'dependency is captured for the life of the program and, per-thread, used from every thread. TFunc<I> / Lazy<I> ' +
     'parameters, pooled or custom lifetimes and an interface also registered as a singleton are not reported. ' +
     'Project-wide'));
+  ADecls.Add(V151Rule(RULE_DI_RESOLVE_IN_HOT_HANDLER, CATEGORY, SEV_HINT, 'A Spring4D Resolve<I> inside a handler that ' +
+    'runs for every row or paint: a procedure named like OnCalcFields / OnGetText / OnDrawCell / OnCustomDrawCell / OnTimer / ' +
+    'Paint, or bound to one of those events in the form''s .dfm. The lookup repeats on every call: resolve once and keep ' +
+    'the instance. Project-wide'));
+  ADecls.Add(V151Rule(RULE_DI_BUILD_MISSING, CATEGORY, SEV_WARNING, 'The project registers types with a Spring4D container ' +
+    'and no call to the container''s Build exists anywhere in it (a Build resolved to a class that is no container does not ' +
+    'count): the registrations are never completed. One finding, on the first registration. Silent without a program or ' +
+    'without a registration in the index; a Build in a package outside the index is not seen. Project-wide'));
 end;
 
 class function TV164DIProjectRules.CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>;  // dl:ok unused-parameter@366a -- REVIEWED 2026-12-02 v164 D1: fixed TV151 frame hook signature; the lane's rules are project-wide, so this hook has nothing to check
@@ -1183,7 +1326,11 @@ begin
   var LDead := Enabled(RULE_DI_REGISTRATION_UNREACHABLE);
   var LImpl := Enabled(RULE_DI_IMPL_NOT_IMPLEMENTING);
   var LCaptive := Enabled(RULE_DI_CAPTIVE_DEPENDENCY);
-  if not (LUnreg or LDup or LDead or LImpl or LCaptive) then Exit;
+  var LHot := Enabled(RULE_DI_RESOLVE_IN_HOT_HANDLER);
+  var LBuild := Enabled(RULE_DI_BUILD_MISSING);
+  var LAny := LUnreg or LDup or LDead or LImpl;
+  LAny := LAny or LCaptive or LHot or LBuild;
+  if not LAny then Exit;
   if (ACtx.Store = nil) or (ACtx.Store.DbPath = '') or not FileExists(ACtx.Store.DbPath) then Exit;
   var P := TDiProject.Create(ACtx.Store.DbPath);
   try
@@ -1192,6 +1339,8 @@ begin
     if LDead then Result := Result + P.CheckUnreachable;
     if LImpl then Result := Result + P.CheckImplements;
     if LCaptive then Result := Result + P.CheckCaptive;
+    if LHot then Result := Result + P.CheckHotHandler;
+    if LBuild then Result := Result + P.CheckBuildMissing;
   finally
     P.Free;
   end;
