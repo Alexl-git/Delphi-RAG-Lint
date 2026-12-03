@@ -21,7 +21,7 @@ interface
 uses
   System.Classes,
   FireDAC.Comp.Client,
-  DRagLint.FieldRepo.OrmGen;
+  DRagLint.FieldRepo.OrmGen;  // dl:unit DRagLint.FieldRepo.OrmGen accepted -- adopt-regions finds the units by the generator's own file names (ORM_*_PREFIX, ORM_FILE_EXT); the two travel together
 
 const
   /// <summary>Prefix of every region id adopt-regions writes: DB-RAD A-&lt;NAME&gt;.</summary>
