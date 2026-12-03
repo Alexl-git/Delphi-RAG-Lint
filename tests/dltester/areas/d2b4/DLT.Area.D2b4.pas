@@ -8,6 +8,7 @@ interface
 implementation
 
 uses
+  DLT.D2b4.DocdriftFixRemoval,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2b: area manifest: linked for the units initialization (DUnitX fixture registration)
   DLT.D2b4.DocNoSelfUsedin,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2b: area manifest: linked for the units initialization (DUnitX fixture registration)
   DLT.D2b4.DocNoTodo,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2b: area manifest: linked for the units initialization (DUnitX fixture registration)
   DLT.D2b4.DocOrphanParamKeepsBytes,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2b: area manifest: linked for the units initialization (DUnitX fixture registration)
@@ -15,10 +16,15 @@ uses
   DLT.D2b4.DocOverloadImplAttach,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2b: area manifest: linked for the units initialization (DUnitX fixture registration)
   DLT.D2b4.DocParaSeealsoContainment,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2b: area manifest: linked for the units initialization (DUnitX fixture registration)
   DLT.D2b4.DocParaWrappingGuard,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2b: area manifest: linked for the units initialization (DUnitX fixture registration)
+  DLT.D2b4.DocReturns,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2b: area manifest: linked for the units initialization (DUnitX fixture registration)
   DLT.D2b4.DocReturnsAndCallers,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2b: area manifest: linked for the units initialization (DUnitX fixture registration)
   DLT.D2b4.DocReturnsTypeGuard,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2b: area manifest: linked for the units initialization (DUnitX fixture registration)
+  DLT.D2b4.DocSkipAccessors,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2b: area manifest: linked for the units initialization (DUnitX fixture registration)
+  DLT.D2b4.DocsManifestRoundtrip,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2b: area manifest: linked for the units initialization (DUnitX fixture registration)
   DLT.D2b4.DocStaleAnchorReindexFileOnly,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2b: area manifest: linked for the units initialization (DUnitX fixture registration)
   DLT.D2b4.DocUnitNameExtensionSegment,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2b: area manifest: linked for the units initialization (DUnitX fixture registration)
-  DLT.D2b4.DocUnitRepeatedRefused;  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2b: area manifest: linked for the units initialization (DUnitX fixture registration)
+  DLT.D2b4.DocUnitRepeatedRefused,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2b: area manifest: linked for the units initialization (DUnitX fixture registration)
+  DLT.D2b4.DocUnitStaleCalleeRefused,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2b: area manifest: linked for the units initialization (DUnitX fixture registration)
+  DLT.D2b4.DocUsedInClasses;  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2b: area manifest: linked for the units initialization (DUnitX fixture registration)
 
 end.

@@ -97,7 +97,7 @@ begin
   Result.Pas:= TPath.Combine(Result.Dir, pUnit + '.pas');
   Result.Db:= TPath.Combine(Result.Work, pTag + '.sqlite');
   TD1.Put(Result.Pas, string.Join(#10, pLines) + #10);
-  TD1.Idx(Result.Dir, Result.Db, Result.Work);
+  Reindex(Result);
 end;
 
 class procedure TD4.AddUnit(const pFx: TD4Fx; const pUnit: string; const pLines: array of string);
@@ -107,7 +107,7 @@ end;
 
 class function TD4.Reindex(const pFx: TD4Fx): Integer;
 begin
-  Result:= TD1.Idx(pFx.Dir, pFx.Db, pFx.Work);
+  Result:= TD1.Spawn(['index', pFx.Dir, '--db', pFx.Db], pFx.Work).ExitCode;
 end;
 
 class function TD4.Doc(const pFx: TD4Fx; const pArgs: array of string; out pExit: Integer): string;
