@@ -332,6 +332,16 @@ $k1   = Invoke-Raw $Exe $defArgs ([byte[]]((DocNote 'textDocument/didOpen' $dirt
 $kp   = @((Publishes $k1.Out) | Where-Object { $_.Frame.Body.Contains('stub-during-warmup-6666') })
 Check 'the publish arrived during the warm-up (forwarded unmerged)' ($kp.Count -ge 1 -and -not ($kp[0].Sources -contains 'drag-lint')) ("count=$($kp.Count) sources=$($kp[0].Sources -join ',')")
 Check 'no "over its ... budget" line during the warm-up' (-not ((Utf8 $k1.Err) -match 'over its \d+ ms budget')) ("err=$(Utf8 $k1.Err)")
+# (k2) 1.65 LSPB-FIX: the warm-up includes the FIRST didOpen lint. Since LAZYQ,
+# TLinter.Create only lists the rules and the first lint compiles them (cold,
+# seconds), so the warm-up job ends almost at once and the didOpen lint queued
+# behind it is the cold run. Deterministic: the publish comes 1 s after didOpen
+# (the warm-up job is done) while that first lint still runs (seam: 3 s delay).
+$pubK3 = PublishBody $dirtyUri 'stub-first-lint-cold-8888'
+$k3    = Invoke-Raw $Exe $defArgs ([byte[]](DocNote 'textDocument/didOpen' $dirtyUri)) @{ DRAGLINT_MERGE_TEST_LINT_DELAY_MS = '3000' } ([byte[]](Frame $pubK3)) 1000
+$k3p   = @((Publishes $k3.Out) | Where-Object { $_.Frame.Body.Contains('stub-first-lint-cold-8888') })
+Check 'control: the publish came while the first lint ran (forwarded unmerged)' ($k3p.Count -ge 1 -and -not ($k3p[0].Sources -contains 'drag-lint')) ("count=$($k3p.Count) sources=$($k3p[0].Sources -join ',')")
+Check 'no "over its ... budget" line while the first (cold) didOpen lint runs' (-not ((Utf8 $k3.Err) -match 'over its \d+ ms budget')) ("err=$(Utf8 $k3.Err)")
 $oneArgs = @('lsp', '--proxy', '--merge-diagnostics', '--merge-budget-ms', '1', '--delphi-lsp', $stub)
 $k2 = Push $oneArgs (PublishBody $dirtyUri 'stub-no-warmup-7777')
 Check 'positive control: no warm-up, 1 ms budget -> the line IS written' ((Utf8 $k2.Err) -match 'over its 1 ms budget') ("err=$(Utf8 $k2.Err)")
