@@ -61,7 +61,7 @@ Every verb prints a dry-run diff (`new` / `changed` / `unchanged` per file, then
 |---|---|---|
 | `gen-orm` | `--code-dir` | new `i<T>.PAS` + `u<T>.PAS` per table (`--table T,...`; empty = every table) |
 | `update-orm` | `--code-dir` [`--server-dir`] [`--client-dir`] | ONLY the lines inside the `{$REGION 'DB-RAD <id>'}` regions of the existing units; every other byte, line ends included, is kept. A missing file or a table without `FIELD_KIND = 1` rows is skipped and named |
-| `upgrade-orm-headers` | `--code-dir` | one time (1.54): in the existing `u<T>.PAS`, the generated text AROUND regions 4 / 6 (`if not (Source is T) then inherited else with Source as T do`) becomes `if Source is not T then inherited else`, and the `StreamSize` / `ByteTemp` locals of `Reader` go when nothing uses them; in each `i<T>.PAS` + `u<T>.PAS` pair the generated `AssignI` becomes the overloaded `Assign` (below), both units or neither. Only the exact generated shape is recognised, in any layout; a hand-edited header or pair is listed as `skipped` and left alone, and every remaining call of `AssignI` in the units under `--code-dir` is listed as `file(line)` and never edited |
+| `upgrade-orm-headers` | `--code-dir` [`--fix-callers --db <index>`] | one time (1.54): in the existing `u<T>.PAS`, the generated text AROUND regions 4 / 6 (`if not (Source is T) then inherited else with Source as T do`) becomes `if Source is not T then inherited else`, and the `StreamSize` / `ByteTemp` locals of `Reader` go when nothing uses them; in each `i<T>.PAS` + `u<T>.PAS` pair the generated `AssignI` becomes the overloaded `Assign` (below), both units or neither. Only the exact generated shape is recognised, in any layout; a hand-edited header or pair is listed as `skipped` and left alone, and every remaining call of `AssignI` in the units under `--code-dir` is listed as `file(line)` and, without `--fix-callers` (below), never edited |
 | `gen-dataservice` | `--server-dir` `--client-dir` | new `u<T>_SERVER.PAS` + `u<T>_CLIENT.PAS` and the two DI container units; prints `add to project:` per new file |
 
 `update-orm` pairs region markers by id with a Pascal scan (1.53.1; 1.54 reads `DLFR n` as `DB-RAD n`). A region whose id it does not
@@ -141,6 +141,23 @@ implementation header. The `i` and `u` unit of a table are converted as a pair o
 compile); a pair with a hand-edited side stays and is listed. Comment lines (`//`, `///`) are not code, so the
 autodoc blocks that name `AssignI` do not matter, but their `cref` / `seealso` text keeps the old name until the next
 autodoc run. Calls of `AssignI` in hand code are listed as `file(line)` and are yours to change to `Assign`.
+
+### --fix-callers (1.66, T5)
+
+`repo upgrade-orm-headers --code-dir <folder> --fix-callers --db <index>` also rewrites the CALLS: every call of
+`AssignI` that the index resolves onto the `Tmc<T>` / `Imc<T>` of a pair that ends converted (receiver type, or the
+`AssignI` it calls: `query find-callers --name AssignI --receiver-type`) becomes `Assign`, in any file of the indexed
+project (SERVER, CLIENT), not only under `--code-dir`. Only the letter `I` goes; every other byte stays. Left alone:
+a call on another class that happens to have an `AssignI`, a call on a table that is not converted (not in
+`--table`, or its pair is hand-edited), and a call whose receiver type the index does not know (counted in one
+`skipped --fix-callers: ...` line). The dry run lists each rewrite under its file as `caller L:C AssignI -> Assign (TmcT)`
+(`--json`: `caller_fixes`); calls still left are listed as before.
+
+Index the calling project BEFORE the upgrade (after it the calls no longer resolve). Each site is checked against the file:
+when a file no longer reads `AssignI(` where the index has the call, no call in that file is rewritten and each site is
+listed as stale (reindex and run again). A site that already reads `Assign(` counts as done, so a second run writes
+nothing. `--fix-callers` without `--db` (or on another sub-verb) exits 1. Test: `tests\autotest\run_v166_ORMT2_D.ps1`
+(the rewritten fixture compiles and runs; the same upgrade without `--fix-callers` does not compile).
 Measured on a copy of ORM3 `COMMON\OBJECTS` (132 repository tables): 264 units (132 pairs) converted; the three calls of `AssignI` in `uPLANLIST` are listed;
 8 notes are the unrelated `Reader` ones; a second run writes nothing.
 

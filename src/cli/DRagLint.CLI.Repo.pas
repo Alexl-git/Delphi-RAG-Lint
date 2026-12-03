@@ -65,7 +65,9 @@ uses
   DRagLint.FieldRepo.CsvMemTable,
   DRagLint.FieldRepo.OrmGen,
   DRagLint.FieldRepo.OrmUses,
+  DRagLint.FieldRepo.OrmHeaders,
   DRagLint.FieldRepo.DataServiceGen,
+  DRagLint.Query.Callers,
   DRagLint.Core.Model,
   DRagLint.Core.Interfaces,
   DRagLint.CLI.Common,
@@ -454,6 +456,52 @@ begin
     end;
 end;
 
+{ 1.66 ORMT2-D (T5): upgrade-orm-headers --fix-callers -- the resolved call sites of AssignI from the index of the calling
+  project (--db), every receiver type (find-callers --receiver-type, T14); PlanUpgradeOrmHeaders keeps the converted tables' own. }
+function LoadAssignICallerSites(const pSub: string; var pOpt: TOrmVerbOptions): Boolean;
+const
+  ASSIGNI_NAME = 'AssignI';
+  ANY_RECEIVER = '*';
+var
+  Db: string;
+  Ok: Boolean;
+  St: ISymbolStore;
+  Tally: TReceiverCallerTally;
+  Row: TReceiverCallerRow;
+  Site: TOrmCallerSite;
+begin
+  Result:= False;
+  if not SameText(pSub, 'upgrade-orm-headers') then
+  begin
+    Writeln(ErrOutput, 'repo ', pSub, ': --fix-callers belongs to repo upgrade-orm-headers');
+    Exit;
+  end;
+  Db:= CommandLineValue('--db', '');
+  if (Db = '') or not TFile.Exists(Db) then
+  begin
+    Writeln(ErrOutput, 'repo ', pSub, ': --fix-callers needs --db <existing index of the project that calls AssignI, built before the upgrade>');
+    Exit;
+  end;
+  St:= OpenReadOnlyStore(ExpandFileName(Db), Ok, True);
+  if not Ok or (St = nil) then
+  begin
+    Writeln(ErrOutput, 'repo ', pSub, ': --fix-callers: cannot open the index ', Db);
+    Exit;
+  end;
+  Tally:= Default(TReceiverCallerTally);
+  for Row in ReceiverTypedCallersForName(St, ASSIGNI_NAME, ANY_RECEIVER, Tally) do
+  begin
+    Site.FileName:= Row.FullPath;
+    Site.Line:= Row.Line;
+    Site.Col:= Row.Col;
+    Site.ReceiverType:= Row.ReceiverType;
+    Site.TargetQName:= Row.TargetQName;
+    pOpt.CallerSites:= pOpt.CallerSites + [Site];
+  end;
+  pOpt.CallersUntyped:= Tally.Untyped;
+  Result:= True;
+end;
+
 { 1.52 TTGEN, 1.54 TT-GENFIX: the generator verbs; dry run (diff) unless --apply. 1.65 ORMT-B: adopt-regions (T4) and
   --json (T7): one JSON plan document on stdout, whatever the exit code. }
 function RepoOrmVerb(const pSub, pPath: string; pJson: Boolean): Integer;
@@ -474,6 +522,8 @@ begin
   Opt.Resolver:= IndexUnitResolver();
   Opt.Json:= pJson;
   Opt.IncludeEdited:= CommandLineFlag('--include-edited');
+  if CommandLineFlag('--fix-callers') and not LoadAssignICallerSites(pSub, Opt) then
+    Exit(EXIT_FAIL);
   if Opt.Apply and (pSub = 'update-orm') then
     Opt.Ask:= ConsoleAsk();
   { B33 (1.52): region 9 binding form; legacy = the form the ORM3 units carry }

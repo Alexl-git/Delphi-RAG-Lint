@@ -38,6 +38,7 @@ uses
   System.Classes,
   System.Generics.Collections,
   FireDAC.Comp.Client,
+  DRagLint.FieldRepo.OrmHeaders,
   DRagLint.FieldRepo.OrmUses;
 
 const
@@ -935,6 +936,8 @@ type
     Regions: TArray<string>;
     /// <summary>update-orm with an index (v159 ORMGEN2 S6): one 'uses -X' / 'uses +X' per unit it removes from / adds to the uses clauses.</summary>
     UsesChanges: TArray<string>;
+    /// <summary>upgrade-orm-headers --fix-callers (1.66 ORMT2-D): one 'L:C AssignI -&gt; Assign (receiver)' per call it rewrites in this file.</summary>
+    CallerFixes: TArray<string>;
   end;
 
 /// <summary>True when a line opens a numbered region: a '{$REGION' named DB-RAD or DLFR and an ORM id, nothing else
@@ -1024,13 +1027,19 @@ function OrmRegionIds(const pText: string): TArray<string>;
 /// Assign / AssignTo / Reader headers of TableTools replaced by their 1.54 form
 /// (UpgradeOrmHeaderText), and the generated AssignI of each i&lt;T&gt;.PAS / u&lt;T&gt;.PAS pair replaced by the
 /// overloaded Assign (UpgradeOrmAssignPair: both units or neither). Regions and everything else stay byte for byte.
-/// Every remaining call of AssignI in a unit under pCodeDir is listed in pSkipped as file(line); the calls are never edited.</summary>
+/// Every remaining call of AssignI in a unit under pCodeDir is listed in pSkipped as file(line). With pCallerSites (--fix-callers,
+/// 1.66 ORMT2-D) the calls of AssignI whose receiver is the class or interface of a pair that ends converted are rewritten to Assign
+/// (FixAssignICallSites), wherever the file is; a file in which any such site no longer reads AssignI( is left alone and its
+/// sites are listed in pSkipped as stale.</summary>
 /// <param name="pRepo">Open repository (the table list).</param>
 /// <param name="pCodeDir">Folder of the u units (COMMON\OBJECTS).</param>
 /// <param name="pTables">Tables; empty = every repository table.</param>
 /// <param name="pSkipped">Receives one line per missing unit and per header left alone because it
 /// is not in the generated form; not cleared.</param>
-/// <returns>One entry per existing u unit and per existing i unit, in table order.</returns>
+/// <param name="pCallerSites">The resolved call sites of AssignI from the index of the calling project; nil (the default) =
+/// no call is edited.</param>
+/// <returns>One entry per existing u unit and per existing i unit, in table order, then one per other file with a
+/// rewritten call.</returns>
 /// <exception cref="EOrmGenError">A named table is not in the repository.</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
@@ -1046,7 +1055,7 @@ function OrmRegionIds(const pText: string): TArray<string>;
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function PlanUpgradeOrmHeaders(pRepo: TFDConnection; const pCodeDir: string; const pTables: TArray<string>;
-  pSkipped: TStrings): TArray<TOrmFileChange>;
+  pSkipped: TStrings; const pCallerSites: TArray<TOrmCallerSite> = nil): TArray<TOrmFileChange>;
 
 /// <summary>Plans writing one generated unit: compares the lines (joined with CRLF) with the
 /// current file.</summary>
@@ -1180,12 +1189,12 @@ implementation
 uses
   DRagLint.Core.Encoding,
   DRagLint.FieldRepo.OrmBase, // dl:unit DRagLint.FieldRepo.OrmBase accepted -- the generated base-class names (ORM_SERVER/CLIENT_BASE_CLASS) are one source the generator and DataServiceGen share
-  DRagLint.FieldRepo.OrmHeaders,
   DRagLint.Lint.ReviewMarker,
   DRagLint.FieldRepo.HandlersRegions,
   System.IOUtils,
   System.StrUtils,
   System.RegularExpressions,
+  System.Generics.Defaults,
   Data.DB,
   FireDAC.Stan.Param;
 
@@ -4696,20 +4705,124 @@ begin
   end;
 end;
 
+{ 1.66 ORMT2-D (T5): the tables whose i / u pair is in the overloaded-Assign form once the upgrade has run }
+function ConvertedAssignTables(pGen: TOrmGenerator; const pCodeDir: string; const pTables: TArray<string>): TArray<string>;
+var
+  Notes: TStringList;
+  T, Ident, FileName, IntfName, NewI, NewL: string;
+begin
+  Result:= nil;
+  Notes:= TStringList.Create;
+  try
+    for T in CheckedTables(pGen, pTables) do
+    begin
+      Ident:= T.Replace('$', '_');
+      FileName:= TPath.Combine(pCodeDir, ORM_PAS_PREFIX + Ident + ORM_FILE_EXT);
+      IntfName:= TPath.Combine(pCodeDir, ORM_INTF_PREFIX + Ident + ORM_FILE_EXT);
+      if not (TFile.Exists(FileName) and TFile.Exists(IntfName)) then
+        Continue;
+      UpgradeOrmAssignPair(ReadUnitText(IntfName), UpgradeOrmHeaderText(ReadUnitText(FileName), Ident, Notes), Ident, True, Notes,
+        NewI, NewL);
+      if IsAssignOverloadPair(NewI, NewL, Ident) then
+        Result:= Result + [Ident];
+    end;
+  finally
+    Notes.Free;
+  end;
+end;
+
+{ 1.66 ORMT2-D (T5): per file (full path, case-insensitive) the text with the calls of AssignI on a converted table's class
+  or interface rewritten, and the 'L:C ...' line of each rewrite. A file with a stale site is listed and left out. }
+procedure PlanCallerFixes(const pSites: TArray<TOrmCallerSite>; const pIdents: TArray<string>;
+  pTexts: TDictionary<string, string>; pFixes: TDictionary<string, TArray<string>>; pSkipped: TStrings);
+var
+  ByFile: TDictionary<string, TArray<TOrmCallerSite>>;
+  Known: TArray<TOrmCallerSite>;
+  Site: TOrmCallerSite;
+  Ident, FileName, Text, NewText, Line: string;
+  Fixed, Stale: TStringList;
+begin
+  ByFile:= TDictionary<string, TArray<TOrmCallerSite>>.Create(TIStringComparer.Ordinal);
+  Fixed:= TStringList.Create;
+  Stale:= TStringList.Create;
+  try
+    for Site in pSites do
+      for Ident in pIdents do
+        if CallerSiteIsOfTable(Site, Ident) then
+        begin
+          FileName:= ExpandFileName(Site.FileName);
+          if ByFile.TryGetValue(FileName, Known) then
+            ByFile[FileName]:= Known + [Site]
+          else
+            ByFile.Add(FileName, [Site]);
+          Break;
+        end;
+    for FileName in ByFile.Keys do
+    begin
+      if not TFile.Exists(FileName) then
+      begin
+        pSkipped.Add(FileName + ': in the index but not on disk (stale index? reindex): its calls of AssignI left unchanged');
+        Continue;
+      end;
+      Fixed.Clear;
+      Stale.Clear;
+      Text:= ReadUnitText(FileName);
+      NewText:= FixAssignICallSites(Text, ByFile[FileName], Fixed, Stale);
+      for Line in Stale do
+        pSkipped.Add(Format('%s(%s): the file no longer reads AssignI( where the index has the call (stale index? reindex): ' +
+          'no call in this file rewritten', [FileName, Line]));
+      if (Stale.Count = 0) and (NewText <> Text) then
+      begin
+        pTexts.Add(FileName, NewText);
+        pFixes.Add(FileName, Fixed.ToStringArray);
+      end;
+    end;
+  finally
+    Stale.Free;
+    Fixed.Free;
+    ByFile.Free;
+  end;
+end;
+
 function PlanUpgradeOrmHeaders(pRepo: TFDConnection; const pCodeDir: string; const pTables: TArray<string>;
-  pSkipped: TStrings): TArray<TOrmFileChange>;
+  pSkipped: TStrings; const pCallerSites: TArray<TOrmCallerSite>): TArray<TOrmFileChange>;
 var
   Gen: TOrmGenerator;
   L: TList<TOrmFileChange>;
   Notes: TStringList;
-  T, Ident, FileName, IntfName, Note, OldL, HdrL, NewL, OldI, NewI, CallFile: string;
+  Texts, Planned: TDictionary<string, string>;
+  Fixes: TDictionary<string, TArray<string>>;
+  T, Ident, FileName, IntfName, Note, OldL, HdrL, NewL, OldI, NewI, CallFile, Text: string;
   HasIntf: Boolean;
   Line: Integer;
+  Change: TOrmFileChange;
+
+  { the change of one file; a file --fix-callers rewrote starts from that text and carries its fix lines }
+  function Planned1(const pFileName, pOldText, pNewText: string): TOrmFileChange;
+  begin
+    Result:= ChangeOf(pFileName, pOldText, pNewText, True);
+    if not Fixes.TryGetValue(ExpandFileName(pFileName), Result.CallerFixes) then
+      Result.CallerFixes:= nil;
+    Texts.Remove(ExpandFileName(pFileName));
+  end;
+
+  { the text --fix-callers planned for a file, else pDiskText }
+  function TextOf(const pFileName, pDiskText: string): string;
+  begin
+    if not Texts.TryGetValue(ExpandFileName(pFileName), Result) then
+      Result:= pDiskText;
+  end;
+
 begin
   L:= TList<TOrmFileChange>.Create;
   Gen:= TOrmGenerator.Create(pRepo);
   Notes:= TStringList.Create;
+  Texts:= TDictionary<string, string>.Create(TIStringComparer.Ordinal);
+  Planned:= TDictionary<string, string>.Create(TIStringComparer.Ordinal);
+  Fixes:= TDictionary<string, TArray<string>>.Create(TIStringComparer.Ordinal);
   try
+    if pCallerSites <> nil then
+      PlanCallerFixes(pCallerSites, ConvertedAssignTables(Gen, pCodeDir, pTables), Texts, Fixes, pSkipped);
     for T in CheckedTables(Gen, pTables) do
     begin
       Ident:= T.Replace('$', '_');
@@ -4721,23 +4834,35 @@ begin
       end;
       Notes.Clear;
       OldL:= ReadUnitText(FileName);
-      HdrL:= UpgradeOrmHeaderText(OldL, Ident, Notes);
+      HdrL:= UpgradeOrmHeaderText(TextOf(FileName, OldL), Ident, Notes);
       IntfName:= TPath.Combine(pCodeDir, ORM_INTF_PREFIX + Ident + ORM_FILE_EXT);
       HasIntf:= TFile.Exists(IntfName);
       OldI:= if HasIntf then ReadUnitText(IntfName) else '';
-      UpgradeOrmAssignPair(OldI, HdrL, Ident, HasIntf, Notes, NewI, NewL);
-      L.Add(ChangeOf(FileName, OldL, NewL, True));
+      UpgradeOrmAssignPair(TextOf(IntfName, OldI), HdrL, Ident, HasIntf, Notes, NewI, NewL);
+      L.Add(Planned1(FileName, OldL, NewL));
       if HasIntf then
-        L.Add(ChangeOf(IntfName, OldI, NewI, True));
+        L.Add(Planned1(IntfName, OldI, NewI));
       for Note in Notes do
         pSkipped.Add(FileName + ': ' + Note);
     end;
-    { calls of AssignI in hand code are only listed: the verb never edits code it did not generate }
+    { 1.66 ORMT2-D: the other files --fix-callers rewrote (hand code, wherever the index found it) }
+    for CallFile in Texts.Keys.ToArray do
+      L.Add(Planned1(CallFile, ReadUnitText(CallFile), Texts[CallFile]));
+    for Change in L do
+      Planned.AddOrSetValue(ExpandFileName(Change.FileName), Change.NewText);
+    { calls of AssignI in hand code are only listed: the verb never edits code it did not generate (--fix-callers aside) }
     for CallFile in TDirectory.GetFiles(pCodeDir, '*' + ORM_FILE_EXT, TSearchOption.soAllDirectories) do
-      for Line in FindAssignICalls(ReadUnitText(CallFile)) do
+    begin
+      if not Planned.TryGetValue(ExpandFileName(CallFile), Text) then
+        Text:= ReadUnitText(CallFile);
+      for Line in FindAssignICalls(Text) do
         pSkipped.Add(Format('%s(%d): a call of AssignI stays (hand code); change it to Assign', [CallFile, Line]));
+    end;
     Result:= L.ToArray;
   finally
+    Fixes.Free;
+    Planned.Free;
+    Texts.Free;
     Notes.Free;
     Gen.Free;
     L.Free;

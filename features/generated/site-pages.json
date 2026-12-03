@@ -440,7 +440,7 @@
     "version": "1.64.0-alpha"
   },
   "features/field-repository.md": {
-    "hash": "8b30645f29d9b67af21d07c2987decbe70cdb0442ef7d117ac332974536def67",
+    "hash": "668564dc18dd777e9de58f735a2f820ec63596e58df8a3a46ff05aa29d37c74d",
     "version": "1.65.0-alpha"
   },
   "features/fieldrepo-describe.md": {
@@ -580,8 +580,8 @@
     "version": "1.51.1-alpha"
   },
   "features/ide-release.md": {
-    "hash": "e79b1143bc565e9f06f91d7706b30346864b9f832bc528a4dedc582daecc8d32",
-    "version": "1.61.0-alpha"
+    "hash": "4e84590d68d0172b0500dce60a6138f5f8a6f58071cdec358d358bdf1233538a",
+    "version": "1.65.0-alpha"
   },
   "features/identifier-case-mismatch.md": {
     "hash": "7ca948cedfa4c2c84382080e48a801de4a10ecdd540b3df582e05ce9e116b8cf",

@@ -16,6 +16,7 @@ uses
   System.Classes,
   FireDAC.Comp.Client,
   DRagLint.FieldRepo.OrmUses,
+  DRagLint.FieldRepo.OrmHeaders,
   DRagLint.FieldRepo.OrmGen;  // dl:unit DRagLint.FieldRepo.OrmGen accepted -- the data-service generator emits files named by the ORM generator's ORM_FILE_EXT / ORM_PAS_PREFIX; the two generators travel together
 
 /// <summary>Plans repo gen-dataservice: u&lt;T&gt;_SERVER.PAS in pServerDir and
@@ -94,6 +95,11 @@ type
     Json: Boolean;
     /// <summary>1.65 ORMT-B: adopt-regions --include-edited (PlanAdoptRegions pIncludeEdited).</summary>
     IncludeEdited: Boolean;
+    /// <summary>1.66 ORMT2-D (T5): upgrade-orm-headers --fix-callers -- the resolved call sites of AssignI the --db index holds
+    /// (find-callers --receiver-type); nil = no call is edited.</summary>
+    CallerSites: TArray<TOrmCallerSite>;
+    /// <summary>1.66 ORMT2-D: --fix-callers -- the calls of AssignI in the index whose receiver type it does not know (left alone).</summary>
+    CallersUntyped: Integer;
   end;
 
 /// <summary>Runs one generator verb: plans, then prints the dry-run diff (default) or writes
@@ -379,7 +385,10 @@ begin
       begin
         if not RequireDir(pOptions.CodeDir, '--code-dir', pOptions.Sub, pOut) then
           Exit;
-        pPlan:= PlanUpgradeOrmHeaders(pConn, pOptions.CodeDir, pTables, pSkipped);
+        pPlan:= PlanUpgradeOrmHeaders(pConn, pOptions.CodeDir, pTables, pSkipped, pOptions.CallerSites);
+        if pOptions.CallersUntyped > 0 then
+          pSkipped.Add(Format('--fix-callers: %d call(s) of AssignI whose receiver type the index does not know left unchanged ' +
+            '(drag-lint query find-callers --name AssignI lists them)', [pOptions.CallersUntyped]));
       end;
   else
     pOut.Add(Format('repo %s: unknown generator sub-verb', [pOptions.Sub]));
@@ -419,6 +428,8 @@ begin
           pOut.Add('  region ' + S + ' line(s) of the body differ');
         for S in C.UsesChanges do
           pOut.Add('  ' + S);
+        for S in C.CallerFixes do
+          pOut.Add('  caller ' + S);
       end;
   end;
   for S in pSkipped do

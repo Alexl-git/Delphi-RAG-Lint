@@ -1326,11 +1326,11 @@ Check 'check 9: --help flag set is populated' ($helpSet.Count -gt 100) `
 # RepoOrmVerb reads ALL its flags for all four ORM subs, so a flag a sub does not consume is exempt BY NAME below;
 # the exemption is two-way asserted (still read, still undocumented) so it cannot rot into a suppression list.
 $RepoVerbFlagExempt = [ordered]@{
-  'gen-orm'             = @('--client-dir', '--include-edited', '--overwrite-edited', '--save-form', '--server-dir')   # update-orm / gen-dataservice only; --include-edited adopt-regions only (1.65)
-  'gen-dataservice'     = @('--include-edited', '--overwrite-edited')                              # update-orm only (--code-dir documented in 1.61: base-unit search folder); --include-edited adopt-regions only
-  'update-orm'          = @('--include-edited')                                                    # adopt-regions only (1.65 ORMT-B)
-  'upgrade-orm-headers' = @('--client-dir', '--db', '--include-edited', '--library-db', '--overwrite-edited', '--save-form', '--server-dir')  # reads no index / regions
-  'adopt-regions'       = @('--db', '--library-db', '--overwrite-edited', '--save-form')         # 1.65 ORMT-B: RepoOrmVerb reads them for every sub; adopt-regions compares against the generator, no index, no rewrite
+  'gen-orm'             = @('--client-dir', '--fix-callers', '--include-edited', '--overwrite-edited', '--save-form', '--server-dir')   # update-orm / gen-dataservice only; --include-edited adopt-regions only (1.65); --fix-callers upgrade-orm-headers only (1.66)
+  'gen-dataservice'     = @('--fix-callers', '--include-edited', '--overwrite-edited')             # update-orm only (--code-dir documented in 1.61: base-unit search folder); --include-edited adopt-regions only
+  'update-orm'          = @('--fix-callers', '--include-edited')                                   # adopt-regions only (1.65 ORMT-B); --fix-callers upgrade-orm-headers only (1.66 ORMT2-D)
+  'upgrade-orm-headers' = @('--client-dir', '--include-edited', '--library-db', '--overwrite-edited', '--save-form', '--server-dir')  # reads no regions; --db only with --fix-callers (1.66 ORMT2-D, documented)
+  'adopt-regions'       = @('--db', '--fix-callers', '--library-db', '--overwrite-edited', '--save-form')         # 1.65 ORMT-B: RepoOrmVerb reads them for every sub; adopt-regions compares against the generator, no index, no rewrite
 }
 $repoSrcs = [ordered]@{}
 foreach ($rf in @(Get-ChildItem -LiteralPath (Join-Path $Repo 'src\cli') -Filter 'DRagLint.CLI.Repo*.pas' -File | Sort-Object Name)) { $repoSrcs[$rf.Name] = [IO.File]::ReadAllText($rf.FullName) }
