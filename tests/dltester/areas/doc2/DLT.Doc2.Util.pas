@@ -10,6 +10,7 @@ interface
 
 uses
   System.SysUtils,
+  System.Generics.Collections,
   DLT.Json,
   DLT.Process;
 
@@ -123,12 +124,38 @@ type
     class function Jval(const pText, pKey: string): string;
   end;
 
+  /// <summary>Records named check outcomes of a long scenario run once in SetupFixture, so that
+  /// each old Check line can be its own test (Passed / Detail by name).</summary>
+  /// <remarks>A name that was never recorded reads as failed ("not recorded"), so a scenario that
+  /// skips a step cannot pass vacuously.</remarks>
+  TD2Rec = class
+  strict private
+    FOk: TDictionary<string, Boolean>;
+    FDetail: TDictionary<string, string>;
+  public
+    /// <summary>Creates an empty recorder.</summary>
+    constructor Create;
+    /// <summary>Frees the recorder.</summary>
+    destructor Destroy; override;
+    /// <summary>Records one outcome; a second record of the same name overwrites the first.</summary>
+    /// <param name="pName">Check key.</param>
+    /// <param name="pOk">Outcome.</param>
+    /// <param name="pDetail">Text shown when the test fails.</param>
+    procedure Check(const pName: string; pOk: Boolean; const pDetail: string = '');
+    /// <summary>Whether a check was recorded and passed.</summary>
+    /// <param name="pName">Check key.</param>
+    /// <returns>False when failed or never recorded.</returns>
+    function Passed(const pName: string): Boolean;
+    /// <summary>The failure text of a check.</summary>
+    /// <param name="pName">Check key.</param>
+    /// <returns>The recorded detail, or a not-recorded marker.</returns>
+    function Detail(const pName: string): string;
+  end;
 implementation
 
 uses
   System.Classes,
   System.IOUtils,
-  System.Generics.Collections,
   System.Generics.Defaults,
   System.Hash,
   System.JSON,
@@ -138,6 +165,37 @@ uses
   DLT.WorkDir,
   DLT.FX;
 
+constructor TD2Rec.Create;
+begin
+  inherited Create;
+  FOk:= TDictionary<string, Boolean>.Create;
+  FDetail:= TDictionary<string, string>.Create;
+end;
+
+destructor TD2Rec.Destroy;
+begin
+  FDetail.Free;
+  FOk.Free;
+  inherited Destroy;
+end;
+
+procedure TD2Rec.Check(const pName: string; pOk: Boolean; const pDetail: string);
+begin
+  FOk.AddOrSetValue(pName, pOk);
+  FDetail.AddOrSetValue(pName, pDetail);
+end;
+
+function TD2Rec.Passed(const pName: string): Boolean;
+begin
+  if not FOk.TryGetValue(pName, Result) then
+    Result:= False;
+end;
+
+function TD2Rec.Detail(const pName: string): string;
+begin
+  if not FDetail.TryGetValue(pName, Result) then
+    Result:= 'check "' + pName + '" was never recorded';
+end;
 class function TD2.Grp(const pText, pPattern: string; pGroup: Integer): string;
 begin
   var M: TMatch:= TRegEx.Match(pText, pPattern);
