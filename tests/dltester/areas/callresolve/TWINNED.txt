@@ -8,3 +8,4 @@ run_x4r_dpr_receiver.ps1 -> DLT.CR.X4rDprReceiver
 run_generic_constraint_typeuse.ps1 -> DLT.CR.GenericConstraintTypeuse
 run_find_callees.ps1 -> DLT.CR.FindCallees
 run_chain_stepped_no_type_fallback.ps1 -> DLT.CR.ChainSteppedNoTypeFallback
+run_resolve_targets.ps1 -> DLT.CR.ResolveTargets

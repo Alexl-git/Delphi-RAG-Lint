@@ -17,6 +17,7 @@ uses
   DLT.CR.X4rDprReceiver,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST1a: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.CR.GenericConstraintTypeuse,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST1a: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.CR.FindCallees,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST1a: area manifest: linked for the unit's initialization (DUnitX fixture registration)
-  DLT.CR.ChainSteppedNoTypeFallback;  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST1a: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.CR.ChainSteppedNoTypeFallback,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST1a: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.CR.ResolveTargets;  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST1a: area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.
