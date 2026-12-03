@@ -9,8 +9,10 @@ implementation
 
 uses
   DLT.T2d1.ConvertDefaultsFileScope,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2d: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.T2d1.ConvertGlyphExpr,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2d: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.T2d1.ConvertScaffold,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2d: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.T2d1.ConvertSinglePass,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2d: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.T2d1.ConvertTagDirective,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2d: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.T2d1.ConvertValidateRawArrow,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2d: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.T2d1.CycleParticipantUnit,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2d: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.T2d1.CyclefixC3FalsePositives,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2d: area manifest: linked for the unit's initialization (DUnitX fixture registration)
