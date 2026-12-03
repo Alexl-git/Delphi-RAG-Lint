@@ -29,6 +29,7 @@ uses
   DLT.Doc2.RecursionSeealso,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST1b: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.Doc2.Seealso,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST1b: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.Doc2.Since,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST1b: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.Doc2.V1541RegTag,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST1b: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.Doc2.Verb;  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST1b: area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.
