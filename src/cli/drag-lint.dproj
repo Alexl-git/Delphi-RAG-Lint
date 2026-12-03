@@ -414,6 +414,9 @@
         <DCCReference Include="..\lint\v165\DRagLint.V165.RCA.pas"/>
         <DCCReference Include="..\lint\v165\DRagLint.V165.RCB.pas"/>
         <DCCReference Include="..\lint\v165\DRagLint.V165.RCC.pas"/>
+        <DCCReference Include="..\lint\v166\DRagLint.V166.RCE.Support.pas"/>
+        <DCCReference Include="..\lint\v166\DRagLint.V166.RCE1.pas"/>
+        <DCCReference Include="..\lint\v166\DRagLint.V166.RCE2.pas"/>
         <DCCReference Include="..\lint\v165\DRagLint.V165.RCD.pas"/>
         <DCCReference Include="..\lint\fixers\DRagLint.Fix.V165.RCA.pas"/>
         <DCCReference Include="..\lint\fixers\DRagLint.Fix.V165.RCD.pas"/>
