@@ -1,0 +1,7 @@
+{
+  "id": "shift-count-out-of-range",
+  "severity": "warning",
+  "category": "bug-patterns",
+  "message": "Shift count is not smaller than the operand width: a 32-bit value shifted by 32 or more (64-bit: 64 or more) does not give 0 -- the CPU masks the count, so the result is wrong (CWE-1335). Cast the operand first: Int64(X) shl N.",
+  "warn_capture": "warn"
+}

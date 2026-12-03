@@ -1,0 +1,7 @@
+{
+  "id": "sizeof-managed-type",
+  "severity": "warning",
+  "category": "bug-patterns",
+  "message": "SizeOf of a string / dynamic array / interface variable is the size of its POINTER (4 or 8), not of the data it refers to: used as a byte count it copies, fills or streams the wrong amount (CWE-467). Use Length(X) * SizeOf(<element>).",
+  "warn_capture": "warn"
+}
