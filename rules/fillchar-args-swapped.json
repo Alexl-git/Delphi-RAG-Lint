@@ -1,0 +1,8 @@
+{
+  "id": "fillchar-args-swapped",
+  "severity": "warning",
+  "category": "bug-patterns",
+  "message": "FillChar / FillMemory arguments swapped: the count is 0 and the fill value is a size, so nothing is filled (CWE-665). Write FillChar(Buf, SizeOf(Buf), 0).",
+  "warn_capture": "warn",
+  "fix": { "when_capture": "zero", "replace": "{fn}({dst}, {cnt}, 0)", "risky": true }
+}

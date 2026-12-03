@@ -234,6 +234,8 @@ uses
   DRagLint.V164.DI.Project in '..\lint\v164\DRagLint.V164.DI.Project.pas',
   V164.DI.Ast in '..\lint\v164\V164.DI.Ast.pas',
   DRagLint.V164.Sonar in '..\lint\v164\DRagLint.V164.Sonar.pas',
+  DRagLint.V165.RCA in '..\lint\v165\DRagLint.V165.RCA.pas',
+  DRagLint.Fix.V165.RCA in '..\lint\fixers\DRagLint.Fix.V165.RCA.pas',
   DRagLint.V164.NOUI.Support in '..\lint\v164\DRagLint.V164.NOUI.Support.pas',
   DRagLint.V164.NOUI in '..\lint\v164\DRagLint.V164.NOUI.pas',
   DRagLint.V164.EnumCand in '..\lint\v164\DRagLint.V164.EnumCand.pas',

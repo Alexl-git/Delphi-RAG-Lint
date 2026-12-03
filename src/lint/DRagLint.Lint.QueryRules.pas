@@ -2072,7 +2072,7 @@ begin
 end;
 
 function EvalDeclaredType(const AMatch: TTSQueryMatch; const ASource: TBytes;
-  const AArgs: TArray<TPredicateArg>; ACache: TDeclScopeCache): Boolean;
+  const AArgs: TArray<TPredicateArg>; ACache: TDeclScopeCache; ANegate: Boolean = False): Boolean;
 const
   OP_CAPTURE_RX = 3; // the operator + one capture + the regex
   CAP_ARG       = 1;
@@ -2080,7 +2080,7 @@ const
 begin
   if (Length(AArgs) <> OP_CAPTURE_RX) or not AArgs[CAP_ARG].IsCapture or AArgs[RX_ARG].IsCapture then Exit(True);
   Result:= DeclaredTypeMatches(ResolveCaptureNode(AMatch, AArgs[CAP_ARG].CaptureIndex), ASource,
-    AArgs[RX_ARG].StringValue, ACache);
+    AArgs[RX_ARG].StringValue, ACache) <> ANegate;
 end;
 
 { (#oracle-via? @cap "regex") / (#not-oracle-via? @cap "regex") -- O2.
@@ -2325,8 +2325,8 @@ begin
     Exit(EvalDeclaredNumeric(AMatch, ASource, AArgs, Op = 'not-declared-numeric?'));
   if (Op = 'in-virtual-method?') or (Op = 'not-in-virtual-method?') then
     Exit(EvalVirtualMethod(AMatch, ASource, AArgs, Op = 'not-in-virtual-method?'));
-  if Op = 'declared-type?' then
-    Exit(EvalDeclaredType(AMatch, ASource, AArgs, ACache));
+  if (Op = 'declared-type?') or (Op = 'not-declared-type?') then
+    Exit(EvalDeclaredType(AMatch, ASource, AArgs, ACache, Op = 'not-declared-type?'));
   if (Op = 'oracle-via?') or (Op = 'not-oracle-via?') then
     Exit(EvalOracleVia(AMatch, ASource, AArgs, ACache, Op = 'not-oracle-via?'));
   if Op = 'not-metaclass-receiver?' then
