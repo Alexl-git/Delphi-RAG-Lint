@@ -1,0 +1,26 @@
+run_confusable_identifier.ps1 -> DLT.T2c2.ConfusableIdentifier
+run_const_casing_word_fix.ps1 -> DLT.T2c2.ConstCasingWordFix
+run_const_type_position_refs.ps1 -> DLT.T2c2.ConstTypePositionRefs
+run_consumer_contract.ps1 -> DLT.T2c2.ConsumerContract
+run_context_bare_name_body.ps1 -> DLT.T2c2.ContextBareNameBody
+run_context_callers_dedup_and_version.ps1 -> DLT.T2c2.ContextCallersDedupAndVersion
+run_context_callers_scoped_to_target.ps1 -> DLT.T2c2.ContextCallersScopedToTarget
+run_context_capped_surface_docs.ps1 -> DLT.T2c2.ContextCappedSurfaceDocs
+run_context_class_qualified_name.ps1 -> DLT.T2c2.ContextClassQualifiedName
+run_context_header_version.ps1 -> DLT.T2c2.ContextHeaderVersion
+run_context_member_surface_lean.ps1 -> DLT.T2c2.ContextMemberSurfaceLean
+run_context_record_surface.ps1 -> DLT.T2c2.ContextRecordSurface
+run_context_stale_anchor.ps1 -> DLT.T2c2.ContextStaleAnchor
+run_context_type_body_cap.ps1 -> DLT.T2c2.ContextTypeBodyCap
+run_context_type_surface.ps1 -> DLT.T2c2.ContextTypeSurface
+run_context_via_callers_guard.ps1 -> DLT.T2c2.ContextViaCallersGuard
+
+SKIPPED (not twinned)
+run_config_save_guard.ps1 -- GUI: drives the Config GUI exe via Start-Process and user32 control reads (no in-process route).
+run_const_and_type_detail_guard.ps1 -- lsp: pins the LSP completion `detail` over a spawned `lsp` process with framed stdio.
+run_context_library_calls.ps1 -- library-db: needs --library-db / a manifest library section on an engine COPY (platform-library path).
+run_control_channel_guard.ps1 -- lsp / named pipe / shutdown: spawns `lsp`, reads the \\.\pipe DACL, stands the engine down.
+
+SKIP-ONLY (Assert.Pass('SKIP...') inside a twin)
+none -- no twin skips by data. Consumer-contract note: the runner's 2.8 banner arm is skipped when C:\Projects is absent
+(exit 77); the twin does not depend on that folder -- it writes its own .drag-lint.json beside the fixture, so the 6 banner tests always run.
