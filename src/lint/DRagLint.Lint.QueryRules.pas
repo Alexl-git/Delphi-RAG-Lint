@@ -322,7 +322,8 @@ type
       /// <param name="AErrType">ts_query_new error type, reported on failure.</param>
       /// <param name="AOwnsQuery">False for a query from the loader's shared cache (ShareCompiled):
       /// the rule then never frees it. Default True (the rule owns AQuery).</param>
-      /// <exception cref="Exception">AQuery is nil or did not compile.</exception>
+      /// <exception cref="Exception">AQuery is nil or did not compile, or names a predicate
+      /// outside KNOWN_PREDICATES (v165: a misspelt predicate used to pass every match).</exception>
       /// <remarks>
       /// Same observable effects, in the same order, as Create.
       /// <!-- drag-lint:auto BEGIN -->
@@ -1005,6 +1006,45 @@ begin
   Result:= True;
 end;
 
+{ v165 LAZYQ: every predicate name EvalPredicate dispatches on. A name outside this list used to
+  fall through to "unknown predicate: pass", so a typo (#mathc? for #match?) silently WIDENED its
+  rule to every match of the pattern. Keep it in step with EvalPredicate: a predicate added there
+  and missing here makes the rules that use it fail to load (loud), never the reverse (silent). }
+const
+  KNOWN_PREDICATES: array[0..21] of string = (
+    'eq?', 'not-eq?', 'match?', 'not-match?', 'any-of?', 'not-any-of?', 'in?', 'not-in?',
+    'parent?', 'not-parent?', 'reset-in-loop?', 'not-reset-in-loop?', 'declared-numeric?',
+    'not-declared-numeric?', 'in-virtual-method?', 'not-in-virtual-method?', 'declared-type?',
+    'oracle-via?', 'not-oracle-via?', 'not-metaclass-receiver?', 'enclosing-class-descends?',
+    'not-enclosing-class-descends?');
+
+{ The first predicate name in AQuery that is not in KNOWN_PREDICATES, or '' when all are known.
+  A predicate's name is the string step that opens it (after a Done step, or at the start). }
+function UnknownPredicate(const AQuery: TTSQuery): string;
+var
+  Steps: TTSQueryPredicateStepArray;
+  AtOp : Boolean;
+  Op   : string ;
+begin
+  Result:= '';
+  for var P: UInt32:= 1 to AQuery.PatternCount do
+  begin
+    Steps:= AQuery.PredicatesForPattern(P - 1);
+    AtOp:= True;
+    for var Step: TTSQueryPredicateStep in Steps do
+      if Step.&type = TSQueryPredicateStepTypeDone then AtOp:= True
+      else
+      begin
+        if AtOp and (Step.&type = TSQueryPredicateStepTypeString) then
+        begin
+          Op:= AQuery.StringValueForID(Step.value_id);
+          if IndexStr(Op, KNOWN_PREDICATES) < 0 then Exit(Op);
+        end;
+        AtOp:= False;
+      end;
+  end;
+end;
+
 constructor TQueryRule.Create(const ALanguage: PTSLanguage; const AQuerySource, AScmPath, AJsonPath: string);
 var
   ErrOff : UInt32       ;
@@ -1102,6 +1142,10 @@ begin
   begin
     raise Exception.CreateFmt( 'tree-sitter query compile failed: rule "%s" (offset %d, errType %d, ' + 'source %s)', [FId, AErrOff, Ord(AErrType), AScmPath]); // dl:ok raise-bare-exception@0a61 -- REVIEWED 2026-10-30: a rule-load failure is only shown as text by the loader (RULE-LOAD-FAIL), which catches Exception; a subclass would add nothing for any caller
   end;
+  { v165 LAZYQ: an unknown predicate is a load failure, not a pass (see KNOWN_PREDICATES). }
+  var Unknown: string:= UnknownPredicate(FQuery);
+  if Unknown <> '' then
+    raise Exception.CreateFmt('unknown predicate "#%s" in rule "%s" (source %s)', [Unknown, FId, AScmPath]); // dl:ok raise-bare-exception@0a61 -- REVIEWED 2026-12-02 v165 LAZYQ: same contract as the compile failure above -- the loader shows it as RULE-LOAD-FAIL text; a subclass would add nothing for any caller
 end; // constructor
 
 destructor TQueryRule.Destroy;
@@ -2334,8 +2378,8 @@ begin
   if (Op = 'enclosing-class-descends?') or (Op = 'not-enclosing-class-descends?') then
     Exit(EvalEnclosingDescends(AMatch, ASource, AArgs, ACache, Op = 'not-enclosing-class-descends?'));
 
-  // Unknown predicate - treat as pass (don't suppress matches just because
-  // we don't recognise a directive).
+  { Unreachable for a loaded rule since v165 LAZYQ: CreateCompiled refuses a query whose
+    predicate is not in KNOWN_PREDICATES. Pass, as before, for any other caller. }
   Result:= True;
 end; // function
 
