@@ -126,6 +126,7 @@
   "disallowed-name": {},
   "disallowed-type": {},
   "discarded-effect-free-result": {"cwe": ["CWE-1164"], "misra": ["MISRA-C-2012-R17.7"], "weak": ["CWE-1164"]},
+  "division-by-zero-flow": {"cwe": ["CWE-369"]},
   "division-by-zero-literal": {"cwe": ["CWE-369"], "cert": ["INT33-C"]},
   "dll-export-unsafe": {},
   "doc-drift": {},
