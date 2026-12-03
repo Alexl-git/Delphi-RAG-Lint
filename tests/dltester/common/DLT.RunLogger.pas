@@ -1,11 +1,11 @@
 unit DLT.RunLogger;
 
 /// <summary>The DUnitX logger that ties the hygiene plan together for one tester run:
-/// temp scopes (DLT.Temp), the shared pResults file (DLT.Results) and progress on request
+/// temp scopes (DLT.Temp), the shared results file (DLT.Results) and progress on request
 /// (DLT.Progress).</summary>
 /// <remarks>Per test: OnBeginTest opens the temp test scope and marks the current test;
-/// OnEndTest writes the pResults line, then -- in a finally -- closes the temp scope
-/// (folders deleted on PASS and on FAIL) and rewrites progress.json. Per pFixture the
+/// OnEndTest writes the results line, then -- in a finally -- closes the temp scope
+/// (folders deleted on PASS and on FAIL) and rewrites progress.json. Per fixture the
 /// same for [SetupFixture] folders. A `stop` request is honoured after the test in
 /// flight: RUN-END is written, temp is cleaned up and the process ends with
 /// DLT_EXIT_STOPPED. Single-threaded DUnitX runs only (the default).</remarks>
@@ -36,11 +36,11 @@ type
     procedure WriteProgress;
     procedure StopNow;
   public
-    /// <summary>Begins the DLT.Temp run (if not yet begun) and opens the pResults writer.</summary>
+    /// <summary>Creates the logger: begins the DLT.Temp run (if not yet begun) and opens the results writer.</summary>
     constructor Create;
     /// <summary>Stops the status pipe and frees the writer and counters.</summary>
     destructor Destroy; override;
-    /// <summary>The area column for a test: its first category, else its pFixture's, else '-'.</summary>
+    /// <summary>The area column for a test: its first category, else its fixture's, else '-'.</summary>
     /// <param name="pTest">The test.</param>
     /// <returns>The area text.</returns>
     class function AreaOf(const pTest: ITestInfo): string;
@@ -49,7 +49,7 @@ type
     /// <param name="pTestCount">Tests registered.</param>
     /// <param name="pTestActiveCount">Tests the run will execute (the progress total).</param>
     procedure OnTestingStarts(const pThreadId: TThreadID; pTestCount, pTestActiveCount: Cardinal); override;
-    /// <summary>Opens the pFixture temp scope.</summary>
+    /// <summary>Opens the fixture temp scope.</summary>
     /// <param name="pThreadId">DUnitX thread id (unused: single-threaded runs).</param>
     /// <param name="pFixture">The fixture.</param>
     procedure OnStartTestFixture(const pThreadId: TThreadID; const pFixture: ITestFixtureInfo); override;
@@ -61,7 +61,7 @@ type
     /// <param name="pThreadId">DUnitX thread id (unused: single-threaded runs).</param>
     /// <param name="pTest">The test.</param>
     procedure OnEndTest(const pThreadId: TThreadID; const pTest: ITestResult); override;
-    /// <summary>Closes the pFixture temp scope (kept on failure only with DLTESTER_KEEP_TEMP=1).</summary>
+    /// <summary>Closes the fixture temp scope (kept on failure only with DLTESTER_KEEP_TEMP=1).</summary>
     /// <param name="pThreadId">DUnitX thread id (unused: single-threaded runs).</param>
     /// <param name="pResults">The fixture results (failure + error counts).</param>
     procedure OnEndTestFixture(const pThreadId: TThreadID; const pResults: IFixtureResult); override;
