@@ -466,10 +466,12 @@ begin
     if SqlMentions(N.Child(I), AName, ASrc) then Exit(True);
 end;
 
-{ True for the few callees that only READ their arguments (never var / out). }
+{ True for the few callees that only READ their arguments (never var / out). 1.65 FP165: Format --
+  its arguments are `const Fmt` and `const Args: array of const` (uPipeSessionBuilder.pas:2977
+  `Format(.., [NewPp, OpId, F])` made six splices of a digits-only F report CWE-89). }
 function SqlCalleeOnlyReads(const ACallee: string): Boolean;
 const
-  READERS: array[0..5] of string = ('IntToStr', 'IntToHex', 'Length', 'Trim', 'Write', 'Writeln');
+  READERS: array[0..6] of string = ('IntToStr', 'IntToHex', 'Length', 'Trim', 'Write', 'Writeln', 'Format');
 var
   S: string;
 begin

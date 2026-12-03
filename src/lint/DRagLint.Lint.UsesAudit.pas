@@ -70,7 +70,8 @@ type
     FCredited    : TDictionary<Int64, TArray<string>>; { bound symbol id -> what UnitsCredited answers; the store reads were per REFERENCE }
     /// <summary><!-- drag-lint:auto sum -->v1511 PROJ R5: the unit stems a reference
     /// credits. A reference the resolver bound to a symbol credits ONLY that symbol's
-    /// unit (a local / parameter credits none). An unbound reference falls back to the
+    /// unit, and only when CreditsItsUnit says naming it needs that unit (a local, a
+    /// parameter and a plain class / record member credit none). An unbound reference falls back to the
     /// name match -- never through a local / parameter of another unit, which only shares
     /// the name.</summary>
     /// <param name="ARef"><!-- drag-lint:auto type -->const TReference</param>
@@ -133,6 +134,12 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function IsExportOfItsUnit(const ASym: TSymbol): Boolean;
+    /// <summary>1.65 FP165: does a reference BOUND to ASym need ASym's unit in the uses clause?
+    /// True for an export (IsExportOfItsUnit) and for a member of a class / record helper; False
+    /// for a plain class / record member, a local and a parameter.</summary>
+    /// <param name="ASym">The symbol the resolver bound the reference to.</param>
+    /// <returns>True when the reference credits ASym's unit.</returns>
+    function CreditsItsUnit(const ASym: TSymbol): Boolean;
   public
     /// <summary>Builds the stem-to-file map from the store.</summary>
     /// <param name="AStore">An open store; must not be nil.</param>
@@ -267,7 +274,7 @@ begin
     if Sm.Id = ARef.SymbolId then
     begin
       Result:= nil;
-      if (Sm.Kind <> skLocalVar) and (Sm.Kind <> skParam) then Result:= TArray<string>.Create(StemOf(FStore.GetFilePath(Sm.FileId)));
+      if CreditsItsUnit(Sm) then Result:= TArray<string>.Create(StemOf(FStore.GetFilePath(Sm.FileId)));
       FCredited.Add(ARef.SymbolId, Result);
       Exit;
     end;
@@ -296,6 +303,20 @@ begin
     Exit((Par.ParentId <= 0) or ((Gra.Id = Par.ParentId) and (Gra.Kind = skUnit) and SameText(Par.Section, 'interface')));
   end;
   Result:= False;
+end;
+
+{ 1.65 FP165: a BOUND reference credits its unit only when naming it needs that unit in scope: an export,
+  or a member of a class / record helper (helper members resolve only while the helper's unit is used).
+  A plain member (`GS.KName`, GS declared elsewhere) needs no uses entry -- crediting it called a dead
+  import "movable" (ORM3 CLIENT uMain.ViewModel.pas:24, 224 of 251 findings). }
+function TUsesAuditor.CreditsItsUnit(const ASym: TSymbol): Boolean;
+var
+  Par: TSymbol;
+begin
+  if IsExportOfItsUnit(ASym) then Exit(True);
+  if (ASym.Kind = skLocalVar) or (ASym.Kind = skParam) or (ASym.ParentId <= 0) then Exit(False);
+  Par:= FStore.GetSymbolById(ASym.ParentId);
+  Result:= (Par.Id = ASym.ParentId) and Par.IsHelper;
 end;
 
 { distinct indexed-unit stems that EXPORT a symbol named AName (cached) }
