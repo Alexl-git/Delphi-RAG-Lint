@@ -48,6 +48,9 @@ param([string]$Repo = '',
 if (-not $Repo) { $Repo = "$PSScriptRoot\..\.." }
 
 $ErrorActionPreference = 'Stop'; $script:fail = $false
+# v165 EXT-PIN X16: every hashed span is reduced to its CODE first (comments dropped, directives and
+# strings kept, whitespace collapsed) -- a comment-only edit no longer forces a re-pin. lib\PascalCodeOnly.ps1.
+. (Join-Path $PSScriptRoot 'lib\PascalCodeOnly.ps1')
 function Check($n,$ok,$detail=''){
   Write-Host ("[{0}] {1}{2}" -f (@('FAIL','PASS')[[int]$ok]),$n,$(if($detail){" -- $detail"}else{''})) `
     -ForegroundColor (@('Red','Green')[[int]$ok]); if(-not $ok){$script:fail=$true} }
@@ -120,11 +123,11 @@ foreach ($e in ($entries | Sort-Object Path, Routine)) {
   $full = Join-Path $Repo $e.Path
   if (-not (Test-Path $full)) { $missing += $e.Path; continue }
   if ($e.Routine -eq '*') {
-    $parts.Add("$($e.Path)::*`n" + ([System.IO.File]::ReadAllText($full) -replace "`r`n","`n"))
+    $parts.Add("$($e.Path)::*`n" + (ConvertTo-PascalCodeOnly ([System.IO.File]::ReadAllText($full))))   # X16: code only
   } else {
     $r = (Get-TopLevelRoutines $full) | Where-Object { $_.Name -ieq $e.Routine }
     if (-not $r) { $missing += "$($e.Path)::$($e.Routine)"; continue }
-    foreach ($one in $r) { $parts.Add("$($e.Path)::$($e.Routine)`n" + $one.Text) }
+    foreach ($one in $r) { $parts.Add("$($e.Path)::$($e.Routine)`n" + (ConvertTo-PascalCodeOnly $one.Text)) }   # X16: code only
   }
 }
 # A manifest entry that no longer resolves is a FAILURE, not a silent skip: a

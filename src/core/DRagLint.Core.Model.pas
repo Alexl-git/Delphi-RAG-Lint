@@ -329,7 +329,14 @@ const
   { 1.63.0 -> 1.65.0 (2026-12-02, 1.65, lane EXT-DFMEV -- EXT-PIN folds every 1.65 lane into ONE bump):
     * symbol_facts.dfm_event: a .dfm handler binds only to the method of the .dfm ROOT class, or of the nearest
       same-unit ancestor declaring it -- no longer to every same-named method in the unit (TDfmEventBinding.RootClass,
-      Doc.SymbolFacts.AnalyzeDfmEvent; INBOX-dfm-event-by-method-name). }
+      Doc.SymbolFacts.AnalyzeDfmEvent; INBOX-dfm-event-by-method-name).
+    * an attributed routine keeps its kind (constructor) and class-ness; a parameterless implementation header
+      binds the parameterless overload (impl lines no longer swapped) (EXT-CTOR).
+    * a bare / Self own-field access gets member_accesses.mode (X18); ClassBodyOrphanOwner indexes classes once
+      (EXT165-W2). An anonymous method scopes its locals; a class member hides a same-named unit const (X6, X7,
+      EXT165-PARSE). arg_count per top-level item, an include after ',' outside uses stays blank, nested includes
+      compose (X8, X9, X11, EXT165-PP); DLINC placeholder symbols / refs / literal args are not stored (EXT165-STORE).
+    EXT-PIN (2026-12-03) folded all of them into this ONE bump; the guards now hash code only (X16). }
   DRAGLINT_EXTRACTOR_VERSION = '1.65.0-alpha';
   /// <summary>The identity of what this build DERIVES from parses it already
   /// has -- call_edges, type_ancestors, type_helpers and unit_uses targets.
@@ -613,7 +620,11 @@ const
   /// designator arguments are typed (X3), an indexed generic element binds (X5), overloads pick by
   /// exact argument types by id (X9) (lane EXT163-RES); member_accesses.mode is read / write /
   /// readwrite / var per reference (TCallResolver.MemberAccessMode, lane EXT163-FACTS X7-1).</para>
-  DRAGLINT_RESOLVER_VERSION = '1.63.0-alpha';
+  /// <para>1.63.0-alpha -&gt; 1.65.0-alpha (2026-12-03, 1.65, rides the 1.65.0 extractor re-parse):
+  /// a subscript on a library-typed value names the library default property, a library pointer
+  /// type dereferences implicitly, a library cast followed by subscripts binds (X1-X5, lane
+  /// EXT165-RES); PersistGlobalArgWrites and LoadArgCalleeRows joined the hashed surface (EXT-PIN).</para>
+  DRAGLINT_RESOLVER_VERSION = '1.65.0-alpha';
   /// <summary>Hidden per-project folder holding everything drag-lint keeps for
   /// one Delphi project: its index, its drag-lint-project.json, its reports, and
   /// the ghost-compile journal that first created the folder.</summary>
