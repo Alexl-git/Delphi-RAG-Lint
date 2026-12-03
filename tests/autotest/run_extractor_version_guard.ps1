@@ -54,7 +54,7 @@ $ErrorActionPreference = 'Stop'; $fail = $false
 # a guard alone into a scratch tree (P1_guard_drift, v156_FIXRA, BK-TOOLING). Comments dropped ( // { } (* *) ),
 # {$..} / (*$..*) directives and '...' strings kept verbatim, whitespace + comment runs collapse to one space.
 $script:PascalCodeOnlyRx = [regex]::new(
-  "('[^'\r\n]*')" +                                       # 1: string literal (kept)
+  "('''(?=[ \t]*\r?\n)[\s\S]*?\r?\n[ \t]*'''|'[^'\r\n]*')" +   # 1: string literal, Delphi 12 ''' multi-line form first (kept)
   "|(\{\$[^}]*\}|\(\*\$[\s\S]*?\*\))" +                   # 2: compiler directive (kept)
   "|((?:\s|//[^\r\n]*|\{(?!\$)[^}]*\}|\(\*(?!\$)[\s\S]*?\*\))+)",   # 3: whitespace / comments -> one space
   [System.Text.RegularExpressions.RegexOptions]::Compiled)
@@ -118,7 +118,7 @@ $files += @(Get-ChildItem (Join-Path $repo 'src\storage') -File -Filter 'DRagLin
 # joins this list ONLY with a reason, and the check below fails if any HASHED unit names it in code (a
 # uses clause, a call) -- then it is on the extraction path after all and must come back into the hash.
 $notExtraction = [ordered]@{
-  'src\index\DRagLint.Index.Reconcile.pas' = 'reconcile-project: compares a .dproj / .dpr / .dpk member list with the compile closure; read-only analysis (its --apply edits the project file), writes no index row'
+  'src\index\DRagLint.Index.Reconcile.pas' = 'reconcile-project: compares a .dproj / .dpr / .dpk member list with the compile closure; read-only analysis (its --apply edits the project file). With --db it decides which project members get indexed (the coherence phase), but the rows themselves come from hashed code (TIndexer / parser); it emits no row of its own'
 }
 $files = @($files | Where-Object { -not $notExtraction.Contains($_.FullName.Substring($repo.Length + 1)) })
 $exclUsers = @(); $codeCache = @{}   # full path -> code-only text (X16), reused by the digest below

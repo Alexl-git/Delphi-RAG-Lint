@@ -3542,7 +3542,7 @@ begin
       { 1.65 EXT-CTOR: a header with no parameter list (`constructor TFoo.Create;`) is the
         parameterless overload -- an overloaded body must repeat its list. Name order alone gave
         it the LAST waiting overload and swapped both bodies. Guard: run_v165_EXT_CTOR.ps1 N6-N9. }
-      if (ShapeIdx < 0) and (ASignature = '') and not Sym.Signature.StartsWith('(') then ShapeIdx:= i;
+      if (ShapeIdx < 0) and (ASignature = '') and ((not Sym.Signature.StartsWith('(')) or (Sym.Signature.Replace(' ', '') = '()')) then ShapeIdx:= i;
       if FallbackIdx < 0 then FallbackIdx:= i;
     end;
   end;

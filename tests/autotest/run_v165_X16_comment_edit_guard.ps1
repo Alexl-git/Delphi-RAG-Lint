@@ -45,6 +45,9 @@ if ($blkE.Length -gt 0) {
   Check ((& $n "s := 'it''s'; // c") -eq "s := 'it''s';") "A9 '' escape inside a string"
   Check ((& $n "a  :=`t1;") -eq (& $n "a := 1;")) 'A10 whitespace runs collapse'
   Check ((& $n "a := 1;") -ne (& $n "a := 2;")) 'A11 positive control: a code change differs'
+  Check ((& $n "s:= '''`r`nabc // x`r`n''';") -ne (& $n "s:= '''`r`nabc // y`r`n''';")) 'A12 // inside a triple-quote multi-line string is code (REVFIX-EXT 1)'
+  Check ((& $n "s:= '''`r`nabc { x }`r`n''';") -ne (& $n "s:= '''`r`nabc { y }`r`n''';")) 'A13 { } inside a triple-quote multi-line string is code (REVFIX-EXT 1)'
+  Check ((& $n "q:= '''';  // c") -eq (& $n "q:= '''';")) 'A14 the four-quote char literal does not open a multi-line string'
 }
 
 # ---- Part B: both guards on a scratch repo copy ---------------------------------------------------

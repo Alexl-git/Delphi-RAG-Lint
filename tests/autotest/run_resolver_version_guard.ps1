@@ -55,7 +55,7 @@ $ErrorActionPreference = 'Stop'; $script:fail = $false
 # a guard alone into a scratch tree (P1_guard_drift, v156_FIXRA, BK-TOOLING). Comments dropped ( // { } (* *) ),
 # {$..} / (*$..*) directives and '...' strings kept verbatim, whitespace + comment runs collapse to one space.
 $script:PascalCodeOnlyRx = [regex]::new(
-  "('[^'\r\n]*')" +                                       # 1: string literal (kept)
+  "('''(?=[ \t]*\r?\n)[\s\S]*?\r?\n[ \t]*'''|'[^'\r\n]*')" +   # 1: string literal, Delphi 12 ''' multi-line form first (kept)
   "|(\{\$[^}]*\}|\(\*\$[\s\S]*?\*\))" +                   # 2: compiler directive (kept)
   "|((?:\s|//[^\r\n]*|\{(?!\$)[^}]*\}|\(\*(?!\$)[\s\S]*?\*\))+)",   # 3: whitespace / comments -> one space
   [System.Text.RegularExpressions.RegexOptions]::Compiled)
