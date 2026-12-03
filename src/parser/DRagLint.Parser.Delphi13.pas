@@ -3230,15 +3230,23 @@ begin
     `class constructor` / `class destructor` as a plain method, with nothing
     to tell it from `procedure Create`. Step over kClass, and say so in
     IsClassMethod (set on the emitted row below). }
+  { 1.65 EXT-CTOR: an attribute list (`[Inject]`, `[Test]`) is child 0 of the declProc, before
+    `class` and the kind token. Reading Child(0) as the kind stored every attributed constructor as
+    a method and every attributed class routine without IsClassMethod. Step over the leading
+    rttiAttributes children first. The symbol's range (start_line) still starts at the attribute
+    list: doc-comment attribution and the attributes table read that span. Guard:
+    run_v165_EXT_CTOR.ps1 N1-N5. }
   Kind:= skProcedure;
   IsClassRoutine:= False;
-  if ANode.ChildCount > 0 then
+  var TokIdx:= 0;
+  while (TokIdx < ANode.ChildCount) and (ANode.Child(TokIdx).NodeType = 'rttiAttributes') do Inc(TokIdx);
+  if TokIdx < ANode.ChildCount then
   begin
-    FirstTok:= ANode.Child(0);
-    if (FirstTok.NodeType = 'kClass') and (ANode.ChildCount > 1) then
+    FirstTok:= ANode.Child(TokIdx);
+    if (FirstTok.NodeType = 'kClass') and (ANode.ChildCount > TokIdx + 1) then
     begin
       IsClassRoutine:= True;
-      FirstTok:= ANode.Child(1);
+      FirstTok:= ANode.Child(TokIdx + 1);
     end;
     if FirstTok.NodeType      = 'kFunction'    then Kind:= skFunction
     else if FirstTok.NodeType = 'kConstructor' then Kind:= skConstructor
@@ -3510,6 +3518,10 @@ begin
       // #37: same parameter shape -- the header only left out defaults or
       // wrapped differently. Preferred over name order, after the exact text.
       if (ShapeIdx < 0) and (ShapeKey <> '') and (ParamShapeKey(Sym.Signature) = ShapeKey) then ShapeIdx:= i;
+      { 1.65 EXT-CTOR: a header with no parameter list (`constructor TFoo.Create;`) is the
+        parameterless overload -- an overloaded body must repeat its list. Name order alone gave
+        it the LAST waiting overload and swapped both bodies. Guard: run_v165_EXT_CTOR.ps1 N6-N9. }
+      if (ShapeIdx < 0) and (ASignature = '') and not Sym.Signature.StartsWith('(') then ShapeIdx:= i;
       if FallbackIdx < 0 then FallbackIdx:= i;
     end;
   end;
