@@ -6941,6 +6941,54 @@ var
     if HasArgs then Exit(True);
   end;
 
+  { 1.65 FP165: the operands of N's + chain, left to right (parentheses seen through). }
+  procedure PlusOperands(const N: TTSNode; AList: TList<TTSNode>);
+  var
+    Op: TTSNode;
+  begin
+    if N.IsNull then Exit;
+    Op:= N.ChildByField('operator');
+    if (N.NodeType = 'exprParens') and (N.NamedChildCount = 1) then PlusOperands(N.NamedChild(0), AList)
+    else if (N.NodeType = 'exprBinary') and (not Op.IsNull) and (Op.NodeType = 'kAdd') then
+    begin
+      PlusOperands(N.ChildByField('lhs'), AList);
+      PlusOperands(N.ChildByField('rhs'), AList);
+    end
+    else AList.Add(N);
+  end;
+
+  { 1.65 FP165: True when the CreateProcess command line A0 -- or its ONE assignment in AProc, the
+    refusal above one that ArgIsFixedSchemeUri applies -- is `'"' + <program> + '"..' + ..`. Windows
+    takes a quoted first token verbatim as the program, so the arguments cannot choose it: the same
+    trust as that program in lpApplicationName, which this rule accepts (uOcrProcessRunner.pas:102). }
+  function PinsQuotedProgram(const A0, AProc: TTSNode): Boolean;
+  var
+    A, Rhs: TTSNode;
+    Cnt   : Integer;
+    Ops   : TList<TTSNode>;
+  begin
+    Result:= False;
+    A:= UnwrapCast(A0);
+    if (not A.IsNull) and (A.NodeType = 'identifier') and (not AProc.IsNull) then
+    begin
+      AsgnCount.Clear;
+      AsgnRhs  .Clear;
+      CollectAssignments(AProc);
+      if AsgnCount.TryGetValue(LowerCase(NodeStr(A)), Cnt) and (Cnt = 1)
+         and AsgnRhs.TryGetValue(LowerCase(NodeStr(A)), Rhs) then A:= Rhs;
+    end;
+    Ops:= TList<TTSNode>.Create;
+    try
+      PlusOperands(A, Ops);
+      Result:= (Ops.Count >= 3)
+        and (Ops[0].NodeType = 'literalString') and (UnquoteLiteral(NodeStr(Ops[0])) = '"')
+        and (Ops[1].NodeType <> 'literalString')
+        and (Ops[2].NodeType = 'literalString') and (Copy(UnquoteLiteral(NodeStr(Ops[2])), 1, 1) = '"');
+    finally
+      Ops.Free;
+    end;
+  end;
+
   function CmdArgIndex(const ACallee: string; out AIdx: Integer): Boolean;
   begin
     Result:= True;
@@ -7054,7 +7102,8 @@ var
             Interp:= (not HasApp) and NamesAnInterpreter(A, Cur);
             Flag  := (not HasApp)
                      and (A.NodeType <> 'literalString')
-                     and (not ArgIsFixedSchemeUri(A, Cur));
+                     and (not ArgIsFixedSchemeUri(A, Cur))
+                     and (not PinsQuotedProgram(A, Cur));
           end
           else
             { WinExec takes a whole COMMAND LINE and has no application-name
