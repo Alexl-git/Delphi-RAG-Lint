@@ -13,7 +13,7 @@ param(
   [string]$OldExe  = '',
   [string]$WorkDir = "$env:TEMP\drag-lint-fptail163f-$PID"
 )
-if (-not $OldExe -and $env:DRAGLINT_OLD_EXE) { $OldExe = $env:DRAGLINT_OLD_EXE }   # battery: INT sets DRAGLINT_OLD_EXE to a pre-1.63 engine (the battery passes no -OldExe)
+if (-not $OldExe -and $env:DRAGLINT_OLD_EXE) { $OldExe = $(& "$PSScriptRoot\lib\OldEngineBelow.ps1" -Below '1.63.0') }   # v164 BATTFIX2: the battery's previous release is 1.63 now; P0 needs a PRE-1.63 engine   # battery: INT sets DRAGLINT_OLD_EXE to a pre-1.63 engine (the battery passes no -OldExe)
 if (-not $Exe) { $Exe = "$PSScriptRoot\..\..\src\cli\Win64\Debug\drag-lint.exe" }
 $ErrorActionPreference = 'Stop'
 $script:Failed = $false; $script:Passed = 0
