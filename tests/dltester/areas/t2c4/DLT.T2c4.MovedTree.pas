@@ -1,0 +1,98 @@
+unit DLT.T2c4.MovedTree;
+
+/// <summary>`convert-apply` on a source tree that was MOVED after it was indexed: the unit's file is resolved the way its
+/// symbols were found, so the instance converts and its access site IS rewritten.</summary>
+/// <remarks>Twin of tests\autotest\run_convert_apply_moved_tree.ps1 (3 checks). M1 (an aged resolver stamp written into a
+/// DB copy with sqlite3.dll) needs a raw sqlite write the DLTester has no helper for: it is a SKIP-only test here.
+/// V and M2 are real twins. Category t2c4.</remarks>
+
+interface
+
+uses
+  DUnitX.TestFramework,
+  DLT.T2c4.Common;
+
+type
+  /// <summary>run_convert_apply_moved_tree.ps1 twin.</summary>
+  [TestFixture]
+  [Category('t2c4')]
+  TDLT2c4MovedTreeTest = class
+  strict private
+    FRec: TC4Rec;
+  public
+    /// <summary>Indexes the original folder, moves the tree and runs the conversion once.</summary>
+    [SetupFixture] procedure SetupFixture;
+    /// <summary>Frees the recorder.</summary>
+    [TearDownFixture] procedure TearDownFixture;
+    /// <summary>One test per real Check of the runner.</summary>
+    /// <param name="pId">Check id.</param>
+    [Test]
+    [TestCaseProvider('DLTC4Checks')]
+    procedure MovedTreeCheck(const pId: string);
+    /// <summary>M1 moved tree + r=1.11 stamp: needs a raw sqlite3.dll UPDATE of a DB copy.</summary>
+    [Test] procedure M1StaleStampRefusedSkip;
+  end;
+
+implementation
+
+uses
+  System.SysUtils,
+  System.IOUtils,
+  DLT.T2a1;
+
+const
+  LIB_A = 'unit LibA;'#10#10'interface'#10#10'uses'#10'  System.Classes;'#10#10'type'#10'  TSrcA = class(TComponent)'#10'  private'#10'    FCaption: string;'#10'  published'#10 +
+    '    property Caption: string read FCaption write FCaption;'#10'  end;'#10#10'implementation'#10#10'end.'#10;
+  LIB_B = 'unit LibB;'#10#10'interface'#10#10'uses'#10'  System.Classes;'#10#10'type'#10'  TDstB = class(TComponent)'#10'  private'#10'    FTitle: string;'#10'  published'#10 +
+    '    property Title: string read FTitle write FTitle;'#10'  end;'#10#10'implementation'#10#10'end.'#10;
+  MOVED_PAS = 'unit MovedDM;'#10#10'interface'#10#10'uses'#10'  System.Classes, LibA;'#10#10'type'#10'  TMovedDM = class(TDataModule)'#10'    mbtn: TSrcA;'#10 +
+    '    procedure Touch;'#10'  end;'#10#10'implementation'#10#10'{$R *.dfm}'#10#10'procedure TMovedDM.Touch;'#10'begin'#10'  mbtn.Caption := ''moved'';'#10'end;'#10#10'end.'#10;
+  MOVED_DFM = 'object MovedDM: TMovedDM'#10'  object mbtn: TSrcA'#10'    Caption = ''m'''#10'  end'#10'end'#10;
+
+procedure TDLT2c4MovedTreeTest.SetupFixture;
+begin
+  FRec:= TC4Rec.Create;
+  var Fx: TC4Fx:= TC4Fx.Create('t2c4moved');
+  try
+    Fx.Put('indexed\LibA.pas', LIB_A);
+    Fx.Put('indexed\LibB.pas', LIB_B);
+    Fx.Put('indexed\MovedDM.pas', MOVED_PAS);
+    Fx.Put('indexed\MovedDM.dfm', MOVED_DFM);
+    Fx.Put('mv.rules', '#convert LibA.TSrcA -> LibB.TDstB, LibB'#10'#link Title <- Caption'#10);
+    var R: TC4Res:= Fx.Index(Fx.P('indexed'));
+    FRec.Add('V', (R.Code = 0) and TFile.Exists(Fx.Db), R.Out);
+    // move the tree: the DB keeps the old paths
+    TDirectory.Copy(Fx.P('indexed'), Fx.P('moved'));
+    TDirectory.Delete(Fx.P('indexed'), True);
+    R:= Fx.Apply(Fx.P('moved\MovedDM.pas'), Fx.P('mv.rules'), ['--format', 'json']);
+    var Hits: Integer:= 0;
+    for var S: string in C4Strs(R.J, 'access_sites') do
+      if C4Rx(S, '^mbtn\.Caption -> mbtn\.Title') then
+        Inc(Hits);
+    FRec.Add('M2', (R.Code = 0) and (R.J <> nil) and (TT2a1.PathStr(R.J, 'ok') = 'true') and (C4Len(R.J, 'converted') = 1) and (Hits = 1) and
+      (TT2a1.PathStr(R.J, 'access_sites_unverified') = '0'), R.Out);
+  finally
+    Fx.Free;
+  end;
+end;
+
+procedure TDLT2c4MovedTreeTest.TearDownFixture;
+begin
+  FRec.Free;
+end;
+
+procedure TDLT2c4MovedTreeTest.MovedTreeCheck(const pId: string);
+begin
+  FRec.AssertCheck(pId);
+end;
+
+procedure TDLT2c4MovedTreeTest.M1StaleStampRefusedSkip;
+begin
+  Assert.Pass('SKIP M1: needs sqlite3.dll to UPDATE schema_meta.resolver_fingerprint in a DB copy (no raw sqlite write helper in DLTester)');
+end;
+
+initialization
+  TC4Registry.Add('MovedTreeCheck', ['V', 'M2']);
+  TDUnitX.RegisterTestFixture(TDLT2c4MovedTreeTest);
+
+end.
