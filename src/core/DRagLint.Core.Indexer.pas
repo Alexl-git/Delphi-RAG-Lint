@@ -3104,7 +3104,7 @@ begin
           if (Sym.ParentId >= 0) and IdxToId.TryGetValue(Integer(Sym.ParentId), ResolvedParent) then Sym.ParentId:= ResolvedParent
           else Sym.ParentId:= -1;
           FactsBody:= SliceBodyLines(SourceLines, Sym.ImplStartLine, Sym.ImplEndLine);
-          Facts:= TSymbolFactsAnalyzer.Analyze(Sym, AFilePath, FactsBody, FStore, FactsAst);
+          Facts:= TSymbolFactsAnalyzer.Analyze(Sym, AFilePath, FactsBody, FStore, FactsAst, ParseRes.Symbols); { EXT-DFMEV: class context for DfmEvent }
           Facts.SymbolId:= NewSymId;
           var TPut: Int64:= ProfNow;
           FStore.PutSymbolFacts(Facts);

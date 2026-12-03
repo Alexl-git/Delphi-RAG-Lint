@@ -326,7 +326,11 @@ const
       member_string_writes (X6-3), call_arg_counts (X6-5); member_accesses.mode for Inc / var args (X7-1).
     * an include supplying a routine body or an expression gets a same-length placeholder (X2, EXT163-PP).
     * kept symbols of an incremental run are decided in memory (X1, EXT163-EMIT). }
-  DRAGLINT_EXTRACTOR_VERSION = '1.63.0-alpha';
+  { 1.63.0 -> 1.65.0 (2026-12-02, 1.65, lane EXT-DFMEV -- EXT-PIN folds every 1.65 lane into ONE bump):
+    * symbol_facts.dfm_event: a .dfm handler binds only to the method of the .dfm ROOT class, or of the nearest
+      same-unit ancestor declaring it -- no longer to every same-named method in the unit (TDfmEventBinding.RootClass,
+      Doc.SymbolFacts.AnalyzeDfmEvent; INBOX-dfm-event-by-method-name). }
+  DRAGLINT_EXTRACTOR_VERSION = '1.65.0-alpha';
   /// <summary>The identity of what this build DERIVES from parses it already
   /// has -- call_edges, type_ancestors, type_helpers and unit_uses targets.
   /// Deliberately SEPARATE from <see cref="DRAGLINT_EXTRACTOR_VERSION"/>.</summary>
