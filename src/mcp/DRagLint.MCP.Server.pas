@@ -131,6 +131,12 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FindCallersText(const AName: string; AContext: Integer): string;
+      /// <summary>1.65 ORMQ165 (T14): the find_callers answer with receiver_type -- the call sites of AName whose
+      /// receiver's static type matches AMask, one line each, then a total line (as query find-callers --receiver-type).</summary>
+      /// <param name="AName">Bare routine name.</param>
+      /// <param name="AMask">Type name, qualified name or * / ? mask; case-insensitive.</param>
+      /// <returns>The rows and a total line naming how many sites were left out.</returns>
+      function ReceiverCallersText(const AName, AMask: string): string;
       /// <summary>The tool dispatch itself; HandleToolsCall wraps it so an
       /// exception becomes an isError reply instead of ending the server.</summary>
       /// <param name="AId"><!-- drag-lint:auto type -->const TJSONValue</param>
@@ -928,7 +934,8 @@ begin
         + 'references by name (said so; may include homonyms). When context > 0 each result includes surrounding '
         + 'source lines.',
       '{"type":"object","properties":{' + '"name":{"type":"string","description":"Callee/handler name"},'
-        + '"context":{"type":"integer","description":"Number of surrounding source lines to include (optional, default 0)"}' + '},"required":["name"],"additionalProperties":false}'
+        + '"context":{"type":"integer","description":"Number of surrounding source lines to include (optional, default 0)"},'
+        + '"receiver_type":{"type":"string","description":"Optional: keep only the call sites whose receiver''s static type matches this type name, qualified name or * / ? mask (case-insensitive), like query find-callers --receiver-type"}' + '},"required":["name"],"additionalProperties":false}'
     ));
 
   Tools.AddElement(ToolDescriptor(
@@ -1274,6 +1281,23 @@ begin
   FProbeNote:= Result;
 end;
 
+function TMCPServer.ReceiverCallersText(const AName, AMask: string): string;
+begin
+  var Tally: TReceiverCallerTally:= Default(TReceiverCallerTally);
+  var Rows : TArray<TReceiverCallerRow>:= ReceiverTypedCallersForName(FStore, AName, AMask, Tally);
+  var SB: TStringBuilder:= TStringBuilder.Create;
+  try
+    for var R: TReceiverCallerRow in Rows do
+      SB.AppendLine(Format('%s:%d:%d  %s  -> %s  receiver %s  [%s]',
+        [R.FullPath, R.Line, R.Col, R.CallerQName, R.TargetQName, R.ReceiverType, R.Confidence]));
+    SB.Append(Format('%d caller(s) with receiver type matching "%s" (left out: %d other-type, %d untyped)',
+      [Length(Rows), AMask, Tally.OtherType, Tally.Untyped]));
+    Result:= SB.ToString;
+  finally
+    SB.Free;
+  end;
+end;
+
 function TMCPServer.FindCallersText(const AName: string; AContext: Integer): string;
 var
   Sb     : TStringBuilder;
@@ -1603,7 +1627,9 @@ begin
       if Length(FDbPaths) > 0 then FCallNote:= NoteFor(FDbPaths[0], FStore);
       var CtxLines:= 0;
       if Args.GetValue('context') <> nil then CtxLines:= StrToIntDef(Args.GetValue('context').Value, 0);
-      ResultText:= FindCallersText(Name, CtxLines);
+      { 1.65 ORMQ165 (T14): receiver_type -> the same rows as query find-callers --receiver-type. }
+      var RcvMask: string:= if Args.GetValue('receiver_type') <> nil then Args.GetValue('receiver_type').Value else '';
+      ResultText:= if RcvMask <> '' then ReceiverCallersText(Name, RcvMask) else FindCallersText(Name, CtxLines);
     end // if
     else if ToolName = 'find_usages' then
     begin

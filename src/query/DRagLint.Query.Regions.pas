@@ -6,6 +6,9 @@ unit DRagLint.Query.Regions;
 
 interface
 
+uses
+  DRagLint.Core.Model;
+
 type
   /// <summary>One {$REGION 'id'} ... {$ENDREGION} pair.</summary>
   TRegionSpan = record
@@ -25,12 +28,76 @@ type
 /// {$ENDREGION} is ignored. A directive on a // comment line is ignored.</returns>
 function FindRegionsInFile(const AFileName: string): TArray<TRegionSpan>;
 
+type
+  /// <summary>1.65 ORMQ165 (T13): one indexed symbol that lies inside a region.</summary>
+  TRegionSymbol = record
+    /// <summary>symbols.kind as text ('method', 'field', 'property', ...).</summary>
+    Kind         : string ;
+    /// <summary>symbols.qualified_name.</summary>
+    QualifiedName: string ;
+    /// <summary>The 1-based line that put the symbol in the region: its declaration line, or its
+    /// implementation line when only the body lies inside.</summary>
+    Line         : Integer;
+    /// <summary>'decl' when the declaration line is inside the region, 'impl' when only the
+    /// implementation (body) line is.</summary>
+    Where        : string ;
+  end;
+
+/// <summary>The region KEY of a region id: the id without its `hash=...` words, so every
+/// `DB-RAD 4 hash=...` marker of a unit family groups under `DB-RAD 4`.</summary>
+/// <param name="AId">The quoted id of a {$REGION} directive (TRegionSpan.Id).</param>
+/// <returns>The id with every space-separated word that starts with `hash=` (any case) removed and
+/// the rest joined by single spaces; '' for ''.</returns>
+function RegionKey(const AId: string): string;
+
+/// <summary>Whether a region id passes a `--region` filter.</summary>
+/// <param name="AId">The quoted id of the region.</param>
+/// <param name="APattern">'' (every region passes); a mask with `*` / `?` matched against the whole
+/// id, case-insensitive; or a plain text that passes when it equals the id or its RegionKey
+/// (case-insensitive), so `DB-RAD 2` selects `DB-RAD 2 hash=bb22` but not `DB-RAD 21`.</param>
+/// <returns>True when the region is selected.</returns>
+function RegionIdMatches(const AId, APattern: string): Boolean;
+
+/// <summary>Whether an indexed file passes the `query regions --file` filter.</summary>
+/// <param name="APath">The stored (full) path of the file.</param>
+/// <param name="AFilter">'' (every Pascal source passes: .pas / .dpr / .dpk / .inc); a mask with `*` / `?`
+/// matched against the full path; or a path, which passes when it equals APath (after expansion) or is
+/// its trailing part (`uFoo.pas`, `OBJECTS\uFoo.pas`); all case-insensitive.</param>
+/// <returns>True when the file is selected.</returns>
+function RegionFileMatches(const APath, AFilter: string): Boolean;
+
+/// <summary>The indexed symbols of one unit that lie inside one region.</summary>
+/// <param name="ARegion">The region; EndLine 0 (never closed) runs to the end of the file.</param>
+/// <param name="ASymbols">Every symbol the index holds for the unit (ISymbolStore.FindSymbolsByFile).</param>
+/// <returns>One row per symbol whose declaration line, or failing that its implementation line, lies
+/// in [StartLine, EndLine], ordered by that line. Locals, parameters and the unit /
+/// program / package / initialization / finalization markers are left out: they are
+/// not what a region generates.</returns>
+/// <remarks>Pure function. A symbol in a NESTED region is reported by every region that encloses it.
+/// Region spans come from the file on disk and symbol lines from the index, so a file edited since
+/// its last index can misplace symbols; callers warn on a newer file.</remarks>
+function SymbolsInRegion(const ARegion: TRegionSpan; const ASymbols: TArray<TSymbol>): TArray<TRegionSymbol>;
+
+/// <summary>The innermost routine whose BODY holds the whole region -- a DB-RAD region generated inside a
+/// method (an Assign / Load body fragment) declares no symbol of its own, so this names its owner.</summary>
+/// <param name="ARegion">The region; one never closed (EndLine 0) has no enclosing routine.</param>
+/// <param name="ASymbols">Every symbol the index holds for the unit.</param>
+/// <returns>The qualified name of the routine (procedure / function / method / constructor / destructor)
+/// with ImplStartLine &lt; StartLine and ImplEndLine &gt; EndLine and the latest ImplStartLine; '' when none.</returns>
+/// <remarks>Pure function.</remarks>
+function EnclosingRoutine(const ARegion: TRegionSpan; const ASymbols: TArray<TSymbol>): string;
+
 implementation
 
 uses
     System.SysUtils
   , System.Classes
   , System.IOUtils
+  , System.Masks
+  , System.Math
+  , System.StrUtils
+  , System.Generics.Collections
+  , System.Generics.Defaults
   ;
 
 function DirectiveArg(const ALine: string; const ATag: string; out AArg: string): Boolean;
@@ -89,6 +156,78 @@ begin
   except
     on EInOutError do Result:= nil;
   end;
+end;
+
+function RegionKey(const AId: string): string;
+begin
+  Result:= '';
+  for var W: string in AId.Split([' '], TStringSplitOptions.ExcludeEmpty) do
+  begin
+    if W.ToLower.StartsWith('hash=') then Continue;
+    Result:= if Result = '' then W else Result + ' ' + W;
+  end;
+end;
+
+function RegionIdMatches(const AId, APattern: string): Boolean;
+begin
+  if APattern = '' then Exit(True);
+  if APattern.Contains('*') or APattern.Contains('?') then Exit(MatchesMask(AId, APattern));
+  Result:= SameText(AId, APattern) or SameText(RegionKey(AId), RegionKey(APattern));
+end;
+
+function RegionFileMatches(const APath, AFilter: string): Boolean;
+begin
+  var P: string:= APath.Replace('/', '\');
+  if AFilter = '' then Exit(MatchText(ExtractFileExt(P), ['.pas', '.dpr', '.dpk', '.inc']));
+  var F: string:= AFilter.Replace('/', '\');
+  if F.Contains('*') or F.Contains('?') then Exit(MatchesMask(P, F));
+  Result:= SameText(P, ExpandFileName(F)) or SameText(P, F) or P.ToLower.EndsWith('\' + F.ToLower);
+end;
+
+function SymbolsInRegion(const ARegion: TRegionSpan; const ASymbols: TArray<TSymbol>): TArray<TRegionSymbol>;
+begin
+  Result:= nil;
+  var Last: Integer:= if ARegion.EndLine > 0 then ARegion.EndLine else MaxInt;
+  for var S: TSymbol in ASymbols do
+  begin
+    if S.Kind in [skLocalVar, skParam, skUnit, skProgram, skPackage, skInitialization, skFinalization] then Continue;
+    var R: TRegionSymbol;
+    R.Kind         := S.Kind.ToText;
+    R.QualifiedName:= S.QualifiedName;
+    if InRange(S.StartLine, ARegion.StartLine, Last) then
+    begin
+      R.Line := S.StartLine;
+      R.Where:= 'decl';
+    end
+    else if InRange(S.ImplStartLine, ARegion.StartLine, Last) then
+    begin
+      R.Line := S.ImplStartLine;
+      R.Where:= 'impl';
+    end
+    else Continue;
+    Result:= Result + [R];
+  end;
+  TArray.Sort<TRegionSymbol>(Result, TComparer<TRegionSymbol>.Construct(
+    function(const L, R: TRegionSymbol): Integer
+    begin
+      Result:= L.Line - R.Line;
+      if Result = 0 then Result:= CompareText(L.QualifiedName, R.QualifiedName);
+    end));
+end;
+
+function EnclosingRoutine(const ARegion: TRegionSpan; const ASymbols: TArray<TSymbol>): string;
+begin
+  Result:= '';
+  if ARegion.EndLine <= 0 then Exit;
+  var Best: Integer:= 0;
+  for var S: TSymbol in ASymbols do
+    if (S.Kind in [skProcedure, skFunction, skMethod, skConstructor, skDestructor])
+      and (S.ImplStartLine > 0) and (S.ImplStartLine < ARegion.StartLine) and (S.ImplEndLine > ARegion.EndLine)
+      and (S.ImplStartLine > Best) then
+    begin
+      Best  := S.ImplStartLine;
+      Result:= S.QualifiedName;
+    end;
 end;
 
 end.

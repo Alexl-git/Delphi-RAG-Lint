@@ -181,6 +181,8 @@ type
     ContextLines  : Integer; // v0.17: find-callers --context N
     Resolved      : Boolean; // v14 (D5 T8): find-callers --resolved (precise callers via call_edges)
     UsagesRw      : Boolean; // usages --rw: the users of a member split into readers and writers
+    ReceiverType  : string ; // 1.65 ORMQ165 (T14): find-callers --receiver-type <mask>
+    RegionFilter  : string ; // 1.65 ORMQ165 (T13): query regions --region <id or mask>
     // v14 (D5 T11): call-graph traversal verbs (call-path / callgraph)
     CallFrom : string ; // --from <A>  (call-path source routine name/qname)
     // CallTo reuses RenameTo: --to is parsed into RenameTo (rename verb); call-path

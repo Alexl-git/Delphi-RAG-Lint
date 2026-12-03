@@ -1405,6 +1405,16 @@ begin
     else if (A = '--context') and (i < ParamCount) then begin Inc(i); Result.ContextLines:= StrToIntDef(ParamStr(i), 0); end
     else if A = '--resolved' then Result.Resolved:= True // v14 (D5 T8): find-callers --resolved
     else if A = '--rw' then Result.UsagesRw:= True
+    else if (A = '--receiver-type') and (i < ParamCount) then // 1.65 T14: find-callers
+    begin
+      Inc(i);
+      Result.ReceiverType:= ParamStr(i);
+    end
+    else if (A = '--region') and (i < ParamCount) then // 1.65 T13: query regions
+    begin
+      Inc(i);
+      Result.RegionFilter:= ParamStr(i);
+    end
     // v14 (D5 T11): call-path / callgraph traversal flags.
     else if (A = '--from') and (i < ParamCount) then begin Inc(i); Result.CallFrom:= ParamStr(i); end
     else if (A = '--max-depth') and (i < ParamCount) then begin Inc(i); Result.MaxDepth:= StrToIntDef(ParamStr(i), 20); end
@@ -9398,6 +9408,176 @@ begin
   Result:= 0;
 end; // function
 
+/// <summary>1.65 ORMQ165 (T14): `query find-callers --name X --receiver-type <mask>` -- the call sites of every
+/// routine named X whose receiver's static type matches the mask (e.g. only the Assign calls made on a
+/// generated ORM class).</summary>
+/// <param name="AArgs">--name (bare routine name), --receiver-type (ReceiverType; a type name, qualified name or
+/// `*` / `?` mask, case-insensitive), --json.</param>
+/// <param name="APaths">The databases DoQuery resolved; each is opened read-only.</param>
+/// <returns>0 when at least one site is kept; 1 when none is (JSON `[]`); 2 when a stale database refuses
+/// the run.</returns>
+/// <remarks>Resolved sites (call_edges) and library-bound sites (refs.external_target, confidence
+/// 'external'); see DRagLint.Query.Callers.ReceiverTypedCallersForName. Pinned by run_v165_ORMQ.ps1.</remarks>
+function DoFindCallersByReceiverType(const AArgs: TArgs; const APaths: TArray<string>): Integer;
+begin
+  var RtTally: TReceiverCallerTally:= Default(TReceiverCallerTally);
+  var RtRows : TArray<TReceiverCallerRow>:= nil;
+  for var DbPath: string in APaths do
+  begin
+    var RoOk: Boolean;
+    var Store: ISymbolStore:= OpenReadOnlyStore(DbPath, RoOk);
+    if not RoOk then
+    begin
+      if StaleDbRefusesRun(AArgs, 'query', DbPath) then Exit(2);
+      Continue;
+    end;
+    RtRows:= RtRows + ReceiverTypedCallersForName(  // dl:ok concat-in-loop@6c78 -- an ARRAY append, once per database (one or two), not a string
+      Store, AArgs.Name, AArgs.ReceiverType, RtTally);
+  end;
+  if AArgs.AsJson then
+  begin
+    var JRt: TJSONArray:= TJSONArray.Create;
+    try
+      for var Rt: TReceiverCallerRow in RtRows do
+      begin
+        var JObj:= TJSONObject.Create;
+        JObj.AddPair('caller_qname', Rt.CallerQName);
+        JObj.AddPair('path'        , Rt.FullPath   );
+        JObj.AddPair('line'        , TJSONNumber.Create(Rt.Line));
+        JObj.AddPair('col'         , TJSONNumber.Create(Rt.Col ));
+        JObj.AddPair('target_qname', Rt.TargetQName);
+        JObj.AddPair('receiver_text', Rt.ReceiverText);
+        JObj.AddPair('receiver_type', Rt.ReceiverType);
+        if Rt.ReceiverTypeQName <> '' then JObj.AddPair('receiver_type_qname', Rt.ReceiverTypeQName);
+        JObj.AddPair('confidence'  , Rt.Confidence );
+        JRt.AddElement(JObj);
+      end;
+      Writeln(JRt.Format(2));
+    finally
+      JRt.Free;
+    end;
+  end
+  else
+  begin
+    for var Rt: TReceiverCallerRow in RtRows do
+      Writeln(Format('%s:%d:%d  %s  -> %s  receiver %s  [%s]',
+        [Rt.FullPath, Rt.Line, Rt.Col, Rt.CallerQName, Rt.TargetQName, Rt.ReceiverType, Rt.Confidence]));
+    Writeln(Format('%d caller(s) with receiver type matching "%s" (left out: %d other-type, %d untyped)',
+      [Length(RtRows), AArgs.ReceiverType, RtTally.OtherType, RtTally.Untyped]));
+  end;
+  Result:= if Length(RtRows) = 0 then 1 else 0;
+end; // function
+
+/// <summary>1.65 ORMQ165 (T13): `query regions` -- counts (and with --list names) the indexed symbols of every
+/// {$REGION} of the selected units, e.g. the DB-RAD generated regions of the ORM3 object units.</summary>
+/// <param name="AArgs">--file (InFile; a path, a trailing path part or a mask; '' = every indexed Pascal
+/// file), --region (RegionFilter; see RegionIdMatches), --list (WikiList), --json.</param>
+/// <param name="APaths">The databases DoQuery resolved; each is opened read-only.</param>
+/// <returns>0 when at least one region was reported; 1 when none matched (JSON `[]`); 2 when a stale
+/// database refuses the run.</returns>
+/// <remarks>Region spans are read from the files ON DISK (DRagLint.Query.Regions), symbol lines from the
+/// index; a file newer than its index row gets a warning on stderr. A symbol inside nested regions counts
+/// in each of them, so the total can exceed the distinct symbols. Pinned by run_v165_ORMQ.ps1.</remarks>
+function DoQueryRegions(const AArgs: TArgs; const APaths: TArray<string>): Integer;
+begin
+  var Regions: Integer:= 0;
+  var SymTotal: Integer:= 0;
+  var KeyRegions: TDictionary<string, Integer>:= TDictionary<string, Integer>.Create;
+  var KeySyms   : TDictionary<string, Integer>:= TDictionary<string, Integer>.Create;
+  var KeyOrder  : TArray<string>:= nil;
+  var JOut: TJSONArray:= nil;
+  if AArgs.AsJson then JOut:= TJSONArray.Create;
+  try
+    for var DbPath: string in APaths do
+    begin
+      var RoOk: Boolean;
+      var Store: ISymbolStore:= OpenReadOnlyStore(DbPath, RoOk);
+      if not RoOk then
+      begin
+        if StaleDbRefusesRun(AArgs, 'query', DbPath) then Exit(2);
+        Continue;
+      end;
+      for var Stamp: TFileStamp in Store.GetAllFileStamps do
+      begin
+        if not RegionFileMatches(Stamp.Path, AArgs.InFile) then Continue;
+        var Spans: TArray<TRegionSpan>:= FindRegionsInFile(Stamp.Path);
+        if Length(Spans) = 0 then Continue;
+        if TFile.Exists(Stamp.Path) and (DateTimeToUnix(TFile.GetLastWriteTimeUtc(Stamp.Path)) > Stamp.MTimeUnix) then
+          Writeln(ErrOutput, Format('WARNING: %s changed after it was indexed; region spans come from the file, ' +
+            'symbol lines from the index -- reindex for exact counts.', [Stamp.Path]));
+        var Syms: TArray<TSymbol>:= Store.FindSymbolsByFile(Stamp.Path);
+        for var Span: TRegionSpan in Spans do
+        begin
+          if not RegionIdMatches(Span.Id, AArgs.RegionFilter) then Continue;
+          var InRegion: TArray<TRegionSymbol>:= SymbolsInRegion(Span, Syms);
+          var Inside: string:= EnclosingRoutine(Span, Syms);
+          var Key: string:= RegionKey(Span.Id);
+          Inc(Regions);
+          Inc(SymTotal, Length(InRegion));
+          if not KeyRegions.ContainsKey(Key) then KeyOrder:= KeyOrder + [Key];
+          var Prev: Integer;
+          if not KeyRegions.TryGetValue(Key, Prev) then Prev:= 0;
+          KeyRegions.AddOrSetValue(Key, Prev + 1);
+          if not KeySyms.TryGetValue(Key, Prev) then Prev:= 0;
+          KeySyms.AddOrSetValue(Key, Prev + Length(InRegion));
+          if AArgs.AsJson then
+          begin
+            var JObj: TJSONObject:= TJSONObject.Create;
+            JObj.AddPair('path'        , Stamp.Path);
+            JObj.AddPair('id'          , Span.Id   );
+            JObj.AddPair('key'         , Key       );
+            JObj.AddPair('start_line'  , TJSONNumber.Create(Span.StartLine));
+            JObj.AddPair('end_line'    , TJSONNumber.Create(Span.EndLine  ));
+            JObj.AddPair('depth'       , TJSONNumber.Create(Span.Depth    ));
+            JObj.AddPair('symbol_count', TJSONNumber.Create(Length(InRegion)));
+            if Inside <> '' then JObj.AddPair('inside', Inside);
+            if AArgs.WikiList then
+            begin
+              var JSyms: TJSONArray:= TJSONArray.Create;
+              JObj.AddPair('symbols', JSyms);
+              for var RS: TRegionSymbol in InRegion do
+              begin
+                var JS: TJSONObject:= TJSONObject.Create;
+                JS.AddPair('kind'          , RS.Kind         );
+                JS.AddPair('qualified_name', RS.QualifiedName);
+                JS.AddPair('line'          , TJSONNumber.Create(RS.Line));
+                JS.AddPair('where'         , RS.Where        );
+                JSyms.AddElement(JS);
+              end;
+            end;
+            JOut.AddElement(JObj);
+          end
+          else
+          begin
+            var EndText: string:= if Span.EndLine > 0 then IntToStr(Span.EndLine) else '?';
+            Writeln(Format('%s:%d-%s  %s  %d symbol(s)%s', [Stamp.Path, Span.StartLine, EndText, Span.Id, Length(InRegion),
+              (if Inside <> '' then '  inside ' + Inside else '')]));
+            if AArgs.WikiList then
+              for var RS: TRegionSymbol in InRegion do
+                Writeln(Format('    %-11s %s  :%d  [%s]', [RS.Kind, RS.QualifiedName, RS.Line, RS.Where]));
+          end;
+        end; // for Span
+      end; // for Stamp
+    end; // for DbPath
+    if AArgs.AsJson then Writeln(JOut.Format(2))
+    else
+    begin
+      if Length(KeyOrder) > 1 then
+      begin
+        Writeln('by region id:');
+        for var K: string in KeyOrder do
+          Writeln(Format('  %s: %d region(s), %d symbol(s)', [K, KeyRegions[K], KeySyms[K]]));
+      end;
+      Writeln(Format('%d region(s), %d symbol(s)', [Regions, SymTotal]));
+    end;
+  finally
+    JOut.Free;
+    KeySyms.Free;
+    KeyRegions.Free;
+  end;
+  Result:= if Regions = 0 then 1 else 0;
+end; // function
+
 function DoQuery(const AArgs: TArgs): Integer;
 var
   Symbols       : TArray<TSymbol>                 ;
@@ -9523,6 +9703,9 @@ begin
   if AArgs.SubCommand = 'find-callers' then
   begin
     if AArgs.Name = '' then begin Writeln('ERROR: find-callers requires --name <callee>'); Exit (2 ); end;
+
+    { 1.65 ORMQ165 (T14): --receiver-type <mask> -- see DoFindCallersByReceiverType. }
+    if AArgs.ReceiverType <> '' then Exit(DoFindCallersByReceiverType(AArgs, PathsToScan));
 
     // v14 (D5 T8): --resolved is a pure additive branch -- WITHOUT it, the
     // name-based path below (unchanged) still runs. With it, we resolve
@@ -9715,6 +9898,8 @@ begin
   end; // if
 
   if AArgs.SubCommand = 'hints' then begin Result:= DoQueryHints(AArgs); Exit; end;
+
+  if AArgs.SubCommand = 'regions' then begin Result:= DoQueryRegions(AArgs, PathsToScan); Exit; end; { 1.65 ORMQ165 (T13) }
 
   if AArgs.SubCommand = 'find' then begin Result:= DoQueryFind(AArgs); Exit; end;
 
