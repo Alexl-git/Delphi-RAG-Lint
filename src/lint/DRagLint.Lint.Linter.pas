@@ -105,6 +105,8 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function Wants(const ARuleId: string): Boolean;
+      { v165 LAZYQ: the .scm rules a file with text ASource runs, in load order. }
+      function QueryRulesFor(const ASource: TBytes): TArray<TQueryRule>;
       /// <summary>The first literalString inside the argument list
       /// is taken deliberately: for `Create('Disk quota exceeded on ' + S)` that is the
       /// STATIC PREFIX, which is what a class name can be derived from. Ruling 2 (exactly
@@ -1078,7 +1080,8 @@ begin
   inherited Create;
   FLanguage:= tree_sitter_delphi13;
   ResolvedDir:= if ARulesDir = '' then TPath.Combine( TPath.GetDirectoryName(ParamStr(0)), 'rules') else ARulesDir;
-  FQueryRules:= TQueryRuleLoader.LoadAll(FLanguage, ResolvedDir);
+  { v165 LAZYQ: compile nothing here; CheckFileImpl compiles the rules a file runs, on first use. }
+  FQueryRules:= TQueryRuleLoader.LoadDeferred(FLanguage, ResolvedDir);
 end;
 
 destructor TLinter.Destroy;
@@ -1143,6 +1146,61 @@ begin
   for var Id: string in FOnlyRuleId.Split([',']) do { v1511 B16: a comma list of ids }
     if SameText(Trim(Id), ARuleId) then Exit(True);
   Result:= False;
+end;
+
+{ v165 LAZYQ: the .scm rules this file runs, in load order -- the D17 OnlyRuleId filter, the
+  literal pre-filter and the file-text scope, moved out of CheckFileImpl unchanged so the pending
+  ones among them compile in one parallel batch before any runs. }
+function TLinter.QueryRulesFor(const ASource: TBytes): TArray<TQueryRule>;
+var
+  R: TQueryRule;
+begin
+  { LITERAL PRE-FILTER -- see TQueryRule.RequiredText.
+    A rule whose predicate is anchored to a literal cannot match a file whose
+    text does not contain that literal, so running its query over the AST is
+    provably wasted. Measured on ORM3: gettickcount-wraparound alone was
+    17.48 s of the 52.82 s all 55 rules cost together, for ONE finding.
+    The lowercased copy is built at most ONCE per file, and only when some
+    rule actually declares a literal -- a corpus of rules that declare none
+    pays nothing. LowerReady is a separate flag because an EMPTY file
+    lowercases to '' and must not be mistaken for "not computed yet". }
+  var LowerSrc  : string  := '';
+  var LowerReady: Boolean := False;
+  Result:= nil;
+  for R in FQueryRules do
+  begin
+    if not Wants(R.Id) then Continue; { D17: see OnlyRuleId }
+    if R.RequiredText <> '' then
+    begin
+      if not LowerReady then
+      begin
+        LowerSrc  := LowerCase(TEncoding.UTF8.GetString(ASource));
+        LowerReady:= True;
+      end;
+      if not LowerSrc.Contains(R.RequiredText) then Continue;
+    end;
+    { FILE-TEXT SCOPE -- see TQueryRule.RequireFileText. Distinct from the
+      pre-filter above: that one is a provable optimisation derived from the
+      query, this one is the rule declaring WHERE it is meaningful at all.
+      Reuses the same lowercased copy, so scope costs nothing extra. }
+    if Length(R.RequireFileText) > 0 then
+    begin
+      if not LowerReady then
+      begin
+        LowerSrc  := LowerCase(TEncoding.UTF8.GetString(ASource));
+        LowerReady:= True;
+      end;
+      var InScope: Boolean:= False;
+      for var Needle: string in R.RequireFileText do
+        if LowerSrc.Contains(Needle) then
+        begin
+          InScope:= True;
+          Break;
+        end;
+      if not InScope then Continue;
+    end;
+    Result:= Result + [R];
+  end;
 end;
 
 function TLinter.CheckFileImpl( const AFilePath: string): TArray<TLintFinding>;
@@ -1259,49 +1317,10 @@ begin
       if (FExcUnit <> '') and Wants('raise-bare-exception') then HarvestExceptions(Tree.RootNode, Source, ColSource, AFilePath);
       // External *.scm rules
       var R: TQueryRule;
-      { LITERAL PRE-FILTER -- see TQueryRule.RequiredText.
-        A rule whose predicate is anchored to a literal cannot match a file whose
-        text does not contain that literal, so running its query over the AST is
-        provably wasted. Measured on ORM3: gettickcount-wraparound alone was
-        17.48 s of the 52.82 s all 55 rules cost together, for ONE finding.
-        The lowercased copy is built at most ONCE per file, and only when some
-        rule actually declares a literal -- a corpus of rules that declare none
-        pays nothing. LowerReady is a separate flag because an EMPTY file
-        lowercases to '' and must not be mistaken for "not computed yet". }
-      var LowerSrc  : string  := '';
-      var LowerReady: Boolean := False;
-      for R in FQueryRules do
+      var ToRun: TArray<TQueryRule>:= QueryRulesFor(Source); { v165 LAZYQ: pick first, compile once per batch }
+      TQueryRuleLoader.CompilePending(ToRun);
+      for R in ToRun do
       begin
-        if not Wants(R.Id) then Continue; { D17: see OnlyRuleId }
-        if R.RequiredText <> '' then
-        begin
-          if not LowerReady then
-          begin
-            LowerSrc  := LowerCase(TEncoding.UTF8.GetString(Source));
-            LowerReady:= True;
-          end;
-          if not LowerSrc.Contains(R.RequiredText) then Continue;
-        end;
-        { FILE-TEXT SCOPE -- see TQueryRule.RequireFileText. Distinct from the
-          pre-filter above: that one is a provable optimisation derived from the
-          query, this one is the rule declaring WHERE it is meaningful at all.
-          Reuses the same lowercased copy, so scope costs nothing extra. }
-        if Length(R.RequireFileText) > 0 then
-        begin
-          if not LowerReady then
-          begin
-            LowerSrc  := LowerCase(TEncoding.UTF8.GetString(Source));
-            LowerReady:= True;
-          end;
-          var InScope: Boolean:= False;
-          for var Needle: string in R.RequireFileText do
-            if LowerSrc.Contains(Needle) then
-            begin
-              InScope:= True;
-              Break;
-            end;
-          if not InScope then Continue;
-        end;
         var QFindings:= R.Run(Tree.RootNode, Source, AFilePath, nil, ColSource);
         var F: TLintFinding;
         for F in QFindings do
