@@ -3,6 +3,10 @@
 All notable changes to Delphi-RAG-Lint. This project is **alpha -- expect
 breaking changes** until v2.0.
 
+## v1.66.0-alpha -- unreleased
+
+- REPO (ORMT2-B, ORM redo T8 / T10): `repo verify-preserve` proves an ORM generator run changed nothing outside the generator's regions (`outside_changed=<n>` per unit; `--before` / `--after` folders or files, or `--run <id>`; uses changes listed, line ends counted; exit 1 on a change). Every `--apply` of gen-orm / update-orm / gen-dataservice / upgrade-orm-headers / adopt-regions records a run (`<repo folder>\dl-orm-runs\<id>\manifest.json` + before-bytes; `--run-dir`, `--no-manifest`) and `repo restore --run <id> [--apply]` undoes it; a file changed since the run is REFUSED.
+
 ## v1.65.0-alpha -- 2026-12-03
 
 - INDEX (extraction, one re-parse): EXTRACTOR + RESOLVER 1.65.0-alpha. Library-bound call sites bind more often (X1-X5, refs.external_target); an anonymous method and a class member hide outer names correctly in const folding (X6, X7); nested {$I} includes compose and arg counts are per top-level item (X8, X9, X11); a bare or Self field access inside a method records its access mode (X18, refs.access_mode); a class body whose owner is out of order is still indexed (ClassBodyOrphanOwner); symbol_facts.dfm_event binds to the DFM root class or its ancestor, not to any same-named method of the unit (EXT-DFMEV); an attributed constructor keeps kind constructor and a parameterless overload gets its own impl line (EXT-CTOR); symbol docs and memos written insert-first (X13).

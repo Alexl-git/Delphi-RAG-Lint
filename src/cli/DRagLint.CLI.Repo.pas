@@ -93,8 +93,9 @@ uses
   DRagLint.CLI.RepoEnumCand, { v164 ENUMCAND: enum-candidates } // dl:unit DRagLint.CLI.RepoEnumCand accepted -- the sub-verb list is the dispatch table of the repo verb RepoEnumCand implements
   DRagLint.CLI.RepoEnumGen, { v164 ENUMGEN: enum-gen } // dl:unit DRagLint.CLI.RepoEnumGen accepted -- the sub-verb list is the dispatch table of the repo verb RepoEnumGen implements
   DRagLint.CLI.RepoRegen, { v164 RG-A: regen-plan / regen-verify } // dl:unit DRagLint.CLI.RepoRegen accepted -- the sub-verb list is the dispatch table of the repo verb RepoRegen implements
-  DRagLint.CLI.RepoFieldUsage { v156 FUSAGE } // dl:unit DRagLint.CLI.RepoFieldUsage accepted -- repo_fieldusage_subs is the sub-verb list of that verb; the dispatcher routes exactly those names
-  ;
+  DRagLint.CLI.RepoFieldUsage, { v156 FUSAGE } // dl:unit DRagLint.CLI.RepoFieldUsage accepted -- repo_fieldusage_subs is the sub-verb list of that verb; the dispatcher routes exactly those names
+  DRagLint.CLI.RepoPreserve, { v166 ORMT2-B: verify-preserve, restore --run } // dl:unit DRagLint.CLI.RepoPreserve accepted -- the sub-verb list is the dispatch table of the repo verb RepoPreserve implements
+  DRagLint.FieldRepo.OrmRun;
 
 const
   EXIT_OK     = 0;
@@ -117,7 +118,7 @@ const
     + REPO_FIBCONSUMER_SUBS { v163 RG-FIB }
     + REPO_LOOKUP_SUBS + REPO_LOOKUPLAYER_SUBS + REPO_DESCRIBE_SUBS { v162 scaffolds }
     + REPO_ENUMCAND_SUBS + REPO_ENUMGEN_SUBS + REPO_REGEN_SUBS { v164 ENUMCAND, ENUMGEN, RG-A }
-    + REPO_FIELDUSAGE_SUBS; { v156 FUSAGE: field-usage } // 1.56 scaffolds (WIKIGEN gen-wiki, GCP-C grid copy): '' until their lane names a sub-verb
+    + REPO_FIELDUSAGE_SUBS + REPO_PRESERVE_SUBS; { v156 FUSAGE: field-usage; v166 ORMT2-B: verify-preserve } // 1.56 scaffolds (WIKIGEN gen-wiki, GCP-C grid copy): '' until their lane names a sub-verb
 
 function CommandLineFlag(const pFlag: string): Boolean;
 var
@@ -474,6 +475,9 @@ begin
   Opt.Resolver:= IndexUnitResolver();
   Opt.Json:= pJson;
   Opt.IncludeEdited:= CommandLineFlag('--include-edited');
+  { 1.66 ORMT2-B (T10): every --apply is recorded (manifest + before-bytes) unless --no-manifest }
+  if Opt.Apply and not CommandLineFlag('--no-manifest') then
+    Opt.RunDir:= CommandLineValue('--run-dir', OrmRunDefaultDir(pPath));
   if Opt.Apply and (pSub = 'update-orm') then
     Opt.Ask:= ConsoleAsk();
   { B33 (1.52): region 9 binding form; legacy = the form the ORM3 units carry }
@@ -586,6 +590,14 @@ begin
   if IsRepoFieldUsageSub(pSub) then Exit(RunRepoFieldUsageVerb(pSub, pProject, pJson)); { v156 FUSAGE: reads the project index, no repository }
   if IsRepoFibSub(pSub) then Exit(RunRepoFibVerb(pSub, pProject, pOutFile, pJson)); // 1.54 TT-FIB: reads no repository either
   if IsRepoDbBackup(pSub, pConnection) then Exit(RunRepoDbBackup(pRepo, pConnection, pJson)); // 1.54 ALTERBK: a database backup needs no repository
+  if IsRepoPreserveSub(pSub) then { v166 ORMT2-B: verify-preserve, restore --run; the repository only locates a bare run id }
+    Exit(RunRepoPreserveVerb(pSub,
+      function: string
+      var
+        P: string;
+      begin
+        Result:= if ResolveRepoPath(pRepo, pProject, P) then OrmRunDefaultDir(P) else '';
+      end, pJson));
   if not IsImplementedSub(pSub) then
   begin
     Writeln(ErrOutput, 'repo: unknown sub-verb "', pSub, '"; use one of: ', SUB_VERBS);

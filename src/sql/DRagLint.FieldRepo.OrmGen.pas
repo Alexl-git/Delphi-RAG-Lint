@@ -967,6 +967,13 @@ function IsOrmRegionStart(const pLine: string; out pRegionId: string): Boolean; 
 /// </remarks>
 function IsOrmRegionEnd(const pLine: string): Boolean;  // dl:ok unused-public-symbol@f4c6 -- REVIEWED 2026-11-17 v152 TTGEN: public API used by tests\fieldrepo\OrmGenTests.dpr and by CLI.Repo after the TTGEN handover
 
+/// <summary>True when a region id is one the generator writes (GenerateRegion knows it): 1, 1A, 2 .. 15, 8A, 9A, 8K,
+/// 9K, 16, 17 and CL-KEY / CL-LOAD / CL-SAVE / CL-DEL / CL-NEXTID. Any other id (DB-RAD 99) is hand code.</summary>
+/// <param name="pRegionId">An id as IsOrmRegionStart returns it.</param>
+/// <returns>True for a generator-owned id (any case).</returns>
+/// <remarks>1.66 ORMT2-B: repo verify-preserve cuts only the bodies of these regions.</remarks>
+function IsOrmGeneratedRegionId(const pRegionId: string): Boolean;
+
 /// <summary>Plans repo update-orm: regenerates the DB-RAD regions of i&lt;T&gt;.PAS and
 /// u&lt;T&gt;.PAS in pCodeDir, u&lt;T&gt;_SERVER.PAS in pServerDir and u&lt;T&gt;_CLIENT.PAS in
 /// pClientDir for each table. A missing file is skipped and named in pSkipped; so is a table
@@ -1404,6 +1411,16 @@ end;
 function IsOrmRegionEnd(const pLine: string): Boolean;
 begin
   Result:= OrmRegionId(RegionName(pLine, '{$ENDREGION')) <> '';
+end;
+
+function IsOrmGeneratedRegionId(const pRegionId: string): Boolean;
+var
+  S: string;
+begin
+  for S in REGION_IDS do
+    if SameText(S, pRegionId) then
+      Exit(True);
+  Result:= False;
 end;
 
 { TOrmField }

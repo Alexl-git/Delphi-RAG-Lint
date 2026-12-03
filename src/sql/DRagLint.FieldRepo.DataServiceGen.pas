@@ -94,6 +94,9 @@ type
     Json: Boolean;
     /// <summary>1.65 ORMT-B: adopt-regions --include-edited (PlanAdoptRegions pIncludeEdited).</summary>
     IncludeEdited: Boolean;
+    /// <summary>1.66 ORMT2-B (T10): folder an --apply run is recorded in (ApplyOrmChangesRun: manifest + before-bytes,
+    /// undone by repo restore --run); '' = record nothing (--no-manifest, or a dry run).</summary>
+    RunDir: string;
   end;
 
 /// <summary>Runs one generator verb: plans, then prints the dry-run diff (default) or writes
@@ -134,6 +137,7 @@ uses
   DRagLint.FieldRepo.OrmBase, // dl:unit DRagLint.FieldRepo.OrmBase accepted -- the generated base-unit names (ORM_SERVER/CLIENT_BASE_UNIT) are one source the ORM generator and this unit share
   DRagLint.FieldRepo.OrmAdopt,
   DRagLint.FieldRepo.OrmPlanJson,
+  DRagLint.FieldRepo.OrmRun,
   DRagLint.FieldRepo.Schema;
 
 const
@@ -396,12 +400,15 @@ var
   C: TOrmFileChange;
   Counts: array [TOrmChangeKind] of Integer;
   S, Tail: string;
+  Run: TOrmRunInfo;
 begin
   if pOptions.Json then
   begin
-    var Written: Integer:= if pOptions.Apply then ApplyOrmChanges(pPlan, pOptions.Backup) else 0;
+    Run:= Default(TOrmRunInfo);
+    var Written: Integer:= if pOptions.Apply then ApplyOrmChangesRun(pPlan, pOptions.Backup, pOptions.RunDir, pOptions.Sub, Run) else 0;
     var Root: TJSONObject:= OrmPlanJson(pOptions.Sub, pOptions.Apply, pPlan, pSkipped, Written);
     try
+      AddOrmRunJson(Root, Run);
       pOut.Add(Root.ToJSON);
     finally
       Root.Free;
@@ -432,9 +439,11 @@ begin
     for C in pPlan do
       if C.Kind = ockNew then
         pOut.Add('add to project: ' + C.FileName);
-  Tail:= if pOptions.Apply then Format('%d written', [ApplyOrmChanges(pPlan, pOptions.Backup)]) else 'dry run';
+  Run:= Default(TOrmRunInfo);
+  Tail:= if pOptions.Apply then Format('%d written', [ApplyOrmChangesRun(pPlan, pOptions.Backup, pOptions.RunDir, pOptions.Sub, Run)]) else 'dry run';
   pOut.Add(Format('repo %s: %d new, %d changed, %d unchanged, %d skipped; %s',
     [pOptions.Sub, Counts[ockNew], Counts[ockChanged], Counts[ockUnchanged], pSkipped.Count, Tail]));
+  AddOrmRunLine(Run, pOut);
 end;
 
 { True when a skipped line is a unit or a region PlanUpdateOrm refused ('<file>: REFUSED, ...' / '<file>: REFUSED region ...'). }
@@ -477,7 +486,7 @@ begin
             Exit;
           ReportAdoptPlan(PlanAdoptRegions(Conn, pOptions.CodeDir, pOptions.ServerDir, pOptions.ClientDir, Tables, Skipped,
             pOptions.IncludeEdited),
-            pOptions.Apply, pOptions.Backup, pOptions.Json, Skipped, pOut);
+            pOptions.Apply, pOptions.Backup, pOptions.Json, Skipped, pOut, pOptions.RunDir);
         end
         else
         begin

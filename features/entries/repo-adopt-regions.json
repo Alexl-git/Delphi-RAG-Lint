@@ -14,7 +14,7 @@
       "verb": "repo",
       "sub": "adopt-regions",
       "example": "drag-lint repo adopt-regions --project <P> --server-dir <S> --client-dir <C> --code-dir <O> --json",
-      "usage": "drag-lint repo adopt-regions (--repo <file> | --project <project file>) [--code-dir <folder>] [--server-dir <folder>] [--client-dir <folder>] [--table <T,...>] [--include-edited] [--json] [--apply [--no-backup]]",
+      "usage": "drag-lint repo adopt-regions (--repo <file> | --project <project file>) [--code-dir <folder>] [--server-dir <folder>] [--client-dir <folder>] [--table <T,...>] [--include-edited] [--json] [--apply [--no-backup] [--run-dir <folder> | --no-manifest]]",
       "flags": [
         {
           "name": "--repo",
@@ -51,10 +51,17 @@
         },
         {
           "name": "--no-backup"
+        },
+        {
+          "name": "--run-dir",
+          "arg": "<folder>"
+        },
+        {
+          "name": "--no-manifest"
         }
       ],
       "helpOrder": 136,
-      "help": ["  drag-lint repo adopt-regions  (--repo <file> | --project <project file>) [--code-dir <folder>] [--server-dir <folder>] [--client-dir <folder>] [--table <T,...>] [--include-edited] [--json] [--apply [--no-backup]]   (1.65, ORM redo T4: wraps each member of the existing i/u/_SERVER/_CLIENT units -- a T... = class/interface/record declaration, a routine -- that is, whitespace aside, what the generator writes (gen-orm; the fat and the thin data service) in {$REGION 'DB-RAD A-<NAME> hash=..'} / {$ENDREGION 'DB-RAD A-<NAME>'}; every other byte kept (removing the marker lines gives the old file back); a nested DB-RAD region stays update-orm's; a hand-edited member, one inside a hand region, crossed by a region or in a conditional is listed (keep) and left unmarked; --include-edited adopts it too with the GENERATED body's hash so it reads hand-edited; a member that differs only in named legacy forms (autodoc-lines, identifier-case, param-p-prefix, end-tail-comment, dataservice-field-names, inject-attribute; T3) is adopted in strict mode with its own hash and the forms listed; a unit with a byte above 127, an open comment/string or untrusted markers is REFUSED (dry run exit 0, --apply exit 1, the other units written); at least one folder; dry run = plan + diff; --json adds adopted[], kept[], hand_members[] per unit)"]
+      "help": ["  drag-lint repo adopt-regions  (--repo <file> | --project <project file>) [--code-dir <folder>] [--server-dir <folder>] [--client-dir <folder>] [--table <T,...>] [--include-edited] [--json] [--apply [--no-backup] [--run-dir <folder> | --no-manifest]]   (1.65, ORM redo T4: wraps each member of the existing i/u/_SERVER/_CLIENT units -- a T... = class/interface/record declaration, a routine -- that is, whitespace aside, what the generator writes (gen-orm; the fat and the thin data service) in {$REGION 'DB-RAD A-<NAME> hash=..'} / {$ENDREGION 'DB-RAD A-<NAME>'}; every other byte kept (removing the marker lines gives the old file back); a nested DB-RAD region stays update-orm's; a hand-edited member, one inside a hand region, crossed by a region or in a conditional is listed (keep) and left unmarked; --include-edited adopts it too with the GENERATED body's hash so it reads hand-edited; a member that differs only in named legacy forms (autodoc-lines, identifier-case, param-p-prefix, end-tail-comment, dataservice-field-names, inject-attribute; T3) is adopted in strict mode with its own hash and the forms listed; a unit with a byte above 127, an open comment/string or untrusted markers is REFUSED (dry run exit 0, --apply exit 1, the other units written); at least one folder; dry run = plan + diff; --json adds adopted[], kept[], hand_members[] per unit)"]
     }
   ],
   "audience": "both",
@@ -62,6 +69,6 @@
     "date": "2026-12-03",
     "by": "ENGINE",
     "build": "1.65.0-alpha",
-    "surfaceHash": "e255b93b05031f387ba0ae23466b67eac0a46f73de7ac89a609fb07247e5380a"
+    "surfaceHash": "520896b237c5aff4a31e2cabaca0f0ebbd6f932f5d46c936eb53cf86fe5cb48a"
   }
 }
