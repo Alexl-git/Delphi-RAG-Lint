@@ -738,6 +738,50 @@ var
     end;
   end;
 
+  { v166 FP166 B. True when AClassNode (a declClass) directly descends from a
+    form, frame or data module -- a class the IDE streams from a .dfm. The test
+    is on the direct ancestor's leaf name: ending in `form` or `frame`
+    (TForm, TdxRibbonForm, TFrame) or equal to `tdatamodule`. }
+  function ClassIsDfmStreamed(const AClassNode: TTSNode): Boolean;
+  var
+    I, P : Integer;
+    Anc  : string ;
+  begin
+    Result:= False;
+    for I:= 0 to AClassNode.NamedChildCount - 1 do
+      if AClassNode.NamedChild(I).NodeType = 'typeref' then
+      begin
+        Anc:= LowerCase(Trim(NodeStr(AClassNode.NamedChild(I))));
+        P:= LastDelimiter('.', Anc);
+        if P > 0 then Anc:= Copy(Anc, P + 1, MaxInt);
+        Exit(Anc.EndsWith('form') or Anc.EndsWith('frame') or (Anc = 'tdatamodule'));
+      end;
+  end;
+
+  { v166 FP166 B. Adds every method declared in the DEFAULT (unlabelled,
+    published) section of a .dfm-streamed class to ContractMethods. That is
+    where the IDE puts the event handlers it wires from the .dfm
+    (`OnAfterScroll = tblCompTreeAfterScroll`), and the event type then fixes the
+    parameter list exactly as an override does -- ORM3 CompGroup2.pas:600
+    `tblCompTreeAfterScroll(DataSet: TDataSet); begin end;` and GAGEFRM2.PAS
+    `GagePortErrorEvent(CP: TObject; E: Integer)` carry no Sender, so the Sender
+    guard misses them. A method in a labelled section (private, public ...) is
+    still checked: the IDE never wires one there. Accepted imprecision: a helper
+    a programmer added to the default section is exempt too, and matching is by
+    bare name, as for every ContractMethods entry. }
+  procedure CollectDefaultSectionNames(const AClassNode: TTSNode);
+  var
+    I    : Integer;
+    MName: string ;
+  begin
+    for I:= 0 to AClassNode.NamedChildCount - 1 do
+      if AClassNode.NamedChild(I).NodeType = 'declProc' then
+      begin
+        MName:= LowerCase(Trim(NodeStr(AClassNode.NamedChild(I).ChildByField('name'))));
+        if MName <> '' then ContractMethods.AddOrSetValue(MName, True);
+      end;
+  end;
+
   { PASS 1: Collect all declProc bare method names that carry contract-binding
     directives. In Delphi, virtual/override/message etc. appear ONLY on the
     interface-section declProc, NOT on the implementation defProc body.
@@ -761,6 +805,8 @@ var
     if N.IsNull then Exit;
     if (N.NodeType = 'declClass') and ClassImplementsInterface(N) then
       CollectInterfaceImplNames(N);
+    if (N.NodeType = 'declClass') and ClassIsDfmStreamed(N) then
+      CollectDefaultSectionNames(N);
     if N.NodeType = 'declProc' then
     begin
       IsContr:= False;

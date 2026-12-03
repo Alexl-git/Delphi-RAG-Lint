@@ -1,0 +1,10 @@
+# FP166 family A: dataset-open-without-close.
+# A1 (FP, 30): a member dataset closed before it is opened (reused cursor) -- clean.
+# A1 TP controls: 41 (member, no close anywhere) and 53 (local, pre-close dies with the routine) fire.
+# A2 (FP, 60, 69, 75): an in-memory dataset (TFDMemTable) has no server cursor -- clean.
+!dataset-open-without-close 30
+dataset-open-without-close 41
+dataset-open-without-close 53
+!dataset-open-without-close 60
+!dataset-open-without-close 69
+!dataset-open-without-close 75
