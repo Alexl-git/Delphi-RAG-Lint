@@ -229,6 +229,7 @@ uses
   , DRagLint.V165.RCC
   , DRagLint.V165.RCD
   , DRagLint.V165.Sonar2
+  , DRagLint.V165.DivZeroFlow
   , DRagLint.V164.NOUI
   , DRagLint.V164.EnumCand
   , DRagLint.V165.EnumRules
@@ -347,7 +348,8 @@ begin
     Lane('SONAR2',   TV165Sonar2Rules.Catalog, TV165Sonar2Rules.CheckFile, TV165Sonar2Rules.CheckDfm, TV165Sonar2Rules.CheckRawBytes, TV165Sonar2Rules.CheckProject),
     Lane('ENUMRULES', TV165EnumRules.Catalog, TV165EnumRules.CheckFile, TV165EnumRules.CheckDfm, TV165EnumRules.CheckRawBytes, TV165EnumRules.CheckProject),
     Lane('REPOEXT',  TV165RepoExtRules.Catalog, TV165RepoExtRules.CheckFile, TV165RepoExtRules.CheckDfm, TV165RepoExtRules.CheckRawBytes, TV165RepoExtRules.CheckProject),
-    Lane('REPOEXT2', TV165RepoExt2Rules.Catalog, TV165RepoExt2Rules.CheckFile, TV165RepoExt2Rules.CheckDfm, TV165RepoExt2Rules.CheckRawBytes, TV165RepoExt2Rules.CheckProject)];
+    Lane('REPOEXT2', TV165RepoExt2Rules.Catalog, TV165RepoExt2Rules.CheckFile, TV165RepoExt2Rules.CheckDfm, TV165RepoExt2Rules.CheckRawBytes, TV165RepoExt2Rules.CheckProject),
+    Lane('DIVZFLOW', TV165DivZeroFlowRules.Catalog, TV165DivZeroFlowRules.CheckFile, TV165DivZeroFlowRules.CheckDfm, TV165DivZeroFlowRules.CheckRawBytes, TV165DivZeroFlowRules.CheckProject)];
 end;
 
 procedure BuildDecls;
