@@ -1,0 +1,46 @@
+{
+  "id": "query-regions",
+  "title": "query regions",
+  "group": "search-navigation",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "1.65.0-alpha",
+  "summary": "Counts or lists the indexed symbols inside each REGION of a unit, e.g. the DB-RAD regions of generated ORM code",
+  "intro": "Read this to see what a region holds before regenerating or adopting it. --region matches an id, a key or a mask; a body-fragment region names its enclosing routine.",
+  "wikiPage": "query-regions",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "query",
+      "sub": "regions",
+      "example": "drag-lint query regions --file <unit mask> --region <id> --list --db <db>",
+      "usage": "drag-lint query regions [--in <path|tail|mask>] [--region <id|key|mask>] [--list] [--db ...] [--json]",
+      "flags": [
+        {
+          "name": "--in",
+          "arg": "<path|tail|mask>"
+        },
+        {
+          "name": "--region",
+          "arg": "<id|key|mask>"
+        },
+        {
+          "name": "--list"
+        },
+        {
+          "name": "--db"
+        },
+        {
+          "name": "--json"
+        }
+      ]
+    }
+  ],
+  "audience": "both",
+  "verified": {
+    "date": "2026-12-03",
+    "by": "ENGINE",
+    "build": "1.65.0-alpha",
+    "surfaceHash": "f0db563a61e7f7462e2e54018d11efc026eb03ae0fcbebcebf8f89c0c7a3972a"
+  }
+}

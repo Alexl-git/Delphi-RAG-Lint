@@ -1,0 +1,53 @@
+{
+  "id": "repo-alter-table-bytetag",
+  "title": "Enum columns to D_BYTETAG: repo alter-table --to-bytetag",
+  "group": "maintenance",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "1.65.0-alpha",
+  "summary": "Plans CHAR(1)/SMALLINT enum columns -> D_BYTETAG (ORM3 E3) as isql scripts with a rollback; byte = enum-gen ordinal; never runs DDL",
+  "intro": "Read this to move enum columns to the byte domain. `drag-lint repo alter-table --to-bytetag --in candidates.json --map \"ORDERS.STATUS\" --output plan` writes `alter.sql` (guards, ADD, UPDATE CASE, copy check), `rollback.sql` and `report.txt`. The byte of a code is the repo enum-gen ordinal ('A' = 65, -1 = 255) unless --map gives another; dropping the old column and a map that sends two codes to one byte are BLOCKED until their own id is in --select. It opens no database.",
+  "wikiPage": "repo-alter-table-bytetag",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "repo",
+      "sub": "alter-table",
+      "usage": "drag-lint repo alter-table --to-bytetag --in <enum-candidates.json> --map \"<T.C>[=<TEnum>][:<CODE>=<BYTE>,...][;...]\" [--select <ids|all|file>] --output <folder>",
+      "flags": [
+        {
+          "name": "--to-bytetag"
+        },
+        {
+          "name": "--in",
+          "arg": "<enum-candidates.json>"
+        },
+        {
+          "name": "--map",
+          "arg": "\"<T.C>[=<TEnum>][:<CODE>=<BYTE>,...][;...]\""
+        },
+        {
+          "name": "--select",
+          "arg": "<ids|all|file>"
+        },
+        {
+          "name": "--output",
+          "arg": "<folder>"
+        }
+      ]
+    }
+  ],
+  "audience": "both",
+  "questions": [
+    {
+      "ask": "How do I move a CHAR(1) enum column to D_BYTETAG?",
+      "command": "drag-lint repo alter-table --to-bytetag --in c.json --map \"ORDERS.STATUS\" --select all,drop-old-column:ORDERS.STATUS --output plan"
+    }
+  ],
+  "verified": {
+    "date": "2026-12-03",
+    "by": "ENGINE",
+    "build": "1.65.0-alpha",
+    "surfaceHash": "8c3f9b6640b2130715e7d54305752b4016dbb6090bf75533cd0858a3e2bc6ca4"
+  }
+}

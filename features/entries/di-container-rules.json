@@ -1,11 +1,11 @@
 {
   "id": "di-container-rules",
-  "title": "Spring4D container rules: unregistered resolve, duplicate, dead registrations",
+  "title": "Spring4D container rules: resolve, registration, captive and build order",
   "group": "linting",
   "owner": "ENGINE",
   "status": "shipped",
   "since": "1.64.0-alpha",
-  "summary": "Four project-wide Spring4D container rules: unregistered Resolve, duplicate registration, unreachable configuration, impl not implementing",
+  "summary": "Eight Spring4D container rules: unregistered Resolve, duplicate/dead registrations, impl not implementing, captive dependency, hot-handler Resolve, build order",
   "intro": "Read this to see what the four dependency-injection rules report, how they decide that a registration or a resolve actually runs, and what they deliberately leave alone.",
   "wikiPage": "di-container-rules",
   "surfaces": [
@@ -28,13 +28,33 @@
       "type": "cli",
       "verb": "lint-all",
       "example": "drag-lint lint-all --db <project.sqlite> --rule di-impl-not-implementing"
+    },
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <project.sqlite> --rule di-captive-dependency"
+    },
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <project.sqlite> --rule di-resolve-in-hot-handler"
+    },
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <project.sqlite> --rule di-build-missing"
+    },
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint <file.pas> --rule di-register-after-build"
     }
   ],
   "audience": "both",
   "verified": {
-    "date": "2026-12-02",
+    "date": "2026-12-03",
     "by": "ENGINE",
-    "build": "1.64.0-alpha",
-    "surfaceHash": "8d49127cb764d28149f5db1251c43654ce93e40fbbfb25955256c60713870e01"
+    "build": "1.65.0-alpha",
+    "surfaceHash": "40f9e953ece4a502279b655657ded8eb5cc935b50911f68be3f6c25143d67b40"
   }
 }

@@ -58,7 +58,7 @@
         }
       ],
       "helpOrder": 118,
-      "help": ["  drag-lint repo write-grid     --dfm <file.dfm> [--unit <file.pas>] --to <view> [--table <TABLE>] (--repo <file> | --project <project file>) [--columns <names>] [--apply | --select <id file>] [--dry-run] [--json]   (adds to a TcxGridDBTableView, TcxGridDBBandedTableView, TcxGridDBLayoutView, FDGridProvider TFDGPGridTableView or TDBGrid a column for every data / calculated / lookup field and unbound graphic / text entry of the table that it lacks, in repository order after the existing columns; --columns <names|*> (comma-separated component, Columns[i] or field names) also lists every property of those existing columns that differs from the repository (Caption, Width, editor class and Properties lines, banded Position) as unchecked changes after the inserts, written only when a --select file names them -- --apply alone still only adds; a new cxGrid column is declared in the unit, an unbound entry gets its OnCustomDrawCell / OnGetDisplayText handler; a banded column gets its band (missing Bands items are made; a field with no stored band goes after the last column of the last band) and a layout item its layout item and group (missing groups are made), both from a schema-7 repository; a TFDGPGridTableView gets TFDGPGridColumn items and its handler macros in the provider dialect (FieldValue of the drawn row, Null-safe; a field write is blocked); the new column of a calculated field is read-only (1.64: Options.Editing = False; TDBGrid ReadOnly = True); table = --table, else the dataset's (FDGP: DescribeKey TABLE=); every byte outside a change stays, the new text is checked by the Delphi reader first, each changed file gets a backup; no --apply = dry run; a --select file needs the # plan line of its dry run; exit 1 form / view / repository / write failure, 2 usage)"]
+      "help": ["  drag-lint repo write-grid     --dfm <file.dfm> [--unit <file.pas>] --to <view> [--table <TABLE>] (--repo <file> | --project <project file>) [--columns <names>] [--apply | --select <id file>] [--dry-run] [--json]   (adds to a TcxGridDBTableView, TcxGridDBBandedTableView, TcxGridDBLayoutView, FDGridProvider TFDGPGridTableView or TDBGrid a column for every data / calculated / internal-calculated / aggregate / lookup field and unbound graphic / text entry of the table (computed kinds and unbound entries read-only) that it lacks, in repository order after the existing columns; --columns <names|*> (comma-separated component, Columns[i] or field names) also lists every property of those existing columns that differs from the repository (Caption, Width, editor class and Properties lines, banded Position) as unchecked changes after the inserts, written only when a --select file names them -- --apply alone still only adds; a new cxGrid column is declared in the unit, an unbound entry gets its OnCustomDrawCell / OnGetDisplayText handler; a banded column gets its band (missing Bands items are made; a field with no stored band goes after the last column of the last band) and a layout item its layout item and group (missing groups are made), both from a schema-7 repository; a TFDGPGridTableView gets TFDGPGridColumn items and its handler macros in the provider dialect (FieldValue of the drawn row, Null-safe; a field write is blocked); the new column of a calculated field is read-only (1.64: Options.Editing = False; TDBGrid ReadOnly = True); table = --table, else the dataset's (FDGP: DescribeKey TABLE=); every byte outside a change stays, the new text is checked by the Delphi reader first, each changed file gets a backup; no --apply = dry run; a --select file needs the # plan line of its dry run; exit 1 form / view / repository / write failure, 2 usage)"]
     }
   ],
   "audience": "both",
@@ -81,9 +81,9 @@
     }
   ],
   "verified": {
-    "date": "2026-12-02",
+    "date": "2026-12-03",
     "by": "ENGINE",
-    "build": "1.64.0-alpha",
-    "surfaceHash": "da0cf1ffb0b5b094f99a183bdad888a32d9127a4b8fdc002baeca2ec5ecbb9a5"
+    "build": "1.65.0-alpha",
+    "surfaceHash": "4a8f1175d0ce7aa320940700f8791caa4ddda28899870b190ef63f1e7639eb31"
   }
 }

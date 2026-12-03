@@ -44,7 +44,7 @@ A column not in the input; a type other than CHAR(1) / VARCHAR(1) / SMALLINT / I
 `BINARY` / `D_BYTETAG`; no code map (enum-gen made no enum for it -- low confidence, a multi-character code -- and
 `--map` gives no codes); a database value without a byte (`Z=1`: fix the data or map it); an unknown `--select` id.
 
-Exit: 0 planned with nothing BLOCKED left out, 1 BLOCKED changes not selected, 2 refused.
+Exit: 0 = scripts written with nothing BLOCKED left out, 1 BLOCKED changes not selected, 2 refused.
 
 ## Not in the input -- check before running
 

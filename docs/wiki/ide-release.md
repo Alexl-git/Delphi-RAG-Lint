@@ -152,8 +152,11 @@ Hover and lint also spawn short-lived `drag-lint.exe` processes, and one of
 those can still hold the file for a moment; the staging recovery retries with a
 backoff, which absorbs it.
 
-The VS Code client is unaffected -- since extension v1.4 it runs its own
-private copy of the engine and never touches the deployed binary. See
+The VS Code client runs its own private copy of the engine (since extension
+v1.4) and, since extension 1.6.16 (drag-lint 1.65), also honours the hold:
+its `lsp --proxy` stands down on the control channel, tells the client with a
+`draglint/standDown` notification, and the extension waits for the hold to end
+(or a quiet period) before it restarts the server. See
 [EDITORS](https://github.com/Alexl-git/Delphi-RAG-Lint/blob/main/docs/EDITORS.md).
 
 ## The full update sequence (DEC-13, 2026-10-28)
@@ -165,7 +168,7 @@ a kill only as the last resort:
 1. `drag-lint ide-release --seconds N` -- the IDE plugin stops respawning.
 2. The maintenance verb with `--all --wait 30` (see the stop-now feature page) --
    every engine of this user that listens on the control channel is asked to
-   stand down: `lsp`, `cycles --fix`, and (since DEC-13) the long one-shot runs
+   stand down: `lsp`, `lsp --proxy` (1.65), `cycles --fix`, and (since DEC-13) the long one-shot runs
    `index` (single root, `--project`, `--all` with its `--jobs` pool) and `lint-all`.
    * `index` stops BETWEEN FILES, at the storage layer's file-transaction gate:
      no file row is half written, the WAL is checkpointed and the connection

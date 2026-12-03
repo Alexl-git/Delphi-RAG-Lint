@@ -5,8 +5,8 @@
   "owner": "ENGINE",
   "status": "experimental",
   "since": "1.64.0-alpha",
-  "summary": "Plans a NEW Firebird database from the repository's schema-8 facts and verifies a regenerated one; never writes an existing database",
-  "intro": "regen-plan writes a reviewable plan directory (DDL in gbak order, load map, report, plan hash) with data-losing changes BLOCKED until selected by id; regen-verify compares schema facts, procedural objects, rows, content digests, sequences and key indices; --for-swap checks the backup rule and prints the swap card. regen-build follows in 1.65.",
+  "summary": "Plans, builds and verifies a NEW Firebird database from the field repository's schema-8 facts and a source database -- never writes an existing database",
+  "intro": "regen-plan writes a reviewable plan directory (DDL in gbak order, load map, report, plan hash) with data-losing changes BLOCKED until selected by id; regen-verify compares schema facts, procedural objects, rows, content digests, sequences and key indices; --for-swap checks the backup rule and prints the swap card. regen-build (1.65) executes a reviewed plan into a NEW local file: one read-only snapshot of the source, a journal per step, an INCOMPLETE marker and --discard for a failed build, then regen-verify; ARRAY columns are refused.",
   "wikiPage": "repo-regen-db",
   "surfaces": [
     {
@@ -76,14 +76,49 @@
         }
       ],
       "helpOrder": 134,
-      "help": ["  drag-lint repo regen-verify   --plan-dir <plan dir> --source \"<connection>\" --target \"<connection>\" [--for-swap [--backup-manifest <file>]] [--json]   (internal, 1.64, read-only: compares a regenerated database with the plan and the source -- schema facts, procedural objects, rows, content digests, sequences, key indices; --for-swap also checks the backup rule (--backup-manifest, default %LOCALAPPDATA%\\drag-lint\\db-backups.json) and prints the swap card; exit 0 equal, 1 findings, 2 refused)"]
+      "help": ["  drag-lint repo regen-verify   --plan-dir <plan dir> --source \"<connection>\" --target \"<connection>\" [--for-swap [--backup-manifest <file>]] [--json]   (internal, 1.64, read-only: compares a regenerated database with the plan and the source -- schema facts, procedural objects, rows, content digests, sequences, key indices; --for-swap also checks the backup rule (--backup-manifest, default %LOCALAPPDATA%\\drag-lint\\db-backups.json) and prints the swap card; exit 0 equal, 1 findings, 2 refused, 2 also for a database that is missing / cannot be opened or read (reason on stderr; before 1.65: uncaught exit 3))"]
+    },
+    {
+      "type": "cli",
+      "verb": "repo",
+      "sub": "regen-build",
+      "usage": "drag-lint repo regen-build --plan-dir <plan dir> --target \"<connection of a NEW local file>\" [--source \"<connection>\"] [--seed-dir <folder of TABLE.csv>] [--apply | --discard] [--json]",
+      "flags": [
+        {
+          "name": "--plan-dir",
+          "arg": "<plan dir>"
+        },
+        {
+          "name": "--target",
+          "arg": "\"<connection of a NEW local file>\""
+        },
+        {
+          "name": "--source",
+          "arg": "\"<connection>\""
+        },
+        {
+          "name": "--seed-dir",
+          "arg": "<folder of TABLE.csv>"
+        },
+        {
+          "name": "--apply"
+        },
+        {
+          "name": "--discard"
+        },
+        {
+          "name": "--json"
+        }
+      ],
+      "helpOrder": 135,
+      "help": ["  drag-lint repo regen-build    --plan-dir <plan dir> --target \"<connection of a NEW local file>\" [--source \"<connection>\"] [--seed-dir <folder of TABLE.csv>] [--apply | --discard] [--json]   (internal, 1.65: builds a NEW Firebird database from a reviewed regen-plan directory -- domains, tables, sequences, the data load in ONE read-only snapshot of the source, keys, computed columns, checks, FKs, indices, sequence values, procedural objects, grants, comments -- then runs regen-verify; without --apply a dry run; never writes an existing database or the source; every step goes to <plan>\\journal.txt; a failed build leaves the target marked INCOMPLETE and --discard deletes only a target that plan's journal created; ARRAY columns are refused; exit 0 built and verified, 1 verify findings (dry run: BLOCKED in the plan), 2 refused or failed)"]
     }
   ],
   "audience": "both",
   "verified": {
-    "date": "2026-12-02",
+    "date": "2026-12-03",
     "by": "ENGINE",
-    "build": "1.64.0-alpha",
-    "surfaceHash": "85c8fe04560de783374245de2177c9ea9df907ddd5b0c715cf1407e974279311"
+    "build": "1.65.0-alpha",
+    "surfaceHash": "714fa5a6463fb74b34254882eb959b7d8b2263b8d5b4ce9ea7dc41f56c907362"
   }
 }

@@ -78,7 +78,7 @@ schema changed; a target that exists, is the source, names a server / share / re
 CreateDatabase / DropDatabase; seed tables without `--seed-dir`; ARRAY columns (the repository has no dimensions).
 
 Journal (`<plan>\journal.txt`): START, DROPPED, CREATED, STEP, LOAD, PSQL, BUILT, VERIFIED / FAILED, DISCARDED. A failed
-build leaves the target with `RDB$DESCRIPTION` = "drag-lint regen-build INCOMPLETE plan <hash>"; `--discard` deletes a
+build leaves the target with `RDB$DESCRIPTION` = `"drag-lint regen-build INCOMPLETE plan <hash>"`; `--discard` deletes a
 target only when the journal says this plan created it and nothing discarded it since. Exit: 0 built and verified,
 1 verify findings (dry run: BLOCKED changes in the plan), 2 refused or failed.
 
