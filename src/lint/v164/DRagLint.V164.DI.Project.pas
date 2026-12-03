@@ -19,7 +19,18 @@ unit DRagLint.V164.DI.Project;
   override / dynamic / message / published routine or one named like an interface method. A walk
   that exceeds its budget answers LIVE. Without a program in the index the closure is not whole:
   every routine counts as live and B1 / B3 stay silent.
-  Called only by DRagLint.V151.Dispatch (the provider mechanism of the v151 lanes). }
+  Called only by DRagLint.V151.Dispatch (the provider mechanism of the v151 lanes).
+
+  Wave v165 (1.65) lane D3a adds B8 to the same fact holder:
+
+    di-captive-dependency       B8  a singleton registration whose implementation receives an
+                                    interface registered only transient or singleton-per-thread
+
+  The injected set is what Spring4D would inject: the constructor marked [Inject], else the
+  greediest constructor (most parameters of a registered type) of the nearest class in the
+  heritage chain that declares one, plus every [Inject] field or property along that chain. A
+  TFunc<I> / Lazy<I> / ILazy<I> parameter is a different type and never matches. Pooled and
+  custom lifetimes, and an interface also registered as a singleton, are out of scope. }
 
 interface
 
@@ -39,14 +50,17 @@ const
   RULE_DI_REGISTRATION_UNREACHABLE = 'di-registration-unreachable';
   /// <summary>B4: RegisterType&lt;TFoo&gt;.Implements&lt;IBar&gt; where TFoo does not implement IBar.</summary>
   RULE_DI_IMPL_NOT_IMPLEMENTING = 'di-impl-not-implementing';
+  /// <summary>B8 (1.65): a singleton whose constructor / [Inject] member takes an interface registered
+  /// only transient or singleton-per-thread -- the dependency is captured for the program's life.</summary>
+  RULE_DI_CAPTIVE_DEPENDENCY = 'di-captive-dependency';
 
 type
   /// <summary>Checker entry points of v164 lane D1; every method is called by TV151Dispatch.</summary>
-  /// <remarks>Stateless; class methods only. The four rules are project-wide: only CheckProject
+  /// <remarks>Stateless; class methods only. The rules are project-wide: only CheckProject
   /// reports. Not thread-safe (one private connection per call).</remarks>
   TV164DIProjectRules = class
   public
-    /// <summary>Declares the four rule ids (category dependency-injection, ON by default).</summary>
+    /// <summary>Declares the five rule ids B1-B4 and B8 (category dependency-injection, ON by default).</summary>
     /// <param name="ADecls">List to append to; owned by the caller.</param>
     /// <remarks>Called ONCE at start-up; must not touch files or stores.</remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
@@ -64,12 +78,13 @@ type
     /// <param name="ABytes">The file content exactly as on disk.</param>
     /// <returns>Always nil.</returns>
     class function CheckRawBytes(const ACtx: TV151FileCtx; const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>; static;
-    /// <summary>Project-wide check (lint-all): the four container rules this run enabled.</summary>
+    /// <summary>Project-wide check (lint-all): the container rules (B1-B4, B8) this run enabled.</summary>
     /// <param name="ACtx">The project; Store is the project index.</param>
     /// <returns>Findings; nil when no rule is enabled, the index holds no container fact or
     /// Store is nil.</returns>
     /// <remarks>B1 anchors at the resolve site, B2 at the later registration of the pair's first
-    /// shared interface, B3 at the routine's implementation header, B4 at the registration.
+    /// shared interface, B3 at the routine's implementation header, B4 and B8 at the registration
+    /// (B8: one finding per singleton registration, naming every captured dependency).
     /// Reads the index and the registration source lines; writes nothing.</remarks>
     class function CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>; static;
   end;
@@ -105,6 +120,16 @@ const
   RX_IDENT      = '[a-z0-9_]+';
   { Generic parameters are collected from the resolving routine and at most this many enclosing types. }
   PARENT_CHAIN_LIMIT = 8;
+  { B8 lifetimes: the di_bindings tokens, plus OTHER for a chain the extractor files as transient
+    although it names a pooled / per-resolve / custom lifetime. }
+  LIFE_SINGLETON  = 'singleton';
+  LIFE_PER_THREAD = 'singleton-per-thread';
+  LIFE_TRANSIENT  = 'transient';
+  LIFE_OTHER      = 'other';
+  RX_OTHER_LIFETIME = '(?i)\.\s*As(?:Pooled|PerResolve|Custom)\b';
+  { A constructor carrying an attribute is filed as kind 'method': its declaration text decides. }
+  RX_CTOR_WORD = '(?i)\bconstructor\b';
+  INJECT_ATTRS_SQL = '(''inject'', ''injectattribute'')';
 
 type
   TDiBind = record
@@ -118,6 +143,14 @@ type
     Owner   : Int64;    // innermost routine whose body holds the registration; 0 = unit / program body
     RegName : string;   // lowercased registration name, '' when unnamed
     IsDefault: Boolean; // .AsDefault -- a deliberate override, never a duplicate
+    Lifetime: string;   // LIFE_* token
+  end;
+
+  { B8: one injected member of a singleton implementation and the lifetime it is registered with. }
+  TDiDep = record
+    Member: string;   // parameter / field / property name
+    TypeText: string; // its declared type as written
+    Life  : string;   // LIFE_TRANSIENT or LIFE_PER_THREAD
   end;
 
   TDiRoutine = record
@@ -163,6 +196,10 @@ type
     function GenericParamsAround(ASymbolId: Int64): TArray<string>;
     function SymbolIdsNamed(const ANorm, AKindsSql: string): TArray<Int64>;
     procedure AncestorClosure(const AStart: TArray<Int64>; ANames: TDictionary<string, Boolean>; out AUnknownLeaf: Boolean);
+    function BaseClassOf(AClass: Int64): Int64;
+    function ParamDeps(ACtor: Int64; ALives: TDictionary<string, string>; out ARegCnt: Integer): TArray<TDiDep>;
+    function CtorParams(AClass: Int64; ALives: TDictionary<string, string>): TArray<TDiDep>;
+    function InjectedMembers(AClass: Int64; ALives: TDictionary<string, string>): TArray<TDiDep>;
   public
     constructor Create(const ADbPath: string);
     destructor Destroy; override;
@@ -171,6 +208,7 @@ type
     function CheckDuplicates: TArray<TLintFinding>;
     function CheckUnreachable: TArray<TLintFinding>;
     function CheckImplements: TArray<TLintFinding>;
+    function CheckCaptive: TArray<TLintFinding>;
   end;
 
 function IsIdentChar(C: Char): Boolean;
@@ -428,7 +466,7 @@ var
   M   : TMatch;
   Q   : TFDQuery;
 begin
-  Q := Query('SELECT d.file_id, f.path, d.interface_name, d.impl_name, d.start_line, d.start_col, d.end_line ' +
+  Q := Query('SELECT d.file_id, f.path, d.interface_name, d.impl_name, d.start_line, d.start_col, d.end_line, d.lifetime ' +
     'FROM di_bindings d JOIN files f ON f.id = d.file_id ORDER BY f.path, d.start_line, d.start_col');
   try
     while not Q.Eof do
@@ -446,6 +484,7 @@ begin
       M := TRegEx.Match(Span, RX_REG_NAME);
       if M.Success then B.RegName := LowerCase(M.Groups[1].Value);
       B.IsDefault := TRegEx.IsMatch(Span, RX_AS_DEFAULT);
+      B.Lifetime := if TRegEx.IsMatch(Span, RX_OTHER_LIFETIME) then LIFE_OTHER else LowerCase(Q.Fields[7].AsString);
       FBinds.Add(B);
       Q.Next;
     end;
@@ -884,6 +923,208 @@ begin
   end;
 end;
 
+{ The nearest class in AClass's heritage that the index holds; 0 at a library class or TObject. }
+function TDiProject.BaseClassOf(AClass: Int64): Int64;
+var
+  Q    : TFDQuery;
+  Found: TArray<Int64>;
+begin
+  Result := 0;
+  Q := Query('SELECT a.ancestor_name, COALESCE(s.id, 0) FROM type_ancestors a LEFT JOIN symbols s ' +
+    'ON s.id = a.ancestor_symbol_id AND s.kind = ''class'' WHERE a.symbol_id = ' + AClass.ToString + ' ORDER BY a.ordinal');
+  try
+    while (Result = 0) and not Q.Eof do
+    begin
+      Result := Q.Fields[1].AsLargeInt;
+      if Result = 0 then
+      begin
+        Found := SymbolIdsNamed(BaseOf(DiNorm(Q.Fields[0].AsString)), '(''class'')');
+        if Length(Found) = 1 then Result := Found[0];
+      end;
+      Q.Next;
+    end;
+  finally
+    Q.Free;
+  end;
+end;
+
+{ B8: the captive parameters of one constructor; ARegCnt counts every parameter of a registered type. }
+function TDiProject.ParamDeps(ACtor: Int64; ALives: TDictionary<string, string>; out ARegCnt: Integer): TArray<TDiDep>;
+var
+  D   : TDiDep;
+  Life: string;
+  P   : TFDQuery;
+begin
+  Result := nil;
+  ARegCnt := 0;
+  P := Query('SELECT name, COALESCE(signature, '''') FROM symbols WHERE kind = ''param'' AND parent_id = ' +
+    ACtor.ToString + ' ORDER BY start_line, start_col');
+  try
+    while not P.Eof do
+    begin
+      if ALives.TryGetValue(DiNorm(P.Fields[1].AsString), Life) then
+      begin
+        Inc(ARegCnt);
+        if Life <> '' then
+        begin
+          D.Member := P.Fields[0].AsString;
+          D.TypeText := P.Fields[1].AsString;
+          D.Life := Life;
+          Result := Result + [D];
+        end;
+      end;
+      P.Next;
+    end;
+  finally
+    P.Free;
+  end;
+end;
+
+{ B8: the captive parameters of the constructor Spring4D would call -- the one marked [Inject], else
+  the greediest (most parameters of a registered type) -- of the nearest class in the heritage chain
+  that declares a constructor. ALives maps a normalised type to LIFE_TRANSIENT / LIFE_PER_THREAD when
+  every registration of it is one of those, and to '' for any other registered type. }
+function TDiProject.CtorParams(AClass: Int64; ALives: TDictionary<string, string>): TArray<TDiDep>;
+type
+  TCtor = record
+    Inject: Boolean;
+    RegCnt: Integer;
+    Deps  : TArray<TDiDep>;
+  end;
+var
+  Ctors : TList<TCtor>;
+  C     : TCtor;
+  Cls   : Int64;
+  Depth : Integer;
+  AnyInj: Boolean;
+  Best  : Integer;
+  Q     : TFDQuery;
+begin
+  Result := nil;
+  Ctors := TList<TCtor>.Create;
+  try
+    Cls := AClass;
+    Depth := 0;
+    while (Cls <> 0) and (Ctors.Count = 0) and (Depth < PARENT_CHAIN_LIMIT) do
+    begin
+      Q := Query('SELECT s.id, s.kind, f.path, s.start_line, s.end_line, (SELECT count(*) FROM attributes a ' +
+        'WHERE a.symbol_id = s.id AND lower(a.attr_name) IN ' + INJECT_ATTRS_SQL + ') FROM symbols s JOIN files f ' +
+        'ON f.id = s.file_id WHERE s.parent_id = ' + Cls.ToString + ' AND s.kind IN (''constructor'', ''method'') ' +
+        'AND COALESCE(s.is_class_method, 0) = 0');
+      try
+        while not Q.Eof do
+        begin
+          if SameText(Q.Fields[1].AsString, 'constructor')
+            or TRegEx.IsMatch(SourceSpan(Q.Fields[2].AsString, Q.Fields[3].AsInteger, Q.Fields[4].AsInteger), RX_CTOR_WORD) then
+          begin
+            C := Default(TCtor);
+            C.Inject := Q.Fields[5].AsInteger > 0;
+            C.Deps := ParamDeps(Q.Fields[0].AsLargeInt, ALives, C.RegCnt);
+            Ctors.Add(C);
+          end;
+          Q.Next;
+        end;
+      finally
+        Q.Free;
+      end;
+      Cls := BaseClassOf(Cls);
+      Inc(Depth);
+    end;
+    AnyInj := False;
+    Best := 0;
+    for C in Ctors do
+    begin
+      AnyInj := AnyInj or C.Inject;
+      Best := Max(Best, C.RegCnt);
+    end;
+    for C in Ctors do
+      if (AnyInj and C.Inject) or (not AnyInj and (Best > 0) and (C.RegCnt = Best)) then
+        Result := Result + C.Deps;
+  finally
+    Ctors.Free;
+  end;
+end;
+
+{ B8: the captive [Inject] fields and properties declared anywhere along AClass's indexed heritage. }
+function TDiProject.InjectedMembers(AClass: Int64; ALives: TDictionary<string, string>): TArray<TDiDep>;
+var
+  Cls  : Int64;
+  Depth: Integer;
+  D    : TDiDep;
+  Life : string;
+  Q    : TFDQuery;
+begin
+  Result := nil;
+  Cls := AClass;
+  Depth := 0;
+  while (Cls <> 0) and (Depth < PARENT_CHAIN_LIMIT) do
+  begin
+    Q := Query('SELECT s.name, COALESCE(s.signature, '''') FROM attributes a JOIN symbols s ON s.id = a.symbol_id ' +
+      'WHERE s.parent_id = ' + Cls.ToString + ' AND s.kind IN (''field'', ''property'') AND lower(a.attr_name) IN ' +
+      INJECT_ATTRS_SQL + ' ORDER BY s.start_line');
+    try
+      while not Q.Eof do
+      begin
+        if ALives.TryGetValue(DiNorm(Q.Fields[1].AsString), Life) and (Life <> '') then
+        begin
+          D.Member := Q.Fields[0].AsString;
+          D.TypeText := Q.Fields[1].AsString;
+          D.Life := Life;
+          Result := Result + [D];
+        end;
+        Q.Next;
+      end;
+    finally
+      Q.Free;
+    end;
+    Cls := BaseClassOf(Cls);
+    Inc(Depth);
+  end;
+end;
+
+function TDiProject.CheckCaptive: TArray<TLintFinding>;
+var
+  Lives: TDictionary<string, string>;
+  B    : TDiBind;
+  Old  : string;
+  Ids  : TArray<Int64>;
+  Deps : TArray<TDiDep>;
+  D    : TDiDep;
+  Parts: TArray<string>;
+begin
+  Result := nil;
+  Lives := TDictionary<string, string>.Create;
+  try
+    { '' = registered with a lifetime that cannot be captive (a singleton, pooled, custom) anywhere. }
+    for B in FBinds do
+      if not MatchText(B.Lifetime, [LIFE_TRANSIENT, LIFE_PER_THREAD]) then
+        Lives.AddOrSetValue(B.IntfNorm, '')
+      else if not Lives.TryGetValue(B.IntfNorm, Old) then
+        Lives.Add(B.IntfNorm, B.Lifetime)
+      else if (Old <> '') and (Old <> B.Lifetime) then
+        Lives[B.IntfNorm] := LIFE_TRANSIENT;  // transient and per-thread mixed: transient is the shorter
+    for B in FBinds do
+    begin
+      if not SameText(B.Lifetime, LIFE_SINGLETON) or DiNorm(B.Impl).Contains('<') then Continue;
+      Ids := SymbolIdsNamed(DiNorm(B.Impl), '(''class'')');
+      if Length(Ids) <> 1 then Continue;  // a library class, or two classes of that name
+      Deps := CtorParams(Ids[0], Lives) + InjectedMembers(Ids[0], Lives);
+      if Length(Deps) = 0 then Continue;
+      Parts := nil;
+      for D in Deps do
+        Parts := Parts + [Format('%s: %s (%s)', [D.Member, D.TypeText, D.Life])];
+      Result := Result + [MakeFinding(RULE_DI_CAPTIVE_DEPENDENCY, SEV_WARNING, B.Path, B.Line, B.Col,
+        Format('%s is registered as a singleton but is injected with %s: the container builds that dependency ' +
+          'once and the singleton keeps it for the life of the program (a singleton-per-thread one is then used ' +
+          'from every thread). Inject TFunc<I> or Lazy<I> instead, or register the dependency AsSingleton',
+          [B.Impl, string.Join(', ', Parts)]),
+        B.Impl)];
+    end;
+  finally
+    Lives.Free;
+  end;
+end;
+
 { TV164DIProjectRules }
 
 class procedure TV164DIProjectRules.Catalog(const ADecls: TList<TV151RuleDecl>);
@@ -905,6 +1146,12 @@ begin
     'neither TFoo nor any ancestor implements IBar (interface inheritance counts): Spring4D raises ' +
     'ERegistrationException when the container is built. Silent when IBar or TFoo is not in the index or the ' +
     'heritage passes through a class the index does not hold. Project-wide'));
+  ADecls.Add(V151Rule(RULE_DI_CAPTIVE_DEPENDENCY, CATEGORY, SEV_WARNING, 'A Spring4D singleton registration whose ' +
+    'implementation is injected (the [Inject] or else the greediest constructor of the nearest class that declares ' +
+    'one, or an [Inject] field / property) with an interface registered only transient or singleton-per-thread: the ' +
+    'dependency is captured for the life of the program and, per-thread, used from every thread. TFunc<I> / Lazy<I> ' +
+    'parameters, pooled or custom lifetimes and an interface also registered as a singleton are not reported. ' +
+    'Project-wide'));
 end;
 
 class function TV164DIProjectRules.CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>;  // dl:ok unused-parameter@366a -- REVIEWED 2026-12-02 v164 D1: fixed TV151 frame hook signature; the lane's rules are project-wide, so this hook has nothing to check
@@ -935,7 +1182,8 @@ begin
   var LDup := Enabled(RULE_DI_DUPLICATE_REGISTRATION);
   var LDead := Enabled(RULE_DI_REGISTRATION_UNREACHABLE);
   var LImpl := Enabled(RULE_DI_IMPL_NOT_IMPLEMENTING);
-  if not (LUnreg or LDup or LDead or LImpl) then Exit;
+  var LCaptive := Enabled(RULE_DI_CAPTIVE_DEPENDENCY);
+  if not (LUnreg or LDup or LDead or LImpl or LCaptive) then Exit;
   if (ACtx.Store = nil) or (ACtx.Store.DbPath = '') or not FileExists(ACtx.Store.DbPath) then Exit;
   var P := TDiProject.Create(ACtx.Store.DbPath);
   try
@@ -943,6 +1191,7 @@ begin
     if LDup then Result := Result + P.CheckDuplicates;
     if LDead then Result := Result + P.CheckUnreachable;
     if LImpl then Result := Result + P.CheckImplements;
+    if LCaptive then Result := Result + P.CheckCaptive;
   finally
     P.Free;
   end;
