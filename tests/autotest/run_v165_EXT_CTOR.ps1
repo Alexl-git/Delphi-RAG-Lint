@@ -42,7 +42,7 @@ Check 'index built' (Test-Path $Db)
 # sql --json rows are POSITIONAL arrays: map them onto columns[].name.
 $q = 'SELECT s.qualified_name || ''|'' || COALESCE(s.signature, ''''), s.kind, s.start_line, s.impl_start_line, s.is_class_method, ' +
      '(SELECT COUNT(*) FROM symbol_docs d WHERE d.symbol_id = s.id), (SELECT COUNT(*) FROM attributes a WHERE a.symbol_id = s.id) ' +
-     'FROM symbols s JOIN symbols p ON p.id = s.parent_id WHERE p.name IN (''TPick'', ''TGreedy'', ''TPlain'', ''TSolo'')'
+     'FROM symbols s JOIN symbols p ON p.id = s.parent_id WHERE p.name IN (''TPick'', ''TGreedy'', ''TPlain'', ''TSolo'', ''TParen'')'
 $raw = (& { $ErrorActionPreference = 'Continue'; & $Exe sql --query $q --db $Db --json --limit 0 2>$null }) -join "`n"
 $rows = @{}
 try {
@@ -51,7 +51,7 @@ try {
     $rows[[string]$r[0]] = [pscustomobject]@{ Kind = [string]$r[1]; Start = [int]$r[2]; Impl = [int]$r[3]; Cls = [int]$r[4]; Docs = [int]$r[5]; Attrs = [int]$r[6] }
   }
 } catch { }
-Check 'rows read back (instrument: 13 member routines)' ($rows.Count -eq 13) ("got " + $rows.Count + " rows; raw: " + $raw.Substring(0, [Math]::Min(300, $raw.Length)))
+Check 'rows read back (instrument: 15 member routines)' ($rows.Count -eq 15) ("got " + $rows.Count + " rows; raw: " + $raw.Substring(0, [Math]::Min(300, $raw.Length)))
 
 function Want([string]$Name, [string]$Key, [string]$Field, $Expected) {
   $got = if ($rows.ContainsKey($Key)) { $rows[$Key].$Field } else { '<no row>' }
@@ -64,6 +64,8 @@ $GrNone = 'CtorUnit.TGreedy.Create|'
 $GrB    = 'CtorUnit.TGreedy.Create|(const pB: string)'
 $GoNone = 'CtorUnit.TPlain.Go|'
 $GoA    = 'CtorUnit.TPlain.Go|(const pA: Integer)'
+$PrNone = 'ParenUnit.TParen.Create|()'
+$PrB    = 'ParenUnit.TParen.Create|(const pB: string)'
 
 Want 'N1 [Inject] overloaded constructor is a constructor'      $PickA  'Kind' 'constructor'
 Want 'N2 [Inject] single constructor is a constructor'          'CtorUnit.TSolo.Make|(const pA: Integer)' 'Kind' 'constructor'
@@ -74,6 +76,9 @@ Want 'N6 parameterless overload ctor binds its own body'        $GrNone 'Impl' 5
 Want 'N7 parameter overload ctor binds its own body'            $GrB    'Impl' 60
 Want 'N8 parameterless overload method binds its own body'      $GoNone 'Impl' 96
 Want 'N9 parameter overload method binds its own body'          $GoA    'Impl' 100
+
+Want 'N10 empty-parens overload ctor Create() binds its own body'  $PrNone 'Impl' 16
+Want 'N11 string overload next to Create() binds its own body'    $PrB    'Impl' 21
 
 Want 'P1 plain constructor stays a constructor'                 'CtorUnit.TPlain.Create|(const pA: Integer)' 'Kind' 'constructor'
 Want 'P2 plain constructor impl line'                           'CtorUnit.TPlain.Create|(const pA: Integer)' 'Impl' 65

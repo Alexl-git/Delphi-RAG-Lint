@@ -796,7 +796,9 @@
 # 2026-12-02 v163 INT2 lint: hash re-pinned WITHOUT a bump -- comment-only edits (dl:ok review markers re-stamped / added: CallResolver.BindExternally too-many-exit-points + cyclomatic-complexity, Lint.RefTypeRules.StaticType, Storage.SQLite PersistGlobalArgWrites dataset-open-without-close + duplicate-code); no code change.
 # superseded: 1.63.0-alpha|e591a1e2ef454ddfa97b6557b4fd0ce9ac75ab2cf5b7e527d46e0c021042fca9
 # 2026-12-03 v165 EXT-PIN: 1.63.0 -> 1.65.0-alpha (rides the 1.65.0 extractor re-parse): EXT165-RES X1-X5 (library default property on a subscript, implicit library pointer deref, library cast + subscripts); PersistGlobalArgWrites + LoadArgCalleeRows joined tests\resolver-surface.txt; X16 -- the guard hashes CODE only (lib\PascalCodeOnly.ps1), so a comment-only edit (the 2026-11-06 / 2026-12-02 hash-only re-pins above) no longer moves the hash.
-1.65.0-alpha|7c6f3bc7d5470ea6ffdc61a76f6ff235b001968cf579720e497695aad4b81493
+# superseded (hash-only): 1.65.0-alpha|7c6f3bc7d5470ea6ffdc61a76f6ff235b001968cf579720e497695aad4b81493
+# 2026-12-03 v165 REVFIX-EXT: hash re-pinned WITHOUT a bump under the ONE 1.65 bump -- Storage.SQLite ResolveCallTargets BeginPassReadMemo moved inside the try (resolver surface); guards keep ''' multi-line strings intact (no hash effect today).
+1.65.0-alpha|7d0f8425079f4645e794950857c96e2a019ef0a4e72f8277bec78d605e399a73
 #   2026-11-06 int2: hash moved WITHOUT a bump from 631322c4: the dl:ok comment on ResolveCallTargets re-stamped by the lint sweep, no code change.
 # superseded: 1.19.0-alpha|e4c14c16d87b21940e6ce6017456b8446a5cc516e342b72b816e3e161612ecba
 #   2026-11-06 1.19.0 -> 1.20.0-alpha (lanes facts + rename): ref_types (static type of a reference), ref_receivers (receiver link of a ref), references in initialization / finalization attributed to the section symbol. Additive, no SCHEMA_VERSION move. Remedy: index --all --resolve-only.

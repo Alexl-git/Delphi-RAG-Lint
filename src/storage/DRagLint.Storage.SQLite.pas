@@ -23437,13 +23437,13 @@ begin
     this pass would still pay, so it must be measured separately from the stream
     below rather than hidden inside one total. }
   TMaps:= ResolveSecs(T0) - TClear;
-  BeginPassReadMemo; { 1.65 X13: ended in the finally below }
   Q         := TFDQuery.Create(nil);
   UpdRcv    := TFDQuery.Create(nil);
   QIsRoutine:= TFDQuery.Create(nil);
   QTwin     := TFDQuery.Create(nil);
   QStale    := TFDQuery.Create(nil);
   try
+    BeginPassReadMemo; { 1.65 X13: first statement inside the try, so ended by the finally even if it raises }
     try { item 12: the rollback frame starts here, so it also covers the prescan above the DELETE }
     Q.Connection:= FConn;
     { PREPARED once, executed per ref -- the same discipline UpsertCallEdge uses,
