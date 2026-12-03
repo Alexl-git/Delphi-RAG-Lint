@@ -51,6 +51,7 @@
     "risk":             { "wikiPage": "ask-risk", "aliases": ["crap", "untested complexity", "coverage risk"] },
     "hotspots":         { "wikiPage": "ask-hotspots", "aliases": ["treemap", "size map", "complexity map"] },
     "architecture-delta": { "wikiPage": "ask-architecture-delta", "aliases": ["architecture drift", "dependency changes", "what changed in the architecture", "new cycles"] },
-    "change-coupling":  { "wikiPage": "ask-change-coupling", "aliases": ["change coupling", "co-change", "units that change together", "hidden coupling"] }
+    "change-coupling":  { "wikiPage": "ask-change-coupling", "aliases": ["change coupling", "co-change", "units that change together", "hidden coupling"] },
+    "container-map":    { "wikiPage": "ask-container-map", "aliases": ["di container map", "spring4d container", "registrations and resolves", "who registers what"] }
   }
 }
