@@ -175,6 +175,15 @@ type
   /// </remarks>
   TOrmSaveForm = (osfLegacy, osfCurrent);
 
+  /// <summary>1.66 ORMT2-E: a region without a hash that update-orm keeps because it holds hand code.</summary>
+  /// <remarks>Lines = the body lines (trimmed) no generator form writes, in order; never empty.</remarks>
+  TOrmForeignRegion = record
+    /// <summary>The region id (8, CL-LOAD, ...).</summary>
+    Id: string;
+    /// <summary>The lines no generator form writes.</summary>
+    Lines: TArray<string>;
+  end;
+
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
   /// <para>Used by: DRagLint.FieldRepo.DataServiceGen.PlanGenDataService (DRagLint.FieldRepo.DataServiceGen.pas), DRagLint.FieldRepo.OrmGen.CheckedTables (DRagLint.FieldRepo.OrmGen.pas) ?, DRagLint.FieldRepo.OrmGen.PlanGenOrm (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.PlanUpdateOrm (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.PlanUpgradeOrmHeaders (DRagLint.FieldRepo.OrmGen.pas)</para>
@@ -195,6 +204,7 @@ type
     FSaveForm: TOrmSaveForm;
     FOverwriteEdited: TArray<string>;
     FKeptEdited: TArray<string>;
+    FKeptForeign: TArray<TOrmForeignRegion>;
     FChangedRegions: TArray<string>;
     { 1.65 ORMT-A3: True only inside an UpdateRegions pass that could not place the missing regions 16 / 17; region 2
       then writes no stored False, so the enumerations keep their published streaming }
@@ -855,6 +865,10 @@ type
     /// <summary>Ids of the regions the last UpdateRegions call kept because they were hand-edited (their body no longer
     /// matches the hash of the start marker); empty when it kept none.</summary>
     property KeptEdited: TArray<string> read FKeptEdited;
+    /// <summary>1.66 ORMT2-E: the regions without a hash the last UpdateRegions call kept because their body holds lines
+    /// no generator form writes (OrmLegacyForeignLines: hand code in a legacy region), each with those lines. Their ids
+    /// are in KeptEdited too, so OverwriteEdited and the ask callback decide them like a hand-edited region.</summary>
+    property KeptForeign: TArray<TOrmForeignRegion> read FKeptForeign;
     /// <summary>Per region the last UpdateRegions call regenerated with another body: `&lt;id&gt;: &lt;n&gt;`, n = the
     /// lines removed plus the lines added (a longest-common-subsequence line diff of the two bodies).</summary>
     property ChangedRegions: TArray<string> read FChangedRegions;
@@ -1183,6 +1197,7 @@ uses
   DRagLint.FieldRepo.OrmHeaders,
   DRagLint.Lint.ReviewMarker,
   DRagLint.FieldRepo.HandlersRegions,
+  DRagLint.FieldRepo.OrmLegacyForm,
   System.IOUtils,
   System.StrUtils,
   System.RegularExpressions,
@@ -4503,12 +4518,33 @@ var
   Code: TStringList;
   Kept: Integer;
   Body, OldBody, Text, Note: string;
+
+  { 1.66 ORMT2-E (ORM redo T3, owner rule 1.55): an unhashed region whose body holds lines no generator form writes is
+    hand code in a legacy region -- kept and listed like a hand-edited one; legacy-form differences are no hand code }
+  function KeepsForeign(const pId, pOld, pNew: string): Boolean;
+  var
+    Foreign: TOrmForeignRegion;
+    Columns: TArray<string>;
+  begin
+    Columns:= nil;
+    for var Field in FFieldList do
+      Columns:= Columns + [Field.FIELD_NAME];
+    Foreign.Id:= pId;
+    Foreign.Lines:= OrmLegacyForeignLines(pId, pOld, [pNew], pTableName.Replace('$', '_'), Columns);
+    Result:= Foreign.Lines <> nil;
+    if not Result then
+      Exit;
+    FKeptForeign:= FKeptForeign + [Foreign];
+    FKeptEdited:= FKeptEdited + [pId];
+  end;
+
 begin
   pRegionCount:= 0;
   if FLoadedTable <> pTableName then
     LoadTable(pTableName);
   UseParamNamesOf(pText);
   FKeptEdited:= nil;
+  FKeptForeign:= nil;
   FChangedRegions:= nil;
   FStreamNotes:= nil;
   Text:= pText;
@@ -4541,6 +4577,9 @@ begin
       { 1.55 R-155-ORMWS: a body that differs only in whitespace is the generated one: kept byte for byte, not listed }
       if OrmContentHash(OldBody) = OrmContentHash(Body) then
         Body:= OldBody
+      else if (Region.Hash = '') and not MatchText(Region.Id, FOverwriteEdited) and
+        not MatchText(OVERWRITE_ALL, FOverwriteEdited) and KeepsForeign(Region.Id, OldBody, Body) then
+        Continue
       else
         FChangedRegions:= FChangedRegions + [Format('%s: %d', [Region.Id, DifferingLines(OldBody, Body)])];
       SB.Append(Copy(Text, Kept, Region.Start.Start - Kept)).Append(OrmStartMarker(Region.Start.RegionName, Body))
@@ -4609,6 +4648,18 @@ begin
   Result:= pTables;
 end;
 
+{ The pSkipped line of a region UpdateRegions kept: hand code in a region without a hash (pForeign names it) or a body
+  that no longer matches the hash of its start marker. }
+function RefusedRegionLine(const pFile, pId: string; const pForeign: TArray<TOrmForeignRegion>): string;
+begin
+  for var Foreign in pForeign do
+    if SameText(Foreign.Id, pId) then
+      Exit(Format('%s: REFUSED region %s, hand code in a region without a hash (%d line(s) no generator form writes, ' +
+        'the first: %s); kept -- --overwrite-edited %s overwrites it', [pFile, pId, Length(Foreign.Lines), Foreign.Lines[0], pId]));
+  Result:= Format('%s: REFUSED region %s, hand-edited (its body does not match the hash of its start marker); ' +
+    'kept -- --overwrite-edited %s overwrites it', [pFile, pId, pId]);
+end;
+
 function PlanUpdateOrm(pRepo: TFDConnection; const pCodeDir, pServerDir, pClientDir: string;  // dl:ok too-many-parameters@2f17 -- REVIEWED 2026-11-26 v155 UPDORM: pOverwrite / pAsk are defaulted additions (Q2) beside pSaveForm; the plan's callers pass the verb options straight through, a record would only move the same list
   const pTables: TArray<string>; pSkipped: TStrings; pSaveForm: TOrmSaveForm;
   const pOverwrite: TArray<string>; const pAsk: TOrmAskOverwrite; const pResolver: TOrmUnitResolver): TArray<TOrmFileChange>;
@@ -4658,8 +4709,7 @@ var
         NewL:= Gen.UpdateRegions(OldL, T, pIsInterface, N);
       end;
       for Id in Gen.KeptEdited do
-        pSkipped.Add(Format('%s: REFUSED region %s, hand-edited (its body does not match the hash of its start marker); ' +
-          'kept -- --overwrite-edited %s overwrites it', [pFile, Id, Id]));
+        pSkipped.Add(RefusedRegionLine(pFile, Id, Gen.KeptForeign));
       for Id in Gen.StreamNotes do
         pSkipped.Add(pFile + ': ' + Id);
       Change:= ChangeOf(pFile, OldL, NewL, True);
