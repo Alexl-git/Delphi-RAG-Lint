@@ -393,13 +393,6 @@ type
     Untyped  : Integer;
   end;
 
-/// <summary>Whether a receiver type passes a `--receiver-type` mask.</summary>
-/// <param name="AMask">A type name, a qualified name, or a mask with `*` / `?`; case-insensitive.</param>
-/// <param name="ATypeName">The receiver type's bare name; '' when unknown.</param>
-/// <param name="ATypeQName">The receiver type's qualified name; '' when unknown.</param>
-/// <returns>True when the mask matches the bare name or the qualified name; False for an unknown type.</returns>
-function ReceiverTypeMatches(const AMask, ATypeName, ATypeQName: string): Boolean;  // dl:ok unused-public-symbol@0040 -- REVIEWED 2026-12-03 INT-165: kept public on purpose: the --receiver-type mask rule is the contract the MCP find_callers receiver_type shares (ORMQ165)
-
 /// <summary>1.65 ORMQ165 (T14): the RESOLVED call sites of every routine named AName whose receiver's
 /// static type matches AMask -- e.g. only the Assign calls made on a generated class.</summary>
 /// <param name="AStore">An open store; must be a TSQLiteSymbolStore, otherwise the answer is empty.</param>
@@ -660,6 +653,7 @@ uses
   FireDAC.Comp.Client,
   DRagLint.Storage.SQLite;  // dl:ok circular-uses@b527 -- REVIEWED 2026-12-03 INT-165: implementation-section use of Storage.SQLite only; no unit initialization depends on the other (ORMQ165 receiver-type query)
 
+{ Whether a receiver type passes a `--receiver-type` mask (a type name, a qualified name, or a mask with * / ?; case-insensitive; an unknown type never matches). Private: the MCP find_callers receiver_type calls ReceiverTypedCallersForName, which applies it. }
 function ReceiverTypeMatches(const AMask, ATypeName, ATypeQName: string): Boolean;
 begin
   if (AMask = '') or ((ATypeName = '') and (ATypeQName = '')) then Exit(False);

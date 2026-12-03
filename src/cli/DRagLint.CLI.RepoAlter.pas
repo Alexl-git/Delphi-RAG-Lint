@@ -291,13 +291,20 @@ begin
   Result:= VValue;
 end;
 
+function IsAsciiScript(const pText: string): Boolean;
+begin
+  Result:= True;
+  for var VC: Char in pText do
+    if Ord(VC) > High(ShortInt) then Exit(False);
+end;
+
 function RunRepoAlterToBytetag(const pInFile, pOutDir: string): Integer;
 const
   EXIT_REFUSED = 2;
   TAG = 'repo alter-table --to-bytetag: ';
 var
   VPlan: TEnumAlterPlan;
-  VDir: string;
+  VDir, VAlter, VRollback: string;
 begin
   Result:= EXIT_REFUSED;
   if CommandLineFlag('--apply') or (CommandLineValue('--connection') <> '') then
@@ -311,10 +318,28 @@ begin
       VPlan:= TEnumAlter.Plan(TFile.ReadAllText(pInFile), CommandLineValue('--map'), BytetagSelect);
       VDir:= ExpandFileName(pOutDir);
       TDirectory.CreateDirectory(VDir);
-      TFile.WriteAllText(TPath.Combine(VDir, 'alter.sql'), TEnumAlter.AlterScript(VPlan), TEncoding.ASCII);
-      TFile.WriteAllText(TPath.Combine(VDir, 'rollback.sql'), TEnumAlter.RollbackScript(VPlan), TEncoding.ASCII);
       TFile.WriteAllText(TPath.Combine(VDir, 'report.txt'), TEnumAlter.Report(VPlan), TEncoding.ASCII);
       Write(TEnumAlter.Report(VPlan));
+      if VPlan.Refusals <> nil then
+      begin
+        { REVFIX-165: a plan with refusals covers only the passing columns -- no script a reviewer could run by mistake }
+        Writeln(ErrOutput, TAG, 'refused: alter.sql and rollback.sql were NOT written (only report.txt); fix the refusals and run again');
+        Exit(EXIT_REFUSED);
+      end;
+      VAlter:= TEnumAlter.AlterScript(VPlan);
+      VRollback:= TEnumAlter.RollbackScript(VPlan);
+      if not (IsAsciiScript(VAlter) and IsAsciiScript(VRollback)) then
+      begin
+        Writeln(ErrOutput, TAG, 'refused: a script holds a non-ASCII character (an identifier); alter.sql and rollback.sql were NOT written');
+        Exit(EXIT_REFUSED);
+      end;
+      { both files are staged first, then moved: a failure while writing leaves no alter/rollback pair that disagrees }
+      TFile.WriteAllText(TPath.Combine(VDir, 'alter.sql.tmp'), VAlter, TEncoding.ASCII);
+      TFile.WriteAllText(TPath.Combine(VDir, 'rollback.sql.tmp'), VRollback, TEncoding.ASCII);
+      TFile.Copy(TPath.Combine(VDir, 'alter.sql.tmp'), TPath.Combine(VDir, 'alter.sql'), True);
+      TFile.Copy(TPath.Combine(VDir, 'rollback.sql.tmp'), TPath.Combine(VDir, 'rollback.sql'), True);
+      TFile.Delete(TPath.Combine(VDir, 'alter.sql.tmp'));  // dl:ok stat-gated-destructive@396b -- REVIEWED 2026-12-03 REVFIX-165: deletes the staging file this call wrote two lines above; a failed stat only leaves a stray .tmp beside the finished script
+      TFile.Delete(TPath.Combine(VDir, 'rollback.sql.tmp'));
       Writeln('written: ', TPath.Combine(VDir, 'alter.sql'), ', rollback.sql, report.txt');
       Result:= VPlan.ResultCode;
     except

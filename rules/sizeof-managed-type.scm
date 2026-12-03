@@ -13,7 +13,7 @@
            . (exprCall entity: (identifier) @sz args: (exprArgs (identifier) @s)) .)) @warn
  (#match? @f "(?i)^(Move|CopyMemory|MoveMemory)$")
  (#match? @sz "(?i)^SizeOf$")
- (#declared-type? @s "^(System\.)?((?i:string|UnicodeString|AnsiString|WideString|RawByteString|TBytes)|TArray<.*>|array of .*|I[A-Z]\w*)$")
+ (#declared-type? @s "^(System\\.)?((?i:string|UnicodeString|AnsiString|WideString|RawByteString|TBytes)|TArray<.*>|arrayof.+|(?-i:I[A-Z]\\w*))$")
  (#not-match? @a1 "^@")
  (#not-match? @a2 "^@")
  (#not-eq? @a1 @s)
@@ -26,7 +26,7 @@
            . (exprCall entity: (identifier) @sz args: (exprArgs (identifier) @s)))) @warn
  (#match? @f "(?i)^FillChar$")
  (#match? @sz "(?i)^SizeOf$")
- (#declared-type? @s "^(System\.)?((?i:string|UnicodeString|AnsiString|WideString|RawByteString|TBytes)|TArray<.*>|array of .*|I[A-Z]\w*)$")
+ (#declared-type? @s "^(System\\.)?((?i:string|UnicodeString|AnsiString|WideString|RawByteString|TBytes)|TArray<.*>|arrayof.+|(?-i:I[A-Z]\\w*))$")
  (#not-match? @a1 "^@")
  (#not-eq? @a1 @s))
 
@@ -37,6 +37,6 @@
            . (exprCall entity: (identifier) @sz args: (exprArgs (identifier) @s)) .)) @warn
  (#match? @f "(?i)^(Write|Read|WriteBuffer|ReadBuffer)$")
  (#match? @sz "(?i)^SizeOf$")
- (#declared-type? @s "^(System\.)?((?i:string|UnicodeString|AnsiString|WideString|RawByteString|TBytes)|TArray<.*>|array of .*|I[A-Z]\w*)$")
+ (#declared-type? @s "^(System\\.)?((?i:string|UnicodeString|AnsiString|WideString|RawByteString|TBytes)|TArray<.*>|arrayof.+|(?-i:I[A-Z]\\w*))$")
  (#not-match? @a1 "^@")
  (#not-eq? @a1 @s))
