@@ -235,6 +235,7 @@ uses
   V164.DI.Ast in '..\lint\v164\V164.DI.Ast.pas',
   DRagLint.V164.Sonar in '..\lint\v164\DRagLint.V164.Sonar.pas',
   DRagLint.V165.RCA in '..\lint\v165\DRagLint.V165.RCA.pas',
+  DRagLint.V165.RCB in '..\lint\v165\DRagLint.V165.RCB.pas',
   DRagLint.V165.RCC in '..\lint\v165\DRagLint.V165.RCC.pas',
   DRagLint.Fix.V165.RCA in '..\lint\fixers\DRagLint.Fix.V165.RCA.pas',
   DRagLint.V164.NOUI.Support in '..\lint\v164\DRagLint.V164.NOUI.Support.pas',
