@@ -275,7 +275,7 @@ begin
       not RegionBody(vGen.UpdateRegions(Region('6', ''), 'ORDERS', False, vCount), '6').Contains('Modified'));
     Check('C2 region 11 declares its enumeration local only when needed',
       RegionBody(vGen.UpdateRegions(Region('11', ''), 'ORDERS', False, vCount), '11').StartsWith('  var EnumByte: Byte;'#13#10) and
-      not RegionBody(vGen.UpdateRegions(Region('11', ''), 'LINE$ITEM', False, vCount), '11').Contains('var '));
+      not RegionBody(vGen.UpdateRegions(Region('11', ''), 'LINE$ITEM', False, vCount), '11').Contains('var EnumByte'));
     pRepo.ExecSQL('INSERT INTO DL_FIELDS_INFO (TABLE_NAME, FIELD_NAME, VAR_TYPE, FIELD_AS_TYPE, FIELD_KIND, ISCALCULATED) VALUES (''NOCOL'', ''C'', ''string'', ''AsString'', 1, 1)');
     try
       vOut := vGen.UpdateRegions(Region('4', 'x'#13#10) + Region('6', 'x'#13#10) + Region('11', 'x'#13#10), 'NOCOL', False, vCount);
@@ -1289,6 +1289,72 @@ begin
     Result := TRegEx.Replace(Result, '(QRYSave\.Params\[\d+\])\.As\w+:= Obj\.(\w+)\.ToInteger ;', '$1.AsByte:= Obj.$2.ToByte ;');
 end;
 
+{ 1.65 ORMT-A2 (ORM-redo T1, Template spec 1.3): the form before A5 / A7 / A9 / A10 / A11 / A15 -- an owned
+  setter (7) took the pointer, a TBytes setter the array; the bytes were written without a count (10) and read
+  with a fixed size (11); a list was read straight into the field, an enumeration through its setter (11); Load
+  (8) read the row whatever RecordCount said. The fixed size a unit was written with is not in the region:
+  TemplateNeutral writes it as N on both sides. }
+function LegacyTemplateForm(const pId, pBody: string): string;
+var
+  M: TMatch;
+  Inner, Line: string;
+begin
+  Result := pBody;
+  if pId = '7' then
+  begin
+    Result := TRegEx.Replace(Result, '(?m)^  if \(f(\w+) <> nil\) and \(f\1 <> (\w+)\) then\r?\n(?:(?:    [^\r\n]*|  begin|  end;)\r?\n)+', '  f$1:= $2;'#13#10);
+    Result := TRegEx.Replace(Result, '(?m)^  f(\w+):= Copy\((\w+)\);', '  f$1:= $2;');
+  end
+  else if pId = '10' then
+    Result := TRegEx.Replace(Result, '(?m)^  Result:= Result and AStream\.WriteB\(Integer\(Length\(f(\w+)\)\)\);\r?\n  if Length\(f\1\) > 0 then\r?\n' +
+      '    Result:= Result and AStream\.WriteB\(f\1\);\r?\n', '  Result:= Result and AStream.WriteB(f$1);'#13#10)
+  else if pId = '11' then
+  begin
+    Result := TRegEx.Replace(Result, '(?m)^  var \w+Len: Integer;\r?\n', '');
+    Result := TRegEx.Replace(Result, '(?m)^  Result:= Result and AStream\.Read\((\w+)Len\);\r?\n  if Result and \(\1Len > 0\) then\r?\n' +
+      '    Result:= AStream\.Read\(f\1, \1Len\)\r?\n  else if Result then\r?\n    f\1:= nil;\r?\n', '  Result:= Result and AStream.Read(f$1, N);'#13#10);
+    Result := TRegEx.Replace(Result, '(?m)^  var L(\w+): TStringList:= nil;\r?\n  try\r?\n    Result:= Result and AStream\.Read\(L\1\);\r?\n' +
+      '    if Result then\r?\n      f\1\.Assign\(L\1\);\r?\n  finally\r?\n    L\1\.Free;\r?\n  end;\r?\n', '  Result:= Result and AStream.Read(f$1);'#13#10);
+    Result := TRegEx.Replace(Result, '(?m)^  if Result then\r?\n    f(\w+):= (\w+)\.FromByte\(EnumByte\);', '  $1:= $2.FromByte(EnumByte);');
+  end
+  else if pId = '8' then
+  begin
+    { A16: the Ord(..) <= 0 test of an enumeration key (its parameter is bound with .ToByte / .ToInteger) came
+      first after STmp -- right for the single enumeration keys ORM3 has (INSPNAME.ID) }
+    Inner := '';
+    for M in TRegEx.Matches(Result, '(?m)^      QRYLoad\.ParamByName\(''(\w+)''\)\.As\w+:= Obj\.\1\.To(?:Byte|Integer) ;') do
+      Inner := Inner + Format('      if Ord(Obj.%s) <= 0 then'#13#10'        STmp := if STmp <> '''' then STmp + '', %s'' else ''%s'';'#13#10,
+        [M.Groups[1].Value, M.Groups[1].Value, M.Groups[1].Value]);
+    if Inner <> '' then
+      Result := Result.Replace('      var STmp: string := '''';'#13#10, '      var STmp: string := '''';'#13#10 + Inner);
+    M := TRegEx.Match(Result, '(?s)^(.*?        result:= )not (\w+)\.IsEmpty;\r?\n        if result then\r?\n        begin\r?\n(.*?)        end;\r?\n(      finally\r?\n.*)$');
+    if M.Success then
+    begin
+      Inner := '';
+      for Line in OrmSplitLines(M.Groups[3].Value) do
+        Inner := Inner + (if Line.StartsWith('  ') then Line.Substring(2) else Line) + #13#10;
+      Result := M.Groups[1].Value + M.Groups[2].Value + '.RecordCount > 0;'#13#10 + Inner + M.Groups[4].Value;
+    end;
+  end;
+end;
+
+{ 1.65 ORMT-A2: what neither side of a region-3 / region-11 comparison may hold against the other. Region 3
+  (A13 / A14) now resets every column, so a reset line ('fX:= 0;', 'fX.Clear;', NullSQLTimeStamp, a zero-time
+  StrToDateTime ...) is generator output wherever it stands; region 11 loses the fixed TBytes size (A7). Applied
+  to the unit's region AND to LegacyForm of the generated one, so a real default or any other line still counts. }
+function TemplateNeutral(const pId, pBody: string): string;
+begin
+  Result := pBody;
+  if pId = '3' then
+  begin
+    Result := TRegEx.Replace(Result, '(?mi)^\s*f\w+\s*:=\s*(0|''''|False|nil|NullSQLTimeStamp|NullSQLTimeStampOffset|NullBcd|Low\(\w+\))\s*;[ \t]*\r?\n', '');
+    Result := TRegEx.Replace(Result, '(?mi)^\s*f\w+\.(Clear|Graphic\s*:=\s*nil)\s*;[ \t]*\r?\n', '');
+    Result := TRegEx.Replace(Result, '(?mi)^\s*f\w+\s*:=\s*StrTo(Date|Time|DateTime)\(''[0: ]*''(, FormatSettings)?\)\s*;[ \t]*\r?\n', '');
+  end
+  else if pId = '11' then
+    Result := TRegEx.Replace(Result, '(?i)Read\(f(\w+), \d+\)', 'Read(f$1, N)');
+end;
+
 { The 1.54 generator differs from TableTools on purpose (owner rulings 2026-11-23). This turns a
   region the generator wrote back into what TableTools wrote, one named change at a time, so a unit
   that differs ONLY by those changes is DELIBERATE-DRIFT and any other difference is DIFFERENT. }
@@ -1305,6 +1371,7 @@ var
 begin
   Result := '';
   vSynth := False;
+  pBody := LegacyTemplateForm(pId, pBody);
   if pId = '4' then
     pBody := TRegEx.Replace(pBody, '(?m)^      if \(Self\.f(\w+) <> nil\) and \(LSource <> Self\) then\r?\n(?:(?:        [^\r\n]*|      begin|      end;)\r?\n)+', '      f$1:= $1;'#13#10)
   else if pId = '5' then
@@ -1402,7 +1469,7 @@ begin
         pLevel := if pLevel < 1 then 1 else pLevel
       else if Squash(vO, True) = Squash(vN, True) then
         pLevel := if pLevel < 2 then 2 else pLevel
-      else if Squash(vO, True) = Squash(LegacyForm(vId, vN), True) then
+      else if Squash(TemplateNeutral(vId, vO), True) = Squash(TemplateNeutral(vId, LegacyForm(vId, vN)), True) then
       begin
         pLevel := if pLevel < LEVEL_DELIBERATE then LEVEL_DELIBERATE else pLevel;
         pDeliberate := pDeliberate + vId + ' ';
@@ -1787,7 +1854,7 @@ begin
       not Body.Contains('then STmp := STmp'), Body);
     Check('X1b LegacyForm 9 is the TableTools line', LegacyForm('9', Body).Contains('        if STmp <> '''' then STmp := STmp + '', ORDER_ID'' else STmp := ''ORDER_ID'';'));
     Body := RegionOf('8', 'LINE$ITEM');
-    Check('X2 region 8: the row is read inside try .. finally QRYLoad.Close', Body.Contains('      QRYLoad.Open;'#13#10'      try'#13#10'        result:= qryLoad.RecordCount > 0;') and
+    Check('X2 region 8: the row is read inside try .. finally QRYLoad.Close, only when there is one (1.65 A15)', Body.Contains('      QRYLoad.Open;'#13#10'      try'#13#10'        result:= not qryLoad.IsEmpty;'#13#10'        if result then'#13#10'        begin'#13#10) and
       Body.EndsWith('      finally'#13#10'        QRYLoad.Close;'#13#10'      end;'#13#10), Body);
     Check('X2b LegacyForm 8: no try, the read dedented', LegacyForm('8', Body).Contains('      QRYLoad.Open;'#13#10'      result:= qryLoad.RecordCount > 0;') and
       not LegacyForm('8', Body).Contains('finally'), LegacyForm('8', Body));
@@ -1825,8 +1892,45 @@ begin
       Check('X9 region 9: the SMALLINT enumeration is saved with ToInteger, the byte one with ToByte',
         Body.Contains('QRYSave.Params[0].AsSmallInt:= Obj.KIND.ToInteger ;') and Body.Contains('QRYSave.Params[1].AsByte:= Obj.STATUS.ToByte ;'), Body);
       Check('X9b LegacyForm 9 saves both as a byte', LegacyForm('9', Body).Contains('QRYSave.Params[0].AsByte:= Obj.KIND.ToByte ;'), LegacyForm('9', Body));
+      { 1.65 ORMT-A2 (A16): the enumeration key is never tested -- not on load, not on save }
+      Body := RegionOf('8', 'ENUMSI');
+      Check('X10 region 8: no Ord(..) test on the enumeration key', not Body.Contains('Ord(') and not Body.Contains('STmp :='), Body);
+      Check('X10c LegacyForm 8 puts the Ord(..) <= 0 test back', LegacyForm('8', Body).Contains('      if Ord(Obj.KIND) <= 0 then'#13#10 +
+        '        if STmp <> '''' then STmp := STmp + '', KIND'' else STmp := ''KIND'';'), LegacyForm('8', Body));
+      Body := RegionOf('9', 'ENUMSI');
+      Check('X10b region 9: no "<= 0" test on the enumeration key', not Body.Contains('Obj.KIND <= 0'), Body);
     finally
       pRepo.ExecSQL('DELETE FROM DL_FIELDS_INFO WHERE TABLE_NAME = ''ENUMSI''');
+    end;
+    { 1.65 ORMT-A2 (Template spec 1.3 fold): LegacyForm / TemplateNeutral turn the new regions back, nothing more }
+    AddRow(pRepo, 'TPLFIX', 'ID', 'Integer', 'AsInteger', True, '');
+    AddRow(pRepo, 'TPLFIX', 'NOTES', 'TStringList', 'AsString', False, '');
+    AddRow(pRepo, 'TPLFIX', 'RAW', 'TBytes', 'AsBytes', False, '');
+    AddRow(pRepo, 'TPLFIX', 'PIC', 'TPicture', 'AsBlob', False, '');
+    AddRow(pRepo, 'TPLFIX', 'STATUS', 'TOrderStatus', 'AsByte', False, '', True, 'TOrderStatus');
+    AddRow(pRepo, 'TPLFIX', 'WHENAT', 'TDateTime', 'AsDateTime', False, '', False, '', False, 1, '', '''0:0:0''');
+    try
+      Body := RegionOf('7', 'TPLFIX');
+      Check('X11 LegacyForm 7: owned setters and the TBytes setter take the value again', LegacyForm('7', Body).Contains('  fNOTES:= Value;') and
+        LegacyForm('7', Body).Contains('  fRAW:= Value;') and LegacyForm('7', Body).Contains('  fPIC:= Value;') and
+        not LegacyForm('7', Body).Contains('Assign') and not LegacyForm('7', Body).Contains('Copy('), LegacyForm('7', Body));
+      Body := RegionOf('10', 'TPLFIX');
+      Check('X12 LegacyForm 10: the bytes without a count', LegacyForm('10', Body).Contains('  Result:= Result and AStream.WriteB(fRAW);') and
+        not LegacyForm('10', Body).Contains('Length('), LegacyForm('10', Body));
+      Body := TemplateNeutral('11', LegacyForm('11', RegionOf('11', 'TPLFIX')));
+      Check('X13 LegacyForm 11: fixed-size bytes, the list into the field, the enumeration through its setter',
+        Body.Contains('AStream.Read(fRAW, N);') and Body.Contains('AStream.Read(fNOTES);') and Body.Contains('  STATUS:= TOrderStatus.FromByte(ByteTemp);') and
+        not Body.Contains('RAWLen') and not Body.Contains('LNOTES'), Body);
+      Check('X13b TemplateNeutral 11 writes the size of an old unit as N', TemplateNeutral('11', '  Result:= Result and AStream.Read(fRAW, 144);') =
+        '  Result:= Result and AStream.Read(fRAW, N);');
+      Body := RegionOf('3', 'TPLFIX');
+      Check('X14 region 3 is reset lines only, all of which TemplateNeutral drops', Body.Contains('fNOTES.Clear;') and Body.Contains('fPIC.Graphic:= nil;') and
+        (TemplateNeutral('3', Body) = ''), Body);
+      Check('X14b TemplateNeutral 3 keeps a real default and drops an old zero-time call',
+        TemplateNeutral('3', '    fQTY := 5;'#13#10'    fWHENAT := StrToDateTime(''0:0:0'');'#13#10) = '    fQTY := 5;'#13#10);
+      Check('X15 LegacyForm 7 leaves a setter it does not know', LegacyForm('7', '  fX:= Value + 1;'#13#10) = '  fX:= Value + 1;'#13#10);
+    finally
+      pRepo.ExecSQL('DELETE FROM DL_FIELDS_INFO WHERE TABLE_NAME = ''TPLFIX''');
     end;
   finally
     Gen.Free;

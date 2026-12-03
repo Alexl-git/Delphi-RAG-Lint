@@ -286,7 +286,7 @@ type
     function IsVarTypeCreatable(const AType: string): Boolean;
     /// <summary>Region 4 / 6 text for a column the generator creates and frees itself (regions 14 / 15, IsVarTypeCreatable): the object keeps its own list or stream and takes the other one's content.</summary>
     /// <param name="pCode">Receives the lines.</param>
-    /// <param name="pField">The column; a stream (STPicture) is copied with CopyFrom, a list with Assign / Clear.</param>
+    /// <param name="pField">The column; a stream (STPicture) is copied with CopyFrom, a list with Assign / Clear, a TPicture with Assign / Graphic:= nil.</param>
     /// <param name="pIndent">Indent of the emitted lines (6 blanks in regions 4 / 6, 4 in region 5).</param>
     /// <param name="pDest">Full expression of the object that takes the content (nil: nothing is copied).</param>
     /// <param name="pSource">Full expression of the object copied from (nil: the destination is emptied).</param>
@@ -304,6 +304,10 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure EmitOwnedCopy(pCode: TStringList; const pField: TOrmField; const pIndent, pDest, pSource, pGuard: string);
+    /// <summary>The Initialize (DB-RAD 3) statement that resets a column without a default (1.65 ORMT-A2, A13).</summary>
+    /// <param name="pField">The column; must not be nil.</param>
+    /// <returns>One statement without indent ('fX:= 0;', 'fX.Clear;', ...), or '' for a type it has no reset for.</returns>
+    function ResetStatement(pField: TOrmField): string;
     /// <param name="InterfaceObject"><!-- drag-lint:auto type -->TStringList</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
@@ -1176,7 +1180,8 @@ uses
 
 const
   STPicture = 'TABZMemoryStream';
-  CreatableTypes: array [0 .. 1] of string = (STPicture, 'TStringList');
+  { 1.65 ORMT-A2 (A9 = H4): TPicture is owned too -- created in 14, freed in 15, copied by content }
+  CreatableTypes: array [0 .. 2] of string = (STPicture, 'TStringList', 'TPicture');
   { TableTools ToLiteral: longest literal kept on one line. }
   MAX_LITERAL_CHUNK = 254;
   { TableTools column widths: PadRight of a field name / of a type name }
@@ -1336,7 +1341,7 @@ end;
 function DefaultNeedsSysUtils(pField: TOrmField): Boolean;
 begin
   if MatchText(pField.VAR_TYPE, ['TTime', 'TDate', 'TDateTime']) then
-    Exit(pField.DEFAULTVAL.Trim <> '');
+    Exit((pField.DEFAULTVAL.Trim <> '') and not ZeroTime(pField.DEFAULTVAL.Trim)); { A14: a zero time is 0 }
   if pField.ISENUM or MatchText(pField.VAR_TYPE, ['TSQLTimeStamp', 'Boolean']) then
     Exit(False);
   Result:= TRegEx.IsMatch(TRegEx.Replace(pField.DEFAULTVAL, '''[^'']*''', ''), '[A-Za-z_]');
@@ -2435,7 +2440,10 @@ begin
     end
     else if S = 'tbytes' then
     begin
-      SectionCode.Add(Format('  Result:= Result and AStream.WriteB(f%s);', [CurField.GetCurrentFieldName]));
+      { 1.65 ORMT-A2 (A7 = H7): the count first, then the bytes (MStreams writes none and fails for an empty array) }
+      SectionCode.Add(Format('  Result:= Result and AStream.WriteB(Integer(Length(f%s)));', [CurField.GetCurrentFieldName]));
+      SectionCode.Add(Format('  if Length(f%s) > 0 then', [CurField.GetCurrentFieldName]));
+      SectionCode.Add(Format('    Result:= Result and AStream.WriteB(f%s);', [CurField.GetCurrentFieldName]));
     end
     else if S = 'tbcd' then
     begin
@@ -2459,6 +2467,9 @@ begin
   if HasEnum(FFieldList) then
     SectionCode.Add('  var EnumByte: Byte;');
   for CurField in FFieldList do
+    if SameText(CurField.VAR_TYPE, 'TBytes') then
+      SectionCode.Add(Format('  var %sLen: Integer;', [CurField.GetCurrentFieldName]));
+  for CurField in FFieldList do
   begin
     S:= CurField.VAR_TYPE.ToLower;
     if CurField.VAR_TYPE = STPicture then
@@ -2467,8 +2478,10 @@ begin
     end
     else if CurField.ISENUM then
     begin
+      { 1.65 ORMT-A2 (A11 = M3): into the FIELD (no Modified), and only a byte that was read }
       SectionCode.Add('  Result:= Result and AStream.Read(EnumByte);');
-      SectionCode.Add(Format('  %s:= %s.FromByte(EnumByte);', [CurField.GetCurrentFieldName, CurField.ENUMTYPE]));
+      SectionCode.Add('  if Result then');
+      SectionCode.Add(Format('    f%s:= %s.FromByte(EnumByte);', [CurField.GetCurrentFieldName, CurField.ENUMTYPE]));
     end
     else if S = 'boolean' then
     begin
@@ -2520,7 +2533,16 @@ begin
     end
     else if S = 'tstringlist' then
     begin
-      SectionCode.Add(Format('  Result:= Result and AStream.Read(f%s);', [CurField.GetCurrentFieldName]));
+      { 1.65 ORMT-A2 (A10 = H3): MStreams creates a new list into its var parameter -- read into a temporary, keep
+        the own list }
+      SectionCode.Add(Format('  var L%s: TStringList:= nil;', [CurField.GetCurrentFieldName]));
+      SectionCode.Add('  try');
+      SectionCode.Add(Format('    Result:= Result and AStream.Read(L%s);', [CurField.GetCurrentFieldName]));
+      SectionCode.Add('    if Result then');
+      SectionCode.Add(Format('      f%s.Assign(L%s);', [CurField.GetCurrentFieldName, CurField.GetCurrentFieldName]));
+      SectionCode.Add('  finally');
+      SectionCode.Add(Format('    L%s.Free;', [CurField.GetCurrentFieldName]));
+      SectionCode.Add('  end;');
     end
     else if S = 'byte' then
     begin
@@ -2528,7 +2550,12 @@ begin
     end
     else if S = 'tbytes' then
     begin
-      SectionCode.Add(Format('  Result:= Result and AStream.Read(f%s, %d);', [CurField.GetCurrentFieldName, CurField.FIELD_SIZE]));
+      { 1.65 ORMT-A2 (A7 = H7): the count region 10 wrote, then that many bytes }
+      SectionCode.Add(Format('  Result:= Result and AStream.Read(%sLen);', [CurField.GetCurrentFieldName]));
+      SectionCode.Add(Format('  if Result and (%sLen > 0) then', [CurField.GetCurrentFieldName]));
+      SectionCode.Add(Format('    Result:= AStream.Read(f%s, %sLen)', [CurField.GetCurrentFieldName, CurField.GetCurrentFieldName]));
+      SectionCode.Add('  else if Result then');
+      SectionCode.Add(Format('    f%s:= nil;', [CurField.GetCurrentFieldName]));
     end
     else if S = 'tbcd' then
     begin
@@ -2756,14 +2783,16 @@ begin
 end;
 
 { The "key column is set" test of a thin unit's CheckKeys call; '' = the column is not checked. Load (8K) checks
-  enumerations and Byte keys too, Save (9K) the integer and string keys only -- as the fat regions 8 / 9 do. }
+  Byte keys too, Save (9K) the integer and string keys only -- as the fat regions 8 / 9 do. An enumeration key is
+  never checked (1.65 ORMT-A2, A16). }
 function KeySetTest(pField: TOrmField; const pName: string; pForLoad: Boolean): string;
 var
   AsType: string;
 begin
   AsType:= pField.FIELD_AS_TYPE.ToLower;
-  if pForLoad and pField.ISENUM then
-    Result:= Format('Ord(Obj.%s) > 0', [pName])
+  { 1.65 ORMT-A2 (A16 = M4): an enumeration key is never tested -- its first ordinal is a valid key }
+  if pField.ISENUM then
+    Result:= ''
   else if MatchText(AsType, ['asinteger', 'aslargeint', 'assmallint']) or (pForLoad and (AsType = 'asbyte')) then
     Result:= Format('Obj.%s > 0', [pName])
   else if MatchText(AsType, ['asstring', 'aswidestring']) then
@@ -3693,7 +3722,10 @@ begin
       Continue;
     end;
     Def:= DefaultLiteral(CurField.DEFAULTVAL, CurField.VAR_TYPE);
-    if Def <> '' then
+    { 1.65 ORMT-A2 (A14): a zero-time default is 0, not a locale-dependent StrToDateTime('0:0:0') }
+    if (Def <> '') and MatchText(CurField.VAR_TYPE, ['TTime', 'TDate', 'TDateTime']) and ZeroTime(Def) then
+      SectionCode.Add(Format('    f%s:= 0;', [CurField.GetCurrentFieldName.PadRight(PAD_NAME)]))
+    else if Def <> '' then
     begin
       if CurField.VAR_TYPE.ToUpper = 'TTIME' then
         SectionCode.Add(Format('    f%s:= StrToTime(%s, FormatSettings);', [CurField.GetCurrentFieldName.PadRight(PAD_NAME), Def]))
@@ -3717,13 +3749,43 @@ begin
     end // if
     else
     begin
-      if CurField.VAR_TYPE.ToUpper = 'TSQLTIMESTAMP' then
-        SectionCode.Add(Format('    f%s:= NullSQLTimeStamp;', [CurField.GetCurrentFieldName.PadRight(PAD_NAME)]))
-      else if CurField.VAR_TYPE.ToUpper = 'DOUBLE' then
-        SectionCode.Add(Format('    f%s:= 0;', [CurField.GetCurrentFieldName.PadRight(PAD_NAME)]))
+      { 1.65 ORMT-A2 (A13, Template spec 1.3 item 3): every column gets its line, not only the ones with a default }
+      Def:= ResetStatement(CurField);
+      if Def <> '' then
+        SectionCode.Add('    ' + Def);
     end;
   end; // for
 end; // procedure
+
+function TOrmGenerator.ResetStatement(pField: TOrmField): string;
+const
+  ZERO_TYPES: array [0 .. 12] of string = ('Byte', 'ShortInt', 'SmallInt', 'Word', 'Integer', 'Cardinal', 'Int64', 'UInt64',
+    'Double', 'Currency', 'TDate', 'TTime', 'TDateTime');
+var
+  Name: string;
+begin
+  Name:= pField.GetCurrentFieldName;
+  if MatchText(pField.VAR_TYPE, ZERO_TYPES) then
+    Result:= Format('f%s:= 0;', [Name.PadRight(PAD_NAME)])
+  else if SameText(pField.VAR_TYPE, 'string') then
+    Result:= Format('f%s:= '''';', [Name.PadRight(PAD_NAME)])
+  else if SameText(pField.VAR_TYPE, 'Boolean') then
+    Result:= Format('f%s:= False;', [Name.PadRight(PAD_NAME)])
+  else if SameText(pField.VAR_TYPE, 'TSQLTimeStamp') then
+    Result:= Format('f%s:= NullSQLTimeStamp;', [Name.PadRight(PAD_NAME)])
+  else if SameText(pField.VAR_TYPE, 'TSQLTimeStampOffset') then
+    Result:= Format('f%s:= NullSQLTimeStampOffset;', [Name.PadRight(PAD_NAME)])
+  else if SameText(pField.VAR_TYPE, 'TBcd') then
+    Result:= Format('f%s:= NullBcd;', [Name.PadRight(PAD_NAME)])
+  else if SameText(pField.VAR_TYPE, 'TBytes') then
+    Result:= Format('f%s:= nil;', [Name.PadRight(PAD_NAME)])
+  else if SameText(pField.VAR_TYPE, 'TPicture') then
+    Result:= Format('f%s.Graphic:= nil;', [Name])
+  else if IsVarTypeCreatable(pField.VAR_TYPE) then
+    Result:= Format('f%s.Clear;', [Name])
+  else
+    Result:= '';
+end;
 
 procedure TOrmGenerator.GenerateSection4(SectionCode: TStringList);
 var
@@ -3760,7 +3822,11 @@ begin
     pCode.Add(Format('%s  if %s <> nil then', [pIndent, pSource]));
     pCode.Add(Format('%s    %s.Assign(%s)', [pIndent, pDest, pSource]));
     pCode.Add(pIndent + '  else');
-    pCode.Add(Format('%s    %s.Clear;', [pIndent, pDest]));
+    { a TPicture has no Clear: it is emptied by dropping its graphic }
+    if SameText(pField.VAR_TYPE, 'TPicture') then
+      pCode.Add(Format('%s    %s.Graphic:= nil;', [pIndent, pDest]))
+    else
+      pCode.Add(Format('%s    %s.Clear;', [pIndent, pDest]));
   end;
 end;
 
@@ -3816,7 +3882,13 @@ begin
     SectionCode.Add(' '   );
     SectionCode.Add(Format('procedure Tmc%s.Set%s(const Value: %s);', [TableId, CurField.GetCurrentFieldName, RealType]));
     SectionCode.Add('begin');
-    SectionCode.Add(Format('  f%s:= Value;', [CurField.GetCurrentFieldName]));
+    { 1.65 ORMT-A2 (A5 / A9 / A7, Template spec 1.3 item 7): an owned object takes the content, an array a copy }
+    if IsVarTypeCreatable(CurField.VAR_TYPE) then
+      EmitOwnedCopy(SectionCode, CurField, '  ', 'f' + CurField.GetCurrentFieldName, 'Value', Format('f%s <> Value', [CurField.GetCurrentFieldName]))
+    else if SameText(CurField.VAR_TYPE, 'TBytes') then
+      SectionCode.Add(Format('  f%s:= Copy(Value);', [CurField.GetCurrentFieldName]))
+    else
+      SectionCode.Add(Format('  f%s:= Value;', [CurField.GetCurrentFieldName]));
     SectionCode.Add('  fModified:= True;');
     SectionCode.Add('end;'               );
     SectionCode.Add(' '                  );
@@ -3882,6 +3954,8 @@ begin
     EmitRowReads(SectionCode);
     Exit;
   end;
+  { 1.65 ORMT-A2 (A16 = M4): an enumeration key has no "not set" value -- its first ordinal is a valid key, so it is
+    not tested (ordinals are wire and DB values: the test changes, never the enumeration) }
   if FKeyFields.Count > 0 then
   begin
     SectionCode.Add('      var STmp: string := '''';');
@@ -3889,10 +3963,7 @@ begin
     begin
       CurField:= LocateField(FKeyFields[I]);
       if CurField.ISENUM then
-      begin
-        SectionCode.Add(Format('      if Ord(Obj.%s) <= 0 then', [GetFieldName(FKeyFields[I])]));
-        SectionCode.Add(Format('        STmp := if STmp <> '''' then STmp + '', %s'' else ''%s'';', [GetFieldName(FKeyFields[I]), GetFieldName(FKeyFields[I])]));
-      end
+        Continue
       else if (CurField.FIELD_AS_TYPE.ToLower = 'asinteger') or (CurField.FIELD_AS_TYPE.ToLower = 'aslargeint') or
       (CurField.FIELD_AS_TYPE.ToLower = 'assmallint') or (CurField.FIELD_AS_TYPE.ToLower = 'asbyte') then
       begin
@@ -3920,11 +3991,15 @@ begin
   { v158 ORMGEN S3 (dataset-open-without-close): the query is closed in a finally once the row is read }
   SectionCode.Add('      QRYLoad.Open;');
   SectionCode.Add('      try');
-  SectionCode.Add('        result:= qryLoad.RecordCount > 0;');
+  { 1.65 ORMT-A2 (A15 = H5): a miss leaves the object as it was -- the row is read only when there is one }
+  SectionCode.Add('        result:= not qryLoad.IsEmpty;');
+  SectionCode.Add('        if result then');
+  SectionCode.Add('        begin');
   ReadFrom:= SectionCode.Count;
   EmitRowReads(SectionCode);
   for I:= ReadFrom to SectionCode.Count - 1 do
-    SectionCode[I]:= '  ' + SectionCode[I];
+    SectionCode[I]:= '    ' + SectionCode[I];
+  SectionCode.Add('        end;');
   SectionCode.Add('      finally');
   SectionCode.Add('        QRYLoad.Close;');
   SectionCode.Add('      end;');
@@ -4026,7 +4101,9 @@ begin
         if FKeyGens[I] = '' then
         begin
           CurField:= LocateField(FKeyFields[I]);
-          if (CurField.FIELD_AS_TYPE.ToLower = 'asinteger') or (CurField.FIELD_AS_TYPE.ToLower = 'aslargeint') or (CurField.FIELD_AS_TYPE.ToLower = 'assmallint') then
+          if CurField.ISENUM then
+            Continue { A16: see GenerateSection8 }
+          else if (CurField.FIELD_AS_TYPE.ToLower = 'asinteger') or (CurField.FIELD_AS_TYPE.ToLower = 'aslargeint') or (CurField.FIELD_AS_TYPE.ToLower = 'assmallint') then
           begin
             SectionCode.Add(Format('      if Obj.%s <= 0 then', [CurField.GetCurrentFieldName]));
             SectionCode.Add(Format('        STmp := if STmp <> '''' then STmp + '', %s'' else ''%s'';', [CurField.GetCurrentFieldName, CurField.GetCurrentFieldName]));
