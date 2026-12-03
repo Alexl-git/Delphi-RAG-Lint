@@ -398,7 +398,7 @@ type
 /// <param name="ATypeName">The receiver type's bare name; '' when unknown.</param>
 /// <param name="ATypeQName">The receiver type's qualified name; '' when unknown.</param>
 /// <returns>True when the mask matches the bare name or the qualified name; False for an unknown type.</returns>
-function ReceiverTypeMatches(const AMask, ATypeName, ATypeQName: string): Boolean;
+function ReceiverTypeMatches(const AMask, ATypeName, ATypeQName: string): Boolean;  // dl:ok unused-public-symbol@0040 -- REVIEWED 2026-12-03 INT-165: kept public on purpose: the --receiver-type mask rule is the contract the MCP find_callers receiver_type shares (ORMQ165)
 
 /// <summary>1.65 ORMQ165 (T14): the RESOLVED call sites of every routine named AName whose receiver's
 /// static type matches AMask -- e.g. only the Assign calls made on a generated class.</summary>
@@ -657,9 +657,8 @@ uses
   System.Masks,
   System.RegularExpressions,
   System.StrUtils,
-  Data.DB,
   FireDAC.Comp.Client,
-  DRagLint.Storage.SQLite;
+  DRagLint.Storage.SQLite;  // dl:ok circular-uses@b527 -- REVIEWED 2026-12-03 INT-165: implementation-section use of Storage.SQLite only; no unit initialization depends on the other (ORMQ165 receiver-type query)
 
 function ReceiverTypeMatches(const AMask, ATypeName, ATypeQName: string): Boolean;
 begin

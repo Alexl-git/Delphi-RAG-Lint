@@ -105,6 +105,7 @@ type
     /// <summary>Columns or --select ids left out, one line each.</summary>
     Refusals: TArray<string>;
     /// <summary>The number of BLOCKED changes not selected.</summary>
+    /// <returns>How many entries of Changes are BLOCKED and not selected (0 = the plan can be written as is).</returns>
     function UnselectedBlocked: Integer;
     /// <summary>True when the change of that kind for that column is selected.</summary>
     /// <param name="pColumnIndex">Index into Columns.</param>
@@ -175,7 +176,7 @@ uses
   System.Classes
   , System.JSON
   , System.RegularExpressions
-  , DRagLint.FieldRepo.EnumGen
+  , DRagLint.FieldRepo.EnumGen  // dl:ok uses-global-census@4b98 -- REVIEWED 2026-12-03 INT-165: reads EnumGen's kind constants on purpose: the default map must agree with enum-gen
   ;
 
 const

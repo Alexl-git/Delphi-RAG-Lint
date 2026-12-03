@@ -119,7 +119,6 @@ const
   F_ARGS = 'args';
   { The Execute walk: Execute is level 1, at most this many levels deep (ui-access-in-thread-transitive's cap). }
   MAX_LEVELS = 8;
-  CONFIDENCE_CERTAIN = 'certain';
   P_ID = 'id';
   P_NAME = 'n';
   P_RECV = 'recv';
@@ -236,7 +235,7 @@ type
   end;
 
   { One run of waitfor-synchronize-deadlock over one index. }
-  TRcbDeadlock = class
+  TRcbDeadlock = class  // dl:ok high-response@bc43 -- REVIEWED 2026-12-03 INT-165: one deadlock walker (call graph + thread ancestry); splitting it would only spread the same calls
   private
     FStore: ISymbolStore;
     FReader: TExprTypeReader;
@@ -490,9 +489,9 @@ begin
   try
     Result:= TFile.ReadAllLines(APath);
   except
-    on EInOutError do Result:= nil;
     on EFileNotFoundException do Result:= nil;
     on EDirectoryNotFoundException do Result:= nil;
+    on EInOutError do Result:= nil;
   end;
   FLines.Add(APath, Result);
 end;

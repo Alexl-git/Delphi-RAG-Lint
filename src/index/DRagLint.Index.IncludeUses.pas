@@ -727,7 +727,7 @@ var
   Kids        : TList<TBytes>;
   Off, Stop, N: Integer;
 begin
-  Raw:= ASites[AIdx].Resolved;
+  Raw:= ASites[AIdx].Resolved;  // dl:ok index-possibly-out-of-range@b567 -- REVIEWED 2026-12-03 INT-165: AIdx comes from a loop over 0..High(ASites) in every caller (EXT165-PP judged FP)
   Offs := TList<Integer>.Create;
   Stops:= TList<Integer>.Create;
   Kids := TList<TBytes>.Create;

@@ -118,7 +118,7 @@ end;
 
 { ---- helpers ---- }
 
-function MakeFinding(const pRule: string; const pForm: IRepoForm; const pComp: TRepoDfmComponent; const pProp: string;
+function MakeFinding(const pRule: string; const pForm: IRepoForm; const pComp: TRepoDfmComponent; const pProp: string;  // dl:ok duplicate-code@f7e2 -- REVIEWED 2026-12-03 INT-165: sibling rule-lane scaffolding (per-lane provider pattern); merging lanes is a refactor of its own, not part of the 1.65 integration
   const pMessage: string): TLintFinding;
 var
   VProp: TRepoDfmProp;

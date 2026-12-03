@@ -11,7 +11,7 @@ interface
 uses
   System.SysUtils,
   Data.DB,
-  DRagLint.FieldRepo.RegenPlan;
+  DRagLint.FieldRepo.RegenPlan;  // dl:ok uses-global-census@a629 -- REVIEWED 2026-12-03 INT-165: shares the regen-plan file-name constants on purpose (one plan directory layout)
 
 const
   /// <summary>Folder inside the plan directory that receives the data of a selected drop-column (spec 5.3).</summary>

@@ -134,7 +134,7 @@ begin
   end;
 end;
 
-procedure TRccRun.Report(const ADef: TTSNode; const AMasked: string; AOffset: Integer; const ARule, AMsg: string);
+procedure TRccRun.Report(const ADef: TTSNode; const AMasked: string; AOffset: Integer; const ARule, AMsg: string);  // dl:ok duplicate-code@8639 -- REVIEWED 2026-12-03 INT-165: sibling rule-lane scaffolding (per-lane provider pattern); merging lanes is a refactor of its own, not part of the 1.65 integration
 begin
   // AOffset is 1-based into the masked body text, which starts where the body node starts.
   var LBody: TTSNode:= ADef.ChildByField(F_BODY);

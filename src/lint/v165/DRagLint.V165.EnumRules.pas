@@ -92,7 +92,7 @@ const
   CHAR_LITERAL_PATTERN = '^(''([^'']|'''''')''|#\d{1,5}|#\$[0-9A-Fa-f]{1,4})$';
 
 type
-  TEnumRulesScan = class
+  TEnumRulesScan = class  // dl:ok high-response@10b6 -- REVIEWED 2026-12-03 INT-165: one scanner class per rule family by design (V151 provider pattern); splitting it would only spread the same calls
   strict private
     FPath: string;
     FSrc: TBytes;
@@ -389,7 +389,7 @@ begin
   if LType = 'declEnum' then CheckEnumDecl(N)
   else if LType = 'declType' then NoteAlias(N)
   else if LType = 'declConst' then NoteConst(N)
-  else if (LType = 'declVar') or (LType = 'declArg') or (LType = 'declField') then
+  else if (LType = 'declVar') or (LType = 'declArg') or (LType = 'declField') then  // dl:ok duplicate-code@bbff -- REVIEWED 2026-12-03 INT-165: sibling rule-lane scaffolding (per-lane provider pattern); merging lanes is a refactor of its own, not part of the 1.65 integration
   begin
     var LTypeNode: TTSNode:= N.ChildByField(FIELD_TYPE);
     if not LTypeNode.IsNull then
