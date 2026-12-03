@@ -318,8 +318,13 @@ type
     /// <remarks>Never waits. A URI DelphiLSP has not published for gets an
     /// empty publish body for its state, so the worker's frame carries drag-lint's
     /// findings alone; DelphiLSP's next publish replaces the body and joins the
-    /// running lint (MergeDiagnostics) instead of starting a second one.</remarks>
-    procedure LintOnDocEvent(const AUri, APath: string);
+    /// running lint (MergeDiagnostics) instead of starting a second one.
+    /// 1.65 LSPB-FIX: with ACold (the didOpen that queued the warm-up) the lint
+    /// started here is part of the warm-up -- it is the cold first lint, which
+    /// compiles the rule queries (LAZYQ) -- so it holds FWarming until it ends and
+    /// a publish that overruns its budget on it reports no over-budget line.</remarks>
+    /// <param name="ACold">True only for the didOpen that queued the warm-up.</param>
+    procedure LintOnDocEvent(const AUri, APath: string; ACold: Boolean);
     /// <summary>Worker thread: lints APath, stores the findings in AState and,
     /// when nobody waits for them inline any more, publishes the merged set for
     /// the URI through ClientWriter (only when it differs from what the client
@@ -461,7 +466,9 @@ type
     /// FWarming tells the S&gt;C side an overrun is the warm-up, not a dead merge; it
     /// stays set until the job ends (A3: it used to be cleared at once, because the
     /// budget-0 wait this replaced always reported an overrun). Runs on the C&gt;S pump
-    /// thread.</summary>
+    /// thread. 1.65 LSPB-FIX: FWarming is a count; the cold first didOpen lint queued
+    /// behind this job holds one too, because since LAZYQ that lint (not
+    /// TLinter.Create) compiles the rule queries.</summary>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.TrackDocument (DRagLint.LSP.Proxy.Merge.pas)</para>
@@ -1281,6 +1288,9 @@ type
     { 1.65 LSP-A: didOpen / didSave lint the file themselves, so a URI DelphiLSP
       never publishes for still shows drag-lint's findings. }
     FDocRun : Boolean;   { the queued / running lint was started by didOpen / didSave }
+    { 1.65 LSPB-FIX: the queued / running lint is the session's first, queued
+      behind the warm-up; it holds one count of the engine's FWarming until it ends }
+    FColdRun: Boolean;
     FFresh  : Boolean;   { FOurs is that lint's set and the disk has not changed since:
                            DelphiLSP's next publish reuses it instead of linting again }
     FDone   : TEvent;
@@ -1929,7 +1939,9 @@ procedure TProxyMergeEngine.WarmUp;
 begin
   if FWarmQueued then Exit;
   FWarmQueued:= True;
-  TInterlocked.Exchange(FWarming, 1);
+  { 1.65 LSPB-FIX: a count, not a flag -- the cold first didOpen lint queued
+    behind this job holds its own count (LintOnDocEvent) }
+  TInterlocked.Increment(FWarming);
   if not Enqueue(
     procedure
     begin
@@ -1937,10 +1949,10 @@ begin
         if FOptions.MergeDiagnostics then EnsureLinter;
         if FOptions.MergeCompletion or FOptions.MergeHover or FOptions.MergeDefinition or FOptions.MergeNavigation then Server;   { opens the index; a failure is reported there }
       finally
-        TInterlocked.Exchange(FWarming, 0);
+        TInterlocked.Decrement(FWarming);
       end;
     end) then
-    TInterlocked.Exchange(FWarming, 0);
+    TInterlocked.Decrement(FWarming);
 end;
 
 { C>S: with MergeDiagnostics, didChange marks the document dirty and didSave /
@@ -1981,6 +1993,7 @@ var
   LiveText: string;
   Upd   : TLiveUpdate;
   DirtyOnly: Boolean;
+  Cold  : Boolean;
 begin
   if not FrameContains(AFrame, ALen, METHOD_DID_PREFIX) then Exit;
   { Group-4 P3: with no overlay to feed, a didChange only marks its URI dirty,
@@ -2027,14 +2040,16 @@ begin
         if Upd <> luNone then QueueDocUpdate(Path, Upd = luRemove, LiveText);
       end;
       if FOptions.MergeHover then ForgetHovers(Path);   { the text may have changed: cached hover parts go }
+      { 1.65 LSPB-FIX: the didOpen that queues the warm-up also queues the cold
+        first lint behind it, and that lint holds FWarming too (LintOnDocEvent) }
+      Cold:= (Method = METHOD_DID_OPEN) and not FWarmQueued;
       if Method = METHOD_DID_OPEN then
       begin
         WarmUp;
         AnnounceOpen(Path);
       end;
-      { queued after the warm-up, so FWarming covers its first, cold run }
       if FOptions.MergeDiagnostics and ((Method = METHOD_DID_OPEN) or (Method = METHOD_DID_SAVE)) then
-        LintOnDocEvent(Uri, Path);
+        LintOnDocEvent(Uri, Path, Cold);
     finally
       Json.Free;
     end;
@@ -3027,7 +3042,7 @@ begin
     end, False);
 end;
 
-procedure TProxyMergeEngine.LintOnDocEvent(const AUri, APath: string);
+procedure TProxyMergeEngine.LintOnDocEvent(const AUri, APath: string; ACold: Boolean);
 var
   Obj  : TObject;
   St   : TDiagState;
@@ -3070,6 +3085,11 @@ begin
       St.FRunning:= True;
       St.FWaiting:= False;   { nobody waits inline: the worker publishes }
       St.FDone.ResetEvent;
+      if ACold then
+      begin
+        St.FColdRun:= True;   { released by LintOnWorker when this run ends }
+        TInterlocked.Increment(FWarming);
+      end;
     end;
   finally
     FDiagLock.Leave;
@@ -3143,6 +3163,12 @@ begin
           St.FRerun:= False;
           St.FRunning:= Rerun;
           St.FFresh:= St.FDocRun and (Err = '') and not Rerun;
+          { 1.65 LSPB-FIX: the cold first lint is over: the warm-up ends with it }
+          if St.FColdRun then
+          begin
+            St.FColdRun:= False;
+            TInterlocked.Decrement(FWarming);
+          end;
           if not Rerun then
           begin
             St.FDocRun:= False;
