@@ -1,0 +1,643 @@
+program RegenBuildTests;
+
+{$APPTYPE CONSOLE}
+
+{ drag-lint 1.65 lane RG-B -- console tests of repo regen-build (RG-PUMP, SPEC-db-regeneration sections 4, 5, 8;
+  runner tests\autotest\run_v165_RG_B.ps1).
+  P = pure (DRagLint.FieldRepo.RegenBuild): plan SQL split (';' files and SET TERM scripts), the load map, target
+  refusals, the journal ownership rule of --discard, seed CSV, the pump over fake row source / sink.
+  L = live, on a private embedded Firebird 4 (folder in DL_TEST_FB_EMBED): a SOURCE from ..\verify\source.sql, a plan
+  from its live schema, dry run (writes nothing), the build (every row count equal, verify 0 findings, sequences and
+  identity continue, marker cleared), refusals (existing target untouched, source as target, OpenMode, remote, edited
+  plan, another source, a source changed since the plan), POSITIVE CONTROLS (a sink that loses a row -> FAILED +
+  INCOMPLETE; a sink that changes a value -> verify finding, exit 1), --discard (only what the journal created), a
+  selected drop-column (dropped\ CSV), a seed table, and the source unchanged at the end.
+  Output: PASS / FAIL / SKIP lines, then "SUMMARY pass=N fail=M"; exit 0 only when fail=0. }
+
+uses
+  System.SysUtils,
+  System.IOUtils,
+  System.Classes,
+  System.Variants,
+  Data.DB,
+  FireDAC.Stan.Intf,
+  FireDAC.Stan.Option,
+  FireDAC.Stan.Error,
+  FireDAC.UI.Intf,
+  FireDAC.Phys.Intf,
+  FireDAC.Stan.Def,
+  FireDAC.Stan.Pool,
+  FireDAC.Stan.Async,
+  FireDAC.Phys,
+  FireDAC.Phys.FB,
+  FireDAC.Phys.FBDef,
+  FireDAC.Phys.IBBase,
+  FireDAC.Phys.SQLite,
+  FireDAC.Phys.SQLiteDef,
+  FireDAC.Stan.ExprFuncs,
+  FireDAC.ConsoleUI.Wait,
+  FireDAC.Stan.Param,
+  FireDAC.DatS,
+  FireDAC.DApt.Intf,
+  FireDAC.DApt,
+  FireDAC.Comp.DataSet,
+  FireDAC.Comp.Client,
+  DRagLint.FieldRepo.Schema in '..\..\..\..\src\sql\DRagLint.FieldRepo.Schema.pas',
+  DRagLint.FieldRepo.FbSchemaRead in '..\..\..\..\src\sql\DRagLint.FieldRepo.FbSchemaRead.pas',
+  DRagLint.FieldRepo.RegenProc in '..\..\..\..\src\sql\DRagLint.FieldRepo.RegenProc.pas',
+  DRagLint.FieldRepo.RegenProcFb in '..\..\..\..\src\sql\DRagLint.FieldRepo.RegenProcFb.pas',
+  DRagLint.FieldRepo.RegenSql in '..\..\..\..\src\sql\DRagLint.FieldRepo.RegenSql.pas',
+  DRagLint.FieldRepo.RegenPlan in '..\..\..\..\src\sql\DRagLint.FieldRepo.RegenPlan.pas',
+  DRagLint.FieldRepo.RegenVerify in '..\..\..\..\src\sql\DRagLint.FieldRepo.RegenVerify.pas',
+  DRagLint.FieldRepo.RegenVerifyFb in '..\..\..\..\src\sql\DRagLint.FieldRepo.RegenVerifyFb.pas',
+  DRagLint.FieldRepo.RegenBuild in '..\..\..\..\src\sql\DRagLint.FieldRepo.RegenBuild.pas',
+  DRagLint.FieldRepo.RegenBuildFb in '..\..\..\..\src\sql\DRagLint.FieldRepo.RegenBuildFb.pas',
+  DRagLint.CLI.RepoRegen in '..\..\..\..\src\cli\DRagLint.CLI.RepoRegen.pas';
+
+const
+  SEQ_SOURCE = 12;
+  IDENTITY_NEXT = 3;
+  PUMP_ROWS = 5;
+  PUMP_BATCH = 2;
+  PUMP_BATCHES = 3;
+  DROPPED_ROWS = 3;
+  SEED_ROWS = 2;
+  EXIT_OK = 0;
+  EXIT_DIFF = 1;
+  EXIT_REFUSED = 2;
+  LOAD_JSON = '{"format": "drag-lint regen-load 1", "tables": [' +
+    '{"table": "T", "from": "source", "expected_rows": 4, "order_by": ["ID"], "identity_always": true,' +
+    ' "columns": [{"name": "ID", "expr": "\"ID\""}, {"name": "C", "expr": null}, {"name": "N", "expr": "CAST(\"N\" AS BIGINT)"}]},' +
+    '{"table": "E", "from": "empty", "expected_rows": null, "order_by": [], "identity_always": false, "columns": []}]}';
+
+var
+  GPass, GFail: Integer;
+  GDir: string;
+  GFbLink: TFDPhysFBDriverLink;
+  GLog: TStringList;
+
+procedure Check(const pName: string; pOk: Boolean; const pDetail: string = '');
+begin
+  if pOk then
+  begin
+    Inc(GPass);
+    Writeln('PASS ', pName);
+  end
+  else
+  begin
+    Inc(GFail);
+    Writeln('FAIL ', pName, (if pDetail = '' then '' else ' -- ' + pDetail));
+  end;
+end;
+
+{ ---- fakes for the pump --------------------------------------------------------------------------------------------- }
+
+type
+  TFakeSource = class(TInterfacedObject, IRegenRowSource)
+  private
+    FLeft: Integer;
+  public
+    procedure BeginLoad;
+    function OpenTable(const pLoad: TRgLoad): Int64;
+    function ReadBatch(pMax: Integer; var pBatch: TRgRowBatch): Boolean;
+    procedure CloseTable;
+    procedure EndLoad;
+  end;
+
+  TFakeSink = class(TInterfacedObject, IRegenRowSink)
+  public
+    Batches, Rows: Integer;
+    procedure OpenTable(const pLoad: TRgLoad);
+    procedure WriteBatch(const pBatch: TRgRowBatch);
+    function CloseTable: Int64;
+  end;
+
+  { positive controls: wrap the real sink and lose / change data of one table }
+  TMode = (tmLoseRow, tmChangeValue);
+  TFaultySink = class(TInterfacedObject, IRegenRowSink)
+  private
+    FInner: IRegenRowSink;
+    FMode: TMode;
+    FTable: string;
+    FActive: Boolean;
+  public
+    constructor Create(const pInner: IRegenRowSink; pMode: TMode; const pTable: string);
+    procedure OpenTable(const pLoad: TRgLoad);
+    procedure WriteBatch(const pBatch: TRgRowBatch);
+    function CloseTable: Int64;
+  end;
+
+procedure TFakeSource.BeginLoad;
+begin
+end;
+
+function TFakeSource.OpenTable(const pLoad: TRgLoad): Int64;
+begin
+  FLeft := PUMP_ROWS;
+  Result := PUMP_ROWS;
+end;
+
+function TFakeSource.ReadBatch(pMax: Integer; var pBatch: TRgRowBatch): Boolean;
+begin
+  pBatch.Types := [ftInteger];
+  pBatch.Rows := nil;
+  while (FLeft > 0) and (Length(pBatch.Rows) < pMax) do
+  begin
+    pBatch.Rows := pBatch.Rows + [[Variant(FLeft)]];
+    Dec(FLeft);
+  end;
+  Result := Length(pBatch.Rows) > 0;
+end;
+
+procedure TFakeSource.CloseTable;
+begin
+end;
+
+procedure TFakeSource.EndLoad;
+begin
+end;
+
+procedure TFakeSink.OpenTable(const pLoad: TRgLoad);
+begin
+end;
+
+procedure TFakeSink.WriteBatch(const pBatch: TRgRowBatch);
+begin
+  Inc(Batches);
+  Inc(Rows, Length(pBatch.Rows));
+end;
+
+function TFakeSink.CloseTable: Int64;
+begin
+  Result := Rows;
+end;
+
+constructor TFaultySink.Create(const pInner: IRegenRowSink; pMode: TMode; const pTable: string);
+begin
+  inherited Create;
+  FInner := pInner;
+  FMode := pMode;
+  FTable := pTable;
+end;
+
+procedure TFaultySink.OpenTable(const pLoad: TRgLoad);
+begin
+  FActive := pLoad.Table = FTable;
+  FInner.OpenTable(pLoad);
+end;
+
+procedure TFaultySink.WriteBatch(const pBatch: TRgRowBatch);
+var
+  VBatch: TRgRowBatch;
+begin
+  VBatch := pBatch;
+  if FActive and (FMode = tmLoseRow) then
+    VBatch.Rows := Copy(pBatch.Rows, 1, MaxInt)
+  else if FActive then
+  begin
+    VBatch.Rows := Copy(pBatch.Rows);
+    VBatch.Rows[0] := Copy(pBatch.Rows[0]);
+    for var i := 0 to High(VBatch.Types) do
+      if VBatch.Types[i] in [ftString, ftWideString] then
+      begin
+        VBatch.Rows[0][i] := 'changed';
+        Break;
+      end;
+  end;
+  if Length(VBatch.Rows) > 0 then
+    FInner.WriteBatch(VBatch);
+end;
+
+function TFaultySink.CloseTable: Int64;
+begin
+  Result := FInner.CloseTable;
+end;
+
+{ ---- P: pure ---------------------------------------------------------------------------------------------------------- }
+
+procedure TestPure;
+var
+  VParts, VHeader: TArray<string>;
+  VLoads: TArray<TRgLoad>;
+  VRows: TArray<TArray<Variant>>;
+  VSink: TFakeSink;
+  VSinkRef: IRegenRowSink;
+  VSourceRows, VWritten: Int64;
+  VJournal: string;
+begin
+  VParts := SplitPlanSql('-- drag-lint repo regen-plan: 20-tables'#13#10'CREATE TABLE A (X VARCHAR(5) DEFAULT '';'','#13#10 +
+    '  "Y;Z" INTEGER);'#13#10'COMMENT ON TABLE A IS ''a;b -- not a comment'';'#13#10);
+  Check('P1 a ;-file splits into 2 statements; ; inside strings and quoted names is kept', (Length(VParts) = 2)
+    and VParts[0].StartsWith('CREATE TABLE A') and VParts[0].Contains('"Y;Z"') and VParts[1].EndsWith('-- not a comment'''),
+    string.Join(' | ', VParts));
+  VParts := SplitPlanSql('-- drag-lint repo regen-plan: 70-procedural'#13#10'SET TERM ^ ;'#13#10#13#10 +
+    'CREATE PROCEDURE P AS'#13#10'BEGIN'#13#10'  X = 1;'#13#10'END'#13#10'^'#13#10#13#10'CREATE EXCEPTION E ''x'''#13#10'^' +
+    #13#10#13#10'SET TERM ; ^'#13#10);
+  Check('P2 a SET TERM script splits on ^ lines; the body keeps its ;', (Length(VParts) = 2) and VParts[0].Contains('X = 1;')
+    and (VParts[1] = 'CREATE EXCEPTION E ''x'''), string.Join(' | ', VParts));
+  Check('P3 a file with only a header has no statement', Length(SplitPlanSql('-- x'#13#10'-- y'#13#10)) = 0);
+  VLoads := ParseBuildLoads(LOAD_JSON);
+  Check('P4 the load map reads every field', (Length(VLoads) = 2) and (VLoads[0].Table = 'T') and (VLoads[0].ExpectedRows = 4)
+    and VLoads[0].IdentityAlways and (Length(VLoads[0].Columns) = 3) and (VLoads[0].Columns[1].Expression = '')
+    and (VLoads[0].Columns[2].Expression = 'CAST("N" AS BIGINT)') and (VLoads[1].From = 'empty') and (VLoads[1].ExpectedRows = -1));
+  Check('P5 the loaded columns skip a column without expression', Length(LoadedColumns(VLoads[0])) = 2);
+  Check('P6 a load map of another format is refused', (function: Boolean
+    begin
+      try
+        ParseBuildLoads('{"format": "x", "tables": []}');
+        Result := False;
+      except
+        on ERgBuildError do
+          Result := True;
+      end;
+    end)());
+  Check('P7 a local full path is a usable target', TargetRefusal('Database=C:\x\new.fdb;User_Name=SYSDBA', 'C:\x\src.fdb') = '');
+  Check('P8 a server target is refused', TargetRefusal('Database=srv:C:\x\new.fdb', '').Contains('LOCAL'));
+  Check('P9 a Server key is refused', TargetRefusal('Database=C:\x\new.fdb;Server=srv', '').Contains('Server'));
+  Check('P10 a relative target is refused', TargetRefusal('Database=new.fdb', '').Contains('full local path'));
+  Check('P11 the source as target is refused', TargetRefusal('Database=C:\X\SRC.FDB', 'c:\x\src.fdb').Contains('source'));
+  Check('P12 no Database is refused', TargetRefusal('User_Name=SYSDBA', '') <> '');
+  VJournal := JournalLine(Now, RG_J_CREATED, 'target=C:\x\new.fdb plan=abc page_size=8192') + #13#10;
+  Check('P13 the journal owns a target this plan created', JournalOwnsTarget(VJournal, 'C:\X\NEW.FDB', 'abc'));
+  Check('P14 ... not for another plan hash', not JournalOwnsTarget(VJournal, 'C:\x\new.fdb', 'abd'));
+  Check('P15 ... not for a file whose name only starts the same', not JournalOwnsTarget(VJournal, 'C:\x\new.fd', 'abc'));
+  Check('P16 ... not after a DISCARDED line', not JournalOwnsTarget(VJournal + JournalLine(Now, RG_J_DISCARDED,
+    'target=C:\x\new.fdb plan=abc') + #13#10, 'C:\x\new.fdb', 'abc'));
+  VRows := ParseSeedCsv('ID,NAME,NOTE'#13#10'1,"a,b",'#13#10'2,"say ""hi""",""'#13#10, VHeader);
+  Check('P17 seed CSV: header, quoted separator, doubled quote, NULL vs empty string', (Length(VHeader) = 3)
+    and (Length(VRows) = 2) and (VRows[0][1] = 'a,b') and VarIsNull(VRows[0][2]) and (VRows[1][1] = 'say "hi"')
+    and not VarIsNull(VRows[1][2]) and (VRows[1][2] = ''));
+  Check('P18 CsvField writes what ParseSeedCsv reads', (CsvField(Null) = '') and (CsvField('a"b') = '"a""b"'));
+  Check('P19 a CSV row with a missing field is refused', (function: Boolean
+    begin
+      try
+        ParseSeedCsv('A,B'#13#10'1'#13#10, VHeader);
+        Result := False;
+      except
+        on ERgBuildError do
+          Result := True;
+      end;
+    end)());
+  VSink := TFakeSink.Create;
+  VSinkRef := VSink;
+  VWritten := PumpTable(TFakeSource.Create, VSinkRef, VLoads[0], PUMP_BATCH, VSourceRows);
+  Check('P20 the pump moves 5 rows in batches of 2 (3 batches) and reports the source count', (VWritten = PUMP_ROWS)
+    and (VSourceRows = PUMP_ROWS) and (VSink.Batches = PUMP_BATCHES), Format('written=%d batches=%d', [VWritten, VSink.Batches]));
+end;
+
+{ ---- L: live --------------------------------------------------------------------------------------------------------- }
+
+function Conn(const pFile: string): string;
+begin
+  Result := 'Database=' + pFile + ';User_Name=SYSDBA;Password=unused';
+end;
+
+function OpenConn(const pFile: string; pCreate: Boolean): TFDConnection;
+begin
+  Result := TFDConnection.Create(nil);
+  Result.LoginPrompt := False;
+  Result.Params.Text := 'DriverID=FB' + sLineBreak + StringReplace(Conn(pFile), ';', sLineBreak, [rfReplaceAll]) + sLineBreak +
+    'CharacterSet=UTF8' + (if pCreate then sLineBreak + 'OpenMode=Create' + sLineBreak + 'PageSize=8192' + sLineBreak +
+    'SQLDialect=3' else '');
+  Result.ResourceOptions.MacroCreate := False;
+  Result.ResourceOptions.MacroExpand := False;
+  Result.ResourceOptions.EscapeExpand := False;
+  Result.ResourceOptions.ParamCreate := False;
+  Result.ResourceOptions.ParamExpand := False;
+  Result.Open;
+end;
+
+function FixtureStatements(const pFile: string): TArray<string>;
+var
+  vCurrent: string;
+begin
+  Result := nil;
+  vCurrent := '';
+  for var vLine in TFile.ReadAllLines(pFile) do
+    if vLine.StartsWith('--') then
+      Continue
+    else if vLine.Trim = '^' then
+    begin
+      if vCurrent.Trim <> '' then
+        Result := Result + [vCurrent.Trim];
+      vCurrent := '';
+    end
+    else
+      vCurrent := vCurrent + vLine + sLineBreak;
+end;
+
+function SourceInput(const pSourceFile: string): TRgPlanInput;
+var
+  vConn: TFDConnection;
+begin
+  Result := Default(TRgPlanInput);
+  vConn := OpenConn(pSourceFile, False);
+  try
+    ReadSourceForPlan(vConn, Result.Source, Result.Procedural, Result.RowCounts);
+  finally
+    vConn.Free;
+  end;
+  Result.Repo := Result.Source;
+  Result.RepoName := 'live.dlrepo';
+  Result.HasSource := True;
+  Result.SourceName := pSourceFile;
+  Result.HasProcedural := True;
+end;
+
+function WritePlan(const pInput: TRgPlanInput; const pName: string): string;
+begin
+  Result := TPath.Combine(GDir, pName);
+  WriteRegenPlan(BuildRegenPlan(pInput), Result);
+end;
+
+function Build(const pPlanDir, pSource, pTarget: string; pApply: Boolean; const pWrap: TFunc<IRegenRowSink, IRegenRowSink> = nil;
+  const pSeedDir: string = ''): TRgBuildResult;
+var
+  vOptions: TRgBuildOptions;
+begin
+  vOptions := Default(TRgBuildOptions);
+  vOptions.PlanDir := pPlanDir;
+  vOptions.Source := pSource;
+  vOptions.Target := pTarget;
+  vOptions.SeedDir := pSeedDir;
+  vOptions.Apply := pApply;
+  vOptions.WrapSink := pWrap;
+  GLog.Clear;
+  Result := RunRegenBuild(vOptions,
+    procedure(pLine: string)
+    begin
+      GLog.Add(pLine);
+    end);
+end;
+
+function Count(const pFile, pTable: string): Int64;
+var
+  vConn: TFDConnection;
+begin
+  vConn := OpenConn(pFile, False);
+  try
+    Result := vConn.ExecSQLScalar('SELECT COUNT(*) FROM ' + QuoteName(pTable));
+  finally
+    vConn.Free;
+  end;
+end;
+
+function ScalarOf(const pFile, pSql: string): Variant;
+var
+  vConn: TFDConnection;
+begin
+  vConn := OpenConn(pFile, False);
+  try
+    Result := vConn.ExecSQLScalar(pSql);
+  finally
+    vConn.Free;
+  end;
+end;
+
+function Journal(const pPlanDir: string): string;
+var
+  vPath: string;
+begin
+  vPath := TPath.Combine(pPlanDir, RG_FILE_JOURNAL);
+  Result := if TFile.Exists(vPath) then TFile.ReadAllText(vPath) else '';
+end;
+
+function Stamp(const pFile: string): string;
+begin
+  Result := IntToStr(TFile.GetSize(pFile)) + '/' + DateTimeToStr(TFile.GetLastWriteTime(pFile));
+end;
+
+procedure TestLive;
+var
+  vEmbed, vSource, vTarget, vPlan, vFacts, vOther, vText: string;
+  vConn: TFDConnection;
+  vInput, vChanged: TRgPlanInput;
+  vResult: TRgBuildResult;
+  vLoads: TArray<TRgLoad>;
+  vSame: Boolean;
+  vCols: TArray<TFbColumn>;
+  vHeader: TArray<string>;
+begin
+  vEmbed := GetEnvironmentVariable('DL_TEST_FB_EMBED');
+  if (vEmbed = '') or not TFile.Exists(TPath.Combine(vEmbed, 'fbclient.dll')) then
+  begin
+    Writeln('SKIP L no private embedded Firebird (DL_TEST_FB_EMBED)');
+    Exit;
+  end;
+  GFbLink := TFDPhysFBDriverLink.Create(nil);
+  GFbLink.VendorLib := TPath.Combine(vEmbed, 'fbclient.dll');
+  vSource := TPath.Combine(GDir, 'source.fdb');
+  vConn := OpenConn(vSource, True);
+  try
+    for var vSql in FixtureStatements(TPath.Combine(ExtractFilePath(ParamStr(0)), '..\verify\source.sql')) do
+      vConn.ExecSQL(vSql);
+  finally
+    vConn.Free;
+  end;
+  Check('L1 fixture source created', TFile.Exists(vSource));
+  vInput := SourceInput(vSource);
+  vFacts := SchemaFactsText(vInput.Source);
+  vPlan := WritePlan(vInput, 'plan');
+  vLoads := ParseBuildLoads(TFile.ReadAllText(TPath.Combine(vPlan, RG_FILE_LOAD)));
+
+  vTarget := TPath.Combine(GDir, 'target.fdb');
+  vResult := Build(vPlan, Conn(vSource), Conn(vTarget), False);
+  Check('L2 dry run: exit 0, no target, no journal, the steps listed', (vResult.ExitCode = EXIT_OK) and not TFile.Exists(vTarget)
+    and (Journal(vPlan) = '') and GLog.Text.Contains('DRY RUN') and GLog.Text.Contains('step 20-tables.sql'), GLog.Text);
+
+  vResult := Build(vPlan, Conn(vSource), Conn(vTarget), True);
+  vText := Journal(vPlan);
+  Check('L3 build: exit 0, verify 0 findings over 7 tables, journal CREATED / BUILT / VERIFIED', (vResult.ExitCode = EXIT_OK)
+    and vResult.Verified and (Length(vResult.Verify.Items) = 0) and (vResult.Verify.TablesCompared = 7)
+    and vText.Contains(' CREATED target=') and vText.Contains(' BUILT ') and vText.Contains(' VERIFIED '), vResult.Failed + ' | ' + GLog.Text);
+  vSame := TFile.Exists(vTarget);
+  for var vLoad in vLoads do
+    if vLoad.From = RG_FROM_SOURCE then
+      vSame := vSame and (Count(vSource, vLoad.Table) = Count(vTarget, vLoad.Table)) and (Count(vSource, vLoad.Table) = vLoad.ExpectedRows);
+  Check('L4 every table: COUNT(*) source = target = plan (independent counts)', vSame);
+  vSame := Length(vResult.Tables) = 7;
+  for var vTable in vResult.Tables do
+    vSame := vSame and (vTable.Written = vTable.SourceRows) and (vTable.Written = vTable.PlanRows);
+  Check('L5 the build reports written = snapshot = plan for each of 7 tables', vSame);
+  Check('L6 sequence G_ORD = the source value', ScalarOf(vTarget, 'SELECT GEN_ID(G_ORD, 0) FROM RDB$DATABASE') = SEQ_SOURCE);
+  vOther := TPath.Combine(GDir, 'target-copy.fdb');
+  TFile.Copy(vTarget, vOther);
+  vConn := OpenConn(vOther, False);
+  try
+    vConn.ExecSQL('INSERT INTO LOG_T (MSG) VALUES (''three'')');
+    Check('L7 identity continues after the source (next LOG_T.ID = 3, no key clash)',
+      vConn.ExecSQLScalar('SELECT ID FROM LOG_T WHERE MSG = ''three''') = IDENTITY_NEXT);
+  finally
+    vConn.Free;
+  end;
+  Check('L8 the INCOMPLETE marker is cleared on a built target', VarIsNull(ScalarOf(vTarget, 'SELECT RDB$DESCRIPTION FROM RDB$DATABASE')));
+
+  vText := Stamp(vTarget);
+  vResult := Build(vPlan, Conn(vSource), Conn(vTarget), True);
+  Check('L9 an existing target is refused (2) and left untouched', (vResult.ExitCode = EXIT_REFUSED) and vResult.Failed.Contains('exists')
+    and (Stamp(vTarget) = vText), vResult.Failed);
+  vResult := Build(vPlan, Conn(vSource), Conn(vSource), True);
+  Check('L10 the source as target is refused (2)', (vResult.ExitCode = EXIT_REFUSED) and vResult.Failed.Contains('source'), vResult.Failed);
+  vResult := Build(vPlan, Conn(vSource), Conn(TPath.Combine(GDir, 'x.fdb')) + ';OpenMode=Create', True);
+  Check('L11 OpenMode in --target is refused (2)', (vResult.ExitCode = EXIT_REFUSED) and not TFile.Exists(TPath.Combine(GDir, 'x.fdb')), vResult.Failed);
+  vResult := Build(vPlan, Conn(vSource), 'Database=localhost:' + TPath.Combine(GDir, 'x.fdb'), True);
+  Check('L12 a server target is refused (2)', vResult.ExitCode = EXIT_REFUSED, vResult.Failed);
+  vResult := Build(vPlan, Conn(vOther), Conn(TPath.Combine(GDir, 'x.fdb')), True);
+  Check('L13 a source other than the plan''s is refused (2)', (vResult.ExitCode = EXIT_REFUSED) and vResult.Failed.Contains('plan was made against'), vResult.Failed);
+  vText := TPath.Combine(GDir, 'plan-edited');
+  vInput.Select := '';
+  WriteRegenPlan(BuildRegenPlan(vInput), vText);
+  TFile.AppendAllText(TPath.Combine(vText, '40-keys.sql'), 'DROP TABLE CUSTOMER;'#13#10);
+  vResult := Build(vText, Conn(vSource), Conn(TPath.Combine(GDir, 'x.fdb')), True);
+  Check('L14 an edited plan directory is refused (2)', (vResult.ExitCode = EXIT_REFUSED) and vResult.Failed.Contains('plan hash')
+    and not TFile.Exists(TPath.Combine(GDir, 'x.fdb')), vResult.Failed);
+  vChanged := SourceInput(vOther);
+  vText := WritePlan(vChanged, 'plan-other');
+  vConn := OpenConn(vOther, False);
+  try
+    vConn.ExecSQL('ALTER TABLE NODE ADD EXTRA INTEGER');
+  finally
+    vConn.Free;
+  end;
+  vResult := Build(vText, Conn(vOther), Conn(TPath.Combine(GDir, 'x.fdb')), True);
+  Check('L15 a source whose schema changed since the plan is refused (2)', (vResult.ExitCode = EXIT_REFUSED)
+    and vResult.Failed.Contains('changed since'), vResult.Failed);
+
+  { positive controls: the build must be able to fail }
+  vText := WritePlan(vInput, 'plan-lose');
+  vOther := TPath.Combine(GDir, 'lose.fdb');
+  vResult := Build(vText, Conn(vSource), Conn(vOther), True,
+    function(pInner: IRegenRowSink): IRegenRowSink
+    begin
+      Result := TFaultySink.Create(pInner, tmLoseRow, 'CUSTOMER');
+    end);
+  Check('L16 POSITIVE CONTROL: a sink that loses a row stops the build (2), journal FAILED, target INCOMPLETE',
+    (vResult.ExitCode = EXIT_REFUSED) and vResult.Failed.Contains('CUSTOMER') and Journal(vText).Contains(' FAILED ')
+    and TFile.Exists(vOther) and VarToStr(ScalarOf(vOther, 'SELECT RDB$DESCRIPTION FROM RDB$DATABASE')).Contains('INCOMPLETE'), vResult.Failed);
+  Check('L17 --discard refuses a target the journal did not create', (function: Boolean
+    begin
+      try
+        DiscardRegenTarget(vText, Conn(vTarget));
+        Result := False;
+      except
+        on ERgBuildError do
+          Result := TFile.Exists(vTarget);
+      end;
+    end)());
+  Check('L18 --discard deletes the INCOMPLETE target this plan created, journal DISCARDED',
+    SameText(DiscardRegenTarget(vText, Conn(vOther)), vOther) and not TFile.Exists(vOther) and Journal(vText).Contains(' DISCARDED '));
+  Check('L19 a second --discard is refused (the journal says DISCARDED)', (function: Boolean
+    begin
+      try
+        DiscardRegenTarget(vText, Conn(vOther));
+        Result := False;
+      except
+        on ERgBuildError do
+          Result := True;
+      end;
+    end)());
+  vText := WritePlan(vInput, 'plan-change');
+  vOther := TPath.Combine(GDir, 'change.fdb');
+  vResult := Build(vText, Conn(vSource), Conn(vOther), True,
+    function(pInner: IRegenRowSink): IRegenRowSink
+    begin
+      Result := TFaultySink.Create(pInner, tmChangeValue, 'CUSTOMER');
+    end);
+  Check('L20 POSITIVE CONTROL: a sink that changes a value -> verify content finding, exit 1, journal FAILED',
+    (vResult.ExitCode = EXIT_DIFF) and vResult.Verified and (Length(vResult.Verify.Items) > 0)
+    and Journal(vText).Contains(' FAILED regen-verify'), vResult.Failed + ' | ' + GLog.Text);
+
+  { a selected drop-column: its data goes to dropped\ORD.BIG.csv first }
+  vChanged := vInput;
+  vCols := nil;
+  for var vCol in vInput.Source.Columns do
+    if not ((vCol.TableName = 'ORD') and (vCol.ColumnName = 'BIG')) then
+      vCols := vCols + [vCol];
+  vChanged.Repo.Columns := vCols;
+  vChanged.Select := 'all,drop-column:ORD.BIG';
+  vText := WritePlan(vChanged, 'plan-drop');
+  vOther := TPath.Combine(GDir, 'drop.fdb');
+  vResult := Build(vText, Conn(vSource), Conn(vOther), True);
+  Check('L21 a selected drop-column: built (0), dropped\ORD.BIG.csv holds key + value of every source row',
+    (vResult.ExitCode = EXIT_OK) and TFile.Exists(TPath.Combine(vText, 'dropped\ORD.BIG.csv'))
+    and (Length(ParseSeedCsv(TFile.ReadAllText(TPath.Combine(vText, 'dropped\ORD.BIG.csv')), vHeader))
+    = DROPPED_ROWS) and (ScalarOf(vOther, 'SELECT COUNT(*) FROM RDB$RELATION_FIELDS WHERE RDB$RELATION_NAME = ''ORD'' AND ' +
+    'RDB$FIELD_NAME = ''BIG''') = 0), vResult.Failed + ' | ' + GLog.Text);
+
+  { a seed table: in the repository, not in the source, loaded from SEED_T.csv }
+  vChanged := vInput;
+  for var vTable in vInput.Source.Tables do
+    if vTable.Name = 'NODE' then
+    begin
+      var vSeedTable := vTable;
+      vSeedTable.Name := 'SEED_T';
+      vChanged.Repo.Tables := vChanged.Repo.Tables + [vSeedTable];
+    end;
+  for var vCol in vInput.Source.Columns do
+    if vCol.TableName = 'NODE' then
+    begin
+      var vSeedCol := vCol;
+      vSeedCol.TableName := 'SEED_T';
+      vChanged.Repo.Columns := vChanged.Repo.Columns + [vSeedCol];
+    end;
+  var vSeedDir := TPath.Combine(GDir, 'seeds');
+  TDirectory.CreateDirectory(vSeedDir);
+  TFile.WriteAllText(TPath.Combine(vSeedDir, 'SEED_T.csv'), 'ID,PARENT_ID'#13#10'1,'#13#10'2,1'#13#10);
+  vChanged.SeedTables := ['SEED_T'];
+  vText := WritePlan(vChanged, 'plan-seed');
+  vOther := TPath.Combine(GDir, 'seed.fdb');
+  vResult := Build(vText, Conn(vSource), Conn(vOther), True);
+  Check('L22 without --seed-dir a plan with a seed table is refused (2)', vResult.ExitCode = EXIT_REFUSED, vResult.Failed);
+  vResult := Build(vText, Conn(vSource), Conn(vOther), True, nil, vSeedDir);
+  Check('L23 a seed table is loaded from its CSV (2 rows, NULL kept), the rest verifies (0)', (vResult.ExitCode = EXIT_OK)
+    and (Count(vOther, 'SEED_T') = SEED_ROWS) and (ScalarOf(vOther, 'SELECT COUNT(*) FROM SEED_T WHERE PARENT_ID IS NULL') = 1),
+    vResult.Failed + ' | ' + GLog.Text);
+
+  Check('L24 the source is unchanged: same schema facts, same rows, same sequence',
+    (SchemaFactsText(SourceInput(vSource).Source) = vFacts) and (Count(vSource, 'CUSTOMER') = DROPPED_ROWS)
+    and (ScalarOf(vSource, 'SELECT GEN_ID(G_ORD, 0) FROM RDB$DATABASE') = SEQ_SOURCE));
+end;
+
+{ ---- C: the CLI adapter ------------------------------------------------------------------------------------------------ }
+
+procedure TestCliArgs;
+var
+  vArgs: TRegenArgs;
+begin
+  vArgs := ParseRegenArgs(['--plan-dir', 'P', '--target', 'T', '--source', 'S', '--seed-dir', 'D', '--apply', '--json']);
+  Check('C1 regen-build flags parse', (vArgs.PlanDir = 'P') and (vArgs.Target = 'T') and (vArgs.Source = 'S')
+    and (vArgs.SeedDir = 'D') and vArgs.Apply and vArgs.Json and not vArgs.Discard);
+  Check('C2 --discard parses', ParseRegenArgs(['--discard']).Discard);
+  Check('C3 regen-build is a regen sub-verb that needs no repository', IsRepoRegenBuildSub('REGEN-BUILD')
+    and not IsRepoRegenPlanSub('regen-build') and REPO_REGEN_SUBS.Contains('regen-build'));
+  Check('C4 regen-build without --target is refused (2)', RunRepoRegenBuild(ParseRegenArgs(['--plan-dir', 'P'])) = EXIT_REFUSED);
+  Check('C5 --discard with --apply is refused (2)', RunRepoRegenBuild(ParseRegenArgs(['--plan-dir', 'P', '--target', 'T',
+    '--discard', '--apply'])) = EXIT_REFUSED);
+end;
+
+begin
+  GDir := TPath.Combine(TPath.GetTempPath, 'drag-lint-regenbuild-' + TGUID.NewGuid.ToString);
+  TDirectory.CreateDirectory(GDir);
+  GLog := TStringList.Create;
+  try
+    try
+      TestPure;
+      TestCliArgs;
+      TestLive;
+    except
+      on E: Exception do
+        Check('X unexpected exception', False, E.ClassName + ': ' + E.Message);
+    end;
+  finally
+    FreeAndNil(GFbLink);
+    GLog.Free;
+    try
+      TDirectory.Delete(GDir, True);
+    except
+      Writeln('note: scratch folder kept: ', GDir);
+    end;
+  end;
+  Writeln(Format('SUMMARY pass=%d fail=%d', [GPass, GFail]));
+  if GFail > 0 then
+    ExitCode := 1;
+end.

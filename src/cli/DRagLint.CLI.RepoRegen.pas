@@ -3,13 +3,14 @@ unit DRagLint.CLI.RepoRegen;
 { drag-lint 1.64 -- lane RG-A, RG-CLI (SPEC-db-regeneration section 9): `repo regen-plan` and `repo regen-verify`,
   the CLI adapter of DRagLint.FieldRepo.RegenPlan / RegenVerify(Fb): flag reading, argument checks, the plan
   directory write, the printed report and the exit codes (0 ok, 1 differences / BLOCKED present, 2 error / refused).
-  `repo regen-build` is RG-PUMP's (1.65) and is not here. Both verbs only READ the repository and every database. }
+  v165 RG-B adds `repo regen-build` (RG-PUMP, DRagLint.FieldRepo.RegenBuildFb): the only regen verb that writes, and only a
+  NEW local database file plus the plan directory's journal.txt / dropped\; regen-plan and regen-verify only READ. }
 
 interface
 
 const
   /// <summary>The sub-verb list fragment this unit adds to `repo` (appended to SUB_VERBS).</summary>
-  REPO_REGEN_SUBS = ', regen-plan, regen-verify';
+  REPO_REGEN_SUBS = ', regen-plan, regen-verify, regen-build';
 
 type
   /// <summary>The flags of the two verbs, parsed from the command line (or from a test's array).</summary>
@@ -32,6 +33,10 @@ type
     ForSwap: Boolean;
     /// <summary>--json: one JSON summary object on stdout.</summary>
     Json: Boolean;
+    /// <summary>--apply: regen-build builds; without it a dry run.</summary>
+    Apply: Boolean;
+    /// <summary>--discard: regen-build deletes a target its plan's journal created.</summary>
+    Discard: Boolean;
   end;
 
 /// <summary>True for a sub-verb this unit runs that needs a repository (regen-plan).</summary>
@@ -43,6 +48,11 @@ function IsRepoRegenPlanSub(const pSub: string): Boolean;
 /// <param name="pSub">The `repo` sub-verb.</param>
 /// <returns>True for regen-verify (any case).</returns>
 function IsRepoRegenVerifySub(const pSub: string): Boolean;
+
+/// <summary>True for regen-build, which reads no repository (dispatch it before the repository path is resolved).</summary>
+/// <param name="pSub">The `repo` sub-verb.</param>
+/// <returns>True for regen-build (any case).</returns>
+function IsRepoRegenBuildSub(const pSub: string): Boolean;
 
 /// <summary>Reads the regen flags from an argument list.</summary>
 /// <param name="pArgs">Arguments as on the command line (flags followed by their values).</param>
@@ -79,6 +89,20 @@ function RunRepoRegenPlanVerb(const pRepoPath: string): Integer;
 /// <returns>As RunRepoRegenVerify.</returns>
 function RunRepoRegenVerifyVerb: Integer;
 
+/// <summary>Runs regen-build with parsed flags: a dry run, the build (--apply) or the discard of a target (--discard).</summary>
+/// <param name="pArgs">The flags; --plan-dir and --target are required; --source when the plan has one; --seed-dir when the
+/// load map has seed tables.</param>
+/// <returns>0 = built and verified with 0 findings (dry run: nothing BLOCKED; --discard: deleted); 1 = verify findings
+/// (dry run: BLOCKED changes in the plan); 2 = refused or failed (the target is then INCOMPLETE: --discard).</returns>
+/// <remarks>Writes only a NEW local database file and journal.txt / dropped\ in the plan directory; the source is read only.
+/// Not thread-safe; main thread only.</remarks>
+function RunRepoRegenBuild(const pArgs: TRegenArgs): Integer;
+
+/// <summary>`drag-lint repo regen-build --plan-dir DIR --target CONN [--source CONN] [--seed-dir D] [--apply | --discard]
+/// [--json]` (internal, 1.65).</summary>
+/// <returns>As RunRepoRegenBuild.</returns>
+function RunRepoRegenBuildVerb: Integer;
+
 implementation
 
 uses
@@ -92,11 +116,14 @@ uses
   DRagLint.FieldRepo.RegenPlan,
   DRagLint.FieldRepo.RegenVerify,
   DRagLint.FieldRepo.RegenVerifyFb,
+  DRagLint.FieldRepo.RegenBuild,
+  DRagLint.FieldRepo.RegenBuildFb,
   DRagLint.Sql.FbConnString;
 
 const
   SUB_PLAN = 'regen-plan';
   SUB_VERIFY = 'regen-verify';
+  SUB_BUILD = 'regen-build';
   EXIT_OK = 0;
   EXIT_DIFF = 1;
   EXIT_REFUSED = 2;
@@ -113,6 +140,11 @@ end;
 function IsRepoRegenVerifySub(const pSub: string): Boolean;
 begin
   Result := SameText(pSub, SUB_VERIFY);
+end;
+
+function IsRepoRegenBuildSub(const pSub: string): Boolean;
+begin
+  Result := SameText(pSub, SUB_BUILD);
 end;
 
 function ParseRegenArgs(const pArgs: TArray<string>): TRegenArgs;
@@ -151,7 +183,11 @@ begin
     else if SameText(pArgs[i], '--for-swap') then
       Result.ForSwap := True
     else if SameText(pArgs[i], '--json') then
-      Result.Json := True;
+      Result.Json := True
+    else if SameText(pArgs[i], '--apply') then
+      Result.Apply := True
+    else if SameText(pArgs[i], '--discard') then
+      Result.Discard := True;
     Inc(i);
   end;
 end;
@@ -344,9 +380,57 @@ begin
   Result := RunRepoRegenPlan(pRepoPath, ParseRegenArgs(CommandLine));
 end;
 
+function RunRepoRegenBuild(const pArgs: TRegenArgs): Integer;
+var
+  VOptions: TRgBuildOptions;
+  VResult: TRgBuildResult;
+  VJson: Boolean;
+begin
+  if (pArgs.PlanDir = '') or (pArgs.Target = '') then
+    Exit(Refuse(SUB_BUILD, 'give --plan-dir <plan directory> --target "Database=<new local file>;..." [--source "..."] ' +
+      '[--seed-dir <folder>] [--apply | --discard]'));
+  if pArgs.Discard then
+  begin
+    if pArgs.Apply then
+      Exit(Refuse(SUB_BUILD, '--discard and --apply exclude each other'));
+    try
+      Writeln('discarded ', DiscardRegenTarget(pArgs.PlanDir, pArgs.Target));
+    except
+      on E: ERgBuildError do
+        Exit(Refuse(SUB_BUILD, E.Message));
+    end;
+    Exit(EXIT_OK);
+  end;
+  VOptions := Default(TRgBuildOptions);
+  VOptions.PlanDir := pArgs.PlanDir;
+  VOptions.Source := pArgs.Source;
+  VOptions.Target := pArgs.Target;
+  VOptions.SeedDir := pArgs.SeedDir;
+  VOptions.Apply := pArgs.Apply;
+  VJson := pArgs.Json;
+  VResult := RunRegenBuild(VOptions,
+    procedure(pLine: string)
+    begin
+      if not VJson then
+        Writeln(pLine);
+    end);
+  if VJson then
+    Writeln(Format('{"plan_hash": %s, "created": %s, "tables": %d, "verified": %s, "findings": %d, "failed": %s, "exit": %d}',
+      [JsonText(VResult.PlanHash), BoolToStr(VResult.Created, True).ToLower, Length(VResult.Tables),
+      BoolToStr(VResult.Verified, True).ToLower, Length(VResult.Verify.Items), JsonText(VResult.Failed), VResult.ExitCode]))
+  else if VResult.ExitCode = EXIT_REFUSED then
+    Writeln(ErrOutput, 'repo ', SUB_BUILD, ': ', VResult.Failed);
+  Result := VResult.ExitCode;
+end;
+
 function RunRepoRegenVerifyVerb: Integer;
 begin
   Result := RunRepoRegenVerify(ParseRegenArgs(CommandLine));
+end;
+
+function RunRepoRegenBuildVerb: Integer;
+begin
+  Result := RunRepoRegenBuild(ParseRegenArgs(CommandLine));
 end;
 
 end.
