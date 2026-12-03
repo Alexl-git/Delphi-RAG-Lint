@@ -29,7 +29,11 @@ uses
   DLT.Area.SelfTest in 'areas\selftest\DLT.Area.SelfTest.pas',
   DLT.Area.Ported in 'areas\ported\DLT.Area.Ported.pas',
   DLT.Area.Lint in 'areas\lint\DLT.Area.Lint.pas',
-  DLT.Area.CallResolve in 'areas\callresolve\DLT.Area.CallResolve.pas';
+  DLT.Area.CallResolve in 'areas\callresolve\DLT.Area.CallResolve.pas',
+  DLT.Area.Doc1 in 'areas\doc1\DLT.Area.Doc1.pas',
+  DLT.Area.Doc2 in 'areas\doc2\DLT.Area.Doc2.pas',
+  DLT.Area.Fix in 'areas\fix\DLT.Area.Fix.pas',
+  DLT.Area.Misc in 'areas\misc\DLT.Area.Misc.pas';
 
 const
   EXIT_FAILED = 1;
