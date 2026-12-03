@@ -97,7 +97,8 @@ begin
       Result:= DocumentTarget(LRoot, LDbA);
     end;
   finally
-    TDLTemp.DeleteTree(LRoot);
+    { One brief try: the in-process engine may still hold a DB here (INPROC); the test scope's end retries. }
+    TDLTemp.DeleteTree(LRoot, 1);
   end;
 end;
 

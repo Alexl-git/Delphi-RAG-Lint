@@ -5,8 +5,8 @@
   Every guard runs DLTester1.exe inside a SANDBOX: TEMP/TMP of the child point at
   <sandbox>\temp, DLTESTER_TEMP at <sandbox>\dlt and DLTESTER_RESULTS at <sandbox>\dlt\results.tsv,
   so what the run leaves behind is attributable to it alone (other lanes write to C:\TEMP at
-  the same time). The sandbox lives under the guard's own [IO.Path]::GetTempPath() folder and
-  is deleted by Remove-HygSandbox.
+  the same time). The sandbox is %TEMP%\dltester\hygguard-<tag>-<guid>-<pid> and is deleted by
+  Remove-HygSandbox.
 #>
 
 function Get-HygRepo { (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path }
@@ -24,7 +24,11 @@ function Invoke-HygBuild {
 
 function New-HygSandbox {
   param([string]$Tag)
-  $root = Join-Path ([IO.Path]::GetTempPath()) ("dlhyg-{0}-{1}-{2}" -f $Tag, $PID, [guid]::NewGuid().ToString('N').Substring(0, 8))
+  # Under the DLTester base (%TEMP%\dltester), named like a run root of THIS pid: no new top-level TEMP item,
+  # and a guard that dies leaves a folder the next DLTester start sweeps (dead pid, older than 1 h).
+  # Not under the user-profile temp (AppData\Local\Temp): the engine applies no autofix there (fix area FAILs).
+  $base = Join-Path $env:TEMP 'dltester'
+  $root = Join-Path $base ("hygguard-{0}-{1}-{2}" -f $Tag, [guid]::NewGuid().ToString('N').Substring(0, 8), $PID)
   foreach ($d in @($root, (Join-Path $root 'temp'), (Join-Path $root 'dlt'))) { [void][IO.Directory]::CreateDirectory($d) }
   [pscustomobject]@{
     Root    = $root

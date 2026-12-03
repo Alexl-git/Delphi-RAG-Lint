@@ -38,6 +38,9 @@ type
     [Test] procedure ProcessRunRedirectsTemp;
     /// <summary>The pid is read from the end of a run-root name; a name without one reads 0.</summary>
     [Test] procedure PidOfRunNameParses;
+    /// <summary>A base given in 8.3 short form (C:\Users\ALEXAN~1\...) yields a LONG-form run root:
+    /// the engine canonicalises paths, so a short-form fixture path misses its own DB rows.</summary>
+    [Test] procedure RunRootIsLongPathForShortBase;
   end;
 
 implementation
@@ -204,6 +207,24 @@ begin
   Assert.AreEqual(Cardinal(FAKE_PID), TDLTemp.PidOfRunName('20261203-120000-' + IntToStr(FAKE_PID)), 'pid read');
   Assert.AreEqual(Cardinal(0), TDLTemp.PidOfRunName('notarun'), 'no dash');
   Assert.AreEqual(Cardinal(0), TDLTemp.PidOfRunName('results-x'), 'not a number');
+end;
+
+procedure THygTempTests.RunRootIsLongPathForShortBase;
+var
+  Buf: array[0..MAX_PATH] of Char;
+begin
+  var Long: string:= TPath.Combine(TDLTemp.NewTestDir('HygTemp', 'shortbase'), 'LongEnoughFolderName.ForShortForm');
+  TDirectory.CreateDirectory(Long);
+  var N: Cardinal:= GetShortPathName(PChar(Long), Buf, Length(Buf));
+  var Short: string:= Copy(string(Buf), 1, N);
+  if (N = 0) or SameText(Short, Long) then
+    Assert.Pass('8.3 names are disabled on this volume: nothing to convert');
+  var R: TDLTempRun:= TDLTempRun.Create(Short, TDLTemp.NewRunId, False);
+  try
+    Assert.StartsWith(IncludeTrailingPathDelimiter(Long), R.Root, 'run root in long form (short base ' + Short + ')');
+  finally
+    R.Free;
+  end;
 end;
 
 initialization

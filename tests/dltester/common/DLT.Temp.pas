@@ -6,7 +6,7 @@ unit DLT.Temp;
 /// <remarks>Layout: &lt;base&gt;\&lt;runId&gt;\ with work\ (NewTestDir folders),
 /// tmp\ (TEMP / TMP / DRAGLINT_TEMP of the tester and every child it spawns) and
 /// progress.json. Base = DLTESTER_TEMP, else %TEMP%\dltester as the tester saw it at
-/// start-up. runId = yyyymmdd-hhnnss-&lt;pid&gt;; the trailing pid names the owner for the
+/// start-up, always in LONG form (an 8.3 base is expanded). runId = yyyymmdd-hhnnss-&lt;pid&gt;; the trailing pid names the owner for the
 /// stale sweep. DLTESTER_KEEP_TEMP=1 keeps the folders of FAILED tests (and of fixtures
 /// with a failure), nothing else. Thread-safe: every public member takes the run lock.</remarks>
 
@@ -163,6 +163,7 @@ const
   GUID_TAG_START = 1; { after the opening brace of TGUID.ToString }
   GUID_TAG_LEN = 8;
   DELETE_RETRY_MS = 200;
+  MAX_PATH_LONG = 32767;
   SCOPE_DELETE_TRIES = 2;
   CLEANUP_SWITCH = '--dltester-cleanup';
   CLEANUP_WAIT_MS = 600000;
@@ -193,6 +194,18 @@ begin
   Result:= TGUID.NewGuid.ToString.Substring(GUID_TAG_START, GUID_TAG_LEN);
 end;
 
+/// <summary>The long form of an existing folder (C:\Users\ALEXAN~1 -> C:\Users\alexanderl);
+/// creates it first. The engine canonicalises paths to long form, so a run root in 8.3 form
+/// would make every fixture path miss its own index rows.</summary>
+function LongPath(const pDir: string): string;
+var
+  Buf: array[0..MAX_PATH_LONG] of Char;
+begin
+  TDirectory.CreateDirectory(pDir);
+  var N: Cardinal:= GetLongPathName(PChar(pDir), Buf, Length(Buf));
+  Result:= if (N > 0) and (N < Cardinal(Length(Buf))) then Copy(string(Buf), 1, N) else pDir;
+end;
+
 procedure CaptureOriginalEnv;
 begin
   if GOrigCaptured then Exit;
@@ -216,7 +229,7 @@ begin
   FTestDirs:= TList<string>.Create;
   FFixtureDirs:= TList<string>.Create;
   FKept:= TList<string>.Create;
-  FBase:= ExcludeTrailingPathDelimiter(TPath.GetFullPath(pBase));
+  FBase:= LongPath(ExcludeTrailingPathDelimiter(TPath.GetFullPath(pBase)));
   FRunId:= pRunId;
   FKeepFailed:= pKeepFailed;
   FRoot:= TPath.Combine(FBase, FRunId);
