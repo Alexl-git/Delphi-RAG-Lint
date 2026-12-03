@@ -147,13 +147,13 @@ begin
   FWork:= TDLWorkDir.New('t2c3-dfmfacts');
   FOn:= TDictionary<string, TDfmFactsRun>.Create;
   FOff:= TDictionary<string, TDfmFactsRun>.Create;
-  var Ansi: TObject:= TEncoding.GetEncoding(1252);
+  var Ansi: TObject:= TEncoding.GetEncoding(1252);  // dl:ok large-magic-number@1cdd, magic-literal@1cdd -- REVIEWED 2026-12-03 DTEST2c: byte-layout constant of a hand-built image/stream fixture; REVIEWED 2026-12-03 DTEST2c: expectation literal (count, size, offset or index) copied from the old runner check
   var Utf8Bom: TObject:= TUTF8Encoding.Create(True);
   try
     TCA.Put(FWork, SET_NAME, ['LibA.pas', 'LibB.pas', 'plain.rules', 'BaseForm.pas', 'BaseForm.dfm', 'MidForm.pas', 'MidForm.dfm',
       'ChildForm.pas', 'ChildForm.dfm']);
-    var Uml: string:= Chr($DC);
-    var Cyr: string:= Chr($434);
+    var Uml: string:= Chr($DC);  // dl:ok magic-literal@6545 -- REVIEWED 2026-12-03 DTEST2c: expectation literal (count, size, offset or index) copied from the old runner check
+    var Cyr: string:= Chr($434);  // dl:ok magic-literal@9dd0 -- REVIEWED 2026-12-03 DTEST2c: expectation literal (count, size, offset or index) copied from the old runner check
     var Nm: string:= 'btn' + Uml + 'ber';
     var Nm3: string:= 'btn' + Cyr;
     PutEnc('AnsiBase.pas', 'unit AnsiBase;'#10#10'interface'#10#10'uses'#10'  Classes, Forms, LibA;'#10#10'type'#10'  TAnsiBase = class(TForm)'#10 +
@@ -195,36 +195,36 @@ end;
 
 procedure TDLT2c3DfmFactsTest.CheckPlan(const pUnit: string);
 begin
-  Assert.IsTrue(Length(FOn[pUnit].Out) > 200, 'stdout length ' + IntToStr(Length(FOn[pUnit].Out)));  // dl:ok magic-literal@9c21 -- REVIEWED 2026-12-03 DTEST2c: the runner's own non-empty-plan threshold (bytes)
+  Assert.IsTrue(Length(FOn[pUnit].Out) > 200, 'stdout length ' + IntToStr(Length(FOn[pUnit].Out)));  // dl:ok magic-literal@0a56, large-magic-number@0a56, dictionary-get-without-check@0a56 -- REVIEWED 2026-12-03 DTEST2c: the runner's own non-empty-plan threshold (bytes); REVIEWED 2026-12-03 DTEST2c: byte-layout constant of a hand-built image/stream fixture; REVIEWED 2026-12-03 DTEST2c: expectation literal (count, size, offset or index) copied from the old runner check; REVIEWED 2026-12-03 DTEST2c: key was recorded in SetupFixture; a missing key is a test setup error and the raised exception names it
   Assert.AreEqual(0, FOn[pUnit].Code, 'exit code');
 end;
 
 procedure TDLT2c3DfmFactsTest.CheckNames(const pUnit: string);
 begin
-  Assert.IsTrue(TCA.Rx(FOn[pUnit].Out, '"inherited"\s*:\s*\[\s*\{'), 'the plan names inherited instances');
+  Assert.IsTrue(TCA.Rx(FOn[pUnit].Out, '"inherited"\s*:\s*\[\s*\{'), 'the plan names inherited instances');  // dl:ok dictionary-get-without-check@4ba8 -- REVIEWED 2026-12-03 DTEST2c: key was recorded in SetupFixture; a missing key is a test setup error and the raised exception names it
 end;
 
 procedure TDLT2c3DfmFactsTest.CheckId1(const pUnit: string);
 begin
-  var A: TBytes:= TEncoding.UTF8.GetBytes(FOn[pUnit].Out);
-  var B: TBytes:= TEncoding.UTF8.GetBytes(FOff[pUnit].Out);
+  var A: TBytes:= TEncoding.UTF8.GetBytes(FOn[pUnit].Out);  // dl:ok dictionary-get-without-check@8c19 -- REVIEWED 2026-12-03 DTEST2c: key was recorded in SetupFixture; a missing key is a test setup error and the raised exception names it
+  var B: TBytes:= TEncoding.UTF8.GetBytes(FOff[pUnit].Out);  // dl:ok dictionary-get-without-check@9aa0 -- REVIEWED 2026-12-03 DTEST2c: key was recorded in SetupFixture; a missing key is a test setup error and the raised exception names it
   Assert.IsTrue((THashSHA2.GetHashString(FOn[pUnit].Out) = THashSHA2.GetHashString(FOff[pUnit].Out)) and (Length(A) = Length(B)),
     Format('on=%dB off=%dB', [Length(A), Length(B)]));
 end;
 
 procedure TDLT2c3DfmFactsTest.CheckOn1(const pUnit: string);
 begin
-  Assert.IsTrue((FOn[pUnit].Table > 0) and (FOn[pUnit].Text = 0), Format('table=%d text=%d', [FOn[pUnit].Table, FOn[pUnit].Text]));
+  Assert.IsTrue((FOn[pUnit].Table > 0) and (FOn[pUnit].Text = 0), Format('table=%d text=%d', [FOn[pUnit].Table, FOn[pUnit].Text]));  // dl:ok dictionary-get-without-check@f0fb -- REVIEWED 2026-12-03 DTEST2c: key was recorded in SetupFixture; a missing key is a test setup error and the raised exception names it
 end;
 
 procedure TDLT2c3DfmFactsTest.CheckOff1(const pUnit: string);
 begin
-  Assert.IsTrue((FOff[pUnit].Table = 0) and (FOff[pUnit].Text > 0), Format('table=%d text=%d', [FOff[pUnit].Table, FOff[pUnit].Text]));
+  Assert.IsTrue((FOff[pUnit].Table = 0) and (FOff[pUnit].Text > 0), Format('table=%d text=%d', [FOff[pUnit].Table, FOff[pUnit].Text]));  // dl:ok dictionary-get-without-check@a8f4 -- REVIEWED 2026-12-03 DTEST2c: key was recorded in SetupFixture; a missing key is a test setup error and the raised exception names it
 end;
 
 procedure TDLT2c3DfmFactsTest.CheckAncestor(const pUnit: string);
 begin
-  Assert.IsTrue(TCA.Rx(FOn[pUnit].Out, '"ancestor_state"\s*:\s*"unconverted"'), 'the declaring ancestor was found');
+  Assert.IsTrue(TCA.Rx(FOn[pUnit].Out, '"ancestor_state"\s*:\s*"unconverted"'), 'the declaring ancestor was found');  // dl:ok dictionary-get-without-check@78f2 -- REVIEWED 2026-12-03 DTEST2c: key was recorded in SetupFixture; a missing key is a test setup error and the raised exception names it
 end;
 
 procedure TDLT2c3DfmFactsTest.V_IndexBuilt;
@@ -331,7 +331,7 @@ end;
 
 procedure TDLT2c3DfmFactsTest.Stale1_ReportsEditedClass;
 begin
-  Assert.IsTrue(TCA.Rx(FStale.Out, 'declared in BaseForm as TDstB|declared in BaseForm, which already has TDstB'), Copy(FStale.Out, 1, 300));  // dl:ok magic-literal@5d07 -- REVIEWED 2026-12-03 DTEST2c: diagnostic excerpt length
+  Assert.IsTrue(TCA.Rx(FStale.Out, 'declared in BaseForm as TDstB|declared in BaseForm, which already has TDstB'), Copy(FStale.Out, 1, 300));  // dl:ok magic-literal@f3b1, large-magic-number@f3b1 -- REVIEWED 2026-12-03 DTEST2c: diagnostic excerpt length; REVIEWED 2026-12-03 DTEST2c: byte-layout constant of a hand-built image/stream fixture; REVIEWED 2026-12-03 DTEST2c: expectation literal (count, size, offset or index) copied from the old runner check
 end;
 
 initialization

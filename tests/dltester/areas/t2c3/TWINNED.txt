@@ -11,6 +11,13 @@ run_convert_apply_descendants.ps1 -> DLT.T2c3.Descendants
 run_convert_apply_dfm_facts.ps1 -> DLT.T2c3.DfmFacts
 run_convert_apply_encoding.ps1 -> DLT.T2c3.Encoding
 
+run_convert_apply_glyph_framing.ps1 -> DLT.T2c3.GlyphFraming
+run_convert_apply_index_precondition.ps1 -> DLT.T2c3.IndexPrecondition
+run_convert_apply_inherited_chain_bytes.ps1 -> DLT.T2c3.InheritedChainBytes
+run_convert_apply_inherited_collection.ps1 -> DLT.T2c3.InheritedCollection
+run_convert_apply_inherited.ps1 -> DLT.T2c3.InheritedInst   (unit name: 'Inherited' is a reserved word)
+run_convert_apply_interface_uses.ps1 -> DLT.T2c3.InterfaceUses
+run_convert_apply_link_carry.ps1 -> DLT.T2c3.LinkCarry
 PARTLY TWINNED (the listed checks of these runners are NOT in the twin; the rest are)
 run_convert_apply_atomic.ps1 -- C1 (dcc64 compile of the converted modules) and LOAD1 (lib\DfmLoadCheck.ps1 driver): spawn the Delphi compiler
 run_convert_apply_book_warn.ps1 -- 'V load checker available' and L (lib\DfmLoadCheck.ps1): compiled Delphi helper
@@ -19,14 +26,12 @@ run_convert_apply_collections.ps1 -- LOAD1 (lib\DfmLoadCheck.ps1)
 run_convert_apply_default_values.ps1 -- 'V load checker available', G1, G2, G3 (positive controls of the DfmLoadCheck guard itself), D3a, D3b (DfmLoadCheck)
 run_convert_apply_descendants.ps1 -- LOAD1 (lib\DfmLoadCheck.ps1)
 
+run_convert_apply_glyph_framing.ps1 -- V0, D0, W1, W5, W6, W7, PC, R1, R2 (compiled Delphi DfmLoadCheck / GlyphDecodeCheck helpers); the images are built in code, not with System.Drawing
+run_convert_apply_inherited_chain_bytes.ps1 -- the dcc64 compile + run checks of the rf/rv/rs/ri/rd cases and the two CR compile checks (CompileRun)
+run_convert_apply_inherited.ps1 -- LOAD1 (lib\DfmLoadCheck.ps1)
+run_convert_apply_interface_uses.ps1 -- J1 (dcc64 compile of the converted units)
+
 SKIP-ONLY (Assert.Pass('SKIP...') checks): none
 
-NOT DONE (this helper ran out of working context; nothing here was attempted beyond reading the first runner header)
-run_convert_apply_glyph_framing.ps1 -- builds System.Drawing image bytes + castlib; not started
-run_convert_apply_index_precondition.ps1 -- not started
-run_convert_apply_inherited_chain_bytes.ps1 -- not started (also compiles with dcc64 in CompileRun)
-run_convert_apply_inherited_collection.ps1 -- not started
-run_convert_apply_inherited_retype.ps1 -- not started (1063 lines; also a dcc64 compile step)
-run_convert_apply_inherited.ps1 -- not started (875 lines)
-run_convert_apply_interface_uses.ps1 -- not started (also a dcc64 compile step)
-run_convert_apply_link_carry.ps1 -- not started
+NOT DONE (this helper ran out of working context)
+run_convert_apply_inherited_retype.ps1 -- not started (1063 lines; fixtures already extracted in fixtures\inherited_retype; also a dcc64 compile step)

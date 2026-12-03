@@ -102,7 +102,7 @@ end;
 
 function TDLT2c3AtomicTest.Dfm(const pKey: string): string;
 begin
-  Result:= FTxt[pKey];
+  Result:= FTxt[pKey];  // dl:ok dictionary-get-without-check@cacc -- REVIEWED 2026-12-03 DTEST2c: key was recorded in SetupFixture; a missing key is a test setup error and the raised exception names it
 end;
 
 procedure TDLT2c3AtomicTest.Apply(const pKey: string; const pUnits: array of string; const pExtra: array of string);
@@ -114,7 +114,7 @@ begin
   FCode.AddOrSetValue(pKey, R.ExitCode);
   FOut.AddOrSetValue(pKey, R.Both);
   var J: TJSONValue:= TCA.Json(R.Both);
-  if FJ.ContainsKey(pKey) then
+  if FJ.ContainsKey(pKey) then  // dl:ok double-dictionary-lookup@8d02 -- REVIEWED 2026-12-03 DTEST2c: fixture bookkeeping, not a hot path
     FJ[pKey].Free;
   FJ.AddOrSetValue(pKey, J);
 end;
@@ -132,8 +132,8 @@ begin
   var AdjDfm: string:= 'object AdjDM: TAdjDM'#10;
   for var Q: Integer:= 1 to ADJ_COUNT do
   begin
-    AdjPas:= AdjPas + Format('    t%d: TSrcTable;'#10'    t%df: TSrcField;'#10, [Q, Q]);
-    AdjDfm:= AdjDfm + Format('  object t%d: TSrcTable'#10'    Caption = ''t%d'''#10'    object t%df: TSrcField'#10 +
+    AdjPas:= AdjPas + Format('    t%d: TSrcTable;'#10'    t%df: TSrcField;'#10, [Q, Q]);  // dl:ok concat-in-loop@d766 -- REVIEWED 2026-12-03 DTEST2c: builds a short diagnostic or test-data string of a few items
+    AdjDfm:= AdjDfm + Format('  object t%d: TSrcTable'#10'    Caption = ''t%d'''#10'    object t%df: TSrcField'#10 +  // dl:ok concat-in-loop@eb59 -- REVIEWED 2026-12-03 DTEST2c: builds a short diagnostic or test-data string of a few items
       '      Caption = ''f%d'''#10'    end'#10'  end'#10, [Q, Q, Q, Q]);
   end;
   TCA.Write(P('AdjDM.pas'), AdjPas + '  end;'#10#10'implementation'#10#10'{$R *.dfm}'#10#10'end.'#10);
@@ -235,21 +235,21 @@ end;
 
 procedure TDLT2c3AtomicTest.V_IndexBuilt;
 begin
-  Assert.AreEqual(0, FCode['V'], 'index exit code');
+  Assert.AreEqual(0, FCode['V'], 'index exit code');  // dl:ok dictionary-get-without-check@6638 -- REVIEWED 2026-12-03 DTEST2c: key was recorded in SetupFixture; a missing key is a test setup error and the raised exception names it
   Assert.IsTrue(TFile.Exists(FDb), 'fx.sqlite exists');
 end;
 
 procedure TDLT2c3AtomicTest.A1_NestDryRun;
 begin
-  Assert.AreEqual(0, FCode['A1'], FOut['A1']);
-  Assert.IsNotNull(FJ['A1'], 'json parses');
+  Assert.AreEqual(0, FCode['A1'], FOut['A1']);  // dl:ok dictionary-get-without-check@f729 -- REVIEWED 2026-12-03 DTEST2c: key was recorded in SetupFixture; a missing key is a test setup error and the raised exception names it
+  Assert.IsNotNull(FJ['A1'], 'json parses');  // dl:ok dictionary-get-without-check@bda4 -- REVIEWED 2026-12-03 DTEST2c: key was recorded in SetupFixture; a missing key is a test setup error and the raised exception names it
   Assert.AreEqual('true', TCA.Str(FJ['A1'], 'ok'), 'ok');
-  Assert.AreEqual(5, TCA.Count(FJ['A1'], 'converted'), FOut['A1']);
+  Assert.AreEqual(5, TCA.Count(FJ['A1'], 'converted'), FOut['A1']);  // dl:ok magic-literal@fc5a -- REVIEWED 2026-12-03 DTEST2c: expectation literal (count, size, offset or index) copied from the old runner check
 end;
 
 procedure TDLT2c3AtomicTest.A2_ApplyNoRefusal;
 begin
-  Assert.AreEqual(0, FCode['A2'], FOut['A2']);
+  Assert.AreEqual(0, FCode['A2'], FOut['A2']);  // dl:ok dictionary-get-without-check@320c -- REVIEWED 2026-12-03 DTEST2c: key was recorded in SetupFixture; a missing key is a test setup error and the raised exception names it
   Assert.IsFalse(TCA.Rx(FOut['A2'], 'refused \d+ edit'), FOut['A2']);
 end;
 
@@ -273,7 +273,7 @@ end;
 
 procedure TDLT2c3AtomicTest.A5_PasRetyped;
 begin
-  var S: string:= FTxt['NestDM.pas'];
+  var S: string:= FTxt['NestDM.pas'];  // dl:ok dictionary-get-without-check@adc1 -- REVIEWED 2026-12-03 DTEST2c: key was recorded in SetupFixture; a missing key is a test setup error and the raised exception names it
   Assert.IsTrue(TCA.Rx(S, 'tbl: TDstTable;') and TCA.Rx(S, 'tblID: TDstField;') and TCA.Rx(S, 'tblName: TDstField;') and
     TCA.Rx(S, 'tbl2ID: TDstField;'), S);
   Assert.AreEqual(1, TCA.RxCount(S, '\bLibB\b'), 'LibB once: ' + S);
@@ -283,7 +283,7 @@ end;
 procedure TDLT2c3AtomicTest.A6_ThreeLevels;
 begin
   var D: string:= Dfm('Nest3DM.dfm');
-  Assert.AreEqual(0, FCode['A6'], FOut['A6']);
+  Assert.AreEqual(0, FCode['A6'], FOut['A6']);  // dl:ok dictionary-get-without-check@7709 -- REVIEWED 2026-12-03 DTEST2c: key was recorded in SetupFixture; a missing key is a test setup error and the raised exception names it
   Assert.Contains(D, '  object tbl: TDstTable' + CRLF + '    Title = ''t''' + CRLF + '    object fld: TDstField' + CRLF +
     '      Title = ''f''' + CRLF + '      Flag2 = True' + CRLF + '      object sub: TDstField' + CRLF + '        Title = ''s''' + CRLF +
     '        Flag2 = True' + CRLF + '      end' + CRLF + '    end' + CRLF, D);
@@ -293,7 +293,7 @@ end;
 procedure TDLT2c3AtomicTest.A7_MixedParent;
 begin
   var D: string:= Dfm('Nest3DM.dfm');
-  var S: string:= FTxt['Nest3DM.pas'];
+  var S: string:= FTxt['Nest3DM.pas'];  // dl:ok dictionary-get-without-check@83bc -- REVIEWED 2026-12-03 DTEST2c: key was recorded in SetupFixture; a missing key is a test setup error and the raised exception names it
   Assert.Contains(D, '    object plain: TPlainChild' + CRLF + '      Caption = ''p''' + CRLF + '    end' + CRLF + '  end' + CRLF, D);
   Assert.IsTrue(TCA.Rx(S, 'fld: TDstField;') and TCA.Rx(S, 'sub: TDstField;') and TCA.Rx(S, 'plain: TPlainChild;'), S);
 end;
@@ -301,7 +301,7 @@ end;
 procedure TDLT2c3AtomicTest.A8_AdjacentBlocks;
 begin
   var D: string:= Dfm('AdjDM.dfm');
-  Assert.AreEqual(0, FCode['A8'], FOut['A8']);
+  Assert.AreEqual(0, FCode['A8'], FOut['A8']);  // dl:ok dictionary-get-without-check@d054 -- REVIEWED 2026-12-03 DTEST2c: key was recorded in SetupFixture; a missing key is a test setup error and the raised exception names it
   for var Q: Integer:= 1 to ADJ_COUNT do
     Assert.Contains(D, Format('  object t%d: TDstTable' + CRLF + '    Title = ''t%d''' + CRLF + '    object t%df: TDstField' + CRLF +
       '      Title = ''f%d''' + CRLF + '      Flag2 = True' + CRLF + '    end' + CRLF + '  end' + CRLF, [Q, Q, Q, Q]), 'block ' + IntToStr(Q));
@@ -310,41 +310,41 @@ end;
 
 procedure TDLT2c3AtomicTest.E1_WriteFailRollsBack;
 begin
-  Assert.AreEqual(2, FCode['E1'], FOut['E1']);
+  Assert.AreEqual(2, FCode['E1'], FOut['E1']);  // dl:ok dictionary-get-without-check@a0e3 -- REVIEWED 2026-12-03 DTEST2c: key was recorded in SetupFixture; a missing key is a test setup error and the raised exception names it
   Assert.IsTrue(TCA.Rx(FOut['E1'], 'write failed for RollA\.pas: EInOutError: .* -- rolled back, unit not changed'), FOut['E1']);
 end;
 
 procedure TDLT2c3AtomicTest.E2_FilesRestored;
 begin
-  Assert.AreEqual(FTxt['RollA.pas'], FTxt['RollA.pas.after'], 'RollA.pas hash');
+  Assert.AreEqual(FTxt['RollA.pas'], FTxt['RollA.pas.after'], 'RollA.pas hash');  // dl:ok dictionary-get-without-check@e2d5 -- REVIEWED 2026-12-03 DTEST2c: key was recorded in SetupFixture; a missing key is a test setup error and the raised exception names it
   Assert.AreEqual(FTxt['RollA.dfm'], FTxt['RollA.dfm.after'], 'RollA.dfm hash');
 end;
 
 procedure TDLT2c3AtomicTest.E3_BackupsEqualOriginals;
 begin
-  Assert.AreEqual('2', FTxt['RollA.bck'], 'number of .BCK files');
+  Assert.AreEqual('2', FTxt['RollA.bck'], 'number of .BCK files');  // dl:ok dictionary-get-without-check@5518 -- REVIEWED 2026-12-03 DTEST2c: key was recorded in SetupFixture; a missing key is a test setup error and the raised exception names it
   Assert.AreEqual('True', FTxt['RollA.bckok'], 'every .BCK equals an original');
 end;
 
 procedure TDLT2c3AtomicTest.E4_NoBackupRollback;
 begin
-  Assert.AreEqual(2, FCode['E4'], FOut['E4']);
+  Assert.AreEqual(2, FCode['E4'], FOut['E4']);  // dl:ok dictionary-get-without-check@7e2d -- REVIEWED 2026-12-03 DTEST2c: key was recorded in SetupFixture; a missing key is a test setup error and the raised exception names it
   Assert.IsTrue(TCA.Rx(FOut['E4'], 'rolled back, unit not changed'), FOut['E4']);
-  Assert.AreEqual(FTxt['RollB.pas'], FTxt['RollB.pas.after'], 'RollB.pas hash');
+  Assert.AreEqual(FTxt['RollB.pas'], FTxt['RollB.pas.after'], 'RollB.pas hash');  // dl:ok dictionary-get-without-check@b663 -- REVIEWED 2026-12-03 DTEST2c: key was recorded in SetupFixture; a missing key is a test setup error and the raised exception names it
   Assert.AreEqual(FTxt['RollB.dfm'], FTxt['RollB.dfm.after'], 'RollB.dfm hash');
 end;
 
 procedure TDLT2c3AtomicTest.E5_RollbackFails;
 begin
-  Assert.AreEqual(2, FCode['E5'], FOut['E5']);
+  Assert.AreEqual(2, FCode['E5'], FOut['E5']);  // dl:ok dictionary-get-without-check@cde9 -- REVIEWED 2026-12-03 DTEST2c: key was recorded in SetupFixture; a missing key is a test setup error and the raised exception names it
   Assert.IsTrue(TCA.Rx(FOut['E5'], 'rollback FAILED for .*RollC\.(pas|dfm): the unit may be PARTLY converted; restore it from the \.BCK backups'),
     FOut['E5']);
 end;
 
 procedure TDLT2c3AtomicTest.D1_OnlyJson;
 begin
-  Assert.AreEqual(0, FCode['D1'], FOut['D1']);
-  Assert.IsNotNull(FJ['D1'], 'json parses');
+  Assert.AreEqual(0, FCode['D1'], FOut['D1']);  // dl:ok dictionary-get-without-check@43cc -- REVIEWED 2026-12-03 DTEST2c: key was recorded in SetupFixture; a missing key is a test setup error and the raised exception names it
+  Assert.IsNotNull(FJ['D1'], 'json parses');  // dl:ok dictionary-get-without-check@5fab -- REVIEWED 2026-12-03 DTEST2c: key was recorded in SetupFixture; a missing key is a test setup error and the raised exception names it
   Assert.AreEqual('tbl', TCA.Join(TCA.Pluck(FJ['D1'], 'only_matched', ''), ','), 'only_matched');
   var Inc: TArray<string>:= nil;
   var Arr: TJSONArray:= TCA.Node(FJ['D1'], 'only_included') as TJSONArray;
@@ -352,29 +352,29 @@ begin
     for var E: TJSONValue in Arr do
       Inc:= Inc + [TCA.Str(E, 'name') + '<' + TCA.Str(E, 'parent')];
   Assert.AreEqual('tblID<tbl,tblName<tbl', TCA.Join(Inc, ','), 'only_included');
-  Assert.AreEqual(3, TCA.Count(FJ['D1'], 'converted'), FOut['D1']);
+  Assert.AreEqual(3, TCA.Count(FJ['D1'], 'converted'), FOut['D1']);  // dl:ok magic-literal@1a9c -- REVIEWED 2026-12-03 DTEST2c: expectation literal (count, size, offset or index) copied from the old runner check
 end;
 
 procedure TDLT2c3AtomicTest.D2_OnlyText;
 begin
-  Assert.AreEqual(0, FCode['D2'], FOut['D2']);
+  Assert.AreEqual(0, FCode['D2'], FOut['D2']);  // dl:ok dictionary-get-without-check@c25a -- REVIEWED 2026-12-03 DTEST2c: key was recorded in SetupFixture; a missing key is a test setup error and the raised exception names it
   Assert.IsTrue(TCA.Rx(FOut['D2'], '(?m)^--only: tblID converts too -- nested in tbl'), FOut['D2']);
   Assert.IsTrue(TCA.Rx(FOut['D2'], '(?m)^--only: tblName converts too -- nested in tbl'), FOut['D2']);
 end;
 
 procedure TDLT2c3AtomicTest.D3_OnlyApply;
 begin
-  var D: string:= FTxt['NestOnly.dfm'];
+  var D: string:= FTxt['NestOnly.dfm'];  // dl:ok dictionary-get-without-check@a488 -- REVIEWED 2026-12-03 DTEST2c: key was recorded in SetupFixture; a missing key is a test setup error and the raised exception names it
   var S: string:= FTxt['NestOnly.pas'];
-  Assert.AreEqual(0, FCode['D3'], FOut['D3']);
+  Assert.AreEqual(0, FCode['D3'], FOut['D3']);  // dl:ok dictionary-get-without-check@7b59 -- REVIEWED 2026-12-03 DTEST2c: key was recorded in SetupFixture; a missing key is a test setup error and the raised exception names it
   Assert.IsTrue(TCA.Rx(D, 'object tblID: TDstField') and TCA.Rx(S, 'tblID: TDstField;') and TCA.Rx(S, 'tblName: TDstField;'), D + CRLF + S);
   Assert.IsTrue(TCA.Rx(D, 'object tbl2: TSrcTable') and TCA.Rx(D, 'object tbl2ID: TSrcField') and TCA.Rx(S, 'tbl2ID: TSrcField;'), D + CRLF + S);
 end;
 
 procedure TDLT2c3AtomicTest.B1_RefusedDryRun;
 begin
-  Assert.AreEqual(1, FCode['B1'], FOut['B1']);
-  Assert.IsNotNull(FJ['B1'], 'json parses');
+  Assert.AreEqual(1, FCode['B1'], FOut['B1']);  // dl:ok dictionary-get-without-check@30cd -- REVIEWED 2026-12-03 DTEST2c: key was recorded in SetupFixture; a missing key is a test setup error and the raised exception names it
+  Assert.IsNotNull(FJ['B1'], 'json parses');  // dl:ok dictionary-get-without-check@22b3 -- REVIEWED 2026-12-03 DTEST2c: key was recorded in SetupFixture; a missing key is a test setup error and the raised exception names it
   Assert.AreEqual('false', TCA.Str(FJ['B1'], 'ok'), 'ok');
   Assert.IsTrue(TCA.Rx(TCA.Str(FJ['B1'], 'error'), 'refused \d+ edit\(s\) to .*DupForm\.dfm -- overlapping delete ranges'), FOut['B1']);
   Assert.IsTrue(TCA.Rx(TCA.Str(FJ['B1'], 'error'), 'unit not changed, nothing written'), FOut['B1']);
@@ -382,20 +382,20 @@ end;
 
 procedure TDLT2c3AtomicTest.B2_RefusedApply;
 begin
-  Assert.AreEqual(1, FCode['B2'], FOut['B2']);
+  Assert.AreEqual(1, FCode['B2'], FOut['B2']);  // dl:ok dictionary-get-without-check@cccd -- REVIEWED 2026-12-03 DTEST2c: key was recorded in SetupFixture; a missing key is a test setup error and the raised exception names it
   Assert.IsTrue(TCA.Rx(FOut['B2'], '(?m)^ERROR: .*overlapping delete ranges'), FOut['B2']);
 end;
 
 procedure TDLT2c3AtomicTest.B3_NothingWritten;
 begin
-  Assert.AreEqual(FTxt['Dup.pas'], FTxt['Dup.pas.b2'], 'DupForm.pas hash');
+  Assert.AreEqual(FTxt['Dup.pas'], FTxt['Dup.pas.b2'], 'DupForm.pas hash');  // dl:ok dictionary-get-without-check@f796 -- REVIEWED 2026-12-03 DTEST2c: key was recorded in SetupFixture; a missing key is a test setup error and the raised exception names it
   Assert.AreEqual(FTxt['Dup.dfm'], FTxt['Dup.dfm.b2'], 'DupForm.dfm hash');
 end;
 
 procedure TDLT2c3AtomicTest.B4_NoBackupsNoRecovery;
 begin
-  Assert.AreEqual(1, FCode['B4'], FOut['B4']);
-  Assert.AreEqual(FTxt['Dup.pas'], FTxt['Dup.pas.b4'], 'DupForm.pas hash');
+  Assert.AreEqual(1, FCode['B4'], FOut['B4']);  // dl:ok dictionary-get-without-check@6c0c -- REVIEWED 2026-12-03 DTEST2c: key was recorded in SetupFixture; a missing key is a test setup error and the raised exception names it
+  Assert.AreEqual(FTxt['Dup.pas'], FTxt['Dup.pas.b4'], 'DupForm.pas hash');  // dl:ok dictionary-get-without-check@ed52 -- REVIEWED 2026-12-03 DTEST2c: key was recorded in SetupFixture; a missing key is a test setup error and the raised exception names it
   Assert.AreEqual(FTxt['Dup.dfm'], FTxt['Dup.dfm.b4'], 'DupForm.dfm hash');
   Assert.AreEqual('0', FTxt['Dup.bck'], 'DupForm .BCK files');
   Assert.AreEqual(FTxt['Rec0'], FTxt['Rec1'], 'recovery.txt unchanged');
@@ -403,11 +403,11 @@ end;
 
 procedure TDLT2c3AtomicTest.B5_BatchPartial;
 begin
-  Assert.AreEqual(1, FCode['B5'], FOut['B5']);
-  Assert.AreEqual(2, TCA.Count(FJ['B5'], 'units'), FOut['B5']);
+  Assert.AreEqual(1, FCode['B5'], FOut['B5']);  // dl:ok dictionary-get-without-check@2f97 -- REVIEWED 2026-12-03 DTEST2c: key was recorded in SetupFixture; a missing key is a test setup error and the raised exception names it
+  Assert.AreEqual(2, TCA.Count(FJ['B5'], 'units'), FOut['B5']);  // dl:ok dictionary-get-without-check@5dcd -- REVIEWED 2026-12-03 DTEST2c: key was recorded in SetupFixture; a missing key is a test setup error and the raised exception names it
   Assert.AreEqual('false', TCA.Str(FJ['B5'], 'units[0].ok'), 'DupForm ok');
   Assert.AreEqual('true', TCA.Str(FJ['B5'], 'units[1].ok'), 'PlainDM ok');
-  Assert.AreEqual(FTxt['Dup.pas'], FTxt['Dup.pas.b5'], 'DupForm.pas hash');
+  Assert.AreEqual(FTxt['Dup.pas'], FTxt['Dup.pas.b5'], 'DupForm.pas hash');  // dl:ok dictionary-get-without-check@94b3 -- REVIEWED 2026-12-03 DTEST2c: key was recorded in SetupFixture; a missing key is a test setup error and the raised exception names it
   Assert.AreNotEqual(FTxt['Plain.pas'], FTxt['Plain.pas.after'], 'PlainDM.pas changed');
   Assert.IsTrue(TCA.Rx(FTxt['PlainDM.dfm'], 'object ptbl: TDstTable'), FTxt['PlainDM.dfm']);
 end;

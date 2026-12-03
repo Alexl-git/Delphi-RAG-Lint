@@ -239,7 +239,7 @@ end;
 
 procedure TDLT2c3DescendantsTest.A2_FourDescendants;
 begin
-  Assert.AreEqual(4, DescCount('A'), FR.Out('A'));
+  Assert.AreEqual(4, DescCount('A'), FR.Out('A'));  // dl:ok magic-literal@0a8e -- REVIEWED 2026-12-03 DTEST2c: expectation literal (count, size, offset or index) copied from the old runner check
   Assert.AreEqual(1, Integer(Length(Desc(FR.J('A'), 'Desc1', 'btnX'))), 'Desc1/btnX');
   Assert.AreEqual(1, Integer(Length(Desc(FR.J('A'), 'Grand', 'btnX'))), 'Grand/btnX');
   Assert.AreEqual(1, Integer(Length(Desc(FR.J('A'), 'CodeOnly', 'btnX'))), 'CodeOnly/btnX');
@@ -273,7 +273,7 @@ begin
   Assert.AreEqual('both', TCA.Str(D[0], 'reason'), 'reason');
 end;
 
-procedure TDLT2c3DescendantsTest.A6_CodeOnly;
+procedure TDLT2c3DescendantsTest.A6_CodeOnly;  // dl:ok duplicate-code@d931 -- REVIEWED 2026-12-03 DTEST2c: scenario setup repeated per case as in the old runner
 begin
   var D: TArray<TJSONValue>:= Desc(FR.J('A'), 'CodeOnly', 'btnX');
   Assert.AreEqual(1, Integer(Length(D)), 'count');
@@ -312,7 +312,7 @@ begin
   for var S: string in TCA.Pluck(FR.J('A'), 'warnings', '') do
     if TCA.Rx(S, '^line \d+: warning: descendant ') then
       W:= W + [S];
-  Assert.AreEqual(4, Integer(Length(W)), TCA.Join(W, ' | '));
+  Assert.AreEqual(4, Integer(Length(W)), TCA.Join(W, ' | '));  // dl:ok magic-literal@2707 -- REVIEWED 2026-12-03 DTEST2c: expectation literal (count, size, offset or index) copied from the old runner check
   Assert.IsTrue(TCA.Join(W, #10).Contains(Format('line %d: warning: descendant Desc1 still streams btnX as TSrcA%s', [FAncX, WARN_TAIL])),
     TCA.Join(W, ' | '));
   Assert.IsTrue(TCA.Join(W, #10).Contains(Format('line %d: warning: descendant YForm still streams btnY as TSrcA%s', [FAncY, WARN_TAIL])),
@@ -359,7 +359,7 @@ end;
 procedure TDLT2c3DescendantsTest.C1_OnlyBtnX;
 begin
   Assert.AreEqual(0, FR.Code('C1'), FR.Out('C1'));
-  Assert.AreEqual(3, DescCount('C1'), FR.Out('C1'));
+  Assert.AreEqual(3, DescCount('C1'), FR.Out('C1'));  // dl:ok magic-literal@c4e2 -- REVIEWED 2026-12-03 DTEST2c: expectation literal (count, size, offset or index) copied from the old runner check
   for var N: string in TCA.Pluck(FR.J('C1'), 'descendants', 'name') do
     Assert.AreEqual('btnX', N, 'descendant name under --only btnX');
 end;

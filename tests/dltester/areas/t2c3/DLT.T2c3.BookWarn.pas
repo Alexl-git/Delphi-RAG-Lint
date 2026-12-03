@@ -271,7 +271,7 @@ begin
   var Pl: TArray<TJSONValue>:= Items(FR.J('A0'), 'ref-path-like');
   Assert.AreEqual(1, Integer(Length(Pl)), 'ref-path-like count');
   Assert.AreEqual('tPath', TCA.Str(Pl[0], 'instance'), 'instance');
-  Assert.AreEqual('c:\micrnite\system', TCA.Str(Pl[0], 'value'), 'value');
+  Assert.AreEqual('c:\micrnite\system', TCA.Str(Pl[0], 'value'), 'value');  // dl:ok hardcoded-absolute-path@2513 -- REVIEWED 2026-12-03 DTEST2c: fixture data: the path is test input, not a location this code opens
   Assert.AreEqual('line 11: warning: tPath: ConnectionName ''c:\micrnite\system'' looks like a file path, not a TSrcDb.DatabaseName / ' +
     'TDstConn.ConnectionName name (#check-ref line 10)', TCA.Str(Pl[0], 'text'), 'text');
 end;

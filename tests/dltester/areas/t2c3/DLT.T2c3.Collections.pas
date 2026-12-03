@@ -148,14 +148,14 @@ procedure TDLT2c3CollectionsTest.A3_ApplyCarriesItems;
 begin
   Assert.AreEqual(0, FR.Code('A3'), FR.Out('A3'));
   Assert.IsTrue(TCA.Rx(FCarryDfm, 'object ds: TDstSet'), FCarryDfm);
-  Assert.AreEqual(3, Items(FCarryDfm), FCarryDfm);
+  Assert.AreEqual(3, Items(FCarryDfm), FCarryDfm);  // dl:ok magic-literal@f311 -- REVIEWED 2026-12-03 DTEST2c: expectation literal (count, size, offset or index) copied from the old runner check
   Assert.IsTrue(TCA.Rx(FCarryDfm, 'Name = ''Code''') and TCA.Rx(FCarryDfm, 'Size = 40'), FCarryDfm);
 end;
 
 procedure TDLT2c3CollectionsTest.A4_ItemLinksBeatIgnore;
 begin
   Assert.AreEqual(0, FR.Code('A4'), FR.Out('A4'));
-  Assert.AreEqual(3, Items(FCarryIgnDfm), FCarryIgnDfm);
+  Assert.AreEqual(3, Items(FCarryIgnDfm), FCarryIgnDfm);  // dl:ok magic-literal@b885 -- REVIEWED 2026-12-03 DTEST2c: expectation literal (count, size, offset or index) copied from the old runner check
 end;
 
 procedure TDLT2c3CollectionsTest.B1_DroppedLoudly;

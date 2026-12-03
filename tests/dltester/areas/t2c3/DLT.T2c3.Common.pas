@@ -190,24 +190,28 @@ begin
   var R: TDLRunResult:= TDLEngine.Run(pArgs, pWork);
   FCode.AddOrSetValue(pKey, R.ExitCode);
   FOut.AddOrSetValue(pKey, R.Both);
-  if FJson.ContainsKey(pKey) then
-    FJson[pKey].Free;
+  var Old: TJSONValue;
+  if FJson.TryGetValue(pKey, Old) then
+    Old.Free;
   FJson.AddOrSetValue(pKey, TCA.Json(R.Both));
 end;
 
 function TCARuns.Code(const pKey: string): Integer;
 begin
-  Result:= FCode[pKey];
+  if not FCode.TryGetValue(pKey, Result) then
+    raise EArgumentException.Create('no run recorded under key ' + pKey);
 end;
 
 function TCARuns.Out(const pKey: string): string;
 begin
-  Result:= FOut[pKey];
+  if not FOut.TryGetValue(pKey, Result) then
+    raise EArgumentException.Create('no run recorded under key ' + pKey);
 end;
 
 function TCARuns.J(const pKey: string): TJSONValue;
 begin
-  Result:= FJson[pKey];
+  if not FJson.TryGetValue(pKey, Result) then
+    raise EArgumentException.Create('no run recorded under key ' + pKey);
 end;
 class function TCA.Fixture(const pSet, pName: string): string;
 begin
@@ -260,7 +264,8 @@ begin
   try
     Result:= TJSONObject.ParseJSONValue(pText.Substring(B, E - B + 1));
   except
-    Result:= nil;
+    on EJSONException do
+      Result:= nil;
   end;
 end;
 
@@ -283,16 +288,13 @@ begin
     end;
     if Name <> '' then
     begin
-      if not (Result is TJSONObject) then
+      if Result is not TJSONObject then
         Exit(nil);
       Result:= TJSONObject(Result).GetValue(Name);
     end;
     if (Idx >= 0) and (Result <> nil) then
     begin
-      if (Result is TJSONArray) and (Idx < TJSONArray(Result).Count) then
-        Result:= TJSONArray(Result).Items[Idx]
-      else
-        Result:= nil;
+      Result:= if (Result is TJSONArray) and (Idx < TJSONArray(Result).Count) then TJSONArray(Result).Items[Idx] else nil;
     end;
   end;
 end;
@@ -300,10 +302,7 @@ end;
 class function TCA.Str(pRoot: TJSONValue; const pPath: string): string;
 begin
   var V: TJSONValue:= Node(pRoot, pPath);
-  if (V = nil) or (V is TJSONNull) then
-    Result:= ''
-  else
-    Result:= V.Value;
+  Result:= if (V = nil) or (V is TJSONNull) then '' else V.Value;
   if (V <> nil) and (V is TJSONBool) then
     Result:= V.ToString;
 end;
@@ -311,10 +310,7 @@ end;
 class function TCA.Count(pRoot: TJSONValue; const pPath: string): Integer;
 begin
   var V: TJSONValue:= Node(pRoot, pPath);
-  if V is TJSONArray then
-    Result:= TJSONArray(V).Count
-  else
-    Result:= 0;
+  Result:= if V is TJSONArray then TJSONArray(V).Count else 0;
 end;
 
 class function TCA.Pluck(pRoot: TJSONValue; const pArray, pMember: string): TArray<string>;

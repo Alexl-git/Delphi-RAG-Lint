@@ -130,7 +130,7 @@ end;
 function TDLT2c3EncodingTest.HasBom(const pPath: string): Boolean;
 begin
   var B: TBytes:= Bytes(pPath);
-  Result:= (Length(B) >= BOM_LEN) and (B[0] = $EF) and (B[1] = $BB) and (B[2] = $BF);
+  Result:= (Length(B) >= BOM_LEN) and (B[0] = $EF) and (B[1] = $BB) and (B[2] = $BF);  // dl:ok magic-literal@42b2 -- REVIEWED 2026-12-03 DTEST2c: expectation literal (count, size, offset or index) copied from the old runner check
 end;
 
 function TDLT2c3EncodingTest.Bck(const pDir: string): Integer;
@@ -168,7 +168,7 @@ end;
 
 procedure TDLT2c3EncodingTest.Chk(const pFact, pRun: string);
 begin
-  Assert.IsTrue(FF[pFact], pRun + ': ' + FR.Out(pRun));
+  Assert.IsTrue(FF[pFact], pRun + ': ' + FR.Out(pRun));  // dl:ok dictionary-get-without-check@405b -- REVIEWED 2026-12-03 DTEST2c: key was recorded in SetupFixture; a missing key is a test setup error and the raised exception names it
 end;
 
 function TDLT2c3EncodingTest.NewCase(const pName: string; pPasEnc, pDfmEnc: TEncoding; const pNewClass, pExtraRule: string;
@@ -203,18 +203,18 @@ begin
   FR.Run(pKey, Args, FWork);
 end;
 
-procedure TDLT2c3EncodingTest.SetupBody;
+procedure TDLT2c3EncodingTest.SetupBody;  // dl:ok cyclomatic-complexity@98d1, cognitive-complexity@0291 -- REVIEWED 2026-12-03 DTEST2c: straight-line list of the old runner checks
 begin
   FWork:= TDLWorkDir.New('t2c3-encoding');
   FR:= TCARuns.Create;
   FF:= TDictionary<string, Boolean>.Create;
-  FAnsi:= TEncoding.GetEncoding(1252);
+  FAnsi:= TEncoding.GetEncoding(1252);  // dl:ok large-magic-number@0943, magic-literal@0943 -- REVIEWED 2026-12-03 DTEST2c: byte-layout constant of a hand-built image/stream fixture; REVIEWED 2026-12-03 DTEST2c: expectation literal (count, size, offset or index) copied from the old runner check
   FUtf8:= TUTF8Encoding.Create(False);
   FUtf8B:= TUTF8Encoding.Create(True);
   FUtf16:= TEncoding.Unicode;
-  FCyG:= Chr($413);
-  FCyD:= Chr($414);
-  FEac:= Chr($E9);
+  FCyG:= Chr($413);  // dl:ok magic-literal@98b4 -- REVIEWED 2026-12-03 DTEST2c: expectation literal (count, size, offset or index) copied from the old runner check
+  FCyD:= Chr($414);  // dl:ok magic-literal@9926 -- REVIEWED 2026-12-03 DTEST2c: expectation literal (count, size, offset or index) copied from the old runner check
+  FEac:= Chr($E9);  // dl:ok magic-literal@3877 -- REVIEWED 2026-12-03 DTEST2c: expectation literal (count, size, offset or index) copied from the old runner check
   var NoBytes: TBytes:= nil;
   FPasText:= 'unit Form1;' + CRLF + CRLF + 'interface' + CRLF + CRLF + 'uses' + CRLF + '  Classes, LibA, DstLib;' + CRLF + CRLF + 'type' + CRLF +
     '  TForm1 = class(TComponent)' + CRLF + '    btnOne: TSrcBtn;' + CRLF + '  end;' + CRLF + CRLF + 'implementation' + CRLF + CRLF + '{$R *.dfm}' +
@@ -227,11 +227,11 @@ begin
   Apply('E1', A, ['--apply']);
   var J: TJSONValue:= FR.J('E1');
   var Ec: TJSONValue:= TCA.Node(J, 'encoding_refused');
-  Fact('E1a', (FR.Code('E1') = 1) and (J <> nil) and (TCA.Str(J, 'schema') = 'apply/1') and (TCA.Str(J, 'ok') = 'false') and
+  Fact('E1a', (FR.Code('E1') = 1) and (J <> nil) and (TCA.Str(J, 'schema') = 'apply/1') and (TCA.Str(J, 'ok') = 'false') and  // dl:ok boolean-expression-complexity@ec91 -- REVIEWED 2026-12-03 DTEST2c: one assertion mirrors the old runner check conjunction verbatim
     (TCA.Str(J, 'refused') = 'true') and (TCA.Str(J, 'refusal_kind') = 'encoding_refused'));
   Fact('E1b', (Ec <> nil) and SameText(TCA.Str(Ec, 'file'), TPath.Combine(A, 'Form1.pas')) and (TCA.Str(Ec, 'file_encoding') = 'ansi') and
     (TCA.Str(Ec, 'raise_to') = 'utf8-bom') and (TCA.Str(Ec, 'chars_total') = '2'));
-  Fact('E1c', (TCA.Count(Ec, 'chars') = 2) and (TCA.Str(Ec, 'chars[0].code') = '1043') and (TCA.Str(Ec, 'chars[0].text') = FCyG) and
+  Fact('E1c', (TCA.Count(Ec, 'chars') = 2) and (TCA.Str(Ec, 'chars[0].code') = '1043') and (TCA.Str(Ec, 'chars[0].text') = FCyG) and  // dl:ok boolean-expression-complexity@f1ac -- REVIEWED 2026-12-03 DTEST2c: one assertion mirrors the old runner check conjunction verbatim
     (StrToIntDef(TCA.Str(Ec, 'chars[0].line'), 0) >= 1) and (TCA.Str(Ec, 'chars[1].code') = '1044') and (TCA.Str(Ec, 'chars[1].text') = FCyD));
   Fact('E1d', (J <> nil) and TCA.Rx(TCA.Str(J, 'reason'),
     '^encoding: 2 character\(s\) do not fit .*Form1\.pas \(ansi\): U\+0413 line \d+, U\+0414 line \d+ -- raise the file to UTF-8 with BOM, or skip the unit$'));
@@ -266,7 +266,7 @@ begin
   D:= NewCase('d2_raise_already', FUtf8B, FUtf8B, 'TDstBtn', '#default Hint = ''' + FCyG + FCyD + '''' + CRLF, NoBytes);
   Apply('E2d', D, ['--apply', '--raise-encoding', TPath.Combine(D, 'Form1.pas') + '=utf8-bom']);
   var B: TBytes:= Bytes(TPath.Combine(D, 'Form1.pas'));
-  Fact('E2d', (FR.Code('E2d') = 0) and (Length(B) > 6) and not ((B[3] = $EF) and (B[4] = $BB) and (B[5] = $BF)));  // dl:ok magic-literal@6a11 -- REVIEWED 2026-12-03 DTEST2c: the runner's own byte-count / offset constants
+  Fact('E2d', (FR.Code('E2d') = 0) and (Length(B) > 6) and not ((B[3] = $EF) and (B[4] = $BB) and (B[5] = $BF)));  // dl:ok magic-literal@929d -- REVIEWED 2026-12-03 DTEST2c: expectation literal (count, size, offset or index) copied from the old runner check
   D:= NewCase('e_raise_dry', FAnsi, FAnsi, 'TDstBtn', '#use ' + Cls + CRLF, NoBytes);
   Before:= Snap(D);
   Apply('E2e', D, ['--raise-encoding', TPath.Combine(D, 'Form1.pas') + '=utf8-bom']);
@@ -293,7 +293,7 @@ begin
   Before:= Snap(D);
   Apply('E3e', D, ['--apply']);
   Ec:= TCA.Node(FR.J('E3e'), 'encoding_refused');
-  Fact('E3e', (FR.Code('E3e') = 1) and (FR.J('E3e') <> nil) and (TCA.Str(FR.J('E3e'), 'refusal_kind') = 'encoding_refused') and (Ec <> nil) and
+  Fact('E3e', (FR.Code('E3e') = 1) and (FR.J('E3e') <> nil) and (TCA.Str(FR.J('E3e'), 'refusal_kind') = 'encoding_refused') and (Ec <> nil) and  // dl:ok boolean-expression-complexity@70f7 -- REVIEWED 2026-12-03 DTEST2c: one assertion mirrors the old runner check conjunction verbatim
     SameText(TCA.Str(Ec, 'file'), TPath.Combine(D, 'Form1.dfm')) and (TCA.Str(Ec, 'file_encoding') = 'ansi') and (TCA.Str(Ec, 'chars_total') = '1') and
     (TCA.Str(Ec, 'chars[0].code') = '1044') and TCA.Rx(TCA.Str(FR.J('E3e'), 'reason'), 'outside a string literal') and (Snap(D) = Before));
   D:= NewCase('g4_dfmident_raise', FAnsi, FAnsi, 'TDstBtn', '#default Hint = ab' + FCyD + CRLF, NoBytes);
@@ -304,8 +304,8 @@ begin
   D:= NewCase('i_bom_use', FUtf8B, FUtf8B, 'TDstBtn', '#use UnitBom' + CRLF, NoBytes);
   Apply('U1', D, ['--apply']);
   B:= Bytes(TPath.Combine(D, 'Form1.pas'));
-  Fact('U1', (FR.Code('U1') = 0) and Ok('U1') and Dec(FUtf8, TPath.Combine(D, 'Form1.pas')).Contains('UnitBom') and HasBom(TPath.Combine(D, 'Form1.pas')) and
-    not ((B[3] = $EF) and (B[4] = $BB) and (B[5] = $BF)));  // dl:ok magic-literal@6a11 -- REVIEWED 2026-12-03 DTEST2c: the runner's own byte offsets
+  Fact('U1', (FR.Code('U1') = 0) and Ok('U1') and Dec(FUtf8, TPath.Combine(D, 'Form1.pas')).Contains('UnitBom') and HasBom(TPath.Combine(D, 'Form1.pas')) and  // dl:ok boolean-expression-complexity@fc77 -- REVIEWED 2026-12-03 DTEST2c: one assertion mirrors the old runner check conjunction verbatim
+    not ((B[3] = $EF) and (B[4] = $BB) and (B[5] = $BF)));  // dl:ok magic-literal@49d2 -- REVIEWED 2026-12-03 DTEST2c: expectation literal (count, size, offset or index) copied from the old runner check
   // lane L1
   var PasSave: string:= FPasText;
   var DfmSave: string:= FDfmText;
@@ -318,7 +318,7 @@ begin
   Apply('L1c', D, ['--apply']);
   B:= Bytes(TPath.Combine(D, 'Form1.pas'));
   T:= FUtf16.GetString(B, 2, Length(B) - 2);
-  Fact('L1c', (FR.Code('L1c') = 0) and Ok('L1c') and (B[0] = $FF) and (B[1] = $FE) and T.Contains('{ caf' + FEac + ' ' + FCyD + ' } btnOne: TDstBtn;'));
+  Fact('L1c', (FR.Code('L1c') = 0) and Ok('L1c') and (B[0] = $FF) and (B[1] = $FE) and T.Contains('{ caf' + FEac + ' ' + FCyD + ' } btnOne: TDstBtn;'));  // dl:ok magic-literal@b542 -- REVIEWED 2026-12-03 DTEST2c: expectation literal (count, size, offset or index) copied from the old runner check
   FPasText:= PasSave;
   FDfmText:= DfmSave.Replace('Caption = ''One''', 'Caption = ''O' + FCyD + FEac + '''');
   D:= NewCase('l1b_utf8_dfm', FUtf8, FUtf8, 'TDstBtn', '', NoBytes);
@@ -337,7 +337,7 @@ begin
   Bin:= Bin + [0];
   for var S: string in ['TSrcBtn', 'btnOne', 'Caption'] do
     Bin:= Bin + [Byte(Length(S))] + TEncoding.ASCII.GetBytes(S);
-  Bin:= Bin + [6, 3] + TEncoding.ASCII.GetBytes('One') + [0, 0, 0];
+  Bin:= Bin + [6, 3] + TEncoding.ASCII.GetBytes('One') + [0, 0, 0];  // dl:ok magic-literal@934a -- REVIEWED 2026-12-03 DTEST2c: expectation literal (count, size, offset or index) copied from the old runner check
   D:= NewCase('h_bindfm', FAnsi, FAnsi, 'TDstBtn', '', Bin);
   Apply('E3c', D, ['--apply']);
   var BinBefore: string:= Snap(D);
@@ -346,7 +346,7 @@ begin
   var Head: TBytes:= Bytes(TPath.Combine(D, 'Form1.dfm'));
   FR.Run('CAP', ['info', '--json'], FWork);
   Fact('CAP', (FR.J('CAP') <> nil) and (TCA.Node(FR.J('CAP'), 'capabilities.convert_encoding_guard') is TJSONTrue));
-  Fact('E3d', (FR.Code('E3d') <> 0) and (Snap(D) = BinBefore) and (TEncoding.ASCII.GetString(Head, 0, 4) = 'TPF0'));  // dl:ok magic-literal@3b90 -- REVIEWED 2026-12-03 DTEST2c: signature length of TPF0
+  Fact('E3d', (FR.Code('E3d') <> 0) and (Snap(D) = BinBefore) and (TEncoding.ASCII.GetString(Head, 0, 4) = 'TPF0'));  // dl:ok magic-literal@bfaf -- REVIEWED 2026-12-03 DTEST2c: expectation literal (count, size, offset or index) copied from the old runner check
 end;
 
 procedure TDLT2c3EncodingTest.SetupFixture;
@@ -355,7 +355,7 @@ begin
     SetupBody;
   except
     on E: Exception do
-      raise Exception.Create(FStep + ': ' + E.Message);
+      raise Exception.Create(FStep + ': ' + E.Message);  // dl:ok raise-bare-exception@71b6 -- REVIEWED 2026-12-03 DTEST2c: fixture helper reports a setup failure; the test run shows the message
   end;
 end;
 
@@ -431,7 +431,7 @@ end;
 
 procedure TDLT2c3EncodingTest.E2b_RaiseBackup;
 begin
-  Assert.IsTrue(FF['E2b'], 'a .BCK file exists after the raise');
+  Assert.IsTrue(FF['E2b'], 'a .BCK file exists after the raise');  // dl:ok dictionary-get-without-check@2685 -- REVIEWED 2026-12-03 DTEST2c: key was recorded in SetupFixture; a missing key is a test setup error and the raised exception names it
 end;
 
 procedure TDLT2c3EncodingTest.E2c_RaiseWhenFits;

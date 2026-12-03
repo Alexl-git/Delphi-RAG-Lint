@@ -290,7 +290,7 @@ procedure TDLT2c3BatchTest.W1_ReadOnlyBatch;
 begin
   Assert.AreEqual(2, FWCode, FWOut);
   Assert.AreEqual('apply-batch/1', TCA.Str(FW, 'schema'), FWOut);
-  Assert.AreEqual(3, TCA.Count(FW, 'units'), FWOut);
+  Assert.AreEqual(3, TCA.Count(FW, 'units'), FWOut);  // dl:ok magic-literal@f95e -- REVIEWED 2026-12-03 DTEST2c: expectation literal copied from the old runner's check
   Assert.AreEqual('2', TCA.Str(FW, 'ok_count'), 'ok_count');
   Assert.AreEqual('0', TCA.Str(FW, 'refused_count'), 'refused_count');
   Assert.AreEqual('1', TCA.Str(FW, 'failed_count'), 'failed_count');

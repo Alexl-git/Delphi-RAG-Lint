@@ -19,6 +19,13 @@ uses
   DLT.T2c3.DefaultValues,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2c: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.T2c3.Descendants,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2c: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.T2c3.DfmFacts,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2c: area manifest: linked for the unit's initialization (DUnitX fixture registration)
-  DLT.T2c3.Encoding;  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2c: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.T2c3.Encoding,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2c: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.T2c3.GlyphFraming,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2c: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.T2c3.IndexPrecondition,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2c: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.T2c3.InheritedInst,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2c: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.T2c3.InheritedChainBytes,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2c: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.T2c3.InheritedCollection,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2c: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.T2c3.InterfaceUses,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2c: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.T2c3.LinkCarry;  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2c: area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.
