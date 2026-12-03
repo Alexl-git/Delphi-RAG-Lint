@@ -106,6 +106,10 @@ type
     ObjectName : string;
     EventProp  : string;
     HandlerName: string;
+    /// <summary>EXT-DFMEV (1.65): the class of the DFM's ROOT object (`object frmMain: TfrmMain` /
+    /// `inherited` / `inline` -> 'TfrmMain'); every handler in a DFM, child components' included, is a
+    /// method of this class or of one of its ancestors. '' when the root block has no class.</summary>
+    RootClass  : string;
   end;
 
 /// <returns><!-- drag-lint:auto type -->PTSLanguage</returns>
@@ -799,6 +803,9 @@ begin
           if Child.NodeType = 'object' then WalkObject(Child, State, -1, '', True);
         end;
         Result:= State.EventBindings.ToArray;
+        { EXT-DFMEV: stamp the root object's class on every binding (DfmObjects[0] is the root block). }
+        if State.DfmObjects.Count > 0 then
+          for var B:= 0 to High(Result) do Result[B].RootClass:= State.DfmObjects[0].ClassName;
       finally
         State.Free;
       end;

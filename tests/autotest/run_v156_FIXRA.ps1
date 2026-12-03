@@ -69,7 +69,7 @@ try {
     $p = Join-Path $stage $rel
     $orig = [IO.File]::ReadAllBytes($p)
     try {
-      [IO.File]::WriteAllBytes($p, $orig + [Text.Encoding]::ASCII.GetBytes("{ touched }`r`n"))
+      [IO.File]::WriteAllBytes($p, $orig + [Text.Encoding]::ASCII.GetBytes("touched`r`n"))   # a CODE token: since v165 X16 the guard ignores a comment-only touch
       $r = RunGuard
       Check "F4 a touched $rel makes the guard FAIL" ($r.Code -ne 0) 'guard stayed green'
     } finally { [IO.File]::WriteAllBytes($p, $orig) }
@@ -78,7 +78,7 @@ try {
   $lintPas = (Get-ChildItem (Join-Path $stage 'src\lint') -Filter *.pas | Select-Object -First 1).FullName
   $orig = [IO.File]::ReadAllBytes($lintPas)
   try {
-    [IO.File]::WriteAllBytes($lintPas, $orig + [Text.Encoding]::ASCII.GetBytes("{ touched }`r`n"))
+    [IO.File]::WriteAllBytes($lintPas, $orig + [Text.Encoding]::ASCII.GetBytes("touched`r`n"))   # code token (X16: a comment would be vacuous)
     $r = RunGuard
     Check 'F4 control: a touched src\lint unit (outside the surface) leaves the guard green' ($r.Code -eq 0) $r.Out
   } finally { [IO.File]::WriteAllBytes($lintPas, $orig) }

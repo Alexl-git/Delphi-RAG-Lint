@@ -422,12 +422,21 @@ type
       Symbols is append-only during the walk and Emit's Kind / Name are never rewritten. }
     RoutinesByLeaf: TObjectDictionary<string, TList<Integer>>;
     RoutinesIndexed: Integer;
+    { 1.65 EXT165-W2: class / record symbols by LowerCase(QualifiedName) -> their HIGHEST Symbols
+      index. Filled lazily by ClassOrRecordIndex up to ClassesIndexed; exact for the reason above
+      (Kind and QualifiedName are never rewritten after Emit). }
+    ClassesByQName: TDictionary<string, Integer>;
+    ClassesIndexed: Integer;
     constructor Create(const ASource: TBytes);
     destructor Destroy; override;
     { 1.63 F3: the Symbols indices (ascending) of the routine symbols whose Name equals ALeaf
       (SameText); nil when there is none. The list is owned by the state -- do not free or keep
       it across an Emit. Replaces the whole-list scans that made one big unit's parse quadratic. }
     function RoutineCandidates(const ALeaf: string): TList<Integer>;
+    { 1.65 EXT165-W2: the highest Symbols index of a class or record symbol whose QualifiedName
+      equals AQualifiedName (SameText), or -1. Same answer as a backward scan of Symbols, without
+      the scan (ClassBodyOrphanOwner ran it once per orphan class body: quadratic). }
+    function ClassOrRecordIndex(const AQualifiedName: string): Integer;
     { 1.56 EXT-A1: one symbol_extras row for Symbols[ASymbolIdx]. A second call for the same
       symbol adds a second row (the store keeps the last), so each emit site calls it once.
       1.63 FOLD-VREC: AVariantPath = TSymbolExtraRow.VariantPath ('' for every non-field row). }
@@ -471,6 +480,18 @@ begin
   LiteralArgs:= TList<TCallLiteralArgRow>.Create;
   ArgCounts  := TList<TCallArgCountRow  >.Create;
   RoutinesByLeaf:= TObjectDictionary<string, TList<Integer>>.Create([doOwnsValues]);
+  ClassesByQName:= TDictionary<string, Integer>.Create;
+end;
+
+function TWalkState.ClassOrRecordIndex(const AQualifiedName: string): Integer;
+begin
+  while ClassesIndexed < Symbols.Count do
+  begin
+    if Symbols.List[ClassesIndexed].Kind in [skClass, skRecord] then
+      ClassesByQName.AddOrSetValue(LowerCase(Symbols.List[ClassesIndexed].QualifiedName), ClassesIndexed);
+    Inc(ClassesIndexed);
+  end;
+  if not ClassesByQName.TryGetValue(LowerCase(AQualifiedName), Result) then Result:= -1;
 end;
 
 function TWalkState.RoutineCandidates(const ALeaf: string): TList<Integer>;
@@ -535,6 +556,7 @@ begin
   References.Free;
   UsesEntries.Free;
   DiBindings.Free;
+  ClassesByQName.Free;
   RoutinesByLeaf.Free;
   inherited;
 end;
@@ -2392,8 +2414,7 @@ begin
   SplitGenericName(NodeText(NameNode, AState.Source), TypeName, GenParams);
   if TypeName = '' then Exit;
   var QName:= if AParentQualifiedName <> '' then AParentQualifiedName + '.' + TypeName else TypeName;
-  for var i:= AState.Symbols.Count - 1 downto 0 do
-    if (AState.Symbols[i].Kind in [skClass, skRecord]) and SameText(AState.Symbols[i].QualifiedName, QName) then Exit(i);
+  Result:= AState.ClassOrRecordIndex(QName); { 1.65 EXT165-W2: was a backward scan of every symbol }
 end; // function
 
 // INBOX 2.11 (converter-editor team, 2026-08-02): a STRONG / distinct type alias
@@ -3230,15 +3251,23 @@ begin
     `class constructor` / `class destructor` as a plain method, with nothing
     to tell it from `procedure Create`. Step over kClass, and say so in
     IsClassMethod (set on the emitted row below). }
+  { 1.65 EXT-CTOR: an attribute list (`[Inject]`, `[Test]`) is child 0 of the declProc, before
+    `class` and the kind token. Reading Child(0) as the kind stored every attributed constructor as
+    a method and every attributed class routine without IsClassMethod. Step over the leading
+    rttiAttributes children first. The symbol's range (start_line) still starts at the attribute
+    list: doc-comment attribution and the attributes table read that span. Guard:
+    run_v165_EXT_CTOR.ps1 N1-N5. }
   Kind:= skProcedure;
   IsClassRoutine:= False;
-  if ANode.ChildCount > 0 then
+  var TokIdx:= 0;
+  while (TokIdx < ANode.ChildCount) and (ANode.Child(TokIdx).NodeType = 'rttiAttributes') do Inc(TokIdx);
+  if TokIdx < ANode.ChildCount then
   begin
-    FirstTok:= ANode.Child(0);
-    if (FirstTok.NodeType = 'kClass') and (ANode.ChildCount > 1) then
+    FirstTok:= ANode.Child(TokIdx);
+    if (FirstTok.NodeType = 'kClass') and (ANode.ChildCount > TokIdx + 1) then
     begin
       IsClassRoutine:= True;
-      FirstTok:= ANode.Child(1);
+      FirstTok:= ANode.Child(TokIdx + 1);
     end;
     if FirstTok.NodeType      = 'kFunction'    then Kind:= skFunction
     else if FirstTok.NodeType = 'kConstructor' then Kind:= skConstructor
@@ -3510,6 +3539,10 @@ begin
       // #37: same parameter shape -- the header only left out defaults or
       // wrapped differently. Preferred over name order, after the exact text.
       if (ShapeIdx < 0) and (ShapeKey <> '') and (ParamShapeKey(Sym.Signature) = ShapeKey) then ShapeIdx:= i;
+      { 1.65 EXT-CTOR: a header with no parameter list (`constructor TFoo.Create;`) is the
+        parameterless overload -- an overloaded body must repeat its list. Name order alone gave
+        it the LAST waiting overload and swapped both bodies. Guard: run_v165_EXT_CTOR.ps1 N6-N9. }
+      if (ShapeIdx < 0) and (ASignature = '') and not Sym.Signature.StartsWith('(') then ShapeIdx:= i;
       if FallbackIdx < 0 then FallbackIdx:= i;
     end;
   end;
@@ -5652,6 +5685,8 @@ end;
   1.63 EXT163-FACTS (CONTRACTS-163 C1): the post-walk pass of X6-1 / X6-2 / X6-3. It reads the
   finished CST once, after Walk, so no Walk branch changes:
     X6-1  refs.access_mode of every 'member-access' ref (REF_ACCESS_*), see V163SetMode callers;
+          1.65 X18: also of a 'read' / 'write' ref to a field / property of the method's own class,
+          bare or through Self (SetFieldMode / DefaultFieldMode; run_v165_X18_bare_field_mode.ps1);
     X6-2  string_exprs: a `+` chain with >= 1 string literal operand, a Format( / FormatSQL( call
           whose format argument is a literal or a constant this file declares;
     X6-3  member_string_writes: `X.Member := <string>`.
@@ -5679,16 +5714,22 @@ type
   TV163Local = record
     Foldable: Boolean;
     Value   : string ;
+    { 1.65 X18: a field or property of a class scope (PushClassScope) -- a bare access to it in a method
+      body gets refs.access_mode. False for locals, parameters, methods and constants. }
+    IsField : Boolean;
   end;
 
   TV163Collector = class  // dl:ok high-response@d122 -- REVIEWED 2026-12-01 EXT163-FACTS: one post-walk pass over the CST for three facts (X6-1/2/3) that share the visit, the constant map and the parameter scope; splitting it would duplicate the walk
   private
     FState   : TWalkState;
     FModeIdx : TDictionary<Int64, TArray<Integer>>; { position -> References indexes ('member-access') }
+    FBareIdx : TDictionary<Int64, TArray<Integer>>; { 1.65 X18: position -> 'read' / 'write' refs, receiver '' or Self }
     FConsts  : TDictionary<string, string>;         { lower name -> folded string value }
     FConstNm : TDictionary<string, Boolean>;        { lower names this file declares as a constant }
     FConstBad: TDictionary<string, Boolean>;        { REVFIX B2: unit-level names declared twice, values differ }
     FScopes  : TObjectList<TDictionary<string, TV163Local>>; { REVFIX B2: routine scopes, innermost last }
+    FClasses : TObjectDictionary<string, TDictionary<string, TV163Local>>; { 1.65 X7: lower class name -> its members }
+    FClassBase: TDictionary<string, string>;        { 1.65 X7: lower class name -> lower first heritage name }
     FSeByNode: TDictionary<Int64, Integer>;         { node key -> string_exprs ordinal }
     FNextOrd : Integer;
     FStringExprs : TList<TStringExprPartRow>;
@@ -5703,10 +5744,17 @@ type
     function FoldStr(const ANode: TTSNode; const AParams: TArray<string>; out AText: string): Boolean;
     procedure Flatten(const ANode: TTSNode; var AParts: TArray<TTSNode>);
     procedure SetMode(const ANameNode: TTSNode; const AMode: string);
+    function IsOwnField(const ANameNode: TTSNode): Boolean;
+    function FieldNameOf(const ANode: TTSNode): TTSNode;
+    procedure SetFieldMode(const ANode: TTSNode; const AMode: string);
+    procedure DefaultFieldMode(const AIdent: TTSNode);
     procedure GatherConsts(const ANode: TTSNode);
     procedure AddUnitConst(const AName: string; AFoldable: Boolean; const AValue: string);
     procedure GatherLocals(const ANode: TTSNode; AScope: TDictionary<string, TV163Local>);
     procedure PushRoutineScope(const ADefProc: TTSNode; const AParams: TArray<string>);
+    procedure GatherClasses(const ANode: TTSNode);
+    procedure GatherMembers(const ANode: TTSNode; AScope: TDictionary<string, TV163Local>);
+    function PushClassScope(const ADefProc: TTSNode): Boolean;
     procedure AddPart(AOrdinal, AIndex: Integer; const ATop, APart: TTSNode; const AShape: string;
       const AParams: TArray<string>; AFmtArg: Integer);
     procedure EmitConcat(const ATop: TTSNode; const AParts: TArray<TTSNode>; const AParams: TArray<string>);
@@ -5730,10 +5778,13 @@ begin
   inherited Create;
   FState      := AState;
   FModeIdx    := TDictionary<Int64, TArray<Integer>>.Create;
-  FConsts     := TDictionary<string, string>.Create;
+  FBareIdx    := TDictionary<Int64, TArray<Integer>>.Create;
+  FConsts    := TDictionary<string, string>.Create;
   FConstNm    := TDictionary<string, Boolean>.Create;
   FConstBad   := TDictionary<string, Boolean>.Create;
   FScopes     := TObjectList<TDictionary<string, TV163Local>>.Create(True);
+  FClasses    := TObjectDictionary<string, TDictionary<string, TV163Local>>.Create([doOwnsValues]);
+  FClassBase  := TDictionary<string, string>.Create;
   FSeByNode   := TDictionary<Int64, Integer>.Create;
   FStringExprs := TList<TStringExprPartRow>.Create;
   FMemberWrites:= TList<TMemberStringWriteRow>.Create;
@@ -5746,10 +5797,13 @@ begin
   FMemberWrites.Free;
   FStringExprs.Free;
   FSeByNode.Free;
+  FClassBase.Free;
+  FClasses.Free;
   FScopes.Free;
   FConstBad.Free;
   FConstNm.Free;
   FConsts.Free;
+  FBareIdx.Free;
   FModeIdx.Free;
   inherited;
 end;
@@ -5874,6 +5928,67 @@ begin
   end;
 end;
 
+{ 1.65 X18: True when the innermost scope that declares the identifier's name is a class scope that
+  declares it as a field or property (a parameter or local of the same name hides it). }
+function TV163Collector.IsOwnField(const ANameNode: TTSNode): Boolean;
+var
+  Loc: TV163Local;
+begin
+  var Nm:= LowerCase(Trim(NodeText(ANameNode, FState.Source)));
+  for var S:= FScopes.Count - 1 downto 0 do
+    if FScopes[S].TryGetValue(Nm, Loc) then Exit(Loc.IsField);
+  Result:= False;
+end;
+
+{ 1.65 X18: the identifier node naming a field / property of the method's own class in `F` or
+  `Self.F`, or the null node for anything else. }
+function TV163Collector.FieldNameOf(const ANode: TTSNode): TTSNode;
+begin
+  Result:= Default(TTSNode);
+  var N:= Unparen(ANode);
+  if N.IsNull then Exit;
+  if N.NodeType = 'exprDot' then
+  begin
+    var Lhs:= N.ChildByField('lhs');
+    if Lhs.IsNull or (Lhs.NodeType <> 'identifier') or not SameText(Trim(NodeText(Lhs, FState.Source)), 'Self') then Exit;
+    N:= MemberNameOf(N);
+    if N.IsNull then Exit;
+  end;
+  if (N.NodeType = 'identifier') and IsOwnField(N) then Result:= N;
+end;
+
+{ 1.65 X18: SetMode for a bare / Self-qualified own field (the 'read' / 'write' refs at its position). }
+procedure TV163Collector.SetFieldMode(const ANode: TTSNode; const AMode: string);
+var
+  Idx: TArray<Integer>;
+begin
+  var N:= FieldNameOf(ANode);
+  if N.IsNull or not FBareIdx.TryGetValue(PosKey(N), Idx) then Exit;
+  for var I in Idx do
+  begin
+    var R:= FState.References[I];
+    R.AccessMode:= AMode;
+    FState.References[I]:= R;
+  end;
+end;
+
+{ 1.65 X18: an own-field identifier no assignment / call / @ claimed (Visit runs those first) is a read;
+  a 'write' ref the walk emitted outside those shapes keeps its direction. }
+procedure TV163Collector.DefaultFieldMode(const AIdent: TTSNode);
+var
+  Idx: TArray<Integer>;
+begin
+  if not FBareIdx.TryGetValue(PosKey(AIdent), Idx) then Exit;
+  if not IsOwnField(AIdent) then Exit;
+  for var I in Idx do
+  begin
+    var R:= FState.References[I];
+    if R.AccessMode <> '' then Continue;
+    R.AccessMode:= if R.Kind = 'write' then REF_ACCESS_WRITE else REF_ACCESS_READ;
+    FState.References[I]:= R;
+  end;
+end;
+
 { Every UNIT-LEVEL `Name = <string>` constant of the file, in source order, so a constant built from
   an earlier one folds too. REVFIX B2: a routine's own constants are not gathered here -- Visit pushes
   them as that routine's scope (PushRoutineScope), so routine A never folds routine B's constant. }
@@ -5920,15 +6035,16 @@ end;
 
 { REVFIX B2: the names one routine declares, in source order -- `var` / inline `var` names (never
   foldable: they hide an outer constant) and local constants (foldable when their value folds, seen by
-  the constants after them). Nested routines keep their own names; an anonymous method's names count
-  for the whole routine (conservative: they can only stop a fold). }
+  the constants after them). Nested routines keep their own names; 1.65 X6: so does an anonymous
+  method (`lambda`) -- Visit pushes its parameters and names as its own scope, so they neither leak
+  into the enclosing routine (was: flattened, last wins) nor go missing inside it. }
 procedure TV163Collector.GatherLocals(const ANode: TTSNode; AScope: TDictionary<string, TV163Local>);
 var
   Loc: TV163Local;
 begin
   if ANode.IsNull then Exit;
   var NT:= ANode.NodeType;
-  if NT = 'defProc' then Exit;
+  if (NT = 'defProc') or (NT = 'lambda') then Exit;
   if NT = 'declConst' then
   begin
     var NameNode:= ANode.ChildByField('name');
@@ -5960,6 +6076,121 @@ begin
   for var P in AParams do Scope.AddOrSetValue(P, Default(TV163Local));
   for var I:= 0 to ADefProc.NamedChildCount - 1 do
     if ADefProc.NamedChild(I).NodeType <> 'declProc' then GatherLocals(ADefProc.NamedChild(I), Scope);
+end;
+
+{ 1.65 X7: records every class / record type of the file with its members (GatherMembers) and the
+  first name of its heritage list, so a method body can see the names its class declares. Nested
+  types are recorded under their own bare name. Runs after GatherConsts (a class constant folds
+  through the unit-level constants). }
+procedure TV163Collector.GatherClasses(const ANode: TTSNode);
+var
+  Members: TDictionary<string, TV163Local>;
+begin
+  if ANode.IsNull then Exit;
+  if ANode.NodeType = 'declType' then
+  begin
+    var Wrap:= ANode.ChildByField('type');
+    var NameNode:= ANode.ChildByField('name');
+    if (not Wrap.IsNull) and (not NameNode.IsNull) then
+    begin
+      var ClassNode:= FindNamedChildOfType(Wrap, 'declClass');
+      if not ClassNode.IsNull then
+      begin
+        var Key:= LowerCase(Trim(StripGenericSegments(NodeText(NameNode, FState.Source))));
+        if not FClasses.TryGetValue(Key, Members) then
+        begin
+          Members:= TDictionary<string, TV163Local>.Create;
+          FClasses.Add(Key, Members);
+        end;
+        GatherMembers(ClassNode, Members);
+        var Base:= FindNamedChildOfType(ClassNode, 'typeref');
+        if not Base.IsNull then
+        begin
+          var BaseName:= StripGenericSegments(NodeText(Base, FState.Source));
+          var Dot:= LastDelimiter('.', BaseName);
+          FClassBase.AddOrSetValue(Key, LowerCase(Trim(Copy(BaseName, Dot + 1, MaxInt))));
+        end;
+      end;
+    end;
+  end;
+  for var I:= 0 to ANode.NamedChildCount - 1 do GatherClasses(ANode.NamedChild(I));
+end;
+
+{ 1.65 X7: the names one class body declares -- fields, properties and methods (never foldable: they
+  hide a unit constant of the same name) and class constants (foldable when their value folds).
+  Stops at a nested type: GatherClasses records it as a class of its own. }
+procedure TV163Collector.GatherMembers(const ANode: TTSNode; AScope: TDictionary<string, TV163Local>);
+var
+  Loc: TV163Local;
+begin
+  if ANode.IsNull or (ANode.NodeType = 'declType') then Exit;
+  var NT:= ANode.NodeType;
+  Loc:= Default(TV163Local);
+  if (NT = 'declField') or (NT = 'declFieldNoSemi') then
+  begin
+    Loc.IsField:= True; { 1.65 X18 }
+    var TypeNode:= ANode.ChildByField('type');
+    for var I:= 0 to ANode.NamedChildCount - 1 do
+    begin
+      var C:= ANode.NamedChild(I);
+      if (not TypeNode.IsNull) and (C.StartByte >= TypeNode.StartByte) then Break;
+      if C.NodeType = 'identifier' then AScope.AddOrSetValue(LowerCase(Trim(NodeText(C, FState.Source))), Loc);
+    end;
+  end
+  else if (NT = 'declProp') or (NT = 'declProc') then
+  begin
+    var NameNode:= ANode.ChildByField('name');
+    Loc.IsField:= NT = 'declProp'; { 1.65 X18: a property is accessed like a field, a method is not }
+    if not NameNode.IsNull then
+      AScope.AddOrSetValue(LowerCase(Trim(StripGenericSegments(NodeText(NameNode, FState.Source)))), Loc);
+  end
+  else if NT = 'declConst' then
+  begin
+    var NameNode:= ANode.ChildByField('name');
+    var Dv:= ANode.ChildByField('defaultValue');
+    if NameNode.IsNull then Exit;
+    if (not Dv.IsNull) and (Dv.NamedChildCount > 0) then
+      Loc.Foldable:= FoldStr(Dv.NamedChild(Dv.NamedChildCount - 1), nil, Loc.Value);
+    AScope.AddOrSetValue(LowerCase(Trim(NodeText(NameNode, FState.Source))), Loc);
+  end
+  else
+    for var I:= 0 to ANode.NamedChildCount - 1 do GatherMembers(ANode.NamedChild(I), AScope);
+end;
+
+{ 1.65 X7: for a method body (`TFoo.Bar`, `TOuter.TFoo.Bar`), pushes one scope with the members of
+  TFoo and of its same-file ancestors (the class's own member wins). Returns False and pushes nothing
+  for a free routine or a class this file does not declare. A member of an ancestor in ANOTHER unit is
+  not seen (that unit's constant table is not read here either). }
+function TV163Collector.PushClassScope(const ADefProc: TTSNode): Boolean;
+const
+  MaxBaseDepth = 32;
+var
+  Members: TDictionary<string, TV163Local>;
+  Chain  : TArray<string>;
+  Base   : string;
+begin
+  Result:= False;
+  var Header:= ADefProc.ChildByField('header');
+  if Header.IsNull then Exit;
+  var NameNode:= Header.ChildByField('name');
+  if NameNode.IsNull then Exit;
+  var Segs:= StripGenericSegments(NodeText(NameNode, FState.Source)).Split(['.']);
+  if Length(Segs) < 2 then Exit;
+  var Key:= LowerCase(Trim(Segs[High(Segs) - 1]));
+  Chain:= nil;
+  while FClasses.ContainsKey(Key) and (not MatchStr(Key, Chain)) and (Length(Chain) < MaxBaseDepth) do
+  begin
+    Chain:= Chain + [Key];
+    if not FClassBase.TryGetValue(Key, Base) then Break;
+    Key:= Base;
+  end;
+  if Chain = nil then Exit;
+  var Scope:= TDictionary<string, TV163Local>.Create;
+  FScopes.Add(Scope);
+  for var I:= High(Chain) downto 0 do
+    if FClasses.TryGetValue(Chain[I], Members) then
+      for var Pair in Members do Scope.AddOrSetValue(Pair.Key, Pair.Value);
+  Result:= True;
 end;
 
 procedure TV163Collector.AddPart(AOrdinal, AIndex: Integer; const ATop, APart: TTSNode; const AShape: string;
@@ -6061,7 +6292,11 @@ begin
   if (not Op.IsNull) and (Op.NodeType <> 'kAssign') then Mode:= REF_ACCESS_READWRITE; { += -= *= /= }
   if not Name.IsNull then SetMode(Name, Mode)
   else if (not Lhs.IsNull) and (Lhs.NodeType = 'exprSubscript') then
+  begin
     SetMode(MemberNameOf(Lhs.ChildByField('entity')), REF_ACCESS_UNKNOWN); { `X.Items[i] := v` }
+    SetFieldMode(Lhs.ChildByField('entity'), REF_ACCESS_UNKNOWN);        { 1.65 X18: `FArr[i] := v` }
+  end;
+  SetFieldMode(Lhs, Mode); { 1.65 X18: `FX := v`, `Self.FX := v` }
   for var I:= 0 to ANode.NamedChildCount - 1 do Visit(ANode.NamedChild(I), AParams);
   { X6-3 }
   if Name.IsNull or Rhs.IsNull then Exit;
@@ -6096,9 +6331,27 @@ begin
   if NT = 'defProc' then
   begin
     var P:= ParamsOf(ANode.ChildByField('header'));
-    PushRoutineScope(ANode, P);
+    var HasClass:= PushClassScope(ANode); { 1.65 X7: the class's members, outside the routine's own scope }
     try
-      for var I:= 0 to ANode.NamedChildCount - 1 do Visit(ANode.NamedChild(I), P);
+      PushRoutineScope(ANode, P);
+      try
+        for var I:= 0 to ANode.NamedChildCount - 1 do Visit(ANode.NamedChild(I), P);
+      finally
+        FScopes.Delete(FScopes.Count - 1);
+      end;
+    finally
+      if HasClass then FScopes.Delete(FScopes.Count - 1);
+    end;
+    Exit;
+  end;
+  if NT = 'lambda' then
+  begin
+    { 1.65 X6: an anonymous method is a scope of its own -- its parameters (header-less: `args` hangs
+      off the lambda) and its const / var names. AParams stays the enclosing routine's: the
+      string_exprs param ordinals keep naming the named routine's parameters. }
+    PushRoutineScope(ANode, ParamsOf(ANode));
+    try
+      for var I:= 0 to ANode.NamedChildCount - 1 do Visit(ANode.NamedChild(I), AParams);
     finally
       FScopes.Delete(FScopes.Count - 1);
     end;
@@ -6115,17 +6368,30 @@ begin
     var Args:= CallArgNodes(ANode);
     if MatchStr(Callee, V163_READWRITE_CALLEES) then
     begin
-      if Length(Args) > 0 then SetMode(MemberNameOf(Args[0]), REF_ACCESS_READWRITE);
+      if Length(Args) > 0 then
+      begin
+        SetMode(MemberNameOf(Args[0]), REF_ACCESS_READWRITE);
+        SetFieldMode(Args[0], REF_ACCESS_READWRITE); { 1.65 X18 }
+      end;
     end
     else if not MatchStr(Callee, V163_BY_VALUE_CALLEES) then
-      for var A in Args do SetMode(MemberNameOf(A), REF_ACCESS_VAR);
+      for var A in Args do
+      begin
+        SetMode(MemberNameOf(A), REF_ACCESS_VAR);
+        SetFieldMode(A, REF_ACCESS_VAR); { 1.65 X18 }
+      end;
     if MatchStr(Callee, V163_FORMAT_CALLEES) and (Length(Args) > 0)
        and ((Args[0].NodeType = 'literalString')
             or ((Args[0].NodeType = 'identifier') and FConstNm.ContainsKey(LowerCase(Trim(NodeText(Args[0], FState.Source)))))) then
       EmitFormat(ANode, Args, AParams);
   end
   else if (NT = 'exprUnary') and (ANode.ChildByField('operator').NodeType = 'kAt') then
-    SetMode(MemberNameOf(Unparen(ANode.ChildByField('operand'))), REF_ACCESS_ADDR)
+  begin
+    SetMode(MemberNameOf(Unparen(ANode.ChildByField('operand'))), REF_ACCESS_ADDR);
+    SetFieldMode(ANode.ChildByField('operand'), REF_ACCESS_ADDR); { 1.65 X18 }
+  end
+  else if NT = 'identifier' then
+    DefaultFieldMode(ANode) { 1.65 X18: an unclaimed own-field identifier is a read }
   else if IsPlus(ANode) then
   begin
     Parts:= nil;
@@ -6146,7 +6412,17 @@ begin
   { X6-1: every member-access ref starts as a read; Visit moves the written ones }
   for var I:= 0 to FState.References.Count - 1 do
   begin
-    if FState.References[I].Kind <> 'member-access' then Continue;
+    var Rk:= FState.References[I].Kind;
+    if ((Rk = 'read') or (Rk = 'write'))
+       and ((FState.References[I].ReceiverText = '') or SameText(FState.References[I].ReceiverText, 'Self')) then
+    begin
+      { 1.65 X18: candidates only -- the mode is set when Visit sees an own-class field there }
+      var Kb:= (Int64(FState.References[I].StartLine) shl V163_KEY_SHIFT) or FState.References[I].StartCol;
+      if not FBareIdx.TryGetValue(Kb, Idx) then Idx:= nil;
+      FBareIdx.AddOrSetValue(Kb, Idx + [I]);
+      Continue;
+    end;
+    if Rk <> 'member-access' then Continue;
     var R:= FState.References[I];
     R.AccessMode:= REF_ACCESS_READ;
     FState.References[I]:= R;
@@ -6155,6 +6431,7 @@ begin
     FModeIdx.AddOrSetValue(K, Idx + [I]);
   end;
   GatherConsts(ARoot);
+  GatherClasses(ARoot); { 1.65 X7 }
   Visit(ARoot, nil);
 end;
 
