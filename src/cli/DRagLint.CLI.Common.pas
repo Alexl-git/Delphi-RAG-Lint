@@ -692,6 +692,25 @@ procedure AddStalenessPairs(const AObj: TJSONObject; const ADbPath: string);
 /// </remarks>
 function IndexRemedyFor(const AStore: ISymbolStore; const ADbPath: string; AResolveOnly: Boolean): string;
 
+const
+  /// <summary>schema_meta key: the files the last scoped `index` run LEFT OUT for --max-file-kb, one
+  /// 'size_kb|limit_kb|path' line each ('' = none). Written by DoIndex, read by OversizeSkippedNote and
+  /// OversizeSkippedFor (GH #26, 1.66).</summary>
+  OVERSIZE_SKIPPED_META_KEY = 'oversize_skipped';
+
+/// <summary>A one-line stderr note when AStore's last index run skipped files for size (GH #26).</summary>
+/// <param name="AStore">The open index; nil answers ''.</param>
+/// <returns>'' when nothing was skipped; else "note: N unit(s) were NOT indexed ... e.g. <file>" naming --max-file-kb.</returns>
+/// <remarks>For answers that came back EMPTY (query --name, find-callers on an unknown name): the symbol may live in
+/// a skipped unit. Read-only, one keyed schema_meta lookup.</remarks>
+function OversizeSkippedNote(const AStore: ISymbolStore): string;
+
+/// <summary>Why AFile is not in AStore when the last index run skipped it for size (GH #26).</summary>
+/// <param name="AStore">The open index; nil answers ''.</param>
+/// <param name="AFile">The file asked about, full or relative to the working directory.</param>
+/// <returns>'' when AFile is not among the size-skipped files; else a sentence naming its size, the limit and --max-file-kb.</returns>
+function OversizeSkippedFor(const AStore: ISymbolStore; const AFile: string): string;
+
 /// <summary>Opens ADbPath READ-ONLY for a query verb and validates its schema without any DDL; prints the once-per-process freshness notes.</summary>
 /// <param name="ADbPath">The index to open.</param>
 /// <param name="AOk">False when the schema is behind (the caller exits nonzero).</param>
@@ -1337,6 +1356,40 @@ begin
   if AStore <> nil then ScanType:= AStore.GetMetaValue(SCAN_TYPE_KEY);
   Suffix:= if AResolveOnly then ' --resolve-only' else '';
   Result:= if SameText(ScanType, SCAN_TYPE_PROJECT) then Format('index --project <file.dproj> --db "%s"%s', [ADbPath, Suffix]) else Format('index <dir> --db "%s"%s', [ADbPath, Suffix]);
+end;
+
+const
+  OVERSIZE_FIELDS = 3; { GH #26: size_kb | limit_kb | path }
+
+{ GH #26: the stored 'size_kb|limit_kb|path' lines; empty when the key is absent or the store is nil. }
+function OversizeSkippedLines(const AStore: ISymbolStore): TArray<string>;
+begin
+  Result:= nil;
+  if AStore = nil then Exit;
+  for var Line: string in AStore.GetMetaValue(OVERSIZE_SKIPPED_META_KEY).Split([#10]) do
+    if Length(Line.Split(['|'], OVERSIZE_FIELDS)) = OVERSIZE_FIELDS then Result:= Result + [Line];
+end;
+
+function OversizeSkippedNote(const AStore: ISymbolStore): string;
+begin
+  var Lines: TArray<string>:= OversizeSkippedLines(AStore);
+  if Length(Lines) = 0 then Exit('');
+  var Parts: TArray<string>:= Lines[0].Split(['|'], OVERSIZE_FIELDS);
+  Result:= Format('note: %d unit(s) were NOT indexed because they exceed the parse limit (%s KB), e.g. %s (%s KB); ' +
+    'their symbols and calls are missing. Reindex with --max-file-kb <KB> (0 = none).', [Length(Lines), Parts[1], Parts[2], Parts[0]]);
+end;
+
+function OversizeSkippedFor(const AStore: ISymbolStore; const AFile: string): string;
+begin
+  Result:= '';
+  var Full: string:= ExpandFileName(AFile);
+  for var Line: string in OversizeSkippedLines(AStore) do
+  begin
+    var Parts: TArray<string>:= Line.Split(['|'], OVERSIZE_FIELDS);
+    if SameText(ExpandFileName(Parts[2]), Full) then
+      Exit(Format('%s was skipped for size by the last index run: %s KB exceeds the parse limit (%s KB), so it is NOT in the index. ' +
+        'Reindex with --max-file-kb <KB> (0 = none).', [AFile, Parts[0], Parts[1]]));
+  end;
 end;
 
 procedure NoteIndexFreshnessOnce(const AStore: ISymbolStore; const ADbPath: string);

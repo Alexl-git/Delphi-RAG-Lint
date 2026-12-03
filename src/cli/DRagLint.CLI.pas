@@ -488,7 +488,9 @@ begin
   Writeln('         (resolve-dbs --platform win64) -- a project DB holds only that project''s units.');
   Writeln('  Where is X, what is its signature?    drag-lint query --name X --db <db>');
   Writeln('  Who calls X?                          drag-lint query find-callers --name X --db <db>');
-  Writeln('       ^ the BARE member name. --name TFoo.Bar silently returns 0; --name Bar returns the sites.');
+  Writeln('       ^ plain form: the BARE member name (--name Bar; --name TFoo.Bar matches nothing there).');
+  Writeln('         --resolved --name TClass.Method (or --qname Unit.TClass.Method) narrows to ONE class;');
+  Writeln('         --resolved --name Bar lists the callers of EVERY Bar in the project.');
   Writeln('  The project has no index yet?         a query verb with --project <x.dproj> and no --db builds it on first use (stderr says so); --no-create skips that');
   Writeln('       ^ never with --db or from a private engine copy; resolve-dbs only marks each missing path and prints the index command.');
   Writeln('  Change X without reading the file     drag-lint context --task "modify <Unit.TType.X>" --db <db> --format markdown');
@@ -944,6 +946,13 @@ end;
 const
   /// <summary>The message prefix ParseArgs raises for an argument no flag accepts; Run turns it into the unknown-flag reason.</summary>
   UNKNOWN_ARG_PREFIX = 'Unknown argument: ';
+  /// <summary>The verbs that keep the no-config warning of TManifestIO.Load ("no drag-lint.json found ... no library
+  /// index, so rules that need library types report nothing").</summary>
+  /// <remarks>GH #31 (1.66): the warning is about LINT RULES. A verb that runs none (query, wiring, context, ...)
+  /// answers the same with or without the manifest, so it no longer prints it. Kept: the verbs that run rules or
+  /// whose answer IS the manifest. Pinned by tests\autotest\run_v166_GH31.ps1 and run_no_manifest_warning.ps1.</remarks>
+  NO_MANIFEST_NOTE_VERBS: array[0..13] of string = ('lint', 'lint-all', 'lint-project', 'lint-tree', 'index', 'check-unit',
+    'check-ast', 'check-init', 'refresh-findings', 'warm-rule-cache', 'serve', 'lsp', 'resolve-dbs', 'manifest');
 
 /// <summary>Prints the own help of a menu verb (menu-tree --help / menu-drift --help): the `help` line of its surface in features\entries\menu-tree.json, not the global banner.</summary>
 /// <param name="AVerb">menu-tree or menu-drift.</param>
@@ -1029,7 +1038,8 @@ begin
   var SelfParsing:= MatchStr(Result.Command, ['ask', 'protocol', 'mcp-config', 'init', 'syntax-count', 'uses-recover',
     'metrics', 'sbom', 'happens-before', 'import-coverage' { v156 W2FRAME: DRagLint.CLI.Metrics / .Sbom / .HappensBefore },
     'site' { v160 FRAME: DRagLint.CLI.Site }]);
-  TManifestIO.QuietNoManifest:= SelfParsing or HasSwitch('--quiet') or JsonOutputRequested;
+  TManifestIO.QuietNoManifest:= SelfParsing or HasSwitch('--quiet') or JsonOutputRequested
+    or not MatchStr(Result.Command, NO_MANIFEST_NOTE_VERBS); { GH #31: no lint rules, no lint warning }
   if SelfParsing then Exit;
   LoadConfigDefaults(Result);
   if ParamCount = 0 then begin Result.ShowHelp:= True; Exit; end;
@@ -7021,6 +7031,7 @@ begin
     var ParsedBeforeTick: Integer:= Indexer.ParsedFiles;
     var SkippedBeforeTick: Integer:= Indexer.SkippedUpToDate;  // cumulative like ParsedFiles; the Done line reports this tick's delta
     var FailedBeforeTick: Integer:= Indexer.FailedFiles;       // F1: same delta rule as SkippedBeforeTick
+    var OversizeBeforeTick: Integer:= Length(Indexer.OversizeSkipped); // GH #26: same delta rule
     var ParseErrBeforeTick: Integer:= Indexer.ParseErrorFiles; // v1511 D02: same delta rule
     if AArgs.Watch then Writeln(Format('[%s] Indexing tick (interval=%ds)...', [FormatDateTime('hh:nn:ss', NowLocal), Interval]))
     else if not AArgs.ResolveOnly then Writeln('Indexing...');
@@ -7397,6 +7408,11 @@ begin
       break, so without this the connection stays open indefinitely and a copy
       of the .sqlite alone is empty of everything this run just did. }
     if (not AArgs.ResolveOnly) and IsProjectScopedTarget and (IdxDproj <> '') then TIndexPassHooks.RunRepoCopy(Store, ExpandFileName(IdxDproj)); { v156 CON-I: field repository copy + caption concepts, after the resolve stages }
+    { GH #26 (1.66): a SCOPED walk (project or folder) saw every member, so its size skips replace the stored
+      list; a single-file run walks one file and leaves the list alone. }
+    var TickOversize: TArray<string>:= Copy(Indexer.OversizeSkipped, OversizeBeforeTick, MaxInt);
+    if (not AArgs.ResolveOnly) and (IsProjectScopedTarget or TDirectory.Exists(AArgs.Path)) then
+      Store.SetMetaValue(OVERSIZE_SKIPPED_META_KEY, string.Join(#10, TickOversize));
     Store.Checkpoint;
     Elapsed:= StartTime.Elapsed.TotalSeconds;
     { F1 (deep review 2026-10-25): a file whose store phase raised was rolled
@@ -7405,7 +7421,10 @@ begin
       (the --all "something failed, the run carried on" code; 2 stays "refused,
       nothing done"). Guarded by tests\autotest\run_index_file_failure_exit.ps1. }
     var TickFailed: Integer:= Indexer.FailedFiles - FailedBeforeTick;
-    var FailedNote: string:= if TickFailed > 0 then Format(', %d file(s) FAILED to index', [TickFailed]) else '';
+    { GH #26: size skips are counted on the Done line (not a failure: the exit code is unchanged). }
+    var SizeNote: string:= if Length(TickOversize) > 0 then
+      Format(', %d skipped over the size limit (%s KB)', [Length(TickOversize), TickOversize[0].Split(['|'])[1]]) else '';
+    var FailedNote: string:= (if TickFailed > 0 then Format(', %d file(s) FAILED to index', [TickFailed]) else '') + SizeNote;
     { v1511 D02: parse-errors= (files whose tree had ERROR/MISSING nodes this tick), LAST
       on the line as on the manifest-section summary, so every 'Done. Files: N,' and
       'skipped M up-to-date' parser keeps matching. }
@@ -7673,13 +7692,20 @@ end; // procedure
 /// `usages --name TFoo.Bar`, which was no better. Any other plain zero also names --resolved, which
 /// reaches a property's getter/setter that the name-based form cannot (FC-GETTER-DEFAULT: the default
 /// stays name-based, only the hint changed).</returns>
-/// <remarks>Pure; stderr only, so JSON documents on stdout are untouched. Pinned by run_qcli_142_guard.ps1.</remarks>
-function ZeroCallersHint(const pName: string; pResolved: Boolean): string;
+/// <param name="pKnown">False when no symbol of the index(es) matches pName (GH #30, 1.66): the answer is then
+/// "no symbol", not "nobody calls it", and the usages --rw hint, which cannot help a name that does not exist,
+/// is left out.</param>
+/// <remarks>Pure; stderr only, so JSON documents on stdout are untouched. Pinned by run_qcli_142_guard.ps1 and
+/// run_v166_GH30.ps1.</remarks>
+function ZeroCallersHint(const pName: string; pResolved, pKnown: Boolean): string;
 const
   BASE_HINT = 'hint: find-callers reports calls only; field/property reads are not callers. Try: drag-lint usages --rw --name ';
 begin
-  if pResolved then Exit(BASE_HINT + pName);
   var DotAt: Integer:= LastDelimiter('.', pName);
+  if not pKnown then
+    Exit(Format('find-callers: no symbol %s in this database, so this is not "nobody calls it" (misspelt, or renamed '
+      + 'since the last index?). Check the name: drag-lint query --name %s', [pName, Copy(pName, DotAt + 1, MaxInt)]));
+  if pResolved then Exit(BASE_HINT + pName);
   Result:= if DotAt > 0 then
     Format('hint: the plain form matches the BARE member name (references carry no qualifier), so "%s" cannot match. '
       + 'Try: drag-lint query find-callers --name %s   or   --resolved --name %s', [pName, Copy(pName, DotAt + 1, MaxInt), pName])
@@ -9576,6 +9602,22 @@ begin
   Result:= if Regions = 0 then 1 else 0;
 end; // function
 
+/// <summary>`query find-callers --qname Unit.TClass.Method` as the resolved form of `--name`.</summary>
+/// <param name="pArgs">The parsed arguments of a `query` run.</param>
+/// <returns>pArgs unchanged, except for find-callers with --qname and no --name: Name takes the qname and
+/// Resolved is set, because only the resolved form binds a qualified name (the plain form matches bare names).</returns>
+/// <remarks>GH #29 (1.66): find-callees, callgraph and impact took --qname; find-callers refused it with
+/// "requires --name". Pinned by tests\autotest\run_v166_GH29.ps1.</remarks>
+function FindCallersQNameAsName(const pArgs: TArgs): TArgs;
+begin
+  Result:= pArgs;
+  if (Result.SubCommand = 'find-callers') and (Result.Name = '') and (Result.QName <> '') then
+  begin
+    Result.Name    := Result.QName;
+    Result.Resolved:= True;
+  end;
+end; // function
+
 function DoQuery(const AArgs: TArgs): Integer;
 var
   Symbols       : TArray<TSymbol>                 ;
@@ -9700,7 +9742,13 @@ begin
   // store that owns the rows in that batch.
   if AArgs.SubCommand = 'find-callers' then
   begin
-    if AArgs.Name = '' then begin Writeln('ERROR: find-callers requires --name <callee>'); Exit (2 ); end;
+    { GH #29: --qname re-enters as the resolved --name (AArgs is const; Name is then set, so this runs once). }
+    if (AArgs.Name = '') and (AArgs.QName <> '') then Exit(DoQuery(FindCallersQNameAsName(AArgs)));
+    if AArgs.Name = '' then
+    begin
+      Writeln('ERROR: find-callers requires --name <callee> or --qname <Unit.TClass.Method>');
+      Exit(2);
+    end;
 
     { 1.65 ORMQ165 (T14): --receiver-type <mask> -- see DoFindCallersByReceiverType. }
     if AArgs.ReceiverType <> '' then Exit(DoFindCallersByReceiverType(AArgs, PathsToScan));
@@ -9724,6 +9772,8 @@ begin
       var TotalCallers:= 0;
       var CallerFiles: TArray<string>:= nil;
       var ResTally: TResolutionTally:= Default(TResolutionTally);
+      var NameKnown: Boolean:= False;  { GH #30: does ANY store declare the name? }
+      var SizeNote: string:= '';       { GH #26: a unit skipped for size may hold it }
       var JOut: TJSONArray:= nil;
       if AArgs.AsJson then JOut:= TJSONArray.Create;
       try
@@ -9736,6 +9786,8 @@ begin
             if StaleDbRefusesRun(AArgs, 'query', DbPath) then Exit(2);
             Continue; { manifest-resolved: stale DB reported, scan the rest }
           end;
+          if not NameKnown then NameKnown:= Length(Store.FindSymbolsByExactName(AArgs.Name)) > 0;
+          if SizeNote = '' then SizeNote:= OversizeSkippedNote(Store);
 
           for var Row in ResolvedCallersForName(Store, AArgs.Name, True) do
           begin
@@ -9806,12 +9858,14 @@ begin
           end; // for Row
         end; // for DbPath
         if AArgs.AsJson then Writeln(JOut.Format(2))
-        else if TotalCallers = 0 then
-        begin
-          Writeln('0 caller(s)');
-          Writeln(ErrOutput, ZeroCallersHint(AArgs.Name, True));
-        end
+        else if TotalCallers = 0 then Writeln('0 caller(s)')
         else Writeln(Format('%d callers (%s)', [TotalCallers, ResTally.ToText]));
+        { --json kept its quiet stderr for a known name; "no symbol" is said in both forms (GH #30). }
+        if (TotalCallers = 0) and not (AArgs.AsJson and NameKnown) then
+        begin
+          Writeln(ErrOutput, ZeroCallersHint(AArgs.Name, True, NameKnown));
+          if (not NameKnown) and (SizeNote <> '') then Writeln(ErrOutput, SizeNote);
+        end;
       finally
         JOut.Free;
       end; // try
@@ -9827,6 +9881,8 @@ begin
     var TotalRefs:= 0;
     var RefFiles: TArray<string>:= nil;
     var RefTally: TResolutionTally:= Default(TResolutionTally);
+    var NameKnown: Boolean:= False;  { GH #30: as in the --resolved branch }
+    var SizeNote: string:= '';       { GH #26 }
     var JRefs: TJSONArray:= nil;
     if AArgs.AsJson then JRefs:= TJSONArray.Create;
     try
@@ -9839,6 +9895,8 @@ begin
           if StaleDbRefusesRun(AArgs, 'query', DbPath) then Exit(2);
           Continue; { manifest-resolved: stale DB reported, scan the rest }
         end;
+        if not NameKnown then NameKnown:= Length(Store.FindSymbolsByExactName(AArgs.Name)) > 0;
+        if SizeNote = '' then SizeNote:= OversizeSkippedNote(Store);
         // v0.17: use context variant if --context N is provided
         if AArgs.ContextLines > 0 then Refs:= Store.FindCallersByNameWithContext(AArgs.Name, AArgs.ContextLines)
         else Refs:= Store.FindCallersByName(AArgs.Name);
@@ -9884,7 +9942,12 @@ begin
       begin
         Writeln(Format('%d caller(s)%s', [TotalRefs, (if RefTally.ToText <> '' then ' (' + RefTally.ToText + ')' else '')]));
         if TotalRefs = 0 then
-          Writeln(ErrOutput, ZeroCallersHint(AArgs.Name, False));
+          Writeln(ErrOutput, ZeroCallersHint(AArgs.Name, False, NameKnown));
+      end;
+      if (TotalRefs = 0) and not NameKnown then
+      begin
+        if AArgs.AsJson then Writeln(ErrOutput, ZeroCallersHint(AArgs.Name, False, False)); { GH #30: said in both forms }
+        if SizeNote <> '' then Writeln(ErrOutput, SizeNote);
       end;
     finally
       JRefs.Free;
@@ -10245,6 +10308,19 @@ begin
   if (Length(AllSymbols) > 0) and (Length(PathsToScan) > 0) then
     LogReaderUsage('query', PathsToScan[0], Length(AllSymbols) * USAGE_TOKENS_PER_ROW, AllPaths);
   Result:= if Length(AllSymbols) + Length(RepoRows) = 0 then 1 else 0;
+  { GH #26 (1.66): an empty answer from an index that skipped units for size says so (stderr). }
+  if Result = 1 then
+    for var SkDb: string in PathsToScan do
+    begin
+      var SkOk: Boolean;
+      var SkStore: ISymbolStore:= OpenReadOnlyStore(SkDb, SkOk, {AQuiet=}True);
+      var SkNote: string:= if SkOk then OversizeSkippedNote(SkStore) else '';
+      if SkNote <> '' then
+      begin
+        Writeln(ErrOutput, SkNote);
+        Break;
+      end;
+    end;
 end; // function
 
 // v0.42: drag-lint outline --file <path.pas> [--db <path>] [--format text|json]
@@ -10422,6 +10498,19 @@ begin
 
   if Store = nil then
   begin
+    { GH #26 (1.66): a unit the last index run skipped for size says so, instead of "Index the file". }
+    for var Db in Dbs do
+    begin
+      if not TFile.Exists(Db) then Continue;
+      var SkipOk: Boolean;
+      var SkipStore: ISymbolStore:= OpenReadOnlyStore(Db, SkipOk);
+      var SkipWhy: string:= if SkipOk then OversizeSkippedFor(SkipStore, AArgs.InFile) else '';
+      if SkipWhy <> '' then
+      begin
+        ReportNotFoundFor((AArgs.AsJson or SameText(AArgs.Format, 'json')), 'ERROR: outline: ' + SkipWhy);
+        Exit(2);
+      end;
+    end;
     ReportNotFoundFor((AArgs.AsJson or SameText(AArgs.Format, 'json')), 'ERROR: outline: no index that resolves here contains ' + AArgs.InFile);
     ReportNotFoundFor((AArgs.AsJson or SameText(AArgs.Format, 'json')), System.SysUtils.Format('       Tried %d database(s). Index the file, or pass --db <file.sqlite>.', [Length(Dbs)]));
     Exit(2);
@@ -17931,11 +18020,15 @@ type
     GrammarDllsStored: string;
     GrammarDllsLoaded: string;
     GrammarDllsDiffer: Boolean;
+    { GH #25 (1.66): indexed files whose on-disk mtime differs from the index (ProbeIndexFreshness,
+      the count `sql --json` reports as stale_files); 0 when none changed or the index carries no build stamp. }
+    StaleFiles      : Integer;
   end;
 
 /// <summary>Computes the `info --db` staleness verdict for one index file:
-/// `missing`, `unreadable`, `index-newer`, `reparse-owed`, `resolve-owed` or
-/// `current`, plus the remedy the owed verdicts carry.</summary>
+/// `missing`, `unreadable`, `index-newer`, `reparse-owed`, `resolve-owed`,
+/// `library-resolve-owed`, `files-changed` (GH #25, 1.66: indexed files changed on
+/// disk since the build) or `current`, plus the remedy the owed verdicts carry.</summary>
 /// <param name="ADbPath">Index file to inspect; opened read-only and never
 /// written.</param>
 /// <returns>The verdict and the fingerprints it was computed from.</returns>
@@ -17955,7 +18048,9 @@ type
 /// COUNT. The IDE's About window has a stated contract against counting rows;
 /// the measurement it cites (38 s) belongs to `schema --format json`, which
 /// counts every table, while an indexed lookup on the same 3 GB file is
-/// 0.5 s.</remarks>
+/// 0.5 s. GH #25 (1.66) adds the freshness probe every reading verb already runs
+/// for its stderr note: one read of the files table and one stat per file row,
+/// still no COUNT over refs or symbols.</remarks>
 function ComputeInfoIndexVerdict(const ADbPath: string): TInfoIndexVerdict;
 begin
   Result:= Default(TInfoIndexVerdict);
@@ -17983,6 +18078,9 @@ begin
       Result.GrammarDllsLoaded:= LoadedGrammarDllsIdentity;
       { Not recorded is NOT a difference: an older index simply never said. }
       Result.GrammarDllsDiffer:= (Result.GrammarDllsStored <> '') and (Result.GrammarDllsStored <> Result.GrammarDllsLoaded);
+      { GH #25: the same probe the stderr note and sql --json's stale_files use (one stat per file row). }
+      var Fresh: TFreshnessReport:= ProbeIndexFreshness(St, 0);
+      Result.StaleFiles:= if Fresh.Verdict = fvStale then Fresh.Changed else 0;
     end;
   except
     on E: Exception do Ok:= False;
@@ -18041,6 +18139,14 @@ begin
     Result.Verdict:= 'library-resolve-owed';
     Result.Remedy := IndexRemedyFor(St, ADbPath, {AResolveOnly=}True) + '   (minutes; the platform library was not ready: ' +
       Result.LibraryMarker.Reason + '; library now: ' + Result.LibraryState + ')';
+  end
+  { GH #25 (1.66): the fingerprints are current but indexed files changed on disk since the build -- the answers
+    can be stale, so the verdict is not `current`. Ranked last: any owed verdict above already implies a reindex. }
+  else if Result.StaleFiles > 0 then
+  begin
+    Result.Verdict:= 'files-changed';
+    Result.Remedy := Format('%s   (%d indexed file(s) changed since the build; an incremental run re-parses only those)',
+      [IndexRemedyFor(St, ADbPath, {AResolveOnly=}False), Result.StaleFiles]);
   end
   else
     Result.Verdict:= 'current';
@@ -18257,6 +18363,7 @@ begin
             JOne.AddPair('grammar_dlls_stored', V.GrammarDllsStored);
             JOne.AddPair('grammar_dlls_loaded', V.GrammarDllsLoaded);
             JOne.AddPair('grammar_dlls_differ', TJSONBool.Create(V.GrammarDllsDiffer));
+            JOne.AddPair('stale_files', TJSONNumber.Create(V.StaleFiles)); { GH #25: additive, as sql/1 carries it }
           end;
           JOne.AddPair('verdict', V.Verdict);
           if V.Remedy <> '' then
