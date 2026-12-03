@@ -5,7 +5,7 @@
   "owner": "ENGINE",
   "status": "shipped",
   "since": "1.64.0-alpha",
-  "summary": "Generates Delphi enums with record helpers and DUnitX tests from the enum candidates (ORM3 E4); ordinal = stored code, fillers for gaps, out of range raises",
+  "summary": "Generates Delphi enums with record helpers and DUnitX tests from the enum candidates; ordinal = stored code, fillers for gaps, out of range raises",
   "intro": "Read this to turn the enum-candidates report into code. `drag-lint repo enum-gen --in candidates.json --output Orm3Enums.pas` writes `Unit.pas` (an enum and a record helper per closed code set: ToByte/FromByte, ToInteger/FromInteger, ToString/FromString, ToCaption, IsValid, TryFrom*) and `UnitTests.pas` (a DUnitX round trip). The ordinal is the stored code, gaps become named fillers, a value out of range raises `E<Unit>EnumRange` (one exception class per generated unit), existing legacy enums are skipped and database values outside the set are reported.",
   "wikiPage": "enum-gen",
   "surfaces": [
@@ -49,7 +49,7 @@
         }
       ],
       "helpOrder": 132,
-      "help": ["  drag-lint repo enum-gen [--in <enum-candidates.json> | --db <index> ... | --project <x.dproj>] [--repo <file.dlrepo>] [--connection \"<firebird>\"] [--fields \"A,B\"] [--legacy <file.pas|dir> ...] [--output <Unit.pas>]   (ORM3 E4: writes `Unit.pas` (enum + record helper per closed code set) and `UnitTests.pas` (DUnitX round trip); ordinal = stored code, gaps become named fillers, out of range raises E<Unit>EnumRange; legacy enums skipped; no --output = unit on standard output)"]
+      "help": ["  drag-lint repo enum-gen [--in <enum-candidates.json> | --db <index> ... | --project <x.dproj>] [--repo <file.dlrepo>] [--connection \"<firebird>\"] [--fields \"A,B\"] [--legacy <file.pas|dir> ...] [--output <Unit.pas>]   (writes `Unit.pas` (enum + record helper per closed code set) and `UnitTests.pas` (DUnitX round trip); ordinal = stored code, gaps become named fillers, out of range raises E<Unit>EnumRange; legacy enums skipped; no --output = unit on standard output)"]
     }
   ],
   "audience": "both",

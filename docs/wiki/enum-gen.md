@@ -1,6 +1,6 @@
 # Enum helper generator: `repo enum-gen`
 
-Since 1.64.0-alpha. ORM3 enum tool E4: turns the closed code sets that `repo enum-candidates` finds into Delphi
+Since 1.64.0-alpha. ORM3 enum tool: turns the closed code sets that `repo enum-candidates` finds into Delphi
 enum types with record helpers, plus DUnitX round-trip tests. Read only on every input; it writes only the unit
 you name and its Tests unit.
 
@@ -46,8 +46,8 @@ Per accepted candidate, in one unit:
   the legacy helper is kept, nothing is generated. The type name is the repository `ENUMTYPE` of the column when
   it has one, else derived from the identity (`FIELD:STATUS` -> `TStatus`, `SYM:U.TC.FMode` -> `TMode`).
 
-Not decided here (owner questions Q-E4a..c of the plan): per-enum range / undefined / policy metadata for legacy
-enums (E2a), and the parameter name (`pValue` is used, the project rule).
+Not decided here (open owner questions): per-enum range / undefined / policy metadata for legacy
+enums, and the parameter name (`pValue` is used, the project rule).
 
 Source: `src\sql\DRagLint.FieldRepo.EnumGen.pas` (pure), `src\cli\DRagLint.CLI.RepoEnumGen.pas`.
 Test: `tests\autotest\run_v164_enumgen.ps1` (compiles the generator, compiles the GENERATED unit with its

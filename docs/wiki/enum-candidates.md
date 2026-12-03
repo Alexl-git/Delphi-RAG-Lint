@@ -1,10 +1,10 @@
 # Enum candidates: `repo enum-candidates` and the `used-as-enum` rule
 
-Since 1.64.0-alpha. ORM3 enum tools E1 and E5: find the columns, fields and properties that are really
+Since 1.64.0-alpha. ORM3 enum tools: find the columns, fields and properties that are really
 enums -- a CHAR(1) holding 'A' / 'R', a SMALLINT holding 1 / 2 / 3 -- so they can become a Delphi enum
 (and, for a column, the D_BYTETAG domain). Both read only; nothing is written anywhere.
 
-## The rule: used-as-enum (E5)
+## The rule: used-as-enum
 
 A per-file hint, OFF by default. It reports a variable, parameter, field, property or dataset field that
 the unit ONLY compares with (`=`, `<>`), tests with `in [..]`, case's over, or assigns a closed set of
@@ -29,7 +29,7 @@ drag-lint lint-all --db <project.sqlite> --rule used-as-enum
 Example message: `Q.FieldByName('STATUS').AsString is only used against the closed set 'A', 'R', 'X'
 (5 sites, 3 compare / in / case): make it an enum (column STATUS: D_BYTETAG; see repo enum-candidates)`.
 
-## The report: repo enum-candidates (E1)
+## The report: repo enum-candidates
 
 ```
 drag-lint repo enum-candidates --db <client.sqlite> [--db <server.sqlite> ...] [--project <x.dproj>]
@@ -60,7 +60,7 @@ Owner rule: a database value outside the enum is a bug. It is listed (`OUT OF SE
 `--connection` refuses OpenMode, CreateDatabase, DropDatabase and ConnectionDef keys before it opens
 anything.
 
-## JSON (format enum-candidates/1) -- the input of the helper generator (E4)
+## JSON (format enum-candidates/1) -- the input of the helper generator
 
 ```
 {"format":"enum-candidates/1","units":N,"missingUnits":N,"subjects":N,"candidates":[
@@ -79,6 +79,6 @@ anything.
 `values` is the code set followed by DFM values the code never names; `captions` line up with the DFM
 `values`. Text codes keep their case; integer codes are decimal.
 
-Source: `src\sql\DRagLint.FieldRepo.EnumCand.pas` (scan), `...EnumCandReport.pas` (E1), `...EnumCandDb.pas`
+Source: `src\sql\DRagLint.FieldRepo.EnumCand.pas` (scan), `...EnumCandReport.pas`, `...EnumCandDb.pas`
 (database), `src\lint\v164\DRagLint.V164.EnumCand.pas` (rule), `src\cli\DRagLint.CLI.RepoEnumCand.pas`.
 Test: `tests\autotest\run_v164_enumcand.ps1`.
