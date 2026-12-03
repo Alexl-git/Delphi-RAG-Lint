@@ -10,8 +10,10 @@
   Needs node only (no node_modules: the tests stub nothing from vscode).
 #>
 [CmdletBinding()]
-param([string]$Dir = (Join-Path $PSScriptRoot '..\..\editors\vscode\drag-lint'))
+param([string]$Dir = '')
 $ErrorActionPreference = 'Stop'
+# Default resolved HERE, not in param(): Windows PowerShell 5 run with -File leaves $PSScriptRoot empty inside a param block.
+if (-not $Dir) { $Dir = Join-Path $PSScriptRoot '..\..\editors\vscode\drag-lint' }
 $script:Failed = $false
 function Check([string]$Name, [bool]$Ok, [string]$Detail = '') {
   if ($Ok) { Write-Host "  PASS $Name" -ForegroundColor Green }
