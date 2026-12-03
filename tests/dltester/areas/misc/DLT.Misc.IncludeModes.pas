@@ -99,7 +99,7 @@ begin
   Assert.IsFalse(FDo.Contains('const HasX = False;'), 'HasX = False blanked (ELSE inactive)');
 end;
 
-procedure TDLMiscIncludeModesTest.DefinesOnlyOffsetIdentity;
+procedure TDLMiscIncludeModesTest.DefinesOnlyOffsetIdentity;  // dl:ok dunitx-test-without-assert@ec43 -- REVIEWED 2026-12-03 DTEST1b: the assertion runs inside the shared helper TMisc.SameLen
 begin
   TMisc.SameLen(FMain, FDo, 'Length(output) == Length(input)');
 end;
@@ -119,7 +119,7 @@ begin
   Assert.IsFalse(FOff.Contains('const HasX = True;'), 'HasX = True blanked');
 end;
 
-procedure TDLMiscIncludeModesTest.OffOffsetIdentity;
+procedure TDLMiscIncludeModesTest.OffOffsetIdentity;  // dl:ok dunitx-test-without-assert@fc95 -- REVIEWED 2026-12-03 DTEST1b: the assertion runs inside the shared helper TMisc.SameLen
 begin
   TMisc.SameLen(FMain, FOff, 'Length(output) == Length(input)');
 end;
@@ -144,7 +144,7 @@ begin
   Assert.IsFalse(FNDo.Contains('const Nested = False;'), 'Nested = False blanked');
 end;
 
-procedure TDLMiscIncludeModesTest.NestedOffsetIdentity;
+procedure TDLMiscIncludeModesTest.NestedOffsetIdentity;  // dl:ok dunitx-test-without-assert@74f5 -- REVIEWED 2026-12-03 DTEST1b: the assertion runs inside the shared helper TMisc.SameLen
 begin
   TMisc.SameLen(FNMain, FNDo, 'Length(output) == Length(input)');
 end;

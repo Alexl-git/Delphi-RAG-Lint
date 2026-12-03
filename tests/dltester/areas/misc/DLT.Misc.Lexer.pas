@@ -107,8 +107,8 @@ begin
     var Row: string:= Ln.TrimRight([#13]);
     if Row = '' then
       Continue;
-    var P: TArray<string>:= Row.Split(['|'], 6);
-    if Length(P) < 6 then  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST1b: the six chunk fields of the dump-pp-lex line format
+    var P: TArray<string>:= Row.Split(['|'], 6);  // dl:ok magic-literal@0bdc -- REVIEWED 2026-12-03 DTEST1b: expected value or index of the old runner check, kept literal in the twin
+    if Length(P) < 6 then  // dl:ok magic-literal@2de6 -- REVIEWED 2026-12-03 DTEST1b: DTEST1b: the six chunk fields of the dump-pp-lex line format
       Continue;
     var C: TLexChunk;
     C.Kind:= P[0];
@@ -116,7 +116,7 @@ begin
     C.SrcStart:= StrToInt(P[2]);
     C.SrcEnd:= StrToInt(P[3]);
     C.Line:= StrToInt(P[4]);
-    C.Value:= P[5];  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST1b: field index of the dump-pp-lex line format
+    C.Value:= P[5];
     FChunks.Add(C);
   end;
 end;
@@ -147,13 +147,13 @@ end;
 procedure TDLMiscLexerTest.IfdefSpan;
 begin
   var C: TLexChunk;
-  Assert.IsTrue(Find('directive', 'ifdef', C) and (C.SrcStart = 31) and (C.SrcEnd = 45), 'ifdef span = [31,45)');  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST1b: expected byte span of the old runner check
+  Assert.IsTrue(Find('directive', 'ifdef', C) and (C.SrcStart = 31) and (C.SrcEnd = 45), 'ifdef span = [31,45)');  // dl:ok magic-literal@e31b, large-magic-number@e31b -- REVIEWED 2026-12-03 DTEST1b: DTEST1b: expected byte span of the old runner check
 end;
 
 procedure TDLMiscLexerTest.IfdefLine;
 begin
   var C: TLexChunk;
-  Assert.IsTrue(Find('directive', 'ifdef', C) and (C.Line = 2), 'ifdef line = 2 (0-based)');  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST1b: expected line of the old runner check
+  Assert.IsTrue(Find('directive', 'ifdef', C) and (C.Line = 2), 'ifdef line = 2 (0-based)');
 end;
 
 procedure TDLMiscLexerTest.ElsePresent;
@@ -165,13 +165,13 @@ end;
 procedure TDLMiscLexerTest.ElseSpan;
 begin
   var C: TLexChunk;
-  Assert.IsTrue(Find('directive', 'else', C) and (C.SrcStart = 78) and (C.SrcEnd = 85), 'else span = [78,85)');  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST1b: expected byte span of the old runner check
+  Assert.IsTrue(Find('directive', 'else', C) and (C.SrcStart = 78) and (C.SrcEnd = 85), 'else span = [78,85)');  // dl:ok magic-literal@cd52, large-magic-number@cd52 -- REVIEWED 2026-12-03 DTEST1b: DTEST1b: expected byte span of the old runner check
 end;
 
 procedure TDLMiscLexerTest.ElseLine;
 begin
   var C: TLexChunk;
-  Assert.IsTrue(Find('directive', 'else', C) and (C.Line = 4), 'else line = 4 (0-based)');  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST1b: expected line of the old runner check
+  Assert.IsTrue(Find('directive', 'else', C) and (C.Line = 4), 'else line = 4 (0-based)');  // dl:ok magic-literal@9244 -- REVIEWED 2026-12-03 DTEST1b: DTEST1b: expected line of the old runner check
 end;
 
 procedure TDLMiscLexerTest.EndifPresent;
@@ -183,23 +183,23 @@ end;
 procedure TDLMiscLexerTest.EndifSpan;
 begin
   var C: TLexChunk;
-  Assert.IsTrue(Find('directive', 'endif', C) and (C.SrcStart = 118) and (C.SrcEnd = 126), 'endif span = [118,126)');  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST1b: expected byte span of the old runner check
+  Assert.IsTrue(Find('directive', 'endif', C) and (C.SrcStart = 118) and (C.SrcEnd = 126), 'endif span = [118,126)');  // dl:ok magic-literal@e956, large-magic-number@e956 -- REVIEWED 2026-12-03 DTEST1b: DTEST1b: expected byte span of the old runner check
 end;
 
 procedure TDLMiscLexerTest.EndifLine;
 begin
   var C: TLexChunk;
-  Assert.IsTrue(Find('directive', 'endif', C) and (C.Line = 6), 'endif line = 6 (0-based)');  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST1b: expected line of the old runner check
+  Assert.IsTrue(Find('directive', 'endif', C) and (C.Line = 6), 'endif line = 6 (0-based)');  // dl:ok magic-literal@a5db -- REVIEWED 2026-12-03 DTEST1b: DTEST1b: expected line of the old runner check
 end;
 
 procedure TDLMiscLexerTest.TextChunkWin64;
 begin
-  Assert.IsTrue(FindText(45, 78), 'text chunk [45,78) for Win64 const line');  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST1b: expected byte span of the old runner check
+  Assert.IsTrue(FindText(45, 78), 'text chunk [45,78) for Win64 const line');  // dl:ok magic-literal@6bc2, large-magic-number@6bc2 -- REVIEWED 2026-12-03 DTEST1b: DTEST1b: expected byte span of the old runner check
 end;
 
 procedure TDLMiscLexerTest.TextChunkOther;
 begin
-  Assert.IsTrue(FindText(85, 118), 'text chunk [85,118) for Other const line');  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST1b: expected byte span of the old runner check
+  Assert.IsTrue(FindText(85, 118), 'text chunk [85,118) for Other const line');  // dl:ok magic-literal@c8db, large-magic-number@c8db -- REVIEWED 2026-12-03 DTEST1b: DTEST1b: expected byte span of the old runner check
 end;
 
 procedure TDLMiscLexerTest.FullReconstruction;

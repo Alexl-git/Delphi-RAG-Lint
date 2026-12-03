@@ -85,7 +85,7 @@ begin
   TDLWorkDir.Drop(FWork);
 end;
 
-procedure TDLMiscAsmQuotesTest.AsmQuotesLength;
+procedure TDLMiscAsmQuotesTest.AsmQuotesLength;  // dl:ok dunitx-test-without-assert@32a9 -- REVIEWED 2026-12-03 DTEST1b: the assertion runs inside the shared helper TMisc.SameLen
 begin
   TMisc.SameLen(FF1, FOut1, 'Length(output) == Length(input)');
 end;
@@ -100,7 +100,7 @@ begin
   Assert.IsTrue(FOut1.Contains('var ok1'), 'var ok1 survives');
 end;
 
-procedure TDLMiscAsmQuotesTest.StrayQuoteLength;
+procedure TDLMiscAsmQuotesTest.StrayQuoteLength;  // dl:ok dunitx-test-without-assert@5036 -- REVIEWED 2026-12-03 DTEST1b: the assertion runs inside the shared helper TMisc.SameLen
 begin
   TMisc.SameLen(FF2, FOut2, 'Length(output) == Length(input)');
 end;
@@ -115,7 +115,7 @@ begin
   Assert.IsTrue(FOut2.Contains('var ok3'), 'var ok3 survives');
 end;
 
-procedure TDLMiscAsmQuotesTest.DirInStringLength;
+procedure TDLMiscAsmQuotesTest.DirInStringLength;  // dl:ok dunitx-test-without-assert@8cb4 -- REVIEWED 2026-12-03 DTEST1b: the assertion runs inside the shared helper TMisc.SameLen
 begin
   TMisc.SameLen(FF3, FOut3, 'Length(output) == Length(input)');
 end;

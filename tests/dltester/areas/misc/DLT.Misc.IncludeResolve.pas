@@ -107,7 +107,7 @@ begin
   Assert.IsTrue(FOutEl.Contains('var ok'), 'var ok survives');
 end;
 
-procedure TDLMiscIncludeResolveTest.EldefsLength;
+procedure TDLMiscIncludeResolveTest.EldefsLength;  // dl:ok dunitx-test-without-assert@0f9b -- REVIEWED 2026-12-03 DTEST1b: the assertion runs inside the shared helper TMisc.SameLen
 begin
   TMisc.SameLen(FEl, FOutEl, 'length');
 end;
@@ -122,7 +122,7 @@ begin
   Assert.IsTrue(FOutDefs.Contains('var ok2'), 'var ok2 survives');
 end;
 
-procedure TDLMiscIncludeResolveTest.DefsLength;
+procedure TDLMiscIncludeResolveTest.DefsLength;  // dl:ok dunitx-test-without-assert@46a7 -- REVIEWED 2026-12-03 DTEST1b: the assertion runs inside the shared helper TMisc.SameLen
 begin
   TMisc.SameLen(FDefs, FOutDefs, 'length');
 end;
@@ -142,7 +142,7 @@ begin
   Assert.IsFalse(FOutShadow.Contains('var usedfar'), 'usedfar absent');
 end;
 
-procedure TDLMiscIncludeResolveTest.ShadowLength;
+procedure TDLMiscIncludeResolveTest.ShadowLength;  // dl:ok dunitx-test-without-assert@bd20 -- REVIEWED 2026-12-03 DTEST1b: the assertion runs inside the shared helper TMisc.SameLen
 begin
   TMisc.SameLen(FShadow, FOutShadow, 'length');
 end;
@@ -152,7 +152,7 @@ begin
   OracleDiff(FShadow, FOutShadow);
 end;
 
-procedure TDLMiscIncludeResolveTest.UnresolvableBlankedOneToOne;
+procedure TDLMiscIncludeResolveTest.UnresolvableBlankedOneToOne;  // dl:ok dunitx-test-without-assert@e4fe -- REVIEWED 2026-12-03 DTEST1b: the assertion runs inside the shared helper TMisc.SameLen
 begin
   TMisc.SameLen(FMissing, FOutMissing, 'length');
 end;
@@ -167,7 +167,7 @@ begin
   Assert.IsFalse(FOutStrict.Contains('var ok'), '--no-near-search does NOT find ../Common (var ok absent)');
 end;
 
-procedure TDLMiscIncludeResolveTest.NoNearSearchLength;
+procedure TDLMiscIncludeResolveTest.NoNearSearchLength;  // dl:ok dunitx-test-without-assert@47b0 -- REVIEWED 2026-12-03 DTEST1b: the assertion runs inside the shared helper TMisc.SameLen
 begin
   TMisc.SameLen(FEl, FOutStrict, 'length');
 end;

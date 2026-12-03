@@ -78,7 +78,7 @@ begin
   TDLWorkDir.Drop(FWork);
 end;
 
-procedure TDLMiscOracleCorpusTest.OffsetIdentity(const pName: string);
+procedure TDLMiscOracleCorpusTest.OffsetIdentity(const pName: string);  // dl:ok dunitx-test-without-assert@61ab -- REVIEWED 2026-12-03 DTEST1b: the assertion runs inside the shared helper TMisc.SameLen
 begin
   TMisc.SameLen(Fixture(pName), Run(pName), pName + ': Length(output) == Length(input)');
 end;

@@ -284,7 +284,7 @@ begin
   Allow(['--fix-line', '13', '--fix-rule', RULE, '--apply']);
   var High: Integer:= 0;
   for var B: Byte in TMisc.Bytes(FSrc) do
-    if B > $7F then  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST1b: 7-bit ASCII limit
+    if B > $7F then  // dl:ok magic-literal@afd9 -- REVIEWED 2026-12-03 DTEST1b: DTEST1b: 7-bit ASCII limit
       Inc(High);
   Assert.AreEqual(0, High, 'non-ASCII bytes');
 end;
@@ -342,7 +342,7 @@ end;
 procedure TDLMiscAllowCommandTest.LinePastEofExitsTwo;
 begin
   WriteFixture('  except');
-  Assert.AreEqual(2, Allow(['--fix-line', '999', '--fix-rule', RULE, '--apply']), 'exit code');  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST1b: a line number far past the end of the fixture
+  Assert.AreEqual(2, Allow(['--fix-line', '999', '--fix-rule', RULE, '--apply']), 'exit code');
 end;
 
 procedure TDLMiscAllowCommandTest.MissingFixLineExitsTwo;
@@ -359,7 +359,7 @@ begin
   Allow(['--fix-line', '13', '--fix-rule', 'not-a-real-rule', '--apply']);
   Allow(['--fix-line', '13', '--fix-rule', 'review-marker-stale', '--apply']);
   Allow(['--fix-line', '13', '--fix-rule', 'parser-error', '--apply']);
-  Allow(['--fix-line', '999', '--fix-rule', RULE, '--apply']);  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST1b: a line number far past the end of the fixture
+  Allow(['--fix-line', '999', '--fix-rule', RULE, '--apply']);
   Allow(['--fix-rule', RULE, '--apply']);
   Assert.IsTrue(TMisc.SameBytes(Guard, TMisc.Bytes(FSrc)), 'no refusal touched the file');
 end;

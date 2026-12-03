@@ -63,8 +63,8 @@ uses
   DLT.WorkDir;
 
 const
-  WANT_FEATURE: array[0..6] of string = ('if-expr', 'is-not', 'not-in', 'inline-var', 'inline-const', 'anon-method', 'multiline-string');  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST1b: the seven feature names of the old runner table
-  WANT_COUNT: array[0..6] of Integer = (1, 1, 1, 3, 1, 1, 1);  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST1b: expected counts of the old runner table
+  WANT_FEATURE: array[0..6] of string = ('if-expr', 'is-not', 'not-in', 'inline-var', 'inline-const', 'anon-method', 'multiline-string');
+  WANT_COUNT: array[0..6] of Integer = (1, 1, 1, 3, 1, 1, 1);
 
 function TDLMiscSyntaxCountTest.RunJson(const pArgs: array of string; out pCode: Integer; out pRaw: string): TJSONObject;
 begin
@@ -127,7 +127,7 @@ begin
     var Bad: string:= '';
     for var I: Integer:= 0 to High(WANT_FEATURE) do
       if Totals(J, WANT_FEATURE[I]) <> WANT_COUNT[I] then
-        Bad:= Bad + Format('%s=%d want %d; ', [WANT_FEATURE[I], Totals(J, WANT_FEATURE[I]), WANT_COUNT[I]]);
+        Bad:= Bad + Format('%s=%d want %d; ', [WANT_FEATURE[I], Totals(J, WANT_FEATURE[I]), WANT_COUNT[I]]);  // dl:ok concat-in-loop@60e3 -- REVIEWED 2026-12-03 DTEST1b: test code over a handful of items
     Assert.AreEqual('', Bad, 'totals per feature (decoys excluded)');
   finally
     J.Free;
@@ -178,7 +178,7 @@ begin
         Inc(N);
         Line:= ((H as TJSONObject).GetValue('line') as TJSONNumber).AsInt;
       end;
-    Assert.IsTrue((N = 1) and (Line = 9), Format('is-not hits=%d line=%d', [N, Line]));  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST1b: expected line of the is-not hit in the fixture
+    Assert.IsTrue((N = 1) and (Line = 9), Format('is-not hits=%d line=%d', [N, Line]));  // dl:ok magic-literal@35c1 -- REVIEWED 2026-12-03 DTEST1b: DTEST1b: expected line of the is-not hit in the fixture
   finally
     J.Free;
   end;
@@ -191,7 +191,7 @@ begin
   var J: TJSONObject:= RunJson(['syntax-count', '--db', FDb, '--json'], Rc, Raw);
   try
     Assert.IsNotNull(J, 'no JSON: ' + Raw);
-    Assert.IsTrue((Rc = 0) and ((J.GetValue('files_scanned') as TJSONNumber).AsInt = 1) and (Totals(J, 'inline-var') = 3)  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST1b: expected inline-var count of the fixture
+    Assert.IsTrue((Rc = 0) and ((J.GetValue('files_scanned') as TJSONNumber).AsInt = 1) and (Totals(J, 'inline-var') = 3)  // dl:ok magic-literal@381f -- REVIEWED 2026-12-03 DTEST1b: DTEST1b: expected inline-var count of the fixture
       and (Totals(J, 'if-expr') = 1), Format('exit %d: %s', [Rc, Raw]));
   finally
     J.Free;
@@ -212,7 +212,7 @@ end;
 procedure TDLMiscSyntaxCountTest.UnknownFlagExitsThree;
 begin
   var R: TDLRunResult:= TDLEngine.Run(['syntax-count', '--in', FFx, '--bogus-flag'], FWork);
-  Assert.IsTrue((R.ExitCode = 3) and R.Both.Contains('error[unknown-flag]'), Format('exit %d: %s', [R.ExitCode, R.Both]));  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST1b: the unknown-flag exit code of the verb
+  Assert.IsTrue((R.ExitCode = 3) and R.Both.Contains('error[unknown-flag]'), Format('exit %d: %s', [R.ExitCode, R.Both]));  // dl:ok magic-literal@c948 -- REVIEWED 2026-12-03 DTEST1b: DTEST1b: the unknown-flag exit code of the verb
 end;
 
 procedure TDLMiscSyntaxCountTest.TextIsNotRow;

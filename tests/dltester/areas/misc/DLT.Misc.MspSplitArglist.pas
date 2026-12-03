@@ -17,7 +17,9 @@ type
   TDLMiscMspSplitArglistTest = class
   strict private
     FWork: string;
+    FTruePos: TArray<string>;
     function Fire(const pName: string; const pLines: array of string): TArray<string>;
+    function TruePos: TArray<string>;
   public
     /// <summary>Makes the scratch folder.</summary>
     [SetupFixture] procedure SetupFixture;
@@ -77,28 +79,31 @@ begin
   Assert.AreEqual(0, Count, TMisc.Join(Hits));
 end;
 
+function TDLMiscMspSplitArglistTest.TruePos: TArray<string>;
+begin
+  if FTruePos = nil then
+    FTruePos:= Fire('TruePos.pas', ['unit TruePos;', '', 'interface', '', 'implementation', '', 'procedure P;', 'var',
+      '  A, B: Integer;', 'begin', '  A := 1; B := 2;', '  Writeln(A); Writeln(B);', 'end;', '', 'end.']);
+  Result:= FTruePos;
+end;
+
 procedure TDLMiscMspSplitArglistTest.AssignmentPackingFires;
 begin
-  var Hits: TArray<string>:= Fire('TruePos1.pas', ['unit TruePos;', '', 'interface', '', 'implementation', '', 'procedure P;',
-    'var', '  A, B: Integer;', 'begin', '  A := 1; B := 2;', '  Writeln(A); Writeln(B);', 'end;', '', 'end.']);
   var Found: Boolean:= False;
-  for var H: string in Hits do
-    if H.Contains(':11:') then  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST1b: expected finding line of the old runner check
+  for var H: string in TruePos do
+    if H.Contains(':11:') then
       Found:= True;
-  Assert.IsTrue(Found, TMisc.Join(Hits));
+  Assert.IsTrue(Found, TMisc.Join(TruePos));
 end;
 
 procedure TDLMiscMspSplitArglistTest.CallPackingFires;
 begin
-  var Hits: TArray<string>:= Fire('TruePos2.pas', ['unit TruePos;', '', 'interface', '', 'implementation', '', 'procedure P;',
-    'var', '  A, B: Integer;', 'begin', '  A := 1; B := 2;', '  Writeln(A); Writeln(B);', 'end;', '', 'end.']);
   var Found: Boolean:= False;
-  for var H: string in Hits do
-    if H.Contains(':12:') then  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST1b: expected finding line of the old runner check
+  for var H: string in TruePos do
+    if H.Contains(':12:') then
       Found:= True;
-  Assert.IsTrue(Found, TMisc.Join(Hits));
+  Assert.IsTrue(Found, TMisc.Join(TruePos));
 end;
-
 initialization
   TDUnitX.RegisterTestFixture(TDLMiscMspSplitArglistTest);
 
