@@ -4486,7 +4486,7 @@ begin
     pNote:= 'regions 16 / 17 not inserted: ' + pNote + '; the enumerations keep their identifier stream (no stored False)';
     Exit;
   end;
-  Eol:= if Pos(#13#10, pText) > 0 then #13#10 else #10;
+  Eol:= if pText.Contains(#13#10) then #13#10 else #10;
   { the later offset first, so the earlier one still holds }
   if not Has17 then
     Result:= Copy(Result, 1, At17 - 1) + Pair('17') + Copy(Result, At17, MaxInt);
