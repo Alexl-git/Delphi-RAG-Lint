@@ -411,6 +411,11 @@ $KnownNoField = [ordered]@{
   '--view'             = 'repo lookup-source: CLI.RepoLookup reads ParamStr'
   '--server-unit'      = '1.63 repo lookup-source: CLI.RepoLookup reads ParamStr (LK-PROOF K5)'
   '--mode'             = '1.63 repo gen-fib-consumer: CLI.RepoFibConsumer reads ParamStr (RG-FIB)'
+  '--plan-dir'         = '1.64 repo regen-plan / regen-verify: CLI.RepoRegen reads the command line (RG-A)'
+  '--seed-dir'         = '1.64 repo regen-plan / regen-verify: CLI.RepoRegen reads the command line (RG-A)'
+  '--backup-manifest'  = '1.64 repo regen-plan / regen-verify: CLI.RepoRegen reads the command line (RG-A)'
+  '--for-swap'         = '1.64 repo regen-plan / regen-verify: CLI.RepoRegen reads the command line (switch, RG-A)'
+  '--legacy'           = '1.64 repo enum-gen: CLI.RepoEnumGen reads the command line (ENUMGEN)'
 }
 $nfUnlisted = @($map.NoField | Where-Object { -not $KnownNoField.Contains($_) })
 $nfStale    = @($KnownNoField.Keys | Where-Object { $map.NoField -notcontains $_ })

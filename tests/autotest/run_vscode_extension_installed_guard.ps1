@@ -44,7 +44,15 @@ param(
 # -File leaves $PSScriptRoot/$MyInvocation empty inside an advanced script's param block (Repo became C:\).
 if (-not $Dir) { $Dir = "$PSScriptRoot\..\..\editors\vscode\drag-lint" }
 if (-not $DistDir) { $DistDir = "$PSScriptRoot\..\..\dist" }
-if (-not $EngineExe) { $EngineExe = $(& "$PSScriptRoot\lib\DefaultEngineExe.ps1") } # v164 INT: Debug build > tree dll-win64 > main tree dll-win64 (a fresh worktree has no deployed engine)
+# The reference is the DEPLOYED engine -- the MAIN tree's third_party\dll-win64 exe the extension copies --
+# not this tree's Debug build: on a lane / INT worktree whose version is already bumped (1.64 battery: Debug
+# 1.64 vs the deployed 1.63 every VS Code copy runs) the build would fail the check until the next deploy.
+# Falls back to DefaultEngineExe (Debug build > tree dll-win64) when no main-tree deployed exe exists.
+if (-not $EngineExe) {
+  $dlCommon = & { $ErrorActionPreference = 'Continue'; & git -C $PSScriptRoot rev-parse --path-format=absolute --git-common-dir 2>$null }
+  if ($dlCommon) { $dlMain = Join-Path (Split-Path -Parent $dlCommon) 'third_party\dll-win64\drag-lint.exe'; if (Test-Path -LiteralPath $dlMain) { $EngineExe = $dlMain } }
+  if (-not $EngineExe) { $EngineExe = $(& "$PSScriptRoot\lib\DefaultEngineExe.ps1") }
+}
 $ErrorActionPreference = 'Stop'
 $script:Failed = $false
 function Check($n, $ok, $d = '') {

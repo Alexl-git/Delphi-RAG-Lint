@@ -52,7 +52,7 @@ function New-Fixture([string]$Dir) {
 }
 function FieldRows([string]$Db) {
   $o = (& { $ErrorActionPreference = 'Continue'; & $Exe sql --db $Db --json --query "SELECT dst_name FROM data_flows WHERE dst_kind = 'field' AND src_kind = 'argout'" 2>$null } | Out-String)
-  $j = $null; try { $j = $o | ConvertFrom-Json } catch { }
+  $j = $null; try { $j = $o | ConvertFrom-Json | ForEach-Object { $_ } } catch { }
   if (-not $j) { return , @() }
   return , @($j.rows | ForEach-Object { $_[0] })   # rows are POSITIONAL arrays
 }
@@ -63,7 +63,7 @@ function Run-Index([string]$Dir, [string]$Gate) {
   try {
     $env:DRAGLINT_TEST_GATE_argwrites = $Gate
     $P = Start-Process -FilePath $Exe -ArgumentList @('index', $Dir, '--db', $Db) -RedirectStandardOutput $Out `
-           -RedirectStandardError $Err -WindowStyle Hidden -PassThru
+           -RedirectStandardError $Err -WindowStyle Hidden -PassThru; $null = $P.Handle
   } finally { $env:DRAGLINT_TEST_GATE_argwrites = $Saved }
   $Reached = $false
   if ($Gate) {

@@ -24,7 +24,7 @@
 #>
 [CmdletBinding()]
 param([string]$Repo = '', [string]$OldEngine = '', [switch]$SkipBuild)
-if (-not $OldEngine -and $env:DRAGLINT_OLD_EXE) { $OldEngine = $env:DRAGLINT_OLD_EXE }   # battery: INT sets DRAGLINT_OLD_EXE to a pre-1.63 engine (the battery passes no -OldEngine)
+if (-not $OldEngine -and $env:DRAGLINT_OLD_EXE) { $OldEngine = $(& "$PSScriptRoot\lib\OldEngineBelow.ps1" -Below '1.63.0') }   # v164 BATTFIX2: the battery's previous release is 1.63 now; these checks need a PRE-1.63 engine   # battery: INT sets DRAGLINT_OLD_EXE to a pre-1.63 engine (the battery passes no -OldEngine)
 if (-not $Repo) { $Repo = (Resolve-Path "$PSScriptRoot\..\..").Path }
 $ErrorActionPreference = 'Stop'
 Write-Host '== v163 LK-PROOF: lookup resolver on the 1.63 facts (K6) + server route proof (K5) ==' -ForegroundColor Cyan

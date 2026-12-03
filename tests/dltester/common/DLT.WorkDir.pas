@@ -104,7 +104,7 @@ end;
 class function TDLWorkDir.CopyInto(const pSource, pDestDir: string): string;
 begin
   Result:= TPath.Combine(pDestDir, ExtractFileName(pSource));
-  TFile.Copy(pSource, Result, True);  // dl:ok taint-path-traversal@6735 -- REVIEWED 2026-12-02 DTEST0: test harness: DLTESTER_REPO / DLTESTER_ENGINE_EXE are set by the operator who runs the tests; trusting them is the point
+  TFile.Copy(pSource, Result, True);
 end;
 
 class function TDLWorkDir.UniqueTag: string;

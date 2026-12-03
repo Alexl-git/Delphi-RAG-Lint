@@ -340,7 +340,6 @@ const
   KIND_LOOKUP = 'fkLookup';
   KEY_SEP = '|';
   MODULE_SEP = '.';
-  ENV_DEBUG = 'DRAGLINT_DEBUG';
   NO_STAMP = '-';
 
 { ---- small helpers ---- }
@@ -768,7 +767,6 @@ var
   GFactsKey: string;
   GWhereDb: string;
   GWhereTick: UInt64;
-  GNoteSaid: Boolean;
   GForms: TDictionary<string, IRepoForm>;
 
 function IsQuiet: Boolean;
@@ -782,16 +780,16 @@ begin
 end;
 
 { One stderr line per process: a configured repository that cannot be read always says so, the ordinary silence
-  only with DRAGLINT_DEBUG. Called under GLock. }
+  only with DRAGLINT_DEBUG. Called under GLock. v164 BATTFIX: through ReportSchemaRun, so the schema rules and the
+  field-repo rules share ONE line per process (lint-all said "field repository ... not found" twice). }
 procedure SayOnce(const pNote: string; pBroken: Boolean);
+var
+  VSay: TSchemaLintResult;
 begin
-  if GNoteSaid or (pNote = '') or IsQuiet then
-    Exit;
-  if pBroken or (GetEnvironmentVariable(ENV_DEBUG) <> '') then
-  begin
-    GNoteSaid := True;
-    Writeln(ErrOutput, pNote);
-  end;
+  VSay := Default(TSchemaLintResult);
+  VSay.Note := pNote;
+  VSay.Broken := pBroken;
+  ReportSchemaRun(VSay, IsQuiet);
 end;
 
 procedure Refresh(const pRepoFile: string);

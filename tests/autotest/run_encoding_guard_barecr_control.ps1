@@ -40,7 +40,7 @@ try {
   [IO.File]::WriteAllBytes($good, $ascii.GetBytes("unit Good;`r`ninterface`r`nimplementation`r`nend.`r`n"))
 
   function Invoke-Guard {
-    $out = & pwsh -NoProfile -File $Guard -Repo $tmp 2>&1 | ForEach-Object { "$_" }
+    $out = & { $ErrorActionPreference = 'Continue'; & pwsh -NoProfile -File $Guard -Repo $tmp 2>&1 } | ForEach-Object { "$_" }
     return [pscustomobject]@{ Out = $out; Rc = $LASTEXITCODE }
   }
   $needle = '\[(PASS|FAIL)\] no bare CR'

@@ -123,7 +123,7 @@ begin
   var Bad: string:= TDLWorkDir.New('ruleload-bad');
   try
     TDirectory.CreateDirectory(TPath.Combine(Bad, 'sub'));
-    for var F: string in TDirectory.GetFiles(RulesDir, 'bare-except.*') do  // dl:ok taint-path-traversal@58b0 -- REVIEWED 2026-12-02 DTEST0: test harness: DLTESTER_REPO / DLTESTER_ENGINE_EXE are set by the operator who runs the tests; trusting them is the point
+    for var F: string in TDirectory.GetFiles(RulesDir, 'bare-except.*') do
     begin
       TDLWorkDir.CopyInto(F, Bad);
       TDLWorkDir.CopyInto(F, TPath.Combine(Bad, 'sub'));
@@ -134,7 +134,7 @@ begin
     TDLWorkDir.Drop(Bad);
   end;
   { [after-checkers] budget over the first 20 lint fixtures by name. }
-  var Sample: TArray<string>:= TDirectory.GetFiles(TDLPaths.Repo('tests\lint'), '*.pas');  // dl:ok taint-path-traversal@c184 -- REVIEWED 2026-12-02 DTEST0: test harness: DLTESTER_REPO / DLTESTER_ENGINE_EXE are set by the operator who runs the tests; trusting them is the point
+  var Sample: TArray<string>:= TDirectory.GetFiles(TDLPaths.Repo('tests\lint'), '*.pas');
   { Sort-Object Name in the runner = culture word sort, the order AnsiCompareText gives. }
   TArray.Sort<string>(Sample, TComparer<string>.Construct(
     function(const pA, pB: string): Integer begin Result:= AnsiCompareText(ExtractFileName(pA), ExtractFileName(pB)); end));

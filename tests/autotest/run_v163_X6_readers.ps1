@@ -19,7 +19,7 @@
 #>
 [CmdletBinding()]
 param([string]$Exe = '', [string]$OldExe = '', [string]$Reader = '', [switch]$KeepScratch)
-if (-not $OldExe -and $env:DRAGLINT_OLD_EXE) { $OldExe = $env:DRAGLINT_OLD_EXE }   # battery: INT sets DRAGLINT_OLD_EXE to a pre-1.63 engine (the battery passes no -OldExe)
+if (-not $OldExe -and $env:DRAGLINT_OLD_EXE) { $OldExe = $(& "$PSScriptRoot\lib\OldEngineBelow.ps1" -Below '1.63.0') }   # v164 BATTFIX2: the battery's previous release is 1.63 now; these checks need a PRE-1.63 engine   # battery: INT sets DRAGLINT_OLD_EXE to a pre-1.63 engine (the battery passes no -OldExe)
 $ErrorActionPreference = 'Stop'
 if ($PSVersionTable.PSVersion.Major -lt 7) { Write-Host 'needs pwsh 7' -ForegroundColor Red; exit 2 }
 $repo = (Resolve-Path "$PSScriptRoot\..\..").Path

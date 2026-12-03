@@ -51,9 +51,11 @@ function NewCase([string]$Name, [bool]$WithRepo, [string]$DropSpec, [scriptblock
   return $ix
 }
 # Findings as 'rule|component|prop': the DFM line a finding sits on is either `object <name>: <class>` or a property line of the nearest object above.
-function Found($Ix, [string[]]$Extra) {
+# Both rules are OFF by default: the logic checks run with both --enable'd; -DefaultConfig runs the default config (G).
+function Found($Ix, [string[]]$Extra, [switch]$DefaultConfig) {
   $dfm = @(Get-Content (Join-Path $Ix.Dir 'uLook.dfm'))
-  $o = Run $Rules (@('lint', $Ix.Db, '--project', (Join-Path $Ix.Dir 'RepoLook.dproj')) + $Extra)
+  $en = if ($DefaultConfig) { @() } else { @('--enable', 'repo-lookup-keyfields-drift', '--enable', 'repo-lookup-dataset-missing') }
+  $o = Run $Rules (@('lint', $Ix.Db, '--project', (Join-Path $Ix.Dir 'RepoLook.dproj')) + $en + $Extra)
   $err = @($o | Where-Object { $_ -like "error`t*" })
   if ($err.Count -gt 0) { return @("ERROR: $($err -join ' / ')") }
   return @($o | Where-Object { $_ -like "finding`t*" } | ForEach-Object {
@@ -89,6 +91,13 @@ try {
   V163-Check 'P3 --rule narrows to repo-lookup-dataset-missing' (Same $pn @("$miss|qryOrdGONE|")) "got [$($pn -join ' ; ')]"
   $pd = Found $ix @('--rule', $drift)
   V163-Check 'P4 --rule narrows to repo-lookup-keyfields-drift' (Same $pd @($expected | Where-Object { $_ -like "$drift*" })) "got [$($pd -join ' ; ')]"
+  Write-Host '-- G CheckProject gate: OFF rules are not computed unless enabled or named by --rule (REVFIX-164 SF1)'
+  $g1 = Found $ix @() -DefaultConfig
+  V163-Check 'G1 default config: both rules OFF -> nothing computed, nothing reported' ($g1.Count -eq 0) "got [$($g1 -join ' ; ')]"
+  $g2 = Found $ix @('--enable', $miss) -DefaultConfig
+  V163-Check 'G2 --enable repo-lookup-dataset-missing only: the drift rule stays uncomputed' (Same $g2 @("$miss|qryOrdGONE|")) "got [$($g2 -join ' ; ')]"
+  $g3 = Found $ix @('--rule', $drift) -DefaultConfig
+  V163-Check 'G3 --rule repo-lookup-keyfields-drift, default config: the named OFF rule is computed' (Same $g3 @($expected | Where-Object { $_ -like "$drift*" })) "got [$($g3 -join ' ; ')]"
   $ixn = NewCase 'p5' $false '' $null
   $pnr = Found $ixn @()
   V163-Check 'P5 no repository configured: silent' ($pnr.Count -eq 0) "got [$($pnr -join ' ; ')]"

@@ -1051,7 +1051,7 @@ begin
   Result:= (One <> '') or ((Length(FLibConns) > 0) and MatchText(pName, CIntrinsics));
 end;
 
-procedure TCastPlanner.Decide(pFileId: Int64; const pPath: string; pLine, pCol: Integer; const pName: string;  // dl:ok cyclomatic-complexity@60eb, too-many-exit-points@8381, cognitive-complexity@2f7b -- one branch per named refusal, documented on the public function (REVIEWED 2026-12-01 v162 CASTLIB: +1 refusal branch, by-name procedural-type; v163 T6: library-member operand typing + its no-identity exit; shape and reason unchanged)
+procedure TCastPlanner.Decide(pFileId: Int64; const pPath: string; pLine, pCol: Integer; const pName: string;  // dl:ok cyclomatic-complexity@2f79, too-many-exit-points@cecf, cognitive-complexity@2629 -- one branch per named refusal, documented on the public function (REVIEWED 2026-12-01 v162 CASTLIB: +1 refusal branch, by-name procedural-type; v163 T6: library-member operand typing + its no-identity exit; REVIEWED 2026-12-02 v164 BATTFIX: CLI-TAILS A[i] operand adds one operand-untyped refusal (no ref_subscript_types); shape and reason unchanged)
   pTypeId, pEnclosing: Int64);
 const
   CTypeKinds: array[0..4] of string = ('class', 'record', 'interface', 'enum', 'type');
