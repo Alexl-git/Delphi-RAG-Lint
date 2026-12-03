@@ -49,3 +49,17 @@ Three more `dependency-injection` rules that read one parse tree (no index fact)
 ```
 drag-lint lint <file.pas> --rule di-resolve-in-loop
 ```
+
+## di-captive-dependency (warning, 1.65, lane D3a)
+A singleton registration (`RegisterType<TFoo>.Implements<IFoo>.AsSingleton`) whose implementation is injected with an interface that is registered only `transient` (the default) or `AsSingletonPerThread`. The container builds that dependency once, and the singleton keeps it for the life of the program; a per-thread one is then used from every thread that reaches the singleton. One finding per singleton registration, at the registration line, naming every captured member.
+
+What counts as injected (what Spring4D would inject):
+* the constructor marked `[Inject]`; without one, the greediest constructor (most parameters of a registered type) of the nearest class in the heritage chain that declares a constructor;
+* every `[Inject]` field or property along the indexed heritage chain.
+
+Not reported: a `TFunc<IFoo>`, `Lazy<IFoo>` or `ILazy<IFoo>` parameter (resolved on demand, the fix this rule suggests); a dependency of the same or a longer lifetime; an interface that is also registered as a singleton anywhere (a named one included); pooled and custom lifetimes (`AsPooled`, `AsCustom`); a transient or per-thread captor; a field without `[Inject]`; an implementation class not in the index, generic, or declared twice. Like `di-impl-not-implementing`, the rule does not ask whether the registration runs.
+
+```
+drag-lint lint-all --db <project.sqlite> --rule di-captive-dependency
+```
+Fixture `tests\fixtures\v165\di-captive\main`, runner `tests\autotest\run_v165_di_captive.ps1`.
