@@ -6962,10 +6962,20 @@ var
     takes a quoted first token verbatim as the program, so the arguments cannot choose it: the same
     trust as that program in lpApplicationName, which this rule accepts (uOcrProcessRunner.pas:102). }
   function PinsQuotedProgram(const A0, AProc: TTSNode): Boolean;
+  const
+    COpenQuote  = 0; { '"'                                }
+    CProgram    = 1; { the runtime program path            }
+    CCloseQuote = 2; { '" ' -- the literal that closes it  }
   var
     A, Rhs: TTSNode;
     Cnt   : Integer;
     Ops   : TList<TTSNode>;
+
+    function IsLit(AIdx: Integer; const AWant: string): Boolean;
+    begin
+      Result:= (Ops[AIdx].NodeType = 'literalString') and (Copy(UnquoteLiteral(NodeStr(Ops[AIdx])), 1, Length(AWant)) = AWant);
+    end;
+
   begin
     Result:= False;
     A:= UnwrapCast(A0);
@@ -6980,10 +6990,9 @@ var
     Ops:= TList<TTSNode>.Create;
     try
       PlusOperands(A, Ops);
-      Result:= (Ops.Count >= 3)
-        and (Ops[0].NodeType = 'literalString') and (UnquoteLiteral(NodeStr(Ops[0])) = '"')
-        and (Ops[1].NodeType <> 'literalString')
-        and (Ops[2].NodeType = 'literalString') and (Copy(UnquoteLiteral(NodeStr(Ops[2])), 1, 1) = '"');
+      if Ops.Count <= CCloseQuote then Exit;
+      var Pinned: Boolean:= IsLit(COpenQuote, '"') and (UnquoteLiteral(NodeStr(Ops[COpenQuote])) = '"');
+      Result:= Pinned and (Ops[CProgram].NodeType <> 'literalString') and IsLit(CCloseQuote, '"');
     finally
       Ops.Free;
     end;
