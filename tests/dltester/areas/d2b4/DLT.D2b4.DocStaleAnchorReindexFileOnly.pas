@@ -64,6 +64,9 @@ uses
   DLT.FX,
   DLT.Doc1.Util;
 
+const
+  INDEXED_FILES = 3;
+
 function TDLD2b4DocStaleAnchorReindexFileOnlyTest.IndexedFiles: string;
 begin
   var Res:= TFX.Sql(FFx.Db, FFx.Work, 'SELECT path FROM files ORDER BY path');
@@ -120,7 +123,7 @@ end;
 
 procedure TDLD2b4DocStaleAnchorReindexFileOnlyTest.P1ThreeFiles;
 begin
-  Assert.AreEqual(3, Integer(Length(FBefore.Split([',']))), FBefore);
+  Assert.AreEqual(INDEXED_FILES, Integer(Length(FBefore.Split([',']))), FBefore);
 end;
 
 procedure TDLD2b4DocStaleAnchorReindexFileOnlyTest.P1ScanProject;

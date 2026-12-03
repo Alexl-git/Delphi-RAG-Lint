@@ -59,6 +59,9 @@ uses
   DLT.WorkDir,
   DLT.Doc1.Util;
 
+const
+  MAX_CALLERS = 5;
+
 procedure TDLD2b4DocReturnsAndCallersTest.SetupFixture;
 begin
   FFx:= TD4.Stage('retcap', 'uRetCap', [
@@ -129,7 +132,7 @@ end;
 
 procedure TDLD2b4DocReturnsAndCallersTest.FiveCallersShown;
 begin
-  Assert.AreEqual(5, TRegEx.Matches(FCalled, 'uRetCap\.Caller\d{2}').Count, FCalled);
+  Assert.AreEqual(MAX_CALLERS, TRegEx.Matches(FCalled, 'uRetCap\.Caller\d{2}').Count, FCalled);
 end;
 
 procedure TDLD2b4DocReturnsAndCallersTest.Caller01Shown;

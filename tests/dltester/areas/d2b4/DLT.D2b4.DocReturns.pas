@@ -77,7 +77,7 @@ uses
   DLT.Doc1.Util;
 
 const
-  RUN_TIMEOUT_MS = 120000;  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST2b: process timeout in ms
+  RUN_TIMEOUT_MS = 120000;
 
 function Fixture: TArray<string>;
 begin

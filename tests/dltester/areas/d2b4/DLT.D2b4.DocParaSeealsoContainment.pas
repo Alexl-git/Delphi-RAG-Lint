@@ -6,6 +6,7 @@ unit DLT.D2b4.DocParaSeealsoContainment;
 interface
 
 uses
+  System.Generics.Collections,
   DUnitX.TestFramework;
 
 type
@@ -15,13 +16,15 @@ type
   TDLD2b4DocParaSeealsoContainmentTest = class
   strict private
     FFileCount: Integer;
-    FViolations: TArray<string>;
-    FFenceViolations: TArray<string>;
+    FViolations: TList<string>;
+    FFenceViolations: TList<string>;
     class function Violations(const pLines: TArray<string>; const pFile: string): TArray<string>; static;
     class function FenceViolations(const pLines: TArray<string>; const pFile: string): TArray<string>; static;
   public
     /// <summary>Scans the src tree once.</summary>
     [SetupFixture] procedure SetupFixture;
+    /// <summary>Frees the collected findings.</summary>
+    [TearDownFixture] procedure TearDownFixture;
     /// <summary>found .pas files to scan (guard is not vacuous).</summary>
     [Test] procedure FoundFiles;
     /// <summary>no seealso is swallowed inside a para.</summary>
@@ -45,6 +48,9 @@ uses
   System.IOUtils,
   System.RegularExpressions,
   DLT.Paths;
+
+const
+  FENCE_HITS = 3;
 
 class function TDLD2b4DocParaSeealsoContainmentTest.Violations(const pLines: TArray<string>; const pFile: string): TArray<string>;
 begin
@@ -92,13 +98,21 @@ end;
 procedure TDLD2b4DocParaSeealsoContainmentTest.SetupFixture;
 begin
   var Files: TArray<string>:= TDirectory.GetFiles(TDLPaths.Repo('src'), '*.pas', TSearchOption.soAllDirectories);
+  FViolations:= TList<string>.Create;
+  FFenceViolations:= TList<string>.Create;
   FFileCount:= Length(Files);
   for var F: string in Files do
   begin
     var Lines: TArray<string>:= TFile.ReadAllLines(F, TEncoding.ANSI);
-    FViolations:= FViolations + Violations(Lines, F);
-    FFenceViolations:= FFenceViolations + FenceViolations(Lines, F);
+    FViolations.AddRange(Violations(Lines, F));
+    FFenceViolations.AddRange(FenceViolations(Lines, F));
   end;
+end;
+
+procedure TDLD2b4DocParaSeealsoContainmentTest.TearDownFixture;
+begin
+  FViolations.Free;
+  FFenceViolations.Free;
 end;
 
 procedure TDLD2b4DocParaSeealsoContainmentTest.FoundFiles;
@@ -108,12 +122,12 @@ end;
 
 procedure TDLD2b4DocParaSeealsoContainmentTest.NoSwallowedSeealso;
 begin
-  Assert.AreEqual(0, Integer(Length(FViolations)), string.Join(' ', FViolations));
+  Assert.IsTrue(FViolations.Count = 0, string.Join(' ', FViolations.ToArray));
 end;
 
 procedure TDLD2b4DocParaSeealsoContainmentTest.NoJunkFactLine;
 begin
-  Assert.AreEqual(0, Integer(Length(FFenceViolations)), string.Join(' ', FFenceViolations));
+  Assert.IsTrue(FFenceViolations.Count = 0, string.Join(' ', FFenceViolations.ToArray));
 end;
 
 procedure TDLD2b4DocParaSeealsoContainmentTest.ControlSwallowedDetected;
@@ -141,7 +155,7 @@ begin
     '  /// Used in units: X <!-- drag-lint:auto END -->',
     '  /// <!-- drag-lint:auto END -->'];
   var N: Integer:= Length(FenceViolations(Bad, 'synthetic'));
-  Assert.AreEqual(3, N, 'got ' + IntToStr(N) + ' of 3');
+  Assert.AreEqual(FENCE_HITS, N, 'got ' + IntToStr(N) + ' of 3');
 end;
 
 procedure TDLD2b4DocParaSeealsoContainmentTest.ControlGoodFenceNotFlagged;

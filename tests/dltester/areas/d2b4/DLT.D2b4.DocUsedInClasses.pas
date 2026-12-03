@@ -85,6 +85,9 @@ uses
   DLT.WorkDir,
   DLT.Doc1.Util;
 
+const
+  MAX_ASCII = 127;
+
 function TDLD2b4DocUsedInClassesTest.Eng(const pArgs: array of string; out pExit: Integer): string;
 begin
   Result:= TD4.Run(FFx, pArgs, pExit);
@@ -110,8 +113,11 @@ end;
 
 procedure TDLD2b4DocUsedInClassesTest.Verify(const pName: string);
 begin
-  Assert.IsTrue(FOk.ContainsKey(pName), 'check not recorded: ' + pName);
-  Assert.IsTrue(FOk[pName], FDetail[pName]);
+  var Ok: Boolean;
+  Assert.IsTrue(FOk.TryGetValue(pName, Ok), 'check not recorded: ' + pName);
+  var Detail: string;
+  FDetail.TryGetValue(pName, Detail);
+  Assert.IsTrue(Ok, Detail);
 end;
 
 procedure TDLD2b4DocUsedInClassesTest.Refresh;
@@ -171,7 +177,7 @@ begin
   var Bytes: TBytes:= TFile.ReadAllBytes(FUThing);
   var High7: Boolean:= False;
   for var B: Byte in Bytes do
-    if B > 127 then High7:= True;
+    if B > MAX_ASCII then High7:= True;
   Rec('M2 ascii', (not High7) and not TRegEx.IsMatch(TD1.Get(FUThing), '(?<!\r)\n'), 'bytes');
   Reindex;
   D:= Eng(['doc-drift', '--qname', 'uThing.IThing', '--db', FDb], Ec);
