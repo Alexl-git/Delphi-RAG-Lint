@@ -1,0 +1,23 @@
+run_asm_quotes.ps1 -> DLT.Misc.AsmQuotes
+run_bom.ps1 -> DLT.Misc.Bom
+run_expr.ps1 -> DLT.Misc.Expr
+run_expr_ext.ps1 -> DLT.Misc.ExprExt
+run_include_modes.ps1 -> DLT.Misc.IncludeModes
+run_include_resolve.ps1 -> DLT.Misc.IncludeResolve
+run_index_include_defines.ps1 -> DLT.Misc.IndexIncludeDefines
+run_lexer.ps1 -> DLT.Misc.Lexer
+run_oracle_corpus.ps1 -> DLT.Misc.OracleCorpus
+run_allow_command.ps1 -> DLT.Misc.AllowCommand
+run_allow_refuses_codeless_line.ps1 -> DLT.Misc.AllowRefusesCodelessLine
+run_marker_misplaced_vs_changed.ps1 -> DLT.Misc.MarkerMisplacedVsChanged
+run_review_marker_e2e.ps1 -> DLT.Misc.ReviewMarkerE2e
+run_review_marker_prose.ps1 -> DLT.Misc.ReviewMarkerProse
+run_msp_split_arglist.ps1 -> DLT.Misc.MspSplitArglist
+run_query_descendants_exitcode.ps1 -> DLT.Misc.QueryDescendantsExitcode
+run_query_implementors_alias.ps1 -> DLT.Misc.QueryImplementorsAlias
+run_syntax_count_verb.ps1 -> DLT.Misc.SyntaxCountVerb
+
+SKIPPED
+run_review_marker_tests.ps1 -- wrapper of ReviewMarkerTests.dpr (brief: skip)
+run_lint_tests.ps1 -- already twinned in area lint (brief: skip)
+ORACLE-DIFF checks (17 tests in AsmQuotes, IncludeModes, IncludeResolve, OracleCorpus) are twinned but report Assert.Pass('SKIP: ...') while node + tests\preprocess\oracle\preprocessor\preprocess.js are absent (the old runners SKIP them too, exit 77); DUnitX in Studio 37 has no Assert.Ignore. They are unexercised until the oracle is vendored.
