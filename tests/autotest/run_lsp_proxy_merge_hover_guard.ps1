@@ -37,7 +37,11 @@
     4 (16b) neither -> null forwarded byte-identical;
     5      ours empty, theirs present -> byte-identical;
     6      OFF (--db, no --merge-hover) = plain relay; ON differs;
-    7      stub delay 200 ms, --merge-budget-ms 10 -> byte-identical;
+    7      stub delay 200 ms, --merge-budget-ms 10, ours gated behind theirs -> placeholder;
+           (1.65 LSP-A) cases 7, 10, 11, 12 set DRAGLINT_MERGE_TEST_HOVER_AFTER_REPLY=1:
+           drag-lint's hover starts only after DelphiLSP's reply was forwarded, so
+           'over budget' is an ORDER, not a race between 200 ms and a cold index
+           (the old timing failed on 1.63 and 1.64 whenever ours was fast);
     8      (A4 fix M2) hovers with an empty position: relayed untouched, no
            stderr line; a later valid hover still merges;
     9      (A4 fix M3) more hovers than the worker queue holds, while the
@@ -215,6 +219,8 @@ $offArgs   = @('lsp', '--proxy', '--db', $db, '--merge-budget-ms', '20000', '--d
 $onArgs    = @('lsp', '--proxy', '--merge-hover', '--db', $db, '--merge-budget-ms', '20000', '--delphi-lsp', $stub)
 $tightArgs = @('lsp', '--proxy', '--merge-hover', '--db', $db, '--merge-budget-ms', '10', '--delphi-lsp', $stub)
 $Sep = "`n`n---`n`n"
+# 1.65 LSP-A: ours strictly after theirs (load-independent over-budget cases)
+function Gated([hashtable]$h) { $h['DRAGLINT_MERGE_TEST_HOVER_AFTER_REPLY'] = '1'; return $h }
 
 # --- 3 (16a) first: it captures drag-lint's own text ---------------------------
 Write-Host ''
@@ -285,7 +291,7 @@ Write-Host '(7) stub delay 200 ms, --merge-budget-ms 10: theirs + separator + th
 # the over-budget answer says it is coming; the part is cached (case 10) and the
 # VS Code companion provider fetches it (case 11).
 $Placeholder = '_drag-lint: analysing..._'
-$env7 = Script $theirs1 200
+$env7 = Gated (Script $theirs1 200)
 $r7 = Invoke-Raw $Exe $tightArgs $fieldReq $env7
 $m7 = Reply7 $r7.Out
 Check 'over budget: value = theirs + separator + placeholder' ($m7 -and $m7.Kind -eq 'markdown' -and $m7.Value -eq ('THEIRS-MD' + $Sep + $Placeholder)) ("value=$(Show $m7.Value)")
@@ -343,7 +349,7 @@ function HoverReqId([int]$id, [int]$line, [int]$ch) {
 }
 Write-Host ''
 Write-Host '(10) over budget, then the same position again: the cached drag-lint part makes the second hover complete' -ForegroundColor Cyan
-$r10 = Invoke-Raw $Exe $tightArgs ([byte[]]($didOpen + (HoverReqId 7 13 8))) (Script $theirs1 200) ([byte[]](HoverReqId 9 13 8)) 6000
+$r10 = Invoke-Raw $Exe $tightArgs ([byte[]]($didOpen + (HoverReqId 7 13 8))) (Gated (Script $theirs1 200)) ([byte[]](HoverReqId 9 13 8)) 6000
 $a10 = @(ReplyN $r10.Out 7)
 $b10 = @(ReplyN $r10.Out 9)
 Check 'first hover: the placeholder' ($a10.Count -eq 1 -and $a10[0].Value -eq ('THEIRS-MD' + $Sep + $Placeholder)) ("value=$(Show $a10[0].Value)")
@@ -357,7 +363,7 @@ Check 'second hover: theirs + separator + ours (from the cache, inside a 10 ms b
 Write-Host ''
 Write-Host '(11) draglint/deferHover + two hovers at one position: the second is drag-lint''s part, answered by the proxy' -ForegroundColor Cyan
 $defer = Frame ('{"jsonrpc":"2.0","method":"draglint/deferHover","params":{"textDocument":{"uri":"' + $uri + '"},"position":{"line":13,"character":8}}}')
-$env11 = Script $theirs1 200
+$env11 = Gated (Script $theirs1 200)
 $log11 = Join-Path $WorkDir 'stub11.log'
 $env11['DRAGLINT_STUB_LOG'] = $log11
 $r11 = Invoke-Raw $Exe $tightArgs ([byte[]]($didOpen + $defer + (HoverReqId 7 13 8) + (HoverReqId 8 13 8))) $env11
@@ -377,7 +383,7 @@ Check 'DelphiLSP never saw draglint/deferHover nor the whole-step request' (-not
 # it and shows nothing yet) and the companion's second request gets drag-lint's part.
 Write-Host ''
 Write-Host '(12) theirs null + over budget + companion: the fast step is not null; the whole step is drag-lint''s part' -ForegroundColor Cyan
-$r12 = Invoke-Raw $Exe $tightArgs ([byte[]]($didOpen + $defer + (HoverReqId 7 13 8))) (Script 'null' 200) ([byte[]](HoverReqId 8 13 8)) 3000
+$r12 = Invoke-Raw $Exe $tightArgs ([byte[]]($didOpen + $defer + (HoverReqId 7 13 8))) (Gated (Script 'null' 200)) ([byte[]](HoverReqId 8 13 8)) 3000
 $a12 = @(ReplyN $r12.Out 7)
 $b12 = @(ReplyN $r12.Out 8)
 Check 'fast step (id 7): a hover (not null) whose content is the placeholder alone' ($a12.Count -eq 1 -and $null -ne $a12[0].Result -and $a12[0].Value -eq $Placeholder) ("n=$($a12.Count) value=$(Show $a12[0].Value)")

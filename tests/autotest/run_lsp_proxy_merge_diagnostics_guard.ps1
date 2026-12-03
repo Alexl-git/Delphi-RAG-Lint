@@ -281,7 +281,7 @@ foreach ($k in $shapes.Keys) {
   $sh   = $shapes[$k]
   $pubG = PublishBody $dirtyUri "stub-g2-shape-$gN"
   $rG   = Invoke-Raw $Exe $onArgs ([byte[]]((Frame $sh[0]) + (Frame $pubG))) @{ DRAGLINT_MERGE_TEST_FASTPATH = '1' }
-  $pG   = @(Publishes $rG.Out | Where-Object { $_.Frame.Body.Contains("stub-g2-shape-$gN") })
+  $pG   = @((Publishes $rG.Out) | Where-Object { $_.Frame.Body.Contains("stub-g2-shape-$gN") })
   $srcs = if ($pG.Count) { $pG[0].Sources -join ',' } else { '' }
   if ($sh[1]) {
     Check "$($k): the publish after it is the original bytes (URI dirty)" ($pG.Count -eq 1 -and $pG[0].Frame.Body -ceq $pubG) ("count=$($pG.Count) sources=$srcs")
@@ -294,12 +294,15 @@ foreach ($k in $shapes.Keys) {
 }
 # --- (h) UTF-8 byte count ---------------------------------------------------
 # --- (i) DEFAULT budget: the first publish after didOpen is merged (I1) ------
+# (Publishes ...) is parenthesised before the filter: Publishes returns ONE array object, so an
+# unparenthesised pipe filtered the whole array and $_.Frame.Body.Contains() turned into an array
+# membership test -- false as soon as the stream held two publishes (1.65 LSP-A: didOpen now publishes).
 Write-Host ''
 Write-Host '(i) default budget: didOpen, then a later publish -> merged (cold linter warmed off the relay path)' -ForegroundColor Cyan
 $pubI = PublishBody $dirtyUri 'stub-default-budget-3333'
 foreach ($run in 1, 2) {
   $iOn  = Invoke-Raw $Exe $defArgs ([byte[]](DocNote 'textDocument/didOpen' $dirtyUri)) @{} ([byte[]](Frame $pubI)) 6000
-  $iPub = @(Publishes $iOn.Out | Where-Object { $_.Frame.Body.Contains('stub-default-budget-3333') })
+  $iPub = @((Publishes $iOn.Out) | Where-Object { $_.Frame.Body.Contains('stub-default-budget-3333') })
   Check "run ${run}: the first publish is merged (drag-lint present)" ($iPub.Count -eq 1 -and ($iPub[0].Sources -contains 'drag-lint')) ("count=$($iPub.Count) sources=$($iPub[0].Sources -join ',')")
 }
 
@@ -311,8 +314,8 @@ $pubJ2 = PublishBody $dirtyUri 'stub-after-open-5555'
 $j1 = Invoke-Raw $Exe $onArgs ([byte[]]((DocNote 'textDocument/didChange' $dirtyUri) + (DocNote 'textDocument/didClose' $dirtyUri) + (Frame $pubJ1)))
 # didOpen warms the linter on the worker; the publish follows later so it is not refused as busy
 $j2 = Invoke-Raw $Exe $onArgs ([byte[]]((DocNote 'textDocument/didChange' $dirtyUri) + (DocNote 'textDocument/didOpen' $dirtyUri))) @{} ([byte[]](Frame $pubJ2)) 6000
-$jp1 = @(Publishes $j1.Out | Where-Object { $_.Frame.Body.Contains('stub-after-close-4444') })
-$jp2 = @(Publishes $j2.Out | Where-Object { $_.Frame.Body.Contains('stub-after-open-5555') })
+$jp1 = @((Publishes $j1.Out) | Where-Object { $_.Frame.Body.Contains('stub-after-close-4444') })
+$jp2 = @((Publishes $j2.Out) | Where-Object { $_.Frame.Body.Contains('stub-after-open-5555') })
 Check 'after didChange + didClose: the publish is merged' ($jp1.Count -eq 1 -and ($jp1[0].Sources -contains 'drag-lint')) ("count=$($jp1.Count)")
 Check 'after didChange + didOpen: the publish is merged' ($jp2.Count -eq 1 -and ($jp2[0].Sources -contains 'drag-lint')) ("count=$($jp2.Count)")
 
@@ -326,7 +329,7 @@ Write-Host '(k) didOpen + an immediate publish (default budget): no "over its bu
 # capture and the message text are live.
 $pubK = PublishBody $dirtyUri 'stub-during-warmup-6666'
 $k1   = Invoke-Raw $Exe $defArgs ([byte[]]((DocNote 'textDocument/didOpen' $dirtyUri) + (Frame $pubK)))
-$kp   = @(Publishes $k1.Out | Where-Object { $_.Frame.Body.Contains('stub-during-warmup-6666') })
+$kp   = @((Publishes $k1.Out) | Where-Object { $_.Frame.Body.Contains('stub-during-warmup-6666') })
 Check 'the publish arrived during the warm-up (forwarded unmerged)' ($kp.Count -ge 1 -and -not ($kp[0].Sources -contains 'drag-lint')) ("count=$($kp.Count) sources=$($kp[0].Sources -join ',')")
 Check 'no "over its ... budget" line during the warm-up' (-not ((Utf8 $k1.Err) -match 'over its \d+ ms budget')) ("err=$(Utf8 $k1.Err)")
 $oneArgs = @('lsp', '--proxy', '--merge-diagnostics', '--merge-budget-ms', '1', '--delphi-lsp', $stub)
