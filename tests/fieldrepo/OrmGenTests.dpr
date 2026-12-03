@@ -1273,6 +1273,22 @@ begin
   end;
 end;
 
+{ 1.65 ORMT-A1 (E2b): what the enumeration changes look like in the form before them -- no Low(T) line in
+  Initialize (3), no 'stored False' on the published property (2), and a SMALLINT enumeration bound as its byte in
+  the key read (8) and the save (9) }
+function LegacyEnumForm(const pId, pBody: string): string;
+begin
+  Result := pBody;
+  if pId = '3' then
+    Result := TRegEx.Replace(Result, '(?m)^    f\w+\s*:= Low\(\w+\);\r?\n', '')
+  else if pId = '2' then
+    Result := Result.Replace(' stored False; ', '; ')
+  else if pId = '8' then
+    Result := TRegEx.Replace(Result, '(QRYLoad\.ParamByName\(''\w+''\)\.As\w+:= Obj\.\w+)\.ToInteger ;', '$1.ToByte ;')
+  else if pId = '9' then
+    Result := TRegEx.Replace(Result, '(QRYSave\.Params\[\d+\])\.As\w+:= Obj\.(\w+)\.ToInteger ;', '$1.AsByte:= Obj.$2.ToByte ;');
+end;
+
 { The 1.54 generator differs from TableTools on purpose (owner rulings 2026-11-23). This turns a
   region the generator wrote back into what TableTools wrote, one named change at a time, so a unit
   that differs ONLY by those changes is DELIBERATE-DRIFT and any other difference is DIFFERENT. }
@@ -1309,6 +1325,7 @@ begin
     pBody := pBody.Replace('(Length(RspPayload) = SizeOf(Result))', '(Length(RspPayload) = 8)')
   else if MatchText(pId, ['CL-LOAD', 'CL-SAVE', 'CL-DEL']) then
     pBody := LegacyKeyChecks(pBody);
+  pBody := LegacyEnumForm(pId, pBody);
   for vLine in OrmSplitLines(pBody) do
   begin
     vT := vLine;
@@ -1791,6 +1808,26 @@ begin
       '  if Obj.ORDER_ID <= 0 then'#13#10'  begin'#13#10'    Log(mtError, ''LINE_ITEM.Load: ORDER_ID must be > 0'');'#13#10'    Exit;'#13#10'  end;'#13#10, LegacyForm('CL-LOAD', Body));
     Body := RegionOf('CL-NEXTID', 'ORDERS');
     Check('X5 CL-NEXTID: SizeOf(Result), no literal 8', Body.Contains('(Length(RspPayload) = SizeOf(Result))'), Body);
+    { 1.65 ORMT-A1 (E2b): a SMALLINT enumeration key KIND beside a byte enumeration STATUS }
+    AddRow(pRepo, 'ENUMSI', 'KIND', 'TOrderKind', 'AsSmallInt', True, '', True, 'TOrderKind');
+    AddRow(pRepo, 'ENUMSI', 'STATUS', 'TOrderStatus', 'AsByte', False, '', True, 'TOrderStatus');
+    try
+      Body := RegionOf('3', 'ENUMSI');
+      Check('X6 region 3: each enumeration starts at Low(T)', Body.Contains(':= Low(TOrderKind);') and Body.Contains(':= Low(TOrderStatus);'), Body);
+      Check('X6b LegacyForm 3 drops the Low(T) lines', not LegacyForm('3', Body).Contains('Low('), LegacyForm('3', Body));
+      Body := RegionOf('2', 'ENUMSI');
+      Check('X7 region 2: an enumeration property is stored False', Body.Contains(' write SetKIND stored False; '), Body);
+      Check('X7b LegacyForm 2 drops stored False', not LegacyForm('2', Body).Contains('stored False') and LegacyForm('2', Body).Contains(' write SetKIND; '), LegacyForm('2', Body));
+      Body := RegionOf('8', 'ENUMSI');
+      Check('X8 region 8: the SMALLINT enumeration key is bound with ToInteger', Body.Contains('QRYLoad.ParamByName(''KIND'').AsSmallInt:= Obj.KIND.ToInteger ;'), Body);
+      Check('X8b LegacyForm 8 binds it with ToByte', LegacyForm('8', Body).Contains('QRYLoad.ParamByName(''KIND'').AsSmallInt:= Obj.KIND.ToByte ;'), LegacyForm('8', Body));
+      Body := RegionOf('9', 'ENUMSI');
+      Check('X9 region 9: the SMALLINT enumeration is saved with ToInteger, the byte one with ToByte',
+        Body.Contains('QRYSave.Params[0].AsSmallInt:= Obj.KIND.ToInteger ;') and Body.Contains('QRYSave.Params[1].AsByte:= Obj.STATUS.ToByte ;'), Body);
+      Check('X9b LegacyForm 9 saves both as a byte', LegacyForm('9', Body).Contains('QRYSave.Params[0].AsByte:= Obj.KIND.ToByte ;'), LegacyForm('9', Body));
+    finally
+      pRepo.ExecSQL('DELETE FROM DL_FIELDS_INFO WHERE TABLE_NAME = ''ENUMSI''');
+    end;
   finally
     Gen.Free;
   end;

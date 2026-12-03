@@ -566,6 +566,14 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure GenerateSection15(SectionCode: TStringList);  // dl:ok param-name-prefix@c2c6 -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
+    /// <summary>1.65 ORMT-A1 (E2b): region 16 of a u unit, in the protected section of the class: the DefineProperties
+    /// override and one ReadXByte / WriteXByte pair per enumeration column.</summary>
+    /// <param name="pCode">Receives the lines; nothing is added when the table has no enumeration column.</param>
+    procedure GenerateSection16(pCode: TStringList);
+    /// <summary>1.65 ORMT-A1 (E2b): region 17 of a u unit, in the implementation: DefineProperties streams each
+    /// enumeration as its BYTE (ToByte / FromByte), so a renamed identifier cannot break a TComponent stream.</summary>
+    /// <param name="pCode">Receives the lines; nothing is added when the table has no enumeration column.</param>
+    procedure GenerateSection17(pCode: TStringList);
     /// <param name="SectionCode"><!-- drag-lint:auto type -->TStringList</param>
     /// <param name="TableName0"><!-- drag-lint:auto type -->const string</param>
     /// <exception cref="EOrmGenError"><!-- drag-lint:auto exc -->via DRagLint.FieldRepo.OrmGen.TOrmGenerator.LocateField: Table &lt;%s&gt; key field &lt;%s&gt; is missing</exception>
@@ -1175,8 +1183,8 @@ const
   PAD_NAME = 25;
   PAD_TYPE = 10;
   { the ids GenerateRegion knows }
-  REGION_IDS: array [0 .. 24] of string = ('1', '1A', '2', '3', '4', '5', '6', '7', '8', '8A', '9', '9A', '10', '11', '12', '13', '14', '15',
-    'CL-KEY', 'CL-LOAD', 'CL-SAVE', 'CL-DEL', 'CL-NEXTID', '8K', '9K');
+  REGION_IDS: array [0 .. 26] of string = ('1', '1A', '2', '3', '4', '5', '6', '7', '8', '8A', '9', '9A', '10', '11', '12', '13', '14', '15',
+    'CL-KEY', 'CL-LOAD', 'CL-SAVE', 'CL-DEL', 'CL-NEXTID', '8K', '9K', '16', '17');
   { unit that declares the registry enumerations (TableTools named it in its _SERVER template) }
   ENUM_UNIT = 'MSCTYPES';
   { opening of the VALUES list of section 9A (TableTools tested Length > 9; after the first
@@ -2057,6 +2065,15 @@ begin
     PasObject.Add('  protected                    	');
     PasObject.Add('    '                                                 );
     PasObject.Add('     procedure AssignTo(Dest: TPersistent); override;');
+    { 1.65 ORMT-A1 (E2b): the enumeration columns stream as their byte (owner RTTI rule 4); only a table that has one }
+    if HasEnum(FFieldList) then
+    begin
+      PasObject.Add('{$REGION ''DB-RAD 16''}');
+      SectionCode.Clear;
+      GenerateSection16(SectionCode);
+      PasObject.AddStrings(SectionCode);
+      PasObject.Add('{$ENDREGION ''DB-RAD 16''}');
+    end;
     PasObject.Add('  public                    	');
     PasObject.Add('     constructor Create(Owner: TComponent); override;');
     PasObject.Add('  published'                                          );
@@ -2187,6 +2204,15 @@ begin
     PasObject.Add(' '   );
     PasObject.Add('end;');
     PasObject.Add(' '   );
+    if HasEnum(FFieldList) then
+    begin
+      PasObject.Add('{$REGION ''DB-RAD 17''}');
+      SectionCode.Clear;
+      GenerateSection17(SectionCode);
+      PasObject.AddStrings(SectionCode);
+      PasObject.Add('{$ENDREGION ''DB-RAD 17''}');
+      PasObject.Add(' ');
+    end;
 
     { Assign(Source: TPersistent) copies only when 'Source is Tmc<T>'. It must NOT reach the Assign(Imc<T>) overload
       through Supports(Source, Imc<T>, I): TMicObjectBase (ORM3 COMMON/uMicObjectBase.pas) counts references from 0, so the
@@ -2282,6 +2308,56 @@ begin
     else
       SectionCode.Add(Format('    f%s: %s;', [CurField.GetCurrentFieldName.PadRight(PAD_NAME), CurField.VAR_TYPE.PadRight(PAD_TYPE)]));
   end;
+end;
+
+procedure TOrmGenerator.GenerateSection16(pCode: TStringList);
+var
+  CurField: TOrmField;
+begin
+  if not HasEnum(FFieldList) then
+    Exit;
+  pCode.Add('     procedure DefineProperties(pFiler: TFiler); override;');
+  for CurField in FFieldList do
+    if CurField.ISENUM then
+    begin
+      pCode.Add(Format('     procedure Read%sByte(pReader: TReader);', [CurField.GetCurrentFieldName]));
+      pCode.Add(Format('     procedure Write%sByte(pWriter: TWriter);', [CurField.GetCurrentFieldName]));
+    end;
+end;
+
+procedure TOrmGenerator.GenerateSection17(pCode: TStringList);
+var
+  CurField: TOrmField;
+  ClassName0, Name: string;
+begin
+  if not HasEnum(FFieldList) then
+    Exit;
+  ClassName0:= 'Tmc' + GetFieldName(FLoadedTable);
+  pCode.Add(Format('procedure %s.DefineProperties(pFiler: TFiler);', [ClassName0]));
+  pCode.Add('begin');
+  pCode.Add('  inherited DefineProperties(pFiler);');
+  for CurField in FFieldList do
+    if CurField.ISENUM then
+    begin
+      Name:= CurField.GetCurrentFieldName;
+      pCode.Add(Format('  pFiler.DefineProperty(''%sByte'', Read%sByte, Write%sByte, True);', [Name, Name, Name]));
+    end;
+  pCode.Add('end;');
+  for CurField in FFieldList do
+    if CurField.ISENUM then
+    begin
+      Name:= CurField.GetCurrentFieldName;
+      pCode.Add(' ');
+      pCode.Add(Format('procedure %s.Read%sByte(pReader: TReader);', [ClassName0, Name]));
+      pCode.Add('begin');
+      pCode.Add(Format('  f%s:= %s.FromByte(Byte(pReader.ReadInteger));', [Name, CurField.ENUMTYPE]));
+      pCode.Add('end;');
+      pCode.Add(' ');
+      pCode.Add(Format('procedure %s.Write%sByte(pWriter: TWriter);', [ClassName0, Name]));
+      pCode.Add('begin');
+      pCode.Add(Format('  pWriter.WriteInteger(f%s.ToByte);', [Name]));
+      pCode.Add('end;');
+    end;
 end;
 
 procedure TOrmGenerator.GenerateSection10(SectionCode: TStringList);
@@ -2671,6 +2747,14 @@ begin
   end; // for
 end;
 
+{ 1.65 ORMT-A1 (E2b): the helper call that turns an enumeration into its stored value. A byte column (FIELD_AS_TYPE
+  AsByte, D_BYTETAG) takes ToByte; any other (SMALLINT / INTEGER) takes ToInteger -- the mirror of the FromByte /
+  FromInteger the row read (EmitRowReads) uses, so a legacy negative code (two's complement in ToByte) round-trips. }
+function EnumToStored(pField: TOrmField): string;
+begin
+  Result:= if SameText(pField.FIELD_AS_TYPE, 'AsByte') then '.ToByte' else '.ToInteger';
+end;
+
 { The "key column is set" test of a thin unit's CheckKeys call; '' = the column is not checked. Load (8K) checks
   enumerations and Byte keys too, Save (9K) the integer and string keys only -- as the fat regions 8 / 9 do. }
 function KeySetTest(pField: TOrmField; const pName: string; pForLoad: Boolean): string;
@@ -2719,7 +2803,7 @@ begin
     CurField:= LocateField(FKeyFields[I]);
     Name:= GetFieldName(FKeyFields[I]);
     pCode.Add(Format('  QRYLoad.ParamByName(''%s'').%s:= Obj.%s%s;', [Name, CurField.FIELD_AS_TYPE, Name,
-      if CurField.ISENUM then '.ToByte' else '']));
+      if CurField.ISENUM then EnumToStored(CurField) else '']));
   end;
 end;
 
@@ -3531,8 +3615,10 @@ begin
       SectionCode.Add('/// </remarks>               ');
     end;
     SectionCode.Add('{$ENDREGION}                 ');
-    SectionCode.Add(Format('    property %s: %s read Get%s write Set%s; ',
-        [CurField.GetCurrentFieldName.PadRight(PAD_NAME), RealType, CurField.GetCurrentFieldName, CurField.GetCurrentFieldName]));
+    { 1.65 ORMT-A1 (E2b): an enumeration streams as its byte (region 17), never by identifier }
+    SectionCode.Add(Format('    property %s: %s read Get%s write Set%s%s; ',
+        [CurField.GetCurrentFieldName.PadRight(PAD_NAME), RealType, CurField.GetCurrentFieldName, CurField.GetCurrentFieldName,
+        if CurField.ISENUM then ' stored False' else '']));
   end; // for
 end; // procedure
 
@@ -3600,6 +3686,12 @@ var
 begin
   for CurField in FFieldList do
   begin
+    { 1.65 ORMT-A1 (E2b, Template spec 1.3 item 3): an enumeration starts at Low(T), whatever its column default }
+    if CurField.ISENUM then
+    begin
+      SectionCode.Add(Format('    f%s:= Low(%s);', [CurField.GetCurrentFieldName.PadRight(PAD_NAME), CurField.ENUMTYPE]));
+      Continue;
+    end;
     Def:= DefaultLiteral(CurField.DEFAULTVAL, CurField.VAR_TYPE);
     if Def <> '' then
     begin
@@ -3819,7 +3911,8 @@ begin
     begin
       CurField:= LocateField(FKeyFields[I]);
       if CurField.ISENUM then
-        SectionCode.Add(Format('      QRYLoad.ParamByName(''%s'').%s:= Obj.%s.ToByte ;', [GetFieldName(FKeyFields[I]), CurField.FIELD_AS_TYPE, GetFieldName(FKeyFields[I])]))
+        SectionCode.Add(Format('      QRYLoad.ParamByName(''%s'').%s:= Obj.%s%s ;', [GetFieldName(FKeyFields[I]), CurField.FIELD_AS_TYPE,
+          GetFieldName(FKeyFields[I]), EnumToStored(CurField)]))
       else
         SectionCode.Add(Format('      QRYLoad.ParamByName(''%s'').%s:= Obj.%s ;', [GetFieldName(FKeyFields[I]), CurField.FIELD_AS_TYPE, GetFieldName(FKeyFields[I])]))
     end;
@@ -3964,6 +4057,9 @@ begin
   begin
     if CurField.VAR_TYPE = STPicture then
       SectionCode.Add(Format('      TBlobField(QRYSave.Params[%d]).LoadFromStream(Obj.%s);', [I, CurField.GetCurrentFieldName]))
+    else if CurField.ISENUM and (EnumToStored(CurField) = '.ToInteger') then
+      { 1.65 ORMT-A1 (E2b): a SMALLINT / INTEGER enumeration column takes its integer, as its row read does }
+      SectionCode.Add(Format('      QRYSave.Params[%d].%s:= Obj.%s.ToInteger ;', [I, CurField.FIELD_AS_TYPE, CurField.GetCurrentFieldName]))
     else if CurField.ISENUM and (FSaveForm = osfLegacy) then
       SectionCode.Add(Format('      QRYSave.Params[%d].AsByte:= Obj.%s.ToByte ;', [I, CurField.GetCurrentFieldName]))
     else if CurField.ISENUM then
@@ -4054,7 +4150,11 @@ begin
   else if pRegionId = '8K' then
     GenerateSection8K(pCode)
   else if pRegionId = '9K' then
-    GenerateSection9K(pCode);
+    GenerateSection9K(pCode)
+  else if pRegionId = '16' then
+    GenerateSection16(pCode)
+  else if pRegionId = '17' then
+    GenerateSection17(pCode);
 end;
 
 { The regions of a unit, or EOrmRegionError. }
