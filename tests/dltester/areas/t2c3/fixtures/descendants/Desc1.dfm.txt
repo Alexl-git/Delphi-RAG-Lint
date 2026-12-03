@@ -1,0 +1,5 @@
+inherited Desc1: TDesc1
+  inherited btnX: TSrcA
+    Caption = 'd1'
+  end
+end

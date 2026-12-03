@@ -1,0 +1,74 @@
+unit LibA;
+
+interface
+
+uses
+  System.Classes;
+
+type
+  TMyEnum = (meA, meB, meC);
+  TMySet  = set of TMyEnum;
+
+  TMyItem = class(TCollectionItem)
+  private
+    FName: string;
+    FSize: Integer;
+  published
+    property Name: string read FName write FName;
+    property Size: Integer read FSize write FSize default 0;
+  end;
+
+  TMyDefs = class(TCollection)
+  private
+    function GetItem(Index: Integer): TMyItem;
+  public
+    property Items[Index: Integer]: TMyItem read GetItem; default;
+  end;
+
+  TSubOpts = class(TPersistent)
+  private
+    FLevel: Integer;
+  published
+    property Level: Integer read FLevel write FLevel default 3;
+  end;
+
+  TBlob = class(TPersistent)
+  end;
+
+  TSrcVal = class(TComponent)
+  private
+    FFlag : Boolean;
+    FMode : TMyEnum;
+    FOpts : TMySet;
+    FCount: Integer;
+    FRatio: Double;
+    FText : string;
+    FMemo : string;
+    FCh   : Char;
+    FData : TBlob;
+    FDefs : TMyDefs;
+    FSub  : TSubOpts;
+  public
+    property Sub: TSubOpts read FSub write FSub;
+  published
+    [Default(False)]
+    property Flag: Boolean read FFlag write FFlag default False;
+    property Mode: TMyEnum read FMode write FMode default meB;
+    property Opts: TMySet read FOpts write FOpts default [meA, meC];
+    property Count: Integer read FCount write FCount default -1;
+    property Ratio: Double read FRatio write FRatio;
+    property Text: string read FText write FText;
+    property Memo: string read FMemo write FMemo;
+    property Ch: Char read FCh write FCh;
+    property Data: TBlob read FData write FData;
+    property Defs: TMyDefs read FDefs write FDefs;
+  end;
+
+implementation
+
+function TMyDefs.GetItem(Index: Integer): TMyItem;
+begin
+  Result := TMyItem(inherited GetItem(Index));
+end;
+
+end.

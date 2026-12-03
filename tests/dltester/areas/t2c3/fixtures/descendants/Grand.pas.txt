@@ -1,0 +1,22 @@
+unit Grand;
+
+interface
+
+uses
+  Classes, Forms, LibA, Desc1;
+
+type
+  TGrand = class(TDesc1)
+    procedure Touch;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TGrand.Touch;
+begin
+  btnX.Caption := 'g';
+end;
+
+end.

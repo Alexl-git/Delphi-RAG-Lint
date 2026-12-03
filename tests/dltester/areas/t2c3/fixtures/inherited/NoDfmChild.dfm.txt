@@ -1,0 +1,5 @@
+inherited NoDfmChild: TNoDfmChild
+  inherited btnA: TSrcA
+    Caption = 'nd'
+  end
+end

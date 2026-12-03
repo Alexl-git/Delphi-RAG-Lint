@@ -1,0 +1,16 @@
+unit RNChild;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, LibA, RNBase;
+
+type
+  TRNChild = class(TRNBase)
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.

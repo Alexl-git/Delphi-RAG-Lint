@@ -1,0 +1,24 @@
+unit ChShadow;
+
+interface
+
+uses
+  System.Classes, ChRoot, ChLibOld;
+
+type
+  TChOther = class(TObject)
+    F1: TOldF;
+  end;
+  TChShadow = class(TChRoot)
+  published
+    F1: TOldF;
+  end;
+
+implementation
+
+uses
+  ChHelper;
+
+{$R *.dfm}
+
+end.

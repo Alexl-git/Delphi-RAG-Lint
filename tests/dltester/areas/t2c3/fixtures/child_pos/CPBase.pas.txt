@@ -1,0 +1,19 @@
+unit CPBase;
+
+interface
+
+uses
+  System.Classes, LibA;
+
+type
+  TCPBase = class(TDataModule)
+    tbl: TTable;
+    tblA: TStringField;
+    tblB: TStringField;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.

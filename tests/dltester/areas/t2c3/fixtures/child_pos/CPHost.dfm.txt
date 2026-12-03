@@ -1,0 +1,6 @@
+object CPHost: TCPHost
+  inline frm: TCPFrame [0]
+    inherited fz: TTable [0]
+    end
+  end
+end

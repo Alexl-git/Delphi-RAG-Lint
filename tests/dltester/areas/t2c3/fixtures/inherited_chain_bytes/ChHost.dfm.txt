@@ -1,0 +1,17 @@
+object ChHost: TChHost
+  Left = 0
+  Top = 0
+  Caption = 'host'
+  ClientHeight = 120
+  ClientWidth = 120
+  inline Fr: TChFrame
+    Left = 0
+    Top = 0
+    Width = 100
+    Height = 100
+    TabOrder = 0
+    inherited Qf: TOldQ
+      SqlText = 'hosted'
+    end
+  end
+end

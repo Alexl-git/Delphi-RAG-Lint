@@ -1,0 +1,5 @@
+object RFrame: TRFrame
+  object fb: TDstB
+    Title = 'F'
+  end
+end

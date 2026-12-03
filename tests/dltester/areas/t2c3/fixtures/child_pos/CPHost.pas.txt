@@ -1,0 +1,17 @@
+unit CPHost;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, CPFrame;
+
+type
+  TCPHost = class(TForm)
+    frm: TCPFrame;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.

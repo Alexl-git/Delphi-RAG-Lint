@@ -1,0 +1,17 @@
+unit PlainDM;
+
+interface
+
+uses
+  System.Classes, LibA;
+
+type
+  TPlainDM = class(TDataModule)
+    ptbl: TSrcTable;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.

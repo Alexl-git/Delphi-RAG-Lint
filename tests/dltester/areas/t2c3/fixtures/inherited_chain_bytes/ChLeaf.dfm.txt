@@ -1,0 +1,14 @@
+inherited ChLeaf: TChLeaf
+  inherited Q1: TOldQ
+    SqlText = 'leaf'
+  end
+  inherited F2: TOldF [1]
+    FieldLen = 33
+  end
+  inherited Qm: TOldQ
+    SqlText = 'leafmid'
+  end
+  object Q2: TOldQ
+    SqlText = 'own'
+  end
+end

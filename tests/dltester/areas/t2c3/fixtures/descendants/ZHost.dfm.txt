@@ -1,0 +1,7 @@
+object ZHost: TZHost
+  inline zf: TZFrame
+    inherited btnX: TSrcA
+      Caption = 'zh'
+    end
+  end
+end

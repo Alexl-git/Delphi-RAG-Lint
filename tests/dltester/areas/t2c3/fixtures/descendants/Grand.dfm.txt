@@ -1,0 +1,5 @@
+inherited Grand: TGrand
+  inherited btnX: TSrcA
+    Caption = 'g'
+  end
+end

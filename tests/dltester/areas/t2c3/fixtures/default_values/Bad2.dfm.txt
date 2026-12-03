@@ -1,0 +1,7 @@
+object Bad2: TBad2
+  object t: TFDTable
+    object f: TIntegerField
+    end
+    Active = False
+  end
+end

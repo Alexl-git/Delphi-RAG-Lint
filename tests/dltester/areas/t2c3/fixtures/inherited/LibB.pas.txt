@@ -1,0 +1,20 @@
+unit LibB;
+
+interface
+
+uses
+  Classes;
+
+type
+  TDstB = class(TComponent)
+  private
+    FCaption: string;
+    FTitle: string;
+  published
+    property Caption: string read FCaption write FCaption;
+    property Title: string read FTitle write FTitle;
+  end;
+
+implementation
+
+end.

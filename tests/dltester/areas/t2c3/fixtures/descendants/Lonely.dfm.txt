@@ -1,0 +1,5 @@
+object Lonely: TLonely
+  object btnL: TSrcA
+    Caption = 'L'
+  end
+end

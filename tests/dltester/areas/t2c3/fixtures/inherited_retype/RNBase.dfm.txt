@@ -1,0 +1,8 @@
+object RNBase: TRNBase
+  object nt: TDstT
+    Title = 'T'
+    object ntF: TDstF
+      Title = 'F'
+    end
+  end
+end

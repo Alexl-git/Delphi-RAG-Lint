@@ -1,0 +1,26 @@
+unit ChLibOld;
+
+interface
+
+uses
+  System.Classes;
+
+type
+  TOldQ = class(TComponent)
+  private
+    FSql: string;
+    FSize: Integer;
+  published
+    property SqlText: string read FSql write FSql;
+    property Size: Integer read FSize write FSize default 3;
+  end;
+  TOldF = class(TComponent)
+  private
+    FLen: Integer;
+  published
+    property FieldLen: Integer read FLen write FLen default 0;
+  end;
+
+implementation
+
+end.

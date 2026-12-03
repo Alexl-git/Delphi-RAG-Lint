@@ -1,0 +1,18 @@
+unit CPChild;
+
+interface
+
+uses
+  System.Classes, LibA, CPBase;
+
+type
+  TCPChild = class(TCPBase)
+    tblN: TStringField;
+    own2: TTable;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.

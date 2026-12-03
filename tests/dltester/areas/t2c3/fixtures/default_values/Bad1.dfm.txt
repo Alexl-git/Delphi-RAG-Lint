@@ -1,0 +1,5 @@
+object Bad1: TBad1
+  object t: TFDTable
+    CachedUpdates = (False)]
+  end
+end

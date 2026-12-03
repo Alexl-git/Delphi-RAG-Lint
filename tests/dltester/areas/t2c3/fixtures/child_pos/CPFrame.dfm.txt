@@ -1,0 +1,6 @@
+object CPFrame: TCPFrame
+  object fq: TFDTable
+  end
+  object fz: TFDTable
+  end
+end

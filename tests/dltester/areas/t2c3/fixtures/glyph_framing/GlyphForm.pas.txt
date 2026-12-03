@@ -1,0 +1,21 @@
+unit GlyphForm;
+
+interface
+
+uses
+  Classes, LibA;
+
+type
+  TGlyphForm = class(TDataModule)
+    btnBmp: TGlyphSrcBtn;
+    btnPng: TGlyphSrcBtn;
+    btnIco: TGlyphSrcBtn;
+    btnFoo: TGlyphSrcBtn;
+    btnBad: TGlyphSrcBtn;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.

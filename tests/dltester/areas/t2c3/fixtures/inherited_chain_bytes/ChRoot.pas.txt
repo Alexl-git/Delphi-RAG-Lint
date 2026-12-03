@@ -1,0 +1,29 @@
+unit ChRoot;
+
+interface
+
+uses
+  System.Classes, ChLibOld;
+
+type
+  TChRoot = class(TDataModule)
+    Q1: TOldQ;
+    F1: TOldF;
+    F2: TOldF;
+  public
+    function Show: string;
+  end;
+
+implementation
+
+uses
+  ChHelper;
+
+{$R *.dfm}
+
+function TChRoot.Show: string;
+begin
+  Result:= Q1.SqlText + Stamp;
+end;
+
+end.

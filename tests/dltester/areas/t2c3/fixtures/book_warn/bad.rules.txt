@@ -1,0 +1,8 @@
+#convert LibS.TSrcTable -> LibT.TDstTable, LibT
+#warn NoSuchProp "x <value>"
+#warn TableName "on {NoSuchProp}"
+#warn TableName no quotes here
+#warn TableName
+#check-ref NoSuchTarget TSrcDb.DatabaseName
+#check-ref ConnectionName NotDotted
+#check-ref ConnectionName

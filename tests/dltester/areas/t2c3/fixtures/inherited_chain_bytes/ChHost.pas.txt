@@ -1,0 +1,17 @@
+unit ChHost;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, ChFrame;
+
+type
+  TChHost = class(TForm)
+    Fr: TChFrame;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.

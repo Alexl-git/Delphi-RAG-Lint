@@ -1,0 +1,21 @@
+object WarnDM: TWarnDM
+  object db: TSrcDb
+    DatabaseName = 'MainDB'
+  end
+  object tGood: TSrcTable
+    DatabaseName = 'MainDB'
+    IndexName = 'IX_A'
+    TableName = 'Parts'
+    Note = 'n1 <name> {TableName}'
+  end
+  object tPath: TSrcTable
+    DatabaseName = 'c:\micrnite\system'
+    TableName = 'T2'
+  end
+  object tDang: TSrcTable
+    DatabaseName = 'Nowhere'
+  end
+  object tOther: TSrcTable
+    DatabaseName = 'otherdb'
+  end
+end

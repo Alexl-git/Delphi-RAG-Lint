@@ -1,0 +1,17 @@
+unit EForm;
+
+interface
+
+uses
+  Classes, Forms, LibA, BaseForm;
+
+type
+  TEForm = class(TBaseForm)
+    pnlNew: TBox;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.

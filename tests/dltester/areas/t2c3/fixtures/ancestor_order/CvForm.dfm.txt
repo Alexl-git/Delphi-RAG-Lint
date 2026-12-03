@@ -1,0 +1,7 @@
+object CvForm: TCvForm
+  inline Fr1: TCvFrame
+    inherited Q: TOldQuery
+      Sql = 'select 4'
+    end
+  end
+end

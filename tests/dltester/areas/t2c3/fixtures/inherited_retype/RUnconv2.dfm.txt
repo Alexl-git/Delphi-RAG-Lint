@@ -1,0 +1,5 @@
+inherited RUnconv2: TRUnconv2
+  inherited ubtn: TSrcA
+    Caption = 'u2'
+  end
+end

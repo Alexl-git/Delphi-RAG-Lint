@@ -1,0 +1,5 @@
+inherited OutChild: TOutChild
+  inherited xbtn: TSrcA
+    Caption = 'x'
+  end
+end

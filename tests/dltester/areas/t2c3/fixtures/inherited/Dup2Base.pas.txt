@@ -1,0 +1,17 @@
+unit Dup2Base;
+
+interface
+
+uses
+  Classes, Forms, LibB;
+
+type
+  TDup2Base = class(TForm)
+    dup: TDstB;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.

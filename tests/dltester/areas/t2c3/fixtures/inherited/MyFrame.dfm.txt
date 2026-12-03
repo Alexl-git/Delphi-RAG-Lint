@@ -1,0 +1,5 @@
+object MyFrame: TMyFrame
+  object fbtn: TSrcA
+    Caption = 'F'
+  end
+end

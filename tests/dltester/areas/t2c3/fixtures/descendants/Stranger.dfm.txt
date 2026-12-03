@@ -1,0 +1,5 @@
+object Stranger: TStranger
+  object btnX: TSrcA
+    Caption = 'mine'
+  end
+end

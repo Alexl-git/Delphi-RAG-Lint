@@ -1,0 +1,3 @@
+#unuse LibA
+#convert LibA.TSrcA -> LibB.TDstB, LibB
+#link Caption <- Caption

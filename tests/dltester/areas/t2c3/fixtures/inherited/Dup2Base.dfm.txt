@@ -1,0 +1,5 @@
+object Dup2Base: TDup2Base
+  object dup: TDstB
+    Caption = 'far'
+  end
+end

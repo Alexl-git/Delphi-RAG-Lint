@@ -1,0 +1,5 @@
+inherited ConvChild: TConvChild
+  inherited cbtn: TSrcA
+    Caption = 'cc'
+  end
+end

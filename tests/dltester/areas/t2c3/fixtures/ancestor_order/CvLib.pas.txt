@@ -1,0 +1,30 @@
+unit CvLib;
+interface
+uses System.Classes;
+type
+  TOldQuery = class(TComponent)
+  private
+    FSql: string;
+  published
+    property Sql: string read FSql write FSql;
+  end;
+  TNewQuery = class(TComponent)
+  private
+    FSql: string;
+  published
+    property Sql: string read FSql write FSql;
+  end;
+  TOldField = class(TComponent)
+  private
+    FSize: Integer;
+  published
+    property Size: Integer read FSize write FSize;
+  end;
+  TNewField = class(TComponent)
+  private
+    FSize: Integer;
+  published
+    property Size: Integer read FSize write FSize;
+  end;
+implementation
+end.

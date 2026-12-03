@@ -1,0 +1,17 @@
+unit MisBase;
+
+interface
+
+uses
+  Classes, Forms, LibA;
+
+type
+  TMisBase = class(TForm)
+    mis: TBox;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.

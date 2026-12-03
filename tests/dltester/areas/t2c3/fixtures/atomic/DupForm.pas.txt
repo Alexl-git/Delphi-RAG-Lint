@@ -1,0 +1,17 @@
+unit DupForm;
+
+interface
+
+uses
+  System.Classes, LibA;
+
+type
+  TDupForm = class(TDataModule)
+    dup: TSrcTable;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.

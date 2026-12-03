@@ -1,0 +1,10 @@
+object MyForm: TMyForm
+  object btnTop: TSrcBtn
+    Caption = 'Top'
+  end
+  object pnlOuter: TPanel
+    object btnDeep: TSrcBtn
+      Caption = 'Deep'
+    end
+  end
+end

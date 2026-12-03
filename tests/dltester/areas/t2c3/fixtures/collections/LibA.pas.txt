@@ -1,0 +1,55 @@
+unit LibA;
+
+interface
+
+uses
+  System.Classes;
+
+type
+  TMyItem = class(TCollectionItem)
+  private
+    FName: string;
+    FSize: Integer;
+  published
+    property Name: string read FName write FName;
+    property Size: Integer read FSize write FSize;
+  end;
+
+  TMyDefs = class(TCollection)
+  private
+    function GetItem(Index: Integer): TMyItem;
+  public
+    property Items[Index: Integer]: TMyItem read GetItem; default;
+  end;
+
+  TOtherDefs = class(TCollection)
+  private
+    function GetItem(Index: Integer): TMyItem;
+  public
+    property Items[Index: Integer]: TMyItem read GetItem; default;
+  end;
+
+  TSrcSet = class(TComponent)
+  private
+    FDefs: TMyDefs;
+    FIdx : TMyDefs;
+    FCaption: string;
+  published
+    property Caption: string read FCaption write FCaption;
+    property Defs: TMyDefs read FDefs write FDefs;
+    property Idx: TMyDefs read FIdx write FIdx;
+  end;
+
+implementation
+
+function TMyDefs.GetItem(Index: Integer): TMyItem;
+begin
+  Result := TMyItem(inherited GetItem(Index));
+end;
+
+function TOtherDefs.GetItem(Index: Integer): TMyItem;
+begin
+  Result := TMyItem(inherited GetItem(Index));
+end;
+
+end.

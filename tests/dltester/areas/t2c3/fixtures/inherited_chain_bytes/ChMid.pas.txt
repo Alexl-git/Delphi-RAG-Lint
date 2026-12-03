@@ -1,0 +1,16 @@
+unit ChMid;
+
+interface
+
+uses
+  System.Classes, ChRoot;
+
+type
+  TChMid = class(TChRoot)
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.
