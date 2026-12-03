@@ -409,6 +409,7 @@
         <DCCReference Include="..\lint\v164\DRagLint.V164.NOUI.Support.pas"/>
         <DCCReference Include="..\lint\v164\DRagLint.V164.NOUI.pas"/>
         <DCCReference Include="..\lint\v164\DRagLint.V164.EnumCand.pas"/>
+        <DCCReference Include="..\lint\v165\DRagLint.V165.EnumRules.pas"/>
         <DCCReference Include="..\lint\v164\DRagLint.V164.REPO.Dfm.pas"/>
         <DCCReference Include="..\lint\v164\DRagLint.V164.REPO.Lookup.pas"/>
         <DCCReference Include="..\lint\v156\DRagLint.V156.MEMA.Support.pas"/>

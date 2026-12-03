@@ -244,6 +244,7 @@ uses
   DRagLint.V164.NOUI.Support in '..\lint\v164\DRagLint.V164.NOUI.Support.pas',
   DRagLint.V164.NOUI in '..\lint\v164\DRagLint.V164.NOUI.pas',
   DRagLint.V164.EnumCand in '..\lint\v164\DRagLint.V164.EnumCand.pas',
+  DRagLint.V165.EnumRules in '..\lint\v165\DRagLint.V165.EnumRules.pas',
   DRagLint.V164.REPO.Dfm in '..\lint\v164\DRagLint.V164.REPO.Dfm.pas',
   DRagLint.V164.REPO.Lookup in '..\lint\v164\DRagLint.V164.REPO.Lookup.pas',
   DRagLint.V156.MEMA.Support in '..\lint\v156\DRagLint.V156.MEMA.Support.pas',
