@@ -145,7 +145,7 @@ begin
   var LVar: string:= LowerCase(LMatch.Groups[1].Value);
   if (LVar <> '') and TRegEx.IsMatch(LBody, '\b' + LVar + '\b') then Exit;
   for var LPart: string in HANDLED_NAME_PARTS do
-    if LBody.Contains(LPart) then Exit;
+    if TRegEx.IsMatch(LBody, '\b' + LPart) then Exit; // leading word boundary: Dialog / Catalog no longer match 'log'
   Result:= True;
 end;
 
