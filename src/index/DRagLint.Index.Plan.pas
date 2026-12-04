@@ -10,6 +10,7 @@ interface
 uses
   System.SysUtils
   , System.IOUtils
+  , System.Math
   , System.Classes
   , System  .Generics.Collections
   , DRagLint.Core    .Interfaces
@@ -181,7 +182,7 @@ var
 begin
   if not TryStrToInt(Copy(ABdsKey, 1, Pos('.', ABdsKey + '.') - 1), N) then Exit('BDS' + ABdsKey);
   if N = BDS_D13 then Result:= 'D13'
-  else if (N >= FIRST_LABELLED_BDS) and (N <= BDS_D12) then Result:= LABELS[N]
+  else if InRange(N, FIRST_LABELLED_BDS, BDS_D12) then Result:= LABELS[N]
   else Result:= 'BDS' + ABdsKey;
 end;
 
@@ -420,7 +421,7 @@ begin
           PS.Name:= Sec.Name;
           PS.Mode    := smLibrary;
           PS.Platform:= Plat;
-          { COND-LIBVER: {compiler} is the label of the section's Studio pin
+          { COND-LIBVER: the compiler token is the label of the section's Studio pin
             ("studio": "23.0"), else of the default Studio. Only the default
             compiler's library is built; a pinned other one resolves its path
             and is skipped by index --all. }

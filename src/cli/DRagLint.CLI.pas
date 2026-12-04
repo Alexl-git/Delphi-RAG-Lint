@@ -2392,7 +2392,7 @@ begin
     JSecObj.AddPair('mode', ModeStr(PS.Mode));
     JSecObj.AddPair('db'      , PS.DbPath  );
     JSecObj.AddPair('platform', PS.Platform);
-    { COND-LIBVER: the {compiler} label, the fresh name a legacy-file fallback stands in for,
+    { COND-LIBVER: the compiler label, the fresh name a legacy-file fallback stands in for,
       and whether index --all builds this section. Library sections only. }
     if PS.CompilerLabel <> '' then
     begin
@@ -28411,7 +28411,7 @@ begin
     end;
 
     { COND-LIBVER: a library listed under its legacy name (library-Win32.sqlite) because
-      the {compiler} name (library-Win32-D13.sqlite) is not on disk yet: say so, once. }
+      the compiler-labelled name (library-Win32-D13.sqlite) is not on disk yet: say so, once. }
     for PS in NotePlan.Items do
       if (PS.DbAliasFor <> '') and TFile.Exists(PS.DbPath) then
         EmitStatusLine(AArgs, Format(

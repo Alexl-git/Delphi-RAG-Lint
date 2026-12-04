@@ -398,7 +398,7 @@ begin
     end;
 
     { COND-LIBVER: a library db that still has the legacy name (library-Win32.sqlite)
-      is RENAMED to the {compiler} name the manifest template now names
+      is RENAMED to the compiler-labelled name the manifest template now names
       (library-Win32-D13.sqlite). A rename, never a copy or a delete: the file keeps
       its fingerprint, so no re-parse. The alias fallback of ResolvePlan keeps the
       legacy file readable until this runs. }
@@ -415,7 +415,8 @@ begin
           begin
             Writeln('  ERROR: in use, cannot rename: ', LibPS.DbPath);
             Writeln('         Release every engine that holds it and retry.');
-            Exit(2);
+            Result:= 2;
+            Break;
           end;
           MoveDbSet(LibPS.DbPath, LibPS.DbAliasFor);
           Inc(Moved);
