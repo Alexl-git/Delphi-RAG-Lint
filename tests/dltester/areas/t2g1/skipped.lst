@@ -1,0 +1,6 @@
+run_migrate_ddl_raises	needs compiler (dcc) -- deferred 1.67
+run_missing_uses_memo	tools\new-missing-uses-fixture.ps1 orchestration (60-unit generated fixture) -- deferred
+run_multi_project_rename	needs compiler (dcc64 re-compile proof) -- deferred 1.67
+run_naming_fix_gate	needs compiler (msbuild of a written project) -- deferred 1.67
+run_naming_presets_roundtrip	no engine under test: simulates the plugin preset writer with PowerShell ConvertFrom/To-Json only, so a Delphi twin would test Delphi JSON, not the product
+run_naming_synth	needs compiler (dcc64 harness NameSynthHarness.dpr) -- deferred 1.67

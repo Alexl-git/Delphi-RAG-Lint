@@ -1,0 +1,14 @@
+run_migrate_dbs.ps1	DLT.T2g1.MigrateDbs	t2g1	49 tests	twin green+RED-proven
+run_migrate_gaps.ps1	DLT.T2g1.MigrateGaps	t2g1	21 tests	twin green+RED-proven
+run_migrate_reports.ps1	DLT.T2g1.MigrateReports	t2g1	44 tests	twin green+RED-proven
+run_migrate_site_guard.ps1	DLT.T2g1.MigrateSiteGuard	t2g1	8 tests	twin green+RED-proven
+run_migrate_v12.ps1	DLT.T2g1.MigrateV12	t2g1	10 tests	twin green+RED-proven
+run_misleading_indentation_ifelse.ps1	DLT.T2g1.MisleadingIndentationIfelse	t2g1	4 tests	twin green+RED-proven
+run_missing_doc_impl_section.ps1	DLT.T2g1.MissingDocImplSection	t2g1	5 tests	twin green+RED-proven
+run_multiname_fields.ps1	DLT.T2g1.MultinameFields	t2g1	35 tests	twin green+RED-proven
+run_named_arg_ownership.ps1	DLT.T2g1.NamedArgOwnership	t2g1	12 tests	twin green+RED-proven
+run_named_arg_readers.ps1	DLT.T2g1.NamedArgReaders	t2g1	5 tests	twin green+RED-proven
+run_naming_autofix.ps1	DLT.T2g1.NamingAutofix	t2g1	42 tests	twin green+RED-proven
+run_naming_fix_stale_position.ps1	DLT.T2g1.NamingFixStalePosition	t2g1	6 tests	twin green+RED-proven
+run_naming_prefix_autofix.ps1	DLT.T2g1.NamingPrefixAutofix	t2g1	45 tests	twin green+RED-proven
+run_nested_call_resolution.ps1	DLT.T2g1.NestedCallResolution	t2g1	15 tests	twin green+RED-proven

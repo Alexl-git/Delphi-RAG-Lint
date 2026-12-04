@@ -1,0 +1,14 @@
+run_migrate_dbs.ps1 -> DLT.T2g1.MigrateDbs
+run_migrate_gaps.ps1 -> DLT.T2g1.MigrateGaps
+run_migrate_reports.ps1 -> DLT.T2g1.MigrateReports
+run_migrate_site_guard.ps1 -> DLT.T2g1.MigrateSiteGuard
+run_migrate_v12.ps1 -> DLT.T2g1.MigrateV12
+run_misleading_indentation_ifelse.ps1 -> DLT.T2g1.MisleadingIndentationIfelse
+run_missing_doc_impl_section.ps1 -> DLT.T2g1.MissingDocImplSection
+run_multiname_fields.ps1 -> DLT.T2g1.MultinameFields
+run_named_arg_ownership.ps1 -> DLT.T2g1.NamedArgOwnership
+run_named_arg_readers.ps1 -> DLT.T2g1.NamedArgReaders
+run_naming_autofix.ps1 -> DLT.T2g1.NamingAutofix
+run_naming_fix_stale_position.ps1 -> DLT.T2g1.NamingFixStalePosition
+run_naming_prefix_autofix.ps1 -> DLT.T2g1.NamingPrefixAutofix
+run_nested_call_resolution.ps1 -> DLT.T2g1.NestedCallResolution
