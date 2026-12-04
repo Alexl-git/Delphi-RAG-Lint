@@ -629,6 +629,51 @@ begin
   end;
 end;
 
+{ v166 ORMGEN6 (owner Q2, approved 2026-12-03): Writer / Reader of a Tmc<T> data class were one
+  `Result:= Result and AStream.X(f)` per column, so cyclomatic / cognitive complexity grew with the table (each `and`
+  counts). The `and` moved into StreamOut / StreamIn (unit uMicStreamFields, planned once): the routines are flat,
+  and each helper is the old line exactly -- no stream call once pOk is False, else pOk:= the call's result. }
+procedure TestFlatStreamRoutines;
+const
+  WIDE_COLUMNS = 70;
+var
+  LConn: TFDConnection;
+  LFile, LText, LBody: string;
+  LPlan: TArray<TOrmFileChange>;
+begin
+  LFile := TPath.Combine(GDir, 'flatstream.dlrepo');
+  if not DeleteFile(LFile) and TFile.Exists(LFile) then
+    raise EInOutError.Create('cannot remove ' + LFile);
+  CreateRepository(LFile);
+  LConn := OpenRepository(LFile, False);
+  try
+    AddRow(LConn, 'FLAT', 'ID', 'Int64', 'AsLargeInt', True, '');
+    for var I: Integer := 1 to WIDE_COLUMNS do
+      AddRow(LConn, 'FLAT', Format('C%d', [I]), 'string', 'AsString', False, '');
+    LPlan := PlanGenOrm(LConn, TPath.Combine(GDir, 'FLAT'), ['FLAT'], FixedGuid);
+    LText := PlansText(LPlan);
+    LBody := TRegEx.Match(LText, '(?s)function TmcFLAT\.Writer\(.*?\nend;').Value;
+    Check('FS1 Writer holds no `and`: one StreamOut per column', (LBody <> '') and not TRegEx.IsMatch(LBody, '\band\b') and
+      LBody.Contains('  StreamOut(Result, AStream, fC70);') and LBody.Contains('  StreamOut(Result, AStream, fID);'), LBody);
+    LBody := TRegEx.Match(LText, '(?s)function TmcFLAT\.Reader\(.*?\nend;').Value;
+    Check('FS2 Reader holds no `and`: one StreamIn per column', (LBody <> '') and not TRegEx.IsMatch(LBody, '\band\b') and
+      LBody.Contains('  StreamIn(Result, AStream, fC1);'), LBody);
+    Check('FS3 gen-orm plans the helper unit once, after the table units', (Length(LPlan) = 3) and
+      LPlan[2].FileName.EndsWith('uMicStreamFields.PAS', True), KindsOf(LPlan));
+    LBody := if Length(LPlan) = 3 then LPlan[2].NewText else '';
+    Check('FS4 each helper is the old line: no call once pOk is False, else pOk:= the call',
+      LBody.Contains('procedure StreamOut(var pOk: Boolean; pStream: TABZMemoryStream; const pValue: string);'#13#10 +
+        'begin'#13#10'  if pOk then'#13#10'    pOk:= pStream.WriteB(pValue);'#13#10'end;') and
+      LBody.Contains('procedure StreamIn(var pOk: Boolean; pStream: TABZMemoryStream; var pValue: Int64);'#13#10 +
+        'begin'#13#10'  if pOk then'#13#10'    pOk:= pStream.Read(pValue);'#13#10'end;'), LBody);
+    Check('FS5 the data unit names uMicStreamFields in its uses', TRegEx.IsMatch(LText, '(?s)unit uFLAT;.*?uMicStreamFields.*?implementation'));
+    ApplyOrmChanges(LPlan, True);
+    LPlan := PlanGenOrm(LConn, TPath.Combine(GDir, 'FLAT'), ['FLAT'], FixedGuid);
+    Check('FS6 an existing helper unit is kept, not planned again', Length(LPlan) = 2, KindsOf(LPlan));
+  finally
+    LConn.Free;
+  end;
+end;
 procedure TestPlans(pRepo: TFDConnection);
 var
   vCode, vSrv, vCli: string;
@@ -645,17 +690,30 @@ begin
       TDirectory.Delete(vText, True);
   { gen-orm into an empty folder: 4 new files }
   vPlan := PlanGenOrm(pRepo, vCode, [], FixedGuid);
-  Check('P1 gen-orm plans 4 new files', (Length(vPlan) = 4) and (vPlan[0].Kind = ockNew), KindsOf(vPlan));
-  Check('P2 interface unit header', (Length(vPlan) = 4) and vPlan[2].NewText.StartsWith('unit iORDERS;'), Copy(vPlan[2].NewText, 1, 40));
-  Check('P3 pinned GUID in interface', (Length(vPlan) = 4) and (Pos('[''{11111111-2222-3333-4444-555555555555}'']', vPlan[2].NewText) > 0));
+  Check('P1 gen-orm plans 4 new files + v166 uMicStreamFields', (Length(vPlan) = 5) and (vPlan[0].Kind = ockNew), KindsOf(vPlan));
+  Check('P2 interface unit header', (Length(vPlan) = 5) and vPlan[2].NewText.StartsWith('unit iORDERS;'), Copy(vPlan[2].NewText, 1, 40));
+  Check('P3 pinned GUID in interface', (Length(vPlan) = 5) and (Pos('[''{11111111-2222-3333-4444-555555555555}'']', vPlan[2].NewText) > 0));
   Check('P4 dry-run diff of a new file is all +', OrmChangeDiff(vPlan[0]).Contains('@@ new file,'));
   vWritten := ApplyOrmChanges(vPlan, True);
-  Check('P5 apply writes 4', vWritten = 4, IntToStr(vWritten));
+  Check('P5 apply writes 5', vWritten = 5, IntToStr(vWritten));
   Check('P6 written text is the planned text', TFile.ReadAllText(vPlan[0].FileName) = vPlan[0].NewText);
   { gen-dataservice: 2 tables x (server, client) + 2 DI units }
   vPlan := PlanGenDataService(pRepo, vSrv, vCli, []);
   Check('P7 gen-dataservice plans 8 files (6 + the two base units, v159 ORMGEN2 S4)', Length(vPlan) = 8, KindsOf(vPlan));
   Check('P8 server DI lists uORDERS_SERVER', (Length(vPlan) = 8) and vPlan[4].NewText.Contains('  uORDERS_SERVER,'));
+  { v166 ORMGEN6: the server DI unit swallowed every registration error (SafeRegister: try .. except on E: Exception
+    do ;) although each registration is already guarded by HasService; one flat RegisterOnce call per service now,
+    so a wrong registration raises at start-up and RegisterDependenciesServer stays at cyclomatic 1 }
+  Check('P8a server DI has no SafeRegister and no except handler',
+    (Length(vPlan) = 8) and not vPlan[4].NewText.Contains('SafeRegister') and not vPlan[4].NewText.Contains('except'),
+    vPlan[4].NewText);
+  Check('P8b server DI registers ORDERS through RegisterOnce (service, per-thread) and (object, transient)',
+    (Length(vPlan) = 8) and
+    vPlan[4].NewText.Contains('  RegisterOnce(TypeInfo(IDataService<ImcORDERS>), TypeInfo(TDataService_ORDERS_SERVER), True);') and
+    vPlan[4].NewText.Contains('  RegisterOnce(TypeInfo(ImcORDERS), TypeInfo(TmcORDERS), False);'));
+  Check('P8c server DI declares RegisterOnce over PTypeInfo and uses System.TypInfo',
+    (Length(vPlan) = 8) and vPlan[4].NewText.Contains('procedure RegisterOnce(pService, pImpl: PTypeInfo; pPerThread: Boolean);') and
+    vPlan[4].NewText.Contains('  System.TypInfo,'));
   { v162 ORMGEN5.2 D2: the CLIENT DI unit lists only referenced units; every _CLIENT call sits in the comment block }
   Check('P9 client DI: no u<T>_CLIENT in uses, ends uses with IuMicObject, LINE_ITEM only in the comment block',
     (Length(vPlan) = 8) and not vPlan[5].NewText.Contains('  uLINE_ITEM_CLIENT,') and
@@ -1013,8 +1071,8 @@ begin
       LOpt.RepoPath := LFile;
       LOpt.CodeDir := LDir;
       LOpt.Tables := 'LOTS';
-      Check('HT1 control: into an empty folder both units are new, nothing refused',
-        (RunOrmGenVerb(LOpt, LOut) = 0) and LOut[LOut.Count - 1].Contains('2 new, 0 changed, 0 unchanged, 0 skipped'), LOut.Text);
+      Check('HT1 control: into an empty folder both units (+ v166 uMicStreamFields) are new, nothing refused',
+        (RunOrmGenVerb(LOpt, LOut) = 0) and LOut[LOut.Count - 1].Contains('3 new, 0 changed, 0 unchanged, 0 skipped'), LOut.Text);
       TFile.WriteAllText(LIntf, I_HAND, TEncoding.ASCII);
       LOut.Clear;
       Check('HT2 dry run: the table is refused; the line names the file, the type and update-orm',
@@ -1038,7 +1096,7 @@ begin
       LOut.Clear;
       LOpt.Apply := False;
       Check('HT5 control: an unnamed hand-written type does not refuse (iLOTS changed, uLOTS new)',
-        (RunOrmGenVerb(LOpt, LOut) = 0) and LOut[LOut.Count - 1].Contains('1 new, 1 changed, 0 unchanged, 0 skipped'), LOut.Text);
+        (RunOrmGenVerb(LOpt, LOut) = 0) and LOut[LOut.Count - 1].Contains('2 new, 1 changed, 0 unchanged, 0 skipped'), LOut.Text);
     finally
       LOut.Free;
     end;
@@ -1072,14 +1130,14 @@ begin
     AddRow(LConn, 'BADA', 'LAYOUT', 'string', '', False, '');
     { positive control: the typed table is planned, nothing refused }
     LPlan := PlanGenOrm(LConn, TPath.Combine(GDir, 'TYPELESS'), ['GOOD'], FixedGuid, nil, LSkip);
-    Check('TL1 control: a fully typed table plans 2 units, nothing refused', (Length(LPlan) = 2) and (LSkip.Count = 0), LSkip.Text);
+    Check('TL1 control: a fully typed table plans 2 units (+ v166 uMicStreamFields), nothing refused', (Length(LPlan) = 3) and (LSkip.Count = 0), LSkip.Text);
     Check('TL2 TypelessColumns of a typed table is empty', Length(TypelessColumns(LConn, 'GOOD')) = 0);
     Check('TL3 TypelessColumns names LAYOUT (empty VAR_TYPE and AS_TYPE)',
       (Length(TypelessColumns(LConn, 'BADT')) = 1) and (TypelessColumns(LConn, 'BADT')[0] = 'LAYOUT'));
     Check('TL4 an empty FIELD_AS_TYPE alone also counts', (Length(TypelessColumns(LConn, 'BADA')) = 1));
     LPlan := PlanGenOrm(LConn, TPath.Combine(GDir, 'TYPELESS'), ['BADT', 'GOOD'], FixedGuid, nil, LSkip);
-    Check('TL5 gen-orm refuses BADT naming table and column, plans only GOOD',
-      (Length(LPlan) = 2) and (LSkip.Count = 1) and LSkip[0].Contains('REFUSED') and LSkip[0].Contains('BADT') and
+    Check('TL5 gen-orm refuses BADT naming table and column, plans only GOOD (+ v166 uMicStreamFields)',
+      (Length(LPlan) = 3) and (LSkip.Count = 1) and LSkip[0].Contains('REFUSED') and LSkip[0].Contains('BADT') and
       LSkip[0].Contains('LAYOUT') and LSkip[0].Contains('no VAR_TYPE / FIELD_AS_TYPE'), LSkip.Text);
     LRaised := '';
     try
@@ -1321,6 +1379,11 @@ var
   Inner, Line: string;
 begin
   Result := pBody;
+  { v166 ORMGEN6: StreamOut / StreamIn are the old `Result:= Result and AStream.WriteB / Read(..)` line, one to one }
+  if pId = '10' then
+    Result := TRegEx.Replace(Result, '(?m)^(\s*)StreamOut\(Result, AStream, (.*)\);', '$1Result:= Result and AStream.WriteB($2);')
+  else if pId = '11' then
+    Result := TRegEx.Replace(Result, '(?m)^(\s*)StreamIn\(Result, AStream, (.*)\);', '$1Result:= Result and AStream.Read($2);');
   if pId = '7' then
   begin
     Result := TRegEx.Replace(Result, '(?m)^  if \(f(\w+) <> nil\) and \(f\1 <> (\w+)\) then\r?\n(?:(?:    [^\r\n]*|  begin|  end;)\r?\n)+', '  f$1:= $2;'#13#10);
@@ -1954,6 +2017,9 @@ begin
         not Body.Contains('RAWLen') and not Body.Contains('LNOTES'), Body);
       Check('X13b TemplateNeutral 11 writes the size of an old unit as N', TemplateNeutral('11', '  Result:= Result and AStream.Read(fRAW, 144);') =
         '  Result:= Result and AStream.Read(fRAW, N);');
+      Check('FS7 LegacyForm maps the helper calls back to the 1.65 lines (golden compare)',
+        (LegacyForm('10', '  StreamOut(Result, AStream, fC1.ToByte);'#13#10) = '  Result:= Result and AStream.WriteB(fC1.ToByte);'#13#10) and
+        (LegacyForm('11', '    StreamIn(Result, AStream, LNOTES);'#13#10) = '    Result:= Result and AStream.Read(LNOTES);'#13#10));
       Body := RegionOf('3', 'TPLFIX');
       Check('X14 region 3 is reset lines only, all of which TemplateNeutral drops', Body.Contains('fNOTES.Clear;') and Body.Contains('fPIC.Graphic:= nil;') and
         (TemplateNeutral('3', Body) = ''), Body);
@@ -2143,6 +2209,7 @@ begin
     TestUnitPick;
     TestServerDefaults;
     TestWideMarker;
+    TestFlatStreamRoutines;
     TestHandTypesOutsideRegions;
     TestTypelessColumn;
     TestGeneratedCodeExemption;

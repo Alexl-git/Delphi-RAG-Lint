@@ -170,6 +170,7 @@ begin
   DIText.Add('                      '               );
   DIText.Add('uses                  '               );
   DIText.Add('  System.Rtti,        '               );
+  DIText.Add('  System.TypInfo,'                    );  // v166 ORMGEN6: PTypeInfo of RegisterOnce
   DIText.Add('  Spring,             '               );
   DIText.Add('  Spring.Container,   '               );
   DIText.Add('  iLoggingServiceP,   '               );
@@ -205,21 +206,10 @@ begin
   DIText.Add(Format('  i%s,       ', [TblName]));
   DIText.Add(Format('  u%s,       ', [TblName]));
   DIText.Add(Format('  u%s_SERVER,', [TblName]));
-  DIText2.Add('  SafeRegister(procedure                                                                           ');
-  DIText2.Add('    begin                                                                                          ');
-  DIText2.Add(Format('      if not GlobalContainer.Registry.HasService(TypeInfo(IDataService<Imc%s>)) then  // 1', [TblName]));
-  DIText2.Add(Format('        GlobalContainer.RegisterType<TDataService_%s_SERVER>.Implements<IDataService<Imc%s>>.AsSingletonPerThread; ', [TblName,
-        TblName]));
-  DIText2.Add('    end);                                                                                    ');
-  DIText2.Add('                                                                                             ');
-  DIText2.Add('  SafeRegister(procedure                                                                     ');
-  DIText2.Add('    begin                                                                                    ');
-  DIText2.Add(Format('      if not GlobalContainer.Registry.HasService(TypeInfo(Imc%s)) then ', [TblName]));
-  DIText2.Add(Format('        // Simple registration is safe here: Tmc%s is a concrete       ', [TblName]));
-  DIText2.Add('        // (non-generic) class, its TypeInfo is stable, and Spring4D correctly               ');
-  DIText2.Add('        // handles TComponent descendants by passing nil for AOwner.                         ');
-  DIText2.Add(Format('        GlobalContainer.RegisterType<Tmc%s>.Implements<Imc%s>;', [TblName, TblName]));
-  DIText2.Add('    end);                                                                                    ');
+  { v166 ORMGEN6: one flat RegisterOnce call per service (was SafeRegister: an anonymous method in a try .. except
+    on E: Exception do ; -- every registration error swallowed although HasService already guarded each one) }
+  DIText2.Add(Format('  RegisterOnce(TypeInfo(IDataService<Imc%s>), TypeInfo(TDataService_%s_SERVER), True);', [TblName, TblName]));
+  DIText2.Add(Format('  RegisterOnce(TypeInfo(Imc%s), TypeInfo(Tmc%s), False);', [TblName, TblName]));
 end;
 
 procedure FinishServerDI(DIText, DIText2: TStringList);  // dl:ok param-name-prefix@6ab5 -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
@@ -228,14 +218,17 @@ begin
   DIText.Add       ('                                                                                                     ');
   DIText.Add       ('  ;                                                                                                  ');
   DIText.Add       ('                                                                                                     ');
-  DIText.Add       ('procedure SafeRegister(const AProc: TProc);                                                         ' );
-  DIText.Add       ('begin                                                                                                ');
-  DIText.Add       ('  try                                                                                                ');
-  DIText.Add       ('    AProc();                                                                                         ');
-  DIText.Add       ('  except                                                                                             ');
-  DIText.Add       ('    on E: Exception do ; // swallow duplicate registration errors                                   ' );
-  DIText.Add       ('  end;                                                                                               ');
-  DIText.Add       ('end;                                                                                                 ');
+  DIText.Add       ('// One registration per service: a service already registered (hand-written code, an earlier call) is');
+  DIText.Add       ('// kept; any other registration error raises at start-up. Spring4D passes nil for AOwner when it');
+  DIText.Add       ('// creates a TComponent descendant (the Tmc<T> data classes).');
+  DIText.Add       ('procedure RegisterOnce(pService, pImpl: PTypeInfo; pPerThread: Boolean);');
+  DIText.Add       ('begin');
+  DIText.Add       ('  if GlobalContainer.Registry.HasService(pService) then');
+  DIText.Add       ('    Exit;');
+  DIText.Add       ('  var LRegistration:= GlobalContainer.RegisterType(pImpl).Implements(pService);');
+  DIText.Add       ('  if pPerThread then');
+  DIText.Add       ('    LRegistration.AsSingletonPerThread;');
+  DIText.Add       ('end;');
   DIText.Add       ('                                                                                                     ');
   DIText.Add       ('procedure RegisterDependenciesServer;                                                                ');
   DIText.Add       ('begin                                                                                                ');
