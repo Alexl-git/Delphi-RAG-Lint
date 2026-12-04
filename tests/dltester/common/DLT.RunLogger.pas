@@ -44,6 +44,13 @@ type
     /// <param name="pTest">The test.</param>
     /// <returns>The area text.</returns>
     class function AreaOf(const pTest: ITestInfo): string;
+    /// <summary>The message column of a test's results line: the DUnitX message, then the folders
+    /// the test could not delete (DLT.Temp NoteUndeleted), so a leak names the test that made it.</summary>
+    /// <param name="pMessage">The DUnitX message ('' for most passes).</param>
+    /// <param name="pUndeleted">The notes taken for this test (TDLTempRun.TakeUndeleted).</param>
+    /// <returns>pMessage unchanged when pUndeleted is empty; else pMessage, ` | ` when it is not
+    /// empty, then `undeleted: ` and the notes joined by `; `.</returns>
+    class function WithUndeleted(const pMessage: string; const pUndeleted: TArray<string>): string;
     /// <summary>RUN-START, progress.json and the status pipe.</summary>
     /// <param name="pThreadId">DUnitX thread id (unused: single-threaded runs).</param>
     /// <param name="pTestCount">Tests registered.</param>
@@ -53,11 +60,13 @@ type
     /// <param name="pThreadId">DUnitX thread id (unused: single-threaded runs).</param>
     /// <param name="pFixture">The fixture.</param>
     procedure OnStartTestFixture(const pThreadId: TThreadID; const pFixture: ITestFixtureInfo); override;
-    /// <summary>Opens the test temp scope; marks the current test.</summary>
+    /// <summary>Opens the test temp scope; marks the current test; discards undeleted notes made
+    /// outside a test (fixture setup / teardown: on ErrOutput already, and not this test's).</summary>
     /// <param name="pThreadId">DUnitX thread id (unused: single-threaded runs).</param>
     /// <param name="pTest">The test.</param>
     procedure OnBeginTest(const pThreadId: TThreadID; const pTest: ITestInfo); override;
-    /// <summary>Results line; then (finally) closes the test temp scope, rewrites progress.json and honours `stop`.</summary>
+    /// <summary>Results line (its message carries the folders the test could not delete, see
+    /// WithUndeleted); then (finally) closes the test temp scope, rewrites progress.json and honours `stop`.</summary>
     /// <param name="pThreadId">DUnitX thread id (unused: single-threaded runs).</param>
     /// <param name="pTest">The test.</param>
     procedure OnEndTest(const pThreadId: TThreadID; const pTest: ITestResult); override;
@@ -112,6 +121,15 @@ begin
   Cats:= pTest.Fixture.GetCategories;
   if (Cats <> nil) and (Cats.Count > 0) then Result:= Cats.Items[0];
 end;
+
+class function TDLRunLogger.WithUndeleted(const pMessage: string; const pUndeleted: TArray<string>): string;
+begin
+  Result:= pMessage;
+  if Length(pUndeleted) = 0 then Exit;
+  if Result <> '' then Result:= Result + ' | ';
+  Result:= Result + 'undeleted: ' + string.Join('; ', pUndeleted);
+end;
+
 procedure TDLRunLogger.WriteProgress;
 begin
   try
@@ -147,6 +165,7 @@ end;
 procedure TDLRunLogger.OnBeginTest(const pThreadId: TThreadID; const pTest: ITestInfo);
 begin
   TDLTemp.Run.EnterTest;
+  TDLTemp.Run.TakeUndeleted; { a fixture setup / teardown's notes: already on ErrOutput, not this test's }
   FProgress.BeginTest(pTest.FullName);
   WriteProgress;
   FTestWatch:= TStopwatch.StartNew;
@@ -168,7 +187,8 @@ begin
       doFail: Inc(FFail);
       doSkip: Inc(FSkip);
     end;
-    FResults.TestLine(AreaOf(pTest.Test), pTest.Test.FullName, Outcome, Ms, pTest.Message);
+    FResults.TestLine(AreaOf(pTest.Test), pTest.Test.FullName, Outcome, Ms,
+      WithUndeleted(pTest.Message, TDLTemp.Run.TakeUndeleted));
   finally
     try
       TDLTemp.Run.LeaveTest(Outcome = doFail);
