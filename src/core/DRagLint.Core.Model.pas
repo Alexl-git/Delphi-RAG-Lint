@@ -1640,6 +1640,39 @@ type
     Branch   : Integer;
   end;
 
+  /// <summary>1.67 COND-EXT (SPEC-COND-INDEX 1.1): one symbol of a host unit's
+  /// conditional header -- a row of the file_conditionals table.</summary>
+  /// <remarks>
+  /// Symbol is lowercased ('$d' style for an IFOPT switch test). Roles ORs
+  /// 1 tested, 2 defined, 4 undefined, 8 seen only via an include
+  /// (DRagLint.Preprocess.PP_COND_*). The set covers the unit's own text and
+  /// every include it reaches, active and inactive branches, so it does not
+  /// depend on the profile the unit was indexed with.
+  /// </remarks>
+  TFileConditionalRow = record
+    Symbol: string ;
+    Roles : Integer;
+  end;
+
+  /// <summary>1.67 COND-EXT (SPEC-COND-INDEX 1.3): a row of project_copies -- a
+  /// library unit a PROJECT index holds with the project's own defines.</summary>
+  /// <remarks>
+  /// Written by the project-copy stage (COND-SEL), never by the indexer's parse.
+  /// FileId is files.id in the project DB (filled on read; a writer gives Path,
+  /// the absolute path the library DB holds too). LibraryDb is the library DB the
+  /// unit was compared with, LibraryFp that unit's file_build.active_fp there,
+  /// Symbols the ';'-joined define names that made the difference, CopiedAtUnix
+  /// when the copy was selected.
+  /// </remarks>
+  TProjectCopyRow = record
+    FileId      : Int64  ;
+    Path        : string ;
+    LibraryDb   : string ;
+    LibraryFp   : string ;
+    Symbols     : string ;
+    CopiedAtUnix: Int64  ;
+  end;
+
   /// <summary>151 ST (schema v25, additive): one property assignment of a text
   /// .dfm -- a row of the dfm_properties table.</summary>
   /// <remarks>

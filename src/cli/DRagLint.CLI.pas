@@ -2592,6 +2592,16 @@ begin
   Result:= ResolveIndexBuild(Dproj, AItem.Platform, ABuildConfig);
 end;
 
+/// <summary>1.67 COND-EXT: the define digest an index run stores per host file as
+/// file_build.profile_digest -- the project build's Digest, '' for a built-ins build (library /
+/// folder sections), the same split IndexCfgLimb makes for the fingerprint.</summary>
+/// <param name="ABuild">The build the index run preprocesses with.</param>
+/// <returns>ABuild.Digest, or '' when ABuild names no .dproj.</returns>
+function IndexProfileDigest(const ABuild: TActiveBuild): string;
+begin
+  Result:= if ABuild.Dproj = '' then '' else ABuild.Digest;
+end;
+
 /// <summary>The fingerprint limb a PROJECT build adds: ';cfg=&lt;config&gt;;defs=&lt;digest&gt;'.</summary>
 /// <param name="ABuild">The build the index run preprocesses with.</param>
 /// <returns>'' for a built-ins build (library / folder sections: their fingerprint stays
@@ -4124,7 +4134,7 @@ begin
     var SectionBuild: TActiveBuild:= SectionIndexBuild(AItem, ABuildConfig);
     var SectionProfile: TDefineProfile:= SectionBuild.Profile;
     var SectionCfgLimb: string:= IndexCfgLimb(SectionBuild);
-    Indexer.SetPreprocess(APreprocess, SectionProfile);
+    Indexer.SetPreprocess(APreprocess, SectionProfile, IndexProfileDigest(SectionBuild)); { 1.67 COND-EXT: file_build.profile_digest }
     if APreprocess then WriteIndexDefinesLine(SectionBuild);
     { INBOX 2.3: same fingerprint gate as the single-root path -- the manifest
       path is the one that builds the big shared indexes, so it is the one where
@@ -6588,7 +6598,7 @@ begin
     Writeln(ErrOutput, '       Nothing was parsed. Run: drag-lint index --project <file.dproj> --db "', ResolvedDb, '"');
     Exit(2);
   end;
-  Indexer.SetPreprocess(not NoPp, IdxBuild.Profile);
+  Indexer.SetPreprocess(not NoPp, IdxBuild.Profile, IndexProfileDigest(IdxBuild)); { 1.67 COND-EXT: file_build.profile_digest }
   if not NoPp then WriteIndexDefinesLine(IdxBuild);
   { SIZE GUARD ON THE INDEX PATH TOO (INBOX-library-reindex-25x-slower-on-large-db).
 
@@ -29946,8 +29956,8 @@ begin
 
           ProfileTgt:= AArgs.ProjectPath;
           if ProfileTgt = '' then ProfileTgt:= ProjectFile;
-          Indexer2.SetPreprocess(not AArgs.NoPreprocess,
-            ResolveIndexBuild(ProfileTgt, AArgs.CheckPlatform, AArgs.BuildConfig).Profile);
+          var RecBuild: TActiveBuild:= ResolveIndexBuild(ProfileTgt, AArgs.CheckPlatform, AArgs.BuildConfig);
+          Indexer2.SetPreprocess(not AArgs.NoPreprocess, RecBuild.Profile, IndexProfileDigest(RecBuild)); { 1.67 COND-EXT }
 
           Members:= PairDfmSiblings(RR.ClosureFiles);
           Coh:= ComputeCoherence(Store, Members);

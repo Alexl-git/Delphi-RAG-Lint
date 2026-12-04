@@ -206,6 +206,22 @@ function TryEvalPPConst(const AExpr: string; const ADefines: TDictionary<string,
   const ANumeric: TDictionary<string,Integer>; const ALookup: TPPNameLookup;
   out AValue: TPPValue): Boolean;
 
+/// <summary>1.67 COND-EXT: the define names an IF / ELSEIF expression tests -- the
+/// expression's part of a unit's conditional header (file_conditionals).</summary>
+/// <param name="AExpr">The expression text as written, any case.</param>
+/// <returns>Lowercased names in first-seen order, without duplicates: every
+/// Defined(X) argument and every bare identifier operand. A bare name is a define
+/// test whenever nothing else answers it (ResolveName's last tier), and a numeric
+/// name (CompilerVersion, RTLVersion, a valued DCC define) is tested as such, so
+/// both are returned; a constant name shares that namespace and is returned too.
+/// Never returned: a Declared(X) argument, the argument of SizeOf / High / Low,
+/// an operator keyword, True / False, the name of a function the evaluator knows,
+/// a name qualified by a unit other than System (System. is stripped), a string
+/// or number literal.</returns>
+/// <remarks>Pure, never raises, evaluates nothing, so the answer depends on the
+/// text alone -- never on a define profile. Thread-safe.</remarks>
+function PPExprDefineNames(const AExpr: string): TArray<string>;
+
 implementation
 
 uses
@@ -922,6 +938,107 @@ begin
     Result:= Parser.AtEnd and (Length(Parser.Unresolved) = 0);
   except
     on E: Exception do Result:= False;
+  end;
+end;
+
+const
+  // 1.67 COND-EXT: words PPExprDefineNames never returns as a name.
+  PP_EXPR_KEYWORDS: array[0..10] of string = ('and', 'or', 'not', 'xor', 'div', 'mod', 'shl', 'shr', 'in', 'true', 'false');
+  // Functions whose argument is an operand (its names are scanned like any other).
+  PP_EXPR_VALUE_FUNCS: array[0..6] of string = ('ord', 'chr', 'abs', 'odd', 'succ', 'pred', 'length');
+  // Functions whose argument is a type or a symbol-table name, never a define.
+  PP_EXPR_NAME_FUNCS: array[0..3] of string = ('declared', 'sizeof', 'high', 'low');
+  PP_EXPR_SYSTEM_PREFIX = 'system.';
+
+// 1-based index of the first non-blank char of AText at or after AFrom; Length + 1 when none.
+function SkipBlanks(const AText: string; AFrom: Integer): Integer;
+begin
+  Result:= AFrom;
+  while (Result <= Length(AText)) and (AText[Result] <= ' ') do Inc(Result);
+end;
+
+// AFrom is just past an opening '('; the index just past its matching ')' (Length + 1 when unclosed).
+function SkipParenGroup(const AText: string; AFrom: Integer): Integer;
+var
+  Depth: Integer;
+begin
+  Depth:= 1;
+  Result:= AFrom;
+  while (Result <= Length(AText)) and (Depth > 0) do
+  begin
+    if AText[Result] = '(' then Inc(Depth)
+    else if AText[Result] = ')' then Dec(Depth);
+    Inc(Result);
+  end;
+end;
+
+// AFrom is on an opening quote; the index just past the literal ('' is an embedded quote).
+function SkipQuoted(const AText: string; AFrom: Integer): Integer;
+begin
+  Result:= AFrom + 1;
+  while Result <= Length(AText) do
+  begin
+    if AText[Result] <> '''' then
+      Inc(Result)
+    else if (Result < Length(AText)) and (AText[Result + 1] = '''') then
+      Inc(Result, 2)
+    else
+      Exit(Result + 1);
+  end;
+end;
+
+function PPExprDefineNames(const AExpr: string): TArray<string>;
+var
+  P    : Integer;
+  Start: Integer;
+  Q    : Integer;
+  Key  : string;
+  IsCall: Boolean;
+
+  procedure Add(const AName: string);
+  begin
+    if (AName <> '') and (IndexStr(AName, Result) < 0) then Result:= Result + [AName];
+  end;
+
+begin
+  Result:= nil;
+  P:= 1;
+  while P <= Length(AExpr) do
+  begin
+    if AExpr[P] = '''' then
+      P:= SkipQuoted(AExpr, P)
+    else if CharInSet(AExpr[P], ['#', '$', '0'..'9']) then
+    begin
+      // a number, a hex literal or a #char code: digits, hex letters, a decimal point
+      Inc(P);
+      while (P <= Length(AExpr)) and CharInSet(AExpr[P], ['0'..'9', 'A'..'F', 'a'..'f', '.', '$']) do Inc(P);
+    end
+    else if CharInSet(AExpr[P], ['A'..'Z', 'a'..'z', '_']) then
+    begin
+      Start:= P;
+      while (P <= Length(AExpr)) and CharInSet(AExpr[P], ['A'..'Z', 'a'..'z', '0'..'9', '_', '.']) do Inc(P);
+      Key:= LowerCase(Copy(AExpr, Start, P - Start));
+      Q:= SkipBlanks(AExpr, P);
+      IsCall:= (Q <= Length(AExpr)) and (AExpr[Q] = '(');
+      if IsCall and (Key = 'defined') then
+      begin
+        // Defined(X): X is the one name that is certainly a define
+        Start:= SkipBlanks(AExpr, Q + 1);
+        P:= Start;
+        while (P <= Length(AExpr)) and CharInSet(AExpr[P], ['A'..'Z', 'a'..'z', '0'..'9', '_']) do Inc(P);
+        Add(LowerCase(Copy(AExpr, Start, P - Start)));
+        P:= SkipParenGroup(AExpr, Q + 1);
+      end
+      else if IsCall and MatchStr(Key, PP_EXPR_NAME_FUNCS) then
+        P:= SkipParenGroup(AExpr, Q + 1)
+      else if not ((IsCall and MatchStr(Key, PP_EXPR_VALUE_FUNCS)) or MatchStr(Key, PP_EXPR_KEYWORDS)) then
+      begin
+        if Key.StartsWith(PP_EXPR_SYSTEM_PREFIX) then Key:= Copy(Key, Length(PP_EXPR_SYSTEM_PREFIX) + 1, MaxInt);
+        if Pos('.', Key) = 0 then Add(Key); // Unit.Name: a constant of another unit, never a define
+      end;
+    end
+    else
+      Inc(P);
   end;
 end;
 
