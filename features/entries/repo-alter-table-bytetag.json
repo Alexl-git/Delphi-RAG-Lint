@@ -5,7 +5,7 @@
   "owner": "ENGINE",
   "status": "shipped",
   "since": "1.65.0-alpha",
-  "summary": "Plans CHAR(1)/SMALLINT enum columns -> D_BYTETAG (ORM3 E3) as isql scripts with a rollback; byte = enum-gen ordinal; never runs DDL",
+  "summary": "Plans CHAR(1)/SMALLINT enum columns -> D_BYTETAG as isql scripts with a rollback; byte = enum-gen ordinal; never runs DDL",
   "intro": "Read this to move enum columns to the byte domain. `drag-lint repo alter-table --to-bytetag --in candidates.json --map \"ORDERS.STATUS\" --output plan` writes `alter.sql` (guards, ADD, UPDATE CASE, copy check), `rollback.sql` and `report.txt`. The byte of a code is the repo enum-gen ordinal ('A' = 65, -1 = 255) unless --map gives another; dropping the old column and a map that sends two codes to one byte are BLOCKED until their own id is in --select. It opens no database.",
   "wikiPage": "repo-alter-table-bytetag",
   "surfaces": [

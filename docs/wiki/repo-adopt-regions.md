@@ -1,6 +1,6 @@
 # repo adopt-regions -- mark the unmarked generated ORM code
 
-*Since 1.65 (lane ORMT-B, ORM redo T4). The `--json` plan (T7) also covers gen-orm, update-orm, gen-dataservice and
+*Since 1.65. The `--json` plan also covers gen-orm, update-orm, gen-dataservice and
 upgrade-orm-headers.*
 
 ## Why

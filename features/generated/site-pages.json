@@ -280,11 +280,11 @@
     "version": "1.46.0-alpha"
   },
   "features/di-ast-rules.md": {
-    "hash": "539fc844b157fca59e43335c1358bd84bb2105f468a578cf47ac2e66d491c0b2",
+    "hash": "084bd9571f9b22c79d2d3f65b3a57f8011898167b3d7854d5d0b0dfeaca21306",
     "version": "1.65.0-alpha"
   },
   "features/di-container-rules.md": {
-    "hash": "3c9f09797576c738cd06700e9b4f7343601b5fef7ec6ad5eb53b2b4e148fc6bf",
+    "hash": "ee915b60f7e42a6856053ab76e8caddb81f1a0a368bb72ca9087ddde0cfb1b36",
     "version": "1.65.0-alpha"
   },
   "features/diff.md": {
@@ -884,11 +884,11 @@
     "version": "1.61.0-alpha"
   },
   "features/repo-adopt-regions.md": {
-    "hash": "a1a92cb5b9434955318da21240d5d5d907739c4738f3d200fb55f75b09745292",
+    "hash": "a1914043c934e2e4f6bb08317a81ad152399c0c3dd9be3e4a46281009b023b2c",
     "version": "1.65.0-alpha"
   },
   "features/repo-alter-table-bytetag.md": {
-    "hash": "aa4e9cd0b91595df8ae9b76f0fe2d13759fe1ee26de1d57ad74911aee08992f2",
+    "hash": "a7343eacd27c9cc9f2a9394460089639c7752f14020ad8f7485a286ca42daec9",
     "version": "1.65.0-alpha"
   },
   "features/repo-alter-table.md": {
@@ -952,7 +952,7 @@
     "version": "1.65.0-alpha"
   },
   "features/repo-regen-db.md": {
-    "hash": "09c0393cbbec2a77dea19ef2c8f0a6ceb8062bcb38d2066355cb526477720627",
+    "hash": "c6d0f0194fcef6f75faa3570035e28dd102188b68ced0eb99567025e2a10b2b9",
     "version": "1.65.0-alpha"
   },
   "features/repo-write-dfm.md": {

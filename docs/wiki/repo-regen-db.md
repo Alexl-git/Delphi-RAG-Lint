@@ -1,6 +1,6 @@
 # repo regen-plan / regen-verify / regen-build -- database regeneration (internal, 1.64 / 1.65)
 
-Status: **internal** (accepted, not advertised). `repo regen-build` (the data pump) came in 1.65 (lane RG-B); it stays internal until the owner has read a rehearsal log.
+Status: **internal** (accepted, not advertised). `repo regen-build` (the data pump) came in 1.65; it stays internal until the owner has read a rehearsal log.
 Spec: `SPEC-db-regeneration.md` (lane folder `lanes\v164\RG-A`, recovered 2026-12-02; errata E1-E7 at its top).
 
 ## What it is
@@ -85,7 +85,7 @@ target only when the journal says this plan created it and nothing discarded it 
 Constraint names Firebird made up (`INTEG_n`) are not replayed and not compared as facts (the new database numbers its
 own); their fact key is table, kind and columns (a CHECK: its source).
 
-Rehearsal: `C:\TEMP\claude\lanes\v165\RG-B\REHEARSAL-LOG.txt` (copy of the Firebird 4 `employee.fdb`).
+Rehearsal: a copy of the Firebird 4 sample database `employee.fdb`.
 ## Tests
 
 * `tests\autotest\run_fieldrepo_regen_plan.ps1` -- RegenPlanTests: files, determinism, hash, change ids, BLOCKED,
