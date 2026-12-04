@@ -9280,6 +9280,9 @@ var
   ClosedInFinally: TDictionary<string, Boolean> ;
   PlainActiveTypes: TDictionary<string, Boolean>;  // N-13: types with an Active FIELD
   LocalTypes     : TDictionary<string, string> ;  // this routine's local -> type name
+  PreClosed      : TDictionary<string, Boolean>;  // v166 FP166 A1: closed outside a finally before its open
+  MemberTypes    : TDictionary<string, string> ;  // v166 FP166 A2: field / unit var -> type name, '?' if ambiguous
+  RoutineResultType: string;                      // v166 FP166 A2: this routine's return type, '' for a procedure
 
   function NodeStr(const N: TTSNode): string;  // dl:ok duplicate-code@408a -- REVIEWED 2026-11-21 SLZ-S04: 97 tokens; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
   var
@@ -9461,6 +9464,101 @@ var
     Result:= LocalTypes.TryGetValue(AVar, Ty) and PlainActiveTypes.ContainsKey(Ty);
   end;
 
+  { v166 FP166 A1. Adds the routine's INLINE locals (`var Q: T;`, `var Q := X;`)
+    to LocalTypes, so a dataset declared inline counts as a local exactly as one
+    from the var section does. Type '' when the declaration names no type. Does
+    not descend into a nested routine (its locals are not this routine's). }
+  procedure CollectInlineLocals(const N: TTSNode);
+  var
+    I, TyStart: Integer;
+    Ty, Ch    : TTSNode;
+    TyText    : string ;
+  begin
+    if N.IsNull or (N.NodeType = 'defProc') or (N.NodeType = 'lambda') then Exit;
+    if (N.NodeType = 'varDef') or (N.NodeType = 'varAssignDef') then
+    begin
+      Ty:= N.ChildByField('type');
+      TyStart:= if Ty.IsNull then MaxInt else Integer(Ty.StartByte);
+      TyText := if Ty.IsNull then '' else LowerCase(Trim(NodeStr(Ty)));
+      for I:= 0 to N.NamedChildCount - 1 do
+      begin
+        Ch:= N.NamedChild(I);
+        if Ch.NodeType <> 'identifier' then Continue;
+        if Integer(Ch.StartByte) >= TyStart then Break;
+        if not LocalTypes.ContainsKey(LowerCase(NodeStr(Ch))) then LocalTypes.Add(LowerCase(NodeStr(Ch)), TyText);
+        if N.NodeType = 'varAssignDef' then Break;  { one name; later identifiers are the initialiser }
+      end;
+    end;
+    for I:= 0 to N.NamedChildCount - 1 do CollectInlineLocals(N.NamedChild(I));
+  end;
+
+  { v166 FP166 A2. Records every field and unit-level variable declared in the
+    file (outside routine bodies) -> declared type, lower case. A name declared
+    twice with different types maps to '?', which no in-memory test accepts. }
+  procedure CollectMemberTypes(const N: TTSNode);
+  var
+    I, TyStart: Integer;
+    Ty, Ch    : TTSNode;
+    Nm, TyText, Old: string;
+  begin
+    if N.IsNull or (N.NodeType = 'defProc') then Exit;
+    if (N.NodeType = 'declField') or (N.NodeType = 'declVar') then
+    begin
+      Ty:= N.ChildByField('type');
+      if not Ty.IsNull then
+      begin
+        TyStart:= Integer(Ty.StartByte);
+        TyText := LowerCase(Trim(NodeStr(Ty)));
+        for I:= 0 to N.NamedChildCount - 1 do
+        begin
+          Ch:= N.NamedChild(I);
+          if (Ch.NodeType <> 'identifier') or (Integer(Ch.StartByte) >= TyStart) then Continue;
+          Nm:= LowerCase(NodeStr(Ch));
+          if MemberTypes.TryGetValue(Nm, Old) and (Old <> TyText) then MemberTypes[Nm]:= '?'
+          else MemberTypes.AddOrSetValue(Nm, TyText);
+        end;
+      end;
+    end;
+    for I:= 0 to N.NamedChildCount - 1 do CollectMemberTypes(N.NamedChild(I));
+  end;
+
+  { v166 FP166 A2. True for a type name (any case, qualified or not) of an
+    IN-MEMORY dataset: it has no server cursor, so an open without a Close in
+    a finally leaks nothing the rule's message describes. }
+  function IsInMemoryTypeName(const ATypeName: string): Boolean;
+  const
+    MEM_DATASETS: array[0..5] of string = (
+      'tfdmemtable', 'tclientdataset', 'tdxmemdata', 'tkbmmemtable', 'tvirtualtable', 'tjvmemorydata');
+  var
+    Leaf: string;
+    P   : Integer;
+  begin
+    Leaf:= LowerCase(Trim(ATypeName));
+    P:= LastDelimiter('.', Leaf);
+    if P > 0 then Leaf:= Copy(Leaf, P + 1, MaxInt);
+    Result:= MatchStr(Leaf, MEM_DATASETS);
+  end;
+
+  { v166 FP166 A2. True when the receiver AVar of the open node N is an
+    in-memory dataset: by its declaration in this file (local, inline local,
+    the routine's Result, a field or unit variable) or, with an index, by the
+    static type of the receiver or its ancestry. }
+  function IsInMemoryReceiver(const N: TTSNode; const AVar: string): Boolean;
+  var
+    Ty, Leaf: string;
+    Dot, L  : TTSNode;
+  begin
+    if LocalTypes.TryGetValue(AVar, Ty) then Exit(IsInMemoryTypeName(Ty));
+    if (AVar = 'result') and (RoutineResultType <> '') then Exit(IsInMemoryTypeName(RoutineResultType));
+    Result:= MemberTypes.TryGetValue(AVar, Ty) and IsInMemoryTypeName(Ty);
+    if Result or (Reader = nil) then Exit;
+    Dot:= if N.NodeType = 'exprCall' then N.ChildByField('entity') else N;
+    L:= if Dot.IsNull then Dot else Dot.ChildByField('lhs');
+    if (not L.IsNull) and Reader.TypeLeafOf(L, Leaf) then
+      Result:= IsInMemoryTypeName(Leaf) or (Reader.Descends(Leaf, 'TFDMemTable') = tdYes)
+        or (Reader.Descends(Leaf, 'TClientDataSet') = tdYes);
+  end;
+
   { 1.45 la (row 10): True only when index fact F1 types the receiver of the X.M node N and the whole
     ancestry of that type is known and has no TDataSet in it (a port, a connection, a report). No
     store, no ref_types table, no row, an unknown or library-only ancestry: False, and the finding
@@ -9492,12 +9590,20 @@ var
     if DotMethod(N, V, M) then
     begin
       if SameText(M, 'Open') then
-      begin if IsWholeStatement(N) and not Opened.ContainsKey(V) and not ReceiverKnownNotDataset(N) then Opened.Add(V, N.StartPoint); end
-      else if SameText(M, 'Close') and AInFinally then ClosedInFinally.AddOrSetValue(V, True);
+      begin
+        if IsWholeStatement(N) and not Opened.ContainsKey(V) and not ReceiverKnownNotDataset(N)
+           and not IsInMemoryReceiver(N, V) then Opened.Add(V, N.StartPoint);
+      end
+      else if SameText(M, 'Close') and AInFinally then ClosedInFinally.AddOrSetValue(V, True)
+      else if SameText(M, 'Close') and not Opened.ContainsKey(V) then PreClosed.AddOrSetValue(V, True);
     end
     else if IsActiveAssign(N, True, V) then
-    begin if not Opened.ContainsKey(V) and not IsPlainActiveLocal(V) and not ReceiverKnownNotDataset(N.ChildByField('lhs')) then Opened.Add(V, N.StartPoint); end
-    else if IsActiveAssign(N, False, V) and AInFinally then ClosedInFinally.AddOrSetValue(V, True);
+    begin
+      if not Opened.ContainsKey(V) and not IsPlainActiveLocal(V) and not ReceiverKnownNotDataset(N.ChildByField('lhs'))
+         and not IsInMemoryReceiver(N.ChildByField('lhs'), V) then Opened.Add(V, N.StartPoint);
+    end
+    else if IsActiveAssign(N, False, V) and AInFinally then ClosedInFinally.AddOrSetValue(V, True)
+    else if IsActiveAssign(N, False, V) and not Opened.ContainsKey(V) then PreClosed.AddOrSetValue(V, True);
     { Checked SEPARATELY, not as an else-arm: the branch above already consumed
       the DotMethod result for the Open/Close names, and a Free would otherwise
       fall through it. }
@@ -9533,10 +9639,22 @@ var
         ClosedInFinally:= TDictionary<string, Boolean> .Create;
         try
           LocalTypes.Clear;
+          PreClosed.Clear;
           CollectLocalTypes(N);
+          CollectInlineLocals(Body);
+          var Hdr: TTSNode:= N.ChildByField('header');
+          var RetTy: TTSNode:= if Hdr.IsNull then Default(TTSNode) else Hdr.ChildByField('type');
+          RoutineResultType:= if RetTy.IsNull then '' else Trim(NodeStr(RetTy));
           WalkBody(Body, False);
           for Pair in Opened do
-            if not ClosedInFinally.ContainsKey(Pair.Key) then
+            { v166 FP166 A1: a dataset that is NOT this routine's local and is closed
+              before it is opened is a REUSED cursor -- the generated
+              `if QRYLoad.Active then QRYLoad.Close; ... QRYLoad.Open` of every
+              ORM3 u*_SERVER.PAS Load (133 findings). It outlives the routine, the
+              next call closes it and its owner's destructor does too, so nothing
+              leaks. A local closed first still dies with the routine: it fires. }
+            if not ClosedInFinally.ContainsKey(Pair.Key)
+               and not (PreClosed.ContainsKey(Pair.Key) and not LocalTypes.ContainsKey(Pair.Key)) then
             begin
               F:= Default(TLintFinding);
               F.RuleId  := 'dataset-open-without-close';
@@ -9567,13 +9685,18 @@ begin
   Findings:= TList<TLintFinding>.Create;
   PlainActiveTypes:= TDictionary<string, Boolean>.Create;
   LocalTypes:= TDictionary<string, string>.Create;
+  PreClosed:= TDictionary<string, Boolean>.Create;
+  MemberTypes:= TDictionary<string, string>.Create;
   try
     if (AStore <> nil) and (AFileId > 0) then Reader:= TExprTypeReader.Create(AStore, ALibStore, AFileId, Src);
     CollectPlainActiveTypes(PF.Tree.RootNode);
+    CollectMemberTypes(PF.Tree.RootNode);
     VisitProcs(PF.Tree.RootNode);
     Result:= Findings.ToArray;
   finally
     Reader.Free;
+    MemberTypes.Free;
+    PreClosed.Free;
     LocalTypes.Free;
     PlainActiveTypes.Free;
     Findings.Free;
