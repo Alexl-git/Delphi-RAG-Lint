@@ -980,15 +980,17 @@ begin
 end;
 
 { AssignI -> Assign overload: the i / u pair }
-procedure TestAssignUpgrade(const pRepoFile: string);
+{ the i / u pair of TestAssignUpgrade (unit level since REVFIX-166: TestNonAsciiRewriters plans the same pair) }
 const
-  I_OLD = 'unit iORDERS;'#13#10'interface'#13#10'type'#13#10'  ImcORDERS = interface(IMicObject)'#13#10'    procedure AssignI(const IValue: ImcORDERS);'#13#10'  end;'#13#10'end.'#13#10;
+  I_OLD ='unit iORDERS;'#13#10'interface'#13#10'type'#13#10'  ImcORDERS = interface(IMicObject)'#13#10'    procedure AssignI(const IValue: ImcORDERS);'#13#10'  end;'#13#10'end.'#13#10;
   I_NEW = 'unit iORDERS;'#13#10'interface'#13#10'type'#13#10'  ImcORDERS = interface(IMicObject)'#13#10'    procedure Assign(const IValue: ImcORDERS);'#13#10'  end;'#13#10'end.'#13#10;
   U_HEAD = 'unit uORDERS;'#13#10'interface'#13#10'type'#13#10'  TmcORDERS = class(TMicObjectBase<ImcORDERS>, ImcORDERS)'#13#10'  published'#13#10;
   U_DECL_OLD = '     procedure Assign(Source: TPersistent); override;'#13#10'     procedure Initialize; override;'#13#10'     procedure AssignI(const Value: ImcORDERS);'#13#10;
   U_DECL_NEW = '     procedure Assign(Source: TPersistent); overload; override;'#13#10'     procedure Initialize; override;'#13#10'  public'#13#10'     procedure Assign(const Value: ImcORDERS); reintroduce; overload;'#13#10'  published'#13#10;
   U_IMPL_OLD = '  end;'#13#10'implementation'#13#10'procedure TmcORDERS.AssignI(const Value: ImcORDERS);'#13#10'begin'#13#10'{$REGION ''DB-RAD 5''}'#13#10'  x'#13#10'{$ENDREGION ''DB-RAD 5''}'#13#10'end;'#13#10'end.'#13#10;
   U_IMPL_NEW = '  end;'#13#10'implementation'#13#10'procedure TmcORDERS.Assign(const Value: ImcORDERS);'#13#10'begin'#13#10'{$REGION ''DB-RAD 5''}'#13#10'  x'#13#10'{$ENDREGION ''DB-RAD 5''}'#13#10'end;'#13#10'end.'#13#10;
+
+procedure TestAssignUpgrade(const pRepoFile: string);  // dl:ok cyclomatic-complexity@3d54 -- REVIEWED 2026-12-04 REVFIX-166: unchanged routine (complexity 41 as before); only its pair constants moved to unit level so TestNonAsciiRewriters plans the same pair
 var
   vNotes, vOut: TStringList;
   vI, vU, vDir, vCaller: string;
@@ -1072,6 +1074,149 @@ begin
     vOut.Free;
     vNotes.Free;
   end;
+end;
+
+{ REVFIX-166 (REV-166 blocker): a verb that rewrites an existing unit plans it as text and ApplyOrmChanges writes 7-bit
+  ASCII, so a character above 127 came back as '?' (exit 0, the dry-run diff silent). upgrade-orm-headers (the i / u
+  pair) and --fix-callers (a hand unit anywhere) now REFUSE such a unit: named in the skipped lines (the dry run shows
+  it), never planned, never written. A refused pair is not converted, so no caller is rewritten to an Assign the pair
+  does not declare. Positive controls: the same units in ASCII are planned. }
+procedure TestNonAsciiRewriters(const pRepoFile: string);
+const
+  NON_ASCII = '  // Gr' + #$F6#$DF + 'e -- caf' + #$E9 + #13#10;  { cp1252 o-umlaut, eszett, e-acute }
+  SAME_ASCII = '  // Groe -- cafe'#13#10;
+  CALLER_HEAD = 'unit uHAND;'#13#10'implementation'#13#10;
+  CALLER_BODY = 'begin'#13#10'  Typed.AssignI(Base);'#13#10'end.'#13#10;
+  CALL_LINE = 5;
+  CALL_COL = 9;
+var
+  LConn: TFDConnection;
+  LSkipped, LOut: TStringList;
+  LPlan: TArray<TOrmFileChange>;
+  LDir, LCaller, LUnit, LIntf: string;
+  LSite: TOrmCallerSite;
+  LBefore, LAfter: TBytes;
+  LOpt: TOrmVerbOptions;
+  LCode: Integer;
+
+  function Changed(const pName: string): Boolean;
+  begin
+    Result := False;
+    for var C: TOrmFileChange in LPlan do
+      if SameText(ExtractFileName(C.FileName), pName) and (C.Kind <> ockUnchanged) then
+        Exit(True);
+  end;
+
+  function RefusedLine(const pName: string): Boolean;
+  begin
+    Result := False;
+    for var S: string in LSkipped do
+      if S.Contains(pName + ': REFUSED') and S.Contains('above 127') then
+        Exit(True);
+  end;
+
+  procedure ResetPair;
+  begin
+    TFile.WriteAllText(LIntf, I_OLD, TEncoding.ASCII);
+    TFile.WriteAllText(LUnit, U_HEAD + U_DECL_OLD + U_IMPL_OLD, TEncoding.ASCII);
+    LSkipped.Clear;
+  end;
+
+begin
+  LDir := TPath.Combine(GDir, 'NONASCII');
+  TDirectory.CreateDirectory(TPath.Combine(LDir, 'hand'));
+  LCaller := TPath.Combine(TPath.Combine(LDir, 'hand'), 'uHAND.PAS');
+  LUnit := TPath.Combine(LDir, 'uORDERS.PAS');
+  LIntf := TPath.Combine(LDir, 'iORDERS.PAS');
+  LSite := Default(TOrmCallerSite);
+  LSite.FileName := LCaller;
+  LSite.Line := CALL_LINE;
+  LSite.Col := CALL_COL;
+  LSite.ReceiverType := 'TmcORDERS';
+  LSkipped := TStringList.Create;
+  LOut := TStringList.Create;
+  LConn := OpenRepository(pRepoFile, True);
+  try
+    { --fix-callers (PlanCallerFixes): the ASCII hand unit is rewritten (control), the one with an umlaut is refused }
+    ResetPair;
+    TFile.WriteAllText(LCaller, CALLER_HEAD + SAME_ASCII + CALLER_BODY, TEncoding.ASCII);
+    LPlan := PlanUpgradeOrmHeaders(LConn, LDir, ['ORDERS'], LSkipped, [LSite]);
+    Check('NA1 control: an ASCII hand unit is planned, its call rewritten; the pair converted', Changed('uHAND.PAS') and
+      Changed('uORDERS.PAS') and PlansText(LPlan).Contains('  Typed.Assign(Base);'), KindsOf(LPlan) + LSkipped.Text);
+    ResetPair;
+    TFile.WriteAllText(LCaller, CALLER_HEAD + NON_ASCII + CALLER_BODY, TEncoding.ANSI);
+    LPlan := PlanUpgradeOrmHeaders(LConn, LDir, ['ORDERS'], LSkipped, [LSite]);
+    Check('NA2 --fix-callers: a hand unit with a byte above 127 is REFUSED and not planned (no silent ? rewrite)',
+      not PlansFile(LPlan, 'uHAND.PAS') and RefusedLine('uHAND.PAS'), KindsOf(LPlan) + LSkipped.Text);
+    { upgrade-orm-headers (the pair): a u or i unit with an umlaut refuses BOTH units, and the ASCII caller stays }
+    ResetPair;
+    TFile.WriteAllText(LUnit, (U_HEAD + U_DECL_OLD + U_IMPL_OLD).Replace('implementation'#13#10, 'implementation'#13#10 + NON_ASCII),
+      TEncoding.ANSI);
+    TFile.WriteAllText(LCaller, CALLER_HEAD + SAME_ASCII + CALLER_BODY, TEncoding.ASCII);
+    LPlan := PlanUpgradeOrmHeaders(LConn, LDir, ['ORDERS'], LSkipped, [LSite]);
+    Check('NA3 a u unit with a byte above 127: REFUSED, neither unit of the pair planned as changed', RefusedLine('uORDERS.PAS') and
+      not Changed('uORDERS.PAS') and not Changed('iORDERS.PAS'), KindsOf(LPlan) + LSkipped.Text);
+    Check('NA4 ... and the caller of the refused pair is not rewritten (the pair keeps AssignI)', not Changed('uHAND.PAS'),
+      KindsOf(LPlan) + LSkipped.Text);
+    ResetPair;
+    TFile.WriteAllText(LIntf, I_OLD.Replace('interface'#13#10'type', 'interface'#13#10 + NON_ASCII + 'type'), TEncoding.ANSI);
+    LPlan := PlanUpgradeOrmHeaders(LConn, LDir, ['ORDERS'], LSkipped);
+    Check('NA5 an i unit with a byte above 127: REFUSED, neither unit of the pair planned as changed', RefusedLine('iORDERS.PAS') and
+      not Changed('uORDERS.PAS') and not Changed('iORDERS.PAS'), KindsOf(LPlan) + LSkipped.Text);
+    { the verb end to end: the dry run names the refusal, --apply exits 1 and leaves every byte }
+    ResetPair;
+    TFile.WriteAllText(LUnit, (U_HEAD + U_DECL_OLD + U_IMPL_OLD).Replace('implementation'#13#10, 'implementation'#13#10 + NON_ASCII),
+      TEncoding.ANSI);
+    LBefore := TFile.ReadAllBytes(LUnit);
+    LOpt := Default(TOrmVerbOptions);
+    LOpt.Sub := 'upgrade-orm-headers';
+    LOpt.RepoPath := pRepoFile;
+    LOpt.CodeDir := LDir;
+    LOpt.Tables := 'ORDERS';
+    LOpt.Backup := True;
+    Check('NA6 verb dry run: exit 0, the skipped line names uORDERS.PAS REFUSED above 127',
+      (RunOrmGenVerb(LOpt, LOut) = 0) and LOut.Text.Contains('skipped ' + LUnit + ': REFUSED') and LOut.Text.Contains('above 127'), LOut.Text);
+    LOut.Clear;
+    LOpt.Apply := True;
+    LCode := RunOrmGenVerb(LOpt, LOut);
+    LAfter := TFile.ReadAllBytes(LUnit);
+    Check('NA7 verb --apply: exit 1 (a refused unit fails the apply), the unit byte for byte, no backup',
+      (LCode = 1) and (Length(LBefore) > 0) and (Length(LAfter) = Length(LBefore)) and CompareMem(@LBefore[0], @LAfter[0], Length(LBefore)) and
+      not TFile.Exists(LUnit + '.BCK1'), Format('exit %d ', [LCode]) + LOut.Text);
+  finally
+    LConn.Free;
+    LOut.Free;
+    LSkipped.Free;
+  end;
+end;
+
+{ REVFIX-166 (REV-166 should-fix 5): the temp-file-and-rename write keeps the name the target has on disk -- a plan
+  that spells it uORDERS.PAS must not rename uOrders.pas (version control and case-sensitive tools would see a
+  rename). Contract: the DocInsight comment of ApplyOrmChanges. }
+procedure TestApplyKeepsNameCase;
+var
+  LDir: string;
+  LChange: TOrmFileChange;
+  LNames: TArray<string>;
+begin
+  LDir := TPath.Combine(GDir, 'NAMECASE');
+  TDirectory.CreateDirectory(LDir);
+  TFile.WriteAllText(TPath.Combine(LDir, 'uOrders.pas'), 'old'#13#10, TEncoding.ASCII);
+  LChange := Default(TOrmFileChange);
+  LChange.FileName := TPath.Combine(LDir, 'uORDERS.PAS');
+  LChange.OldText := 'old'#13#10;
+  LChange.NewText := 'new'#13#10;
+  LChange.Kind := ockChanged;
+  ApplyOrmChanges([LChange], False);
+  LNames := TDirectory.GetFiles(LDir);
+  Check('NC1 apply over uOrders.pas planned as uORDERS.PAS: the new text under the on-disk name uOrders.pas',
+    (Length(LNames) = 1) and (ExtractFileName(LNames[0]) = 'uOrders.pas') and (TFile.ReadAllText(LNames[0]) = 'new'#13#10),  // dl:ok filename-compare-case@b3b7 -- REVIEWED 2026-12-04 REVFIX-166: the check IS the letter case of the on-disk name; SameText would pass the renamed file
+    string.Join(', ', LNames));
+  LChange.FileName := TPath.Combine(LDir, 'uNEW.PAS');
+  LChange.Kind := ockNew;
+  ApplyOrmChanges([LChange], False);
+  Check('NC2 control: a new file takes the planned name', TFile.Exists(TPath.Combine(LDir, 'uNEW.PAS')) and
+    (Length(TDirectory.GetFiles(LDir, 'uNEW.PAS')) = 1) and (ExtractFileName(TDirectory.GetFiles(LDir, 'uNEW.PAS')[0]) = 'uNEW.PAS'));  // dl:ok filename-compare-case@7005 -- REVIEWED 2026-12-04 REVFIX-166: the control pins the planned letter case of a new file; SameText could not fail
 end;
 
 { v161 ORMGEN4.2 (iFOLDERS TLotStatusCode): an existing unit can declare, outside the DB-RAD regions, a type the
@@ -2292,6 +2437,8 @@ begin
       TestBytesOutsideRegions(vRepo);
       TestHeaderUpgrade(vRepo, TPath.Combine(GDir, 'fixture.dlrepo'));
       TestAssignUpgrade(TPath.Combine(GDir, 'fixture.dlrepo'));
+      TestNonAsciiRewriters(TPath.Combine(GDir, 'fixture.dlrepo'));
+      TestApplyKeepsNameCase;
       TestPlans(vRepo);
       { a column the units do not have yet, so the verb's dry run has a diff to show }
       AddRow(vRepo, 'ORDERS', 'BMOUNT', 'Double', 'AsFloat', False, '');

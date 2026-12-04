@@ -11,7 +11,8 @@
     TmcPLAINFIX whose pair the run does not convert because --table names ORMFIX only).
   Checks: argument errors; the dry run plans the caller unit and writes nothing; --apply rewrites exactly the three
   calls, byte for byte elsewhere, with a backup; the program COMPILES and RUNS after the apply (control: the same
-  upgrade without --fix-callers does not compile); a second run changes nothing; a stale index rewrites nothing.
+  upgrade without --fix-callers does not compile); a second run changes nothing; a stale index rewrites nothing;
+  REVFIX-166: the same hand unit with a cp1252 umlaut is REFUSED by the dry run and left byte for byte by --apply (exit 1).
   Run: pwsh -File tests\autotest\run_v166_ORMT2_D.ps1 [-Exe <drag-lint.exe>] [-SkipBuild] [-Work <dir>]
 #>
 [CmdletBinding()]
@@ -217,6 +218,25 @@ if ($c.Ok -and (Test-Path -LiteralPath $c.Exe)) {
 $h2 = DirHash $code
 $r = Run ($base + @('--fix-callers', '--db', $db, '--apply'))
 Check 'P6 a second --fix-callers --apply (same, now older index) changes nothing and lists no stale site' (($r.Code -eq 0) -and ((DirHash $code) -eq $h2) -and ($r.Out -match '0 written') -and ($r.Out -notmatch '(?m)^skipped .*stale')) $r.Out
+
+# ---- REVFIX-166 (REV-166 blocker): a hand unit with a byte above 127 is REFUSED, never written back with '?' ----
+# The same hand unit with a cp1252 o-umlaut, eszett and e-acute in its header comment (same line numbers). P1-P5 above are the
+# positive control: the ASCII unit IS rewritten.
+$na = NewCodeDir 'nonascii'
+$naHand = Join-Path $na 'uFixCallersHand.pas'
+$umlaut = 'Gr' + [char]0xF6 + [char]0xDF + 'e -- caf' + [char]0xE9
+[IO.File]::WriteAllText($naHand, [IO.File]::ReadAllText($naHand).Replace('{ ORMT2-D fixture:', "{ $umlaut -- ORMT2-D fixture:"), [Text.Encoding]::GetEncoding(28591))
+$naBefore = Hash $naHand
+$naDb = Join-Path $Work 'nonascii.sqlite'
+& { $ErrorActionPreference = 'Continue'; & $Exe index --project (Join-Path $na 'FixCallersRun.dpr') --db $naDb *> (Join-Path $Work 'index-nonascii.log') }
+$naBase = @('repo', 'upgrade-orm-headers', '--repo', $repoFile, '--code-dir', $na, '--table', 'ORMFIX', '--fix-callers', '--db', $naDb)
+$r = Run $naBase
+Check 'N1 dry run: exit 0, the non-ASCII hand unit is REFUSED (above 127) and not planned' (($r.Code -eq 0) -and
+  ($r.Out -match '(?m)^skipped .*uFixCallersHand\.pas: REFUSED, .*above 127') -and ($r.Out -notmatch '(?m)^changed .*uFixCallersHand')) $r.Out
+$r = Run ($naBase + @('--apply'))
+Check 'N2 --apply: exit 1 (a refused unit fails the apply), the hand unit byte for byte (umlauts kept, no ?), no backup of it' (($r.Code -eq 1) -and
+  ((Hash $naHand) -eq $naBefore) -and ([IO.File]::ReadAllText($naHand, [Text.Encoding]::GetEncoding(28591)).Contains($umlaut)) -and
+  -not (Test-Path -LiteralPath "$naHand.BCK1")) $r.Out
 } finally { Remove-WorkDir $Work -Keep:(($env:DL_KEEP_WORKDIR -eq '1') -or ($script:fail -gt 0)) }
 Write-Host "ORMT2-D: pass=$($script:pass) fail=$($script:fail)"
 if ($script:fail -gt 0) { exit 1 } else { exit 0 }
