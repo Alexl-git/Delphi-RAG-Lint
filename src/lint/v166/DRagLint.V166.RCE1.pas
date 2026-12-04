@@ -143,7 +143,9 @@ begin
     var M: TMatch := TRegEx.Match(Copy(APattern, AIndex, MaxInt), '^\{(\d+)(,(\d*))?\}');
     if not M.Success then Exit;
     ALen := M.Length;
-    if M.Groups[2].Success then
+    // TMatch.Groups leaves out trailing groups that did not take part: a plain repeat count has no Groups[2]
+    // (reading it raised ERegularExpressionError and the lane skipped the whole unit -- INT-166).
+    if (M.Groups.Count > 2) and M.Groups[2].Success then
     begin
       AUnbounded := M.Groups[3].Value = '';
       ARepeats := AUnbounded or (StrToIntDef(M.Groups[3].Value, 0) > MAX_BOUNDED_REPEAT);
