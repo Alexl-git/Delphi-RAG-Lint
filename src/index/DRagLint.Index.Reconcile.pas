@@ -369,6 +369,32 @@ begin
   Result:= StaleNameReason(AFileName, AExtraGlobs) <> '';
 end;
 
+{ The main source of a .dproj, picked the way TClosureResolver.Resolve picks it (B12): the file <MainSource> names
+  when it exists, else the sibling .dpr, else the sibling .dpk; the sibling .dpr path when none exists (the
+  caller's "not found" then names it). 1.66 TAILS166 (INBOX-reconcile-project-no-dpk): a package .dproj
+  (MainSource X.dpk) always fell to X.dpr and died "Project file not found". }
+function DprojMainSource(const ADprojPath: string): string;
+const
+  DPR_EXT = '.dpr';
+  DPK_EXT = '.dpk';
+var
+  MainM: TMatch;
+begin
+  Result:= '';
+  if TFile.Exists(ADprojPath) then
+  begin
+    MainM:= TRegEx.Match(TFile.ReadAllText(ADprojPath), '<MainSource>\s*([^<]+?)\s*</MainSource>', [roIgnoreCase]);
+    if MainM.Success then
+    begin
+      Result:= TPath.GetFullPath(TPath.Combine(TPath.GetDirectoryName(ADprojPath), MainM.Groups[1].Value));
+      if not TFile.Exists(Result) then Result:= '';
+    end;
+  end;
+  if Result = '' then Result:= TPath.ChangeExtension(ADprojPath, DPR_EXT);
+  if (not TFile.Exists(Result)) and TFile.Exists(TPath.ChangeExtension(ADprojPath, DPK_EXT)) then
+    Result:= TPath.ChangeExtension(ADprojPath, DPK_EXT);
+end;
+
 // --------------------------------------------------------------------------
 { TProjectReconciler }
 
@@ -584,10 +610,10 @@ begin
     DprPath:= ProjectAbs;
     DprojPath:= TPath.ChangeExtension(ProjectAbs, '.dproj');
   end
-  else // .dproj
+  else // .dproj: its <MainSource> (a package .dpk included), as the closure resolver reads it
   begin
     DprojPath:= ProjectAbs;
-    DprPath:= TPath.ChangeExtension(ProjectAbs, '.dpr');
+    DprPath:= DprojMainSource(ProjectAbs);
   end;
 
   // ---- Step 1: resolve compile closure ------------------------------------
@@ -1019,7 +1045,9 @@ begin
   else
   begin
     DprojPath:= ProjectAbs;
-    DprPath:= TPath.ChangeExtension(ProjectAbs, '.dpr');
+    DprPath:= DprojMainSource(ProjectAbs);
+    { 1.66 TAILS166: a package .dproj -- same rule as a .dpk given directly: write nothing. }
+    if SameText(TPath.GetExtension(DprPath), '.dpk') then Exit;
   end;
 
   // -- Backups (overwrite any existing .bak) ---------------------------------
