@@ -95,7 +95,12 @@ function TCycleFacts.EditText: string;
 begin
   Result:= '';
   for var E: string in Edits do
-    Result:= Result + (if Result = '' then '' else '|') + E + ':' + Counts[E].ToString;
+  begin
+    var N: Integer;
+    if not Counts.TryGetValue(E, N) then
+      N:= 0;
+    Result:= Result + (if Result = '' then '' else '|') + E + ':' + N.ToString;
+  end;
 end;
 
 function ParseFacts(const pText: string): TObjectDictionary<Integer, TCycleFacts>;

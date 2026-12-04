@@ -283,7 +283,7 @@ begin
   var Missing: string:= '';
   var C: TJSONValue:= Cyc0(FA);
   for var N: string in NEED do
-    if not (C is TJSONObject) or (TJSONObject(C).GetValue(N) = nil) then
+    if (C is not TJSONObject) or (TJSONObject(C).GetValue(N) = nil) then
       Missing:= Missing + N + ',';
   Assert.AreEqual('', Missing, 'missing fields: ' + Missing);
 end;
