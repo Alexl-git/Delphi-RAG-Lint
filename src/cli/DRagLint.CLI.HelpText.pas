@@ -323,7 +323,7 @@ begin
   Writeln('  drag-lint query hints        --db <file.sqlite>    [--name <code>] [--rule <severity>]');
   Writeln('                               every dcc message (hint, warning, error) is kept under its own code and passed through (LSP source "dcc");');
   Writeln('                               rules that overlap one go beyond it where the wiki page compiler-messages says so');
-  Writeln('  drag-lint hover              --qname <Foo.Bar>     [--db <file.sqlite>] [--format plain|md|json]');
+  Writeln('  drag-lint hover              --qname <Foo.Bar>     [--line N] [--db <file.sqlite>] [--format plain|md|json]   (an overloaded qname: --line = a declaration or implementation line picks one; without it the first is shown and stderr names the others)');
   Writeln('  drag-lint impact             --qname <Foo.Bar>     [--db <file.sqlite> | --all-projects [--platform win32|win64] [--config <manifest>]] [--depth N] [--format text|json]');
   Writeln('                               an interface method also lists its implementors; an implementor, the interface sites reaching it');
   Writeln('                               --format json: "implementors" [QName,...] and "via_dispatch" [{via,kind,sites}] (keys present only when non-empty; RB-5)');
@@ -1258,7 +1258,7 @@ begin
   end;
   if pVerb = 'hover' then
   begin
-    Writeln('  drag-lint hover              --qname <Foo.Bar>     [--db <file.sqlite>] [--format plain|md|json]');
+    Writeln('  drag-lint hover              --qname <Foo.Bar>     [--line N] [--db <file.sqlite>] [--format plain|md|json]   (an overloaded qname: --line = a declaration or implementation line picks one; without it the first is shown and stderr names the others)');
     Exit;
   end;
   if pVerb = 'impact' then

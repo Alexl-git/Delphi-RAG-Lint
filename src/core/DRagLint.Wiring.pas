@@ -36,13 +36,16 @@ function FormEventHandlers(const AStore: ISymbolStore; const AQName: string): TA
 
 /// <summary>The transitive callers of ASyms over the RESOLVED caller rows, level by level.</summary>
 /// <param name="AStore">Open symbol store (FindResolvedCallers).</param>
-/// <param name="ASyms">The symbols the qname resolved to; only routines seed the walk.</param>
+/// <param name="ASyms">The symbols the qname resolved to; routines, properties and fields seed the walk.</param>
 /// <param name="ADepth">Maximum depth.</param>
-/// <param name="ALevels">One TImpactLevel per depth that found callers; empty for a routine nobody calls.</param>
-/// <returns>False when ASyms holds no routine (the caller keeps the by-name walk for a type or variable).</returns>
+/// <param name="ALevels">One TImpactLevel per depth that found callers; empty for a member nobody reaches.</param>
+/// <returns>False when ASyms holds no routine, property or field (the caller keeps the by-name walk for a type
+/// or variable).</returns>
 /// <remarks>GitHub #14 / #20: the rows `find-callers --resolved` prints; a caller counts once, at the first level
 /// that reaches it; a site with no enclosing routine counts per file and is not walked on. Shared by the CLI
-/// `impact` and the MCP get_impact.</remarks>
+/// `impact` and the MCP get_impact. GitHub #23: a property / field seeds the walk with its bound member
+/// accesses, so a same-named member reached through an unresolved type is not a caller (pinned by
+/// tests\autotest\run_v166_GH23.ps1).</remarks>
 function WalkResolvedImpact(const AStore: ISymbolStore; const ASyms: TArray<TSymbol>; ADepth: Integer;
   out ALevels: TArray<TImpactLevel>): Boolean;
 
@@ -52,7 +55,7 @@ function WalkResolvedImpact(const AStore: ISymbolStore; const ASyms: TArray<TSym
 /// <param name="ADepth">Maximum depth.</param>
 /// <param name="ALevels">The levels.</param>
 /// <returns>False when AQName names no symbol in the database (the caller reports an error).</returns>
-/// <remarks>GitHub #20: resolved walk for routines, by-name walk (FindTransitiveCallers) for a type or variable.</remarks>
+/// <remarks>GitHub #20 / #23: resolved walk for routines, properties and fields, by-name walk (FindTransitiveCallers) for a type or variable.</remarks>
 function ImpactLevelsForQName(const AStore: ISymbolStore; const AQName: string; ADepth: Integer;
   out ALevels: TArray<TImpactLevel>): Boolean;
 
@@ -136,8 +139,12 @@ function WalkResolvedImpact(const AStore: ISymbolStore; const ASyms: TArray<TSym
 begin
   ALevels:= nil;
   var Frontier: TArray<Int64>:= [];
+  { GitHub #23: a property or field seeds the walk too. Its resolved rows are the bound member accesses
+    find-callers --resolved prints; the by-name fallback counted a write through an unresolved receiver
+    type (a homonym in a library outside the index) as a caller. }
   for var S in ASyms do
-    if S.Kind in [skProcedure, skFunction, skMethod, skConstructor, skDestructor] then Frontier:= Frontier + [S.Id];
+    if S.Kind in [skProcedure, skFunction, skMethod, skConstructor, skDestructor, skProperty, skField] then
+      Frontier:= Frontier + [S.Id];
   Result:= Length(Frontier) > 0;
   if not Result then Exit;
   var Seen := TDictionary<string, Boolean>.Create;

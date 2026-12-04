@@ -8241,6 +8241,7 @@ type
     Refs     : Integer;
     ExportsUsed: Integer; { Exports alone is a reserved word (the exports clause) }
     FirstLine: Integer;
+    ProjectFile: Boolean; { GitHub #28: a .dpr / .dpk uses line puts the unit in the build }
   end;
 var
   PathsToScan: TArray<string>;
@@ -8353,6 +8354,7 @@ begin
         var Hit: TFileHit;
         Hit.Path     := Path;
         Hit.Section  := UnitUseSectionToStr(Use.Section);
+        Hit.ProjectFile:= Use.Section in [uusProgram, uusPackage];
         Hit.Refs     := 0;
         Hit.ExportsUsed:= 0;
         { With no export surface the reference scan below cannot run, so the one
@@ -8412,8 +8414,13 @@ begin
 
   const EXPORTS_NOT_HERE = 'exports not in this DB -- pass the platform library DB for the reference breakdown';
 
+  { GitHub #28: a project file (.dpr uses / .dpk contains) lists a unit to put it in the build, so a line with no
+    reference there is not a dead import: it is labelled PROJECT FILE and left out of the "N of M" count. }
   var UsedFiles: Integer:= 0;
-  for var H: TFileHit in Hits do if H.Refs > 0 then Inc(UsedFiles);
+  var ProjFiles: Integer:= 0;
+  for var H: TFileHit in Hits do
+    if H.Refs > 0 then Inc(UsedFiles)
+    else if H.ProjectFile then Inc(ProjFiles);
 
   { --limit N (Gitea #38): the first N importing files; the summary keeps the
     full counts. A much-used unit answered 27,000 characters. }
@@ -8446,6 +8453,7 @@ begin
         else
           O.AddPair('note', EXPORTS_NOT_HERE);
         if H.FirstLine > 0 then O.AddPair('first_line', TJSONNumber.Create(H.FirstLine));
+        if H.ProjectFile then O.AddPair('project_file', TJSONBool.Create(True));
         Arr.AddElement(O);
       end;
       Writeln(Arr.ToJSON);
@@ -8457,13 +8465,18 @@ begin
   begin
     Writeln('unit: ', AArgs.UnitName, Format('  (%d export(s))', [Length(ExportSyms)]));
     for var H: TFileHit in Hits do
-      if H.Refs = 0 then
+      if (H.Refs = 0) and H.ProjectFile then
+        Writeln(Format('  %-70s uses(%s)  PROJECT FILE (lists the unit in the build; no reference needed)', [H.Path, H.Section]))
+      else if H.Refs = 0 then
         Writeln(Format('  %-70s uses(%s)  DEAD IMPORT', [H.Path, H.Section]))
       else
         Writeln(Format('  %-70s uses(%s)  %d ref(s) to %d export(s), first line %d',
           [H.Path, H.Section, H.Refs, H.ExportsUsed, H.FirstLine]));
     if CapNote <> '' then Writeln(CapNote);
-    Writeln(Format('%d of %d importing file(s) reference it', [UsedFiles, AllHits]));
+    if ProjFiles > 0 then
+      Writeln(Format('%d of %d importing file(s) reference it; %d project file(s) list it', [UsedFiles, AllHits - ProjFiles, ProjFiles]))
+    else
+      Writeln(Format('%d of %d importing file(s) reference it', [UsedFiles, AllHits]));
   end
   else
   begin

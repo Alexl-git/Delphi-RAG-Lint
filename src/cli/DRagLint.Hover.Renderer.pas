@@ -24,6 +24,8 @@ uses
 /// DRagLint.Symbol.Describe.FormatDeclaredType renders it ('string' or
 /// 'string (declared in Unit.TBase)'); when non-empty it is printed as a
 /// 'Name: Type' line under the header. '' (the default) prints nothing.</para>
+/// <para>GitHub #27: a routine whose doc carries no parameter description gets a 'Signature: (..): T' line
+/// under the header, as the md card falls back to the signature.</para>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Hover.DoHover (DRagLint.CLI.Hover.pas), DRagLint.CLI.Hover.RenderHoverPlain (DRagLint.CLI.Hover.pas)</para>
 /// <para>Calls: DRagLint.Doc.Regions.TDocRegions.StripForDisplay, DRagLint.Doc.Wiki.TWikiParser.StripTopics, DRagLint.Hover.Renderer.HoverHeaderName, DRagLint.Hover.Renderer.UnescapeJsonText, DRagLint.Hover.Renderer.WikiIndicatorLines, Trim</para>
@@ -583,6 +585,11 @@ begin
   try
     SB.AppendLine(HoverHeaderName(ASym));
     if ADeclaredType <> '' then SB.AppendLine(ASym.Name + ': ' + ADeclaredType);
+    { GitHub #27: with no described parameter the card fell to the bare qname; the md renderer falls back to
+      the signature, and so does plain now (the whole signature: parameters and return type). }
+    if (ASym.Kind in [skProcedure, skFunction, skMethod, skConstructor, skDestructor]) and (ASym.Signature <> '')
+      and not HasAnyParamDescription(ADoc.ParamsJsonRaw) then
+      SB.AppendLine('Signature: ' + ASym.Signature);
     if ADoc.Deprecated then SB.AppendLine('[DEPRECATED]');
     if ADoc.SinceText <> '' then SB.AppendLine('Since: '   + ADoc.SinceText);
     // v(ADP3 T1): strip the ownership marker before a human sees it -- see
