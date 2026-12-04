@@ -46,19 +46,34 @@ type
   /// 'copies=n/a'); Lines the stage's report, unindented, in print order;
   /// CopyPaths every copy the project index holds after the run (the caller adds
   /// them to its in-scope set); Evicted the copies removed (or, on a dry sweep,
-  /// that would have been).</remarks>
+  /// that would have been); SetChanged True when the set of copies differs from
+  /// the one before the run (one added or one gone) -- the caller then re-derives
+  /// EVERY call edge, because the resolve pass answers library lookups from the
+  /// copies (LibraryOracle.SetShadow) and an edge of an unchanged project file
+  /// can move (COND-ORACLE request).</remarks>
   TCondSelectRun = record
-    Field    : string        ;
-    Lines    : TArray<string>;
-    CopyPaths: TArray<string>;
-    Evicted  : TArray<string>;
+    Field     : string        ;
+    Lines     : TArray<string>;
+    CopyPaths : TArray<string>;
+    Evicted   : TArray<string>;
+    SetChanged: Boolean       ;
   end;
 
-/// <summary>Reads settings.conditionalCopies.</summary>
-/// <param name="ASetting">The manifest value; '' = COND_COPIES_DEFAULT.</param>
-/// <param name="AMode">Receives the mode; ccmOff for an unknown value.</param>
-/// <returns>False when ASetting is neither 'auto' nor 'off' (the caller says so).</returns>
-function ParseCondCopiesMode(const ASetting: string; out AMode: TCondCopiesMode): Boolean;
+  /// <summary>What one run of the stage compares, besides the index and its indexer.</summary>
+  /// <remarks>Setting = settings.conditionalCopies ('' = COND_COPIES_DEFAULT);
+  /// LibraryDbs = the platform library indexes (a manifest may split the library
+  /// across sections; a missing file is skipped; none = n/a); Build = the project's
+  /// active build; SearchPaths = the closure's search path (a copy's includes);
+  /// Scope = the project's in-scope files (never empty: it bounds the eviction);
+  /// DryEvict = --no-prune (report the evictions, delete nothing).</remarks>
+  TCondSelectInputs = record
+    Setting    : string        ;
+    LibraryDbs : TArray<string>;
+    Build      : TActiveBuild  ;
+    SearchPaths: TArray<string>;
+    Scope      : TArray<string>;
+    DryEvict   : Boolean       ;
+  end;
 
 /// <summary>True for a symbol the compiler or the platform defines: any platform
 /// built-in of any known platform, VERnnn, CompilerVersion, RTLVersion*.</summary>
@@ -82,13 +97,8 @@ function CondProfileDelta(const AProject, ABase: TDefineProfile): TArray<string>
 /// <param name="AStore">The project index (writable).</param>
 /// <param name="AIndexer">The project run's indexer (project profile and include
 /// context already set); a copy is indexed through it like any member.</param>
-/// <param name="ASetting">settings.conditionalCopies.</param>
-/// <param name="ALibraryDbs">The platform library indexes (a manifest may split
-/// the library across sections); missing files are skipped; none = n/a.</param>
-/// <param name="ABuild">The project's active build.</param>
-/// <param name="ASearchPaths">The closure's search path (include resolution).</param>
-/// <param name="AScope">The project's in-scope files (never empty: bounds eviction).</param>
-/// <param name="ADryEvict">--no-prune: report the evictions, delete nothing.</param>
+/// <param name="AInputs">The setting, the libraries, the build, the search path,
+/// the scope and the dry-sweep flag (TCondSelectInputs).</param>
 /// <returns>The run's summary token, report lines, copies and evictions.</returns>
 /// <remarks>Not thread-safe; call on the indexing thread after the walk and
 /// before the link / resolve stages. Opens the libraries read-only. Every state
@@ -99,8 +109,7 @@ function CondProfileDelta(const AProject, ABase: TDefineProfile): TArray<string>
 /// raw-text parse reads every branch under every profile, so a copy would hold
 /// the same code; it is named in a NOTE.</remarks>
 function RunCondSelectStage(const AStore: ISymbolStore; const AIndexer: IIndexer;
-  const ASetting: string; const ALibraryDbs: TArray<string>; const ABuild: TActiveBuild;
-  const ASearchPaths, AScope: TArray<string>; ADryEvict: Boolean): TCondSelectRun;
+  const AInputs: TCondSelectInputs): TCondSelectRun;
 
 implementation
 
@@ -137,20 +146,28 @@ type
 
   // One library index the stage compares against, with its uses graph by name.
   TLibDb = class
+  strict private
+    FPath       : string       ;
+    FStore      : ISymbolStore ;
+    FConn       : TFDConnection;
+    FByName     : TNameIds     ; // unit key (file base name) -> file ids
+    FByLast     : TNameIds     ; // last dotted segment of a namespaced key -> file ids
+    FUsesOf     : TUsesOf      ; // file id -> the unit names its uses clauses name
+    FReached    : TIdSet       ;
+    FHasIncludes: Boolean      ; // file_includes exists (schema v24+)
   public
-    Path   : string       ;
-    Store  : ISymbolStore ;
-    Conn   : TFDConnection;
-    ByName : TNameIds     ; // unit key (file base name) -> file ids
-    ByLast : TNameIds     ; // last dotted segment of a namespaced key -> file ids
-    UsesOf : TUsesOf      ; // file id -> the unit names its uses clauses name
-    Reached: TIdSet       ;
     constructor Create(const APath: string; const AStore: ISymbolStore);
     destructor Destroy; override;
-    // Fills ByName / ByLast / UsesOf from the stored rows (SQL, no parsing).
+    // Fills the name maps and the uses lists from the stored rows (SQL, no parsing).
     procedure LoadGraph;
-    // The file ids the unit name resolves to here ('' match: none).
+    // The file ids the unit name resolves to here (none: empty).
     function IdsOf(const AName: string): TArray<Int64>;
+    property Path       : string        read FPath;
+    property Store      : ISymbolStore  read FStore;
+    property Conn       : TFDConnection read FConn;
+    property UsesOf     : TUsesOf       read FUsesOf;
+    property Reached    : TIdSet        read FReached;
+    property HasIncludes: Boolean       read FHasIncludes;
   end;
 
   // One candidate's library facts (section 2.2).
@@ -227,7 +244,7 @@ end;
 
 function CondProfileDelta(const AProject, ABase: TDefineProfile): TArray<string>;
 var
-  Out_ : TDictionary<string, Boolean>;
+  Acc : TDictionary<string, Boolean>;
   PSet : TDictionary<string, Boolean>;
   BSet : TDictionary<string, Boolean>;
   PNum : TDictionary<string, Integer>;
@@ -240,11 +257,11 @@ var
 
   procedure Add(const ASym: string);
   begin
-    if not IsEnvironmentSymbol(ASym) then Out_.AddOrSetValue(LowerCase(ASym), True);
+    if not IsEnvironmentSymbol(ASym) then Acc.AddOrSetValue(LowerCase(ASym), True);
   end;
 
 begin
-  Out_:= TDictionary<string, Boolean>.Create;
+  Acc:= TDictionary<string, Boolean>.Create;
   PSet:= TDictionary<string, Boolean>.Create;
   BSet:= TDictionary<string, Boolean>.Create;
   PNum:= EffectiveNumerics(AProject);
@@ -270,7 +287,7 @@ begin
     end;
     for var L: string in BSw.Keys do
       if (not PSw.ContainsKey(L)) and BSw[L] then Add('$' + L);
-    List.AddRange(Out_.Keys);
+    List.AddRange(Acc.Keys);
     List.Sort;
     Result:= List.ToArray;
   finally
@@ -281,7 +298,7 @@ begin
     PNum.Free;
     BSet.Free;
     PSet.Free;
-    Out_.Free;
+    Acc.Free;
   end;
 end;
 
@@ -340,7 +357,7 @@ begin
     PreprocessReport(EnsureUtf8Bytes(TFile.ReadAllBytes(APath)), Opts, Rep);
     Result:= Rep.ActiveFp;
   except
-    on E: Exception do Result:= ''; // dl:ok try-except-swallowed -- REVIEWED 2026-12-04 COND-SEL: '' IS the answer ("not comparable"); the caller counts the unit under no-fp and names it in a NOTE
+    on E: Exception do Result:= ''; // '' IS the answer ("not comparable"): the caller names the unit in a NOTE
   end;
 end;
 
@@ -379,42 +396,43 @@ end;
 constructor TLibDb.Create(const APath: string; const AStore: ISymbolStore);
 begin
   inherited Create;
-  Path   := APath;
-  Store  := AStore;
-  Conn   := (AStore as TSQLiteSymbolStore).GetConnection;
-  ByName := TNameIds.Create([doOwnsValues]);
-  ByLast := TNameIds.Create([doOwnsValues]);
-  UsesOf := TUsesOf.Create([doOwnsValues]);
-  Reached:= TIdSet.Create;
+  FPath   := APath;
+  FStore  := AStore;
+  FConn   := (AStore as TSQLiteSymbolStore).GetConnection;
+  FByName := TNameIds.Create([doOwnsValues]);
+  FByLast := TNameIds.Create([doOwnsValues]);
+  FUsesOf := TUsesOf.Create([doOwnsValues]);
+  FReached:= TIdSet.Create;
 end;
 
 destructor TLibDb.Destroy;
 begin
-  Reached.Free;
-  UsesOf.Free;
-  ByLast.Free;
-  ByName.Free;
+  FReached.Free;
+  FUsesOf.Free;
+  FByLast.Free;
+  FByName.Free;
   inherited;
 end;
 
 procedure TLibDb.LoadGraph;
 const
-  PAS_FILES = 'SELECT id, path FROM files WHERE lower(path) LIKE ''%.pas''';
-  ALL_USES  = 'SELECT file_id, lower(unit_name) FROM unit_uses';
+  PAS_FILES    = 'SELECT id, path FROM files WHERE lower(path) LIKE ''%.pas''';
+  ALL_USES     = 'SELECT file_id, lower(unit_name) FROM unit_uses';
+  HAS_INCLUDES = 'SELECT COUNT(*) FROM sqlite_master WHERE type = ''table'' AND name = ''file_includes''';
 var
   Q: TFDQuery;
   L: TList<string>;
 begin
   Q:= TFDQuery.Create(nil);
   try
-    Q.Connection:= Conn;
+    Q.Connection:= FConn;
     Q.SQL.Text:= PAS_FILES;
     Q.Open;
     while not Q.Eof do
     begin
       var Key: string:= UnitKeyOf(Q.Fields[1].AsString);
-      AddToMap(ByName, Key, Q.Fields[0].AsLargeInt);
-      if Key.Contains('.') then AddToMap(ByLast, LastSegment(Key), Q.Fields[0].AsLargeInt);
+      AddToMap(FByName, Key, Q.Fields[0].AsLargeInt);
+      if Key.Contains('.') then AddToMap(FByLast, LastSegment(Key), Q.Fields[0].AsLargeInt);
       Q.Next;
     end;
     Q.Close;
@@ -422,14 +440,18 @@ begin
     Q.Open;
     while not Q.Eof do
     begin
-      if not UsesOf.TryGetValue(Q.Fields[0].AsLargeInt, L) then
+      if not FUsesOf.TryGetValue(Q.Fields[0].AsLargeInt, L) then
       begin
         L:= TList<string>.Create;
-        UsesOf.Add(Q.Fields[0].AsLargeInt, L);
+        FUsesOf.Add(Q.Fields[0].AsLargeInt, L);
       end;
       L.Add(Q.Fields[1].AsString);
       Q.Next;
     end;
+    Q.Close;
+    Q.SQL.Text:= HAS_INCLUDES;
+    Q.Open;
+    FHasIncludes:= Q.Fields[0].AsInteger > 0;
   finally
     Q.Free;
   end;
@@ -440,9 +462,9 @@ var
   Hits: TList<Int64>;
 begin
   Result:= nil;
-  if ByName.TryGetValue(AName, Hits) then Exit(Hits.ToArray);
+  if FByName.TryGetValue(AName, Hits) then Exit(Hits.ToArray);
   // An unqualified name (SysUtils) reaches the namespaced unit (System.SysUtils).
-  if (not AName.Contains('.')) and ByLast.TryGetValue(AName, Hits) then Result:= Hits.ToArray;
+  if (not AName.Contains('.')) and FByLast.TryGetValue(AName, Hits) then Result:= Hits.ToArray;
 end;
 
 // Section 2.3 step 2, seeds: the unit names the project's own files use (copies
@@ -541,7 +563,7 @@ begin
     begin
       Q.ParamByName('s').AsWideString:= S;
       Q.ParamByName('r').AsInteger:= ROLE_TESTED;
-      Q.Open;
+      Q.Open; // dl:ok query-in-loop -- REVIEWED 2026-12-04 COND-SEL: one indexed probe per delta symbol (a handful), not per row; an IN list would splice the names into the SQL text
       while not Q.Eof do
       begin
         Result.AddOrSetValue(Q.Fields[0].AsLargeInt, True);
@@ -587,16 +609,13 @@ var
   Q: TFDQuery;
 begin
   Result:= nil;
+  if not AUnit.Lib.HasIncludes then Exit;
   Q:= TFDQuery.Create(nil);
   try
     Q.Connection:= AUnit.Lib.Conn;
     Q.SQL.Text:= INCLUDES_OF;
     Q.ParamByName('id').AsLargeInt:= AUnit.Id;
-    try
-      Q.Open;
-    except
-      on E: Exception do Exit; // dl:ok try-except-swallowed -- REVIEWED 2026-12-04 COND-SEL: no file_includes table (pre-1.49 library) = no include list; the unit's own sha check still holds
-    end;
+    Q.Open;
     while not Q.Eof do
     begin
       Result:= Result + [Q.Fields[0].AsString];
@@ -635,12 +654,7 @@ end;
 
 function JoinSample(const AItems: TArray<string>): string;
 begin
-  Result:= '';
-  for var I: Integer:= 0 to Min(High(AItems), SAMPLE_MAX - 1) do
-  begin
-    if Result <> '' then Result:= Result + ', ';
-    Result:= Result + AItems[I];
-  end;
+  Result:= string.Join(', ', Copy(AItems, 0, SAMPLE_MAX));
   if Length(AItems) > SAMPLE_MAX then Result:= Result + Format(' (+%d more)', [Length(AItems) - SAMPLE_MAX]);
 end;
 
@@ -668,12 +682,10 @@ begin
         Result:= B.Value - A.Value;
         if Result = 0 then Result:= CompareText(A.Key, B.Key);
       end));
-    Result:= '';
+    var Top: TArray<string>:= nil;
     for var I: Integer:= 0 to Min(Pairs.Count, NOTE_TOP_N) - 1 do
-    begin
-      if Result <> '' then Result:= Result + ', ';
-      Result:= Result + Format('%s (%d units)', [Pairs[I].Key, Pairs[I].Value]);
-    end;
+      Top:= Top + [Format('%s (%d units)', [Pairs[I].Key, Pairs[I].Value])];
+    Result:= string.Join(', ', Top);
   finally
     Pairs.Free;
     Count.Free;
@@ -777,9 +789,25 @@ begin
   end;
 end;
 
+// True when both row lists name the same files (case-insensitive, order-free).
+function SamePathSet(const A, B: TArray<TProjectCopyRow>): Boolean;
+var
+  Paths: TDictionary<string, Boolean>;
+begin
+  Paths:= TDictionary<string, Boolean>.Create;
+  try
+    for var R: TProjectCopyRow in A do Paths.AddOrSetValue(LowerCase(R.Path), True);
+    Result:= Paths.Count = Length(B);
+    if Result then
+      for var R: TProjectCopyRow in B do
+        if not Paths.ContainsKey(LowerCase(R.Path)) then Exit(False);
+  finally
+    Paths.Free;
+  end;
+end;
+
 function RunCondSelectStage(const AStore: ISymbolStore; const AIndexer: IIndexer;
-  const ASetting: string; const ALibraryDbs: TArray<string>; const ABuild: TActiveBuild;
-  const ASearchPaths, AScope: TArray<string>; ADryEvict: Boolean): TCondSelectRun;
+  const AInputs: TCondSelectInputs): TCondSelectRun;
 var
   Mode  : TCondCopiesMode;
   Prev  : TArray<TProjectCopyRow>;
@@ -801,11 +829,11 @@ var
   var
     Store: ISymbolStore;
   begin
-    for var Db: string in ALibraryDbs do
+    for var Db: string in AInputs.LibraryDbs do
     begin
       if (Db = '') or not TFile.Exists(Db) then Continue;
       try
-        Store:= TSQLiteSymbolStore.CreateReadable(Db, {AReadOnly=}True);
+        Store:= TSQLiteSymbolStore.CreateReadable(Db, {AReadOnly=}True); // dl:ok query-in-loop -- REVIEWED 2026-12-04 COND-SEL: one open per library index of the manifest (1-3), not per row
       except
         on E: Exception do
         begin
@@ -816,8 +844,8 @@ var
       var LibPlat: string:= PlatformOfFingerprint(Store.GetMetaValue('indexer_fingerprint'));
       if not Store.HasCondFacts then
         Skipped:= Skipped + [Format('%s has no conditional header (indexed before 1.67)', [Db])]
-      else if (LibPlat <> '') and not SameText(LibPlat, ABuild.Platform) then
-        Skipped:= Skipped + [Format('%s is a %s index, the project builds %s', [Db, LibPlat, ABuild.Platform])]
+      else if (LibPlat <> '') and not SameText(LibPlat, AInputs.Build.Platform) then
+        Skipped:= Skipped + [Format('%s is a %s index, the project builds %s', [Db, LibPlat, AInputs.Build.Platform])]
       else
         Libs.Add(TLibDb.Create(Db, Store));
     end;
@@ -831,8 +859,8 @@ begin
     Say('cond-select: copies=n/a (this index has no project_copies table)');
     Exit;
   end;
-  if not ParseCondCopiesMode(ASetting, Mode) then
-    Say(Format('NOTE: cond-select: settings.conditionalCopies = "%s" is neither "auto" nor "off"; taken as "off".', [ASetting]));
+  if not ParseCondCopiesMode(AInputs.Setting, Mode) then
+    Say(Format('NOTE: cond-select: settings.conditionalCopies = "%s" is neither "auto" nor "off"; taken as "off".', [AInputs.Setting]));
   Prev   := AStore.GetProjectCopies;
   Sel    := Default(TSelection);
   Reason := '';
@@ -851,11 +879,11 @@ begin
         Reason:= if Length(Skipped) > 0 then 'library ' + string.Join('; ', Skipped) else 'no platform library index'
       else
       begin
-        Delta:= CondProfileDelta(ABuild.Profile, BuiltinsProfile(ABuild.Platform));
+        Delta:= CondProfileDelta(AInputs.Build.Profile, BuiltinsProfile(AInputs.Build.Platform));
         if Length(Delta) > 0 then
         begin
           for var Lib: TLibDb in Libs do Lib.LoadGraph;
-          Sel:= SelectCopies((AStore as TSQLiteSymbolStore).GetConnection, AStore, Libs, ABuild, Delta, ASearchPaths, Prev);
+          Sel:= SelectCopies((AStore as TSQLiteSymbolStore).GetConnection, AStore, Libs, AInputs.Build, Delta, AInputs.SearchPaths, Prev);
         end;
       end;
     end;
@@ -883,8 +911,8 @@ begin
     for var R: TProjectCopyRow in Prev do
       if not Keep.ContainsKey(LowerCase(R.Path)) then Gone:= Gone + [R.Path];
     if Length(Gone) > 0 then
-      Result.Evicted:= AStore.EvictOutOfScopeFiles(Gone, AScope + Result.CopyPaths, ADryEvict);
-    if ADryEvict then // nothing was deleted: the rows the dry sweep spared stay marked as copies
+      Result.Evicted:= AStore.EvictOutOfScopeFiles(Gone, AInputs.Scope + Result.CopyPaths, AInputs.DryEvict);
+    if AInputs.DryEvict then // nothing was deleted: the rows the dry sweep spared stay marked as copies
       for var R: TProjectCopyRow in Prev do
         if (not Keep.ContainsKey(LowerCase(R.Path))) and MatchText(R.Path, Result.Evicted) then
         begin
@@ -893,6 +921,7 @@ begin
         end;
     AStore.PutProjectCopies(Rows);
     AStore.SetMetaValue(COND_SELECT_STAMP_KEY, Sel.Stamp);
+    Result.SetChanged:= not SamePathSet(Prev, Rows);
 
     if Reason <> '' then
     begin
@@ -903,7 +932,7 @@ begin
     begin
       Result.Field:= Format('copies=%d', [Length(Result.CopyPaths)]);
       if Length(Delta) = 0 then
-        Say(Format('cond-select: %s (no project define differs from the %s built-ins)', [Result.Field, ABuild.Platform]))
+        Say(Format('cond-select: %s (no project define differs from the %s built-ins)', [Result.Field, AInputs.Build.Platform]))
       else if Sel.Reused then
         Say(Format('cond-select: %s (unchanged since the last run; delta %s)', [Result.Field, string.Join(';', Delta)]))
       else
@@ -924,7 +953,7 @@ begin
     end;
     if Length(Result.Evicted) > 0 then
       Say(Format('cond-select: %s %d copy(ies) no longer selected: %s',
-        [IfThen(ADryEvict, 'WOULD EVICT (suppressed by --no-prune)', 'evicted'), Length(Result.Evicted), JoinSample(Result.Evicted)]));
+        [IfThen(AInputs.DryEvict, 'WOULD EVICT (suppressed by --no-prune)', 'evicted'), Length(Result.Evicted), JoinSample(Result.Evicted)]));
   finally
     Keep.Free;
     Libs.Free;

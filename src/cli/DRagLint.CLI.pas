@@ -4392,8 +4392,14 @@ begin
     CondRun:= Default(TCondSelectRun);
     if (AItem.Mode = smClosure) and (not AResolveOnly) and (Length(DeadProjects) = 0) and (Length(SectionScope) > 0) then
     begin
-      CondRun:= RunCondSelectStage(Store, Indexer, ACondCopies, CondSelectLibraryDbs(Default(TArgs), SectionBuild.Platform),
-        SectionBuild, SectionSearchPaths, SectionScope, ANoPrune);
+      var CondIn: TCondSelectInputs:= Default(TCondSelectInputs);
+      CondIn.Setting    := ACondCopies;
+      CondIn.LibraryDbs := CondSelectLibraryDbs(Default(TArgs), SectionBuild.Platform);
+      CondIn.Build      := SectionBuild;
+      CondIn.SearchPaths:= SectionSearchPaths;
+      CondIn.Scope      := SectionScope;
+      CondIn.DryEvict   := ANoPrune;
+      CondRun:= RunCondSelectStage(Store, Indexer, CondIn);
       for var CondLine: string in CondRun.Lines do Writeln('  ', CondLine);
       SectionScope:= SectionScope + CondRun.CopyPaths;
     end;
@@ -4461,14 +4467,15 @@ begin
     { 1.41 IDX-HALFREAD: the clear is DEFERRED into the calls pass's transaction
       (ResolveCallsClearingFirst), so readers never see the cleared state. RanCalls
       below is True whenever this is. }
-    var ClearEdgesInPass: Boolean:= ResolverStale or AResolveOnly;
+    { 1.67 COND-SEL (COND-ORACLE request): a changed copy set moves edges of unchanged files too -- re-derive all. }
+    var ClearEdgesInPass: Boolean:= ResolverStale or AResolveOnly or CondRun.SetChanged;
     { A sweep writes no file, so the gate's mark did not fire; same reason (InstallIndexStandDownGate). }
     if (Length(Evicted) > 0) or (Length(CondRun.Evicted) > 0) then Store.SetMetaValue(RESOLVER_FP_KEY, '');
     { Library-first resolve: a DB marked `pending` whose library is ready now re-resolves even when no file changed. }
     { SecPlatform: computed once, before the pre-walk gate (lf-order). }
     var LibRun: TLibraryRun:= PlanLibraryResolve(Store, AItem.LibraryResolve and (AItem.Mode <> smLibrary), SecPlatform, AItem.DbPath);
     var RanCalls: Boolean:= (Indexer.ParsedFiles > 0) or ARebuild or (Length(Evicted) > 0) or
-       (Length(CondRun.Evicted) > 0) or Store.CallEdgesNeedRebuild or ResolverStale or AResolveOnly or LibRun.Decision.RunPass;
+       (Length(CondRun.Evicted) > 0) or CondRun.SetChanged or Store.CallEdgesNeedRebuild or ResolverStale or AResolveOnly or LibRun.Decision.RunPass;
     var SectionLibs: TArray<ISymbolStore>:= nil;
     if RanCalls then
     begin
@@ -7110,8 +7117,14 @@ begin
     var CondRun: TCondSelectRun:= Default(TCondSelectRun);
     if (AArgs.ProjectPath <> '') and (not OneFile.Applies) and (not AArgs.ResolveOnly) then
     begin
-      CondRun:= RunCondSelectStage(Store, Indexer, TargetManifest.Settings.ConditionalCopies,
-        CondSelectLibraryDbs(AArgs, IdxBuild.Platform), IdxBuild, IdxSearchPaths, Folders, AArgs.NoPrune);
+      var CondIn: TCondSelectInputs:= Default(TCondSelectInputs);
+      CondIn.Setting    := TargetManifest.Settings.ConditionalCopies;
+      CondIn.LibraryDbs := CondSelectLibraryDbs(AArgs, IdxBuild.Platform);
+      CondIn.Build      := IdxBuild;
+      CondIn.SearchPaths:= IdxSearchPaths;
+      CondIn.Scope      := Folders;
+      CondIn.DryEvict   := AArgs.NoPrune;
+      CondRun:= RunCondSelectStage(Store, Indexer, CondIn);
       for var CondLine: string in CondRun.Lines do Writeln(CondLine);
     end;
     var CondScope: TArray<string>:= Folders + CondRun.CopyPaths;
@@ -7353,14 +7366,15 @@ begin
       flag would announce a re-derive and then skip it -- the one outcome worse
       than not having the flag. }
     { 1.41 IDX-HALFREAD: deferred into the calls pass's transaction (ResolveCallsClearingFirst). }
-    var ClearEdgesInPass: Boolean:= ResolverStale or AArgs.ResolveOnly;
+    { 1.67 COND-SEL (COND-ORACLE request): a changed copy set moves edges of unchanged files too -- re-derive all. }
+    var ClearEdgesInPass: Boolean:= ResolverStale or AArgs.ResolveOnly or CondRun.SetChanged;
     { A sweep writes no file, so the gate's mark did not fire; same reason (InstallIndexStandDownGate). }
     if SweptRows > 0 then Store.SetMetaValue(RESOLVER_FP_KEY, '');
     var CorpusMoved: Boolean:= (Indexer.ParsedFiles > ParsedBeforeTick) or AArgs.Rebuild or (SweptRows > 0);
     { Library-first resolve: an explicit --library-db names the store itself and clears any marker. }
     var LibRun: TLibraryRun:= PlanLibraryResolve(Store,
       (Length(AArgs.LibraryDbs) = 0) and ManifestSectionLibraryResolve(TargetManifest, ResolvedDb), AArgs.CheckPlatform, ResolvedDb);
-    var RanCalls: Boolean:= CorpusMoved or (Length(AArgs.LibraryDbs) > 0) or Store.CallEdgesNeedRebuild or
+    var RanCalls: Boolean:= CorpusMoved or CondRun.SetChanged or (Length(AArgs.LibraryDbs) > 0) or Store.CallEdgesNeedRebuild or
        ResolverStale or AArgs.ResolveOnly or LibRun.Decision.RunPass;
     var RunLibs: TArray<ISymbolStore>:= nil;
     if RanCalls then

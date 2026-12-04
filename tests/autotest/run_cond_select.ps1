@@ -147,7 +147,36 @@ $DbOff = Join-Path $WorkDir 'projA-off.sqlite'
 $rOff2 = IndexProject 'ProjA.dproj' $DbOff
 Check 'P2 conditionalCopies=off on a fresh index: no copy at all' ((@(Copies $DbOff).Count -eq 0) -and (-not (HasFile $DbOff 'LibUnit.pas'))) $rOff2.Out
 SetCopies 'auto'
-$null = IndexProject 'ProjA.dproj' $DbA
+$rOn = IndexProject 'ProjA.dproj' $DbA
+Check 'S23 the copy set changed (setting back to auto, the copy added): the resolve pass re-derives the WHOLE project index' `
+  ((@(Copies $DbA).Count -eq 1) -and ($rOn.Out -match 'resolve: calls\s+starting WHOLE-DB pass')) $rOn.Out
+
+# ---- S24: a copy-set change re-derives EVERY call edge (COND-ORACLE request), also when the run
+#      changed so few files that the resolve pass would otherwise scope itself to them. ProjS is
+#      ProjA's defines over six own units, generated here (the shared fixture stays as it is). ----
+$own = 1..6 | ForEach-Object { "Own$_" }
+foreach ($u in $own) {
+  [IO.File]::WriteAllText((Join-Path $Work "$u.pas"), "unit $u;`r`n`r`ninterface`r`n`r`nprocedure P$u;`r`n`r`nimplementation`r`n`r`nprocedure P$u;`r`nbegin`r`nend;`r`n`r`nend.`r`n", [Text.Encoding]::ASCII)
+}
+[IO.File]::WriteAllText((Join-Path $Work 'ProjS.dpr'), ("program ProjS;`r`n`r`n{`$APPTYPE CONSOLE}`r`n`r`nuses`r`n  LibUnit,`r`n  " + ($own -join ",`r`n  ") +
+  ";`r`n`r`nvar`r`n  T: TLibThing;`r`nbegin`r`n  T:= TLibThing.Create;`r`n  T.Free;`r`n  POwn1;`r`nend.`r`n"), [Text.Encoding]::ASCII)
+[IO.File]::WriteAllText((Join-Path $Work 'ProjS.dproj'), ([IO.File]::ReadAllText($pa).Replace('ProjA', 'ProjS')), [Text.Encoding]::ASCII)
+$DbSo = Join-Path $WorkDir 'projS.sqlite'
+# The library comes from the manifest and the section does not opt into libraryResolve, so the resolve
+# pass has no extra store: its own "type names moved" rule cannot force the whole database here.
+function SetCopiesWithLibrary([string]$Value) {
+  [IO.File]::WriteAllText($Manifest, ('{ "settings": { "conditionalCopies": "' + $Value + '" }, "indexes": { "sections": [ ' +
+    '{ "name": "Library", "db": "' + $LibDb.Replace('\', '\\') + '", "source": "registry-libraries", "platforms": ["Win32"], "include": ["lib"] } ] } }'), [Text.Encoding]::ASCII)
+}
+$projS = Join-Path $Work 'ProjS.dproj'
+SetCopiesWithLibrary 'off'
+$null = Run $Exe @('index', '--project', $projS, '--db', $DbSo)
+$rSo = Run $Exe @('index', '--project', $projS, '--db', $DbSo)
+SetCopiesWithLibrary 'auto'
+$rSa = Run $Exe @('index', '--project', $projS, '--db', $DbSo)
+SetCopies 'auto'
+Check 'S24 ProjS: the copy appears with no project file changed, and the resolve pass runs WHOLE-DB (not scoped to the one new file)' `
+  (($rSo.Out -match 'copies=off') -and ((Leafs @(Copies $DbSo)) -eq 'LibUnit.pas=proj_x') -and ($rSa.Out -match 'resolve: calls\s+starting WHOLE-DB pass')) $rSa.Out
 
 # ---- S: lint-all and document never treat a copy as project code (spec 2.6) ----
 $la = Run $Exe @('lint-all', '--db', $DbA, '--library-db', $LibDb, '--enable', 'magic-literal,multiple-statements-per-line,commented-out-code')
@@ -173,7 +202,8 @@ Check 'S15 LibUnit edited after the library index: library-stale NOTE, no copy' 
   (($rS.Out -match 'library-stale') -and ($rS.Out -match 'LibUnit\.pas') -and (@(Copies $DbS).Count -eq 0)) $rS.Out
 $rL2 = Run $Exe @('index', $Lib, '--db', $LibDb)
 $rS2 = IndexProject 'ProjA.dproj' $DbS
-Check 'S16 after the library reindex the copy is made again' (((Leafs @(Copies $DbS)) -eq 'LibUnit.pas=proj_x') -and ($rS2.Out -notmatch 'library-stale')) $rS2.Out
+Check 'S16 after the library reindex the copy is made again, and the copy set change re-derives the WHOLE index (no project file changed)' `
+  (((Leafs @(Copies $DbS)) -eq 'LibUnit.pas=proj_x') -and ($rS2.Out -notmatch 'library-stale') -and ($rS2.Out -match 'resolve: calls\s+starting WHOLE-DB pass')) $rS2.Out
 $inc = Join-Path $Lib 'libcfg.inc'
 Start-Sleep -Seconds 2   # the edit must be newer than the library's parse (whole seconds), never in the future
 [IO.File]::AppendAllText($inc, "{ edited after the library index }`r`n")
