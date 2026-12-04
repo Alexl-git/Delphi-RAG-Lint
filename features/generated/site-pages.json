@@ -284,7 +284,7 @@
     "version": "1.65.0-alpha"
   },
   "features/di-container-rules.md": {
-    "hash": "fb4ae741f18aaf81f09c3749d0ff2d277c096ec353994024e26ec64b75abeb81",
+    "hash": "ffc110b36c7cf7fd75529b66665473ff8694f2b9fe7024b012287079f1f3dce8",
     "version": "1.65.0-alpha"
   },
   "features/diff.md": {
@@ -440,7 +440,7 @@
     "version": "1.64.0-alpha"
   },
   "features/field-repository.md": {
-    "hash": "cd20f9b2c883b527543dcd2631208869a3a41d912a4ead5bc512dc22d62b73f5",
+    "hash": "6411f425cb85ebca24e259449dece7d81359a18cec167f39046b05ba7d5d36c6",
     "version": "1.65.0-alpha"
   },
   "features/fieldrepo-describe.md": {
@@ -656,7 +656,7 @@
     "version": "1.64.0-alpha"
   },
   "features/lint-fix-compile-gate.md": {
-    "hash": "bcd6e0ced53629c62b13fb04566b9b81b31d835aec8cc5cbf7f8c3b4ad74ba40",
+    "hash": "ba6bb9693090a703ac031a2452a4d6907a5015ea09763742043ed4bbd88f1d90",
     "version": "1.65.0-alpha"
   },
   "features/lint-project.md": {
@@ -676,7 +676,7 @@
     "version": "1.65.0-alpha"
   },
   "features/lint-rules.md": {
-    "hash": "9f807961348e8093da47e3215d7e1784947263b780621877ac142a7b806e9f88",
+    "hash": "13a3de2d11f2c1d8028e728e3b9a604d2376fdb54febb3f7738ba305ce7f1799",
     "version": "1.65.0-alpha"
   },
   "features/lint-tree.md": {
@@ -704,7 +704,7 @@
     "version": "1.52.2-alpha"
   },
   "features/lsp.md": {
-    "hash": "6d62fe825a15862c41f4370d2ba8d09c3418c5504af3b527d553eb2368e49c1e",
+    "hash": "ad4581bb65fb1fe8a7517b3d7f5a925c427cae4a93a9717be47eb610aa492672",
     "version": "1.65.0-alpha"
   },
   "features/maintenance.md": {
@@ -956,7 +956,7 @@
     "version": "1.65.0-alpha"
   },
   "features/repo-regen-db.md": {
-    "hash": "89366734d8a23648621ec0f60bdaefdb34842f5c59bed3cd77993023ccafe8d0",
+    "hash": "78f13525782e1ddec66ca01fd908ba345559d98eed639b6d2b3ee22e46369b0e",
     "version": "1.65.0-alpha"
   },
   "features/repo-verify-preserve.md": {
@@ -1296,7 +1296,7 @@
     "version": "1.51.1-alpha"
   },
   "features/v152-fixer-compile-gate.md": {
-    "hash": "578fa5949b19b090ca62e364aba365e460643aa940b2c115e7f17411904f4cd8",
+    "hash": "becb17e782b9b6a0df28984d573ddc1e533efc3ebff271714fce327e13a4e29e",
     "version": "1.65.0-alpha"
   },
   "features/v152-index-possibly-out-of-range.md": {
@@ -1368,7 +1368,7 @@
     "version": "1.65.0-alpha"
   },
   "features/v156-noreturn-contract.md": {
-    "hash": "b6dccdc10235dc21612d9bc4e996d2cedccaacab649670b4032766de3d861f68",
+    "hash": "bd361c8d560a7e42a0c3cfde495b1a100361b3821ff733f99ae9f105adecf6df",
     "version": "1.65.0-alpha"
   },
   "features/v156-oo-a-rules.md": {

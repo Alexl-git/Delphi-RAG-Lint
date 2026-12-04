@@ -6,7 +6,7 @@
   "status": "experimental",
   "since": "1.64.0-alpha",
   "summary": "Plans, builds and verifies a NEW Firebird database from the field repository's schema-8 facts and a source database -- never writes an existing database",
-  "intro": "regen-plan writes a reviewable plan directory (DDL in gbak order, load map, report, plan hash) with data-losing changes BLOCKED until selected by id; regen-verify compares schema facts, procedural objects, rows, content digests, sequences and key indices; --for-swap checks the backup rule and prints the swap card. regen-build (1.65) executes a reviewed plan into a NEW local file: one read-only snapshot of the source, a journal per step, an INCOMPLETE marker and --discard for a failed build, then regen-verify; ARRAY columns and SQL dialect 1 databases are refused. 1.66 (RG-C): rehearsed on ORM3 copies; legacy UDFs, orphaned grants, USAGE-on-domain rows, zero-length BLOBs and SQL dialect 1 refusals handled.",
+  "intro": "regen-plan writes a reviewable plan directory (DDL in gbak order, load map, report, plan hash) with data-losing changes BLOCKED until selected by id; regen-verify compares schema facts, procedural objects, rows, content digests, sequences and key indices; --for-swap checks the backup rule and prints the swap card. regen-build (1.65) executes a reviewed plan into a NEW local file: one read-only snapshot of the source, a journal per step, an INCOMPLETE marker and --discard for a failed build, then regen-verify; ARRAY columns and SQL dialect 1 databases are refused.",
   "wikiPage": "repo-regen-db",
   "surfaces": [
     {
@@ -115,6 +115,7 @@
     }
   ],
   "audience": "both",
+  "notes": "1.66 (RG-C): rehearsed on two ORM3 copies (2,863 and 1,784,985 rows, regen-verify 0): legacy UDFs declared again, orphaned grants and USAGE-on-domain rows left out and listed in report.txt, zero-length BLOBs kept, SQL dialect 1 databases refused. Status stays experimental until the owner has read REHEARSAL-LOG.txt.",
   "verified": {
     "date": "2026-12-03",
     "by": "ENGINE",

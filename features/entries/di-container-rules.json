@@ -5,7 +5,7 @@
   "owner": "ENGINE",
   "status": "shipped",
   "since": "1.64.0-alpha",
-  "summary": "Ten Spring4D container rules: unregistered Resolve, duplicate/dead registrations, impl not implementing, captive dependency, hot-handler Resolve, build order, per-thread Resolve inside a task (1.66), registered but never resolved (1.66, OFF)",
+  "summary": "Ten Spring4D container rules: unregistered or per-thread-in-task Resolve, duplicate / dead / never-resolved registrations, impl mismatch, captive, build order",
   "intro": "Read this to see what the four dependency-injection rules report, how they decide that a registration or a resolve actually runs, and what they deliberately leave alone.",
   "wikiPage": "di-container-rules",
   "surfaces": [

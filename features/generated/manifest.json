@@ -5590,7 +5590,7 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "1.56.0-alpha",
-      "summary": "One rule on the stored noreturn fact: code after a call that never comes back, and a routine that never returns but is not declared noreturn; since 1.66 \"declared noreturn but falls off its end\" follows dcc64 W1080 (silent under {$WARN INVALID_NORETURN OFF} / {$WARNINGS OFF}, after a try..finally around a noreturn call, and for a same-unit callee whose implementation header carries noreturn)",
+      "summary": "One rule on the stored noreturn fact: code after a never-returning call, a never-returning routine not declared noreturn; falls-off follows dcc64 W1080 (1.66)",
       "intro": "Read this to see what noreturn-contract reports, what it leaves to the compiler (W1080, E2037, E2211) and how the flow graph reads the noreturn fact of the index.",
       "wikiPage": "v156-noreturn-contract",
       "surfaces": [
@@ -7406,7 +7406,7 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "1.64.0-alpha",
-      "summary": "Ten Spring4D container rules: unregistered Resolve, duplicate/dead registrations, impl not implementing, captive dependency, hot-handler Resolve, build order, per-thread Resolve inside a task (1.66), registered but never resolved (1.66, OFF)",
+      "summary": "Ten Spring4D container rules: unregistered or per-thread-in-task Resolve, duplicate / dead / never-resolved registrations, impl mismatch, captive, build order",
       "intro": "Read this to see what the four dependency-injection rules report, how they decide that a registration or a resolve actually runs, and what they deliberately leave alone.",
       "wikiPage": "di-container-rules",
       "surfaces": [
@@ -9357,7 +9357,7 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "1.52.0-alpha",
-      "summary": "extract-method / create-enum-helper --apply build the project before and after the write; no project found = REFUSED, --no-compile-gate writes unbuilt; since 1.66 build 2 must prove it compiled every rewritten unit, else REFUSED (not-compiled)",
+      "summary": "extract-method / create-enum-helper --apply build before and after the write; no project = REFUSED; 1.66: build 2 must prove every rewritten unit compiled",
       "intro": "Read this when extract-method or create-enum-helper refuses with REFUSED (no-project) or (dirty-baseline), or when you want to know which project they build. Since 1.52 --apply goes through the compile gate without --project: the project is --project, else the project a DB at `<dir>\\_D-RAG\\<base>.sqlite` belongs to, else the nearest .dproj (walking up from the unit's folder) whose .dproj / .dpr names the unit. A project that does not build is refused; a fix that breaks the build is rolled back. No project = refused (exit 2).",
       "wikiPage": "fixer-compile-gate",
       "surfaces": [
@@ -9556,7 +9556,7 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "1.50.0-alpha",
-      "summary": "lint --fix --apply --project X.dproj goes through the compile gate by default (1.51): an error stops or rolls back the fix; new warnings / hints are reported; since 1.66 build 2 is proved to compile every rewritten source file, else REFUSED (not-compiled)",
+      "summary": "lint --fix --apply --project X.dproj goes through the compile gate (1.51); since 1.66 build 2 must prove it compiled every rewritten unit, else REFUSED",
       "intro": "Read this before letting lint --fix write into a project you cannot afford to break. When --project names an existing .dproj the project builds before and after the write (the default since 1.51; --compile-gate forces it, --no-compile-gate opts out except for naming renames). An error in build 1 stops the run, an error in build 2 rolls every file back, and stderr lists the counts of both builds, every error line and the warnings / hints the fix added.",
       "wikiPage": "lint-fix-compile-gate",
       "surfaces": [
@@ -16087,7 +16087,7 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "0.6.0-alpha",
-      "summary": "Starts the LSP (Language Server Protocol) stdio server; client setting renameCompileGate (1.66, default off) builds a rename on a scratch mirror through the compile gate before replying",
+      "summary": "Starts the LSP stdio server; client setting renameCompileGate (1.66, default off) builds a rename on a scratch mirror through the compile gate first",
       "intro": "Read this when you want hover, completion, go-to-definition and diagnostics in an editor other than RAD Studio. It starts the language server over stdio; the IDE plugin launches it by itself, and it is not the same as the MCP server (serve) used by AI clients.",
       "wikiPage": "lsp",
       "surfaces": [
@@ -17165,7 +17165,7 @@
       "status": "experimental",
       "since": "1.64.0-alpha",
       "summary": "Plans, builds and verifies a NEW Firebird database from the field repository's schema-8 facts and a source database -- never writes an existing database",
-      "intro": "regen-plan writes a reviewable plan directory (DDL in gbak order, load map, report, plan hash) with data-losing changes BLOCKED until selected by id; regen-verify compares schema facts, procedural objects, rows, content digests, sequences and key indices; --for-swap checks the backup rule and prints the swap card. regen-build (1.65) executes a reviewed plan into a NEW local file: one read-only snapshot of the source, a journal per step, an INCOMPLETE marker and --discard for a failed build, then regen-verify; ARRAY columns and SQL dialect 1 databases are refused. 1.66 (RG-C): rehearsed on ORM3 copies; legacy UDFs, orphaned grants, USAGE-on-domain rows, zero-length BLOBs and SQL dialect 1 refusals handled.",
+      "intro": "regen-plan writes a reviewable plan directory (DDL in gbak order, load map, report, plan hash) with data-losing changes BLOCKED until selected by id; regen-verify compares schema facts, procedural objects, rows, content digests, sequences and key indices; --for-swap checks the backup rule and prints the swap card. regen-build (1.65) executes a reviewed plan into a NEW local file: one read-only snapshot of the source, a journal per step, an INCOMPLETE marker and --discard for a failed build, then regen-verify; ARRAY columns and SQL dialect 1 databases are refused.",
       "wikiPage": "repo-regen-db",
       "surfaces": [
         {
@@ -17274,6 +17274,7 @@
         }
       ],
       "audience": "both",
+      "notes": "1.66 (RG-C): rehearsed on two ORM3 copies (2,863 and 1,784,985 rows, regen-verify 0): legacy UDFs declared again, orphaned grants and USAGE-on-domain rows left out and listed in report.txt, zero-length BLOBs kept, SQL dialect 1 databases refused. Status stays experimental until the owner has read REHEARSAL-LOG.txt.",
       "verified": {
         "date": "2026-12-03",
         "by": "ENGINE",
