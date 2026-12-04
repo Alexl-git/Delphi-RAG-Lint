@@ -58,4 +58,25 @@ begin
   Inner;
 end;
 
+procedure UseLambda;
+type
+  TLamProc = reference to procedure;
+var
+  F: TLamProc;
+begin
+  F := procedure
+    var
+      vLa: record
+        LB: Integer;
+      end;
+    begin
+      vLa.LB := 8;
+      var vLi: record
+        LC: Integer;
+      end;
+      vLi.LC := 9;
+    end;
+  F;
+end;
+
 end.

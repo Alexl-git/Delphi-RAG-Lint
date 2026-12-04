@@ -6,7 +6,8 @@
        emits its fields under the local (uLocRec.UseIt.vLoc.LA, parent = the local), the routine-local
        twin of EXT168-PARSE's unit-level / class-field rows; `vLoc.LA` then binds. Classic `var` sections,
        a nested routine, a method, a grouped `vP, vQ: record` (members under the first name, as at unit
-       level) and an inline `var vI: record ... end;` statement (no orphan unit-level field any more).
+       level), an inline `var vI: record ... end;` statement (no orphan unit-level field any more) and both
+       forms inside an anonymous method (its locals belong to the enclosing named routine).
   P2-2 a cast to a ROUTINE-LOCAL type (`PLocBytes(@AValue)^`, the MStreams.pas shape) is a cast, not an
        unbound call: the call ref binds to the local type in its lexical routine chain, no call_edges row.
 
@@ -98,6 +99,10 @@ OneField 'X10 inline var statement: XA = uLocRec.UseIt.vI.XA (no unit-level orph
 Bound 'X11 vI.XA (line 57) bound' 'uLocRec' 'member-access' 'XA' 57 'uLocRec.UseIt.vI.XA'
 $laTy = @($refs | Where-Object { $_.path -like '*uLocRec.pas' -and $_.kind -eq 'type_use' -and $_.name -eq 'Integer' -and [int]$_.line -eq 31 })
 Check 'X12 the classic local record member type (LA: Integer, line 31) gets its type_use ref' ($laTy.Count -eq 1) "rows=$($laTy.Count)"
+OneField 'X16 anonymous method''s own var section: LB = uLocRec.UseLambda.vLa.LB (locals of a lambda belong to the named routine)' 'LB' 'uLocRec.UseLambda.vLa.LB' 'uLocRec.UseLambda.vLa'
+Bound 'X17 vLa.LB inside the anonymous method (line 73) bound' 'uLocRec' 'member-access' 'LB' 73 'uLocRec.UseLambda.vLa.LB'
+OneField 'X18 inline var inside the anonymous method: LC = uLocRec.UseLambda.vLi.LC' 'LC' 'uLocRec.UseLambda.vLi.LC' 'uLocRec.UseLambda.vLi'
+Bound 'X19 vLi.LC (line 77) bound' 'uLocRec' 'member-access' 'LC' 77 'uLocRec.UseLambda.vLi.LC'
 
 # ================= P2-2 (uLocCast.pas) =================
 function NoEdgeCast([string]$N, [string]$Name, [int]$Line, [string]$Q) {

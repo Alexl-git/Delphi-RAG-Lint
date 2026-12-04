@@ -3730,9 +3730,9 @@ procedure EmitRoutineLocals(const ADefProcNode: TTSNode; const AState: TWalkStat
       under the (first) local, Unit.Routine.vLoc.LA, the routine-local twin of EXT168-ANONREC's
       unit-level and class-field rows (WalkAnonRecordMembers; a grouped `vP, vQ: record` hangs the one
       member set under vP). Before, a classic local's members were never walked, and an inline `var`
-      statement's were emitted under the UNIT by the body walk (Walk now skips them there). A lambda's
-      classic declVar (AClassic False, node declVar) keeps its old path. }
-    if (FirstIdx >= 0) and (AClassic or (ADeclVar.NodeType <> 'declVar')) then
+      statement's -- or an anonymous method's own `var` section's -- were emitted under the UNIT by the
+      body walk (Walk now skips them there). }
+    if FirstIdx >= 0 then
     begin
       var InlineRec:= InlineRecordOf(ADeclVar);
       if not InlineRec.IsNull then WalkAnonRecordMembers(InlineRec, AState, FirstIdx, FirstQN);
@@ -4448,12 +4448,13 @@ begin
   else if NodeType = 'assignment' then TryEmitSpringDI(ANode.ChildByField('rhs'), AState)
   else if NodeType = 'inherited' then EmitInheritedReference(ANode, AState); { E-PARSER-NOREFS; recursion below finds nothing more in it }
 
-  { 1.68 EXT168-PARSE2 (P2-1): an inline `var vI: record XA: Integer; end;` statement inside a routine
-    whose locals were emitted (CurrentRoutineIdx >= 0): EmitRoutineLocals already hung the record's
-    members under the local vI (EmitDeclVar), so walking the `type` child here would emit them a second
-    time, under the unit (the old orphan Unit.XA). Every other child is walked as before. }
-  if ((NodeType = 'varDef') or (NodeType = 'varAssignDef')) and (AState.CurrentRoutineIdx >= 0)
-     and not InlineRecordOf(ANode).IsNull then
+  { 1.68 EXT168-PARSE2 (P2-1): an inline `var vI: record XA: Integer; end;` statement -- or a declVar of
+    an anonymous method's own `var` section, the only declVar the body walk meets (RoutineDepth > 0) --
+    inside a routine whose locals were emitted (CurrentRoutineIdx >= 0): EmitRoutineLocals already hung
+    the record's members under the local (EmitDeclVar), so walking the `type` child here would emit them
+    a second time, under the unit (the old orphan Unit.XA). Every other child is walked as before. }
+  var LocalDeclNode: Boolean:= (NodeType = 'varDef') or (NodeType = 'varAssignDef') or ((NodeType = 'declVar') and (AState.RoutineDepth > 0));
+  if LocalDeclNode and (AState.CurrentRoutineIdx >= 0) and not InlineRecordOf(ANode).IsNull then
   begin
     for i:= 0 to ANode.NamedChildCount - 1 do
       if (ANode.NamedChild(i).NodeType <> 'type') or FindNamedChildOfType(ANode.NamedChild(i), 'declClass').IsNull then
