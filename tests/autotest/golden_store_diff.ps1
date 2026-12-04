@@ -341,7 +341,7 @@ function Invoke-Renumber([string]$Db) {
   $off = @{ 'files' = 100000000; 'symbols' = 200000000; 'refs' = 300000000 }
   $sql = New-Object 'System.Text.StringBuilder'
   [void]$sql.Append('BEGIN;')
-  foreach ($t in [DlGoldenStore1]::Query($Db, "SELECT name FROM sqlite_master WHERE type = 'table' AND coalesce(sql, '') NOT LIKE '%VIRTUAL%'")) {
+  foreach ($t in [DlGoldenStore1]::Query($Db, "SELECT name FROM sqlite_master WHERE type = 'table' AND upper(coalesce(sql, '')) NOT LIKE 'CREATE VIRTUAL%'")) {
     $refs = @{}
     foreach ($r in [DlGoldenStore1]::Query($Db, "SELECT ""from"", ""table"" FROM pragma_foreign_key_list('$t')")) { $p = $r.Split("`t"); $refs[$p[0]] = $p[1] }
     foreach ($k in $script:ImplicitFk.Keys) { $p = $k.Split('.'); if ($p[0] -eq $t) { $refs[$p[1]] = $script:ImplicitFk[$k] } }
