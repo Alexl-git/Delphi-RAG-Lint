@@ -105,7 +105,7 @@ Say ('  {0,-34} {1,12} {2,12} {3,12}  {4}' -f 'table', 'old', 'new', 'delta', 'v
 foreach ($name in (@($ot.Keys) + @($nt.Keys) | Sort-Object -Unique)) {
   $o = if ($ot.Contains($name)) { $ot[$name] } else { $null }
   $n = if ($nt.Contains($name)) { $nt[$name] } else { $null }
-  $d = ([long]($n ?? 0)) - ([long]($o ?? 0))
+  $nv = if ($null -eq $n) { 0 } else { $n }; $ov = if ($null -eq $o) { 0 } else { $o }; $d = ([long]$nv) - ([long]$ov)
   $tag = if ($null -eq $o) { 'ADDED' } elseif ($null -eq $n) { 'DROPPED' } elseif ($d -eq 0) { 'same' } else { 'changed' }
   $verdict = $tag
   if ($tag -ne 'same') {
@@ -115,7 +115,7 @@ foreach ($name in (@($ot.Keys) + @($nt.Keys) | Sort-Object -Unique)) {
     elseif ($e) { $verdict = "$tag UNEXPLAINED (X row $($e.X) says $($e.Dir), got delta $d)"; $script:Bad++ }
     else { $verdict = "$tag UNEXPLAINED"; $script:Bad++ }
   }
-  Say ('  {0,-34} {1,12} {2,12} {3,12}  {4}' -f $name, ($o ?? '-'), ($n ?? '-'), $d, $verdict)
+  Say ('  {0,-34} {1,12} {2,12} {3,12}  {4}' -f $name, $(if ($null -eq $o) { '-' } else { $o }), $(if ($null -eq $n) { '-' } else { $n }), $d, $verdict)
 }
 foreach ($k in $expl.Keys) { if (-not $usedExpl.ContainsKey($k)) { Say "  note: Explain row for '$k' ($($expl[$k].X)) matched no changed table" } }
 
