@@ -1,0 +1,39 @@
+unit uData;
+
+interface
+
+uses Data.DB;
+
+type
+  TStore = class
+  private
+    FCount: Integer;
+  public
+    procedure Load(const AName: string; var ACount: Integer);
+    function Peek(AIndex: Integer; out AValue: string): Boolean;
+    property Count: Integer read FCount;
+  end;
+
+procedure Fail(const AMsg: string);
+
+implementation
+
+uses System.SysUtils;
+
+procedure TStore.Load(const AName: string; var ACount: Integer);
+begin
+  ACount:= Length(AName);
+end;
+
+function TStore.Peek(AIndex: Integer; out AValue: string): Boolean;
+begin
+  AValue:= IntToStr(AIndex);
+  Result:= AIndex > 0;
+end;
+
+procedure Fail(const AMsg: string);
+begin
+  raise Exception.Create(AMsg);
+end;
+
+end.

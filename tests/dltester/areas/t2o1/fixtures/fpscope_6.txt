@@ -1,0 +1,5 @@
+unit UtilsX;
+interface
+type TUtilStub = class end;
+implementation
+end.

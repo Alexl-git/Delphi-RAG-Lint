@@ -1,0 +1,16 @@
+unit uFpHand;
+interface
+/// <summary>Summary here ...</summary>
+procedure HandOne;
+/// <summary>Summary here ...</summary>
+procedure HandTwo;
+implementation
+procedure HandOne;
+begin
+  HandTwo;
+end;
+procedure HandTwo;
+begin
+  HandOne;
+end;
+end.
