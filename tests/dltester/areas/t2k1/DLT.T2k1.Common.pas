@@ -1,0 +1,403 @@
+unit DLT.T2k1.Common;
+
+/// <summary>Shared helpers of the T2k1 twins (DTEST2k): findings of a lint verb as records, rows of `sql --json` mapped onto their column names, marker lines of fixtures, small list helpers.</summary>
+/// <remarks>Every engine call runs in-process through TDLEngine, one at a time; only stdout is read (the runners discard stderr with 2&gt;$null). Scratch folders come from TC4Fx (DLT.T2c4.Common).</remarks>
+
+interface
+
+uses
+  System.SysUtils,
+  DLT.Engine,
+  DLT.T2c4.Common;
+
+type
+  /// <summary>One finding of a lint verb run with --json.</summary>
+  TKFind = record
+    /// <summary>Rule id.</summary>
+    Rule: string;
+    /// <summary>File name without folder.</summary>
+    FileName: string;
+    /// <summary>1-based start line.</summary>
+    Line: Integer;
+    /// <summary>Severity text.</summary>
+    Severity: string;
+    /// <summary>Message text.</summary>
+    Msg: string;
+    /// <summary>"file:line rule" key.</summary>
+    /// <returns>The key text.</returns>
+    function Key: string;
+  end;
+
+  /// <summary>Rows of a `sql --json` answer; rows are positional arrays, mapped here onto columns[].name.</summary>
+  TKRows = record
+    /// <summary>Column names.</summary>
+    Cols: TArray<string>;
+    /// <summary>Row values as text, one array per row.</summary>
+    Rows: TArray<TArray<string>>;
+    /// <summary>Number of rows.</summary>
+    /// <returns>The row count.</returns>
+    function Count: Integer;
+    /// <summary>One cell by row index and column name.</summary>
+    /// <param name="pRow">0-based row.</param>
+    /// <param name="pCol">Column name.</param>
+    /// <returns>The cell text; empty for a missing column or a null.</returns>
+    function Cell(pRow: Integer; const pCol: string): string;
+    /// <summary>Number of rows whose cells equal all the given name/value pairs.</summary>
+    /// <param name="pPairs">Alternating column name and wanted value.</param>
+    /// <returns>The count.</returns>
+    function CountWhere(const pPairs: array of string): Integer;
+    /// <summary>The row numbers whose cells equal all the given name/value pairs (case-insensitive, like PowerShell -eq).</summary>
+    /// <param name="pPairs">Alternating column name and wanted value.</param>
+    /// <returns>The 0-based row numbers.</returns>
+    function Idx(const pPairs: array of string): TArray<Integer>;
+    /// <summary>Whether at least one row equals all the name/value pairs.</summary>
+    /// <param name="pPairs">Alternating column name and wanted value.</param>
+    /// <returns>True when a row matches.</returns>
+    function Has(const pPairs: array of string): Boolean;
+    /// <summary>The row numbers of one routine: the column equals the name or ends in "." + name.</summary>
+    /// <param name="pCol">Column holding the routine name.</param>
+    /// <param name="pName">Routine name.</param>
+    /// <returns>The 0-based row numbers.</returns>
+    function OfRoutine(const pCol, pName: string): TArray<Integer>;
+  end;
+
+  /// <summary>Static helpers for the T2k1 twins.</summary>
+  TT2k = class  // dl:ok high-response@3370 -- REVIEWED 2026-12-03 DTEST2k: static helper class shared by the t2k1 twins, same shape as the t2j1 Common
+  public
+    /// <summary>Runs one engine verb in-process; the scratch folder is the working directory.</summary>
+    /// <param name="pFx">The scratch fixture.</param>
+    /// <param name="pArgs">Verb and arguments.</param>
+    /// <returns>The run result (stdout and stderr apart).</returns>
+    class function Eng(pFx: TC4Fx; const pArgs: array of string): TDLRunResult;
+    /// <summary>Runs a lint verb with --json and reads the findings from the JSON array of its stdout.</summary>
+    /// <param name="pFx">The scratch fixture.</param>
+    /// <param name="pArgs">Verb and arguments (without --json).</param>
+    /// <returns>The findings in output order; empty when no array was printed.</returns>
+    class function Lint(pFx: TC4Fx; const pArgs: array of string): TArray<TKFind>;
+    /// <summary>Reads the findings of an engine stdout (from its first [).</summary>
+    /// <param name="pText">Engine stdout.</param>
+    /// <returns>The findings.</returns>
+    class function FindsOf(const pText: string): TArray<TKFind>;
+    /// <summary>Runs `sql --db pDb --json --query pQuery` and maps the positional rows onto the column names.</summary>
+    /// <param name="pFx">The scratch fixture.</param>
+    /// <param name="pDb">Index DB path.</param>
+    /// <param name="pQuery">SELECT text.</param>
+    /// <param name="pLimit">Value of --limit; empty leaves the default.</param>
+    /// <returns>The rows; empty when the answer is not JSON.</returns>
+    class function Sql(pFx: TC4Fx; const pDb, pQuery: string; const pLimit: string = ''): TKRows;
+    /// <summary>1-based line of the first line holding "{ pMarker }".</summary>
+    /// <param name="pLines">Fixture lines.</param>
+    /// <param name="pMarker">Marker text between the braces.</param>
+    /// <returns>The line; 0 when the marker is missing.</returns>
+    class function LineOf(const pLines: TArray<string>; const pMarker: string): Integer;
+    /// <summary>Findings of one rule at one line.</summary>
+    /// <param name="pAll">The findings.</param>
+    /// <param name="pRule">Rule id.</param>
+    /// <param name="pLine">1-based line.</param>
+    /// <returns>The matching findings.</returns>
+    class function At(const pAll: TArray<TKFind>; const pRule: string; pLine: Integer): TArray<TKFind>;
+    /// <summary>Findings whose rule starts with a prefix.</summary>
+    /// <param name="pAll">The findings.</param>
+    /// <param name="pPrefix">Rule prefix.</param>
+    /// <returns>The matching findings.</returns>
+    class function RulePrefix(const pAll: TArray<TKFind>; const pPrefix: string): TArray<TKFind>;
+    /// <summary>The "file:line rule" keys of findings.</summary>
+    /// <param name="pAll">The findings.</param>
+    /// <returns>One key per finding, in order.</returns>
+    class function Keys(const pAll: TArray<TKFind>): TArray<string>;
+    /// <summary>Every fixture line that carries the marker "// FIRE pRule" as "file:line rule", files in name order.</summary>
+    /// <param name="pDir">Folder of the fixture sources.</param>
+    /// <param name="pRule">Rule id.</param>
+    /// <returns>The wanted keys.</returns>
+    class function Wanted(const pDir, pRule: string): TArray<string>;
+    /// <summary>Case-insensitive membership (PowerShell -contains).</summary>
+    /// <param name="pList">The list.</param>
+    /// <param name="pItem">The item.</param>
+    /// <returns>True when present.</returns>
+    class function Has(const pList: TArray<string>; const pItem: string): Boolean;
+    /// <summary>Items of pA that are not in pB (case-insensitive).</summary>
+    /// <param name="pA">First list.</param>
+    /// <param name="pB">Second list.</param>
+    /// <returns>The difference.</returns>
+    class function Minus(const pA, pB: TArray<string>): TArray<string>;
+    /// <summary>Items that occur more than once (each once).</summary>
+    /// <param name="pList">The list.</param>
+    /// <returns>The duplicated items.</returns>
+    class function Dups(const pList: TArray<string>): TArray<string>;
+    /// <summary>Joins a list with a comma.</summary>
+    /// <param name="pList">The list.</param>
+    /// <returns>The joined text.</returns>
+    class function Join(const pList: TArray<string>): string;
+    /// <summary>Records the three checks of one FIRE-marker comparison: the fixture has FIRE lines (controls), every one fires, and nothing else fires (lint-all --rule over a private index).</summary>
+    /// <param name="pRec">The recorder.</param>
+    /// <param name="pFx">The scratch fixture.</param>
+    /// <param name="pId">Check id prefix.</param>
+    /// <param name="pDb">Index DB path.</param>
+    /// <param name="pCfg">Config file path; empty for none.</param>
+    /// <param name="pSrc">Folder of the fixture sources (markers "// FIRE rule").</param>
+    /// <param name="pRule">Rule id.</param>
+    class procedure CompareFire(pRec: TC4Rec; pFx: TC4Fx; const pId, pDb, pCfg, pSrc, pRule: string);
+    /// <summary>Copies one repo file into a sub folder of the scratch folder.</summary>
+    /// <param name="pFx">The scratch fixture.</param>
+    /// <param name="pRepoRel">Repo-relative file path.</param>
+    /// <param name="pSub">Sub folder of the scratch folder (created).</param>
+    class procedure CopyOne(pFx: TC4Fx; const pRepoRel, pSub: string);
+  end;
+
+implementation
+
+uses
+  System.JSON,
+  System.IOUtils,
+  System.Generics.Collections,
+  System.RegularExpressions,
+  DLT.Paths;
+
+const
+  Latin1CodePage = 28591;
+
+function TKFind.Key: string;
+begin
+  Result:= FileName + ':' + IntToStr(Line) + ' ' + Rule;
+end;
+
+function TKRows.Count: Integer;
+begin
+  Result:= Length(Rows);
+end;
+
+function TKRows.Cell(pRow: Integer; const pCol: string): string;
+begin
+  Result:= '';
+  for var I: Integer:= 0 to High(Cols) do
+    if SameText(Cols[I], pCol) and (pRow >= 0) and (pRow <= High(Rows)) and (I <= High(Rows[pRow])) then
+      Exit(Rows[pRow][I]);
+end;
+
+function TKRows.Idx(const pPairs: array of string): TArray<Integer>;
+begin
+  Result:= nil;
+  for var R: Integer:= 0 to High(Rows) do
+  begin
+    var Ok: Boolean:= True;
+    var K: Integer:= 0;
+    while K < High(pPairs) do
+    begin
+      if not SameText(Cell(R, pPairs[K]), pPairs[K + 1]) then
+        Ok:= False;
+      Inc(K, 2);
+    end;
+    if Ok then
+      Result:= Result + [R];
+  end;
+end;
+
+function TKRows.Has(const pPairs: array of string): Boolean;
+begin
+  Result:= Length(Idx(pPairs)) > 0;
+end;
+
+function TKRows.OfRoutine(const pCol, pName: string): TArray<Integer>;
+begin
+  Result:= nil;
+  for var R: Integer:= 0 to High(Rows) do
+    if SameText(Cell(R, pCol), pName) or Cell(R, pCol).EndsWith('.' + pName, True) then
+      Result:= Result + [R];
+end;
+
+function TKRows.CountWhere(const pPairs: array of string): Integer;
+begin
+  Result:= 0;
+  for var R: Integer:= 0 to High(Rows) do
+  begin
+    var Ok: Boolean:= True;
+    var K: Integer:= 0;
+    while K < High(pPairs) do
+    begin
+      if Cell(R, pPairs[K]) <> pPairs[K + 1] then
+        Ok:= False;
+      Inc(K, 2);
+    end;
+    if Ok then
+      Inc(Result);
+  end;
+end;
+
+class function TT2k.Eng(pFx: TC4Fx; const pArgs: array of string): TDLRunResult;
+begin
+  Result:= TDLEngine.Run(pArgs, pFx.Work);
+end;
+
+class function TT2k.Lint(pFx: TC4Fx; const pArgs: array of string): TArray<TKFind>;
+begin
+  var A: TArray<string>:= nil;
+  for var S: string in pArgs do
+    A:= A + [S];
+  A:= A + ['--json'];
+  Result:= FindsOf(Eng(pFx, A).StdOut);
+end;
+
+class function TT2k.FindsOf(const pText: string): TArray<TKFind>;
+begin
+  Result:= nil;
+  var B: Integer:= pText.IndexOf('[');
+  if B < 0 then
+    Exit;
+  var J: TJSONValue:= TJSONObject.ParseJSONValue(pText.Substring(B));
+  try
+    if J is TJSONArray then
+      for var V: TJSONValue in TJSONArray(J) do
+      begin
+        var F: TKFind;
+        F.Rule:= C4Str(V, 'rule_id');
+        if F.Rule = '' then
+          F.Rule:= C4Str(V, 'rule');
+        var P: string:= C4Str(V, 'file_path');
+        if P = '' then
+          P:= C4Str(V, 'path');
+        if P = '' then
+          P:= C4Str(V, 'file');
+        F.FileName:= ExtractFileName(P.Replace('/', '\'));
+        F.Line:= C4Int(V, 'start_line');
+        F.Severity:= C4Str(V, 'severity');
+        F.Msg:= C4Str(V, 'message');
+        Result:= Result + [F];
+      end;
+  finally
+    J.Free;
+  end;
+end;
+
+class function TT2k.Sql(pFx: TC4Fx; const pDb, pQuery: string; const pLimit: string): TKRows;
+begin
+  Result.Cols:= nil;
+  Result.Rows:= nil;
+  var Txt: string:= (if pLimit = '' then Eng(pFx, ['sql', '--db', pDb, '--json', '--query', pQuery]).StdOut else Eng(pFx, ['sql', '--db', pDb, '--json', '--query', pQuery, '--limit', pLimit]).StdOut);
+  var B: Integer:= Txt.IndexOf('{');
+  if B < 0 then
+    Exit;
+  var J: TJSONValue:= TJSONObject.ParseJSONValue(Txt.Substring(B));
+  try
+    if J = nil then
+      Exit;
+    var Cs: TJSONValue:= J.GetValue<TJSONValue>('columns', nil);
+    if Cs is TJSONArray then
+      for var C: TJSONValue in TJSONArray(Cs) do
+        Result.Cols:= Result.Cols + [C4Str(C, 'name')];
+    var Rs: TJSONValue:= J.GetValue<TJSONValue>('rows', nil);
+    if Rs is TJSONArray then
+      for var R: TJSONValue in TJSONArray(Rs) do
+      begin
+        var Row: TArray<string>:= nil;
+        if R is TJSONArray then
+          for var V: TJSONValue in TJSONArray(R) do
+            Row:= Row + [(if (V is TJSONNull) then '' else V.Value)];
+        Result.Rows:= Result.Rows + [Row];
+      end;
+  finally
+    J.Free;
+  end;
+end;
+
+class function TT2k.LineOf(const pLines: TArray<string>; const pMarker: string): Integer;
+begin
+  Result:= 0;
+  for var I: Integer:= 0 to High(pLines) do
+    if pLines[I].Contains('{ ' + pMarker + ' }') then
+      Exit(I + 1);
+end;
+
+class function TT2k.At(const pAll: TArray<TKFind>; const pRule: string; pLine: Integer): TArray<TKFind>;
+begin
+  Result:= nil;
+  for var F: TKFind in pAll do
+    if (F.Rule = pRule) and (F.Line = pLine) then
+      Result:= Result + [F];
+end;
+
+class function TT2k.RulePrefix(const pAll: TArray<TKFind>; const pPrefix: string): TArray<TKFind>;
+begin
+  Result:= nil;
+  for var F: TKFind in pAll do
+    if F.Rule.StartsWith(pPrefix) then
+      Result:= Result + [F];
+end;
+
+class function TT2k.Keys(const pAll: TArray<TKFind>): TArray<string>;
+begin
+  Result:= nil;
+  for var F: TKFind in pAll do
+    Result:= Result + [F.Key];
+end;
+
+class function TT2k.Wanted(const pDir, pRule: string): TArray<string>;
+begin
+  Result:= nil;
+  var Files: TArray<string>:= TDirectory.GetFiles(pDir, '*.pas');
+  TArray.Sort<string>(Files);
+  var Rx: TRegEx:= TRegEx.Create('// FIRE ' + TRegEx.Escape(pRule) + '\b', [roIgnoreCase]);
+  var Enc: TEncoding:= TEncoding.GetEncoding(Latin1CodePage);
+  try
+    for var F: string in Files do
+    begin
+      var Lines: TArray<string>:= TFile.ReadAllLines(F, Enc);
+      for var N: Integer:= 0 to High(Lines) do
+        if Rx.IsMatch(Lines[N]) then
+          Result:= Result + [TPath.GetFileName(F) + ':' + IntToStr(N + 1) + ' ' + pRule];
+    end;
+  finally
+    Enc.Free;
+  end;
+end;
+
+class function TT2k.Has(const pList: TArray<string>; const pItem: string): Boolean;
+begin
+  Result:= False;
+  for var S: string in pList do
+    if SameText(S, pItem) then
+      Exit(True);
+end;
+
+class function TT2k.Minus(const pA, pB: TArray<string>): TArray<string>;
+begin
+  Result:= nil;
+  for var S: string in pA do
+    if not Has(pB, S) then
+      Result:= Result + [S];
+end;
+
+class function TT2k.Dups(const pList: TArray<string>): TArray<string>;
+begin
+  Result:= nil;
+  for var N: Integer:= 0 to High(pList) do
+    for var M: Integer:= 0 to N - 1 do
+      if SameText(pList[N], pList[M]) and not Has(Result, pList[N]) then
+        Result:= Result + [pList[N]];
+end;
+
+class function TT2k.Join(const pList: TArray<string>): string;
+begin
+  Result:= string.Join(', ', pList);
+end;
+
+class procedure TT2k.CompareFire(pRec: TC4Rec; pFx: TC4Fx; const pId, pDb, pCfg, pSrc, pRule: string);
+begin
+  var Want: TArray<string>:= Wanted(pSrc, pRule);
+  var Args: TArray<string>:= ['lint-all', '--db', pDb];
+  if pCfg <> '' then
+    Args:= Args + ['--config', pCfg];
+  var Got: TArray<string>:= Keys(Lint(pFx, Args + ['--rule', pRule]));
+  pRec.Add(pId + ' controls', Length(Want) > 0, 'the fixture has no FIRE lines for ' + pRule);
+  var Missed: TArray<string>:= Minus(Want, Got);
+  pRec.Add(pId + ' fires', Length(Missed) = 0, 'not reported: ' + Join(Missed) + ' got: ' + Join(Got));
+  var Extra: TArray<string>:= Minus(Got, Want);
+  pRec.Add(pId + ' silent', Length(Extra) = 0, 'false findings: ' + Join(Extra));
+end;
+
+class procedure TT2k.CopyOne(pFx: TC4Fx; const pRepoRel, pSub: string);
+begin
+  TDirectory.CreateDirectory(pFx.P(pSub));
+  TFile.Copy(TDLPaths.Repo(pRepoRel), TPath.Combine(pFx.P(pSub), ExtractFileName(pRepoRel)), True);
+end;
+
+end.

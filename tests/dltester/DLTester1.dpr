@@ -68,7 +68,8 @@ uses
   DLT.Area.T2g1 in 'areas\t2g1\DLT.Area.T2g1.pas',
   DLT.Area.T2h1 in 'areas\t2h1\DLT.Area.T2h1.pas',
   DLT.Area.T2i1 in 'areas\t2i1\DLT.Area.T2i1.pas',
-  DLT.Area.T2j1 in 'areas\t2j1\DLT.Area.T2j1.pas';
+  DLT.Area.T2j1 in 'areas\t2j1\DLT.Area.T2j1.pas',
+  DLT.Area.T2k1 in 'areas\t2k1\DLT.Area.T2k1.pas';
 
 const
   EXIT_FAILED = 1;
