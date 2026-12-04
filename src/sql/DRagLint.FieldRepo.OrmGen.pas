@@ -598,6 +598,13 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure GenerateCLSectionKEY(SectionCode: TStringList; const TableName0: string);  // dl:ok param-name-prefix@4588 -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
+    /// <summary>v158 ORMGEN S3: emits the key checks of a _CLIENT Load / Save / Delete as one chain with ONE Exit,
+    /// whatever the number of key columns; the log line names the first key that is not set.</summary>
+    /// <param name="pCode">Receives the generated lines.</param>
+    /// <param name="pTableId">Table identifier written into the log message.</param>
+    /// <param name="pMethod">'Load', 'Save' or 'Delete'; 'Delete' fills Missing instead of Result in a thin unit.</param>
+    /// <param name="pRef">Column prefix: 'Obj.' or 'A'.</param>
+    procedure EmitClientKeyChecks(pCode: TStringList; const pTableId, pMethod, pRef: string);
     /// <param name="SectionCode"><!-- drag-lint:auto type -->TStringList</param>
     /// <param name="TableName0"><!-- drag-lint:auto type -->const string</param>
     /// <exception cref="EOrmGenError"><!-- drag-lint:auto exc -->via DRagLint.FieldRepo.OrmGen.TOrmGenerator.LocateField: Table &lt;%s&gt; key field &lt;%s&gt; is missing</exception>
@@ -613,8 +620,6 @@ type
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.EmitOwnedCopy"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    { v158 ORMGEN S3: the key checks of a _CLIENT method, one Exit }
-    procedure EmitClientKeyChecks(pCode: TStringList; const pTableId, pMethod, pRef: string);
     procedure GenerateCLSectionLOAD(SectionCode: TStringList; const TableName0: string);  // dl:ok param-name-prefix@1c6b -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
     /// <param name="SectionCode"><!-- drag-lint:auto type -->TStringList</param>
     /// <param name="TableName0"><!-- drag-lint:auto type -->const string</param>
