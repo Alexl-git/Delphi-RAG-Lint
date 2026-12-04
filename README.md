@@ -909,7 +909,7 @@ be written and writes nothing. This verb replaces `Register-DragLintProtocol.ps1
 | [Compiler integration](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#compiler-integration) | 13 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#compiler-integration) |
 | [Database and Firebird](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#database-and-firebird) | 2 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#database-and-firebird) |
 | [Editor integration](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#editor-integration) | 30 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#editor-integration) |
-| [Maintenance and diagnostics](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#maintenance-and-diagnostics) | 52 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#maintenance-and-diagnostics) |
+| [Maintenance and diagnostics](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#maintenance-and-diagnostics) | 53 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#maintenance-and-diagnostics) |
 | [Uses and Dependencies](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#uses-and-dependencies) | 2 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#uses-and-dependencies) |
 <!-- dl:registry:end feature-summary -->
 
@@ -1043,6 +1043,8 @@ Win64 build.
 | `query regions` | Indexed symbols per `{$REGION}` id (DB-RAD regions of generated code): `--in <unit mask> --region <id> [--list]`; a body-fragment region names its enclosing routine (1.65) |
 | `query find-callers --name X --receiver-type <mask>` | Only the call sites whose receiver's static type matches; library-bound sites included (1.65) |
 | `repo adopt-regions` | Wraps generator-identical members of existing ORM units in hashed DB-RAD A- regions; `--include-edited`, `--json`, dry run unless `--apply` (1.65) |
+| `repo verify-preserve` | ORM redo T8: proof that a generator run changed nothing outside the generator's regions -- `outside_changed=<n>` per unit; `--before <folder|file> --after <folder|file>` or `--run <id>` (a recorded run), `--run-dir`, `--json`; exit 1 on a change (1.66) |
+| `repo restore --run` | ORM redo T10: undoes one `--apply` run of the ORM generator verbs from its run manifest (`<repo folder>\dl-orm-runs\<id>\manifest.json`, moved by `--run-dir`, skipped by `--no-manifest`); a file changed since the run is REFUSED; dry run unless `--apply` (1.66) |
 | `repo alter-table --to-bytetag` | Plans CHAR(1)/SMALLINT enum columns -> D_BYTETAG as alter.sql / rollback.sql / report.txt; never runs DDL (1.65) |
 | `repo regen-build` | (internal) Builds a NEW Firebird database from a reviewed regen-plan; `--apply`, `--discard` (1.65) |
 | `query --name-like <substr>` | **Substring search over symbol NAMES** -- the discovery query, for when you do not know the identifier yet. Shortest-name-first; trigram-driven (12 ms vs 18.9 s for a bare scan on a 3.3 GB index) | `--kind class,interface,...`, `--limit N` (default 50), `--json` |

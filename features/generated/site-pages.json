@@ -884,7 +884,7 @@
     "version": "1.61.0-alpha"
   },
   "features/repo-adopt-regions.md": {
-    "hash": "a1914043c934e2e4f6bb08317a81ad152399c0c3dd9be3e4a46281009b023b2c",
+    "hash": "67a7f4df8d373e1f8055fe4b5122195e7aea948bae57a851cbbd82d4321b861e",
     "version": "1.65.0-alpha"
   },
   "features/repo-alter-table-bytetag.md": {
@@ -955,12 +955,16 @@
     "hash": "c6d0f0194fcef6f75faa3570035e28dd102188b68ced0eb99567025e2a10b2b9",
     "version": "1.65.0-alpha"
   },
+  "features/repo-verify-preserve.md": {
+    "hash": "8d56a01086686f5ee679d6418f9a50b8a0a9f4467b7be2d5e3462e4c81cc2fe7",
+    "version": "1.65.0-alpha"
+  },
   "features/repo-write-dfm.md": {
-    "hash": "e61919a988d67d3d50faee63158fd4a1a7b5309bef95a060fc9d0d3724f6360f",
+    "hash": "498619687e4fdd87d23c5d368ff90cc452925034a33ffc36236b2c1daf2433c4",
     "version": "1.65.0-alpha"
   },
   "features/repo-write-grid.md": {
-    "hash": "e94d5bb8e2a5fdc6f785fb29d73e34409625388aea1166475cc0de82274d60c2",
+    "hash": "78990b4a7f036e66ab4ae4c6a2be39a6bec1ed146dc86af9b26c2da8e78d0f54",
     "version": "1.65.0-alpha"
   },
   "features/rescan-this-unit.md": {
@@ -1052,7 +1056,7 @@
     "version": "1.63.0-alpha"
   },
   "features/shutdown.md": {
-    "hash": "c7c5bab7e26d3763e3ecc179d85f5fe1d0eae98b0f3232a7067149e7698bf425",
+    "hash": "9f6c34a16e94d8908f495aac184df764f55d73301bb7aa628fc3e7462b455d67",
     "version": "1.65.0-alpha"
   },
   "features/site.md": {
@@ -1072,7 +1076,7 @@
     "version": "1.65.0-alpha"
   },
   "features/sql.md": {
-    "hash": "57add49662d510f16cf44c6e2b0059770379a92c42942cb79c1637bb7a3fb6d8",
+    "hash": "20222dce3f5864b8aabacf6874f2e9538846ea27372cbd30c434c0701f15e871",
     "version": "1.65.0-alpha"
   },
   "features/stream-buffer-after-free.md": {
@@ -1392,7 +1396,7 @@
     "version": "1.65.0-alpha"
   },
   "features/wikigen-gen-wiki.md": {
-    "hash": "a0299f686005c58827dfa85e3844061863c28a594c62009b40ee12abc5d32782",
+    "hash": "ca0789ab0fffeec1877f1b54865a4d740aa60b2b6b2ec47fdf4654bcbb2e3777",
     "version": "1.65.0-alpha"
   },
   "features/workspace-add.md": {

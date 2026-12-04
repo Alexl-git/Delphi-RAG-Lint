@@ -434,6 +434,8 @@
         <DCCReference Include="..\charts\DRagLint.Charts.Q.ThreadMap.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.EnumAlter.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmAdopt.pas"/>
+        <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmPreserve.pas"/>
+        <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmRun.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmPlanJson.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmLegacyForm.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.RegenBuild.pas"/>
@@ -616,6 +618,7 @@
         <DCCReference Include="DRagLint.CLI.VerifyIndex.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.VerifyClient.pas"/>
         <DCCReference Include="DRagLint.CLI.Repo.pas"/>
+        <DCCReference Include="DRagLint.CLI.RepoPreserve.pas"/>
         <DCCReference Include="DRagLint.CLI.Settings.pas"/>
         <DCCReference Include="DRagLint.CLI.RepoParamArray.pas"/>
         <DCCReference Include="DRagLint.CLI.RepoModel.pas"/>

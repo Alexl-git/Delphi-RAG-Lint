@@ -103,12 +103,14 @@ function PlanAdoptRegions(pRepo: TFDConnection; const pCodeDir, pServerDir, pCli
 /// "adopted" / "kept" in the summary) instead of the text.</param>
 /// <param name="pSkipped">The skipped lines of the plan.</param>
 /// <param name="pOut">Receives the output; not cleared.</param>
+/// <param name="pRunDir">1.66 ORMT2-B (T10): with pApply, the folder the run is recorded in (ApplyOrmChangesRun); '' = none.</param>
 /// <remarks>Text: per unit 'new|changed|unchanged &lt;file&gt;', then '  adopt &lt;id&gt;: lines a-b (n line(s))',
 /// '  keep &lt;member&gt;: &lt;reason&gt;' and '  hand members: n (not written by the generator, left unmarked)'; then
 /// 'skipped &lt;line&gt;', the diffs (dry run), and 'repo adopt-regions: &lt;n&gt; new, &lt;c&gt; changed, &lt;u&gt;
 /// unchanged, &lt;s&gt; skipped; &lt;a&gt; region(s) to adopt, &lt;k&gt; member(s) kept; dry run' (or '...; &lt;w&gt;
 /// written').</remarks>
-procedure ReportAdoptPlan(const pUnits: TArray<TOrmAdoptUnit>; pApply, pBackup, pJson: Boolean; pSkipped, pOut: TStrings);
+procedure ReportAdoptPlan(const pUnits: TArray<TOrmAdoptUnit>; pApply, pBackup, pJson: Boolean; pSkipped, pOut: TStrings;
+  const pRunDir: string = '');
 
 implementation
 
@@ -124,7 +126,8 @@ uses
   DRagLint.Core.Encoding,
   DRagLint.FieldRepo.HandlersRegions,
   DRagLint.FieldRepo.OrmLegacyForm,
-  DRagLint.FieldRepo.OrmPlanJson;
+  DRagLint.FieldRepo.OrmPlanJson,
+  DRagLint.FieldRepo.OrmRun;
 
 const
   SUB_ADOPT = 'adopt-regions';
@@ -835,13 +838,15 @@ begin
     VArray.Add(VName);
 end;
 
-procedure ReportAdoptPlan(const pUnits: TArray<TOrmAdoptUnit>; pApply, pBackup, pJson: Boolean; pSkipped, pOut: TStrings);
+procedure ReportAdoptPlan(const pUnits: TArray<TOrmAdoptUnit>; pApply, pBackup, pJson: Boolean; pSkipped, pOut: TStrings;
+  const pRunDir: string);
 var
   VPlan: TArray<TOrmFileChange>;
   VCounts: array [TOrmChangeKind] of Integer;
   VAdopted, VKept, VWritten: Integer;
   VRoot: TJSONObject;
   VUnits: TJSONArray;
+  VRun: TOrmRunInfo;
 begin
   VPlan := nil;
   VCounts[ockNew] := 0;
@@ -856,7 +861,8 @@ begin
     Inc(VAdopted, Length(VUnit.Adopted));
     Inc(VKept, Length(VUnit.Kept));
   end;
-  VWritten := if pApply then ApplyOrmChanges(VPlan, pBackup) else 0;
+  VRun := Default(TOrmRunInfo);
+  VWritten := if pApply then ApplyOrmChangesRun(VPlan, pBackup, pRunDir, SUB_ADOPT, VRun) else 0;
   if pJson then
   begin
     VRoot := OrmPlanJson(SUB_ADOPT, pApply, VPlan, pSkipped, VWritten);
@@ -866,6 +872,7 @@ begin
         AddAdoptJson(VUnits.Items[VIndex] as TJSONObject, pUnits[VIndex]);
       (VRoot.GetValue('summary') as TJSONObject).AddPair('adopted', TJSONNumber.Create(VAdopted));
       (VRoot.GetValue('summary') as TJSONObject).AddPair('kept', TJSONNumber.Create(VKept));
+      AddOrmRunJson(VRoot, VRun);
       pOut.Add(VRoot.ToJSON);
     finally
       VRoot.Free;
@@ -895,6 +902,7 @@ begin
   pOut.Add(Format('repo %s: %d new, %d changed, %d unchanged, %d skipped; %d region(s) to adopt, %d member(s) kept; %s',
     [SUB_ADOPT, VCounts[ockNew], VCounts[ockChanged], VCounts[ockUnchanged], pSkipped.Count, VAdopted, VKept,
     if pApply then Format('%d written', [VWritten]) else 'dry run']));
+  AddOrmRunLine(VRun, pOut);
 end;
 
 end.
