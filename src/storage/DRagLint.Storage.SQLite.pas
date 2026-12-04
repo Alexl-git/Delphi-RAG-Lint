@@ -22172,6 +22172,11 @@ begin
   if DelayMs > 0 then Sleep(DelayMs);  // dl:ok sleep-in-vcl@31b4 -- REVIEWED 2026-11-08: test seam in the console engine's resolve pass, no VCL message loop
   Total:= AConn.ExecSQLScalar('SELECT count(*) FROM (' + AQ.SQL.Text + ')');  // dl:ok taint-sql-injection@c459 -- REVIEWED 2026-11-04: AQ.SQL.Text is this store's own literal stream query; the reported source is the DB path, which never reaches SQL text
   BeatStep(AStep, Total);
+  { 1.68 STORE2: every stream reads its rows once, forward (Eof / Next only), so the dataset keeps no
+    row it has passed -- without this FireDAC held every fetched row of a million-row stream in memory
+    until Close. The fetch itself (on demand, rowset by rowset) and so the interleaving with the
+    stream's own writes are unchanged. }
+  AQ.FetchOptions.Unidirectional:= True;
   AQ.Open;  // dl:ok dataset-open-without-close@07d8 -- REVIEWED 2026-11-04: an opener by design; each stream closes and frees its own query
 end;
 
