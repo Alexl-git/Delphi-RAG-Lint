@@ -14,7 +14,7 @@
   (AcmeParse = the vulnerable library; AcmeUnused calls ParseUnsafe but is in no closure). The runner never
   compiles anything. RED on the base (main 2069013a4): --vex is not a flag, exit 3.
 
-  POSITIVE CONTROLS: P1 the same project with AcmeUnused added to AppMain's uses flips CVE-TEST-0001 from
+  POSITIVE CONTROLS: P1 the same project with AcmeUnused added to AppMain's uses (and its Vulnerable called) flips CVE-TEST-0001 from
   not_affected to in_triage (the closure decides, not the library index); P2 a map that links NoSrcVuln flips
   CVE-TEST-0008 back to in_triage; the document without --vex has no `vulnerabilities`. SCHEMA: every document is
   validated with Test-Json against the vendored CycloneDX 1.6 schema (pwsh 7).
@@ -145,7 +145,9 @@ $P1 = Join-Path $WorkDir 'p1'
 [void](New-Item -ItemType Directory -Force (Join-Path $P1 'proj\app'))
 foreach ($f in 'VexApp.dproj', 'VexApp.dpr', 'AppMain.pas') { Copy-Item (Join-Path $Fix "proj\app\$f") (Join-Path $P1 "proj\app\$f") }
 $am = Join-Path $P1 'proj\app\AppMain.pas'
-[IO.File]::WriteAllText($am, [IO.File]::ReadAllText($am).Replace('AcmeParse, NoSrcVuln;', 'AcmeParse, AcmeUnused, NoSrcVuln;'))
+# 1.66 SBOM-VEX: the caller walk ignores a reference inside a routine nothing reaches, so the control also CALLS
+# AcmeUnused.Vulnerable (a uses entry alone leaves ParseUnsafe code_not_reachable; run_v166_SBOM_VEX.ps1 covers that).
+[IO.File]::WriteAllText($am, [IO.File]::ReadAllText($am).Replace('AcmeParse, NoSrcVuln;', 'AcmeParse, AcmeUnused, NoSrcVuln;').Replace("  ParseSafe('x');", "  ParseSafe('x');`r`n  Vulnerable;"))
 $P1Db = Join-Path $WorkDir 'p1.sqlite'
 $r = Run @('index', (Join-Path $P1 'proj'), '--db', $P1Db)
 Check 'P1 setup: indexed' ($r.Code -eq 0)
