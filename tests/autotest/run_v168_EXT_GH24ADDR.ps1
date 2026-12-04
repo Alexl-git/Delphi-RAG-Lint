@@ -7,6 +7,7 @@
     TOwner.Run   R.OnPage := HandlePage;   (line 45, property write of a method pointer)
     TOwner.Run2  R.Attach(HandlePage);     (line 54, method pointer passed as an argument)
     TOwner.Run4  V := GetValue;            (line 61, a FUNCTION call: stays a plain call edge)
+  Fixture EvMa.pas (EXT168-RES): pR.OnTick := pO.Tick (line 26, member-access); Result := @Helper (line 39).
 
   P* = positive controls, green on 1.65 and after.  X* = the extraction contract, RED until EXT168-RES/-STORE land.
 #>
@@ -79,6 +80,12 @@ Check 'X0 call_edges.edge_kind column exists' $hasKind ([string]$(if ($ddl.Count
 Check 'X1 R.OnPage := HandlePage -> edge to Ev.TOwner.HandlePage, edge_kind address' (($null -ne $a1) -and $a1.has_edge -eq 1 -and $a1.tgt -eq 'Ev.TOwner.HandlePage' -and $a1.ek -eq 'address') (Show $a1)
 $a2 = RefAt 'read' 'HandlePage' 54
 Check 'X2 R.Attach(HandlePage) -> edge to Ev.TOwner.HandlePage, edge_kind address' (($null -ne $a2) -and $a2.has_edge -eq 1 -and $a2.tgt -eq 'Ev.TOwner.HandlePage' -and $a2.ek -eq 'address') (Show $a2)
+# EXT168-RES (lane additions, fixture EvMa.pas): the two other address shapes the GH24 spec names -- the MEMBER-ACCESS
+# form IsAddressTakenProcedure decides (`pR.OnTick := pO.Tick`, identity-only before 1.68) and `@Routine`.
+$a3 = RefAt 'member-access' 'Tick' 26
+Check 'X3 pR.OnTick := pO.Tick (member-access) -> edge to EvMa.TMaOwner.Tick, edge_kind address, identity kept' (($null -ne $a3) -and $a3.has_edge -eq 1 -and $a3.tgt -eq 'EvMa.TMaOwner.Tick' -and $a3.ek -eq 'address' -and $a3.sym -eq 'EvMa.TMaOwner.Tick') (Show $a3)
+$a4 = RefAt 'read' 'Helper' 39
+Check 'X4 Result := @Helper -> edge to EvMa.Helper, edge_kind address, identity kept' (($null -ne $a4) -and $a4.has_edge -eq 1 -and $a4.tgt -eq 'EvMa.Helper' -and $a4.ek -eq 'address' -and $a4.sym -eq 'EvMa.Helper') (Show $a4)
 
 if (Test-Path $WorkDir) { [IO.Directory]::Delete($WorkDir, $true) }
 Write-Host ("v168 EXT GH24ADDR: {0} passed, {1} failed" -f $script:nPass, $script:nFail)

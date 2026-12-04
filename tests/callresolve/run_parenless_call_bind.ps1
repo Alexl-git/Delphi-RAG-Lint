@@ -85,7 +85,7 @@ function LineOf([string]$Marker) {
 }
 # Every ref named ANAME on line ALINE of the use unit, with its edge (if any).
 function RefsAt([int]$Line, [string]$Name) {
-  return Sql ("SELECT r.id, r.kind, r.symbol_id, s.kind AS sk, s.qualified_name AS sq, ce.target_symbol_id AS tid, ce.confidence AS conf, " +
+  return Sql ("SELECT r.id, r.kind, r.symbol_id, s.kind AS sk, s.qualified_name AS sq, ce.target_symbol_id AS tid, ce.confidence AS conf, COALESCE(ce.edge_kind, '') AS ek, " +
               "t.name AS tname, t.qualified_name AS tq FROM refs r JOIN files f ON f.id = r.file_id " +
               "LEFT JOIN symbols s ON s.id = r.symbol_id " +
               "LEFT JOIN call_edges ce ON ce.ref_id = r.id LEFT JOIN symbols t ON t.id = ce.target_symbol_id " +
@@ -151,15 +151,18 @@ try {
   foreach ($n in $neg) {
     $rows = @(RefsAt (LineOf $n.M) $n.N)
     $isPv = $procValue -contains $n.M
-    $bad = @($rows | Where-Object { ($_.tname -eq $n.N) -or ((-not $isPv) -and ($_.sk -eq 'function' -or $_.sk -eq 'method') -and ([string]$_.sq).EndsWith('.' + $n.N)) })
+    # 1.68 (EXT168-GH24ADDR): an 'address' edge to N is not a call of N (check 4c pins it).
+    $bad = @($rows | Where-Object { (($_.tname -eq $n.N) -and ($_.ek -ne 'address')) -or ((-not $isPv) -and ($_.sk -eq 'function' -or $_.sk -eq 'method') -and ([string]$_.sq).EndsWith('.' + $n.N)) })
     Check ("check 4  {0}: {1} is not bound as a call of {1}" -f $n.M, $n.N) (($rows.Count -ge 1) -and ($bad.Count -eq 0)) "refs=$($rows.Count) boundAsCall=$($bad.Count)"
   }
-  # --- check 4c: procedure values bind identity, never an edge (1.42) -------------
+  # --- check 4c: procedure values bind identity, never a CALL edge (1.42) -------------
+  # 1.68 (EXT168-GH24ADDR, GitHub #24): the routine's address is taken -- one call_edges row of
+  # edge_kind 'address' to that routine, which also carries the identity.
   foreach ($pv in $procValue) {
     $pvN = if ($pv -eq 'NEG-PARAMS') { 'NextKey' } else { 'NextId' }
     $rows = @(RefsAt (LineOf $pv) $pvN | Where-Object { $_.kind -eq 'read' })
-    Check ("check 4c {0}: the value read {1} binds uParenlessLib.{1} with no call edge" -f $pv, $pvN) `
-      (($rows.Count -eq 1) -and ($rows[0].sq -eq "uParenlessLib.$pvN") -and ($null -eq $rows[0].tid)) "sq=$($rows[0].sq) tid=$($rows[0].tid)"
+    Check ("check 4c {0}: the value read {1} binds uParenlessLib.{1} with no CALL edge (an 'address' edge)" -f $pv, $pvN) `
+      (($rows.Count -eq 1) -and ($rows[0].sq -eq "uParenlessLib.$pvN") -and ($rows[0].tq -eq "uParenlessLib.$pvN") -and ($rows[0].ek -eq 'address')) "sq=$($rows[0].sq) tid=$($rows[0].tid) tq=$($rows[0].tq) ek=$($rows[0].ek)"
   }
   # (NEG-PARAMS: `K := NextKey` with K: TKeyFunc is the routine's VALUE, so it binds.)
   # The overload-set negative stays UNBOUND: which member the source means is not

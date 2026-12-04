@@ -12,6 +12,7 @@
     UseGlobal Result := GVal(3);            unit global (line 57)
     THolder.Fire  FOnPing(Self);            class field of a method-pointer type (line 68)
     UseDirect Result := Twice(4);           plain call (line 62) -- positive control
+  Fixture PvMore.pas (EXT168-RES): Self.FOnPm(Self) (line 20); OnPm(Self) through a property (line 25).
 
   P* = positive controls, green on 1.65 and after.  X* = the extraction contract, RED until EXT168-RES lands.
 #>
@@ -80,7 +81,10 @@ $sites = @(
   @{ n = 'X2 local vF(1)';                  name = 'vF';      line = 47; want = 'PvUnit.UseLocal.vF' },
   @{ n = 'X3 parameter pF(2)';              name = 'pF';      line = 52; want = 'PvUnit.UseParam.pF' },
   @{ n = 'X4 global GVal(3)';               name = 'GVal';    line = 57; want = 'PvUnit.GVal' },
-  @{ n = 'X5 method-pointer field FOnPing(Self)'; name = 'FOnPing'; line = 68; want = 'PvUnit.THolder.FOnPing' }
+  @{ n = 'X5 method-pointer field FOnPing(Self)'; name = 'FOnPing'; line = 68; want = 'PvUnit.THolder.FOnPing' },
+  # EXT168-RES (lane additions, fixture PvMore.pas): the Self-qualified field and a bare PROPERTY of a procedural type.
+  @{ n = 'X6 Self.FOnPm(Self)';             name = 'FOnPm';   line = 20; want = 'PvMore.TPmHolder.FOnPm' },
+  @{ n = 'X7 property OnPm(Self)';          name = 'OnPm';    line = 25; want = 'PvMore.TPmHolder.OnPm' }
 )
 foreach ($s in $sites) {
   $r = RefAt 'call' $s.name $s.line

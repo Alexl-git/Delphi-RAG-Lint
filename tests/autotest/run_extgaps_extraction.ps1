@@ -116,15 +116,16 @@ end.
 $edb = Join-Path $WorkDir 'events-assign.sqlite'
 & { $ErrorActionPreference = 'Continue'; & $Exe index $ev --db $edb 2>&1 | ForEach-Object { "$_" } } | Out-Null
 Check 'index events-assign exits 0' ($LASTEXITCODE -eq 0)
-function EdgeAt([int]$Line) { Sql $edb "select s.qualified_name, coalesce((select ce.confidence from call_edges ce where ce.ref_id=r.id), 'no-edge') from refs r join symbols s on s.id=r.symbol_id where r.start_line=$Line and r.name_text in ('Handler','GetVal') and r.kind in ('member-access','call') order by r.kind" }
+# 1.68 (EXT168-GH24ADDR, GitHub #24): an address edge prints as '<confidence>:address', a call as '<confidence>'.
+function EdgeAt([int]$Line) { Sql $edb "select s.qualified_name, coalesce((select ce.confidence || coalesce(':' || ce.edge_kind, '') from call_edges ce where ce.ref_id=r.id), 'no-edge') from refs r join symbols s on s.id=r.symbol_id where r.start_line=$Line and r.name_text in ('Handler','GetVal') and r.kind in ('member-access','call') order by r.kind" }
 $a1 = EdgeAt 33
-Check 'G6 H.OnEvt := H.Handler binds Handler with NO call edge' (($a1 -match 'THolder\.Handler') -and ($a1 -match 'no-edge') -and -not ($a1 -match 'certain')) $a1
+Check 'G6 H.OnEvt := H.Handler binds Handler with NO call edge -- an ''address'' edge since 1.68' ($a1 -match 'THolder\.Handler\s+certain:address') $a1
 $a2 = EdgeAt 34
-Check 'G6 control: the statement H.Handler; stays a certain call' ($a2 -match 'THolder\.Handler\s+certain') $a2
+Check 'G6 control: the statement H.Handler; stays a certain call' ($a2 -match '(?m)THolder\.Handler\s+certain\s*$') $a2
 $a3 = EdgeAt 35
-Check 'G6 control: V := H.GetVal (a function) stays a certain call' ($a3 -match 'THolder\.GetVal\s+certain') $a3
+Check 'G6 control: V := H.GetVal (a function) stays a certain call' ($a3 -match '(?m)THolder\.GetVal\s+certain\s*$') $a3
 $a4 = EdgeAt 36
-Check 'G6 control: if ... then H.Handler; stays a certain call' ($a4 -match 'THolder\.Handler\s+certain') $a4
+Check 'G6 control: if ... then H.Handler; stays a certain call' ($a4 -match '(?m)THolder\.Handler\s+certain\s*$') $a4
 Write-Host ''
 Write-Host ("extgaps extraction: {0} pass, {1} fail" -f $script:Pass, $script:Fail)
 if ($script:Fail -gt 0) { Write-Host 'FAIL' -ForegroundColor Red; exit 1 } else { Write-Host 'PASS' -ForegroundColor Green; exit 0 }
