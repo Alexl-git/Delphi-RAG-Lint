@@ -79,7 +79,7 @@ type
 /// built-in of any known platform, VERnnn, CompilerVersion, RTLVersion*.</summary>
 /// <param name="ASymbol">A define name, any case; a '$x' switch name is never one.</param>
 /// <returns>True when the symbol can never make a project differ from its library.</returns>
-function IsEnvironmentSymbol(const ASymbol: string): Boolean;
+function IsEnvironmentSymbol(const ASymbol: string): Boolean; // dl:ok unused-public-symbol@4ae2 -- REVIEWED 2026-12-04 COND-SEL: named by SPEC-COND-INDEX 2.1 as this unit's API; COND-DOC / COND-READ classify symbols with it
 
 /// <summary>The define delta D of section 2.3 step 1: defines in exactly one of
 /// the two profiles, numerics whose effective value differs (or that only one
@@ -88,7 +88,7 @@ function IsEnvironmentSymbol(const ASymbol: string): Boolean;
 /// <param name="AProject">The project's active profile.</param>
 /// <param name="ABase">The platform built-ins the library was indexed with.</param>
 /// <returns>Lowercased, deduped, sorted.</returns>
-function CondProfileDelta(const AProject, ABase: TDefineProfile): TArray<string>;
+function CondProfileDelta(const AProject, ABase: TDefineProfile): TArray<string>; // dl:ok unused-public-symbol@bf67 -- REVIEWED 2026-12-04 COND-SEL: COND-DOC's divergence line (spec 4.3) restricts this delta to a common unit's header
 
 /// <summary>Runs the stage on a project index after its walk (section 2.3):
 /// selects the reachable library units whose active code differs under the
@@ -563,7 +563,7 @@ begin
     begin
       Q.ParamByName('s').AsWideString:= S;
       Q.ParamByName('r').AsInteger:= ROLE_TESTED;
-      Q.Open; // dl:ok query-in-loop -- REVIEWED 2026-12-04 COND-SEL: one indexed probe per delta symbol (a handful), not per row; an IN list would splice the names into the SQL text
+      Q.Open; // dl:ok query-in-loop@225d -- REVIEWED 2026-12-04 COND-SEL: one indexed probe per delta symbol (a handful), not per row; an IN list would splice the names into the SQL text
       while not Q.Eof do
       begin
         Result.AddOrSetValue(Q.Fields[0].AsLargeInt, True);
@@ -833,7 +833,7 @@ var
     begin
       if (Db = '') or not TFile.Exists(Db) then Continue;
       try
-        Store:= TSQLiteSymbolStore.CreateReadable(Db, {AReadOnly=}True); // dl:ok query-in-loop -- REVIEWED 2026-12-04 COND-SEL: one open per library index of the manifest (1-3), not per row
+        Store:= TSQLiteSymbolStore.CreateReadable(Db, {AReadOnly=}True); // dl:ok query-in-loop@054f -- REVIEWED 2026-12-04 COND-SEL: one open per library index of the manifest (1-3), not per row
       except
         on E: Exception do
         begin

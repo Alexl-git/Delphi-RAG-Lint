@@ -4474,8 +4474,10 @@ begin
     { Library-first resolve: a DB marked `pending` whose library is ready now re-resolves even when no file changed. }
     { SecPlatform: computed once, before the pre-walk gate (lf-order). }
     var LibRun: TLibraryRun:= PlanLibraryResolve(Store, AItem.LibraryResolve and (AItem.Mode <> smLibrary), SecPlatform, AItem.DbPath);
-    var RanCalls: Boolean:= (Indexer.ParsedFiles > 0) or ARebuild or (Length(Evicted) > 0) or
-       (Length(CondRun.Evicted) > 0) or CondRun.SetChanged or Store.CallEdgesNeedRebuild or ResolverStale or AResolveOnly or LibRun.Decision.RunPass;
+    { 1.67 COND-SEL: an evicted or a changed copy set moved the corpus as a sweep does. }
+    var SectionMoved: Boolean:= (Length(Evicted) > 0) or (Length(CondRun.Evicted) > 0) or CondRun.SetChanged;
+    var RanCalls: Boolean:= (Indexer.ParsedFiles > 0) or ARebuild or SectionMoved or
+       Store.CallEdgesNeedRebuild or ResolverStale or AResolveOnly or LibRun.Decision.RunPass;
     var SectionLibs: TArray<ISymbolStore>:= nil;
     if RanCalls then
     begin
@@ -7370,11 +7372,11 @@ begin
     var ClearEdgesInPass: Boolean:= ResolverStale or AArgs.ResolveOnly or CondRun.SetChanged;
     { A sweep writes no file, so the gate's mark did not fire; same reason (InstallIndexStandDownGate). }
     if SweptRows > 0 then Store.SetMetaValue(RESOLVER_FP_KEY, '');
-    var CorpusMoved: Boolean:= (Indexer.ParsedFiles > ParsedBeforeTick) or AArgs.Rebuild or (SweptRows > 0);
+    var CorpusMoved: Boolean:= (Indexer.ParsedFiles > ParsedBeforeTick) or AArgs.Rebuild or (SweptRows > 0) or CondRun.SetChanged;
     { Library-first resolve: an explicit --library-db names the store itself and clears any marker. }
     var LibRun: TLibraryRun:= PlanLibraryResolve(Store,
       (Length(AArgs.LibraryDbs) = 0) and ManifestSectionLibraryResolve(TargetManifest, ResolvedDb), AArgs.CheckPlatform, ResolvedDb);
-    var RanCalls: Boolean:= CorpusMoved or CondRun.SetChanged or (Length(AArgs.LibraryDbs) > 0) or Store.CallEdgesNeedRebuild or
+    var RanCalls: Boolean:= CorpusMoved or (Length(AArgs.LibraryDbs) > 0) or Store.CallEdgesNeedRebuild or
        ResolverStale or AArgs.ResolveOnly or LibRun.Decision.RunPass;
     var RunLibs: TArray<ISymbolStore>:= nil;
     if RanCalls then
