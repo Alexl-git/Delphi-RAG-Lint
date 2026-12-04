@@ -188,7 +188,10 @@ begin
     vNames := vGen.TableNames;
     Check('L1 table names ordered', (Length(vNames) = 2) and (vNames[0] = 'LINE$ITEM') and (vNames[1] = 'ORDERS'),
       string.Join(',', vNames));
-    vText := 'unit uORDERS;'#13#10 + Region('1', '    junk'#13#10) + Region('7', '') + Region('9', 'old'#13#10);
+    { 1.66 ORMT2-E: a region without a hash is regenerated when its body is generator output -- here an older
+      generation without STATUS; hand text in it is kept (L6c) }
+    vText := 'unit uORDERS;'#13#10 + Region('1', '    fID : Int64;'#13#10'    fNAME : string;'#13#10) + Region('7', '') +
+      Region('9', '      if Obj.ID <= 0 then'#13#10'        Obj.ID:= NextID;'#13#10);
     vOut := vGen.UpdateRegions(vText, 'ORDERS', False, vCount);
     Check('L2 three regions found', vCount = 3, IntToStr(vCount));
     { field list: FIELD_KIND 1 only, calculated left out, ordered by FIELD_NAME: ID, NAME, STATUS }
@@ -217,6 +220,13 @@ begin
     Check('L6b current form: .Value and Set1Byte',
       (Pos('      QRYSave.Params[1].Value:= Obj.NAME ;', vBody) > 0) and
       (Pos('      Set1Byte(QRYSave.Params[2], Obj.STATUS.ToByte);', vBody) > 0), vBody);
+    { positive control (1.66 ORMT2-E): the same regions holding hand text and no hash are kept byte for byte and named }
+    vOut := vGen.UpdateRegions('unit uORDERS;'#13#10 + Region('1', '    junk'#13#10) + Region('9', 'old'#13#10), 'ORDERS', False, vCount);
+    Check('L6c hand text in regions 1 and 9 without a hash: kept byte for byte',
+      (RegionBody(vOut, '1') = '    junk'#13#10) and (RegionBody(vOut, '9') = 'old'#13#10), vOut);
+    Check('L6d and named with their lines', (Length(vGen.KeptForeign) = 2) and (string.Join(',', vGen.KeptEdited) = '1,9') and
+      (vGen.KeptForeign[0].Id + ':' + string.Join(',', vGen.KeptForeign[0].Lines) = '1:junk') and
+      (vGen.KeptForeign[1].Id + ':' + string.Join(',', vGen.KeptForeign[1].Lines) = '9:old'), string.Join(',', vGen.KeptEdited));
     { composite key without generator, '$' table }
     vText := Region('CL-NEXTID', '') + Region('9', '') + Region('2', '');
     vOut := vGen.UpdateRegions(vText, 'LINE$ITEM', True, vCount);
@@ -278,7 +288,8 @@ begin
       not RegionBody(vGen.UpdateRegions(Region('11', ''), 'LINE$ITEM', False, vCount), '11').Contains('var EnumByte'));
     pRepo.ExecSQL('INSERT INTO DL_FIELDS_INFO (TABLE_NAME, FIELD_NAME, VAR_TYPE, FIELD_AS_TYPE, FIELD_KIND, ISCALCULATED) VALUES (''NOCOL'', ''C'', ''string'', ''AsString'', 1, 1)');
     try
-      vOut := vGen.UpdateRegions(Region('4', 'x'#13#10) + Region('6', 'x'#13#10) + Region('11', 'x'#13#10), 'NOCOL', False, vCount);
+      { stamped regions of an older generation (1.66 ORMT2-E: 'x' without a hash is hand text and kept) }
+      vOut := vGen.UpdateRegions(HRegion('4', 'x'#13#10) + HRegion('6', 'x'#13#10) + HRegion('11', 'x'#13#10), 'NOCOL', False, vCount);
       Check('C3 no stored column: empty regions, no unused local', vOut = HRegion('4', '') + HRegion('6', '') + HRegion('11', ''), vOut);
     finally
       pRepo.ExecSQL('DELETE FROM DL_FIELDS_INFO WHERE TABLE_NAME = ''NOCOL''');
@@ -328,8 +339,9 @@ var
 begin
   vGen := TOrmGenerator.Create(pRepo);
   try
-    { LF-only lines, a tab, trailing blanks and no final line end outside the regions }
-    vText := 'unit uORDERS;'#10'  x := 1;  '#9#10 + '  {$REGION ''DB-RAD 4''}'#10'stale'#10 +
+    { LF-only lines, a tab, trailing blanks and no final line end outside the regions; 1.66 ORMT2-E: the old body is
+      TableTools output (its with-form line), so the region without a hash is regenerated }
+    vText := 'unit uORDERS;'#10'  x := 1;  '#9#10 + '  {$REGION ''DB-RAD 4''}'#10'      fID:= ID;'#10 +
       '  {$ENDREGION ''DB-RAD 4''}'#10'end.';
     vOut := vGen.UpdateRegions(vText, 'ORDERS', False, vCount);
     vWant := '      var LSource:= TmcORDERS(Source);'#13#10 +
@@ -347,7 +359,7 @@ begin
     Check('B3 no region counted', vCount = 0);
     { 1.55 UPDORM (owner 2026-11-26): a region whose id update-orm does not generate is hand code, kept byte for
       byte; the known regions of the unit are still updated. TableTools emptied such a region (1.53.1 refused the unit). }
-    vText := Region('99', 'keep?'#13#10) + Region('4', 'stale'#13#10);
+    vText := Region('99', 'keep?'#13#10) + Region('4', '      fID:= ID;'#13#10);
     vWant := Region('99', 'keep?'#13#10) + Updated(Region('4', ''));
     CheckText('B4 unknown region id: kept as it is, region 4 updated', Updated(vText), vWant);
     Check('B4a only region 4 is counted', vCount = 1, IntToStr(vCount));
@@ -362,7 +374,7 @@ begin
     CheckText('B4f an unknown id whose marker shares its line is kept', Updated(vText), vText);
     vText := '{$REGION ''DB-RAD 99''}'#13#10'hand'#13#10'{$ENDREGION ''DB-RAD 98''}'#13#10;
     CheckText('B4g two unknown ids on one pair: kept', Updated(vText), vText);
-    vText := '{$REGION ''DB-RAD 99''}'#13#10'hand'#13#10 + Region('4', 'stale'#13#10) + 'hand2'#13#10'{$ENDREGION ''DB-RAD 99''}'#13#10;
+    vText := '{$REGION ''DB-RAD 99''}'#13#10'hand'#13#10 + Region('4', '      fID:= ID;'#13#10) + 'hand2'#13#10'{$ENDREGION ''DB-RAD 99''}'#13#10;
     vWant := '{$REGION ''DB-RAD 99''}'#13#10'hand'#13#10 + Updated(Region('4', '')) + 'hand2'#13#10'{$ENDREGION ''DB-RAD 99''}'#13#10;
     CheckText('B4h a known region inside an unknown one: updated, the hand code around it kept', Updated(vText), vWant);
     { an unknown id still refuses where a KNOWN region's bounds or content depend on it }
@@ -387,19 +399,25 @@ begin
     Refused('B14 a conditional ends inside', '{$IFDEF X}'#13#10'{$REGION ''DB-RAD 1''}'#13#10'x'#13#10'{$ENDIF}'#13#10'{$ENDREGION ''DB-RAD 1''}'#13#10, 'conditional');
     Refused('B14b an $ELSE inside', '{$IFDEF X}'#13#10'{$REGION ''DB-RAD 1''}'#13#10'x'#13#10'{$ELSE}'#13#10'{$ENDREGION ''DB-RAD 1''}'#13#10'{$ENDIF}'#13#10, 'conditional');
     Refused('B15 a comment left open', Region('1', '') + '{ x', 'has no end');
-    vText := '{$IFDEF X}'#13#10 + Region('15', '{$IFDEF Y}a{$ELSE}b{$ENDIF}'#13#10) + '{$ENDIF}'#13#10;
+    { a stamped region of an older generation is regenerated; 1.66 ORMT2-E: without a hash the conditional is hand code (B14d) }
+    vText := '{$IFDEF X}'#13#10 + HRegion('15', '{$IFDEF Y}a{$ELSE}b{$ENDIF}'#13#10) + '{$ENDIF}'#13#10;
     CheckText('B14c a whole conditional inside, and around (control)', Updated(vText), '{$IFDEF X}'#13#10 + HRegion('15', '') + '{$ENDIF}'#13#10);
+    vText := '{$IFDEF X}'#13#10 + Region('15', '{$IFDEF Y}a{$ELSE}b{$ENDIF}'#13#10) + '{$ENDIF}'#13#10;
+    CheckText('B14d the same region without a hash: not refused, kept byte for byte', Updated(vText), vText);
+    Check('B14e and named', string.Join(',', vGen.KeptEdited) = '15', string.Join(',', vGen.KeptEdited));
     { copies that are not regions }
     vText := '(*'#13#10 + Region('1', 'old'#13#10) + '*)'#13#10;
     CheckText('B16 a region in a block comment is text', Updated(vText), vText);
     vText := 's := '''''''#13#10 + Region('1', 'old'#13#10) + '  '''''';'#13#10;
     CheckText('B17 a region in a multi-line string is text', Updated(vText), vText);
-    vText := '{$REGION ''DB-RAD 15''}'#13#10'(*'#13#10'{$ENDREGION ''DB-RAD 15''}'#13#10'*)'#13#10'x'#13#10'{$ENDREGION ''DB-RAD 15''}'#13#10'hand'#13#10;
+    { stamped with the hash of its body (1.66 ORMT2-E: without one, 'x' is hand text and the region is kept) }
+    vText := '(*'#13#10'{$ENDREGION ''DB-RAD 15''}'#13#10'*)'#13#10'x'#13#10;
+    vText := '{$REGION ''DB-RAD 15 hash=' + HashOf(vText) + '''}'#13#10 + vText + '{$ENDREGION ''DB-RAD 15''}'#13#10'hand'#13#10;
     CheckText('B18 the end in a comment is not the end', Updated(vText), '{$REGION ''DB-RAD 15 hash=' + HashOf('') + '''}'#13#10'{$ENDREGION ''DB-RAD 15''}'#13#10'hand'#13#10);
     vText := '{$REGION ''DB-RAD''}'#13#10'hand'#13#10'{$ENDREGION}'#13#10'{$REGION ''DB-RADIUS''}'#13#10'hand'#13#10'{$ENDREGION ''DB-RADIUS''}'#13#10;
     CheckText('B19 DB-RAD without an id, another word: hand regions', Updated(vText), vText);
     { DLFR n is DB-RAD n, never by prefix }
-    CheckText('B20 DLFR n', Updated(Region('4', 'old'#13#10).Replace('DB-RAD', 'DLFR')), Updated(Region('4', '')).Replace('DB-RAD', 'DLFR'));
+    CheckText('B20 DLFR n', Updated(Region('4', '      fID:= ID;'#13#10).Replace('DB-RAD', 'DLFR')), Updated(Region('4', '')).Replace('DB-RAD', 'DLFR'));
     Check('B20b counted', vCount = 1, IntToStr(vCount));
     Check('B20c control: region 4 is not empty', Updated(Region('4', '')) <> Region('4', ''));
     vText := '{$REGION ''DLFR 2a hash=0123456789abcdef''}'#13#10'keep'#13#10'{$ENDREGION ''DLFR 2a''}'#13#10'{$REGION ''DLFR 2a''}'#13#10'keep'#13#10'{$ENDREGION ''DLFR 2a''}'#13#10 +
@@ -407,9 +425,19 @@ begin
     CheckText('B21 the other DLFR regions are untouched', Updated(vText), vText);
     Check('B21b line by line too', not IsOrmRegionStart('{$REGION ''DLFR 2a hash=0123456789abcdef''}', vOut) and not IsOrmRegionStart('{$REGION ''DLFR 2a''}', vOut) and
       IsOrmRegionStart('{$REGION ''DLFR 2''}', vOut) and (vOut = '2') and IsOrmRegionEnd('{$ENDREGION ''DLFR CL-KEY''}') and not IsOrmRegionEnd('{$ENDREGION ''DLFR 2a''}'));
-    CheckText('B22 mixed spellings of the ends are fine', Updated('{$REGION ''DB-RADa 15''}'#13#10'x'#13#10'{$ENDREGION ''DB-RAD 15''}'#13#10), '{$REGION ''DB-RADa 15 hash=' + HashOf('') + '''}'#13#10'{$ENDREGION ''DB-RAD 15''}'#13#10);
-    { 1.55 UPDORM Q2: the hash of each numbered region }
-    CheckText('H1 a legacy marker without a hash: overwritten and stamped', Updated(Region('4', 'stale'#13#10)), HRegion('4', vBody4));
+    CheckText('B22 mixed spellings of the ends are fine', Updated('{$REGION ''DB-RADa 15 hash=' + HashOf('x'#13#10) + '''}'#13#10'x'#13#10'{$ENDREGION ''DB-RAD 15''}'#13#10),
+      '{$REGION ''DB-RADa 15 hash=' + HashOf('') + '''}'#13#10'{$ENDREGION ''DB-RAD 15''}'#13#10);
+    { 1.55 UPDORM Q2: the hash of each numbered region; 1.66 ORMT2-E: a legacy body is regenerated only when it is
+      generator output (here the TableTools with-form lines), hand text in it is kept and named }
+    CheckText('H1 a legacy marker without a hash over generator output: overwritten and stamped',
+      Updated(Region('4', '      fID:= ID;'#13#10'      fNAME:= NAME;'#13#10)), HRegion('4', vBody4));
+    CheckText('H1b a legacy marker without a hash over a hand line: kept byte for byte', Updated(Region('4', '      fID:= ID;'#13#10'stale'#13#10)),
+      Region('4', '      fID:= ID;'#13#10'stale'#13#10));
+    Check('H1c and named with the hand line only', (Length(vGen.KeptForeign) = 1) and (vGen.KeptForeign[0].Id = '4') and
+      (string.Join(',', vGen.KeptForeign[0].Lines) = 'stale') and (string.Join(',', vGen.KeptEdited) = '4'), string.Join(',', vGen.KeptEdited));
+    vGen.OverwriteEdited := ['4'];
+    CheckText('H1d OverwriteEdited 4: the hand line is overwritten and stamped', Updated(Region('4', '      fID:= ID;'#13#10'stale'#13#10)), HRegion('4', vBody4));
+    vGen.OverwriteEdited := nil;
     CheckText('H2 a stamped, intact region: a second run changes nothing', Updated(HRegion('4', vBody4)), HRegion('4', vBody4));
     Check('H2b nothing kept', Length(vGen.KeptEdited) = 0);
     CheckText('H3 an intact region of an older generation: overwritten', Updated(HRegion('4', 'stale'#13#10)), HRegion('4', vBody4));
@@ -424,7 +452,10 @@ begin
     CheckText('H4 a hand-edited region is kept byte for byte', Updated(vText), vText);
     Check('H4b and named', (Length(vGen.KeptEdited) = 1) and (vGen.KeptEdited[0] = '4'), string.Join(',', vGen.KeptEdited));
     Check('H4c control: the edit is real', vText <> HRegion('4', vBody4));
-    CheckText('H5 a hand-edited region beside a legacy one: that one updated', Updated(vText + Region('15', 'x'#13#10)), vText + HRegion('15', ''));
+    { 1.66 ORMT2-E: the legacy one holds generator output (the TableTools with-form line of region 6) }
+    vWant := vText + Updated(Region('6', ''));
+    CheckText('H5 a hand-edited region beside a legacy one: that one updated', Updated(vText + Region('6', '      ID:= fID;'#13#10)), vWant);
+    Check('H5b control: region 6 was regenerated', not vWant.Contains('ID:= fID;'), vWant);
     vGen.OverwriteEdited := ['5'];
     CheckText('H6 OverwriteEdited of another id: still kept', Updated(vText), vText);
     vGen.OverwriteEdited := ['4'];
@@ -929,9 +960,16 @@ begin
       vNotes.Clear;
       Check('W1c upgrade-orm-headers reads renumbered regions', (UpgradeOrmHeaderText(vBefore.Replace('DB-RAD', 'DLFR'), 'TRAP', vNotes) =
         UpgradeOrmHeaderText(vBefore, 'TRAP', vNotes).Replace('DB-RAD', 'DLFR')) and (UpgradeOrmHeaderText(vBefore, 'TRAP', vNotes) <> vBefore), vNotes.Text);
-      TFile.WriteAllText(vFile, vBefore.Replace('if not (Source is TmcTRAP) then inherited', 'if Source is not TmcTRAP then inherited').Replace('with Source as TmcTRAP do', ''), TEncoding.ASCII);
+      vGot := vBefore.Replace('if not (Source is TmcTRAP) then inherited', 'if Source is not TmcTRAP then inherited').Replace('with Source as TmcTRAP do', '');
+      { 1.66 ORMT2-E: region 4 (no hash) holds the TableTools with-form line of the column -- generator output }
+      TFile.WriteAllText(vFile, vGot.Replace('      x'#13#10, '      fSOURCE:= SOURCE;'#13#10), TEncoding.ASCII);
       vNotes.Clear;
       Check('W2 under the new header it is regenerated', (Length(PlanUpdateOrm(pRepo, vDir, '', '', ['TRAP'], vNotes)) = 2) and (vNotes.Count = 0), vNotes.Text);
+      TFile.WriteAllText(vFile, vGot, TEncoding.ASCII);
+      vNotes.Clear;
+      PlanUpdateOrm(pRepo, vDir, '', '', ['TRAP'], vNotes);
+      Check('W2b a hand line in it instead: region 4 refused and the line named', (vNotes.Count = 1) and
+        vNotes[0].Contains('REFUSED region 4, hand code in a region without a hash') and vNotes[0].Contains('the first: x)'), vNotes.Text);
     finally
       pRepo.ExecSQL('DELETE FROM DL_FIELDS_INFO WHERE TABLE_NAME = ''TRAP''');
     end;
