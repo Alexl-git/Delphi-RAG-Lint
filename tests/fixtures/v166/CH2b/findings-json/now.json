@@ -1,0 +1,82 @@
+[
+  {
+    "rule": "empty-except",
+    "severity": "warning",
+    "file_path": "C:\\moved\\FMBusy.pas",
+    "start_line": 20,
+    "start_col": 3,
+    "end_line": 20,
+    "end_col": 9,
+    "message": "Empty except block"
+  },
+  {
+    "rule": "empty-except",
+    "severity": "warning",
+    "file_path": "C:\\moved\\FMBusy.pas",
+    "start_line": 24,
+    "start_col": 3,
+    "end_line": 24,
+    "end_col": 9,
+    "message": "Empty except block"
+  },
+  {
+    "rule": "try-except-swallowed",
+    "severity": "warning",
+    "file_path": "C:\\moved\\FMBusy.pas",
+    "start_line": 20,
+    "start_col": 3,
+    "end_line": 20,
+    "end_col": 9,
+    "message": "Exception silently swallowed"
+  },
+  {
+    "rule": "unused-local",
+    "severity": "hint",
+    "file_path": "C:\\moved\\FMBusy.pas",
+    "start_line": 14,
+    "start_col": 3,
+    "end_line": 14,
+    "end_col": 9,
+    "message": "Unused1 unused"
+  },
+  {
+    "rule": "unused-local",
+    "severity": "hint",
+    "file_path": "C:\\moved\\FMBusy.pas",
+    "start_line": 15,
+    "start_col": 3,
+    "end_line": 15,
+    "end_col": 9,
+    "message": "Unused2 unused"
+  },
+  {
+    "rule": "fixture-error",
+    "severity": "error",
+    "file_path": "C:\\moved\\FMBusy.pas",
+    "start_line": 12,
+    "start_col": 3,
+    "end_line": 12,
+    "end_col": 9,
+    "message": "an error"
+  },
+  {
+    "rule": "magic-literal",
+    "severity": "info",
+    "file_path": "C:\\moved\\FMBig.pas",
+    "start_line": 20,
+    "start_col": 3,
+    "end_line": 20,
+    "end_col": 9,
+    "message": "magic 7"
+  },
+  {
+    "rule": "empty-except",
+    "severity": "warning",
+    "file_path": "C:\\moved\\Outside.pas",
+    "start_line": 5,
+    "start_col": 3,
+    "end_line": 5,
+    "end_col": 9,
+    "message": "Empty except block"
+  }
+]

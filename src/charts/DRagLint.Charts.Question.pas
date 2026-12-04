@@ -590,7 +590,7 @@ const
   V156_CAPTION = 1;
   V156_LEFT = 2;
   V156_RIGHT = 3;
-  V156_QUESTIONS: array[0..13] of array[V156_ID..V156_RIGHT] of string = (
+  V156_QUESTIONS: array[0..15] of array[V156_ID..V156_RIGHT] of string = (
     ('class-diagram', 'Class diagram of this type...', 'classes', 'relations'),
     ('sequence', 'Sequence of calls in this routine...', 'calls', 'participants'),
     ('control-flow', 'Control flow of this routine...', 'nodes', 'edges'),
@@ -609,7 +609,10 @@ const
     ('field-journey', 'Field journey: column to save path...', 'controls', 'writers'),
     { v166 CH2a }
     ('table-relations', 'Table relations (foreign keys and lookups)...', 'tables', 'relations'),
-    ('form-data-map', 'Form data map (datasets, sources, bound controls)...', 'datasets', 'bound controls'));
+    ('form-data-map', 'Form data map (datasets, sources, bound controls)...', 'datasets', 'bound controls'),
+    { v166 CH2b }
+    ('findings-map', 'Findings map: lint findings per unit (treemap)...', 'units', 'with findings'),
+    ('thread-map', 'Thread map: what thread code touches...', 'thread entries', 'UI touches off the main thread'));
   NO_ROW = -1;
 
 var
