@@ -228,6 +228,9 @@ type
       FQInsertSymbol         : TFDQuery     ;
       FQInsertTrigram        : TFDQuery     ;
       FQInsertRef            : TFDQuery     ;
+      FRefSlots              : TArray<Integer>; { 1.68 STORE2: FQInsertRef's params by position, resolved once (ParamSlots) }
+      FSymInsSlots           : TArray<Integer>; { 1.68 STORE2: FQInsertSymbol's BindSymbolParams params by position }
+      FSymUpdSlots           : TArray<Integer>; { 1.68 STORE2: FQUpdateSymbol's BindSymbolParams params by position }
       FQInsertCallEdge       : TFDQuery     ;
       FQSetRefSymbol         : TFDQuery     ;
       FQInsertMemberAccess   : TFDQuery     ; { 2026-09-16: member_accesses writer }
@@ -1163,7 +1166,7 @@ type
       procedure CollectScopeReach(const AIdSetSql: string; AFileId: Int64);
       procedure LoadSymbolClaims(AFileId: Int64);
       procedure ClearEmitOwnedSymbolRows(AFileId: Int64);
-      procedure BindSymbolParams(AQ: TFDQuery; const ASymbol: TSymbol);
+      procedure BindSymbolParams(AQ: TFDQuery; var ASlots: TArray<Integer>; const ASymbol: TSymbol);
       procedure FillSymIdSet(const AIds: TList<Int64>);
       { SEARCHFAST: see the notes at the bodies. }
       procedure CorrectFtsShadowStats;
@@ -6159,11 +6162,22 @@ begin
   Result:= FHasDataFlows = 1;
 end;
 
+{ 1.68 STORE2: one array-DML execution per DF_PUT_CHUNK rows instead of one ExecSQL per row (the
+  rows, their order and so their ids are unchanged -- golden_store_diff proves it). The params are
+  fetched once per call, not by name per row. }
 procedure TSQLiteSymbolStore.PutDataFlows(const AToken: TFileTxToken; const ARows: TArray<TDataFlowRow>);
+const
+  DF_PUT_CHUNK = 512; { rows per array-DML execution; the param arrays are sized once, at prepare }
 var
-  R: TDataFlowRow;
+  R   : TDataFlowRow;
+  P   : array[0..16] of TFDParam;
+  Done: Integer;
+  N   : Integer;
+  K   : Integer;
+  Val : Boolean;
 begin
   if (Length(ARows) = 0) or not HasDataFlows then Exit;
+  Val:= HasDataFlowValClass;
   if FQPutDataFlows = nil then
   begin
     FQPutDataFlows:= TFDQuery.Create(nil);
@@ -6186,28 +6200,54 @@ begin
     FQPutDataFlows.ParamByName('vl' ).DataType:= ftInteger;
     FQPutDataFlows.ParamByName('cd' ).DataType:= ftInteger;
     if HasDataFlowValClass then FQPutDataFlows.ParamByName('vc').DataType:= ftWideString;
+    FQPutDataFlows.Params.ArraySize:= DF_PUT_CHUNK;
     FQPutDataFlows.Prepare;
   end;
-  for R in ARows do
+  P[0] := FQPutDataFlows.ParamByName('fid');
+  P[1] := FQPutDataFlows.ParamByName('sid');
+  P[2] := FQPutDataFlows.ParamByName('own');
+  P[3] := FQPutDataFlows.ParamByName('dk' );
+  P[4] := FQPutDataFlows.ParamByName('dl' );
+  P[5] := FQPutDataFlows.ParamByName('dc' );
+  P[6] := FQPutDataFlows.ParamByName('di' );
+  P[7] := FQPutDataFlows.ParamByName('dn' );
+  P[8] := FQPutDataFlows.ParamByName('dr' );
+  P[9] := FQPutDataFlows.ParamByName('sk' );
+  P[10]:= FQPutDataFlows.ParamByName('si' );
+  P[11]:= FQPutDataFlows.ParamByName('sl' );
+  P[12]:= FQPutDataFlows.ParamByName('sc' );
+  P[13]:= FQPutDataFlows.ParamByName('sn' );
+  P[14]:= FQPutDataFlows.ParamByName('vl' );
+  P[15]:= FQPutDataFlows.ParamByName('cd' );
+  P[16]:= nil;
+  if Val then P[16]:= FQPutDataFlows.ParamByName('vc');
+  Done:= 0;
+  while Done < Length(ARows) do
   begin
-    FQPutDataFlows.ParamByName('fid').AsLargeInt  := AToken.FileId;
-    FQPutDataFlows.ParamByName('sid').AsLargeInt  := R.SymbolId;
-    FQPutDataFlows.ParamByName('own').AsLargeInt  := R.OwnerId;
-    FQPutDataFlows.ParamByName('dk' ).AsWideString:= R.DstKind;
-    FQPutDataFlows.ParamByName('dl' ).AsInteger   := R.DstLine;
-    FQPutDataFlows.ParamByName('dc' ).AsInteger   := R.DstCol;
-    FQPutDataFlows.ParamByName('di' ).AsInteger   := R.DstIndex;
-    FQPutDataFlows.ParamByName('dn' ).AsWideString:= R.DstName;
-    FQPutDataFlows.ParamByName('dr' ).AsWideString:= R.DstReceiver;
-    FQPutDataFlows.ParamByName('sk' ).AsWideString:= R.SrcKind;
-    FQPutDataFlows.ParamByName('si' ).AsInteger   := R.SrcIndex;
-    FQPutDataFlows.ParamByName('sl' ).AsInteger   := R.SrcLine;
-    FQPutDataFlows.ParamByName('sc' ).AsInteger   := R.SrcCol;
-    FQPutDataFlows.ParamByName('sn' ).AsWideString:= R.SrcName;
-    FQPutDataFlows.ParamByName('vl' ).AsInteger   := Ord(R.ViaLocal);
-    FQPutDataFlows.ParamByName('cd' ).AsInteger   := Ord(R.Cond);
-    if HasDataFlowValClass then FQPutDataFlows.ParamByName('vc').AsWideString:= R.ValClass;
-    FQPutDataFlows.ExecSQL;
+    N:= Min(DF_PUT_CHUNK, Length(ARows) - Done);
+    for K:= 0 to N - 1 do
+    begin
+      R:= ARows[Done + K];
+      P[0] .AsLargeInts[K]  := AToken.FileId;
+      P[1] .AsLargeInts[K]  := R.SymbolId;
+      P[2] .AsLargeInts[K]  := R.OwnerId;
+      P[3] .AsWideStrings[K]:= R.DstKind;
+      P[4] .AsIntegers[K]   := R.DstLine;
+      P[5] .AsIntegers[K]   := R.DstCol;
+      P[6] .AsIntegers[K]   := R.DstIndex;
+      P[7] .AsWideStrings[K]:= R.DstName;
+      P[8] .AsWideStrings[K]:= R.DstReceiver;
+      P[9] .AsWideStrings[K]:= R.SrcKind;
+      P[10].AsIntegers[K]   := R.SrcIndex;
+      P[11].AsIntegers[K]   := R.SrcLine;
+      P[12].AsIntegers[K]   := R.SrcCol;
+      P[13].AsWideStrings[K]:= R.SrcName;
+      P[14].AsIntegers[K]   := Ord(R.ViaLocal);
+      P[15].AsIntegers[K]   := Ord(R.Cond);
+      if Val then P[16].AsWideStrings[K]:= R.ValClass;
+    end;
+    FQPutDataFlows.Execute(N);
+    Inc(Done, N);
   end;
 end;
 
@@ -12457,38 +12497,79 @@ begin
   for Id in Claims.FOldName.Keys do AddName(Claims.FOldName[Id], Claims.FOldKind[Id], FScopeTypesBefore, False);
   for Id in Claims.FNewName.Keys do AddName(Claims.FNewName[Id], Claims.FNewKind[Id], FScopeTypesAfter, False);
 end;
-{ The parameters FQInsertSymbol and FQUpdateSymbol share (all but :fid / :id). }
-procedure TSQLiteSymbolStore.BindSymbolParams(AQ: TFDQuery; const ASymbol: TSymbol);
+{ 1.68 STORE2: the positions of AQ's named params, resolved by name ONCE. FireDAC's ParamByName is a
+  linear AnsiSameText scan of the statement's params, paid per param per row on a writer that runs
+  once per ref; the position of a param in an unchanged SQL text never moves. }
+function ParamSlots(AQ: TFDQuery; const ANames: array of string): TArray<Integer>;
 begin
-  AQ.ParamByName('pid').DataType:= ftLargeint;
-  if ASymbol.ParentId >= 0 then AQ.ParamByName('pid').AsLargeInt:= ASymbol.ParentId
-  else AQ.ParamByName('pid').Clear;
-  AQ.ParamByName('kind').AsWideString:= ASymbol.Kind.ToText;
-  AQ.ParamByName('name' ).AsWideString := ASymbol.Name;
-  AQ.ParamByName('qname').AsWideString := ASymbol.QualifiedName;
-  AQ.ParamByName('sig'  ).AsWideString := ASymbol.Signature;
-  AQ.ParamByName('mods' ).AsWideString := ASymbol.Modifiers;
-  AQ.ParamByName('sec'  ).AsWideString := ASymbol.Section;
+  SetLength(Result, Length(ANames));
+  for var I:= 0 to High(ANames) do Result[I]:= AQ.ParamByName(ANames[I]).Index;
+end;
+
+{ The parameters FQInsertSymbol and FQUpdateSymbol share (all but :fid / :id), in ParamSlots order. }
+const
+  SYM_PARAM_NAMES: array[0..20] of string = ('pid', 'kind', 'name', 'qname', 'sig', 'mods', 'sec', 'her', 'virt', 'ish',
+    'sl', 'sc', 'el', 'ec', 'isl', 'iel', 'pa', 'dirs', 'vexp', 'gp', 'iscm');
+
+procedure TSQLiteSymbolStore.BindSymbolParams(AQ: TFDQuery; var ASlots: TArray<Integer>; const ASymbol: TSymbol);
+const
+  { ASlots order -- SYM_PARAM_NAMES }
+  SP_PID  = 0;
+  SP_KIND = 1;
+  SP_NAME = 2;
+  SP_QNAME= 3;
+  SP_SIG  = 4;
+  SP_MODS = 5;
+  SP_SEC  = 6;
+  SP_HER  = 7;
+  SP_VIRT = 8;
+  SP_ISH  = 9;
+  SP_SL   = 10;
+  SP_SC   = 11;
+  SP_EL   = 12;
+  SP_EC   = 13;
+  SP_ISL  = 14;
+  SP_IEL  = 15;
+  SP_PA   = 16;
+  SP_DIRS = 17;
+  SP_VEXP = 18;
+  SP_GP   = 19;
+  SP_ISCM = 20;
+var
+  P: TFDParams;
+begin
+  { 1.68 STORE2: params by position, resolved once per statement (ParamSlots) }
+  if ASlots = nil then ASlots:= ParamSlots(AQ, SYM_PARAM_NAMES);
+  P:= AQ.Params;
+  P[ASlots[SP_PID]].DataType:= ftLargeint;
+  if ASymbol.ParentId >= 0 then P[ASlots[SP_PID]].AsLargeInt:= ASymbol.ParentId
+  else P[ASlots[SP_PID]].Clear;
+  P[ASlots[SP_KIND]].AsWideString:= ASymbol.Kind.ToText;
+  P[ASlots[SP_NAME]] .AsWideString := ASymbol.Name;
+  P[ASlots[SP_QNAME]].AsWideString := ASymbol.QualifiedName;
+  P[ASlots[SP_SIG]]  .AsWideString := ASymbol.Signature;
+  P[ASlots[SP_MODS]] .AsWideString := ASymbol.Modifiers;
+  P[ASlots[SP_SEC]]  .AsWideString := ASymbol.Section;
   { v11: NULL when no ancestors so non-class/interface rows stay clean. }
-  AQ.ParamByName('her'  ).DataType := ftString;
-  if ASymbol.Heritage <> '' then AQ.ParamByName('her').AsWideString:= ASymbol.Heritage
-  else AQ.ParamByName('her').Clear;
-  AQ.ParamByName('virt' ).AsInteger:= Ord(ASymbol.IsVirtual); { v12 }
-  AQ.ParamByName('ish'  ).AsInteger:= Ord(ASymbol.IsHelper); { v15 }
-  AQ.ParamByName('sl'   ).AsInteger:= ASymbol.StartLine;
-  AQ.ParamByName('sc'   ).AsInteger:= ASymbol.StartCol;
-  AQ.ParamByName('el'   ).AsInteger:= ASymbol.EndLine;
-  AQ.ParamByName('ec'   ).AsInteger:= ASymbol.EndCol;
-  AQ.ParamByName('isl'  ).AsInteger:= ASymbol.ImplStartLine; { v9 }
-  AQ.ParamByName('iel'  ).AsInteger:= ASymbol.ImplEndLine; { v9 }
+  P[ASlots[SP_HER]]  .DataType := ftString;
+  if ASymbol.Heritage <> '' then P[ASlots[SP_HER]].AsWideString:= ASymbol.Heritage
+  else P[ASlots[SP_HER]].Clear;
+  P[ASlots[SP_VIRT]] .AsInteger:= Ord(ASymbol.IsVirtual); { v12 }
+  P[ASlots[SP_ISH]]  .AsInteger:= Ord(ASymbol.IsHelper); { v15 }
+  P[ASlots[SP_SL]]   .AsInteger:= ASymbol.StartLine;
+  P[ASlots[SP_SC]]   .AsInteger:= ASymbol.StartCol;
+  P[ASlots[SP_EL]]   .AsInteger:= ASymbol.EndLine;
+  P[ASlots[SP_EC]]   .AsInteger:= ASymbol.EndCol;
+  P[ASlots[SP_ISL]]  .AsInteger:= ASymbol.ImplStartLine; { v9 }
+  P[ASlots[SP_IEL]]  .AsInteger:= ASymbol.ImplEndLine; { v9 }
   { v17 (Task 6/R1): a property's read/write accessor shape (ro/rw/wo). Stored
     NULL when '' -- both for every non-property symbol AND for a bare
     property redeclaration -- so an un-re-indexed pre-v17 row and a bare
     redeclaration both read back NULL, which proptree treats as writable/
     inherit-up-tree. Mirrors the heritage NULL-when-empty pattern above. }
-  AQ.ParamByName('pa'   ).DataType := ftString;
-  if ASymbol.PropAccess <> '' then AQ.ParamByName('pa').AsWideString:= ASymbol.PropAccess
-  else AQ.ParamByName('pa').Clear;
+  P[ASlots[SP_PA]]   .DataType := ftString;
+  if ASymbol.PropAccess <> '' then P[ASlots[SP_PA]].AsWideString:= ASymbol.PropAccess
+  else P[ASlots[SP_PA]].Clear;
   { v22: directives is bound as a STRING ALWAYS, INCLUDING the empty one -- the
     opposite of the heritage/prop_access NULL-when-empty idiom directly above,
     and the difference is load-bearing rather than an inconsistency.
@@ -12498,16 +12579,16 @@ begin
     not null -- unassertable. DataType is set explicitly for the same reason the
     heritage idiom sets it: without it FireDAC can infer the type from a null
     value and bind an empty string as NULL anyway. }
-  AQ.ParamByName('dirs' ).DataType := ftString;
-  AQ.ParamByName('dirs' ).AsWideString := ASymbol.Directives;
-  AQ.ParamByName('vexp' ).AsInteger:= Ord(ASymbol.VisExplicit);
+  P[ASlots[SP_DIRS]] .DataType := ftString;
+  P[ASlots[SP_DIRS]] .AsWideString := ASymbol.Directives;
+  P[ASlots[SP_VEXP]] .AsInteger:= Ord(ASymbol.VisExplicit);
   { v23: generic_params follows the prop_access NULL-when-empty idiom -- NULL
     means "not generic", and no consumer needs to tell that from "pre-v23 row"
     because the extractor bump re-parses every row anyway. }
-  AQ.ParamByName('gp'   ).DataType := ftString;
-  if ASymbol.GenericParams <> '' then AQ.ParamByName('gp').AsWideString:= ASymbol.GenericParams
-  else AQ.ParamByName('gp').Clear;
-  AQ.ParamByName('iscm' ).AsInteger:= Ord(ASymbol.IsClassMethod); { 1.40: always 0/1, NULL only on an older row }
+  P[ASlots[SP_GP]]   .DataType := ftString;
+  if ASymbol.GenericParams <> '' then P[ASlots[SP_GP]].AsWideString:= ASymbol.GenericParams
+  else P[ASlots[SP_GP]].Clear;
+  P[ASlots[SP_ISCM]] .AsInteger:= Ord(ASymbol.IsClassMethod); { 1.40: always 0/1, NULL only on an older row }
 end;
 
 function TSQLiteSymbolStore.OpenFileTx(const APath: string; AMtimeUnix: Int64; const ASha: string; const ALanguage: string): TFileTxToken;
@@ -12695,7 +12776,7 @@ begin
       end
       else
       begin
-        BindSymbolParams(FQUpdateSymbol, ASymbol);
+        BindSymbolParams(FQUpdateSymbol, FSymUpdSlots, ASymbol);
         FQUpdateSymbol.ParamByName('fid').AsLargeInt:= AToken.FileId;
         FQUpdateSymbol.ParamByName('id' ).AsLargeInt:= OldId;
         FQUpdateSymbol.ExecSQL;
@@ -12721,7 +12802,7 @@ begin
     end;
   end;
   FQInsertSymbol.ParamByName('fid').AsLargeInt:= AToken.FileId;
-  BindSymbolParams(FQInsertSymbol, ASymbol);
+  BindSymbolParams(FQInsertSymbol, FSymInsSlots, ASymbol);
   FQInsertSymbol.ExecSQL;
   Result:= FConn.GetLastAutoGenValue('');
   if Claims <> nil then
@@ -12746,31 +12827,51 @@ begin
 end; // function
 
 procedure TSQLiteSymbolStore.UpsertReference(const AToken: TFileTxToken; const ARef: TReference);
+const
+  { FRefSlots order -- the names passed to ParamSlots below }
+  RP_SID  = 0;
+  RP_FID  = 1;
+  RP_KIND = 2;
+  RP_NAME = 3;
+  RP_SL   = 4;
+  RP_SC   = 5;
+  RP_EL   = 6;
+  RP_EC   = 7;
+  RP_ESID = 8;
+  RP_RCV  = 9;
+  RP_AM   = 10;
+var
+  P: TFDParams;
+  S: TArray<Integer>;
 begin
   if FClaims <> nil then FinishSymbolClaims; { 1.53.0 GH18: the symbol phase is over }
-  FQInsertRef.ParamByName('sid').DataType:= ftLargeint;
-  if ARef.SymbolId > 0 then FQInsertRef.ParamByName('sid').AsLargeInt:= ARef.SymbolId
-  else FQInsertRef.ParamByName('sid').Clear;
-  FQInsertRef.ParamByName('fid' ).AsLargeInt:= AToken.FileId;
-  FQInsertRef.ParamByName('kind').AsWideString  := ARef  .Kind;
-  FQInsertRef.ParamByName('name').AsWideString  := ARef  .NameText;
-  FQInsertRef.ParamByName('sl'  ).AsInteger := ARef  .StartLine;
-  FQInsertRef.ParamByName('sc'  ).AsInteger := ARef  .StartCol;
-  FQInsertRef.ParamByName('el'  ).AsInteger := ARef  .EndLine;
-  FQInsertRef.ParamByName('ec'  ).AsInteger := ARef  .EndCol;
+  if FRefSlots = nil then
+    FRefSlots:= ParamSlots(FQInsertRef, ['sid', 'fid', 'kind', 'name', 'sl', 'sc', 'el', 'ec', 'esid', 'rcv', 'am']);
+  P:= FQInsertRef.Params;
+  S:= FRefSlots;
+  P[S[RP_SID]].DataType:= ftLargeint;
+  if ARef.SymbolId > 0 then P[S[RP_SID]].AsLargeInt:= ARef.SymbolId
+  else P[S[RP_SID]].Clear;
+  P[S[RP_FID ]].AsLargeInt  := AToken.FileId;
+  P[S[RP_KIND]].AsWideString:= ARef.Kind;
+  P[S[RP_NAME]].AsWideString:= ARef.NameText;
+  P[S[RP_SL  ]].AsInteger   := ARef.StartLine;
+  P[S[RP_SC  ]].AsInteger   := ARef.StartCol;
+  P[S[RP_EL  ]].AsInteger   := ARef.EndLine;
+  P[S[RP_EC  ]].AsInteger   := ARef.EndCol;
   { v13 (v0.82): enclosing routine id; NULL when the ref is in no routine body. }
-  FQInsertRef.ParamByName('esid').DataType:= ftLargeint;
-  if ARef.EnclosingSymbolId > 0 then FQInsertRef.ParamByName('esid').AsLargeInt:= ARef.EnclosingSymbolId
-  else FQInsertRef.ParamByName('esid').Clear;
+  P[S[RP_ESID]].DataType:= ftLargeint;
+  if ARef.EnclosingSymbolId > 0 then P[S[RP_ESID]].AsLargeInt:= ARef.EnclosingSymbolId
+  else P[S[RP_ESID]].Clear;
   { N-05: a receiver the PARSER knows (the member of `Self.X`). Empty stays
     NULL -- the call stream fills its own refs later, unchanged. }
-  FQInsertRef.ParamByName('rcv').DataType:= ftString;
-  if ARef.ReceiverText <> '' then FQInsertRef.ParamByName('rcv').AsWideString:= ARef.ReceiverText
-  else FQInsertRef.ParamByName('rcv').Clear;
+  P[S[RP_RCV]].DataType:= ftString;
+  if ARef.ReceiverText <> '' then P[S[RP_RCV]].AsWideString:= ARef.ReceiverText
+  else P[S[RP_RCV]].Clear;
   { 1.63 X6-1: the parser's read / write mode of a member access (REF_ACCESS_*); '' stays NULL. }
-  FQInsertRef.ParamByName('am').DataType:= ftWideString;
-  if ARef.AccessMode <> '' then FQInsertRef.ParamByName('am').AsWideString:= ARef.AccessMode
-  else FQInsertRef.ParamByName('am').Clear;
+  P[S[RP_AM]].DataType:= ftWideString;
+  if ARef.AccessMode <> '' then P[S[RP_AM]].AsWideString:= ARef.AccessMode
+  else P[S[RP_AM]].Clear;
   FQInsertRef.ExecSQL;
 end;
 
@@ -22071,6 +22172,11 @@ begin
   if DelayMs > 0 then Sleep(DelayMs);  // dl:ok sleep-in-vcl@31b4 -- REVIEWED 2026-11-08: test seam in the console engine's resolve pass, no VCL message loop
   Total:= AConn.ExecSQLScalar('SELECT count(*) FROM (' + AQ.SQL.Text + ')');  // dl:ok taint-sql-injection@c459 -- REVIEWED 2026-11-04: AQ.SQL.Text is this store's own literal stream query; the reported source is the DB path, which never reaches SQL text
   BeatStep(AStep, Total);
+  { 1.68 STORE2: every stream reads its rows once, forward (Eof / Next only), so the dataset keeps no
+    row it has passed -- without this FireDAC held every fetched row of a million-row stream in memory
+    until Close. The fetch itself (on demand, rowset by rowset) and so the interleaving with the
+    stream's own writes are unchanged. }
+  AQ.FetchOptions.Unidirectional:= True;
   AQ.Open;  // dl:ok dataset-open-without-close@07d8 -- REVIEWED 2026-11-04: an opener by design; each stream closes and frees its own query
 end;
 
