@@ -1947,6 +1947,7 @@ begin
     else if (Result.Command = 'repo') and (A = '--run') and (i < ParamCount) then Inc(i)
     else if (Result.Command = 'repo') and (A = '--run-dir') and (i < ParamCount) then Inc(i)
     else if (Result.Command = 'repo') and (A = '--no-manifest') then { switch }
+    else if (Result.Command = 'repo') and (A = '--fix-callers') then { 1.66 ORMT2-D: upgrade-orm-headers switch, read by CLI.Repo with ParamStr }
     else if (Result.Command = 'repo') and (A = '--save-form') and (i < ParamCount) then Inc(i) { --table: the gen-param-array branch above already consumes it }
     else raise Exception.Create(UNKNOWN_ARG_PREFIX + A);
     Inc(i);

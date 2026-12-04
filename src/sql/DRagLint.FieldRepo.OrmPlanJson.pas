@@ -50,11 +50,12 @@ end;
 /// <param name="pChange">The planned file.</param>
 /// <param name="pWithDiff">True adds "diff": the dry-run diff text (OrmChangeDiff, '' for an unchanged unit).</param>
 /// <returns>A new object (the caller owns it): "file", "kind" (new / changed / unchanged), "regions" (one
-/// {"id", "differing_lines"} per '&lt;id&gt;: &lt;n&gt;' entry of pChange.Regions), "uses" (pChange.UsesChanges) and,
+/// {"id", "differing_lines"} per '&lt;id&gt;: &lt;n&gt;' entry of pChange.Regions), "uses" (pChange.UsesChanges), "caller_fixes"
+/// (pChange.CallerFixes, upgrade-orm-headers --fix-callers, 1.66) and,
 /// with pWithDiff, "diff".</returns>
 function OrmUnitJson(const pChange: TOrmFileChange; pWithDiff: Boolean): TJSONObject;
 var
-  VRegions, VUses: TJSONArray;
+  VRegions, VUses, VFixes: TJSONArray;
   VRegion: TJSONObject;
   VEntry: string;
   VPos, VCount: Integer;
@@ -81,6 +82,10 @@ begin
   Result.AddPair('uses', VUses);
   for VEntry in pChange.UsesChanges do
     VUses.Add(VEntry);
+  VFixes := TJSONArray.Create;
+  Result.AddPair('caller_fixes', VFixes);
+  for VEntry in pChange.CallerFixes do
+    VFixes.Add(VEntry);
   if pWithDiff then
     Result.AddPair('diff', OrmChangeDiff(pChange));
 end;
