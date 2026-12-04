@@ -36,7 +36,7 @@ try {
 } finally { $env:DRAGLINT_EXE = $null; [IO.Directory]::Delete($w, $true) }
 
 # B. sweep. Files edited by unmerged 1.66 branches keep the old line until INT-166 merged them.
-$Pending = @('run_output_caps.ps1')   # lane/v166-gh-b + int-feat edit it
+$Pending = @()   # INT-166 (INT-FEAT) converted run_output_caps.ps1 after merging gh-b
 $old = 'if (-not $Exe) { $Exe = "$PSScriptRoot\..\..\third_party\' + 'dll-win64\drag-lint.exe" }'   # split so this file never matches itself
 $left = @(Get-ChildItem $PSScriptRoot -Filter 'run_*.ps1' | Where-Object { $Pending -notcontains $_.Name -and ([IO.File]::ReadAllText($_.FullName)).Contains($old) } | ForEach-Object Name)
 Check ("B no runner keeps the dll-win64-only default ({0} left{1})" -f $left.Count, $(if ($left.Count) { ': ' + (($left | Select-Object -First 5) -join ', ') } else { '' })) ($left.Count -eq 0)

@@ -3,7 +3,7 @@
 # says --resolved --name TClass.Method narrows to one class. Also: context usage lists --no-docs once and
 # says --max-callers defaults to 5. Positive control: --name TFoo.Bar --resolved still answers 1.
 param([string]$Exe = '', [string]$WorkDir = '')
-if (-not $Exe) { $Exe = "$PSScriptRoot\..\..\third_party\dll-win64\drag-lint.exe" }
+if (-not $Exe) { $Exe = & "$PSScriptRoot\lib\RunnerDefaultExe.ps1" }   # 1.66: DRAGLINT_EXE, this tree's dll-win64, else its own Debug build
 if (-not $WorkDir) { $WorkDir = Join-Path ([IO.Path]::GetTempPath()) ("dl-v166-gh29-" + $PID) }
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot\g8-common.ps1"

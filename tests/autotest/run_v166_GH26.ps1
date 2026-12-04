@@ -2,7 +2,7 @@
 # Now stderr warns (file + flag), the Done line counts it, and outline / query --name / find-callers
 # on it say it was skipped for size. Positive control: --max-file-kb 0 indexes it and everything answers.
 param([string]$Exe = '', [string]$WorkDir = '')
-if (-not $Exe) { $Exe = "$PSScriptRoot\..\..\third_party\dll-win64\drag-lint.exe" }
+if (-not $Exe) { $Exe = & "$PSScriptRoot\lib\RunnerDefaultExe.ps1" }   # 1.66: DRAGLINT_EXE, this tree's dll-win64, else its own Debug build
 if (-not $WorkDir) { $WorkDir = Join-Path ([IO.Path]::GetTempPath()) ("dl-v166-gh26-" + $PID) }
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot\g8-common.ps1"

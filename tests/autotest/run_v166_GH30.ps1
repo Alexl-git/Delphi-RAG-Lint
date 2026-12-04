@@ -3,7 +3,7 @@
 # on stderr and drops the usages hint (exit stays 1: grep-style EMPTY/NOT FOUND). Positive controls: an
 # uncalled routine keeps the usages hint, a called one answers.
 param([string]$Exe = '', [string]$WorkDir = '')
-if (-not $Exe) { $Exe = "$PSScriptRoot\..\..\third_party\dll-win64\drag-lint.exe" }
+if (-not $Exe) { $Exe = & "$PSScriptRoot\lib\RunnerDefaultExe.ps1" }   # 1.66: DRAGLINT_EXE, this tree's dll-win64, else its own Debug build
 if (-not $WorkDir) { $WorkDir = Join-Path ([IO.Path]::GetTempPath()) ("dl-v166-gh30-" + $PID) }
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot\g8-common.ps1"

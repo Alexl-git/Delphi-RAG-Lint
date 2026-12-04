@@ -2,7 +2,7 @@
 # found" on every call. Verbs that run no lint rules stay quiet now; lint, lint-all, index and resolve-dbs keep it
 # (positive controls). Runs a COPY of the engine with no manifest beside it and APPDATA/cwd outside any config tree.
 param([string]$Exe = '', [string]$WorkDir = '')
-if (-not $Exe) { $Exe = "$PSScriptRoot\..\..\third_party\dll-win64\drag-lint.exe" }
+if (-not $Exe) { $Exe = & "$PSScriptRoot\lib\RunnerDefaultExe.ps1" }   # 1.66: DRAGLINT_EXE, this tree's dll-win64, else its own Debug build
 if (-not $WorkDir) { $WorkDir = Join-Path ([IO.Path]::GetTempPath()) ("dl-v166-gh31-" + $PID) }
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot\g8-common.ps1"

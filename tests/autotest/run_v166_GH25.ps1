@@ -2,7 +2,7 @@
 # Now a changed file gives verdict files-changed (with the reindex remedy) and every readable
 # indexes[] entry carries stale_files. Positive controls: fresh index and a reindexed one stay current, stale_files 0.
 param([string]$Exe = '', [string]$WorkDir = '')
-if (-not $Exe) { $Exe = "$PSScriptRoot\..\..\third_party\dll-win64\drag-lint.exe" }
+if (-not $Exe) { $Exe = & "$PSScriptRoot\lib\RunnerDefaultExe.ps1" }   # 1.66: DRAGLINT_EXE, this tree's dll-win64, else its own Debug build
 if (-not $WorkDir) { $WorkDir = Join-Path ([IO.Path]::GetTempPath()) ("dl-v166-gh25-" + $PID) }
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot\g8-common.ps1"
