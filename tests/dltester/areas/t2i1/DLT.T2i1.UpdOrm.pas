@@ -152,13 +152,13 @@ begin
     var Iu: string:= TPath.Combine(O, 'iORDERS.PAS');
     var Uu: string:= TPath.Combine(O, 'uORDERS.PAS');
     var Iold: string:= 'unit iORDERS;'#13#10#13#10'interface'#13#10#13#10'type'#13#10'  ImcORDERS = interface'#13#10'    [''{7C0D8F0B-3B8C-4F3B-9D36-6B1C0B1F5A11}'']'#13#10 +
-      '    {$REGION ''DB-RAD 2''}'#13#10'    stale;'#13#10'    {$ENDREGION ''DB-RAD 2''}'#13#10 + Hand + '  end;'#13#10#13#10'implementation'#13#10#13#10'end.'#13#10;
+      '    {$REGION ''DB-RAD 2''}'#13#10'    /// <summary>'#13#10'    /// Summary here'#13#10'    /// </summary>'#13#10'    {$ENDREGION ''DB-RAD 2''}'#13#10 + Hand + '  end;'#13#10#13#10'implementation'#13#10#13#10'end.'#13#10;
     WriteAnsi(Iu, Iold);
     var Run1: TDLRunResult:= TDLEngine.Run(['repo', 'update-orm', '--repo', Rp, '--code-dir', O, '--table', 'ORDERS', '--no-backup', '--apply'], Fx.Work);
     var R: string:= TT2i.Lf(Run1.Both);
     var Code: Integer:= Run1.ExitCode;
     var Inew: string:= ReadAnsi(Iu);
-    FRec.Add('U1', (Code = 0) and not C4Rx(R, 'REFUSED') and C4Rx(R, '1 changed') and Inew.Contains(Hand) and (Inew <> Iold) and (Outside2(Inew) = Outside2(Iold)) and not Inew.Contains('stale;'), R);  // dl:ok boolean-expression-complexity@b0ac -- REVIEWED 2026-12-03 DTEST2i: the check mirrors the runner
+    FRec.Add('U1', (Code = 0) and not C4Rx(R, 'REFUSED') and C4Rx(R, '1 changed') and Inew.Contains(Hand) and (Inew <> Iold) and (Outside2(Inew) = Outside2(Iold)) and not Inew.Contains('Summary here'), R);  // dl:ok boolean-expression-complexity@b0ac -- REVIEWED 2026-12-03 DTEST2i: the check mirrors the runner
     var H: TBytes:= TFile.ReadAllBytes(Iu);
     Run1:= TDLEngine.Run(['repo', 'update-orm', '--repo', Rp, '--code-dir', O, '--table', 'ORDERS', '--no-backup', '--apply'], Fx.Work);
     R:= TT2i.Lf(Run1.Both);

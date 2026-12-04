@@ -31429,6 +31429,7 @@ begin
       `--fix --apply` or `document --apply` rewrote was linted from its OLD tree by the next Run),
       and the doc-fact memos (memory only -- their keys carry the store's identity, see
       DRagLint.Doc.Facts StoreKey). }
+    ReportSkippedCallers; { 1.66 TAILS166-D: this Run's skipped-caller note goes to THIS Run's stderr, not to the host's exit }
     DRagLint.Diagnostics.ParseCache.TAstParseCache.Clear;
     DRagLint.Diagnostics.ParseCache.TAstParseCache.ClearIncludeContexts;
     EndCliRunState;

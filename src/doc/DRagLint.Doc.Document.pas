@@ -267,6 +267,13 @@ function ExistingDocFileReads: string;
 /// <remarks>1.66 INPROC: a store of another index at the same address read the old store's symbol lines; DRagLint.CLI.Run calls this after every command. Thread-safe (GExistingDocLock).</remarks>
 procedure ResetExistingDocMemo;
 
+/// <summary>Writes the one stderr summary of the caller edges skipped since the last call (an unverified
+/// edge whose receiver has an unrelated type), then forgets them; no output when none was skipped.</summary>
+/// <remarks>1.66 TAILS166-D: called at the end of every DRagLint.CLI.Run (and still at finalization, which then
+/// finds nothing). It used to run ONLY at finalization, so an in-process host (DLTester) got the note at its own
+/// exit instead of in the Run's stderr. Not thread-safe against a Run in flight (one Run at a time).</remarks>
+procedure ReportSkippedCallers;
+
 implementation
 
 uses
