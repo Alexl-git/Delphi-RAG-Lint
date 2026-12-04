@@ -98,6 +98,9 @@ const
   F_HEADER = 'header';
   RX_OPTS = [roIgnoreCase];
   UTF8_BOM_LEN = 3;
+  BOM_B0 = $EF;
+  BOM_B1 = $BB;
+  BOM_B2 = $BF;
   UNKNOWN_SHAPE = 'X';
   BOUNDS_GROUP = 3;
   MSG_LOOP = 'The loop counter runs %s but %s is declared [%d .. %d]: the index leaves the array (range error or memory overwrite, CWE-129)';
@@ -239,7 +242,7 @@ function ReadDfmText(const APath: string): string;
 begin
   var LBytes: TBytes:= TFile.ReadAllBytes(APath);
   var LSkip: Integer:= 0;
-  if (Length(LBytes) >= UTF8_BOM_LEN) and (LBytes[0] = $EF) and (LBytes[1] = $BB) and (LBytes[2] = $BF) then LSkip:= UTF8_BOM_LEN;
+  if (Length(LBytes) >= UTF8_BOM_LEN) and (LBytes[0] = BOM_B0) and (LBytes[1] = BOM_B1) and (LBytes[2] = BOM_B2) then LSkip:= UTF8_BOM_LEN;
   Result:= TEncoding.ANSI.GetString(LBytes, LSkip, Length(LBytes) - LSkip);
 end;
 
