@@ -824,7 +824,9 @@ type
     /// <returns>The new text: every byte outside the regions and the end lines are unchanged; generated lines end with
     /// CRLF. The start marker of each regenerated region carries the hash of its new body (1.55: a legacy marker without
     /// a hash gets one). A region whose body no longer matches the hash of its marker (hand-edited) is kept byte for byte
-    /// and named in KeptEdited, unless its id or ALL is in OverwriteEdited. A region of an id it does not generate is
+    /// and named in KeptEdited, unless its id or ALL is in OverwriteEdited. 1.66 ORMT2-E: so is a region without a hash
+    /// whose body holds a line no generator form writes (OrmLegacyForeignLines), also named in KeptForeign with those
+    /// lines; one that holds generator output only is regenerated. A region of an id it does not generate is
     /// hand code and kept. 1.65 ORMT-A3: a u unit (region 2, not pIsInterface) of a table with an enumeration column that
     /// lacks region 16 or 17 gets them -- two marker lines each, region 16 after the AssignTo declaration, region 17 after
     /// the end of Initialize (the line ending region 3), spelled like its region 2 -- and they are filled like any other.
