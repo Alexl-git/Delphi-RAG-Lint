@@ -1,0 +1,28 @@
+run_dotted_lhs_ref_kind
+run_double_free_loops_and_members
+run_duplicate_code_marker_either_end
+run_duplicate_unit_on_search_path
+run_enum_ordinal_overflow
+run_enum_read_inside_with
+run_enum_scoped_decline
+run_exception_class_fits
+run_exception_class_naming
+run_exception_facts
+run_expr_bare_call_refs
+run_extgaps2_extraction
+run_extgaps_extraction
+run_facts_init_section
+run_facts_ref_types
+run_file_facts_149
+run_file_facts_v25_tables
+run_file_lookup_8dot3
+run_finally_leading_comment
+
+SKIPPED
+run_file_facts_v25_read_compat.ps1 -- needs direct sqlite write (UPDATE schema_meta / DROP TABLE; the sql verb is read-only and the tester holds no sqlite handle) -- deferred
+
+PARTIAL TWIN NOTES
+run_facts_ref_types.ps1 -- DROP TABLE ref_types / --resolve-only refill arms not twinned (read-only sql verb)
+run_exception_facts.ps1 -- optional baseline-engine arm F not twinned (second engine)
+run_file_facts_v25_tables.ps1 -- -ExpectEmpty stub mode not twinned
+
