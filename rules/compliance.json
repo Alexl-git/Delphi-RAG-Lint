@@ -518,6 +518,7 @@
   "value-param-assigned": {"misra": ["MISRA-C-2012-R17.8"]},
   "var-param-never-written": {},
   "variant-in-loop": {},
+  "variant-record-punning": {"cwe": ["CWE-843"]},
   "virtual-method-in-constructor": {"cert": ["OOP50-CPP"], "misra": ["MISRA-CPP-2008-12-1-1"]},
   "virtual-never-overridden": {},
   "wait-while-holding-lock": {"cwe": ["CWE-833"], "cert": ["LCK09-J"], "weak": ["CWE-833", "LCK09-J"]},
