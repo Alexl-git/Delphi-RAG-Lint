@@ -5,11 +5,8 @@ unit DLT.CR.ReceiverBucket;
 /// fully qualified ones, which now resolve certain.</summary>
 /// <remarks>Twin of tests\callresolve\run_receiver_bucket.ps1 (10 executed checks -> 10 tests;
 /// the FABRICATED loop over four callers is four tests; same expectations; fixture
-/// fixtures\receiver_bucket.pas). ENGINE DEFECT WORKAROUND: the in-process `document` verb keeps a cache keyed by
-/// symbol/ref ids that is NOT reset when another --db is opened, so after any earlier `document` run in the same
-/// process the "Called from:" line shows the earlier database callers (repro: fixture CalledfromUsesScope, then this
-/// one without the filler). The fixture is therefore staged with an extra unit a_filler.pas of 200 empty routines so
-/// its ids lie above those of any small fixture. Category callresolve.</remarks>
+/// fixtures\receiver_bucket.pas). `document` runs in-process: since 1.66 INPROC its fact memos follow the store's
+/// identity, so the id-shifting filler unit this twin staged around that defect is gone. Category callresolve.</remarks>
 
 interface
 
@@ -63,22 +60,10 @@ uses
   DLT.Engine,
   DLT.WorkDir;
 
-const
-  /// Padding routines that shift the fixture's symbol ids (see the remarks of the fixture class).
-  FILLER_ROUTINES = 200;
-
 procedure TDLCrReceiverBucketTest.SetupFixture;
 begin
   var Src: string;
   FWork:= TCR.Stage('receiverbucket', ['receiver_bucket.pas'], Src);
-  // WORKAROUND (engine defect, see remarks): shift the symbol ids of the fixture past those of any earlier in-process database.
-  var Filler: string:= 'unit a_filler;'#13#10'interface'#13#10;
-  for var I: Integer:= 1 to FILLER_ROUTINES do
-    Filler:= Filler + 'procedure Pad' + IntToStr(I) + ';'#13#10;
-  Filler:= Filler + 'implementation'#13#10;
-  for var I: Integer:= 1 to FILLER_ROUTINES do
-    Filler:= Filler + 'procedure Pad' + IntToStr(I) + '; begin end;'#13#10;
-  TDLWorkDir.WriteAsciiCrlf(TPath.Combine(Src, 'a_filler.pas'), Filler + 'end.'#13#10);
   var Db: string:= TPath.Combine(FWork, 'rcv.sqlite');
   TCR.Index(Src, Db, FWork);
   FQueryExit:= TDLEngine.Run(['query', '--name', 'Create', '--db', Db, '--json'], FWork).ExitCode;

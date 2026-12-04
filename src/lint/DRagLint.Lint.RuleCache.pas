@@ -443,10 +443,13 @@ begin
       var H: THandle:= OpenProcess(SYNCHRONIZE, False, Pid);
       if H <> 0 then
       begin
-        CloseHandle(H); { a live process: its writer may still be mid-write }
-        Continue;
-      end;
-      if GetLastError <> ERROR_INVALID_PARAMETER then Continue; { access denied etc: it exists }
+        { 1.66 INPROC: an EXITED process stays openable while anyone still holds a handle to it
+          (its parent, a console host); only a signalled-or-not wait tells it from a live writer. }
+        var Exited: Boolean:= WaitForSingleObject(H, 0) = WAIT_OBJECT_0;
+        CloseHandle(H);
+        if not Exited then Continue; { a live process: its writer may still be mid-write }
+      end
+      else if GetLastError <> ERROR_INVALID_PARAMETER then Continue; { access denied etc: it exists }
       if DeleteFile(PChar(Leftover)) then Inc(Result);
     end;
   except

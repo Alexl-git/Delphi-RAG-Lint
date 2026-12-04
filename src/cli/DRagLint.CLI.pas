@@ -251,6 +251,7 @@ uses
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.V151.Api       { v151 lane FRAME: TV151FileCtx / TV151ProjectCtx }
   , DRagLint.V151.APP.Support  { 1.54.1 CONSOLE: ProjectHasConsole }
+  , DRagLint.V151.DFMA.Support { 1.66 INPROC: ResetDfmaRunCaches }
   , DRagLint.V151.Dispatch  { v151 lane FRAME: the one entry to the v151 rule lanes }
   , DRagLint.Core.LintBudget  { 1.52 BUDGET: --no-budget, lint-all's rule-budget summary line }
   , DRagLint.Lint.RepairTime  { v162 Q2RULES G-52: lint-all's estimated-repair-time line }
@@ -18948,7 +18949,6 @@ begin
   if not FileExists(AArgs.DbPath) then begin Writeln(Format('Database not found: %s', [AArgs.DbPath])); Exit(2); end;
   Store:= OpenReadOnlyStore(AArgs.DbPath, Ok);
   if not Ok then Exit(2);
-  ClearDocFactsMemos; { FIX165b: memos are keyed by store pointer + id; a previous --db in this process must not leak into this one }
   if DocIndexUnfinished(AArgs, Store) then Exit(1);
   TSharedFacts.ProjectTag:= ProjectTagFor(Store, AArgs.DbPath, AArgs); { D27: the index's recorded project, not its file name }
 
@@ -19197,7 +19197,6 @@ begin
   begin
     Store:= OpenReadOnlyStore(AArgs.DbPath, Ok);
     if not Ok then Exit(2);
-    ClearDocFactsMemos; { FIX165b: memos are keyed by store pointer + id; a previous --db in this process must not leak into this one }
     if DocIndexUnfinished(AArgs, Store) then Exit(1);
     TSharedFacts.ProjectTag:= ProjectTagFor(Store, AArgs.DbPath, AArgs); { D27: the index's recorded project, not its file name }
   end;
@@ -19271,7 +19270,6 @@ begin
   if not FileExists(AArgs.DbPath) then begin Writeln(Format('Database not found: %s', [AArgs.DbPath])); Exit(2); end;
   Store:= OpenReadOnlyStore(AArgs.DbPath, Ok);
   if not Ok then Exit(2);
-  ClearDocFactsMemos; { FIX165b: memos are keyed by store pointer + id; a previous --db in this process must not leak into this one }
   if DocIndexUnfinished(AArgs, Store) then Exit(1);
   TSharedFacts.ProjectTag:= ProjectTagFor(Store, AArgs.DbPath, AArgs); { D27: the index's recorded project, not its file name }
 
@@ -19775,7 +19773,6 @@ begin
   if not FileExists(AArgs.DbPath) then begin Writeln(Format('Database not found: %s', [AArgs.DbPath])); Exit(2); end;
   Store:= OpenReadOnlyStore(AArgs.DbPath, Ok);
   if not Ok then Exit(2);
-  ClearDocFactsMemos; { FIX165b: memos are keyed by store pointer + id; a previous --db in this process must not leak into this one }
   if DocIndexUnfinished(AArgs, Store) then Exit(1);
   TSharedFacts.ProjectTag:= ProjectTagFor(Store, AArgs.DbPath, AArgs); { D27: the index's recorded project, not its file name }
 
@@ -21543,6 +21540,21 @@ begin
     Writeln(ErrOutput, 'ERROR: ' + AVerb + ' --compile-gate needs --fix (it gates the --fix --apply write only)');
 end;
 
+{ 1.66 INPROC: the two callbacks of lint-all's ownership filter, built in THIS routine's own
+  closure frame. Built inside DoLintAll they shared its frame, and the report closure there
+  captures OwnFilter, which holds these callbacks: frame -> OwnFilter -> callback -> frame, a
+  reference cycle that kept the frame and its Store alive after lint-all returned (the index
+  stayed open in-process). }
+procedure SetOwnFilterCallbacks(var ASetup: TOwnFilterSetup; const AProject, AAsked: string;
+  const AKept: TFunc<string, Boolean>);
+begin
+  var Project: string:= AProject;
+  var Asked  : string:= AAsked;
+  var Kept   : TFunc<string, Boolean>:= AKept;
+  ASetup.Libraries:= function: TLibraryScope begin Result:= OwnFilterLibraryScope(Project); end;
+  ASetup.Counts:= function(AId: string): Boolean begin Result:= LintRuleWants(Asked, [AId]) and Kept(AId); end;
+end;
+
 function DoLintAll(const AArgs: TArgs): Integer;
 var
   Dbs      : TArray<string>              ;
@@ -21813,10 +21825,9 @@ begin
       OwnProject:= TPath.Combine(Own.Anchor, ChangeFileExt(ExtractFileName(ProjectDb), OwnExt));
       if TFile.Exists(OwnProject) then Break;
     end;
-  OwnSetup.Libraries:= function: TLibraryScope begin Result:= OwnFilterLibraryScope(OwnProject); end;
   var OwnAsked: string:= if AArgs.RuleList <> '' then AArgs.RuleList else AArgs.Rule;
   var OwnKept : TFunc<string, Boolean>:= RuleKeptByRun(AArgs, Cfg, nil);
-  OwnSetup.Counts:= function(AId: string): Boolean begin Result:= LintRuleWants(OwnAsked, [AId]) and OwnKept(AId); end;
+  SetOwnFilterCallbacks(OwnSetup, OwnProject, OwnAsked, OwnKept);
   var OwnFilter: IOwnFilter:= MakeOwnFilter(OwnSetup);
   for Fid in Store.GetAllFileIds do
   begin
@@ -31401,7 +31412,24 @@ var
   Command: string;
 begin
   Command:= '';
-  Result:= RunCommand(Command);
+  try
+    Result:= RunCommand(Command);
+  finally
+    { 1.66 INPROC: what a CLI process drops at its exit, an in-process host (DLTester, the IDE /
+      MCP hosts) must drop here, or the next Run inherits it: the index locks this run still
+      holds, the once-per-run notes, the parse-tree cache (keyed by path alone: a file a
+      `--fix --apply` or `document --apply` rewrote was linted from its OLD tree by the next Run),
+      and the doc-fact memos (memory only -- their keys carry the store's identity, see
+      DRagLint.Doc.Facts StoreKey). }
+    DRagLint.Diagnostics.ParseCache.TAstParseCache.Clear;
+    DRagLint.Diagnostics.ParseCache.TAstParseCache.ClearIncludeContexts;
+    EndCliRunState;
+    ResetConsumerNotes;
+    ClearDocFactsMemos;
+    ResetSharedFactsRunState;
+    ResetExistingDocMemo;
+    ResetDfmaRunCaches;
+  end;
   { A CLOSED STDOUT PIPE STAYS A FATAL 3 (owner ruling 2026-10-30), also when
     no write FAILED: Windows can report a pending WriteFile on the pipe as fully
     written although its reader closed the pipe meanwhile (v151: `rules` wrote

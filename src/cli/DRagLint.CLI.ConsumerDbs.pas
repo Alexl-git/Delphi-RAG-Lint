@@ -116,6 +116,11 @@ procedure AutoCreateMissingProjectDb(const AArgs: TArgs; const AProjDb: string);
 /// </remarks>
 function ResolveConsumerDbs(const AArgs: TArgs): TArray<string>;
 
+/// <summary>Forgets the once-per-run notes of ResolveConsumerDbs / AutoCreateMissingProjectDb
+/// (`no index owns`, the manifest claim, the auto-create line).</summary>
+/// <remarks>1.66 INPROC: the notes are once per RUN; a CLI process ends with its run, an in-process host (DLTester, the IDE / MCP hosts) does not, so DRagLint.CLI.Run calls this after every command. Not thread-safe: one Run at a time.</remarks>
+procedure ResetConsumerNotes;
+
 implementation
 
 uses
@@ -241,6 +246,11 @@ function NoteOnce(const AKey: string): Boolean;
 begin
   Result:= not GNotedOnce.Contains('|' + LowerCase(AKey) + '|');
   if Result then GNotedOnce:= GNotedOnce + '|' + LowerCase(AKey) + '|';
+end;
+
+procedure ResetConsumerNotes;
+begin
+  GNotedOnce:= '';
 end;
 
 function ReadPlatformFor(const AManifest: TIndexManifest; const ACheckPlatform, AProjectPath: string): string;

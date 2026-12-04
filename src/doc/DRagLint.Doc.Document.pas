@@ -263,6 +263,10 @@ type
 /// <remarks>Diagnostic only; thread-safe (reads the two counters under the memo lock).</remarks>
 function ExistingDocFileReads: string;
 
+/// <summary>Forgets the one-file existing-doc memo, keyed by the store's address, path and stamp.</summary>
+/// <remarks>1.66 INPROC: a store of another index at the same address read the old store's symbol lines; DRagLint.CLI.Run calls this after every command. Thread-safe (GExistingDocLock).</remarks>
+procedure ResetExistingDocMemo;
+
 implementation
 
 uses
@@ -1065,6 +1069,18 @@ begin
   TMonitor.Enter(GExistingDocLock);
   try
     Result:= Format('%d file read(s) for %d decl(s)', [GExistingDocReads, GExistingDocCalls]);
+  finally
+    TMonitor.Exit(GExistingDocLock);
+  end;
+end;
+
+procedure ResetExistingDocMemo;
+begin
+  if GExistingDocLock = nil then Exit;
+  TMonitor.Enter(GExistingDocLock);
+  try
+    FreeAndNil(GExistingDocRegions);
+    GExistingDocStore:= nil;
   finally
     TMonitor.Exit(GExistingDocLock);
   end;

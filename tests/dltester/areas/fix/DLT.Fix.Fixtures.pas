@@ -168,15 +168,9 @@ begin
       TFix.FirstDiff(Copy, Fixed));
     if NeedsDb then
       TDLEngine.Run(['index', Work, '--db', Db], Work);
-    // the in-process engine mis-handles a second fix of the SAME path (engine defect, see DTEST1b report): the
-    // idempotence and re-lint checks run on a byte copy at a fresh path (db cases keep their indexed path)
+    // the idempotence and re-lint checks run on the SAME path, in the same process (1.66 INPROC removed the
+    // fresh-path copy DTEST1b needed while the in-process engine held state from the first fix)
     var Again: string:= Copy;
-    if not NeedsDb then
-    begin
-      TDirectory.CreateDirectory(TPath.Combine(Work, 'again'));
-      Again:= TPath.Combine(TPath.Combine(Work, 'again'), Name + '.pas');
-      TFile.Copy(Copy, Again, True);
-    end;
     var Before: TArray<Byte>:= TFix.Bytes(Again);
     var Txt: string:= TDLEngine.Run(TFix.Args(['lint', '--file', Again, '--fix', '--fix-rule', Id, '--apply', '--no-backup'], Extra),
       Work).Both;

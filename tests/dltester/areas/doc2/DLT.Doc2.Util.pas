@@ -1,10 +1,10 @@
 unit DLT.Doc2.Util;
 
 /// <summary>Shared helpers of the doc2 twins (tests\autodoc runners): read the managed doc block
-/// above a declaration, pick a labelled fact line out of it, run `document --unit --apply` in a
-/// spawned engine, compare file bytes, check the ASCII/CRLF contract.</summary>
-/// <remarks>All runs that touch the `document` verb go through TFX.Document (process route): the
-/// in-process verb caches symbol ids across --db files (engine defect found by DTEST1a-2).</remarks>
+/// above a declaration, pick a labelled fact line out of it, run `document --unit --apply`
+/// in-process, compare file bytes, check the ASCII/CRLF contract.</summary>
+/// <remarks>All runs that touch the `document` verb go through TFX.Document, in-process since 1.66 INPROC
+/// (the DTEST1a-2 symbol-id cache defect it spawned around is fixed).</remarks>
 
 interface
 
@@ -28,7 +28,7 @@ type
   /// <summary>Static helpers for the doc2 twins.</summary>
   TD2 = class
   public
-    /// <summary>`document --unit pTarget --db pDb --apply` in a spawned engine.</summary>
+    /// <summary>`document --unit pTarget --db pDb --apply` in-process (TFX.Document).</summary>
     /// <param name="pTarget">Source file to document (edited in place).</param>
     /// <param name="pDb">Index database of that file.</param>
     /// <param name="pWork">Working directory.</param>
