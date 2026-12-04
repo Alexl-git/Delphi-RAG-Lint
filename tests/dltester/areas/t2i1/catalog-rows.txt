@@ -1,0 +1,11 @@
+run_v153_SLZ-IDXFP.ps1	DLT.T2i1.SlzIdxFp	t2i1	3 tests	twin green+RED-proven
+run_v154_DFM.ps1	DLT.T2i1.Dfm	t2i1	27 tests	twin green+RED-proven
+run_v154_EXPR.ps1	DLT.T2i1.Expr	t2i1	25 tests	twin green+RED-proven
+run_v154_FLOW.ps1	DLT.T2i1.Flow	t2i1	53 tests	twin green+RED-proven
+run_v154_ormrules.ps1	DLT.T2i1.OrmRules	t2i1	14 tests	twin green+RED-proven
+run_v154_OWNFILTER.ps1	DLT.T2i1.OwnFilter	t2i1	83 tests	twin green+RED-proven; PARTIAL
+run_v154_SQL.ps1	DLT.T2i1.Sql	t2i1	17 tests	twin green+RED-proven
+run_v1541_CONSOLE.ps1	DLT.T2i1.Console	t2i1	53 tests	twin green+RED-proven; PARTIAL
+run_v1541_REPOBKMSG.ps1	DLT.T2i1.RepoBkMsg	t2i1	7 tests	twin green+RED-proven
+run_v1541_UICALL.ps1	DLT.T2i1.UiCall	t2i1	20 tests	twin green+RED-proven
+run_v155_UPDORM.ps1	DLT.T2i1.UpdOrm	t2i1	17 tests	twin green+RED-proven

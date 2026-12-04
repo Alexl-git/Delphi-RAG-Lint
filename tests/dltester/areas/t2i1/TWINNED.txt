@@ -1,0 +1,11 @@
+run_v153_SLZ-IDXFP.ps1 -> DLT.T2i1.SlzIdxFp
+run_v154_DFM.ps1 -> DLT.T2i1.Dfm
+run_v154_EXPR.ps1 -> DLT.T2i1.Expr
+run_v154_FLOW.ps1 -> DLT.T2i1.Flow
+run_v154_ormrules.ps1 -> DLT.T2i1.OrmRules
+run_v154_OWNFILTER.ps1 -> DLT.T2i1.OwnFilter   (PARTIAL: section L (capture_rule_baseline.ps1 via a fake PowerShell engine, L1-L3) not twinned)
+run_v154_SQL.ps1 -> DLT.T2i1.Sql
+run_v1541_CONSOLE.ps1 -> DLT.T2i1.Console   (PARTIAL: the two LSP checks p1/p2 (lsp over stdin) not twinned)
+run_v1541_REPOBKMSG.ps1 -> DLT.T2i1.RepoBkMsg
+run_v1541_UICALL.ps1 -> DLT.T2i1.UiCall
+run_v155_UPDORM.ps1 -> DLT.T2i1.UpdOrm
