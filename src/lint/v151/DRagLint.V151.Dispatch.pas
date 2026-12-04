@@ -241,6 +241,7 @@ uses
   , DRagLint.V164.REPO.Dfm
   , DRagLint.V164.REPO.Lookup
   , DRagLint.V166.VariantPunning
+  , DRagLint.V167.RCG1
   ;
 
 type
@@ -358,7 +359,9 @@ begin
     Lane('DIVZFLOW', TV165DivZeroFlowRules.Catalog, TV165DivZeroFlowRules.CheckFile, TV165DivZeroFlowRules.CheckDfm, TV165DivZeroFlowRules.CheckRawBytes, TV165DivZeroFlowRules.CheckProject),
     // v166 lanes (1.66.0-alpha): same provider mechanism.
     Lane('R4',       TV166R4Rules.Catalog, TV166R4Rules.CheckFile, TV166R4Rules.CheckDfm, TV166R4Rules.CheckRawBytes, TV166R4Rules.CheckProject),
-    Lane('VRPUN',    TV166VariantPunningRules.Catalog, TV166VariantPunningRules.CheckFile, TV166VariantPunningRules.CheckDfm, TV166VariantPunningRules.CheckRawBytes, TV166VariantPunningRules.CheckProject)];
+    Lane('VRPUN',    TV166VariantPunningRules.Catalog, TV166VariantPunningRules.CheckFile, TV166VariantPunningRules.CheckDfm, TV166VariantPunningRules.CheckRawBytes, TV166VariantPunningRules.CheckProject),
+    // v167 lanes: same provider mechanism.
+    Lane('RCG1',     TV167RCG1Rules.Catalog, TV167RCG1Rules.CheckFile, TV167RCG1Rules.CheckDfm, TV167RCG1Rules.CheckRawBytes, TV167RCG1Rules.CheckProject)];
 end;
 
 procedure BuildDecls;

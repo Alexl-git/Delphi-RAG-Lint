@@ -1,0 +1,8 @@
+{
+  "id": "grouped-declaration",
+  "category": "structure",
+  "severity": "hint",
+  "enabled": false,
+  "message": "Several names are declared in one declaration (A, B: T); declare each name on its own line.",
+  "warn_capture": "warn"
+}
