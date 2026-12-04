@@ -132,16 +132,17 @@ Check 'RCV-INNER-LATE the inline GPeer: TOtherJob binds TOtherJob.Streaming' `
 # declined PV-ANON-CALL as a proc value (no edge).
 function EdgesAt([string]$Marker, [string]$Name) {
   $line = LineOf $Marker
-  return @(Sql ("SELECT t.qualified_name AS tq FROM refs r JOIN call_edges ce ON ce.ref_id = r.id " +
+  # 1.68 (EXT168-GH24ADDR): ek = '' for a CALL edge, 'address' for an address-taken routine.
+  return @(Sql ("SELECT t.qualified_name AS tq, COALESCE(ce.edge_kind, '') AS ek FROM refs r JOIN call_edges ce ON ce.ref_id = r.id " +
                 "JOIN symbols t ON t.id = ce.target_symbol_id WHERE r.name_text = '$Name' AND r.start_line = $line") |
            Where-Object { $_ })
 }
 $r = @(EdgesAt 'PV-ANON-CALL' 'GetNum')
 Check 'PV-ANON-CALL Result := GetNum inside an anonymous function: Integer is a call edge to GetNum' `
-  (@($r | Where-Object { $_.tq -eq 'uResRecv.GetNum' }).Count -eq 1) "edges=$($r.Count)"
+  (@($r | Where-Object { $_.tq -eq 'uResRecv.GetNum' -and $_.ek -eq '' }).Count -eq 1) "edges=$($r.Count)"
 $r = @(EdgesAt 'PV-OUTER-ADDR' 'GetNum')
 Check 'PV-OUTER-ADDR Result := GetNum in a function returning TNumFn is no call edge (address)' `
-  ($r.Count -eq 0) "edges=$($r.Count)"
+  ((@($r | Where-Object { $_.ek -eq '' }).Count -eq 0) -and (@($r | Where-Object { $_.ek -eq 'address' -and $_.tq -eq 'uResRecv.GetNum' }).Count -eq 1)) "edges=$($r.Count) kinds=$(($r | ForEach-Object { $_.ek }) -join ',')"
 
 # review 2026-10-23 (W5-res2 fix 3): an anonymous method whose return type is
 # textually the routine's types Result like the routine; NEG-ANON (TOtherJob in
@@ -153,7 +154,7 @@ Check 'POS-ANON-SAME Result inside an anonymous function: TJob in a TJob functio
   (@($r | Where-Object { $_.sq -eq 'uResRecv.TJob.Streaming' -and $_.mode -eq 'write' }).Count -eq 1) (Show $r)
 $r = @(EdgesAt 'PV-ANON-SAME-ADDR' 'GetNum')
 Check 'PV-ANON-SAME-ADDR Result := GetNum inside an anonymous function: TNumFn is no call edge (address)' `
-  ($r.Count -eq 0) "edges=$($r.Count)"
+  ((@($r | Where-Object { $_.ek -eq '' }).Count -eq 0) -and (@($r | Where-Object { $_.ek -eq 'address' -and $_.tq -eq 'uResRecv.GetNum' }).Count -eq 1)) "edges=$($r.Count) kinds=$(($r | ForEach-Object { $_.ek }) -join ',')"
 
 # B-35 lane R (W5-res2 residue): the comparison normalises unit qualification --
 # `uResRecv.TJob` in a `TJob` function, or `TNumFn` in a `uResRecv.TNumFn`
@@ -165,7 +166,7 @@ Check 'QUAL-POS-ANON Result inside function: uResRecv.TJob in a TJob function bi
   (@($r | Where-Object { $_.sq -eq 'uResRecv.TJob.Streaming' -and $_.mode -eq 'write' }).Count -eq 1) (Show $r)
 $r = @(EdgesAt 'QUAL-PV-ANON-ADDR' 'GetNum')
 Check 'QUAL-PV-ANON-ADDR Result := GetNum inside function: TNumFn in a uResRecv.TNumFn function is no call edge (address)' `
-  ($r.Count -eq 0) "edges=$($r.Count)"
+  ((@($r | Where-Object { $_.ek -eq '' }).Count -eq 0) -and (@($r | Where-Object { $_.ek -eq 'address' -and $_.tq -eq 'uResRecv.GetNum' }).Count -eq 1)) "edges=$($r.Count) kinds=$(($r | ForEach-Object { $_.ek }) -join ',')"
 $r = @(At 'QUAL-NEG-ANON' 'member-access' 'Streaming')
 Check 'QUAL-NEG-ANON Result inside function: uResRecv.TOtherJob in a TJob function never binds TJob.Streaming' `
   (@($r | Where-Object { $_.sq -eq 'uResRecv.TJob.Streaming' }).Count -eq 0) (Show $r)

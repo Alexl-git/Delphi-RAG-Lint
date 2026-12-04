@@ -79,7 +79,8 @@ type
     NotCallable: Int64;
     /// <summary>Declined: the site takes the routine as a VALUE -- `@F`, or the
     /// whole right side of an assignment / a whole argument whose declared type
-    /// is procedural.</summary>
+    /// is procedural. 1.68 (GH24ADDR): a CERTAIN one is not declined any more -- it earns a
+    /// call_edges row of kind 'address' -- and is still counted here.</summary>
     ProcValue  : Int64;
     /// <summary>Declined: the enclosing routine contains a `with`, whose
     /// subject may supply the name.</summary>
@@ -637,6 +638,8 @@ type
     // FEnumStats.Bound because a unit var/const is not an enum value -- the
     // calls stage reconciles each against what it wrote.
     FUnitValueBound  : Int64;
+    // 1.68 EXT168-GH24ADDR: edges this resolver returned with EdgeKind 'address' (see AddressEdges).
+    FAddressEdges    : Int64;
     // E-RENAME-RESIDUE (1.52): the default property TypeOfSelectorChain's LAST '[' selector took, and
     // the type it was looked up on; 0 when that selector was not a default-property step. Read by
     // ResolveIndexAccess right after the call, reset per selector.
@@ -2515,6 +2518,40 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function IsAddressTakenProcedure(const ARef: TReference; ATargetId: Int64): Boolean;
+    /// <summary>1.68 EXT168-PROCVAR: binds a `call` ref to the SLOT it calls through -- a local, parameter,
+    /// field, property or own-unit var / typed const whose declared type is procedural
+    /// (`vF(1)`, `pF(2)`, `FOnPing(Self)`, `pT[0].GetVal(1)`).</summary>
+    /// <param name="ACallRef">A ref of kind 'call' that no routine rung bound.</param>
+    /// <param name="AReceiver">The receiver text ('' for a bare call, 'Self', or a value chain).</param>
+    /// <param name="ATypeId">The type the receiver typed to (0 when unknown); read only when
+    /// AReceiver is not ''.</param>
+    /// <param name="AEdge">The edge being built; on True its TargetSymbolId is the slot,
+    /// Confidence 'certain', ValueOnly True, and ReceiverTypeSymbolId 0 for a bare call (the
+    /// implicit Self is not a receiver the source wrote). Untouched on False.</param>
+    /// <returns>True when the slot was found and AEdge bound; False for not a call ref, no slot of
+    /// the name in the nearest scope, a slot whose type is not procedural (or cannot be resolved
+    /// in this index), a local declared but not covering the site, or two own-unit values of the
+    /// name.</returns>
+    /// <remarks>Scope order is the compiler's for a bare name -- a covering local / parameter,
+    /// then a field / property of the enclosing class chain, then a var / typed const of the own
+    /// unit. A used unit's interface var is NOT taken: it competes with every routine of the name
+    /// the other used units (the library) export, by uses-clause order, which is not modelled; the
+    /// indirect-call pass keeps its own by-name match for it. The identity only (ValueOnly): a
+    /// call_edges row targets a routine, never a variable.</remarks>
+    function BindProceduralSlot(const ACallRef: TReference; const AReceiver: string; ATypeId: Int64;
+      var AEdge: TCallEdge): Boolean;
+    /// <summary>1.68 EXT168-OVLOCAL: the type a LOCAL declaration's type text names, read by the
+    /// declaration's PARENT CHAIN first -- a type declared in the routine that declares ADecl (or a
+    /// routine it is nested in) is the nearest scope, and two overloads' local types share one
+    /// qualified name, so a lookup by name alone sees two and declines.</summary>
+    /// <param name="ATypeText">The declared type text of ADecl (LocalTypeText).</param>
+    /// <param name="ADecl">The local / parameter / value symbol the text belongs to.</param>
+    /// <param name="AFileId">The file the text is read in (ResolveTypeNameToSymbol's scope).</param>
+    /// <returns>The routine-local type's id when the text is one plain identifier a routine on the
+    /// chain declares; otherwise ResolveTypeNameToSymbol(ATypeText, AFileId), unchanged.</returns>
+    /// <remarks>A parameter's type is read at the routine HEADER, before the routine's own type
+    /// section, so for a parameter the walk starts at the routine's parent.</remarks>
+    function LocalScopedTypeId(const ATypeText: string; const ADecl: TSymbol; AFileId: Int64): Int64;
     /// <summary>The one child of AParentId named AName (of a kind in AKinds)
     /// that a property accessor clause can mean. One candidate, or several
     /// with one signature, is that candidate (first-match, as before). An
@@ -4105,6 +4142,16 @@ type
     /// the calls stage counts it apart from property/field accesses.</remarks>
     property UnitValueBound: Int64 read FUnitValueBound;
 
+    /// <summary>1.68 EXT168-GH24ADDR (GitHub #24): edges returned with EdgeKind =
+    /// CALL_EDGE_KIND_ADDRESS so far -- the member-access address sites of ResolveOne (rung 3) plus
+    /// the certain procedure values of ResolveParenlessRead.</summary>
+    /// <remarks>Cumulative over the resolver's lifetime; one resolver serves one pass. An edge
+    /// returned is not yet an edge WRITTEN: the calls stage still applies its routine and
+    /// call-twin checks to a member-access edge. Read the counter before and after one call to
+    /// tell an address edge from a call edge, the way UnitValueBound is read. A ref of a code
+    /// include with several hosts is asked once per host, and counted each time.</remarks>
+    property AddressEdges: Int64 read FAddressEdges;
+
     /// <summary>Rung 3c declines of a `Unit.enumValue` whose receiver names
     /// exactly one unit but is claimed by something nearer -- a local, parameter
     /// or class member spelled like the unit, or a `with` target that owns or
@@ -4122,14 +4169,17 @@ type
     /// StartCol and EnclosingSymbolId are consulted.</param>
     /// <param name="AReason">OUT: '' when the ref bound; otherwise the decline
     /// reason -- 'unreadable' | 'qualified' | 'with-scope' | 'shadowed' |
-    /// 'not-found' | 'not-callable' | 'proc-value'.</param>
+    /// 'not-found' | 'not-callable' | 'proc-value'. Since 1.68 (GH24ADDR) a CERTAIN proc-value is returned as ''
+    /// with EdgeKind = CALL_EDGE_KIND_ADDRESS (still tallied as ProcValue).</param>
     /// <returns>An edge whose TargetSymbolId is the called routine and whose
     /// Confidence is 'certain' or 'ambiguous' (a duplicate set, the
     /// same policy as a `call` ref), or TargetSymbolId = 0 for every decline --
     /// EXCEPT 'proc-value' (1.42): when the name is a procedure VALUE and the
     /// nearest scope answers with one routine (certain), TargetSymbolId names it
     /// so the caller can bind the read's identity; it is NOT a call and the
-    /// caller must not write a call edge for it.</returns>
+    /// caller must not write a call edge for it. 1.68 (GH24ADDR): only an UNCERTAIN
+    /// proc-value still comes back as 'proc-value' (TargetSymbolId 0); a certain one
+    /// is AReason '' plus EdgeKind 'address' -- the caller writes it as an address edge.</returns>
     /// <remarks>
     /// The NEAREST declaration of the name decides, exactly as the compiler's
     /// scoping does: lexical scopes, then the enclosing class and its ancestors,
@@ -5855,6 +5905,7 @@ begin
         Result.AccessorSymbolId    := 0;
         Result.AccessorKind        := '';
         Result.ValueOnly           := False;
+        Result.EdgeKind            := ''; { 1.68 GH24ADDR: no target, no kind }
         AReason:= 'include-hosts-disagree';
       end;
     end;
@@ -8476,7 +8527,7 @@ begin
     covers nothing here types to nothing, and still shadows everything below. }
   M:= LocalInScopeAt(ARef, AName, Declared);
   ATypeText:= Trim(LocalTypeText(M));
-  if M.Id > 0 then Exit(ResolveTypeNameToSymbol(ATypeText, ARef.FileId));
+  if M.Id > 0 then Exit(LocalScopedTypeId(ATypeText, M, ARef.FileId)); { 1.68 OVLOCAL: a routine-local type first }
   if Declared then Exit(0);
   EnclosingClassChainDeclares(ARef.EnclosingSymbolId, '', ClassId);
   M:= LookupMemberOnType(ClassId, AName);
@@ -9112,6 +9163,17 @@ begin
     Matches.Free;
   end;
   TallyParenless(AReason);
+  { 1.68 EXT168-GH24ADDR (GitHub #24): a CERTAIN procedure value is the routine's ADDRESS taken
+    (`R.OnPage := HandlePage`, `R.Attach(HandlePage)`, `@Helper`). It is still tallied as
+    'proc-value' above, and now earns a call_edges row of kind 'address': AReason '' is what makes
+    the parenless stream write it (UpsertCallEdge, which also writes refs.symbol_id for a certain
+    edge -- the identity the 1.42 bind wrote). }
+  if (AReason = 'proc-value') and (Result.TargetSymbolId > 0) and SameText(Result.Confidence, 'certain') then
+  begin
+    AReason        := '';
+    Result.EdgeKind:= CALL_EDGE_KIND_ADDRESS;
+    Inc(FAddressEdges);
+  end;
 end;
 
 { D14 + D16a (2026-09-23, resolver 1.8.0-alpha): the bare member-read pass.
@@ -10249,7 +10311,7 @@ begin
   begin
     var LocalType: string:= LocalTypeText(Member);
     AText.Text:= NormalizeTypeLeaf(LocalType);
-    Exit(KeepArgs(ResolveTypeNameToSymbol(LocalType, ACallRef.FileId), LocalType, Member));
+    Exit(KeepArgs(LocalScopedTypeId(LocalType, Member, ACallRef.FileId), LocalType, Member)); { 1.68 OVLOCAL: a routine-local type first }
   end;
   if Declared then
     Exit; // a local/param of that name exists but none covers the site -> 0
@@ -10445,6 +10507,79 @@ begin
   { right: the statement ends -- no argument list, no further member, no operator }
   After:= TrimLeft(Copy(Line, ARef.StartCol + Length(ARef.NameText), MaxInt));
   Result:= (After = '') or After.StartsWith(';') or StartsText('end', After) or StartsText('else', After);
+end;
+
+function TCallResolver.BindProceduralSlot(const ACallRef: TReference; const AReceiver: string;
+  ATypeId: Int64; var AEdge: TCallEdge): Boolean;
+var
+  Slot    : TSymbol       ;
+  Declared: Boolean       ;
+  ClassId : Int64         ;
+  Values  : TList<TSymbol>;
+  S       : TSymbol       ;
+begin
+  Result:= False;
+  if not SameText(ACallRef.Kind, REF_KIND_CALL) then Exit;
+  Slot:= Default(TSymbol);
+  if AReceiver = '' then
+  begin
+    { The nearest declaration of a bare name: a local / parameter covering the site (one declared
+      but not covering it still shadows -- decline), the enclosing class chain, the own unit. }
+    Slot:= LocalInScopeAt(ACallRef, ACallRef.NameText, Declared);
+    if Declared and (Slot.Id = 0) then Exit;
+    if Slot.Id = 0 then
+    begin
+      EnclosingClassChainDeclares(ACallRef.EnclosingSymbolId, '', ClassId);
+      if ClassId > 0 then Slot:= LookupMemberOnType(ClassId, ACallRef.NameText);
+    end;
+    if (Slot.Id = 0) and FNameToUnitValues.TryGetValue(LowerCase(ACallRef.NameText), Values) then
+      for S in Values do
+        if DeclInRefUnit(S.FileId, ACallRef.FileId) then
+        begin
+          if Slot.Id > 0 then Exit; { two own-unit values of the name: undecidable here }
+          Slot:= S;
+        end;
+  end
+  else if ATypeId > 0 then
+    Slot:= LookupMemberOnType(ATypeId, ACallRef.NameText);
+  if (Slot.Id > 0) and (Slot.Kind in [skLocalVar, skParam, skVarDecl, skConstDecl, skField, skProperty])
+     and IsProceduralTypeText(LocalTypeText(Slot), Slot.FileId) then
+  begin
+    AEdge.TargetSymbolId:= Slot.Id;
+    AEdge.Confidence    := 'certain';
+    AEdge.ValueOnly     := True;
+    if AReceiver = '' then AEdge.ReceiverTypeSymbolId:= 0;
+    Result:= True;
+  end;
+end;
+
+function TCallResolver.LocalScopedTypeId(const ATypeText: string; const ADecl: TSymbol; AFileId: Int64): Int64;
+var
+  Name : string ;
+  Scope: TSymbol;
+  T    : TSymbol;
+  Depth: Integer;
+  Plain: Boolean;
+  I    : Integer;
+begin
+  Name := Trim(ATypeText);
+  Plain:= (ADecl.Id > 0) and (Name <> '') and IsIdentStart(Name[1]);
+  for I:= 2 to Length(Name) do
+    Plain:= Plain and IsIdentPart(Name[I]);
+  if Plain then
+  begin
+    Scope:= SymbolById(ADecl.ParentId);
+    if ADecl.Kind = skParam then Scope:= SymbolById(Scope.ParentId);
+    Depth:= 0;
+    while (Scope.Id > 0) and (Scope.Kind in METHOD_KINDS) and (Depth < MAX_LEXICAL_DEPTH) do
+    begin
+      T:= FindChildOfKind(Scope.Id, Name, TYPE_KINDS + [skTypeAlias, skEnum]);
+      if T.Id > 0 then Exit(T.Id);
+      Scope:= SymbolById(Scope.ParentId);
+      Inc(Depth);
+    end;
+  end;
+  Result:= ResolveTypeNameToSymbol(ATypeText, AFileId);
 end;
 
 function TCallResolver.MemberAccessMode(const ARef: TReference): string;
@@ -13107,10 +13242,17 @@ begin
       Result.Confidence    := Conf;
       { 1.52 EXTGAPS (HBROOTS item 5): `H.OnEvt := H.Handler` names a PROCEDURE without calling
         it -- a procedure has no value, so as the whole right-hand side of `:=` it is its address
-        (an event binding). Identity only (ValueOnly): refs.symbol_id, no call edge. A function
-        stays a call (its value is the common reading). }
+        (an event binding). A function stays a call (its value is the common reading).
+        1.68 EXT168-GH24ADDR (GitHub #24): a CERTAIN address site earns a call_edges row of kind
+        'address' (the store writes refs.symbol_id with it, as the identity-only bind did);
+        an ambiguous one keeps the 1.52 identity-only bind (ValueOnly), no edge. }
       if SameText(ACallRef.Kind, 'member-access') and IsAddressTakenProcedure(ACallRef, Target) then
-        Result.ValueOnly:= True;
+        if SameText(Conf, 'certain') then
+        begin
+          Result.EdgeKind:= CALL_EDGE_KIND_ADDRESS;
+          Inc(FAddressEdges);
+        end
+        else Result.ValueOnly:= True;
       Exit;
     end;
     { 3b. PROPERTY / FIELD (2026-09-16, property-refs-resolve). A member-access
@@ -13260,6 +13402,15 @@ begin
       Exit;
     end;
   end;
+
+  { 4d. 1.68 EXT168-PROCVAR: a CALL through a procedure-typed SLOT -- `vF(1)` on a local,
+    `pF(2)` on a parameter, `FOnPing(Self)` on a field, `pT[0].GetVal(1)` on a record field, a
+    global of the own unit -- names that slot, and no routine rung above found a routine of the
+    name. The slot is nearer than anything a library declares, so this runs before rung 5. The
+    identity only (ValueOnly): refs.symbol_id = the slot, no call_edges row (a call edge targets a
+    routine; the routine bound INTO the slot is indirect_edges' job). }
+  if (Result.TargetSymbolId = 0) and BindProceduralSlot(ACallRef, Rcv, TypeId, Result) then Exit;
+
 
   // 5. v21 CROSS-DB, and it runs LAST for a reason: only a call this index could
   // not resolve locally is offered to another index. A local answer always wins,
