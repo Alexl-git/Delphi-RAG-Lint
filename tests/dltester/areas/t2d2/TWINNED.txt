@@ -1,0 +1,3 @@
+# DTEST2d-FINISH (release 1.66) -- t2d2 twins
+run_coverage.ps1 -> DLT.T2d2.Coverage
+run_cyclefix_pp_regions_identity.ps1 -> DLT.T2d2.CyclefixPpRegionsIdentity (default path only; -BaselineExe/-LegacyExe parts not twinned)

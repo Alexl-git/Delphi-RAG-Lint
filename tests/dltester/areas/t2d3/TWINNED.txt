@@ -1,0 +1,13 @@
+# DTEST2d-C (release 1.66) -- t2d3 twins
+run_cyclefix_dryrun.ps1 -> DLT.T2d3.CyclefixDryrun
+run_cyclefix_fixit_text.ps1 -> DLT.T2d3.CyclefixFixitText
+run_cyclefix_edge_selection.ps1 -> DLT.T2d3.CyclefixEdgeSelection
+run_cycle_examples_fresh.ps1 -> DLT.T2d3.CycleExamplesFresh
+run_cycle_plan_split_identity.ps1 -> DLT.T2d3.CyclePlanSplitIdentity
+run_convert_scaffold_assignability.ps1 -> DLT.T2d3.ConvertScaffoldAssignability
+run_convert_rules.ps1 -> DLT.T2d3.ConvertRules
+run_convert_cast_realized.ps1 -> DLT.T2d3.ConvertCastRealized
+
+SKIPPED (not twinned)
+run_convert_book_split.ps1 : needs the platform library DB (--db library-Win64.sqlite) and `git show 5bcc1ac5` of the pre-split book
+NOT YET TWINNED (budget): run_convert_glyph_strip.ps1 (hand-built BMP strips + DfmLoadCheck/GlyphDecodeCheck libs), run_convert_lazy_paths.ps1 (842 lines, 47 checks; real-book arm needs library DB)
