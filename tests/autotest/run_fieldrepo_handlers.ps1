@@ -328,7 +328,9 @@ try {
   Check 'N2c gen-maxlen finds the renamed section 2; compiles' ($got -ceq '40 11') "$got $($r.Out)"
   $m1 = [regex]::Match((ReadText $iu), "(?s)\{\`$REGION 'DLFR 2a hash=.*?ENDREGION 'DLFR 2a'\}").Value
   $u = NewRepo 'u' '0.2' '40' @(, (FieldRow 'AAA' '1')) # update-orm needs a data field
-  function Update { Run @('repo', 'update-orm', '--repo', $u, '--code-dir', $o, '--table', 'ORDERS', '--apply', '--no-backup') }
+  # 1.66 ORMT2-E: region 2 holds NOTE, a column repository u does not have (hand code in an unhashed region now) --
+  # this case is about DLFR 2 = DB-RAD 2, so --overwrite-edited 2 lets the region be regenerated as before
+  function Update { Run @('repo', 'update-orm', '--repo', $u, '--code-dir', $o, '--table', 'ORDERS', '--apply', '--no-backup', '--overwrite-edited', '2') }
   $r = Update
   $upd = ReadText $iu
   WriteText $iu $iold
