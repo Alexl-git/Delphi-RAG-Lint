@@ -4,7 +4,7 @@
   (1.68 extraction row EXT168-ANONREC; EXT165-GAPS incidental, gaps log 2026-12-02T16:30:10).
   Contract: C:\TEMP\claude\lanes\v168\EXT168-PREP\CONTRACT.txt row 7.
 
-  Fixture tests\fixtures\v168\anonrec\uAnon.pas:
+  Fixture tests\fixtures\v168\anonrec\uAnon.pas (+ uAnonFld.pas, the class-field twin, EXT168-PARSE):
     var GVar: record case Integer of 0: (GI: Integer); 1: (GS: Single); end;   (lines 11-15)
     GVar.GI := 1;  (line 24)      GNamed.NI := 2; (line 25, named record type -- positive control)
   P* = positive controls, green on 1.65 and after.  X* = the extraction contract, RED until EXT168-PARSE lands.
@@ -66,6 +66,13 @@ Check 'X2 anonymous-record field GS: qualified uAnon.GVar.GS, parent uAnon.GVar'
 Check 'X3 no unit-level orphan field uAnon.GI / uAnon.GS' (@($syms | Where-Object { $_.q -eq 'uAnon.GI' -or $_.q -eq 'uAnon.GS' }).Count -eq 0) ((@($syms | Where-Object { $_.q -match '^uAnon\.G[IS]$' }) | ForEach-Object { $_.q }) -join ',')
 $a1 = Acc 'GI' 24
 Check 'X4 GVar.GI member access bound to uAnon.GVar.GI' (($null -ne $a1) -and $a1.sym -eq 'uAnon.GVar.GI') ("sym='$(if ($a1) { $a1.sym })'")
+
+# ---- 1.68 EXT168-PARSE: the class-field twin (uAnonFld.pas, FData: record ... end) ----
+$da = Fld 'DA'
+$fp = @($syms | Where-Object { $_.q -eq 'uAnonFld.THolder.FPlain' })
+Check 'P4 plain class field uAnonFld.THolder.FPlain, parent uAnonFld.THolder' (($fp.Count -eq 1) -and $fp[0].parent -eq 'uAnonFld.THolder') ("rows=$($fp.Count)")
+Check 'X5 anonymous-record class field member DA: qualified uAnonFld.THolder.FData.DA, parent uAnonFld.THolder.FData' (($null -ne $da) -and $da.q -eq 'uAnonFld.THolder.FData.DA' -and $da.parent -eq 'uAnonFld.THolder.FData') (ShowS $da)
+Check 'X6 no class-level orphan uAnonFld.THolder.DA / DB' (@($syms | Where-Object { $_.q -eq 'uAnonFld.THolder.DA' -or $_.q -eq 'uAnonFld.THolder.DB' }).Count -eq 0) ((@($syms | Where-Object { $_.q -match '^uAnonFld\.THolder\.D[AB]$' }) | ForEach-Object { $_.q }) -join ',')
 
 if (Test-Path $WorkDir) { [IO.Directory]::Delete($WorkDir, $true) }
 Write-Host ("v168 EXT ANONREC: {0} passed, {1} failed" -f $script:nPass, $script:nFail)

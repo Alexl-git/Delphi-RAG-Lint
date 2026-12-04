@@ -16,7 +16,8 @@
   Indexes tests\fixtures\v163-vrec (uVrec.pas) into a scratch DB and checks through `sql --json`:
     P1  the paths of TShape (nested part, outer branch after it), TBox (anonymous records in branches,
         one with its own variant part), TMix (an anonymous variant record in the FIXED part).
-    P2  new rows: TBox.X / TBox.Y (variant_part 0, inside branch 3 through Pt) carry path 3/Pt.
+    P2  new rows: TBox.Pt.X / TBox.Pt.Y (variant_part 0, inside branch 3 through Pt) carry path 3/Pt.
+        (1.68 EXT168-ANONREC: anonymous-record members are qualified under their field -- TBox.Pt.X.)
     P3  the invariant over every row.
     N   negative twin: TPlain.*, TShape.Id, TMix.P have no row; the outer tag Kind and the parameter
         Show.AShape have a row with variant_path NULL.
@@ -88,10 +89,13 @@ try {
     'uVrec.TShape.Width' = '1';      'uVrec.TShape.Height' = '1';   'uVrec.TShape.Radius' = '2'
     'uVrec.TShape.Sub'   = '2';      'uVrec.TShape.Inner'  = '2/3'; 'uVrec.TShape.Outer'  = '2/4'
     'uVrec.TShape.Side'  = '5'
-    'uVrec.TBox.Raw'     = '1';      'uVrec.TBox.Pair'     = '2';   'uVrec.TBox.Lo'       = '2/Pair/1'
-    'uVrec.TBox.Hi'      = '2/Pair/2'; 'uVrec.TBox.Pt'     = '3';   'uVrec.TBox.X'        = '3/Pt'
-    'uVrec.TBox.Y'       = '3/Pt'
-    'uVrec.TMix.PLo'     = 'P/1';    'uVrec.TMix.PHi'      = 'P/2'; 'uVrec.TMix.A'        = '1'
+    # 1.68 EXT168-ANONREC: a member of an anonymous record hangs under the FIELD that declares the
+    # record (uVrec.TBox.Pair.Lo, parent uVrec.TBox.Pair), no longer beside it (uVrec.TBox.Lo). The
+    # paths are unchanged: still relative to the named record TBox / TMix.
+    'uVrec.TBox.Raw'     = '1';      'uVrec.TBox.Pair'     = '2';   'uVrec.TBox.Pair.Lo'  = '2/Pair/1'
+    'uVrec.TBox.Pair.Hi' = '2/Pair/2'; 'uVrec.TBox.Pt'     = '3';   'uVrec.TBox.Pt.X'     = '3/Pt'
+    'uVrec.TBox.Pt.Y'    = '3/Pt'
+    'uVrec.TMix.P.PLo'   = 'P/1';    'uVrec.TMix.P.PHi'    = 'P/2'; 'uVrec.TMix.A'        = '1'
     'uVrec.TMix.B'       = '2'
   }
   foreach ($qn in $want.Keys) {
@@ -99,7 +103,7 @@ try {
     $got = if ($null -ne $r) { "'$($r.vpath)'" } else { "rows=$((Extra $qn).Count)" }
     Check "path $qn = $($want[$qn])" (($null -ne $r) -and ("$($r.vpath)" -ceq $want[$qn])) "got=$got"
   }
-  foreach ($qn in 'uVrec.TBox.X', 'uVrec.TBox.Y') {
+  foreach ($qn in 'uVrec.TBox.Pt.X', 'uVrec.TBox.Pt.Y') {
     $r = One $qn
     Check "P2 $qn variant_part 0 (no branch of its own record scope)" (($null -ne $r) -and ([int]$r.vpart -eq 0))
   }

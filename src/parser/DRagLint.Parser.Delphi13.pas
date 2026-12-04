@@ -2167,6 +2167,11 @@ begin
   Result:= True;
 end; // function
 
+const
+  /// <summary>1.68 EXT168-CLSABSTRACT: symbols.directives of a class declared `class abstract`,
+  /// the twin of CLASS_DIRECTIVE_SEALED.</summary>
+  CLASS_DIRECTIVE_ABSTRACT = 'abstract';
+
 function TryWalkClassOrRecord(const ADeclTypeNode: TTSNode; const AState: TWalkState; AParentSymbolIdx: Integer; const AParentQualifiedName: string): Boolean;
 var
   TypeWrapNode: TTSNode    ;
@@ -2195,8 +2200,13 @@ begin
   else QName:= TypeName;
   if ClassNodeIsRecord(ClassNode) then Kind:= skRecord
   else Kind:= skClass;
+  { E-IS-NEVER-TRUE: a class has directives too. 1.68 EXT168-CLSABSTRACT: 'class abstract' stores
+    'abstract' the same way (the grammar allows one of the two, never both). }
+  var ClassDirective: string:= '';
+  if not FindNamedChildOfType(ClassNode, 'kSealed').IsNull then ClassDirective:= CLASS_DIRECTIVE_SEALED
+  else if not FindNamedChildOfType(ClassNode, 'kAbstract').IsNull then ClassDirective:= CLASS_DIRECTIVE_ABSTRACT;
   TypeIdx:= AState.Emit(Kind, TypeName, QName, AParentSymbolIdx, ADeclTypeNode, '', '', HeritageTextOf(ClassNode, AState.Source), False, False, '',
-    if FindNamedChildOfType(ClassNode, 'kSealed').IsNull then '' else CLASS_DIRECTIVE_SEALED, True, GenParams); { E-IS-NEVER-TRUE: a class has directives too }
+    ClassDirective, True, GenParams);
   { Members before any visibility keyword default to 'public'; declSection
     handlers update it as they are walked.  Save/restore so a nested type does
     not leak its sections to the enclosing one. }
@@ -4253,6 +4263,48 @@ begin
   end;
 end;
 
+{ 1.68 EXT168-NORETFWD (R5 X-R5-1): a routine whose declaration (a `forward` one, or the interface
+  header) lacks `noreturn` while its implementation header carries it -- System.RunErrorAt,
+  System.pas forward without, body with -- gets the token appended to the declaration's
+  Directives, so EmitNoReturnExtras (run after the walk) writes symbol_extras.noreturn for it
+  and cross-unit readers see the fact. Only `noreturn` is merged: the other body-header directives
+  keep their old (declaration-only) behaviour. AHdrNode = the defProc's header node; AImplStartLine =
+  the defProc's first line: the symbol must carry it as ImplStartLine (stamped by SetRoutineImplRange),
+  so FindRoutineSymbolIndex's name-only fallback can never hand the token to another overload. }
+procedure MergeImplHeaderNoReturn(const AState: TWalkState; ARoutineIdx, AImplStartLine: Integer; const AHdrNode: TTSNode);
+const
+  NO_RETURN_TOKEN = 'noreturn';
+var
+  Sym: TSymbol;
+begin
+  if (ARoutineIdx < 0) or AHdrNode.IsNull then Exit;
+  if not MatchText(NO_RETURN_TOKEN, SplitString(ProcDirectivesOf(AHdrNode), ' ')) then Exit;
+  Sym:= AState.Symbols[ARoutineIdx];
+  if Sym.ImplStartLine <> AImplStartLine then Exit;
+  if MatchText(NO_RETURN_TOKEN, SplitString(Sym.Directives, ' ')) then Exit;
+  Sym.Directives:= if Sym.Directives = '' then NO_RETURN_TOKEN else Sym.Directives + ' ' + NO_RETURN_TOKEN;
+  AState.Symbols[ARoutineIdx]:= Sym;
+end;
+
+{ 1.68 EXT168-ANONREC: the anonymous record / class / object of `var GVar: record ... end;` (or of a
+  class field `FData: record ... end;`) has no type symbol, so its members hang under the variable
+  or field that declares it: qualified '<owner qname>.<member>', parent = the owner, the way
+  TryWalkClassOrRecord hangs a named record's members under the type (visibility 'public' until a
+  section says otherwise, saved and restored around the walk). Before, the members were walked with
+  the ENCLOSING parent and looked like unit-level (or class-level) fields. ADeclClass = the
+  declClass node under the declaration's `type` field; AOwnerIdx / AOwnerQName = the first name the
+  declaration emits (a grouped `A, B: record ... end` hangs the one member set under A). }
+procedure WalkAnonRecordMembers(const ADeclClass: TTSNode; const AState: TWalkState; AOwnerIdx: Integer; const AOwnerQName: string);
+begin
+  var OldVis   := AState.CurrentVisibility;
+  var OldVisExp:= AState.CurrentVisExplicit;
+  AState.CurrentVisibility := 'public';
+  AState.CurrentVisExplicit:= False;
+  for var i:= 0 to ADeclClass.NamedChildCount - 1 do Walk(ADeclClass.NamedChild(i), AState, AOwnerIdx, AOwnerQName);
+  AState.CurrentVisibility := OldVis;
+  AState.CurrentVisExplicit:= OldVisExp;
+end;
+
 { 1.56 EXT-A1 (B1): symbol_extras.noreturn for the routines of the file, run once after the walk.
     NORETURN_DIRECTIVE  the declaration carries `noreturn` (Directives already holds the token:
                         the grammar's kNoreturn procAttribute)
@@ -4425,7 +4477,11 @@ begin
       begin
         if NodeType = 'package' then WalkUsesClause(SectChild, AState, uusPackage)
         else WalkUsesClause(SectChild, AState, uusProgram);
-      end;
+      end
+      { 1.68 EXT168-GH28DPK (GitHub #28): a package's `contains` list is its member units, walked like
+        a .dpr uses clause (declUsesUnit children, `in '<path>'` kept) under section uusPackage.
+        `requires` names packages, not units, and stays out. }
+      else if (NodeType = 'package') and (SectChild.NodeType = 'declContains') then WalkUsesClause(SectChild, AState, uusPackage);
     end;
     for i:= 0 to ANode.NamedChildCount - 1 do Walk(ANode.NamedChild(i), AState, AParentSymbolIdx, ProgQName);
     Exit;
@@ -4547,6 +4603,12 @@ begin
     var FTypeNode:= ANode.ChildByField('type');
     var FTypeText:= TypeTextOf(ANode, AState.Source);
     var FFirst:= True;
+    { 1.68 EXT168-ANONREC: `FData: record ... end;` -- its members hang under the field (the first
+      name), see WalkAnonRecordMembers; every other child is walked as before. }
+    var FAnonRec:= Default(TTSNode);
+    if (not FTypeNode.IsNull) and (FTypeNode.NodeType = 'type') then FAnonRec:= FindNamedChildOfType(FTypeNode, 'declClass');
+    var FFirstIdx  : Integer:= -1;
+    var FFirstQName: string := '';
     for i:= 0 to ANode.NamedChildCount - 1 do
     begin
       var FNameNode:= ANode.NamedChild(i);
@@ -4574,11 +4636,22 @@ begin
         FSym.StartLine:= Integer(FNameNode.StartPoint.row   ) + 1;
         FSym.StartCol := NodeStartCharCol(FNameNode, AState.Source);
         AState.Symbols[FIdx]:= FSym;
+      end
+      else
+      begin
+        FFirstIdx  := FIdx;
+        FFirstQName:= FQName;
       end;
       FFirst:= False;
     end;
     // Walk children so the field's type is visited and emits a type_use ref.
-    for i:= 0 to ANode.NamedChildCount - 1 do Walk(ANode.NamedChild(i), AState, AParentSymbolIdx, AParentQualifiedName);
+    for i:= 0 to ANode.NamedChildCount - 1 do
+    begin
+      var FChild:= ANode.NamedChild(i);
+      if (not FAnonRec.IsNull) and (FFirstIdx >= 0) and (FChild.NodeType = 'type') then
+        WalkAnonRecordMembers(FAnonRec, AState, FFirstIdx, FFirstQName)
+      else Walk(FChild, AState, AParentSymbolIdx, AParentQualifiedName);
+    end;
     Exit;
   end; // if
 
@@ -4679,11 +4752,15 @@ begin
     // Ref-gap E parity with locals: a global's declared type gets a type_use
     // ref so a type rename reaches the declaration site.
     var VTypeField:= ANode.ChildByField('type');
+    { 1.68 EXT168-ANONREC: `GVar: record ... end;` -- the members are walked AFTER the names are
+      emitted, under the first one (WalkAnonRecordMembers), not here under the unit. }
+    var VAnonRec:= Default(TTSNode);
+    if not VTypeField.IsNull then VAnonRec:= FindNamedChildOfType(VTypeField, 'declClass');
     if not VTypeField.IsNull then
     begin
       var VTyperef:= FindNamedChildOfType(VTypeField, 'typeref');
       if not VTyperef.IsNull then EmitTypeUseReference(VTyperef, AState)
-      else
+      else if VAnonRec.IsNull then
         { MEMBER B2, the declVar half. FindNamedChildOfType looks only at DIRECT
           named children, so for `GArr: array [0..C] of TElem` it saw declArray,
           found no typeref, and stopped -- leaving the element type AND the const
@@ -4698,6 +4775,8 @@ begin
           and its handler is what reads the bounds (1.53 GRAMMAR). }
         Walk(VTypeField, AState, AParentSymbolIdx, AParentQualifiedName);
     end;
+    var VFirstIdx  : Integer:= -1;
+    var VFirstQName: string := '';
     for i:= 0 to ANode.NamedChildCount - 1 do
     begin
       var VChild:= ANode.NamedChild(i);
@@ -4712,7 +4791,17 @@ begin
       var VQName: string;
       if AParentQualifiedName <> '' then VQName:= AParentQualifiedName + '.' + VName
       else VQName:= VName;
-      AState.Emit(skVarDecl, VName, VQName, AParentSymbolIdx, VChild, VTypeText);
+      var VIdx:= AState.Emit(skVarDecl, VName, VQName, AParentSymbolIdx, VChild, VTypeText);
+      if VFirstIdx < 0 then
+      begin
+        VFirstIdx  := VIdx;
+        VFirstQName:= VQName;
+      end;
+    end;
+    if not VAnonRec.IsNull then
+    begin
+      if VFirstIdx >= 0 then WalkAnonRecordMembers(VAnonRec, AState, VFirstIdx, VFirstQName)
+      else Walk(VTypeField, AState, AParentSymbolIdx, AParentQualifiedName); { no name: as before }
     end;
     { Lane REFTYPE: `GInit: Integer = RiJ;` -- the initializer is a usage. Only
       the type was walked above, so a global's initial value emitted nothing. }
@@ -4816,6 +4905,7 @@ begin
             var RoutineIdx:= FindRoutineSymbolIndex(AState, HdrName, Integer(ANode.StartPoint.row) + 1);
             if RoutineIdx >= 0 then
             begin
+              MergeImplHeaderNoReturn(AState, RoutineIdx, Integer(ANode.StartPoint.row) + 1, HdrNode);
               EmitRoutineLocals(ANode, AState, RoutineIdx, AState.Symbols[RoutineIdx].QualifiedName);
               SelfIdx  := RoutineIdx;
               SelfQName:= AState.Symbols[RoutineIdx].QualifiedName;

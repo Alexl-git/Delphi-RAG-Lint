@@ -2254,6 +2254,17 @@ end;
 // same-file ancestor declaring the method). Before 1.65 two different classes
 // in the same unit sharing a method name both read back the same wiring
 // (INBOX-dfm-event-by-method-name: TOther.FormCreate got frmFocus.OnCreate).
+// 1.68 EXT168-GH22DFMEV (GitHub #22): the map also holds the .dfm's ByValue
+// candidates (`Tick = tmrTick`, `DataSet = cds`, `Color = clBtnFace` -- any
+// property whose bare identifier value MIGHT name a handler, see
+// TDfmEventBinding.ByValue) and the event-named properties without the On
+// prefix or behind a dot (`BeforeOpen`, `Properties.OnChange`). The class check
+// below IS the layer-2 confirmation: a wire reaches ASym only when ASym, a
+// routine of this file named like the value, belongs to the class DfmHandlerClass
+// picks (the root class or the nearest same-file ancestor declaring it), so a
+// component (`cds`) or a constant (`clBtnFace`) -- never a routine of that
+// class -- gets no fact. The text stays '<object>.<full dotted property>'
+// (`ed1.Properties.OnChange`, `tmr.Tick`).
 function AnalyzeDfmEvent(const ASym: TSymbol; const AFilePath: string; const AFileSymbols: TArray<TSymbol>): string;
 var
   DfmPath: string;

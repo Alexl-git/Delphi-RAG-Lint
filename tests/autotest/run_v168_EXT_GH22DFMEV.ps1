@@ -46,7 +46,9 @@ Check 'instrument: dfm_properties parsed (>= 9 rows)' (($props.Count -eq 1) -and
 $facts = @{}
 foreach ($r in (Sql "SELECT s.qualified_name AS q, COALESCE(f.dfm_event, '') AS ev FROM symbols s JOIN symbol_facts f ON f.symbol_id = s.id")) { $facts[[string]$r.q] = [string]$r.ev }
 Check 'instrument: routine facts read back (>= 6)' ($facts.Count -ge 6) "got $($facts.Count)"
-$bind = @(Sql "SELECT name_text AS name FROM refs WHERE kind = 'event-binding'" | ForEach-Object { [string]$_.name })
+# Sql returns ONE array object (return ,$arr): unroll it with ( ) before the pipeline, or ForEach-Object sees the
+# whole array once and [string]$_.name joins every name into one string (passed by luck with 1 row on 1.65).
+$bind = @((Sql "SELECT name_text AS name FROM refs WHERE kind = 'event-binding'") | ForEach-Object { [string]$_.name })
 
 function Ev([string]$Q) { if ($facts.ContainsKey($Q)) { return $facts[$Q] } return '<no row>' }
 function WantEv([string]$N, [string]$Q, [string]$Exp) { $g = Ev $Q; Check $N ($g -eq $Exp) "$Q dfm_event='$g', expected '$Exp'" }
