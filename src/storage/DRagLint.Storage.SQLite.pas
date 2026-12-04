@@ -6159,11 +6159,22 @@ begin
   Result:= FHasDataFlows = 1;
 end;
 
+{ 1.68 STORE2: one array-DML execution per DF_PUT_CHUNK rows instead of one ExecSQL per row (the
+  rows, their order and so their ids are unchanged -- golden_store_diff proves it). The params are
+  fetched once per call, not by name per row. }
 procedure TSQLiteSymbolStore.PutDataFlows(const AToken: TFileTxToken; const ARows: TArray<TDataFlowRow>);
+const
+  DF_PUT_CHUNK = 512; { rows per array-DML execution; the param arrays are sized once, at prepare }
 var
-  R: TDataFlowRow;
+  R   : TDataFlowRow;
+  P   : array[0..16] of TFDParam;
+  Done: Integer;
+  N   : Integer;
+  K   : Integer;
+  Val : Boolean;
 begin
   if (Length(ARows) = 0) or not HasDataFlows then Exit;
+  Val:= HasDataFlowValClass;
   if FQPutDataFlows = nil then
   begin
     FQPutDataFlows:= TFDQuery.Create(nil);
@@ -6186,28 +6197,54 @@ begin
     FQPutDataFlows.ParamByName('vl' ).DataType:= ftInteger;
     FQPutDataFlows.ParamByName('cd' ).DataType:= ftInteger;
     if HasDataFlowValClass then FQPutDataFlows.ParamByName('vc').DataType:= ftWideString;
+    FQPutDataFlows.Params.ArraySize:= DF_PUT_CHUNK;
     FQPutDataFlows.Prepare;
   end;
-  for R in ARows do
+  P[0] := FQPutDataFlows.ParamByName('fid');
+  P[1] := FQPutDataFlows.ParamByName('sid');
+  P[2] := FQPutDataFlows.ParamByName('own');
+  P[3] := FQPutDataFlows.ParamByName('dk' );
+  P[4] := FQPutDataFlows.ParamByName('dl' );
+  P[5] := FQPutDataFlows.ParamByName('dc' );
+  P[6] := FQPutDataFlows.ParamByName('di' );
+  P[7] := FQPutDataFlows.ParamByName('dn' );
+  P[8] := FQPutDataFlows.ParamByName('dr' );
+  P[9] := FQPutDataFlows.ParamByName('sk' );
+  P[10]:= FQPutDataFlows.ParamByName('si' );
+  P[11]:= FQPutDataFlows.ParamByName('sl' );
+  P[12]:= FQPutDataFlows.ParamByName('sc' );
+  P[13]:= FQPutDataFlows.ParamByName('sn' );
+  P[14]:= FQPutDataFlows.ParamByName('vl' );
+  P[15]:= FQPutDataFlows.ParamByName('cd' );
+  P[16]:= nil;
+  if Val then P[16]:= FQPutDataFlows.ParamByName('vc');
+  Done:= 0;
+  while Done < Length(ARows) do
   begin
-    FQPutDataFlows.ParamByName('fid').AsLargeInt  := AToken.FileId;
-    FQPutDataFlows.ParamByName('sid').AsLargeInt  := R.SymbolId;
-    FQPutDataFlows.ParamByName('own').AsLargeInt  := R.OwnerId;
-    FQPutDataFlows.ParamByName('dk' ).AsWideString:= R.DstKind;
-    FQPutDataFlows.ParamByName('dl' ).AsInteger   := R.DstLine;
-    FQPutDataFlows.ParamByName('dc' ).AsInteger   := R.DstCol;
-    FQPutDataFlows.ParamByName('di' ).AsInteger   := R.DstIndex;
-    FQPutDataFlows.ParamByName('dn' ).AsWideString:= R.DstName;
-    FQPutDataFlows.ParamByName('dr' ).AsWideString:= R.DstReceiver;
-    FQPutDataFlows.ParamByName('sk' ).AsWideString:= R.SrcKind;
-    FQPutDataFlows.ParamByName('si' ).AsInteger   := R.SrcIndex;
-    FQPutDataFlows.ParamByName('sl' ).AsInteger   := R.SrcLine;
-    FQPutDataFlows.ParamByName('sc' ).AsInteger   := R.SrcCol;
-    FQPutDataFlows.ParamByName('sn' ).AsWideString:= R.SrcName;
-    FQPutDataFlows.ParamByName('vl' ).AsInteger   := Ord(R.ViaLocal);
-    FQPutDataFlows.ParamByName('cd' ).AsInteger   := Ord(R.Cond);
-    if HasDataFlowValClass then FQPutDataFlows.ParamByName('vc').AsWideString:= R.ValClass;
-    FQPutDataFlows.ExecSQL;
+    N:= Min(DF_PUT_CHUNK, Length(ARows) - Done);
+    for K:= 0 to N - 1 do
+    begin
+      R:= ARows[Done + K];
+      P[0] .AsLargeInts[K]  := AToken.FileId;
+      P[1] .AsLargeInts[K]  := R.SymbolId;
+      P[2] .AsLargeInts[K]  := R.OwnerId;
+      P[3] .AsWideStrings[K]:= R.DstKind;
+      P[4] .AsIntegers[K]   := R.DstLine;
+      P[5] .AsIntegers[K]   := R.DstCol;
+      P[6] .AsIntegers[K]   := R.DstIndex;
+      P[7] .AsWideStrings[K]:= R.DstName;
+      P[8] .AsWideStrings[K]:= R.DstReceiver;
+      P[9] .AsWideStrings[K]:= R.SrcKind;
+      P[10].AsIntegers[K]   := R.SrcIndex;
+      P[11].AsIntegers[K]   := R.SrcLine;
+      P[12].AsIntegers[K]   := R.SrcCol;
+      P[13].AsWideStrings[K]:= R.SrcName;
+      P[14].AsIntegers[K]   := Ord(R.ViaLocal);
+      P[15].AsIntegers[K]   := Ord(R.Cond);
+      if Val then P[16].AsWideStrings[K]:= R.ValClass;
+    end;
+    FQPutDataFlows.Execute(N);
+    Inc(Done, N);
   end;
 end;
 
