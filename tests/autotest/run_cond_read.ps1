@@ -21,7 +21,8 @@
 param(
   [string]$Exe     = '',
   [string]$OldExe  = $env:DRAGLINT_COND_OLD_EXE,
-  [string]$WorkDir = "$env:TEMP\draglint_cond_read_$PID"
+  [string]$WorkDir = "$env:TEMP\draglint_cond_read_$PID",
+  [switch]$KeepWork
 )
 if (-not $Exe) { $Exe = "$PSScriptRoot\..\..\src\cli\Win64\Debug\drag-lint.exe" }
 $savedReg = $env:DRAGLINT_TEST_BDS_REGISTRY
@@ -278,4 +279,5 @@ if ($script:nFail -gt 0) { exit 1 } else { exit 0 }
 }
 finally {
   $env:DRAGLINT_TEST_BDS_REGISTRY = $savedReg
+  if (-not $KeepWork -and (Test-Path $WorkDir)) { try { [IO.Directory]::Delete($WorkDir, $true) } catch { Write-Host "note: could not delete $WorkDir" } }
 }
