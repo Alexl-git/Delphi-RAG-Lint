@@ -100,7 +100,8 @@ const
 /// <summary>THE ONE GATE: does an engine running <paramref name="ACommand"/>
 /// open a control channel?</summary>
 /// <param name="ACommand">The CLI verb the engine was started with.</param>
-/// <returns>True for <c>lsp</c>, <c>cycles</c>, <c>index</c>, <c>lint-all</c> and <c>warm-rule-cache</c>.</returns>
+/// <returns>True for <c>lsp</c>, <c>cycles</c>, <c>index</c>, <c>lint-all</c> and <c>warm-rule-cache</c>
+/// (and the --apply verbs below); False for every verb once SetInProcessHost ran.</returns>
 /// <remarks>
 /// PROVISIONAL ANSWER to the plan's open owner question (Q1, session
 /// 93): honoured by every running engine, or only by one in <c>lsp</c> mode?
@@ -135,6 +136,18 @@ const
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ControlChannelEnabledFor(const ACommand: string): Boolean;
+
+/// <summary>Marks this process as an IN-PROCESS host of DRagLint.CLI.Run: from now on no control
+/// channel is opened (ControlChannelEnabledFor and BeatChannelEnabledFor answer False for every verb).</summary>
+/// <remarks>1.66 TAILS166-D. An in-process host (the DLTester exes) calls DRagLint.CLI.Run many times in
+/// ITS OWN process. A channel opened there carries the host's pid, so `stop-now` / `shutdown` from any
+/// session of the user reaches it -- build\stage-engine.ps1 sends `stop-now` on every deploy -- and the
+/// index stand-down gate ends the run with Halt(CONTROL_EXIT_STOOD_DOWN), i.e. it ends the HOST: a full
+/// DLTester1 run died silently mid-battery (no RUN-END). The status-only heartbeat pipe also stayed
+/// listening for the host's lifetime (it closes in finalization), so `shutdown --force` could
+/// TerminateProcess the host. Call once at start-up, before the first Run; there is no way back
+/// (a host is a host for its whole life). Not thread-safe against a Run in flight.</remarks>
+procedure SetInProcessHost;  // dl:ok unused-public-symbol@c8c0 -- REVIEWED 2026-12-04 TAILS166-D: called by tests\dltester\common\DLT.Engine (the in-process host), which drag-lint.dproj does not index
 
 /// <summary>The current user's SID as a string (<c>S-1-5-21-...</c>).</summary>
 /// <returns>The SID string, or '' when the token cannot be read.</returns>
@@ -866,10 +879,19 @@ function QueryFullProcessImageNameW(hProcess: THandle; dwFlags: DWORD; lpExeName
 
 { ---- gate ---------------------------------------------------------------- }
 
+var
+  GInProcessHost: Boolean; { SetInProcessHost: no channel in a host that runs the CLI in-process }
+
+procedure SetInProcessHost;
+begin
+  GInProcessHost:= True;
+end;
+
 function ControlChannelEnabledFor(const ACommand: string): Boolean;
 begin
   { PROVISIONAL -- see the interface remarks. `lsp`, `cycles` (its --fix run), and (DEC-13, 2026-10-28)
     the long one-shot runs `index` and `lint-all`. }
+  if GInProcessHost then Exit(False); { 1.66 TAILS166-D: a stand-down Halt would end the host }
   Result:= MatchText(ACommand, ['lsp', 'cycles', 'index', 'lint-all', 'warm-rule-cache',
     'narrow-param', 'redundant-cast', 'create-enum-helper', 'extract-interface', 'lazy-init', 'repo gen-param-array',
     'extract-method',  { 1.52 BK-GATE B21 }
@@ -1094,6 +1116,7 @@ function BeatChannelEnabledFor(const ACommand: string): Boolean;
 begin
   { 'cycles --fix' (lane 142-cyc, owner ruling D4): the CLI passes it for `cycles --fix` only, so a plain
     `cycles` list query keeps being judged by its CPU (no heartbeat that would stand still while it works) }
+  if GInProcessHost then Exit(False); { 1.66 TAILS166-D: the pipe would outlive the Run in the host }
   Result:= MatchText(ACommand, ['lsp', 'index', 'lint-all', 'lint', 'context', 'cycles --fix']);
 end;
 

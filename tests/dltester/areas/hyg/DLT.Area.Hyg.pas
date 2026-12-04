@@ -13,6 +13,7 @@ uses
   DLT.Hyg.Temp,  // dl:ok unused-unit-in-uses@acb6 -- REVIEWED 2026-12-03 DTEST-HYG: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.Hyg.Results,  // dl:ok unused-unit-in-uses@dd08 -- REVIEWED 2026-12-03 DTEST-HYG: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.Hyg.Progress,  // dl:ok unused-unit-in-uses@5c77 -- REVIEWED 2026-12-03 DTEST-HYG: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.Hyg.StandDown,  // dl:ok unused-unit-in-uses@d8d7 -- REVIEWED 2026-12-04 TAILS166-D: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.Hyg.Plant;  // dl:ok unused-unit-in-uses@644b -- REVIEWED 2026-12-03 DTEST-HYG: area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.

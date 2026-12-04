@@ -14,9 +14,12 @@ unit DLT.Engine;
 /// the captured bytes are the bytes a redirected CLI process writes (encoding included).</para>
 /// <para>3. Exit code: the CLI's Run RETURNS the code the dpr assigns to ExitCode; Run
 /// returns it too and restores System.ExitCode afterwards.</para>
-/// <para>Not in-process safe (use DLT.Process): verbs that Halt (the control-channel
-/// stand-down and the self-test verbs glob-selftest / ignore-selftest), verbs that read
-/// stdin (serve, lsp), and anything whose contract is the process itself (start-up cost,
+/// <para>The tester is an in-process host (DRagLint.Core.ControlChannel.SetInProcessHost, set in this
+/// unit's initialization): the in-process engine opens no control channel, so no `stop-now` /
+/// `shutdown` of another session can reach it (1.66 TAILS166-D).</para>
+/// <para>Not in-process safe (use DLT.Process): verbs that Halt (the self-test verbs
+/// glob-selftest / ignore-selftest), anything about the control channel (none opens here),
+/// verbs that read stdin (serve, lsp), and anything whose contract is the process itself (start-up cost,
 /// exit on a closed pipe). Thread-safety: one Run at a time per process; a call from a
 /// second thread raises EDLEngineBusy. Parallelism is by process (DUnitX shards).</para>
 /// </remarks>
@@ -84,6 +87,7 @@ uses
   System.SyncObjs,
   DLT.WorkDir,
   DRagLint.CLI,
+  DRagLint.Core.ControlChannel,
   DRagLint.Lint.QueryRules;
 
 type
@@ -293,5 +297,9 @@ initialization
   { The warm start the harness exists for: compiled rule queries survive from one
     in-process lint to the next (DRagLint.Lint.QueryRules, ENG-START). }
   TQueryRuleLoader.ShareCompiled:= True;
+  { 1.66 TAILS166-D: no control channel in the tester. One opened by an in-process index carried the
+    TESTER's pid, so a stop-now from any session (stage-engine.ps1 sends one on every deploy) ended the
+    index with Halt(4) -- and with it the whole run, silently (DLT.Hyg.StandDown). }
+  SetInProcessHost;
 
 end.
