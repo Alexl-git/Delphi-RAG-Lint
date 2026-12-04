@@ -804,7 +804,9 @@ begin
                     '  t.type_symbol_id, t.type_qname, t.via, e.target_symbol_id, e.confidence, ' +
                     (if FSubProbe = PROBE_YES then '  s.type_symbol_id, s.type_qname ' else '  NULL, NULL ') +
                     'FROM refs r LEFT JOIN ref_types t ON t.ref_id = r.id ' +
-                    'LEFT JOIN call_edges e ON e.ref_id = r.id ' +
+                    { 1.68 READ168: CallTarget is read as "a CALL at this position" (AddTouch AIsCall) -- an ADDRESS
+                      edge (FOnDone := HandleUI) runs nothing there, so only call rows join }
+                    'LEFT JOIN call_edges e ON e.ref_id = r.id AND ' + CallsOnlyEdgeSql('e', CallEdgeKindExists(FQuery.Connection)) + ' ' +
                     (if FSubProbe = PROBE_YES then 'LEFT JOIN ref_subscript_types s ON s.ref_id = r.id ' else '') +
                     'WHERE r.file_id = :f';
   FQuery.ParamByName('f').AsLargeInt:= AFileId;

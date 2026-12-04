@@ -4672,35 +4672,19 @@ begin
 end;
 
 function CallEdgesOnly(const AEdges: TArray<TCallEdge>; AApply: Boolean): TArray<TCallEdge>;
-var
-  N: Integer;
 begin
   if not AApply then Exit(AEdges);
-  SetLength(Result, Length(AEdges));
-  N:= 0;
+  Result:= nil;
   for var E in AEdges do
-    if E.EdgeKind = '' then
-    begin
-      Result[N]:= E;
-      Inc(N);
-    end;
-  SetLength(Result, N);
+    if E.EdgeKind = '' then Result:= Result + [E];
 end;
 
 function ResolvedCallsOnly(const ACallers: TArray<TResolvedCaller>; AApply: Boolean): TArray<TResolvedCaller>;
-var
-  N: Integer;
 begin
   if not AApply then Exit(ACallers);
-  SetLength(Result, Length(ACallers));
-  N:= 0;
+  Result:= nil;
   for var C in ACallers do
-    if C.EdgeKind = '' then
-    begin
-      Result[N]:= C;
-      Inc(N);
-    end;
-  SetLength(Result, N);
+    if C.EdgeKind = '' then Result:= Result + [C];
 end;
 class function TDocHandlesOptions.Defaults: TDocHandlesOptions;
 begin

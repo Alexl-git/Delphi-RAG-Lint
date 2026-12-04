@@ -165,7 +165,7 @@ procedure ExecAdditiveDDL(const pConn: TFDConnection; const pSql: string);
 /// <returns>False on an index written before 1.68 -- every call_edges row there is a call.</returns>
 /// <remarks>Pair it with CallsOnlyEdgeSql (DRagLint.Core.Model): a reader that means "calls" adds
 /// `AND <CallsOnlyEdgeSql(alias, CallEdgeKindExists(Conn))>` to its call_edges SQL.</remarks>
-function CallEdgeKindExists(const pConn: TFDConnection): Boolean;
+function CallEdgeKindExists(const pConn: TFDCustomConnection): Boolean;
 
 type
   /// <summary>Between-files gate (DEC-13): called by OpenFileTx before it opens a file transaction.</summary>
@@ -8802,7 +8802,7 @@ begin
   end;
 end;
 
-function CallEdgeKindExists(const pConn: TFDConnection): Boolean;
+function CallEdgeKindExists(const pConn: TFDCustomConnection): Boolean;
 begin
   { pragma_table_info of an absent table has no rows, so this cannot fail on an open connection }
   Result:= pConn.ExecSQLScalar(
