@@ -133,7 +133,7 @@ type
     FOk: TDictionary<string, Boolean>;
     FDetail: TDictionary<string, string>;
   public
-    /// <summary>Creates an empty recorder.</summary>
+    /// <summary>Constructor: creates an empty recorder.</summary>
     constructor Create;
     /// <summary>Frees the recorder.</summary>
     destructor Destroy; override;

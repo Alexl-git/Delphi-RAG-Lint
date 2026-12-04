@@ -30,6 +30,7 @@ type
     /// <summary>The checker sees every routine (14 sites).</summary>
     [Test] procedure SeesEverySite;
     /// <summary>Each asserted routine binds to uA.TWorker.Run.</summary>
+    /// <param name="pRoutine">Routine under test (the [TestCase] value).</param>
     [Test]
     [TestCase('ViaCast', 'ViaCast')]
     [TestCase('ViaChain', 'ViaChain')]

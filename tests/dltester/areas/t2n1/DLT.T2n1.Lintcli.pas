@@ -39,7 +39,7 @@ uses
   System.Generics.Collections,
   System.Generics.Defaults,
   DLT.Engine,
-  DLT.T2n1.Common;
+  DLT.TwinKit;
 
 const
   UnitText =
@@ -208,13 +208,13 @@ begin
     var Wc: string:= Fx.P('cs');
     Fx.Put('cs\OldUnit.pas', StaleText.Replace('{0}', 'OldUnit'));
     Fx.Put('cs\NewUnit.pas', 'unit NewUnit;'#10'interface'#10'procedure PNewUnit;'#10'implementation'#10'procedure PNewUnit;'#10'var X: Integer;'#10'begin'#10'  Inc(X);'#10'end;'#10'end.'#10);
-    TT2n.Tool(Wc, 'git', ['init', '-q']);
-    TT2n.Tool(Wc, 'git', ['config', 'user.name', 'lc']);
-    TT2n.Tool(Wc, 'git', ['config', 'user.email', 'lc@example.invalid']);
-    TT2n.Tool(Wc, 'git', ['config', 'core.autocrlf', 'false']);
-    TT2n.Tool(Wc, 'git', ['config', 'commit.gpgsign', 'false']);
-    TT2n.Tool(Wc, 'git', ['add', '--', '.']);
-    TT2n.Tool(Wc, 'git', ['commit', '-q', '-m', 'base']);
+    TTwinKit.Tool(Wc, 'git', ['init', '-q']);
+    TTwinKit.Tool(Wc, 'git', ['config', 'user.name', 'lc']);
+    TTwinKit.Tool(Wc, 'git', ['config', 'user.email', 'lc@example.invalid']);
+    TTwinKit.Tool(Wc, 'git', ['config', 'core.autocrlf', 'false']);
+    TTwinKit.Tool(Wc, 'git', ['config', 'commit.gpgsign', 'false']);
+    TTwinKit.Tool(Wc, 'git', ['add', '--', '.']);
+    TTwinKit.Tool(Wc, 'git', ['commit', '-q', '-m', 'base']);
     Fx.Put('cs\NewUnit.pas', StaleText.Replace('{0}', 'NewUnit'));
     var Db2: string:= TPath.Combine(Wc, 'db\cs.sqlite');
     TDirectory.CreateDirectory(TPath.GetDirectoryName(Db2));
@@ -225,7 +225,7 @@ begin
     var Since: string:= Unused(Eng(Wc, LA2 + ['--changed-since', 'HEAD']));
     FRec.Add('since HEAD: only the marker on the changed line', Since = 'NewUnit.pas', Since);
   finally
-    TT2n.Unlock(Fx.Work);
+    TTwinKit.Unlock(Fx.Work);
     Fx.Free;
   end;
 end;

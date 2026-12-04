@@ -95,19 +95,6 @@ begin
   Result:= if R.RowCount = 0 then '<norow>' else R.Cell(0, 'v').Trim;
 end;
 
-function BlockOf(const pDb, pWork, pTarget, pName: string): string;
-begin
-  Result:= TD2.BlockAtLine(TFile.ReadAllLines(pTarget), TD2.DeclLine(pDb, pName, pWork));
-end;
-
-function CountLines(const pLines: TArray<string>; const pPattern: string): Integer;
-begin
-  Result:= 0;
-  for var L: string in pLines do
-    if TRegEx.IsMatch(L, pPattern) then
-      Inc(Result);
-end;
-
 procedure TDLD2P3TouchesTest.SetupFixture;
 begin
   var Src: string;

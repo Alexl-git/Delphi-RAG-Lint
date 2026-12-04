@@ -7,7 +7,7 @@ interface
 
 type
   /// <summary>Static query helpers for the t2e2 twins.</summary>
-  TT2f = class
+  TT2e2 = class
   public
     /// <summary>Runs `query --name pName --exact --db pDb --json` and returns the hit count and the first hit's field.</summary>
     /// <param name="pDb">Project DB.</param>
@@ -30,7 +30,7 @@ uses
   System.JSON,
   DLT.T2e1.Common;
 
-class function TT2f.QueryField(const pDb, pName, pField: string; out pHits: Integer): string;
+class function TT2e2.QueryField(const pDb, pName, pField: string; out pHits: Integer): string;
 begin
   Result:= '';
   pHits:= 0;
@@ -48,7 +48,7 @@ begin
   end;
 end;
 
-class function TT2f.SqlText(const pDb, pQuery: string): string;
+class function TT2e2.SqlText(const pDb, pQuery: string): string;
 begin
   Result:= '';
   var N: Integer:= 0;

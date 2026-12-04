@@ -93,11 +93,6 @@ begin
   Result:= if R.RowCount = 0 then '<norow>' else R.Cell(0, 'v').Trim;
 end;
 
-function BlockOf(const pDb, pWork, pTarget, pName: string): string;
-begin
-  Result:= TD2.BlockAtLine(TFile.ReadAllLines(pTarget), TD2.DeclLine(pDb, pName, pWork));
-end;
-
 function CountLines(const pLines: TArray<string>; const pPattern: string): Integer;
 begin
   Result:= 0;

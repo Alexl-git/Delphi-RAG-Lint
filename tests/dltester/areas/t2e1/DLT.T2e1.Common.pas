@@ -18,7 +18,7 @@ type
     FOk: TDictionary<string, Boolean>;
     FWhy: TDictionary<string, string>;
   public
-    /// <summary>Creates an empty table.</summary>
+    /// <summary>Constructor: creates an empty table.</summary>
     constructor Create;
     /// <summary>Frees the table.</summary>
     destructor Destroy; override;

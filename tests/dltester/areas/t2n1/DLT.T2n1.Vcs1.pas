@@ -39,7 +39,7 @@ uses
   System.RegularExpressions,
   DLT.Engine,
   DLT.Paths,
-  DLT.T2n1.Common;
+  DLT.TwinKit;
 
 /// <summary>The routine names of a lint-all --json answer, sorted and comma-joined; '&lt;not json&gt;' when stdout is not the findings array.</summary>
 function Routines(const pRun: TDLRunResult): string;
@@ -87,30 +87,30 @@ begin
   var Base, Tip: string;
   if pTool = 'git' then
   begin
-    TT2n.Tool(Wc, 'git', ['init', '-q']);
-    TT2n.Tool(Wc, 'git', ['config', 'user.name', 'vcs1']);
-    TT2n.Tool(Wc, 'git', ['config', 'user.email', 'vcs1@example.invalid']);
-    TT2n.Tool(Wc, 'git', ['config', 'core.autocrlf', 'false']);
-    TT2n.Tool(Wc, 'git', ['config', 'commit.gpgsign', 'false']);
-    TT2n.Tool(Wc, 'git', ['add', '--', '.']);
-    TT2n.Tool(Wc, 'git', ['commit', '-q', '-m', 'base']);
-    Base:= TT2n.Tool(Wc, 'git', ['rev-parse', 'HEAD']);
+    TTwinKit.Tool(Wc, 'git', ['init', '-q']);
+    TTwinKit.Tool(Wc, 'git', ['config', 'user.name', 'vcs1']);
+    TTwinKit.Tool(Wc, 'git', ['config', 'user.email', 'vcs1@example.invalid']);
+    TTwinKit.Tool(Wc, 'git', ['config', 'core.autocrlf', 'false']);
+    TTwinKit.Tool(Wc, 'git', ['config', 'commit.gpgsign', 'false']);
+    TTwinKit.Tool(Wc, 'git', ['add', '--', '.']);
+    TTwinKit.Tool(Wc, 'git', ['commit', '-q', '-m', 'base']);
+    Base:= TTwinKit.Tool(Wc, 'git', ['rev-parse', 'HEAD']);
     CopyStep('step2', Wc);
-    TT2n.Tool(Wc, 'git', ['commit', '-q', '-m', 'step2', '--', 'VcsEdit.pas']);
+    TTwinKit.Tool(Wc, 'git', ['commit', '-q', '-m', 'step2', '--', 'VcsEdit.pas']);
     CopyStep('step3', Wc);
-    TT2n.Tool(Wc, 'git', ['mv', 'VcsMove.pas', 'VcsMoved.pas']);
+    TTwinKit.Tool(Wc, 'git', ['mv', 'VcsMove.pas', 'VcsMoved.pas']);
     Tip:= 'HEAD';
   end
   else
   begin
-    TT2n.Tool(Wc, 'hg', ['init']);
-    TT2n.Tool(Wc, 'hg', ['add', '-q']);
-    TT2n.Tool(Wc, 'hg', ['commit', '-q', '-u', 'vcs1', '-m', 'base']);
-    Base:= TT2n.Tool(Wc, 'hg', ['log', '-r', '.', '--template', '{node}']);
+    TTwinKit.Tool(Wc, 'hg', ['init']);
+    TTwinKit.Tool(Wc, 'hg', ['add', '-q']);
+    TTwinKit.Tool(Wc, 'hg', ['commit', '-q', '-u', 'vcs1', '-m', 'base']);
+    Base:= TTwinKit.Tool(Wc, 'hg', ['log', '-r', '.', '--template', '{node}']);
     CopyStep('step2', Wc);
-    TT2n.Tool(Wc, 'hg', ['commit', '-q', '-u', 'vcs1', '-m', 'step2']);
+    TTwinKit.Tool(Wc, 'hg', ['commit', '-q', '-u', 'vcs1', '-m', 'step2']);
     CopyStep('step3', Wc);
-    TT2n.Tool(Wc, 'hg', ['mv', '-q', 'VcsMove.pas', 'VcsMoved.pas']);
+    TTwinKit.Tool(Wc, 'hg', ['mv', '-q', 'VcsMove.pas', 'VcsMoved.pas']);
     Tip:= '.';
   end;
 
@@ -156,7 +156,7 @@ begin
     TestTool(FRec, Fx, 'git');
     TestTool(FRec, Fx, 'hg');
   finally
-    TT2n.Unlock(Fx.Work);
+    TTwinKit.Unlock(Fx.Work);
     Fx.Free;
   end;
 end;

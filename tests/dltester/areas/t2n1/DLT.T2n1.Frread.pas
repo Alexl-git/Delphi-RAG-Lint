@@ -36,7 +36,7 @@ uses
   System.JSON,
   System.RegularExpressions,
   DLT.Engine,
-  DLT.T2n1.Common;
+  DLT.TwinKit;
 
 /// <summary>The objects of an array field whose key equals a value.</summary>
 function Pick(pJ: TJSONValue; const pPath, pKey, pValue: string): TArray<TJSONObject>;
@@ -50,7 +50,7 @@ end;
 /// <summary>Runs one repo verb and returns exit code and stdout (stderr is discarded).</summary>
 function Eng(pFx: TC4Fx; const pArgs: array of string; out pCode: Integer): string;
 begin
-  var R: TDLRunResult:= TT2n.Eng(pFx, pArgs);
+  var R: TDLRunResult:= TTwinKit.Eng(pFx, pArgs);
   pCode:= R.ExitCode;
   Result:= R.StdOut;
 end;
@@ -70,7 +70,7 @@ begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t2nfrread');
   try
-    TT2n.CopyOne(Fx, 'tests\fieldrepo\gridread\uGridRead.dfm', '');
+    TTwinKit.CopyOne(Fx, 'tests\fieldrepo\gridread\uGridRead.dfm', '');
     var Dfm: string:= Fx.P('uGridRead.dfm');
     var Repo: string:= Fx.P('fields.dlrepo');
     var Code: Integer;
@@ -86,7 +86,7 @@ begin
     Eng(Fx, ['repo', 'read-grid', '--repo', Repo, '--dfm', Fx.P('none.dfm')], Code);
     FRec.Add('C1 missing DFM = exit 1', Code = 1, 'exit ' + IntToStr(Code));
 
-    var Before: string:= TT2n.HashOf(Repo);
+    var Before: string:= TTwinKit.HashOf(Repo);
     Txt:= Eng(Fx, ['repo', 'read-grid', '--repo', Repo, '--dfm', Dfm, '--json'], Code);
     FRec.Add('C2 dry run exit 0', Code = 0, 'exit ' + IntToStr(Code));
     var J: TJSONValue:= JsonOf(Txt);
@@ -136,7 +136,7 @@ begin
     finally
       J.Free;
     end;
-    FRec.Add('C2 repository untouched by the dry run', TT2n.HashOf(Repo) = Before);
+    FRec.Add('C2 repository untouched by the dry run', TTwinKit.HashOf(Repo) = Before);
 
     var Sel: string:= Fx.P('sel.txt');
     TFile.WriteAllText(Sel, '# plan 0123456789abcdef'#13#10'1'#13#10, TEncoding.ASCII);
@@ -144,12 +144,12 @@ begin
     FRec.Add('C3 --select of another plan = exit 2', Code = 2, 'exit ' + IntToStr(Code));
     Eng(Fx, ['repo', 'read-grid', '--repo', Repo, '--dfm', Dfm, '--select', Fx.P('nosel.txt')], Code);
     FRec.Add('C3 missing --select file = exit 2', Code = 2, 'exit ' + IntToStr(Code));
-    FRec.Add('C3 repository untouched', TT2n.HashOf(Repo) = Before);
+    FRec.Add('C3 repository untouched', TTwinKit.HashOf(Repo) = Before);
 
     Txt:= Eng(Fx, ['repo', 'read-grid', '--repo', Repo, '--dfm', Dfm, '--apply', '--dry-run', '--json'], Code);
     J:= JsonOf(Txt);
     try
-      FRec.Add('C4 --dry-run wins over --apply', (Code = 0) and (J <> nil) and (C4Int(J, 'applied') = 0) and (TT2n.HashOf(Repo) = Before), Txt);
+      FRec.Add('C4 --dry-run wins over --apply', (Code = 0) and (J <> nil) and (C4Int(J, 'applied') = 0) and (TTwinKit.HashOf(Repo) = Before), Txt);
     finally
       J.Free;
     end;
@@ -164,7 +164,7 @@ begin
     finally
       J.Free;
     end;
-    FRec.Add('C5 repository changed', TT2n.HashOf(Repo) <> Before);
+    FRec.Add('C5 repository changed', TTwinKit.HashOf(Repo) <> Before);
 
     Txt:= Eng(Fx, ['repo', 'read-grid', '--repo', Repo, '--dfm', Dfm, '--json'], Code);
     J:= JsonOf(Txt);

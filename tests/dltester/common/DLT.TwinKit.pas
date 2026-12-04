@@ -1,6 +1,6 @@
 unit DLT.TwinKit;
 
-/// <summary>Shared helpers of the DTEST2j..2m twins (areas t2j1, t2k1, t2l1, t2m1; folded from four identical per-area Common units at INT-166): findings of a lint verb as records, rows of `sql --json` mapped onto their column names, marker lines of fixtures, small list helpers.</summary>
+/// <summary>Shared helpers of the DTEST2j..2m twins (areas t2j1, t2k1, t2l1, t2m1, t2n1; folded from five per-area Common copies at INT-166): findings of a lint verb as records, rows of `sql --json` mapped onto their column names, marker lines of fixtures, small list helpers.</summary>
 /// <remarks>Every engine call runs in-process through TDLEngine, one at a time; only stdout is read (the runners discard stderr with 2&gt;$null). Scratch folders come from TC4Fx (DLT.T2c4.Common).</remarks>
 
 interface
@@ -11,6 +11,9 @@ uses
   DLT.T2c4.Common;
 
 type
+  /// <summary>Raised when a version-control child tool fails or is missing in a twin.</summary>
+  ETwinKitTool = class(Exception);
+
   /// <summary>One finding of a lint verb run with --json.</summary>
   TTwinFind = record
     /// <summary>Rule id.</summary>
@@ -61,7 +64,7 @@ type
     function OfRoutine(const pCol, pName: string): TArray<Integer>;
   end;
 
-  /// <summary>Static helpers for the t2j1, t2k1, t2l1 and t2m1 twins.</summary>
+  /// <summary>Static helpers for the t2j1, t2k1, t2l1, t2m1 and t2n1 twins.</summary>
   TTwinKit = class  // dl:ok high-response@7b01 -- REVIEWED 2026-12-03 DTEST2k: static helper class shared by the t2j1/t2k1/t2l1/t2m1 twins (one copy since INT-166)
   public
     /// <summary>Runs one engine verb in-process; the scratch folder is the working directory.</summary>
@@ -142,6 +145,20 @@ type
     /// <param name="pRepoRel">Repo-relative file path.</param>
     /// <param name="pSub">Sub folder of the scratch folder (created).</param>
     class procedure CopyOne(pFx: TC4Fx; const pRepoRel, pSub: string);
+    /// <summary>Runs a version-control tool (git, hg) in a folder; a non-zero exit stops the twin (the scratch history must be exact).</summary>
+    /// <param name="pDir">Working folder.</param>
+    /// <param name="pTool">Tool name on PATH.</param>
+    /// <param name="pArgs">Arguments.</param>
+    /// <returns>The trimmed stdout and stderr.</returns>
+    /// <exception cref="ETwinKitTool">Raised when the tool is not on PATH or exits non-zero.</exception>
+    class function Tool(const pDir, pTool: string; const pArgs: array of string): string;
+    /// <summary>SHA-256 of a file as hex text.</summary>
+    /// <param name="pPath">File path.</param>
+    /// <returns>The hex hash.</returns>
+    class function HashOf(const pPath: string): string;
+    /// <summary>Clears the read-only attribute of every file below a folder (git object files), so the scratch folder can be dropped.</summary>
+    /// <param name="pDir">Folder.</param>
+    class procedure Unlock(const pDir: string);
   end;
 
 implementation
@@ -151,7 +168,9 @@ uses
   System.IOUtils,
   System.Generics.Collections,
   System.RegularExpressions,
-  DLT.Paths;
+  System.Hash,
+  DLT.Paths,
+  DLT.Process;
 
 const
   Latin1CodePage = 28591;
@@ -398,6 +417,28 @@ class procedure TTwinKit.CopyOne(pFx: TC4Fx; const pRepoRel, pSub: string);
 begin
   TDirectory.CreateDirectory(pFx.P(pSub));
   TFile.Copy(TDLPaths.Repo(pRepoRel), TPath.Combine(pFx.P(pSub), ExtractFileName(pRepoRel)), True);
+end;
+
+class function TTwinKit.Tool(const pDir, pTool: string; const pArgs: array of string): string;
+begin
+  var Exe: string:= FileSearch(pTool + '.exe', GetEnvironmentVariable('PATH'));
+  if Exe = '' then
+    raise ETwinKitTool.Create(pTool + ' is not on PATH (a missing tool is a failure, not a skip)');
+  var R: TDLProcResult:= TDLProcess.Run(Exe, pArgs, pDir);
+  if R.ExitCode <> 0 then
+    raise ETwinKitTool.Create(pTool + ' ' + string.Join(' ', pArgs) + ' failed in ' + pDir + ': ' + R.Both);
+  Result:= R.Both.Trim;
+end;
+
+class function TTwinKit.HashOf(const pPath: string): string;
+begin
+  Result:= THashSHA2.GetHashStringFromFile(pPath);
+end;
+
+class procedure TTwinKit.Unlock(const pDir: string);
+begin
+  for var F: string in TDirectory.GetFiles(pDir, '*', TSearchOption.soAllDirectories) do
+    TFile.SetAttributes(F, []);
 end;
 
 end.

@@ -36,7 +36,7 @@ uses
   System.Classes,
   System.RegularExpressions,
   DLT.Engine,
-  DLT.T2n1.Common;
+  DLT.TwinKit;
 
 /// <summary>1-based number of the first line of a file that matches a pattern; 0 when none.</summary>
 function LineMatching(const pFile, pPattern: string): Integer;
@@ -51,7 +51,7 @@ end;
 /// <summary>The effect summary of one routine, or '&lt;n rows&gt;' when the lookup is not exactly one row.</summary>
 function Summary(pFx: TC4Fx; const pDb, pQName: string): string;
 begin
-  var R: TNRows:= TT2n.Sql(pFx, pDb, 'SELECT ifnull(f.effect_summary, ''<null>'') AS es FROM symbols s JOIN symbol_facts f ON f.symbol_id = s.id WHERE s.qualified_name = ''' + pQName + '''', '1000');  // dl:ok sql-injection-concat@4368 -- REVIEWED 2026-12-04 DTEST2n: scratch index of the twin's own fixture; only a routine name and a line number are spliced in
+  var R: TTwinRows:= TTwinKit.Sql(pFx, pDb, 'SELECT ifnull(f.effect_summary, ''<null>'') AS es FROM symbols s JOIN symbol_facts f ON f.symbol_id = s.id WHERE s.qualified_name = ''' + pQName + '''', '1000');  // dl:ok sql-injection-concat@74ce -- REVIEWED 2026-12-04 DTEST2n: scratch index of the twin's own fixture; only a routine name and a line number are spliced in
   Result:= (if R.Count <> 1 then '<' + IntToStr(R.Count) + ' rows>' else R.Cell(0, 'es'));
 end;
 
@@ -65,9 +65,9 @@ begin
 end;
 
 /// <summary>The external_target cells of the Bump call refs at one line.</summary>
-function Targets(pFx: TC4Fx; const pDb: string; pLine: Integer): TNRows;
+function Targets(pFx: TC4Fx; const pDb: string; pLine: Integer): TTwinRows;
 begin
-  Result:= TT2n.Sql(pFx, pDb, 'SELECT ifnull(external_target, '''') AS t FROM refs WHERE kind = ''call'' AND name_text = ''Bump'' AND start_line = ' + IntToStr(pLine), '1000');
+  Result:= TTwinKit.Sql(pFx, pDb, 'SELECT ifnull(external_target, '''') AS t FROM refs WHERE kind = ''call'' AND name_text = ''Bump'' AND start_line = ' + IntToStr(pLine), '1000');
 end;
 
 procedure TDLT2n1ResolvePurityChainTest.SetupFixture;
@@ -85,8 +85,8 @@ begin
     var DirectLine: Integer:= LineMatching(Use, '^\s*Bump;');
     var Chain: string:= Summary(Fx, Db, 'LibCcUse.TCcUse.ChainBump');
     var Direct: string:= Summary(Fx, Db, 'LibCcUse.TCcUse.DirectBump');
-    var Ext: TNRows:= Targets(Fx, Db, ChainLine);
-    var Dx: TNRows:= Targets(Fx, Db, DirectLine);
+    var Ext: TTwinRows:= Targets(Fx, Db, ChainLine);
+    var Dx: TTwinRows:= Targets(Fx, Db, DirectLine);
     FRec.Add('c1 ChainBump carries no s', (Chain <> '<0 rows>') and not HasFlag(Chain, 's'), 'got ''' + Chain + '''');
     FRec.Add('c1 the continued-chain .Bump has no external_target', (Ext.Count = 1) and (Ext.Cell(0, 't') = ''), 'got ''' + Ext.Cell(0, 't') + ''' rows=' + IntToStr(Ext.Count));
     FRec.Add('c2 positive control: DirectBump carries s', HasFlag(Direct, 's'), 'got ''' + Direct + '''');

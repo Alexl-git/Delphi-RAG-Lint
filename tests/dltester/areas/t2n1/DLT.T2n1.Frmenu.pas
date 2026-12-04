@@ -36,7 +36,7 @@ uses
   System.JSON,
   System.RegularExpressions,
   DLT.Engine,
-  DLT.T2n1.Common;
+  DLT.TwinKit;
 
 type
   /// <summary>One planned change of a repo verb.</summary>
@@ -77,7 +77,7 @@ begin
   var A: TArray<string>:= ['repo', pVerb, '--repo', pRepo, '--dfm', pDfm, '--json'];
   if pVerb = 'read-dfm' then
     A:= A + ['--direction', 'dfm-to-repo'];
-  var R: TDLRunResult:= TT2n.Eng(pFx, A);
+  var R: TDLRunResult:= TTwinKit.Eng(pFx, A);
   Result.Code:= R.ExitCode;
   Result.Txt:= R.StdOut;
   Result.Changes:= nil;
@@ -123,14 +123,14 @@ begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t2nfrmenu');
   try
-    TT2n.CopyOne(Fx, 'tests\fieldrepo\gridread\uGridRead.dfm', '');
+    TTwinKit.CopyOne(Fx, 'tests\fieldrepo\gridread\uGridRead.dfm', '');
     var Dfm: string:= Fx.P('uGridRead.dfm');
     var Repo: string:= Fx.P('fields.dlrepo');
-    FRec.Add('S0 repo init', TT2n.Eng(Fx, ['repo', 'init', '--repo', Repo]).ExitCode = 0);
+    FRec.Add('S0 repo init', TTwinKit.Eng(Fx, ['repo', 'init', '--repo', Repo]).ExitCode = 0);
 
     var P: TFmPlan:= GetPlan(Fx, 'read-dfm', Dfm, Repo);
     FRec.Add('S1 read-dfm pass 1 dry run exit 0', P.Code = 0, 'exit ' + IntToStr(P.Code) + ': ' + P.Txt);
-    var Rc: Integer:= TT2n.Eng(Fx, ['repo', 'read-dfm', '--repo', Repo, '--dfm', Dfm, '--direction', 'dfm-to-repo', '--apply']).ExitCode;
+    var Rc: Integer:= TTwinKit.Eng(Fx, ['repo', 'read-dfm', '--repo', Repo, '--dfm', Dfm, '--direction', 'dfm-to-repo', '--apply']).ExitCode;
     FRec.Add('S1 read-dfm pass 1 apply exit 0', Rc = 0, 'exit ' + IntToStr(Rc));
     P:= GetPlan(Fx, 'read-grid', Dfm, Repo);
     FRec.Add('S2 read-grid pass 1 dry run exit 0', P.Code = 0, 'exit ' + IntToStr(P.Code));
@@ -139,7 +139,7 @@ begin
       if C.Op = 'delete' then
         Inc(Dels);
     FRec.Add('S2 read-grid pass 1 plans no delete of rows read-dfm stored', Dels = 0, P.Detail);
-    Rc:= TT2n.Eng(Fx, ['repo', 'read-grid', '--repo', Repo, '--dfm', Dfm, '--apply']).ExitCode;
+    Rc:= TTwinKit.Eng(Fx, ['repo', 'read-grid', '--repo', Repo, '--dfm', Dfm, '--apply']).ExitCode;
     FRec.Add('S2 read-grid pass 1 apply exit 0', Rc = 0, 'exit ' + IntToStr(Rc));
 
     P:= GetPlan(Fx, 'read-dfm', Dfm, Repo);
@@ -153,8 +153,8 @@ begin
     FRec.Add('S4 no unchecked delete of the other verb''s rows', Unchecked = 0, P.Detail);
 
     var Repo2: string:= Fx.P('fields2.dlrepo');
-    TT2n.Eng(Fx, ['repo', 'init', '--repo', Repo2]);
-    Rc:= TT2n.Eng(Fx, ['repo', 'read-grid', '--repo', Repo2, '--dfm', Dfm, '--apply']).ExitCode;
+    TTwinKit.Eng(Fx, ['repo', 'init', '--repo', Repo2]);
+    Rc:= TTwinKit.Eng(Fx, ['repo', 'read-grid', '--repo', Repo2, '--dfm', Dfm, '--apply']).ExitCode;
     FRec.Add('S5 read-grid first apply exit 0', Rc = 0, 'exit ' + IntToStr(Rc));
     P:= GetPlan(Fx, 'read-dfm', Dfm, Repo2);
     Dels:= 0;
@@ -162,7 +162,7 @@ begin
       if (C.Op = 'delete') and (C.Target.StartsWith('DL_GRID_COLUMNS', True) or C.Target.StartsWith('DL_FIELDS_INFO', True)) then
         Inc(Dels);
     FRec.Add('S6 read-dfm after read-grid plans no delete of grid rows', Dels = 0, P.Detail);
-    TT2n.Eng(Fx, ['repo', 'read-dfm', '--repo', Repo2, '--dfm', Dfm, '--direction', 'dfm-to-repo', '--apply']);
+    TTwinKit.Eng(Fx, ['repo', 'read-dfm', '--repo', Repo2, '--dfm', Dfm, '--direction', 'dfm-to-repo', '--apply']);
     P:= GetPlan(Fx, 'read-grid', Dfm, Repo2);
     FRec.Add('S7 read-grid after read-dfm (this order) plans ZERO changes', (P.Code = 0) and P.Parsed and (Length(P.Changes) = 0), P.Detail);
     P:= GetPlan(Fx, 'read-dfm', Dfm, Repo2);
@@ -171,9 +171,9 @@ begin
     // positive controls: the stability rules must not blunt read-dfm's real changes
     var Text: string:= TFile.ReadAllText(Dfm, TEncoding.ASCII);
     var Both: string:= Fx.P('fields3.dlrepo');
-    TT2n.Eng(Fx, ['repo', 'init', '--repo', Both]);
-    TT2n.Eng(Fx, ['repo', 'read-dfm', '--repo', Both, '--dfm', Dfm, '--direction', 'dfm-to-repo', '--apply']);
-    TT2n.Eng(Fx, ['repo', 'read-grid', '--repo', Both, '--dfm', Dfm, '--apply']);
+    TTwinKit.Eng(Fx, ['repo', 'init', '--repo', Both]);
+    TTwinKit.Eng(Fx, ['repo', 'read-dfm', '--repo', Both, '--dfm', Dfm, '--direction', 'dfm-to-repo', '--apply']);
+    TTwinKit.Eng(Fx, ['repo', 'read-grid', '--repo', Both, '--dfm', Dfm, '--apply']);
     var Gone: string:= EditDfm(Fx, 'uGone.dfm', TRegEx.Replace(Text, '      object tvOrdersNOTE: TcxGridDBColumn.*?      end'#13'?'#10, '', [roSingleLine]));
     P:= GetPlan(Fx, 'read-dfm', Gone, Both);
     var D: Integer:= 0;
@@ -201,8 +201,8 @@ begin
     FRec.Add('P2c RED: the P2 predicate is false for the UNedited DFM (no QTY2 update)', U0 = 0, P0.Detail);
 
     var DfmOnly: string:= Fx.P('fields4.dlrepo');
-    TT2n.Eng(Fx, ['repo', 'init', '--repo', DfmOnly]);
-    TT2n.Eng(Fx, ['repo', 'read-dfm', '--repo', DfmOnly, '--dfm', Dfm, '--direction', 'dfm-to-repo', '--apply']);
+    TTwinKit.Eng(Fx, ['repo', 'init', '--repo', DfmOnly]);
+    TTwinKit.Eng(Fx, ['repo', 'read-dfm', '--repo', DfmOnly, '--dfm', Dfm, '--direction', 'dfm-to-repo', '--apply']);
     var Unbound: string:= EditDfm(Fx, 'uUnbound.dfm', Text.Replace('        DataBinding.FieldName = ''QTY'''#13#10'        PropertiesClassName', '        PropertiesClassName'));
     P:= GetPlan(Fx, 'read-dfm', Unbound, DfmOnly);
     var Cl: Integer:= 0;

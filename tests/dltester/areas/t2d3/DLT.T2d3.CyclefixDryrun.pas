@@ -30,7 +30,7 @@ type
     FWork: string;
     FDemo, FDb, FHashBefore, FHashAfter: string;
     FIdxOut: string;
-    FA, FE1, FE2, FE3, FE4, FE5, FG1, FG2, FG3, FG4, FGPart: TFixRun;
+    FA, FE1, FE2, FE3, FE4, FG1, FG2, FG3, FG4, FGPart: TFixRun;
     FCCode: Integer;
     FCOut: string;
     FH1, FH2, FI, FD, FJ1, FJ2: TFixRun;
