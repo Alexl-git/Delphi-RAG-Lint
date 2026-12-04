@@ -2540,18 +2540,25 @@ type
     /// call_edges row targets a routine, never a variable.</remarks>
     function BindProceduralSlot(const ACallRef: TReference; const AReceiver: string; ATypeId: Int64;
       var AEdge: TCallEdge): Boolean;
-    /// <summary>1.68 EXT168-OVLOCAL: the type a LOCAL declaration's type text names, read by the
-    /// declaration's PARENT CHAIN first -- a type declared in the routine that declares ADecl (or a
-    /// routine it is nested in) is the nearest scope, and two overloads' local types share one
-    /// qualified name, so a lookup by name alone sees two and declines.</summary>
-    /// <param name="ATypeText">The declared type text of ADecl (LocalTypeText).</param>
-    /// <param name="ADecl">The local / parameter / value symbol the text belongs to.</param>
+    /// <summary>1.68: the type symbol a DECLARATION's type text names, read with the declaration
+    /// in hand -- ResolveTypeNameToSymbol plus two answers a name lookup cannot give.
+    /// EXT168-ANONREC: an inline `record ... end` (also packed / bitpacked) on a var, field or
+    /// local has no type symbol; its fields hang under the declaration itself, so the declaration
+    /// IS the type (`GVar.GI`, `Holder.FData.DA`). EXT168-OVLOCAL: a type declared in the routine
+    /// that declares ADecl (or a routine it is nested in) is the nearest scope -- two overloads'
+    /// local types share one qualified name, so a lookup by name alone sees two and declines.</summary>
+    /// <param name="ATypeText">The declared type text of ADecl (its signature / LocalTypeText).</param>
+    /// <param name="ADecl">The local / parameter / field / property / var symbol the text belongs to.</param>
     /// <param name="AFileId">The file the text is read in (ResolveTypeNameToSymbol's scope).</param>
-    /// <returns>The routine-local type's id when the text is one plain identifier a routine on the
-    /// chain declares; otherwise ResolveTypeNameToSymbol(ATypeText, AFileId), unchanged.</returns>
-    /// <remarks>A parameter's type is read at the routine HEADER, before the routine's own type
-    /// section, so for a parameter the walk starts at the routine's parent.</remarks>
-    function LocalScopedTypeId(const ATypeText: string; const ADecl: TSymbol; AFileId: Int64): Int64;
+    /// <returns>ADecl.Id for an inline record text whose fields the index hangs under ADecl; the
+    /// routine-local type's id when the text is one plain identifier a routine on ADecl's chain
+    /// declares; otherwise ResolveTypeNameToSymbol(ATypeText, AFileId), unchanged.</returns>
+    /// <remarks>An inline record whose fields are NOT under ADecl (an index parsed before 1.68)
+    /// falls through unchanged (0). A parameter's type is read at the routine HEADER, before the
+    /// routine's own type section, so for a parameter the walk starts at the routine's parent;
+    /// the walk never starts for a class / record member or a unit-level value (their parent is
+    /// not a routine).</remarks>
+    function DeclaredTypeId(const ATypeText: string; const ADecl: TSymbol; AFileId: Int64): Int64;
     /// <summary>The one child of AParentId named AName (of a kind in AKinds)
     /// that a property accessor clause can mean. One candidate, or several
     /// with one signature, is that candidate (first-match, as before). An
@@ -8446,7 +8453,7 @@ begin
   Result:= 0;
   if ATypeId <= 0 then Exit;
   M:= LookupMemberOnType(ATypeId, AName);
-  if M.Id > 0 then Exit(ResolveTypeNameToSymbol(M.Signature, M.FileId));
+  if M.Id > 0 then Exit(DeclaredTypeId(M.Signature, M, M.FileId)); { 1.68 ANONREC: an inline record member }
   { A zero-argument function member stands for its result: `with Obj.Current do`. }
   Target:= LookupMethodOnType(ATypeId, AName, 0, True, Conf);
   if (Target <= 0) or (Conf <> 'certain') then Exit;
@@ -8527,12 +8534,12 @@ begin
     covers nothing here types to nothing, and still shadows everything below. }
   M:= LocalInScopeAt(ARef, AName, Declared);
   ATypeText:= Trim(LocalTypeText(M));
-  if M.Id > 0 then Exit(LocalScopedTypeId(ATypeText, M, ARef.FileId)); { 1.68 OVLOCAL: a routine-local type first }
+  if M.Id > 0 then Exit(DeclaredTypeId(ATypeText, M, ARef.FileId)); { 1.68 OVLOCAL: a routine-local type first }
   if Declared then Exit(0);
   EnclosingClassChainDeclares(ARef.EnclosingSymbolId, '', ClassId);
   M:= LookupMemberOnType(ClassId, AName);
   ATypeText:= Trim(M.Signature);
-  if M.Id > 0 then Exit(ResolveTypeNameToSymbol(M.Signature, M.FileId));
+  if M.Id > 0 then Exit(DeclaredTypeId(M.Signature, M, M.FileId)); { 1.68 ANONREC: an inline record member }
   { A unit-level var or typed const visible from here: exactly one, or nothing.
     E-PARSER-NOREFS: `COne.Alpha` on `COne: TPoint2 = (Alpha: 1)` had no receiver type, so the rename
     that the field name in the initializer now allows still refused on the read. }
@@ -8554,7 +8561,7 @@ begin
   else if Hits = 1 then
   begin
     ATypeText:= if M.Kind = skConstDecl then ConstTypeText(M.Signature) else Trim(M.Signature);
-    Result:= ResolveTypeNameToSymbol(ATypeText, M.FileId);
+    Result:= DeclaredTypeId(ATypeText, M, M.FileId); { 1.68 ANONREC: GVar: record ... end }
   end
   else Result:= 0;
 end;
@@ -9904,7 +9911,7 @@ var
       begin
         Found    := True;
         AStepText:= NormalizeTypeLeaf(Member.Signature);
-        Exit(DerefPointerAlias(ResolveTypeNameToSymbol(Member.Signature, Member.FileId)));
+        Exit(DerefPointerAlias(DeclaredTypeId(Member.Signature, Member, Member.FileId))); { 1.68 ANONREC }
       end;
     end
     else if not IsOneParenGroup(Args) then
@@ -10258,7 +10265,7 @@ begin
         CurText:= NormalizeTypeLeaf(SegMember.Signature);
         StopIx := SegIx + 1;
       end;
-      ChainType:= if SegMember.Id > 0 then DerefPointerAlias(ResolveTypeNameToSymbol(SegMember.Signature, SegFile)) else 0;
+      ChainType:= if SegMember.Id > 0 then DerefPointerAlias(DeclaredTypeId(SegMember.Signature, SegMember, SegFile)) else 0; { 1.68 ANONREC }
       Inc(SegIx);
     end;
     if ChainType > 0 then
@@ -10311,7 +10318,7 @@ begin
   begin
     var LocalType: string:= LocalTypeText(Member);
     AText.Text:= NormalizeTypeLeaf(LocalType);
-    Exit(KeepArgs(LocalScopedTypeId(LocalType, Member, ACallRef.FileId), LocalType, Member)); { 1.68 OVLOCAL: a routine-local type first }
+    Exit(KeepArgs(DeclaredTypeId(LocalType, Member, ACallRef.FileId), LocalType, Member)); { 1.68 OVLOCAL / ANONREC }
   end;
   if Declared then
     Exit; // a local/param of that name exists but none covers the site -> 0
@@ -10362,7 +10369,7 @@ begin
     if Member.Id > 0 then
     begin
       AText.Text:= NormalizeTypeLeaf(Member.Signature);
-      Exit(KeepArgs(ResolveTypeNameToSymbol(Member.Signature, ACallRef.FileId), Member.Signature, Member));
+      Exit(KeepArgs(DeclaredTypeId(Member.Signature, Member, ACallRef.FileId), Member.Signature, Member)); { 1.68 ANONREC }
     end;
   end;
 
@@ -10553,7 +10560,7 @@ begin
   end;
 end;
 
-function TCallResolver.LocalScopedTypeId(const ATypeText: string; const ADecl: TSymbol; AFileId: Int64): Int64;
+function TCallResolver.DeclaredTypeId(const ATypeText: string; const ADecl: TSymbol; AFileId: Int64): Int64;
 var
   Name : string ;
   Scope: TSymbol;
@@ -10561,7 +10568,19 @@ var
   Depth: Integer;
   Plain: Boolean;
   I    : Integer;
+  Kids : TList<TSymbol>;
 begin
+  Name:= LowerCase(Trim(ATypeText));
+  if StartsStr('bitpacked ', Name) then Name:= TrimLeft(Copy(Name, Length('bitpacked ') + 1, MaxInt))
+  else if StartsStr('packed ', Name) then Name:= TrimLeft(Copy(Name, Length('packed ') + 1, MaxInt));
+  if (ADecl.Id > 0) and StartsStr('record', Name) and ((Length(Name) = Length('record'))
+     or not IsIdentPart(Name[Length('record') + 1])) then
+  begin
+    Kids:= ChildrenOf(ADecl.Id);
+    if Kids <> nil then
+      for T in Kids do
+        if T.Kind = skField then Exit(ADecl.Id); { EXT168-ANONREC: the declaration is the type }
+  end;
   Name := Trim(ATypeText);
   Plain:= (ADecl.Id > 0) and (Name <> '') and IsIdentStart(Name[1]);
   for I:= 2 to Length(Name) do
