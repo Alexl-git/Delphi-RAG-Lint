@@ -7,3 +7,7 @@ property-accessor-name 22
 !property-accessor-name 25
 !property-accessor-name 26
 !property-accessor-name 27
+# 1.66 TAILS166-I: GetZNAME/SetZNAME for NAME is silent when Set<Prop> is an inherited virtual (44);
+# the same Z-names with no inherited collision still fire (53).
+!property-accessor-name 44
+property-accessor-name 53

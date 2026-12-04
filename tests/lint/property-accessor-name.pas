@@ -27,6 +27,32 @@ type
     property Same2: Integer read ReadShared;
   end;
 
+  { 1.66 TAILS166-I: DB-RAD generates GetZNAME / SetZNAME for a property NAME because Set<Prop> would hide
+    the ancestor's virtual SetName (TComponent.SetName). The conventional name is taken, so the pair is
+    silent (44); the same Z-names with no inherited collision still fire (53). }
+  TNamedBase = class
+  protected
+    procedure SetName(const NewName: string); virtual;
+  end;
+
+  TGenRow = class(TNamedBase)
+  private
+    fNAME: string;
+    function GetZNAME: string;
+    procedure SetZNAME(const Value: string);
+  public
+    property NAME: string read GetZNAME write SetZNAME;
+  end;
+
+  TGenOther = class
+  private
+    fTITLE: string;
+    function GetZTITLE: string;
+    procedure SetZTITLE(const Value: string);
+  public
+    property TITLE: string read GetZTITLE write SetZTITLE;
+  end;
+
 implementation
 
 end.

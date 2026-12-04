@@ -12,7 +12,7 @@ param(
 )
 $ErrorActionPreference = "Stop"
 # The battery passes no arguments: default to the repo's deployed-layout engine like every other runner.
-if (-not $Exe) { $Exe = "$PSScriptRoot\..\..\third_party\dll-win64\drag-lint.exe" }
+if (-not $Exe) { $Exe = & "$PSScriptRoot\lib\RunnerDefaultExe.ps1" }   # 1.66: DRAGLINT_EXE, this tree's dll-win64, else its own Debug build
 $repo = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 if ($RulesDir -eq "") { $RulesDir = Join-Path $repo "rules" }
 $fail = 0

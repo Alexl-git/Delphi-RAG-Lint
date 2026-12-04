@@ -10464,6 +10464,35 @@ begin
   Result:= ResolveReadDbsForFileWith(Manifest, AArgs);
 end; // function
 
+/// <summary>Outlines ONE source file from a fresh parse, into a throw-away database that is
+/// deleted before the call returns -- the answer for a path no index holds.</summary>
+/// <param name="APath">The source file; read from disk, expanded to a full path.</param>
+/// <returns>The file's symbol rows in position order; empty when it parses to none.</returns>
+/// <remarks>Used by outline only; never touches a real index.</remarks>
+function OutlineFreshParse(const APath: string): TArray<TSymbol>;
+var
+  TmpDb  : string         ;
+  Store  : ISymbolStore   ;
+  Indexer: IIndexer       ;
+  Full   : string         ;
+begin
+  Result:= nil;
+  Full:= ExpandFileName(APath);
+  TmpDb:= TPath.Combine(TPath.GetTempPath, 'dl-outline-' + IntToStr(GetCurrentProcessId) + '.sqlite');
+  Store:= TSQLiteSymbolStore.Create(TmpDb);
+  try
+    Store.Migrate;
+    Indexer:= TIndexer.Create(Store, [TDelphi13Parser.Create, TDFMParser.Create, TFirebirdSqlParser.Create, TMarkdownParser.Create], Default(TDocConfig));
+    Indexer.IndexFile(Full);
+    Result:= Store.FindSymbolsByFile(Full);
+  finally
+    Indexer:= nil;
+    Store:= nil;
+    for var Ext in ['', '-wal', '-shm', '-journal'] do
+      System.SysUtils.DeleteFile(TmpDb + Ext);
+  end;
+end; // function
+
 function DoOutline(const AArgs: TArgs): Integer;
 var
   Store: ISymbolStore   ;
@@ -10501,6 +10530,7 @@ begin
     yields a list, and answering from the first entry would print an empty
     outline that looks exactly like a file with no symbols. }
   var RoOk : Boolean;
+  var NamesakePath: string:= '';
   Store:= nil;
   SetLength(Syms, 0);
   for var Db in Dbs do
@@ -10514,11 +10544,28 @@ begin
       Continue;
     end;
     Syms:= Store.FindSymbolsByFile(AArgs.InFile);
-    if Length(Syms) > 0 then Break;
+    if Length(Syms) > 0 then
+    begin
+      { TAILS166-G: FindSymbolsByFile matches a unique LEAF NAME when the path itself is not
+        indexed (built for the IDE buffer). For outline that is an answer about ANOTHER file
+        -- a worktree copy would get the main tree's line numbers. Only the file's OWN row
+        counts; a namesake is remembered and, if no DB holds the path itself, replaced by a
+        fresh parse of the given file. }
+      var HeldPath: string:= Store.GetFilePath(Syms[0].FileId);
+      if SameText(ExpandFileName(HeldPath), ExpandFileName(AArgs.InFile)) then Break;
+      if NamesakePath = '' then NamesakePath:= HeldPath;
+      Syms:= nil;
+    end;
     Store:= nil;
   end;
 
-  if Store = nil then
+  if (Store = nil) and (NamesakePath <> '') then
+  begin
+    Syms:= OutlineFreshParse(AArgs.InFile);
+    Writeln(ErrOutput, 'path not in DB: ', AArgs.InFile, ' (indexed namesake: ', NamesakePath, ') -- outlined from the file');
+  end;
+
+  if (Store = nil) and (NamesakePath = '') then
   begin
     { GH #26 (1.66): a unit the last index run skipped for size says so, instead of "Index the file". }
     for var Db in Dbs do
@@ -30260,6 +30307,7 @@ begin
           JObj.AddPair('file'   , Item.FilePath);
           JObj.AddPair('relPath', Item.RelPath );
           JObj.AddPair('usedBy' , Item.UsedBy  );
+          JObj.AddPair('reason' , Item.StaleReason);  // 1.66 TAILS166: which pattern matched, and its source
           JStale.AddElement(JObj);
         end;
         JRoot.AddPair('stale', JStale);
@@ -30360,8 +30408,10 @@ begin
       Writeln(Format('STALE (%d) - used but looks stale (investigate):', [Length(RR.Stale)]));
       for Item in RR.Stale do
       begin
-        if Item.UsedBy <> '' then Writeln(Format('  %s -> %s   (used by %s)', [Item.UnitName, Item.RelPath, Item.UsedBy]))
-        else Writeln(Format('  %s -> %s', [Item.UnitName, Item.RelPath]));
+        // 1.66 TAILS166: name the matched pattern; an indexes.exclude glob may be wider than the user meant
+        var Why:= if Item.StaleReason <> '' then '   [' + Item.StaleReason + ']' else '';
+        if Item.UsedBy <> '' then Writeln(Format('  %s -> %s   (used by %s)%s', [Item.UnitName, Item.RelPath, Item.UsedBy, Why]))
+        else Writeln(Format('  %s -> %s%s', [Item.UnitName, Item.RelPath, Why]));
       end;
 
       { T-22: the two fixes as commands, each pre-narrowed to the units the

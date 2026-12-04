@@ -31,10 +31,6 @@ const
   ROUTINE_HEAD = '^\s*(?:class\s+)?(?:procedure|function|constructor|destructor)\b';
   WIDE_TYPE = 'Integer';
 
-var
-  { file|line of the declarations this process already edited }
-  GDone: TStringList;
-
 { Last line (1-based) of the routine that starts at AHead: the first later line that is `end;` at the header's
   indentation, else the last line. }
 function RoutineEnd(ALines: TStringList; AHead: Integer): Integer;
@@ -104,6 +100,16 @@ begin
   end;
 end;
 
+{ True when an earlier loop of the same counter sits between the declaration and the finding: that loop's finding owns the one
+  edit of the declaration. Stateless, so a second --fix pass in the same process (dry run then apply, LSP, MCP) is not suppressed. }
+function HasEarlierLoop(ALines: TStringList; const AName: string; ADeclLine, ALine: Integer): Boolean;
+begin
+  Result:= False;
+  var LRx: string:= '\bfor\s+' + TRegEx.Escape(AName) + '\s*:=';
+  for var I: Integer:= ADeclLine + 1 to ALine - 1 do
+    if TRegEx.IsMatch(ALines[I - 1], LRx, [roIgnoreCase]) then Exit(True);
+end;
+
 function FixLoopVarTooNarrow(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;
 begin
   Result:= nil;
@@ -111,10 +117,8 @@ begin
   var LHead, LDeclLine: Integer;
   if not FindLoop(ALines, AFinding.StartLine, LName, LHead) then Exit;
   var LMatch: TMatch:= FindDecl(ALines, LName, LHead, AFinding.StartLine, LDeclLine);
-  var LKey: string:= LowerCase(AFinding.FilePath) + '|' + IntToStr(LDeclLine);
   if (LDeclLine = 0) or PassedAsArgument(ALines, LName, LHead, RoutineEnd(ALines, LHead))
-    or (GDone.IndexOf(LKey) >= 0) then Exit;
-  GDone.Add(LKey);
+    or HasEarlierLoop(ALines, LName, LDeclLine, AFinding.StartLine) then Exit;
   var E: TTextEdit:= Default(TTextEdit);
   E.FilePath  := AFinding.FilePath;
   E.Kind      := tekReplaceInLine;
@@ -127,10 +131,6 @@ begin
 end;
 
 initialization
-  GDone:= TStringList.Create;
   RegisterFixer(RULE_ID, FixLoopVarTooNarrow, True);
-
-finalization
-  GDone.Free;
 
 end.

@@ -384,13 +384,18 @@ function BuildEnvBat: string;
 function RunBounded(const pWhat, pCmd, pOutFile: string; pTimeoutMs: Cardinal; out pTimedOut: Boolean;
   pEngineChild: Boolean = False): Integer;
 
-/// <summary>True when pPath lies under C:\TEMP, %TEMP% or the system temp folder (GetTempPath, which reads %TMP%
-/// first): the scope of every test seam.</summary>
+/// <summary>True when pPath lies under C:\TEMP, %TEMP%, the system temp folder (GetTempPath, which reads %TMP%
+/// first) or the user's own temp folder %LOCALAPPDATA%\Temp: the scope of every test seam.</summary>
 /// <param name="pPath">The path.</param>
-/// <returns>True under any of the three roots.</returns>
+/// <returns>True under any of the four roots.</returns>
 /// <remarks>
 /// 1.52 BK-VERIFY: a runner that builds its fixture under [IO.Path]::GetTempPath() lands in %TMP%; with
 /// %TEMP% = C:\TEMP and %TMP% elsewhere the seam used to miss it.
+/// 1.66 TAILS166-I: DLTester points TEMP/TMP at <run root>\tmp and writes fixtures to the sibling
+/// <run root>\work; with the run root under %LOCALAPPDATA%\Temp no root matched and every seam (the B23
+/// no-project lift among them) stayed off. Existing paths and roots are compared by their LONG spelling,
+/// so an 8.3 %TEMP% (C:\Users\ALEXAN~1\...) matches a long-spelled path and the other way round.
+/// Every caller still needs its own seam variable; this only widens WHERE a seam may act.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.CycleFix.BreakSeam (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.CycleFix.ChildExe (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.CycleFix.PrepareChildOutput (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.CycleFix.ProbeSpec (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.FixEditsUnderTestSeam (DRagLint.CLI.pas) (+6 more)</para>
 /// <para>Calls: ExpandFileName, GetEnvironmentVariable, IncludeTrailingPathDelimiter, StartsText</para>
@@ -795,13 +800,34 @@ begin
   end;
 end;
 
-function IsUnderTemp(const pPath: string): Boolean;
+{ pPath expanded, with its 8.3 parts in their long spelling when the path exists (GetLongPathName); a path that
+  does not exist keeps the spelling ExpandFileName gives it. }
+function LongSpelling(const pPath: string): string;
 begin
-  var Full:= ExpandFileName(pPath);
-  var Temp:= GetEnvironmentVariable('TEMP');
+  Result:= ExpandFileName(pPath);
+  var N:= GetLongPathName(PChar(Result), nil, 0);
+  if N = 0 then Exit;
+  var Buf: string;
+  SetLength(Buf, N);
+  N:= GetLongPathName(PChar(Result), PChar(Buf), N);
+  if (N > 0) and (N < Cardinal(Length(Buf))) then Result:= Copy(Buf, 1, N);
+end;
+
+function IsUnderTemp(const pPath: string): Boolean;
+var
+  Full: string;
+
+  function Under(const pRoot: string): Boolean;
+  begin
+    Result:= (pRoot <> '') and StartsText(IncludeTrailingPathDelimiter(LongSpelling(pRoot)), Full);
+  end;
+
+begin
+  Full:= LongSpelling(pPath);
+  var UserTemp:= GetEnvironmentVariable('LOCALAPPDATA');
+  if UserTemp <> '' then UserTemp:= TPath.Combine(UserTemp, 'Temp');
   Result:= StartsText('C:\TEMP\', Full) or // dl:ok hardcoded-absolute-path@485b -- the test seams' fixed scratch root (ruling T10)
-    ((Temp <> '') and StartsText(IncludeTrailingPathDelimiter(ExpandFileName(Temp)), Full)) or
-    StartsText(IncludeTrailingPathDelimiter(ExpandFileName(TPath.GetTempPath)), Full);
+    Under(GetEnvironmentVariable('TEMP')) or Under(TPath.GetTempPath) or Under(UserTemp);
 end;
 
 // The time limit of a build of pProject: --build-timeout (INFINITE = none, the default), or the test seam

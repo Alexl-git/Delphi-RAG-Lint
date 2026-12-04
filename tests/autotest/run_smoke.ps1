@@ -54,7 +54,7 @@ param(
 )
 # Defaults that need the script path are resolved HERE, not in param(): Windows PowerShell 5 run with
 # -File leaves $PSScriptRoot/$MyInvocation empty inside an advanced script's param block (Repo became C:\).
-if (-not $Exe) { $Exe = "$PSScriptRoot\..\..\third_party\dll-win64\drag-lint.exe" }
+if (-not $Exe) { $Exe = & "$PSScriptRoot\lib\RunnerDefaultExe.ps1" }   # 1.66: DRAGLINT_EXE, this tree's dll-win64, else its own Debug build
 if (-not $FixtureDir) { $FixtureDir = "$PSScriptRoot\fixtures" }
 try {
 
@@ -372,14 +372,25 @@ public static class LspHarness
 '@
 
     $fixturePath = (Resolve-Path "$FixtureDir\SampleUnit.pas").Path
-    $result = [DragLintAutotest.LspHarness]::RunSmoke($Exe, $db, $fixturePath, $InitTimeoutMs, $ShutdownTimeoutMs)
+    # Windows PowerShell 5.1 (.NET Framework): Process.Start builds the child's stdin writer from
+    # [Console]::InputEncoding, which is UTF-8 WITH preamble under a UTF-8 console, and the engine then
+    # receives a BOM (EF BB BF) ahead of the first Content-Length header, answers nothing and exits 0
+    # (TIMEOUT_INIT in ~80 ms). pwsh 7 never emits the BOM. Force a BOM-less UTF-8 for the spawn and
+    # restore it afterwards; harmless under pwsh 7. Reproduced + fixed 2026-12-04 (TAILS166-H).
+    $savedInputEnc = $null
+    try { $savedInputEnc = [Console]::InputEncoding; [Console]::InputEncoding = New-Object System.Text.UTF8Encoding($false) } catch { $savedInputEnc = $null }
+    try {
+        $result = [DragLintAutotest.LspHarness]::RunSmoke($Exe, $db, $fixturePath, $InitTimeoutMs, $ShutdownTimeoutMs)
+    } finally {
+        if ($null -ne $savedInputEnc) { try { [Console]::InputEncoding = $savedInputEnc } catch { } }
+    }
 
     Write-Check 'LSP server spawns'   ([DragLintAutotest.LspHarness]::LastSpawnMs -lt 2000)               "" ([DragLintAutotest.LspHarness]::LastSpawnMs)
     Write-Check 'LSP initialize replies within timeout' ($result -ne 'TIMEOUT_INIT')     "result=$result" ([DragLintAutotest.LspHarness]::LastInitMs)
     Write-Check 'LSP initialize response is JSON-RPC'   ([DragLintAutotest.LspHarness]::LastInitResponse -match '"jsonrpc"\s*:\s*"2\.0"') "" 0
     Write-Check 'LSP capabilities object present'       ([DragLintAutotest.LspHarness]::LastInitResponse -match '"capabilities"')           "" 0
     Write-Check 'LSP hover round-trip'                  ([DragLintAutotest.LspHarness]::LastHoverResponse -ne $null)                        "" 0
-    Write-Check 'LSP shutdown within timeout (no freeze regression)' ($result -ne 'TIMEOUT_SHUTDOWN') "result=$result" ([DragLintAutotest.LspHarness]::LastShutdownMs)
+    Write-Check 'LSP shutdown within timeout (no freeze regression)' ($result -eq 'OK') "result=$result" ([DragLintAutotest.LspHarness]::LastShutdownMs)
 }
 
 # --------------------------------------------------------------------------

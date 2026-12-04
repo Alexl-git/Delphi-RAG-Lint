@@ -827,9 +827,10 @@ procedure TBuild.CreateTarget;
 begin
   FStep := 'create';
   FTarget := OpenFb(FOpt.Target, True, FPageSize, if FCharset = '' then CHARSET_UTF8 else FCharset);
-  FResult.Created := True;
   Journal(RG_J_CREATED, Format('target=%s plan=%s page_size=%d charset=%s', [FTargetFile, FPlan.Hash, FPageSize,
     if FCharset = '' then CHARSET_UTF8 else FCharset]));
+  { TAILS166-F: only after the CREATED journal line, which is what --discard checks; a failure before it must not advise --discard }
+  FResult.Created := True;
   FreeAndNil(FTarget); { reopen with the UTF8 connection every later step uses }
   FTarget := OpenFb(FOpt.Target, False, 0);
   FTarget.ExecSQL('COMMENT ON DATABASE IS ' + SqlLiteral(INCOMPLETE_MARK + FPlan.Hash));

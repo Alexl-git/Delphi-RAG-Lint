@@ -1284,7 +1284,19 @@ end;
 function TMCPServer.ReceiverCallersText(const AName, AMask: string): string;
 begin
   var Tally: TReceiverCallerTally:= Default(TReceiverCallerTally);
-  var Rows : TArray<TReceiverCallerRow>:= ReceiverTypedCallersForName(FStore, AName, AMask, Tally);
+  { TAILS166-F N12: every served database answers (FStore and FMoreStores), like `query find-callers --receiver-type`;
+    a store that is not the SQLite project store cannot answer, and says so instead of a silent 0 }
+  var Rows : TArray<TReceiverCallerRow>:= nil;
+  var Unsupported: Integer:= 0;
+  var Stores: TArray<ISymbolStore>:= FMoreStores;
+  if FStore <> nil then Stores:= [FStore] + Stores;
+  for var St: ISymbolStore in Stores do
+  begin
+    if (St as TObject) is not TSQLiteSymbolStore then Inc(Unsupported);
+    Rows:= Rows + ReceiverTypedCallersForName(St, AName, AMask, Tally);
+  end;
+  if (Length(Rows) = 0) and (Unsupported > 0) then
+    Exit('receiver_type needs the SQLite project store: ' + IntToStr(Unsupported) + ' served store(s) are of another kind, so no call-site answer is possible.');
   var SB: TStringBuilder:= TStringBuilder.Create;
   try
     for var R: TReceiverCallerRow in Rows do

@@ -56,4 +56,18 @@ begin
     X := 3;
 end;
 
+procedure Chain5(A, B, C, D: Boolean; var X: Integer);
+begin
+  if A then
+    X := 1
+  else if B then
+    X := 2
+  else if C then
+    X := 3
+  else if D then
+    X := 4
+  else
+    X := 0;
+end;
+
 end.
