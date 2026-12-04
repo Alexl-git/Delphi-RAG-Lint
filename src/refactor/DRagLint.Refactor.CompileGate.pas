@@ -34,6 +34,10 @@ const
   CGateBuildError = 'build-error';
   /// <summary>Refusal kind: a stand-down request arrived; rolled back.</summary>
   CGateCancelled = 'cancelled';
+  /// <summary>Refusal kind (GATE-A, 1.66): the project built after the rewrite, but that build did not compile a
+  /// rewritten unit (a unit outside the project, or a same-named unit found first on its search path), so it proves
+  /// nothing for the rewrite; rolled back.</summary>
+  CGateNotCompiled = 'not-compiled';
 
 type
   /// <summary>Raised inside a gated run once a stand-down request (the maintenance control
@@ -68,6 +72,9 @@ type
     /// <summary>Every dcc message of the build -- errors, warnings and hints -- once each, in log order (DccMessages).
     /// Empty when the build did not run or was killed.</summary>
     Messages: TArray<TCompilerFinding>;
+    /// <summary>The msbuild log as read; empty when the build did not run or was killed. ApplyGated reads the
+    /// build proof (TGateProof) from it.</summary>
+    Log: string;
   end;
 
   /// <summary>One bounded repair (R4) the compile gate made; an item of `repairs[]` in cycle-fix/1.</summary>
@@ -110,7 +117,22 @@ type
     TimedOut: Boolean;
     /// <summary>Every dcc message of the last build (TBuildOutcome.Messages).</summary>
     Messages: TArray<TCompilerFinding>;
+    /// <summary>The msbuild log of the last build (TBuildOutcome.Log).</summary>
+    Log: string;
   end;
+
+  /// <summary>What build 2 proved about the rewritten units (GATE-A, 1.66).</summary>
+  /// <remarks>
+  /// Before build 2 ApplyGated puts a `{$MESSAGE HINT 'dlgp-...'}` directive at the very top of every changed .pas /
+  /// .dpr / .dpk (after a UTF-8 BOM; a UTF-16 file carries none) and takes it out again before it returns. No other
+  /// file is touched. The gate builds with `msbuild /t:Build /p:DCC_Hints=true`: the whole closure is compiled and a
+  /// project that hides hints shows them, so a rewritten unit whose hint is missing from the log was not compiled by
+  /// this build. An .inc carries no proof: the unit that includes it may switch hints off before the include.
+  /// gpNone: no rewritten file can carry a proof (no changed .pas / .dpr / .dpk, or build 2 did not run to its end).
+  /// gpProved: build 2 compiled every rewritten source file.
+  /// gpNotCompiled: some rewritten source file's hint is missing: the refusal CGateNotCompiled.
+  /// </remarks>
+  TGateProof = (gpNone, gpProved, gpNotCompiled);
 
   /// <summary>What WriteAll wrote and everything RollBack needs to undo it.</summary>
   /// <remarks>
@@ -248,6 +270,14 @@ type
     NewMessages: TArray<TCompilerFinding>;
     /// <summary>When Applied: how many warnings and hints of build 1 build 2 no longer has.</summary>
     GoneMessages: Integer;
+    /// <summary>What build 2 proved about the rewritten source files (TGateProof). gpNotCompiled comes with the
+    /// refusal CGateNotCompiled; gpProved with Applied; gpNone when nothing could carry a proof or an earlier
+    /// refusal ended the run.</summary>
+    Proof: TGateProof;
+    /// <summary>The rewritten source files build 2 proved it compiled.</summary>
+    Proved: TArray<string>;
+    /// <summary>The rewritten source files build 2 did not compile (gpNotCompiled).</summary>
+    Unproved: TArray<string>;
   end;
 
 var
@@ -546,7 +576,8 @@ function WriteStaged(const pTouched, pNew: TArray<string>; const pProjectDir: st
 /// <param name="pOutcome">What ApplyGated did.</param>
 /// <returns>One `compile gate: ...` line each: the counts of build 1, every error of build 1, the counts of build 2,
 /// every error of build 2, and when the rewrite was applied the new warnings and hints of build 2 (or that there are
-/// none) and how many of build 1 are gone. Empty when no build ran.</returns>
+/// none), how many of build 1 are gone, and the build proof (`compile gate: proof: ...` for gpProved; nothing for
+/// gpNone). Empty when no build ran.</returns>
 /// <remarks>
 /// Pure. The caller decides the stream (the CLI writes them to stderr).
 /// <!-- drag-lint:auto BEGIN -->
@@ -601,7 +632,9 @@ function RollBack(const pTx: TApplyTransaction): string;
 /// <returns>Applied, or the refusal with its detail. Never raises.</returns>
 /// <exception cref="EInOutError"><!-- drag-lint:auto exc -->nothing staged for %s; via DRagLint.Refactor.CompileGate.WriteStaged: the new unit's file already exists: %s</exception>
 /// <remarks>
-/// Nothing is written when the baseline does not build. Test seam: DRAGLINT_GATE_TEST_BREAK=1, for a project
+/// Nothing is written when the baseline does not build. Build proof (GATE-A, 1.66; TGateProof): build 2 must show
+/// it compiled every changed .pas / .dpr / .dpk, else CGateNotCompiled rolls back; the proof directives are
+/// gone from every file when it returns. Test seam: DRAGLINT_GATE_TEST_BREAK=1, for a project
 /// under %TEMP% / C:\TEMP, puts a line dcc rejects at the top of the first written file before the after build, so a guard can
 /// prove the rollback on a rewrite that is itself sound.
 /// <!-- drag-lint:auto BEGIN -->
@@ -943,7 +976,9 @@ begin
     '@echo off',
     Format('call "%s"', [BuildEnvBat]),
     Format('cd /d "%s"', [ExcludeTrailingPathDelimiter(ExtractFilePath(Project))]),
-    Format('msbuild /t:Build /p:Config=Debug /p:Platform=%s /v:minimal "%s" > "%s" 2>&1',
+    { DCC_Hints=true (GATE-A): a project that hides hints still shows them here, so the build proof's hints reach the
+      log, and build 1 and build 2 report the same kind of messages }
+    Format('msbuild /t:Build /p:Config=Debug /p:Platform=%s /p:DCC_Hints=true /v:minimal "%s" > "%s" 2>&1',
       [MsBuildPlatform(pPlatform), Project, Log]),
     { redirection FIRST: `echo X=%ERRORLEVEL%>> f` expands to `X=0>> f`, a redirect of handle 0 }
     Format('>> "%s" echo BUILD_EXITCODE=%%ERRORLEVEL%%', [Log])]) + #13#10, TEncoding.ASCII);  // dl:ok locale-sensitive-conversion@9aa5 -- diagnostic / batch text, not data; locale formatting is harmless here -- SLZ-S10 2026-11-22
@@ -959,6 +994,7 @@ begin
   var Text:= if TFile.Exists(Log) then TFile.ReadAllText(Log, TEncoding.ANSI) else '';  // dl:ok taint-path-traversal@88fe -- the path is the operator's own --project, the run's fixed scratch or the Studio root: local input, no privilege crossed
   Result.Errors:= DccErrorLines(Text);
   Result.Messages:= DccMessages(Text);
+  Result.Log:= Text;
   Result.Ok:= ContainsStr(Text, 'BUILD_EXITCODE=0') and (Length(Result.Errors) = 0);
   if not Result.Ok and (Length(Result.Errors) = 0) then
     Result.Errors:= ['msbuild failed without a dcc error line' + CiteScratch(Log, '; see %s')];
@@ -1071,6 +1107,8 @@ begin
   end;
   if pOutcome.GoneMessages > 0 then
     Result:= Result + [Format('compile gate: %d warning(s)/hint(s) of build 1 are gone', [pOutcome.GoneMessages])];
+  if pOutcome.Proof = gpProved then
+    Result:= Result + [Format('compile gate: proof: build 2 compiled every rewritten source file (%d)', [Length(pOutcome.Proved)])];
 end;
 
 // `File.pas(57): error E2015: Message [proj]` (msbuild) or `[dcc64 Error] File.pas(57): E2015 Message` (dcc).
@@ -1377,14 +1415,80 @@ begin
   Result.Errors  := B.Errors;
   Result.TimedOut:= B.TimedOut;
   Result.Messages:= B.Messages;
+  Result.Log     := B.Log;
 end;
 
-function ApplyGated(const pReq: TGateRequest): TGateOutcome;  // dl:ok too-many-exit-points@6b0f -- one guard per named refusal, in the documented order: the exits are the contract
+const
+  CProofCode   = 'H1054';  // dcc's code for a {$MESSAGE HINT}
+  CProofPrefix = 'dlgp-';  // every proof token starts so; nothing else in a build log does
+  CUtf8Bom: array[0..2] of Byte = ($EF, $BB, $BF);
+  CUtf16LeBom: array[0..1] of Byte = ($FF, $FE);
+  CUtf16BeBom: array[0..1] of Byte = ($FE, $FF);
+
+{ The token of the proof directive of file pIndex of one run (0 = the control in the main source). The `-ok` tail keeps
+  token 1 from matching inside token 10. }
+function ProofToken(const pTag: string; pIndex: Integer): string;
+begin
+  Result:= Format('%s%s-%d-ok', [CProofPrefix, pTag, pIndex]);
+end;
+
+function ProofDirective(const pToken: string): TBytes;
+begin
+  Result:= TEncoding.ASCII.GetBytes('{$MESSAGE HINT ''' + pToken + '''}');
+end;
+
+function BomLength(const pBytes: TBytes): Integer;
+begin
+  Result:= if (Length(pBytes) >= Length(CUtf8Bom)) and CompareMem(@pBytes[0], @CUtf8Bom[0], Length(CUtf8Bom)) then Length(CUtf8Bom) else 0;
+end;
+
+{ A file dcc compiles as source, in a single-byte or UTF-8 encoding: a directive at its top is read by dcc. }
+function IsProvable(const pPath: string; const pBytes: TBytes): Boolean;
+begin
+  if not MatchText(ExtractFileExt(pPath), ['.pas', '.dpr', '.dpk']) then Exit(False);
+  Result:= not ((Length(pBytes) >= Length(CUtf16LeBom))
+            and (CompareMem(@pBytes[0], @CUtf16LeBom[0], Length(CUtf16LeBom)) or CompareMem(@pBytes[0], @CUtf16BeBom[0], Length(CUtf16BeBom))));
+end;
+
+function WithProof(const pBytes, pDirective: TBytes): TBytes;
+begin
+  var Bom:= BomLength(pBytes);
+  Result:= Copy(pBytes, 0, Bom) + pDirective + Copy(pBytes, Bom, Length(pBytes) - Bom);
+end;
+
+{ True and pStripped = pBytes without the directive WithProof put in; False when it is not there. }
+function WithoutProof(const pBytes, pDirective: TBytes; out pStripped: TBytes): Boolean;
+begin
+  var Bom:= BomLength(pBytes);
+  Result:= (Length(pBytes) >= Bom + Length(pDirective)) and SameBytes(Copy(pBytes, Bom, Length(pDirective)), pDirective);
+  pStripped:= if Result then Copy(pBytes, 0, Bom) + Copy(pBytes, Bom + Length(pDirective), Length(pBytes) - Bom - Length(pDirective))
+              else pBytes;
+end;
+
+function LogHasToken(const pLog, pToken: string): Boolean;
+begin
+  { msbuild may wrap a long message line: the token is matched in the log with its line breaks taken out }
+  Result:= ContainsText(StringReplace(StringReplace(pLog, #13, '', [rfReplaceAll]), #10, '', [rfReplaceAll]), pToken);
+end;
+
+{ The messages of a build without the proof hints: they are the gate's, not the project's. }
+function WithoutProofMessages(const pMessages: TArray<TCompilerFinding>): TArray<TCompilerFinding>;
+begin
+  Result:= nil;
+  for var F in pMessages do
+    if not (SameText(F.Code, CProofCode) and ContainsText(F.Message, CProofPrefix)) then Result:= Result + [F];
+end;
+
+function ApplyGated(const pReq: TGateRequest): TGateOutcome;  // dl:ok too-many-exit-points@f1ac -- one guard per named refusal, in the documented order (1.66: + not-compiled): the exits are the contract
 const
   CTestBreakVar  = 'DRAGLINT_GATE_TEST_BREAK';
   CTestBreakLine = #13#10'this line does not compile (DRAGLINT_GATE_TEST_BREAK)'#13#10;
+  CTagFrom = 2;  // the proof tag: 8 hex digits of a fresh GUID, after its `{`
+  CTagLen  = 8;
 var
   Outcome: TGateOutcome;
+  Marks: TDictionary<string, Integer>;  // changed source file (lower, expanded) -> its proof token's index (1..)
+  Tag: string;                          // this run's proof tag
 
   { A refusal after the write: every file goes back. }
   procedure RollBackAs(const pKind, pWhy: string);
@@ -1397,6 +1501,43 @@ var
                      else pWhy + '; the rollback FAILED: ' + Failure + ' -- the project may be PARTLY changed; recovery.txt names the backups';
   end;
 
+  { The build proof over the after-builds' logs: sets Proof, Proved, Unproved and takes the proof lines out of the
+    written files. True = the rewrite is refused and rolled back (not-compiled, or a file that cannot be cleaned). }
+  function ProofRefused(const pLog: string): Boolean;
+  begin
+    Result:= False;
+    if Marks.Count = 0 then Exit;
+    for var P in Outcome.Tx.Written do
+    begin
+      var Index: Integer;
+      if not Marks.TryGetValue(LowerCase(P), Index) then Continue;
+      if LogHasToken(pLog, ProofToken(Tag, Index)) then Outcome.Proved:= Outcome.Proved + [P]
+      else Outcome.Unproved:= Outcome.Unproved + [P];
+    end;
+    Outcome.Proof:= if Length(Outcome.Unproved) = 0 then gpProved else gpNotCompiled;
+    if Outcome.Proof = gpNotCompiled then
+    begin
+      RollBackAs(CGateNotCompiled, Format('%s builds after the rewrite, but its build did not compile %s, so it proves nothing for ' +
+        'the rewrite (a unit outside the project, or a same-named unit found first on its search path)',
+        [ExtractFileName(pReq.Project), string.Join(', ', Outcome.Unproved)]));
+      Exit(True);
+    end;
+    try
+      for var Pair in Marks do
+      begin
+        var Clean: TBytes;
+        if WithoutProof(TFile.ReadAllBytes(Pair.Key), ProofDirective(ProofToken(Tag, Pair.Value)), Clean) then
+          TFile.WriteAllBytes(Pair.Key, Clean);
+      end;
+    except
+      on E: Exception do
+      begin
+        RollBackAs(CGateWriteFailed, 'the compile-gate proof lines could not be taken out of the rewritten files: ' + E.Message);
+        Result:= True;
+      end;
+    end;
+  end;
+
 begin
   Outcome:= Default(TGateOutcome);
   GGateVerb:= if pReq.Verb <> '' then pReq.Verb else GGateVerb;
@@ -1405,6 +1546,8 @@ begin
   var AfterFailed:= 'the project';
   var Touched: TArray<string>:= nil;
   var Wanted:= TDictionary<string, TBytes>.Create;
+  Marks:= TDictionary<string, Integer>.Create;
+  Tag:= LowerCase(Copy(TGUID.NewGuid.ToString, CTagFrom, CTagLen));
   try
     for var F in pReq.Files do
     begin
@@ -1458,6 +1601,14 @@ begin
       function(pPath: string): TBytes
       begin
         if not Wanted.TryGetValue(LowerCase(pPath), Result) then raise EInOutError.CreateFmt('nothing staged for %s', [pPath]);
+        { the build proof: a source file the rewrite changes carries a hint directive through build 2; a read failure
+          raises into WriteStaged, which rolls back and names it }
+        if IsProvable(pPath, Result) and not SameBytes(Result, TFile.ReadAllBytes(pPath)) then
+        begin
+          var Index:= Marks.Count + 1;
+          Marks.AddOrSetValue(LowerCase(pPath), Index);
+          Result:= WithProof(Result, ProofDirective(ProofToken(Tag, Index)));
+        end;
       end,
       function(pChanged, pNew: Integer): string
       begin
@@ -1471,17 +1622,22 @@ begin
                        else 'write failed (' + Outcome.Tx.Error + ') and the rollback FAILED: ' + Outcome.Tx.RollbackFailure;
       Exit(Outcome);
     end;
+    var ProofLog: string;  // the after-builds' logs, every project's: a unit is proved when any of them compiled it
     try
       if (GetEnvironmentVariable(CTestBreakVar) = '1') and IsUnderTemp(pReq.Project) and (Length(Outcome.Tx.Written) > 0) then
         { at the top: dcc reads nothing after the final end. }
         TFile.WriteAllBytes(Outcome.Tx.Written[0], TEncoding.ASCII.GetBytes(CTestBreakLine) + TFile.ReadAllBytes(Outcome.Tx.Written[0]));  // dl:ok taint-path-traversal@57e9 -- the path is the operator's own --project, the run's fixed scratch or the Studio root: local input, no privilege crossed
       Outcome.After:= CompileAfterWith(pReq.Project, pReq.Platform, Dir, pReq.Repair);
+      ProofLog:= Outcome.After.Log;
+      Outcome.After.Messages:= WithoutProofMessages(Outcome.After.Messages);
       Outcome.AfterBuilt   := not Outcome.After.TimedOut;
       Outcome.AfterMessages:= Outcome.After.Messages;
       if Outcome.After.Ok then
         for var I:= 0 to High(pReq.AlsoProjects) do
         begin
           var Also:= CompileAfterWith(pReq.AlsoProjects[I], pReq.Platform, Dir + Format('also%d', [I + 1]), nil);
+          ProofLog:= ProofLog + Also.Log;  // dl:ok concat-in-loop@b5d0 -- one log per AlsoProject (a handful), read once by ProofRefused
+          Also.Messages:= WithoutProofMessages(Also.Messages);
           Also.Builds := Also.Builds + Outcome.After.Builds;
           Also.Seconds:= Also.Seconds + Outcome.After.Seconds;
           Also.Repairs:= Outcome.After.Repairs;
@@ -1511,9 +1667,11 @@ begin
           [AfterFailed, Length(Outcome.After.Errors), if Length(Outcome.After.Errors) > 0 then Outcome.After.Errors[0] else '']));
       Exit(Outcome);
     end;
+    if ProofRefused(ProofLog) then Exit(Outcome);  // the build proof (GATE-A): did build 2 compile every rewritten file?
     Outcome.Applied:= True;
     Outcome.NewMessages:= NewCompilerMessages(Outcome.BeforeMessages, Outcome.AfterMessages, Outcome.GoneMessages);
   finally
+    Marks.Free;
     Wanted.Free;
   end;
   Result:= Outcome;
