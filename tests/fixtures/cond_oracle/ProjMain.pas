@@ -2,7 +2,7 @@ unit ProjMain;
 
 { COND-ORACLE fixture: project code whose calls reach the copied LibUnit only THROUGH library units
   (LibDerived, LibMaker), so the resolve pass asks the library oracle. run_cond_oracle.ps1 names the
-  lines below by their marker comment (O1 ... O8); keep each marker on its call's line. }
+  lines below by their marker comment (O1 ... O11); keep each marker on its call's line. }
 
 interface
 
@@ -24,6 +24,8 @@ implementation
 procedure TMine.Run;
 begin
   Bar;
+  XOnly; // O10 bare call inside a project method: inherited through the library parent from the copy
+  Foo; // O11
 end;
 
 procedure Main;

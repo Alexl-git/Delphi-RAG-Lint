@@ -94,7 +94,7 @@ $CopyPath = (Join-Path $WorkDir 'cond_index\lib\LibUnit.pas').ToLower()
 # marker -> 1-based line of ProjMain.pas
 $Lines = @{}
 $src = [IO.File]::ReadAllLines($Main)
-for ($i = 0; $i -lt $src.Length; $i++) { if ($src[$i] -match '// (O\d)\b') { $Lines[$Matches[1]] = $i + 1 } }
+for ($i = 0; $i -lt $src.Length; $i++) { if ($src[$i] -match '// (O\d+)\b') { $Lines[$Matches[1]] = $i + 1 } }
 
 # One marker's answer: 'edge:<qname>@copy|proj|other (n=<edges on the line>)', 'ext:<name> (n=..)' or 'none (n=..)'.
 function Snap([string]$Db) {
@@ -103,7 +103,7 @@ function Snap([string]$Db) {
                      "LEFT JOIN symbols s ON s.id = ce.target_symbol_id LEFT JOIN files f2 ON f2.id = s.file_id " +
                      "WHERE lower(f.path) LIKE '%\projmain.pas' AND r.kind IN ('call', 'member-access')"))
   $snap = [ordered]@{}
-  foreach ($m in ($Lines.Keys | Sort-Object)) {
+  foreach ($m in ($Lines.Keys | Sort-Object { [int]$_.Substring(1) })) {
     $ln = $Lines[$m]
     $on = @($rows | Where-Object { [int]$_.ln -eq $ln })
     $call = @($on | Where-Object { $_.kind -eq 'call' })
@@ -133,7 +133,7 @@ $lf = @(Sql $LibDb  "SELECT lower(path) AS p FROM files" | ForEach-Object { $_.p
 Check 'I3 LibUnit.pas is in BOTH DBs under one path; LibDerived / LibMaker only in the library' `
   (($pf -contains $CopyPath) -and ($lf -contains $CopyPath) -and (@($pf | Where-Object { $_ -match '\\lib2\\' }).Count -eq 0) -and
    (@($lf | Where-Object { $_ -match '\\lib2\\lib(derived|maker)\.pas$' }).Count -eq 2)) ("proj: $($pf -join ', ')`n      lib: $($lf -join ', ')")
-Check 'I4 the nine markers O1..O9 are found in ProjMain.pas' ($Lines.Count -eq 9) (($Lines.Keys | Sort-Object) -join ',')
+Check 'I4 the eleven markers O1..O11 are found in ProjMain.pas' ($Lines.Count -eq 11) (($Lines.Keys | Sort-Object) -join ',')
 
 # ---- control: no project_copies row ----
 $C1 = Snap $ProjDb
@@ -144,6 +144,8 @@ Check 'P2 control: the oracle path is live -- D.Foo answers the LIBRARY name, D.
   (($C1['O1'] -eq 'ext:LibUnit.TLibThing.Foo (n=0)') -and ($C1['O8'] -eq 'ext:LibDerived.TLibDerived.Bar (n=0)')) (SnapText $C1)
 Check 'P3 control: D.XOnly declines (the library build of LibUnit has no XOnly); T.Foo (typed in the project) is local' `
   (($C1['O2'] -eq 'none (n=0)') -and ($C1['O9'] -eq 'edge:LibUnit.TLibThing.Foo@copy (n=1)')) (SnapText $C1)
+Check 'P4 control: a bare Foo in TMine.Run answers the library name, a bare XOnly declines' `
+  (($C1['O11'] -eq 'ext:LibUnit.TLibThing.Foo (n=0)') -and ($C1['O10'] -eq 'none (n=0)')) (SnapText $C1)
 
 # ---- the contract: a project_copies row for LibUnit.pas ----
 $rc = SetCopyRow $ProjDb $LibDb 'LibUnit.pas'
@@ -163,11 +165,13 @@ Check 'X4 M.Foo / M.XOnly (project class, library parent, copied grand-parent) b
 Check 'X5 D.Bar (member of the NON-copied library class) still answers the library name' `
   ($X['O8'] -eq 'ext:LibDerived.TLibDerived.Bar (n=0)') "got '$($X['O8'])'"
 Check 'X6 T.Foo (typed in the project) unchanged: one local edge' ($X['O9'] -eq 'edge:LibUnit.TLibThing.Foo@copy (n=1)') "got '$($X['O9'])'"
+Check 'X10 bare XOnly / Foo inside TMine.Run (inherited from the copy through the library parent) bind to the copy' `
+  (($X['O10'] -eq 'edge:LibUnit.TLibThing.XOnly@copy (n=1)') -and ($X['O11'] -eq 'edge:LibUnit.TLibThing.Foo@copy (n=1)')) "O10 '$($X['O10'])'  O11 '$($X['O11'])'"
 $shadowExt = @(Sql $ProjDb "SELECT r.id FROM refs r WHERE r.external_target LIKE 'LibUnit.%'")
 Check 'X7 no ref of the project DB names the shadowed library file (external_target LibUnit.*)' ($shadowExt.Count -eq 0) "$($shadowExt.Count) ref(s)"
 $fooEdges = @(Sql $ProjDb ("SELECT ce.ref_id FROM call_edges ce JOIN symbols s ON s.id = ce.target_symbol_id " +
                            "WHERE s.qualified_name = 'LibUnit.TLibThing.Foo' AND s.kind = 'method'"))
-Check 'X8 LibUnit.TLibThing.Foo (the copy) has 4 call edges: O1, O5, O6 through the library + O9 local' ($fooEdges.Count -eq 4) "$($fooEdges.Count) edge(s); $(SnapText $X)"
+Check 'X8 LibUnit.TLibThing.Foo (the copy) has 5 call edges: O1, O5, O6, O11 through the library + O9 local' ($fooEdges.Count -eq 5) "$($fooEdges.Count) edge(s); $(SnapText $X)"
 
 # ---- positive control of the filter: remove the row, resolve again -> exactly the control ----
 $rd = ClearCopyRows $ProjDb
