@@ -734,6 +734,41 @@ const
   /// SCHEMA_VERSION moves once, in the EXT168-PIN bump commit.</remarks>
   SCHEMA_DDL_V168_ALTER: array[0..0] of string = (
     'ALTER TABLE call_edges ADD COLUMN edge_kind TEXT');
+
+  /// <summary>1.67 COND-EXT (SPEC-COND-INDEX 1.1-1.3): the conditional-define tables --
+  /// file_conditionals (a host unit's conditional header), file_build (its active-code
+  /// fingerprint) and project_copies (library units a PROJECT index holds with the project's
+  /// defines). Run by TSQLiteSymbolStore.Migrate through its additive TryExec on every writable
+  /// open; ADDITIVE and probed (HasCondFacts, HasProjectCopies), so SCHEMA_READ_MIN does not
+  /// move; SCHEMA_VERSION moves once, in the bump commit.</summary>
+  /// <remarks>
+  /// file_conditionals.symbol is lowercased; roles ORs 1 tested, 2 defined, 4 undefined,
+  /// 8 seen only via an include. file_build.profile_digest is the define digest the file was
+  /// indexed with ('' = built-ins), active_fp 16 lowercase hex. Both are written by
+  /// ISymbolStore.PutCondFacts (file tx). project_copies is written by PutProjectCopies (the
+  /// project-copy stage), never by the indexer. Every child row cascades with its files row.
+  /// </remarks>
+  SCHEMA_DDL_V167: array[0..3] of string = (
+    'CREATE TABLE IF NOT EXISTS file_conditionals (' +
+    '  file_id INTEGER NOT NULL REFERENCES files(id) ON DELETE CASCADE,' +
+    '  symbol  TEXT    NOT NULL,' +
+    '  roles   INTEGER NOT NULL,' +
+    '  PRIMARY KEY (file_id, symbol)) WITHOUT ROWID',
+    'CREATE INDEX IF NOT EXISTS idx_file_conditionals_symbol ON file_conditionals(symbol)',
+    'CREATE TABLE IF NOT EXISTS file_build (' +
+    '  file_id        INTEGER PRIMARY KEY REFERENCES files(id) ON DELETE CASCADE,' +
+    '  profile_digest TEXT NOT NULL,' +
+    '  active_fp      TEXT NOT NULL)',
+    'CREATE TABLE IF NOT EXISTS project_copies (' +
+    '  file_id        INTEGER PRIMARY KEY REFERENCES files(id) ON DELETE CASCADE,' +
+    '  library_db     TEXT    NOT NULL,' +
+    '  library_fp     TEXT    NOT NULL,' +
+    '  symbols        TEXT    NOT NULL,' +
+    '  copied_at_unix INTEGER NOT NULL)');
+
+  /// <summary>1.67 COND-EXT: the per-file tables ISymbolStore.PutCondFacts replaces (HasCondFacts
+  /// probes for both).</summary>
+  V167_COND_FACT_TABLES: array[0..1] of string = ('file_conditionals', 'file_build');
 /// <summary>True when an index whose stored schema_version is AFound can be opened
 /// for READING by this engine: AFound >= SCHEMA_READ_MIN (150 SC).</summary>
 /// <param name="AFound">The stored schema_version (ISymbolStore.IsSchemaCurrent's

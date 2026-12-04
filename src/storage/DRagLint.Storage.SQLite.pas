@@ -252,6 +252,8 @@ type
       FHasVariantPath        : Integer      ; { 1.63 FOLD-VREC (F8): -1 unprobed, 0 absent, 1 present -- see HasVariantPath }
       FHasCallEdgeKind       : Integer      ; { 1.68 READ168: 0 unprobed or absent (re-probed), 1 present -- see HasCallEdgeKind }
       FHasV163Tables         : Integer      ; { 1.63 EXT163-EMIT: -1 unprobed, 0 absent, 1 present -- see HasV163Tables }
+      FHasCondFacts          : Integer      ; { 1.67 COND-EXT: -1 unprobed, 0 absent, 1 present -- see HasCondFacts }
+      FHasProjectCopies      : Integer      ; { 1.67 COND-EXT: -1 unprobed, 0 absent, 1 present -- see HasProjectCopies }
       FQExtFacts             : array[0..16] of TFDQuery; { 1.56 EXT-S / 1.61 EMIT: PutExtFacts statements, prepared on first use (ExtFactsSql) }  // dl:ok referenced-never-set@7c8e -- REVIEWED 2026-12-01 EXT163-EMIT: FP -- the array ELEMENTS are assigned in PutExtFacts.Prepared (FQExtFacts[AIdx]:= Result); re-hashed after the 1.63 resize
       FQPutMustWrites        : TFDQuery     ; { 1.56 EXT-S (B5): symbol_facts.must_writes UPDATE, prepared on first use }
     FQInsSymbolFacts       : TFDQuery     ; { 1.63 F4: FQPutSymbolFacts' INSERT OR IGNORE twin, prepared on first use }
@@ -3878,6 +3880,37 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure PutIncVariants(const AToken: TFileTxToken; const ARows: TArray<TIncVariantRow>);
+      /// <summary>1.67 COND-EXT: implements ISymbolStore.HasCondFacts (file_conditionals and
+      /// file_build, V167_COND_FACT_TABLES); probed once, forgotten by Migrate.</summary>
+      /// <returns>True when both tables exist.</returns>
+      function HasCondFacts: Boolean;
+      /// <summary>1.67 COND-EXT: implements ISymbolStore.PutCondFacts.</summary>
+      /// <param name="AToken">The file's open tx.</param>
+      /// <param name="AConditionals">The file's conditional header; empty clears it.</param>
+      /// <param name="AProfileDigest">The define digest of the run ('' = built-ins).</param>
+      /// <param name="AActiveFp">The file's active-code fingerprint; '' writes no file_build row.</param>
+      procedure PutCondFacts(const AToken: TFileTxToken; const AConditionals: TArray<TFileConditionalRow>;
+        const AProfileDigest, AActiveFp: string);
+      /// <summary>1.67 COND-EXT: implements ISymbolStore.GetFileConditionals.</summary>
+      /// <param name="AFileId">files.id of the file.</param>
+      /// <returns>The header rows ordered by symbol; empty when none or not recorded.</returns>
+      function GetFileConditionals(AFileId: Int64): TArray<TFileConditionalRow>;
+      /// <summary>1.67 COND-EXT: implements ISymbolStore.GetFileBuild.</summary>
+      /// <param name="AFileId">files.id of the file.</param>
+      /// <param name="AProfileDigest">Receives profile_digest ('' when no row).</param>
+      /// <param name="AActiveFp">Receives active_fp ('' when no row).</param>
+      /// <returns>True when the file has a file_build row.</returns>
+      function GetFileBuild(AFileId: Int64; out AProfileDigest, AActiveFp: string): Boolean;
+      /// <summary>1.67 COND-EXT: implements ISymbolStore.HasProjectCopies; probed once,
+      /// forgotten by Migrate.</summary>
+      /// <returns>True when project_copies exists.</returns>
+      function HasProjectCopies: Boolean;
+      /// <summary>1.67 COND-EXT: implements ISymbolStore.PutProjectCopies.</summary>
+      /// <param name="ARows">The copies selected this run; they replace the whole table.</param>
+      procedure PutProjectCopies(const ARows: TArray<TProjectCopyRow>);
+      /// <summary>1.67 COND-EXT: implements ISymbolStore.GetProjectCopies.</summary>
+      /// <returns>Every row with its files.id and path, ordered by path.</returns>
+      function GetProjectCopies: TArray<TProjectCopyRow>;
       /// <summary>1.52 EXTINC: implements ISymbolStore.GetIncVariantHosts.</summary>
       /// <param name="AIncPath">Absolute path of the include.</param>
       /// <returns>The include's current hosts with their stored context hash.</returns>
@@ -6016,6 +6049,8 @@ begin
   FHasAttributes    := -1; { 1.52 BK-EXTRA (B09): probed lazily -- see HasAttributes }
   FHasV156Facts       := -1; { 1.56 EXT-S: the five probes below are lazy, and Migrate forgets them }
   FHasV163Tables      := -1; { 1.63 EXT163-EMIT: same rule }
+  FHasCondFacts       := -1; { 1.67 COND-EXT: same rule }
+  FHasProjectCopies   := -1;
   FHasIndirectEdges   := -1;
   FHasConceptTables   := -1;
   FHasDataFlowValClass:= -1;
@@ -7643,6 +7678,168 @@ begin
     end;
   finally
     Ins.Free;
+  end;
+end;
+
+function TSQLiteSymbolStore.HasCondFacts: Boolean;
+begin
+  if FHasCondFacts < 0 then FHasCondFacts:= if AllTablesExist(V167_COND_FACT_TABLES) then 1 else 0;
+  Result:= FHasCondFacts = 1;
+end;
+
+procedure TSQLiteSymbolStore.PutCondFacts(const AToken: TFileTxToken;
+  const AConditionals: TArray<TFileConditionalRow>; const AProfileDigest, AActiveFp: string);
+var
+  Ins: TFDQuery;
+  R  : TFileConditionalRow;
+begin
+  if not HasCondFacts then Exit;
+  FConn.ExecSQL('DELETE FROM file_conditionals WHERE file_id = ?', [AToken.FileId]);
+  FConn.ExecSQL('DELETE FROM file_build WHERE file_id = ?', [AToken.FileId]);
+  if AActiveFp <> '' then
+    FConn.ExecSQL('INSERT INTO file_build(file_id, profile_digest, active_fp) VALUES (?, ?, ?)',
+      [AToken.FileId, AProfileDigest, AActiveFp]);
+  if Length(AConditionals) = 0 then Exit;
+  Ins:= TFDQuery.Create(nil);
+  try
+    Ins.Connection:= FConn;
+    { OR REPLACE: a symbol given twice keeps its last roles instead of failing the file tx. }
+    Ins.SQL.Text:= 'INSERT OR REPLACE INTO file_conditionals(file_id, symbol, roles) VALUES (:fid, :s, :r)';
+    for R in AConditionals do
+    begin
+      Ins.ParamByName('fid').AsLargeInt  := AToken.FileId;
+      Ins.ParamByName('s'  ).AsWideString:= R.Symbol;
+      Ins.ParamByName('r'  ).AsInteger   := R.Roles;
+      Ins.ExecSQL;  // dl:ok query-in-loop@8875 -- one prepared INSERT per row inside the open file tx, the store's write pattern (PutIncVariants, PutFileFacts)
+    end;
+  finally
+    Ins.Free;
+  end;
+end;
+
+function TSQLiteSymbolStore.GetFileConditionals(AFileId: Int64): TArray<TFileConditionalRow>;
+var
+  Q: TFDQuery;
+  L: TList<TFileConditionalRow>;
+  R: TFileConditionalRow;
+begin
+  Result:= nil;
+  if not HasCondFacts then Exit;
+  L:= TList<TFileConditionalRow>.Create;
+  Q:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= FConn;
+    Q.SQL.Text:= 'SELECT symbol, roles FROM file_conditionals WHERE file_id = :fid ORDER BY symbol';
+    Q.ParamByName('fid').AsLargeInt:= AFileId;
+    Q.Open;
+    while not Q.Eof do
+    begin
+      R.Symbol:= Q.Fields[0].AsString;
+      R.Roles := Q.Fields[1].AsInteger;
+      L.Add(R);
+      Q.Next;
+    end;
+    Result:= L.ToArray;
+  finally
+    Q.Free;
+    L.Free;
+  end;
+end;
+
+function TSQLiteSymbolStore.GetFileBuild(AFileId: Int64; out AProfileDigest, AActiveFp: string): Boolean;
+var
+  Q: TFDQuery;
+begin
+  AProfileDigest:= '';
+  AActiveFp     := '';
+  if not HasCondFacts then Exit(False);
+  Q:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= FConn;
+    Q.SQL.Text:= 'SELECT profile_digest, active_fp FROM file_build WHERE file_id = :fid';
+    Q.ParamByName('fid').AsLargeInt:= AFileId;
+    Q.Open;
+    Result:= not Q.Eof;
+    if Result then
+    begin
+      AProfileDigest:= Q.Fields[0].AsString;
+      AActiveFp     := Q.Fields[1].AsString;
+    end;
+  finally
+    Q.Free;
+  end;
+end;
+
+function TSQLiteSymbolStore.HasProjectCopies: Boolean;
+begin
+  if FHasProjectCopies < 0 then FHasProjectCopies:= if TableExists('project_copies') then 1 else 0;
+  Result:= FHasProjectCopies = 1;
+end;
+
+procedure TSQLiteSymbolStore.PutProjectCopies(const ARows: TArray<TProjectCopyRow>);
+var
+  Ins: TFDQuery;
+  R  : TProjectCopyRow;
+begin
+  if FReadOnly or not HasProjectCopies then Exit;
+  Ins:= TFDQuery.Create(nil);
+  try
+    Ins.Connection:= FConn;
+    { A path with no files row is skipped (the SELECT yields nothing). }
+    Ins.SQL.Text:= 'INSERT OR REPLACE INTO project_copies(file_id, library_db, library_fp, symbols, copied_at_unix) ' +
+                   'SELECT f.id, :db, :fp, :sy, :at FROM files f WHERE f.path = :p COLLATE NOCASE LIMIT 1';
+    FConn.StartTransaction;
+    try
+      FConn.ExecSQL('DELETE FROM project_copies');  // dl:ok sql-update-delete-without-where@b3cc -- the whole table is the selection of THIS run, replaced inside one transaction (the indirect_edges precedent)
+      for R in ARows do
+      begin
+        Ins.ParamByName('db').AsWideString:= R.LibraryDb;
+        Ins.ParamByName('fp').AsWideString:= R.LibraryFp;
+        Ins.ParamByName('sy').AsWideString:= R.Symbols;
+        Ins.ParamByName('at').AsLargeInt  := R.CopiedAtUnix;
+        Ins.ParamByName('p' ).AsWideString:= NormalizeStoredPath(R.Path);
+        Ins.ExecSQL;  // dl:ok query-in-loop@8875 -- one prepared INSERT per row inside the open transaction, the store's write pattern
+      end;
+      FConn.Commit;
+    except
+      FConn.Rollback;
+      raise;
+    end;
+  finally
+    Ins.Free;
+  end;
+end;
+
+function TSQLiteSymbolStore.GetProjectCopies: TArray<TProjectCopyRow>;
+var
+  Q: TFDQuery;
+  L: TList<TProjectCopyRow>;
+  R: TProjectCopyRow;
+begin
+  Result:= nil;
+  if not HasProjectCopies then Exit;
+  L:= TList<TProjectCopyRow>.Create;
+  Q:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= FConn;
+    Q.SQL.Text:= 'SELECT pc.file_id, f.path, pc.library_db, pc.library_fp, pc.symbols, pc.copied_at_unix ' +
+                 'FROM project_copies pc JOIN files f ON f.id = pc.file_id ORDER BY f.path';
+    Q.Open;
+    while not Q.Eof do
+    begin
+      R.FileId      := Q.Fields[0].AsLargeInt;
+      R.Path        := Q.Fields[1].AsString;
+      R.LibraryDb   := Q.Fields[2].AsString;
+      R.LibraryFp   := Q.Fields[3].AsString;
+      R.Symbols     := Q.Fields[4].AsString;
+      R.CopiedAtUnix:= Q.Fields[5].AsLargeInt;
+      L.Add(R);
+      Q.Next;
+    end;
+    Result:= L.ToArray;
+  finally
+    Q.Free;
+    L.Free;
   end;
 end;
 
@@ -9580,6 +9777,11 @@ begin
   for I:= Low(SCHEMA_DDL_V163_ALTER) to High(SCHEMA_DDL_V163_ALTER) do TryExec(SCHEMA_DDL_V163_ALTER[I]);
   FHasVariantPath     := -1; { 1.63 FOLD-VREC (F8): symbol_extras.variant_path may have just appeared }
   FHasV163Tables      := -1;
+  { 1.67 COND-EXT (SPEC-COND-INDEX 1.1-1.3): file_conditionals, file_build, project_copies.
+    ADDITIVE and probed (HasCondFacts, HasProjectCopies); SCHEMA_VERSION moves at the bump. }
+  for I:= Low(SCHEMA_DDL_V167) to High(SCHEMA_DDL_V167) do TryExec(SCHEMA_DDL_V167[I]);
+  FHasCondFacts       := -1;
+  FHasProjectCopies   := -1;
   { 1.68 EXT168-STORE (GH24ADDR): call_edges.edge_kind (NULL = a call, 'address'). ADDITIVE;
     it must exist before PrepareStatements, whose FQInsertCallEdge names it. }
   for I:= Low(SCHEMA_DDL_V168_ALTER) to High(SCHEMA_DDL_V168_ALTER) do TryExec(SCHEMA_DDL_V168_ALTER[I]);

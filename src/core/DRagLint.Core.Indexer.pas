@@ -161,6 +161,7 @@ type
       FIgnoreStack    : TIgnoreStack                       ; { v0.45: .gitignore/.hgignore stack; nil when not UseIgnoreFiles }
       FPreprocessEnabled: Boolean                          ; { PP-Task-9: run Preprocess before parsing }
       FProfile        : TDefineProfile                     ; { PP-Task-9: active define profile when preprocessing }
+      FProfileDigest  : string                             ; { 1.67 COND-EXT: file_build.profile_digest of this run ('' = built-ins) }
       FPreprocessFellBack: Boolean                         ; { PP-Task-9: one-shot fallback-log latch }
       FIncludeContext : Boolean                            ; { lane INC: parse an .inc from its host's include site }
       FIncSearchPaths : TArray<string>                     ; { lane INC: the build's search path for include resolution }
@@ -753,6 +754,8 @@ type
       procedure SetWalkFilter(const AFilter: TWalkFilter);
       /// <param name="AEnabled"><!-- drag-lint:auto type -->Boolean</param>
       /// <param name="AProfile"><!-- drag-lint:auto type -->const TDefineProfile</param>
+      /// <param name="AProfileDigest">1.67 COND-EXT: stored as file_build.profile_digest of every host
+      /// file this run indexes; '' for a built-ins run.</param>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.SetPreprocess</para>
@@ -765,7 +768,7 @@ type
       /// <seealso cref="DRagLint.Core.Indexer.TIndexer.Create"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      procedure SetPreprocess(AEnabled: Boolean; const AProfile: TDefineProfile);
+      procedure SetPreprocess(AEnabled: Boolean; const AProfile: TDefineProfile; const AProfileDigest: string = '');
       /// <summary>Lane INC: include-context indexing for a project run; see
       /// IIndexer.SetIncludeContext.</summary>
       /// <param name="AEnabled">True for a project-scoped, preprocessed run.</param>
@@ -1122,6 +1125,19 @@ begin
     Result:= L.ToArray;
   finally
     L.Free;
+  end;
+end;
+
+// 1.67 COND-EXT: TPPReport.Conditionals as file_conditionals rows (same order: by symbol).
+function ConditionalRows(const AConds: TArray<TPPConditional>): TArray<TFileConditionalRow>;
+var
+  I: Integer;
+begin
+  SetLength(Result, Length(AConds));
+  for I:= 0 to High(AConds) do
+  begin
+    Result[I].Symbol:= AConds[I].Symbol;
+    Result[I].Roles := AConds[I].Roles;
   end;
 end;
 
@@ -1682,12 +1698,13 @@ begin
   if FWalkFilter.UseIgnoreFiles then FIgnoreStack:= TIgnoreStack.Create;
 end;
 
-procedure TIndexer.SetPreprocess(AEnabled: Boolean; const AProfile: TDefineProfile);
+procedure TIndexer.SetPreprocess(AEnabled: Boolean; const AProfile: TDefineProfile; const AProfileDigest: string);
 begin
   { PP-Task-9: latch the per-run flag + profile. Reset the one-shot fallback
     latch so each run gets its own first-fallback log line. }
   FPreprocessEnabled := AEnabled;
   FProfile           := AProfile;
+  FProfileDigest     := AProfileDigest; { 1.67 COND-EXT }
   FPreprocessFellBack:= False;
   { extractor 1.27.0: the facts analyzer (TSymbolFactsAnalyzer) reads its tree
     from TAstParseCache, which only lint / lint-all ever configured. So under
@@ -2697,6 +2714,8 @@ var
   PpUnitFiles   : TArray<string>             ; { INCRPP: their project files }
   PpProbes      : TArray<TPPIncludeProbe>    ; { INCRPP: the include directives the preprocess tried }
   PpRegions    : TArray<TPPRegion>          ; { 149 EX2: the file's conditional branches (pp_regions) }
+  CondRows      : TArray<TFileConditionalRow>; { 1.67 COND-EXT: the host's conditional header (file_conditionals) }
+  ActiveFp      : string                     ; { 1.67 COND-EXT: the host's active-code fingerprint (file_build); '' = none }
   IncInUses     : TArray<Boolean>            ; { 149 EX2: per IncSites entry, True = stands in a uses list }
   Token         : TFileTxToken               ;
   Sym           : TSymbol                    ;
@@ -2888,6 +2907,8 @@ begin
       PpOpts.IncludeMode:= 'defines-only';
       PpOpts.BaseDir    := TPath.GetDirectoryName(AFilePath);
       PpOpts.SearchPaths:= FIncSearchPaths; // lane INC: empty unless a project run set it
+      { 1.67 COND-EXT: a host unit's run also reports its conditional header. }
+      PpOpts.CollectConditionals:= MatchText(ExtractFileExt(AFilePath), ['.pas', '.dpr', '.dpk']);
       // N-06: the report also hands back each active include's child output, so
       // a uses clause inside it can be extracted below; 149 EX2: and the file's
       // conditional branches (pp_regions). Same bytes as the 3-arg overload.
@@ -2910,6 +2931,11 @@ begin
       IncSites  := PpRep.Sites;
       PpProbes  := PpRep.Probes;
       PpRegions := PpRep.Regions;
+      if PpOpts.CollectConditionals then { 1.67 COND-EXT: host units only (SPEC-COND-INDEX 1.1 / 1.2) }
+      begin
+        CondRows:= ConditionalRows(PpRep.Conditionals);
+        ActiveFp:= PpRep.ActiveFp;
+      end;
     except
       on E: Exception do
       begin
@@ -2918,6 +2944,8 @@ begin
         IncSites  := nil;
         PpProbes  := nil;
         PpRegions := nil;
+        CondRows  := nil; { 1.67 COND-EXT: a raw-text parse has no active code to fingerprint }
+        ActiveFp  := '';
       end;
     end;
   end
@@ -3118,6 +3146,9 @@ begin
         // 149 EX2 (schema v24): file_includes / dfm_objects / pp_regions, replaced every parse.
         FStore.PutFileFacts(Token, ParseRes.Includes, ParseRes.DfmObjects, ParseRes.PpRegions, ParseRes.PpDirectives,
           ParseRes.DfmProperties, ParseRes.CommentFacts, IdxToId, ParseRes.Attributes);
+        { 1.67 COND-EXT: the conditional header + active-code fingerprint, replaced every parse (a file
+          indexed without the preprocessor, or not a host unit, loses both). }
+        FStore.PutCondFacts(Token, CondRows, FProfileDigest, ActiveFp);
         { 150 Y2: every parsed .dfm replaces its navigation tree (a binary one deletes it). }
         if SameText(ExtractFileExt(AFilePath), '.dfm') then FStore.PutDfmNav(Token, ParseRes.DfmNavNodes, ParseRes.DfmNavProps);
         { 1.56 EXT-S: the file's 1.56 facts start from the parser's rows (B1 / B2 / B8 symbol extras,

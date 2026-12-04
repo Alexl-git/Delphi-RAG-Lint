@@ -3276,6 +3276,52 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function GetPpDirectives(AFileId: Int64): TArray<TPpDirectiveRow>;
+    /// <summary>1.67 COND-EXT: True when this database has file_conditionals
+    /// and file_build (SPEC-COND-INDEX 1.1 / 1.2); probed once.</summary>
+    /// <returns>False on an index built before 1.67 opened read-only (a
+    /// writable open adds the tables in Migrate).</returns>
+    function HasCondFacts: Boolean;
+    /// <summary>1.67 COND-EXT: replaces one file's conditional header
+    /// (file_conditionals) and active-code fingerprint (file_build). Called once
+    /// per indexed file, inside its file tx.</summary>
+    /// <param name="AToken">The open file tx; supplies file_id.</param>
+    /// <param name="AConditionals">The header rows (may be empty).</param>
+    /// <param name="AProfileDigest">The define digest the file was indexed with
+    /// (TActiveBuild.Digest); '' for a built-ins (library / folder) run.</param>
+    /// <param name="AActiveFp">TPPReport.ActiveFp of the file's preprocess; ''
+    /// writes no file_build row (not preprocessed, not a host unit).</param>
+    /// <remarks>The old rows are deleted first, also when both are empty, so a
+    /// file that lost its header loses its rows. A no-op when HasCondFacts is
+    /// False. Part of the extractor guard's emit list.</remarks>
+    procedure PutCondFacts(const AToken: TFileTxToken; const AConditionals: TArray<TFileConditionalRow>;
+      const AProfileDigest, AActiveFp: string);
+    /// <summary>1.67 COND-EXT: one file's conditional header, ordered by symbol.</summary>
+    /// <param name="AFileId">files.id of the file.</param>
+    /// <returns>Empty when the file tests nothing, was indexed without the
+    /// preprocessor or before 1.67, or when HasCondFacts is False.</returns>
+    function GetFileConditionals(AFileId: Int64): TArray<TFileConditionalRow>;
+    /// <summary>1.67 COND-EXT: one file's file_build row.</summary>
+    /// <param name="AFileId">files.id of the file.</param>
+    /// <param name="AProfileDigest">The stored define digest ('' = built-ins).</param>
+    /// <param name="AActiveFp">The stored active-code fingerprint.</param>
+    /// <returns>False (both out values '') when the file has no row or HasCondFacts is False.</returns>
+    function GetFileBuild(AFileId: Int64; out AProfileDigest, AActiveFp: string): Boolean;
+    /// <summary>1.67 COND-EXT: True when this database has project_copies
+    /// (SPEC-COND-INDEX 1.3); probed once.</summary>
+    /// <returns>False on an index built before 1.67 opened read-only; an absent
+    /// table reads as "no copy" everywhere (today's behaviour).</returns>
+    function HasProjectCopies: Boolean;
+    /// <summary>1.67 COND-EXT: replaces the WHOLE project_copies table with ARows
+    /// (the copies the project-copy stage selected this run), in one transaction.</summary>
+    /// <param name="ARows">One row per copied unit; FileId is ignored, the files
+    /// row is found by Path (a path with no files row is skipped).</param>
+    /// <remarks>Deletes no files row: evicting a copy that was not selected is
+    /// the caller's job. A no-op when HasProjectCopies is False. Not an extractor
+    /// emit (the indexer never calls it).</remarks>
+    procedure PutProjectCopies(const ARows: TArray<TProjectCopyRow>);
+    /// <summary>1.67 COND-EXT: every project_copies row, ordered by path.</summary>
+    /// <returns>Empty when there is none or HasProjectCopies is False.</returns>
+    function GetProjectCopies: TArray<TProjectCopyRow>;
     /// <summary>True when this database has the schema v24 file-fact tables
     /// (file_includes, dfm_objects, pp_regions); probed once.</summary>
     /// <returns>False on a DB below schema v24 opened read-only.</returns>
@@ -4196,6 +4242,10 @@ type
     /// path); False reverts to the prior raw all-branch behaviour.</param>
     /// <param name="AProfile">The active define profile (platform built-ins or
     /// a .dproj-derived config); ignored when AEnabled is False.</param>
+    /// <param name="AProfileDigest">1.67 COND-EXT: the digest that names AProfile
+    /// (TActiveBuild.Digest of a project build), stored per host file as
+    /// file_build.profile_digest; '' (the default) for a built-ins (library /
+    /// folder) run.</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas)</para>
@@ -4206,7 +4256,7 @@ type
     /// <seealso cref="DRagLint.Core.Interfaces.IIndexer.IndexFolder"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    procedure SetPreprocess(AEnabled: Boolean; const AProfile: TDefineProfile);
+    procedure SetPreprocess(AEnabled: Boolean; const AProfile: TDefineProfile; const AProfileDigest: string = '');
     /// <summary>Lane INC: turns on include-context indexing for a PROJECT
     /// run. A host unit's active include sites (nested ones too) are
     /// remembered; when the walk then reaches that .inc it is parsed from the

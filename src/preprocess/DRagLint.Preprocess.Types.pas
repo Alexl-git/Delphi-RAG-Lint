@@ -87,6 +87,12 @@ type
   /// tried in AFTER BaseDir and BEFORE the NearSearch widening -- the build's
   /// own search path, as dcc resolves an include. Empty (the default) keeps the
   /// BaseDir + NearSearch behaviour unchanged.
+  /// CollectConditionals (1.67 COND-EXT) asks a PreprocessReport run for the
+  /// file's conditional header (TPPReport.Conditionals): every define symbol the
+  /// file and every include it reaches test, define or undefine, active and
+  /// inactive branches alike -- an include in an inactive branch is read for its
+  /// directives only. False (the default) collects nothing and reads no extra
+  /// file; the output bytes never depend on it.
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
   /// <para>Used by: DRagLint.CLI.DoPreprocessFile (DRagLint.CLI.pas) ?, DRagLint.Core.Indexer.TIndexer.HostIncContexts (DRagLint.Core.Indexer.pas) ?, DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas) ?, DRagLint.Diagnostics.ParseCache.TAstParseCache.ApplyPreprocess (DRagLint.Diagnostics.ParseCache.pas) ?, DRagLint.Preprocess.Types.TPPOptionsDefault (DRagLint.Preprocess.Types.pas) (+10 more)</para>
@@ -100,6 +106,7 @@ type
     NearSearch : Boolean       ;
     Tolerances : Boolean       ;
     SearchPaths: TArray<string>;
+    CollectConditionals: Boolean; // 1.67 COND-EXT: fill TPPReport.Conditionals
   end;
 
   /// <summary>N-06: one ACTIVE, RESOLVED {$I}/{$INCLUDE} site met by a
@@ -192,6 +199,7 @@ begin
   Result.NearSearch  := True;
   // v1.2.1 #5: the dcc-tolerance pass is OPT-IN (JS default: tolerances off).
   Result.Tolerances  := False;
+  Result.CollectConditionals:= False; // 1.67 COND-EXT: opt-in (the indexer asks for host files)
 end;
 
 { WHY THIS EXISTS. Delphi accepts CR, LF and CRLF as line terminators, and so do
