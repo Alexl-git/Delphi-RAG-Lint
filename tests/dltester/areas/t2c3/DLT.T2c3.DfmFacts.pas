@@ -13,8 +13,7 @@ interface
 
 uses
   DUnitX.TestFramework,
-  System.Generics.Collections,
-  DLT.T2c3.Common;
+  System.Generics.Collections;
 
 type
   /// <summary>One convert-apply run's observable output.</summary>
@@ -32,7 +31,7 @@ type
   end;
 
   /// <summary>run_convert_apply_dfm_facts.ps1 twin.</summary>
-  [TestFixture]
+  [TestFixture]  // dl:ok high-response@73ec -- REVIEWED 2026-12-04 DLINT: DUnitX fixture: the response set is the sum of the scenario bodies, each a short arrange/run/assert over the same helpers; the fixture mirrors one twinned runner, splitting it would only spread one scenario list over several classes
   [Category('t2c3')]
   TDLT2c3DfmFactsTest = class
   strict private
@@ -103,6 +102,7 @@ type
 implementation
 
 uses
+  DLT.T2c3.Common,
   System.SysUtils,
   System.IOUtils,
   System.Hash,

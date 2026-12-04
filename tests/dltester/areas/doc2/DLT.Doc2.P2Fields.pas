@@ -69,7 +69,7 @@ uses
   System.IOUtils,
   System.RegularExpressions,
   DLT.FX,
-  DLT.Doc2.Util,
+  DLT.Doc2.Util,  // dl:unit DLT.Doc2.Util accepted
   DLT.WorkDir,
   System.Classes;
 

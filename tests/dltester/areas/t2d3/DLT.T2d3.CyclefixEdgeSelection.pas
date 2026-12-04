@@ -21,7 +21,7 @@ type
   end;
 
   /// <summary>run_cyclefix_edge_selection.ps1 twin.</summary>
-  [TestFixture]
+  [TestFixture]  // dl:ok high-response@f65e -- REVIEWED 2026-12-04 DLINT: DUnitX fixture: the response set is the sum of the scenario bodies, each a short arrange/run/assert over the same helpers; the fixture mirrors one twinned runner, splitting it would only spread one scenario list over several classes
   [Category('t2d3')]
   TDLT2d3CyclefixEdgeSelectionTest = class
   strict private
@@ -101,7 +101,7 @@ uses
   DLT.WorkDir,
   DLT.T2d1.Common;
 
-function TDLT2d3CyclefixEdgeSelectionTest.CopyTree(const pFrom, pTo: string): string;
+function TDLT2d3CyclefixEdgeSelectionTest.CopyTree(const pFrom, pTo: string): string;  // dl:ok duplicate-code@1f0a -- REVIEWED 2026-12-04 DLINT: parallel test scenarios with the same arrange/run/assert shape, each reading against its own fixture text; a shared helper would move the per-test setup away from the assertion it explains
 begin
   Result:= pTo;
   TDirectory.CreateDirectory(pTo);
@@ -257,17 +257,17 @@ begin
     TDA.RxCount(FIdx, 'Tie\w\.pas\s*->\s*\d+ symbols, \d+ refs, 0 errors') +
     TDA.RxCount(FIdx, 'PartB\w\.pas\s*->\s*\d+ symbols, \d+ refs, 0 errors');
   // demo 10 + basevar/basebody/basestring/basenobody 4 each + tiebreak 3 + partbr1 2
-  Assert.AreEqual(10 + 16 + 3 + 2, Ok, 'units indexed with 0 errors; index output: ' + FIdx);
+  Assert.AreEqual(10 + 16 + 3 + 2, Ok, 'units indexed with 0 errors; index output: ' + FIdx);  // dl:ok magic-literal@ac9b -- REVIEWED 2026-12-04 DLINT: expected value (count, exit code or 1-based index) the assertion pins; a named constant would only restate the assertion
 end;
 
 procedure TDLT2d3CyclefixEdgeSelectionTest.PositiveControl_PlainReport;
 begin
-  Assert.AreEqual(5, TDA.RxCount(FReports, '\[4 units\].*has interface coupling'), FReports);
+  Assert.AreEqual(5, TDA.RxCount(FReports, '\[4 units\].*has interface coupling'), FReports);  // dl:ok magic-literal@984e -- REVIEWED 2026-12-04 DLINT: expected value (count, exit code or 1-based index) the assertion pins; a named constant would only restate the assertion
 end;
 
 procedure TDLT2d3CyclefixEdgeSelectionTest.A_DemoExit0;
 begin
-  Assert.AreEqual(0, FDemo.Exit, 'exit; ' + Copy(FDemo.Out, 1, 300));
+  Assert.AreEqual(0, FDemo.Exit, 'exit; ' + Copy(FDemo.Out, 1, 300));  // dl:ok large-magic-number@f4c9, magic-literal@f4c9 -- REVIEWED 2026-12-04 DLINT: expected value (count, exit code or 1-based index) the assertion pins; a named constant would only restate the assertion
 end;
 
 procedure TDLT2d3CyclefixEdgeSelectionTest.A_Cycle3Cut;
@@ -285,7 +285,7 @@ end;
 procedure TDLT2d3CyclefixEdgeSelectionTest.A_Cycle3ThreeEdges;
 begin
   var B: string:= Block(FDemo.Out, 3, 'Recommended fix');
-  Assert.AreEqual(3, TDA.RxCount(B, '(?m)^- `demo[\w.]+ -> demo[\w.]+`: '), B);
+  Assert.AreEqual(3, TDA.RxCount(B, '(?m)^- `demo[\w.]+ -> demo[\w.]+`: '), B);  // dl:ok magic-literal@2760 -- REVIEWED 2026-12-04 DLINT: expected value (count, exit code or 1-based index) the assertion pins; a named constant would only restate the assertion
 end;
 
 procedure TDLT2d3CyclefixEdgeSelectionTest.A_PartBMoveGlobals;
@@ -317,7 +317,7 @@ end;
 
 procedure TDLT2d3CyclefixEdgeSelectionTest.B_Exit0;
 begin
-  Assert.AreEqual(0, FBv.Exit, Copy(FBv.Out, 1, 300));
+  Assert.AreEqual(0, FBv.Exit, Copy(FBv.Out, 1, 300));  // dl:ok large-magic-number@1c56, magic-literal@1c56 -- REVIEWED 2026-12-04 DLINT: expected value (count, exit code or 1-based index) the assertion pins; a named constant would only restate the assertion
 end;
 
 procedure TDLT2d3CyclefixEdgeSelectionTest.B_RefusedNamesLogger;
@@ -366,7 +366,7 @@ end;
 procedure TDLT2d3CyclefixEdgeSelectionTest.F_TiebreakAllMoveGlobals;
 begin
   var B: string:= Block(FTb.Out, 1, 'Recommended fix');
-  Assert.AreEqual(3, TDA.RxCount(B, '(?m)^- `tie\w -> tie\w`: recipe: move globals'), B);
+  Assert.AreEqual(3, TDA.RxCount(B, '(?m)^- `tie\w -> tie\w`: recipe: move globals'), B);  // dl:ok magic-literal@cd6a -- REVIEWED 2026-12-04 DLINT: expected value (count, exit code or 1-based index) the assertion pins; a named constant would only restate the assertion
 end;
 
 procedure TDLT2d3CyclefixEdgeSelectionTest.F_TiebreakCut;

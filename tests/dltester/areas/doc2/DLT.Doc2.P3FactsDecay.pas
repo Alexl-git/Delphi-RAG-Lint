@@ -93,7 +93,7 @@ uses
   System.RegularExpressions,
   DLT.Engine,
   DLT.FX,
-  DLT.Doc2.Util,
+  DLT.Doc2.Util,  // dl:unit DLT.Doc2.Util accepted
   DLT.WorkDir,
   DLT.Process;
 

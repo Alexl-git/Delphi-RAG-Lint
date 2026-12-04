@@ -15,7 +15,7 @@ uses
 
 type
   /// <summary>run_deps_report.ps1 twin.</summary>
-  [TestFixture]
+  [TestFixture]  // dl:ok high-response@462b -- REVIEWED 2026-12-04 DLINT: DUnitX fixture: the response set is the sum of the scenario bodies, each a short arrange/run/assert over the same helpers; the fixture mirrors one twinned runner, splitting it would only spread one scenario list over several classes
   [Category('d2b1')]
   TDLD2bDepsReportTest = class
   strict private

@@ -1,4 +1,4 @@
-unit DLT.Area.T2d3;
+unit DLT.Area.T2d3;  // dl:ok unit-used-by-no-unit@1907 -- REVIEWED 2026-12-04 DLINT: area manifest by design: DLTester1.dpr links it so its uses' initialization sections register the DUnitX fixtures
 
 /// <summary>Area manifest "t2d3": DLTester twins of PowerShell runners (DTEST2d-C, convert_* / cycle_* / cyclefix_*). Twinned list: TWINNED.txt in this folder.</summary>
 /// <remarks>The old runners stay until each twin has been GREEN in a full battery (PLAN-DTEST 4.2 rule 5).</remarks>

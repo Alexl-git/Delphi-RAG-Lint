@@ -49,7 +49,7 @@ begin
   var Fx: TC4Fx:= TC4Fx.Create('t2g1namedread');
   try
     Fx.Put('uNamedArgReaders.pas', SRC);
-    var R: TDLRunResult:= TT2g.Eng(Fx, ['lint', Fx.P('uNamedArgReaders.pas'), '--enable', 'magic-literal', '--json']);
+    var R: TDLRunResult:= TT2g.Eng(Fx, ['lint', Fx.P('uNamedArgReaders.pas'), '--enable', 'magic-literal', '--json']);  // dl:ok duplicate-code@f3d3 -- REVIEWED 2026-12-04 DLINT: parallel test scenarios with the same arrange/run/assert shape, each reading against its own fixture text; a shared helper would move the per-test setup away from the assertion it explains
     var Total: Integer;
     var Rec: TArray<string>:= TT2g.LintValues(R.StdOut, 'unconditional-recursion', 'start_line', '', Total);
     var Mag: TArray<string>:= TT2g.LintValues(R.StdOut, 'magic-literal', 'start_line', '', Total);

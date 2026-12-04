@@ -28,7 +28,7 @@ type
   end;
 
   /// <summary>run_apply_batch_gaps.ps1 twin.</summary>
-  [TestFixture]
+  [TestFixture]  // dl:ok god-class@fb67, high-response@fb67 -- REVIEWED 2026-12-04 DLINT: DUnitX fixture: one [Test] method per scenario of the area and the fields are the shared run state (fixture tree, engine result, counters) every scenario reads; splitting would copy the setup into several fixtures and detach the scenarios from the twinned runner they mirror; DUnitX fixture: the response set is the sum of the scenario bodies, each a short arrange/run/assert over the same helpers; the fixture mirrors one twinned runner, splitting it would only spread one scenario list over several classes
   [Category('t2a1')]
   TDLT2a1ApplyBatchGapsTest = class
   strict private

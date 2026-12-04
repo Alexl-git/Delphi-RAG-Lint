@@ -6,8 +6,7 @@ unit DLT.D2b3.DriftSplitSignatureComments;
 interface
 
 uses
-  DUnitX.TestFramework,
-  DLT.Doc1.Util;
+  DUnitX.TestFramework;
 
 type
   /// <summary>doc-drift on a split signature with comments inside the list; writer agrees with the checker.</summary>
@@ -66,6 +65,7 @@ type
 implementation
 
 uses
+  DLT.Doc1.Util,
   System.SysUtils,
   DLT.WorkDir;
 

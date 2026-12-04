@@ -17,7 +17,7 @@ uses
 
 type
   /// <summary>run_concat_in_loop_type_aware.ps1 twin (lint --db and lint-all --db surfaces).</summary>
-  [TestFixture]
+  [TestFixture]  // dl:ok high-response@49ff -- REVIEWED 2026-12-04 DLINT: DUnitX fixture: the response set is the sum of the scenario bodies, each a short arrange/run/assert over the same helpers; the fixture mirrors one twinned runner, splitting it would only spread one scenario list over several classes
   [Category('t2c1')]
   TDLT2cConcatTypeAwareTest = class
   strict private

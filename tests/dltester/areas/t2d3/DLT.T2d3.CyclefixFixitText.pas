@@ -17,7 +17,7 @@ uses
 
 type
   /// <summary>run_cyclefix_fixit_text.ps1 twin.</summary>
-  [TestFixture]
+  [TestFixture]  // dl:ok god-class@003b, high-response@003b -- REVIEWED 2026-12-04 DLINT: DUnitX fixture: one [Test] method per scenario of the area and the fields are the shared run state (fixture tree, engine result, counters) every scenario reads; splitting would copy the setup into several fixtures and detach the scenarios from the twinned runner they mirror; DUnitX fixture: the response set is the sum of the scenario bodies, each a short arrange/run/assert over the same helpers; the fixture mirrors one twinned runner, splitting it would only spread one scenario list over several classes
   [Category('t2d3')]
   TDLT2d3CyclefixFixitTextTest = class
   strict private
@@ -104,7 +104,7 @@ uses
   DLT.WorkDir,
   DLT.T2d1.Common;
 
-function TDLT2d3CyclefixFixitTextTest.CopyTree(const pFrom, pTo: string): string;
+function TDLT2d3CyclefixFixitTextTest.CopyTree(const pFrom, pTo: string): string;  // dl:ok duplicate-code@641f -- REVIEWED 2026-12-04 DLINT: parallel test scenarios with the same arrange/run/assert shape, each reading against its own fixture text; a shared helper would move the per-test setup away from the assertion it explains
 begin
   Result:= pTo;
   TDirectory.CreateDirectory(pTo);
@@ -195,7 +195,7 @@ end;
 
 procedure TDLT2d3CyclefixFixitTextTest.A0_ThreeCycles;
 begin
-  Assert.IsTrue((CycleText(FPlan, 1) <> '') and (CycleText(FPlan, 2) <> '') and (CycleText(FPlan, 3) <> ''), Copy(FPlan, 1, 400));
+  Assert.IsTrue((CycleText(FPlan, 1) <> '') and (CycleText(FPlan, 2) <> '') and (CycleText(FPlan, 3) <> ''), Copy(FPlan, 1, 400));  // dl:ok large-magic-number@0a46, magic-literal@0a46 -- REVIEWED 2026-12-04 DLINT: expected value (count, exit code or 1-based index) the assertion pins; a named constant would only restate the assertion
 end;
 
 procedure TDLT2d3CyclefixFixitTextTest.A1_Block;
@@ -205,7 +205,7 @@ end;
 
 procedure TDLT2d3CyclefixFixitTextTest.A3_Block;
 begin
-  CheckBlock(FixBlock(CycleText(FPlan, 3)), 3);
+  CheckBlock(FixBlock(CycleText(FPlan, 3)), 3);  // dl:ok magic-literal@dbff -- REVIEWED 2026-12-04 DLINT: ordinal of the planted cycle / fixture entry this test inspects
 end;
 
 procedure TDLT2d3CyclefixFixitTextTest.A1_CutsAndFollowup;
@@ -216,14 +216,14 @@ end;
 
 procedure TDLT2d3CyclefixFixitTextTest.A3_CutsLine;
 begin
-  var B: string:= FixBlock(CycleText(FPlan, 3));
+  var B: string:= FixBlock(CycleText(FPlan, 3));  // dl:ok magic-literal@a7e8 -- REVIEWED 2026-12-04 DLINT: ordinal of the planted cycle / fixture entry this test inspects
   Assert.IsTrue(TDA.Rx(B, '(?m)^  cuts    : demoblueprint -> demoblueprint\.viewmodel \(routine-call inversion\) \(chosen\)\s*$'), B);
 end;
 
 procedure TDLT2d3CyclefixFixitTextTest.A5_OneBlockPerCycle;
 begin
   var Counts: string:= '';
-  for var I: Integer:= 1 to 3 do
+  for var I: Integer:= 1 to 3 do  // dl:ok magic-literal@e71a -- REVIEWED 2026-12-04 DLINT: loop bound = the number of cycles the fixture plants
     Counts:= Counts + TDA.RxCount(CycleText(FPlan, I), '(?m)^Fix it').ToString + '/';
   Assert.AreEqual('1/1/1/', Counts, 'Fix it blocks per cycle');
 end;
@@ -232,7 +232,7 @@ procedure TDLT2d3CyclefixFixitTextTest.A4_BlockIsLast;
 begin
   var C2: string:= CycleText(FPlan, 2);
   var B2: string:= FixBlock(C2);
-  Assert.IsTrue((B2 <> '') and C2.TrimRight.EndsWith(B2.TrimRight), Copy(C2, Length(C2) - 300, 300));
+  Assert.IsTrue((B2 <> '') and C2.TrimRight.EndsWith(B2.TrimRight), Copy(C2, Length(C2) - 300, 300));  // dl:ok large-magic-number@ad49, magic-literal@ad49 -- REVIEWED 2026-12-04 DLINT: expected value (count, exit code or 1-based index) the assertion pins; a named constant would only restate the assertion
 end;
 
 procedure TDLT2d3CyclefixFixitTextTest.B1_PlaceholderDryRun;
@@ -356,7 +356,7 @@ procedure TDLT2d3CyclefixFixitTextTest.E5_NoLibraryCycle2;
 begin
   Assert.IsTrue(TDA.RxCs(FixBlock(CycleText(FNoLibPlan, 2)), '^Fix it: not available -- '), 'cycle 2: ' + FixBlock(CycleText(FNoLibPlan, 2)));
   Assert.IsTrue(TDA.RxCs(FixBlock(CycleText(FNoLibPlan, 1)), '^Fix it \(mechanical'), 'cycle 1: ' + FixBlock(CycleText(FNoLibPlan, 1)));
-  Assert.IsTrue(TDA.RxCs(FixBlock(CycleText(FNoLibPlan, 3)), '^Fix it \(mechanical'), 'cycle 3: ' + FixBlock(CycleText(FNoLibPlan, 3)));
+  Assert.IsTrue(TDA.RxCs(FixBlock(CycleText(FNoLibPlan, 3)), '^Fix it \(mechanical'), 'cycle 3: ' + FixBlock(CycleText(FNoLibPlan, 3)));  // dl:ok magic-literal@dd3b -- REVIEWED 2026-12-04 DLINT: expected value (count, exit code or 1-based index) the assertion pins; a named constant would only restate the assertion
 end;
 
 procedure TDLT2d3CyclefixFixitTextTest.F1_NothingWritten;

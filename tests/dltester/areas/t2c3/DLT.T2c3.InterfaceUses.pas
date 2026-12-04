@@ -17,7 +17,7 @@ uses
 
 type
   /// <summary>run_convert_apply_interface_uses.ps1 twin.</summary>
-  [TestFixture]
+  [TestFixture]  // dl:ok high-response@a492 -- REVIEWED 2026-12-04 DLINT: DUnitX fixture: the response set is the sum of the scenario bodies, each a short arrange/run/assert over the same helpers; the fixture mirrors one twinned runner, splitting it would only spread one scenario list over several classes
   [Category('t2c3')]
   TDLT2c3InterfaceUsesTest = class
   strict private
@@ -101,7 +101,7 @@ uses
 const
   CRLF = #13#10;
 
-procedure TDLT2c3InterfaceUsesTest.Apply(const pKey, pUnit, pRules: string; const pExtra: array of string);
+procedure TDLT2c3InterfaceUsesTest.Apply(const pKey, pUnit, pRules: string; const pExtra: array of string);  // dl:ok duplicate-code@eacc -- REVIEWED 2026-12-04 DLINT: parallel test scenarios with the same arrange/run/assert shape, each reading against its own fixture text; a shared helper would move the per-test setup away from the assertion it explains
 begin
   var Args: TArray<string>:= ['convert-apply', '--unit', TPath.Combine(FWork, pUnit), '--rules', TPath.Combine(FWork, pRules), '--db', FDb];
   for var E: string in pExtra do

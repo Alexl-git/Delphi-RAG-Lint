@@ -14,7 +14,7 @@ uses
 
 type
   /// <summary>Unseen-entry retention of document --apply.</summary>
-  [TestFixture]
+  [TestFixture]  // dl:ok god-class@cc82 -- REVIEWED 2026-12-04 DLINT: DUnitX fixture: one [Test] method per scenario of the area and the fields are the shared run state (fixture tree, engine result, counters) every scenario reads; splitting would copy the setup into several fixtures and detach the scenarios from the twinned runner they mirror
   [Category('d2b2')]
   TDLD2b2DocApplyKeepsUnseenEntriesTest = class
   strict private

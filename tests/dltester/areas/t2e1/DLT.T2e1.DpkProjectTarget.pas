@@ -87,7 +87,7 @@ begin
   FO.Rec('DprClosureListsUsesUnit', HasUnitLine(Ap.StdOut, 'U1'), 'exit=' + IntToStr(Ap.ExitCode));
   var Esc: string:= FWork.Replace('\', '\\');
   var M: string:= TPath.Combine(FWork, 'm.json');
-  TFile.WriteAllText(M, '{"indexes":{"outDir":"' + Esc + '\\out","sections":[{"name":"Pkg","include":["' + Esc + '\\pkg\\P.dpk"]}]}}', TEncoding.ASCII);
+  TFile.WriteAllText(M, '{"indexes":{"outDir":"' + Esc + '\\out","sections":[{"name":"Pkg","include":["' + Esc + '\\pkg\\P.dpk"]}]}}', TEncoding.ASCII);  // dl:ok hardcoded-absolute-path@0176 -- REVIEWED 2026-12-04 DLINT: JSON text fixture: the work-dir path is escaped into a generated config, the engine under test reads it; no filesystem operation of this test touches the literal
   var B: TDLRunResult:= TT2e.Eng(['resolve-dbs', '--project', TPath.Combine(Pkg, 'P.dpk'), '--config', M], Pkg);
   FO.Rec('ResolveDbsProjectPrintsDb', (B.ExitCode = 0) and B.StdOut.Contains('.sqlite'), 'exit=' + IntToStr(B.ExitCode) + ' out=' + B.StdOut + ' err=' + B.StdErr);
   var C: TDLRunResult:= TT2e.Eng(['resolve-dbs', '--in', TPath.Combine(Pkg, 'U1.pas'), '--config', M], Pkg);
@@ -96,7 +96,7 @@ begin
   TT2e.Put(TPath.Combine(Cfg, 'U1.pas'), Stub('U1'));
   TT2e.Put(TPath.Combine(Cfg, 'other\Other.dpr'), Prog('Other', 'O1'));
   TT2e.Put(TPath.Combine(Cfg, 'other\O1.pas'), Stub('O1'));
-  TFile.WriteAllText(TPath.Combine(Cfg, '.drag-lint.json'), '{"project":"' + Esc + '\\cfg\\other\\Other.dpr"}', TEncoding.ASCII);
+  TFile.WriteAllText(TPath.Combine(Cfg, '.drag-lint.json'), '{"project":"' + Esc + '\\cfg\\other\\Other.dpr"}', TEncoding.ASCII);  // dl:ok hardcoded-absolute-path@22a5 -- REVIEWED 2026-12-04 DLINT: JSON text fixture: the work-dir path is escaped into a generated config, the engine under test reads it; no filesystem operation of this test touches the literal
   var D: TDLRunResult:= TT2e.Eng(['index', TPath.Combine(Cfg, 'App.dpr'), '--db', TPath.Combine(Out, 'd.sqlite'), '--dry-run'], Cfg);
   FO.Rec('PositionalBeatsConfigProject', not TRegEx.IsMatch(D.StdOut, 'Other\.dpr|O1\.pas'), D.StdOut);
   FO.Rec('StderrNamesOverride', D.StdErr.Contains('positional'), 'err=' + D.StdErr);

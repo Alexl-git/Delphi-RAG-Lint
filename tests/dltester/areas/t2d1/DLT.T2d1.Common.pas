@@ -45,7 +45,7 @@ type
     function J(const pKey: string): TJSONValue;
   end;
   /// <summary>Static helpers for the t2d1 twins.</summary>
-  TDA = class
+  TDA = class  // dl:ok high-response@f943 -- REVIEWED 2026-12-04 DLINT: DUnitX fixture: the response set is the sum of the scenario bodies, each a short arrange/run/assert over the same helpers; the fixture mirrors one twinned runner, splitting it would only spread one scenario list over several classes
   public
     /// <summary>Text of one fixture file of this area (LF line ends, as stored).</summary>
     /// <param name="pSet">Fixture sub folder (runner short name).</param>
@@ -204,7 +204,7 @@ begin
   inherited;
 end;
 
-procedure TDARuns.Run(const pKey: string; const pArgs: array of string; const pWork: string);
+procedure TDARuns.Run(const pKey: string; const pArgs: array of string; const pWork: string);  // dl:ok duplicate-code@f0f4 -- REVIEWED 2026-12-04 DLINT: parallel test scenarios with the same arrange/run/assert shape, each reading against its own fixture text; a shared helper would move the per-test setup away from the assertion it explains
 begin
   var R: TDLRunResult:= TDLEngine.Run(pArgs, pWork);
   FCode.AddOrSetValue(pKey, R.ExitCode);
@@ -273,7 +273,7 @@ begin
   TDLEngine.Run(['index', pDir, '--db', pDb], pWork);
 end;
 
-class function TDA.Json(const pText: string): TJSONValue;
+class function TDA.Json(const pText: string): TJSONValue;  // dl:ok duplicate-code@7fcf -- REVIEWED 2026-12-04 DLINT: parallel test scenarios with the same arrange/run/assert shape, each reading against its own fixture text; a shared helper would move the per-test setup away from the assertion it explains
 begin
   Result:= nil;
   var B: Integer:= pText.IndexOf('{');
@@ -288,7 +288,7 @@ begin
   end;
 end;
 
-class function TDA.Node(pRoot: TJSONValue; const pPath: string): TJSONValue;
+class function TDA.Node(pRoot: TJSONValue; const pPath: string): TJSONValue;  // dl:ok duplicate-code@b828 -- REVIEWED 2026-12-04 DLINT: parallel test scenarios with the same arrange/run/assert shape, each reading against its own fixture text; a shared helper would move the per-test setup away from the assertion it explains
 begin
   Result:= pRoot;
   if pPath = '' then

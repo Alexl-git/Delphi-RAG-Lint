@@ -15,7 +15,7 @@ uses
 
 type
   /// <summary>run_check_init_surface.ps1 twin.</summary>
-  [TestFixture]
+  [TestFixture]  // dl:ok high-response@57a5 -- REVIEWED 2026-12-04 DLINT: DUnitX fixture: the response set is the sum of the scenario bodies, each a short arrange/run/assert over the same helpers; the fixture mirrors one twinned runner, splitting it would only spread one scenario list over several classes
   [Category('t2a3')]
   TDLT2a3CheckInitSurfaceTest = class
   strict private

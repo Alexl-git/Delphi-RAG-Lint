@@ -67,7 +67,7 @@ begin
 end;
 
 /// <summary>Joined texts for assertion messages.</summary>
-function Brief(pJ: TJSONValue): string;
+function Brief(pJ: TJSONAncestor): string;
 begin
   Result:= (if pJ = nil then '<no json>' else pJ.ToString);
 end;

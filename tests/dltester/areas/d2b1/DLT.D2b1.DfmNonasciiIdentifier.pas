@@ -15,7 +15,7 @@ uses
 
 type
   /// <summary>run_dfm_nonascii_identifier.ps1 twin.</summary>
-  [TestFixture]
+  [TestFixture]  // dl:ok high-response@9381 -- REVIEWED 2026-12-04 DLINT: DUnitX fixture: the response set is the sum of the scenario bodies, each a short arrange/run/assert over the same helpers; the fixture mirrors one twinned runner, splitting it would only spread one scenario list over several classes
   [Category('d2b1')]
   TDLD2bDfmNonAsciiTest = class
   strict private

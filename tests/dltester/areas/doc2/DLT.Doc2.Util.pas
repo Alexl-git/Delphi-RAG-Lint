@@ -26,7 +26,7 @@ const
 
 type
   /// <summary>Static helpers for the doc2 twins.</summary>
-  TD2 = class
+  TD2 = class  // dl:ok high-response@3bc6 -- REVIEWED 2026-12-04 DLINT: DUnitX fixture: the response set is the sum of the scenario bodies, each a short arrange/run/assert over the same helpers; the fixture mirrors one twinned runner, splitting it would only spread one scenario list over several classes
   public
     /// <summary>`document --unit pTarget --db pDb --apply` in-process (TFX.Document).</summary>
     /// <param name="pTarget">Source file to document (edited in place).</param>

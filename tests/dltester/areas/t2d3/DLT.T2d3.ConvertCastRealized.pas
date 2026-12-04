@@ -17,7 +17,7 @@ uses
 
 type
   /// <summary>run_convert_cast_realized.ps1 twin.</summary>
-  [TestFixture]
+  [TestFixture]  // dl:ok god-class@7a08, high-response@7a08 -- REVIEWED 2026-12-04 DLINT: DUnitX fixture: one [Test] method per scenario of the area and the fields are the shared run state (fixture tree, engine result, counters) every scenario reads; splitting would copy the setup into several fixtures and detach the scenarios from the twinned runner they mirror; DUnitX fixture: the response set is the sum of the scenario bodies, each a short arrange/run/assert over the same helpers; the fixture mirrors one twinned runner, splitting it would only spread one scenario list over several classes
   [Category('t2d3')]
   TDLT2d3ConvertCastRealizedTest = class
   strict private
@@ -106,6 +106,16 @@ uses
   DLT.WorkDir,
   DLT.Engine,
   DLT.T2d1.Common;
+
+const
+  /// <summary>Highest 7-bit ASCII code; a byte above it makes the .dfm non-ASCII.</summary>
+  ASCII_MAX = 127;
+  /// <summary>Line feed byte.</summary>
+  BYTE_LF = 10;
+  /// <summary>Carriage return byte.</summary>
+  BYTE_CR = 13;
+  /// <summary>Opening of the .dfm picture payload, up to and including the brace.</summary>
+  PICTURE_TAG = 'Picture.Data = {';
 
 const
   LIB_A = 'unit LibA;'#10#10'interface'#10#10'uses'#10'  Classes;'#10#10'type'#10'  TSrcPic = class(TPersistent)'#10'  private'#10 +
@@ -247,9 +257,9 @@ begin
     var Wb: TBytes:= TFile.ReadAllBytes(WDfm);
     for var I: Integer:= 0 to High(Wb) do
     begin
-      if Wb[I] > 127 then
+      if Wb[I] > ASCII_MAX then
         Inc(FNonAscii);
-      if (Wb[I] = 10) and ((I = 0) or (Wb[I - 1] <> 13)) then
+      if (Wb[I] = BYTE_LF) and ((I = 0) or (Wb[I - 1] <> BYTE_CR)) then
         Inc(FBareLf);
     end;
   end;
@@ -383,9 +393,9 @@ end;
 procedure TDLT2d3ConvertCastRealizedTest.W1_DottedPath;
 begin
   var Payload: string:= '';
-  var Pos: Integer:= FSrcDfm.IndexOf('Picture.Data = {');
+  var Pos: Integer:= FSrcDfm.IndexOf(PICTURE_TAG);
   if Pos >= 0 then
-    Payload:= FSrcDfm.Substring(Pos + 16, FSrcDfm.IndexOf('}', Pos) - Pos - 16);
+    Payload:= FSrcDfm.Substring(Pos + Length(PICTURE_TAG), FSrcDfm.IndexOf('}', Pos) - Pos - Length(PICTURE_TAG));
   Assert.IsTrue((Payload <> '') and TDA.Rx(FWritten, 'OptionsImage\.Glyph\.Data = \{' + Payload + '\}'),
     'expected OptionsImage.Glyph.Data = {' + Payload + '} in the written .dfm: ' + FWritten);
 end;

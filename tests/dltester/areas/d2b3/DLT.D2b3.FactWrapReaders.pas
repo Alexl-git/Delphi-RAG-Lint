@@ -61,7 +61,7 @@ type
     ckF3NoBareLfAfterLegacy);
 
   /// <summary>Wrapped stored fact lists through document --apply and doc-forget.</summary>
-  [TestFixture]
+  [TestFixture]  // dl:ok high-response@2fab -- REVIEWED 2026-12-04 DLINT: DUnitX fixture: the response set is the sum of the scenario bodies, each a short arrange/run/assert over the same helpers; the fixture mirrors one twinned runner, splitting it would only spread one scenario list over several classes
   [Category('d2b3')]
   TDLD2b3FactWrapReadersTest = class
   strict private

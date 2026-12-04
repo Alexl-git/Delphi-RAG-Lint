@@ -511,7 +511,7 @@ begin
     var Fails: Integer:= CountRx(TC4Fx.CheckerRun(Checker, [Fx.P('ScopeDM.dfm'), Fx.P('ParDM.dfm')]), '^FAIL ');
     FRec.Add('L', Fails = 0, 'the converted .dfm does not LOAD: ' + IntToStr(Fails) + ' FAIL line(s)');
 
-    var Cl: string:= Fx.Compile('P', ['LibS', 'LibM', 'LibT', 'BdeStub', 'FdStub', 'ScopeDM', 'ParDM']);
+    var Cl: string:= Fx.Compile('P', ['LibS', 'LibM', 'LibT', 'BdeStub', 'FdStub', 'ScopeDM', 'ParDM']);  // dl:ok duplicate-code@8ca3 -- REVIEWED 2026-12-04 DLINT: parallel test scenarios with the same arrange/run/assert shape, each reading against its own fixture text; a shared helper would move the per-test setup away from the assertion it explains
     var ErrTxt: string:= '';
     var ErrN: Integer:= 0;
     for var Ln: string in Cl.Replace(#13#10, #10).Split([#10]) do

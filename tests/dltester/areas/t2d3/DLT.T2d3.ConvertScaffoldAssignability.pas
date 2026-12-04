@@ -240,8 +240,9 @@ begin
         Inc(FromThing);
     end;
   end;
-  Assert.IsTrue((FValExit = 0) and TDA.Rx(FValOut, '(?m)^OK') and (Lines = 3) and (Warn = 3) and (Cap = 1) and (ToThing = 1) and
-    (FromThing = 1), 'exit=' + FValExit.ToString + ' lines=' + Lines.ToString + ' warn=' + Warn.ToString + '; out=' + FValOut);
+  var CountsOk: Boolean:= (Lines = 3) and (Warn = 3) and (Cap = 1);  // dl:ok magic-literal@c890 -- REVIEWED 2026-12-04 DLINT: ordinal of the planted cycle / fixture entry this test inspects
+  var ThingsOk: Boolean:= (ToThing = 1) and (FromThing = 1);
+  Assert.IsTrue((FValExit = 0) and TDA.Rx(FValOut, '(?m)^OK') and CountsOk and ThingsOk, 'exit=' + FValExit.ToString + ' lines=' + Lines.ToString + ' warn=' + Warn.ToString + '; out=' + FValOut);
 end;
 
 procedure TDLT2d3ConvertScaffoldAssignabilityTest.BadSurface_Exit2;

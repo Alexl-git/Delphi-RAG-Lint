@@ -23,7 +23,7 @@ type
   end;
 
   /// <summary>run_cyclefix_dryrun.ps1 twin.</summary>
-  [TestFixture]
+  [TestFixture]  // dl:ok god-class@0359, high-response@0359 -- REVIEWED 2026-12-04 DLINT: DUnitX fixture: one [Test] method per scenario of the area and the fields are the shared run state (fixture tree, engine result, counters) every scenario reads; splitting would copy the setup into several fixtures and detach the scenarios from the twinned runner they mirror; DUnitX fixture: the response set is the sum of the scenario bodies, each a short arrange/run/assert over the same helpers; the fixture mirrors one twinned runner, splitting it would only spread one scenario list over several classes
   [Category('t2d3')]
   TDLT2d3CyclefixDryrunTest = class
   strict private
@@ -131,6 +131,10 @@ uses
   DLT.WorkDir,
   DLT.T2d1.Common;
 
+const
+  /// <summary>Pause that moves a fixture file's mtime past the 1-second timestamp granularity.</summary>
+  MTIME_TICK_MS = 1100;
+
 function TDLT2d3CyclefixDryrunTest.CopyTree(const pFrom, pTo: string): string;
 begin
   Result:= pTo;
@@ -217,7 +221,7 @@ begin
   FI:= RunFix(Fx, FDb2, ['--cycle', '1', '--no-compile', '--library-db', 'none'], True, 'IfdefClause.dproj');
   var St: string:= CopyTree(Src, TPath.Combine(FWork, 'stale'));
   var StDb: string:= IndexCopy(St, 'stale', FIdxStale);
-  Sleep(1100);
+  Sleep(MTIME_TICK_MS);
   var Logger: string:= TPath.Combine(St, 'DemoLogger.pas');
   TFile.WriteAllText(Logger, TFile.ReadAllText(Logger) + #13#10);
   FD:= RunFix(St, StDb, ['--cycle', '1', '--no-compile', '--library-db', 'none']);
@@ -241,7 +245,7 @@ end;
 
 procedure TDLT2d3CyclefixDryrunTest.Sanity_DemoIndexed;
 begin
-  Assert.AreEqual(10, TDA.RxCount(FIdxOut, 'Demo[\w.]+\.pas\s*->\s*\d+ symbols, \d+ refs, 0 errors'), FIdxOut);
+  Assert.AreEqual(10, TDA.RxCount(FIdxOut, 'Demo[\w.]+\.pas\s*->\s*\d+ symbols, \d+ refs, 0 errors'), FIdxOut);  // dl:ok magic-literal@d82c -- REVIEWED 2026-12-04 DLINT: expected value (count, exit code or 1-based index) the assertion pins; a named constant would only restate the assertion
 end;
 
 procedure TDLT2d3CyclefixDryrunTest.A_Exit0;
@@ -271,7 +275,7 @@ end;
 
 procedure TDLT2d3CyclefixDryrunTest.A_EighteenEdits;
 begin
-  Assert.AreEqual(18, TDA.Count(Cyc0(FA), 'edits'), 'edits count');
+  Assert.AreEqual(18, TDA.Count(Cyc0(FA), 'edits'), 'edits count');  // dl:ok large-magic-number@982e -- REVIEWED 2026-12-04 DLINT: expected value (count, exit code or 1-based index) the assertion pins; a named constant would only restate the assertion
 end;
 
 procedure TDLT2d3CyclefixDryrunTest.A_AllFieldsPresent;

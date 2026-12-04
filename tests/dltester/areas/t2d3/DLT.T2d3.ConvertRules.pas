@@ -17,7 +17,7 @@ uses
 
 type
   /// <summary>run_convert_rules.ps1 twin.</summary>
-  [TestFixture]
+  [TestFixture]  // dl:ok high-response@a1ce -- REVIEWED 2026-12-04 DLINT: DUnitX fixture: the response set is the sum of the scenario bodies, each a short arrange/run/assert over the same helpers; the fixture mirrors one twinned runner, splitting it would only spread one scenario list over several classes
   [Category('t2d3')]
   TDLT2d3ConvertRulesTest = class
   strict private

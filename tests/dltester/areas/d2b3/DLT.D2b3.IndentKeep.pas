@@ -157,7 +157,7 @@ begin
     if L.Length > Result then Result:= L.Length;
 end;
 
-function DriftCount(const pFile, pDb, pWork: string): Integer;
+function DriftCount(const pFile, pDb, pWork: string): Integer;  // dl:ok duplicate-code@a3d2 -- REVIEWED 2026-12-04 DLINT: parallel test scenarios with the same arrange/run/assert shape, each reading against its own fixture text; a shared helper would move the per-test setup away from the assertion it explains
 begin
   Result:= -1;
   var Raw: string:= TD1.Spawn(['lint', pFile, '--db', pDb, '--rule', 'doc-engine-refresh', '--project-rules', '--json'], pWork).StdOut;

@@ -13,7 +13,7 @@ uses
 
 type
   /// <summary>run_autodoc_document_is_fixed_point.ps1 twin.</summary>
-  [TestFixture]
+  [TestFixture]  // dl:ok god-class@de2c -- REVIEWED 2026-12-04 DLINT: DUnitX fixture: one [Test] method per scenario of the area and the fields are the shared run state (fixture tree, engine result, counters) every scenario reads; splitting would copy the setup into several fixtures and detach the scenarios from the twinned runner they mirror
   [Category('t2a2')]
   TT2a2AutodocDocumentIsFixedPointTest = class
   strict private

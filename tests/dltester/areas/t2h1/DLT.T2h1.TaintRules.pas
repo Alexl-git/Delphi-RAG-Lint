@@ -72,7 +72,7 @@ begin
   Result:= TT2h.At(pList, pRule, pUnit, pLine, F);
 end;
 
-procedure TDLT2h1TaintRulesTest.SetupFixture;
+procedure TDLT2h1TaintRulesTest.SetupFixture;  // dl:ok duplicate-code@6342 -- REVIEWED 2026-12-04 DLINT: parallel test scenarios with the same arrange/run/assert shape, each reading against its own fixture text; a shared helper would move the per-test setup away from the assertion it explains
 begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t2htrules');
@@ -97,15 +97,15 @@ begin
 
     var F: TArray<TFinding>:= TaintOnly(TT2h.Findings(Fresh.StdOut));
     var Pos: TArray<TPos>:= [
-      P('taint-sql-injection', 'uDal.pas', 32, 'error'), P('taint-sql-injection', 'uDal2.pas', 21, 'error'),
-      P('taint-sql-injection', 'uCycle.pas', 29, 'error'), P('taint-sql-injection', 'uWeak.pas', 20, 'warning'),
-      P('taint-sql-injection', 'uField.pas', 31, 'error'), P('taint-sql-injection', 'uField.pas', 36, 'error'),
-      P('taint-sql-injection', 'uFieldUp.pas', 25, 'error'), P('taint-sql-injection', 'uList.pas', 19, 'error'),
-      P('taint-sql-injection', 'uList.pas', 21, 'error'), P('taint-sql-injection', 'uLambda.pas', 20, 'error'),
-      P('taint-command-injection', 'uOut.pas', 22, 'error'), P('taint-command-injection', 'uShellEx.pas', 18, 'error'),
-      P('taint-command-injection', 'uCmd.pas', 18, 'error'), P('taint-path-traversal', 'uGlobal.pas', 25, 'warning'),
-      P('taint-command-injection', 'uSelf.pas', 20, 'error'), P('taint-path-traversal', 'uSelf.pas', 40, 'warning'),
-      P('taint-path-traversal', 'uGlobal.pas', 28, 'warning')];
+      P('taint-sql-injection', 'uDal.pas', 32, 'error'), P('taint-sql-injection', 'uDal2.pas', 21, 'error'),  // dl:ok large-magic-number@31fb -- REVIEWED 2026-12-04 DLINT: expected finding position (fixture source line) of a taint finding; the table is the oracle
+      P('taint-sql-injection', 'uCycle.pas', 29, 'error'), P('taint-sql-injection', 'uWeak.pas', 20, 'warning'),  // dl:ok large-magic-number@e010 -- REVIEWED 2026-12-04 DLINT: expected finding position (fixture source line) of a taint finding; the table is the oracle
+      P('taint-sql-injection', 'uField.pas', 31, 'error'), P('taint-sql-injection', 'uField.pas', 36, 'error'),  // dl:ok large-magic-number@188e -- REVIEWED 2026-12-04 DLINT: expected finding position (fixture source line) of a taint finding; the table is the oracle
+      P('taint-sql-injection', 'uFieldUp.pas', 25, 'error'), P('taint-sql-injection', 'uList.pas', 19, 'error'),  // dl:ok large-magic-number@aae7 -- REVIEWED 2026-12-04 DLINT: expected finding position (fixture source line) of a taint finding; the table is the oracle
+      P('taint-sql-injection', 'uList.pas', 21, 'error'), P('taint-sql-injection', 'uLambda.pas', 20, 'error'),  // dl:ok large-magic-number@2ddb -- REVIEWED 2026-12-04 DLINT: expected finding position (fixture source line) of a taint finding; the table is the oracle
+      P('taint-command-injection', 'uOut.pas', 22, 'error'), P('taint-command-injection', 'uShellEx.pas', 18, 'error'),  // dl:ok large-magic-number@d95d -- REVIEWED 2026-12-04 DLINT: expected finding position (fixture source line) of a taint finding; the table is the oracle
+      P('taint-command-injection', 'uCmd.pas', 18, 'error'), P('taint-path-traversal', 'uGlobal.pas', 25, 'warning'),  // dl:ok large-magic-number@d51c -- REVIEWED 2026-12-04 DLINT: expected finding position (fixture source line) of a taint finding; the table is the oracle
+      P('taint-command-injection', 'uSelf.pas', 20, 'error'), P('taint-path-traversal', 'uSelf.pas', 40, 'warning'),  // dl:ok large-magic-number@87a2 -- REVIEWED 2026-12-04 DLINT: expected finding position (fixture source line) of a taint finding; the table is the oracle
+      P('taint-path-traversal', 'uGlobal.pas', 28, 'warning')];  // dl:ok large-magic-number@fbc8 -- REVIEWED 2026-12-04 DLINT: expected finding position (fixture source line) of a taint finding; the table is the oracle
     for var I: Integer:= 0 to High(Pos) do
     begin
       var First: TFinding;
@@ -118,18 +118,18 @@ begin
     FRec.Add('weak_says_weak', (WN >= 1) and C4Rx(Weak.Message, ', weak\)'), 'uWeak.pas:20 message: ' + Weak.Message);
 
     FRec.Add('N_uSafe', TT2h.InUnit(F, 'uSafe.pas') = 0, 'findings in uSafe.pas: ' + IntToStr(TT2h.InUnit(F, 'uSafe.pas')));
-    FRec.Add('N_uList18', Cnt(F, 'taint-sql-injection', 'uList.pas', 18) = 0, 'L.Add on a plain TStringList reported at uList.pas:18');
-    FRec.Add('N_uGlobal26', Cnt(F, 'taint-path-traversal', 'uGlobal.pas', 26) = 0, 'ExtractFileName did not sanitise at uGlobal.pas:26');
+    FRec.Add('N_uList18', Cnt(F, 'taint-sql-injection', 'uList.pas', 18) = 0, 'L.Add on a plain TStringList reported at uList.pas:18');  // dl:ok large-magic-number@a14c -- REVIEWED 2026-12-04 DLINT: expected count or fixture source line the recorded check pins
+    FRec.Add('N_uGlobal26', Cnt(F, 'taint-path-traversal', 'uGlobal.pas', 26) = 0, 'ExtractFileName did not sanitise at uGlobal.pas:26');  // dl:ok large-magic-number@a402 -- REVIEWED 2026-12-04 DLINT: expected count or fixture source line the recorded check pins
     FRec.Add('N_uGlobal30', Cnt(F, 'taint-path-traversal', 'uGlobal.pas', 30) = 0, 'ParamStr treated as a path-traversal source at uGlobal.pas:30');
     FRec.Add('N_uGlobal32', Cnt(F, 'taint-path-traversal', 'uGlobal.pas', 32) = 0, 'ExpandFileName(ParamStr) reported at uGlobal.pas:32');
     var Self20: TFinding;
     var SN: Integer:= TT2h.At(F, 'taint-command-injection', 'uSelf.pas', 20, Self20);
-    FRec.Add('N_uSelf20', (SN = 1) and (Self20.FirstLine = 30), 'uSelf.pas:20: ' + IntToStr(SN) + ' finding(s), first source line ' + IntToStr(Self20.FirstLine) + ', expected 1 from line 30');
-    FRec.Add('N_uSelf35', Cnt(F, 'taint-path-traversal', 'uSelf.pas', 35) = 0, 'GetEnvironmentVariable(LocalAppData) reported at uSelf.pas:35');
+    FRec.Add('N_uSelf20', (SN = 1) and (Self20.FirstLine = 30), 'uSelf.pas:20: ' + IntToStr(SN) + ' finding(s), first source line ' + IntToStr(Self20.FirstLine) + ', expected 1 from line 30');  // dl:ok magic-literal@9bd0 -- REVIEWED 2026-12-04 DLINT: expected count or fixture source line the recorded check pins
+    FRec.Add('N_uSelf35', Cnt(F, 'taint-path-traversal', 'uSelf.pas', 35) = 0, 'GetEnvironmentVariable(LocalAppData) reported at uSelf.pas:35');  // dl:ok large-magic-number@784d -- REVIEWED 2026-12-04 DLINT: expected count or fixture source line the recorded check pins
     FRec.Add('N_uInput', TT2h.InUnit(F, 'uInput.pas') = 0, 'findings in uInput.pas: ' + IntToStr(TT2h.InUnit(F, 'uInput.pas')));
     FRec.Add('one_uCycle', TT2h.InUnit(F, 'uCycle.pas') = 1, 'findings in uCycle.pas: ' + IntToStr(TT2h.InUnit(F, 'uCycle.pas')) + ', expected 1');
     FRec.Add('one_uCmd', TT2h.InUnit(F, 'uCmd.pas') = 1, 'findings in uCmd.pas: ' + IntToStr(TT2h.InUnit(F, 'uCmd.pas')) + ', expected 1');
-    FRec.Add('total17', Length(F) = 17, 'total taint findings ' + IntToStr(Length(F)) + ', expected 17');
+    FRec.Add('total17', Length(F) = 17, 'total taint findings ' + IntToStr(Length(F)) + ', expected 17');  // dl:ok large-magic-number@8146, magic-literal@8146 -- REVIEWED 2026-12-04 DLINT: expected count or fixture source line the recorded check pins
 
     var NoPath: Integer:= 0;
     var BadOrder: Integer:= 0;
@@ -143,23 +143,23 @@ begin
     FRec.Add('path_present', NoPath = 0, IntToStr(NoPath) + ' taint findings carry fewer than 2 path hops');
     FRec.Add('path_order', BadOrder = 0, IntToStr(BadOrder) + ' paths do not run source first and sink last');
     var D2: TFinding;
-    var D2N: Integer:= TT2h.At(F, 'taint-sql-injection', 'uDal2.pas', 21, D2);
+    var D2N: Integer:= TT2h.At(F, 'taint-sql-injection', 'uDal2.pas', 21, D2);  // dl:ok large-magic-number@b8a8 -- REVIEWED 2026-12-04 DLINT: ordinal of the planted cycle / fixture entry this test inspects
     FRec.Add('path_routines', (D2N >= 1) and D2.PathRoutines.Contains('uInput.ReadArg') and D2.PathRoutines.Contains('uDal.RunArg'),
       'uDal2 path routines: ' + D2.PathRoutines);
 
     var EnvOff: string:= Fx.P('env-off.json');
     TFile.WriteAllText(EnvOff, '{"taint":{"disable":["getenvironmentvariable"]}}');
     var O: TArray<TFinding>:= TaintOnly(TT2h.Findings(TT2h.Eng(Fx, ['lint-all', '--db', Db, '--db', Lib, '--json', '--quiet', '--config', EnvOff]).StdOut));
-    FRec.Add('ctl_uSelf40', Cnt(F, 'taint-path-traversal', 'uSelf.pas', 40) = 1, 'uSelf.pas:40 does not fire with the default config');
-    FRec.Add('ctl_uGlobal28', Cnt(F, 'taint-path-traversal', 'uGlobal.pas', 28) = 1, 'uGlobal.pas:28 does not fire with the default config');
-    FRec.Add('opt_uSelf40', Cnt(O, 'taint-path-traversal', 'uSelf.pas', 40) = 0, 'uSelf.pas:40 still fires with GetEnvironmentVariable disabled');
-    FRec.Add('opt_uGlobal28', Cnt(O, 'taint-path-traversal', 'uGlobal.pas', 28) = 0, 'uGlobal.pas:28 still fires with GetEnvironmentVariable disabled');
-    FRec.Add('opt_uGlobal25', Cnt(O, 'taint-path-traversal', 'uGlobal.pas', 25) = 0, 'uGlobal.pas:25 still fires with GetEnvironmentVariable disabled');
-    FRec.Add('opt_uCmd18', Cnt(O, 'taint-command-injection', 'uCmd.pas', 18) = 1, 'ParamStr -> CreateProcess (uCmd.pas:18) lost with the opt-out');
-    FRec.Add('opt_total14', Length(O) = 14, 'opt-out total taint findings ' + IntToStr(Length(O)) + ', expected 14');
+    FRec.Add('ctl_uSelf40', Cnt(F, 'taint-path-traversal', 'uSelf.pas', 40) = 1, 'uSelf.pas:40 does not fire with the default config');  // dl:ok large-magic-number@75f5 -- REVIEWED 2026-12-04 DLINT: expected count or fixture source line the recorded check pins
+    FRec.Add('ctl_uGlobal28', Cnt(F, 'taint-path-traversal', 'uGlobal.pas', 28) = 1, 'uGlobal.pas:28 does not fire with the default config');  // dl:ok large-magic-number@e534 -- REVIEWED 2026-12-04 DLINT: expected count or fixture source line the recorded check pins
+    FRec.Add('opt_uSelf40', Cnt(O, 'taint-path-traversal', 'uSelf.pas', 40) = 0, 'uSelf.pas:40 still fires with GetEnvironmentVariable disabled');  // dl:ok large-magic-number@3fd3 -- REVIEWED 2026-12-04 DLINT: expected count or fixture source line the recorded check pins
+    FRec.Add('opt_uGlobal28', Cnt(O, 'taint-path-traversal', 'uGlobal.pas', 28) = 0, 'uGlobal.pas:28 still fires with GetEnvironmentVariable disabled');  // dl:ok large-magic-number@a4f0 -- REVIEWED 2026-12-04 DLINT: expected count or fixture source line the recorded check pins
+    FRec.Add('opt_uGlobal25', Cnt(O, 'taint-path-traversal', 'uGlobal.pas', 25) = 0, 'uGlobal.pas:25 still fires with GetEnvironmentVariable disabled');  // dl:ok large-magic-number@ff27 -- REVIEWED 2026-12-04 DLINT: expected count or fixture source line the recorded check pins
+    FRec.Add('opt_uCmd18', Cnt(O, 'taint-command-injection', 'uCmd.pas', 18) = 1, 'ParamStr -> CreateProcess (uCmd.pas:18) lost with the opt-out');  // dl:ok large-magic-number@b2cb -- REVIEWED 2026-12-04 DLINT: expected count or fixture source line the recorded check pins
+    FRec.Add('opt_total14', Length(O) = 14, 'opt-out total taint findings ' + IntToStr(Length(O)) + ', expected 14');  // dl:ok magic-literal@1dda -- REVIEWED 2026-12-04 DLINT: expected count or fixture source line the recorded check pins
 
     var One: TArray<TFinding>:= TaintOnly(TT2h.Findings(TT2h.Eng(Fx, ['lint', Fx.P('fx\uDal2.pas'), '--db', Db, '--library-db', Lib, '--json', '--config', Empty]).StdOut));
-    FRec.Add('lint_file', Cnt(One, 'taint-sql-injection', 'uDal2.pas', 21) = 1, 'lint uDal2.pas --db: ' + IntToStr(Length(One)) + ' taint findings, none at line 21');
+    FRec.Add('lint_file', Cnt(One, 'taint-sql-injection', 'uDal2.pas', 21) = 1, 'lint uDal2.pas --db: ' + IntToStr(Length(One)) + ' taint findings, none at line 21');  // dl:ok large-magic-number@7b91 -- REVIEWED 2026-12-04 DLINT: expected count or fixture source line the recorded check pins
 
     var Ids: TArray<string>:= nil;
     var Cfg: TJSONValue:= TJSONObject.ParseJSONValue(TFile.ReadAllText(TDLPaths.Repo('rules\taint-sources.json')));

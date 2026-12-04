@@ -78,9 +78,9 @@ begin
   var Db: string:= TPath.Combine(FWork, 'dprcalls.sqlite');
   var Ix: TDLRunResult:= TT2e.Idx(TDLPaths.Repo('tests\fixtures\x4-dpr-calls-150'), Db);
   Assert.AreEqual(0, Ix.ExitCode, 'fixture index exit: ' + Ix.Both);
-  var T: string:= Target(Db, 'X4Prog.dpr', 25, 'X4ProgHelper');
+  var T: string:= Target(Db, 'X4Prog.dpr', 25, 'X4ProgHelper');  // dl:ok large-magic-number@b8e3 -- REVIEWED 2026-12-04 DLINT: expected 1-based source line of the fixture routine passed to Target
   FO.Rec('A1ProgramMainBlockCallBound', T = 'X4Prog.X4ProgHelper', 'target=' + T);
-  T:= Target(Db, 'X4Lib.dpr', 23, 'X4LibAdd');
+  T:= Target(Db, 'X4Lib.dpr', 23, 'X4LibAdd');  // dl:ok large-magic-number@405d -- REVIEWED 2026-12-04 DLINT: expected 1-based source line of the fixture routine passed to Target
   FO.Rec('A2LibraryMainBlockCallBound', T = 'X4Lib.X4LibAdd', 'target=' + T);
   var X: TDLSqlResult:= TT2e.Sql(Db, 'SELECT s.qualified_name, (SELECT COUNT(*) FROM call_edges ce WHERE ce.ref_id=r.id) FROM refs r JOIN files f ON f.id=r.file_id ' +
     'LEFT JOIN symbols s ON s.id=r.symbol_id WHERE f.path LIKE ''%\X4Lib.dpr'' AND r.start_line=20 AND r.name_text=''X4LibAdd'' AND r.kind=''export''');
@@ -89,7 +89,7 @@ begin
   FO.Rec('A4FindCallersExact', Fc.Contains('X4Prog.dpr:25:') and Fc.Contains('1 caller(s) (1 exact)'), Fc);
   T:= Target(Db, 'X4Prog.dpr', 16, 'X4ProgLocal');
   FO.Rec('ControlInRoutineCallBound', T = 'X4Prog.X4ProgLocal', 'target=' + T);
-  T:= Target(Db, 'X4Prog.dpr', 25, 'X4UnitTwice');
+  T:= Target(Db, 'X4Prog.dpr', 25, 'X4UnitTwice');  // dl:ok large-magic-number@ea89 -- REVIEWED 2026-12-04 DLINT: expected 1-based source line of the fixture routine passed to Target
   FO.Rec('ControlCrossUnitCallBound', T = 'uX4Unit.X4UnitTwice', 'target=' + T);
   var D: TDLSqlResult:= TT2e.Sql(Db, 'SELECT COUNT(*) FROM call_edges ce JOIN symbols s ON s.id=ce.target_symbol_id WHERE s.name IN (''X4ProgDead'',''X4LibDead'')');
   FO.Rec('ControlNoEdgeToDeadRoutines', (D.RowCount = 1) and (D.Rows[0][0] = '0'), 'rows=' + IntToStr(D.RowCount));

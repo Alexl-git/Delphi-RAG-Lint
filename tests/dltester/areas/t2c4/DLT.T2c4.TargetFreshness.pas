@@ -56,7 +56,7 @@ const
   RULES = '#convert LibAB.TSrcA -> LibAB.TDstB, LibAB'#10'#link Caption <- Caption'#10;
   EDITED = 'implementation'#13#10#13#10'// edited after indexing'#13#10;
 
-function TDLT2c4TargetFreshnessTest.NewFixture(const pSub: string): string;
+function TDLT2c4TargetFreshnessTest.NewFixture(const pSub: string): string;  // dl:ok duplicate-code@bd06 -- REVIEWED 2026-12-04 DLINT: parallel test scenarios with the same arrange/run/assert shape, each reading against its own fixture text; a shared helper would move the per-test setup away from the assertion it explains
 begin
   Result:= FFx.P(pSub);
   FFx.Put(pSub + '\LibAB.pas', LIB_SRC);

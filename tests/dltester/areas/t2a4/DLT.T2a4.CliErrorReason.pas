@@ -17,7 +17,7 @@ uses
 
 type
   /// <summary>run_cli_error_reason.ps1 twin.</summary>
-  [TestFixture]
+  [TestFixture]  // dl:ok god-class@7d12 -- REVIEWED 2026-12-04 DLINT: DUnitX fixture: one [Test] method per scenario of the area and the fields are the shared run state (fixture tree, engine result, counters) every scenario reads; splitting would copy the setup into several fixtures and detach the scenarios from the twinned runner they mirror
   [Category('t2a4')]
   TDLT2a4CliErrorReasonTest = class
   strict private

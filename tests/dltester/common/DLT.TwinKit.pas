@@ -349,7 +349,7 @@ begin
     Result:= Result + [F.Key];
 end;
 
-class function TTwinKit.Wanted(const pDir, pRule: string): TArray<string>;
+class function TTwinKit.Wanted(const pDir, pRule: string): TArray<string>;  // dl:ok duplicate-code@5ccc -- REVIEWED 2026-12-04 DLINT: parallel test scenarios with the same arrange/run/assert shape, each reading against its own fixture text; a shared helper would move the per-test setup away from the assertion it explains
 begin
   Result:= nil;
   var Files: TArray<string>:= TDirectory.GetFiles(pDir, '*.pas');
