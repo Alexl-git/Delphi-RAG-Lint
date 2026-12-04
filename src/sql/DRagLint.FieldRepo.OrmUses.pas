@@ -46,6 +46,13 @@ type
 /// <returns>The table; the caller frees it.</returns>
 function OrmDefaultUnitMap: TOrmUnitMap;
 
+/// <summary>The text with comments, compiler directives and string literals blanked to spaces (same length, same
+/// line ends), so a regex over it sees only code and its offsets are the offsets of pText.</summary>
+/// <param name="pText">Object Pascal source.</param>
+/// <returns>The blanked text; Length(Result) = Length(pText).</returns>
+/// <remarks>1.66 ORMT2-A made it public: update-orm finds the interface uses clause of a unit with it.</remarks>
+function CodeOnly(const pText: string): string;
+
 /// <summary>True for a name the compiler knows without any unit: the intrinsic types (Integer, string,
 /// Double, ...) and routines (Length, Round, SizeOf, ...). They are declared in no unit the index can hold.</summary>
 /// <param name="pSymbol">A bare identifier; case-insensitive.</param>
@@ -104,7 +111,7 @@ uses
 
 const
   { every symbol the templates name -> its unit (the TableTools / ORM3 runtime layout) }
-  DEFAULT_UNITS: array [0 .. 81] of array [0 .. 1] of string = (
+  DEFAULT_UNITS: array [0 .. 83] of array [0 .. 1] of string = (
     ('Format', 'System.SysUtils'), ('Exception', 'System.SysUtils'), ('Trim', 'System.SysUtils'),
     ('SysErrorMessage', 'System.SysUtils'), ('TEncoding', 'System.SysUtils'), ('TBytes', 'System.SysUtils'),
     ('StrToDate', 'System.SysUtils'), ('StrToTime', 'System.SysUtils'), ('StrToDateTime', 'System.SysUtils'),
@@ -137,7 +144,9 @@ const
     ('TMicServerDataService', 'uMicServerDataService'), ('TMicClientDataService', 'uMicClientDataService'),
     ('IntegerToBcd', 'Data.FmtBcd'), ('DateTimeToSQLTimeStamp', 'Data.SqlTimSt'),
     { v166 ORMGEN6: the region 10 / 11 stream helpers (generated once, beside the units) }
-    ('StreamOut', 'uMicStreamFields'), ('StreamIn', 'uMicStreamFields'));
+    ('StreamOut', 'uMicStreamFields'), ('StreamIn', 'uMicStreamFields'),
+    { 1.66 ORMT2-A: the Binary object format of regions 18 / 19 }
+    ('TMicBinaryWriter', 'uMicBinaryStream'), ('TMicBinaryReader', 'uMicBinaryStream'));
 
   { a member access whose type (helper, inline setter) must be in scope although no identifier names it }
   MEMBER_NEEDS: array [0 .. 9] of array [0 .. 1] of string = (

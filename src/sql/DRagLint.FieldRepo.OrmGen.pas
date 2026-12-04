@@ -176,6 +176,31 @@ type
   /// </remarks>
   TOrmSaveForm = (osfLegacy, osfCurrent);
 
+  /// <summary>1.66 ORMT2-A (ORM redo T2): how one column travels on the ORM3 Binary object format, the
+  /// TMicBinaryWriter call BinWrite makes for it and the TMicBinaryReader call BinRead mirrors it with.</summary>
+  /// <remarks>
+  /// obkEnumByte = an enumeration as ONE byte (owner ruling 2026-12-03: ToByte / FromByte, not the Int32 WriteEnum).
+  /// obkDateTime = TDate / TTime / TDateTime as a Double. obkStream = the MStreams picture column (TABZMemoryStream),
+  /// obkPicture = a TPicture column. obkUnknown = a VAR_TYPE the Writer of region 10 does not stream either: the line
+  /// generated for it does not compile, on purpose.
+  /// </remarks>
+  TOrmBinKind = (obkInt32, obkInt64, obkSmallInt, obkByte, obkBoolean, obkDouble, obkDateTime, obkUStr, obkStrings,
+    obkTimeStamp, obkTimeStampOffset, obkBcd, obkBytes, obkStream, obkPicture, obkEnumByte, obkUnknown);
+
+  /// <summary>1.66 ORMT2-A: one column of the generated BinWrite / BinRead (regions 18 / 19), in wire order.</summary>
+  /// <remarks>The seam of ORMT2-C (per-table DUnitX round-trip generator): TOrmGenerator.BinFields lists these for the
+  /// loaded table in the order BinWrite writes them, so a generated test can fill each column by its Kind.</remarks>
+  TOrmBinField = record
+    /// <summary>Column identifier as the unit spells it ('$' -> '_'); the field is 'f' + Name, the property Name.</summary>
+    Name: string;
+    /// <summary>VAR_TYPE of the repository row (for an enumeration: the enumeration type).</summary>
+    VarType: string;
+    /// <summary>ENUMTYPE of the row; '' unless Kind = obkEnumByte.</summary>
+    EnumType: string;
+    /// <summary>The wire form.</summary>
+    Kind: TOrmBinKind;
+  end;
+
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
   /// <para>Used by: DRagLint.FieldRepo.DataServiceGen.PlanGenDataService (DRagLint.FieldRepo.DataServiceGen.pas), DRagLint.FieldRepo.OrmGen.CheckedTables (DRagLint.FieldRepo.OrmGen.pas) ?, DRagLint.FieldRepo.OrmGen.PlanGenOrm (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.PlanUpdateOrm (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.PlanUpgradeOrmHeaders (DRagLint.FieldRepo.OrmGen.pas)</para>
@@ -583,6 +608,16 @@ type
     /// enumeration as its BYTE (ToByte / FromByte), so a renamed identifier cannot break a TComponent stream.</summary>
     /// <param name="pCode">Receives the lines; nothing is added when the table has no enumeration column.</param>
     procedure GenerateSection17(pCode: TStringList);
+    /// <summary>1.66 ORMT2-A (ORM redo T2): region 18 of a u unit, in the protected section of the class: the
+    /// BinWrite / BinRead overrides of TMicObjectBase (ORM3 COMMON\uMicObjectBase.pas).</summary>
+    /// <param name="pCode">Receives the two declaration lines.</param>
+    procedure GenerateSection18(pCode: TStringList);
+    /// <summary>1.66 ORMT2-A (ORM redo T2): region 19 of a u unit, in the implementation: BinWrite writes every column
+    /// in BinFields order, one TMicBinaryWriter call each; BinRead is its exact mirror (strings and lists pass the
+    /// column name, lists are filled in place, an enumeration is one byte through ToByte / FromByte). No locals, no
+    /// RTTI, no MStreams, no logging (the ORM3 briefing of 2026-12-03).</summary>
+    /// <param name="pCode">Receives the two routines.</param>
+    procedure GenerateSection19(pCode: TStringList);
     /// <param name="SectionCode"><!-- drag-lint:auto type -->TStringList</param>
     /// <param name="TableName0"><!-- drag-lint:auto type -->const string</param>
     /// <exception cref="EOrmGenError"><!-- drag-lint:auto exc -->via DRagLint.FieldRepo.OrmGen.TOrmGenerator.LocateField: Table &lt;%s&gt; key field &lt;%s&gt; is missing</exception>
@@ -820,7 +855,12 @@ type
     /// lacks region 16 or 17 gets them -- two marker lines each, region 16 after the AssignTo declaration, region 17 after
     /// the end of Initialize (the line ending region 3), spelled like its region 2 -- and they are filled like any other.
     /// When an anchor is missing or ambiguous, or the class declares its own DefineProperties, nothing is inserted,
-    /// region 2 writes no stored False and StreamNotes says why.</returns>
+    /// region 2 writes no stored False and StreamNotes says why. 1.66 ORMT2-A: a u unit of ANY table that lacks region
+    /// 18 or 19 (BinWrite / BinRead) gets them -- region 18 behind region 16 (else the AssignTo declaration), region 19
+    /// behind region 17 (else the end of Initialize) -- and uMicBinaryStream is added behind the last unit of its
+    /// interface uses clause (comments there do not count); when the class declares its own BinWrite / BinRead (the ORM3
+    /// hand prototype), an anchor is missing or that clause holds a directive or a path, nothing is inserted and
+    /// StreamNotes says why.</returns>
     /// <exception cref="EOrmGenError">Unknown table.</exception>
     /// <exception cref="EOrmRegionError">A start without its end (missing, unnamed, another known id), a known marker
     /// that shares its line, a known region holding another region or across a conditional, a text that cannot be scanned.</exception>
@@ -860,7 +900,8 @@ type
     /// lines removed plus the lines added (a longest-common-subsequence line diff of the two bodies).</summary>
     property ChangedRegions: TArray<string> read FChangedRegions;
     /// <summary>1.65 ORMT-A3: why the last UpdateRegions call did not insert the regions 16 / 17 a u unit with an
-    /// enumeration column lacks (its region 2 then has no stored False); empty when they were present or inserted.</summary>
+    /// enumeration column lacks (its region 2 then has no stored False); 1.66 ORMT2-A: also why it did not insert the
+    /// regions 18 / 19 (BinWrite / BinRead) a u unit lacks. Empty when they were present or inserted.</summary>
     property StreamNotes: TArray<string> read FStreamNotes;
     /// <summary>True writes the pre-1.59 _SERVER / _CLIENT units (every service carries its own Load / Save
     /// scaffolding); False (the default) writes thin units on TMicServerDataService / TMicClientDataService
@@ -905,6 +946,13 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function HasColumn(const pIdent: string): Boolean;
+    /// <summary>1.66 ORMT2-A: the columns of the loaded table in the order the generated BinWrite writes them
+    /// (regions 18 / 19), each with its wire form.</summary>
+    /// <returns>One entry per generator field (FIELD_KIND = 1), ordered by FIELD_NAME as LoadTable reads them; empty
+    /// before LoadTable.</returns>
+    /// <remarks>The seam ORMT2-C builds its per-table round-trip test on: region 19 is generated from this list, so a
+    /// test generated from it covers exactly the fields BinWrite / BinRead stream.</remarks>
+    function BinFields: TArray<TOrmBinField>;
   end;
 
   /// <summary>Kind of a planned file write.</summary>
@@ -971,11 +1019,17 @@ function IsOrmRegionStart(const pLine: string; out pRegionId: string): Boolean; 
 function IsOrmRegionEnd(const pLine: string): Boolean;  // dl:ok unused-public-symbol@f4c6 -- REVIEWED 2026-11-17 v152 TTGEN: public API used by tests\fieldrepo\OrmGenTests.dpr and by CLI.Repo after the TTGEN handover
 
 /// <summary>True when a region id is one the generator writes (GenerateRegion knows it): 1, 1A, 2 .. 15, 8A, 9A, 8K,
-/// 9K, 16, 17 and CL-KEY / CL-LOAD / CL-SAVE / CL-DEL / CL-NEXTID. Any other id (DB-RAD 99) is hand code.</summary>
+/// 9K, 16, 17, 18, 19 (1.66 ORMT2-A: BinWrite / BinRead) and CL-KEY / CL-LOAD / CL-SAVE / CL-DEL / CL-NEXTID.
+/// Any other id (DB-RAD 99) is hand code.</summary>
 /// <param name="pRegionId">An id as IsOrmRegionStart returns it.</param>
 /// <returns>True for a generator-owned id (any case).</returns>
 /// <remarks>1.66 ORMT2-B: repo verify-preserve cuts only the bodies of these regions.</remarks>
 function IsOrmGeneratedRegionId(const pRegionId: string): Boolean;
+/// <summary>1.66 ORMT2-A: the wire form of a column on the ORM3 Binary object format.</summary>
+/// <param name="pVarType">VAR_TYPE of the repository row; letter case does not matter.</param>
+/// <param name="pIsEnum">ISENUM of the row: an enumeration is one byte whatever its VAR_TYPE.</param>
+/// <returns>The kind; obkUnknown for a type the Writer of region 10 does not stream either.</returns>
+function OrmBinKind(const pVarType: string; pIsEnum: Boolean): TOrmBinKind;
 
 /// <summary>Plans repo update-orm: regenerates the DB-RAD regions of i&lt;T&gt;.PAS and
 /// u&lt;T&gt;.PAS in pCodeDir, u&lt;T&gt;_SERVER.PAS in pServerDir and u&lt;T&gt;_CLIENT.PAS in
@@ -1215,8 +1269,10 @@ const
   PAD_NAME = 25;
   PAD_TYPE = 10;
   { the ids GenerateRegion knows }
-  REGION_IDS: array [0 .. 26] of string = ('1', '1A', '2', '3', '4', '5', '6', '7', '8', '8A', '9', '9A', '10', '11', '12', '13', '14', '15',
-    'CL-KEY', 'CL-LOAD', 'CL-SAVE', 'CL-DEL', 'CL-NEXTID', '8K', '9K', '16', '17');
+  REGION_IDS: array [0 .. 28] of string = ('1', '1A', '2', '3', '4', '5', '6', '7', '8', '8A', '9', '9A', '10', '11', '12', '13', '14', '15',
+    'CL-KEY', 'CL-LOAD', 'CL-SAVE', 'CL-DEL', 'CL-NEXTID', '8K', '9K', '16', '17', '18', '19');
+  { 1.66 ORMT2-A: the ORM3 unit of TMicBinaryWriter / TMicBinaryReader, which regions 18 / 19 name }
+  BIN_STREAM_UNIT = 'uMicBinaryStream';
   { unit that declares the registry enumerations (TableTools named it in its _SERVER template) }
   ENUM_UNIT = 'MSCTYPES';
   { opening of the VALUES list of section 9A (TableTools tested Length > 9; after the first
@@ -1360,6 +1416,72 @@ begin
   for F in pFields do
     if F.ISENUM then
       Exit(True);
+end;
+
+function OrmBinKind(const pVarType: string; pIsEnum: Boolean): TOrmBinKind;
+const
+  { the VAR_TYPEs the Writer of region 10 streams, and their Binary form }
+  BIN_TYPE_NAMES: array [0 .. 16] of string = ('Integer', 'Int64', 'SmallInt', 'Byte', 'Boolean', 'Double', 'TDate', 'TTime',
+    'TDateTime', 'string', 'TStringList', 'TSQLTimeStamp', 'TSQLTimeStampOffset', 'TBcd', 'TBytes', STPicture, 'TPicture');
+  BIN_TYPE_KINDS: array [0 .. 16] of TOrmBinKind = (obkInt32, obkInt64, obkSmallInt, obkByte, obkBoolean, obkDouble,
+    obkDateTime, obkDateTime, obkDateTime, obkUStr, obkStrings, obkTimeStamp, obkTimeStampOffset, obkBcd, obkBytes,
+    obkStream, obkPicture);
+var
+  I: Integer;
+begin
+  if pIsEnum then
+    Exit(obkEnumByte);
+  I:= IndexText(pVarType, BIN_TYPE_NAMES);
+  Result:= if I < 0 then obkUnknown else BIN_TYPE_KINDS[I];
+end;
+
+{ 1.66 ORMT2-A: the line region 10 writes for a type it does not know -- it does not compile, on purpose }
+function UnknownTypeLine(const pField: TOrmBinField): string;
+begin
+  Result:= Format('  UNKNOWN TYPE ''%s'', f%s : TYPE:<%s>);', [pField.Name, pField.Name, pField.VarType.ToLower]);
+end;
+
+{ 1.66 ORMT2-A: the BinWrite line of one column (region 19) }
+function BinWriteLine(const pField: TOrmBinField): string;
+const
+  CALLS: array [TOrmBinKind] of string = ('Write(f%s)', 'Write(f%s)', 'Write(f%s)', 'Write(f%s)', 'Write(f%s)',
+    'Write(f%s)', 'Write(Double(f%s))', 'WriteUStr(f%s)', 'WriteStrings(f%s)', 'WriteTimeStamp(f%s)',
+    'WriteTimeStampOffset(f%s)', 'WriteBcd(f%s)', 'WriteBytes(f%s)', 'WriteStreamData(f%s)', 'WritePicture(f%s)',
+    'Write(f%s.ToByte)', '');
+begin
+  if pField.Kind = obkUnknown then
+    Exit(UnknownTypeLine(pField));
+  Result:= '  AWriter.' + Format(CALLS[pField.Kind], [pField.Name]) + ';';
+end;
+
+const
+  { 1.66 ORMT2-A: what BinRead assigns to a column ('' = filled in place, see BIN_FILLS); %s = the column name }
+  BIN_READS: array [TOrmBinKind] of string = ('ReadInt32', 'ReadInt64', 'ReadInt16', 'ReadByte', 'ReadBoolean', 'ReadDouble',
+    'ReadDouble', 'ReadUStr(''%s'')', '', 'ReadTimeStamp', 'ReadTimeStampOffset', 'ReadBcd', 'ReadBytes(''%s'')', '', '',
+    'ReadByte', '');
+  { the reader call that fills an owned object in place (the list, stream or picture the constructor created) }
+  BIN_FILLS: array [TOrmBinKind] of string = ('', '', '', '', '', '', '', '', 'ReadStrings', '', '', '', '', 'ReadStreamData',
+    'ReadPicture', '', '');
+
+{ 1.66 ORMT2-A: True when BinRead assigns the column (fX:= ...), False when a call fills it or its type is unknown }
+function BinReadAssigns(const pField: TOrmBinField): Boolean;
+begin
+  Result:= (pField.Kind <> obkUnknown) and (BIN_FILLS[pField.Kind] = '');
+end;
+
+{ 1.66 ORMT2-A: the BinRead line of one column (region 19); pPad = the width the assigned names are padded to }
+function BinReadLine(const pField: TOrmBinField; pPad: Integer): string;
+var
+  Value: string;
+begin
+  if pField.Kind = obkUnknown then
+    Exit(UnknownTypeLine(pField));
+  if not BinReadAssigns(pField) then
+    Exit(Format('  AReader.%s(f%s, ''%s'');', [BIN_FILLS[pField.Kind], pField.Name, pField.Name]));
+  Value:= 'AReader.' + Format(BIN_READS[pField.Kind], [pField.Name]);
+  if pField.Kind = obkEnumByte then
+    Value:= pField.EnumType + '.FromByte(' + Value + ')';
+  Result:= Format('  f%s:= %s;', [pField.Name.PadRight(pPad), Value]);
 end;
 
 { True when the line region 3 writes for the default calls System.SysUtils: StrToTime / StrToDate /
@@ -2116,6 +2238,12 @@ begin
       PasObject.AddStrings(SectionCode);
       PasObject.Add('{$ENDREGION ''DB-RAD 16''}');
     end;
+    { 1.66 ORMT2-A (ORM redo T2): the Binary object format of TMicObjectBase, every table }
+    PasObject.Add('{$REGION ''DB-RAD 18''}');
+    SectionCode.Clear;
+    GenerateSection18(SectionCode);
+    PasObject.AddStrings(SectionCode);
+    PasObject.Add('{$ENDREGION ''DB-RAD 18''}');
     PasObject.Add('  public                    	');
     PasObject.Add('     constructor Create(Owner: TComponent); override;');
     PasObject.Add('  published'                                          );
@@ -2255,6 +2383,12 @@ begin
       PasObject.Add('{$ENDREGION ''DB-RAD 17''}');
       PasObject.Add(' ');
     end;
+    PasObject.Add('{$REGION ''DB-RAD 19''}');
+    SectionCode.Clear;
+    GenerateSection19(SectionCode);
+    PasObject.AddStrings(SectionCode);
+    PasObject.Add('{$ENDREGION ''DB-RAD 19''}');
+    PasObject.Add(' ');
 
     { Assign(Source: TPersistent) copies only when 'Source is Tmc<T>'. It must NOT reach the Assign(Imc<T>) overload
       through Supports(Source, Imc<T>, I): TMicObjectBase (ORM3 COMMON/uMicObjectBase.pas) counts references from 0, so the
@@ -2400,6 +2534,60 @@ begin
       pCode.Add(Format('  pWriter.WriteInteger(f%s.ToByte);', [Name]));
       pCode.Add('end;');
     end;
+end;
+
+function TOrmGenerator.BinFields: TArray<TOrmBinField>;
+var
+  CurField: TOrmField;
+  Bin: TOrmBinField;
+begin
+  Result:= nil;
+  for CurField in FFieldList do
+  begin
+    Bin.Name:= CurField.GetCurrentFieldName;
+    Bin.VarType:= CurField.VAR_TYPE;
+    Bin.Kind:= OrmBinKind(CurField.VAR_TYPE, CurField.ISENUM);
+    Bin.EnumType:= if Bin.Kind = obkEnumByte then CurField.ENUMTYPE else '';
+    Result:= Result + [Bin];
+  end;
+end;
+
+procedure TOrmGenerator.GenerateSection18(pCode: TStringList);
+begin
+  pCode.Add('     procedure BinWrite(AWriter: TMicBinaryWriter); override;');
+  pCode.Add('     procedure BinRead(AReader: TMicBinaryReader); override;');
+end;
+
+procedure TOrmGenerator.GenerateSection19(pCode: TStringList);
+var
+  Fields: TArray<TOrmBinField>;
+  Bin: TOrmBinField;
+  ClassName0: string;
+  Pad: Integer;
+begin
+  Fields:= BinFields;
+  ClassName0:= 'Tmc' + GetFieldName(FLoadedTable);
+  pCode.Add(Format('procedure %s.BinWrite(AWriter: TMicBinaryWriter);', [ClassName0]));
+  pCode.Add('begin');
+  { a table without a stored column (only calculated ones) streams nothing -- said, so the body is not an empty stub }
+  if Fields = nil then
+    pCode.Add('  { no stored column: nothing to write }');
+  for Bin in Fields do
+    pCode.Add(BinWriteLine(Bin));
+  pCode.Add('end;');
+  pCode.Add(' ');
+  pCode.Add(Format('procedure %s.BinRead(AReader: TMicBinaryReader);', [ClassName0]));
+  pCode.Add('begin');
+  if Fields = nil then
+    pCode.Add('  { no stored column: nothing to read }');
+  { the assigned names line up on ':=', as in the hand prototype of ORM3 uFOLDERS }
+  Pad:= 0;
+  for Bin in Fields do
+    if BinReadAssigns(Bin) and (Length(Bin.Name) > Pad) then
+      Pad:= Length(Bin.Name);
+  for Bin in Fields do
+    pCode.Add(BinReadLine(Bin, Pad));
+  pCode.Add('end;');
 end;
 
 procedure TOrmGenerator.GenerateSection10(SectionCode: TStringList);
@@ -4270,7 +4458,11 @@ begin
   else if pRegionId = '16' then
     GenerateSection16(pCode)
   else if pRegionId = '17' then
-    GenerateSection17(pCode);
+    GenerateSection17(pCode)
+  else if pRegionId = '18' then
+    GenerateSection18(pCode)
+  else if pRegionId = '19' then
+    GenerateSection19(pCode);
 end;
 
 { The regions of a unit, or EOrmRegionError. }
@@ -4459,6 +4651,42 @@ begin
   Result:= if M.Success then pRegion3.Finish.Finish + M.Length else 0;
 end;
 
+{ 1.65 ORMT-A3 / 1.66 ORMT2-A: what both region inserters share. pDecl = a region of the class declaration, wanted at
+  pAtDecl unless pHasDecl; pImpl = a region of the implementation, wanted at pAtImpl unless pHasImpl; an offset 0 = no
+  anchor. pReason = why the unit cannot take them, found by the caller ('' = nothing). Inserts the missing ones as empty
+  marker pairs spelled pKind (DB-RAD / DLFR); removing the inserted lines gives pText back. All or nothing: when there
+  is a reason or an anchor is missing, pText comes back and pNote says why. }
+function InsertRegionPair(const pText, pKind, pReason, pDecl, pImpl: string; pHasDecl, pHasImpl: Boolean;  // dl:ok too-many-parameters@2f89 -- REVIEWED 2026-12-04 v166 ORMT2-A: the two inserters differ in exactly these values (ids, anchors, the reason found first); a record would only rename the list
+  pAtDecl, pAtImpl: Integer; out pNote: string): string;
+var
+  Eol: string;
+
+  function Pair(const pId: string): string;
+  begin
+    Result:= Format('{$REGION ''%s %s''}%s{$ENDREGION ''%s %s''}%s', [pKind, pId, Eol, pKind, pId, Eol]);
+  end;
+
+begin
+  Result:= pText;
+  pNote:= pReason;
+  if pNote <> '' then
+    Exit;
+  if not pHasDecl and (pAtDecl = 0) then
+    pNote:= Format('no single AssignTo declaration outside the regions to place region %s after', [pDecl])
+  else if not pHasImpl and (pAtImpl = 0) then
+    pNote:= Format('no line end; after region 3 (Initialize) to place region %s after', [pImpl])
+  else if not pHasDecl and not pHasImpl and (pAtDecl >= pAtImpl) then
+    pNote:= 'the AssignTo declaration does not come before Initialize';
+  if pNote <> '' then
+    Exit;
+  Eol:= if pText.Contains(#13#10) then #13#10 else #10;
+  { the later offset first, so the earlier one still holds }
+  if not pHasImpl then
+    Result:= Copy(Result, 1, pAtImpl - 1) + Pair(pImpl) + Copy(Result, pAtImpl, MaxInt);
+  if not pHasDecl then
+    Result:= Copy(Result, 1, pAtDecl - 1) + Pair(pDecl) + Copy(Result, pAtDecl, MaxInt);
+end;
+
 { 1.65 ORMT-A3: a u unit that predates ORMT-A1 has region 2 but no region 16 / 17. Inserts the missing ones as empty
   marker pairs at the places gen-orm writes them (region 16 after the AssignTo declaration, region 17 after the end of
   Initialize), spelled like region 2 (DB-RAD / DLFR); the region pass then fills them. Nothing else changes: removing the
@@ -4467,15 +4695,9 @@ function InsertByteStreamRegions(const pText: string; out pNote: string): string
 var
   Regions: TArray<TDlfrRegion>;
   Region, Region3: TDlfrRegion;
-  Kind, Eol: string;
+  Kind, Reason: string;
   Has16, Has17, Has3: Boolean;
   At16, At17: Integer;
-
-  function Pair(const pId: string): string;
-  begin
-    Result:= Format('{$REGION ''%s %s''}%s{$ENDREGION ''%s %s''}%s', [Kind, pId, Eol, Kind, pId, Eol]);
-  end;
-
 begin
   Result:= pText;
   pNote:= '';
@@ -4500,27 +4722,125 @@ begin
     Exit;
   At16:= if Has16 then 0 else AssignToAnchor(pText, Regions);
   At17:= if Has17 or not Has3 then 0 else InitializeEndAnchor(pText, Region3);  // dl:ok used-before-assignment@225f -- REVIEWED 2026-12-03 INT-165: has3 is set exactly where region3 is assigned (witness flag); the read is guarded
-  if not Has16 and DeclaresDefineProperties(pText) then
-    pNote:= 'the class declares its own DefineProperties'
-  else if not Has16 and (At16 = 0) then
-    pNote:= 'no single AssignTo declaration outside the regions to place region 16 after'
-  else if not Has17 and (At17 = 0) then
-    pNote:= 'no line end; after region 3 (Initialize) to place region 17 after'
-  else if not Has16 and not Has17 and (At16 >= At17) then
-    pNote:= 'the AssignTo declaration does not come before Initialize';
+  Reason:= if not Has16 and DeclaresDefineProperties(pText) then 'the class declares its own DefineProperties' else '';
+  Result:= InsertRegionPair(pText, Kind, Reason, '16', '17', Has16, Has17, At16, At17, pNote);
   if pNote <> '' then
-  begin
     pNote:= 'regions 16 / 17 not inserted: ' + pNote + '; the enumerations keep their identifier stream (no stored False)';
-    Exit;
-  end;
-  Eol:= if pText.Contains(#13#10) then #13#10 else #10;
-  { the later offset first, so the earlier one still holds }
-  if not Has17 then
-    Result:= Copy(Result, 1, At17 - 1) + Pair('17') + Copy(Result, At17, MaxInt);
-  if not Has16 then
-    Result:= Copy(Result, 1, At16 - 1) + Pair('16') + Copy(Result, At16, MaxInt);
+end;
+{ 1.66 ORMT2-A: True when the interface part declares a BinWrite or BinRead of its own (ORM3 uFOLDERS / uINSPRSLT carry a
+  hand-written prototype until pilot 2); a region 18 would declare a second one. Asked only when region 18 is missing. }
+function DeclaresBinStream(const pText: string): Boolean;
+const
+  PAT_BIN_STREAM = '(?im)^[ \t]*procedure[ \t]+Bin(?:Write|Read)\b';
+var
+  M: TMatch;
+begin
+  M:= TRegEx.Match(pText, PAT_BIN_STREAM);
+  Result:= M.Success and (M.Index < InterfacePartEnd(pText));
 end;
 
+{ 1.66 ORMT2-A: the offset behind the line that holds offset pAt, its line end included }
+function BehindLine(const pText: string; pAt: Integer): Integer;
+var
+  P: Integer;
+begin
+  P:= PosEx(#10, pText, pAt);
+  Result:= if P = 0 then Length(pText) + 1 else P + 1;
+end;
+
+{ 1.66 ORMT2-A: pText with ', ' + pUnit added behind the last unit of the uses clause that follows the line 'interface';
+  pText itself when the clause names pUnit already; '' when there is no such clause, or it holds a compiler directive
+  (the unit could land inside a conditional) or a path (a project file's 'in'). Comments do not count: ORM3 writes a
+  commented-out unit there (', //MscTypes,'), so the clause is read with them blanked (CodeOnly keeps the offsets). }
+function WithInterfaceUnit(const pText, pUnit: string): string;
+const
+  PAT_INTERFACE_USES = '(?im)^[ \t]*interface[ \t]*\r?\n\s*uses\b([^;]*);';
+var
+  Clause, Last: TMatch;
+  Body, Raw: string;
+  At: Integer;
+begin
+  Clause:= TRegEx.Match(CodeOnly(pText), PAT_INTERFACE_USES);
+  if not Clause.Success then
+    Exit('');
+  Body:= Clause.Groups[1].Value;
+  if TRegEx.IsMatch(Body, '(?i)(?<![\w.])' + TRegEx.Escape(pUnit) + '(?![\w.])') then
+    Exit(pText);
+  Raw:= Copy(pText, Clause.Groups[1].Index, Clause.Groups[1].Length);
+  if Raw.Contains('{$') or Raw.Contains('(*$') or Raw.Contains('''') then
+    Exit('');
+  Last:= TRegEx.Match(Body, '[\w.]+(?=[^\w.]*\z)');
+  if not Last.Success then
+    Exit('');
+  At:= Clause.Groups[1].Index + Last.Index + Last.Length - 1;
+  Result:= Copy(pText, 1, At - 1) + ', ' + pUnit + Copy(pText, At, MaxInt);
+end;
+{ 1.66 ORMT2-A: a u unit that predates T2 has region 2 but no region 18 / 19. Inserts the missing ones as empty marker
+  pairs (region 18 behind region 16, else behind the AssignTo declaration; region 19 behind region 17, else behind the
+  end of Initialize), spelled like region 2, and names uMicBinaryStream in the interface uses clause; the region pass
+  then fills them. Removing the inserted lines and ', uMicBinaryStream' gives pText back. All or nothing: when the
+  class declares its own BinWrite / BinRead, an anchor is missing or the uses clause cannot take the unit, pText comes
+  back and pNote says why. }
+function InsertBinaryRegions(const pText: string; out pNote: string): string;
+var
+  Regions: TArray<TDlfrRegion>;
+  Region, Region3, Region16, Region17: TDlfrRegion;
+  Kind, Reason: string;
+  Has3, Has16, Has17, Has18, Has19: Boolean;
+  At18, At19: Integer;
+begin
+  Result:= pText;
+  pNote:= '';
+  Regions:= TrustedRegions(pText);
+  Kind:= '';
+  Region3:= Default(TDlfrRegion);
+  Region16:= Default(TDlfrRegion);
+  Region17:= Default(TDlfrRegion);
+  Has3:= False;
+  Has16:= False;
+  Has17:= False;
+  Has18:= False;
+  Has19:= False;
+  for Region in Regions do
+    if Region.Id = '2' then
+      Kind:= Trim(Region.Start.RegionName).Split([' '])[0]
+    else if Region.Id = '3' then
+    begin
+      Has3:= True;
+      Region3:= Region;
+    end
+    else if Region.Id = '16' then
+    begin
+      Has16:= True;
+      Region16:= Region;
+    end
+    else if Region.Id = '17' then
+    begin
+      Has17:= True;
+      Region17:= Region;
+    end
+    else if Region.Id = '18' then
+      Has18:= True
+    else if Region.Id = '19' then
+      Has19:= True;
+  if (Kind = '') or (Has18 and Has19) then
+    Exit;
+  At18:= if Has18 then 0 else if Has16 then BehindLine(pText, Region16.Finish.Finish) else AssignToAnchor(pText, Regions);
+  At19:= if Has19 then 0 else if Has17 then BehindLine(pText, Region17.Finish.Finish)
+    else if Has3 then InitializeEndAnchor(pText, Region3) else 0;
+  Reason:= if not Has18 and DeclaresBinStream(pText) then 'the class declares its own BinWrite / BinRead' else '';
+  Result:= InsertRegionPair(pText, Kind, Reason, '18', '19', Has18, Has19, At18, At19, pNote);
+  { the uses clause lies before both regions: its offsets still hold }
+  if (pNote = '') and (WithInterfaceUnit(Result, BIN_STREAM_UNIT) = '') then
+  begin
+    Result:= pText;
+    pNote:= 'no uses clause without a directive or a path right after the line interface to add ' + BIN_STREAM_UNIT + ' to';
+  end;
+  if pNote <> '' then
+    pNote:= 'regions 18 / 19 not inserted: ' + pNote + '; the class keeps the BinWrite / BinRead of TMicObjectBase (they raise)'
+  else
+    Result:= WithInterfaceUnit(Result, BIN_STREAM_UNIT);
+end;
 function TOrmGenerator.UpdateRegions(const pText, pTableName: string; pIsInterface: Boolean;
   out pRegionCount: Integer): string;
 var
@@ -4546,6 +4866,13 @@ begin
       FStreamNotes:= [Note];
   end;
   FNoByteStream:= FStreamNotes <> nil;
+  { 1.66 ORMT2-A: regions 18 / 19 (BinWrite / BinRead) for every table; their note never turns the byte stream off }
+  if not pIsInterface then
+  begin
+    Text:= InsertBinaryRegions(Text, Note);
+    if Note <> '' then
+      FStreamNotes:= FStreamNotes + [Note];
+  end;
   Regions:= TrustedRegions(Text);
   SB:= TStringBuilder.Create;
   Code:= TStringList.Create;

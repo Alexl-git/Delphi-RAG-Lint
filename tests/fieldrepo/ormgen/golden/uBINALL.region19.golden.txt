@@ -1,0 +1,39 @@
+procedure TmcBINALL.BinWrite(AWriter: TMicBinaryWriter);
+begin
+  AWriter.WriteBcd(fAMOUNT);
+  AWriter.Write(fBIG);
+  AWriter.WriteBytes(fBLOB);
+  AWriter.Write(fFLAG);
+  AWriter.Write(fID);
+  AWriter.WriteStreamData(fIMAGE);
+  AWriter.WriteStrings(fLINES);
+  AWriter.Write(Double(fMOMENT));
+  AWriter.WritePicture(fPIC);
+  AWriter.Write(fRATE);
+  AWriter.Write(fSMALL);
+  AWriter.WriteTimeStamp(fSTAMP);
+  AWriter.WriteTimeStampOffset(fSTAMPZ);
+  AWriter.Write(fSTATUS.ToByte);
+  AWriter.Write(fTINY);
+  AWriter.WriteUStr(fTITLE);
+end;
+ 
+procedure TmcBINALL.BinRead(AReader: TMicBinaryReader);
+begin
+  fAMOUNT:= AReader.ReadBcd;
+  fBIG   := AReader.ReadInt64;
+  fBLOB  := AReader.ReadBytes('BLOB');
+  fFLAG  := AReader.ReadBoolean;
+  fID    := AReader.ReadInt32;
+  AReader.ReadStreamData(fIMAGE, 'IMAGE');
+  AReader.ReadStrings(fLINES, 'LINES');
+  fMOMENT:= AReader.ReadDouble;
+  AReader.ReadPicture(fPIC, 'PIC');
+  fRATE  := AReader.ReadDouble;
+  fSMALL := AReader.ReadInt16;
+  fSTAMP := AReader.ReadTimeStamp;
+  fSTAMPZ:= AReader.ReadTimeStampOffset;
+  fSTATUS:= TOrderStatus.FromByte(AReader.ReadByte);
+  fTINY  := AReader.ReadByte;
+  fTITLE := AReader.ReadUStr('TITLE');
+end;
