@@ -59,7 +59,6 @@ uses
   System.IOUtils,
   System.RegularExpressions,
   DLT.Doc1.Util,
-  DLT.Engine,
   DLT.WorkDir;
 
 const

@@ -45,10 +45,7 @@ uses
   System.IOUtils,
   System.Classes,
   System.Generics.Collections,
-  System.RegularExpressions,
-  DLT.Engine,
   DLT.Json,
-  DLT.Paths,
   DLT.WorkDir;
 
 procedure TDLT2eFunctionResultWhileTrueExitTest.SetupFixture;

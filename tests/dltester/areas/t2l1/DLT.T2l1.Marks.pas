@@ -69,7 +69,7 @@ implementation
 uses
   System.SysUtils,
   System.Generics.Collections,
-  DLT.T2l1.Common;
+  DLT.TwinKit;
 
 const
   MemaRule = 'container-items-leak';
@@ -85,11 +85,11 @@ const
   G62rSvcWrapLine = 23;
 
 /// <summary>Sorted line numbers of the findings of one rule in one file, as "13,14,16".</summary>
-function LinesIn(const pAll: TArray<TLFind>; const pRule, pFile: string): string;
+function LinesIn(const pAll: TArray<TTwinFind>; const pRule, pFile: string): string;
 begin
   var L: TList<Integer>:= TList<Integer>.Create;
   try
-    for var F: TLFind in pAll do
+    for var F: TTwinFind in pAll do
       if (F.Rule = pRule) and SameText(F.FileName, pFile) then
         L.Add(F.Line);
     L.Sort;
@@ -102,19 +102,19 @@ begin
 end;
 
 /// <summary>The message of the first finding of one rule at one line of one file; empty when there is none.</summary>
-function MsgAt(const pAll: TArray<TLFind>; const pRule, pFile: string; pLine: Integer): string;
+function MsgAt(const pAll: TArray<TTwinFind>; const pRule, pFile: string; pLine: Integer): string;
 begin
   Result:= '';
-  for var F: TLFind in pAll do
+  for var F: TTwinFind in pAll do
     if (F.Rule = pRule) and SameText(F.FileName, pFile) and (F.Line = pLine) then
       Exit(F.Msg);
 end;
 
 /// <summary>Number of findings of one rule.</summary>
-function CountRule(const pAll: TArray<TLFind>; const pRule: string): Integer;
+function CountRule(const pAll: TArray<TTwinFind>; const pRule: string): Integer;
 begin
   Result:= 0;
-  for var F: TLFind in pAll do
+  for var F: TTwinFind in pAll do
     if F.Rule = pRule then
       Inc(Result);
 end;
@@ -134,12 +134,12 @@ begin
   try
     Fx.CopyFixture('tests\fixtures\v156\LEAKFP', 'src');
     Fx.Put('cfg.json', '{}');
-    FRec.Add('index exit 0', TT2l.Eng(Fx, ['index', Fx.P('src'), '--db', Fx.Db]).ExitCode = 0, 'the scratch index failed');
-    var Want: TArray<string>:= TT2l.Wanted(Fx.P('src'), 'object-leak');
-    var Got: TArray<string>:= TT2l.Keys(TT2l.Lint(Fx, ['lint-all', '--db', Fx.Db, '--config', Fx.P('cfg.json'), '--rule', 'object-leak']));
+    FRec.Add('index exit 0', TTwinKit.Eng(Fx, ['index', Fx.P('src'), '--db', Fx.Db]).ExitCode = 0, 'the scratch index failed');
+    var Want: TArray<string>:= TTwinKit.Wanted(Fx.P('src'), 'object-leak');
+    var Got: TArray<string>:= TTwinKit.Keys(TTwinKit.Lint(Fx, ['lint-all', '--db', Fx.Db, '--config', Fx.P('cfg.json'), '--rule', 'object-leak']));
     FRec.Add('controls', Length(Want) = 1, 'the fixture must have exactly one firing control: ' + IntToStr(Length(Want)));
-    FRec.Add('fires', Length(TT2l.Minus(Want, Got)) = 0, 'the leaked class is not reported: ' + TT2l.Join(Got));
-    FRec.Add('silent', Length(TT2l.Minus(Got, Want)) = 0, 'object-leak fires on a record Create: ' + TT2l.Join(TT2l.Minus(Got, Want)));
+    FRec.Add('fires', Length(TTwinKit.Minus(Want, Got)) = 0, 'the leaked class is not reported: ' + TTwinKit.Join(Got));
+    FRec.Add('silent', Length(TTwinKit.Minus(Got, Want)) = 0, 'object-leak fires on a record Create: ' + TTwinKit.Join(TTwinKit.Minus(Got, Want)));
   finally
     Fx.Free;
   end;
@@ -162,31 +162,31 @@ begin
   try
     Fx.CopyFixture('tests\fixtures\v156\MEMA', 'src');
     Fx.Put('cfg.json', '{}');
-    TT2l.Eng(Fx, ['index', Fx.P('src'), '--db', Fx.Db]);
-    FRec.Add('catalog', TT2l.Eng(Fx, ['rules', '--json']).StdOut.Contains('"' + MemaRule + '"'), 'rules --json does not list ' + MemaRule);
-    var Want: TArray<string>:= TT2l.Wanted(Fx.P('src'), MemaRule);
-    var Got: TArray<string>:= TT2l.Keys(TT2l.Lint(Fx, ['lint-all', '--db', Fx.Db, '--config', Fx.P('cfg.json'), '--rule', MemaRule]));
+    TTwinKit.Eng(Fx, ['index', Fx.P('src'), '--db', Fx.Db]);
+    FRec.Add('catalog', TTwinKit.Eng(Fx, ['rules', '--json']).StdOut.Contains('"' + MemaRule + '"'), 'rules --json does not list ' + MemaRule);
+    var Want: TArray<string>:= TTwinKit.Wanted(Fx.P('src'), MemaRule);
+    var Got: TArray<string>:= TTwinKit.Keys(TTwinKit.Lint(Fx, ['lint-all', '--db', Fx.Db, '--config', Fx.P('cfg.json'), '--rule', MemaRule]));
     FRec.Add('controls', Length(Want) >= MinMemaControls, 'firing controls: ' + IntToStr(Length(Want)));
-    FRec.Add('fires', Length(TT2l.Minus(Want, Got)) = 0, 'not reported: ' + TT2l.Join(TT2l.Minus(Want, Got)));
-    FRec.Add('silent', Length(TT2l.Minus(Got, Want)) = 0, 'false findings: ' + TT2l.Join(TT2l.Minus(Got, Want)));
-    FRec.Add('once', Length(TT2l.Dups(Got)) = 0, 'a line is reported twice: ' + TT2l.Join(TT2l.Dups(Got)));
+    FRec.Add('fires', Length(TTwinKit.Minus(Want, Got)) = 0, 'not reported: ' + TTwinKit.Join(TTwinKit.Minus(Want, Got)));
+    FRec.Add('silent', Length(TTwinKit.Minus(Got, Want)) = 0, 'false findings: ' + TTwinKit.Join(TTwinKit.Minus(Got, Want)));
+    FRec.Add('once', Length(TTwinKit.Dups(Got)) = 0, 'a line is reported twice: ' + TTwinKit.Join(TTwinKit.Dups(Got)));
 
     // a file the index does not know: the rule must not depend on the index of the file
     Fx.Put('other\Lone.pas', 'unit Lone;'#10'interface'#10'implementation'#10'end.'#10);
     var OtherDb: string:= Fx.P('other.sqlite');
-    TT2l.Eng(Fx, ['index', Fx.P('other'), '--db', OtherDb]);
+    TTwinKit.Eng(Fx, ['index', Fx.P('other'), '--db', OtherDb]);
     var One: TArray<string>:= nil;
     for var W: string in Want do
       if W.StartsWith('MemaItems.pas:') then
         One:= One + [W];
-    var Solo: TArray<string>:= TT2l.Keys(TT2l.Lint(Fx, ['lint', Fx.P('src\MemaItems.pas'), '--db', OtherDb, '--config', Fx.P('cfg.json'), '--rule', MemaRule]));
-    FRec.Add('no-index same', SortedJoin(Solo) = SortedJoin(One), 'got: ' + TT2l.Join(Solo) + ' want: ' + TT2l.Join(One));
-    Solo:= TT2l.Keys(TT2l.Lint(Fx, ['lint', Fx.P('src\MemaUser.pas'), '--db', OtherDb, '--config', Fx.P('cfg.json'), '--rule', MemaRule]));
-    FRec.Add('no-index user silent', Length(Solo) = 0, 'got: ' + TT2l.Join(Solo));
+    var Solo: TArray<string>:= TTwinKit.Keys(TTwinKit.Lint(Fx, ['lint', Fx.P('src\MemaItems.pas'), '--db', OtherDb, '--config', Fx.P('cfg.json'), '--rule', MemaRule]));
+    FRec.Add('no-index same', SortedJoin(Solo) = SortedJoin(One), 'got: ' + TTwinKit.Join(Solo) + ' want: ' + TTwinKit.Join(One));
+    Solo:= TTwinKit.Keys(TTwinKit.Lint(Fx, ['lint', Fx.P('src\MemaUser.pas'), '--db', OtherDb, '--config', Fx.P('cfg.json'), '--rule', MemaRule]));
+    FRec.Add('no-index user silent', Length(Solo) = 0, 'got: ' + TTwinKit.Join(Solo));
 
-    var Dflt: TArray<TLFind>:= TT2l.Lint(Fx, ['lint-all', '--db', Fx.Db, '--config', Fx.P('cfg.json')]);
+    var Dflt: TArray<TTwinFind>:= TTwinKit.Lint(Fx, ['lint-all', '--db', Fx.Db, '--config', Fx.P('cfg.json')]);
     FRec.Add('default on', (Length(Want) > 0) and (CountRule(Dflt, MemaRule) = Length(Want)), 'findings by default: ' + IntToStr(CountRule(Dflt, MemaRule)));
-    var Off: TArray<TLFind>:= TT2l.Lint(Fx, ['lint-all', '--db', Fx.Db, '--config', Fx.P('cfg.json'), '--disable', MemaRule]);
+    var Off: TArray<TTwinFind>:= TTwinKit.Lint(Fx, ['lint-all', '--db', Fx.Db, '--config', Fx.P('cfg.json'), '--disable', MemaRule]);
     FRec.Add('disable', CountRule(Off, MemaRule) = 0, 'findings with --disable: ' + IntToStr(CountRule(Off, MemaRule)));
   finally
     Fx.Free;
@@ -211,19 +211,19 @@ begin
     for var K: string in ['console', 'service', 'gui'] do
     begin
       Fx.CopyFixture('tests\fixtures\v156-g62r\' + K, K);
-      TT2l.Eng(Fx, ['index', Fx.P(K), '--db', Fx.P(K + '.sqlite')]);
+      TTwinKit.Eng(Fx, ['index', Fx.P(K), '--db', Fx.P(K + '.sqlite')]);
     end;
     Fx.Put('Direct.pas', 'program Direct;'#10#10'{$APPTYPE CONSOLE}'#10#10'uses Vcl.Dialogs;'#10#10'begin'#10'  ShowMessage(''x'');'#10'end.'#10);
-    FRec.Add('p0', CountRule(TT2l.Lint(Fx, ['lint', Fx.P('Direct.pas')]), G62rRule) >= 1, 'the per-file rule does not fire on a direct dialog call');
+    FRec.Add('p0', CountRule(TTwinKit.Lint(Fx, ['lint', Fx.P('Direct.pas')]), G62rRule) >= 1, 'the per-file rule does not fire on a direct dialog call');
 
-    var Fc: TArray<TLFind>:= TT2l.Lint(Fx, ['lint-all', '--db', Fx.P('console.sqlite')]);
+    var Fc: TArray<TTwinFind>:= TTwinKit.Lint(Fx, ['lint-all', '--db', Fx.P('console.sqlite')]);
     var Lines: string:= LinesIn(Fc, G62rRule, 'ConsoleProg.dpr');
     var M14: string:= MsgAt(Fc, G62rRule, 'ConsoleProg.dpr', G62rChainWrapLine);
     var M18: string:= MsgAt(Fc, G62rRule, 'ConsoleProg.dpr', G62rShowDoneLine);
     var Has: TFunc<Integer, Boolean>:=
       function(pLine: Integer): Boolean
       begin
-        Result:= TT2l.Has(Lines.Split([',']), IntToStr(pLine));
+        Result:= TTwinKit.Has(Lines.Split([',']), IntToStr(pLine));
       end;
     FRec.Add('c1', Has(G62rChainFirstLine), 'F.Greet (a method) does not fire; lines: ' + Lines);
     FRec.Add('c2', Has(G62rChainWrapLine) and M14.Contains('Wrap') and M14.Contains('Greet') and M14.Contains('->'), 'F.Wrap must fire and name the chain: ' + M14);
@@ -233,11 +233,11 @@ begin
     FRec.Add('c6', Has(G62rShowDoneLine) and M18.StartsWith('Call to ShowDone (unit ufoo) shows a dialog in a console program'), 'ShowDone lost its 1.52 message: ' + M18);
     FRec.Add('c7', Lines = '13,14,16,18', 'lines: ' + Lines);
 
-    var Fs: TArray<TLFind>:= TT2l.Lint(Fx, ['lint-all', '--db', Fx.P('service.sqlite')]);
+    var Fs: TArray<TTwinFind>:= TTwinKit.Lint(Fx, ['lint-all', '--db', Fx.P('service.sqlite')]);
     var Sl: string:= LinesIn(Fs, G62rRule, 'USvc.pas');
     FRec.Add('c8', Sl = IntToStr(G62rSvcGreetLine) + ',' + IntToStr(G62rSvcWrapLine), 'service lines: ' + Sl);
 
-    var Fg: TArray<TLFind>:= TT2l.Lint(Fx, ['lint-all', '--db', Fx.P('gui.sqlite')]);
+    var Fg: TArray<TTwinFind>:= TTwinKit.Lint(Fx, ['lint-all', '--db', Fx.P('gui.sqlite')]);
     FRec.Add('c9', CountRule(Fg, G62rRule) = 0, 'gui findings: ' + IntToStr(CountRule(Fg, G62rRule)));
   finally
     Fx.Free;

@@ -76,7 +76,6 @@ uses
   System.SysUtils,
   System.IOUtils,
   DLT.CR,
-  DLT.Engine,
   DLT.WorkDir;
 
 procedure TDLCrIncludeHostRefsTest.SetupFixture;

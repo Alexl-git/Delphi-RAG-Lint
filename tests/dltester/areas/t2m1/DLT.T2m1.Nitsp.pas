@@ -32,7 +32,7 @@ implementation
 
 uses
   System.SysUtils,
-  DLT.T2m1.Common,
+  DLT.TwinKit,
   System.IOUtils,
   System.RegularExpressions,
   Winapi.Windows,
@@ -63,7 +63,7 @@ const
 /// <summary>The first cell of the first row of a one-number query; 0 when the query fails.</summary>
 function Num(pFx: TC4Fx; const pDb, pQuery: string): Integer;
 begin
-  var R: TMRows:= TT2m.Sql(pFx, pDb, pQuery);
+  var R: TTwinRows:= TTwinKit.Sql(pFx, pDb, pQuery);
   Result:= (if (R.Count > 0) and (Length(R.Rows[0]) > 0) then StrToIntDef(R.Rows[0][0], 0) else 0);
 end;
 
@@ -71,7 +71,7 @@ end;
 function Plan(pFx: TC4Fx; const pDb, pSql: string): string;
 begin
   Result:= '';
-  var R: TMRows:= TT2m.Sql(pFx, pDb, 'EXPLAIN QUERY PLAN ' + pSql);
+  var R: TTwinRows:= TTwinKit.Sql(pFx, pDb, 'EXPLAIN QUERY PLAN ' + pSql);
   for var Row: TArray<string> in R.Rows do
     Result:= Result + (if Result = '' then '' else ' | ') + string.Join(' ', Row);
 end;
@@ -88,7 +88,7 @@ begin
     begin
       var Db: string:= Fx.P(Name + '.sqlite');
       Fx.CopyFixture('tests\fixtures\' + Name, 'fx-' + Name);
-      FRec.Add('N14 ' + Name + ' indexed', TT2m.Eng(Fx, ['index', Fx.P('fx-' + Name), '--db', Db]).ExitCode = 0, 'the scratch index failed');
+      FRec.Add('N14 ' + Name + ' indexed', TTwinKit.Eng(Fx, ['index', Fx.P('fx-' + Name), '--db', Db]).ExitCode = 0, 'the scratch index failed');
       if FirstDb = '' then
         FirstDb:= Db;
       Inc(NDs, Num(Fx, Db, 'SELECT COUNT(*) FROM ds_field_accesses'));
@@ -116,7 +116,7 @@ begin
     Fx.CopyFixture('tests\fixtures\' + Fixtures[0], 'fx-self');
     SetEnvironmentVariable('DRAGLINT_TEST_V156_STORE', '1');
     try
-      var Run: TDLRunResult:= TT2m.Eng(Fx, ['index', Fx.P('fx-self'), '--db', Fx.P('self.sqlite')]);
+      var Run: TDLRunResult:= TTwinKit.Eng(Fx, ['index', Fx.P('fx-self'), '--db', Fx.P('self.sqlite')]);
       FRec.Add('N11b store self-check exits 0, nothing reads back differently', (Run.ExitCode = 0) and not (Run.StdOut + Run.StdErr).Contains('reads back differently'), 'rc ' + IntToStr(Run.ExitCode));
     finally
       SetEnvironmentVariable('DRAGLINT_TEST_V156_STORE', nil);

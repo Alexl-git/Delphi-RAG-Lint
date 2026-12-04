@@ -53,7 +53,7 @@ uses
   System.IOUtils,
   System.JSON,
   DLT.Engine,
-  DLT.T2k1.Common;
+  DLT.TwinKit;
 
 const
   EdgeSql = 'SELECT e.kind, COALESCE(c.qualified_name, ''''), t.qualified_name, e.via_text, COALESCE(bf.path, ''''), '
@@ -72,7 +72,7 @@ begin
     A:= A + ['--counterpart-db', pBefore];
   for var S: string in pMore do
     A:= A + [S];
-  Result:= TT2k.Eng(pFx, A);
+  Result:= TTwinKit.Eng(pFx, A);
 end;
 
 /// <summary>The "emitter" object of the meta.json an out-root holds; nil when none. The caller frees the result.</summary>
@@ -133,8 +133,8 @@ begin
     Fx.CopyFixture('tests\fixtures\g47', 'fx');
     var DbBefore: string:= Fx.P('before.sqlite');
     var DbAfter: string:= Fx.P('after.sqlite');
-    TT2k.Eng(Fx, ['index', Fx.P('fx\before'), '--db', DbBefore]);
-    TT2k.Eng(Fx, ['index', Fx.P('fx\after'), '--db', DbAfter]);
+    TTwinKit.Eng(Fx, ['index', Fx.P('fx\before'), '--db', DbBefore]);
+    TTwinKit.Eng(Fx, ['index', Fx.P('fx\after'), '--db', DbAfter]);
     var O1: string:= Fx.P('d1');
     var R: TDLRunResult:= Delta(Fx, DbAfter, DbBefore, O1, []);
     FRec.Add('exit0', R.ExitCode = 0, R.Both);
@@ -166,7 +166,7 @@ begin
       if not SameText(ExtractFileName(F), 'UnitC.pas') then
         TFile.Copy(F, Fx.P('afterv\' + ExtractFileName(F)), True);
     var DbV: string:= Fx.P('afterv.sqlite');
-    TT2k.Eng(Fx, ['index', Fx.P('afterv'), '--db', DbV]);
+    TTwinKit.Eng(Fx, ['index', Fx.P('afterv'), '--db', DbV]);
     var O3: string:= Fx.P('d3');
     Delta(Fx, DbV, DbBefore, O3, []);
     E:= EmitterOf(O3);
@@ -204,7 +204,7 @@ end;
 function EdgeLines(pFx: TC4Fx; const pDb: string): TArray<string>;
 begin
   Result:= nil;
-  var Rows: TKRows:= TT2k.Sql(pFx, pDb, EdgeSql, EdgeLimit);
+  var Rows: TTwinRows:= TTwinKit.Sql(pFx, pDb, EdgeSql, EdgeLimit);
   for var I: Integer:= 0 to Rows.Count - 1 do
   begin
     var Line: string:= '';
@@ -239,7 +239,7 @@ begin
   TDirectory.Copy(pInc, Dir);
   var Db: string:= pFx.P('full-' + pTag + '.sqlite');
   Result:= nil;
-  if TT2k.Eng(pFx, ['index', Dir, '--db', Db]).ExitCode = 0 then
+  if TTwinKit.Eng(pFx, ['index', Dir, '--db', Db]).ExitCode = 0 then
     Result:= EdgeLines(pFx, Db);
 end;
 
@@ -247,7 +247,7 @@ end;
 procedure ShiftIndex(pFx: TC4Fx; const pInc, pDb, pUnit, pTag: string; out pRc: Integer; out pEdges, pFull: TArray<string>);  // dl:ok too-many-parameters@b260 -- REVIEWED 2026-12-03 DTEST2k: private test helper; the out parameters return the three row lists the caller compares, a record would only add a type
 begin
   ShiftUnit(TPath.Combine(pInc, pUnit));
-  pRc:= TT2k.Eng(pFx, ['index', pInc, '--db', pDb]).ExitCode;
+  pRc:= TTwinKit.Eng(pFx, ['index', pInc, '--db', pDb]).ExitCode;
   pEdges:= EdgeLines(pFx, pDb);
   pFull:= FullEdges(pFx, pInc, pTag);
 end;
@@ -260,7 +260,7 @@ begin
     Fx.CopyFixture('tests\fixtures\v156-extc2', 'inc');
     var Inc: string:= Fx.P('inc');
     var Db: string:= Fx.P('inc.sqlite');
-    var Rc0: Integer:= TT2k.Eng(Fx, ['index', Inc, '--db', Db]).ExitCode;
+    var Rc0: Integer:= TTwinKit.Eng(Fx, ['index', Inc, '--db', Db]).ExitCode;
     var E0: TArray<string>:= EdgeLines(Fx, Db);
     FRec.Add('V1', (Rc0 = 0) and (Length(E0) > 0), 'the fixture was not indexed or indirect_edges is empty (rc ' + IntToStr(Rc0) + ', rows ' + IntToStr(Length(E0)) + ')');
     var Rc1: Integer;
@@ -272,7 +272,7 @@ begin
     var E2, F2: TArray<string>;
     ShiftIndex(Fx, Inc, Db, 'uIndForm.pas', '2', Rc2, E2, F2);
     FRec.Add('I2', (Rc2 = 0) and SameRows(E2, F2) and not SameRows(E1, E2), 'a second shifted unit: incremental must equal full (inc ' + IntToStr(Length(E2)) + ', full ' + IntToStr(Length(F2)) + ')');
-    var Rc3: Integer:= TT2k.Eng(Fx, ['index', Inc, '--db', Db]).ExitCode;
+    var Rc3: Integer:= TTwinKit.Eng(Fx, ['index', Inc, '--db', Db]).ExitCode;
     var E3: TArray<string>:= EdgeLines(Fx, Db);
     FRec.Add('I3', (Rc3 = 0) and SameRows(E2, E3), 'an index run with nothing changed must keep the rows (' + IntToStr(Length(E3)) + ')');
   finally

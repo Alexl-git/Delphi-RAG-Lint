@@ -60,17 +60,13 @@ uses
   System.SysUtils,
   System.IOUtils,
   System.Classes,
-  System.Generics.Collections,
   System.RegularExpressions,
-  DLT.Engine,
-  DLT.Json,
-  DLT.Paths,
   DLT.WorkDir,
   DLT.T2e2.Common;
 
 function RefAt(const pDb: string; pLine: Integer; const pName: string): string;
 begin
-  Result:= TT2f.SqlText(pDb, 'select r.kind, coalesce(s.qualified_name,''unbound''), (select count(*) from call_edges c where c.ref_id=r.id) ' +
+  Result:= TT2e2.SqlText(pDb, 'select r.kind, coalesce(s.qualified_name,''unbound''), (select count(*) from call_edges c where c.ref_id=r.id) ' +
     'from refs r left join symbols s on s.id=r.symbol_id where r.start_line=' + IntToStr(pLine) + ' and r.name_text=''' + pName + '''');
 end;
 
@@ -116,7 +112,7 @@ begin
   FO.Rec('ExportedTwoNamedIsExportRef', TRegEx.IsMatch(E2, '^export\s+ExpLib\.Exported2\s+0\s*$'), E2);
   var C1: string:= RefAt(X6, 18, 'Helper');  // dl:ok large-magic-number@82db -- REVIEWED 2026-12-03 DTEST2e-B: fixture line / column / count expectation copied from the twinned PowerShell runner
   FO.Rec('HelperCallStaysCall', TRegEx.IsMatch(C1, '^call\s+ExpLib\.Helper\s+1\s*$'), C1);
-  var Nc: string:= TT2f.SqlText(X6, 'select count(*) from refs where kind=''call'' and name_text like ''Exported%''');
+  var Nc: string:= TT2e2.SqlText(X6, 'select count(*) from refs where kind=''call'' and name_text like ''Exported%''');
   FO.Rec('NoExportsEntryIsCall', TRegEx.IsMatch(Nc, '^\s*0\s*$'), Nc);
   var AoDir: string:= TPath.Combine(FWork, 'argout');
   TT2e.Put(TPath.Combine(AoDir, 'HbOut.pas'), '''
@@ -163,14 +159,14 @@ begin
     ''');
   var X3: string:= TPath.Combine(FWork, 'argout.sqlite');
   FO.Rec('ArgoutIndexExitsZero', TT2e.Eng(['index', AoDir, '--db', X3]).ExitCode = 0, 'exit code not 0');
-  var G: string:= TT2f.SqlText(X3, 'select dst_line, dst_col, dst_index, dst_name, src_index, src_line, src_col, src_name from data_flows where dst_kind=''global'' and src_kind=''argout'' order by dst_line');
+  var G: string:= TT2e2.SqlText(X3, 'select dst_line, dst_col, dst_index, dst_name, src_index, src_line, src_col, src_name from data_flows where dst_kind=''global'' and src_kind=''argout'' order by dst_line');
   FO.Rec('VarArgWritesGlobal', TRegEx.IsMatch(G, '(?m)^34\s+8\s+0\s+GCount\s+0\s+34\s+3\s+Fill\s*$'), G);
   FO.Rec('OutArgWritesGlobal', TRegEx.IsMatch(G, '(?m)^35\s+8\s+0\s+GName\s+0\s+35\s+3\s+Load\s*$'), G);
   FO.Rec('ConstAndLocalWriteNoGlobal', not TRegEx.IsMatch(G, '(?m)^3[67]\s'), G);
-  var A: string:= TT2f.SqlText(X3, 'select count(*) from data_flows where dst_kind=''arg'' and coalesce(val_class, '''') = ''''');
+  var A: string:= TT2e2.SqlText(X3, 'select count(*) from data_flows where dst_kind=''arg'' and coalesce(val_class, '''') = ''''');
   FO.Rec('ArgRowsUnchanged', TRegEx.IsMatch(A, '^\s*3\s*$'), A);
   TT2e.Eng(['index', AoDir, '--db', X3, '--force-reparse']);
-  var N: string:= TT2f.SqlText(X3, 'select count(*) from data_flows where dst_kind=''global'' and src_kind=''argout''');
+  var N: string:= TT2e2.SqlText(X3, 'select count(*) from data_flows where dst_kind=''global'' and src_kind=''argout''');
   FO.Rec('ReindexDerivesOnce', TRegEx.IsMatch(N, '^\s*2\s*$'), N);
   var NaDir: string:= TPath.Combine(FWork, 'nonascii');
   TDirectory.CreateDirectory(NaDir);
@@ -200,7 +196,7 @@ begin
   TFile.WriteAllText(TPath.Combine(NaDir, 'NonAsc.pas'), Src, TUTF8Encoding.Create(False));
   var Xc: string:= TPath.Combine(FWork, 'nonascii.sqlite');
   FO.Rec('NonasciiIndexExitsZero', TT2e.Eng(['index', NaDir, '--db', Xc]).ExitCode = 0, 'exit code not 0');
-  var Rr: string:= TT2f.SqlText(Xc, 'select start_line, start_col, end_col from refs where name_text=''Foo'' and kind=''call'' order by start_line');
+  var Rr: string:= TT2e2.SqlText(Xc, 'select start_line, start_col, end_col from refs where name_text=''Foo'' and kind=''call'' order by start_line');
   FO.Rec('ColAfterNonAsciiComment', TRegEx.IsMatch(Rr, '(?m)^16\s+8\s+11\s*$'), Rr);
   FO.Rec('ColAfterSurrogateComment', TRegEx.IsMatch(Rr, '(?m)^17\s+8\s+11\s*$'), Rr);
   FO.Rec('ColAsciiControl', TRegEx.IsMatch(Rr, '(?m)^18\s+3\s+6\s*$'), Rr);

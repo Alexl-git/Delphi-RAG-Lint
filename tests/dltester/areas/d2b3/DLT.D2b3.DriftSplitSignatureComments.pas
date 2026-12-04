@@ -67,8 +67,7 @@ implementation
 
 uses
   System.SysUtils,
-  DLT.WorkDir,
-  DLT.FX;
+  DLT.WorkDir;
 
 const
   CBody = '''

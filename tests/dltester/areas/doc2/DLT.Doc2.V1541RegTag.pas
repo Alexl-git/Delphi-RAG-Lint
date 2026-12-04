@@ -136,8 +136,7 @@ uses
   System.RegularExpressions,
   DLT.Engine,
   DLT.FX,
-  DLT.WorkDir,
-  DLT.Process;
+  DLT.WorkDir;
 
 const
   SRC_USHARED =

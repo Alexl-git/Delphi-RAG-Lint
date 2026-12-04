@@ -32,7 +32,7 @@ implementation
 
 uses
   System.SysUtils,
-  DLT.T2m1.Common,
+  DLT.TwinKit,
   System.IOUtils,
   System.JSON,
   DLT.Paths;
@@ -69,7 +69,7 @@ begin
   var Fx: TC4Fx:= TC4Fx.Create('t2mruless');
   try
     // G70
-    var Cat: TJSONValue:= TJSONObject.ParseJSONValue(TT2m.Eng(Fx, ['rules', '--json']).StdOut);
+    var Cat: TJSONValue:= TJSONObject.ParseJSONValue(TTwinKit.Eng(Fx, ['rules', '--json']).StdOut);
     var Enabled: Boolean:= False;
     try
       if Cat <> nil then
@@ -89,22 +89,22 @@ begin
 
     Fx.CopyFixture('tests\fixtures\v156\RULESS\app', 'app');
     var Dproj: string:= Fx.P('app\App.dproj');
-    FRec.Add('index exit 0', TT2m.Eng(Fx, ['index', '--project', Dproj, '--db', Fx.Db]).ExitCode = 0, 'the scratch index failed');
+    FRec.Add('index exit 0', TTwinKit.Eng(Fx, ['index', '--project', Dproj, '--db', Fx.Db]).ExitCode = 0, 'the scratch index failed');
     // G61
     var U: TArray<string>:= nil;
-    for var F: TMFind in TT2m.Lint(Fx, ['lint-all', '--db', Fx.Db, '--project', Dproj, '--rule', 'unit-used-by-no-unit']) do
+    for var F: TTwinFind in TTwinKit.Lint(Fx, ['lint-all', '--db', Fx.Db, '--project', Dproj, '--rule', 'unit-used-by-no-unit']) do
       if F.Rule = 'unit-used-by-no-unit' then
         U:= U + [TPath.GetFileNameWithoutExtension(F.FileName)];
-    FRec.Add('G61a positive control: UDeadUnit fires', Count(U, 'UDeadUnit') = 1, TT2m.Join(U));
-    FRec.Add('G61b UConfig (DI registrar) is silent', Count(U, 'UConfig') = 0, TT2m.Join(U));
-    FRec.Add('G61c UUsed / UFoo / UChain are silent', Count(U, 'UUsed') + Count(U, 'UFoo') + Count(U, 'UChain') = 0, TT2m.Join(U));
-    var Off: TArray<TMFind>:= TT2m.Lint(Fx, ['lint-all', '--db', Fx.Db, '--project', Dproj, '--rule', 'unit-used-by-no-unit', '--disable', 'unit-used-by-no-unit']);
-    FRec.Add('G61d positive control: --disable silences the rule', Length(TT2m.RulePrefix(Off, 'unit-used-by-no-unit')) = 0, 'still fires');
+    FRec.Add('G61a positive control: UDeadUnit fires', Count(U, 'UDeadUnit') = 1, TTwinKit.Join(U));
+    FRec.Add('G61b UConfig (DI registrar) is silent', Count(U, 'UConfig') = 0, TTwinKit.Join(U));
+    FRec.Add('G61c UUsed / UFoo / UChain are silent', Count(U, 'UUsed') + Count(U, 'UFoo') + Count(U, 'UChain') = 0, TTwinKit.Join(U));
+    var Off: TArray<TTwinFind>:= TTwinKit.Lint(Fx, ['lint-all', '--db', Fx.Db, '--project', Dproj, '--rule', 'unit-used-by-no-unit', '--disable', 'unit-used-by-no-unit']);
+    FRec.Add('G61d positive control: --disable silences the rule', Length(TTwinKit.RulePrefix(Off, 'unit-used-by-no-unit')) = 0, 'still fires');
     // G64
     var Rid: string:= 'side-effect-in-short-circuit';
     var Lines: TArray<string>:= TFile.ReadAllLines(Fx.P('app\UChain.pas'));
     var Hit: TArray<Integer>:= nil;
-    for var F: TMFind in TT2m.Lint(Fx, ['lint-all', '--db', Fx.Db, '--project', Dproj, '--rule', Rid, '--enable', Rid]) do
+    for var F: TTwinFind in TTwinKit.Lint(Fx, ['lint-all', '--db', Fx.Db, '--project', Dproj, '--rule', Rid, '--enable', Rid]) do
       if F.Rule = Rid then
         Hit:= Hit + [F.Line];
     var T1: Integer:= LineWith(Lines, 'RS-TRIGGER-1');
@@ -113,8 +113,8 @@ begin
     FRec.Add('G64a RS-TRIGGER-1 (free function or-accumulator) fires', (T1 > 0) and Has(Hit, T1), 'line ' + IntToStr(T1));
     FRec.Add('G64c RS-CONTROL-3 (and-accumulator, FP-ORM3C) is silent', (C3 > 0) and not Has(Hit, C3), 'line ' + IntToStr(C3));
     FRec.Add('G64b RS-TRIGGER-2 (method writing a field) fires', (T2 > 0) and Has(Hit, T2), 'line ' + IntToStr(T2));
-    var GOff: TArray<TMFind>:= TT2m.Lint(Fx, ['lint-all', '--db', Fx.Db, '--project', Dproj, '--rule', Rid, '--enable', Rid, '--disable', Rid]);
-    FRec.Add('G64e positive control: --disable silences the rule', Length(TT2m.RulePrefix(GOff, Rid)) = 0, 'still fires');
+    var GOff: TArray<TTwinFind>:= TTwinKit.Lint(Fx, ['lint-all', '--db', Fx.Db, '--project', Dproj, '--rule', Rid, '--enable', Rid, '--disable', Rid]);
+    FRec.Add('G64e positive control: --disable silences the rule', Length(TTwinKit.RulePrefix(GOff, Rid)) = 0, 'still fires');
   finally
     Fx.Free;
   end;

@@ -107,7 +107,7 @@ uses
   System.JSON,
   System.IOUtils,
   System.RegularExpressions,
-  DLT.T2k1.Common;
+  DLT.TwinKit;
 
 const
   InjNotReported: array[0..3] of string = ('FInjBare', 'FInjQual', 'FInjNamed', 'SetDep');
@@ -149,8 +149,8 @@ begin
   var Fx: TC4Fx:= TC4Fx.Create('t2kfpinj');
   try
     Fx.CopyFixture('tests\fixtures\v156-fpinj', 'src');
-    TT2k.Eng(Fx, ['index', Fx.P('src'), '--db', Fx.Db]);
-    var Txt: string:= HitText(TT2k.Eng(Fx, ['lint-all', '--db', Fx.Db, '--rule', 'unused-private-member', '--json']).StdOut);
+    TTwinKit.Eng(Fx, ['index', Fx.P('src'), '--db', Fx.Db]);
+    var Txt: string:= HitText(TTwinKit.Eng(Fx, ['lint-all', '--db', Fx.Db, '--rule', 'unused-private-member', '--json']).StdOut);
     for var N: string in InjNotReported do
       FRec.Add('I1-' + N, not HasWord(Txt, N), 'the injected member is reported: ' + Txt);
     for var N: string in InjReported do
@@ -178,13 +178,13 @@ begin
   try
     Fx.Put('src\uFp2A.pas', 'unit uFp2A;'#10'interface'#10'uses uFp2B;'#10'type'#10'  TAlias = uFp2B.TAlias;'#10'  TReal  = array [1..2] of Integer;'#10'  TNear  = uFp2C.TNear;'#10'implementation'#10'end.'#10);
     Fx.Put('src\uFp2B.pas', 'unit uFp2B;'#10'interface'#10'type'#10'  TAlias = (aOne, aTwo);'#10'  TReal  = array [1..9] of Integer;'#10'  TNear  = (nOne, nTwo);'#10'implementation'#10'end.'#10);
-    TT2k.Eng(Fx, ['index', Fx.P('src'), '--db', Fx.Db, '--quiet']);
+    TTwinKit.Eng(Fx, ['index', Fx.P('src'), '--db', Fx.Db, '--quiet']);
     FRec.Add('index', FileExists(Fx.Db), 'the scratch index was not built');
-    var All: TArray<TKFind>:= TT2k.Lint(Fx, ['lint-all', '--db', Fx.Db, '--quiet', '--library-db', 'none']);
+    var All: TArray<TTwinFind>:= TTwinKit.Lint(Fx, ['lint-all', '--db', Fx.Db, '--quiet', '--library-db', 'none']);
     var M: array[0..2] of string;
     var Names: TArray<string>:= ['TAlias', 'TReal', 'TNear'];
     for var K: Integer:= 0 to High(Names) do
-      for var F: TKFind in All do
+      for var F: TTwinFind in All do
         if (F.Rule = 'duplicate-global-decl') and C4Rx(F.Msg, '^' + Names[K] + '\b') then
           M[K]:= M[K] + (if M[K] = '' then '' else ' | ') + F.Msg;
     FRec.Add('real', (M[1] <> '') and M[1].Contains('DECLARATIONS DIFFER'), 'TReal must fire and say DIFFER: ' + M[1]);
@@ -211,26 +211,26 @@ begin
   var Fx: TC4Fx:= TC4Fx.Create('t2kfppr');
   try
     Fx.CopyFixture('tests\fixtures\v156\FPPR', 'src');
-    TT2k.Eng(Fx, ['index', Fx.P('src'), '--db', Fx.Db, '--quiet']);
+    TTwinKit.Eng(Fx, ['index', Fx.P('src'), '--db', Fx.Db, '--quiet']);
     var Keys: TArray<string>:= nil;
-    for var F: TKFind in TT2k.Lint(Fx, ['lint-all', '--db', Fx.Db, '--quiet', '--library-db', 'none', '--rule', 'unused-unit-in-uses']) do
+    for var F: TTwinFind in TTwinKit.Lint(Fx, ['lint-all', '--db', Fx.Db, '--quiet', '--library-db', 'none', '--rule', 'unused-unit-in-uses']) do
       if F.Rule = 'unused-unit-in-uses' then
       begin
         var Mt: TMatch:= TRegEx.Match(F.Msg, '^Unit ''([^'']+)''');
         Keys:= Keys + [ChangeFileExt(F.FileName, '') + '|' + (if Mt.Success then Mt.Groups[1].Value else '?')];
       end;
-    var Shape: string:= TT2k.Join(Keys);
+    var Shape: string:= TTwinKit.Join(Keys);
     var Readable: Boolean:= Length(Keys) > 0;
     for var K: string in Keys do
       if K.StartsWith('|') or K.EndsWith('|?') then
         Readable:= False;
     FRec.Add('keys', Readable, 'the JSON carries no readable file + message: ' + Shape);
-    FRec.Add('dead', TT2k.Has(Keys, 'uFpprCallPlain|uFpprDead'), 'positive control (a really unused unit) is silent: ' + Shape);
-    FRec.Add('other', TT2k.Has(Keys, 'uFpprCallPlain|uFpprOther'), 'positive control (reached only by a non-inline routine) is silent: ' + Shape);
-    FRec.Add('short', not TT2k.Has(Keys, 'uFpprShort|Spring.Container.Common'), '[Inject] must keep the unit: ' + Shape);
-    FRec.Add('qual', not TT2k.Has(Keys, 'uFpprQual|Spring.Container.Common'), '[Spring.Container.Common.Inject] must keep the unit: ' + Shape);
-    FRec.Add('body', not TT2k.Has(Keys, 'uFpprCallBody|uFpprLeaf'), 'the inline body reaches uFpprLeaf: ' + Shape);
-    FRec.Add('inherited', not TT2k.Has(Keys, 'uFpprCallInherited|uFpprBase'), 'the inline default accessor reaches uFpprBase: ' + Shape);
+    FRec.Add('dead', TTwinKit.Has(Keys, 'uFpprCallPlain|uFpprDead'), 'positive control (a really unused unit) is silent: ' + Shape);
+    FRec.Add('other', TTwinKit.Has(Keys, 'uFpprCallPlain|uFpprOther'), 'positive control (reached only by a non-inline routine) is silent: ' + Shape);
+    FRec.Add('short', not TTwinKit.Has(Keys, 'uFpprShort|Spring.Container.Common'), '[Inject] must keep the unit: ' + Shape);
+    FRec.Add('qual', not TTwinKit.Has(Keys, 'uFpprQual|Spring.Container.Common'), '[Spring.Container.Common.Inject] must keep the unit: ' + Shape);
+    FRec.Add('body', not TTwinKit.Has(Keys, 'uFpprCallBody|uFpprLeaf'), 'the inline body reaches uFpprLeaf: ' + Shape);
+    FRec.Add('inherited', not TTwinKit.Has(Keys, 'uFpprCallInherited|uFpprBase'), 'the inline default accessor reaches uFpprBase: ' + Shape);
     FRec.Add('exactly-two', Length(Keys) = 2, 'exactly the two controls must remain: ' + Shape);
   finally
     Fx.Free;
@@ -254,10 +254,10 @@ begin
   try
     Fx.CopyFixture('tests\fixtures\v156\FP1', 'src');
     Fx.Put('cfg.json', '{}');
-    TT2k.Eng(Fx, ['index', Fx.P('src'), '--db', Fx.Db]);
+    TTwinKit.Eng(Fx, ['index', Fx.P('src'), '--db', Fx.Db]);
     for var R: string in Fp1Rules do
-      TT2k.CompareFire(FRec, Fx, R, Fx.Db, Fx.P('cfg.json'), Fx.P('src'), R);
-    var Cat: string:= TT2k.Eng(Fx, ['rules', '--json']).StdOut;
+      TTwinKit.CompareFire(FRec, Fx, R, Fx.Db, Fx.P('cfg.json'), Fx.P('src'), R);
+    var Cat: string:= TTwinKit.Eng(Fx, ['rules', '--json']).StdOut;
     for var R: string in Fp1Rules do
       FRec.Add('catalog ' + R, Listed(Cat, R), 'rules --json does not list ' + R);
   finally
@@ -282,14 +282,14 @@ begin
   try
     Fx.CopyFixture('tests\fixtures\v156\G32', 'src');
     Fx.Put('cfg.json', '{}');
-    TT2k.Eng(Fx, ['index', Fx.P('src'), '--db', Fx.Db]);
-    TT2k.CompareFire(FRec, Fx, 'rule', Fx.Db, Fx.P('cfg.json'), Fx.P('src'), 'math-single-overload');
+    TTwinKit.Eng(Fx, ['index', Fx.P('src'), '--db', Fx.Db]);
+    TTwinKit.CompareFire(FRec, Fx, 'rule', Fx.Db, Fx.P('cfg.json'), Fx.P('src'), 'math-single-overload');
     var Leak: TArray<string>:= nil;
-    for var K: string in TT2k.Keys(TT2k.Lint(Fx, ['lint-all', '--db', Fx.Db, '--config', Fx.P('cfg.json')])) do
+    for var K: string in TTwinKit.Keys(TTwinKit.Lint(Fx, ['lint-all', '--db', Fx.Db, '--config', Fx.P('cfg.json')])) do
       if K.Contains('math-single-overload') then
         Leak:= Leak + [K];
-    FRec.Add('default-off', Length(Leak) = 0, 'the rule fires without --rule: ' + TT2k.Join(Leak));
-    FRec.Add('catalog', Listed(TT2k.Eng(Fx, ['rules', '--json']).StdOut, 'math-single-overload'), 'rules --json does not list math-single-overload');
+    FRec.Add('default-off', Length(Leak) = 0, 'the rule fires without --rule: ' + TTwinKit.Join(Leak));
+    FRec.Add('catalog', Listed(TTwinKit.Eng(Fx, ['rules', '--json']).StdOut, 'math-single-overload'), 'rules --json does not list math-single-overload');
   finally
     Fx.Free;
   end;

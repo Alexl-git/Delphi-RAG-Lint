@@ -32,7 +32,7 @@ implementation
 uses
   System.SysUtils,
   System.Generics.Collections,
-  DLT.T2m1.Common;
+  DLT.TwinKit;
 
 function InList(const pList: array of string; const pItem: string): Boolean;
 begin
@@ -63,29 +63,29 @@ begin
   try
     Fx.CopyFixture(pFixRel, 'src');
     Fx.Put('cfg.json', '{}');
-    TT2m.Eng(Fx, ['index', Fx.P('src'), '--db', Fx.Db]);
+    TTwinKit.Eng(Fx, ['index', Fx.P('src'), '--db', Fx.Db]);
     var Cfg: string:= Fx.P('cfg.json');
     for var Rule: string in pRules do
     begin
-      var Want: TArray<string>:= TT2m.Wanted(Fx.P('src'), Rule);
+      var Want: TArray<string>:= TTwinKit.Wanted(Fx.P('src'), Rule);
       var Args: TArray<string>:= ['lint-all', '--db', Fx.Db, '--config', Cfg, '--rule', Rule];
       if pEnableInRuleRuns and InList(pOffRules, Rule) then
         Args:= Args + ['--enable', Rule];
-      var Got: TArray<string>:= TT2m.Keys(TT2m.Lint(Fx, Args));
+      var Got: TArray<string>:= TTwinKit.Keys(TTwinKit.Lint(Fx, Args));
       pRec.Add(Rule + ' controls', Length(Want) >= pMinControls, IntToStr(Length(Want)));
-      pRec.Add(Rule + ' fires', Length(TT2m.Minus(Want, Got)) = 0, 'not reported: ' + TT2m.Join(TT2m.Minus(Want, Got)));
-      pRec.Add(Rule + ' silent', Length(TT2m.Minus(Got, Want)) = 0, TT2m.Join(TT2m.Minus(Got, Want)));
+      pRec.Add(Rule + ' fires', Length(TTwinKit.Minus(Want, Got)) = 0, 'not reported: ' + TTwinKit.Join(TTwinKit.Minus(Want, Got)));
+      pRec.Add(Rule + ' silent', Length(TTwinKit.Minus(Got, Want)) = 0, TTwinKit.Join(TTwinKit.Minus(Got, Want)));
       if pOnce then
-        pRec.Add(Rule + ' once', Length(TT2m.Dups(Got)) = 0, TT2m.Join(TT2m.Dups(Got)));
+        pRec.Add(Rule + ' once', Length(TTwinKit.Dups(Got)) = 0, TTwinKit.Join(TTwinKit.Dups(Got)));
     end;
     if pNoIndex then
     begin
       Fx.Put('other\Lone.pas', 'unit Lone;'#13#10'interface'#13#10'implementation'#13#10'end.'#13#10);
       var OtherDb: string:= Fx.P('other.sqlite');
-      TT2m.Eng(Fx, ['index', Fx.P('other'), '--db', OtherDb]);
+      TTwinKit.Eng(Fx, ['index', Fx.P('other'), '--db', OtherDb]);
       for var Rule: string in pRules do
       begin
-        var Want: TArray<string>:= TT2m.Wanted(Fx.P('src'), Rule);
+        var Want: TArray<string>:= TTwinKit.Wanted(Fx.P('src'), Rule);
         var FileName: string:= Want[0].Substring(0, Want[0].IndexOf(':'));
         var Mine: TArray<string>:= nil;
         for var W: string in Want do
@@ -94,32 +94,32 @@ begin
         var Args: TArray<string>:= ['lint', Fx.P('src\' + FileName), '--db', OtherDb, '--config', Cfg, '--rule', Rule];
         if pEnableInRuleRuns and InList(pOffRules, Rule) then
           Args:= Args + ['--enable', Rule];
-        var Got: TArray<string>:= TT2m.Keys(TT2m.Lint(Fx, Args));
+        var Got: TArray<string>:= TTwinKit.Keys(TTwinKit.Lint(Fx, Args));
         if InList(pNeedIndex, Rule) then
-          pRec.Add(Rule + ' no index', Length(Got) = 0, TT2m.Join(Got))
+          pRec.Add(Rule + ' no index', Length(Got) = 0, TTwinKit.Join(Got))
         else
-          pRec.Add(Rule + ' no index', SortedJoin(Got) = SortedJoin(Mine), TT2m.Join(Got));
+          pRec.Add(Rule + ' no index', SortedJoin(Got) = SortedJoin(Mine), TTwinKit.Join(Got));
       end;
     end;
     if pDefaults then
     begin
-      var Def: TArray<string>:= TT2m.Keys(TT2m.Lint(Fx, ['lint-all', '--db', Fx.Db, '--config', Cfg]));
+      var Def: TArray<string>:= TTwinKit.Keys(TTwinKit.Lint(Fx, ['lint-all', '--db', Fx.Db, '--config', Cfg]));
       for var Rule: string in pRules do
       begin
         var N: Integer:= CountOf(Def, Rule);
         if InList(pOffRules, Rule) then
           pRec.Add(Rule + ' default', N = 0, IntToStr(N) + ' findings')
         else
-          pRec.Add(Rule + ' default', N = Length(TT2m.Wanted(Fx.P('src'), Rule)), IntToStr(N) + ' findings');
+          pRec.Add(Rule + ' default', N = Length(TTwinKit.Wanted(Fx.P('src'), Rule)), IntToStr(N) + ' findings');
       end;
       if Length(pOffRules) > 0 then
       begin
         var Joined: string:= string.Join(',', pOffRules);
-        var Onn: TArray<string>:= TT2m.Keys(TT2m.Lint(Fx, ['lint-all', '--db', Fx.Db, '--config', Cfg, '--enable', Joined]));
+        var Onn: TArray<string>:= TTwinKit.Keys(TTwinKit.Lint(Fx, ['lint-all', '--db', Fx.Db, '--config', Cfg, '--enable', Joined]));
         for var Rule: string in pOffRules do
         begin
           var N: Integer:= CountOf(Onn, Rule);
-          pRec.Add(Rule + ' enable', N = Length(TT2m.Wanted(Fx.P('src'), Rule)), IntToStr(N) + ' findings');
+          pRec.Add(Rule + ' enable', N = Length(TTwinKit.Wanted(Fx.P('src'), Rule)), IntToStr(N) + ' findings');
         end;
       end;
     end;

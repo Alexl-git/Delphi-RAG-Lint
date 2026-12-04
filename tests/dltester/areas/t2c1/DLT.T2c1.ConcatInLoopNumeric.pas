@@ -43,7 +43,6 @@ type
 implementation
 
 uses
-  System.SysUtils,
   System.IOUtils,
   DLT.T2c1.Common,
   DLT.Engine,

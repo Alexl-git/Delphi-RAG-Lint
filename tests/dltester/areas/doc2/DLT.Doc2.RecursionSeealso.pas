@@ -56,8 +56,7 @@ uses
   DLT.Engine,
   DLT.FX,
   DLT.Doc2.Util,
-  DLT.WorkDir,
-  DLT.Process;
+  DLT.WorkDir;
 
 const
   FIXTURE_SRC =

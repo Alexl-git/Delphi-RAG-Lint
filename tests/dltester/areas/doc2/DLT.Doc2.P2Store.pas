@@ -43,7 +43,6 @@ type
 implementation
 
 uses
-  System.SysUtils,
   System.IOUtils,
   System.RegularExpressions,
   DLT.Engine,

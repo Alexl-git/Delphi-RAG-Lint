@@ -37,8 +37,7 @@ implementation
 uses
   System.SysUtils,
   System.JSON,
-  System.Generics.Collections,
-  DLT.T2g1.Common;
+  System.Generics.Collections;
 
 const
   SRC = 'unit MultiNameFix;'#10#10'interface'#10#10'type'#10'  TRec = record'#10'    A1, A2, A3: string;'#10'    G1, G2: TArray<string>;'#10'    procedure M;'#10'  public'#10'    P1, P2: Integer;'#10 +

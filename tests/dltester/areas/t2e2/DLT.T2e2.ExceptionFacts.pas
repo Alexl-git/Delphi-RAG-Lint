@@ -67,7 +67,6 @@ uses
   System.Generics.Collections,
   System.RegularExpressions,
   DLT.Engine,
-  DLT.Json,
   DLT.Paths,
   DLT.WorkDir,
   System.JSON,

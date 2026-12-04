@@ -38,7 +38,7 @@ uses
   System.RegularExpressions,
   DLT.Paths,
   DLT.Engine,
-  DLT.T2j1.Common;
+  DLT.TwinKit;
 
 type
   TMetric = record
@@ -64,12 +64,12 @@ end;
 
 function IndexDir(pFx: TC4Fx; const pDir, pDb: string): Boolean;
 begin
-  Result:= TT2j.Eng(pFx, ['index', pDir, '--db', pDb]).ExitCode = 0;
+  Result:= TTwinKit.Eng(pFx, ['index', pDir, '--db', pDb]).ExitCode = 0;
 end;
 
 function Ask(pFx: TC4Fx; const pQ, pDb, pOut: string; out pCode: Integer): string;
 begin
-  var R: TDLRunResult:= TT2j.Eng(pFx, ['ask', pQ, '--target', 'project', '--db', pDb, '--plain', '--out-root', pOut]);
+  var R: TDLRunResult:= TTwinKit.Eng(pFx, ['ask', pQ, '--target', 'project', '--db', pDb, '--plain', '--out-root', pOut]);
   pCode:= R.ExitCode;
   Result:= R.Both;
 end;
@@ -107,14 +107,14 @@ end;
 function IndexPairs(pFx: TC4Fx; const pDb: string): TArray<string>;
 begin
   Result:= nil;
-  var Rows: TJRows:= TT2j.Sql(pFx, pDb, 'SELECT DISTINCT su.qualified_name || ''>'' || tu.qualified_name FROM unit_uses uu JOIN symbols su ON su.file_id = uu.file_id AND su.kind = ''unit'' JOIN symbols tu ON tu.kind = ''unit'' AND LOWER(tu.qualified_name) = LOWER(uu.unit_name) WHERE su.id <> tu.id');
+  var Rows: TTwinRows:= TTwinKit.Sql(pFx, pDb, 'SELECT DISTINCT su.qualified_name || ''>'' || tu.qualified_name FROM unit_uses uu JOIN symbols su ON su.file_id = uu.file_id AND su.kind = ''unit'' JOIN symbols tu ON tu.kind = ''unit'' AND LOWER(tu.qualified_name) = LOWER(uu.unit_name) WHERE su.id <> tu.id');
   for var I: Integer:= 0 to Rows.Count - 1 do
     Result:= Result + [Rows.Rows[I][0]];
 end;
 
 function SameSet(const pA, pB: TArray<string>): Boolean;
 begin
-  Result:= (Length(pA) = Length(pB)) and (Length(TT2j.Minus(pA, pB)) = 0) and (Length(TT2j.Minus(pB, pA)) = 0);
+  Result:= (Length(pA) = Length(pB)) and (Length(TTwinKit.Minus(pA, pB)) = 0) and (Length(TTwinKit.Minus(pB, pA)) = 0);
 end;
 
 function ReadMetrics(const pOut: string): TMetrics;
@@ -194,7 +194,7 @@ begin
     FRec.Add('dm-exit', Code = 0, Txt);
     var Cells: TArray<string>:= MatrixPairs(O1);
     var Real: TArray<string>:= IndexPairs(Fx, Db);
-    FRec.Add('dm-cells', SameSet(Cells, Real) and (Length(Real) = 4), 'cells: ' + TT2j.Join(Cells) + ' index: ' + TT2j.Join(Real));  // dl:ok magic-literal@1166 -- REVIEWED 2026-12-03 DTEST2j: the literal is the runner expected value (count, line or column of its fixture), kept as written for 1:1 comparison with the .ps1
+    FRec.Add('dm-cells', SameSet(Cells, Real) and (Length(Real) = 4), 'cells: ' + TTwinKit.Join(Cells) + ' index: ' + TTwinKit.Join(Real));  // dl:ok magic-literal@f472 -- REVIEWED 2026-12-03 DTEST2j: the literal is the runner expected value (count, line or column of its fixture), kept as written for 1:1 comparison with the .ps1
     FRec.Add('dm-counts', (EmitterInt(O1, 'Units') = 4) and (EmitterInt(O1, 'Edges') = 4) and (EmitterInt(O1, 'LibraryUnits') = 2), 'Units/Edges/LibraryUnits = ' + IntToStr(EmitterInt(O1, 'Units')) + '/' + IntToStr(EmitterInt(O1, 'Edges')) + '/' + IntToStr(EmitterInt(O1, 'LibraryUnits')));  // dl:ok magic-literal@fc5e -- REVIEWED 2026-12-03 DTEST2j: the literal is the runner expected value (count, line or column of its fixture), kept as written for 1:1 comparison with the .ps1
     FRec.Add('PC-2', (Length(Real) > 0) and not SameSet(Cells, Copy(Real, 1, Length(Real) - 1)), 'the set comparer accepted the pair set with one pair removed');
     // PC-1: UD also uses UC

@@ -44,6 +44,7 @@ type
     /// <summary>ENGINE: index exits 0.</summary>
     [Test] procedure IndexExitsZero;
     /// <summary>ENGINE: document pass 1 exits 0 for each of the four symbols.</summary>
+    /// <param name="pIdx">Index of the symbol under test (the [TestCase] value).</param>
     [Test]
     [TestCase('IAnalysisFix1', '0')]
     [TestCase('Hook', '1')]
@@ -67,6 +68,7 @@ type
     /// <summary>CONTROL: Target Called from: names the full caller after pass 1.</summary>
     [Test] procedure TargetCalledFromFullAfterPass1;
     /// <summary>ENGINE: document pass 2 exits 0 for each of the four symbols.</summary>
+    /// <param name="pIdx">Index of the symbol under test (the [TestCase] value).</param>
     [Test]
     [TestCase('IAnalysisFix1', '0')]
     [TestCase('Hook', '1')]
@@ -91,7 +93,6 @@ uses
   System.SysUtils,
   System.IOUtils,
   System.Hash,
-  DLT.Engine,
   DLT.Process,
   DLT.WorkDir,
   DLT.FX,

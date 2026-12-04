@@ -56,10 +56,7 @@ uses
   System.SysUtils,
   System.IOUtils,
   System.Classes,
-  System.Generics.Collections,
   System.RegularExpressions,
-  DLT.Engine,
-  DLT.Json,
   DLT.Paths,
   DLT.WorkDir,
   DLT.T2e2.Common;
@@ -73,7 +70,7 @@ end;
 
 function EdgeAt(const pDb: string; pLine: Integer): string;
 begin
-  Result:= TT2f.SqlText(pDb, 'select s.qualified_name, coalesce((select ce.confidence from call_edges ce where ce.ref_id=r.id), ''no-edge'') ' +
+  Result:= TT2e2.SqlText(pDb, 'select s.qualified_name, coalesce((select ce.confidence from call_edges ce where ce.ref_id=r.id), ''no-edge'') ' +
     'from refs r join symbols s on s.id=r.symbol_id where r.start_line=' + IntToStr(pLine) + ' and r.name_text in (''Handler'',''GetVal'')');
 end;
 
@@ -89,17 +86,17 @@ begin
   var A: string:= TPath.Combine(FWork, 'events-args.sqlite');
   FO.Rec('EventsGlobalIndexExitsZero', TT2e.Eng(['index', GDir, '--db', G]).ExitCode = 0, 'exit code not 0');
   FO.Rec('EventsArgsIndexExitsZero', TT2e.Eng(['index', ADir, '--db', A]).ExitCode = 0, 'exit code not 0');
-  var Rr: string:= TT2f.SqlText(G, 'select s.qualified_name from refs r join files f on f.id=r.file_id join symbols s on s.id=r.symbol_id where f.path like ''%evgData.pas'' and r.start_line=83 and r.name_text=''CInstances''');
+  var Rr: string:= TT2e2.SqlText(G, 'select s.qualified_name from refs r join files f on f.id=r.file_id join symbols s on s.id=r.symbol_id where f.path like ''%evgData.pas'' and r.start_line=83 and r.name_text=''CInstances''');
   FO.Rec('G1ClassConstBinds', Rr.Contains('evgData.TEvgCfg.CInstances'), Rr);
-  var C: string:= TT2f.SqlText(G, 'select s.qualified_name from refs r join files f on f.id=r.file_id join symbols s on s.id=r.symbol_id where f.path like ''%evgData.pas'' and r.start_line=89 and r.name_text=''CInstances'' and r.kind=''write''');
+  var C: string:= TT2e2.SqlText(G, 'select s.qualified_name from refs r join files f on f.id=r.file_id join symbols s on s.id=r.symbol_id where f.path like ''%evgData.pas'' and r.start_line=89 and r.name_text=''CInstances'' and r.kind=''write''');
   FO.Rec('G1UnqualifiedWriteStaysBound', C.Contains('evgData.TEvgCfg.CInstances'), C);
-  var D: string:= TT2f.SqlText(A, 'select d.dst_kind, d.dst_name, d.src_name, s.kind from data_flows d join files f on f.id=d.file_id join symbols s on s.id=d.symbol_id where f.path like ''%evArgs.dpr''');
+  var D: string:= TT2e2.SqlText(A, 'select d.dst_kind, d.dst_name, d.src_name, s.kind from data_flows d join files f on f.id=d.file_id join symbols s on s.id=d.symbol_id where f.path like ''%evArgs.dpr''');
   FO.Rec('G2DprMainBlockArgRow', TRegEx.IsMatch(D, 'arg\s+Fill\s+GDpr\s+program'), D);
-  var N: string:= TT2f.SqlText(A, 'select count(*) from data_flows d join files f on f.id=d.file_id where f.path like ''%evaData.pas'' and coalesce(d.val_class, '''') = '''' and not (d.dst_kind=''global'' and d.src_kind=''argout'' and d.dst_index >= 0)');
+  var N: string:= TT2e2.SqlText(A, 'select count(*) from data_flows d join files f on f.id=d.file_id where f.path like ''%evaData.pas'' and coalesce(d.val_class, '''') = '''' and not (d.dst_kind=''global'' and d.src_kind=''argout'' and d.dst_index >= 0)');
   FO.Rec('G2ExtractorRowsUnchanged', TRegEx.IsMatch(N, '(?m)^\s*7\s*$'), N);
-  var E: string:= TT2f.SqlText(G, 'select sf.dfm_event from symbol_facts sf join symbols s on s.id=sf.symbol_id where s.name=''btnGoClick'' and s.kind=''method'' and sf.dfm_event is not null and sf.dfm_event <> ''''');
+  var E: string:= TT2e2.SqlText(G, 'select sf.dfm_event from symbol_facts sf join symbols s on s.id=sf.symbol_id where s.name=''btnGoClick'' and s.kind=''method'' and sf.dfm_event is not null and sf.dfm_event <> ''''');
   FO.Rec('G4SharedHandlerBothEvents', E.Contains('btnGo.OnClick, btnAgain.OnClick'), E);
-  var Fc: string:= TT2f.SqlText(G, 'select sf.dfm_event from symbol_facts sf join symbols s on s.id=sf.symbol_id where s.name=''FormCreate'' and sf.dfm_event <> ''''');
+  var Fc: string:= TT2e2.SqlText(G, 'select sf.dfm_event from symbol_facts sf join symbols s on s.id=sf.symbol_id where s.name=''FormCreate'' and sf.dfm_event <> ''''');
   FO.Rec('G4FormCreateKeepsOne', Fc.Contains('.OnCreate') and not Fc.Contains(','), Fc);
   var Ev: string:= TPath.Combine(FWork, 'events-assign');
   TT2e.Put(TPath.Combine(Ev, 'EvAssign.pas'), '''

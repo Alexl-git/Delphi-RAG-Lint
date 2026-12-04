@@ -32,7 +32,7 @@ implementation
 
 uses
   System.SysUtils,
-  DLT.T2m1.Common,
+  DLT.TwinKit,
   System.IOUtils,
   System.Generics.Collections,
   System.RegularExpressions;
@@ -49,15 +49,15 @@ begin
   try
     Fx.Put('src\uRf1A.pas', UnitA);
     Fx.Put('src\uRf1B.pas', UnitB);
-    TT2m.Eng(Fx, ['index', Fx.P('src'), '--db', Fx.Db, '--quiet']);
+    TTwinKit.Eng(Fx, ['index', Fx.P('src'), '--db', Fx.Db, '--quiet']);
     FRec.Add('scratch index built', FileExists(Fx.Db), 'no DB');
-    var All: TArray<TMFind>:= TT2m.Lint(Fx, ['lint-all', '--db', Fx.Db, '--quiet', '--library-db', 'none']);
+    var All: TArray<TTwinFind>:= TTwinKit.Lint(Fx, ['lint-all', '--db', Fx.Db, '--quiet', '--library-db', 'none']);
     var M: TDictionary<string, string>:= TDictionary<string, string>.Create;
     try
       for var N: string in ['TLeafDiff', 'THoldDiff', 'TLeafSame', 'THoldSame', 'THoldGone', 'TPlain', 'TRecHold'] do
       begin
         var Parts: TArray<string>:= nil;
-        for var F: TMFind in All do
+        for var F: TTwinFind in All do
           if (F.Rule = 'duplicate-global-decl') and TRegEx.IsMatch(F.Msg, '^' + TRegEx.Escape(N) + '\b', [roIgnoreCase]) then
             Parts:= Parts + [F.Msg];
         M.Add(N, string.Join(' | ', Parts));

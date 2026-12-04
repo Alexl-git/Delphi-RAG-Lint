@@ -1,0 +1,23 @@
+unit uConnLog;
+
+interface
+
+implementation
+
+uses System.SysUtils, System.Classes;
+
+procedure Trace(const S: string);
+begin
+end;
+
+procedure Run(const ADb, AServer: string; AParams: TStrings; AStatus: Integer);
+begin
+  Trace('ServiceCreate: INI loaded. DB=' + ADb + ' Server=' + AServer);
+  Trace(Format('NetUserGetInfo server=<%s> status=%d', [AServer, AStatus]));
+  Trace(Format('connect Server=%s', [AServer]));
+  AParams.Add('Password=masterkey'); // TP
+  AParams.Add('Data Source=.\SQLEXPRESS;Initial Catalog=Micronite'); // TP
+  AParams.Add('Server=prod01;User ID=sa'); // TP
+end;
+
+end.

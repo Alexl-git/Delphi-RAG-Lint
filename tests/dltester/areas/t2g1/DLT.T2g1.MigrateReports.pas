@@ -39,8 +39,7 @@ uses
   System.IOUtils,
   System.JSON,
   System.Generics.Collections,
-  System.Generics.Defaults,
-  DLT.T2g1.Common;
+  System.Generics.Defaults;
 
 const
   CRLF = #13#10;

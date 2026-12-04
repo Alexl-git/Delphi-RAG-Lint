@@ -32,7 +32,7 @@ implementation
 
 uses
   System.SysUtils,
-  DLT.T2m1.Common,
+  DLT.TwinKit,
   System.IOUtils,
   System.Generics.Collections,
   System.RegularExpressions;
@@ -70,8 +70,8 @@ begin
   pFx.CopyFixture('tests\fixtures\v156\OOA1\' + pName, pName);
   var Db: string:= pFx.P(pName + '\_D-RAG\p.sqlite');
   TDirectory.CreateDirectory(ExtractFilePath(Db));
-  TT2m.Eng(pFx, ['index', pFx.P(pName), '--db', Db]);
-  pOut:= TT2m.Eng(pFx, ['lint-all', '--db', Db, '--rule', pRule]).StdOut;
+  TTwinKit.Eng(pFx, ['index', pFx.P(pName), '--db', Db]);
+  pOut:= TTwinKit.Eng(pFx, ['lint-all', '--db', Db, '--rule', pRule]).StdOut;
   pHits:= nil;
   for var S: string in pOut.Split([#10]) do
     if S.Contains(pRule) then

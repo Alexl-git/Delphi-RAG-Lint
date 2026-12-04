@@ -76,7 +76,7 @@ uses
   System.RegularExpressions,
   DLT.Engine,
   DLT.Paths,
-  DLT.T2l1.Common;
+  DLT.TwinKit;
 
 type
   /// <summary>One routine row of risk.csv.</summary>
@@ -175,11 +175,11 @@ begin
       '{$REGION ''DB-RAD 1 hash=aa11''}'#10'procedure TFoo.Run;'#10'begin'#10'  fData := 1;'#10'  fData := fData + 1;'#10'end;'#10'{$ENDREGION}'#10#10 +
       '{$REGION ''DB-RAD 2 hash=bb22''}'#10'function TFoo.Get: Integer;'#10'begin'#10'  Result := fData;'#10'end;'#10'{$ENDREGION}'#10#10'end.'#10);
     var Pas: string:= Fx.P('fx\uIdxu.pas');
-    FRec.Add('indexed', TT2l.Eng(Fx, ['index', Fx.P('fx'), '--db', Fx.Db]).ExitCode = 0, 'the fixture did not index');
+    FRec.Add('indexed', TTwinKit.Eng(Fx, ['index', Fx.P('fx'), '--db', Fx.Db]).ExitCode = 0, 'the fixture did not index');
 
     // 1 outline regions
     var Regions: TArray<TJSONObject>;
-    var O: TJSONValue:= ParseAny(TT2l.Eng(Fx, ['outline', '--in', Pas, '--db', Fx.Db, '--json']).StdOut);
+    var O: TJSONValue:= ParseAny(TTwinKit.Eng(Fx, ['outline', '--in', Pas, '--db', Fx.Db, '--json']).StdOut);
     try
       Regions:= KindRows(O, 'region');
       FRec.Add('regions', Length(Regions) = 2, 'outline region rows: ' + IntToStr(Length(Regions)));
@@ -188,12 +188,12 @@ begin
     finally
       O.Free;
     end;
-    var Txt: string:= TT2l.Eng(Fx, ['outline', '--in', Pas, '--db', Fx.Db]).StdOut;
+    var Txt: string:= TTwinKit.Eng(Fx, ['outline', '--in', Pas, '--db', Fx.Db]).StdOut;
     FRec.Add('outline text', C4Rx(Txt, 'region\s+DB-RAD 1 hash=aa11\s+16-22'), 'the text outline has no region row');
 
     // 2 usages wide
     var Want: Integer:= -1;
-    var U: TJSONValue:= ParseAny(TT2l.Eng(Fx, ['usages', '--name', 'fData', '--width', 'wide', '--db', Fx.Db, '--json']).StdOut);
+    var U: TJSONValue:= ParseAny(TTwinKit.Eng(Fx, ['usages', '--name', 'fData', '--width', 'wide', '--db', Fx.Db, '--json']).StdOut);
     try
       if U <> nil then
         Want:= C4Len(U, 'reads') + C4Len(U, 'writes');
@@ -201,20 +201,20 @@ begin
       U.Free;
     end;
     var SiteRx: string:= '^\s+(reads|writes|calls)\s+\S+:\d+:\d+';
-    var Sites: Integer:= LinesMatching(TT2l.Eng(Fx, ['usages', '--name', 'fData', '--width', 'wide', '--db', Fx.Db]).StdOut, SiteRx);
+    var Sites: Integer:= LinesMatching(TTwinKit.Eng(Fx, ['usages', '--name', 'fData', '--width', 'wide', '--db', Fx.Db]).StdOut, SiteRx);
     FRec.Add('usages wide', (Want >= IdxuMinSites) and (Sites = Want), 'site rows ' + IntToStr(Sites) + ' json count ' + IntToStr(Want));
-    var Narrow: Integer:= LinesMatching(TT2l.Eng(Fx, ['usages', '--name', 'fData', '--width', 'narrow', '--db', Fx.Db]).StdOut, SiteRx);
+    var Narrow: Integer:= LinesMatching(TTwinKit.Eng(Fx, ['usages', '--name', 'fData', '--width', 'narrow', '--db', Fx.Db]).StdOut, SiteRx);
     FRec.Add('control narrow', Narrow = 0, 'narrow prints site rows: ' + IntToStr(Narrow));
 
     // 3 find-callers read/write
-    var Fc: string:= TT2l.Eng(Fx, ['query', 'find-callers', '--name', 'fData', '--db', Fx.Db]).StdOut;
+    var Fc: string:= TTwinKit.Eng(Fx, ['query', 'find-callers', '--name', 'fData', '--db', Fx.Db]).StdOut;
     var Wr: Integer:= LinesMatching(Fc, ':\d+:\d+\s+fData.*\[write\]');
     var Rd: Integer:= LinesMatching(Fc, ':\d+:\d+\s+fData.*\[read\]');
     FRec.Add('find-callers write', Wr = IdxuWriteSites, 'write sites: ' + IntToStr(Wr));
     FRec.Add('find-callers read', Rd = IdxuReadSites, 'read sites: ' + IntToStr(Rd));
 
     // 4 sql ampersand
-    FRec.Add('sql ampersand', TT2l.Eng(Fx, ['sql', '--db', Fx.Db, '--query', 'select ''&a'' as x']).StdOut.Contains('&a'), 'sql --query lost the ampersand');
+    FRec.Add('sql ampersand', TTwinKit.Eng(Fx, ['sql', '--db', Fx.Db, '--query', 'select ''&a'' as x']).StdOut.Contains('&a'), 'sql --query lost the ampersand');
   finally
     Fx.Free;
   end;
@@ -348,17 +348,17 @@ begin
     Fx.CopyFixture('tests\fixtures\g51', 'g51');
     var Xml: string:= Fx.P('g51\coverage.xml');
     var Db: string:= Fx.P('g51.sqlite');
-    TT2l.Eng(Fx, ['index', Fx.P('g51'), '--db', Db]);
+    TTwinKit.Eng(Fx, ['index', Fx.P('g51'), '--db', Db]);
 
     // import
-    FRec.Add('import --in', TT2l.Eng(Fx, ['import-coverage', '--in', Xml, '--db', Db, '--json']).ExitCode = 0, 'the canonical --in spelling failed');
-    var R: TDLRunResult:= TT2l.Eng(Fx, ['import-coverage', '--file', Xml, '--db', Db, '--json']);
+    FRec.Add('import --in', TTwinKit.Eng(Fx, ['import-coverage', '--in', Xml, '--db', Db, '--json']).ExitCode = 0, 'the canonical --in spelling failed');
+    var R: TDLRunResult:= TTwinKit.Eng(Fx, ['import-coverage', '--file', Xml, '--db', Db, '--json']);
     FRec.Add('import exit', R.ExitCode = 0, R.Both);
     var J: TJSONValue:= ParseAny(R.StdOut);
     try
       FRec.Add('import counts', (JVal(J, 'records') = IntToStr(G51Records)) and (JVal(J, 'matched') = IntToStr(G51Matched)) and (JVal(J, 'unmatched_records') = IntToStr(G51UnmatchedRecords)) and (JVal(J, 'indexed_routines_without_record') = '1'), R.StdOut);
-      FRec.Add('unmatched file', TT2l.Has(C4Strs(J, 'unmatched_files'), 'Ghost.pas'), R.StdOut);
-      var Rt: string:= TT2l.Join(C4Strs(J, 'unmatched_routines'));
+      FRec.Add('unmatched file', TTwinKit.Has(C4Strs(J, 'unmatched_files'), 'Ghost.pas'), R.StdOut);
+      var Rt: string:= TTwinKit.Join(C4Strs(J, 'unmatched_routines'));
       FRec.Add('unmatched records', C4Rx(Rt, 'TCalc\.Removed') and C4Rx(Rt, 'TGhost\.Boo'), Rt);
     finally
       J.Free;
@@ -370,14 +370,14 @@ begin
     finally
       S.Free;
     end;
-    var T: string:= TT2l.Eng(Fx, ['import-coverage', '--file', Xml, '--db', Db]).Both;
+    var T: string:= TTwinKit.Eng(Fx, ['import-coverage', '--file', Xml, '--db', Db]).Both;
     FRec.Add('text unmatched', C4Rx(T, 'file Ghost\.pas') and C4Rx(T, 'record Calc\.pas: TCalc\.Removed'), T);
 
     // risk
     var Want: TArray<TRiskWant>:= [
       Wnt('Branchy', G51BranchyScore), Wnt('Middling', G51MiddlingScore),
       Wnt('Untracked', G51UntrackedScore), Wnt('Simple', G51SimpleScore)];
-    var A: TDLRunResult:= TT2l.Eng(Fx, ['ask', 'risk', '--target', 'project', '--db', Db, '--plain', '--out-root', Fx.P('r1')]);
+    var A: TDLRunResult:= TTwinKit.Eng(Fx, ['ask', 'risk', '--target', 'project', '--db', Db, '--plain', '--out-root', Fx.P('r1')]);
     FRec.Add('risk exit', A.ExitCode = 0, A.Both);
     var Rows: TArray<TRiskRow>:= ReadRisk(Fx.P('r1'));
     FRec.Add('risk table', ScoresMatch(Rows, Want), RowsText(Rows));
@@ -394,16 +394,16 @@ begin
     // PC-1: cover the riskiest routine fully
     var Full: string:= Fx.P('cov-branchy-full.xml');
     TFile.WriteAllText(Full, TFile.ReadAllText(Xml).Replace('0% (0/8)', '100% (8/8)'), TUTF8Encoding.Create(False));
-    var R2: TDLRunResult:= TT2l.Eng(Fx, ['import-coverage', '--file', Full, '--db', Db]);
-    TT2l.Eng(Fx, ['ask', 'risk', '--target', 'project', '--db', Db, '--plain', '--out-root', Fx.P('r2')]);
+    var R2: TDLRunResult:= TTwinKit.Eng(Fx, ['import-coverage', '--file', Full, '--db', Db]);
+    TTwinKit.Eng(Fx, ['ask', 'risk', '--target', 'project', '--db', Db, '--plain', '--out-root', Fx.P('r2')]);
     var Rows2: TArray<TRiskRow>:= ReadRisk(Fx.P('r2'));
     var B: TRiskRow:= RowOf(Rows2, 'Branchy');
     FRec.Add('PC-1 raised', (R2.ExitCode = 0) and (B.Rank > 1) and (Abs(B.Score - G51UntrackedScore) < G51ScoreEps) and (Length(Rows2) > 0) and (ShortName(Rows2[0].Routine) = 'Middling'), RowsText(Rows2));
 
     // PC-3: no sidecar
     var Db3: string:= Fx.P('g51-nocov.sqlite');
-    TT2l.Eng(Fx, ['index', Fx.P('g51'), '--db', Db3]);
-    TT2l.Eng(Fx, ['ask', 'risk', '--target', 'project', '--db', Db3, '--plain', '--out-root', Fx.P('r3')]);
+    TTwinKit.Eng(Fx, ['index', Fx.P('g51'), '--db', Db3]);
+    TTwinKit.Eng(Fx, ['ask', 'risk', '--target', 'project', '--db', Db3, '--plain', '--out-root', Fx.P('r3')]);
     var Rows3: TArray<TRiskRow>:= ReadRisk(Fx.P('r3'));
     var Mid: TRiskRow:= RowOf(Rows3, 'Middling');
     var M3: TJSONValue:= (if Newest(Fx.P('r3'), 'meta.json') = '' then nil else ParseAny(TFile.ReadAllText(Newest(Fx.P('r3'), 'meta.json'))));
@@ -415,7 +415,7 @@ begin
 
     // PC-4: not a report
     Fx.Put('not-a-report.xml', '<?xml version="1.0"?><project><name>x</name></project>');
-    var R4: TDLRunResult:= TT2l.Eng(Fx, ['import-coverage', '--file', Fx.P('not-a-report.xml'), '--db', Db3]);
+    var R4: TDLRunResult:= TTwinKit.Eng(Fx, ['import-coverage', '--file', Fx.P('not-a-report.xml'), '--db', Db3]);
     FRec.Add('PC-4 refused', (R4.ExitCode = G51NotAReportExit) and not TFile.Exists(Db3 + '.coverage.json'), 'exit ' + IntToStr(R4.ExitCode) + ' ' + R4.Both);
   finally
     Fx.Free;
@@ -450,13 +450,13 @@ begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t2lglyph');
   try
-    var Info: TJSONValue:= ParseAny(TT2l.Eng(Fx, ['info', '--json']).StdOut);
+    var Info: TJSONValue:= ParseAny(TTwinKit.Eng(Fx, ['info', '--json']).StdOut);
     try
       FRec.Add('G1 info', JVal(Info, 'capabilities.glyph_stitch') = 'true', 'capabilities.glyph_stitch = [' + JVal(Info, 'capabilities.glyph_stitch') + ']');
     finally
       Info.Free;
     end;
-    var Help: string:= TT2l.Eng(Fx, ['--help']).Both;
+    var Help: string:= TTwinKit.Eng(Fx, ['--help']).Both;
     FRec.Add('G2 help apply', HasDescription(VerbBlock(Help, 'convert-apply')), 'convert-apply help does not describe --glyph-stitch');
     FRec.Add('G3 help validate', HasDescription(VerbBlock(Help, 'convert-validate')), 'convert-validate help does not describe --glyph-stitch');
     FRec.Add('G4 readme', TRegEx.IsMatch(TFile.ReadAllText(TDLPaths.Repo('README.md')), '--glyph-stitch` \(OFF by default'), 'README.md does not describe the flag');

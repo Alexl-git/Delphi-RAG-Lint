@@ -62,9 +62,7 @@ uses
   System.SysUtils,
   System.IOUtils,
   System.Classes,
-  System.Generics.Collections,
   System.RegularExpressions,
-  DLT.Engine,
   DLT.Json,
   DLT.Paths,
   DLT.WorkDir;

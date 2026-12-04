@@ -91,7 +91,7 @@ uses
   System.Generics.Collections,
   System.RegularExpressions,
   DLT.Engine,
-  DLT.T2k1.Common;
+  DLT.TwinKit;
 
 const
   HbCases: array[0..8] of string = ('GVarW', 'MAY', 'var argument', 'GOutW', 'MAY', 'out argument', 'GAsgW', 'YES', 'plain assignment (control)');
@@ -100,10 +100,10 @@ const
   TightMsg = 'strict private|strict protected|could be protected';
 
 /// <summary>The sorted start lines of the findings of one rule.</summary>
-function LinesOf(const pAll: TArray<TKFind>; const pRule: string): TArray<Integer>;
+function LinesOf(const pAll: TArray<TTwinFind>; const pRule: string): TArray<Integer>;
 begin
   Result:= nil;
-  for var F: TKFind in pAll do
+  for var F: TTwinFind in pAll do
     if F.Rule = pRule then
       Result:= Result + [F.Line];
   TArray.Sort<Integer>(Result);
@@ -152,11 +152,11 @@ begin
   try
     Fx.CopyFixture('tests\fixtures\v156\FIXFLOW', 'src');
     Fx.Put('cfg.json', '{}');
-    var Rc: Integer:= TT2k.Eng(Fx, ['index', Fx.P('src'), '--db', Fx.Db]).ExitCode;
+    var Rc: Integer:= TTwinKit.Eng(Fx, ['index', Fx.P('src'), '--db', Fx.Db]).ExitCode;
     FRec.Add('index', Rc = 0, 'index exit code ' + IntToStr(Rc));
     var Got: TArray<string>:= nil;
     for var R: string in ['function-result-not-set', 'object-leak'] do
-      Got:= Got + TT2k.Keys(TT2k.Lint(Fx, ['lint-all', '--db', Fx.Db, '--config', Fx.P('cfg.json'), '--rule', R]));
+      Got:= Got + TTwinKit.Keys(TTwinKit.Lint(Fx, ['lint-all', '--db', Fx.Db, '--config', Fx.P('cfg.json'), '--rule', R]));
     var Want: TArray<string>:= nil;
     var Lines: TArray<string>:= TFile.ReadAllLines(Fx.P('src\uFf.pas'), TEncoding.ANSI);
     for var N: Integer:= 0 to High(Lines) do
@@ -166,10 +166,10 @@ begin
         Want:= Want + ['uFf.pas:' + IntToStr(N + 1) + ' ' + M.Groups[1].Value];
     end;
     FRec.Add('control', Length(Want) = 1, 'the fixture must have one firing control, has ' + IntToStr(Length(Want)));
-    var Missed: TArray<string>:= TT2k.Minus(Want, Got);
-    FRec.Add('fires', Length(Missed) = 0, 'a real missing Result is not reported: ' + TT2k.Join(Missed) + ' got: ' + TT2k.Join(Got));
-    var Extra: TArray<string>:= TT2k.Minus(Got, Want);
-    FRec.Add('silent', Length(Extra) = 0, 'false findings (cross-unit noreturn / THashSHA2.Create): ' + TT2k.Join(Extra));
+    var Missed: TArray<string>:= TTwinKit.Minus(Want, Got);
+    FRec.Add('fires', Length(Missed) = 0, 'a real missing Result is not reported: ' + TTwinKit.Join(Missed) + ' got: ' + TTwinKit.Join(Got));
+    var Extra: TArray<string>:= TTwinKit.Minus(Got, Want);
+    FRec.Add('silent', Length(Extra) = 0, 'false findings (cross-unit noreturn / THashSHA2.Create): ' + TTwinKit.Join(Extra));
   finally
     Fx.Free;
   end;
@@ -190,17 +190,17 @@ begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t2kfps');
   try
-    TT2k.CopyOne(Fx, 'tests\fixtures\v156\OOB2\VarFix.pas', 'src');
-    TT2k.CopyOne(Fx, 'tests\lint\pchar-arithmetic.pas', 'src');
-    TT2k.Eng(Fx, ['index', Fx.P('src'), '--db', Fx.Db]);
-    var Pc: TArray<Integer>:= LinesOf(TT2k.Lint(Fx, ['lint', Fx.P('src\pchar-arithmetic.pas'), '--db', Fx.Db]), 'pchar-arithmetic');
+    TTwinKit.CopyOne(Fx, 'tests\fixtures\v156\OOB2\VarFix.pas', 'src');
+    TTwinKit.CopyOne(Fx, 'tests\lint\pchar-arithmetic.pas', 'src');
+    TTwinKit.Eng(Fx, ['index', Fx.P('src'), '--db', Fx.Db]);
+    var Pc: TArray<Integer>:= LinesOf(TTwinKit.Lint(Fx, ['lint', Fx.P('src\pchar-arithmetic.pas'), '--db', Fx.Db]), 'pchar-arithmetic');
     var OnByte: Boolean:= False;
     for var L: Integer in PcharByteLines do
       if InList(Pc, L) then
         OnByte:= True;
     FRec.Add('pbyte-silent', not OnByte, 'a finding on a PByte line: ' + JoinLines(Pc));
     FRec.Add('pchar-fires', JoinLines(Pc) = PcharFire, 'PChar lines must be ' + PcharFire + ', got ' + JoinLines(Pc));
-    var Cl: TArray<Integer>:= LinesOf(TT2k.Lint(Fx, ['lint', Fx.P('src\VarFix.pas'), '--db', Fx.Db]), 'concat-in-loop');
+    var Cl: TArray<Integer>:= LinesOf(TTwinKit.Lint(Fx, ['lint', Fx.P('src\VarFix.pas'), '--db', Fx.Db]), 'concat-in-loop');
     var Vr: TArray<Integer>:= MarkedLines(Fx.P('src\VarFix.pas'), '// FIRE variant-in-loop');
     FRec.Add('variant-lines', Length(Vr) = 4, 'the fixture must have 4 variant-in-loop lines: ' + JoinLines(Vr));  // dl:ok magic-literal@54af -- REVIEWED 2026-12-03 DTEST2k: the literal is the runner expected count of its fixture, kept as written for 1:1 comparison with the .ps1
     var OnVar: Boolean:= False;
@@ -237,12 +237,12 @@ begin
     Fx.CopyFixture('tests\fixtures\v156\FIX2-A\thr', 'fx-thr');
     var HbDb: string:= Fx.P('hb.sqlite');
     var ThrDb: string:= Fx.P('thr.sqlite');
-    TT2k.Eng(Fx, ['index', Fx.P('fx-hb'), '--db', HbDb]);
+    TTwinKit.Eng(Fx, ['index', Fx.P('fx-hb'), '--db', HbDb]);
     for var K: Integer:= 0 to 2 do
     begin
       var Name: string:= HbCases[K * 3];
       var Want: string:= HbCases[K * 3 + 1];
-      var R: TDLRunResult:= TT2k.Eng(Fx, ['happens-before', '--a', 'write:uFix2Hb.' + Name, '--b', 'read:uFix2Hb.' + Name, '--db', HbDb, '--json']);
+      var R: TDLRunResult:= TTwinKit.Eng(Fx, ['happens-before', '--a', 'write:uFix2Hb.' + Name, '--b', 'read:uFix2Hb.' + Name, '--db', HbDb, '--json']);
       var B: Integer:= R.StdOut.IndexOf('{');
       var J: TJSONValue:= nil;
       if B >= 0 then
@@ -251,18 +251,18 @@ begin
         var Verdict: string:= (if J = nil then '(no JSON)' else C4Str(J, 'verdict'));
         var Ok: Boolean:= Verdict = Want;
         if Ok and (Want = 'MAY') then
-          Ok:= (R.ExitCode = 1) and TT2k.Has(C4Strs(J, 'reasons'), 'a-site-uncertain') and (J.FindValue('proven') <> nil) and not C4IsTrue(J, 'proven');
+          Ok:= (R.ExitCode = 1) and TTwinKit.Has(C4Strs(J, 'reasons'), 'a-site-uncertain') and (J.FindValue('proven') <> nil) and not C4IsTrue(J, 'proven');
         if Ok and (Want = 'YES') then
-          Ok:= (R.ExitCode = 0) and TT2k.Has(C4Strs(J, 'methods'), 'check-init');
+          Ok:= (R.ExitCode = 0) and TTwinKit.Has(C4Strs(J, 'methods'), 'check-init');
         FRec.Add('F2 ' + Name, Ok, HbCases[K * 3 + 2] + ': verdict ' + Verdict + ' rc ' + IntToStr(R.ExitCode) + ' want ' + Want);
       finally
         J.Free;
       end;
     end;
-    TT2k.Eng(Fx, ['index', Fx.P('fx-thr'), '--db', ThrDb]);
+    TTwinKit.Eng(Fx, ['index', Fx.P('fx-thr'), '--db', ThrDb]);
     var Hit: TArray<Integer>:= MarkedLines(Fx.P('fx-thr\thrGate2.pas'), '//\s*HIT-[A-Z0-9-]+\s*$');
     var Quiet: TArray<Integer>:= MarkedLines(Fx.P('fx-thr\thrGate2.pas'), '//\s*QUIET-[A-Z0-9-]+\s*$');
-    var Lines: TArray<Integer>:= LinesOf(TT2k.Lint(Fx, ['lint-all', '--db', ThrDb]), 'lock-order-inversion');
+    var Lines: TArray<Integer>:= LinesOf(TTwinKit.Lint(Fx, ['lint-all', '--db', ThrDb]), 'lock-order-inversion');
     FRec.Add('F8 controls', (Length(Hit) > 0) and (Length(Quiet) > 0), 'the fixture needs HIT and QUIET markers');
     var BadHit: string:= '';
     for var L: Integer in Hit do
@@ -297,14 +297,14 @@ begin
   try
     Fx.CopyFixture('tests\autotest\fixtures\v156-G24R', 'src');
     var Rule: string:= 'member-could-be-private';
-    var Rc: Integer:= TT2k.Eng(Fx, ['index', Fx.P('src'), '--db', Fx.Db]).ExitCode;
+    var Rc: Integer:= TTwinKit.Eng(Fx, ['index', Fx.P('src'), '--db', Fx.Db]).ExitCode;
     FRec.Add('indexed', (Rc = 0) and FileExists(Fx.Db), 'index exit code ' + IntToStr(Rc));
-    var Rows: TArray<TKFind>:= nil;
-    for var F: TKFind in TT2k.Lint(Fx, ['lint-all', '--db', Fx.Db, '--rule', Rule]) do
+    var Rows: TArray<TTwinFind>:= nil;
+    for var F: TTwinFind in TTwinKit.Lint(Fx, ['lint-all', '--db', Fx.Db, '--rule', Rule]) do
       if (F.Rule = Rule) and SameText(F.FileName, 'UTight.pas') then
         Rows:= Rows + [F];
     var Tight: TArray<Integer>:= nil;
-    for var F: TKFind in Rows do
+    for var F: TTwinFind in Rows do
       if C4Rx(F.Msg, TightMsg) then
         Tight:= Tight + [F.Line];
     var Plus: TArray<Integer>:= MarkedLines(Fx.P('src\UTight.pas'), '\{ \(\+\) \}\s*$');
@@ -335,7 +335,7 @@ begin
         var Msg: string:= '<no finding>';
         var At: Integer:= 0;
         LineOf.TryGetValue(Cases[K], At);
-        for var F: TKFind in Rows do
+        for var F: TTwinFind in Rows do
           if (F.Line = At) and C4Rx(F.Msg, TightMsg) then
           begin
             Msg:= F.Msg;
@@ -350,27 +350,27 @@ begin
           Ofp:= N + 1;
           Break;
         end;
-      var Old: TArray<TKFind>:= nil;
-      for var F: TKFind in Rows do
+      var Old: TArray<TTwinFind>:= nil;
+      for var F: TTwinFind in Rows do
         if F.Line = Ofp then
           Old:= Old + [F];
       FRec.Add('old finding', (Length(Old) = 1) and C4Rx(Old[0].Msg, 'Public member .* it could be private$'), 'OwnFilePublic must keep the old could-be-private finding (line ' + IntToStr(Ofp) + ')');
       var Dup: Boolean:= False;
-      for var F: TKFind in Rows do
-        for var G: TKFind in Rows do
+      for var F: TTwinFind in Rows do
+        for var G: TTwinFind in Rows do
           if (F.Line = G.Line) and (F.Msg <> G.Msg) then
             Dup:= True;
       FRec.Add('no dup', not Dup, 'a member got two findings');
       var Off: Integer:= 0;
-      for var F: TKFind in TT2k.Lint(Fx, ['lint-all', '--db', Fx.Db]) do
+      for var F: TTwinFind in TTwinKit.Lint(Fx, ['lint-all', '--db', Fx.Db]) do
         if F.Rule = Rule then
           Inc(Off);
       FRec.Add('default off', Off = 0, 'findings without --rule: ' + IntToStr(Off));
       TFile.Delete(Fx.P('src\UKid.pas'));
       var Db2: string:= Fx.P('b.sqlite');
-      TT2k.Eng(Fx, ['index', Fx.P('src'), '--db', Db2]);
+      TTwinKit.Eng(Fx, ['index', Fx.P('src'), '--db', Db2]);
       var T2: TArray<Integer>:= nil;
-      for var F: TKFind in TT2k.Lint(Fx, ['lint-all', '--db', Db2, '--rule', Rule]) do
+      for var F: TTwinFind in TTwinKit.Lint(Fx, ['lint-all', '--db', Db2, '--rule', Rule]) do
         if (F.Rule = Rule) and SameText(F.FileName, 'UTight.pas') then
           T2:= T2 + [F.Line];
       var Ll: Integer:= 0;

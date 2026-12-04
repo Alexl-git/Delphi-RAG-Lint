@@ -41,8 +41,7 @@ uses
   FireDAC.Stan.Def,
   FireDAC.Stan.Async,
   FireDAC.Phys.SQLite,
-  FireDAC.DApt,
-  DLT.T2g1.Common;
+  FireDAC.DApt;
 
 const
   V12_SCHEMA =

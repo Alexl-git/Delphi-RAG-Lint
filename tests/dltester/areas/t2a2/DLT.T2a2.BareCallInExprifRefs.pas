@@ -34,6 +34,7 @@ type
     /// <summary>Refs were read for the fixture.</summary>
     [Test] procedure RefsWereRead;
     /// <summary>CONTROLS (pass on the pre-fix engine): exactly one ref, kind call.</summary>
+    /// <param name="pName">Routine name under test (the [TestCase] value).</param>
     [Test]
     [TestCase('ThenOnly', 'ThenOnly')]
     [TestCase('InBlock', 'InBlock')]
@@ -47,6 +48,7 @@ type
     [TestCase('CallThen', 'CallThen')]
     procedure ControlIsOneCall(const pName: string);
     /// <summary>DEFECT: a bare call as a branch of a statement-level exprIf is exactly one call.</summary>
+    /// <param name="pName">Routine name under test (the [TestCase] value).</param>
     [Test]
     [TestCase('StmtThen', 'StmtThen')]
     [TestCase('StmtElse', 'StmtElse')]
@@ -61,6 +63,7 @@ type
     /// <summary>Obj.DotThen in an exprIf branch is a call (3 sites).</summary>
     [Test] procedure DotThenIsThreeCalls;
     /// <summary>SIBLINGS: ifElse condition and expression-position exprIf operands are reads, not calls.</summary>
+    /// <param name="pName">Routine name under test (the [TestCase] value).</param>
     [Test]
     [TestCase('CondIfElse', 'CondIfElse')]
     [TestCase('CondExpr', 'CondExpr')]
@@ -69,6 +72,7 @@ type
     [TestCase('LLocal', 'LLocal')]
     procedure SiblingIsReadNotCall(const pName: string);
     /// <summary>find-callers resolves the exprIf branches.</summary>
+    /// <param name="pName">Routine name under test (the [TestCase] value).</param>
     [Test]
     [TestCase('StmtThen', 'StmtThen')]
     [TestCase('StmtElse', 'StmtElse')]

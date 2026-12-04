@@ -8,7 +8,7 @@ interface
 implementation
 
 uses
-  DLT.T2d2.Coverage,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2d: area manifest: linked for the unit's initialization (DUnitX fixture registration)
-  DLT.T2d2.CyclefixPpRegionsIdentity;  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2d: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.T2d2.Coverage,  // dl:ok unused-unit-in-uses@8bf8 -- REVIEWED 2026-12-03 DTEST2d: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.T2d2.CyclefixPpRegionsIdentity;  // dl:ok unused-unit-in-uses@6c38 -- REVIEWED 2026-12-03 DTEST2d: area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.

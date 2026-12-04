@@ -38,8 +38,7 @@ implementation
 uses
   System.SysUtils,
   System.IOUtils,
-  Winapi.Windows,
-  DLT.T2g1.Common;
+  Winapi.Windows;
 
 const
   LIVE_DB = 'C:\Projects\DB\ORM3\CLIENT\_D-RAG\Micronite2027.sqlite';  // dl:ok hardcoded-absolute-path@6691 -- REVIEWED 2026-12-03 DTEST2g: stat-only guard on the live index, as the runner G1 check

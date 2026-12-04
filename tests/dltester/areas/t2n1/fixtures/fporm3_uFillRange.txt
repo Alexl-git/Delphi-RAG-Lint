@@ -1,0 +1,44 @@
+unit uFillRange;
+
+interface
+
+procedure FpSameRange(AFlag: Boolean);
+procedure TpShorterRange(AFlag: Boolean);
+
+implementation
+
+procedure FpSameRange(AFlag: Boolean);
+const
+  PlanCols: array[0..3] of string = ('A', 'B', 'C', 'D');
+var
+  Fields: array[0..3] of Integer;
+  I     : Integer;
+  S     : Integer;
+begin
+  S:= 0;
+  for I:= 0 to High(PlanCols) do
+    Fields[I]:= Length(PlanCols[I]);
+  if AFlag then
+    for I:= 0 to High(PlanCols) do
+      S:= S + Fields[I];
+  if S > 0 then Exit;
+end;
+
+procedure TpShorterRange(AFlag: Boolean);
+const
+  PlanCols: array[0..2] of string = ('A', 'B', 'C');
+var
+  Fields: array[0..3] of Integer;
+  I     : Integer;
+  S     : Integer;
+begin
+  S:= 0;
+  for I:= 0 to High(PlanCols) do
+    Fields[I]:= Length(PlanCols[I]);
+  if AFlag then
+    for I:= 0 to 3 do
+      S:= S + Fields[I]; // TP
+  if S > 0 then Exit;
+end;
+
+end.

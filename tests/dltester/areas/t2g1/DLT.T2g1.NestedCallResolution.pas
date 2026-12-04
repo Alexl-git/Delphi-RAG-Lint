@@ -37,8 +37,7 @@ implementation
 uses
   System.SysUtils,
   System.JSON,
-  System.Generics.Collections,
-  DLT.T2g1.Common;
+  System.Generics.Collections;
 
 const
   SRC = 'unit nestcall;'#10'interface'#10'type'#10'  TBase = class'#10'  public'#10'    procedure Ping; virtual;'#10'    procedure Pong(const S: string); virtual;'#10'  end;'#10 +

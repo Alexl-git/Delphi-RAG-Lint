@@ -32,7 +32,7 @@ implementation
 
 uses
   System.SysUtils,
-  DLT.T2m1.Common,
+  DLT.TwinKit,
   System.Generics.Collections;
 
 type
@@ -62,30 +62,30 @@ begin
     Fx.CopyFixture('tests\lint-project\taint156', 'fx');
     var Cfg: string:= Fx.P('fx\taint156.config.json');
     Fx.Put('nosrc.json', '{"taint":{"sources":[],"sinks":[{"id":"t156-deser","rule":"taint-deserialization","name":"ReadComponentText","kind":"call","args":[0]}]}}');
-    TT2m.Eng(Fx, ['index', Fx.P('fx'), '--db', Fx.Db]);
+    TTwinKit.Eng(Fx, ['index', Fx.P('fx'), '--db', Fx.Db]);
     var Common: TArray<string>:= ['lint-all', '--db', Fx.Db, '--quiet'];
-    var All: TArray<TMFind>:= TT2m.RulePrefix(TT2m.Lint(Fx, Common + ['--config', Cfg, '--enable', 'taint-log']), 'taint-');
+    var All: TArray<TTwinFind>:= TTwinKit.RulePrefix(TTwinKit.Lint(Fx, Common + ['--config', Cfg, '--enable', 'taint-log']), 'taint-');
     for var P: TPos in Wants do
     begin
-      var H: TArray<TMFind>:= TT2m.At(All, P.Rule, P.Line);
+      var H: TArray<TTwinFind>:= TTwinKit.At(All, P.Rule, P.Line);
       FRec.Add('positive ' + P.Rule + ' ' + IntToStr(P.Line), Length(H) = 1, 'got ' + IntToStr(Length(H)));
       FRec.Add('severity ' + P.Rule + ' ' + IntToStr(P.Line), (Length(H) = 1) and (H[0].Severity = P.Sev), 'got ' + (if Length(H) = 1 then H[0].Severity else 'none'));
     end;
     for var Ln: Integer in Negs do
     begin
       var N: Integer:= 0;
-      for var F: TMFind in All do
+      for var F: TTwinFind in All do
         if F.Line = Ln then
           Inc(N);
       FRec.Add('negative line ' + IntToStr(Ln), N = 0, 'a finding fired');
     end;
     FRec.Add('exactly the five positives', Length(All) = 5, 'got ' + IntToStr(Length(All)));  // dl:ok magic-literal@50fd -- REVIEWED 2026-12-04 DTEST2m: expected value copied from the runner check
-    var Def: TArray<TMFind>:= TT2m.RulePrefix(TT2m.Lint(Fx, Common + ['--config', Cfg]), 'taint-');
-    FRec.Add('taint-log is OFF by default', Length(TT2m.At(Def, 'taint-log', Wants[4].Line)) = 0, 'fired without --enable');
+    var Def: TArray<TTwinFind>:= TTwinKit.RulePrefix(TTwinKit.Lint(Fx, Common + ['--config', Cfg]), 'taint-');
+    FRec.Add('taint-log is OFF by default', Length(TTwinKit.At(Def, 'taint-log', Wants[4].Line)) = 0, 'fired without --enable');
     FRec.Add('default run keeps the two ON rules', Length(Def) = 4, 'got ' + IntToStr(Length(Def)));  // dl:ok magic-literal@f3f1 -- REVIEWED 2026-12-04 DTEST2m: expected value copied from the runner check
-    var Ctl: TArray<TMFind>:= TT2m.RulePrefix(TT2m.Lint(Fx, Common + ['--config', Fx.P('nosrc.json')]), 'taint-');
+    var Ctl: TArray<TTwinFind>:= TTwinKit.RulePrefix(TTwinKit.Lint(Fx, Common + ['--config', Fx.P('nosrc.json')]), 'taint-');
     FRec.Add('positive control no sources', Length(Ctl) = 0, 'got ' + IntToStr(Length(Ctl)));
-    var Cat: string:= TT2m.Eng(Fx, ['rules', '--json']).StdOut;
+    var Cat: string:= TTwinKit.Eng(Fx, ['rules', '--json']).StdOut;
     FRec.Add('rule listed taint-deserialization', Cat.Contains('taint-deserialization'), 'missing');
     FRec.Add('rule listed taint-html-output', Cat.Contains('taint-html-output'), 'missing');
     FRec.Add('rule listed taint-log', Cat.Contains('taint-log'), 'missing');

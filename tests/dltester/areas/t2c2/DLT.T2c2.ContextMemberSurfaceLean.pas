@@ -45,7 +45,6 @@ type
 implementation
 
 uses
-  System.SysUtils,
   System.IOUtils,
   DLT.T2c2.Common;
 

@@ -69,8 +69,6 @@ uses
   System.Generics.Collections,
   System.RegularExpressions,
   DLT.Engine,
-  DLT.Json,
-  DLT.Paths,
   DLT.WorkDir,
   DLT.T2e2.Common;
 
@@ -88,7 +86,7 @@ end;
 function SigIs(const pDb, pName, pExpected: string; out pWhy: string): Boolean;
 begin
   var N: Integer;
-  var Sig: string:= TT2f.QueryField(pDb, pName, 'signature', N);
+  var Sig: string:= TT2e2.QueryField(pDb, pName, 'signature', N);
   pWhy:= pName + ': hits=' + IntToStr(N) + ' signature=' + Sig;
   Result:= (N = 1) and (Sig = pExpected);
 end;
@@ -137,16 +135,16 @@ begin
   FO.Rec('CtB', SigIs(Db, 'ctB', '128', Why), Why);
   FO.Rec('CtC', SigIs(Db, 'ctC', '129', Why), Why);
   var N: Integer;
-  TT2f.QueryField(Db, 'NoSuchSymbolZq', 'signature', N);
+  TT2e2.QueryField(Db, 'NoSuchSymbolZq', 'signature', N);
   FO.Rec('ExactDoesNotMatchMissing', N = 0, 'hits=' + IntToStr(N));
   FO.Rec('OhA', SigIs(Db, 'ohA', '0', Why), Why);
   FO.Rec('OhB', SigIs(Db, 'ohB', '5', Why), Why);
   FO.Rec('OhForce', SigIs(Db, 'ohForce', '2147483647', Why), Why);
   FO.Rec('OlForce', SigIs(Db, 'olForce', '2147483647', Why), Why);
   FO.Rec('OdOnly', SigIs(Db, 'odOnly', '2147483647', Why), Why);
-  TT2f.QueryField(Db, 'OvfMarkerConst', 'signature', N);
+  TT2e2.QueryField(Db, 'OvfMarkerConst', 'signature', N);
   FO.Rec('MarkerConstPresent', N = 1, 'hits=' + IntToStr(N));
-  TT2f.QueryField(Db, 'uOvfMax', 'signature', N);
+  TT2e2.QueryField(Db, 'uOvfMax', 'signature', N);
   FO.Rec('UnitRowPresent', N = 1, 'hits=' + IntToStr(N));
 end;
 

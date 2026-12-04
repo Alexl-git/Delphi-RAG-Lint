@@ -55,14 +55,14 @@ uses
   System.RegularExpressions,
   Winapi.Windows,
   DLT.Engine,
-  DLT.T2j1.Common;
+  DLT.TwinKit;
 
 const
   RowSql = 'SELECT s.name AS routine, d.dst_kind, d.dst_line, d.dst_col, d.dst_index, d.dst_name, d.dst_receiver, d.src_kind, d.src_index, d.src_line, d.src_col, d.src_name, d.via_local, d.cond, d.val_class FROM data_flows d JOIN symbols s ON s.id = d.symbol_id LIMIT 100000';
   EdgeSql = 'SELECT e.kind AS kind, COALESCE(c.qualified_name, '''') AS caller, t.qualified_name AS target, e.via_text AS via, COALESCE(bf.path, '''') AS bind_path, e.bind_line AS bind_line, e.bind_col AS bind_col, e.confidence AS confidence, COALESCE(r.kind, '''') AS ref_kind, COALESCE(r.name_text, '''') AS ref_name, COALESCE(r.start_line, 0) AS ref_line FROM indirect_edges e JOIN symbols t ON t.id = e.target_symbol_id LEFT JOIN symbols c ON c.id = e.caller_symbol_id LEFT JOIN refs r ON r.id = e.ref_id LEFT JOIN files bf ON bf.id = e.bind_file_id ORDER BY e.id';
 
 /// <summary>The rows of pRows among the row numbers pIdx, as a new row set.</summary>
-function Pick(const pRows: TJRows; const pIdx: TArray<Integer>): TJRows;
+function Pick(const pRows: TTwinRows; const pIdx: TArray<Integer>): TTwinRows;
 begin
   Result.Cols:= pRows.Cols;
   Result.Rows:= nil;
@@ -91,18 +91,18 @@ begin
       end;
     FRec.Add('markers', Mk.Count = 23, 'markers=' + IntToStr(Mk.Count));  // dl:ok large-magic-number@971d, magic-literal@971d -- REVIEWED 2026-12-03 DTEST2j: the row limit of the runner sql query; REVIEWED 2026-12-03 DTEST2j: the literal is the runner expected value (count, line or column of its fixture), kept as written for 1:1 comparison with the .ps1
     var Db: string:= Fx.P('a.sqlite');
-    FRec.Add('index', TT2j.Eng(Fx, ['index', Src, '--db', Db]).ExitCode = 0, 'index did not exit 0');
-    var All: TJRows:= TT2j.Sql(Fx, Db, RowSql);
+    FRec.Add('index', TTwinKit.Eng(Fx, ['index', Src, '--db', Db]).ExitCode = 0, 'index did not exit 0');
+    var All: TTwinRows:= TTwinKit.Sql(Fx, Db, RowSql);
     FRec.Add('rows', All.Count > 0, 'rows=' + IntToStr(All.Count));
-    var Rz: TJRows:= Pick(All, All.Idx(['dst_kind', 'raise']));
-    var Ex: TJRows:= Pick(All, All.Idx(['src_kind', 'except']));
-    var Of_: TFunc<string, TJRows>:= function(pName: string): TJRows
+    var Rz: TTwinRows:= Pick(All, All.Idx(['dst_kind', 'raise']));
+    var Ex: TTwinRows:= Pick(All, All.Idx(['src_kind', 'except']));
+    var Of_: TFunc<string, TTwinRows>:= function(pName: string): TTwinRows
       begin
         Result:= Pick(All, All.OfRoutine('routine', pName));
       end;
     // R raise rows
     FRec.Add('R-RaiseArg', Of_('RaiseArg').Has(['dst_kind', 'raise', 'dst_line', Ln('M-RAISE'), 'dst_name', 'EProbe', 'dst_index', '0', 'dst_receiver', '', 'src_kind', 'param', 'src_index', '0', 'val_class', '', 'via_local', '0']), 'RaiseArg raise row');
-    var T: TJRows:= Pick(Of_('RaiseFmt'), Of_('RaiseFmt').Idx(['dst_kind', 'raise', 'dst_line', Ln('M-FMT'), 'dst_name', 'EProbe', 'dst_index', '1']));
+    var T: TTwinRows:= Pick(Of_('RaiseFmt'), Of_('RaiseFmt').Idx(['dst_kind', 'raise', 'dst_line', Ln('M-FMT'), 'dst_name', 'EProbe', 'dst_index', '1']));
     FRec.Add('R-FmtStr', T.Has(['src_kind', 'param', 'src_index', '0', 'val_class', '']), 'the string param does not reach CreateFmt argument 1');
     FRec.Add('R-FmtInt', T.Has(['src_kind', 'param', 'src_index', '1', 'val_class', 'int']), 'the Integer param does not reach it as a value row');
     FRec.Add('R-Qualified', Of_('RaiseQualified').Has(['dst_kind', 'raise', 'dst_line', Ln('M-QUAL'), 'dst_name', 'EProbe', 'dst_receiver', 'uExtB2', 'dst_index', '0', 'src_kind', 'param']), 'qualified raise row');
@@ -114,7 +114,7 @@ begin
     FRec.Add('H-Log', Of_('HandleLog').Has(['dst_kind', 'arg', 'dst_name', 'Sink', 'dst_line', Ln('M-ON-SINK'), 'dst_index', '0', 'src_kind', 'except', 'src_name', 'EProbe', 'src_line', Ln('M-ON'), 'src_index', '-1', 'val_class', '', 'via_local', '0']), 'Sink(E.Message) arg row');
     FRec.Add('H-Result', Of_('HandleResult').Has(['dst_kind', 'result', 'src_kind', 'except', 'src_name', 'EOther', 'src_line', Ln('M-RES-ON'), 'via_local', '1']), 'Result through a local');
     FRec.Add('H-Bare', Of_('BareExcept').Has(['dst_kind', 'arg', 'dst_name', 'Sink', 'dst_line', Ln('M-BARE-SINK'), 'src_kind', 'except', 'src_name', '', 'src_line', Ln('M-BARE')]), 'ExceptObject in a bare except');
-    var Nest: TJRows:= Pick(Of_('Nested'), Of_('Nested').Idx(['dst_kind', 'arg', 'src_kind', 'except']));
+    var Nest: TTwinRows:= Pick(Of_('Nested'), Of_('Nested').Idx(['dst_kind', 'arg', 'src_kind', 'except']));
     FRec.Add('H-NestOuter', Nest.Has(['dst_line', Ln('M-OUTER-SINK'), 'src_name', 'EProbe', 'src_line', Ln('M-OUTER-ON')]), 'outer sink does not read the outer object');
     FRec.Add('H-NestInner', Nest.Has(['dst_line', Ln('M-INNER-SINK'), 'src_name', 'EOther', 'src_line', Ln('M-INNER-ON')]), 'inner sink does not read the inner object');
     // N negatives
@@ -174,7 +174,7 @@ begin
       begin
         SetEnvironmentVariable('DRAGLINT_INDIRECT_LOG', '1');
         try
-          var R: TDLRunResult:= TT2j.Eng(Fx, ['index', Fx.Work, '--db', Db]);
+          var R: TDLRunResult:= TTwinKit.Eng(Fx, ['index', Fx.Work, '--db', Db]);
           Result:= IntToStr(R.ExitCode) + '|' + R.Both;
         finally
           SetEnvironmentVariable('DRAGLINT_INDIRECT_LOG', nil);
@@ -182,8 +182,8 @@ begin
       end;
     var Log1: string:= Idx();
     var Rc1: Integer:= StrToIntDef(Log1.Substring(0, Log1.IndexOf('|')), -1);
-    var NFiles: TJRows:= TT2j.Sql(Fx, Db, 'SELECT COUNT(*) AS n FROM files', '1000');
-    var E: TJRows:= TT2j.Sql(Fx, Db, EdgeSql, '1000');
+    var NFiles: TTwinRows:= TTwinKit.Sql(Fx, Db, 'SELECT COUNT(*) AS n FROM files', '1000');
+    var E: TTwinRows:= TTwinKit.Sql(Fx, Db, EdgeSql, '1000');
     FRec.Add('VAC-index', (Rc1 = 0) and (NFiles.Count = 1) and (StrToIntDef(NFiles.Cell(0, 'n'), 0) >= 4), 'rc ' + IntToStr(Rc1));  // dl:ok magic-literal@724b -- REVIEWED 2026-12-03 DTEST2j: the literal is the runner expected value (count, line or column of its fixture), kept as written for 1:1 comparison with the .ps1
     FRec.Add('VAC-rows', E.Count > 0, 'rows=' + IntToStr(E.Count));
     FRec.Add('VAC-log', TRegEx.IsMatch(Log1, '(^|\n)indirect: method-pointer=\d+ event=\d+'), 'the pass printed no counters line');
@@ -253,15 +253,15 @@ begin
     begin
       if (E.Cell(I, 'ref_kind') <> '') and (E.Cell(I, 'ref_kind') <> 'call') then
         Inc(BadRef);
-      if not TT2j.Has(['method-pointer', 'event', 'dfm-event', 'callback-arg'], E.Cell(I, 'kind')) then
+      if not TTwinKit.Has(['method-pointer', 'event', 'dfm-event', 'callback-arg'], E.Cell(I, 'kind')) then
         Inc(BadKind);
-      if not TT2j.Has(['resolved', 'by-name'], E.Cell(I, 'confidence')) then
+      if not TTwinKit.Has(['resolved', 'by-name'], E.Cell(I, 'confidence')) then
         Inc(BadConf);
       Keys:= Keys + [E.Cell(I, 'kind') + '|' + E.Cell(I, 'caller') + '|' + E.Cell(I, 'target') + '|' + E.Cell(I, 'bind_path') + '|' + E.Cell(I, 'bind_line') + '|' + E.Cell(I, 'bind_col') + '|' + E.Cell(I, 'ref_line')];
     end;
     FRec.Add('N3', BadRef = 0, 'ref_id that is not a call ref: ' + IntToStr(BadRef));
     FRec.Add('N4', (BadKind = 0) and (BadConf = 0), 'bad kind ' + IntToStr(BadKind) + ' bad confidence ' + IntToStr(BadConf));
-    FRec.Add('N5', Length(TT2j.Dups(Keys)) = 0, 'duplicate rows: ' + TT2j.Join(TT2j.Dups(Keys)));
+    FRec.Add('N5', Length(TTwinKit.Dups(Keys)) = 0, 'duplicate rows: ' + TTwinKit.Join(TTwinKit.Dups(Keys)));
     // R1: a second run over a touched unit replaces the table
     var Before: TArray<string>:= nil;
     for var I: Integer:= 0 to E.Count - 1 do
@@ -270,7 +270,7 @@ begin
     var B: string:= Fx.P('uIndB.pas');
     TFile.AppendAllText(B, #13#10 + '{ touched }', TEncoding.ASCII);
     var Log2: string:= Idx();
-    var E2b: TJRows:= TT2j.Sql(Fx, Db, EdgeSql, '1000');  // dl:ok duplicate-code@ad79 -- REVIEWED 2026-12-03 DTEST2j: the near-identical blocks are the twins of the runner Where-Object calls
+    var E2b: TTwinRows:= TTwinKit.Sql(Fx, Db, EdgeSql, '1000');  // dl:ok duplicate-code@b8e9 -- REVIEWED 2026-12-03 DTEST2j: the near-identical blocks are the twins of the runner Where-Object calls
     var After: TArray<string>:= nil;
     for var I: Integer:= 0 to E2b.Count - 1 do
       After:= After + [E2b.Cell(I, 'kind') + '|' + E2b.Cell(I, 'caller') + '|' + E2b.Cell(I, 'target') + '|' + E2b.Cell(I, 'bind_line') + '|' + E2b.Cell(I, 'ref_line')];

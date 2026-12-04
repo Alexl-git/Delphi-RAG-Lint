@@ -32,7 +32,7 @@ implementation
 
 uses
   System.SysUtils,
-  DLT.T2m1.Common,
+  DLT.TwinKit,
   DLT.T2m1.Fire;
 
 procedure TDLT2m1Oob1Test.SetupFixture;
@@ -43,14 +43,14 @@ begin
   try
     Fx.CopyFixture('tests\fixtures\v156\OOB1', 'src');
     Fx.Put('cfg.json', '{}');
-    TT2m.Eng(Fx, ['index', Fx.P('src'), '--db', Fx.Db]);
-    var All: TArray<string>:= TT2m.Keys(TT2m.Lint(Fx, ['lint-all', '--db', Fx.Db, '--config', Fx.P('cfg.json')]));
+    TTwinKit.Eng(Fx, ['index', Fx.P('src'), '--db', Fx.Db]);
+    var All: TArray<string>:= TTwinKit.Keys(TTwinKit.Lint(Fx, ['lint-all', '--db', Fx.Db, '--config', Fx.P('cfg.json')]));
     var Leak: TArray<string>:= nil;
     for var K: string in All do
       if K.EndsWith(' field-could-be-local') or K.EndsWith(' repeated-string-literal') then
         Leak:= Leak + [K];
-    FRec.Add('neither rule fires without --rule', Length(Leak) = 0, TT2m.Join(Leak));
-    var Cat: string:= TT2m.Eng(Fx, ['rules', '--json']).StdOut;
+    FRec.Add('neither rule fires without --rule', Length(Leak) = 0, TTwinKit.Join(Leak));
+    var Cat: string:= TTwinKit.Eng(Fx, ['rules', '--json']).StdOut;
     FRec.Add('catalogue field-could-be-local', Cat.Contains('"field-could-be-local"'), 'rules --json does not list field-could-be-local');
     FRec.Add('catalogue repeated-string-literal', Cat.Contains('"repeated-string-literal"'), 'rules --json does not list repeated-string-literal');
   finally

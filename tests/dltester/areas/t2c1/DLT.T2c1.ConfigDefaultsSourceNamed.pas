@@ -87,7 +87,6 @@ uses
   System.RegularExpressions,
   DLT.FX,
   DLT.Process,
-  DLT.Paths,
   DLT.WorkDir;
 
 function TDLT2cConfigSourceNamedTest.FirstLineStarting(const pText, pPrefix: string): string;

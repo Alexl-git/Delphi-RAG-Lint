@@ -92,7 +92,6 @@ uses
   System.SysUtils,
   System.IOUtils,
   System.Generics.Collections,
-  System.Generics.Defaults,
   System.RegularExpressions,
   DLT.WorkDir,
   DLT.Doc1.Util;
