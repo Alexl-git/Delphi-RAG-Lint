@@ -1,7 +1,7 @@
 {
-  "product": "1.64.0-alpha",
-  "extractor": "1.63.0-alpha",
-  "resolver": "1.63.0-alpha",
+  "product": "1.65.0-alpha",
+  "extractor": "1.65.0-alpha",
+  "resolver": "1.65.0-alpha",
   "schema": 28,
   "groups": [
     {
@@ -2709,7 +2709,7 @@
       "status": "shipped",
       "since": "0.1.0-alpha",
       "summary": "Lists callers of a routine by name, with an option to restrict results to precise, resolved callers",
-      "intro": "Read this to see who calls a routine. Give it the bare member name; with --resolved it keeps only precise, resolved callers and also shows who reads or writes a property or field.",
+      "intro": "Read this to see who calls a routine. Give it the bare member name; with --resolved it keeps only precise, resolved callers and also shows who reads or writes a property or field. With `--receiver-type <mask>` (1.65) it keeps only the call sites whose receiver's static type matches, library-bound sites included; the MCP find_callers tool takes receiver_type.",
       "wikiPage": "query-find-callers",
       "surfaces": [
         {
@@ -2736,10 +2736,14 @@
             {
               "name": "--json",
               "summary": "every row ends with a derived \"resolution\" key: exact | ambiguous | external | name-only (text totals: N callers (a exact, b name-only)); a site that reaches the target only through an interface method also carries \"via\", \"via_kind\" and, for an ambiguous implements edge, \"via_edge\" (RB-5), placed before \"resolution\"; with --resolved every row also carries \"path\" (the full path of the caller file; \"file\" stays the bare name), before \"resolution\" (Q-RESOLVED-PATH), and the text rows print (full path:line)"
+            },
+            {
+              "name": "--receiver-type",
+              "arg": "<type|qname|mask>"
             }
           ],
           "helpOrder": 3,
-          "help": ["  drag-lint query find-callers --name  <callee-name>  [--context N] [--resolved] [--db ...] [--json]", "                               --resolved: precise callers via resolved call_edges (grouped by target, certain|ambiguous);", "                                 a PROPERTY/FIELD name lists its bound accesses [certain, read|write];", "                                 an ENUM VALUE name lists each bound read [certain, read] (resolver 1.6.0-alpha)", "                               EXIT 0 = callers listed, 1 = ZERO callers (a valid answer, not an error;", "                               --json prints []), 2 = usage error or a missing/stale --db. See \"Exit codes\" below.", "                               --json: every row ends with \"resolution\": exact|ambiguous|external|name-only (derived; XERJ item 3); --resolved rows also carry \"path\" = the full path of the caller file (\"file\" stays the bare name), before \"resolution\"", "                               a FIELD name also lists its write sites, each row tagged [read] or [write].", "                               a method reached only THROUGH an interface lists those sites as a separate \"via IFoo.Bar dispatch\" group;", "                                 --json rows gain \"via\" (interface method QName), \"via_kind\" (\"interface\") and, when the implements edge is ambiguous, \"via_edge\" (RB-5)", "  drag-lint query --kind <k> --all [--public] [--db ...] [--json]   (list EVERY symbol of one kind -- no name, no doc clause, no row cap; e.g. every unit in a DB)"]
+          "help": ["  drag-lint query find-callers --name  <callee-name>  [--context N] [--resolved] [--db ...] [--json]", "  drag-lint query find-callers --name <callee> --receiver-type <type|qname|mask> [--db ...] [--json]", "                               only the call sites whose RECEIVER's static type matches (case-insensitive; * ? masks);", "                               resolved (call_edges) and library-bound (refs.external_target, [external]) sites; implies --resolved (1.65)", "  drag-lint query regions [--in <path|tail|mask>] [--region <id|key|mask>] [--list] [--db ...] [--json]", "                               the indexed symbols per {$REGION} of each unit (e.g. DB-RAD regions): count, or names with --list;", "                               a body-fragment region names its enclosing routine (\"inside X\"); --region \"DB-RAD 4\" matches \"DB-RAD 4 hash=..\"; exit 1 = none (1.65)", "                               --resolved: precise callers via resolved call_edges (grouped by target, certain|ambiguous);", "                                 a PROPERTY/FIELD name lists its bound accesses [certain, read|write];", "                                 an ENUM VALUE name lists each bound read [certain, read] (resolver 1.6.0-alpha)", "                               EXIT 0 = callers listed, 1 = ZERO callers (a valid answer, not an error;", "                               --json prints []), 2 = usage error or a missing/stale --db. See \"Exit codes\" below.", "                               --json: every row ends with \"resolution\": exact|ambiguous|external|name-only (derived; XERJ item 3); --resolved rows also carry \"path\" = the full path of the caller file (\"file\" stays the bare name), before \"resolution\"", "                               a FIELD name also lists its write sites, each row tagged [read] or [write].", "                               a method reached only THROUGH an interface lists those sites as a separate \"via IFoo.Bar dispatch\" group;", "                                 --json rows gain \"via\" (interface method QName), \"via_kind\" (\"interface\") and, when the implements edge is ambiguous, \"via_edge\" (RB-5)", "  drag-lint query --kind <k> --all [--public] [--db ...] [--json]   (list EVERY symbol of one kind -- no name, no doc clause, no row cap; e.g. every unit in a DB)"]
         },
         {
           "type": "ide-menu",
@@ -2761,10 +2765,56 @@
       ],
       "notes": "issued by the plugin from TDragLintCodeLensCache.PopulateOnce (DragLint.Plugin.CodeLensCache.pas)",
       "verified": {
-        "date": "2026-11-04",
+        "date": "2026-12-03",
         "by": "ENGINE",
-        "build": "1.42.0-alpha",
-        "surfaceHash": "0816dd15a72012227407c91fd635d46d9c40f1881a93a845f078ba21e66b864b"
+        "build": "1.65.0-alpha",
+        "surfaceHash": "19e8c7219802923ee14c9c30d12b8683ac02b200d1a06dae7cb2c3ceae50903e"
+      }
+    },
+    {
+      "id": "query-regions",
+      "title": "query regions",
+      "group": "search-navigation",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "1.65.0-alpha",
+      "summary": "Counts or lists the indexed symbols inside each REGION of a unit, e.g. the DB-RAD regions of generated ORM code",
+      "intro": "Read this to see what a region holds before regenerating or adopting it. --region matches an id, a key or a mask; a body-fragment region names its enclosing routine.",
+      "wikiPage": "query-regions",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "query",
+          "sub": "regions",
+          "example": "drag-lint query regions --file <unit mask> --region <id> --list --db <db>",
+          "usage": "drag-lint query regions [--in <path|tail|mask>] [--region <id|key|mask>] [--list] [--db ...] [--json]",
+          "flags": [
+            {
+              "name": "--in",
+              "arg": "<path|tail|mask>"
+            },
+            {
+              "name": "--region",
+              "arg": "<id|key|mask>"
+            },
+            {
+              "name": "--list"
+            },
+            {
+              "name": "--db"
+            },
+            {
+              "name": "--json"
+            }
+          ]
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-03",
+        "by": "ENGINE",
+        "build": "1.65.0-alpha",
+        "surfaceHash": "f0db563a61e7f7462e2e54018d11efc026eb03ae0fcbebcebf8f89c0c7a3972a"
       }
     },
     {
@@ -3605,7 +3655,7 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "1.37.0-alpha",
-      "summary": "lint --fix repairs findings of the 132 fixable rules; --json reports per finding whether it was applied; lint accepts a folder",
+      "summary": "lint --fix repairs findings of the 136 fixable rules; --json reports per finding whether it was applied; lint accepts a folder",
       "intro": "Read this when you want drag-lint to repair findings instead of only reporting them. A dry run shows the edits, --apply writes them, and the JSON result says for each finding whether a fix was applied.",
       "wikiPage": "autofix-wave",
       "surfaces": [
@@ -3617,9 +3667,9 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-03",
         "by": "ENGINE",
-        "build": "1.61.0-alpha",
+        "build": "1.65.0-alpha",
         "surfaceHash": "f3d9fc9fe5ed09d8fbce71d2ba38a284de00a9f5e0e543ce31ff1626797258cb"
       }
     },
@@ -5741,6 +5791,171 @@
       }
     },
     {
+      "id": "lint-rules-165",
+      "title": "Lint rules new in 1.65",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "1.65.0-alpha",
+      "summary": "New lint rules from the 1.65 research wave: bug patterns, thread start, secrets, division-by-zero flow, enum shapes and field-repository drift",
+      "intro": "Read this to see what 1.65 added to the rule catalog and which rules are ON by default; the ON ones were measured at 0 findings on three real project copies.",
+      "wikiPage": "lint-rules-165",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule fillchar-args-swapped"
+        },
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule memory-op-count-exceeds-buffer"
+        },
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule loop-var-too-narrow"
+        },
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule sql-add-without-clear"
+        },
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule thread-configured-after-start"
+        },
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule thread-start-in-constructor"
+        },
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule waitfor-synchronize-deadlock"
+        },
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule assign-override-unsafe-cast"
+        },
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule compare-result-equals-literal"
+        },
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule waitfor-result-ignored"
+        },
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule loop-index-exceeds-static-array"
+        },
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule setfocus-in-formcreate"
+        },
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule shift-count-out-of-range"
+        },
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule sizeof-managed-type"
+        },
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule secret-literal-value"
+        },
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule catch-all-not-handled"
+        },
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule division-by-zero-flow"
+        },
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule enum-raw-literal"
+        },
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule enum-explicit-values-no-rtti"
+        },
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule const-group-enum"
+        },
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule repo-derived-field-editable"
+        },
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule repo-handler-orphan"
+        },
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule repo-key-field-drift"
+        },
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule repo-generator-drift"
+        },
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule repo-enum-drift"
+        },
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule repo-displayformat-drift"
+        },
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule repo-visible-drift"
+        },
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule repo-field-unused"
+        },
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule repo-constraint-without-message"
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-03",
+        "by": "ENGINE",
+        "build": "1.65.0-alpha",
+        "surfaceHash": "cc21b48a0d02a7084112bf9c98d40bf1f85b47d449289eaecccaa546ed1298a8"
+      }
+    },
+    {
       "id": "ref-type-rules",
       "title": "Lint rules on the static type of a reference",
       "group": "linting",
@@ -7083,12 +7298,12 @@
     },
     {
       "id": "di-container-rules",
-      "title": "Spring4D container rules: unregistered resolve, duplicate, dead registrations",
+      "title": "Spring4D container rules: resolve, registration, captive and build order",
       "group": "linting",
       "owner": "ENGINE",
       "status": "shipped",
       "since": "1.64.0-alpha",
-      "summary": "Four project-wide Spring4D container rules: unregistered Resolve, duplicate registration, unreachable configuration, impl not implementing",
+      "summary": "Eight Spring4D container rules: unregistered Resolve, duplicate/dead registrations, impl not implementing, captive dependency, hot-handler Resolve, build order",
       "intro": "Read this to see what the four dependency-injection rules report, how they decide that a registration or a resolve actually runs, and what they deliberately leave alone.",
       "wikiPage": "di-container-rules",
       "surfaces": [
@@ -7111,14 +7326,34 @@
           "type": "cli",
           "verb": "lint-all",
           "example": "drag-lint lint-all --db <project.sqlite> --rule di-impl-not-implementing"
+        },
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <project.sqlite> --rule di-captive-dependency"
+        },
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <project.sqlite> --rule di-resolve-in-hot-handler"
+        },
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <project.sqlite> --rule di-build-missing"
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --rule di-register-after-build"
         }
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-02",
+        "date": "2026-12-03",
         "by": "ENGINE",
-        "build": "1.64.0-alpha",
-        "surfaceHash": "8d49127cb764d28149f5db1251c43654ce93e40fbbfb25955256c60713870e01"
+        "build": "1.65.0-alpha",
+        "surfaceHash": "40f9e953ece4a502279b655657ded8eb5cc935b50911f68be3f6c25143d67b40"
       }
     },
     {
@@ -13711,7 +13946,7 @@
             }
           ],
           "helpOrder": 11,
-          "help": ["  drag-lint ask <question>     --target <T> [--project <P.dproj> | --in <U.pas> | --db <idx>] [--to <B>] [--server-db <idx>]", "                               [--sql-db <idx>] [--counterpart-db <idx>] [--depth N] [--cap N] [--surface-cap N] [--control <C>]", "                               [--mode write|read|both] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale]", "                               [--plain] [--open] [--resolve-only]   one report question (39 ids; `ask --help` lists them) as text:", "                               the DocInsight remarks block, or with --plain the plain answer. Every question answers in-process", "                               (no PowerShell). Exit 0 answered, 1 refused, 2 setup, 3 stale index.", "                               --question <id> is the same as the positional <question>.", "                               --since / --min-support: change-coupling only (the history read; the least shared commits of a pair).", "                               --counterpart-db: the other index of crosses-boundary, sent-not-handled and architecture-delta (--db is the AFTER index)."]
+          "help": ["  drag-lint ask <question>     --target <T> [--project <P.dproj> | --in <U.pas> | --db <idx>] [--to <B>] [--server-db <idx>]", "                               [--sql-db <idx>] [--counterpart-db <idx>] [--depth N] [--cap N] [--surface-cap N] [--control <C>]", "                               [--mode write|read|both] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale]", "                               [--plain] [--open] [--resolve-only]   one report question (41 ids; `ask --help` lists them) as text:", "                               the DocInsight remarks block, or with --plain the plain answer. Every question answers in-process", "                               (no PowerShell). Exit 0 answered, 1 refused, 2 setup, 3 stale index.", "                               --question <id> is the same as the positional <question>.", "                               --since / --min-support: change-coupling only (the history read; the least shared commits of a pair).", "                               --counterpart-db: the other index of crosses-boundary, sent-not-handled and architecture-delta (--db is the AFTER index)."]
         },
         {
           "type": "ide-menu",
@@ -13736,10 +13971,10 @@
         }
       ],
       "verified": {
-        "date": "2026-11-29",
+        "date": "2026-12-03",
         "by": "ENGINE",
-        "build": "1.58.0-alpha",
-        "surfaceHash": "9614404aad600ffc66bd7141923b0697cb10b459826ba49ef43c6850e779ee06"
+        "build": "1.65.0-alpha",
+        "surfaceHash": "5b8a487644b91e19f1c98055058d82df38fb410e4bf4e555be09aa90e63372b6"
       }
     },
     {
@@ -13860,10 +14095,10 @@
       ],
       "family": "chart-questions",
       "verified": {
-        "date": "2026-11-29",
+        "date": "2026-12-03",
         "by": "ENGINE",
-        "build": "1.58.0-alpha",
-        "surfaceHash": "9614404aad600ffc66bd7141923b0697cb10b459826ba49ef43c6850e779ee06"
+        "build": "1.65.0-alpha",
+        "surfaceHash": "5b8a487644b91e19f1c98055058d82df38fb410e4bf4e555be09aa90e63372b6"
       },
       "homeOrder": 44
     },
@@ -16812,8 +17047,8 @@
       "owner": "ENGINE",
       "status": "experimental",
       "since": "1.64.0-alpha",
-      "summary": "Plans a NEW Firebird database from the repository's schema-8 facts and verifies a regenerated one; never writes an existing database",
-      "intro": "regen-plan writes a reviewable plan directory (DDL in gbak order, load map, report, plan hash) with data-losing changes BLOCKED until selected by id; regen-verify compares schema facts, procedural objects, rows, content digests, sequences and key indices; --for-swap checks the backup rule and prints the swap card. regen-build follows in 1.65.",
+      "summary": "Plans, builds and verifies a NEW Firebird database from the field repository's schema-8 facts and a source database -- never writes an existing database",
+      "intro": "regen-plan writes a reviewable plan directory (DDL in gbak order, load map, report, plan hash) with data-losing changes BLOCKED until selected by id; regen-verify compares schema facts, procedural objects, rows, content digests, sequences and key indices; --for-swap checks the backup rule and prints the swap card. regen-build (1.65) executes a reviewed plan into a NEW local file: one read-only snapshot of the source, a journal per step, an INCOMPLETE marker and --discard for a failed build, then regen-verify; ARRAY columns are refused.",
       "wikiPage": "repo-regen-db",
       "surfaces": [
         {
@@ -16883,15 +17118,50 @@
             }
           ],
           "helpOrder": 134,
-          "help": ["  drag-lint repo regen-verify   --plan-dir <plan dir> --source \"<connection>\" --target \"<connection>\" [--for-swap [--backup-manifest <file>]] [--json]   (internal, 1.64, read-only: compares a regenerated database with the plan and the source -- schema facts, procedural objects, rows, content digests, sequences, key indices; --for-swap also checks the backup rule (--backup-manifest, default %LOCALAPPDATA%\\drag-lint\\db-backups.json) and prints the swap card; exit 0 equal, 1 findings, 2 refused)"]
+          "help": ["  drag-lint repo regen-verify   --plan-dir <plan dir> --source \"<connection>\" --target \"<connection>\" [--for-swap [--backup-manifest <file>]] [--json]   (internal, 1.64, read-only: compares a regenerated database with the plan and the source -- schema facts, procedural objects, rows, content digests, sequences, key indices; --for-swap also checks the backup rule (--backup-manifest, default %LOCALAPPDATA%\\drag-lint\\db-backups.json) and prints the swap card; exit 0 equal, 1 findings, 2 refused, 2 also for a database that is missing / cannot be opened or read (reason on stderr; before 1.65: uncaught exit 3))"]
+        },
+        {
+          "type": "cli",
+          "verb": "repo",
+          "sub": "regen-build",
+          "usage": "drag-lint repo regen-build --plan-dir <plan dir> --target \"<connection of a NEW local file>\" [--source \"<connection>\"] [--seed-dir <folder of TABLE.csv>] [--apply | --discard] [--json]",
+          "flags": [
+            {
+              "name": "--plan-dir",
+              "arg": "<plan dir>"
+            },
+            {
+              "name": "--target",
+              "arg": "\"<connection of a NEW local file>\""
+            },
+            {
+              "name": "--source",
+              "arg": "\"<connection>\""
+            },
+            {
+              "name": "--seed-dir",
+              "arg": "<folder of TABLE.csv>"
+            },
+            {
+              "name": "--apply"
+            },
+            {
+              "name": "--discard"
+            },
+            {
+              "name": "--json"
+            }
+          ],
+          "helpOrder": 135,
+          "help": ["  drag-lint repo regen-build    --plan-dir <plan dir> --target \"<connection of a NEW local file>\" [--source \"<connection>\"] [--seed-dir <folder of TABLE.csv>] [--apply | --discard] [--json]   (internal, 1.65: builds a NEW Firebird database from a reviewed regen-plan directory -- domains, tables, sequences, the data load in ONE read-only snapshot of the source, keys, computed columns, checks, FKs, indices, sequence values, procedural objects, grants, comments -- then runs regen-verify; without --apply a dry run; never writes an existing database or the source; every step goes to <plan>\\journal.txt; a failed build leaves the target marked INCOMPLETE and --discard deletes only a target that plan's journal created; ARRAY columns are refused; exit 0 built and verified, 1 verify findings (dry run: BLOCKED in the plan), 2 refused or failed)"]
         }
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-02",
+        "date": "2026-12-03",
         "by": "ENGINE",
-        "build": "1.64.0-alpha",
-        "surfaceHash": "85c8fe04560de783374245de2177c9ea9df907ddd5b0c715cf1407e974279311"
+        "build": "1.65.0-alpha",
+        "surfaceHash": "714fa5a6463fb74b34254882eb959b7d8b2263b8d5b4ce9ea7dc41f56c907362"
       }
     },
     {
@@ -17274,7 +17544,7 @@
             }
           ],
           "helpOrder": 131,
-          "help": ["  drag-lint repo enum-candidates --db <index> [--db <index> ...] [--project <x.dproj>] [--repo <file.dlrepo>] [--connection \"<firebird>\"] [--fields \"A,B\"] [--json] [--output <file>]   (ORM3 E1, read-only: the columns, fields and properties that are really enums -- a CHAR(1) holding A / R, a SMALLINT holding 1 / 2 / 3 -- scored high / medium / low from the code of the indexes, the DFMs, the repository (--repo reads its ISENUM column) and the live database (--connection); a candidate with one distinct value is dropped; the used-as-enum rule (OFF by default) is the per-file view of the same facts)"]
+          "help": ["  drag-lint repo enum-candidates --db <index> [--db <index> ...] [--project <x.dproj>] [--repo <file.dlrepo>] [--connection \"<firebird>\"] [--fields \"A,B\"] [--json] [--output <file>]   (read-only: the columns, fields and properties that are really enums -- a CHAR(1) holding A / R, a SMALLINT holding 1 / 2 / 3 -- scored high / medium / low from the code of the indexes, the DFMs, the repository (--repo reads its ISENUM column) and the live database (--connection); a candidate with one distinct value is dropped; the used-as-enum rule (OFF by default) is the per-file view of the same facts)"]
         }
       ],
       "audience": "both",
@@ -17292,13 +17562,66 @@
       }
     },
     {
+      "id": "repo-alter-table-bytetag",
+      "title": "Enum columns to D_BYTETAG: repo alter-table --to-bytetag",
+      "group": "maintenance",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "1.65.0-alpha",
+      "summary": "Plans CHAR(1)/SMALLINT enum columns -> D_BYTETAG (ORM3 E3) as isql scripts with a rollback; byte = enum-gen ordinal; never runs DDL",
+      "intro": "Read this to move enum columns to the byte domain. `drag-lint repo alter-table --to-bytetag --in candidates.json --map \"ORDERS.STATUS\" --output plan` writes `alter.sql` (guards, ADD, UPDATE CASE, copy check), `rollback.sql` and `report.txt`. The byte of a code is the repo enum-gen ordinal ('A' = 65, -1 = 255) unless --map gives another; dropping the old column and a map that sends two codes to one byte are BLOCKED until their own id is in --select. It opens no database.",
+      "wikiPage": "repo-alter-table-bytetag",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "repo",
+          "sub": "alter-table",
+          "usage": "drag-lint repo alter-table --to-bytetag --in <enum-candidates.json> --map \"<T.C>[=<TEnum>][:<CODE>=<BYTE>,...][;...]\" [--select <ids|all|file>] --output <folder>",
+          "flags": [
+            {
+              "name": "--to-bytetag"
+            },
+            {
+              "name": "--in",
+              "arg": "<enum-candidates.json>"
+            },
+            {
+              "name": "--map",
+              "arg": "\"<T.C>[=<TEnum>][:<CODE>=<BYTE>,...][;...]\""
+            },
+            {
+              "name": "--select",
+              "arg": "<ids|all|file>"
+            },
+            {
+              "name": "--output",
+              "arg": "<folder>"
+            }
+          ]
+        }
+      ],
+      "audience": "both",
+      "questions": [
+        {
+          "ask": "How do I move a CHAR(1) enum column to D_BYTETAG?",
+          "command": "drag-lint repo alter-table --to-bytetag --in c.json --map \"ORDERS.STATUS\" --select all,drop-old-column:ORDERS.STATUS --output plan"
+        }
+      ],
+      "verified": {
+        "date": "2026-12-03",
+        "by": "ENGINE",
+        "build": "1.65.0-alpha",
+        "surfaceHash": "8c3f9b6640b2130715e7d54305752b4016dbb6090bf75533cd0858a3e2bc6ca4"
+      }
+    },
+    {
       "id": "enum-gen",
       "title": "Enum helper generator: repo enum-gen",
       "group": "maintenance",
       "owner": "ENGINE",
       "status": "shipped",
       "since": "1.64.0-alpha",
-      "summary": "Generates Delphi enums with record helpers and DUnitX tests from the enum candidates (ORM3 E4); ordinal = stored code, fillers for gaps, out of range raises",
+      "summary": "Generates Delphi enums with record helpers and DUnitX tests from the enum candidates; ordinal = stored code, fillers for gaps, out of range raises",
       "intro": "Read this to turn the enum-candidates report into code. `drag-lint repo enum-gen --in candidates.json --output Orm3Enums.pas` writes `Unit.pas` (an enum and a record helper per closed code set: ToByte/FromByte, ToInteger/FromInteger, ToString/FromString, ToCaption, IsValid, TryFrom*) and `UnitTests.pas` (a DUnitX round trip). The ordinal is the stored code, gaps become named fillers, a value out of range raises `E<Unit>EnumRange` (one exception class per generated unit), existing legacy enums are skipped and database values outside the set are reported.",
       "wikiPage": "enum-gen",
       "surfaces": [
@@ -17342,7 +17665,7 @@
             }
           ],
           "helpOrder": 132,
-          "help": ["  drag-lint repo enum-gen [--in <enum-candidates.json> | --db <index> ... | --project <x.dproj>] [--repo <file.dlrepo>] [--connection \"<firebird>\"] [--fields \"A,B\"] [--legacy <file.pas|dir> ...] [--output <Unit.pas>]   (ORM3 E4: writes `Unit.pas` (enum + record helper per closed code set) and `UnitTests.pas` (DUnitX round trip); ordinal = stored code, gaps become named fillers, out of range raises E<Unit>EnumRange; legacy enums skipped; no --output = unit on standard output)"]
+          "help": ["  drag-lint repo enum-gen [--in <enum-candidates.json> | --db <index> ... | --project <x.dproj>] [--repo <file.dlrepo>] [--connection \"<firebird>\"] [--fields \"A,B\"] [--legacy <file.pas|dir> ...] [--output <Unit.pas>]   (writes `Unit.pas` (enum + record helper per closed code set) and `UnitTests.pas` (DUnitX round trip); ordinal = stored code, gaps become named fillers, out of range raises E<Unit>EnumRange; legacy enums skipped; no --output = unit on standard output)"]
         }
       ],
       "audience": "both",
@@ -17683,6 +18006,73 @@
         "by": "ENGINE",
         "build": "1.55.0-alpha",
         "surfaceHash": "311e1f82b2b4f0a6e860fc239d5e686e7b0539a2e3f408ac4029b05009741104"
+      }
+    },
+    {
+      "id": "repo-adopt-regions",
+      "title": "Field repository: adopt ORM regions",
+      "group": "maintenance",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "1.65.0-alpha",
+      "summary": "Wraps the generated but unmarked code of existing ORM units in hashed DB-RAD A- regions, byte for byte, so the ORM redo can regenerate it",
+      "intro": "Read this before an ORM redo of units that carry few region markers (ORM3 SERVER / CLIENT). Only members that match the generator are marked -- also under six named legacy forms of older generators (T3); hand-edited ones are listed, or marked so they read hand-edited.",
+      "wikiPage": "repo-adopt-regions",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "repo",
+          "sub": "adopt-regions",
+          "example": "drag-lint repo adopt-regions --project <P> --server-dir <S> --client-dir <C> --code-dir <O> --json",
+          "usage": "drag-lint repo adopt-regions (--repo <file> | --project <project file>) [--code-dir <folder>] [--server-dir <folder>] [--client-dir <folder>] [--table <T,...>] [--include-edited] [--json] [--apply [--no-backup]]",
+          "flags": [
+            {
+              "name": "--repo",
+              "arg": "<file>"
+            },
+            {
+              "name": "--project",
+              "arg": "<project file>"
+            },
+            {
+              "name": "--code-dir",
+              "arg": "<folder>"
+            },
+            {
+              "name": "--server-dir",
+              "arg": "<folder>"
+            },
+            {
+              "name": "--client-dir",
+              "arg": "<folder>"
+            },
+            {
+              "name": "--table",
+              "arg": "<T,...>"
+            },
+            {
+              "name": "--include-edited"
+            },
+            {
+              "name": "--json"
+            },
+            {
+              "name": "--apply"
+            },
+            {
+              "name": "--no-backup"
+            }
+          ],
+          "helpOrder": 136,
+          "help": ["  drag-lint repo adopt-regions  (--repo <file> | --project <project file>) [--code-dir <folder>] [--server-dir <folder>] [--client-dir <folder>] [--table <T,...>] [--include-edited] [--json] [--apply [--no-backup]]   (1.65, ORM redo T4: wraps each member of the existing i/u/_SERVER/_CLIENT units -- a T... = class/interface/record declaration, a routine -- that is, whitespace aside, what the generator writes (gen-orm; the fat and the thin data service) in {$REGION 'DB-RAD A-<NAME> hash=..'} / {$ENDREGION 'DB-RAD A-<NAME>'}; every other byte kept (removing the marker lines gives the old file back); a nested DB-RAD region stays update-orm's; a hand-edited member, one inside a hand region, crossed by a region or in a conditional is listed (keep) and left unmarked; --include-edited adopts it too with the GENERATED body's hash so it reads hand-edited; a member that differs only in named legacy forms (autodoc-lines, identifier-case, param-p-prefix, end-tail-comment, dataservice-field-names, inject-attribute; T3) is adopted in strict mode with its own hash and the forms listed; a unit with a byte above 127, an open comment/string or untrusted markers is REFUSED (dry run exit 0, --apply exit 1, the other units written); at least one folder; dry run = plan + diff; --json adds adopted[], kept[], hand_members[] per unit)"]
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-03",
+        "by": "ENGINE",
+        "build": "1.65.0-alpha",
+        "surfaceHash": "e255b93b05031f387ba0ae23466b67eac0a46f73de7ac89a609fb07247e5380a"
       }
     },
     {
@@ -18264,7 +18654,7 @@
             }
           ],
           "helpOrder": 116,
-          "help": ["  drag-lint repo init           (--repo <file> | --project <project file>)   (create an empty field repository; exit 1 when the file exists)", "  drag-lint repo info           (--repo <file> | --project <project file>) [--json|--format json]   (path, schema version, rows per table, DL_META keys; exit 1 when not a repository)", "  drag-lint repo import-fb      --connection \"<Firebird connection string>\" (--repo <file> | --project <project file>) [--replace]   (copy the FIB$ registry tables; ALIGNMENT -2 becomes NULL; read-only on Firebird; --replace writes a before-import text backup first; exit 1 failure, 2 schema drift)", "  drag-lint repo seed-fb        (--connection \"<Firebird connection string>\" | --ddl <file.sql>[;...]) (--repo <file> | --project <project file>) [--apply | --select <id file>] [--json]   (fill an EMPTY repository from the Firebird schema or a DDL script; prints the change set and writes nothing unless --apply or --select; read-only on Firebird)", "  drag-lint repo refresh-schema (--connection \"<Firebird connection string>\" | --ddl <file.sql>[;...]) (--repo <file> | --project <project file>) [--apply | --select <id file>] [--json]   (re-read the schema into a filled repository as a change set: new and changed values are checked, vanished ones are unchecked deletes; hand-edited columns are never touched; no --apply = dry run; --select <id file> writes exactly the listed ids; schema 8: also column position, own default, COMPUTED BY, identity, precision, charset, collation, COMMENT ON text, CHECK text, constraint index, sequence options, tables (global temporary, external) and indices, then DL_META schema_facts_version = 8 once every fact change is applied)", "  drag-lint repo backup         (--repo <file> | --project <project file>) [--format text|sql|zip] [--output <file>]   (write a backup of the field repository: text = the diffable text file (the default, <repo>.txt), sql = an SQL script of the DDL and one INSERT per row (<repo>.sql), zip = a zip of a consistent copy of the repository file (<repo>.zip); a backup of the DATABASE is repo backup --connection)", "  drag-lint repo restore        --in <backup file> (--repo <file> | --project <project file>) [--format text|sql|zip] [--replace]   (create the repository when missing; give the --format the file was written in; a malformed or damaged backup prints a message, exits 2 and changes nothing)", "  drag-lint repo gen-memtable   --in <csv file> [--name <Name>] [--output <file>]   (Pascal source that builds the fields of a TFDMemTable from a field-definition CSV; exit 2 on a bad CSV)", "  drag-lint repo gen-param-array (--in <unit.pas> [--dfm <file>] | --project <X.dproj> --all [--only <unit,...>]) [--query <Name>] [--table <Name>] [--step-size <n>] [--progress-form <Form>] [--prepare-queries] [--plan | --apply --project <X.dproj> [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]] [--json]   (FireDAC Array-DML loop from the unit's DFM, inserted as a braced comment before the final end.; no flag prints the block, --plan the diff, --apply writes through ONE compile gate; --prepare-queries first does the IDE assistant's query preparation (each SELECT TFDQuery gets its TFDUpdateSQL INSERT SQL, ObjectView=False, no CachedUpdates; update object / schema adapter renamed ZZZ*, persistent fields removed with their declarations; .dfm + .pas diffs in --plan, both written through the gate); exit 1 a unit refused or no block, 2 bad flags or a baseline that does not build)", "  drag-lint repo gen-orm        (--repo <file> | --project <project file>) --code-dir <folder> [--table <T,...>] [--db <index>] [--library-db <db>] [--apply [--no-backup]]   (new i<T>.PAS + u<T>.PAS ORM units per repository table; --db / --library-db: each uses clause lists the unit the index says declares a symbol, the generator's table where it does not know; dry run prints the diff, --apply writes 7-bit ASCII, an existing file is first copied to <file>.BCKn; prints add to project: per new file)", "  drag-lint repo update-orm     (--repo <file> | --project <project file>) --code-dir <folder> [--server-dir <folder>] [--client-dir <folder>] [--table <T,...>] [--save-form legacy|current] [--overwrite-edited <id,...|all>] [--db <index>] [--library-db <db>] [--apply [--no-backup]]   (rewrites ONLY the DB-RAD regions of the existing i/u/_SERVER/_CLIENT units, every other byte kept -- except, with --db / --library-db, the uses clauses: a needed unit is added (uses +X), a TableTools unit is removed (uses -X) only when every name the unit uses resolves and none needs it, and a clause holding {$IFDEF} or a comment is never rewritten (its changes are listed as uses ?-X / ?+X); a region of an id it does not generate (DB-RAD 99) is hand code and kept; a unit whose markers cannot be trusted is REFUSED and left unchanged, the others are written, exit 1 with --apply (a dry run lists them, exit 0); each regenerated start marker carries the hash of its body (a legacy marker gets one on its first write), and a region whose body no longer matches its hash is hand-edited: kept and listed as REFUSED region (exit 1 with --apply) unless --overwrite-edited names it or all, or you answer YES at the console question (asked only when stdin is a console); --save-form legacy (default) = the FIELD_AS_TYPE parameter binding the ORM3 units carry, current = TableTools 2026-05-19 .Value / .AsWideMemo / Set1Byte / NULL-timestamp Clear)", "  drag-lint repo upgrade-orm-headers (--repo <file> | --project <project file>) --code-dir <folder> [--table <T,...>] [--apply [--no-backup]]   (one-time, 1.54: replaces the generated with-header of Assign / AssignTo and the unused Reader locals in the existing u<T> units, and AssignI by the overloaded Assign in each i<T> + u<T> pair (both units or neither); dry-run diff unless --apply; a hand-edited header or pair is listed and left alone; every remaining call of AssignI is listed as file(line) and never edited; run repo update-orm as well, it rewrites the regions)", "  drag-lint repo gen-dataservice (--repo <file> | --project <project file>) --server-dir <folder> --client-dir <folder> [--code-dir <folder>] [--table <T,...>] [--save-form legacy|current] [--db <index>] [--library-db <db>] [--apply [--no-backup]]   (new u<T>_SERVER.PAS + u<T>_CLIENT.PAS per table and the two DI container units; the base units uMicServerDataService / uMicClientDataService only when absent from their target folder, from --code-dir (ORM3 COMMON) and from the index: a customised copy is never overwritten, a skipped one is listed; --db / --library-db: uses clauses from the index, as gen-orm; prints add to project: per new file)", "  drag-lint repo migrate        (--repo <file> | --project <project file>) [--apply]   (schema 1 .. 7 -> 8: adds DL_TABLES_INFO, DL_INDICES, DL_INDEX_SEGMENTS, DL_ENUM_TYPES and the schema-8 fact columns of DL_FIELDS_INFO, DL_DOMAINS, DL_CONSTRAINTS, DL_GENERATORS, DL_ENUMVALUES, DL_DATASETS_INFO and DL_ERROR_MESSAGES, from schema 6 also DL_GRID_CONTAINERS (bands / layout groups), DL_FIELDS_INFO.LOOKUP_DATASET / LOOKUP_CACHE / FIELD_PROPS and DL_GRID_COLUMNS.CONTAINER_NAME / ROW_INDEX / COL_INDEX / LAYOUT, from schema 5 also DL_FIELDS_INFO.UNBOUND_KIND and DL_GRID_COLUMNS.VIEW_CLASS / CAPTION / WIDTH / EVENT_NAMES, from schema 4 also DL_FIELDS_INFO.NOTES / DERIVED_KIND and DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME / PROPERTIES, from schema 3 also DL_RELATIONS, DL_RELATION_COLUMNS and DL_FIELD_INPUTS (cross-table fields), from schema 2 also the event columns of DL_FIELDS_INFO and DL_GRID_COLUMNS, from schema 1 also CALC_BODY, DL_LAYOUT_EVENTS, DL_EXCEPTIONS, the schema-fact tables and FIELD_KIND 2 for ISCALCULATED rows; ALIGNMENT -2 becomes NULL; no --apply = dry run that changes no byte; --apply writes <repo>.before-migrate-<yyyymmdd-hhnnss>.txt first; a schema-8 file prints already at schema 8)", "  drag-lint repo check          (--repo <file> | --project <project file>) [--json]   (read-only: FIELD_KIND vs ISCALCULATED/ISLOOKUP, lookup wiring, calc and event macros, dependency cycles, ALIGNMENT, layout-event and grid-column rows; schema 4: {{ALIAS.FIELD}} inputs, their paths and bindings, relations and their parent keys; schema 8: indices and their segments, identity and computed columns, table kinds, CHECK text; exit 0 clean, 1 findings)", "  drag-lint repo paths          (--from <table> --to <table> | --stats) [--depth <n>] (--repo <file> | --project <project file>) [--json]   (read-only, 1.55: the relation paths from a home table UP to a parent table within --depth steps (default 3): FKs onto a PK / UNIQUE of the schema facts plus confirmed FORM / HAND relations; a parent with no key is never an edge; each path with its default input alias (TABLE, TABLE_2, ...) and the rule that chooses it: stored IS_DEFAULT, exactly one path, or ambiguous (asked once, never chosen by data); --stats instead counts the reachable and ambiguous table pairs at depth 1..n; exit 0 listed, 1 no path, 2 usage)", "  drag-lint repo gen-const      (--repo <file> | --project <project file>) [--unit <UnitName>] --output <file.pas> [--table <T,...>] [--datamodule <Name>] [--dry-run]   (the repository as ONE read-only Pascal unit shared by SERVER and CLIENT: constant record arrays per table; with --datamodule <Name> instead a data module unit plus its .dfm whose TFDMemTables open PRE-FILLED and read only, no fill code; default tables DL_FIELDS_INFO, DL_DATASETS_INFO, DL_ENUMVALUES, DL_ERROR_MESSAGES; writes only --output and the .dfm beside it; exit 2 on a bad --table / --unit / --datamodule / --output)", "  drag-lint repo check-const    (--repo <file> | --project <project file>) --unit-file <file.pas>   (does a unit written by gen-const still match the repository? exit 0 current, 1 stale naming the changed tables or the edited form, 2 the check could not be made; a pre-build step)", "  drag-lint repo read-dfm       --dfm <file.dfm>[;...] [--dataset <Name>] --direction dfm-to-repo (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json] [--db <project index>]   (the persistent fields of a form's datasets as a change set: data, calc, lookup, internal-calc and aggregate fields, captions / formats / widths, lookup wiring, OnCalcFields code as CALC_BODY with {{FIELD}} component macros, OnGetText / OnSetText / OnValidate / OnChange code and OnGetDisplayText / OnCustomDrawCell code of TcxGridDBTableView columns, the column order of table and banded grid views and each column's in-place editor, PropertiesClassName and its Properties.* lines as the form has them (DL_GRID_COLUMNS; the editor needs schema 5, an older repository gets a warning); code in generated DLFR regions (hashed or volatile) is not read back; needs a schema-4 repository or later (schema 7: also LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS of non-data fields); text or binary DFM, BDE or FireDAC; the table comes from UpdateTableName, TableName or a one-table SELECT, a join gives every field its own table, a calc reading several tables goes to the child end with {{ALIAS.FIELD}} inputs (alias = the table name) and DL_FIELD_INPUTS / DL_RELATIONS rows (the form's ON / WHERE joins choose the path; a join on a parent key with no FK is offered as a FORM relation, unchecked), a memory table takes the source of its AttachedTo or of a literal AttachTable / CloneCursor / CopyDataSet / CopyData / AppendData / Data := (cycle or two sources = unresolved), a link source, a lookup dataset and a grid's dataset that the module only inherits are read from the DFM of the ancestor form / data module (ancestor class from the unit beside the DFM, the one DFM of the same folder with that root class; not found or two = a warning, nothing picked), AttachTable(X.Table, ...) links to dataset X, an inherited dataset of an inherited form or module is itself read from the ancestor DFM (handler code from the unit of the form that states it), a module dmX.tblY that is not in the form's folder is found through the units the form's unit uses, in the project folder (nearest folder with a .dpr/.dproj/.dpk, up to three levels up) and below it, folders starting with __ or . left out, two candidates = a warning, nothing picked, anything else is listed as UNRESOLVED; with --dataset --json also lists the persistent fields and the repository fields of the table; --db <project index> = the index the lineage facts are read from: a persistent data field without a table column that code fills from other fields is proposed as insert DL_FIELDS_INFO T|F: derived(direct|aggregate); inputs {{..}} + insert DL_FIELD_INPUTS T|F||ALIAS, all unchecked (write them with --select), without it one warning lineage: skipped (no index); no --apply = dry run; exit 1 read / apply failure, 2 usage or a bad --select file)"]
+          "help": ["  drag-lint repo init           (--repo <file> | --project <project file>)   (create an empty field repository; exit 1 when the file exists)", "  drag-lint repo info           (--repo <file> | --project <project file>) [--json|--format json]   (path, schema version, rows per table, DL_META keys; exit 1 when not a repository)", "  drag-lint repo import-fb      --connection \"<Firebird connection string>\" (--repo <file> | --project <project file>) [--replace]   (copy the FIB$ registry tables; ALIGNMENT -2 becomes NULL; read-only on Firebird; --replace writes a before-import text backup first; exit 1 failure, 2 schema drift)", "  drag-lint repo seed-fb        (--connection \"<Firebird connection string>\" | --ddl <file.sql>[;...]) (--repo <file> | --project <project file>) [--apply | --select <id file>] [--json]   (fill an EMPTY repository from the Firebird schema or a DDL script; prints the change set and writes nothing unless --apply or --select; read-only on Firebird)", "  drag-lint repo refresh-schema (--connection \"<Firebird connection string>\" | --ddl <file.sql>[;...]) (--repo <file> | --project <project file>) [--apply | --select <id file>] [--json]   (re-read the schema into a filled repository as a change set: new and changed values are checked, vanished ones are unchecked deletes; hand-edited columns are never touched; no --apply = dry run; --select <id file> writes exactly the listed ids; schema 8: also column position, own default, COMPUTED BY, identity, precision, charset, collation, COMMENT ON text, CHECK text, constraint index, sequence options, tables (global temporary, external) and indices, then DL_META schema_facts_version = 8 once every fact change is applied)", "  drag-lint repo backup         (--repo <file> | --project <project file>) [--format text|sql|zip] [--output <file>]   (write a backup of the field repository: text = the diffable text file (the default, <repo>.txt), sql = an SQL script of the DDL and one INSERT per row (<repo>.sql), zip = a zip of a consistent copy of the repository file (<repo>.zip); a backup of the DATABASE is repo backup --connection)", "  drag-lint repo restore        --in <backup file> (--repo <file> | --project <project file>) [--format text|sql|zip] [--replace]   (create the repository when missing; give the --format the file was written in; a malformed or damaged backup prints a message, exits 2 and changes nothing)", "  drag-lint repo gen-memtable   --in <csv file> [--name <Name>] [--output <file>]   (Pascal source that builds the fields of a TFDMemTable from a field-definition CSV; exit 2 on a bad CSV)", "  drag-lint repo gen-param-array (--in <unit.pas> [--dfm <file>] | --project <X.dproj> --all [--only <unit,...>]) [--query <Name>] [--table <Name>] [--step-size <n>] [--progress-form <Form>] [--prepare-queries] [--plan | --apply --project <X.dproj> [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]] [--json]   (FireDAC Array-DML loop from the unit's DFM, inserted as a braced comment before the final end.; no flag prints the block, --plan the diff, --apply writes through ONE compile gate; --prepare-queries first does the IDE assistant's query preparation (each SELECT TFDQuery gets its TFDUpdateSQL INSERT SQL, ObjectView=False, no CachedUpdates; update object / schema adapter renamed ZZZ*, persistent fields removed with their declarations; .dfm + .pas diffs in --plan, both written through the gate); exit 1 a unit refused or no block, 2 bad flags or a baseline that does not build)", "  drag-lint repo gen-orm        (--repo <file> | --project <project file>) --code-dir <folder> [--table <T,...>] [--db <index>] [--library-db <db>] [--json] [--apply [--no-backup]]   (new i<T>.PAS + u<T>.PAS ORM units per repository table; --db / --library-db: each uses clause lists the unit the index says declares a symbol, the generator's table where it does not know; dry run prints the diff, --apply writes 7-bit ASCII, an existing file is first copied to <file>.BCKn; prints add to project: per new file; 1.65: an enumeration column (ISENUM) starts at Low(T), streams as its byte via DefineProperties (DB-RAD regions 16 / 17) and is stored as a byte (AsByte) or an integer (any other FIELD_AS_TYPE); --json (1.65, T7): one JSON plan document on stdout whatever the exit code -- verb, apply, units[] (file, kind, regions[{id, differing_lines}], uses[], diff on a dry run), skipped[{text, refused}], summary {new, changed, unchanged, skipped, refused, written}.)", "  drag-lint repo update-orm     (--repo <file> | --project <project file>) --code-dir <folder> [--server-dir <folder>] [--client-dir <folder>] [--table <T,...>] [--save-form legacy|current] [--overwrite-edited <id,...|all>] [--db <index>] [--library-db <db>] [--json] [--apply [--no-backup]]   (rewrites ONLY the DB-RAD regions of the existing i/u/_SERVER/_CLIENT units, every other byte kept -- except, with --db / --library-db, the uses clauses: a needed unit is added (uses +X), a TableTools unit is removed (uses -X) only when every name the unit uses resolves and none needs it, and a clause holding {$IFDEF} or a comment is never rewritten (its changes are listed as uses ?-X / ?+X); a region of an id it does not generate (DB-RAD 99) is hand code and kept; a unit whose markers cannot be trusted is REFUSED and left unchanged, the others are written, exit 1 with --apply (a dry run lists them, exit 0); each regenerated start marker carries the hash of its body (a legacy marker gets one on its first write), and a region whose body no longer matches its hash is hand-edited: kept and listed as REFUSED region (exit 1 with --apply) unless --overwrite-edited names it or all, or you answer YES at the console question (asked only when stdin is a console); --save-form legacy (default) = the FIELD_AS_TYPE parameter binding the ORM3 units carry, current = TableTools 2026-05-19 .Value / .AsWideMemo / Set1Byte / NULL-timestamp Clear; 1.65: a u<T> unit of a table with an enumeration column that lacks region 16 / 17 (DefineProperties + Read/Write<X>Byte) gets them -- region 16 after the AssignTo declaration, region 17 after the end of Initialize -- so stored False on the enumeration is never written without the byte stream; when a place is missing the unit keeps its identifier stream (no stored False) and the run lists 'skipped <file>: regions 16 / 17 not inserted: <why>' (not a REFUSED, exit unchanged); --json (1.65, T7): one JSON plan document on stdout whatever the exit code -- verb, apply, units[] (file, kind, regions[{id, differing_lines}], uses[], diff on a dry run), skipped[{text, refused}], summary {new, changed, unchanged, skipped, refused, written}.)", "  drag-lint repo upgrade-orm-headers (--repo <file> | --project <project file>) --code-dir <folder> [--table <T,...>] [--json] [--apply [--no-backup]]   (one-time, 1.54: replaces the generated with-header of Assign / AssignTo and the unused Reader locals in the existing u<T> units, and AssignI by the overloaded Assign in each i<T> + u<T> pair (both units or neither); dry-run diff unless --apply; a hand-edited header or pair is listed and left alone; every remaining call of AssignI is listed as file(line) and never edited; run repo update-orm as well, it rewrites the regions; --json (1.65, T7): one JSON plan document on stdout whatever the exit code -- verb, apply, units[] (file, kind, regions[{id, differing_lines}], uses[], diff on a dry run), skipped[{text, refused}], summary {new, changed, unchanged, skipped, refused, written}.)", "  drag-lint repo gen-dataservice (--repo <file> | --project <project file>) --server-dir <folder> --client-dir <folder> [--code-dir <folder>] [--table <T,...>] [--save-form legacy|current] [--db <index>] [--library-db <db>] [--json] [--apply [--no-backup]]   (new u<T>_SERVER.PAS + u<T>_CLIENT.PAS per table and the two DI container units; the base units uMicServerDataService / uMicClientDataService only when absent from their target folder, from --code-dir (ORM3 COMMON) and from the index: a customised copy is never overwritten, a skipped one is listed; --db / --library-db: uses clauses from the index, as gen-orm; prints add to project: per new file; --json (1.65, T7): one JSON plan document on stdout whatever the exit code -- verb, apply, units[] (file, kind, regions[{id, differing_lines}], uses[], diff on a dry run), skipped[{text, refused}], summary {new, changed, unchanged, skipped, refused, written}.)", "  drag-lint repo migrate        (--repo <file> | --project <project file>) [--apply]   (schema 1 .. 7 -> 8: adds DL_TABLES_INFO, DL_INDICES, DL_INDEX_SEGMENTS, DL_ENUM_TYPES and the schema-8 fact columns of DL_FIELDS_INFO, DL_DOMAINS, DL_CONSTRAINTS, DL_GENERATORS, DL_ENUMVALUES, DL_DATASETS_INFO and DL_ERROR_MESSAGES, from schema 6 also DL_GRID_CONTAINERS (bands / layout groups), DL_FIELDS_INFO.LOOKUP_DATASET / LOOKUP_CACHE / FIELD_PROPS and DL_GRID_COLUMNS.CONTAINER_NAME / ROW_INDEX / COL_INDEX / LAYOUT, from schema 5 also DL_FIELDS_INFO.UNBOUND_KIND and DL_GRID_COLUMNS.VIEW_CLASS / CAPTION / WIDTH / EVENT_NAMES, from schema 4 also DL_FIELDS_INFO.NOTES / DERIVED_KIND and DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME / PROPERTIES, from schema 3 also DL_RELATIONS, DL_RELATION_COLUMNS and DL_FIELD_INPUTS (cross-table fields), from schema 2 also the event columns of DL_FIELDS_INFO and DL_GRID_COLUMNS, from schema 1 also CALC_BODY, DL_LAYOUT_EVENTS, DL_EXCEPTIONS, the schema-fact tables and FIELD_KIND 2 for ISCALCULATED rows; ALIGNMENT -2 becomes NULL; no --apply = dry run that changes no byte; --apply writes <repo>.before-migrate-<yyyymmdd-hhnnss>.txt first; a schema-8 file prints already at schema 8)", "  drag-lint repo check          (--repo <file> | --project <project file>) [--json]   (read-only: FIELD_KIND vs ISCALCULATED/ISLOOKUP, lookup wiring, calc and event macros, dependency cycles, ALIGNMENT, layout-event and grid-column rows; schema 4: {{ALIAS.FIELD}} inputs, their paths and bindings, relations and their parent keys; schema 8: indices and their segments, identity and computed columns, table kinds, CHECK text; exit 0 clean, 1 findings)", "  drag-lint repo paths          (--from <table> --to <table> | --stats) [--depth <n>] (--repo <file> | --project <project file>) [--json]   (read-only, 1.55: the relation paths from a home table UP to a parent table within --depth steps (default 3): FKs onto a PK / UNIQUE of the schema facts plus confirmed FORM / HAND relations; a parent with no key is never an edge; each path with its default input alias (TABLE, TABLE_2, ...) and the rule that chooses it: stored IS_DEFAULT, exactly one path, or ambiguous (asked once, never chosen by data); --stats instead counts the reachable and ambiguous table pairs at depth 1..n; exit 0 listed, 1 no path, 2 usage)", "  drag-lint repo gen-const      (--repo <file> | --project <project file>) [--unit <UnitName>] --output <file.pas> [--table <T,...>] [--datamodule <Name>] [--dry-run]   (the repository as ONE read-only Pascal unit shared by SERVER and CLIENT: constant record arrays per table; with --datamodule <Name> instead a data module unit plus its .dfm whose TFDMemTables open PRE-FILLED and read only, no fill code; default tables DL_FIELDS_INFO, DL_DATASETS_INFO, DL_ENUMVALUES, DL_ERROR_MESSAGES; writes only --output and the .dfm beside it; exit 2 on a bad --table / --unit / --datamodule / --output)", "  drag-lint repo check-const    (--repo <file> | --project <project file>) --unit-file <file.pas>   (does a unit written by gen-const still match the repository? exit 0 current, 1 stale naming the changed tables or the edited form, 2 the check could not be made; a pre-build step)", "  drag-lint repo read-dfm       --dfm <file.dfm>[;...] [--dataset <Name>] --direction dfm-to-repo (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json] [--db <project index>]   (the persistent fields of a form's datasets as a change set: data, calc, lookup, internal-calc and aggregate fields, captions / formats / widths, lookup wiring, OnCalcFields code as CALC_BODY with {{FIELD}} component macros, OnGetText / OnSetText / OnValidate / OnChange code and OnGetDisplayText / OnCustomDrawCell code of TcxGridDBTableView columns, the column order of table and banded grid views and each column's in-place editor, PropertiesClassName and its Properties.* lines as the form has them (DL_GRID_COLUMNS; the editor needs schema 5, an older repository gets a warning); code in generated DLFR regions (hashed or volatile) is not read back; needs a schema-4 repository or later (schema 7: also LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS of non-data fields); text or binary DFM, BDE or FireDAC; the table comes from UpdateTableName, TableName or a one-table SELECT, a join gives every field its own table, a calc reading several tables goes to the child end with {{ALIAS.FIELD}} inputs (alias = the table name) and DL_FIELD_INPUTS / DL_RELATIONS rows (the form's ON / WHERE joins choose the path; a join on a parent key with no FK is offered as a FORM relation, unchecked), a memory table takes the source of its AttachedTo or of a literal AttachTable / CloneCursor / CopyDataSet / CopyData / AppendData / Data := (cycle or two sources = unresolved), a link source, a lookup dataset and a grid's dataset that the module only inherits are read from the DFM of the ancestor form / data module (ancestor class from the unit beside the DFM, the one DFM of the same folder with that root class; not found or two = a warning, nothing picked), AttachTable(X.Table, ...) links to dataset X, an inherited dataset of an inherited form or module is itself read from the ancestor DFM (handler code from the unit of the form that states it), a module dmX.tblY that is not in the form's folder is found through the units the form's unit uses, in the project folder (nearest folder with a .dpr/.dproj/.dpk, up to three levels up) and below it, folders starting with __ or . left out, two candidates = a warning, nothing picked, anything else is listed as UNRESOLVED; with --dataset --json also lists the persistent fields and the repository fields of the table; --db <project index> = the index the lineage facts are read from: a persistent data field without a table column that code fills from other fields is proposed as insert DL_FIELDS_INFO T|F: derived(direct|aggregate); inputs {{..}} + insert DL_FIELD_INPUTS T|F||ALIAS, all unchecked (write them with --select), without it one warning lineage: skipped (no index); no --apply = dry run; exit 1 read / apply failure, 2 usage or a bad --select file)"]
         }
       ],
       "audience": "both",
@@ -18319,10 +18709,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-01",
+        "date": "2026-12-03",
         "by": "ENGINE",
-        "build": "1.63.0-alpha",
-        "surfaceHash": "186a56e413ddbec4a571f033f02da31365010acf37c10510e8efdfea0870d4c5"
+        "build": "1.65.0-alpha",
+        "surfaceHash": "d407b7ae121fae481dd1500c8456cc9b9fe642e85f773fd0030de4274e27b4d6"
       }
     },
     {
@@ -18888,7 +19278,7 @@
             }
           ],
           "helpOrder": 119,
-          "help": ["  drag-lint repo alter-table    --table <T> --direction repo-to-db --connection \"<Firebird connection string>\" (--repo <file> | --project <project file>) [--safe-path] [--rename <OLD=NEW[,...]>] [--order <A,B,...>] [--hook <name>] [--code-dir <folder>] [--server-dir <folder>] [--client-dir <folder>] [--select <id file>] [--apply] [--dry-run] [--backup-dir <folder>] [--backup-name <name>] [--verify <full|quick>] [--json]   (make ONE Firebird table match the repository; prints the change set with the exact DDL and writes NOTHING without --apply; a change Firebird refuses, or accepts and loses data on, is BLOCKED; drops, DROP NOT NULL, safe-path changes and the widening of a column other objects use are unchecked: name their ids, after the plan line of the dry run, in --select; all in that file never takes a drop; with --hook micronite a successful --apply is followed by a DRY RUN of repo update-orm for the table (it uses --code-dir / --server-dir / --client-dir) that lists the ORM units that would change, a failure of it only warns; --apply first makes a backup (a server on another machine needs --verify quick), restored and compared unless --verify quick, see repo backup --connection; --safe-path offers add-copy-compare-swap for refused type changes; --hook micronite = the Micronite rules; exit 0 ok, 1 bad arguments or a refused or failed apply)"]
+          "help": ["  drag-lint repo alter-table    --table <T> --direction repo-to-db --connection \"<Firebird connection string>\" (--repo <file> | --project <project file>) [--safe-path] [--rename <OLD=NEW[,...]>] [--order <A,B,...>] [--hook <name>] [--code-dir <folder>] [--server-dir <folder>] [--client-dir <folder>] [--select <id file>] [--apply] [--dry-run] [--backup-dir <folder>] [--backup-name <name>] [--verify <full|quick>] [--json]   (make ONE Firebird table match the repository; prints the change set with the exact DDL and writes NOTHING without --apply; a change Firebird refuses, or accepts and loses data on, is BLOCKED; drops, DROP NOT NULL, safe-path changes and the widening of a column other objects use are unchecked: name their ids, after the plan line of the dry run, in --select; all in that file never takes a drop; with --hook micronite a successful --apply is followed by a DRY RUN of repo update-orm for the table (it uses --code-dir / --server-dir / --client-dir) that lists the ORM units that would change, a failure of it only warns; --apply first makes a backup (a server on another machine needs --verify quick), restored and compared unless --verify quick, see repo backup --connection; --safe-path offers add-copy-compare-swap for refused type changes; --hook micronite = the Micronite rules; exit 0 ok, 1 bad arguments or a refused or failed apply)", "  drag-lint repo alter-table --to-bytetag --in <enum-candidates.json> --map \"<T.C>[=<TEnum>][:<CODE>=<BYTE>,...][;...]\" [--select <ids|all|file>] --output <folder>   (1.65, ORM3 E3: plans CHAR(1) / SMALLINT enumeration columns -> D_BYTETAG as alter.sql (guards, ADD + UPDATE CASE + copy check), rollback.sql and report.txt; byte = the repo enum-gen ordinal, a default map only when enum-gen's kind matches the column type; drop-old-column and lossy maps are BLOCKED unless their id is selected; NEVER runs DDL (--apply / --connection refused); exit 0 = scripts written, 1 BLOCKED present, 2 refused)"]
         }
       ],
       "audience": "both",
@@ -18907,10 +19297,10 @@
         }
       ],
       "verified": {
-        "date": "2026-11-26",
+        "date": "2026-12-03",
         "by": "ENGINE",
-        "build": "1.55.0-alpha",
-        "surfaceHash": "b3c68c0e777b0e4c018d9429d0a8d43b308cddceea25b1c75066096f994808da"
+        "build": "1.65.0-alpha",
+        "surfaceHash": "8c3f9b6640b2130715e7d54305752b4016dbb6090bf75533cd0858a3e2bc6ca4"
       }
     },
     {
@@ -19636,7 +20026,7 @@
             }
           ],
           "helpOrder": 118,
-          "help": ["  drag-lint repo write-grid     --dfm <file.dfm> [--unit <file.pas>] --to <view> [--table <TABLE>] (--repo <file> | --project <project file>) [--columns <names>] [--apply | --select <id file>] [--dry-run] [--json]   (adds to a TcxGridDBTableView, TcxGridDBBandedTableView, TcxGridDBLayoutView, FDGridProvider TFDGPGridTableView or TDBGrid a column for every data / calculated / lookup field and unbound graphic / text entry of the table that it lacks, in repository order after the existing columns; --columns <names|*> (comma-separated component, Columns[i] or field names) also lists every property of those existing columns that differs from the repository (Caption, Width, editor class and Properties lines, banded Position) as unchecked changes after the inserts, written only when a --select file names them -- --apply alone still only adds; a new cxGrid column is declared in the unit, an unbound entry gets its OnCustomDrawCell / OnGetDisplayText handler; a banded column gets its band (missing Bands items are made; a field with no stored band goes after the last column of the last band) and a layout item its layout item and group (missing groups are made), both from a schema-7 repository; a TFDGPGridTableView gets TFDGPGridColumn items and its handler macros in the provider dialect (FieldValue of the drawn row, Null-safe; a field write is blocked); the new column of a calculated field is read-only (1.64: Options.Editing = False; TDBGrid ReadOnly = True); table = --table, else the dataset's (FDGP: DescribeKey TABLE=); every byte outside a change stays, the new text is checked by the Delphi reader first, each changed file gets a backup; no --apply = dry run; a --select file needs the # plan line of its dry run; exit 1 form / view / repository / write failure, 2 usage)"]
+          "help": ["  drag-lint repo write-grid     --dfm <file.dfm> [--unit <file.pas>] --to <view> [--table <TABLE>] (--repo <file> | --project <project file>) [--columns <names>] [--apply | --select <id file>] [--dry-run] [--json]   (adds to a TcxGridDBTableView, TcxGridDBBandedTableView, TcxGridDBLayoutView, FDGridProvider TFDGPGridTableView or TDBGrid a column for every data / calculated / internal-calculated / aggregate / lookup field and unbound graphic / text entry of the table (computed kinds and unbound entries read-only) that it lacks, in repository order after the existing columns; --columns <names|*> (comma-separated component, Columns[i] or field names) also lists every property of those existing columns that differs from the repository (Caption, Width, editor class and Properties lines, banded Position) as unchecked changes after the inserts, written only when a --select file names them -- --apply alone still only adds; a new cxGrid column is declared in the unit, an unbound entry gets its OnCustomDrawCell / OnGetDisplayText handler; a banded column gets its band (missing Bands items are made; a field with no stored band goes after the last column of the last band) and a layout item its layout item and group (missing groups are made), both from a schema-7 repository; a TFDGPGridTableView gets TFDGPGridColumn items and its handler macros in the provider dialect (FieldValue of the drawn row, Null-safe; a field write is blocked); the new column of a calculated field is read-only (1.64: Options.Editing = False; TDBGrid ReadOnly = True); table = --table, else the dataset's (FDGP: DescribeKey TABLE=); every byte outside a change stays, the new text is checked by the Delphi reader first, each changed file gets a backup; no --apply = dry run; a --select file needs the # plan line of its dry run; exit 1 form / view / repository / write failure, 2 usage)"]
         }
       ],
       "audience": "both",
@@ -19659,10 +20049,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-02",
+        "date": "2026-12-03",
         "by": "ENGINE",
-        "build": "1.64.0-alpha",
-        "surfaceHash": "da0cf1ffb0b5b094f99a183bdad888a32d9127a4b8fdc002baeca2ec5ecbb9a5"
+        "build": "1.65.0-alpha",
+        "surfaceHash": "4a8f1175d0ce7aa320940700f8791caa4ddda28899870b190ef63f1e7639eb31"
       }
     },
     {
@@ -20088,6 +20478,26 @@
         "wikiAnchor": "assert-with-side-effect"
       },
       {
+        "id": "rule.assign-override-unsafe-cast",
+        "title": "assign-override-unsafe-cast",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Assign(Source: TPersistent) override that hard-casts Source without an is test, or never reaches inherited Assign for a Source of ano... (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule assign-override-unsafe-cast"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "assign-override-unsafe-cast"
+      },
+      {
         "id": "rule.assignment-narrows",
         "title": "assignment-narrows",
         "group": "linting",
@@ -20388,6 +20798,26 @@
         "wikiAnchor": "case-with-too-few-branches"
       },
       {
+        "id": "rule.catch-all-not-handled",
+        "title": "catch-all-not-handled",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "`on E: Exception do` whose statement neither raises, logs nor reads the exception. An empty handler is try-except-swallowed's; a spec... (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule catch-all-not-handled"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "catch-all-not-handled"
+      },
+      {
         "id": "rule.char-count-as-bytes",
         "title": "char-count-as-bytes",
         "group": "linting",
@@ -20668,6 +21098,26 @@
         "wikiAnchor": "commented-out-code"
       },
       {
+        "id": "rule.compare-result-equals-literal",
+        "title": "compare-result-equals-literal",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "The CompareStr family returns any positive or negative value, not only 1 and -1: comparing the result with 1 / -1 misses mos... (bug-patterns, warning, fixable)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule compare-result-equals-literal"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "compare-result-equals-literal"
+      },
+      {
         "id": "rule.comparison-same-operands",
         "title": "comparison-same-operands",
         "group": "linting",
@@ -20886,6 +21336,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "const-casing"
+      },
+      {
+        "id": "rule.const-group-enum",
+        "title": "const-group-enum",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "An integer type alias (TLevel = type SmallInt) with a gapless family of 3 or more integer consts in the same unit (typed X: TLevel = 2, o... (refactoring, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule const-group-enum"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "const-group-enum"
       },
       {
         "id": "rule.constant-condition",
@@ -21928,6 +22398,46 @@
         "wikiAnchor": "dfm-required-field-without-control"
       },
       {
+        "id": "rule.di-build-missing",
+        "title": "di-build-missing",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "The project registers types with a Spring4D container and no call to the container's Build exists anywhere in it (a Build res... (dependency-injection, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule di-build-missing"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "di-build-missing"
+      },
+      {
+        "id": "rule.di-captive-dependency",
+        "title": "di-captive-dependency",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A Spring4D singleton registration whose implementation is injected (the [Inject] or else the greediest constructor of the nea... (dependency-injection, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule di-captive-dependency"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "di-captive-dependency"
+      },
+      {
         "id": "rule.di-duplicate-registration",
         "title": "di-duplicate-registration",
         "group": "linting",
@@ -21968,6 +22478,26 @@
         "wikiAnchor": "di-impl-not-implementing"
       },
       {
+        "id": "rule.di-register-after-build",
+        "title": "di-register-after-build",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A Register...<T> call on a container after that container's Build in the same routine (receiver text compared without case, s... (dependency-injection, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule di-register-after-build"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "di-register-after-build"
+      },
+      {
         "id": "rule.di-registration-error-swallowed",
         "title": "di-registration-error-swallowed",
         "group": "linting",
@@ -22006,6 +22536,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "di-registration-unreachable"
+      },
+      {
+        "id": "rule.di-resolve-in-hot-handler",
+        "title": "di-resolve-in-hot-handler",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A Spring4D Resolve<I> inside a handler that runs for every row or paint: a procedure named like OnCalcFields / OnGetText / OnDra... (dependency-injection, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule di-resolve-in-hot-handler"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "di-resolve-in-hot-handler"
       },
       {
         "id": "rule.di-resolve-in-loop",
@@ -22186,6 +22736,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "discarded-effect-free-result"
+      },
+      {
+        "id": "rule.division-by-zero-flow",
+        "title": "division-by-zero-flow",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "`X / V`, `X div V` or `X mod V` where a `V := 0` definition of the local reaches the division on at least one path (flow-sensitive, p... (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule division-by-zero-flow"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "division-by-zero-flow"
       },
       {
         "id": "rule.division-by-zero-literal",
@@ -22768,6 +23338,26 @@
         "wikiAnchor": "enum-bare-read-scoped"
       },
       {
+        "id": "rule.enum-explicit-values-no-rtti",
+        "title": "enum-explicit-values-no-rtti",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "An enum declaration whose explicit values are not the natural ordinals 0..n ((Elem1 = -2, Elem2 = 0) or (a = 1, b)): the enum carries no... (bug-patterns, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule enum-explicit-values-no-rtti"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "enum-explicit-values-no-rtti"
+      },
+      {
         "id": "rule.enum-helper-separate-units",
         "title": "enum-helper-separate-units",
         "group": "linting",
@@ -22826,6 +23416,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "enum-ordinal-persisted"
+      },
+      {
+        "id": "rule.enum-raw-literal",
+        "title": "enum-raw-literal",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "An enum value read as a character (Char / AnsiChar / Chr, with or without Ord) and compared with, case'd over or assigned a char literal... (bug-patterns, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule enum-raw-literal"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "enum-raw-literal"
       },
       {
         "id": "rule.enum-read-inside-with",
@@ -23246,6 +23856,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "filename-compare-case"
+      },
+      {
+        "id": "rule.fillchar-args-swapped",
+        "title": "fillchar-args-swapped",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "FillChar / FillMemory arguments swapped: the count is 0 and the fill value is a size, so nothing is filled (CWE-665). Write... (bug-patterns, warning, fixable)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule fillchar-args-swapped"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "fillchar-args-swapped"
       },
       {
         "id": "rule.finalization-after-dependency",
@@ -25248,6 +25878,26 @@
         "wikiAnchor": "loop-executes-at-most-once"
       },
       {
+        "id": "rule.loop-index-exceeds-static-array",
+        "title": "loop-index-exceeds-static-array",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A for loop whose constant bound runs past the declared bounds of a static array it indexes with the bare counter (X[I]) (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule loop-index-exceeds-static-array"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "loop-index-exceeds-static-array"
+      },
+      {
         "id": "rule.loop-off-by-one",
         "title": "loop-off-by-one",
         "group": "linting",
@@ -25286,6 +25936,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "loop-var-after-loop"
+      },
+      {
+        "id": "rule.loop-var-too-narrow",
+        "title": "loop-var-too-narrow",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "For-loop counter is a small ordinal (Byte / Word / SmallInt ...) but the bound is a runtime count: the counter overflows onc... (bug-patterns, warning, fixable)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule loop-var-too-narrow"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "loop-var-too-narrow"
       },
       {
         "id": "rule.lossy-cast",
@@ -25446,6 +26116,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "member-could-be-private"
+      },
+      {
+        "id": "rule.memory-op-count-exceeds-buffer",
+        "title": "memory-op-count-exceeds-buffer",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Move / CopyMemory / MoveMemory / FillChar with a byte count (a literal or SizeOf of a larger variable) larger than the destination bu... (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule memory-op-count-exceeds-buffer"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "memory-op-count-exceeds-buffer"
       },
       {
         "id": "rule.message-chain",
@@ -27208,6 +27898,126 @@
         "wikiAnchor": "repo-caption-drift"
       },
       {
+        "id": "rule.repo-constraint-without-message",
+        "title": "repo-constraint-without-message",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "UNIQUE, CHECK or foreign-key constraint without a DL_ERROR_MESSAGES row (the user sees the raw database error) (field-repo, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule repo-constraint-without-message"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "repo-constraint-without-message"
+      },
+      {
+        "id": "rule.repo-derived-field-editable",
+        "title": "repo-derived-field-editable",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Grid column bound to a calculated, lookup or aggregate repository field (FIELD_KIND 2-5) that the user can edit (field-repo, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule repo-derived-field-editable"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "repo-derived-field-editable"
+      },
+      {
+        "id": "rule.repo-displayformat-drift",
+        "title": "repo-displayformat-drift",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "DisplayFormat / EditFormat of a field or grid column differs from the field repository (field-repo, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule repo-displayformat-drift"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "repo-displayformat-drift"
+      },
+      {
+        "id": "rule.repo-enum-drift",
+        "title": "repo-enum-drift",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Delphi enum of an ISENUM repository field has other members than its DL_ENUMVALUES rows (field-repo, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule repo-enum-drift"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "repo-enum-drift"
+      },
+      {
+        "id": "rule.repo-field-unused",
+        "title": "repo-field-unused",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Field repository field that no control, grid column, lookup, persistent field or code of the project uses (field-repo, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule repo-field-unused"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "repo-field-unused"
+      },
+      {
+        "id": "rule.repo-generator-drift",
+        "title": "repo-generator-drift",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "UpdateOptions.GeneratorName of a dataset differs from the generator the field repository records (field-repo, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule repo-generator-drift"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "repo-generator-drift"
+      },
+      {
         "id": "rule.repo-grid-column-unknown-field",
         "title": "repo-grid-column-unknown-field",
         "group": "linting",
@@ -27226,6 +28036,46 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "repo-grid-column-unknown-field"
+      },
+      {
+        "id": "rule.repo-handler-orphan",
+        "title": "repo-handler-orphan",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Field repository handler body without its DFM event binding, or a DFM handler on a field whose repository body is empty (field-repo, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule repo-handler-orphan"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "repo-handler-orphan"
+      },
+      {
+        "id": "rule.repo-key-field-drift",
+        "title": "repo-key-field-drift",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "UpdateOptions.KeyFields of a dataset differs from DL_DATASETS_INFO.KEY_FIELD (field-repo, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule repo-key-field-drift"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "repo-key-field-drift"
       },
       {
         "id": "rule.repo-lookup-dataset-missing",
@@ -27346,6 +28196,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "repo-update-table-drift"
+      },
+      {
+        "id": "rule.repo-visible-drift",
+        "title": "repo-visible-drift",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Visible of a field or grid column disagrees with the VISIBLE flag of the field repository (field-repo, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule repo-visible-drift"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "repo-visible-drift"
       },
       {
         "id": "rule.reraise-loses-stack",
@@ -27688,6 +28558,26 @@
         "wikiAnchor": "schema-unknown-column"
       },
       {
+        "id": "rule.secret-literal-value",
+        "title": "secret-literal-value",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A string literal whose VALUE has the shape of a known secret (AWS key id, GitHub / Slack / Stripe / Google token, PEM private key header)... (security, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule secret-literal-value"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "secret-literal-value"
+      },
+      {
         "id": "rule.self-as-interface-in-constructor",
         "title": "self-as-interface-in-constructor",
         "group": "linting",
@@ -27768,6 +28658,26 @@
         "wikiAnchor": "separate-query-from-modifier"
       },
       {
+        "id": "rule.setfocus-in-formcreate",
+        "title": "setfocus-in-formcreate",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "SetFocus called from the handler the DFM binds as the form's OnCreate: the form is not visible yet and the call raises EInvalidOperation (ui, warning, fixable)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule setfocus-in-formcreate"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "setfocus-in-formcreate"
+      },
+      {
         "id": "rule.setlength-in-loop",
         "title": "setlength-in-loop",
         "group": "linting",
@@ -27808,6 +28718,26 @@
         "wikiAnchor": "shared-marker-legacy-shape"
       },
       {
+        "id": "rule.shift-count-out-of-range",
+        "title": "shift-count-out-of-range",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Shift count is not smaller than the operand width: a 32-bit value shifted by 32 or more (64-bit: 64 or more) does not give 0 -- the C... (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule shift-count-out-of-range"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "shift-count-out-of-range"
+      },
+      {
         "id": "rule.side-effect-in-short-circuit",
         "title": "side-effect-in-short-circuit",
         "group": "linting",
@@ -27826,6 +28756,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "side-effect-in-short-circuit"
+      },
+      {
+        "id": "rule.sizeof-managed-type",
+        "title": "sizeof-managed-type",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "SizeOf of a string / dynamic array / interface variable is the size of its POINTER (4 or 8), not of the data it refers to: used as a... (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule sizeof-managed-type"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "sizeof-managed-type"
       },
       {
         "id": "rule.sizeof-pointer-assumption",
@@ -27906,6 +28856,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "split-variable"
+      },
+      {
+        "id": "rule.sql-add-without-clear",
+        "title": "sql-add-without-clear",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "SQL.Add on a query whose SQL is not cleared before the first Add of the routine, followed by Open / ExecSQL / Execute / Prepare: the... (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule sql-add-without-clear"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "sql-add-without-clear"
       },
       {
         "id": "rule.sql-injection-concat",
@@ -28388,6 +29358,26 @@
         "wikiAnchor": "task-exception-unobserved"
       },
       {
+        "id": "rule.thread-configured-after-start",
+        "title": "thread-configured-after-start",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A member of a thread created running (Create(False)) is assigned after the Create -- Execute may already read it; create suspended, c... (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule thread-configured-after-start"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "thread-configured-after-start"
+      },
+      {
         "id": "rule.thread-loop-without-terminated",
         "title": "thread-loop-without-terminated",
         "group": "linting",
@@ -28406,6 +29396,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "thread-loop-without-terminated"
+      },
+      {
+        "id": "rule.thread-start-in-constructor",
+        "title": "thread-start-in-constructor",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Start or Resume called inside a constructor of a TThread descendant -- Execute runs before a descendant's constructor finishes; inher... (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule thread-start-in-constructor"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "thread-start-in-constructor"
       },
       {
         "id": "rule.thread-unsafe-increment",
@@ -29626,6 +30636,46 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "wait-while-holding-lock"
+      },
+      {
+        "id": "rule.waitfor-result-ignored",
+        "title": "waitfor-result-ignored",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "The TWaitResult of WaitFor(<timeout>) is discarded: a timeout or an abandoned wait goes unnoticed (CWE-252). Test the result (= wrSign... (concurrency, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule waitfor-result-ignored"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "waitfor-result-ignored"
+      },
+      {
+        "id": "rule.waitfor-synchronize-deadlock",
+        "title": "waitfor-synchronize-deadlock",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "The main thread (form, frame or data module method, DFM event handler) calls WaitFor / Free / FreeAndNil / Destroy on a thread whose... (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule waitfor-synchronize-deadlock"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "waitfor-synchronize-deadlock"
       },
       {
         "id": "rule.warnings-off-not-restored",
@@ -31202,6 +32252,70 @@
         "tests": ["charts\\src\\Test-Emitters.ps1"],
         "parent": "chart-questions",
         "subgroup": "This project"
+      },
+      {
+        "id": "chart.container-map",
+        "title": "DI container map (registrations and resolves)",
+        "group": "diagrams-charts",
+        "owner": "CHARTS",
+        "status": "shipped",
+        "since": "1.20.2-alpha",
+        "summary": "DI container map (registrations and resolves) -- chart question (This project)",
+        "wikiPage": "ask-container-map",
+        "surfaces": [
+          {
+            "type": "ide-menu",
+            "path": "drag-lint > Reports > DI container map (registrations and resolves)..."
+          },
+          {
+            "type": "script",
+            "path": "charts\\src\\Ask-Report.ps1",
+            "args": "-Question container-map"
+          },
+          {
+            "type": "script",
+            "path": "charts\\src\\New-DiagramArtifact.ps1",
+            "args": "-Question container-map"
+          }
+        ],
+        "audience": "both",
+        "requires": ["index", "graphviz"],
+        "aliases": ["di container map", "registrations and resolves", "spring4d container", "who registers what"],
+        "tests": ["charts\\src\\Test-Emitters.ps1"],
+        "parent": "chart-questions",
+        "subgroup": "This project"
+      },
+      {
+        "id": "chart.field-journey",
+        "title": "Field journey: column to save path",
+        "group": "diagrams-charts",
+        "owner": "CHARTS",
+        "status": "shipped",
+        "since": "1.20.2-alpha",
+        "summary": "Field journey: column to save path -- chart question (Table or column (typed name))",
+        "wikiPage": "ask-field-journey",
+        "surfaces": [
+          {
+            "type": "ide-menu",
+            "path": "drag-lint > Reports > Field journey: column to save path..."
+          },
+          {
+            "type": "script",
+            "path": "charts\\src\\Ask-Report.ps1",
+            "args": "-Question field-journey"
+          },
+          {
+            "type": "script",
+            "path": "charts\\src\\New-DiagramArtifact.ps1",
+            "args": "-Question field-journey"
+          }
+        ],
+        "audience": "both",
+        "requires": ["index", "graphviz"],
+        "aliases": ["column journey", "field journey", "round-trip chart", "where does this column go"],
+        "tests": ["charts\\src\\Test-Emitters.ps1"],
+        "parent": "chart-questions",
+        "subgroup": "Table or column (typed name)"
       }
     ]
   }

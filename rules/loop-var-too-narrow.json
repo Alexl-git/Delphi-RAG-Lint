@@ -1,0 +1,6 @@
+{
+  "id": "loop-var-too-narrow",
+  "severity": "warning",
+  "category": "bug-patterns",
+  "message": "For-loop counter is a small ordinal (Byte / Word / SmallInt ...) but the bound is a runtime count: the counter overflows once the collection is larger than its range (CWE-197). Declare it Integer."
+}

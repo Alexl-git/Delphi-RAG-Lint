@@ -44,7 +44,8 @@ type
   TGridWriteRow = record
     /// <summary>FIELD_NAME: the field a bound column shows, or the name of the unbound entry.</summary>
     FieldName: string;
-    /// <summary>frkData, frkCalc, frkLookup, or frkGraphical for an unbound entry (FIELD_KIND 10).</summary>
+    /// <summary>frkData, frkCalc, frkLookup, frkInternalCalc, frkAggregate (1.65), or frkGraphical for an unbound entry
+    /// (FIELD_KIND 10).</summary>
     Kind: TFrFieldKind;
     /// <summary>fukNone for a field; fukGraphic / fukText for an unbound entry.</summary>
     UnboundKind: TFrUnboundKind;
@@ -232,8 +233,8 @@ function GridWriteTableOf(const pForm: TGridCopyForm; const pView: string; out p
 /// <param name="pFormName">FORM_NAME of the view.</param>
 /// <param name="pViewName">VIEW_NAME of the view.</param>
 /// <param name="pTableName">TABLE_NAME whose fields and entries are offered (case-insensitive).</param>
-/// <returns>Every DL_FIELDS_INFO row of the table with FIELD_KIND NULL, 1 (data), 2 (calculated), 3 (lookup) or 10
-/// (unbound entry: UNBOUND_KIND, GRID_DISPLAYTEXT_BODY, GRID_DRAWCELL_BODY); Caption = DISPLAY_LABEL, Width =
+/// <returns>Every DL_FIELDS_INFO row of the table with FIELD_KIND NULL, 1 (data), 2 (calculated), 3 (lookup), 4
+/// (internal calculated, 1.65), 5 (aggregate, 1.65) or 10 (unbound entry: UNBOUND_KIND, GRID_DISPLAYTEXT_BODY, GRID_DRAWCELL_BODY); Caption = DISPLAY_LABEL, Width =
 /// DISPLAY_WIDTH. Order: the rows the repository holds a DL_GRID_COLUMNS row of this view for, by COLUMN_INDEX, each
 /// with that row's COLUMN_NAME, its CAPTION and WIDTH when stated and its editor; then the other rows in rowid order.
 /// Empty when the table has no such row.</returns>
@@ -267,10 +268,13 @@ function LoadGridWriteContainers(pConn: TFDConnection; const pFormName, pViewNam
 /// identifier characters), a number added until no component and no token of the unit has the name; its block
 /// states Caption, DataBinding.FieldName (a field only), the editor (only when another item of the DFM already states
 /// that PropertiesClassName, else Notes says it was left out), `Options.Editing = False` for a calculated field (1.64:
-/// read-only), the handlers, Width; it is declared in the form class
-/// after the view's columns. An unbound entry with code gets OnGetDisplayText / OnCustomDrawCell = COLUMN + event
-/// (without On), a new method whose body is the region `repo handlers` writes. A TDBGrid gets `Columns` items with
-/// FieldName, `ReadOnly = True` for a calculated field (1.64), Title.Caption, Width (Columns is added when the grid has none). BLOCKED: an unbound entry on a TDBGrid
+/// read-only; 1.65: also an internal-calculated or aggregate field and an unbound entry), the handlers, Width; it is
+/// declared in the form class after the view's columns. A lookup field's column gets no editor of its own unless the
+/// repository stores one (the grid takes the list from the field's lookup definition). An aggregate field's change
+/// has a note (every row shows the same value). An unbound entry with code gets OnGetDisplayText / OnCustomDrawCell =
+/// COLUMN + event (without On), a new method whose body is the region `repo handlers` writes. A TDBGrid gets `Columns`
+/// items with FieldName, `ReadOnly = True` for a calculated, internal-calculated or aggregate field (1.64 / 1.65),
+/// Title.Caption, Width (Columns is added when the grid has none). BLOCKED: an unbound entry on a TDBGrid
 /// ("TDBGrid has no unbound column"); a cxGrid column without a unit that declares the form class, in a view the DFM
 /// inherits, with a handler name the unit has, a handler whose types the interface uses clause lacks
 /// (cxGridCustomTableView; cxGraphics for OnCustomDrawCell) or whose code names a field the dataset does not have.
@@ -448,11 +452,16 @@ const
   { 1.64 FR-TAILS: a new column of a calculated field is read-only (owner INBOX 2026-11-29 "calc -> read-only") }
   LINE_CX_READ_ONLY = 'Options.Editing = False';
   LINE_DBGRID_READ_ONLY = 'ReadOnly = True';
+  { 1.65 FR165: every computed kind is read-only, and an unbound graphic / text entry too (it shows drawn or generated
+    content, there is no value to edit); a lookup column is editable: the grid takes its list from the field }
+  READ_ONLY_KINDS = [frkCalc, frkInternalCalc, frkAggregate, frkGraphical];
+  NOTE_AGGREGATE = 'an aggregate field: every row shows the same value (of the dataset or its group); a footer ' +
+    'summary may suit better';
   WHY_INHERITED = 'the grid view is inherited: its columns are in the ancestor''s DFM';
   WHY_NO_UNIT ='no unit: a new column needs its declaration in the form class';
   SQL_ROWS = 'SELECT "FIELD_NAME", "FIELD_KIND", "DISPLAY_LABEL", "DISPLAY_WIDTH", "UNBOUND_KIND", ' +
     '"GRID_DISPLAYTEXT_BODY", "GRID_DRAWCELL_BODY" FROM "DL_FIELDS_INFO" WHERE UPPER("TABLE_NAME") = UPPER(:T) ' +
-    'AND ("FIELD_KIND" IS NULL OR "FIELD_KIND" IN (1, 2, 3, 10)) ORDER BY rowid';
+    'AND ("FIELD_KIND" IS NULL OR "FIELD_KIND" IN (1, 2, 3, 4, 5, 10)) ORDER BY rowid';
   { indexes into the fields of SQL_ROWS, in its column order }
   COL_NAME = 0;
   COL_KIND = 1;
@@ -1351,8 +1360,10 @@ begin
       on E: EDfmWriteError do
         VBlocked := Joined(VBlocked, 'the editor of ' + pRow.FieldName + ': ' + E.Message);
     end;
-  if pRow.Kind = frkCalc then
+  if pRow.Kind in READ_ONLY_KINDS then
     VStep.Lines := VStep.Lines + [STEP + LINE_CX_READ_ONLY];
+  if pRow.Kind = frkAggregate then
+    VNote := Joined(VNote, NOTE_AGGREGATE);
   VNew := VStep.ObjClass + ' ' + (if pRow.IsUnbound then '(' + FrUnboundKindName(pRow.UnboundKind) + ' ' + pRow.FieldName + ')'
     else pRow.FieldName + KIND_SUFFIX[pRow.Kind]);
   if IsPlacedView(FPlan.ViewClass) and (pRow.ContainerName <> '') then
@@ -1409,11 +1420,12 @@ begin
   VBlocked := if pRow.IsUnbound then WHY_UNBOUND_DBGRID else if FInherited then WHY_INHERITED else '';
   VProp := if VBlocked = '' then Format('%s[%d]', [PROP_COLUMNS, Length(FPlan.Columns)]) else PROP_COLUMNS;
   VStep := Default(TGridWriteStep);
-  VStep.ChangeId := AddChange(FPlan.Request.View, VProp, pRow.FieldName + KIND_SUFFIX[pRow.Kind], VBlocked, FieldNote(pRow));
+  VStep.ChangeId := AddChange(FPlan.Request.View, VProp, pRow.FieldName + KIND_SUFFIX[pRow.Kind], VBlocked,
+    if pRow.Kind = frkAggregate then Joined(FieldNote(pRow), NOTE_AGGREGATE) else FieldNote(pRow));
   if VBlocked <> '' then
     Exit;
   VStep.Lines := ['item', STEP + PROP_FIELD + ' =' + DfmStringLiteral(pRow.FieldName)];
-  if pRow.Kind = frkCalc then
+  if pRow.Kind in READ_ONLY_KINDS then // an unbound entry never gets here (blocked above)
     VStep.Lines := VStep.Lines + [STEP + LINE_DBGRID_READ_ONLY];
   if pRow.Caption <> '' then
     VStep.Lines := VStep.Lines + [STEP + PROP_TITLE_CAPTION + ' =' + DfmStringLiteral(pRow.Caption)];

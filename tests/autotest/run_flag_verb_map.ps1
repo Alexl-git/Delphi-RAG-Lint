@@ -416,6 +416,10 @@ $KnownNoField = [ordered]@{
   '--backup-manifest'  = '1.64 repo regen-plan / regen-verify: CLI.RepoRegen reads the command line (RG-A)'
   '--for-swap'         = '1.64 repo regen-plan / regen-verify: CLI.RepoRegen reads the command line (switch, RG-A)'
   '--legacy'           = '1.64 repo enum-gen: CLI.RepoEnumGen reads the command line (ENUMGEN)'
+  '--discard'          = '1.65 repo regen-build: CLI.RepoRegen reads ParamStr (RG-B, switch)'
+  '--include-edited'   = '1.65 repo adopt-regions: CLI.Repo reads ParamStr via CommandLineFlag (ORMT-B, switch)'
+  '--map'              = '1.65 repo alter-table --to-bytetag: CLI.RepoAlter reads ParamStr via CommandLineValue (ORMT-C)'
+  '--to-bytetag'       = '1.65 repo alter-table: CLI.RepoAlter reads ParamStr via CommandLineFlag (ORMT-C, switch)'
 }
 $nfUnlisted = @($map.NoField | Where-Object { -not $KnownNoField.Contains($_) })
 $nfStale    = @($KnownNoField.Keys | Where-Object { $map.NoField -notcontains $_ })

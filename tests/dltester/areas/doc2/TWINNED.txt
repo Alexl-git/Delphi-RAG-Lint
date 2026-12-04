@@ -1,0 +1,31 @@
+run_document_project.ps1 -> DLT.Doc2.DocumentProject
+run_document_unit.ps1 -> DLT.Doc2.DocumentUnit
+run_missing_doc.ps1 -> DLT.Doc2.MissingDoc
+run_doc_p2_fields.ps1 -> DLT.Doc2.P2Fields
+run_doc_p2_index.ps1 -> DLT.Doc2.P2IndexHatch (mode hatch)
+run_doc_p2_index.ps1 -> DLT.Doc2.P2IndexReuse (mode reuse)
+run_doc_p2_owner.ps1 -> DLT.Doc2.P2Owner
+run_doc_p2_sql.ps1 -> DLT.Doc2.P2Sql
+run_doc_p2_store.ps1 -> DLT.Doc2.P2Store
+run_doc_p3_factsdecay.ps1 -> DLT.Doc2.P3FactsDecay
+run_doc_p3_harvest_text.ps1 -> DLT.Doc2.P3HarvestText
+run_doc_p3_indent.ps1 -> DLT.Doc2.P3Indent
+run_doc_p3_mutates.ps1 -> DLT.Doc2.P3Mutates
+run_doc_p3_store19.ps1 -> DLT.Doc2.P3Store19
+run_doc_p3_strip.ps1 -> DLT.Doc2.P3Strip
+run_doc_p3_touches.ps1 -> DLT.Doc2.P3Touches
+run_doc_p3_ui.ps1 -> DLT.Doc2.P3Ui
+run_doc_param_no_description.ps1 -> DLT.Doc2.ParamNoDescription
+run_doc_phantom_call.ps1 -> DLT.Doc2.PhantomCall
+run_doc_recursion_and_seealso.ps1 -> DLT.Doc2.RecursionSeealso
+run_doc_seealso.ps1 -> DLT.Doc2.Seealso
+run_doc_since.ps1 -> DLT.Doc2.Since
+run_v1541_REGTAG.ps1 -> DLT.Doc2.V1541RegTag
+run_doc_verb.ps1 -> DLT.Doc2.Verb
+
+SKIPPED
+(none) -- all 23 runners on the list are twinned. Notes:
+  run_doc_p2_index.ps1 has two modes in one runner; twinned as two fixtures (P2IndexReuse, P2IndexHatch).
+  run_doc_p3_store19.ps1: PRAGMA table_info is refused by the sql verb; the twin reads the CREATE TABLE text from sqlite_master.
+  run_doc_since.ps1 spawns the real git.exe; run_v1541_REGTAG.ps1 and run_doc_p3_indent.ps1 replay their scenario once in SetupFixture (TD2Rec) with one test per old Check key.
+  document / document-all / doc-forget run in a spawned engine (in-process document cache defect).

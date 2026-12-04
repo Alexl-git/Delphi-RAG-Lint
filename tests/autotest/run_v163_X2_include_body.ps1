@@ -45,6 +45,20 @@ try {
   }
   $c = (V163-Sql $Exe $cm.Db "SELECT qualified_name AS qn FROM symbols WHERE qualified_name IN ('uEnumHost.TColorX.clBlue','uEnumHost.AfterEnum','uArgHost.AfterArgs','uArrHost.AfterArr') ORDER BY 1" | ForEach-Object { $_.qn }) -join ','
   V163-Check 'B1 symbols after the comma includes survive' ($c -eq 'uArgHost.AfterArgs,uArrHost.AfterArr,uEnumHost.AfterEnum,uEnumHost.TColorX.clBlue') "got=[$c]"
+  # 1.65 EXT165-PP X8: Foo({$I two.inc}) with two.inc = '1, 2' -> arg_count 2 (was 1: one placeholder '0').
+  # X9: the DLINC placeholder after ',' outside a uses clause must not become an enum_value / ref symbol;
+  # an include ending ',' after ',' stays blank (clA, <blank> clRed, clBlue).
+  $e5 = V163-Index $Exe (Join-Path $fx 'ext165') $work 'ext165'
+  foreach ($h in 'uMultiHost.pas', 'uListHost.pas') {
+    $diag = @(Get-Content $e5.Log | Where-Object { $_ -match 'DIAG:' -and $_ -match [regex]::Escape($h) -and $_ -match 'parse error' })
+    V163-Check "X8/X9 ${h}: no parse error" ($diag.Count -eq 0) ($(if ($diag.Count) { $diag[0].Trim() } else { '' }))
+  }
+  $ac = (V163-Sql $Exe $e5.Db "SELECT c.arg_count AS n FROM call_arg_counts c JOIN files f ON f.id = c.file_id WHERE f.path LIKE '%uMultiHost.pas' AND c.call_line = 12" | ForEach-Object { $_.n }) -join ','
+  V163-Check 'X8 Foo({$I two.inc}) arg_count is 2' ($ac -eq '2') "got=[$ac]"
+  $dl = (V163-Sql $Exe $e5.Db "SELECT qualified_name AS qn FROM symbols WHERE name LIKE 'DLINC%'" | ForEach-Object { $_.qn }) -join ','
+  V163-Check 'X9 no DLINC placeholder symbol' ($dl -eq '') "got=[$dl]"
+  $en = (V163-Sql $Exe $e5.Db "SELECT s.name AS n FROM symbols s JOIN files f ON f.id = s.file_id WHERE f.path LIKE '%uListHost.pas' AND s.kind = 'enum_value' ORDER BY 1" | ForEach-Object { $_.n }) -join ','
+  V163-Check 'X9 enum members are exactly clA,clBlue,clRed' ($en -eq 'clA,clBlue,clRed') "got=[$en]"
 }
 finally { }
 V163-Finish 'run_v163_X2_include_body' $work -Keep:$KeepScratch

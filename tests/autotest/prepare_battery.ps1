@@ -131,7 +131,9 @@ foreach ($t in 'T2_typecheck','T3_regions','T4_xmldoc','T5_pasdoc','T6_dispatch'
 # Each lane bat is itself a 3-line rsvars wrapper; run it from Invoke-Wrapped so its output lands in a log.
 foreach ($t in @(@{ Exe = 'V164RepoFactsTests';  Bat = '_build_v164_repofacts_tests_local.bat' },
                  @{ Exe = 'V164RepoDfmTests';    Bat = '_build_v164_repodfm_tests_local.bat' },
-                 @{ Exe = 'V164RepoLookupTests'; Bat = '_build_v164_repolookup_tests_local.bat' })) {
+                 @{ Exe = 'V164RepoLookupTests'; Bat = '_build_v164_repolookup_tests_local.bat' },
+                 @{ Exe = 'V165RepoExtTests';    Bat = '_build_v165_repoext_tests_local.bat' },
+                 @{ Exe = 'V165RepoExt2Tests';   Bat = '_build_v165_repoext2_tests_local.bat' })) {
   $tExe = Join-Path $root ('tests\' + $t.Exe + '.exe')
   Need $tExe ($t.Exe + '.exe') { $null = Invoke-Wrapped $t.Exe ('call "{0}"' -f (Join-Path $root ('build\' + $t.Bat))) }
 }

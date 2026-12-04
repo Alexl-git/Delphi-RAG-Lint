@@ -44,7 +44,7 @@
         }
       ],
       "helpOrder": 131,
-      "help": ["  drag-lint repo enum-candidates --db <index> [--db <index> ...] [--project <x.dproj>] [--repo <file.dlrepo>] [--connection \"<firebird>\"] [--fields \"A,B\"] [--json] [--output <file>]   (ORM3 E1, read-only: the columns, fields and properties that are really enums -- a CHAR(1) holding A / R, a SMALLINT holding 1 / 2 / 3 -- scored high / medium / low from the code of the indexes, the DFMs, the repository (--repo reads its ISENUM column) and the live database (--connection); a candidate with one distinct value is dropped; the used-as-enum rule (OFF by default) is the per-file view of the same facts)"]
+      "help": ["  drag-lint repo enum-candidates --db <index> [--db <index> ...] [--project <x.dproj>] [--repo <file.dlrepo>] [--connection \"<firebird>\"] [--fields \"A,B\"] [--json] [--output <file>]   (read-only: the columns, fields and properties that are really enums -- a CHAR(1) holding A / R, a SMALLINT holding 1 / 2 / 3 -- scored high / medium / low from the code of the indexes, the DFMs, the repository (--repo reads its ISENUM column) and the live database (--connection); a candidate with one distinct value is dropped; the used-as-enum rule (OFF by default) is the per-file view of the same facts)"]
     }
   ],
   "audience": "both",

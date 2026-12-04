@@ -1,0 +1,165 @@
+{
+  "id": "lint-rules-165",
+  "title": "Lint rules new in 1.65",
+  "group": "linting",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "1.65.0-alpha",
+  "summary": "New lint rules from the 1.65 research wave: bug patterns, thread start, secrets, division-by-zero flow, enum shapes and field-repository drift",
+  "intro": "Read this to see what 1.65 added to the rule catalog and which rules are ON by default; the ON ones were measured at 0 findings on three real project copies.",
+  "wikiPage": "lint-rules-165",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule fillchar-args-swapped"
+    },
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule memory-op-count-exceeds-buffer"
+    },
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule loop-var-too-narrow"
+    },
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule sql-add-without-clear"
+    },
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule thread-configured-after-start"
+    },
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule thread-start-in-constructor"
+    },
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule waitfor-synchronize-deadlock"
+    },
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule assign-override-unsafe-cast"
+    },
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule compare-result-equals-literal"
+    },
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule waitfor-result-ignored"
+    },
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule loop-index-exceeds-static-array"
+    },
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule setfocus-in-formcreate"
+    },
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule shift-count-out-of-range"
+    },
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule sizeof-managed-type"
+    },
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule secret-literal-value"
+    },
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule catch-all-not-handled"
+    },
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule division-by-zero-flow"
+    },
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule enum-raw-literal"
+    },
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule enum-explicit-values-no-rtti"
+    },
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule const-group-enum"
+    },
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule repo-derived-field-editable"
+    },
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule repo-handler-orphan"
+    },
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule repo-key-field-drift"
+    },
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule repo-generator-drift"
+    },
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule repo-enum-drift"
+    },
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule repo-displayformat-drift"
+    },
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule repo-visible-drift"
+    },
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule repo-field-unused"
+    },
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule repo-constraint-without-message"
+    }
+  ],
+  "audience": "both",
+  "verified": {
+    "date": "2026-12-03",
+    "by": "ENGINE",
+    "build": "1.65.0-alpha",
+    "surfaceHash": "cc21b48a0d02a7084112bf9c98d40bf1f85b47d449289eaecccaa546ed1298a8"
+  }
+}

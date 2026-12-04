@@ -9336,6 +9336,77 @@ begin
   end;
 end;
 
+{ 1.52 EXTR (1.51.1 EXT FOUND 5): may the head of a call-form receiver `Name(...)` that this index
+  cannot resolve be recorded as a hard-cast TYPE in refs.receiver_type_text? Only when the name reads as
+  a type: a built-in type (`Char(X)`, `Integer(P)`) or the T / I / E / P + capital convention
+  (`TFDQuery(DS)`, `PByte(P)`). A routine of an unknown unit (`StyleServices(Self)`) or an intrinsic
+  (`Copy(S, 1, 2)`) is omitted -- the safe direction: '' is "untyped", the name was a wrong type. }
+function CastHeadReadsAsType(const AName: string): Boolean;
+var
+  Leaf: string;
+begin
+  Leaf:= Copy(AName, LastDelimiter('.', AName) + 1, MaxInt);
+  if Length(Leaf) < 2 then Exit(False);
+  if ParamFamily(LowerCase(Leaf)) <> pfOther then Exit(True);
+  Result:= CharInSet(Leaf[1], ['T', 'I', 'E', 'P']) and CharInSet(Leaf[2], ['A'..'Z']);
+end;
+
+{ 1.65 EXT165-RES X5: SplitSelectorSegment with the ARITY of each subscript group -- one mark per selector:
+  `[]` for a one-index group, one more `,` per further index (`Grid[0, 1][2]` -> 'Grid', ['[,]', '[]']), `^` for a
+  dereference. Commas inside a nested ( ) / [ ] group or a '...' literal are not index separators. False when the
+  segment does not start with an identifier or holds anything else (a call, a cast, an operator). }
+function SelectorMarks(const ASeg: string; out AName: string; out AMarks: TArray<string>): Boolean;
+var
+  P, Depth, Commas: Integer;
+  InLit           : Boolean;
+begin
+  AName := '';
+  AMarks:= [];
+  P:= 1;
+  while (P <= Length(ASeg)) and IsIdentPart(ASeg[P]) do Inc(P);
+  Result:= (P > 1) and IsIdentStart(ASeg[1]);
+  if not Result then Exit;
+  AName:= Copy(ASeg, 1, P - 1);
+  while Result and (P <= Length(ASeg)) do
+  begin
+    if ASeg[P] = '[' then
+    begin
+      Depth := 0;
+      Commas:= 0;
+      InLit := False;
+      repeat
+        if ASeg[P] = '''' then InLit:= not InLit
+        else if not InLit then
+        begin
+          if CharInSet(ASeg[P], ['[', '(']) then Inc(Depth)
+          else if CharInSet(ASeg[P], [']', ')']) then Dec(Depth)
+          else if (ASeg[P] = ',') and (Depth = 1) then Inc(Commas);
+        end;
+        Inc(P);
+      until (Depth = 0) or (P > Length(ASeg));
+      Result:= Depth = 0;
+      AMarks:= AMarks + ['[' + StringOfChar(',', Commas) + ']'];
+    end
+    else
+    begin
+      if ASeg[P] = '^' then AMarks:= AMarks + ['^']
+      else Result:= ASeg[P] = ' ';
+      Inc(P);
+    end;
+  end;
+end;
+
+{ 1.65 EXT165-RES X5: a segment as the library oracle steps it -- AName, then the subscript marks of AMarks from
+  index AFrom on (TLibraryOracle.StepPending reads the arity of each); '' when a mark from AFrom on is a dereference
+  (`^`): the oracle steps subscripts only. }
+function OraclePendingSegment(const AName: string; const AMarks: TArray<string>; AFrom: Integer): string;
+begin
+  Result:= AName;
+  for var I: Integer:= AFrom to High(AMarks) do
+    if AMarks[I] = '^' then Exit('')
+    else Result:= Result + AMarks[I]; // dl:ok concat-in-loop@d313 -- 1.65 X5: one short mark per selector of ONE receiver segment (a handful at most)
+end;
+
 function TCallResolver.TypeOfSelectorChain(const ACallRef: TReference; const AReceiverExpr: string;
   out AText: TRcvTypeText): Int64;
 const
@@ -9352,6 +9423,7 @@ var
   TextFile : Int64 ; // the unit that wrote TypeText: its names are resolved there
   TextScope: Int64 ; // the scope that wrote it: its generic parameters are not types
   Indexed  : Boolean; // E-RENAME-RESIDUE: the segment named an indexed property, so its first '[' is the property's own
+  CurSeg   : string ; // 1.65 X3: the segment Sels was read from (a call head without its paren group)
 
   { The text names a generic parameter of the scope that wrote it or of the site. }
   function NamesGenericHere(const AText: string): Boolean;
@@ -9547,23 +9619,32 @@ var
       else if ASeg[I] = ')' then Dec(Depth);
       if (Depth = 0) and (PClose = 0) then PClose:= I;
     end;
-    if (PClose = 0) or not SplitSelectorSegment(Trim(Copy(ASeg, 1, POpen - 1)) + Copy(ASeg, PClose + 1, MaxInt), Name, Sels)
-       or (Sels = '') then Exit;
+    var Stripped: string:= Trim(Copy(ASeg, 1, POpen - 1)) + Copy(ASeg, PClose + 1, MaxInt);
+    if (PClose = 0) or not SplitSelectorSegment(Stripped, Name, Sels) or (Sels = '') then Exit;
     var FnText: string;
     TypeText:= '';
     TypeId  := TypeOfFunctionResult(ACallRef, Name, FnText);
     if (TypeId = 0) and (FnText <> '') then TypeText:= FnText;
     { 150-RS1 (1): no function of the name -> a HARD CAST `PRec(P)^.K`: the value has the named type. }
     if (TypeId = 0) and (TypeText = '') then TypeId:= ResolveTypeNameToSymbol(Name, ACallRef.FileId);
+    { 1.65 EXT165-RES X2/X3: nor a project type -- a LIBRARY function's declared result, else the library type the
+      cast names (`TRxList(O)[0]`, `PRxRec(P)^`), by name for the oracle, exactly as kind 6 keeps `TFDQuery(DS).Open`;
+      the selector after it stops the chain there (StopAtSelector). }
+    if (TypeId = 0) and (TypeText = '') then TypeText:= LibraryFunctionResultText(ACallRef, Name);
+    if (TypeId = 0) and (TypeText = '') and CastHeadReadsAsType(Name) then TypeText:= Name;
     Result:= (TypeId > 0) or (TypeText <> '');
+    if Result then CurSeg:= Stripped;
   end;
 
-  { 1.63 FOLD-RES F5: a segment as the oracle steps it -- the name, then one `[]` per subscript group
-    (arguments dropped); '' when it has a selector the oracle cannot step (`^`). }
-  function PendingSegment(const AName, ASels: string): string;
+  { 1.63 FOLD-RES F5: a segment as the oracle steps it -- the name, then one mark per subscript group (1.65 X5:
+    `[]`, `[,]` -- the group's arity, OraclePendingSegment); '' when it is not a name with selectors or has a
+    selector the oracle cannot step (`^`). }
+  function PendingSegment(const ASeg: string): string;
+  var
+    SegName : string;
+    SegMarks: TArray<string>;
   begin
-    if ASels.Replace('[', '') <> '' then Exit(''); { only subscripts step }
-    Result:= AName + StringOfChar('[', Length(ASels)).Replace('[', '[]');
+    Result:= if SelectorMarks(ASeg, SegName, SegMarks) then OraclePendingSegment(SegName, SegMarks, 0) else '';
   end;
 
   { Item 4: the text a chain stopped at, when every segment from the failing
@@ -9575,8 +9656,8 @@ var
     Names:= [];
     for var K:= AFailIx to High(Segs) do
     begin
-      if not SplitSelectorSegment(Segs[K], Name, Sels) or (PendingSegment(Name, Sels) = '') then Exit;
-      Names:= Names + [PendingSegment(Name, Sels)];
+      if PendingSegment(Segs[K]) = '' then Exit;
+      Names:= Names + [PendingSegment(Segs[K])];
     end;
     AText.Text   := NormalizeTypeLeaf(PrevText);
     AText.Pending:= if AText.Text = '' then '' else string.Join('.', Names);
@@ -9584,21 +9665,27 @@ var
 
   { 1.63 FOLD-RES F5: a `[` that failed on a LIBRARY type text (`AParams[0]`, `DS.Fields[0]`): the chain stops at
     that type; the oracle steps the element (the type's `indexed default` property) and the rest. ASelIx is the
-    0-based index of the failed selector in Sels; ATypeText the type the selector was applied to. }
-  procedure StopAtSelector(const ATypeText: string; ASelIx: Integer);
+    0-based index of the failed selector in Sels; ATypeText the type the selector was applied to. 1.65 X2: a `^`
+    that failed on a library POINTER type name (`PRxRec(P)^`, `P^` with P: PRxRec) stops the same way, the
+    dereference itself left to the oracle, which reads a pointer type as its pointee (PickTypeOrHelper). }
+  procedure StopAtSelector(const ATypeText: string; ASelIx: Integer; ASel: Char);
   var
-    Names: TArray<string>;
+    Names   : TArray<string>;
+    OwnName : string;
+    OwnMarks: TArray<string>;
   begin
     if (ATypeText = '') or (ResolveTypeNameToSymbol(ATypeText, TextFile) > 0) or NamesGenericHere(ATypeText)
        or (ArrayElementTypeText(ATypeText) <> '') or ATypeText.StartsWith('^') then Exit;
-    var Own: string:= PendingSegment('', Copy(Sels, ASelIx + 1, MaxInt));
-    if Own = '' then Exit;
-    Names:= [Own];
+    if not SelectorMarks(CurSeg, OwnName, OwnMarks) or (Length(OwnMarks) <> Length(Sels)) then Exit;
+    var From: Integer:= if ASel = '^' then ASelIx + 1 else ASelIx;
+    var Own : string:= OraclePendingSegment('', OwnMarks, From);
+    if (Own = '') and (From <= High(OwnMarks)) then Exit; { a later `^` the oracle cannot step }
+    Names:= [];
+    if Own <> '' then Names:= [Own];
     for var K:= SegIx + 1 to High(Segs) do
     begin
-      var NextName, NextSels: string;
-      if not SplitSelectorSegment(Segs[K], NextName, NextSels) or (PendingSegment(NextName, NextSels) = '') then Exit;
-      Names:= Names + [PendingSegment(NextName, NextSels)];
+      if PendingSegment(Segs[K]) = '' then Exit;
+      Names:= Names + [PendingSegment(Segs[K])];
     end;
     AText.Text   := NormalizeTypeLeaf(ATypeText);
     AText.Pending:= if AText.Text = '' then '' else string.Join('.', Names);
@@ -9619,6 +9706,7 @@ begin
     PrevText:= if TypeText <> '' then TypeText else if TypeId > 0 then SymbolById(TypeId).Name else '';
     Indexed := False;
     FIndexDefaultProp:= 0;
+    CurSeg  := Segs[SegIx];
     Ok:= ((SegIx = 0) and TypeCallHead(Segs[0]))
          or (SplitSelectorSegment(Segs[SegIx], Name, Sels)
              and (if SegIx = 0 then TypeHead(Name) else TypeMember(Name)));
@@ -9632,7 +9720,7 @@ begin
       begin
         var Before: string:= TypeText; { 1.63 F5: a library text the selector may fail on }
         Ok:= ApplySelector(Sel);
-        if (not Ok) and (Sel = '[') then StopAtSelector(Before, SelIx);
+        if (not Ok) and CharInSet(Sel, ['[', '^']) then StopAtSelector(Before, SelIx, Sel);
       end;
     end;
     Inc(SegIx);
@@ -9791,6 +9879,17 @@ var
     Result:= if A = '' then B else A + '.' + B;
   end;
 
+  { 1.65 EXT165-RES X3: the last segment as the oracle steps it after a LIBRARY owner -- SegName, or for a
+    subscripted member (`TRxSrc(O).Lst[0]`) its name and subscript marks (OraclePendingSegment). }
+  function PendName(const ASeg: string): string;
+  var
+    SubName : string;
+    SubMarks: TArray<string>;
+  begin
+    Result:= SegName(ASeg);
+    if (Result = '') and SelectorMarks(ASeg, SubName, SubMarks) then Result:= OraclePendingSegment(SubName, SubMarks, 0);
+  end;
+
 begin
   Result  := 0;
   AText   := Default(TRcvTypeText);
@@ -9813,14 +9912,14 @@ begin
       AText.Pending:= Join(OwnerText.Pending, StepName);
     end;
   end
-  else if StepName <> '' then
+  else if PendName(Segs[High(Segs)]) <> '' then
   begin
     if OwnerText.Text <> '' then
     begin
       AText.Text   := OwnerText.Text;
-      AText.Pending:= Join(OwnerText.Pending, StepName);
+      AText.Pending:= Join(OwnerText.Pending, PendName(Segs[High(Segs)]));
     end
-    else if OwnerText.Head <> '' then
+    else if (OwnerText.Head <> '') and (StepName <> '') then
       AText.Head:= Join(OwnerText.Head, StepName);
   end;
 end;
@@ -9869,21 +9968,6 @@ begin
   ABase := Base;
   AArgs := Copy(AExpr, Lt, MaxInt);
   Result:= True;
-end;
-
-{ 1.52 EXTR (1.51.1 EXT FOUND 5): may the head of a call-form receiver `Name(...)` that this index
-  cannot resolve be recorded as a hard-cast TYPE in refs.receiver_type_text? Only when the name reads as
-  a type: a built-in type (`Char(X)`, `Integer(P)`) or the T / I / E / P + capital convention
-  (`TFDQuery(DS)`, `PByte(P)`). A routine of an unknown unit (`StyleServices(Self)`) or an intrinsic
-  (`Copy(S, 1, 2)`) is omitted -- the safe direction: '' is "untyped", the name was a wrong type. }
-function CastHeadReadsAsType(const AName: string): Boolean;
-var
-  Leaf: string;
-begin
-  Leaf:= Copy(AName, LastDelimiter('.', AName) + 1, MaxInt);
-  if Length(Leaf) < 2 then Exit(False);
-  if ParamFamily(LowerCase(Leaf)) <> pfOther then Exit(True);
-  Result:= CharInSet(Leaf[1], ['T', 'I', 'E', 'P']) and CharInSet(Leaf[2], ['A'..'Z']);
 end;
 
 // (re-reviewed 2026-11-09 lane 150-RS1: +the KeepArgs nested helper and the kind-10 head-declaration carry,
@@ -12795,7 +12879,29 @@ begin
     TypeOfSelectorChain(ARef, ARef.ReceiverText + '[0]', RcvText);
   var PropId: Int64:= FIndexDefaultProp;
   FIndexDefaultProp:= 0;
-  if PropId <= 0 then Exit;
+  if PropId <= 0 then
+  begin
+    { 1.65 EXT165-RES X1: no project default property -- a receiver of a LIBRARY type (`L[0]`, `DS.Fields[0]`,
+      `TRxList(O)[0]`) names the library's default property (refs.external_target), as `L.Items[0]` names it;
+      the property's own index (`L.Items[0]`), an array, a string and a project type stay unbound
+      (BindExternally, TLibraryOracle.Bind on REF_NAME_INDEX_ACCESS). Self is the project's. }
+    if not SameText(ARef.ReceiverText, 'Self') then
+    begin
+      var Saved  : TWithScopeStats:= FWith.Stats;
+      var LibText: TRcvTypeText;
+      var LibId  : Int64:= TypeReceiver(ARef, ARef.ReceiverText, LibText);
+      FWith.Stats      := Saved;
+      FIndexDefaultProp:= 0;
+      FOracle.OwnUses  := FileOwnUses(ARef.FileId);
+      try
+        AEdge.ExternalTarget:= BindExternally(ARef, ARef.ReceiverText, LibId, LibText);
+      finally
+        FOracle.OwnUses:= nil;
+      end;
+      if AEdge.ExternalTarget <> '' then AEdge.ExternalKind:= FOracle.LastKind;
+    end;
+    Exit;
+  end;
   var Prop: TSymbol:= SymbolById(PropId);
   if Prop.Id <= 0 then Exit;
   AEdge.TargetSymbolId      := Prop.Id;
@@ -13525,7 +13631,7 @@ begin
     Exit(FOracle.BindBare(ACallRef.NameText, FileUsesUnits(ACallRef.FileId), ScopeType, Reason, FileOwnUses(ACallRef.FileId)));
   end;
   Kind:= if SameText(ACallRef.Kind, 'member-access') or SameText(ACallRef.Kind, REF_KIND_PROP_SPEC)
-           or SameText(ACallRef.Kind, REF_KIND_REC_FIELD) then ekMemberAccess else ekCall;
+           or SameText(ACallRef.Kind, REF_KIND_REC_FIELD) or SameText(ACallRef.Kind, REF_KIND_INDEX_ACCESS) then ekMemberAccess else ekCall;
   ProjId:= 0;
   if AText.Text <> '' then
     ProjId:= if (ATypeId > 0) and (AText.Pending = '') then ATypeId else ResolveTypeNameToSymbol(AText.Text, ACallRef.FileId)

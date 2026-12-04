@@ -516,6 +516,10 @@ type
       /// table references). Unused by Task 3.</param>
       /// <param name="AAst">taint T1: receives the matched defProc / body / source (Found = False when none),
       /// for the indexer's data_flows pass.</param>
+      /// <param name="AFileSymbols">EXT-DFMEV (1.65): every symbol the parser emitted for AFilePath, ParentId still
+      /// an INDEX into this array (TParseResult.Symbols as the indexer holds it). DfmEvent uses it to bind a DFM
+      /// handler to the DFM root class or the nearest same-unit ancestor that declares the method; nil binds to the
+      /// root class alone.</param>
       /// <returns>A TSymbolFacts record with Present=True.</returns>
       /// <remarks>
       /// ADP2 T3: Cyclomatic is 0 when no defProc in AFilePath's tree
@@ -530,7 +534,8 @@ type
       /// ASym has no owning class (a free routine can never be a DFM event
       /// handler), the paired .dfm (ChangeFileExt(AFilePath, '.dfm')) does
       /// not exist on disk (most units are not forms), or no On*-property in
-      /// that .dfm is wired to ASym.Name -- see AnalyzeDfmEvent/
+      /// that .dfm is wired to ASym.Name, or (EXT-DFMEV, 1.65) ASym's owning class is not the .dfm root
+      /// class nor the nearest same-unit ancestor of it declaring that method -- see AnalyzeDfmEvent/
       /// DfmEventMapFor (this unit's implementation section) for the
       /// memoized per-.dfm parse and the first-wiring-wins tie-break
       /// rule. ADP2 T7: SqlReads/SqlWrites are '' under the SAME no-defProc
@@ -569,7 +574,7 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function Analyze(const ASym: TSymbol; const AFilePath: string; const ABody: TArray<string>; const AStore: ISymbolStore;
-                             out AAst: TSymbolFactsAst): TSymbolFacts; static;
+                             out AAst: TSymbolFactsAst; const AFileSymbols: TArray<TSymbol> = nil): TSymbolFacts; static;
   end;
 
 /// <summary>Forgets every per-FILE memo the facts analyses keep between
@@ -2136,6 +2141,7 @@ end;
 var
   GDfmCachePath: string                    ;
   GDfmCacheMap : TDictionary<string,string>;
+  GDfmCacheRoot: string                    ; { EXT-DFMEV: the cached .dfm's root object class }
 
 function DfmEventMapFor(const ADfmPath: string): TDictionary<string,string>;
 var
@@ -2148,6 +2154,7 @@ begin
   FreeAndNil(GDfmCacheMap);
   GDfmCachePath:= ADfmPath;
   GDfmCacheMap := TDictionary<string,string>.Create;
+  GDfmCacheRoot:= '';
 
   Bindings:= nil;
   try
@@ -2158,6 +2165,7 @@ begin
   for EB in Bindings do
   begin
     Key:= LowerCase(EB.HandlerName);
+    GDfmCacheRoot:= EB.RootClass;
     // EVERY wiring, in DOCUMENT order (ExtractDfmEventBindings' order), joined
     // ', ' -- 1.52 EXTGAPS: a handler shared by two controls kept only the first
     // ('btnGo.OnClick'), so check-init could not see btnAgain.OnClick fire it.
@@ -2170,22 +2178,88 @@ begin
   Result:= GDfmCacheMap;
 end;
 
+function LastDotSegment(const AName: string): string;
+begin
+  Result:= Copy(AName, LastDelimiter('.', AName) + 1, MaxInt);
+end;
+
+// EXT-DFMEV (1.65): one step of the handler-class walk over ONE file's parser symbols (ParentId = array index).
+// ADeclares: some routine whose parent is the class named AClass (lowercased) is named AHandler.
+// AAncestor: that class's first heritage entry, lowercased, unit qualifier and generic args stripped; ''
+// when the class is not declared in this file or names no ancestor. A plain scan, not a memo: it runs only
+// for a routine whose name the .dfm wires, so it never goes stale across re-parses in a long-lived process.
+procedure DfmClassStep(const AFileSymbols: TArray<TSymbol>; const AClass, AHandler: string; out ADeclares: Boolean;
+  out AAncestor: string);
+var
+  I  : Integer;
+  P  : Int64  ;
+  Anc: string ;
+  K  : Integer;
+begin
+  ADeclares:= False;
+  AAncestor:= '';
+  for I:= 0 to High(AFileSymbols) do
+    if (AFileSymbols[I].Kind = skClass) and SameText(AFileSymbols[I].Name, AClass) then
+    begin
+      { EXTFIX-165: no Split()[0] -- a class with no heritage list (`TFoo = class`) has Heritage = '' and
+        Split returns an EMPTY array, so [0] raised ERangeError and dropped the whole unit from the index. }
+      Anc:= AFileSymbols[I].Heritage;
+      K:= Pos(',', Anc);
+      if K > 0 then Anc:= Copy(Anc, 1, K - 1);
+      K:= Pos('<', Anc);
+      if K > 0 then Anc:= Copy(Anc, 1, K - 1);
+      AAncestor:= LowerCase(LastDotSegment(Trim(Anc)));
+    end
+    else if (AFileSymbols[I].Kind in [skProcedure, skFunction, skMethod, skConstructor, skDestructor]) and SameText(AFileSymbols[I].Name, AHandler) then
+    begin
+      P:= AFileSymbols[I].ParentId;
+      if (P < 0) or (P > High(AFileSymbols)) then Continue; { a top-level routine: no parent class }
+      if (AFileSymbols[P].Kind = skClass) and SameText(AFileSymbols[P].Name, AClass) then ADeclares:= True;
+    end;
+end;
+// The class a DFM handler named AHandler binds to: the root class when it declares the method, else the
+// nearest ancestor DECLARED IN THIS FILE that does (Delphi resolves the DFM's method name on the root
+// instance's class, most-derived first). '' when no class of the chain in this file declares it -- the
+// handler then lives in another unit (an inherited form's base) and no routine of THIS file binds.
+// Without a class context (AFileSymbols = nil) the root class itself is the answer.
+function DfmHandlerClass(const ARootClass, AHandler: string; const AFileSymbols: TArray<TSymbol>): string;
+const
+  MAX_CHAIN = 64; { cycle guard for a malformed heritage loop }
+var
+  C       : string ;
+  Next    : string ;
+  Declares: Boolean;
+  Depth   : Integer;
+begin
+  Result:= '';
+  C:= LowerCase(ARootClass);
+  if C = '' then Exit;
+  if AFileSymbols = nil then Exit(C);
+  for Depth:= 1 to MAX_CHAIN do
+  begin
+    DfmClassStep(AFileSymbols, C, AHandler, Declares, Next);
+    if Declares then Exit(C);
+    if Next = '' then Exit;
+    C:= Next;
+  end;
+end;
+
 // ADP2 T6: the DfmEvent fact for ASym -- '' when ASym has no owning class (a
 // free routine can never be a DFM event handler: the .dfm always wires a
 // handler to a METHOD of the form/frame class), the paired .dfm does not
 // exist on disk (most units are not forms), or no On*-property in that .dfm
-// happens to be wired to a method named ASym.Name. NAME-BASED (like
-// DRagLint.Wiring's FindEventHandlersForForm/the underlying 'event-binding'
-// reference): the owning class is not cross-checked against the .dfm's own
-// root object's declared type, so two DIFFERENT classes in the same unit
-// sharing a same-named method would both read back the same wiring -- an
-// accepted, documented heuristic limitation (real forms declare each event
-// handler once; this mirrors the existing event-binding mechanism's own
-// scope, not a NEW gap this task introduces).
-function AnalyzeDfmEvent(const ASym: TSymbol; const AFilePath: string): string;
+// happens to be wired to a method named ASym.Name. EXT-DFMEV (1.65): the name
+// match alone is no longer enough -- ASym's owning class must be the class
+// DfmHandlerClass picks (the .dfm's root object class, or the nearest
+// same-file ancestor declaring the method). Before 1.65 two different classes
+// in the same unit sharing a method name both read back the same wiring
+// (INBOX-dfm-event-by-method-name: TOther.FormCreate got frmFocus.OnCreate).
+function AnalyzeDfmEvent(const ASym: TSymbol; const AFilePath: string; const AFileSymbols: TArray<TSymbol>): string;
 var
   DfmPath: string;
   Map    : TDictionary<string,string>;
+  Wire   : string;
+  OwnCls : string;
 begin
   Result:= '';
   if ASym.ParentId <= 0 then Exit;
@@ -2193,7 +2267,10 @@ begin
   if not TFile.Exists(DfmPath) then Exit;
   Map:= DfmEventMapFor(DfmPath);
   if Map = nil then Exit;
-  Map.TryGetValue(LowerCase(ASym.Name), Result);
+  if not Map.TryGetValue(LowerCase(ASym.Name), Wire) then Exit;
+  { The owning class is the segment before '.Name' in the qualified name (Unit.TClass.Method). }
+  OwnCls:= LowerCase(LastDotSegment(Copy(ASym.QualifiedName, 1, Length(ASym.QualifiedName) - Length(ASym.Name) - 1)));
+  if (OwnCls <> '') and (OwnCls = DfmHandlerClass(GDfmCacheRoot, ASym.Name, AFileSymbols)) then Result:= Wire;
 end;
 
 // ADP2 T7: SQL tables touched -- for a routine whose body builds a SQL
@@ -3879,7 +3956,7 @@ begin
 end;
 
 class function TSymbolFactsAnalyzer.Analyze(const ASym: TSymbol; const AFilePath: string; const ABody: TArray<string>; const AStore: ISymbolStore;
-  out AAst: TSymbolFactsAst): TSymbolFacts;
+  out AAst: TSymbolFactsAst; const AFileSymbols: TArray<TSymbol>): TSymbolFacts;
 var
   Mark : Int64           ;
   PF   : TParsedFile     ;
@@ -3909,7 +3986,7 @@ begin
   // tree, via AnalyzeDfmEvent/DfmEventMapFor), so it must not be skipped
   // just because AFilePath's OWN parse happens to fail (PF.Tree = nil).
   Mark:= TStopwatch.GetTimeStamp;
-  Result.DfmEvent:= AnalyzeDfmEvent(ASym, AFilePath);
+  Result.DfmEvent:= AnalyzeDfmEvent(ASym, AFilePath, AFileSymbols);
   FactsProfAdd(FP_DFM, Mark);
 
   // Cyclomatic: find the defProc node whose OWN StartPoint matches

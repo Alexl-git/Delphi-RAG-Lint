@@ -347,6 +347,11 @@ EXCLUDE findpropertyfillcandidates
 src/storage/DRagLint.Storage.SQLite.pas::NoteScopeRemoval
 src/storage/DRagLint.Storage.SQLite.pas::ExtraStoresDeclineReason
 src/storage/DRagLint.Storage.SQLite.pas::PersistArgUses
+# v165 EXT-PIN (2026-12-03): PersistGlobalArgWrites stores the global var/out argument writes of the resolve pass
+# (after every member_accesses writer); LoadArgCalleeRows is the per-file callee query BOTH Persist* routines read
+# (it decides which bound callee an argument row names). Neither was hashed by either guard.
+src/storage/DRagLint.Storage.SQLite.pas::PersistGlobalArgWrites
+src/storage/DRagLint.Storage.SQLite.pas::LoadArgCalleeRows
 src/query/DRagLint.Query.Callers.pas::LocateArgument
 src/query/DRagLint.Query.Callers.pas::ParamModeAt
 # v1511 RES (B02): library-first resolve of reads -- writes refs.external_target for reads of

@@ -47,6 +47,27 @@ param([string]$Exe = '')
 if (-not $Exe) { $Exe = "$PSScriptRoot\..\..\third_party\dll-win64\drag-lint.exe" }
 
 $ErrorActionPreference = 'Stop'; $fail = $false
+# v165 EXT-PIN X16: every hashed span is reduced to its CODE first (comments dropped, directives and
+# strings kept, whitespace collapsed) -- a comment-only edit no longer forces a re-pin. See the PascalCodeOnly block below.
+# >>> PascalCodeOnly (v165 EXT-PIN X16) -- kept IDENTICAL in run_extractor_version_guard.ps1 and
+# run_resolver_version_guard.ps1 (run_v165_X16_comment_edit_guard.ps1 asserts it). Inline, not a lib: runners copy
+# a guard alone into a scratch tree (P1_guard_drift, v156_FIXRA, BK-TOOLING). Comments dropped ( // { } (* *) ),
+# {$..} / (*$..*) directives and '...' strings kept verbatim, whitespace + comment runs collapse to one space.
+$script:PascalCodeOnlyRx = [regex]::new(
+  "('''(?=[ \t]*\r?\n)[\s\S]*?\r?\n[ \t]*'''|'[^'\r\n]*')" +   # 1: string literal, Delphi 12 ''' multi-line form first (kept)
+  "|(\{\$[^}]*\}|\(\*\$[\s\S]*?\*\))" +                   # 2: compiler directive (kept)
+  "|((?:\s|//[^\r\n]*|\{(?!\$)[^}]*\}|\(\*(?!\$)[\s\S]*?\*\))+)",   # 3: whitespace / comments -> one space
+  [System.Text.RegularExpressions.RegexOptions]::Compiled)
+
+function ConvertTo-PascalCodeOnly([string]$Text) {
+  if ([string]::IsNullOrEmpty($Text)) { return '' }
+  $out = $script:PascalCodeOnlyRx.Replace($Text, {
+      param($m)
+      if ($m.Groups[3].Success) { ' ' } else { $m.Value }
+    })
+  return $out.Trim()
+}
+# <<< PascalCodeOnly
 function Check($n,$ok,$detail=''){ Write-Host ("[{0}] {1}{2}" -f (@('FAIL','PASS')[[int]$ok]),$n,$(if($detail){" -- $detail"}else{''})) -ForegroundColor (@('Red','Green')[[int]$ok]); if(-not $ok){$script:fail=$true} }
 
 $repo     = (Resolve-Path "$PSScriptRoot\..\..").Path
@@ -92,6 +113,24 @@ $files += @(Get-ChildItem (Join-Path $repo 'src\storage') -File -Filter 'DRagLin
 # a column added, dropped or retyped there changes what a stored row CAN hold, so the whole file
 # is extraction surface (joined with extractor 1.63.0, hash-only re-pin).
 $files += @(Get-ChildItem (Join-Path $repo 'src\storage') -File -Filter 'DRagLint.Storage.Schema.pas')
+# v165 EXT-PIN (CLI-TAILS item 7, 2026-12-03): src\index is hashed whole, but not every unit in it runs
+# inside an index walk. These never write an index row; a change to them must not cost a re-parse. A unit
+# joins this list ONLY with a reason, and the check below fails if any HASHED unit names it in code (a
+# uses clause, a call) -- then it is on the extraction path after all and must come back into the hash.
+$notExtraction = [ordered]@{
+  'src\index\DRagLint.Index.Reconcile.pas' = 'reconcile-project: compares a .dproj / .dpr / .dpk member list with the compile closure; read-only analysis (its --apply edits the project file). With --db it decides which project members get indexed (the coherence phase), but the rows themselves come from hashed code (TIndexer / parser); it emits no row of its own'
+}
+$files = @($files | Where-Object { -not $notExtraction.Contains($_.FullName.Substring($repo.Length + 1)) })
+$exclUsers = @(); $codeCache = @{}   # full path -> code-only text (X16), reused by the digest below
+foreach ($x in $notExtraction.Keys) {
+  $unitRx = '\b' + [regex]::Escape([IO.Path]::GetFileNameWithoutExtension($x)) + '\b'
+  foreach ($f in $files) {
+    if (-not $codeCache.ContainsKey($f.FullName)) { $codeCache[$f.FullName] = ConvertTo-PascalCodeOnly ([IO.File]::ReadAllText($f.FullName)) }
+    if ($codeCache[$f.FullName] -match $unitRx) { $exclUsers += "$($f.Name) -> $x" }
+  }
+}
+Check 'no hashed unit uses a unit excluded as not-extraction' ($exclUsers.Count -eq 0) `
+  $(if ($exclUsers.Count) { ($exclUsers -join '; ') + '  -- remove it from $notExtraction' } else { "$($notExtraction.Count) excluded with a reason" })
 
 # F3 (deep review 2026-10-25): the storage WRITE side decides what a stored row
 # CONTAINS (receiver_text, member_accesses.mode, ...), so it is part of the
@@ -134,7 +173,7 @@ function Get-ConstSpans([string]$Path) {
     $mm = $ConstRx.Match($lines[$i]); if (-not $mm.Success) { continue }
     $j = $i; while ($j -lt $lines.Count - 1 -and -not $ConstEnd.IsMatch($lines[$j])) { $j++ }
     # Identity = name + text, never the line number: an edit elsewhere in the file must not move the hash.
-    $out.Add("$($mm.Groups[1].Value)`n" + ($lines[$i..$j] -join "`n")); $i = $j
+    $out.Add("$($mm.Groups[1].Value)`n" + (ConvertTo-PascalCodeOnly ($lines[$i..$j] -join "`n"))); $i = $j
   }
   ,$out
 }
@@ -161,7 +200,7 @@ $emitSlices = @(); $emitMissing = @()
 foreach ($n in ($emitRoutines | Sort-Object)) {
   $hit = @($storageRoutines | Where-Object { $_.Name -ieq $n })
   if ($hit.Count -eq 0) { $emitMissing += $n; continue }
-  foreach ($h in $hit) { $emitSlices += "$storagePas::$n`n" + $h.Text }
+  foreach ($h in $hit) { $emitSlices += "$storagePas::$n`n" + (ConvertTo-PascalCodeOnly $h.Text) }
 }
 Check 'every storage emit routine resolves to real source' ($emitMissing.Count -eq 0) `
   $(if ($emitMissing.Count) { $emitMissing -join ', ' } else { "$($emitRoutines.Count) found" })
@@ -185,7 +224,9 @@ foreach ($c in $constSpans) { $emitSlices += "$storagePas::const::$c" }
 $sha = [System.Security.Cryptography.SHA256]::Create()
 $acc = New-Object System.IO.MemoryStream
 foreach ($r in $rel) {
-  $bytes = [System.IO.File]::ReadAllBytes((Join-Path $repo $r))
+  $full  = Join-Path $repo $r
+  $code  = if ($codeCache.ContainsKey($full)) { $codeCache[$full] } else { ConvertTo-PascalCodeOnly ([System.IO.File]::ReadAllText($full)) }
+  $bytes = [System.Text.Encoding]::ASCII.GetBytes($code)   # X16: the CODE of the file, not its bytes
   $nameB = [System.Text.Encoding]::ASCII.GetBytes($r)   # path is part of the identity
   $acc.Write($nameB, 0, $nameB.Length)
   $acc.Write($bytes, 0, $bytes.Length)

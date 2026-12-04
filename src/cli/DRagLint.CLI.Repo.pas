@@ -110,7 +110,7 @@ const
   { positions in the --save-form value list of RepoOrmVerb }
   SAVE_FORM_LEGACY  = 0;
   SAVE_FORM_CURRENT = 1;
-  SUB_VERBS   = 'init, info, import-fb, seed-fb, refresh-schema, backup, restore, gen-memtable, gen-param-array, gen-orm, update-orm, gen-dataservice, upgrade-orm-headers, migrate, check, paths, gen-const, check-const, read-dfm, alter-table'
+  SUB_VERBS   = 'init, info, import-fb, seed-fb, refresh-schema, backup, restore, gen-memtable, gen-param-array, gen-orm, update-orm, gen-dataservice, upgrade-orm-headers, adopt-regions, migrate, check, paths, gen-const, check-const, read-dfm, alter-table'
     + REPO_DFMWRITE_SUBS + REPO_HANDLERS_SUBS + REPO_FIB_SUBS // 1.54 scaffolds: '' until their lane names a sub-verb
     + REPO_WIKI_SUBS + REPO_GRIDCOPY_SUBS + REPO_GRIDREAD_SUBS + REPO_GRIDWRITE_SUBS
     + REPO_CALCGEN_SUBS + REPO_EVENTGEN_SUBS { v161 FRAME2 scaffolds }
@@ -454,8 +454,9 @@ begin
     end;
 end;
 
-{ 1.52 TTGEN, 1.54 TT-GENFIX: the generator verbs; dry run (diff) unless --apply. }
-function RepoOrmVerb(const pSub, pPath: string): Integer;
+{ 1.52 TTGEN, 1.54 TT-GENFIX: the generator verbs; dry run (diff) unless --apply. 1.65 ORMT-B: adopt-regions (T4) and
+  --json (T7): one JSON plan document on stdout, whatever the exit code. }
+function RepoOrmVerb(const pSub, pPath: string; pJson: Boolean): Integer;
 var
   Opt: TOrmVerbOptions;
   Lines: TStringList;
@@ -471,6 +472,8 @@ begin
   Opt.Backup:= not CommandLineFlag('--no-backup');
   Opt.OverwriteEdited:= CommandLineValue('--overwrite-edited', '');
   Opt.Resolver:= IndexUnitResolver();
+  Opt.Json:= pJson;
+  Opt.IncludeEdited:= CommandLineFlag('--include-edited');
   if Opt.Apply and (pSub = 'update-orm') then
     Opt.Ask:= ConsoleAsk();
   { B33 (1.52): region 9 binding form; legacy = the form the ORM3 units carry }
@@ -484,7 +487,7 @@ begin
   Lines:= TStringList.Create;
   try
     Result:= RunOrmGenVerb(Opt, Lines);
-    if Result = EXIT_OK then Write(Lines.Text) else Write(ErrOutput, Lines.Text);
+    if (Result = EXIT_OK) or (pJson and Lines.Text.StartsWith('{')) then Write(Lines.Text) else Write(ErrOutput, Lines.Text);
   finally
     Lines.Free;
   end;
@@ -508,7 +511,7 @@ begin
   Result:= EXIT_FAIL;
   if SameText(pSub, 'gen-memtable') then Exit(GenMemTable(pInFile, pOutFile));
   if not ResolveRepoPath(pRepo, pProject, Path) then Exit(if SameText(pSub, 'check-const') then EXIT_FORMAT else EXIT_FAIL);
-  if MatchText(pSub, ['gen-orm', 'update-orm', 'gen-dataservice', 'upgrade-orm-headers']) then Exit(RepoOrmVerb(pSub, Path));
+  if MatchText(pSub, ['gen-orm', 'update-orm', 'gen-dataservice', 'upgrade-orm-headers', 'adopt-regions']) then Exit(RepoOrmVerb(pSub, Path, pJson));
   if IsRepoModelSub(pSub) then Exit(RunRepoModelVerb(pSub, Path, pJson)); // 1.53 FR-MODEL: migrate, check
   if IsRepoPathsSub(pSub) then Exit(RunRepoPathsVerb(Path, pJson)); // 1.55 XTABLE X2: paths
   if MatchText(pSub, ['gen-const', 'check-const']) then // 1.53 FR-CONSTGEN / FR-PRELOAD
@@ -561,13 +564,13 @@ begin
   Result:= IsRepoDfmSub(pSub) or IsRepoDfmWriteSub(pSub) or IsRepoHandlersSub(pSub)
     or IsRepoWikiSub(pSub);
   Result:= Result or IsGridLaneSub(pSub) or IsV162LaneSub(pSub) or IsRepoFibConsumerSub(pSub); { v163 RG-FIB }
-  Result:= Result or IsRepoRegenPlanSub(pSub) or IsRepoRegenVerifySub(pSub); { v164 RG-A }
+  Result:= Result or IsRepoRegenPlanSub(pSub) or IsRepoRegenVerifySub(pSub) or IsRepoRegenBuildSub(pSub); { v164 RG-A, v165 RG-B }
 end;
 
 function IsImplementedSub(const pSub: string): Boolean;
 begin
   Result:= MatchText(pSub, ['init', 'info', 'import-fb', 'seed-fb', 'refresh-schema', 'backup',
-    'restore', 'gen-memtable', 'gen-orm', 'update-orm', 'gen-dataservice', 'upgrade-orm-headers',
+    'restore', 'gen-memtable', 'gen-orm', 'update-orm', 'gen-dataservice', 'upgrade-orm-headers', 'adopt-regions',
     'gen-const', 'check-const', 'alter-table']) or IsRepoModelSub(pSub) or IsRepoPathsSub(pSub) or IsLaneSub(pSub);
 end;
 
@@ -576,8 +579,10 @@ function RunRepoVerb(const pSub, pRepo, pProject, pConnection, pInFile, pOutFile
 begin
   if SameText(pSub, 'gen-param-array') then Exit(RunGenParamArray(pProject, pInFile, pJson)); // reads no repository: dispatched before ResolveRepoPath
   if IsRepoEnumCandSub(pSub) then Exit(RunRepoEnumCandVerb(pSub, pRepo, pProject, pConnection, pOutFile, pJson)); { v164 ENUMCAND: reads the project indexes; --repo / --connection optional }
+  if SameText(pSub, 'alter-table') and IsAlterToBytetag then Exit(RunRepoAlterToBytetag(pInFile, pOutFile)); { v165 ORMT-C E3: reads no repository, opens no database }
   if IsRepoEnumGenSub(pSub) then Exit(RunRepoEnumGenVerb(pSub, pRepo, pProject, pConnection, pInFile, pOutFile)); { v164 ENUMGEN: reads no repository }
   if IsRepoRegenVerifySub(pSub) then Exit(RunRepoRegenVerifyVerb); { v164 RG-A: reads no repository }
+  if IsRepoRegenBuildSub(pSub) then Exit(RunRepoRegenBuildVerb); { v165 RG-B: reads no repository }
   if IsRepoFieldUsageSub(pSub) then Exit(RunRepoFieldUsageVerb(pSub, pProject, pJson)); { v156 FUSAGE: reads the project index, no repository }
   if IsRepoFibSub(pSub) then Exit(RunRepoFibVerb(pSub, pProject, pOutFile, pJson)); // 1.54 TT-FIB: reads no repository either
   if IsRepoDbBackup(pSub, pConnection) then Exit(RunRepoDbBackup(pRepo, pConnection, pJson)); // 1.54 ALTERBK: a database backup needs no repository

@@ -1,0 +1,7 @@
+# Hits: bare-statement Event.WaitFor(timeout) (19, 20).
+# Non-hits: result tested, INFINITE, TThread.WaitFor (21-23).
+waitfor-result-ignored 19
+waitfor-result-ignored 20
+!waitfor-result-ignored 21
+!waitfor-result-ignored 22
+!waitfor-result-ignored 23

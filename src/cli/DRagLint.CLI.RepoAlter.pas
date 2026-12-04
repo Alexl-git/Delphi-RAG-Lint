@@ -21,6 +21,24 @@ interface
 /// --order A,B, --hook NAME.</remarks>
 function RunRepoAlterTable(const pPath, pConnection: string; pJson: Boolean): Integer;
 
+/// <summary>True when the command line holds --to-bytetag: `repo alter-table` then runs the E3 planner
+/// (RunRepoAlterToBytetag), which reads no repository and no database.</summary>
+/// <returns>True for the E3 mode.</returns>
+function IsAlterToBytetag: Boolean;
+
+/// <summary>Runs `repo alter-table --to-bytetag --in &lt;enum-candidates.json&gt; --map "T.C[=TEnum][:CODE=BYTE,..][;..]"
+/// [--select &lt;ids|all|file&gt;] --output &lt;dir&gt;` (ORM3 enum tool E3): plans the move of CHAR(1) / SMALLINT enum
+/// columns to D_BYTETAG and writes alter.sql, rollback.sql and report.txt (DRagLint.FieldRepo.EnumAlter).</summary>
+/// <param name="pInFile">--in: a saved `repo enum-candidates --json` file.</param>
+/// <param name="pOutDir">--output: the folder for the three files (created when missing).</param>
+/// <returns>0 = planned, nothing BLOCKED left out; 1 = planned, BLOCKED changes not selected; 2 = refused (bad
+/// arguments, an input that is not enum-candidates/1, a column that cannot move, an unknown --select id, --apply).</returns>
+/// <remarks>Never runs DDL and never opens a database: --apply and --connection are refused in this mode. The
+/// report is also printed on standard output. The byte of a code is the repo enum-gen ordinal ('A' = 65,
+/// -1 = 255) unless --map gives another; data-losing changes (drop-old-column, a map that sends two codes to one
+/// byte) are BLOCKED until their own id is in --select.</remarks>
+function RunRepoAlterToBytetag(const pInFile, pOutDir: string): Integer;
+
 implementation
 
 uses
@@ -39,6 +57,7 @@ uses
   DRagLint.FieldRepo.FbBackup,  // dl:ok uses-global-census@a247 -- REVIEWED 2026-11-24 INT-W2: FB_IDENTITY_SQL is the one query that names a database
   DRagLint.FieldRepo.SchemaHook,
   DRagLint.CLI.RepoBackup,
+  DRagLint.FieldRepo.EnumAlter,
   DRagLint.FieldRepo.SchemaHookMicronite; // registers --hook micronite
 
 const
@@ -254,6 +273,79 @@ begin
     on E: Exception do
       Writeln(ErrOutput, 'repo alter-table: ', ScrubSecrets(E.Message, pConnection));
   end;
+end;
+
+function IsAlterToBytetag: Boolean;
+begin
+  Result:= CommandLineFlag('--to-bytetag');
+end;
+
+{ --select: a file of ids (one per line) when such a file exists, else the comma list itself; '' = all. }
+function BytetagSelect: string;
+var
+  VValue: string;
+begin
+  VValue:= CommandLineValue('--select');
+  if (VValue <> '') and TFile.Exists(VValue) then
+    VValue:= string.Join(',', TFile.ReadAllLines(VValue));
+  Result:= VValue;
+end;
+
+function IsAsciiScript(const pText: string): Boolean;
+begin
+  Result:= True;
+  for var VC: Char in pText do
+    if Ord(VC) > High(ShortInt) then Exit(False);
+end;
+
+function RunRepoAlterToBytetag(const pInFile, pOutDir: string): Integer;
+const
+  EXIT_REFUSED = 2;
+  TAG = 'repo alter-table --to-bytetag: ';
+var
+  VPlan: TEnumAlterPlan;
+  VDir, VAlter, VRollback: string;
+begin
+  Result:= EXIT_REFUSED;
+  if CommandLineFlag('--apply') or (CommandLineValue('--connection') <> '') then
+    Writeln(ErrOutput, TAG, 'never runs DDL and opens no database: drop --apply / --connection, review alter.sql and run it with isql')
+  else if (pInFile = '') or not TFile.Exists(pInFile) then
+    Writeln(ErrOutput, TAG, 'give --in <file>: a saved repo enum-candidates --json file', if pInFile = '' then '' else ' (not found: ' + pInFile + ')')
+  else if pOutDir = '' then
+    Writeln(ErrOutput, TAG, 'give --output <folder> for alter.sql, rollback.sql and report.txt')
+  else
+    try
+      VPlan:= TEnumAlter.Plan(TFile.ReadAllText(pInFile), CommandLineValue('--map'), BytetagSelect);
+      VDir:= ExpandFileName(pOutDir);
+      TDirectory.CreateDirectory(VDir);
+      TFile.WriteAllText(TPath.Combine(VDir, 'report.txt'), TEnumAlter.Report(VPlan), TEncoding.ASCII);
+      Write(TEnumAlter.Report(VPlan));
+      if VPlan.Refusals <> nil then
+      begin
+        { REVFIX-165: a plan with refusals covers only the passing columns -- no script a reviewer could run by mistake }
+        Writeln(ErrOutput, TAG, 'refused: alter.sql and rollback.sql were NOT written (only report.txt); fix the refusals and run again');
+        Exit(EXIT_REFUSED);
+      end;
+      VAlter:= TEnumAlter.AlterScript(VPlan);
+      VRollback:= TEnumAlter.RollbackScript(VPlan);
+      if not (IsAsciiScript(VAlter) and IsAsciiScript(VRollback)) then
+      begin
+        Writeln(ErrOutput, TAG, 'refused: a script holds a non-ASCII character (an identifier); alter.sql and rollback.sql were NOT written');
+        Exit(EXIT_REFUSED);
+      end;
+      { both files are staged first, then moved: a failure while writing leaves no alter/rollback pair that disagrees }
+      TFile.WriteAllText(TPath.Combine(VDir, 'alter.sql.tmp'), VAlter, TEncoding.ASCII);
+      TFile.WriteAllText(TPath.Combine(VDir, 'rollback.sql.tmp'), VRollback, TEncoding.ASCII);
+      TFile.Copy(TPath.Combine(VDir, 'alter.sql.tmp'), TPath.Combine(VDir, 'alter.sql'), True);
+      TFile.Copy(TPath.Combine(VDir, 'rollback.sql.tmp'), TPath.Combine(VDir, 'rollback.sql'), True);
+      TFile.Delete(TPath.Combine(VDir, 'alter.sql.tmp'));  // dl:ok stat-gated-destructive@396b -- REVIEWED 2026-12-03 REVFIX-165: deletes the staging file this call wrote two lines above; a failed stat only leaves a stray .tmp beside the finished script
+      TFile.Delete(TPath.Combine(VDir, 'rollback.sql.tmp'));
+      Writeln('written: ', TPath.Combine(VDir, 'alter.sql'), ', rollback.sql, report.txt');
+      Result:= VPlan.ResultCode;
+    except
+      on E: Exception do
+        Writeln(ErrOutput, TAG, E.Message);
+    end;
 end;
 
 end.

@@ -267,6 +267,7 @@ type
     FDeferKey        : string;    { C>S pump only: the position the last draglint/deferHover named }
     FDeferHovers     : Integer;   { C>S pump only: hover requests seen at FDeferKey since }
     FTestLintDelayMs : Integer;
+    FTestHoverAfterReply: Boolean;   { seam DRAGLINT_MERGE_TEST_HOVER_AFTER_REPLY: ComputeHover waits for DelphiLSP's reply to be forwarded }
     { 1.52.3 MERGE-FULLRULES: with --full-rules the merged set is the full
       `lint <file> --json` set, run out of process on its own thread (one child
       at a time) so a 90 s lint never holds the merge worker (hover, completion). }
@@ -308,6 +309,22 @@ type
     /// FRunning / FRerun pair), so hover / completion / definition jobs filling
     /// the queue cannot leave a URI without drag-lint findings (1.52.3).</summary>
     procedure StartLint(AState: TObject; const APath: string);
+    /// <summary>C>S pump, didOpen / didSave with --merge-diagnostics: lints the
+    /// saved file and publishes drag-lint's set for AUri itself, so the findings
+    /// show even when DelphiLSP never publishes for the URI (1.65 LSP-A: the
+    /// merge used to ride on DelphiLSP's frames only and VS Code showed none).</summary>
+    /// <param name="AUri">The document URI as the client sent it.</param>
+    /// <param name="APath">The file the URI names.</param>
+    /// <remarks>Never waits. A URI DelphiLSP has not published for gets an
+    /// empty publish body for its state, so the worker's frame carries drag-lint's
+    /// findings alone; DelphiLSP's next publish replaces the body and joins the
+    /// running lint (MergeDiagnostics) instead of starting a second one.
+    /// 1.65 LSPB-FIX: with ACold (the didOpen that queued the warm-up) the lint
+    /// started here is part of the warm-up -- it is the cold first lint, which
+    /// compiles the rule queries (LAZYQ) -- so it holds FWarming until it ends and
+    /// a publish that overruns its budget on it reports no over-budget line.</remarks>
+    /// <param name="ACold">True only for the didOpen that queued the warm-up.</param>
+    procedure LintOnDocEvent(const AUri, APath: string; ACold: Boolean);
     /// <summary>Worker thread: lints APath, stores the findings in AState and,
     /// when nobody waits for them inline any more, publishes the merged set for
     /// the URI through ClientWriter (only when it differs from what the client
@@ -449,7 +466,9 @@ type
     /// FWarming tells the S&gt;C side an overrun is the warm-up, not a dead merge; it
     /// stays set until the job ends (A3: it used to be cleared at once, because the
     /// budget-0 wait this replaced always reported an overrun). Runs on the C&gt;S pump
-    /// thread.</summary>
+    /// thread. 1.65 LSPB-FIX: FWarming is a count; the cold first didOpen lint queued
+    /// behind this job holds one too, because since LAZYQ that lint (not
+    /// TLinter.Create) compiles the rule queries.</summary>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.TrackDocument (DRagLint.LSP.Proxy.Merge.pas)</para>
@@ -1083,6 +1102,7 @@ type
     FItems    : string;
     FErr      : string;
     FDone     : TEvent;
+    FReplied  : TEvent;   { set once the S>C pump has merged / forwarded DelphiLSP's reply }
     FKind     : TRequestKind;
   public
     constructor Create(const APath: string; ALine1, ACol1: Integer);
@@ -1231,10 +1251,12 @@ begin
   FCol1     := ACol1;
   FStartTick:= GetTickCount64;
   FDone     := TEvent.Create(nil, True, False, '');
+  FReplied  := TEvent.Create(nil, True, False, '');
 end;
 
 destructor TPendingRequest.Destroy;
 begin
+  FReplied.Free;
   FDone.Free;
   inherited Destroy;
 end;
@@ -1263,6 +1285,14 @@ type
     FRunning: Boolean;   { a lint of the file is queued or running }
     FWaiting: Boolean;   { the S>C pump still waits for it inline (inside the budget) }
     FRerun  : Boolean;   { a publish arrived while it ran: lint again when it ends }
+    { 1.65 LSP-A: didOpen / didSave lint the file themselves, so a URI DelphiLSP
+      never publishes for still shows drag-lint's findings. }
+    FDocRun : Boolean;   { the queued / running lint was started by didOpen / didSave }
+    { 1.65 LSPB-FIX: the queued / running lint is the session's first, queued
+      behind the warm-up; it holds one count of the engine's FWarming until it ends }
+    FColdRun: Boolean;
+    FFresh  : Boolean;   { FOurs is that lint's set and the disk has not changed since:
+                           DelphiLSP's next publish reuses it instead of linting again }
     FDone   : TEvent;
     { 1.52.3 MERGE-FULLRULES (--full-rules only) }
     FGen    : Integer;   { bumped by every subset lint: a full-rules result of an older one is stale }
@@ -1295,6 +1325,7 @@ const
   PROGRESS_ID_PREFIX    = 'drag-lint-progress-';
   PROGRESS_TOKEN_PREFIX = 'drag-lint-lint-';
   HOVER_CACHE_MAX = 512;
+  TEST_HOVER_GATE_MS = 30000;   { the hover seam's upper bound: a reply that never comes does not hang the worker }
   PROGRESS_IDS_MAX = 256;
 
 { True when a findings array (JSON) holds at least one finding. }
@@ -1709,6 +1740,7 @@ begin
   FTestAnswerInline    := GetEnvironmentVariable('DRAGLINT_MERGE_TEST_ANSWER_INLINE') = '1';
   FTestFastPath        := GetEnvironmentVariable('DRAGLINT_MERGE_TEST_FASTPATH') = '1';
   FTestLintDelayMs     := StrToIntDef(GetEnvironmentVariable('DRAGLINT_MERGE_TEST_LINT_DELAY_MS'), 0);
+  FTestHoverAfterReply := GetEnvironmentVariable('DRAGLINT_MERGE_TEST_HOVER_AFTER_REPLY') = '1';
   FDiagStates := TDictionary<string, TObject>.Create;
   FDiagLock   := TCriticalSection.Create;
   FHoverCache := TDictionary<string, string>.Create;
@@ -1907,7 +1939,9 @@ procedure TProxyMergeEngine.WarmUp;
 begin
   if FWarmQueued then Exit;
   FWarmQueued:= True;
-  TInterlocked.Exchange(FWarming, 1);
+  { 1.65 LSPB-FIX: a count, not a flag -- the cold first didOpen lint queued
+    behind this job holds its own count (LintOnDocEvent) }
+  TInterlocked.Increment(FWarming);
   if not Enqueue(
     procedure
     begin
@@ -1915,10 +1949,10 @@ begin
         if FOptions.MergeDiagnostics then EnsureLinter;
         if FOptions.MergeCompletion or FOptions.MergeHover or FOptions.MergeDefinition or FOptions.MergeNavigation then Server;   { opens the index; a failure is reported there }
       finally
-        TInterlocked.Exchange(FWarming, 0);
+        TInterlocked.Decrement(FWarming);
       end;
     end) then
-    TInterlocked.Exchange(FWarming, 0);
+    TInterlocked.Decrement(FWarming);
 end;
 
 { C>S: with MergeDiagnostics, didChange marks the document dirty and didSave /
@@ -1959,6 +1993,7 @@ var
   LiveText: string;
   Upd   : TLiveUpdate;
   DirtyOnly: Boolean;
+  Cold  : Boolean;
 begin
   if not FrameContains(AFrame, ALen, METHOD_DID_PREFIX) then Exit;
   { Group-4 P3: with no overlay to feed, a didChange only marks its URI dirty,
@@ -2005,11 +2040,16 @@ begin
         if Upd <> luNone then QueueDocUpdate(Path, Upd = luRemove, LiveText);
       end;
       if FOptions.MergeHover then ForgetHovers(Path);   { the text may have changed: cached hover parts go }
+      { 1.65 LSPB-FIX: the didOpen that queues the warm-up also queues the cold
+        first lint behind it, and that lint holds FWarming too (LintOnDocEvent) }
+      Cold:= (Method = METHOD_DID_OPEN) and not FWarmQueued;
       if Method = METHOD_DID_OPEN then
       begin
         WarmUp;
         AnnounceOpen(Path);
       end;
+      if FOptions.MergeDiagnostics and ((Method = METHOD_DID_OPEN) or (Method = METHOD_DID_SAVE)) then
+        LintOnDocEvent(Uri, Path, Cold);
     finally
       Json.Free;
     end;
@@ -2545,6 +2585,8 @@ begin
   P:= TPendingRequest(APending);
   try
     try
+      { test seam (1.65 LSP-A): ours strictly after theirs, whatever the load, so the over-budget cases do not depend on timing }
+      if FTestHoverAfterReply then P.FReplied.WaitFor(TEST_HOVER_GATE_MS);
       FlushDocUpdates;
       S:= Server;
       if S = nil then TInterlocked.Exchange(FHoverOff, 1)
@@ -2737,7 +2779,11 @@ begin
       Result:= True;
     finally
       Json.Free;
-      if P <> nil then P.Release;
+      if P <> nil then
+      begin
+        P.FReplied.SetEvent;
+        P.Release;
+      end;
     end;
   except
     on E: Exception do
@@ -2767,6 +2813,7 @@ var
   St    : TDiagState;
   Dirty : Boolean;
   Start : Boolean;
+  Join  : Boolean;
   Late  : Boolean;
 
   procedure Skip(const AWhy: string);
@@ -2802,6 +2849,7 @@ begin
         known set still goes with the forward (as plain `lsp` keeps it shown). }
       Dirty:= IsDirty(Path);
       Start:= False;
+      Join := False;
       Late := False;
       FDiagLock.Enter;
       try
@@ -2815,7 +2863,15 @@ begin
         St.FBody:= FrameBody(AFrame, ALen);
         if not Dirty then
         begin
-          if St.FRunning then St.FRerun:= True   { a newer compile: lint again when this one ends }
+          { 1.65 LSP-A: a didOpen / didSave lint of this very disk state is
+            running -- wait for it (inside the budget) instead of a second lint }
+          if St.FRunning and St.FDocRun and not St.FWaiting then
+          begin
+            Join:= True;
+            St.FWaiting:= True;
+          end
+          else if St.FRunning then St.FRerun:= True   { a newer compile: lint again when this one ends }
+          else if St.FFresh then St.FFresh:= False   { that lint's set is current: reuse it once }
           else
           begin
             Start:= True;
@@ -2827,17 +2883,15 @@ begin
       finally
         FDiagLock.Leave;
       end;
-      if Start then
-      begin
-        StartLint(St, Path);
+      if Start then StartLint(St, Path);
+      if Start or Join then
         St.FDone.WaitFor(Cardinal(if FOptions.MergeBudgetMs < 0 then 0 else FOptions.MergeBudgetMs));
-      end;
       { Inside the budget the fresh set goes in this frame; past it the worker
         publishes the merged set the moment the lint ends (owner 2026-11-20),
         and this frame carries the last known one. }
       FDiagLock.Enter;
       try
-        if Start and St.FRunning then
+        if (Start or Join) and St.FRunning then
         begin
           St.FWaiting:= False;
           Late:= True;
@@ -2949,6 +3003,7 @@ begin
           if FDiagStates.TryGetValue(DocKey(Path), Obj) then
           begin
             St:= TDiagState(Obj);
+            St.FFresh:= False;   { the disk changed: DelphiLSP's next publish lints again }
             if St.FRunning then St.FRerun:= True
             else
             begin
@@ -2985,6 +3040,61 @@ begin
     begin
       LintOnWorker(St, APath);
     end, False);
+end;
+
+procedure TProxyMergeEngine.LintOnDocEvent(const AUri, APath: string; ACold: Boolean);
+var
+  Obj  : TObject;
+  St   : TDiagState;
+  Start: Boolean;
+  Body : TJSONObject;
+  Par  : TJSONObject;
+begin
+  Start:= False;
+  FDiagLock.Enter;
+  try
+    if FDiagStates.TryGetValue(DocKey(APath), Obj) then St:= TDiagState(Obj)
+    else
+    begin
+      St:= TDiagState.Create;
+      FDiagStates.Add(DocKey(APath), St);
+    end;
+    if St.FBody = '' then
+    begin
+      { no DelphiLSP publish for the URI yet: an empty set of theirs }
+      Body:= TJSONObject.Create;
+      try
+        Par:= TJSONObject.Create;
+        Par.AddPair('uri', AUri);
+        Par.AddPair('diagnostics', TJSONArray.Create);
+        Body.AddPair('jsonrpc', '2.0');
+        Body.AddPair('method', METHOD_PUBLISH_DIAGNOSTICS);
+        Body.AddPair('params', Par);
+        St.FBody:= Body.ToJSON;
+      finally
+        Body.Free;
+      end;
+      St.FUri:= AUri;
+    end;
+    St.FFresh := False;   { the file on disk is (possibly) new }
+    St.FDocRun:= True;
+    if St.FRunning then St.FRerun:= True
+    else
+    begin
+      Start:= True;
+      St.FRunning:= True;
+      St.FWaiting:= False;   { nobody waits inline: the worker publishes }
+      St.FDone.ResetEvent;
+      if ACold then
+      begin
+        St.FColdRun:= True;   { released by LintOnWorker when this run ends }
+        TInterlocked.Increment(FWarming);
+      end;
+    end;
+  finally
+    FDiagLock.Leave;
+  end;
+  if Start then StartLint(St, APath);
 end;
 
 procedure TProxyMergeEngine.LintOnWorker(AState: TObject; const APath: string);
@@ -3052,7 +3162,18 @@ begin
           Rerun:= St.FRerun;
           St.FRerun:= False;
           St.FRunning:= Rerun;
-          if not Rerun then St.FDone.SetEvent;
+          St.FFresh:= St.FDocRun and (Err = '') and not Rerun;
+          { 1.65 LSPB-FIX: the cold first lint is over: the warm-up ends with it }
+          if St.FColdRun then
+          begin
+            St.FColdRun:= False;
+            TInterlocked.Decrement(FWarming);
+          end;
+          if not Rerun then
+          begin
+            St.FDocRun:= False;
+            St.FDone.SetEvent;
+          end;
         finally
           FDiagLock.Leave;
         end;

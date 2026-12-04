@@ -11,3 +11,14 @@ ignored-must-use-result 19
 !ignored-must-use-result 30
 !ignored-must-use-result 31
 !ignored-must-use-result 32
+# RC-C.4 host expansion: more Try* routines (37-39), qualified Locate / TryGetValue statements (40, 41).
+# Non-hits: result tested or stored, user class Locate, Seek (48, 50, 51, 52).
+ignored-must-use-result 37
+ignored-must-use-result 38
+ignored-must-use-result 39
+ignored-must-use-result 40
+ignored-must-use-result 41
+!ignored-must-use-result 48
+!ignored-must-use-result 50
+!ignored-must-use-result 51
+!ignored-must-use-result 52

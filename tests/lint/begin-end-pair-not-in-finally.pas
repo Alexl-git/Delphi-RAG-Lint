@@ -111,4 +111,38 @@ begin
   Screen.Cursor := crHourGlass; {OK}
 end;
 
+{ FIX165 item 6: any non-crDefault cursor constant is a Begin, not only crHourGlass / crSQLWait / crAppStart }
+
+procedure WideCursorCross;
+begin
+  Screen.Cursor := crCross; {HIT}
+  DoWork;
+  Screen.Cursor := crDefault;
+end;
+
+procedure WideCursorCrossOk;
+begin
+  Screen.Cursor := crCross; {OK}
+  try
+    DoWork;
+  finally
+    Screen.Cursor := crDefault;
+  end;
+end;
+
+procedure WideCursorDefaultOnly;
+begin
+  Screen.Cursor := crDefault; {OK}
+end;
+
+procedure WideCursorRestoreVar;
+var
+  crOld: TCursor;
+begin
+  crOld:= SavedCursor;
+  Screen.Cursor := crOld; {OK}
+  DoWork;
+  Screen.Cursor := crDefault;
+end;
+
 end.

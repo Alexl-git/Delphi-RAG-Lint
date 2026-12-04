@@ -29,14 +29,15 @@ const
     under analysis -- emitted by the central dl:ok filter, not by any checker --
     which is a genuinely different kind of thing from every other bucket here.
     Filing them under 'other' would have passed this test while hiding that. }
-  CanonicalBuckets: array[0..18] of string = (
+  CanonicalBuckets: array[0..22] of string = (
     'bug-patterns','resource-lifetime','security','platform',
     'complexity','structure','naming','dead-code',
     'data-flow','firedac','project-wide','metrics','other','refactoring',
     'documentation', { ADF milestone: missing-doc + doc-drift live in this bucket }
     'review-markers',
     'policy', 'modernize', { clippy-parity wave 2026-10-27: disallowed-* and index-loop-to-for-in }
-    'compat' { 2026-10-28 two-way modernize: the downgrade rules (COMPAT_CATEGORY), 1.38.1 });
+    'compat', { 2026-10-28 two-way modernize: the downgrade rules (COMPAT_CATEGORY), 1.38.1 }
+    'concurrency', 'dependency-injection', 'field-repo', 'ui' { buckets added by the 1.6x rule waves; verified against rules --json 2026-12-03 });
 var
   Cat: TArray<TRuleInfo>;
   Info: TRuleInfo;

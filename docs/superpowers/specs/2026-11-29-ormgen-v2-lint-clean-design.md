@@ -159,5 +159,11 @@ with a positive control (`LintBad.pas`) per controlled rule. The slice was done 
   lint hashes that one line (`HashWindow` widens only a lone keyword), so all 29 MICRONITEV6A markers carry `@3c46` and none
   goes stale when its class is edited. The marker reason now says so; widening the hash for an attribute anchor is a
   lint-side change (corpus-wide re-hash) for the owner of DRagLint.Lint.ReviewMarker.
-* **S8 part 2 (index + lint)** -- OPEN: needs the re-parse to finish (lane rule 3). Script:
-  `C:\TEMP\claude\lanes\v160\ORMGEN3\scratch\s8lint.ps1`.
+* **S8 part 2 (index + lint)** -- DONE (v165 ORMGEN5, 2026-12-03). `repo gen-orm` + `gen-dataservice` of every table of the
+  Micronite repository copy (292 object units + 296 SERVER / CLIENT / DI units, 598 unique units with the 14 runtime stubs;
+  engine built from lane/v165-ormt-a3, so ORMT-A1/A2/A3 are in) indexed (599 files, 0 parse errors) and `lint-all` with
+  `magic-literal, multiple-statements-per-line, commented-out-code` + the ORMGEN S7 acceptance set: the three extra rules
+  fire 0 times (positive control: LintBad.pas fires magic-literal on the same engine); no generator or template change was needed.
+  Remaining default-rule findings are not in the three-rule scope: unit-used-by-no-unit (no DI user in the stub project),
+  cyclomatic / cognitive complexity and duplicate-code on the large SERVER / CLIENT units, and unused-unit-in-uses MSCTYPES on
+  8 i-units (the stub MSCTYPES lacks the real enum, e.g. TTktVerd, so the reference does not resolve: a stub gap, not a generator one).

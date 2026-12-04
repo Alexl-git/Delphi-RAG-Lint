@@ -196,6 +196,10 @@ type
     FOverwriteEdited: TArray<string>;
     FKeptEdited: TArray<string>;
     FChangedRegions: TArray<string>;
+    { 1.65 ORMT-A3: True only inside an UpdateRegions pass that could not place the missing regions 16 / 17; region 2
+      then writes no stored False, so the enumerations keep their published streaming }
+    FNoByteStream: Boolean;
+    FStreamNotes: TArray<string>;
     { v158 ORMGEN S1: the names the text gets for the template parameters Obj / Source / Dest
       and the _SERVER fields QRYLoad / QRYSave / CmdNextID; see UseParamNamesOf and ApplyParamNames }
     FParamNames: array [0 .. 5] of string;
@@ -286,7 +290,7 @@ type
     function IsVarTypeCreatable(const AType: string): Boolean;
     /// <summary>Region 4 / 6 text for a column the generator creates and frees itself (regions 14 / 15, IsVarTypeCreatable): the object keeps its own list or stream and takes the other one's content.</summary>
     /// <param name="pCode">Receives the lines.</param>
-    /// <param name="pField">The column; a stream (STPicture) is copied with CopyFrom, a list with Assign / Clear.</param>
+    /// <param name="pField">The column; a stream (STPicture) is copied with CopyFrom, a list with Assign / Clear, a TPicture with Assign / Graphic:= nil.</param>
     /// <param name="pIndent">Indent of the emitted lines (6 blanks in regions 4 / 6, 4 in region 5).</param>
     /// <param name="pDest">Full expression of the object that takes the content (nil: nothing is copied).</param>
     /// <param name="pSource">Full expression of the object copied from (nil: the destination is emptied).</param>
@@ -304,6 +308,10 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure EmitOwnedCopy(pCode: TStringList; const pField: TOrmField; const pIndent, pDest, pSource, pGuard: string);
+    /// <summary>The Initialize (DB-RAD 3) statement that resets a column without a default (1.65 ORMT-A2, A13).</summary>
+    /// <param name="pField">The column; must not be nil.</param>
+    /// <returns>One statement without indent ('fX:= 0;', 'fX.Clear;', ...), or '' for a type it has no reset for.</returns>
+    function ResetStatement(pField: TOrmField): string;
     /// <param name="InterfaceObject"><!-- drag-lint:auto type -->TStringList</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
@@ -566,6 +574,14 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure GenerateSection15(SectionCode: TStringList);  // dl:ok param-name-prefix@c2c6 -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
+    /// <summary>1.65 ORMT-A1 (E2b): region 16 of a u unit, in the protected section of the class: the DefineProperties
+    /// override and one ReadXByte / WriteXByte pair per enumeration column.</summary>
+    /// <param name="pCode">Receives the lines; nothing is added when the table has no enumeration column.</param>
+    procedure GenerateSection16(pCode: TStringList);
+    /// <summary>1.65 ORMT-A1 (E2b): region 17 of a u unit, in the implementation: DefineProperties streams each
+    /// enumeration as its BYTE (ToByte / FromByte), so a renamed identifier cannot break a TComponent stream.</summary>
+    /// <param name="pCode">Receives the lines; nothing is added when the table has no enumeration column.</param>
+    procedure GenerateSection17(pCode: TStringList);
     /// <param name="SectionCode"><!-- drag-lint:auto type -->TStringList</param>
     /// <param name="TableName0"><!-- drag-lint:auto type -->const string</param>
     /// <exception cref="EOrmGenError"><!-- drag-lint:auto exc -->via DRagLint.FieldRepo.OrmGen.TOrmGenerator.LocateField: Table &lt;%s&gt; key field &lt;%s&gt; is missing</exception>
@@ -799,7 +815,11 @@ type
     /// CRLF. The start marker of each regenerated region carries the hash of its new body (1.55: a legacy marker without
     /// a hash gets one). A region whose body no longer matches the hash of its marker (hand-edited) is kept byte for byte
     /// and named in KeptEdited, unless its id or ALL is in OverwriteEdited. A region of an id it does not generate is
-    /// hand code and kept.</returns>
+    /// hand code and kept. 1.65 ORMT-A3: a u unit (region 2, not pIsInterface) of a table with an enumeration column that
+    /// lacks region 16 or 17 gets them -- two marker lines each, region 16 after the AssignTo declaration, region 17 after
+    /// the end of Initialize (the line ending region 3), spelled like its region 2 -- and they are filled like any other.
+    /// When an anchor is missing or ambiguous, or the class declares its own DefineProperties, nothing is inserted,
+    /// region 2 writes no stored False and StreamNotes says why.</returns>
     /// <exception cref="EOrmGenError">Unknown table.</exception>
     /// <exception cref="EOrmRegionError">A start without its end (missing, unnamed, another known id), a known marker
     /// that shares its line, a known region holding another region or across a conditional, a text that cannot be scanned.</exception>
@@ -838,6 +858,9 @@ type
     /// <summary>Per region the last UpdateRegions call regenerated with another body: `&lt;id&gt;: &lt;n&gt;`, n = the
     /// lines removed plus the lines added (a longest-common-subsequence line diff of the two bodies).</summary>
     property ChangedRegions: TArray<string> read FChangedRegions;
+    /// <summary>1.65 ORMT-A3: why the last UpdateRegions call did not insert the regions 16 / 17 a u unit with an
+    /// enumeration column lacks (its region 2 then has no stored False); empty when they were present or inserted.</summary>
+    property StreamNotes: TArray<string> read FStreamNotes;
     /// <summary>True writes the pre-1.59 _SERVER / _CLIENT units (every service carries its own Load / Save
     /// scaffolding); False (the default) writes thin units on TMicServerDataService / TMicClientDataService
     /// (v159 ORMGEN2 S4). Tests use the old form to exercise update-orm on the units ORM3 has.</summary>
@@ -1168,15 +1191,16 @@ uses
 
 const
   STPicture = 'TABZMemoryStream';
-  CreatableTypes: array [0 .. 1] of string = (STPicture, 'TStringList');
+  { 1.65 ORMT-A2 (A9 = H4): TPicture is owned too -- created in 14, freed in 15, copied by content }
+  CreatableTypes: array [0 .. 2] of string = (STPicture, 'TStringList', 'TPicture');
   { TableTools ToLiteral: longest literal kept on one line. }
   MAX_LITERAL_CHUNK = 254;
   { TableTools column widths: PadRight of a field name / of a type name }
   PAD_NAME = 25;
   PAD_TYPE = 10;
   { the ids GenerateRegion knows }
-  REGION_IDS: array [0 .. 24] of string = ('1', '1A', '2', '3', '4', '5', '6', '7', '8', '8A', '9', '9A', '10', '11', '12', '13', '14', '15',
-    'CL-KEY', 'CL-LOAD', 'CL-SAVE', 'CL-DEL', 'CL-NEXTID', '8K', '9K');
+  REGION_IDS: array [0 .. 26] of string = ('1', '1A', '2', '3', '4', '5', '6', '7', '8', '8A', '9', '9A', '10', '11', '12', '13', '14', '15',
+    'CL-KEY', 'CL-LOAD', 'CL-SAVE', 'CL-DEL', 'CL-NEXTID', '8K', '9K', '16', '17');
   { unit that declares the registry enumerations (TableTools named it in its _SERVER template) }
   ENUM_UNIT = 'MSCTYPES';
   { opening of the VALUES list of section 9A (TableTools tested Length > 9; after the first
@@ -1328,7 +1352,7 @@ end;
 function DefaultNeedsSysUtils(pField: TOrmField): Boolean;
 begin
   if MatchText(pField.VAR_TYPE, ['TTime', 'TDate', 'TDateTime']) then
-    Exit(pField.DEFAULTVAL.Trim <> '');
+    Exit((pField.DEFAULTVAL.Trim <> '') and not ZeroTime(pField.DEFAULTVAL.Trim)); { A14: a zero time is 0 }
   if pField.ISENUM or MatchText(pField.VAR_TYPE, ['TSQLTimeStamp', 'Boolean']) then
     Exit(False);
   Result:= TRegEx.IsMatch(TRegEx.Replace(pField.DEFAULTVAL, '''[^'']*''', ''), '[A-Za-z_]');
@@ -1988,7 +2012,7 @@ begin
   end; // try
 end; // procedure
 
-procedure TOrmGenerator.GenerateNewTableObject(const TableName0: string; InterfaceObject, PasObject: TStringList);  // dl:ok method-too-long@12b7, param-name-prefix@f0af -- REVIEWED 2026-11-17 v152 TTGEN: verbatim TableTools generator (one Add per emitted line); splitting it risks the byte-identical output; param names: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane (REVIEWED SLZ-S11 2026-11-22); REVIEWED 2026-11-23 v154 GENFIX-3: verbatim TableTools generator (one Add per emitted line); splitting it risks the byte-identical output; grew by the Assign overload lines
+procedure TOrmGenerator.GenerateNewTableObject(const TableName0: string; InterfaceObject, PasObject: TStringList);  // dl:ok method-too-long@a569 -- REVIEWED 2026-11-17 v152 TTGEN: verbatim TableTools generator (one Add per emitted line); splitting it risks the byte-identical output; param names: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane (REVIEWED SLZ-S11 2026-11-22); REVIEWED 2026-11-23 v154 GENFIX-3: verbatim TableTools generator (one Add per emitted line); splitting it risks the byte-identical output; grew by the Assign overload lines; REVIEWED 2026-12-02 v165 ORMT-A1: re-hashed, grew by the DB-RAD 16 / 17 enumeration regions (294 lines)
 var
   IntfGUID    : TGUID;
   TableId   : string;
@@ -2057,6 +2081,15 @@ begin
     PasObject.Add('  protected                    	');
     PasObject.Add('    '                                                 );
     PasObject.Add('     procedure AssignTo(Dest: TPersistent); override;');
+    { 1.65 ORMT-A1 (E2b): the enumeration columns stream as their byte (owner RTTI rule 4); only a table that has one }
+    if HasEnum(FFieldList) then
+    begin
+      PasObject.Add('{$REGION ''DB-RAD 16''}');
+      SectionCode.Clear;
+      GenerateSection16(SectionCode);
+      PasObject.AddStrings(SectionCode);
+      PasObject.Add('{$ENDREGION ''DB-RAD 16''}');
+    end;
     PasObject.Add('  public                    	');
     PasObject.Add('     constructor Create(Owner: TComponent); override;');
     PasObject.Add('  published'                                          );
@@ -2187,6 +2220,15 @@ begin
     PasObject.Add(' '   );
     PasObject.Add('end;');
     PasObject.Add(' '   );
+    if HasEnum(FFieldList) then
+    begin
+      PasObject.Add('{$REGION ''DB-RAD 17''}');
+      SectionCode.Clear;
+      GenerateSection17(SectionCode);
+      PasObject.AddStrings(SectionCode);
+      PasObject.Add('{$ENDREGION ''DB-RAD 17''}');
+      PasObject.Add(' ');
+    end;
 
     { Assign(Source: TPersistent) copies only when 'Source is Tmc<T>'. It must NOT reach the Assign(Imc<T>) overload
       through Supports(Source, Imc<T>, I): TMicObjectBase (ORM3 COMMON/uMicObjectBase.pas) counts references from 0, so the
@@ -2284,6 +2326,56 @@ begin
   end;
 end;
 
+procedure TOrmGenerator.GenerateSection16(pCode: TStringList);
+var
+  CurField: TOrmField;
+begin
+  if not HasEnum(FFieldList) then
+    Exit;
+  pCode.Add('     procedure DefineProperties(pFiler: TFiler); override;');
+  for CurField in FFieldList do
+    if CurField.ISENUM then
+    begin
+      pCode.Add(Format('     procedure Read%sByte(pReader: TReader);', [CurField.GetCurrentFieldName]));
+      pCode.Add(Format('     procedure Write%sByte(pWriter: TWriter);', [CurField.GetCurrentFieldName]));
+    end;
+end;
+
+procedure TOrmGenerator.GenerateSection17(pCode: TStringList);
+var
+  CurField: TOrmField;
+  ClassName0, Name: string;
+begin
+  if not HasEnum(FFieldList) then
+    Exit;
+  ClassName0:= 'Tmc' + GetFieldName(FLoadedTable);
+  pCode.Add(Format('procedure %s.DefineProperties(pFiler: TFiler);', [ClassName0]));
+  pCode.Add('begin');
+  pCode.Add('  inherited DefineProperties(pFiler);');
+  for CurField in FFieldList do
+    if CurField.ISENUM then
+    begin
+      Name:= CurField.GetCurrentFieldName;
+      pCode.Add(Format('  pFiler.DefineProperty(''%sByte'', Read%sByte, Write%sByte, True);', [Name, Name, Name]));
+    end;
+  pCode.Add('end;');
+  for CurField in FFieldList do
+    if CurField.ISENUM then
+    begin
+      Name:= CurField.GetCurrentFieldName;
+      pCode.Add(' ');
+      pCode.Add(Format('procedure %s.Read%sByte(pReader: TReader);', [ClassName0, Name]));
+      pCode.Add('begin');
+      pCode.Add(Format('  f%s:= %s.FromByte(Byte(pReader.ReadInteger));', [Name, CurField.ENUMTYPE]));
+      pCode.Add('end;');
+      pCode.Add(' ');
+      pCode.Add(Format('procedure %s.Write%sByte(pWriter: TWriter);', [ClassName0, Name]));
+      pCode.Add('begin');
+      pCode.Add(Format('  pWriter.WriteInteger(f%s.ToByte);', [Name]));
+      pCode.Add('end;');
+    end;
+end;
+
 procedure TOrmGenerator.GenerateSection10(SectionCode: TStringList);
 var
   CurField: TOrmField;
@@ -2359,7 +2451,10 @@ begin
     end
     else if S = 'tbytes' then
     begin
-      SectionCode.Add(Format('  Result:= Result and AStream.WriteB(f%s);', [CurField.GetCurrentFieldName]));
+      { 1.65 ORMT-A2 (A7 = H7): the count first, then the bytes (MStreams writes none and fails for an empty array) }
+      SectionCode.Add(Format('  Result:= Result and AStream.WriteB(Integer(Length(f%s)));', [CurField.GetCurrentFieldName]));
+      SectionCode.Add(Format('  if Length(f%s) > 0 then', [CurField.GetCurrentFieldName]));
+      SectionCode.Add(Format('    Result:= Result and AStream.WriteB(f%s);', [CurField.GetCurrentFieldName]));
     end
     else if S = 'tbcd' then
     begin
@@ -2383,6 +2478,9 @@ begin
   if HasEnum(FFieldList) then
     SectionCode.Add('  var EnumByte: Byte;');
   for CurField in FFieldList do
+    if SameText(CurField.VAR_TYPE, 'TBytes') then
+      SectionCode.Add(Format('  var %sLen: Integer;', [CurField.GetCurrentFieldName]));
+  for CurField in FFieldList do
   begin
     S:= CurField.VAR_TYPE.ToLower;
     if CurField.VAR_TYPE = STPicture then
@@ -2391,8 +2489,10 @@ begin
     end
     else if CurField.ISENUM then
     begin
+      { 1.65 ORMT-A2 (A11 = M3): into the FIELD (no Modified), and only a byte that was read }
       SectionCode.Add('  Result:= Result and AStream.Read(EnumByte);');
-      SectionCode.Add(Format('  %s:= %s.FromByte(EnumByte);', [CurField.GetCurrentFieldName, CurField.ENUMTYPE]));
+      SectionCode.Add('  if Result then');
+      SectionCode.Add(Format('    f%s:= %s.FromByte(EnumByte);', [CurField.GetCurrentFieldName, CurField.ENUMTYPE]));
     end
     else if S = 'boolean' then
     begin
@@ -2444,7 +2544,16 @@ begin
     end
     else if S = 'tstringlist' then
     begin
-      SectionCode.Add(Format('  Result:= Result and AStream.Read(f%s);', [CurField.GetCurrentFieldName]));
+      { 1.65 ORMT-A2 (A10 = H3): MStreams creates a new list into its var parameter -- read into a temporary, keep
+        the own list }
+      SectionCode.Add(Format('  var L%s: TStringList:= nil;', [CurField.GetCurrentFieldName]));
+      SectionCode.Add('  try');
+      SectionCode.Add(Format('    Result:= Result and AStream.Read(L%s);', [CurField.GetCurrentFieldName]));
+      SectionCode.Add('    if Result then');
+      SectionCode.Add(Format('      f%s.Assign(L%s);', [CurField.GetCurrentFieldName, CurField.GetCurrentFieldName]));
+      SectionCode.Add('  finally');
+      SectionCode.Add(Format('    L%s.Free;', [CurField.GetCurrentFieldName]));
+      SectionCode.Add('  end;');
     end
     else if S = 'byte' then
     begin
@@ -2452,7 +2561,12 @@ begin
     end
     else if S = 'tbytes' then
     begin
-      SectionCode.Add(Format('  Result:= Result and AStream.Read(f%s, %d);', [CurField.GetCurrentFieldName, CurField.FIELD_SIZE]));
+      { 1.65 ORMT-A2 (A7 = H7): the count region 10 wrote, then that many bytes }
+      SectionCode.Add(Format('  Result:= Result and AStream.Read(%sLen);', [CurField.GetCurrentFieldName]));
+      SectionCode.Add(Format('  if Result and (%sLen > 0) then', [CurField.GetCurrentFieldName]));
+      SectionCode.Add(Format('    Result:= AStream.Read(f%s, %sLen)', [CurField.GetCurrentFieldName, CurField.GetCurrentFieldName]));
+      SectionCode.Add('  else if Result then');
+      SectionCode.Add(Format('    f%s:= nil;', [CurField.GetCurrentFieldName]));
     end
     else if S = 'tbcd' then
     begin
@@ -2671,15 +2785,25 @@ begin
   end; // for
 end;
 
+{ 1.65 ORMT-A1 (E2b): the helper call that turns an enumeration into its stored value. A byte column (FIELD_AS_TYPE
+  AsByte, D_BYTETAG) takes ToByte; any other (SMALLINT / INTEGER) takes ToInteger -- the mirror of the FromByte /
+  FromInteger the row read (EmitRowReads) uses, so a legacy negative code (two's complement in ToByte) round-trips. }
+function EnumToStored(pField: TOrmField): string;
+begin
+  Result:= if SameText(pField.FIELD_AS_TYPE, 'AsByte') then '.ToByte' else '.ToInteger';
+end;
+
 { The "key column is set" test of a thin unit's CheckKeys call; '' = the column is not checked. Load (8K) checks
-  enumerations and Byte keys too, Save (9K) the integer and string keys only -- as the fat regions 8 / 9 do. }
+  Byte keys too, Save (9K) the integer and string keys only -- as the fat regions 8 / 9 do. An enumeration key is
+  never checked (1.65 ORMT-A2, A16). }
 function KeySetTest(pField: TOrmField; const pName: string; pForLoad: Boolean): string;
 var
   AsType: string;
 begin
   AsType:= pField.FIELD_AS_TYPE.ToLower;
-  if pForLoad and pField.ISENUM then
-    Result:= Format('Ord(Obj.%s) > 0', [pName])
+  { 1.65 ORMT-A2 (A16 = M4): an enumeration key is never tested -- its first ordinal is a valid key }
+  if pField.ISENUM then
+    Result:= ''
   else if MatchText(AsType, ['asinteger', 'aslargeint', 'assmallint']) or (pForLoad and (AsType = 'asbyte')) then
     Result:= Format('Obj.%s > 0', [pName])
   else if MatchText(AsType, ['asstring', 'aswidestring']) then
@@ -2719,7 +2843,7 @@ begin
     CurField:= LocateField(FKeyFields[I]);
     Name:= GetFieldName(FKeyFields[I]);
     pCode.Add(Format('  QRYLoad.ParamByName(''%s'').%s:= Obj.%s%s;', [Name, CurField.FIELD_AS_TYPE, Name,
-      if CurField.ISENUM then '.ToByte' else '']));
+      if CurField.ISENUM then EnumToStored(CurField) else '']));
   end;
 end;
 
@@ -3531,8 +3655,11 @@ begin
       SectionCode.Add('/// </remarks>               ');
     end;
     SectionCode.Add('{$ENDREGION}                 ');
-    SectionCode.Add(Format('    property %s: %s read Get%s write Set%s; ',
-        [CurField.GetCurrentFieldName.PadRight(PAD_NAME), RealType, CurField.GetCurrentFieldName, CurField.GetCurrentFieldName]));
+    { 1.65 ORMT-A1 (E2b): an enumeration streams as its byte (region 17), never by identifier; ORMT-A3: unless update-orm
+      could not give the unit its regions 16 / 17 -- then the identifier stream stays }
+    SectionCode.Add(Format('    property %s: %s read Get%s write Set%s%s; ',
+        [CurField.GetCurrentFieldName.PadRight(PAD_NAME), RealType, CurField.GetCurrentFieldName, CurField.GetCurrentFieldName,
+        if CurField.ISENUM and not FNoByteStream then ' stored False' else '']));
   end; // for
 end; // procedure
 
@@ -3600,8 +3727,17 @@ var
 begin
   for CurField in FFieldList do
   begin
+    { 1.65 ORMT-A1 (E2b, Template spec 1.3 item 3): an enumeration starts at Low(T), whatever its column default }
+    if CurField.ISENUM then
+    begin
+      SectionCode.Add(Format('    f%s:= Low(%s);', [CurField.GetCurrentFieldName.PadRight(PAD_NAME), CurField.ENUMTYPE]));
+      Continue;
+    end;
     Def:= DefaultLiteral(CurField.DEFAULTVAL, CurField.VAR_TYPE);
-    if Def <> '' then
+    { 1.65 ORMT-A2 (A14): a zero-time default is 0, not a locale-dependent StrToDateTime('0:0:0') }
+    if (Def <> '') and MatchText(CurField.VAR_TYPE, ['TTime', 'TDate', 'TDateTime']) and ZeroTime(Def) then
+      SectionCode.Add(Format('    f%s:= 0;', [CurField.GetCurrentFieldName.PadRight(PAD_NAME)]))
+    else if Def <> '' then
     begin
       if CurField.VAR_TYPE.ToUpper = 'TTIME' then
         SectionCode.Add(Format('    f%s:= StrToTime(%s, FormatSettings);', [CurField.GetCurrentFieldName.PadRight(PAD_NAME), Def]))
@@ -3625,13 +3761,43 @@ begin
     end // if
     else
     begin
-      if CurField.VAR_TYPE.ToUpper = 'TSQLTIMESTAMP' then
-        SectionCode.Add(Format('    f%s:= NullSQLTimeStamp;', [CurField.GetCurrentFieldName.PadRight(PAD_NAME)]))
-      else if CurField.VAR_TYPE.ToUpper = 'DOUBLE' then
-        SectionCode.Add(Format('    f%s:= 0;', [CurField.GetCurrentFieldName.PadRight(PAD_NAME)]))
+      { 1.65 ORMT-A2 (A13, Template spec 1.3 item 3): every column gets its line, not only the ones with a default }
+      Def:= ResetStatement(CurField);
+      if Def <> '' then
+        SectionCode.Add('    ' + Def);
     end;
   end; // for
 end; // procedure
+
+function TOrmGenerator.ResetStatement(pField: TOrmField): string;
+const
+  ZERO_TYPES: array [0 .. 12] of string = ('Byte', 'ShortInt', 'SmallInt', 'Word', 'Integer', 'Cardinal', 'Int64', 'UInt64',
+    'Double', 'Currency', 'TDate', 'TTime', 'TDateTime');
+var
+  Name: string;
+begin
+  Name:= pField.GetCurrentFieldName;
+  if MatchText(pField.VAR_TYPE, ZERO_TYPES) then
+    Result:= Format('f%s:= 0;', [Name.PadRight(PAD_NAME)])
+  else if SameText(pField.VAR_TYPE, 'string') then
+    Result:= Format('f%s:= '''';', [Name.PadRight(PAD_NAME)])
+  else if SameText(pField.VAR_TYPE, 'Boolean') then
+    Result:= Format('f%s:= False;', [Name.PadRight(PAD_NAME)])
+  else if SameText(pField.VAR_TYPE, 'TSQLTimeStamp') then
+    Result:= Format('f%s:= NullSQLTimeStamp;', [Name.PadRight(PAD_NAME)])
+  else if SameText(pField.VAR_TYPE, 'TSQLTimeStampOffset') then
+    Result:= Format('f%s:= NullSQLTimeStampOffset;', [Name.PadRight(PAD_NAME)])
+  else if SameText(pField.VAR_TYPE, 'TBcd') then
+    Result:= Format('f%s:= NullBcd;', [Name.PadRight(PAD_NAME)])
+  else if SameText(pField.VAR_TYPE, 'TBytes') then
+    Result:= Format('f%s:= nil;', [Name.PadRight(PAD_NAME)])
+  else if SameText(pField.VAR_TYPE, 'TPicture') then
+    Result:= Format('f%s.Graphic:= nil;', [Name])
+  else if IsVarTypeCreatable(pField.VAR_TYPE) then
+    Result:= Format('f%s.Clear;', [Name])
+  else
+    Result:= '';
+end;
 
 procedure TOrmGenerator.GenerateSection4(SectionCode: TStringList);
 var
@@ -3668,7 +3834,11 @@ begin
     pCode.Add(Format('%s  if %s <> nil then', [pIndent, pSource]));
     pCode.Add(Format('%s    %s.Assign(%s)', [pIndent, pDest, pSource]));
     pCode.Add(pIndent + '  else');
-    pCode.Add(Format('%s    %s.Clear;', [pIndent, pDest]));
+    { a TPicture has no Clear: it is emptied by dropping its graphic }
+    if SameText(pField.VAR_TYPE, 'TPicture') then
+      pCode.Add(Format('%s    %s.Graphic:= nil;', [pIndent, pDest]))
+    else
+      pCode.Add(Format('%s    %s.Clear;', [pIndent, pDest]));
   end;
 end;
 
@@ -3724,7 +3894,13 @@ begin
     SectionCode.Add(' '   );
     SectionCode.Add(Format('procedure Tmc%s.Set%s(const Value: %s);', [TableId, CurField.GetCurrentFieldName, RealType]));
     SectionCode.Add('begin');
-    SectionCode.Add(Format('  f%s:= Value;', [CurField.GetCurrentFieldName]));
+    { 1.65 ORMT-A2 (A5 / A9 / A7, Template spec 1.3 item 7): an owned object takes the content, an array a copy }
+    if IsVarTypeCreatable(CurField.VAR_TYPE) then
+      EmitOwnedCopy(SectionCode, CurField, '  ', 'f' + CurField.GetCurrentFieldName, 'Value', Format('f%s <> Value', [CurField.GetCurrentFieldName]))
+    else if SameText(CurField.VAR_TYPE, 'TBytes') then
+      SectionCode.Add(Format('  f%s:= Copy(Value);', [CurField.GetCurrentFieldName]))
+    else
+      SectionCode.Add(Format('  f%s:= Value;', [CurField.GetCurrentFieldName]));
     SectionCode.Add('  fModified:= True;');
     SectionCode.Add('end;'               );
     SectionCode.Add(' '                  );
@@ -3790,6 +3966,8 @@ begin
     EmitRowReads(SectionCode);
     Exit;
   end;
+  { 1.65 ORMT-A2 (A16 = M4): an enumeration key has no "not set" value -- its first ordinal is a valid key, so it is
+    not tested (ordinals are wire and DB values: the test changes, never the enumeration) }
   if FKeyFields.Count > 0 then
   begin
     SectionCode.Add('      var STmp: string := '''';');
@@ -3797,10 +3975,7 @@ begin
     begin
       CurField:= LocateField(FKeyFields[I]);
       if CurField.ISENUM then
-      begin
-        SectionCode.Add(Format('      if Ord(Obj.%s) <= 0 then', [GetFieldName(FKeyFields[I])]));
-        SectionCode.Add(Format('        STmp := if STmp <> '''' then STmp + '', %s'' else ''%s'';', [GetFieldName(FKeyFields[I]), GetFieldName(FKeyFields[I])]));
-      end
+        Continue
       else if (CurField.FIELD_AS_TYPE.ToLower = 'asinteger') or (CurField.FIELD_AS_TYPE.ToLower = 'aslargeint') or
       (CurField.FIELD_AS_TYPE.ToLower = 'assmallint') or (CurField.FIELD_AS_TYPE.ToLower = 'asbyte') then
       begin
@@ -3819,7 +3994,8 @@ begin
     begin
       CurField:= LocateField(FKeyFields[I]);
       if CurField.ISENUM then
-        SectionCode.Add(Format('      QRYLoad.ParamByName(''%s'').%s:= Obj.%s.ToByte ;', [GetFieldName(FKeyFields[I]), CurField.FIELD_AS_TYPE, GetFieldName(FKeyFields[I])]))
+        SectionCode.Add(Format('      QRYLoad.ParamByName(''%s'').%s:= Obj.%s%s ;', [GetFieldName(FKeyFields[I]), CurField.FIELD_AS_TYPE,
+          GetFieldName(FKeyFields[I]), EnumToStored(CurField)]))
       else
         SectionCode.Add(Format('      QRYLoad.ParamByName(''%s'').%s:= Obj.%s ;', [GetFieldName(FKeyFields[I]), CurField.FIELD_AS_TYPE, GetFieldName(FKeyFields[I])]))
     end;
@@ -3827,11 +4003,15 @@ begin
   { v158 ORMGEN S3 (dataset-open-without-close): the query is closed in a finally once the row is read }
   SectionCode.Add('      QRYLoad.Open;');
   SectionCode.Add('      try');
-  SectionCode.Add('        result:= qryLoad.RecordCount > 0;');
+  { 1.65 ORMT-A2 (A15 = H5): a miss leaves the object as it was -- the row is read only when there is one }
+  SectionCode.Add('        result:= not qryLoad.IsEmpty;');
+  SectionCode.Add('        if result then');
+  SectionCode.Add('        begin');
   ReadFrom:= SectionCode.Count;
   EmitRowReads(SectionCode);
   for I:= ReadFrom to SectionCode.Count - 1 do
-    SectionCode[I]:= '  ' + SectionCode[I];
+    SectionCode[I]:= '    ' + SectionCode[I];
+  SectionCode.Add('        end;');
   SectionCode.Add('      finally');
   SectionCode.Add('        QRYLoad.Close;');
   SectionCode.Add('      end;');
@@ -3933,7 +4113,9 @@ begin
         if FKeyGens[I] = '' then
         begin
           CurField:= LocateField(FKeyFields[I]);
-          if (CurField.FIELD_AS_TYPE.ToLower = 'asinteger') or (CurField.FIELD_AS_TYPE.ToLower = 'aslargeint') or (CurField.FIELD_AS_TYPE.ToLower = 'assmallint') then
+          if CurField.ISENUM then
+            Continue { A16: see GenerateSection8 }
+          else if (CurField.FIELD_AS_TYPE.ToLower = 'asinteger') or (CurField.FIELD_AS_TYPE.ToLower = 'aslargeint') or (CurField.FIELD_AS_TYPE.ToLower = 'assmallint') then
           begin
             SectionCode.Add(Format('      if Obj.%s <= 0 then', [CurField.GetCurrentFieldName]));
             SectionCode.Add(Format('        STmp := if STmp <> '''' then STmp + '', %s'' else ''%s'';', [CurField.GetCurrentFieldName, CurField.GetCurrentFieldName]));
@@ -3964,6 +4146,9 @@ begin
   begin
     if CurField.VAR_TYPE = STPicture then
       SectionCode.Add(Format('      TBlobField(QRYSave.Params[%d]).LoadFromStream(Obj.%s);', [I, CurField.GetCurrentFieldName]))
+    else if CurField.ISENUM and (EnumToStored(CurField) = '.ToInteger') then
+      { 1.65 ORMT-A1 (E2b): a SMALLINT / INTEGER enumeration column takes its integer, as its row read does }
+      SectionCode.Add(Format('      QRYSave.Params[%d].%s:= Obj.%s.ToInteger ;', [I, CurField.FIELD_AS_TYPE, CurField.GetCurrentFieldName]))
     else if CurField.ISENUM and (FSaveForm = osfLegacy) then
       SectionCode.Add(Format('      QRYSave.Params[%d].AsByte:= Obj.%s.ToByte ;', [I, CurField.GetCurrentFieldName]))
     else if CurField.ISENUM then
@@ -4054,7 +4239,11 @@ begin
   else if pRegionId = '8K' then
     GenerateSection8K(pCode)
   else if pRegionId = '9K' then
-    GenerateSection9K(pCode);
+    GenerateSection9K(pCode)
+  else if pRegionId = '16' then
+    GenerateSection16(pCode)
+  else if pRegionId = '17' then
+    GenerateSection17(pCode);
 end;
 
 { The regions of a unit, or EOrmRegionError. }
@@ -4184,6 +4373,127 @@ begin
     end;
 end;
 
+{ 1.65 ORMT-A3: the offset of the line 'implementation'; behind the text when there is none. }
+function InterfacePartEnd(const pText: string): Integer;
+const
+  PAT_IMPLEMENTATION = '(?im)^[ \t]*implementation\b';
+var
+  Impl: TMatch;
+begin
+  Impl:= TRegEx.Match(pText, PAT_IMPLEMENTATION);
+  Result:= if Impl.Success then Impl.Index else Length(pText) + 1;
+end;
+
+{ 1.65 ORMT-A3: True when the interface part declares a DefineProperties of its own (ORM3 uFOLDERS / uINSPRSLT stream
+  their time stamps that way); a region 16 would declare a second one. }
+function DeclaresDefineProperties(const pText: string): Boolean;
+const
+  PAT_DEFINE_PROPERTIES = '(?im)^[ \t]*procedure[ \t]+DefineProperties\b';
+var
+  M: TMatch;
+begin
+  M:= TRegEx.Match(pText, PAT_DEFINE_PROPERTIES);
+  Result:= M.Success and (M.Index < InterfacePartEnd(pText));
+end;
+
+{ 1.65 ORMT-A3: the offset (1-based, the insertion goes before it) behind the one AssignTo declaration of the interface
+  part, outside every region; 0 when there is none or more than one. }
+function AssignToAnchor(const pText: string; const pRegions: TArray<TDlfrRegion>): Integer;
+const
+  PAT_ASSIGN_TO = '(?im)^[ \t]*procedure[ \t]+AssignTo[ \t]*\([^)\r\n]*\)[ \t]*;[ \t]*override[ \t]*;[^\r\n]*\r?\n';
+var
+  M: TMatch;
+  Limit: Integer;
+  Region: TDlfrRegion;
+begin
+  Result:= 0;
+  Limit:= InterfacePartEnd(pText);
+  for M in TRegEx.Matches(pText, PAT_ASSIGN_TO) do
+    if M.Index < Limit then
+    begin
+      if Result <> 0 then
+        Exit(0);
+      Result:= M.Index + M.Length;
+    end;
+  for Region in pRegions do
+    if (Result > Region.Start.Start) and (Result <= Region.Finish.Start) then
+      Exit(0);
+end;
+
+{ 1.65 ORMT-A3: the offset behind the line 'end;' that closes Initialize -- the first non-blank line after the end
+  marker of region 3, a tail comment allowed (ORM3 writes 'end; // procedure'); 0 when it is not there. }
+function InitializeEndAnchor(const pText: string; const pRegion3: TDlfrRegion): Integer;
+const
+  PAT_END_LINE = '\A[^\r\n]*\r?\n(?:[ \t]*\r?\n)*[ \t]*end[ \t]*;[ \t]*(?://[^\r\n]*)?\r?\n';
+var
+  M: TMatch;
+begin
+  M:= TRegEx.Match(Copy(pText, pRegion3.Finish.Finish, MaxInt), PAT_END_LINE, [roIgnoreCase]);
+  Result:= if M.Success then pRegion3.Finish.Finish + M.Length else 0;
+end;
+
+{ 1.65 ORMT-A3: a u unit that predates ORMT-A1 has region 2 but no region 16 / 17. Inserts the missing ones as empty
+  marker pairs at the places gen-orm writes them (region 16 after the AssignTo declaration, region 17 after the end of
+  Initialize), spelled like region 2 (DB-RAD / DLFR); the region pass then fills them. Nothing else changes: removing the
+  inserted lines gives pText back. All or nothing: when an anchor is missing, pText comes back and pNote says why. }
+function InsertByteStreamRegions(const pText: string; out pNote: string): string;
+var
+  Regions: TArray<TDlfrRegion>;
+  Region, Region3: TDlfrRegion;
+  Kind, Eol: string;
+  Has16, Has17, Has3: Boolean;
+  At16, At17: Integer;
+
+  function Pair(const pId: string): string;
+  begin
+    Result:= Format('{$REGION ''%s %s''}%s{$ENDREGION ''%s %s''}%s', [Kind, pId, Eol, Kind, pId, Eol]);
+  end;
+
+begin
+  Result:= pText;
+  pNote:= '';
+  Regions:= TrustedRegions(pText);
+  Kind:= '';
+  Has16:= False;
+  Has17:= False;
+  Has3:= False;
+  for Region in Regions do
+    if Region.Id = '2' then
+      Kind:= Trim(Region.Start.RegionName).Split([' '])[0]
+    else if Region.Id = '16' then
+      Has16:= True
+    else if Region.Id = '17' then
+      Has17:= True
+    else if Region.Id = '3' then
+    begin
+      Has3:= True;
+      Region3:= Region;
+    end;
+  if (Kind = '') or (Has16 and Has17) then
+    Exit;
+  At16:= if Has16 then 0 else AssignToAnchor(pText, Regions);
+  At17:= if Has17 or not Has3 then 0 else InitializeEndAnchor(pText, Region3);  // dl:ok used-before-assignment@225f -- REVIEWED 2026-12-03 INT-165: has3 is set exactly where region3 is assigned (witness flag); the read is guarded
+  if not Has16 and DeclaresDefineProperties(pText) then
+    pNote:= 'the class declares its own DefineProperties'
+  else if not Has16 and (At16 = 0) then
+    pNote:= 'no single AssignTo declaration outside the regions to place region 16 after'
+  else if not Has17 and (At17 = 0) then
+    pNote:= 'no line end; after region 3 (Initialize) to place region 17 after'
+  else if not Has16 and not Has17 and (At16 >= At17) then
+    pNote:= 'the AssignTo declaration does not come before Initialize';
+  if pNote <> '' then
+  begin
+    pNote:= 'regions 16 / 17 not inserted: ' + pNote + '; the enumerations keep their identifier stream (no stored False)';
+    Exit;
+  end;
+  Eol:= if pText.Contains(#13#10) then #13#10 else #10;
+  { the later offset first, so the earlier one still holds }
+  if not Has17 then
+    Result:= Copy(Result, 1, At17 - 1) + Pair('17') + Copy(Result, At17, MaxInt);
+  if not Has16 then
+    Result:= Copy(Result, 1, At16 - 1) + Pair('16') + Copy(Result, At16, MaxInt);
+end;
+
 function TOrmGenerator.UpdateRegions(const pText, pTableName: string; pIsInterface: Boolean;
   out pRegionCount: Integer): string;
 var
@@ -4192,7 +4502,7 @@ var
   SB: TStringBuilder;
   Code: TStringList;
   Kept: Integer;
-  Body, OldBody: string;
+  Body, OldBody, Text, Note: string;
 begin
   pRegionCount:= 0;
   if FLoadedTable <> pTableName then
@@ -4200,7 +4510,16 @@ begin
   UseParamNamesOf(pText);
   FKeptEdited:= nil;
   FChangedRegions:= nil;
-  Regions:= TrustedRegions(pText);
+  FStreamNotes:= nil;
+  Text:= pText;
+  if not pIsInterface and HasEnum(FFieldList) then
+  begin
+    Text:= InsertByteStreamRegions(pText, Note);
+    if Note <> '' then
+      FStreamNotes:= [Note];
+  end;
+  FNoByteStream:= FStreamNotes <> nil;
+  Regions:= TrustedRegions(Text);
   SB:= TStringBuilder.Create;
   Code:= TStringList.Create;
   try
@@ -4208,7 +4527,7 @@ begin
     for Region in Regions do
     begin
       { 1.55 UPDORM Q2: a hand-edited body is kept unless its id (or ALL) is in OverwriteEdited }
-      if OrmRegionEdited(pText, Region) and not MatchText(Region.Id, FOverwriteEdited) and
+      if OrmRegionEdited(Text, Region) and not MatchText(Region.Id, FOverwriteEdited) and
         not MatchText(OVERWRITE_ALL, FOverwriteEdited) then
       begin
         FKeptEdited:= FKeptEdited + [Region.Id];
@@ -4218,18 +4537,18 @@ begin
       GenerateRegion(Region.Id, pIsInterface, Code);
       ApplyParamNames(Code);
       Body:= OrmJoinLines(Code);
-      OldBody:= Copy(pText, Region.Body.First, Region.Body.Last - Region.Body.First);
+      OldBody:= Copy(Text, Region.Body.First, Region.Body.Last - Region.Body.First);
       { 1.55 R-155-ORMWS: a body that differs only in whitespace is the generated one: kept byte for byte, not listed }
       if OrmContentHash(OldBody) = OrmContentHash(Body) then
         Body:= OldBody
       else
         FChangedRegions:= FChangedRegions + [Format('%s: %d', [Region.Id, DifferingLines(OldBody, Body)])];
-      SB.Append(Copy(pText, Kept, Region.Start.Start - Kept)).Append(OrmStartMarker(Region.Start.RegionName, Body))
-        .Append(Copy(pText, Region.Start.Finish, Region.Body.First - Region.Start.Finish)).Append(Body);
+      SB.Append(Copy(Text, Kept, Region.Start.Start - Kept)).Append(OrmStartMarker(Region.Start.RegionName, Body))
+        .Append(Copy(Text, Region.Start.Finish, Region.Body.First - Region.Start.Finish)).Append(Body);
       Kept:= Region.Body.Last;
     end;
     pRegionCount:= Length(Regions);
-    Result:= SB.Append(Copy(pText, Kept, MaxInt)).ToString;
+    Result:= SB.Append(Copy(Text, Kept, MaxInt)).ToString;
     { v159 ORMGEN2 S6: with the index, the uses clauses follow what the unit names }
     FUsesChanges:= nil;
     if Assigned(FUnitResolver) then
@@ -4243,6 +4562,7 @@ begin
     end;
   finally
     Code.Free;
+    FNoByteStream:= False;
     SB.Free;
   end;
 end;
@@ -4289,7 +4609,7 @@ begin
   Result:= pTables;
 end;
 
-function PlanUpdateOrm(pRepo: TFDConnection; const pCodeDir, pServerDir, pClientDir: string;  // dl:ok too-many-parameters@12ce -- REVIEWED 2026-11-26 v155 UPDORM: pOverwrite / pAsk are defaulted additions (Q2) beside pSaveForm; the plan's callers pass the verb options straight through, a record would only move the same list
+function PlanUpdateOrm(pRepo: TFDConnection; const pCodeDir, pServerDir, pClientDir: string;  // dl:ok too-many-parameters@2f17 -- REVIEWED 2026-11-26 v155 UPDORM: pOverwrite / pAsk are defaulted additions (Q2) beside pSaveForm; the plan's callers pass the verb options straight through, a record would only move the same list
   const pTables: TArray<string>; pSkipped: TStrings; pSaveForm: TOrmSaveForm;
   const pOverwrite: TArray<string>; const pAsk: TOrmAskOverwrite; const pResolver: TOrmUnitResolver): TArray<TOrmFileChange>;
 var
@@ -4310,6 +4630,12 @@ var
       Exit;
     end;
     OldL:= ReadUnitText(pFile);
+    { REVFIX-165: the plan is written as 7-bit ASCII (ApplyOrmChanges); a character above 127 (an accented comment) would become '?' in a unit the verb merely meant to refresh, so the unit is refused like adopt-regions does }
+    if not IsAsciiText(OldL) then
+    begin
+      pSkipped.Add(pFile + ': REFUSED, the unit is left unchanged: the unit holds a character above 127; update-orm writes 7-bit ASCII only');
+      Exit;
+    end;
     if (Gen.HasColumn('SOURCE') and HasOrmWithHeader(OldL, Ident, 'Source')) or
       (Gen.HasColumn('DEST') and HasOrmWithHeader(OldL, Ident, 'Dest')) then
     begin
@@ -4334,6 +4660,8 @@ var
       for Id in Gen.KeptEdited do
         pSkipped.Add(Format('%s: REFUSED region %s, hand-edited (its body does not match the hash of its start marker); ' +
           'kept -- --overwrite-edited %s overwrites it', [pFile, Id, Id]));
+      for Id in Gen.StreamNotes do
+        pSkipped.Add(pFile + ': ' + Id);
       Change:= ChangeOf(pFile, OldL, NewL, True);
       Change.Regions:= Gen.ChangedRegions;
       Change.UsesChanges:= Gen.UsesChanges;

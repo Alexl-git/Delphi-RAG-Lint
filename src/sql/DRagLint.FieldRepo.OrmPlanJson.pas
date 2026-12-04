@@ -1,0 +1,133 @@
+unit DRagLint.FieldRepo.OrmPlanJson;
+
+{ drag-lint 1.65 -- lane ORMT-B (ORM redo T7): the --json plan of the ORM generator verbs (repo gen-orm / update-orm /
+  gen-dataservice / upgrade-orm-headers / adopt-regions). One JSON document per run: every planned unit with its kind,
+  the regions whose body changes, the uses changes and the dry-run diff, every skipped / REFUSED line and a summary,
+  so a reviewer (or the ORM redo session) reads the plan before --apply writes anything. }
+
+interface
+
+uses
+  System.Classes,
+  System.JSON,
+  DRagLint.FieldRepo.OrmGen;
+
+/// <summary>The JSON plan document of one generator verb run.</summary>
+/// <param name="pSub">The sub-verb ('update-orm', 'adopt-regions', ...).</param>
+/// <param name="pApply">True when the run wrote the files (--apply); the units then carry no diff.</param>
+/// <param name="pPlan">The planned files, in plan order.</param>
+/// <param name="pSkipped">The skipped lines of the run; a line holding ': REFUSED' counts as refused.</param>
+/// <param name="pWritten">Files written (0 for a dry run).</param>
+/// <returns>A new object (the caller owns it): "verb", "apply", "units" (OrmUnitJson per planned file, same order as
+/// pPlan), "skipped" (one {"text", "refused"} per line) and "summary" {"new", "changed", "unchanged", "skipped",
+/// "refused", "written"}.</returns>
+/// <remarks>The document only describes the plan; it never writes a file. adopt-regions adds its own members to the
+/// unit objects and the summary (DRagLint.FieldRepo.OrmAdopt).</remarks>
+function OrmPlanJson(const pSub: string; pApply: Boolean; const pPlan: TArray<TOrmFileChange>; pSkipped: TStrings;
+  pWritten: Integer): TJSONObject;
+
+/// <summary>True when a skipped line names a REFUSED unit or region ('&lt;file&gt;: REFUSED ...').</summary>
+/// <param name="pLine">One skipped line.</param>
+/// <returns>True for a refusal.</returns>
+function IsRefusedLine(const pLine: string): Boolean;
+
+implementation
+
+uses
+  System.SysUtils;
+
+const
+  KIND_WORD: array [TOrmChangeKind] of string = ('new', 'changed', 'unchanged');
+  REFUSED_MARK = ': REFUSED';
+  REGION_SEP = ': ';
+
+function IsRefusedLine(const pLine: string): Boolean;
+begin
+  Result := pLine.Contains(REFUSED_MARK);
+end;
+
+/// <summary>The JSON object of one planned unit.</summary>
+/// <param name="pChange">The planned file.</param>
+/// <param name="pWithDiff">True adds "diff": the dry-run diff text (OrmChangeDiff, '' for an unchanged unit).</param>
+/// <returns>A new object (the caller owns it): "file", "kind" (new / changed / unchanged), "regions" (one
+/// {"id", "differing_lines"} per '&lt;id&gt;: &lt;n&gt;' entry of pChange.Regions), "uses" (pChange.UsesChanges) and,
+/// with pWithDiff, "diff".</returns>
+function OrmUnitJson(const pChange: TOrmFileChange; pWithDiff: Boolean): TJSONObject;
+var
+  VRegions, VUses: TJSONArray;
+  VRegion: TJSONObject;
+  VEntry: string;
+  VPos, VCount: Integer;
+begin
+  Result := TJSONObject.Create;
+  Result.AddPair('file', pChange.FileName);
+  Result.AddPair('kind', KIND_WORD[pChange.Kind]);
+  VRegions := TJSONArray.Create;
+  Result.AddPair('regions', VRegions);
+  for VEntry in pChange.Regions do
+  begin
+    VRegion := TJSONObject.Create;
+    VRegions.AddElement(VRegion);
+    VPos := VEntry.LastIndexOf(REGION_SEP);
+    if (VPos >= 0) and TryStrToInt(VEntry.Substring(VPos + REGION_SEP.Length).Trim, VCount) then
+    begin
+      VRegion.AddPair('id', VEntry.Substring(0, VPos));
+      VRegion.AddPair('differing_lines', TJSONNumber.Create(VCount));
+    end
+    else
+      VRegion.AddPair('id', VEntry);
+  end;
+  VUses := TJSONArray.Create;
+  Result.AddPair('uses', VUses);
+  for VEntry in pChange.UsesChanges do
+    VUses.Add(VEntry);
+  if pWithDiff then
+    Result.AddPair('diff', OrmChangeDiff(pChange));
+end;
+
+function OrmPlanJson(const pSub: string; pApply: Boolean; const pPlan: TArray<TOrmFileChange>; pSkipped: TStrings;
+  pWritten: Integer): TJSONObject;
+var
+  VUnits, VSkipped: TJSONArray;
+  VSkip, VSummary: TJSONObject;
+  VChange: TOrmFileChange;
+  VLine: string;
+  VCounts: array [TOrmChangeKind] of Integer;
+  VRefused: Integer;
+begin
+  Result := TJSONObject.Create;
+  Result.AddPair('verb', pSub);
+  Result.AddPair('apply', TJSONBool.Create(pApply));
+  VUnits := TJSONArray.Create;
+  Result.AddPair('units', VUnits);
+  VCounts[ockNew] := 0;
+  VCounts[ockChanged] := 0;
+  VCounts[ockUnchanged] := 0;
+  for VChange in pPlan do
+  begin
+    Inc(VCounts[VChange.Kind]);
+    VUnits.AddElement(OrmUnitJson(VChange, not pApply));
+  end;
+  VSkipped := TJSONArray.Create;
+  Result.AddPair('skipped', VSkipped);
+  VRefused := 0;
+  for VLine in pSkipped do
+  begin
+    VSkip := TJSONObject.Create;
+    VSkipped.AddElement(VSkip);
+    VSkip.AddPair('text', VLine);
+    VSkip.AddPair('refused', TJSONBool.Create(IsRefusedLine(VLine)));
+    if IsRefusedLine(VLine) then
+      Inc(VRefused);
+  end;
+  VSummary := TJSONObject.Create;
+  Result.AddPair('summary', VSummary);
+  VSummary.AddPair('new', TJSONNumber.Create(VCounts[ockNew]));
+  VSummary.AddPair('changed', TJSONNumber.Create(VCounts[ockChanged]));
+  VSummary.AddPair('unchanged', TJSONNumber.Create(VCounts[ockUnchanged]));
+  VSummary.AddPair('skipped', TJSONNumber.Create(pSkipped.Count));
+  VSummary.AddPair('refused', TJSONNumber.Create(VRefused));
+  VSummary.AddPair('written', TJSONNumber.Create(pWritten));
+end;
+
+end.

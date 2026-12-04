@@ -23,7 +23,14 @@ unit V164.DI.Ast;
     handler with no statement. A routine swallows when it has a parameter and contains a swallowing try. A
     duplicate or broken registration is then lost silently. An inline try reports at the registration; a
     swallowing helper reports ONCE, on its own swallowing try, however many call sites feed it (ORM3 SERVER gave
-    264 identical findings per call site). }
+    264 identical findings per call site).
+
+  Wave v165 (1.65) lane D3b adds B10 to the same walk:
+
+  di-register-after-build (B10, ON, warning): a generic Register...<T> call on the receiver text R that follows, in
+    source order and in the same routine, a R.Build (receiver text compared without case). The container is
+    already built, so the registration is lost or raises. Silent when the two sit in different branches of one
+    if..else, when the receivers differ, and across routines. The .dpr is never linted by this per-file check. }
 
 interface
 
@@ -37,11 +44,13 @@ const
   RULE_DI_SERVICE_LOCATOR = 'di-service-locator';
   /// <summary>Rule id: a registration whose errors are swallowed.</summary>
   RULE_DI_REGISTRATION_SWALLOWED = 'di-registration-error-swallowed';
+  /// <summary>Rule id: a registration on a container after its Build (1.65, B10).</summary>
+  RULE_DI_REGISTER_AFTER_BUILD = 'di-register-after-build';
   /// <summary>Catalog category of the three rules (new in 1.64; INT adds it to the category list).</summary>
   DI_CATEGORY = 'dependency-injection';
 
 type
-  /// <summary>Which of the three DI rules a run computes.</summary>
+  /// <summary>Which of the four DI rules a run computes.</summary>
   TDiAstWants = record
     /// <summary>Compute di-resolve-in-loop.</summary>
     ResolveInLoop: Boolean;
@@ -49,9 +58,11 @@ type
     ServiceLocator: Boolean;
     /// <summary>Compute di-registration-error-swallowed.</summary>
     RegistrationSwallowed: Boolean;
+    /// <summary>Compute di-register-after-build.</summary>
+    RegisterAfterBuild: Boolean;
   end;
 
-  /// <summary>The B5-B7 checks over one parsed unit.</summary>
+  /// <summary>The B5-B7 and B10 checks over one parsed unit.</summary>
   /// <remarks>Stateless; class methods only. Never touches the index.</remarks>
   TDiAstChecks = class
   public
@@ -69,7 +80,7 @@ type
   /// <remarks>Stateless; class methods only. A method that has nothing to check returns nil.</remarks>
   TV164DiAstRules = class
   public
-    /// <summary>Declares the three rule ids (B6 OFF by default).</summary>
+    /// <summary>Declares the four rule ids (B6 OFF by default).</summary>
     /// <param name="ADecls">List to append to; owned by the caller.</param>
     /// <remarks>Called ONCE at start-up; must not touch files or stores.</remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
@@ -127,6 +138,9 @@ const
   F_BODY = 'body';
   F_TRY = 'try';
   F_ARGS = 'args';
+  BUILD_NAME = 'build';
+  N_IF_ELSE = 'ifElse';
+  K_ELSE = 'kElse';
   RESOLVE_NAMES: array[0..1] of string = ('resolve', 'tryresolve');
   REGISTER_PREFIX = 'register';
   SEV_HINT = 'hint';
@@ -134,7 +148,7 @@ const
 
 type
   { One run over one unit; owns nothing but its lists. }
-  TDiRun = class
+  TDiRun = class  // dl:ok high-response@8713 -- REVIEWED 2026-12-03 v165 D3b: one run object per unit shares the tree, the collected nodes and the findings of rules B5-B7; B10 already lives in its own class
   private
     FFile: string;
     FSrc: TBytes;
@@ -165,6 +179,26 @@ type
     constructor Create(const AFile: string; const ASrc: TBytes; const ARoot: TTSNode);
     destructor Destroy; override;
     function Run(const AWants: TDiAstWants): TArray<TLintFinding>;
+  end;
+
+  { B10 over one unit: registrations that follow a Build of the same container. Owns nothing; findings go to the
+    caller's list. }
+  TDiBuildOrder = class
+  private
+    FFile: string;
+    FSrc: TBytes;
+    FRoot: TTSNode;
+    FOut: TList<TLintFinding>;
+    function Low(const N: TTSNode): string;
+    procedure CollectBuilds(const N: TTSNode; ABuilds: TList<TTSNode>);
+    function ReceiverOf(const ACall: TTSNode): string;
+    function RoutineStart(const ANode: TTSNode): Integer;
+    function InExclusiveBranch(const ABuild, ARegister: TTSNode): Boolean;
+  public
+    constructor Create(const AFile: string; const ASrc: TBytes; const ARoot: TTSNode; AOut: TList<TLintFinding>);
+    procedure Check(ARegisters: TList<TTSNode>);
+    class procedure Run(const AFile: string; const ASrc: TBytes; const ARoot: TTSNode; ARegisters: TList<TTSNode>;
+      AOut: TList<TLintFinding>); static;
   end;
 
 constructor TDiRun.Create(const AFile: string; const ASrc: TBytes; const ARoot: TTSNode);
@@ -400,6 +434,110 @@ begin
   end;
 end;
 
+constructor TDiBuildOrder.Create(const AFile: string; const ASrc: TBytes; const ARoot: TTSNode; AOut: TList<TLintFinding>);
+begin
+  inherited Create;
+  FFile:= AFile;
+  FSrc:= ASrc;
+  FRoot:= ARoot;
+  FOut:= AOut;
+end;
+
+class procedure TDiBuildOrder.Run(const AFile: string; const ASrc: TBytes; const ARoot: TTSNode; ARegisters: TList<TTSNode>;
+  AOut: TList<TLintFinding>);
+begin
+  var LOrder: TDiBuildOrder:= TDiBuildOrder.Create(AFile, ASrc, ARoot, AOut);
+  try
+    LOrder.Check(ARegisters);
+  finally
+    LOrder.Free;
+  end;
+end;
+
+function TDiBuildOrder.Low(const N: TTSNode): string;
+begin
+  Result:= CmpLow(FSrc, N);
+end;
+{ Every `R.Build` member access of the unit (the call `R.Build()` holds one too). }
+procedure TDiBuildOrder.CollectBuilds(const N: TTSNode; ABuilds: TList<TTSNode>);
+begin
+  if N.IsNull then Exit;
+  if N.NodeType = N_DOT then
+  begin
+    var LRhs: TTSNode:= N.ChildByField(F_RHS);
+    if (not LRhs.IsNull) and (LRhs.NodeType = N_IDENT) and (Low(LRhs) = BUILD_NAME) then ABuilds.Add(N);
+  end;
+  for var I: Integer:= 0 to N.NamedChildCount - 1 do
+    CollectBuilds(N.NamedChild(I), ABuilds);
+end;
+
+{ The receiver text of a generic call `R.Register...<T>`, lower case; '' for a bare call. }
+function TDiBuildOrder.ReceiverOf(const ACall: TTSNode): string;
+begin
+  Result:= '';
+  var LEntity: TTSNode:= ACall.ChildByField(F_ENTITY);
+  if LEntity.IsNull or (LEntity.NodeType <> N_DOT) or (LEntity.NamedChildCount = 0) then Exit;
+  Result:= Low(LEntity.NamedChild(0));
+end;
+
+{ Start byte of the routine around the node; -1 outside every routine (an initialization section). }
+function TDiBuildOrder.RoutineStart(const ANode: TTSNode): Integer;
+begin
+  Result:= -1;
+  var LUp: TTSNode:= ANode.Parent;
+  while not LUp.IsNull do
+  begin
+    if LUp.NodeType = N_ROUTINE then Exit(LUp.StartByte);
+    LUp:= LUp.Parent;
+  end;
+end;
+
+{ The two nodes sit in different branches of one if..else, so only one of them ever runs. An if..else the
+  tree gives no else keyword for counts as exclusive (silent). }
+function TDiBuildOrder.InExclusiveBranch(const ABuild, ARegister: TTSNode): Boolean;
+begin
+  Result:= False;
+  var LUp: TTSNode:= ARegister.Parent;
+  while (not LUp.IsNull) and (LUp.NodeType <> N_ROUTINE) do
+  begin
+    if (LUp.NodeType = N_IF_ELSE) and TDiRun.Within(ABuild, LUp) then
+    begin
+      var LElse: Integer:= -1;
+      for var I: Integer:= 0 to LUp.NamedChildCount - 1 do
+        if LUp.NamedChild(I).NodeType = K_ELSE then LElse:= LUp.NamedChild(I).StartByte;
+      if (LElse < 0) or ((ABuild.EndByte <= LElse) and (ARegister.StartByte >= LElse)) then Exit(True);
+    end;
+    LUp:= LUp.Parent;
+  end;
+end;
+
+{ A registration that follows `R.Build` on the same receiver in the same routine. One finding per registration. }
+procedure TDiBuildOrder.Check(ARegisters: TList<TTSNode>);
+begin
+  var LBuilds: TList<TTSNode>:= TList<TTSNode>.Create;
+  try
+    CollectBuilds(FRoot, LBuilds);
+    if LBuilds.Count = 0 then Exit;
+    for var LRegister: TTSNode in ARegisters do
+    begin
+      var LReceiver: string:= ReceiverOf(LRegister);
+      if LReceiver = '' then Continue;
+      var LRoutine: Integer:= RoutineStart(LRegister);
+      for var LBuild: TTSNode in LBuilds do
+        if (LBuild.StartByte < LRegister.StartByte) and (RoutineStart(LBuild) = LRoutine) and
+          (LBuild.NamedChildCount > 0) and (Low(LBuild.NamedChild(0)) = LReceiver) and
+          not InExclusiveBranch(LBuild, LRegister) then
+        begin
+          FOut.Add(CmpFinding(FFile, RULE_DI_REGISTER_AFTER_BUILD, SEV_WARNING, 'Registration on ' + LReceiver + ' after its Build in this routine -- ' +
+            'the container is already built, so the registration is lost or raises; register before Build', LRegister, LRegister));
+          Break;
+        end;
+    end;
+  finally
+    LBuilds.Free;
+  end;
+end;
+
 function TDiRun.Run(const AWants: TDiAstWants): TArray<TLintFinding>;
 var
   LRoutines, LTries, LTpls: TList<TTSNode>;
@@ -421,6 +559,7 @@ begin
     if AWants.ResolveInLoop then CheckResolveInLoop;
     if AWants.ServiceLocator then CheckServiceLocator;
     if AWants.RegistrationSwallowed then CheckSwallowed;
+    if AWants.RegisterAfterBuild then TDiBuildOrder.Run(FFile, FSrc, FRoot, FRegisters, FOut);
   finally
     LTpls.Free;
     LTries.Free;
@@ -448,6 +587,9 @@ begin
     'the unit is not a composition root, so this is service-locator use; take the dependency by constructor. OFF by default', False));
   ADecls.Add(V151Rule(RULE_DI_REGISTRATION_SWALLOWED, DI_CATEGORY, SEV_WARNING, 'A container registration inside a try..except ' +
     'that swallows (one finding per registration), or inside a closure given to a routine that swallows (SafeRegister: ONE finding on the helper, not per call site): duplicate or broken registrations are lost silently'));
+  ADecls.Add(V151Rule(RULE_DI_REGISTER_AFTER_BUILD, DI_CATEGORY, SEV_WARNING, 'A Register...<T> call on a container after ' +
+    'that container''s Build in the same routine (receiver text compared without case, source order; not across routines, ' +
+    'not in different branches of one if..else): the container is already built, so the registration is lost or raises'));
 end;
 
 class function TV164DiAstRules.CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>;
@@ -458,7 +600,8 @@ begin
   LWants.ServiceLocator:= (SameText(ACtx.NarrowRule, RULE_DI_SERVICE_LOCATOR) or ACtx.Cfg.IsEnabled(RULE_DI_SERVICE_LOCATOR)) and
     ACtx.Wants(RULE_DI_SERVICE_LOCATOR);
   LWants.RegistrationSwallowed:= ACtx.Wants(RULE_DI_REGISTRATION_SWALLOWED);
-  if not (LWants.ResolveInLoop or LWants.ServiceLocator or LWants.RegistrationSwallowed) then Exit;
+  LWants.RegisterAfterBuild:= ACtx.Wants(RULE_DI_REGISTER_AFTER_BUILD);
+  if not (LWants.ResolveInLoop or LWants.ServiceLocator or LWants.RegistrationSwallowed or LWants.RegisterAfterBuild) then Exit;
   var LParsed: TParsedFile:= TAstParseCache.Get(ACtx.Path);
   if (LParsed.Tree = nil) or (LParsed.Src = nil) then Exit;
   Result:= TDiAstChecks.Check(ACtx.Path, LParsed.Src, LParsed.Tree.RootNode, LWants);

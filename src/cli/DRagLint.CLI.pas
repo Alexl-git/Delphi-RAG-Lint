@@ -335,7 +335,7 @@ const
   /// tests\autotest\run_help_env_table.ps1: every quoted 'DRAGLINT_*' literal
   /// under src\ must be a Name here and --help must print every Name. A new
   /// variable is added HERE in the same change, or that guard fails.</remarks>
-  ENV_VARS_HELP: array[0..104] of TEnvVarHelp = (
+  ENV_VARS_HELP: array[0..105] of TEnvVarHelp = (
     (Name: 'DRAGLINT_BUSY_TIMEOUT_MS';                Purpose: 'writer busy timeout in ms (overrides the built-in default; a non-negative integer)'),
     (Name: 'DRAGLINT_CHARTS_ALLOW_LIVE_DB';           Purpose: 'charts: lets CloneDb accept a non-clone (live) database'),
     (Name: 'DRAGLINT_CHARTS_DIR';                     Purpose: 'charts: folder of the charts scripts'),
@@ -376,6 +376,7 @@ const
     (Name: 'DRAGLINT_MERGE_TEST_ANSWER_INLINE';       Purpose: 'test hook: merge answers inline'),
     (Name: 'DRAGLINT_MERGE_TEST_EMPTY_REPLACEMENT';   Purpose: 'test hook: merge gets an empty replacement'),
     (Name: 'DRAGLINT_MERGE_TEST_FASTPATH';            Purpose: 'test hook: merge fast path'),
+    (Name: 'DRAGLINT_MERGE_TEST_HOVER_AFTER_REPLY';   Purpose: 'test hook: the LSP proxy computes hover only after DelphiLSP''s reply is forwarded (1 = on)'),
     (Name: 'DRAGLINT_MERGE_TEST_LINT_DELAY_MS';       Purpose: 'test hook: every LSP diagnostics lint sleeps N ms first'),
     (Name: 'DRAGLINT_MERGE_TEST_SC_WRITE_DELAY_MS';   Purpose: 'test hook: the LSP proxy delays each server-to-client write by N ms'),
     (Name: 'DRAGLINT_NO_AUTOCREATE';                  Purpose: '1 = a query verb never builds a missing project index on first use'),
@@ -1405,6 +1406,16 @@ begin
     else if (A = '--context') and (i < ParamCount) then begin Inc(i); Result.ContextLines:= StrToIntDef(ParamStr(i), 0); end
     else if A = '--resolved' then Result.Resolved:= True // v14 (D5 T8): find-callers --resolved
     else if A = '--rw' then Result.UsagesRw:= True
+    else if (A = '--receiver-type') and (i < ParamCount) then // 1.65 T14: find-callers
+    begin
+      Inc(i);
+      Result.ReceiverType:= ParamStr(i);
+    end
+    else if (A = '--region') and (i < ParamCount) then // 1.65 T13: query regions
+    begin
+      Inc(i);
+      Result.RegionFilter:= ParamStr(i);
+    end
     // v14 (D5 T11): call-path / callgraph traversal flags.
     else if (A = '--from') and (i < ParamCount) then begin Inc(i); Result.CallFrom:= ParamStr(i); end
     else if (A = '--max-depth') and (i < ParamCount) then begin Inc(i); Result.MaxDepth:= StrToIntDef(ParamStr(i), 20); end
@@ -1911,9 +1922,14 @@ begin
     else if (Result.Command = 'repo') and (A = '--seed-dir') and (i < ParamCount) then Inc(i)
     else if (Result.Command = 'repo') and (A = '--backup-manifest') and (i < ParamCount) then Inc(i)
     else if (Result.Command = 'repo') and (A = '--for-swap') then { switch, read by DRagLint.CLI.RepoRegen with ParamStr }
+    else if (Result.Command = 'repo') and (A = '--discard') then { v165 RG-B: regen-build switch, read by DRagLint.CLI.RepoRegen with ParamStr }
     { v164 ENUMGEN: repo enum-gen; DRagLint.CLI.RepoEnumGen reads every --legacy with ParamStr }
     else if (Result.Command = 'repo') and (A = '--legacy') and (i < ParamCount) then Inc(i)
+    { v165 ORMT-C: repo alter-table --to-bytetag (E3); DRagLint.CLI.RepoAlter reads both with ParamStr }
+    else if (Result.Command = 'repo') and (A = '--map') and (i < ParamCount) then Inc(i)
+    else if (Result.Command = 'repo') and (A = '--to-bytetag') then { switch }
     else if (Result.Command = 'repo') and (A = '--overwrite-edited') and (i < ParamCount) then Inc(i) { 1.55 UPDORM: update-orm, read by CLI.Repo }
+    else if (Result.Command = 'repo') and (A = '--include-edited') then { 1.65 ORMT-B: adopt-regions switch, read by CLI.Repo with ParamStr }
     else if (Result.Command = 'repo') and (A = '--save-form') and (i < ParamCount) then Inc(i) { --table: the gen-param-array branch above already consumes it }
     else raise Exception.Create(UNKNOWN_ARG_PREFIX + A);
     Inc(i);
@@ -5527,14 +5543,10 @@ end; // function ResolveIndexDb
   which is a different thing entirely. Timing it separately is the only way to
   stop that confusion recurring.
 
-  The target is reached through a pointer set once before the loop, so the call
-  sites stay short enough to read as a list of checks rather than as
-  instrumentation. }
-type
-  { Two steps: Delphi will not parse `^TArray<T>` directly -- a pointer type
-    needs a named target, not an inline generic instantiation. }
-  TFindingArray = TArray<TLintFinding>;
-  PFindingArray = ^TFindingArray;
+  The target is a list set once before the loop, so the call sites stay short
+  enough to read as a list of checks rather than as instrumentation. v165 LAZYQ:
+  it was a pointer to the growing findings ARRAY, and every append copied that
+  array -- quadratic in the finding count; a TList appends in amortised O(1). }
 const
   SCAN_SLOTS = 36;
   { Slots in execution order, named for the routine that owns each -- a hot slot
@@ -5557,10 +5569,10 @@ var
   GScanN     : array[0..SCAN_SLOTS - 1] of Int64; { files the slot ran on    }
   GScanAppend: Int64;                             { pooled cost of the appends }
   GScanPrev  : Int64;                             { start of the current slot  }
-  GScanTgt   : PFindingArray;
+  GScanTgt   : TList<TLintFinding>;               { the scan's findings; nil outside the loop }
 
 { Close the window that opened at GScanPrev, charge it to AIdx, and leave a new
-  window open. For the `for F in X do Findings := Findings + [F]` sites, whose
+  window open. For the `for F in X do ScanList.Add(F)` sites, whose
   append cannot be separated without changing what they do. }
 procedure ScanMark(AIdx: Integer);
 begin
@@ -5580,7 +5592,7 @@ begin
   var N: Int64:= TStopwatch.GetTimeStamp;
   Inc(GScanT[AIdx], N - GScanPrev);
   Inc(GScanN[AIdx]);
-  GScanTgt^:= GScanTgt^ + AF;
+  GScanTgt.AddRange(AF);
   var M: Int64:= TStopwatch.GetTimeStamp;
   Inc(GScanAppend, M - N);
   GScanPrev:= M;
@@ -9394,6 +9406,176 @@ begin
   Result:= 0;
 end; // function
 
+/// <summary>1.65 ORMQ165 (T14): `query find-callers --name X --receiver-type <mask>` -- the call sites of every
+/// routine named X whose receiver's static type matches the mask (e.g. only the Assign calls made on a
+/// generated ORM class).</summary>
+/// <param name="AArgs">--name (bare routine name), --receiver-type (ReceiverType; a type name, qualified name or
+/// `*` / `?` mask, case-insensitive), --json.</param>
+/// <param name="APaths">The databases DoQuery resolved; each is opened read-only.</param>
+/// <returns>0 when at least one site is kept; 1 when none is (JSON `[]`); 2 when a stale database refuses
+/// the run.</returns>
+/// <remarks>Resolved sites (call_edges) and library-bound sites (refs.external_target, confidence
+/// 'external'); see DRagLint.Query.Callers.ReceiverTypedCallersForName. Pinned by run_v165_ORMQ.ps1.</remarks>
+function DoFindCallersByReceiverType(const AArgs: TArgs; const APaths: TArray<string>): Integer;
+begin
+  var RtTally: TReceiverCallerTally:= Default(TReceiverCallerTally);
+  var RtRows : TArray<TReceiverCallerRow>:= nil;
+  for var DbPath: string in APaths do
+  begin
+    var RoOk: Boolean;
+    var Store: ISymbolStore:= OpenReadOnlyStore(DbPath, RoOk);
+    if not RoOk then
+    begin
+      if StaleDbRefusesRun(AArgs, 'query', DbPath) then Exit(2);
+      Continue;
+    end;
+    RtRows:= RtRows + ReceiverTypedCallersForName(  // an ARRAY append, once per database (one or two), not a string
+      Store, AArgs.Name, AArgs.ReceiverType, RtTally);
+  end;
+  if AArgs.AsJson then
+  begin
+    var JRt: TJSONArray:= TJSONArray.Create;
+    try
+      for var Rt: TReceiverCallerRow in RtRows do
+      begin
+        var JObj:= TJSONObject.Create;
+        JObj.AddPair('caller_qname', Rt.CallerQName);
+        JObj.AddPair('path'        , Rt.FullPath   );
+        JObj.AddPair('line'        , TJSONNumber.Create(Rt.Line));
+        JObj.AddPair('col'         , TJSONNumber.Create(Rt.Col ));
+        JObj.AddPair('target_qname', Rt.TargetQName);
+        JObj.AddPair('receiver_text', Rt.ReceiverText);
+        JObj.AddPair('receiver_type', Rt.ReceiverType);
+        if Rt.ReceiverTypeQName <> '' then JObj.AddPair('receiver_type_qname', Rt.ReceiverTypeQName);
+        JObj.AddPair('confidence'  , Rt.Confidence );
+        JRt.AddElement(JObj);
+      end;
+      Writeln(JRt.Format(2));
+    finally
+      JRt.Free;
+    end;
+  end
+  else
+  begin
+    for var Rt: TReceiverCallerRow in RtRows do
+      Writeln(Format('%s:%d:%d  %s  -> %s  receiver %s  [%s]',
+        [Rt.FullPath, Rt.Line, Rt.Col, Rt.CallerQName, Rt.TargetQName, Rt.ReceiverType, Rt.Confidence]));
+    Writeln(Format('%d caller(s) with receiver type matching "%s" (left out: %d other-type, %d untyped)',
+      [Length(RtRows), AArgs.ReceiverType, RtTally.OtherType, RtTally.Untyped]));
+  end;
+  Result:= if Length(RtRows) = 0 then 1 else 0;
+end; // function
+
+/// <summary>1.65 ORMQ165 (T13): `query regions` -- counts (and with --list names) the indexed symbols of every
+/// {$REGION} of the selected units, e.g. the DB-RAD generated regions of the ORM3 object units.</summary>
+/// <param name="AArgs">--file (InFile; a path, a trailing path part or a mask; '' = every indexed Pascal
+/// file), --region (RegionFilter; see RegionIdMatches), --list (WikiList), --json.</param>
+/// <param name="APaths">The databases DoQuery resolved; each is opened read-only.</param>
+/// <returns>0 when at least one region was reported; 1 when none matched (JSON `[]`); 2 when a stale
+/// database refuses the run.</returns>
+/// <remarks>Region spans are read from the files ON DISK (DRagLint.Query.Regions), symbol lines from the
+/// index; a file newer than its index row gets a warning on stderr. A symbol inside nested regions counts
+/// in each of them, so the total can exceed the distinct symbols. Pinned by run_v165_ORMQ.ps1.</remarks>
+function DoQueryRegions(const AArgs: TArgs; const APaths: TArray<string>): Integer;
+begin
+  var Regions: Integer:= 0;
+  var SymTotal: Integer:= 0;
+  var KeyRegions: TDictionary<string, Integer>:= TDictionary<string, Integer>.Create;
+  var KeySyms   : TDictionary<string, Integer>:= TDictionary<string, Integer>.Create;
+  var KeyOrder  : TArray<string>:= nil;
+  var JOut: TJSONArray:= nil;
+  if AArgs.AsJson then JOut:= TJSONArray.Create;
+  try
+    for var DbPath: string in APaths do
+    begin
+      var RoOk: Boolean;
+      var Store: ISymbolStore:= OpenReadOnlyStore(DbPath, RoOk);
+      if not RoOk then
+      begin
+        if StaleDbRefusesRun(AArgs, 'query', DbPath) then Exit(2);
+        Continue;
+      end;
+      for var Stamp: TFileStamp in Store.GetAllFileStamps do
+      begin
+        if not RegionFileMatches(Stamp.Path, AArgs.InFile) then Continue;
+        var Spans: TArray<TRegionSpan>:= FindRegionsInFile(Stamp.Path);
+        if Length(Spans) = 0 then Continue;
+        if TFile.Exists(Stamp.Path) and (DateTimeToUnix(TFile.GetLastWriteTimeUtc(Stamp.Path)) > Stamp.MTimeUnix) then
+          Writeln(ErrOutput, Format('WARNING: %s changed after it was indexed; region spans come from the file, ' +
+            'symbol lines from the index -- reindex for exact counts.', [Stamp.Path]));
+        var Syms: TArray<TSymbol>:= Store.FindSymbolsByFile(Stamp.Path);
+        for var Span: TRegionSpan in Spans do
+        begin
+          if not RegionIdMatches(Span.Id, AArgs.RegionFilter) then Continue;
+          var InRegion: TArray<TRegionSymbol>:= SymbolsInRegion(Span, Syms);
+          var Inside: string:= EnclosingRoutine(Span, Syms);
+          var Key: string:= RegionKey(Span.Id);
+          Inc(Regions);
+          Inc(SymTotal, Length(InRegion));
+          if not KeyRegions.ContainsKey(Key) then KeyOrder:= KeyOrder + [Key];
+          var Prev: Integer;
+          if not KeyRegions.TryGetValue(Key, Prev) then Prev:= 0;
+          KeyRegions.AddOrSetValue(Key, Prev + 1);
+          if not KeySyms.TryGetValue(Key, Prev) then Prev:= 0;
+          KeySyms.AddOrSetValue(Key, Prev + Length(InRegion));
+          if AArgs.AsJson then
+          begin
+            var JObj: TJSONObject:= TJSONObject.Create;
+            JObj.AddPair('path'        , Stamp.Path);
+            JObj.AddPair('id'          , Span.Id   );
+            JObj.AddPair('key'         , Key       );
+            JObj.AddPair('start_line'  , TJSONNumber.Create(Span.StartLine));
+            JObj.AddPair('end_line'    , TJSONNumber.Create(Span.EndLine  ));
+            JObj.AddPair('depth'       , TJSONNumber.Create(Span.Depth    ));
+            JObj.AddPair('symbol_count', TJSONNumber.Create(Length(InRegion)));
+            if Inside <> '' then JObj.AddPair('inside', Inside);
+            if AArgs.WikiList then
+            begin
+              var JSyms: TJSONArray:= TJSONArray.Create;
+              JObj.AddPair('symbols', JSyms);
+              for var RS: TRegionSymbol in InRegion do
+              begin
+                var JS: TJSONObject:= TJSONObject.Create;
+                JS.AddPair('kind'          , RS.Kind         );
+                JS.AddPair('qualified_name', RS.QualifiedName);
+                JS.AddPair('line'          , TJSONNumber.Create(RS.Line));
+                JS.AddPair('where'         , RS.Where        );
+                JSyms.AddElement(JS);
+              end;
+            end;
+            JOut.AddElement(JObj);
+          end
+          else
+          begin
+            var EndText: string:= if Span.EndLine > 0 then IntToStr(Span.EndLine) else '?';
+            Writeln(Format('%s:%d-%s  %s  %d symbol(s)%s', [Stamp.Path, Span.StartLine, EndText, Span.Id, Length(InRegion),
+              (if Inside <> '' then '  inside ' + Inside else '')]));
+            if AArgs.WikiList then
+              for var RS: TRegionSymbol in InRegion do
+                Writeln(Format('    %-11s %s  :%d  [%s]', [RS.Kind, RS.QualifiedName, RS.Line, RS.Where]));
+          end;
+        end; // for Span
+      end; // for Stamp
+    end; // for DbPath
+    if AArgs.AsJson then Writeln(JOut.Format(2))
+    else
+    begin
+      if Length(KeyOrder) > 1 then
+      begin
+        Writeln('by region id:');
+        for var K: string in KeyOrder do
+          Writeln(Format('  %s: %d region(s), %d symbol(s)', [K, KeyRegions[K], KeySyms[K]]));
+      end;
+      Writeln(Format('%d region(s), %d symbol(s)', [Regions, SymTotal]));
+    end;
+  finally
+    JOut.Free;
+    KeySyms.Free;
+    KeyRegions.Free;
+  end;
+  Result:= if Regions = 0 then 1 else 0;
+end; // function
+
 function DoQuery(const AArgs: TArgs): Integer;
 var
   Symbols       : TArray<TSymbol>                 ;
@@ -9519,6 +9701,9 @@ begin
   if AArgs.SubCommand = 'find-callers' then
   begin
     if AArgs.Name = '' then begin Writeln('ERROR: find-callers requires --name <callee>'); Exit (2 ); end;
+
+    { 1.65 ORMQ165 (T14): --receiver-type <mask> -- see DoFindCallersByReceiverType. }
+    if AArgs.ReceiverType <> '' then Exit(DoFindCallersByReceiverType(AArgs, PathsToScan));
 
     // v14 (D5 T8): --resolved is a pure additive branch -- WITHOUT it, the
     // name-based path below (unchanged) still runs. With it, we resolve
@@ -9711,6 +9896,12 @@ begin
   end; // if
 
   if AArgs.SubCommand = 'hints' then begin Result:= DoQueryHints(AArgs); Exit; end;
+
+  if AArgs.SubCommand = 'regions' then  { 1.65 ORMQ165 (T13) }
+  begin
+    Result:= DoQueryRegions(AArgs, PathsToScan);
+    Exit;
+  end;
 
   if AArgs.SubCommand = 'find' then begin Result:= DoQueryFind(AArgs); Exit; end;
 
@@ -13468,16 +13659,20 @@ begin
     Order is preserved -- the first occurrence wins. }
   var SeenF: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
   try
-    var Uniq: TArray<TLintFinding>:= nil;
-    for F in AFindings do
-    begin
-      var K: string:= LowerCase(F.FilePath) + '|' + IntToStr(F.StartLine) + '|' + IntToStr(F.StartCol)
-                      + '|' + LowerCase(F.RuleId) + '|' + F.Message;
-      if SeenF.ContainsKey(K) then Continue;
-      SeenF.Add(K, True);
-      Uniq:= Uniq + [F];
+    var Uniq: TList<TLintFinding>:= TList<TLintFinding>.Create; { v165 LAZYQ: a per-finding array append was quadratic }
+    try
+      for F in AFindings do
+      begin
+        var K: string:= LowerCase(F.FilePath) + '|' + IntToStr(F.StartLine) + '|' + IntToStr(F.StartCol)
+                        + '|' + LowerCase(F.RuleId) + '|' + F.Message;
+        if SeenF.ContainsKey(K) then Continue;
+        SeenF.Add(K, True);
+        Uniq.Add(F);
+      end;
+      AFindings:= Uniq.ToArray;
+    finally
+      Uniq.Free;
     end;
-    AFindings:= Uniq;
   finally
     SeenF.Free;
   end;
@@ -13552,21 +13747,35 @@ begin
   if GRunTargetGate.Active then
     Writeln(ErrOutput, Format('target-compiler: %d (%s) -- %d modernize rule(s) gated, %d compat rule(s) on',
       [GRunTargetGate.Target, CompilerDisplayName(GRunTargetGate.Target), Length(GRunTargetGate.Gated), Length(GRunTargetGate.CompatOn)]));
-  Survivors:= nil;
-  for F in AFindings do
-  begin
-    if DRagLint.Lint.GeneratedCode.DropForGeneratedCode(F.RuleId, F.FilePath, F.StartLine) then Continue;  { v162 ORMGEN5.2 D4: generated code is exempt from the size / complexity rules only }
-    if (AArgs.RuleList <> '') and not MatchText(F.RuleId, AArgs.RuleList.Split([','])) then Continue;
-    if (AArgs.Rule <> '') and not SameText(F.RuleId, AArgs.Rule)
-       and not (StartsText('review-marker-', F.RuleId) and ContainsText(F.Message, '"' + AArgs.Rule + '"')) then Continue;
-    { 1.38: a modernize finding the target compiler cannot take is not advice }
-    if GRunTargetGate.Drops(F.RuleId) then Continue;
-    IsDefDis:= False;
-    for DId in ADefaultDisabled do
-      if SameText(DId, F.RuleId) then begin IsDefDis:= True; Break; end;
-    { 1.38: a compat rule is OFF by default and ON when the target predates its construct }
-    if IsDefDis and GRunTargetGate.ForcesOn(F.RuleId) then IsDefDis:= False;
-    if Cfg.ShouldKeep(F.RuleId, IsDefDis) then begin MF:= F; MF.Severity:= Cfg.ApplySeverity(F.RuleId, F.Severity); Survivors:= Survivors + [MF]; end;
+  var SurvivorList: TList<TLintFinding>:= TList<TLintFinding>.Create; { v165 LAZYQ: a per-finding array append was quadratic }
+  try
+    for F in AFindings do
+    begin
+      if DRagLint.Lint.GeneratedCode.DropForGeneratedCode(F.RuleId, F.FilePath, F.StartLine) then Continue;  { v162 ORMGEN5.2 D4: generated code is exempt from the size / complexity rules only }
+      if (AArgs.RuleList <> '') and not MatchText(F.RuleId, AArgs.RuleList.Split([','])) then Continue;
+      if (AArgs.Rule <> '') and not SameText(F.RuleId, AArgs.Rule)
+         and not (StartsText('review-marker-', F.RuleId) and ContainsText(F.Message, '"' + AArgs.Rule + '"')) then Continue;
+      { 1.38: a modernize finding the target compiler cannot take is not advice }
+      if GRunTargetGate.Drops(F.RuleId) then Continue;
+      IsDefDis:= False;
+      for DId in ADefaultDisabled do
+        if SameText(DId, F.RuleId) then
+        begin
+          IsDefDis:= True;
+          Break;
+        end;
+      { 1.38: a compat rule is OFF by default and ON when the target predates its construct }
+      if IsDefDis and GRunTargetGate.ForcesOn(F.RuleId) then IsDefDis:= False;
+      if Cfg.ShouldKeep(F.RuleId, IsDefDis) then
+      begin
+        MF:= F;
+        MF.Severity:= Cfg.ApplySeverity(F.RuleId, F.Severity);
+        SurvivorList.Add(MF);
+      end;
+    end;
+    Survivors:= SurvivorList.ToArray;
+  finally
+    SurvivorList.Free;
   end;
 
   { 2a: --write-baseline records the current (config-filtered) state and exits. }
@@ -16372,11 +16581,12 @@ begin
       { ...and only for a run that asks a checker which READS it (D3): the
         with-hiding walk, the flow checker and the project pass, and the
         type-name-prefix ancestry hop (the exception-ancestry chain continues
-        into the library index). }
+        into the library index), and param-name-prefix (1.65 FP165: the methods of a
+        library interface the class implements, e.g. IInterface / ToolsAPI). }
       if (FlowStore <> nil) and
          (LintRuleWants(NarrowRule, ['with-hides-outer-symbol', 'enum-read-inside-with'])
           or LintRuleWants(NarrowRule, LINT_GATE_FLOW) or LintRuleWants(NarrowRule, LINT_GATE_PROJECT_RULES)
-          or LintRuleWants(NarrowRule, ['type-name-prefix', MISSING_USES_RULE])
+          or LintRuleWants(NarrowRule, ['type-name-prefix', 'param-name-prefix', MISSING_USES_RULE])
           or LintRuleWants(NarrowRule, LINT_GATE_TYPE_AWARE) or LintRuleWants(NarrowRule, LINT_GATE_DEAD_CODE)
           or LintRuleWants(NarrowRule, LINT_GATE_EXPR) or LintRuleWants(NarrowRule, LINT_GATE_CONCURRENCY)
           or LintRuleWants(NarrowRule, LINT_GATE_EXCEPTION_THREAD) or LintRuleWants(NarrowRule, ['dataset-open-without-close'])
@@ -18618,6 +18828,7 @@ begin
   if not FileExists(AArgs.DbPath) then begin Writeln(Format('Database not found: %s', [AArgs.DbPath])); Exit(2); end;
   Store:= OpenReadOnlyStore(AArgs.DbPath, Ok);
   if not Ok then Exit(2);
+  ClearDocFactsMemos; { FIX165b: memos are keyed by store pointer + id; a previous --db in this process must not leak into this one }
   if DocIndexUnfinished(AArgs, Store) then Exit(1);
   TSharedFacts.ProjectTag:= ProjectTagFor(Store, AArgs.DbPath, AArgs); { D27: the index's recorded project, not its file name }
 
@@ -18866,6 +19077,7 @@ begin
   begin
     Store:= OpenReadOnlyStore(AArgs.DbPath, Ok);
     if not Ok then Exit(2);
+    ClearDocFactsMemos; { FIX165b: memos are keyed by store pointer + id; a previous --db in this process must not leak into this one }
     if DocIndexUnfinished(AArgs, Store) then Exit(1);
     TSharedFacts.ProjectTag:= ProjectTagFor(Store, AArgs.DbPath, AArgs); { D27: the index's recorded project, not its file name }
   end;
@@ -18939,6 +19151,7 @@ begin
   if not FileExists(AArgs.DbPath) then begin Writeln(Format('Database not found: %s', [AArgs.DbPath])); Exit(2); end;
   Store:= OpenReadOnlyStore(AArgs.DbPath, Ok);
   if not Ok then Exit(2);
+  ClearDocFactsMemos; { FIX165b: memos are keyed by store pointer + id; a previous --db in this process must not leak into this one }
   if DocIndexUnfinished(AArgs, Store) then Exit(1);
   TSharedFacts.ProjectTag:= ProjectTagFor(Store, AArgs.DbPath, AArgs); { D27: the index's recorded project, not its file name }
 
@@ -19434,10 +19647,15 @@ begin
 
   if AArgs.ProjectPath <> '' then Exit(DoDocumentProject(AArgs));
   if AArgs.DocUnit <> '' then Exit(DoDocumentUnit(AArgs));
-  if AArgs.QName = '' then begin Writeln('Usage: drag-lint document (--qname X | --unit F | --project P) [--stubs|--strip|--apply|--json|--no-backup] [--db PATH]'); Exit (2 ); end;
+  if AArgs.QName = '' then
+  begin
+    Writeln('Usage: drag-lint document (--qname X | --unit F | --project P) [--stubs|--strip|--apply|--json|--no-backup] [--db PATH]');
+    Exit(2);
+  end;
   if not FileExists(AArgs.DbPath) then begin Writeln(Format('Database not found: %s', [AArgs.DbPath])); Exit(2); end;
   Store:= OpenReadOnlyStore(AArgs.DbPath, Ok);
   if not Ok then Exit(2);
+  ClearDocFactsMemos; { FIX165b: memos are keyed by store pointer + id; a previous --db in this process must not leak into this one }
   if DocIndexUnfinished(AArgs, Store) then Exit(1);
   TSharedFacts.ProjectTag:= ProjectTagFor(Store, AArgs.DbPath, AArgs); { D27: the index's recorded project, not its file name }
 
@@ -21367,7 +21585,8 @@ begin
   else if LibDb = '' then LibDb:= ResolveLibraryDb(AArgs);
   DropUnreadableLibraryDb(LibDb);
   { int2 1.44.1: Loader2025 gave 3410 findings against 4210 with its library, and said nothing. --library-db none means it. }
-  if (LibDb = '') and (Length(AArgs.LibraryDbs) = 0) and not (HasSwitch('--quiet') or JsonOutputRequested) then
+  { FIX165 item 3: stderr never carries the JSON, so the warning is said under --quiet and --json too (a scripted run was the one that dropped findings in silence). }
+  if (LibDb = '') and (Length(AArgs.LibraryDbs) = 0) then
     Writeln(ErrOutput, 'drag-lint: warning: no platform library for this run (no drag-lint.json names one, no --library-db): ' +
       'findings that need library types are dropped. Say --library-db <lib.sqlite>, or --library-db none if that is meant.');
   if ProjectDb = '' then begin EmitStatusLine(AArgs, 'ERROR: no drag-lint index found. Pass --db <index.sqlite> or build the index first.'); Exit (2 ); end;
@@ -21583,6 +21802,7 @@ begin
   var MissingMemo: TMissingUsesMemo:= TMissingUsesMemo.Create;
   var MissingLookups, MissingReads: Int64;
   LastPct:= -1;
+  var ScanList: TList<TLintFinding>:= TList<TLintFinding>.Create; { v165 LAZYQ: see the join after the loop }
   try
     for FileIdx:= 0 to Length(FilePaths) - 1 do
     begin
@@ -21611,7 +21831,7 @@ begin
         { v12 (M1): the precise store-path string-equality built-in (in CheckTypeAware
           below) supersedes the broad .scm rule when a store is present -- drop the
           .scm findings so we don't double-report and so its type-blind FPs are gone. }
-        GScanTgt := @Findings;              { B2 attribution -- see ScanAdd }
+        GScanTgt := ScanList;               { B2 attribution -- see ScanAdd }
         GScanPrev:= TStopwatch.GetTimeStamp;
         var LintF: TArray<TLintFinding>;
         var QueryOracle: ITypeOracle:= nil;
@@ -21641,18 +21861,18 @@ begin
         if LintRuleWants(Nr, ['raise-in-finally']) then
           ScanAdd( 4, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckRaiseInFinally      (PasPath));
         if LintRuleWants(Nr, ['code-after-exit']) then
-          ScanAdd( 5, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckCodeAfterExit       (PasPath));
+          ScanAdd( 5, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckCodeAfterExit       (PasPath));  // dl:ok magic-literal@8007 -- REVIEWED 2026-12-03 INT-165: ScanAdd slot number: the fixed order of the per-file checks (LAZYQ list append), same as every sibling line
         if LintRuleWants(Nr, ['control-flow-in-finally']) then
           ScanAdd( 6, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckControlFlowInFinally(PasPath));
         if LintRuleWants(Nr, LINT_GATE_MISSING_INHERITED) then
-          for F in DRagLint.Diagnostics.AstChecks.TAstChecker.CheckMissingInherited(PasPath) do Findings:= Findings + [F];
+          for F in DRagLint.Diagnostics.AstChecks.TAstChecker.CheckMissingInherited(PasPath) do ScanList.Add(F);
         ScanMark(7);
         if LintRuleWants(Nr, LINT_GATE_ROUTINE_METRICS) then
-          for F in RoutineMetricFindings(PasPath, 'method-too-long', Cfg) do Findings:= Findings + [F];
+          for F in RoutineMetricFindings(PasPath, 'method-too-long', Cfg) do ScanList.Add(F);
         ScanMark(8);
         if LintRuleWants(Nr, LINT_GATE_TYPE_AWARE) then
           for F in DRagLint.Diagnostics.AstChecks.TAstChecker.CheckTypeAware(PasPath, Store, Store.FindFileIdByPath(PasPath), LibStore) do { v11 (M1): exact type resolution }
-            Findings:= Findings + [F];
+            ScanList.Add(F);
         ScanMark(9);
         if LintRuleWants(Nr, ['firedac-open-execsql-mismatch']) then
           ScanAdd(10, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckFireDacSqlMismatch       (PasPath));
@@ -21673,11 +21893,11 @@ begin
         if LintRuleWants(Nr, ['path-traversal']) then
           ScanAdd(18, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckPathTraversal            (PasPath));
         if LintRuleWants(Nr, ['hardcoded-absolute-path']) then
-          ScanAdd(19, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckHardcodedPath            (PasPath, Store)); { hardcoded-absolute-path: sink-anchored, replaces the retired .scm }
+          ScanAdd(19, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckHardcodedPath            (PasPath, Store)); { hardcoded-absolute-path: sink-anchored, replaces the retired .scm }  // dl:ok magic-literal@3cff, large-magic-number@3cff -- REVIEWED 2026-12-03 INT-165: ScanAdd slot number: the fixed order of the per-file checks (LAZYQ list append), same as every sibling line
         if LintRuleWants(Nr, ['loop-executes-at-most-once']) then
           ScanAdd(20, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckLoopAtMostOnce           (PasPath));
         if LintRuleWants(Nr, LINT_GATE_FORMAT_CALL) then
-          for F in DRagLint.Diagnostics.AstChecks.TAstChecker.CheckFormatCall(PasPath) do Findings:= Findings + [F];
+          for F in DRagLint.Diagnostics.AstChecks.TAstChecker.CheckFormatCall(PasPath) do ScanList.Add(F);
         ScanMark(21);
         if LintRuleWants(Nr, ['try-except-swallowed']) then
           ScanAdd(22, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckSwallowedExcept(PasPath));
@@ -21701,56 +21921,56 @@ begin
           optional here -- the owner's own case (Width/Height on a form)
           lives on TCustomForm, which no project index can resolve. }
         if LintRuleWants(Nr, LINT_GATE_WITH_HIDING) then
-          ScanAdd(30, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckWithHiding(PasPath, Store, LibStore, Store.FindFileIdByPath(PasPath)));
+          ScanAdd(30, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckWithHiding(PasPath, Store, LibStore, Store.FindFileIdByPath(PasPath)));  // dl:ok magic-literal@4eaf -- REVIEWED 2026-12-03 INT-165: ScanAdd slot number: the fixed order of the per-file checks (LAZYQ list append), same as every sibling line
         if LintRuleWants(Nr, ['enum-bare-read-scoped']) then { X4 }
           ScanAdd(31, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckEnumBareReadScoped(PasPath, Store, Store.FindFileIdByPath(PasPath)));  // dl:ok magic-literal@0fe1, large-magic-number@0fe1 -- profiler scan-slot id of the ScanAdd table, not a quantity
         if LintRuleWants(Nr, [MISSING_USES_RULE]) then
-          for F in TMissingUsesChecker.Check(PasPath, Store, Store.FindFileIdByPath(PasPath), [Store, LibStore], MissingMemo) do Findings:= Findings + [F];
+          for F in TMissingUsesChecker.Check(PasPath, Store, Store.FindFileIdByPath(PasPath), [Store, LibStore], MissingMemo) do ScanList.Add(F);
         ScanMark(32);  // dl:ok magic-literal@605a -- REVIEWED 2026-11-09 PF2: profiler scan-slot id of the SCAN_NAMES table, not a quantity
         if LintRuleWants(Nr, [ENUM_ORDINAL_CAST_RULE]) then { B-ENUM }
-          for F in TEnumOrdinalCastChecker.Check(PasPath, Store, Store.FindFileIdByPath(PasPath)) do Findings:= Findings + [F];
+          for F in TEnumOrdinalCastChecker.Check(PasPath, Store, Store.FindFileIdByPath(PasPath)) do ScanList.Add(F);
         ScanMark(33);  // dl:ok magic-literal@0301, large-magic-number@0301 -- REVIEWED 2026-11-09 PF2: profiler scan-slot id of the SCAN_NAMES table, not a quantity
         { v0.68: naming-convention prefix rules (store-optional; store enables exception-ancestry sub-check, + library store continues the chain) }
         if LintRuleWants(Nr, LINT_GATE_NAMING) then
-          for F in DRagLint.Diagnostics.NamingChecks.TNamingChecker.Check(PasPath, Cfg.Naming, Store, Store.FindFileIdByPath(PasPath), LibStore) do Findings:= Findings + [F];
+          for F in DRagLint.Diagnostics.NamingChecks.TNamingChecker.Check(PasPath, Cfg.Naming, Store, Store.FindFileIdByPath(PasPath), LibStore) do ScanList.Add(F);
         ScanMark(34);  // dl:ok magic-literal@6e09, large-magic-number@6e09 -- REVIEWED 2026-11-09 PF2: profiler scan-slot id of the SCAN_NAMES table, not a quantity
         { v0.68: dead-code checks (unused-parameter, identical-then-else, referenced-never-set);
           v0.70-72: + redundant-parens/commented-out-code/function-result-ignored + #5/#6/#7 rules }
         if LintRuleWants(Nr, LINT_GATE_DEAD_CODE) then
           for F in DRagLint.Diagnostics.DeadCodeChecks.TDeadCodeChecker.Check(
-            PasPath, Cfg.ThresholdFor('case-with-too-few-branches', 2), Cfg.ThresholdFor('boolean-expression-complexity', 4), Cfg.ThresholdFor('unit-too-large', 2000),
-            Cfg.ThresholdFor('message-chain', 4), Store, Store.FindFileIdByPath(PasPath), LibStore) do Findings:= Findings + [F];  // dl:ok magic-literal@6fee -- REVIEWED 2026-11-06: the scan-slot number and threshold default every sibling call on this list spells inline; this wave only added an argument
+            PasPath, Cfg.ThresholdFor('case-with-too-few-branches', 2), Cfg.ThresholdFor('boolean-expression-complexity', 4), Cfg.ThresholdFor('unit-too-large', 2000),  // dl:ok large-magic-number@489a -- REVIEWED 2026-12-03 INT-165: catalog default thresholds passed through ThresholdFor (the config overrides them)
+            Cfg.ThresholdFor('message-chain', 4), Store, Store.FindFileIdByPath(PasPath), LibStore) do ScanList.Add(F);
         { Clippy-parity wave (L0): the seven new per-file checker units. }
         if LintRuleWants(Nr, LINT_GATE_CONTROL_FLOW) then
-          for F in DRagLint.Diagnostics.ControlFlowChecks.TControlFlowChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath)) do Findings:= Findings + [F];
+          for F in DRagLint.Diagnostics.ControlFlowChecks.TControlFlowChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath)) do ScanList.Add(F);
         if LintRuleWants(Nr, LINT_GATE_EXPR) then
-          for F in DRagLint.Diagnostics.ExprChecks.TExprChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath), LibStore) do Findings:= Findings + [F];
+          for F in DRagLint.Diagnostics.ExprChecks.TExprChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath), LibStore) do ScanList.Add(F);
         if LintRuleWants(Nr, LINT_GATE_DECL) then
-          for F in DRagLint.Diagnostics.DeclChecks.TDeclChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath)) do Findings:= Findings + [F];
+          for F in DRagLint.Diagnostics.DeclChecks.TDeclChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath)) do ScanList.Add(F);
         if LintRuleWants(Nr, LINT_GATE_SIZE) then
-          for F in DRagLint.Diagnostics.SizeChecks.TSizeChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath)) do Findings:= Findings + [F];
+          for F in DRagLint.Diagnostics.SizeChecks.TSizeChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath)) do ScanList.Add(F);
         if LintRuleWants(Nr, LINT_GATE_CONCURRENCY) then
-          for F in DRagLint.Diagnostics.ConcurrencyChecks.TConcurrencyChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath), LibStore) do Findings:= Findings + [F];  // dl:ok duplicate-code@7997 -- REVIEWED 2026-11-06: sibling calls of the two lint paths (per-file and whole-project) differ only in their store arguments; merging them is a refactor of its own, not part of this wave
+          for F in DRagLint.Diagnostics.ConcurrencyChecks.TConcurrencyChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath), LibStore) do ScanList.Add(F);
         if LintRuleWants(Nr, LINT_GATE_DISALLOWED) then
-          for F in DRagLint.Diagnostics.DisallowedChecks.TDisallowedChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath)) do Findings:= Findings + [F];
+          for F in DRagLint.Diagnostics.DisallowedChecks.TDisallowedChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath)) do ScanList.Add(F);
         if LintRuleWants(Nr, LINT_GATE_MODERNIZE) then
-          for F in DRagLint.Diagnostics.ModernizeChecks.TModernizeChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath)) do Findings:= Findings + [F];
+          for F in DRagLint.Diagnostics.ModernizeChecks.TModernizeChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath)) do ScanList.Add(F);
         if LintRuleWants(Nr, LINT_GATE_PP) then
-          for F in DRagLint.Diagnostics.PpChecks.TPpChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath)) do Findings:= Findings + [F];
+          for F in DRagLint.Diagnostics.PpChecks.TPpChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath)) do ScanList.Add(F);
         { Gap-rules wave (G0): the five new per-file checker units. }
         if LintRuleWants(Nr, LINT_GATE_OWNERSHIP) then
-          for F in DRagLint.Diagnostics.OwnershipChecks.TOwnershipChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath)) do Findings:= Findings + [F];
+          for F in DRagLint.Diagnostics.OwnershipChecks.TOwnershipChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath)) do ScanList.Add(F);
         if LintRuleWants(Nr, LINT_GATE_BOUNDS_NIL) then
-          for F in DRagLint.Diagnostics.BoundsNilChecks.TBoundsNilChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath)) do Findings:= Findings + [F];
+          for F in DRagLint.Diagnostics.BoundsNilChecks.TBoundsNilChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath)) do ScanList.Add(F);
         if LintRuleWants(Nr, LINT_GATE_EXCEPTION_THREAD) then
-          for F in DRagLint.Diagnostics.ExceptionThreadChecks.TExceptionThreadChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath), LibStore) do Findings:= Findings + [F];  // dl:ok duplicate-code@af6c -- REVIEWED 2026-11-06: sibling calls of the two lint paths (per-file and whole-project) differ only in their store arguments; merging them is a refactor of its own, not part of this wave
+          for F in DRagLint.Diagnostics.ExceptionThreadChecks.TExceptionThreadChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath), LibStore) do ScanList.Add(F);
         if LintRuleWants(Nr, LINT_GATE_DECL_PARITY) then
-          for F in DRagLint.Diagnostics.DeclParityChecks.TDeclParityChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath)) do Findings:= Findings + [F];
+          for F in DRagLint.Diagnostics.DeclParityChecks.TDeclParityChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath)) do ScanList.Add(F);
         if LintRuleWants(Nr, LINT_GATE_PARITY_EXT) then
-          for F in DRagLint.Diagnostics.ParityExtChecks.TParityExtChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath)) do Findings:= Findings + [F];
+          for F in DRagLint.Diagnostics.ParityExtChecks.TParityExtChecker.Check(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath)) do ScanList.Add(F);
         if LintRuleWants(Nr, LINT_GATE_LIFETIME_SHAPE) then
           for F in TLifetimeShapeChecker.Check(PasPath, Store, Store.FindFileIdByPath(PasPath),
-              (Nr = IDENTIFIER_CASE_MISMATCH_RULE) or Cfg.ShouldKeep(IDENTIFIER_CASE_MISMATCH_RULE, {ADefaultDisabled=}True)) do Findings:= Findings + [F];
+              (Nr = IDENTIFIER_CASE_MISMATCH_RULE) or Cfg.ShouldKeep(IDENTIFIER_CASE_MISMATCH_RULE, {ADefaultDisabled=}True)) do ScanList.Add(F);
         { v151 lane FRAME: the v151 rule lanes, per file (same hook as DoLint). }
         if V151Wanted then
           for var V151Nr: string in V151Runs do
@@ -21758,7 +21978,7 @@ begin
             var FileCtx: TV151FileCtx:= TV151FileCtx.Make(PasPath, Cfg, Store, Store.FindFileIdByPath(PasPath), LibStore, V151Nr);
             FileCtx.ProgramHasConsole:= HasConsole;
             for F in TV151Dispatch.CheckFile(FileCtx) do
-              if (Length(V151Runs) = 1) or SameText(F.RuleId, V151Nr) then Findings:= Findings + [F];
+              if (Length(V151Runs) = 1) or SameText(F.RuleId, V151Nr) then ScanList.Add(F);
           end;
         ScanMark(35);  // dl:ok magic-literal@4d39, large-magic-number@4d39 -- REVIEWED 2026-11-09 PF2: profiler scan-slot id of the SCAN_NAMES table, not a quantity
       except
@@ -21767,6 +21987,10 @@ begin
       { Free cached tree for this file before moving to the next }
       DRagLint.Diagnostics.ParseCache.TAstParseCache.Clear;
     end; // for
+    { v165 LAZYQ: the scan collects into a TList and joins Findings ONCE, in the same order. Appending
+      to the growing array per finding (and per check) copied it every time -- quadratic in the
+      finding count, the bulk of the 36+ min self-tree lint-all (INBOX-lint-all-self-slow). }
+    Findings:= Findings + ScanList.ToArray;
     { AFTER the loop and BEFORE the linter dies. A class's message routinely
       lives in a different unit from the bare raise, so this cannot be done
       per-file; and Linter.Free below is long before FinalizeAndOutput, so it
@@ -21788,7 +22012,8 @@ begin
     MissingLookups:= MissingMemo.Lookups;
     MissingReads  := MissingMemo.StoreReads;
     MissingMemo.Free;
-    GScanTgt:= nil; { the pointer must not outlive Findings' frame }
+    GScanTgt:= nil; { the list dies below; ScanAdd must not see it again }
+    ScanList.Free;
   end; // try
   if LintStoodAt >= 0 then
   begin
@@ -22123,6 +22348,7 @@ begin
         PCtx.SiblingStore:= MakeSiblingStoreResolver(AArgs, V151SibKeep, V151SibOwned);
         PCtx.SiblingNames:= MakeSiblingProjectLister(AArgs);
         PCtx.LibraryRoots:= DprLibRoots;
+        PCtx.RuleKept:= function(const AId: string): Boolean begin Result:= OwnKept(AId); end;  { FIX165 item 4: Wants honours the config + --rule / --enable / --disable }
         PCtx.ProgramHasConsole:= HasConsole;  { 1.54.1 INT: the cross-unit ui-call pass asks the program too }
         for var PF: TLintFinding in TV151Dispatch.CheckProject(PCtx) do
           if (Length(V151Runs) = 1) or SameText(PF.RuleId, V151Nr) then Findings:= Findings + [PF];
@@ -30803,7 +31029,38 @@ begin
         ProxyOpt.DbPaths         := Args.DbPaths;
         ProxyOpt.ResolveDbs      := MakeConsumerDbResolver(Args);   { P0 review I1: lazy, on the merge worker }
         ProxyOpt.PrepareLint     := MakeLspLintSetup(Args);         { C14: plain lsp's lint setup, lazily }
-        Exit(DRagLint.LSP.Proxy.RunLspProxy(ProxyOpt));
+        { v165 LSP-B: the proxy listens on the maintenance control channel too, so
+          `stop-now` (and stage-engine.ps1 / a re-parse) can stand down a VS Code or
+          IDE proxy that holds the index open. Up to 1.64 only plain lsp listened. The
+          stores named are the --db list (the merge engine resolves the rest lazily, so
+          a proxy without --db is reached by `stop-now --all`, not by --db). }
+        var ProxyCtl: TControlChannel:= nil;
+        try
+          if ControlChannelEnabledFor(Args.Command) then
+          begin
+            var CtlDbs: TArray<string>:= nil;
+            for var CtlDb in Args.DbPaths do CtlDbs:= CtlDbs + [ExpandFileName(CtlDb)];
+            ProxyCtl:= TControlChannel.Create(CtlDbs, DRAGLINT_VERSION, DRAGLINT_EXTRACTOR_VERSION, 'lsp');
+            var ProxyCtlErr: string;
+            if ProxyCtl.Start(ProxyCtlErr) then
+              Writeln(ErrOutput, 'drag-lint lsp --proxy: control channel listening on ', ProxyCtl.PipeName,
+                ' (DACL: ', ProxyCtl.OwnerSid, ' only; local named pipe; accepts status and shutdown)')
+            else
+            begin
+              Writeln(ErrOutput, 'drag-lint lsp --proxy: control channel NOT started: ', ProxyCtlErr);
+              FreeAndNil(ProxyCtl);
+            end;
+          end;
+          ProxyOpt.ControlChannel:= ProxyCtl;
+          Result:= DRagLint.LSP.Proxy.RunLspProxy(ProxyOpt);
+        finally
+          if ProxyCtl <> nil then
+          begin
+            ProxyCtl.StandDownComplete;
+            ProxyCtl.Free;
+          end;
+        end;
+        Exit;
       end;
       var DbList: TArray<string>;
       DbList:= ResolveConsumerDbs(Args);

@@ -67,6 +67,14 @@ type
     LookupDataset: string;
     /// <summary>UNBOUND_KIND; '' = a bound field.</summary>
     UnboundKind: string;
+    /// <summary>The handler bodies the repository stores for the field (v165 R3a, repo-handler-orphan): ONGETTEXT_BODY,
+    /// ONSETTEXT_BODY, ONVALIDATE_BODY, ONCHANGE_BODY, GRID_DISPLAYTEXT_BODY, GRID_DRAWCELL_BODY; '' = none or column absent.</summary>
+    OnGetTextBody: string;
+    OnSetTextBody: string;
+    OnValidateBody: string;
+    OnChangeBody: string;
+    GridDisplayTextBody: string;
+    GridDrawCellBody: string;
   end;
 
   /// <summary>One DL_GRID_COLUMNS row.</summary>
@@ -564,6 +572,12 @@ begin
       VFact.DestValue := ColStr(VQuery, 'DESTVALUE');
       VFact.LookupDataset := ColStr(VQuery, 'LOOKUP_DATASET');
       VFact.UnboundKind := ColStr(VQuery, 'UNBOUND_KIND');
+      VFact.OnGetTextBody := ColStr(VQuery, 'ONGETTEXT_BODY');
+      VFact.OnSetTextBody := ColStr(VQuery, 'ONSETTEXT_BODY');
+      VFact.OnValidateBody := ColStr(VQuery, 'ONVALIDATE_BODY');
+      VFact.OnChangeBody := ColStr(VQuery, 'ONCHANGE_BODY');
+      VFact.GridDisplayTextBody := ColStr(VQuery, 'GRID_DISPLAYTEXT_BODY');
+      VFact.GridDrawCellBody := ColStr(VQuery, 'GRID_DRAWCELL_BODY');
       FFieldIndex.AddOrSetValue(Key2(VFact.Table, VFact.Field), Length(FFields));
       FFields := FFields + [VFact];
       TMapHelp.AddTo<TRepoFieldFact>(FByTable, Up(VFact.Table), VFact);

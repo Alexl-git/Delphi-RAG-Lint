@@ -224,8 +224,17 @@ uses
   , DRagLint.V164.DI.Project
   , V164.DI.Ast
   , DRagLint.V164.Sonar
+  , DRagLint.V165.RCA
+  , DRagLint.V165.RCB
+  , DRagLint.V165.RCC
+  , DRagLint.V165.RCD
+  , DRagLint.V165.Sonar2
+  , DRagLint.V165.DivZeroFlow
   , DRagLint.V164.NOUI
   , DRagLint.V164.EnumCand
+  , DRagLint.V165.EnumRules
+  , DRagLint.V165.REPO.Ext
+  , DRagLint.V165.REPO.Ext2
   , DRagLint.V164.REPO.Dfm
   , DRagLint.V164.REPO.Lookup
   ;
@@ -330,7 +339,17 @@ begin
     Lane('NOUI',     TV164NoUiRules.Catalog, TV164NoUiRules.CheckFile, TV164NoUiRules.CheckDfm, TV164NoUiRules.CheckRawBytes, TV164NoUiRules.CheckProject),
     Lane('REPODFM',  TV164REPODfmRules.Catalog, NoFileCheck, NoFileCheck, NoBytesCheck, TV164REPODfmRules.CheckProject),
     Lane('REPOLOOKUP', TV164RepoLookupRules.Catalog, TV164RepoLookupRules.CheckFile, TV164RepoLookupRules.CheckDfm, TV164RepoLookupRules.CheckRawBytes, TV164RepoLookupRules.CheckProject),
-    Lane('SONAR',    TV164SonarRules.Catalog, TV164SonarRules.CheckFile, TV164SonarRules.CheckDfm, TV164SonarRules.CheckRawBytes, TV164SonarRules.CheckProject)];
+    Lane('SONAR',    TV164SonarRules.Catalog, TV164SonarRules.CheckFile, TV164SonarRules.CheckDfm, TV164SonarRules.CheckRawBytes, TV164SonarRules.CheckProject),
+    // v165 lanes (1.65.0-alpha): same provider mechanism.
+    Lane('RCA',      TV165RCARules.Catalog, TV165RCARules.CheckFile, TV165RCARules.CheckDfm, TV165RCARules.CheckRawBytes, TV165RCARules.CheckProject),
+    Lane('RCC',      TV165RCCRules.Catalog, TV165RCCRules.CheckFile, TV165RCCRules.CheckDfm, TV165RCCRules.CheckRawBytes, TV165RCCRules.CheckProject),
+    Lane('RCB',      TV165RCBRules.Catalog, TV165RCBRules.CheckFile, TV165RCBRules.CheckDfm, TV165RCBRules.CheckRawBytes, TV165RCBRules.CheckProject),
+    Lane('RCD',      TV165RCDRules.Catalog, TV165RCDRules.CheckFile, TV165RCDRules.CheckDfm, TV165RCDRules.CheckRawBytes, TV165RCDRules.CheckProject),
+    Lane('SONAR2',   TV165Sonar2Rules.Catalog, TV165Sonar2Rules.CheckFile, TV165Sonar2Rules.CheckDfm, TV165Sonar2Rules.CheckRawBytes, TV165Sonar2Rules.CheckProject),
+    Lane('ENUMRULES', TV165EnumRules.Catalog, TV165EnumRules.CheckFile, TV165EnumRules.CheckDfm, TV165EnumRules.CheckRawBytes, TV165EnumRules.CheckProject),
+    Lane('REPOEXT',  TV165RepoExtRules.Catalog, TV165RepoExtRules.CheckFile, TV165RepoExtRules.CheckDfm, TV165RepoExtRules.CheckRawBytes, TV165RepoExtRules.CheckProject),
+    Lane('REPOEXT2', TV165RepoExt2Rules.Catalog, TV165RepoExt2Rules.CheckFile, TV165RepoExt2Rules.CheckDfm, TV165RepoExt2Rules.CheckRawBytes, TV165RepoExt2Rules.CheckProject),
+    Lane('DIVZFLOW', TV165DivZeroFlowRules.Catalog, TV165DivZeroFlowRules.CheckFile, TV165DivZeroFlowRules.CheckDfm, TV165DivZeroFlowRules.CheckRawBytes, TV165DivZeroFlowRules.CheckProject)];
 end;
 
 procedure BuildDecls;

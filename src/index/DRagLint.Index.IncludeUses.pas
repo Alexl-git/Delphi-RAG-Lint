@@ -319,6 +319,10 @@ begin
   Result:= ExtractIncludeUses(ASites, AParser, AHostPath, AImplementationLine, nil);
 end;
 
+{ 1.65 X11: the text of the depth-0 include at AIdx with each nested include's own (recursively composed)
+  text spliced over its directive; defined after DirectiveEnd. }
+function ComposeIncludeText(const ASites: TArray<TPPIncludeSite>; AIdx: Integer): string; forward;
+
 // 1.63 X2: one past the comment (line, brace or paren-star) that starts at
 // AText[K]; K itself when no comment starts there.
 function SkipCommentAt(const AText: string; K: Integer): Integer;
@@ -395,7 +399,7 @@ begin
     begin
       Site:= ASites[I];
       if Site.Depth <> 0 then Continue;
-      Body:= TEncoding.UTF8.GetString(Site.Resolved);
+      Body:= ComposeIncludeText(ASites, I); // 1.65 X11: nested includes spliced in
       InList:= (I < Length(AInUses)) and AInUses[I];
       Lines:= LineCount(Body);
       Shift1:= 0;
@@ -630,6 +634,68 @@ begin
   Result:= SameText(Word, USES_WORD);
 end;
 
+{ 1.65 X9: True when the comma-separated list ending just before AOffset is a uses clause
+  (walking back over unit names, dots, `in 'path'` strings and commas reaches the word `uses`).
+  False for an enum, an argument list, an array-const table. }
+function InUsesClause(const ABytes: TBytes; AOffset: Integer): Boolean;
+var
+  K, J: Integer;
+begin
+  Result:= False;
+  K:= PrevSignificantByte(ABytes, AOffset);
+  while K >= 0 do
+  begin
+    if ABytes[K] = Ord(',') then
+      K:= PrevSignificantByte(ABytes, K)
+    else if ABytes[K] = Ord('''') then
+    begin
+      J:= K - 1;
+      while (J >= 0) and (ABytes[J] <> Ord('''')) and (ABytes[J] <> BYTE_LF) do Dec(J);
+      if (J < 0) or (ABytes[J] <> Ord('''')) then Exit;
+      K:= PrevSignificantByte(ABytes, J);
+    end
+    else if IsIdentChar(Char(ABytes[K])) or (ABytes[K] = Ord('.')) then
+    begin
+      J:= K;
+      while (J >= 0) and (IsIdentChar(Char(ABytes[J])) or (ABytes[J] = Ord('.'))) do Dec(J);
+      if SameText(TEncoding.ASCII.GetString(ABytes, J + 1, K - J), USES_WORD) then Exit(True);
+      K:= PrevSignificantByte(ABytes, J + 1);
+    end
+    else
+      Exit;
+  end;
+end;
+
+{ 1.65 X8: number of commas in AText at nesting depth 0 -- outside strings, comments, (), [] . }
+function CountTopLevelCommas(const AText: string): Integer;
+var
+  K, J, Depth: Integer;
+begin
+  Result:= 0;
+  Depth := 0;
+  K:= 1;
+  while K <= Length(AText) do
+  begin
+    J:= SkipCommentAt(AText, K);
+    if J > K then
+    begin
+      K:= J;
+      Continue;
+    end;
+    case AText[K] of
+      '''':
+        begin
+          Inc(K);
+          while (K <= Length(AText)) and (AText[K] <> '''') do Inc(K);
+        end;
+      '(', '[': Inc(Depth);
+      ')', ']': Dec(Depth);
+      ',': if Depth = 0 then Inc(Result);
+    end;
+    Inc(K);
+  end;
+end;
+
 { 149 EX2: one past the last byte of the directive starting at AOffset in ARaw
   (brace or paren-star form); AOffset when it is neither or never closes on its line. }
 function DirectiveEnd(const ARaw: TBytes; AOffset: Integer): Integer;
@@ -650,6 +716,54 @@ begin
     while (K + 1 < Length(ARaw)) and not ((ARaw[K] = Ord('*')) and (ARaw[K + 1] = Ord(')'))) and (ARaw[K] <> BYTE_LF) do Inc(K);
     if (K + 1 < Length(ARaw)) and (ARaw[K] = Ord('*')) then Result:= K + 2;
   end;
+end;
+
+{ 1.65 X11: composed bytes of the include at AIdx (its subtree ends before ANext). }
+function ComposeBytes(const ASites: TArray<TPPIncludeSite>; AIdx: Integer; out ANext: Integer): TBytes;
+var
+  Raw         : TBytes;
+  J, Next     : Integer;
+  Offs, Stops : TList<Integer>;
+  Kids        : TList<TBytes>;
+  Off, Stop, N: Integer;
+begin
+  Raw:= ASites[AIdx].Resolved;  // dl:ok index-possibly-out-of-range@b567 -- REVIEWED 2026-12-03 INT-165: AIdx comes from a loop over 0..High(ASites) in every caller (EXT165-PP judged FP)
+  Offs := TList<Integer>.Create;
+  Stops:= TList<Integer>.Create;
+  Kids := TList<TBytes>.Create;
+  try
+    J:= AIdx + 1;
+    while (J < Length(ASites)) and (ASites[J].Depth > ASites[AIdx].Depth) do
+    begin
+      if ASites[J].Depth = ASites[AIdx].Depth + 1 then
+      begin
+        Off := OffsetOf(Raw, ASites[J].HostLine, ASites[J].HostCol);
+        Stop:= DirectiveEnd(Raw, Off);
+        Kids.Add(ComposeBytes(ASites, J, Next));
+        Offs.Add(Off);
+        Stops.Add(Stop);
+        J:= Next;
+      end
+      else
+        Inc(J);
+    end;
+    ANext:= J;
+    Result:= Raw;
+    for N:= Kids.Count - 1 downto 0 do
+      // Resolved holds the nested directive BLANKED (Preprocess discards child text): then Stop = Off and the child is inserted.
+        Result:= Copy(Result, 0, Offs[N]) + Kids[N] + Copy(Result, Stops[N], Length(Result));
+  finally
+    Kids.Free;
+    Stops.Free;
+    Offs.Free;
+  end;
+end;
+
+function ComposeIncludeText(const ASites: TArray<TPPIncludeSite>; AIdx: Integer): string;
+var
+  Next: Integer;
+begin
+  Result:= TEncoding.UTF8.GetString(ComposeBytes(ASites, AIdx, Next));
 end;
 
 function MarkUsesListIncludes(const ASites: TArray<TPPIncludeSite>; const ARaw: TBytes;
@@ -675,7 +789,17 @@ begin
     for K:= Off to Stop - 1 do
       if AParseBytes[K] <> BYTE_SPACE then AllBlank:= False;
     if not AllBlank then Continue;
-    case LastSignificantChar(TEncoding.UTF8.GetString(ASites[I].Resolved)) of
+    // 1.65 X9: after ',' outside a uses clause (enum, arguments, array-const) the include is no
+    // uses entry: an include ending ',' stays blank (a list head parses blank), so no placeholder
+    // identifier becomes an enum_value / ref symbol. One not ending ',' keeps its placeholder
+    // (a blank last item is a parse error in an enum) but is not flagged as a uses include.
+    if (PrevSignificantByte(AParseBytes, Off) >= 0) and (AParseBytes[PrevSignificantByte(AParseBytes, Off)] = Ord(','))
+      and not InUsesClause(AParseBytes, Off) then
+    begin
+      Result[I]:= False;
+      if LastSignificantChar(ComposeIncludeText(ASites, I)) = ',' then Continue;
+    end;
+    case LastSignificantChar(ComposeIncludeText(ASites, I)) of
       ';': Term:= ';';
       ',': Term:= ',';
     else
@@ -769,7 +893,7 @@ begin
     if not AllBlank then Continue;
     Prev:= PrevSignificantByte(AParseBytes, Off);
     if Prev < 0 then Continue;
-    Text:= TEncoding.UTF8.GetString(ASites[I].Resolved);
+    Text:= ComposeIncludeText(ASites, I);
     // REVFIX B1: an include ending in ',' supplies a LIST HEAD ('({$I a.inc} b)' with a.inc = 'x,').
     // Left blank it parses in every list (enum, arguments, array-const table); '0' would not, and
     // even '0,' is a parse error in an enum. After ',' MarkUsesListIncludes already planted its name.
@@ -782,6 +906,11 @@ begin
       Fill:= EXPR_PLACEHOLDER
     else if (AParseBytes[Prev] = Ord(';')) and MatchText(Word, BODY_WORDS) then
       Fill:= BODY_PLACEHOLDER;
+    // 1.65 X8: one '0' per top-level comma-separated item, so `Foo({$I a.inc})` with a.inc = '1, 2'
+    // keeps arg_count 2 (a single '0' gave 1).
+    if (Fill = EXPR_PLACEHOLDER) and (AParseBytes[Prev] in [Ord('('), Ord(',')])
+      and (Length(Fill) * 2 * (CountTopLevelCommas(Text) + 1) + Length(Term) <= Stop - Off) then
+      for K:= 1 to CountTopLevelCommas(Text) do Fill:= Fill + ',' + EXPR_PLACEHOLDER;
     if (Fill = '') or (Length(Fill) + Length(Term) > Stop - Off) then Continue;
     Fill:= Fill + Term;
     for K:= 0 to Stop - Off - 1 do

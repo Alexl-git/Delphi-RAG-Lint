@@ -48,6 +48,27 @@ param([string]$Repo = '',
 if (-not $Repo) { $Repo = "$PSScriptRoot\..\.." }
 
 $ErrorActionPreference = 'Stop'; $script:fail = $false
+# v165 EXT-PIN X16: every hashed span is reduced to its CODE first (comments dropped, directives and
+# strings kept, whitespace collapsed) -- a comment-only edit no longer forces a re-pin. See the PascalCodeOnly block below.
+# >>> PascalCodeOnly (v165 EXT-PIN X16) -- kept IDENTICAL in run_extractor_version_guard.ps1 and
+# run_resolver_version_guard.ps1 (run_v165_X16_comment_edit_guard.ps1 asserts it). Inline, not a lib: runners copy
+# a guard alone into a scratch tree (P1_guard_drift, v156_FIXRA, BK-TOOLING). Comments dropped ( // { } (* *) ),
+# {$..} / (*$..*) directives and '...' strings kept verbatim, whitespace + comment runs collapse to one space.
+$script:PascalCodeOnlyRx = [regex]::new(
+  "('''(?=[ \t]*\r?\n)[\s\S]*?\r?\n[ \t]*'''|'[^'\r\n]*')" +   # 1: string literal, Delphi 12 ''' multi-line form first (kept)
+  "|(\{\$[^}]*\}|\(\*\$[\s\S]*?\*\))" +                   # 2: compiler directive (kept)
+  "|((?:\s|//[^\r\n]*|\{(?!\$)[^}]*\}|\(\*(?!\$)[\s\S]*?\*\))+)",   # 3: whitespace / comments -> one space
+  [System.Text.RegularExpressions.RegexOptions]::Compiled)
+
+function ConvertTo-PascalCodeOnly([string]$Text) {
+  if ([string]::IsNullOrEmpty($Text)) { return '' }
+  $out = $script:PascalCodeOnlyRx.Replace($Text, {
+      param($m)
+      if ($m.Groups[3].Success) { ' ' } else { $m.Value }
+    })
+  return $out.Trim()
+}
+# <<< PascalCodeOnly
 function Check($n,$ok,$detail=''){
   Write-Host ("[{0}] {1}{2}" -f (@('FAIL','PASS')[[int]$ok]),$n,$(if($detail){" -- $detail"}else{''})) `
     -ForegroundColor (@('Red','Green')[[int]$ok]); if(-not $ok){$script:fail=$true} }
@@ -120,11 +141,11 @@ foreach ($e in ($entries | Sort-Object Path, Routine)) {
   $full = Join-Path $Repo $e.Path
   if (-not (Test-Path $full)) { $missing += $e.Path; continue }
   if ($e.Routine -eq '*') {
-    $parts.Add("$($e.Path)::*`n" + ([System.IO.File]::ReadAllText($full) -replace "`r`n","`n"))
+    $parts.Add("$($e.Path)::*`n" + (ConvertTo-PascalCodeOnly ([System.IO.File]::ReadAllText($full))))   # X16: code only
   } else {
     $r = (Get-TopLevelRoutines $full) | Where-Object { $_.Name -ieq $e.Routine }
     if (-not $r) { $missing += "$($e.Path)::$($e.Routine)"; continue }
-    foreach ($one in $r) { $parts.Add("$($e.Path)::$($e.Routine)`n" + $one.Text) }
+    foreach ($one in $r) { $parts.Add("$($e.Path)::$($e.Routine)`n" + (ConvertTo-PascalCodeOnly $one.Text)) }   # X16: code only
   }
 }
 # A manifest entry that no longer resolves is a FAILURE, not a silent skip: a

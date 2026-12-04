@@ -33,7 +33,8 @@ unit DRagLint.LSP.Proxy;
 interface
 
 uses
-  Winapi.Windows
+    Winapi.Windows
+  , DRagLint.Core.ControlChannel { TControlChannel: the stand-down channel `stop-now` reaches (v165 LSP-B) }
   ;
 
 type
@@ -150,9 +151,23 @@ type
     /// FULL rule set runs out of process and its finding set replaces the subset in
     /// the merged publish, as plain lsp --full-rules does. Off by default.</summary>
     FullRules: Boolean;
+    /// <summary>v165 LSP-B: the maintenance control channel (`stop-now`) this proxy
+    /// stands down on, already started by the caller; nil = no channel.</summary>
+    /// <remarks>Not owned, like TLSPServer.ControlChannel: the CLI creates and frees
+    /// it. When a stand-down is taken the proxy sends the client one
+    /// LSP_STAND_DOWN_METHOD notification, completes the stand-down (the
+    /// `exiting` reply), frees the channel itself and ends the process with exit
+    /// code 0 -- the kill-on-close job then reaps DelphiLSP, and every store the
+    /// merge engine opened closes with the process.</remarks>
+    ControlChannel: TControlChannel;
   end;
 
 const
+  /// <summary>v165 LSP-B: the notification `lsp --proxy` sends its client right
+  /// before it stands down on a `stop-now` request. A client that sees it treats
+  /// the exit that follows as planned and does not respawn the server at once
+  /// (the VS Code extension waits for the engine hold to end, or a quiet period).</summary>
+  LSP_STAND_DOWN_METHOD = 'draglint/standDown';
   /// <summary>Default per-frame merge budget, in milliseconds.</summary>
   LSP_MERGE_BUDGET_DEFAULT_MS = 300;
   /// <summary>--delphi-lsp-bits value selecting the 32-bit `bin\DelphiLSP.exe`.</summary>
@@ -219,6 +234,7 @@ implementation
 uses
     System.SysUtils
   , System.Classes
+  , System.SyncObjs { TEvent: the stand-down watcher's quit signal (v165 LSP-B) }
   , System.JSON
   , DRagLint.Core.JobObject
   , DRagLint.Core.StudioEnv { TStudioEnv: the ONLY source of a RAD Studio path }
@@ -254,6 +270,11 @@ var
     the S>C pump and the merge worker (a proxy-answered request) both write
     there. Unused on the plain relay. }
   GClientLock: TRTLCriticalSection;
+  { v165 LSP-B: set by RunLspProxy when a control channel is armed. The stand-down
+    watcher then writes a whole frame to the client from its own thread, so the
+    plain relay's S>C writes take GClientLock too (they need not otherwise). The
+    bytes forwarded do not change, only who may write between two frames. }
+  GLockClientWrites: Boolean = False;
 
 const
   { The relay copies whatever a single ReadFile hands it. The size is a
@@ -603,7 +624,7 @@ end;
   C>S side write directly, as before. }
 function WritePassThrough(ADst: THandle; const ABuf: TBytes; ACount: Integer; const ADir: string): Boolean;
 begin
-  if not Assigned(GInterceptor) or (ADir = 'C>S') then Exit(WriteAll(ADst, ABuf, 0, ACount));
+  if not (Assigned(GInterceptor) or GLockClientWrites) or (ADir = 'C>S') then Exit(WriteAll(ADst, ABuf, 0, ACount));
   EnterCriticalSection(GClientLock);
   try
     Result:= WriteAll(ADst, ABuf, 0, ACount);
@@ -727,7 +748,8 @@ begin
     else
     begin
       TraceFrame(ADir, ABuf, Total);
-      if not WriteAll(ADst, ABuf, 0, Total) then Exit(False);
+      { v165 LSP-B: = WriteAll, locked only while a stand-down watcher may write }
+      if not WritePassThrough(ADst, ABuf, Total, ADir) then Exit(False);
     end;
     Consume(Total);
   end;
@@ -835,6 +857,57 @@ begin
   end;
 end;
 
+{ v165 LSP-B: the whole LSP_STAND_DOWN_METHOD notification frame, header included. }
+function StandDownFrame: TBytes;
+var
+  Body: TBytes;
+begin
+  Body  := TEncoding.UTF8.GetBytes('{"jsonrpc":"2.0","method":"' + LSP_STAND_DOWN_METHOD + '","params":{"reason":"stop-now"}}');
+  Result:= TEncoding.ASCII.GetBytes('Content-Length: ' + IntToStr(Length(Body)) + #13#10#13#10) + Body;
+end;
+
+{ v165 LSP-B: waits for a stand-down on ACtl (or AQuit, the end of the session). Taking
+  one commits the process to exiting: the client is told (LSP_STAND_DOWN_METHOD), the
+  stand-down is completed and the channel freed -- which waits for the `exiting`
+  reply -- and the process ends with 0. Nothing is closed by hand: the merge engine is
+  never freed (its daemons may be inside it) and the job reaps DelphiLSP, so process
+  exit IS the store close, as in warm-rule-cache. The main thread is still blocked in
+  the S>C pump then (DelphiLSP is alive), so the CLI never frees ACtl beside us. }
+function StartStandDownWatcher(ACtl: TControlChannel; AQuit: THandle): TThread;
+begin
+  Result:= TThread.CreateAnonymousThread(
+    procedure
+    const
+      TAKE_RETRY_MS = 25; { a request withdrawn in the same instant: look again }
+    var
+      Handles: array[0..1] of THandle;
+    begin
+      Handles[0]:= ACtl.RequestEvent;
+      Handles[1]:= AQuit;
+      while WaitForMultipleObjects(Length(Handles), @Handles[0], False, INFINITE) = WAIT_OBJECT_0 do
+      begin
+        if not ACtl.StandDownRequested then
+        begin
+          Sleep(TAKE_RETRY_MS);
+          Continue;
+        end;
+        { Taken: the process exits whatever happens below -- a failed notice or
+          channel teardown must not leave a proxy that promised to leave running. }
+        try
+          StdErrLine('drag-lint lsp --proxy: stand-down requested over the control channel; telling the client and exiting 0 (DelphiLSP ends with this process).');
+          WriteToClient(StandDownFrame);
+          ACtl.StandDownComplete;
+          ACtl.Free;  // dl:ok free-of-parameter@5bad -- REVIEWED 2026-12-03 v165 LSP-B: the channel's owner (the CLI) never runs again: the next line ends the process; Free waits for the `exiting` reply
+        except
+          on E: Exception do StdErrLine('drag-lint lsp --proxy: stand-down teardown raised ' + E.ClassName + ': ' + E.Message + '; exiting anyway.');
+        end;
+        ExitProcess(0);  // dl:ok halt-in-library@dcf8 -- REVIEWED 2026-12-03 v165 LSP-B: the proxy's own watcher thread; the main thread is blocked in the relay pump, Halt would run finalization beside it
+      end;
+    end);
+  Result.FreeOnTerminate:= False;
+  Result.Start;
+end;
+
 function RunLspProxy(const AOptions: TLspProxyOptions): Integer;
 var
   SA         : TSecurityAttributes;
@@ -850,7 +923,10 @@ var
   CmdLine    : string;
   Code       : DWORD;
   MergeEngine: TProxyMergeEngine;
+  Watcher    : TThread;   { v165 LSP-B: the stand-down watcher, nil without a channel }
+  WatchQuit  : TEvent;    { v165 LSP-B: ends the watcher when the session ends }
 begin
+  Watcher:= nil;
   { Armed BEFORE the child is spawned, so the very first frame -- the IDE's
     `initialize`, which carries initializationOptions -- is captured. Empty
     leaves tracing off, which is the default. }
@@ -1018,6 +1094,12 @@ begin
     main thread must not touch either again. ChildOutRd stays ours. }
   TPumpThread.Create(GetStdHandle(STD_INPUT_HANDLE), ChildInWr , False, True , True , 'C>S');
   TPumpThread.Create(ChildErrRd, GetStdHandle(STD_ERROR_HANDLE), True , False, False);
+  WatchQuit:= TEvent.Create(nil, {ManualReset=}True, False, '');
+  if AOptions.ControlChannel <> nil then
+  begin
+    GLockClientWrites:= True;
+    Watcher:= StartStandDownWatcher(AOptions.ControlChannel, WatchQuit.Handle);
+  end;
   try
     { Child -> client on THIS thread. When it returns, the child has closed
       stdout, which is the only reliable signal that the session is over: a
@@ -1056,6 +1138,15 @@ begin
       Result:= 0;
     end;
   finally
+    if Watcher <> nil then
+    begin
+      { Joined BEFORE returning: the caller frees the channel next. A watcher that
+        took a stand-down meanwhile ends the process, so this wait never returns then. }
+      WatchQuit.SetEvent;
+      Watcher.WaitFor;
+      Watcher.Free;
+    end;
+    WatchQuit.Free;
     if ChildOutRd <> 0 then CloseHandle(ChildOutRd);
     CloseHandle(PI.hThread );
     CloseHandle(PI.hProcess);

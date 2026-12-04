@@ -127,6 +127,7 @@ Find symbols, callers, callees, text and types in the index.
 | [query ancestors](query-ancestors) | `query ancestors`; drag-lint > Inspect Symbol > Ancestors of Type (full chain)... |  |
 | [query descendants](query-descendants) | `query descendants`; drag-lint > Inspect Symbol > Descendants of Class... |  |
 | [query find-callers](query-find-callers) | `query find-callers`; drag-lint > Find Usages... |  |
+| [query regions](query-regions) | `query regions` |  |
 | [query type-usage](query-type-usage) | `query type-usage` |  |
 | [query typecat](query-typecat) | `query typecat` |  |
 | [query unit-usage](query-unit-usage) | `query unit-usage` |  |
@@ -145,17 +146,18 @@ Find symbols, callers, callees, text and types in the index.
 
 Rules, autofix, suppression markers and project-wide checks.
 
-**507 rules. 132 have an auto-fix. 396 are on by default.** 395 are built-in checks; 112 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
+**540 rules. 136 have an auto-fix. 413 are on by default.** 422 are built-in checks; 118 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
 
 | Category | Rules | With auto-fix |
 |---|---:|---:|
-| bug-patterns | 179 | 40 |
+| bug-patterns | 195 | 43 |
 | complexity | 15 | 2 |
+| concurrency | 1 | - |
 | data-flow | 13 | 3 |
 | dead-code | 23 | 15 |
-| dependency-injection | 7 | - |
+| dependency-injection | 11 | - |
 | documentation | 8 | 5 |
-| field-repo | 2 | - |
+| field-repo | 11 | - |
 | firedac | 5 | 3 |
 | metrics | 8 | - |
 | modernize | 6 | 4 |
@@ -164,12 +166,13 @@ Rules, autofix, suppression markers and project-wide checks.
 | platform | 16 | 4 |
 | policy | 6 | - |
 | project-wide | 69 | 9 |
-| refactoring | 35 | 11 |
+| refactoring | 36 | 11 |
 | resource-lifetime | 24 | 9 |
 | review-markers | 6 | 2 |
-| security | 33 | 2 |
+| security | 34 | 2 |
 | structure | 21 | 9 |
-| **Total** | **507** | **132** |
+| ui | 1 | 1 |
+| **Total** | **540** | **136** |
 
 | Feature | Surfaces | Status |
 |---|---|---|
@@ -227,6 +230,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Lint rules for repeated, impossible and misleading expressions and source text](v154-expr-rules) | `lint` |  |
 | [Lint rules for results, parameters, nested addresses and overlays](v154-flow-rules) | `lint` |  |
 | [Lint rules for unfreed container items and unowned instances](v156-mem-rules) | `lint`; `lint`; `lint` |  |
+| [Lint rules new in 1.65](lint-rules-165) | `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all` |  |
 | [Lint rules on the static type of a reference](ref-type-rules) | `lint-all` |  |
 | [Lint rules schema-unknown-column, -type-mismatch and -required-not-set](v154-schema-rules) | `lint-all` |  |
 | [Lint rules sql-param-mismatch and query-in-loop](v154-sql-rules) | `lint` |  |
@@ -234,7 +238,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Lint rules: ambiguous uses, narrowing assignments, open abstracts, dead handlers](v156-oo-a-rules) | `lint`; `lint-all`; `lint-all`; `lint-all` |  |
 | [Lint rules: class and literal hygiene (locals, literals, DUnitX, Variant loops)](v156-oob-rules) | `lint-all`; `lint`; `lint`; `lint` |  |
 | [Lint rules: Single-precision Math calls and form-file smells](v156-math-dfm-rules) | `lint`; `lint`; `lint` |  |
-| [Lint rules](rules) | 507 rules, 132 fixable; `rules` |  |
+| [Lint rules](rules) | 540 rules, 136 fixable; `rules` |  |
 | [lint-project](lint-project) | `lint-project`; drag-lint > Code Quality > Project Structure Rules (god-class, layering...)... |  |
 | [lint-tree](lint-tree) | `lint-tree` |  |
 | [Lock order inversion rule](v156-lock-order-rule) | `lint-all` |  |
@@ -261,7 +265,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Smell rules: replace temp with query, primitive obsession, derived variable](smell-rules-g60-and-halstead) | `lint`; `lint-all`; `lint-all` |  |
 | [Speculative generality (lint rule)](smell-rules-and-repair-time) | `lint-all` |  |
 | [Spring4D AST rules: resolve in loop, service locator, swallowed errors](di-container-rules) | `lint`; `lint`; `lint` |  |
-| [Spring4D container rules: unregistered resolve, duplicate, dead registrations](di-container-rules) | `lint-all`; `lint-all`; `lint-all`; `lint-all` |  |
+| [Spring4D container rules: resolve, registration, captive and build order](di-container-rules) | `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint` |  |
 | [Stream buffer used after free (lint rule)](stream-buffer-after-free) | `lint-all` |  |
 | [Style, loop and ordering rules](v151-style-loop-rules) | `lint` |  |
 | [Taint analysis (SQL, command, path, deserialization, HTML, log)](taint-analysis) | `lint-all` |  |
@@ -408,7 +412,7 @@ Ask a question about a symbol and get a clickable chart.
 | Feature | Surfaces | Status |
 |---|---|---|
 | [ask](ask) | `ask`; drag-lint > Reports |  |
-| [Chart questions](Diagrams-and-Charts) | 39 questions; `ask`; drag-lint > Reports |  |
+| [Chart questions](Diagrams-and-Charts) | 41 questions; `ask`; drag-lint > Reports |  |
 | [Charts and the IDE](Charts-and-the-IDE) | procedure: `docs\wiki\Charts-and-the-IDE.md`; drag-lint > Reports |  |
 | [Click-to-source: the draglint:// handler](Draglint-Protocol-Handler) | `protocol`; `drag-lint-open.exe` |  |
 | [Compare a report with current code](compare) | `compare`; drag-lint > Reports > Compare a Saved Report or Chart with Current Code... |  |
@@ -492,7 +496,7 @@ Which databases cover what, drift checks, raw dumps, self-tests.
 | [bench-context](bench-context) | `bench-context` |  |
 | [contrast-selftest](Maintenance) | `contrast-selftest` | internal |
 | [Copy events and columns between grid views](repo-copy-grid) | `repo copy-grid` |  |
-| [Database regeneration: plan and verify](repo-regen-db) | `repo regen-plan`; `repo regen-verify` | experimental |
+| [Database regeneration: plan and verify](repo-regen-db) | `repo regen-plan`; `repo regen-verify`; `repo regen-build` | experimental |
 | [Datasets of an inherited form or data module](repo-read-dfm-ancestor) | `repo read-dfm` |  |
 | [diff](diff) | `diff` |  |
 | [doc-facts-selftest](Maintenance) | `doc-facts-selftest` | internal |
@@ -502,6 +506,7 @@ Which databases cover what, drift checks, raw dumps, self-tests.
 | [dump-pp-lex](Maintenance) | `dump-pp-lex` | internal |
 | [dump-refs](dump-refs) | `dump-refs` |  |
 | [Enum candidates: repo enum-candidates](enum-candidates) | `repo enum-candidates` |  |
+| [Enum columns to D_BYTETAG: repo alter-table --to-bytetag](repo-alter-table-bytetag) | `repo alter-table` |  |
 | [Enum helper generator: repo enum-gen](enum-gen) | `repo enum-gen` |  |
 | [Feature registry](Feature-Registry) | `tools\publish-release.ps1 -Version -DryRun`; procedure: `docs\wiki\Feature-Registry.md` |  |
 | [featuregen](featuregen) | `featuregen.exe`; `build\_build_featuregen_local.bat builds featuregen.exe from this checkout`; `tools\featuregen-gate.ps1 -Repo -Full`; procedure: `docs\wiki\featuregen.md` | internal |
@@ -509,6 +514,7 @@ Which databases cover what, drift checks, raw dumps, self-tests.
 | [FIB$ table consumers (generated)](repo-gen-fib-consumer) | `repo gen-fib-consumer` |  |
 | [Field repository backup formats: text, SQL, zip](repo-backup-formats) | `repo backup` |  |
 | [Field repository wiki pages](repo-gen-wiki) | `repo gen-wiki` |  |
+| [Field repository: adopt ORM regions](repo-adopt-regions) | `repo adopt-regions` |  |
 | [Field repository: describe a table's fields](repo-describe) | `repo describe` |  |
 | [Field repository: fields of a form in the IDE](field-repository-forms) | drag-lint > Field Repository > Read Field Info from Dataset; drag-lint > Field Repository > Read Field Info from All Datasets on Form; drag-lint > Field Repository > Write Field Info into Dataset...; drag-lint > Field Repository > Copy Grid Columns to Grid...; drag-lint > Field Repository > Read from Grid or Layout; drag-lint > Field Repository > Read from All Grids on This Form; drag-lint > Field Repository > Write to Grid or Layout...; drag-lint > Field Repository > Generate Calculated-Field Handlers...; drag-lint > Field Repository > Generate Grid Column Events...; drag-lint > Field Repository > Lookup Sources of This Form... |  |
 | [Field repository: generated calc fields](field-repository-calc-gen) | `repo gen-calc` |  |

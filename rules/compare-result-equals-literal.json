@@ -1,0 +1,17 @@
+{
+  "id": "compare-result-equals-literal",
+  "severity": "warning",
+  "category": "bug-patterns",
+  "message": "The CompareStr family returns any positive or negative value, not only 1 and -1: comparing the result with 1 / -1 misses most results. Test the sign (> 0, < 0) instead.",
+  "warn_capture": "warn",
+  "fix": [
+    { "when_capture": "eq1", "replace": "{call} > 0", "risky": true },
+    { "when_capture": "meq1", "replace": "{mcalleq1} > 0", "risky": true },
+    { "when_capture": "eqm1", "replace": "{call} < 0", "risky": true },
+    { "when_capture": "meqm1", "replace": "{mcalleqm1} < 0", "risky": true },
+    { "when_capture": "ne1", "replace": "{call} <= 0", "risky": true },
+    { "when_capture": "mne1", "replace": "{mcallne1} <= 0", "risky": true },
+    { "when_capture": "nem1", "replace": "{call} >= 0", "risky": true },
+    { "when_capture": "mnem1", "replace": "{mcallnem1} >= 0", "risky": true }
+  ]
+}

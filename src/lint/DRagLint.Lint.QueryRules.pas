@@ -97,6 +97,10 @@ type
     NeedsCompiler: Integer   ;  { 1.38 "needs_compiler": a match that binds this entry is dropped under an older --target-compiler; 0 = any }
   end;
 
+  /// <summary>Where a rule's tree-sitter query is (v165 LAZYQ): not compiled yet, compiled and
+  /// usable, or failed (compile error or unknown predicate; reported once as RULE-LOAD-FAIL).</summary>
+  TQueryCompileState = (qcsPending, qcsReady, qcsFailed);
+
   // A loaded external lint rule expressed as a tree-sitter S-expression query.
   // Sister .json file (same basename) supplies metadata: id, severity, message.
   /// <summary><!-- drag-lint:auto sum -->A loaded external lint rule expressed as a
@@ -177,6 +181,18 @@ type
       { The sidecar "fix" entries (autofix wave A0), in file order; empty = the
         rule carries no sidecar fix. See TSidecarFix. }
       FFixes: TArray<TSidecarFix>;
+    private { unit-visible: TQueryRuleLoader.CompilePending reads and completes these }
+      { v165 LAZYQ: a deferred rule (CreateDeferred) keeps its language and .scm text and compiles
+        on first use (TQueryRuleLoader.CompilePending); FCompileState says where it is. }
+      FLanguage    : PTSLanguage       ;
+      FQuerySource : string            ;
+      FCompileState: TQueryCompileState;
+      { Everything CreateCompiled does except the query: id, severity, message and every sidecar key. }
+      procedure InitFromSidecar(const AQuerySource, AScmPath, AJsonPath: string);
+      { Takes AQuery (compiled elsewhere, nil allowed) and checks it: '' = usable, else the
+        RULE-LOAD-FAIL text (compile failure or unknown predicate). Sets FCompileState. }
+      function AdoptQuery(const AQuery: TTSQuery; const AErrOff: UInt32; const AErrType: TTSQueryError; const AOwnsQuery: Boolean): string;
+    strict private
       { True if the picked node (or any ancestor up to the root) is one of the
         node kinds in FExcludeAncestors -- used to suppress a match that sits in
         a structural context the rule should not flag (e.g. an integer literal
@@ -322,7 +338,8 @@ type
       /// <param name="AErrType">ts_query_new error type, reported on failure.</param>
       /// <param name="AOwnsQuery">False for a query from the loader's shared cache (ShareCompiled):
       /// the rule then never frees it. Default True (the rule owns AQuery).</param>
-      /// <exception cref="Exception">AQuery is nil or did not compile.</exception>
+      /// <exception cref="Exception">AQuery is nil or did not compile, or names a predicate
+      /// outside KNOWN_PREDICATES (v165: a misspelt predicate used to pass every match).</exception>
       /// <remarks>
       /// Same observable effects, in the same order, as Create.
       /// <!-- drag-lint:auto BEGIN -->
@@ -340,6 +357,20 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       constructor CreateCompiled(const AQuerySource, AScmPath, AJsonPath: string; const AQuery: TTSQuery; const AErrOff: UInt32; const AErrType: TTSQueryError; const AOwnsQuery: Boolean = True);
+      /// <summary>Builds the rule from its .scm text and sidecar WITHOUT compiling the query
+      /// (v165 LAZYQ): the query is compiled on first use, by TQueryRuleLoader.CompilePending
+      /// or by Run itself.</summary>
+      /// <param name="ALanguage">The grammar the query is compiled against later; not nil.</param>
+      /// <param name="AQuerySource">The .scm text; kept until the compile.</param>
+      /// <param name="AScmPath">Path of the .scm; its base name is the default id.</param>
+      /// <param name="AJsonPath">Sidecar json path; skipped when it does not exist.</param>
+      /// <exception cref="Exception">Only what reading the sidecar raises; a query that does not
+      /// compile is reported at first use (RULE-LOAD-FAIL), never here.</exception>
+      /// <remarks>Id, severity, message, enabled, the pre-filters and the fixes are all known
+      /// here, so the duplicate-id check and DefaultDisabledRuleIds need no compile.</remarks>
+      constructor CreateDeferred(const ALanguage: PTSLanguage; const AQuerySource, AScmPath, AJsonPath: string);
+      /// <summary>Where this rule's query is: pending (deferred, not used yet), ready or failed.</summary>
+      property CompileState: TQueryCompileState read FCompileState;
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Reads: FQuery</para>
@@ -444,6 +475,23 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function LoadAll(const ALanguage: PTSLanguage; const ARulesDir: string): TArray<TQueryRule>;
+      /// <summary>Loads every *.scm under ARulesDir like LoadAll but compiles NO query
+      /// (v165 LAZYQ, owner ruling 2026-12-02): each rule compiles on first use.</summary>
+      /// <param name="ALanguage">The grammar the queries compile against later.</param>
+      /// <param name="ARulesDir">The rules folder; a missing folder loads nothing.</param>
+      /// <returns>The rules in sorted-path order, all pending; the caller owns them.</returns>
+      /// <remarks>RULE-DUPLICATE-ID and a sidecar that cannot be read still print here. A query
+      /// that does not compile, or names an unknown predicate, is reported as RULE-LOAD-FAIL when
+      /// the rule is first used -- a rule no file ever runs is never compiled and never reported.
+      /// ts_query_new was ~all of a single-file lint's fixed start (114 rules, 1.3-3.1 s wall).</remarks>
+      class function LoadDeferred(const ALanguage: PTSLanguage; const ARulesDir: string): TArray<TQueryRule>;
+      /// <summary>Compiles, in parallel, every rule of ARules that is still pending; then, in
+      /// ARules order, prints RULE-LOAD-FAIL for each one that failed.</summary>
+      /// <param name="ARules">Any rules; ready or failed ones are skipped. nil entries are not allowed.</param>
+      /// <remarks>Serialised by a process-wide lock, so two linters may call it at once. Honours
+      /// ShareCompiled. Under DRAGLINT_PROFILE prints one `[rule-load] N rules compiled` line per
+      /// call that compiled something.</remarks>
+      class procedure CompilePending(const ARules: TArray<TQueryRule>);
       /// <summary>Number of compiled queries the process-wide cache holds (0 while
       /// <see cref="ShareCompiled"/> has never been on).</summary>
       /// <returns>The cache entry count; one entry per distinct (language, query text).</returns>
@@ -1005,6 +1053,45 @@ begin
   Result:= True;
 end;
 
+{ v165 LAZYQ: every predicate name EvalPredicate dispatches on. A name outside this list used to
+  fall through to "unknown predicate: pass", so a typo (#mathc? for #match?) silently WIDENED its
+  rule to every match of the pattern. Keep it in step with EvalPredicate: a predicate added there
+  and missing here makes the rules that use it fail to load (loud), never the reverse (silent). }
+const
+  KNOWN_PREDICATES: array[0..22] of string = (
+    'eq?', 'not-eq?', 'match?', 'not-match?', 'any-of?', 'not-any-of?', 'in?', 'not-in?',
+    'parent?', 'not-parent?', 'reset-in-loop?', 'not-reset-in-loop?', 'declared-numeric?',
+    'not-declared-numeric?', 'in-virtual-method?', 'not-in-virtual-method?', 'declared-type?',
+    'not-declared-type?', 'oracle-via?', 'not-oracle-via?', 'not-metaclass-receiver?', 'enclosing-class-descends?',
+    'not-enclosing-class-descends?');
+
+{ The first predicate name in AQuery that is not in KNOWN_PREDICATES, or '' when all are known.
+  A predicate's name is the string step that opens it (after a Done step, or at the start). }
+function UnknownPredicate(const AQuery: TTSQuery): string;
+var
+  Steps: TTSQueryPredicateStepArray;
+  AtOp : Boolean;
+  Op   : string ;
+begin
+  Result:= '';
+  for var P: UInt32:= 1 to AQuery.PatternCount do
+  begin
+    Steps:= AQuery.PredicatesForPattern(P - 1);
+    AtOp:= True;
+    for var Step: TTSQueryPredicateStep in Steps do
+      if Step.&type = TSQueryPredicateStepTypeDone then AtOp:= True
+      else
+      begin
+        if AtOp and (Step.&type = TSQueryPredicateStepTypeString) then
+        begin
+          Op:= AQuery.StringValueForID(Step.value_id);
+          if IndexStr(Op, KNOWN_PREDICATES) < 0 then Exit(Op);
+        end;
+        AtOp:= False;
+      end;
+  end;
+end;
+
 constructor TQueryRule.Create(const ALanguage: PTSLanguage; const AQuerySource, AScmPath, AJsonPath: string);
 var
   ErrOff : UInt32       ;
@@ -1016,15 +1103,47 @@ begin
 end; // constructor
 
 constructor TQueryRule.CreateCompiled(const AQuerySource, AScmPath, AJsonPath: string; const AQuery: TTSQuery; const AErrOff: UInt32; const AErrType: TTSQueryError; const AOwnsQuery: Boolean);
+begin
+  inherited Create;
+  FQuery:= AQuery; { first: Destroy frees it if anything below raises }
+  FOwnsQuery:= AOwnsQuery;
+  InitFromSidecar(AQuerySource, AScmPath, AJsonPath);
+  var Err: string:= AdoptQuery(AQuery, AErrOff, AErrType, AOwnsQuery);
+  if Err <> '' then raise Exception.Create(Err); // dl:ok raise-bare-exception@5e2a -- REVIEWED 2026-12-02 v165 LAZYQ: a rule-load failure is only shown as text by the loader (RULE-LOAD-FAIL), which catches Exception; a subclass would add nothing for any caller
+end; // constructor
+
+constructor TQueryRule.CreateDeferred(const ALanguage: PTSLanguage; const AQuerySource, AScmPath, AJsonPath: string);
+begin
+  inherited Create;
+  FLanguage:= ALanguage;
+  FQuerySource:= AQuerySource;
+  FOwnsQuery:= True;
+  FCompileState:= qcsPending;
+  InitFromSidecar(AQuerySource, AScmPath, AJsonPath);
+end; // constructor
+
+function TQueryRule.AdoptQuery(const AQuery: TTSQuery; const AErrOff: UInt32; const AErrType: TTSQueryError; const AOwnsQuery: Boolean): string;
+begin
+  FQuery:= AQuery;
+  FOwnsQuery:= AOwnsQuery;
+  FQuerySource:= ''; { compiled or not, the text is not needed again }
+  FCompileState:= qcsFailed;
+  if (FQuery = nil) or (FQuery.Query = nil) then
+    Exit(Format('tree-sitter query compile failed: rule "%s" (offset %d, errType %d, source %s)', [FId, AErrOff, Ord(AErrType), FSourcePath]));
+  { v165 LAZYQ: an unknown predicate is a load failure, not a pass (see KNOWN_PREDICATES). }
+  var Unknown: string:= UnknownPredicate(FQuery);
+  if Unknown <> '' then Exit(Format('unknown predicate "#%s" in rule "%s" (source %s)', [Unknown, FId, FSourcePath]));
+  FCompileState:= qcsReady;
+  Result:= '';
+end; // function
+
+procedure TQueryRule.InitFromSidecar(const AQuerySource, AScmPath, AJsonPath: string);
 var
   JSON   : TJSONObject  ;
   RawJson: string       ;
   ExArr  : TJSONArray   ;
   ExVal  : TJSONValue   ;
 begin
-  inherited Create;
-  FQuery:= AQuery; { first: Destroy frees it if anything below raises }
-  FOwnsQuery:= AOwnsQuery;
   FSourcePath:= AScmPath;
   FId:= TPath.GetFileNameWithoutExtension(AScmPath);
   FSeverity:= 'warning';
@@ -1097,12 +1216,7 @@ begin
     for var Fx: TSidecarFix in FFixes do AnyRisky:= AnyRisky or Fx.Risky;
     RegisterSidecarFixRule(FId, AnyRisky);
   end;
-
-  if (FQuery = nil) or (FQuery.Query = nil) then
-  begin
-    raise Exception.CreateFmt( 'tree-sitter query compile failed: rule "%s" (offset %d, errType %d, ' + 'source %s)', [FId, AErrOff, Ord(AErrType), AScmPath]); // dl:ok raise-bare-exception@0a61 -- REVIEWED 2026-10-30: a rule-load failure is only shown as text by the loader (RULE-LOAD-FAIL), which catches Exception; a subclass would add nothing for any caller
-  end;
-end; // constructor
+end; // procedure
 
 destructor TQueryRule.Destroy;
 begin
@@ -2072,7 +2186,7 @@ begin
 end;
 
 function EvalDeclaredType(const AMatch: TTSQueryMatch; const ASource: TBytes;
-  const AArgs: TArray<TPredicateArg>; ACache: TDeclScopeCache): Boolean;
+  const AArgs: TArray<TPredicateArg>; ACache: TDeclScopeCache; ANegate: Boolean = False): Boolean;
 const
   OP_CAPTURE_RX = 3; // the operator + one capture + the regex
   CAP_ARG       = 1;
@@ -2080,7 +2194,7 @@ const
 begin
   if (Length(AArgs) <> OP_CAPTURE_RX) or not AArgs[CAP_ARG].IsCapture or AArgs[RX_ARG].IsCapture then Exit(True);
   Result:= DeclaredTypeMatches(ResolveCaptureNode(AMatch, AArgs[CAP_ARG].CaptureIndex), ASource,
-    AArgs[RX_ARG].StringValue, ACache);
+    AArgs[RX_ARG].StringValue, ACache) <> ANegate;
 end;
 
 { (#oracle-via? @cap "regex") / (#not-oracle-via? @cap "regex") -- O2.
@@ -2325,8 +2439,8 @@ begin
     Exit(EvalDeclaredNumeric(AMatch, ASource, AArgs, Op = 'not-declared-numeric?'));
   if (Op = 'in-virtual-method?') or (Op = 'not-in-virtual-method?') then
     Exit(EvalVirtualMethod(AMatch, ASource, AArgs, Op = 'not-in-virtual-method?'));
-  if Op = 'declared-type?' then
-    Exit(EvalDeclaredType(AMatch, ASource, AArgs, ACache));
+  if (Op = 'declared-type?') or (Op = 'not-declared-type?') then
+    Exit(EvalDeclaredType(AMatch, ASource, AArgs, ACache, Op = 'not-declared-type?'));
   if (Op = 'oracle-via?') or (Op = 'not-oracle-via?') then
     Exit(EvalOracleVia(AMatch, ASource, AArgs, ACache, Op = 'not-oracle-via?'));
   if Op = 'not-metaclass-receiver?' then
@@ -2334,8 +2448,8 @@ begin
   if (Op = 'enclosing-class-descends?') or (Op = 'not-enclosing-class-descends?') then
     Exit(EvalEnclosingDescends(AMatch, ASource, AArgs, ACache, Op = 'not-enclosing-class-descends?'));
 
-  // Unknown predicate - treat as pass (don't suppress matches just because
-  // we don't recognise a directive).
+  { Unreachable for a loaded rule since v165 LAZYQ: CreateCompiled refuses a query whose
+    predicate is not in KNOWN_PREDICATES. Pass, as before, for any other caller. }
   Result:= True;
 end; // function
 
@@ -2402,6 +2516,9 @@ var
   DeclCache  : TDeclScopeCache     ; { X-23: #declared-type? scope tables, this tree only }
   ColSrc     : TBytes              ; { 1.52 BK-TAILS-ENG: the bytes finding columns are counted on }
 begin
+  { v165 LAZYQ: a deferred rule compiles here if no batch compiled it first; a failed one reports nothing. }
+  if FCompileState = qcsPending then TQueryRuleLoader.CompilePending([Self]);
+  if FCompileState <> qcsReady then Exit(nil);
   ColSrc:= if Length(AColSource) = Length(ASource) then AColSource else ASource;
   { P3 MEASUREMENT. Off unless DRAGLINT_PROFILE is set -- see QueryRuleTimings.
     try/finally rather than a tail call: several Exit paths below would otherwise
@@ -2571,27 +2688,19 @@ begin
   end;
 end;
 
-class function TQueryRuleLoader.LoadAll(const ALanguage: PTSLanguage; const ARulesDir: string): TArray<TQueryRule>;
 var
-  Files   : TArray<string>   ;
-  ScmPath : string           ;
-  JsonPath: string           ;
-  Rule    : TQueryRule       ;
-  List    : TList<TQueryRule>;
-  Seen    : TDictionary<string, string>;
-  FirstAt : string           ;
-  Wall    : TStopwatch       ;
-  SumTicks: Int64            ;
-  Sources : TArray<string>   ;
-  LoadErrs: TArray<string>   ;
-  Queries : TArray<TTSQuery> ;
-  ErrOffs : TArray<UInt32>   ;
-  ErrTypes: TArray<TTSQueryError>;
-  Ticks   : TArray<Int64>    ;
-  Lang    : PTSLanguage      ;
-  I       : Integer          ;
-  Share   : Boolean          ;
-  Shared  : TArray<Boolean>  ;
+  { v165 LAZYQ: serialises CompilePending, so a rule is compiled once even when two linters share it. }
+  GCompileLock: TObject;
+
+class function TQueryRuleLoader.LoadDeferred(const ALanguage: PTSLanguage; const ARulesDir: string): TArray<TQueryRule>;
+var
+  Files  : TArray<string>   ;
+  ScmPath: string           ;
+  Rule   : TQueryRule       ;
+  List   : TList<TQueryRule>;
+  Seen   : TDictionary<string, string>;
+  FirstAt: string           ;
+  Wall   : TStopwatch       ;
 begin
   SetLength(Result, 0);
   if not TDirectory.Exists(ARulesDir) then Exit;
@@ -2600,95 +2709,131 @@ begin
   // Key = rule id + file name: one id may legitimately span several forms (hardcoded-credential
   // const + assignment), but the same id in the same-named file twice is a stray copy.
   TArray.Sort<string>(Files); // deterministic: first path wins a duplicate
-  { READ + COMPILE IN PARALLEL, BUILD IN ORDER (lane IPERF, 2026-10-28).
-    ts_query_new is the whole cost of this routine -- 95 queries, ~30 ms each and
-    254 ms for the worst, 3.2 s of a 3.8 s single-file lint -- and it is paid by
-    EVERY lint process before the file is even read. Each query compiles against
-    the read-only language independently, so the compiles fan out over the pool.
-    Everything with an observable effect -- the sidecar json, fix registration,
-    the duplicate check, both messages and the result order -- stays in the
-    serial loop below, in sorted-path order, exactly as before.
-    Guard: tests\autotest\run_rule_load_parallel.ps1. }
-  Lang:= ALanguage;
-  Share:= ShareCompiled; { read once: one load is all-shared or all-owned }
-  SetLength(Shared, Length(Files));
-  SetLength(Sources, Length(Files));
-  SetLength(LoadErrs, Length(Files));
-  SetLength(Queries, Length(Files));
-  SetLength(ErrOffs, Length(Files));
-  SetLength(ErrTypes, Length(Files));
-  SetLength(Ticks, Length(Files));
+  List:= TList<TQueryRule>.Create;
+  Seen:= TDictionary<string, string>.Create;
   try
-    TParallel.For(0, High(Files),
+    for ScmPath in Files do
+    begin
+      // A nested directory named `rules` is an xcopy accident, never a rule folder.
+      if IsUnderNestedRulesDir(ARulesDir, ScmPath) then Continue;
+      try
+        Rule:= TQueryRule.CreateDeferred(ALanguage, TFile.ReadAllText(ScmPath, TEncoding.UTF8), ScmPath, ChangeFileExt(ScmPath, '.json'));
+        if Seen.TryGetValue(Rule.Id + '|' + LowerCase(ExtractFileName(ScmPath)), FirstAt) then
+        begin
+          Writeln(ErrOutput, Format('  RULE-DUPLICATE-ID %s: %s ignored (already loaded from %s)', [Rule.Id, ScmPath, FirstAt]));
+          FreeAndNil(Rule);
+          Continue;
+        end;
+        Seen.Add(Rule.Id + '|' + LowerCase(ExtractFileName(ScmPath)), ScmPath);
+        List.Add(Rule);
+      except
+        on E: Exception do Writeln(Format('  RULE-LOAD-FAIL %s: %s', [ScmPath, E.Message]));
+      end;
+    end;
+    Result:= List.ToArray;
+    if RuleProfileArmed then
+      Writeln(ErrOutput, Format('[rule-load] %d rules loaded, compile deferred to first use: wall %.3f s',
+        [Length(Result), Wall.Elapsed.TotalSeconds], TFormatSettings.Invariant));
+  finally
+    Seen.Free;
+    List.Free;
+  end; // try
+end; // function
+
+class procedure TQueryRuleLoader.CompilePending(const ARules: TArray<TQueryRule>);
+var
+  Todo    : TArray<TQueryRule>   ;
+  Queries : TArray<TTSQuery>     ;
+  ErrOffs : TArray<UInt32>       ;
+  ErrTypes: TArray<TTSQueryError>;
+  Shared  : TArray<Boolean>      ;
+  LoadErrs: TArray<string>       ;
+  Ticks   : TArray<Int64>        ;
+  Wall    : TStopwatch           ;
+  Share   : Boolean              ;
+  SumTicks: Int64                ;
+  Err     : string               ;
+begin
+  TMonitor.Enter(GCompileLock);
+  try
+    Todo:= nil;
+    for var R: TQueryRule in ARules do
+      if R.FCompileState = qcsPending then Todo:= Todo + [R];
+    if Length(Todo) = 0 then Exit;
+    Wall:= TStopwatch.StartNew;
+    { READ + COMPILE IN PARALLEL, ADOPT IN ORDER (lane IPERF, 2026-10-28; deferred to first use
+      in v165 LAZYQ). ts_query_new is the whole cost -- 114 queries, ~30 ms each -- and each
+      compiles against the read-only language independently, so the compiles fan out over the
+      pool. The RULE-LOAD-FAIL messages stay in the serial loop below, in ARules order.
+      Guard: tests\autotest\run_rule_load_parallel.ps1. }
+    Share:= ShareCompiled; { read once: one batch is all-shared or all-owned }
+    SetLength(Queries, Length(Todo));
+    SetLength(ErrOffs, Length(Todo));
+    SetLength(ErrTypes, Length(Todo));
+    SetLength(Shared, Length(Todo));
+    SetLength(LoadErrs, Length(Todo));
+    SetLength(Ticks, Length(Todo));
+    TParallel.For(0, High(Todo),
       procedure(AIdx: Integer)
       begin
-        // A nested directory named `rules` is an xcopy accident, never a rule folder.
-        if IsUnderNestedRulesDir(ARulesDir, Files[AIdx]) then Exit;
         var T0: Int64:= TStopwatch.GetTimeStamp;
         try
-          Sources[AIdx]:= TFile.ReadAllText(Files[AIdx], TEncoding.UTF8);
-          if Share then Queries[AIdx]:= CachedQuery(Lang, Sources[AIdx]);
+          var Src: string:= Todo[AIdx].FQuerySource;
+          var Lang: PTSLanguage:= Todo[AIdx].FLanguage;
+          if Share then Queries[AIdx]:= CachedQuery(Lang, Src);
           if Queries[AIdx] <> nil then Shared[AIdx]:= True
           else
           begin
-            Queries[AIdx]:= TTSQuery.Create(Lang, Sources[AIdx], ErrOffs[AIdx], ErrTypes[AIdx]);
+            Queries[AIdx]:= TTSQuery.Create(Lang, Src, ErrOffs[AIdx], ErrTypes[AIdx]);
             { Only a query that compiled is shared; a failure stays owned and is reported below. }
             if Share and (Queries[AIdx].Query <> nil) then
             begin
-              Queries[AIdx]:= PublishQuery(Lang, Sources[AIdx], Queries[AIdx]);
+              Queries[AIdx]:= PublishQuery(Lang, Src, Queries[AIdx]);
               Shared[AIdx]:= True;
             end;
           end;
-        except  // dl:ok try-except-swallowed@e8d3 -- not swallowed: the message is kept in LoadErrs and printed as RULE-LOAD-FAIL in path order by the serial loop
+        except  // dl:ok try-except-swallowed@e8d3 -- not swallowed: the message is kept in LoadErrs and printed as RULE-LOAD-FAIL in order by the serial loop
           on E: Exception do LoadErrs[AIdx]:= E.Message;
         end;
         Ticks[AIdx]:= TStopwatch.GetTimeStamp - T0;
       end);
     SumTicks:= 0;
-    List:= TList<TQueryRule>.Create;
-    Seen:= TDictionary<string, string>.Create;
-    try
-      for I:= 0 to High(Files) do
+    for var I:= 0 to High(Todo) do
+    begin
+      Inc(SumTicks, Ticks[I]);
+      if LoadErrs[I] = '' then Err:= Todo[I].AdoptQuery(Queries[I], ErrOffs[I], ErrTypes[I], not Shared[I])
+      else
       begin
-        ScmPath:= Files[I];
-        if IsUnderNestedRulesDir(ARulesDir, ScmPath) then Continue;
-        Inc(SumTicks, Ticks[I]);
-        JsonPath:= ChangeFileExt(ScmPath, '.json');
-        try
-          if LoadErrs[I] <> '' then
-          begin
-            Writeln(Format('  RULE-LOAD-FAIL %s: %s', [ScmPath, LoadErrs[I]]));
-            Continue;
-          end;
-          { Ownership moves to the rule BEFORE the call: CreateCompiled frees the
-            query itself when it raises, so the finally below must not see it. }
-          var Q: TTSQuery:= Queries[I];
-          Queries[I]:= nil;
-          Rule:= TQueryRule.CreateCompiled(Sources[I], ScmPath, JsonPath, Q, ErrOffs[I], ErrTypes[I], not Shared[I]);
-          if Seen.TryGetValue(Rule.Id + '|' + LowerCase(ExtractFileName(ScmPath)), FirstAt) then
-          begin
-            Writeln(ErrOutput, Format('  RULE-DUPLICATE-ID %s: %s ignored (already loaded from %s)', [Rule.Id, ScmPath, FirstAt]));
-            FreeAndNil(Rule);
-            Continue;
-          end;
-          Seen.Add(Rule.Id + '|' + LowerCase(ExtractFileName(ScmPath)), ScmPath);
-          List.Add(Rule);
-        except
-          on E: Exception do Writeln(Format('  RULE-LOAD-FAIL %s: %s', [ScmPath, E.Message]));
-        end;
+        if not Shared[I] then Queries[I].Free;
+        Todo[I].AdoptQuery(nil, ErrOffs[I], ErrTypes[I], True);
+        Err:= LoadErrs[I];
       end;
-      Result:= List.ToArray;
-      if RuleProfileArmed then
-        Writeln(ErrOutput, Format('[rule-load] %d rules compiled: wall %.3f s, cpu-sum %.3f s',
-          [Length(Result), Wall.Elapsed.TotalSeconds, SumTicks / TStopwatch.Frequency], TFormatSettings.Invariant));
-    finally
-      Seen.Free;
-      List.Free;
-    end; // try
+      if Err <> '' then Writeln(Format('  RULE-LOAD-FAIL %s: %s', [Todo[I].SourcePath, Err]));
+    end;
+    if RuleProfileArmed then
+      Writeln(ErrOutput, Format('[rule-load] %d rules compiled: wall %.3f s, cpu-sum %.3f s',
+        [Length(Todo), Wall.Elapsed.TotalSeconds, SumTicks / TStopwatch.Frequency], TFormatSettings.Invariant));
   finally
-    for I:= 0 to High(Queries) do { only a query no rule took over, and never a shared one }
-      if not Shared[I] then Queries[I].Free;
+    TMonitor.Exit(GCompileLock);
   end; // try
+end; // procedure
+
+class function TQueryRuleLoader.LoadAll(const ALanguage: PTSLanguage; const ARulesDir: string): TArray<TQueryRule>;
+var
+  All: TArray<TQueryRule>;
+begin
+  All:= LoadDeferred(ALanguage, ARulesDir);
+  try
+    CompilePending(All);
+  except
+    for var R: TQueryRule in All do R.Free;
+    raise;
+  end; // try
+  { Eager contract, unchanged: only rules whose query compiled are returned. }
+  Result:= nil;
+  for var R: TQueryRule in All do
+    if R.CompileState = qcsReady then Result:= Result + [R]
+    else R.Free;
 end; // function
 
 class function TQueryRuleLoader.CompiledCacheCount: Integer;
@@ -2713,9 +2858,11 @@ end;
 
 initialization
   GQueryCacheLock:= TObject.Create;
+  GCompileLock:= TObject.Create;
 
 finalization
   TQueryRuleLoader.ClearCompiledCache;
   GQueryCacheLock.Free;
+  GCompileLock.Free;
 
 end.
