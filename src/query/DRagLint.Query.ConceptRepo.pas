@@ -62,7 +62,7 @@ uses
   System.SysUtils, System.Character, System.IOUtils, System.DateUtils, System.JSON,
   System.Generics.Collections, System.Generics.Defaults, System.Math, System.StrUtils,
   Winapi.Windows, Data.DB, FireDAC.Stan.Param, FireDAC.Comp.Client, DRagLint.Core.Interfaces,
-  DRagLint.Storage.SQLite;
+  DRagLint.Storage.SQLite, DRagLint.Query.CopyShadow;
 
 type
   TPlace = (plProject, plRepository, plLibrary);
@@ -182,6 +182,7 @@ type
     FHits      : TList<THit>;
     FSeenSym   : TDictionary<string, Boolean>;
     FLibInfos  : TList<TPlaceInfo>;
+    FShadow    : ICopyShadow; { 1.67 COND-READ: the library place drops a file the project index holds as a copy; nil = no filter }
     FRepoState, FRepoPath, FRepoError, FRepoNote: string;
     FRepoSize, FRepoMTime, FRepoCopiedAt: Int64;
     FRepoStale : Boolean;
@@ -777,7 +778,7 @@ begin
         H.FilePath:= Q.FieldByName('fpath').AsString;
         H.Line:= Q.FieldByName('ln').AsInteger;
         H.Matched:= MATCHED_NAME;
-        pTier1.Add(H);
+        if (FShadow = nil) or not FShadow.DropsFromStore(pStore, H.FilePath) then pTier1.Add(H);
         FSeenSym.AddOrSetValue(PLACE_NAMES[pPlace] + '#' + IntToStr(H.SymbolId), True);
         Q.Next;
       end; // while
@@ -800,6 +801,7 @@ begin
     H.Score:= C.Score;
     H.Matched:= C.Matched;
     H.Tier:= if C.AllTerms then TIER_ALL_WORDS else TIER_SOME_WORDS;
+    if (FShadow <> nil) and FShadow.DropsFromStore(pStore, H.FilePath) then Continue; { 1.67 COND-READ }
     if C.AllTerms then pTier3.Add(H) else pTier4.Add(H);
   end; // for
 end; // procedure
@@ -831,7 +833,12 @@ begin
       if LibStore.ConceptSearchReady then
       begin
         Info.State:= STATE_OK;
-        SymbolHits(LibStore, LibObj.GetConnection, plLibrary, pTier1, pTier3, pTier4);
+        FShadow:= LoadShadow([FStore, LibStore]); { 1.67 COND-READ }
+        try
+          SymbolHits(LibStore, LibObj.GetConnection, plLibrary, pTier1, pTier3, pTier4);
+        finally
+          FShadow:= nil;
+        end;
       end
       else
       begin

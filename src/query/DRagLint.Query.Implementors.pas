@@ -279,7 +279,7 @@ implementation
 
 uses
   System.StrUtils, System.RegularExpressions, System.Generics.Collections,
-  DRagLint.Query.Callers;
+  DRagLint.Query.Callers, DRagLint.Query.CopyShadow;
 
 const
   MAX_CHAIN = 32;
@@ -597,10 +597,13 @@ begin
 
 end;
 
-procedure AddLibrary(const pIntf: TSymbol; const pOptions: TImplementorsOptions;
+procedure AddLibrary(const pStore: ISymbolStore; const pIntf: TSymbol; const pOptions: TImplementorsOptions;
   var pReport: TImplementorsReport);
 begin
   if pOptions.LibraryStore = nil then Exit;
+  { 1.67 COND-READ: a library class in a file the project index holds as a conditional copy is answered by
+    the project rows already; its library row is not added again. The count stays the library's. }
+  var Shadow: ICopyShadow:= LoadShadow([pStore, pOptions.LibraryStore]);
   var Names:= pOptions.LibraryStore.FindDescendantNamesOfKind(pIntf.Name, 'class');
   pReport.LibraryImplementors:= Length(Names);
   if not pOptions.IncludeLibrary then Exit;
@@ -614,7 +617,7 @@ begin
         R.Confidence:= CONF_CERTAIN;
         R.FilePath:= if S.FileId > 0 then pOptions.LibraryStore.GetFilePath(S.FileId) else '';
         R.Line:= S.StartLine;
-        pReport.Implementors:= pReport.Implementors + [R];
+        if not Shadow.DropsFromStore(pOptions.LibraryStore, R.FilePath) then pReport.Implementors:= pReport.Implementors + [R];
         Break;
       end;
 end;
@@ -738,7 +741,7 @@ begin
       skInterface:
         begin
           ReportInterface(Ctx, T, Result);
-          AddLibrary(T, pOptions, Result);
+          AddLibrary(pStore, T, pOptions, Result);
           if pOptions.WithUses then
             for var M in pStore.FindAllChildSymbols(T.Id) do
               if IsRoutineKind(M.Kind) or (M.Kind = skProperty) then AddSitesOf(Ctx, M, pOptions, Result);
@@ -749,7 +752,7 @@ begin
       if Parent.Kind = skInterface then
       begin
         ReportMember(Ctx, T, Parent, Result);
-        AddLibrary(Parent, pOptions, Result);
+        AddLibrary(pStore, Parent, pOptions, Result);
         AddSitesOf(Ctx, T, pOptions, Result);  // a member target always carries its sites
       end
       else

@@ -507,6 +507,7 @@
         <DCCReference Include="DRagLint.CLI.RepoWiki.pas"/>
         <DCCReference Include="DRagLint.CLI.MigrateReports.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.PlaceRows.pas"/>
+        <DCCReference Include="..\query\DRagLint.Query.CopyShadow.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.Regions.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.Metrics.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.Halstead.pas"/>
