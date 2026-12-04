@@ -16,7 +16,7 @@
     A6  WEIRD: no unit, the skipped line names the column and its type
     A7  a second --apply writes nothing
     A8  the generated units are 7-bit ASCII with CRLF line ends
-    F1  region 10 of uDT writes TDate / TTime through WriteB(TDateTime(f..)), region 11 reads them through Read(TDateTime(f..))
+    F1  region 10 of uDT writes TDate / TTime through StreamOut(.., TDateTime(f..)), region 11 reads them through StreamIn(.., TDateTime(f..))
     R1  the generated i / u units and test units compile with the stubs of tests\fieldrepo\ormgen and DUnitX, no hint or
         warning in the test units or uDT
     R2  OrmBinTestsRun (DUnitX): every generated test passes (13 = 4 x BINALL / EN / DT + 1 x NOCOL)
@@ -161,9 +161,11 @@ try {
   $ud = ReadText (Join-Path $o 'uDT.PAS')
   $r10 = Region $ud '10'
   $r11 = Region $ud '11'
-  Check 'F1 regions 10 / 11 of uDT cast TDate / TTime to TDateTime' ($r10.Contains('AStream.WriteB(TDateTime(fCLOCK));') -and
-    $r10.Contains('AStream.WriteB(TDateTime(fDAY));') -and $r11.Contains('AStream.Read(TDateTime(fCLOCK));') -and
-    $r11.Contains('AStream.Read(TDateTime(fDAY));')) "$r10 $r11"
+  # INT-166 (ORMGEN6 + ORMT2-C): regions 10 / 11 stream through the StreamOut / StreamIn helpers (uMicStreamFields); the
+  # cast to TDateTime is what this check pins, in that form: StreamOut(Result, AStream, TDateTime(fX)).
+  Check 'F1 regions 10 / 11 of uDT cast TDate / TTime to TDateTime' ($r10.Contains('StreamOut(Result, AStream, TDateTime(fCLOCK));') -and
+    $r10.Contains('StreamOut(Result, AStream, TDateTime(fDAY));') -and $r11.Contains('StreamIn(Result, AStream, TDateTime(fCLOCK));') -and
+    $r11.Contains('StreamIn(Result, AStream, TDateTime(fDAY));')) "$r10 $r11"
 
   if (-not $SkipCompile) {
     $bin = Join-Path $work 'bin'
