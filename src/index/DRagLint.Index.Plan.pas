@@ -10,6 +10,7 @@ interface
 uses
   System.SysUtils
   , System.IOUtils
+  , System.Math
   , System.Classes
   , System  .Generics.Collections
   , DRagLint.Core    .Interfaces
@@ -62,6 +63,18 @@ type
     /// <summary>The section's "libraryResolve" opt-in (item 4): open the platform library as an
     /// extra store for this section's call-resolve pass. False for library sections.</summary>
     LibraryResolve: Boolean;
+    /// <summary>Library sections: the compiler label the {compiler} token of the
+    /// db template expanded to ('D13', 'D12', ...); '' for other sections.</summary>
+    CompilerLabel: string;
+    /// <summary>Library sections: the name the db template names (the fresh
+    /// library-Win32-D13.sqlite) when DbPath fell back to the legacy file
+    /// library-Win32.sqlite because only that exists on disk; '' otherwise.
+    /// `manifest migrate` (migrate-dbs --apply) renames the legacy file to this.</summary>
+    DbAliasFor: string;
+    /// <summary>Library sections: True when the section targets a compiler this
+    /// engine does not build a library for yet (anything but the default Studio);
+    /// the path still resolves, `index --all` leaves the section out.</summary>
+    SkipBuild: Boolean;
   end; // record
 
   /// <summary>Complete concrete build plan resolved from a TIndexManifest.</summary>
@@ -113,6 +126,34 @@ type
 /// </remarks>
 function ResolvePlan(const AManifest: TIndexManifest; const APlatformsFilter: TArray<string>; AResolver: TProjectResolver): TIndexPlan;
 
+/// <summary>The short compiler label of a RAD Studio BDS key, the text the
+/// {compiler} token of a library db template expands to.</summary>
+/// <param name="ABdsKey">A BDS key as DEFAULT_BDS_KEY writes it ('37.0', '23.0').</param>
+/// <returns>'D13' for 37.0, 'D12' for 23.0, 'D11' for 22.0, 'D10.4' for 21.0 down
+/// to 'D10' for 17.0 and 'XE8' for 16.0; 'BDS' + key for a key outside 14..37.</returns>
+/// <remarks>Pure. Delphi 13 is BDS 37: the number jumps from 23 (Delphi 12).</remarks>
+function CompilerLabelOfBds(const ABdsKey: string): string;
+
+/// <summary>The legacy file a fresh library db name stands in for.</summary>
+/// <param name="ADbPath">The expanded db path, e.g. ...\library-Win32-D13.sqlite.</param>
+/// <param name="ACompiler">The compiler label the path was expanded with.</param>
+/// <returns>The path of an EXISTING library-Win32.sqlite beside ADbPath when ADbPath
+/// ends in '-D13.sqlite', does not exist and ACompiler is the default compiler's
+/// label; '' in every other case (including a missing legacy file).</returns>
+/// <remarks>Alias rule of COND-LIBVER: the D13 fingerprint carries no cv= limb, so the
+/// legacy file is the same index under its old name. Nothing is deleted or copied.</remarks>
+function LegacyLibraryDbAlias(const ADbPath, ACompiler: string): string;
+
+/// <summary>How many sections of the plan `index --all` leaves out.</summary>
+/// <param name="APlan">A resolved plan.</param>
+/// <returns>The number of items with SkipBuild set.</returns>
+function PlanSkippedCount(const APlan: TIndexPlan): Integer;
+
+/// <summary>The plan's items `index --all` builds, in plan order.</summary>
+/// <param name="APlan">A resolved plan.</param>
+/// <returns>Every item whose SkipBuild is False.</returns>
+function PlanBuildable(const APlan: TIndexPlan): TArray<TPlanSection>;
+
 implementation
 
 { ---------------------------------------------------------------------- }
@@ -129,13 +170,60 @@ begin
   end;
 end;
 
-// Expand {platform} token in ATemplate, then make absolute under ABase.
-function ExpandDbPath(const ATemplate, APlatform, ABase, AOutDir: string): string;
+function CompilerLabelOfBds(const ABdsKey: string): string;
+const
+  FIRST_LABELLED_BDS = 14;
+  BDS_D13            = 37;
+  BDS_D12            = 23;
+  LABELS: array[FIRST_LABELLED_BDS .. BDS_D12] of string =
+    ('XE6', 'XE7', 'XE8', 'D10', 'D10.1', 'D10.2', 'D10.3', 'D10.4', 'D11', 'D12');
+var
+  N: Integer;
+begin
+  if not TryStrToInt(Copy(ABdsKey, 1, Pos('.', ABdsKey + '.') - 1), N) then Exit('BDS' + ABdsKey);
+  if N = BDS_D13 then Result:= 'D13'
+  else if InRange(N, FIRST_LABELLED_BDS, BDS_D12) then Result:= LABELS[N]
+  else Result:= 'BDS' + ABdsKey;
+end;
+
+function PlanSkippedCount(const APlan: TIndexPlan): Integer;
+begin
+  Result:= 0;
+  for var PS: TPlanSection in APlan.Items do
+    if PS.SkipBuild then Inc(Result);
+end;
+
+function PlanBuildable(const APlan: TIndexPlan): TArray<TPlanSection>;
+begin
+  Result:= nil;
+  for var PS: TPlanSection in APlan.Items do
+    if not PS.SkipBuild then Result:= Result + [PS];
+end;
+
+function LegacyLibraryDbAlias(const ADbPath, ACompiler: string): string;
+const
+  FRESH_SUFFIX = '-D13.sqlite';
+var
+  Dir, Nm: string;
+begin
+  Result:= '';
+  if not SameText(ACompiler, CompilerLabelOfBds(DEFAULT_BDS_KEY)) then Exit;
+  Nm:= ExtractFileName(ADbPath);
+  if not Nm.EndsWith(FRESH_SUFFIX, True) then Exit;
+  if TFile.Exists(ADbPath) then Exit;
+  Dir:= ExtractFilePath(ADbPath);
+  Nm:= Copy(Nm, 1, Length(Nm) - Length(FRESH_SUFFIX)) + '.sqlite';
+  if TFile.Exists(Dir + Nm) then Result:= Dir + Nm;
+end;
+
+// Expand {platform} and {compiler} in ATemplate, then make absolute under ABase.
+function ExpandDbPath(const ATemplate, APlatform, ACompiler, ABase, AOutDir: string): string;
 var
   S: string;
 begin
   S:= ATemplate;
   S:= StringReplace(S, '{platform}', APlatform, [rfReplaceAll, rfIgnoreCase]);
+  S:= StringReplace(S, '{compiler}', ACompiler, [rfReplaceAll, rfIgnoreCase]);
   // Bare filename -> place under OutDir (which is itself relative to ABase)
   if not TPath.IsPathRooted(S) then
   begin
@@ -333,7 +421,20 @@ begin
           PS.Name:= Sec.Name;
           PS.Mode    := smLibrary;
           PS.Platform:= Plat;
-          PS.DbPath:= ExpandDbPath(DbTemplate, Plat, AManifest.RootDir, AManifest.OutDir);
+          { COND-LIBVER: the compiler token is the label of the section's Studio pin
+            ("studio": "23.0"), else of the default Studio. Only the default
+            compiler's library is built; a pinned other one resolves its path
+            and is skipped by index --all. }
+          var SecBds: string:= if Sec.Studio <> '' then Sec.Studio else DEFAULT_BDS_KEY;
+          PS.CompilerLabel:= CompilerLabelOfBds(SecBds);
+          PS.SkipBuild:= not SameText(PS.CompilerLabel, CompilerLabelOfBds(DEFAULT_BDS_KEY));
+          PS.DbPath:= ExpandDbPath(DbTemplate, Plat, PS.CompilerLabel, AManifest.RootDir, AManifest.OutDir);
+          var Legacy: string:= LegacyLibraryDbAlias(PS.DbPath, PS.CompilerLabel);
+          if Legacy <> '' then
+          begin
+            PS.DbAliasFor:= PS.DbPath;
+            PS.DbPath:= Legacy;
+          end;
           LibRoots:= AResolver.ReadPlatformLibraryPaths(Plat);
           { T-22 (owner 2026-10-25): a library section's "include" folders are
             library roots too, on every platform the section targets -- the

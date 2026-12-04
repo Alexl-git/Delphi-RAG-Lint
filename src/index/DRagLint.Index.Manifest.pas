@@ -187,6 +187,10 @@ type
     /// unless the manifest opts in. Ignored for library sections (a library never resolves
     /// against itself).</summary>
     LibraryResolve: Boolean;
+    /// <summary>Manifest key "studio" (COND-LIBVER): the BDS key ('23.0') of the RAD Studio
+    /// a library section targets; '' = the default Studio. Names the {compiler} label of
+    /// the section's db template (23.0 -> D12). Ignored by non-library sections.</summary>
+    Studio: string;
   end; // record
 
   /// <summary>Complete parsed and merged manifest for a drag-lint installation.</summary>
@@ -1285,6 +1289,9 @@ begin
 
   B:= GetManifestBool(AObj, 'libraryResolve', APath);
   if B <> nil then Result.LibraryResolve:= B.AsBoolean;
+
+  V:= AObj.GetValue('studio');
+  if V <> nil then Result.Studio:= V.Value;
 end; // function
 
 { ---------------------------------------------------------------------- }
@@ -2023,6 +2030,7 @@ begin
 
     JSecObj.AddPair('sqlOnlyMS', TJSONBool.Create(Sec.SqlOnlyMS));
     if Sec.LibraryResolve then JSecObj.AddPair('libraryResolve', TJSONBool.Create(True));
+    if Sec.Studio <> '' then JSecObj.AddPair('studio', Sec.Studio);
   end; // for
 end; // function
 

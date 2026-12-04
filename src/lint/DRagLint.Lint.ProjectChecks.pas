@@ -686,9 +686,11 @@ var
   begin
     if DcuLoaded then Exit;
     DcuLoaded := True;
-    { Platform comes from the library DB name: ...\library-Win32.sqlite -> Win32. }
+    { Platform comes from the library DB name: ...\library-Win32.sqlite -> Win32; the
+      compiler-labelled name library-Win32-D13.sqlite (COND-LIBVER) -> Win32 as well. }
     Plat := ChangeFileExt(ExtractFileName(ALibDbPath), '');
     Plat := if StartsText('library-', Plat) then Copy(Plat, Length('library-') + 1, MaxInt) else '';
+    Plat := Copy(Plat, 1, Pos('-', Plat + '-') - 1);
     if Plat = '' then Exit;
     Resolver := ResolveTargetStudio(AProjectFile).OpenResolver;
     try

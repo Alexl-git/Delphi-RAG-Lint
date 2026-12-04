@@ -2392,6 +2392,14 @@ begin
     JSecObj.AddPair('mode', ModeStr(PS.Mode));
     JSecObj.AddPair('db'      , PS.DbPath  );
     JSecObj.AddPair('platform', PS.Platform);
+    { COND-LIBVER: the compiler label, the fresh name a legacy-file fallback stands in for,
+      and whether index --all builds this section. Library sections only. }
+    if PS.CompilerLabel <> '' then
+    begin
+      JSecObj.AddPair('compiler', PS.CompilerLabel);
+      if PS.DbAliasFor <> '' then JSecObj.AddPair('db_alias_for', PS.DbAliasFor);
+      JSecObj.AddPair('skip_build', TJSONBool.Create(PS.SkipBuild));
+    end;
     { A7-I: the build config the section would be parsed with ('' = no .dproj:
       library / folder sections), so a dry run names the cause of a re-parse. }
     SecBuild:= SectionIndexBuild(PS, ABuildConfig);
@@ -5014,7 +5022,7 @@ begin
       Writeln('Index manifest (dry-run):');
       Writeln('  RootDir: ', Manifest.RootDir);
       Writeln('  OutDir:  ', Manifest.OutDir );
-      Writeln(Format('  Sections to build: %d', [Length(Plan.Items)]));
+      Writeln(Format('  Sections to build: %d', [Length(Plan.Items) - PlanSkippedCount(Plan)]));
       { The dry run prints the A2 scope decisions because they are the only place
         a walk's shape is decided BEFORE the walk, and a multi-hour library run is
         far too expensive to be the first place an operator learns what it will
@@ -5032,6 +5040,8 @@ begin
               PS.Name + (if PS.Platform <> '' then '[' + PS.Platform + ']' else ''),
               (function: string begin case PS.Mode of smFolderTree: Result:= 'folderTree'; smClosure: Result:= 'closure'; smLibrary: Result:= 'library'; else Result:= '?'; end; end)(),
               PS.DbPath]));
+          if PS.SkipBuild then Writeln('        skip-build: compiler ', PS.CompilerLabel, ' (only the default Studio''s library is built)');
+          if PS.DbAliasFor <> '' then Writeln('        legacy-name: ', PS.DbAliasFor, ' is the fresh name; migrate-dbs --apply renames');
           var DryBuild: TActiveBuild:= SectionIndexBuild(PS, AArgs.BuildConfig);
           if DryBuild.Dproj <> '' then
             Writeln('        ', IndexDefinesText(DryBuild));
@@ -5073,6 +5083,11 @@ begin
       Exit(0);
     end; // else
   end; // if
+
+  { COND-LIBVER: a library section pinned to a Studio other than the default resolves its
+    path (resolve-dbs, the dry run above) but is not built: only the default compiler's
+    library exists. Dropped here, after the dry run, so the dry run still names it. }
+  Plan.Items:= PlanBuildable(Plan);
 
   // Build each section: sequential or parallel based on --jobs / manifest.maxJobs.
   { DEC-13: `index --all` listens too. In-process sections stop at the storage gate; the
@@ -28394,6 +28409,14 @@ begin
           Break;
         end;
     end;
+
+    { COND-LIBVER: a library listed under its legacy name (library-Win32.sqlite) because
+      the compiler-labelled name (library-Win32-D13.sqlite) is not on disk yet: say so, once. }
+    for PS in NotePlan.Items do
+      if (PS.DbAliasFor <> '') and TFile.Exists(PS.DbPath) then
+        EmitStatusLine(AArgs, Format(
+          'NOTE: %s is the legacy name of %s; run: drag-lint migrate-dbs --apply (renames it, no re-parse)',
+          [PS.DbPath, PS.DbAliasFor]));
 
     { Fallback: preserve pre-Task-9 default when no manifest is found -- but only
       when there is actually a path to fall back TO. AArgs.DbPath is '' unless
