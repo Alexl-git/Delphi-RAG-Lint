@@ -97,6 +97,11 @@ src/storage/DRagLint.Storage.SQLite.pas::GetTransitiveAncestors
 # filters the parse-error DIAG / lint findings of a uses-fragment include.
 src/storage/DRagLint.Storage.SQLite.pas::GetIncludeHosts
 src/storage/DRagLint.Storage.SQLite.pas::GetIncludeTopLevelSymbols
+# 1.67 COND-ORACLE: TCallResolver.Create -> TLibraryOracle.SetShadow reads the project's copies once per
+# resolve; which files they name decides whether a library answer becomes a call edge into the project
+# copy or a refs.external_target name, so both readers are resolve surface.
+src/storage/DRagLint.Storage.SQLite.pas::HasProjectCopies
+src/storage/DRagLint.Storage.SQLite.pas::GetProjectCopies
 
 # Scope selection. These decide WHICH refs the calls pass rewrites, so a change
 # here changes what ends up stored even though neither writes anything itself.

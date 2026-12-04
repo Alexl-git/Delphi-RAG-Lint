@@ -18,7 +18,9 @@ unit DRagLint.Index.LibraryOracle;
       what it declares is not of an acceptable kind the answer is no-member --
       a nearer declaration hides a farther one in Delphi, so the oracle never
       skips past it;
-    * same-named overloads on the deciding type are ONE qualified name.
+    * same-named overloads on the deciding type are ONE qualified name;
+    * 1.67 COND-ORACLE: a library file the PROJECT holds as a copy (project_copies, SetShadow)
+      never answers -- the copy does, through the project store as an overlay (LastLocalId).
   No reference to the resolver: readers (find-callees, context) can use it. }
 
 interface
@@ -1244,6 +1246,7 @@ end;
 function TLibraryOracle.Admits(AStore: Integer; AFileId: Int64): Boolean;
 begin
   if FOverlay < 0 then Exit(True);
+  if (AStore < 0) or (AStore > High(FStores)) then Exit(False);
   var K: string:= Key(AStore, AFileId);
   if FAdmits.TryGetValue(K, Result) then Exit;
   { a copy is the overlay's to answer and never the library's; the overlay answers nothing else }
@@ -1254,7 +1257,7 @@ end;
 function TLibraryOracle.CopyRows(AStore: Integer; ALibId: Int64): TArray<TSymbol>;
 begin
   Result:= [];
-  if (FOverlay < 0) or (AStore = FOverlay) then Exit;
+  if (FOverlay < 0) or (AStore = FOverlay) or (AStore < 0) or (AStore > High(FStores)) then Exit;
   var S: TSymbol:= FStores[AStore].GetSymbolById(ALibId);
   if S.Id <= 0 then Exit;
   for var P: TSymbol in FStores[FOverlay].FindSymbolsByExactName(S.Name) do
@@ -1349,7 +1352,7 @@ begin
             if (A.Ordinal = 0) and A.Resolved and (A.SymbolId > 0) then
             begin
               var T: TSymbol:= FStores[Si].GetSymbolById(A.SymbolId);
-              if not (T.Kind in AKinds) then Break;
+              if T.Kind not in AKinds then Break;
               if Admits(Si, T.FileId) then Add(Si, T)
               else
                 for var P: TSymbol in CopyRows(Si, T.Id) do Add(FOverlay, P); { the target's copy }
@@ -2275,7 +2278,7 @@ begin
   var Visible: TArray<string>:= AUsesUnits + ['system', 'sysinit'];
   if (AScopeType <> '') and PickType(AScopeType, Visible, C, Why) and DeclaringMember(C, AName, Hit, HitStore) then
   begin
-    if not (Hit.Kind in OK_CALL) then Exit(Count('', R_NO_MEMBER));
+    if Hit.Kind not in OK_CALL then Exit(Count('', R_NO_MEMBER));
     NoteLocal(HitStore, Hit);
     Exit(Count(Hit.QualifiedName, ''));
   end;

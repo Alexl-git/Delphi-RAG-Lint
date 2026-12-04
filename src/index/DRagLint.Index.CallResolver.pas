@@ -5590,7 +5590,7 @@ var
 begin
   if (AEdge.ExternalTarget = '') or (FOracle.LastLocalId <= 0) or (FOracle.LastKind <> '') then Exit;
   var Hit: TSymbol:= SymbolById(FOracle.LastLocalId);
-  if (Hit.Id <= 0) or (Hit.ParentId <= 0) or not (SymbolById(Hit.ParentId).Kind in [skClass, skRecord, skInterface]) then
+  if (Hit.Id <= 0) or (Hit.ParentId <= 0) or (SymbolById(Hit.ParentId).Kind not in [skClass, skRecord, skInterface]) then
     Exit;
   var Owner : Int64  := Hit.ParentId;
   var Target: Int64  := 0;
