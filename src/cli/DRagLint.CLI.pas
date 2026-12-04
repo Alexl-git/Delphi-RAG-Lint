@@ -10366,6 +10366,35 @@ begin
   Result:= ResolveReadDbsForFileWith(Manifest, AArgs);
 end; // function
 
+/// <summary>Outlines ONE source file from a fresh parse, into a throw-away database that is
+/// deleted before the call returns -- the answer for a path no index holds.</summary>
+/// <param name="APath">The source file; read from disk, expanded to a full path.</param>
+/// <returns>The file's symbol rows in position order; empty when it parses to none.</returns>
+/// <remarks>Used by outline only; never touches a real index.</remarks>
+function OutlineFreshParse(const APath: string): TArray<TSymbol>;
+var
+  TmpDb  : string         ;
+  Store  : ISymbolStore   ;
+  Indexer: IIndexer       ;
+  Full   : string         ;
+begin
+  Result:= nil;
+  Full:= ExpandFileName(APath);
+  TmpDb:= TPath.Combine(TPath.GetTempPath, 'dl-outline-' + IntToStr(GetCurrentProcessId) + '.sqlite');
+  Store:= TSQLiteSymbolStore.Create(TmpDb);
+  try
+    Store.Migrate;
+    Indexer:= TIndexer.Create(Store, [TDelphi13Parser.Create, TDFMParser.Create, TFirebirdSqlParser.Create, TMarkdownParser.Create], Default(TDocConfig));
+    Indexer.IndexFile(Full);
+    Result:= Store.FindSymbolsByFile(Full);
+  finally
+    Indexer:= nil;
+    Store:= nil;
+    for var Ext in ['', '-wal', '-shm', '-journal'] do
+      System.SysUtils.DeleteFile(TmpDb + Ext);
+  end;
+end; // function
+
 function DoOutline(const AArgs: TArgs): Integer;
 var
   Store: ISymbolStore   ;
@@ -10403,6 +10432,7 @@ begin
     yields a list, and answering from the first entry would print an empty
     outline that looks exactly like a file with no symbols. }
   var RoOk : Boolean;
+  var NamesakePath: string:= '';
   Store:= nil;
   SetLength(Syms, 0);
   for var Db in Dbs do
@@ -10416,11 +10446,28 @@ begin
       Continue;
     end;
     Syms:= Store.FindSymbolsByFile(AArgs.InFile);
-    if Length(Syms) > 0 then Break;
+    if Length(Syms) > 0 then
+    begin
+      { TAILS166-G: FindSymbolsByFile matches a unique LEAF NAME when the path itself is not
+        indexed (built for the IDE buffer). For outline that is an answer about ANOTHER file
+        -- a worktree copy would get the main tree's line numbers. Only the file's OWN row
+        counts; a namesake is remembered and, if no DB holds the path itself, replaced by a
+        fresh parse of the given file. }
+      var HeldPath: string:= Store.GetFilePath(Syms[0].FileId);
+      if SameText(ExpandFileName(HeldPath), ExpandFileName(AArgs.InFile)) then Break;
+      if NamesakePath = '' then NamesakePath:= HeldPath;
+      Syms:= nil;
+    end;
     Store:= nil;
   end;
 
-  if Store = nil then
+  if (Store = nil) and (NamesakePath <> '') then
+  begin
+    Syms:= OutlineFreshParse(AArgs.InFile);
+    Writeln(ErrOutput, 'path not in DB: ', AArgs.InFile, ' (indexed namesake: ', NamesakePath, ') -- outlined from the file');
+  end;
+
+  if (Store = nil) and (NamesakePath = '') then
   begin
     ReportNotFoundFor((AArgs.AsJson or SameText(AArgs.Format, 'json')), 'ERROR: outline: no index that resolves here contains ' + AArgs.InFile);
     ReportNotFoundFor((AArgs.AsJson or SameText(AArgs.Format, 'json')), System.SysUtils.Format('       Tried %d database(s). Index the file, or pass --db <file.sqlite>.', [Length(Dbs)]));
