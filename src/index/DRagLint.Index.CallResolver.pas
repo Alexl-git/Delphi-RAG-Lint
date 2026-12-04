@@ -9611,6 +9611,9 @@ var
     Result:= False;
     var POpen: Integer:= Pos('(', ASeg);
     if POpen <= 1 then Exit;
+    { 1.65 SUBFIX-165: the '(' must open the HEAD's own group, not one inside a subscript (`A[(3 - 1)]`,
+      `IDs[High(IDs)]`): read as a head, the X2/X3 cast fallback below typed the array as a type named after it. }
+    if Pos('[', Copy(ASeg, 1, POpen - 1)) > 0 then Exit;
     var Depth : Integer:= 0;
     var PClose: Integer:= 0;
     for var I: Integer:= POpen to Length(ASeg) do

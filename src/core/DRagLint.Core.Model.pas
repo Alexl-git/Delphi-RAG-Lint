@@ -624,7 +624,11 @@ const
   /// a subscript on a library-typed value names the library default property, a library pointer
   /// type dereferences implicitly, a library cast followed by subscripts binds (X1-X5, lane
   /// EXT165-RES); PersistGlobalArgWrites and LoadArgCalleeRows joined the hashed surface (EXT-PIN).</para>
-  DRAGLINT_RESOLVER_VERSION = '1.65.0-alpha';
+  /// <para>1.65.0-alpha -&gt; 1.65.1-alpha (2026-12-04, 1.65, resolve-only): a '(' inside a subscript
+  /// (`A[(3 - 1)]`, `IDs[High(IDs)]`) is no longer read as a call / cast head, so the element type,
+  /// ref_subscript_types and the following member binding come back (lane SUBFIX-165). Indexes the
+  /// 1.65.0 resolver derived re-resolve on their next index run.</para>
+  DRAGLINT_RESOLVER_VERSION = '1.65.1-alpha';
   /// <summary>Hidden per-project folder holding everything drag-lint keeps for
   /// one Delphi project: its index, its drag-lint-project.json, its reports, and
   /// the ghost-compile journal that first created the folder.</summary>
