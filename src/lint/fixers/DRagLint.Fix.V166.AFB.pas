@@ -22,7 +22,8 @@ unit DRagLint.Fix.V166.AFB;
     loop-off-by-one               F10: `High(X) + 1` -> `High(X)`, `Length(X) + 1` / `X.Count + 1` -> `... - 1`,
                                   `Low(X) to Length(X)` -> `to High(X)`, `Length(X)` / `X.Count downto 0` ->
                                   `... - 1 downto 0`. SUGGESTION ONLY, risky. DECLINED when the loop body never indexes
-                                  with the loop variable.
+                                  with the loop variable, and (REVFIX-166) a Length(X) shape unless the file declares X
+                                  as a 0-based dynamic array only (a string is 1-based: S[0] would stay read).
     pos-arguments-swapped         the two arguments swap places -- ONLY a call of exactly 2 arguments (PosEx(S, ';', 2)
                                   has a third argument that would be lost). Risky (changes the result).
     stream-position-not-reset     `S.Position := 0;` before the read statement (indent of the read line). SUGGESTION ONLY,
@@ -71,6 +72,10 @@ const
   RX_BOUND_PLUS = '^(?:(High)\s*\(\s*([\w.]+)\s*\)|(Length)\s*\(\s*([\w.]+)\s*\)|([A-Za-z_][\w.]*\.Count))\s*\+\s*1$';
   RX_BOUND_LEN  = '^Length\s*\(\s*([\w.]+)\s*\)$';
   RX_DOWNTO     = '(:=\s*)(Length\s*\(\s*[\w.]+\s*\)|[A-Za-z_][\w.]*\.Count)(\s+downto\s+0\b)';
+  { a declaration of a name: `Name: Type`, `A, Name: Type` (a parameter, field, variable or property); group 1 = the type }
+  RX_DECL_TAIL  = '\b(?:\s*,\s*\w+)*\s*:(?!=)\s*([^;)=]+)';
+  { a 0-based dynamic array (an open array parameter included); a static array may start anywhere, a string at 1 }
+  RX_DYN_ARRAY  = '^(?:array\s+of\b|TArray\s*<|TBytes\b|T\w*DynArray\b)';
   RX_ACC_HEAD   = '^\s*(function|procedure)\s+(\w+)\.(\w+)\b(.*)$';
   RX_DECL_NOT   = '\b(?:virtual|override|dynamic|message|abstract)\b';
   RX_STREAM_MSG = '^(\w+) is read here';
@@ -423,6 +428,26 @@ end;
 
 { ---- F10 loop-off-by-one ---- }
 
+{ REVFIX-166 (REV-166 should-fix 2): True only when the file declares the last name of AExpr and every declaration of it
+  has a 0-based dynamic-array type. `Length(X) - 1` is the fix for such an array only: a string is 1-based (S[0] stays
+  read, the last character is skipped), a static array may start anywhere, and a name the file never declares is
+  unknown -- each of those is declined. }
+function DeclaredDynArray(ALines: TStringList; const AExpr: string): Boolean;
+var
+  LName: string;
+  LFound: Boolean;
+begin
+  LName:= AExpr.Substring(AExpr.LastIndexOf('.') + 1);
+  LFound:= False;
+  for var I: Integer:= 0 to ALines.Count - 1 do
+    for var M: TMatch in TRegEx.Matches(ALines[I], '\b' + TRegEx.Escape(LName) + RX_DECL_TAIL, [roIgnoreCase]) do
+    begin
+      if not TRegEx.IsMatch(Trim(M.Groups[1].Value), RX_DYN_ARRAY, [roIgnoreCase]) then Exit(False);
+      LFound:= True;
+    end;
+  Result:= LFound;
+end;
+
 function FixLoopOffByOne(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;  // dl:ok too-many-exit-points@7b35 -- REVIEWED 2026-12-03 AUTOFIX-B: every Exit is one named decline condition of the spec; merging them into one predicate hides which case declined
 var
   LLoop: TTSNode;
@@ -449,10 +474,12 @@ begin
     M:= TRegEx.Match(LSpan, RX_BOUND_PLUS, [roIgnoreCase]);
     if M.Success then
     begin
+      { REVFIX-166: Length(X) + 1 -> Length(X) - 1 only for a 0-based dynamic array (LNew '' = declined) }
       if M.Groups[1].Success then LNew:= 'High(' + M.Groups[2].Value + ')'
-      else if M.Groups[3].Success then LNew:= 'Length(' + M.Groups[4].Value + ') - 1'
+      else if M.Groups[3].Success then LNew:= if DeclaredDynArray(ALines, M.Groups[4].Value) then 'Length(' + M.Groups[4].Value + ') - 1' else ''
       else LNew:= M.Groups[5].Value + ' - 1';
-      Result:= [ReplaceSpanEdit(AFinding, AFinding.StartLine, AFinding.StartCol, AFinding.EndCol, LSpan, LNew)];
+      if LNew <> '' then
+        Result:= [ReplaceSpanEdit(AFinding, AFinding.StartLine, AFinding.StartCol, AFinding.EndCol, LSpan, LNew)];
       Exit;
     end;
     M:= TRegEx.Match(LSpan, RX_BOUND_LEN, [roIgnoreCase]);
@@ -465,8 +492,13 @@ begin
   { shape 3/4: counting down FROM the count, the finding is the whole for statement }
   M:= TRegEx.Match(ALines[AFinding.StartLine - 1], RX_DOWNTO, [roIgnoreCase]);
   if M.Success then
-    Result:= [ReplaceSpanEdit(AFinding, AFinding.StartLine, M.Groups[2].Index, M.Groups[2].Index + M.Groups[2].Length,
-      M.Groups[2].Value, M.Groups[2].Value + ' - 1')];
+  begin
+    { REVFIX-166: X.Count is 0-based; Length(X) only for a 0-based dynamic array (a string would still read S[0]) }
+    B:= TRegEx.Match(M.Groups[2].Value, RX_BOUND_LEN, [roIgnoreCase]);
+    if (not B.Success) or DeclaredDynArray(ALines, B.Groups[1].Value) then
+      Result:= [ReplaceSpanEdit(AFinding, AFinding.StartLine, M.Groups[2].Index, M.Groups[2].Index + M.Groups[2].Length,
+        M.Groups[2].Value, M.Groups[2].Value + ' - 1')];
+  end;
 end;
 
 { ---- pos-arguments-swapped ---- }

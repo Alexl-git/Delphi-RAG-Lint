@@ -18,6 +18,7 @@
     M  manual-only rules: a plain --fix --apply (no --fix-rule) changes no byte
   trivial-accessor: G refuse.pas (a Word field behind an Integer property: `read FValue` is E2008) -> REFUSED (compile-error),
        byte-identical; with --no-compile-gate the breaking fix IS written (the refusal came from the gate, not the fixer).
+  loop-off-by-one: K decline-string.pas -- `Length(pS) downto 0` on a 1-based string: no byte changes, no gate runs (REVFIX-166).
   pos-arguments-swapped: H decline3.pas -- `PosEx(pText, ';', 2)` has 3 arguments, the swap would drop the offset and still
        compile: no byte changes, no gate runs; I the 3-argument call stays, the rule still reports it.
   Needs dcc: SKIPs (exit 0) when rsvars.bat is missing.
@@ -139,6 +140,17 @@ try {
     Check "$Rule G unit byte-identical after the refusal" ((Hash $G.Unit) -eq $hG)
     $r = Fix $G $Rule $G.Proj @('--no-compile-gate')
     Check "$Rule G positive control: --no-compile-gate writes the breaking fix" ([IO.File]::ReadAllText($G.Unit) -match 'read FValue') "exit $($r.Code) $($r.Out)"
+  }
+  if ((-not $Only) -or ($Only -eq 'loop-off-by-one')) {
+    # REVFIX-166 (REV-166 should-fix 2): `Length(pS) downto 0` on a 1-based STRING -- the old fix `Length(pS) - 1 downto 0`
+    # compiles, still reads pS[0] and skips the last character. The array shapes of before.pas (C above) stay fixed.
+    Write-Host 'loop-off-by-one: a 1-based string is declined' -ForegroundColor Cyan
+    $Rule = 'loop-off-by-one'
+    $K = New-Copy $Rule 'decline-string'
+    Check "$Rule K decline-string.pas fires (Length(pS) downto 0 on a string)" ((Found $K $Rule) -ge 1)
+    $hK = Hash $K.Unit
+    $r = Fix $K $Rule $K.Proj
+    Check "$Rule K string: no byte changed, no gate run (no Length(pS) - 1)" (((Hash $K.Unit) -eq $hK) -and ($r.Out -notmatch 'compile gate: build 1')) "exit $($r.Code) $($r.Out)"
   }
   if ((-not $Only) -or ($Only -eq 'pos-arguments-swapped')) {
     Write-Host 'pos-arguments-swapped: coded fixer, exactly 2 arguments' -ForegroundColor Cyan
