@@ -259,6 +259,8 @@ uses
   DRagLint.Charts.FormData in '..\charts\DRagLint.Charts.FormData.pas',
   DRagLint.Charts.Q.FormDataMap in '..\charts\DRagLint.Charts.Q.FormDataMap.pas',
   DRagLint.Charts.Q.TableRelations in '..\charts\DRagLint.Charts.Q.TableRelations.pas',
+  DRagLint.Charts.Q.FindingsMap in '..\charts\DRagLint.Charts.Q.FindingsMap.pas',
+  DRagLint.Charts.Q.ThreadMap in '..\charts\DRagLint.Charts.Q.ThreadMap.pas',
   DRagLint.FieldRepo.EnumAlter in '..\sql\DRagLint.FieldRepo.EnumAlter.pas',
   DRagLint.FieldRepo.OrmAdopt in '..\sql\DRagLint.FieldRepo.OrmAdopt.pas',
   DRagLint.FieldRepo.OrmPlanJson in '..\sql\DRagLint.FieldRepo.OrmPlanJson.pas',

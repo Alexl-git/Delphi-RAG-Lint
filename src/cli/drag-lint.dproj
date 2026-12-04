@@ -430,6 +430,8 @@
         <DCCReference Include="..\charts\DRagLint.Charts.FormData.pas"/>
         <DCCReference Include="..\charts\DRagLint.Charts.Q.FormDataMap.pas"/>
         <DCCReference Include="..\charts\DRagLint.Charts.Q.TableRelations.pas"/>
+        <DCCReference Include="..\charts\DRagLint.Charts.Q.FindingsMap.pas"/>
+        <DCCReference Include="..\charts\DRagLint.Charts.Q.ThreadMap.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.EnumAlter.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmAdopt.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmPlanJson.pas"/>

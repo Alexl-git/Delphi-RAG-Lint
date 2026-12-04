@@ -126,6 +126,8 @@ uses
   , DRagLint.FieldRepo.RelationGraph in '..\..\src\sql\DRagLint.FieldRepo.RelationGraph.pas'
   , DRagLint.FieldRepo.RelationRepo in '..\..\src\sql\DRagLint.FieldRepo.RelationRepo.pas'
   , DRagLint.Charts.Q.TableRelations in '..\..\src\charts\DRagLint.Charts.Q.TableRelations.pas'
+  , DRagLint.Charts.Q.FindingsMap in '..\..\src\charts\DRagLint.Charts.Q.FindingsMap.pas'
+  , DRagLint.Charts.Q.ThreadMap in '..\..\src\charts\DRagLint.Charts.Q.ThreadMap.pas'
   , ChartsTests.CoreTraceChart in 'ChartsTests.CoreTraceChart.pas'
   , ChartsTests.Questions in 'ChartsTests.Questions.pas'
   , DRagLint.Charts.Pairs in '..\..\src\charts\DRagLint.Charts.Pairs.pas'
