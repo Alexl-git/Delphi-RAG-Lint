@@ -1,0 +1,19 @@
+unit UNITNAME;
+
+interface
+
+const
+  Z14_MAX = 4;
+
+type
+  TRecDiff = record
+    Letter: LETTERTYPE;
+  end;
+  TTableDiff = array [1..Z14_MAX] of TRecDiff;
+  TPTableDiff = ^TTableDiff;
+  TPlainArr = array [1..3] of Integer;
+  TPPlainArr = ^TPlainArr;
+
+implementation
+
+end.
