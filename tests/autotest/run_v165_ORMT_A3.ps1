@@ -184,8 +184,14 @@ try {
     $rl = EnumRun $fb 'fallback'
     Check 'R2 the fallback unit compiles and its enumerations still round-trip (streamed by identifier)' (@($rl | Where-Object { $_ -match '^PASS E4 ' }).Count -eq 1) ($rl -join ' | ')
   }
+  else {
+    # TAILS166-F N1: a skipped check is said, not silent, and the summary is no full PASS
+    $script:skipped = 2
+    Write-Host '[SKIPPED] R1 the updated legacy unit compiles + OrmEnumRun (-SkipCompile)' -ForegroundColor Yellow
+    Write-Host '[SKIPPED] R2 the fallback unit compiles + round-trips (-SkipCompile)' -ForegroundColor Yellow
+  }
 }
 catch { Check 'no exception' $false $_.Exception.Message }
 finally { try { [IO.Directory]::Delete($work, $true) } catch { } }
-Write-Host ("v165 ORMT-A3: {0} PASS, {1} FAIL" -f $script:pass, $script:fail)
+Write-Host ("v165 ORMT-A3: {0} PASS, {1} FAIL{2}" -f $script:pass, $script:fail, $(if ($script:skipped) { ", $($script:skipped) SKIPPED (-SkipCompile: not a full PASS)" } else { '' }))
 if ($script:fail -gt 0) { exit 1 } else { exit 0 }
