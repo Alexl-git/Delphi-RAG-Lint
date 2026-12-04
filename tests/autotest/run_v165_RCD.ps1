@@ -39,6 +39,10 @@ if (Test-Path $WorkDir) { [IO.Directory]::Delete($WorkDir, $true) }
 $Src = Join-Path $WorkDir 'src'
 New-Item -ItemType Directory $Src | Out-Null
 Copy-Item "$Fix\*" $Src
+# a UTF-8 BOM in front of a text DFM must not silence setfocus-in-formcreate: FocusBom is FocusForm with the BOM added
+[IO.File]::WriteAllText("$Src\FocusBom.pas", ([IO.File]::ReadAllText("$Fix\FocusForm.pas") -replace 'FocusForm', 'FocusBom' -replace 'TfrmFocus', 'TfrmBom'), [Text.Encoding]::ASCII)
+$BomBody = [Text.Encoding]::ASCII.GetBytes(([IO.File]::ReadAllText("$Fix\FocusForm.dfm") -replace 'frmFocus', 'frmBom' -replace 'TfrmFocus', 'TfrmBom'))
+[IO.File]::WriteAllBytes("$Src\FocusBom.dfm", ([byte[]](0xEF, 0xBB, 0xBF) + $BomBody))
 $Db = Join-Path $WorkDir 'p.sqlite'
 $Cfg = Join-Path $WorkDir 'cfg.json'
 [IO.File]::WriteAllText($Cfg, '{}', [Text.Encoding]::ASCII)
