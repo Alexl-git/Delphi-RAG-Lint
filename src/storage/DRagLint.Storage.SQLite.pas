@@ -2330,8 +2330,11 @@ type
       /// <summary><!-- drag-lint:auto sum -->v14 (D5): resolved call-target edges
       /// (call_edges table).</summary>
       /// <param name="AToken"><!-- drag-lint:auto type -->const TFileTxToken</param>
-      /// <param name="AEdge"><!-- drag-lint:auto type -->const TCallEdge</param>
+      /// <param name="AEdge">The edge (INSERT OR REPLACE on ref_id). 1.68 GH24ADDR:
+      /// AEdge.EdgeKind is stored verbatim in call_edges.edge_kind, '' as NULL (a call);
+      /// CALL_EDGE_KIND_ADDRESS marks an address-taken routine.</param>
       /// <remarks>
+      /// A certain edge of either kind also writes refs.symbol_id.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveCallTargets (DRagLint.Storage.SQLite.pas), DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveParenlessCallRefs (DRagLint.Storage.SQLite.pas)</para>
       /// <para>Calls: SameText</para>
@@ -9527,6 +9530,9 @@ begin
   for I:= Low(SCHEMA_DDL_V163_ALTER) to High(SCHEMA_DDL_V163_ALTER) do TryExec(SCHEMA_DDL_V163_ALTER[I]);
   FHasVariantPath     := -1; { 1.63 FOLD-VREC (F8): symbol_extras.variant_path may have just appeared }
   FHasV163Tables      := -1;
+  { 1.68 EXT168-STORE (GH24ADDR): call_edges.edge_kind (NULL = a call, 'address'). ADDITIVE;
+    it must exist before PrepareStatements, whose FQInsertCallEdge names it. }
+  for I:= Low(SCHEMA_DDL_V168_ALTER) to High(SCHEMA_DDL_V168_ALTER) do TryExec(SCHEMA_DDL_V168_ALTER[I]);
   { v0.85 PERF -- the three FK child columns that had no index.
 
     `PRAGMA foreign_keys = ON` is set on the write connection, so deleting a
@@ -10018,8 +10024,8 @@ begin
     'INSERT INTO refs(symbol_id, file_id, kind, name_text, ' + '  start_line, start_col, end_line, end_col, enclosing_symbol_id, receiver_text, access_mode) ' +
     'VALUES (:sid, :fid, :kind, :name, :sl, :sc, :el, :ec, :esid, :rcv, :am)');
   FQInsertCallEdge:= NewQuery(
-    'INSERT OR REPLACE INTO call_edges(ref_id, target_symbol_id, confidence, receiver_type_symbol_id) ' +
-    'VALUES (:rid, :tid, :conf, :rtid)');
+    'INSERT OR REPLACE INTO call_edges(ref_id, target_symbol_id, confidence, receiver_type_symbol_id, edge_kind) ' +
+    'VALUES (:rid, :tid, :conf, :rtid, :ek)');
   { refs.symbol_id, written from the SAME resolution that produces a call edge.
     See UpsertCallEdge for why only CERTAIN edges earn one. }
   FQSetRefSymbol:= NewQuery(
@@ -12495,6 +12501,11 @@ begin
   FQInsertCallEdge.ParamByName('rtid').DataType:= ftLargeint;
   if AEdge.ReceiverTypeSymbolId > 0 then FQInsertCallEdge.ParamByName('rtid').AsLargeInt:= AEdge.ReceiverTypeSymbolId
   else FQInsertCallEdge.ParamByName('rtid').Clear;
+  { 1.68 GH24ADDR: edge_kind verbatim from the resolver; '' (a call) stays NULL. Set on EVERY
+    execution -- a prepared parameter keeps its last value. }
+  FQInsertCallEdge.ParamByName('ek').DataType:= ftWideString;
+  if AEdge.EdgeKind <> '' then FQInsertCallEdge.ParamByName('ek').AsWideString:= AEdge.EdgeKind
+  else FQInsertCallEdge.ParamByName('ek').Clear;
   FQInsertCallEdge.ExecSQL;
 
   { AND WRITE THE IDENTITY BACK ONTO THE REF. `refs.symbol_id` has been NULL on
@@ -21918,6 +21929,10 @@ begin
     FQInsertCallEdge.ParamByName('rtid').DataType:= ftLargeint;
     if AEdge.ReceiverTypeSymbolId > 0 then FQInsertCallEdge.ParamByName('rtid').AsLargeInt:= AEdge.ReceiverTypeSymbolId
     else FQInsertCallEdge.ParamByName('rtid').Clear;
+    { 1.68 GH24ADDR: a getter / setter runs -- a CALL edge (edge_kind NULL), whatever the
+      previous execution of the shared statement bound. }
+    FQInsertCallEdge.ParamByName('ek').DataType:= ftWideString;
+    FQInsertCallEdge.ParamByName('ek').Clear;
     FQInsertCallEdge.ExecSQL;
   end;
 end;
