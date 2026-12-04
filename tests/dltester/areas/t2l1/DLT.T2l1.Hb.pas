@@ -128,7 +128,7 @@ uses
   System.IOUtils,
   System.RegularExpressions,
   DLT.Engine,
-  DLT.T2l1.Common;
+  DLT.TwinKit;
 
 const
   ExitUsage = 2;
@@ -236,7 +236,7 @@ begin
   Result.Dir:= FFx.P('fx-' + pFolder);
   Result.Db:= FFx.P('hb-' + pFolder + '.sqlite');
   FFx.CopyFixture(pFixtureRel + '\' + pFolder, 'fx-' + pFolder);
-  Result.Rc:= TT2l.Eng(FFx, ['index', Result.Dir, '--db', Result.Db]).ExitCode;
+  Result.Rc:= TTwinKit.Eng(FFx, ['index', Result.Dir, '--db', Result.Db]).ExitCode;
 end;
 
 function THbCtx.Ask(const pArgs: array of string): THbAns;
@@ -244,7 +244,7 @@ begin
   var A: TArray<string>:= ['happens-before'];
   for var S: string in pArgs do
     A:= A + [S];
-  var R: TDLRunResult:= TT2l.Eng(FFx, A);
+  var R: TDLRunResult:= TTwinKit.Eng(FFx, A);
   Result.Rc:= R.ExitCode;
   Result.Out:= R.StdOut;
   Result.Err:= R.StdErr;
@@ -281,7 +281,7 @@ begin
     var Db: string:= Main.Db;
 
     // V: vacuity
-    var Ext: TLRows:= TT2l.Sql(Fx, Db, 'SELECT r.kind, r.symbol_id FROM refs r WHERE r.name_text = ''ExtFill''', '1000');
+    var Ext: TTwinRows:= TTwinKit.Sql(Fx, Db, 'SELECT r.kind, r.symbol_id FROM refs r WHERE r.name_text = ''ExtFill''', '1000');
     FRec.Add('V1', (Ext.Count = 2) and (Ext.CountWhere(['symbol_id', '']) = 2), 'the index must hold two UNRESOLVED ExtFill refs; rows=' + IntToStr(Ext.Count));
 
     // W: write / read
@@ -401,7 +401,7 @@ begin
     // O: program order
     var Ix1: THbIdx:= Ctx.Index(Root, 'ord-yes');
     var O1: THbAns:= Ctx.Ask(Rnd + ['--db', Ix1.Db, '--json']);
-    var V: TLRows:= TT2l.Sql(Fx, Ix1.Db, 'SELECT r.name_text, r.enclosing_symbol_id FROM refs r WHERE r.name_text = ''Randomize'' AND r.symbol_id IS NULL', '1000');
+    var V: TTwinRows:= TTwinKit.Sql(Fx, Ix1.Db, 'SELECT r.name_text, r.enclosing_symbol_id FROM refs r WHERE r.name_text = ''Randomize'' AND r.symbol_id IS NULL', '1000');
     FRec.Add('V1', (V.Count = 1) and (V.Cell(0, 'enclosing_symbol_id') = ''), 'the Randomize ref must sit in the program block; rows=' + IntToStr(V.Count));
     Ctx.Verdict('O1', O1, 'YES', '', 'program-order');
     Ctx.Verdict('O2', Preset('ord-no', Rnd), 'NO', 'b-first', 'program-order');
@@ -435,7 +435,7 @@ begin
     // F: format-settings
     var Ixf: THbIdx:= Ctx.Index(Root, 'fs-yes');
     var F1: THbAns:= Ctx.Ask(Fs + ['--db', Ixf.Db, '--json']);
-    V:= TT2l.Sql(Fx, Ixf.Db, 'SELECT r.kind, r.symbol_id FROM refs r WHERE r.name_text = ''FormatSettings'' AND r.kind IN (''write'', ''write-through'')', '1000');
+    V:= TTwinKit.Sql(Fx, Ixf.Db, 'SELECT r.kind, r.symbol_id FROM refs r WHERE r.name_text = ''FormatSettings'' AND r.kind IN (''write'', ''write-through'')', '1000');
     FRec.Add('V2', (V.Count = 1) and (V.Cell(0, 'symbol_id') = ''), 'the index must hold one UNRESOLVED write ref of FormatSettings; rows=' + IntToStr(V.Count));
     Ctx.Verdict('F1', F1, 'YES', '', 'same-routine');
     FRec.Add('F1b', (JText(F1.J, 'a.event') = 'extwrite:FormatSettings') and ArrHas(F1.J, 'limits', 'matched-by-name'), 'a=' + JText(F1.J, 'a.event'));

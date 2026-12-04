@@ -32,7 +32,7 @@ implementation
 
 uses
   System.SysUtils,
-  DLT.T2m1.Common;
+  DLT.TwinKit;
 
 type
   /// <summary>Wanted lit_kind of one Take argument.</summary>
@@ -68,8 +68,8 @@ begin
   var Fx: TC4Fx:= TC4Fx.Create('t2mnitsx');
   try
     Fx.CopyFixture('tests\fixtures\v156-nitsx', 'fx');
-    FRec.Add('index exit 0', TT2m.Eng(Fx, ['index', Fx.P('fx'), '--db', Fx.Db]).ExitCode = 0, 'the scratch index failed');
-    var Rows: TMRows:= TT2m.Sql(Fx, Fx.Db, 'SELECT a.callee_name AS callee, a.lit_kind AS lk, a.value AS val, hex(a.value) AS hx FROM call_literal_args a ORDER BY a.file_id, a.ordinal', '100000');
+    FRec.Add('index exit 0', TTwinKit.Eng(Fx, ['index', Fx.P('fx'), '--db', Fx.Db]).ExitCode = 0, 'the scratch index failed');
+    var Rows: TTwinRows:= TTwinKit.Sql(Fx, Fx.Db, 'SELECT a.callee_name AS callee, a.lit_kind AS lk, a.value AS val, hex(a.value) AS hx FROM call_literal_args a ORDER BY a.file_id, a.ordinal', '100000');
     var Take: TArray<Integer>:= Rows.Idx(['callee', 'Take']);
     var Say: TArray<Integer>:= Rows.Idx(['callee', 'Say']);
     FRec.Add('control Take(LOCAL_CONST) is a const row', Rows.CountWhere(['callee', 'Take', 'val', 'LOCAL_CONST', 'lk', 'const']) = 1, 'no such row');

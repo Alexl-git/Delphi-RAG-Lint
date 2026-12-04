@@ -54,7 +54,7 @@ uses
   System.Classes,
   System.Generics.Collections,
   System.RegularExpressions,
-  DLT.T2j1.Common;
+  DLT.TwinKit;
 
 const
   NoRow: array[0..4] of string = ('System.SysUtils.Beep', 'System.SysUtils.TAborter.Abort', 'uExtA1.Abort', 'uExtA1.Plain', 'uExtA1.TWorker.Go');
@@ -70,7 +70,7 @@ const
     'FieldByName|DS|0/1|string|CODE', 'FieldByName|DS|0/1|const|FLD_NAME', 'Locate|DS|0/3|string|A;B', 'Locate|DS|1/3|number|5',
     'Plain||0/2|number|1', 'Plain||1/2|number|-2', 'FieldValues|DS|0/1|string|QTY', 'Format||0/2|string|%s''s', 'SetKind|Other|0/2|const|TKind.kB');
 
-function RowsOf(const pRows: TJRows; const pCol, pValue: string): TArray<Integer>;
+function RowsOf(const pRows: TTwinRows; const pCol, pValue: string): TArray<Integer>;
 begin
   Result:= nil;
   for var I: Integer:= 0 to pRows.Count - 1 do
@@ -105,8 +105,8 @@ begin
   var Fx: TC4Fx:= TC4Fx.Create('t2jexta1');
   try
     Fx.CopyFixture('tests\fixtures\v156-exta1');
-    FRec.Add('index', TT2j.Eng(Fx, ['index', Fx.Work, '--db', Fx.Db]).ExitCode = 0, 'index did not exit 0');
-    var X: TJRows:= TT2j.Sql(Fx, Fx.Db, 'SELECT s.qualified_name AS qn, s.kind AS kind, x.noreturn AS noreturn, x.variant_part AS vpart, x.variant_tag AS vtag, x.param_mode AS pmode, x.param_index AS pindex FROM symbol_extras x JOIN symbols s ON s.id = x.symbol_id ORDER BY s.qualified_name, x.param_index');
+    FRec.Add('index', TTwinKit.Eng(Fx, ['index', Fx.Work, '--db', Fx.Db]).ExitCode = 0, 'index did not exit 0');
+    var X: TTwinRows:= TTwinKit.Sql(Fx, Fx.Db, 'SELECT s.qualified_name AS qn, s.kind AS kind, x.noreturn AS noreturn, x.variant_part AS vpart, x.variant_tag AS vtag, x.param_mode AS pmode, x.param_index AS pindex FROM symbol_extras x JOIN symbols s ON s.id = x.symbol_id ORDER BY s.qualified_name, x.param_index');
     // B1 noreturn
     for var Qn: string in ['uExtA1.Fail', 'uExtA1.TWorker.Stop'] do
     begin
@@ -135,7 +135,7 @@ begin
       var Got: string:= (if Length(R) = 1 then X.Cell(R[0], 'pmode') + '/' + X.Cell(R[0], 'pindex') else 'rows=' + IntToStr(Length(R)));
       FRec.Add('B8-' + Modes[K * 3], (Length(R) = 1) and (X.Cell(R[0], 'pmode') = Modes[K * 3 + 1]) and (StrToIntDef(X.Cell(R[0], 'pindex'), -1) = StrToInt(Modes[K * 3 + 2])), 'got=' + Got);
     end;
-    var Np: TJRows:= TT2j.Sql(Fx, Fx.Db, 'SELECT COUNT(*) AS n FROM symbols WHERE kind = ''param''');
+    var Np: TTwinRows:= TTwinKit.Sql(Fx, Fx.Db, 'SELECT COUNT(*) AS n FROM symbols WHERE kind = ''param''');
     var WithRow: Integer:= 0;
     for var I: Integer:= 0 to X.Count - 1 do
       if X.Cell(I, 'kind') = 'param' then
@@ -149,7 +149,7 @@ begin
     end;
     var Kd: TArray<Integer>:= RowsOf(X, 'qn', 'uExtA1.TShape.Kind');
     FRec.Add('B2-tag', (Length(Kd) = 1) and (X.Cell(Kd[0], 'kind') = 'field') and (StrToIntDef(X.Cell(Kd[0], 'vtag'), -1) = 1) and (StrToIntDef(X.Cell(Kd[0], 'vpart'), -1) = 0), 'tag Kind rows=' + IntToStr(Length(Kd)));
-    var Tag: TJRows:= TT2j.Sql(Fx, Fx.Db, 'SELECT signature AS sig FROM symbols WHERE qualified_name = ''uExtA1.TShape.Kind'' AND kind = ''field''');
+    var Tag: TTwinRows:= TTwinKit.Sql(Fx, Fx.Db, 'SELECT signature AS sig FROM symbols WHERE qualified_name = ''uExtA1.TShape.Kind'' AND kind = ''field''');
     FRec.Add('B2-tagsig', (Tag.Count = 1) and (Tag.Cell(0, 'sig') = 'TKind'), 'n=' + IntToStr(Tag.Count));
     FRec.Add('B2-no-Id', Length(RowsOf(X, 'qn', 'uExtA1.TShape.Id')) = 0, 'a row exists for TShape.Id');
     FRec.Add('B2-no-A', Length(RowsOf(X, 'qn', 'uExtA1.TPlain.A')) = 0, 'a row exists for TPlain.A');
@@ -159,12 +159,12 @@ begin
         Inc(Vr);
     FRec.Add('B2-total', Vr = 6, 'variant rows: ' + IntToStr(Vr));  // dl:ok magic-literal@cd84 -- REVIEWED 2026-12-03 DTEST2j: the literal is the runner expected value (count, line or column of its fixture), kept as written for 1:1 comparison with the .ps1
     // C1 call literal arguments
-    var C: TJRows:= TT2j.Sql(Fx, Fx.Db, 'SELECT a.callee_name AS callee, a.receiver_text AS recv, a.arg_index AS ai, a.arg_count AS ac, a.lit_kind AS lk, a.value AS val, a.call_line AS cl, a.lit_line AS ll, a.symbol_id AS sid, (SELECT COUNT(*) FROM refs r WHERE r.file_id = a.file_id AND r.start_line = a.call_line AND r.start_col = a.call_col AND r.kind IN (''call'', ''index-access'')) AS refs, (SELECT s.qualified_name FROM symbols s WHERE s.id = a.symbol_id) AS owner FROM call_literal_args a ORDER BY a.file_id, a.ordinal');
+    var C: TTwinRows:= TTwinKit.Sql(Fx, Fx.Db, 'SELECT a.callee_name AS callee, a.receiver_text AS recv, a.arg_index AS ai, a.arg_count AS ac, a.lit_kind AS lk, a.value AS val, a.call_line AS cl, a.lit_line AS ll, a.symbol_id AS sid, (SELECT COUNT(*) FROM refs r WHERE r.file_id = a.file_id AND r.start_line = a.call_line AND r.start_col = a.call_col AND r.kind IN (''call'', ''index-access'')) AS refs, (SELECT s.qualified_name FROM symbols s WHERE s.id = a.symbol_id) AS owner FROM call_literal_args a ORDER BY a.file_id, a.ordinal');
     var Sig: TArray<string>:= nil;
     for var I: Integer:= 0 to C.Count - 1 do
       Sig:= Sig + [C.Cell(I, 'callee') + '|' + C.Cell(I, 'recv') + '|' + C.Cell(I, 'ai') + '/' + C.Cell(I, 'ac') + '|' + C.Cell(I, 'lk') + '|' + C.Cell(I, 'val')];
     for var S: string in Sigs do
-      FRec.Add('C1-' + S, TT2j.Has(Sig, S), 'row missing: ' + S);
+      FRec.Add('C1-' + S, TTwinKit.Has(Sig, S), 'row missing: ' + S);
     FRec.Add('C1-total', C.Count = Length(Sigs), 'n=' + IntToStr(C.Count) + ': ' + string.Join(' ; ', Sig));
     var BadRef: Integer:= 0;
     var BadOwner: Integer:= 0;
@@ -211,8 +211,8 @@ begin
     end;
     FRec.Add('markers', Mk.Count = 10, 'markers=' + IntToStr(Mk.Count));  // dl:ok magic-literal@e61b -- REVIEWED 2026-12-03 DTEST2j: the literal is the runner expected value (count, line or column of its fixture), kept as written for 1:1 comparison with the .ps1
     var Db: string:= Fx.P('a.sqlite');
-    FRec.Add('index', TT2j.Eng(Fx, ['index', Src, '--db', Db]).ExitCode = 0, 'index did not exit 0');
-    var Refs: TJRows:= TT2j.Sql(Fx, Db, 'SELECT r.kind, r.name_text, r.start_line, r.start_col, r.end_col, s.name AS target, s.kind AS target_kind FROM refs r JOIN files f ON f.id = r.file_id LEFT JOIN symbols s ON s.id = r.symbol_id WHERE f.path LIKE ''%uExtAttrUse.pas'' ORDER BY r.start_line, r.start_col LIMIT 100000');
+    FRec.Add('index', TTwinKit.Eng(Fx, ['index', Src, '--db', Db]).ExitCode = 0, 'index did not exit 0');
+    var Refs: TTwinRows:= TTwinKit.Sql(Fx, Db, 'SELECT r.kind, r.name_text, r.start_line, r.start_col, r.end_col, s.name AS target, s.kind AS target_kind FROM refs r JOIN files f ON f.id = r.file_id LEFT JOIN symbols s ON s.id = r.symbol_id WHERE f.path LIKE ''%uExtAttrUse.pas'' ORDER BY r.start_line, r.start_col LIMIT 100000');
     var Attr: TArray<Integer>:= RowsOf(Refs, 'kind', 'attribute');
     FRec.Add('control', Length(Attr) > 0, 'attribute refs=' + IntToStr(Length(Attr)) + ' all refs=' + IntToStr(Refs.Count));
     // the attribute refs on a marker's line
@@ -273,7 +273,7 @@ begin
       begin
         Result:= '';
         var Ls: TArray<Integer>:= nil;
-        for var F: TJFind in TT2j.FindsOf(TT2j.Eng(Fx, ['query', 'find-callers', '--name', pName, '--db', Db, '--json']).StdOut) do
+        for var F: TTwinFind in TTwinKit.FindsOf(TTwinKit.Eng(Fx, ['query', 'find-callers', '--name', pName, '--db', Db, '--json']).StdOut) do
           if F.FileName.EndsWith('uExtAttrUse.pas') then
             Ls:= Ls + [F.Line];
         TArray.Sort<Integer>(Ls);
@@ -303,7 +303,7 @@ begin
         Shape:= Shape + (if Shape = '' then '' else ' ') + Refs.Cell(I, 'kind') + ':' + Refs.Cell(I, 'name_text');
     FRec.Add('A4-control', Shape = 'write:Result read:ExtAttr member-access:Common member-access:Attrs member-access:DefaultName', Shape);
     // A5 attributes table
-    var Rows: TJRows:= TT2j.Sql(Fx, Db, 'SELECT a.attr_name, a.line FROM attributes a JOIN files f ON f.id = a.file_id WHERE f.path LIKE ''%uExtAttrUse.pas'' LIMIT 1000');
+    var Rows: TTwinRows:= TTwinKit.Sql(Fx, Db, 'SELECT a.attr_name, a.line FROM attributes a JOIN files f ON f.id = a.file_id WHERE f.path LIKE ''%uExtAttrUse.pas'' LIMIT 1000');
     FRec.Add('A5', Rows.Count = 11, 'rows=' + IntToStr(Rows.Count));  // dl:ok magic-literal@a484 -- REVIEWED 2026-12-03 DTEST2j: the literal is the runner expected value (count, line or column of its fixture), kept as written for 1:1 comparison with the .ps1
   finally
     Mk.Free;

@@ -33,7 +33,7 @@ implementation
 uses
   System.SysUtils,
   System.Generics.Collections,
-  DLT.T2j1.Common;
+  DLT.TwinKit;
 
 const
   Routines: array[0..47] of string = (
@@ -50,8 +50,8 @@ begin
   var Fx: TC4Fx:= TC4Fx.Create('t2jextc1');
   try
     Fx.CopyFixture('tests\fixtures\v156-extc1');
-    var Rc: Integer:= TT2j.Eng(Fx, ['index', Fx.Work, '--db', Fx.Db]).ExitCode;
-    var Rows: TJRows:= TT2j.Sql(Fx, Fx.Db, 'SELECT s.name AS n, COALESCE(f.must_writes, '''') AS mw FROM symbol_facts f JOIN symbols s ON s.id = f.symbol_id ORDER BY s.name');
+    var Rc: Integer:= TTwinKit.Eng(Fx, ['index', Fx.Work, '--db', Fx.Db]).ExitCode;
+    var Rows: TTwinRows:= TTwinKit.Sql(Fx, Fx.Db, 'SELECT s.name AS n, COALESCE(f.must_writes, '''') AS mw FROM symbol_facts f JOIN symbols s ON s.id = f.symbol_id ORDER BY s.name');
     var Got: TDictionary<string, string>:= TDictionary<string, string>.Create;
     try
       for var I: Integer:= 0 to Rows.Count - 1 do

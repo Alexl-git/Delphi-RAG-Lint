@@ -32,7 +32,7 @@ implementation
 
 uses
   System.SysUtils,
-  DLT.T2m1.Common,
+  DLT.TwinKit,
   System.IOUtils,
   System.JSON,
   System.RegularExpressions,
@@ -48,9 +48,9 @@ begin
   var Fx: TC4Fx:= TC4Fx.Create('t2mthrr');
   try
     Fx.CopyFixture('tests\fixtures\v156\THR-R', 'src');
-    TT2m.Eng(Fx, ['index', Fx.P('src'), '--db', Fx.Db]);
+    TTwinKit.Eng(Fx, ['index', Fx.P('src'), '--db', Fx.Db]);
     var Enabled: Boolean:= False;
-    var Cat: TJSONValue:= TJSONObject.ParseJSONValue(TT2m.Eng(Fx, ['rules', '--json']).StdOut);
+    var Cat: TJSONValue:= TJSONObject.ParseJSONValue(TTwinKit.Eng(Fx, ['rules', '--json']).StdOut);
     try
       if Cat <> nil then
         for var R: TJSONValue in Cat.GetValue<TJSONArray>('rules') do
@@ -75,15 +75,15 @@ begin
             (if SameText(M.Groups[1].Value, 'HIT') then Hit else Quiet).AddOrSetValue(TPath.GetFileName(F) + ':' + IntToStr(N + 1), M.Groups[2].Value);
         end;
       end;
-      var All: TArray<TMFind>:= nil;
-      for var F: TMFind in TT2m.Lint(Fx, ['lint-all', '--db', Fx.Db]) do
+      var All: TArray<TTwinFind>:= nil;
+      for var F: TTwinFind in TTwinKit.Lint(Fx, ['lint-all', '--db', Fx.Db]) do
         if F.Rule = Rule then
           All:= All + [F];
       FRec.Add('c1 lint-all reports the rule', Length(All) >= 1, 'got ' + IntToStr(Length(All)));
-      var At: TDictionary<string, TMFind>:= TDictionary<string, TMFind>.Create;
+      var At: TDictionary<string, TTwinFind>:= TDictionary<string, TTwinFind>.Create;
       var Cnt: TDictionary<string, Integer>:= TDictionary<string, Integer>.Create;
       try
-        for var F: TMFind in All do
+        for var F: TTwinFind in All do
         begin
           var K: string:= F.FileName + ':' + IntToStr(F.Line);
           var C: Integer:= 0;
@@ -104,12 +104,12 @@ begin
         for var K: string in Cnt.Keys do
           if not Hit.ContainsKey(K) then
             Extra:= Extra + [K];
-        FRec.Add('c2 the findings are exactly the HIT lines', (Length(Extra) = 0) and (Cnt.Count = Hit.Count) and (Hit.Count = ExpectedHits), 'extra: ' + TT2m.Join(Extra) + '; lines ' + IntToStr(Cnt.Count) + ' of ' + IntToStr(Hit.Count));
+        FRec.Add('c2 the findings are exactly the HIT lines', (Length(Extra) = 0) and (Cnt.Count = Hit.Count) and (Hit.Count = ExpectedHits), 'extra: ' + TTwinKit.Join(Extra) + '; lines ' + IntToStr(Cnt.Count) + ' of ' + IntToStr(Hit.Count));
         var MAb: string:= '';
         var MCall: string:= '';
         for var Pair: TPair<string, string> in Hit do
         begin
-          var Hitf: TMFind;
+          var Hitf: TTwinFind;
           if At.TryGetValue(Pair.Key, Hitf) then
           begin
             if Pair.Value = 'AB' then
@@ -121,7 +121,7 @@ begin
         FRec.Add('c3 the AB message names both locks and the other routine', MAb.Contains('FLockA', True) and MAb.Contains('FLockB', True) and MAb.Contains('BThenA', True), MAb);
         FRec.Add('c4 the CALL message names the called routine', MCall.Contains('TakeF', True) and MCall.Contains('FLockF', True) and MCall.Contains('Reverse', True), MCall);
         var Nar: TArray<string>:= nil;
-        for var F: TMFind in TT2m.Lint(Fx, ['lint-all', '--db', Fx.Db, '--rule', Rule]) do
+        for var F: TTwinFind in TTwinKit.Lint(Fx, ['lint-all', '--db', Fx.Db, '--rule', Rule]) do
           if F.Rule = Rule then
             Nar:= Nar + [F.FileName + ':' + IntToStr(F.Line)];
         var Want: TArray<string>:= Hit.Keys.ToArray;

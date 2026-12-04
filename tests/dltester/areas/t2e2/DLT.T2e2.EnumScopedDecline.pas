@@ -64,19 +64,13 @@ uses
 function FactOf(const pFacts, pType: string): string;
 begin
   var M: TMatch:= TRegEx.Match(pFacts, '(?m)^\s*' + pType + '=(\S*)\s*$');
-  if M.Success then  // dl:ok ifthen-to-if-expression@b6d6 -- REVIEWED 2026-12-03 DTEST2e-B: test data
-    Result:= M.Groups[1].Value
-  else
-    Result:= '<missing>';
+  Result:= if M.Success then M.Groups[1].Value else '<missing>';
 end;
 
 function BindOf(const pBinds: string; pLine: Integer; const pName: string): string;
 begin
   var M: TMatch:= TRegEx.Match(pBinds, '(?m)^\s*L' + IntToStr(pLine) + '\|' + pName + '\|(\S+)\s*$');
-  if M.Success then  // dl:ok ifthen-to-if-expression@b6d6 -- REVIEWED 2026-12-03 DTEST2e-B: test data
-    Result:= M.Groups[1].Value
-  else
-    Result:= '<no read ref>';
+  Result:= if M.Success then M.Groups[1].Value else '<no read ref>';
 end;
 
 function EbrAt(const pLines: TArray<string>; pLine: Integer; const pSev: string): Integer;

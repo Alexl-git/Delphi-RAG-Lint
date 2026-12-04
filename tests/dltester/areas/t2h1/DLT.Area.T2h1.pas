@@ -1,4 +1,4 @@
-unit DLT.Area.T2h1;  // dl:ok unit-used-by-no-unit@3041 -- REVIEWED 2026-12-03 DTEST2h: area manifest by design: DLTester1.dpr links it so its uses' initialization sections register the DUnitX fixtures
+unit DLT.Area.T2h1;  // dl:ok unit-used-by-no-unit@022e -- REVIEWED 2026-12-03 DTEST2h: area manifest by design: DLTester1.dpr links it so its uses' initialization sections register the DUnitX fixtures
 
 /// <summary>Area manifest "t2h1": DLTester twins of PowerShell runners (DTEST2h, chunk e: run_stale_index_advice_is_runnable .. run_textedit_sameline). Twinned list: TWINNED.txt in this folder.</summary>
 /// <remarks>The old runners stay until each twin has been GREEN in a full battery (PLAN-DTEST 4.2 rule 5).</remarks>

@@ -32,7 +32,7 @@ implementation
 
 uses
   System.SysUtils,
-  DLT.T2m1.Common,
+  DLT.TwinKit,
   System.IOUtils,
   System.Generics.Collections,
   System.Generics.Defaults,
@@ -105,13 +105,13 @@ begin
     var Index: TFunc<string, Boolean>:=
       function(pId: string): Boolean
       begin
-        var X: TDLRunResult:= TT2m.Eng(Fx, ['index', '--project', Proj, '--db', Db]);
+        var X: TDLRunResult:= TTwinKit.Eng(Fx, ['index', '--project', Proj, '--db', Db]);
         Result:= (X.ExitCode = 0) and FileExists(Db);
         FRec.Add(pId, Result, 'exit=' + IntToStr(X.ExitCode) + ' err=' + X.StdErr);
       end;
     Index('setup: index the fixture into the temp DB');
     // the 1.56 answer (cap 1) and its 1.55 spelling
-    var Ask: TDLRunResult:= TT2m.Eng(Fx, ['ask', 'who-writes', '--target', Target, '--project', Proj, '--db', Db, '--cap', '1', '--plain', '--out-root', Bundles]);
+    var Ask: TDLRunResult:= TTwinKit.Eng(Fx, ['ask', 'who-writes', '--target', Target, '--project', Proj, '--db', Db, '--cap', '1', '--plain', '--out-root', Bundles]);
     var CapNote: string:= '(--cap 1; raise --cap to see them)';
     FRec.Add('setup: 1.56 answer has a CLI-style COMMAND and the cap note', (Ask.ExitCode = 0) and TRegEx.IsMatch(Ask.StdOut, '^COMMAND who-writes --target ', [roMultiLine]) and Ask.StdOut.Contains(CapNote), 'exit=' + IntToStr(Ask.ExitCode) + ' out=' + Ask.StdOut + ' err=' + Ask.StdErr);
     var New156: string:= Fx.P('new156.txt');
@@ -121,7 +121,7 @@ begin
     TFile.WriteAllText(Old155, OldText, TEncoding.UTF8);
     FRec.Add('setup: the 1.55 spelling differs in the COMMAND and the note', TRegEx.IsMatch(OldText, '^COMMAND who-writes -Target ', [roMultiLine]) and OldText.Contains('(-Cap 1; raise -Cap to see them)') and not OldText.Contains('--cap'), OldText);
     // the chart is asked WITHOUT a cap: a capped chart keeps its nodes when a writer is added
-    var AskG: TDLRunResult:= TT2m.Eng(Fx, ['ask', 'who-writes', '--target', Target, '--project', Proj, '--db', Db, '--plain', '--out-root', Bundles]);
+    var AskG: TDLRunResult:= TTwinKit.Eng(Fx, ['ask', 'who-writes', '--target', Target, '--project', Proj, '--db', Db, '--plain', '--out-root', Bundles]);
     var Bundle: string:= '';
     var M: TMatch:= TRegEx.Match(AskG.StdOut, '^BUNDLE (.+?)\s*$', [roMultiLine]);
     if M.Success then

@@ -32,7 +32,7 @@ implementation
 
 uses
   System.SysUtils,
-  DLT.T2m1.Common,
+  DLT.TwinKit,
   System.IOUtils,
   System.JSON,
   System.Hash,
@@ -118,12 +118,12 @@ begin
   try
     Fx.CopyFixture('tests\fixtures\v156-met1', 'fx');
     var Db: string:= Fx.Db;
-    TT2m.Eng(Fx, ['index', Fx.P('fx'), '--db', Db]);
-    var Facts: TMRows:= TT2m.Sql(Fx, Db, 'SELECT s.id, s.qualified_name AS qn, f.cyclomatic, f.body_loc, p.kind AS pkind, fl.path FROM symbol_facts f JOIN symbols s ON s.id = f.symbol_id JOIN files fl ON fl.id = s.file_id LEFT JOIN symbols p ON p.id = s.parent_id', '100000');
+    TTwinKit.Eng(Fx, ['index', Fx.P('fx'), '--db', Db]);
+    var Facts: TTwinRows:= TTwinKit.Sql(Fx, Db, 'SELECT s.id, s.qualified_name AS qn, f.cyclomatic, f.body_loc, p.kind AS pkind, fl.path FROM symbol_facts f JOIN symbols s ON s.id = f.symbol_id JOIN files fl ON fl.id = s.file_id LEFT JOIN symbols p ON p.id = s.parent_id', '100000');
     FRec.Add('VACUITY the fixture was indexed and has 16 routine facts', Facts.Count = 16, 'rows ' + IntToStr(Facts.Count));  // dl:ok magic-literal@ac10 -- REVIEWED 2026-12-04 DTEST2m: expected value copied from the runner check
 
     // T0
-    var R: TDLRunResult:= TT2m.Eng(Fx, ['metrics', '--db', Db, '--json']);
+    var R: TDLRunResult:= TTwinKit.Eng(Fx, ['metrics', '--db', Db, '--json']);
     Doc:= TJSONObject.ParseJSONValue(R.StdOut);
     FRec.Add('T0 metrics --json answers with schema metrics/1', (R.ExitCode = 0) and (Doc <> nil) and (Str(Doc, 'schema') = 'metrics/1'), 'rc ' + IntToStr(R.ExitCode) + ' ' + R.StdErr.Trim);
     if Doc = nil then
@@ -225,24 +225,24 @@ begin
     FRec.Add('T10 IShape and TMulti are not listed', (ArrLen(Doc, 'single_heirs') = 2) and (RowByName(Doc, 'single_heirs', 'uMetShapes.IShape') = nil) and (RowByName(Doc, 'single_heirs', 'uMetShapes.TMulti') = nil), 'rows ' + IntToStr(ArrLen(Doc, 'single_heirs')));
 
     // T11
-    R:= TT2m.Eng(Fx, ['metrics', '--db', Db, '--json', '--level', 'unit,folder']);
+    R:= TTwinKit.Eng(Fx, ['metrics', '--db', Db, '--json', '--level', 'unit,folder']);
     var Lv: TJSONValue:= TJSONObject.ParseJSONValue(R.StdOut);
     try
       FRec.Add('T11 --level unit,folder writes those arrays only', (Lv <> nil) and (Lv.FindValue('units') <> nil) and (Lv.FindValue('folders') <> nil) and (Lv.FindValue('routines') = nil) and (Lv.FindValue('classes') = nil) and (Lv.FindValue('total') <> nil) and (Lv.FindValue('param_groups') <> nil), R.StdOut.Substring(0, Min(200, Length(R.StdOut))));  // dl:ok large-magic-number@e39e, boolean-expression-complexity@e39e, magic-literal@e39e -- REVIEWED 2026-12-04 DTEST2m: expected value copied from the runner check; REVIEWED 2026-12-04 DTEST2m: conjunction of the runner check conditions
     finally
       Lv.Free;
     end;
-    R:= TT2m.Eng(Fx, ['metrics', '--db', Db, '--level', 'module']);
+    R:= TTwinKit.Eng(Fx, ['metrics', '--db', Db, '--level', 'module']);
     FRec.Add('T11 an unknown --level is refused (exit 2, nothing on stdout)', (R.ExitCode = 2) and (R.StdOut.Trim = '') and R.StdErr.Contains('unknown --level "module"'), 'rc ' + IntToStr(R.ExitCode));
-    R:= TT2m.Eng(Fx, ['metrics', '--db', Db, '--bogus']);
+    R:= TTwinKit.Eng(Fx, ['metrics', '--db', Db, '--bogus']);
     FRec.Add('T11 an unknown flag is exit 3', R.ExitCode = 3, 'rc ' + IntToStr(R.ExitCode));  // dl:ok magic-literal@98ee -- REVIEWED 2026-12-04 DTEST2m: expected value copied from the runner check
-    R:= TT2m.Eng(Fx, ['metrics', '--json']);
+    R:= TTwinKit.Eng(Fx, ['metrics', '--json']);
     FRec.Add('T11 no --db is exit 2', (R.ExitCode = 2) and R.StdErr.Contains('--db'), 'rc ' + IntToStr(R.ExitCode));
-    R:= TT2m.Eng(Fx, ['metrics', '--db', Fx.P('absent.sqlite')]);
+    R:= TTwinKit.Eng(Fx, ['metrics', '--db', Fx.P('absent.sqlite')]);
     FRec.Add('T11 a missing index is exit 2, named, nothing on stdout', (R.ExitCode = 2) and R.StdErr.Contains('index not found') and (R.StdOut.Trim = ''), 'rc ' + IntToStr(R.ExitCode));
 
     // T12
-    R:= TT2m.Eng(Fx, ['metrics', '--db', Db, '--json', '--in', Fx.P('fx\app')]);
+    R:= TTwinKit.Eng(Fx, ['metrics', '--db', Db, '--json', '--in', Fx.P('fx\app')]);
     var InDoc: TJSONValue:= TJSONObject.ParseJSONValue(R.StdOut);
     try
       FRec.Add('T12 --in <folder> keeps that folder (fan still counted over the index)', (InDoc <> nil) and (ArrLen(InDoc, 'units') = 2) and (Num(InDoc, 'total.units') = 2) and (ArrLen(InDoc, 'folders') = 1) and (ArrLen(InDoc, 'routines') = 14) and (Num(RowByName(InDoc, 'units', 'uMetCalc'), 'fan_out') = 1), 'units ' + IntToStr(ArrLen(InDoc, 'units')));  // dl:ok boolean-expression-complexity@0124, magic-literal@0124 -- REVIEWED 2026-12-04 DTEST2m: conjunction of the runner check conditions; REVIEWED 2026-12-04 DTEST2m: expected value copied from the runner check
@@ -252,12 +252,12 @@ begin
 
     // T13
     var Hist: string:= Db + '.metrics.jsonl';
-    R:= TT2m.Eng(Fx, ['metrics', '--db', Db, '--trend']);
+    R:= TTwinKit.Eng(Fx, ['metrics', '--db', Db, '--trend']);
     FRec.Add('T13 --trend with no snapshot is refused and says it needs two', (R.ExitCode = 2) and R.StdErr.Contains('needs two saved snapshots') and R.StdErr.Contains('holds 0') and (R.StdOut.Trim = ''), 'rc ' + IntToStr(R.ExitCode));
-    R:= TT2m.Eng(Fx, ['metrics', '--db', Db, '--save', '--in', Fx.P('fx\app')]);
+    R:= TTwinKit.Eng(Fx, ['metrics', '--db', Db, '--save', '--in', Fx.P('fx\app')]);
     FRec.Add('T13 --save with --in is refused, nothing is written', (R.ExitCode = 2) and not FileExists(Hist), 'rc ' + IntToStr(R.ExitCode));
     var HashBefore: string:= THashSHA2.GetHashStringFromFile(Db);
-    R:= TT2m.Eng(Fx, ['metrics', '--db', Db, '--save', '--json']);
+    R:= TTwinKit.Eng(Fx, ['metrics', '--db', Db, '--save', '--json']);
     var HashAfter: string:= THashSHA2.GetHashStringFromFile(Db);
     var Saved: TJSONValue:= TJSONObject.ParseJSONValue(R.StdOut);
     try
@@ -266,15 +266,15 @@ begin
       Saved.Free;
     end;
     FRec.Add('T13 --save does not write the index', HashBefore = HashAfter, 'the index changed');
-    R:= TT2m.Eng(Fx, ['metrics', '--db', Db, '--trend']);
+    R:= TTwinKit.Eng(Fx, ['metrics', '--db', Db, '--trend']);
     FRec.Add('T13 --trend with ONE save says it needs two', (R.ExitCode = 2) and R.StdErr.Contains('needs two saved snapshots') and R.StdErr.Contains('holds 1'), 'rc ' + IntToStr(R.ExitCode) + ' ' + R.StdErr.Trim);
     // a new routine in uMetUtil, re-index, second save
     var UtilPath: string:= Fx.P('fx\lib\uMetUtil.pas');
     var Src: string:= TFile.ReadAllText(UtilPath);
     var Add: string:= 'function Twice(pValue: Integer): Integer;'#13#10'begin'#13#10'  if pValue > 0 then'#13#10'    Result:= pValue * 2'#13#10'  else'#13#10'    Result:= 0;'#13#10'end;'#13#10#13#10'end.';
     TFile.WriteAllText(UtilPath, Src.Substring(0, Src.LastIndexOf('end.')) + Add + #13#10, TEncoding.ASCII);
-    TT2m.Eng(Fx, ['index', Fx.P('fx'), '--db', Db]);
-    R:= TT2m.Eng(Fx, ['metrics', '--db', Db, '--save', '--trend', '--json']);
+    TTwinKit.Eng(Fx, ['index', Fx.P('fx'), '--db', Db]);
+    R:= TTwinKit.Eng(Fx, ['metrics', '--db', Db, '--save', '--trend', '--json']);
     var Tr: TJSONValue:= TJSONObject.ParseJSONValue(R.StdOut);
     try
       FRec.Add('T13 second --save, then --trend answers (metrics-trend/1, 2 snapshots)', (R.ExitCode = 0) and (Tr <> nil) and (Str(Tr, 'schema') = 'metrics-trend/1') and (Num(Tr, 'snapshots') = 2) and (Length(TFile.ReadAllLines(Hist)) = 2), 'rc ' + IntToStr(R.ExitCode) + ' ' + R.StdErr.Trim);
@@ -283,16 +283,16 @@ begin
     finally
       Tr.Free;
     end;
-    R:= TT2m.Eng(Fx, ['metrics', '--db', Db, '--trend']);
+    R:= TTwinKit.Eng(Fx, ['metrics', '--db', Db, '--trend']);
     FRec.Add('T13 --trend as text names both numbers', (R.ExitCode = 0) and TRegEx.IsMatch(R.StdOut, 'total routines 16 -> 17 \(\+1\)') and TRegEx.IsMatch(R.StdOut, 'changed uMetUtil:') and TRegEx.IsMatch(R.StdOut, 'unchanged units: 2'), 'rc ' + IntToStr(R.ExitCode));
     TFile.AppendAllText(Hist, 'not a snapshot'#13#10);
-    R:= TT2m.Eng(Fx, ['metrics', '--db', Db, '--trend']);
+    R:= TTwinKit.Eng(Fx, ['metrics', '--db', Db, '--trend']);
     FRec.Add('T13 a damaged history file is exit 1 and names the line', (R.ExitCode = 1) and R.StdErr.Contains('line 3 of the history file'), 'rc ' + IntToStr(R.ExitCode));
 
     // T14
-    R:= TT2m.Eng(Fx, ['metrics', '--db', Db, '--top', '2']);
+    R:= TTwinKit.Eng(Fx, ['metrics', '--db', Db, '--top', '2']);
     FRec.Add('T14 text: total line, cut tables, both sections', (R.ExitCode = 0) and TRegEx.IsMatch(R.StdOut, 'total: 3 unit\(s\), 10 class\(es\) of which 2 interface\(s\), 17 routine\(s\)') and TRegEx.IsMatch(R.StdOut, 'routines: 17, the 2 with the highest cyclomatic value') and TRegEx.IsMatch(R.StdOut, 'repeated parameter groups') and TRegEx.IsMatch(R.StdOut, 'interface\s+uMetShapes\.IOnly') and TRegEx.IsMatch(R.StdOut, 'one implementor / one descendant \(counted inside this index\): 2'), 'rc ' + IntToStr(R.ExitCode));  // dl:ok boolean-expression-complexity@f0cd -- REVIEWED 2026-12-04 DTEST2m: conjunction of the runner check conditions
-    var R0: TDLRunResult:= TT2m.Eng(Fx, ['metrics', '--db', Db, '--top', '0', '--level', 'routine']);
+    var R0: TDLRunResult:= TTwinKit.Eng(Fx, ['metrics', '--db', Db, '--top', '0', '--level', 'routine']);
     var Listed: Integer:= 0;
     for var Ln: string in R0.StdOut.Split([#10]) do
       if TRegEx.IsMatch(Ln, 'uMet\w+\.pas:\d+\s*$') and TRegEx.IsMatch(Ln, '^\s+\d+\s+\d+\s+1\s') then
@@ -300,8 +300,8 @@ begin
     FRec.Add('T14 --top 0 lists every routine', (R0.ExitCode = 0) and TRegEx.IsMatch(R0.StdOut, 'routines: 17\r?\n') and (Listed = 17), 'rc ' + IntToStr(R0.ExitCode) + ' listed ' + IntToStr(Listed));  // dl:ok large-magic-number@24bb, magic-literal@24bb -- REVIEWED 2026-12-04 DTEST2m: expected value copied from the runner check
 
     // T15
-    var A1: string:= TT2m.Eng(Fx, ['metrics', '--db', Db, '--json']).StdOut;
-    var B1: string:= TT2m.Eng(Fx, ['metrics', '--db', Db, '--json']).StdOut;
+    var A1: string:= TTwinKit.Eng(Fx, ['metrics', '--db', Db, '--json']).StdOut;
+    var B1: string:= TTwinKit.Eng(Fx, ['metrics', '--db', Db, '--json']).StdOut;
     FRec.Add('T15 two runs give the same bytes', (A1 = B1) and (Length(A1) > 1000), 'length ' + IntToStr(Length(A1)));  // dl:ok magic-literal@8963 -- REVIEWED 2026-12-04 DTEST2m: expected value copied from the runner check
   finally
     Doc.Free;

@@ -32,14 +32,14 @@ implementation
 
 uses
   System.SysUtils,
-  DLT.T2m1.Common,
+  DLT.TwinKit,
   System.RegularExpressions;
 
 /// <summary>Messages of the try-except-swallowed findings of one fixture file.</summary>
 function Msgs(pFx: TC4Fx; const pName: string): TArray<string>;
 begin
   Result:= nil;
-  for var F: TMFind in TT2m.Lint(pFx, ['lint', pFx.P('fx\' + pName), '--rule', 'try-except-swallowed', '--quiet']) do
+  for var F: TTwinFind in TTwinKit.Lint(pFx, ['lint', pFx.P('fx\' + pName), '--rule', 'try-except-swallowed', '--quiet']) do
     if F.Rule = 'try-except-swallowed' then
       Result:= Result + [F.Msg];
 end;
@@ -53,8 +53,8 @@ begin
     var Vcl: TArray<string>:= Msgs(Fx, 'RF2Vcl.pas');
     FRec.Add('service fixture still fires', Length(Svc) = 1, IntToStr(Length(Svc)));
     FRec.Add('VCL fixture still fires', Length(Vcl) = 1, IntToStr(Length(Vcl)));
-    FRec.Add('service message carries the hint', (Length(Svc) = 1) and TRegEx.IsMatch(Svc[0], 'log file', [roIgnoreCase]) and TRegEx.IsMatch(Svc[0], 'EurekaLog', [roIgnoreCase]) and TRegEx.IsMatch(Svc[0], 'call stack', [roIgnoreCase]), TT2m.Join(Svc));
-    FRec.Add('VCL message has no hint', (Length(Vcl) = 1) and not TRegEx.IsMatch(Vcl[0], 'EurekaLog', [roIgnoreCase]) and not TRegEx.IsMatch(Vcl[0], 'log file', [roIgnoreCase]), TT2m.Join(Vcl));
+    FRec.Add('service message carries the hint', (Length(Svc) = 1) and TRegEx.IsMatch(Svc[0], 'log file', [roIgnoreCase]) and TRegEx.IsMatch(Svc[0], 'EurekaLog', [roIgnoreCase]) and TRegEx.IsMatch(Svc[0], 'call stack', [roIgnoreCase]), TTwinKit.Join(Svc));
+    FRec.Add('VCL message has no hint', (Length(Vcl) = 1) and not TRegEx.IsMatch(Vcl[0], 'EurekaLog', [roIgnoreCase]) and not TRegEx.IsMatch(Vcl[0], 'log file', [roIgnoreCase]), TTwinKit.Join(Vcl));
   finally
     Fx.Free;
   end;

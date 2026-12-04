@@ -32,7 +32,7 @@ implementation
 
 uses
   System.SysUtils,
-  DLT.T2m1.Common,
+  DLT.TwinKit,
   System.IOUtils;
 
 type
@@ -79,27 +79,27 @@ begin
   try
     Fx.CopyFixture('tests\lint-project\taint156b', 'fx');
     var Src: TArray<string>:= TFile.ReadAllLines(Fx.P('fx\uTaint156b.pas'));
-    TT2m.Eng(Fx, ['index', Fx.P('fx'), '--db', Fx.Db]);
+    TTwinKit.Eng(Fx, ['index', Fx.P('fx'), '--db', Fx.Db]);
     var Common: TArray<string>:= ['lint-all', '--db', Fx.Db, '--quiet'];
-    var All: TArray<TMFind>:= TT2m.RulePrefix(TT2m.Lint(Fx, Common + ['--enable', 'taint-log']), 'taint-');
+    var All: TArray<TTwinFind>:= TTwinKit.RulePrefix(TTwinKit.Lint(Fx, Common + ['--enable', 'taint-log']), 'taint-');
     for var P: TPos in Wants do
     begin
       var Ln: Integer:= LineWith(Src, P.Needle);
-      FRec.Add('positive ' + P.What, (Ln > 0) and (Length(TT2m.At(All, P.Rule, Ln)) = 1), 'line ' + IntToStr(Ln) + ' got ' + IntToStr(Length(TT2m.At(All, P.Rule, Ln))));
+      FRec.Add('positive ' + P.What, (Ln > 0) and (Length(TTwinKit.At(All, P.Rule, Ln)) = 1), 'line ' + IntToStr(Ln) + ' got ' + IntToStr(Length(TTwinKit.At(All, P.Rule, Ln))));
     end;
     for var I: Integer:= 0 to High(Negs) do
     begin
       var Ln: Integer:= LineWith(Src, Negs[I]);
       var N: Integer:= 0;
-      for var F: TMFind in All do
+      for var F: TTwinFind in All do
         if F.Line = Ln then
           Inc(N);
       FRec.Add('negative ' + IntToStr(I), (Ln > 0) and (N = 0), 'line ' + IntToStr(Ln) + ' a finding fired: ' + IntToStr(N));
     end;
     FRec.Add('exactly the seven positives', Length(All) = 7, 'got ' + IntToStr(Length(All)));  // dl:ok magic-literal@95d5 -- REVIEWED 2026-12-04 DTEST2m: expected value copied from the runner check
-    var Def: TArray<TMFind>:= TT2m.RulePrefix(TT2m.Lint(Fx, Common), 'taint-');
+    var Def: TArray<TTwinFind>:= TTwinKit.RulePrefix(TTwinKit.Lint(Fx, Common), 'taint-');
     var Logs: Integer:= 0;
-    for var F: TMFind in Def do
+    for var F: TTwinFind in Def do
       if F.Rule = 'taint-log' then
         Inc(Logs);
     FRec.Add('taint-log is OFF by default', Logs = 0, 'fired without --enable');

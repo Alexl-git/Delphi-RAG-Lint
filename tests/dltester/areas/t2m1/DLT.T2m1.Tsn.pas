@@ -32,7 +32,7 @@ implementation
 
 uses
   System.SysUtils,
-  DLT.T2m1.Common,
+  DLT.TwinKit,
   System.IOUtils,
   System.Math,
   System.DateUtils,
@@ -172,13 +172,13 @@ begin
     var DlRepo: string:= Fx.P('app\repo\App.dlrepo');
     var A: string:= Fx.P('app.sqlite');
     var N: string:= Fx.P('norepo.sqlite');
-    var Rr: TDLRunResult:= TT2m.Eng(Fx, ['repo', 'restore', '--in', Fx.P('app\repo\App.txt'), '--repo', DlRepo]);
+    var Rr: TDLRunResult:= TTwinKit.Eng(Fx, ['repo', 'restore', '--in', Fx.P('app\repo\App.txt'), '--repo', DlRepo]);
     FRec.Add('setup repo restore', (Rr.ExitCode = 0) and FileExists(DlRepo), 'rc ' + IntToStr(Rr.ExitCode));
-    FRec.Add('setup index --project', TT2m.Eng(Fx, ['index', '--project', Fx.P('app\App.dproj'), '--db', A]).ExitCode = 0, 'index failed');
-    FRec.Add('setup index with no repository', TT2m.Eng(Fx, ['index', '--project', Fx.P('norepo\App.dproj'), '--db', N]).ExitCode = 0, 'index failed');
+    FRec.Add('setup index --project', TTwinKit.Eng(Fx, ['index', '--project', Fx.P('app\App.dproj'), '--db', A]).ExitCode = 0, 'index failed');
+    FRec.Add('setup index with no repository', TTwinKit.Eng(Fx, ['index', '--project', Fx.P('norepo\App.dproj'), '--db', N]).ExitCode = 0, 'index failed');
 
     // N-A query --name
-    var R: TDLRunResult:= TT2m.Eng(Fx, ['query', '--name', 'NAME', '--db', A, '--json']);
+    var R: TDLRunResult:= TTwinKit.Eng(Fx, ['query', '--name', 'NAME', '--db', A, '--json']);
     var Rows: TJRows:= TJRows.Parse(R.StdOut);
     try
       var RepoRows: TArray<Integer>:= Rows.Idx('kind', 'repo-field');
@@ -190,7 +190,7 @@ begin
         if (Rows.Get(I, 'place') = 'repository') and (Rows.Get(I, 'id') = '0') and SameText(Rows.Get(I, 'file'), DlRepo) and (Rows.Get(I, 'start_line') = '0') then
           Inc(Good);
       end;
-      FRec.Add('N-A1 two repo-field rows', (R.ExitCode = 0) and (Length(RepoRows) = 2) and TT2m.Has(Q, 'CUSTOMERS.NAME') and TT2m.Has(Q, 'SUPPLIERS.NAME') and (Good = 2), 'rc ' + IntToStr(R.ExitCode) + ' repo rows ' + IntToStr(Length(RepoRows)) + ' good ' + IntToStr(Good));
+      FRec.Add('N-A1 two repo-field rows', (R.ExitCode = 0) and (Length(RepoRows) = 2) and TTwinKit.Has(Q, 'CUSTOMERS.NAME') and TTwinKit.Has(Q, 'SUPPLIERS.NAME') and (Good = 2), 'rc ' + IntToStr(R.ExitCode) + ' repo rows ' + IntToStr(Length(RepoRows)) + ' good ' + IntToStr(Good));
       var Sym: Integer:= 0;
       var SymBad: Integer:= 0;
       for var I: Integer:= 0 to Rows.Count - 1 do
@@ -209,7 +209,7 @@ begin
     finally
       Rows.Free;
     end;
-    R:= TT2m.Eng(Fx, ['query', '--name', 'CUSTOMERS', '--db', A, '--json']);
+    R:= TTwinKit.Eng(Fx, ['query', '--name', 'CUSTOMERS', '--db', A, '--json']);
     Rows:= TJRows.Parse(R.StdOut);
     try
       var Tab: TArray<Integer>:= Rows.Idx('kind', 'repo-table');
@@ -217,7 +217,7 @@ begin
     finally
       Rows.Free;
     end;
-    R:= TT2m.Eng(Fx, ['query', '--name', 'customers.name', '--db', A, '--json']);
+    R:= TTwinKit.Eng(Fx, ['query', '--name', 'customers.name', '--db', A, '--json']);
     Rows:= TJRows.Parse(R.StdOut);
     try
       FRec.Add('N-A5 a dotted --name is TABLE.FIELD, case-insensitive', (Length(Rows.Idx('kind', 'repo-field')) = 1) and (R.ExitCode = 0), 'rc ' + IntToStr(R.ExitCode));
@@ -226,7 +226,7 @@ begin
     end;
 
     // N-B text
-    R:= TT2m.Eng(Fx, ['query', '--name', 'NAME', '--db', A]);
+    R:= TTwinKit.Eng(Fx, ['query', '--name', 'NAME', '--db', A]);
     var Lines: TArray<string>:= TextLines(R.StdOut);
     var OldHead: Boolean:= (Length(Lines) >= 2) and TRegEx.IsMatch(Lines[0], '^kind\s+name\s+qualified_name$') and TRegEx.IsMatch(Lines[1], '^-{75}$');
     var Body: TArray<string>:= nil;
@@ -251,23 +251,23 @@ begin
     FRec.Add('N-B4 project lines are pre-1.56 lines plus the token', OldOk = Length(ProjLines), 'old ' + IntToStr(OldOk));
 
     // N-C --place
-    R:= TT2m.Eng(Fx, ['query', '--name', 'NAME', '--db', A, '--json', '--place', 'project']);
+    R:= TTwinKit.Eng(Fx, ['query', '--name', 'NAME', '--db', A, '--json', '--place', 'project']);
     Rows:= TJRows.Parse(R.StdOut);
     try
       FRec.Add('N-C1 --place project drops repository rows', (Length(Rows.Idx('place', 'project')) = Rows.Count) and (Rows.Count >= 1) and (R.ExitCode = 0), 'rows ' + IntToStr(Rows.Count));
     finally
       Rows.Free;
     end;
-    R:= TT2m.Eng(Fx, ['query', '--name', 'NAME', '--db', A, '--json', '--place', 'repository']);
+    R:= TTwinKit.Eng(Fx, ['query', '--name', 'NAME', '--db', A, '--json', '--place', 'repository']);
     Rows:= TJRows.Parse(R.StdOut);
     try
       FRec.Add('N-C2 --place repository keeps only repository rows', (Rows.Count = 2) and (Length(Rows.Idx('place', 'repository')) = 2) and (R.ExitCode = 0), 'rows ' + IntToStr(Rows.Count));
     finally
       Rows.Free;
     end;
-    R:= TT2m.Eng(Fx, ['query', '--name', 'NAME', '--db', A, '--place', 'bogus']);
+    R:= TTwinKit.Eng(Fx, ['query', '--name', 'NAME', '--db', A, '--place', 'bogus']);
     FRec.Add('N-C3 --place bogus is exit 2 with the usage line', (R.ExitCode = 2) and R.StdErr.Contains('ERROR: --place accepts library, project, repository'), 'rc ' + IntToStr(R.ExitCode) + ' err ' + R.StdErr);
-    R:= TT2m.Eng(Fx, ['query', '--name', 'NAME', '--db', A, '--json', '--place', 'library']);
+    R:= TTwinKit.Eng(Fx, ['query', '--name', 'NAME', '--db', A, '--json', '--place', 'library']);
     Rows:= TJRows.Parse(R.StdOut);
     try
       FRec.Add('N-C4 --place library with no library index is exit 1, no row', (R.ExitCode = 1) and (Rows.Count = 0), 'rc ' + IntToStr(R.ExitCode));
@@ -276,12 +276,12 @@ begin
     end;
 
     // N-D notes on stderr
-    R:= TT2m.Eng(Fx, ['query', '--name', 'NAME', '--db', A, '--json']);
+    R:= TTwinKit.Eng(Fx, ['query', '--name', 'NAME', '--db', A, '--json']);
     FRec.Add('N-D1 repository copy note', TRegEx.IsMatch(R.StdErr, '^repository: copy from \d{4}-\d\d-\d\d \d\d:\d\d of ', [roMultiLine]), R.StdErr);
     FRec.Add('N-D2 library: not configured, stdout stays one JSON document', TRegEx.IsMatch(R.StdErr, '^library: not configured', [roMultiLine]) and TJRows.IsJson(R.StdOut), R.StdErr);
-    R:= TT2m.Eng(Fx, ['query', '--name', 'NAME', '--db', A, '--json', '--place', 'project']);
+    R:= TTwinKit.Eng(Fx, ['query', '--name', 'NAME', '--db', A, '--json', '--place', 'project']);
     FRec.Add('N-D3 --place project prints no repository or library note', not R.StdErr.Contains('repository:') and not R.StdErr.Contains('library:'), R.StdErr);
-    R:= TT2m.Eng(Fx, ['query', '--name', 'NAME', '--db', N, '--json']);
+    R:= TTwinKit.Eng(Fx, ['query', '--name', 'NAME', '--db', N, '--json']);
     Rows:= TJRows.Parse(R.StdOut);
     try
       FRec.Add('N-D4 repository: not configured, no repository row', TRegEx.IsMatch(R.StdErr, '^repository: not configured', [roMultiLine]) and (Length(Rows.Idx('place', 'repository')) = 0), R.StdErr);
@@ -291,14 +291,14 @@ begin
     var LibDb: string:= Fx.P('lib\library-Win64.sqlite');
     TDirectory.CreateDirectory(Fx.P('lib'));
     TFile.Copy(N, LibDb, True);
-    R:= TT2m.Eng(Fx, ['query', '--name', 'TfrmMain', '--db', A, '--db', LibDb, '--json']);
+    R:= TTwinKit.Eng(Fx, ['query', '--name', 'TfrmMain', '--db', A, '--db', LibDb, '--json']);
     Rows:= TJRows.Parse(R.StdOut);
     try
       FRec.Add('N-D5 library rows carry place library, after the project rows', (Length(Rows.Idx('place', 'library')) >= 1) and not R.StdErr.Contains('library: not configured') and (Rows.Count > 0) and (Rows.Get(Rows.Count - 1, 'place') = 'library'), 'rows ' + IntToStr(Rows.Count));
     finally
       Rows.Free;
     end;
-    R:= TT2m.Eng(Fx, ['query', '--name', 'TfrmMain', '--db', A, '--db', LibDb, '--json', '--place', 'project']);
+    R:= TTwinKit.Eng(Fx, ['query', '--name', 'TfrmMain', '--db', A, '--db', LibDb, '--json', '--place', 'project']);
     Rows:= TJRows.Parse(R.StdOut);
     try
       FRec.Add('N-D6 --place project with a library index has no library row', (Length(Rows.Idx('place', 'project')) = Rows.Count) and (Rows.Count >= 1), 'rows ' + IntToStr(Rows.Count));
@@ -308,14 +308,14 @@ begin
     var Old: TDateTime:= TFile.GetLastWriteTimeUtc(DlRepo);
     TFile.SetLastWriteTimeUtc(DlRepo, IncMinute(Old, 5));  // dl:ok magic-literal@ef7a -- REVIEWED 2026-12-04 DTEST2m: expected value copied from the runner check
     try
-      R:= TT2m.Eng(Fx, ['query', '--name', 'NAME', '--db', A, '--json']);
+      R:= TTwinKit.Eng(Fx, ['query', '--name', 'NAME', '--db', A, '--json']);
       FRec.Add('N-D7 a touched repository file gives the stale note with the refresh command', TRegEx.IsMatch(R.StdErr, '^repository: copy from .* is stale \(.* changed since\); refresh: drag-lint index --project ', [roMultiLine]), R.StdErr);
     finally
       TFile.SetLastWriteTimeUtc(DlRepo, Old);
     end;
 
     // T-A query --text
-    R:= TT2m.Eng(Fx, ['query', '--text', 'Customer name', '--db', A, '--json']);
+    R:= TTwinKit.Eng(Fx, ['query', '--text', 'Customer name', '--db', A, '--json']);
     Rows:= TJRows.Parse(R.StdOut);
     try
       var Good: Integer:= 0;
@@ -327,23 +327,23 @@ begin
     finally
       Rows.Free;
     end;
-    R:= TT2m.Eng(Fx, ['query', '--text', 'NAME', '--db', A, '--json', '--source', 'pas']);
+    R:= TTwinKit.Eng(Fx, ['query', '--text', 'NAME', '--db', A, '--json', '--source', 'pas']);
     Rows:= TJRows.Parse(R.StdOut);
     try
       FRec.Add('T-A2 a .pas literal row has place project', (Rows.Count >= 1) and (Length(Rows.Idx('place', 'project')) = Rows.Count) and (R.ExitCode = 0), 'rows ' + IntToStr(Rows.Count));
     finally
       Rows.Free;
     end;
-    R:= TT2m.Eng(Fx, ['query', '--text', 'Customer name', '--db', A, '--json', '--place', 'project']);
+    R:= TTwinKit.Eng(Fx, ['query', '--text', 'Customer name', '--db', A, '--json', '--place', 'project']);
     Rows:= TJRows.Parse(R.StdOut);
     try
       FRec.Add('T-A3 --place project drops the repository text rows', Length(Rows.Idx('source', 'repo')) = 0, 'repo rows');
     finally
       Rows.Free;
     end;
-    R:= TT2m.Eng(Fx, ['query', '--text', 'Customer name', '--db', A, '--place', 'bogus']);
+    R:= TTwinKit.Eng(Fx, ['query', '--text', 'Customer name', '--db', A, '--place', 'bogus']);
     FRec.Add('T-A4 --place bogus is exit 2', R.ExitCode = 2, 'rc ' + IntToStr(R.ExitCode));
-    R:= TT2m.Eng(Fx, ['query', '--text', 'Customer name', '--db', A]);
+    R:= TTwinKit.Eng(Fx, ['query', '--text', 'Customer name', '--db', A]);
     Lines:= TextLines(R.StdOut);
     var TextHit: string:= '';
     for var S: string in Lines do
@@ -357,14 +357,14 @@ begin
 
     // F-A find-unit
     var Join: string:= Fx.P('app\uJoin.pas');
-    R:= TT2m.Eng(Fx, ['find-unit', '--name', 'CopyName', '--in', Join, '--db', A, '--json']);
+    R:= TTwinKit.Eng(Fx, ['find-unit', '--name', 'CopyName', '--in', Join, '--db', A, '--json']);
     Rows:= TJRows.Parse(R.StdOut);
     try
       FRec.Add('F-A1 find-unit --json edit carries place project', (R.ExitCode = 0) and (Rows.Count >= 1) and (Rows.Get(0, 'place') = 'project') and (Rows.Get(0, 'unit') = 'uTools'), 'rc ' + IntToStr(R.ExitCode));
     finally
       Rows.Free;
     end;
-    R:= TT2m.Eng(Fx, ['find-unit', '--name', 'CopyName', '--in', Join, '--db', A]);
+    R:= TTwinKit.Eng(Fx, ['find-unit', '--name', 'CopyName', '--in', Join, '--db', A]);
     Lines:= TextLines(R.StdOut);
     var Dry: Integer:= 0;
     for var S: string in Lines do
@@ -372,31 +372,31 @@ begin
         Inc(Dry);
     FRec.Add('F-A2 Dry run line plus place=project', Dry = 1, R.StdOut);
     FRec.Add('F-A3 no repository note', not R.StdErr.Contains('repository:'), R.StdErr);
-    R:= TT2m.Eng(Fx, ['find-unit', '--name', 'CopyName', '--in', Join, '--db', A, '--place', 'repository']);
+    R:= TTwinKit.Eng(Fx, ['find-unit', '--name', 'CopyName', '--in', Join, '--db', A, '--place', 'repository']);
     FRec.Add('F-A4 --place repository resolves nothing, exit 1', R.ExitCode = 1, 'rc ' + IntToStr(R.ExitCode));
-    R:= TT2m.Eng(Fx, ['find-unit', '--name', 'CopyName', '--in', Join, '--db', A, '--place', 'bogus']);
+    R:= TTwinKit.Eng(Fx, ['find-unit', '--name', 'CopyName', '--in', Join, '--db', A, '--place', 'bogus']);
     FRec.Add('F-A5 --place bogus is exit 2', R.ExitCode = 2, 'rc ' + IntToStr(R.ExitCode));
 
     // W1-4 --quiet
-    R:= TT2m.Eng(Fx, ['query', '--name', 'NAME', '--db', A, '--json', '--quiet']);
+    R:= TTwinKit.Eng(Fx, ['query', '--name', 'NAME', '--db', A, '--json', '--quiet']);
     Rows:= TJRows.Parse(R.StdOut);
     try
       FRec.Add('W1-4a query --name --quiet has no notes', not R.StdErr.Contains('repository:') and not R.StdErr.Contains('library:') and TJRows.IsJson(R.StdOut) and (Rows.Count >= 1), R.StdErr);
     finally
       Rows.Free;
     end;
-    R:= TT2m.Eng(Fx, ['query', '--text', 'Customer name', '--db', A, '--json', '--quiet']);
+    R:= TTwinKit.Eng(Fx, ['query', '--text', 'Customer name', '--db', A, '--json', '--quiet']);
     FRec.Add('W1-4b query --text --quiet has no notes', not R.StdErr.Contains('repository:') and not R.StdErr.Contains('library:'), R.StdErr);
-    R:= TT2m.Eng(Fx, ['query', '--name', 'NAME', '--db', N, '--json', '--quiet']);
+    R:= TTwinKit.Eng(Fx, ['query', '--name', 'NAME', '--db', N, '--json', '--quiet']);
     FRec.Add('W1-4c no repository: no not-configured note under --quiet', not R.StdErr.Contains('repository:'), R.StdErr);
-    R:= TT2m.Eng(Fx, ['find-unit', '--name', 'CopyName', '--in', Join, '--db', A, '--quiet']);
+    R:= TTwinKit.Eng(Fx, ['find-unit', '--name', 'CopyName', '--in', Join, '--db', A, '--quiet']);
     Lines:= TextLines(R.StdOut);
     Dry:= 0;
     for var S: string in Lines do
       if S.StartsWith('Dry run: add unit "uTools"') then
         Inc(Dry);
     FRec.Add('W1-4d find-unit --quiet has no library note', not R.StdErr.Contains('library:') and (Dry = 1), R.StdErr);
-    R:= TT2m.Eng(Fx, ['query', '--name', 'NAME', '--db', A, '--json']);
+    R:= TTwinKit.Eng(Fx, ['query', '--name', 'NAME', '--db', A, '--json']);
     FRec.Add('W1-4e control: without --quiet the notes are printed', TRegEx.IsMatch(R.StdErr, '^library: not configured', [roMultiLine]), R.StdErr);
   finally
     Fx.Free;

@@ -1,6 +1,6 @@
-unit DLT.T2l1.Common;
+unit DLT.TwinKit;
 
-/// <summary>Shared helpers of the T2l1 twins (DTEST2l): findings of a lint verb as records, rows of `sql --json` mapped onto their column names, marker lines of fixtures, small list helpers.</summary>
+/// <summary>Shared helpers of the DTEST2j..2m twins (areas t2j1, t2k1, t2l1, t2m1; folded from four identical per-area Common units at INT-166): findings of a lint verb as records, rows of `sql --json` mapped onto their column names, marker lines of fixtures, small list helpers.</summary>
 /// <remarks>Every engine call runs in-process through TDLEngine, one at a time; only stdout is read (the runners discard stderr with 2&gt;$null). Scratch folders come from TC4Fx (DLT.T2c4.Common).</remarks>
 
 interface
@@ -12,7 +12,7 @@ uses
 
 type
   /// <summary>One finding of a lint verb run with --json.</summary>
-  TLFind = record
+  TTwinFind = record
     /// <summary>Rule id.</summary>
     Rule: string;
     /// <summary>File name without folder.</summary>
@@ -29,7 +29,7 @@ type
   end;
 
   /// <summary>Rows of a `sql --json` answer; rows are positional arrays, mapped here onto columns[].name.</summary>
-  TLRows = record
+  TTwinRows = record
     /// <summary>Column names.</summary>
     Cols: TArray<string>;
     /// <summary>Row values as text, one array per row.</summary>
@@ -61,8 +61,8 @@ type
     function OfRoutine(const pCol, pName: string): TArray<Integer>;
   end;
 
-  /// <summary>Static helpers for the T2l1 twins.</summary>
-  TT2l = class  // dl:ok high-response@11be -- REVIEWED 2026-12-04 DTEST2l: static helper class shared by the t2l1 twins, copy of the t2k1 Common
+  /// <summary>Static helpers for the t2j1, t2k1, t2l1 and t2m1 twins.</summary>
+  TTwinKit = class  // dl:ok high-response@7b01 -- REVIEWED 2026-12-03 DTEST2k: static helper class shared by the t2j1/t2k1/t2l1/t2m1 twins (one copy since INT-166)
   public
     /// <summary>Runs one engine verb in-process; the scratch folder is the working directory.</summary>
     /// <param name="pFx">The scratch fixture.</param>
@@ -73,18 +73,18 @@ type
     /// <param name="pFx">The scratch fixture.</param>
     /// <param name="pArgs">Verb and arguments (without --json).</param>
     /// <returns>The findings in output order; empty when no array was printed.</returns>
-    class function Lint(pFx: TC4Fx; const pArgs: array of string): TArray<TLFind>;
+    class function Lint(pFx: TC4Fx; const pArgs: array of string): TArray<TTwinFind>;
     /// <summary>Reads the findings of an engine stdout (from its first [).</summary>
     /// <param name="pText">Engine stdout.</param>
     /// <returns>The findings.</returns>
-    class function FindsOf(const pText: string): TArray<TLFind>;
+    class function FindsOf(const pText: string): TArray<TTwinFind>;
     /// <summary>Runs `sql --db pDb --json --query pQuery` and maps the positional rows onto the column names.</summary>
     /// <param name="pFx">The scratch fixture.</param>
     /// <param name="pDb">Index DB path.</param>
     /// <param name="pQuery">SELECT text.</param>
     /// <param name="pLimit">Value of --limit; empty leaves the default.</param>
     /// <returns>The rows; empty when the answer is not JSON.</returns>
-    class function Sql(pFx: TC4Fx; const pDb, pQuery: string; const pLimit: string = ''): TLRows;
+    class function Sql(pFx: TC4Fx; const pDb, pQuery: string; const pLimit: string = ''): TTwinRows;
     /// <summary>1-based line of the first line holding "{ pMarker }".</summary>
     /// <param name="pLines">Fixture lines.</param>
     /// <param name="pMarker">Marker text between the braces.</param>
@@ -95,16 +95,16 @@ type
     /// <param name="pRule">Rule id.</param>
     /// <param name="pLine">1-based line.</param>
     /// <returns>The matching findings.</returns>
-    class function At(const pAll: TArray<TLFind>; const pRule: string; pLine: Integer): TArray<TLFind>;
+    class function At(const pAll: TArray<TTwinFind>; const pRule: string; pLine: Integer): TArray<TTwinFind>;
     /// <summary>Findings whose rule starts with a prefix.</summary>
     /// <param name="pAll">The findings.</param>
     /// <param name="pPrefix">Rule prefix.</param>
     /// <returns>The matching findings.</returns>
-    class function RulePrefix(const pAll: TArray<TLFind>; const pPrefix: string): TArray<TLFind>;
+    class function RulePrefix(const pAll: TArray<TTwinFind>; const pPrefix: string): TArray<TTwinFind>;
     /// <summary>The "file:line rule" keys of findings.</summary>
     /// <param name="pAll">The findings.</param>
     /// <returns>One key per finding, in order.</returns>
-    class function Keys(const pAll: TArray<TLFind>): TArray<string>;
+    class function Keys(const pAll: TArray<TTwinFind>): TArray<string>;
     /// <summary>Every fixture line that carries the marker "// FIRE pRule" as "file:line rule", files in name order.</summary>
     /// <param name="pDir">Folder of the fixture sources.</param>
     /// <param name="pRule">Rule id.</param>
@@ -156,17 +156,17 @@ uses
 const
   Latin1CodePage = 28591;
 
-function TLFind.Key: string;
+function TTwinFind.Key: string;
 begin
   Result:= FileName + ':' + IntToStr(Line) + ' ' + Rule;
 end;
 
-function TLRows.Count: Integer;
+function TTwinRows.Count: Integer;
 begin
   Result:= Length(Rows);
 end;
 
-function TLRows.Cell(pRow: Integer; const pCol: string): string;
+function TTwinRows.Cell(pRow: Integer; const pCol: string): string;
 begin
   Result:= '';
   for var I: Integer:= 0 to High(Cols) do
@@ -174,7 +174,7 @@ begin
       Exit(Rows[pRow][I]);
 end;
 
-function TLRows.Idx(const pPairs: array of string): TArray<Integer>;
+function TTwinRows.Idx(const pPairs: array of string): TArray<Integer>;
 begin
   Result:= nil;
   for var R: Integer:= 0 to High(Rows) do
@@ -192,12 +192,12 @@ begin
   end;
 end;
 
-function TLRows.Has(const pPairs: array of string): Boolean;
+function TTwinRows.Has(const pPairs: array of string): Boolean;
 begin
   Result:= Length(Idx(pPairs)) > 0;
 end;
 
-function TLRows.OfRoutine(const pCol, pName: string): TArray<Integer>;
+function TTwinRows.OfRoutine(const pCol, pName: string): TArray<Integer>;
 begin
   Result:= nil;
   for var R: Integer:= 0 to High(Rows) do
@@ -205,7 +205,7 @@ begin
       Result:= Result + [R];
 end;
 
-function TLRows.CountWhere(const pPairs: array of string): Integer;
+function TTwinRows.CountWhere(const pPairs: array of string): Integer;
 begin
   Result:= 0;
   for var R: Integer:= 0 to High(Rows) do
@@ -223,12 +223,12 @@ begin
   end;
 end;
 
-class function TT2l.Eng(pFx: TC4Fx; const pArgs: array of string): TDLRunResult;
+class function TTwinKit.Eng(pFx: TC4Fx; const pArgs: array of string): TDLRunResult;
 begin
   Result:= TDLEngine.Run(pArgs, pFx.Work);
 end;
 
-class function TT2l.Lint(pFx: TC4Fx; const pArgs: array of string): TArray<TLFind>;
+class function TTwinKit.Lint(pFx: TC4Fx; const pArgs: array of string): TArray<TTwinFind>;
 begin
   var A: TArray<string>:= nil;
   for var S: string in pArgs do
@@ -237,7 +237,7 @@ begin
   Result:= FindsOf(Eng(pFx, A).StdOut);
 end;
 
-class function TT2l.FindsOf(const pText: string): TArray<TLFind>;
+class function TTwinKit.FindsOf(const pText: string): TArray<TTwinFind>;
 begin
   Result:= nil;
   var B: Integer:= pText.IndexOf('[');
@@ -248,7 +248,7 @@ begin
     if J is TJSONArray then
       for var V: TJSONValue in TJSONArray(J) do
       begin
-        var F: TLFind;
+        var F: TTwinFind;
         F.Rule:= C4Str(V, 'rule_id');
         if F.Rule = '' then
           F.Rule:= C4Str(V, 'rule');
@@ -268,7 +268,7 @@ begin
   end;
 end;
 
-class function TT2l.Sql(pFx: TC4Fx; const pDb, pQuery: string; const pLimit: string): TLRows;
+class function TTwinKit.Sql(pFx: TC4Fx; const pDb, pQuery: string; const pLimit: string): TTwinRows;
 begin
   Result.Cols:= nil;
   Result.Rows:= nil;
@@ -299,7 +299,7 @@ begin
   end;
 end;
 
-class function TT2l.LineOf(const pLines: TArray<string>; const pMarker: string): Integer;
+class function TTwinKit.LineOf(const pLines: TArray<string>; const pMarker: string): Integer;
 begin
   Result:= 0;
   for var I: Integer:= 0 to High(pLines) do
@@ -307,30 +307,30 @@ begin
       Exit(I + 1);
 end;
 
-class function TT2l.At(const pAll: TArray<TLFind>; const pRule: string; pLine: Integer): TArray<TLFind>;
+class function TTwinKit.At(const pAll: TArray<TTwinFind>; const pRule: string; pLine: Integer): TArray<TTwinFind>;
 begin
   Result:= nil;
-  for var F: TLFind in pAll do
+  for var F: TTwinFind in pAll do
     if (F.Rule = pRule) and (F.Line = pLine) then
       Result:= Result + [F];
 end;
 
-class function TT2l.RulePrefix(const pAll: TArray<TLFind>; const pPrefix: string): TArray<TLFind>;
+class function TTwinKit.RulePrefix(const pAll: TArray<TTwinFind>; const pPrefix: string): TArray<TTwinFind>;
 begin
   Result:= nil;
-  for var F: TLFind in pAll do
+  for var F: TTwinFind in pAll do
     if F.Rule.StartsWith(pPrefix) then
       Result:= Result + [F];
 end;
 
-class function TT2l.Keys(const pAll: TArray<TLFind>): TArray<string>;
+class function TTwinKit.Keys(const pAll: TArray<TTwinFind>): TArray<string>;
 begin
   Result:= nil;
-  for var F: TLFind in pAll do
+  for var F: TTwinFind in pAll do
     Result:= Result + [F.Key];
 end;
 
-class function TT2l.Wanted(const pDir, pRule: string): TArray<string>;
+class function TTwinKit.Wanted(const pDir, pRule: string): TArray<string>;
 begin
   Result:= nil;
   var Files: TArray<string>:= TDirectory.GetFiles(pDir, '*.pas');
@@ -350,7 +350,7 @@ begin
   end;
 end;
 
-class function TT2l.Has(const pList: TArray<string>; const pItem: string): Boolean;
+class function TTwinKit.Has(const pList: TArray<string>; const pItem: string): Boolean;
 begin
   Result:= False;
   for var S: string in pList do
@@ -358,7 +358,7 @@ begin
       Exit(True);
 end;
 
-class function TT2l.Minus(const pA, pB: TArray<string>): TArray<string>;
+class function TTwinKit.Minus(const pA, pB: TArray<string>): TArray<string>;
 begin
   Result:= nil;
   for var S: string in pA do
@@ -366,7 +366,7 @@ begin
       Result:= Result + [S];
 end;
 
-class function TT2l.Dups(const pList: TArray<string>): TArray<string>;
+class function TTwinKit.Dups(const pList: TArray<string>): TArray<string>;
 begin
   Result:= nil;
   for var N: Integer:= 0 to High(pList) do
@@ -375,12 +375,12 @@ begin
         Result:= Result + [pList[N]];
 end;
 
-class function TT2l.Join(const pList: TArray<string>): string;
+class function TTwinKit.Join(const pList: TArray<string>): string;
 begin
   Result:= string.Join(', ', pList);
 end;
 
-class procedure TT2l.CompareFire(pRec: TC4Rec; pFx: TC4Fx; const pId, pDb, pCfg, pSrc, pRule: string);
+class procedure TTwinKit.CompareFire(pRec: TC4Rec; pFx: TC4Fx; const pId, pDb, pCfg, pSrc, pRule: string);
 begin
   var Want: TArray<string>:= Wanted(pSrc, pRule);
   var Args: TArray<string>:= ['lint-all', '--db', pDb];
@@ -394,7 +394,7 @@ begin
   pRec.Add(pId + ' silent', Length(Extra) = 0, 'false findings: ' + Join(Extra));
 end;
 
-class procedure TT2l.CopyOne(pFx: TC4Fx; const pRepoRel, pSub: string);
+class procedure TTwinKit.CopyOne(pFx: TC4Fx; const pRepoRel, pSub: string);
 begin
   TDirectory.CreateDirectory(pFx.P(pSub));
   TFile.Copy(TDLPaths.Repo(pRepoRel), TPath.Combine(pFx.P(pSub), ExtractFileName(pRepoRel)), True);

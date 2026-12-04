@@ -34,7 +34,7 @@ uses
   System.SysUtils,
   System.IOUtils,
   System.Generics.Collections,
-  DLT.T2j1.Common;
+  DLT.TwinKit;
 
 /// <summary>The sorted-unique "file:line rule" findings of every .pas of pSrc linted one by one with a config; pRule filters (empty = all rules).</summary>
 function FoundSet(pFx: TC4Fx; const pSrc, pCfg, pRule: string): TArray<string>;
@@ -47,8 +47,8 @@ begin
     var A: TArray<string>:= ['lint', F, '--config', pCfg, '--json'];
     if pRule <> '' then
       A:= A + ['--rule', pRule];
-    for var X: TJFind in TT2j.FindsOf(TT2j.Eng(pFx, A).StdOut) do
-      if ((pRule = '') or (X.Rule = pRule)) and not TT2j.Has(Result, X.Key) then
+    for var X: TTwinFind in TTwinKit.FindsOf(TTwinKit.Eng(pFx, A).StdOut) do
+      if ((pRule = '') or (X.Rule = pRule)) and not TTwinKit.Has(Result, X.Key) then
         Result:= Result + [X.Key];
   end;
 end;
@@ -60,9 +60,9 @@ begin
   for var S: string in pWant do
     W:= W + [S + ' ' + pRule];
   pRec.Add(pId + '-ctl', Length(W) > 0, 'no firing controls');
-  var Missed: TArray<string>:= TT2j.Minus(W, Got);
-  var Extra: TArray<string>:= TT2j.Minus(Got, W);
-  pRec.Add(pId, (Length(Missed) = 0) and (Length(Extra) = 0), 'missed: ' + TT2j.Join(Missed) + ' extra: ' + TT2j.Join(Extra));
+  var Missed: TArray<string>:= TTwinKit.Minus(W, Got);
+  var Extra: TArray<string>:= TTwinKit.Minus(Got, W);
+  pRec.Add(pId, (Length(Missed) = 0) and (Length(Extra) = 0), 'missed: ' + TTwinKit.Join(Missed) + ' extra: ' + TTwinKit.Join(Extra));
 end;
 
 procedure TDLT2j1DfmrTest.SetupFixture;
@@ -82,8 +82,8 @@ begin
     var Ids: TArray<string>:= nil;
     for var K: string in All do
       Ids:= Ids + [K.Substring(K.IndexOf(' ') + 1)];
-    FRec.Add('off-god', not TT2j.Has(Ids, 'dfm-god-handler'), 'dfm-god-handler is ON by default: ' + TT2j.Join(Ids));
-    FRec.Add('off-overlap', not TT2j.Has(Ids, 'dfm-control-overlap'), 'dfm-control-overlap is ON by default: ' + TT2j.Join(Ids));
+    FRec.Add('off-god', not TTwinKit.Has(Ids, 'dfm-god-handler'), 'dfm-god-handler is ON by default: ' + TTwinKit.Join(Ids));
+    FRec.Add('off-overlap', not TTwinKit.Has(Ids, 'dfm-control-overlap'), 'dfm-control-overlap is ON by default: ' + TTwinKit.Join(Ids));
   finally
     Fx.Free;
   end;

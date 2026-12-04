@@ -32,7 +32,7 @@ implementation
 
 uses
   System.SysUtils,
-  DLT.T2m1.Common,
+  DLT.TwinKit,
   System.IOUtils,
   System.Generics.Collections,
   System.Generics.Defaults,
@@ -188,14 +188,14 @@ begin
     var Dproj: string:= Fx.P('fix\proj\app\SbomApp.dproj');
     var Deliv: string:= Fx.P('fix\delivered\SbomApp.exe.txt');
     var Catalogue: string:= Fx.P('fix\catalogue\');
-    var R: TDLRunResult:= TT2m.Eng(Fx, ['index', Fx.P('fix\proj'), '--db', ProjDb]);
+    var R: TDLRunResult:= TTwinKit.Eng(Fx, ['index', Fx.P('fix\proj'), '--db', ProjDb]);
     FRec.Add('setup: project fixture indexed', R.ExitCode = 0, 'exit ' + IntToStr(R.ExitCode));
-    R:= TT2m.Eng(Fx, ['index', Fx.P('fix\libs'), '--db', LibDb]);
+    R:= TTwinKit.Eng(Fx, ['index', Fx.P('fix\libs'), '--db', LibDb]);
     FRec.Add('setup: library fixture indexed', R.ExitCode = 0, 'exit ' + IntToStr(R.ExitCode));
     var HashBefore: string:= THashSHA2.GetHashStringFromFile(ProjDb);
 
     // 1: the document (project index + library index, shipped catalogue)
-    R:= TT2m.Eng(Fx, ['sbom', '--project', Dproj, '--db', ProjDb, '--library-db', LibDb]);
+    R:= TTwinKit.Eng(Fx, ['sbom', '--project', Dproj, '--db', ProjDb, '--library-db', LibDb]);
     FRec.Add('1 exit 0', R.ExitCode = 0, 'exit ' + IntToStr(R.ExitCode) + ' ' + R.StdErr);
     var J: TJSONValue:= TJSONObject.ParseJSONValue(R.StdOut);
     FRec.Add('1 stdout parses as JSON', J <> nil, 'not JSON');
@@ -263,7 +263,7 @@ begin
     end;
 
     // P1: positive control, --library-db none
-    R:= TT2m.Eng(Fx, ['sbom', '--project', Dproj, '--db', ProjDb, '--library-db', 'none']);
+    R:= TTwinKit.Eng(Fx, ['sbom', '--project', Dproj, '--db', ProjDb, '--library-db', 'none']);
     var J1: TJSONValue:= TJSONObject.ParseJSONValue(R.StdOut);
     try
       FRec.Add('P1 exit 0, parses', (R.ExitCode = 0) and (J1 <> nil), 'exit ' + IntToStr(R.ExitCode));
@@ -277,7 +277,7 @@ begin
     end;
 
     // P2: positive control, another --catalogue
-    R:= TT2m.Eng(Fx, ['sbom', '--project', Dproj, '--db', ProjDb, '--library-db', LibDb, '--catalogue', Catalogue + 'acme.json']);
+    R:= TTwinKit.Eng(Fx, ['sbom', '--project', Dproj, '--db', ProjDb, '--library-db', LibDb, '--catalogue', Catalogue + 'acme.json']);
     var J2: TJSONValue:= TJSONObject.ParseJSONValue(R.StdOut);
     try
       FRec.Add('P2 exit 0, parses', (R.ExitCode = 0) and (J2 <> nil), 'exit ' + IntToStr(R.ExitCode) + ' ' + R.StdErr);
@@ -290,7 +290,7 @@ begin
     end;
 
     // P3: --exe and --app-version
-    R:= TT2m.Eng(Fx, ['sbom', '--project', Dproj, '--db', ProjDb, '--library-db', LibDb, '--exe', Deliv, '--app-version', '1.2.3']);
+    R:= TTwinKit.Eng(Fx, ['sbom', '--project', Dproj, '--db', ProjDb, '--library-db', LibDb, '--exe', Deliv, '--app-version', '1.2.3']);
     var J3: TJSONValue:= TJSONObject.ParseJSONValue(R.StdOut);
     try
       FRec.Add('P3 exit 0, parses', (R.ExitCode = 0) and (J3 <> nil), 'exit ' + IntToStr(R.ExitCode) + ' ' + R.StdErr);
@@ -301,22 +301,22 @@ begin
     finally
       J3.Free;
     end;
-    R:= TT2m.Eng(Fx, ['sbom', '--project', Dproj, '--db', ProjDb, '--library-db', LibDb, '--exe', Fx.P('no-such.exe')]);
+    R:= TTwinKit.Eng(Fx, ['sbom', '--project', Dproj, '--db', ProjDb, '--library-db', LibDb, '--exe', Fx.P('no-such.exe')]);
     FRec.Add('P3 a missing --exe is a failure with no document', (R.ExitCode = 1) and (R.StdOut.Trim = '') and R.StdErr.Contains('not found', True), 'exit ' + IntToStr(R.ExitCode));
 
     // P4: --out
     var OutFile: string:= Fx.P('SbomApp.cdx.json');
-    R:= TT2m.Eng(Fx, ['sbom', '--project', Dproj, '--db', ProjDb, '--library-db', LibDb, '--out', OutFile]);
+    R:= TTwinKit.Eng(Fx, ['sbom', '--project', Dproj, '--db', ProjDb, '--library-db', LibDb, '--out', OutFile]);
     FRec.Add('P4 exit 0, file written', (R.ExitCode = 0) and FileExists(OutFile), 'exit ' + IntToStr(R.ExitCode) + ' ' + R.StdErr);
     var OutFile2: string:= Fx.P('SbomApp2.cdx.json');
-    var R2: TDLRunResult:= TT2m.Eng(Fx, ['sbom', '--project', Dproj, '--db', ProjDb, '--library-db', LibDb, '--output', OutFile2]);
+    var R2: TDLRunResult:= TTwinKit.Eng(Fx, ['sbom', '--project', Dproj, '--db', ProjDb, '--library-db', LibDb, '--output', OutFile2]);
     FRec.Add('P4 the canonical --output spelling works as --out does', (R2.ExitCode = 0) and FileExists(OutFile2), 'exit ' + IntToStr(R2.ExitCode) + ' ' + R2.StdErr);
     if FileExists(OutFile) then
     begin
       var Bytes: TBytes:= TFile.ReadAllBytes(OutFile);
       FRec.Add('P4 UTF-8 without BOM', not ((Length(Bytes) > 1) and (Bytes[0] = $EF) and (Bytes[1] = $BB)), 'BOM');  // dl:ok magic-literal@e058 -- REVIEWED 2026-12-04 DTEST2m: expected value copied from the runner check
       var J4: TJSONValue:= TJSONObject.ParseJSONValue(TFile.ReadAllText(OutFile));
-      var JRef: TJSONValue:= TJSONObject.ParseJSONValue(TT2m.Eng(Fx, ['sbom', '--project', Dproj, '--db', ProjDb, '--library-db', LibDb]).StdOut);
+      var JRef: TJSONValue:= TJSONObject.ParseJSONValue(TTwinKit.Eng(Fx, ['sbom', '--project', Dproj, '--db', ProjDb, '--library-db', LibDb]).StdOut);
       try
         FRec.Add('P4 the file parses and carries the same components', (J4 <> nil) and (JRef <> nil) and SameList(Refs(J4), Refs(JRef)), 'differs');
       finally
@@ -327,19 +327,19 @@ begin
     end;
 
     // P5: refusals
-    R:= TT2m.Eng(Fx, ['sbom', '--project', Dproj, '--db', ProjDb, '--map', 'x.map']);
+    R:= TTwinKit.Eng(Fx, ['sbom', '--project', Dproj, '--db', ProjDb, '--map', 'x.map']);
     FRec.Add('P5 --map of a file that does not exist: exit 1, no document', (R.ExitCode = 1) and not R.StdOut.Contains('bomFormat'), 'exit ' + IntToStr(R.ExitCode));
-    R:= TT2m.Eng(Fx, ['sbom', '--project', Dproj, '--db', ProjDb, '--bsi']);
+    R:= TTwinKit.Eng(Fx, ['sbom', '--project', Dproj, '--db', ProjDb, '--bsi']);
     FRec.Add('P5 --bsi writes a document, exit 0', (R.ExitCode = 0) and R.StdOut.Contains('bomFormat'), 'exit ' + IntToStr(R.ExitCode));
-    R:= TT2m.Eng(Fx, ['sbom', '--db', ProjDb]);
+    R:= TTwinKit.Eng(Fx, ['sbom', '--db', ProjDb]);
     FRec.Add('P5 no --project: usage, exit 2', (R.ExitCode = 2) and R.StdErr.Contains('--project'), 'exit ' + IntToStr(R.ExitCode));
-    R:= TT2m.Eng(Fx, ['sbom', '--project', Dproj, '--db', Fx.P('none.sqlite')]);
+    R:= TTwinKit.Eng(Fx, ['sbom', '--project', Dproj, '--db', Fx.P('none.sqlite')]);
     FRec.Add('P5 no index: exit 2, names the index command', (R.ExitCode = 2) and R.StdErr.Contains('index --project') and (R.StdOut.Trim = ''), 'exit ' + IntToStr(R.ExitCode));
-    R:= TT2m.Eng(Fx, ['sbom', '--project', Dproj, '--db', ProjDb, '--library-db', Fx.P('nolib.sqlite')]);
+    R:= TTwinKit.Eng(Fx, ['sbom', '--project', Dproj, '--db', ProjDb, '--library-db', Fx.P('nolib.sqlite')]);
     FRec.Add('P5 a --library-db that does not exist: exit 1, no document', (R.ExitCode = 1) and (R.StdOut.Trim = ''), 'exit ' + IntToStr(R.ExitCode));
-    R:= TT2m.Eng(Fx, ['sbom', '--project', Dproj, '--db', ProjDb, '--library-db', LibDb, '--catalogue', Catalogue + 'bad.json']);
+    R:= TTwinKit.Eng(Fx, ['sbom', '--project', Dproj, '--db', ProjDb, '--library-db', LibDb, '--catalogue', Catalogue + 'bad.json']);
     FRec.Add('P5 a catalogue row with an unknown member: exit 1, named, no document', (R.ExitCode = 1) and R.StdErr.Contains('pathz') and (R.StdOut.Trim = ''), 'exit ' + IntToStr(R.ExitCode) + ' ' + R.StdErr);
-    R:= TT2m.Eng(Fx, ['sbom', '--project', Dproj, '--db', ProjDb, '--library-db', LibDb, '--catalogue', Fx.P('no-catalogue.json')]);
+    R:= TTwinKit.Eng(Fx, ['sbom', '--project', Dproj, '--db', ProjDb, '--library-db', LibDb, '--catalogue', Fx.P('no-catalogue.json')]);
     FRec.Add('P5 a missing catalogue: exit 1, no document', (R.ExitCode = 1) and (R.StdOut.Trim = ''), 'exit ' + IntToStr(R.ExitCode));
 
     // P6: read-only

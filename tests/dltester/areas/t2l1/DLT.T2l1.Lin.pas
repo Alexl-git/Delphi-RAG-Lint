@@ -76,7 +76,7 @@ uses
   System.Generics.Collections,
   System.RegularExpressions,
   DLT.Engine,
-  DLT.T2l1.Common;
+  DLT.TwinKit;
 
 type
   /// <summary>Merged output and exit code of one engine call.</summary>
@@ -95,7 +95,7 @@ const
 /// <summary>Runs the engine and merges stdout and stderr, like the runner's 2&gt;&amp;1.</summary>
 function Run(pFx: TC4Fx; const pArgs: array of string): TLinRes;
 begin
-  var R: TDLRunResult:= TT2l.Eng(pFx, pArgs);
+  var R: TDLRunResult:= TTwinKit.Eng(pFx, pArgs);
   Result.Out:= R.Both;
   Result.Code:= R.ExitCode;
 end;
@@ -300,8 +300,8 @@ begin
     FRec.Add('E1', (E.Code = 0) and Has(E.Out, '(?m)^warning: lineage: skipped \((?!no index)[^\n]+\)\r?$') and not Has(E.Out, 'derived\('), E.Out);
 
     // C: stale / not indexed (LAST: it edits the fixture copy)
-    TT2l.CopyOne(Fx, 'tests\fixtures\v156\LIN2\uLin2b.pas', 'other');
-    TT2l.CopyOne(Fx, 'tests\fixtures\v156\LIN2\uLin2b.dfm', 'other');
+    TTwinKit.CopyOne(Fx, 'tests\fixtures\v156\LIN2\uLin2b.pas', 'other');
+    TTwinKit.CopyOne(Fx, 'tests\fixtures\v156\LIN2\uLin2b.dfm', 'other');
     var Y: string:= Fx.P('y.dlrepo');
     NewRepo(Fx, Y, Ddl);
     var C2: TLinRes:= ReadDfm(Fx, Y, Fx.P('other\uLin2b.dfm'), WithDb);
@@ -358,8 +358,8 @@ begin
       if Fields is TJSONArray then
         for var E: TJSONValue in TJSONArray(Fields) do
           Tf:= Tf + [C4Str(E, 'field')];
-      FRec.Add('G0', TT2l.Has(Tf, 'QTY') and TT2l.Has(Tf, 'PRICE'), TT2l.Join(Tf));
-      FRec.Add('G1', (Length(Tf) > 0) and not TT2l.Has(Tf, 'TOTAL') and not TT2l.Has(Tf, 'NET') and not TT2l.Has(Tf, 'SUMQ'), TT2l.Join(Tf));
+      FRec.Add('G0', TTwinKit.Has(Tf, 'QTY') and TTwinKit.Has(Tf, 'PRICE'), TTwinKit.Join(Tf));
+      FRec.Add('G1', (Length(Tf) > 0) and not TTwinKit.Has(Tf, 'TOTAL') and not TTwinKit.Has(Tf, 'NET') and not TTwinKit.Has(Tf, 'SUMQ'), TTwinKit.Join(Tf));
     finally
       Jo.Free;
     end;
@@ -436,8 +436,8 @@ begin
 
     // item 4: write-dfm leaves a derived field alone
     Fx.CopyFixture('tests\fixtures\v156\LIN2', 'der');
-    TT2l.CopyOne(Fx, 'tests\fixtures\v156\GCR3\der\uDer.pas', 'der');
-    TT2l.CopyOne(Fx, 'tests\fixtures\v156\GCR3\der\uDer.dfm', 'der');
+    TTwinKit.CopyOne(Fx, 'tests\fixtures\v156\GCR3\der\uDer.pas', 'der');
+    TTwinKit.CopyOne(Fx, 'tests\fixtures\v156\GCR3\der\uDer.dfm', 'der');
     var Idx: string:= Fx.P('der.sqlite');
     var Dr: string:= Fx.P('der.dlrepo');
     Run(Fx, ['index', Fx.P('der'), '--db', Idx]);
