@@ -240,6 +240,7 @@ uses
   DRagLint.V165.RCD in '..\lint\v165\DRagLint.V165.RCD.pas',
   DRagLint.Fix.V165.RCA in '..\lint\fixers\DRagLint.Fix.V165.RCA.pas',
   DRagLint.Fix.V165.RCD in '..\lint\fixers\DRagLint.Fix.V165.RCD.pas',
+  DRagLint.Fix.V166.AFA in '..\lint\fixers\DRagLint.Fix.V166.AFA.pas',
   DRagLint.V165.Sonar2 in '..\lint\v165\DRagLint.V165.Sonar2.pas',
   DRagLint.V165.DivZeroFlow in '..\lint\v165\DRagLint.V165.DivZeroFlow.pas',
   DRagLint.V164.NOUI.Support in '..\lint\v164\DRagLint.V164.NOUI.Support.pas',
