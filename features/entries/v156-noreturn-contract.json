@@ -5,7 +5,7 @@
   "owner": "ENGINE",
   "status": "shipped",
   "since": "1.56.0-alpha",
-  "summary": "One rule on the stored noreturn fact: code after a call that never comes back, and a routine that never returns but is not declared noreturn",
+  "summary": "One rule on the stored noreturn fact: code after a call that never comes back, and a routine that never returns but is not declared noreturn; since 1.66 \"declared noreturn but falls off its end\" follows dcc64 W1080 (silent under {$WARN INVALID_NORETURN OFF} / {$WARNINGS OFF}, after a try..finally around a noreturn call, and for a same-unit callee whose implementation header carries noreturn)",
   "intro": "Read this to see what noreturn-contract reports, what it leaves to the compiler (W1080, E2037, E2211) and how the flow graph reads the noreturn fact of the index.",
   "wikiPage": "v156-noreturn-contract",
   "surfaces": [

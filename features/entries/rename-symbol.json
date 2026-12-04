@@ -5,7 +5,7 @@
   "owner": "ENGINE",
   "status": "shipped",
   "since": "0.24.0-alpha",
-  "summary": "Renames a symbol across the whole indexed project",
+  "summary": "Renames a symbol across the whole indexed project; LSP rename: the renameCompileGate setting builds the edits on a scratch mirror first (1.66)",
   "intro": "Read this instead of a text find and replace when a symbol appears in many units. It renames the symbol and every reference the index knows about across the indexed project in one step (Ctrl+Alt+R in the IDE).",
   "wikiPage": "Rename-Symbol",
   "surfaces": [

@@ -6,7 +6,7 @@
   "status": "experimental",
   "since": "1.64.0-alpha",
   "summary": "Plans, builds and verifies a NEW Firebird database from the field repository's schema-8 facts and a source database -- never writes an existing database",
-  "intro": "regen-plan writes a reviewable plan directory (DDL in gbak order, load map, report, plan hash) with data-losing changes BLOCKED until selected by id; regen-verify compares schema facts, procedural objects, rows, content digests, sequences and key indices; --for-swap checks the backup rule and prints the swap card. regen-build (1.65) executes a reviewed plan into a NEW local file: one read-only snapshot of the source, a journal per step, an INCOMPLETE marker and --discard for a failed build, then regen-verify; ARRAY columns are refused.",
+  "intro": "regen-plan writes a reviewable plan directory (DDL in gbak order, load map, report, plan hash) with data-losing changes BLOCKED until selected by id; regen-verify compares schema facts, procedural objects, rows, content digests, sequences and key indices; --for-swap checks the backup rule and prints the swap card. regen-build (1.65) executes a reviewed plan into a NEW local file: one read-only snapshot of the source, a journal per step, an INCOMPLETE marker and --discard for a failed build, then regen-verify; ARRAY columns and SQL dialect 1 databases are refused. 1.66 (RG-C): rehearsed on ORM3 copies; legacy UDFs, orphaned grants, USAGE-on-domain rows, zero-length BLOBs and SQL dialect 1 refusals handled.",
   "wikiPage": "repo-regen-db",
   "surfaces": [
     {
@@ -111,7 +111,7 @@
         }
       ],
       "helpOrder": 135,
-      "help": ["  drag-lint repo regen-build    --plan-dir <plan dir> --target \"<connection of a NEW local file>\" [--source \"<connection>\"] [--seed-dir <folder of TABLE.csv>] [--apply | --discard] [--json]   (internal, 1.65: builds a NEW Firebird database from a reviewed regen-plan directory -- domains, tables, sequences, the data load in ONE read-only snapshot of the source, keys, computed columns, checks, FKs, indices, sequence values, procedural objects, grants, comments -- then runs regen-verify; without --apply a dry run; never writes an existing database or the source; every step goes to <plan>\\journal.txt; a failed build leaves the target marked INCOMPLETE and --discard deletes only a target that plan's journal created; ARRAY columns are refused; exit 0 built and verified, 1 verify findings (dry run: BLOCKED in the plan), 2 refused or failed)"]
+      "help": ["  drag-lint repo regen-build    --plan-dir <plan dir> --target \"<connection of a NEW local file>\" [--source \"<connection>\"] [--seed-dir <folder of TABLE.csv>] [--apply | --discard] [--json]   (internal, 1.65: builds a NEW Firebird database from a reviewed regen-plan directory -- domains, tables, sequences, the data load in ONE read-only snapshot of the source, keys, computed columns, checks, FKs, indices, sequence values, procedural objects, grants, comments -- then runs regen-verify; without --apply a dry run; never writes an existing database or the source; every step goes to <plan>\\journal.txt; a failed build leaves the target marked INCOMPLETE and --discard deletes only a target that plan's journal created; ARRAY columns and SQL dialect 1 databases are refused; exit 0 built and verified, 1 verify findings (dry run: BLOCKED in the plan), 2 refused or failed)"]
     }
   ],
   "audience": "both",

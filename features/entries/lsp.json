@@ -5,7 +5,7 @@
   "owner": "ENGINE",
   "status": "shipped",
   "since": "0.6.0-alpha",
-  "summary": "Starts the LSP (Language Server Protocol) stdio server",
+  "summary": "Starts the LSP (Language Server Protocol) stdio server; client setting renameCompileGate (1.66, default off) builds a rename on a scratch mirror through the compile gate before replying",
   "intro": "Read this when you want hover, completion, go-to-definition and diagnostics in an editor other than RAD Studio. It starts the language server over stdio; the IDE plugin launches it by itself, and it is not the same as the MCP server (serve) used by AI clients.",
   "wikiPage": "lsp",
   "surfaces": [
