@@ -387,7 +387,16 @@ begin
   begin
     var VFact := VConstraint;
     VFact.RefConstraint := ConstraintFactName(pModel, VConstraint.RefConstraint);
-    Result.AddOrSetValue('CONSTRAINT ' + ConstraintFactName(pModel, VConstraint.Name), ConstraintValue(VFact));
+    { TAILS166-F: two identical unnamed constraints share a fact name; count them, a missing duplicate must stay visible }
+    var VKey := 'CONSTRAINT ' + ConstraintFactName(pModel, VConstraint.Name);
+    if Result.ContainsKey(VKey) then
+    begin
+      var VCopy := 2;
+      while Result.ContainsKey(VKey + ' #' + IntToStr(VCopy)) do
+        Inc(VCopy);
+      VKey := VKey + ' #' + IntToStr(VCopy);
+    end;
+    Result.AddOrSetValue(VKey, ConstraintValue(VFact));
   end;
   for VIndex in pModel.Indices do
     Result.AddOrSetValue('INDEX ' + VIndex.Name, IndexValue(VIndex));

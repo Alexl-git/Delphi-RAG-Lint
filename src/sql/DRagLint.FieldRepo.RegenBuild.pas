@@ -548,7 +548,8 @@ var
   procedure EndRow;
   begin
     EndField;
-    if (Length(VRow) = 1) and VarIsNull(VRow[0]) then
+    { a one-column file writes a NULL as an empty line (CsvField): after the header that is a row, not a blank line }
+    if (Length(VRow) = 1) and VarIsNull(VRow[0]) and ((pHeader = nil) or (Length(pHeader) <> 1)) then
     begin
       VRow := nil; { a blank line }
       Exit;

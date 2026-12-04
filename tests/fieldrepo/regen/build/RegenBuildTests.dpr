@@ -271,6 +271,11 @@ begin
   Check('P17 seed CSV: header, quoted separator, doubled quote, NULL vs empty string', (Length(VHeader) = 3)
     and (Length(VRows) = 2) and (VRows[0][1] = 'a,b') and VarIsNull(VRows[0][2]) and (VRows[1][1] = 'say "hi"')
     and not VarIsNull(VRows[1][2]) and (VRows[1][2] = ''));
+  VRows := ParseSeedCsv('A'#13#10'x'#13#10#13#10'y'#13#10, VHeader);
+  Check('P17a one-column seed CSV: an empty line after the header is a NULL row, not a blank line', (Length(VRows) = 3)
+    and VarIsNull(VRows[1][0]) and (VRows[2][0] = 'y'));
+  VRows := ParseSeedCsv('A,B'#13#10#13#10'1,2'#13#10, VHeader);
+  Check('P17b two columns: a blank line is still skipped', Length(VRows) = 1);
   Check('P18 CsvField writes what ParseSeedCsv reads', (CsvField(Null) = '') and (CsvField('a"b') = '"a""b"'));
   Check('P18a CsvField: timestamp keeps its milliseconds', CsvField(VarFromDateTime(EncodeDate(2026, 12, 3) + EncodeTime(4, 5, 6, 789))) = '"2026-12-03 04:05:06.789"');
   Check('P18b CsvField: a float ignores the locale decimal separator', (function: Boolean

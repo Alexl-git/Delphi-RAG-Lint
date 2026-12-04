@@ -396,6 +396,19 @@ begin
     SchemaFactsText(vBack) + '<<>>' + SchemaFactsText(vModel));
   Check('R3 facts text is non-trivial (positive control)', SchemaFactsText(vModel).Contains('COLUMN ORD.TOTAL')
     and SchemaFactsText(vModel).Contains('INDEX IX_ORD_STAMP'));
+  (* TAILS166-F N4: two identical unnamed constraints are two facts, not one *)
+  var vDup := Default(TFbSchemaModel);
+  SetLength(vDup.Constraints, 2);
+  for var vK := 0 to 1 do
+  begin
+    vDup.Constraints[vK].Name := 'INTEG_' + IntToStr(vK + 1);
+    vDup.Constraints[vK].TableName := 'T';
+    vDup.Constraints[vK].Kind := 'UNIQUE';
+    vDup.Constraints[vK].Columns := ['A'];
+  end;
+  var vDupText := SchemaFactsText(vDup);
+  Check('R3a two identical unnamed constraints give two facts (a missing duplicate stays visible)',
+    Length(vDupText.Split(['CONSTRAINT T:UNIQUE:A'])) = 3, vDupText);
   vPath := TPath.Combine(GDir, 'old.dlrepo');
   CreateRepository(vPath, REPO_SCHEMA_VERSION_SLICE2);
   vConn := OpenRepository(vPath, True);
