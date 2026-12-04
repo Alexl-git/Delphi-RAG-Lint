@@ -20464,6 +20464,30 @@ begin
   end;
 end;
 
+/// <summary>1.67 COND-SEL (SPEC-COND-INDEX 2.6): ASymbols without the ones declared in
+/// a conditional copy of a library unit (project_copies) -- vendor code the project
+/// index holds only for its defines, never the project's own.</summary>
+/// <param name="AStore">The project index.</param>
+/// <param name="ASymbols">Candidates.</param>
+/// <returns>ASymbols itself when the index holds no copy.</returns>
+function WithoutCopySymbols(const AStore: ISymbolStore; const ASymbols: TArray<TSymbol>): TArray<TSymbol>;
+var
+  CopyIds: TDictionary<Int64, Boolean>;
+begin
+  Result:= ASymbols;
+  if not AStore.HasProjectCopies then Exit;
+  CopyIds:= TDictionary<Int64, Boolean>.Create;
+  try
+    for var CopyRow: TProjectCopyRow in AStore.GetProjectCopies do CopyIds.AddOrSetValue(CopyRow.FileId, True);
+    if CopyIds.Count = 0 then Exit;
+    Result:= nil;
+    for var S: TSymbol in ASymbols do
+      if not CopyIds.ContainsKey(S.FileId) then Result:= Result + [S];
+  finally
+    CopyIds.Free;
+  end;
+end;
+
 // v0.25: drag-lint find-deadcode [--kind K] [--include-private] [--db PATH]
 // Lists symbols with no callers in the index. Exit 0 if any found, 1 if none,
 // 2 on usage error.
@@ -20477,6 +20501,7 @@ begin
   Store:= OpenReadOnlyStore(AArgs.DbPath, RoOk);
   if (not RoOk) and StaleDbRefusesRun(AArgs, 'find-deadcode', AArgs.DbPath) then Exit(2);
   Symbols:= TDeadCodeFinder.Find(Store, AArgs.Kind, AArgs.IncludePrivate);
+  Symbols:= WithoutCopySymbols(Store, Symbols); { 1.67 COND-SEL: a copy's unused members are the library's }
   if Length(Symbols) > 0 then Writeln(TDeadCodeFinder.RenderText(Symbols, Store));
   Writeln(Format('Found %d dead-code candidate(s)', [Length(Symbols)]));
   if Length(Symbols) > 0 then Result:= 0

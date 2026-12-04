@@ -157,6 +157,11 @@ Check 'S13 document --project (preview) would write no file under lib\' ($dp.Out
 $da = Run $Exe @('document-all', '--db', $DbA)
 Check 'S14 document-all (preview) skips the copy, says so, and would write no file under lib\' (($da.Out -notmatch 'File: .*\\lib\\Lib') -and ($da.Out -match 'doc: skipped 1 conditional copy')) $da.Out
 
+$dcLib = Run $Exe @('find-deadcode', '--db', $LibDb)
+$dcA   = Run $Exe @('find-deadcode', '--db', $DbA)
+Check 'S22 find-deadcode: LibUnit members are dead code in the library index (control), never in ProjA (the copy is library code)' `
+  (($dcLib.Out -match 'TLibThing\.WinOnly') -and ($dcA.Out -notmatch 'TLibThing\.')) "library:`n$($dcLib.Out)`nProjA:`n$($dcA.Out)"
+
 # ---- S: library-stale -- the unit, then an include, edited after the library index ----
 $lu = Join-Path $Lib 'LibUnit.pas'
 $luText = [IO.File]::ReadAllText($lu)
