@@ -30121,6 +30121,7 @@ begin
           JObj.AddPair('file'   , Item.FilePath);
           JObj.AddPair('relPath', Item.RelPath );
           JObj.AddPair('usedBy' , Item.UsedBy  );
+          JObj.AddPair('reason' , Item.StaleReason);  // 1.66 TAILS166: which pattern matched, and its source
           JStale.AddElement(JObj);
         end;
         JRoot.AddPair('stale', JStale);
@@ -30221,8 +30222,10 @@ begin
       Writeln(Format('STALE (%d) - used but looks stale (investigate):', [Length(RR.Stale)]));
       for Item in RR.Stale do
       begin
-        if Item.UsedBy <> '' then Writeln(Format('  %s -> %s   (used by %s)', [Item.UnitName, Item.RelPath, Item.UsedBy]))
-        else Writeln(Format('  %s -> %s', [Item.UnitName, Item.RelPath]));
+        // 1.66 TAILS166: name the matched pattern; an indexes.exclude glob may be wider than the user meant
+        var Why:= if Item.StaleReason <> '' then '   [' + Item.StaleReason + ']' else '';
+        if Item.UsedBy <> '' then Writeln(Format('  %s -> %s   (used by %s)%s', [Item.UnitName, Item.RelPath, Item.UsedBy, Why]))
+        else Writeln(Format('  %s -> %s%s', [Item.UnitName, Item.RelPath, Why]));
       end;
 
       { T-22: the two fixes as commands, each pre-narrowed to the units the
