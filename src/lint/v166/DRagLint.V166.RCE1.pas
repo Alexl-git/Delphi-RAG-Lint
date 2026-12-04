@@ -35,12 +35,6 @@ const
   /// <summary>Rule id: a literal regular expression with nested or duplicated repetition.</summary>
   RULE_REGEX_REDOS = 'regex-redos-literal';
 
-/// <summary>Decides whether a regular expression has nested unbounded repetition or a repeated duplicate alternative.</summary>
-/// <param name="APattern">The pattern text (a decoded literal).</param>
-/// <returns>True when the pattern can backtrack catastrophically in the two shapes the rule knows.</returns>
-/// <remarks>Pure text scan, no regex engine run. Atomic groups and possessive quantifiers are never reported.</remarks>
-function RceRegexIsRedos(const APattern: string): Boolean;
-
 type
   /// <summary>The RC-E rules of the first unit over one parsed unit.</summary>
   /// <remarks>Stateless; class methods only. Never touches the index.</remarks>
@@ -176,6 +170,10 @@ begin
       if (LAlts[I] <> '') and (LAlts[I] = LAlts[J]) then Exit(True);
 end;
 
+/// <summary>Decides whether a regular expression has nested unbounded repetition or a repeated duplicate alternative.</summary>
+/// <param name="APattern">The pattern text (a decoded literal).</param>
+/// <returns>True when the pattern can backtrack catastrophically in the two shapes the rule knows.</returns>
+/// <remarks>Pure text scan, no regex engine run. Atomic groups and possessive quantifiers are never reported.</remarks>
 function RceRegexIsRedos(const APattern: string): Boolean;  // dl:ok cyclomatic-complexity@8708 -- REVIEWED 2026-12-03 v166 RC-E: one pass over the pattern that owns the group stack; splitting it would only pass the stack around
 begin
   Result := False;

@@ -1045,7 +1045,7 @@ function IsOrmGeneratedRegionId(const pRegionId: string): Boolean;
 /// <param name="pVarType">VAR_TYPE of the repository row; letter case does not matter.</param>
 /// <param name="pIsEnum">ISENUM of the row: an enumeration is one byte whatever its VAR_TYPE.</param>
 /// <returns>The kind; obkUnknown for a type the Writer of region 10 does not stream either.</returns>
-function OrmBinKind(const pVarType: string; pIsEnum: Boolean): TOrmBinKind;
+function OrmBinKind(const pVarType: string; pIsEnum: Boolean): TOrmBinKind;  // dl:ok unused-public-symbol@ec30 -- REVIEWED 2026-12-04 INT-166: public on purpose -- tests\fieldrepo\OrmGenTests.dpr asserts the wire form per VAR_TYPE, and it is the ORMT2-C seam (BinFields Kind); the test project is outside this index
 
 /// <summary>Plans repo update-orm: regenerates the DB-RAD regions of i&lt;T&gt;.PAS and
 /// u&lt;T&gt;.PAS in pCodeDir, u&lt;T&gt;_SERVER.PAS in pServerDir and u&lt;T&gt;_CLIENT.PAS in
