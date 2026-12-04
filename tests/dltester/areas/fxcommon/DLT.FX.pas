@@ -100,7 +100,7 @@ begin
   Result.ElapsedMs:= R.ElapsedMs;
 end;
 
-class function TFX.Sql(const pDb, pWork, pQuery: string): TDLSqlResult;
+class function TFX.Sql(const pDb, pWork, pQuery: string): TDLSqlResult;  // dl:ok duplicate-code@525d -- REVIEWED 2026-12-04 INT-166: TFX and TCR are the per-area facades (fxcommon, callresolve); the Sql / CountEq helpers stay per area so each area builds alone
 begin
   var Raw: string:= TDLEngine.Run(['sql', '--db', pDb, '--json', '--limit', '5000', '--query', pQuery], pWork).StdOut;
   var B: Integer:= Raw.IndexOf('{');

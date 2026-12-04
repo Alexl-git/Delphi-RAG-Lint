@@ -10,7 +10,7 @@ uses
 
 type
   /// <summary>run_doc_p3_factsdecay.ps1 twin.</summary>
-  [TestFixture]
+  [TestFixture]  // dl:ok god-class@c018 -- REVIEWED 2026-12-04 INT-166: DUnitX fixture -- one test per runner check over shared arrange helpers; splitting it would split one twin across classes
   [Category('doc2')]
   TDLD2P3FactsDecayTest = class
   strict private

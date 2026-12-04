@@ -158,7 +158,7 @@ begin
     var R: string:= TT2i.Lf(Run1.Both);
     var Code: Integer:= Run1.ExitCode;
     var Inew: string:= ReadAnsi(Iu);
-    FRec.Add('U1', (Code = 0) and not C4Rx(R, 'REFUSED') and C4Rx(R, '1 changed') and Inew.Contains(Hand) and (Inew <> Iold) and (Outside2(Inew) = Outside2(Iold)) and not Inew.Contains('Summary here'), R);  // dl:ok boolean-expression-complexity@b0ac -- REVIEWED 2026-12-03 DTEST2i: the check mirrors the runner
+    FRec.Add('U1', (Code = 0) and not C4Rx(R, 'REFUSED') and C4Rx(R, '1 changed') and Inew.Contains(Hand) and (Inew <> Iold) and (Outside2(Inew) = Outside2(Iold)) and not Inew.Contains('Summary here'), R);  // dl:ok boolean-expression-complexity@ecca -- REVIEWED 2026-12-03 DTEST2i: the check mirrors the runner
     var H: TBytes:= TFile.ReadAllBytes(Iu);
     Run1:= TDLEngine.Run(['repo', 'update-orm', '--repo', Rp, '--code-dir', O, '--table', 'ORDERS', '--no-backup', '--apply'], Fx.Work);
     R:= TT2i.Lf(Run1.Both);
