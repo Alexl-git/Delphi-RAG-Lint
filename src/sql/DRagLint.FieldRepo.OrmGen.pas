@@ -2543,12 +2543,17 @@ begin
   ClassName0:= 'Tmc' + GetFieldName(FLoadedTable);
   pCode.Add(Format('procedure %s.BinWrite(AWriter: TMicBinaryWriter);', [ClassName0]));
   pCode.Add('begin');
+  { a table without a stored column (only calculated ones) streams nothing -- said, so the body is not an empty stub }
+  if Fields = nil then
+    pCode.Add('  { no stored column: nothing to write }');
   for Bin in Fields do
     pCode.Add(BinWriteLine(Bin));
   pCode.Add('end;');
   pCode.Add(' ');
   pCode.Add(Format('procedure %s.BinRead(AReader: TMicBinaryReader);', [ClassName0]));
   pCode.Add('begin');
+  if Fields = nil then
+    pCode.Add('  { no stored column: nothing to read }');
   { the assigned names line up on ':=', as in the hand prototype of ORM3 uFOLDERS }
   Pad:= 0;
   for Bin in Fields do

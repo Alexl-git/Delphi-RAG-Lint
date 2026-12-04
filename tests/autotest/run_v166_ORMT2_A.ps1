@@ -16,6 +16,7 @@
     G5  no locals, no RTTI, no MStreams, no logging in region 19
     G6  the interface uses clause names uMicBinaryStream; EN gets the pair too
     G7  TDate / TTime are written as Double(f) and read with ReadDouble
+    G8  a table without a stored column (NOCOL: one calculated column) gets bodies that say so, not empty stubs
     U1  update-orm over a unit without regions 18 / 19 inserts them (and uMicBinaryStream), bodies = gen-orm's;
         removing the inserted lines gives the old unit back
     U2  a second update-orm writes nothing
@@ -63,9 +64,9 @@ function Without($t, $id) {
   $e = [regex]::Escape($id)
   [regex]::Replace($t, "(?s)\{\`$REGION 'DB-RAD $e(?: hash=[0-9a-f]{16})?'\}\r\n.*?\{\`$ENDREGION 'DB-RAD $e'\}\r\n", '')
 }
-function Field($table, $name, $varType, $asType, $pk, $isEnum, $enumType) {
+function Field($table, $name, $varType, $asType, $pk, $isEnum, $enumType, $calc = 'false') {
   @("[DL_FIELDS_INFO $table|$name]", 'VISIBLE=true', 'TRIGGERED=false', 'BG_COLOR=false', 'FG_COLOR=false', 'UNIQUE_FLAG=false',
-    'FIELD_KIND=1', "PRIMARY_KEY=$pk", 'CUSTOM_TYPE=false', 'ISCALCULATED=false', 'ISLOOKUP=false', "ISENUM=$isEnum",
+    'FIELD_KIND=1', "PRIMARY_KEY=$pk", 'CUSTOM_TYPE=false', "ISCALCULATED=$calc", 'ISLOOKUP=false', "ISENUM=$isEnum",
     "VAR_TYPE=$varType", "FIELD_AS_TYPE=$asType") + $(if ($enumType) { "ENUMTYPE=$enumType" }) + @('')
 }
 try {
@@ -84,7 +85,8 @@ try {
   foreach ($c in $cols) { $rows += (Field 'BINALL' $c[0] $c[1] $c[2] 'false' 'false' '') }
   $rows += (Field 'EN' 'ID' 'Integer' 'AsInteger' 'true' 'false' '') + (Field 'EN' 'STATUS' 'TOrderStatus' 'AsByte' 'false' 'true' 'TOrderStatus')
   $rows += (Field 'DT' 'ID' 'Integer' 'AsInteger' 'true' 'false' '') + (Field 'DT' 'CLOCK' 'TTime' 'AsTime' 'false' 'false' '') + (Field 'DT' 'DAY' 'TDate' 'AsDate' 'false' 'false' '')
-  $n = $cols.Count + 7
+  $rows += (Field 'NOCOL' 'ONLYCALC' 'string' 'AsString' 'false' 'false' '' 'true')
+  $n = $cols.Count + 8
   $out = foreach ($l in [IO.File]::ReadAllLines($bk)) {
     if ($l -match '^#end DL_FIELDS_INFO 0$') { $rows; "#end DL_FIELDS_INFO $n" }
     elseif ($l -match '^#end DL_META (\d+)$') { '[DL_META schema_read_at_utc]', 'META_VALUE=2026-12-04T00:00:00Z', '', "#end DL_META $([int]$Matches[1] + 1)" }
@@ -101,7 +103,7 @@ try {
 
   $o = Join-Path $work 'orm'
   [IO.Directory]::CreateDirectory($o) | Out-Null
-  $r = Run @('repo', 'gen-orm', '--repo', $rp, '--code-dir', $o, '--table', 'BINALL,EN,DT', '--apply', '--no-backup')
+  $r = Run @('repo', 'gen-orm', '--repo', $rp, '--code-dir', $o, '--table', 'BINALL,EN,DT,NOCOL', '--apply', '--no-backup')
   Check 'gen-orm wrote the units' (($r.Code -eq 0) -and (Test-Path (Join-Path $o 'uBINALL.PAS')) -and (Test-Path (Join-Path $o 'uEN.PAS'))) $r.Out
   $u = ReadText (Join-Path $o 'uBINALL.PAS')
   $ue = ReadText (Join-Path $o 'uEN.PAS')
@@ -130,6 +132,14 @@ try {
   $r19d = Region (ReadText (Join-Path $o 'uDT.PAS')) '19'
   Check 'G7 TDate / TTime travel as a Double (the cast keeps clear of the WriteB / Write overloads of TDateTime)' ($r19d.Contains('AWriter.Write(Double(fCLOCK));') -and
     $r19d.Contains('AWriter.Write(Double(fDAY));') -and ($r19d -match '(?m)^  fCLOCK\s*:= AReader\.ReadDouble;\r$') -and ($r19d -match '(?m)^  fDAY\s*:= AReader\.ReadDouble;\r$')) $r19d
+
+  $r19n = Region (ReadText (Join-Path $o 'uNOCOL.PAS')) '19'
+  Check 'G8 a table without a stored column: both bodies say so (no empty stub for empty-procedure-body)' ($r19n.Contains("begin
+  { no stored column: nothing to write }
+end;") -and
+    $r19n.Contains("begin
+  { no stored column: nothing to read }
+end;")) $r19n
 
   # update-orm: a unit as gen-orm wrote it before 1.66 -- no regions 18 / 19, no uMicBinaryStream
   $uo = Join-Path $work 'upd'
