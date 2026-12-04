@@ -144,7 +144,7 @@ begin
       '  JOIN symbols s ON s.id = ce.target_symbol_id' + sLineBreak +
       '  JOIN files f ON f.id = s.file_id' + sLineBreak +
       '  JOIN symbols u ON u.file_id = f.id AND u.kind=''unit''' + sLineBreak +
-      Format(' WHERE r.enclosing_symbol_id = %d AND (%s)', [Sel.Id, LikeSql]) + sLineBreak +
+      Format(' WHERE r.enclosing_symbol_id = %d AND (%s) AND %s', [Sel.Id, LikeSql, Index.CallsOnlySql('ce')]) + sLineBreak +
       ' ORDER BY s.qualified_name');
 
     { ---- the counterpart index, if one was given ---- }

@@ -71,7 +71,7 @@ begin
     '       SELECT r2.enclosing_symbol_id FROM call_edges ce' + sLineBreak +
     '         JOIN refs r2 ON r2.id = ce.ref_id' + sLineBreak +
     '         JOIN symbols s ON s.id = ce.target_symbol_id' + sLineBreak +
-    '        WHERE ' + BoundaryFileSql('s.file_id') + ')' + sLineBreak +
+    '        WHERE ' + BoundaryFileSql('s.file_id') + ' AND ' + pIndex.CallsOnlySql('ce') + ')' + sLineBreak +
     '   AND (''' + TChartsIndex.SqlText(pOnly) + ''' = '''' OR LOWER(tgt.name) = LOWER(''' + TChartsIndex.SqlText(pOnly) + '''))' + sLineBreak +
     ' GROUP BY tgt.qualified_name, tgt.name' + sLineBreak +
     ' ORDER BY LOWER(tgt.name), tgt.qualified_name');

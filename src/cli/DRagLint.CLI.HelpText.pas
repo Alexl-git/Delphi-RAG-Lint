@@ -432,14 +432,16 @@ begin
   Writeln('  drag-lint dump-refs <file> --db PATH   (diagnostic: refs + enclosing_symbol_id attribution)');
   Writeln('  drag-lint doc-drift --qname X --db PATH [--json]   (diagnostic: deterministic doc-vs-code drift findings for one symbol)');
   Writeln('  drag-lint dump-call-edges --db PATH     (diagnostic: resolved call edges: ref_id|target_qname|confidence)');
-  Writeln('  drag-lint find-callees --qname <Foo.Bar> | --name <bare> --db PATH [--db LIBRARY | --library-db LIBRARY] [--json]   (resolved outgoing calls of routine X; --name = every routine of that bare name, each under a # <qname> header when several: one line per call SITE, so a target called N times repeats N times; distinct callees: callgraph --qname X --direction callees --depth 1)');
+  Writeln('  drag-lint find-callees --qname <Foo.Bar> | --name <bare> [--calls-only] --db PATH [--db LIBRARY | --library-db LIBRARY] [--json]   (resolved outgoing calls of routine X; --name = every routine of that bare name, each under a # <qname> header when several: one line per call SITE, so a target called N times repeats N times; distinct callees: callgraph --qname X --direction callees --depth 1)');
   Writeln('                               library-bound callees follow, marked (library; --json rows carry external:true and via edge|oracle.');
   Writeln('                               With no library open the text ends N external (library not open) for the calls one could bind.');
+  Writeln('                               1.68: a routine only ASSIGNED or PASSED there (R.OnPage := Handler, R.Attach(Handler), @Proc) is listed marked [address] (--json "edge": "address"); --calls-only leaves it out (GitHub #24)');
   Writeln('  drag-lint ambiguous-calls [--qname <Foo.Bar>|--in <file>] --db PATH [--json]   (resolver-coverage diagnostic: unresolved/ambiguous call sites)');
-  Writeln('  drag-lint call-path --from <A> --to <B> [--max-depth N] --db PATH [--json]   (shortest resolved call path A -> ... -> B; exit 1 = no path)');
+  Writeln('  drag-lint call-path --from <A> --to <B> [--max-depth N] [--calls-only] --db PATH [--json]   (shortest resolved call path A -> ... -> B; exit 1 = no path)');
   Writeln('                               a hop also follows an interface method to the methods that implement it (dispatch_edges implements; RB-5)');
-  Writeln('  drag-lint callgraph --qname <X> [--direction callers|callees] [--depth N] --db PATH [--json|--format text|json]   (N-deep resolved call tree; cycle-guarded; another --format exits 2 -- dot/mermaid: reverse-calltree)');
-  Writeln('  drag-lint reverse-calltree --qname <X> [--direction callers|callees] [--depth N] [--format text|json|dot|mermaid] [--json] [--output F] --db PATH [--db ...]   (N-deep call tree; callers=who calls X (default), callees=what X calls; cycle-guarded)');
+  Writeln('                               1.68: a routine whose ADDRESS is taken there (R.OnPage := Handler, R.Attach(Handler), @Proc) is an address edge: walked by default, skipped with --calls-only (GitHub #24)');
+  Writeln('  drag-lint callgraph --qname <X> [--direction callers|callees] [--depth N] [--calls-only] --db PATH [--json|--format text|json]   (N-deep resolved call tree; cycle-guarded; another --format exits 2 -- dot/mermaid: reverse-calltree)');
+  Writeln('  drag-lint reverse-calltree --qname <X> [--direction callers|callees] [--depth N] [--calls-only] [--format text|json|dot|mermaid] [--json] [--output F] --db PATH [--db ...]   (N-deep call tree; callers=who calls X (default), callees=what X calls; cycle-guarded)');
   Writeln('  drag-lint proptree --qname <X> [--depth N] [--rules <file>] [--progress-interval S] [--no-to-persistent] [--refs-as-leaves] [--no-write-back] [--min-visibility published|public] [--format text|json] [--json] --db PATH [--db ...]   (recursive deep-property enumerator: flattened dotted paths of a class''s own+inherited properties, recursing into class-typed types; depth = --depth N (an integer >= 1), else the --rules book''s #depth N (1..10), else 5 -- a K-segment path needs depth >= K-1; a bad --depth or #depth exits 2; --refs-as-leaves leaves TComponent-typed properties unexpanded (references, not owned sub-objects); types recovered by the ancestry-bridge are memoized back into the index automatically -- --no-write-back forces a read-only, non-mutating query; --min-visibility filters ' +
     'emitted leaves by effective visibility, default = all, schema proptree/2; --progress-interval S: see PROGRESS below)');
   Writeln('  drag-lint convert-validate --rules <file> [--from <FromType>] [--to <ToType>] [--print-parsed] [--glyph-stitch] [--db PATH ...]   (--glyph-stitch (OFF by default; also errors on a G[I/N] link whose --from class has no glyph-count reader); parse+validate a reFind-superset conversion-rules DSL; checks #link/#default paths against the real --from/--to members, segment by segment with no depth limit (a published leaf; each hop published, or public and class-typed; private never) -- lazily, per class, no tree is built, so --depth and the book''s #depth are ignored here (and by the hidden convert-reemit), though a bad #depth (not 1..10, or a second one) is a line N error, and so is a From-only header (''#convert TFoo -> '' or ''#convert TFoo'': ''#convert TFoo has no To type''; ''#useswap X -> '': ' +
@@ -471,7 +473,7 @@ begin
     'declares one of its inherited / inline .dfm objects (owner ruling Q5), so --apply retypes them; units[] stays in --unit order; text prints ''convert-apply: units run ancestor-first: <names>'' when the order changed; info capability batch_units; 1.33.0: every apply/1 (single or units[]) carries exit_code (that unit''s); a --unit no --db indexes is REFUSED, dry run and --apply alike (reason ''<unit> is not covered by any supplied --db ...''); --progress writes one STDERR line per finished unit, flushed, stdout unchanged, off by default -- {"progress":{"verb":"convert-apply","unit_done":i,"units":N,"unit":"<path>","ok":b,"refused":b,"exit_code":E}} (info capability batch_progress); json has ok=false, refused=true (a JSON bool) and reason = that text -- every other outcome, success or failure, has ' +
     'refused=false and reason '''')');
   Writeln('  drag-lint glyph-vacuum --root DIR [--root DIR ...] --output DIR [--append] [--db PATH ...]   (measure every streamed graphic under the roots before writing a glyph rule: walks .dfm/.fmx, decodes each Picture.Data/Glyph.Data blob (wrapper class, format, width/height/bpp/palette), pairs it with its count property (NumGlyphs and kin), writes instances.tsv + classes.tsv + skipped.tsv + images\ + gallery.html into --output; --append merges into an existing --output; --db only qualifies class_unit / declared count default / runtime_refs)');
-  Writeln('  drag-lint butterfly --qname <X> [--depth N] [--format dot|mermaid|text|json] [--json] [--output F] --db PATH [--db ...]   (composes callers (upward wing) + callees (downward wing) of X into one chart; default format dot)');
+  Writeln('  drag-lint butterfly --qname <X> [--depth N] [--calls-only] [--format dot|mermaid|text|json] [--json] [--output F] --db PATH [--db ...]   (composes callers (upward wing) + callees (downward wing) of X into one chart; default format dot)');
   Writeln('  drag-lint purge-locals --db PATH [--json]   (size escape hatch: drop skLocalVar/skParam symbols + VACUUM; call graph unchanged; re-inflated on next index)');
   Writeln('  drag-lint preprocess-file --in PATH [--define SYM]... [--numeric K=V]... [--include-mode off|defines-only] [--no-near-search] [--tolerances] [--include-sites]   (diagnostic: print {$IFDEF}-resolved source to stdout)');
   Writeln('  drag-lint pp-profile [--dproj PATH] [--platform win32|win64] [--config Release|Debug] [--in <file.pas> [--db <file.sqlite>]]   (diagnostic: print the resolved define profile, one symbol per line; --in prints the profile of the owning project''s active build)');
@@ -1553,9 +1555,10 @@ begin
   end;
   if pVerb = 'find-callees' then
   begin
-    Writeln('  drag-lint find-callees --qname <Foo.Bar> | --name <bare> --db PATH [--db LIBRARY | --library-db LIBRARY] [--json]   (resolved outgoing calls of routine X; --name = every routine of that bare name, each under a # <qname> header when several: one line per call SITE, so a target called N times repeats N times; distinct callees: callgraph --qname X --direction callees --depth 1)');
+    Writeln('  drag-lint find-callees --qname <Foo.Bar> | --name <bare> [--calls-only] --db PATH [--db LIBRARY | --library-db LIBRARY] [--json]   (resolved outgoing calls of routine X; --name = every routine of that bare name, each under a # <qname> header when several: one line per call SITE, so a target called N times repeats N times; distinct callees: callgraph --qname X --direction callees --depth 1)');
     Writeln('                               library-bound callees follow, marked (library; --json rows carry external:true and via edge|oracle.');
     Writeln('                               With no library open the text ends N external (library not open) for the calls one could bind.');
+    Writeln('                               1.68: a routine only ASSIGNED or PASSED there (R.OnPage := Handler, R.Attach(Handler), @Proc) is listed marked [address] (--json "edge": "address"); --calls-only leaves it out (GitHub #24)');
     Exit;
   end;
   if pVerb = 'ambiguous-calls' then
@@ -1565,18 +1568,19 @@ begin
   end;
   if pVerb = 'call-path' then
   begin
-    Writeln('  drag-lint call-path --from <A> --to <B> [--max-depth N] --db PATH [--json]   (shortest resolved call path A -> ... -> B; exit 1 = no path)');
+    Writeln('  drag-lint call-path --from <A> --to <B> [--max-depth N] [--calls-only] --db PATH [--json]   (shortest resolved call path A -> ... -> B; exit 1 = no path)');
     Writeln('                               a hop also follows an interface method to the methods that implement it (dispatch_edges implements; RB-5)');
+    Writeln('                               1.68: a routine whose ADDRESS is taken there (R.OnPage := Handler, R.Attach(Handler), @Proc) is an address edge: walked by default, skipped with --calls-only (GitHub #24)');
     Exit;
   end;
   if pVerb = 'callgraph' then
   begin
-    Writeln('  drag-lint callgraph --qname <X> [--direction callers|callees] [--depth N] --db PATH [--json|--format text|json]   (N-deep resolved call tree; cycle-guarded; another --format exits 2 -- dot/mermaid: reverse-calltree)');
+    Writeln('  drag-lint callgraph --qname <X> [--direction callers|callees] [--depth N] [--calls-only] --db PATH [--json|--format text|json]   (N-deep resolved call tree; cycle-guarded; another --format exits 2 -- dot/mermaid: reverse-calltree)');
     Exit;
   end;
   if pVerb = 'reverse-calltree' then
   begin
-    Writeln('  drag-lint reverse-calltree --qname <X> [--direction callers|callees] [--depth N] [--format text|json|dot|mermaid] [--json] [--output F] --db PATH [--db ...]   (N-deep call tree; callers=who calls X (default), callees=what X calls; cycle-guarded)');
+    Writeln('  drag-lint reverse-calltree --qname <X> [--direction callers|callees] [--depth N] [--calls-only] [--format text|json|dot|mermaid] [--json] [--output F] --db PATH [--db ...]   (N-deep call tree; callers=who calls X (default), callees=what X calls; cycle-guarded)');
     Exit;
   end;
   if pVerb = 'proptree' then
@@ -1632,7 +1636,7 @@ begin
   end;
   if pVerb = 'butterfly' then
   begin
-    Writeln('  drag-lint butterfly --qname <X> [--depth N] [--format dot|mermaid|text|json] [--json] [--output F] --db PATH [--db ...]   (composes callers (upward wing) + callees (downward wing) of X into one chart; default format dot)');
+    Writeln('  drag-lint butterfly --qname <X> [--depth N] [--calls-only] [--format dot|mermaid|text|json] [--json] [--output F] --db PATH [--db ...]   (composes callers (upward wing) + callees (downward wing) of X into one chart; default format dot)');
     Exit;
   end;
   if pVerb = 'purge-locals' then

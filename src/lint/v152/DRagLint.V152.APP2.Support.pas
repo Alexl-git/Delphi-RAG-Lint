@@ -313,7 +313,7 @@ begin
       begin
         Next.Clear;
         for Step in Frontier do
-          for C in AStore.FindResolvedCallers(Step.SymId) do
+          for C in ResolvedCallsOnly(AStore.FindResolvedCallers(Step.SymId)) do
           begin
             if (C.Mode <> '') or (C.Confidence <> CONF_CERTAIN) or (C.FullPath = '') or (C.CallSiteLine <= 0) then Continue;
             if C.EnclosingSymbolId = 0 then

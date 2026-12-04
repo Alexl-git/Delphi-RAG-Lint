@@ -1405,6 +1405,7 @@ begin
     else if A = '--coverage'       then Result.WiringCoverage:= True
     else if (A = '--context') and (i < ParamCount) then begin Inc(i); Result.ContextLines:= StrToIntDef(ParamStr(i), 0); end
     else if A = '--resolved' then Result.Resolved:= True // v14 (D5 T8): find-callers --resolved
+    else if A = '--calls-only' then Result.CallsOnly:= True // 1.68 READ168: tree / path verbs skip address edges
     else if A = '--rw' then Result.UsagesRw:= True
     else if (A = '--receiver-type') and (i < ParamCount) then // 1.65 T14: find-callers
     begin
@@ -9770,6 +9771,8 @@ begin
               { Q-RESOLVED-PATH (owner ruling D1, 2026-11-03): path is the FULL path of the caller's file, so a
                 consumer can open it (file stays the bare name the diffs key on). It sits BEFORE
                 resolution, which stays the LAST key. Omitted when the row has no full path. }
+              { 1.68 READ168 (GitHub #24): a callback row whose site owns an ADDRESS edge says so. }
+              if Row.EdgeKind <> '' then JObj.AddPair('edge', Row.EdgeKind);
               if Row.FullPath <> '' then JObj.AddPair('path', Row.FullPath);
               JObj.AddPair('resolution', Row.Resolution);
               JOut.AddElement(JObj);

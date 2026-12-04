@@ -1293,6 +1293,12 @@ type
     /// out parameter), stored by the calls pass in member_accesses.accessor_kind; '' otherwise.
     /// Filled by FindResolvedCallers' member_accesses arm only.</summary>
     ArgUse           : string;
+    /// <summary>1.68 READ168 (GitHub #24): call_edges.edge_kind of the row -- '' for a call (and on
+    /// every non-call_edges arm), CALL_EDGE_KIND_ADDRESS when the site takes the target's ADDRESS
+    /// (`R.OnPage := HandlePage`) instead of calling it.</summary>
+    /// <remarks>Filled by FindResolvedCallers' call_edges arm; '' on an index written before 1.68
+    /// (no edge_kind column). A consumer that means "calls" skips a non-empty value.</remarks>
+    EdgeKind         : string;
   end;
 
   /// <summary>One property access that ran a METHOD accessor (getter or
@@ -3831,6 +3837,29 @@ function CallSiteRefKindSql(const ARefAlias: string): string;
 /// </remarks>
 function CanBeCallTarget(AKind: TSymbolKind): Boolean;
 
+/// <summary>1.68 READ168 (GitHub #24): the SQL predicate a reader that means "calls" adds over
+/// the call_edges alias AAlias -- `(<alias>.edge_kind IS NULL)` -- so a site that only takes a
+/// routine's ADDRESS (edge_kind CALL_EDGE_KIND_ADDRESS) is not counted as a call.</summary>
+/// <param name="AAlias">The call_edges table alias in the reader's SQL (e.g. 'ce').</param>
+/// <param name="AHasEdgeKind">True when call_edges has the edge_kind column; probe it once per
+/// connection with CallEdgeKindExists (DRagLint.Storage.SQLite).</param>
+/// <returns>A parenthesised predicate, safe after AND; '(1 = 1)' when AHasEdgeKind is False (an
+/// index written before 1.68 holds calls only).</returns>
+function CallsOnlyEdgeSql(const AAlias: string; AHasEdgeKind: Boolean): string;
+
+/// <summary>1.68 READ168 (GitHub #24): AEdges without the ADDRESS edges (EdgeKind <> '') -- the
+/// outgoing CALLS of a routine, for a reader that means "calls" (recursion, raises, taint, init
+/// order, "Calls:" facts).</summary>
+/// <param name="AEdges">Rows of ISymbolStore.GetCallEdgesFromSymbol.</param>
+/// <returns>The call rows, in their original order (a new array; AEdges is not changed).</returns>
+function CallEdgesOnly(const AEdges: TArray<TCallEdge>): TArray<TCallEdge>;
+
+/// <summary>1.68 READ168 (GitHub #24): ACallers without the ADDRESS rows (EdgeKind <> '') -- the
+/// sites that CALL the target, for a reader that means "calls" ("Called from:", effect / taint /
+/// assert rules).</summary>
+/// <param name="ACallers">Rows of ISymbolStore.FindResolvedCallers.</param>
+/// <returns>The other rows, in their original order (member / bound-usage rows are kept).</returns>
+function ResolvedCallsOnly(const ACallers: TArray<TResolvedCaller>): TArray<TResolvedCaller>;
 /// <summary>The System-unit declaration of a Delphi COMPILER INTRINSIC, for
 /// display; '' when AName is not a recognized intrinsic.</summary>
 /// <param name="AName">A called identifier as written at the call site.
@@ -4635,6 +4664,40 @@ begin
   Result:= AKind in [skProcedure, skFunction, skMethod, skConstructor, skDestructor];
 end;
 
+function CallsOnlyEdgeSql(const AAlias: string; AHasEdgeKind: Boolean): string;
+begin
+  Result:= if AHasEdgeKind then '(' + AAlias + '.edge_kind IS NULL)' else '(1 = 1)';
+end;
+
+function CallEdgesOnly(const AEdges: TArray<TCallEdge>): TArray<TCallEdge>;
+var
+  N: Integer;
+begin
+  SetLength(Result, Length(AEdges));
+  N:= 0;
+  for var E in AEdges do
+    if E.EdgeKind = '' then
+    begin
+      Result[N]:= E;
+      Inc(N);
+    end;
+  SetLength(Result, N);
+end;
+
+function ResolvedCallsOnly(const ACallers: TArray<TResolvedCaller>): TArray<TResolvedCaller>;
+var
+  N: Integer;
+begin
+  SetLength(Result, Length(ACallers));
+  N:= 0;
+  for var C in ACallers do
+    if C.EdgeKind = '' then
+    begin
+      Result[N]:= C;
+      Inc(N);
+    end;
+  SetLength(Result, N);
+end;
 class function TDocHandlesOptions.Defaults: TDocHandlesOptions;
 begin
   { The four VCL shapes a Delphi handler shows an error with. A project whose

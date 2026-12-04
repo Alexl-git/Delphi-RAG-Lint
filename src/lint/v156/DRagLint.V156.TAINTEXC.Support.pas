@@ -121,7 +121,7 @@ var
 begin
   if FCallees.TryGetValue(ARoutineId, Result) then Exit;
   Result:= nil;
-  for Edge in FStore.GetCallEdgesFromSymbol(ARoutineId) do
+  for Edge in CallEdgesOnly(FStore.GetCallEdgesFromSymbol(ARoutineId)) do
     if Edge.TargetSymbolId > 0 then Result:= Result + [Edge.TargetSymbolId];
   FCallees.Add(ARoutineId, Result);
 end;

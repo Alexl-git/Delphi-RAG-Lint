@@ -462,7 +462,7 @@ begin
     'WHERE rr.ref_id = r.id ORDER BY rv.id LIMIT 1), 0) AS rvs, ' +
     'COALESCE((SELECT LOWER(rv.name_text) FROM ref_receivers rr JOIN refs rv ON rv.id = rr.receiver_ref_id ' +
     'WHERE rr.ref_id = r.id ORDER BY rv.id LIMIT 1), '''') AS rvn ' +
-    'FROM refs r JOIN call_edges c ON c.ref_id = r.id JOIN files f ON f.id = r.file_id WHERE ' + pWhere +
+    'FROM refs r JOIN call_edges c ON c.ref_id = r.id JOIN files f ON f.id = r.file_id WHERE (' + pWhere + ') AND ' + FIndex.CallsOnlySql('c') +
     ' ORDER BY f.path, r.start_line, r.start_col, r.id');
   try
     for var Row in R do

@@ -62,6 +62,9 @@ type
   /// </remarks>
   TRCallOptions = record
     Depth: Integer;             // remaining levels of callers to expand; default 3
+    /// <summary>1.68 READ168 (--calls-only): True = skip ADDRESS edges (TCallEdge / TResolvedCaller
+    /// EdgeKind <> ''), so the tree follows calls only; False (Default) = walk them too (GitHub #24).</summary>
+    CallsOnly: Boolean;
   end;
 
 /// <summary>Builds the N-deep REVERSE call tree rooted at ARootId: who calls the
@@ -157,6 +160,7 @@ var
       for C in Callers do
       begin
         if C.EnclosingSymbolId <= 0 then Continue;
+        if AOpts.CallsOnly and (C.EdgeKind <> '') then Continue;
         Kids.Add(Expand(C.EnclosingSymbolId, ADepth - 1, ALevel + 1,
           Format('%s:%d', [C.Location, C.CallSiteLine])));
       end;
@@ -218,6 +222,7 @@ var
       for E in Edges do
       begin
         if E.TargetSymbolId <= 0 then Continue;
+        if AOpts.CallsOnly and (E.EdgeKind <> '') then Continue;
         if SeenChild.ContainsKey(E.TargetSymbolId) then Continue; { dedup sibling edges }
         SeenChild.Add(E.TargetSymbolId, True);
         Kids.Add(Expand(E.TargetSymbolId, ADepth - 1, ALevel + 1));

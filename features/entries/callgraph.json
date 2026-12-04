@@ -12,7 +12,7 @@
     {
       "type": "cli",
       "verb": "callgraph",
-      "usage": "drag-lint callgraph --qname <X> [--direction callers|callees] [--depth N] --db PATH [--json|--format text|json] (N-deep resolved call tree; cycle-guarded)",
+      "usage": "drag-lint callgraph --qname <X> [--direction callers|callees] [--depth N] [--calls-only] --db PATH [--json|--format text|json] (N-deep resolved call tree; cycle-guarded)",
       "flags": [
         {
           "name": "--qname",
@@ -26,6 +26,9 @@
           "arg": "N"
         },
         {
+          "name": "--calls-only"
+        },
+        {
           "name": "--db",
           "arg": "PATH"
         },
@@ -37,7 +40,7 @@
         }
       ],
       "helpOrder": 89,
-      "help": ["  drag-lint callgraph --qname <X> [--direction callers|callees] [--depth N] --db PATH [--json|--format text|json]   (N-deep resolved call tree; cycle-guarded; another --format exits 2 -- dot/mermaid: reverse-calltree)"]
+      "help": ["  drag-lint callgraph --qname <X> [--direction callers|callees] [--depth N] [--calls-only] --db PATH [--json|--format text|json]   (N-deep resolved call tree; cycle-guarded; another --format exits 2 -- dot/mermaid: reverse-calltree)"]
     },
     {
       "type": "ide-menu",
