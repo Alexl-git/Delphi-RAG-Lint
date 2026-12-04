@@ -19,4 +19,4 @@ begin
   if Locate('a;b') < 0 then Exit;
 end;
 
-end.
+end.
