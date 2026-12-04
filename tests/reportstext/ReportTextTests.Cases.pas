@@ -160,7 +160,7 @@ const
     'value-origin', 'value-use', 'class-diagram', 'sequence', 'control-flow',
     'sent-not-handled', 'dependency-matrix', 'main-sequence',
     'architecture-delta', 'risk', 'hotspots', 'change-coupling',
-    'container-map', 'field-journey');
+    'container-map', 'field-journey', 'table-relations', 'form-data-map');
 var
   Q: TReportQuestion;
 begin
