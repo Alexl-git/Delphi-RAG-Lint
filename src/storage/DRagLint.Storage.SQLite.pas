@@ -7710,7 +7710,7 @@ begin
       Ins.ParamByName('fid').AsLargeInt  := AToken.FileId;
       Ins.ParamByName('s'  ).AsWideString:= R.Symbol;
       Ins.ParamByName('r'  ).AsInteger   := R.Roles;
-      Ins.ExecSQL;  // dl:ok query-in-loop -- one prepared INSERT per row inside the open file tx, the store's write pattern (PutIncVariants, PutFileFacts)
+      Ins.ExecSQL;  // dl:ok query-in-loop@8875 -- one prepared INSERT per row inside the open file tx, the store's write pattern (PutIncVariants, PutFileFacts)
     end;
   finally
     Ins.Free;
@@ -7790,7 +7790,7 @@ begin
                    'SELECT f.id, :db, :fp, :sy, :at FROM files f WHERE f.path = :p COLLATE NOCASE LIMIT 1';
     FConn.StartTransaction;
     try
-      FConn.ExecSQL('DELETE FROM project_copies');  // dl:ok sql-update-delete-without-where -- the whole table is the selection of THIS run, replaced inside one transaction (the indirect_edges precedent)
+      FConn.ExecSQL('DELETE FROM project_copies');  // dl:ok sql-update-delete-without-where@b3cc -- the whole table is the selection of THIS run, replaced inside one transaction (the indirect_edges precedent)
       for R in ARows do
       begin
         Ins.ParamByName('db').AsWideString:= R.LibraryDb;
@@ -7798,7 +7798,7 @@ begin
         Ins.ParamByName('sy').AsWideString:= R.Symbols;
         Ins.ParamByName('at').AsLargeInt  := R.CopiedAtUnix;
         Ins.ParamByName('p' ).AsWideString:= NormalizeStoredPath(R.Path);
-        Ins.ExecSQL;  // dl:ok query-in-loop -- one prepared INSERT per row inside the open transaction, the store's write pattern
+        Ins.ExecSQL;  // dl:ok query-in-loop@8875 -- one prepared INSERT per row inside the open transaction, the store's write pattern
       end;
       FConn.Commit;
     except

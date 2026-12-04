@@ -29,6 +29,8 @@ function Check([string]$Name, [bool]$Ok, [string]$Detail = '') {
 }
 if (-not (Test-Path $Exe)) { Write-Host "FATAL: exe not found: $Exe" -ForegroundColor Red; exit 2 }
 $Exe = (Resolve-Path $Exe).Path
+. (Join-Path $PSScriptRoot 'lib\EngineCompanions.ps1')
+Assert-EngineCompanions -Exe $Exe   # an exe without its tree-sitter / sqlite DLLs fails every index: say so once (exit 2)
 if (Test-Path $WorkDir) { [IO.Directory]::Delete($WorkDir, $true) }
 $Work = Join-Path $WorkDir 'fx'
 New-Item -ItemType Directory $Work -Force | Out-Null
@@ -154,6 +156,7 @@ Check 'X12 an index without the preprocessor writes neither header nor fingerpri
 
 # ---- P1 / X9: an index built before the bump has no table; the next writable index adds them (additive) ----
 if ($OldExe -and (Test-Path $OldExe)) {
+  Assert-EngineCompanions -Exe $OldExe
   $Fresh = Join-Path $WorkDir 'fx-old'
   New-Item -ItemType Directory $Fresh -Force | Out-Null
   Copy-Item (Join-Path $PSScriptRoot '..\fixtures\cond_index\*') $Fresh -Recurse

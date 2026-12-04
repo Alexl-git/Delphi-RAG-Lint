@@ -1034,7 +1034,7 @@ begin
       else if not ((IsCall and MatchStr(Key, PP_EXPR_VALUE_FUNCS)) or MatchStr(Key, PP_EXPR_KEYWORDS)) then
       begin
         if Key.StartsWith(PP_EXPR_SYSTEM_PREFIX) then Key:= Copy(Key, Length(PP_EXPR_SYSTEM_PREFIX) + 1, MaxInt);
-        if Pos('.', Key) = 0 then Add(Key); // Unit.Name: a constant of another unit, never a define
+        if not Key.Contains('.') then Add(Key); // Unit.Name: a constant of another unit, never a define
       end;
     end
     else

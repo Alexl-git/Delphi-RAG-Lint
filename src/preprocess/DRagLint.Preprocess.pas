@@ -334,7 +334,7 @@ function PPResolveInclude(const AName, ABaseDir: string; ANearSearch: Boolean;
 /// <remarks>Pure. Two answers are comparable only for the same source bytes:
 /// the caller checks the file's sha256 first. PreprocessReport fills
 /// TPPReport.ActiveFp with it, so a caller never recomputes it by hand.</remarks>
-function PPActiveCodeFingerprint(const AOutput: TBytes; const ASites: TArray<TPPIncludeSite>): string;
+function PPActiveCodeFingerprint(const AOutput: TBytes; const ASites: TArray<TPPIncludeSite>): string; // dl:ok unused-public-symbol@7c99 -- REVIEWED 2026-12-04 COND-EXT: public on purpose, the 1.67 project-copy stage (COND-SEL, another unit) fingerprints the library side with it
 
 implementation
 
@@ -697,7 +697,7 @@ begin
   ACtx.IncSeen.Add(LowerCase(Resolved), True);
   try
     Text:= TEncoding.UTF8.GetString(TFile.ReadAllBytes(Resolved));
-  except  // dl:ok try-except-swallowed -- an unreadable or undecodable include contributes no symbol, exactly as an unresolved one; raising here would turn the host's whole preprocess into the raw-text fallback
+  except  // dl:ok try-except-swallowed@bbcb -- an unreadable or undecodable include contributes no symbol, exactly as an unresolved one; raising here would turn the host's whole preprocess into the raw-text fallback
     on E: EStreamError do Exit;
     on E: EEncodingError do Exit;
   end;
