@@ -132,7 +132,7 @@ type
   /// gpProved: build 2 compiled every rewritten source file.
   /// gpNotCompiled: some rewritten source file's hint is missing: the refusal CGateNotCompiled.
   /// </remarks>
-  TGateProof = (gpNone, gpProved, gpNotCompiled);
+  TGateProof = (gpNone, gpProved, gpNotCompiled);  // dl:ok unused-enum-value@4832 -- REVIEWED 2026-12-04 INT-166: GATE-A -- gpNone is the zero value Default(TGateOutcome) carries when no rewritten file can carry a proof or build 2 never ran (remarks above); no code needs to name it
 
   /// <summary>What WriteAll wrote and everything RollBack needs to undo it.</summary>
   /// <remarks>
@@ -370,7 +370,7 @@ function BuildEnvBat: string;
 /// <exception cref="ECompileGateCancelled">A stand-down request was taken.</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.CycleFix.AllIteration (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.CycleFix.NextGroup (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.CycleFix.RerunAfterReindex (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.CycleFix.VerifyAfterCore (DRagLint.CLI.CycleFix.pas), DRagLint.Refactor.CompileGate.RunMsBuild (DRagLint.Refactor.CompileGate.pas) (+2 more)</para>
+/// <para>Called from: DRagLint.CLI.CycleFix.AllIteration (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.CycleFix.NextGroup (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.CycleFix.RerunAfterReindex (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.CycleFix.VerifyAfterCore (DRagLint.CLI.CycleFix.pas), DRagLint.Refactor.CompileGate.RunMsBuild (DRagLint.Refactor.CompileGate.pas) (+3 more)</para>
 /// <para>Calls: AssignProcessToJobObject, Cardinal, CloseHandle, CreateFile, CreateJobObject, CreateProcess, DRagLint.Core.ControlChannel.TControlChannel.RequestEvent, DRagLint.Refactor.CompileGate.ReportWaitProgress, DRagLint.Refactor.CompileGate.StandDownChild, DRagLint.Refactor.CompileGate.TakeStandDown (+16 more)</para>
 /// <para>Returns: -1; Integer(Code)</para>
 /// <para>Complexity: 23 (cyclomatic, outer body), 87 lines (full implementation)</para>

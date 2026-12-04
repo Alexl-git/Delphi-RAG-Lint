@@ -20,9 +20,9 @@ uses
 /// naming the overload count and their lines. Pinned by tests\autotest\run_v166_GH27.ps1.</para>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.CLI.Common.ExplicitDbsExist, DRagLint.CLI.Common.OpenReadOnlyStore, DRagLint.CLI.Common.ReportNotFoundFor, DRagLint.CLI.Common.StaleDbRefusesRun, DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolDoc, DRagLint.Hover.Renderer.RenderHoverJson/2, DRagLint.Hover.Renderer.RenderHoverMarkdown, DRagLint.Hover.Renderer.RenderHoverPlain (+6 more)</para>
+/// <para>Calls: DRagLint.CLI.Common.ExplicitDbsExist, DRagLint.CLI.Common.OpenReadOnlyStore, DRagLint.CLI.Common.ReportNotFoundFor, DRagLint.CLI.Common.StaleDbRefusesRun, DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs, DRagLint.CLI.Hover.PickHoverOverload, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolDoc, DRagLint.Doc.Facts.DocFactsBuildProfile, DRagLint.Hover.Renderer.RenderHoverJson/2 (+9 more)</para>
 /// <para>Returns: 2; 1; 0</para>
-/// <para>Complexity: 23 (cyclomatic, outer body), 113 lines (full implementation)</para>
+/// <para>Complexity: 26 (cyclomatic, outer body), 135 lines (full implementation)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.CLI.Common.ExplicitDbsExist"/>
 /// <seealso cref="DRagLint.CLI.Common.OpenReadOnlyStore"/>

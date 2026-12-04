@@ -12,7 +12,7 @@ interface
 uses
   System.Classes,
   FireDAC.Comp.Client,
-  DRagLint.FieldRepo.OrmGen;
+  DRagLint.FieldRepo.OrmGen;  // dl:ok uses-global-census@d22d -- REVIEWED 2026-12-04 INT-166: ORMT2-C -- the test generator names the same u<T> units, so it reads OrmGen's own file-prefix constant instead of a copy
 
 /// <summary>Plans repo gen-orm-tests: one DUnitX unit Test.BinRoundTrip.&lt;T&gt;.pas per table in pTestsDir.
 /// Each unit fills every stored column of Tmc&lt;T&gt; (a value of its own per column, characters above 127 in

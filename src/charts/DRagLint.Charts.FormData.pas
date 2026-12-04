@@ -73,7 +73,7 @@ type
     FFileId: Integer;
     FPath, FRootName, FRootClass: string;
   public
-    /// <summary>Creates an empty form.</summary>
+    /// <summary>Constructor: an empty form.</summary>
     constructor Create;
     /// <summary>Frees every object.</summary>
     destructor Destroy; override;

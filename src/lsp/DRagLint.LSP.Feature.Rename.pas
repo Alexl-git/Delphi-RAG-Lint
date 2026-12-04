@@ -120,7 +120,7 @@ uses
   , DRagLint.Refactor.Rename
   , DRagLint.Refactor.RenameProof
   , DRagLint.Refactor.TextEdit
-  , DRagLint.Refactor.CompileGate
+  , DRagLint.Refactor.CompileGate  // dl:ok uses-global-census@3e61 -- REVIEWED 2026-12-04 INT-166: GATE-B -- the LSP rename gate bounds each scratch-mirror build through CompileGate.GBuildTimeoutMs (600 s when the server runs without --build-timeout); one deliberate shared setting, not-thread-safe noted for 1.67
   , DRagLint.Refactor.ScratchGate
   , DRagLint.Refactor.ExtractMethod
   ;

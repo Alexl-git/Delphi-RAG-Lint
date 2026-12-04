@@ -48,7 +48,7 @@ type
     Parent: Integer;  // dl:ok public-field@15d3 -- REVIEWED 2026-12-03 v166 RC-E: passive parse-result holder, no invariant to protect
     /// <summary>Property values by lower-case dotted name (Properties.OnChange); strings keep their quotes.</summary>
     Props: TDictionary<string, string>;  // dl:ok public-field@a9f1 -- REVIEWED 2026-12-03 v166 RC-E: passive parse-result holder, no invariant to protect
-    /// <summary>Creates an empty object description.</summary>
+    /// <summary>Constructor: an empty object description.</summary>
     constructor Create;
     /// <summary>Frees the property table.</summary>
     destructor Destroy; override;
@@ -60,7 +60,7 @@ type
   public
     /// <summary>Every object in file order, the root first.</summary>
     Objs: TObjectList<TRceDfmObj>;  // dl:ok public-field@dfbe -- REVIEWED 2026-12-03 v166 RC-E: passive parse-result holder, no invariant to protect
-    /// <summary>Creates an empty list.</summary>
+    /// <summary>Constructor: an empty list.</summary>
     constructor Create;
     /// <summary>Frees the objects.</summary>
     destructor Destroy; override;
