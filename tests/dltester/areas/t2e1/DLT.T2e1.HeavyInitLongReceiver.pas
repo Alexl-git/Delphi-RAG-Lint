@@ -41,6 +41,7 @@ uses
   System.IOUtils,
   System.Classes,
   System.Generics.Collections,
+  System.StrUtils,
   DLT.Json,
   DLT.WorkDir;
 
@@ -52,9 +53,7 @@ begin
   FO:= TT2eOutcomes.Create;
   FWork:= TDLWorkDir.New('heavyrcv');
   var Link: string:= '    .Replace(''@@ABCDEFGHIJKLMNOPQRSTUVWXYZ@@'', ''abcdefghijkl'')' + sLineBreak;
-  var Chain: string:= '';
-  for var I: Integer:= 1 to CHAIN_LINKS do
-    Chain:= Chain + Link;
+  var Chain: string:= DupeString(Link, CHAIN_LINKS);
   var Pre: string:= 'unit %s;' + sLineBreak + 'interface' + sLineBreak + 'implementation' + sLineBreak + 'var S: string;' + sLineBreak + 'initialization' + sLineBreak + '  S' + sLineBreak;
   TT2e.Put(TPath.Combine(FWork, 'System.pas'), 'unit System;' + sLineBreak + 'interface' + sLineBreak + 'implementation' + sLineBreak + 'end.' + sLineBreak);
   TT2e.Put(TPath.Combine(FWork, 'uLong.pas'), Format(Pre, ['uLong']) + Chain + '    .Reset;' + sLineBreak + 'end.' + sLineBreak);

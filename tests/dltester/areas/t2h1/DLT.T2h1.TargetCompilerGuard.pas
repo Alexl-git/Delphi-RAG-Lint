@@ -118,7 +118,7 @@ begin
       ['37', '37', '36', '36', '36', '35', '34', '33', '28', '23', '20', '14', '13']);
     FRec.Add('T1_tokens', Misses = '', Misses);
     var Unk: string:= '';
-    for var Bad: string in ['14.5', '0', '38', 'XE9', 'florence2'] do
+    for var Bad: string in ['14.5', '0', '38', 'XE9', 'florence2'] do  // dl:ok duplicate-code@ba56 -- REVIEWED 2026-12-04 DLINT: parallel test scenarios with the same arrange/run/assert shape, each reading against its own fixture text; a shared helper would move the per-test setup away from the assertion it explains
     begin
       var R: TDLRunResult:= TT2h.Eng(Fx, ['rules', '--json', '--target-compiler', Bad]);
       if not ((R.ExitCode = 2) and C4Rx(R.StdErr, 'unknown version') and C4Rx(R.StdErr, 'accepted:')) then

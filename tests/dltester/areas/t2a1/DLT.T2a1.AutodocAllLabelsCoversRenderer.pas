@@ -15,7 +15,7 @@ uses
 
 type
   /// <summary>run_autodoc_all_labels_covers_renderer.ps1 twin.</summary>
-  [TestFixture]
+  [TestFixture]  // dl:ok high-response@0c17 -- REVIEWED 2026-12-04 DLINT: DUnitX fixture: the response set is the sum of the scenario bodies, each a short arrange/run/assert over the same helpers; the fixture mirrors one twinned runner, splitting it would only spread one scenario list over several classes
   [Category('t2a1')]
   TDLT2a1AutodocAllLabelsCoversRendererTest = class
   strict private
@@ -300,6 +300,7 @@ end;
 procedure TDLT2a1AutodocAllLabelsCoversRendererTest.E1EveryEmittedRegistered;
 begin
   var Bad: string:= '';
+  var Exempt: TArray<string>:= ExemptBareWords;
   for var E: string in FEmitted do
   begin
     var Covered: Boolean:= False;
@@ -309,7 +310,7 @@ begin
         Covered:= True;
         Break;
       end;
-    if (not Covered) and not Has(ExemptBareWords, E.TrimRight) then
+    if (not Covered) and not Has(Exempt, E.TrimRight) then
       Bad:= Bad + '[' + E + '] ';
   end;
   Assert.AreEqual('', Bad, 'E1 every emitted label is registered in ALL_LABELS or on the exemption list; unregistered: ' + Bad);
@@ -318,6 +319,7 @@ end;
 procedure TDLT2a1AutodocAllLabelsCoversRendererTest.E2NoStaleRegistration;
 begin
   var Stale: string:= '';
+  var Legacy: TArray<string>:= LegacyLabels;
   for var R: string in FRegistered do
   begin
     var Hit: Boolean:= False;
@@ -327,7 +329,7 @@ begin
         Hit:= True;
         Break;
       end;
-    if (not Hit) and not Has(LegacyLabels, R) then
+    if (not Hit) and not Has(Legacy, R) then
       Stale:= Stale + '[' + R + '] ';
   end;
   Assert.AreEqual('', Stale, 'E2 every registered label is still emitted by the renderer (no stale registration); stale: ' + Stale);

@@ -10,7 +10,7 @@ uses
 
 type
   /// <summary>Identifies one recorded check of the fixture.</summary>
-  TChkId = (ckP0LintParsed,
+  TChkId = (ckP0LintParsed,  // dl:ok duplicate-global-decl@f3b6 -- REVIEWED 2026-12-04 DLINT: one check-id enum per fixture unit; the members differ per unit (each lists that fixture's own checks), so these are seven different enums that share a name, not one ported twice
     ckP1NoDriftOnUseAlpha,
     ckP1ParamFindingOnBadParam,
     ckP2WrongTagIsDrift,

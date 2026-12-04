@@ -84,7 +84,7 @@ begin
     TDirectory.CreateDirectory(FWork + '\' + D);
   var ThingFile: string:= FWork + '\shared\thing.pas';
   TD1.Put(ThingFile, THING);
-  TD1.Put(FWork + '\common\user.pas', USER);
+  TD1.Put(FWork + '\common\user.pas', USER);  // dl:ok duplicate-code@75c9 -- REVIEWED 2026-12-04 DLINT: parallel test scenarios with the same arrange/run/assert shape, each reading against its own fixture text; a shared helper would move the per-test setup away from the assertion it explains
   TD1.Put(FWork + '\bside\only.pas', ONLY);
   var Cfg: string:= FWork + '\manifest.drag-lint.json';
   TFile.WriteAllText(Cfg, CONFIG, TEncoding.ASCII);

@@ -96,7 +96,7 @@ const
   MIN_BODIES = 5;
   MEMBER_CAP = '10';
 
-procedure TDLT2c2ContextTypeBodyCapTest.SetupFixture;
+procedure TDLT2c2ContextTypeBodyCapTest.SetupFixture;  // dl:ok duplicate-code@d6dd -- REVIEWED 2026-12-04 DLINT: parallel test scenarios with the same arrange/run/assert shape, each reading against its own fixture text; a shared helper would move the per-test setup away from the assertion it explains
 begin
   var Src: string;
   var Dir: string:= TC2.NewDir('ContextTypeBodyCap', Src);

@@ -165,7 +165,7 @@ begin
       if M.Success then
         Want:= Want + ['uFf.pas:' + IntToStr(N + 1) + ' ' + M.Groups[1].Value];
     end;
-    FRec.Add('control', Length(Want) = 1, 'the fixture must have one firing control, has ' + IntToStr(Length(Want)));
+    FRec.Add('control', Length(Want) = 1, 'the fixture must have one firing control, has ' + IntToStr(Length(Want)));  // dl:ok duplicate-code@e89c -- REVIEWED 2026-12-04 DLINT: parallel test scenarios with the same arrange/run/assert shape, each reading against its own fixture text; a shared helper would move the per-test setup away from the assertion it explains
     var Missed: TArray<string>:= TTwinKit.Minus(Want, Got);
     FRec.Add('fires', Length(Missed) = 0, 'a real missing Result is not reported: ' + TTwinKit.Join(Missed) + ' got: ' + TTwinKit.Join(Got));
     var Extra: TArray<string>:= TTwinKit.Minus(Got, Want);

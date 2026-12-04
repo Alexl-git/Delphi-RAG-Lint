@@ -17,7 +17,7 @@ uses
 
 type
   /// <summary>run_in_class_field_bind.ps1 twin.</summary>
-  [TestFixture]
+  [TestFixture]  // dl:ok high-response@01d3 -- REVIEWED 2026-12-04 DLINT: DUnitX fixture: the response set is the sum of the scenario bodies, each a short arrange/run/assert over the same helpers; the fixture mirrors one twinned runner, splitting it would only spread one scenario list over several classes
   [Category('callresolve')]
   TDLCrInClassFieldBindTest = class
   strict private

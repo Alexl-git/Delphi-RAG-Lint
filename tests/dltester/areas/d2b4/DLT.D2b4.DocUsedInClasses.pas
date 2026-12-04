@@ -12,7 +12,7 @@ uses
 
 type
   /// <summary>Used in units / Used in classes split (twin of run_doc_used_in_classes.ps1).</summary>
-  [TestFixture]
+  [TestFixture]  // dl:ok high-response@5a39 -- REVIEWED 2026-12-04 DLINT: DUnitX fixture: the response set is the sum of the scenario bodies, each a short arrange/run/assert over the same helpers; the fixture mirrors one twinned runner, splitting it would only spread one scenario list over several classes
   [Category('d2b4')]
   TDLD2b4DocUsedInClassesTest = class
   strict private

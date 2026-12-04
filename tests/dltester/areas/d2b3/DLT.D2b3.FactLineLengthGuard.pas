@@ -10,7 +10,7 @@ uses
 
 type
   /// <summary>Arms E1, E4, E3, E3b, E3c and E5 of the fact-line-length guard.</summary>
-  [TestFixture]
+  [TestFixture]  // dl:ok god-class@651e, high-response@651e -- REVIEWED 2026-12-04 DLINT: DUnitX fixture: one [Test] method per scenario of the area and the fields are the shared run state (fixture tree, engine result, counters) every scenario reads; splitting would copy the setup into several fixtures and detach the scenarios from the twinned runner they mirror; DUnitX fixture: the response set is the sum of the scenario bodies, each a short arrange/run/assert over the same helpers; the fixture mirrors one twinned runner, splitting it would only spread one scenario list over several classes
   [Category('d2b3')]
   TDLD2b3FactLineLengthGuardTest = class
   strict private

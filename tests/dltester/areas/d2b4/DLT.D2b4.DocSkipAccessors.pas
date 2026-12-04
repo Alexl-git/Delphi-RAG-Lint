@@ -11,7 +11,7 @@ uses
 
 type
   /// <summary>Accessor skipping (twin of run_doc_skip_accessors.ps1).</summary>
-  [TestFixture]
+  [TestFixture]  // dl:ok god-class@979c -- REVIEWED 2026-12-04 DLINT: DUnitX fixture: one [Test] method per scenario of the area and the fields are the shared run state (fixture tree, engine result, counters) every scenario reads; splitting would copy the setup into several fixtures and detach the scenarios from the twinned runner they mirror
   [Category('d2b4')]
   TDLD2b4DocSkipAccessorsTest = class
   strict private

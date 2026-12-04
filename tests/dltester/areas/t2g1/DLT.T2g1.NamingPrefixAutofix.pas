@@ -63,7 +63,7 @@ const
   NO_LIBRARY = 'no platform library for this run';
 
 /// <summary>Runs one WARN case with stderr apart and returns stderr.</summary>
-function WarnCase(pFx: TC4Fx; const pDir, pFile, pText, pCfg, pRule: string; pApply: Boolean): string;
+function WarnCase(pFx: TC4Fx; const pDir, pFile, pText, pCfg, pRule: string; pApply: Boolean): string;  // dl:ok duplicate-code@1a51 -- REVIEWED 2026-12-04 DLINT: parallel test scenarios with the same arrange/run/assert shape, each reading against its own fixture text; a shared helper would move the per-test setup away from the assertion it explains
 begin
   pFx.Put(pDir + '\src\' + pFile, pText);
   pFx.Put(pDir + '\drag-lint-lint.json', pCfg);
@@ -123,7 +123,7 @@ begin
     FRec.Add('GATE: type decl UNCHANGED', TT2g.Cm(AG, 'myclass\s*=\s*class'), AG);
     FRec.Add('GATE: file is byte-identical to the fixture', AG = TYPE_UNIT.Replace(#10, #13#10), 'the gate file drifted from the source fixture');
 
-    TT2g.RunCase(Fx, 'collision', 'CollisionAutofix.pas', COLLISION_UNIT, CFG_PARAM, 'param-name-prefix', True, Code);
+    TT2g.RunCase(Fx, 'collision', 'CollisionAutofix.pas', COLLISION_UNIT, CFG_PARAM, 'param-name-prefix', True, Code);  // dl:ok duplicate-code@652f -- REVIEWED 2026-12-04 DLINT: parallel test scenarios with the same arrange/run/assert shape, each reading against its own fixture text; a shared helper would move the per-test setup away from the assertion it explains
     var AC: string:= Fx.Text('collision\src\CollisionAutofix.pas');
     FRec.Add('COLLISION: index exits 0', TFile.Exists(Fx.P('collision\naming.sqlite')), 'no db');
     FRec.Add('COLLISION: exit code still 0', Code = 0, 'exit=' + IntToStr(Code));
@@ -141,7 +141,7 @@ begin
     FRec.Add('SAMELINE: no stale bare lo/hi', not TT2g.Cm(AS_, '(?<![.\w])lo(?!\w)') and not TT2g.Cm(AS_, '(?<![.\w])hi(?!\w)'), AS_);
     FRec.Add('SAMELINE: no interleaved garbage', not TT2g.Cm(AS_, 'pLopHi') and not TT2g.Cm(AS_, 'pHipLo'), AS_);
 
-    var Dry: string:= TT2g.RunCase(Fx, 'dryrun', 'FieldPrefixAutofix.pas', FIELD_UNIT, CFG_FIELD, 'field-name-prefix', False, Code);
+    var Dry: string:= TT2g.RunCase(Fx, 'dryrun', 'FieldPrefixAutofix.pas', FIELD_UNIT, CFG_FIELD, 'field-name-prefix', False, Code);  // dl:ok duplicate-code@a5c7 -- REVIEWED 2026-12-04 DLINT: parallel test scenarios with the same arrange/run/assert shape, each reading against its own fixture text; a shared helper would move the per-test setup away from the assertion it explains
     var AD: string:= Fx.Text('dryrun\src\FieldPrefixAutofix.pas');
     FRec.Add('DRYRUN: index exits 0', TFile.Exists(Fx.P('dryrun\naming.sqlite')), 'no db');
     FRec.Add('DRYRUN: exit code 0', Code = 0, 'exit=' + IntToStr(Code));

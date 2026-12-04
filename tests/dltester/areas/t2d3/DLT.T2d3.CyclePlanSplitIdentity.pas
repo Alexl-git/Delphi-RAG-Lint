@@ -15,7 +15,7 @@ uses
 
 type
   /// <summary>run_cycle_plan_split_identity.ps1 twin.</summary>
-  [TestFixture]
+  [TestFixture]  // dl:ok high-response@f5fb -- REVIEWED 2026-12-04 DLINT: DUnitX fixture: the response set is the sum of the scenario bodies, each a short arrange/run/assert over the same helpers; the fixture mirrors one twinned runner, splitting it would only spread one scenario list over several classes
   [Category('t2d3')]
   TDLT2d3CyclePlanSplitIdentityTest = class
   strict private
@@ -253,7 +253,7 @@ end;
 
 procedure TDLT2d3CyclePlanSplitIdentityTest.SetupFixture;
 begin
-  FWork:= TDLWorkDir.New('t2d3-plansplit');
+  FWork:= TDLWorkDir.New('t2d3-plansplit');  // dl:ok duplicate-code@a749 -- REVIEWED 2026-12-04 DLINT: parallel test scenarios with the same arrange/run/assert shape, each reading against its own fixture text; a shared helper would move the per-test setup away from the assertion it explains
   var Root: string:= TPath.Combine(FWork, 'circular-demo');
   TDirectory.CreateDirectory(Root);
   for var F: string in TDirectory.GetFiles(TDLPaths.Repo('circular-demo')) do
@@ -295,7 +295,7 @@ procedure TDLT2d3CyclePlanSplitIdentityTest.Dump_OneLinePerCycle;
 begin
   var Facts: TObjectDictionary<Integer, TCycleFacts>:= ParseFacts(FText);
   try
-    Assert.IsTrue((Length(FDump) = 3) and (Facts.Count = 3), 'dump=' + Length(FDump).ToString + ' text=' + Facts.Count.ToString);
+    Assert.IsTrue((Length(FDump) = 3) and (Facts.Count = 3), 'dump=' + Length(FDump).ToString + ' text=' + Facts.Count.ToString);  // dl:ok magic-literal@d0f4 -- REVIEWED 2026-12-04 DLINT: expected value (count, exit code or 1-based index) the assertion pins; a named constant would only restate the assertion
   finally
     Facts.Free;
   end;
@@ -315,7 +315,7 @@ end;
 
 procedure TDLT2d3CyclePlanSplitIdentityTest.Cycle3_Mechanical;
 begin
-  var L: string:= DumpFor(3);
+  var L: string:= DumpFor(3);  // dl:ok magic-literal@63cc -- REVIEWED 2026-12-04 DLINT: ordinal of the planted cycle / fixture entry this test inspects
   Assert.IsTrue((DumpVal(L, 'verdict') = 'mechanical') and (DumpVal(L, 'refusals') = ''),
     '[' + DumpVal(L, 'verdict') + ' / ' + DumpVal(L, 'refusals') + ']');
 end;

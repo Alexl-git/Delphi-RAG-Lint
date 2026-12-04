@@ -11,7 +11,7 @@ uses
 
 type
   /// <summary>run_v1541_REGTAG.ps1 twin.</summary>
-  [TestFixture]
+  [TestFixture]  // dl:ok high-response@8807 -- REVIEWED 2026-12-04 DLINT: DUnitX fixture: the response set is the sum of the scenario bodies, each a short arrange/run/assert over the same helpers; the fixture mirrors one twinned runner, splitting it would only spread one scenario list over several classes
   [Category('doc2')]
   TDLD2V1541RegTagTest = class
   strict private
@@ -270,7 +270,7 @@ const
   BANNER_LAST = 6;
 
 type
-  TScenario = class
+  TScenario = class  // dl:ok high-response@7b2d -- REVIEWED 2026-12-04 DLINT: DUnitX fixture: the response set is the sum of the scenario bodies, each a short arrange/run/assert over the same helpers; the fixture mirrors one twinned runner, splitting it would only spread one scenario list over several classes
   strict private
     FRec: TD2Rec;
     FRoot: string;

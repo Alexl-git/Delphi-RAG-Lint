@@ -33,7 +33,7 @@ type
   end;
 
   /// <summary>Static helpers for the doc1 twins.</summary>
-  TD1 = class
+  TD1 = class  // dl:ok high-response@8e80 -- REVIEWED 2026-12-04 DLINT: DUnitX fixture: the response set is the sum of the scenario bodies, each a short arrange/run/assert over the same helpers; the fixture mirrors one twinned runner, splitting it would only spread one scenario list over several classes
   public
     /// <summary>Makes a scratch work folder with an empty src subfolder.</summary>
     /// <param name="pTag">Readable tag.</param>

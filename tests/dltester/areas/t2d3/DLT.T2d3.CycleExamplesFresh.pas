@@ -80,7 +80,7 @@ uses
   DLT.Engine,
   DLT.T2d1.Common;
 
-function TDLT2d3CycleExamplesFreshTest.CheckDoc(const pDocRel: string): TDocResult;
+function TDLT2d3CycleExamplesFreshTest.CheckDoc(const pDocRel: string): TDocResult;  // dl:ok cyclomatic-complexity@60c1 -- REVIEWED 2026-12-04 DLINT: measured 31 (max 30): one flat run of independent checks over a document; each branch is a separate recorded check, a split would only rename them
 begin
   Result:= Default(TDocResult);
   var DocPath: string:= TDLPaths.Repo(pDocRel);

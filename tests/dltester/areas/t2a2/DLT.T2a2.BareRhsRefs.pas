@@ -74,7 +74,7 @@ begin
     Result:= Result + [StrToInt(Res.Cell(I, 'l'))];
 end;
 
-procedure TT2a2BareRhsRefsTest.SetupFixture;
+procedure TT2a2BareRhsRefsTest.SetupFixture;  // dl:ok duplicate-code@b0eb -- REVIEWED 2026-12-04 DLINT: parallel test scenarios with the same arrange/run/assert shape, each reading against its own fixture text; a shared helper would move the per-test setup away from the assertion it explains
 begin
   FWork:= TDLWorkDir.New('t2a2barerhs');
   var Fix: string:= TPath.Combine(FWork, 'fixture');

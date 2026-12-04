@@ -72,7 +72,7 @@ uses
 const
   FIXTURE_DIR = 'tests\dltester\areas\t2c1\fixtures';
 
-class function TT2c.Stage(const pTag: string; const pFixtures: array of string; out pSrc: string): string;
+class function TT2c.Stage(const pTag: string; const pFixtures: array of string; out pSrc: string): string;  // dl:ok duplicate-code@c20c -- REVIEWED 2026-12-04 DLINT: parallel test scenarios with the same arrange/run/assert shape, each reading against its own fixture text; a shared helper would move the per-test setup away from the assertion it explains
 begin
   Result:= TDLWorkDir.New(pTag);
   pSrc:= TPath.Combine(Result, 'src');
