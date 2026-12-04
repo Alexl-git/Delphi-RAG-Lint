@@ -43,6 +43,8 @@ type
     FTestDirs: TList<string>;
     FFixtureDirs: TList<string>;
     FKept: TList<string>;
+    FUndeleted: TList<string>;
+    FUndeletedTotal: Integer;
     procedure LeaveScope(const pDirs: TList<string>; pFailed: Boolean);
   public
     /// <summary>Creates the run root &lt;pBase&gt;\&lt;pRunId&gt; with its work\ and tmp\ folders.</summary>
@@ -76,6 +78,17 @@ type
     /// <summary>The folders kept for failed tests so far.</summary>
     /// <returns>A copy of the list.</returns>
     function Kept: TArray<string>;
+    /// <summary>Records a folder a delete had to leave behind (a file in it is still held open),
+    /// so the current test's results line can name it; also written to ErrOutput at once.</summary>
+    /// <param name="pNote">One line: the folder and what still holds it (see TDLTemp.Remnant).</param>
+    /// <remarks>1.66 TAILS166-D: TDirectory.Delete skips a file it cannot delete and never raises,
+    /// so a held folder used to vanish from view until the run-end sweep counted it anonymously.</remarks>
+    procedure NoteUndeleted(const pNote: string);
+    /// <summary>The notes recorded since the last call; the list is emptied.</summary>
+    /// <returns>The notes, oldest first; empty when every delete succeeded.</returns>
+    function TakeUndeleted: TArray<string>;
+    /// <summary>Notes recorded in this run so far (never reset by TakeUndeleted).</summary>
+    property UndeletedTotal: Integer read FUndeletedTotal;
     /// <summary>The base folder all runs live under.</summary>
     property Base: string read FBase;
     /// <summary>The run id (yyyymmdd-hhnnss-pid).</summary>
@@ -136,6 +149,11 @@ type
     /// on the test path try briefly and leave the rest to the run end / the exit cleaner).</param>
     /// <returns>True when the folder is gone afterwards.</returns>
     class function DeleteTree(const pDir: string; pTries: Integer = DLT_DELETE_TRIES): Boolean;
+    /// <summary>Names what is still inside a folder a delete could not remove (what holds it).</summary>
+    /// <param name="pDir">The folder.</param>
+    /// <returns>Up to three files or folders (a folder ends in `\`), relative to pDir and
+    /// comma-separated, then ` +N more` when there are more; '' when the folder is gone or empty.</returns>
+    class function Remnant(const pDir: string): string;
     /// <summary>Starts a detached copy of this exe that waits for this process to exit and
     /// then deletes pDir (the run-root remnant the tester's own open handles kept alive).</summary>
     /// <param name="pDir">A run root under the base whose name ends in this process's pid.</param>
@@ -156,7 +174,8 @@ uses
   Winapi.Windows,
   System.Classes,
   System.IOUtils,
-  System.DateUtils;
+  System.DateUtils,
+  System.Math;
 
 const
   NAME_PART_MAX = 40;
@@ -165,6 +184,7 @@ const
   DELETE_RETRY_MS = 200;
   MAX_PATH_LONG = 32767;
   SCOPE_DELETE_TRIES = 2;
+  REMNANT_NAMES = 3; { files Remnant names before `+N more` }
   CLEANUP_SWITCH = '--dltester-cleanup';
   CLEANUP_WAIT_MS = 600000;
   CLEANUP_DIR_ARG = 3;
@@ -229,6 +249,7 @@ begin
   FTestDirs:= TList<string>.Create;
   FFixtureDirs:= TList<string>.Create;
   FKept:= TList<string>.Create;
+  FUndeleted:= TList<string>.Create;
   FBase:= LongPath(ExcludeTrailingPathDelimiter(TPath.GetFullPath(pBase)));
   FRunId:= pRunId;
   FKeepFailed:= pKeepFailed;
@@ -239,6 +260,7 @@ end;
 
 destructor TDLTempRun.Destroy;
 begin
+  FUndeleted.Free;
   FKept.Free;
   FFixtureDirs.Free;
   FTestDirs.Free;
@@ -324,6 +346,29 @@ begin
   TMonitor.Enter(FLock);
   try
     Result:= FKept.ToArray;
+  finally
+    TMonitor.Exit(FLock);
+  end;
+end;
+
+procedure TDLTempRun.NoteUndeleted(const pNote: string);
+begin
+  TMonitor.Enter(FLock);
+  try
+    FUndeleted.Add(pNote);
+    Inc(FUndeletedTotal);
+  finally
+    TMonitor.Exit(FLock);
+  end;
+  Writeln(ErrOutput, 'DLT.Temp: undeleted ', pNote);
+end;
+
+function TDLTempRun.TakeUndeleted: TArray<string>;
+begin
+  TMonitor.Enter(FLock);
+  try
+    Result:= FUndeleted.ToArray;
+    FUndeleted.Clear;
   finally
     TMonitor.Exit(FLock);
   end;
@@ -432,6 +477,23 @@ begin
   Result:= False;
   { Brief callers (a test end, the run end) leave the rest to a later pass and say nothing. }
   if pTries >= DLT_DELETE_TRIES then Writeln(ErrOutput, 'DLT.Temp: could not delete ', pDir, ' -- ', LastError);
+end;
+
+class function TDLTemp.Remnant(const pDir: string): string;
+begin
+  Result:= '';
+  if not TDirectory.Exists(pDir) then Exit;
+  var Items: TArray<string>:= TDirectory.GetFileSystemEntries(pDir, TSearchOption.soAllDirectories, nil);
+  var Root: string:= IncludeTrailingPathDelimiter(pDir);
+  var Names: TArray<string>;
+  SetLength(Names, Min(Length(Items), REMNANT_NAMES));
+  for var I: Integer:= 0 to High(Names) do
+  begin
+    Names[I]:= ExtractRelativePath(Root, Items[I]);
+    if TDirectory.Exists(Items[I]) then Names[I]:= IncludeTrailingPathDelimiter(Names[I]);
+  end;
+  Result:= string.Join(', ', Names);
+  if Length(Items) > REMNANT_NAMES then Result:= Result + Format(' +%d more', [Length(Items) - REMNANT_NAMES]);
 end;
 
 class function TDLTemp.ScheduleDeleteAfterExit(const pDir: string): Boolean;

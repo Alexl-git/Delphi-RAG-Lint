@@ -35,6 +35,8 @@ tests\dltester\Win64\Debug\DLTester1.exe --include:ported --exitbehavior:Continu
   `[SetupFixture]` when the fixture ends) or `TDLWorkDir.New` (under `<root>\work`, deleted at the latest at run end).
   Never a bare TEMP path: `tests\autotest\run_v166_DTEST_HYG_no_bare_temp.ps1` fails on one (`// dl-hyg:ok <why>` for fixture TEXT).
 * `DLTESTER_KEEP_TEMP=1` keeps the folders of FAILED tests only (`DL_KEEP_WORKDIR` is gone).
+* A folder `TDLWorkDir.Drop` cannot delete is REPORTED: `DLT.Temp: undeleted <dir> -- left: <what>` on stderr and
+  `undeleted: ...` in that test's results-line message (a cwd inside it or another process's handle holds it).
 * Results: one line per test appended to `%DLTESTER_RESULTS%` (default `<base>\results.tsv`), framed by RUN-START / RUN-END;
   detail past 200 characters in `failures.log` beside it (4 KB per test); rotated past 20 MB, 3 kept.
 * Progress: `<root>\progress.json` after every test; `DLTester1.exe --status [--pid N]` asks `\\.\pipe\dltester-<pid>`
@@ -45,7 +47,9 @@ tests\dltester\Win64\Debug\DLTester1.exe --include:ported --exitbehavior:Continu
 * **In-process (`TDLEngine.Run(['verb', ...], WorkDir)`)** -- the default. Same exit code, stdout and
   stderr bytes as the CLI process; compiled rule queries are shared across runs
   (`TQueryRuleLoader.ShareCompiled`), so a second `lint` costs ~0.15 s instead of ~1.3-3 s.
-  Not for: verbs that `Halt` (control-channel stand-down, `glob-selftest`, `ignore-selftest`),
+  The tester is an in-process HOST: the engine opens no control channel there (`SetInProcessHost`, 1.66), so a
+  `stop-now` / `shutdown` from another session cannot end the run (`hyg` DLT.Hyg.StandDown).
+  Not for: verbs that `Halt` (`glob-selftest`, `ignore-selftest`), anything about the control channel,
   verbs that read stdin (`serve`, `lsp`), and contracts about the process itself (start-up cost,
   closed pipe, exit-on-parent-death). One Run at a time per process.
 * **Process (`TDLProcess.Run(exe, [...], WorkDir, TimeoutMs)`)** -- the only place that spawns. Job

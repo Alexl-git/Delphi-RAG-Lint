@@ -17,8 +17,13 @@ type
     /// <param name="pTag">A short readable name (fixture / test); made unique by a GUID suffix.</param>
     /// <returns>The absolute path; the folder exists.</returns>
     class function New(const pTag: string): string;
-    /// <summary>Removes a folder made by New (best effort: a file a straggler holds stays).</summary>
-    /// <param name="pDir">The folder; '' is ignored.</param>
+    /// <summary>Removes a folder made by New; a folder it cannot remove is REPORTED, never raised:
+    /// TDLTemp.Run.NoteUndeleted names it and what is left in it (ErrOutput at once, and the current
+    /// test's results line via DLT.RunLogger).</summary>
+    /// <param name="pDir">The folder; '' or a missing folder is ignored.</param>
+    /// <remarks>One attempt, no retry wait (the run end deletes the root again). What keeps a folder:
+    /// a process cwd inside it or a file another process holds (measured 2026-12-04, Windows 11
+    /// build 26300: an open handle of THIS Delphi process did not stop the delete).</remarks>
     class procedure Drop(const pDir: string);
     /// <summary>The per-run folder all New folders sit under: &lt;DLT.Temp run root&gt;\work.</summary>
     /// <returns>The absolute path (created on first use, with the DLT.Temp run).</returns>
@@ -72,12 +77,10 @@ end;
 class procedure TDLWorkDir.Drop(const pDir: string);
 begin
   if (pDir = '') or not TDirectory.Exists(pDir) then Exit;
-  try
-    TDirectory.Delete(pDir, True);
-  except
-    { A straggler holds a file: say so (the run end deletes the root again), never fail the test. }
-    on E: EInOutError do Writeln(ErrOutput, 'DLT.WorkDir: kept ', pDir, ' -- ', E.Message);
-  end;
+  { TDirectory.Delete skips what it cannot delete and never raises: the folder still being there is
+    the only sign. Report it (results line + ErrOutput), never fail the test; the run end retries. }
+  if not TDLTemp.DeleteTree(pDir, 1) then
+    TDLTemp.Run.NoteUndeleted(pDir + ' -- left: ' + TDLTemp.Remnant(pDir));
 end;
 
 class procedure TDLWorkDir.WriteAsciiCrlf(const pPath, pText: string);

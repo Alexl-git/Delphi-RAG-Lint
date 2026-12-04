@@ -5,7 +5,8 @@ unit DLT.Hyg.Temp;
 /// tests only, the run end deleting the root, the crashed-run sweep and the TEMP redirect.</summary>
 /// <remarks>Replaces no PowerShell runner (harness self-test, DTEST-HYG 1.66). Category hyg.
 /// Each test builds a PRIVATE TDLTempRun under its own TDLTemp.NewTestDir folder, so the
-/// process run the tester itself uses is never disturbed.</remarks>
+/// process run the tester itself uses is never disturbed. THygUndeletedTests (1.66 TAILS166-D)
+/// works in the process run (TDLWorkDir lives there) and takes only the undeleted notes it made.</remarks>
 
 interface
 
@@ -43,13 +44,30 @@ type
     [Test] procedure RunRootIsLongPathForShortBase;
   end;
 
+  /// <summary>A folder TDLWorkDir.Drop cannot delete is reported, never silent (1.66 TAILS166-D).</summary>
+  [TestFixture]
+  [Category('hyg')]
+  THygUndeletedTests = class
+  public
+    /// <summary>TDLWorkDir.Drop of a folder something still pins (here: the process cwd in a
+    /// subfolder) reports it -- the note names the folder and what is left in it, the run total
+    /// grows; released, the same Drop deletes it and reports nothing (positive control).
+    /// 1.66 TAILS166-D: Drop used to fail silently (TDirectory.Delete never raises).</summary>
+    [Test] procedure DropReportsHeldFolder;
+    /// <summary>A results-line message carries the undeleted notes after the DUnitX message;
+    /// with no notes it is the DUnitX message unchanged.</summary>
+    [Test] procedure ResultMessageCarriesUndeleted;
+  end;
+
 implementation
 
 uses
   Winapi.Windows,
   System.SysUtils,
   System.IOUtils,
-  DLT.Temp;
+  DLT.Temp,
+  DLT.WorkDir,
+  DLT.RunLogger;
 
 const
   TWO_HOURS = 2 / 24;
@@ -227,7 +245,44 @@ begin
   end;
 end;
 
+procedure THygUndeletedTests.DropReportsHeldFolder;
+begin
+  TDLTemp.Run.TakeUndeleted; { notes of earlier tests are theirs, not this test's }
+  var Dir: string:= TDLWorkDir.New('hyg-drop-held');
+  var Pinned: string:= TPath.Combine(Dir, 'pinned');
+  TDirectory.CreateDirectory(Pinned);
+  TFile.WriteAllText(TPath.Combine(Pinned, 'x.sqlite'), 'x');
+  { An in-process open file does not keep its folder on this platform (the delete goes through);
+    the process cwd does -- the shape a straggler leaves when it sits in a work folder. }
+  var OldCwd: string:= GetCurrentDir;
+  Assert.IsTrue(SetCurrentDir(Pinned), 'precondition: cwd into the folder');
+  try
+    var TotalBefore: Integer:= TDLTemp.Run.UndeletedTotal;
+    TDLWorkDir.Drop(Dir);
+    Assert.IsTrue(TDirectory.Exists(Dir), 'precondition: the pinned folder survives the delete');
+    var Notes: TArray<string>:= TDLTemp.Run.TakeUndeleted;
+    Assert.AreEqual(1, Integer(Length(Notes)), 'Drop must report the folder it could not delete');
+    Assert.Contains(Notes[0], Dir, 'the note names the folder');
+    Assert.Contains(Notes[0], 'pinned', 'the note names what is left in it');
+    Assert.AreEqual(TotalBefore + 1, TDLTemp.Run.UndeletedTotal, 'the run total counts it');
+  finally
+    SetCurrentDir(OldCwd);  // dl:ok ignored-must-use-result@aae9 -- restores the tester's cwd in a finally; it existed a moment ago
+  end;
+  TDLWorkDir.Drop(Dir);
+  Assert.IsFalse(TDirectory.Exists(Dir), 'released: Drop deletes the folder');
+  Assert.AreEqual(0, Integer(Length(TDLTemp.Run.TakeUndeleted)), 'a successful Drop reports nothing');
+end;
+
+procedure THygUndeletedTests.ResultMessageCarriesUndeleted;
+begin
+  Assert.AreEqual('boom', TDLRunLogger.WithUndeleted('boom', []), 'no notes: message unchanged');
+  Assert.AreEqual('undeleted: dirA -- left: a.sqlite', TDLRunLogger.WithUndeleted('', ['dirA -- left: a.sqlite']),
+    'a pass names its undeleted folder');
+  Assert.AreEqual('boom | undeleted: A; B', TDLRunLogger.WithUndeleted('boom', ['A', 'B']), 'after the failure text');
+end;
+
 initialization
   TDUnitX.RegisterTestFixture(THygTempTests);
+  TDUnitX.RegisterTestFixture(THygUndeletedTests);
 
 end.
