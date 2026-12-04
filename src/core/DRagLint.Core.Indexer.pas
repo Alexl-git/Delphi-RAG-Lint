@@ -3007,18 +3007,21 @@ begin
   try
     TProf:= ProfNow;
     Token:= FStore.OpenFileTx(AFilePath, Mtime, Sha, Parser.LanguageName);
-    FStore.RecordFileSize(AFilePath, Length(Source)); { in the file's transaction: the bytes just hashed }
-    // v0.16: clear stale doc rows for this file before emitting fresh ones
-    // (OpenFileTx already cleared refs; symbols are deleted, or under 1.53.0
-    // symbol-id reuse rewritten in place -- UpsertSymbol may return an OLD id).
-    FStore.DeleteFileDocs(Token.FileId);
-    if IsCtxInc then FStore.PutIncVariants(Token, IncVariantRows(IncVars)); { 1.52 EXTINC }
-    Inc(GProfOpenTx, ProfNow - TProf);
     IdxToId:= TDictionary<Integer, Int64>.Create;
     DfFieldsByParent:= nil; { taint T1: built lazily by the facts loop, freed below }
     DfCallees:= nil;
     try
       try
+        { 1.68 EXT168-STORE: these three write in the file's transaction, so they sit under the
+          handler that rolls it back. Above the try, a failure left the file's savepoint OPEN and
+          shifted every later nesting level of the batch (a file commit then released the batch). }
+        FStore.RecordFileSize(AFilePath, Length(Source)); { in the file's transaction: the bytes just hashed }
+        // v0.16: clear stale doc rows for this file before emitting fresh ones
+        // (OpenFileTx already cleared refs; symbols are deleted, or under 1.53.0
+        // symbol-id reuse rewritten in place -- UpsertSymbol may return an OLD id).
+        FStore.DeleteFileDocs(Token.FileId);
+        if IsCtxInc then FStore.PutIncVariants(Token, IncVariantRows(IncVars)); { 1.52 EXTINC }
+        Inc(GProfOpenTx, ProfNow - TProf);
         // adp2-docregion-fix: every symbol's StartLine in this file, sorted
         // ascending, so FindDocRegionAbove can reject a doc region that
         // actually belongs to an INTERVENING declaration (see its header
@@ -3365,15 +3368,36 @@ begin
       except
         on E: Exception do
         begin
-          FStore.RollbackFileTx(Token);
           { F1: COUNTED, and on STDERR. The file keeps its previous rows (or
             none), so the caller must be able to fail the run -- see
             IIndexer.FailedFiles. Flush stdout first so the line lands after
-            the progress lines it follows when both streams share a pipe. }
+            the progress lines it follows when both streams share a pipe.
+            1.68 EXT168-STORE: the ORIGINAL error is printed BEFORE the
+            rollback, and the rollback can never replace it (INBOX
+            index-no-transaction-active: a ROLLBACK on a transaction SQLite had
+            already ended died FATAL and E was never shown). }
           Inc(FFailedFiles);
           Flush(Output);
           Writeln(ErrOutput, Format('  ERROR indexing %s: %s: %s', [AFilePath, E.ClassName, E.Message]));
           Flush(ErrOutput);
+          try
+            FStore.RollbackFileTx(Token);
+          except
+            on L: EFileBatchLost do
+            begin
+              { the store reopened the batch; the walk goes on, the lost files fail the run }
+              Inc(FFailedFiles, L.LostFiles);
+              Writeln(ErrOutput, '  ERROR ' + L.Message);
+              Flush(ErrOutput);
+            end;
+            on R: Exception do
+            begin
+              { the store's state is unknown: stop, after E has been shown }
+              Writeln(ErrOutput, Format('  ERROR rolling back %s: %s: %s', [AFilePath, R.ClassName, R.Message]));
+              Flush(ErrOutput);
+              raise;
+            end;
+          end;
         end;
       end; // try
     finally

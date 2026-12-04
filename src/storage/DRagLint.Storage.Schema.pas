@@ -723,6 +723,17 @@ const
   /// <summary>The per-file 1.63 fact tables ISymbolStore.PutExtFacts replaces (the writer probes
   /// for all of them; a store without them writes none of their rows).</summary>
   V163_FILE_FACT_TABLES: array[0..2] of string = ('string_exprs', 'member_string_writes', 'call_arg_counts');
+
+  /// <summary>1.68 EXT168-STORE (contract row GH24ADDR, GitHub #24): the column the 1.68 bump adds
+  /// to an EXISTING table -- call_edges.edge_kind, written by ISymbolStore.UpsertCallEdge from
+  /// TCallEdge.EdgeKind.</summary>
+  /// <remarks>NULL = a call (every row an older engine wrote); CALL_EDGE_KIND_ADDRESS ('address')
+  /// = the site takes the routine's address. Run by Migrate through TryExec (a duplicate column is
+  /// tolerated), BEFORE PrepareStatements, whose call-edge insert names it; never referenced from
+  /// SCHEMA_DDL (its INVARIANT). ADDITIVE: readers probe for it, so SCHEMA_READ_MIN does not move;
+  /// SCHEMA_VERSION moves once, in the EXT168-PIN bump commit.</remarks>
+  SCHEMA_DDL_V168_ALTER: array[0..0] of string = (
+    'ALTER TABLE call_edges ADD COLUMN edge_kind TEXT');
 /// <summary>True when an index whose stored schema_version is AFound can be opened
 /// for READING by this engine: AFound >= SCHEMA_READ_MIN (150 SC).</summary>
 /// <param name="AFound">The stored schema_version (ISymbolStore.IsSchemaCurrent's

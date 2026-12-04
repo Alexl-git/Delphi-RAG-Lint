@@ -1160,6 +1160,15 @@ type
       mode/accessor to record). Default False so Default(TCallEdge) keeps its
       meaning. }
     ValueOnly           : Boolean;
+    /// <summary>1.68 EXT168-STORE (GitHub #24, contract row GH24ADDR): the kind of the edge,
+    /// persisted as call_edges.edge_kind by ISymbolStore.UpsertCallEdge. '' = a CALL (stored
+    /// NULL, the meaning of every row an engine before 1.68 wrote); CALL_EDGE_KIND_ADDRESS = the
+    /// site takes the routine's ADDRESS (`R.OnPage := HandlePage`, `R.Attach(HandlePage)`) and
+    /// does not call it.</summary>
+    /// <remarks>Set by the resolver; the store writes it verbatim and does not judge it. An
+    /// address edge earns refs.symbol_id exactly as a call edge does (certain only). Default ''
+    /// so Default(TCallEdge) keeps its meaning. Ignored when ValueOnly is True (no edge).</remarks>
+    EdgeKind            : string;
   end;
 
   /// <summary>One dispatch_edges row seen from either end (RB-5 P1).</summary>
@@ -3686,6 +3695,14 @@ const
   /// a symbol row: dead-code / unused-symbol rules see no declaration to judge, and the `@`
   /// keeps it from matching any real qualified name.</summary>
   INTRINSIC_DYNARRAY_CREATE = 'System.@intrinsic.DynArray.Create';
+  /// <summary>call_edges.edge_kind (TCallEdge.EdgeKind) of a site that takes a routine's ADDRESS
+  /// -- a method-pointer assignment or argument -- instead of calling it (GitHub #24, 1.68
+  /// EXT168-GH24ADDR). A call is stored as NULL (TCallEdge.EdgeKind '').</summary>
+  /// <remarks>A reader that means "calls" (fan-out, recursion, call-path with --calls-only)
+  /// filters `edge_kind IS NULL`; a reader that means "reaches" (dead-code reachability) keeps
+  /// both. An index written before 1.68 has no edge_kind column: probe it, every row is a
+  /// call.</remarks>
+  CALL_EDGE_KIND_ADDRESS = 'address';
   /// <summary>Caller-row `mode` of a site bound to an EVENT property (external_kind
   /// 'indirect'): the site fires whatever handler is assigned at run time.</summary>
   CALLER_MODE_EVENT    = 'event';
