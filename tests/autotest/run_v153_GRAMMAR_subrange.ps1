@@ -10,7 +10,8 @@
   G1      a subrange-typed GLOBAL (`G: 0..CGlob`, no `type` wrapper node) reads its bound (extractor).
   L*      a classic LOCAL's set / subrange / array / string[N] type: bounds read, element + index types type_use;
           the inline `var` form stays at exactly one ref (the body walk already emits it).
-  N*      no stray symbols: an inline record / enum type of a local adds no symbol, `(N1)` is still an enum.
+  N*      no stray symbols: an inline record of a local adds only its members, hung under the local (1.68
+          EXT168-PARSE2: Proc.R.Inner), an enum type adds none, `(N1)` is still an enum.
 
   RED: grammar v1.4.14 fails P1 and T2-T11; the 1.42.0 extractor (any grammar) fails G1 and L1-L6.
 #>
@@ -171,7 +172,8 @@ Refs L8 CCase
 Write-Host ''
 Write-Host 'N -- no stray symbols' -ForegroundColor Cyan
 $n1 = @($d.syms | Where-Object { $_.l -eq (LineOf N1) } | ForEach-Object { "$($_.k):$($_.n)" }) -join ' '
-Check 'N1 an inline record of a local adds no symbol' ($n1 -ceq 'local_var:R') "got '$n1'"
+$n1q = @($d.syms | Where-Object { $_.l -eq (LineOf N1) -and $_.k -eq 'field' } | ForEach-Object { $_.q })
+Check 'N1 an inline record of a local adds only its member, under the local (1.68 EXT168-PARSE2)' (($n1 -ceq 'local_var:R field:Inner') -and ($n1q.Count -eq 1) -and ($n1q[0] -like '*.R.Inner')) "got '$n1' q='$($n1q -join '|')'"
 $n2 = @($d.syms | Where-Object { $_.l -eq (LineOf N2) } | ForEach-Object { "$($_.k):$($_.n)" }) -join ' '
 Check 'N2 (N1) is still an enumeration' ($n2 -ceq 'enum:TOne enum_value:N1') "got '$n2'"
 

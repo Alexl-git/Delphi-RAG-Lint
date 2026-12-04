@@ -3633,6 +3633,18 @@ begin
   if T.NodeType = 'identifier' then AState.EmitRef('read', NodeText(T, AState.Source), T);
 end;
 
+procedure WalkAnonRecordMembers(const ADeclClass: TTSNode; const AState: TWalkState; AOwnerIdx: Integer; const AOwnerQName: string); forward;
+
+{ 1.68 EXT168-PARSE2 (P2-1): the inline record / object a routine-local declaration declares -- the
+  declClass directly under ADecl's `type` field of `vLoc: packed record LA: Integer; end;` (a classic
+  declVar, or an inline varDef / varAssignDef statement) -- or a null node for any other declared type. }
+function InlineRecordOf(const ADecl: TTSNode): TTSNode;
+begin
+  Result:= Default(TTSNode);
+  var TypeField:= ADecl.ChildByField('type');
+  if not TypeField.IsNull then Result:= FindNamedChildOfType(TypeField, 'declClass');
+end;
+
 { v14 (D5, Task 3) / v23: emit a routine's locals as skLocalVar symbols parented
   to the routine (ARoutineIdx), Signature = declared type text, so the call
   resolver (Task 5) can type a receiver that is a local. Two sources:
@@ -3688,6 +3700,8 @@ procedure EmitRoutineLocals(const ADefProcNode: TTSNode; const AState: TWalkStat
     end;
     // One skLocalVar per direct 'identifier' child (the var names). The type
     // lives under a 'type' child, so only the name identifiers match.
+    var FirstIdx: Integer:= -1;
+    var FirstQN : string := '';
     for k:= 0 to ADeclVar.NamedChildCount - 1 do
     begin
       Child:= ADeclVar.NamedChild(k);
@@ -3705,7 +3719,23 @@ procedure EmitRoutineLocals(const ADefProcNode: TTSNode; const AState: TWalkStat
       else VarQN:= VarName;
       // Range = the var-name identifier; parent = the routine; Signature =
       // the declared type text.
-      AState.Emit(skLocalVar, VarName, VarQN, ARoutineIdx, Child, TypeText);
+      var VarIdx:= AState.Emit(skLocalVar, VarName, VarQN, ARoutineIdx, Child, TypeText);
+      if FirstIdx < 0 then
+      begin
+        FirstIdx:= VarIdx;
+        FirstQN := VarQN;
+      end;
+    end;
+    { 1.68 EXT168-PARSE2 (P2-1): `vLoc: packed record LA: Integer; end;` -- the record's members hang
+      under the (first) local, Unit.Routine.vLoc.LA, the routine-local twin of EXT168-ANONREC's
+      unit-level and class-field rows (WalkAnonRecordMembers; a grouped `vP, vQ: record` hangs the one
+      member set under vP). Before, a classic local's members were never walked, and an inline `var`
+      statement's -- or an anonymous method's own `var` section's -- were emitted under the UNIT by the
+      body walk (Walk now skips them there). }
+    if FirstIdx >= 0 then
+    begin
+      var InlineRec:= InlineRecordOf(ADeclVar);
+      if not InlineRec.IsNull then WalkAnonRecordMembers(InlineRec, AState, FirstIdx, FirstQN);
     end;
   end;
 
@@ -4417,6 +4447,20 @@ begin
   if (NodeType = 'statement') and (ANode.NamedChildCount >= 1) then TryEmitSpringDI(ANode.NamedChild(0), AState)
   else if NodeType = 'assignment' then TryEmitSpringDI(ANode.ChildByField('rhs'), AState)
   else if NodeType = 'inherited' then EmitInheritedReference(ANode, AState); { E-PARSER-NOREFS; recursion below finds nothing more in it }
+
+  { 1.68 EXT168-PARSE2 (P2-1): an inline `var vI: record XA: Integer; end;` statement -- or a declVar of
+    an anonymous method's own `var` section, the only declVar the body walk meets (RoutineDepth > 0) --
+    inside a routine whose locals were emitted (CurrentRoutineIdx >= 0): EmitRoutineLocals already hung
+    the record's members under the local (EmitDeclVar), so walking the `type` child here would emit them
+    a second time, under the unit (the old orphan Unit.XA). Every other child is walked as before. }
+  var LocalDeclNode: Boolean:= (NodeType = 'varDef') or (NodeType = 'varAssignDef') or ((NodeType = 'declVar') and (AState.RoutineDepth > 0));
+  if LocalDeclNode and (AState.CurrentRoutineIdx >= 0) and not InlineRecordOf(ANode).IsNull then
+  begin
+    for i:= 0 to ANode.NamedChildCount - 1 do
+      if (ANode.NamedChild(i).NodeType <> 'type') or FindNamedChildOfType(ANode.NamedChild(i), 'declClass').IsNull then
+        Walk(ANode.NamedChild(i), AState, AParentSymbolIdx, AParentQualifiedName);
+    Exit;
+  end;
 
   // 150 X1: each entry of an `exports` clause (`exports Foo, Bar name 'x', U.Baz index 2;`,
   // legal in a library .dpr and in a unit) is a reference to the exported routine: emit it
