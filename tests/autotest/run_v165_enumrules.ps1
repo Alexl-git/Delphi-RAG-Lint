@@ -98,5 +98,6 @@ Check '--enable turns a rule on without --rule (enum-explicit-values-no-rtti: 3)
 
 Write-Host ("`n{0} checks" -f $script:Checks)
 if ($script:Failed) { Write-Host 'FAILED' -ForegroundColor Red; exit 1 }
+if (Test-Path $WorkDir) { [IO.Directory]::Delete($WorkDir, $true) }   # v165 FINISH r11: a green run leaves no work dir (battery TEMP GROWTH GUARD); a red one keeps it as evidence
 Write-Host 'ALL PASSED' -ForegroundColor Green
 exit 0
