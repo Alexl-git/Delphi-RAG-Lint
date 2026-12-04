@@ -183,7 +183,7 @@ WriteAscii $Extra $extraBase
 $null = Index
 $r = Concept 'quokka whiskers'
 $r2 = Concept 'PolishWhiskers'
-Check 'incremental remove: reindex -> no ghost (doc words and identifier)' ($r.Exit -le 1) -and ($r2.Exit -le 1) -and (-not (HasQ $r 'PolishWhiskers')) -and (-not (HasQ $r2 'PolishWhiskers')) "doc: $(Brief $r) ident: $(Brief $r2)"
+Check 'incremental remove: reindex -> no ghost (doc words and identifier)' (($r.Exit -le 1) -and ($r2.Exit -le 1) -and (-not (HasQ $r 'PolishWhiskers')) -and (-not (HasQ $r2 'PolishWhiskers'))) "doc: $(Brief $r) ident: $(Brief $r2)"
 
 # ---- 6. edit a doc word ----------------------------------------------------
 $r = Concept 'lantern'
@@ -193,7 +193,7 @@ WriteAscii $Delta ($dtext.Replace('lantern buffer', 'pelican buffer'))
 $null = Index
 $rOld = Concept 'lantern'
 $rNew = Concept 'pelican'
-Check 'doc edit: old word "lantern" gone' ($rOld.Exit -le 1) -and (-not (HasQ $rOld 'TDeltaPipe.ApplyRowDelta')) (Brief $rOld)
+Check 'doc edit: old word "lantern" gone' (($rOld.Exit -le 1) -and (-not (HasQ $rOld 'TDeltaPipe.ApplyRowDelta'))) (Brief $rOld)
 Check 'doc edit: new word "pelican" finds ApplyRowDelta' (HasQ $rNew 'TDeltaPipe.ApplyRowDelta') (Brief $rNew)
 
 # ---- 7. backfill / degrade -------------------------------------------------
