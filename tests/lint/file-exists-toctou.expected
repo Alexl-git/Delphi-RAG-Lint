@@ -1,0 +1,5 @@
+file-exists-toctou 17
+file-exists-toctou 22
+!file-exists-toctou 40
+!file-exists-toctou 41
+!file-exists-toctou 42
