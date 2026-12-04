@@ -1,0 +1,12 @@
+run_v156_G51.ps1 -> DLT.T2l1.Verbs   (PARTIAL (the -ExpectRed base-engine mode has no twin))
+run_v156_G62R.ps1 -> DLT.T2l1.Marks
+run_v156_GLYPH.ps1 -> DLT.T2l1.Verbs   (PARTIAL (G9, the run_convert_glyph_strip.ps1 behaviour control, is a separate runner))
+run_v156_HB4.ps1 -> DLT.T2l1.Hb   (PARTIAL (the -BaseExe arm has no twin))
+run_v156_HB5.ps1 -> DLT.T2l1.Hb   (PARTIAL (the -BaseExe arm has no twin))
+run_v156_HB6.ps1 -> DLT.T2l1.Hb   (PARTIAL (the -BaseExe arm has no twin))
+run_v156_IDXU.ps1 -> DLT.T2l1.Verbs
+run_v156_LEAKFP.ps1 -> DLT.T2l1.Marks
+run_v156_LIN2.ps1 -> DLT.T2l1.Lin
+run_v156_LIN3.ps1 -> DLT.T2l1.Lin
+run_v156_MEMA.ps1 -> DLT.T2l1.Marks
+run_v156_GCR3.ps1 -> DLT.T2l1.Lin

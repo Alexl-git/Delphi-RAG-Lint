@@ -1,0 +1,7 @@
+run_v156_GCPC	builds a Delphi test exe with dcc/msbuild (build bat) -- skipped: needs a compiler build
+run_v156_GCPM	builds a Delphi test exe with dcc/msbuild (build bat) -- skipped: needs a compiler build
+run_v156_GCPP	builds a Delphi test exe with dcc/msbuild (build bat) -- skipped: needs a compiler build
+run_v156_GCR2	builds a Delphi test exe with dcc/msbuild (build bat) -- skipped: needs a compiler build
+run_v156_GCS	builds GridCol2SchemaTests.exe with the build bat -- skipped: needs a compiler build
+run_v156_GCW	builds a Delphi test exe with dcc/msbuild (build bat) -- skipped: needs a compiler build
+run_v156_LIN1	builds a Delphi test exe with the build bat -- skipped: needs a compiler build
