@@ -53,7 +53,6 @@ uses
   System.IOUtils,
   System.RegularExpressions,
   DLT.CR,
-  DLT.Engine,
   DLT.WorkDir;
 
 const

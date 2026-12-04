@@ -31,8 +31,7 @@ type
 implementation
 
 uses
-  System.SysUtils,
-  DLT.T2h1.Common;
+  System.SysUtils;
 
 procedure TDLT2h1TextQueryAdhocDbTest.SetupFixture;
 begin

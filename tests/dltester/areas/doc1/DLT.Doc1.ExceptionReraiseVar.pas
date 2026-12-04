@@ -69,7 +69,6 @@ type
 implementation
 
 uses
-  System.SysUtils,
   DLT.WorkDir,
   System.RegularExpressions;
 

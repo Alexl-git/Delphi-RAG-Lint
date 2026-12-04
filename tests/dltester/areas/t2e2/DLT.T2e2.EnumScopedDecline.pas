@@ -56,9 +56,6 @@ uses
   System.Classes,
   System.Generics.Collections,
   System.RegularExpressions,
-  DLT.Engine,
-  DLT.Json,
-  DLT.Paths,
   DLT.WorkDir;
 
 function FactOf(const pFacts, pType: string): string;

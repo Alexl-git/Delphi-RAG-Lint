@@ -36,7 +36,6 @@ uses
   System.IOUtils,
   System.Classes,
   System.Generics.Collections,
-  System.Generics.Defaults,
   System.RegularExpressions,
   DLT.Paths;
 

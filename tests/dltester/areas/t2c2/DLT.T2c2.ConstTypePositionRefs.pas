@@ -74,7 +74,6 @@ uses
   System.SysUtils,
   System.IOUtils,
   DLT.FX,
-  DLT.Json,
   DLT.T2c2.Common;
 
 const

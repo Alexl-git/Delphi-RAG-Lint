@@ -67,7 +67,6 @@ uses
   System.SysUtils,
   System.IOUtils,
   System.JSON,
-  System.RegularExpressions,
   Winapi.Windows,
   DLT.Engine,
   DLT.T2a3.Util,

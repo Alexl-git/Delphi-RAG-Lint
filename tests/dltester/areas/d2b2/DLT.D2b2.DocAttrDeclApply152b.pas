@@ -37,7 +37,6 @@ type
 implementation
 
 uses
-  System.SysUtils,
   DLT.WorkDir,
   DLT.Doc1.Util;
 

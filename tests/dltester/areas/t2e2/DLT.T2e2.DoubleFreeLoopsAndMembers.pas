@@ -46,9 +46,6 @@ uses
   System.Classes,
   System.Generics.Collections,
   System.RegularExpressions,
-  DLT.Engine,
-  DLT.Json,
-  DLT.Paths,
   DLT.WorkDir;
 
 function RowsIn(const pHits: TList<Integer>; const pNames: TArray<string>; const pRows: TArray<Integer>; const pProc: string): string;

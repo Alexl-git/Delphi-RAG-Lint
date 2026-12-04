@@ -8,8 +8,7 @@ unit DLT.T2a1.AliasRhsRefs;
 interface
 
 uses
-  DUnitX.TestFramework,
-  DLT.Json;
+  DUnitX.TestFramework;
 
 type
   /// <summary>run_alias_rhs_refs.ps1 twin.</summary>

@@ -58,7 +58,6 @@ uses
   System.SysUtils,
   System.IOUtils,
   System.Generics.Collections,
-  System.RegularExpressions,
   DLT.Engine,
   DLT.WorkDir,
   DLT.T2a4.Common;

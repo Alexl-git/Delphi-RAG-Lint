@@ -49,7 +49,6 @@ type
 implementation
 
 uses
-  System.SysUtils,
   System.IOUtils,
   DLT.Doc1.Util,
   DLT.Engine,

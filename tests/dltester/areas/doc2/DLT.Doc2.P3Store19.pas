@@ -65,7 +65,6 @@ uses
   System.RegularExpressions,
   DLT.Engine,
   DLT.FX,
-  DLT.Doc2.Util,
   DLT.WorkDir;
 
 const
