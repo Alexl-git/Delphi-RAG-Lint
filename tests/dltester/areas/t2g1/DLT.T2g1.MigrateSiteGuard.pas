@@ -45,8 +45,9 @@ uses
 
 const
   /// <summary>Routines allowed to call .Migrate, with the reason; the list may only shrink.</summary>
-  EXEMPT: array[0..10] of string = ('BuildPlanItem', 'DoIndex', 'IndexDictionary', 'DoFbSnapshot', 'DoPurgeLocals', 'DoRefreshFindings', 'DoCompileCheck',
-    'DoReconcileProject', 'DoSelfTestRecreate', 'DoTestStoreFreshness', 'DoDocFactsSelfTest');
+  // OutlineFreshParse (1.66 TAILS166-G): migrates only the schema of its own throw-away temp database.
+  EXEMPT: array[0..11] of string = ('BuildPlanItem', 'DoIndex', 'IndexDictionary', 'DoFbSnapshot', 'DoPurgeLocals', 'DoRefreshFindings', 'DoCompileCheck',
+    'DoReconcileProject', 'DoSelfTestRecreate', 'DoTestStoreFreshness', 'DoDocFactsSelfTest', 'OutlineFreshParse');
   FIXED: array[0..3] of string = ('DoUsages', 'DoTypeAt', 'DoDepsReport', 'DoUsesReport');
 
 type

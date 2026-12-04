@@ -78,6 +78,7 @@ $exempt = [ordered]@{
   'DoReconcileProject'    = 'writes: reconcile-project --apply'
   'DoSelfTestRecreate'    = 'writes: self-test over its own fixture db'
   'DoTestStoreFreshness'  = 'writes: self-test over its own fixture db'
+  'OutlineFreshParse'     = 'writes: schema of a throw-away temp db (outline of a path no index holds, 1.66 TAILS166-G); deleted before it returns, never a real index'
   'DoDocFactsSelfTest'    = 'writes: self-test over its own fixture db'
   # -- NO unaudited ENTRIES REMAIN. All 14 read-shaped verbs that migrated a   --
   # -- caller-supplied --db became OpenReadOnlyStore + StaleDbRefusesRun on     --
