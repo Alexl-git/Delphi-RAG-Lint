@@ -199,6 +199,8 @@ type
       { F1 (deep review 2026-10-25): files whose store phase RAISED and was
         rolled back. Backs IIndexer.FailedFiles -- see there. }
       FFailedFiles    : Integer                            ;
+      { GH #26 (1.66): files left out for --max-file-kb, as 'size_kb|limit_kb|path'. Backs IIndexer.OversizeSkipped. }
+      FOversizeSkipped: TArray<string>                     ;
       FParseErrorFiles: Integer                            ;
       { 152c RINC2: True while IndexFolder's real pass runs. An .inc whose parse has a tree error
         is then reported from FDeferredIncs at the walk's end, so the uses-fragment verdict sees
@@ -664,6 +666,9 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FailedFiles: Integer;
+      /// <summary>Files left out for the size limit -- see IIndexer.OversizeSkipped.</summary>
+      /// <returns>One 'size_kb|limit_kb|path' entry per skipped file, cumulative.</returns>
+      function OversizeSkipped: TArray<string>;
       /// <summary>Files parsed with ERROR/MISSING tree nodes -- see IIndexer.ParseErrorFiles.</summary>
       /// <returns><!-- drag-lint:auto -->Integer -- Observed: FParseErrorFiles.</returns>
       /// <remarks>
@@ -897,6 +902,9 @@ uses
   , DRagLint.Preprocess.Expr       { INCRPP: TPPValue, TPPNameKind (IPPUnitSource's signature) }
   , DRagLint.Index.PPUnitSource    { 1.52.3 INCRPP-LIMITS: IPPUnitDeps -- the units a used unit's constants read }
   ;
+
+const
+  BYTES_PER_KB = 1024; { GH #26: the size-skip warning and OversizeSkipped entries report whole KB }
 
 type
   /// <summary>INCRPP: passes every used-unit lookup of ONE host's preprocess on to the
@@ -1631,6 +1639,11 @@ end;
 function TIndexer.FailedFiles: Integer;
 begin
   Result:= FFailedFiles;
+end;
+
+function TIndexer.OversizeSkipped: TArray<string>;
+begin
+  Result:= FOversizeSkipped;
 end;
 
 function TIndexer.ParseErrorFiles: Integer;
@@ -2754,6 +2767,12 @@ begin
     if FileSize > Int64(FWalkFilter.MaxFileKB) * 1024 then
     begin
       Writeln(Format('  SKIP %s: %d KB exceeds parse limit (%d KB)', [AFilePath, FileSize div 1024, FWalkFilter.MaxFileKB]));
+      { GH #26 (1.66): the stdout line was the only trace. Say it on stderr and keep it for the Done line and the meta. }
+      var SizeKB: Int64:= FileSize div BYTES_PER_KB;
+      Writeln(ErrOutput, Format('drag-lint: warning: %s NOT indexed: %d KB exceeds the parse limit (%d KB), so its ' +
+        'symbols and calls are missing from every answer. Raise the limit with --max-file-kb <KB> (0 = none).',
+        [AFilePath, SizeKB, FWalkFilter.MaxFileKB]));
+      FOversizeSkipped:= FOversizeSkipped + [Format('%d|%d|%s', [SizeKB, FWalkFilter.MaxFileKB, AFilePath])];
       Exit;
     end;
     if IsNearParseLimit(FileSize, FWalkFilter.MaxFileKB) then Writeln(ParseLimitWarning(AFilePath, FileSize, FWalkFilter.MaxFileKB));  { 1.52 BUDGET: warn within 10% of the limit }

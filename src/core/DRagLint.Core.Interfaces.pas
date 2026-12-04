@@ -4036,6 +4036,15 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function FailedFiles: Integer;
+    /// <summary>The files this indexer LEFT OUT because they exceed the walk filter's size limit
+    /// (<c>--max-file-kb</c>, default 2048 KB).</summary>
+    /// <returns>One <c>size_kb|limit_kb|path</c> entry per skipped file, in walk order. CUMULATIVE over the
+    /// indexer's lifetime, matching FailedFiles; empty on a run that skipped none.</returns>
+    /// <remarks>GH #26 (1.66): each skip is also a stderr warning. <c>index</c> counts this run's entries in
+    /// its <c>Done.</c> line and stores them in schema_meta (OVERSIZE_SKIPPED_META_KEY) so outline, query and
+    /// find-callers can say a unit was skipped for size instead of answering as if it did not exist.
+    /// A skip is not a failure: the exit code is unchanged. Pinned by tests\autotest\run_v166_GH26.ps1.</remarks>
+    function OversizeSkipped: TArray<string>;
     /// <summary>How many files, among those this indexer parsed, came back with
     /// ERROR or MISSING nodes in their syntax tree (the parser's <c>parse error [..]</c>
     /// diagnostics). The index is otherwise silent on such files.</summary>
