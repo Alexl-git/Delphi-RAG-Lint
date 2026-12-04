@@ -18,7 +18,9 @@ unit DRagLint.Index.LibraryOracle;
       what it declares is not of an acceptable kind the answer is no-member --
       a nearer declaration hides a farther one in Delphi, so the oracle never
       skips past it;
-    * same-named overloads on the deciding type are ONE qualified name.
+    * same-named overloads on the deciding type are ONE qualified name;
+    * 1.67 COND-ORACLE: a library file the PROJECT holds as a copy (project_copies, SetShadow)
+      never answers -- the copy does, through the project store as an overlay (LastLocalId).
   No reference to the resolver: readers (find-callees, context) can use it. }
 
 interface
@@ -97,8 +99,19 @@ type
       Kind    : TSymbolKind;
       Sig     : string;
     end;
+    { 1.67 COND-ORACLE: one type row of a member lookup chain -- a row of FStores[Store]. A chain can
+      cross stores only through a project copy (the overlay store, SetShadow). }
+    TOracleLink = record
+      Store: Integer;
+      Id   : Int64;
+    end;
   strict private
     FStores   : TArray<ISymbolStore>;
+    FOverlay  : Integer;                       // 1.67 COND-ORACLE: index of the project store in FStores, -1 = none
+    FShadow   : TDictionary<string, Boolean>;  // lower-cased paths of the project's copies (SetShadow)
+    FAdmits   : TDictionary<string, Boolean>;  // Key(store, file id) -> Admits
+    FCopies   : TDictionary<string, TArray<TSymbol>>; // Key(store, library type id) -> CopyRows
+    FLastLocalId: Int64;
     FStats    : TOracleStats;
     FTypes    : TDictionary<string, TArray<TLibCand>>;
     FValues   : TDictionary<string, TArray<TLibCand>>;
@@ -440,7 +453,21 @@ type
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.BareUnitLevel"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function DeclaringMember(const ACand: TLibCand; const AName: string; out AHit: TSymbol): Boolean;
+    function DeclaringMember(const ACand: TLibCand; const AName: string; out AHit: TSymbol): Boolean; overload;
+    { 1.67 COND-ORACLE: DeclaringMember that also says WHICH store AHit is a row of (AHitStore) -- the chain
+      crosses into the overlay store at a project copy, so ACand.Store no longer names the hit's store. }
+    function DeclaringMember(const ACand: TLibCand; const AName: string; out AHit: TSymbol;
+      out AHitStore: Integer): Boolean; overload;
+    { 1.67 COND-ORACLE: False for a row of a library file the project holds as a copy (the copy answers
+      instead), and for an overlay row of any file that is not a copy; True for everything when no copy exists. }
+    function Admits(AStore: Integer; AFileId: Int64): Boolean;
+    { 1.67 COND-ORACLE: the overlay rows (the project's copy) of the type FStores[AStore] row ALibId declares --
+      same qualified name, in a copied file; [] when the project build of the unit does not declare it. }
+    function CopyRows(AStore: Integer; ALibId: Int64): TArray<TSymbol>;
+    { 1.67 COND-ORACLE: ACand as a candidate of the overlay store, built from CopyRows. }
+    function CopyCand(const ARows: TArray<TSymbol>): TLibCand;
+    { 1.67 COND-ORACLE: records AHit as the last answer's project symbol when AStore is the overlay. }
+    procedure NoteLocal(AStore: Integer; const AHit: TSymbol);
     /// <summary><!-- drag-lint:auto sum -->The last step of a class's chain, which no
     /// ancestor row records when the class has no written parent: TObject. Only for a
     /// class (an interface or record has no such root) and only when every written
@@ -462,7 +489,8 @@ type
     /// <seealso cref="DRagLint.Index.LibraryOracle.TLibraryOracle.AgreedMember"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function ImplicitRootMember(const ACand: TLibCand; const AName: string; out AHit: TSymbol): Boolean;
+    function ImplicitRootMember(const ACand: TLibCand; const AName: string; out AHit: TSymbol;
+      out AHitStore: Integer): Boolean;
     /// <summary><!-- drag-lint:auto sum -->One target whichever candidate the type name
     /// means: every candidate is a class and each declares the member under the same
     /// qualified name. Only the candidates AUses can see are asked when any is visible (a
@@ -546,17 +574,22 @@ type
     { 1.63 FOLD-RES F5: the `indexed default` property ACand or its nearest ancestor declares (what `X[i]` reads).
       1.65 EXT165-RES X4: an OVERLOADED default property (several rows of one name) answers only when every
       overload has the same type -- the oracle cannot tell which overload the site's index picks. }
-    function DefaultProperty(const ACand: TLibCand; out AHit: TSymbol): Boolean;
+    function DefaultProperty(const ACand: TLibCand; out AHit: TSymbol; out AHitStore: Integer): Boolean;
     { 1.65 EXT165-RES X4: every `indexed default` property row of the nearest type in ACand's lookup order that
-      declares one ([] when none does); `indexed` and `default` are matched as WORDS, never inside `nodefault`. }
-    function DefaultProperties(const ACand: TLibCand): TArray<TSymbol>;
+      declares one ([] when none does); `indexed` and `default` are matched as WORDS, never inside `nodefault`.
+      1.67 COND-ORACLE: AStore = the store those rows belong to. }
+    function DefaultProperties(const ACand: TLibCand; out AStore: Integer): TArray<TSymbol>;
     { 1.65 EXT165-RES X1: the qualified name of the default property an `index-access` ref (`L[0]`) reaches on the
       library type ATypeText after APending; '' (AReason no-member) for the OWN index of an indexed property
       (`L.Items[0]`), an array or string value, or no default property. Overloads share one qualified name. }
     function IndexDefaultTarget(const ATypeText, APending: string; const AUses: TArray<string>;
       out AReason: string): string;
-    { 1.63 FOLD-RES F5: ACand's rows, then every resolved ancestor -- the order a member is looked up in. }
-    function VisitIds(const ACand: TLibCand): TArray<Int64>;
+    { 1.63 FOLD-RES F5: ACand's rows, then every resolved ancestor -- the order a member is looked up in.
+      1.67 COND-ORACLE: with a project copy (SetShadow), an ancestor in a copied library file is replaced by
+      the copy's rows and the copy's OWN chain (other copies; a parent the project does not hold is looked up
+      in the library by name) -- what the library reaches through the shadowed ancestor is its build, not the
+      project's, and is dropped. ADepth bounds that recursion. }
+    function VisitLinks(const ACand: TLibCand; ADepth: Integer): TArray<TOracleLink>;
     { 1.63 FOLD-RES F5: True when ATypeText names a generic parameter of the type declaring AMember (`TList<T>.Items: T`):
       the library declaration cannot say what T is at the site, so the step declines. }
     function NamesOwnerGeneric(AStore: Integer; const AMember: TSymbol; const ATypeText: string): Boolean;
@@ -714,6 +747,28 @@ type
     /// BindIntrinsic: '' (a routine), EXTERNAL_KIND_INDIRECT or EXTERNAL_KIND_INTRINSIC.</summary>
     /// <remarks>Read it right after the call whose answer it describes; the next call resets it.</remarks>
     property LastKind: string read FLastKind;
+    /// <summary>1.67 COND-ORACLE (SPEC-COND-INDEX section 3, resolve pass): makes the library units
+    /// AProjectStore holds as COPIES (its project_copies rows: a library unit indexed with the
+    /// project's own defines) shadow the library's rows of the same files.</summary>
+    /// <param name="AProjectStore">The project index the resolve pass writes; the oracle does not
+    /// own it. nil, an index without the table or with no row: nothing changes.</param>
+    /// <remarks>
+    /// After it, no answer comes from a library file whose path (case-insensitive) is a copy:
+    /// a type, routine, value or helper of that file is replaced by the copy's row of the same
+    /// qualified name, and a library chain that reaches a copied ancestor continues with the
+    /// copy's own chain (LastLocalId names the project symbol that answered). A member only the
+    /// project build declares is found; one only the library build declares is not. The project
+    /// store joins FStores as an extra store that admits copied files only.
+    /// Call once, right after Create and before the first bind; a second call is ignored, and so
+    /// is a call on an oracle with no library store (Length(stores) = 0 stays "no-store").
+    /// </remarks>
+    procedure SetShadow(const AProjectStore: ISymbolStore);
+    /// <summary>1.67 COND-ORACLE: the PROJECT symbol id behind the last non-empty answer of Bind /
+    /// BindHead / BindBare when it came from a project copy (SetShadow); 0 otherwise.</summary>
+    /// <remarks>Read it right after the call whose answer it describes; each of those calls resets
+    /// it. The answer's qualified name is the copy's; a resolve pass that writes edges into the
+    /// project index binds this id instead of the name (TCallResolver.AdoptCopyAnswer).</remarks>
+    property LastLocalId: Int64 read FLastLocalId;
     /// <summary>Binds a receiver whose HEAD identifier no project rung typed: in Delphi's
     /// order, a member inherited by the enclosing class from AScopeType, a routine of a used
     /// unit the whole chain names (`System.SysUtils.DeleteFile`), a library type, a library
@@ -972,6 +1027,8 @@ const
   R_LATE_BOUND= 'late-bound';  // D10: the routine is chosen at run time (an event property)
   { How deep IsDynArrayType follows an alias chain (`TBytes = TArray<Byte>` -> `array of T`). }
   MAX_ALIAS_HOPS = 3;
+  { 1.67 COND-ORACLE: how many library <-> copy store crossings VisitLinks follows in one chain. }
+  MAX_COPY_HOPS = 8;
 
 function IsIdent(const S: string): Boolean;
 begin
@@ -1150,10 +1207,17 @@ begin
   FHelperMembers:= TDictionary<string, string>.Create;
   FHelperTypes  := TDictionary<string, TArray<TLibCand>>.Create;
   FAliases      := TDictionary<string, TArray<TLibCand>>.Create;
+  FOverlay      := -1;
+  FShadow       := TDictionary<string, Boolean>.Create;
+  FAdmits       := TDictionary<string, Boolean>.Create;
+  FCopies       := TDictionary<string, TArray<TSymbol>>.Create;
 end;
 
 destructor TLibraryOracle.Destroy;
 begin
+  FCopies.Free;
+  FAdmits.Free;
+  FShadow.Free;
   FAliases.Free;
   FHelperTypes.Free;
   FHelperMembers.Free;
@@ -1170,6 +1234,60 @@ end;
 function TLibraryOracle.Key(AStore: Integer; AId: Int64): string;
 begin
   Result:= IntToStr(AStore) + '#' + IntToStr(AId);
+end;
+
+procedure TLibraryOracle.SetShadow(const AProjectStore: ISymbolStore);
+begin
+  if (AProjectStore = nil) or (FOverlay >= 0) or (Length(FStores) = 0) or not AProjectStore.HasProjectCopies then Exit;
+  for var R: TProjectCopyRow in AProjectStore.GetProjectCopies do
+    if R.Path <> '' then FShadow.AddOrSetValue(LowerCase(R.Path), True);
+  if FShadow.Count = 0 then Exit;
+  FOverlay:= Length(FStores);
+  FStores := FStores + [AProjectStore];
+end;
+
+function TLibraryOracle.Admits(AStore: Integer; AFileId: Int64): Boolean;
+begin
+  if FOverlay < 0 then Exit(True);
+  if (AStore < 0) or (AStore > High(FStores)) then Exit(False);
+  var K: string:= Key(AStore, AFileId);
+  if FAdmits.TryGetValue(K, Result) then Exit;
+  { a copy is the overlay's to answer and never the library's; the overlay answers nothing else }
+  Result:= FShadow.ContainsKey(LowerCase(FStores[AStore].GetFilePath(AFileId))) = (AStore = FOverlay);
+  FAdmits.Add(K, Result);
+end;
+
+function TLibraryOracle.CopyRows(AStore: Integer; ALibId: Int64): TArray<TSymbol>;
+begin
+  Result:= [];
+  if (FOverlay < 0) or (AStore = FOverlay) or (AStore < 0) or (AStore > High(FStores)) then Exit;
+  var K: string:= Key(AStore, ALibId);
+  if FCopies.TryGetValue(K, Result) then Exit;
+  var S: TSymbol:= FStores[AStore].GetSymbolById(ALibId);
+  if S.Id > 0 then
+    for var P: TSymbol in FStores[FOverlay].FindSymbolsByExactName(S.Name) do
+      if (P.Kind in TYPE_KINDS) and SameText(P.QualifiedName, S.QualifiedName) and Admits(FOverlay, P.FileId) then
+        Result:= Result + [P];
+  FCopies.Add(K, Result);
+end;
+
+function TLibraryOracle.CopyCand(const ARows: TArray<TSymbol>): TLibCand;
+begin
+  Result:= Default(TLibCand);
+  if Length(ARows) = 0 then Exit;
+  Result.Store   := FOverlay;
+  Result.QName   := ARows[0].QualifiedName;
+  Result.Name    := ARows[0].Name;
+  Result.UnitStem:= UnitStemOf(FOverlay, ARows[0].FileId);
+  Result.FileId  := ARows[0].FileId;
+  Result.Kind    := ARows[0].Kind;
+  Result.Sig     := ARows[0].Signature;
+  for var P: TSymbol in ARows do Result.Ids:= Result.Ids + [P.Id];
+end;
+
+procedure TLibraryOracle.NoteLocal(AStore: Integer; const AHit: TSymbol);
+begin
+  if (FOverlay >= 0) and (AStore = FOverlay) then FLastLocalId:= AHit.Id;
 end;
 
 function TLibraryOracle.UnitStemOf(AStore: Integer; AFileId: Int64): string;
@@ -1227,6 +1345,8 @@ begin
       for var S: TSymbol in FStores[Si].FindSymbolsByExactName(AName) do
       begin
         if not SameText(S.Name, AName) then Continue;
+        { 1.67 COND-ORACLE: a copied file answers from the overlay only (SetShadow). }
+        if not Admits(Si, S.FileId) then Continue;
         { Unit level only: a nested `TOuter.TDataSet` is not what `TDataSet` names. }
         if not SameText(S.QualifiedName, UnitStemOf(Si, S.FileId) + '.' + S.Name) then Continue;
         if S.Kind in AKinds then Add(Si, S)
@@ -1238,7 +1358,10 @@ begin
             if (A.Ordinal = 0) and A.Resolved and (A.SymbolId > 0) then
             begin
               var T: TSymbol:= FStores[Si].GetSymbolById(A.SymbolId);
-              if T.Kind in AKinds then Add(Si, T);
+              if T.Kind not in AKinds then Break;
+              if Admits(Si, T.FileId) then Add(Si, T)
+              else
+                for var P: TSymbol in CopyRows(Si, T.Id) do Add(FOverlay, P); { the target's copy }
             end;
             Break;
           end;
@@ -1453,8 +1576,9 @@ function TLibraryOracle.BindIntrinsic(const AReceiver, AMember: string; const AU
 begin
   var Lt: Integer:= Pos('<', AReceiver);
   var GenericHead: Boolean:= (Lt > 1) and AReceiver.EndsWith('>') and IsIdent(Copy(AReceiver, 1, Lt - 1));
-  Result   := '';
-  FLastKind:= '';
+  Result      := '';
+  FLastKind   := '';
+  FLastLocalId:= 0;
   if (Length(FStores) > 0) and SameText(AMember, 'Create') and GenericHead
      and IsDynArrayType(AReceiver, AUsesUnits + [IMPLICIT_ROOT_UNIT, 'sysinit'], 0) then
     Result:= Count(INTRINSIC_DYNARRAY_CREATE, R_INTRINSIC);
@@ -1503,7 +1627,7 @@ begin
     for var H: THelperEdge in FStores[Si].FindHelpersOfType(ALeaf) do
     begin
       var S: TSymbol:= FStores[Si].GetSymbolById(H.HelperSymbolId);
-      if S.Id <= 0 then Continue;
+      if (S.Id <= 0) or not Admits(Si, S.FileId) then Continue;
       var C: TLibCand:= Default(TLibCand);
       C.Store   := Si;
       C.Ids     := [S.Id];
@@ -1567,34 +1691,113 @@ begin
   FAncestors.Add(K, Result);
 end;
 
-function TLibraryOracle.VisitIds(const ACand: TLibCand): TArray<Int64>;
+function TLibraryOracle.VisitLinks(const ACand: TLibCand; ADepth: Integer): TArray<TOracleLink>;
+
+  procedure AddLink(AStore: Integer; AId: Int64);
+  var
+    L: TOracleLink;
+  begin
+    L.Store:= AStore;
+    L.Id   := AId;
+    Result := Result + [L];
+  end;
+
+var
+  Beyond: TDictionary<Int64, Boolean>;
 begin
-  Result:= ACand.Ids;
-  for var Id: Int64 in ACand.Ids do
-    for var A: TTypeAncestor in Ancestors(ACand.Store, Id) do
-      if A.Resolved and (A.SymbolId > 0) then Result:= Result + [A.SymbolId];
+  Result:= [];
+  for var Id: Int64 in ACand.Ids do AddLink(ACand.Store, Id);
+  if FOverlay < 0 then
+  begin
+    { No project copy: the store's own transitive chain, as before 1.67. }
+    for var Id: Int64 in ACand.Ids do
+      for var A: TTypeAncestor in Ancestors(ACand.Store, Id) do
+        if A.Resolved and (A.SymbolId > 0) then AddLink(ACand.Store, A.SymbolId);
+    Exit;
+  end;
+  if ADepth > MAX_COPY_HOPS then Exit;
+  if ACand.Store = FOverlay then
+  begin
+    { The copy's own chain: its resolved ancestors that are copies too, then a parent the project does
+      not hold, named from the copy's uses, looked up in the library (a root name is ImplicitRootMember's). }
+    for var Id: Int64 in ACand.Ids do
+      for var A: TTypeAncestor in Ancestors(FOverlay, Id) do
+        if A.Resolved and (A.SymbolId > 0) then
+        begin
+          if Admits(FOverlay, A.FileId) then AddLink(FOverlay, A.SymbolId);
+        end
+        else if not IsRootAncestorName(A.Name) then
+        begin
+          var Parent: TLibCand;
+          var Why   : string;
+          var Decl  : TArray<string>:= FDeclUses; { PickType consumes DeclUses: it belongs to the receiver's pick }
+          FDeclUses:= nil;
+          try
+            if PickType(A.Name, LibraryUses(FOverlay, ACand.FileId) + [IMPLICIT_ROOT_UNIT, 'sysinit'], Parent, Why) then
+              Result:= Result + VisitLinks(Parent, ADepth + 1);
+          finally
+            FDeclUses:= Decl;
+          end;
+        end;
+    Exit;
+  end;
+  { A library type: its chain up to an ancestor in a copied file, which the copy (and the copy's chain)
+    replaces; what the library reaches THROUGH that ancestor is the library build's chain, dropped. }
+  Beyond:= TDictionary<Int64, Boolean>.Create;
+  try
+    for var Id: Int64 in ACand.Ids do
+      for var A: TTypeAncestor in Ancestors(ACand.Store, Id) do
+        if A.Resolved and (A.SymbolId > 0) and not Admits(ACand.Store, A.FileId) then
+          for var B: TTypeAncestor in Ancestors(ACand.Store, A.SymbolId) do
+            if B.SymbolId > 0 then Beyond.AddOrSetValue(B.SymbolId, True);
+    for var Id: Int64 in ACand.Ids do
+      for var A: TTypeAncestor in Ancestors(ACand.Store, Id) do
+      begin
+        if not A.Resolved or (A.SymbolId <= 0) or Beyond.ContainsKey(A.SymbolId) then Continue;
+        if Admits(ACand.Store, A.FileId) then AddLink(ACand.Store, A.SymbolId)
+        else
+        begin
+          var Rows: TArray<TSymbol>:= CopyRows(ACand.Store, A.SymbolId);
+          if Length(Rows) > 0 then Result:= Result + VisitLinks(CopyCand(Rows), ADepth + 1);
+        end;
+      end;
+  finally
+    Beyond.Free;
+  end;
 end;
 
 function TLibraryOracle.DeclaringMember(const ACand: TLibCand; const AName: string; out AHit: TSymbol): Boolean;
+var
+  HitStore: Integer;
 begin
-  AHit := Default(TSymbol);
-  for var Id: Int64 in VisitIds(ACand) do
-    for var S: TSymbol in Kids(ACand.Store, Id) do
+  Result:= DeclaringMember(ACand, AName, AHit, HitStore);
+end;
+
+function TLibraryOracle.DeclaringMember(const ACand: TLibCand; const AName: string; out AHit: TSymbol;
+  out AHitStore: Integer): Boolean;
+begin
+  AHit     := Default(TSymbol);
+  AHitStore:= ACand.Store;
+  for var L: TOracleLink in VisitLinks(ACand, 0) do
+    for var S: TSymbol in Kids(L.Store, L.Id) do
       if SameText(S.Name, AName) and (S.Kind <> skParam) then
       begin
-        AHit:= S;
+        AHit     := S;
+        AHitStore:= L.Store;
         Exit(True);
       end;
-  Result:= ImplicitRootMember(ACand, AName, AHit);
+  Result:= ImplicitRootMember(ACand, AName, AHit, AHitStore);
 end;
 
 { The last step of a class's chain, which no ancestor row records when the class has no
   written parent: TObject. Only for a class (an interface or record has no such root) and
   only when every written ancestor resolved: an unknown parent may redeclare the member. }
-function TLibraryOracle.ImplicitRootMember(const ACand: TLibCand; const AName: string; out AHit: TSymbol): Boolean;
+function TLibraryOracle.ImplicitRootMember(const ACand: TLibCand; const AName: string; out AHit: TSymbol;
+  out AHitStore: Integer): Boolean;
 begin
-  Result:= False;
-  AHit  := Default(TSymbol);
+  Result   := False;
+  AHit     := Default(TSymbol);
+  AHitStore:= ACand.Store;
   if ACand.Kind <> skClass then Exit;
   for var Id: Int64 in ACand.Ids do
     for var A: TTypeAncestor in Ancestors(ACand.Store, Id) do
@@ -1605,7 +1808,8 @@ begin
         for var S: TSymbol in Kids(T.Store, Id) do
           if SameText(S.Name, AName) and (S.Kind <> skParam) then
           begin
-            AHit:= S;
+            AHit     := S;
+            AHitStore:= T.Store;
             Exit(True);
           end;
 end;
@@ -1618,7 +1822,8 @@ end;
 function TLibraryOracle.AgreedMember(const ATypeText, AMember: string; AKind: TExternalKind;
   const AUses: TArray<string>): string;
 var
-  Hit: TSymbol;
+  Hit     : TSymbol;
+  HitStore: Integer;
 begin
   Result:= '';
   var Cands: TArray<TLibCand>:= Cached(FTypes, NormalizeTypeLeaf(ATypeText), TYPE_KINDS, True);
@@ -1626,10 +1831,11 @@ begin
   if Length(Seen) > 0 then Cands:= Seen;
   for var C: TLibCand in Cands do
   begin
-    if (C.Kind <> skClass) or not DeclaringMember(C, AMember, Hit)
+    if (C.Kind <> skClass) or not DeclaringMember(C, AMember, Hit, HitStore)
        or (Hit.Kind not in (if AKind = ekMemberAccess then OK_ACCESS else OK_CALL)) then Exit('');
     if (Result <> '') and not SameText(Result, Hit.QualifiedName) then Exit('');
     Result:= Hit.QualifiedName;
+    NoteLocal(HitStore, Hit);
   end;
 end;
 
@@ -1689,8 +1895,9 @@ begin
   for var TypeName: string in Chain do
   begin
     if (AProjectStore <> nil) and HelpersDeclare(AProjectStore, 'project', TypeName, AMember) then Exit(False);
-    for var Si:= 0 to High(FStores) do
-      if (FStores[Si] <> nil) and HelpersDeclare(FStores[Si], IntToStr(Si), TypeName, AMember) then Exit(False);
+    for var Si:= 0 to High(FStores) do  { the overlay is the project store: AProjectStore answers for it }
+      if (Si <> FOverlay) and (FStores[Si] <> nil) and HelpersDeclare(FStores[Si], IntToStr(Si), TypeName, AMember) then
+        Exit(False);
   end;
   Result:= True;
 end;
@@ -1713,8 +1920,9 @@ const
   MARK_CLOSE = ']';
   INDEXED_DIRECTIVE = 'indexed';
 var
-  Hit : TSymbol ;
-  Next: TLibCand;
+  Hit     : TSymbol ;
+  HitStore: Integer ; { 1.67 COND-ORACLE: Hit's store -- the overlay when the chain reached a copy }
+  Next    : TLibCand;
 
   { The type text in hand becomes the candidate: the text is named in Uses (the unit that wrote it). }
   function Pick(const AText: string; const AUses: TArray<string>): Boolean;
@@ -1748,21 +1956,23 @@ begin
     var Text    : string:= '';
     var TextUses: TArray<string>:= nil;
     var TextHit : TSymbol:= Default(TSymbol); { the member whose declaration wrote Text }
+    var TextStore: Integer:= ACand.Store;     { TextHit's store }
     var OwnIndex: Boolean:= False;
     if Name <> '' then
     begin
-      if not DeclaringMember(ACand, Name, Hit) or (Hit.Kind not in STEP_KINDS) or Name.Contains('[') then
+      if not DeclaringMember(ACand, Name, Hit, HitStore) or (Hit.Kind not in STEP_KINDS) or Name.Contains('[') then
       begin
         AReason:= R_NO_MEMBER;
         Exit(False);
       end;
       { The member's type is named in ITS declaring unit: prefer that unit, then
         what that unit uses -- never the project file's uses. }
-      Text    := MemberTypeText(Hit);
-      TextUses:= LibraryUses(ACand.Store, Hit.FileId);
-      TextHit := Hit;
+      Text     := MemberTypeText(Hit);
+      TextUses := LibraryUses(HitStore, Hit.FileId);
+      TextHit  := Hit;
+      TextStore:= HitStore;
       OwnIndex:= (Hit.Kind = skProperty) and StartsText(INDEXED_DIRECTIVE, Hit.Directives);
-      if NamesOwnerGeneric(ACand.Store, Hit, Text) then
+      if NamesOwnerGeneric(HitStore, Hit, Text) then
       begin
         AReason:= R_NO_MEMBER;
         Exit(False);
@@ -1785,7 +1995,7 @@ begin
       begin
         if StepArrayDims(Text, Left) then
         begin
-          if NamesOwnerGeneric(ACand.Store, TextHit, Text) then { TArray<T> of a generic type: T is unknown here }
+          if NamesOwnerGeneric(TextStore, TextHit, Text) then { TArray<T> of a generic type: T is unknown here }
           begin
             AReason:= R_NO_MEMBER;
             Exit(False);
@@ -1793,14 +2003,15 @@ begin
           Continue;
         end;
         if (Text <> '') and not Pick(Text, TextUses) then Exit(False);
-        if not DefaultProperty(ACand, Hit) or NamesOwnerGeneric(ACand.Store, Hit, MemberTypeText(Hit)) then
+        if not DefaultProperty(ACand, Hit, HitStore) or NamesOwnerGeneric(HitStore, Hit, MemberTypeText(Hit)) then
         begin
           AReason:= R_NO_MEMBER;
           Exit(False);
         end;
-        Text    := MemberTypeText(Hit);
-        TextUses:= LibraryUses(ACand.Store, Hit.FileId);
-        TextHit := Hit;
+        Text     := MemberTypeText(Hit);
+        TextUses := LibraryUses(HitStore, Hit.FileId);
+        TextHit  := Hit;
+        TextStore:= HitStore;
         Left    := 0; { a default property's own index takes the whole group }
       end;
     end;
@@ -1809,10 +2020,10 @@ begin
   Result:= True;
 end;
 
-function TLibraryOracle.DefaultProperty(const ACand: TLibCand; out AHit: TSymbol): Boolean;
+function TLibraryOracle.DefaultProperty(const ACand: TLibCand; out AHit: TSymbol; out AHitStore: Integer): Boolean;
 begin
   AHit := Default(TSymbol);
-  var Props: TArray<TSymbol>:= DefaultProperties(ACand);
+  var Props: TArray<TSymbol>:= DefaultProperties(ACand, AHitStore);
   if Length(Props) = 0 then Exit(False);
   for var P: TSymbol in Props do
     if not SameText(MemberTypeText(P), MemberTypeText(Props[0])) then Exit(False);
@@ -1820,16 +2031,21 @@ begin
   Result:= True;
 end;
 
-function TLibraryOracle.DefaultProperties(const ACand: TLibCand): TArray<TSymbol>;
+function TLibraryOracle.DefaultProperties(const ACand: TLibCand; out AStore: Integer): TArray<TSymbol>;
 begin
   Result:= [];
-  for var Id: Int64 in VisitIds(ACand) do
+  AStore:= ACand.Store;
+  for var L: TOracleLink in VisitLinks(ACand, 0) do
   begin
-    for var S: TSymbol in Kids(ACand.Store, Id) do
+    for var S: TSymbol in Kids(L.Store, L.Id) do
       if (S.Kind = skProperty) and HasDirectiveWord(S.Directives, PROPERTY_INDEXED_DIRECTIVE)
          and HasDirectiveWord(S.Directives, PROPERTY_DEFAULT_DIRECTIVE) then
         Result:= Result + [S];
-    if Length(Result) > 0 then Exit;
+    if Length(Result) > 0 then
+    begin
+      AStore:= L.Store;
+      Exit;
+    end;
   end;
 end;
 
@@ -1853,13 +2069,15 @@ begin
     if OwnIndex or (ArrayElementText(MemberTypeText(Hit)) <> '') then Exit;
   end;
   if not StepPending(C, Last, AUses, AReason) then Exit;
-  var Props: TArray<TSymbol>:= DefaultProperties(C);
+  var PropStore: Integer;
+  var Props: TArray<TSymbol>:= DefaultProperties(C, PropStore);
   AReason:= R_NO_MEMBER;
   if Length(Props) = 0 then Exit;
   for var P: TSymbol in Props do
     if not SameText(P.QualifiedName, Props[0].QualifiedName) then Exit;
   AReason:= '';
   Result := Props[0].QualifiedName;
+  NoteLocal(PropStore, Props[0]);
 end;
 
 function TLibraryOracle.NamesOwnerGeneric(AStore: Integer; const AMember: TSymbol; const ATypeText: string): Boolean;
@@ -1878,17 +2096,23 @@ end;
 function TLibraryOracle.MemberOf(const ACand: TLibCand; const AMember: string; AKind: TExternalKind;
   out AReason: string): string;
 var
-  Hit: TSymbol;
+  Hit     : TSymbol;
+  HitStore: Integer;
 begin
   AReason:= '';
-  if DeclaringMember(ACand, AMember, Hit) then
+  if DeclaringMember(ACand, AMember, Hit, HitStore) then
   begin
-    if Hit.Kind in (if AKind = ekMemberAccess then OK_ACCESS else OK_CALL) then Exit(Hit.QualifiedName);
+    if Hit.Kind in (if AKind = ekMemberAccess then OK_ACCESS else OK_CALL) then
+    begin
+      NoteLocal(HitStore, Hit);
+      Exit(Hit.QualifiedName);
+    end;
     { D10: a call through a property or field -- an event; what runs is decided at run time,
       so the answer is the PROPERTY, marked late-bound (never a routine). }
     if (AKind = ekCall) and (Hit.Kind in [skProperty, skField]) then
     begin
       AReason:= R_LATE_BOUND;
+      NoteLocal(HitStore, Hit);
       Exit(Hit.QualifiedName);
     end;
   end;
@@ -1900,6 +2124,7 @@ function TLibraryOracle.Count(const AResult, AReason: string): string;
 begin
   Result   := AResult;
   FLastKind:= '';
+  if AResult = '' then FLastLocalId:= 0; { 1.67 COND-ORACLE: no answer, no project symbol }
   if (AResult <> '') and (AReason = R_LATE_BOUND) then
   begin
     Inc(FStats.LateBound);
@@ -1923,8 +2148,9 @@ var
   C: TLibCand;
 begin
   if AKind = ekBareCall then Exit(BindBare(AMember, AUsesUnits, '', AReason));
-  Result := '';
-  AReason:= '';
+  Result      := '';
+  AReason     := '';
+  FLastLocalId:= 0;
   if Length(FStores) = 0 then AReason:= R_NO_STORE
   else if AMember = REF_NAME_INDEX_ACCESS then
     Result:= IndexDefaultTarget(ATypeText, APending, AUsesUnits + ['system', 'sysinit'], AReason)
@@ -1949,6 +2175,7 @@ var
   Visible   : TArray<string>;
   C      : TLibCand;
   Hit    : TSymbol;
+  HitStore: Integer;
   Why    : string;
 
   function Finish(const AText: string): string;
@@ -1958,9 +2185,10 @@ var
   end;
 
 begin
-  Result   := '';
-  AReason  := '';
-  ATypeText:= '';
+  Result      := '';
+  AReason     := '';
+  ATypeText   := '';
+  FLastLocalId:= 0;
   if Length(FStores) = 0 then Exit(Count('', R_NO_STORE));
   Segs   := AChain.Split(['.']);
   Head   := Trim(Segs[0]);
@@ -1970,11 +2198,11 @@ begin
        nearer than any type or global of the name. An undecidable scope type
        (absent / ambiguous) is passed over -- a project class's library parent
        that no store holds cannot be asked. }
-  if (AScopeType <> '') and PickType(AScopeType, Visible, C, Why) and DeclaringMember(C, Head, Hit) then
+  if (AScopeType <> '') and PickType(AScopeType, Visible, C, Why) and DeclaringMember(C, Head, Hit, HitStore) then
   begin
     if Hit.Kind not in STEP_KINDS then Exit(Count('', R_NO_MEMBER));
     var Step: TLibCand;
-    if not PickType(MemberTypeText(Hit), LibraryUses(C.Store, Hit.FileId), Step, Why) then
+    if not PickType(MemberTypeText(Hit), LibraryUses(HitStore, Hit.FileId), Step, Why) then
       Exit(Count('', R_NO_MEMBER));
     C:= Step;
     Exit(Count(Finish(C.Name), AReason));
@@ -2034,6 +2262,7 @@ var
   Hit : TSymbol ;
   Why : string  ;
   Hits: Integer ;
+  HitStore: Integer;
 
   function CountVisible(const AVisible: TArray<string>; out AQName: string): Integer;
   begin
@@ -2048,14 +2277,16 @@ var
   end;
 
 begin
-  Result := '';
-  AReason:= '';
+  Result      := '';
+  AReason     := '';
+  FLastLocalId:= 0;
   if Length(FStores) = 0 then Exit(Count('', R_NO_STORE));
   var Visible: TArray<string>:= AUsesUnits + ['system', 'sysinit'];
-  if (AScopeType <> '') and PickType(AScopeType, Visible, C, Why) and DeclaringMember(C, AName, Hit) then
+  if (AScopeType <> '') and PickType(AScopeType, Visible, C, Why) and DeclaringMember(C, AName, Hit, HitStore) then
   begin
-    if Hit.Kind in OK_CALL then Exit(Count(Hit.QualifiedName, ''));
-    Exit(Count('', R_NO_MEMBER));
+    if Hit.Kind not in OK_CALL then Exit(Count('', R_NO_MEMBER));
+    NoteLocal(HitStore, Hit);
+    Exit(Count(Hit.QualifiedName, ''));
   end;
   { A free routine: its unit must be one the file uses (System always is);
     exactly one such qualified name, or nothing. The file's own uses decide first

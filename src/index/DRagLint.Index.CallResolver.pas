@@ -774,6 +774,23 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure KeepStoredExternal(const ACallRef: TReference; var AEdge: TCallEdge);
+    /// <summary>1.67 COND-ORACLE (SPEC-COND-INDEX section 3): when the library oracle's last answer
+    /// came from a PROJECT COPY of a library unit (TLibraryOracle.LastLocalId), binds the edge to
+    /// this index's symbol the way rungs 3 / 3b bind a member of a project type, instead of
+    /// writing the library name onto refs.external_target.</summary>
+    /// <param name="ARef">The site; its Kind and NameText pick the rung.</param>
+    /// <param name="AArgCount">The site's argument count (ResolveOne); -1 where none is counted.</param>
+    /// <param name="AArgsKnown">False where the arguments were not counted.</param>
+    /// <param name="AEdge">The edge whose ExternalTarget the oracle just filled; replaced by a
+    /// project binding, or left as it is.</param>
+    /// <remarks>
+    /// Only a plain answer (LastKind '') whose symbol is a member of a project class / record /
+    /// interface is taken: the member is looked up again on that owner (LookupMethodOnType /
+    /// LookupMemberOnType), so overloads, confidence, an address-taken procedure and a
+    /// property's accessor come out exactly as for a receiver typed in the project. Anything
+    /// else keeps the name. A no-op when the project has no project_copies row.
+    /// </remarks>
+    procedure AdoptCopyAnswer(const ARef: TReference; AArgCount: Integer; AArgsKnown: Boolean; var AEdge: TCallEdge);
 
     /// <summary>The type a bare type name at ARef names, by Delphi's scope order;
     /// the shared lookup behind ResolveTypeUse and ResolveEnumCast.</summary>
@@ -5530,6 +5547,7 @@ begin
   FFileTypes  := TDictionary<Int64, TArray<TSymbol>>.Create;
   FWriteStats := Default(TWriteResolveStats);
   FOracle    := TLibraryOracle.Create(AExtraStores);
+  FOracle.SetShadow(AStore); { 1.67 COND-ORACLE: this index's project copies shadow the library's files }
   FReceiverStats  := Default(TReceiverStats);
   FFileUses  := TDictionary<Int64, TArray<string>>.Create;
   FDeclFileUses:= TDictionary<Int64, TArray<TUnitUse>>.Create;
@@ -5563,6 +5581,56 @@ begin
   AEdge.ExternalKind  := Stored.ExternalKind;
   if (AEdge.ReceiverTypeText = '') and (Stored.ReceiverTypeText <> '') then
     AEdge.ReceiverTypeText:= Stored.ReceiverTypeText;
+end;
+
+procedure TCallResolver.AdoptCopyAnswer(const ARef: TReference; AArgCount: Integer; AArgsKnown: Boolean;
+  var AEdge: TCallEdge);
+var
+  Conf: string;
+begin
+  if (AEdge.ExternalTarget = '') or (FOracle.LastLocalId <= 0) or (FOracle.LastKind <> '') then Exit;
+  var Hit: TSymbol:= SymbolById(FOracle.LastLocalId);
+  if (Hit.Id <= 0) or (Hit.ParentId <= 0) or (SymbolById(Hit.ParentId).Kind not in [skClass, skRecord, skInterface]) then
+    Exit;
+  var Owner : Int64  := Hit.ParentId;
+  var Target: Int64  := 0;
+  var Member: TSymbol:= Default(TSymbol);
+  if Hit.Kind in [skProperty, skField] then
+  begin
+    if SameText(ARef.Kind, 'member-access') then Member:= LookupMemberOnType(Owner, ARef.NameText);
+  end
+  else Target:= LookupMethodOnType(Owner, ARef.NameText, AArgCount, AArgsKnown, Conf);
+  if (Target <= 0) and (Member.Id <= 0) then Exit; { the project's own lookup declines: keep the copy's name }
+  AEdge.ExternalTarget:= '';
+  AEdge.ExternalKind  := '';
+  if Target > 0 then
+  begin
+    { rung 3, on the copy's declaring type }
+    AEdge.TargetSymbolId:= Target;
+    AEdge.Confidence    := Conf;
+    if SameText(ARef.Kind, 'member-access') and IsAddressTakenProcedure(ARef, Target) then
+      if SameText(Conf, 'certain') then
+      begin
+        AEdge.EdgeKind:= CALL_EDGE_KIND_ADDRESS;
+        Inc(FAddressEdges);
+      end
+      else AEdge.ValueOnly:= True;
+    Exit;
+  end;
+  { rung 3b: a property or field, its mode and accessor }
+  AEdge.TargetSymbolId:= Member.Id;
+  AEdge.Confidence    := 'certain';
+  AEdge.MemberMode    := MemberAccessMode(ARef);
+  if AEdge.MemberMode = '' then AEdge.MemberMode:= 'read';
+  if Member.Kind = skProperty then
+  begin
+    var Acc: TSymbol:= ResolveAccessor(Member, AEdge.MemberMode);
+    if Acc.Id > 0 then
+    begin
+      AEdge.AccessorSymbolId:= Acc.Id;
+      AEdge.AccessorKind    := (if Acc.Kind = skField then 'field' else 'method');
+    end;
+  end;
 end;
 
 const
@@ -13534,6 +13602,7 @@ begin
     end;
     if Result.ExternalTarget <> '' then Result.ExternalKind:= FOracle.LastKind // D08 / D10 mark
     else KeepStoredExternal(ACallRef, Result); { 1.52 EXTR: no library store -> keep, never clear }
+    AdoptCopyAnswer(ACallRef, ArgCount, ArgsKnown, Result); { 1.67 COND-ORACLE: an answer from a project copy is local }
     { BindHead typed a head the project could not: that text is the fact now. }
     if (Result.ReceiverTypeText = '') and (RcvType.Text <> '') then
       Result.ReceiverTypeText:= RcvType.Text;
