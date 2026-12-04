@@ -248,6 +248,7 @@ uses
   DRagLint.V165.Sonar2 in '..\lint\v165\DRagLint.V165.Sonar2.pas',
   DRagLint.V166.R4 in '..\lint\v166\DRagLint.V166.R4.pas',
   DRagLint.V165.DivZeroFlow in '..\lint\v165\DRagLint.V165.DivZeroFlow.pas',
+  DRagLint.V166.VariantPunning in '..\lint\v166\DRagLint.V166.VariantPunning.pas',
   DRagLint.V164.NOUI.Support in '..\lint\v164\DRagLint.V164.NOUI.Support.pas',
   DRagLint.V164.NOUI in '..\lint\v164\DRagLint.V164.NOUI.pas',
   DRagLint.V164.EnumCand in '..\lint\v164\DRagLint.V164.EnumCand.pas',
