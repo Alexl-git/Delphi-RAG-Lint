@@ -249,6 +249,11 @@ type
       /// the near search, so it appearing in a subfolder or parent level counts; and
       /// AUnitFiles carries the units a used unit's constants read, transitively
       /// (IPPUnitDeps).
+      /// 1.67 COND-SEL: a folder / library run (no include context) records its
+      /// resolved include paths too (AKeepContexts False: no include context is
+      /// kept, the caller passes no probes and no unit files), so editing an
+      /// include re-parses its host there as well -- before, only a project run
+      /// recorded them and a library host kept the active code of the old include.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas)</para>
       /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.SetFileIncludes, LowerCase</para>
@@ -262,7 +267,7 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure RememberIncludeSites(const AHostPath: string; const ASites: TArray<TPPIncludeSite>;
-        const AProbes: TArray<TPPIncludeProbe>; const AUnitFiles: TArray<string>);
+        const AProbes: TArray<TPPIncludeProbe>; const AUnitFiles: TArray<string>; AKeepContexts: Boolean);
       /// <summary>1.52 EXTINC (owner ruling B9i): the distinct define contexts an include is parsed in --
       /// the inclusions met this run plus, for hosts the run skipped as up to date, the contexts the
       /// index stored for them (a skipped host whose stored context is not among them is
@@ -1724,7 +1729,7 @@ begin
 end;
 
 procedure TIndexer.RememberIncludeSites(const AHostPath: string; const ASites: TArray<TPPIncludeSite>;
-  const AProbes: TArray<TPPIncludeProbe>; const AUnitFiles: TArray<string>);
+  const AProbes: TArray<TPPIncludeProbe>; const AUnitFiles: TArray<string>; AKeepContexts: Boolean);
 var
   Paths: TList<string>;
   Seen : TList<string>;
@@ -1746,7 +1751,7 @@ begin
     begin
       var Key: string:= LowerCase(TPath.GetFullPath(Site.Path));
       { 1.52 EXTINC (B9i): every inclusion is kept -- the include is parsed in each distinct context. }
-      if Length(Site.Resolved) > 0 then
+      if AKeepContexts and (Length(Site.Resolved) > 0) then { 1.67 COND-SEL: a folder run keeps none }
       begin
         var Inc_: TIncInclusion;
         Inc_.HostPath:= AHostPath;
@@ -2965,7 +2970,13 @@ begin
     IncSpots:= IncludePatchSpots(IncSites, Utf8, ParseBytes);
   end;
   if FIncludeContext and MatchText(ExtractFileExt(AFilePath), ['.pas', '.dpr', '.dpk']) then
-    RememberIncludeSites(AFilePath, IncSites, PpProbes, PpUnitFiles);
+    RememberIncludeSites(AFilePath, IncSites, PpProbes, PpUnitFiles, True)
+  { 1.67 COND-SEL: a folder / library run records the host's RESOLVED includes as well, so an edited
+    include re-parses its host (file_build.active_fp and the header follow it). Unresolved probes are
+    not recorded here: re-asking their near search on every incremental library run costs a folder
+    listing per host. }
+  else if FPreprocessEnabled and MatchText(ExtractFileExt(AFilePath), ['.pas', '.dpr', '.dpk']) then
+    RememberIncludeSites(AFilePath, IncSites, nil, nil, False);
   Inc(GProfPre, ProfNow - TPre);
   var TProf: Int64:= ProfNow;
   ParseRes:= Parser.Parse(ParseBytes, AFilePath);

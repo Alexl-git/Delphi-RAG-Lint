@@ -196,6 +196,7 @@ uses
   , DRagLint.Lint.OwnFilter { lint-all's third-party filter (1.54 OWNFILTER) }
   , DRagLint.Project.Facts
   , DRagLint.Project.DefineProfile
+  , DRagLint.Project.CondSelect
   , DRagLint.MCP        .Server
   , DRagLint.LSP        .Server
   , DRagLint.LSP        .Proxy   // v1.7 Task 1: `lsp --proxy` relay in front of DelphiLSP
@@ -682,6 +683,7 @@ function ResolveLibraryDbs(const AArgs: TArgs): TArray<string>; forward;
 function RefactorLibraries(const AArgs: TArgs): TArray<ISymbolStore>; forward;
 function OpenLibraryStores(const AArgs: TArgs): TArray<ISymbolStore>; forward;
 function LintLibraryDb     (const AArgs: TArgs): string        ; forward;
+function CondSelectLibraryDbs(const AArgs: TArgs; const APlatform: string): TArray<string>; forward;
 function ResolveFrameworkContextDb(const AArgs: TArgs; const APathsToScan: TArray<string>): string; forward;
 function MakeSiblingStoreResolver(const AArgs: TArgs;
   const AKeepAlive: TList<ISymbolStore>;
@@ -4031,7 +4033,7 @@ end;
 function BuildPlanItem(const AItem: TPlanSection; const ADocs: TDocConfig; APreprocess: Boolean = True;
   AForceReparse: Boolean = False; ARebuild: Boolean = False; ANoPrune: Boolean = False;
   AResolveOnly: Boolean = False; const ABuildConfig: string = ''; AWaitLibraryMin: Integer = 0;
-  ARequireLibrary: Boolean = False): Boolean;
+  ARequireLibrary: Boolean = False; const ACondCopies: string = ''): Boolean;
 var
   Store          : ISymbolStore                              ;
   Indexer        : IIndexer                                  ;
@@ -4063,6 +4065,8 @@ var
   { A2: roots dropped from the WALK because another root of this same section
     already contains them. They keep their eviction standing -- see the use site. }
   DroppedRoots   : TArray<string>                            ;
+  SectionSearchPaths: TArray<string>                         ; { 1.67 COND-SEL }
+  CondRun        : TCondSelectRun                            ; { 1.67 COND-SEL: the project-copy stage }
 begin
   // Ensure output directory exists before creating the SQLite file.
   var DbDir:= ExtractFilePath(AItem.DbPath);
@@ -4333,6 +4337,7 @@ begin
               end;
               for W in CR.Warnings do Writeln('  ', W);
               Indexer.SetIncludeContext(APreprocess, CR.SearchPaths); // lane INC: as in DoIndex
+              SectionSearchPaths:= CR.SearchPaths; { 1.67 COND-SEL: the copies' include context (last root) }
               if PPSrc <> nil then PPSrc.AddUnitFiles(CR.Files, CR.SearchPaths); // lane INC3
               { Same scope expansion as `index --project` (sibling .dfm + the
                 project file). Before this, closure sections indexed .pas/.inc
@@ -4379,6 +4384,18 @@ begin
     finally
       Store.EndFileBatch;
     end; // try
+    end;
+
+    { 1.67 COND-SEL (SPEC-COND-INDEX 2.3): the project-copy stage, as in DoIndex --
+      after the walk, before the eviction (the copies join SectionScope). A section
+      with a dead project skips it: its scope is known to be partial. }
+    CondRun:= Default(TCondSelectRun);
+    if (AItem.Mode = smClosure) and (not AResolveOnly) and (Length(DeadProjects) = 0) and (Length(SectionScope) > 0) then
+    begin
+      CondRun:= RunCondSelectStage(Store, Indexer, ACondCopies, CondSelectLibraryDbs(Default(TArgs), SectionBuild.Platform),
+        SectionBuild, SectionSearchPaths, SectionScope, ANoPrune);
+      for var CondLine: string in CondRun.Lines do Writeln('  ', CondLine);
+      SectionScope:= SectionScope + CondRun.CopyPaths;
     end;
 
     { OUT-OF-SCOPE EVICTION -- drop rows for files that still EXIST and are no
@@ -4446,12 +4463,12 @@ begin
       below is True whenever this is. }
     var ClearEdgesInPass: Boolean:= ResolverStale or AResolveOnly;
     { A sweep writes no file, so the gate's mark did not fire; same reason (InstallIndexStandDownGate). }
-    if Length(Evicted) > 0 then Store.SetMetaValue(RESOLVER_FP_KEY, '');
+    if (Length(Evicted) > 0) or (Length(CondRun.Evicted) > 0) then Store.SetMetaValue(RESOLVER_FP_KEY, '');
     { Library-first resolve: a DB marked `pending` whose library is ready now re-resolves even when no file changed. }
     { SecPlatform: computed once, before the pre-walk gate (lf-order). }
     var LibRun: TLibraryRun:= PlanLibraryResolve(Store, AItem.LibraryResolve and (AItem.Mode <> smLibrary), SecPlatform, AItem.DbPath);
     var RanCalls: Boolean:= (Indexer.ParsedFiles > 0) or ARebuild or (Length(Evicted) > 0) or
-       Store.CallEdgesNeedRebuild or ResolverStale or AResolveOnly or LibRun.Decision.RunPass;
+       (Length(CondRun.Evicted) > 0) or Store.CallEdgesNeedRebuild or ResolverStale or AResolveOnly or LibRun.Decision.RunPass;
     var SectionLibs: TArray<ISymbolStore>:= nil;
     if RanCalls then
     begin
@@ -5137,7 +5154,8 @@ begin
     begin
       if BatchStandDownTaken then Exit(CONTROL_EXIT_STOOD_DOWN);
       ApplySectionCompilerVersion(Plan.Items[i], AArgs);
-      if not BuildPlanItem(Plan.Items[i], AArgs.Docs, not AArgs.NoPreprocess, AArgs.ForceReparse, AArgs.Rebuild, AArgs.NoPrune, AArgs.ResolveOnly, AArgs.BuildConfig, AArgs.WaitLibraryMin, AArgs.RequireLibrary) then FailedNames:= FailedNames + [SectionLabel(Plan.Items[i])];
+      if not BuildPlanItem(Plan.Items[i], AArgs.Docs, not AArgs.NoPreprocess, AArgs.ForceReparse, AArgs.Rebuild, AArgs.NoPrune, AArgs.ResolveOnly, AArgs.BuildConfig, AArgs.WaitLibraryMin, AArgs.RequireLibrary,
+        Manifest.Settings.ConditionalCopies) then FailedNames:= FailedNames + [SectionLabel(Plan.Items[i])];
     end;
     Result:= ReportFailedSections(FailedNames, Length(Plan.Items));
     Exit;
@@ -6698,6 +6716,7 @@ begin
   end;
 
   IdxStudio:= Default(TTargetStudio); { read by the summary only when --project resolved it below }
+  var IdxSearchPaths: TArray<string>:= nil; { 1.67 COND-SEL: the closure's search path, for the copies' includes }
   // Resolve target folders once (--scan-libraries / --project) or fall back
   // to the explicit path. The watch loop re-walks these on every tick;
   // unchanged files are skipped via mtime+sha256.
@@ -6816,6 +6835,7 @@ begin
         { Lane INC: each .inc is parsed in its includer's define context, with
           include names resolved on the same search path the closure used. }
         Indexer.SetIncludeContext(not NoPp, CR.SearchPaths);
+        IdxSearchPaths:= CR.SearchPaths;
         for var W: string in CR.Warnings do Writeln('  ', W);
 
         if OneFile.Applies then Folders:= [AArgs.Path]
@@ -7082,6 +7102,19 @@ begin
         Store.EndFileBatch;
       end; // try
     end;
+    { 1.67 COND-SEL (SPEC-COND-INDEX 2.3): after the project walk, so the project's
+      own uses rows are current; before prune / eviction, so the copies join the
+      in-scope set (CondScope) and a deselected copy is evicted with the others. A
+      WRITER of this function: its parse counts in ParsedFiles, its evictions in
+      SweptRows below. Not for one file, --resolve-only or a folder walk. }
+    var CondRun: TCondSelectRun:= Default(TCondSelectRun);
+    if (AArgs.ProjectPath <> '') and (not OneFile.Applies) and (not AArgs.ResolveOnly) then
+    begin
+      CondRun:= RunCondSelectStage(Store, Indexer, TargetManifest.Settings.ConditionalCopies,
+        CondSelectLibraryDbs(AArgs, IdxBuild.Platform), IdxBuild, IdxSearchPaths, Folders, AArgs.NoPrune);
+      for var CondLine: string in CondRun.Lines do Writeln(CondLine);
+    end;
+    var CondScope: TArray<string>:= Folders + CondRun.CopyPaths;
     { --prune: drop rows for source that has been deleted, moved or renamed since
       the last run. The incremental walk adds and refreshes but has no notion of
       a file that went away, so without this the linter goes on reporting against
@@ -7117,7 +7150,7 @@ begin
     { Rows either sweep reported. Feeds the resolve-pass guard below, which is
       why a DRY sweep is counted too: over-counting costs a redundant pass,
       under-counting serves stale edges. }
-    var SweptRows: Integer:= 0;
+    var SweptRows: Integer:= Length(CondRun.Evicted); { 1.67 COND-SEL: an evicted copy moved the corpus too }
     if WantPrune then
     begin
       var Pruned: TArray<string>:= Store.PruneMissingFiles(Folders, DrySweep);
@@ -7176,7 +7209,7 @@ begin
       var InScope   : TArray<string>;
       if AArgs.ProjectPath <> '' then
       begin
-        InScope   := Folders;
+        InScope   := CondScope; { the closure + this run's copies (1.67 COND-SEL) }
         EvictRoots:= ProjectScopeRoots(AArgs.ProjectPath, Folders);
       end
       else
@@ -7224,7 +7257,7 @@ begin
     begin
       var ClosureSet: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
       try
-        for var CF in Folders do
+        for var CF in CondScope do { a copy is in this project's scope (1.67 COND-SEL) }
           ClosureSet.AddOrSetValue(LowerCase(CF), True);
         var Outside: TArray<string>:= nil;
         for var Stamp in Store.GetAllFileStamps do
@@ -7436,6 +7469,9 @@ begin
       on the line as on the manifest-section summary, so every 'Done. Files: N,' and
       'skipped M up-to-date' parser keeps matching. }
     var ParseErrNote: string:= ', parse-errors=' + IntToStr(Indexer.ParseErrorFiles - ParseErrBeforeTick);
+    { 1.67 COND-SEL: a project run says copies= always (spec 6: a fail-open stage must be visible), after
+      parse-errors= so every existing 'parse-errors=N' parser keeps matching. }
+    if CondRun.Field <> '' then ParseErrNote:= ParseErrNote + ', ' + CondRun.Field;
     if Indexer.SkippedUpToDate - SkippedBeforeTick > 0 then Writeln(Format(
         'Done. Files: %d, Symbols: %d, Refs: %d, skipped %d up-to-date%s, %.2fs%s', [Store.CountFiles, Store.CountSymbols, Store.CountReferences, Indexer.SkippedUpToDate - SkippedBeforeTick, FailedNote, Elapsed, ParseErrNote]))
     else Writeln(Format('Done. Files: %d, Symbols: %d, Refs: %d%s, %.2fs%s', [Store.CountFiles, Store.CountSymbols, Store.CountReferences, FailedNote, Elapsed, ParseErrNote]));  // dl:ok locale-sensitive-conversion@f9e5 -- REVIEWED 2026-11-16 v1511 D02: the Done line's %.2f elapsed is pre-existing (its sibling above is identical); this change only appended ParseErrNote
@@ -21713,6 +21749,8 @@ begin
   OwnSetup.Cfg    := Cfg;
   OwnSetup.ShowAll:= AArgs.LintThirdParty;
   OwnSetup.FixRun := AArgs.Fix;
+  for var CopyRow: TProjectCopyRow in Store.GetProjectCopies do { 1.67 COND-SEL: a copy is library code }
+    OwnSetup.Copies:= OwnSetup.Copies + [CopyRow.Path];
   var OwnProject: string:= AArgs.ProjectPath;
   if OwnProject = '' then OwnProject:= ManifestProjectFileForDb(ProjectDb);
   if OwnProject = '' then
@@ -27940,6 +27978,20 @@ function ResolveLibraryDb(const AArgs: TArgs): string;
 begin
   var All:= ResolveLibraryDbs(AArgs);
   Result:= if Length(All) > 0 then All[0] else '';
+end;
+
+/// <summary>1.67 COND-SEL: the library indexes the project-copy stage compares a
+/// project against -- every --library-db given, else every library index of the
+/// manifest for APlatform (a manifest may split the library across sections).</summary>
+/// <param name="AArgs">Parsed args (LibraryDbs; ProjectPath picks the manifest).</param>
+/// <param name="APlatform">The platform the project builds.</param>
+/// <returns>DB paths; empty when none is configured. Never raises.</returns>
+function CondSelectLibraryDbs(const AArgs: TArgs; const APlatform: string): TArray<string>;
+begin
+  if Length(AArgs.LibraryDbs) > 0 then Exit(AArgs.LibraryDbs);
+  var LibArgs: TArgs:= AArgs;
+  LibArgs.CheckPlatform:= APlatform;
+  Result:= ResolveLibraryDbs(LibArgs);
 end;
 
 /// <summary>Every existing LIBRARY index of the manifest for this run's platform, in
