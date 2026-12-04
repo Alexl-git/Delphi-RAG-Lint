@@ -110,6 +110,7 @@ type
     FOverlay  : Integer;                       // 1.67 COND-ORACLE: index of the project store in FStores, -1 = none
     FShadow   : TDictionary<string, Boolean>;  // lower-cased paths of the project's copies (SetShadow)
     FAdmits   : TDictionary<string, Boolean>;  // Key(store, file id) -> Admits
+    FCopies   : TDictionary<string, TArray<TSymbol>>; // Key(store, library type id) -> CopyRows
     FLastLocalId: Int64;
     FStats    : TOracleStats;
     FTypes    : TDictionary<string, TArray<TLibCand>>;
@@ -1209,10 +1210,12 @@ begin
   FOverlay      := -1;
   FShadow       := TDictionary<string, Boolean>.Create;
   FAdmits       := TDictionary<string, Boolean>.Create;
+  FCopies       := TDictionary<string, TArray<TSymbol>>.Create;
 end;
 
 destructor TLibraryOracle.Destroy;
 begin
+  FCopies.Free;
   FAdmits.Free;
   FShadow.Free;
   FAliases.Free;
@@ -1258,11 +1261,14 @@ function TLibraryOracle.CopyRows(AStore: Integer; ALibId: Int64): TArray<TSymbol
 begin
   Result:= [];
   if (FOverlay < 0) or (AStore = FOverlay) or (AStore < 0) or (AStore > High(FStores)) then Exit;
+  var K: string:= Key(AStore, ALibId);
+  if FCopies.TryGetValue(K, Result) then Exit;
   var S: TSymbol:= FStores[AStore].GetSymbolById(ALibId);
-  if S.Id <= 0 then Exit;
-  for var P: TSymbol in FStores[FOverlay].FindSymbolsByExactName(S.Name) do
-    if (P.Kind in TYPE_KINDS) and SameText(P.QualifiedName, S.QualifiedName) and Admits(FOverlay, P.FileId) then
-      Result:= Result + [P];
+  if S.Id > 0 then
+    for var P: TSymbol in FStores[FOverlay].FindSymbolsByExactName(S.Name) do
+      if (P.Kind in TYPE_KINDS) and SameText(P.QualifiedName, S.QualifiedName) and Admits(FOverlay, P.FileId) then
+        Result:= Result + [P];
+  FCopies.Add(K, Result);
 end;
 
 function TLibraryOracle.CopyCand(const ARows: TArray<TSymbol>): TLibCand;
