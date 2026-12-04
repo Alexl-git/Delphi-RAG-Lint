@@ -44,8 +44,10 @@ uses
   DLT.Paths;
 
 const
-  /// <summary>Routines allowed to call .Migrate, with the reason; the list may only shrink.</summary>
-  // OutlineFreshParse (1.66 TAILS166-G): migrates only the schema of its own throw-away temp database.
+  /// <summary>Routines allowed to call .Migrate, with the reason. The unaudited part may only shrink (it is empty);
+  /// the list grows only by a deliberate writes: entry with a runner that pins it (run_migrate_site_guard.ps1 header).</summary>
+  // OutlineFreshParse (1.66 TAILS166-G, the deliberate growth 11 -> 12 REVFIX-166 records): migrates only the schema of
+  // its own throw-away temp database; pinned by run_v166_TAILS_outline_namesake.ps1 (--db hash unchanged, temp DB gone).
   EXEMPT: array[0..11] of string = ('BuildPlanItem', 'DoIndex', 'IndexDictionary', 'DoFbSnapshot', 'DoPurgeLocals', 'DoRefreshFindings', 'DoCompileCheck',
     'DoReconcileProject', 'DoSelfTestRecreate', 'DoTestStoreFreshness', 'DoDocFactsSelfTest', 'OutlineFreshParse');
   FIXED: array[0..3] of string = ('DoUsages', 'DoTypeAt', 'DoDepsReport', 'DoUsesReport');

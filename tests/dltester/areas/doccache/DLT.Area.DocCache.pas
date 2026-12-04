@@ -1,4 +1,4 @@
-unit DLT.Area.DocCache;  // dl:ok unit-used-by-no-unit@1e03 -- REVIEWED 2026-12-03 FIX165b: area manifest by design: DLTesterDocCache.dpr links it for the fixture registration in its uses' initialization
+unit DLT.Area.DocCache;  // dl:ok unit-used-by-no-unit@1e03 -- REVIEWED 2026-12-03 FIX165b: area manifest by design: DLTester1.dpr links it for the fixture registration in its uses' initialization
 
 /// <summary>Area manifest "doccache" (FIX165b): links the in-process document-verb cache test.</summary>
 
