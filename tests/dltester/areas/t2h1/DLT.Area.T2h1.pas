@@ -20,6 +20,10 @@ uses
   DLT.T2h1.TaintF1,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2h: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.T2h1.TaintIncremental,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2h: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.T2h1.TaintLibrary,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2h: area manifest: linked for the unit's initialization (DUnitX fixture registration)
-  DLT.T2h1.TaintRules;  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2h: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.T2h1.TaintRules,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2h: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.T2h1.TargetCompilerD5,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2h: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.T2h1.TargetCompilerGuard,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2h: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.T2h1.TestProjectRuleScoping,  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2h: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.T2h1.TextQueryAdhocDb;  // dl:ok unused-unit-in-uses@a1c4 -- REVIEWED 2026-12-03 DTEST2h: area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.
