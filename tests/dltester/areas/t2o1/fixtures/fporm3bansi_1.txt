@@ -1,0 +1,17 @@
+unit uV161Ansi;
+interface
+uses System.SysUtils;
+type
+  EV161Never = class(Exception);
+procedure Probe;
+implementation
+{ angle 90 DEGREE_SIGN -- one cp1252 byte, invalid as UTF-8 }
+procedure Probe;
+begin
+  try
+    WriteLn('x');
+  except
+    on E: EV161Never do WriteLn(E.Message);
+  end;
+end;
+end.

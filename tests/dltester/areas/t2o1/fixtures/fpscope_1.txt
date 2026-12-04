@@ -1,0 +1,33 @@
+unit uPnp;
+
+interface
+
+procedure Bits(A32Bit: Integer);
+procedure Pair(p1Value: Integer; A2: Integer);
+procedure Bad(Count: Integer);
+procedure WrongCase(P1: Integer);
+procedure NoPrefix(Z1: Integer);
+
+implementation
+
+procedure Bits(A32Bit: Integer);
+begin
+end;
+
+procedure Pair(p1Value: Integer; A2: Integer);
+begin
+end;
+
+procedure Bad(Count: Integer);
+begin
+end;
+
+procedure WrongCase(P1: Integer);
+begin
+end;
+
+procedure NoPrefix(Z1: Integer);
+begin
+end;
+
+end.

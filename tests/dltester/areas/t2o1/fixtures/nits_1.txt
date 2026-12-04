@@ -1,0 +1,18 @@
+unit uConnQuote;
+
+interface
+
+implementation
+
+procedure Run(AParams: TStrings; const AUser: string);
+begin
+  AParams.Add('Password=''hunter2''');                  // TP
+  AParams.Add('Pwd=''x''; Server=''prod01''');          // TP
+  AParams.Add('Password=masterkey');                    // TP
+  AParams.Add('Password=''' + AUser + '''');
+  AParams.Add('Password=''%s''');
+  AParams.Add('Password=''<pw>''');
+  AParams.Add('Server=');
+end;
+
+end.

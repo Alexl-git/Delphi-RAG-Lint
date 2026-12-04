@@ -1,0 +1,11 @@
+unit Plain;
+
+interface
+
+const
+  PlainMajorVersion = 1;
+  PlainMinorVersion = 0;
+
+implementation
+
+end.

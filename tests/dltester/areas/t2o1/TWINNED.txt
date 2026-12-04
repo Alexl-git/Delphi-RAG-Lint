@@ -1,0 +1,18 @@
+run_v160_perf_enum_ordinal.ps1 -> DLT.T2o1.PerfEnumOrdinal
+run_v160_RACE_readdfm.ps1 -> DLT.T2o1.RaceReaddfm   (the runner's churn powershell process is a Delphi thread; R4 junction loop is a spawned engine through TDLProcess with the runner's 60 s limit)
+run_v160_SITE_site.ps1 -> DLT.T2o1.SiteSite   PARTIAL (the optional -BigDb part, a real project index "slow, not in the battery", has no twin; needs Graphviz dot.exe at the runner's default path)
+run_v160_viewhost_stage.ps1 -> DLT.T2o1.ViewhostStage   (stage-engine.ps1 runs in a pwsh child through TDLProcess)
+run_v161_docdrift_split.ps1 -> DLT.T2o1.DocdriftSplit   (`document --apply` is a spawned engine, the rest in-process)
+run_v161_EMIT_inplace.ps1 -> DLT.T2o1.EmitInplace   (runner here-strings kept in fixtures\emit_*.txt; per-table check names carry no row count)
+run_v161_FIBINV.ps1 -> DLT.T2o1.Fibinv   PARTIAL (part K builds and runs tests\fieldrepo\FibReadersTests.dpr with dcc64: no twin; part R is twinned)
+run_v161_fp_orm3b_ansi.ps1 -> DLT.T2o1.FpOrm3bAnsi
+run_v161_fp_scope.ps1 -> DLT.T2o1.FpScope   (the runner's staging of rules\ into the exe dir is the tester's own staged mirror)
+run_v161_fp_with.ps1 -> DLT.T2o1.FpWith
+run_v161_FR2FIELDS.ps1 -> DLT.T2o1.Fr2fields
+run_v161_GATE.ps1 -> DLT.T2o1.Gate   PARTIAL (S1 source check only; G1 and P1 park a real dcc64 compile gate behind an rsvars stub: needs a compiler build)
+run_v161_LINTSCOPE.ps1 -> DLT.T2o1.Lintscope
+run_v161_nits.ps1 -> DLT.T2o1.Nits   (shape 4 runs the stage runner in a pwsh child with its temp variables pointed at a scratch folder)
+run_v161_NORETURN.ps1 -> DLT.T2o1.Noreturn   (the runner's per-line "fires <key>" check is one test per FIRE line, 3 of them)
+
+SKIP-ONLY: DLT.T2o1.SiteSite 'hub script, viewer.js and search-index.js parse (node --check)' passes with a SKIP detail only when node.exe is not on PATH (node was present for every run here).
+UNTWINNED: none (the 5 skipped runners are in skipped.lst).

@@ -1,0 +1,8 @@
+unit uPlainForm;
+interface
+uses cxGraphics;
+type TForm2 = class
+  Panel1: TObject;
+end;
+implementation
+end.

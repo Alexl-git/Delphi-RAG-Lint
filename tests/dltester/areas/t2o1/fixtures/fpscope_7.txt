@@ -1,0 +1,8 @@
+unit uForm;
+interface
+uses cxGrid, cxGraphics, UtilsX;
+type TForm1 = class
+  cxGrid1: TcxGrid;
+end;
+implementation
+end.

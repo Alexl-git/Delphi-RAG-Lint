@@ -1,0 +1,25 @@
+unit uTarget;
+
+interface
+
+type
+  /// <summary>Holds the routines under test.</summary>
+  TTarget = class
+  public
+    /// <summary>Does the work.</summary>
+    procedure Work;
+    /// <summary>Does nothing useful.</summary>
+    procedure Plain;
+  end;
+
+implementation
+
+procedure TTarget.Work;
+begin
+end;
+
+procedure TTarget.Plain;
+begin
+end;
+
+end.
