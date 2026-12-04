@@ -172,6 +172,28 @@ Field order is wire format: a column added, removed or renamed changes it -- dep
 Test: `tests\autotest\run_v166_ORMT2_A.ps1` (golden regions in `tests\fieldrepo\ormgen\golden\`, round trip
 `tests\fieldrepo\ormgen\OrmBinRun.dpr`).
 
+### Round-trip tests: `repo gen-orm-tests` (1.66)
+
+`drag-lint repo gen-orm-tests --repo <r> --tests-dir <folder> [--table A,B] [--apply] [--no-backup]` writes one DUnitX
+unit per table, `Test.BinRoundTrip.<T>.pas`, for the test project to list (the run prints `add to project: <file>`).
+Dry run unless `--apply`, like `gen-orm`; an unchanged unit is not written. Each unit fills every stored column of
+`Tmc<T>` (each column with a value of its own, characters above 127 in strings and lists), sends the object through
+`BinWrite` and `BinRead` (regions 18 / 19) and compares the two objects column by column; `FirstDiff` names the first
+column that differs, in `BinWrite` order. Four tests per table: `FilledRoundTrip` (equal, whole stream read),
+`DefaultsOverwriteFilled` (an object at its `Initialize` defaults read over a filled one), `TruncatedStreamRaises` (one
+byte short raises) and `FirstDiffNamesEachColumn` (the control: each column changed on its own is the one `FirstDiff`
+names, so the comparison cannot pass vacuously). A table without a stored column gets `NoStoredColumnStreamsNothing`.
+A picture is compared by the bytes `TPicture.SaveToStream` gives (what the writer sends); a timestamp field by field.
+The test reaches the protected `BinWrite` / `BinRead` through a class of its own, so it also runs against the hand
+prototype of `uFOLDERS` / `uINSPRSLT`. A table with a column whose type has no Binary form gets no unit: the run lists
+`skipped <file>: column <C> has no Binary form (VAR_TYPE <V>); ...` (its `u<T>` does not compile either).
+The unit names `uMicBinaryStream`, `u<T>` and, for an enumeration, `MSCTYPES`. An enumeration is filled with `High` and
+changed to `Low` by the control, so a one-value enumeration fails `FirstDiffNamesEachColumn`.
+Since 1.66 regions 10 / 11 write and read a `TDate` / `TTime` column through `TDateTime(fX)`: without the cast
+`WriteB(fX)` is ambiguous between the `Double` and `TDateTime` overloads of MStreams (E2251) and `Read(fX)` matches none
+(E2250). Test: `tests\autotest\run_v166_ORMT2_C.ps1` (golden `tests\fieldrepo\ormgen\golden\Test.BinRoundTrip.BINALL.golden.txt`,
+DUnitX runner `tests\fieldrepo\ormgen\OrmBinTestsRun.dpr`).
+
 `--save-form legacy|current` picks how region 9 (Save) binds its parameters. `legacy` (the default) is the form
 the ORM3 units carry (TableTools before 2026-05-19): the `FIELD_AS_TYPE` accessor (`.AsString`, `.AsInteger`, ...),
 `.AsString` for a `TStringList`, `.AsByte` for an enum, a timestamp without a NULL guard. `current` is TableTools
