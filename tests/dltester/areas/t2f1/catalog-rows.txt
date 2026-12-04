@@ -1,0 +1,19 @@
+run_index_calls_resolve_announce.ps1	DLT.T2f1.IndexCallsResolveAnnounce	t2f1	7 tests	twin green+RED-proven
+run_index_concurrent_lock.ps1	DLT.T2f1.IndexConcurrentLock	t2f1	6 tests	twin green+RED-proven
+run_index_content_hash_skip.ps1	DLT.T2f1.IndexContentHashSkip	t2f1	4 tests	twin green+RED-proven
+run_index_cwd_config_db_anchor.ps1	DLT.T2f1.IndexCwdConfigDbAnchor	t2f1	6 tests	twin green+RED-proven (-Inject not twinned)
+run_index_db_diff_coverage_guard.ps1	DLT.T2f1.IndexDbDiffCoverageGuard	t2f1	5 tests	twin green+RED-proven
+run_index_exclude_under_slash_forms.ps1	DLT.T2f1.IndexExcludeUnderSlashForms	t2f1	6 tests	twin green+RED-proven
+run_index_facts_use_preprocessed_parse.ps1	DLT.T2f1.IndexFactsUsePreprocessedParse	t2f1	3 tests	twin green+RED-proven (sql verb for python)
+run_index_file_failure_exit.ps1	DLT.T2f1.IndexFileFailureExit	t2f1	16 tests	twin green+RED-proven (A2 jobs 2 not twinned)
+run_index_fill_prop_types.ps1	DLT.T2f1.IndexFillPropTypes	t2f1	19 tests	twin green+RED-proven (block 5 not twinned)
+run_index_fingerprint_commit.ps1	DLT.T2f1.IndexFingerprintCommit	t2f1	5 tests	twin green+RED-proven
+run_index_fingerprint_entry_points.ps1	DLT.T2f1.IndexFingerprintEntryPoints	t2f1	8 tests	twin green+RED-proven
+run_index_folder_into_project_db.ps1	DLT.T2f1.IndexFolderIntoProjectDb	t2f1	12 tests	twin green+RED-proven
+run_index_folder_refusal_before_write.ps1	DLT.T2f1.IndexFolderRefusalBeforeWrite	t2f1	6 tests	twin green+RED-proven
+run_index_followups_w5c.ps1	DLT.T2f1.IndexFollowupsW5c	t2f1	9 tests	twin green+RED-proven
+run_index_freshness_dst.ps1	DLT.T2f1.IndexFreshnessDst	t2f1	5 tests	twin green+RED-proven (child lint-all; SKIP-only without DST)
+run_index_freshness.ps1	DLT.T2f1.IndexFreshness	t2f1	8 tests	twin green+RED-proven (child lint-all)
+run_index_halfread_guard.ps1	DLT.T2f1.IndexHalfreadGuard	t2f1	4 tests	twin green+RED-proven (HR2-HR4 only)
+run_index_honours_gitignore.ps1	DLT.T2f1.IndexHonoursGitignore	t2f1	8 tests	twin green+RED-proven (sql verb for python)
+run_index_inc_branch.ps1	DLT.T2f1.IndexIncBranch	t2f1	29 tests	twin green+RED-proven
