@@ -1,0 +1,10 @@
+run_v156_FA1.ps1	DLT.T2j1.Fa	t2j1	13 tests	twin green+RED-proven
+run_v156_FA2.ps1	DLT.T2j1.Fa	t2j1	24 tests	twin green+RED-proven
+run_v156_FA2_cfg.ps1	DLT.T2j1.Fa	t2j1	5 tests	twin green+RED-proven
+run_v156_DFMR.ps1	DLT.T2j1.Dfm	t2j1	8 tests	twin green+RED-proven
+run_v156_EXTC1_mustwrites.ps1	DLT.T2j1.Ext	t2j1	25 tests	twin green+RED-proven
+run_v156_CHA1.ps1	DLT.T2j1.Cha	t2j1	11 tests	twin green+RED-proven; PARTIAL
+run_v156_EXTA1_facts.ps1	DLT.T2j1.ExtA	t2j1	48 tests	twin green+RED-proven
+run_v156_EXTATTR.ps1	DLT.T2j1.ExtA	t2j1	20 tests	twin green+RED-proven
+run_v156_EXTB2_exc.ps1	DLT.T2j1.ExtB	t2j1	26 tests	twin green+RED-proven; PARTIAL
+run_v156_EXTC2_indirect.ps1	DLT.T2j1.ExtB	t2j1	32 tests	twin green+RED-proven
