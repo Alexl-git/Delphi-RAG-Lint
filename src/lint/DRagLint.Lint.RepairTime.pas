@@ -56,7 +56,7 @@ type
 const
   MINUTES_PER_HOUR = 60;
   { Per-rule estimates (minutes per finding): quick mechanical edits 1-3, a local code change 5, a design decision 10-20. }
-  RULE_TABLE: array[0..29] of TRuleMinutes = (
+  RULE_TABLE: array[0..30] of TRuleMinutes = (
     (Rule: 'unused-global'; Minutes: 2),
     (Rule: 'unused-local'; Minutes: 1),
     (Rule: 'unused-private-member'; Minutes: 2),
@@ -86,7 +86,8 @@ const
     (Rule: 'enum-ordinal-cast'; Minutes: 5),
     (Rule: 'virtual-never-overridden'; Minutes: 5),
     (Rule: 'secret-literal-value'; Minutes: 10),
-    (Rule: 'division-by-zero-flow'; Minutes: 10));
+    (Rule: 'division-by-zero-flow'; Minutes: 10),
+    (Rule: 'variant-record-punning'; Minutes: 10));
   { Per-severity default (minutes per finding) for a rule with no table entry. }
   SEVERITY_ERROR_MINUTES = 15;
   SEVERITY_WARNING_MINUTES = 5;
