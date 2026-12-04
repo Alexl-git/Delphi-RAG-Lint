@@ -21,7 +21,7 @@
         removing the inserted lines gives the old unit back
     U2  a second update-orm writes nothing
     U3  a unit whose class declares its own BinWrite / BinRead (the ORM3 hand prototype) gets no pair; the note says why
-    U4  stale bodies in regions 18 / 19 are regenerated
+    U4  stale bodies in regions 18 / 19 (unhashed, a generated line missing) are regenerated
     U5  a unit of an enumeration table without 16 / 17 / 18 / 19 gets all four
     U6  a comment in the interface uses clause (ORM3 ', //MscTypes,') does not stop the insertion; a directive does
     R1  the generated units compile with the stub units of tests\fieldrepo\ormgen, no hint or warning in them
@@ -197,12 +197,15 @@ end;")) $r19n
   Copy-Item (Join-Path $o 'iBINALL.PAS') $us
   $stale = $u
   foreach ($id in '18', '19') {
-    $stale = [regex]::Replace($stale, "(?s)(\{\`$REGION 'DB-RAD $id)(?: hash=[0-9a-f]{16})?('\}\r\n).*?(\{\`$ENDREGION 'DB-RAD $id'\})", "`$1`$2  // stale`r`n`$3")
+    # INT-166 (ORMT2-A x ORMT2-E): since 1.66 T3 an unhashed region holding a line no generator form writes is hand code
+    # (kept, REFUSED), so '// stale' no longer models a stale body. A stale generation = the generated body with its last
+    # line missing (every line left is generator output): update-orm must regenerate it.
+    $stale = [regex]::Replace($stale, "(?s)(\{\`$REGION 'DB-RAD $id)(?: hash=[0-9a-f]{16})?('\}\r\n)(.*?)([^\r\n]+\r\n)([ \t]*\{\`$ENDREGION 'DB-RAD $id'\})", "`$1`$2`$3`$5")
   }
   WriteText (Join-Path $us 'uBINALL.PAS') $stale
   $r = Run @('repo', 'update-orm', '--repo', $rp, '--code-dir', $us, '--table', 'BINALL', '--no-backup', '--apply')
   $sn = ReadText (Join-Path $us 'uBINALL.PAS')
-  Check 'U4 stale regions 18 / 19 are regenerated' (($r.Code -eq 0) -and ($stale -match '// stale') -and ($sn -notmatch '// stale') -and
+  Check 'U4 stale regions 18 / 19 are regenerated' (($r.Code -eq 0) -and ((Region $stale '18') -cne $r18) -and ((Region $stale '19') -cne $r19) -and
     ((Region $sn '18') -ceq $r18) -and ((Region $sn '19') -ceq $r19)) $r.Out
 
   # an enumeration table from before 1.65: no 16 / 17 and no 18 / 19

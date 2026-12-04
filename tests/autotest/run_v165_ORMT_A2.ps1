@@ -100,17 +100,17 @@ try {
   Check 'A7a SetRAW takes a copy of the array' (($setRaw -match 'fRAW:= Copy\(Value\);') -and ($setRaw -notmatch 'fRAW:= Value;')) $setRaw
   $r10 = Region $u '10'
   $r11 = Region $u '11'
-  Check 'A7b region 10 writes the byte count before the bytes' (($r10 -match 'AStream\.WriteB\(Integer\(Length\(fRAW\)\)\)') -and
+  Check 'A7b region 10 writes the byte count before the bytes' (($r10 -match 'StreamOut\(Result, AStream, Integer\(Length\(fRAW\)\)\)') -and
     ($r10 -match '(?m)^  if Length\(fRAW\) > 0 then\r$')) $r10
-  Check 'A7c region 11 reads the byte count, then that many bytes (no fixed 144)' (($r11 -match 'AStream\.Read\(RAWLen\)') -and
+  Check 'A7c region 11 reads the byte count, then that many bytes (no fixed 144)' (($r11 -match 'StreamIn\(Result, AStream, RAWLen\)') -and
     ($r11 -match 'AStream\.Read\(fRAW, RAWLen\)') -and ($r11 -notmatch 'Read\(fRAW, 144\)')) $r11
   Check 'A9a regions 14 / 15 create and free the TPicture' (((Region $u '14') -match 'fPIC:= TPicture\.Create;') -and ((Region $u '15') -match 'fPIC\.Free;')) ''
   $setPic = Routine $r7 'procedure TmcSHAPES.SetPIC('
   Check 'A9b SetPIC assigns into the own picture' (($setPic -match 'fPIC\.Assign\(Value\)') -and ($setPic -notmatch 'fPIC:= Value;')) $setPic
   Check 'A9c regions 4 / 5 / 6 copy the picture by content' (((Region $u '4') -match 'Self\.fPIC\.Assign\(LSource\.PIC\)') -and
     ((Region $u '5') -match 'Self\.fPIC\.Assign\(LPIC\)') -and ((Region $u '6') -match 'LDest\.PIC\.Assign\(Self\.fPIC\)')) ''
-  Check 'A10 region 11 reads the list into a temporary and assigns it' (($r11 -notmatch 'AStream\.Read\(fNOTES\)') -and
-    ($r11 -match 'AStream\.Read\(LNOTES\)') -and ($r11 -match 'fNOTES\.Assign\(LNOTES\)') -and ($r11 -match 'LNOTES\.Free;')) $r11
+  Check 'A10 region 11 reads the list into a temporary and assigns it' (($r11 -notmatch 'StreamIn\(Result, AStream, fNOTES\)') -and
+    ($r11 -match 'StreamIn\(Result, AStream, LNOTES\)') -and ($r11 -match 'fNOTES\.Assign\(LNOTES\)') -and ($r11 -match 'LNOTES\.Free;')) $r11
   Check 'A11 region 11 reads the enumeration into its field, only when the read succeeded' (($r11 -match '(?m)^  if Result then\r\n    fSTATUS:= TOrderStatus\.FromByte\(EnumByte\);') -and
     ($r11 -notmatch '(?m)^  STATUS:=')) $r11
   $r3 = Region $u '3'
