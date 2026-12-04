@@ -96,6 +96,7 @@ uses
   , DRagLint.Query.SyntaxCountVerb { syntax-count verb (GAP-SYNTAXQ, 1.42) }
   , DRagLint.Query.Regions { 1.56 IDX-U: outline region rows }
   , DRagLint.Query.ConceptRepo { 1.56 FRAME-1: query --concept over the field-repository copy (lane CON-Q) }
+  , DRagLint.Query.CopyShadow { 1.67 COND-READ: merging readers drop library rows of a file a project index holds as a conditional copy }
   , DRagLint.Query.PlaceRows { v156 TS-N: place on query --name / --text and find-unit rows, repository rows, --place, notes }
   , DRagLint.CLI.UsesRecover { uses-recover verb (148 HP): own flags, read-only }
   , DRagLint.CLI.Metrics { v156 W2FRAME: metrics verb (lane MET-1): own flags }
@@ -8038,6 +8039,7 @@ begin
   Map      := TDictionary<string, Integer>.Create;
   try
     var UsesLoaded: Boolean:= False;
+    var Shadow: ICopyShadow:= LoadShadow(PathsToScan); { 1.67 COND-READ }
     for var DbP in PathsToScan do
     begin
       if not TFile.Exists(DbP) then Continue;
@@ -8051,7 +8053,7 @@ begin
         if (not RoOk) and StaleDbRefusesRun(AArgs, 'resolve-uses', DbP) then Exit(2);
         Continue; { manifest-resolved: stale DB reported, scan the rest }
       end;
-      for S in Store.FindSymbolsByExactName(AArgs.Name) do
+      for S in KeepSymbols(Shadow, DbP, Store, Store.FindSymbolsByExactName(AArgs.Name)) do
       begin
         Syms    := Syms     + [S];
         SymPaths:= SymPaths + [Store.GetFilePath(S.FileId)];
@@ -9052,6 +9054,7 @@ begin
   SetLength(AllMatches, 0);
   SetLength(AllHops, 0);
   SeedFound:= False;
+  var Shadow: ICopyShadow:= LoadShadow(PathsToScan); { 1.67 COND-READ }
   for DbPath in PathsToScan do
   begin
     if PlaceOfDb(DbPath) not in TextPlaces then Continue; { v156 TS-N }
@@ -9083,6 +9086,7 @@ begin
       Matches:= Store.SearchText(AArgs.TextQuery, Mode, AArgs.TextSource, FetchLim, AArgs.Kind);
       for M in Matches do
       begin
+        if Shadow.Drops(DbPath, M.FilePath) then Continue; { 1.67 COND-READ: the copy holds the same text }
         SetLength(AllMatches, Length(AllMatches) + 1);
         AllMatches[High(AllMatches)]:= M;
         PlaceKeys:= PlaceKeys + [Format('%s|%d|%d|%s', [M.FilePath, M.StartLine, M.StartCol, M.Text])]; { v156 TS-N }
@@ -9448,6 +9452,7 @@ begin
 
   SetLength(All     , 0);
   SetLength(AllPaths, 0);
+  var Shadow: ICopyShadow:= LoadShadow(PathsToScan); { 1.67 COND-READ }
   for DbPath in PathsToScan do
   begin
     Store:= OpenReadOnlyStore(DbPath, Ok, {AQuiet=}True);
@@ -9455,6 +9460,7 @@ begin
     { FindByNameLike is on the concrete store rather than ISymbolStore, the same
       way FindChildSymbols is; the cast mirrors the existing call sites. }
     Found:= TSQLiteSymbolStore(Store).FindByNameLike(Term, AArgs.Kind, Limit);
+    Found:= KeepSymbols(Shadow, DbPath, Store, Found); { 1.67 COND-READ }
     for S in Found do
     begin
       All     := All      + [S];
@@ -9498,6 +9504,7 @@ function DoFindCallersByReceiverType(const AArgs: TArgs; const APaths: TArray<st
 begin
   var RtTally: TReceiverCallerTally:= Default(TReceiverCallerTally);
   var RtRows : TArray<TReceiverCallerRow>:= nil;
+  var Shadow: ICopyShadow:= LoadShadow(APaths); { 1.67 COND-READ }
   for var DbPath: string in APaths do
   begin
     var RoOk: Boolean;
@@ -9507,8 +9514,8 @@ begin
       if StaleDbRefusesRun(AArgs, 'query', DbPath) then Exit(2);
       Continue;
     end;
-    RtRows:= RtRows + ReceiverTypedCallersForName(  // an ARRAY append, once per database (one or two), not a string
-      Store, AArgs.Name, AArgs.ReceiverType, RtTally);
+    for var Rt: TReceiverCallerRow in ReceiverTypedCallersForName(Store, AArgs.Name, AArgs.ReceiverType, RtTally) do
+      if not Shadow.Drops(DbPath, Rt.FullPath) then RtRows:= RtRows + [Rt]; { 1.67 COND-READ: a library site inside a copied unit }
   end;
   if AArgs.AsJson then
   begin
@@ -9563,6 +9570,7 @@ begin
   var KeyOrder  : TArray<string>:= nil;
   var JOut: TJSONArray:= nil;
   if AArgs.AsJson then JOut:= TJSONArray.Create;
+  var Shadow: ICopyShadow:= LoadShadow(APaths); { 1.67 COND-READ }
   try
     for var DbPath: string in APaths do
     begin
@@ -9576,6 +9584,7 @@ begin
       for var Stamp: TFileStamp in Store.GetAllFileStamps do
       begin
         if not RegionFileMatches(Stamp.Path, AArgs.InFile) then Continue;
+        if Shadow.Drops(DbPath, Stamp.Path) then Continue; { 1.67 COND-READ: the project copy counts its regions }
         var Spans: TArray<TRegionSpan>:= FindRegionsInFile(Stamp.Path);
         if Length(Spans) = 0 then Continue;
         if TFile.Exists(Stamp.Path) and (DateTimeToUnix(TFile.GetLastWriteTimeUtc(Stamp.Path)) > Stamp.MTimeUnix) then
@@ -9740,6 +9749,9 @@ begin
   begin
     if not TFile.Exists(DbPath) then begin Writeln('ERROR: database not found: ', DbPath); Writeln('Run "drag-lint index <path>" first.'); Exit (2 ); end;
   end;
+  { 1.67 COND-READ: every loop below MERGES the stores' rows; a library row of a file a project index
+    holds as a conditional copy is dropped (the copy answers). Empty set = unchanged answers. }
+  var Shadow: ICopyShadow:= LoadShadow(PathsToScan);
   // Size guard: determine effective threshold then check each DB.
   if AArgs.SizeGuardMBSet then EffSizeGuardMB:= AArgs.SizeGuardMB
   else
@@ -9815,7 +9827,7 @@ begin
             Continue; { manifest-resolved: stale DB reported, scan the rest }
           end;
 
-          for var Row in ResolvedCallersForName(Store, AArgs.Name, True) do
+          for var Row in KeepCallerRows(Shadow, DbPath, ResolvedCallersForName(Store, AArgs.Name, True)) do
           begin
             if AArgs.AsJson then
             begin
@@ -9946,6 +9958,7 @@ begin
             if Result = 0 then Result:= CompareValue(L.StartCol, R.StartCol);
           end));
         Refs:= CollapseRefsAtSameSite(Refs); { one row per call site -- see the note on the function }
+        Refs:= KeepRefs(Shadow, DbPath, Store, Refs); { 1.67 COND-READ }
         if AArgs.AsJson then AppendReferencesJson(Store, Refs, JRefs)
         else
           for var Rf: TReference in Refs do
@@ -10198,7 +10211,7 @@ begin
         if StaleDbRefusesRun(AArgs, 'query', DbPath) then Exit(2);
         Continue; { manifest-resolved: stale DB reported, scan the rest }
       end;
-      for S in Store.FindSymbolsByKind(AArgs.Kind, AArgs.PublicOnly, MaxInt) do
+      for S in KeepSymbols(Shadow, DbPath, Store, Store.FindSymbolsByKind(AArgs.Kind, AArgs.PublicOnly, MaxInt)) do
       begin
         SetLength(AllSymbols, Length(AllSymbols) + 1);
         AllSymbols[High(AllSymbols)]:= S;
@@ -10249,6 +10262,7 @@ begin
       if (Length(Symbols) = 0) and (Pos('.', AArgs.Name) > 0) then
         Symbols:= Store.FindSymbolsByQualifiedName(AArgs.Name);
     end;
+    Symbols:= KeepSymbols(Shadow, DbPath, Store, Symbols); { 1.67 COND-READ }
     for S in Symbols do
     begin
       SetLength(AllSymbols, Length(AllSymbols) + 1);
@@ -10279,6 +10293,7 @@ begin
         Continue; { manifest-resolved: stale DB reported, scan the rest }
       end;
       Symbols:= Store.FindSymbolsFuzzy(AArgs.Name, 10);
+      Symbols:= KeepSymbols(Shadow, DbPath, Store, Symbols); { 1.67 COND-READ }
       for S in Symbols do
       begin
         SetLength(AllSymbols, Length(AllSymbols) + 1);
@@ -10914,6 +10929,7 @@ begin
     JTargets:= TJSONArray.Create;
     JRoot.AddPair('name', AArgs.Name);
     JRoot.AddPair('targets', JTargets);
+    var Shadow: ICopyShadow:= LoadShadow(ADbs); { 1.67 COND-READ }
     for var DbPath: string in ADbs do
     begin
       if not TFile.Exists(DbPath) then Continue;
@@ -10924,7 +10940,7 @@ begin
         if (not RoOk) and StaleDbRefusesRun(AArgs, 'usages', DbPath) then Exit(2);
         Continue;
       end;
-      for var U: TMemberUsers in MemberUsersForName(Store, AArgs.Name) do
+      for var U: TMemberUsers in KeepMemberUsers(Shadow, DbPath, MemberUsersForName(Store, AArgs.Name)) do
       begin
         Inc(Found);
         if AsJson then
@@ -10969,9 +10985,9 @@ begin
         end;
       end;
       var One: TUnboundUsers:= UnboundUsersForName(Store, AArgs.Name);
-      Unbound.Reads := Unbound.Reads  + One.Reads;
-      Unbound.Writes:= Unbound.Writes + One.Writes;
-      Unbound.Other := Unbound.Other  + One.Other;
+      Unbound.Reads := Unbound.Reads  + KeepRefs(Shadow, DbPath, Store, One.Reads);
+      Unbound.Writes:= Unbound.Writes + KeepRefs(Shadow, DbPath, Store, One.Writes);
+      Unbound.Other := Unbound.Other  + KeepRefs(Shadow, DbPath, Store, One.Other);
     end;
     var UnboundCount: Integer:= Length(Unbound.Reads) + Length(Unbound.Writes) + Length(Unbound.Other);
     if AsJson then
@@ -11220,6 +11236,7 @@ begin
   JRoot.AddPair('impact'      , JImpact);
   var JDbs: TJSONArray:= TJSONArray.Create;
   JRoot.AddPair('databases', JDbs); { 1.52 FUSCOPE: what the scope read }
+  var Shadow: ICopyShadow:= LoadShadow(ScanDbs); { 1.67 COND-READ: group / everywhere merge a library with its project copy }
   try
     for DbPath in ScanDbs do
     begin
@@ -11252,7 +11269,7 @@ begin
         Decls:= Store.FindSymbolsByExactName(QueryName);
         Refs := UsageRefsForName(Store, QueryName, Decls);
       end;
-      for S in Decls do
+      for S in KeepSymbols(Shadow, DbPath, Store, Decls) do
       begin
         DeclO:= TJSONObject.Create;
         DeclO.AddPair('kind', S.Kind.ToText);
@@ -11263,7 +11280,7 @@ begin
         JDecls.AddElement(DeclO);
       end;
 
-      for R in Refs do AddRefRow(GroupFor(R, Decls), Store.GetFilePath(R.FileId), R.StartLine, R.StartCol, R.Resolution, R.AccessMode);
+      for R in KeepRefs(Shadow, DbPath, Store, Refs) do AddRefRow(GroupFor(R, Decls), Store.GetFilePath(R.FileId), R.StartLine, R.StartCol, R.Resolution, R.AccessMode);
 
       { GitHub #14 follow-up (1.52): a routine walks its RESOLVED callers, as impact does; a type or
         variable keeps the by-name walk. }
@@ -17356,7 +17373,11 @@ begin
   begin
     var LibOk: Boolean;
     var LibStore: ISymbolStore:= OpenReadOnlyStore(LibraryDb, LibOk, {AQuiet=}True);
-    if LibOk then Oracle:= TLibraryOracle.Create([LibStore])
+    if LibOk then
+    begin
+      Oracle:= TLibraryOracle.Create([LibStore]);
+      Oracle.SetShadow(Store); { 1.67 COND-READ: a chain into a copied library unit is answered from the project copy }
+    end
     else Writeln(ErrOutput, 'NOTE: context: the library index could not be opened (', LibraryDb, '); counting stored library calls only.');
   end;
   try

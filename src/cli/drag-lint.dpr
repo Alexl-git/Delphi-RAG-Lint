@@ -335,6 +335,7 @@ uses
   DRagLint.CLI.RepoWiki in 'DRagLint.CLI.RepoWiki.pas',
   DRagLint.CLI.MigrateReports in 'DRagLint.CLI.MigrateReports.pas',
   DRagLint.Query.PlaceRows in '..\query\DRagLint.Query.PlaceRows.pas',
+  DRagLint.Query.CopyShadow in '..\query\DRagLint.Query.CopyShadow.pas',
   DRagLint.Query.Regions in '..\query\DRagLint.Query.Regions.pas',
   DRagLint.Query.Metrics in '..\query\DRagLint.Query.Metrics.pas',
   DRagLint.Query.Halstead in '..\query\DRagLint.Query.Halstead.pas',

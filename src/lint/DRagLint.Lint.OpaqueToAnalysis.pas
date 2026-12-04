@@ -170,6 +170,7 @@ begin
   FStore  := AStore;
   FLib    := ALib;
   FOracle := TLibraryOracle.Create([ALib]);
+  if ALib <> nil then FOracle.SetShadow(AStore); { 1.67 COND-READ: a chain into a copied library unit is answered from the project copy }
   FByName := TDictionary<string, TArray<TSymbol>>.Create;
   FLibName:= TDictionary<string, TArray<TSymbol>>.Create;
   FById   := TDictionary<Int64, TSymbol>.Create;

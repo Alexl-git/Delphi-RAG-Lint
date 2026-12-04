@@ -572,6 +572,7 @@ uses
   DRagLint.Refactor.RenameProof, // dl:ok uses-global-census@7543 -- its consts and routines are the public surface
   DRagLint.Refactor.MultiProjectRename,
   Winapi.Windows
+  , DRagLint.Query.CopyShadow { 1.67 COND-READ: find_symbol / find_usages drop a library row of a copied unit }
   , System.Math
   , System.Generics.Defaults
   , DRagLint.Storage.Schema { 150 SC: IsSchemaReadable, the read gate of OpenStore }  // dl:unit DRagLint.Storage.Schema accepted -- 150 SC: SCHEMA_READ_MIN (and SCHEMA_VERSION) are the read-compat bounds every read gate compares; they travel with the schema
@@ -644,6 +645,7 @@ begin
     end;
     if WideNote <> '' then Note:= WideNote;
   end;
+  var Shadow: ICopyShadow:= LoadShadow(Stores); { 1.67 COND-READ: group / everywhere merge a library with its project copy }
   var SB: TStringBuilder:= TStringBuilder.Create;
   try
     SB.Append(Format('usages of "%s" -- scope %s', [Name, USAGE_SCOPE_NAMES[Scope]]));
@@ -661,9 +663,9 @@ begin
         Decls:= St.FindSymbolsByExactName(Name);
         Refs := UsageRefsForName(St, Name, Decls);
       end;
-      for var D: TSymbol in Decls do
+      for var D: TSymbol in KeepSymbols(Shadow, St.DbPath, St, Decls) do
         SB.AppendLine(Format('declaration %s  %s:%d', [D.QualifiedName, St.GetFilePath(D.FileId), D.StartLine]));
-      for var R: TReference in Refs do
+      for var R: TReference in KeepRefs(Shadow, St.DbPath, St, Refs) do
         SB.AppendLine(Format('%s  %s:%d:%d', [UsageBucketIn(R, Decls), St.GetFilePath(R.FileId), R.StartLine, R.StartCol]));
     end;
     SB.Append('databases: ' + string.Join('; ', Paths));
@@ -1207,11 +1209,13 @@ var
   Stores: TArray<ISymbolStore>;
   Syms  : TArray<TSymbol>     ;
   Files : TArray<string>      ;
+  Shadow: ICopyShadow         ; { 1.67 COND-READ: a library row of a file the project index holds as a copy is dropped }
 
   procedure Add(const AStore: ISymbolStore; const AFound: TArray<TSymbol>);
   begin
-    for var Sym: TSymbol in AFound do Files:= Files + [AStore.GetFilePath(Sym.FileId)];
-    Syms:= Syms + AFound;
+    var Kept: TArray<TSymbol>:= KeepSymbols(Shadow, AStore.DbPath, AStore, AFound); { 1.67 COND-READ }
+    for var Sym: TSymbol in Kept do Files:= Files + [AStore.GetFilePath(Sym.FileId)];
+    Syms:= Syms + Kept;
   end;
 
 begin
@@ -1219,6 +1223,7 @@ begin
   Files:= nil;
   Stores:= FMoreStores;
   if FStore <> nil then Stores:= [FStore] + Stores;
+  Shadow:= LoadShadow(Stores);
   for var S: ISymbolStore in Stores do
     if AQName <> '' then Add(S, S.FindSymbolsByQualifiedName(AQName))
     else Add(S, S.FindSymbolsByExactName(AName));

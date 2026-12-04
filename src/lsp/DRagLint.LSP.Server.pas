@@ -2545,6 +2545,7 @@ uses
   DRagLint.Storage.Schema, { 150 SC: IsSchemaReadable, the read gate of the store opener }  // dl:unit DRagLint.Storage.Schema accepted -- 150 SC: SCHEMA_READ_MIN (and SCHEMA_VERSION) are the read-compat bounds every read gate compares; they travel with the schema
   System.RegularExpressions, { 1.44 lspctx: a project file's units and declared platform }
   DRagLint.Query.Implementors, { 1.40 ifrpt: the implementors counts of draglint/callerCounts }
+  DRagLint.Query.CopyShadow, { 1.67 COND-READ: merging requests drop a library row of a copied unit }
   DRagLint.Query.ExceptionFacts, { D1 (wave 148): the Raises: hover line and the exception lens }
   DRagLint.Lint.MissingUses, { MISSING_USES_RULE: publish + codeAction } // dl:unit DRagLint.Lint.MissingUses accepted -- MISSING_USES_RULE is the rule id the checker reports under, so the id travels with TMissingUsesChecker
   DRagLint.Project.DefineProfile,
@@ -3461,11 +3462,13 @@ begin
       exact-name matches; fall back to fuzzy when exact returns nothing.
       Per-store fallback is intentional -- if project DB has an exact hit
       we don't want library DB's fuzzy noise diluting the result. }
+    var WsShadow: ICopyShadow:= LoadShadow(FStores); { 1.67 COND-READ: a library row of a copied unit is answered by the project copy }
     for StIdx:= 0 to High(FStores) do
     begin
       StCur:= FStores[StIdx];
       Symbols:= StCur.FindSymbolsByExactName(AQuery);
       if Length(Symbols) = 0 then Symbols:= StCur.FindSymbolsFuzzy(AQuery, FUZZY_MAX_PER_STORE);
+      Symbols:= KeepSymbols(WsShadow, StCur.DbPath, StCur, Symbols);
       for Sym in Symbols do
       begin
         case Sym.Kind of
@@ -3537,9 +3540,10 @@ begin
         same symbol jumped into the RTL. Measured on the guard fixture: Apply in
         an unowned unit returned FarAwayLib.pas and never LooseUnit.pas. }
       var DefStores: TArray<ISymbolStore>:= StoresForFile(Path);
+      var DefShadow: ICopyShadow:= LoadShadow(DefStores); { 1.67 COND-READ: F12 lands once, on the project copy }
       for var StIdx:= 0 to High(DefStores) do
       begin
-        Symbols:= DefStores[StIdx].FindSymbolsByExactName(Ident);
+        Symbols:= KeepSymbols(DefShadow, DefStores[StIdx].DbPath, DefStores[StIdx], DefStores[StIdx].FindSymbolsByExactName(Ident));
         for Sym in Symbols do Arr.AddElement(LocationFromSymbol(Sym, DefStores[StIdx]));
         { The file's own declaration wins outright -- see EphemeralLeads. A name
           the loose unit does NOT declare finds nothing here and falls through to
@@ -6399,6 +6403,7 @@ begin
         if (PS <> nil) and ((PS = BindStore) or not IsLibraryDbPath(StorePathOf(PS))) then ProjectStores:= ProjectStores + [PS];
       if ProjectStores <> nil then ScanStores:= ProjectStores;
     end;
+    var UsShadow: ICopyShadow:= LoadShadow(ScanStores); { 1.67 COND-READ: a library row of a copied unit is answered by the project copy }
 
     for St in ScanStores do
     begin
@@ -6413,7 +6418,7 @@ begin
         Decls:= St.FindSymbolsByExactName(Nm);
         Refs := UsageRefsForName(St, Nm, Decls);
       end;
-      for S in Decls do
+      for S in KeepSymbols(UsShadow, St.DbPath, St, Decls) do
       begin
         DeclO:= TJSONObject.Create;
         DeclO.AddPair('kind'     , S.Kind.ToText);
@@ -6423,7 +6428,7 @@ begin
         DeclO.AddPair('signature', S.Signature);
         JDecls.AddElement(DeclO);
       end;
-      for R in Refs do
+      for R in KeepRefs(UsShadow, St.DbPath, St, Refs) do
         AddRefRow(GroupFor(R, Decls), St.GetFilePath(R.FileId), R.StartLine, R.StartCol, R.Resolution);
       { N3WIDE (1.52): 'wide' too, as the CLI verb -- testing 'very-wide' alone made the
         IDE's Wide answer identical to Narrow (run_v152_N3WIDE.ps1). }

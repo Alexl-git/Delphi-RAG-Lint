@@ -421,6 +421,7 @@ begin
   Total:= 0;
   Ext:= Default(TExternalCalleeTally);
   Oracle:= TLibraryOracle.Create(LibStores);
+  Oracle.SetShadow(Store); { 1.67 COND-READ: a chain into a copied library unit is answered from the project copy }
   var JOut: TJSONArray:= nil;
   if AArgs.AsJson then JOut:= TJSONArray.Create;
   try
