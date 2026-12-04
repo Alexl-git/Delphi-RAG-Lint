@@ -11,7 +11,7 @@ drag-lint lint-all --db <project.sqlite> --rule noreturn-contract
 
 | rule | severity | default | needs the index |
 |---|---|---|---|
-| `noreturn-contract` | warning (code after the call), hint (routine not marked) | ON | yes |
+| `noreturn-contract` | warning (code after the call; a routine declared noreturn that falls off its end), hint (routine not marked) | ON | yes |
 
 Turn it off with `"disabled": ["noreturn-contract"]` in the lint config, or approve one line with a `dl:ok` marker.
 
@@ -70,7 +70,8 @@ Measured with dcc64 37.0 (`tests\fixtures\v156-fa1\compiler-probe`, output in `d
 | code after a call to a `noreturn` routine | nothing (H2077 for an unused assignment only) |
 | a routine that never returns and is not marked | nothing |
 
-The rule reports the last two rows only; it does not repeat W1080.
+In 1.56 the rule reported the last two rows only. Since 1.61 it also reports the first row (see the last section),
+and since 1.66 it follows W1080 there shape for shape: it is silent wherever dcc64 37.0 is.
 
 ## How the callee is found
 
@@ -122,3 +123,30 @@ end;   // falls off the end when AText = ''
 ```  
 
 A never-ending loop and an all-raise body stay silent. Runner: `tests\autotest\run_v161_NORETURN.ps1`.
+
+### Held to W1080 (1.66)
+
+The 1.61 check reported shapes the compiler accepts. In 1.66 it follows what dcc64 37.0 itself reports as W1080
+(measured on `tests\fixtures\v166-r5-noreturn\uNrFall.pas` compiled as a program):
+
+| shape | dcc64 37.0 | rule |
+|---|---|---|
+| `try <noreturn call>; finally ... end;` as the last statement | silent | silent (the finally runs on the way out, under the exception) |
+| inside `{$WARN INVALID_NORETURN OFF}`, `{$PUSHOPT}{$WARN INVALID_NORETURN OFF} .. {$POPOPT}` or `{$WARNINGS OFF}` | silent | silent |
+| after `{$POPOPT}` or `{$WARN INVALID_NORETURN ON}` / `{$WARNINGS ON}` | W1080 | warning |
+| ends in a call to a routine of the same unit declared `forward` (or in the interface) WITHOUT the directive whose implementation header carries `noreturn`, the call AFTER that header | silent | silent |
+| the same call BEFORE that header | W1080 | warning |
+
+A routine whose implementation header carries `noreturn` counts as declared: it is checked for falling off, and it
+never gets the "not declared noreturn" hint (`System.RunErrorAt` has this shape).
+
+Found in the RTL and FireDAC by the 1.65 rule, all silent now: `System._AbstractError`, `System.ErrorAt` (both end in
+`RunErrorAt`), the hint on `System.RunErrorAt`, `FireDAC.Stan.Error.FDException` (under `{$WARN INVALID_NORETURN OFF}`),
+`FireDAC.DatS` `ErrorFixedLenDataMismatch` (`try FDException(..) finally .. end`).
+
+Limits: a switch inside an inactive `{$IFDEF}` branch counts as if it were active (the rule then stays silent), and a
+switch in an include file is not seen. The index keeps the directives of a routine's declaration only; the
+implementation header is read from the parse tree of the unit being linted, so a callee in ANOTHER unit is judged by
+its interface declaration -- which is also all the compiler sees there.
+
+Runner: `tests\autotest\run_v166_R5_noreturn_falls.ps1`.

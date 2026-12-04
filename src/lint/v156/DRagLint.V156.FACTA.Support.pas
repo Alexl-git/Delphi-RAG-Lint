@@ -46,9 +46,13 @@ type
     FById    : TDictionary<Int64, Boolean>;
     FByName  : TDictionary<string, Boolean>;
     FHits    : TList<TTSNode>;
+    FImplNoRet: TDictionary<Int64, Boolean>;
+    FProcs   : TArray<TTSNode>;
+    FProcsRead: Boolean;
     procedure LoadEdges;
     function Callee(const AStatement: TTSNode; out AName: TTSNode; out AOwner: string): Boolean;
     function SymbolNeverReturns(AId: Int64): Boolean;
+    function ImplHeaderNoReturn(AId: Int64; ACallLine: Integer): Boolean;
     function NameNeverReturns(const AName: string): Boolean;
     procedure AddHit(const AStatement: TTSNode);
   public
@@ -65,6 +69,10 @@ type
     /// <returns>True when the exact callee (a certain call edge) carries the noreturn fact, or --
     /// with no certain edge, for a bare or RTL-unit-qualified name -- when every symbol of that name
     /// in both stores is a routine carrying it. A True answer is also recorded in <see cref="Hits"/>.</returns>
+    /// <remarks>1.66 R5: a certain callee of THIS file whose declaration (forward or interface) lacks
+    /// the directive but whose implementation header carries it -- System.RunErrorAt has this shape,
+    /// and the index keeps the directives of the declaration only -- never returns once the call
+    /// comes after that header, as for dcc64 37.0 (W1080 before it, none after).</remarks>
     function CallNeverReturns(const AStatement: TTSNode): Boolean;
     /// <summary>CallNeverReturns as the oracle TCfgBuilder.Build takes.</summary>
     /// <returns>A reference that is valid until this object is freed.</returns>
@@ -79,11 +87,16 @@ type
   end;
 
   /// <summary>One run of noreturn-contract over one parsed unit.</summary>
-  /// <remarks>Create, Check, read Findings, Free. Not thread-safe. Silent without a project index.</remarks>
+  /// <remarks>Create, Check, read Findings, Free. Not thread-safe. Silent without a project index.
+  /// 1.66 R5: "declared noreturn but falls off" follows dcc64 37.0's W1080 -- silent where the
+  /// warning is switched off ({$WARN INVALID_NORETURN OFF}, {$WARNINGS OFF}, restored by
+  /// {$POPOPT}), silent when the only way on is the finally of a try whose body never completes,
+  /// and the directive on an implementation header counts as declared.</remarks>
   TNoReturnRun = class  // dl:ok high-response@7dba -- REVIEWED 2026-11-26 v156 FA-1: one walker per file run; its two checks share the tree helpers and the facts
   strict private
     FCtx     : TV151FileCtx;
     FSrc     : TBytes;
+    FRawSrc  : TBytes;
     FRoot    : TTSNode;
     FParsed  : Boolean;
     FFacts   : TNoReturnFacts;
@@ -95,6 +108,8 @@ type
     function KeepsCompilerQuiet(const ANext: TTSNode; const ARoutineName: string): Boolean;
     function NeverReturns(ACfg: TCfg): Boolean;
     function FallsOffEnd(ACfg: TCfg): Boolean;
+    function IsFinallyEntryEdge(ACfg: TCfg; AFrom, ATo: Integer): Boolean;
+    function NoReturnWarningOff(AOffset: Integer): Boolean;
     function IsDeclaredNoReturn(const ARoutine: TTSNode): Boolean;
     function CompilerKnowsDirective: Boolean;
     function HasInterfaces(AClassId: Int64): Boolean;
@@ -116,6 +131,7 @@ implementation
 
 uses
   System.StrUtils
+  , System.Math
   , FireDAC.Comp.Client
   , FireDAC.Stan.Param
   , DRagLint.Diagnostics.ParseCache
@@ -156,6 +172,20 @@ const
   MSG_FALLS = 'Routine "%s" is declared noreturn but a path falls off its end (or leaves by Exit): every path must end in raise, Halt, Abort or a call to a noreturn routine';
   MSG_UNMARKED = 'Routine "%s" never returns (every path ends in raise, Halt, Abort or a call to a noreturn routine) ' +
     'but is not declared noreturn; add the noreturn directive to its declaration';
+  { 1.66 R5: tree-sitter node types the W1080 alignment reads }
+  NODE_PROC_ATTRIBUTE = 'procAttribute';
+  NODE_NORETURN_TOKEN = 'kNoreturn';
+  NODE_TRY = 'try';
+  NODE_FINALLY_TOKEN = 'kFinally';
+  NODE_STATEMENTS = 'statements';
+  { compiler switches that silence W1080 (upper case, blanks removed) }
+  SW_PREFIX = '{$';
+  SW_NORETURN = 'WARNINVALID_NORETURN';
+  SW_WARNINGS = 'WARNINGS';
+  SW_OFF = 'OFF';
+  SW_PUSH = 'PUSHOPT';
+  SW_POP = 'POPOPT';
+  DIRECTIVE_CLOSE = Ord('}');
 
 function NodeText(const ANode: TTSNode; const ASrc: TBytes): string;
 var
@@ -215,6 +245,54 @@ begin
   if (Result.NodeType = NODE_STATEMENT) and (Result.NamedChildCount > 0) then Result:= Result.NamedChild(0);
 end;
 
+{ 1.66 R5: the routine header (a declProc node) carries the noreturn directive as written. }
+function HeaderHasNoReturn(const AHeader: TTSNode): Boolean;
+var
+  I, J: Integer;
+  Attr: TTSNode;
+begin
+  Result:= False;
+  if AHeader.IsNull then Exit;
+  for I:= 0 to AHeader.NamedChildCount - 1 do
+  begin
+    Attr:= AHeader.NamedChild(I);
+    if Attr.NodeType = NODE_PROC_ATTRIBUTE then
+      for J:= 0 to Attr.NamedChildCount - 1 do
+        if Attr.NamedChild(J).NodeType = NODE_NORETURN_TOKEN then Exit(True);
+  end;
+end;
+
+{ 1.66 R5: the finally body (the statements after kFinally of a try) that holds ANode, innermost
+  first; a null node when ANode is in no finally body. }
+function FinallyBodyOf(const ANode: TTSNode): TTSNode;
+var
+  Node, Owner: TTSNode;
+  I: Integer;
+  SeenFinally: Boolean;
+begin
+  Node:= ANode;
+  while not Node.IsNull do
+  begin
+    Owner:= Node.Parent;
+    if Owner.IsNull then Break;
+    if (Owner.NodeType = NODE_TRY) and (Node.NodeType = NODE_STATEMENTS) then
+    begin
+      SeenFinally:= False;
+      for I:= 0 to Owner.NamedChildCount - 1 do
+        if Owner.NamedChild(I).NodeType = NODE_FINALLY_TOKEN then SeenFinally:= True
+        else if SeenFinally and (Owner.NamedChild(I).StartByte = Node.StartByte) then Exit(Node);
+    end;
+    Node:= Owner;
+  end;
+  Result:= Default(TTSNode);
+end;
+
+{ True when AInner lies inside AOuter (byte ranges). }
+function NodeWithin(const AInner, AOuter: TTSNode): Boolean;
+begin
+  Result:= (AInner.StartByte >= AOuter.StartByte) and (AInner.EndByte <= AOuter.EndByte);
+end;
+
 { TNoReturnFacts }
 
 constructor TNoReturnFacts.Create(const AStore, ALibStore: ISymbolStore; AFileId: Int64; const APath: string; const ASrc: TBytes);
@@ -228,10 +306,12 @@ begin
   FById    := TDictionary<Int64, Boolean>.Create;
   FByName  := TDictionary<string, Boolean>.Create;
   FHits    := TList<TTSNode>.Create;
+  FImplNoRet:= TDictionary<Int64, Boolean>.Create;
 end;
 
 destructor TNoReturnFacts.Destroy;
 begin
+  FImplNoRet.Free;
   FHits.Free;
   FByName.Free;
   FById.Free;
@@ -291,6 +371,36 @@ begin
   FById.Add(AId, Result);
 end;
 
+{ 1.66 R5: the callee is a routine of THIS file declared apart from its body (forward or interface),
+  the call comes after the body's header, and that header carries noreturn. The index stores the
+  directives of the declaration only (an extractor fact for 1.68); the parse tree has the header. }
+function TNoReturnFacts.ImplHeaderNoReturn(AId: Int64; ACallLine: Integer): Boolean;
+var
+  Symbol: TSymbol;
+  Parsed: TParsedFile;
+  Proc  : TTSNode;
+begin
+  Result:= False;
+  if FFileId = 0 then Exit;
+  Symbol:= FStore.GetSymbolById(AId);
+  if (Symbol.Id <= 0) or (Symbol.FileId <> FFileId) or (Symbol.ImplStartLine <= 0) or
+     (Symbol.ImplStartLine = Symbol.StartLine) or (Symbol.ImplStartLine >= ACallLine) then Exit;
+  if FImplNoRet.TryGetValue(AId, Result) then Exit;
+  if not FProcsRead then
+  begin
+    FProcsRead:= True;
+    Parsed:= TAstParseCache.Get(FPath);
+    if (Parsed.Tree <> nil) and (Length(Parsed.Src) = Length(FSrc)) then FProcs:= CfgFindProcs(Parsed.Tree.RootNode);
+  end;
+  for Proc in FProcs do
+    if Integer(Proc.ChildByField(FIELD_HEADER).StartPoint.Row) + 1 = Symbol.ImplStartLine then
+    begin
+      Result:= HeaderHasNoReturn(Proc.ChildByField(FIELD_HEADER));
+      Break;
+    end;
+  FImplNoRet.Add(AId, Result);
+end;
+
 { Every symbol of the name, in both indexes, is a routine that carries the fact: a variable, a
   field or a routine that returns under the same name makes the answer False. }
 function TNoReturnFacts.NameNeverReturns(const AName: string): Boolean;
@@ -336,7 +446,7 @@ begin
   if (FStore = nil) or not Callee(AStatement, Name, Owner) then Exit;
   LoadEdges;
   if FEdges.TryGetValue(SiteKey(Integer(Name.StartPoint.Row) + 1, TAstParseCache.CharCol(FPath, Name.StartPoint)), Id) then
-    Result:= SymbolNeverReturns(Id)
+    Result:= SymbolNeverReturns(Id) or ImplHeaderNoReturn(Id, Integer(Name.StartPoint.Row) + 1)
   else if (Owner = '') or MatchStr(Owner, RTL_OWNERS) then
     Result:= NameNeverReturns(NodeText(Name, FSrc));
   if Result then AddHit(AStatement);
@@ -371,6 +481,7 @@ begin
   FParsed  := Parsed.Tree <> nil;
   if not FParsed then Exit;
   FSrc  := Parsed.Src;
+  FRawSrc:= Parsed.RawSrc;
   FRoot := Parsed.Tree.RootNode;
   FFacts:= TNoReturnFacts.Create(ACtx.Store, ACtx.LibStore, ACtx.FileId, ACtx.Path, FSrc);
 end;
@@ -472,7 +583,10 @@ begin
 end;
 
 { The mirror of NeverReturns: some reachable block reaches the routine's end without a raise,
-  Halt, Abort or noreturn call (a plain Exit counts: it returns). Reuses the CFG's NoReturn mark. }
+  Halt, Abort or noreturn call (a plain Exit counts: it returns). Reuses the CFG's NoReturn mark.
+  1.66 R5: the builder's edge into a finally body from a try body that never completes is not
+  followed (IsFinallyEntryEdge): that finally runs on the way OUT of the routine, under the
+  exception, and dcc64 37.0 gives no W1080 for `try Fail; finally .. end` at the end. }
 function TNoReturnRun.FallsOffEnd(ACfg: TCfg): Boolean;
 var
   Seen: TList<Integer>;
@@ -488,12 +602,75 @@ begin
       for Next in ACfg.Blocks[Seen[I]].Succ do
         if Next = ACfg.ExitIdx then
           Result:= Result or not ACfg.Blocks[Seen[I]].NoReturn
-        else if not Seen.Contains(Next) then Seen.Add(Next);
+        else if not Seen.Contains(Next) and not IsFinallyEntryEdge(ACfg, Seen[I], Next) then Seen.Add(Next);
       Inc(I);
     end;
   finally
     Seen.Free;
   end;
+end;
+
+{ 1.66 R5: AFrom -> ATo enters a finally body from OUTSIDE it, and AFrom does not complete the try
+  body normally: AFrom never returns, or its own flow goes on elsewhere too (a try body that always
+  diverts gets this edge from its region entry only "to keep the finally reachable", see
+  TCfgBuilder; the normal-completion edge comes from the body's single last block). An edge that
+  stays inside one finally, or a finally whose first statement is compound (an entry block with no
+  item of its own), is followed as before. }
+function TNoReturnRun.IsFinallyEntryEdge(ACfg: TCfg; AFrom, ATo: Integer): Boolean;
+var
+  Source, Target: TCfgBlock;
+  Body: TTSNode;
+begin
+  Source:= ACfg.Blocks[AFrom];
+  Target:= ACfg.Blocks[ATo];
+  if not (Source.NoReturn or (Source.Succ.Count > 1)) or (Target.Items.Count = 0) then Exit(False);
+  Body:= FinallyBodyOf(Target.Items[0].Node);
+  if Body.IsNull then Exit(False);
+  Result:= (Source.Items.Count = 0) or not NodeWithin(Source.Items[Source.Items.Count - 1].Node, Body);
+end;
+
+// 1.66 R5: W1080 is switched off at AOffset of the file: the last $WARN INVALID_NORETURN switch
+// before it says OFF, or $WARNINGS OFF holds; $PUSHOPT / $POPOPT save and restore both. Reads the
+// bytes on disk (the preprocessor blanks directives in Src). A switch in an inactive $IFDEF branch
+// or in an include file is not told apart -- the first makes the rule silent, the second is not seen.
+function TNoReturnRun.NoReturnWarningOff(AOffset: Integer): Boolean;
+var
+  Stack: TStack<Integer>;
+  I, J, Last, Saved: Integer;
+  Body: string;
+  NoRetOff, WarnOff: Boolean;
+begin
+  NoRetOff:= False;
+  WarnOff := False;
+  Last    := Min(AOffset, Length(FRawSrc)) - 1;
+  Stack   := TStack<Integer>.Create;
+  try
+    I:= 0;
+    while I < Last do
+    begin
+      if (FRawSrc[I] = Ord(SW_PREFIX[1])) and (FRawSrc[I + 1] = Ord(SW_PREFIX[2])) then
+      begin
+        J:= I + 2;
+        while (J <= Last) and (FRawSrc[J] <> DIRECTIVE_CLOSE) do Inc(J);
+        Body:= UpperCase(string.Join('', TEncoding.ASCII.GetString(FRawSrc, I + 2, J - I - 2).Split([' ', #9, #10, #13],
+          TStringSplitOptions.ExcludeEmpty)));
+        if StartsStr(SW_NORETURN, Body) then NoRetOff:= Body = SW_NORETURN + SW_OFF
+        else if StartsStr(SW_WARNINGS, Body) then WarnOff:= Body = SW_WARNINGS + SW_OFF
+        else if Body = SW_PUSH then Stack.Push(Ord(NoRetOff) + 2 * Ord(WarnOff))
+        else if (Body = SW_POP) and (Stack.Count > 0) then
+        begin
+          Saved   := Stack.Pop;
+          NoRetOff:= Odd(Saved);
+          WarnOff := Saved >= 2;
+        end;
+        I:= J;
+      end;
+      Inc(I);
+    end;
+  finally
+    Stack.Free;
+  end;
+  Result:= NoRetOff or WarnOff;
 end;
 
 { The index knows the routine and it carries the noreturn directive (as written or as stored). }
@@ -510,7 +687,8 @@ begin
   Symbol:= FCtx.Store.FindEnclosingRoutineByImpl(FCtx.FileId, Integer(ARoutine.StartPoint.Row) + 1);
   if (Symbol.Id <= 0) or (not SameText(LastName(Text(AName)), Symbol.Name)) or (Symbol.Kind not in [skProcedure, skFunction, skMethod]) then Exit;
   Result:= MatchStr(NO_RETURN_DIRECTIVE, SplitString(LowerCase(Symbol.Directives), ' '))
-    or (FCtx.Store.GetSymbolExtra(Symbol.Id).NoReturn <> NORETURN_NONE);
+    or (FCtx.Store.GetSymbolExtra(Symbol.Id).NoReturn <> NORETURN_NONE)
+    or HeaderHasNoReturn(Header);
 end;
 { The indexed RTL declares Abort with the directive: the code base is compiled by a compiler
   that has it (Delphi 13). Asked once per run. }
@@ -564,7 +742,8 @@ begin
   Symbol:= FCtx.Store.FindEnclosingRoutineByImpl(FCtx.FileId, Integer(ARoutine.StartPoint.Row) + 1);
   if (Symbol.Id <= 0) or (not SameText(LastName(Text(AName)), Symbol.Name)) or (Symbol.Kind not in [skProcedure, skFunction, skMethod]) then Exit;
   Words := SplitString(LowerCase(Symbol.Directives), ' ');
-  Result:= not (Symbol.IsVirtual or MatchStr(NO_RETURN_DIRECTIVE, Words) or AnyFixed(Words) or ContainsStr(FlatText(Text(Header)), EVENT_PARAM));
+  Result:= not (Symbol.IsVirtual or MatchStr(NO_RETURN_DIRECTIVE, Words) or AnyFixed(Words) or ContainsStr(FlatText(Text(Header)), EVENT_PARAM)
+    or HeaderHasNoReturn(Header));
   Result:= Result and (FCtx.Store.GetSymbolExtra(Symbol.Id).NoReturn = NORETURN_NONE);
   Result:= Result and ((Symbol.Kind <> skMethod) or (Symbol.ParentId <= 0) or not HasInterfaces(Symbol.ParentId));
 end;
@@ -586,7 +765,7 @@ begin
         Called:= FFacts.CalleeText(Hit);
         Emit(SEVERITY_WARNING, Format(MSG_AFTER, [Called, Called]), '', Next);
       end;
-    if IsDeclaredNoReturn(ARoutine) and FallsOffEnd(Cfg) then
+    if IsDeclaredNoReturn(ARoutine) and FallsOffEnd(Cfg) and not NoReturnWarningOff(Integer(ARoutine.EndByte)) then
     begin
       Name:= ARoutine.ChildByField(FIELD_HEADER).ChildByField(FIELD_NAME);
       Emit(SEVERITY_WARNING, Format(MSG_FALLS, [Text(Name)]), LastName(Text(Name)), Name);
