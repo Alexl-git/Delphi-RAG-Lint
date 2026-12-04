@@ -57,7 +57,7 @@ const
     (Rule: 'taint-log'; Needle: 'L.Info(''user '' + GetEnvironmentVariable'; What: 'TLogLogger.Info'));
   Negs: array[0..6] of string = (
     'selectNodes(''//user[@name=''''admin'''']'')',
-    '''(uid=admin)''',
+    '''(uid=admin)''',  // dl:ok hardcoded-connection-string@feac -- REVIEWED 2026-12-04 DTEST2m: fixture needle text of the runner, not a connection
     'JsonToObject(''{}'')',
     '''<p>hello</p>''',
     'HTMLEscape(GetEnvironmentVariable',
@@ -96,14 +96,14 @@ begin
           Inc(N);
       FRec.Add('negative ' + IntToStr(I), (Ln > 0) and (N = 0), 'line ' + IntToStr(Ln) + ' a finding fired: ' + IntToStr(N));
     end;
-    FRec.Add('exactly the seven positives', Length(All) = 7, 'got ' + IntToStr(Length(All)));
+    FRec.Add('exactly the seven positives', Length(All) = 7, 'got ' + IntToStr(Length(All)));  // dl:ok magic-literal@95d5 -- REVIEWED 2026-12-04 DTEST2m: expected value copied from the runner check
     var Def: TArray<TMFind>:= TT2m.RulePrefix(TT2m.Lint(Fx, Common), 'taint-');
     var Logs: Integer:= 0;
     for var F: TMFind in Def do
       if F.Rule = 'taint-log' then
         Inc(Logs);
     FRec.Add('taint-log is OFF by default', Logs = 0, 'fired without --enable');
-    FRec.Add('default run keeps the six ON findings', Length(Def) = 6, 'got ' + IntToStr(Length(Def)));
+    FRec.Add('default run keeps the six ON findings', Length(Def) = 6, 'got ' + IntToStr(Length(Def)));  // dl:ok magic-literal@15a5 -- REVIEWED 2026-12-04 DTEST2m: expected value copied from the runner check
   finally
     Fx.Free;
   end;

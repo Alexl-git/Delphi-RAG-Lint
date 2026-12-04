@@ -79,10 +79,10 @@ begin
           Inc(N);
       FRec.Add('negative line ' + IntToStr(Ln), N = 0, 'a finding fired');
     end;
-    FRec.Add('exactly the five positives', Length(All) = 5, 'got ' + IntToStr(Length(All)));
+    FRec.Add('exactly the five positives', Length(All) = 5, 'got ' + IntToStr(Length(All)));  // dl:ok magic-literal@50fd -- REVIEWED 2026-12-04 DTEST2m: expected value copied from the runner check
     var Def: TArray<TMFind>:= TT2m.RulePrefix(TT2m.Lint(Fx, Common + ['--config', Cfg]), 'taint-');
     FRec.Add('taint-log is OFF by default', Length(TT2m.At(Def, 'taint-log', Wants[4].Line)) = 0, 'fired without --enable');
-    FRec.Add('default run keeps the two ON rules', Length(Def) = 4, 'got ' + IntToStr(Length(Def)));
+    FRec.Add('default run keeps the two ON rules', Length(Def) = 4, 'got ' + IntToStr(Length(Def)));  // dl:ok magic-literal@f3f1 -- REVIEWED 2026-12-04 DTEST2m: expected value copied from the runner check
     var Ctl: TArray<TMFind>:= TT2m.RulePrefix(TT2m.Lint(Fx, Common + ['--config', Fx.P('nosrc.json')]), 'taint-');
     FRec.Add('positive control no sources', Length(Ctl) = 0, 'got ' + IntToStr(Length(Ctl)));
     var Cat: string:= TT2m.Eng(Fx, ['rules', '--json']).StdOut;

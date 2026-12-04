@@ -115,7 +115,7 @@ begin
     TArray.Sort<Integer>(Want);
     TArray.Sort<Integer>(Got);
     FRec.Add('B1 the four narrowing assignments are reported', Joined(Want) = Joined(Got), 'want=' + Joined(Want) + ' got=' + Joined(Got) + ' out=' + Out15);
-    FRec.Add('B2 cast, constant, masked, widening, same-width are silent', Length(Got) = 4, 'got=' + Joined(Got));
+    FRec.Add('B2 cast, constant, masked, widening, same-width are silent', Length(Got) = 4, 'got=' + Joined(Got));  // dl:ok magic-literal@f4ec -- REVIEWED 2026-12-04 DTEST2m: expected value copied from the runner check
     FRec.Add('B3 nothing in the declaring unit', not Out15.Contains('uSrc.pas', True), Out15);
   finally
     Fx.Free;

@@ -10,7 +10,7 @@ uses
 
 type
   /// <summary>Static suite runner.</summary>
-  TT2mFire = class  // dl:ok high-response@11be -- REVIEWED 2026-12-04 DTEST2m: static helper class shared by the t2m1 twins
+  TT2mFire = class
   public
     /// <summary>Runs the controls of the runners: per rule has-controls, fires, silent elsewhere, once; per rule without the index (silent or same lines); per rule default state; --enable of the OFF rules.</summary>
     /// <param name="pRec">The recorder.</param>
@@ -57,7 +57,7 @@ begin
   Result:= string.Join(' ', A);
 end;
 
-class procedure TT2mFire.Run(pRec: TC4Rec; const pTag, pFixRel: string; const pRules, pNeedIndex, pOffRules: array of string; pMinControls: Integer; pEnableInRuleRuns, pOnce, pNoIndex, pDefaults: Boolean);
+class procedure TT2mFire.Run(pRec: TC4Rec; const pTag, pFixRel: string; const pRules, pNeedIndex, pOffRules: array of string; pMinControls: Integer; pEnableInRuleRuns, pOnce, pNoIndex, pDefaults: Boolean);  // dl:ok too-many-parameters@7963 -- REVIEWED 2026-12-04 DTEST2m: suite switches kept flat, one call per twin
 begin
   var Fx: TC4Fx:= TC4Fx.Create(pTag);
   try

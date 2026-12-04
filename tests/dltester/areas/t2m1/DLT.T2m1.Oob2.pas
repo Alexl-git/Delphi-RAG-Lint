@@ -32,7 +32,6 @@ implementation
 
 uses
   System.SysUtils,
-  DLT.T2m1.Common,
   DLT.T2m1.Fire;
 
 procedure TDLT2m1Oob2Test.SetupFixture;

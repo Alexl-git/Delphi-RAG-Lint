@@ -1,0 +1,20 @@
+run_v156_MEMB.ps1 -> DLT.T2m1.Memb
+run_v156_MET1.ps1 -> DLT.T2m1.Met1
+run_v156_NITSP.ps1 -> DLT.T2m1.Nitsp   (PARTIAL (the -BaseExe emission-identity arm has no twin; the N14 VACUITY row counts, N11 plans and N11b self-check are twinned))
+run_v156_NITSX.ps1 -> DLT.T2m1.Nitsx
+run_v156_OOA1.ps1 -> DLT.T2m1.Ooa1
+run_v156_OOA2.ps1 -> DLT.T2m1.Ooa2
+run_v156_OOB1.ps1 -> DLT.T2m1.Oob1
+run_v156_OOB2.ps1 -> DLT.T2m1.Oob2
+run_v156_QE2.ps1 -> DLT.T2m1.Qe2   (compare runs as a child process: an argument with a double quote cannot go through the in-process ParamStr)
+run_v156_RF1.ps1 -> DLT.T2m1.Rf1   (--library-db none only: no platform library DB involved)
+run_v156_RF2_swallow_service_hint.ps1 -> DLT.T2m1.Rf2SwallowServiceHint
+run_v156_RULESS.ps1 -> DLT.T2m1.Ruless
+run_v156_SBOM1.ps1 -> DLT.T2m1.Sbom1   (PARTIAL (the Test-Json schema arm: the vendored CycloneDX 1.6 schema validation and its two reject controls have no twin); the --library-db is a scratch index of the fixture)
+run_v156_TAINT1.ps1 -> DLT.T2m1.Taint1
+run_v156_TAINT2.ps1 -> DLT.T2m1.Taint2
+run_v156_THR-R.ps1 -> DLT.T2m1.ThrR
+run_v156_TSN.ps1 -> DLT.T2m1.Tsn   (the library index of N-D5/N-D6 is a scratch copy of the no-repository index named library-Win64.sqlite, as in the runner)
+
+SKIP-ONLY: none (no check of any twin is skipped by data).
+UNTWINNED: none (the 4 skipped runners are in skipped.lst).

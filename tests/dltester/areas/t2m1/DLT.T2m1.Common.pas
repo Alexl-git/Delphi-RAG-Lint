@@ -62,7 +62,7 @@ type
   end;
 
   /// <summary>Static helpers for the T2m1 twins.</summary>
-  TT2m = class  // dl:ok high-response@11be -- REVIEWED 2026-12-04 DTEST2m: static helper class shared by the t2l1 twins, copy of the t2k1 Common (via t2l1)
+  TT2m = class  // dl:ok high-response@4730 -- REVIEWED 2026-12-04 DTEST2m: re-hashed
   public
     /// <summary>Runs one engine verb in-process; the scratch folder is the working directory.</summary>
     /// <param name="pFx">The scratch fixture.</param>
