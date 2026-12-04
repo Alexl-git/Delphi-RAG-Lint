@@ -5032,13 +5032,27 @@ begin
     'kept -- --overwrite-edited %s overwrites it', [pFile, pId, pId]);
 end;
 
+{ v166 ORMSF166: defined below beside PlanGenOrm; update-orm plans the same helper unit }
+procedure GenerateStreamFieldsUnit(pOut: TStrings); forward;
+
 function PlanUpdateOrm(pRepo: TFDConnection; const pCodeDir, pServerDir, pClientDir: string;  // dl:ok too-many-parameters@2f17 -- REVIEWED 2026-11-26 v155 UPDORM: pOverwrite / pAsk are defaulted additions (Q2) beside pSaveForm; the plan's callers pass the verb options straight through, a record would only move the same list
   const pTables: TArray<string>; pSkipped: TStrings; pSaveForm: TOrmSaveForm;
   const pOverwrite: TArray<string>; const pAsk: TOrmAskOverwrite; const pResolver: TOrmUnitResolver): TArray<TOrmFileChange>;
 var
   Gen: TOrmGenerator;
   L: TList<TOrmFileChange>;
+  Helper: TStringList;
   T, Ident: string;
+
+  function StreamHelperNeeded(pPlan: TList<TOrmFileChange>): Boolean;
+  var
+    C: TOrmFileChange;
+  begin
+    for C in pPlan do
+      if ContainsText(C.NewText, ORM_STREAM_UNIT) then
+        Exit(True);
+    Result:= False;
+  end;
 
   procedure One(const pFile: string; pIsInterface: Boolean);
   var
@@ -5116,6 +5130,18 @@ begin
         One(TPath.Combine(pServerDir, ORM_PAS_PREFIX + Ident + '_SERVER' + ORM_FILE_EXT), False);
       if pClientDir <> '' then
         One(TPath.Combine(pClientDir, ORM_PAS_PREFIX + Ident + '_CLIENT' + ORM_FILE_EXT), False);
+    end;
+    { v166 ORMSF166: regions 10 / 11 put uMicStreamFields into a unit's uses clause; like gen-orm, plan the helper once when it is in neither the code folder nor the index (an existing one is never touched) }
+    if StreamHelperNeeded(L) and not TFile.Exists(TPath.Combine(pCodeDir, ORM_STREAM_UNIT + ORM_FILE_EXT)) and
+      not (Assigned(pResolver) and (pResolver('StreamOut') <> '')) then
+    begin
+      Helper:= TStringList.Create;
+      try
+        GenerateStreamFieldsUnit(Helper);
+        L.Add(OrmPlanFile(TPath.Combine(pCodeDir, ORM_STREAM_UNIT + ORM_FILE_EXT), Helper));
+      finally
+        Helper.Free;
+      end;
     end;
     Result:= L.ToArray;
   finally

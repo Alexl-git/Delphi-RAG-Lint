@@ -100,6 +100,8 @@ try {  # a repository with one table ORDERS (ID key, NAME), made through the pro
     $d = Join-Path $work $name
     [IO.Directory]::CreateDirectory($d) | Out-Null
     foreach ($n in $names) { [IO.File]::Copy((Join-Path $fresh $n), (Join-Path $d $n)) }
+    # v166 ORMSF166: a real code folder holds the stream helper gen-orm wrote (update-orm now plans it when it is missing)
+    [IO.File]::Copy((Join-Path $fresh 'uMicStreamFields.PAS'), (Join-Path $d 'uMicStreamFields.PAS'))
     return $d
   }
   function Adopt($d, [string[]]$more) { Run (@('repo', 'adopt-regions', '--repo', $rp, '--code-dir', $d, '--server-dir', $d, '--client-dir', $d, '--table', 'ORDERS', '--no-backup') + $more) }
