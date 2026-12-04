@@ -890,6 +890,7 @@ function ResolvedCallersForName(const AStore: ISymbolStore; const AName: string;
   AddressRows : TQueryCallerRows; { 1.68: rows of ADDRESS edges, reported as callback reaches }
 begin
   SetLength(Result, 0);
+  AddressRows:= nil;
   if (AStore = nil) or (Trim(AName) = '') then Exit;
 
   Targets:= AStore.FindSymbolsByExactName(AName);

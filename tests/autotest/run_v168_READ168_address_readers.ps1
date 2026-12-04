@@ -15,7 +15,8 @@
   C*  a reader that means "calls" skips them: metrics fan_out / fan_in.
   P*  positive controls: real calls (Execute, Attach, GetValue, Save) are unchanged; dead routines stay dead.
   O*  (with -OldExe, a 1.65 engine) an index WITHOUT the edge_kind column is read without an SQL error.
-  RED on the 4f1aa886e build (no reader change): R1-R3, R5b, R6b, R7b, R8b, R9-R11, C1-C3.
+  RED on the 4f1aa886e build (no reader change), with -OldExe: 13 passed, 16 failed -- R1-R3, R5b, P3, R6b, R6c, R7b,
+  R8b, R9-R11, C1-C3, O1 (P3/R6c/R7b/O1: --calls-only is an unknown flag there, exit 3). Lane build: 29/0.
 #>
 [CmdletBinding()]
 param(

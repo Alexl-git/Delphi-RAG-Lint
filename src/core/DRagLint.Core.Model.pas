@@ -3851,15 +3851,17 @@ function CallsOnlyEdgeSql(const AAlias: string; AHasEdgeKind: Boolean): string;
 /// outgoing CALLS of a routine, for a reader that means "calls" (recursion, raises, taint, init
 /// order, "Calls:" facts).</summary>
 /// <param name="AEdges">Rows of ISymbolStore.GetCallEdgesFromSymbol.</param>
+/// <param name="AApply">False returns AEdges unchanged (a verb's --calls-only switch, passed through).</param>
 /// <returns>The call rows, in their original order (a new array; AEdges is not changed).</returns>
-function CallEdgesOnly(const AEdges: TArray<TCallEdge>): TArray<TCallEdge>;
+function CallEdgesOnly(const AEdges: TArray<TCallEdge>; AApply: Boolean = True): TArray<TCallEdge>;
 
 /// <summary>1.68 READ168 (GitHub #24): ACallers without the ADDRESS rows (EdgeKind <> '') -- the
 /// sites that CALL the target, for a reader that means "calls" ("Called from:", effect / taint /
 /// assert rules).</summary>
 /// <param name="ACallers">Rows of ISymbolStore.FindResolvedCallers.</param>
+/// <param name="AApply">False returns ACallers unchanged (a verb's --calls-only switch, passed through).</param>
 /// <returns>The other rows, in their original order (member / bound-usage rows are kept).</returns>
-function ResolvedCallsOnly(const ACallers: TArray<TResolvedCaller>): TArray<TResolvedCaller>;
+function ResolvedCallsOnly(const ACallers: TArray<TResolvedCaller>; AApply: Boolean = True): TArray<TResolvedCaller>;
 /// <summary>The System-unit declaration of a Delphi COMPILER INTRINSIC, for
 /// display; '' when AName is not a recognized intrinsic.</summary>
 /// <param name="AName">A called identifier as written at the call site.
@@ -4669,10 +4671,11 @@ begin
   Result:= if AHasEdgeKind then '(' + AAlias + '.edge_kind IS NULL)' else '(1 = 1)';
 end;
 
-function CallEdgesOnly(const AEdges: TArray<TCallEdge>): TArray<TCallEdge>;
+function CallEdgesOnly(const AEdges: TArray<TCallEdge>; AApply: Boolean): TArray<TCallEdge>;
 var
   N: Integer;
 begin
+  if not AApply then Exit(AEdges);
   SetLength(Result, Length(AEdges));
   N:= 0;
   for var E in AEdges do
@@ -4684,10 +4687,11 @@ begin
   SetLength(Result, N);
 end;
 
-function ResolvedCallsOnly(const ACallers: TArray<TResolvedCaller>): TArray<TResolvedCaller>;
+function ResolvedCallsOnly(const ACallers: TArray<TResolvedCaller>; AApply: Boolean): TArray<TResolvedCaller>;
 var
   N: Integer;
 begin
+  if not AApply then Exit(ACallers);
   SetLength(Result, Length(ACallers));
   N:= 0;
   for var C in ACallers do

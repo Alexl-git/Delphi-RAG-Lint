@@ -432,7 +432,7 @@ begin
       Edges:= Store.GetCallEdgesFromSymbol(T.Id);
       { 1.68 READ168 (GitHub #24): an ADDRESS edge (the routine is assigned / passed, not called) is
         listed marked [address] / "edge": "address"; --calls-only leaves it out. }
-      if AArgs.CallsOnly then Edges:= CallEdgesOnly(Edges);
+      Edges:= CallEdgesOnly(Edges, AArgs.CallsOnly);
       for E in Edges do
       begin
         QName:= if E.TargetSymbolId > 0 then Store.GetSymbolById(E.TargetSymbolId).QualifiedName else '';
@@ -624,7 +624,7 @@ begin
       var D: Integer:= Depths[Cur];
       if D >= Cap then Continue; // depth cap: do not expand past the cap
       Edges:= Store.GetCallEdgesFromSymbol(Cur);
-      if AArgs.CallsOnly then Edges:= CallEdgesOnly(Edges); { 1.68: address edges are walked unless --calls-only }
+      Edges:= CallEdgesOnly(Edges, AArgs.CallsOnly); { 1.68: address edges are walked unless --calls-only }
       for E in Edges do
       begin
         if E.TargetSymbolId <= 0 then Continue;
@@ -761,7 +761,7 @@ begin
     if ACallees then
     begin
       Edges:= AStore.GetCallEdgesFromSymbol(AId);
-      if ACallsOnly then Edges:= CallEdgesOnly(Edges);
+      Edges:= CallEdgesOnly(Edges, ACallsOnly);
       for E in Edges do
         if (E.TargetSymbolId > 0) and not ChildIds.Contains(E.TargetSymbolId) then
           ChildIds.Add(E.TargetSymbolId);
@@ -769,7 +769,7 @@ begin
     else
     begin
       Callers:= AStore.FindResolvedCallers(AId);
-      if ACallsOnly then Callers:= ResolvedCallsOnly(Callers);
+      Callers:= ResolvedCallsOnly(Callers, ACallsOnly);
       for C in Callers do
         if (C.EnclosingSymbolId > 0) and not ChildIds.Contains(C.EnclosingSymbolId) then
           ChildIds.Add(C.EnclosingSymbolId);
@@ -822,7 +822,7 @@ begin
     if ACallees then
     begin
       Edges:= AStore.GetCallEdgesFromSymbol(AId);
-      if ACallsOnly then Edges:= CallEdgesOnly(Edges);
+      Edges:= CallEdgesOnly(Edges, ACallsOnly);
       for E in Edges do
         if (E.TargetSymbolId > 0) and not ChildIds.Contains(E.TargetSymbolId) then
           ChildIds.Add(E.TargetSymbolId);
@@ -830,7 +830,7 @@ begin
     else
     begin
       Callers:= AStore.FindResolvedCallers(AId);
-      if ACallsOnly then Callers:= ResolvedCallsOnly(Callers);
+      Callers:= ResolvedCallsOnly(Callers, ACallsOnly);
       for C in Callers do
         if (C.EnclosingSymbolId > 0) and not ChildIds.Contains(C.EnclosingSymbolId) then
           ChildIds.Add(C.EnclosingSymbolId);

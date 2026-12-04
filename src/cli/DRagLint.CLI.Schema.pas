@@ -137,6 +137,15 @@ var
               + '"ambiguous" means several overloads or receivers matched.';
       AValues:= 'ambiguous,certain';
     end
+    else if Key = 'call_edges.edge_kind' then
+    begin
+      { 1.68 READ168 (GitHub #24) }
+      ADesc  := 'NULL = the site CALLS the target; "address" = it only takes the '
+              + 'routine''s address (R.OnPage := Handler, R.Attach(Handler), @Proc). '
+              + 'A query that means "calls" adds edge_kind IS NULL. Absent on an '
+              + 'index written before 1.68 (every row there is a call).';
+      AValues:= 'address';
+    end
     else if Key = 'symbols.parent_id' then
       ADesc:= 'NEVER NULL and never 0 in this schema: every symbol roots at '
             + 'its unit. "Top level" therefore means parent_id IS the unit '
