@@ -12,14 +12,17 @@ uses
   DLT.T2m1.Ooa1,
   DLT.T2m1.Ooa2,
   DLT.T2m1.Oob1,
+  DLT.T2m1.Met1,
   DLT.T2m1.Nitsp,
   DLT.T2m1.Nitsx,
   DLT.T2m1.Oob2,
   DLT.T2m1.Ruless,
+  DLT.T2m1.Qe2,
   DLT.T2m1.Rf1,
   DLT.T2m1.Rf2SwallowServiceHint,
   DLT.T2m1.Taint1,
   DLT.T2m1.Taint2,
-  DLT.T2m1.ThrR;
+  DLT.T2m1.ThrR,
+  DLT.T2m1.Tsn;
 
 end.
