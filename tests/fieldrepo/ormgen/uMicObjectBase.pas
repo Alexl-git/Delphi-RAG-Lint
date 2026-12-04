@@ -9,9 +9,11 @@ unit uMicObjectBase;
 interface
 
 uses
+  System.SysUtils,
   System.Classes,
   IuMicObject,
-  MStreams;
+  MStreams,
+  uMicBinaryStream;
 
 var
   MicDestroyCount: Integer = 0;
@@ -32,6 +34,9 @@ type
     procedure Initialize; virtual; abstract;
     function Reader(AStream: TABZMemoryStream): Boolean; virtual; abstract;
     function Writer(AStream: TABZMemoryStream): Boolean; virtual; abstract;
+    { 1.66 ORMT2-A: the Binary format, as in the real unit -- this default raises; a generated unit overrides both }
+    procedure BinWrite(AWriter: TMicBinaryWriter); virtual;
+    procedure BinRead(AReader: TMicBinaryReader); virtual;
   public
     procedure AfterConstruction; override;
     procedure BeforeDestruction; override;
@@ -87,6 +92,16 @@ begin
     if Result = 0 then
       Destroy;
   end;
+end;
+
+procedure TMicObjectBase<I>.BinWrite(AWriter: TMicBinaryWriter);
+begin
+  raise ENotImplemented.Create(ClassName + '.BinWrite');
+end;
+
+procedure TMicObjectBase<I>.BinRead(AReader: TMicBinaryReader);
+begin
+  raise ENotImplemented.Create(ClassName + '.BinRead');
 end;
 
 function TMicObjectBase<I>.GetModified: Boolean;

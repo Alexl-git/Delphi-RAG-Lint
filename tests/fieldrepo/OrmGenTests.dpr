@@ -1242,10 +1242,12 @@ begin
 end;
 
 { 1.65 ORMT-A3: the new text without each region 16 / 17 (marker lines and body) the old text does not have --
-  update-orm inserts them into a unit that predates them; every other byte stays in the comparison }
-function WithoutInserted1617(const pOld, pNew: string): string;
+  update-orm inserts them into a unit that predates them; every other byte stays in the comparison. 1.66 ORMT2-A: the
+  same for regions 18 / 19, and the ', uMicBinaryStream' update-orm adds to the interface uses clause with them }
+function WithoutInsertedRegions(const pOld, pNew: string): string;
 const
-  INSERTED_IDS: array [0 .. 1] of string = ('16', '17');
+  INSERTED_IDS: array [0 .. 3] of string = ('16', '17', '18', '19');
+  INSERTED_UNIT = ', uMicBinaryStream';
 var
   vId: string;
 begin
@@ -1254,6 +1256,8 @@ begin
     if not TRegEx.IsMatch(pOld, '\{\$REGION ''(DB-RAD|DLFR) ' + vId + '[ '']') then
       Result := TRegEx.Replace(Result, '^[ \t]*\{\$REGION ''(DB-RAD|DLFR) ' + vId + '[ ''][^\r\n]*\r?\n.*?^[ \t]*\{\$ENDREGION ''(DB-RAD|DLFR) ' +
         vId + '''\}[^\r\n]*\r?\n', '', [roMultiLine, roSingleLine]);
+  if not pOld.Contains(INSERTED_UNIT.Substring(2)) then
+    Result := StringReplace(Result, INSERTED_UNIT, '', []);
 end;
 
 { v158 ORMGEN S3: region 8 reads the row inside try .. finally QRYLoad.Close; TableTools read it
@@ -1535,6 +1539,7 @@ procedure TestGoldenDetectors;
 var
   vLevel: Integer;
   vA, vDel, vNew: string;
+  WithUses: string;
 begin
   vA := 'x'#13#10 + Region('1', 'a b'#13#10);
   { positive controls: the golden's detectors must be able to fire }
@@ -1542,11 +1547,18 @@ begin
   Check('G2 region-only change is not an outside change', OutsideRegions(vA) = OutsideRegions('x'#13#10 + Region('1', 'zzz'#13#10)));
   { 1.65 ORMT-A3: update-orm inserts regions 16 / 17 a unit lacks; only those whole blocks are not an outside change }
   Check('G12 inserted regions 16 / 17 are not an outside change', OutsideRegions(vA) =
-    OutsideRegions(WithoutInserted1617(vA, 'x'#13#10 + Region('16', 'd'#13#10) + Region('1', 'a b'#13#10) + Region('17', 'e'#13#10))));
+    OutsideRegions(WithoutInsertedRegions(vA, 'x'#13#10 + Region('16', 'd'#13#10) + Region('1', 'a b'#13#10) + Region('17', 'e'#13#10))));
   Check('G13 inserted region 16 plus an outside byte is an outside change', OutsideRegions(vA) <>
-    OutsideRegions(WithoutInserted1617(vA, 'y'#13#10 + Region('16', 'd'#13#10) + Region('1', 'a b'#13#10))));
-  Check('G14 a region 16 the old text has stays part of the comparison', WithoutInserted1617(Region('16', 'd'#13#10),
+    OutsideRegions(WithoutInsertedRegions(vA, 'y'#13#10 + Region('16', 'd'#13#10) + Region('1', 'a b'#13#10))));
+  Check('G14 a region 16 the old text has stays part of the comparison', WithoutInsertedRegions(Region('16', 'd'#13#10),
     Region('16', 'e'#13#10)) = Region('16', 'e'#13#10));
+  { 1.66 ORMT2-A: update-orm inserts regions 18 / 19 and names uMicBinaryStream in the interface uses clause }
+  WithUses := 'uses'#13#10'  A, B;'#13#10 + vA;
+  Check('G15 inserted regions 18 / 19 and the added uMicBinaryStream are not an outside change', OutsideRegions(WithUses) =
+    OutsideRegions(WithoutInsertedRegions(WithUses, 'uses'#13#10'  A, B, uMicBinaryStream;'#13#10'x'#13#10 + Region('18', 'd'#13#10) +
+    Region('1', 'a b'#13#10) + Region('19', 'e'#13#10))));
+  Check('G16 another added unit is an outside change', OutsideRegions(WithUses) <>
+    OutsideRegions(WithoutInsertedRegions(WithUses, 'uses'#13#10'  A, B, Other;'#13#10 + vA)));
   Check('G3 blank-only difference = level 1', (DifferingRegions(vA, 'x'#13#10 + Region('1', 'ab'#13#10), vLevel, vDel) = '') and (vLevel = 1), IntToStr(vLevel));
   Check('G4 case-only difference = level 2', (DifferingRegions(vA, 'x'#13#10 + Region('1', 'A B'#13#10), vLevel, vDel) = '') and (vLevel = 2), IntToStr(vLevel));
   Check('G5 real difference = level 4 with the id', (DifferingRegions(vA, 'x'#13#10 + Region('1', 'c'#13#10), vLevel, vDel) = '1') and (vLevel = LEVEL_DIFFERENT), IntToStr(vLevel));
@@ -1588,7 +1600,7 @@ begin
       vIds := DifferingRegions(C.OldText, C.NewText, vLevel, vDeliberate);
       Inc(vCounts[vLevel]);
       vNoRegion := '';
-      if OutsideRegions(C.OldText) <> OutsideRegions(WithoutInserted1617(C.OldText, C.NewText)) then
+      if OutsideRegions(C.OldText) <> OutsideRegions(WithoutInsertedRegions(C.OldText, C.NewText)) then
       begin
         Inc(vOutsideBad);
         vNoRegion := ' OUTSIDE-CHANGED';
@@ -1913,9 +1925,26 @@ begin
       { 1.65 ORMT-A3: stored False only in a unit that has (or gets) regions 16 / 17 }
       Body := RegionBody(Gen.UpdateRegions(Region('2', '') + Region('16', '') + Region('17', ''), 'ENUMSI', False, RegionCount), '2');
       Check('X7 region 2: an enumeration property is stored False', Body.Contains(' write SetKIND stored False; '), Body);
+      { 1.66 ORMT2-A: region 2 alone has no anchor for regions 18 / 19 either -- a second note, which never turns stored False off }
       Check('X7c region 2 alone (no 16 / 17, nowhere to put them): no stored False, a stream note',
-        not RegionOf('2', 'ENUMSI').Contains('stored False') and (Length(Gen.StreamNotes) = 1), RegionOf('2', 'ENUMSI'));
+        not RegionOf('2', 'ENUMSI').Contains('stored False') and (Length(Gen.StreamNotes) = 2) and
+        Gen.StreamNotes[0].StartsWith('regions 16 / 17 not inserted') and Gen.StreamNotes[1].StartsWith('regions 18 / 19 not inserted'),
+        RegionOf('2', 'ENUMSI') + string.Join(' | ', Gen.StreamNotes));
       Check('X7b LegacyForm 2 drops stored False', not LegacyForm('2', Body).Contains('stored False') and LegacyForm('2', Body).Contains(' write SetKIND; '), LegacyForm('2', Body));
+      { 1.66 ORMT2-A: the seam ORMT2-C builds its per-table round-trip test on -- BinFields lists the columns in the order the
+        generated BinWrite writes them, each with its wire form }
+      var vBin: TArray<TOrmBinField> := Gen.BinFields;
+      Check('X7d BinFields: the columns in wire order', (Length(vBin) = 2) and (vBin[0].Name = 'KIND') and (vBin[1].Name = 'STATUS'),
+        IntToStr(Length(vBin)));
+      Check('X7d2 BinFields: each enumeration is one byte, with its type', (Length(vBin) = 2) and (vBin[0].Kind = obkEnumByte) and
+        (vBin[0].EnumType = 'TOrderKind') and (vBin[1].Kind = obkEnumByte) and (vBin[1].EnumType = 'TOrderStatus'), '');
+      Check('X7e OrmBinKind: VAR_TYPE to wire form, letter case ignored', (OrmBinKind('Integer', False) = obkInt32) and
+        (OrmBinKind('INT64', False) = obkInt64) and (OrmBinKind('TTime', False) = obkDateTime) and (OrmBinKind('TABZMemoryStream', False) = obkStream), '');
+      Check('X7e2 OrmBinKind: ISENUM first, an unknown type stays unknown', (OrmBinKind('TPicture', False) = obkPicture) and
+        (OrmBinKind('SmallInt', True) = obkEnumByte) and (OrmBinKind('Currency', False) = obkUnknown), '');
+      Body := RegionOf('19', 'ENUMSI');
+      Check('X7f region 19 of a SMALLINT enumeration key: still one byte on the Binary wire', Body.Contains('  AWriter.Write(fKIND.ToByte);') and
+        Body.Contains('  fKIND  := TOrderKind.FromByte(AReader.ReadByte);'), Body);
       Body := RegionOf('8', 'ENUMSI');
       Check('X8 region 8: the SMALLINT enumeration key is bound with ToInteger', Body.Contains('QRYLoad.ParamByName(''KIND'').AsSmallInt:= Obj.KIND.ToInteger ;'), Body);
       Check('X8b LegacyForm 8 binds it with ToByte', LegacyForm('8', Body).Contains('QRYLoad.ParamByName(''KIND'').AsSmallInt:= Obj.KIND.ToByte ;'), LegacyForm('8', Body));

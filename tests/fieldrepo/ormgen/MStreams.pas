@@ -23,6 +23,7 @@ type
     function WriteB(const ABool: Boolean): Boolean; overload;
     function WriteB(const A8Bit: Byte): Boolean; overload;
     function WriteB(const Stamp: TSQLTimeStamp): Boolean; overload;
+    function WriteB(const AStamp: TSQLTimeStampOffset): Boolean; overload; { 1.66 ORMT2-A: the real unit has it too }
     function WriteB(const ABcd: TBcd): Boolean; overload;
     function WriteB(const A16Bit: SmallInt): Boolean; overload;
     function WriteB(const A32Bit: Integer): Boolean; overload;
@@ -36,6 +37,7 @@ type
     function Read(var ABool: Boolean): Boolean; overload;
     function Read(var A8Bit: Byte): Boolean; overload;
     function Read(var Stamp: TSQLTimeStamp): Boolean; overload;
+    function Read(var AStamp: TSQLTimeStampOffset): Boolean; overload;
     function Read(var ABcd: TBcd): Boolean; overload;
     function Read(var A16Bit: SmallInt): Boolean; overload;
     function Read(var A32Bit: Integer): Boolean; overload;
@@ -92,6 +94,7 @@ end;
 function TABZMemoryStream.WriteB(const ABool: Boolean): Boolean; begin Result := Write(ABool, SizeOf(ABool)) = SizeOf(ABool); end;
 function TABZMemoryStream.WriteB(const A8Bit: Byte): Boolean; begin Result := Write(A8Bit, 1) = 1; end;
 function TABZMemoryStream.WriteB(const Stamp: TSQLTimeStamp): Boolean; begin Result := Write(Stamp, SizeOf(Stamp)) = SizeOf(Stamp); end;
+function TABZMemoryStream.WriteB(const AStamp: TSQLTimeStampOffset): Boolean; begin Result := Write(AStamp, SizeOf(AStamp)) = SizeOf(AStamp); end;
 function TABZMemoryStream.WriteB(const ABcd: TBcd): Boolean; begin Result := Write(ABcd, SizeOf(ABcd)) = SizeOf(ABcd); end;
 function TABZMemoryStream.WriteB(const A16Bit: SmallInt): Boolean; begin Result := Write(A16Bit, SizeOf(A16Bit)) = SizeOf(A16Bit); end;
 function TABZMemoryStream.WriteB(const A32Bit: Integer): Boolean; begin Result := Write(A32Bit, SizeOf(A32Bit)) = SizeOf(A32Bit); end;
@@ -174,6 +177,7 @@ end;
 function TABZMemoryStream.Read(var ABool: Boolean): Boolean; begin Result := (inherited Read(ABool, SizeOf(ABool))) = SizeOf(ABool); end;
 function TABZMemoryStream.Read(var A8Bit: Byte): Boolean; begin Result := (inherited Read(A8Bit, 1)) = 1; end;
 function TABZMemoryStream.Read(var Stamp: TSQLTimeStamp): Boolean; begin Result := (inherited Read(Stamp, SizeOf(Stamp))) = SizeOf(Stamp); end;
+function TABZMemoryStream.Read(var AStamp: TSQLTimeStampOffset): Boolean; begin Result := (inherited Read(AStamp, SizeOf(AStamp))) = SizeOf(AStamp); end;
 function TABZMemoryStream.Read(var ABcd: TBcd): Boolean; begin Result := (inherited Read(ABcd, SizeOf(ABcd))) = SizeOf(ABcd); end;
 function TABZMemoryStream.Read(var A16Bit: SmallInt): Boolean; begin Result := (inherited Read(A16Bit, SizeOf(A16Bit))) = SizeOf(A16Bit); end;
 function TABZMemoryStream.Read(var A32Bit: Integer): Boolean; begin Result := (inherited Read(A32Bit, SizeOf(A32Bit))) = SizeOf(A32Bit); end;

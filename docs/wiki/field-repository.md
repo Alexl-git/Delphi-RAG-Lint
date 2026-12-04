@@ -151,6 +151,27 @@ together; region 11 declares its own local; a new unit's `uses` lists exactly wh
 added later may need its unit added by hand: the compiler names it). The text needs Delphi 13 (`is not`; inline
 `var` alone needs 10.3).
 
+### Binary stream: BinWrite / BinRead (regions 18 / 19, 1.66)
+
+Every `u<T>.PAS` gets the two overrides the ORM3 Binary object format calls (`TMicObjectBase.WriteTo` / `ReadFrom` with
+`msfBinary`): region 18 declares `BinWrite(AWriter: TMicBinaryWriter)` and `BinRead(AReader: TMicBinaryReader)` in the
+protected section, region 19 implements them. `BinWrite` makes one `TMicBinaryWriter` call per column in the order of
+region 1 (by name); `BinRead` is its mirror: strings, byte arrays, lists, streams and pictures pass the column name
+(the reader names it in its error), lists / streams / pictures are filled in place, `TDate` / `TTime` / `TDateTime`
+travel as a `Double`. An enumeration is ONE byte (`AWriter.Write(fX.ToByte)` / `TX.FromByte(AReader.ReadByte)`, owner
+ruling 2026-12-03), whatever its `FIELD_AS_TYPE`. No locals, no RTTI, no MStreams, no logging. The unit names
+`uMicBinaryStream` (ORM3 `COMMON`).
+
+`update-orm` inserts the pair into a unit that predates it: region 18 behind region 16 (else behind the `AssignTo`
+declaration), region 19 behind region 17 (else behind the end of `Initialize`), and `, uMicBinaryStream` behind the last
+unit of the interface uses clause. A class that declares `BinWrite` / `BinRead` itself (the hand prototype in ORM3
+`uFOLDERS` / `uINSPRSLT`), a missing anchor or a uses clause with a compiler directive or a path gets nothing (a comment there,
+such as ORM3's `, //MscTypes,`, does not count); the run
+lists `skipped <file>: regions 18 / 19 not inserted: <why>` (not a REFUSED, the exit code is unchanged).
+Field order is wire format: a column added, removed or renamed changes it -- deploy SERVER and CLIENT together.
+Test: `tests\autotest\run_v166_ORMT2_A.ps1` (golden regions in `tests\fieldrepo\ormgen\golden\`, round trip
+`tests\fieldrepo\ormgen\OrmBinRun.dpr`).
+
 `--save-form legacy|current` picks how region 9 (Save) binds its parameters. `legacy` (the default) is the form
 the ORM3 units carry (TableTools before 2026-05-19): the `FIELD_AS_TYPE` accessor (`.AsString`, `.AsInteger`, ...),
 `.AsString` for a `TStringList`, `.AsByte` for an enum, a timestamp without a NULL guard. `current` is TableTools
