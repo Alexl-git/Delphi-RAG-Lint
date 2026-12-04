@@ -118,7 +118,7 @@ try {
   Check 'W15 StructureForm: the outline is fetched async (RefreshSymbolsAsync), never by the blocking GetSymbolsForFile' `
     ($sf.Contains('.RefreshSymbolsAsync(') -and -not $sf.Contains('.GetSymbolsForFile(')) ''
   Check 'W16 CodeLensCache: the spawn fallback runs on a worker and each child is stall-bounded (no raw ReadFile loop)' `
-    ($cl.Contains('TThread.CreateAnonymousThread(') -and $cl.Contains('RunCaptureStdout(') -and -not $cl.Contains('ReadFile(')) ''
+    (($cl.Contains('TThread.CreateAnonymousThread(') -or $cl.Contains('CreateOwnedAnonymousThread(')) -and $cl.Contains('RunCaptureStdout(') -and -not $cl.Contains('ReadFile(')) ''
   Check 'W17 EditViewNotifier: a late code-lens answer repaints the gutter' `
     ($ev -match 'PopulateOnce\(FilePath, S\.ExePath, DbPath, procedure begin ForceGutterRepaint; end\)') ''
   $rf = [IO.File]::ReadAllText((Join-Path $plugin 'DragLint.Plugin.RefactorForm.pas'))

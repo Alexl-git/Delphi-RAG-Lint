@@ -95,7 +95,7 @@ Check 'S1b fire gate has no bare .pas extension test left' ($fire.Success -and $
 $isA = [regex]::Match($live, '(?s)\nfunction IsAnalysableFile\(const APath: string\): Boolean;\r?\n(?:var|begin)(.*?)\nend;')
 Check 'S2  IsAnalysableFile asks IsLibrarySourceFile' ($isA.Success -and $isA.Groups[1].Value -match 'IsLibrarySourceFile\(')
 
-$work = [regex]::Match($live, '(?s)TThread\.CreateAnonymousThread\((.*?)AggregateDiagnostics\(Ctx\)')
+$work = [regex]::Match($live, '(?s)(?:TThread\.CreateAnonymousThread|CreateOwnedAnonymousThread)\((.*?)AggregateDiagnostics\(Ctx\)')
 Check 'S3  worker skips a library-owned file before AggregateDiagnostics' ($work.Success -and $work.Groups[1].Value -match 'IsLibrarySourceFile\(' -and $work.Groups[1].Value -match 'runner: SKIP')
 
 $trig = [regex]::Match($ed, '(?s)\nfunction TriggerDiagnosticsOnSave\(const AFile: string\): Boolean;(.*?)GLspClient\.Notify')

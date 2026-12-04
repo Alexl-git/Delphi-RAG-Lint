@@ -170,6 +170,7 @@ uses
   System.SysUtils,
   System.SyncObjs,
   System.Generics.Collections,
+  DRagLint.Core.ThreadJoin,
   DragLint.Plugin.Telemetry;
 
 const
@@ -216,7 +217,7 @@ begin
   GCliRuns.Add(Run);
   Result:= Run;
   InterlockedIncrement(GCliWorkers);
-  TThread.CreateAnonymousThread(Run.Work).Start;
+  CreateOwnedAnonymousThread(Run.Work).Start;
 end;
 
 { ---- TCliRun ---- }

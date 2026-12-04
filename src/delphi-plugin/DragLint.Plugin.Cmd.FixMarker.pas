@@ -25,7 +25,8 @@ uses
   DragLint.Plugin.FixCommand,
   DragLint.Plugin.ExeResolver,
   DragLint.Plugin.ProcRun,
-  DragLint.Plugin.Editor;
+  DragLint.Plugin.Editor,
+  DRagLint.Core.ThreadJoin;
 
 const
   COMMAND_ID = 'fix-marker';
@@ -113,7 +114,7 @@ begin
   end;
   Cmd:= FixCommandLine(Exe, FileName, Db, Rule, Line0 + 1, Apply, Project);
   { Off the main thread: the engine may take seconds. Only the process run is in the worker; the dialog runs back on the main thread (Synchronize, not Queue: nothing stays queued if the package unloads). }
-  TThread.CreateAnonymousThread(
+  CreateOwnedAnonymousThread(
     procedure
     var
       Output: string;

@@ -32,6 +32,7 @@ interface
 
 uses
     System.Classes
+  , System.SysUtils
   ;
 
 type
@@ -108,6 +109,33 @@ function OwnedQueuePending: Integer; // dl:ok unused-public-symbol@e615 -- publi
 /// by other code are left alone.</remarks>
 function StopOwnedQueue: Integer;
 
+/// <summary>TThread.CreateAnonymousThread for code that lives in a package:
+/// the thread is created suspended (the caller calls Start, as before) and
+/// tracked, so StopOwnedThreads can join it -- or pin the module -- before the
+/// package unloads (v1.66 IDE-AV).</summary>
+/// <param name="AProc">The thread body; its code and its closure VMT live in
+/// the calling module.</param>
+/// <returns>The suspended TAnonymousThread (FreeOnTerminate = True unless the
+/// caller changes it).</returns>
+/// <remarks>Thread-safe. A thread left alive at StopOwnedThreads is abandoned
+/// with the modules of this unit and of AProc pinned, as JoinOrPin does: the
+/// closure then finishes in code that is still mapped. Without it an
+/// anonymous worker blocked in package code wakes in the unmapped image after
+/// the unload (reproduced: TeardownHost anon).</remarks>
+function CreateOwnedAnonymousThread(const AProc: TProc): TThread;
+
+/// <summary>Joins every thread CreateOwnedAnonymousThread made that is still
+/// alive, all of them inside one budget; the ones that miss it are abandoned,
+/// counted in AbandonedThreadCount, traced once, and their modules pinned.</summary>
+/// <param name="ATimeoutMs">The budget for all the joins together; 0 only
+/// checks.</param>
+/// <returns>The number of threads abandoned by this call.</returns>
+/// <remarks>Main thread, at package unload, BEFORE StopOwnedQueue (a joined
+/// worker may queue a last closure; the queue stop then withdraws it). The
+/// threads are forgotten afterwards; the module's finalization calls it again
+/// with a zero budget as a safety net.</remarks>
+function StopOwnedThreads(ATimeoutMs: Cardinal): Integer;
+
 var
   /// <summary>Set by the host to receive abandon trace lines; every call is
   /// guarded so a broken log cannot break a teardown.</summary>
@@ -128,7 +156,6 @@ implementation
 
 uses
     Winapi.Windows
-  , System.SysUtils
   , System.Math
   , System.SyncObjs
   ;
@@ -282,6 +309,97 @@ begin
   end;
 end;
 
+{ v1.66 IDE-AV. An anonymous worker's class (TAnonymousThread) lives in rtl,
+  but its closure lives in the package: a worker still blocked in that closure
+  at the unload wakes in the unmapped image (reproduced: TeardownHost anon,
+  "AV at ? reading <closure code>"). Each owned thread is remembered by a
+  duplicated handle -- signalled only once the thread has fully ended, after
+  rtl released the closure -- plus an address in the closure's module. }
+type
+  TOwnedThread = record
+    Handle: THandle;
+    Code  : Pointer;
+  end;
+
+var
+  GOwnedThreads: TArray<TOwnedThread> = nil;
+
+{ Drops the entries whose thread has ended. Caller holds GQueueLock. }
+procedure PruneEndedThreads;
+var
+  I, N: Integer;
+begin
+  N:= 0;
+  for I:= 0 to High(GOwnedThreads) do
+    if WaitForSingleObject(GOwnedThreads[I].Handle, 0) = WAIT_OBJECT_0 then
+      CloseHandle(GOwnedThreads[I].Handle)
+    else
+    begin
+      GOwnedThreads[N]:= GOwnedThreads[I];
+      Inc(N);
+    end;
+  SetLength(GOwnedThreads, N);
+end;
+
+function CreateOwnedAnonymousThread(const AProc: TProc): TThread;
+var
+  Entry: TOwnedThread;
+begin
+  Result:= TThread.CreateAnonymousThread(AProc);
+  { the closure's VMT: the reference points at the closure object, whose first slot is it }
+  Entry.Code:= PPointer(PPointer(@AProc)^)^;
+  if not DuplicateHandle(GetCurrentProcess, Result.Handle, GetCurrentProcess, @Entry.Handle, SYNCHRONIZE, False, 0) then
+  begin
+    { untracked: the stop cannot wait for it, so pin now rather than risk the unload }
+    PinModuleOf(Entry.Code);
+    PinModuleOf(@CreateOwnedAnonymousThread);
+    Exit;
+  end;
+  GQueueLock.Enter;
+  try
+    PruneEndedThreads;
+    GOwnedThreads:= GOwnedThreads + [Entry];
+  finally
+    GQueueLock.Leave;
+  end;
+end;
+
+function StopOwnedThreads(ATimeoutMs: Cardinal): Integer;
+var
+  Threads : TArray<TOwnedThread>;
+  Entry   : TOwnedThread;
+  Deadline: UInt64;
+  Tick    : UInt64;
+  Pinned  : Boolean;
+begin
+  Result:= 0;
+  if GQueueLock = nil then Exit;
+  GQueueLock.Enter;
+  try
+    Threads:= GOwnedThreads;
+    GOwnedThreads:= nil;
+  finally
+    GQueueLock.Leave;
+  end;
+  Pinned:= True;
+  Deadline:= GetTickCount64 + ATimeoutMs;
+  for Entry in Threads do
+  begin
+    Tick:= GetTickCount64;
+    if WaitForSingleObject(Entry.Handle, if Tick >= Deadline then 0 else Cardinal(Deadline - Tick)) <> WAIT_OBJECT_0 then
+    begin
+      Inc(Result);
+      Pinned:= PinModuleOf(Entry.Code) and Pinned;
+    end;
+    CloseHandle(Entry.Handle);
+  end;
+  if Result = 0 then Exit;
+  Pinned:= PinModuleOf(@StopOwnedThreads) and Pinned;
+  TInterlocked.Add(GAbandoned, Result);
+  Trace(Format('owned threads: %d did not exit within %d ms -- abandoned; module pinned=%s',
+    [Result, ATimeoutMs, BoolToStr(Pinned, True)]));
+end;
+
 function ThreadJoinSummary: string;
 const
   YES_NO: array[Boolean] of string = ('N', 'Y');
@@ -296,6 +414,7 @@ initialization
   GQueueLock:= TCriticalSection.Create;
 
 finalization
+  StopOwnedThreads(0); { safety net: pins for any owned thread still alive }
   StopOwnedQueue; { safety net: a host that never called it }
   FreeAndNil(GQueueLock);
   FreeAndNil(GQueueTag);
