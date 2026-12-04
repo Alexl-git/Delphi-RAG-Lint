@@ -89,7 +89,8 @@
   "related": ["autofix-wave", "di-container-rules", "lint-rules"],
   "verified": {
     "date": "2026-12-04",
-    "by": "alexanderl",
-    "build": "1.65.0-alpha"
+    "by": "ENGINE",
+    "build": "1.65.0-alpha",
+    "surfaceHash": "94a555279fa627f92ca0ec6c3fc4bf94806722f56bb3fdefbe593d8d88637707"
   }
 }

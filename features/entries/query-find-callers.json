@@ -66,9 +66,9 @@
   ],
   "notes": "issued by the plugin from TDragLintCodeLensCache.PopulateOnce (DragLint.Plugin.CodeLensCache.pas)",
   "verified": {
-    "date": "2026-12-03",
+    "date": "2026-12-04",
     "by": "ENGINE",
     "build": "1.65.0-alpha",
-    "surfaceHash": "19e8c7219802923ee14c9c30d12b8683ac02b200d1a06dae7cb2c3ceae50903e"
+    "surfaceHash": "3fdecb9f555c1f6a2cc9f0a9ed31d4272800ddd0e8f4bfd693654bbec6b7ad7c"
   }
 }

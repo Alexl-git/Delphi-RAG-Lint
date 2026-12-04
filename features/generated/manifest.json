@@ -229,10 +229,10 @@
         }
       ],
       "verified": {
-        "date": "2026-11-14",
+        "date": "2026-12-04",
         "by": "ENGINE",
-        "build": "1.51.0-alpha",
-        "surfaceHash": "e289103bac491a71940d88d2da9b44a9e025a07d3a2da6a7a4bbe69d4070ceab"
+        "build": "1.65.0-alpha",
+        "surfaceHash": "ba87542d2063f80b606095e3033705d8b7c82cbe47d0ad0bdbe6789a5c2433a8"
       }
     },
     {
@@ -1379,10 +1379,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-11-18",
+        "date": "2026-12-04",
         "by": "ENGINE",
-        "build": "1.52.0-alpha",
-        "surfaceHash": "a9b3674f6f8ea21550bbfdac27a045d2cba3fc23effdfe3cefc995f768599fb4"
+        "build": "1.65.0-alpha",
+        "surfaceHash": "73381d8394042aa5af4a5dd8c3b39c7ebf2941917add21347c42f1baadee2f19"
       }
     },
     {
@@ -2182,10 +2182,10 @@
         }
       ],
       "verified": {
-        "date": "2026-11-25",
+        "date": "2026-12-04",
         "by": "ENGINE",
-        "build": "1.54.0-alpha",
-        "surfaceHash": "c69cb05880f5f5bd5b68dbddc39404b274f23a964817fca00b6e6466cae29b4b"
+        "build": "1.65.0-alpha",
+        "surfaceHash": "6c9e1331d837dce124e6f4b88cde39357a92c0d626fed5f262c1fccb6c4da4aa"
       }
     },
     {
@@ -2773,10 +2773,10 @@
       ],
       "notes": "issued by the plugin from TDragLintCodeLensCache.PopulateOnce (DragLint.Plugin.CodeLensCache.pas)",
       "verified": {
-        "date": "2026-12-03",
+        "date": "2026-12-04",
         "by": "ENGINE",
         "build": "1.65.0-alpha",
-        "surfaceHash": "19e8c7219802923ee14c9c30d12b8683ac02b200d1a06dae7cb2c3ceae50903e"
+        "surfaceHash": "3fdecb9f555c1f6a2cc9f0a9ed31d4272800ddd0e8f4bfd693654bbec6b7ad7c"
       }
     },
     {
@@ -3675,7 +3675,7 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-03",
+        "date": "2026-12-04",
         "by": "ENGINE",
         "build": "1.65.0-alpha",
         "surfaceHash": "f3d9fc9fe5ed09d8fbce71d2ba38a284de00a9f5e0e543ce31ff1626797258cb"
@@ -5602,9 +5602,9 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-04",
         "by": "ENGINE",
-        "build": "1.61.0-alpha",
+        "build": "1.65.0-alpha",
         "surfaceHash": "f3d9fc9fe5ed09d8fbce71d2ba38a284de00a9f5e0e543ce31ff1626797258cb"
       }
     },
@@ -6054,8 +6054,9 @@
       "related": ["autofix-wave", "di-container-rules", "lint-rules"],
       "verified": {
         "date": "2026-12-04",
-        "by": "alexanderl",
-        "build": "1.65.0-alpha"
+        "by": "ENGINE",
+        "build": "1.65.0-alpha",
+        "surfaceHash": "94a555279fa627f92ca0ec6c3fc4bf94806722f56bb3fdefbe593d8d88637707"
       }
     },
     {
@@ -7463,10 +7464,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-03",
+        "date": "2026-12-04",
         "by": "ENGINE",
         "build": "1.65.0-alpha",
-        "surfaceHash": "40f9e953ece4a502279b655657ded8eb5cc935b50911f68be3f6c25143d67b40"
+        "surfaceHash": "c7a2773fcd5c4ae1efa32ec2db0d0145a5c446cffb5c6743b28c5dba4f3d27a4"
       }
     },
     {
@@ -9419,10 +9420,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-11-17",
+        "date": "2026-12-04",
         "by": "ENGINE",
-        "build": "1.51.1-alpha",
-        "surfaceHash": "80cd3e623aff5e4de7070f83bb054f67e1405d8984724211a886e79d01d0aec8"
+        "build": "1.65.0-alpha",
+        "surfaceHash": "4f51eadcd753e26025358ac5954316b01c93f967766ae55d5aaa18b36642b29d"
       }
     },
     {
@@ -9642,10 +9643,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-11-14",
+        "date": "2026-12-04",
         "by": "ENGINE",
-        "build": "1.51.0-alpha",
-        "surfaceHash": "de319179f8b6b2ffbdba5a675a1f550133807d68a0339e632b8014cd5442cafc"
+        "build": "1.65.0-alpha",
+        "surfaceHash": "f3d9fc9fe5ed09d8fbce71d2ba38a284de00a9f5e0e543ce31ff1626797258cb"
       }
     },
     {
@@ -10177,9 +10178,9 @@
         }
       ],
       "verified": {
-        "date": "2026-11-21",
+        "date": "2026-12-04",
         "by": "ENGINE",
-        "build": "1.52.2-alpha",
+        "build": "1.65.0-alpha",
         "surfaceHash": "c032a8882e6a7b885c23a41419f4be4d4574b9f4f9a0d44c16e384b2fc207955"
       }
     },
@@ -13596,10 +13597,10 @@
       ],
       "access": "cli-only",
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-04",
         "by": "ENGINE",
-        "build": "1.61.0-alpha",
-        "surfaceHash": "7377e67e3b32b416e5d6a1f017f2d979f9616bc7c2190f0762e8a71ec8116200"
+        "build": "1.65.0-alpha",
+        "surfaceHash": "b3a571fdb6728b0037c87c49701bf3971057b39ca0dcb758fd836b3edb7cd357"
       }
     },
     {
@@ -14088,10 +14089,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-03",
+        "date": "2026-12-04",
         "by": "ENGINE",
         "build": "1.65.0-alpha",
-        "surfaceHash": "5b8a487644b91e19f1c98055058d82df38fb410e4bf4e555be09aa90e63372b6"
+        "surfaceHash": "4b5d69bb9c0b1b57aeb62e26b7665118702eb075b91256f05084eba589991f7e"
       }
     },
     {
@@ -14212,10 +14213,10 @@
       ],
       "family": "chart-questions",
       "verified": {
-        "date": "2026-12-03",
+        "date": "2026-12-04",
         "by": "ENGINE",
         "build": "1.65.0-alpha",
-        "surfaceHash": "5b8a487644b91e19f1c98055058d82df38fb410e4bf4e555be09aa90e63372b6"
+        "surfaceHash": "4b5d69bb9c0b1b57aeb62e26b7665118702eb075b91256f05084eba589991f7e"
       },
       "homeOrder": 44
     },
@@ -16163,9 +16164,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-11-09",
+        "date": "2026-12-04",
         "by": "ENGINE",
-        "build": "1.50.0-alpha",
+        "build": "1.65.0-alpha",
         "surfaceHash": "10022e84258187bc2c007e3f25e7d555f66920a2b2d6cbbdc39b8d081e7164a3"
       }
     },
@@ -17276,10 +17277,10 @@
       "audience": "both",
       "notes": "1.66 (RG-C): rehearsed on two ORM3 copies (2,863 and 1,784,985 rows, regen-verify 0): legacy UDFs declared again, orphaned grants and USAGE-on-domain rows left out and listed in report.txt, zero-length BLOBs kept, SQL dialect 1 databases refused. Status stays experimental until the owner has read REHEARSAL-LOG.txt.",
       "verified": {
-        "date": "2026-12-03",
+        "date": "2026-12-04",
         "by": "ENGINE",
         "build": "1.65.0-alpha",
-        "surfaceHash": "714fa5a6463fb74b34254882eb959b7d8b2263b8d5b4ce9ea7dc41f56c907362"
+        "surfaceHash": "ebb2fa4df9bad7fa3c8c24aeee58b7308784ae7902f1896e9b1dc6b1c6537042"
       }
     },
     {
@@ -18937,10 +18938,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-03",
+        "date": "2026-12-04",
         "by": "ENGINE",
         "build": "1.65.0-alpha",
-        "surfaceHash": "37c26b371a184de4bfe9106789a2ba37dab08ae42ad1420ca0e52e910e94110f"
+        "surfaceHash": "3a2d317a6e57908002441e3eb2b506be64406910122e2281deab82b961bb0422"
       }
     },
     {
@@ -19184,10 +19185,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-11-11",
+        "date": "2026-12-04",
         "by": "ENGINE",
-        "build": "1.50.0-alpha",
-        "surfaceHash": "50933f95ecd01a9516bd4ef00f58ac9d1ddc49b7f824bc0dcd204b0e948ac292"
+        "build": "1.65.0-alpha",
+        "surfaceHash": "32aa0454291fb141b3692eba250006246f0ee5fe1d673802f241340996e0d7e5"
       }
     },
     {

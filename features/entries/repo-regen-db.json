@@ -117,9 +117,9 @@
   "audience": "both",
   "notes": "1.66 (RG-C): rehearsed on two ORM3 copies (2,863 and 1,784,985 rows, regen-verify 0): legacy UDFs declared again, orphaned grants and USAGE-on-domain rows left out and listed in report.txt, zero-length BLOBs kept, SQL dialect 1 databases refused. Status stays experimental until the owner has read REHEARSAL-LOG.txt.",
   "verified": {
-    "date": "2026-12-03",
+    "date": "2026-12-04",
     "by": "ENGINE",
     "build": "1.65.0-alpha",
-    "surfaceHash": "714fa5a6463fb74b34254882eb959b7d8b2263b8d5b4ce9ea7dc41f56c907362"
+    "surfaceHash": "ebb2fa4df9bad7fa3c8c24aeee58b7308784ae7902f1896e9b1dc6b1c6537042"
   }
 }
