@@ -33,8 +33,11 @@ type
     [Test] procedure EndRunDeletesRootAndCountsLeftovers;
     /// <summary>EndRun with a kept folder spares it and deletes the rest.</summary>
     [Test] procedure EndRunSparesKeptFolders;
-    /// <summary>SweepStale deletes a dead, old run root only: a young dead one, a live one and a non-run folder stay.</summary>
+    /// <summary>SweepStale deletes a dead, old run root only: a young dead one, a live one and a non-run folder stay;
+    /// so does a folder without the DLTester run marker or without a run-id name (REVFIX-166: backup-2024).</summary>
     [Test] procedure SweepStaleDeletesDeadOldRootsOnly;
+    /// <summary>A run root TDLTempRun makes carries DLT_RUN_MARKER (so a crashed run can be swept).</summary>
+    [Test] procedure RunRootCarriesMarker;
     /// <summary>The process run points TEMP, TMP and DRAGLINT_TEMP (and so GetTempPath) at &lt;root&gt;\tmp.</summary>
     [Test] procedure ProcessRunRedirectsTemp;
     /// <summary>The pid is read from the end of a run-root name; a name without one reads 0.</summary>
@@ -200,13 +203,31 @@ begin
   var YoungDead: string:= TPath.Combine(Base, '20261201-000001-' + IntToStr(Dead));
   var Live: string:= TPath.Combine(Base, '20261201-000002-' + IntToStr(GetCurrentProcessId));
   var NotARun: string:= TPath.Combine(Base, 'notarun');
-  for var D: string in [OldDead, YoungDead, Live, NotARun] do TDirectory.CreateDirectory(D);
-  for var D: string in [OldDead, Live, NotARun] do TDirectory.SetCreationTime(D, Now - TWO_HOURS);
+  { REVFIX-166 (REV-166 should-fix 1): a shared DLTESTER_TEMP holds other folders that end in -<digits> }
+  var Backup: string:= TPath.Combine(Base, 'backup-' + IntToStr(Dead));
+  var Unmarked: string:= TPath.Combine(Base, '20261201-000003-' + IntToStr(Dead));
+  var MarkedOddName: string:= TPath.Combine(Base, 'run-' + IntToStr(Dead));
+  for var D: string in [OldDead, YoungDead, Live, NotARun, Backup, Unmarked, MarkedOddName] do TDirectory.CreateDirectory(D);
+  for var D: string in [OldDead, YoungDead, Live, MarkedOddName] do TFile.WriteAllText(TPath.Combine(D, DLT_RUN_MARKER), 'x');
+  for var D: string in [OldDead, Live, NotARun, Backup, Unmarked, MarkedOddName] do TDirectory.SetCreationTime(D, Now - TWO_HOURS);
   Assert.AreEqual(1, TDLTemp.SweepStale(Base, STALE_SEC), 'one root swept');
-  Assert.IsFalse(TDirectory.Exists(OldDead), 'dead + old: swept');
+  Assert.IsFalse(TDirectory.Exists(OldDead), 'dead + old run root with its marker: swept (positive control)');
   Assert.IsTrue(TDirectory.Exists(YoungDead), 'dead but young: kept');
   Assert.IsTrue(TDirectory.Exists(Live), 'live owner: kept');
   Assert.IsTrue(TDirectory.Exists(NotARun), 'not a run root: kept');
+  Assert.IsTrue(TDirectory.Exists(Backup), 'backup-<dead pid>, old, no marker: kept (not a run-id name)');
+  Assert.IsTrue(TDirectory.Exists(Unmarked), 'a run-id name without the DLTester marker: kept');
+  Assert.IsTrue(TDirectory.Exists(MarkedOddName), 'a marker in a folder whose name is no run id: kept');
+end;
+
+procedure THygTempTests.RunRootCarriesMarker;
+begin
+  var R: TDLTempRun:= PrivateRun(False);
+  try
+    Assert.IsTrue(TFile.Exists(TPath.Combine(R.Root, DLT_RUN_MARKER)), 'a run root carries the marker the stale sweep looks for');
+  finally
+    R.Free;
+  end;
 end;
 
 procedure THygTempTests.ProcessRunRedirectsTemp;
@@ -236,7 +257,7 @@ begin
   var N: Cardinal:= GetShortPathName(PChar(Long), Buf, Length(Buf));
   var Short: string:= Copy(string(Buf), 1, N);
   if (N = 0) or SameText(Short, Long) then
-    Assert.Pass('8.3 names are disabled on this volume: nothing to convert');
+    Assert.Pass('SKIP: 8.3 names are disabled on this volume, the conversion is not exercised'); { DUnitX in Studio 37 has no Assert.Ignore (misc\TWINNED.txt convention) }
   var R: TDLTempRun:= TDLTempRun.Create(Short, TDLTemp.NewRunId, False);
   try
     Assert.StartsWith(IncludeTrailingPathDelimiter(Long), R.Root, 'run root in long form (short base ' + Short + ')');
