@@ -17,11 +17,15 @@
     {
       "type": "cli",
       "verb": "hover",
-      "usage": "drag-lint hover --qname <Foo.Bar> [--db <file.sqlite>] [--format plain|md|json]",
+      "usage": "drag-lint hover --qname <Foo.Bar> [--line N] [--db <file.sqlite>] [--format plain|md|json]",
       "flags": [
         {
           "name": "--qname",
           "arg": "<Foo.Bar>"
+        },
+        {
+          "name": "--line",
+          "arg": "N"
         },
         {
           "name": "--db",
@@ -32,7 +36,7 @@
         }
       ],
       "helpOrder": 39,
-      "help": ["  drag-lint hover              --qname <Foo.Bar>     [--db <file.sqlite>] [--format plain|md|json]"]
+      "help": ["  drag-lint hover              --qname <Foo.Bar>     [--line N] [--db <file.sqlite>] [--format plain|md|json]   (an overloaded qname: --line = a declaration or implementation line picks one; without it the first is shown and stderr names the others)"]
     }
   ],
   "audience": "both",

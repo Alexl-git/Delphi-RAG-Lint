@@ -146,19 +146,19 @@ Find symbols, callers, callees, text and types in the index.
 
 Rules, autofix, suppression markers and project-wide checks.
 
-**540 rules. 136 have an auto-fix. 413 are on by default.** 422 are built-in checks; 118 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
+**556 rules. 147 have an auto-fix. 418 are on by default.** 438 are built-in checks; 118 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
 
 | Category | Rules | With auto-fix |
 |---|---:|---:|
-| bug-patterns | 195 | 43 |
-| complexity | 15 | 2 |
+| bug-patterns | 200 | 48 |
+| complexity | 16 | 3 |
 | concurrency | 1 | - |
 | data-flow | 13 | 3 |
-| dead-code | 23 | 15 |
-| dependency-injection | 11 | - |
+| dead-code | 24 | 16 |
+| dependency-injection | 13 | - |
 | documentation | 8 | 5 |
 | field-repo | 11 | - |
-| firedac | 5 | 3 |
+| firedac | 6 | 3 |
 | metrics | 8 | - |
 | modernize | 6 | 4 |
 | naming | 14 | 10 |
@@ -166,13 +166,14 @@ Rules, autofix, suppression markers and project-wide checks.
 | platform | 16 | 4 |
 | policy | 6 | - |
 | project-wide | 69 | 9 |
-| refactoring | 36 | 11 |
+| refactoring | 36 | 15 |
 | resource-lifetime | 24 | 9 |
 | review-markers | 6 | 2 |
-| security | 34 | 2 |
+| security | 39 | 2 |
 | structure | 21 | 9 |
+| style | 1 | - |
 | ui | 1 | 1 |
-| **Total** | **540** | **136** |
+| **Total** | **556** | **147** |
 
 | Feature | Surfaces | Status |
 |---|---|---|
@@ -238,7 +239,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Lint rules: ambiguous uses, narrowing assignments, open abstracts, dead handlers](v156-oo-a-rules) | `lint`; `lint-all`; `lint-all`; `lint-all` |  |
 | [Lint rules: class and literal hygiene (locals, literals, DUnitX, Variant loops)](v156-oob-rules) | `lint-all`; `lint`; `lint`; `lint` |  |
 | [Lint rules: Single-precision Math calls and form-file smells](v156-math-dfm-rules) | `lint`; `lint`; `lint` |  |
-| [Lint rules](rules) | 540 rules, 136 fixable; `rules` |  |
+| [Lint rules](rules) | 556 rules, 147 fixable; `rules` |  |
 | [lint-project](lint-project) | `lint-project`; drag-lint > Code Quality > Project Structure Rules (god-class, layering...)... |  |
 | [lint-tree](lint-tree) | `lint-tree` |  |
 | [Lock order inversion rule](v156-lock-order-rule) | `lint-all` |  |
@@ -412,7 +413,7 @@ Ask a question about a symbol and get a clickable chart.
 | Feature | Surfaces | Status |
 |---|---|---|
 | [ask](ask) | `ask`; drag-lint > Reports |  |
-| [Chart questions](Diagrams-and-Charts) | 41 questions; `ask`; drag-lint > Reports |  |
+| [Chart questions](Diagrams-and-Charts) | 45 questions; `ask`; drag-lint > Reports |  |
 | [Charts and the IDE](Charts-and-the-IDE) | procedure: `docs\wiki\Charts-and-the-IDE.md`; drag-lint > Reports |  |
 | [Click-to-source: the draglint:// handler](Draglint-Protocol-Handler) | `protocol`; `drag-lint-open.exe` |  |
 | [Compare a report with current code](compare) | `compare`; drag-lint > Reports > Compare a Saved Report or Chart with Current Code... |  |

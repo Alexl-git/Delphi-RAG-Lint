@@ -185,7 +185,7 @@
             }
           ],
           "helpOrder": 1,
-          "help": ["  drag-lint index <path>                              [--db <file.sqlite>] [--watch [--interval N]] [--library-db <lib.sqlite> ...] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>]", "                               --library-db (v21, repeatable): consult another index for calls THIS one cannot resolve.", "                               A hit is recorded by qualified NAME on refs.external_target -- never as a call_edges row,", "                               because target_symbol_id is a NOT NULL FK into this db. A LOCAL answer always wins (the", "                               cross-DB rung runs last), so adding a library can never change an edge that already existed.", "                               Answers only when exactly ONE type and ONE member match; absence beats a guess.", "                               A value receiver typed by NAME binds too (S.Read with S: TStream -> System.Classes.TStream.Read; refs.receiver_type_text", "                               records the type). Without the flag, a manifest section opts in with \"libraryResolve\": true (default false):", "                               index --all / index --project then open the platform library for the resolve pass only.", "                               WALK SCOPING (any index run): [--exclude-under <dir>]... [--include-only <glob>]...", "                               [--max-file-kb N] [--no-use-ignore] [--no-sql-ms] [--deep|--shallow]", "                               --exclude-under and --include-only are repeatable and prune the walk;", "                               under --project, --exclude-under never drops a compile-closure unit (it names one it kept).", "                               index --project refuses (exit 2) a .dproj under a library-section root, and a library database (library-*.sqlite or a library section's db) as its --db.", "                               --max-file-kb skips a file larger than N KB. --no-use-ignore opts OUT of the", "                               .gitignore / .hgignore pattern files, which are honoured by default. A folder", "                               holding a .scanignore MARKER file (contents never read) is always pruned with", "                               its subtree; --no-use-ignore does not change that. --no-sql-ms indexes EVERY", "                               .sql file, not just the MS*.sql migration scripts CREATE EXCEPTION text is read", "                               from by default. --deep also records usage refs (--shallow is the default).", "  drag-lint index --project <file.dproj>              [--db <file.sqlite>] [--recompile|--rebuild] [--build-config <Release|Debug|name>] [--no-preprocess] [--dry-run] [--watch [--interval N]] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>]", "                               [--rule-cache-warm background|wait|off]   after a project index (also each project", "                               section of index --all) the `lint <file>` rule cache is warmed: wait (the default)", "                               in this run; background = in a DETACHED process, so the run returns at once (the", "                               warm recomputes the whole-project rules -- minutes on a large project); off = not at", "                               all. DRAGLINT_RULE_CACHE_WARM=<mode> sets the default. A background warm keeps the", "                               index OPEN until it ends, so a script that deletes the index right after should keep", "                               wait; a newer background warm of the same index stops the older one.", "                               The Done line ends in , parse-errors=N (files parsed this run whose syntax tree had ERROR / MISSING nodes), like the section line (1.51.1).", "                               A project index also copies the configured field repository (captions, descriptions) and derives the caption concepts of its forms: prints `repository: copied <F> fields, <T> texts from <file>` | `repository: unchanged (<file>)`", "                               | `repository: not configured` | `repository: not found: <file>` | `repository: not readable: <file> (<why>); previous copy kept`, then `concepts: <P> project texts, <L> links (<N> by name only)` | `concepts: unchanged`. A repository problem never changes the exit code.", "  drag-lint index --scan-libraries-win                [--db <file.sqlite>] [--dry-run]   (Win32+Win64 Library+Browsing paths)", "  drag-lint index --scan-libraries-all                [--db <file.sqlite>] [--dry-run]   (every platform: +Android/iOS/Linux/OSX)", "  drag-lint index --all [--config <path>] [--only <Sec1,Sec2>] [--platform win32|win64] [--recompile|--rebuild] [--build-config <Release|Debug|name>] [--dry-run [--json]] [--jobs <n>] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--rule-cache-warm background|wait|off] [--target-compiler <ver|auto>]", "                               --wait-library <min>: when the platform library a libraryResolve section binds against is NOT READY (rebuilding, built by an older extractor, schema old, never completed), probe every 30 s up to `min` minutes, then continue; --require-library: a not-ready library is ERROR, exit 2. Default: continue, mark the run pending and say so. The library line is printed before the walk; the platform comes from --platform, the project DB, then the .dproj.", "                               SCAN TYPE is DECLARED BY THE TARGET, not by a flag. --project <.dproj|.dpr|.dpk>", "                               (or a .dpr/.dproj manifest include) indexes the COMPILE CLOSURE: the project", "                               members, the project-local units they transitively use, each one's sibling", "                               .dfm, its {$I} includes, and the project file -- and NOTHING else. A loose", "                               .pas nobody references, and anything on a Delphi Library/Browsing path, stay", "                               OUT. A FOLDER target indexes the whole tree instead.", "                               The scope (closure files, or library folders) is printed CAPPED at 20", "                               entries plus the count; --dry-run lists every entry and indexes nothing.", "                               MODE is CHOSEN PER RUN. [--recompile] (DEFAULT) updates the index in place;", "                               [--rebuild] first empties it of source, then walks. It deletes ROWS, not the", "                               .sqlite: schema, migrations and settings survive and no open handle is", "                               dropped. Implies --force-reparse. The two are mutually exclusive, and BOTH", "                               apply to index --all: each manifest section honours the mode it was given.", "                               [--force-reparse]: re-parse every walked file even when", "                               path+mtime+sha are unchanged. Needed once per DB after an engine upgrade that", "                               extracts something new -- see INBOX 2.3.", "                               EVERY walk SWEEPS, and both halves delete symbols/refs/uses/docs with the", "                               file: PRUNE drops indexed files that left the DISK; EVICTION drops files that", "                               STILL EXIST and left the SCOPE -- a unit dropped from the .dproj, a copy under", "                               an ignored folder, a tree a new [--exclude] now covers. Rows that outlive", "                               their scope make every reference-derived answer (find-callers,", "                               unused-public-symbol, doc facts) wrong. Bounded to the roots THIS run walked,", "                               so indexing one project never purges another's rows from a shared DB, and", "                               reported only when there is something to report. [--prune] forces the sweep", "                               for a single-FILE walk, which does not sweep by default. [--no-prune] is the", "                               one \"delete nothing\" switch, and it is a DRY LOOK: both sweeps are still", "                               COMPUTED and REPORTED as \"would remove\" (count + a capped sample of paths),", "                               nothing is deleted. Take it before a big run. Applies to index --all too.", "                               A MALFORMED MANIFEST REFUSES the write (exit 2) -- beside the exe, a local", "                               .drag-lint.json, or --config -- naming the file, the key path and both types", "                               (\"indexes: expected object, got array\"). Read verbs only warn.", "                               A POSITIONAL .dpr/.dproj/.dpk beats the \"project\" key of the defaults file (one stderr note names the override); an explicit --project beats both.", "                               --use-ignore is the default and is accepted so older scripts still parse; --dir <path> is the same as the positional <path>.", "                               EXIT 1 when any file FAILED to store (an ERROR line on stderr names it and the file keeps its old rows) and, for index --all, when any section failed."]
+          "help": ["  drag-lint index <path>                              [--db <file.sqlite>] [--watch [--interval N]] [--library-db <lib.sqlite> ...] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>]", "                               --library-db (v21, repeatable): consult another index for calls THIS one cannot resolve.", "                               A hit is recorded by qualified NAME on refs.external_target -- never as a call_edges row,", "                               because target_symbol_id is a NOT NULL FK into this db. A LOCAL answer always wins (the", "                               cross-DB rung runs last), so adding a library can never change an edge that already existed.", "                               Answers only when exactly ONE type and ONE member match; absence beats a guess.", "                               A value receiver typed by NAME binds too (S.Read with S: TStream -> System.Classes.TStream.Read; refs.receiver_type_text", "                               records the type). Without the flag, a manifest section opts in with \"libraryResolve\": true (default false):", "                               index --all / index --project then open the platform library for the resolve pass only.", "                               WALK SCOPING (any index run): [--exclude-under <dir>]... [--include-only <glob>]...", "                               [--max-file-kb N] [--no-use-ignore] [--no-sql-ms] [--deep|--shallow]", "                               --exclude-under and --include-only are repeatable and prune the walk;", "                               under --project, --exclude-under never drops a compile-closure unit (it names one it kept).", "                               index --project refuses (exit 2) a .dproj under a library-section root, and a library database (library-*.sqlite or a library section's db) as its --db.", "                               --max-file-kb skips a file larger than N KB; since 1.66 each skip is a stderr warning, counted on the", "                               Done line (', N skipped over the size limit (K KB)') and kept in schema_meta oversize_skipped, so outline /", "                               query --name / find-callers say the file was skipped for size. --no-use-ignore opts OUT of the", "                               .gitignore / .hgignore pattern files, which are honoured by default. A folder", "                               holding a .scanignore MARKER file (contents never read) is always pruned with", "                               its subtree; --no-use-ignore does not change that. --no-sql-ms indexes EVERY", "                               .sql file, not just the MS*.sql migration scripts CREATE EXCEPTION text is read", "                               from by default. --deep also records usage refs (--shallow is the default).", "  drag-lint index --project <file.dproj>              [--db <file.sqlite>] [--recompile|--rebuild] [--build-config <Release|Debug|name>] [--no-preprocess] [--dry-run] [--watch [--interval N]] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>]", "                               [--rule-cache-warm background|wait|off]   after a project index (also each project", "                               section of index --all) the `lint <file>` rule cache is warmed: wait (the default)", "                               in this run; background = in a DETACHED process, so the run returns at once (the", "                               warm recomputes the whole-project rules -- minutes on a large project); off = not at", "                               all. DRAGLINT_RULE_CACHE_WARM=<mode> sets the default. A background warm keeps the", "                               index OPEN until it ends, so a script that deletes the index right after should keep", "                               wait; a newer background warm of the same index stops the older one.", "                               The Done line ends in , parse-errors=N (files parsed this run whose syntax tree had ERROR / MISSING nodes), like the section line (1.51.1).", "                               A project index also copies the configured field repository (captions, descriptions) and derives the caption concepts of its forms: prints `repository: copied <F> fields, <T> texts from <file>` | `repository: unchanged (<file>)`", "                               | `repository: not configured` | `repository: not found: <file>` | `repository: not readable: <file> (<why>); previous copy kept`, then `concepts: <P> project texts, <L> links (<N> by name only)` | `concepts: unchanged`. A repository problem never changes the exit code.", "  drag-lint index --scan-libraries-win                [--db <file.sqlite>] [--dry-run]   (Win32+Win64 Library+Browsing paths)", "  drag-lint index --scan-libraries-all                [--db <file.sqlite>] [--dry-run]   (every platform: +Android/iOS/Linux/OSX)", "  drag-lint index --all [--config <path>] [--only <Sec1,Sec2>] [--platform win32|win64] [--recompile|--rebuild] [--build-config <Release|Debug|name>] [--dry-run [--json]] [--jobs <n>] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--rule-cache-warm background|wait|off] [--target-compiler <ver|auto>]", "                               --wait-library <min>: when the platform library a libraryResolve section binds against is NOT READY (rebuilding, built by an older extractor, schema old, never completed), probe every 30 s up to `min` minutes, then continue; --require-library: a not-ready library is ERROR, exit 2. Default: continue, mark the run pending and say so. The library line is printed before the walk; the platform comes from --platform, the project DB, then the .dproj.", "                               SCAN TYPE is DECLARED BY THE TARGET, not by a flag. --project <.dproj|.dpr|.dpk>", "                               (or a .dpr/.dproj manifest include) indexes the COMPILE CLOSURE: the project", "                               members, the project-local units they transitively use, each one's sibling", "                               .dfm, its {$I} includes, and the project file -- and NOTHING else. A loose", "                               .pas nobody references, and anything on a Delphi Library/Browsing path, stay", "                               OUT. A FOLDER target indexes the whole tree instead.", "                               The scope (closure files, or library folders) is printed CAPPED at 20", "                               entries plus the count; --dry-run lists every entry and indexes nothing.", "                               MODE is CHOSEN PER RUN. [--recompile] (DEFAULT) updates the index in place;", "                               [--rebuild] first empties it of source, then walks. It deletes ROWS, not the", "                               .sqlite: schema, migrations and settings survive and no open handle is", "                               dropped. Implies --force-reparse. The two are mutually exclusive, and BOTH", "                               apply to index --all: each manifest section honours the mode it was given.", "                               [--force-reparse]: re-parse every walked file even when", "                               path+mtime+sha are unchanged. Needed once per DB after an engine upgrade that", "                               extracts something new -- see INBOX 2.3.", "                               EVERY walk SWEEPS, and both halves delete symbols/refs/uses/docs with the", "                               file: PRUNE drops indexed files that left the DISK; EVICTION drops files that", "                               STILL EXIST and left the SCOPE -- a unit dropped from the .dproj, a copy under", "                               an ignored folder, a tree a new [--exclude] now covers. Rows that outlive", "                               their scope make every reference-derived answer (find-callers,", "                               unused-public-symbol, doc facts) wrong. Bounded to the roots THIS run walked,", "                               so indexing one project never purges another's rows from a shared DB, and", "                               reported only when there is something to report. [--prune] forces the sweep", "                               for a single-FILE walk, which does not sweep by default. [--no-prune] is the", "                               one \"delete nothing\" switch, and it is a DRY LOOK: both sweeps are still", "                               COMPUTED and REPORTED as \"would remove\" (count + a capped sample of paths),", "                               nothing is deleted. Take it before a big run. Applies to index --all too.", "                               A MALFORMED MANIFEST REFUSES the write (exit 2) -- beside the exe, a local", "                               .drag-lint.json, or --config -- naming the file, the key path and both types", "                               (\"indexes: expected object, got array\"). Read verbs only warn.", "                               A POSITIONAL .dpr/.dproj/.dpk beats the \"project\" key of the defaults file (one stderr note names the override); an explicit --project beats both.", "                               --use-ignore is the default and is accepted so older scripts still parse; --dir <path> is the same as the positional <path>.", "                               EXIT 1 when any file FAILED to store (an ERROR line on stderr names it and the file keeps its old rows) and, for index --all, when any section failed."]
         },
         {
           "type": "cli",
@@ -1349,7 +1349,7 @@
             }
           ],
           "helpOrder": 45,
-          "help": ["  drag-lint context            --task \"verb qname\" [--db <file.sqlite>] [--format md|json|raw] [--no-docs] [--full-surface] [--library-db <library.sqlite>]   (AI-ready symbol bundle: doc + class surface + the target body + capped callers. When the task phrase matches a dl:wiki topic ALIAS, up to 2 topics ride along as a \"## Wiki\" section -- suppressed by --no-docs. A qname that resolves to nothing now exits 1 and SAYS so)", "                               [--max-callers N] [--context N] [--no-docs] [--max-body-tokens N]", "                               a whole TYPE target keeps its method bodies up to --max-body-tokens estimated tokens (default 20000; 0 = uncapped): a FOCUS method named after the type (\"modify TFoo Bar\") first, then the most-called-in-type, then the smallest; the rest are listed as header + line range under \"## Omitted bodies\" (json body_cap, bodies_omitted, omitted_bodies). A member target is never cut (CTX-TYPECAP). When the cap engages, the class surface also drops the member docs of the omitted bodies; a kept body keeps its docs (CTX-SURFACE-DOCS)", "                               the Library calls line also counts the calls whose receiver type the library binds now (json library_calls.via stored|oracle); the library is --library-db or a second --db, else the manifest's for the DB's platform; --library-db none turns that off.", "                               a method reached only THROUGH an interface also gets \"## Callers via interface dispatch (IFoo.Bar): N site(s)\" sections, after the direct callers; --format json gains \"via_dispatch\" [{via,kind,sites}] (present only when non-empty) (RB-5)"]
+          "help": ["  drag-lint context            --task \"verb qname\" [--db <file.sqlite>] [--format md|json|raw] [--no-docs] [--full-surface] [--library-db <library.sqlite>]   (AI-ready symbol bundle: doc + class surface + the target body + capped callers. When the task phrase matches a dl:wiki topic ALIAS, up to 2 topics ride along as a \"## Wiki\" section -- suppressed by --no-docs. A qname that resolves to nothing now exits 1 and SAYS so)", "                               [--max-callers N (default 5)] [--context N] [--max-body-tokens N]", "                               a whole TYPE target keeps its method bodies up to --max-body-tokens estimated tokens (default 20000; 0 = uncapped): a FOCUS method named after the type (\"modify TFoo Bar\") first, then the most-called-in-type, then the smallest; the rest are listed as header + line range under \"## Omitted bodies\" (json body_cap, bodies_omitted, omitted_bodies). A member target is never cut (CTX-TYPECAP). When the cap engages, the class surface also drops the member docs of the omitted bodies; a kept body keeps its docs (CTX-SURFACE-DOCS)", "                               the Library calls line also counts the calls whose receiver type the library binds now (json library_calls.via stored|oracle); the library is --library-db or a second --db, else the manifest's for the DB's platform; --library-db none turns that off.", "                               a method reached only THROUGH an interface also gets \"## Callers via interface dispatch (IFoo.Bar): N site(s)\" sections, after the direct callers; --format json gains \"via_dispatch\" [{via,kind,sites}] (present only when non-empty) (RB-5)"]
         }
       ],
       "audience": "both",
@@ -2140,11 +2140,15 @@
         {
           "type": "cli",
           "verb": "hover",
-          "usage": "drag-lint hover --qname <Foo.Bar> [--db <file.sqlite>] [--format plain|md|json]",
+          "usage": "drag-lint hover --qname <Foo.Bar> [--line N] [--db <file.sqlite>] [--format plain|md|json]",
           "flags": [
             {
               "name": "--qname",
               "arg": "<Foo.Bar>"
+            },
+            {
+              "name": "--line",
+              "arg": "N"
             },
             {
               "name": "--db",
@@ -2155,7 +2159,7 @@
             }
           ],
           "helpOrder": 39,
-          "help": ["  drag-lint hover              --qname <Foo.Bar>     [--db <file.sqlite>] [--format plain|md|json]"]
+          "help": ["  drag-lint hover              --qname <Foo.Bar>     [--line N] [--db <file.sqlite>] [--format plain|md|json]   (an overloaded qname: --line = a declaration or implementation line picks one; without it the first is shown and stderr names the others)"]
         }
       ],
       "audience": "both",
@@ -2738,12 +2742,16 @@
               "summary": "every row ends with a derived \"resolution\" key: exact | ambiguous | external | name-only (text totals: N callers (a exact, b name-only)); a site that reaches the target only through an interface method also carries \"via\", \"via_kind\" and, for an ambiguous implements edge, \"via_edge\" (RB-5), placed before \"resolution\"; with --resolved every row also carries \"path\" (the full path of the caller file; \"file\" stays the bare name), before \"resolution\" (Q-RESOLVED-PATH), and the text rows print (full path:line)"
             },
             {
+              "name": "--qname",
+              "arg": "<Unit.TClass.Method>"
+            },
+            {
               "name": "--receiver-type",
               "arg": "<type|qname|mask>"
             }
           ],
           "helpOrder": 3,
-          "help": ["  drag-lint query find-callers --name  <callee-name>  [--context N] [--resolved] [--db ...] [--json]", "  drag-lint query find-callers --name <callee> --receiver-type <type|qname|mask> [--db ...] [--json]", "                               only the call sites whose RECEIVER's static type matches (case-insensitive; * ? masks);", "                               resolved (call_edges) and library-bound (refs.external_target, [external]) sites; implies --resolved (1.65)", "  drag-lint query regions [--in <path|tail|mask>] [--region <id|key|mask>] [--list] [--db ...] [--json]", "                               the indexed symbols per {$REGION} of each unit (e.g. DB-RAD regions): count, or names with --list;", "                               a body-fragment region names its enclosing routine (\"inside X\"); --region \"DB-RAD 4\" matches \"DB-RAD 4 hash=..\"; exit 1 = none (1.65)", "                               --resolved: precise callers via resolved call_edges (grouped by target, certain|ambiguous);", "                                 a PROPERTY/FIELD name lists its bound accesses [certain, read|write];", "                                 an ENUM VALUE name lists each bound read [certain, read] (resolver 1.6.0-alpha)", "                               EXIT 0 = callers listed, 1 = ZERO callers (a valid answer, not an error;", "                               --json prints []), 2 = usage error or a missing/stale --db. See \"Exit codes\" below.", "                               --json: every row ends with \"resolution\": exact|ambiguous|external|name-only (derived; XERJ item 3); --resolved rows also carry \"path\" = the full path of the caller file (\"file\" stays the bare name), before \"resolution\"", "                               a FIELD name also lists its write sites, each row tagged [read] or [write].", "                               a method reached only THROUGH an interface lists those sites as a separate \"via IFoo.Bar dispatch\" group;", "                                 --json rows gain \"via\" (interface method QName), \"via_kind\" (\"interface\") and, when the implements edge is ambiguous, \"via_edge\" (RB-5)", "  drag-lint query --kind <k> --all [--public] [--db ...] [--json]   (list EVERY symbol of one kind -- no name, no doc clause, no row cap; e.g. every unit in a DB)"]
+          "help": ["  drag-lint query find-callers --name  <callee-name>  [--context N] [--resolved] [--db ...] [--json]", "  drag-lint query find-callers --qname <Unit.TClass.Method>  [--context N] [--db ...] [--json]   (= --resolved --name Unit.TClass.Method; 1.66)", "  drag-lint query find-callers --name <callee> --receiver-type <type|qname|mask> [--db ...] [--json]", "                               only the call sites whose RECEIVER's static type matches (case-insensitive; * ? masks);", "                               resolved (call_edges) and library-bound (refs.external_target, [external]) sites; implies --resolved (1.65)", "  drag-lint query regions [--in <path|tail|mask>] [--region <id|key|mask>] [--list] [--db ...] [--json]", "                               the indexed symbols per {$REGION} of each unit (e.g. DB-RAD regions): count, or names with --list;", "                               a body-fragment region names its enclosing routine (\"inside X\"); --region \"DB-RAD 4\" matches \"DB-RAD 4 hash=..\"; exit 1 = none (1.65)", "                               --resolved: precise callers via resolved call_edges (grouped by target, certain|ambiguous);", "                                 a PROPERTY/FIELD name lists its bound accesses [certain, read|write];", "                                 an ENUM VALUE name lists each bound read [certain, read] (resolver 1.6.0-alpha)", "                               EXIT 0 = callers listed, 1 = ZERO callers (a valid answer, not an error;", "                               --json prints []), 2 = usage error or a missing/stale --db. See \"Exit codes\" below.", "                               --json: every row ends with \"resolution\": exact|ambiguous|external|name-only (derived; XERJ item 3); --resolved rows also carry \"path\" = the full path of the caller file (\"file\" stays the bare name), before \"resolution\"", "                               a FIELD name also lists its write sites, each row tagged [read] or [write].", "                               a method reached only THROUGH an interface lists those sites as a separate \"via IFoo.Bar dispatch\" group;", "                                 --json rows gain \"via\" (interface method QName), \"via_kind\" (\"interface\") and, when the implements edge is ambiguous, \"via_edge\" (RB-5)", "  drag-lint query --kind <k> --all [--public] [--db ...] [--json]   (list EVERY symbol of one kind -- no name, no doc clause, no row cap; e.g. every unit in a DB)"]
         },
         {
           "type": "ide-menu",
@@ -2752,7 +2760,7 @@
         }
       ],
       "audience": "both",
-      "pitfalls": ["the BARE member name. --name TFoo.Bar silently returns 0; --name Bar returns the sites."],
+      "pitfalls": ["plain form: the BARE member name (--name Bar; --name TFoo.Bar matches nothing there). --resolved --name TClass.Method (or --qname Unit.TClass.Method) narrows to ONE class; --resolved --name Bar lists the callers of EVERY Bar.", "a name NO symbol has answers `find-callers: no symbol <name> in this database` on stderr (exit 1, --json []) instead of the usages --rw hint (GH #30, 1.66)."],
       "questions": [
         {
           "ask": "Who calls this routine?",
@@ -13447,7 +13455,7 @@
             }
           ],
           "helpOrder": 125,
-          "help": ["  drag-lint sbom               --project <x.dproj> [--output <file.cdx.json>] [--exe <delivered.exe>] [--app-version <v>]", "                               [--db <project.sqlite>] [--library-db <db>|none]... [--catalogue <file.json>]", "                               [--map <file.map>] [--bsi [--creator <name>] [--creator-email <address>]] [--vex <file.json>]", "                               CycloneDX 1.6 JSON software bill of materials from the project index (source closure).", "                               One component per unit group: every unit of the project index, each unit its uses rows reach in a", "                               library index (transitively), and each used unit with no source. The catalogue", "                               rules\\sbom-libraries.json (edit it, or --catalogue) gives supplier, name, version, licence, purl;", "                               a group with no row is listed with the supplier \"unknown supplier\", never dropped (NOTE on stderr).", "                               metadata.component = the application; --app-version states its version, --exe adds the SHA-512 of", "                               the delivered file. dependencies = uses edges between the groups. Read-only.", "                               --map reads a DETAILED linker map (DCC_MapFile=3, \"Detailed map of segments\") and marks every", "                               component drag-lint:linked = yes|partial|no with one linkedUnit / notLinkedUnit per unit; a unit", "                               the map does not name is reported as not linked, never dropped; units only the map names are", "                               listed in the metadata. --bsi adds the BSI TR-03183-2 fields (--creator / --creator-email = the", "                               SBOM creator; bsi:component:* file properties of --exe if it has an MZ header); what cannot be", "                               filled is NOT invented, it is named per component as drag-lint:bsi:unfilled (summary on stderr).", "                               Limits, stated in the document (compositions \"incomplete\", drag-lint:sbom:scope): runtime packages", "                               and DLLs are not listed. --library-db none = direct uses only.", "                               --vex reads {\"vulnerabilities\": [{\"id\", \"source\": {\"name\", \"url\"}, \"description\", \"routines\": [\"Unit.Routine\"]}]}", "                               and writes one CycloneDX VEX entry each: not_affected/code_not_reachable = no reference to the", "                               routine by name in the closure (own body excluded); not_affected/code_not_present = --map does not", "                               link its unit; in_triage otherwise (referenced, published, dispatch-reachable, no source, not declared). Never exploitable.", "                               Exit 0 = written (--output, else stdout); 1 = an index, the catalogue, --exe, --map or --vex cannot be read;", "                               2 = no --project / no index for it / --creator-email is no address; 3 = unknown flag."]
+          "help": ["  drag-lint sbom               --project <x.dproj> [--output <file.cdx.json>] [--exe <delivered.exe>] [--app-version <v>]", "                               [--db <project.sqlite>] [--library-db <db>|none]... [--catalogue <file.json>]", "                               [--map <file.map>] [--bsi [--creator <name>] [--creator-email <address>]] [--vex <file.json>]", "                               CycloneDX 1.6 JSON software bill of materials from the project index (source closure).", "                               One component per unit group: every unit of the project index, each unit its uses rows reach in a", "                               library index (transitively), and each used unit with no source. The catalogue", "                               rules\\sbom-libraries.json (edit it, or --catalogue) gives supplier, name, version, licence, purl;", "                               a group with no row is listed with the supplier \"unknown supplier\", never dropped (NOTE on stderr).", "                               metadata.component = the application; --app-version states its version, --exe adds the SHA-512 of", "                               the delivered file. dependencies = uses edges between the groups. Read-only.", "                               --map reads a DETAILED linker map (DCC_MapFile=3, \"Detailed map of segments\") and marks every", "                               component drag-lint:linked = yes|partial|no with one linkedUnit / notLinkedUnit per unit; a unit", "                               the map does not name is reported as not linked, never dropped; units only the map names are", "                               listed in the metadata. --bsi adds the BSI TR-03183-2 fields (--creator / --creator-email = the", "                               SBOM creator; bsi:component:* file properties of --exe if it has an MZ header); what cannot be", "                               filled is NOT invented, it is named per component as drag-lint:bsi:unfilled (summary on stderr).", "                               Limits, stated in the document (compositions \"incomplete\", drag-lint:sbom:scope): runtime packages", "                               and DLLs are not listed. --library-db none = direct uses only.", "                               --vex reads {\"vulnerabilities\": [{\"id\", \"source\": {\"name\", \"url\"}, \"description\", \"routines\": [\"Unit.Routine\"]}]}", "                               and writes one CycloneDX VEX entry each: not_affected/code_not_reachable = no reference to the", "                               routine by name in the closure (own body excluded), or every reference sits in a library routine the", "                               caller walk proves nothing in the project reaches (1.66); not_affected/code_not_present = --map does not", "                               link its unit; in_triage otherwise (referenced and reachable by the caller walk, published, dispatch-reachable, no source, not declared). Never exploitable.", "                               Exit 0 = written (--output, else stdout); 1 = an index, the catalogue, --exe, --map or --vex cannot be read;", "                               2 = no --project / no index for it / --creator-email is no address; 3 = unknown flag."]
         }
       ],
       "audience": "both",
@@ -13475,6 +13483,10 @@
         {
           "ask": "A CVE names a routine in a library we ship: can our code reach it at all?",
           "command": "drag-lint sbom --project <App.dproj> --map <App.map> --vex <known-vulns.json> --output <App.cdx.json>   (vulnerabilities[].analysis: not_affected / code_not_reachable or code_not_present, else in_triage with the first call site)"
+        },
+        {
+          "ask": "Why is a vulnerable routine with a reference still not_affected?",
+          "command": "drag-lint sbom --project <App.dproj> --vex <known-vulns.json> --output <App.cdx.json>   (1.66: every reference is inside library code no project code reaches; the detail names those dead callers -- docs\\wiki\\sbom.md, The caller walk)"
         }
       ],
       "access": "cli-only",
@@ -13946,7 +13958,7 @@
             }
           ],
           "helpOrder": 11,
-          "help": ["  drag-lint ask <question>     --target <T> [--project <P.dproj> | --in <U.pas> | --db <idx>] [--to <B>] [--server-db <idx>]", "                               [--sql-db <idx>] [--counterpart-db <idx>] [--depth N] [--cap N] [--surface-cap N] [--control <C>]", "                               [--mode write|read|both] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale]", "                               [--plain] [--open] [--resolve-only]   one report question (41 ids; `ask --help` lists them) as text:", "                               the DocInsight remarks block, or with --plain the plain answer. Every question answers in-process", "                               (no PowerShell). Exit 0 answered, 1 refused, 2 setup, 3 stale index.", "                               --question <id> is the same as the positional <question>.", "                               --since / --min-support: change-coupling only (the history read; the least shared commits of a pair).", "                               --counterpart-db: the other index of crosses-boundary, sent-not-handled and architecture-delta (--db is the AFTER index)."]
+          "help": ["  drag-lint ask <question>     --target <T> [--project <P.dproj> | --in <U.pas> | --db <idx>] [--to <B>] [--server-db <idx>]", "                               [--sql-db <idx>] [--counterpart-db <idx>] [--depth N] [--cap N] [--surface-cap N] [--control <C>]", "                               [--mode write|read|both|density|severity] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale]", "                               [--plain] [--open] [--resolve-only]   one report question (45 ids; `ask --help` lists them) as text:", "                               the DocInsight remarks block, or with --plain the plain answer. Every question answers in-process", "                               (no PowerShell). Exit 0 answered, 1 refused, 2 setup, 3 stale index.", "                               --question <id> is the same as the positional <question>.", "                               --since / --min-support: change-coupling only (the history read; the least shared commits of a pair).", "                               --counterpart-db: the other index of crosses-boundary, sent-not-handled and architecture-delta (--db is the AFTER index).", "                               --mode: write|read|both for who-writes / who-reads; density|severity for findings-map (1.66). --to: the second routine of path;", "                               for findings-map an older lint-all --json document (new / fixed findings per unit, 1.66)."]
         },
         {
           "type": "ide-menu",
@@ -18931,7 +18943,7 @@
             }
           ],
           "helpOrder": 56,
-          "help": ["  drag-lint info [--json] [--db <file.sqlite>]...      (engine self-info: product/extractor/resolver versions, build date, MIT, tree-sitter + capabilities; read-only; the text form prints extractor:, resolver: and grammar dlls: (size:sha256-16 per DLL) lines as --json does -- 1.51.0 printed only the ABI line)", "                               each --db adds an `indexes` entry (--json): stored fingerprints, indexer_stale / resolver_stale, a verdict", "                               (current | resolve-owed | library-resolve-owed | reparse-owed | index-newer | missing | unreadable) and the remedy. Keyed lookups, no COUNT.", "                               grammar_dlls (--json: grammar_dlls_stored / grammar_dlls_loaded / grammar_dlls_differ; text: a `grammar: DIFFERS` block): the index was parsed with other tree-sitter DLLs than this engine loads; the verdict is unchanged, the remedy is index --rebuild.", "                               text form: one \"index: <path>  verdict: <v>\" line per --db, then \"  remedy: ...\" when one is owed.", "                               library-resolve-owed: the DB was resolved without its platform library (marker schema_meta library_resolve_state = pending); --json adds library_resolve {state, reason, since_unix, library_state}, the text form a library_resolve line."]
+          "help": ["  drag-lint info [--json] [--db <file.sqlite>]...      (engine self-info: product/extractor/resolver versions, build date, MIT, tree-sitter + capabilities; read-only; the text form prints extractor:, resolver: and grammar dlls: (size:sha256-16 per DLL) lines as --json does -- 1.51.0 printed only the ABI line)", "                               each --db adds an `indexes` entry (--json): stored fingerprints, indexer_stale / resolver_stale, a verdict", "                               (current | files-changed | resolve-owed | library-resolve-owed | reparse-owed | index-newer | missing | unreadable) and the remedy. Keyed lookups, no COUNT.", "                               files-changed (1.66): fingerprints current but indexed files changed on disk since the build (remedy: the incremental index command); --json adds stale_files (count) to every readable entry, as sql/1 does.", "                               grammar_dlls (--json: grammar_dlls_stored / grammar_dlls_loaded / grammar_dlls_differ; text: a `grammar: DIFFERS` block): the index was parsed with other tree-sitter DLLs than this engine loads; the verdict is unchanged, the remedy is index --rebuild.", "                               text form: one \"index: <path>  verdict: <v>\" line per --db, then \"  remedy: ...\" when one is owed.", "                               library-resolve-owed: the DB was resolved without its platform library (marker schema_meta library_resolve_state = pending); --json adds library_resolve {state, reason, since_unix, library_state}, the text form a library_resolve line."]
         }
       ],
       "audience": "both",
@@ -21558,6 +21570,26 @@
         "wikiAnchor": "control-flow-in-finally"
       },
       {
+        "id": "rule.cookie-without-secure",
+        "title": "cookie-without-secure",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A routine that adds a response cookie (Cookies.Add, TIdCookie.Create, AddServerCookie) and never mentions Secure or HttpOnly: the missing... (security, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule cookie-without-secure"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "cookie-without-secure"
+      },
+      {
         "id": "rule.copy-paste-assignment",
         "title": "copy-paste-assignment",
         "group": "linting",
@@ -22478,6 +22510,26 @@
         "wikiAnchor": "di-impl-not-implementing"
       },
       {
+        "id": "rule.di-per-thread-in-task",
+        "title": "di-per-thread-in-task",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A Spring4D Resolve<I> inside the anonymous routine passed to TTask.Run / TTask.Future / TThread.CreateAnonymousThread / TPara... (dependency-injection, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule di-per-thread-in-task"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "di-per-thread-in-task"
+      },
+      {
         "id": "rule.di-register-after-build",
         "title": "di-register-after-build",
         "group": "linting",
@@ -22496,6 +22548,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "di-register-after-build"
+      },
+      {
+        "id": "rule.di-registered-never-resolved",
+        "title": "di-registered-never-resolved",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "An interface registered with the container that nothing resolves, nothing injects (constructor parameter, [Inject] member) and n... (dependency-injection, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule di-registered-never-resolved"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "di-registered-never-resolved"
       },
       {
         "id": "rule.di-registration-error-swallowed",
@@ -22936,6 +23008,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "doc-placeholder"
+      },
+      {
+        "id": "rule.double-checked-locking",
+        "title": "double-checked-locking",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Double-checked locking: if F = nil then lock; if F = nil then F := ..Create. A field or unit global F; TInterlocked.CompareExchange a... (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule double-checked-locking"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "double-checked-locking"
       },
       {
         "id": "rule.double-dictionary-lookup",
@@ -23938,6 +24030,26 @@
         "wikiAnchor": "first-char-address"
       },
       {
+        "id": "rule.fixed-cipher-iv",
+        "title": "fixed-cipher-iv",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A constant initialisation vector (string literal, BytesOf of a literal or a name from a const section of the unit) passed to Cipher.Init(... (security, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule fixed-cipher-iv"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "fixed-cipher-iv"
+      },
+      {
         "id": "rule.fixed-random-seed",
         "title": "fixed-random-seed",
         "group": "linting",
@@ -24678,6 +24790,26 @@
         "wikiAnchor": "hardcoded-credential"
       },
       {
+        "id": "rule.hardcoded-crypto-key",
+        "title": "hardcoded-crypto-key",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A literal (or a const bound to one) used as the key of an HMAC or of a DCP / Indy cipher: the key ships in the binary. IVs and keys from... (security, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule hardcoded-crypto-key"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "hardcoded-crypto-key"
+      },
+      {
         "id": "rule.hardcoded-ip-address",
         "title": "hardcoded-ip-address",
         "group": "linting",
@@ -25144,7 +25276,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "inherited in a method no ancestor declares (bug-patterns, warning)",
+        "summary": "inherited in a method no ancestor declares (bug-patterns, warning, fixable)",
         "wikiPage": "rules",
         "surfaces": [
           {
@@ -25904,7 +26036,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "For-loop bound runs one past the last valid index (High/Length/Count used as an upper index, or counting down from the count) (bug-patterns, warning)",
+        "summary": "For-loop bound runs one past the last valid index (High/Length/Count used as an upper index, or counting down from the count) (bug-patterns, warning, fixable)",
         "wikiPage": "rules",
         "surfaces": [
           {
@@ -26324,7 +26456,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "The body of this if/else/for/while/with is a single statement without begin..end; bracket it so a later added statement stays inside the... (refactoring, hint)",
+        "summary": "The body of this if/else/for/while/with is a single statement without begin..end; bracket it so a later added statement stays in... (refactoring, hint, fixable)",
         "wikiPage": "rules",
         "surfaces": [
           {
@@ -26344,7 +26476,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "Items are added to a visual list in a loop without BeginUpdate; wrap the loop in BeginUpdate / try..finally EndUpdate to avoid a repaint p... (complexity, hint)",
+        "summary": "Items are added to a visual list in a loop without BeginUpdate; wrap the loop in BeginUpdate / try..finally EndUpdate to avoid a... (complexity, hint, fixable)",
         "wikiPage": "rules",
         "surfaces": [
           {
@@ -26404,7 +26536,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "Component hook override without inherited (bug-patterns, warning)",
+        "summary": "Component hook override without inherited (bug-patterns, warning, fixable)",
         "wikiPage": "rules",
         "surfaces": [
           {
@@ -26576,6 +26708,46 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "needless-exit"
+      },
+      {
+        "id": "rule.negated-condition-with-else",
+        "title": "negated-condition-with-else",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "`if not X then A else B` where the condition is one plain negation (no and / or / xor) and the else branch is not another if: write the positiv... (style, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule negated-condition-with-else"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "negated-condition-with-else"
+      },
+      {
+        "id": "rule.nested-try-depth",
+        "title": "nested-try-depth",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A try statement nested more than three deep inside other try statements: the 4th level reports (deeper ones do not repeat). Move the inner... (complexity, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule nested-try-depth"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "nested-try-depth"
       },
       {
         "id": "rule.nested-with",
@@ -26836,6 +27008,46 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "off-by-one-count"
+      },
+      {
+        "id": "rule.oncalcfields-sets-datafield",
+        "title": "oncalcfields-sets-datafield",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "The OnCalcFields handler of a dataset assigns a persistent data field (no FieldKind in the .dfm): only calculated fields may be set there (firedac, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule oncalcfields-sets-datafield"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "oncalcfields-sets-datafield"
+      },
+      {
+        "id": "rule.onchange-assigns-own-control",
+        "title": "onchange-assigns-own-control",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A change handler (OnChange, Properties.OnChange, OnClick of a check box) assigns the control that raised it without a compare-first t... (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule onchange-assigns-own-control"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "onchange-assigns-own-control"
       },
       {
         "id": "rule.opaque-to-analysis",
@@ -27164,7 +27376,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "The searched-for part comes FIRST in Pos/PosEx/StartsStr/EndsStr and relatives; here a string literal is passed as the text to search... (bug-patterns, warning)",
+        "summary": "The searched-for part comes FIRST in Pos/PosEx/StartsStr/EndsStr and relatives; here a string literal is passed as the text... (bug-patterns, warning, fixable)",
         "wikiPage": "rules",
         "surfaces": [
           {
@@ -27518,6 +27730,26 @@
         "wikiAnchor": "raise-in-destructor"
       },
       {
+        "id": "rule.raise-in-except-without-inner",
+        "title": "raise-in-except-without-inner",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "raise of a new exception built from E.Message / E.ClassName inside an except handler without passing E as the inner exception (use Excep... (bug-patterns, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule raise-in-except-without-inner"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "raise-in-except-without-inner"
+      },
+      {
         "id": "rule.raise-in-finally",
         "title": "raise-in-finally",
         "group": "linting",
@@ -27644,7 +27876,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "begin..end around a single statement; the brackets can be removed (refactoring, hint)",
+        "summary": "begin..end around a single statement; the brackets can be removed (refactoring, hint, fixable)",
         "wikiPage": "rules",
         "surfaces": [
           {
@@ -27704,7 +27936,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "Constructor sets a field to the value a new object already has (refactoring, hint)",
+        "summary": "Constructor sets a field to the value a new object already has (refactoring, hint, fixable)",
         "wikiPage": "rules",
         "surfaces": [
           {
@@ -27776,6 +28008,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "referenced-never-set"
+      },
+      {
+        "id": "rule.regex-redos-literal",
+        "title": "regex-redos-literal",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A literal regular expression with a repeated group that contains a repetition, or a repeated group with two identical alternatives (catas... (security, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule regex-redos-literal"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "regex-redos-literal"
       },
       {
         "id": "rule.registry-hklm-write",
@@ -28398,6 +28650,26 @@
         "wikiAnchor": "review-marker-unused"
       },
       {
+        "id": "rule.rsa-key-too-short",
+        "title": "rsa-key-too-short",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "An RSA key generated with a literal size below 2048 bits: RSA_generate_key / RSA_generate_key_ex, EVP_PKEY_CTX_set_rsa_keygen_bits, Gener... (security, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule rsa-key-too-short"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "rsa-key-too-short"
+      },
+      {
         "id": "rule.rtti-unavailable",
         "title": "rtti-unavailable",
         "group": "linting",
@@ -29018,6 +29290,26 @@
         "wikiAnchor": "stream-buffer-after-free"
       },
       {
+        "id": "rule.stream-position-not-reset",
+        "title": "stream-position-not-reset",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A local memory stream is written and then read (LoadFromStream, Read*, CopyFrom) with no Position := 0, Seek or Clear betwee... (bug-patterns, warning, fixable)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule stream-position-not-reset"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "stream-position-not-reset"
+      },
+      {
         "id": "rule.stream-read-result-ignored",
         "title": "stream-read-result-ignored",
         "group": "linting",
@@ -29338,6 +29630,26 @@
         "wikiAnchor": "taint-sql-injection"
       },
       {
+        "id": "rule.task-captures-modified-local",
+        "title": "task-captures-modified-local",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "An anonymous method dispatched to a task or thread captures a local that the routine assigns again after the dispatch (the capture is... (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule task-captures-modified-local"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "task-captures-modified-local"
+      },
+      {
         "id": "rule.task-exception-unobserved",
         "title": "task-exception-unobserved",
         "group": "linting",
@@ -29644,7 +29956,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "Accessor method only reads or writes a field (refactoring, hint)",
+        "summary": "Accessor method only reads or writes a field (refactoring, hint, fixable)",
         "wikiPage": "rules",
         "surfaces": [
           {
@@ -30004,7 +30316,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "Forward declaration that is not needed (dead-code, hint)",
+        "summary": "Forward declaration that is not needed (dead-code, hint, fixable)",
         "wikiPage": "rules",
         "surfaces": [
           {
@@ -30196,6 +30508,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "unused-global"
+      },
+      {
+        "id": "rule.unused-label",
+        "title": "unused-label",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A label declared in a `label` section that no goto of the unit jumps to (dead-code, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule unused-label"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "unused-label"
       },
       {
         "id": "rule.unused-local",
@@ -32316,6 +32648,134 @@
         "tests": ["charts\\src\\Test-Emitters.ps1"],
         "parent": "chart-questions",
         "subgroup": "Table or column (typed name)"
+      },
+      {
+        "id": "chart.table-relations",
+        "title": "Table relations (foreign keys and lookups)",
+        "group": "diagrams-charts",
+        "owner": "CHARTS",
+        "status": "shipped",
+        "since": "1.20.2-alpha",
+        "summary": "Table relations (foreign keys and lookups) -- chart question (This project)",
+        "wikiPage": "ask-table-relations",
+        "surfaces": [
+          {
+            "type": "ide-menu",
+            "path": "drag-lint > Reports > Table relations (foreign keys and lookups)..."
+          },
+          {
+            "type": "script",
+            "path": "charts\\src\\Ask-Report.ps1",
+            "args": "-Question table-relations"
+          },
+          {
+            "type": "script",
+            "path": "charts\\src\\New-DiagramArtifact.ps1",
+            "args": "-Question table-relations"
+          }
+        ],
+        "audience": "both",
+        "requires": ["index", "graphviz"],
+        "aliases": ["entity relationship", "er diagram", "foreign keys and lookups", "table relations", "which tables relate"],
+        "tests": ["charts\\src\\Test-Emitters.ps1"],
+        "parent": "chart-questions",
+        "subgroup": "This project"
+      },
+      {
+        "id": "chart.form-data-map",
+        "title": "Form data map (datasets, sources, bound controls)",
+        "group": "diagrams-charts",
+        "owner": "CHARTS",
+        "status": "shipped",
+        "since": "1.20.2-alpha",
+        "summary": "Form data map (datasets, sources, bound controls) -- chart question (Type at the cursor)",
+        "wikiPage": "ask-form-data-map",
+        "surfaces": [
+          {
+            "type": "ide-menu",
+            "path": "drag-lint > Reports > Form data map (datasets, sources, bound controls)..."
+          },
+          {
+            "type": "script",
+            "path": "charts\\src\\Ask-Report.ps1",
+            "args": "-Question form-data-map"
+          },
+          {
+            "type": "script",
+            "path": "charts\\src\\New-DiagramArtifact.ps1",
+            "args": "-Question form-data-map"
+          }
+        ],
+        "audience": "both",
+        "requires": ["index", "graphviz"],
+        "aliases": ["bound controls", "data module map", "datasets of this form", "form data map", "master detail links"],
+        "tests": ["charts\\src\\Test-Emitters.ps1"],
+        "parent": "chart-questions",
+        "subgroup": "Type at the cursor"
+      },
+      {
+        "id": "chart.findings-map",
+        "title": "Findings map: lint findings per unit (treemap)",
+        "group": "diagrams-charts",
+        "owner": "CHARTS",
+        "status": "shipped",
+        "since": "1.20.2-alpha",
+        "summary": "Findings map: lint findings per unit (treemap) -- chart question (This project)",
+        "wikiPage": "ask-findings-map",
+        "surfaces": [
+          {
+            "type": "ide-menu",
+            "path": "drag-lint > Reports > Findings map: lint findings per unit (treemap)..."
+          },
+          {
+            "type": "script",
+            "path": "charts\\src\\Ask-Report.ps1",
+            "args": "-Question findings-map"
+          },
+          {
+            "type": "script",
+            "path": "charts\\src\\New-DiagramArtifact.ps1",
+            "args": "-Question findings-map"
+          }
+        ],
+        "audience": "both",
+        "requires": ["index", "graphviz"],
+        "aliases": ["findings map", "findings per unit", "lint delta map", "lint treemap", "where are the findings"],
+        "tests": ["charts\\src\\Test-Emitters.ps1"],
+        "parent": "chart-questions",
+        "subgroup": "This project"
+      },
+      {
+        "id": "chart.thread-map",
+        "title": "Thread map: what thread code touches",
+        "group": "diagrams-charts",
+        "owner": "CHARTS",
+        "status": "shipped",
+        "since": "1.20.2-alpha",
+        "summary": "Thread map: what thread code touches -- chart question (This project)",
+        "wikiPage": "ask-thread-map",
+        "surfaces": [
+          {
+            "type": "ide-menu",
+            "path": "drag-lint > Reports > Thread map: what thread code touches..."
+          },
+          {
+            "type": "script",
+            "path": "charts\\src\\Ask-Report.ps1",
+            "args": "-Question thread-map"
+          },
+          {
+            "type": "script",
+            "path": "charts\\src\\New-DiagramArtifact.ps1",
+            "args": "-Question thread-map"
+          }
+        ],
+        "audience": "both",
+        "requires": ["index", "graphviz"],
+        "aliases": ["thread map", "thread safety map", "ui access from threads", "what runs on threads"],
+        "tests": ["charts\\src\\Test-Emitters.ps1"],
+        "parent": "chart-questions",
+        "subgroup": "This project"
       }
     ]
   }

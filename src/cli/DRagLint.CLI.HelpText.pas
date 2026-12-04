@@ -35,7 +35,9 @@ begin
   Writeln('                               --exclude-under and --include-only are repeatable and prune the walk;');
   Writeln('                               under --project, --exclude-under never drops a compile-closure unit (it names one it kept).');
   Writeln('                               index --project refuses (exit 2) a .dproj under a library-section root, and a library database (library-*.sqlite or a library section''s db) as its --db.');
-  Writeln('                               --max-file-kb skips a file larger than N KB. --no-use-ignore opts OUT of the');
+  Writeln('                               --max-file-kb skips a file larger than N KB; since 1.66 each skip is a stderr warning, counted on the');
+  Writeln('                               Done line ('', N skipped over the size limit (K KB)'') and kept in schema_meta oversize_skipped, so outline /');
+  Writeln('                               query --name / find-callers say the file was skipped for size. --no-use-ignore opts OUT of the');
   Writeln('                               .gitignore / .hgignore pattern files, which are honoured by default. A folder');
   Writeln('                               holding a .scanignore MARKER file (contents never read) is always pruned with');
   Writeln('                               its subtree; --no-use-ignore does not change that. --no-sql-ms indexes EVERY');
@@ -194,13 +196,15 @@ begin
   Writeln('                               styles, so this is optional. Exit 0 = done; 1 = missing path / unreadable file; 2 = usage.');
   Writeln('  drag-lint ask <question>     --target <T> [--project <P.dproj> | --in <U.pas> | --db <idx>] [--to <B>] [--server-db <idx>]');
   Writeln('                               [--sql-db <idx>] [--counterpart-db <idx>] [--depth N] [--cap N] [--surface-cap N] [--control <C>]');
-  Writeln('                               [--mode write|read|both] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale]');
-  Writeln('                               [--plain] [--open] [--resolve-only]   one report question (41 ids; `ask --help` lists them) as text:');
+  Writeln('                               [--mode write|read|both|density|severity] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale]');
+  Writeln('                               [--plain] [--open] [--resolve-only]   one report question (45 ids; `ask --help` lists them) as text:');
   Writeln('                               the DocInsight remarks block, or with --plain the plain answer. Every question answers in-process');
   Writeln('                               (no PowerShell). Exit 0 answered, 1 refused, 2 setup, 3 stale index.');
   Writeln('                               --question <id> is the same as the positional <question>.');
   Writeln('                               --since / --min-support: change-coupling only (the history read; the least shared commits of a pair).');
   Writeln('                               --counterpart-db: the other index of crosses-boundary, sent-not-handled and architecture-delta (--db is the AFTER index).');
+  Writeln('                               --mode: write|read|both for who-writes / who-reads; density|severity for findings-map (1.66). --to: the second routine of path;');
+  Writeln('                               for findings-map an older lint-all --json document (new / fixed findings per unit, 1.66).');
   Writeln('  drag-lint query type-usage   --in <file.pas> (--names A,B,C | --names-file <f>) [--db ...] [--json]');
   Writeln('                               of these type names, which does THIS file actually REFERENCE? Answers a');
   Writeln('                               LIST in one pass (an RTL surface, say). Counts declarations, X.Create');
@@ -627,8 +631,9 @@ begin
   Writeln('                               and DLLs are not listed. --library-db none = direct uses only.');
   Writeln('                               --vex reads {"vulnerabilities": [{"id", "source": {"name", "url"}, "description", "routines": ["Unit.Routine"]}]}');
   Writeln('                               and writes one CycloneDX VEX entry each: not_affected/code_not_reachable = no reference to the');
-  Writeln('                               routine by name in the closure (own body excluded); not_affected/code_not_present = --map does not');
-  Writeln('                               link its unit; in_triage otherwise (referenced, published, dispatch-reachable, no source, not declared). Never exploitable.');
+  Writeln('                               routine by name in the closure (own body excluded), or every reference sits in a library routine the');
+  Writeln('                               caller walk proves nothing in the project reaches (1.66); not_affected/code_not_present = --map does not');
+  Writeln('                               link its unit; in_triage otherwise (referenced and reachable by the caller walk, published, dispatch-reachable, no source, not declared). Never exploitable.');
   Writeln('                               Exit 0 = written (--output, else stdout); 1 = an index, the catalogue, --exe, --map or --vex cannot be read;');
   Writeln('                               2 = no --project / no index for it / --creator-email is no address; 3 = unknown flag.');
   Writeln('  drag-lint repo field-usage    --fields "A,B,C" [--json] [--db <index> | --project <project file>]   (read-only: where the project index finds each field, as the kinds dfm, grid, lookup, code; a field nothing uses is left out; the IDE Select Fields dialog draws its usage icons from it)');
@@ -854,7 +859,9 @@ begin
     Writeln('                               --exclude-under and --include-only are repeatable and prune the walk;');
     Writeln('                               under --project, --exclude-under never drops a compile-closure unit (it names one it kept).');
     Writeln('                               index --project refuses (exit 2) a .dproj under a library-section root, and a library database (library-*.sqlite or a library section''s db) as its --db.');
-    Writeln('                               --max-file-kb skips a file larger than N KB. --no-use-ignore opts OUT of the');
+    Writeln('                               --max-file-kb skips a file larger than N KB; since 1.66 each skip is a stderr warning, counted on the');
+    Writeln('                               Done line ('', N skipped over the size limit (K KB)'') and kept in schema_meta oversize_skipped, so outline /');
+    Writeln('                               query --name / find-callers say the file was skipped for size. --no-use-ignore opts OUT of the');
     Writeln('                               .gitignore / .hgignore pattern files, which are honoured by default. A folder');
     Writeln('                               holding a .scanignore MARKER file (contents never read) is always pruned with');
     Writeln('                               its subtree; --no-use-ignore does not change that. --no-sql-ms indexes EVERY');
@@ -1063,13 +1070,15 @@ begin
   begin
     Writeln('  drag-lint ask <question>     --target <T> [--project <P.dproj> | --in <U.pas> | --db <idx>] [--to <B>] [--server-db <idx>]');
     Writeln('                               [--sql-db <idx>] [--counterpart-db <idx>] [--depth N] [--cap N] [--surface-cap N] [--control <C>]');
-    Writeln('                               [--mode write|read|both] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale]');
-    Writeln('                               [--plain] [--open] [--resolve-only]   one report question (41 ids; `ask --help` lists them) as text:');
+    Writeln('                               [--mode write|read|both|density|severity] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale]');
+    Writeln('                               [--plain] [--open] [--resolve-only]   one report question (45 ids; `ask --help` lists them) as text:');
     Writeln('                               the DocInsight remarks block, or with --plain the plain answer. Every question answers in-process');
     Writeln('                               (no PowerShell). Exit 0 answered, 1 refused, 2 setup, 3 stale index.');
     Writeln('                               --question <id> is the same as the positional <question>.');
     Writeln('                               --since / --min-support: change-coupling only (the history read; the least shared commits of a pair).');
     Writeln('                               --counterpart-db: the other index of crosses-boundary, sent-not-handled and architecture-delta (--db is the AFTER index).');
+    Writeln('                               --mode: write|read|both for who-writes / who-reads; density|severity for findings-map (1.66). --to: the second routine of path;');
+    Writeln('                               for findings-map an older lint-all --json document (new / fixed findings per unit, 1.66).');
     Exit;
   end;
   if pVerb = 'rules' then
@@ -1877,8 +1886,9 @@ begin
     Writeln('                               and DLLs are not listed. --library-db none = direct uses only.');
     Writeln('                               --vex reads {"vulnerabilities": [{"id", "source": {"name", "url"}, "description", "routines": ["Unit.Routine"]}]}');
     Writeln('                               and writes one CycloneDX VEX entry each: not_affected/code_not_reachable = no reference to the');
-    Writeln('                               routine by name in the closure (own body excluded); not_affected/code_not_present = --map does not');
-    Writeln('                               link its unit; in_triage otherwise (referenced, published, dispatch-reachable, no source, not declared). Never exploitable.');
+    Writeln('                               routine by name in the closure (own body excluded), or every reference sits in a library routine the');
+    Writeln('                               caller walk proves nothing in the project reaches (1.66); not_affected/code_not_present = --map does not');
+    Writeln('                               link its unit; in_triage otherwise (referenced and reachable by the caller walk, published, dispatch-reachable, no source, not declared). Never exploitable.');
     Writeln('                               Exit 0 = written (--output, else stdout); 1 = an index, the catalogue, --exe, --map or --vex cannot be read;');
     Writeln('                               2 = no --project / no index for it / --creator-email is no address; 3 = unknown flag.');
     Exit;

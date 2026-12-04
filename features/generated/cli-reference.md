@@ -1013,12 +1013,13 @@ Described in [helpers-of](../../docs/wiki/helpers-of.md).
 Hover card for the symbol under the caret: signature, type, documentation, callers; an interface method also lists its implementers.
 
 ```text
-drag-lint hover --qname <Foo.Bar> [--db <file.sqlite>] [--format plain|md|json]
+drag-lint hover --qname <Foo.Bar> [--line N] [--db <file.sqlite>] [--format plain|md|json]
 ```
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
 | `--qname` | `<Foo.Bar>` |  |  |
+| `--line` | `N` |  |  |
 | `--db` | `<file.sqlite>` |  |  |
 | `--format` |  |  |  |
 
@@ -1854,6 +1855,7 @@ drag-lint query unit-usage --unit <UnitName> [--in <file.pas>] [--db ...] [--jso
 | `--of` | `<ancestor>` |  |  |
 | `--context` | `N` |  |  |
 | `--resolved` |  | precise callers via resolved call_edges (grouped by target, certain\|ambiguous); a PROPERTY/FIELD name lists its bound accesses [certain, read\|write]; an ENUM VALUE name lists each bound read [certain, read] (resolver 1.6.0-alpha) |  |
+| `--qname` | `<Unit.TClass.Method>` |  |  |
 | `--receiver-type` | `<type\|qname\|mask>` |  |  |
 | `--case-sensitive` |  |  |  |
 | `--exact` |  |  |  |
