@@ -20,3 +20,9 @@ ifthen-to-if-expression 17
 # positive control: an ifElse ancestor that is not its direct else-parent keeps it firing.
 ifthen-to-if-expression 50
 !ifthen-to-if-expression 40
+# 1.66 TAILS166-I (INBOX orm3-fp-hunt-151 row): a 5-branch else-if chain (61-70) fires at NO link --
+# not the head (its else is another if), not an inner link, not the tail (#not-parent?).
+!ifthen-to-if-expression 61
+!ifthen-to-if-expression 63
+!ifthen-to-if-expression 65
+!ifthen-to-if-expression 67
