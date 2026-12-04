@@ -69,7 +69,7 @@ begin
     Result:= TPath.ChangeExtension(pFixturePath, '.expected');
 end;
 
-constructor TDLLintFixtureProvider.Create;  // dl:ok missing-inherited-ctor -- REVIEWED 2026-12-03 DTEST1a: TTestDataProvider.Create is abstract; calling inherited raises EAbstractError
+constructor TDLLintFixtureProvider.Create;  // dl:ok missing-inherited-ctor@ccc8 -- REVIEWED 2026-12-03 DTEST1a: TTestDataProvider.Create is abstract; calling inherited raises EAbstractError
 begin
   var Names: TList<string>:= TList<string>.Create;
   try

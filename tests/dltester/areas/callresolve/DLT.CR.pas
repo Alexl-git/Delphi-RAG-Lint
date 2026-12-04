@@ -93,7 +93,7 @@ end;
 
 class function TCR.Document(const pArgs: array of string; const pWork: string): TDLProcResult;
 const
-  TIMEOUT_MS = 120000;  // dl:ok magic-literal -- REVIEWED 2026-12-03 DTEST1a: process timeout in ms
+  TIMEOUT_MS = 120000;  // process timeout in ms
 begin
   var Exe: string:= TDLPaths.EngineExe;
   if Exe = '' then
