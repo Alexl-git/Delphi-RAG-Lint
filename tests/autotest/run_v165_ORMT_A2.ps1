@@ -167,8 +167,13 @@ try {
       Check 'R1c OrmTemplateRun: setters, stream round trip, Initialize' (@($rl | Where-Object { $_ -match '^SUMMARY pass=20 fail=0$' }).Count -eq 1) ($rl -join ' | ')
     } else { Check 'R1c OrmTemplateRun built' $false $exe2 }
   }
+  else {
+    # ORMN166 N1: a skipped check is said, not silent, and the summary is no full PASS
+    $script:skipped = 3
+    Write-Host '[SKIPPED] R1a-R1c the generated units compile + run (-SkipCompile)' -ForegroundColor Yellow
+  }
 }
 catch { Check 'no exception' $false $_.Exception.Message }
 finally { try { [IO.Directory]::Delete($work, $true) } catch { } }
-Write-Host ("v165 ORMT-A2: {0} PASS, {1} FAIL" -f $script:pass, $script:fail)
+Write-Host ("v165 ORMT-A2: {0} PASS, {1} FAIL{2}" -f $script:pass, $script:fail, $(if ($script:skipped) { ", $($script:skipped) SKIPPED (-SkipCompile: not a full PASS)" } else { '' }))
 if ($script:fail -gt 0) { exit 1 } else { exit 0 }
