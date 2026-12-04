@@ -1,0 +1,8 @@
+{
+  "id": "manual-rounding",
+  "category": "bug-patterns",
+  "severity": "info",
+  "enabled": false,
+  "message": "Trunc(X + 0.5) misrounds negative values and is not Round (which rounds half to even): use Round, or SimpleRoundTo / RoundTo when half-up is intended.",
+  "warn_capture": "warn"
+}

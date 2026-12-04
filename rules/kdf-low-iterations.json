@@ -1,0 +1,8 @@
+{
+  "id": "kdf-low-iterations",
+  "category": "security",
+  "severity": "warning",
+  "enabled": false,
+  "message": "PBKDF2 with fewer than 10000 iterations (CWE-916) is cheap to brute-force: use at least 600000 for PBKDF2-HMAC-SHA256, or a memory-hard KDF (bcrypt / scrypt / Argon2).",
+  "warn_capture": "warn"
+}
