@@ -902,7 +902,8 @@ begin
     for SIdx:= 0 to High(AStores) do
     begin
       if AStores[SIdx] = nil then Continue;
-      Matches:= KeepSymbols(Shadow, AStores[SIdx].DbPath, AStores[SIdx], AStores[SIdx].FindSymbolsByPrefix(PrefixStr, 50));
+      Matches:= AStores[SIdx].FindSymbolsByPrefix(PrefixStr, 50);
+      Matches:= KeepSymbols(Shadow, AStores[SIdx].DbPath, AStores[SIdx], Matches);
       for Sym in Matches do
       begin
         Result.AddElement(MakeCompletionItem(Sym, AStores[SIdx]));

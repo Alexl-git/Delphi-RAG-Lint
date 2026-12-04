@@ -201,10 +201,10 @@ begin
       if (Path = '') or Seen.ContainsKey(ShadowKey(Path)) or not FileExists(Path) then Continue;
       Seen.Add(ShadowKey(Path), True);
       try
-        Store:= TSQLiteSymbolStore.CreateReadable(Path, {AReadOnly=}True);
+        Store:= TSQLiteSymbolStore.CreateReadable(Path, {AReadOnly=}True);  // dl:ok query-in-loop@23a2 -- one open per database of the session (a handful), each read once; there is no set form across files
         Shadow.AddStore(Store, Path);
-      except
-        on E: Exception do
+      except  // dl:ok try-except-swallowed@83c7 -- deliberate: an index that does not open keeps its rows (fail toward today's answer); the reader's own open reports it
+        on Exception do
           Store:= nil; { an index that does not open keeps its rows; the reader's own open reports it }
       end;
       Store:= nil;
@@ -225,59 +225,62 @@ begin
     if Store <> nil then Shadow.AddStore(Store, Store.DbPath);
 end; // function
 
-{ One GetFilePath per distinct file id of a batch: the rows of one reader call share few files. }
-function FileDrops(const AShadow: ICopyShadow; const ADbPath: string; const AStore: ISymbolStore;
-  AFileId: Int64; ACache: TDictionary<Int64, Boolean>): Boolean;
+type
+  { One shape for every row type that names its file by id (TSymbol, TReference). }
+  TFileRows = record
+    class function Keep<T>(const AShadow: ICopyShadow; const ADbPath: string; const AStore: ISymbolStore;
+      const ARows: TArray<T>; const AFileIdOf: TFunc<T, Int64>): TArray<T>; static;
+  end;
+
+class function TFileRows.Keep<T>(const AShadow: ICopyShadow; const ADbPath: string; const AStore: ISymbolStore;
+  const ARows: TArray<T>; const AFileIdOf: TFunc<T, Int64>): TArray<T>;
+var
+  Cache: TDictionary<Int64, Boolean>; { one GetFilePath per distinct file id: the rows of one call share few files }
+  Kept : TList<T>;
+  Row  : T;
+  Drop : Boolean;
 begin
-  if not ACache.TryGetValue(AFileId, Result) then
-  begin
-    Result:= AShadow.Drops(ADbPath, AStore.GetFilePath(AFileId));
-    ACache.Add(AFileId, Result);
+  Result:= ARows;
+  if (AShadow = nil) or AShadow.IsEmpty or (AStore = nil) or (Length(ARows) = 0) then Exit;
+  Cache:= TDictionary<Int64, Boolean>.Create;
+  Kept := TList<T>.Create;
+  try
+    for Row in ARows do
+    begin
+      var FileId: Int64:= AFileIdOf(Row);
+      if not Cache.TryGetValue(FileId, Drop) then
+      begin
+        Drop:= AShadow.Drops(ADbPath, AStore.GetFilePath(FileId));
+        Cache.Add(FileId, Drop);
+      end;
+      if not Drop then Kept.Add(Row);
+    end;
+    if Kept.Count < Length(ARows) then Result:= Kept.ToArray;
+  finally
+    Kept.Free;
+    Cache.Free;
   end;
 end; // function
 
 function KeepSymbols(const AShadow: ICopyShadow; const ADbPath: string; const AStore: ISymbolStore;
   const ASyms: TArray<TSymbol>): TArray<TSymbol>;
-var
-  Cache: TDictionary<Int64, Boolean>;
-  Kept : TList<TSymbol>;
-  S    : TSymbol;
 begin
-  Result:= ASyms;
-  if (AShadow = nil) or AShadow.IsEmpty or (AStore = nil) or (Length(ASyms) = 0) then Exit;
-  Cache:= TDictionary<Int64, Boolean>.Create;
-  Kept := TList<TSymbol>.Create;
-  try
-    for S in ASyms do
-      if not FileDrops(AShadow, ADbPath, AStore, S.FileId, Cache) then Kept.Add(S);
-    if Kept.Count < Length(ASyms) then Result:= Kept.ToArray;
-  finally
-    Kept.Free;
-    Cache.Free;
-  end;
+  Result:= TFileRows.Keep<TSymbol>(AShadow, ADbPath, AStore, ASyms,
+    function(S: TSymbol): Int64
+    begin
+      Result:= S.FileId;
+    end);
 end; // function
 
 function KeepRefs(const AShadow: ICopyShadow; const ADbPath: string; const AStore: ISymbolStore;
   const ARefs: TArray<TReference>): TArray<TReference>;
-var
-  Cache: TDictionary<Int64, Boolean>;
-  Kept : TList<TReference>;
-  R    : TReference;
 begin
-  Result:= ARefs;
-  if (AShadow = nil) or AShadow.IsEmpty or (AStore = nil) or (Length(ARefs) = 0) then Exit;
-  Cache:= TDictionary<Int64, Boolean>.Create;
-  Kept := TList<TReference>.Create;
-  try
-    for R in ARefs do
-      if not FileDrops(AShadow, ADbPath, AStore, R.FileId, Cache) then Kept.Add(R);
-    if Kept.Count < Length(ARefs) then Result:= Kept.ToArray;
-  finally
-    Kept.Free;
-    Cache.Free;
-  end;
+  Result:= TFileRows.Keep<TReference>(AShadow, ADbPath, AStore, ARefs,
+    function(R: TReference): Int64
+    begin
+      Result:= R.FileId;
+    end);
 end; // function
-
 function KeepCallerRows(const AShadow: ICopyShadow; const ADbPath: string;
   const ARows: TQueryCallerRows): TQueryCallerRows;
 var

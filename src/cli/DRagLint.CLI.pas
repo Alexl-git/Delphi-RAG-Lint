@@ -9459,7 +9459,8 @@ begin
     if (Store = nil) or (not Ok) then Continue;
     { FindByNameLike is on the concrete store rather than ISymbolStore, the same
       way FindChildSymbols is; the cast mirrors the existing call sites. }
-    Found:= KeepSymbols(Shadow, DbPath, Store, TSQLiteSymbolStore(Store).FindByNameLike(Term, AArgs.Kind, Limit));
+    Found:= TSQLiteSymbolStore(Store).FindByNameLike(Term, AArgs.Kind, Limit);
+    Found:= KeepSymbols(Shadow, DbPath, Store, Found); { 1.67 COND-READ }
     for S in Found do
     begin
       All     := All      + [S];
@@ -10291,7 +10292,8 @@ begin
         if StaleDbRefusesRun(AArgs, 'query', DbPath) then Exit(2);
         Continue; { manifest-resolved: stale DB reported, scan the rest }
       end;
-      Symbols:= KeepSymbols(Shadow, DbPath, Store, Store.FindSymbolsFuzzy(AArgs.Name, 10)); { 1.67 COND-READ }
+      Symbols:= Store.FindSymbolsFuzzy(AArgs.Name, 10);
+      Symbols:= KeepSymbols(Shadow, DbPath, Store, Symbols); { 1.67 COND-READ }
       for S in Symbols do
       begin
         SetLength(AllSymbols, Length(AllSymbols) + 1);
