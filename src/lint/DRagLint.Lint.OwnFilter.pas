@@ -99,6 +99,10 @@ type
     Libraries: TFunc<TLibraryScope>;
     /// <summary>True when the run reports this rule; nil = every rule counts.</summary>
     Counts: TFunc<string, Boolean>;
+    /// <summary>1.67 COND-SEL: the library units the project index holds as conditional
+    /// copies (project_copies paths). Judged srLibraryPath whatever folder they lie in --
+    /// a copy is vendor code indexed with the project's defines, never the project's own.</summary>
+    Copies: TArray<string>;
   end;
 
 /// <summary>Creates the filter of one lint run.</summary>
@@ -383,10 +387,18 @@ end;
 function TOwnFilter.Judge(const AFilePath: string): TSkipReason;
 begin
   Result:= srOwn;
-  if (AFilePath = '') or not FSetup.Own.Active then Exit;
+  if AFilePath = '' then Exit;
   { --lint-third-party widens the REPORT only: a --fix run still never writes outside the own roots }
   if FSetup.ShowAll and not FSetup.FixRun then Exit;
   if FMemo.TryGetValue(AFilePath, Result) then Exit;
+  { 1.67 COND-SEL: a conditional copy is library code with or without an anchor, wherever it lies. }
+  if (Length(FSetup.Copies) > 0) and (MatchText(FullPath(AFilePath), FSetup.Copies) or MatchText(AFilePath, FSetup.Copies)) then
+  begin
+    FWhere.AddOrSetValue(AFilePath, 'conditional copy of a library unit (project_copies)');
+    FMemo.Add(AFilePath, srLibraryPath);
+    Exit(srLibraryPath);
+  end;
+  if not FSetup.Own.Active then Exit;
   var Where: string;
   if FSetup.ShowAll then
   begin
