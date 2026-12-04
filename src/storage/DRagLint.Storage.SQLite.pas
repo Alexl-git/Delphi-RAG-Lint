@@ -159,6 +159,14 @@ function IsDuplicateColumnError(const pError: Exception): Boolean;
 /// </remarks>
 procedure ExecAdditiveDDL(const pConn: TFDConnection; const pSql: string);
 
+/// <summary>1.68 READ168 (GitHub #24): True when call_edges has the edge_kind column the 1.68
+/// extractor adds (NULL = a call, CALL_EDGE_KIND_ADDRESS = the site takes the routine's address).</summary>
+/// <param name="pConn">An open connection to a drag-lint index; read-only is fine (no DDL).</param>
+/// <returns>False on an index written before 1.68 -- every call_edges row there is a call.</returns>
+/// <remarks>Pair it with CallsOnlyEdgeSql (DRagLint.Core.Model): a reader that means "calls" adds
+/// `AND <CallsOnlyEdgeSql(alias, CallEdgeKindExists(Conn))>` to its call_edges SQL.</remarks>
+function CallEdgeKindExists(const pConn: TFDCustomConnection): Boolean;
+
 type
   /// <summary>Between-files gate (DEC-13): called by OpenFileTx before it opens a file transaction.</summary>
   /// <param name="AStore"><!-- drag-lint:auto type -->TObject</param>
@@ -242,6 +250,7 @@ type
       FHasDataFlowValClass   : Integer      ; { 1.56 EXT-S (B3): -1 unprobed, 0 absent, 1 present -- see HasDataFlowValClass }
       FHasMustWrites         : Integer      ; { 1.56 EXT-S (B5): -1 unprobed, 0 absent, 1 present -- see HasMustWrites }
       FHasVariantPath        : Integer      ; { 1.63 FOLD-VREC (F8): -1 unprobed, 0 absent, 1 present -- see HasVariantPath }
+      FHasCallEdgeKind       : Integer      ; { 1.68 READ168: 0 unprobed or absent (re-probed), 1 present -- see HasCallEdgeKind }
       FHasV163Tables         : Integer      ; { 1.63 EXT163-EMIT: -1 unprobed, 0 absent, 1 present -- see HasV163Tables }
       FQExtFacts             : array[0..16] of TFDQuery; { 1.56 EXT-S / 1.61 EMIT: PutExtFacts statements, prepared on first use (ExtFactsSql) }  // dl:ok referenced-never-set@7c8e -- REVIEWED 2026-12-01 EXT163-EMIT: FP -- the array ELEMENTS are assigned in PutExtFacts.Prepared (FQExtFacts[AIdx]:= Result); re-hashed after the 1.63 resize
       FQPutMustWrites        : TFDQuery     ; { 1.56 EXT-S (B5): symbol_facts.must_writes UPDATE, prepared on first use }
@@ -3563,6 +3572,10 @@ type
       /// <summary>1.63 F8: True when symbol_extras has the variant_path column; probed once, forgotten by Migrate.</summary>
       /// <returns>False on an index no 1.63 writer has opened: rows then read VariantPath ''.</returns>
       function HasVariantPath: Boolean;
+      /// <summary>1.68 READ168 (GitHub #24): True when call_edges has the edge_kind column; a positive
+      /// answer is cached, an absent one is re-probed (an index Migrate upgrades mid-session).</summary>
+      /// <returns>False on an index no 1.68 writer has opened: every call_edges row there is a call.</returns>
+      function HasCallEdgeKind: Boolean;
       /// <summary>1.63 F8: the symbol_extras SELECT list ReadSymbolExtraRow maps positionally:
       /// SYMBOL_EXTRAS_COLS, then variant_path (NULL AS variant_path on an older index).</summary>
       /// <returns>The column list.</returns>
@@ -6390,6 +6403,12 @@ begin
   Result:= FHasVariantPath = 1;
 end;
 
+function TSQLiteSymbolStore.HasCallEdgeKind: Boolean;
+begin
+  if FHasCallEdgeKind <> 1 then FHasCallEdgeKind:= if CallEdgeKindExists(FConn) then 1 else 0;
+  Result:= FHasCallEdgeKind = 1;
+end;
+
 function TSQLiteSymbolStore.SymbolExtrasSelectCols: string;
 begin
   Result:= SYMBOL_EXTRAS_COLS + (if HasVariantPath then ', variant_path' else ', NULL AS variant_path');
@@ -8781,6 +8800,13 @@ begin
   except on E: Exception do
     if not IsDuplicateColumnError(E) then raise;
   end;
+end;
+
+function CallEdgeKindExists(const pConn: TFDCustomConnection): Boolean;
+begin
+  { pragma_table_info of an absent table has no rows, so this cannot fail on an open connection }
+  Result:= pConn.ExecSQLScalar(
+    'SELECT COUNT(*) FROM pragma_table_info(''call_edges'') WHERE name = ''edge_kind''') = 1;
 end;
 
 procedure TSQLiteSymbolStore.Migrate;
@@ -13854,7 +13880,7 @@ begin
         'UNION ALL ' +
         'SELECT r.enclosing_symbol_id, s.qualified_name AS encl_qname, f.path AS file_path, r.start_line, r.start_col, ''certain'' AS confidence, ma.mode, ' +
         { 150-RS2 (2): the persisted var / out ARGUMENT use (accessor_kind on an accessor-less row). }
-        'CASE WHEN ma.accessor_symbol_id IS NULL AND ma.accessor_kind IN (''var-arg'', ''out-arg'') THEN ma.accessor_kind ELSE '''' END AS arg_use ' +
+        'CASE WHEN ma.accessor_symbol_id IS NULL AND ma.accessor_kind IN (''var-arg'', ''out-arg'') THEN ma.accessor_kind ELSE '''' END AS arg_use, NULL AS edge_kind ' +
         'FROM member_accesses ma ' +
         'JOIN refs r ON r.id = ma.ref_id ' +
         'LEFT JOIN symbols s ON s.id = r.enclosing_symbol_id ' +
@@ -13905,7 +13931,7 @@ begin
     ValueArm:=
       'UNION ALL ' +
       'SELECT r.enclosing_symbol_id, s.qualified_name AS encl_qname, f.path AS file_path, r.start_line, r.start_col, ''certain'' AS confidence, ' +
-      'CASE r.kind WHEN ''write'' THEN ''write'' ELSE ''read'' END AS mode, '''' AS arg_use ' +
+      'CASE r.kind WHEN ''write'' THEN ''write'' ELSE ''read'' END AS mode, '''' AS arg_use, NULL AS edge_kind ' +
       'FROM refs r ' +
       'LEFT JOIN symbols s ON s.id = r.enclosing_symbol_id ' +
       'JOIN files f ON f.id = r.file_id ' +
@@ -13923,7 +13949,7 @@ begin
         'SELECT r.enclosing_symbol_id, s.qualified_name AS encl_qname, f.path AS file_path, r.start_line, r.start_col, ''certain'' AS confidence, ' +
         'CASE WHEN r.kind = ''write'' THEN ''write'' ' +
         'WHEN (SELECT t.kind FROM symbols t WHERE t.id = :x) IN (''procedure'',''function'',''method'',''constructor'',''destructor'') THEN '''' ' +
-        'ELSE ''read'' END AS mode, '''' AS arg_use ' +
+        'ELSE ''read'' END AS mode, '''' AS arg_use, NULL AS edge_kind ' +
         'FROM ref_host_bindings hb ' +
         'JOIN refs r ON r.id = hb.ref_id ' +
         'LEFT JOIN symbols s ON s.id = r.enclosing_symbol_id ' +
@@ -13937,7 +13963,9 @@ begin
       { Wrapped in a subquery: a compound SELECT may only ORDER BY a result
         column, and the confidence CASE below is an expression. }
       'SELECT * FROM (' +
-      'SELECT r.enclosing_symbol_id, s.qualified_name AS encl_qname, f.path AS file_path, r.start_line, r.start_col, ce.confidence, '''' AS mode, '''' AS arg_use ' +
+      'SELECT r.enclosing_symbol_id, s.qualified_name AS encl_qname, f.path AS file_path, r.start_line, r.start_col, ce.confidence, '''' AS mode, '''' AS arg_use, ' +
+      { 1.68 READ168: an ADDRESS edge is reported, marked; each consumer decides (TResolvedCaller.EdgeKind). }
+      (if HasCallEdgeKind then 'ce.edge_kind ' else 'NULL AS edge_kind ') +
       'FROM call_edges ce ' +
       'JOIN refs r ON r.id = ce.ref_id ' +
       'LEFT JOIN symbols s ON s.id = r.enclosing_symbol_id ' +
@@ -13983,6 +14011,7 @@ begin
       if (ModeF <> nil) and not ModeF.IsNull then R.Mode:= ModeF.AsString else R.Mode:= '';
       var ArgF: TField:= Q.FindField('arg_use');
       if (ArgF <> nil) and not ArgF.IsNull then R.ArgUse:= ArgF.AsString;
+      R.EdgeKind:= Q.FieldByName('edge_kind').AsString;
       List.Add(R);
       Q.Next;
     end; // while
@@ -14395,8 +14424,12 @@ begin
   Q:= TFDQuery.Create(nil);
   try
     Q.Connection:= FConn;
+    { 1.68 READ168: edge_kind rides along (NULL on an older index) -- each consumer decides
+      whether an ADDRESS edge is a call (find-callees marks it, the tree verbs walk it unless
+      --calls-only, the "calls" readers skip it). }
     Q.SQL.Text:=
-      'SELECT ce.ref_id, ce.target_symbol_id, ce.confidence, ce.receiver_type_symbol_id ' +
+      'SELECT ce.ref_id, ce.target_symbol_id, ce.confidence, ce.receiver_type_symbol_id, ' +
+      (if HasCallEdgeKind then 'ce.edge_kind ' else 'NULL AS edge_kind ') +
       'FROM call_edges ce ' +
       'JOIN refs r ON r.id = ce.ref_id ' +
       'WHERE r.enclosing_symbol_id = :x';
@@ -14410,6 +14443,7 @@ begin
       E.Confidence    := Q.FieldByName('confidence'       ).AsString;
       if Q.FieldByName('receiver_type_symbol_id').IsNull then E.ReceiverTypeSymbolId:= 0
       else E.ReceiverTypeSymbolId:= Q.FieldByName('receiver_type_symbol_id').AsLargeInt;
+      E.EdgeKind:= Q.FieldByName('edge_kind').AsString;
       List.Add(E);
       Q.Next;
     end; // while

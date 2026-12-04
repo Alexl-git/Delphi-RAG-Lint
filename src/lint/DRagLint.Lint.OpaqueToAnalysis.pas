@@ -419,7 +419,7 @@ begin
               Names:= Names + [C.NameText];
           end;
         if Opaque < OPAQUE_MIN_CALLS then Continue;
-        var Total:= Opaque + Length(AStore.GetCallEdgesFromSymbol(R.Id));
+        var Total:= Opaque + Length(CallEdgesOnly(AStore.GetCallEdgesFromSymbol(R.Id)));
         if Opaque * PERCENT < OPAQUE_MIN_PERCENT * Total then Continue;
 
         var Line:= if R.ImplStartLine > 0 then R.ImplStartLine else R.StartLine;

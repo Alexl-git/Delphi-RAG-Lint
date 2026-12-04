@@ -15,6 +15,12 @@ machine-readable output.
 A unit's sections are nodes too: `--from MyUnit.initialization` or
 `--from MyUnit.finalization` walks the calls those sections make.
 
+## Address edges and --calls-only (1.68)
+A routine whose ADDRESS is taken -- assigned to an event (`R.OnPage := HandlePage`), passed as an
+argument (`R.Attach(HandlePage)`) or `@Proc` -- is an address edge in the index (GitHub #24). call-path
+walks it by default, so "does A reach B" includes a handler A wires up. `--calls-only` walks real calls
+only: then the same question exits 1 when the only route is a wiring.
+
 ## Reaching it in the IDE
 In the IDE choose drag-lint > Uses & Dependencies > Call Path Between Two Routines... with the caret on the first routine.
 

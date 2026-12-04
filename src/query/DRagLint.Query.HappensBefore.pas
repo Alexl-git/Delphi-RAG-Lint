@@ -648,7 +648,7 @@ begin
   var R:= Rows('SELECT COALESCE(r.enclosing_symbol_id, (SELECT p.id FROM symbols p WHERE p.file_id = r.file_id ' +
     'AND p.kind IN (''program'', ''library'') ORDER BY p.id LIMIT 1), 0) AS caller, c.target_symbol_id AS callee, f.path, ' +
     'r.start_line, r.start_col, r.kind AS rk, c.confidence FROM refs r JOIN call_edges c ON c.ref_id = r.id ' +
-    'JOIN files f ON f.id = r.file_id WHERE ' + pWhere + ' ORDER BY f.path, r.start_line, r.start_col, r.id');
+    'JOIN files f ON f.id = r.file_id WHERE (' + pWhere + ') AND ' + FIndex.CallsOnlySql('c') + ' ORDER BY f.path, r.start_line, r.start_col, r.id');
   try
     var Ids: TArray<Int64>:= nil;
     for var Row in R do Ids:= Ids + [Id64(Row, 'callee')];

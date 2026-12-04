@@ -32,7 +32,8 @@ const
 /// form: a unit with an indexed sibling .dfm / .fmx form is exempt only when something opens it,
 /// i.e. the program code names it (covered above) or another .pas names one of its classes in a
 /// string literal (FindClass / GetClass('TName')). A .dpk lists package members by design and is
-/// never a source of candidates. Read-only; stateless.
+/// never a source of candidates; nor is its listing (1.68: unit_uses section 'package') a use of
+/// them. Read-only; stateless.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V152.PROJ2.TV152PROJ2Rules.CheckProject (DRagLint.V152.PROJ2.pas)</para>
 /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByFile, DRagLint.Core.Interfaces.ISymbolStore.GetReferencesFromFile, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Core.Interfaces.ISymbolStore.GetUnitScopeEdges, DRagLint.V152.PROJ2.Support.ClassNamedElsewhere, DRagLint.V152.PROJ2.Support.IsExt, DRagLint.V152.PROJ2.Support.LoadPaths, DRagLint.V152.PROJ2.Support.MakeFinding, DRagLint.V152.PROJ2.Support.RegistersInContainer, DRagLint.V152.PROJ2.Support.SiblingFormPath, ExtractFileName</para>
@@ -196,7 +197,10 @@ begin
         end;
         Listed.Add(Edge.TargetFileId);
       end
-      else
+      { 1.68 READ168 (GitHub #28): a .dpk's `contains` entries are unit_uses rows of section 'package'
+        since 1.68 -- a project-file LISTING like the .dpr's, not a use: a unit only a package lists is
+        still "used by no unit". (Only a .dpk writes that section; GetUnitScopeEdges carries no section.) }
+      else if not IsExt(FromPath, '.dpk') then
         Users.AddOrSetValue(Edge.TargetFileId, True);
     end;
 

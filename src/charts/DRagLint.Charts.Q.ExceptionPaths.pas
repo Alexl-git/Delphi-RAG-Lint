@@ -896,7 +896,7 @@ begin
   begin
     var Rows:= FIndex.AllRows(
       'SELECT DISTINCT ce.target_symbol_id AS t FROM call_edges ce JOIN refs r ON r.id = ce.ref_id' + sLineBreak +  // dl:ok sql-injection-concat@16fe -- REVIEWED 2026-10-14: read-only index query; every value spliced in is an Integer (ids, lines) or a constant
-      ' WHERE ce.target_symbol_id IN (' + IdChunk(pIds, I) + ') AND r.enclosing_symbol_id IS NOT NULL',
+      ' WHERE ce.target_symbol_id IN (' + IdChunk(pIds, I) + ') AND r.enclosing_symbol_id IS NOT NULL AND ' + FIndex.CallsOnlySql('ce'),
       'ce.target_symbol_id');
     try
       for var R in Rows do
@@ -1095,7 +1095,7 @@ begin
         'SELECT r.enclosing_symbol_id AS caller, ce.target_symbol_id AS callee,' + sLineBreak +
         '       group_concat(r.start_line || '':'' || r.start_col, '','') AS sites' + sLineBreak +
         '  FROM call_edges ce JOIN refs r ON r.id = ce.ref_id' + sLineBreak +
-        ' WHERE ce.target_symbol_id IN (' + IdChunk(Frontier, I) + ') AND r.enclosing_symbol_id IS NOT NULL' + sLineBreak +
+        ' WHERE ce.target_symbol_id IN (' + IdChunk(Frontier, I) + ') AND r.enclosing_symbol_id IS NOT NULL AND ' + FIndex.CallsOnlySql('ce') + sLineBreak +
         ' GROUP BY r.enclosing_symbol_id, ce.target_symbol_id', 'caller, callee');
       try
         for var P in Pairs do

@@ -30,6 +30,11 @@ never listed.
 With no library open the output ends `M external (library not open)`: M is the number of calls whose receiver type is known but which only a
 library can answer.
 
+## Address edges (1.68)
+A routine the body only ASSIGNS or PASSES (`R.OnPage := HandlePage`, `R.Attach(HandlePage)`, `@Proc`) is
+listed marked `[address]`; in `--json` the row carries `"edge": "address"` before `resolution` (GitHub #24).
+`--calls-only` leaves those rows out.
+
 ## Reaching it in the IDE
 In the IDE choose drag-lint > Uses & Dependencies > What This Routine Calls (callees)... with the caret on a routine.
 

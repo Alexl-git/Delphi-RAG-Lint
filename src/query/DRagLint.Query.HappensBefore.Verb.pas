@@ -342,7 +342,7 @@ const
   SQL_EDGE_SITES = 'SELECT c.target_symbol_id AS callee, COALESCE(r.enclosing_symbol_id, 0) AS caller, f.path, ' +
     'r.start_line, r.start_col, r.kind AS rk, c.confidence, s.kind AS sk, COALESCE(s.signature, '''') AS sig ' +
     'FROM refs r JOIN call_edges c ON c.ref_id = r.id JOIN files f ON f.id = r.file_id ' +
-    'JOIN symbols s ON s.id = c.target_symbol_id WHERE %s ORDER BY f.path, r.start_line, r.start_col, r.id';
+    'JOIN symbols s ON s.id = c.target_symbol_id WHERE (%s) AND %s ORDER BY f.path, r.start_line, r.start_col, r.id';
 
 type
   { One resolved call edge: where the call is, what it calls, and whether it is a real, certain call. }
@@ -608,7 +608,7 @@ end;
 function TEngine.EdgeSites(const pWhere: string): TArray<TEdgeSite>;
 begin
   Result:= nil;
-  var R:= FIndex.Query(Format(SQL_EDGE_SITES, [pWhere]));
+  var R:= FIndex.Query(Format(SQL_EDGE_SITES, [pWhere, FIndex.CallsOnlySql('c')])); { 1.68: an address take is not a call }
   try
     for var Row in R do
     begin
@@ -891,11 +891,11 @@ end;
 function TEngine.Walk(const pSeeds: TArray<Int64>; pUp: Boolean; const pRoots, pInto: THashSet<Int64>): Boolean;
 const
   SQL_UP = 'SELECT DISTINCT COALESCE(r.enclosing_symbol_id, 0) AS x FROM refs r JOIN call_edges c ON c.ref_id = r.id ' +
-    'WHERE c.target_symbol_id = %0:d UNION SELECT base_symbol_id FROM dispatch_edges WHERE impl_symbol_id = %0:d';
+    'WHERE c.target_symbol_id = %0:d AND %1:s UNION SELECT base_symbol_id FROM dispatch_edges WHERE impl_symbol_id = %0:d';
   SQL_UP_INDIRECT = ' UNION SELECT COALESCE(r.enclosing_symbol_id, 0) FROM indirect_edges e LEFT JOIN refs r ' +
     'ON r.id = e.ref_id WHERE e.target_symbol_id = %0:d';
   SQL_DOWN = 'SELECT DISTINCT c.target_symbol_id AS x FROM refs r JOIN call_edges c ON c.ref_id = r.id ' +
-    'WHERE r.enclosing_symbol_id = %0:d UNION SELECT impl_symbol_id FROM dispatch_edges WHERE base_symbol_id = %0:d';
+    'WHERE r.enclosing_symbol_id = %0:d AND %1:s UNION SELECT impl_symbol_id FROM dispatch_edges WHERE base_symbol_id = %0:d';
   SQL_DOWN_INDIRECT = ' UNION SELECT e.target_symbol_id FROM indirect_edges e JOIN refs r ON r.id = e.ref_id ' +
     'WHERE r.enclosing_symbol_id = %0:d';
 begin
@@ -909,7 +909,7 @@ begin
     while Queue.Count > 0 do
     begin
       if (pInto.Count > HBV_PRECHECK_MAX_NODES) or HbTimeUp then Exit;
-      var R:= FIndex.Query(Format(Sql + ' ORDER BY 1', [Queue.Dequeue]));
+      var R:= FIndex.Query(Format(Sql + ' ORDER BY 1', [Queue.Dequeue, FIndex.CallsOnlySql('c')]));
       try
         for var Row in R do
         begin
@@ -1003,8 +1003,8 @@ begin
         Break;
       end;
       var R:= FIndex.Query(Format('SELECT DISTINCT COALESCE(r.enclosing_symbol_id, 0) AS caller FROM refs r ' +
-        'JOIN call_edges c ON c.ref_id = r.id WHERE c.target_symbol_id = %d AND c.confidence = ''%s'' ORDER BY 1',
-        [Queue.Dequeue, CONF_CERTAIN]));
+        'JOIN call_edges c ON c.ref_id = r.id WHERE c.target_symbol_id = %d AND c.confidence = ''%s'' AND %s ORDER BY 1',
+        [Queue.Dequeue, CONF_CERTAIN, FIndex.CallsOnlySql('c')]));
       try
         for var Row in R do
         begin
@@ -1390,7 +1390,7 @@ end;
 function TEngine.UpClosure(const pSeeds: TArray<Int64>; pInto: THashSet<Int64>; var pTops: TArray<THbSite>): Boolean;
 const
   SQL_CALLERS = 'SELECT COALESCE(r.enclosing_symbol_id, 0) AS x, f.path AS p, r.start_line AS l, r.start_col AS c ' +
-    'FROM refs r JOIN call_edges ce ON ce.ref_id = r.id JOIN files f ON f.id = r.file_id WHERE ce.target_symbol_id = %0:d ' +
+    'FROM refs r JOIN call_edges ce ON ce.ref_id = r.id JOIN files f ON f.id = r.file_id WHERE ce.target_symbol_id = %0:d AND %1:s ' +
     'UNION ALL SELECT base_symbol_id, '''', 0, 0 FROM dispatch_edges WHERE impl_symbol_id = %0:d';
   SQL_CALLERS_INDIRECT = ' UNION ALL SELECT COALESCE(r.enclosing_symbol_id, 0), COALESCE(f.path, ''''), ' +
     'COALESCE(r.start_line, 0), COALESCE(r.start_col, 0) FROM indirect_edges e LEFT JOIN refs r ON r.id = e.ref_id ' +
@@ -1406,7 +1406,7 @@ begin
     while Queue.Count > 0 do
     begin
       if (pInto.Count > HBV_PRECHECK_MAX_NODES) or HbTimeUp then Exit;
-      var R:= FIndex.Query(Format(Sql, [Queue.Dequeue]));
+      var R:= FIndex.Query(Format(Sql, [Queue.Dequeue, FIndex.CallsOnlySql('ce')]));
       try
         for var Row in R do
         begin
@@ -1586,13 +1586,13 @@ end;
 function TEngine.ClearCalls(const pSite: THbSite): TArray<THbSite>;
 const
   SQL_CALLS = 'SELECT r.start_line AS l, r.start_col AS c, ce.target_symbol_id AS t FROM refs r JOIN call_edges ce ' +
-    'ON ce.ref_id = r.id WHERE r.enclosing_symbol_id = %0:d';
+    'ON ce.ref_id = r.id WHERE r.enclosing_symbol_id = %0:d AND %1:s';
   SQL_CALLS_INDIRECT = ' UNION ALL SELECT r.start_line, r.start_col, e.target_symbol_id FROM indirect_edges e JOIN refs r ' +
     'ON r.id = e.ref_id WHERE r.enclosing_symbol_id = %0:d';
 begin
   Result:= nil;
   var R:= FIndex.Query(Format(SQL_CALLS + (if FHasIndirect then SQL_CALLS_INDIRECT else '') + ' ORDER BY 1, 2, 3',
-    [pSite.RoutineId]));
+    [pSite.RoutineId, FIndex.CallsOnlySql('ce')]));
   try
     for var Row in R do
       if FStHolders.Contains(Id64(Row, 't')) then

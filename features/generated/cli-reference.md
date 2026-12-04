@@ -172,7 +172,7 @@ Described in [bookmarks](../../docs/wiki/bookmarks.md).
 Composes a symbol's callers (upward wing) and callees (downward wing) into one combined chart in a single command.
 
 ```text
-drag-lint butterfly --qname <X> [--depth N] [--format dot|mermaid|text|json] [--json] [--output F] --db PATH [--db ...] (composes callers (upward wing) + callees (downward wing) of X into one chart; default format dot)
+drag-lint butterfly --qname <X> [--depth N] [--calls-only] [--format dot|mermaid|text|json] [--json] [--output F] --db PATH [--db ...] (composes callers (upward wing) + callees (downward wing) of X into one chart; default format dot)
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -181,6 +181,7 @@ drag-lint butterfly --qname <X> [--depth N] [--format dot|mermaid|text|json] [--
 | `--depth` | `N` |  |  |
 | `--format` |  |  |  |
 | `--output` | `F` |  |  |
+| `--calls-only` |  |  |  |
 | `--db` | `PATH` |  |  |
 
 Described in [butterfly](../../docs/wiki/butterfly.md).
@@ -190,7 +191,7 @@ Described in [butterfly](../../docs/wiki/butterfly.md).
 Finds the shortest resolved call path from one symbol to another.
 
 ```text
-drag-lint call-path --from <A> --to <B> [--max-depth N] --db PATH [--json] (shortest resolved call path A -> ... -> B; exit 1 = no path)
+drag-lint call-path --from <A> --to <B> [--max-depth N] [--calls-only] --db PATH [--json] (shortest resolved call path A -> ... -> B; exit 1 = no path)
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -198,6 +199,7 @@ drag-lint call-path --from <A> --to <B> [--max-depth N] --db PATH [--json] (shor
 | `--from` | `<A>` |  |  |
 | `--to` | `<B>` |  |  |
 | `--max-depth` | `N` |  |  |
+| `--calls-only` |  |  |  |
 | `--db` | `PATH` |  |  |
 | `--json` |  |  |  |
 
@@ -208,7 +210,7 @@ Described in [call-path](../../docs/wiki/call-path.md).
 Prints an N-deep resolved call tree for a symbol, in either direction.
 
 ```text
-drag-lint callgraph --qname <X> [--direction callers|callees] [--depth N] --db PATH [--json|--format text|json] (N-deep resolved call tree; cycle-guarded)
+drag-lint callgraph --qname <X> [--direction callers|callees] [--depth N] [--calls-only] --db PATH [--json|--format text|json] (N-deep resolved call tree; cycle-guarded)
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -216,6 +218,7 @@ drag-lint callgraph --qname <X> [--direction callers|callees] [--depth N] --db P
 | `--qname` | `<X>` |  |  |
 | `--direction` |  |  |  |
 | `--depth` | `N` |  |  |
+| `--calls-only` |  |  |  |
 | `--db` | `PATH` |  |  |
 | `--json` |  |  |  |
 | `--format` |  |  |  |
@@ -772,13 +775,14 @@ Described in [fb-snapshot](../../docs/wiki/fb-snapshot.md).
 Lists the resolved outgoing calls of one routine, plus the library-bound ones.
 
 ```text
-drag-lint find-callees --qname <Foo.Bar> | --name <bare> --db PATH [--db LIBRARY | --library-db LIBRARY] [--json] (resolved outgoing calls of routine X; --name = every routine of that bare name; library-bound callees are marked library)
+drag-lint find-callees --qname <Foo.Bar> | --name <bare> [--calls-only] --db PATH [--db LIBRARY | --library-db LIBRARY] [--json] (resolved outgoing calls of routine X; --name = every routine of that bare name; library-bound callees are marked library)
 ```
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
 | `--qname` | `<Foo.Bar>` |  |  |
 | `--name` | `<bare>` | the bare routine name (the find-callers spelling); every routine of that name is a target |  |
+| `--calls-only` |  |  |  |
 | `--db` | `PATH` |  |  |
 | `--library-db` | `LIBRARY` | the library index to bind library-bound callees against at read time (a second --db does the same) |  |
 | `--json` |  |  |  |
@@ -2152,7 +2156,7 @@ Described in [Show Resolved DBs (debug)](../../docs/wiki/Show-Resolved-DBs-debug
 Shows callers and callees of one symbol together in a single "butterfly" view.
 
 ```text
-drag-lint reverse-calltree --qname <X> [--direction callers|callees] [--depth N] [--format text|json|dot|mermaid] [--json] [--output F] --db PATH [--db ...] (N-deep call tree; callers=who calls X (default), callees=what X calls; cycle-guarded)
+drag-lint reverse-calltree --qname <X> [--direction callers|callees] [--depth N] [--calls-only] [--format text|json|dot|mermaid] [--json] [--output F] --db PATH [--db ...] (N-deep call tree; callers=who calls X (default), callees=what X calls; cycle-guarded)
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -2162,6 +2166,7 @@ drag-lint reverse-calltree --qname <X> [--direction callers|callees] [--depth N]
 | `--depth` | `N` |  |  |
 | `--format` |  |  |  |
 | `--json` |  |  |  |
+| `--calls-only` |  |  |  |
 | `--db` | `PATH` |  |  |
 | `--output` | `F` |  |  |
 

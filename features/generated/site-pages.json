@@ -56,20 +56,20 @@
     "version": "1.47.0-alpha"
   },
   "features/butterfly.md": {
-    "hash": "1b2ae4920b208d03f601793f07de4f2d0c94bebf65668615ec6bda90629dcabc",
-    "version": "1.46.0-alpha"
+    "hash": "f2b717e3c82f5378706fa06c76a0b419d6ae9bbc436b09d307094ede59de4eaa",
+    "version": "1.65.0-alpha"
   },
   "features/call-graph-butterfly.md": {
-    "hash": "a539ce007aa5f67e6bbfc63cb959def3f77d1baf2018105aaa00c657ec0e3ce8",
-    "version": "1.46.0-alpha"
+    "hash": "571e58a3e4aa1f750872aefaf1528394d12ef44ddcb89cfdb2260e7e972600ee",
+    "version": "1.65.0-alpha"
   },
   "features/call-path.md": {
-    "hash": "4e6f88963b3c4335db315a7679276a86a75468c7ba2dbeaee007486fc3d67d85",
-    "version": "1.44.1-alpha"
+    "hash": "2f2918eaf915a3a597987d326a407d39114a49b98957bb3f6102e8d4705b6458",
+    "version": "1.65.0-alpha"
   },
   "features/callgraph.md": {
-    "hash": "35e206aa91bb9ad876fae9ea969b26bd6a71e543b637a6b0de6256260dc05f60",
-    "version": "1.52.0-alpha"
+    "hash": "cbb4ae95527cb762e45afe9416feb5236a3e097c66c666b6ee68fe9534df6c4a",
+    "version": "1.65.0-alpha"
   },
   "features/caption-concepts.md": {
     "hash": "df119430a39028fd44fedb08650bacd602d2ca06835c1911ef179c0d424edbcc",
@@ -452,8 +452,8 @@
     "version": "1.64.0-alpha"
   },
   "features/find-callees.md": {
-    "hash": "b535cbc74ab82f96828ff38f28ea085d08e91eb78f2c3f86a1d2b3f0c4b1d400",
-    "version": "1.55.0-alpha"
+    "hash": "c01b42a285e8c7ad954d7a1c45649be10fe454cf7e83d29d932b06323090cdb8",
+    "version": "1.65.0-alpha"
   },
   "features/find-dead-code.md": {
     "hash": "e93ae046a94858361553b8f33dfa442ca4fbc780b5df7ca8e4c09c26ef1c1a18",
@@ -968,12 +968,12 @@
     "version": "1.65.0-alpha"
   },
   "features/reverse-call-tree-clickable-messages-window.md": {
-    "hash": "432b017d86a81edde242a10e686b22dc46d77c42b42b65e769a9698933c20a78",
-    "version": "1.63.0-alpha"
+    "hash": "4261e81146f8a8524c5102c46ad3824495245d8f54bdaef85f85ae1eb7cb2684",
+    "version": "1.65.0-alpha"
   },
   "features/reverse-call-tree-who-calls-this-n-deep.md": {
-    "hash": "476d35092fd3cdf4ee51f7bf940c469228becbebbb9466f5f56a9f3e2646e9bd",
-    "version": "1.63.0-alpha"
+    "hash": "387a84f00c9b85e98e05c5779d102cd15ec222a994d88619a96ea787559fa893",
+    "version": "1.65.0-alpha"
   },
   "features/review-marker-remeasured.md": {
     "hash": "5816acc58d35a6af99866f7058deec5bcd2a8ad8f40b7e31cf16c10ef62feb09",
@@ -1032,8 +1032,8 @@
     "version": "1.65.0-alpha"
   },
   "features/show-in-call-graph.md": {
-    "hash": "cfa518c44888d6412bb46d9fb333567d59860fd79a733807c7d650d6c7db7c54",
-    "version": "1.63.0-alpha"
+    "hash": "876233f277b354f6ec823643f541dabb5f7a8ebf16aa572008228eb8128679af",
+    "version": "1.65.0-alpha"
   },
   "features/show-resolved-dbs-debug.md": {
     "hash": "fc7b23ffb493b9b3d566e479cef9a7b001854e5a8dae64f61204118d52576d92",

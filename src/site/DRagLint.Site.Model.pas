@@ -1093,7 +1093,7 @@ end;
 function CallersOfId(const pStore: ISymbolStore; pCache: TResolvedCache; pId: Int64; pRoutine: Boolean): TArray<TSiteCaller>;
 begin
   Result:= [];
-  for var RC in ResolvedCallersCached(pStore, pCache, pId) do
+  for var RC in ResolvedCallsOnly(ResolvedCallersCached(pStore, pCache, pId)) do { 1.68: the callers list shows calls, as in 1.65 }
   begin
     var C: TSiteCaller;
     C.CallerQName:= RC.EnclosingQName;

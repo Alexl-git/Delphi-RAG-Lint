@@ -734,7 +734,7 @@ begin
   var Id:= IntToStr(pRoutineId);
   var R:= FIndex.Query('SELECT (SELECT COUNT(*) FROM refs WHERE kind <> ''event-binding'' AND (symbol_id = ' + Id +  // dl:ok sql-injection-concat@128b -- REVIEWED 2026-11-17 v152 HBEVORD: read-only index query; Id is an Int64 and the name goes through QuotedStr (Sq)
     ' OR (symbol_id IS NULL AND name_text = ' + Sq(pMethod) + ' COLLATE NOCASE))) + ' +
-    '(SELECT COUNT(*) FROM call_edges WHERE target_symbol_id = ' + Id + ') AS n');
+    '(SELECT COUNT(*) FROM call_edges ce WHERE ce.target_symbol_id = ' + Id + ' AND ' + FIndex.CallsOnlySql('ce') + ') AS n');
   try
     Result:= if R.Count > 0 then R[0].I('n') else 0;
   finally

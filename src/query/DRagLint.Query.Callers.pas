@@ -116,6 +116,10 @@ type
     /// <summary>'certain' | 'ambiguous': the dispatch_edges confidence of the
     /// implements edge that links TargetQName to Via. Set on via rows only.</summary>
     ViaEdge    : string ;
+    /// <summary>1.68 READ168 (GitHub #24): CALL_EDGE_KIND_ADDRESS on a 'callback' row whose site owns
+    /// an ADDRESS call_edges row (the routine is assigned or passed there, not called); '' otherwise.
+    /// The CLI's --json adds "edge" only when it is set.</summary>
+    EdgeKind   : string ;
   end;
 
   /// <remarks>
@@ -675,7 +679,7 @@ const
     'JOIN files f    ON f.id = r.file_id ' +
     'LEFT JOIN symbols rt  ON rt.id  = ce.receiver_type_symbol_id ' +
     'LEFT JOIN symbols enc ON enc.id = r.enclosing_symbol_id ' +
-    'WHERE t.name = :n COLLATE NOCASE ' +
+    'WHERE t.name = :n COLLATE NOCASE AND %s ' +
     { A LIBRARY-bound site (RTL / VCL / DevExpress Assign) has no call_edges row: its target is
       refs.external_target and its type only refs.receiver_type_text. A site stored as both a 'call'
       and a 'member-access' row is deduplicated below by position. }
@@ -698,7 +702,7 @@ begin
   try
     Q.Connection:= TSQLiteSymbolStore(Obj).GetConnection;
     Q.ResourceOptions.MacroCreate:= False;
-    Q.SQL.Text:= SQL_SITES;
+    Q.SQL.Text:= Format(SQL_SITES, [CallsOnlyEdgeSql('ce', TSQLiteSymbolStore(Obj).HasCallEdgeKind)]); { 1.68: call sites only }
     Q.ParamByName('n' ).AsString:= Trim(AName);
     Q.ParamByName('n2').AsString:= Trim(AName);
     Q.Open;
@@ -804,6 +808,7 @@ begin
   Result.Resolution  := ResolutionOfConfidence(ARC.Confidence);
   Result.Mode        := ARC.Mode          ;
   Result.TargetQName := ATargetQName      ;
+  Result.EdgeKind    := ARC.EdgeKind      ;  { 1.68: '' for a call }
   { Line is the caller SYMBOL's own start line (routine-granular; the CLI's
     caller_line, omitted when the enclosing symbol is unknown). The site
     is CallSiteLine above. }
@@ -846,7 +851,7 @@ begin
         Todo.Enqueue(Link.OtherId);
         if Link.Kind <> 'implements' then Continue;
         First:= Length(Result);
-        for var RC in AStore.FindResolvedCallers(Link.OtherId) do
+        for var RC in ResolvedCallsOnly(AStore.FindResolvedCallers(Link.OtherId)) do
         begin
           Row:= RowOfCaller(AStore, RC, ImplName);
           Row.Via    := Link.OtherQName;
@@ -864,13 +869,28 @@ begin
   end; // try
 end; // function
 
-function ResolvedCallersForName(const AStore: ISymbolStore; const AName: string; AWithDispatch: Boolean): TQueryCallerRows;
-var
+{ 1.68 READ168 (GitHub #24): the EdgeKind of the ADDRESS row at APath:ALine, removed from ARows so
+  the caller appends only the address sites the by-name callback loop did not list; '' when none. }
+function TakeAddressRow(var ARows: TQueryCallerRows; const APath: string; ALine: Integer): string;
+begin
+  Result:= '';
+  for var I:= 0 to High(ARows) do
+    if SameText(ARows[I].FullPath, APath) and (ARows[I].CallSiteLine = ALine) then
+    begin
+      Result:= ARows[I].EdgeKind;
+      Delete(ARows, I, 1);
+      Exit;
+    end;
+end;
+
+function ResolvedCallersForName(const AStore: ISymbolStore; const AName: string; AWithDispatch: Boolean): TQueryCallerRows;var
   Targets     : TArray<TSymbol>;
   Row         : TQueryCallerRow;
   NameIsRoutine: Boolean       ;
+  AddressRows : TQueryCallerRows; { 1.68: rows of ADDRESS edges, reported as callback reaches }
 begin
   SetLength(Result, 0);
+  AddressRows:= nil;
   if (AStore = nil) or (Trim(AName) = '') then Exit;
 
   Targets:= AStore.FindSymbolsByExactName(AName);
@@ -881,6 +901,13 @@ begin
     var First: Boolean:= True;
     for var RC in RCallers do
     begin
+      { 1.68 READ168 (GitHub #24): an ADDRESS edge is not a call -- it is reported below as the
+        [callback] reach it was before 1.68 (same row, same place), marked "edge": "address". }
+      if RC.EdgeKind <> '' then
+      begin
+        AddressRows:= AddressRows + [RowOfCaller(AStore, RC, AName)];
+        Continue;
+      end;
       Row:= RowOfCaller(AStore, RC, T.QualifiedName);
       Row.FirstOfTarget:= First;
       First:= False;
@@ -967,9 +994,20 @@ begin
       Row.Confidence := 'callback'               ;
       Row.Resolution := RESOLUTION_NAME_ONLY     ;
       Row.TargetQName:= AName                    ;
+      Row.EdgeKind   := TakeAddressRow(AddressRows, CbWhere, CbRef.StartLine);
       SetLength(Result, Length(Result) + 1);  // dl:ok setlength-in-loop@ccdf -- result sets are small (callers of one symbol); growth by one is immaterial -- SLZ-S10 2026-11-22
       Result[High(Result)]:= Row;
     end; // for CbRef
+    { 1.68: an ADDRESS site the by-name loop above did not list (a member access, pO.Tick) is a
+      callback reach as well -- same shape, marked. }
+    for var AR in AddressRows do
+    begin
+      Row:= AR;
+      Row.Confidence:= 'callback';
+      Row.Resolution:= RESOLUTION_NAME_ONLY;
+      SetLength(Result, Length(Result) + 1);  // dl:ok setlength-in-loop@ccdf -- result sets are small (callers of one symbol); growth by one is immaterial
+      Result[High(Result)]:= Row;
+    end;
   finally
     ResolvedSites.Free;
     CallSites.Free;
@@ -1602,7 +1640,7 @@ function TArgClassifier.EdgesOf(AEnclosingId: Int64): TArray<TCallEdge>;
 begin
   if not FEdges.TryGetValue(AEnclosingId, Result) then
   begin
-    Result:= FStore.GetCallEdgesFromSymbol(AEnclosingId);
+    Result:= CallEdgesOnly(FStore.GetCallEdgesFromSymbol(AEnclosingId)); { 1.68: argument modes are a call's }
     FEdges.Add(AEnclosingId, Result);
   end;
 end;

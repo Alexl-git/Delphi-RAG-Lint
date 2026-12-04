@@ -292,6 +292,13 @@ EXCLUDE findhelpermembernamesinunit
 EXCLUDE findresolvedcallers
 EXCLUDE findunresolvednamecallers
 EXCLUDE getcalledgesfromsymbol
+# 1.68 READ168 (GitHub #24): the call_edges.edge_kind probe and the calls-only filters the query-side
+# readers apply (find-callees, find-callers, the tree verbs, the "calls" rules). Nothing in the resolve pass
+# calls them; they never decide what is WRITTEN.
+EXCLUDE hascalledgekind
+EXCLUDE calledgekindexists
+EXCLUDE calledgesonly
+EXCLUDE resolvedcallsonly
 EXCLUDE countcalledges
 # (dumpallcalledges was here until 2026-09-21; it is now in the manifest above,
 # because the purity stage loads the whole edge set through it.)

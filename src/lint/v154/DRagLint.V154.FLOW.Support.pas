@@ -1080,7 +1080,7 @@ begin
   try
     Query.Connection:= (FCtx.Store as TSQLiteSymbolStore).GetConnection;
     Query.SQL.Text  := 'SELECT r.start_line, r.start_col, e.target_symbol_id FROM refs r JOIN call_edges e ON e.ref_id = r.id ' +
-      'AND e.confidence = ''certain'' WHERE r.file_id = :f AND e.target_symbol_id IS NOT NULL';
+      'AND e.confidence = ''certain'' WHERE r.file_id = :f AND e.target_symbol_id IS NOT NULL AND ' + CallsOnlyEdgeSql('e', (FCtx.Store as TSQLiteSymbolStore).HasCallEdgeKind); { 1.68: calls only }
     Query.ParamByName('f').AsLargeInt:= FCtx.FileId;
     Query.Open;
     while not Query.Eof do
@@ -1272,7 +1272,7 @@ begin
     if MatchStr(Directive, FIXED_DIRECTIVES) then Exit;
   if (ASymbol.Kind not in [skProcedure, skFunction]) and MethodFixed(ASymbol) then Exit;
   Result:= HasRows('SELECT 1 FROM refs r WHERE r.name_text = :n COLLATE NOCASE AND r.kind <> ''call'' ' +
-    'AND NOT EXISTS (SELECT 1 FROM call_edges e WHERE e.ref_id = r.id) LIMIT 1', ASymbol.Name);
+    'AND NOT EXISTS (SELECT 1 FROM call_edges e WHERE e.ref_id = r.id AND ' + CallsOnlyEdgeSql('e', (FCtx.Store as TSQLiteSymbolStore).HasCallEdgeKind) + ') LIMIT 1', ASymbol.Name); { 1.68: an ADDRESS edge proves the value use }
 end;
 
 { ---- var-param-never-written ---- }
