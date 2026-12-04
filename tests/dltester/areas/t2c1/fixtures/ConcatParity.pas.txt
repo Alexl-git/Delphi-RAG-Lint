@@ -1,0 +1,89 @@
+unit ConcatParity;
+
+interface
+
+function ArrLocal(const AItems: TArray<string>): TArray<string>;
+function ArrResult(const AItems: TArray<string>): TArray<string>;
+procedure ArrVarParam(var pAcc: TArray<string>; const AItems: TArray<string>);
+procedure OpenArrLocal(const AItems: TArray<string>);
+procedure BytesLocal(const AItems: TArray<string>; const AChunk: TBytes);
+procedure VariantLocal(const AItems: TArray<string>; const AV: Variant);
+function StrJoin(const AItems: TArray<string>): string;
+
+implementation
+
+function ArrLocal(const AItems: TArray<string>): TArray<string>;
+var
+  Acc: TArray<string>;
+  One: TArray<string>;
+  S: string;
+begin
+  Acc := nil;
+  for S in AItems do
+  begin
+    One := [S];
+    Acc := Acc + One;
+  end;
+  Result := Acc;
+end;
+
+function ArrResult(const AItems: TArray<string>): TArray<string>;
+var
+  K: Integer;
+begin
+  Result := nil;
+  for K := 0 to 2 do
+    Result := Result + AItems;
+end;
+
+procedure ArrVarParam(var pAcc: TArray<string>; const AItems: TArray<string>);
+var
+  K: Integer;
+begin
+  for K := 0 to 2 do
+    pAcc := pAcc + AItems;
+end;
+
+procedure OpenArrLocal(const AItems: TArray<string>);
+var
+  Rows: array of string;
+  K: Integer;
+begin
+  Rows := nil;
+  for K := 0 to 2 do
+    Rows := Rows + AItems;
+  Writeln(Length(Rows));
+end;
+
+procedure BytesLocal(const AItems: TArray<string>; const AChunk: TBytes);
+var
+  Buf: TBytes;
+  S: string;
+begin
+  Buf := nil;
+  for S in AItems do
+    Buf := Buf + AChunk;
+  Writeln(Length(Buf));
+end;
+
+procedure VariantLocal(const AItems: TArray<string>; const AV: Variant);
+var
+  V: Variant;
+  S: string;
+begin
+  V := 0;
+  for S in AItems do
+    V := V + AV;
+  Writeln(V);
+end;
+
+function StrJoin(const AItems: TArray<string>): string;
+var
+  S: string;
+begin
+  Result := '';
+  for S in AItems do
+    Result := Result + S;
+end;
+
+end.

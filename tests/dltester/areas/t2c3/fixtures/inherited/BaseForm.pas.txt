@@ -1,0 +1,19 @@
+unit BaseForm;
+
+interface
+
+uses
+  Classes, Forms, LibA;
+
+type
+  TBaseForm = class(TForm)
+    btnA: TSrcA;
+    pnl: TBox;
+    btnN: TSrcA;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.

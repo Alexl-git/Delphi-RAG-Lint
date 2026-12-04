@@ -1,0 +1,20 @@
+unit Nest3DM;
+
+interface
+
+uses
+  System.Classes, LibA;
+
+type
+  TNest3DM = class(TDataModule)
+    tbl: TSrcTable;
+    fld: TSrcField;
+    sub: TSrcField;
+    plain: TPlainChild;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.

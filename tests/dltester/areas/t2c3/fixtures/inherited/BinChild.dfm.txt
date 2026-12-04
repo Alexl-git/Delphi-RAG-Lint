@@ -1,0 +1,5 @@
+inherited BinChild: TBinChild
+  inherited btnA: TSrcA
+    Caption = 'bd'
+  end
+end

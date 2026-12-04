@@ -1,0 +1,25 @@
+unit RCode;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, RMid;
+
+type
+  TRCode = class(TRMid)
+    procedure Touch;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TRCode.Touch;
+var
+  S: string;
+begin
+  S := rcode.Caption;
+  rcode.Caption := S + '!';
+end;
+
+end.

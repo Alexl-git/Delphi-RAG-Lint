@@ -1,0 +1,7 @@
+object HostForm: THostForm
+  inline fr1: TFrameA
+    inherited fx: TSrcA
+      Caption = 'h'
+    end
+  end
+end

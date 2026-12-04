@@ -1,0 +1,22 @@
+unit uTypeForm;
+
+interface
+
+uses
+  Vcl.Forms;
+
+type
+  TTypeForm = class(TForm)
+  public
+    procedure Go;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TTypeForm.Go;
+begin
+end;
+
+end.

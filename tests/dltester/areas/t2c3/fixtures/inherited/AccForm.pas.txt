@@ -1,0 +1,24 @@
+unit AccForm;
+
+interface
+
+uses
+  Classes, Forms, LibA, MidForm;
+
+type
+  TAccForm = class(TMidForm)
+    accOwn: TSrcA;
+    procedure Touch;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TAccForm.Touch;
+begin
+  btnA.Caption := 'x';
+  accOwn.Caption := 'y';
+end;
+
+end.

@@ -1,0 +1,11 @@
+unit uForm;
+
+interface
+
+type
+  TForm1 = class(TObject)
+  end;
+
+implementation
+
+end.

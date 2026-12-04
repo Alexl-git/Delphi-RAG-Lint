@@ -1,0 +1,10 @@
+# fixture cast library -- strict 7-bit ASCII, CRLF
+cast AssignGraphic
+  accepts TPicture
+  yields  TdxSmartGlyph
+  dfm     keep-bytes-if-compatible
+  dfmdata graphic
+  compat  png, bmp
+  pas     '{dst}.Assign({src});'
+  todo    'transfer the image from {src} by hand'
+end

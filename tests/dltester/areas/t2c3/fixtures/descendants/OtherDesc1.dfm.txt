@@ -1,0 +1,5 @@
+object Desc1F: TDesc1
+  object btnX: TSrcA
+    Caption = 'od'
+  end
+end

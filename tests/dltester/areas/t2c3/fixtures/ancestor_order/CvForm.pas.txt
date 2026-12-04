@@ -1,0 +1,10 @@
+unit CvForm;
+interface
+uses System.Classes, CvLib, CvFrame;
+type
+  TCvForm = class(TComponent)
+  public
+    Fr1: TCvFrame;
+  end;
+implementation
+end.

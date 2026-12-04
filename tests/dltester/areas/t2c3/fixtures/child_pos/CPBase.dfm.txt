@@ -1,0 +1,10 @@
+object CPBase: TCPBase
+  object tbl: TTable
+    object tblA: TStringField
+      FieldName = 'A'
+    end
+    object tblB: TStringField
+      FieldName = 'B'
+    end
+  end
+end

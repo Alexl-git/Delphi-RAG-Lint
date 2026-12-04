@@ -1,0 +1,26 @@
+unit ChLibNew;
+
+interface
+
+uses
+  System.Classes;
+
+type
+  TNewQ = class(TComponent)
+  private
+    FSql: string;
+    FSize: Integer;
+  published
+    property Statement: string read FSql write FSql;
+    property Size: Integer read FSize write FSize default 3;
+  end;
+  TNewF = class(TComponent)
+  private
+    FLen: Integer;
+  published
+    property DataLen: Integer read FLen write FLen default 0;
+  end;
+
+implementation
+
+end.

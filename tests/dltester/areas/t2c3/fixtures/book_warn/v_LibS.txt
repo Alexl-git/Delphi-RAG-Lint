@@ -1,0 +1,31 @@
+unit LibS;
+
+interface
+
+uses
+  System.Classes;
+
+type
+  TSrcDb = class(TComponent)
+  private
+    FDatabaseName: string;
+  published
+    property DatabaseName: string read FDatabaseName write FDatabaseName;
+  end;
+
+  TSrcTable = class(TComponent)
+  private
+    FDatabaseName: string;
+    FIndexName   : string;
+    FTableName   : string;
+    FNote        : string;
+  published
+    property DatabaseName: string read FDatabaseName write FDatabaseName;
+    property IndexName: string read FIndexName write FIndexName;
+    property TableName: string read FTableName write FTableName;
+    property Note: string read FNote write FNote;
+  end;
+
+implementation
+
+end.

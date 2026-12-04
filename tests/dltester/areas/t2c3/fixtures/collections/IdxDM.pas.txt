@@ -1,0 +1,17 @@
+unit IdxDM;
+
+interface
+
+uses
+  System.Classes, LibA;
+
+type
+  TIdxDM = class(TDataModule)
+    ds: TSrcSet;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.

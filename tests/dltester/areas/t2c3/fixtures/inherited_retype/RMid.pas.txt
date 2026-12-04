@@ -1,0 +1,16 @@
+unit RMid;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, RBase;
+
+type
+  TRMid = class(TRBase)
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.

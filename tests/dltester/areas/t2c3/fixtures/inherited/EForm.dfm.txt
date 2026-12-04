@@ -1,0 +1,7 @@
+inherited EForm: TEForm
+  object pnlNew: TBox
+    inherited btnA: TSrcA
+      Caption = 'e'
+    end
+  end
+end

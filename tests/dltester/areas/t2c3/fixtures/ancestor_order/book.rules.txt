@@ -1,0 +1,5 @@
+#convert CvLib.TOldField -> CvLib.TNewField, CvLib
+#link Size <- Size
+
+#convert CvLib.TOldQuery -> CvLib.TNewQuery, CvLib
+#link Sql <- Sql

@@ -1,0 +1,25 @@
+unit RShadow;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, LibA, RMid;
+
+type
+  TRShadow = class(TRMid)
+    procedure Touch;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TRShadow.Touch;
+var
+  rcode: TSrcA;
+begin
+  rcode := nil;
+  if rcode <> nil then rcode.Caption := 'local';
+end;
+
+end.

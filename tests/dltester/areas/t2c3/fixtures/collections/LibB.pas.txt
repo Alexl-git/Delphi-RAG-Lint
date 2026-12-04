@@ -1,0 +1,22 @@
+unit LibB;
+
+interface
+
+uses
+  System.Classes, LibA;
+
+type
+  TDstSet = class(TComponent)
+  private
+    FDefs: TMyDefs;
+    FIdx : TOtherDefs;
+    FTitle: string;
+  published
+    property Title: string read FTitle write FTitle;
+    property Defs: TMyDefs read FDefs write FDefs;
+    property Idx: TOtherDefs read FIdx write FIdx;
+  end;
+
+implementation
+
+end.

@@ -1,0 +1,29 @@
+unit LibT;
+
+interface
+
+uses
+  System.Classes;
+
+type
+  TDstConn = class(TComponent)
+  private
+    FConnectionName: string;
+  published
+    property ConnectionName: string read FConnectionName write FConnectionName;
+  end;
+
+  TDstTable = class(TComponent)
+  private
+    FConnectionName: string;
+    FIndexName     : string;
+    FTableName     : string;
+  published
+    property ConnectionName: string read FConnectionName write FConnectionName;
+    property IndexName: string read FIndexName write FIndexName;
+    property TableName: string read FTableName write FTableName;
+  end;
+
+implementation
+
+end.

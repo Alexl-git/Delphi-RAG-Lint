@@ -1,0 +1,5 @@
+inherited MidForm: TMidForm
+  inherited btnA: TSrcA
+    Caption = 'mid'
+  end
+end

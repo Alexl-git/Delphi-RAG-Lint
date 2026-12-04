@@ -1,0 +1,5 @@
+object ZFrame: TZFrame
+  object btnX: TSrcA
+    Caption = 'z'
+  end
+end

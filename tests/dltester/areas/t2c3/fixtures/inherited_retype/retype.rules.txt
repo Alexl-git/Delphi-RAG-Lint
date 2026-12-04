@@ -1,0 +1,5 @@
+#convert LibA.TSrcA -> LibB.TDstB, LibB
+#link Title <- Caption
+#link Hint <- Hint
+#link Size <- Size
+#default Color = 5

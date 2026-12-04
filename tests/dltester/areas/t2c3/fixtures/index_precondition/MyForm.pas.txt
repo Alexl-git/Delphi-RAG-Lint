@@ -1,0 +1,18 @@
+unit MyForm;
+
+interface
+
+uses
+  Classes, LibA;
+
+type
+  TMyForm = class(TForm)
+    btnTop: TSrcBtn;
+    btnDeep: TSrcBtn;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.

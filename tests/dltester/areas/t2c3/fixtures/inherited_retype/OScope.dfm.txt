@@ -1,0 +1,5 @@
+object OScope: TOScope
+  object obtn: TSrcA
+    Caption = 'o'
+  end
+end

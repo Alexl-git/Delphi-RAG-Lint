@@ -1,0 +1,6 @@
+#convert TOldBtn -> TNewBtn, NewUnit
+#link Font <- Font
+#link Text <- Caption
+#link Font.Size <- Font.Size
+#ignore Font.Color
+#link Glyph <- Glyph

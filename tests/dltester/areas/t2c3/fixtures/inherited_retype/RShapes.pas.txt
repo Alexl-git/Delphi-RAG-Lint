@@ -1,0 +1,55 @@
+unit RShapes;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, LibA, RMid;
+
+type
+  TRShapes = class(TRMid)
+    procedure SelfQ;
+    procedure WithB;
+    procedure Nested;
+    procedure WithOther;
+  end;
+
+  TStranger = class
+    procedure Use;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TRShapes.SelfQ;
+begin
+  Self.rbtn.Caption := 'self';
+end;
+
+procedure TRShapes.WithB;
+begin
+  with rbtn do
+    Caption := 'with';
+end;
+
+procedure TRShapes.Nested;
+  procedure Inner;
+  begin
+    rbtn.Caption := 'nested';
+  end;
+begin
+  Inner;
+end;
+
+procedure TRShapes.WithOther;
+begin
+  with TObject.Create do
+    rcode.Caption := 'withother';
+end;
+
+procedure TStranger.Use;
+begin
+  rbtn.Caption := 'stranger';
+end;
+
+end.

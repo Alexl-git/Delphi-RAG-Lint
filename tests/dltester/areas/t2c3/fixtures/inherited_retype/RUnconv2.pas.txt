@@ -1,0 +1,22 @@
+unit RUnconv2;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, RMid;
+
+type
+  TRUnconv2 = class(TRMid)
+    procedure Touch;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TRUnconv2.Touch;
+begin
+  ubtn.Caption := 'u';
+end;
+
+end.

@@ -1,0 +1,28 @@
+run_doc_no_self_usedin.ps1 -> DLT.D2b4.DocNoSelfUsedin
+run_doc_no_todo.ps1 -> DLT.D2b4.DocNoTodo
+run_doc_orphan_param_keeps_bytes.ps1 -> DLT.D2b4.DocOrphanParamKeepsBytes
+run_doc_overload_idempotent.ps1 -> DLT.D2b4.DocOverloadIdempotent
+run_doc_overload_impl_attach.ps1 -> DLT.D2b4.DocOverloadImplAttach
+run_doc_para_seealso_containment.ps1 -> DLT.D2b4.DocParaSeealsoContainment
+run_doc_para_wrapping_guard.ps1 -> DLT.D2b4.DocParaWrappingGuard
+run_doc_returns_and_callers.ps1 -> DLT.D2b4.DocReturnsAndCallers
+run_doc_returns_type_guard.ps1 -> DLT.D2b4.DocReturnsTypeGuard
+run_doc_returns.ps1 -> DLT.D2b4.DocReturns
+run_doc_skip_accessors.ps1 -> DLT.D2b4.DocSkipAccessors
+run_doc_stale_anchor_reindex_file_only.ps1 -> DLT.D2b4.DocStaleAnchorReindexFileOnly
+run_doc_unit_name_extension_segment.ps1 -> DLT.D2b4.DocUnitNameExtensionSegment
+run_doc_unit_repeated_refused.ps1 -> DLT.D2b4.DocUnitRepeatedRefused
+run_doc_unit_stale_callee_refused.ps1 -> DLT.D2b4.DocUnitStaleCalleeRefused
+run_doc_used_in_classes.ps1 -> DLT.D2b4.DocUsedInClasses
+run_docdrift_fix_removal.ps1 -> DLT.D2b4.DocdriftFixRemoval
+run_docs_manifest_roundtrip.ps1 -> DLT.D2b4.DocsManifestRoundtrip
+
+SKIPPED
+run_docregions_equivalence.ps1 -- needs the REAL project DBs (DataCopy / YADF / TableTools) and an archived pre-split engine (DL_DOCREGIONS_OLD_EXE); it SKIPs (exit 77) without it
+run_docs_sync_guard.ps1 -- repo-docs guard (README / AI-USAGE / --help vs rules and verbs; 1805 lines) that reads the whole repo and the deployed engine banner; belongs with the repo guards, not a fixture twin
+
+SKIP-ONLY
+DLT.D2b4.DocParaWrappingGuard.ControlSeealsoNotWrapped -- Assert.Pass('SKIP ...') when the fixture emits no seealso (the runner only printed a NOTE); measured 2026-12-03: the fixture DOES emit 3 seealso lines, so the control runs and is not skipped today
+
+NOTES
+Util units: DLT.D2b4.Util (TD4). Engine runs are SPAWNED (private engine); the index of every fixture is also spawned so the resolver version of DB and retrying engine agree (an in-process index by the 1.65 tester made the 1.64 engine refuse the stale-anchor retry).

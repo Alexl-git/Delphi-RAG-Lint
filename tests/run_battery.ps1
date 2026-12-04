@@ -1016,6 +1016,19 @@ $growthOk = ($LASTEXITCODE -eq 0)
 Write-Host $growthOut.TrimEnd()
 if (Test-Path -LiteralPath $growthSnap) { [IO.File]::Delete($growthSnap) }
 $green = ($fail.Count -eq 0 -and $timeout.Count -eq 0 -and $growthOk)
+# 1.66 DTEST-HYG (PLAN-dltester-temp-hygiene-and-progress section 2): one line per runner into the
+# results.tsv every DLTester writes, framed by RUN-START / RUN-END, so one file answers "what failed".
+. (Join-Path $repoRoot 'tests\autotest\lib\ResultsTsv.ps1')
+$tsvRun = 'battery-{0:yyyyMMdd-HHmmss}-{1}' -f (Get-Date).Add(-$sw.Elapsed), $PID
+$tsvLines = @(Format-ResultsTsvLine (Get-Date).Add(-$sw.Elapsed) $tsvRun 'run_battery.ps1' '-' 'RUN-START' '-' 0 ('total={0} pid={1}' -f $results.Count, $PID))
+foreach ($r in $results) {
+  $o = @{ PASS = 'PASS'; SKIP = 'SKIP' }[$r.State]; if (-not $o) { $o = 'FAIL' }
+  $area = (Split-Path -Parent $r.Runner) -replace '^tests[\\/]', ''; if (-not $area) { $area = '-' }
+  $tsvLines += Format-ResultsTsvLine (Get-Date) $tsvRun 'run_battery.ps1' $area $r.Runner $o ([long]($r.Seconds * 1000)) ($(if ($o -eq 'PASS') { '' } else { '{0} exit={1} log={2}' -f $r.State, $r.ExitCode, $r.Log }))
+}
+$tsvMs = $sw.ElapsedMilliseconds
+$tsvLines += Format-ResultsTsvLine (Get-Date) $tsvRun 'run_battery.ps1' '-' 'RUN-END' '-' $tsvMs ('total={0} pass={1} fail={2} skip={3} ms={4} exit={5}' -f $results.Count, $pass, ($fail.Count + $timeout.Count), $skip.Count, $tsvMs, $(if ($green) { 0 } else { 1 }))
+$null = Add-ResultsTsvLines $tsvLines
 Write-BatteryBanner `
   $(if (-not $green) { 'BATTERY FINISHED -- RED' } elseif ($skip.Count -gt 0) { "BATTERY FINISHED -- GREEN, $($skip.Count) SKIPPED" } else { 'BATTERY FINISHED -- ALL GREEN' }) `
   $(if ($green) { 'Green' } else { 'Red' }) `

@@ -1,0 +1,62 @@
+unit uGen;
+
+interface
+
+function Accumulate(ACount: Integer): Integer;
+function PickLabel(AKind: Integer): string;
+procedure Sweep(AFlag: Boolean);
+
+implementation
+
+uses
+  System.SysUtils;
+
+function Accumulate(ACount: Integer): Integer;
+var
+  I, Total, Seen: Integer;
+begin
+  Total := 0;
+  for I := 0 to ACount - 1 do
+  begin
+    if I mod 2 = 0 then
+      Seen := I
+    else
+      Total := Total + I;
+    if Total > 100 then
+      Total := Total - Seen;
+  end;
+  Result := Total;
+end;
+
+function PickLabel(AKind: Integer): string;
+var
+  S: string;
+  I: Integer;
+begin
+  for I := 0 to AKind do
+  begin
+    if I = 3 then
+      S := 'three';
+    if I = 7 then
+      Result := S;
+  end;
+  Result := 'none';
+end;
+
+procedure Sweep(AFlag: Boolean);
+var
+  Buf: string;
+  N: Integer;
+begin
+  N := 0;
+  while N < 10 do
+  begin
+    if AFlag then
+      Buf := IntToStr(N);
+    Inc(N);
+  end;
+  if Buf = '' then
+    Exit;
+end;
+
+end.

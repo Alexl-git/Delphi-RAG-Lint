@@ -1,0 +1,23 @@
+unit CodeOnly;
+
+interface
+
+uses
+  Classes, Forms, LibA, AncForm;
+
+type
+  TCodeOnly = class(TAncForm)
+    procedure Touch;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TCodeOnly.Touch;
+begin
+  Tag := 1;
+  btnX.Caption := 'c';
+end;
+
+end.

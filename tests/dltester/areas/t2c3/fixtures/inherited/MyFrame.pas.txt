@@ -1,0 +1,17 @@
+unit MyFrame;
+
+interface
+
+uses
+  Classes, Forms, LibA;
+
+type
+  TMyFrame = class(TFrame)
+    fbtn: TSrcA;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.

@@ -1,0 +1,7 @@
+object TwinHost: TTwinHost
+  inline od: TDesc1
+    inherited btnX: TSrcA
+      Caption = 'th'
+    end
+  end
+end

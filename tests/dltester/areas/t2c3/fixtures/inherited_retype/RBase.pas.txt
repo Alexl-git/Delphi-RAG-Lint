@@ -1,0 +1,21 @@
+unit RBase;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, LibA, LibB;
+
+type
+  TRBase = class(TForm)
+    rbtn: TDstB;
+    rpnl: TBox;
+    rnest: TDstB;
+    rcode: TDstB;
+    ubtn: TSrcA;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.

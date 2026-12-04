@@ -1,0 +1,4 @@
+inherited Other: TOther
+  inherited pnl: TBox
+  end
+end

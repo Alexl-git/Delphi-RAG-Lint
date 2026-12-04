@@ -2,8 +2,10 @@ unit DLT.WorkDir;
 
 /// <summary>Per-test scratch folders under ONE per-run root, so the battery's
 /// TEMP-growth guard is structural (PLAN-DTEST 3.3 DLTest.WorkDir).</summary>
-/// <remarks>Root = %TEMP%\dltester-&lt;pid&gt;; removed at unit finalization unless
-/// DL_KEEP_WORKDIR=1 (the same switch the PowerShell runners honour). Thread-safe.</remarks>
+/// <remarks>Root = &lt;DLT.Temp run root&gt;\work (since DTEST-HYG, 1.66; was
+/// %TEMP%\dltester-&lt;pid&gt;): the run end deletes it with the run root, so a folder a
+/// fixture forgets to Drop never outlives the run. DLTESTER_KEEP_TEMP=1 (DLT.Temp) keeps
+/// only failed tests' TDLTemp.NewTestDir folders. Thread-safe.</remarks>
 
 interface
 
@@ -18,8 +20,8 @@ type
     /// <summary>Removes a folder made by New (best effort: a file a straggler holds stays).</summary>
     /// <param name="pDir">The folder; '' is ignored.</param>
     class procedure Drop(const pDir: string);
-    /// <summary>The per-run root all New folders sit under.</summary>
-    /// <returns>The absolute root path (created on first use).</returns>
+    /// <summary>The per-run folder all New folders sit under: &lt;DLT.Temp run root&gt;\work.</summary>
+    /// <returns>The absolute path (created on first use, with the DLT.Temp run).</returns>
     class function Root: string;
     /// <summary>Writes a source fixture: 7-bit ASCII, every line ending normalised to CRLF.</summary>
     /// <param name="pPath">Target file; its folder must exist.</param>
@@ -47,30 +49,18 @@ uses
   Winapi.Windows,
   System.SysUtils,
   System.Classes,
-  System.IOUtils;
+  System.IOUtils,
+  DLT.Temp;
 
 const
   GUID_TAG_START = 1; { after the opening brace of TGUID.ToString }
   GUID_TAG_LEN = 8;
   MAX_ASCII = $7F;
 
-var
-  GRoot: string;
-  GLock: TObject;
-
 class function TDLWorkDir.Root: string;
 begin
-  TMonitor.Enter(GLock);
-  try
-    if GRoot = '' then
-    begin
-      GRoot:= TPath.Combine(TPath.GetTempPath, Format('dltester-%d', [GetCurrentProcessId]));
-      TDirectory.CreateDirectory(GRoot);
-    end;
-    Result:= GRoot;
-  finally
-    TMonitor.Exit(GLock);
-  end;
+  Result:= TPath.Combine(TDLTemp.Run.Root, 'work');
+  TDirectory.CreateDirectory(Result);
 end;
 
 class function TDLWorkDir.New(const pTag: string): string;
@@ -82,11 +72,10 @@ end;
 class procedure TDLWorkDir.Drop(const pDir: string);
 begin
   if (pDir = '') or not TDirectory.Exists(pDir) then Exit;
-  if GetEnvironmentVariable('DL_KEEP_WORKDIR') = '1' then Exit;
   try
     TDirectory.Delete(pDir, True);
   except
-    { A straggler holds a file: say so (the run-root sweep at exit retries), never fail the test. }
+    { A straggler holds a file: say so (the run end deletes the root again), never fail the test. }
     on E: EInOutError do Writeln(ErrOutput, 'DLT.WorkDir: kept ', pDir, ' -- ', E.Message);
   end;
 end;
@@ -125,12 +114,5 @@ begin
     S.Free;
   end;
 end;
-
-initialization
-  GLock:= TObject.Create;
-
-finalization
-  if GRoot <> '' then TDLWorkDir.Drop(GRoot);
-  GLock.Free;
 
 end.

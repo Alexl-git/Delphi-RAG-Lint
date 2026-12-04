@@ -1,0 +1,5 @@
+object CvFrame: TCvFrame
+  object Q: TOldQuery
+    Sql = 'select 3'
+  end
+end

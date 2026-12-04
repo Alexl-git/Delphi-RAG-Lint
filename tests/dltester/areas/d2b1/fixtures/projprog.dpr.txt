@@ -1,0 +1,5 @@
+program projprog;
+uses
+  projmid, projmid2;
+begin
+end.

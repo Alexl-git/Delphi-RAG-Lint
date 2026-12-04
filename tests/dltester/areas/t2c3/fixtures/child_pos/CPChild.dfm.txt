@@ -1,0 +1,12 @@
+inherited CPChild: TCPChild
+  inherited tbl: TTable
+    object tblN: TStringField [0]
+      FieldName = 'N'
+    end
+    inherited tblB: TStringField [1]
+      DisplayLabel = 'bee'
+    end
+  end
+  object own2: TTable [0]
+  end
+end

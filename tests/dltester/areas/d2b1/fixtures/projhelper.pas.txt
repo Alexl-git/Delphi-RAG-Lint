@@ -1,0 +1,4 @@
+unit projhelper;
+interface
+implementation
+end.

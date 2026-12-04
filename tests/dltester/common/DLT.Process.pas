@@ -185,8 +185,8 @@ begin
   var CmdLine: string:= QuoteArg(pExe);
   for var A: string in pArgs do CmdLine:= CmdLine + ' ' + QuoteArg(A);
   var Tag: string:= Format('dltester-p%d-%s', [GetCurrentProcessId, TDLWorkDir.UniqueTag]);
-  var OutPath: string:= TPath.Combine(TPath.GetTempPath, Tag + '.out');
-  var ErrPath: string:= TPath.Combine(TPath.GetTempPath, Tag + '.err');
+  var OutPath: string:= TPath.Combine(TDLWorkDir.Root, Tag + '.out');
+  var ErrPath: string:= TPath.Combine(TDLWorkDir.Root, Tag + '.err');
   Job:= CreateJobObjectW(nil, nil);
   if Job = 0 then RaiseLastOSError;
   try

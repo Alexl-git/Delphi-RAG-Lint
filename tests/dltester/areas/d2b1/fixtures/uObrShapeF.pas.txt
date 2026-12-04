@@ -1,0 +1,98 @@
+unit uObrShapeF;
+interface
+procedure OverwrittenInTryExcept(const F: string);
+procedure TryFinallyTwin(const F: string);
+procedure NeverReadAfterTry(const F: string);
+procedure HandlerContinues(const F: string);
+procedure GenuineDead(const F: string);
+implementation
+uses System.SysUtils, System.Classes;
+
+{ SHAPE F. The only overwrite is inside the try body and the handler never
+  mentions XT, so on the exception path the post-try read observes the nil.
+  MUST BE SILENT. }
+procedure OverwrittenInTryExcept(const F: string);
+var
+  XT: TStringList;
+begin
+  XT := nil;
+  try
+    XT := TStringList.Create;
+    XT.Add(F);
+  except
+    Writeln('boom');
+  end;
+  if XT <> nil then
+    Writeln(XT.Count);
+end;
+
+{ POSITIVE CONTROL 1 -- the try..FINALLY twin. Structurally identical to the
+  case above except for the handler keyword. MUST STILL FIRE: the exception
+  propagates past a finally, so `if YF <> nil` is unreachable on that path and
+  the pre-try store really is dead. This is the except-only distinction. }
+procedure TryFinallyTwin(const F: string);
+var
+  YF: TStringList;
+begin
+  YF := nil;
+  try
+    YF := TStringList.Create;
+    YF.Add(F);
+  finally
+    Writeln('done');
+  end;
+  if YF <> nil then
+    Writeln(YF.Count);
+end;
+
+{ POSITIVE CONTROL 2 -- overwritten inside a try..except body, but ZN is never
+  read after the try. MUST STILL FIRE: with no post-try read, no exception path
+  observes the pre-try store, so there is nothing for it to protect. This is the
+  conjunct that stops shape F becoming "a try follows". }
+procedure NeverReadAfterTry(const F: string);
+var
+  ZN: TStringList;
+begin
+  ZN := nil;
+  try
+    ZN := TStringList.Create;
+    ZN.Add(F);
+    ZN.Free;
+  except
+    Writeln('boom');
+  end;
+  Writeln(F);
+end;
+
+{ POSITIVE CONTROL 3 -- the handler ends in an unconditional Continue, so the
+  post-try read is unreachable on the exception path exactly as it would be
+  under a finally. MUST STILL FIRE. Reduced from the real site this control was
+  written for, DRagLint.Lint.RuleCatalog.pas:459. }
+procedure HandlerContinues(const F: string);
+var
+  Raw: string ;
+  I  : Integer;
+begin
+  for I := 1 to 3 do
+  begin
+    Raw := '';
+    try
+      Raw := F + IntToStr(I);
+    except
+      Continue;
+    end;
+    Writeln(Raw);
+  end;
+end;
+
+{ POSITIVE CONTROL 4 -- an ordinary dead store, no try anywhere. MUST fire. }
+procedure GenuineDead(const F: string);
+var
+  N: Integer;
+begin
+  N := 1;
+  N := Length(F);
+  Writeln(N);
+end;
+
+end.

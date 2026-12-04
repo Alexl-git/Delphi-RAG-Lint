@@ -1,0 +1,13 @@
+#convert LibA.TSrcVal -> LibB.TDstVal, LibB
+#link Flag <- Flag
+#link Mode <- Mode
+#link Opts <- Opts
+#link Count <- Count
+#link Ratio <- Ratio
+#link Text <- Text
+#link Memo <- Memo
+#link Ch <- Ch
+#link Data <- Data
+#link Defs.Items.Name <- Defs.Items.Name
+#link Defs.Items.Size <- Defs.Items.Size
+#link Sub.Level <- Sub.Level

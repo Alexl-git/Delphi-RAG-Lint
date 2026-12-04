@@ -1,0 +1,17 @@
+unit TwinHost;
+
+interface
+
+uses
+  Classes, Forms, LibA, OtherDesc1;
+
+type
+  TTwinHost = class(TForm)
+    od: TDesc1;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.

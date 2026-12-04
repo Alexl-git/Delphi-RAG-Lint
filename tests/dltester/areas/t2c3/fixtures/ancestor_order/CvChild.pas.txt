@@ -1,0 +1,8 @@
+unit CvChild;
+interface
+uses System.Classes, CvLib, CvBase;
+type
+  TCvChild = class(TCvBase)
+  end;
+implementation
+end.

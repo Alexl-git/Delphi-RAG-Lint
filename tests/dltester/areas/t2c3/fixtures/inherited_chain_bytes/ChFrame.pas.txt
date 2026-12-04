@@ -1,0 +1,17 @@
+unit ChFrame;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, ChLibOld;
+
+type
+  TChFrame = class(TFrame)
+    Qf: TOldQ;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.
