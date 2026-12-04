@@ -1281,6 +1281,7 @@ uses
   DRagLint.Lint.ReviewMarker,
   DRagLint.FieldRepo.HandlersRegions,
   DRagLint.FieldRepo.OrmLegacyForm,
+  Winapi.Windows,
   System.IOUtils,
   System.StrUtils,
   System.RegularExpressions,
@@ -5519,6 +5520,23 @@ begin
   TFile.Copy(pFileName, pFileName + Format('.BCK%d', [N]));
 end;
 
+{ ORMN166 N2: the bytes go into a new file beside the target, then one rename replaces the target: whatever fails, the old unit
+  is complete and no temporary file stays. }
+procedure WriteFileThroughTemp(const pFileName: string; const pBytes: TBytes);
+var
+  VTmp: string;
+begin
+  VTmp:= pFileName + '.' + TGUID.NewGuid.ToString.Trim(['{', '}']) + '.tmp';
+  try
+    TFile.WriteAllBytes(VTmp, pBytes);
+    if not MoveFileEx(PChar(VTmp), PChar(pFileName), MOVEFILE_REPLACE_EXISTING or MOVEFILE_WRITE_THROUGH) then
+      RaiseLastOSError;
+  except
+    System.SysUtils.DeleteFile(VTmp);
+    raise;
+  end;
+end;
+
 function ApplyOrmChanges(const pChanges: TArray<TOrmFileChange>; pBackup: Boolean): Integer;
 var
   C: TOrmFileChange;
@@ -5531,7 +5549,7 @@ begin
     if pBackup and TFile.Exists(C.FileName) then
       BackupFile(C.FileName);
     TDirectory.CreateDirectory(ExtractFilePath(C.FileName));
-    TFile.WriteAllBytes(C.FileName, TEncoding.ASCII.GetBytes(C.NewText));
+    WriteFileThroughTemp(C.FileName, TEncoding.ASCII.GetBytes(C.NewText));
     Inc(Result);
   end;
 end;

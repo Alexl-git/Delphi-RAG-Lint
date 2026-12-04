@@ -503,6 +503,27 @@ begin
   Result:= True;
 end;
 
+{ ORMN166: the repo flags the ORM generator verbs read, and which verb does not take which. A flag of another repo verb (backup,
+  regen, enum-gen ...) is taken by no ORM verb; the rest is taken by the verbs that read it (CLI.Repo RepoOrmVerb). }
+const
+  EXIT_UNKNOWN_FLAG = 3; { the code of the global "Unknown argument" refusal }
+  OTHER_VERB_FLAGS: array[0..14] of string = ('--backup-dir', '--backup-name', '--verify', '--keep', '--impl', '--plan-dir', '--seed-dir',
+    '--backup-manifest', '--for-swap', '--discard', '--legacy', '--map', '--to-bytetag', '--before', '--after');
+
+{ The first flag on the command line that pSub does not take, or ''. gen-orm reads none of --overwrite-edited (update-orm),
+  --include-edited (adopt-regions), --fix-callers (upgrade-orm-headers), --tests-dir (gen-orm-tests). }
+function UnsupportedOrmFlag(const pSub: string): string;
+var
+  I: Integer;
+begin
+  Result:= '';
+  for I:= 1 to ParamCount do
+  begin
+    if MatchText(ParamStr(I), OTHER_VERB_FLAGS) then Exit(ParamStr(I));
+    if SameText(pSub, 'gen-orm') and MatchText(ParamStr(I), ['--overwrite-edited', '--include-edited', '--fix-callers', '--tests-dir']) then
+      Exit(ParamStr(I));
+  end;
+end;
 { 1.52 TTGEN, 1.54 TT-GENFIX: the generator verbs; dry run (diff) unless --apply. 1.65 ORMT-B: adopt-regions (T4) and
   --json (T7): one JSON plan document on stdout, whatever the exit code. }
 function RepoOrmVerb(const pSub, pPath: string; pJson: Boolean): Integer;
@@ -510,6 +531,12 @@ var
   Opt: TOrmVerbOptions;
   Lines: TStringList;
 begin
+  var BadFlag:= UnsupportedOrmFlag(pSub);
+  if BadFlag <> '' then
+  begin
+    Writeln(ErrOutput, 'error[unknown-flag]: Unknown argument: ', BadFlag, ' (repo ', pSub, ' does not take it)');
+    Exit(EXIT_UNKNOWN_FLAG);
+  end;
   Opt:= Default(TOrmVerbOptions);
   Opt.Sub:= pSub;
   Opt.RepoPath:= pPath;
