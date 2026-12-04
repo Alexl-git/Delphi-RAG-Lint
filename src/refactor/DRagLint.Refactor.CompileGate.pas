@@ -398,8 +398,10 @@ function RunBounded(const pWhat, pCmd, pOutFile: string; pTimeoutMs: Cardinal; o
 /// Every caller still needs its own seam variable; this only widens WHERE a seam may act.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.CycleFix.BreakSeam (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.CycleFix.ChildExe (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.CycleFix.PrepareChildOutput (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.CycleFix.ProbeSpec (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.FixEditsUnderTestSeam (DRagLint.CLI.pas) (+6 more)</para>
-/// <para>Calls: ExpandFileName, GetEnvironmentVariable, IncludeTrailingPathDelimiter, StartsText</para>
+/// <para>Calls: DRagLint.Refactor.CompileGate.IsUnderTemp.Under, DRagLint.Refactor.CompileGate.LongSpelling, GetEnvironmentVariable, IncludeTrailingPathDelimiter, StartsText</para>
 /// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Refactor.CompileGate.IsUnderTemp.Under"/>
+/// <seealso cref="DRagLint.Refactor.CompileGate.LongSpelling"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsUnderTemp(const pPath: string): Boolean;
