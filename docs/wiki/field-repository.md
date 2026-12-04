@@ -104,21 +104,6 @@ still updates the other regions of the unit, lists it as
   `WARNING: <file>: region <id> is hand-edited ...  Overwrite it with the generated code? YES overwrite / NO keep it for now [y/N]`.
   A pipe, a file or no console (a script, an agent, the IDE menu command) never waits: the region is kept and refused.
 
-### Hand code in a region without a hash (1.66, ORM redo T3)
-
-A marker without a hash cannot tell a hand edit by its hash, so `update-orm` reads the body line by line. A line is
-generator output when (1) it appears in the generated body under the OrmLegacyForm equivalences (identifier case, `pX`
-parameters, `end; // procedure` tails, autodoc lines, `QRYLoad` / `FQryLoad` field names, `[Inject]` spellings; the
-statement may be wrapped differently), or (2) it is one of the named TableTools line forms of that region
-(`ORM_LEGACY_LINE_FORMS`: `/// Summary here` placeholders, `fX:= X;` in 4, `X:= fX;` in 6, `fX:= Value.X;` in 5,
-`GetZNAME` / `SetZNAME`, the `if STmp <> '' then ...` key check of 8 / 9, `Result:= QRYLoad.RecordCount > 0;`, the
-client key guards and `CL-NEXTID` line). Any other line -- a hand statement, a changed string, a hand comment -- is hand
-code: the region is kept byte for byte (still without a hash) and listed as
-`<file>: REFUSED region <id>, hand code in a region without a hash (<n> line(s) no generator form writes, the first: <line>); kept -- --overwrite-edited <id> overwrites it`.
-`--overwrite-edited` and the console question decide it like a hand-edited region. Before 1.66 such a region was
-overwritten without a word. A column whose type changed or that left the repository also shows up here: review it, then
-`--overwrite-edited`.
-
 A kept region counts as REFUSED for the exit code on purpose: the run left generated code stale, and a script must see
 that. An intact region of an older generation (its hash matches its body) is overwritten as before.
 

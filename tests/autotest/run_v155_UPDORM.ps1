@@ -75,7 +75,7 @@ try {
   $uu = Join-Path $o 'uORDERS.PAS'
   $hand = "    {`$REGION 'DB-RAD 99'}`r`n    // hand code TableTools would have emptied`r`n    procedure Mine;`r`n    {`$ENDREGION 'DB-RAD 99'}`r`n"
   $iold = "unit iORDERS;`r`n`r`ninterface`r`n`r`ntype`r`n  ImcORDERS = interface`r`n    ['{7C0D8F0B-3B8C-4F3B-9D36-6B1C0B1F5A11}']`r`n" +
-    "    {`$REGION 'DB-RAD 2'}`r`n    /// <summary>`r`n    /// Summary here`r`n    /// </summary>`r`n    {`$ENDREGION 'DB-RAD 2'}`r`n" + $hand + "  end;`r`n`r`nimplementation`r`n`r`nend.`r`n"
+    "    {`$REGION 'DB-RAD 2'}`r`n    stale;`r`n    {`$ENDREGION 'DB-RAD 2'}`r`n" + $hand + "  end;`r`n`r`nimplementation`r`n`r`nend.`r`n"
   WriteText $iu $iold
   function Update([string[]]$more) { Run (@('repo', 'update-orm', '--repo', $rp, '--code-dir', $o, '--table', 'ORDERS', '--no-backup') + $more) }
 
@@ -83,7 +83,7 @@ try {
   $inew = ReadText $iu
   Check 'U1 an unknown region beside a known one: exit 0, no REFUSED, the unknown region kept, region 2 regenerated' (($r.Code -eq 0) -and
     ($r.Out -notmatch 'REFUSED') -and ($r.Out -match '1 changed') -and $inew.Contains($hand) -and ($inew -cne $iold) -and
-    ((Outside2 $inew) -ceq (Outside2 $iold)) -and -not $inew.Contains('Summary here')) $r.Out
+    ((Outside2 $inew) -ceq (Outside2 $iold)) -and -not $inew.Contains('stale;')) $r.Out
   $h = Hash $iu
   $r = Update @('--apply')
   Check 'U2 a second run writes nothing' (($r.Code -eq 0) -and ($r.Out -match '1 unchanged') -and ((Hash $iu) -eq $h)) $r.Out

@@ -123,8 +123,7 @@ try {
     $stale = [regex]::Replace($stale, "(?s)(\{\`$REGION 'DB-RAD $id)(?: hash=[0-9a-f]{16})?('\}\r\n).*?(\{\`$ENDREGION 'DB-RAD $id'\})", "`$1`$2  // stale`r`n`$3")
   }
   WriteText (Join-Path $uo 'uORDERS.PAS') $stale
-  # 1.66 ORMT2-E: '// stale' in a region without a hash is hand code now; --overwrite-edited all keeps this case about regeneration
-  $r = Run @('repo', 'update-orm', '--repo', $rp, '--code-dir', $uo, '--table', 'ORDERS', '--no-backup', '--apply', '--overwrite-edited', 'all')
+  $r = Run @('repo', 'update-orm', '--repo', $rp, '--code-dir', $uo, '--table', 'ORDERS', '--no-backup', '--apply')
   $un = ReadText (Join-Path $uo 'uORDERS.PAS')
   Check 'U1 update-orm regenerates stale regions 3 / 16 / 17, exit 0' (($r.Code -eq 0) -and ($stale -match '// stale') -and ($un -notmatch '// stale') -and
     ((Region $un '3') -ceq $r3) -and ((Region $un '16') -ceq $r16) -and ((Region $un '17') -ceq $r17)) $r.Out
