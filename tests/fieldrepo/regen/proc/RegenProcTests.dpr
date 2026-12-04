@@ -483,6 +483,95 @@ begin
   TestRebuild(vSourceFile);
 end;
 
+{ ---- C: lane v166 RG-C -- legacy UDF declarations and orphaned grants (found by the ORM3 rehearsal) ---- }
+
+function UdfArg(pPosition, pMechanism, pType, pSubType, pLength, pScale, pPrecision: Integer; const pCharset: string;
+  pBytes: Integer): TRgUdfArg;
+begin
+  Result.Position := pPosition;
+  Result.Mechanism := pMechanism;
+  Result.FieldType := pType;
+  Result.SubType := pSubType;
+  Result.Length := pLength;
+  Result.Scale := pScale;
+  Result.Precision := pPrecision;
+  Result.Charset := pCharset;
+  Result.BytesPerChar := pBytes;
+end;
+
+procedure TestRgcLegacy;
+var
+  VSql, VWhy: string;
+  VOk: Boolean;
+  VExtract, VAlt: TRgExtract;
+  VUdf, VProc: TRgObject;
+  VStatements: TArray<string>;
+  VFacts: TArray<TRgFact>;
+  VKnown: TArray<string>;
+  VHasExternal: Boolean;
+begin
+  { catalog rows exactly as the ORM3 copy holds them (RDB$FUNCTION_ARGUMENTS, probe 2026-12-03); args out of order }
+  VOk := UdfDeclaration('SUBSTR', 'ib_udf', 'IB_UDF_substr', 0, [UdfArg(2, 1, 7, 0, 2, 0, 0, '', 1),
+    UdfArg(0, -1, 40, 0, 1020, 0, 0, 'UTF8', 4), UdfArg(1, 5, 40, 0, 1020, 0, 0, 'UTF8', 4), UdfArg(3, 1, 7, 0, 2, 0, 0, '', 1)], VSql, VWhy);
+  Check('C1 SUBSTR: FREE_IT return, NULL argument, CSTRING length in characters + charset', VOk and (VSql =
+    'DECLARE EXTERNAL FUNCTION "SUBSTR" CSTRING(255) CHARACTER SET UTF8 NULL, SMALLINT, SMALLINT RETURNS CSTRING(255) ' +
+    'CHARACTER SET UTF8 FREE_IT ENTRY_POINT ''IB_UDF_substr'' MODULE_NAME ''ib_udf'''), VSql + ' / ' + VWhy);
+  VOk := UdfDeclaration('SNVL', 'fbudf', 'sNvl', 3, [UdfArg(1, 2, 37, 0, 400, 0, 0, 'UTF8', 4),
+    UdfArg(2, 2, 37, 0, 400, 0, 0, 'UTF8', 4), UdfArg(3, 2, 37, 0, 400, 0, 0, 'UTF8', 4)], VSql, VWhy);
+  Check('C2 SNVL: BY DESCRIPTOR arguments, RETURNS PARAMETER 3', VOk and (VSql =
+    'DECLARE EXTERNAL FUNCTION "SNVL" VARCHAR(100) CHARACTER SET UTF8 BY DESCRIPTOR, VARCHAR(100) CHARACTER SET UTF8 BY DESCRIPTOR, ' +
+    'VARCHAR(100) CHARACTER SET UTF8 BY DESCRIPTOR RETURNS PARAMETER 3 ENTRY_POINT ''sNvl'' MODULE_NAME ''fbudf'''), VSql + ' / ' + VWhy);
+  VOk := UdfDeclaration('DIV', 'ib_udf', 'IB_UDF_div', 0, [UdfArg(0, 0, 27, 0, 8, 0, 0, '', 1),
+    UdfArg(1, 1, 8, 0, 4, 0, 0, '', 1), UdfArg(2, 1, 8, 0, 4, 0, 0, '', 1)], VSql, VWhy);
+  Check('C3 DIV: BY VALUE return', VOk and (VSql =
+    'DECLARE EXTERNAL FUNCTION "DIV" INTEGER, INTEGER RETURNS DOUBLE PRECISION BY VALUE ENTRY_POINT ''IB_UDF_div'' MODULE_NAME ''ib_udf'''),
+    VSql + ' / ' + VWhy);
+  VOk := UdfDeclaration('I64NULLIF', 'fbudf', 'iNullIf', 0, [UdfArg(0, 2, 16, 1, 8, -4, 18, '', 1),
+    UdfArg(1, 2, 16, 1, 8, -4, 18, '', 1), UdfArg(2, 2, 16, 1, 8, -4, 18, '', 1)], VSql, VWhy);
+  Check('C4 I64NULLIF: NUMERIC(18,4) BY DESCRIPTOR return; STRING2BLOB-style BLOB argument', VOk and (VSql =
+    'DECLARE EXTERNAL FUNCTION "I64NULLIF" NUMERIC(18,4) BY DESCRIPTOR, NUMERIC(18,4) BY DESCRIPTOR RETURNS NUMERIC(18,4) BY DESCRIPTOR ' +
+    'ENTRY_POINT ''iNullIf'' MODULE_NAME ''fbudf''') and UdfDeclaration('STRING2BLOB', 'fbudf', 'string2blob', 2,
+    [UdfArg(1, 2, 37, 0, 1200, 0, 0, 'UTF8', 4), UdfArg(2, 3, 261, 0, 8, 0, 0, '', 1)], VWhy, VWhy) and
+    VWhy.EndsWith('VARCHAR(300) CHARACTER SET UTF8 BY DESCRIPTOR, BLOB RETURNS PARAMETER 2 ENTRY_POINT ''string2blob'' MODULE_NAME ''fbudf'''), VSql + ' / ' + VWhy);
+  { POSITIVE CONTROL: a type the syntax has no word for is refused with a reason, never written half }
+  VOk := UdfDeclaration('ODD', 'm', 'e', 0, [UdfArg(0, 1, 9, 0, 8, 0, 0, '', 1)], VSql, VWhy);
+  Check('C5 POSITIVE CONTROL: an undeclarable type (9 = QUAD) gives False, no statement and a reason', (not VOk) and (VSql = '') and
+    VWhy.Contains('type 9'), VSql + ' / ' + VWhy);
+  VKnown := ['FF1', 'PP_LIVE', 'RHEATBOOK', 'TTR1'];
+  Check('C6 orphaned grants: grantee procedure gone -> reason; live grantee / object, user, PUBLIC -> none; object gone -> reason',
+    OrphanGrantReason(5, 'SP_GET_HEATBOOK_ID', 0, 'HEATBOOK', VKnown).Contains('SP_GET_HEATBOOK_ID') and
+    (OrphanGrantReason(5, 'P_LIVE', 0, 'HEATBOOK', VKnown) = '') and (OrphanGrantReason(2, 'TR1', 0, 'HEATBOOK', VKnown) = '') and
+    (OrphanGrantReason(8, 'ALICE', 0, 'HEATBOOK', VKnown) = '') and (OrphanGrantReason(8, 'PUBLIC', 5, 'P_LIVE', VKnown) = '') and
+    OrphanGrantReason(8, 'ALICE', 0, 'GONE_TABLE', VKnown).Contains('object'), '');
+  VExtract := Default(TRgExtract);
+  VUdf := Default(TRgObject);
+  VUdf.Kind := rgkFunction;
+  VUdf.Name := 'DIV';
+  VUdf.Declaration := 'DECLARE EXTERNAL FUNCTION "DIV" INTEGER, INTEGER RETURNS DOUBLE PRECISION BY VALUE ENTRY_POINT ''IB_UDF_div'' MODULE_NAME ''ib_udf''';
+  VProc := Default(TRgObject);
+  VProc.Kind := rgkProcedure;
+  VProc.Name := 'A_FIRST_BY_NAME';
+  VProc.Source := 'BEGIN END';
+  VExtract.Objects := [VProc, VUdf];
+  VStatements := ProceduralStatements(VExtract);
+  Check('C7 70-procedural: the UDF declaration comes first and is the only statement for it', (Length(VStatements) = 3) and
+    (VStatements[0] = VUdf.Declaration) and not VStatements[1].Contains('"DIV"'), string.Join(' | ', VStatements));
+  VFacts := ExtractFacts(VExtract);
+  VHasExternal := False;
+  for var VFact in VFacts do
+    VHasExternal := VHasExternal or ((VFact.Key = 'FUNCTION DIV') and (VFact.Field = 'external') and (VFact.Value = VUdf.Declaration));
+  VAlt := VExtract;
+  VAlt.Objects := Copy(VExtract.Objects);
+  VAlt.Objects[1].Declaration := StringReplace(VUdf.Declaration, 'IB_UDF_div', 'other_div', []);
+  Check('C8 the declaration is compared as the fact external (equal = none; a changed entry point = a difference)', VHasExternal and
+    (Length(CompareExtracts(VExtract, VExtract)) = 0) and (Length(CompareExtracts(VExtract, VAlt)) = 1), '');
+  { ORM3 2017 copy: 216 USAGE rows on domains (object type 9) that Firebird 4 has no GRANT for; USAGE on a sequence
+    (14) or an exception (7) and SELECT on a table stay grantable (positive control) }
+  Check('C9 USAGE on a domain is ungrantable; USAGE on a sequence / exception and SELECT on a table are not',
+    (UngrantableReason('G', 9) <> '') and (UngrantableReason('G', 14) = '') and (UngrantableReason('G', 7) = '') and
+    (UngrantableReason('S', 0) = ''), UngrantableReason('G', 9));
+end;
+
 begin
   GDir := TPath.Combine(TPath.GetTempPath, 'drag-lint-regenproc-' + TGUID.NewGuid.ToString);
   TDirectory.CreateDirectory(GDir);
@@ -493,6 +582,7 @@ begin
       TestOrder;
       TestStatements;
       TestCompare;
+      TestRgcLegacy;
       TestLive;
     except
       on E: Exception do

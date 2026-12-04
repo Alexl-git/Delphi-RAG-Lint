@@ -31,6 +31,17 @@ function FbForbiddenKey(const pConnection: string): string;  // dl:ok unused-pub
 /// <remarks>Call it before the first TFDConnection is created: nothing is opened when it raises.</remarks>
 procedure RequireFbConnectionSafe(const pConnection: string);
 
+/// <summary>The plain refusal for a SQL dialect 1 database, recognised from the server's connect error.</summary>
+/// <param name="pServerMessage">The message of the exception the connect raised (FireDAC over Firebird 4 asks for
+/// SET BIND OF TIME WITH TIME ZONE, which a dialect 1 database answers with 'SQL dialect 1 does not support ...').</param>
+/// <param name="pDatabase">The Database value of the connection string (printed; never the password).</param>
+/// <returns>'' when the message is not the dialect 1 answer; otherwise one sentence: the database is SQL dialect 1,
+/// drag-lint reads and regenerates dialect 3 databases only, and why a dialect 1 file cannot simply be rebuilt as
+/// dialect 3 (DATE, NUMERIC above 9 digits, double-quoted strings).</returns>
+/// <remarks>Pure and thread-safe. Lane v166 RG-C (RG-DIALECT): seed-fb, regen-plan, regen-verify and regen-build
+/// raise this text instead of the FireDAC set_bind message.</remarks>
+function FbDialectRefusal(const pServerMessage, pDatabase: string): string;
+
 implementation
 
 uses
@@ -62,6 +73,16 @@ begin
   VKey := FbForbiddenKey(pConnection);
   if VKey <> '' then
     raise EFbConnStringError.CreateFmt('%s is not allowed in --connection: this verb only reads a database and never creates, drops or re-opens one', [VKey]);
+end;
+
+function FbDialectRefusal(const pServerMessage, pDatabase: string): string;
+begin
+  if not ContainsText(pServerMessage, 'SQL dialect 1') then
+    Exit('');
+  Result := pDatabase + ' is a SQL dialect 1 database: drag-lint reads and regenerates dialect 3 databases only ' +
+    '(in dialect 1 a DATE holds a time, a NUMERIC of more than 9 digits is a DOUBLE PRECISION and "..." is a string, ' +
+    'so a dialect 3 rebuild would change the data); migrate a COPY to dialect 3 first (gfix -sql_dialect 3 after ' +
+    'reviewing those columns)';
 end;
 
 end.
