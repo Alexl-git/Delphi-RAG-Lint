@@ -266,6 +266,14 @@ type
     /// <param name="AMethod">The notification method.</param>
     /// <param name="AParams">The params object; CONSUMED. nil omits params.</param>
     procedure Notify(const AMethod: string; AParams: TJSONObject);
+    /// <summary>GATE-B (1.66): whether `textDocument/rename` builds its proved edits before it replies, and the
+    /// client's project and platform that build uses.</summary>
+    /// <param name="AProject">Out: the client's project (initializationOptions / setContext / settingsFile, expanded);
+    /// '' when the client named none -- the caller then resolves one from the index (ResolveFixerGate).</param>
+    /// <param name="APlatform">Out: the client's platform; '' = Win64.</param>
+    /// <returns>True when the client turned `renameCompileGate` on (initializationOptions or the drag-lint
+    /// settings section of workspace/didChangeConfiguration); False (the default) = rename replies unbuilt.</returns>
+    function RenameCompileGate(out AProject, APlatform: string): Boolean;
   end;
 
   /// <summary>Base class of one LSP feature: the methods it answers, the

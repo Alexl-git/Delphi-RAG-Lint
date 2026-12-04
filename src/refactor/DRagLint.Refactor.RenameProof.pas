@@ -285,6 +285,14 @@ function RenamePlanJson(const pProof: TRenameProof; const pQName, pNewName: stri
 /// </remarks>
 function ApplyRenameGated(const pEdits: TArray<TRenameEdit>; const pOpts: TRenameGateOptions): TGateOutcome;
 
+/// <summary>The whole new bytes of every file the edits touch, each file read and re-encoded in its own format (ANSI, or
+/// UTF-8 with or without a BOM): the TGateFile list ApplyGated and ProveInScratch take.</summary>
+/// <param name="pEdits">The proved edits; each must still find its OldName at its column.</param>
+/// <returns>One TGateFile per distinct file, path expanded; nil for no edits.</returns>
+/// <exception cref="Exception">Raised when a file cannot be read or an edit no longer matches its text
+/// (TTextEditApplier.ApplyToText).</exception>
+/// <remarks>Reads files only; writes nothing. Shared by ApplyRenameGated and the LSP rename's compile gate (GATE-B, 1.66).</remarks>
+function RenameGateFiles(const pEdits: TArray<TRenameEdit>): TArray<TGateFile>;
 /// <summary>The test seam of the rename guards older than the gate, whose fixtures do not compile:
 /// DRAGLINT_RENAME_TEST_UNGATED=1 with every edit under %TEMP% / C:\TEMP.</summary>
 /// <param name="pEdits">The edits about to be written.</param>
@@ -2746,52 +2754,58 @@ begin
   end;
 end;
 
+function RenameGateFiles(const pEdits: TArray<TRenameEdit>): TArray<TGateFile>;
+begin
+  Result:= nil;
+  var ByFile:= TObjectDictionary<string, TList<TTextEdit>>.Create([doOwnsValues]);
+  try
+    for var E in pEdits do
+    begin
+      var Rows: TList<TTextEdit>;
+      if not ByFile.TryGetValue(E.FilePath, Rows) then
+      begin
+        Rows:= TList<TTextEdit>.Create;
+        ByFile.Add(E.FilePath, Rows);
+      end;
+      var TE:= Default(TTextEdit);
+      TE.FilePath  := E.FilePath;
+      TE.Kind      := tekReplaceInLine;
+      TE.Line      := E.Line;
+      TE.Col       := E.Col;
+      TE.EndCol    := E.Col + Length(E.OldName);
+      TE.Text      := E.NewName;
+      TE.ExpectText:= E.OldName;
+      Rows.Add(TE);
+    end;
+    for var Pair in ByFile do
+    begin
+      var Text: string;
+      var Fmt:= TTextFileFormat.ReadFile(Pair.Key, Text);
+      var GF: TGateFile;
+      GF.Path := ExpandFileName(Pair.Key);
+      GF.Bytes:= Fmt.Encode(TTextEditApplier.ApplyToText(Pair.Key, Text, Pair.Value.ToArray));
+      Result:= Result + [GF];
+    end;
+  finally
+    ByFile.Free;
+  end;
+end;
+
 function ApplyRenameGated(const pEdits: TArray<TRenameEdit>; const pOpts: TRenameGateOptions): TGateOutcome;
 var
   Req: TGateRequest;
 begin
   Result:= Default(TGateOutcome);
   Req:= Default(TGateRequest);
-  var ByFile:= TObjectDictionary<string, TList<TTextEdit>>.Create([doOwnsValues]);
   try
-    try
-      for var E in pEdits do
-      begin
-        var Rows: TList<TTextEdit>;
-        if not ByFile.TryGetValue(E.FilePath, Rows) then
-        begin
-          Rows:= TList<TTextEdit>.Create;
-          ByFile.Add(E.FilePath, Rows);
-        end;
-        var TE:= Default(TTextEdit);
-        TE.FilePath  := E.FilePath;
-        TE.Kind      := tekReplaceInLine;
-        TE.Line      := E.Line;
-        TE.Col       := E.Col;
-        TE.EndCol    := E.Col + Length(E.OldName);
-        TE.Text      := E.NewName;
-        TE.ExpectText:= E.OldName;
-        Rows.Add(TE);
-      end;
-      for var Pair in ByFile do
-      begin
-        var Text: string;
-        var Fmt:= TTextFileFormat.ReadFile(Pair.Key, Text);
-        var GF: TGateFile;
-        GF.Path := ExpandFileName(Pair.Key);
-        GF.Bytes:= Fmt.Encode(TTextEditApplier.ApplyToText(Pair.Key, Text, Pair.Value.ToArray));
-        Req.Files:= Req.Files + [GF];
-      end;
-    except
-      on Ex: Exception do
-      begin
-        Result.Refusal:= CGateWriteFailed;
-        Result.Detail := 'the rewrite could not be computed: ' + Ex.Message + '; nothing written';
-        Exit;
-      end;
+    Req.Files:= RenameGateFiles(pEdits);
+  except
+    on Ex: Exception do
+    begin
+      Result.Refusal:= CGateWriteFailed;
+      Result.Detail := 'the rewrite could not be computed: ' + Ex.Message + '; nothing written';
+      Exit;
     end;
-  finally
-    ByFile.Free;
   end;
   GBuildTimeoutMs:= if pOpts.BuildTimeoutSecs <= 0 then INFINITE else Cardinal(pOpts.BuildTimeoutSecs) * CMsPerSec;
   Req.Project := ExpandFileName(pOpts.Project);

@@ -45,6 +45,24 @@ const
 /// </remarks>
 function ApplyThroughScratch(pConn: TFDConnection; const pReq: TGateRequest): TGateOutcome;
 
+/// <summary>GATE-B (1.66): proves a rewrite on a scratch mirror of the project and NEVER writes the tree: the mirror goes
+/// through the ordinary compile gate (ApplyGated: build 1, write, build 2, GATE-A's build proof), every output forced
+/// into the scratch, and the mirror is deleted again.</summary>
+/// <param name="pIndexedFiles">The project index's file paths: their folders, and the project's, are mirrored (source
+/// and resource extensions only, each folder flat, under their common ancestor).</param>
+/// <param name="pReq">The rewrite. Project and every Files path must lie under the mirrored folders; LogDir is the
+/// scratch and must not exist or be empty -- it is deleted on return. NoBackup and AlsoProjects are ignored (the
+/// mirror needs no backup; one project is built).</param>
+/// <returns>The gate's outcome on the mirror: Applied = the rewrite builds and build 2 compiled every rewritten
+/// source file (Proof = gpProved); else a CGate* refusal (compile-error, not-compiled, dirty-baseline, ...) or
+/// CScratchUnavailable. Detail, Proved and Unproved name the TREE's paths, never the mirror's.</returns>
+/// <remarks>
+/// A unit the mirror reaches through an absolute search path builds from the original, which carries no proof
+/// directive: that is a not-compiled refusal, never a false proof. Used by the LSP `textDocument/rename` with
+/// renameCompileGate. Never raises for a build or copy failure. Not thread-safe (the gate's globals).
+/// </remarks>
+function ProveInScratch(const pIndexedFiles: TArray<string>; const pReq: TGateRequest): TGateOutcome;
+
 implementation
 
 uses
@@ -69,11 +87,10 @@ begin
   end;
 end;
 
-// Every folder to mirror, distinct, in lower case keys.
-function FoldersToMirror(pConn: TFDConnection; const pProject: string): TArray<string>;
+// Every folder to mirror, distinct: the project's and each existing file's.
+function FoldersOf(const pProject: string; const pPaths: TArray<string>): TArray<string>;
 begin
   var Seen:= TDictionary<string, string>.Create;
-  var Q:= TFDQuery.Create(nil);
   try
     var Add:= procedure(const pDir: string)
       begin
@@ -81,20 +98,35 @@ begin
         if not Seen.ContainsKey(LowerCase(D)) then Seen.Add(LowerCase(D), D);
       end;
     Add(ExtractFilePath(pProject));
+    for var P in pPaths do
+    begin
+      var Dir:= ExtractFilePath(P);
+      if (Dir <> '') and TDirectory.Exists(Dir) then Add(Dir);
+    end;
+    Result:= Seen.Values.ToArray;
+  finally
+    Seen.Free;
+  end;
+end;
+
+// Every folder to mirror: the project's and those of the index's `files` rows.
+function FoldersToMirror(pConn: TFDConnection; const pProject: string): TArray<string>;
+begin
+  var Paths: TArray<string>:= nil;
+  var Q:= TFDQuery.Create(nil);
+  try
     Q.Connection:= pConn;
     Q.SQL.Text:= 'SELECT path FROM files';
     Q.Open;
     while not Q.Eof do
     begin
-      var Dir:= ExtractFilePath(Q.Fields[0].AsString);
-      if (Dir <> '') and TDirectory.Exists(Dir) then Add(Dir);
+      Paths:= Paths + [Q.Fields[0].AsString];
       Q.Next;
     end;
-    Result:= Seen.Values.ToArray;
   finally
     Q.Free;
-    Seen.Free;
   end;
+  Result:= FoldersOf(pProject, Paths);
 end;
 
 // Copies the folders under pTarget and returns the common ancestor; '' when they have none.
@@ -204,6 +236,78 @@ begin
     end;
   end;
   Result:= ApplyGated(pReq);
+end;
+
+const
+  CProofMirrorFolder = 'out';  // the mirror builds' exe / dcu / bpl / dcp folder, inside the scratch
+  CProofGateFolder   = 'gate'; // the gate's own .bat files and logs, inside the scratch
+
+// pPath under pRoot, moved under pMirror; '' when it does not lie under pRoot.
+function IntoMirror(const pRoot, pMirror, pPath: string): string;
+begin
+  var Full:= ExpandFileName(pPath);
+  Result:= if StartsText(pRoot, Full) then TPath.Combine(pMirror, Copy(Full, Length(pRoot) + 1, MaxInt)) else '';
+end;
+
+// The mirror's paths in pText named by the tree's again.
+function OutOfMirror(const pText, pRoot, pMirror: string): string;
+begin
+  Result:= ReplaceText(pText, IncludeTrailingPathDelimiter(pMirror), pRoot);
+end;
+
+function ProveInScratch(const pIndexedFiles: TArray<string>; const pReq: TGateRequest): TGateOutcome;
+begin
+  Result:= Default(TGateOutcome);
+  var Scratch:= IncludeTrailingPathDelimiter(pReq.LogDir);
+  var Mirror := TPath.Combine(Scratch, CMirrorFolder);
+  var Root   := '';
+  try
+    try
+      var Paths:= Copy(pIndexedFiles);
+      for var F in pReq.Files do Paths:= Paths + [F.Path];
+      Root:= MirrorProject(FoldersOf(pReq.Project, Paths), Mirror);
+      var MReq:= pReq;
+      MReq.Project := if Root <> '' then IntoMirror(Root, Mirror, pReq.Project) else '';
+      MReq.NoBackup:= True;
+      MReq.AlsoProjects:= nil;
+      MReq.LogDir  := TPath.Combine(Scratch, CProofGateFolder);
+      MReq.Files   := Copy(pReq.Files);
+      for var I:= 0 to High(MReq.Files) do
+        if MReq.Project <> '' then MReq.Files[I].Path:= IntoMirror(Root, Mirror, pReq.Files[I].Path);
+      if (MReq.Project = '') or not TFile.Exists(MReq.Project) then
+      begin
+        Result.Refusal:= CScratchUnavailable;
+        Result.Detail := 'the project and its files have no common folder (two drives?), so no mirror keeps their relative paths; nothing written';
+        Exit;
+      end;
+      GGateOutputDir:= TPath.Combine(Scratch, CProofMirrorFolder);
+      try
+        Result:= ApplyGated(MReq);
+      finally
+        GGateOutputDir:= '';
+      end;
+      Result.Detail:= OutOfMirror(Result.Detail, Root, Mirror);
+      for var I:= 0 to High(Result.Proved) do Result.Proved[I]:= OutOfMirror(Result.Proved[I], Root, Mirror);
+      for var I:= 0 to High(Result.Unproved) do Result.Unproved[I]:= OutOfMirror(Result.Unproved[I], Root, Mirror);
+    except
+      on E: ECompileGateCancelled do
+      begin
+        Result.Refusal:= CGateCancelled;
+        Result.Detail := 'cancelled -- nothing written';
+      end;
+      on E: Exception do
+      begin
+        Result.Refusal:= CScratchUnavailable;
+        Result.Detail := 'the scratch mirror could not be made or built: ' + OutOfMirror(E.Message, Root, Mirror) + '; nothing written';
+      end;
+    end;
+  finally
+    try
+      if TDirectory.Exists(Scratch) then TDirectory.Delete(Scratch, True);
+    except
+      on EInOutError do Writeln(ErrOutput, 'drag-lint: note: scratch not deleted: ', Scratch); // a locked log must not change the result
+    end;
+  end;
 end;
 
 end.
