@@ -64,7 +64,8 @@ type
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TOrmVerbOptions = record
-    /// <summary>Sub-verb: 'gen-orm', 'update-orm', 'gen-dataservice', 'upgrade-orm-headers' or 'adopt-regions' (1.65).</summary>
+    /// <summary>Sub-verb: 'gen-orm', 'update-orm', 'gen-dataservice', 'upgrade-orm-headers', 'adopt-regions' (1.65) or
+    /// 'gen-orm-tests' (1.66).</summary>
     Sub: string;
     /// <summary>Repository file (opened read-only).</summary>
     RepoPath: string;
@@ -103,6 +104,8 @@ type
     CallerSites: TArray<TOrmCallerSite>;
     /// <summary>1.66 ORMT2-D: --fix-callers -- the calls of AssignI in the index whose receiver type it does not know (left alone).</summary>
     CallersUntyped: Integer;
+    /// <summary>1.66 ORMT2-C: folder of the DUnitX round-trip test units (--tests-dir); gen-orm-tests.</summary>
+    TestsDir: string;
   end;
 
 /// <summary>Runs one generator verb: plans, then prints the dry-run diff (default) or writes
@@ -144,6 +147,7 @@ uses
   DRagLint.FieldRepo.OrmAdopt,
   DRagLint.FieldRepo.OrmPlanJson,
   DRagLint.FieldRepo.OrmRun,
+  DRagLint.FieldRepo.OrmTestGen,
   DRagLint.FieldRepo.Schema;
 
 const
@@ -155,6 +159,7 @@ const
   SUB_UPDATE_ORM = 1;
   SUB_GEN_DATASERVICE = 2;
   SUB_UPGRADE_HEADERS = 3;
+  SUB_GEN_ORM_TESTS = 4;
   { 1.65 ORMT-B: the sub-verb RunOrmGenVerb sends to DRagLint.FieldRepo.OrmAdopt }
   SUB_ADOPT_NAME = 'adopt-regions';
 
@@ -355,7 +360,7 @@ function PlanVerb(pConn: TFDConnection; const pOptions: TOrmVerbOptions; const p
 begin
   Result:= False;
   pPlan:= nil;
-  case IndexText(pOptions.Sub, ['gen-orm', 'update-orm', 'gen-dataservice', 'upgrade-orm-headers']) of
+  case IndexText(pOptions.Sub, ['gen-orm', 'update-orm', 'gen-dataservice', 'upgrade-orm-headers', 'gen-orm-tests']) of
     SUB_GEN_ORM:
       begin
         if not RequireDir(pOptions.CodeDir, '--code-dir', pOptions.Sub, pOut) then
@@ -386,6 +391,13 @@ begin
         if pOptions.CallersUntyped > 0 then
           pSkipped.Add(Format('--fix-callers: %d call(s) of AssignI whose receiver type the index does not know left unchanged ' +
             '(drag-lint query find-callers --name AssignI lists them)', [pOptions.CallersUntyped]));
+      end;
+    SUB_GEN_ORM_TESTS:
+      begin
+        { 1.66 ORMT2-C (ORM redo T11): one DUnitX round-trip test unit per table }
+        if not RequireDir(pOptions.TestsDir, '--tests-dir', pOptions.Sub, pOut) then
+          Exit;
+        pPlan:= PlanGenOrmTests(pConn, pOptions.TestsDir, pTables, pSkipped);
       end;
   else
     pOut.Add(Format('repo %s: unknown generator sub-verb', [pOptions.Sub]));
@@ -439,7 +451,7 @@ begin
       if C.Kind <> ockUnchanged then
         for S in OrmSplitLines(OrmChangeDiff(C)) do
           pOut.Add(S);
-  if MatchText(pOptions.Sub, ['gen-orm', 'gen-dataservice']) then
+  if MatchText(pOptions.Sub, ['gen-orm', 'gen-dataservice', 'gen-orm-tests']) then
     for C in pPlan do
       if C.Kind = ockNew then
         pOut.Add('add to project: ' + C.FileName);

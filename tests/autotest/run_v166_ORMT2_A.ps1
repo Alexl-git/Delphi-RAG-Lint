@@ -7,8 +7,8 @@
   Fixture: table BINALL with one column of every type the generator streams (TBcd, Int64, TBytes,
   Boolean, Integer, TABZMemoryStream, TStringList, TDateTime, TPicture, Double, SmallInt, TSQLTimeStamp,
   TSQLTimeStampOffset, an enumeration stored as a byte, Byte, string); table EN = a key and one enumeration; table DT =
-  TDate + TTime, checked as text only (region 10 of such a unit does not compile against MStreams: WriteB(TTime) is
-  ambiguous between its Double and TDateTime overloads, E2251 -- the bridge region, not this lane's).
+  TDate + TTime, checked as text only here (region 10 of such a unit did not compile against MStreams: WriteB(TTime) is
+  ambiguous between its Double and TDateTime overloads, E2251; fixed by 1.66 ORMT2-C, whose runner compiles uDT).
     G1  region 18 sits in the protected section and declares the two overrides
     G2  region 18 / 19 of BINALL equal the golden files tests\fieldrepo\ormgen\golden\uBINALL.region18/19.golden.txt
     G3  an enumeration is ONE byte: ToByte / FromByte(ReadByte), no WriteEnum / ReadEnum (owner ruling 2026-12-03)

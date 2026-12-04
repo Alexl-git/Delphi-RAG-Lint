@@ -265,6 +265,7 @@ uses
   DRagLint.FieldRepo.OrmAdopt in '..\sql\DRagLint.FieldRepo.OrmAdopt.pas',
   DRagLint.FieldRepo.OrmPreserve in '..\sql\DRagLint.FieldRepo.OrmPreserve.pas',
   DRagLint.FieldRepo.OrmRun in '..\sql\DRagLint.FieldRepo.OrmRun.pas',
+  DRagLint.FieldRepo.OrmTestGen in '..\sql\DRagLint.FieldRepo.OrmTestGen.pas',
   DRagLint.FieldRepo.OrmPlanJson in '..\sql\DRagLint.FieldRepo.OrmPlanJson.pas',
   DRagLint.FieldRepo.OrmLegacyForm in '..\sql\DRagLint.FieldRepo.OrmLegacyForm.pas',
   DRagLint.FieldRepo.RegenBuild in '..\sql\DRagLint.FieldRepo.RegenBuild.pas',

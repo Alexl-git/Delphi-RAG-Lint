@@ -436,6 +436,7 @@
         <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmAdopt.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmPreserve.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmRun.pas"/>
+        <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmTestGen.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmPlanJson.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmLegacyForm.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.RegenBuild.pas"/>

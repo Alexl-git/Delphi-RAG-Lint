@@ -1136,6 +1136,13 @@ function PlanUpgradeOrmHeaders(pRepo: TFDConnection; const pCodeDir: string; con
 /// </remarks>
 function OrmPlanFile(const pFileName: string; pLines: TStrings): TOrmFileChange;
 
+/// <summary>1.66 ORMT2-C: the tables a generator verb works on (public since gen-orm-tests plans outside this unit).</summary>
+/// <param name="pGen">A generator on the open repository.</param>
+/// <param name="pTables">The --table names; empty = every table of the repository.</param>
+/// <returns>pTables as given, or pGen.TableNames when pTables is empty.</returns>
+/// <exception cref="EOrmGenError">A name in pTables is not a table of the repository (letter case does not matter).</exception>
+function CheckedTables(pGen: TOrmGenerator; const pTables: TArray<string>): TArray<string>;
+
 /// <summary>The columns of a table that gen-orm / gen-dataservice cannot type: FIELD_KIND = 1 rows that are neither
 /// calculated nor lookup and whose VAR_TYPE or FIELD_AS_TYPE is NULL or blank (v162 ORMGEN5.2 D1).</summary>
 /// <param name="pRepo">Open repository.</param>
@@ -2629,7 +2636,9 @@ begin
     end
     else if S = 'tdate' then
     begin
-      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
+      { 1.66 ORMT2-C: TDate / TTime are types of their own; StreamOut(.., fX) is ambiguous between the Double and TDateTime
+        overloads (E2251, as WriteB of MStreams was) -- the cast picks TDateTime, the 8 bytes stay the same }
+      SectionCode.Add(Format('  StreamOut(Result, AStream, TDateTime(f%s));', [CurField.GetCurrentFieldName]));
     end
     else if S = 'tdatetime' then
     begin
@@ -2641,7 +2650,7 @@ begin
     end
     else if S = 'ttime' then
     begin
-      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
+      SectionCode.Add(Format('  StreamOut(Result, AStream, TDateTime(f%s));', [CurField.GetCurrentFieldName]));
     end
     else if S = 'tsqltimestampoffset' then
     begin
@@ -2730,7 +2739,8 @@ begin
     end
     else if S = 'tdate' then
     begin
-      SectionCode.Add(Format('  StreamIn(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
+      { 1.66 ORMT2-C: a var TDate / TTime matches no StreamIn overload (E2250, as Read of MStreams did): read through a TDateTime cast }
+      SectionCode.Add(Format('  StreamIn(Result, AStream, TDateTime(f%s));', [CurField.GetCurrentFieldName]));
     end
     else if S = 'tdatetime' then
     begin
@@ -2742,7 +2752,7 @@ begin
     end
     else if S = 'ttime' then
     begin
-      SectionCode.Add(Format('  StreamIn(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
+      SectionCode.Add(Format('  StreamIn(Result, AStream, TDateTime(f%s));', [CurField.GetCurrentFieldName]));
     end
     else if S = 'tsqltimestampoffset' then
     begin
