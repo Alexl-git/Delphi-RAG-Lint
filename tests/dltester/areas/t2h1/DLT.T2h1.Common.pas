@@ -177,21 +177,9 @@ end;
 class function TT2h.Col0(pFx: TC4Fx; const pDb, pQuery: string): TArray<string>;
 begin
   Result:= nil;
-  var WasOnly: Boolean:= pFx.OutOnly;
-  pFx.OutOnly:= True;
-  try
-    var R: TC4Res:= pFx.Run(['sql', '--db', pDb, '--query', pQuery, '--json']);
-    var Rows: TJSONValue:= (if R.J is TJSONObject then TJSONObject(R.J).GetValue('rows') else nil);
-    if Rows is TJSONArray then
-      for var Row: TJSONValue in TJSONArray(Rows) do
-        if (Row is TJSONArray) and (TJSONArray(Row).Count > 0) then
-        begin
-          var V: TJSONValue:= TJSONArray(Row).Items[0];
-          Result:= Result + [(if (V = nil) or (V is TJSONNull) then '' else V.Value)];
-        end;
-  finally
-    pFx.OutOnly:= WasOnly;
-  end;
+  for var Row: TArray<string> in Rows(pFx, pDb, pQuery) do
+    if Length(Row) > 0 then
+      Result:= Result + [Row[0]];
 end;
 
 class function TT2h.Rows(pFx: TC4Fx; const pDb, pQuery: string): TArray<TArray<string>>;

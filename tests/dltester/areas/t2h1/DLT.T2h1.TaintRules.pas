@@ -36,6 +36,7 @@ uses
   System.JSON,
   DLT.Paths,
   DLT.Engine,
+  DLT.Process,
   DLT.T2h1.Common;
 
 const
@@ -90,7 +91,7 @@ begin
     Fx.Put('tiny\B.pas', 'unit B;'#10'interface'#10'procedure Q1;'#10'implementation'#10'procedure Q1; begin end;'#10'end.'#10);
     var TinyDb: string:= Fx.P('tiny.sqlite');
     Fx.Index(Fx.P('tiny'), TinyDb);
-    var Tiny: TDLRunResult:= TT2h.Eng(Fx, ['lint-all', '--db', TinyDb, '--json', '--quiet', '--config', Empty]);
+    var Tiny: TDLProcResult:= TT2h.Child(Fx, ['lint-all', '--db', TinyDb, '--json', '--quiet', '--config', Empty]);
     FRec.Add('tiny_note', Tiny.StdErr.Contains(STALE_NOTE), 'no note on a fresh index with empty data_flows; stderr: ' + Tiny.StdErr);
     FRec.Add('tiny_cause', Tiny.StdErr.Contains('none of them passes a value'), 'the note does not name the no-values cause; stderr: ' + Tiny.StdErr);
 

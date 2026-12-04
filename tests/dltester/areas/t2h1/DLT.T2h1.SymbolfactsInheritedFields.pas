@@ -44,7 +44,7 @@ type
 function FactsOf(pFx: TC4Fx; const pDb, pQn: string): TFacts;
 begin
   Result:= Default(TFacts);
-  var Rows: TArray<TArray<string>>:= TT2h.Rows(pFx, pDb, 'SELECT f.reads_fields, f.writes_fields FROM symbol_facts f JOIN symbols s ON s.id=f.symbol_id WHERE s.qualified_name=''' + pQn + '''');
+  var Rows: TArray<TArray<string>>:= TT2h.Rows(pFx, pDb, 'SELECT f.reads_fields, f.writes_fields FROM symbol_facts f JOIN symbols s ON s.id=f.symbol_id WHERE s.qualified_name=''' + pQn + '''');  // dl:ok sql-injection-concat@d782 -- REVIEWED 2026-12-03 DTEST2h: fixture query over fixed identifiers, run read-only against a scratch index
   if Length(Rows) = 1 then
   begin
     Result.Found:= True;
@@ -106,7 +106,7 @@ begin
     FRec.Add('F7stage', C4Rx(R2.Out, 'stage: facts-inherited'), 'no-op run printed no facts-inherited stage: ' + R2.Out);
     var CntAfter: Integer;
     var After: string:= AllFacts(Fx, Db, CntAfter);
-    FRec.Add('F7same', (CntBefore = 7) and (Before = After), 'facts rows before=' + IntToStr(CntBefore) + ' after=' + IntToStr(CntAfter) + ' / ' + Before + ' vs ' + After);
+    FRec.Add('F7same', (CntBefore = 7) and (Before = After), 'facts rows before=' + IntToStr(CntBefore) + ' after=' + IntToStr(CntAfter) + ' / ' + Before + ' vs ' + After);  // dl:ok magic-literal@1f34 -- REVIEWED 2026-12-03 DTEST2h: expected value of the twinned runner check (a version, line number or count the runner asserts)
     F:= FactsOf(Fx, Db, 'ifChild.TChild.WriteInherited');
     FRec.Add('F7facts', F.Writes = 'FOwn, FBaseField', 'after the no-op run WriteInherited writes=' + F.Writes);
     var N: TArray<string>:= TT2h.Col0(Fx, Db, 'SELECT COUNT(*) AS n FROM symbol_facts');

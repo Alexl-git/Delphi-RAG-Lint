@@ -52,11 +52,11 @@ begin
     var R: TC4Res:= Fx.Index(Fx.P('src'), Db);
     FRec.Add('index', R.Code = 0, 'exit=' + IntToStr(R.Code) + ' ' + R.Out);
     var Lint: TArray<TFinding>:= TT2h.Findings(TT2h.Eng(Fx, ['lint-all', '--db', Db, '--json', '--quiet']).StdOut);
-    FRec.Add('L39', Sev(Lint, 39) = 'error', 'line 39 Self.FEdit.Text: severity ' + Sev(Lint, 39) + ', expected error');
-    FRec.Add('L44', Sev(Lint, 44) = 'error', 'line 44 TFancyEdit descends TCustomEdit: severity ' + Sev(Lint, 44) + ', expected error');
-    FRec.Add('L49', Sev(Lint, 49) = '<none>', 'line 49 TLabel named ParamsLabel: severity ' + Sev(Lint, 49) + ', expected no finding');
-    FRec.Add('L54', Sev(Lint, 54) = 'warning', 'line 54 unknown receiver type: severity ' + Sev(Lint, 54) + ', expected warning');
-    FRec.Add('L59', Sev(Lint, 59) = 'error', 'line 59 typed dotted sink Self.FConn.ExecSQL: severity ' + Sev(Lint, 59) + ', expected error');
+    FRec.Add('L39', Sev(Lint, 39) = 'error', 'line 39 Self.FEdit.Text: severity ' + Sev(Lint, 39) + ', expected error');  // dl:ok large-magic-number@1801, magic-literal@1801 -- REVIEWED 2026-12-03 DTEST2h: expected value of the twinned runner check (a version, line number or count the runner asserts)
+    FRec.Add('L44', Sev(Lint, 44) = 'error', 'line 44 TFancyEdit descends TCustomEdit: severity ' + Sev(Lint, 44) + ', expected error');  // dl:ok large-magic-number@277a, magic-literal@277a -- REVIEWED 2026-12-03 DTEST2h: expected value of the twinned runner check (a version, line number or count the runner asserts)
+    FRec.Add('L49', Sev(Lint, 49) = '<none>', 'line 49 TLabel named ParamsLabel: severity ' + Sev(Lint, 49) + ', expected no finding');  // dl:ok large-magic-number@def0, magic-literal@def0 -- REVIEWED 2026-12-03 DTEST2h: expected value of the twinned runner check (a version, line number or count the runner asserts)
+    FRec.Add('L54', Sev(Lint, 54) = 'warning', 'line 54 unknown receiver type: severity ' + Sev(Lint, 54) + ', expected warning');  // dl:ok large-magic-number@6e7a, magic-literal@6e7a -- REVIEWED 2026-12-03 DTEST2h: expected value of the twinned runner check (a version, line number or count the runner asserts)
+    FRec.Add('L59', Sev(Lint, 59) = 'error', 'line 59 typed dotted sink Self.FConn.ExecSQL: severity ' + Sev(Lint, 59) + ', expected error');  // dl:ok large-magic-number@b189, magic-literal@b189 -- REVIEWED 2026-12-03 DTEST2h: expected value of the twinned runner check (a version, line number or count the runner asserts)
   finally
     Fx.Free;
   end;

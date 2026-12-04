@@ -52,7 +52,7 @@ end;
 
 function RowCount(pFx: TC4Fx; const pDb, pTable: string): Integer;
 begin
-  var C: TArray<string>:= TT2h.Col0(pFx, pDb, 'SELECT COUNT(*) AS n FROM ' + pTable);
+  var C: TArray<string>:= TT2h.Col0(pFx, pDb, 'SELECT COUNT(*) AS n FROM ' + pTable);  // dl:ok sql-injection-concat@3c07 -- REVIEWED 2026-12-03 DTEST2h: fixture query over fixed identifiers, run read-only against a scratch index
   Result:= (if Length(C) = 1 then StrToIntDef(C[0], -1) else -1);
 end;
 

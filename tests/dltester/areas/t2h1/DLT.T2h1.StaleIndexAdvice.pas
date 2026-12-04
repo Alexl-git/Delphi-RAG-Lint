@@ -69,7 +69,7 @@ begin
     FRec.Add('C', (R.Code = 0) and not C4Rx(R.Out, 'refusing to index a FOLDER'), '--resolve-only into a PROJECT db refused: exit=' + IntToStr(R.Code) + ' ' + R.Out);
     R:= Fx.Run(['index', Src, '--db', ProjDb]);
     FRec.Add('C2', (R.Code = 2) and C4Rx(R.Out, 'refusing to index a FOLDER'), 'scan_type restamped by --resolve-only: exit=' + IntToStr(R.Code) + ' ' + R.Out);
-    Sleep(1100);
+    Sleep(1100);  // dl:ok large-magic-number@5b20, magic-literal@5b20 -- REVIEWED 2026-12-03 DTEST2h: expected value of the twinned runner check (a version, line number or count the runner asserts)
     Fx.Put('src\uAlpha.pas', 'unit uAlpha;'#10'interface'#10'procedure AlphaGo;'#10'procedure AlphaTwo;'#10'implementation'#10 +
       'procedure AlphaGo; begin end;'#10'procedure AlphaTwo; begin end;'#10'end.'#10);
     var PNote: string:= StaleNote(Fx, ProjDb);

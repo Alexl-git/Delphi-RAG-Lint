@@ -59,17 +59,17 @@ begin
     var N: Integer:= StoredLen(Fx, Db, 'SELECT count(*) FROM dfm_properties');
     FRec.Add('A0b', N > 0, 'dfm_properties rows=' + IntToStr(N));
     var L: Integer:= StoredLen(Fx, Db, 'SELECT length(value_text) FROM dfm_properties WHERE name=''Hint''');
-    FRec.Add('A1', L = 5, 'dfm_properties Hint stored length ' + IntToStr(L) + ', expected 5 (tail + space)');
+    FRec.Add('A1', L = 5, 'dfm_properties Hint stored length ' + IntToStr(L) + ', expected 5 (tail + space)');  // dl:ok magic-literal@3d3e -- REVIEWED 2026-12-03 DTEST2h: expected value of the twinned runner check (a version, line number or count the runner asserts)
     L:= StoredLen(Fx, Db, 'SELECT length(value) FROM dfm_nav_props WHERE name=''Caption'' AND value LIKE ''OGP%''');
-    FRec.Add('A2', L = 5, 'dfm_nav_props Caption OGP stored length ' + IntToStr(L) + ', expected 5');
+    FRec.Add('A2', L = 5, 'dfm_nav_props Caption OGP stored length ' + IntToStr(L) + ', expected 5');  // dl:ok magic-literal@efae -- REVIEWED 2026-12-03 DTEST2h: expected value of the twinned runner check (a version, line number or count the runner asserts)
     L:= StoredLen(Fx, Db, 'SELECT length(value) FROM dfm_nav_props WHERE name=''Caption'' AND value LIKE ''Trailing%''');
-    FRec.Add('A3', L = 10, 'dfm_nav_props form Caption stored length ' + IntToStr(L) + ', expected 10');
+    FRec.Add('A3', L = 10, 'dfm_nav_props form Caption stored length ' + IntToStr(L) + ', expected 10');  // dl:ok magic-literal@1111 -- REVIEWED 2026-12-03 DTEST2h: expected value of the twinned runner check (a version, line number or count the runner asserts)
     L:= StoredLen(Fx, Db, 'SELECT length(text) FROM string_literals WHERE kind=''const'' AND text LIKE ''Pad%''');
-    FRec.Add('A4', L = 5, 'string_literals const Pad stored length ' + IntToStr(L) + ', expected 5');
+    FRec.Add('A4', L = 5, 'string_literals const Pad stored length ' + IntToStr(L) + ', expected 5');  // dl:ok magic-literal@673c -- REVIEWED 2026-12-03 DTEST2h: expected value of the twinned runner check (a version, line number or count the runner asserts)
     L:= StoredLen(Fx, Db, 'SELECT length(value) FROM dfm_nav_props WHERE name=''Caption'' AND value LIKE ''Plain%''');
-    FRec.Add('K1', L = 5, 'control Plain stored length ' + IntToStr(L) + ', expected 5');
+    FRec.Add('K1', L = 5, 'control Plain stored length ' + IntToStr(L) + ', expected 5');  // dl:ok magic-literal@c896 -- REVIEWED 2026-12-03 DTEST2h: expected value of the twinned runner check (a version, line number or count the runner asserts)
     L:= StoredLen(Fx, Db, 'SELECT length(value) FROM dfm_nav_props WHERE name=''Caption'' AND value LIKE ''%lead''');
-    FRec.Add('K2', L = 6, 'control leading spaces stored length ' + IntToStr(L) + ', expected 6');
+    FRec.Add('K2', L = 6, 'control leading spaces stored length ' + IntToStr(L) + ', expected 6');  // dl:ok magic-literal@654a -- REVIEWED 2026-12-03 DTEST2h: expected value of the twinned runner check (a version, line number or count the runner asserts)
     var V: TArray<string>:= TT2h.Col0(Fx, Db, 'SELECT value_text FROM dfm_properties WHERE name=''Hint''');
     var Got: string:= (if Length(V) = 1 then V[0] else '<none>');
     FRec.Add('B1', Got = 'tail ', 'sql --json fetched [' + Got + '], expected [tail ]');

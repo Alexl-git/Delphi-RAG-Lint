@@ -112,12 +112,10 @@ begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t2hd5');
   try
-    FRec.Add('tokens', TokenMisses(Fx, [TC('5', '13'), TC('D5', '13'), TC('d5', '13'), TC('Delphi 5', '13'), TC('5.0', '13'), TC('VER130', '13'),
+    var Miss0: string:= TokenMisses(Fx, [TC('5', '13'), TC('D5', '13'), TC('d5', '13'), TC('Delphi 5', '13'), TC('5.0', '13'), TC('VER130', '13'),
       TC('ver130', '13'), TC('4', '12'), TC('D4', '12'), TC('VER120', '12'), TC('3', '10'), TC('VER100', '10'), TC('2', '9'), TC('VER90', '9'),
-      TC('1', '8'), TC('VER80', '8'), TC('VER110', '11'), TC('VER125', '12'), TC('VER140', '14'), TC('VER185', '18'), TC('VER370', '37')]) = '',
-      TokenMisses(Fx, [TC('5', '13'), TC('D5', '13'), TC('d5', '13'), TC('Delphi 5', '13'), TC('5.0', '13'), TC('VER130', '13'),
-      TC('ver130', '13'), TC('4', '12'), TC('D4', '12'), TC('VER120', '12'), TC('3', '10'), TC('VER100', '10'), TC('2', '9'), TC('VER90', '9'),
-      TC('1', '8'), TC('VER80', '8'), TC('VER110', '11'), TC('VER125', '12'), TC('VER140', '14'), TC('VER185', '18'), TC('VER370', '37')]));
+      TC('1', '8'), TC('VER80', '8'), TC('VER110', '11'), TC('VER125', '12'), TC('VER140', '14'), TC('VER185', '18'), TC('VER370', '37')]);
+    FRec.Add('tokens', Miss0 = '', Miss0);
     var Ctl: string:= TokenMisses(Fx, [TC('13', '37'), TC('12', '36'), TC('8', '16'), TC('7', '15'), TC('6', '14'), TC('14', '14'), TC('37', '37')]);
     FRec.Add('tokens_ctl', Ctl = '', Ctl);
     var Unk: string:= '';

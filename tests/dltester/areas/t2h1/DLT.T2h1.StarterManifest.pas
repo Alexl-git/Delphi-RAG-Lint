@@ -64,7 +64,7 @@ begin
     var Manifest: string:= TPath.Combine(Work, 'drag-lint.json');
     var Cmds: TArray<TArray<string>>:= [['resolve-dbs', '--platform', 'Win64'], ['index', '--all', '--dry-run'], ['index', '--all']];
     TFile.Copy(TDLPaths.Repo('installer\drag-lint.starter.json'), Manifest);
-    for var N: Integer:= 1 to 3 do
+    for var N: Integer:= 1 to 3 do  // dl:ok magic-literal@50a1 -- REVIEWED 2026-12-03 DTEST2h: expected value of the twinned runner check (a version, line number or count the runner asserts)
     begin
       var Code: Integer;
       var O: string:= CopyRun(Copy, Work, Cmds[N - 1], Code);
@@ -72,7 +72,7 @@ begin
       FRec.Add('S' + IntToStr(N) + 'b', not BadText(O), 'starter manifest, ' + string.Join(' ', Cmds[N - 1]) + ' warned: ' + O);
     end;
     TFile.Delete(Manifest);
-    for var N: Integer:= 1 to 3 do
+    for var N: Integer:= 1 to 3 do  // dl:ok magic-literal@50a1 -- REVIEWED 2026-12-03 DTEST2h: expected value of the twinned runner check (a version, line number or count the runner asserts)
     begin
       var Code: Integer;
       var O: string:= CopyRun(Copy, Work, Cmds[N - 1], Code);

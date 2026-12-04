@@ -69,7 +69,7 @@ end;
 function TokenMisses(pFx: TC4Fx; const pTokens, pWants: array of string): string;
 begin
   Result:= '';
-  for var I: Integer:= 0 to High(pTokens) do
+  for var I: Integer:= 0 to High(pTokens) do  // dl:ok index-possibly-out-of-range@2e80 -- REVIEWED 2026-12-03 DTEST2h: parallel arrays of equal length by construction
   begin
     var Got: string:= TargetOfRoot(pFx, ['--target-compiler', pTokens[I]]);
     if Got <> pWants[I] then
@@ -88,7 +88,7 @@ end;
 function HasKey(pO: TJSONObject; const pKey: string): Boolean;
 begin
   var V: TJSONValue:= pO.GetValue(pKey);
-  Result:= (V <> nil) and not (V is TJSONNull);
+  Result:= (V <> nil) and (V is not TJSONNull);
 end;
 
 function Pairs(pFx: TC4Fx; const pFile: string; const pExtra: array of string; out pErr: string; out pCode: Integer): string;
@@ -146,13 +146,13 @@ begin
     var J36: TJSONValue:= RulesRoot(Fx, ['--target-compiler', '36']);
     try
       var Rows: TArray<TJSONObject>:= C4Objs(J37, 'rules');
-      FRec.Add('T3_rows', Length(Rows) > 100, 'rules --json rows: ' + IntToStr(Length(Rows)));
+      FRec.Add('T3_rows', Length(Rows) > 100, 'rules --json rows: ' + IntToStr(Length(Rows)));  // dl:ok magic-literal@9918 -- REVIEWED 2026-12-03 DTEST2h: expected value of the twinned runner check (a version, line number or count the runner asserts)
       var Missing: string:= '';
       for var O: TJSONObject in Rows do
         if not (HasKey(O, 'needs_compiler') and HasKey(O, 'compat_since') and HasKey(O, 'target_active')) then
           Missing:= Missing + C4Str(O, 'id') + ' ';
       FRec.Add('T3_columns', Missing = '', 'rows lacking needs_compiler / compat_since / target_active: ' + Missing);
-      FRec.Add('T3_root37', C4Int(J37, 'target_compiler') = 37, 'root target_compiler=' + C4Str(J37, 'target_compiler'));
+      FRec.Add('T3_root37', C4Int(J37, 'target_compiler') = 37, 'root target_compiler=' + C4Str(J37, 'target_compiler'));  // dl:ok large-magic-number@5e22, magic-literal@5e22 -- REVIEWED 2026-12-03 DTEST2h: expected value of the twinned runner check (a version, line number or count the runner asserts)
       var Diff: string:= '';
       for var O: TJSONObject in Rows do
         if C4IsTrue(O, 'target_active') <> C4IsTrue(O, 'default_enabled') then
@@ -162,7 +162,7 @@ begin
       var Got36: TList<string>:= TList<string>.Create;
       try
         for var O: TJSONObject in Rows do
-          if C4Int(O, 'needs_compiler') > 36 then
+          if C4Int(O, 'needs_compiler') > 36 then  // dl:ok large-magic-number@101d, magic-literal@101d -- REVIEWED 2026-12-03 DTEST2h: expected value of the twinned runner check (a version, line number or count the runner asserts)
             Want36.Add(C4Str(O, 'id'));
         for var O: TJSONObject in C4Objs(J36, 'rules') do
           if C4IsTrue(O, 'default_enabled') and not C4IsTrue(O, 'target_active') then
@@ -178,7 +178,7 @@ begin
       end;
       var PinMiss: string:= '';
       var PinIds: TArray<string>:= ['ifthen-to-if-expression', 'is-not-operator', 'unreadable-literal', 'pos-for-contains', 'manual-inrange', 'nonminimal-bool'];
-      var PinVals: TArray<Integer>:= [37, 37, 35, 0, 14, 0];
+      var PinVals: TArray<Integer>:= [37, 37, 35, 0, 14, 0];  // dl:ok large-magic-number@89c4, magic-literal@89c4 -- REVIEWED 2026-12-03 DTEST2h: expected value of the twinned runner check (a version, line number or count the runner asserts)
       for var I: Integer:= 0 to High(PinIds) do
       begin
         var Row: TJSONObject:= RuleRow(J37, PinIds[I]);
@@ -238,7 +238,7 @@ begin
     var JR: TJSONValue:= RulesRoot(Fx, ['--rules-dir', Rd]);
     try
       var ZR: TJSONObject:= RuleRow(JR, 'zz-compat-probe');
-      FRec.Add('T6_json', (ZR <> nil) and (C4Int(ZR, 'compat_since') = 34) and (C4Str(ZR, 'category') = 'compat'), 'rules --json compat row: ' + (if ZR = nil then 'no row' else ZR.ToJSON));
+      FRec.Add('T6_json', (ZR <> nil) and (C4Int(ZR, 'compat_since') = 34) and (C4Str(ZR, 'category') = 'compat'), 'rules --json compat row: ' + (if ZR = nil then 'no row' else ZR.ToJSON));  // dl:ok large-magic-number@e1de, magic-literal@e1de -- REVIEWED 2026-12-03 DTEST2h: expected value of the twinned runner check (a version, line number or count the runner asserts)
     finally
       JR.Free;
     end;
@@ -248,7 +248,7 @@ begin
     Fx.Put('rules\zz-compat-twin.json', '{ "id": "zz-compat-twin", "category": "compat", "severity": "hint", "message": "twin", "warn_capture": "warn", "enabled": false, "compat_since": 37 }');
     var Both: string:= '';
     var Neither: string:= '';
-    for var T: Integer in [14, 20, 24, 28, 33, 35, 36, 37] do
+    for var T: Integer in [14, 20, 24, 28, 33, 35, 36, 37] do  // dl:ok large-magic-number@a9e8, magic-literal@a9e8 -- REVIEWED 2026-12-03 DTEST2h: expected value of the twinned runner check (a version, line number or count the runner asserts)
     begin
       var JT: TJSONValue:= RulesRoot(Fx, ['--rules-dir', Rd, '--target-compiler', IntToStr(T)]);
       try

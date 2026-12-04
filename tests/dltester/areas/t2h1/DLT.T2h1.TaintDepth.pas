@@ -85,15 +85,15 @@ begin
     var R: TDLProcResult:= LintAllChild(Fx, Db, Lib, Empty, []);
     var T: TArray<TFinding>:= TaintOnly(TT2h.Findings(R.StdOut));
     var F: TFinding;
-    FRec.Add('default_done', not R.TimedOut, 'lint-all did not finish within ' + IntToStr(TIMEOUT_MS div 1000) + ' s');
+    FRec.Add('default_done', not R.TimedOut, 'lint-all did not finish within ' + IntToStr(TIMEOUT_MS div 1000) + ' s');  // dl:ok magic-literal@cf54 -- REVIEWED 2026-12-03 DTEST2h: expected value of the twinned runner check (a version, line number or count the runner asserts)
     FRec.Add('default_exit', ExitOk(R), 'exit=' + IntToStr(R.ExitCode) + ' stderr: ' + R.StdErr);
-    FRec.Add('hit_uLoop', TT2h.At(T, 'taint-sql-injection', 'uLoop.pas', 21, F) = 1, 'no single finding at uLoop.pas:21 (loop-carried self-referencing site)');
-    FRec.Add('hit_uMutual', TT2h.At(T, 'taint-sql-injection', 'uMutual.pas', 21, F) = 1, 'no single finding at uMutual.pas:21 (mutual recursion)');
-    FRec.Add('hit_uFieldCyc', TT2h.At(T, 'taint-sql-injection', 'uFieldCyc.pas', 33, F) = 1, 'no single finding at uFieldCyc.pas:33 (cycle through an inherited field)');
-    FRec.Add('no_uChain', TT2h.At(T, 'taint-sql-injection', 'uChain.pas', 1814, F) = 0, 'uChain.pas:1814 is a finding at max_depth 16 (must be unknown)');
+    FRec.Add('hit_uLoop', TT2h.At(T, 'taint-sql-injection', 'uLoop.pas', 21, F) = 1, 'no single finding at uLoop.pas:21 (loop-carried self-referencing site)');  // dl:ok large-magic-number@420f -- REVIEWED 2026-12-03 DTEST2h: expected value of the twinned runner check (a version, line number or count the runner asserts)
+    FRec.Add('hit_uMutual', TT2h.At(T, 'taint-sql-injection', 'uMutual.pas', 21, F) = 1, 'no single finding at uMutual.pas:21 (mutual recursion)');  // dl:ok large-magic-number@3b47 -- REVIEWED 2026-12-03 DTEST2h: expected value of the twinned runner check (a version, line number or count the runner asserts)
+    FRec.Add('hit_uFieldCyc', TT2h.At(T, 'taint-sql-injection', 'uFieldCyc.pas', 33, F) = 1, 'no single finding at uFieldCyc.pas:33 (cycle through an inherited field)');  // dl:ok large-magic-number@d34b -- REVIEWED 2026-12-03 DTEST2h: expected value of the twinned runner check (a version, line number or count the runner asserts)
+    FRec.Add('no_uChain', TT2h.At(T, 'taint-sql-injection', 'uChain.pas', 1814, F) = 0, 'uChain.pas:1814 is a finding at max_depth 16 (must be unknown)');  // dl:ok large-magic-number@c9c3 -- REVIEWED 2026-12-03 DTEST2h: expected value of the twinned runner check (a version, line number or count the runner asserts)
     FRec.Add('default_partial', C4Rx(R.StdErr, 'partial keys [1-9]'), 'the stats line reports no partial key: ' + R.StdErr);
     var D: TDLProcResult:= LintAllChild(Fx, Db, Lib, Deep, []);
-    FRec.Add('deep_done', not D.TimedOut, 'max_depth 100000: lint-all did not finish within ' + IntToStr(TIMEOUT_MS div 1000) + ' s');
+    FRec.Add('deep_done', not D.TimedOut, 'max_depth 100000: lint-all did not finish within ' + IntToStr(TIMEOUT_MS div 1000) + ' s');  // dl:ok magic-literal@edc1 -- REVIEWED 2026-12-03 DTEST2h: expected value of the twinned runner check (a version, line number or count the runner asserts)
     FRec.Add('deep_exit', ExitOk(D), 'max_depth 100000: exit=' + IntToStr(D.ExitCode));
     FRec.Add('deep_guard', C4Rx(D.StdErr, 'taint: walk depth cap \d+ reached') and C4Rx(D.StdErr, 'depth caps [1-9]'), 'the walk-depth guard did not fire / did not say so: ' + D.StdErr);
     FRec.Add('deep_control', C4Rx(R.StdErr, 'depth caps 0'), 'the default run reports a depth cap: ' + R.StdErr);
