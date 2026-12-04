@@ -180,6 +180,8 @@ $ta = Run $Exe @('typeat', "${ProjAdpr}:18:7", '--db', $DbA, '--db', $LibDb, '--
 Check 'R8 typeat ProjA.dpr:18:7 (first-hit) resolves the copy-only XOnly' ($ta.Out -match '"resolved":"LibUnit\.TLibThing\.XOnly"') $ta.Out
 $cx = Run $Exe @('context', '--task', 'modify LibUnit.TLibThing', '--db', $DbA, '--library-db', $LibDb, '--format', 'json')
 Check 'R9 context modify LibUnit.TLibThing: the class surface is the project build (XOnly)' (($cx.Code -eq 0) -and ($cx.Out -match 'XOnly')) ($cx.Out.Substring(0, [Math]::Min(400, $cx.Out.Length)))
+$ol = Run $Exe @('outline', '--file', $LibUnitPas, '--db', $DbA, '--db', $LibDb)
+Check 'R13 outline --file LibUnit.pas (first-hit, membership order): the project build (XOnly listed)' (($ol.Code -eq 0) -and ($ol.Out -match 'XOnly')) $ol.Out
 $mc = Mcp $AL 'mcpA' 'TLibThing'
 Check 'R10 MCP find_symbol TLibThing: one row' ((Count $mc 'LibUnit\.TLibThing(?![.\w])') -eq 1) $mc
 $ls = Lsp $ALx 'lspA' $ProjAdpr 15 6
@@ -260,6 +262,7 @@ if ($OldExe -and (Test-Path $OldExe)) {
       $a = $v; foreach ($d in $set.Dbs) { $a += @('--db', $d) }
       $new = Run $Exe $a; $old = Run $OldExe $a
       if (($new.Out -ne $old.Out) -or ($new.Code -ne $old.Code)) { $diff += ($v -join ' ') }
+      elseif ($new.Out.Trim().Length -lt 20) { $diff += ('EMPTY ' + ($v -join ' ')) } # an empty answer on both sides proves nothing
     }
     Check "A1 $($set.Tag): $($verbs.Count) reader answers byte-identical to the pre-COND-READ engine" ($diff.Count -eq 0) ($diff -join ' | ')
   }
