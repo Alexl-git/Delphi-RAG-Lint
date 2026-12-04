@@ -64,12 +64,14 @@ uses
   DLT.D2b1.Common,
   DLT.FX,
   DLT.Paths,
+  DLT.Process,
   DLT.WorkDir;
 
 const
   ENV_VERIFY = 'DRAGLINT_VERIFY_GEN';
   ENV_PROFILE = 'DRAGLINT_PROFILE';
   MISMATCH = 'EDefAsgnGenMismatch';
+  SPAWN_TIMEOUT_MS = 300000;  // lint-all of the one-unit fixture; a hard cap, not a pace
 
 function TDLD2bDefAsgnMemoTest.RunLint(const pVerify: string; pProfile: Boolean): string;
 begin
@@ -80,8 +82,13 @@ begin
   if pProfile then
     SetEnvironmentVariable(ENV_PROFILE, '1');
   try
-    // Spawned: the engine reads both variables once per process, so an in-process run would not see the change.
-    Result:= TFX.Document(['lint-all', '--db', FDb, '--rules-dir', TDLPaths.Repo('rules')], FWork).Both;
+    // SPAWNED (TDLProcess, not TFX.Document, which runs in-process since 1.66 INPROC): the engine reads both
+    // variables once per process, so an in-process run would not see the change (TAILS166-D: V3 went RED).
+    var Exe: string:= TDLPaths.EngineExe;
+    if Exe = '' then
+      raise EInvalidOpException.Create('engine exe not found (set DLTESTER_ENGINE_EXE or build src\cli)');
+    var P: TDLProcResult:= TDLProcess.Run(Exe, ['lint-all', '--db', FDb, '--rules-dir', TDLPaths.Repo('rules')], FWork, SPAWN_TIMEOUT_MS);
+    Result:= P.StdOut + P.StdErr;
   finally
     SetEnvironmentVariable(ENV_VERIFY, nil);
     SetEnvironmentVariable(ENV_PROFILE, nil);

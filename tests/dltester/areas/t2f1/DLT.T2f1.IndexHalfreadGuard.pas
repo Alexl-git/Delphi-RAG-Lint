@@ -76,6 +76,9 @@ begin
       Q:= TT2f.Eng(Fx, ['query', '--name', 'Work1', '--db', Db2]);
     finally
       Lock.Free;
+      { the engine's lock is DELETE_ON_CLOSE and vanishes with its holder; this planted one must too, or HR4
+        still sees it (TAILS166-D: HR4 passed before 1.66 INPROC only because the note was once per PROCESS) }
+      System.SysUtils.DeleteFile(Db2 + '.indexing.lock');
     end;
     FRec.Add('HR3', (Q.ExitCode = 0) and C4Rx(Q.StdErr, 'an index run is writing'), Format('exit=%d err=%s', [Q.ExitCode, Q.StdErr.Trim]));
     var Q2: TDLRunResult:= TT2f.Eng(Fx, ['query', '--name', 'Work1', '--db', Db2]);
