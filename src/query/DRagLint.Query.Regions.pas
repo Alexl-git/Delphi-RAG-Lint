@@ -154,7 +154,12 @@ begin
   try
     Result:= FindRegions(TFile.ReadAllText(AFileName, TEncoding.Default));
   except
-    on EInOutError do Result:= nil;
+    on E: Exception do
+    begin
+      { TAILS166-F N13: a locked / unreadable file (EFOpenError ...) is skipped with a warning; it must not end `query regions` }
+      Writeln(ErrOutput, Format('WARNING: %s skipped (%s: %s)', [AFileName, E.ClassName, E.Message]));
+      Result:= nil;
+    end;
   end;
 end;
 

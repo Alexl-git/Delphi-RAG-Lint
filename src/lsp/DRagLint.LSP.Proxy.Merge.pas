@@ -1685,6 +1685,15 @@ begin
 end;
 { The dirty-set key of a file path: case-folded, so the client's and the
   server's spellings of one file agree. }
+/// <summary>Whether a document event may start a drag-lint lint: a file: URI naming an existing .pas / .dpr / .dpk / .inc.</summary>
+/// <param name="AUri">The textDocument uri of the event.</param>
+/// <param name="APath">The file path FileFromUri made of it.</param>
+/// <returns>False for untitled: buffers, other extensions and files that do not exist.</returns>
+function LintableDoc(const AUri, APath: string): Boolean;
+begin
+  Result:= AUri.StartsWith('file:', True) and (ExtractFileExt(APath) <> '') and '|.pas|.dpr|.dpk|.inc|'.Contains('|' + LowerCase(ExtractFileExt(APath)) + '|') and FileExists(APath);
+end;
+
 function DocKey(const APath: string): string;
 begin
   Result:= LowerCase(APath);
@@ -2048,7 +2057,8 @@ begin
         WarmUp;
         AnnounceOpen(Path);
       end;
-      if FOptions.MergeDiagnostics and ((Method = METHOD_DID_OPEN) or (Method = METHOD_DID_SAVE)) then
+      { TAILS166-F N14: only a real Pascal file on disk is linted (not untitled:, a .txt, or a file that is gone) }
+      if FOptions.MergeDiagnostics and ((Method = METHOD_DID_OPEN) or (Method = METHOD_DID_SAVE)) and LintableDoc(Uri, Path) then
         LintOnDocEvent(Uri, Path, Cold);
     finally
       Json.Free;
