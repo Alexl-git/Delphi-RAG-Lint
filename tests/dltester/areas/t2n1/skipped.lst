@@ -1,0 +1,7 @@
+run_v156_UIM	builds tests\fieldrepo\FieldUsageTests.dpr with the build bat (dcc64) and runs the exe -- skipped: needs a compiler build
+run_v156_UIP	builds tests\plugin\fieldselect\FieldSelectTests.dpr with the build bat (dcc64) and runs the exe -- skipped: needs a compiler build
+run_v156_USESFIX	uses-fix verifies each move by a dcc64 compile and the runner builds and runs Shop.exe after every case -- skipped: needs a compiler build
+run_v159_USESFIX	same uses-fix verify-by-compile on relative paths, then a dcc64 build of the copy -- skipped: needs a compiler build
+run_v160_FRAME_gridmodel	builds tests\fieldrepo\GridModelTests.dpr with the build bat (dcc64) and runs the exe -- skipped: needs a compiler build
+run_v158_viewer_driver	builds WebViewDriver.dpr with dcc64 and drives a real WebView2 host -- skipped: needs a compiler build (and WebView2)
+run_v158_RC_fresh_hold	tests the PowerShell function Move-LibraryAside of tools\reparse-fresh-move.ps1 with pwsh holder processes -- skipped: a pure PowerShell-script behaviour, no engine verb
