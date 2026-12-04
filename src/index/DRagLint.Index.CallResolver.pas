@@ -3538,6 +3538,25 @@ type
     /// </remarks>
     function BareCallInNearScopes(const ACallRef: TReference; AArgCount: Integer;
       AArgsKnown: Boolean; var AEdge: TCallEdge): Boolean;
+    /// <summary>1.68 EXT168-PARSE2 (P2-2): the ROUTINE-LOCAL type a bare one-argument call
+    /// `PLocBytes(@X)` names -- a hard cast to a type the enclosing routine (or a routine it is
+    /// nested in) declares, the MStreams.pas `PDoubleBytes(AMemory).B[8]` shape.</summary>
+    /// <param name="ACallRef">The bare call ref; EnclosingSymbolId and NameText are consulted.</param>
+    /// <returns>The local type's symbol id; 0 when no routine on the lexical chain declares the
+    /// name as a type.</returns>
+    /// <remarks>
+    /// The NEAREST routine level that declares the name decides, as the compiler's scoping does:
+    /// a type there (record, type alias / pointer / array, interface, class -- RefStaticType's cast kinds)
+    /// answers it; any other declaration of the name there (a local, a parameter, a const, a
+    /// nested routine, an enum, a class reference) answers 0, and so do two type declarations of the name in one
+    /// routine (conditional twins: absence beats a guess). The walk climbs only while the parent
+    /// is itself a routine -- a class, record or unit ends it (unit-level types are not this
+    /// rung's). Enums are left to the enum-cast stream, which clears and rebinds every call ref
+    /// bound to an enum. ResolveOne runs this after BareCallInNearScopes, so a with member or a
+    /// nested routine of the name has already won.
+    /// Not thread-safe: the pass's one resolver, one thread.
+    /// </remarks>
+    function LocalCastTypeAt(const ACallRef: TReference): Int64;
     /// <summary>True when ATypeText names a PROCEDURAL type: written inline
     /// (`function: Integer`, `reference to ...`, `TFunc&lt;...&gt;`), or a type
     /// alias in this index whose declaration is one.</summary>
@@ -10891,6 +10910,38 @@ begin
   end;
 end;
 
+function TCallResolver.LocalCastTypeAt(const ACallRef: TReference): Int64;
+const
+  LOCAL_CAST_KINDS: TSymbolKindSet = [skRecord, skTypeAlias, skInterface, skClass]; { RefStaticType's 'cast' kinds, minus skEnum }
+begin
+  Result:= 0;
+  var ScopeId: Int64  := ACallRef.EnclosingSymbolId;
+  var Depth  : Integer:= 0;
+  while (ScopeId > 0) and (Depth < MAX_LEXICAL_DEPTH) do
+  begin
+    Inc(Depth);
+    var Scope: TSymbol:= SymbolById(ScopeId);
+    if (Scope.Id <= 0) or (Scope.Kind not in METHOD_KINDS) then Exit;
+    var Hits  : Integer:= 0;
+    var Found : Int64  := 0;
+    var Others: Boolean:= False;
+    var Kids: TList<TSymbol>:= ChildrenOf(ScopeId);
+    if Kids <> nil then
+      for var S: TSymbol in Kids do
+        if SameText(S.Name, ACallRef.NameText) then
+          if S.Kind in LOCAL_CAST_KINDS then
+          begin
+            Inc(Hits);
+            Found:= S.Id;
+          end
+          else Others:= True;
+    { The nearest level that declares the name decides; a value, routine or enum there is not this rung's. }
+    if Others or (Hits > 1) then Exit;
+    if Hits = 1 then Exit(Found);
+    ScopeId:= Scope.ParentId;
+  end;
+end;
+
 { 2026-09-23 (resolver 1.8.0-alpha) -- ENG-16's rung 4b and D13's write pass.
 
   Both follow the posture of the enum and parenless passes above: an answer the
@@ -13231,6 +13282,22 @@ begin
       not pick. When the with scope decides (bound, or declined), nothing below
       may run for the call. }
     if BareCallInNearScopes(ACallRef, ArgCount, ArgsKnown, Result) then Exit;
+    { 1c'. 1.68 EXT168-PARSE2 (P2-2): `PLocBytes(@X)^` / `PDoubleBytes(AMemory).B[8]` (MStreams.pas) -- a
+      one-argument bare call naming a type the enclosing routine chain declares is a HARD CAST, not an
+      unbound call. Nothing nearer claimed the name (with scope, nested routine), and a routine-local
+      declaration is nearer than the class and the unit, so it is decided here: identity only (ValueOnly)
+      -- refs.symbol_id = the local type, no call_edges row; RefStaticType then types it 'cast'. }
+    if SameText(ACallRef.Kind, REF_KIND_CALL) and ArgsKnown and (ArgCount = 1) then
+    begin
+      Target:= LocalCastTypeAt(ACallRef);
+      if Target > 0 then
+      begin
+        Result.TargetSymbolId:= Target;
+        Result.Confidence    := 'certain';
+        Result.ValueOnly     := True;
+        Exit;
+      end;
+    end;
   end;
 
   // 2. type the receiver -> a class/interface/record symbol id.
