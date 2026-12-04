@@ -1,0 +1,30 @@
+run_index_calls_resolve_announce.ps1 -> DLT.T2f1.IndexCallsResolveAnnounce
+run_index_concurrent_lock.ps1 -> DLT.T2f1.IndexConcurrentLock
+run_index_content_hash_skip.ps1 -> DLT.T2f1.IndexContentHashSkip
+run_index_cwd_config_db_anchor.ps1 -> DLT.T2f1.IndexCwdConfigDbAnchor   (the -Inject positive-control switch is not part of the default run and is not twinned)
+run_index_db_diff_coverage_guard.ps1 -> DLT.T2f1.IndexDbDiffCoverageGuard
+run_index_exclude_under_slash_forms.ps1 -> DLT.T2f1.IndexExcludeUnderSlashForms
+run_index_facts_use_preprocessed_parse.ps1 -> DLT.T2f1.IndexFactsUsePreprocessedParse   (python reader replaced by the `sql` verb)
+run_index_file_failure_exit.ps1 -> DLT.T2f1.IndexFileFailureExit   (PARTIAL: the A2 arm, `index --all --jobs 2` = one child engine per section, is not twinned; P1, F1, F2, A1, A0 are)
+run_index_fill_prop_types.ps1 -> DLT.T2f1.IndexFillPropTypes   (PARTIAL: block 5, rows blanked through python then refilled by a nothing-parsed run, is not twinned: `sql` is read-only)
+run_index_fingerprint_commit.ps1 -> DLT.T2f1.IndexFingerprintCommit
+run_index_fingerprint_entry_points.ps1 -> DLT.T2f1.IndexFingerprintEntryPoints
+run_index_folder_into_project_db.ps1 -> DLT.T2f1.IndexFolderIntoProjectDb
+run_index_folder_refusal_before_write.ps1 -> DLT.T2f1.IndexFolderRefusalBeforeWrite
+run_index_followups_w5c.ps1 -> DLT.T2f1.IndexFollowupsW5c
+run_index_freshness_dst.ps1 -> DLT.T2f1.IndexFreshnessDst   (lint-all in a child engine process; SKIP-ONLY on a zone without DST)
+run_index_freshness.ps1 -> DLT.T2f1.IndexFreshness   (lint-all in a child engine process: the engine notes staleness once per process)
+run_index_halfread_guard.ps1 -> DLT.T2f1.IndexHalfreadGuard   (PARTIAL: HR2, HR3, HR4 only; HR1 needs a concurrent python reader process and the DRAGLINT_TEST_RESOLVE_DELAY_MS seam)
+run_index_honours_gitignore.ps1 -> DLT.T2f1.IndexHonoursGitignore   (python reader replaced by the `sql` verb)
+run_index_inc_branch.ps1 -> DLT.T2f1.IndexIncBranch
+
+SKIPPED
+run_index_all_project_version.ps1 -- `index --all --jobs 2` runs one CHILD engine process per section (second engine) and the runner pins BDS to a fake Studio folder for every run; the jobs=1 arms alone would not carry the runner's point
+
+SKIP-ONLY
+DLT.T2f1.IndexFreshnessDst -- all 5 tests pass with Assert.Pass('SKIP: local zone ... has no DST transition ...') on a time zone without a DST transition in the last 11 months (the runner itself exits 0 with SKIP there); on this box the zone has DST and the fixture runs
+
+Notes
+- Every twin runs its whole script ONCE in [SetupFixture], records each Check into a TC4Rec (DLT.T2c4.Common), and one test case per Check asserts the verdict. Engine calls run in-process through TDLEngine; scratch folders come from TC4Fx / TDLWorkDir.
+- ENGINE OBSERVATION (medium, in-process only): after `index <dir> --db X` returns, X.indexing.lock stays held (exclusive handle) until the tester process exits; `index --project` releases it. A TFileStream open with fmShareExclusive on it fails for 10+ s, and a child `lint-all` on X prints "NOTE: an index run is writing". The one-shot CLI is unaffected (process exit); a long-lived host (LSP, IDE plugin, DLTester) that runs `index <dir>` in-process keeps the lock. IndexHalfreadGuard therefore takes its lock on a database built with `index --project`.
+- Process-global once-flag: NoteIndexFreshnessOnce (DRagLint.CLI.Common, GFreshnessNoted) notes staleness once per PROCESS, so the two freshness twins run `lint-all` as a child process (TDLProcess + DLTESTER_ENGINE_EXE) instead of in-process.
