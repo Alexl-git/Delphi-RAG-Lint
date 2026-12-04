@@ -74,6 +74,7 @@ try {
   Check 'markers read (>= 11)' ($want.Count -ge 11) "n=$($want.Count)"
 
   Write-Host 'P positive fixture'
+  # positive-control: variant-record-punning
   $p = Lint-Findings @('lint', $pos, '--db', $db, '--rule', $Rule, '--json')
   foreach ($ln in $want) {
     $at = @($p | Where-Object { [int]$_.start_line -eq $ln })
