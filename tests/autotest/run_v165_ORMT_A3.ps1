@@ -21,6 +21,7 @@
     H1  a class with its own DefineProperties (ORM3 uFOLDERS) gets no region 16 / 17 and no stored False
     R1  the updated legacy unit compiles and OrmEnumRun passes (stream by byte, round trip)
     R2  the fallback unit compiles and its enumerations still round-trip (streamed by identifier)
+    S1 / S2 (v166 ORMSF166)  update-orm writes the missing uMicStreamFields.pas like gen-orm; an existing one stays untouched
   Run: pwsh -File tests\autotest\run_v165_ORMT_A3.ps1 [-Exe <drag-lint.exe>] [-SkipCompile]
 #>
 [CmdletBinding()]
@@ -150,6 +151,18 @@ try {
   $r = Run @('repo', 'update-orm', '--repo', $script:rp, '--code-dir', $ud, '--table', 'ORDERS', '--no-backup', '--apply')
   Check 'U6 a second update-orm writes nothing' (($r.Code -eq 0) -and ($r.Out -match ' 0 changed, 2 unchanged') -and ((Hash (Join-Path $ud 'uORDERS.PAS')) -eq $h)) $r.Out
 
+  # v166 ORMSF166: regions 10 / 11 name uMicStreamFields; update-orm plans the helper like gen-orm when the folder has none, never touches an existing one
+  $genHelper = Join-Path $script:o 'uMicStreamFields.PAS'
+  $updHelper = Join-Path $ud 'uMicStreamFields.PAS'
+  Check 'S1 update-orm on a folder with no uMicStreamFields.pas writes it (the gen-orm helper, byte for byte)' ((Test-Path -LiteralPath $genHelper) -and (Test-Path -LiteralPath $updHelper) -and
+    ((Hash $updHelper) -eq (Hash $genHelper))) 'helper missing or differs'
+  $sd = Join-Path $work 'helper'
+  [IO.Directory]::CreateDirectory($sd) | Out-Null
+  WriteText (Join-Path $sd 'uMicStreamFields.PAS') "unit uMicStreamFields; // hand-kept`r`ninterface`r`nimplementation`r`nend.`r`n"
+  $hh = Hash (Join-Path $sd 'uMicStreamFields.PAS')
+  $xs = Update $sd $leg
+  Check 'S2 a folder WITH a uMicStreamFields.pas: update-orm leaves it untouched (hash unchanged, no duplicate)' (($xs.Run.Code -eq 0) -and ((Hash (Join-Path $sd 'uMicStreamFields.PAS')) -eq $hh) -and
+    (@(Get-ChildItem -LiteralPath $sd -Filter 'uMicStreamFields*').Count -eq 1)) $xs.Run.Out
   $xp = Update (Join-Path $work 'plain') (Legacy $up) 'PLAIN'
   Check 'C1 control: PLAIN gets no region 16 / 17, no DefineProperties, no stored False' (($xp.Run.Code -eq 0) -and ($xp.Text -notmatch 'DB-RAD 1[67]') -and
     ($xp.Text -notmatch 'DefineProperties') -and ($xp.Text -notmatch 'stored False') -and ((Strip1617 $xp.Text) -ceq (Strip1617 $up))) $xp.Run.Out
