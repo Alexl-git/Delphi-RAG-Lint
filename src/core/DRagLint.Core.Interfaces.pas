@@ -32,6 +32,24 @@ const
   ANCESTOR_FILES_META_KEY = 'file_ancestors:';
 
 type
+  /// <summary>1.68 EXT168-STORE (no-tx masking): raised by ISymbolStore.RollbackFileTx when
+  /// SQLite had already ended the transaction on its own (SQLITE_FULL / IOERR / BUSY / NOMEM /
+  /// INTERRUPT) and the open FILE BATCH went with it.</summary>
+  /// <remarks>Raised AFTER the store resynchronised its connection and reopened the batch, so
+  /// the walk can go on. LostFiles = the files committed earlier in that batch whose rows are
+  /// gone (their resume stamps went with them: the next run re-parses them); the failing file
+  /// itself is not counted. The indexer adds LostFiles to its failed-file count.</remarks>
+  EFileBatchLost = class(Exception)
+  strict private
+    FLostFiles: Integer;
+  public
+    /// <summary>Builds the message that names the lost files.</summary>
+    /// <param name="pLostFiles">Files of the batch whose committed rows SQLite rolled back.</param>
+    constructor CreateLost(pLostFiles: Integer);
+    /// <summary>Files of the batch whose committed rows SQLite rolled back (>= 1).</summary>
+    property LostFiles: Integer read FLostFiles;
+  end;
+
   /// <summary>Walk-filter settings passed to IIndexer.SetWalkFilter.
   /// Controls which files and directories are included or excluded during
   /// a folder-tree index walk.</summary>
@@ -4255,6 +4273,14 @@ type
   end;
 
 implementation
+
+constructor EFileBatchLost.CreateLost(pLostFiles: Integer);
+begin
+  inherited CreateFmt('SQLite had ended the open file batch on its own: %d file(s) committed earlier in ' +
+                      'that batch were rolled back with it and are not stored (the next index run re-parses them)',
+                      [pLostFiles]);
+  FLostFiles:= pLostFiles;
+end;
 
 class function TWalkFilter.Create: TWalkFilter;
 begin

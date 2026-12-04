@@ -306,6 +306,7 @@ type
       FBatchOpen             : Boolean     ; // BeginFileBatch's outer transaction is open
       FBatchFiles            : Integer     ; // files opened in the current group
       FBatchStamp            : Int64       ; // TStopwatch time stamp at which the current group began
+      FTestLoseTxFile        : string      ; // 1.68 EXT168-STORE test hook DRAGLINT_STORE_TEST_LOSE_TX_FILE (read by BeginFileBatch)
       FBusyWait              : Pointer     ; // 1.41 SQLITE-BUSY-BEAT: ArmBeatAwareWait state of the writer connection; nil for a reader
       FQFileStamp            : TFDQuery    ; // FileStampIsCurrent
       FTrigramAvailable      : Boolean     ; // set by Migrate; False when fts5 lacks the trigram tokenizer (SQLite < 3.34): string_fts_tri absent, --substring unsupported
@@ -833,7 +834,29 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure WriteMemberAccess(ARefId: Int64; const AEdge: TCallEdge);
-      /// <summary>D13 (2026-09-23, resolver 1.8.0-alpha): the calls stage's
+      /// <summary>1.68 EXT168-STORE test hook (DRAGLINT_STORE_TEST_LOSE_TX_FILE): ends the
+      /// transaction INSIDE SQLite, behind FireDAC's back.</summary>
+      /// <remarks>The state SQLite leaves when SQLITE_FULL / IOERR / BUSY / NOMEM / INTERRUPT
+      /// rolled the transaction back on its own and FireDAC has not run a command since.
+      /// Called by CommitFileTx only when the hook names the file; never in a real run.</remarks>
+      procedure TestEndTxNatively;
+      /// <summary>1.68 EXT168-STORE (no-tx masking): True while SQLite itself holds a transaction
+      /// on FConn (sqlite3_get_autocommit = 0).</summary>
+      /// <remarks>FireDAC's own bookkeeping can lag behind: SQLite ends a transaction on its own
+      /// after SQLITE_FULL / IOERR / BUSY / NOMEM / INTERRUPT, and a COMMIT / ROLLBACK issued on
+      /// FireDAC's word then fails with "no transaction is active", replacing the real error.
+      /// True when the native handle is not reachable (the old behaviour: trust FireDAC).</remarks>
+      function NativeInTransaction: Boolean;
+      /// <summary>1.68 EXT168-STORE: lets FireDAC see that SQLite ended the transaction (any
+      /// command makes it re-read the autocommit state and drop its stale transaction and
+      /// savepoints), so the next StartTransaction is a real BEGIN.</summary>
+      procedure ResyncLostTransaction;
+      /// <summary>1.68 EXT168-STORE: ends the current FILE transaction after a failure, whatever
+      /// state SQLite left it in.</summary>
+      /// <returns>The files of the open batch that SQLite rolled back with it (0 when SQLite still
+      /// held the transaction or no batch was open); the batch is then reopened.</returns>
+      /// <remarks>Raises only when a ROLLBACK that SQLite can still perform fails.</remarks>
+      function AbandonFileTx: Integer;
       /// FIFTH stream. Offers every `write` ref -- a bare identifier on the left
       /// of `:=` -- to TCallResolver.ResolveWriteRef and sets refs.symbol_id to
       /// the declaration it assigns when that answer is certain.</summary>
@@ -5831,6 +5854,7 @@ uses
   , System.IOUtils
   , System.Math
   , System.Diagnostics        { v0.86: resolve-pass progress timing -- see ResolveLog }
+  , FireDAC.Phys.SQLiteWrapper { 1.68 EXT168-STORE: TSQLiteDatabase.InTransaction = sqlite3_get_autocommit (no-tx masking) }
   , DRagLint.Storage.Schema  // dl:unit DRagLint.Storage.Schema accepted -- the DDL constants exist only for this store: Migrate is their one reader, so they travel together
   , DRagLint.Storage.FileMembership { HeaderSaysWal: the read-only Connect names the journal mode the file already has }
   , DRagLint.Core.Versions { REBUILD_IN_PROGRESS_META_KEY: ClearAllFiles stamps it (B-23) }
@@ -11070,18 +11094,39 @@ begin
   FBatchOpen := True;
   FBatchFiles:= 0;
   FBatchStamp:= TStopwatch.GetTimeStamp;
+  { 1.68 EXT168-STORE: the file whose commit finds the transaction already ended by SQLite
+    (run_v168_EXT168_STORE_notx.ps1); '' in every real run. }
+  FTestLoseTxFile:= GetEnvironmentVariable('DRAGLINT_STORE_TEST_LOSE_TX_FILE');
 end; // procedure
 
 procedure TSQLiteSymbolStore.EndFileBatch;
 begin
   if not FBatchOpen then Exit;
   FBatchOpen:= False;
+  { 1.68 EXT168-STORE: this runs in a FINALLY (DRagLint.CLI's walks), so an exception raised here
+    REPLACES the error that is unwinding -- the 'no transaction is active' masking. When SQLite
+    already ended the group there is nothing to commit: resynchronise and say so, never raise. }
+  if not NativeInTransaction then
+  begin
+    ResyncLostTransaction;
+    if FBatchFiles > 0 then
+      Writeln(ErrOutput, Format('  ERROR file batch: SQLite had ended it on its own; up to %d file(s) of the last ' +
+                                'group are not stored (the next index run re-parses them)', [FBatchFiles]));
+    Exit;
+  end;
   try
     FConn.Commit;
   except
     on E: Exception do
     begin
-      FConn.Rollback; { never leave the outer transaction open behind a closed batch }
+      { never leave the outer transaction open behind a closed batch -- and never let the
+        rollback replace E }
+      try
+        if NativeInTransaction then FConn.Rollback else ResyncLostTransaction;
+      except
+        on R: Exception do
+          Writeln(ErrOutput, Format('  ERROR file batch: rollback after a failed commit: %s: %s', [R.ClassName, R.Message]));
+      end;
       raise;
     end;
   end;
@@ -12333,9 +12378,18 @@ begin
     end
     else ClearEmitOwnedSymbolRows(Result.FileId);
   except
-    FreeAndNil(FClaims);
-    FConn.Rollback;
-    raise;
+    on E: Exception do
+    begin
+      { 1.68 EXT168-STORE: end the file's transaction whatever state SQLite left it in, and never
+        let that replace E (the run dies on E, which already fails it -- lost batch files or not). }
+      try
+        AbandonFileTx;
+      except
+        on R: Exception do
+          Writeln(ErrOutput, Format('  ERROR rolling back %s: %s: %s', [NP, R.ClassName, R.Message]));
+      end;
+      raise;
+    end;
   end; // try
 end; // function
 
@@ -15926,8 +15980,62 @@ begin
   // Phase 1 omits chunk storage.
 end;
 
+procedure TSQLiteSymbolStore.TestEndTxNatively;
+var
+  Obj: TObject    ;
+  Sql: UTF8String ;
+begin
+  Obj:= TObject(FConn.CliObj);
+  if Obj is not TSQLiteDatabase then Exit;
+  Sql:= 'ROLLBACK';
+  TSQLiteDatabase(Obj).Lib.Fsqlite3_exec(TSQLiteDatabase(Obj).Handle, PByte(PAnsiChar(Sql)), nil, nil, nil);
+end;
+
+function TSQLiteSymbolStore.NativeInTransaction: Boolean;
+var
+  Obj: TObject;
+begin
+  Obj   := TObject(FConn.CliObj);
+  Result:= (Obj is not TSQLiteDatabase) or TSQLiteDatabase(Obj).InTransaction;
+end;
+
+procedure TSQLiteSymbolStore.ResyncLostTransaction;
+begin
+  { TFDPhysTransaction.InternalCheckState runs after every command (SQLite reports TxAutoCommit)
+    and calls TransactionFinished when sqlite3_get_autocommit says no transaction is open. }
+  FConn.ExecSQLScalar('SELECT 1');
+end;
+
+function TSQLiteSymbolStore.AbandonFileTx: Integer;
+begin
+  Result:= 0;
+  FreeAndNil(FClaims); { 1.53.0 GH18: the rollback restores the old rows; the claims go }
+  if NativeInTransaction then
+  begin
+    FConn.Rollback; { ROLLBACK TO the file's savepoint inside a batch, ROLLBACK outside one }
+    Exit;
+  end;
+  { SQLite already rolled back -- the file AND, inside a batch, every file committed earlier in
+    the group (a RELEASEd savepoint is part of the outer transaction). Resynchronise, reopen the
+    group so the walk goes on, and report the lost files (the current one is the caller's). }
+  ResyncLostTransaction;
+  if not FBatchOpen then Exit;
+  Result:= Max(FBatchFiles - 1, 0);
+  FConn.StartTransaction;
+  FBatchFiles:= 0;
+  FBatchStamp:= TStopwatch.GetTimeStamp;
+end;
+
 procedure TSQLiteSymbolStore.CommitFileTx(const AToken: TFileTxToken);
 begin
+  if (FTestLoseTxFile <> '') and SameText(ExtractFileName(AToken.Path), FTestLoseTxFile) then TestEndTxNatively;
+  { 1.68 EXT168-STORE: never stamp or COMMIT on FireDAC's word alone. When SQLite has ended the
+    transaction, the stamp below would AUTOCOMMIT on a row whose new contents are gone (measured:
+    the batch lost, the run exit 0) and the COMMIT would fail with "no transaction is active". }
+  if not NativeInTransaction then
+    raise EDatabaseError.Create('SQLite ended the transaction before this file was committed ' +
+                                '(an earlier statement failed and SQLite rolled back on its own); ' +
+                                'the file is not stored');
   { 1.53.0 GH18: end the symbol phase if no later write did, then the scope names. }
   if FClaims <> nil then
   begin
@@ -16002,9 +16110,13 @@ begin
 end;
 
 procedure TSQLiteSymbolStore.RollbackFileTx(const AToken: TFileTxToken);
+var
+  Lost: Integer;
 begin
-  FreeAndNil(FClaims); { 1.53.0 GH18: the savepoint restores the old rows; the claims go }
-  FConn.Rollback;
+  { 1.68 EXT168-STORE: a ROLLBACK only where SQLite still has something to roll back -- see
+    AbandonFileTx; a batch SQLite ended is reopened and its lost files reported. }
+  Lost:= AbandonFileTx;
+  if Lost > 0 then raise EFileBatchLost.CreateLost(Lost);
 end;
 
 function ReadSymbolFromQuery(AQ: TFDQuery): TSymbol;
