@@ -307,7 +307,7 @@
       },
       {
         "name": "Library",
-        "db": "C:\\Projects\\.drag-lint\\library-{platform}.sqlite",
+        "db": "C:\\Projects\\.drag-lint\\library-{platform}-{compiler}.sqlite",
         "source": "registry-libraries",
         "include": [
           "C:\\Program Files (x86)\\Embarcadero\\Studio\\37.0\\source\\ToolsAPI"

@@ -4519,7 +4519,9 @@ function TLSPServer.StartupLibraryFor(const APlatform: string): string;
 begin
   Result:= '';
   for var P: string in FStorePaths do
-    if SameText(ChangeFileExt(ExtractFileName(P), ''), 'library-' + APlatform) then Exit(P);
+    { COND-LIBVER: the compiler-labelled name (library-Win32-D13) and the legacy one (library-Win32). }
+    if SameText(ChangeFileExt(ExtractFileName(P), ''), 'library-' + APlatform)
+       or SameText(ChangeFileExt(ExtractFileName(P), ''), 'library-' + APlatform + '-D13') then Exit(P);
 end;
 
 function TLSPServer.DbSetFor(const APath: string; const ACtx: TLspFileContext): TLspDbSet;

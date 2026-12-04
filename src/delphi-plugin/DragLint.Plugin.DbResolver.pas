@@ -641,12 +641,15 @@ function GetLibraryDbPathEx(out AReason: string): string;
 var
   Dir       : string               ;
   C         : string               ;
-  Candidates: array[0..2] of string;
+  Candidates: array[0..4] of string;
 begin
   Dir:= ExtractFilePath(GetModuleName(HInstance));
-  Candidates[0]:= Dir + 'library-Win32.sqlite';
-  Candidates[1]:= Dir + 'library-Win64.sqlite';
-  Candidates[2]:= Dir + 'drag-lint-library.sqlite';
+  { COND-LIBVER: the compiler-labelled name first, the legacy name as the alias. }
+  Candidates[0]:= Dir + 'library-Win32-D13.sqlite';
+  Candidates[1]:= Dir + 'library-Win64-D13.sqlite';
+  Candidates[2]:= Dir + 'library-Win32.sqlite';
+  Candidates[3]:= Dir + 'library-Win64.sqlite';
+  Candidates[4]:= Dir + 'drag-lint-library.sqlite';
   for C in Candidates do
     if TFile.Exists(C) then
     begin
@@ -770,13 +773,15 @@ begin
         Decline('active platform unknown, assumed Win64');
       end;
 
-      Db:= TPath.Combine(OutDir, 'library-' + LibPlat + '.sqlite');
+      { COND-LIBVER: library-<Platform>-D13.sqlite, else the legacy library-<Platform>.sqlite. }
+      Db:= TPath.Combine(OutDir, 'library-' + LibPlat + '-D13.sqlite');
+      if not TFile.Exists(Db) then Db:= TPath.Combine(OutDir, 'library-' + LibPlat + '.sqlite');
       if TFile.Exists(Db) then
       begin
         AReason:= Format('manifest %s -> outDir %s, platform %s', [MPath, OutDir, LibPlat]);
         Exit(Db);
       end;
-      Decline(Format('outDir %s has no library-%s.sqlite', [OutDir, LibPlat]));
+      Decline(Format('outDir %s has no library-%s-D13.sqlite (nor the legacy library-%s.sqlite)', [OutDir, LibPlat, LibPlat]));
     except
       on E: Exception do Decline(Format('%s reading %s: %s', [E.ClassName, MPath, E.Message]));
     end; // try

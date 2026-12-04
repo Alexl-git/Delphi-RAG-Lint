@@ -67,7 +67,8 @@ implementation
 uses
   DRagLint.Core.Model, Winapi.Windows, System.SysUtils, System.Classes, System.IOUtils, System.NetEncoding,
   System.JSON, System.DateUtils, System.Generics.Collections, System.SyncObjs, FireDAC.Comp.Client,
-  FireDAC.Stan.Async, FireDAC.DApt, TreeSitter, DRagLint.Storage.FileMembership, DRagLint.Index.Manifest;
+  FireDAC.Stan.Async, FireDAC.DApt, TreeSitter, DRagLint.Storage.FileMembership, DRagLint.Index.Manifest,
+  DRagLint.Index.Plan, DRagLint.Project.Resolver;
 
 { Exclusive-open probe. A DB that another process holds -- RAD Studio's LSP is
   the usual one, but a stray index job or an LSP started from a copied exe does
@@ -393,6 +394,35 @@ begin
             Writeln('  ERROR: ', E.ClassName, ': ', E.Message);
           Exit(1);
         end;
+      end;
+    end;
+
+    { COND-LIBVER: a library db that still has the legacy name (library-Win32.sqlite)
+      is RENAMED to the {compiler} name the manifest template now names
+      (library-Win32-D13.sqlite). A rename, never a copy or a delete: the file keeps
+      its fingerprint, so no re-parse. The alias fallback of ResolvePlan keeps the
+      legacy file readable until this runs. }
+    begin
+      var LibResolver: DRagLint.Project.Resolver.TProjectResolver:= DRagLint.Project.Resolver.TProjectResolver.Create;
+      try
+        for var LibPS: TPlanSection in ResolvePlan(Manifest, nil, LibResolver).Items do
+        begin
+          if (LibPS.Mode <> smLibrary) or (LibPS.DbAliasFor = '') then Continue;
+          Inc(Planned);
+          Writeln(Format('%s[%s]  %s -> %s', [LibPS.Name, LibPS.Platform, LibPS.DbPath, LibPS.DbAliasFor]));
+          if not AArgs.Apply then Continue;
+          if DbIsLocked(LibPS.DbPath) then
+          begin
+            Writeln('  ERROR: in use, cannot rename: ', LibPS.DbPath);
+            Writeln('         Release every engine that holds it and retry.');
+            Exit(2);
+          end;
+          MoveDbSet(LibPS.DbPath, LibPS.DbAliasFor);
+          Inc(Moved);
+          Writeln('  OK (renamed, fingerprint unchanged)');
+        end;
+      finally
+        LibResolver.Free;
       end;
     end;
 
