@@ -1087,10 +1087,15 @@ begin
   finally
     Q.Free;
   end;
+  { 1.67 TAILS167 R6: any case, like the project query above -- the answer is
+    cached under the LOWER-CASED name, so it must not depend on the spelling met
+    first. The exact lookup retried NOCASE only when no row at all was spelled
+    exactly (never under --case-sensitive): a library row of another kind spelled
+    `tfooclass` made every later `TFooClass` parameter read as no class-ref. }
   if not Result then
     for var X in FExtraStores do
     begin
-      for var S in X.FindSymbolsByExactName(LastSegment(Trim(ATypeText))) do
+      for var S in X.FindSymbolsByNameAnyCase(LastSegment(Trim(ATypeText))) do
         if (S.Kind = skClassRef) or ((S.Kind = skTypeAlias) and StartsText('class of ', S.Signature)) then
         begin
           Result:= True;
