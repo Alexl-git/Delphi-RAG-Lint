@@ -76,4 +76,12 @@ and the finding carries the form variable's declaration as its related location.
 
 ## Measured (1.67, DB copies)
 
-See the lane report; the counts and the 12-finding precision samples (seed 167) are listed per rule there.
+| Rule | Loader2025 (75 data modules, 28.6k lines) | ORM3 client (2 data modules, 114.6k lines) | precision, 12-finding sample (seed 167) |
+|---|---|---|---|
+| datamodule-too-large | 1 (dmFolderCheck: 103 datasets, 1711 components) | 0 | 1/1 |
+| datamodule-component-unused | 217 (7.6 per 1,000 lines; 134 carry the author's ZZZ marker) | 0 | 12/12 |
+| datamodule-ui-unit-in-uses | 75 (Vcl.Forms; every module calls Application.ProcessMessages / HandleException) | 0 (dmStyles is a UI resource module) | 12/12 |
+| dataset-shared-by-unrelated-forms | 0 (one form in the project) | 0 (its data modules hold no shared dataset) | fixture only |
+| datamodule-form-global | 75 (unchanged; the message now names the .dfm bindings) | 0 | -- |
+
+Cost: about 1 s on Loader2025 over the lint-all baseline; the four rules share one model of all modules.
