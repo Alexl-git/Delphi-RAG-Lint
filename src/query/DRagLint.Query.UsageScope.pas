@@ -306,7 +306,7 @@ begin
   end;
 
   { 2. The cursor is ON a declaration: its own, forward or implementation header line. }
-  for var D: TSymbol in AStore.FindSymbolsByExactName(AIdent) do
+  for var D: TSymbol in AStore.FindSymbolsByNameAnyCase(AIdent) do { 1.67 STORE-CASE: a header may spell it differently }
     if (D.FileId = FileId) and ((D.StartLine = ALine1) or (D.ForwardLine = ALine1) or (D.ImplStartLine = ALine1)) then
       Exit(DeclBinding(AIdent, D));
 end;

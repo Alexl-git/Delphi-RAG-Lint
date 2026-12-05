@@ -7345,7 +7345,7 @@ begin
     without being split. Two units of one name is a decline, not a pick: the
     whole point of this rung is that the source qualified the value, and a
     receiver that names two units qualifies nothing. }
-  for S in FStore.FindSymbolsByExactName(AReceiver) do
+  for S in FStore.FindSymbolsByNameAnyCase(AReceiver) do { 1.67 STORE-CASE: `sysutils.X` names SysUtils }
     if S.Kind = skUnit then
     begin
       Inc(Hits);

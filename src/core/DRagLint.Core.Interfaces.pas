@@ -777,6 +777,32 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function FindSymbolsByExactName    (const AName : string): TArray<TSymbol>;
+    /// <summary>Every symbol whose bare name is <paramref name="AName"/> under
+    /// Delphi's case-INSENSITIVE identifier rule: the rows spelled exactly like
+    /// AName first, in FindSymbolsByExactName's order, then the rows spelled in
+    /// any other case, in that same order. For the lookups that DECIDE A
+    /// BINDING (the index-time library oracle, the store's type resolvers, the
+    /// query-time resolver).</summary>
+    /// <param name="AName">The name as written at the site; dotted names,
+    /// generic argument lists and forward stubs are handled as in
+    /// FindSymbolsByExactName.</param>
+    /// <returns>The case-insensitive row set; empty when nothing matches.</returns>
+    /// <remarks>WHY (1.67 STORE-CASE, INBOX-store-exact-case): FindSymbolsByExactName
+    /// retries case-insensitively only when the exact pass finds NOTHING, so a
+    /// parameter or field spelled exactly like a call (`power`) hid
+    /// System.Math.Power from `power(...)`. A binding lookup cannot use that
+    /// contract; a display lookup keeps it.
+    /// <para>Exact-case rows FIRST, so a consumer that takes the first row of a
+    /// kind keeps the winner it had whenever the exact spelling has one; the
+    /// other-case rows only add candidates the language says are the same
+    /// identifier.</para>
+    /// <para>Ignores CaseSensitiveLookups: that switch shapes what a query SHOWS,
+    /// and binding follows the language.</para>
+    /// <para>One NOCASE statement, served by idx_symbols_name_nocase. On a
+    /// database that lacks that index (never opened writable since its DDL) the
+    /// answer is FindSymbolsByExactName's, with its one-time stderr note,
+    /// rather than a full-table scan per call.</para></remarks>
+    function FindSymbolsByNameAnyCase(const AName: string): TArray<TSymbol>;
     /// <summary>Every symbol whose qualified_name equals <paramref name="AQName"/>
     /// exactly. A qualified name is NOT unique, so this routinely returns several
     /// rows.</summary>
@@ -2090,6 +2116,11 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function FindSymbolByExactNameAnywhere(const AName: string): TSymbol;
+    /// <summary>The child of <paramref name="AParentId"/> named
+    /// <paramref name="AName"/>, compared Delphi-case-INSENSITIVELY: a child
+    /// spelled exactly like AName wins, then one spelled in any other case
+    /// (1.67 STORE-CASE). Default(TSymbol) (Id = 0) when the parent has no such
+    /// child.</summary>
     /// <param name="AParentId"><!-- drag-lint:auto type -->Int64</param>
     /// <param name="AName"><!-- drag-lint:auto type -->const string</param>
     /// <returns><!-- drag-lint:auto type -->TSymbol</returns>

@@ -470,11 +470,12 @@ begin
     end, AValue);
 end;
 
-// FindSymbolsByExactName that answers nothing when the DB is busy or locked.
+// FindSymbolsByNameAnyCase that answers nothing when the DB is busy or locked.
+// Any case (1.67 STORE-CASE): $IF Declared() is Delphi's case-insensitive lookup.
 function SafeByName(const AStore: ISymbolStore; const AName: string): TArray<TSymbol>;
 begin
   try
-    Result:= AStore.FindSymbolsByExactName(AName);
+    Result:= AStore.FindSymbolsByNameAnyCase(AName);
   except
     on Exception do Result:= nil;
   end;

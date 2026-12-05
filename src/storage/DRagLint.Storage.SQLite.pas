@@ -279,6 +279,9 @@ type
       FQFindByNameCI         : TFDQuery     ;
       FQFindByQNameCI        : TFDQuery     ;
       FNocaseWarned          : Boolean      ; // one note per store, not per query
+      { HasNocaseNameIndex's answer, probed once per store: 0 not yet asked,
+        1 idx_symbols_name_nocase present, 2 absent (1.67 STORE-CASE). }
+      FNocaseIdx             : Integer      ;
       { HasTestRoutineMarkers' answer, cached on the STORE -- same "once per
         store, not once per call" idiom as FNocaseWarned above. It lives here
         rather than in a global memo at the call site because the answer is a
@@ -1470,6 +1473,12 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure WarnIfNocaseIndexMissing;
+      { True when this DB carries idx_symbols_name_nocase, so a NOCASE name
+        lookup is an index search rather than a scan. Probed once per store. }
+      function HasNocaseNameIndex: Boolean;
+      { FindSymbolsByExactName (AAnyCase False) and FindSymbolsByNameAnyCase
+        (True) share this body: one name pipeline, two row sources. }
+      function FindByName(const AName: string; AAnyCase: Boolean): TArray<TSymbol>;
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Storage.SQLite.TSQLiteSymbolStore.FindSymbolsFuzzy (DRagLint.Storage.SQLite.pas)</para>
@@ -2941,6 +2950,12 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function FindSymbolsByExactName    (const AName : string): TArray<TSymbol>;
+      /// <summary>Every symbol named AName, Delphi-case-insensitively: exact-case
+      /// rows first, then the other-case rows, each in FindSymbolsByExactName's
+      /// order. See ISymbolStore.FindSymbolsByNameAnyCase.</summary>
+      /// <param name="AName">The name as written at the site.</param>
+      /// <returns>The case-insensitive row set; empty when nothing matches.</returns>
+      function FindSymbolsByNameAnyCase(const AName: string): TArray<TSymbol>;
       /// <param name="AQName"><!-- drag-lint:auto type -->const string</param>
       /// <returns><!-- drag-lint:auto type -->TArray&lt;TSymbol&gt;</returns>
       /// <remarks>
@@ -8787,6 +8802,38 @@ begin
   end;
 end;
 
+function TSQLiteSymbolStore.HasNocaseNameIndex: Boolean;
+{ The any-case lookup runs its NOCASE statement on EVERY call, not only on a
+  miss, so on a database without the index it would be a full scan per call --
+  the 55 s proptree climb WarnIfNocaseIndexMissing describes, paid on hits too.
+  FindByName therefore asks this first and, on such a database, answers like
+  FindSymbolsByExactName instead. Every index run migrates its DB (the DDL is in
+  Migrate) and the shipped libraries carry the index, so the degraded answer is
+  reachable only from a read verb on a database not rebuilt since that DDL. }
+var
+  Q: TFDQuery;
+begin
+  if FNocaseIdx = 0 then
+  begin
+    FNocaseIdx:= 2;
+    Q:= TFDQuery.Create(nil);
+    try
+      Q.Connection:= FConn;
+      Q.SQL.Text  := 'SELECT 1 FROM sqlite_master WHERE type = ''index'' ' +
+                     'AND name = ''idx_symbols_name_nocase'' LIMIT 1';
+      try
+        Q.Open;
+        if not Q.IsEmpty then FNocaseIdx:= 1;
+      except
+        { an unreadable catalogue answers "absent": the exact path is always safe }
+      end;
+    finally
+      Q.Free;
+    end;
+  end;
+  Result:= FNocaseIdx = 1;
+end;
+
 destructor TSQLiteSymbolStore.Destroy;
 begin
   FScopeFiles.Free;
@@ -10554,7 +10601,11 @@ begin
 
   FQFindFileId:= NewQuery( 'SELECT id FROM files ' + 'WHERE LOWER(path) = LOWER(:p) LIMIT 1');
 
-  FQFindChildByName:= NewQuery( 'SELECT * FROM symbols WHERE parent_id = :pid AND name = :name LIMIT 1');
+  { 1.67 STORE-CASE: Delphi-case-insensitive, the exact spelling first. Both
+    single-column indexes return equal keys in rowid order, so `id` keeps the
+    pick the old byte-exact statement made among exact-case children. }
+  FQFindChildByName:= NewQuery( 'SELECT * FROM symbols WHERE parent_id = :pid AND name = :name COLLATE NOCASE ' +
+    'ORDER BY (CASE WHEN name = :exact THEN 0 ELSE 1 END), id LIMIT 1');
 
   // v0.94 (hover scope fix): innermost routine whose IMPL BODY span contains
   // the cursor line -- ORDER BY impl_start_line DESC so a nested routine
@@ -16555,6 +16606,23 @@ begin
 end;
 
 function TSQLiteSymbolStore.FindSymbolsByExactName( const AName: string): TArray<TSymbol>;
+begin
+  Result:= FindByName(AName, False);
+end; // function
+
+function TSQLiteSymbolStore.FindSymbolsByNameAnyCase(const AName: string): TArray<TSymbol>;
+begin
+  { Without idx_symbols_name_nocase the NOCASE statement is a scan on every
+    call: answer like FindSymbolsByExactName and say so once (HasNocaseNameIndex). }
+  if not HasNocaseNameIndex then
+  begin
+    WarnIfNocaseIndexMissing;
+    Exit(FindByName(AName, False));
+  end;
+  Result:= FindByName(AName, True);
+end; // function
+
+function TSQLiteSymbolStore.FindByName(const AName: string; AAnyCase: Boolean): TArray<TSymbol>;
 var
   List: TList<TSymbol>;
 
@@ -16562,7 +16630,8 @@ var
     whose qualified name IS the stripped path or ENDS with it at a segment
     boundary, so 'TList<T>.Add' reaches gnB.TList.Add and 'TFoo.Load' is never
     satisfied by 'TBar.Load' (the ResolveExemptionEntry idiom). Case follows
-    the lookup that produced the rows -- see CaseSensitiveLookups. }
+    the lookup that produced the rows -- see CaseSensitiveLookups; the any-case
+    lookup is case-insensitive here too. }
   function KeepQualifiedSuffix(const ARows: TArray<TSymbol>; const APath: string): TArray<TSymbol>;
   var
     Hit: Boolean;
@@ -16570,10 +16639,35 @@ var
     Result:= nil;
     for var S: TSymbol in ARows do
     begin
-      if CaseSensitiveLookups then Hit:= (S.QualifiedName = APath) or EndsStr('.' + APath, S.QualifiedName)
+      if CaseSensitiveLookups and not AAnyCase then Hit:= (S.QualifiedName = APath) or EndsStr('.' + APath, S.QualifiedName)
       else Hit:= SameText(S.QualifiedName, APath) or EndsText('.' + APath, S.QualifiedName);
       if Hit then Result:= Result + [S];
     end;
+  end;
+
+  { 1.67 STORE-CASE, the any-case row source: ONE NOCASE statement. Its ORDER BY
+    is FQFindByName's and ends on the unique id, so the rows spelled exactly like
+    ABare come out in exactly the order the exact statement returns them; they
+    go first, the other spellings after them, each in statement order. }
+  procedure CollectAnyCase(const ABare: string);
+  var
+    Others: TArray<TSymbol>;
+  begin
+    Others:= nil;
+    try
+      if FQFindByNameCI.Active then FQFindByNameCI.Close;
+      FQFindByNameCI.ParamByName('name').AsWideString:= ABare;
+      FQFindByNameCI.Open;
+      while not FQFindByNameCI.Eof do
+      begin
+        var S: TSymbol:= ReadSymbolFromQuery(FQFindByNameCI);
+        if S.Name = ABare then List.Add(S) else Others:= Others + [S];
+        FQFindByNameCI.Next;
+      end;
+    finally
+      if FQFindByNameCI.Active then FQFindByNameCI.Close;
+    end;
+    List.AddRange(Others);
   end;
 
   { The exact-then-NOCASE-retry pair over FQFindByName/CI, so the two passes
@@ -16582,6 +16676,11 @@ var
     raise, and the second pass reopens the same long-lived datasets. }
   procedure CollectByName(const ABare: string);
   begin
+    if AAnyCase then
+    begin
+      CollectAnyCase(ABare);
+      Exit;
+    end;
     try
       if FQFindByName.Active then FQFindByName.Close;
       FQFindByName.ParamByName('name').AsWideString:= ABare;
@@ -18627,6 +18726,7 @@ begin
   if FQFindChildByName.Active then FQFindChildByName.Close;
   FQFindChildByName.ParamByName('pid' ).AsLargeInt:= AParentId;
   FQFindChildByName.ParamByName('name').AsWideString  := AName;
+  FQFindChildByName.ParamByName('exact').AsWideString := AName;
   FQFindChildByName.Open;
   try
     if not FQFindChildByName.IsEmpty then Result:= ReadSymbolFromQuery(FQFindChildByName);
@@ -19337,7 +19437,7 @@ var
     Anchor : string          ;
   begin
     Result:= Default(TSymbol);
-    Raw:= FindSymbolsByExactName(AName);
+    Raw:= FindSymbolsByNameAnyCase(AName); // 1.67 STORE-CASE: a same-spelled parameter never hides the type
     // keep only the type-declaring kinds we can resolve/chase.
     SetLength(Types, 0);
     for S in Raw do
@@ -24838,7 +24938,7 @@ var
   S    : TSymbol        ;
 begin
   Result:= 0;
-  Cands := FindSymbolsByExactName(AName);
+  Cands := FindSymbolsByNameAnyCase(AName); { 1.67 STORE-CASE: a parameter spelled like the type never hides it }
   for S in Cands do
     if S.Kind in [skClass, skInterface, skRecord] then
     begin
@@ -24879,7 +24979,7 @@ var
   S    : TSymbol        ;
 begin
   Result:= nil;
-  Cands := FindSymbolsByExactName(AName);
+  Cands := FindSymbolsByNameAnyCase(AName); { 1.67 STORE-CASE: every spelling is a candidate }
   { file-scoped candidate first -- it is the one the call site most likely meant }
   if AFileId > 0 then
     for S in Cands do
@@ -25090,7 +25190,7 @@ begin
   { 2. declared type symbol; chase aliases (cap depth to avoid cycles). }
   if ADepth > 8 then Exit;
   HaveBest:= False;
-  for S in FindSymbolsByExactName(N) do
+  for S in FindSymbolsByNameAnyCase(N) do { 1.67 STORE-CASE: `shade: Shade` -- the parameter never hides the type }
     if S.Kind in [skClass, skInterface, skEnum, skRecord, skTypeAlias] then
     begin
       if (AFileId > 0) and (S.FileId = AFileId) then begin Best:= S; HaveBest:= True; Break; end;

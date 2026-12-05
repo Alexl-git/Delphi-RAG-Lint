@@ -1265,7 +1265,7 @@ begin
   if FCopies.TryGetValue(K, Result) then Exit;
   var S: TSymbol:= FStores[AStore].GetSymbolById(ALibId);
   if S.Id > 0 then
-    for var P: TSymbol in FStores[FOverlay].FindSymbolsByExactName(S.Name) do
+    for var P: TSymbol in FStores[FOverlay].FindSymbolsByNameAnyCase(S.Name) do { 1.67 STORE-CASE }
       if (P.Kind in TYPE_KINDS) and SameText(P.QualifiedName, S.QualifiedName) and Admits(FOverlay, P.FileId) then
         Result:= Result + [P];
   FCopies.Add(K, Result);
@@ -1342,7 +1342,11 @@ begin
     for var Si:= 0 to High(FStores) do
     begin
       if FStores[Si] = nil then Continue;
-      for var S: TSymbol in FStores[Si].FindSymbolsByExactName(AName) do
+      { 1.67 STORE-CASE: every spelling. The exact lookup retried NOCASE only on
+        zero rows, so a parameter `power` hid System.Math.Power from `power(...)`,
+        and the lower-cased cache key (Cached) then served that answer to every
+        other spelling in the run. }
+      for var S: TSymbol in FStores[Si].FindSymbolsByNameAnyCase(AName) do
       begin
         if not SameText(S.Name, AName) then Continue;
         { 1.67 COND-ORACLE: a copied file answers from the overlay only (SetShadow). }
