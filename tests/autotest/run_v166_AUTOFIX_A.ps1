@@ -75,7 +75,7 @@ function NoMarker($C) {
 function Same-Bytes([string]$A, [string]$B) { return ((Hash $A) -eq (Hash $B)) }
 
 try {
-  $cat = (& { $ErrorActionPreference = 'Continue'; & $Exe rules --json 2>$null } | Out-String) | ConvertFrom-Json
+  $cat = (& { $ErrorActionPreference = 'Continue'; & $Exe rules --json 2>$null } | Out-String) | ConvertFrom-Json | ForEach-Object { $_ }
   foreach ($Rule in $Rules) {
     Write-Host $Rule -ForegroundColor Cyan
     $row = @($cat.rules | Where-Object { $_.id -eq $Rule })

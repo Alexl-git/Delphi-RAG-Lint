@@ -184,7 +184,7 @@ Check 'D3 dry run names each rewritten call with its receiver type' (([regex]::M
 Check 'D4 dry run: the three KEEP calls are still listed as staying, the FIX ones are not' (([regex]::Matches($r.Out, 'uFixCallersHand\.pas\(\d+\): a call of AssignI stays')).Count -eq 3) $r.Out
 Check 'D5 dry run writes nothing' ((DirHash $code) -eq $before)
 $j = Run ($base + @('--fix-callers', '--db', $db, '--json'))
-$jd = $null; try { $jd = $j.Out | ConvertFrom-Json } catch { }
+$jd = $null; try { $jd = $j.Out | ConvertFrom-Json | ForEach-Object { $_ } } catch { }
 $ju = @($jd.units | Where-Object { $_.file -match 'uFixCallersHand' })
 Check 'D6 --json: the hand unit carries caller_fixes (3)' (($j.Code -eq 0) -and ($ju.Count -eq 1) -and (@($ju[0].caller_fixes).Count -eq 3)) $j.Out
 

@@ -27,16 +27,16 @@ try {
   $i = V163-Index $Exe (Join-Path $repo 'tests\fixtures\v166\gh27-hover-overload') $work 'gh27'
   V163-Check 'fixture indexed' ($i.Rc -eq 0) $i.Summary
   $r = Run @('hover', '--qname', 'Ov.Put', '--format', 'json', '--db', $i.Db)
-  $j = $null; try { $j = $r.Out | ConvertFrom-Json } catch { }
+  $j = $null; try { $j = $r.Out | ConvertFrom-Json | ForEach-Object { $_ } } catch { }
   V163-Check 'control: Put json without --line = first overload (def_line 3)' (($r.Rc -eq 0) -and $j -and ($j.def_line -eq 3)) "rc=$($r.Rc) def_line=$($j.def_line)"
   V163-Check 'Put names its 2 overloads on stderr' ($r.Err -match '2 overloads' -and $r.Err -match '--line') "stderr=[$($r.Err)]"
   V163-Check 'Put stderr lists both declaration lines' ($r.Err -match '\b3\b' -and $r.Err -match '\b4\b') "stderr=[$($r.Err)]"
   $r = Run @('hover', '--qname', 'Ov.Put', '--line', '4', '--format', 'json', '--db', $i.Db)
-  $j = $null; try { $j = $r.Out | ConvertFrom-Json } catch { }
+  $j = $null; try { $j = $r.Out | ConvertFrom-Json | ForEach-Object { $_ } } catch { }
   V163-Check '--line 4 picks the second overload' (($r.Rc -eq 0) -and $j -and ($j.def_line -eq 4) -and ($j.signature -match 'TObject')) "rc=$($r.Rc) out=$($r.Out)"
   V163-Check '--line 4 prints no overload note' ($r.Err -notmatch 'overloads') "stderr=[$($r.Err)]"
   $r = Run @('hover', '--qname', 'Ov.Put', '--line', '10', '--format', 'json', '--db', $i.Db)
-  $j = $null; try { $j = $r.Out | ConvertFrom-Json } catch { }
+  $j = $null; try { $j = $r.Out | ConvertFrom-Json | ForEach-Object { $_ } } catch { }
   V163-Check '--line 10 (implementation line) picks the second overload' (($r.Rc -eq 0) -and $j -and ($j.def_line -eq 4)) "rc=$($r.Rc) out=$($r.Out)"
   $r = Run @('hover', '--qname', 'Ov.Put', '--line', '99', '--db', $i.Db)
   V163-Check '--line 99 exits 1 and names the lines' (($r.Rc -eq 1) -and (($r.Out + $r.Err) -match '3') -and (($r.Out + $r.Err) -match '4')) "rc=$($r.Rc) out=[$($r.Out)] err=[$($r.Err)]"

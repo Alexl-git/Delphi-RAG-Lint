@@ -39,13 +39,13 @@ end;
 end.
 "@
   Check 'index exits 0' ((Invoke-DL @('index', $src, '--db', $db)).Code -eq 0)
-  $j = (Invoke-DL @('info', '--json', '--db', $db)).Out | ConvertFrom-Json
+  $j = (Invoke-DL @('info', '--json', '--db', $db)).Out | ConvertFrom-Json | ForEach-Object { $_ }
   Check 'control: fresh index verdict current' ($j.indexes[0].verdict -eq 'current') $j.indexes[0].verdict
   Check 'control: fresh index stale_files 0' ($j.indexes[0].stale_files -eq 0) "$($j.indexes[0].stale_files)"
   $ua = Join-Path $src 'UA.pas'
   [IO.File]::WriteAllText($ua, "{ a }`r`n{ b }`r`n{ c }`r`n{ d }`r`n" + [IO.File]::ReadAllText($ua), [Text.Encoding]::ASCII)
   [IO.File]::SetLastWriteTimeUtc($ua, [DateTime]::UtcNow.AddMinutes(5))
-  $r = Invoke-DL @('info', '--json', '--db', $db); $j = $r.Out | ConvertFrom-Json
+  $r = Invoke-DL @('info', '--json', '--db', $db); $j = $r.Out | ConvertFrom-Json | ForEach-Object { $_ }
   Check 'changed file: verdict files-changed' ($j.indexes[0].verdict -eq 'files-changed') $j.indexes[0].verdict
   Check 'changed file: stale_files 1' ($j.indexes[0].stale_files -eq 1) "$($j.indexes[0].stale_files)"
   Check 'changed file: remedy names index' ("$($j.indexes[0].remedy)" -match 'index ') "$($j.indexes[0].remedy)"
@@ -54,7 +54,7 @@ end.
   Check 'text form: verdict files-changed' ($t.Out -match 'verdict: files-changed') $t.Out
   Check 'text form: remedy line' ($t.Out -match '(?m)^\s+remedy: .*index ') $t.Out
   Check 'reindex exits 0' ((Invoke-DL @('index', $src, '--db', $db)).Code -eq 0)
-  $j = (Invoke-DL @('info', '--json', '--db', $db)).Out | ConvertFrom-Json
+  $j = (Invoke-DL @('info', '--json', '--db', $db)).Out | ConvertFrom-Json | ForEach-Object { $_ }
   Check 'control: after reindex verdict current' ($j.indexes[0].verdict -eq 'current') $j.indexes[0].verdict
   Check 'control: after reindex stale_files 0' ($j.indexes[0].stale_files -eq 0) "$($j.indexes[0].stale_files)"
 } finally { if (Test-Path $WorkDir) { [IO.Directory]::Delete($WorkDir, $true) } }

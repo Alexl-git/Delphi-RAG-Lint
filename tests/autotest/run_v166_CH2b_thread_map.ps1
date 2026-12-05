@@ -52,7 +52,7 @@ function Newest([string]$out, [string]$filter) {
 function Meta-Of([string]$out) {
   $m = Newest $out 'meta.json'
   if (-not $m) { return $null }
-  (Get-Content $m.FullName -Raw | ConvertFrom-Json).emitter
+  (Get-Content $m.FullName -Raw | ConvertFrom-Json | ForEach-Object { $_ }).emitter
 }
 # sorted "entry|touch|target|mode|via|hops" lines from the csv
 function Rows-Of([string]$out) {

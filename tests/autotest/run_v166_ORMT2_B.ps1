@@ -92,7 +92,7 @@ try {
   [IO.File]::Move((Join-Path $a 'uZ.PAS'), (Join-Path $a 'uY.PAS'))
 
   $r = RunJson @('repo', 'verify-preserve', '--before', $b, '--after', $a, '--json')
-  $j = $null; try { $j = $r.Out | ConvertFrom-Json } catch { }
+  $j = $null; try { $j = $r.Out | ConvertFrom-Json | ForEach-Object { $_ } } catch { }
   Check 'P5 --json: one document, units[] with outside_changed and uses, summary' (($r.Code -eq 0) -and ($null -ne $j) -and
     ($j.verb -eq 'verify-preserve') -and (@($j.units).Count -eq 2) -and ($j.summary.outside_changed -eq 0) -and ($j.summary.failing -eq 0) -and
     (@($j.units | Where-Object { $_.file -eq 'uX.PAS' -and ($_.uses_added -contains 'System.Classes') }).Count -eq 1)) $r.Out
@@ -145,7 +145,7 @@ try {
   $h0 = @{}; foreach ($n in $names) { $h0[$n] = Hash (Join-Path $d $n) }
   $r = Run @('repo', 'adopt-regions', '--repo', $rp, '--code-dir', $d, '--server-dir', $d, '--client-dir', $d, '--table', 'ORDERS', '--apply', '--no-backup')
   $id = RunId $r.Out
-  $man = $null; if ($id[1] -and (Test-Path -LiteralPath $id[1])) { try { $man = Get-Content -Raw -LiteralPath $id[1] | ConvertFrom-Json } catch { } }
+  $man = $null; if ($id[1] -and (Test-Path -LiteralPath $id[1])) { try { $man = Get-Content -Raw -LiteralPath $id[1] | ConvertFrom-Json | ForEach-Object { $_ } } catch { } }
   $okSha = $man -and (@($man.files).Count -ge 1) -and (@($man.files | Where-Object {
     ($_.before_sha256 -eq $h0[[IO.Path]::GetFileName($_.file)].ToLower()) -and ($_.after_sha256 -eq (Hash $_.file).ToLower()) -and $_.existed }).Count -eq @($man.files).Count)
   Check 'M1 adopt-regions --apply: run line, manifest under <repo folder>\dl-orm-runs, before/after sha256 per written file' (($r.Code -eq 0) -and
@@ -209,7 +209,7 @@ try {
   $d = NewDir 'm9'
   foreach ($n in $names) { [IO.File]::Copy((Join-Path $gen $n), (Join-Path $d $n)) }
   $r = RunJson @('repo', 'adopt-regions', '--repo', $rp, '--code-dir', $d, '--server-dir', $d, '--client-dir', $d, '--table', 'ORDERS', '--apply', '--no-backup', '--json')
-  $j = $null; try { $j = $r.Out | ConvertFrom-Json } catch { }
+  $j = $null; try { $j = $r.Out | ConvertFrom-Json | ForEach-Object { $_ } } catch { }
   Check 'M9 --json plan of an --apply run carries run.id and run.manifest' (($r.Code -eq 0) -and ($null -ne $j) -and
     ($j.run.id -ne $null) -and (Test-Path -LiteralPath $j.run.manifest)) $r.Out
 }

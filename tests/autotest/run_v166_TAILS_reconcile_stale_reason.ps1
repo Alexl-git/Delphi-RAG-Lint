@@ -29,10 +29,10 @@ $w = "$env:TEMP\draglint_recon_reason_$PID"
 try {
   # Hermetic engine copy WITHOUT drag-lint.json: only the --config manifest below may add stale globs.
   $eng = "$w\eng"; [IO.Directory]::CreateDirectory($eng) | Out-Null
-  Copy-Item $exeSrc "$eng\drag-lint.exe" -Force
+  Copy-Item $exeSrc "$eng\drag-lint.exe" -Force   # exe-freshness: absent (hermetic copy destination; $exeSrc is the target)
   Get-ChildItem $exeSrcDir -Filter '*.dll' | ForEach-Object { Copy-Item $_.FullName "$eng\$($_.Name)" -Force }
   if (Test-Path "$exeSrcDir\rules") { Copy-Item "$exeSrcDir\rules" "$eng\rules" -Recurse -Force }
-  $Exe = "$eng\drag-lint.exe"
+  $Exe = "$eng\drag-lint.exe"   # exe-freshness: absent (the hermetic copy made above)
   $p = "$w\proj"; [IO.Directory]::CreateDirectory($p) | Out-Null
   function Put($n, $t) { [IO.File]::WriteAllText("$p\$n", ($t -replace "`r?`n","`r`n"), [Text.Encoding]::ASCII) }
   Put 'App.dpr' "program App;`nuses`n  uMain in 'uMain.pas';`nbegin`nend.`n"
@@ -57,7 +57,7 @@ try {
     Check 'text: uData_20240101 names the date stamp' ($ld -and $ld -match 'date')
 
     $js = Run @('reconcile-project', "$p\App.dpr", '--config', $cfg, '--json')
-    $doc = $null; try { $doc = $js | ConvertFrom-Json } catch { $doc = $null }
+    $doc = $null; try { $doc = $js | ConvertFrom-Json | ForEach-Object { $_ } } catch { $doc = $null }
     Check 'json parses' ($null -ne $doc)
     $jb = @($doc.stale | Where-Object { $_.unit -eq 'Conv.Backup' })[0]
     $jc = @($doc.stale | Where-Object { $_.unit -eq 'uCache_BACKUP' })[0]

@@ -21,7 +21,7 @@ function Check($n, $ok) {
 $w = "$env:TEMP\draglint_recon_dpk_$PID"
 function W($d, $n, $t) { [IO.Directory]::CreateDirectory($d) | Out-Null; [IO.File]::WriteAllText("$d\$n", ($t -replace "`r?`n","`r`n"), [Text.Encoding]::ASCII) }
 function Run([string[]]$a) { $o = & { $ErrorActionPreference = 'Continue'; & $Exe @a 2>&1 | ForEach-Object { "$_" } }; [pscustomobject]@{ Rc = $LASTEXITCODE; Text = ($o -join "`n") } }
-function JsonOf($t) { $i = $t.IndexOf('{'); if ($i -lt 0) { return $null }; try { $t.Substring($i) | ConvertFrom-Json } catch { $null } }
+function JsonOf($t) { $i = $t.IndexOf('{'); if ($i -lt 0) { return $null }; try { $t.Substring($i) | ConvertFrom-Json | ForEach-Object { $_ } } catch { $null } }
 function Hashes($d) { Get-ChildItem $d -File | Sort-Object Name | ForEach-Object { $_.Name + '=' + (Get-FileHash $_.FullName -Algorithm SHA256).Hash } }
 $dproj = { param($main, $refs) "<Project xmlns=`"http://schemas.microsoft.com/developer/msbuild/2003`"><PropertyGroup><MainSource>$main</MainSource></PropertyGroup><ItemGroup><DelphiCompile Include=`"`$(MainSource)`"><MainSource>MainSource</MainSource></DelphiCompile>$refs</ItemGroup></Project>`n" }
 Push-Location C:\TEMP

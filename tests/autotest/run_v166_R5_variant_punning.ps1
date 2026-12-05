@@ -93,7 +93,7 @@ try {
   Write-Host 'D default OFF'
   $d = Lint-Findings @('lint', $pos, '--db', $db, '--json')
   Check 'D1 plain lint reports nothing' ($d.Count -eq 0) "n=$($d.Count)"
-  $cat = (& { $ErrorActionPreference = 'Continue'; & $Exe rules --json 2>$null }) -join "`n" | ConvertFrom-Json
+  $cat = (& { $ErrorActionPreference = 'Continue'; & $Exe rules --json 2>$null }) -join "`n" | ConvertFrom-Json | ForEach-Object { $_ }
   $row = @($cat.rules | Where-Object { $_.id -eq $Rule })
   Check 'D2 rules --json: OFF, bug-patterns' (($row.Count -eq 1) -and ($row[0].default_enabled -eq $false) -and ($row[0].category -eq 'bug-patterns')) "rows=$($row.Count)"
 

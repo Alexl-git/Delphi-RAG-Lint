@@ -40,6 +40,14 @@ $Reported = @(
   'run_v152_BK-TAILS-LSP.ps1'  # runs from its scratch dir so no CWD .drag-lint.json is walked; never reads the exe-side manifest
   'run_v152_BK-TOOLING2B.ps1'  # New-Engine copies exe + rules and writes each copy's OWN drag-lint.json (already hermetic)
   'run_ref_type_rules.ps1'     # v162 INT3: TESTINFRA3 -RequireConfig FAILS loudly when the engine folder has no drag-lint.json; the phrase is the failure message, the guard needs the real manifest by design
+  # 1.66 COLLECTOR review: three match only the repo verbs' --no-manifest FLAG (the run manifest a repo rewrite
+  # writes), not the exe-side drag-lint.json; two already run their own bare engine copy.
+  'run_docs_sync_guard.ps1'                    # '--no-manifest' in the gen-orm-tests flag table (run manifest flag)
+  'run_v166_ORMN.ps1'                          # '--no-manifest' passed to repo gen-orm / update-orm (run manifest flag)
+  'run_v166_ORMT2_B.ps1'                       # M8 tests the repo --no-manifest run-manifest flag, not the engine manifest
+  'run_flag_verb_map.ps1'                      # names '--no-manifest' in its no-TArgs-field flag list; source scan + `--help` only (help text reads no config)
+  'run_v166_GH31.ps1'                          # copies exe + dlls into WorkDir\engine (no drag-lint.json) and runs that bare copy
+  'run_v166_TAILS_reconcile_stale_reason.ps1'  # copies exe + dlls + rules into $w\eng (no drag-lint.json); only its --config manifest adds globs
 )
 
 $phrase = '(?i)\b(no|without|absent)\b[^\r\n]{0,30}(drag-lint\.json|manifest)'

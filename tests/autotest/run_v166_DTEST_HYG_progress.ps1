@@ -33,7 +33,7 @@ function Test-Running {
   $pr = New-Object System.Collections.Generic.List[string]
   if ($Status.Exit -ne 0) { $pr.Add("--status exit $($Status.Exit) (want 0)") }
   $j = $null
-  foreach ($l in $Status.Lines) { try { $o = $l | ConvertFrom-Json; if ($o.pid -eq $TesterPid) { $j = $o } } catch { $null = $_ } }
+  foreach ($l in $Status.Lines) { try { $o = $l | ConvertFrom-Json | ForEach-Object { $_ }; if ($o.pid -eq $TesterPid) { $j = $o } } catch { $null = $_ } }
   if (-not $j) { $pr.Add("no JSON line for pid $TesterPid in: $($Status.Lines -join ' | ')"); return ,$pr.ToArray() }
   if (-not ($j.done -lt $j.total)) { $pr.Add("done=$($j.done) not < total=$($j.total)") }
   if ([string]::IsNullOrEmpty($j.current)) { $pr.Add('current test empty') }
@@ -47,7 +47,7 @@ function Wait-ProgressFile {
   while ((Get-Date) -lt $deadline) {
     $f = @(Get-ChildItem -LiteralPath $Sandbox.Dlt -Directory -Filter "*-$TesterPid" -ErrorAction SilentlyContinue | ForEach-Object { Join-Path $_.FullName 'progress.json' } | Where-Object { Test-Path -LiteralPath $_ })
     if ($f.Count) {
-      $j = Get-Content -LiteralPath $f[0] -Raw -ErrorAction SilentlyContinue | ConvertFrom-Json -ErrorAction SilentlyContinue
+      $j = Get-Content -LiteralPath $f[0] -Raw -ErrorAction SilentlyContinue | ConvertFrom-Json -ErrorAction SilentlyContinue | ForEach-Object { $_ }
       if ($j -and $j.current) { return $true }
     }
     Start-Sleep -Milliseconds 200

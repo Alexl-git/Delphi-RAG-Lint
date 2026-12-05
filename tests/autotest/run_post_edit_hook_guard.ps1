@@ -32,7 +32,7 @@ function Invoke-Hook([string]$newString, [hashtable]$extraEnv = @{}) {
     $saved = @{}
     $env:DRAGLINT_POST_EDIT_EXE = $Exe
     foreach ($k in $extraEnv.Keys) { $saved[$k] = [Environment]::GetEnvironmentVariable($k); Set-Item "Env:$k" $extraEnv[$k] }
-    try { return (($p | node $Hook 2>&1) | Out-String) }
+    try { return (($p | & { $ErrorActionPreference = 'Continue'; $input | node $Hook 2>&1 | ForEach-Object { "$_" } }) | Out-String) }
     finally {
         Remove-Item Env:DRAGLINT_POST_EDIT_EXE -ErrorAction SilentlyContinue
         foreach ($k in $extraEnv.Keys) { if ($null -eq $saved[$k]) { Remove-Item "Env:$k" -ErrorAction SilentlyContinue } else { Set-Item "Env:$k" $saved[$k] } }
@@ -45,7 +45,7 @@ try {
            "procedure B;`r`nbegin`r`n  raise Exception.Create('b');`r`nend;`r`nend.`r`n"
     [IO.File]::WriteAllText((Join-Path $WorkDir 'PEProbe.pas'), $src, [Text.Encoding]::ASCII)
     [IO.File]::WriteAllText((Join-Path $WorkDir 'probe.dproj'), '<Project/>', [Text.Encoding]::ASCII)
-    & $Exe index $WorkDir --db (Join-Path $WorkDir '_D-RAG\probe.sqlite') *> $null
+    & { $ErrorActionPreference = 'Continue'; & $Exe index $WorkDir --db (Join-Path $WorkDir '_D-RAG\probe.sqlite') *> $null }
     $lineA = "  raise Exception.Create('a');"
     $lineB = "  raise Exception.Create('b');"
 

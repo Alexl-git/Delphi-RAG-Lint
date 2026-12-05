@@ -33,7 +33,7 @@ try {
   V163-Check 'control: C.pas stays DEAD IMPORT' ($c -match 'DEAD IMPORT') "line=[$c]"
   V163-Check 'summary counts 0 of 1 importing file(s) + 1 project file' (($r.Out -match '0 of 1 importing file\(s\)') -and ($r.Out -match '1 project file')) "out=[$($r.Out)]"
   $r = Run @('query', 'unit-usage', '--unit', 'B', '--json', '--db', $i.Db)
-  $j = $null; try { $j = $r.Out | ConvertFrom-Json } catch { }
+  $j = $null; try { $j = $r.Out | ConvertFrom-Json | ForEach-Object { $_ } } catch { }
   $jd = @($j | Where-Object { $_.file -match 'P\.dpr' })
   $jc = @($j | Where-Object { $_.file -match 'C\.pas' })
   V163-Check 'json: P.dpr row project_file = true' (($jd.Count -eq 1) -and ($jd[0].project_file -eq $true)) "out=[$($r.Out)]"

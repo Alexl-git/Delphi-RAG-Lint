@@ -28,7 +28,7 @@ try {
     $r = Run @('impact', '--qname', $q, '--depth', '1', '--db', $i.Db)
     V163-Check "$q depth 1 = 1 caller in 1 unit" ($r.Out -match 'Depth 1:\s+1 callers in 1 units') "out=[$($r.Out)]"
     $r = Run @('impact', '--qname', $q, '--depth', '1', '--format', 'json', '--db', $i.Db)
-    $j = $null; try { $j = $r.Out | ConvertFrom-Json } catch { }
+    $j = $null; try { $j = $r.Out | ConvertFrom-Json | ForEach-Object { $_ } } catch { }
     V163-Check "$q json depth-1 callers = 1" ($j -and (@($j.levels).Count -ge 1) -and ($j.levels[0].callers -eq 1)) "out=[$($r.Out)]"
   }
   $r = Run @('callgraph', '--qname', 'UTarget.TTarget.UserPassword', '--direction', 'callers', '--depth', '1', '--db', $i.Db)

@@ -90,7 +90,7 @@ end.
   $r = Invoke-DL @('query', 'find-callers', '--qname', 'Ov2.TFoo.Bar', '--db', $db)
   Check '--qname alone implies --resolved (1 caller, not TBaz.Bar)' (($r.Code -eq 0) -and ($r.Out -match '1 callers') -and ($r.Out -notmatch 'TBaz')) ($r.Out + $r.Err)
   $r = Invoke-DL @('query', 'find-callers', '--qname', 'Ov2.TFoo.Bar', '--json', '--db', $db)
-  $rows = @(try { $r.Out | ConvertFrom-Json } catch { $null })
+  $rows = @(try { $r.Out | ConvertFrom-Json | ForEach-Object { $_ } } catch { $null })
   Check '--qname --json: one row, target Ov2.TFoo.Bar' (($rows.Count -eq 1) -and ($rows[0].target_qname -eq 'Ov2.TFoo.Bar')) $r.Out
   $h = (Invoke-DL @('--help')).Out
   Check 'banner: no "silently returns 0"' ($h -notmatch 'silently returns 0') ''

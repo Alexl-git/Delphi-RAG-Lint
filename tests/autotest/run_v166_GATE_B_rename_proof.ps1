@@ -163,7 +163,7 @@ function LspRename([string]$Root, [hashtable]$InitOpt, [string]$File, [int]$Line
   } finally { Remove-Item Env:\DRAGLINT_RENAME_TEST_UNGATED -ErrorAction SilentlyContinue }
   $r = @{ res = $null; err = $null; raw = "--stderr--`n" + (Txt $errF) }
   foreach ($mm in [regex]::Matches((Txt $outF), '\{"jsonrpc".*?(?=Content-Length:|$)', 'Singleline')) {
-    try { $o = $mm.Value.Trim() | ConvertFrom-Json } catch { continue }
+    try { $o = $mm.Value.Trim() | ConvertFrom-Json | ForEach-Object { $_ } } catch { continue }
     if ($o.id -eq 11) { $r.raw = $mm.Value.Trim() + "`n" + $r.raw; if ($null -ne $o.error) { $r.err = $o.error; Write-Host "      reply: $($o.error.message)" -ForegroundColor DarkGray } else { $r.res = $o.result } }
   }
   return $r

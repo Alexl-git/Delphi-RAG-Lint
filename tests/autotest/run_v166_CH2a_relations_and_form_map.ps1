@@ -80,7 +80,7 @@ function Newest([string]$out, [string]$filter) {
 function Meta-Of([string]$out) {
   $m = Newest $out 'meta.json'
   if (-not $m) { return $null }
-  (Get-Content $m.FullName -Raw | ConvertFrom-Json).emitter
+  (Get-Content $m.FullName -Raw | ConvertFrom-Json | ForEach-Object { $_ }).emitter
 }
 function Dot-Of([string]$out) { $f = Newest $out '*.dot'; if ($f) { Get-Content $f.FullName -Raw } else { '' } }
 # csv rows: row=node|table -> "kind:name"; row=edge -> "kind:name>target"

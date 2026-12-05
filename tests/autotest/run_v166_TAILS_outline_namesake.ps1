@@ -28,7 +28,7 @@ $src = "unit Alpha;`r`n`r`ninterface`r`n`r`nprocedure OrigOne;`r`n`r`nimplementa
 $srcB = $src.Replace("procedure OrigOne;`r`n`r`nimplementation", "procedure OrigOne;`r`nprocedure AddedTwo;`r`n`r`nimplementation").Replace("end;`r`n`r`nend.", "end;`r`n`r`nprocedure AddedTwo;`r`nbegin`r`nend;`r`n`r`nend.")
 [IO.File]::WriteAllText((Join-Path $B 'Alpha.pas'), $srcB, [Text.Encoding]::ASCII)
 $ErrorActionPreference = "Continue"
-& $Exe index $A --db $Db *> $null
+& { $ErrorActionPreference = 'Continue'; & $Exe index $A --db $Db *> $null }
 # a private TEMP for the outline runs (OutlineFreshParse puts its temp DB in GetTempPath = TMP / TEMP)
 $Tmp = Join-Path $Scratch 'tmp'
 if (Test-Path $Tmp) { [IO.Directory]::Delete($Tmp, $true) }
@@ -38,7 +38,7 @@ function TempLeft { @(Get-ChildItem -LiteralPath $Tmp -File -Filter 'dl-outline-
 function Run([string]$f) {
   $oldTemp = $env:TEMP; $oldTmp = $env:TMP
   $env:TEMP = $Tmp; $env:TMP = $Tmp
-  try { $all = @(& $Exe outline --file $f --db $Db 2>&1); $code = $LASTEXITCODE } finally { $env:TEMP = $oldTemp; $env:TMP = $oldTmp }
+  try { $all = @(& { $ErrorActionPreference = 'Continue'; & $Exe outline --file $f --db $Db 2>&1 }); $code = $LASTEXITCODE } finally { $env:TEMP = $oldTemp; $env:TMP = $oldTmp }
   $errs = ($all | Where-Object { $_ -is [Management.Automation.ErrorRecord] } | ForEach-Object { $_.ToString() }) -join [char]10
   $outs = ($all | Where-Object { $_ -isnot [Management.Automation.ErrorRecord] } | ForEach-Object { "$_" }) -join [char]10
   [pscustomobject]@{ Out = $outs; Err = $errs; Code = $code }
@@ -74,7 +74,7 @@ Unregister-Event -SourceIdentifier $srcId -ErrorAction SilentlyContinue
 $watch.Dispose()
 # positive control of the hash check: a real write (index of a changed A) changes it
 [IO.File]::WriteAllText((Join-Path $A 'Alpha.pas'), $srcB, [Text.Encoding]::ASCII)
-& $Exe index $A --db $Db *> $null
+& { $ErrorActionPreference = 'Continue'; & $Exe index $A --db $Db *> $null }
 if ((DbState) -eq $db1) { $fail += 'positive control: an index of a changed A left every a.sqlite* hash unchanged (the hash check cannot see a write)' }
 Write-Host ("failures={0}" -f $fail.Count)
 $fail | ForEach-Object { Write-Host "  FAIL: $_" }

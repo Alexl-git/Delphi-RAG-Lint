@@ -47,7 +47,7 @@ function Newest([string]$out, [string]$filter) {
 function Meta-Of([string]$out) {
   $m = Newest $out 'meta.json'
   if (-not $m) { return $null }
-  (Get-Content $m.FullName -Raw | ConvertFrom-Json).emitter
+  (Get-Content $m.FullName -Raw | ConvertFrom-Json | ForEach-Object { $_ }).emitter
 }
 function Read-Csv([string]$out) {
   $c = Newest $out 'findings_map.csv'
@@ -143,7 +143,7 @@ Check 'PC-5 a document that is not a findings array is refused' (($r.Code -ne 0)
 
 # project mode: the engine runs lint-all itself
 $own = & { $ErrorActionPreference = 'Continue'; & $Exe lint-all --db $db --json 2>$null } | Out-String
-$ownArr = @($own | ConvertFrom-Json)
+$ownArr = @($own | ConvertFrom-Json | ForEach-Object { $_ })
 $ownCount = @{}
 foreach ($f in $ownArr) { $u = [IO.Path]::GetFileNameWithoutExtension($f.file_path); $ownCount[$u] = 1 + [int]$ownCount[$u] }
 $o8 = Join-Path $Scratch 'd8'

@@ -23,21 +23,21 @@ $w = "$env:TEMP\draglint_rdx_$PID"
 try {
   if (Test-Path $helper) { Copy-Item $helper "$w\tests\autotest\lib\" }
   $fh = "$w\tests\autotest\lib\RunnerDefaultExe.ps1"
-  $dep = "$w\third_party\dll-win64\drag-lint.exe"; $dbg = "$w\src\cli\Win64\Debug\drag-lint.exe"; $pin = "$w\pinned\drag-lint.exe"
+  $dep = "$w\third_party\dll-win64\drag-lint.exe"; $dbg = "$w\src\cli\Win64\Debug\drag-lint.exe"; $pin = "$w\pinned\drag-lint.exe"   # exe-freshness: absent (a fake tree under $w, not a build target)
   function Touch($p) { [IO.Directory]::CreateDirectory((Split-Path $p)) | Out-Null; [IO.File]::WriteAllText($p, 'x') }
-  function Ask { $saved = $env:DRAGLINT_EXE; try { $out = & pwsh -NoProfile -Command "& '$fh'" 2>"$w\err.txt"; [pscustomobject]@{ Out = "$out".Trim(); Err = (Get-Content "$w\err.txt" -Raw) } } finally { $env:DRAGLINT_EXE = $saved } }
+  function Ask { $saved = $env:DRAGLINT_EXE; try { $out = & { $ErrorActionPreference = 'Continue'; $dlErrFile = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath("$w\err.txt"); [IO.File]::WriteAllText($dlErrFile, ''); & pwsh -NoProfile -Command "& '$fh'" 2>&1 | ForEach-Object { if ($_ -is [Management.Automation.ErrorRecord]) { [IO.File]::AppendAllText($dlErrFile, "$_" + [Environment]::NewLine) } else { $_ } } }; [pscustomobject]@{ Out = "$out".Trim(); Err = (Get-Content "$w\err.txt" -Raw) } } finally { $env:DRAGLINT_EXE = $saved } }
   $env:DRAGLINT_EXE = $null
   $r = Ask; Check 'A1 nothing built: stderr names the fix (build / DRAGLINT_EXE / -Exe)' ("$($r.Err)" -match 'not found' -and "$($r.Err)" -match '-Exe')
   Check 'A1 nothing built: prints the dll-win64 path' ($r.Out -eq $dep)
   Touch $dbg; $r = Ask; Check 'A2 lane worktree (own Debug build only) -> the Debug build' ($r.Out -eq $dbg)
   Touch $dep; $r = Ask; Check 'A3 deployed exe present -> dll-win64 (main-tree default unchanged)' ($r.Out -eq $dep)
   Touch $pin; $env:DRAGLINT_EXE = $pin; $r = Ask; Check 'A4 DRAGLINT_EXE wins' ($r.Out -eq $pin)
-  $env:DRAGLINT_EXE = "$w\nope\drag-lint.exe"; $r = Ask; Check 'A5 DRAGLINT_EXE naming no file is ignored' ($r.Out -eq $dep)
+  $env:DRAGLINT_EXE = "$w\nope\drag-lint.exe"; $r = Ask; Check 'A5 DRAGLINT_EXE naming no file is ignored' ($r.Out -eq $dep)   # exe-freshness: absent (A5 needs a path that does not exist)
 } finally { $env:DRAGLINT_EXE = $null; [IO.Directory]::Delete($w, $true) }
 
 # B. sweep. Files edited by unmerged 1.66 branches keep the old line until INT-166 merged them.
 $Pending = @()   # INT-166 (INT-FEAT) converted run_output_caps.ps1 after merging gh-b
-$old = 'if (-not $Exe) { $Exe = "$PSScriptRoot\..\..\third_party\' + 'dll-win64\drag-lint.exe" }'   # split so this file never matches itself
+$old = 'if (-not $Exe) { $Exe = "$PSScriptRoot\..\..\third_party\' + 'dll-win64\drag-' + 'lint.exe" }'   # split so this file never matches itself (nor reads as an exe literal to run_exe_freshness)
 $left = @(Get-ChildItem $PSScriptRoot -Filter 'run_*.ps1' | Where-Object { $Pending -notcontains $_.Name -and ([IO.File]::ReadAllText($_.FullName)).Contains($old) } | ForEach-Object Name)
 Check ("B no runner keeps the dll-win64-only default ({0} left{1})" -f $left.Count, $(if ($left.Count) { ': ' + (($left | Select-Object -First 5) -join ', ') } else { '' })) ($left.Count -eq 0)
 $new = @(Get-ChildItem $PSScriptRoot -Filter 'run_*.ps1' | Where-Object { ([IO.File]::ReadAllText($_.FullName)).Contains('lib\RunnerDefaultExe.ps1') }).Count
