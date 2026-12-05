@@ -14,7 +14,10 @@ unit V164.DI.Ast;
     (no generic call whose name starts with Register) -- the unit is not a composition root, so it pulls its
     dependency from the container instead of receiving it. OFF by default: policy, high false-positive rate
     by design. The same own-Resolve skip as B5. The .dpr is never linted by this per-file check and so is never
-    reported.
+    reported. FP-F4 (1.67) exempts three shapes MEASURE-ON found to be 14 of 22 ORM3 samples: a Resolve on a
+    PARAMETER of an enclosing routine (a factory that is handed the container), a Resolve assigned to a UNIT-LEVEL
+    variable of the unit (the unit's lazy global accessor), and a Resolve inside ServiceCreate / ServiceStart /
+    ServiceExecute of a class this unit declares as class(TService) (the process entry point of a service host).
 
   di-registration-error-swallowed (B7, ON, warning): a generic `Register...<T>` call (RegisterType,
     RegisterInstance, RegisterFactory ...) inside the `try` part of a try..except that swallows, or inside an
@@ -107,7 +110,7 @@ type
 implementation
 
 uses
-  System.StrUtils, DRagLint.Diagnostics.ParseCache, DRagLint.V151.CMP.Support;
+  System.StrUtils, System.RegularExpressions, DRagLint.Diagnostics.ParseCache, DRagLint.V151.CMP.Support;
 
 const
   N_TPL = 'exprTpl';
@@ -142,6 +145,16 @@ const
   N_IF_ELSE = 'ifElse';
   K_ELSE = 'kElse';
   RESOLVE_NAMES: array[0..1] of string = ('resolve', 'tryresolve');
+  N_ASSIGNMENT = 'assignment';
+  N_DECL_VARS = 'declVars';
+  N_DECL_VAR = 'declVar';
+  N_DECL_TYPE = 'declType';
+  N_DECL_CLASS = 'declClass';
+  N_GENERIC_DOT = 'genericDot';
+  F_LHS = 'lhs';
+  F_TYPE = 'type';
+  SERVICE_ENTRY_NAMES: array[0..2] of string = ('servicecreate', 'servicestart', 'serviceexecute');
+  RX_SERVICE_CLASS = '^class\s*\(\s*(?:[\w.]*\.)?TService\s*[,)]';
   REGISTER_PREFIX = 'register';
   SEV_HINT = 'hint';
   SEV_WARNING = 'warning';
@@ -158,6 +171,11 @@ type
     FRegisters: TList<TTSNode>;
     FSwallowers: TDictionary<string, TTSNode>;
     FOwnResolve: Boolean;
+    FUnitVars: TList<string>;
+    FServiceClasses: TList<string>;
+    procedure CollectUnitScope(const N: TTSNode);
+    function ParamsAround(const ANode: TTSNode): TArray<string>;
+    function LocatorExempt(const AResolve: TTSNode): Boolean;
     function Low(const N: TTSNode): string;
     procedure Emit(const ARule, ASeverity, AMessage: string; const ANode: TTSNode);
     class procedure Collect(const N: TTSNode; ARoutines, ATries, ATpls: TList<TTSNode>); static;
@@ -211,10 +229,14 @@ begin
   FResolves:= TList<TTSNode>.Create;
   FRegisters:= TList<TTSNode>.Create;
   FSwallowers:= TDictionary<string, TTSNode>.Create;
+  FUnitVars:= TList<string>.Create;
+  FServiceClasses:= TList<string>.Create;
 end;
 
 destructor TDiRun.Destroy;
 begin
+  FServiceClasses.Free;
+  FUnitVars.Free;
   FSwallowers.Free;
   FRegisters.Free;
   FResolves.Free;
@@ -403,11 +425,95 @@ begin
       Emit(RULE_DI_RESOLVE_IN_LOOP, SEV_HINT, 'Container lookup on every iteration of this loop -- resolve once before the loop and reuse the instance', LResolve);
 end;
 
+{ Collects the unit-level variable names and the classes declared as class(TService), lower case. A routine, an
+  anonymous method and a class body are not entered (their var sections are locals or class vars). }
+procedure TDiRun.CollectUnitScope(const N: TTSNode);
+begin
+  if N.IsNull then Exit;
+  var LType: string:= N.NodeType;
+  if (LType = N_ROUTINE) or (LType = N_LAMBDA) then Exit;
+  if LType = N_DECL_TYPE then
+  begin
+    var LClass: TTSNode:= N.ChildByField(F_TYPE);
+    var LName: TTSNode:= N.ChildByField(F_NAME);
+    if (not LClass.IsNull) and (LClass.NodeType <> N_DECL_CLASS) then
+      for var I: Integer:= 0 to LClass.NamedChildCount - 1 do
+        if LClass.NamedChild(I).NodeType = N_DECL_CLASS then LClass:= LClass.NamedChild(I);
+    if (not LClass.IsNull) and (LClass.NodeType = N_DECL_CLASS) and (not LName.IsNull) and
+      TRegEx.IsMatch(CmpText(FSrc, LClass), RX_SERVICE_CLASS, [roIgnoreCase]) then FServiceClasses.Add(Low(LName));
+    Exit;
+  end;
+  if LType = N_DECL_VARS then
+  begin
+    for var I: Integer:= 0 to N.NamedChildCount - 1 do
+      if N.NamedChild(I).NodeType = N_DECL_VAR then
+        for var J: Integer:= 0 to N.NamedChild(I).NamedChildCount - 1 do
+          if N.NamedChild(I).NamedChild(J).NodeType = N_IDENT then FUnitVars.Add(Low(N.NamedChild(I).NamedChild(J)));
+    Exit;
+  end;
+  for var I: Integer:= 0 to N.NamedChildCount - 1 do CollectUnitScope(N.NamedChild(I));
+end;
+
+{ The parameter names (lower case) of every routine around ANode, innermost first. }
+function TDiRun.ParamsAround(const ANode: TTSNode): TArray<string>;
+begin
+  Result:= nil;
+  var LUp: TTSNode:= ANode.Parent;
+  while not LUp.IsNull do
+  begin
+    if LUp.NodeType = N_ROUTINE then
+    begin
+      var LHeader: TTSNode:= LUp.ChildByField(F_HEADER);
+      var LArgs: TTSNode:= if LHeader.IsNull then Default(TTSNode) else LHeader.ChildByField(F_ARGS);
+      if not LArgs.IsNull then
+        for var I: Integer:= 0 to LArgs.NamedChildCount - 1 do
+          if LArgs.NamedChild(I).NodeType = N_PARAM then
+            for var J: Integer:= 0 to LArgs.NamedChild(I).NamedChildCount - 1 do
+              if LArgs.NamedChild(I).NamedChild(J).NodeType = N_IDENT then Result:= Result + [Low(LArgs.NamedChild(I).NamedChild(J))];
+    end;
+    LUp:= LUp.Parent;
+  end;
+end;
+
+{ FP-F4: a Resolve that is not service-locator use -- on a parameter of an enclosing routine (the container was handed
+  in: a factory), assigned to a unit-level variable (the unit's lazy global accessor), or inside ServiceCreate /
+  ServiceStart / ServiceExecute of a class(TService) of this unit (the process entry point). }
+function TDiRun.LocatorExempt(const AResolve: TTSNode): Boolean;
+begin
+  var LEntity: TTSNode:= AResolve.ChildByField(F_ENTITY);
+  if (not LEntity.IsNull) and (LEntity.NodeType = N_DOT) then
+  begin
+    var LRecv: TTSNode:= LEntity.ChildByField(F_LHS);
+    if (not LRecv.IsNull) and (LRecv.NodeType = N_IDENT) and (IndexStr(Low(LRecv), ParamsAround(AResolve)) >= 0) then Exit(True);
+  end;
+  var LValue: TTSNode:= AResolve;
+  if (not LValue.Parent.IsNull) and (LValue.Parent.NodeType = N_CALL) and SameNode(LValue.Parent.ChildByField(F_ENTITY), LValue) then
+    LValue:= LValue.Parent;
+  var LAssign: TTSNode:= LValue.Parent;
+  if (not LAssign.IsNull) and (LAssign.NodeType = N_ASSIGNMENT) and SameNode(LAssign.ChildByField(F_RHS), LValue) then
+  begin
+    var LTarget: TTSNode:= LAssign.ChildByField(F_LHS);
+    if (not LTarget.IsNull) and (LTarget.NodeType = N_IDENT) and FUnitVars.Contains(Low(LTarget)) then Exit(True);
+  end;
+  var LUp: TTSNode:= AResolve.Parent;
+  while (not LUp.IsNull) and (LUp.NodeType <> N_ROUTINE) do LUp:= LUp.Parent;
+  if LUp.IsNull then Exit(False);
+  var LHeader: TTSNode:= LUp.ChildByField(F_HEADER);
+  var LName: TTSNode:= if LHeader.IsNull then Default(TTSNode) else LHeader.ChildByField(F_NAME);
+  if LName.IsNull or (LName.NodeType <> N_GENERIC_DOT) then Exit(False);
+  var LClass: TTSNode:= LName.ChildByField(F_LHS);
+  var LMethod: TTSNode:= LName.ChildByField(F_RHS);
+  Result:= (not LClass.IsNull) and (not LMethod.IsNull) and (IndexStr(Low(LMethod), SERVICE_ENTRY_NAMES) >= 0) and
+    FServiceClasses.Contains(Low(LClass));
+end;
+
 procedure TDiRun.CheckServiceLocator;
 begin
   if FOwnResolve or (FRegisters.Count > 0) then Exit;
+  CollectUnitScope(FRoot);
   for var LResolve: TTSNode in FResolves do
-    Emit(RULE_DI_SERVICE_LOCATOR, SEV_HINT, 'Resolve in a unit that registers nothing -- service-locator use outside the composition root; take the dependency by constructor instead', LResolve);
+    if not LocatorExempt(LResolve) then
+      Emit(RULE_DI_SERVICE_LOCATOR, SEV_HINT, 'Resolve in a unit that registers nothing -- service-locator use outside the composition root; take the dependency by constructor instead', LResolve);
 end;
 
 { A registration inside an inline swallowing try is reported at the registration; one handed to a swallowing helper
@@ -584,7 +690,9 @@ begin
   ADecls.Add(V151Rule(RULE_DI_RESOLVE_IN_LOOP, DI_CATEGORY, SEV_HINT, 'Resolve<I> of the container runs on every iteration ' +
     'of a for / while / repeat loop: resolve once before the loop and reuse the instance'));
   ADecls.Add(V151Rule(RULE_DI_SERVICE_LOCATOR, DI_CATEGORY, SEV_HINT, 'Resolve<I> in a unit that holds no registration: ' +
-    'the unit is not a composition root, so this is service-locator use; take the dependency by constructor. OFF by default', False));
+    'the unit is not a composition root, so this is service-locator use; take the dependency by constructor. Not reported: a ' +
+    'Resolve on a parameter of the routine (a factory handed the container), one assigned to a unit-level variable (the ' +
+    'unit''s lazy global accessor), one in ServiceCreate / ServiceStart / ServiceExecute of a class(TService). OFF by default', False));
   ADecls.Add(V151Rule(RULE_DI_REGISTRATION_SWALLOWED, DI_CATEGORY, SEV_WARNING, 'A container registration inside a try..except ' +
     'that swallows (one finding per registration), or inside a closure given to a routine that swallows (SafeRegister: ONE finding on the helper, not per call site): duplicate or broken registrations are lost silently'));
   ADecls.Add(V151Rule(RULE_DI_REGISTER_AFTER_BUILD, DI_CATEGORY, SEV_WARNING, 'A Register...<T> call on a container after ' +

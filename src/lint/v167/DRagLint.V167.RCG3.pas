@@ -9,6 +9,12 @@ unit DRagLint.V167.RCG3;
   inline-declaration-captured-by-anonymous (G3.2, bug-patterns, warning): an inline `var V` that is a DIRECT statement of a
     loop body and is named inside a LATER anonymous method of that body. Proven on Delphi 13 (dcc64, step 0 of the spec):
     all closures print the LAST value, so the inline variable is shared by every iteration.
+    FP-F4 (1.67): only when the anonymous method ESCAPES the iteration -- it is assigned (stored), or it is an argument of
+    a call that keeps or defers it (Add / Insert / Push / Enqueue / Append / AddOrSetValue / TryAdd, a constructor
+    Create, TThread.Queue / ForceQueue / CreateAnonymousThread, TTask.Run, Future, DelegateTo, Subscribe, any *Async*
+    routine). A callback that the callee runs at once (Attempt(.., procedure ..), WalkNodes, TThread.Synchronize,
+    TParallel.For) sees the current value: MEASURE-ON found 12 of 12 DL samples to be such synchronous callbacks.
+    A non-escaping anonymous method is searched for a nested one that escapes.
   monitor-wait-not-in-loop (G3.3, concurrency, warning): TMonitor.Wait, or WaitFor on a local TConditionVariableCS / Mutex,
     with no while / repeat ancestor inside the routine.
   raise-in-hash-or-tostring (G3.4, bug-patterns, warning): a raise that can escape an overridden Equals / GetHashCode /
@@ -100,6 +106,7 @@ implementation
 
 uses
   System.RegularExpressions
+  , System.StrUtils
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.V151.CMP.Support
   , DRagLint.V165.RCA
@@ -125,6 +132,12 @@ const
   N_IDENT = 'identifier';
   N_BLOCK = 'block';
   N_STATEMENTS = 'statements';
+  N_ARGS = 'exprArgs';
+  { Last name segment of a call that keeps or defers an anonymous method passed to it (inline-declaration-captured-by-anonymous). }
+  ESCAPE_CALLS: array[0..13] of string = ('add', 'insert', 'push', 'enqueue', 'append', 'addorsetvalue', 'tryadd', 'create',
+    'queue', 'forcequeue', 'createanonymousthread', 'future', 'delegateto', 'subscribe');
+  ESCAPE_QUALIFIED = 'ttask.run';
+  ESCAPE_ASYNC = 'async';
   N_KW_TRY = 'kTry';
   F_HEADER = 'header';
   F_NAME = 'name';
@@ -341,17 +354,39 @@ var
         if AItem.NamedChild(I).NodeType = N_IDENT then Result:= Result + [CmpText(ASrc, AItem.NamedChild(I))];
   end;
 
-  { Sets AFound to the start line of the first outermost anonymous method under ANode whose masked text names the variable
-    (AWord) and does not redeclare it (AOwn); a nested routine is not entered. }
+  { True when the anonymous method ALambda outlives the statement that creates it: it is the right side of an assignment,
+    or an argument of a call named in ESCAPE_CALLS, of TTask.Run, or of a routine whose name holds "async". }
+  function Escapes(const ALambda: TTSNode): Boolean;
+  begin
+    var LParent: TTSNode:= ALambda.Parent;
+    if LParent.IsNull then Exit(False);
+    if LParent.NodeType = N_ASSIGNMENT then Exit(SameNode(LParent.ChildByField(F_RHS), ALambda));
+    if LParent.NodeType <> N_ARGS then Exit(False);
+    var LCall: TTSNode:= LParent.Parent;
+    if LCall.IsNull or (LCall.NodeType <> N_CALL) then Exit(False);
+    var LName: string:= StringReplace(Squash(CmpText(ASrc, LCall.ChildByField(F_ENTITY))), '&', '', [rfReplaceAll]);
+    var LLt: Integer:= Pos('<', LName);
+    if LLt > 0 then LName:= Copy(LName, 1, LLt - 1);
+    var LLast: string:= LastSegment(LName);
+    Result:= (IndexStr(LLast, ESCAPE_CALLS) >= 0) or (LName = ESCAPE_QUALIFIED) or LName.EndsWith('.' + ESCAPE_QUALIFIED) or
+      LLast.Contains(ESCAPE_ASYNC);
+  end;
+
+  { Sets AFound to the start line of the first anonymous method under ANode that names the variable (AWord, masked text),
+    does not redeclare it (AOwn) and escapes the iteration (Escapes); an anonymous method that names it but does not
+    escape is searched for a nested one that does. A nested routine is not entered. }
   procedure VisitLambdas(const ANode: TTSNode; const AWord, AOwn: string; var AFound: Integer);
   begin
     if (AFound > 0) or ANode.IsNull then Exit;
     if ANode.NodeType = N_LAMBDA then
     begin
       var LText: string:= MaskCode(CmpText(ASrc, ANode));
-      if TRegEx.IsMatch(LText, AWord, [roIgnoreCase]) and (not TRegEx.IsMatch(LText, AOwn, [roIgnoreCase])) then
+      if (not TRegEx.IsMatch(LText, AWord, [roIgnoreCase])) or TRegEx.IsMatch(LText, AOwn, [roIgnoreCase]) then Exit;
+      if Escapes(ANode) then
+      begin
         AFound:= Integer(ANode.StartPoint.Row) + 1;
-      Exit;
+        Exit;
+      end;
     end;
     for var I: Integer:= 0 to ANode.NamedChildCount - 1 do
       if ANode.NamedChild(I).NodeType <> N_ROUTINE then VisitLambdas(ANode.NamedChild(I), AWord, AOwn, AFound);
@@ -387,7 +422,7 @@ var
         var LLine: Integer:= CapturingLine(LItems, I, LName);
         if LLine > 0 then
           LOut.Add(CmpFinding(AFile, RULE_INLINE_CAPTURED, SEV_WARNING,
-            Format('%s is declared inside the loop but captured by the anonymous method on line %d: every closure shares this one variable, so each sees the last value; pass it through a function parameter instead', [LName, LLine]),
+            Format('%s is declared inside the loop but captured by the anonymous method on line %d, which outlives the iteration (stored, queued or run on another thread): every closure shares this one variable, so each sees the last value; pass it through a function parameter instead', [LName, LLine]),
             LItems[I], LItems[I]));
       end;
   end;
@@ -531,7 +566,9 @@ begin
   ADecls.Add(V151Rule(RULE_DUNITX_EXPECTED_NO_FAIL, 'other', SEV_WARNING, 'A [Test] method that catches a typed exception ' +
     'without an Assert.Fail in the try part, a re-raise, or a flag read afterwards: the test passes when nothing is raised', False));
   ADecls.Add(V151Rule(RULE_INLINE_CAPTURED, 'bug-patterns', SEV_WARNING, 'An inline var declared directly in a loop body and ' +
-    'named inside a later anonymous method of that body: all closures share the one variable (verified on Delphi 13)', False));
+    'named inside a later anonymous method of that body that outlives the iteration (assigned, added to a collection, passed ' +
+    'to a constructor, TThread.Queue / CreateAnonymousThread, TTask.Run or an *Async routine): all closures share the one ' +
+    'variable (verified on Delphi 13). A callback the callee runs at once is not reported', False));
   ADecls.Add(V151Rule(RULE_MONITOR_WAIT_NOT_IN_LOOP, 'concurrency', SEV_WARNING, 'TMonitor.Wait or a TConditionVariableCS / ' +
     'TConditionVariableMutex WaitFor with no while / repeat around it: a spurious or timed-out wake-up goes on as if the condition held', False));
   ADecls.Add(V151Rule(RULE_RAISE_IN_HASH_OR_TOSTRING, 'bug-patterns', SEV_WARNING, 'A raise that can escape an overridden Equals, ' +

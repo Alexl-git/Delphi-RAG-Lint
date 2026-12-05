@@ -8,6 +8,10 @@ unit DRagLint.V167.RCG1;
     arguments removed, equals P, case-insensitive). Over the threshold (config thresholds."class-too-large", default
     1500) -> one finding on the type name. Records, helpers, interfaces and `object` types are not classes here.
     Methods implemented through an include file are not in the tree (accepted false negative).
+    FP-F4 (1.67): a SHORT ACCESSOR -- a method named Get* / Set* whose implementation spans at most ACCESSOR_MAX_LINES
+    lines -- is not counted (generated property getters / setters are size without logic), and a class whose methods are
+    at least thresholds."class-too-large.accessor-pct" (default 90) per cent short accessors is a generated data class
+    and is not reported at all (MEASURE-ON: 10 of 28 samples were DB-RAD / settings accessor classes).
   routine-nesting-depth (G1.6, complexity, info): a routine with more than max_depth (thresholds."routine-nesting-depth",
     default 1) defProc ancestors reports on its header ("nested N levels deep"); a routine with more than max_nested
     (thresholds."routine-nesting-depth.max-nested", default 3) directly nested routines reports on its own header.
@@ -38,19 +42,31 @@ const
   DEFAULT_MAX_NESTED = 3;
   /// <summary>Config threshold key of max_nested (max_depth uses the rule id itself).</summary>
   THRESHOLD_MAX_NESTED = 'routine-nesting-depth.max-nested';
+  /// <summary>Longest implementation (lines, header to end) of a Get* / Set* method that class-too-large treats as a
+  /// short accessor and does not count.</summary>
+  ACCESSOR_MAX_LINES = 6;
+  /// <summary>Default for class-too-large.accessor-pct: a class whose methods are at least this many per cent short
+  /// accessors is a generated data class and is not reported.</summary>
+  DEFAULT_ACCESSOR_PCT = 90;
+  /// <summary>Config threshold key of the accessor share above which class-too-large skips a class (101 = never skip).</summary>
+  THRESHOLD_ACCESSOR_PCT = 'class-too-large.accessor-pct';
 
 type
   /// <summary>The two RC-G1 coded checks over one unit.</summary>
   /// <remarks>Stateless; class methods only. Never touches the index.</remarks>
   TRcg1Checks = class
   public
-    /// <summary>G1.1: classes whose method implementations exceed a line threshold.</summary>
+    /// <summary>G1.1: classes whose method implementations, short accessors not counted, exceed a line threshold.</summary>
     /// <param name="AFile">Path reported in the findings.</param>
     /// <param name="ASrc">The bytes the tree was parsed from (UTF-8).</param>
     /// <param name="ARoot">Root node of the unit's parse tree.</param>
-    /// <param name="AThreshold">Largest class size (implementation lines) that is not reported.</param>
+    /// <param name="AThreshold">Largest class size (implementation lines of methods that are not short accessors) that is
+    /// not reported.</param>
+    /// <param name="AAccessorPct">A class whose methods are at least this many per cent short Get* / Set* accessors
+    /// (at most ACCESSOR_MAX_LINES lines) is a generated data class and is never reported; 101 or more disables the skip.</param>
     /// <returns>One finding per oversized class, on its type name, in source order; nil when none.</returns>
-    class function ClassTooLarge(const AFile: string; const ASrc: TBytes; const ARoot: TTSNode; AThreshold: Integer): TArray<TLintFinding>; static;
+    class function ClassTooLarge(const AFile: string; const ASrc: TBytes; const ARoot: TTSNode; AThreshold: Integer;
+      AAccessorPct: Integer = DEFAULT_ACCESSOR_PCT): TArray<TLintFinding>; static;
     /// <summary>G1.6: routines nested deeper than AMaxDepth or nesting more than AMaxNested routines.</summary>
     /// <param name="AFile">Path reported in the findings.</param>
     /// <param name="ARoot">Root node of the unit's parse tree.</param>
@@ -109,6 +125,10 @@ const
   F_LHS = 'lhs';
   GENERIC_OPEN = '<';
   GENERIC_CLOSE = '>';
+  F_RHS = 'rhs';
+  ACCESSOR_GET = 'Get';
+  ACCESSOR_SET = 'Set';
+  PERCENT = 100;
 
 type
   { One class declaration found by the walk. }
@@ -150,16 +170,26 @@ begin
   if (not LCand.IsNull) and (LCand.ChildCount > 0) and (LCand.Child(0).NodeType = N_KW_CLASS) then Result:= LCand;
 end;
 
+{ True for a Get* / Set* method name: the prefix, then an upper-case letter, a digit or an underscore (GetName, Set_X;
+  not Setup or Getaway). Both prefixes have the same length. }
+function IsAccessorName(const AName: string): Boolean;
+begin
+  var LLen: Integer:= Length(ACCESSOR_GET);
+  Result:= (Length(AName) > LLen) and CharInSet(AName[LLen + 1], ['A'..'Z', '0'..'9', '_']) and
+    (SameText(Copy(AName, 1, LLen), ACCESSOR_GET) or SameText(Copy(AName, 1, LLen), ACCESSOR_SET));
+end;
+
 { The count stored under AKey; 0 when absent. }
 function CountOf(const ADict: TDictionary<string, Integer>; const AKey: string): Integer;
 begin
   if not ADict.TryGetValue(AKey, Result) then Result:= 0;
 end;
 
-class function TRcg1Checks.ClassTooLarge(const AFile: string; const ASrc: TBytes; const ARoot: TTSNode; AThreshold: Integer): TArray<TLintFinding>;
+class function TRcg1Checks.ClassTooLarge(const AFile: string; const ASrc: TBytes; const ARoot: TTSNode; AThreshold: Integer;
+  AAccessorPct: Integer): TArray<TLintFinding>;
 var
   LClasses: TList<TClassDecl>;
-  LLines, LMethods: TDictionary<string, Integer>;
+  LLines, LMethods, LAccessors: TDictionary<string, Integer>;
 
   procedure CollectMethod(const ADef: TTSNode);
   begin
@@ -170,7 +200,14 @@ var
     var LLhs: TTSNode:= LName.ChildByField(F_LHS);
     if LLhs.IsNull then Exit;
     var LKey: string:= PathKey(CmpText(ASrc, LLhs));
-    LLines.AddOrSetValue(LKey, CountOf(LLines, LKey) + Integer(ADef.EndPoint.Row) - Integer(ADef.StartPoint.Row) + 1);
+    var LSpan: Integer:= Integer(ADef.EndPoint.Row) - Integer(ADef.StartPoint.Row) + 1;
+    var LRhs: TTSNode:= LName.ChildByField(F_RHS);
+    if (LSpan <= ACCESSOR_MAX_LINES) and (not LRhs.IsNull) and IsAccessorName(Trim(CmpText(ASrc, LRhs))) then
+    begin
+      LAccessors.AddOrSetValue(LKey, CountOf(LAccessors, LKey) + 1);
+      Exit;
+    end;
+    LLines.AddOrSetValue(LKey, CountOf(LLines, LKey) + LSpan);
     LMethods.AddOrSetValue(LKey, CountOf(LMethods, LKey) + 1);
   end;
 
@@ -198,6 +235,7 @@ begin
   LClasses:= TList<TClassDecl>.Create;
   LLines:= TDictionary<string, Integer>.Create;
   LMethods:= TDictionary<string, Integer>.Create;
+  LAccessors:= TDictionary<string, Integer>.Create;
   var LOut: TList<TLintFinding>:= TList<TLintFinding>.Create;
   try
     Walk(ARoot, '');
@@ -205,14 +243,17 @@ begin
     begin
       var LKey: string:= PathKey(LDecl.Path);
       var LTotal: Integer:= CountOf(LLines, LKey);
-      if LTotal > AThreshold then
-        LOut.Add(CmpFinding(AFile, RULE_CLASS_TOO_LARGE, SEV_INFO,
-          Format('%s: %d implementation lines in %d methods (threshold %d)',
-            [LDecl.Path, LTotal, CountOf(LMethods, LKey), AThreshold]), LDecl.NameNode, LDecl.NameNode));
+      var LAcc: Integer:= CountOf(LAccessors, LKey);
+      var LCount: Integer:= CountOf(LMethods, LKey);
+      if (LTotal <= AThreshold) or (LAcc * PERCENT >= AAccessorPct * (LAcc + LCount)) then Continue;
+      var LMsg: string:= Format('%s: %d implementation lines in %d methods (threshold %d)', [LDecl.Path, LTotal, LCount, AThreshold]);
+      if LAcc > 0 then LMsg:= LMsg + Format('; %d short Get/Set accessors not counted', [LAcc]);
+      LOut.Add(CmpFinding(AFile, RULE_CLASS_TOO_LARGE, SEV_INFO, LMsg, LDecl.NameNode, LDecl.NameNode));
     end;
     Result:= LOut.ToArray;
   finally
     LOut.Free;
+    LAccessors.Free;
     LMethods.Free;
     LLines.Free;
     LClasses.Free;
@@ -259,7 +300,9 @@ class procedure TV167RCG1Rules.Catalog(const ADecls: TList<TV151RuleDecl>);
 begin
   ADecls.Add(V151Rule(RULE_CLASS_TOO_LARGE, CATEGORY, SEV_INFO, 'A class whose method implementations add up to more than ' +
     '1500 lines (threshold class-too-large): the sum over every Class.Method of the unit, nested classes counted under their own ' +
-    'path. Records, helpers, interfaces and object types are not classes here. Split the class', False));
+    'path; short Get*/Set* accessors (at most 6 lines) are not counted, and a class whose methods are 90 % or more such ' +
+    'accessors (class-too-large.accessor-pct) is a generated data class and is skipped. Records, helpers, interfaces and object ' +
+    'types are not classes here. Split the class', False));
   ADecls.Add(V151Rule(RULE_ROUTINE_NESTING_DEPTH, CATEGORY, SEV_INFO, 'A routine nested inside more than max_depth (1) routines, ' +
     'or a routine that directly nests more than max_nested (3) routines. Anonymous methods and forward declarations are not ' +
     'counted. Move the helpers out', False));
@@ -281,7 +324,8 @@ begin
   if (LParsed.Tree = nil) or (LParsed.Src = nil) then Exit;
   if LSize then
     Result:= Result + TRcg1Checks.ClassTooLarge(ACtx.Path, LParsed.Src, LParsed.Tree.RootNode,
-      ACtx.Cfg.ThresholdFor(RULE_CLASS_TOO_LARGE, DEFAULT_CLASS_LINES));
+      ACtx.Cfg.ThresholdFor(RULE_CLASS_TOO_LARGE, DEFAULT_CLASS_LINES),
+      ACtx.Cfg.ThresholdFor(THRESHOLD_ACCESSOR_PCT, DEFAULT_ACCESSOR_PCT));
   if LNest then
     Result:= Result + TRcg1Checks.RoutineNesting(ACtx.Path, LParsed.Tree.RootNode,
       ACtx.Cfg.ThresholdFor(RULE_ROUTINE_NESTING_DEPTH, DEFAULT_MAX_DEPTH),
