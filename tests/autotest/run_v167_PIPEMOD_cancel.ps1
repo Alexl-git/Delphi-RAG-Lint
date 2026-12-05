@@ -128,7 +128,8 @@ function Write-Conn([string]$name, [string]$json) {
 
 $ErrorActionPreference = 'Continue'   # a failing check must not end the run
 $conn = Write-Conn 'conn.json' '{}'
-$connSlow = Write-Conn 'conn-slow.json' '{"slow_ms":100}'
+# slow_ms is per row: 55 rows ~ 35 s, so the job outlives two stop-now runs (each pays 2 s per busy foreign engine pipe)
+$connSlow = Write-Conn 'conn-slow.json' '{"slow_ms":600}'
 $tables = 'ALLTYPES,NOKEY'
 function Export-Args([string]$connFile, [string]$out) {
   return @('data', 'export', '--kind', 'fake', '--conn-file', $connFile, '--table', $tables, '--output', $out, '--batch-rows', '5', '--apply')

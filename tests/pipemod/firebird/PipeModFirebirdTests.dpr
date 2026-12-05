@@ -476,11 +476,39 @@ begin
   Result := Round((vEnd - vStart) * SecsPerDay);
 end;
 
+{ The T-FB-PARITY source in pFile: the RG-A fixture + ZB (zero-length BLOBs) + BULK with pRows generated rows; pInput =
+  its plan input. }
+procedure MakeParitySource(const pFile: string; pRows: Integer; out pInput: TRgPlanInput);
+var
+  vConn: TFDConnection;
+begin
+  Exec(pFile, FixtureStatements(TPath.Combine(ExtractFilePath(ParamStr(0)), '..\..\fieldrepo\regen\verify\source.sql')) +
+    ['CREATE TABLE ZB (ID INTEGER NOT NULL PRIMARY KEY, B BLOB SUB_TYPE 0 NOT NULL, M BLOB SUB_TYPE TEXT NOT NULL)',
+     'INSERT INTO ZB VALUES (1, x'''', '''')',
+     'INSERT INTO ZB VALUES (2, x''00FF'', ''text'')',
+     'CREATE TABLE BULK (ID INTEGER NOT NULL PRIMARY KEY, N NUMERIC(15,4), D DOUBLE PRECISION, TS TIMESTAMP, ' +
+       'S VARCHAR(40) CHARACTER SET UTF8, C CHAR(5), B BOOLEAN)',
+     'EXECUTE BLOCK AS DECLARE I INTEGER = 1; BEGIN WHILE (I <= ' + IntToStr(pRows) + ') DO BEGIN ' +
+       'INSERT INTO BULK VALUES (:I, :I / 7.0, :I / 3.0, DATEADD(:I SECOND TO TIMESTAMP ''2026-01-01 00:00:00.123''), ' +
+       '''row '' || :I || '' '' || ASCII_CHAR(65 + MOD(:I, 26)), MOD(:I, 1000), MOD(:I, 2) = 0); I = I + 1; END END']);
+  vConn := OpenConn(pFile, False);
+  try
+    pInput := Default(TRgPlanInput);
+    ReadSourceForPlan(vConn, pInput.Source, pInput.Procedural, pInput.RowCounts);
+  finally
+    vConn.Free;
+  end;
+  pInput.Repo := pInput.Source;
+  pInput.RepoName := 'parity.dlrepo';
+  pInput.HasSource := True;
+  pInput.SourceName := pFile;
+  pInput.HasProcedural := True;
+end;
+
 procedure TestParity;
 var
   vSource, vPlan, vInEngine, vViaModules: string;
   vInput: TRgPlanInput;
-  vConn: TFDConnection;
   vA, vB: TRgBuildResult;
   vMsA, vMsB: Int64;
   vLoads: TArray<TRgLoad>;
@@ -489,27 +517,7 @@ var
   vSumA, vSumB: string;
 begin
   vSource := TPath.Combine(GDir, 'p-source.fdb');
-  Exec(vSource, FixtureStatements(TPath.Combine(ExtractFilePath(ParamStr(0)), '..\..\fieldrepo\regen\verify\source.sql')) +
-    ['CREATE TABLE ZB (ID INTEGER NOT NULL PRIMARY KEY, B BLOB SUB_TYPE 0 NOT NULL, M BLOB SUB_TYPE TEXT NOT NULL)',
-     'INSERT INTO ZB VALUES (1, x'''', '''')',
-     'INSERT INTO ZB VALUES (2, x''00FF'', ''text'')',
-     'CREATE TABLE BULK (ID INTEGER NOT NULL PRIMARY KEY, N NUMERIC(15,4), D DOUBLE PRECISION, TS TIMESTAMP, ' +
-       'S VARCHAR(40) CHARACTER SET UTF8, C CHAR(5), B BOOLEAN)',
-     'EXECUTE BLOCK AS DECLARE I INTEGER = 1; BEGIN WHILE (I <= ' + IntToStr(PARITY_ROWS) + ') DO BEGIN ' +
-       'INSERT INTO BULK VALUES (:I, :I / 7.0, :I / 3.0, DATEADD(:I SECOND TO TIMESTAMP ''2026-01-01 00:00:00.123''), ' +
-       '''row '' || :I || '' '' || ASCII_CHAR(65 + MOD(:I, 26)), MOD(:I, 1000), MOD(:I, 2) = 0); I = I + 1; END END']);
-  vConn := OpenConn(vSource, False);
-  try
-    vInput := Default(TRgPlanInput);
-    ReadSourceForPlan(vConn, vInput.Source, vInput.Procedural, vInput.RowCounts);
-  finally
-    vConn.Free;
-  end;
-  vInput.Repo := vInput.Source;
-  vInput.RepoName := 'parity.dlrepo';
-  vInput.HasSource := True;
-  vInput.SourceName := vSource;
-  vInput.HasProcedural := True;
+  MakeParitySource(vSource, PARITY_ROWS, vInput);
   vPlan := TPath.Combine(GDir, 'p-plan');
   WriteRegenPlan(BuildRegenPlan(vInput), vPlan);
   vLoads := ParseBuildLoads(TFile.ReadAllText(TPath.Combine(vPlan, RG_FILE_LOAD)));
@@ -554,6 +562,320 @@ begin
     and vSumA.Contains(' MODULE role=source ') and not vSumA.Contains('canary-pw-7731'));
 end;
 
+{ ---- PROFILE (v167 TAILS167B B6; DL_TEST_FB_PROFILE=<BULK rows> runs ONLY this): where the --via-modules load spends
+  its time against the in-engine load. The sink is wrapped (TRgBuildOptions.WrapSink) on both paths, the module links
+  (ModuleLink) on the module path; every counter is wall-clock ticks of the calling (engine) thread. ---- }
+
+type
+  TProfCounters = record
+    Sink: Int64;                  { inside any sink call }
+    SinkWrite: Int64;             { inside WriteBatch }
+    Batches: Int64;
+    First, Last: Int64;           { stamps: the first OpenTable, the last CloseTable = the load span }
+    Send, Recv: array[0..1] of Int64; { link 0 = the first one made (the sink), 1 = the second (the source) }
+    Frames: array[0..1] of Int64;
+    Links: Integer;
+  end;
+
+  TProfLink = class(TInterfacedObject, IPipeModLink)
+  private
+    FInner: IPipeModLink;
+    FRole: Integer;
+  public
+    constructor Create(const pInner: IPipeModLink; pRole: Integer);
+    procedure Send(pKind: Byte; const pPayload: TBytes);
+    procedure SendBatch(const pBatch: TPipeModBatchWriter; const pChain: TPipeModChain);
+    function Receive(pTimeoutMs: Cardinal; out pFrame: TPipeModFrame): Boolean;
+    procedure SetMaxFrame(pMax: Cardinal);
+    procedure Finish(pTimeoutMs: Cardinal);
+    procedure Kill;
+    function ExitCode: Integer;
+    function Where: string;
+    function LastLog: TArray<string>;
+  end;
+
+  TProfSink = class(TInterfacedObject, IRegenRowSink)
+  protected
+    FInner: IRegenRowSink;
+    procedure Mark(pStart: Int64; pWrite: Boolean);
+    procedure Opened;
+  public
+    constructor Create(const pInner: IRegenRowSink);
+    procedure OpenTable(const pLoad: TRgLoad);
+    procedure WriteBatch(const pBatch: TRgRowBatch);
+    function CloseTable: Int64;
+  end;
+
+  TProfSinkResumable = class(TProfSink, IRegenRowSinkResumable)
+  private
+    FResumable: IRegenRowSinkResumable;
+  public
+    constructor Create(const pInner: IRegenRowSink);
+    function CommittedRows(const pLoad: TRgLoad): Int64;
+    procedure Truncate(const pLoad: TRgLoad);
+    procedure OpenTableAt(const pLoad: TRgLoad; const pFrom: TRgBatchMark);
+    function Chain: string;
+  end;
+
+var
+  GProf: TProfCounters;
+
+function Stamp: Int64;
+begin
+  Result := TStopwatch.GetTimeStamp;
+end;
+
+function TicksMs(pTicks: Int64): Int64;
+const
+  MS_PER_S = 1000;
+begin
+  Result := pTicks * MS_PER_S div TStopwatch.Frequency;
+end;
+
+constructor TProfLink.Create(const pInner: IPipeModLink; pRole: Integer);
+begin
+  inherited Create;
+  FInner := pInner;
+  FRole := pRole;
+end;
+
+procedure TProfLink.Send(pKind: Byte; const pPayload: TBytes);
+var
+  vT: Int64;
+begin
+  vT := Stamp;
+  FInner.Send(pKind, pPayload);
+  Inc(GProf.Send[FRole], Stamp - vT);
+end;
+
+procedure TProfLink.SendBatch(const pBatch: TPipeModBatchWriter; const pChain: TPipeModChain);
+var
+  vT: Int64;
+begin
+  vT := Stamp;
+  FInner.SendBatch(pBatch, pChain);
+  Inc(GProf.Send[FRole], Stamp - vT);
+end;
+
+function TProfLink.Receive(pTimeoutMs: Cardinal; out pFrame: TPipeModFrame): Boolean;
+var
+  vT: Int64;
+begin
+  vT := Stamp;
+  Result := FInner.Receive(pTimeoutMs, pFrame);
+  Inc(GProf.Recv[FRole], Stamp - vT);
+  Inc(GProf.Frames[FRole]);
+end;
+
+procedure TProfLink.SetMaxFrame(pMax: Cardinal);
+begin
+  FInner.SetMaxFrame(pMax);
+end;
+
+procedure TProfLink.Finish(pTimeoutMs: Cardinal);
+begin
+  FInner.Finish(pTimeoutMs);
+end;
+
+procedure TProfLink.Kill;
+begin
+  FInner.Kill;
+end;
+
+function TProfLink.ExitCode: Integer;
+begin
+  Result := FInner.ExitCode;
+end;
+
+function TProfLink.Where: string;
+begin
+  Result := FInner.Where;
+end;
+
+function TProfLink.LastLog: TArray<string>;
+begin
+  Result := FInner.LastLog;
+end;
+
+constructor TProfSink.Create(const pInner: IRegenRowSink);
+begin
+  inherited Create;
+  FInner := pInner;
+end;
+
+procedure TProfSink.Mark(pStart: Int64; pWrite: Boolean);
+var
+  vD: Int64;
+begin
+  vD := Stamp - pStart;
+  Inc(GProf.Sink, vD);
+  if pWrite then
+  begin
+    Inc(GProf.SinkWrite, vD);
+    Inc(GProf.Batches);
+  end;
+end;
+
+procedure TProfSink.Opened;
+begin
+  if GProf.First = 0 then
+    GProf.First := Stamp;
+end;
+
+procedure TProfSink.OpenTable(const pLoad: TRgLoad);
+var
+  vT: Int64;
+begin
+  Opened;
+  vT := Stamp;
+  FInner.OpenTable(pLoad);
+  Mark(vT, False);
+end;
+
+procedure TProfSink.WriteBatch(const pBatch: TRgRowBatch);
+var
+  vT: Int64;
+begin
+  vT := Stamp;
+  FInner.WriteBatch(pBatch);
+  Mark(vT, True);
+end;
+
+function TProfSink.CloseTable: Int64;
+var
+  vT: Int64;
+begin
+  vT := Stamp;
+  Result := FInner.CloseTable;
+  Mark(vT, False);
+  GProf.Last := Stamp;
+end;
+
+constructor TProfSinkResumable.Create(const pInner: IRegenRowSink);
+begin
+  inherited Create(pInner);
+  Supports(pInner, IRegenRowSinkResumable, FResumable);
+end;
+
+function TProfSinkResumable.CommittedRows(const pLoad: TRgLoad): Int64;
+var
+  vT: Int64;
+begin
+  vT := Stamp;
+  Result := FResumable.CommittedRows(pLoad);
+  Mark(vT, False);
+end;
+
+procedure TProfSinkResumable.Truncate(const pLoad: TRgLoad);
+var
+  vT: Int64;
+begin
+  vT := Stamp;
+  FResumable.Truncate(pLoad);
+  Mark(vT, False);
+end;
+
+procedure TProfSinkResumable.OpenTableAt(const pLoad: TRgLoad; const pFrom: TRgBatchMark);
+var
+  vT: Int64;
+begin
+  Opened;
+  vT := Stamp;
+  FResumable.OpenTableAt(pLoad, pFrom);
+  Mark(vT, False);
+end;
+
+function TProfSinkResumable.Chain: string;
+begin
+  Result := FResumable.Chain;
+end;
+
+function ProfiledSink(const pInner: IRegenRowSink): IRegenRowSink;
+begin
+  Result := if Supports(pInner, IRegenRowSinkResumable) then TProfSinkResumable.Create(pInner) else
+    TProfSink.Create(pInner);
+end;
+
+{ One build with the counters reset and the sink / links wrapped; returns its wall-clock ms. pThread: the module path
+  runs the driver in THIS process on a thread (PmThreadLink) instead of dl-data-firebird.exe. }
+function BuildProfiled(const pPlan, pSource, pTarget: string; pVia, pThread: Boolean; pBatchRows: Integer): Int64;
+var
+  vOptions: TRgBuildOptions;
+  vWatch: TStopwatch;
+  vResult: TRgBuildResult;
+begin
+  GProf := Default(TProfCounters);
+  vOptions := Default(TRgBuildOptions);
+  vOptions.PlanDir := pPlan;
+  vOptions.Source := Conn(pSource);
+  vOptions.Target := Conn(pTarget);
+  vOptions.Apply := True;
+  vOptions.ViaModules := pVia;
+  vOptions.BatchRows := pBatchRows;
+  vOptions.WrapSink :=
+    function(pSink: IRegenRowSink): IRegenRowSink
+    begin
+      Result := ProfiledSink(pSink);
+    end;
+  if pVia then
+    vOptions.ModuleLink :=
+      function(const pKind: string): IPipeModLink
+      begin
+        if pKind <> PM_KIND_FIREBIRD then
+          Exit(nil);
+        Result := TProfLink.Create(if (GModuleExe <> '') and not pThread then PmProcessLink(GModuleExe, pKind, nil)
+          else PmThreadLink(FirebirdDriverFactory(), nil), Min(GProf.Links, 1));
+        Inc(GProf.Links);
+      end;
+  vWatch := TStopwatch.StartNew;
+  vResult := RunRegenBuild(vOptions, nil);
+  Result := vWatch.ElapsedMilliseconds;
+  if vResult.ExitCode <> 0 then
+    Writeln('PROFILE build FAILED: ', vResult.Failed);
+end;
+
+procedure ProfileRegen(pRows: Integer);
+const
+  REPEATS = 2;
+  SMALL_BATCH = 1000;
+  LARGE_BATCH = 10000;
+  { 0 = in-engine, 1 = --via-modules, 2 = --via-modules with LARGE_BATCH rows per batch (= per module commit),
+    3 = --via-modules with the driver on a thread of this process (no module process, same Firebird engine) }
+  CONFIGS: array[0..3] of Integer = (0, 1, 2, 3);
+  MODES: array[0..3] of string = ('in-engine', 'via-modules', 'via-modules', 'via-thread');
+var
+  vSource, vPlan, vTarget: string;
+  vInput: TRgPlanInput;
+  vMs: Int64;
+  vRun: Integer;
+begin
+  vSource := TPath.Combine(GDir, 'prof-source.fdb');
+  MakeParitySource(vSource, pRows, vInput);
+  vRun := 0;
+  for var vRep := 1 to REPEATS do
+    for var vConfig in CONFIGS do
+    begin
+      Inc(vRun);
+      vPlan := TPath.Combine(GDir, 'prof-plan-' + IntToStr(vRun));
+      WriteRegenPlan(BuildRegenPlan(vInput), vPlan);
+      vTarget := TPath.Combine(GDir, 'prof-target-' + IntToStr(vRun) + '.fdb');
+      vMs := BuildProfiled(vPlan, vSource, vTarget, vConfig > 0, vConfig = 3, if vConfig = 2 then LARGE_BATCH else
+        SMALL_BATCH);
+      Writeln(Format('PROFILE rows=%d rep=%d mode=%s batch=%d build_ms=%d load_ms=%d sink_ms=%d sink_write_ms=%d ' +
+        'batches=%d outside_sink_ms=%d sinklink_send_ms=%d sinklink_wait_ms=%d srclink_wait_ms=%d frames_sink=%d ' +
+        'frames_src=%d', [pRows, vRep, MODES[vConfig], if vConfig = 2 then
+        LARGE_BATCH else SMALL_BATCH, vMs, TicksMs(GProf.Last - GProf.First), TicksMs(GProf.Sink),
+        TicksMs(GProf.SinkWrite), GProf.Batches, TicksMs(GProf.Last - GProf.First - GProf.Sink), TicksMs(GProf.Send[0]),
+        TicksMs(GProf.Recv[0]), TicksMs(GProf.Recv[1]), GProf.Frames[0], GProf.Frames[1]]));
+      try
+        TFile.Delete(vTarget);
+      except
+        on E: Exception do
+          Writeln('note: ', vTarget, ' kept: ', E.Message);
+      end;
+    end;
+end;
+
 begin
   GDir := TPath.Combine(TPath.GetTempPath, 'drag-lint-pipemod-fb-' + TGUID.NewGuid.ToString);
   TDirectory.CreateDirectory(GDir);
@@ -567,8 +889,13 @@ begin
       begin
         GFbLink := TFDPhysFBDriverLink.Create(nil);
         GFbLink.VendorLib := TPath.Combine(vEmbed, 'fbclient.dll');
-        TestModule;
-        TestParity;
+        if GetEnvironmentVariable('DL_TEST_FB_PROFILE') <> '' then
+          ProfileRegen(StrToIntDef(GetEnvironmentVariable('DL_TEST_FB_PROFILE'), PARITY_ROWS))
+        else
+        begin
+          TestModule;
+          TestParity;
+        end;
       end;
     except
       on E: Exception do
