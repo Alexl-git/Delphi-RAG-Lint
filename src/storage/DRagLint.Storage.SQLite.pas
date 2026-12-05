@@ -15435,15 +15435,20 @@ begin
                    (if HasCallEdgeKind then 'edge_kind ' else 'NULL AS edge_kind ') +
                    'FROM call_edges ORDER BY ref_id';
     Q.Open;
+    { DumpCallEdgesInFiles' row reading: the fields looked up once, not per row. }
+    var RefFld   : TField:= Q.FieldByName('ref_id'                 );
+    var TargetFld: TField:= Q.FieldByName('target_symbol_id'       );
+    var ConfFld  : TField:= Q.FieldByName('confidence'             );
+    var RcvFld   : TField:= Q.FieldByName('receiver_type_symbol_id');
+    var KindFld  : TField:= Q.FieldByName('edge_kind'              );
     while not Q.Eof do
     begin
       E:= Default(TCallEdge);
-      E.RefId         := Q.FieldByName('ref_id'          ).AsLargeInt;
-      E.TargetSymbolId:= Q.FieldByName('target_symbol_id').AsLargeInt;
-      E.Confidence    := Q.FieldByName('confidence'       ).AsString;
-      if not Q.FieldByName('receiver_type_symbol_id').IsNull then
-        E.ReceiverTypeSymbolId:= Q.FieldByName('receiver_type_symbol_id').AsLargeInt;
-      E.EdgeKind      := Q.FieldByName('edge_kind'        ).AsString;
+      E.RefId         := RefFld   .AsLargeInt;
+      E.TargetSymbolId:= TargetFld.AsLargeInt;
+      E.Confidence    := ConfFld  .AsString;
+      if not RcvFld.IsNull then E.ReceiverTypeSymbolId:= RcvFld.AsLargeInt;
+      E.EdgeKind      := KindFld  .AsString;
       List.Add(E);
       Q.Next;
     end;
