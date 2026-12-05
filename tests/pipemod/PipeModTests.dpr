@@ -21,6 +21,7 @@ uses
   System.Variants,
   System.Math,
   System.DateUtils,
+  System.Diagnostics,
   System.Generics.Collections,
   DRagLint.FieldRepo.RegenBuild,
   DRagLint.PipeMod.Protocol in '..\..\src\pipemod\DRagLint.PipeMod.Protocol.pas',
@@ -1520,7 +1521,7 @@ var
   VScript: TScript;
   VReadId: Integer;
   VError: TJSONObject;
-  VWatch: TDateTime;
+  VWatch: TStopwatch;
 begin
   VScript := TScript.Create;
   try
@@ -1529,13 +1530,13 @@ begin
     VReadId := VScript.Put('{"t":"read","table":"HUGE","order_by":["ID"]}');
     VScript.Put('{"t":"cancel"}');
     VScript.Put('{"t":"close"}');
-    VWatch := Now;
+    VWatch := TStopwatch.StartNew;
     VScript.Run;
     VError := VScript.Msg(PM_T_ERROR);
     Check('P12.30 cancel during a 32M-row read: E_CANCELLED for the read id, cancelled, closed, exit 0, quickly',
       (VError <> nil) and (PmStr(VError, 'code') = E_CANCELLED) and (PmMessageId(VError) = VReadId) and
       (VScript.Msg(PM_T_CANCELLED) <> nil) and (VScript.Msg(PM_T_CLOSED) <> nil) and (VScript.Code = PM_EXIT_OK) and
-      (MilliSecondsBetween(Now, VWatch) < 60000), Format('%s code=%d', [VScript.ErrorCode, VScript.Code]));
+      (VWatch.ElapsedMilliseconds < 60000), Format('%s code=%d', [VScript.ErrorCode, VScript.Code]));
   finally
     VScript.Free;
   end;
