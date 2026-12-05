@@ -1,0 +1,43 @@
+{
+  "id": "tt1-dataset-homes",
+  "title": "Dataset homes for tables without a database table",
+  "group": "maintenance",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "1.67.0-alpha",
+  "summary": "repo read-dfm keeps the fields of memory tables and table-less datasets in a dataset home (schema 9); write-grid builds their grid columns",
+  "intro": "Read this when a form's dataset has no Firebird table (memory table, TTable without TableName, CopyDataSet target) and you want its fields and grid columns in the field repository.",
+  "wikiPage": "tt1-dataset-homes",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "repo",
+      "sub": "read-dfm",
+      "example": "drag-lint repo read-dfm --project-dfms --db <index> --direction dfm-to-repo --project <App.dproj>"
+    },
+    {
+      "type": "cli",
+      "verb": "repo",
+      "sub": "migrate",
+      "example": "drag-lint repo migrate --project <App.dproj> --apply"
+    },
+    {
+      "type": "cli",
+      "verb": "repo",
+      "sub": "check",
+      "example": "drag-lint repo check --project <App.dproj>"
+    },
+    {
+      "type": "cli",
+      "verb": "repo",
+      "sub": "write-grid",
+      "example": "drag-lint repo write-grid --dfm <form.dfm> --to <view> --project <App.dproj>"
+    }
+  ],
+  "audience": "both",
+  "verified": {
+    "date": "2026-12-05",
+    "by": "alexanderl",
+    "build": "1.66.0-alpha"
+  }
+}
