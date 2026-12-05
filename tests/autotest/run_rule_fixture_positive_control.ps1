@@ -227,6 +227,11 @@ $OwnRunner = @{
     'nested-try-depth' = 'tests\autotest\run_v166_R4_rules.ps1'
     'rsa-key-too-short' = 'tests\autotest\run_v166_R4_rules.ps1'
     'unused-label' = 'tests\autotest\run_v166_R4_rules.ps1'
+    'class-too-large' = 'tests\autotest\run_v167_RCG1_rules.ps1'
+    'routine-nesting-depth' = 'tests\autotest\run_v167_RCG1_rules.ps1'
+    'directive-not-restored' = 'tests\autotest\run_v167_RCG2_rules.ps1'
+    'report-memory-leaks-in-release' = 'tests\autotest\run_v167_RCG2_rules.ps1'
+    'case-without-else' = 'tests\autotest\run_v167_RCG2_rules.ps1'
     'hardcoded-crypto-key' = 'tests\autotest\run_v166_RCE1.ps1'
     'raise-in-except-without-inner' = 'tests\autotest\run_v166_RCE1.ps1'
     'regex-redos-literal' = 'tests\autotest\run_v166_RCE1.ps1'
@@ -250,6 +255,10 @@ $OwnRunner = @{
     'catch-all-not-handled' = 'tests\autotest\run_v165_S2a_sonar2.ps1'
     'division-by-zero-flow' = 'tests\autotest\run_v165_S2b_divzflow.ps1'
     'variant-record-punning' = 'tests\autotest\run_v166_R5_variant_punning.ps1'
+    'dunitx-expected-exception-without-fail' = 'tests\autotest\run_v167_RCG3_rules.ps1'
+    'inline-declaration-captured-by-anonymous' = 'tests\autotest\run_v167_RCG3_rules.ps1'
+    'monitor-wait-not-in-loop' = 'tests\autotest\run_v167_RCG3_rules.ps1'
+    'raise-in-hash-or-tostring' = 'tests\autotest\run_v167_RCG3_rules.ps1'
 }
 function HasOwnRunner([string]$Id, [hashtable]$Map = $OwnRunner) {
   if (-not $Map.ContainsKey($Id)) { return $false }

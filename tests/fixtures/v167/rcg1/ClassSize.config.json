@@ -1,0 +1,1 @@
+{ "enabled": ["class-too-large"], "thresholds": { "class-too-large": 60 } }
