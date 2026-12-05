@@ -68,7 +68,7 @@ function Run([string]$E, [string[]]$A) {
 function Json([string]$Text) { try { $Text | ConvertFrom-Json } catch { $null } }
 function Has([object]$Obj, [string]$Key) { ($null -ne $Obj) -and ($Obj.PSObject.Properties.Name -contains $Key) }
 function FactLine([string]$Md, [string]$Prefix) {
-  $l = @($Md -split "`n" | Where-Object { $_ -like "- $Prefix*" })
+  $l = @($Md -split "`n" | Where-Object { $_.StartsWith("- $Prefix") })   # not -like: [ProjA] is a wildcard class there
   if ($l.Count -gt 0) { $l[0] } else { '' }
 }
 

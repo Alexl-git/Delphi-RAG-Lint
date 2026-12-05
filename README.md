@@ -493,7 +493,7 @@ records each unit's conditional header and an active-code fingerprint, and:
 
   ```
   - Conditional code differs: ProjA (proj_x) | ProjB = library
-  - [ProjA] Called from: main block (ProjA.dpr), LibUnit.TLibThing.XOnly (LibUnit.pas)
+  - [ProjA] Called from: LibUnit.LibRun (LibUnit.pas), LibUnit.TLibThing.XOnly (LibUnit.pas), main block (ProjA.dpr)
   - [ProjB] Called from: LibUnit.LibRun (LibUnit.pas), main block (ProjB.dpr) ?
   ```
 

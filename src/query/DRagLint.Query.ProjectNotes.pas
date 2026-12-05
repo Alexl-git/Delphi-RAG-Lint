@@ -171,6 +171,8 @@ const
   BUILD_PROJECT  = 'project';
   BUILD_COPY     = 'copy';
   BUILD_LIBRARY  = 'library';
+  { Bits a region number is shifted by in BranchKey; a region has far fewer branches. }
+  REGION_KEY_SHIFT = 16;
 
 function IsProjectStore(const AStore: ISymbolStore): Boolean;
 begin
@@ -273,6 +275,12 @@ begin
            MineActive and TheirsActive;
 end;
 
+{ One branch of one region as a dictionary key: region number high, branch number low. }
+function BranchKey(const ARow: TPpRegionRow): Int64;
+begin
+  Result:= (Int64(ARow.Region) shl REGION_KEY_SHIFT) or ARow.Branch;
+end;
+
 { The defines two builds of the same source disagree on, read from the stored region states
   (pp_regions, the unit's own text): a branch active in one build and not in the other names its
   condition's defines; an IFNDEF names it for the build where it is INACTIVE. }
@@ -287,10 +295,10 @@ begin
   Theirs:= ATheirs.Store.GetPpRegions(ATheirs.FileId);
   TheirState:= TDictionary<Int64, Boolean>.Create;
   try
-    for var R: TPpRegionRow in Theirs do TheirState.AddOrSetValue((Int64(R.Region) shl 16) or R.Branch, R.Active);
+    for var R: TPpRegionRow in Theirs do TheirState.AddOrSetValue(BranchKey(R), R.Active);
     for var R: TPpRegionRow in Mine do
     begin
-      if not TheirState.TryGetValue((Int64(R.Region) shl 16) or R.Branch, TheirActive) then Continue;
+      if not TheirState.TryGetValue(BranchKey(R), TheirActive) then Continue;
       if (TheirActive = R.Active) or not DecidedByOwnCondition(R, Mine, Theirs) then Continue;
       var Names: TArray<string>:= ConditionSymbols(R.Directive, R.Condition);
       var ForMine: Boolean:= R.Active <> SameText(R.Directive, 'ifndef');
@@ -379,6 +387,66 @@ begin
   TArray.Sort<string>(Result);
 end;
 
+{ S holds the same build as ABuild: a project joins its tag, its copy defines and the extras; a
+  library index only marks the build as the library's. }
+procedure JoinBuild(var ABuild: TProjectBuild; const AStore: ISymbolStore; const APath: string);
+var
+  IsCopy: Boolean;
+begin
+  if not IsProjectStore(AStore) then
+  begin
+    ABuild.IsLibrary:= True;
+    Exit;
+  end;
+  ABuild.Projects:= AddUnique(ABuild.Projects, ProjectLabelOf(AStore));
+  ABuild.Extras  := ABuild.Extras + [AStore];
+  for var Sy: string in CopySymbolsOf(AStore, APath, IsCopy) do ABuild.Symbols:= AddUnique(ABuild.Symbols, Sy);
+  ABuild.IsCopy:= ABuild.IsCopy or IsCopy;
+end;
+
+{ Projects that read the library's build: they name the unit in a uses clause and hold no file of it. }
+procedure AddLibraryUsers(var ABuilds: TArray<TProjectBuild>; const AUsers: TArray<ISymbolStore>; const APath: string);
+begin
+  for var K:= 0 to High(ABuilds) do
+    if ABuilds[K].IsLibrary then
+    begin
+      for var U: ISymbolStore in AUsers do
+        if UsesUnit(U, APath) then
+        begin
+          ABuilds[K].Projects:= AddUnique(ABuilds[K].Projects, ProjectLabelOf(U));
+          ABuilds[K].Extras  := ABuilds[K].Extras + [U];
+        end;
+      Exit;
+    end;
+end;
+
+{ The divergence line of ABuilds; when no build names a define (the difference sits where no region
+  row reaches, an include), the unit's tested defines follow. }
+function DivergenceLineOf(const ABuilds: TArray<TProjectBuild>; const AStore: ISymbolStore; AFileId: Int64): string;
+var
+  Parts : TArray<string>;
+  AnySym: Boolean;
+begin
+  Parts := nil;
+  AnySym:= False;
+  for var B: TProjectBuild in ABuilds do
+  begin
+    Parts := Parts + [B.DivergencePart];
+    AnySym:= AnySym or (Length(B.Symbols) > 0);
+  end;
+  Result:= DIVERGENCE_PREFIX + string.Join(' | ', Parts);
+  if AnySym then Exit;
+  var Tested: TArray<string>:= TestedSymbolsOf(AStore, AFileId);
+  if Length(Tested) > 0 then Result:= Result + ' -- tested: ' + string.Join('; ', Tested);
+end;
+
+function IndexOfBuild(const ABuilds: TArray<TProjectBuild>; const AFp: string): Integer;
+begin
+  for var K:= 0 to High(ABuilds) do
+    if SameText(ABuilds[K].ActiveFp, AFp) then Exit(K);
+  Result:= -1;
+end;
+
 function FindProjectBuilds(const AStore: ISymbolStore; const ASym: TSymbol;
   const ANoteStores: TArray<ISymbolStore>): TProjectNotes;
 var
@@ -388,8 +456,7 @@ var
   Seen    : TArray<ISymbolStore>;
 begin
   Result:= Default(TProjectNotes);
-  if (AStore = nil) or (ASym.FileId <= 0) or (Length(ANoteStores) = 0) then Exit;
-  if not AStore.HasCondFacts then Exit;
+  if (AStore = nil) or (ASym.FileId <= 0) or (Length(ANoteStores) = 0) or not AStore.HasCondFacts then Exit;
   Path:= AStore.GetFilePath(ASym.FileId);
   if (Path = '') or not AStore.GetFileBuild(ASym.FileId, Digest, Fp) or (Fp = '') then Exit;
 
@@ -409,21 +476,10 @@ begin
     end;
     var SFp: string;
     if not S.HasCondFacts or not S.GetFileBuild(Fid, Digest, SFp) or (SFp = '') then Continue;
-    var Found: Integer:= -1;
-    for var K:= 0 to High(Builds) do
-      if SameText(Builds[K].ActiveFp, SFp) then Found:= K;
+    var Found: Integer:= IndexOfBuild(Builds, SFp);
     if Found >= 0 then
     begin
-      { The same build: a project joins its tags and is an extra; a library index only marks it. }
-      if IsProjectStore(S) then
-      begin
-        Builds[Found].Projects:= AddUnique(Builds[Found].Projects, ProjectLabelOf(S));
-        Builds[Found].Extras  := Builds[Found].Extras + [S];
-        var IsCopy: Boolean;
-        for var Sy: string in CopySymbolsOf(S, Path, IsCopy) do Builds[Found].Symbols:= AddUnique(Builds[Found].Symbols, Sy);
-        Builds[Found].IsCopy:= Builds[Found].IsCopy or IsCopy;
-      end
-      else Builds[Found].IsLibrary:= True;
+      JoinBuild(Builds[Found], S, Path);
       Continue;
     end;
     { A different fingerprint is a different build only for the same source bytes (spec 2.2). }
@@ -432,44 +488,18 @@ begin
       Sha:= DiskSha(Path);
       if (Sha = '') or not AStore.FileShaMatches(Path, Sha) then Exit; { the hovered index is stale for this file }
     end;
-    if not S.FileShaMatches(Path, Sha) then Continue;
-    Builds:= Builds + [NewBuild(S, Fid, SymbolInFile(S, ASym.QualifiedName, Path), SFp, Path)];
+    if S.FileShaMatches(Path, Sha) then
+      Builds:= Builds + [NewBuild(S, Fid, SymbolInFile(S, ASym.QualifiedName, Path), SFp, Path)];
   end;
   if Length(Builds) < 2 then Exit;
 
-  { Projects that read the library's build: they name the unit, and hold no file of it. }
-  for var K:= 0 to High(Builds) do
-    if Builds[K].IsLibrary then
-    begin
-      for var U: ISymbolStore in Users do
-        if UsesUnit(U, Path) then
-        begin
-          Builds[K].Projects:= AddUnique(Builds[K].Projects, ProjectLabelOf(U));
-          Builds[K].Extras  := Builds[K].Extras + [U];
-        end;
-      Break;
-    end;
-
+  AddLibraryUsers(Builds, Users, Path);
   { A common unit (no copy, no library): the defines come from the stored region states. }
   for var K:= 1 to High(Builds) do
     if not Builds[0].IsLibrary and not Builds[0].IsCopy and not Builds[K].IsLibrary and not Builds[K].IsCopy then
       RegionDiffSymbols(Builds[0], Builds[K], Builds[0].Symbols, Builds[K].Symbols);
-
-  Result.Builds:= Builds;
-  var Parts: TArray<string>:= nil;
-  var AnySym: Boolean:= False;
-  for var B: TProjectBuild in Builds do
-  begin
-    Parts:= Parts + [B.DivergencePart];
-    AnySym:= AnySym or (Length(B.Symbols) > 0);
-  end;
-  Result.Divergence:= DIVERGENCE_PREFIX + string.Join(' | ', Parts);
-  if not AnySym then
-  begin
-    { The difference sits where no region row reaches (an include): name what the unit tests. }
-    var Tested: TArray<string>:= TestedSymbolsOf(AStore, ASym.FileId);
-    if Length(Tested) > 0 then Result.Divergence:= Result.Divergence + ' -- tested: ' + string.Join('; ', Tested);
-  end;
+  Result.Builds    := Builds;
+  Result.Divergence:= DivergenceLineOf(Builds, AStore, ASym.FileId);
 end;
 
 function OwnBuildExtras(const ANotes: TProjectNotes; const AExtras: TArray<ISymbolStore>): TArray<ISymbolStore>;
