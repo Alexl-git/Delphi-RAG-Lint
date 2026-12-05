@@ -12,13 +12,16 @@
                             methods. MEASURED: DUnitX of Delphi 13 still runs them after the 1.66 fix made them
                             `class ... static` (tests=4 passed=4 both times), so this case is a GUARD, not a RED:
                             the decline of attributed members is policy (RTTI surface).
+    identical-then-else     tests\autofix\declines\identical-then-else\inlinevar.pas: when the block fixer declines (a line
+                            left of the branch start), the single-statement fallback unwrapped the begin..end and an
+                            inline managed variable outlived it (output in|after|released).
 
   Per case, in a scratch folder (the case unit + its harness program from tests\fixtures\v167\AUTOFIXFIX):
     1. BASELINE (positive control of the harness): the unfixed unit builds and the program prints the expected text.
     2. lint --file <unit> --fix --fix-rule <id> --apply --no-backup (with the case's .config.json).
     3. the program builds again from the bytes on disk and prints the SAME text.
-  RED on a 1.66 engine: step 3 fails for else-after-exit (output in|after|released) and missing-const-param
-  (F2063 / E2211); method-could-be-static passes there too (see above).
+  RED on a 1.66 engine: step 3 fails for else-after-exit (output in|after|released), missing-const-param
+  (F2063 / E2211) and identical-then-else (in|after|released); method-could-be-static passes there too.
   Positive controls of the fixers themselves (a case each fixer must still fix, compiled with dcc64):
   tests\autofix\run_fix_fixtures.ps1 -Filter <id> -Compile.
 
@@ -78,7 +81,8 @@ function Build-AndRun([string]$Dir, [string]$Prog) {
 $Cases = @(
   @{ Id = 'else-after-exit';        Case = 'inlinevar';  Prog = 'EaeInlineProg'; Expect = 'in|released|after|1|2|0' },
   @{ Id = 'missing-const-param';    Case = 'intfimpl';   Prog = 'McpIntfProg';   Expect = 'hello x|HELLO x' },
-  @{ Id = 'method-could-be-static'; Case = 'dunitxattr'; Prog = 'McsDunitxProg'; Expect = 'tests=4 passed=4' }
+  @{ Id = 'method-could-be-static'; Case = 'dunitxattr'; Prog = 'McsDunitxProg'; Expect = 'tests=4 passed=4' },
+  @{ Id = 'identical-then-else';    Case = 'inlinevar';  Prog = 'ItvInlineProg'; Expect = 'in|released|after' }
 )
 try {
   foreach ($c in $Cases) {

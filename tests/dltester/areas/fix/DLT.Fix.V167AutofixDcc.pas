@@ -6,7 +6,9 @@ unit DLT.Fix.V167AutofixDcc;
 /// <remarks>Cases (unit from tests\autofix\declines\&lt;rule&gt;, harness program from tests\fixtures\v167\AUTOFIXFIX):
 /// else-after-exit/inlinevar (unwrapped, an inline managed variable outlives the else block: the output order
 /// changes), missing-const-param/intfimpl (const on an interface implementation: E2211), method-could-be-static/
-/// dunitxattr (DUnitX [Test] / [TestCase] methods; a guard: DUnitX of Delphi 13 runs them static or not). Per case, in the runner's order: the unfixed
+/// dunitxattr (DUnitX [Test] / [TestCase] methods; a guard: DUnitX of Delphi 13 runs them static or not),
+/// identical-then-else/inlinevar (the single-statement fallback unwrapped a block declaring an inline managed
+/// variable: the output order changes). Per case, in the runner's order: the unfixed
 /// program builds and prints the expected text (harness positive control); after `lint --fix --apply` it still builds;
 /// it prints the same text. Passes as SKIPPED without rsvars.bat. Category fix.</remarks>
 
@@ -30,6 +32,7 @@ type
     [TestCase('else-after-exit', 'else-after-exit,inlinevar,EaeInlineProg,in|released|after|1|2|0')]
     [TestCase('missing-const-param', 'missing-const-param,intfimpl,McpIntfProg,hello x|HELLO x')]
     [TestCase('method-could-be-static', 'method-could-be-static,dunitxattr,McsDunitxProg,tests=4 passed=4')]
+    [TestCase('identical-then-else', 'identical-then-else,inlinevar,ItvInlineProg,in|released|after')]
     procedure BuildsAndBehaves(const pRule, pCase, pProg, pExpect: string);
   end;
 
