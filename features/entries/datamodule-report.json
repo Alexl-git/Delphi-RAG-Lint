@@ -1,0 +1,90 @@
+{
+  "id": "datamodule-report",
+  "title": "datamodule report",
+  "group": "graphs-reports",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "1.67.0-alpha",
+  "summary": "What a data module (or form, or dataset ViewModel) holds and who uses it, from code and .dfm files; list = sizes per module; chart datamodule-map",
+  "intro": "Read this when you want to know what a Delphi data module holds and who uses it, before you change or split it. datamodule report reads the index only: datasets, fields, connections and transactions, the code that opens / posts / applies each dataset, the units and .dfm files that use the module (DataSet = dmMain.qryCust), links to other modules, unused data components, DataSet assigned in code. A ViewModel unit with dataset fields and no .dfm is a code holder. datamodule list sizes every module.",
+  "wikiPage": "datamodule-report",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "datamodule",
+      "usage": "drag-lint datamodule report <module> (--db <project.sqlite> | --project <x.dproj>) [--json]",
+      "flags": [
+        {
+          "name": "--db",
+          "arg": "<project.sqlite>"
+        },
+        {
+          "name": "--project",
+          "arg": "<x.dproj>"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--format",
+          "arg": "json"
+        }
+      ],
+      "helpOrder": 139,
+      "help": ["  drag-lint datamodule report  <module> (--db <project.sqlite> | --project <x.dproj>) [--json]", "                               One data module (or form): <module> = root object name (dmMain), class (TdmMain) or unit /", "                               .dfm base name (DmMain). Components by role (dataset, data source, field, connection,", "                               transaction, update object), grouped by Connection / Transaction ([other module] for a", "                               dotted value); per dataset its tables, persistent fields, SQL, UpdateObject, MasterSource,", "                               .dfm events, the code calls on it (Open / Close / Post / ApplyUpdates / ExecSQL ...: receiver", "                               <module>.<name> anywhere, bare / Self.<name> in its own unit) and the .dfm properties that bind", "                               it (own .dfm and other .dfm files); consumers (units naming the module, .dfm files binding its", "                               components); links to other modules; unused data components (no code reference, no .dfm", "                               binding, no string literal: a candidate list); DataSet assigned in code (data_flows).", "                               With no .dfm of that name: a class or unit whose class fields are data components (an ORM3", "                               ViewModel: FMemTable: TFDMemTable) -- kind code; consumers = the units that use it; a field is", "                               used only by a reference in its own unit.", "                               Read-only. Exit 0 = report; 1 = no form or data module of that name; 2 = usage (no sub-verb,", "                               no module, no --db / --project, no index); 3 = unknown flag."]
+    },
+    {
+      "type": "cli",
+      "verb": "datamodule",
+      "usage": "drag-lint datamodule list [--all] (--db <project.sqlite> | --project <x.dproj>) [--json]",
+      "flags": [
+        {
+          "name": "--all"
+        },
+        {
+          "name": "--db",
+          "arg": "<project.sqlite>"
+        },
+        {
+          "name": "--project",
+          "arg": "<x.dproj>"
+        },
+        {
+          "name": "--json"
+        }
+      ],
+      "helpOrder": 140,
+      "help": ["  drag-lint datamodule list    [--all] (--db <project.sqlite> | --project <x.dproj>) [--json]", "                               One line of sizes per data module, biggest first: components, datasets, data sources, fields,", "                               connections, transactions, update objects, consumers (units in code, .dfm files), links out,", "                               unused data components, .dfm path. --all adds the forms holding a data component and the", "                               code-built holders (kind code). JSON: count, modules[] (name, class, kind, dfm, unit,", "                               components, datasets, datasources, fields, connections, transactions, updates, others,", "                               consumer_units, consumer_dfms, links_out, unused). Exit 0; 2 usage; 3 unknown flag."]
+    },
+    {
+      "type": "cli",
+      "verb": "ask",
+      "example": "drag-lint ask datamodule-map --target <module> --db <project.sqlite>"
+    }
+  ],
+  "audience": "both",
+  "questions": [
+    {
+      "ask": "What does this data module hold, and who uses it?",
+      "command": "drag-lint datamodule report <module> --db <project.sqlite>"
+    },
+    {
+      "ask": "Which forms bind this dataset from their .dfm files (DataSet = dmMain.qryCust)?",
+      "command": "drag-lint datamodule report <module> --db <project.sqlite>   (or usages --name <component>: group dfm bindings)"
+    },
+    {
+      "ask": "Which data modules are the biggest, and which have unused components?",
+      "command": "drag-lint datamodule list --db <project.sqlite>"
+    },
+    {
+      "ask": "How do I draw a data module with its connections and its users?",
+      "command": "drag-lint ask datamodule-map --target <module> --db <project.sqlite>"
+    }
+  ],
+  "verified": {
+    "date": "2026-12-05",
+    "by": "ENGINE",
+    "build": "1.66.0-alpha",
+    "surfaceHash": "f48a0c14dc4e803eab3206003f81d05321035f26358b79763933c0935d1c34a7"
+  }
+}

@@ -126,6 +126,9 @@ begin
   Writeln('                               --resolved: precise callers via resolved call_edges (grouped by target, certain|ambiguous);');
   Writeln('                                 a PROPERTY/FIELD name lists its bound accesses [certain, read|write];');
   Writeln('                                 an ENUM VALUE name lists each bound read [certain, read] (resolver 1.6.0-alpha)');
+  Writeln('                               A component bound from .dfm files (DataSet = dmMain.qryX) adds "dfm bindings: N in M .dfm file(s)" and one row');
+  Writeln('                               each ([dfm]; JSON kind dfm_binding; --resolved: confidence / resolution dfm, mode dfm-binding); bound only from');
+  Writeln('                               .dfm files -> exit 0 (1.67).');
   Writeln('                               EXIT 0 = callers listed, 1 = ZERO callers (a valid answer, not an error;');
   Writeln('                               --json prints []), 2 = usage error or a missing/stale --db. See "Exit codes" below.');
   Writeln('                               --json: every row ends with "resolution": exact|ambiguous|external|name-only (derived; XERJ item 3); --resolved rows also carry "path" = the full path of the caller file ("file" stays the bare name), before "resolution"');
@@ -144,6 +147,8 @@ begin
   Writeln('                               --limit N keeps the first N rows of each JSON group (declarations included) and adds');
   Writeln('                               "limit" and "totals" (the full counts); without it nothing is capped.');
   Writeln('                               --rw: the users of a member split into readers and writers, one block per declaration: a property with its backing field and accessor methods, a field with its properties, a getter (reads) or setter (writes). Rows name the route (property, field, getter, setter, direct). 1.64: a use that reads and writes in one place is tagged [readwrite] and a var / out argument [var] (JSON field access).');
+  Writeln('                               dfm_bindings (1.67): the .dfm properties whose value names the component -- bare in its own .dfm (DataSet = qryCust), <module>.<name> from any other .dfm (DataSet = dmMain.qryCust), and for a module instance name every <module>.<component> value; scope symbol (a qualified name or a position) keeps only the declared component''s .dfm. Text: "dfm bindings: N".');
+  Writeln('                               --rw (1.67): each declaration block adds "dfm bindings (N):" (JSON dfm_bindings[], totals.dfm_bindings).');
   Writeln('                               With no --db, --in <file> finds the unit''s project and its database. No DB: prints the index command, exits 2. Two projects list it: names both, exits 2. No project: a library unit on an assumed platform, unless it uses units the library lacks (names them, exits 2). With neither --db nor --in the verb exits 2.');
   Writeln('  drag-lint syntax-count       (--db <file.sqlite> | --in <path>...) [--feature <a,b>|all] [--per-file] [--hits] [--json]');
   Writeln('                               counts syntax features in the tree-sitter parse of each unit -- shapes, not text, so strings');
@@ -197,7 +202,7 @@ begin
   Writeln('  drag-lint ask <question>     --target <T> [--project <P.dproj> | --in <U.pas> | --db <idx>] [--to <B>] [--server-db <idx>]');
   Writeln('                               [--sql-db <idx>] [--counterpart-db <idx>] [--depth N] [--cap N] [--surface-cap N] [--control <C>]');
   Writeln('                               [--mode write|read|both|density|severity] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale]');
-  Writeln('                               [--plain] [--open] [--resolve-only]   one report question (45 ids; `ask --help` lists them) as text:');
+  Writeln('                               [--plain] [--open] [--resolve-only]   one report question (46 ids; `ask --help` lists them) as text:');
   Writeln('                               the DocInsight remarks block, or with --plain the plain answer. Every question answers in-process');
   Writeln('                               (no PowerShell). Exit 0 answered, 1 refused, 2 setup, 3 stale index.');
   Writeln('                               --question <id> is the same as the positional <question>.');
@@ -333,6 +338,8 @@ begin
   Writeln('                               --format json: "implementors" [QName,...] and "via_dispatch" [{via,kind,sites}] (keys present only when non-empty; RB-5)');
   Writeln('                               --all-projects: asks every database the manifest names instead of one (--db is refused). A project DB answers callers and implementors, a library declarations only; a section with no DB, an old schema or an unreadable file is a line of its own with its repair command, and so is a stale one');
   Writeln('                               --format json with --all-projects: {qname,depth,platform,complete,found,declarations[],sections[{name,kind,db,state,repair,stale_files,target_declared,by_name_refs,levels[],implementors[{qname,edge}],via_dispatch[]}],summary}; exit 0 found, 1 found nowhere, 2 --db given or the manifest did not load. complete covers manifest sections only; a project the manifest does not name is not seen');
+  Writeln('                               A component bound from .dfm files adds "dfm bindings: N in M .dfm file(s)" and one line per binding (JSON dfm_bindings,');
+  Writeln('                               dfm_files); bound only from .dfm files -> exit 0 "(no code callers)" (1.67).');
   Writeln('  drag-lint implementors       --target <IFoo|IFoo.Bar|TFoo|TFoo.Bar> --db <file.sqlite> [--library-db <lib.sqlite>] [--uses] [--max-sites N] [--include-library] [--format text|json|dot|mermaid] [--json] [--output <file>]');
   Writeln('                               (interface report: who implements an interface -- lists / via a derived interface / inherited / delegated; which method answers an interface method in each class, resolution clauses included;');
   Writeln('                               the call/read/write sites of an interface member, attributed to it (RB-5); a class: its interfaces and what answers each member; a class method: the members it answers + --uses the sites reaching it.');
@@ -704,6 +711,28 @@ begin
   Writeln('  drag-lint repo verify-preserve (--before <folder|file> --after <folder|file> | --run <run id|run folder|manifest> [--run-dir <folder>] [--repo <file> | --project <project file>]) [--json]   (1.66: proof that a generator run changed nothing outside the generator''s regions -- per unit outside_changed=<n>, the lines that differ once the bodies of the generator regions (DB-RAD / DLFR 1 .. 17 and CL-) are cut (the marker hash ignored), a region the run inserted is dropped, the DB-RAD A- markers of adopt-regions are dropped (their bodies compared) and the uses clauses are compared as unit lists (uses +X,-Y listed, not counted); line ends count; a unit gone after the run is missing (fails), a new one is listed; --run compares the before-bytes a run recorded with the current files; exit 0 ' +
     'preserved, 1 changed or missing, 2 bad arguments)');
   Writeln('  drag-lint repo restore --run <run id|run folder|manifest> [--run-dir <folder>] [--repo <file> | --project <project file>] [--apply] [--json]   (1.66: undoes one --apply run of gen-orm / update-orm / gen-dataservice / upgrade-orm-headers / adopt-regions. Every --apply that writes records <repository folder>\dl-orm-runs\<run id>\manifest.json plus the before-bytes of each file (files\<n>.before; --run-dir <folder> moves it, --no-manifest skips it) and prints "run <id>: manifest <path>"; a file still at the run''s after-bytes is restored (deleted when the run created it), one already back is unchanged, one changed since the run is REFUSED and kept; dry run lists; --apply exit 1 when a file is REFUSED; exit 2 no manifest)');
+  Writeln('  drag-lint datamodule report  <module> (--db <project.sqlite> | --project <x.dproj>) [--json]');
+  Writeln('                               One data module (or form): <module> = root object name (dmMain), class (TdmMain) or unit /');
+  Writeln('                               .dfm base name (DmMain). Components by role (dataset, data source, field, connection,');
+  Writeln('                               transaction, update object), grouped by Connection / Transaction ([other module] for a');
+  Writeln('                               dotted value); per dataset its tables, persistent fields, SQL, UpdateObject, MasterSource,');
+  Writeln('                               .dfm events, the code calls on it (Open / Close / Post / ApplyUpdates / ExecSQL ...: receiver');
+  Writeln('                               <module>.<name> anywhere, bare / Self.<name> in its own unit) and the .dfm properties that bind');
+  Writeln('                               it (own .dfm and other .dfm files); consumers (units naming the module, .dfm files binding its');
+  Writeln('                               components); links to other modules; unused data components (no code reference, no .dfm');
+  Writeln('                               binding, no string literal: a candidate list); DataSet assigned in code (data_flows).');
+  Writeln('                               With no .dfm of that name: a class or unit whose class fields are data components (an ORM3');
+  Writeln('                               ViewModel: FMemTable: TFDMemTable) -- kind code; consumers = the units that use it; a field is');
+  Writeln('                               used only by a reference in its own unit.');
+  Writeln('                               Read-only. Exit 0 = report; 1 = no form or data module of that name; 2 = usage (no sub-verb,');
+  Writeln('                               no module, no --db / --project, no index); 3 = unknown flag.');
+  Writeln('  drag-lint datamodule list    [--all] (--db <project.sqlite> | --project <x.dproj>) [--json]');
+  Writeln('                               One line of sizes per data module, biggest first: components, datasets, data sources, fields,');
+  Writeln('                               connections, transactions, update objects, consumers (units in code, .dfm files), links out,');
+  Writeln('                               unused data components, .dfm path. --all adds the forms holding a data component and the');
+  Writeln('                               code-built holders (kind code). JSON: count, modules[] (name, class, kind, dfm, unit,');
+  Writeln('                               components, datasets, datasources, fields, connections, transactions, updates, others,');
+  Writeln('                               consumer_units, consumer_dfms, links_out, unused). Exit 0; 2 usage; 3 unknown flag.');
   Writeln('  drag-lint bookmarks --in <file.pas|dir> [--name <code>] [--format text|json] [--json] (list / find the // dl:bk<N> and // dl:bk:<CODE> comment anchors; read-only; exit 3 = none)');
   Writeln('       see wiki page: bookmarks');
   Writeln('  drag-lint bookmarks-restore --from <sidecar.json> [--apply] [--json|--format json] (puts the anchors a bookmarks-strip removed back, byte-identical when the file is unchanged; a file with an anchor it cannot place is left untouched; dry run without --apply; exit 4 = some unplaced)');
@@ -960,6 +989,9 @@ begin
     Writeln('                               --resolved: precise callers via resolved call_edges (grouped by target, certain|ambiguous);');
     Writeln('                                 a PROPERTY/FIELD name lists its bound accesses [certain, read|write];');
     Writeln('                                 an ENUM VALUE name lists each bound read [certain, read] (resolver 1.6.0-alpha)');
+    Writeln('                               A component bound from .dfm files (DataSet = dmMain.qryX) adds "dfm bindings: N in M .dfm file(s)" and one row');
+    Writeln('                               each ([dfm]; JSON kind dfm_binding; --resolved: confidence / resolution dfm, mode dfm-binding); bound only from');
+    Writeln('                               .dfm files -> exit 0 (1.67).');
     Writeln('                               EXIT 0 = callers listed, 1 = ZERO callers (a valid answer, not an error;');
     Writeln('                               --json prints []), 2 = usage error or a missing/stale --db. See "Exit codes" below.');
     Writeln('                               --json: every row ends with "resolution": exact|ambiguous|external|name-only (derived; XERJ item 3); --resolved rows also carry "path" = the full path of the caller file ("file" stays the bare name), before "resolution"');
@@ -1000,6 +1032,8 @@ begin
     Writeln('                               --limit N keeps the first N rows of each JSON group (declarations included) and adds');
     Writeln('                               "limit" and "totals" (the full counts); without it nothing is capped.');
     Writeln('                               --rw: the users of a member split into readers and writers, one block per declaration: a property with its backing field and accessor methods, a field with its properties, a getter (reads) or setter (writes). Rows name the route (property, field, getter, setter, direct). 1.64: a use that reads and writes in one place is tagged [readwrite] and a var / out argument [var] (JSON field access).');
+    Writeln('                               dfm_bindings (1.67): the .dfm properties whose value names the component -- bare in its own .dfm (DataSet = qryCust), <module>.<name> from any other .dfm (DataSet = dmMain.qryCust), and for a module instance name every <module>.<component> value; scope symbol (a qualified name or a position) keeps only the declared component''s .dfm. Text: "dfm bindings: N".');
+    Writeln('                               --rw (1.67): each declaration block adds "dfm bindings (N):" (JSON dfm_bindings[], totals.dfm_bindings).');
     Writeln('                               With no --db, --in <file> finds the unit''s project and its database. No DB: prints the index command, exits 2. Two projects list it: names both, exits 2. No project: a library unit on an assumed platform, unless it uses units the library lacks (names them, exits 2). With neither --db nor --in the verb exits 2.');
     Exit;
   end;
@@ -1077,7 +1111,7 @@ begin
     Writeln('  drag-lint ask <question>     --target <T> [--project <P.dproj> | --in <U.pas> | --db <idx>] [--to <B>] [--server-db <idx>]');
     Writeln('                               [--sql-db <idx>] [--counterpart-db <idx>] [--depth N] [--cap N] [--surface-cap N] [--control <C>]');
     Writeln('                               [--mode write|read|both|density|severity] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale]');
-    Writeln('                               [--plain] [--open] [--resolve-only]   one report question (45 ids; `ask --help` lists them) as text:');
+    Writeln('                               [--plain] [--open] [--resolve-only]   one report question (46 ids; `ask --help` lists them) as text:');
     Writeln('                               the DocInsight remarks block, or with --plain the plain answer. Every question answers in-process');
     Writeln('                               (no PowerShell). Exit 0 answered, 1 refused, 2 setup, 3 stale index.');
     Writeln('                               --question <id> is the same as the positional <question>.');
@@ -1283,6 +1317,8 @@ begin
     Writeln('                               --format json: "implementors" [QName,...] and "via_dispatch" [{via,kind,sites}] (keys present only when non-empty; RB-5)');
     Writeln('                               --all-projects: asks every database the manifest names instead of one (--db is refused). A project DB answers callers and implementors, a library declarations only; a section with no DB, an old schema or an unreadable file is a line of its own with its repair command, and so is a stale one');
     Writeln('                               --format json with --all-projects: {qname,depth,platform,complete,found,declarations[],sections[{name,kind,db,state,repair,stale_files,target_declared,by_name_refs,levels[],implementors[{qname,edge}],via_dispatch[]}],summary}; exit 0 found, 1 found nowhere, 2 --db given or the manifest did not load. complete covers manifest sections only; a project the manifest does not name is not seen');
+    Writeln('                               A component bound from .dfm files adds "dfm bindings: N in M .dfm file(s)" and one line per binding (JSON dfm_bindings,');
+    Writeln('                               dfm_files); bound only from .dfm files -> exit 0 "(no code callers)" (1.67).');
     Exit;
   end;
   if pVerb = 'implementors' then
@@ -1962,6 +1998,32 @@ begin
     Writeln('                               verdict, proven, summary, reasons[], methods[], judged[{side, file, line, col, routine, proven, method, reason, why}],');
     Writeln('                               limits[], budget{routines, ms, exhausted}.');
     Writeln('                               Exit 0 = YES, 1 = NO or MAY, 2 = usage / unknown target / missing or stale --db, 3 = unknown flag.');
+    Exit;
+  end;
+  if pVerb = 'datamodule' then
+  begin
+    Writeln('  drag-lint datamodule report  <module> (--db <project.sqlite> | --project <x.dproj>) [--json]');
+    Writeln('                               One data module (or form): <module> = root object name (dmMain), class (TdmMain) or unit /');
+    Writeln('                               .dfm base name (DmMain). Components by role (dataset, data source, field, connection,');
+    Writeln('                               transaction, update object), grouped by Connection / Transaction ([other module] for a');
+    Writeln('                               dotted value); per dataset its tables, persistent fields, SQL, UpdateObject, MasterSource,');
+    Writeln('                               .dfm events, the code calls on it (Open / Close / Post / ApplyUpdates / ExecSQL ...: receiver');
+    Writeln('                               <module>.<name> anywhere, bare / Self.<name> in its own unit) and the .dfm properties that bind');
+    Writeln('                               it (own .dfm and other .dfm files); consumers (units naming the module, .dfm files binding its');
+    Writeln('                               components); links to other modules; unused data components (no code reference, no .dfm');
+    Writeln('                               binding, no string literal: a candidate list); DataSet assigned in code (data_flows).');
+    Writeln('                               With no .dfm of that name: a class or unit whose class fields are data components (an ORM3');
+    Writeln('                               ViewModel: FMemTable: TFDMemTable) -- kind code; consumers = the units that use it; a field is');
+    Writeln('                               used only by a reference in its own unit.');
+    Writeln('                               Read-only. Exit 0 = report; 1 = no form or data module of that name; 2 = usage (no sub-verb,');
+    Writeln('                               no module, no --db / --project, no index); 3 = unknown flag.');
+    Writeln('  drag-lint datamodule list    [--all] (--db <project.sqlite> | --project <x.dproj>) [--json]');
+    Writeln('                               One line of sizes per data module, biggest first: components, datasets, data sources, fields,');
+    Writeln('                               connections, transactions, update objects, consumers (units in code, .dfm files), links out,');
+    Writeln('                               unused data components, .dfm path. --all adds the forms holding a data component and the');
+    Writeln('                               code-built holders (kind code). JSON: count, modules[] (name, class, kind, dfm, unit,');
+    Writeln('                               components, datasets, datasources, fields, connections, transactions, updates, others,');
+    Writeln('                               consumer_units, consumer_dfms, links_out, unused). Exit 0; 2 usage; 3 unknown flag.');
     Exit;
   end;
   Result := False;

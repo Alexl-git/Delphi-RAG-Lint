@@ -101,6 +101,7 @@ Described in:
 
 * [ask](../../docs/wiki/ask.md)
 * [Chart questions](../../docs/wiki/Diagrams-and-Charts.md)
+* [datamodule report](../../docs/wiki/datamodule-report.md)
 
 ### bench-context
 
@@ -480,6 +481,24 @@ Described in:
 * [Circular Uses Report (cycles + fix plan)](../../docs/wiki/Circular-Uses-Report-cycles-fix-plan.md)
 * [Cycles fix (mechanical, compile-gated)](../../docs/wiki/Circular-Uses-Report-cycles-fix-plan.md)
 * [Cycles fix through recipe R3 (hub surface, compile-gated)](../../docs/wiki/Circular-Uses-Report-cycles-fix-plan.md)
+
+### datamodule
+
+What a data module (or form, or dataset ViewModel) holds and who uses it, from code and .dfm files; list = sizes per module; chart datamodule-map.
+
+```text
+drag-lint datamodule report <module> (--db <project.sqlite> | --project <x.dproj>) [--json]
+```
+
+| Flag | Argument | Meaning | Default |
+| --- | --- | --- | --- |
+| `--db` | `<project.sqlite>` |  |  |
+| `--project` | `<x.dproj>` |  |  |
+| `--json` |  |  |  |
+| `--format` | `json` |  |  |
+| `--all` |  |  |  |
+
+Described in [datamodule report](../../docs/wiki/datamodule-report.md).
 
 ### deps-report
 
@@ -1437,6 +1456,7 @@ Described in:
 * [Lock order inversion rule](../../docs/wiki/v156-lock-order-rule.md)
 * [Lint rules: ambiguous uses, narrowing assignments, open abstracts, dead handlers](../../docs/wiki/v156-oo-a-rules.md)
 * [Lint rules: class and literal hygiene (locals, literals, DUnitX, Variant loops)](../../docs/wiki/v156-oob-rules.md)
+* [Data-module rules](../../docs/wiki/datamodule-rules.md)
 * [Index-backed form and call rules (RC-G4)](../../docs/wiki/v167-rc-g4.md)
 * [Taint sinks: format string, open redirect, regex injection](../../docs/wiki/v167-rc-g5.md)
 

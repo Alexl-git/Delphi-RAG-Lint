@@ -1534,7 +1534,7 @@
         {
           "type": "ide-menu",
           "path": "drag-lint > Find Usages...",
-          "steps": ["Needs an index of the project", "Put the editor caret on the symbol", "drag-lint > Find Usages..."]
+          "steps": ["Needs an index of the project", "Put the editor caret on the symbol", "drag-lint > Find Usages...", "A component bound from .dfm files shows a DFM bindings (N) group (DataSet = dmMain.qryCust; 1.67)"]
         },
         {
           "type": "ide-menu",
@@ -1601,10 +1601,10 @@
         }
       ],
       "verified": {
-        "date": "2026-11-18",
+        "date": "2026-12-05",
         "by": "ENGINE",
-        "build": "1.51.1-alpha",
-        "surfaceHash": "8e6042913e725f2729344084e87784ac244f370736b7796af7a18f9a0c2d31fd"
+        "build": "1.66.0-alpha",
+        "surfaceHash": "57934ddff809b5c2e038b059713ed9049df520ff836fa5b209ce15e80de620d1"
       }
     },
     {
@@ -2751,7 +2751,7 @@
             }
           ],
           "helpOrder": 3,
-          "help": ["  drag-lint query find-callers --name  <callee-name>  [--context N] [--resolved] [--db ...] [--json]", "  drag-lint query find-callers --qname <Unit.TClass.Method>  [--context N] [--db ...] [--json]   (= --resolved --name Unit.TClass.Method; 1.66)", "  drag-lint query find-callers --name <callee> --receiver-type <type|qname|mask> [--db ...] [--json]", "                               only the call sites whose RECEIVER's static type matches (case-insensitive; * ? masks);", "                               resolved (call_edges) and library-bound (refs.external_target, [external]) sites; implies --resolved (1.65)", "  drag-lint query regions [--in <path|tail|mask>] [--region <id|key|mask>] [--list] [--db ...] [--json]", "                               the indexed symbols per {$REGION} of each unit (e.g. DB-RAD regions): count, or names with --list;", "                               a body-fragment region names its enclosing routine (\"inside X\"); --region \"DB-RAD 4\" matches \"DB-RAD 4 hash=..\"; exit 1 = none (1.65)", "                               --resolved: precise callers via resolved call_edges (grouped by target, certain|ambiguous);", "                                 a PROPERTY/FIELD name lists its bound accesses [certain, read|write];", "                                 an ENUM VALUE name lists each bound read [certain, read] (resolver 1.6.0-alpha)", "                               EXIT 0 = callers listed, 1 = ZERO callers (a valid answer, not an error;", "                               --json prints []), 2 = usage error or a missing/stale --db. See \"Exit codes\" below.", "                               --json: every row ends with \"resolution\": exact|ambiguous|external|name-only (derived; XERJ item 3); --resolved rows also carry \"path\" = the full path of the caller file (\"file\" stays the bare name), before \"resolution\"", "                               a FIELD name also lists its write sites, each row tagged [read] or [write].", "                               a method reached only THROUGH an interface lists those sites as a separate \"via IFoo.Bar dispatch\" group;", "                                 --json rows gain \"via\" (interface method QName), \"via_kind\" (\"interface\") and, when the implements edge is ambiguous, \"via_edge\" (RB-5)", "  drag-lint query --kind <k> --all [--public] [--db ...] [--json]   (list EVERY symbol of one kind -- no name, no doc clause, no row cap; e.g. every unit in a DB)"]
+          "help": ["  drag-lint query find-callers --name  <callee-name>  [--context N] [--resolved] [--db ...] [--json]", "  drag-lint query find-callers --qname <Unit.TClass.Method>  [--context N] [--db ...] [--json]   (= --resolved --name Unit.TClass.Method; 1.66)", "  drag-lint query find-callers --name <callee> --receiver-type <type|qname|mask> [--db ...] [--json]", "                               only the call sites whose RECEIVER's static type matches (case-insensitive; * ? masks);", "                               resolved (call_edges) and library-bound (refs.external_target, [external]) sites; implies --resolved (1.65)", "  drag-lint query regions [--in <path|tail|mask>] [--region <id|key|mask>] [--list] [--db ...] [--json]", "                               the indexed symbols per {$REGION} of each unit (e.g. DB-RAD regions): count, or names with --list;", "                               a body-fragment region names its enclosing routine (\"inside X\"); --region \"DB-RAD 4\" matches \"DB-RAD 4 hash=..\"; exit 1 = none (1.65)", "                               --resolved: precise callers via resolved call_edges (grouped by target, certain|ambiguous);", "                                 a PROPERTY/FIELD name lists its bound accesses [certain, read|write];", "                                 an ENUM VALUE name lists each bound read [certain, read] (resolver 1.6.0-alpha)", "                               A component bound from .dfm files (DataSet = dmMain.qryX) adds \"dfm bindings: N in M .dfm file(s)\" and one row", "                               each ([dfm]; JSON kind dfm_binding; --resolved: confidence / resolution dfm, mode dfm-binding); bound only from", "                               .dfm files -> exit 0 (1.67).", "                               EXIT 0 = callers listed, 1 = ZERO callers (a valid answer, not an error;", "                               --json prints []), 2 = usage error or a missing/stale --db. See \"Exit codes\" below.", "                               --json: every row ends with \"resolution\": exact|ambiguous|external|name-only (derived; XERJ item 3); --resolved rows also carry \"path\" = the full path of the caller file (\"file\" stays the bare name), before \"resolution\"", "                               a FIELD name also lists its write sites, each row tagged [read] or [write].", "                               a method reached only THROUGH an interface lists those sites as a separate \"via IFoo.Bar dispatch\" group;", "                                 --json rows gain \"via\" (interface method QName), \"via_kind\" (\"interface\") and, when the implements edge is ambiguous, \"via_edge\" (RB-5)", "  drag-lint query --kind <k> --all [--public] [--db ...] [--json]   (list EVERY symbol of one kind -- no name, no doc clause, no row cap; e.g. every unit in a DB)"]
         },
         {
           "type": "ide-menu",
@@ -2773,9 +2773,9 @@
       ],
       "notes": "issued by the plugin from TDragLintCodeLensCache.PopulateOnce (DragLint.Plugin.CodeLensCache.pas)",
       "verified": {
-        "date": "2026-12-04",
+        "date": "2026-12-05",
         "by": "ENGINE",
-        "build": "1.65.0-alpha",
+        "build": "1.66.0-alpha",
         "surfaceHash": "3fdecb9f555c1f6a2cc9f0a9ed31d4272800ddd0e8f4bfd693654bbec6b7ad7c"
       }
     },
@@ -3395,7 +3395,7 @@
             }
           ],
           "helpOrder": 5,
-          "help": ["  drag-lint usages             --name <X> | --in <file> --line <L> [--col <C>] [--scope symbol|project|group|everywhere] [--group <x.groupproj>] [--width narrow|wide|very-wide] [--db <path>] [--depth N] [--format json|--json] [--limit N] [--rw] [--in <file> [--no-create]] [--library-db <lib.sqlite>]", "                               grouped usage report; backs the IDE Symbol Search dialog's Usages view.", "                               --width wide|very-wide prints one `<group> file:line:col` site row per usage instead of the group counts.", "                               --scope (1.52): symbol (default) = the declaration --in/--line/--col or a qualified --name is BOUND to, in this project; project = every object of the name in this project (symbol and project skip a library-*.sqlite --db unless every --db is one); group = the name in every project of --group <x.groupproj>; everywhere = the name in every index the manifest knows. A bare --name with no position binds nothing and is answered as scope project (the JSON says scope, scope_note, databases).", "                               --limit N keeps the first N rows of each JSON group (declarations included) and adds", "                               \"limit\" and \"totals\" (the full counts); without it nothing is capped.", "                               --rw: the users of a member split into readers and writers, one block per declaration: a property with its backing field and accessor methods, a field with its properties, a getter (reads) or setter (writes). Rows name the route (property, field, getter, setter, direct). 1.64: a use that reads and writes in one place is tagged [readwrite] and a var / out argument [var] (JSON field access).", "                               With no --db, --in <file> finds the unit's project and its database. No DB: prints the index command, exits 2. Two projects list it: names both, exits 2. No project: a library unit on an assumed platform, unless it uses units the library lacks (names them, exits 2). With neither --db nor --in the verb exits 2."]
+          "help": ["  drag-lint usages             --name <X> | --in <file> --line <L> [--col <C>] [--scope symbol|project|group|everywhere] [--group <x.groupproj>] [--width narrow|wide|very-wide] [--db <path>] [--depth N] [--format json|--json] [--limit N] [--rw] [--in <file> [--no-create]] [--library-db <lib.sqlite>]", "                               grouped usage report; backs the IDE Symbol Search dialog's Usages view.", "                               --width wide|very-wide prints one `<group> file:line:col` site row per usage instead of the group counts.", "                               --scope (1.52): symbol (default) = the declaration --in/--line/--col or a qualified --name is BOUND to, in this project; project = every object of the name in this project (symbol and project skip a library-*.sqlite --db unless every --db is one); group = the name in every project of --group <x.groupproj>; everywhere = the name in every index the manifest knows. A bare --name with no position binds nothing and is answered as scope project (the JSON says scope, scope_note, databases).", "                               --limit N keeps the first N rows of each JSON group (declarations included) and adds", "                               \"limit\" and \"totals\" (the full counts); without it nothing is capped.", "                               --rw: the users of a member split into readers and writers, one block per declaration: a property with its backing field and accessor methods, a field with its properties, a getter (reads) or setter (writes). Rows name the route (property, field, getter, setter, direct). 1.64: a use that reads and writes in one place is tagged [readwrite] and a var / out argument [var] (JSON field access).", "                               dfm_bindings (1.67): the .dfm properties whose value names the component -- bare in its own .dfm (DataSet = qryCust), <module>.<name> from any other .dfm (DataSet = dmMain.qryCust), and for a module instance name every <module>.<component> value; scope symbol (a qualified name or a position) keeps only the declared component's .dfm. Text: \"dfm bindings: N\".", "                               --rw (1.67): each declaration block adds \"dfm bindings (N):\" (JSON dfm_bindings[], totals.dfm_bindings).", "                               With no --db, --in <file> finds the unit's project and its database. No DB: prints the index command, exits 2. Two projects list it: names both, exits 2. No project: a library unit on an assumed platform, unless it uses units the library lacks (names them, exits 2). With neither --db nor --in the verb exits 2."]
         },
         {
           "type": "ide-menu",
@@ -3423,10 +3423,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-02",
+        "date": "2026-12-05",
         "by": "ENGINE",
-        "build": "1.64.0-alpha",
-        "surfaceHash": "a134bdb552b4f5857eaef886ac41e0f94b06499cf8986b5f956b8e645f8c56f3"
+        "build": "1.66.0-alpha",
+        "surfaceHash": "78b519d29e44533cfad8b972b11ec55864a652ec7425d2f2b6fa2228533158a7"
       }
     },
     {
@@ -4061,7 +4061,7 @@
       "status": "shipped",
       "since": "1.42.0-alpha",
       "summary": "Project lint rule, ON by default since 1.52: a data module unit reads or writes another unit's global form variable",
-      "intro": "Read this to see what datamodule-form-global reports and what keeps a homonym out. It runs in lint-all and lint-project over a project index.",
+      "intro": "Read this to see what datamodule-form-global reports and what keeps a homonym out. It runs in lint-all and lint-project over a project index. Since 1.67 the message counts the module's .dfm bindings to the form (Connection = frmMain.IBD) and the related location is the form variable.",
       "wikiPage": "datamodule-form-global",
       "surfaces": [
         {
@@ -4072,10 +4072,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-17",
+        "date": "2026-12-05",
         "by": "ENGINE",
-        "build": "1.51.1-alpha",
-        "surfaceHash": "2d0c23565c009383cfcd928a0869cb75532a87f1d17ce233d0603d793354b85c"
+        "build": "1.66.0-alpha",
+        "surfaceHash": "9e85405a4279a99ec550983683205e43ab7a51c2798b257f0287e0e8c787d1ef"
       }
     },
     {
@@ -4100,6 +4100,46 @@
         "by": "ENGINE",
         "build": "1.51.1-alpha",
         "surfaceHash": "b47eb66bf0cb814b73ab6883a63435ae8219a7ec857a578350c86dfa85120e65"
+      }
+    },
+    {
+      "id": "v167-datamod2-rules",
+      "title": "Data-module rules",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "1.67.0-alpha",
+      "summary": "Four project-wide rules on data modules, ON by default: too large, unused component, UI unit in uses, dataset shared by unrelated forms",
+      "intro": "Read this when lint-all reports one of the datamodule-* rules or dataset-shared-by-unrelated-forms: what each means, its threshold and how to review it.",
+      "wikiPage": "datamodule-rules",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <db> --rule datamodule-too-large"
+        },
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <db> --rule datamodule-component-unused"
+        },
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <db> --rule datamodule-ui-unit-in-uses"
+        },
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <db> --rule dataset-shared-by-unrelated-forms"
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-05",
+        "by": "ENGINE",
+        "build": "1.66.0-alpha",
+        "surfaceHash": "366d9950a8158cc9950b315ec6257f360d3d965097f58401b15c5a352fef78d9"
       }
     },
     {
@@ -12950,6 +12990,96 @@
       }
     },
     {
+      "id": "datamodule-report",
+      "title": "datamodule report",
+      "group": "graphs-reports",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "1.67.0-alpha",
+      "summary": "What a data module (or form, or dataset ViewModel) holds and who uses it, from code and .dfm files; list = sizes per module; chart datamodule-map",
+      "intro": "Read this when you want to know what a Delphi data module holds and who uses it, before you change or split it. datamodule report reads the index only: datasets, fields, connections and transactions, the code that opens / posts / applies each dataset, the units and .dfm files that use the module (DataSet = dmMain.qryCust), links to other modules, unused data components, DataSet assigned in code. A ViewModel unit with dataset fields and no .dfm is a code holder. datamodule list sizes every module.",
+      "wikiPage": "datamodule-report",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "datamodule",
+          "usage": "drag-lint datamodule report <module> (--db <project.sqlite> | --project <x.dproj>) [--json]",
+          "flags": [
+            {
+              "name": "--db",
+              "arg": "<project.sqlite>"
+            },
+            {
+              "name": "--project",
+              "arg": "<x.dproj>"
+            },
+            {
+              "name": "--json"
+            },
+            {
+              "name": "--format",
+              "arg": "json"
+            }
+          ],
+          "helpOrder": 139,
+          "help": ["  drag-lint datamodule report  <module> (--db <project.sqlite> | --project <x.dproj>) [--json]", "                               One data module (or form): <module> = root object name (dmMain), class (TdmMain) or unit /", "                               .dfm base name (DmMain). Components by role (dataset, data source, field, connection,", "                               transaction, update object), grouped by Connection / Transaction ([other module] for a", "                               dotted value); per dataset its tables, persistent fields, SQL, UpdateObject, MasterSource,", "                               .dfm events, the code calls on it (Open / Close / Post / ApplyUpdates / ExecSQL ...: receiver", "                               <module>.<name> anywhere, bare / Self.<name> in its own unit) and the .dfm properties that bind", "                               it (own .dfm and other .dfm files); consumers (units naming the module, .dfm files binding its", "                               components); links to other modules; unused data components (no code reference, no .dfm", "                               binding, no string literal: a candidate list); DataSet assigned in code (data_flows).", "                               With no .dfm of that name: a class or unit whose class fields are data components (an ORM3", "                               ViewModel: FMemTable: TFDMemTable) -- kind code; consumers = the units that use it; a field is", "                               used only by a reference in its own unit.", "                               Read-only. Exit 0 = report; 1 = no form or data module of that name; 2 = usage (no sub-verb,", "                               no module, no --db / --project, no index); 3 = unknown flag."]
+        },
+        {
+          "type": "cli",
+          "verb": "datamodule",
+          "usage": "drag-lint datamodule list [--all] (--db <project.sqlite> | --project <x.dproj>) [--json]",
+          "flags": [
+            {
+              "name": "--all"
+            },
+            {
+              "name": "--db",
+              "arg": "<project.sqlite>"
+            },
+            {
+              "name": "--project",
+              "arg": "<x.dproj>"
+            },
+            {
+              "name": "--json"
+            }
+          ],
+          "helpOrder": 140,
+          "help": ["  drag-lint datamodule list    [--all] (--db <project.sqlite> | --project <x.dproj>) [--json]", "                               One line of sizes per data module, biggest first: components, datasets, data sources, fields,", "                               connections, transactions, update objects, consumers (units in code, .dfm files), links out,", "                               unused data components, .dfm path. --all adds the forms holding a data component and the", "                               code-built holders (kind code). JSON: count, modules[] (name, class, kind, dfm, unit,", "                               components, datasets, datasources, fields, connections, transactions, updates, others,", "                               consumer_units, consumer_dfms, links_out, unused). Exit 0; 2 usage; 3 unknown flag."]
+        },
+        {
+          "type": "cli",
+          "verb": "ask",
+          "example": "drag-lint ask datamodule-map --target <module> --db <project.sqlite>"
+        }
+      ],
+      "audience": "both",
+      "questions": [
+        {
+          "ask": "What does this data module hold, and who uses it?",
+          "command": "drag-lint datamodule report <module> --db <project.sqlite>"
+        },
+        {
+          "ask": "Which forms bind this dataset from their .dfm files (DataSet = dmMain.qryCust)?",
+          "command": "drag-lint datamodule report <module> --db <project.sqlite>   (or usages --name <component>: group dfm bindings)"
+        },
+        {
+          "ask": "Which data modules are the biggest, and which have unused components?",
+          "command": "drag-lint datamodule list --db <project.sqlite>"
+        },
+        {
+          "ask": "How do I draw a data module with its connections and its users?",
+          "command": "drag-lint ask datamodule-map --target <module> --db <project.sqlite>"
+        }
+      ],
+      "verified": {
+        "date": "2026-12-05",
+        "by": "ENGINE",
+        "build": "1.66.0-alpha",
+        "surfaceHash": "f48a0c14dc4e803eab3206003f81d05321035f26358b79763933c0935d1c34a7"
+      }
+    },
+    {
       "id": "deps-report",
       "title": "deps-report",
       "group": "graphs-reports",
@@ -13387,7 +13517,7 @@
             }
           ],
           "helpOrder": 40,
-          "help": ["  drag-lint impact             --qname <Foo.Bar>     [--db <file.sqlite> | --all-projects [--platform win32|win64] [--config <manifest>]] [--depth N] [--format text|json]", "                               an interface method also lists its implementors; an implementor, the interface sites reaching it", "                               --format json: \"implementors\" [QName,...] and \"via_dispatch\" [{via,kind,sites}] (keys present only when non-empty; RB-5)", "                               --all-projects: asks every database the manifest names instead of one (--db is refused). A project DB answers callers and implementors, a library declarations only; a section with no DB, an old schema or an unreadable file is a line of its own with its repair command, and so is a stale one", "                               --format json with --all-projects: {qname,depth,platform,complete,found,declarations[],sections[{name,kind,db,state,repair,stale_files,target_declared,by_name_refs,levels[],implementors[{qname,edge}],via_dispatch[]}],summary}; exit 0 found, 1 found nowhere, 2 --db given or the manifest did not load. complete covers manifest sections only; a project the manifest does not name is not seen"]
+          "help": ["  drag-lint impact             --qname <Foo.Bar>     [--db <file.sqlite> | --all-projects [--platform win32|win64] [--config <manifest>]] [--depth N] [--format text|json]", "                               an interface method also lists its implementors; an implementor, the interface sites reaching it", "                               --format json: \"implementors\" [QName,...] and \"via_dispatch\" [{via,kind,sites}] (keys present only when non-empty; RB-5)", "                               --all-projects: asks every database the manifest names instead of one (--db is refused). A project DB answers callers and implementors, a library declarations only; a section with no DB, an old schema or an unreadable file is a line of its own with its repair command, and so is a stale one", "                               --format json with --all-projects: {qname,depth,platform,complete,found,declarations[],sections[{name,kind,db,state,repair,stale_files,target_declared,by_name_refs,levels[],implementors[{qname,edge}],via_dispatch[]}],summary}; exit 0 found, 1 found nowhere, 2 --db given or the manifest did not load. complete covers manifest sections only; a project the manifest does not name is not seen", "                               A component bound from .dfm files adds \"dfm bindings: N in M .dfm file(s)\" and one line per binding (JSON dfm_bindings,", "                               dfm_files); bound only from .dfm files -> exit 0 \"(no code callers)\" (1.67)."]
         }
       ],
       "audience": "both",
@@ -13406,10 +13536,10 @@
         }
       ],
       "verified": {
-        "date": "2026-11-21",
+        "date": "2026-12-05",
         "by": "ENGINE",
-        "build": "1.52.2-alpha",
-        "surfaceHash": "30066e3560381b5f69f5b39ce4a8422d082ef51f66ddd3f15a12a4718b8aca22"
+        "build": "1.66.0-alpha",
+        "surfaceHash": "74763653143d43ea25c679bb113ea6f144c9ee8165708732decf806d2090dec9"
       }
     },
     {
@@ -14423,7 +14553,7 @@
             }
           ],
           "helpOrder": 11,
-          "help": ["  drag-lint ask <question>     --target <T> [--project <P.dproj> | --in <U.pas> | --db <idx>] [--to <B>] [--server-db <idx>]", "                               [--sql-db <idx>] [--counterpart-db <idx>] [--depth N] [--cap N] [--surface-cap N] [--control <C>]", "                               [--mode write|read|both|density|severity] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale]", "                               [--plain] [--open] [--resolve-only]   one report question (45 ids; `ask --help` lists them) as text:", "                               the DocInsight remarks block, or with --plain the plain answer. Every question answers in-process", "                               (no PowerShell). Exit 0 answered, 1 refused, 2 setup, 3 stale index.", "                               --question <id> is the same as the positional <question>.", "                               --since / --min-support: change-coupling only (the history read; the least shared commits of a pair).", "                               --counterpart-db: the other index of crosses-boundary, sent-not-handled and architecture-delta (--db is the AFTER index).", "                               --mode: write|read|both for who-writes / who-reads; density|severity for findings-map (1.66). --to: the second routine of path;", "                               for findings-map an older lint-all --json document (new / fixed findings per unit, 1.66)."]
+          "help": ["  drag-lint ask <question>     --target <T> [--project <P.dproj> | --in <U.pas> | --db <idx>] [--to <B>] [--server-db <idx>]", "                               [--sql-db <idx>] [--counterpart-db <idx>] [--depth N] [--cap N] [--surface-cap N] [--control <C>]", "                               [--mode write|read|both|density|severity] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale]", "                               [--plain] [--open] [--resolve-only]   one report question (46 ids; `ask --help` lists them) as text:", "                               the DocInsight remarks block, or with --plain the plain answer. Every question answers in-process", "                               (no PowerShell). Exit 0 answered, 1 refused, 2 setup, 3 stale index.", "                               --question <id> is the same as the positional <question>.", "                               --since / --min-support: change-coupling only (the history read; the least shared commits of a pair).", "                               --counterpart-db: the other index of crosses-boundary, sent-not-handled and architecture-delta (--db is the AFTER index).", "                               --mode: write|read|both for who-writes / who-reads; density|severity for findings-map (1.66). --to: the second routine of path;", "                               for findings-map an older lint-all --json document (new / fixed findings per unit, 1.66)."]
         },
         {
           "type": "ide-menu",
@@ -14448,10 +14578,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-04",
+        "date": "2026-12-05",
         "by": "ENGINE",
-        "build": "1.65.0-alpha",
-        "surfaceHash": "4b5d69bb9c0b1b57aeb62e26b7665118702eb075b91256f05084eba589991f7e"
+        "build": "1.66.0-alpha",
+        "surfaceHash": "22db0eef8b84d6ed21a6e5fc277287178c76a1ef773a71c6e47bb8c8af5da697"
       }
     },
     {
@@ -22578,6 +22708,26 @@
         "wikiAnchor": "data-clump"
       },
       {
+        "id": "rule.datamodule-component-unused",
+        "title": "datamodule-component-unused",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A data component of a data module that no code reference names, no .dfm binds and no string literal spells (project-wide, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule datamodule-component-unused"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "datamodule-component-unused"
+      },
+      {
         "id": "rule.datamodule-form-global",
         "title": "datamodule-form-global",
         "group": "linting",
@@ -22596,6 +22746,46 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "datamodule-form-global"
+      },
+      {
+        "id": "rule.datamodule-too-large",
+        "title": "datamodule-too-large",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A data module above the size limits: more than 25 datasets, more than 300 components or more than 60 units naming it -- one module every... (project-wide, info)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule datamodule-too-large"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "datamodule-too-large"
+      },
+      {
+        "id": "rule.datamodule-ui-unit-in-uses",
+        "title": "datamodule-ui-unit-in-uses",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A data module's unit lists a UI unit (Forms, Dialogs, controls) or a form unit of the project -- the data layer depends on the user i... (project-wide, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule datamodule-ui-unit-in-uses"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "datamodule-ui-unit-in-uses"
       },
       {
         "id": "rule.dataset-edit-without-post",
@@ -22636,6 +22826,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "dataset-open-without-close"
+      },
+      {
+        "id": "rule.dataset-shared-by-unrelated-forms",
+        "title": "dataset-shared-by-unrelated-forms",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A dataset of a data module used by 3 or more forms that do not open one another -- they share one cursor, filter and state (project-wide, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dataset-shared-by-unrelated-forms"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dataset-shared-by-unrelated-forms"
       },
       {
         "id": "rule.db-component-on-form",
@@ -34344,6 +34554,38 @@
         "tests": ["charts\\src\\Test-Emitters.ps1"],
         "parent": "chart-questions",
         "subgroup": "This project"
+      },
+      {
+        "id": "chart.datamodule-map",
+        "title": "Data module map (components, connections, consumers)",
+        "group": "diagrams-charts",
+        "owner": "CHARTS",
+        "status": "shipped",
+        "since": "1.20.2-alpha",
+        "summary": "Data module map (components, connections, consumers) -- chart question (Type at the cursor)",
+        "wikiPage": "datamodule-report",
+        "surfaces": [
+          {
+            "type": "ide-menu",
+            "path": "drag-lint > Reports > Data module map (components, connections, consumers)..."
+          },
+          {
+            "type": "script",
+            "path": "charts\\src\\Ask-Report.ps1",
+            "args": "-Question datamodule-map"
+          },
+          {
+            "type": "script",
+            "path": "charts\\src\\New-DiagramArtifact.ps1",
+            "args": "-Question datamodule-map"
+          }
+        ],
+        "audience": "both",
+        "requires": ["index", "graphviz"],
+        "aliases": ["datamodule map", "split this data module", "unused components", "who uses this data module"],
+        "tests": ["charts\\src\\Test-Emitters.ps1"],
+        "parent": "chart-questions",
+        "subgroup": "Type at the cursor"
       }
     ]
   }

@@ -146,7 +146,7 @@ Find symbols, callers, callees, text and types in the index.
 
 Rules, autofix, suppression markers and project-wide checks.
 
-**599 rules. 160 have an auto-fix. 470 are on by default.** 463 are built-in checks; 136 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
+**603 rules. 160 have an auto-fix. 474 are on by default.** 467 are built-in checks; 136 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
 
 | Category | Rules | With auto-fix |
 |---|---:|---:|
@@ -165,7 +165,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | other | 20 | 4 |
 | platform | 16 | 4 |
 | policy | 6 | - |
-| project-wide | 69 | 9 |
+| project-wide | 73 | 9 |
 | refactoring | 40 | 19 |
 | resource-lifetime | 25 | 9 |
 | review-markers | 6 | 2 |
@@ -173,7 +173,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | structure | 36 | 17 |
 | style | 1 | - |
 | ui | 1 | 1 |
-| **Total** | **599** | **160** |
+| **Total** | **603** | **160** |
 
 | Feature | Surfaces | Status |
 |---|---|---|
@@ -192,6 +192,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Data clump (lint rule)](smell-rules-and-repair-time) | `lint-all` |  |
 | [Data module reaching a global form (lint rule)](datamodule-form-global) | `lint-all` |  |
 | [Data-flow rules that know a parameter's mode](flow-out-arg-rules) | `lint-all` |  |
+| [Data-module rules](datamodule-rules) | `lint-all`; `lint-all`; `lint-all`; `lint-all` |  |
 | [Dataset and transaction lint rules](dataset-rules-v151) | `lint` |  |
 | [debug-display-placeholder + attribute-aware member-could-be-private](v152-attrrules) | `lint` |  |
 | [Declaration-section tidy-ups with a gated --fix](v167-rc-f3) | `lint`; `lint`; `lint`; `lint`; `lint` |  |
@@ -244,7 +245,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Lint rules: ambiguous uses, narrowing assignments, open abstracts, dead handlers](v156-oo-a-rules) | `lint`; `lint-all`; `lint-all`; `lint-all` |  |
 | [Lint rules: class and literal hygiene (locals, literals, DUnitX, Variant loops)](v156-oob-rules) | `lint-all`; `lint`; `lint`; `lint` |  |
 | [Lint rules: Single-precision Math calls and form-file smells](v156-math-dfm-rules) | `lint`; `lint`; `lint` |  |
-| [Lint rules](rules) | 599 rules, 160 fixable; `rules` |  |
+| [Lint rules](rules) | 603 rules, 160 fixable; `rules` |  |
 | [lint-project](lint-project) | `lint-project`; drag-lint > Code Quality > Project Structure Rules (god-class, layering...)... |  |
 | [lint-tree](lint-tree) | `lint-tree` |  |
 | [Lock order inversion rule](v156-lock-order-rule) | `lint-all` |  |
@@ -391,6 +392,7 @@ Call graphs, dependency reports, dead code, tester spreadsheets.
 | [Code-built menu tree and registry drift](Menu-Tree) | `menu-tree`; `menu-drift` |  |
 | [Cycles fix (mechanical, compile-gated)](Circular-Uses-Report-cycles-fix-plan) | `cycles`; drag-lint > Uses & Dependencies > Fix Circular Uses Mechanically (dry run)...; View > Tool Windows > drag-lint > Uses & Deps > This project -- Circular uses (cycles --fix); Structure form: Fix this cycle (dry run)...; Structure form: Apply cycle fix...; `charts\src\Emit-Cycles.ps1` |  |
 | [Cycles fix through recipe R3 (hub surface, compile-gated)](Circular-Uses-Report-cycles-fix-plan) | `cycles` |  |
+| [datamodule report](datamodule-report) | `datamodule`; `datamodule`; `ask` |  |
 | [deps-report](deps-report) | `deps-report`; drag-lint > Uses & Dependencies > Dependency Report (third-party rollup)... |  |
 | [Export Enums (Delphi const)](Export-Enums-Delphi-const) | drag-lint > Generate & Export > Export Enums (Delphi const)...; `export enums` |  |
 | [Export Graph (DOT)](Export-Graph-DOT) | drag-lint > Generate & Export > Export Graph (DOT)...; `graph` |  |
@@ -421,7 +423,7 @@ Ask a question about a symbol and get a clickable chart.
 | Feature | Surfaces | Status |
 |---|---|---|
 | [ask](ask) | `ask`; drag-lint > Reports |  |
-| [Chart questions](Diagrams-and-Charts) | 45 questions; `ask`; drag-lint > Reports |  |
+| [Chart questions](Diagrams-and-Charts) | 46 questions; `ask`; drag-lint > Reports |  |
 | [Charts and the IDE](Charts-and-the-IDE) | procedure: `docs\wiki\Charts-and-the-IDE.md`; drag-lint > Reports |  |
 | [Click-to-source: the draglint:// handler](Draglint-Protocol-Handler) | `protocol`; `drag-lint-open.exe` |  |
 | [Compare a report with current code](compare) | `compare`; drag-lint > Reports > Compare a Saved Report or Chart with Current Code... |  |

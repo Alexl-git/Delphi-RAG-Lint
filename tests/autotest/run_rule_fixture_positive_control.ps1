@@ -270,6 +270,10 @@ $OwnRunner = @{
     'explicit-default-property-reference' = 'tests\autotest\run_v167_RCG4_rules.ps1'
     'unused-guard-interface' = 'tests\autotest\run_v167_RCG4_rules.ps1'
     'dfm-component-unused' = 'tests\autotest\run_v167_RCG4_rules.ps1'
+    'datamodule-too-large' = 'tests\autotest\run_v167_DATAMOD2.ps1'
+    'datamodule-component-unused' = 'tests\autotest\run_v167_DATAMOD2.ps1'
+    'datamodule-ui-unit-in-uses' = 'tests\autotest\run_v167_DATAMOD2.ps1'
+    'dataset-shared-by-unrelated-forms' = 'tests\autotest\run_v167_DATAMOD2.ps1'
 }
 function HasOwnRunner([string]$Id, [hashtable]$Map = $OwnRunner) {
   if (-not $Map.ContainsKey($Id)) { return $false }

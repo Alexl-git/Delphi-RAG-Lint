@@ -341,7 +341,7 @@ or more rule ids it silences only those. Applies to both `.scm` and built-in rul
 
 ## 4. What it checks
 
-This release ships **599 rules** (470 enabled by default, 160 with an auto-fix)
+This release ships **603 rules** (474 enabled by default, 160 with an auto-fix)
 across 23 categories: exceptions, control-flow
 / dead code, expression bugs, resource/lifetime, naming, and security (SQL
 injection, hardcoded credentials). Run `drag-lint rules` for the full,

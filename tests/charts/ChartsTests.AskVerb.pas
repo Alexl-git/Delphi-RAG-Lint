@@ -67,7 +67,7 @@ uses
 const
   REPO_ROOT_ENV = 'DRAGLINT_REPO_ROOT';
   ASK_REPORT_ENV = 'DRAGLINT_ASK_REPORT';
-  QUESTION_COUNT = 45;  { New-DiagramArtifact.ps1's ValidateSet (26) + the Delphi-only implementors, value-origin, value-use (FB-1), class-diagram, sequence (CHB-1), control-flow, sent-not-handled (CHB-2), dependency-matrix, main-sequence (CHA-1), architecture-delta (G47), risk (G51), hotspots (G41), change-coupling (G46), container-map (CH1a), field-journey (CH1b), table-relations, form-data-map (CH2a), findings-map, thread-map (CH2b) }
+  QUESTION_COUNT = 46;  { New-DiagramArtifact.ps1's ValidateSet (26) + the Delphi-only implementors, value-origin, value-use (FB-1), class-diagram, sequence (CHB-1), control-flow, sent-not-handled (CHB-2), dependency-matrix, main-sequence (CHA-1), architecture-delta (G47), risk (G51), hotspots (G41), change-coupling (G46), container-map (CH1a), field-journey (CH1b), table-relations, form-data-map (CH2a), findings-map, thread-map (CH2b), datamodule-map (v167 DATAMOD-2) }
   INDEX_LINE_NO = 3;    { the plain answer's INDEX line: header, COMMAND, ENGINE, INDEX }
   CHARTS_MARK = 'charts\src\Ask-Report.ps1';
   CLONE_DIR = 'charts\scratch\db';
