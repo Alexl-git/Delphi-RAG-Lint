@@ -79,7 +79,7 @@ uses
 const
   ENV_REGISTRY = 'DRAGLINT_TEST_BDS_REGISTRY';
   FIXTURE      = 'tests\fixtures\doc_reap_xproj';
-  REAL_LIBS    = 'C:\Projects\.drag-lint';
+  REAL_LIBS    = 'C:\Projects\.drag-lint';  // dl:ok hardcoded-absolute-path@2fb9 -- the REAL platform-library folder this guard proves untouched (read-only size + mtime probe, as run_doc_reap_cross_project.ps1 R1)
   TIMEOUT_MS   = 120000;  // one engine call
   RX_WORK      = '^\s*procedure Work;';
   RX_GONE      = '^\s*procedure Gone;';
@@ -196,7 +196,7 @@ begin
   Result:= '';
   if not TDirectory.Exists(REAL_LIBS) then Exit;
   for var F: string in TDirectory.GetFiles(REAL_LIBS, 'library-*.sqlite') do
-    Result:= Result + F + '|' + IntToStr(TFile.GetSize(F)) + '|' + DateTimeToStr(TFile.GetLastWriteTimeUtc(F)) + ';';
+    Result:= Result + F + '|' + IntToStr(TFile.GetSize(F)) + '|' + IntToStr(Trunc(TFile.GetLastWriteTimeUtc(F) * MSecsPerDay)) + ';';
 end;
 
 procedure TReapScenario.StepsAB;

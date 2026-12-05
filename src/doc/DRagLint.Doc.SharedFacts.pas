@@ -566,6 +566,7 @@ uses
   , System.Generics.Defaults
   , System.RegularExpressions
   , System.Hash { THashSHA2 -- InactiveCode trusts disk text only while it matches the index }
+  , System.Math { InRange }
   , DRagLint.Doc.Regions // dl:unit DRagLint.Doc.Regions accepted -- AUTO_BEGIN/AUTO_END/AUTO_MARK are the managed-block fence TDocRegions writes and parses; every reader and writer of a block must share them (B-33 item 1)
   , DRagLint.Doc.ProjectTags { SplitEntries, the [A,B]entry tag grammar, INBOUND_LABELS }
   , DRagLint.Lint.SharedUnit
@@ -2256,15 +2257,15 @@ begin
         try
           for Row in Result.Ranges do
             for L:= Row.StartLine to Row.EndLine do
-              if (L >= 1) and (L <= Length(Lines)) then Sb.Append(Lines[L - 1]).Append(#10);
+              if InRange(L, 1, Length(Lines)) then Sb.Append(Lines[L - 1]).Append(#10);
           Result.Text:= LowerCase(Sb.ToString);
         finally
           Sb.Free;
         end;
         Result.Unreadable:= False;
       end;
-    except
-      on E: Exception do Result.Unreadable:= True;  // dl:ok try-except-swallowed -- DOC-REAP-FIX: an unreadable file IS the answer (Unreadable -> every entry naming it is kept), not an error to report
+    except  // dl:ok try-except-swallowed@cb9a -- DOC-REAP-FIX: an unreadable file IS the answer (Unreadable -> every entry naming it is kept), not an error to report
+      on E: Exception do Result.Unreadable:= True;
     end;
   end;
   FInactive.Add(AFileId, Result);
