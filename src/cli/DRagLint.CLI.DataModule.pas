@@ -338,12 +338,20 @@ begin
   end;
 end;
 
-function Execute(var pArgs: TDmArgs): Integer;
+{ '' when the arguments name a sub-verb, a module and an index; else the usage message }
+function ArgsProblem(const pArgs: TDmArgs): string;
 begin
   if not SameText(pArgs.Sub, CSubReport) then
-    Exit(Usage(if pArgs.Sub = '' then 'give a sub-verb: report' else 'unknown sub-verb "' + pArgs.Sub + '"; use report'));
-  if pArgs.Target = '' then Exit(Usage('give the module: root name, class or unit name'));
-  if (pArgs.DbPath = '') and (pArgs.Project = '') then Exit(Usage('give --db <project.sqlite> or --project <x.dproj>'));
+    Result:= if pArgs.Sub = '' then 'give a sub-verb: report' else 'unknown sub-verb "' + pArgs.Sub + '"; use report'
+  else if pArgs.Target = '' then Result:= 'give the module: root name, class or unit name'
+  else if (pArgs.DbPath = '') and (pArgs.Project = '') then Result:= 'give --db <project.sqlite> or --project <x.dproj>'
+  else Result:= '';
+end;
+
+function Execute(var pArgs: TDmArgs): Integer;
+begin
+  var Problem: string:= ArgsProblem(pArgs);
+  if Problem <> '' then Exit(Usage(Problem));
   Result:= ResolveDb(pArgs);
   if Result <> CExitOk then Exit;
   if not FileExists(pArgs.DbPath) then

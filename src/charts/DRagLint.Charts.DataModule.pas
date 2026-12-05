@@ -125,22 +125,16 @@ type
   /// BuildDataModuleReport; read-only afterwards.</remarks>
   TDataModuleReport = class
   private
+    { set by BuildDataModuleReport (this unit) only }
     FDfm: TFormDfm;
+    FIsDataModule: Boolean;
+    FUnitPath: string;
+    FComponents: TArray<TDmComponent>;
+    FCodeConsumers: TArray<TDmConsumer>;
+    FDfmConsumers: TArray<TDmConsumer>;
+    FLinksOut: TArray<TDfmBinding>;
+    FCodeBindings: TArray<TDmCodeBinding>;
   public
-    /// <summary>True when the root class descends from TDataModule (type_ancestors, followed by name).</summary>
-    IsDataModule: Boolean;
-    /// <summary>The source unit beside the .dfm (same path, .pas).</summary>
-    UnitPath: string;
-    /// <summary>Every component below the root, in .dfm order.</summary>
-    Components: TArray<TDmComponent>;
-    /// <summary>Units naming the module instance (the module's own unit left out), by path.</summary>
-    CodeConsumers: TArray<TDmConsumer>;
-    /// <summary>Other .dfm files binding one of its components, by path.</summary>
-    DfmConsumers: TArray<TDmConsumer>;
-    /// <summary>Properties of the module's own .dfm that name a component of ANOTHER module.</summary>
-    LinksOut: TArray<TDfmBinding>;
-    /// <summary>DataSet assignments in the module's own unit.</summary>
-    CodeBindings: TArray<TDmCodeBinding>;
     /// <summary>Constructor: takes ownership of pDfm.</summary>
     /// <param name="pDfm">The module's .dfm; must not be nil.</param>
     constructor Create(pDfm: TFormDfm);
@@ -164,7 +158,20 @@ type
     function UnusedComponents: TArray<TDmComponent>;
     /// <summary>The module's .dfm.</summary>
     property Dfm: TFormDfm read FDfm;
-  end;
+    /// <summary>True when the root class descends from TDataModule (type_ancestors, followed by name).</summary>
+    property IsDataModule: Boolean read FIsDataModule;
+    /// <summary>The source unit beside the .dfm (same path, .pas).</summary>
+    property UnitPath: string read FUnitPath;
+    /// <summary>Every component below the root, in .dfm order.</summary>
+    property Components: TArray<TDmComponent> read FComponents;
+    /// <summary>Units naming the module instance (the module's own unit left out), by path.</summary>
+    property CodeConsumers: TArray<TDmConsumer> read FCodeConsumers;
+    /// <summary>Other .dfm files binding one of its components, by path.</summary>
+    property DfmConsumers: TArray<TDmConsumer> read FDfmConsumers;
+    /// <summary>Properties of the module's own .dfm that name a component of ANOTHER module.</summary>
+    property LinksOut: TArray<TDfmBinding> read FLinksOut;
+    /// <summary>DataSet assignments in the module's own unit.</summary>
+    property CodeBindings: TArray<TDmCodeBinding> read FCodeBindings;  end;
 
 const
   /// <summary>Longest SqlHead kept.</summary>
@@ -205,6 +212,7 @@ const
     'Commit', 'Rollback');
   EVENT_PREFIXES: array[0..2] of string = ('On', 'Before', 'After');
   PROP_DATASET = 'DataSet';
+  ELLIPSIS = '...';
 
 { TDmComponent }
 
@@ -307,13 +315,13 @@ end;
 
 function RoleOf(pDfm: TFormDfm; pObj: TFormObject): TDmRole;
 begin
-  if pDfm.IsField(pObj) then Exit(dmrField);
-  if pDfm.IsDataSource(pObj) then Exit(dmrDataSource);
-  if ContainsAny(pObj.ClsName, UPDATE_MARKS) then Exit(dmrUpdate);
-  if EndsWithAny(pObj.ClsName, CONNECTION_SUFFIXES) then Exit(dmrConnection);
-  if UpperCase(pObj.ClsName).EndsWith(TRANSACTION_SUFFIX) then Exit(dmrTransaction);
-  if pDfm.IsDataset(pObj) then Exit(dmrDataset);
-  Result:= dmrOther;
+  if pDfm.IsField(pObj) then Result:= dmrField
+  else if pDfm.IsDataSource(pObj) then Result:= dmrDataSource
+  else if ContainsAny(pObj.ClsName, UPDATE_MARKS) then Result:= dmrUpdate
+  else if EndsWithAny(pObj.ClsName, CONNECTION_SUFFIXES) then Result:= dmrConnection
+  else if UpperCase(pObj.ClsName).EndsWith(TRANSACTION_SUFFIX) then Result:= dmrTransaction
+  else if pDfm.IsDataset(pObj) then Result:= dmrDataset
+  else Result:= dmrOther;
 end;
 
 function SqlHeadOf(pObj: TFormObject): string;
@@ -321,7 +329,7 @@ begin
   Result:= pObj.FirstValue(SQL_PROPS);
   while Result.Contains('  ') do Result:= Result.Replace('  ', ' ');
   Result:= Result.Trim;
-  if Length(Result) > SQL_HEAD_MAX then Result:= Copy(Result, 1, SQL_HEAD_MAX - 3) + '...';
+  if Length(Result) > SQL_HEAD_MAX then Result:= Copy(Result, 1, SQL_HEAD_MAX - Length(ELLIPSIS)) + ELLIPSIS;
 end;
 
 { The root class descends from TDataModule: type_ancestors, followed by class name. }
@@ -412,17 +420,17 @@ begin
       B.TargetName:= LastIdent(Value);
       if Prefix = '' then
       begin
-        var I: Integer:= IndexOfComponent(pReport.Components, Value);
+        var I: Integer:= IndexOfComponent(pReport.FComponents, Value);
         if I < 0 then Continue; { an enum value, a handler name }
         B.TargetDfm:= Dfm.Path;
         B.TargetRoot:= Dfm.RootName;
-        pReport.Components[I].LocalBindings:= pReport.Components[I].LocalBindings + [B];
+        pReport.FComponents[I].LocalBindings:= pReport.FComponents[I].LocalBindings + [B];
       end
       else if not SameText(Prefix, Dfm.RootName) then
       begin
         B.TargetRoot:= Prefix;
         B.CrossFile:= True;
-        pReport.LinksOut:= pReport.LinksOut + [B];
+        pReport.FLinksOut:= pReport.FLinksOut + [B];
       end;
     end;
   finally
@@ -437,20 +445,20 @@ begin
   for var B: TDfmBinding in DfmBindingsOf(pConn, Dfm.RootName, [Dfm.Path]) do
   begin
     if not B.CrossFile then Continue;
-    var I: Integer:= IndexOfComponent(pReport.Components, B.TargetName);
-    if I >= 0 then pReport.Components[I].InboundBindings:= pReport.Components[I].InboundBindings + [B];
+    var I: Integer:= IndexOfComponent(pReport.FComponents, B.TargetName);
+    if I >= 0 then pReport.FComponents[I].InboundBindings:= pReport.FComponents[I].InboundBindings + [B];
     var K: Integer:= -1;
-    for var J: Integer:= 0 to High(pReport.DfmConsumers) do
-      if SameText(pReport.DfmConsumers[J].FilePath, B.FilePath) then K:= J;
+    for var J: Integer:= 0 to High(pReport.FDfmConsumers) do
+      if SameText(pReport.FDfmConsumers[J].FilePath, B.FilePath) then K:= J;
     if K < 0 then
     begin
       var C: TDmConsumer;
       C.FilePath:= B.FilePath;
       C.Sites:= 0;
-      pReport.DfmConsumers:= pReport.DfmConsumers + [C];
-      K:= High(pReport.DfmConsumers);
+      pReport.FDfmConsumers:= pReport.FDfmConsumers + [C];
+      K:= High(pReport.FDfmConsumers);
     end;
-    Inc(pReport.DfmConsumers[K].Sites);
+    Inc(pReport.FDfmConsumers[K].Sites);
   end;
 end;
 
@@ -465,7 +473,7 @@ begin
     for var R: TIndexRow in Rows do
     begin
       var Recv: string:= R.S('recv');
-      var I: Integer:= IndexOfComponent(pReport.Components, LastIdent(Recv));
+      var I: Integer:= IndexOfComponent(pReport.FComponents, LastIdent(Recv));
       if I < 0 then Continue;
       var Prefix: string:= PrefixOf(Recv);
       var OwnUnit: Boolean:= SamePathStem(R.S('path'), Dfm.Path);
@@ -477,7 +485,7 @@ begin
       Op.Receiver:= Recv;
       Op.FilePath:= R.S('path');
       Op.Line:= R.I('ln');
-      pReport.Components[I].CodeOps:= pReport.Components[I].CodeOps + [Op];
+      pReport.FComponents[I].CodeOps:= pReport.FComponents[I].CodeOps + [Op];
     end;
   finally
     Rows.Free;
@@ -488,7 +496,7 @@ end;
 procedure LoadNameCounts(pIndex: TChartsIndex; pReport: TDataModuleReport);
 begin
   var Names: TArray<string>:= nil;
-  for var C: TDmComponent in pReport.Components do
+  for var C: TDmComponent in pReport.FComponents do
     if C.IsDataComponent then Names:= Names + [UpperCase(C.Obj.Name)];
   if Length(Names) = 0 then Exit;
   var InList: string:= TChartsIndex.SqlInList(Names);
@@ -497,8 +505,8 @@ begin
   try
     for var R: TIndexRow in Rows do
     begin
-      var I: Integer:= IndexOfComponent(pReport.Components, R.S('n'));
-      if I >= 0 then pReport.Components[I].CodeRefs:= R.I('c');
+      var I: Integer:= IndexOfComponent(pReport.FComponents, R.S('n'));
+      if I >= 0 then pReport.FComponents[I].CodeRefs:= R.I('c');
     end;
   finally
     Rows.Free;
@@ -508,8 +516,8 @@ begin
   try
     for var R: TIndexRow in Rows do
     begin
-      var I: Integer:= IndexOfComponent(pReport.Components, R.S('n'));
-      if I >= 0 then pReport.Components[I].StringRefs:= R.I('c');
+      var I: Integer:= IndexOfComponent(pReport.FComponents, R.S('n'));
+      if I >= 0 then pReport.FComponents[I].StringRefs:= R.I('c');
     end;
   finally
     Rows.Free;
@@ -530,7 +538,7 @@ begin
       var C: TDmConsumer;
       C.FilePath:= R.S('path');
       C.Sites:= R.I('c');
-      pReport.CodeConsumers:= pReport.CodeConsumers + [C];
+      pReport.FCodeConsumers:= pReport.FCodeConsumers + [C];
     end;
   finally
     Rows.Free;
@@ -548,19 +556,19 @@ begin
     for var R: TIndexRow in Rows do
     begin
       if not SamePathStem(R.S('path'), pReport.Dfm.Path) then Continue;
-      var N: Integer:= High(pReport.CodeBindings);
-      if (N >= 0) and (pReport.CodeBindings[N].Line = R.I('ln')) and SameText(pReport.CodeBindings[N].Target, R.S('recv')) then
+      var N: Integer:= High(pReport.FCodeBindings);
+      if (N >= 0) and (pReport.FCodeBindings[N].Line = R.I('ln')) and SameText(pReport.FCodeBindings[N].Target, R.S('recv')) then
       begin
         if R.S('src') <> '' then
-          pReport.CodeBindings[N].Source:= pReport.CodeBindings[N].Source +
-            (if pReport.CodeBindings[N].Source = '' then '' else NAME_SEP) + R.S('src');
+          pReport.FCodeBindings[N].Source:= pReport.FCodeBindings[N].Source +
+            (if pReport.FCodeBindings[N].Source = '' then '' else NAME_SEP) + R.S('src');
         Continue;
       end;
       var B: TDmCodeBinding;
       B.Target:= R.S('recv');
       B.Source:= R.S('src');
       B.Line:= R.I('ln');
-      pReport.CodeBindings:= pReport.CodeBindings + [B];
+      pReport.FCodeBindings:= pReport.FCodeBindings + [B];
     end;
   finally
     Rows.Free;
@@ -575,8 +583,8 @@ begin
   if Dfm = nil then Exit(nil);
   Result:= TDataModuleReport.Create(Dfm);
   try
-    Result.UnitPath:= TPath.ChangeExtension(Dfm.Path, '.pas');
-    Result.IsDataModule:= DescendsFromDataModule(pIndex, Dfm.RootClass);
+    Result.FUnitPath:= TPath.ChangeExtension(Dfm.Path, '.pas');
+    Result.FIsDataModule:= DescendsFromDataModule(pIndex, Dfm.RootClass);
     for var O: TFormObject in Dfm.Objects do
     begin
       if SameText(O.Name, Dfm.RootName) and (O.ParentName = '') then Continue;
@@ -592,15 +600,15 @@ begin
         C.Tables:= Dfm.TablesOf(O);
         C.SqlHead:= SqlHeadOf(O);
       end;
-      Result.Components:= Result.Components + [C];
+      Result.FComponents:= Result.FComponents + [C];
     end;
-    for var I: Integer:= 0 to High(Result.Components) do
-      if Result.Components[I].Role = dmrField then
+    for var I: Integer:= 0 to High(Result.FComponents) do
+      if Result.FComponents[I].Role = dmrField then
       begin
-        var P: Integer:= IndexOfComponent(Result.Components, Result.Components[I].Obj.ParentName);
-        if P >= 0 then Inc(Result.Components[P].FieldCount);
+        var P: Integer:= IndexOfComponent(Result.FComponents, Result.FComponents[I].Obj.ParentName);
+        if P >= 0 then Inc(Result.FComponents[P].FieldCount);
       end;
-    LoadEvents(pIndex, Dfm, Result.Components);
+    LoadEvents(pIndex, Dfm, Result.FComponents);
     LoadOwnBindings(pIndex, Result);
     LoadInbound(pConn, Result);
     LoadCodeOps(pIndex, Result);
