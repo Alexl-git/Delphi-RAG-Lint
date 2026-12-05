@@ -256,6 +256,8 @@ uses
   DRagLint.V167.RCG4.Support in '..\lint\v167\DRagLint.V167.RCG4.Support.pas',
   DRagLint.V167.RCG4 in '..\lint\v167\DRagLint.V167.RCG4.pas',
   DRagLint.V167.RCF3 in '..\lint\v167\DRagLint.V167.RCF3.pas',
+  DRagLint.V167.RCF2 in '..\lint\v167\DRagLint.V167.RCF2.pas',
+  DRagLint.Fix.V167.RCF2 in '..\lint\fixers\DRagLint.Fix.V167.RCF2.pas',
   DRagLint.V164.NOUI.Support in '..\lint\v164\DRagLint.V164.NOUI.Support.pas',
   DRagLint.V164.NOUI in '..\lint\v164\DRagLint.V164.NOUI.pas',
   DRagLint.V164.EnumCand in '..\lint\v164\DRagLint.V164.EnumCand.pas',
