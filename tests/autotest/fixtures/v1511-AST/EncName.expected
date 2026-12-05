@@ -1,4 +1,6 @@
 # B18a: a plain procedure whose NAME ends in StreamWriter is not file I/O
-!default-encoding-io 21
-# positive control: TStreamWriter.Create without an encoding still fires
-default-encoding-io 22
+!default-encoding-io 22
+# 1.67 FP-F1: TStreamWriter.Create without an encoding is UTF-8 (RTL System.Classes) -- silent
+!default-encoding-io 23
+# positive control: TStrings.SaveToFile without an encoding still fires
+default-encoding-io 25

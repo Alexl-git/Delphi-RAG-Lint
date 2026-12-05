@@ -35,10 +35,10 @@ type
     [Test] procedure DeiControlSetWriter;
     /// <summary>A: SetCurrentStreamReader stays silent.</summary>
     [Test] procedure DeiControlSetReader;
-    /// <summary>A: TStreamWriter.Create without encoding fires.</summary>
-    [Test] procedure DeiTriggerWriter;
-    /// <summary>A: TStreamReader.Create without encoding fires.</summary>
-    [Test] procedure DeiTriggerReader;
+    /// <summary>A: TStreamWriter.Create without encoding stays silent (UTF-8 by the RTL, 1.67 FP-F1).</summary>
+    [Test] procedure DeiControlUtfWriter;
+    /// <summary>A: TStreamReader.Create without encoding stays silent (UTF-8 by the RTL, 1.67 FP-F1).</summary>
+    [Test] procedure DeiControlUtfReader;
     /// <summary>A: LoadFromFile without encoding fires.</summary>
     [Test] procedure DeiTriggerLoad;
     /// <summary>A: an encoded call stays silent.</summary>
@@ -110,14 +110,14 @@ begin
   TD2b.AssertMarker(FDeiPath, 'CONTROL-SETREADER', FDei);
 end;
 
-procedure TDLD2bDcFp152bTest.DeiTriggerWriter;
+procedure TDLD2bDcFp152bTest.DeiControlUtfWriter;
 begin
-  TD2b.AssertMarker(FDeiPath, 'TRIGGER-WRITER', FDei);
+  TD2b.AssertMarker(FDeiPath, 'CONTROL-UTFWRITER', FDei);
 end;
 
-procedure TDLD2bDcFp152bTest.DeiTriggerReader;
+procedure TDLD2bDcFp152bTest.DeiControlUtfReader;
 begin
-  TD2b.AssertMarker(FDeiPath, 'TRIGGER-READER', FDei);
+  TD2b.AssertMarker(FDeiPath, 'CONTROL-UTFREADER', FDei);
 end;
 
 procedure TDLD2bDcFp152bTest.DeiTriggerLoad;
