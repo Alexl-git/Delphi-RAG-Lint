@@ -414,6 +414,7 @@
         <DCCReference Include="..\lint\v167\DRagLint.V167.RCG3.pas"/>
         <DCCReference Include="..\lint\v167\DRagLint.V167.RCG4.Support.pas"/>
         <DCCReference Include="..\lint\v167\DRagLint.V167.RCG4.pas"/>
+        <DCCReference Include="..\lint\v167\DRagLint.V167.RCF3.pas"/>
         <DCCReference Include="..\lint\v164\DRagLint.V164.NOUI.Support.pas"/>
         <DCCReference Include="..\lint\v164\DRagLint.V164.NOUI.pas"/>
         <DCCReference Include="..\lint\v164\DRagLint.V164.EnumCand.pas"/>
@@ -429,6 +430,7 @@
         <DCCReference Include="..\lint\fixers\DRagLint.Fix.V165.RCD.pas"/>
         <DCCReference Include="..\lint\fixers\DRagLint.Fix.V166.AFA.pas"/>
         <DCCReference Include="..\lint\fixers\DRagLint.Fix.V166.AFB.pas"/>
+        <DCCReference Include="..\lint\fixers\DRagLint.Fix.V167.RCF3.pas"/>
         <DCCReference Include="..\lint\v165\DRagLint.V165.REPO.Ext.pas"/>
         <DCCReference Include="..\lint\v165\DRagLint.V165.REPO.Ext2.pas"/>
         <DCCReference Include="..\charts\DRagLint.Charts.Q.ContainerMap.pas"/>

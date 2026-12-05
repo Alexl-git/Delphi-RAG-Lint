@@ -1,0 +1,524 @@
+unit DRagLint.V167.RCF3;
+
+{ Wave v167 (1.67) lane RC-F3 -- the CODED declaration-section rules of PLAN-RULES-167 section P1.3 (the fourth rule,
+  legacy-initialization-section, is rules\legacy-initialization-section.scm). All three read ONE unit's parse tree: no
+  index, no library, no extractor fact. All ship OFF. Fixers: DRagLint.Fix.V167.RCF3.
+
+  The lint walk parses PREPROCESSED text (directives and dead branches blanked to spaces), so the tree carries no pp node.
+  Every "nothing sits between" test therefore reads the ON-DISK bytes (TParsedFile.RawSrc, offsets identical): a comment,
+  a directive or a dead conditional branch between two nodes makes the gap non-blank, and the rules stay silent there.
+
+  consecutive-declaration-section (F3.1, structure, hint): two ADJACENT named siblings of the same section kind with the
+    same opening keyword(s) -- declVars / declConsts / declTypes at unit level (interface, implementation) and in a routine's
+    local list, declSection pairs inside one class / record. var vs threadvar, const vs resourcestring, private vs strict
+    private never pair. Class-level var / class var sections are not scanned. Finding on the SECOND section's keyword(s).
+  empty-declaration-section (F3.2, structure, hint): (a) a visibility section with no member, followed directly by the next
+    section or the class's end (a comment after the keyword -- the IDE template's Private declarations comment -- keeps
+    it silent); (b) a unit whose interface and implementation hold nothing but their keyword, an optional INTERFACE uses
+    clause and comments, with no initialization / finalization / legacy block and no directive anywhere -> finding on the
+    unit header (an implementation uses clause marks an aggregator unit that links others for their initialization);
+    (c) a class-level `var` / `class var` with no field. Empty interfaces, records and classes are not reported.
+  uses-not-alphabetical (F3.4, structure, hint): per uses clause of a UNIT (never a program / library / package), units in
+    one RUN -- separated by a bare comma, no comment / directive / dead branch between -- compared case-insensitively
+    (CompareText, blanks removed); the first unit of a run that sorts below its predecessor gets the finding.
+
+  Called by DRagLint.V151.Dispatch (the ONE provider mechanism; INT adds the RuleCatalog row and HelpText) and by the fixer
+  unit DRagLint.Fix.V167.RCF3 (SectionPairs, KeywordText, BlankGap, UnitNode, LegacyBlock, UsesKey). }
+
+interface
+
+uses
+  System.SysUtils
+  , System.Generics.Collections
+  , TreeSitter
+  , DRagLint.Core.Model
+  , DRagLint.V151.Api
+  ;
+
+const
+  /// <summary>Rule id: a declaration section that directly follows one of the same kind and keyword.</summary>
+  RULE_CONSECUTIVE_SECTION = 'consecutive-declaration-section';
+  /// <summary>Rule id: an empty visibility section, an empty class-level var section, or an empty unit.</summary>
+  RULE_EMPTY_SECTION = 'empty-declaration-section';
+  /// <summary>Rule id: a unit's uses clause whose units are not in alphabetical order.</summary>
+  RULE_USES_NOT_ALPHA = 'uses-not-alphabetical';
+  /// <summary>Rule id of the .scm rule rules\legacy-initialization-section (its fixer lives in DRagLint.Fix.V167.RCF3).</summary>
+  RULE_LEGACY_INIT = 'legacy-initialization-section';
+
+type
+  /// <summary>Two adjacent declaration sections of the same kind and keyword(s).</summary>
+  TRcf3SectionPair = record
+    /// <summary>The section that stays.</summary>
+    First: TTSNode;
+    /// <summary>The section whose keyword(s) the finding (and the fix) names.</summary>
+    Second: TTSNode;
+  end;
+
+  /// <summary>The RC-F3 coded checks over one unit, plus the tree facts the RC-F3 fixers re-derive.</summary>
+  /// <remarks>Stateless; class methods only. Never touches the index. ARaw is the on-disk text (TParsedFile.RawSrc, or Src
+  /// when the walk did not preprocess); ASrc is the text the tree was parsed from. Both share byte offsets.</remarks>
+  TRcf3Checks = class
+  public
+    /// <summary>True when ARaw[AFrom, ATo) holds only blanks (space, tab, CR, LF).</summary>
+    /// <param name="ARaw">On-disk bytes.</param>
+    /// <param name="AFrom">First byte offset of the gap.</param>
+    /// <param name="ATo">Byte offset just after the gap.</param>
+    /// <returns>True for an empty gap; False when a comment, a directive or any token sits in it.</returns>
+    class function BlankGap(const ARaw: TBytes; AFrom, ATo: UInt32): Boolean; static;
+    /// <summary>The opening keyword(s) of a section node, lower-cased and joined by one blank.</summary>
+    /// <param name="ASrc">The parsed text.</param>
+    /// <param name="ASection">A declVars / declConsts / declTypes / declSection node.</param>
+    /// <returns>E.g. 'var', 'threadvar', 'resourcestring', 'strict private', 'class var'; '' when it has none.</returns>
+    class function KeywordText(const ASrc: TBytes; const ASection: TTSNode): string; static;
+    /// <summary>Every pair of adjacent sections consecutive-declaration-section reports, in source order.</summary>
+    /// <param name="ASrc">The parsed text.</param>
+    /// <param name="ARaw">On-disk bytes (gap test).</param>
+    /// <param name="ARoot">Root node of the unit's parse tree.</param>
+    /// <returns>The pairs; nil when none.</returns>
+    class function SectionPairs(const ASrc, ARaw: TBytes; const ARoot: TTSNode): TArray<TRcf3SectionPair>; static;
+    /// <summary>The `unit` node under the root.</summary>
+    /// <param name="ARoot">Root node of the parse tree.</param>
+    /// <returns>The unit node; a null node for a program, library or package.</returns>
+    class function UnitNode(const ARoot: TTSNode): TTSNode; static;
+    /// <summary>The legacy `begin .. end.` block of a unit (a block that is a direct child of `unit`).</summary>
+    /// <param name="ARoot">Root node of the parse tree.</param>
+    /// <returns>The block; a null node when the unit has none or the file is not a unit.</returns>
+    class function LegacyBlock(const ARoot: TTSNode): TTSNode; static;
+    /// <summary>The sort key of one uses entry: its module name with blanks removed.</summary>
+    /// <param name="ASrc">The parsed text.</param>
+    /// <param name="AUsesUnit">A declUsesUnit node.</param>
+    /// <returns>The key; compare keys with CompareText.</returns>
+    class function UsesKey(const ASrc: TBytes; const AUsesUnit: TTSNode): string; static;
+    /// <summary>The members of a section: its named children after the opening keyword(s), comments left out.</summary>
+    /// <param name="ASection">A declVars / declConsts / declTypes / declSection node.</param>
+    /// <returns>The member nodes in source order; empty for an empty section.</returns>
+    class function Members(const ASection: TTSNode): TArray<TTSNode>; static;
+    /// <summary>F3.1: consecutive sections of the same kind and keyword(s).</summary>
+    /// <param name="AFile">Path reported in the findings.</param>
+    /// <param name="ASrc">The parsed text.</param>
+    /// <param name="ARaw">On-disk bytes.</param>
+    /// <param name="ARoot">Root node of the unit's parse tree.</param>
+    /// <returns>One finding per second section, on its keyword(s), in source order; nil when none.</returns>
+    class function ConsecutiveSections(const AFile: string; const ASrc, ARaw: TBytes; const ARoot: TTSNode): TArray<TLintFinding>; static;
+    /// <summary>F3.2: empty visibility sections, empty class-level var sections and an empty unit.</summary>
+    /// <param name="AFile">Path reported in the findings.</param>
+    /// <param name="ASrc">The parsed text.</param>
+    /// <param name="ARaw">On-disk bytes.</param>
+    /// <param name="ARoot">Root node of the unit's parse tree.</param>
+    /// <returns>Findings on the empty section's keyword(s) or on the unit header; nil when none.</returns>
+    class function EmptySections(const AFile: string; const ASrc, ARaw: TBytes; const ARoot: TTSNode): TArray<TLintFinding>; static;
+    /// <summary>F3.4: the first out-of-order unit of each run of a unit's uses clauses.</summary>
+    /// <param name="AFile">Path reported in the findings.</param>
+    /// <param name="ASrc">The parsed text.</param>
+    /// <param name="ARaw">On-disk bytes.</param>
+    /// <param name="ARoot">Root node of the parse tree.</param>
+    /// <returns>Findings on uses entries; nil for a program / library / package or when every run is sorted.</returns>
+    class function UsesNotAlphabetical(const AFile: string; const ASrc, ARaw: TBytes; const ARoot: TTSNode): TArray<TLintFinding>; static;
+  end;
+
+  /// <summary>Checker entry points of v167 lane RC-F3; every method is called by TV151Dispatch.</summary>
+  /// <remarks>Stateless; class methods only. A method that has nothing to check returns nil.</remarks>
+  TV167RCF3Rules = class
+  public
+    /// <summary>Declares the three coded rule ids (structure / hint, default OFF).</summary>
+    /// <param name="ADecls">List to append to; owned by the caller.</param>
+    /// <remarks>Called ONCE at start-up; must not touch files or stores.</remarks>
+    class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
+    /// <summary>Per-file check of one .pas: the rules this run enabled, from the parse tree.</summary>
+    /// <param name="ACtx">The file being linted; Store is not used.</param>
+    /// <returns>Findings; nil when none, when no RC-F3 rule is enabled or the file does not parse.</returns>
+    class function CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
+    /// <summary>Per-file check of the sibling form file; the lane has none.</summary>
+    /// <param name="ACtx">The file being linted.</param>
+    /// <returns>Always nil.</returns>
+    class function CheckDfm(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;
+    /// <summary>Raw-bytes check; the lane has none.</summary>
+    /// <param name="ACtx">The file being linted.</param>
+    /// <param name="AFilePath">The file the bytes come from.</param>
+    /// <param name="ABytes">The file content exactly as on disk.</param>
+    /// <returns>Always nil.</returns>
+    class function CheckRawBytes(const ACtx: TV151FileCtx; const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>; static;
+    /// <summary>Project-wide check; the lane has none.</summary>
+    /// <param name="ACtx">The project.</param>
+    /// <returns>Always nil.</returns>
+    class function CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>; static;
+  end;
+
+implementation
+
+uses
+  System.RegularExpressions
+  , DRagLint.Diagnostics.ParseCache
+  , DRagLint.V151.CMP.Support
+  ;
+
+const
+  SEV_HINT = 'hint';
+  CATEGORY = 'structure';
+  N_UNIT = 'unit';
+  N_INTERFACE = 'interface';
+  N_IMPLEMENTATION = 'implementation';
+  N_ROUTINE = 'defProc';
+  N_CLASS = 'declClass';
+  N_SECTION = 'declSection';
+  N_VARS = 'declVars';
+  N_CONSTS = 'declConsts';
+  N_TYPES = 'declTypes';
+  N_USES = 'declUses';
+  N_USES_UNIT = 'declUsesUnit';
+  N_MODULE_NAME = 'moduleName';
+  N_BLOCK = 'block';
+  N_COMMENT = 'comment';
+  N_KW_UNIT = 'kUnit';
+  N_KW_USES = 'kUses';
+  KEYWORD_PREFIX = 'k';
+  RX_VISIBILITY = '^(strict )?(private|protected|public|published)$';
+  RX_EMPTY_VARS = '^(class )?var$';
+  BYTE_TAB = 9;
+  BYTE_LF = 10;
+  BYTE_CR = 13;
+  BYTE_SPACE = 32;
+  BYTE_COMMA = 44;
+  BYTE_DOLLAR = 36;
+  BYTE_BRACE = 123;
+  BYTE_PAREN = 40;
+  BYTE_STAR = 42;
+
+{ A named keyword token node: kVar, kPrivate, kStrict, ... (named, `k` + an upper-case letter). }
+function IsKeyword(const N: TTSNode): Boolean;
+begin
+  var T: string:= N.NodeType;
+  Result:= N.IsNamed and (Length(T) > 1) and (T[1] = KEYWORD_PREFIX) and CharInSet(T[2], ['A'..'Z']);
+end;
+
+class function TRcf3Checks.Members(const ASection: TTSNode): TArray<TTSNode>;
+begin
+  Result:= nil;
+  var LPastKeywords: Boolean:= False;
+  for var I: Integer:= 0 to ASection.NamedChildCount - 1 do
+  begin
+    var C: TTSNode:= ASection.NamedChild(I);
+    if not LPastKeywords and IsKeyword(C) then Continue;
+    LPastKeywords:= True;
+    if C.NodeType <> N_COMMENT then Result:= Result + [C];
+  end;
+end;
+
+{ The last opening keyword node of ASection (the finding's end); ASection itself when it has none. }
+function LastKeyword(const ASection: TTSNode): TTSNode;
+begin
+  Result:= ASection;
+  for var I: Integer:= 0 to ASection.NamedChildCount - 1 do
+  begin
+    var C: TTSNode:= ASection.NamedChild(I);
+    if not IsKeyword(C) then Break;
+    Result:= C;
+  end;
+end;
+
+{ Whatever follows N: its next named sibling, else its parent's, climbing; a null node when nothing does. }
+function NextNode(const N: TTSNode): TTSNode;
+begin
+  var LCur: TTSNode:= N;
+  while not LCur.IsNull do
+  begin
+    Result:= LCur.NextNamedSibling;
+    if not Result.IsNull then Exit;
+    LCur:= LCur.Parent;
+  end;
+  Result:= Default(TTSNode);
+end;
+
+{ True when N has a comment child (a comment written after the keyword, inside the section node). }
+function HasCommentChild(const N: TTSNode): Boolean;
+begin
+  for var I: Integer:= 0 to N.NamedChildCount - 1 do
+    if N.NamedChild(I).NodeType = N_COMMENT then Exit(True);
+  Result:= False;
+end;
+
+{ True when ARaw holds a compiler directive opener (brace-dollar or paren-star-dollar) anywhere. }
+function HasDirective(const ARaw: TBytes): Boolean;
+begin
+  for var I: Integer:= 0 to Length(ARaw) - 2 do
+  begin
+    if (ARaw[I] = BYTE_BRACE) and (ARaw[I + 1] = BYTE_DOLLAR) then Exit(True);
+    if (I < Length(ARaw) - 2) and (ARaw[I] = BYTE_PAREN) and (ARaw[I + 1] = BYTE_STAR) and (ARaw[I + 2] = BYTE_DOLLAR) then Exit(True);
+  end;
+  Result:= False;
+end;
+
+{ A blank byte: space, tab, CR or LF. }
+function IsBlankByte(B: Byte): Boolean;
+begin
+  Result:= B in [BYTE_TAB, BYTE_LF, BYTE_CR, BYTE_SPACE];
+end;
+
+{ True when ARaw[AFrom, ATo) is blanks around exactly one comma: two uses entries of one run. }
+function CommaGap(const ARaw: TBytes; AFrom, ATo: UInt32): Boolean;
+begin
+  var LCommas: Integer:= 0;
+  if (ATo <= AFrom) or (ATo > UInt32(Length(ARaw))) then Exit(False);
+  for var I: Integer:= Integer(AFrom) to Integer(ATo) - 1 do
+    if ARaw[I] = BYTE_COMMA then Inc(LCommas)
+    else if not IsBlankByte(ARaw[I]) then Exit(False);
+  Result:= LCommas = 1;
+end;
+
+class function TRcf3Checks.BlankGap(const ARaw: TBytes; AFrom, ATo: UInt32): Boolean;
+begin
+  if ATo > UInt32(Length(ARaw)) then Exit(False);
+  for var I: Integer:= Integer(AFrom) to Integer(ATo) - 1 do
+    if not IsBlankByte(ARaw[I]) then Exit(False);
+  Result:= True;
+end;
+
+class function TRcf3Checks.KeywordText(const ASrc: TBytes; const ASection: TTSNode): string;
+begin
+  Result:= '';
+  for var I: Integer:= 0 to ASection.NamedChildCount - 1 do
+  begin
+    var C: TTSNode:= ASection.NamedChild(I);
+    if not IsKeyword(C) then Break;
+    Result:= Result + (if Result = '' then '' else ' ') + LowerCase(Trim(CmpText(ASrc, C)));
+  end;
+end;
+
+class function TRcf3Checks.SectionPairs(const ASrc, ARaw: TBytes; const ARoot: TTSNode): TArray<TRcf3SectionPair>;
+var
+  LOut: TList<TRcf3SectionPair>;
+
+  function PairKind(const AParent, AChild: string): Boolean;
+  begin
+    Result:= if AParent = N_CLASS then AChild = N_SECTION else (AChild = N_VARS) or (AChild = N_CONSTS) or (AChild = N_TYPES);
+  end;
+
+  procedure Walk(const N: TTSNode);
+  begin
+    var LType: string:= N.NodeType;
+    if (LType = N_INTERFACE) or (LType = N_IMPLEMENTATION) or (LType = N_ROUTINE) or (LType = N_CLASS) then
+      for var I: Integer:= 1 to N.NamedChildCount - 1 do
+      begin
+        var A: TTSNode:= N.NamedChild(I - 1);
+        var B: TTSNode:= N.NamedChild(I);
+        if (A.NodeType <> B.NodeType) or not PairKind(LType, B.NodeType) then Continue;
+        var LKey: string:= KeywordText(ASrc, B);
+        if (LKey = '') or (LKey <> KeywordText(ASrc, A)) or not BlankGap(ARaw, A.EndByte, B.StartByte) then Continue;
+        var P: TRcf3SectionPair;
+        P.First:= A;
+        P.Second:= B;
+        LOut.Add(P);
+      end;
+    for var I: Integer:= 0 to N.NamedChildCount - 1 do Walk(N.NamedChild(I));
+  end;
+
+begin
+  LOut:= TList<TRcf3SectionPair>.Create;
+  try
+    Walk(ARoot);
+    Result:= LOut.ToArray;
+  finally
+    LOut.Free;
+  end;
+end;
+
+class function TRcf3Checks.UnitNode(const ARoot: TTSNode): TTSNode;
+begin
+  Result:= Default(TTSNode);
+  if ARoot.IsNull then Exit;
+  if ARoot.NodeType = N_UNIT then Exit(ARoot);
+  for var I: Integer:= 0 to ARoot.NamedChildCount - 1 do
+    if ARoot.NamedChild(I).NodeType = N_UNIT then Exit(ARoot.NamedChild(I));
+end;
+
+class function TRcf3Checks.LegacyBlock(const ARoot: TTSNode): TTSNode;
+begin
+  Result:= Default(TTSNode);
+  var LUnit: TTSNode:= UnitNode(ARoot);
+  if LUnit.IsNull then Exit;
+  for var I: Integer:= 0 to LUnit.NamedChildCount - 1 do
+    if LUnit.NamedChild(I).NodeType = N_BLOCK then Exit(LUnit.NamedChild(I));
+end;
+
+class function TRcf3Checks.UsesKey(const ASrc: TBytes; const AUsesUnit: TTSNode): string;
+begin
+  Result:= TRegEx.Replace(CmpText(ASrc, AUsesUnit), '\s+', '');
+end;
+
+class function TRcf3Checks.ConsecutiveSections(const AFile: string; const ASrc, ARaw: TBytes; const ARoot: TTSNode): TArray<TLintFinding>;
+begin
+  Result:= nil;
+  for var P: TRcf3SectionPair in SectionPairs(ASrc, ARaw, ARoot) do
+  begin
+    var LKey: string:= KeywordText(ASrc, P.Second);
+    Result:= Result + [CmpFinding(AFile, RULE_CONSECUTIVE_SECTION, SEV_HINT,
+      Format('A second "%s" section right after another one: merge them (delete this "%s")', [LKey, LKey]),
+      P.Second, LastKeyword(P.Second))];
+  end;
+end;
+
+{ (b): the unit declares nothing and runs nothing; any directive anywhere keeps it silent (a dead branch or an include),
+  and so does an implementation uses clause (an aggregator unit). }
+function UnitIsEmpty(const ARaw: TBytes; const AUnit: TTSNode): Boolean;
+begin
+  Result:= False;
+  if HasDirective(ARaw) then Exit;
+  for var I: Integer:= 0 to AUnit.NamedChildCount - 1 do
+  begin
+    var C: TTSNode:= AUnit.NamedChild(I);
+    var T: string:= C.NodeType;
+    if (T = N_INTERFACE) or (T = N_IMPLEMENTATION) then
+    begin
+      for var J: Integer:= 0 to C.NamedChildCount - 1 do
+      begin
+        var D: TTSNode:= C.NamedChild(J);
+        { an implementation uses clause in a unit that declares nothing exists to link those units (their
+          initialization registers something: the aggregator idiom) -> not empty }
+        if (D.NodeType = N_USES) and (T = N_IMPLEMENTATION) then Exit;
+        if not (IsKeyword(D) or (D.NodeType = N_USES) or (D.NodeType = N_COMMENT)) then Exit;
+      end;
+    end
+    else if not (IsKeyword(C) or (T = N_MODULE_NAME) or (T = N_COMMENT)) then Exit;
+  end;
+  Result:= True;
+end;
+
+class function TRcf3Checks.EmptySections(const AFile: string; const ASrc, ARaw: TBytes; const ARoot: TTSNode): TArray<TLintFinding>;
+var
+  LOut: TList<TLintFinding>;
+
+  { the section / var node has no member and nothing (no comment, no directive) sits between it and what follows }
+  function Empty(const N: TTSNode): Boolean;
+  begin
+    Result:= False;
+    if (Length(Members(N)) > 0) or HasCommentChild(N) then Exit;
+    var LNext: TTSNode:= NextNode(N);
+    if LNext.IsNull or (LNext.NodeType = N_COMMENT) then Exit;
+    Result:= BlankGap(ARaw, N.EndByte, LNext.StartByte);
+  end;
+
+  procedure Walk(const N: TTSNode);
+  begin
+    var LType: string:= N.NodeType;
+    var LParent: string:= if N.Parent.IsNull then '' else N.Parent.NodeType;
+    if (LType = N_SECTION) and (LParent = N_CLASS) and Empty(N)
+      and TRegEx.IsMatch(KeywordText(ASrc, N), RX_VISIBILITY) then
+      LOut.Add(CmpFinding(AFile, RULE_EMPTY_SECTION, SEV_HINT,
+        Format('The "%s" section is empty: delete it', [KeywordText(ASrc, N)]), N, LastKeyword(N)))
+    else if (LType = N_VARS) and ((LParent = N_CLASS) or (LParent = N_SECTION)) and Empty(N)
+      and TRegEx.IsMatch(KeywordText(ASrc, N), RX_EMPTY_VARS) then
+      LOut.Add(CmpFinding(AFile, RULE_EMPTY_SECTION, SEV_HINT,
+        Format('The "%s" section declares no field: delete it', [KeywordText(ASrc, N)]), N, LastKeyword(N)));
+    for var I: Integer:= 0 to N.NamedChildCount - 1 do Walk(N.NamedChild(I));
+  end;
+
+begin
+  LOut:= TList<TLintFinding>.Create;
+  try
+    var LUnit: TTSNode:= UnitNode(ARoot);
+    if (not LUnit.IsNull) and UnitIsEmpty(ARaw, LUnit) then
+    begin
+      var LHead: TTSNode:= LUnit;
+      for var I: Integer:= 0 to LUnit.NamedChildCount - 1 do
+        if LUnit.NamedChild(I).NodeType = N_MODULE_NAME then LHead:= LUnit.NamedChild(I);
+      var LFrom: TTSNode:= LUnit.Child(0);
+      if LFrom.NodeType <> N_KW_UNIT then LFrom:= LHead;
+      LOut.Add(CmpFinding(AFile, RULE_EMPTY_SECTION, SEV_HINT,
+        'The unit declares nothing and has no initialization: delete it and its uses entries', LFrom, LHead));
+    end;
+    Walk(ARoot);
+    Result:= LOut.ToArray;
+  finally
+    LOut.Free;
+  end;
+end;
+
+class function TRcf3Checks.UsesNotAlphabetical(const AFile: string; const ASrc, ARaw: TBytes; const ARoot: TTSNode): TArray<TLintFinding>;
+begin
+  Result:= nil;
+  var LUnit: TTSNode:= UnitNode(ARoot);
+  if LUnit.IsNull then Exit;
+  var LClauses: TList<TTSNode>:= TList<TTSNode>.Create;
+  try
+    CmpCollect(LUnit, N_USES, LClauses);
+    for var LClause: TTSNode in LClauses do
+    begin
+      var LPrev: TTSNode:= Default(TTSNode);
+      var LReported: Boolean:= False;
+      for var I: Integer:= 0 to LClause.NamedChildCount - 1 do
+      begin
+        var C: TTSNode:= LClause.NamedChild(I);
+        if C.NodeType = N_USES_UNIT then
+        begin
+          if LPrev.IsNull or not CommaGap(ARaw, LPrev.EndByte, C.StartByte) then LReported:= False
+          else if not LReported and (CompareText(UsesKey(ASrc, C), UsesKey(ASrc, LPrev)) < 0) then
+          begin
+            Result:= Result + [CmpFinding(AFile, RULE_USES_NOT_ALPHA, SEV_HINT,
+              Format('%s should come before %s: the uses clause is not in alphabetical order',
+                [UsesKey(ASrc, C), UsesKey(ASrc, LPrev)]), C, C)];
+            LReported:= True;
+          end;
+          LPrev:= C;
+        end
+        else if C.NodeType <> N_KW_USES then
+        begin
+          LPrev:= Default(TTSNode);
+          LReported:= False;
+        end;
+      end;
+    end;
+  finally
+    LClauses.Free;
+  end;
+end;
+
+class procedure TV167RCF3Rules.Catalog(const ADecls: TList<TV151RuleDecl>);
+begin
+  ADecls.Add(V151Rule(RULE_CONSECUTIVE_SECTION, CATEGORY, SEV_HINT, 'A var / const / type section, or a visibility section of ' +
+    'a class, directly after one of the same kind and keyword (var vs threadvar, const vs resourcestring and private vs ' +
+    'strict private never pair; a comment or a directive between keeps them apart). Merge them', False));
+  ADecls.Add(V151Rule(RULE_EMPTY_SECTION, CATEGORY, SEV_HINT, 'An empty visibility section (no comment after it), an ' +
+    'empty class-level var / class var section, or a unit that declares nothing and has no initialization. Delete it', False));
+  ADecls.Add(V151Rule(RULE_USES_NOT_ALPHA, CATEGORY, SEV_HINT, 'A unit''s uses clause not in alphabetical order (per run: ' +
+    'a comment or a directive starts a new run; programs, libraries and packages are not checked). Style policy; the fix ' +
+    'is risky (the last unit wins a name clash, and the order is the initialization order) and manual-only', False));
+end;
+
+class function TV167RCF3Rules.CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>;
+
+  function Enabled(const ARule: string): Boolean;
+  begin
+    Result:= (SameText(ACtx.NarrowRule, ARule) or ACtx.Cfg.IsEnabled(ARule)) and ACtx.Wants(ARule);
+  end;
+
+begin
+  Result:= nil;
+  var LCons: Boolean:= Enabled(RULE_CONSECUTIVE_SECTION);
+  var LEmpty: Boolean:= Enabled(RULE_EMPTY_SECTION);
+  var LUses: Boolean:= Enabled(RULE_USES_NOT_ALPHA);
+  if not (LCons or LEmpty or LUses) then Exit;
+  var LParsed: TParsedFile:= TAstParseCache.Get(ACtx.Path);
+  if (LParsed.Tree = nil) or (LParsed.Src = nil) then Exit;
+  var LRaw: TBytes:= if LParsed.RawSrc <> nil then LParsed.RawSrc else LParsed.Src;
+  var LRoot: TTSNode:= LParsed.Tree.RootNode;
+  if LCons then Result:= Result + TRcf3Checks.ConsecutiveSections(ACtx.Path, LParsed.Src, LRaw, LRoot);
+  if LEmpty then Result:= Result + TRcf3Checks.EmptySections(ACtx.Path, LParsed.Src, LRaw, LRoot);
+  if LUses then Result:= Result + TRcf3Checks.UsesNotAlphabetical(ACtx.Path, LParsed.Src, LRaw, LRoot);
+end;
+
+class function TV167RCF3Rules.CheckDfm(const ACtx: TV151FileCtx): TArray<TLintFinding>;  // dl:ok unused-parameter@ae56 -- REVIEWED 2026-12-05 v167 RC-F3: fixed TV151 frame hook signature; the lane has no check here
+begin
+  Result:= nil;
+end;
+
+class function TV167RCF3Rules.CheckRawBytes(const ACtx: TV151FileCtx; const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>;  // dl:ok unused-parameter@ca79 -- REVIEWED 2026-12-05 v167 RC-F3: fixed TV151 frame hook signature; the lane has no check here
+begin
+  Result:= nil;
+end;
+
+class function TV167RCF3Rules.CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>;  // dl:ok unused-parameter@ea7f -- REVIEWED 2026-12-05 v167 RC-F3: fixed TV151 frame hook signature; the lane has no check here
+begin
+  Result:= nil;
+end;
+
+end.
