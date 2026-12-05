@@ -30,6 +30,11 @@ breaking changes** until v2.0.
 - LINT (RC-P, PRO-GAPS): 4 .scm rules, all OFF: type-name-suffix, inline-declaration-explicit-type, explicit-bitwise-not, cast-before-free (a field operand is typed only through the lint-all type oracle). Page v167-rc-p.
 - LINT (RC-F2): superfluous-semicolon, tab-character (threshold tab-character.tab-width, default 8), trailing-whitespace -- three OFF structure hints with compile-gated autofixes. Fixable rules 151 -> 154. Page v167-rc-f2.
 - LINT (RC-F1): contains-before-remove, empty-argument-list, explicit-tobject-inheritance, free-then-nil-to-freeandnil (fixer risky), pascal-style-result, use-last-element -- six hints with lint --fix fixers through the compile gate; a fixer that cannot prove its rewrite keeps the behaviour returns no edit. Fixable rules 154 -> 160. Page v167-rc-f1.
+- LINT: ui-call-in-console-or-service no longer reports a call chain whose "dialog" is only a dialog name in a comment or string (the host walk reads the masked text; the CLI's own drag-lint.dpr false positive is gone).
+- LINT: prefer-case stays silent when a compared-with side is a variable the source declares (local, parameter, inline var, unit var) -- a case label must be a constant (new .scm predicate #not-declared-var?).
+- PURITY: the scoped purity run's library stamp no longer includes the library -wal write time (any reader touched it and forced a whole-database run); it uses the -wal size and header salts.
+- CHARTS: the last Graphviz dot.exe candidate is %ProgramFiles%\Graphviz\bin\dot.exe (the installer default); set DRAGLINT_DOT or settings.json "dot" for another location.
+- TESTS: run_dltester.ps1 shards an unfiltered run by DUnitX category (-ShardJobs, -Categories, -PlanOnly; battery floor 2400 s); run_lint_tests.ps1 stages rules in a private folder (--rules-dir) and is safe to run concurrently.
 
 ## v1.66.0-alpha -- 2026-12-05
 
