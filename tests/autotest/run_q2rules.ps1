@@ -4,7 +4,7 @@
 
   Fixtures: tests\lint-project\q2rules\ -- uClumpPos / uSpecPos carry the findings (a line tagged
   "// EXPECT <rule>" must carry exactly one finding of that rule, nothing else may fire);
-  uClumpNeg / uSpecNeg are the NEGATIVE fixtures (every near miss: two shared parameters, overloads of one
+  uClumpNeg (+ uClumpMandated, FP-F2 1.67: event / interface / override signatures) / uSpecNeg are the NEGATIVE fixtures (every near miss: two shared parameters, overloads of one
   name, a third parameter of another type, two implementors, two descendants, an unused interface).
 
   Per rule:
@@ -67,7 +67,7 @@ function Index-Fixture([string[]]$Files, [string]$Name) {
 }
 try {
   $posClump = Index-Fixture @('uClumpPos.pas') 'clumppos'
-  $negClump = Index-Fixture @('uClumpNeg.pas') 'clumpneg'
+  $negClump = Index-Fixture @('uClumpNeg.pas', 'uClumpMandated.pas') 'clumpneg'
   $posSpec  = Index-Fixture @('uSpecPos.pas')  'specpos'
   $negSpec  = Index-Fixture @('uSpecNeg.pas')  'specneg'
 

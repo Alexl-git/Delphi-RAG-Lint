@@ -346,6 +346,10 @@ const
   FIELD_ENTITY     = 'entity';
   FIELD_ARGS       = 'args';
   OP_IS            = 'is';
+  NEGATION_WORD    = 'not';     { FP-F2: `X is not T` / `not T` operand of a guard }
+  CONSTRUCTOR_PREFIX = 'create'; { FP-F2: `V := T.Create*(..)` builds V as a T }
+  INHERITED_NEW_INSTANCE = 'inheritednewinstance'; { FP-F2: `Result := inherited NewInstance`, blanks removed }
+  ANY_CLASS        = '*';       { FP-F2: guard-key leaf of a value built as the routine's own class }
   ROOT_CLASS       = 'tobject';
   OVERLOAD_WORD    = 'overload';
   { How many aliases of an alias are followed. }
@@ -1174,14 +1178,53 @@ begin
   Emit(REDUNDANT_CAST_RULE, ANode, Format('Redundant cast: %s is already of type %s', [Text(AOperand), AOuter.Name]), SEV_HINT);
 end;
 
+{ FP-F2 (1.67): the class a guard or a construction names, as a guard key leaf -- 'not T' (the
+  negated `X is not T` operand) and a generic argument list are stripped, so `is not T` keys like `is T`. }
+function GuardLeaf(const AText: string): string;
+begin
+  Result:= AText.Trim;
+  if Result.ToLower.StartsWith(NEGATION_WORD) and (Length(Result) > Length(NEGATION_WORD))
+    and not CharInSet(Result.Chars[Length(NEGATION_WORD)], ['A'..'Z', 'a'..'z', '0'..'9', '_']) then
+    Result:= Result.Substring(Length(NEGATION_WORD)).Trim;
+  while Result.StartsWith('(') and Result.EndsWith(')') do Result:= Result.Substring(1, Length(Result) - 2).Trim;
+  var Lt: Integer:= Result.IndexOf('<');
+  if Lt > 0 then Result:= Result.Substring(0, Lt);
+  Result:= LeafOf(Result).ToLower;
+end;
+
+{ FP-F2 (1.67): `V := T.Create(..)` (any Create* constructor) -- the routine built V as a T, so a
+  T(V) cast in it is safe by construction. '' when the right side is not a constructor call. }
+function ConstructedClass(const ARhs: string): string;
+begin
+  Result:= '';
+  var R: string:= ARhs.Trim;
+  { `Result := inherited NewInstance` inside NewInstance: an instance of the very class the routine
+    runs for, so any cast of it in that routine is the class's own. }
+  if SameText(R.Replace(' ', ''), INHERITED_NEW_INSTANCE) then Exit(ANY_CLASS);
+  var Paren: Integer:= R.IndexOf('(');
+  if Paren >= 0 then R:= R.Substring(0, Paren).Trim;
+  var Dot: Integer:= R.LastDelimiter('.');
+  if Dot <= 0 then Exit;
+  if not R.Substring(Dot + 1).ToLower.StartsWith(CONSTRUCTOR_PREFIX) then Exit;
+  Result:= GuardLeaf(R.Substring(0, Dot));
+end;
+
 procedure TRefTypeScan.CollectGuards(const ANode: TTSNode);
 begin
   if ANode.IsNull then Exit;
   if ANode.NodeType = NODE_BINARY then
   begin
     var Op: TTSNode:= ANode.ChildByField(FIELD_OP);
-    if (not Op.IsNull) and SameText(Text(Op).Trim, OP_IS) then
-      FGuards.AddOrSetValue(Text(ANode.ChildByField(FIELD_LHS)).Trim.ToLower + '|' + LeafOf(Text(ANode.ChildByField(FIELD_RHS))).ToLower, True);
+    { `X is T`, and `X is not T` -- whose operator text carries the `not` -- both name the class the
+      routine tested X against; the negated form guards the code after its Exit / raise. }
+    if (not Op.IsNull) and SameText(Text(Op).Replace(' ', '').Replace(#9, '').Trim.Replace(NEGATION_WORD, '', [rfIgnoreCase]), OP_IS) then
+      FGuards.AddOrSetValue(Text(ANode.ChildByField(FIELD_LHS)).Trim.ToLower + '|' + GuardLeaf(Text(ANode.ChildByField(FIELD_RHS))), True);
+  end
+  else if ANode.NodeType = NODE_ASSIGN then
+  begin
+    var Built: string:= ConstructedClass(Text(ANode.ChildByField(FIELD_RHS)));
+    if Built <> '' then
+      FGuards.AddOrSetValue(Text(ANode.ChildByField(FIELD_LHS)).Trim.ToLower + '|' + Built, True);
   end;
   for var I: Integer:= 0 to Integer(ANode.NamedChildCount) - 1 do
     CollectGuards(ANode.NamedChild(I));
@@ -1200,7 +1243,8 @@ begin
   if (not Source.Known) or (not Source.Facts.IsClass) then Exit;
   if Source.Facts.HasAncestor(AOuter.Name.ToLower) then Exit; { an upcast cannot fail }
   var OperandText: string:= Text(AOperand).Trim;
-  if FGuards.ContainsKey(OperandText.ToLower + '|' + AOuter.Name.ToLower) then Exit;
+  if FGuards.ContainsKey(OperandText.ToLower + '|' + AOuter.Name.ToLower)
+    or FGuards.ContainsKey(OperandText.ToLower + '|' + ANY_CLASS) then Exit;
   Emit(UNSAFE_TYPECAST_RULE, ANode,
     Format('Unchecked hard cast %s(%s): its static type is %s, with no ''is %s'' guard; a wrong run-time type crashes or corrupts. Guard with ''is'' or use the ''as'' operator.',
       [AOuter.Name, OperandText, Source.Facts.Name, AOuter.Name]));

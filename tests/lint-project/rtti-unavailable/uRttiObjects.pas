@@ -92,12 +92,70 @@ type
     property U: Integer read FU write FU;
   end;
 
+  { FP-F2 (1.67): DefineProperties streams the record through a binary handler it names -- the handler
+    writes the backing field (F + property name), so classic streaming is covered by hand. }
+  TStamped = class(TComponent)
+  private
+    FWhen: TSQLTimeStamp;
+    procedure ReadStamps(Stream: TStream);
+    procedure WriteStamps(Stream: TStream);
+  protected
+    procedure DefineProperties(Filer: TFiler); override;
+  published
+    property When: TSQLTimeStamp read FWhen write FWhen; // EXPECT published-record-property info
+  end;
+
+  TPartStamped = class(TComponent) // CONTROL the handler covers First only; Lost still warns
+  private
+    FFirst: TSQLTimeStamp;
+    FLost: TSQLTimeStamp;
+    procedure ReadFirst(Stream: TStream);
+    procedure WriteFirst(Stream: TStream);
+  protected
+    procedure DefineProperties(Filer: TFiler); override;
+  published
+    property First: TSQLTimeStamp read FFirst write FFirst; // EXPECT published-record-property info
+    property Lost: TSQLTimeStamp read FLost write FLost; // EXPECT published-record-property warning
+  end;
+
 implementation
 
 procedure TObj.DefineProperties(Filer: TFiler);
 begin
   inherited;
   Filer.DefineProperty('Stamp', nil, nil, True);
+end;
+
+procedure TStamped.DefineProperties(Filer: TFiler);
+begin
+  inherited;
+  Filer.DefineBinaryProperty('STAMPS', ReadStamps, WriteStamps, True);
+end;
+
+procedure TStamped.ReadStamps(Stream: TStream);
+begin
+  Stream.ReadBuffer(FWhen, SizeOf(FWhen));
+end;
+
+procedure TStamped.WriteStamps(Stream: TStream);
+begin
+  Stream.WriteBuffer(FWhen, SizeOf(FWhen));
+end;
+
+procedure TPartStamped.DefineProperties(Filer: TFiler);
+begin
+  inherited;
+  Filer.DefineBinaryProperty('FIRST', ReadFirst, WriteFirst, True);
+end;
+
+procedure TPartStamped.ReadFirst(Stream: TStream);
+begin
+  Stream.ReadBuffer(FFirst, SizeOf(FFirst));
+end;
+
+procedure TPartStamped.WriteFirst(Stream: TStream);
+begin
+  Stream.WriteBuffer(FFirst, SizeOf(FFirst));
 end;
 
 end.
