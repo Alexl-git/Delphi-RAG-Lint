@@ -26,6 +26,7 @@ type
     procedure Render(AFmt: TFormatter);
     procedure Describe;
     procedure Save(AWriter: TLibWriter);
+    procedure Store(AFmt: TFormatter);
   end;
 
 implementation
@@ -122,6 +123,14 @@ begin
   AWriter.Put(FB);
   AWriter.Put(FC);
   AWriter.Put(FA + FB);
+end;
+
+procedure TReport.Store(AFmt: TFormatter);
+begin
+  AFmt.Put(FA);
+  AFmt.Put(FB);
+  AFmt.Put(FC);
+  AFmt.Put(FA);
 end;
 
 end.

@@ -995,6 +995,11 @@ var
     minAccess floor. Emits at M's DECLARATION line so two envious methods of one class produce distinct
     findings. Measured before FP-F2 (MEASURE-ON 2026-12-04): 0 TP of 36 samples -- receivers were bound by bare
     member name (FieldByName / Add / Format matched an unrelated project class) and own fields were not counted. }
+  function SpotKey(const ARef: TReference): string;
+  begin
+    Result:= Format('%d:%d:%s', [ARef.StartLine, ARef.StartCol, LowerCase(ARef.NameText)]);
+  end;
+
   function ReceiverClass(AEnclId: Int64; const AHead: string): Int64;
   var
     Lst: TList<Int64>;
@@ -1016,6 +1021,7 @@ var
     Refs   : TArray<TReference>              ;
     R      : TReference                      ;
     OwnNames: TDictionary<string, Boolean>   ; { FP-F2: lower names of the class's own fields and methods }
+    CallSpots: TDictionary<string, Boolean>  ; { FP-F2: line:col:name of every call ref of the file }
     Tgt    : Int64                           ;
     Own    : TDictionary<Int64, Integer>     ; { method id -> own-class call count }
     Foreign: TDictionary<Int64, TDictionary<Int64, Integer>>; { method id -> (foreign class id -> count) }
@@ -1032,6 +1038,7 @@ var
     Foreign:= TDictionary<Int64, TDictionary<Int64, Integer>>.Create;
     try
       OwnNames:= TDictionary<string, Boolean>.Create;
+      CallSpots:= nil;
       try
         { the class's own state: its fields and methods and those of its project ancestors }
         var Cls: Int64:= AInfo.Id;
@@ -1045,9 +1052,14 @@ var
           if not ParentOf.TryGetValue(Cls, Cls) then Cls:= 0;
         end;
         Refs:= GetRefs(AInfo.FileId);
+        { a call `X.Foo(..)` is recorded twice, as a call and as a member access at the same spot: count it once }
+        CallSpots:= TDictionary<string, Boolean>.Create;
+        for R in Refs do
+          if SameText(R.Kind, REF_KIND_CALL) then CallSpots.AddOrSetValue(SpotKey(R), True);
         for R in Refs do
         begin
           if R.NameText = '' then Continue;
+          if SameText(R.Kind, REF_KIND_MEMBER) and CallSpots.ContainsKey(SpotKey(R)) then Continue;
           if not EnclosedByOwnMethod(AInfo, R.EnclosingSymbolId) then Continue;
           var Recv: string:= Trim(R.ReceiverText);
           var Head: string:= Recv;
@@ -1084,6 +1096,7 @@ var
           end;
         end;
       finally
+        CallSpots.Free;
         OwnNames.Free;
       end;
 

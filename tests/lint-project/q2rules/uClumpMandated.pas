@@ -20,6 +20,14 @@ type
     procedure ImageMouseDown(Sender: TObject; pShift: Integer; pX: Integer; pY: Integer);
   end;
 
+  { the Sender TYPES differ, so the shared group (pShift, pX, pY) does not carry Sender: each routine is still a handler }
+  TForm2 = class
+  published
+    procedure ImageMouseUp(Sender: TObject; pShift: Integer; pX: Integer; pY: Integer);
+    procedure GridMouseMove(Sender: TControl; pShift: Integer; pX: Integer; pY: Integer);
+    procedure ChartMouseUp(Sender: TComponent; pShift: Integer; pX: Integer; pY: Integer);
+  end;
+
   IPipeHandler = interface
     function HandleOpen(const pPayload: string; pSession: Integer; out pReply: string): Boolean;
     function HandleRead(const pPayload: string; pSession: Integer; out pReply: string): Boolean;
@@ -62,6 +70,21 @@ end;
 procedure TForm1.ImageMouseDown(Sender: TObject; pShift: Integer; pX: Integer; pY: Integer);
 begin
   GSink:= pShift * pX * pY;
+end;
+
+procedure TForm2.ImageMouseUp(Sender: TObject; pShift: Integer; pX: Integer; pY: Integer);
+begin
+  GSink:= pShift + pX - pY;
+end;
+
+procedure TForm2.GridMouseMove(Sender: TControl; pShift: Integer; pX: Integer; pY: Integer);
+begin
+  GSink:= pShift - pX + pY;
+end;
+
+procedure TForm2.ChartMouseUp(Sender: TComponent; pShift: Integer; pX: Integer; pY: Integer);
+begin
+  GSink:= pShift * pX + pY;
 end;
 
 function TPipeHandler.HandleOpen(const pPayload: string; pSession: Integer; out pReply: string): Boolean;

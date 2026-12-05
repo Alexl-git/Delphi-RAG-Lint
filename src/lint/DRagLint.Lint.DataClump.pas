@@ -51,6 +51,7 @@ const
   SEVERITY_HINT = 'hint';
   { FP-F2: the conventional first parameter of every VCL / FMX / DevExpress event type, 'name: type' lower case }
   SENDER_PARAM = 'sender:';
+  SENDER_NAME = 'Sender';
   OVERRIDE_DIRECTIVE = 'override';
   { FP-F2: a routine body of at most this many lines (header to end) that calls another routine of its group is a
     forwarding layer, not a carrier -- a one-statement wrapper is 4 lines, a guard plus the forward 6 }
@@ -72,7 +73,8 @@ begin
   end;
 end;
 
-{ True when the routine at ASite has a parameter list a contract fixes: an override, an interface method, or a
+{ True when the routine at ASite has a parameter list a contract fixes: an override, an event handler (a Sender
+  parameter), an interface method, or a
   method of a class that implements a project interface declaring the same name. Unknown sites answer False. }
 function ContractMandated(const AStore: ISymbolStore; const ASite: TMetricSite): Boolean;
 begin
@@ -81,6 +83,9 @@ begin
   begin
     if Sym.Kind not in [skMethod, skFunction, skProcedure] then Continue;
     if Sym.Directives.Contains(OVERRIDE_DIRECTIVE) then Exit(True);
+    { an event handler: the event type mandates the list even where handlers' Sender types differ, so the group's
+      shared parameters need not include Sender }
+    if AStore.FindChildSymbolByName(Sym.Id, SENDER_NAME).Kind = skParam then Exit(True);
     if Sym.ParentId <= 0 then Continue;
     var Owner: TSymbol:= AStore.GetSymbolById(Sym.ParentId);
     if Owner.Kind = skInterface then Exit(True);

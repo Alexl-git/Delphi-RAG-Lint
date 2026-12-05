@@ -15,3 +15,6 @@ feature-envy sample.pas:26
 # TReport.Save (decl line 28) calls Put 4x on AWriter: TLibWriter, a class outside the project, and reads its own
 # FA/FB/FC; TFormatter declares a Put too -> the receiver's declared type decides, not the name -> must NOT fire.
 !feature-envy sample.pas:28
+# TReport.Store (decl line 29) calls Put 4x on AFmt: TFormatter and reads its own FA/FB/FC/FA 4x: the index records
+# each AFmt.Put as a call AND a member access at the same spot -- counted once, 4 foreign is not > 4 own -> must NOT fire.
+!feature-envy sample.pas:29
