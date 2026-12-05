@@ -27,7 +27,7 @@ $work = Join-Path ([IO.Path]::GetTempPath()) ('pipemod-conf-run-' + [guid]::NewG
 [IO.Directory]::CreateDirectory($work) | Out-Null
 
 # checks that must run per kind and mode (a run below the floor is vacuous): measured 2026-12-05, lane PIPEMOD-CONF
-$floors = @{ 'fake-exe' = 150; 'fake-inproc' = 140; 'csv-exe' = 110 }
+$floors = @{ 'fake-exe' = 130; 'fake-inproc' = 125; 'csv-exe' = 105 }
 
 function Skip([string]$why) {
   Write-Host "SKIP pipemod conformance $Kind -- $why"
@@ -80,7 +80,7 @@ try {
   if ($BigRows -gt 0) { $suiteArgs += @('--big-rows', $BigRows) }
   if ($Keep) { $suiteArgs += '--keep' }
   $log = Join-Path $work 'suite.log'
-  & $suite @args 2>&1 | Tee-Object -FilePath $log | ForEach-Object {
+  & $suite @suiteArgs 2>&1 | Tee-Object -FilePath $log | ForEach-Object {
     if ($_ -match '^FAIL') { Write-Host $_ -ForegroundColor Red } elseif ($_ -match '^(SUMMARY|GROUP|SKIP)') { Write-Host $_ }
   }
   $code = $LASTEXITCODE

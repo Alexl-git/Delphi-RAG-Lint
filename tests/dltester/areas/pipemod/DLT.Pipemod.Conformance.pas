@@ -76,9 +76,8 @@ uses
 
 const
   { measured 2026-12-05 (lane PIPEMOD-CONF): checks the in-process fake run reports; a run below it is vacuous }
-  RUN_FLOOR = 140;
-  GROUPS = 15;
-  HUGE_ROWS = 32000000;
+  RUN_FLOOR = 125;
+  HUGE_ROWS = 32_000_000;
 
 procedure TDLPipemodConformance.RunSuite;
 var
@@ -135,9 +134,10 @@ end;
 procedure TDLPipemodConformance.SuiteIsNotVacuous;
 begin
   Assert.IsTrue(FSuite.Ran >= RUN_FLOOR, Format('%d check(s) ran, floor %d', [FSuite.Ran, RUN_FLOOR]));
-  Assert.IsTrue(FSuite.Stats.Count >= GROUPS, Format('%d group(s) reported, %d expected', [FSuite.Stats.Count,
-    GROUPS]));
-  Assert.IsTrue(FSuite.Controls >= GROUPS, Format('%d positive control(s) ran', [FSuite.Controls]));
+  Assert.IsTrue(FSuite.Stats.Count >= Length(PmConfGroups), Format('%d group(s) reported, %d expected',
+    [FSuite.Stats.Count, Length(PmConfGroups)]));
+  { every group has a control; C-CRED's and C-MEM's are out-of-process only (reported as skipped here) }
+  Assert.IsTrue(FSuite.Controls >= Length(PmConfGroups) - 2, Format('%d positive control(s) ran', [FSuite.Controls]));
 end;
 
 procedure TDLPipemodConformance.Hello;

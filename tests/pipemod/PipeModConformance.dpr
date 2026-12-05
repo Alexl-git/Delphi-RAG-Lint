@@ -33,8 +33,8 @@ const
   EXIT_GREEN = 0;
   EXIT_RED = 1;
   EXIT_USAGE = 2;
-  DEFAULT_HUGE_ROWS = 32000000;
-  DEFAULT_BIG_ROWS = 2000000;
+  DEFAULT_HUGE_ROWS = 32_000_000;
+  DEFAULT_BIG_ROWS = 2_000_000;
 
 var
   GKind, GExe, GScratch, GGroups, GResults, GVersion: string;
@@ -42,7 +42,7 @@ var
   GHugeRows, GBigRows: Int64;
   GSummary: string;
 
-procedure Usage(const pWhy: string);
+procedure Usage(const pWhy: string);  // dl:ok noreturn-contract@4923 -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: Usage is the console runner's bad-arguments exit (Halt 2); callers rely on it not returning
 begin
   Writeln(ErrOutput, 'PipeModConformance: ' + pWhy);
   Writeln(ErrOutput, 'usage: PipeModConformance --kind fake|csv (--exe <module exe> | --inproc) [--scratch <dir>] ' +
@@ -122,10 +122,8 @@ begin
       begin
         Result := FakeDriverFactory(pFaults);
       end;
-  if GKind = 'fake' then
-    VFixture := TPmConfFakeFixture.Create(GHugeRows)
-  else
-    VFixture := TPmConfCsvFixture.Create(GBigRows);
+  VFixture := if GKind = 'fake' then TPmConfFixture(TPmConfFakeFixture.Create(GHugeRows)) else
+    TPmConfCsvFixture.Create(GBigRows);
   VOptions := TPmConfOptions.Defaults(GScratch);
   VOptions.Groups := GGroups;
   VOptions.ExpectedVersion := GVersion;

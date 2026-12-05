@@ -19,8 +19,8 @@ uses
   System.SyncObjs,
   System.JSON,
   System.Generics.Collections,
-  DRagLint.PipeMod.Protocol,
-  DRagLint.PipeMod.Wire,
+  DRagLint.PipeMod.Protocol,  // dl:ok uses-global-census@de31 -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: constants only (protocol names, codes, defaults), no global variable
+  DRagLint.PipeMod.Wire,  // dl:ok uses-global-census@9da4 -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: constants only (protocol names, codes, defaults), no global variable
   DRagLint.PipeMod.Driver;
 
 const
@@ -30,6 +30,10 @@ const
   CONF_EXIT_MS = 10000;
   /// <summary>Exit code reported when a module did not exit in time (it is then killed).</summary>
   CONF_EXIT_HUNG = -1;
+  /// <summary>WaitFor: a message with any id.</summary>
+  CONF_ANY_ID = -2;
+  /// <summary>Close: the module gave no closed reply.</summary>
+  CONF_NO_CLOSED = -2;
 
 type
   /// <summary>What the frame pump delivers.</summary>
@@ -186,7 +190,7 @@ type
 
   /// <summary>A host speaking dl-data 1 to one session.</summary>
   /// <remarks>Owns the session. Every control message received is kept (Messages) for later assertions.</remarks>
-  TPmConfClient = class
+  TPmConfClient = class  // dl:ok high-response@3b03 -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: the host side of protocol dl-data 1 for the suite, one client per session by design
   private
     FSession: TPmConfSession;
     FNextId: Int64;
@@ -200,7 +204,7 @@ type
     FWatch: string;
     FWatchHits: Integer;
     FOutBytes: Int64;
-    FFirst: TPmConfEvent;
+    FFirstEvent: TPmConfEvent;
     FHaveFirst: Boolean;
     procedure Take(const pEvent: TPmConfEvent);
     function Pump(pTimeoutMs: Cardinal; out pEvent: TPmConfEvent): Boolean;
@@ -226,7 +230,7 @@ type
     function RequestText(const pJson: string; pTimeoutMs: Cardinal = 0): TJSONObject;
     /// <summary>Waits for a control message by name (an error always matches).</summary>
     /// <param name="pNames">Message names.</param>
-    /// <param name="pId">Required id; -2 = any.</param>
+    /// <param name="pId">Required id; CONF_ANY_ID = any.</param>
     /// <param name="pTimeoutMs">0 = the default timeout.</param>
     /// <returns>The message or nil.</returns>
     function WaitFor(const pNames: TArray<string>; pId: Int64; pTimeoutMs: Cardinal = 0): TJSONObject;
@@ -244,7 +248,7 @@ type
     /// <returns>False when the module no longer reads.</returns>
     function SendBatch(const pBatch: TPmConfBatch; pChunks: Integer = -1): Boolean;
     /// <summary>Ends the session in order: close, then the exit code.</summary>
-    /// <returns>The exit code (CONF_EXIT_HUNG when killed); -2 when close got no closed reply.</returns>
+    /// <returns>The exit code (CONF_EXIT_HUNG when killed); CONF_NO_CLOSED when close got no closed reply.</returns>
     function Close: Integer;
     /// <summary>Ends the input and waits for the exit code.</summary>
     /// <param name="pTimeoutMs">Longest wait.</param>
@@ -273,7 +277,7 @@ type
     /// <summary>Payload bytes received.</summary>
     property OutBytes: Int64 read FOutBytes;
     /// <summary>The first thing the module produced (valid when HaveFirst).</summary>
-    property FirstEvent: TPmConfEvent read FFirst;
+    property FirstEvent: TPmConfEvent read FFirstEvent;
     /// <summary>True once anything arrived.</summary>
     property HaveFirst: Boolean read FHaveFirst;
     /// <summary>Default reply timeout.</summary>
@@ -347,6 +351,9 @@ const
   ERR_CAP = 4 * 1024 * 1024;
   DRAIN_BUFFER = 65536;
   KILL_EXIT = 9;
+  BITS_PER_BYTE = 8;
+  WOW64_BITS = 32;
+  NATIVE64_BITS = 64;
 
 type
   { reads frames from the module's output into the inbox }
@@ -393,6 +400,7 @@ type
     constructor Create(const pFactory: TPipeModDriverFactory; pInRead, pOutWrite: THandle);
     destructor Destroy; override;
     function LogText: string;
+    procedure AddLog(const pLine: string);
   end;
 
   TPmConfInProcSession = class(TPmConfSession)
@@ -509,7 +517,7 @@ begin
   VCmd := QuoteArg(pExe);
   for var VArg in pArgs do
     VCmd := VCmd + ' ' + QuoteArg(VArg);
-  Result.CommandLine := VCmd;
+  Result.CommandLine := VCmd;  // dl:ok taint-command-injection@4f38 -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: test harness: starts the module exe named on the tester's own command line (the module under test); no shell, the path goes in lpApplicationName
   VSi := Default(TStartupInfo);
   VSi.cb := SizeOf(VSi);
   VSi.dwFlags := STARTF_USESTDHANDLES;
@@ -519,7 +527,7 @@ begin
   UniqueString(VCmd);
   SetEnvList(pEnv, VOld);
   try
-    VOk := CreateProcess(PChar(pExe), PChar(VCmd), nil, nil, True, CREATE_SUSPENDED or CREATE_NO_WINDOW, nil, nil, VSi,
+    VOk := CreateProcess(PChar(pExe), PChar(VCmd), nil, nil, True, CREATE_SUSPENDED or CREATE_NO_WINDOW, nil, nil, VSi,  // dl:ok taint-command-injection@07db -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: test harness: starts the module exe named on the tester's own command line (the module under test); no shell, the path goes in lpApplicationName
       VPi);
   finally
     RestoreEnv(VOld);
@@ -583,6 +591,7 @@ var
   VReader: TPipeModFrameReader;
   VEvent: TPmConfEvent;
   VBuffer: TBytes;
+  VDrained: Integer;
 begin
   VReader := TPipeModFrameReader.Create(FStream, PM_DEFAULT_MAX_FRAME);
   try
@@ -606,8 +615,9 @@ begin
           Push(VEvent);
           { the stream cannot be resynchronised: drain it so the module never blocks on a full pipe }
           SetLength(VBuffer, DRAIN_BUFFER);
-          while FStream.Read(VBuffer[0], DRAIN_BUFFER) > 0 do
-            ;
+          repeat
+            VDrained := FStream.Read(VBuffer[0], DRAIN_BUFFER);
+          until VDrained <= 0;
           VEvent := Default(TPmConfEvent);
           VEvent.Kind := ceEnd;
           Push(VEvent);
@@ -653,7 +663,7 @@ begin
         FLock.Leave;
       end;
     end;
-  except
+  except  // dl:ok try-except-swallowed@2189 -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: the error is kept in FError and printed by Text with the captured stream
     on E: Exception do
       FError := E.ClassName + ': ' + E.Message; { what was read stays readable through Text }
   end;
@@ -728,7 +738,7 @@ begin
   if FInputClosed then
     Exit(False);
   { built by hand so a malformed-frame test can send any type byte }
-  SetLength(VHeader, 8);
+  SetLength(VHeader, PM_FRAME_HEADER);
   VHeader[0] := Ord('D');
   VHeader[1] := Ord('L');
   VHeader[2] := pKind;
@@ -818,40 +828,33 @@ begin
 end;
 
 procedure TPmConfModuleThread.Execute;
-var
-  VLog: TStringList;
-  VLock: TCriticalSection;
 begin
-  VLog := FLog;
-  VLock := FLock;
   try
-    try
-      FCode := RunProtocol(FFactory, FInput, FOutput,
-        procedure(const pLine: string)
-        begin
-          VLock.Enter;
-          try
-            VLog.Add(pLine);
-          finally
-            VLock.Leave;
-          end;
-        end);
-    except
-      on E: Exception do
-      begin
-        FCode := CONF_EXIT_HUNG;
-        VLog.Add('RunProtocol raised ' + E.ClassName + ': ' + E.Message);
-      end;
+    FCode := RunProtocol(FFactory, FInput, FOutput, AddLog);
+  except
+    on E: Exception do
+    begin
+      FCode := CONF_EXIT_HUNG;
+      AddLog('RunProtocol raised ' + E.ClassName + ': ' + E.Message);
     end;
+  end;
+  { end of the module's output: the host pump sees EOF, as after a process exit; and of its input: a host blocked
+    writing a frame the module stopped reading (a refused oversize frame) gets a broken pipe, as after an exit }
+  FreeAndNil(FOutput);
+  CloseHandle(FOutWrite);
+  FOutWrite := 0;
+  FreeAndNil(FInput);
+  CloseHandle(FInRead);
+  FInRead := 0;
+end;
+
+procedure TPmConfModuleThread.AddLog(const pLine: string);
+begin
+  FLock.Enter;
+  try
+    FLog.Add(pLine);
   finally
-    { end of the module's output: the host pump sees EOF, as after a process exit; and of its input: a host blocked
-      writing a frame the module stopped reading (a refused oversize frame) gets a broken pipe, as after an exit }
-    FreeAndNil(FOutput);
-    CloseHandle(FOutWrite);
-    FOutWrite := 0;
-    FreeAndNil(FInput);
-    CloseHandle(FInRead);
-    FInRead := 0;
+    FLock.Leave;
   end;
 end;
 
@@ -933,7 +936,7 @@ end;
 
 function TPmConfInProcSession.Bitness: Integer;
 begin
-  Result := SizeOf(Pointer) * 8;
+  Result := SizeOf(Pointer) * BITS_PER_BYTE;
 end;
 
 function TPmConfInProcSession.IsProcess: Boolean;
@@ -1021,10 +1024,8 @@ var
 begin
   VCounters := Default(TProcessMemoryCounters);
   VCounters.cb := SizeOf(VCounters);
-  if GetProcessMemoryInfo(FProcess, @VCounters, SizeOf(VCounters)) then
-    Result := VCounters.PeakWorkingSetSize
-  else
-    Result := -1;
+  Result := if GetProcessMemoryInfo(FProcess, @VCounters, SizeOf(VCounters)) then Int64(VCounters.PeakWorkingSetSize)
+    else -1;
 end;
 
 function TPmConfProcSession.Bitness: Integer;
@@ -1032,10 +1033,7 @@ var
   VWow: BOOL;
 begin
   { a 64-bit OS is assumed (the build box): a WOW64 child is a 32-bit module }
-  if IsWow64Process(FProcess, VWow) and VWow then
-    Result := 32
-  else
-    Result := 64;
+  Result := if IsWow64Process(FProcess, VWow) and VWow then WOW64_BITS else NATIVE64_BITS;
 end;
 
 function TPmConfProcSession.IsProcess: Boolean;
@@ -1227,7 +1225,7 @@ procedure TPmConfClient.Take(const pEvent: TPmConfEvent);
 begin
   if not FHaveFirst then
   begin
-    FFirst := pEvent;
+    FFirstEvent := pEvent;
     FHaveFirst := True;
   end;
   case pEvent.Kind of
@@ -1288,7 +1286,7 @@ begin
       VMsg := FMessages[FConsumed];
       Inc(FConsumed);
       VName := PmMessageName(VMsg);
-      if (pId <> -2) and (PmMessageId(VMsg) <> pId) then
+      if (pId <> CONF_ANY_ID) and (PmMessageId(VMsg) <> pId) then
         Continue;
       if (VName = PM_T_ERROR) or (pNames = nil) then
         Exit(VMsg);
@@ -1309,7 +1307,7 @@ begin
       FFailure := Format('no reply within %d ms', [pTimeoutMs]);
       Exit(nil);
     end;
-    if not Pump(VLeft, VEvent) then
+    if not Pump(Cardinal(VLeft), VEvent) then { 0 < VLeft <= pTimeoutMs }
       Continue;
     if (VEvent.Kind = ceFrame) and (VEvent.Frame.Kind <> PM_FRAME_CONTROL) then
       Inc(FStrayFrames);
@@ -1327,7 +1325,7 @@ begin
     pMsg.AddPair('id', TJSONNumber.Create(VId));
     VSent := FSession.SendMsg(pMsg);
   finally
-    pMsg.Free;
+    pMsg.Free;  // dl:ok free-of-parameter@bb89 -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: ownership transfer by contract (documented on Request): every caller passes a freshly built message
   end;
   if not VSent and FEnded then
   begin
@@ -1361,7 +1359,7 @@ begin
       Inc(Result);
 end;
 
-function TPmConfClient.Read(const pRead: TPipeModRead; pMode: TPmConfReadMode; const pOnFrame: TPmConfFrameProc;
+function TPmConfClient.Read(const pRead: TPipeModRead; pMode: TPmConfReadMode; const pOnFrame: TPmConfFrameProc;  // dl:ok cyclomatic-complexity@0d62, cognitive-complexity@3392 -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: the read state machine of SPEC 3.4 (read-begin, R, B, read-end, error; decode or count) in one place, so the frame-order checks stay together; REVIEWED 2026-12-05 v167 PIPEMOD-CONF: same routine as the cyclomatic review: the SPEC 3.4 read state machine
   pTimeoutMs: Cardinal): TPmConfRead;
 var
   VId: Int64;
@@ -1422,7 +1420,8 @@ begin
           Result.Begun := True;
           try
             Result.Columns := PmColumnsFromJson(VMsg, 'columns');
-            VDecoder := TPipeModBatchReader.Create(Result.Columns);
+            if pMode = rmDecode then { rmCount: a stream too big to decode; frames are chained and counted only }
+              VDecoder := TPipeModBatchReader.Create(Result.Columns);
           except
             on E: Exception do
               Result.Failure := 'read-begin columns: ' + E.Message;
@@ -1514,7 +1513,7 @@ begin
                 on E: Exception do
                   Result.Failure := 'B frame refused by the host decoder: ' + E.Message;
               end
-            else
+            else if pMode = rmDecode then
               Result.Failure := 'a B frame that no row referenced';
           end;
       end;
@@ -1540,7 +1539,7 @@ begin
   VReply := RequestText('{"t":"close"}', CONF_EXIT_MS);
   Result := Finish;
   if (VReply = nil) or (PmMessageName(VReply) <> PM_T_CLOSED) then
-    Result := -2;
+    Result := CONF_NO_CLOSED;
 end;
 
 function TPmConfClient.Finish(pTimeoutMs: Cardinal): Integer;
@@ -1549,8 +1548,9 @@ begin
   Result := FSession.WaitExit(pTimeoutMs);
   { drain what is left so the pump can end }
   var VEvent: TPmConfEvent;
-  while not FEnded and Pump(POP_SLICE_MS, VEvent) do
-    ;
+  var VMore := not FEnded;
+  while VMore do
+    VMore := Pump(POP_SLICE_MS, VEvent) and not FEnded;
 end;
 
 end.

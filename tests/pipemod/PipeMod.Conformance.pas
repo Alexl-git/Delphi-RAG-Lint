@@ -1,4 +1,4 @@
-unit PipeMod.Conformance;
+unit PipeMod.Conformance;  // dl:ok unit-too-large@2277 -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: ONE check list by SPEC 7 (tests\pipemod\PipeMod.Conformance.pas); transports and descriptors are already split out (ConfSession, ConfFixtures)
 
 { drag-lint 1.67 lane PIPEMOD-CONF (SPEC-PIPEMOD section 7): the conformance suite every data module must pass --
   interface (IPipeModDriver in-process, protocol dl-data 1 out-of-process) + fake (dl-data-fake / TFakeDriver) + this
@@ -26,17 +26,21 @@ uses
   System.Classes,
   System.JSON,
   System.Generics.Collections,
-  DRagLint.PipeMod.Protocol,
-  DRagLint.PipeMod.Wire,
+  DRagLint.PipeMod.Protocol,  // dl:ok uses-global-census@de31 -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: constants only (protocol names, codes, defaults), no global variable
+  DRagLint.PipeMod.Wire,  // dl:ok uses-global-census@9da4 -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: constants only (protocol names, codes, defaults), no global variable
   DRagLint.PipeMod.Driver,
-  PipeMod.ConfSession,
+  PipeMod.ConfSession,  // dl:ok uses-global-census@dea1 -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: constants only (protocol names, codes, defaults), no global variable
   PipeMod.ConfFixtures;
 
 const
   /// <summary>The password the C-CRED checks hunt for in every byte the module emits.</summary>
   CONF_CANARY = 'Conf-Canary-Pw-8812';
+  /// <summary>C-MEM base: 64 MiB (SPEC 7).</summary>
+  CONF_MEM_BASE = Int64(67_108_864);
+  /// <summary>C-MEM: batches a module may hold besides its base.</summary>
+  CONF_MEM_BATCHES = 3;
   /// <summary>C-MEM bound: 64 MiB + 3 batches of 8 MiB (SPEC 7).</summary>
-  CONF_MEM_BOUND = Int64(64 + 3 * 8) * 1024 * 1024;
+  CONF_MEM_BOUND = CONF_MEM_BASE + CONF_MEM_BATCHES * PM_DEFAULT_MAX_BATCH_BYTES;
 
 type
   /// <summary>Fault switches / variation a check runs under (the positive controls).</summary>
@@ -109,7 +113,7 @@ type
   private
     FItems: TList<TPmConfOutcome>;
   public
-    /// <summary>Creates an empty sink.</summary>
+    /// <summary>Constructor: creates an empty sink.</summary>
     constructor Create;
     /// <summary>Frees the list.</summary>
     destructor Destroy; override;
@@ -159,7 +163,7 @@ type
   /// <summary>The conformance suite for one module.</summary>
   /// <remarks>Not thread-safe; one Run per instance. Uses only its scratch folder; never touches anything else on
   /// disk (the fixture it reads is the descriptor's, written by Prepare under the scratch folder).</remarks>
-  TPmConformance = class
+  TPmConformance = class  // dl:ok high-response@c2ef -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: the suite runs every SPEC 7 group against one module: one class by design
   private
     FTarget: TPmConfTarget;
     FFixture: TPmConfFixture;
@@ -201,6 +205,8 @@ type
     function BeginWrite(const pClient: TPmConfClient; const pTable: string; const pColumns: TArray<TPipeModColumn>;
       pFirstBatch: Cardinal; const pChain: string; out pWhy: string): Boolean;
     function SendAcked(const pClient: TPmConfClient; const pBatch: TPmConfBatch; out pWhy: string): Boolean;
+    function KilledAfterTwoAcks(const pFaults: TPmConfFaults; const pDir, pJob, pTable: string;
+      const pColumns: TArray<TPipeModColumn>; const pBatches: TArray<TPmConfBatch>; out pWhy: string): Boolean;
     function CliRun(const pArgs: TArray<string>; const pFaults: TPmConfFaults; out pStdout, pStderr: string): Integer;
     function ConnFile(const pConn: TJSONObject; const pTag: string): string;
     procedure GroupHello(const pFaults: TPmConfFaults; const pSink: TPmConfSink);
@@ -254,7 +260,7 @@ uses
   System.IOUtils,
   System.Hash,
   System.Math,
-  DRagLint.PipeMod.ModuleMain;
+  DRagLint.PipeMod.ModuleMain;  // dl:ok uses-global-census@ace6 -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: constants only (protocol names, codes, defaults), no global variable
 
 const
   G_HELLO = 'C-HELLO';
@@ -279,11 +285,14 @@ const
   HUGE_FRAME = 16 * 1024 * 1024;
   MIB = 1024 * 1024;
   SMALL_BATCH = 7;
-  BYTE_CAP = 512;
   WRITE_BATCH = 4;
   RESUME_BATCH = 2;
   EXPORT_BATCH = 8;
   MEM_SAMPLE_EVERY = 64;
+  TAIL_ROWS = 5;
+  { row index of the write session the target refuses: in batch 2 of [1-4] [5] [6-9] }
+  REFUSED_ROW = 6;
+  NO_AT_BATCH = -2;
   MISSING_TABLE = 'NO_SUCH_TABLE_CONF';
   SAMPLE = 'SAMPLE';
   NOKEY_SAMPLE = 'NOKEYS';
@@ -410,6 +419,16 @@ begin
   end;
 end;
 
+{ True when both objects carry the key with the same JSON value }
+function SameMember(const pA, pB: TJSONObject; const pKey: string): Boolean;
+var
+  VA, VB: TJSONValue;
+begin
+  VA := pA.GetValue(pKey);
+  VB := pB.GetValue(pKey);
+  Result := (VA <> nil) and (VB <> nil) and (VA.ToJSON = VB.ToJSON);
+end;
+
 function ZeroChain: string;
 begin
   Result := StringOfChar('0', 64);
@@ -481,6 +500,7 @@ end;
 
 function TPmConfSink.Find(const pName: string; out pOutcome: TPmConfOutcome): Boolean;
 begin
+  pOutcome := Default(TPmConfOutcome);
   for var VItem in FItems do
     if VItem.Name = pName then
     begin
@@ -854,10 +874,26 @@ begin
     pWhy := Format('batch %d: the module no longer reads', [pBatch.Number]);
     Exit(False);
   end;
-  VAck := pClient.WaitFor([PM_T_ACK], -2);
+  VAck := pClient.WaitFor([PM_T_ACK], CONF_ANY_ID);
   Result := IsMsg(VAck, PM_T_ACK) and (PmInt(VAck, 'batch', -1) = pBatch.Number);
   if not Result then
     pWhy := Format('batch %d: %s', [pBatch.Number, Why(VAck, pClient)]);
+end;
+
+{ a write session of job pJob on pDir that wrote batches 0 and 1 of pTable (both acknowledged); then the host is killed }
+function TPmConformance.KilledAfterTwoAcks(const pFaults: TPmConfFaults; const pDir, pJob, pTable: string;
+  const pColumns: TArray<TPipeModColumn>; const pBatches: TArray<TPmConfBatch>; out pWhy: string): Boolean;
+var
+  VClient: TPmConfClient;
+begin
+  Result := StartWrite(pFaults, pDir, pJob, VClient, pWhy);
+  try
+    Result := Result and BeginWrite(VClient, pTable, pColumns, 0, '', pWhy) and SendAcked(VClient, pBatches[0], pWhy)
+      and SendAcked(VClient, pBatches[1], pWhy);
+    VClient.Session.Kill;
+  finally
+    FreeAndNil(VClient);
+  end;
 end;
 
 function TPmConformance.WriteTable(const pClient: TPmConfClient; const pTable: string;
@@ -867,7 +903,7 @@ var
   VEnd, VReply: TJSONObject;
   VRows: Int64;
 begin
-  if not BeginWrite(pClient, pTable, pColumns, if pFrom <= High(pBatches) then pBatches[pFrom].Number else 0,
+  if not BeginWrite(pClient, pTable, pColumns, if InRange(pFrom, 0, High(pBatches)) then pBatches[pFrom].Number else 0,
     pStartChain, pWhy) then
     Exit(False);
   for var i := pFrom to High(pBatches) do
@@ -889,7 +925,7 @@ begin
     Result := NewDir(pTag) + '.json';
     TFile.WriteAllText(Result, pConn.ToJSON, TEncoding.UTF8);
   finally
-    pConn.Free;
+    pConn.Free;  // dl:ok free-of-parameter@e5e1 -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: ownership transfer by contract: the conn object goes into the open message, which Request frees
   end;
 end;
 
@@ -995,7 +1031,7 @@ begin
     VCode := VClient.Close;
     pSink.Add('closed-exit-0', VCode = PM_EXIT_OK, Format('close gave exit %d (-2 = no closed reply)', [VCode]));
   finally
-    VClient.Free;
+    FreeAndNil(VClient);
   end;
 end;
 
@@ -1025,12 +1061,12 @@ var
         Exit;
       end;
       pSend(VC);
-      VErr := VC.WaitFor([PM_T_ERROR], -2);
+      VErr := VC.WaitFor([PM_T_ERROR], CONF_ANY_ID);
       VExit := VC.Finish;
       pSink.Add(pName, (ErrorOf(VErr) = E_PROTOCOL) and (VExit = EXIT_PROTOCOL),
         Format('%s, exit %d (want E_PROTOCOL, exit 2)', [Why(VErr, VC), VExit]));
     finally
-      VC.Free;
+      FreeAndNil(VC);
     end;
   end;
 
@@ -1056,12 +1092,12 @@ begin
     pSink.Add('alive-after-unknown', VAlive, 'count after the unknown message: ' + VClient.Failure);
     VRead := VClient.Read(ReadOf(FFixture.KeyedTable));
     VCode := VClient.Close;
-    pSink.Add('frames-well-formed', (VClient.BadFrames.Count = 0) and (VClient.StrayFrames = 0) and VRead.Done and
+    pSink.Add('frames-well-formed', (VClient.BadFrames.Count = 0) and (VClient.StrayFrames = 0) and VRead.Done and  // dl:ok boolean-expression-complexity@8b5d -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: one outcome = the conjunction of the protocol facts the check asserts; its detail text names each
       (VRead.Failure = '') and (VRead.RowsBeforeBegin = 0) and (VCode = PM_EXIT_OK), Format('bad [%s], stray %d, ' +
       'read done %s (%s), R before read-begin %d, exit %d', [VClient.BadFrames.CommaText, VClient.StrayFrames,
       BoolToStr(VRead.Done, True), VRead.Failure, VRead.RowsBeforeBegin, VCode]));
   finally
-    VClient.Free;
+    FreeAndNil(VClient);
   end;
   { session 2: a negotiated 1 MiB max_frame is honoured; a larger host frame is refused }
   VClient := Spawn(pFaults);
@@ -1075,7 +1111,7 @@ begin
       '%s), largest payload %d', [BoolToStr(VRead.Done, True), VRead.ErrorCode, VRead.Failure, VRead.MaxPayload]));
     VClient.Close;
   finally
-    VClient.Free;
+    FreeAndNil(VClient);
   end;
   { session 3: a host frame over the negotiated max_frame is refused (its own session: independent of the read) }
   VClient := Spawn(pFaults);
@@ -1088,12 +1124,12 @@ begin
     finally
       VReply.Free;
     end;
-    VReply := VClient.WaitFor([PM_T_ERROR], -2);
+    VReply := VClient.WaitFor([PM_T_ERROR], CONF_ANY_ID);
     VCode := VClient.Finish;
     pSink.Add('oversize-frame-refused', (ErrorOf(VReply) = E_PROTOCOL) and (VCode = EXIT_PROTOCOL),
       Format('%s, exit %d', [Why(VReply, VClient), VCode]));
   finally
-    VClient.Free;
+    FreeAndNil(VClient);
   end;
   Refused('unknown-type-refused',
     procedure(pC: TPmConfClient)
@@ -1128,7 +1164,7 @@ begin
   begin
     for var VSpec in FFixture.Tables do
       pSink.Add('list.' + VSpec.Name, False, VWhy);
-    VClient.Free;
+    FreeAndNil(VClient);
     Exit;
   end;
   try
@@ -1185,13 +1221,13 @@ begin
       (CountRows(VClient, FFixture.KeyedTable) >= 0), Why(VReply, VClient) + ' (want E_NO_TABLE, module alive)');
     VClient.Close;
   finally
-    VClient.Free;
+    FreeAndNil(VClient);
   end;
 end;
 
 { ---- C-READ ---- }
 
-procedure TPmConformance.GroupRead(const pFaults: TPmConfFaults; const pSink: TPmConfSink);
+procedure TPmConformance.GroupRead(const pFaults: TPmConfFaults; const pSink: TPmConfSink);  // dl:ok cyclomatic-complexity@2fe3 -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: one SPEC 7 group = one check list; every named check reports in place, also when an earlier step failed
 var
   VClient: TPmConfClient;
   VWhy, VDetail: string;
@@ -1203,11 +1239,14 @@ var
   VReply: TJSONObject;
   VBatches: Integer;
   VNames: TArray<string>;
+  VCap, VAcc, VInBatch: Integer;
+  VExpected, VGot: string;
+  VProblems: TArray<string>;
 begin
   if not StartRead(pFaults, VClient, VWhy) then
   begin
     pSink.Add('read.' + FFixture.KeyedTable, False, VWhy);
-    VClient.Free;
+    FreeAndNil(VClient);
     Exit;
   end;
   try
@@ -1226,7 +1265,7 @@ begin
       if VOk then
         VOk := CompareRows(VSpec, VRead.Rows, 1, VDetail);
       pSink.Add('read.' + VTable, VOk, VDetail);
-      pSink.Add('read-end.' + VTable, VRead.Done and (VRead.EndRows = VRead.RowCount) and
+      pSink.Add('read-end.' + VTable, VRead.Done and (VRead.EndRows = VRead.RowCount) and  // dl:ok boolean-expression-complexity@387e -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: one outcome = the conjunction of the protocol facts the check asserts; its detail text names each
         (VRead.EndBatches = Length(VRead.BatchRows)) and (VRead.EndChain = VRead.HostChain) and
         (VRead.EndId = VRead.RequestId) and (VRead.RowsBeforeBegin = 0), Format('read-end rows %d batches %d chain %s ' +
         'id %d; host: rows %d batches %d chain %s id %d', [VRead.EndRows, VRead.EndBatches, VRead.EndChain,
@@ -1253,7 +1292,7 @@ begin
         VRead.Failure + ' (want E_UNSUPPORTED)');
     end;
     { skip_rows: exactly the tail }
-    VSkip := Max(0, VSpec.Rows - 5);
+    VSkip := Max(0, VSpec.Rows - TAIL_ROWS);
     VRequest := ReadOf(FFixture.KeyedTable);
     VRequest.SkipRows := VSkip;
     VRead := VClient.Read(VRequest);
@@ -1272,32 +1311,51 @@ begin
     pSink.Add('batch-rows', VOk, Format('%d batch(es) for batch_rows %d, expected %d, numbered from 0 (%s)',
       [Length(VSmall.BatchRows), SMALL_BATCH, VBatches, VSmall.Failure]));
     { max_batch_bytes: a batch closes once it passes the cap (so at most one row over it) }
+    { the boundaries are a function of the encoded bytes (SPEC 3.4): a batch closes once its payload (header
+      included) reaches the cap. A read with batch_rows 1 gives every row's encoded size, so the batch sequence under
+      a cap of one largest row is predictable exactly. }
     VOne := VClient.Read(ReadOf(FFixture.KeyedTable, 1));
     VMaxRow := 0;
     for var VSize in VOne.PayloadSizes do
       VMaxRow := Max(VMaxRow, VSize - PM_ROWS_HEADER);
+    VCap := Integer(VMaxRow) + PM_ROWS_HEADER + 1;
+    VExpected := '';
+    VAcc := PM_ROWS_HEADER;
+    VInBatch := 0;
+    for var VSize in VOne.PayloadSizes do
+    begin
+      Inc(VAcc, VSize - PM_ROWS_HEADER);
+      Inc(VInBatch);
+      if VAcc >= VCap then
+      begin
+        VExpected := VExpected + IntToStr(VInBatch) + ' ';
+        VAcc := PM_ROWS_HEADER;
+        VInBatch := 0;
+      end;
+    end;
+    if VInBatch > 0 then
+      VExpected := VExpected + IntToStr(VInBatch) + ' ';
     VRequest := ReadOf(FFixture.KeyedTable);
-    VRequest.MaxBatchBytes := BYTE_CAP;
+    VRequest.MaxBatchBytes := VCap;
     VCapped := VClient.Read(VRequest);
-    VOk := VOne.Done and VCapped.Done and (Length(VCapped.BatchRows) > 1) and (VCapped.RowCount = VSpec.Rows);
-    for var VSize in VCapped.PayloadSizes do
-      VOk := VOk and (VSize - PM_ROWS_HEADER < BYTE_CAP + VMaxRow);
-    pSink.Add('max-batch-bytes', VOk, Format('%d batch(es) for max_batch_bytes %d (largest row %d bytes, payloads ' +
-      '%s)', [Length(VCapped.BatchRows), BYTE_CAP, VMaxRow, VCapped.Failure]));
+    VGot := '';
+    for var VCount in VCapped.BatchRows do
+      VGot := VGot + IntToStr(VCount) + ' ';
+    VOk := VOne.Done and VCapped.Done and (VCapped.RowCount = VSpec.Rows) and (VGot = VExpected) and  // dl:ok boolean-expression-complexity@2072 -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: one outcome = the conjunction of the protocol facts the check asserts; its detail text names each
+      ((VSpec.Rows < 2) or (Length(VCapped.BatchRows) > 1));
+    pSink.Add('max-batch-bytes', VOk, Format('max_batch_bytes %d: batch row counts [%s], expected [%s] (%s %s)',
+      [VCap, Trim(VGot), Trim(VExpected), VCapped.ErrorCode, VCapped.Failure]));
     { checksum = the chain of the same read, no rows travel }
     VReply := Checksum(VClient, FFixture.KeyedTable, SMALL_BATCH);
     pSink.Add('checksum', IsMsg(VReply, PM_T_CHECKSUMMED) and (PmStr(VReply, 'chain') = VSmall.EndChain) and
       (PmInt(VReply, 'rows', -1) = VSpec.Rows), Why(VReply, VClient) + ' vs read chain ' + VSmall.EndChain);
     { count }
-    VOk := True;
-    VDetail := '';
+    VProblems := nil;
     for var VItem in FFixture.Tables do
       if VItem.CheckAll and (CountRows(VClient, VItem.Name) <> VItem.Rows) then
-      begin
-        VOk := False;
-        VDetail := VDetail + Format('%s: %d, expected %d; ', [VItem.Name, CountRows(VClient, VItem.Name), VItem.Rows]);
-      end;
-    pSink.Add('count', VOk, VDetail);
+        VProblems := VProblems + [Format('%s: %d, expected %d', [VItem.Name, CountRows(VClient, VItem.Name),
+          VItem.Rows])];
+    pSink.Add('count', VProblems = nil, string.Join('; ', VProblems));
     { blob chunks }
     if FFixture.BlobTable = '' then
       pSink.Skip('blob-chunks', 'the fixture has no blob table')
@@ -1326,7 +1384,7 @@ begin
     pSink.Add('missing-table-refused', VRead.ErrorCode = E_NO_TABLE, 'got ' + VRead.ErrorCode + ' ' + VRead.Failure);
     VClient.Close;
   finally
-    VClient.Free;
+    FreeAndNil(VClient);
   end;
 end;
 
@@ -1352,7 +1410,7 @@ begin
     for var VName in TArray<string>.Create('write-ready', 'acks', 'write-done', 'count-after-write', 'read-back-types',
       'read-back-values') do
       pSink.Add(VName, False, VWhy);
-    VClient.Free;
+    FreeAndNil(VClient);
     Exit;
   end;
   try
@@ -1365,7 +1423,7 @@ begin
       if VAcksOk then
       begin
         VClient.SendBatch(VBatch);
-        VAck := VClient.WaitFor([PM_T_ACK], -2);
+        VAck := VClient.WaitFor([PM_T_ACK], CONF_ANY_ID);
         Inc(VRows, VBatch.Rows);
         VAcksOk := IsMsg(VAck, PM_T_ACK) and (PmInt(VAck, 'batch', -1) = VBatch.Number) and
           (PmInt(VAck, 'rows_total', -1) = VRows);
@@ -1384,7 +1442,7 @@ begin
     pSink.Add('count-after-write', VRows = Length(PmConfSampleRows), Format('count %d', [VRows]));
     VClient.Close;
   finally
-    VClient.Free;
+    FreeAndNil(VClient);
   end;
   if StartRead(pFaults, VClient, VWhy, FFixture.ReadBackConn(VDir)) then
     try
@@ -1409,16 +1467,16 @@ begin
       pSink.Add('read-back-values', VOk, VDetail);
       VClient.Close;
     finally
-      VClient.Free;
+      FreeAndNil(VClient);
     end
   else
   begin
     pSink.Add('read-back-types', False, VWhy);
     pSink.Add('read-back-values', False, VWhy);
-    VClient.Free;
+    FreeAndNil(VClient);
   end;
   { W2: E_ROW rolls back the refused batch only (row 6 = batch 2 of [1-4] [5] [6-9]) }
-  VRefusal := FFixture.RowRefusalConn(6);
+  VRefusal := FFixture.RowRefusalConn(REFUSED_ROW);
   if VRefusal = '' then
     pSink.Skip('e-row-rolls-back-batch', 'the kind has no row its target refuses')
   else
@@ -1432,27 +1490,24 @@ begin
       try
         VOk := SendAcked(VClient, VBatches[0], VWhy) and SendAcked(VClient, VBatches[1], VWhy);
         VClient.SendBatch(VBatches[2]);
-        VReply := VClient.WaitFor([PM_T_ACK], -2);
+        VReply := VClient.WaitFor([PM_T_ACK], CONF_ANY_ID);
         VRows := CountRows(VClient, SAMPLE);
         pSink.Add('e-row-rolls-back-batch', VOk and (ErrorOf(VReply) = E_ROW) and
           (VRows = PmConfRowsOf(VBatches, 0, 1)), Format('%s; batch 2: %s; count %d, expected %d', [VWhy,
           Why(VReply, VClient), VRows, PmConfRowsOf(VBatches, 0, 1)]));
         VClient.Close;
       finally
-        VClient.Free;
+        FreeAndNil(VClient);
       end
     else
     begin
       pSink.Add('e-row-rolls-back-batch', False, VWhy);
-      VClient.Free;
+      FreeAndNil(VClient);
     end;
   end;
   { W3: the host is killed after ack 1: a new session of the job finds exactly batches 0..1 }
   VDir := NewDir('kill');
-  VOk := StartWrite(pFaults, VDir, 'conf-w3', VClient, VWhy) and BeginWrite(VClient, SAMPLE, PmConfSampleColumns, 0,
-    '', VWhy) and SendAcked(VClient, VBatches[0], VWhy) and SendAcked(VClient, VBatches[1], VWhy);
-  VClient.Session.Kill;
-  VClient.Free;
+  VOk := KilledAfterTwoAcks(pFaults, VDir, 'conf-w3', SAMPLE, PmConfSampleColumns, VBatches, VWhy);
   if VOk and StartWrite(pFaults, VDir, 'conf-w3', VClient, VWhy) then
     try
       VRows := CountRows(VClient, SAMPLE);
@@ -1460,12 +1515,12 @@ begin
         [VRows, PmConfRowsOf(VBatches, 0, 1)]));
       VClient.Close;
     finally
-      VClient.Free;
+      FreeAndNil(VClient);
     end
   else
   begin
     pSink.Add('kill-after-ack-keeps-acked', False, VWhy);
-    VClient.Free;
+    FreeAndNil(VClient);
   end;
   { W4: write-end with another row count / another chain = E_CHECKSUM }
   if StartWrite(pFaults, NewDir('mismatch'), 'conf-w4', VClient, VWhy) then
@@ -1485,13 +1540,13 @@ begin
       end;
       VClient.Close;
     finally
-      VClient.Free;
+      FreeAndNil(VClient);
     end
   else
   begin
     pSink.Add('write-end-rows-mismatch', False, VWhy);
     pSink.Add('write-end-chain-mismatch', False, VWhy);
-    VClient.Free;
+    FreeAndNil(VClient);
   end;
 end;
 
@@ -1521,7 +1576,7 @@ var
         pCut(VC);
       VC.Session.Kill;
     finally
-      VC.Free;
+      FreeAndNil(VC);
     end;
   end;
 
@@ -1558,7 +1613,7 @@ var
       if VW <> '' then
         pHow := pHow + ' -- ' + VW;
     finally
-      VC.Free;
+      FreeAndNil(VC);
     end;
   end;
 
@@ -1582,10 +1637,10 @@ begin
         VChainNk := PmStr(VReply, 'chain');
       VClient.Close;
     finally
-      VClient.Free;
+      FreeAndNil(VClient);
     end
   else
-    VClient.Free;
+    FreeAndNil(VClient);
   pSink.Add('uninterrupted', (VChainA <> '') and (VChainNk <> '') and (VChainA = PmConfChainOf(SAMPLE, VBatches, 0,
     High(VBatches))), VWhy + ' chain ' + VChainA + ' vs host ' + PmConfChainOf(SAMPLE, VBatches, 0, High(VBatches)));
   { R1: killed after ack 1 }
@@ -1621,10 +1676,7 @@ begin
     'uninterrupted %s', [VFinal, VChainA]));
   { R4: a table without a key restarts: truncate + reload equals the uninterrupted run }
   VDir := NewDir('resume-e');
-  VOk := StartWrite(pFaults, VDir, 'conf-re', VClient, VWhy) and BeginWrite(VClient, NOKEY_SAMPLE, PmConfNoKeyColumns,
-    0, '', VWhy) and SendAcked(VClient, VNoKey[0], VWhy) and SendAcked(VClient, VNoKey[1], VWhy);
-  VClient.Session.Kill;
-  VClient.Free;
+  VOk := KilledAfterTwoAcks(pFaults, VDir, 'conf-re', NOKEY_SAMPLE, PmConfNoKeyColumns, VNoKey, VWhy);
   if VOk and StartWrite(pFaults, VDir, 'conf-re', VClient, VWhy) then
     try
       VReply := VClient.RequestText('{"t":"truncate","table":"' + NOKEY_SAMPLE + '"}');
@@ -1637,13 +1689,13 @@ begin
         (PmStr(VReply, 'chain') = VChainNk), VWhy + ' ' + Why(VReply, VClient) + ' vs ' + VChainNk);
       VClient.Close;
     finally
-      VClient.Free;
+      FreeAndNil(VClient);
     end
   else
   begin
     pSink.Add('no-key.truncate-empties', False, VWhy);
     pSink.Add('no-key.restart-equals-uninterrupted', False, VWhy);
-    VClient.Free;
+    FreeAndNil(VClient);
   end;
   { R5: the source side -- a read restarted at a row count continues the chain (3.8 step 5) }
   if StartRead(pFaults, VClient, VWhy) then
@@ -1669,12 +1721,12 @@ begin
       VCount := CountRows(VClient, FFixture.KeyedTable);
       VClient.Close;
     finally
-      VClient.Free;
+      FreeAndNil(VClient);
     end
   else
   begin
     pSink.Add('read-resume.chain-continues', False, VWhy);
-    VClient.Free;
+    FreeAndNil(VClient);
     VCount := -1;
   end;
   pSink.Add('source-count-stable', VCount = FFixture.Table(FFixture.KeyedTable).Rows, Format('count %d, the fixture ' +
@@ -1730,12 +1782,12 @@ begin
       VCode := VClient.Close;
       pSink.Add('read.exit-0', VCode = PM_EXIT_OK, Format('exit %d', [VCode]));
     finally
-      VClient.Free;
+      FreeAndNil(VClient);
     end
   else
   begin
     pSink.Add('read.cancelled', False, VWhy);
-    VClient.Free;
+    FreeAndNil(VClient);
   end;
   { write }
   if not HasCap(PM_CAP_WRITE_NEW) then
@@ -1756,21 +1808,21 @@ begin
         VMsg.Free;
       end;
       VReply := VClient.WaitFor([PM_T_CANCELLED], VCancelId, CANCEL_MS);
-      VAt := if IsMsg(VReply, PM_T_CANCELLED) then PmInt(VReply, 'at_batch', -2) else -2;
+      VAt := if IsMsg(VReply, PM_T_CANCELLED) then PmInt(VReply, 'at_batch', NO_AT_BATCH) else NO_AT_BATCH;
       pSink.Add('write.cancelled', VOk and InRange(VAt, 0, 1), Format('%s; %s, at_batch %d (want 0 or 1)', [VWhy,
         Why(VReply, VClient), VAt]));
       VCount := CountRows(VClient, SAMPLE);
-      pSink.Add('write.nothing-uncommitted', (VAt >= 0) and (VCount = PmConfRowsOf(VBatches, 0, VAt)),
+      pSink.Add('write.nothing-uncommitted', (VAt >= 0) and (VCount = PmConfRowsOf(VBatches, 0, Integer(VAt))),
         Format('count %d after cancelled at_batch %d', [VCount, VAt]));
       VCode := VClient.Close;
       pSink.Add('write.exit-0', VCode = PM_EXIT_OK, Format('exit %d', [VCode]));
     finally
-      VClient.Free;
+      FreeAndNil(VClient);
     end
   else
   begin
     pSink.Add('write.cancelled', False, VWhy);
-    VClient.Free;
+    FreeAndNil(VClient);
   end;
 end;
 
@@ -1785,10 +1837,8 @@ var
   VWhy: string;
 begin
   { the variation 'open-write-new' is the positive control: the same verbs on a write-new connection are allowed }
-  if pFaults.Variant = 'open-write-new' then
-    VOk := StartWrite(pFaults, NewDir('ro-control'), 'conf-ro', VClient, VWhy)
-  else
-    VOk := StartRead(pFaults, VClient, VWhy);
+  VOk := if pFaults.Variant = 'open-write-new' then StartWrite(pFaults, NewDir('ro-control'), 'conf-ro', VClient, VWhy)
+    else StartRead(pFaults, VClient, VWhy);
   try
     if not VOk then
     begin
@@ -1811,7 +1861,7 @@ begin
     pSink.Add('alive-after-refusals', CountRows(VClient, FFixture.KeyedTable) >= 0, VClient.Failure);
     VClient.Close;
   finally
-    VClient.Free;
+    FreeAndNil(VClient);
   end;
   if HasCap(PM_CAP_WRITE_NEW) then
     pSink.Skip('write-new-open-refused', 'the kind has write-new')
@@ -1823,7 +1873,7 @@ begin
       VReply := OpenWith(VClient, PM_CAP_WRITE_NEW, FFixture.WriteConn(NewDir('ro')), pFaults, Job('conf-ro'));
       pSink.Add('write-new-open-refused', ErrorOf(VReply) = E_READ_ONLY, Why(VReply, VClient));
     finally
-      VClient.Free;
+      FreeAndNil(VClient);
     end;
   end;
 end;
@@ -1850,7 +1900,7 @@ var
         Result := TJSONObject(Result.Clone);
       VC.Close;
     finally
-      VC.Free;
+      FreeAndNil(VC);
     end;
   end;
 
@@ -1895,7 +1945,7 @@ begin
         WRITE_BATCH), 0, '', VWhy);
     VClient.Close;
   finally
-    VClient.Free;
+    FreeAndNil(VClient);
   end;
   Refusal('create-new-existing', VDir, 'conf-own', True);
   VReply := TryOpen(VDir, 'conf-own', False);
@@ -1948,7 +1998,7 @@ begin
     VStderr := VStderr + VClient.Session.StderrText;
     VCommand := VCommand + VClient.Session.CommandLine;
   finally
-    VClient.Free;
+    FreeAndNil(VClient);
   end;
   { an open that fails on a path holding the password: the error must be scrubbed }
   VConn := FFixture.BadOpenConn(TPath.Combine(FOptions.ScratchDir, 'missing-' + CONF_CANARY));
@@ -1964,12 +2014,12 @@ begin
     VStderr := VStderr + VClient.Session.StderrText;
     VCommand := VCommand + VClient.Session.CommandLine;
   finally
-    VClient.Free;
+    FreeAndNil(VClient);
   end;
   pSink.Add('session-worked', VOk, VWhy);
   pSink.Add('frames-clean', VHits = 0, Format('the password is in %d frame(s)', [VHits]));
-  pSink.Add('stderr-clean', Pos(CONF_CANARY, VStderr) = 0, 'the password is in the module''s stderr / log');
-  pSink.Add('command-line-clean', Pos(CONF_CANARY, VCommand) = 0, 'the password is on a command line');
+  pSink.Add('stderr-clean', not VStderr.Contains(CONF_CANARY), 'the password is in the module''s stderr / log');
+  pSink.Add('command-line-clean', not VCommand.Contains(CONF_CANARY), 'the password is on a command line');
 end;
 
 { ---- C-TMP ---- }
@@ -2008,7 +2058,7 @@ begin
       end;
       VClient.Close;
     finally
-      VClient.Free;
+      FreeAndNil(VClient);
     end;
     if HasCap(PM_CAP_WRITE_NEW) then
     begin
@@ -2019,7 +2069,7 @@ begin
           PmConfSampleColumns, PmConfEncodeBatches(PmConfSampleColumns, PmConfSampleRows, WRITE_BATCH), 0, '', VWhy);
         VClient.Close;
       finally
-        VClient.Free;
+        FreeAndNil(VClient);
       end;
     end;
   finally
@@ -2053,12 +2103,12 @@ begin
       VCode := VClient.Finish;
       pSink.Add('input-end-exits-3', VCode = EXIT_DIED, Format('exit %d after the input ended without close', [VCode]));
     finally
-      VClient.Free;
+      FreeAndNil(VClient);
     end
   else
   begin
     pSink.Add('input-end-exits-3', False, VWhy);
-    VClient.Free;
+    FreeAndNil(VClient);
   end;
   if StartRead(pFaults, VClient, VWhy) then
     try
@@ -2067,12 +2117,12 @@ begin
       pSink.Add('close-exits-0', VRead.Done and (VCode = PM_EXIT_OK), Format('read %s %s %s, close exit %d',
         [BoolToStr(VRead.Done, True), VRead.ErrorCode, VRead.Failure, VCode]));
     finally
-      VClient.Free;
+      FreeAndNil(VClient);
     end
   else
   begin
     pSink.Add('close-exits-0', False, VWhy);
-    VClient.Free;
+    FreeAndNil(VClient);
   end;
   VClient := Spawn(pFaults);
   try
@@ -2081,7 +2131,7 @@ begin
     pSink.Add('protocol-error-exits-2', (ErrorOf(VReply) = E_PROTOCOL) and (VCode = EXIT_PROTOCOL),
       Format('open before hello: %s, exit %d', [Why(VReply, VClient), VCode]));
   finally
-    VClient.Free;
+    FreeAndNil(VClient);
   end;
 end;
 
@@ -2106,7 +2156,7 @@ begin
       (PmInt(VReply, 'protocol', -1) >= PM_PROTOCOL), Why(VReply, VClient));
     VClient.Close;
   finally
-    VClient.Free;
+    FreeAndNil(VClient);
   end;
   VClient := Spawn(pFaults);
   try
@@ -2115,7 +2165,7 @@ begin
     pSink.Add('old-host-refused', (ErrorOf(VReply) = E_PROTOCOL_VERSION) and (VCode = EXIT_PROTOCOL),
       Format('%s, exit %d (want E_PROTOCOL_VERSION, exit 2)', [Why(VReply, VClient), VCode]));
   finally
-    VClient.Free;
+    FreeAndNil(VClient);
   end;
 end;
 
@@ -2131,7 +2181,7 @@ var
   VOk: Boolean;
   VExported: TArray<string>;
   VDescriptor: TJSONValue;
-  VArgs: TArray<string>;
+  VArgs, VProblems: TArray<string>;
 begin
   { --caps --json = the hello of a protocol session }
   VClient := Spawn(pFaults);
@@ -2142,13 +2192,8 @@ begin
     try
       VOk := (VCode = PM_EXIT_OK) and (VCaps is TJSONObject) and IsMsg(VHello, PM_T_HELLO);
       if VOk then
-        for var VKey in TArray<string>.Create('kind', 'module_version') do
-          VOk := VOk and (PmStr(TJSONObject(VCaps), VKey) = PmStr(VHello, VKey));
-      if VOk then
-        for var VKey in TArray<string>.Create('protocol', 'protocol_min', 'bitness') do
-          VOk := VOk and (PmInt(TJSONObject(VCaps), VKey, -1) = PmInt(VHello, VKey, -2));
-      if VOk then
-        VOk := string.Join(' ', PmStrArray(TJSONObject(VCaps), 'caps')) = string.Join(' ', PmStrArray(VHello, 'caps'));
+        for var VKey in TArray<string>.Create('kind', 'module_version', 'protocol', 'protocol_min', 'bitness', 'caps') do
+          VOk := VOk and SameMember(TJSONObject(VCaps), VHello, VKey);
       pSink.Add('caps-json-equals-hello', VOk, Format('exit %d, --caps --json: %s; hello: %s', [VCode, Trim(VOut),
         if VHello <> nil then VHello.ToJSON else VClient.Failure]));
     finally
@@ -2156,11 +2201,11 @@ begin
     end;
     VClient.Close;
   finally
-    VClient.Free;
+    FreeAndNil(VClient);
   end;
   VCode := CliRun(['--version'], pFaults, VOut, VErr);
-  pSink.Add('version', (VCode = PM_EXIT_OK) and (Pos('dl-data-' + FTarget.Kind, VOut) > 0) and
-    (Pos(PM_PROTOCOL_NAME, VOut) > 0), Format('exit %d: %s', [VCode, Trim(VOut)]));
+  pSink.Add('version', (VCode = PM_EXIT_OK) and VOut.Contains('dl-data-' + FTarget.Kind) and
+    VOut.Contains(PM_PROTOCOL_NAME), Format('exit %d: %s', [VCode, Trim(VOut)]));
   { a password on the command line is refused (the control passes it through --conn-file instead: accepted) }
   if pFaults.Variant = 'password-in-conn-file' then
   begin
@@ -2170,15 +2215,15 @@ begin
   else
     VArgs := ['list', '--conn', '{"password":"' + CONF_CANARY + '"}'];
   VCode := CliRun(VArgs, pFaults, VOut, VErr);
-  pSink.Add('password-on-command-line-refused', (VCode = PM_EXIT_FAILED) and (Pos(CONF_CANARY, VOut + VErr) = 0),
-    Format('exit %d (want 2), echoed: %s', [VCode, BoolToStr(Pos(CONF_CANARY, VOut + VErr) > 0, True)]));
+  pSink.Add('password-on-command-line-refused', (VCode = PM_EXIT_FAILED) and not (VOut + VErr).Contains(CONF_CANARY),
+    Format('exit %d (want 2), echoed: %s', [VCode, BoolToStr((VOut + VErr).Contains(CONF_CANARY), True)]));
   { list }
   VConnFile := ConnFile(FFixture.ReadConn, 'cli-conn');
   VCode := CliRun(['list', '--conn-file', VConnFile], pFaults, VOut, VErr);
   VOk := VCode = PM_EXIT_OK;
   VDetail := Format('exit %d %s', [VCode, Trim(VErr)]);
   for var VSpec in FFixture.Tables do
-    if VOk and (Pos(VSpec.Name, VOut) = 0) then
+    if VOk and not VOut.Contains(VSpec.Name) then
     begin
       VOk := False;
       VDetail := VSpec.Name + ' not listed';
@@ -2215,7 +2260,7 @@ begin
   VCode := CliRun(['import', '--conn-file', VTargetConn, '--from', VExport, '--new'], pFaults, VOut, VErr);
   pSink.Add('import-new', VCode = PM_EXIT_OK, Format('exit %d %s', [VCode, Trim(VErr)]));
   VOk := VCode = PM_EXIT_OK;
-  VDetail := '';
+  VProblems := nil;
   if VOk and StartRead(pFaults, VClient, VWhy, FFixture.ReadBackConn(VImport)) then
     try
       VDescriptor := TJSONObject.ParseJSONValue(TFile.ReadAllText(TPath.Combine(VExport, PM_EXPORT_JSON),
@@ -2225,28 +2270,24 @@ begin
         begin
           VReply := Checksum(VClient, VName, EXPORT_BATCH);
           for var VItem in TJSONArray(TJSONObject(VDescriptor).GetValue('tables')) do
-            if PmStr(TJSONObject(VItem), 'name') = VName then
-              if not IsMsg(VReply, PM_T_CHECKSUMMED) or (PmStr(VReply, 'chain') <> PmStr(TJSONObject(VItem), 'chain'))
-              then
-              begin
-                VOk := False;
-                VDetail := VDetail + Format('%s: %s vs export.json %s; ', [VName, Why(VReply, VClient) + ' ' +
-                  (if VReply <> nil then PmStr(VReply, 'chain') else ''), PmStr(TJSONObject(VItem), 'chain')]);
-              end;
+            if (PmStr(TJSONObject(VItem), 'name') = VName) and not (IsMsg(VReply, PM_T_CHECKSUMMED) and
+              (PmStr(VReply, 'chain') = PmStr(TJSONObject(VItem), 'chain'))) then
+              VProblems := VProblems + [Format('%s: %s %s vs export.json %s', [VName, Why(VReply, VClient),
+                if VReply <> nil then PmStr(VReply, 'chain') else '', PmStr(TJSONObject(VItem), 'chain')])];
         end;
       finally
         VDescriptor.Free;
       end;
       VClient.Close;
     finally
-      VClient.Free;
+      FreeAndNil(VClient);
     end
   else
   begin
     VOk := False;
-    VDetail := VWhy;
+    VProblems := [VWhy];
   end;
-  pSink.Add('round-trip-chains', VOk, VDetail);
+  pSink.Add('round-trip-chains', VOk and (VProblems = nil), string.Join('; ', VProblems));
 end;
 
 { ---- C-MEM ---- }
@@ -2277,7 +2318,7 @@ begin
     if not StartRead(pFaults, VClient, VWhy) then
     begin
       pSink.Add(VName, False, VWhy);
-      VClient.Free;
+      FreeAndNil(VClient);
       Continue;
     end;
     try
@@ -2290,13 +2331,16 @@ begin
             VPeak := Max(VPeak, VLocal.Session.PeakWorkingSet);
         end);
       VPeak := Max(VPeak, VClient.Session.PeakWorkingSet);
+      if not FInControl then
+        Emit(Format('MEASURE %s C-MEM %s rows=%d peak_mib=%.1f bound_mib=%.1f', [FTarget.Kind, VTable, VRead.RowCount,
+          VPeak / MIB, VBound / MIB], TFormatSettings.Invariant));
       pSink.Add(VName, VRead.Done and (VRead.RowCount = FFixture.Table(VTable).Rows) and (VPeak > 0) and
         (VPeak <= VBound), Format('%s: %d row(s) of %d, peak working set %.1f MiB, bound %.1f MiB (%s %s)', [VTable,
         VRead.RowCount, FFixture.Table(VTable).Rows, VPeak / MIB, VBound / MIB, VRead.ErrorCode, VRead.Failure],
         TFormatSettings.Invariant));
       VClient.Close;
     finally
-      VClient.Free;
+      FreeAndNil(VClient);
     end;
   end;
 end;
@@ -2333,7 +2377,7 @@ begin
     Emit(Format('CAPS %s', [if VHello <> nil then string.Join(' ', FCaps) else '<no hello: ' + VClient.Failure + '>']));
     VClient.Close;
   finally
-    VClient.Free;
+    FreeAndNil(VClient);
   end;
   RunGroup(G_HELLO, [], GroupHello, [Control(TPmConfFaults.Make('protocol=future', '{"protocol":"future"}', '', ''),
     'protocol-range')]);

@@ -47,19 +47,13 @@ type
   protected
     FTables: TArray<TPmConfTableSpec>;
     FKind: string;
+    FKeyedTable: string;
+    FBlobTable: string;
+    FBigTable: string;
+    FNoKeyTable: string;
+    FEmptyTable: string;
+    FUnsupportedTable: string;
   public
-    /// <summary>The keyed table every read check uses (small, every value checked).</summary>
-    KeyedTable: string;
-    /// <summary>Table with blob values above the inline limit ('' = none).</summary>
-    BlobTable: string;
-    /// <summary>Big table for cancel and memory checks ('' = none).</summary>
-    BigTable: string;
-    /// <summary>Table without a key ('' = none).</summary>
-    NoKeyTable: string;
-    /// <summary>Table without rows ('' = none).</summary>
-    EmptyTable: string;
-    /// <summary>Table with a column whose type has no wire type ('' = none).</summary>
-    UnsupportedTable: string;
     /// <summary>Creates the fixture's files (if any) under a folder of the suite's scratch.</summary>
     /// <param name="pDir">A new folder.</param>
     procedure Prepare(const pDir: string); virtual;
@@ -95,6 +89,18 @@ type
     property Tables: TArray<TPmConfTableSpec> read FTables;
     /// <summary>The module kind this fixture is for.</summary>
     property Kind: string read FKind;
+    /// <summary>The keyed table every read check uses (small, every value checked).</summary>
+    property KeyedTable: string read FKeyedTable;
+    /// <summary>Table with blob values above the inline limit ('' = none).</summary>
+    property BlobTable: string read FBlobTable;
+    /// <summary>Big table for cancel and memory checks ('' = none).</summary>
+    property BigTable: string read FBigTable;
+    /// <summary>Table without a key ('' = none).</summary>
+    property NoKeyTable: string read FNoKeyTable;
+    /// <summary>Table without rows ('' = none).</summary>
+    property EmptyTable: string read FEmptyTable;
+    /// <summary>Table with a column whose type has no wire type ('' = none).</summary>
+    property UnsupportedTable: string read FUnsupportedTable;
   end;
 
   /// <summary>The generated fixture of dl-data-fake.</summary>
@@ -165,17 +171,12 @@ function PmConfNoKeyRows: TArray<TPipeModRow>;
 /// <returns>True when equal.</returns>
 function PmConfSameValue(pWire: TPipeModWireType; const pExpected, pGot: TPipeModValue; out pDetail: string): Boolean;
 
-/// <summary>A column of a descriptor.</summary>
-/// <param name="pName">Name.</param>
-/// <param name="pWire">Wire type.</param>
-/// <param name="pKey">Part of the key (then not nullable).</param>
-/// <returns>The column.</returns>
-function PmConfColumn(const pName: string; pWire: TPipeModWireType; pKey: Boolean = False): TPipeModColumn;
 
 implementation
 
 uses
   System.Classes,
+  System.Math,
   System.IOUtils,
   System.NetEncoding;
 
@@ -185,9 +186,10 @@ const
   INLINE_EDGE = 65536;
   SAMPLE_BLOB = 1536 * 1024;
   PAD_LEN = 90;
+  LETTERS = 26;
   BASE_DAY = 730000;
-  LAST_DAY = 3652058;
-  UNITS_PER_DAY = 864000000;
+  LAST_DAY = 3_652_058;
+  UNITS_PER_DAY = 864_000_000;
   NULL_FROM = 3;
   NON_KEY = 16;
   WRITE_CHUNK = 1024 * 1024;
@@ -195,7 +197,8 @@ const
 
 { ---- helpers ---- }
 
-function PmConfColumn(const pName: string; pWire: TPipeModWireType; pKey: Boolean): TPipeModColumn;
+{ a column of a descriptor; a key column is not nullable }
+function PmConfColumn(const pName: string; pWire: TPipeModWireType; pKey: Boolean = False): TPipeModColumn;
 begin
   Result := Default(TPipeModColumn);
   Result.Name := pName;
@@ -209,7 +212,7 @@ function Seq(pCount, pStart: Integer): TBytes;
 begin
   SetLength(Result, pCount);
   for var i := 0 to pCount - 1 do
-    Result[i] := (pStart + i) mod 256;
+    Result[i] := (pStart + i) mod 256;  // dl:ok magic-literal@fa4d -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: fixture literal -- the expected value IS the literal (SPEC 7: expected values are literals of the test, never read through the module)
 end;
 
 { byte i of the fake's big blobs: (i * 31 + 7) mod 251 }
@@ -217,7 +220,7 @@ function BigBytes(pSize: Integer): TBytes;
 begin
   SetLength(Result, pSize);
   for var i := 0 to pSize - 1 do
-    Result[i] := (Int64(i) * 31 + 7) mod 251;
+    Result[i] := (Int64(i) * 31 + 7) mod 251;  // dl:ok magic-literal@a531, large-magic-number@a531 -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: fixture literal -- the expected value IS the literal (SPEC 7: expected values are literals of the test, never read through the module)
 end;
 
 function ValueBytes(const pValue: TPipeModValue; pMemo: Boolean): TBytes;
@@ -355,7 +358,7 @@ end;
 { ---- the fake ---- }
 
 { ALLTYPES, re-derived from the PipeMod.FakeDriver header (the descriptor is the oracle, not the fake's code) }
-function FakeAllTypes(pRow: Int64; pColumn: Integer): TPipeModValue;
+function FakeAllTypes(pRow: Int64; pColumn: Integer): TPipeModValue;  // dl:ok cyclomatic-complexity@d143 -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: one branch per column of the fake's ALLTYPES; mirrors the PipeMod.FakeDriver header line by line
 const
   PLANES: array[0..3] of string = ('ascii', #$00E4#$00F6#$00FC, #$4E2D#$6587, #$D83D#$DE00);
 var
@@ -366,28 +369,28 @@ begin
   if (pColumn > 0) and (pRow >= NULL_FROM) and (((pRow - NULL_FROM) mod NON_KEY) + 1 = pColumn) then
     Exit(TPipeModValue.Null);
   VDays := BASE_DAY + Int32(pRow);
-  VUnits := Cardinal((pRow * 7654321) mod UNITS_PER_DAY);
+  VUnits := Cardinal((pRow * 7_654_321) mod UNITS_PER_DAY);  // dl:ok magic-literal@b53d, large-magic-number@b53d -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: fixture literal -- the expected value IS the literal (SPEC 7: expected values are literals of the test, never read through the module)
   VZone := if Odd(pRow) then 'Europe/Berlin' else 'UTC';
   case pColumn of
-    0: Result := TPipeModValue.OfInt(pRow);
-    1: Result := TPipeModValue.OfBool(Odd(pRow));
-    2: Result := TPipeModValue.OfInt(if pRow = 1 then -32768 else if pRow = 2 then 32767 else pRow * 7);
-    3: Result := TPipeModValue.OfInt(if pRow = 1 then -2147483648 else if pRow = 2 then 2147483647 else pRow * 1000003);
-    4: Result := TPipeModValue.OfInt(if pRow = 1 then Low(Int64) else if pRow = 2 then High(Int64) else
-      pRow * 10000000019);
-    5: Result := TPipeModValue.OfFloat(if pRow = 3 then Single(0.1) else Single(pRow * 0.5));
-    6: Result := TPipeModValue.OfFloat(if pRow = 1 then 1e300 else Double(pRow / 3));
-    7: Result := TPipeModValue.OfText(Format('%s%d.%.4d', [if Odd(pRow) then '-' else '', pRow * 12345,
-      pRow mod 10000]));
-    8: Result := TPipeModValue.OfStamp(if pRow = 1 then 0 else if pRow = 2 then LAST_DAY else VDays, 0);
-    9: Result := TPipeModValue.OfStamp(0, if pRow = 1 then 0 else if pRow = 2 then UNITS_PER_DAY - 1 else
-      Cardinal((pRow * 1234567) mod UNITS_PER_DAY));
-    10: Result := TPipeModValue.OfStamp(VDays, VUnits);
-    11: Result := TPipeModValue.OfStamp(VDays, VUnits, VZone);
-    12: Result := TPipeModValue.OfStamp(0, VUnits, VZone);
-    13: Result := TPipeModValue.OfText(if pRow = 5 then '' else Format('row %d %s', [pRow, PLANES[pRow mod 4]]));
-    14: Result := TPipeModValue.OfBytes(Seq(Integer(pRow mod 7), Integer(pRow mod 256)));
-    15: Result := TPipeModValue.OfBytes(if pRow = 4 then nil else Seq(Integer(pRow * 3), Integer(pRow mod 256)));
+    0: Result := TPipeModValue.OfInt(pRow);  // dl:ok case-magic-numbers@da67 -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: fixture literal -- the expected value IS the literal (SPEC 7: expected values are literals of the test, never read through the module)
+    1: Result := TPipeModValue.OfBool(Odd(pRow));  // dl:ok case-magic-numbers@407c -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: fixture literal -- the expected value IS the literal (SPEC 7: expected values are literals of the test, never read through the module)
+    2: Result := TPipeModValue.OfInt(if pRow = 1 then Low(Smallint) else if pRow = 2 then High(Smallint) else pRow * 7);  // dl:ok magic-literal@286d, case-magic-numbers@286d -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: fixture literal -- the expected value IS the literal (SPEC 7: expected values are literals of the test, never read through the module)
+    3: Result := TPipeModValue.OfInt(if pRow = 1 then Low(Integer) else if pRow = 2 then High(Integer) else pRow * 1_000_003);  // dl:ok large-magic-number@3094, case-magic-numbers@3094, magic-literal@3094 -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: fixture literal -- the expected value IS the literal (SPEC 7: expected values are literals of the test, never read through the module)
+    4: Result := TPipeModValue.OfInt(if pRow = 1 then Low(Int64) else if pRow = 2 then High(Int64) else  // dl:ok case-magic-numbers@3a99 -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: fixture literal -- the expected value IS the literal (SPEC 7: expected values are literals of the test, never read through the module)
+      pRow * 10_000_000_019);  // dl:ok magic-literal@a058, large-magic-number@a058 -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: fixture literal -- the expected value IS the literal (SPEC 7: expected values are literals of the test, never read through the module)
+    5: Result := TPipeModValue.OfFloat(if pRow = 3 then Single(0.1) else Single(pRow * 0.5));  // dl:ok magic-literal@3f9f, case-magic-numbers@3f9f -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: fixture literal -- the expected value IS the literal (SPEC 7: expected values are literals of the test, never read through the module)
+    6: Result := TPipeModValue.OfFloat(if pRow = 1 then 1e300 else Double(pRow / 3));  // dl:ok magic-literal@fb3b, case-magic-numbers@fb3b -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: fixture literal -- the expected value IS the literal (SPEC 7: expected values are literals of the test, never read through the module)
+    7: Result := TPipeModValue.OfText(Format('%s%d.%.4d', [if Odd(pRow) then '-' else '', pRow * 12345,  // dl:ok large-magic-number@276d, case-magic-numbers@276d, magic-literal@276d -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: fixture literal -- the expected value IS the literal (SPEC 7: expected values are literals of the test, never read through the module)
+      pRow mod 10000]));  // dl:ok large-magic-number@3980, magic-literal@3980 -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: fixture literal -- the expected value IS the literal (SPEC 7: expected values are literals of the test, never read through the module)
+    8: Result := TPipeModValue.OfStamp(if pRow = 1 then 0 else if pRow = 2 then LAST_DAY else VDays, 0);  // dl:ok case-magic-numbers@bb74 -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: fixture literal -- the expected value IS the literal (SPEC 7: expected values are literals of the test, never read through the module)
+    9: Result := TPipeModValue.OfStamp(0, if pRow = 1 then 0 else if pRow = 2 then UNITS_PER_DAY - 1 else  // dl:ok case-magic-numbers@2493 -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: fixture literal -- the expected value IS the literal (SPEC 7: expected values are literals of the test, never read through the module)
+      Cardinal((pRow * 1_234_567) mod UNITS_PER_DAY));  // dl:ok large-magic-number@9cdf, magic-literal@9cdf -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: fixture literal -- the expected value IS the literal (SPEC 7: expected values are literals of the test, never read through the module)
+    10: Result := TPipeModValue.OfStamp(VDays, VUnits);  // dl:ok case-magic-numbers@1bb6 -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: fixture literal -- the expected value IS the literal (SPEC 7: expected values are literals of the test, never read through the module)
+    11: Result := TPipeModValue.OfStamp(VDays, VUnits, VZone);  // dl:ok case-magic-numbers@2e54 -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: fixture literal -- the expected value IS the literal (SPEC 7: expected values are literals of the test, never read through the module)
+    12: Result := TPipeModValue.OfStamp(0, VUnits, VZone);  // dl:ok case-magic-numbers@9049 -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: fixture literal -- the expected value IS the literal (SPEC 7: expected values are literals of the test, never read through the module)
+    13: Result := TPipeModValue.OfText(if pRow = 5 then '' else Format('row %d %s', [pRow, PLANES[pRow mod 4]]));  // dl:ok magic-literal@85bd, case-magic-numbers@85bd -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: fixture literal -- the expected value IS the literal (SPEC 7: expected values are literals of the test, never read through the module)
+    14: Result := TPipeModValue.OfBytes(Seq(Integer(pRow mod 7), Integer(pRow mod 256)));  // dl:ok magic-literal@7983, case-magic-numbers@7983 -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: fixture literal -- the expected value IS the literal (SPEC 7: expected values are literals of the test, never read through the module)
+    15: Result := TPipeModValue.OfBytes(if pRow = 4 then nil else Seq(Integer(pRow * 3), Integer(pRow mod 256)));  // dl:ok magic-literal@9ed1, case-magic-numbers@9ed1 -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: fixture literal -- the expected value IS the literal (SPEC 7: expected values are literals of the test, never read through the module)
   else
     Result := TPipeModValue.OfText(Format('memo %d'#13#10'line2', [pRow]));
   end;
@@ -398,31 +401,35 @@ begin
   if pColumn = 0 then
     Exit(TPipeModValue.OfInt(pRow));
   case pRow of
-    1: Result := TPipeModValue.OfBytes(BigBytes(BIG_BLOB));
-    2: Result := TPipeModValue.OfBytes(nil);
-    3: Result := TPipeModValue.Null;
-    4: Result := TPipeModValue.OfBytes(BigBytes(OVER_INLINE));
+    1: Result := TPipeModValue.OfBytes(BigBytes(BIG_BLOB));  // dl:ok case-magic-numbers@9d05 -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: fixture literal -- the expected value IS the literal (SPEC 7: expected values are literals of the test, never read through the module)
+    2: Result := TPipeModValue.OfBytes(nil);  // dl:ok case-magic-numbers@3f05 -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: fixture literal -- the expected value IS the literal (SPEC 7: expected values are literals of the test, never read through the module)
+    3: Result := TPipeModValue.Null;  // dl:ok case-magic-numbers@9858 -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: fixture literal -- the expected value IS the literal (SPEC 7: expected values are literals of the test, never read through the module)
+    4: Result := TPipeModValue.OfBytes(BigBytes(OVER_INLINE));  // dl:ok case-magic-numbers@8a6a -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: fixture literal -- the expected value IS the literal (SPEC 7: expected values are literals of the test, never read through the module)
   else
     Result := TPipeModValue.OfBytes(BigBytes(INLINE_EDGE));
   end;
 end;
 
 function HugeValue(pRow: Int64; pColumn: Integer): TPipeModValue;
+var
+  VPad: string;
 begin
-  Result := if pColumn = 0 then TPipeModValue.OfInt(pRow) else
-    TPipeModValue.OfText(StringOfChar(Char(Ord('a') + pRow mod 26), PAD_LEN));
+  VPad := StringOfChar(Char(Ord('a') + pRow mod LETTERS), PAD_LEN);
+  Result := if pColumn = 0 then TPipeModValue.OfInt(pRow) else TPipeModValue.OfText(VPad);
 end;
 
 function UnicodeValue(pRow: Int64; pColumn: Integer): TPipeModValue;
 const
   TEXTS: array[1..6] of string = ('A', #$00E9, #$4E2D, #$D83D#$DE00, #$DBFF#$DFFF, 'A'#$00E9#$4E2D#$D83D#$DE00);
 begin
+  if not InRange(pRow, Low(TEXTS), High(TEXTS)) then
+    raise EArgumentOutOfRangeException.CreateFmt('UNICODE has no row %d', [pRow]);
   Result := if pColumn = 0 then TPipeModValue.OfInt(pRow) else TPipeModValue.OfText(TEXTS[pRow]);
 end;
 
 function NoKeyValue(pRow: Int64; pColumn: Integer): TPipeModValue;
 begin
-  Result := if pColumn = 0 then TPipeModValue.OfInt(pRow * 10) else TPipeModValue.OfText(Format('n%d', [pRow]));
+  Result := if pColumn = 0 then TPipeModValue.OfInt(pRow * 10) else TPipeModValue.OfText(Format('n%d', [pRow]));  // dl:ok magic-literal@dfe6 -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: fixture literal -- the expected value IS the literal (SPEC 7: expected values are literals of the test, never read through the module)
 end;
 
 constructor TPmConfFakeFixture.Create(pHugeRows: Int64);
@@ -444,12 +451,12 @@ begin
     Spec('NOKEY', 'table', [PmConfColumn('A', pwI32), PmConfColumn('B', pwText)], 5, NoKeyValue, True),
     Spec('EMPTY', 'table', [PmConfColumn('ID', pwI32, True)], 0, NoKeyValue, True),
     Spec('UNSUP', 'table', [PmConfColumn('ID', pwI32, True), PmConfColumn('ARR', pwUnsupported)], 2, nil, False)];
-  KeyedTable := 'ALLTYPES';
-  BlobTable := 'BIGBLOB';
-  BigTable := 'HUGE';
-  NoKeyTable := 'NOKEY';
-  EmptyTable := 'EMPTY';
-  UnsupportedTable := 'UNSUP';
+  FKeyedTable := 'ALLTYPES';
+  FBlobTable := 'BIGBLOB';
+  FBigTable := 'HUGE';
+  FNoKeyTable := 'NOKEY';
+  FEmptyTable := 'EMPTY';
+  FUnsupportedTable := 'UNSUP';
 end;
 
 function TPmConfFakeFixture.ReadConn: TJSONObject;
@@ -506,10 +513,10 @@ end;
 function CsvBytes(pRow: Int64): TBytes;
 begin
   case pRow of
-    1: Result := TBytes.Create(0, 1, 2);
-    2: Result := TBytes.Create($FF);
-    5: Result := TBytes.Create(0, 0, 0);
-    6: Result := TBytes.Create(1);
+    1: Result := TBytes.Create(0, 1, 2);  // dl:ok case-magic-numbers@e30c -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: fixture literal -- the expected value IS the literal (SPEC 7: expected values are literals of the test, never read through the module)
+    2: Result := TBytes.Create($FF);  // dl:ok case-magic-numbers@3e0a, magic-literal@3e0a -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: fixture literal -- the expected value IS the literal (SPEC 7: expected values are literals of the test, never read through the module)
+    5: Result := TBytes.Create(0, 0, 0);  // dl:ok case-magic-numbers@b132 -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: fixture literal -- the expected value IS the literal (SPEC 7: expected values are literals of the test, never read through the module)
+    6: Result := TBytes.Create(1);  // dl:ok case-magic-numbers@de07 -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: fixture literal -- the expected value IS the literal (SPEC 7: expected values are literals of the test, never read through the module)
   else
     Result := nil;
   end;
@@ -519,9 +526,9 @@ end;
 function CsvBlob(pRow: Int64): TBytes;
 begin
   case pRow of
-    2: Result := TBytes.Create(1, 2, 3, 4);
-    4: Result := TBytes.Create(0);
-    6: Result := Seq(10, 1);
+    2: Result := TBytes.Create(1, 2, 3, 4);  // dl:ok case-magic-numbers@630f, magic-literal@630f -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: fixture literal -- the expected value IS the literal (SPEC 7: expected values are literals of the test, never read through the module)
+    4: Result := TBytes.Create(0);  // dl:ok case-magic-numbers@5506 -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: fixture literal -- the expected value IS the literal (SPEC 7: expected values are literals of the test, never read through the module)
+    6: Result := Seq(10, 1);  // dl:ok case-magic-numbers@ba28, magic-literal@ba28 -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: fixture literal -- the expected value IS the literal (SPEC 7: expected values are literals of the test, never read through the module)
   else
     Result := nil;
   end;
@@ -531,32 +538,34 @@ end;
 function CsvTypes(pRow: Int64; pColumn: Integer): TPipeModValue;
 const
   BOOLS: array[1..6] of Boolean = (True, False, False, True, False, True);
-  I64S: array[1..6] of Int64 = (Low(Int64), High(Int64), 0, 0, -1, 123456789012);
+  I64S: array[1..6] of Int64 = (Low(Int64), High(Int64), 0, 0, -1, 123_456_789_012);
   F64S: array[1..6] of Double = (0.5, -2.25, 0, 1024, -0.5, 3.5);
   DECS: array[1..6] of string = ('-12345.6789', '0', '', '1E+5', '-0.001', '99999999999999999999999.99999');
   DATES: array[1..6] of Int32 = (0, LAST_DAY, 0, 738944, 730118, 730119);
-  TIMES: array[1..6] of Cardinal = (0, 863999990, 0, 452967891, 37230040, 10000);
+  TIMES: array[1..6] of Cardinal = (0, 863_999_990, 0, 452_967_891, 37_230_040, 10_000);
   TS_DAYS: array[1..6] of Int32 = (730178, 719162, 0, 739250, 730119, 730119);
-  TS_UNITS: array[1..6] of Cardinal = (863999999, 0, 0, 432005000, 0, 10000);
+  TS_UNITS: array[1..6] of Cardinal = (863_999_999, 0, 0, 432_005_000, 0, 10_000);
   TEXTS: array[1..6] of string = ('plain', 'with "quote", comma', '', #$00E4#$4E2D#$D83D#$DE00, '',
     'tab'#9'and;semicolon');
   MEMOS: array[1..6] of string = ('line1'#13#10'line2', '', '', 'multi'#10'line', 'x', 'emoji '#$D83D#$DE00);
 begin
+  if not InRange(pRow, Low(BOOLS), High(BOOLS)) then
+    raise EArgumentOutOfRangeException.CreateFmt('TYPES has no row %d', [pRow]);
   if pColumn = 0 then
     Exit(TPipeModValue.OfInt(pRow));
-  if pRow = 3 then
+  if pRow = 3 then  // dl:ok magic-literal@28ce -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: fixture literal -- the expected value IS the literal (SPEC 7: expected values are literals of the test, never read through the module)
     Exit(TPipeModValue.Null);
   case pColumn of
-    1: Result := TPipeModValue.OfBool(BOOLS[pRow]);
-    2: Result := TPipeModValue.OfInt(I64S[pRow]);
-    3: Result := TPipeModValue.OfFloat(F64S[pRow]);
-    4: Result := TPipeModValue.OfText(DECS[pRow]);
-    5: Result := TPipeModValue.OfStamp(DATES[pRow], 0);
-    6: Result := TPipeModValue.OfStamp(0, TIMES[pRow]);
-    7: Result := TPipeModValue.OfStamp(TS_DAYS[pRow], TS_UNITS[pRow]);
-    8: Result := TPipeModValue.OfText(TEXTS[pRow]);
-    9: Result := TPipeModValue.OfBytes(CsvBytes(pRow));
-    10: Result := TPipeModValue.OfBytes(CsvBlob(pRow));
+    1: Result := TPipeModValue.OfBool(BOOLS[pRow]);  // dl:ok case-magic-numbers@5b0a -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: fixture literal -- the expected value IS the literal (SPEC 7: expected values are literals of the test, never read through the module)
+    2: Result := TPipeModValue.OfInt(I64S[pRow]);  // dl:ok case-magic-numbers@8174 -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: fixture literal -- the expected value IS the literal (SPEC 7: expected values are literals of the test, never read through the module)
+    3: Result := TPipeModValue.OfFloat(F64S[pRow]);  // dl:ok case-magic-numbers@69f3 -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: fixture literal -- the expected value IS the literal (SPEC 7: expected values are literals of the test, never read through the module)
+    4: Result := TPipeModValue.OfText(DECS[pRow]);  // dl:ok case-magic-numbers@1ba6 -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: fixture literal -- the expected value IS the literal (SPEC 7: expected values are literals of the test, never read through the module)
+    5: Result := TPipeModValue.OfStamp(DATES[pRow], 0);  // dl:ok case-magic-numbers@eaeb -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: fixture literal -- the expected value IS the literal (SPEC 7: expected values are literals of the test, never read through the module)
+    6: Result := TPipeModValue.OfStamp(0, TIMES[pRow]);  // dl:ok case-magic-numbers@a353 -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: fixture literal -- the expected value IS the literal (SPEC 7: expected values are literals of the test, never read through the module)
+    7: Result := TPipeModValue.OfStamp(TS_DAYS[pRow], TS_UNITS[pRow]);  // dl:ok case-magic-numbers@a23f -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: fixture literal -- the expected value IS the literal (SPEC 7: expected values are literals of the test, never read through the module)
+    8: Result := TPipeModValue.OfText(TEXTS[pRow]);  // dl:ok case-magic-numbers@8cb3 -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: fixture literal -- the expected value IS the literal (SPEC 7: expected values are literals of the test, never read through the module)
+    9: Result := TPipeModValue.OfBytes(CsvBytes(pRow));  // dl:ok case-magic-numbers@e8ca -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: fixture literal -- the expected value IS the literal (SPEC 7: expected values are literals of the test, never read through the module)
+    10: Result := TPipeModValue.OfBytes(CsvBlob(pRow));  // dl:ok case-magic-numbers@8185 -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: fixture literal -- the expected value IS the literal (SPEC 7: expected values are literals of the test, never read through the module)
   else
     Result := TPipeModValue.OfText(MEMOS[pRow]);
   end;
@@ -565,10 +574,10 @@ end;
 function CsvNoKey(pRow: Int64; pColumn: Integer): TPipeModValue;
 begin
   if pColumn = 0 then
-    Exit(TPipeModValue.OfText(IntToStr(pRow * 10)));
+    Exit(TPipeModValue.OfText(IntToStr(pRow * 10)));  // dl:ok magic-literal@b1f2 -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: fixture literal -- the expected value IS the literal (SPEC 7: expected values are literals of the test, never read through the module)
   case pRow of
-    3: Result := TPipeModValue.Null;
-    4: Result := TPipeModValue.OfText('');
+    3: Result := TPipeModValue.Null;  // dl:ok case-magic-numbers@9858 -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: fixture literal -- the expected value IS the literal (SPEC 7: expected values are literals of the test, never read through the module)
+    4: Result := TPipeModValue.OfText('');  // dl:ok case-magic-numbers@8d97 -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: fixture literal -- the expected value IS the literal (SPEC 7: expected values are literals of the test, never read through the module)
   else
     Result := TPipeModValue.OfText(Format('n%d', [pRow]));
   end;
@@ -595,12 +604,12 @@ begin
     Spec('EMPTY', 'file', [PmConfColumn('ID', pwI32, True)], 0, CsvNoKey, True),
     Spec('BIGBLOB', 'file', [PmConfColumn('ID', pwI32, True), PmConfColumn('DATA', pwBlob)], 5, BigBlobValue, True),
     Spec('BIG', 'file', [PmConfColumn('ID', pwI64, True), PmConfColumn('PAD', pwText)], pBigRows, HugeValue, False)];
-  KeyedTable := 'TYPES';
-  BlobTable := 'BIGBLOB';
-  BigTable := 'BIG';
-  NoKeyTable := 'NOKEY';
-  EmptyTable := 'EMPTY';
-  UnsupportedTable := '';
+  FKeyedTable := 'TYPES';
+  FBlobTable := 'BIGBLOB';
+  FBigTable := 'BIG';
+  FNoKeyTable := 'NOKEY';
+  FEmptyTable := 'EMPTY';
+  FUnsupportedTable := '';
 end;
 
 procedure WriteText(const pPath, pText: string);
@@ -651,7 +660,7 @@ begin
     VBuilder.Append('ID,PAD' + CRLF);
     for var r := 1 to pRows do
     begin
-      VBuilder.Append('"').Append(r).Append('","').Append(StringOfChar(Char(Ord('a') + r mod 26), PAD_LEN))
+      VBuilder.Append('"').Append(r).Append('","').Append(StringOfChar(Char(Ord('a') + r mod LETTERS), PAD_LEN))
         .Append('"' + CRLF);
       if VBuilder.Length >= WRITE_CHUNK then
         Spill;
@@ -739,13 +748,13 @@ var
   VBlob: TPipeModValue;
 begin
   Result := nil;
-  for var r := 1 to 9 do
+  for var r := 1 to 9 do  // dl:ok magic-literal@05f7 -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: fixture literal -- the expected value IS the literal (SPEC 7: expected values are literals of the test, never read through the module)
   begin
-    VBlob := if r = 5 then TPipeModValue.OfBytes(Seq(SAMPLE_BLOB, r)) else if r = 3 then TPipeModValue.OfBytes(nil)
+    VBlob := if r = 5 then TPipeModValue.OfBytes(Seq(SAMPLE_BLOB, r)) else if r = 3 then TPipeModValue.OfBytes(nil)  // dl:ok magic-literal@a10a -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: fixture literal -- the expected value IS the literal (SPEC 7: expected values are literals of the test, never read through the module)
       else TPipeModValue.OfBytes(Seq(r, r));
     Result := Result + [[TPipeModValue.OfInt(r), if r = 2 then TPipeModValue.Null else
-      TPipeModValue.OfText('t' + IntToStr(r) + #$00FC), VBlob, TPipeModValue.OfText(Format('%d.%.2d', [r * 100, r])),
-      TPipeModValue.OfStamp(BASE_DAY + r, Cardinal(r) * 10000), TPipeModValue.OfFloat(r * 0.25),
+      TPipeModValue.OfText('t' + IntToStr(r) + #$00FC), VBlob, TPipeModValue.OfText(Format('%d.%.2d', [r * 100, r])),  // dl:ok magic-literal@7a4e -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: fixture literal -- the expected value IS the literal (SPEC 7: expected values are literals of the test, never read through the module)
+      TPipeModValue.OfStamp(BASE_DAY + r, Cardinal(r) * 10000), TPipeModValue.OfFloat(r * 0.25),  // dl:ok magic-literal@873c, large-magic-number@873c -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: fixture literal -- the expected value IS the literal (SPEC 7: expected values are literals of the test, never read through the module)
       TPipeModValue.OfText('m' + IntToStr(r) + #13#10'x')]];
   end;
 end;
@@ -758,8 +767,8 @@ end;
 function PmConfNoKeyRows: TArray<TPipeModRow>;
 begin
   Result := nil;
-  for var r := 1 to 7 do
-    Result := Result + [[TPipeModValue.OfInt(r * 11), TPipeModValue.OfText('k' + IntToStr(r))]];
+  for var r := 1 to 7 do  // dl:ok magic-literal@3c3d -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: fixture literal -- the expected value IS the literal (SPEC 7: expected values are literals of the test, never read through the module)
+    Result := Result + [[TPipeModValue.OfInt(r * 11), TPipeModValue.OfText('k' + IntToStr(r))]];  // dl:ok magic-literal@ab8b -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: fixture literal -- the expected value IS the literal (SPEC 7: expected values are literals of the test, never read through the module)
 end;
 
 end.
