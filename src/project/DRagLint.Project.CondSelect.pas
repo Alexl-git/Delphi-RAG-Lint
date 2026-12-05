@@ -29,10 +29,12 @@ uses
   DRagLint.Core.Interfaces;
 
 const
-  /// <summary>settings.conditionalCopies when the manifest names none. 'off'
-  /// until the reader shadow rule (COND-READ) and the resolve-pass rule
-  /// (COND-ORACLE) ship: a copy without them answers twice.</summary>
-  COND_COPIES_DEFAULT = 'off';
+  /// <summary>settings.conditionalCopies when the manifest names none. 'auto'
+  /// since the reader shadow rule (COND-READ) and the resolve-pass rule
+  /// (COND-ORACLE) are both green -- without them a copy answers twice (the
+  /// spec 6 gate; COND-READ GO 2026-12-04). 'off' in a manifest still turns
+  /// copies off.</summary>
+  COND_COPIES_DEFAULT = 'auto';
   /// <summary>schema_meta key of the project index: the inputs of the last
   /// selection (section 2.5). Equal inputs reuse the stored selection.</summary>
   COND_SELECT_STAMP_KEY = 'cond_select_stamp';
