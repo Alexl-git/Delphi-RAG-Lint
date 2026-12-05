@@ -173,7 +173,7 @@ $doneLine = @((Read-Shared (Join-Path $outRef '.dl-data-job\journal.txt')) -spli
 Check 'H-EXP.5 one BATCH line per acknowledged batch; the last chain = TABLE-DONE chain = --json chain' (($batchLines.Count -eq 8) -and ($batchLines[-1] -match "chain=$($all.chain)") -and ($doneLine[0] -match "chain=$($all.chain)") -and ($all.chain.Length -eq 64)) "batches=$($batchLines.Count) chain=$($all.chain)"
 Check 'H-EXP.6 --json shape: verb, apply, job_id, modules (source + sink), tables' (($j.verb -eq 'export') -and $j.apply -and $j.job_id -and (@($j.modules).Count -eq 2)) $r.Out
 $csvText = Read-Shared (Join-Path $outRef 'NOKEY.csv')
-Check 'H-EXP.7 NOKEY.csv holds its five rows' (($csvText -split "`n" | Where-Object { $_ -match '^\d+,' }).Count -eq 5) $csvText
+Check 'H-EXP.7 NOKEY.csv holds its five rows' (($csvText -split "`n" | Where-Object { $_ -match '^"?\d+"?,"?n\d' }).Count -eq 5) $csvText
 
 # ---- H-NEW (S2 / S3) ----
 $r = Invoke-DL @('data', 'export', '--kind', 'fake', '--conn-file', $conn, '--table', 'NOKEY', '--out', $outRef, '--apply')
@@ -202,7 +202,7 @@ Check 'H-KILL-MOD.3 the resumed export = the uninterrupted one, byte for byte, s
 
 # ---- H-KILL-HOST: the host is killed mid-run ----
 $outHost = Join-Path $Scratch 'o-killhost'
-$connSlow = Write-Conn 'conn-slow.json' '{"slow_ms":40}'
+$connSlow = Write-Conn 'conn-slow.json' '{"slow_ms":100}'
 $psi = New-Object Diagnostics.ProcessStartInfo
 $psi.FileName = $dl
 foreach ($a in @('data', 'export', '--kind', 'fake', '--conn-file', $connSlow, '--table', 'ALLTYPES,NOKEY', '--out', $outHost, '--batch-rows', '5', '--apply')) { $psi.ArgumentList.Add($a) }

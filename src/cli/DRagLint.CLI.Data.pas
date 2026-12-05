@@ -98,6 +98,18 @@ const
   E_CONN = 'E_CONN';
   CHAIN_SHOWN = 16;
   SUBS: array[0..5] of string = ('modules', 'probe', 'list', 'export', 'resume', 'discard');
+  VALUE_FLAGS: array[0..8] of string = ('--kind', '--conn-file', '--conn-env', '--table', '--describe', '--out',
+    '--job-dir', '--timeouts', '--batch-rows');
+  FLAG_KIND = 0;
+  FLAG_CONN_FILE = 1;
+  FLAG_CONN_ENV = 2;
+  FLAG_TABLE = 3;
+  FLAG_DESCRIBE = 4;
+  FLAG_OUT = 5;
+  FLAG_JOB_DIR = 6;
+  FLAG_TIMEOUTS = 7;
+  HELP_FLAGS: array[0..3] of string = ('--help', '-h', '/?', 'help');
+  CREDENTIAL_FLAGS: array[0..3] of string = ('--conn', '--password', '--pwd', '--user-password');
 
 var
   GOutLock: TCriticalSection;
@@ -112,25 +124,38 @@ begin
   end;
 end;
 
+{ Stores the value of value flag number pIndex (VALUE_FLAGS); '' or the usage error. }
+function SetValue(var pArgs: TPmDataArgs; pIndex: Integer; const pValue: string): string;
+begin
+  Result := '';
+  case pIndex of
+    FLAG_KIND:
+      pArgs.Kind := LowerCase(pValue);
+    FLAG_CONN_FILE:
+      pArgs.ConnFile := pValue;
+    FLAG_CONN_ENV:
+      pArgs.ConnEnv := pValue;
+    FLAG_TABLE:
+      for var VName in pValue.Split([','], TStringSplitOptions.ExcludeEmpty) do
+        pArgs.Tables := pArgs.Tables + [Trim(VName)];
+    FLAG_DESCRIBE:
+      pArgs.Describe := pValue;
+    FLAG_OUT:
+      pArgs.OutDir := pValue;
+    FLAG_JOB_DIR:
+      pArgs.JobDir := pValue;
+    FLAG_TIMEOUTS:
+      pArgs.Timeouts := pValue;
+  else
+    if not TryStrToInt(pValue, pArgs.BatchRows) or (pArgs.BatchRows < 1) then
+      Result := '--batch-rows takes a positive number (got "' + pValue + '")';
+  end;
+end;
+
 function ParseDataArgs(const pArgs: TArray<string>; out pResult: TPmDataArgs; out pError, pBadFlag: string): Boolean;
 var
-  i: Integer;
+  i, VFlag: Integer;
   VArg: string;
-
-  function Value(out pValue: string): Boolean;
-  begin
-    Result := (i < High(pArgs)) and not pArgs[i + 1].StartsWith('--');
-    if Result then
-    begin
-      Inc(i);
-      pValue := pArgs[i];
-    end
-    else
-      pError := VArg + ' needs a value';
-  end;
-
-var
-  VText: string;
 begin
   pResult := Default(TPmDataArgs);
   pError := '';
@@ -141,10 +166,21 @@ begin
     pResult.Sub := LowerCase(pArgs[0]);
     i := 1;
   end;
-  while i <= High(pArgs) do
+  while (i <= High(pArgs)) and (pError = '') do
   begin
     VArg := pArgs[i];
-    if MatchText(VArg, ['--help', '-h', '/?', 'help']) then
+    VFlag := IndexStr(VArg, VALUE_FLAGS);
+    if VFlag >= 0 then
+    begin
+      if (i < High(pArgs)) and not pArgs[i + 1].StartsWith('--') then
+      begin
+        Inc(i);
+        pError := SetValue(pResult, VFlag, pArgs[i]);
+      end
+      else
+        pError := VArg + ' needs a value';
+    end
+    else if MatchText(VArg, HELP_FLAGS) then
       pResult.Help := True
     else if VArg = '--json' then
       pResult.Json := True
@@ -154,80 +190,22 @@ begin
       pResult.Verbose := True
     else if VArg = '--password-stdin' then
       pResult.PasswordStdin := True
-    else if MatchText(VArg, ['--conn', '--password', '--pwd', '--user-password']) then
-    begin
+    else if MatchText(VArg, CREDENTIAL_FLAGS) then
       pError := 'no credential on the command line (' + VArg + ' is refused): give the connection with --conn-file ' +
-        'or --conn-env and a password with --password-stdin';
-      Exit(False);
-    end
-    else if VArg = '--kind' then
-    begin
-      if not Value(pResult.Kind) then
-        Exit(False);
-      pResult.Kind := LowerCase(pResult.Kind);
-    end
-    else if VArg = '--conn-file' then
-    begin
-      if not Value(pResult.ConnFile) then
-        Exit(False);
-    end
-    else if VArg = '--conn-env' then
-    begin
-      if not Value(pResult.ConnEnv) then
-        Exit(False);
-    end
-    else if VArg = '--table' then
-    begin
-      if not Value(VText) then
-        Exit(False);
-      for var VName in VText.Split([','], TStringSplitOptions.ExcludeEmpty) do
-        pResult.Tables := pResult.Tables + [Trim(VName)];
-    end
-    else if VArg = '--describe' then
-    begin
-      if not Value(pResult.Describe) then
-        Exit(False);
-    end
-    else if VArg = '--out' then
-    begin
-      if not Value(pResult.OutDir) then
-        Exit(False);
-    end
-    else if VArg = '--job-dir' then
-    begin
-      if not Value(pResult.JobDir) then
-        Exit(False);
-    end
-    else if VArg = '--timeouts' then
-    begin
-      if not Value(pResult.Timeouts) then
-        Exit(False);
-    end
-    else if VArg = '--batch-rows' then
-    begin
-      if not Value(VText) then
-        Exit(False);
-      if not TryStrToInt(VText, pResult.BatchRows) or (pResult.BatchRows < 1) then
-      begin
-        pError := '--batch-rows takes a positive number (got "' + VText + '")';
-        Exit(False);
-      end;
-    end
+        'or --conn-env and a password with --password-stdin'
     else
     begin
       pError := 'unknown flag for data: ' + VArg;
       pBadFlag := VArg;
-      Exit(False);
     end;
     Inc(i);
   end;
-  if not pResult.Help and not MatchStr(pResult.Sub, SUBS) then
-  begin
+  if pResult.Sub = 'help' then
+    pResult.Help := True;
+  if (pError = '') and not pResult.Help and not MatchStr(pResult.Sub, SUBS) then
     pError := if pResult.Sub = '' then 'give a sub-verb: ' + string.Join(' | ', SUBS) else 'unknown data sub-verb "' +
       pResult.Sub + '" (' + string.Join(' | ', SUBS) + ')';
-    Exit(False);
-  end;
-  Result := True;
+  Result := pError = '';
 end;
 
 function Usage(const pError: string): Integer;
@@ -293,7 +271,7 @@ begin
   if VValue is not TJSONObject then
   begin
     VValue.Free;
-    pError := 'the connection is not a JSON object (' + IfThen(pArgs.ConnFile <> '', pArgs.ConnFile, pArgs.ConnEnv) +
+    pError := 'the connection is not a JSON object (' + (if pArgs.ConnFile <> '' then pArgs.ConnFile else pArgs.ConnEnv) +
       ')';
     Exit(False);
   end;
@@ -360,18 +338,18 @@ begin
       if VList[i].Usable then
         Writeln(Format('  %-10s %-12s %s  protocol %d..%d  %d-bit  caps %s  %s%s%s', [VList[i].Kind, VList[i].Rule,
           VList[i].Version, VList[i].ProtocolMin, VList[i].Protocol, VList[i].Bitness, string.Join(',', VList[i].Caps),
-          VList[i].Path, IfThen(VList[i].Warning <> '', '  (warning: ' + VList[i].Warning + ')'),
-          IfThen(not VUsed, '  (not used: an earlier rule found this kind)')]))
+          VList[i].Path, (if VList[i].Warning <> '' then '  (warning: ' + VList[i].Warning + ')' else ''),
+          (if not VUsed then '  (not used: an earlier rule found this kind)' else '')]))
       else
         Writeln(Format('  %-10s %-12s UNUSABLE %s: %s  %s%s', [VList[i].Kind, VList[i].Rule, VList[i].Code,
-          VList[i].Reason, VList[i].Path, IfThen(not VUsed, '  (not used: an earlier rule found this kind)')]));
+          VList[i].Reason, VList[i].Path, (if not VUsed then '  (not used: an earlier rule found this kind)' else '')]));
     end;
     VRoot.AddPair('modules', VArray);
     VArray := nil;
     if pArgs.Json then
       Writeln(VRoot.ToJSON)
     else if VList = nil then
-      Writeln('  looked in: data.modules.<kind> of the manifest (' + IfThen(VManifest <> '', VManifest, 'none') + '), ' +
+      Writeln('  looked in: data.modules.<kind> of the manifest (' + (if VManifest <> '' then VManifest else 'none') + '), ' +
         TPath.Combine(ExeDir, 'modules') + ', ' + TPath.Combine(ExeDir, 'modules\x86'));
   finally
     VArray.Free;
@@ -393,10 +371,23 @@ begin
   else if VOk then
     Writeln(Format('data: probe %s OK -- version %s, protocol %d..%d, %d-bit, caps %s, %s (%s)%s', [VInfo.Kind,
       VInfo.Version, VInfo.ProtocolMin, VInfo.Protocol, VInfo.Bitness, string.Join(',', VInfo.Caps), VInfo.Path,
-      VInfo.Rule, IfThen(VInfo.Warning <> '', '; warning: ' + VInfo.Warning)]));
+      VInfo.Rule, (if VInfo.Warning <> '' then '; warning: ' + VInfo.Warning else '')]));
   if not VOk then
     ErrLine(Format('data: REFUSED %s %s: %s', [VInfo.Code, pArgs.Kind, VInfo.Reason]));
   Result := if VOk then EXIT_OK else PM_JOB_EXIT_REFUSED;
+end;
+
+function LogTo(const pArgs: TPmDataArgs): TPmLogProc;
+var
+  VVerbose: Boolean;
+begin
+  VVerbose := pArgs.Verbose;
+  Result :=
+    procedure(const pLine: string)
+    begin
+      if VVerbose or pLine.StartsWith('data: ') then
+        ErrLine(pLine);
+    end;
 end;
 
 { ---- list ---- }
@@ -423,12 +414,7 @@ begin
   try
     if not Resolve(pArgs.Kind, VTimeouts, VInfo) then
       Exit(PM_JOB_EXIT_REFUSED);
-    VClient := TPipeModClient.Create(VInfo.Path, VInfo.Kind, VTimeouts,
-      procedure(const pLine: string)
-      begin
-        if pArgs.Verbose then
-          ErrLine(pLine);
-      end);
+    VClient := TPipeModClient.Create(VInfo.Path, VInfo.Kind, VTimeouts, LogTo(pArgs));
     try
       try
         VClient.Start;
@@ -462,11 +448,11 @@ begin
             if not pArgs.Json then
             begin
               Writeln(Format('data: %s: %d column(s), key %s, %d row(s)', [pArgs.Describe, Length(VTable.Columns),
-                IfThen(VTable.Key <> nil, string.Join(',', VTable.Key), '-'), VTable.Rows]));
+                (if VTable.Key <> nil then string.Join(',', VTable.Key) else '-'), VTable.Rows]));
               for var VColumn in VTable.Columns do
                 Writeln(Format('  %-30s %-11s %-20s size %d  %s%s', [VColumn.Name, PmWireName(VColumn.Wire),
-                  VColumn.Native, VColumn.Size, IfThen(VColumn.Nullable, 'null', 'not null'),
-                  IfThen(VColumn.Key, '  key')]));
+                  VColumn.Native, VColumn.Size, (if VColumn.Nullable then 'null' else 'not null'),
+                  (if VColumn.Key then '  key' else '')]));
             end;
           end;
           VClient.Close;
@@ -504,8 +490,8 @@ begin
       ErrLine(pResult.Refusal);
     Exit;
   end;
-  Writeln(Format('data: %s %s -> %s (%s)', [pResult.Verb, pKind, pResult.OutDir, IfThen(pResult.Applied, 'job ' +
-    pResult.JobId, 'dry run: nothing written')]));
+  Writeln(Format('data: %s %s -> %s (%s)', [pResult.Verb, pKind, pResult.OutDir,
+    (if pResult.Applied then 'job ' + pResult.JobId else 'dry run: nothing written')]));
   VRows := 0;
   VPlanned := 0;
   for var VTable in pResult.Tables do
@@ -514,8 +500,8 @@ begin
     if VTable.SourceRows > 0 then
       Inc(VPlanned, VTable.SourceRows);
     Writeln(Format('  %-30s %-10s rows %d / %d  batches %d  chain %s%s', [VTable.Name, VTable.Status, VTable.Rows,
-      VTable.SourceRows, VTable.Batches, IfThen(VTable.Chain <> '', Copy(VTable.Chain, 1, CHAIN_SHOWN), '-'),
-      IfThen(VTable.Note <> '', '  (' + VTable.Note + ')')]));
+      VTable.SourceRows, VTable.Batches, (if VTable.Chain <> '' then Copy(VTable.Chain, 1, CHAIN_SHOWN) else '-'),
+      (if VTable.Note <> '' then '  (' + VTable.Note + ')' else '')]));
   end;
   for var VWarning in pResult.Warnings do
     Writeln('  warning: ' + VWarning);
@@ -526,19 +512,6 @@ begin
   else
     Writeln(Format('data: dry run -- %d table(s), %d row(s) would be exported; add --apply to write %s',
       [Length(pResult.Tables), VPlanned, pResult.OutDir]));
-end;
-
-function LogTo(const pArgs: TPmDataArgs): TPmLogProc;
-var
-  VVerbose: Boolean;
-begin
-  VVerbose := pArgs.Verbose;
-  Result :=
-    procedure(const pLine: string)
-    begin
-      if VVerbose or pLine.StartsWith('data: ') then
-        ErrLine(pLine);
-    end;
 end;
 
 function RunJob(const pArgs: TPmDataArgs; var pOptions: TPmExportOptions; pResume: Boolean): Integer;

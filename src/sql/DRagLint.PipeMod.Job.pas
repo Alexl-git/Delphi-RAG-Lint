@@ -353,10 +353,10 @@ implementation
 uses
   Winapi.Windows,
   System.IOUtils,
+  System.Math,
   System.StrUtils,
   System.SyncObjs,
   System.Hash,
-  System.Math,
   System.Generics.Collections,
   DRagLint.Core.Model,
   DRagLint.PipeMod.Wire;
@@ -379,6 +379,10 @@ const
   HEX_DIGITS = '0123456789ABCDEF';
   HEX_RADIX = 16;
   FIRST_PRINTABLE = #33;
+  ESCAPE_LEN = 3;
+  BYTE_MASK = $FF;
+  JOB_ID_HASH_CHARS = 8;
+  SHAPE_HASH_CHARS = 16;
   LAST_PRINTABLE = #126;
 
 var
@@ -432,7 +436,7 @@ begin
   VBuilder := TStringBuilder.Create;
   try
     for var VByte in VBytes do
-      if (VByte >= Ord(FIRST_PRINTABLE)) and (VByte <= Ord(LAST_PRINTABLE)) and (VByte <> Ord('%')) and
+      if InRange(VByte, Ord(FIRST_PRINTABLE), Ord(LAST_PRINTABLE)) and (VByte <> Ord('%')) and
         (VByte <> Ord('=')) then
         VBuilder.Append(Char(VByte))
       else
@@ -454,16 +458,16 @@ begin
   i := 1;
   while i <= Length(pToken) do
   begin
-    VHi := if (pToken[i] = '%') and (i + 2 <= Length(pToken)) then Pos(UpCase(pToken[i + 1]), HEX_DIGITS) else 0;
+    VHi := if (pToken[i] = '%') and (i + ESCAPE_LEN - 1 <= Length(pToken)) then Pos(UpCase(pToken[i + 1]), HEX_DIGITS) else 0;
     VLo := if VHi > 0 then Pos(UpCase(pToken[i + 2]), HEX_DIGITS) else 0;
     if (VHi > 0) and (VLo > 0) then
     begin
       VBytes := VBytes + [Byte((VHi - 1) * HEX_RADIX + (VLo - 1))];
-      Inc(i, 3);
+      Inc(i, ESCAPE_LEN);
     end
     else
     begin
-      VBytes := VBytes + [Byte(Ord(pToken[i]) and $FF)];
+      VBytes := VBytes + [Byte(Ord(pToken[i]) and BYTE_MASK)];
       Inc(i);
     end;
   end;
@@ -496,10 +500,7 @@ end;
 constructor TPmJournal.Create(const pPath: string);
 begin
   inherited Create;
-  if TFile.Exists(pPath) then
-    FStream := TFileStream.Create(pPath, fmOpenReadWrite or fmShareDenyWrite)
-  else
-    FStream := TFileStream.Create(pPath, fmCreate or fmShareDenyWrite);
+  FStream := TFileStream.Create(pPath, (if TFile.Exists(pPath) then fmOpenReadWrite else fmCreate) or fmShareDenyWrite);
   FStream.Seek(0, soEnd);
 end;
 
@@ -706,7 +707,8 @@ end;
 
 function NewJobId: string;
 begin
-  Result := FormatDateTime('yyyymmdd-hhnnss', Now) + '-' + Copy(THashMD5.GetHashString(TGUID.NewGuid.ToString), 1, 8);
+  Result := FormatDateTime('yyyymmdd-hhnnss', Now) + '-' + Copy(THashMD5.GetHashString(TGUID.NewGuid.ToString), 1,
+    JOB_ID_HASH_CHARS);
 end;
 
 function PmDiscardExport(const pDir: string; out pMessage: string): Integer;
@@ -896,7 +898,7 @@ end;
 
 procedure TPmExportJob.StartSource;
 begin
-  FSource := TPipeModClient.Create(FOpt.SourceExe, FOpt.Kind, FOpt.Timeouts, LogProc);
+  FSource := TPipeModClient.Create(FOpt.SourceExe, FOpt.Kind, FOpt.Timeouts, LogProc());
   FSource.Start;
   FSource.Connect(FOpt.Conn, False, Job);
   JournalModule(ROLE_SOURCE, FSource, FOpt.SourceExe);
@@ -913,7 +915,7 @@ procedure TPmExportJob.StartSink;
 var
   VConn: TJSONObject;
 begin
-  FSink := TPipeModClient.Create(FOpt.SinkExe, PM_SINK_KIND_CSV, FOpt.Timeouts, LogProc);
+  FSink := TPipeModClient.Create(FOpt.SinkExe, PM_SINK_KIND_CSV, FOpt.Timeouts, LogProc());
   FSink.Start;
   VConn := TJSONObject.Create;
   try
@@ -950,7 +952,7 @@ begin
   VText := '';
   for var VColumn in pInfo.Columns do
     VText := VText + VColumn.Name + ':' + PmWireName(VColumn.Wire) + ';';
-  Result := Copy(THashSHA2.GetHashString(VText), 1, 16);
+  Result := Copy(THashSHA2.GetHashString(VText), 1, SHAPE_HASH_CHARS);
 end;
 
 function TPmExportJob.Plan(out pInfos: TArray<TPipeModTableInfo>): Boolean;
@@ -995,7 +997,7 @@ begin
     VBad := '';
     for var VColumn in VInfo.Columns do
       if VColumn.Wire = pwUnsupported then
-        VBad := VBad + IfThen(VBad <> '', ', ') + VColumn.Name + ' (' + VColumn.Native + ')';
+        VBad := VBad + (if VBad <> '' then ', ' else '') + VColumn.Name + ' (' + VColumn.Native + ')';
     if VBad <> '' then
     begin
       VTable.Status := 'refused';
@@ -1091,12 +1093,12 @@ var
   VTick, VStart: UInt64;
   VColumn: TPipeModReadColumn;
 
-  procedure AckBatch;
+  procedure AckBatch(pTimeoutMs: Cardinal);
   var
     VAck: TPipeModFrame;
     VReply: TJSONObject;
   begin
-    VAck := FSink.NextFrame(FOpt.Timeouts.Ack, Format('the ack of batch %d of %s', [VExpected, pTable.Name]));
+    VAck := FSink.NextFrame(pTimeoutMs, Format('the ack of batch %d of %s', [VExpected, pTable.Name]));
     if VAck.Kind <> PM_FRAME_CONTROL then
       raise EPipeModError.CreateCode(E_PROTOCOL, 'the sink sent a data frame instead of an ack').At(pTable.Name, '',
         VExpected, -1);
@@ -1169,11 +1171,28 @@ begin
     VStart := GetTickCount64;
     VTick := VStart;
     repeat
-      VFrame := FSource.NextFrame(FOpt.Timeouts.Frame, 'the next batch of ' + pTable.Name);
+      try
+        VFrame := FSource.NextFrame(FOpt.Timeouts.Frame, 'the next batch of ' + pTable.Name);
+      except
+        on EPipeModError do
+        begin
+          { the source failed after a whole batch went out: the sink may still commit it -- journal it if it
+            acknowledges within the close timeout, so a resume continues after it instead of restarting }
+          if VPending then
+            try
+              AckBatch(FOpt.Timeouts.Close);
+            except
+              on E: EPipeModError do
+                Log(Format('data: %s: batch %d was not acknowledged after the source failed (%s)', [pTable.Name,
+                  VExpected, E.Code]));
+            end;
+          raise;
+        end;
+      end;
       if PmCancelRequested then
       begin
         if VPending then
-          AckBatch;
+          AckBatch(FOpt.Timeouts.Ack);
         raise EPipeModError.CreateCode(E_CANCELLED, Format('cancelled after %d row(s)', [VTotal])).At(pTable.Name, '',
           Int64(VExpected) - 1, -1);
       end;
@@ -1181,7 +1200,7 @@ begin
         PM_FRAME_ROWS:
           begin
             if VPending then
-              AckBatch;
+              AckBatch(FOpt.Timeouts.Ack);
             if Length(VFrame.Payload) < PM_ROWS_HEADER then
               raise EPipeModError.CreateCode(E_PROTOCOL, 'a row batch shorter than its header').At(pTable.Name, '',
                 VExpected, -1);
@@ -1209,7 +1228,7 @@ begin
             raise EPipeModError.CreateCode(E_PROTOCOL, Format('the source answered %s inside a read',
               [PmAscii(PmMessageName(VMsg))])).At(pTable.Name, '', -1, -1);
           if VPending then
-            AckBatch;
+            AckBatch(FOpt.Timeouts.Ack);
           if (PmInt(VMsg, 'rows', -1) <> VRows) or not SameText(PmStr(VMsg, 'chain'), VChain.Hex) then
             raise EPipeModError.CreateCode(E_CHECKSUM, Format('the source read %d row(s), chain %s; the host relayed ' +
               '%d, chain %s', [PmInt(VMsg, 'rows', -1), PmAscii(PmStr(VMsg, 'chain')), VRows, VChain.Hex])).At(
@@ -1243,7 +1262,7 @@ begin
         [pTable.SourceRows, VTotal])).At(pTable.Name, '', -1, -1);
     Journal(PM_J_TABLE_DONE, Format('table=%s rows=%d batches=%d chain=%s', [JV(pTable.Name), VTotal,
       pBatchesBefore + VBatches, VChain.Hex]));
-    pTable.Status := if pSkipRows > 0 then 'resumed' else IfThen(pTable.Status = 'restarted', 'restarted', 'done');
+    pTable.Status := if pSkipRows > 0 then 'resumed' else (if pTable.Status = 'restarted' then 'restarted' else 'done');
   finally
     VChain.Free;
   end;
@@ -1321,7 +1340,7 @@ begin
         begin
           FResult.Tables[i].Status := if VCode = E_CANCELLED then 'cancelled' else 'failed';
           FResult.Tables[i].Note := VCode + ': ' + E.Message;
-          Journal(IfThen(VCode = E_CANCELLED, PM_J_CANCELLED, PM_J_FAILED), Format('table=%s rows_total=%d code=%s ' +
+          Journal((if VCode = E_CANCELLED then PM_J_CANCELLED else PM_J_FAILED), Format('table=%s rows_total=%d code=%s ' +
             'msg=%s', [JV(VTable), FResult.Tables[i].Rows, JV(VCode), JV(E.Message)]));
         end;
       if VTable = '' then
@@ -1400,6 +1419,7 @@ begin
         raise EPipeModError.CreateCode(E_SOURCE_CHANGED, Format('source changed since the interrupted run -- discard ' +
           'the target and build again (rows %d then, %d now)', [VState.SourceRows, VNow])).At(VTable, '', -1, -1);
       VDeterministic := PmHasCap(FSource.Caps, PM_CAP_ORDER_BY) and (VInfos[i].Key <> nil);
+      VHave := 0;
       try
         VHave := FSink.Count(VTable);
       except
@@ -1462,7 +1482,7 @@ begin
             FResult.Tables[i].Note := VCode + ': ' + E.Message;
             VRows := FResult.Tables[i].Rows;
           end;
-      Journal(IfThen(VCode = E_CANCELLED, PM_J_CANCELLED, PM_J_FAILED), Format('table=%s rows_total=%d code=%s msg=%s',
+      Journal((if VCode = E_CANCELLED then PM_J_CANCELLED else PM_J_FAILED), Format('table=%s rows_total=%d code=%s msg=%s',
         [JV(VTable), VRows, JV(VCode), JV(E.Message)]));
       StopModules(True);
     end;

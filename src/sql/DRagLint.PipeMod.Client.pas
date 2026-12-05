@@ -31,20 +31,20 @@ uses
 
 const
   /// <summary>Default timeout of the hello exchange (3.6).</summary>
-  PM_TIMEOUT_HELLO_MS = 5000;
+  PM_TIMEOUT_HELLO_MS = 5_000;
   /// <summary>Default timeout of open (3.6).</summary>
-  PM_TIMEOUT_OPEN_MS = 60000;
+  PM_TIMEOUT_OPEN_MS = 60_000;
   /// <summary>Default timeout of the first frame of a read and of any other request (3.6).</summary>
-  PM_TIMEOUT_FIRST_FRAME_MS = 300000;
+  PM_TIMEOUT_FIRST_FRAME_MS = 300_000;
   /// <summary>Default timeout between two frames of a stream (3.6).</summary>
-  PM_TIMEOUT_FRAME_MS = 300000;
+  PM_TIMEOUT_FRAME_MS = 300_000;
   /// <summary>Default timeout of a sink's ack (3.6).</summary>
-  PM_TIMEOUT_ACK_MS = 300000;
+  PM_TIMEOUT_ACK_MS = 300_000;
   /// <summary>Default timeout of write-done / read-end: a module may re-read a whole table to compute its count and
   /// chain (the CSV module does), so this one has room for large tables.</summary>
-  PM_TIMEOUT_DONE_MS = 3600000;
+  PM_TIMEOUT_DONE_MS = 3_600_000;
   /// <summary>Default timeout of close and of cancel (3.6, 3.7).</summary>
-  PM_TIMEOUT_CLOSE_MS = 10000;
+  PM_TIMEOUT_CLOSE_MS = 10_000;
   /// <summary>Lines of a module's stderr kept for the E_MODULE_DIED message (3.6).</summary>
   PM_STDERR_TAIL = 20;
 
@@ -369,9 +369,16 @@ type
 
 function CancelSynchronousIo(hThread: THandle): BOOL; stdcall; external kernel32 name 'CancelSynchronousIo';
 
+{ Raises E_MODULE_DIED naming the OS error when a process / pipe / job call failed. }
+procedure OsCheck(pOk: Boolean);
+begin
+  if not pOk then
+    raise EPipeModError.CreateCode(E_MODULE_DIED, 'cannot start a module: ' + PmAscii(SysErrorMessage(GetLastError)));
+end;
+
 function PmRefusedLine(const pKind: string; const pError: EPipeModError): string;
 begin
-  Result := 'data: REFUSED ' + pError.Code + ' ' + pKind + IfThen(pError.Table <> '', ' ' + pError.Table) + ': ' +
+  Result := 'data: REFUSED ' + pError.Code + ' ' + pKind + (if pError.Table <> '' then ' ' + pError.Table else '') + ': ' +
     pError.Message;
 end;
 
@@ -509,10 +516,7 @@ begin
   try
     repeat
       VItem := Default(TPmInbound);
-      if FReader.ReadFrame(VItem.Frame) then
-        VItem.Result := prFrame
-      else
-        VItem.Result := prClosed;
+      VItem.Result := if FReader.ReadFrame(VItem.Frame) then prFrame else prClosed;
       FQueue.Push(VItem);
     until VItem.Result <> prFrame;
   except
@@ -643,17 +647,17 @@ begin
   VOutWrite := 0;
   VErrWrite := 0;
   try
-    Win32Check(CreatePipe(VInRead, FStdin, @VSa, PIPE_BUFFER));
-    Win32Check(SetHandleInformation(FStdin, HANDLE_FLAG_INHERIT, 0));
-    Win32Check(CreatePipe(FStdout, VOutWrite, @VSa, PIPE_BUFFER));
-    Win32Check(SetHandleInformation(FStdout, HANDLE_FLAG_INHERIT, 0));
-    Win32Check(CreatePipe(FStderr, VErrWrite, @VSa, 0));
-    Win32Check(SetHandleInformation(FStderr, HANDLE_FLAG_INHERIT, 0));
+    OsCheck(CreatePipe(VInRead, FStdin, @VSa, PIPE_BUFFER));
+    OsCheck(SetHandleInformation(FStdin, HANDLE_FLAG_INHERIT, 0));
+    OsCheck(CreatePipe(FStdout, VOutWrite, @VSa, PIPE_BUFFER));
+    OsCheck(SetHandleInformation(FStdout, HANDLE_FLAG_INHERIT, 0));
+    OsCheck(CreatePipe(FStderr, VErrWrite, @VSa, 0));
+    OsCheck(SetHandleInformation(FStderr, HANDLE_FLAG_INHERIT, 0));
     FJob := CreateJobObject(nil, nil);
-    Win32Check(FJob <> 0);
+    OsCheck(FJob <> 0);
     VLimit := Default(TJobObjectExtendedLimitInformation);
     VLimit.BasicLimitInformation.LimitFlags := JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
-    Win32Check(SetInformationJobObject(FJob, JobObjectExtendedLimitInformation, @VLimit, SizeOf(VLimit)));
+    OsCheck(SetInformationJobObject(FJob, JobObjectExtendedLimitInformation, @VLimit, SizeOf(VLimit)));
     VStartup := Default(TStartupInfo);
     VStartup.cb := SizeOf(VStartup);
     VStartup.dwFlags := STARTF_USESTDHANDLES;
@@ -847,7 +851,7 @@ begin
   VCode := FProcess.ExitCode;
   VTail := FProcess.StderrTail;
   Result := EPipeModError.CreateCode(E_MODULE_DIED, Format('module %s %s (exit code %d, pid %d)%s', [FKind, pWhat,
-    VCode, FProcess.Pid, IfThen(Length(VTail) > 0, '; last stderr: ' + string.Join(' | ', VTail))]));
+    VCode, FProcess.Pid, (if Length(VTail) > 0 then '; last stderr: ' + string.Join(' | ', VTail) else '')]));
 end;
 
 function TPipeModClient.Handled(const pMsg: TJSONObject): Boolean;
@@ -864,7 +868,7 @@ begin
   if VName = PM_T_WARNING then
   begin
     VText := Scrub(Format('%s %s%s: %s', [PmStr(pMsg, 'code'), PmStr(pMsg, 'table'),
-      IfThen(PmStr(pMsg, 'column') <> '', '.' + PmStr(pMsg, 'column')), PmStr(pMsg, 'msg')]));
+      (if PmStr(pMsg, 'column') <> '' then '.' + PmStr(pMsg, 'column') else ''), PmStr(pMsg, 'msg')]));
     FWarnings.Add(VText);
     if Assigned(FLog) then
       FLog(Format('[%s] warning %s', [FKind, VText]));
@@ -988,7 +992,11 @@ begin
       FDriverVersion := PmAscii(PmStr(TJSONObject(VDriver), 'version'));
     end;
     VMax := PmUInt32(VReply, 'max_frame', PM_DEFAULT_MAX_FRAME);
-    FProcess.SetMaxFrame(EnsureRange(VMax, Cardinal(PM_MIN_MAX_FRAME), Cardinal(PM_DEFAULT_MAX_FRAME)));
+    if VMax < PM_MIN_MAX_FRAME then
+      VMax := PM_MIN_MAX_FRAME
+    else if VMax > PM_DEFAULT_MAX_FRAME then
+      VMax := PM_DEFAULT_MAX_FRAME;
+    FProcess.SetMaxFrame(VMax);
   finally
     VReply.Free;
   end;
@@ -1001,7 +1009,7 @@ begin
   FSecrets := PmConnSecrets(pConn);
   FProcess.SetSecrets(FSecrets);
   VMsg := PmMessage(PM_T_OPEN);
-  VMsg.AddPair('mode', IfThen(pWrite, PM_CAP_WRITE_NEW, 'read'));
+  VMsg.AddPair('mode', (if pWrite then PM_CAP_WRITE_NEW else 'read'));
   VMsg.AddPair('conn', pConn.Clone as TJSONObject);
   VMsg.AddPair('job', PmJobToJson(pJob));
   VReply := Request(VMsg, PM_T_OPENED, FTimeouts.Open);

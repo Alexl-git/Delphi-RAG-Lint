@@ -274,6 +274,7 @@ uses
   DRagLint.PipeMod.Protocol in '..\pipemod\DRagLint.PipeMod.Protocol.pas',
   DRagLint.PipeMod.Wire in '..\pipemod\DRagLint.PipeMod.Wire.pas',
   DRagLint.PipeMod.Driver in '..\pipemod\DRagLint.PipeMod.Driver.pas',
+  DRagLint.PipeMod.CsvText in '..\pipemod\DRagLint.PipeMod.CsvText.pas',
   DRagLint.PipeMod.ModuleMain in '..\pipemod\DRagLint.PipeMod.ModuleMain.pas',
   DRagLint.PipeMod.Client in '..\sql\DRagLint.PipeMod.Client.pas',
   DRagLint.PipeMod.Registry in '..\sql\DRagLint.PipeMod.Registry.pas',

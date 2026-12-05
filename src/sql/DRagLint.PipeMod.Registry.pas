@@ -108,6 +108,7 @@ implementation
 uses
   System.IOUtils,
   System.StrUtils,
+  System.Generics.Collections,
   DRagLint.Core.Model,
   DRagLint.Index.Manifest,
   DRagLint.PipeMod.Protocol;
