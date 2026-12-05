@@ -252,6 +252,8 @@ uses
   DRagLint.V166.VariantPunning in '..\lint\v166\DRagLint.V166.VariantPunning.pas',
   DRagLint.V167.RCG1 in '..\lint\v167\DRagLint.V167.RCG1.pas',
   DRagLint.V167.RCG3 in '..\lint\v167\DRagLint.V167.RCG3.pas',
+  DRagLint.V167.RCG4.Support in '..\lint\v167\DRagLint.V167.RCG4.Support.pas',
+  DRagLint.V167.RCG4 in '..\lint\v167\DRagLint.V167.RCG4.pas',
   DRagLint.V164.NOUI.Support in '..\lint\v164\DRagLint.V164.NOUI.Support.pas',
   DRagLint.V164.NOUI in '..\lint\v164\DRagLint.V164.NOUI.pas',
   DRagLint.V164.EnumCand in '..\lint\v164\DRagLint.V164.EnumCand.pas',

@@ -261,6 +261,10 @@ $OwnRunner = @{
     'inline-declaration-captured-by-anonymous' = 'tests\autotest\run_v167_RCG3_rules.ps1'
     'monitor-wait-not-in-loop' = 'tests\autotest\run_v167_RCG3_rules.ps1'
     'raise-in-hash-or-tostring' = 'tests\autotest\run_v167_RCG3_rules.ps1'
+    'dfm-input-control-on-form-root' = 'tests\autotest\run_v167_RCG4_rules.ps1'
+    'explicit-default-property-reference' = 'tests\autotest\run_v167_RCG4_rules.ps1'
+    'unused-guard-interface' = 'tests\autotest\run_v167_RCG4_rules.ps1'
+    'dfm-component-unused' = 'tests\autotest\run_v167_RCG4_rules.ps1'
 }
 function HasOwnRunner([string]$Id, [hashtable]$Map = $OwnRunner) {
   if (-not $Map.ContainsKey($Id)) { return $false }
