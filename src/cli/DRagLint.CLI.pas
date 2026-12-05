@@ -20766,7 +20766,7 @@ begin
   if Result <> '' then
   begin
     if not SameText(ExtractFileExt(Result), '.dproj') then Result:= ChangeFileExt(Result, '.dproj');
-    if TFile.Exists(Result) then Result:= ExpandFileName(Result) else Result:= '';
+    Result:= if TFile.Exists(Result) then ExpandFileName(Result) else '';
   end;
   if (Result = '') and (AArgs.ProjectPath = '') and (ADbPath <> '') then
     Result:= IndexRecordedProject(ADbPath);
@@ -21673,6 +21673,11 @@ begin
   ASetup.Counts:= function(AId: string): Boolean begin Result:= LintRuleWants(Asked, [AId]) and Kept(AId); end;
 end;
 
+const
+  { 1.67 TAILS167-LINT T2: a lint-all --rule list naming more v151-lane ids than this runs the v151 dispatch
+    once, unnarrowed, instead of once per id (see DoLintAll). }
+  V151_PER_ID_MAX = 10;
+
 function DoLintAll(const AArgs: TArgs): Integer;
 var
   Dbs      : TArray<string>              ;
@@ -22032,6 +22037,11 @@ begin
     V151Runs:= nil;
     for var V151Id: string in Nr.Split([',']) do
       if MatchText(V151Id, V151Ids) then V151Runs:= V151Runs + [V151Id];
+    { 1.67 TAILS167-LINT T2: but every run re-makes the context and re-reads the bytes and the form of every
+      file, so past V151_PER_ID_MAX listed ids ONE unnarrowed pass is cheaper (the 139 OFF ids on YADF: the
+      per-id passes made the scan slot 3.4x slower). Same findings: main dispatch opts the --rule list in
+      (Enable), so every listed OFF rule still runs, and the report keeps the listed ids only (RuleList). }
+    if Length(V151Runs) > V151_PER_ID_MAX then V151Runs:= [''];
   end;
   if not AArgs.NoPreprocess then InstallLintIncludeContexts(Store, FilePaths, AArgs.ProjectPath);
   { PF E-LINTALL-SLOWER: which OFF flow passes this run keeps, read once for the per-file loop. }
@@ -22848,7 +22858,7 @@ begin
   begin
     var ReportDir: string:= TPath.Combine(TPath.Combine(TPath.Combine(TPath.GetTempPath, 'drag-lint'), 'reports'),
       ChangeFileExt(ExtractFileName(ProjectDb), ''));
-    ForceDirectories(ReportDir);
+    TDirectory.CreateDirectory(ReportDir); { raises when the folder cannot be made: no silent report-less run }
     OutPath:= TPath.Combine(ReportDir, 'lint-report-' + FormatDateTime('YYYYMMDD', NowLocal) + '.txt');
   end;
 

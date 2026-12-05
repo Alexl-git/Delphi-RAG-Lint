@@ -208,6 +208,7 @@ type
     function ColumnList(pOpen: Integer; out pClose: Integer; pLine: Integer): TArray<string>;
     function ConstraintName(const pTable, pKind, pExplicit: string): string;
     function IsPsqlModule: Boolean;
+    function SkippedInBlock(pInBlock: Boolean): Boolean;
     procedure Statement(const pChunk: string; pFirstLine: Integer; pInBlock: Boolean);
     procedure Finish;
   public
@@ -1341,6 +1342,14 @@ begin
   Result := IsWord(VIdx, 'PROCEDURE') or IsWord(VIdx, 'TRIGGER') or IsWord(VIdx, 'FUNCTION') or IsWord(VIdx, 'PACKAGE');
 end;
 
+{ True (and counted in FSkipped) for a PSQL module statement inside a SET TERM block; reads FToks. }
+function TDdlParser.SkippedInBlock(pInBlock: Boolean): Boolean;
+begin
+  Result := pInBlock and IsPsqlModule;
+  if Result then
+    Inc(FSkipped);
+end;
+
 procedure TDdlParser.Statement(const pChunk: string; pFirstLine: Integer; pInBlock: Boolean);  // dl:ok too-many-exit-points@b636 -- REVIEWED 2026-12-01 RG-MODEL.2: statement dispatcher, one guard Exit per statement kind (schema 8 added ALTER SEQUENCE / ALTER INDEX / COMMENT ON / CREATE INDEX)
 var
   VUnknown: TFbDdlUnknown;
@@ -1352,11 +1361,8 @@ begin
     Exit;
   if IsWord(0, 'SET') and IsWord(1, 'TERM') then
     Exit;
-  if pInBlock and IsPsqlModule then
-  begin
-    Inc(FSkipped);
+  if SkippedInBlock(pInBlock) then
     Exit;
-  end;
   VIdx := 1;
   if IsWord(0, 'CREATE') then
   begin
@@ -1475,6 +1481,13 @@ var
     Result := True;
   end;
 
+  { a ^-separated script without SET TERM ^ ; is refused, never read as one statement }
+  procedure RefuseLoneCaret;
+  begin
+    if (VCh = CARET_TERM) and (VTerm <> CARET_TERM) and LoneOnLine then
+      Fail(VLine, LONE_CARET_MSG);
+  end;
+
 begin
   FFile := pFileName;
   VTerm := ';';
@@ -1528,9 +1541,7 @@ begin
         Inc(VPos);
         Continue;
       end;
-      { a ^-separated script without SET TERM ^ ; -- refused, never read as one statement }
-      if (VCh = CARET_TERM) and (VTerm <> CARET_TERM) and LoneOnLine then
-        Fail(VLine, LONE_CARET_MSG);
+      RefuseLoneCaret;
       if (VCh = VTerm[1]) and (Copy(pText, VPos, Length(VTerm)) = VTerm) then
       begin
         { a stray terminator (an empty statement) just clears the chunk }
