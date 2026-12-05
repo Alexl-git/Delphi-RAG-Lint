@@ -165,6 +165,9 @@ try {
       Check "$Rule D second --fix: exit 0, no byte changed" (($r2.Code -eq 0) -and ((Hash $C.Unit) -eq $h1)) "exit $($r2.Code) $($r2.Out)"
       $D = New-Copy $Rule 'decline'
       $hD = Hash $D.Unit
+      $nD = Found $D $Rule
+      if ($Rule -eq 'tab-character') { Check "$Rule E decline.pas fires (the FIXER declines it)" ($nD -ge 1) "findings=$nD" }
+      else { Check "$Rule E decline.pas: the rule's own exclusion keeps it silent" ($nD -eq 0) "findings=$nD" }
       $r = Fix $D $Rule $D.Proj
       Check "$Rule E decline.pas: no byte changed, no gate run" (((Hash $D.Unit) -eq $hD) -and ($r.Out -notmatch 'compile gate: build 1')) "exit $($r.Code) $($r.Out)"
       $A = New-Copy $Rule 'before'

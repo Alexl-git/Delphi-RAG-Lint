@@ -26,6 +26,8 @@ begin
   end;
   if pFlag then Bump;;
   GCount:= GCount + 1;;
+  Bump;;;
+  Bump; ; Bump;
 end;
 
 procedure RunAll;

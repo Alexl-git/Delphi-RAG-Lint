@@ -44,6 +44,7 @@ const
   SEMI = ';';
   QUOTE = '''';
   MIN_OPENER_QUOTES = 3;
+  LAST_ASCII = $7F;
   RX_TAB_WIDTH = 'tab width (\d+)';
 
 var
@@ -61,7 +62,7 @@ function HasHighChar(const S: string): Boolean;
 begin
   Result:= False;
   for var C: Char in S do
-    if Ord(C) > $7F then Exit(True);
+    if Ord(C) > LAST_ASCII then Exit(True);
 end;
 
 function IsBlankText(const S: string): Boolean;
@@ -97,7 +98,7 @@ begin
     GScanKey:= ALines.ToStringArray;
     GScanInfo:= TRcf2Checks.ScanLines(GScanKey);
   end;
-  Result:= GScanInfo[AIndex];
+  Result:= if InRange(AIndex, 0, High(GScanInfo)) then GScanInfo[AIndex] else Default(TRcf2LineInfo);
 end;
 
 function LineEdit(const AFinding: TLintFinding; const AOld, ANew: string): TTextEdit;

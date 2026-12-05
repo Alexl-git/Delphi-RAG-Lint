@@ -114,6 +114,7 @@ implementation
 
 uses
   System.StrUtils
+  , System.Generics.Defaults
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.Lint.RuleCatalog
   , DRagLint.Refactor.TextEdit
@@ -352,6 +353,12 @@ end;
 function TSemiRun.Run(const ARoot: TTSNode): TArray<TLintFinding>;
 begin
   Visit(ARoot);
+  { containers are visited outer-first: report in source order }
+  FOut.Sort(TComparer<TLintFinding>.Construct(
+    function(const A, B: TLintFinding): Integer
+    begin
+      Result:= if A.StartLine <> B.StartLine then A.StartLine - B.StartLine else A.StartCol - B.StartCol;
+    end));
   Result:= FOut.ToArray;
 end;
 
@@ -429,7 +436,7 @@ begin
   Result:= TRcf2Checks.Semicolons(ACtx.Path, LParsed.Src, LParsed.RawSrc, LParsed.Tree.RootNode);
 end;
 
-class function TV167RCF2Rules.CheckDfm(const ACtx: TV151FileCtx): TArray<TLintFinding>;  // dl:ok unused-parameter@0000 -- REVIEWED 2026-12-05 v167 RC-F2: fixed TV151 frame hook signature; the lane has no check here
+class function TV167RCF2Rules.CheckDfm(const ACtx: TV151FileCtx): TArray<TLintFinding>;  // dl:ok unused-parameter@3bec -- REVIEWED 2026-12-05 v167 RC-F2: fixed TV151 frame hook signature; the lane has no check here
 begin
   Result:= nil;
 end;
@@ -446,7 +453,7 @@ begin
   Result:= TRcf2Checks.TextLines(AFilePath, ABytes, LTabs, LTrailing, LWidth);
 end;
 
-class function TV167RCF2Rules.CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>;  // dl:ok unused-parameter@0000 -- REVIEWED 2026-12-05 v167 RC-F2: fixed TV151 frame hook signature; the lane has no check here
+class function TV167RCF2Rules.CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>;  // dl:ok unused-parameter@b8be -- REVIEWED 2026-12-05 v167 RC-F2: fixed TV151 frame hook signature; the lane has no check here
 begin
   Result:= nil;
 end;
