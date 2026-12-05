@@ -2469,6 +2469,13 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function HoverExtraStores(const APath: string; const AHit: ISymbolStore): TArray<ISymbolStore>;
+      /// <summary>1.67 COND-DOC: the indexes a hover searches for another BUILD of APath's unit --
+      /// the file's context set and every startup store, libraries included (notes only; the
+      /// answer still comes from AHit).</summary>
+      /// <param name="APath">The hovered file.</param>
+      /// <param name="AHit">The store that answered; left out, as are the ephemeral store and repeats.</param>
+      /// <returns>The candidate stores, in context-set then startup order; [] for an empty path.</returns>
+      function HoverNoteStores(const APath: string; const AHit: ISymbolStore): TArray<ISymbolStore>;
       /// <summary>The 'Raises:' hover line of ASym as a one-element array, or [] (switch off,
       /// not a routine, a store with no path, nothing raised).</summary>
       /// <param name="AStore">The store ASym came from.</param>
@@ -2546,6 +2553,7 @@ uses
   System.RegularExpressions, { 1.44 lspctx: a project file's units and declared platform }
   DRagLint.Query.Implementors, { 1.40 ifrpt: the implementors counts of draglint/callerCounts }
   DRagLint.Query.CopyShadow, { 1.67 COND-READ: merging requests drop a library row of a copied unit }
+  DRagLint.Query.ProjectNotes, { 1.67 COND-DOC: other builds' notes + the divergence line in a hover }
   DRagLint.Query.ExceptionFacts, { D1 (wave 148): the Raises: hover line and the exception lens }
   DRagLint.Lint.MissingUses, { MISSING_USES_RULE: publish + codeAction } // dl:unit DRagLint.Lint.MissingUses accepted -- MISSING_USES_RULE is the rule id the checker reports under, so the id travels with TMissingUsesChecker
   DRagLint.Project.DefineProfile,
@@ -5507,7 +5515,10 @@ begin
     if FHoverFastOnly then HovFactLines:= [DEFERRED_PLACEHOLDER] { v152 ASYNC: the facts come with the second step }
     else
     begin
-      var HovFacts: TDocFacts:= TDocFactsBuilder.Build(HitStore, Sel, LoadDocHandlesOptions, False, False, '', HoverExtraStores(APath, HitStore)); { gap 3: the SAME 'Catches:' knob document writes with; 149 LX: + the file's other project stores }
+      { 1.67 COND-DOC: another build of this unit (a project copy, the library build, a common unit
+        under other defines) -- its notes come under its own label below; empty when there is none. }
+      var HovNotes: TProjectNotes:= FindProjectBuilds(HitStore, Sel, HoverNoteStores(APath, HitStore));
+      var HovFacts: TDocFacts:= TDocFactsBuilder.Build(HitStore, Sel, LoadDocHandlesOptions, False, False, '', OwnBuildExtras(HovNotes, HoverExtraStores(APath, HitStore))); { gap 3: the SAME 'Catches:' knob document writes with; 149 LX: + the file's other project stores; 1.67: of this build only }
       HovFactLines:= TDocRegions.FormatPhase2FactLines(HovFacts, LoadDocComplexityMin);
       { E-USE-EDGES-PHASE2: the property/field 'Used in:' line, same formatter as the doc block. }
       HovFactLines:= TDocRegions.FormatUsedInLines(HovFacts) + HovFactLines;
@@ -5520,6 +5531,12 @@ begin
       LapHoverTiming(HT, 'exceptions');
       HovFactLines:= HovFactLines + HoverSetByLines(HitStore, Sel); { v152 BK-VSHOVER (B51): the writer list, as in the bundle }
       LapHoverTiming(HT, 'set-by');
+      if HovNotes.Diverges then
+      begin
+        FillBuildFacts(HovNotes, 1);
+        HovFactLines:= LabelledNoteLines(HovNotes, HovFactLines); { 1.67 COND-DOC: divergence line, then every build's notes under its label }
+        LapHoverTiming(HT, 'project-notes');
+      end;
       { v152 ASYNC: kept for hoverBundle's model (built once per popup). }
       AOut.FactsReady    := True    ;
       AOut.FactsSymId    := Sel.Id  ;
@@ -5933,6 +5950,20 @@ begin
     for var Have: ISymbolStore in Result do
       if Have = St then Dup:= True;
     if (not Dup) and (St.FindFileIdByPath(APath) > 0) then Result:= Result + [St];
+  end;
+end;
+
+function TLSPServer.HoverNoteStores(const APath: string; const AHit: ISymbolStore): TArray<ISymbolStore>;
+begin
+  Result:= nil;
+  if APath = '' then Exit;
+  for var St: ISymbolStore in StoresForFile(APath) + FStores do
+  begin
+    if (St = nil) or (St = AHit) or (St = FEphemStore) then Continue;
+    var Dup: Boolean:= False;
+    for var Have: ISymbolStore in Result do
+      if Have = St then Dup:= True;
+    if not Dup then Result:= Result + [St];
   end;
 end;
 
@@ -6645,7 +6676,7 @@ begin
       by, and the Purity verdict; no 'Called from:' (the popup has its grid). }
     var Reuse    : Boolean       := (not Fast) and Comp.FactsReady;
     var Asm_     : THoverAssembly:= AssembleHover(Comp.Store, Comp.Sel, not (Fast or Reuse), HoverExtraStores(Comp.Path, Comp.Store),
-      if Fast then [hskImplementors, hskSetBy] else []); { 149 LX: cross-DB uses; 1.52 HBHOVER: the fast step skips the slow sections }
+      if Fast then [hskImplementors, hskSetBy] else [], HoverNoteStores(Comp.Path, Comp.Store)); { 149 LX: cross-DB uses; 1.52 HBHOVER: the fast step skips the slow sections; 1.67 COND-DOC: other builds' notes }
     if Reuse then
     begin
       Asm_.FactLines:= TDocRegions.FormatUsedInLines(Comp.Facts) +
@@ -6654,6 +6685,10 @@ begin
       Asm_.Model.EffectFree   := Comp.Facts.EffectFree   ;
       Asm_.Model.EffectSummary:= Comp.Facts.EffectSummary;
       Asm_.Model.EffectWitness:= Comp.Facts.EffectWitness;
+      { 1.67 COND-DOC: the reused facts are the own build's (the markdown step filtered its extras);
+        label them and add the other builds' notes, as AssembleHover does on its own path. }
+      var ReuseNotes: TProjectNotes:= FindProjectBuilds(Comp.Store, Comp.Sel, HoverNoteStores(Comp.Path, Comp.Store));
+      AttachProjectNotes(ReuseNotes, Asm_);
     end;
     LapHoverTiming(HT, 'bundle-assemble');
     if Fast then FactLines:= Asm_.FactLines + [DEFERRED_PLACEHOLDER]

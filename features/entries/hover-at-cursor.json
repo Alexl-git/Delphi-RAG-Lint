@@ -32,7 +32,7 @@
         }
       ],
       "helpOrder": 39,
-      "help": ["  drag-lint hover              --qname <Foo.Bar>     [--db <file.sqlite>] [--format plain|md|json]"]
+      "help": ["  drag-lint hover              --qname <Foo.Bar>     [--db <file.sqlite>] [--format plain|md|json]", "                               md / json: when another index of the session compiles the unit with different defines, a line Conditional code differs: <project (defines)> | ... comes first and every build's notes follow under its project label (json: project_notes, conditional_divergence); --project narrows the answer, not the notes"]
     }
   ],
   "audience": "both",
@@ -52,12 +52,16 @@
     {
       "ask": "Which routines read or write this property or field?",
       "command": "drag-lint hover --qname <Unit.TFoo.Prop> --format md   (fact line Used in: Routine (file.pas) [r|w|rw], from the resolved member accesses)"
+    },
+    {
+      "ask": "Two projects compile this unit with different defines: what does each one see?",
+      "command": "drag-lint hover --qname <Unit.TFoo.Bar> --format md --db <A.sqlite> --db <B.sqlite>   (Conditional code differs: line, then [A] / [B] labelled notes; wiki conditional-index)"
     }
   ],
   "verified": {
-    "date": "2026-11-25",
+    "date": "2026-12-04",
     "by": "ENGINE",
-    "build": "1.54.0-alpha",
-    "surfaceHash": "c69cb05880f5f5bd5b68dbddc39404b274f23a964817fca00b6e6466cae29b4b"
+    "build": "1.65.0-alpha",
+    "surfaceHash": "5eafac0fd6f0def6a7dae8afbd60c1c37086de05ab41a0db57de4e0334c6e06e"
   }
 }

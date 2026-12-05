@@ -75,6 +75,7 @@ Build and maintain the per-project and library indexes.
 | Feature | Surfaces | Status |
 |---|---|---|
 | [Auto-Document Whole Project](Auto-Document-Whole-Project) | drag-lint > Generate & Export > Auto-Document Whole Project...; `index`; `document` |  |
+| [Conditional-define-aware indexing](conditional-index) | `index`; `hover`; `resolve-dbs`; `migrate-dbs`; `mcp get_symbol_doc`; `mcp find_symbol`; `lsp textDocument/hover`; `lsp textDocument/definition` |  |
 | [Custom attributes in the index](Index-DB-Schema) | `sql` |  |
 | [Include-file indexing and IF evaluation](inc-indexing) | `index` |  |
 | [Index a project against its active build config](index-build-config) | `index` |  |

@@ -432,9 +432,11 @@ managed:
 - **This repo's managed indexes (recommended here).** The `Library` section of
   the named-DB manifest (`third_party/dll-win64/drag-lint.json`) has
   `"source": "registry-libraries"` and rebuilds both platform DBs
-  (`C:\drag-lint-index\library-Win32.sqlite` /
-  `library-Win64.sqlite`) straight from the registry. Rebuild **only** that
-  section - no need to touch the project indexes:
+  (`C:\Projects\.drag-lint\library-Win32-D13.sqlite` /
+  `library-Win64-D13.sqlite`: one library per platform AND compiler, `D13` =
+  Studio 37.0; a legacy `library-<Platform>.sqlite` is still read until
+  `drag-lint migrate-dbs --apply` renames it) straight from the registry.
+  Rebuild **only** that section - no need to touch the project indexes:
 
   ```
   drag-lint index --all --only Library            # both platforms, from the manifest
@@ -468,6 +470,37 @@ Notes:
 - The scan reads the RTL/VCL/FMX and third-party **source** paths; components
   shipped as DCU-only still resolve for uses/dependency purposes but won't have
   browsable source bodies.
+
+### Conditional defines: project copies and per-project notes
+
+A project index is built with the project's own defines (`DEBUG`, `madExcept`,
+...), the platform library with the compiler's built-ins. Since 1.67 every index
+records each unit's conditional header and an active-code fingerprint, and:
+
+- **Project copies** (`"settings": { "conditionalCopies": "auto" }`, the default;
+  `"off"` turns them off). `index --project` gives the project its own copy of a
+  library unit it reaches when its defines select different code in it. The `Done.`
+  line ends with `copies=<n>` (`off`, or `n/a` for a library built before 1.67).
+  Environment defines (compiler, platform, CPU) never cause a copy. Copies are
+  never linted, dead-code-checked or documented as project code, and autodoc never
+  writes into a vendor unit.
+- **Lookup order**: the project index answers first; readers that merge several
+  indexes drop the library's rows for a file the project holds as a copy.
+- **Per-project notes**: when two indexes compile a unit differently (a copy vs.
+  the library, or a common unit under different defines), `hover` (md / json), the
+  LSP / IDE popup and MCP `get_symbol_doc` show every build's notes under its
+  project label, first a divergence line naming projects and defines:
+
+  ```
+  - Conditional code differs: ProjA (proj_x) | ProjB = library
+  - [ProjA] Called from: LibUnit.LibRun (LibUnit.pas), LibUnit.TLibThing.XOnly (LibUnit.pas), main block (ProjA.dpr)
+  - [ProjB] Called from: LibUnit.LibRun (LibUnit.pas), main block (ProjB.dpr) ?
+  ```
+
+  JSON: `project_notes[]` and `conditional_divergence`. `--project` narrows the
+  answer, not the notes. Builds that agree print exactly what they printed before.
+
+Wiki: [conditional-index](docs/wiki/conditional-index.md).
 
 ### Untangling unit dependencies (cycles + uses cleanup)
 
@@ -896,7 +929,7 @@ be written and writes nothing. This verb replaces `Register-DragLintProtocol.ps1
 <!-- dl:registry:begin feature-summary -->
 | Group | Features | Wiki |
 |---|---:|---|
-| [Indexing](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#indexing) | 19 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#indexing) |
+| [Indexing](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#indexing) | 20 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#indexing) |
 | [Search and navigation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#search-and-navigation) | 41 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#search-and-navigation) |
 | [Linting](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#linting) | 105 (+ 540 rules, 136 fixable) | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#linting) |
 | [Documentation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#documentation) | 14 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#documentation) |
@@ -1354,7 +1387,7 @@ CLI-only verbs).
 | `find_callers` | Callers of a method/event-handler resolved through the call graph (as `query find-callers --resolved`), callbacks marked; a name match only when nothing resolves, said so; `context` adds surrounding source lines |
 | `find_usages` | Where a name is used (reads, writes, calls, type uses ...) in one of four scopes -- `symbol` (default: the declaration a position or qualified name is bound to), `project`, `group`, `everywhere` -- the same words as `usages --scope`; a bare name with no position is answered as scope project, said so |
 | `lint` | Run the linter (built-in + external `.scm` rules) on a file or folder |
-| `get_symbol_doc` | Structured DocInsight comment for a qualified symbol -- summary, params, returns, exceptions, since, deprecated, raw block |
+| `get_symbol_doc` | Structured DocInsight comment for a qualified symbol -- summary, params, returns, exceptions, since, deprecated, raw block; `project_notes` + `conditional_divergence` when the loaded indexes compile the unit differently |
 | `find_by_doc_tag` | Symbols tagged `deprecated`, or carrying a `since` annotation |
 | `find_undocumented` | Symbols with no doc comment; filter by `kind` / `public_only` |
 | `get_impact` | Transitive blast radius of a symbol: callers/units affected, per depth level |

@@ -323,6 +323,7 @@ begin
   Writeln('                               every dcc message (hint, warning, error) is kept under its own code and passed through (LSP source "dcc");');
   Writeln('                               rules that overlap one go beyond it where the wiki page compiler-messages says so');
   Writeln('  drag-lint hover              --qname <Foo.Bar>     [--db <file.sqlite>] [--format plain|md|json]');
+  Writeln('                               md / json: when another index of the session compiles the unit with different defines, a line Conditional code differs: <project (defines)> | ... comes first and every build''s notes follow under its project label (json: project_notes, conditional_divergence); --project narrows the answer, not the notes');
   Writeln('  drag-lint impact             --qname <Foo.Bar>     [--db <file.sqlite> | --all-projects [--platform win32|win64] [--config <manifest>]] [--depth N] [--format text|json]');
   Writeln('                               an interface method also lists its implementors; an implementor, the interface sites reaching it');
   Writeln('                               --format json: "implementors" [QName,...] and "via_dispatch" [{via,kind,sites}] (keys present only when non-empty; RB-5)');
@@ -510,11 +511,14 @@ begin
   Writeln('                               Omit --project to model "no project active". Same resolution the IDE');
   Writeln('                               uses, so this is how it is verified without an IDE.');
   Writeln('                               No covering index: stdout empty ([] with --json), exit 0, a NOTE on stderr.');
+  Writeln('                               A platform library still under its legacy name (library-<Platform>.sqlite, no library-<Platform>-D13.sqlite yet)');
+  Writeln('                               is listed and named in a NOTE: drag-lint migrate-dbs --apply renames it (no re-parse).');
   Writeln('  drag-lint reconcile-project <App.dpr|.dproj> [--apply] [--to project|library] [--only <unit,...>] [--db <db>] [--full] [--json] [--config <path>] [--build-config <Release|Debug|name>] [--no-preprocess]  - sync project member list; flag stale used units. --only restricts MISSING (and therefore --apply) to a reviewed selection, so a dry run with --only previews exactly what --apply would write. --json carries `applied` (the OUTCOME, false when --apply had nothing to write) plus `backups` and `edited` when --apply is passed. MISSING = used units neither listed nor in the library (registry library path or the manifest library section''s include); each is judged by the project''s own roots: project unit (fix --apply) or third-party (fix --apply --to library, which adds its folder to that ' +
     'include in --config or the exe-dir drag-lint.json, .bak first). --json items carry owner, suggestedFix and folder');
   Writeln('                             --db heals the index+findings for every project member (re-scan + recompile) WITHOUT editing the .dpr; --full forces the recompile even when nothing is incoherent');
   Writeln('  drag-lint library-drift [--platform <p>] [--config <path>] [--json]               - registry library roots that have source on disk but none in the index (exit 2 if drift; roots the section exclude prunes are listed as excluded, not counted)');
   Writeln('  drag-lint migrate-dbs        [--config <drag-lint.json>] [--apply]   move project indexes into each project''s _D-RAG folder');
+  Writeln('                               and rename a legacy platform library library-<Platform>.sqlite to library-<Platform>-D13.sqlite (a rename, no re-parse; the dry run lists it)');
   Writeln('  drag-lint --version');
   Writeln('  drag-lint --help             Accepted AFTER A VERB too: `drag-lint lint --help`,');
   Writeln('                               `drag-lint query find-callers --help` and `drag-lint index --help` all print THIS');
@@ -733,6 +737,10 @@ begin
   Writeln('       ^ tokens_returned is measured only for context and query --text; the other readers are estimated at 15 tokens per row');
   Writeln('       ^ The log is per user and best effort: an unwritable LOCALAPPDATA loses lines silently by design');
   Writeln('       see wiki page: Gain-usage-log');
+  Writeln('  drag-lint hover --qname <Foo.Bar> --project <X.dproj> --format md|json   (indexes that compile the unit differently: a Conditional code differs: line, then each build''s notes under its project label; json project_notes, conditional_divergence)');
+  Writeln('       see wiki page: conditional-index');
+  Writeln('  drag-lint index --project <X.dproj> [--library-db <lib.sqlite>]   (Done line ends copies=<n>|off|n/a: library units the project''s defines compile differently, copied per settings.conditionalCopies auto|off)');
+  Writeln('       see wiki page: conditional-index');
   Writeln('  drag-lint index <path> [--db <file.sqlite>] [--watch [--interval N]] [--library-db <lib.sqlite> ...]');
   Writeln('       see wiki page: Format-Whole-Project-with-YADF');
   Writeln('  drag-lint index --project <file.dproj> --db <file.sqlite> [--build-config <Release|Debug|name>]');
@@ -787,6 +795,8 @@ begin
   Writeln('       see wiki page: lsp-proxy-merge');
   Writeln('  drag-lint lsp --proxy [--delphi-lsp <path>] [--delphi-lsp-bits 32|64] [--trace <file>] [--merge-diagnostics] [--merge-completion] [--merge-hover] [--merge-definition] [--merge-navigation] [--merge-budget-ms <n>]');
   Writeln('       see wiki page: lsp-proxy-merge');
+  Writeln('  drag-lint migrate-dbs [--apply]   (also renames a legacy library-<Platform>.sqlite to library-<Platform>-D13.sqlite: a rename, no re-parse)');
+  Writeln('       see wiki page: conditional-index');
   Writeln('  drag-lint narrow-param (--routine <QName> [--param <name>] | --all) (--plan | --apply --project <X.dproj>) --db <db> [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--show-bound] [--json|--format json]');
   Writeln('       see wiki page: narrow-param');
   Writeln('  drag-lint project-context --project <x.dproj|x.dpr> [--platform P] [--config C] [--output <file>] [--json] [--check] (writes <base>.dlcontext.json beside the project: platform, config and the complete effective define set, plus the .dproj SHA-1 for staleness; --check writes nothing and exits 1 saying why when the file is missing or stale; a .dpr with no .dproj exits 2 unless --platform and --config are both given)');
@@ -813,6 +823,8 @@ begin
   Writeln('       see wiki page: repo-backup-formats');
   Writeln('  drag-lint repo gen-wiki (--repo <file> | --project <file>) --output <dir> [--per-field] [--table <T,...>] [--db <project db>] [--dry-run] [--json]');
   Writeln('       see wiki page: repo-gen-wiki');
+  Writeln('  drag-lint resolve-dbs [--platform win32|win64]   (library-<Platform>-<Compiler>.sqlite, e.g. library-Win64-D13.sqlite; a NOTE when only the legacy library-<Platform>.sqlite exists)');
+  Writeln('       see wiki page: conditional-index');
   Writeln('  drag-lint rules disable|enable --rule <id> --scope line|unit|project [--in <F> --line <N>] --reason "<text>" [--project <.dproj>] [--config <drag-lint-lint.json>] [--json|--format json]   (line = a dl:ok marker on the line; unit / project = rule_overrides in the project lint config, with reason and date; enable undoes one disable)');
   Writeln('       see wiki page: v152-disable-rule');
   Writeln('  drag-lint settings list|get|set|unset [<key> [<value>]] [--local] [--project <.dproj> | --db <db> | --in <file>] [--json|--format json]   (per-project settings in _D-RAG\drag-lint-project.json; --local = this machine only, _D-RAG\drag-lint-project.local.json; exit 0 done, 1 nothing to do, 2 refused)');
@@ -1258,6 +1270,7 @@ begin
   if pVerb = 'hover' then
   begin
     Writeln('  drag-lint hover              --qname <Foo.Bar>     [--db <file.sqlite>] [--format plain|md|json]');
+    Writeln('                               md / json: when another index of the session compiles the unit with different defines, a line Conditional code differs: <project (defines)> | ... comes first and every build''s notes follow under its project label (json: project_notes, conditional_divergence); --project narrows the answer, not the notes');
     Exit;
   end;
   if pVerb = 'impact' then
@@ -1705,6 +1718,8 @@ begin
     Writeln('                               Omit --project to model "no project active". Same resolution the IDE');
     Writeln('                               uses, so this is how it is verified without an IDE.');
     Writeln('                               No covering index: stdout empty ([] with --json), exit 0, a NOTE on stderr.');
+    Writeln('                               A platform library still under its legacy name (library-<Platform>.sqlite, no library-<Platform>-D13.sqlite yet)');
+    Writeln('                               is listed and named in a NOTE: drag-lint migrate-dbs --apply renames it (no re-parse).');
     Exit;
   end;
   if pVerb = 'reconcile-project' then
@@ -1722,6 +1737,7 @@ begin
   if pVerb = 'migrate-dbs' then
   begin
     Writeln('  drag-lint migrate-dbs        [--config <drag-lint.json>] [--apply]   move project indexes into each project''s _D-RAG folder');
+    Writeln('                               and rename a legacy platform library library-<Platform>.sqlite to library-<Platform>-D13.sqlite (a rename, no re-parse; the dry run lists it)');
     Writeln('  drag-lint --version');
     Writeln('  drag-lint --help             Accepted AFTER A VERB too: `drag-lint lint --help`,');
     Writeln('                               `drag-lint query find-callers --help` and `drag-lint index --help` all print THIS');

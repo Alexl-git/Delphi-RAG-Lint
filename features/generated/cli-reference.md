@@ -1014,10 +1014,10 @@ Described in [helpers-of](../../docs/wiki/helpers-of.md).
 
 ### hover
 
-Hover card for the symbol under the caret: signature, type, documentation, callers; an interface method also lists its implementers.
+Library units your defines compile differently get a project copy; hover and help show every project's notes plus a divergence line.
 
 ```text
-drag-lint hover --qname <Foo.Bar> [--db <file.sqlite>] [--format plain|md|json]
+drag-lint hover --qname <Foo.Bar> --project <X.dproj> --format md|json   (indexes that compile the unit differently: a Conditional code differs: line, then each build's notes under its project label; json project_notes, conditional_divergence)
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -1026,7 +1026,10 @@ drag-lint hover --qname <Foo.Bar> [--db <file.sqlite>] [--format plain|md|json]
 | `--db` | `<file.sqlite>` |  |  |
 | `--format` |  |  |  |
 
-Described in [Hover at Cursor](../../docs/wiki/Hover-at-Cursor.md).
+Described in:
+
+* [Conditional-define-aware indexing](../../docs/wiki/conditional-index.md)
+* [Hover at Cursor](../../docs/wiki/Hover-at-Cursor.md)
 
 ### ide-release
 
@@ -1137,6 +1140,7 @@ drag-lint index <path> [--db <file.sqlite>] [--watch [--interval N]] [--library-
 Described in:
 
 * [Auto-Document Whole Project](../../docs/wiki/Auto-Document-Whole-Project.md)
+* [Conditional-define-aware indexing](../../docs/wiki/conditional-index.md)
 * [Format Whole Project with YADF](../../docs/wiki/Format-Whole-Project-with-YADF.md)
 * [Include-file indexing and IF evaluation](../../docs/wiki/inc-indexing.md)
 * [Index a project against its active build config](../../docs/wiki/index-build-config.md)
@@ -1615,10 +1619,10 @@ Described in:
 
 ### migrate-dbs
 
-Moves project index databases into each project's own D-RAG folder, matching the current index layout.
+Library units your defines compile differently get a project copy; hover and help show every project's notes plus a divergence line.
 
 ```text
-drag-lint migrate-dbs [--config <drag-lint.json>] [--apply] move project indexes into each project's _D-RAG folder
+drag-lint migrate-dbs [--apply]   (also renames a legacy library-<Platform>.sqlite to library-<Platform>-D13.sqlite: a rename, no re-parse)
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -1626,7 +1630,10 @@ drag-lint migrate-dbs [--config <drag-lint.json>] [--apply] move project indexes
 | `--config` | `<drag-lint.json>` |  |  |
 | `--apply` |  |  |  |
 
-Described in [migrate-dbs](../../docs/wiki/migrate-dbs.md).
+Described in:
+
+* [Conditional-define-aware indexing](../../docs/wiki/conditional-index.md)
+* [migrate-dbs](../../docs/wiki/migrate-dbs.md)
 
 ### migrate-reports
 
@@ -2136,10 +2143,10 @@ Described in:
 
 ### resolve-dbs
 
-Prints which database(s) drag-lint would actually use for a given project, file, or platform, without running a real query.
+Library units your defines compile differently get a project copy; hover and help show every project's notes plus a divergence line.
 
 ```text
-drag-lint resolve-dbs [--platform win32|win64] [--repo <file>] [--config <path>] [--json] (print the consumer DB list query/lsp/serve would use)
+drag-lint resolve-dbs [--platform win32|win64]   (library-<Platform>-<Compiler>.sqlite, e.g. library-Win64-D13.sqlite; a NOTE when only the legacy library-<Platform>.sqlite exists)
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -2149,7 +2156,10 @@ drag-lint resolve-dbs [--platform win32|win64] [--repo <file>] [--config <path>]
 | `--repo` | `<file>` |  |  |
 | `--json` |  |  |  |
 
-Described in [Show Resolved DBs (debug)](../../docs/wiki/Show-Resolved-DBs-debug.md).
+Described in:
+
+* [Conditional-define-aware indexing](../../docs/wiki/conditional-index.md)
+* [Show Resolved DBs (debug)](../../docs/wiki/Show-Resolved-DBs-debug.md)
 
 ### reverse-calltree
 

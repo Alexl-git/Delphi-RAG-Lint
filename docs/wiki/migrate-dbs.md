@@ -15,6 +15,14 @@ drag-lint migrate-dbs [--config <drag-lint.json>] [--apply]
 Without `--apply` this is a dry run -- it reports what it would move
 without moving anything.
 
+Since 1.67 it also RENAMES a platform library index that still has its legacy
+name, `library-<Platform>.sqlite`, to the compiler-labelled name the manifest
+now uses, `library-<Platform>-D13.sqlite` (dry run: one line
+`Library[Win64]  <old> -> <new>`). A rename, never a copy or a delete: the
+fingerprint is unchanged, so nothing is re-parsed. Until it runs, readers use the
+legacy file and `resolve-dbs` prints a NOTE naming this command. See
+[conditional-index](conditional-index.md).
+
 ## Reaching it in the IDE
 In the IDE choose drag-lint > Index & Maintenance > Migrate Index DBs to _D-RAG...
 
