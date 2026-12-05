@@ -528,6 +528,17 @@ begin
     end;
 end;
 
+{ The upper-case names of pNames, each once, that pKnown does not hold yet. }
+function NewKeys(const pNames: TArray<string>; const pKnown: TFunc<string, Boolean>): TArray<string>;
+begin
+  Result:= nil;
+  for var N: string in pNames do
+  begin
+    var U: string:= UpperCase(N);
+    if (U <> '') and not pKnown(U) and (IndexStr(U, Result) < 0) then Result:= Result + [U];
+  end;
+end;
+
 { TDataModuleModel }
 
 constructor TDataModuleModel.Create(pIndex: TChartsIndex);
@@ -699,12 +710,7 @@ end;
 { Code references (with the receivers of those that have one) and string literals of names not loaded yet. }
 procedure TDataModuleModel.PrimeNames(const pNames: TArray<string>);
 begin
-  var Missing: TArray<string>:= nil;
-  for var N: string in pNames do
-  begin
-    var U: string:= UpperCase(N);
-    if (U <> '') and not FNameCounts.ContainsKey(U) and (IndexStr(U, Missing) < 0) then Missing:= Missing + [U];
-  end;
+  var Missing: TArray<string>:= NewKeys(pNames, function(pKey: string): Boolean begin Result:= FNameCounts.ContainsKey(pKey); end);
   if Length(Missing) = 0 then Exit;
   for var U: string in Missing do
   begin
@@ -744,12 +750,7 @@ end;
 { The files naming each module root (refs of the root name, type uses left out), roots not loaded yet. }
 procedure TDataModuleModel.PrimeRoots(const pRoots: TArray<string>);
 begin
-  var Missing: TArray<string>:= nil;
-  for var N: string in pRoots do
-  begin
-    var U: string:= UpperCase(N);
-    if (U <> '') and not FRootRefs.ContainsKey(U) and (IndexStr(U, Missing) < 0) then Missing:= Missing + [U];
-  end;
+  var Missing: TArray<string>:= NewKeys(pRoots, function(pKey: string): Boolean begin Result:= FRootRefs.ContainsKey(pKey); end);
   if Length(Missing) = 0 then Exit;
   for var U: string in Missing do FRootRefs.AddOrSetValue(U, nil);
   var Rows: TObjectList<TIndexRow>:= FIndex.Query('SELECT UPPER(r.name_text) AS n, f.path AS path, ' +
@@ -1058,45 +1059,36 @@ begin
     IntToStr(pFileId) + ' AND s.kind = ''field'' AND c.kind = ''class''' +
     (if pClass <> '' then ' AND c.name = ''' + TChartsIndex.SqlText(pClass) + ''' COLLATE NOCASE' else '') +
     ' AND (' + Cond + ') ORDER BY s.start_line');
+  var Objs: TObjectList<TFormObject>:= TObjectList<TFormObject>.Create(True);
   try
     var Classes: TArray<string>:= nil;
     var ClassLine: Integer:= 0;
-    var Dfm: TFormDfm:= TFormDfm.CreateCode(pFileId, pPath, pRootName, '');
+    { RoleOf asks the form only its class-name tests; an empty one answers them }
+    var Probe: TFormDfm:= TFormDfm.Create;
     try
-      var Ord: Integer:= 0;
       for var R: TIndexRow in Rows do
       begin
-        var O: TFormObject:= TFormObject.Create(Ord, R.I('ln'), R.S('n'), R.S('t'), R.S('cls'));
-        if RoleOf(Dfm, O) = dmrOther then
+        var O: TFormObject:= TFormObject.Create(Objs.Count, R.I('ln'), R.S('n'), R.S('t'), R.S('cls'));
+        if RoleOf(Probe, O) = dmrOther then
         begin
           O.Free;
           Continue;
         end;
-        Dfm.Objects.Add(O);
-        Inc(Ord);
+        Objs.Add(O);
         if IndexText(R.S('cls'), Classes) < 0 then
         begin
           Classes:= Classes + [R.S('cls')];
           if ClassLine = 0 then ClassLine:= R.I('cln');
         end;
       end;
-      if Dfm.Objects.Count = 0 then
-      begin
-        Dfm.Free;
-        Exit(nil);
-      end;
-      if Length(Classes) = 1 then
-      begin
-        var Named: TFormDfm:= TFormDfm.CreateCode(pFileId, pPath, if pClass <> '' then Classes[0] else pRootName,
-          Classes[0]);
-        while Dfm.Objects.Count > 0 do Named.Objects.Add(Dfm.Objects.Extract(Dfm.Objects[0]));
-        Dfm.Free;
-        Dfm:= Named;
-      end;
-    except
-      Dfm.Free;
-      raise;
+    finally
+      Probe.Free;
     end;
+    if Objs.Count = 0 then Exit;
+    var One: Boolean:= Length(Classes) = 1;
+    var Dfm: TFormDfm:= TFormDfm.CreateCode(pFileId, pPath, if One and (pClass <> '') then Classes[0] else pRootName,
+      if One then Classes[0] else '');
+    while Objs.Count > 0 do Dfm.Objects.Add(Objs.Extract(Objs[0]));
     Result:= TDataModuleReport.Create(Dfm);
     try
       Result.FKind:= dmkCode;
@@ -1115,6 +1107,7 @@ begin
       raise;
     end;
   finally
+    Objs.Free;
     Rows.Free;
   end;
 end;

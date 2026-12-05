@@ -152,7 +152,7 @@ var
   function DfmBindingNote(const AUnitPath, AFormVar: string): string;
   begin
     Result:= '';
-    if not ((AStore as TObject) is TSQLiteSymbolStore) then Exit;
+    if (AStore as TObject) is not TSQLiteSymbolStore then Exit;
     var Q: TFDQuery:= TFDQuery.Create(nil);
     try
       Q.Connection:= (AStore as TSQLiteSymbolStore).GetConnection;

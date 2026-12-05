@@ -11,6 +11,9 @@ unit DRagLint.CLI.DataModule;
   (Open / Post / ApplyUpdates ...) and the .dfm properties that bind it; the consumers (units naming the module,
   .dfm files binding its components); its links to other modules; the data components nothing is seen to use; the
   DataSet assignments made in its own unit. The model: DRagLint.Charts.DataModule (read-only, nothing extracted).
+  1.67 DATAMOD-2: with no .dfm of that name, a class or unit whose class fields are datasets (an ORM3 ViewModel) is
+  reported as a code holder instead of refused; `list` prints one line of sizes per data module, biggest first
+  (--all: also the forms holding a data component and the code holders).
 
   Parses its own flags (like site / sbom): DRagLint.CLI.ParseArgs returns before its flag loop for this verb and
   DRagLint.CLI.RunCommand dispatches here in one line. }
@@ -18,8 +21,9 @@ unit DRagLint.CLI.DataModule;
 interface
 
 /// <summary>Runs `drag-lint datamodule ...` from the process command line (ParamStr(2) onwards).</summary>
-/// <returns>0 = report written; 1 = no form or data module of that name in the index, or the index cannot be
-/// read; 2 = usage error (no sub-verb / target, no --db / --project, no index for the project); 3 = unknown flag.</returns>
+/// <returns>0 = report or list written; 1 = no form, data module or code holder (a class / unit with no .dfm whose
+/// fields are datasets) of that name in the index, or the index cannot be read; 2 = usage error (no sub-verb, no
+/// target for report, a target for list, no --db / --project, no index for the project); 3 = unknown flag.</returns>
 /// <remarks>The report goes to stdout (text, or one JSON document with --json / --format json), errors to stderr.
 /// Read-only for the index. Not thread-safe; reads ParamStr.</remarks>
 function RunDataModuleVerb: Integer;

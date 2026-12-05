@@ -187,7 +187,7 @@ try {
     $off = @(Get-Found @('lint-all', '--db', $db, '--config', $cfg, '--disable', $id) | Where-Object { $_ -match " $id$" })
     Check "R $id --disable: 0 (positive control: the --rule run above)" ($off.Count -eq 0) ($off -join ', ')
     $row = $catRows | Where-Object { $_.id -eq $id } | Select-Object -First 1
-    Check "R $id catalog: enabled, severity $($R.Sev)" ($row -and ($row.enabled -eq $true) -and ($row.severity -eq $R.Sev)) ($row | ConvertTo-Json -Compress)
+    Check "R $id catalog: default_enabled, default_severity $($R.Sev)" ($row -and ($row.default_enabled -eq $true) -and ($row.default_severity -eq $R.Sev)) ($row | ConvertTo-Json -Compress)
   }
   # one finding per place: datamodule-form-global covers "uses FrmA" in DmUi; without it, ui-unit-in-uses reports it
   $usesLine = Line-Of (Join-Path $fx 'DmUi.pas') '  FrmA;'

@@ -392,10 +392,9 @@ begin
         Attr:= Format(', label="%s"', [DotEscape(E.Detail)])
       else if E.Kind <> EDGE_CONNECTION then
         Attr:= Format(', style=dotted, label="%s"', [E.Kind]);
-      if B.Unused then
-        Attr:= Attr + Format(', color="%s"', [UNUSED_INK]);
-      Sb.AppendLine(Format('  %s -> %s [tooltip="%s %s -> %s"%s];', [A.Port, B.Port, E.Kind, DotEscape(E.FromName),
-        DotEscape(E.ToName), Attr]));
+      var Ink:= if B.Unused then Format(', color="%s"', [UNUSED_INK]) else '';
+      Sb.AppendLine(Format('  %s -> %s [tooltip="%s %s -> %s"%s%s];', [A.Port, B.Port, E.Kind, DotEscape(E.FromName),
+        DotEscape(E.ToName), Attr, Ink]));
     end;
     Sb.AppendLine('}');
     Result:= Sb.ToString;

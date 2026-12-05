@@ -51,4 +51,43 @@ a component bound only from .dfm files now answers exit 0 with `(no code callers
 Measured: Loader2025 `usages --name IBD` 308 bindings in 76 .dfm files (was 0); ORM3 client `usages --name
 dmStyles` 311 bindings in 14 .dfm files (was 0).
 
-Not yet: the chart `datamodule-map` (planned with slice D2).
+## datamodule list -- one line of sizes per module (1.67, DATAMOD-2)
+
+```
+drag-lint datamodule list [--all] (--db <project.sqlite> | --project <x.dproj>) [--json]
+```
+
+Every data module of the index, biggest first: components, datasets, data sources, persistent fields, connections,
+transactions, update objects, consumers (units naming the module in code, .dfm files binding its components), links
+to other modules, unused data components, and the .dfm path. `--all` adds the forms that hold a data component and
+the code-built holders below. `--json`: `count`, `modules[]` with the same figures (`components`, `datasets`,
+`datasources`, `fields`, `connections`, `transactions`, `updates`, `others`, `consumer_units`, `consumer_dfms`,
+`links_out`, `unused`) plus `name`, `class`, `kind`, `dfm`, `unit`.
+
+## Units without a .dfm (ORM3 ViewModels) -- report instead of refusal (1.67, DATAMOD-2)
+
+`datamodule report <target>` with no .dfm of that name now looks for a class (`TOrdersViewModel`) or a unit
+(`Blueprint4.ViewModel`) whose class fields are data components (`FMemTable: TFDMemTable`, `FDsOrders: TDataSource`):
+the "data container" reading of the owner's Q1 default B. `kind` is `code`; the components are those fields (role by
+type name); code calls and `DataSet :=` assignments come from its own unit; consumers are the units that list it in a
+uses clause (the .dpr / .dpk left out); a field counts as used only by a reference in its own unit (a private field
+cannot be named anywhere else). Still exit 1 when neither a .dfm nor such a holder matches.
+
+## ask datamodule-map (1.67, DATAMOD-2)
+
+`drag-lint ask datamodule-map --target <module>` draws the same model: components by role (data sources, datasets
+and update objects, connections and transactions), the units and .dfm files that use the module with an edge to
+each component they bind or call, the components of other modules it names (external), unused components marked
+UNUSED. `datamodule_map.csv` lists every node and edge (row,kind,name,target,class,detail,path,line); `--cap N`
+bounds the consumer rows drawn per cluster. Meta: Module, Kind, Components, Datasets, DataSources, Connections,
+Transactions, Updates, ConsumerUnits, ConsumerDfms, LinksOut, Unused, Hidden.
+
+## usages --rw and find-callers count .dfm bindings too (1.67, DATAMOD-2)
+
+`usages --rw --name X`: each declaration block gains `dfm bindings (N):` (JSON `dfm_bindings[]` and
+`totals.dfm_bindings`), scoped to the declaration's own .dfm. `query find-callers --name X`: after the code rows,
+`dfm bindings: N in M .dfm file(s)` and one `path:line:col  object.property = value  [dfm]` row each (JSON: rows of
+`kind` `dfm_binding`); `--resolved` adds rows with `confidence` / `resolution` `dfm`, `mode` `dfm-binding`, scoped to
+the declarations' .dfm files. A component bound only from .dfm files answers exit 0 instead of 1.
+
+The rules over the same model: [datamodule-rules](datamodule-rules.md).

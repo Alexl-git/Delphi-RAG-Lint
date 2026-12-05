@@ -117,6 +117,16 @@ const
   UI_PREFIXES: array[0..1] of string = ('VCL.', 'FMX.');
   FIRST_LINE = 1;
   FIRST_COL = 1;
+  PARAM_THRESHOLD = 'threshold';
+  PARAM_TYPE_INT = 'int';
+
+{ The rule's one configurable threshold, as the catalog lists it (config "thresholds", key = the rule id). }
+function IntParam(pDefault: Integer): TRuleParam;
+begin
+  Result.Name:= PARAM_THRESHOLD;
+  Result.ParamType:= PARAM_TYPE_INT;
+  Result.DefaultVal:= IntToStr(pDefault);
+end;
 
 class function TDmRuleLimits.Defaults: TDmRuleLimits;
 begin
@@ -420,7 +430,7 @@ class procedure TV167DataModuleRules.Catalog(const ADecls: TList<TV151RuleDecl>)
 begin
   ADecls.Add(V151Rule(RULE_DM_TOO_LARGE, CATEGORY_PROJECT, SEVERITY_INFO,
     'A data module above the size limits: more than 25 datasets, more than 300 components or more than 60 units ' +
-    'naming it -- one module every screen depends on', True, [MkParam('threshold', 'int', IntToStr(DEFAULT_DM_MAX_DATASETS))]));
+    'naming it -- one module every screen depends on', True, [IntParam(DEFAULT_DM_MAX_DATASETS)]));
   ADecls.Add(V151Rule(RULE_DM_COMPONENT_UNUSED, CATEGORY_PROJECT, SEVERITY_HINT,
     'A data component of a data module that no code reference names, no .dfm binds and no string literal spells', True));
   ADecls.Add(V151Rule(RULE_DM_UI_UNIT, CATEGORY_PROJECT, SEVERITY_WARNING,
@@ -428,13 +438,13 @@ begin
     'layer depends on the user interface', True));
   ADecls.Add(V151Rule(RULE_DATASET_SHARED, CATEGORY_PROJECT, SEVERITY_HINT,
     'A dataset of a data module used by 3 or more forms that do not open one another -- they share one cursor, ' +
-    'filter and state', True, [MkParam('threshold', 'int', IntToStr(DEFAULT_SHARED_MIN_FORMS))]));
+    'filter and state', True, [IntParam(DEFAULT_SHARED_MIN_FORMS)]));
 end;
 
 class function TV167DataModuleRules.CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>;
 begin
   Result:= nil;
-  if (ACtx.Store = nil) or not ((ACtx.Store as TObject) is TSQLiteSymbolStore) then Exit;
+  if (ACtx.Store = nil) or ((ACtx.Store as TObject) is not TSQLiteSymbolStore) then Exit;
   var Wanted: TArray<string>:= nil;
   var Decls: TList<TV151RuleDecl>:= TList<TV151RuleDecl>.Create;
   try

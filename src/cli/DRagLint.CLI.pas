@@ -9889,7 +9889,7 @@ begin
           { v167 DATAMOD-2: the .dfm properties that bind a component of that name, scoped to the declarations'
             .dfm files (DataSet = dmMain.qryCust). Not a call: a row of its own, confidence / resolution dfm. }
           var DeclFiles: TArray<string>:= nil;
-          for var S: TSymbol in Store.FindSymbolsByExactName(AArgs.Name) do DeclFiles:= DeclFiles + [Store.GetFilePath(S.FileId)];
+          for var DeclSym: TSymbol in Store.FindSymbolsByExactName(AArgs.Name) do DeclFiles:= DeclFiles + [Store.GetFilePath(DeclSym.FileId)];
           if Length(DeclFiles) > 0 then ResDfm:= ResDfm + DfmBindingsOf((Store as TSQLiteSymbolStore).GetConnection, AArgs.Name, DeclFiles);
         end; // for DbPath
         for var DfmIdx: Integer:= 0 to High(ResDfm) do
