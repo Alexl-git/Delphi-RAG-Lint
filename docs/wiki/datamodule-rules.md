@@ -51,8 +51,8 @@ uses
   Vcl.Dialogs;              // -> datamodule-ui-unit-in-uses: the data layer depends on the UI
 ```
 
-`Controls`, `Graphics` and `ImgList` are not on the list: a resource module holding image lists or styles needs
-them. One place, one finding: a form unit whose global variable `datamodule-form-global` already reports for this
+`Controls`, `Graphics` and `ImgList` are not on the list, and a module that holds no data component at all (styles,
+image lists, print dialogs -- a UI resource module such as ORM3's dmStyles) is not reported: UI is its job. One place, one finding: a form unit whose global variable `datamodule-form-global` already reports for this
 module is left to that rule while it is on (`--disable datamodule-form-global` hands the place back).
 
 ## dataset-shared-by-unrelated-forms

@@ -67,7 +67,8 @@ the code-built holders below. `--json`: `count`, `modules[]` with the same figur
 ## Units without a .dfm (ORM3 ViewModels) -- report instead of refusal (1.67, DATAMOD-2)
 
 `datamodule report <target>` with no .dfm of that name now looks for a class (`TOrdersViewModel`) or a unit
-(`Blueprint4.ViewModel`) whose class fields are data components (`FMemTable: TFDMemTable`, `FDsOrders: TDataSource`):
+(`Blueprint4.ViewModel`) whose class fields are data components, at least one a dataset or data source (`FMemTable:
+TFDMemTable`, `FDsOrders: TDataSource`; a class holding only a pipe connection is none):
 the "data container" reading of the owner's Q1 default B. `kind` is `code`; the components are those fields (role by
 type name); code calls and `DataSet :=` assignments come from its own unit; consumers are the units that list it in a
 uses clause (the .dpr / .dpk left out); a field counts as used only by a reference in its own unit (a private field

@@ -19,7 +19,9 @@ unit DRagLint.V167.DataModule;
                                                 FMX.) or a unit of the project whose .dfm is a form -- one finding per
                                                 module, at the first such uses entry. Q4: a form unit whose global
                                                 variable datamodule-form-global already reports for this module is
-                                                left out while that rule is on (one finding per place).
+                                                left out while that rule is on (one finding per place). A module with
+                                                no data component (styles, image lists, print dialogs: a UI resource
+                                                module) is not reported.
     dataset-shared-by-unrelated-forms  hint     a dataset of the module that 3 or more forms use (a .dfm binding
                                                 DataSet = dmMain.qryX, or code naming dmMain.qryX) where none of those
                                                 forms opens another (names its global variable or class) -- at the
@@ -32,8 +34,8 @@ unit DRagLint.V167.DataModule;
 interface
 
 uses
-  System.SysUtils, System.Generics.Collections,
-  DRagLint.Core.Model, DRagLint.V151.Api, DRagLint.Charts.Index;
+  System.Generics.Collections,
+  DRagLint.Core.Model, DRagLint.V151.Api;
 
 const
   /// <summary>Rule id: a data module above the size or consumer thresholds.</summary>
@@ -89,22 +91,11 @@ type
     class function CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>; static;
   end;
 
-/// <summary>The four rules over every data module of an index.</summary>
-/// <param name="pIndex">The project index, open; not owned.</param>
-/// <param name="pWanted">Rule ids to compute (lower case); an id not listed is not computed.</param>
-/// <param name="pLimits">The thresholds.</param>
-/// <param name="pFormGlobal">The datamodule-form-global findings of the same run (Q4: a form unit one of them covers
-/// is not reported by datamodule-ui-unit-in-uses); nil when that rule is off.</param>
-/// <returns>Findings at the data modules' units (a module whose unit the index lacks: at its .dfm); nil when none.</returns>
-/// <remarks>Read-only. One model (DRagLint.Charts.DataModule.TDataModuleModel) for all modules.</remarks>
-function DataModuleFindings(pIndex: TChartsIndex; const pWanted: TArray<string>; const pLimits: TDmRuleLimits;
-  const pFormGlobal: TArray<TLintFinding>): TArray<TLintFinding>;
-
 implementation
 
 uses
-  System.StrUtils, System.IOUtils,
-  DRagLint.Storage.SQLite, DRagLint.Lint.RuleCatalog, DRagLint.Charts.DataModule, DRagLint.Lint.DataModuleFormGlobal;
+  System.SysUtils, System.StrUtils, System.IOUtils,
+  DRagLint.Storage.SQLite, DRagLint.Charts.Index, DRagLint.Lint.RuleCatalog, DRagLint.Charts.DataModule, DRagLint.Lint.DataModuleFormGlobal;
 
 const
   CATEGORY_PROJECT = 'project-wide';
@@ -310,6 +301,11 @@ procedure CheckUiUnits(pIndex: TChartsIndex; pReport: TDataModuleReport; pForms:
   const pFormGlobal: TArray<TLintFinding>; pOut: TList<TLintFinding>);
 begin
   if pReport.UnitFileId = 0 then Exit;
+  { a module with no data component (styles, image lists, print dialogs) is a UI resource module: UI is its job }
+  var HoldsData: Boolean:= False;
+  for var C: TDmComponent in pReport.Components do
+    HoldsData:= HoldsData or C.IsDataComponent;
+  if not HoldsData then Exit;
   var Covered: TArray<string>:= CoveredUnits(pReport, pFormGlobal);
   var Rows: TObjectList<TIndexRow>:= pIndex.Query('SELECT u.unit_name AS n, u.start_line AS ln, u.start_col AS col, ' +
     'u.target_file_id AS tf, (SELECT t.path FROM files t WHERE t.id = u.target_file_id) AS tp FROM unit_uses u ' +
@@ -389,6 +385,9 @@ begin
   end;
 end;
 
+{ The four rules over every data module of an index. pWanted: the rule ids to compute; pFormGlobal: the datamodule-form-global
+  findings of the same run (Q4), nil when that rule is off. Findings sit in the data modules' units (a module whose unit the
+  index lacks: at its .dfm). One model (TDataModuleModel) for all modules. }
 function DataModuleFindings(pIndex: TChartsIndex; const pWanted: TArray<string>; const pLimits: TDmRuleLimits;
   const pFormGlobal: TArray<TLintFinding>): TArray<TLintFinding>;
 begin

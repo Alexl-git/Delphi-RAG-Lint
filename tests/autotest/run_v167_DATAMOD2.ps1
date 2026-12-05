@@ -8,6 +8,7 @@
 #            FrmD opens FrmE and FrmF), qryCode (dmSmall.qryCode.Open in FrmA/B/C); uses Vcl.Dialogs.
 #   DmUi     data module that writes FrmA.Caption (datamodule-form-global) and binds FrmA.conMain in its .dfm.
 #   DmClean  small clean module (negative).          DmBig  26 datasets (datamodule-too-large).
+#   DmRes    UI resource module (image list, Vcl.Forms / Vcl.Dialogs, no data component): ui-unit-in-uses silent.
 #   FrmA..F  forms binding DmSmall datasets.          VmOrders  a ViewModel with no .dfm (FMemOrders, FDsOrders, FMemSpare).
 # Lines that must report carry "// FIRE <rule>".
 #
@@ -101,14 +102,14 @@ try {
   # ---- L: datamodule list
   $l1 = Json-Of @('datamodule', 'list', '--db', $db, '--json')
   $mods = @($l1.modules)
-  Check 'L1 list: the four data modules, biggest first (dmBig, dmSmall, dmClean, dmUi)' ((@($mods | ForEach-Object { $_.name }) -join ',') -eq 'dmBig,dmSmall,dmClean,dmUi') "got $(@($mods | ForEach-Object { $_.name }) -join ',')"
+  Check 'L1 list: the five data modules, biggest first, ties by name (dmBig, dmSmall, dmClean, dmRes, dmUi)' ((@($mods | ForEach-Object { $_.name }) -join ',') -eq 'dmBig,dmSmall,dmClean,dmRes,dmUi') "got $(@($mods | ForEach-Object { $_.name }) -join ',')"
   $s = $mods | Where-Object { $_.name -eq 'dmSmall' } | Select-Object -First 1
   Check 'L2 dmSmall sizes: components 11, datasets 8, sources 1, connections 1, updates 1, consumers 3 units + 6 dfm, unused 2' ($s -and
     $s.components -eq 11 -and $s.datasets -eq 8 -and $s.datasources -eq 1 -and $s.connections -eq 1 -and $s.updates -eq 1 -and
     $s.consumer_units -eq 3 -and $s.consumer_dfms -eq 6 -and $s.unused -eq 2 -and $s.kind -eq 'data module') ($s | ConvertTo-Json -Compress)
   $l3 = Json-Of @('datamodule', 'list', '--db', $db, '--json', '--all')
   $all = @($l3.modules)
-  Check 'L3 --all adds the six forms (kind form) and VmOrders (kind code)' (($all.Count -eq 11) -and
+  Check 'L3 --all adds the six forms (kind form) and VmOrders (kind code)' (($all.Count -eq 12) -and
     (@($all | Where-Object { $_.kind -eq 'form' }).Count -eq 6) -and (@($all | Where-Object { $_.kind -eq 'code' -and $_.name -eq 'VmOrders' }).Count -eq 1)) "got $($all.Count): $(@($all | ForEach-Object { "$($_.name)/$($_.kind)" }) -join ',')"
   $l4 = Run-Engine @('datamodule', 'list', '--db', $db)
   Check 'L4 text: one line per module, dmBig with components 26 and datasets 26' (($l4.Code -eq 0) -and ($l4.Text -match '(?m)^\s*dmBig\b.*components 26\b.*datasets 26\b')) $l4.Text

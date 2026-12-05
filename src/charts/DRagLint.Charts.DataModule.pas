@@ -36,8 +36,9 @@ unit DRagLint.Charts.DataModule;
     declarations  the line of the root class and of each component's field in the module's unit (the anchors of
                   the D2 rules).
 
-  Code holder (DATAMOD-2, owner Q1 default B): a unit or class with NO .dfm whose class fields are data components
-  (an ORM3 ViewModel: FMemTable: TFDMemTable). Its components are those fields (role by type name, as for a .dfm
+  Code holder (DATAMOD-2, owner Q1 default B): a unit or class with NO .dfm whose class fields are data components,
+  at least one of them a dataset or data source (an ORM3 ViewModel: FMemTable: TFDMemTable; a class holding only a
+  connection -- an ORM3 pipe client -- is none). Its components are those fields (role by type name, as for a .dfm
   object); code calls and DataSet assignments come from its own unit; its consumers are the units that list it in
   their uses clause; a field counts as used only by a reference in its OWN unit (a private field cannot be named
   anywhere else, and FMemTable is a name every ViewModel shares).
@@ -1063,17 +1064,20 @@ begin
   try
     var Classes: TArray<string>:= nil;
     var ClassLine: Integer:= 0;
+    var HoldsData: Boolean:= False;
     { RoleOf asks the form only its class-name tests; an empty one answers them }
     var Probe: TFormDfm:= TFormDfm.Create;
     try
       for var R: TIndexRow in Rows do
       begin
         var O: TFormObject:= TFormObject.Create(Objs.Count, R.I('ln'), R.S('n'), R.S('t'), R.S('cls'));
-        if RoleOf(Probe, O) = dmrOther then
+        var Role: TDmRole:= RoleOf(Probe, O);
+        if Role = dmrOther then
         begin
           O.Free;
           Continue;
         end;
+        HoldsData:= HoldsData or (Role in [dmrDataset, dmrDataSource]);
         Objs.Add(O);
         if IndexText(R.S('cls'), Classes) < 0 then
         begin
@@ -1084,7 +1088,8 @@ begin
     finally
       Probe.Free;
     end;
-    if Objs.Count = 0 then Exit;
+    { a class holding only a connection (an ORM3 pipe client) is no data container }
+    if not HoldsData then Exit;
     var One: Boolean:= Length(Classes) = 1;
     var Dfm: TFormDfm:= TFormDfm.CreateCode(pFileId, pPath, if One and (pClass <> '') then Classes[0] else pRootName,
       if One then Classes[0] else '');

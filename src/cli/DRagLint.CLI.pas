@@ -9930,7 +9930,7 @@ begin
         JOut.Free;
       end; // try
       if TotalCallers > 0 then LogReaderUsage('find-callers', PathsToScan[0], TotalCallers * USAGE_TOKENS_PER_ROW, CallerFiles);
-      if (TotalCallers = 0) and (Length(ResDfm) = 0) then Result:= 1 else Result:= 0;
+      Result:= if (TotalCallers = 0) and (Length(ResDfm) = 0) then 1 else 0;
       Exit;
     end; // if AArgs.Resolved
 
@@ -10042,8 +10042,7 @@ begin
       JRefs.Free;
     end; // try
     if TotalRefs > 0 then LogReaderUsage('find-callers', PathsToScan[0], TotalRefs * USAGE_TOKENS_PER_ROW, RefFiles);
-    if (TotalRefs = 0) and (Length(PlainDfm) = 0) then Result:= 1
-    else Result:= 0;
+    Result:= if (TotalRefs = 0) and (Length(PlainDfm) = 0) then 1 else 0;
     Exit;
   end; // if
 

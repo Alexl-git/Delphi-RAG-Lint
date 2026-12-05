@@ -7,6 +7,7 @@ uses
   DmUi in 'DmUi.pas' {dmUi: TDataModule},
   DmClean in 'DmClean.pas' {dmClean: TDataModule},
   DmBig in 'DmBig.pas' {dmBig: TDataModule},
+  DmRes in 'DmRes.pas' {dmRes: TDataModule},
   FrmA in 'FrmA.pas' {FrmA},
   FrmB in 'FrmB.pas' {FrmB},
   FrmC in 'FrmC.pas' {FrmC},

@@ -33,7 +33,7 @@ implementation
 uses
   System.SysUtils, System.Classes, System.IOUtils, System.Generics.Collections,
   DRagLint.Charts.Question, DRagLint.Charts.Index, DRagLint.Charts.Text, DRagLint.Charts.Dot,
-  DRagLint.Charts.FormData, DRagLint.Charts.DataModule, DRagLint.Query.DfmRefs;
+  DRagLint.Charts.FormData, DRagLint.Charts.DataModule;
 
 const
   DEFAULT_CAP = 40;
