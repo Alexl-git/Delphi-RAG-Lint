@@ -169,7 +169,7 @@ begin
     Check('the owned abandon is traced once', (Lines.Count = 1) and Lines[0].StartsWith('owned threads: 2 did not exit within 50 ms'),
       Lines.Text);
     Check('abandoned owned threads are forgotten', StopOwnedThreads(0) = 0);
-    SetEvent(Gate); // dl:ok ignored-must-use-result@b1c4 -- test harness: let the abandoned workers end before the process does
+    SetEvent(Gate); // dl:ok ignored-must-use-result@ef53 -- test harness: let the abandoned workers end before the process does
     Sleep(SHORT_JOIN_MS);
     CloseHandle(Gate);
   finally    GThreadJoinTrace:= nil;
