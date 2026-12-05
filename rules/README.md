@@ -563,6 +563,7 @@ authoritative catalog; `rules\compliance.json` carries their CWE labels.
 | `threadvar-managed` | bug-patterns | warning | ON | built-in | threadvar of a managed type is never finalized |
 | `transaction-without-rollback` | bug-patterns | warning | ON | built-in | Transaction is started and committed but never rolled back |
 | `ui-call-in-console-or-service` | bug-patterns | warning | ON | built-in | Dialog call in a console program or a Windows service |
+| `ui-call-reachable-in-console-or-service` | bug-patterns | warning | OFF | built-in | Dialog reachable from a console program or a Windows service through other units (index walk: interface / virtual dispatch, any depth, initialization sections) |
 | `unchecked-conversion` | bug-patterns | hint | OFF | `.scm` | User input (a control's Text, a grid cell, ParamStr) is converted straight away: invalid text raises EConvertError. Use TryStrToInt/StrToIntDef (TryStrToFloat, TryStrToDate ...) or wrap the conversion in a try..except that tells the user what is wrong. |
 | `unrelated-class-cast` | bug-patterns | warning | ON | built-in | Hard cast between two classes neither of which descends from the other |
 | `missing-begin-update` | complexity | hint | ON | `.scm` | Items are added to a visual list in a loop without BeginUpdate; wrap the loop in BeginUpdate / try..finally EndUpdate to avoid a repaint per item. |

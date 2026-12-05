@@ -53,3 +53,10 @@ as one argument; `dunitx-expected-exception-without-fail` needs the [TestFixture
 as the method bodies; `monitor-wait-not-in-loop` knows LOCAL TConditionVariableCS / Mutex variables only (fields are
 an accepted false negative); `file-exists-toctou` matches a bare then-statement or the first statement of a
 begin..end then-block (an else branch is not matched). Runner: `tests\autotest\run_v167_RCG3_rules.ps1`.
+## Dialogs reachable from console / service programs (lane IB-D, INBOX-151 #1)
+
+| rule | category | severity | default | what it reports |
+|---|---|---|---|---|
+| `ui-call-reachable-in-console-or-service` | bug-patterns | warning | OFF | a dialog a console program or a Windows service reaches through other units: one index walk across interface / virtual dispatch, any depth, also from the initialization sections of used units; `lint-all` only |
+
+Details: [application-level-rules](application-level-rules.md). DLTester area `uireach`.

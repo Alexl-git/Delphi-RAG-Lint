@@ -15,6 +15,7 @@ breaking changes** until v2.0.
 - LINT config (IB-A, INBOX-151 #3): dedicated key `disallowed.dfm_properties` for `disallowed-dfm-property`: entries `Class.Property` or `Class.Property=Value` (`*` = any class), with `reason` / `except`; a malformed name is a config error. The older `dfm:` prefix in `disallowed.names` keeps working (both lists are read); the shipped Connected / Active default yields to an entry in either list.
 - LINT --fix (IB-C, INBOX-151 #9): fix-all (no --fix-rule) opens the platform library ONCE per fix run and shares it between the with, parameter-type-too-wide and naming fixers -- one "no --library-db given" NOTE instead of two (the library itself has been opened since 1.52 FIXLIB).
 - TESTS (IB-C, INBOX-151 #5 / #9): run_v152_FIXLIB gains (c) the write went through the compile gate and (d) fix-all with no --library-db; run_v1522_Q5_unit_not_in_dpr_closure gains T4-T6 / L4-L6 (lint-all without --project, lint --project and the index --project report each name the shared-folder unit once and never the library unit).
+- LINT (IB-D, INBOX-151 #1): new rule ui-call-reachable-in-console-or-service (OFF): from console programs, service programs, TService methods and the initialization sections of the units they use, one index walk finds dialogs reached through other units -- across interface and virtual dispatch and at any depth. The ON rule ui-call-in-console-or-service keeps its 8-hop static-call pass and its findings; the new rule adds only the sites that pass did not report. lint-all only.
 
 ## v1.66.0-alpha -- 2026-12-05
 

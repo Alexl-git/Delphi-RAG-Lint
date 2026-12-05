@@ -8,6 +8,7 @@ and need no index (`writeln-in-gui-app` uses one to find the program).
 |---|---|---|---|
 | `tls-verification-disabled` | ON | warning | certificate validation switched off in code (see the fixture for the recognised shapes) |
 | `ui-call-in-console-or-service` | ON | warning | `ShowMessage`, `MessageDlg`, `Application.MessageBox` and similar in a console program, a service or a unit they own: nobody sees the dialog and the process hangs |
+| `ui-call-reachable-in-console-or-service` | OFF | warning | a dialog (`ShowMessage`, `MessageDlg`, ...) that a console program or a Windows service reaches through other units, found by ONE index walk: crosses interface and virtual dispatch, has no depth limit, and also starts at the initialization / finalization sections of the units such a program uses |
 | `weak-cipher` | ON | warning | DES, 3DES, RC2, RC4 or ECB mode |
 | `dunitx-test-without-assert` | ON | info | a DUnitX test method that checks nothing |
 | `asm-without-win64-variant` | ON | warning | an `asm` block with no `{$IFDEF CPUX64}` variant and no Pascal fallback |
@@ -47,3 +48,20 @@ Known limit: that pass follows stand-alone routines only (a method call needs a
 receiver type the text cannot give), matched by simple name; a dialog reached only
 through a method of a used unit is not reported. A dialog call in a unit that no
 program of the run uses is not reported either.
+
+Since 1.67 the OFF-by-default rule `ui-call-reachable-in-console-or-service` (INBOX-151 #1) walks the index
+backwards once from every routine that shows a dialog (or touches a VCL control): over certain call edges and
+over certain dispatch_edges rows (a call of `IGreeter.Greet` or of a virtual `TBase.Run` reaches the
+implementing / overriding method that shows the dialog -- an `inherited` call of the base does not), with one
+visited set for the whole run instead of the 8-hop cap. Its entry points are the main block of a console
+program, the main block of a service program (a non-console program whose uses clause names Vcl.SvcMgr / SvcMgr),
+every method of a TService descendant, and the initialization / finalization section of every unit such a program
+uses (a dialog shown directly there is reported too). It reports only call sites the ON rule
+`ui-call-in-console-or-service` did not report in the same run; with that rule off it reports every site it
+reaches. Chains print `->` for a call and `=>` for a dispatch hop. Not followed: DFM-bound event handlers,
+TThread.Execute overrides started by the RTL, RTTI / message dispatch. `lint-all` only.
+
+```
+drag-lint lint-all --db <db> --enable ui-call-reachable-in-console-or-service
+drag-lint lint-all --db <db> --rule ui-call-reachable-in-console-or-service      (runs it alone)
+```

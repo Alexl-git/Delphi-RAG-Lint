@@ -3598,6 +3598,11 @@
       "surfaces": [
         {
           "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <db> --enable ui-call-reachable-in-console-or-service"
+        },
+        {
+          "type": "cli",
           "verb": "lint",
           "example": "drag-lint lint <unit.pas> --rule tls-verification-disabled"
         },
@@ -30882,6 +30887,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "ui-call-in-console-or-service"
+      },
+      {
+        "id": "rule.ui-call-reachable-in-console-or-service",
+        "title": "ui-call-reachable-in-console-or-service",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Dialog reachable from a console program or a Windows service through other units (index walk: interface / virtual dispatch, any depth... (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule ui-call-reachable-in-console-or-service"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "ui-call-reachable-in-console-or-service"
       },
       {
         "id": "rule.unbalanced-begin-end",

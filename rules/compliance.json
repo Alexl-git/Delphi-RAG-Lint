@@ -495,6 +495,7 @@
   "ui-access-in-thread-transitive": {"cwe": ["CWE-567"]},
   "ui-access-in-thread-typed": {"cwe": ["CWE-567"]},
   "ui-call-in-console-or-service": {},
+  "ui-call-reachable-in-console-or-service": {},
   "unbalanced-begin-end": {},
   "unchecked-conversion": {},
   "unconditional-recursion": {"cwe": ["CWE-674"], "misra": ["MISRA-C-2012-R17.2"]},

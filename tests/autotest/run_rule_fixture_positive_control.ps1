@@ -85,6 +85,8 @@ $Allowlist += @('side-effect-in-short-circuit', 'property-getter-with-effect', '
 $Allowlist += @('ui-access-in-thread-typed')
 # quit-from-thread -> tests\lint-project\quit-from-thread\run_quit_from_thread.ps1 (same walk as ui-access-in-thread-typed, needs a library DB; 1.47 wave 148 lane PQ)
 $Allowlist += @('quit-from-thread')
+# ui-call-reachable-in-console-or-service -> DLTester area uireach (tests\dltester\areas\uireach, 27 tests: REACH / HOST / DIRECT hits + controls; lint-all-only index walk, 1.67 IB-D)
+$Allowlist += @('ui-call-reachable-in-console-or-service')
 # by-value-arg-before-assignment: folded into used-before-assignment in 1.52 EX1 (guard tests\autotest\run_v152_BK-OWNGATED.ps1); id removed.
 # The clippy-parity wave is fully fixtured (tests\lint) and integrated; the list is kept empty so a future wave can reuse it.
 $Pending = @()
