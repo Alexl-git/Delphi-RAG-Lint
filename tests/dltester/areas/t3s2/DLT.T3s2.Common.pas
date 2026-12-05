@@ -155,7 +155,7 @@ end;
 class function TT3s2.ExpectedProblems(const pRows: TArray<TTwinFind>; const pExpectedFile: string): string;
 begin
   var Broken: TArray<string>:= nil;
-  var Directives: Integer:= 0;
+  var Directives: Integer:= 0;  // dl:ok duplicate-code@93b9 -- REVIEWED 2026-12-05 DTEST3: each twin unit is one self-contained fixture transcribed check for check from its runner, and a lane edits only its own area folder (tests\dltester\README.md, Slicing); the repeated lines are the runners own scratch / index / lint sequence
   for var Raw: string in TFile.ReadAllLines(pExpectedFile) do
   begin
     var T: string:= Raw.Trim;

@@ -81,7 +81,7 @@ begin
 
     Fx.Put('dfm\dmx.pas', FixPas);
     Fx.Put('dfm\dmx.dfm', FixDfm);
-    Fx.Cwd:= Fx.P('dfm');
+    Fx.Cwd:= Fx.P('dfm');  // dl:ok duplicate-code@3901 -- REVIEWED 2026-12-05 DTEST3: each twin unit is one self-contained fixture transcribed check for check from its runner, and a lane edits only its own area folder (tests\dltester\README.md, Slicing); the repeated lines are the runners own scratch / index / lint sequence
     var Db: string:= Fx.P('dmx.sqlite');
     TT3.Go(Fx, ['index', Fx.P('dfm'), '--db', Db, '--library-db', 'none'], True);
     var Rows: TArray<TTwinFind>:= TT3.Finds(Fx, ['lint-all', '--db', Db, '--library-db', 'none'], True);

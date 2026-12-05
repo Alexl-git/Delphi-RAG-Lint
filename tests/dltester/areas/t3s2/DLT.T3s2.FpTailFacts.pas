@@ -83,7 +83,7 @@ begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t3s2fptailfacts');
   try
-    Fx.Put('src\fsw.pas', FswText);
+    Fx.Put('src\fsw.pas', FswText);  // dl:ok duplicate-code@2ead -- REVIEWED 2026-12-05 DTEST3: each twin unit is one self-contained fixture transcribed check for check from its runner, and a lane edits only its own area folder (tests\dltester\README.md, Slicing); the repeated lines are the runners own scratch / index / lint sequence
     Fx.Cwd:= Fx.P('src');
     var Db: string:= Fx.P('fsw.sqlite');
     TT3.Go(Fx, ['index', Fx.P('src'), '--db', Db, '--library-db', 'none'], True);

@@ -112,7 +112,7 @@ begin
   var Want: TArray<string>:= TTwinKit.Wanted(pFx.P('src'), Rules[pRule]);
   var Got: TArray<string>:= TT3s2.FireKeys(pFx, pDb, pCfg, Rules[pRule]);
   var Reg: TArray<string>:= Registered[pRule].Split(['|']);
-  pRec.Add(Rules[pRule] + ' has firing controls', (Length(Want) > 0) and (TTwinKit.Join(Want) = TTwinKit.Join(Reg)), 'want=' + TTwinKit.Join(Want) + ' registered=' + TTwinKit.Join(Reg));
+  pRec.Add(Rules[pRule] + ' has firing controls', (Length(Want) > 0) and (TTwinKit.Join(Want) = TTwinKit.Join(Reg)), 'want=' + TTwinKit.Join(Want) + ' registered=' + TTwinKit.Join(Reg));  // dl:ok duplicate-code@b252 -- REVIEWED 2026-12-05 DTEST3: each twin unit is one self-contained fixture transcribed check for check from its runner, and a lane edits only its own area folder (tests\dltester\README.md, Slicing); the repeated lines are the runners own scratch / index / lint sequence
   for var W: string in Reg do
     pRec.Add('fires ' + W, TTwinKit.Has(Got, W), 'got=' + TTwinKit.Join(Got));
   var Extra: TArray<string>:= TTwinKit.Minus(Got, Want);
