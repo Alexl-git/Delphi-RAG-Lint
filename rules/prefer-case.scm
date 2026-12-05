@@ -5,7 +5,10 @@
 ; FP-F3 (1.67): a case statement cannot select on a string. The chain stays silent when the compared
 ; name (a local / parameter the source declares, or anything the index type oracle types) or the
 ; first constant it is compared with is string-typed (MEASURE-ON: 23/36 FP, string[1] verdict codes
-; and string constants such as NT_* / EV_* / LANE_*).
+; and string constants such as NT_* / EV_* / LANE_*). The same holds for a float, Variant, pointer or object
+; selector (Sender = Button1, re-sample: 1 FP), and a constant that is a member of a variable (c = SD.NameColumn,
+; 1 FP) is no constant at all: a dotted right side reports only as a scoped enum / class constant (T<Name>.X).
+; Known residual: a local VARIABLE on the right side (Node.Symbol = DefProc) needs const-kind facts from the index.
 ((ifElse
    condition: (exprBinary lhs: (_) @v1 rhs: (_) @r1) @c1
    else: (ifElse
@@ -16,8 +19,9 @@
   (#match? @c2 "^[A-Za-z_][\\w.]*\\s*=\\s*([0-9$#]|[A-Za-z_])")
   (#match? @c3 "^[A-Za-z_][\\w.]*\\s*=\\s*([0-9$#]|[A-Za-z_])")
   (#eq? @v1 @v2) (#eq? @v2 @v3)
-  (#not-declared-type? @v1 "^(string|ansistring|widestring|unicodestring|shortstring|rawbytestring|utf8string|string\\[\\d+\\]|tcaption|tfilename)$")
-  (#not-declared-type? @r1 "^(string|ansistring|widestring|unicodestring|shortstring|rawbytestring|utf8string|string\\[\\d+\\]|tcaption|tfilename)$"))
+  (#not-declared-type? @v1 "^(string|ansistring|widestring|unicodestring|shortstring|rawbytestring|utf8string|string\\[\\d+\\]|tcaption|tfilename|single|double|extended|real|real48|currency|comp|tdatetime|tdate|ttime|variant|olevariant|pointer|tobject|tpersistent|tcomponent|tcontrol|twincontrol|tcustomcontrol|tgraphiccontrol)$")
+  (#not-declared-type? @r1 "^(string|ansistring|widestring|unicodestring|shortstring|rawbytestring|utf8string|string\\[\\d+\\]|tcaption|tfilename|single|double|extended|real|real48|currency|comp|tdatetime|tdate|ttime|variant|olevariant|pointer|tobject|tpersistent|tcomponent|tcontrol|twincontrol|tcustomcontrol|tgraphiccontrol)$")
+  (#not-match? @r1 "^(?!T[A-Z])[A-Za-z_]\\w*\\."))
 ((ifElse
    condition: (exprBinary lhs: (_) @v1 rhs: (_) @r1) @c1
    else: (ifElse
@@ -28,5 +32,6 @@
   (#match? @c2 "^[A-Za-z_][\\w.]*\\s*=\\s*([0-9$#]|[A-Za-z_])")
   (#match? @c3 "^[A-Za-z_][\\w.]*\\s*=\\s*([0-9$#]|[A-Za-z_])")
   (#eq? @v1 @v2) (#eq? @v2 @v3)
-  (#not-declared-type? @v1 "^(string|ansistring|widestring|unicodestring|shortstring|rawbytestring|utf8string|string\\[\\d+\\]|tcaption|tfilename)$")
-  (#not-declared-type? @r1 "^(string|ansistring|widestring|unicodestring|shortstring|rawbytestring|utf8string|string\\[\\d+\\]|tcaption|tfilename)$"))
+  (#not-declared-type? @v1 "^(string|ansistring|widestring|unicodestring|shortstring|rawbytestring|utf8string|string\\[\\d+\\]|tcaption|tfilename|single|double|extended|real|real48|currency|comp|tdatetime|tdate|ttime|variant|olevariant|pointer|tobject|tpersistent|tcomponent|tcontrol|twincontrol|tcustomcontrol|tgraphiccontrol)$")
+  (#not-declared-type? @r1 "^(string|ansistring|widestring|unicodestring|shortstring|rawbytestring|utf8string|string\\[\\d+\\]|tcaption|tfilename|single|double|extended|real|real48|currency|comp|tdatetime|tdate|ttime|variant|olevariant|pointer|tobject|tpersistent|tcomponent|tcontrol|twincontrol|tcustomcontrol|tgraphiccontrol)$")
+  (#not-match? @r1 "^(?!T[A-Z])[A-Za-z_]\\w*\\."))

@@ -64,4 +64,32 @@ begin
     DoClose;
 end;
 
+procedure Q(Sender: TObject; D: Double; const R: TRec; K: TKind);
+begin
+  if Sender = Button1 then
+    DoNew
+  else if Sender = Button2 then
+    DoOpen
+  else if Sender = Button3 then
+    DoSave;
+  if D = 1 then
+    DoNew
+  else if D = 2 then
+    DoOpen
+  else if D = 3 then
+    DoSave;
+  if K = R.First then
+    DoNew
+  else if K = R.Second then
+    DoOpen
+  else if K = R.Third then
+    DoSave;
+  if K = TKind.kA then
+    DoNew
+  else if K = TKind.kB then
+    DoOpen
+  else if K = TKind.kC then
+    DoSave;
+end;
+
 end.

@@ -5,3 +5,8 @@
 !prefer-case 45
 prefer-case 51
 prefer-case 57
+# after-sample FPs: an object (Sender: TObject) or a float selector, or a member of a variable as the constant, is no case (silent); a scoped enum still reports
+!prefer-case 69
+!prefer-case 75
+!prefer-case 81
+prefer-case 87

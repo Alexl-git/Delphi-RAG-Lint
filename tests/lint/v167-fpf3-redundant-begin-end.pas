@@ -62,6 +62,24 @@ begin
   begin
     Dec(X);
   end;
+  if X > 7 then
+  begin
+    Inc(X);
+  end
+  else
+  begin
+    Dec(X);
+    Dec(X);
+  end;
+  if X > 8 then
+  begin
+    Inc(X);
+    Inc(X);
+  end
+  else
+  begin
+    Dec(X);
+  end;
 end;
 
 end.

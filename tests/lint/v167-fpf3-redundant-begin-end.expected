@@ -7,3 +7,6 @@
 redundant-begin-end 53
 redundant-begin-end 57
 redundant-begin-end 62
+# symmetry: a single-statement arm whose sibling arm is a multi-statement block keeps its brackets (after-sample NOISE x4)
+!redundant-begin-end 66
+!redundant-begin-end 80
