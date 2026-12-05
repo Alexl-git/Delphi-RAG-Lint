@@ -21595,7 +21595,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "Comment appears to be commented-out code (assignment or call) (dead-code, hint, fixable)",
+        "summary": "Comment appears to be commented-out code (assignment or call); an example indented under the prose of its comment block and a comm... (dead-code, hint, fixable)",
         "wikiPage": "rules",
         "surfaces": [
           {
@@ -22435,7 +22435,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "File I/O (LoadFromFile/SaveToFile, TFile.*, TStreamReader/Writer) with no explicit TEncoding -- defaults to ANSI/locale (platform, warning)",
+        "summary": "TStrings-style LoadFromFile/SaveToFile with no explicit TEncoding -- defaults to the BOM, else ANSI/locale; the TFile text API and TStrea... (platform, warning)",
         "wikiPage": "rules",
         "surfaces": [
           {
@@ -23835,7 +23835,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "else after a branch that ends in Exit/raise/Continue/Break -- drop the else to cut nesting (refactoring, hint, fixable)",
+        "summary": "else after a branch that ends in Exit/raise/Continue/Break -- drop the else to cut nesting (on an else-if chain arm only when ev... (refactoring, hint, fixable)",
         "wikiPage": "rules",
         "surfaces": [
           {
@@ -26655,7 +26655,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "Loop exit driven by a boolean flag -- consider Break (refactoring, hint)",
+        "summary": "Loop exit driven by a boolean flag -- consider Break (not a fixpoint flag reset in the body, a flag set only in a nested loop, Result, or... (refactoring, hint)",
         "wikiPage": "rules",
         "surfaces": [
           {
@@ -27015,7 +27015,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "Method never uses Self or any instance member -- make it a class function or a free routine (refactoring, hint, fixable)",
+        "summary": "Method never uses Self or any instance member (nested routines included) -- make it a class function or a free routine (not on a... (refactoring, hint, fixable)",
         "wikiPage": "rules",
         "surfaces": [
           {
@@ -27195,7 +27195,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "Parameter is never modified, assigned or passed as var -- declare it const to avoid a copy or refcount (refactoring, hint, fixable)",
+        "summary": "Parameter is never modified, assigned or passed as var -- declare it const to avoid a copy or refcount (not on a method that may... (refactoring, hint, fixable)",
         "wikiPage": "rules",
         "surfaces": [
           {
@@ -27375,7 +27375,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "Mutable global variable -- shared mutable state (Fowler Global Data) (refactoring, info)",
+        "summary": "Mutable global variable in a unit interface section, or a public class var -- shared mutable state (Fowler Global Data); implementation-s... (refactoring, info)",
         "wikiPage": "rules",
         "surfaces": [
           {
