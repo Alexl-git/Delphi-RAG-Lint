@@ -49,6 +49,7 @@ uses
   System.Classes,
   System.JSON,
   System.IOUtils,
+  System.Math,
   System.Generics.Collections,
   System.Generics.Defaults,
   DRagLint.Core.Model, // dl:ok uses-global-census@744f -- REVIEWED 2026-12-05 v167 PIPEMOD-CSV: constants only (protocol names, defaults, version), no global variable
@@ -523,6 +524,26 @@ begin
   Result := nil;
 end;
 
+{ The field positions of the blob columns: their long base64 values stream from the file instead of being held whole
+  (v167 TAILS167B B2: a 5 MiB blob peaked at 51 MiB, about 10x). }
+function BlobFields(const pColumns: TArray<TPipeModColumn>): TArray<Integer>;
+begin
+  Result := nil;
+  for var i := 0 to High(pColumns) do
+    if pColumns[i].Wire = pwBlob then
+      Result := Result + [i];
+end;
+
+{ Base64 characters above which a blob field streams: one group past what decodes to pInlineBlob bytes, so a blob
+  that travels inline in its row keeps its text. }
+function StreamMinChars(pInlineBlob: Integer): Integer;
+const
+  B64_GROUP_CHARS = 4;
+  B64_GROUP_BYTES = 3;
+begin
+  Result := (Max(pInlineBlob, 0) div B64_GROUP_BYTES + 1) * B64_GROUP_CHARS;
+end;
+
 function TCsvDriver.OpenReader(const pTable: TCsvTable): TPipeModCsvReader;
 var
   VStream: TFileStream;
@@ -626,6 +647,8 @@ begin
   Result := 0;
   VReader := OpenReader(VTable);
   try
+    if VTable.Typed then
+      VReader.StreamBase64Fields(BlobFields(VTable.Columns), StreamMinChars(PM_DEFAULT_INLINE_BLOB));
     try
       CheckCancel(Result, VTable.Name);
       while VReader.ReadRecord(VFields) do
@@ -693,6 +716,7 @@ begin
         raise CsvError(E_NO_COLUMN, Format('%s: header column %d is %s, %s says %s', [PmAscii(VTable.Name), i + 1,
           PmAscii(FReader.Header[i]), PM_EXPORT_JSON, PmAscii(VAll[i].Name)])).At(VTable.Name, VAll[i].Name, -1, -1);
   end;
+  FReader.StreamBase64Fields(BlobFields(VAll), StreamMinChars(pRequest.InlineBlob));
   FReadTable := VTable;
   FReadSlots := VSlots;
   FReadWidth := Length(VAll);
@@ -984,6 +1008,7 @@ var
 begin
   TryReadLen(pTable, VLen);
   VReader := OpenReader(pTable);
+  VReader.StreamBase64Fields(BlobFields(pTable.Columns), StreamMinChars(PM_DEFAULT_INLINE_BLOB));
   VBatch := TPipeModBatchWriter.Create(pTable.Columns);
   VChain := TPipeModChain.Create(pTable.Name);
   try

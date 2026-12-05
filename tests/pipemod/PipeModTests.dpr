@@ -23,6 +23,7 @@ uses
   System.DateUtils,
   System.Diagnostics,
   System.Generics.Collections,
+  System.NetEncoding,
   DRagLint.FieldRepo.RegenBuild,
   DRagLint.PipeMod.Protocol in '..\..\src\pipemod\DRagLint.PipeMod.Protocol.pas',
   DRagLint.PipeMod.Wire in '..\..\src\pipemod\DRagLint.PipeMod.Wire.pas',
@@ -1026,6 +1027,166 @@ begin
   Check('P10.9 864000 time values round-trip through their CSV text', VOk);
 end;
 
+{ ---- P10S streamed base64 fields (v167 TAILS167B B2): a long blob field is read back from the file, not held ---- }
+
+{ The bytes of a blob, read in pStep-byte pieces (crosses the reader's 64 KiB raw chunks at odd offsets). }
+function BlobBytesInSteps(const pBlob: IPipeModBlob; pStep: Integer): TBytes;
+var
+  VPiece: TBytes;
+  VGot: Integer;
+begin
+  Result := nil;
+  SetLength(VPiece, pStep);
+  repeat
+    VGot := pBlob.Read(VPiece[0], pStep);
+    if VGot > 0 then
+      Result := Result + Copy(VPiece, 0, VGot);
+  until VGot <= 0;
+end;
+
+{ Reads pFile twice -- streamed (every field position, pMin) and plain -- and compares field by field: a streamed
+  field must decode to exactly TBase64Encoding's bytes of the plain text, with the announced Size. }
+function StreamedMatchesPlain(const pFile: string; pMin: Integer; out pStreamed: Integer; out pWhy: string): Boolean;
+var
+  VPlain, VStreamed: TPipeModCsvReader;
+  VA, VB: TArray<TPipeModCsvField>;
+  VWant, VGot: TBytes;
+  VRecord: Integer;
+begin
+  Result := True;
+  pStreamed := 0;
+  pWhy := '';
+  VRecord := 0;
+  VPlain := TPipeModCsvReader.Create(TFileStream.Create(pFile, fmOpenRead or fmShareDenyNone), True);
+  VStreamed := TPipeModCsvReader.Create(TFileStream.Create(pFile, fmOpenRead or fmShareDenyNone), True);
+  try
+    VStreamed.StreamBase64Fields([0, 1, 2, 3, 4, 5], pMin);
+    while VPlain.ReadRecord(VA) do
+    begin
+      Inc(VRecord);
+      if not VStreamed.ReadRecord(VB) or (Length(VA) <> Length(VB)) then
+        Exit(False);
+      for var i := 0 to High(VA) do
+        if VB[i].Blob = nil then
+        begin
+          if (VA[i].Text <> VB[i].Text) or (VA[i].IsNull <> VB[i].IsNull) then
+          begin
+            pWhy := Format('record %d field %d: text differs', [VRecord, i]);
+            Exit(False);
+          end;
+        end
+        else
+        begin
+          Inc(pStreamed);
+          VWant := PmValueOfCsv(Column('B', pwBlob), VA[i]).AsBytes;
+          try
+            VGot := BlobBytesInSteps(VB[i].Blob, 7777);
+          except
+            on E: EPipeModError do
+            begin
+              pWhy := Format('record %d field %d: %s %s', [VRecord, i, E.Code, E.Message]);
+              Exit(False);
+            end;
+          end;
+          if (VA[i].IsNull <> VB[i].IsNull) or (VB[i].Text <> '') or (VB[i].Blob.Size <> Length(VWant)) or
+            (Length(VGot) <> Length(VWant)) or ((VWant <> nil) and not CompareMem(@VGot[0], @VWant[0],
+            Length(VWant))) then
+          begin
+            pWhy := Format('record %d field %d: size %d/%d, read %d', [VRecord, i, VB[i].Blob.Size, Length(VWant),
+              Length(VGot)]);
+            Exit(False);
+          end;
+        end;
+    end;
+    Result := not VStreamed.ReadRecord(VB);
+  finally
+    VStreamed.Free;
+    VPlain.Free;
+  end;
+end;
+
+procedure TestCsvStreamedBlobs;
+const
+  MIN_CHARS = 1000;
+var
+  VEnc: TBase64Encoding;
+  VBig, VSmall, VFile, VWhy, VText: string;
+  VBytes, VRaw: TBytes;
+  VStreamed: Integer;
+  VReader: TPipeModCsvReader;
+  VFields: TArray<TPipeModCsvField>;
+  VBlob: IPipeModBlob;
+begin
+  VEnc := TBase64Encoding.Create(0);
+  try
+    SetLength(VBytes, 200_003);
+    for var i := 0 to High(VBytes) do
+      VBytes[i] := Byte((i * 131 + 17) mod 256);
+    VBig := VEnc.EncodeBytesToString(VBytes);
+    VSmall := VEnc.EncodeBytesToString(Copy(VBytes, 0, 600)); { 800 digits: under MIN_CHARS, keeps its text }
+  finally
+    VEnc.Free;
+  end;
+  { BOM, non-ASCII (2-, 3- and 4-byte UTF-8) before and between the blobs; quoted / unquoted; "" and a CR LF and '='
+    inside a quoted payload; a blob as the last field of the file without a line end }
+  VText := #$FEFF'ID,N'#$00C9'M,DATA,MORE' + #13#10 +
+    '"1","'#$00E9#$4E2D#$D83D#$DE00'","base64:' + VBig + '","after"' + #13#10 +
+    '2,x,base64:' + VBig + ',' + #13#10 +
+    '"3","'#$4E2D'","base64:' + Copy(VBig, 1, 5000) + '""=' + #13#10 + Copy(VBig, 5001, MaxInt) + '","z"' + #13#10 +
+    '4,y,base64:' + VSmall + ',"not base64: ' + VBig + '"' + #13#10 +
+    '5,"'#$D83D#$DE00'","base64:",' + #13#10 +
+    '6,w,,base64:' + VBig;
+  VFile := TPath.Combine(GTemp, 'streamed.csv');
+  TFile.WriteAllBytes(VFile, TEncoding.UTF8.GetPreamble + TEncoding.UTF8.GetBytes(Copy(VText, 2, MaxInt)));
+  Check('P10S.1 every streamed field decodes to exactly the plain field''s bytes (BOM, 2/3/4-byte UTF-8, quotes, ' +
+    'CR LF and = inside, last field at EOF)', StreamedMatchesPlain(VFile, MIN_CHARS, VStreamed, VWhy) and
+    (VStreamed = 4), Format('%s; %d streamed, want 4', [VWhy, VStreamed]));
+  Check('P10S.2 threshold: with pMinChars above every payload nothing streams',
+    StreamedMatchesPlain(VFile, MaxInt, VStreamed, VWhy) and (VStreamed = 0), Format('%s; %d', [VWhy, VStreamed]));
+  { the reader holds no blob text: the streamed field's Text is empty and the reader works on a trickle of chunks }
+  VReader := TPipeModCsvReader.Create(TFileStream.Create(VFile, fmOpenRead or fmShareDenyNone), True);
+  try
+    VReader.StreamBase64Fields([2], MIN_CHARS);
+    VReader.ReadRecord(VFields);
+    VBlob := VFields[2].Blob;
+    Check('P10S.3 a streamed field carries no text', (VBlob <> nil) and (VFields[2].Text = '') and
+      (VFields[3].Text = 'after'));
+  finally
+    VReader.Free;
+  end;
+  { the Blob outlives its reader (own handle) -- and refuses a file that changed under it (positive control) }
+  Check('P10S.4 the Blob reads after its reader is gone', Length(BlobBytesInSteps(VBlob, 65536)) = 200_003);
+  VReader := TPipeModCsvReader.Create(TFileStream.Create(VFile, fmOpenRead or fmShareDenyNone), True);
+  try
+    VReader.StreamBase64Fields([2], MIN_CHARS);
+    VReader.ReadRecord(VFields);
+    VBlob := VFields[2].Blob;
+  finally
+    VReader.Free;
+  end;
+  VRaw := TFile.ReadAllBytes(VFile);
+  for var i := 0 to High(VRaw) - 7 do
+    if (VRaw[i] = Ord('b')) and (VRaw[i + 6] = Ord(':')) then
+    begin
+      VRaw[i + 7] := if VRaw[i + 7] = Ord('A') then Ord('B') else Ord('A'); { the first payload digit of record 1 }
+      Break;
+    end;
+  TFile.WriteAllBytes(VFile, VRaw);
+  Check('P10S.5 a Blob over a changed file raises E_ROW, never other bytes',
+    ErrCode(procedure begin BlobBytesInSteps(VBlob, 65536); end) = E_ROW);
+  VBlob := nil;
+  { a reader over a memory stream cannot re-read: StreamBase64Fields is a no-op there }
+  VReader := TPipeModCsvReader.Create(TBytesStream.Create(TEncoding.UTF8.GetBytes('D' + #13#10 + 'base64:' + VBig +
+    #13#10)), True);
+  try
+    VReader.StreamBase64Fields([0], 0);
+    Check('P10S.6 no streaming over a non-file stream', VReader.ReadRecord(VFields) and (VFields[0].Blob = nil) and
+      (Length(VFields[0].Text) = Length(VBig) + 7));
+  finally
+    VReader.Free;
+  end;
+end;
+
 { ---- P11 protocol JSON / scrub ---- }
 
 { The helpers the host side (PIPEMOD-HOST, -CONF) builds on. }
@@ -1792,6 +1953,7 @@ begin
   TestBatchLimits;
   TestCsvAgainstSeed;
   TestCsvForms;
+  TestCsvStreamedBlobs;
   TestProtocolJson;
   TestSkeletonRead;
   TestSkeletonWrite;
