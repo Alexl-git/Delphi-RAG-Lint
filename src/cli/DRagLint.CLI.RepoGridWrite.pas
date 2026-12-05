@@ -33,12 +33,16 @@ function IsRepoGridWriteSub(const pSub: string): Boolean;
 /// the form does not have or that is no TcxGridDBTableView / TcxGridDBBandedTableView / TcxGridDBLayoutView /
 /// TFDGPGridTableView / TDBGrid, a repository that does not exist or is below
 /// schema 6, a plan the --select file does not belong to, a file that cannot be written; 2 = a usage error: no --dfm,
-/// no --to, no table (no --table and the view's dataset names none), a --select file that does not exist, has no
+/// no --to, no table (no --table, the view's dataset names none, the repository holds no column of the view and
+/// read-dfm resolves none), a --select file that does not exist, has no
 /// `# plan ID` line or names an unknown or blocked id (nothing is written).</returns>
 /// <remarks>--unit defaults to the .pas beside the DFM. --table defaults to the table of the view's dataset
 /// (UpdateOptions.UpdateTableName / UpdateTableName / TableName; 1.63: the TABLE= part of a TFDGPGridTableView's
 /// DescribeKey), else the TABLE_NAME of the repository's
-/// DL_GRID_COLUMNS rows of the view. The default is a DRY RUN: no file changes. --apply writes every change that is
+/// DL_GRID_COLUMNS rows of the view, else (1.67 TT-2) what `repo read-dfm` resolves for the view's dataset on this
+/// form (GridDatasetTables: the one table of its SQL, a CopyDataSet / AttachedTo link, or on a schema-9 repository the
+/// dataset home `@Form.Dataset` of a dataset with no table, whose fields of every kind are then offered). The default
+/// is a DRY RUN: no file changes. --apply writes every change that is
 /// not blocked, --select exactly the ids its file names (one id per line, or `all`; the file must hold the `# plan ID`
 /// line of the dry run); --dry-run wins over both. Every changed file (.dfm, .pas) gets a backup beside it. Not
 /// thread-safe; reads ParamStr.</remarks>
@@ -55,6 +59,8 @@ uses
   DRagLint.FieldRepo.DfmWrite,
   DRagLint.FieldRepo.GridCopy,
   DRagLint.FieldRepo.GridModel,
+  DRagLint.FieldRepo.GridRead,
+  DRagLint.FieldRepo.GridReadPlan,
   DRagLint.FieldRepo.GridWrite,
   DRagLint.FieldRepo.Schema;
 
@@ -146,6 +152,21 @@ begin
     raise EGridWriteError.Create('the unit does not exist: ' + pOptions.UnitFile);
 end;
 
+{ 1.67 TT-2: read-dfm's resolver names the table of the view's dataset -- a query with SQL only, a CopyDataSet /
+  AttachedTo link, or (schema 9) the dataset home of a dataset with no table. '' = none (no dataset on this form, or
+  unresolved). }
+function ResolvedTable(pConn: TFDConnection; const pForm: TGridCopyForm; const pView: string): string;
+var
+  VViews: TArray<TFrGridReadView>;
+  VWarnings: TArray<string>;
+begin
+  VViews := ReadGridForm(pForm.DfmBytes, pForm.DfmFile, pView).Views;
+  if (Length(VViews) = 0) or (VViews[0].Dataset = '') then
+    Exit('');
+  VWarnings := nil;
+  Result := GridTableOfDataset(GridDatasetTables(pConn, pForm.DfmFile, VWarnings), VViews[0].Dataset);
+end;
+
 { The table and the rows the repository offers for the view. }
 function LoadRequest(const pPath: string; const pForm: TGridCopyForm; const pOptions: TRunOptions): TGridWriteRequest;
 var
@@ -172,8 +193,11 @@ begin
         Result.TableName := VStored[0].Column.TableName;
     end;
     if Result.TableName = '' then
+      Result.TableName := ResolvedTable(VConn, pForm, pOptions.View);
+    if Result.TableName = '' then
       raise EGridWriteUsage.Create('the table of ' + pOptions.View
-        + ' is not known (its dataset names none and the repository holds no column of it): give --table <TABLE>');
+        + ' is not known (its dataset names none, read-dfm resolves none and the repository holds no column of it): '
+        + 'give --table <TABLE>');
     Result.Rows := LoadGridWriteRows(VConn, VFormName, pOptions.View, Result.TableName);
     if VClass in [fgvCxGridDBBandedTableView, fgvCxGridDBLayoutView] then
       Result.Containers := LoadGridWriteContainers(VConn, VFormName, pOptions.View); // schema 6: refused here

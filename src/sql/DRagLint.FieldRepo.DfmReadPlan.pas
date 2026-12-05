@@ -550,6 +550,7 @@ type
     procedure ReadEvents(const pForm: TDfmrForm; const pContext: TDfmrCodeContext; const pEvents: TArray<TDfmrPair>;
       const pOwner: string; pFacts: TFieldFacts; pOrigins: TOrigins = nil);
     function OwnerForm(const pForm: TDfmrForm; const pName: string; out pOwner: TDfmrForm; out pLocal: string): Boolean;
+    function ViewDatasetSource(const pOwner: TDfmrForm; const pDataset: TDfmrDataset): TDatasetSource;
     function ViewSource(const pForm: TDfmrForm; const pView: TDfmrGridView): TViewSource;
     procedure ReadView(const pForm: TDfmrForm; const pView: TDfmrGridView; const pDataset: string);
     procedure ReadColumn(const pForm: TDfmrForm; const pView: TDfmrGridView; const pSource: TViewSource; pIndex: Integer);
@@ -2111,6 +2112,31 @@ begin
     FWarnings.Add(Format('%s.%s = %s: not stored (%s)', [pWhere, VEvent.Name, VEvent.Value, pWhy]));
 end;
 
+{ 1.67 TT-2: the source of the dataset a view shows, as ReadDataset resolves it: its own table or SQL; else the table its
+  one CopyDataSet / AttachedTo link reaches; else (schema 9) its dataset home -- so the columns of a grid on a dataset
+  with no table are keyed by the home its fields are stored under. Unresolved: the plain source (no table). }
+function TDfmRead.ViewDatasetSource(const pOwner: TDfmrForm; const pDataset: TDfmrDataset): TDatasetSource;
+var
+  VFull: TDfmrDataset;
+  VInherited: Boolean;
+  VLinked: TDatasetSource;
+begin
+  Result := SourceOf(pDataset, FColumns);
+  if (Result.TableName <> '') or Result.HasSql then
+    Exit;
+  VFull := pDataset;
+  VInherited := SameText(pDataset.ObjKind, KIND_INHERITED) and FAncestry.FindDataset(pOwner, pDataset.Name, VFull)
+    and (FAncestry.AncestorFile(pOwner.FileName) <> '');
+  VLinked := LinkedSource(pOwner, VFull, [LowerCase(pOwner.FileName + '|' + VFull.Name)], [VFull.Name]);
+  if VLinked.Homeless and FHomes and (SameText(VFull.ObjKind, OBJECT_KIND) or VInherited) then
+  begin
+    VLinked.TableName := DatasetHomeName(pOwner.FormName, VFull.Name);
+    VLinked.Reason := '';
+  end;
+  if VLinked.TableName <> '' then
+    Result := VLinked;
+end;
+
 { The dataset behind the data source of a view. Event code names the fields of a dataset on another form by that form, so
   the context has no fields then. }
 function TDfmRead.ViewSource(const pForm: TDfmrForm; const pView: TDfmrGridView): TViewSource;
@@ -2132,7 +2158,7 @@ begin
     end;
   if not Result.Found then
     Exit;
-  Result.Source := SourceOf(Result.Dataset, FColumns);
+  Result.Source := ViewDatasetSource(VOwner, Result.Dataset);
   if Result.Local then
     Result.Context := CodeContext(pForm, Result.Dataset, Result.Source);
 end;

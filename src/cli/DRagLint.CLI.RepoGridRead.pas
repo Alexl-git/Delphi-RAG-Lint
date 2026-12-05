@@ -5,7 +5,7 @@ unit DRagLint.CLI.RepoGridRead;
   Properties.* lines, event NAMES; Q160-6 A: an unbound column becomes a graphic / text entry of its table).
   DRagLint.CLI.Repo resolves the repository path and dispatches here in ONE line; the flags are read from the command
   line (ParseArgs accepts every flag of the contract). Reader: DRagLint.FieldRepo.GridRead; plan / apply:
-  DRagLint.FieldRepo.GridReadPlan; the dataset -> table resolver is read-dfm's (DRagLint.FieldRepo.DfmReadPlan).
+  DRagLint.FieldRepo.GridReadPlan; the dataset -> table resolver is read-dfm's (GridDatasetTables).
   Contract: C:\TEMP\claude\lanes\v160\CONTRACTS.md section 4. The DFM is only READ. }
 
 interface
@@ -47,8 +47,7 @@ uses
   DRagLint.FieldRepo.ChangeSet,
   DRagLint.FieldRepo.GridModel,
   DRagLint.FieldRepo.GridRead,
-  DRagLint.FieldRepo.GridReadPlan,
-  DRagLint.FieldRepo.DfmReadPlan;
+  DRagLint.FieldRepo.GridReadPlan;
 
 const
   SUB_READ_GRID = 'read-grid';
@@ -113,31 +112,6 @@ begin
     pError := 'give the form: --dfm <file.dfm>'
   else if (Result.SelectFile <> '') and not TFile.Exists(Result.SelectFile) then
     pError := 'the --select file does not exist: ' + Result.SelectFile;
-end;
-
-{ read-dfm's resolver: which table each dataset of the form maps to. }
-function DatasetTables(pRepo: TFDConnection; const pDfmFile: string; var pWarnings: TArray<string>): TArray<TFrDatasetTable>;
-var
-  VPlan: TDfmrPlan;
-  VReport: TDfmrDatasetReport;
-  VPair: TFrDatasetTable;
-begin
-  Result := nil;
-  try
-    VPlan := PlanDfmRead(pRepo, [pDfmFile], '');
-  except
-    on E: Exception do
-    begin
-      pWarnings := pWarnings + ['the datasets'' tables were not resolved (' + E.Message + '): no unbound entry is stored'];
-      Exit;
-    end;
-  end;
-  for VReport in VPlan.Datasets do
-  begin
-    VPair.Dataset := VReport.Dataset;
-    VPair.TableName := VReport.TableName;
-    Result := Result + [VPair];
-  end;
 end;
 
 function ChosenChanges(const pPlan: TFrGridReadPlan; const pSelectFile: string): TArray<TFrChange>;
@@ -307,7 +281,7 @@ begin
   VBackup := '';
   VRepo := OpenRepository(pPath, not pOptions.Write);
   try
-    VTables := DatasetTables(VRepo, VDfm, VForm.Warnings);
+    VTables := GridDatasetTables(VRepo, VDfm, VForm.Warnings);
     VPlan := PlanGridRead(VRepo, VForm, VTables);
     if pOptions.Write then
     begin
