@@ -1,7 +1,7 @@
 unit DLT.Doc2.ReapCrossProject;
 
 /// <summary>DOC-REAP-FIX (1.67): `document` for one project never deletes another project's notes in a shared unit (tagged or legacy untagged), with and without conditional divergence; same-project reaping still works.</summary>
-/// <remarks>Twin of tests\autotest\run_doc_reap_cross_project.ps1 (19 checks -> 19 tests). Category doc2. The sequential scenario is replayed once in SetupFixture; every old Check is its own test by key. Every engine call is a SPAWNED process (the private BDS registry fixture is an environment variable).</remarks>
+/// <remarks>Twin of tests\autotest\run_doc_reap_cross_project.ps1 (23 checks -> 23 tests; E1/E2/P4a/P4b added by 1.67 TAILS167 R2: the checker agrees with the writers). Category doc2. The sequential scenario is replayed once in SetupFixture; every old Check is its own test by key. Every engine call is a SPAWNED process (the private BDS registry fixture is an environment variable).</remarks>
 
 interface
 
@@ -55,10 +55,18 @@ type
     [Test] procedure C1BothTagged;
     /// <summary>D1: fixed point.</summary>
     [Test] procedure D1FixedPoint;
+    /// <summary>E1: ProjB's checker reports Mid's block but does not offer it as fixable (document refuses it).</summary>
+    [Test] procedure E1RefusedNotFixable;
+    /// <summary>E2: ProjB's fixable doc-engine-refresh findings are exactly the ones lint --fix plans.</summary>
+    [Test] procedure E2CheckerAgreesWithFix;
     /// <summary>P3a: document ProjA ran on the edited program.</summary>
     [Test] procedure P3aRan;
     /// <summary>P3: ProjA reaps its own dropped main-block call.</summary>
     [Test] procedure P3OwnTagReaped;
+    /// <summary>P4a: the checker offers a stale vouchable block in the out-of-project unit as fixable, and lint --fix plans it.</summary>
+    [Test] procedure P4aCheckerFiresOutOfProject;
+    /// <summary>P4b: document (dry run) rewrites that same block.</summary>
+    [Test] procedure P4bWriterRewritesIt;
     /// <summary>R1: the real platform libraries are untouched.</summary>
     [Test] procedure R1RealLibsUntouched;
   end;
@@ -93,6 +101,8 @@ const
   E_MID        = 'SharedUnit.TShared.Mid (SharedUnit.pas)';
   E_XWORK      = 'SharedUnit.TShared.XWork (SharedUnit.pas)';
   E_YWORK      = 'SharedUnit.TShared.YWork (SharedUnit.pas)';
+  DOC_REFRESH  = 'doc-engine-refresh';
+  NOT_AUTO_FIXED = 'not auto-fixed';
 
 type
   { The replayed scenario: paths and the spawned-engine steps. }
@@ -107,8 +117,11 @@ type
     function DocB: TDLProcResult;
     function Inactive(const pDb: string): Integer;
     function RealLibs: string;
+    function Agreement(const pDb: string; out pOffered: TArray<string>; out pDetail: string): Integer;
     procedure StepsAB;
     procedure StepsCDP;
+    procedure StepsE;
+    procedure StepsP4;
   public
     constructor Create(pRec: TD2Rec; const pWork: string);
     procedure Run(const pWork: string);
@@ -128,6 +141,21 @@ begin
         if Lines[J].Contains(pLabel) then Exit(Lines[J].Trim);
         Dec(J);
       end;
+      Exit;
+    end;
+end;
+
+{ The 1-based first line of the doc block right above the FIRST line matching pDeclRx (0 = none). }
+function DocStart(const pFile, pDeclRx: string): Integer;
+begin
+  Result:= 0;
+  var Lines: TArray<string>:= TFile.ReadAllLines(pFile);
+  for var I: Integer:= 0 to High(Lines) do
+    if TRegEx.IsMatch(Lines[I], pDeclRx) then
+    begin
+      var J: Integer:= I - 1;
+      while (J >= 0) and Lines[J].TrimLeft.StartsWith('///') do Dec(J);
+      if J < I - 1 then Result:= J + 2;
       Exit;
     end;
 end;
@@ -199,6 +227,21 @@ begin
     Result:= Result + F + '|' + IntToStr(TFile.GetSize(F)) + '|' + IntToStr(Trunc(TFile.GetLastWriteTimeUtc(F) * MSecsPerDay)) + ';';
 end;
 
+{ Checker vs writer on SharedUnit.pas: the doc-engine-refresh lines the checker
+  offers as fixable (no 'not auto-fixed' suffix) go to pOffered; returns the
+  count `lint --fix` (dry run) plans. }
+function TReapScenario.Agreement(const pDb: string; out pOffered: TArray<string>; out pDetail: string): Integer;
+begin
+  var Rep: TDLProcResult:= Eng(['lint', FShared, '--db', pDb, '--project-rules', '--rule', DOC_REFRESH]);
+  var Fix: TDLProcResult:= Eng(['lint', FShared, '--db', pDb, '--project-rules', '--rule', DOC_REFRESH, '--fix']);
+  pOffered:= nil;
+  for var L: string in Rep.Both.Split([#10]) do
+    if L.Contains(DOC_REFRESH + ':') and not L.Contains(NOT_AUTO_FIXED) then pOffered:= pOffered + [L.Trim];
+  var M: TMatch:= TRegEx.Match(Fix.Both, 'autofix: (\d+) fixable');
+  Result:= if M.Success then StrToInt(M.Groups[1].Value) else 0;
+  pDetail:= Format('offered=%d planned=%d', [Length(pOffered), Result]) + sLineBreak + Rep.Both + sLineBreak + Fix.Both;
+end;
+
 procedure TReapScenario.StepsAB;
 begin
   var RL: TDLProcResult:= Eng(['index', TPath.Combine(FFx, 'lib'), '--db', FLibDb]);
@@ -248,6 +291,7 @@ begin
   DocB;
   DocA;
   FRec.Check('D1', (TD2.Md5(FShared) = ShaS) and (TD2.Md5(FPlain) = ShaP), FactAbove(FShared, RX_WORK));
+  StepsE;
 
   var Dpr: string:= TPath.Combine(FFx, 'ProjA\ProjA.dpr');
   TFile.WriteAllText(Dpr, TFile.ReadAllText(Dpr).Replace('    S.Work;' + #13#10, ''), TEncoding.ASCII);
@@ -257,6 +301,36 @@ begin
   var Work3: string:= FactAbove(FShared, RX_WORK);
   FRec.Check('P3', (not Work3.Contains(MB_A)) and HasAll(Work3, ['[ProjA]' + E_MID, '[ProjA]' + E_XWORK,
     '[ProjB]' + MB_B, '[ProjB]' + E_YWORK]), Work3 + sLineBreak + DA3.Both);
+end;
+
+{ E: ProjB's checker agrees with ProjB's writers (TAILS167 R2; RED before the fix). }
+procedure TReapScenario.StepsE;
+begin
+  var DdMid: TDLProcResult:= Eng(['doc-drift', '--qname', 'SharedUnit.TShared.Mid', '--db', FDbB]);
+  FRec.Check('E1', DdMid.Both.Contains('ddFactsBlockStale') and DdMid.Both.Contains(NOT_AUTO_FIXED)
+    and not DdMid.Both.Contains('[FIXABLE]'), DdMid.Both);
+  var Offered: TArray<string>;
+  var Detail: string;
+  var Planned: Integer:= Agreement(FDbB, Offered, Detail);
+  FRec.Check('E2', (Length(Offered) = Planned) and (Planned > 0), Detail);
+end;
+
+{ P4: the checker DOES fire on an out-of-project unit (shared\ is outside ProjA\): a
+  stale vouchable untagged caller is offered as fixable and the writer rewrites it. }
+procedure TReapScenario.StepsP4;
+begin
+  TFile.WriteAllText(FShared, TFile.ReadAllText(FShared).Replace('Called from: ' + MB_OTHER + ', ',
+    'Called from: ' + MB_OTHER + ', SharedUnit.TShared.OldGone (SharedUnit.pas), '), TEncoding.ASCII);
+  IndexBoth;
+  var GoneDoc: Integer:= DocStart(FShared, RX_GONE);
+  var Offered: TArray<string>;
+  var Detail: string;
+  var Planned: Integer:= Agreement(FDbA, Offered, Detail);
+  FRec.Check('P4a', FactAbove(FShared, RX_GONE).Contains('OldGone') and (GoneDoc > 0) and (Length(Offered) = 1)
+    and TRegEx.IsMatch(Offered[0], ':' + IntToStr(GoneDoc) + ':\d+\s') and (Planned = 1),
+    Format('gone doc line=%d ', [GoneDoc]) + Detail);
+  var DryA: TDLProcResult:= Eng(['document', '--project', FProjA, '--db', FDbA, '--document-third-party']);
+  FRec.Check('P4b', TRegEx.IsMatch(DryA.Both, 'delete lines ' + IntToStr(GoneDoc) + '\.\.'), DryA.Both);
 end;
 
 procedure TReapScenario.Run(const pWork: string);
@@ -273,6 +347,7 @@ begin
   try
     StepsAB;
     StepsCDP;
+    StepsP4;
   finally
     Winapi.Windows.SetEnvironmentVariable(ENV_REGISTRY, nil);
   end;
@@ -382,6 +457,16 @@ begin
   Expect('D1');
 end;
 
+procedure TDLD2ReapCrossProjectTest.E1RefusedNotFixable;
+begin
+  Expect('E1');
+end;
+
+procedure TDLD2ReapCrossProjectTest.E2CheckerAgreesWithFix;
+begin
+  Expect('E2');
+end;
+
 procedure TDLD2ReapCrossProjectTest.P3aRan;
 begin
   Expect('P3a');
@@ -390,6 +475,16 @@ end;
 procedure TDLD2ReapCrossProjectTest.P3OwnTagReaped;
 begin
   Expect('P3');
+end;
+
+procedure TDLD2ReapCrossProjectTest.P4aCheckerFiresOutOfProject;
+begin
+  Expect('P4a');
+end;
+
+procedure TDLD2ReapCrossProjectTest.P4bWriterRewritesIt;
+begin
+  Expect('P4b');
 end;
 
 procedure TDLD2ReapCrossProjectTest.R1RealLibsUntouched;

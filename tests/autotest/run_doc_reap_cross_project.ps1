@@ -17,8 +17,11 @@
   I* = the instrument.  A* = document ProjA (first writer).  B* = document ProjB: ProjA's notes
   survive (RED before the fix).  C* = ProjA again: ProjB's notes survive.  D* = fixed point.
   P* = positive controls: same-project reaping still removes what it should.  R1 = real-DB guard.
-  (No doc-drift check: lint --rule doc-drift reports 0 on these out-of-project units even for a
-  stale block document rewrites -- it could not fail here; see the lane report.)
+  E* = 1.67 TAILS167 R2: the CHECKER agrees with the WRITERS. A stale managed facts block is
+  reported as doc-engine-refresh (the 1.61 split), not doc-drift -- which is why `lint --rule
+  doc-drift` read 0 on these out-of-project units; the checker does run there (P4). The real
+  disagreement was ProjB's Mid: doc-engine-refresh offered it as fixable while `document` REFUSES
+  it (B7) and `lint --fix` silently planned no edit for it.
 #>
 [CmdletBinding()]
 param(
@@ -90,6 +93,27 @@ function CalledFrom([string]$File, [string]$DeclRx, [string]$Label = 'Called fro
   ''
 }
 function HasAll([string]$Line, [string[]]$Entries) { foreach ($e in $Entries) { if (-not $Line.Contains($e)) { return $false } }; $true }
+# The 1-based first line of the doc block right above the FIRST line matching $DeclRx (0 = none).
+function DocStart([string]$File, [string]$DeclRx) {
+  $lines = [IO.File]::ReadAllLines($File)
+  for ($i = 0; $i -lt $lines.Count; $i++) {
+    if ($lines[$i] -match $DeclRx) {
+      $j = $i - 1
+      while (($j -ge 0) -and $lines[$j].TrimStart().StartsWith('///')) { $j-- }
+      if ($j -eq ($i - 1)) { return 0 } else { return $j + 2 }
+    }
+  }
+  0
+}
+# Checker vs writer on one unit: doc-engine-refresh lines the checker offers as fixable (no 'not
+# auto-fixed' suffix) and the count `lint --fix` (dry run) actually plans.
+function Agreement([string]$Db, [string]$Unit) {
+  $rep = (Run @('lint', $Unit, '--db', $Db, '--project-rules', '--rule', 'doc-engine-refresh')).Out
+  $fix = (Run @('lint', $Unit, '--db', $Db, '--project-rules', '--rule', 'doc-engine-refresh', '--fix')).Out
+  $offered = @(($rep -split "`n") | Where-Object { ($_ -match 'doc-engine-refresh:') -and ($_ -notmatch 'not auto-fixed') })
+  $m = [regex]::Match($fix, 'autofix: (\d+) fixable')
+  [pscustomobject]@{ Offered = $offered; Planned = $(if ($m.Success) { [int]$m.Groups[1].Value } else { 0 }); Report = $rep; Fix = $fix }
+}
 
 # ---- I: private library + the two projects ----
 $rL = Run @('index', $Lib, '--db', $LibDb)
@@ -146,6 +170,14 @@ $null = DocB; $null = DocA
 Check 'D1 fixed point: ProjB then ProjA again change neither shared unit' `
   (((Get-FileHash $Shared -Algorithm SHA256).Hash -eq $shaS) -and ((Get-FileHash $Plain -Algorithm SHA256).Hash -eq $shaP)) (CalledFrom $Shared '^\s*procedure Work;')
 
+# ---- E: ProjB's checker agrees with ProjB's writers (TAILS167 R2; RED before the fix) ----
+$ddMid = (Run @('doc-drift', '--qname', 'SharedUnit.TShared.Mid', '--db', $DbB)).Out
+Check 'E1 ProjB''s checker still reports Mid''s block but does NOT offer it as fixable: document REFUSES it (B7)' `
+  (($ddMid -match 'ddFactsBlockStale') -and ($ddMid -match 'not auto-fixed') -and ($ddMid -notmatch '\[FIXABLE\]')) $ddMid
+$agB = Agreement $DbB $Shared
+Check 'E2 ProjB on SharedUnit.pas: every doc-engine-refresh offered as fixable is one lint --fix plans (and one is)' `
+  (($agB.Offered.Count -eq $agB.Planned) -and ($agB.Planned -ge 1)) "offered=$($agB.Offered.Count) planned=$($agB.Planned)`n$($agB.Report)`n$($agB.Fix)"
+
 # ---- P3: same-project reaping of a TAGGED note still works ----
 $dprA = Join-Path $Work 'ProjA\ProjA.dpr'
 $txt = [IO.File]::ReadAllText($dprA)
@@ -156,6 +188,20 @@ Check 'P3a document ProjA ran on the edited program (not refused)' (Ran $dA3) $d
 $work3 = CalledFrom $Shared '^\s*procedure Work;'
 Check 'P3 positive control: ProjA drops the call in its main block -> ProjA''s run reaps its own "main block (ProjA.dpr)", keeps the rest' `
   ((-not $work3.Contains('main block (ProjA.dpr)')) -and (HasAll $work3 ($all | Select-Object -Skip 1))) "$work3`n$($dA3.Out)"
+
+# ---- P4: the checker DOES fire on an out-of-project unit (shared\ is outside ProjA\): a stale
+#      vouchable untagged caller is offered as fixable, and the writer rewrites that block ----
+$txt = [IO.File]::ReadAllText($Shared)
+[IO.File]::WriteAllText($Shared, $txt.Replace('Called from: main block (Other.dpr), ', 'Called from: main block (Other.dpr), SharedUnit.TShared.OldGone (SharedUnit.pas), '), [Text.Encoding]::ASCII)
+$null = IndexA; $null = IndexB
+$goneDoc = DocStart $Shared '^\s*procedure Gone;'
+$agA = Agreement $DbA $Shared
+Check 'P4a positive control: ProjA''s checker offers Gone''s stale block (OldGone) as fixable doc-engine-refresh, and lint --fix plans it' `
+  ((CalledFrom $Shared '^\s*procedure Gone;').Contains('OldGone') -and ($goneDoc -gt 0) -and ($agA.Offered.Count -eq 1) -and
+   ($agA.Offered[0] -match ":$($goneDoc):\d+\s") -and ($agA.Planned -eq 1)) "gone doc line=$goneDoc offered=$($agA.Offered.Count) planned=$($agA.Planned)`n$($agA.Report)`n$($agA.Fix)"
+$dryA = Run @('document', '--project', $ProjA, '--db', $DbA, '--document-third-party')
+Check 'P4b positive control: document ProjA (dry run) rewrites that same block' `
+  ($dryA.Out -match "delete lines $($goneDoc)\.\.") $dryA.Out
 
 # ---- R: real-DB guard ----
 $realAfter = @($realLibs | ForEach-Object { $_.Refresh(); "$($_.FullName)|$($_.Length)|$($_.LastWriteTimeUtc.Ticks)" })

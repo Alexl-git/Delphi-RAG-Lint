@@ -352,15 +352,20 @@ type
     /// entries missing from a WHOLE fresh list (a windowed one proves no drop),
     /// or when a count is unreadable. A confidence marker is not identity. An
     /// entry that left the hidden part while another joined still passes.</para>
+    /// <para>THE OUTBOUND HALF IS THE WRITER'S OWN TEST (1.67 TAILS167 R2): also
+    /// True when CallsLostUnseen names a `Calls:` entry the regeneration drops --
+    /// the declaration `document` REFUSES. Asked before the `dl:shared` exit,
+    /// because the merge keeps inbound entries only. Guard:
+    /// run_doc_reap_cross_project.ps1 E1/E2.</para>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Doc.Drift.TDocDrift.Analyze/4 (DRagLint.Doc.Drift.pas)</para>
-    /// <para>Calls: DRagLint.Doc.SharedFacts.UnmarkedRegenerationDropsUnvouchable, DRagLint.Lint.SharedUnit.TSharedUnit.IsShared</para>
+    /// <para>Calls: DRagLint.Doc.SharedFacts.TSharedFacts.CallsLostUnseen, DRagLint.Doc.SharedFacts.UnmarkedRegenerationDropsUnvouchable, DRagLint.Lint.SharedUnit.TSharedUnit.IsShared</para>
     /// <para>Returns: False; UnmarkedRegenerationDropsUnvouchable(AStore, AUnitPath, AStored, AFresh)</para>
+    /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.CallsLostUnseen"/>
     /// <seealso cref="DRagLint.Doc.SharedFacts.UnmarkedRegenerationDropsUnvouchable"/>
     /// <seealso cref="DRagLint.Lint.SharedUnit.TSharedUnit.IsShared"/>
     /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.BlockDrifted"/>
-    /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.CallsLostUnseen"/>
-    /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.CompareInboundEntries"/>
+    /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.BlockNamesOtherProject"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function RegenerationDropsUnvouchable(const AStored, AFresh: string;
@@ -442,14 +447,14 @@ type
     /// caller refuses the declaration and says so. Inbound labels are kept by
     /// ReconcileContent instead; this is the outbound half.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Doc.Document.TDocumenter.BuildForSymbol (DRagLint.Doc.Document.pas)</para>
+    /// <para>Called from: DRagLint.Doc.Document.TDocumenter.BuildForSymbol (DRagLint.Doc.Document.pas), DRagLint.Doc.SharedFacts.TSharedFacts.RegenerationDropsUnvouchable (DRagLint.Doc.SharedFacts.pas)</para>
     /// <para>Calls: DRagLint.Doc.SharedFacts.UnitVouchable, IfThen, LowerCase, StartsStr, Trim</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Doc.SharedFacts.UnitVouchable"/>
     /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.BlockDrifted"/>
+    /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.BlockNamesOtherProject"/>
     /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.CompareInboundEntries"/>
     /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.HoldsForeignInboundEntries"/>
-    /// <seealso cref="DRagLint.Doc.SharedFacts.TSharedFacts.IsLegacyPureOnlyBody"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function CallsLostUnseen(const AStore: ISymbolStore; const AStoredBody,
@@ -2702,6 +2707,17 @@ class function TSharedFacts.RegenerationDropsUnvouchable(const AStored, AFresh: 
 begin
   Result:= False;
   if AStore = nil then Exit;
+
+  { 1.67 TAILS167 R2: THE CHECKER ASKS THE WRITER'S OUTBOUND QUESTION. BuildForSymbol
+    REFUSES a declaration whose regeneration drops a `Calls:` entry this index
+    cannot vouch for (E-DOC-REFUSE; since DOC-REAP-FIX also a call this build
+    compiles out). This predicate only read the inbound labels, so the checker
+    offered that block as fixable and `lint --fix` silently planned no edit for
+    it: ProjB's Mid in run_doc_reap_cross_project E1/E2. `Calls:` is not merged,
+    so the fresh render's list is the one the writer would write. Before the
+    `dl:shared` exit below: that exit's reasoning (the merge keeps the entries)
+    holds for inbound labels only. }
+  if CallsLostUnseen(AStore, AStored, AFresh) <> '' then Exit(True);
 
   { A MARKED UNIT IS ALREADY SAFE, AND SAYING OTHERWISE BREAKS IT.
 
