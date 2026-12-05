@@ -442,6 +442,13 @@
         <DCCReference Include="..\sql\DRagLint.FieldRepo.OrmLegacyForm.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.RegenBuild.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.RegenBuildFb.pas"/>
+        <DCCReference Include="..\pipemod\DRagLint.PipeMod.Protocol.pas"/>
+        <DCCReference Include="..\pipemod\DRagLint.PipeMod.Wire.pas"/>
+        <DCCReference Include="..\pipemod\DRagLint.PipeMod.Driver.pas"/>
+        <DCCReference Include="..\pipemod\DRagLint.PipeMod.ModuleMain.pas"/>
+        <DCCReference Include="..\sql\DRagLint.PipeMod.Client.pas"/>
+        <DCCReference Include="..\sql\DRagLint.PipeMod.Registry.pas"/>
+        <DCCReference Include="..\sql\DRagLint.PipeMod.Job.pas"/>
         <DCCReference Include="..\lint\v164\DRagLint.V164.REPO.Dfm.pas"/>
         <DCCReference Include="..\lint\v164\DRagLint.V164.REPO.Lookup.pas"/>
         <DCCReference Include="..\lint\v156\DRagLint.V156.MEMA.Support.pas"/>
@@ -544,6 +551,7 @@
         <DCCReference Include="..\charts\DRagLint.Charts.Q.Hotspots.pas"/>
         <DCCReference Include="DRagLint.CLI.Metrics.pas"/>
         <DCCReference Include="DRagLint.CLI.Site.pas"/>
+        <DCCReference Include="DRagLint.CLI.Data.pas"/>
         <DCCReference Include="..\site\DRagLint.Site.Generator.pas"/>
         <DCCReference Include="..\site\DRagLint.Site.Html.pas"/>
         <DCCReference Include="..\site\DRagLint.Site.Model.pas"/>
