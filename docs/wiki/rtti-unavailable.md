@@ -37,6 +37,7 @@ The compiler itself rejects a published FIELD of a type-parameter type (E2217), 
 ## Fixing it
 - Enums: never renumber a persisted enum. Add RTTI-safe filler values so the ordinals become contiguous from 0, or use a contiguous enum plus a code map.
 - Record properties: stream them in an overridden `DefineProperties` (`Filer.DefineProperty` / `DefineBinaryProperty`); the finding then drops to info.
+  Since 1.67 the DefineProperties coverage follows one level of the reader / writer handlers it names (same class, same file): a property named by its own name or by its F-prefixed backing field there is "covered by hand" (info), not "lost from the stream".
 - Directives: keep `vcPublic` and `vcPublished` in every `{$RTTI EXPLICIT}` set; remove `{$WEAKLINKRTTI ON}` from units that declare persistent classes.
 - Generic members: move a generic method out of `published`, or publish a non-generic wrapper; stream a generic collection or array in `DefineProperties`, or make the property public when only code reads it.
 - Classes: derive from `TPersistent` (or `TInterfacedPersistent`), or declare the class under `{$M+}`.

@@ -268,8 +268,8 @@
     "version": "1.51.1-alpha"
   },
   "features/data-clump.md": {
-    "hash": "91b28c9f65ca53d4400c1a67a84f267c6d6bb03f678b022bcd6d9879b7184ed6",
-    "version": "1.61.0-alpha"
+    "hash": "a3d295e123ae571962c9efeb1ce0757edb9ed3f7493fe086010c3bedf7c8a9b6",
+    "version": "1.66.0-alpha"
   },
   "features/datamodule-form-global.md": {
     "hash": "c7fc6e2619a6b86e3137f30914297267bccc60f3c01cbe38e2fe383d1cde0222",
@@ -664,8 +664,8 @@
     "version": "1.64.0-alpha"
   },
   "features/lint-repair-time.md": {
-    "hash": "0e4601e016079966e7d4010996a3a40e35047c588d4e30fda9ae021510c30b11",
-    "version": "1.64.0-alpha"
+    "hash": "a46801092822106bcfdfd092eb7975959ff46421f5b796a7b6f72eccab7b67a3",
+    "version": "1.66.0-alpha"
   },
   "features/lint-rules-165.md": {
     "hash": "62f0aaf6be1dcbacbf4ff8aed30773320a75a26fafbd687d7e5c9b6c6176aeca",
@@ -756,7 +756,7 @@
     "version": "1.52.2-alpha"
   },
   "features/opaque-to-analysis.md": {
-    "hash": "d50ccb7dc96637bb795811818b3e2eb662f562ed84ccab6189eda7ea6073c96b",
+    "hash": "909ca509d1be264708bf3647423d7f63d7c5be2ab76aaeb4d747f3d1794afafc",
     "version": "1.66.0-alpha"
   },
   "features/open-plugin-log.md": {
@@ -880,7 +880,7 @@
     "version": "1.61.0-alpha"
   },
   "features/ref-type-rules.md": {
-    "hash": "3a1740d5034c471e319eb3498b515cc20a343e11d8470e6c27994335fec3cc19",
+    "hash": "7143d2b96458d50fd9b9b07fd4eeed8d6931d9abd11cf8889520cf978b2cf394",
     "version": "1.66.0-alpha"
   },
   "features/register-project.md": {
@@ -992,7 +992,7 @@
     "version": "1.66.0-alpha"
   },
   "features/rtti-unavailable.md": {
-    "hash": "63fa1bb9c52de01f02a141c3c1e42fb0942c6b980265ca3fffa539a5fe414c64",
+    "hash": "9845c9797d5d0b543fbf9139d126c0572f6fc57f868afa38fcecec168d05e3f6",
     "version": "1.66.0-alpha"
   },
   "features/run-ast-checks.md": {
@@ -1076,7 +1076,7 @@
     "version": "1.66.0-alpha"
   },
   "features/speculative-generality.md": {
-    "hash": "67f833bd2f7483d19f50e8bd3296fe14e3278d89099ac31b7060bcebb5923c24",
+    "hash": "0a7916d13e7afb50677468f077b4cf98f11b9f404c3ac175695e723cecc5d5bb",
     "version": "1.66.0-alpha"
   },
   "features/sql-injection-format.md": {

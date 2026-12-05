@@ -29,6 +29,14 @@ It fires at **3 or more** opaque calls that make up **60 percent or more** of (o
 * A receiver typed by a name the project does not declare (`FMemTable.Post`): the type is known, and it is not ours.
 * A project-typed receiver whose chain does not declare the member: it is inherited from outside.
 * A call the library oracle binds live (`Application.ProcessMessages`, `CodeSite.Send`, an inherited `Close`, `Format`).
+* (1.67) A member of a library-typed `with` subject.
+* (1.67) A call on a local or parameter whose declared type is not a project type.
+* (1.67) A unit-qualified cast (`SysUtils.EInOutError(E)`).
+* (1.67) A helper of an intrinsic type (`string.Join`).
+* (1.67) The GetEnumerator / MoveNext of a for-in over an untyped receiver.
+* (1.67) A library routine written in another case than declared (`power` vs System.Math.Power).
+
+Still opaque until 1.68 (needs extraction): a nested routine's call to a method of the enclosing class, and a member of an inline `var X :=` receiver.
 
 Dispatch into project code through a library virtual or an event is NOT counted as opaque. The rule measures what the index cannot place, not every path it cannot follow.
 

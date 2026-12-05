@@ -15,6 +15,8 @@ The same group of three or more parameters (name AND type) travels together thro
 
 One finding per group, anchored at the first routine of the group (alphabetical by qualified name); the message lists the parameters and up to five routines. Fix: introduce a record or class for the group. Review: a `dl:ok data-clump` marker on the anchored routine's line reviews the whole group.
 
+Since 1.67 a parameter list a contract fixes is not a carrier: event handlers (a Sender parameter), interface methods and the class methods implementing them, and overrides; thin wrappers (<= 6 lines) that forward to another routine of the group are dropped too. The `metrics` section still lists the whole group.
+
 Not a clump: two shared parameters; overloads of one name; the same names with a different type in one routine.
 
 ## speculative-generality (G-59)
