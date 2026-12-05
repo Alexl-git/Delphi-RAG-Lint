@@ -26,8 +26,8 @@ $builds = @(
   @{ Bat = (Join-Path $Repo 'tests\pipemod\firebird\build_pipemod_fb_tests.bat'); Name = 'PipeModFirebirdTests.exe' })
 $module = Join-Path $Repo 'src\tools\data-modules\firebird\Win64\Debug\dl-data-firebird.exe'
 $bin = Join-Path $Repo 'tests\pipemod\firebird\PipeModFirebirdTests.exe'
-$expectedPass = 24
-$controls = @('PASS F8a ', 'PASS F8b ', 'PASS F8c ', 'PASS F9 ', 'PASS F10b ', 'PASS F13 ', 'PASS T1 ', 'PASS T2 ', 'PASS T3 ',
+$expectedPass = 25
+$controls = @('PASS F8a ', 'PASS F8b ', 'PASS F8c ', 'PASS F9 ', 'PASS F10b ', 'PASS F13 ', 'PASS T1 ', 'PASS T2 ', 'PASS T3 ', 'PASS T5 ',
   'PASS T4 POSITIVE CONTROL')
 $work = Join-Path ([IO.Path]::GetTempPath()) ('drag-lint-v167-pmfb-' + [guid]::NewGuid().ToString('N'))
 [IO.Directory]::CreateDirectory($work) | Out-Null

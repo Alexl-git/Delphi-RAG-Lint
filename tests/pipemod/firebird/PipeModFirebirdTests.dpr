@@ -454,6 +454,28 @@ begin
   pMs := vWatch.ElapsedMilliseconds;
 end;
 
+{ 'yyyy-mm-dd hh:nn:ss' at the start of a journal line }
+function StampOf(const pLine: string): TDateTime;
+begin
+  Result := EncodeDate(StrToInt(Copy(pLine, 1, 4)), StrToInt(Copy(pLine, 6, 2)), StrToInt(Copy(pLine, 9, 2))) +
+    EncodeTime(StrToInt(Copy(pLine, 12, 2)), StrToInt(Copy(pLine, 15, 2)), StrToInt(Copy(pLine, 18, 2)), 0);
+end;
+
+{ seconds from the step before the load (25-generators) to the last LOAD line of a journal }
+function LoadSeconds(const pJournal: string): Int64;
+var
+  vStart, vEnd: TDateTime;
+begin
+  vStart := 0;
+  vEnd := 0;
+  for var vLine in TFile.ReadAllLines(pJournal) do
+    if vLine.Contains(' STEP 25-generators') then
+      vStart := StampOf(vLine)
+    else if vLine.Contains(' LOAD ') then
+      vEnd := StampOf(vLine);
+  Result := Round((vEnd - vStart) * SecsPerDay);
+end;
+
 procedure TestParity;
 var
   vSource, vPlan, vInEngine, vViaModules: string;
@@ -525,6 +547,11 @@ begin
         ChecksumOf(vInEngine, vLoad, vBlobs) <> ChecksumOf(vViaModules, vLoad, vBlobs));
   Writeln(Format('INFO T-FB-PARITY %d BULK rows + fixture: in-engine build %d ms, --via-modules build %d ms (%.2f x)',
     [PARITY_ROWS, vMsA, vMsB, vMsB / Max(Int64(1), vMsA)]));
+  Writeln(Format('INFO load span (journal, 1 s resolution): in-engine %d s, --via-modules %d s',
+    [LoadSeconds(TPath.Combine(vPlan, RG_FILE_JOURNAL)), LoadSeconds(TPath.Combine(vPlan + '-2', RG_FILE_JOURNAL))]));
+  vSumA := TFile.ReadAllText(TPath.Combine(vPlan + '-2', RG_FILE_JOURNAL));
+  Check('T5 C-CRED: the --via-modules journal names both modules and never the password', vSumA.Contains(' MODULE role=sink ')
+    and vSumA.Contains(' MODULE role=source ') and not vSumA.Contains('canary-pw-7731'));
 end;
 
 begin
