@@ -1686,7 +1686,7 @@ end;
 
 const
   { 1.67 TT-1: the real tables only; a dataset home (@Form.Dataset, schema 9) is no Firebird table. }
-  SQL_TABLE_NAMES = 'SELECT DISTINCT TABLE_NAME FROM DL_FIELDS_INFO WHERE ' + FR_SQL_NOT_DATASET_HOME + ' ORDER BY TABLE_NAME';
+  SQL_TABLE_NAMES = 'SELECT DISTINCT TABLE_NAME FROM DL_FIELDS_INFO WHERE ' + FR_SQL_NOT_DATASET_HOME + ' ORDER BY TABLE_NAME';  // dl:ok sql-injection-concat@763b -- REVIEWED 2026-12-04 v167 TT-1: a constant made of constants (the dataset-home predicate of DRagLint.FieldRepo.Kinds); no runtime value
 
 function TOrmGenerator.TableNames: TArray<string>;
 var

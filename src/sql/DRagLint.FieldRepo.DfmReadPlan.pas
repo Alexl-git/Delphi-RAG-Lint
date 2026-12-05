@@ -2573,16 +2573,20 @@ const
 { The text of one HOME_COLUMNS column of a home; '' for any other name. }
 function HomeValue(const pHome: TFrDatasetHome; const pColumn: string): string;
 begin
-  case IndexStr(pColumn, HOME_COLUMNS) of
-    0: Result := pHome.FormName;
-    1: Result := pHome.Dataset;
-    2: Result := pHome.DatasetClass;
-    3: Result := pHome.DfmPath;
-    4: Result := pHome.LinkedFrom;
-    5: Result := pHome.FieldDefs;
+  if pColumn = REPO_COL_FORM_NAME then
+    Result := pHome.FormName
+  else if pColumn = REPO_COL_DATASET_NAME then
+    Result := pHome.Dataset
+  else if pColumn = REPO_COL_DATASET_CLASS then
+    Result := pHome.DatasetClass
+  else if pColumn = REPO_COL_DFM_PATH then
+    Result := pHome.DfmPath
+  else if pColumn = REPO_COL_LINKED_FROM then
+    Result := pHome.LinkedFrom
+  else if pColumn = REPO_COL_FIELD_DEFS then
+    Result := pHome.FieldDefs
   else
     Result := '';
-  end;
 end;
 
 { The stored columns of a home, column order, empty values left out (the change-set summary and the insert). }
