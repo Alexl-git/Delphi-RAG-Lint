@@ -1,0 +1,36 @@
+unit uInh;
+
+interface
+
+type
+  /// <summary>Reads things.</summary>
+  IReader = interface
+    /// <summary>Reads one value.</summary>
+    /// <param name="pKey">The key.</param>
+    /// <param name="pDefault">Returned when the key is missing.</param>
+    /// <returns>The value.</returns>
+    function ReadValue(const pKey: string; pDefault: Integer): Integer;
+  end;
+
+  /// <summary>The reader.</summary>
+  TReader = class(TInterfacedObject, IReader)
+  public
+    /// <inheritdoc/>
+    function ReadValue(const pKey: string; pDefault: Integer): Integer; { INH-CONTROL-1 }
+    /// <summary>Reads another value.</summary>
+    function ReadOther(const pKey: string; pDefault: Integer): Integer; { INH-TRIGGER-1 }
+  end;
+
+implementation
+
+function TReader.ReadValue(const pKey: string; pDefault: Integer): Integer;
+begin
+  Result:= Length(pKey) + pDefault;
+end;
+
+function TReader.ReadOther(const pKey: string; pDefault: Integer): Integer;
+begin
+  Result:= Length(pKey) - pDefault;
+end;
+
+end.

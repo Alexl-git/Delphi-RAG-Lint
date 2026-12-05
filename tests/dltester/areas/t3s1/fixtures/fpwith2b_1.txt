@@ -1,0 +1,23 @@
+unit uRow;
+
+interface
+
+implementation
+
+procedure Build(Tab: TObject; Buf: TObject);
+var
+  X: Integer;
+begin
+  C(Tab, 'Name', ftString, 4000);
+  C(Tab, 'Note', ftString, 3000);
+  Pad(Buf, 4000);
+  X := Compute(5000);
+  if Check(7000) then X := 1;
+  Cache.Put('k', V, 86400);
+  Sock.Connect('host', 8080);
+  Exec('UPDATE T SET X = 1', 3600);
+  if X > 0 then C(Tab, 'Code', ftString, 2000);
+  FieldDefs.Add('Memo', ftMemo, 9000);
+end;
+
+end.

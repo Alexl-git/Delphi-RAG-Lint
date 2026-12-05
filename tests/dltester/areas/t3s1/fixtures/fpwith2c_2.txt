@@ -1,0 +1,22 @@
+unit uText;
+
+interface
+
+implementation
+
+procedure Run(Ini, Q: TObject);
+var
+  sTmp: string;
+begin
+  Ini.ReadBoolean('OGP Smartscope', 'UseUtf8 option', False);
+  Ini.WriteBoolean('OGP Smartscope', 'UseUtf8 option', True);
+  DbgLog('Resolve account: lookup failed for the user');
+  Q.SQL.Add('  NAME AS NAME,  NOTES AS NOTES');
+  Q.Params.Add('  ID AS ID,  RCOUNT AS RCOUNT,  STATIONID AS STATIONID');
+  Q.Params.Add('  VALUES (:FWORK, :ID, :REASON)');
+  sTmp := 'BALLOONX AS BALLOONX, BALLOONY AS BALLOONY, DPAGE AS DPAGE';
+  Q.Execute('Compensation groups save failed for this group');
+  ShowMessage('Compensation groups save failed for this group');
+end;
+
+end.

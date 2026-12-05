@@ -1,0 +1,44 @@
+unit HbOut2;
+
+interface
+
+uses
+  HbG;
+
+type
+  TBase = class
+    FInh: Integer;
+  end;
+
+  TBar = class(TBase)
+    FCount: Integer;
+    FAny: Integer;
+    procedure Run(B: TBar);
+  end;
+
+procedure Fill(var A: Integer);
+procedure Peek(const A: Integer);
+
+implementation
+
+procedure Fill(var A: Integer);
+begin
+  A := 1;
+end;
+
+procedure Peek(const A: Integer);
+begin
+end;
+
+procedure TBar.Run(B: TBar);
+begin
+  Fill(HbG.GCount); { m-qual }
+  Fill(GCount); { m-bare }
+  Fill(FCount); { m-field }
+  Fill(Self.FAny); { m-self }
+  Fill(FInh); { m-inh }
+  Peek(FCount); { m-const }
+  Fill(B.FCount); { m-other }
+end;
+
+end.

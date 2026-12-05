@@ -1,0 +1,40 @@
+unit fpdoc162;
+
+interface
+
+type
+  /// <summary>Holder.</summary>
+  THolder = class
+  public
+    function GetBare: Integer;
+    procedure SetBare(const Value: Integer);
+    function GetOrphan: Integer;
+    property Bare: Integer read GetBare write SetBare;
+  protected
+    property Hidden: Integer read GetHidden;
+  public
+    function GetHidden: Integer;
+  end;
+
+implementation
+
+function THolder.GetBare: Integer;
+begin
+  Result:= 0;
+end;
+
+procedure THolder.SetBare(const Value: Integer);
+begin
+end;
+
+function THolder.GetOrphan: Integer;
+begin
+  Result:= 0;
+end;
+
+function THolder.GetHidden: Integer;
+begin
+  Result:= 0;
+end;
+
+end.

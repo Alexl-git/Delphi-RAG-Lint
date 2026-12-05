@@ -1,0 +1,16 @@
+unit zzForm;
+interface
+type
+  TFrmZ = class
+  public
+    procedure handleClick(Sender: TObject);
+    procedure notBound(Sender: TObject);
+  end;
+implementation
+procedure TFrmZ.handleClick(Sender: TObject);
+begin
+end;
+procedure TFrmZ.notBound(Sender: TObject);
+begin
+end;
+end.

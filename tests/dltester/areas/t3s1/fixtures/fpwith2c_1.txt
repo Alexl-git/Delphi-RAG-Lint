@@ -1,0 +1,24 @@
+unit uMagic;
+
+interface
+
+implementation
+
+procedure Run(Ini, Lbl, R: TObject; var P, Q: Double);
+var
+  C, V, YIn: Integer;
+begin
+  C := Rect(R, $00FFFF80);
+  P := 15.9056225126211695515 + P * Q;
+  V := Ini.ReadInteger('CMM', 'Column', 37);
+  AddBtn(66, 'Set R', SetRClick);
+  Lbl.Top := YIn + 13;
+  Width := 900 + 7;
+  V := Rect(R, 77);
+  Q := Q * 0.375;
+  V := Pad(R, 91);
+  YIn := YIn + 29;
+  V := V + $FF;
+end;
+
+end.
