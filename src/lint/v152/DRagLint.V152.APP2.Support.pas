@@ -127,6 +127,7 @@ type
     SymId: Int64;
     QName: string;
     Why  : string;   // 'shows a dialog' | 'touches <ui_affinity>'
+    Real : Boolean;  // 1.67 IB-D: the dialog call is code (not only comment or string text) or the seed is a ui_affinity fact
   end;
 
   /// <summary>1.67 IB-D: a unit whose initialization / finalization section runs in an entry program.</summary>
@@ -319,24 +320,69 @@ begin
   Result:= (Length(Parts) >= UNIT_CLASS_METHOD_PARTS) and AServices.ContainsKey(LowerCase(Parts[High(Parts) - 1]));
 end;
 
-{ Every routine that shows a dialog in its body or carries a ui_affinity, in GetAllSymbolFacts order. Caller frees. }
+{ 1.67 IB-D: 1-based lines of APath holding a dialog call outside comments and strings; read once per file. }
+function MaskedDialogLines(ACache: TDictionary<string, TArray<Integer>>; const APath: string): TArray<Integer>;
+var
+  Text: string;
+  Src: TAppSrc;
+  M: TMatch;
+begin
+  if ACache.TryGetValue(APath, Result) then Exit;
+  Result:= nil;
+  Text:= ReadAppSource(APath);
+  if Text <> '' then
+  begin
+    Src:= TAppSrc.Create(Text);
+    try
+      for M in TRegEx.Matches(Src.Masked, DIALOG_RE, [roIgnoreCase]) do Result:= Result + [Src.LineOf(M.Index + 1)];
+    finally
+      Src.Free;
+    end;
+  end;
+  ACache.Add(APath, Result);
+end;
+
+function AnyLineIn(const ALines: TArray<Integer>; AFirst, ALast: Integer): Boolean;
+var
+  N: Integer;
+begin
+  Result:= False;
+  for N in ALines do
+    if InRange(N, AFirst, ALast) then Exit(True);
+end;
+
+{ Every routine that shows a dialog in its body or carries a ui_affinity, in GetAllSymbolFacts order. Caller frees.
+  The host's text test (BodyShowsDialog) decides membership; 1.67 IB-D marks Real by the masked text. }
 function CollectSeeds(const AStore: ISymbolStore; ALines: TDictionary<string, TArray<string>>): TList<TApp2Seed>;
 var
   SF: TSymbolFacts;
   U: TSymbol;
   Seed: TApp2Seed;
+  Path: string;
+  Masked: TDictionary<string, TArray<Integer>>;
 begin
   Result:= TList<TApp2Seed>.Create;
-  for SF in AStore.GetAllSymbolFacts do
-  begin
-    U:= AStore.GetSymbolById(SF.SymbolId);
-    if U.Id = 0 then Continue;
-    if SF.UiAffinity <> '' then Seed.Why:= WHY_UI + SF.UiAffinity
-    else if BodyShowsDialog(SourceLinesOf(ALines, AStore.GetFilePath(U.FileId)), U) then Seed.Why:= WHY_DIALOG
-    else Continue;
-    Seed.SymId:= U.Id;
-    Seed.QName:= U.QualifiedName;
-    Result.Add(Seed);
+  Masked:= TDictionary<string, TArray<Integer>>.Create;
+  try
+    for SF in AStore.GetAllSymbolFacts do
+    begin
+      U:= AStore.GetSymbolById(SF.SymbolId);
+      if U.Id = 0 then Continue;
+      Seed.Real:= True;
+      if SF.UiAffinity <> '' then Seed.Why:= WHY_UI + SF.UiAffinity
+      else
+      begin
+        Path:= AStore.GetFilePath(U.FileId);
+        if not BodyShowsDialog(SourceLinesOf(ALines, Path), U) then Continue;
+        Seed.Why:= WHY_DIALOG;
+        Seed.Real:= AnyLineIn(MaskedDialogLines(Masked, Path), U.ImplStartLine, U.ImplEndLine);
+      end;
+      Seed.SymId:= U.Id;
+      Seed.QName:= U.QualifiedName;
+      Result.Add(Seed);
+    end;
+  finally
+    Masked.Free;
   end;
 end;
 
@@ -608,7 +654,8 @@ begin
             SectionWhere(Init, (Init.FinLine > 0) and (Line >= Init.FinLine)) + NO_DESKTOP);
       end;
     if (AStore = nil) or (ASeeds = nil) or ((AEntries.Services.Count = 0) and (AEntries.Programs.Count = 0)) then Exit;
-    for Seed in ASeeds do Push(Seed.SymId, ShortQName(Seed.QName), Seed.Why, False);
+    for Seed in ASeeds do
+      if Seed.Real then Push(Seed.SymId, ShortQName(Seed.QName), Seed.Why, False);
     while Queue.Count > 0 do
     begin
       Step:= Queue.Dequeue;

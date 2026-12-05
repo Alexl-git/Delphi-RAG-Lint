@@ -48,6 +48,7 @@ type
   public
     procedure Run;
     procedure Quiet;
+    procedure Talk;
     property Value: Integer read GetValue;
   end;
 
@@ -150,6 +151,12 @@ end;
 
 procedure TFoo.Quiet;
 begin
+end;
+
+procedure TFoo.Talk;
+begin
+  { ShowMessage('only a comment') }
+  Writeln('ShowMessage(''only a string'')');
 end;
 
 end.

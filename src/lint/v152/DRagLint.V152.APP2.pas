@@ -145,10 +145,17 @@ end;
 class function TV152APP2Rules.CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>;
 var
   Host, Reach: Boolean;
+  Whole: TV151ProjectCtx;
 begin
   Result:= nil;
   Host:= ACtx.Wants(APP2_RULE_UI_CALL);
   Reach:= ACtx.Wants(APP2_RULE_UI_REACH);
+  { 1.67 IB-D: the reach rule skips the host's sites whenever the host rule is on for the run (config,
+    --enable / --disable), whatever --rule narrows THIS pass to -- a comma --rule calls once per id. The host
+    findings computed for that are dropped by the dispatcher's --rule narrowing when this pass is reach-only. }
+  Whole:= ACtx;
+  Whole.NarrowRule:= '';
+  if Reach and not Host then Host:= Whole.Wants(APP2_RULE_UI_CALL);
   if Host or Reach then
     Result:= TApp2CrossUnit.Run(ACtx.FilePaths, ACtx.ProjectPath, ACtx.ProgramHasConsole, ACtx.Store, Host, Reach);
 end;

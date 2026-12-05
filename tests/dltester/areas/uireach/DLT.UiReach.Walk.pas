@@ -4,9 +4,10 @@ unit DLT.UiReach.Walk;
 /// <remarks>
 /// Fixtures tests\fixtures\v167-uireach\{console,service}; every expected finding is a marker in the fixture:
 /// "// REACH ui-call-reachable-..." (only the new rule reports it), "// HOST ui-call-in-console-or-service" (the
-/// host's cross-unit pass reports it; the new rule reports it too when the host is not run) and "// DIRECT ..."
-/// (the host's per-file check; never the new rule). The gui case is the console fixture without {$APPTYPE CONSOLE}.
-/// No runner twin: this is the lane's own test (category uireach); 25 checks, all runs happen once in the set-up.
+/// host's cross-unit pass reports it; the new rule reports it too when the host is not run), "// HOSTTEXT ..." (the
+/// host reports it because its text test takes a dialog name in a comment or string for a call; the new rule never
+/// does) and "// DIRECT ..." (the host's per-file check; never the new rule). The gui case is the console fixture without {$APPTYPE CONSOLE}.
+/// No runner twin: this is the lane's own test (category uireach); 27 checks, all runs happen once in the set-up.
 /// </remarks>
 
 interface
@@ -49,9 +50,9 @@ const
   HostRule  = 'ui-call-in-console-or-service';
   ReachRule = 'ui-call-reachable-in-console-or-service';
   FixRel    = 'tests\fixtures\v167-uireach';
-  MarkerRe  = '// (REACH|HOST|DIRECT) ';
+  MarkerRe  = '// (REACH|HOSTTEXT|HOST|DIRECT) ';
   ConsoleReachMarks = 5;  // UiProg I.Greet, B.Run, D.D1; UStart Boot, ShowMessage
-  ConsoleHostMarks  = 5;  // UiProg Dv.Run, F.Value, F.Run, LocalRun, ShowDone
+  ConsoleHostMarks  = 6;  // UiProg Dv.Run, F.Value, F.Run, F.Talk (HOSTTEXT), LocalRun, ShowDone
   ServiceReachMarks = 3;  // SvcProg StartupCheck; USvc FWorker.Work, FDeep.D1
 
 type
@@ -88,6 +89,8 @@ begin
         Result.Host:= Result.Host + [Site + HostRule];
         Result.HostAsReach:= Result.HostAsReach + [Site + ReachRule];
       end
+      else if Kind = 'HOSTTEXT' then
+        Result.Host:= Result.Host + [Site + HostRule]  // the host's text-only seed; the new rule never reports it
       else
         Result.Direct:= Result.Direct + [Site + HostRule];
     end;
@@ -167,7 +170,7 @@ begin
     FRec.Add('c:db', TFile.Exists(Db), 'no index for the console fixture');
     var Mk: TMarks:= MarksOf(Fx.P('console'));
     FRec.Add('c:marks', (Length(Mk.Reach) = ConsoleReachMarks) and (Length(Mk.Host) = ConsoleHostMarks) and (Length(Mk.Direct) = 1),
-      Format('fixture markers: reach %d host %d direct %d (want 5/5/1)', [Length(Mk.Reach), Length(Mk.Host), Length(Mk.Direct)]));
+      Format('fixture markers: reach %d host %d direct %d (want 5/6/1)', [Length(Mk.Reach), Length(Mk.Host), Length(Mk.Direct)]));
     var Def: TArray<string>:= TT2i.Found(Fx, ['lint-all', '--db', Db]);
     FRec.Add('c:p0', SameSet(TT2i.OfRule(Def, HostRule), Both(Mk.Host, Mk.Direct)),
       'default run, host rule: ' + Diff(Both(Mk.Host, Mk.Direct), TT2i.OfRule(Def, HostRule)));
@@ -185,9 +188,16 @@ begin
       'host disabled: ' + Diff(Both(Mk.Reach, Mk.HostAsReach), TT2i.OfRule(Solo, ReachRule)));
     FRec.Add('c:solo-host', Length(TT2i.OfRule(Solo, HostRule)) = 0,
       'host disabled, host findings: ' + TT2i.Join(TT2i.OfRule(Solo, HostRule)));
+    // --rule runs the OFF rule alone; the host rule is still ON in the configuration, so its sites stay out
     var Narrow: TArray<string>:= TT2i.Found(Fx, ['lint-all', '--db', Db, '--rule', ReachRule]);
-    FRec.Add('c:rule', SameSet(Narrow, Both(Mk.Reach, Mk.HostAsReach)),
-      '--rule opts the OFF rule in and runs it alone: ' + Diff(Both(Mk.Reach, Mk.HostAsReach), Narrow));
+    FRec.Add('c:rule', SameSet(Narrow, Mk.Reach), '--rule (host ON in the config): ' + Diff(Mk.Reach, Narrow));
+    var NarrowSolo: TArray<string>:= TT2i.Found(Fx, ['lint-all', '--db', Db, '--rule', ReachRule, '--disable', HostRule]);
+    FRec.Add('c:rule-solo', SameSet(NarrowSolo, Both(Mk.Reach, Mk.HostAsReach)),
+      '--rule with the host disabled reports every reached site: ' + Diff(Both(Mk.Reach, Mk.HostAsReach), NarrowSolo));
+    // a comma --rule runs the project checks once per id: the second pass must still skip the host's sites
+    var Comma: TArray<string>:= TT2i.Found(Fx, ['lint-all', '--db', Db, '--rule', HostRule + ',' + ReachRule]);
+    FRec.Add('c:comma', SameSet(TT2i.OfRule(Comma, ReachRule), Mk.Reach) and (Length(Overlap(Comma)) = 0),
+      '--rule host,reach: ' + Diff(Mk.Reach, TT2i.OfRule(Comma, ReachRule)) + ' overlap [' + TT2i.Join(Overlap(Comma)) + ']');
     var Prog: string:= Fx.P('console\UiProg.dpr');
     var MGreet: string:= MsgAt(OnOut, 'UiProg.dpr', LineOf(Prog, 'I.Greet;'), ReachRule);
     FRec.Add('c:msg-dispatch', MGreet.Contains('IGreeter.Greet => TGreeter.Greet') and MGreet.Contains('dispatch'),
@@ -246,7 +256,7 @@ end;
 
 initialization
   TC4Registry.Add('UiReachCheck', ['c:db', 'c:marks', 'c:p0', 'c:off', 'c:on', 'c:hostkeep', 'c:nodup', 'c:solo', 'c:solo-host',
-    'c:rule', 'c:msg-dispatch', 'c:msg-deep', 'c:msg-init', 'c:inherited', 'c:unused',
+    'c:rule', 'c:rule-solo', 'c:comma', 'c:msg-dispatch', 'c:msg-deep', 'c:msg-init', 'c:inherited', 'c:unused',
     's:db', 's:marks', 's:p0', 's:off', 's:on', 's:nodup', 's:solo', 's:msg-main', 'g:db', 'g:none']);
   TDUnitX.RegisterTestFixture(TDLTUiReachWalkTest);
 
