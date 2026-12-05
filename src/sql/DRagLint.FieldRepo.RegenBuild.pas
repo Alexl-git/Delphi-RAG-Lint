@@ -293,7 +293,10 @@ uses
   System.Variants,
   System.Math,
   System.Generics.Collections,
-  System.Generics.Defaults;
+  System.Generics.Defaults,
+  DRagLint.PipeMod.Protocol,
+  DRagLint.PipeMod.Wire,
+  DRagLint.PipeMod.CsvText;
 
 const
   CRLF = #13#10;
@@ -727,13 +730,25 @@ end;
 
 { REVFIX-165: the dropped-column CSV is the only copy of the data, so every type is written in one invariant form (never the
   locale's) and a type that cannot round-trip is refused instead of degraded. }
+{ 1.67 PIPEMOD-FB: a float in the data-module CSV dialect (DRagLint.PipeMod.CsvText): the shortest decimal that reads
+  back to the same bits, else the lossless C99 hex form (the RTL's own float text is not correctly rounded). 15
+  significant digits alone lost bits: 0.1 + 0.2 came back as 0.3, MaxDouble did not read back at all. }
+function RoundTripFloat(const pValue: Variant): string;
+var
+  VColumn: TPipeModColumn;
+begin
+  VColumn := Default(TPipeModColumn);
+  VColumn.Wire := if VarType(pValue) and varTypeMask = varSingle then pwF32 else pwF64;
+  Result := PmCsvFieldOf(VColumn, TPipeModValue.OfFloat(Double(pValue))).Text;
+end;
+
 function CsvText(const pValue: Variant): string;
 begin
   case VarType(pValue) and varTypeMask of
     varDate:
       Result := FormatDateTime(CSV_TIMESTAMP, VarToDateTime(pValue));
     varSingle, varDouble:
-      Result := FloatToStr(Double(pValue), TFormatSettings.Invariant);
+      Result := RoundTripFloat(pValue);
     varCurrency:
       Result := CurrToStr(Currency(pValue), TFormatSettings.Invariant);
   else

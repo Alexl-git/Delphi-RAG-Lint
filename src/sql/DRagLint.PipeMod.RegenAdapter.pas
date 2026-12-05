@@ -359,6 +359,7 @@ const
   UNITS_PER_MS = 10;
   SEC_PER_MIN = 60;
   MIN_PER_HOUR = 60;
+  UNITS_PER_DAY = 864000000.0;
 
 { ---- frame queue + links -------------------------------------------------------------------------------------------- }
 
@@ -396,6 +397,7 @@ type
     FLog: TPipeModLogProc;
     FLines: TList<string>;
     FLock: TCriticalSection;
+    procedure Collect(const pChunk: TBytes; var pPending: TBytes);
   protected
     procedure Execute; override;
   public
@@ -620,38 +622,48 @@ var
   VBuffer: TBytes;
   VRead: DWORD;
   VPending: TBytes;
+begin
+  try
+    SetLength(VBuffer, PIPE_BUFFER div 16);
+    VPending := nil;
+    while ReadFile(FHandle, VBuffer[0], Length(VBuffer), VRead, nil) and (VRead > 0) do
+      Collect(Copy(VBuffer, 0, VRead), VPending);
+  except
+    on E: Exception do
+      if Assigned(FLog) then
+        FLog(FPrefix + 'the stderr reader stopped: ' + PmAscii(E.Message)); { the module's frames are unaffected }
+  end;
+end;
+
+procedure TLineReaderThread.Collect(const pChunk: TBytes; var pPending: TBytes);
+var
   VLine: string;
   VAt: Integer;
 begin
-  SetLength(VBuffer, PIPE_BUFFER div 16);
-  VPending := nil;
-  while ReadFile(FHandle, VBuffer[0], Length(VBuffer), VRead, nil) and (VRead > 0) do
-  begin
-    VPending := VPending + Copy(VBuffer, 0, VRead);
-    repeat
-      VAt := -1;
-      for var i := 0 to High(VPending) do
-        if VPending[i] = 10 then
-        begin
-          VAt := i;
-          Break;
-        end;
-      if VAt < 0 then
+  pPending := pPending + pChunk;
+  repeat
+    VAt := -1;
+    for var i := 0 to High(pPending) do
+      if pPending[i] = 10 then
+      begin
+        VAt := i;
         Break;
-      VLine := TEncoding.UTF8.GetString(VPending, 0, VAt).TrimRight([#13]);
-      VPending := Copy(VPending, VAt + 1, MaxInt);
-      FLock.Enter;
-      try
-        FLines.Add(VLine);
-        if FLines.Count > LOG_LINES then
-          FLines.Delete(0);
-      finally
-        FLock.Leave;
       end;
-      if Assigned(FLog) then
-        FLog(FPrefix + PmAscii(VLine));
-    until False;
-  end;
+    if VAt < 0 then
+      Break;
+    VLine := TEncoding.UTF8.GetString(pPending, 0, VAt).TrimRight([#13]);
+    pPending := Copy(pPending, VAt + 1, MaxInt);
+    FLock.Enter;
+    try
+      FLines.Add(VLine);
+      if FLines.Count > LOG_LINES then
+        FLines.Delete(0);
+    finally
+      FLock.Leave;
+    end;
+    if Assigned(FLog) then
+      FLog(FPrefix + PmAscii(VLine));
+  until False;
 end;
 
 function TLineReaderThread.Last: TArray<string>;
@@ -689,6 +701,7 @@ begin
     while not FReaderThread.Finished do
     begin
       ReleaseSemaphore(FQueue.FFull, 1, nil);
+      CancelSynchronousIo(FReaderThread.Handle); { a ReadFile still waiting on a pipe whose writer did not close }
       Sleep(1);
     end;
     FReaderThread.WaitFor;
@@ -894,34 +907,37 @@ procedure TModuleThread.Execute;
 var
   VIn, VOut: THandleStream;
 begin
-  VIn := THandleStream.Create(FInput);
-  VOut := THandleStream.Create(FOutput);
   try
+    VIn := THandleStream.Create(FInput);
     try
-      FCode := RunProtocol(FFactory, VIn, VOut,
-        procedure(const pLine: string)
-        begin
-          FLock.Enter;
-          try
-            FLines.Add(pLine);
-            if FLines.Count > LOG_LINES then
-              FLines.Delete(0);
-          finally
-            FLock.Leave;
-          end;
-          if Assigned(FLog) then
-            FLog('in-process: ' + pLine);
-        end);
-    except
-      on E: Exception do
-        FCode := PM_EXIT_FAILED;
+      VOut := THandleStream.Create(FOutput);
+      try
+        FCode := RunProtocol(FFactory, VIn, VOut,
+          procedure(const pLine: string)
+          begin
+            FLock.Enter;
+            try
+              FLines.Add(pLine);
+              if FLines.Count > LOG_LINES then
+                FLines.Delete(0);
+            finally
+              FLock.Leave;
+            end;
+            if Assigned(FLog) then
+              FLog('in-process: ' + pLine);
+          end);
+      finally
+        VOut.Free;
+      end;
+    finally
+      VIn.Free;
     end;
-  finally
-    VIn.Free;
-    VOut.Free;
-    CloseIf(FOutput); { the host's reader sees the end of the module's output }
-    CloseIf(FInput);
+  except
+    on E: Exception do
+      FCode := PM_EXIT_FAILED; { the host sees the end of the output and reports E_MODULE_DIED with this code }
   end;
+  CloseIf(FOutput); { the host's reader sees the end of the module's output }
+  CloseIf(FInput);
 end;
 
 function TModuleThread.Last: TArray<string>;
@@ -1200,7 +1216,7 @@ begin
     pwDate:
       Result := VarFromDateTime(PmDateTimeOf(pValue.Days, 0));
     pwTime:
-      Result := VarFromDateTime(PmDateTimeOf(0, pValue.TimeUnits) - PmDateTimeOf(0, 0));
+      Result := VarFromDateTime(pValue.TimeUnits / UNITS_PER_DAY);
     pwTs:
       Result := VarSQLTimeStampCreate(StampOf(pValue.Days, pValue.TimeUnits));
     pwText:
@@ -1408,12 +1424,19 @@ begin
     VReply := Request(PmMessage(PM_T_CLOSE), PM_T_CLOSED, CLOSE_MS);
     VReply.Free;
   except
-    { a module that cannot answer close is ended below }
+    on E: Exception do
+      if Assigned(FLog) then
+        FLog(FKind + ': close was not answered (' + PmAscii(E.Message) + ') -- the module is ended');
   end;
   try
     FLink.Finish(CLOSE_MS);
   except
-    FLink.Kill;
+    on E: Exception do
+    begin
+      if Assigned(FLog) then
+        FLog(FKind + ': the module did not end (' + PmAscii(E.Message) + ') -- killed');
+      FLink.Kill;
+    end;
   end;
 end;
 
@@ -1491,7 +1514,9 @@ begin
     VItem.Expr := VColumn.Expression;
     VRead.Columns := VRead.Columns + [VItem];
   end;
-  VRead.OrderBy := FLoad.OrderBy;
+  { a kind without order-by (csv) delivers its file order; asking it to order is E_UNSUPPORTED }
+  if PmHasCap(FSession.Caps, PM_CAP_ORDER_BY) then
+    VRead.OrderBy := FLoad.OrderBy;
   VRead.SkipRows := FSkip;
   VRead.BatchRows := pMax;
   FReadId := 0;

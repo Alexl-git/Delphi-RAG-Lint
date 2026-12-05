@@ -54,6 +54,9 @@ uses
   DRagLint.FieldRepo.RegenBuildFb in '..\..\..\..\src\sql\DRagLint.FieldRepo.RegenBuildFb.pas',
   DRagLint.CLI.RepoRegen in '..\..\..\..\src\cli\DRagLint.CLI.RepoRegen.pas',
   DRagLint.PipeMod.RegenAdapter in '..\..\..\..\src\sql\DRagLint.PipeMod.RegenAdapter.pas',
+  DRagLint.PipeMod.Protocol in '..\..\..\..\src\pipemod\DRagLint.PipeMod.Protocol.pas',
+  DRagLint.PipeMod.Wire in '..\..\..\..\src\pipemod\DRagLint.PipeMod.Wire.pas',
+  DRagLint.PipeMod.CsvText in '..\..\..\..\src\pipemod\DRagLint.PipeMod.CsvText.pas',
   PipeMod.Firebird.Driver in '..\..\..\..\src\tools\data-modules\firebird\PipeMod.Firebird.Driver.pas';
 
 const
@@ -463,6 +466,31 @@ begin
   VWritten := PumpTable(TFakeSource.Create, VSinkRef, VLoads[0], PUMP_BATCH, VSourceRows);
   Check('P20 the pump moves 5 rows in batches of 2 (3 batches) and reports the source count', (VWritten = PUMP_ROWS)
     and (VSourceRows = PUMP_ROWS) and (VSink.Batches = PUMP_BATCHES), Format('written=%d batches=%d', [VWritten, VSink.Batches]));
+  { 1.67 PIPEMOD-FB (finding of PIPEMOD-CORE): the dropped-column CSV is the only copy of the data -- a double must read
+    back to the same bits (15 significant digits did not: 0.1 + 0.2 came back as 0.3) }
+  VJournal := '';
+  for var VDouble in TArray<Double>.Create(Double(0.1) + Double(0.2), 1 / 3, 1E300 / 7, 123456789.12345678,
+    -1.7976931348623157E308, 0.5) do
+  begin
+    var VField := CsvField(VDouble);
+    var VCsv := Default(TPipeModCsvField);
+    VCsv.Text := VField.DeQuotedString('"');
+    var VColumn := Default(TPipeModColumn);
+    VColumn.Wire := pwF64;
+    var VBack: Double := 0;
+    try
+      VBack := PmValueOfCsv(VColumn, VCsv).AsFloat; { the dialect's own reader: decimal or C99 hex }
+    except
+      on E: Exception do
+        VJournal := VJournal + '(' + E.Message + ') ';
+    end;
+    if not CompareMem(@VBack, @VDouble, SizeOf(Double)) then
+      VJournal := VJournal + VField + ' ';
+  end;
+  Check('P21 CsvField writes a double so that it reads back to the same value (shortest round-trip form)', VJournal = '',
+    'not round-tripped: ' + VJournal);
+  Check('P22 ... and still in the short form where 15 digits are exact (0.5 -> "0.5", 0.1 -> "0.1")',
+    (CsvField(Double(0.5)) = '"0.5"') and (CsvField(Double(0.1)) = '"0.1"'), CsvField(Double(0.1)));
 end;
 
 { ---- J: the journaled pump and its resume (1.67 PIPEMOD-FB, SPEC-PIPEMOD 3.8 / 5.2) ------------------------------------ }
