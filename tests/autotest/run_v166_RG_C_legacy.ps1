@@ -20,16 +20,19 @@
     -Repo       repo root (default: two levels above this script)
     -Exe        the drag-lint.exe to test (default: <Repo>\src\cli\Win64\Debug\drag-lint.exe)
     -SkipBuild  run the RegenProcTests exe already on disk
+    -ViaModules (1.67 PIPEMOD-FB) every regen-build runs with --via-modules (modules\dl-data-firebird.exe beside -Exe);
+                VM1 then checks that the U build went through the modules
 #>
 [CmdletBinding()]
 param([string]$Repo = '',
       [string]$Exe = '',
-      [switch]$SkipBuild)
+      [switch]$SkipBuild,
+      [switch]$ViaModules)
 if (-not $Repo) { $Repo = (Resolve-Path "$PSScriptRoot\..\..").Path }
 if (-not $Exe) { $Exe = Join-Path $Repo 'src\cli\Win64\Debug\drag-lint.exe' }
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'lib\FirebirdEmbed.ps1')
-Write-Host '== v166 RG-C legacy database cases of repo regen-build ==' -ForegroundColor Cyan
+Write-Host ('== v166 RG-C legacy database cases of repo regen-build' + $(if ($ViaModules) { ' --via-modules' } else { '' }) + ' ==') -ForegroundColor Cyan
 $script:pass = 0
 $script:fail = 0
 function Check([string]$name, [bool]$ok, [string]$detail = '') {
@@ -76,6 +79,7 @@ try {
     return @($r | ForEach-Object { ("$_" -replace '\s+', ' ').Trim() } | Where-Object { $_ -ne '' })
   }
   function Dl([string[]]$a) {
+    if ($ViaModules -and ($a.Count -gt 1) -and ($a[1] -eq 'regen-build')) { $a = $a + @('--via-modules') }
     $out = & { $ErrorActionPreference = 'Continue'; & $Exe @a 2>&1 }
     return [pscustomobject]@{ Code = $LASTEXITCODE; Text = (($out | ForEach-Object { "$_" }) -join "`n") }
   }
@@ -120,6 +124,10 @@ COMMIT;
   Check 'U3 70-procedural.sql declares the legacy UDFs' (([regex]::Matches($procSql, 'DECLARE EXTERNAL FUNCTION')).Count -eq 6) 'expected 6 DECLARE EXTERNAL FUNCTION statements'
   $r = Dl @('repo', 'regen-build', '--plan-dir', $plan, '--source', $S, '--target', $T, '--apply')
   Check 'U4 regen-build --apply exit 0 (built and verified)' ($r.Code -eq 0) (($r.Text -split "`n" | Where-Object { $_ -match 'FAILED|MISS|differs|refused' } | Select-Object -First 8) -join ' / ')
+  if ($ViaModules) {
+    $jt = Get-Content -LiteralPath (Join-Path $plan 'journal.txt') -Raw
+    Check 'VM1 the U build went through dl-data-firebird (journal MODULE role=sink / role=source, BATCH lines)' ($jt.Contains(' MODULE role=sink kind=firebird ') -and $jt.Contains(' MODULE role=source kind=firebird ') -and $jt.Contains(' BATCH table='))
+  }
   $tgtUdf = if (Test-Path -LiteralPath $tgt) { Isql $tgt $udfShape } else { @() }
   Check 'U5 target RDB$FUNCTION_ARGUMENTS shape equals the source (isql)' ((($srcUdf -join "`n") -eq ($tgtUdf -join "`n")) -and ($srcUdf.Count -gt 0)) ("source $($srcUdf.Count) rows, target $($tgtUdf.Count) rows")
   $tgtBlob = if (Test-Path -LiteralPath $tgt) { Isql $tgt $blobShape } else { @() }
