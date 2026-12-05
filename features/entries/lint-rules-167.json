@@ -1,0 +1,105 @@
+{
+  "id": "lint-rules-167",
+  "title": "Lint rules new in 1.67",
+  "group": "linting",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "1.67.0-alpha",
+  "summary": "Rules new in 1.67: structure, naming, size, switches, rounding, KDF, concurrency, tests; OFF until the 1.67 defaults step",
+  "intro": "Read this when a 1.67 lint run shows a rule id you have not seen, or to switch one on: each rule with its category, severity, default, CWE, thresholds and limits.",
+  "wikiPage": "lint-rules-167",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint <file.pas> --rule ctor-dtor-name"
+    },
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint <file.pas> --rule dpr-declares-routine"
+    },
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint <file.pas> --rule grouped-declaration"
+    },
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint <file.pas> --rule legacy-object-type"
+    },
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint <file.pas> --rule type-alias-not-distinct"
+    },
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint <file.pas> --rule class-too-large"
+    },
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint <file.pas> --rule routine-nesting-depth"
+    },
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint <file.pas> --rule directive-not-restored"
+    },
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint <file.pas> --rule report-memory-leaks-in-release"
+    },
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint <file.pas> --rule case-without-else"
+    },
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint <file.pas> --rule manual-rounding"
+    },
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint <file.pas> --rule kdf-low-iterations"
+    },
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint <file.pas> --rule file-exists-toctou"
+    },
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint <file.pas> --rule dunitx-expected-exception-without-fail"
+    },
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint <file.pas> --rule inline-declaration-captured-by-anonymous"
+    },
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint <file.pas> --rule monitor-wait-not-in-loop"
+    },
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint <file.pas> --rule raise-in-hash-or-tostring"
+    }
+  ],
+  "audience": "both",
+  "verified": {
+    "date": "2026-12-05",
+    "by": "ENGINE",
+    "build": "1.66.0-alpha",
+    "surfaceHash": "ce91901786a199dbeaec1bbea86798b0d167399ee99a95e9b89938f5202e62e4"
+  }
+}

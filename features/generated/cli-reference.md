@@ -1298,6 +1298,7 @@ Described in:
 * [Lint Buffer (Unsaved)](../../docs/wiki/Lint-Buffer-Unsaved.md)
 * [Lint --fix through the compile gate](../../docs/wiki/lint-fix-compile-gate.md)
 * [Lint rules new in 1.66](../../docs/wiki/lint-rules-166.md)
+* [Lint rules new in 1.67](../../docs/wiki/lint-rules-167.md)
 * [Rename across every project that compiles a shared unit](../../docs/wiki/Multi-Project-Rename.md)
 * [Remove redundant casts (compile-gated)](../../docs/wiki/redundant-cast-fix.md)
 * [Smell rules: replace temp with query, primitive obsession, derived variable](../../docs/wiki/smell-rules-g60-and-halstead.md)

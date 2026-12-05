@@ -1,0 +1,55 @@
+# Lint rules new in 1.67
+
+Rules that arrived in 1.67. Every one is listed by `drag-lint rules --json` and explained by
+`drag-lint explain <rule-id>`. Rules marked OFF run only when named (`--rule <id>`, `--enable <id>`, or
+`"enabled": [...]` in the lint config). The default column below is the shipped default.
+
+```
+drag-lint lint <unit.pas> --rule <id>                      per-file rules
+drag-lint lint-all --db <project.sqlite> --rule <id>       project-wide rules (and every per-file rule over the project)
+```
+
+## Structure / naming / size rules (lane RC-G1)
+
+| rule | category | severity | default | what it reports |
+|---|---|---|---|---|
+| `ctor-dtor-name` | naming | info | OFF | a constructor not called Create* or a destructor not called Destroy |
+| `dpr-declares-routine` | structure | hint | OFF | a routine declared in the program file (.dpr): move it to a unit |
+| `grouped-declaration` | structure | hint | OFF | several names in one declaration (`A, B: T`) |
+| `legacy-object-type` | modernize | hint | OFF | the legacy Turbo Pascal `object` type: use a class or a record |
+| `type-alias-not-distinct` | structure | hint | OFF | `type X = Y` that is only an alias; write `= type Y` for a distinct type |
+| `class-too-large` | complexity | info | OFF | a class whose method implementations add up to more than 1500 lines |
+| `routine-nesting-depth` | complexity | info | OFF | a routine nested deeper than max_depth (1), or one that directly nests more than max_nested (3) routines |
+
+Thresholds (lint config `"thresholds"`): `class-too-large` (default 1500 implementation lines; records, helpers,
+interfaces and object types are not counted), `routine-nesting-depth` (max_depth, default 1) and
+`routine-nesting-depth.max-nested` (max_nested, default 3). `class-too-large` is a size rule: like the other size
+rules it skips generated code. Runner: `tests\autotest\run_v167_RCG1_rules.ps1`.
+
+## Switches, rounding, leaks, KDF (lane RC-G2)
+
+| rule | category | severity | default | CWE | what it reports |
+|---|---|---|---|---|---|
+| `directive-not-restored` | other | hint | OFF | - | one of 14 compiler switches set to a non-default value after the first routine and never set back |
+| `report-memory-leaks-in-release` | other | hint | OFF | - | `ReportMemoryLeaksOnShutdown := True` outside a positive DEBUG guard |
+| `case-without-else` | structure | hint | OFF | - | a case over literal labels with no else (policy rule, expect false positives) |
+| `manual-rounding` | bug-patterns | info | OFF | - | `Trunc` / `Int` / `Floor(X + 0.5)` instead of Round / RoundTo |
+| `kdf-low-iterations` | security | warning | OFF | CWE-916 | a PBKDF2 literal iteration count below 10000 |
+
+Runner: `tests\autotest\run_v167_RCG2_rules.ps1`.
+
+## Concurrency / test / security rules (lane RC-G3)
+
+| rule | category | severity | default | CWE | what it reports |
+|---|---|---|---|---|---|
+| `file-exists-toctou` | security | hint | OFF | CWE-367 | FileExists / DirectoryExists followed by opening the same path |
+| `dunitx-expected-exception-without-fail` | other | warning | OFF | - | a [Test] that catches a typed exception with no Assert.Fail, re-raise or flag read: it passes when nothing is raised |
+| `inline-declaration-captured-by-anonymous` | bug-patterns | warning | OFF | - | an inline var of a loop body captured by a later anonymous method of that body (all closures share it) |
+| `monitor-wait-not-in-loop` | concurrency | warning | OFF | - | TMonitor.Wait / a condition-variable WaitFor with no while / repeat around it |
+| `raise-in-hash-or-tostring` | bug-patterns | warning | OFF | - | a raise that can escape an overridden Equals, GetHashCode or ToString |
+
+Limits: `raise-in-hash-or-tostring` tells overloads apart by parameter count, so `ToString(const A, B: string)` counts
+as one argument; `dunitx-expected-exception-without-fail` needs the [TestFixture] class declaration in the same unit
+as the method bodies; `monitor-wait-not-in-loop` knows LOCAL TConditionVariableCS / Mutex variables only (fields are
+an accepted false negative); `file-exists-toctou` matches a bare then-statement or the first statement of a
+begin..end then-block (an else branch is not matched). Runner: `tests\autotest\run_v167_RCG3_rules.ps1`.

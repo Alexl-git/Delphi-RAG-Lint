@@ -6060,6 +6060,111 @@
       }
     },
     {
+      "id": "lint-rules-167",
+      "title": "Lint rules new in 1.67",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "1.67.0-alpha",
+      "summary": "Rules new in 1.67: structure, naming, size, switches, rounding, KDF, concurrency, tests; OFF until the 1.67 defaults step",
+      "intro": "Read this when a 1.67 lint run shows a rule id you have not seen, or to switch one on: each rule with its category, severity, default, CWE, thresholds and limits.",
+      "wikiPage": "lint-rules-167",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --rule ctor-dtor-name"
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --rule dpr-declares-routine"
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --rule grouped-declaration"
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --rule legacy-object-type"
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --rule type-alias-not-distinct"
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --rule class-too-large"
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --rule routine-nesting-depth"
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --rule directive-not-restored"
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --rule report-memory-leaks-in-release"
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --rule case-without-else"
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --rule manual-rounding"
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --rule kdf-low-iterations"
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --rule file-exists-toctou"
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --rule dunitx-expected-exception-without-fail"
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --rule inline-declaration-captured-by-anonymous"
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --rule monitor-wait-not-in-loop"
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --rule raise-in-hash-or-tostring"
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-05",
+        "by": "ENGINE",
+        "build": "1.66.0-alpha",
+        "surfaceHash": "ce91901786a199dbeaec1bbea86798b0d167399ee99a95e9b89938f5202e62e4"
+      }
+    },
+    {
       "id": "ref-type-rules",
       "title": "Lint rules on the static type of a reference",
       "group": "linting",
@@ -21027,6 +21132,26 @@
         "wikiAnchor": "case-with-too-few-branches"
       },
       {
+        "id": "rule.case-without-else",
+        "title": "case-without-else",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A case statement over literal labels (numbers, strings, chars, ranges) with no else branch: an unexpected value is silently ignored. Case s... (structure, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule case-without-else"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "case-without-else"
+      },
+      {
         "id": "rule.catch-all-not-handled",
         "title": "catch-all-not-handled",
         "group": "linting",
@@ -21145,6 +21270,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "class-passed-as-interface"
+      },
+      {
+        "id": "rule.class-too-large",
+        "title": "class-too-large",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A class whose method implementations add up to more than 1500 lines (threshold class-too-large): the sum over every Class.Method of the un... (complexity, info)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule class-too-large"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "class-too-large"
       },
       {
         "id": "rule.classname-string-compare",
@@ -21885,6 +22030,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "criticalsection-not-released"
+      },
+      {
+        "id": "rule.ctor-dtor-name",
+        "title": "ctor-dtor-name",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A constructor of a class should be called Create* and a destructor Destroy; other names break the Delphi convention and hide the ownership con... (naming, info)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule ctor-dtor-name"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "ctor-dtor-name"
       },
       {
         "id": "rule.cycle-edge-in-include",
@@ -22927,6 +23092,26 @@
         "wikiAnchor": "dictionary-get-without-check"
       },
       {
+        "id": "rule.directive-not-restored",
+        "title": "directive-not-restored",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A compiler switch ({$POINTERMATH ON}, {$B+}, {$H-} ...; 14 switches, long, short and compound forms) set to a non-default value after the first... (other, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule directive-not-restored"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "directive-not-restored"
+      },
+      {
         "id": "rule.disallowed-dfm-property",
         "title": "disallowed-dfm-property",
         "group": "linting",
@@ -23287,6 +23472,26 @@
         "wikiAnchor": "double-free"
       },
       {
+        "id": "rule.dpr-declares-routine",
+        "title": "dpr-declares-routine",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A routine is declared in the program file; move it to a unit (structure, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dpr-declares-routine"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dpr-declares-routine"
+      },
+      {
         "id": "rule.dunitx-attribute-hygiene",
         "title": "dunitx-attribute-hygiene",
         "group": "linting",
@@ -23305,6 +23510,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "dunitx-attribute-hygiene"
+      },
+      {
+        "id": "rule.dunitx-expected-exception-without-fail",
+        "title": "dunitx-expected-exception-without-fail",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A [Test] method that catches a typed exception without an Assert.Fail in the try part, a re-raise, or a flag read afterwards: the test passe... (other, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule dunitx-expected-exception-without-fail"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "dunitx-expected-exception-without-fail"
       },
       {
         "id": "rule.dunitx-test-without-assert",
@@ -24127,6 +24352,26 @@
         "wikiAnchor": "field-ownership-unclear"
       },
       {
+        "id": "rule.file-exists-toctou",
+        "title": "file-exists-toctou",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "FileExists / DirectoryExists followed by opening the same path is a check-then-use race (CWE-367): open it inside try..except and handle EFO... (security, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule file-exists-toctou"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "file-exists-toctou"
+      },
+      {
         "id": "rule.file-header",
         "title": "file-header",
         "group": "linting",
@@ -24845,6 +25090,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "goto-statement"
+      },
+      {
+        "id": "rule.grouped-declaration",
+        "title": "grouped-declaration",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Several names are declared in one declaration (A, B: T); declare each name on its own line (structure, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule grouped-declaration"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "grouped-declaration"
       },
       {
         "id": "rule.guid-on-generic-interface",
@@ -25567,6 +25832,26 @@
         "wikiAnchor": "inline-assembly"
       },
       {
+        "id": "rule.inline-declaration-captured-by-anonymous",
+        "title": "inline-declaration-captured-by-anonymous",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "An inline var declared directly in a loop body and named inside a later anonymous method of that body: all closures share the one var... (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule inline-declaration-captured-by-anonymous"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "inline-declaration-captured-by-anonymous"
+      },
+      {
         "id": "rule.inline-on-large-routine",
         "title": "inline-on-large-routine",
         "group": "linting",
@@ -25867,6 +26152,26 @@
         "wikiAnchor": "is-prefix-not-boolean"
       },
       {
+        "id": "rule.kdf-low-iterations",
+        "title": "kdf-low-iterations",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "PBKDF2 with fewer than 10000 iterations (CWE-916) is cheap to brute-force: use at least 600000 for PBKDF2-HMAC-SHA256, or a memory-hard K... (security, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule kdf-low-iterations"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "kdf-low-iterations"
+      },
+      {
         "id": "rule.large-magic-number",
         "title": "large-magic-number",
         "group": "linting",
@@ -25925,6 +26230,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "layering-violation"
+      },
+      {
+        "id": "rule.legacy-object-type",
+        "title": "legacy-object-type",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "object is the legacy Turbo Pascal object type; use a class or a record (modernize, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule legacy-object-type"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "legacy-object-type"
       },
       {
         "id": "rule.legacy-stack-queue",
@@ -26427,6 +26752,26 @@
         "wikiAnchor": "manual-inrange"
       },
       {
+        "id": "rule.manual-rounding",
+        "title": "manual-rounding",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Trunc(X + 0.5) misrounds negative values and is not Round (which rounds half to even): use Round, or SimpleRoundTo / RoundTo when half-u... (bug-patterns, info)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule manual-rounding"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "manual-rounding"
+      },
+      {
         "id": "rule.math-single-overload",
         "title": "math-single-overload",
         "group": "linting",
@@ -26845,6 +27190,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "money-as-float"
+      },
+      {
+        "id": "rule.monitor-wait-not-in-loop",
+        "title": "monitor-wait-not-in-loop",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "TMonitor.Wait or a TConditionVariableCS / TConditionVariableMutex WaitFor with no while / repeat around it: a spurious or timed-out wa... (concurrency, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule monitor-wait-not-in-loop"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "monitor-wait-not-in-loop"
       },
       {
         "id": "rule.multiple-statements-per-line",
@@ -27987,6 +28352,26 @@
         "wikiAnchor": "raise-in-finally"
       },
       {
+        "id": "rule.raise-in-hash-or-tostring",
+        "title": "raise-in-hash-or-tostring",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A raise that can escape an overridden Equals, GetHashCode or ToString (not inside the try part of a try..except, not in a nested rout... (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule raise-in-hash-or-tostring"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "raise-in-hash-or-tostring"
+      },
+      {
         "id": "rule.random-without-randomize",
         "title": "random-without-randomize",
         "group": "linting",
@@ -28687,6 +29072,26 @@
         "wikiAnchor": "repo-visible-drift"
       },
       {
+        "id": "rule.report-memory-leaks-in-release",
+        "title": "report-memory-leaks-in-release",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "ReportMemoryLeaksOnShutdown := True outside a positive DEBUG conditional ({$IFDEF DEBUG}, {$IFNDEF RELEASE}, {$IF DEFINED(DEBUG)}): the release... (other, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule report-memory-leaks-in-release"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "report-memory-leaks-in-release"
+      },
+      {
         "id": "rule.reraise-loses-stack",
         "title": "reraise-loses-stack",
         "group": "linting",
@@ -28865,6 +29270,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "review-marker-unused"
+      },
+      {
+        "id": "rule.routine-nesting-depth",
+        "title": "routine-nesting-depth",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A routine nested inside more than max_depth (1) routines, or a routine that directly nests more than max_nested (3) routines. Anonymous me... (complexity, info)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule routine-nesting-depth"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "routine-nesting-depth"
       },
       {
         "id": "rule.rsa-key-too-short",
@@ -30205,6 +30630,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "try-except-swallowed"
+      },
+      {
+        "id": "rule.type-alias-not-distinct",
+        "title": "type-alias-not-distinct",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "This type is only an alias of the other type, so the two are interchangeable; write = type X for a distinct type (structure, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule type-alias-not-distinct"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "type-alias-not-distinct"
       },
       {
         "id": "rule.type-name-prefix",

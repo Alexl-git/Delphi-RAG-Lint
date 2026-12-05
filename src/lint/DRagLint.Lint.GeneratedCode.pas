@@ -34,8 +34,8 @@ uses
   System.SysUtils, System.IOUtils, System.StrUtils, System.Math, System.SyncObjs, System.Generics.Collections;
 
 const
-  SIZE_RULES: array[0..5] of string = ('cyclomatic-complexity', 'cognitive-complexity', 'god-class', 'duplicate-code',
-    'unit-too-large', 'method-too-long');
+  SIZE_RULES: array[0..6] of string = ('cyclomatic-complexity', 'cognitive-complexity', 'god-class', 'duplicate-code',
+    'unit-too-large', 'method-too-long', 'class-too-large');
   UNIT_RULES: array[0..1] of string = ('god-class', 'unit-too-large');
   REGION_MARK = '{$REGION ''DB-RAD ';
   HASH_MARK = ' hash=';

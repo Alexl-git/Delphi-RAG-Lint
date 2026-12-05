@@ -3,6 +3,12 @@
 All notable changes to Delphi-RAG-Lint. This project is **alpha -- expect
 breaking changes** until v2.0.
 
+## v1.67.0-alpha -- unreleased
+
+- LINT (RC-G1): 7 rules, all OFF: ctor-dtor-name, dpr-declares-routine, grouped-declaration, legacy-object-type, type-alias-not-distinct, class-too-large (threshold 1500 implementation lines; a size rule, skips generated code), routine-nesting-depth (max_depth 1, max_nested 3). Page lint-rules-167.
+- LINT (RC-G2): 5 rules, all OFF: directive-not-restored, report-memory-leaks-in-release, case-without-else, manual-rounding, kdf-low-iterations (CWE-916).
+- LINT (RC-G3): 5 rules, all OFF: file-exists-toctou (CWE-367), dunitx-expected-exception-without-fail, inline-declaration-captured-by-anonymous, monitor-wait-not-in-loop, raise-in-hash-or-tostring.
+
 ## v1.66.0-alpha -- 2026-12-05
 
 - SAFETY (GATE-A): the compile gate PROVES what build 2 compiled -- every changed .pas/.dpr/.dpk carries a `{$MESSAGE HINT 'dlgp-..'}` line through build 2 (msbuild /p:DCC_Hints=true); a rewritten unit whose hint is missing is `REFUSED (not-compiled)`, exit 1, rolled back (before 1.66 a project that does not compile the edited unit built clean and the gate kept the edit, even one that does not compile). New stderr line `compile gate: proof: build 2 compiled every rewritten source file (N)`. Every gated verb except `cycles --fix`.
