@@ -13,7 +13,8 @@ interface
 uses
   System.SysUtils,
   DRagLint.FieldRepo.RegenBuild,  // dl:ok uses-global-census@618f -- REVIEWED 2026-12-03 INT-165: shares the regen-build journal/batch constants on purpose (one journal format)
-  DRagLint.FieldRepo.RegenVerifyFb;
+  DRagLint.FieldRepo.RegenVerifyFb,
+  DRagLint.PipeMod.RegenAdapter;
 
 type
   /// <summary>What regen-build is asked to do.</summary>
@@ -32,6 +33,13 @@ type
     BatchRows: Integer;
     /// <summary>Test seam: wraps the row sink (positive controls); nil = the Firebird sink as is.</summary>
     WrapSink: TFunc<IRegenRowSink, IRegenRowSink>;
+    /// <summary>--via-modules (1.67, opt-in): the rows move through data modules (dl-data-firebird for the source and
+    /// the target, dl-data-csv for seeds) with one durable batch per transaction and a BATCH journal line each;
+    /// False = the in-engine pump, exactly as before.</summary>
+    ViaModules: Boolean;
+    /// <summary>Test seam for ViaModules: makes the link to a module of a kind ('firebird', 'csv'); nil, or a nil
+    /// result, = spawn the module exe installed beside the engine (modules\dl-data-KIND.exe).</summary>
+    ModuleLink: TPipeModLinkFactory;
   end;
 
   /// <summary>One loaded table.</summary>
@@ -90,6 +98,7 @@ implementation
 uses
   System.Classes,
   System.IOUtils,
+  System.JSON,
   System.Hash,
   System.Variants,
   System.Diagnostics,
@@ -105,6 +114,7 @@ uses
   FireDAC.DApt,
   FireDAC.Comp.Client,
   DRagLint.Sql.FbConnString,
+  DRagLint.PipeMod.Driver,
   DRagLint.FieldRepo.FbSchemaRead,
   DRagLint.FieldRepo.RegenProc,
   DRagLint.FieldRepo.RegenPlan,  // dl:ok uses-global-census@677d -- REVIEWED 2026-12-03 INT-165: shares the regen-plan file-name constants on purpose (one plan directory layout)
@@ -631,6 +641,10 @@ type
     procedure RunFileInOneTx(const pName: string);
     procedure RunFileEach(const pName: string);
     procedure Load;
+    function LinkTo(const pKind: string): IPipeModLink;
+    procedure ModuleLog(const pLine: string);
+    procedure PumpJournaled(const pFrom: IRegenRowSource; const pSink: IRegenRowSink; const pLoad: TRgLoad);
+    procedure LoadViaModules;
     procedure SetSequences;
     procedure SetIdentities;
     procedure SetStatistics;
@@ -705,6 +719,9 @@ begin
     VHasSeed := VHasSeed or (VLoad.From = RG_FROM_SEED);
   if VHasSeed and ((FOpt.SeedDir = '') or not TDirectory.Exists(FOpt.SeedDir)) then
     Exit('the load map has seed tables: give --seed-dir <folder of TABLE.csv>');
+  if FOpt.ViaModules and not Assigned(FOpt.ModuleLink) and (PmFindModuleExe(PM_KIND_FIREBIRD) = '') then
+    Exit('--via-modules: dl-data-' + PM_KIND_FIREBIRD + '.exe is not installed in ' +
+      TPath.Combine(ExtractFileDir(ParamStr(0)), 'modules') + ' -- build without --via-modules, or install the modules');
 end;
 
 procedure TBuild.ReadSource;
@@ -765,6 +782,10 @@ begin
     if VLoad.From <> RG_FROM_EMPTY then
       Say(Format('  load %s from %s: %d column(s), plan rows %d', [VLoad.Table, VLoad.From, Length(LoadedColumns(VLoad)),
         VLoad.ExpectedRows]));
+  if FOpt.ViaModules then
+    Say('rows move through data modules (--via-modules): ' + PM_KIND_FIREBIRD + ' ' +
+      (if Assigned(FOpt.ModuleLink) then '(test link)' else PmFindModuleExe(PM_KIND_FIREBIRD)) + ' for the source and the ' +
+      'target, one transaction and one BATCH journal line per ' + IntToStr(FOpt.BatchRows) + ' rows');
   Say(Format('BLOCKED changes in the plan: %d; selected drops written to dropped\: %d', [FPlan.Blocked,
     Length(FPlan.DroppedColumns)]));
   FResult.ExitCode := if FPlan.Blocked > 0 then EXIT_DIFF else EXIT_OK;
@@ -870,12 +891,153 @@ begin
   Journal('STEP', Format('%s: %d statement(s)', [pName, Length(VStatements)]));
 end;
 
+{ ---- --via-modules (1.67 PIPEMOD-FB, SPEC-PIPEMOD 5.3) ---- }
+
+function TBuild.LinkTo(const pKind: string): IPipeModLink;
+var
+  VExe: string;
+begin
+  Result := nil;
+  if Assigned(FOpt.ModuleLink) then
+    Result := FOpt.ModuleLink(pKind);
+  if Result <> nil then
+    Exit;
+  VExe := PmFindModuleExe(pKind);
+  if VExe = '' then
+    raise ERgBuildError.CreateFmt('--via-modules: dl-data-%s.exe is not installed in %s', [pKind,
+      TPath.Combine(ExtractFileDir(ParamStr(0)), 'modules')]);
+  Result := PmProcessLink(VExe, pKind, ModuleLog);
+end;
+
+procedure TBuild.ModuleLog(const pLine: string);
+begin
+  Say('  module ' + pLine);
+end;
+
+procedure TBuild.PumpJournaled(const pFrom: IRegenRowSource; const pSink: IRegenRowSink; const pLoad: TRgLoad);
+var
+  VTable: TRgBuildTable;
+begin
+  VTable.Table := pLoad.Table;
+  VTable.From := pLoad.From;
+  VTable.PlanRows := pLoad.ExpectedRows;
+  VTable.Written := PumpTableJournaled(pFrom, pSink, pLoad, FOpt.BatchRows,
+    procedure(pWord, pDetail: string)
+    begin
+      Journal(pWord, pDetail);
+    end, Default(TRgTableJournal), VTable.SourceRows);
+  FResult.Tables := FResult.Tables + [VTable];
+  Journal('LOAD', Format('%s from %s: %d row(s) written, %d in the source snapshot, %d at plan time', [pLoad.Table,
+    pLoad.From, VTable.Written, VTable.SourceRows, VTable.PlanRows]));
+  if VTable.Written <> VTable.SourceRows then
+    raise ERgBuildError.CreateFmt('%s: %d row(s) written, the source holds %d', [pLoad.Table, VTable.Written,
+      VTable.SourceRows]);
+end;
+
+{ The engine's own attachments are closed for the load (an embedded Firebird engine opens a database file for ONE
+  process) and opened again after it; the modules read with the fbclient.dll this engine loaded. }
+procedure TBuild.LoadViaModules;
+var
+  VJob: TPipeModJob;
+  VClient: string;
+  VSink: TPipeModRowSink;
+  VSinkRef: IRegenRowSink;
+  VFbSource, VSeedSource: TPipeModRowSource;
+  VFbRef, VSeedRef, VFrom: IRegenRowSource;
+  VSeedLink, VLink: IPipeModLink;
+begin
+  VJob := Default(TPipeModJob);
+  VJob.Id := FPlan.Hash;
+  VJob.PlanHash := FPlan.Hash;
+  VClient := PmLoadedFbClient;
+  FreeAndNil(FTarget);
+  FreeAndNil(FSource);
+  VSink := nil;
+  try
+    FStep := 'load: start the target module';
+    VLink := LinkTo(PM_KIND_FIREBIRD);
+    VSink := TPipeModRowSink.Create(VLink, PM_KIND_FIREBIRD, PmFbConnOf(FOpt.Target, VClient), VJob, ModuleLog);
+    VLink := nil;
+    VSinkRef := VSink;
+    VSink.Start;
+    Journal(RG_J_MODULE, 'role=sink ' + VSink.ModuleDetail);
+    if Assigned(FOpt.WrapSink) then
+      VSinkRef := FOpt.WrapSink(VSinkRef);
+    if FPlan.HasSource then
+    begin
+      FStep := 'load: start the source module';
+      VLink := LinkTo(PM_KIND_FIREBIRD);
+      VFbSource := TPipeModRowSource.Create(VLink, PM_KIND_FIREBIRD, PmFbConnOf(FOpt.Source, VClient), VJob, ModuleLog);
+      VLink := nil;
+      VFbRef := VFbSource;
+      VFbSource.BeginLoad;
+      Journal(RG_J_MODULE, 'role=source ' + VFbSource.ModuleDetail);
+    end;
+    if FOpt.SeedDir <> '' then
+    begin
+      VSeedLink := if Assigned(FOpt.ModuleLink) then FOpt.ModuleLink(PM_KIND_CSV) else nil;
+      if (VSeedLink = nil) and (PmFindModuleExe(PM_KIND_CSV) <> '') then
+        VSeedLink := PmProcessLink(PmFindModuleExe(PM_KIND_CSV), PM_KIND_CSV, ModuleLog);
+      if VSeedLink = nil then
+      begin
+        { dl-data-csv ships with PIPEMOD-CSV; until it is installed the seeds stay with the in-engine reader -- said here }
+        VSeedRef := TCsvRowSource.Create(FOpt.SeedDir);
+        Journal(RG_J_MODULE, 'role=seed kind=csv in-engine (dl-data-csv.exe is not installed)');
+      end
+      else
+      begin
+        var VConn := TJSONObject.Create;
+        VConn.AddPair('directory', FOpt.SeedDir);
+        VSeedSource := TPipeModRowSource.Create(VSeedLink, PM_KIND_CSV, VConn, VJob, ModuleLog);
+        VSeedLink := nil;
+        VSeedRef := VSeedSource;
+        VSeedSource.BeginLoad;
+        Journal(RG_J_MODULE, 'role=seed ' + VSeedSource.ModuleDetail);
+      end;
+    end;
+    try
+      for var VLoad in FPlan.Loads do
+      begin
+        if VLoad.From = RG_FROM_EMPTY then
+          Continue;
+        FStep := 'load ' + VLoad.Table;
+        VFrom := if VLoad.From = RG_FROM_SEED then VSeedRef else VFbRef;
+        if VFrom = nil then
+          raise ERgBuildError.CreateFmt('no row source for %s (from %s)', [VLoad.Table, VLoad.From]);
+        PumpJournaled(VFrom, VSinkRef, VLoad);
+      end;
+    finally
+      if VFbRef <> nil then
+        VFbRef.EndLoad;  // dl:ok not-assigned-interface@8f18 -- REVIEWED 2026-12-05 v167 PIPEMOD-FB: an interface local starts nil; assigned only when the plan has a source, guarded by the nil check on the line above
+      if VSeedRef <> nil then
+        VSeedRef.EndLoad;  // dl:ok not-assigned-interface@5c15 -- REVIEWED 2026-12-05 v167 PIPEMOD-FB: an interface local starts nil; assigned only with --seed-dir, guarded by the nil check on the line above
+    end;
+  finally
+    { closed explicitly, not by the last reference: a WrapSink wrapper may still hold the sink here, and the module
+      must have let go of the target file before the engine attaches again }
+    if VSink <> nil then
+      VSink.Finish;
+    VSinkRef := nil;
+    VFbRef := nil;
+    VSeedRef := nil;
+    VFrom := nil;
+  end;
+  FTarget := OpenFb(FOpt.Target, False, 0);
+  if FPlan.HasSource then
+    FSource := OpenFb(FOpt.Source, False, 0);
+end;
+
 procedure TBuild.Load;
 var
   VFbSource, VSeedSource, VFrom: IRegenRowSource;
   VSink: IRegenRowSink;
   VTable: TRgBuildTable;
 begin
+  if FOpt.ViaModules then
+  begin
+    LoadViaModules;
+    Exit;
+  end;
   VSink := TFbRowSink.Create(FTarget);
   if Assigned(FOpt.WrapSink) then
     VSink := FOpt.WrapSink(VSink);
