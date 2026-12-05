@@ -789,11 +789,36 @@ begin
   Result:= Result + ' ' + AFx.Before(B);
 end;
 
+{ True when N (a begin..end block) declares an inline variable or constant
+  (`var X := ..`, `var X: T;`, `const C = ..`, `for var I ..`) outside a nested
+  routine. Unwrapping such a block moves the declaration into the enclosing
+  block: a managed variable is then finalized at the end of THAT block (later:
+  a guard / lock interface outlives its statements), and a same-named inline
+  declaration further down no longer compiles. }
+function DeclaresInline(const N: TTSNode): Boolean;
+var
+  I: Integer;
+  T: string;
+begin
+  Result:= False;
+  if N.IsNull then Exit;
+  for I:= 0 to N.NamedChildCount - 1 do
+  begin
+    T:= N.NamedChild(I).NodeType;
+    if (T = 'defProc') or (T = 'lambda') then Continue;
+    if (T = 'varDef') or (T = 'varAssignDef') or (T = 'constInline') or (T = 'declVars')
+       or DeclaresInline(N.NamedChild(I)) then Exit(True);
+  end;
+end;
+
 { else-after-exit: `if C then Exit else S` -> `if C then Exit; S`, S moved out
   of the else (a begin..end is unwrapped). The if must be a member of a
   statement list -- inside another if's branch the split would change which
-  statements the outer if guards. }
-function FixElseAfterExit(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;  // dl:ok too-many-exit-points@32a7 -- REVIEWED 2026-10-27: a guard-clause ladder; every Exit declines a shape the fix must not rewrite
+  statements the outer if guards (an else-if chain ARM is declined: its earlier
+  arm may fall through). A begin..end else that declares an inline variable or
+  constant is declined (v167): unwrapping it widens the declaration's scope and
+  lifetime. }
+function FixElseAfterExit(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;  // dl:ok too-many-exit-points@e2c6 -- REVIEWED 2026-12-04 v167 AUTOFIX-FIX: a guard-clause ladder; every Exit declines a shape the fix must not rewrite (v167 adds the inline-declaration decline)
 var
   Fx           : TFx            ;
   K, N         : TTSNode        ;
@@ -821,6 +846,7 @@ begin
   if ElseN.NodeType = 'block' then
   begin
     if Fx.Tail(ElseN) not in [tkNone, tkSemi] then Exit;
+    if DeclaresInline(ElseN) then Exit;
     if not BlockInner(Fx, ElseN, Ind, Part) then Exit;
     if not EnsureSemi(Part, SemiFollows(Fx, ElseN) or (TrailSemi(Fx, N) <> '')) then Exit;
   end
@@ -833,8 +859,11 @@ begin
 end;
 
 { identical-then-else: `if C then S else S` -> `S` when C has no call (the
-  condition is dropped). A block branch is unwrapped. }
-function FixIdenticalAssignmentBranches(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;  // dl:ok too-many-exit-points@33cd -- REVIEWED 2026-10-27: a guard-clause ladder; every Exit declines a shape the fix must not rewrite
+  condition is dropped). A block branch is unwrapped -- unless it declares an
+  inline variable or constant (v167): unwrapped, a managed one would outlive
+  its block (the block-keeping fixer in ParityExtChecks handles the usual
+  layout first). }
+function FixIdenticalAssignmentBranches(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;  // dl:ok too-many-exit-points@b942 -- REVIEWED 2026-12-04 v167 AUTOFIX-FIX: a guard-clause ladder; every Exit declines a shape the fix must not rewrite (v167 adds the inline-declaration decline)
 var
   Fx          : TFx           ;
   N           : TTSNode       ;
@@ -857,6 +886,7 @@ begin
   if ThenN.NodeType = 'block' then
   begin
     if Fx.Tail(ElseN) not in [tkNone, tkSemi] then Exit;
+    if DeclaresInline(ThenN) then Exit;
     if not BlockInner(Fx, ThenN, Fx.Indent(Row(N)), Part) then Exit;
     if not EnsureSemi(Part, SemiFollows(Fx, ElseN) or (TrailSemi(Fx, N) <> '')) then Exit;
   end
