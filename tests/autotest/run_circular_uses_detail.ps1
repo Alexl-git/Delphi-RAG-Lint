@@ -79,12 +79,14 @@ $db = Join-Path $work 'fx.sqlite'
 & { $ErrorActionPreference = 'Continue'; & $Exe index $work --db $db --rebuild *> $null }
 Check '0. fixture indexed' (Test-Path $db) $db
 
+# 1.67 TAILS167-LINT T3: the default report goes to <temp>\drag-lint\reports\<db base>\ -- TEMP points into the scratch
+$repTmp = Join-Path $work 'tmp'; New-Item -ItemType Directory -Force $repTmp | Out-Null
+$savedTemp = $env:TEMP; $savedTmp = $env:TMP; $env:TEMP = $repTmp; $env:TMP = $repTmp
 Push-Location $work
-try { & { $ErrorActionPreference = 'Continue'; & $Exe lint-all --db $db --quiet *> $null } } finally { Pop-Location }
+try { & { $ErrorActionPreference = 'Continue'; & $Exe lint-all --db $db --quiet *> $null } } finally { Pop-Location; $env:TEMP = $savedTemp; $env:TMP = $savedTmp }
 
-$rep = Get-ChildItem (Join-Path $work '_D-RAG') -Filter 'lint-report-*.txt' -ErrorAction SilentlyContinue |
+$rep = Get-ChildItem (Join-Path $repTmp 'drag-lint\reports\fx') -Filter 'lint-report-*.txt' -ErrorAction SilentlyContinue |
        Sort-Object LastWriteTime -Descending | Select-Object -First 1
-if (-not $rep) { $rep = Get-ChildItem $work -Filter 'lint-report-*.txt' | Sort-Object LastWriteTime -Descending | Select-Object -First 1 }
 Check '0b. a report was written' ($null -ne $rep) "under $work"
 if (-not $rep) { Write-Host 'CIRCULAR DETAIL GUARD: FAIL' -ForegroundColor Red; exit 1 }
 

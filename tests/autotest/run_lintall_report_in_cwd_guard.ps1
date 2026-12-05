@@ -1,13 +1,15 @@
 <#
-  run_lintall_report_in_cwd_guard.ps1 -- without --output / --project, lint-all writes its
-  lint-report-<date>.txt in the CURRENT directory, never beside the DB (148 IX, 144 qsmall).
+  run_lintall_report_in_cwd_guard.ps1 -- without --output, lint-all writes its lint-report-<date>.txt in
+  <temp>\drag-lint\reports\<db base>\: never in the current directory (148 IX), never beside the DB (144 qsmall),
+  never beside --project (1.67 TAILS167-LINT T3: that was the source tree; run_v167_TAILS167_LINT.ps1 T3).
 
   WHY. 144 qsmall ran lint-all against the real src\cli index and found lint-report-20261105.txt in the
   main tree's src\cli\_D-RAG: a report file beside a SHARED database, overwritten by every caller's run
   of the day.
 
-    R1 the report is in the current directory                (RED before the fix)
-    R2 nothing was written beside the DB                     (RED before the fix)
+    R1 the report is in <temp>\drag-lint\reports\rep\       (RED before 1.67: it was beside the DB)
+    R2 nothing was written in the current directory
+    R2b nothing was written beside the DB                   (RED before 1.67)
     R3 CONTROL: --output <file> still writes exactly there
 
   Scratch only (-WorkDir). pwsh 7.
@@ -32,6 +34,7 @@ function Invoke-Engine([string[]]$ArgList, [string]$Cwd) {
   $psi.UseShellExecute = $false; $psi.CreateNoWindow = $true
   $psi.RedirectStandardOutput = $true; $psi.RedirectStandardError = $true
   $psi.WorkingDirectory = $Cwd
+  $psi.Environment['TEMP'] = $script:Tmp; $psi.Environment['TMP'] = $script:Tmp
   $p = [System.Diagnostics.Process]::Start($psi)
   $o = $p.StandardOutput.ReadToEndAsync(); $e = $p.StandardError.ReadToEndAsync()
   if (-not $p.WaitForExit(120000)) { try { $p.Kill($true) } catch { } }
@@ -44,7 +47,8 @@ try {
   $Exe = (Resolve-Path $Exe).Path
   if (Test-Path $WorkDir) { [IO.Directory]::Delete($WorkDir, $true) }
   $src = Join-Path $WorkDir 'src'; $dbDir = Join-Path $WorkDir 'shared\_D-RAG'; $cwd = Join-Path $WorkDir 'caller'
-  foreach ($d in $src, $dbDir, $cwd) { New-Item -ItemType Directory $d -Force | Out-Null }
+  $script:Tmp = Join-Path $WorkDir 'tmp'
+  foreach ($d in $src, $dbDir, $cwd, $script:Tmp) { New-Item -ItemType Directory $d -Force | Out-Null }
   $t = "unit RepUnit;`r`n`r`ninterface`r`n`r`nprocedure Noisy;`r`n`r`nimplementation`r`n`r`nprocedure Noisy;`r`nvar`r`n  Unused: Integer;`r`nbegin`r`nend;`r`n`r`nend.`r`n"
   [IO.File]::WriteAllText((Join-Path $src 'RepUnit.pas'), $t, [Text.Encoding]::ASCII)
   $db = Join-Path $dbDir 'rep.sqlite'
@@ -54,8 +58,9 @@ try {
   $name = "lint-report-$stamp.txt"
 
   $r = Invoke-Engine @('lint-all', '--db', $db) $cwd
-  Check 'R1 the report is beside the DB' (Test-Path (Join-Path $dbDir $name)) "exit=$($r.Code)"
+  Check 'R1 the report is in <temp>\drag-lint\reports\rep' (Test-Path (Join-Path $script:Tmp "drag-lint\reports\rep\$name")) "exit=$($r.Code)"
   Check 'R2 nothing was written in the current directory' (-not (Test-Path (Join-Path $cwd $name))) $cwd
+  Check 'R2b nothing was written beside the DB' (-not (Test-Path (Join-Path $dbDir $name))) $dbDir
 
   $out = Join-Path $WorkDir 'explicit.txt'
   $null = Invoke-Engine @('lint-all', '--db', $db, '--output', $out) $cwd

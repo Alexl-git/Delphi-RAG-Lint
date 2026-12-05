@@ -72,9 +72,22 @@ function RunSchemaRules(const pStore: ISymbolStore; const pRepoFile: string;
 /// <param name="pStore">The project index; may be nil.</param>
 /// <returns>The repository file (it need not exist); '' = none configured.</returns>
 /// <remarks>For rules that have only the index: the project is --project of a lint / lint-all command line, else the
-/// manifest section that owns the index, else &lt;dir&gt;\&lt;base&gt;.dproj for &lt;dir&gt;\_D-RAG\&lt;base&gt;.sqlite.
-/// Not cached; see DRagLint.V154.SCHEMA.Support.</remarks>
+/// manifest section that owns the index, else &lt;dir&gt;\&lt;base&gt;.dproj for &lt;dir&gt;\_D-RAG\&lt;base&gt;.sqlite when
+/// it exists, else the project the index recorded (IndexRecordedProject). Not cached; see
+/// DRagLint.V154.SCHEMA.Support.</remarks>
 function SchemaRepositoryOf(const pStore: ISymbolStore): string;
+
+/// <summary>The project file an index recorded about itself: the .dproj beside its one program / package file.</summary>
+/// <param name="pDb">The index (.sqlite); opened read-only and closed again.</param>
+/// <returns>The expanded .dproj path when exactly one .dpr / .dpk of the index carries project settings (or, none
+/// carrying any, exactly one .dpr / .dpk is indexed) and the .dproj beside it exists; '' otherwise, also for a
+/// missing or unreadable index (never raised).</returns>
+/// <remarks>The last step of project resolution, after --project, the manifest and the _D-RAG convention: it lets a
+/// COPY of an index (no manifest section, outside its project's _D-RAG) still reach the project's defines and field
+/// repository, which the project-dependent rules need (1.67 TAILS167-LINT: a copy dropped them silently). Two
+/// candidates (an index widened over two programs) resolve to nothing rather than to a guess. Reads only the files
+/// and project_settings tables. Thread-safe (own connection).</remarks>
+function IndexRecordedProject(const pDb: string): string;
 
 /// <summary>Opens a field repository read-only for lint.</summary>
 /// <param name="pRepoFile">The repository file; '' = none.</param>
@@ -124,6 +137,7 @@ uses
   FireDAC.Stan.Error,
   DRagLint.Index.Manifest,
   DRagLint.Storage.SQLite,
+  DRagLint.Storage.FileMembership,
   DRagLint.FieldRepo.Schema,
   DRagLint.FieldRepo.SchemaFacts,
   DRagLint.FieldRepo.Locate,
@@ -1162,6 +1176,60 @@ begin
   VDir := ExtractFileDir(ExpandFileName(pDb));
   if SameText(ExtractFileName(VDir), DRAG_DIR) then
     Result := TPath.Combine(ExtractFileDir(VDir), ChangeFileExt(ExtractFileName(pDb), DPROJ_EXT));
+  { 1.67 TAILS167-LINT: a copy of an index is in no manifest and in no _D-RAG -- ask the index itself }
+  if (Result = '') or not TFile.Exists(ChangeFileExt(Result, DPROJ_EXT)) then
+    Result := IndexRecordedProject(pDb);
+end;
+
+function IndexRecordedProject(const pDb: string): string;
+const
+  { every .dpr / .dpk of the index, with whether the indexer stored project settings for it }
+  PROGRAM_FILES_SQL = 'SELECT f.path, EXISTS (SELECT 1 FROM project_settings p WHERE p.file_id = f.id) ' +
+    'FROM files f WHERE lower(f.path) LIKE ''%.dpr'' OR lower(f.path) LIKE ''%.dpk''';
+var
+  VConn: TFDConnection;
+  VQuery: TFDQuery;
+  VWithSettings, VAll: TArray<string>;
+  VPick: string;
+begin
+  Result := '';
+  if (pDb = '') or not TFile.Exists(pDb) then
+    Exit;
+  VWithSettings := nil;
+  VAll := nil;
+  VConn := TFDConnection.Create(nil);
+  VQuery := TFDQuery.Create(nil);
+  try
+    try
+      ConnectReadOnly(VConn, pDb);
+      VQuery.Connection := VConn;
+      VQuery.SQL.Text := PROGRAM_FILES_SQL;
+      VQuery.Open;
+      while not VQuery.Eof do
+      begin
+        VAll := VAll + [VQuery.Fields[0].AsString];
+        if VQuery.Fields[1].AsInteger <> 0 then
+          VWithSettings := VWithSettings + [VQuery.Fields[0].AsString];
+        VQuery.Next;
+      end;
+    except
+      { an unreadable index, or one without these tables, records no project: not a lint failure }
+      on E: Exception do
+        Exit('');
+    end;
+  finally
+    VQuery.Free;
+    VConn.Free;
+  end;
+  if Length(VWithSettings) = 1 then
+    VPick := VWithSettings[0]
+  else if (Length(VWithSettings) = 0) and (Length(VAll) = 1) then
+    VPick := VAll[0]
+  else
+    Exit;
+  VPick := ChangeFileExt(VPick, DPROJ_EXT);
+  if TFile.Exists(VPick) then
+    Result := ExpandFileName(VPick);
 end;
 
 function SchemaRepositoryOf(const pStore: ISymbolStore): string;

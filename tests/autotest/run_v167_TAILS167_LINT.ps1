@@ -102,10 +102,11 @@ try {
     $nC = @((Rules-Of $c.Out) | Where-Object { $_ -eq $sml }).Count; $nD = @((Rules-Of $d.Out) | Where-Object { $_ -eq $sml }).Count
     Check 'T1.4 without --project, schema-maxlen-drift finds the same repository through the recorded project' (($nD -gt 0) -and ($nD -eq $nC)) "with=$nC without=$nD err=[$($d.Err.Trim())]"
 
-    # a DB that records no project at all: a directory index of the same sources
-    $dirDb = Join-Path $WorkDir 'dironly\dir.sqlite'
-    New-Item -ItemType Directory -Force (Split-Path $dirDb) | Out-Null
-    $null = Invoke-Dl @('index', $cp.Dir, '--db', $dirDb)
+    # a DB that records no project at all: a directory index of the same units, without the program file
+    $dirSrc = Join-Path $WorkDir 'dironly\src'; $dirDb = Join-Path $WorkDir 'dironly\dir.sqlite'
+    New-Item -ItemType Directory -Force $dirSrc | Out-Null
+    Get-ChildItem $cp.Dir -Filter '*.pas' | ForEach-Object { Copy-Item $_.FullName $dirSrc }
+    $null = Invoke-Dl @('index', $dirSrc, '--db', $dirDb)
     $e = Invoke-Dl @('lint-all', '--db', $dirDb, '--rule', "$ifd,repo-visible-drift", '--json')
     Check 'T1.5 no project resolves (--json): stderr names both asked rules as not run' (($e.Err -match 'not run') -and ($e.Err -match [regex]::Escape($ifd)) -and ($e.Err -match 'repo-visible-drift')) "err=[$($e.Err.Trim())]"
     Check 'T1.5b control: stdout is still one JSON document' (Parses $e.Out)
@@ -114,6 +115,12 @@ try {
     Check 'T1.6 text mode: the summary line counts the 2 rules not run' ($sum -match '2 project rule\(s\) not run') "summary=[$sum]"
     $g = Invoke-Dl @('lint-all', '--db', $dirDb)
     Check 'T1.7 default run, no project: the note names the default-ON platform-divergent-define' (($g.Out + $g.Err) -match 'not run[^\r\n]*platform-divergent-define') (($g.Out + $g.Err) -split "`r?`n" | Where-Object { $_ -match 'not run' }) -join ' / '
+
+    $dirDb2 = Join-Path $WorkDir 'dirproj\dir2.sqlite'
+    New-Item -ItemType Directory -Force (Split-Path $dirDb2) | Out-Null
+    $null = Invoke-Dl @('index', $cp.Dir, '--db', $dirDb2)
+    $k = Invoke-Dl @('lint-all', '--db', $dirDb2, '--rule', $ifd, '--json')
+    Check 'T1.10 a directory index holding exactly one program file (its .dproj beside it) resolves to that project' ((Rules-Of $k.Out) -contains $ifd) "rules=[$((Rules-Of $k.Out) -join ',')] err=[$($k.Err.Trim())]"
 
     $nr = New-Project 'norepo' $false
     $h = Invoke-Dl @('lint-all', '--db', $nr.Db, '--rule', 'repo-visible-drift', '--json')
