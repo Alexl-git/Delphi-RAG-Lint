@@ -131,7 +131,7 @@ begin
     IndexFx(Fc);
     var P: TRnPlan:= PlanSymbol(Fc, 'FcMain.TFcForm.BtnGo', 'BtnRun');
     FRec.Add('f1 0 undecided', P.Decided, P.Raw);
-    FRec.Add('f1 3 form edits: object, Prop = Name, inherited', P.EditsIn('.dfm') = 3, P.Raw);
+    FRec.Add('f1 3 form edits: object, Prop = Name, inherited', P.EditsIn('.dfm') = 3, P.Raw);  // dl:ok magic-literal@a27e -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
     var A: TDLProcResult:= ApplySymbol(Fc, 'FcMain.TFcForm.BtnGo', 'BtnRun');
     FRec.Add('f2 applies, exit 0', A.ExitCode = 0, A.Both);
     var M: string:= TextOf(Fc, 'FcMain.dfm');
@@ -160,7 +160,7 @@ begin
     P:= PlanSymbol(Fc, 'FcList.TFcList.BtnI', 'BtnJ');
     var OnLine3: Integer:= 0;
     for var I: Integer:= 0 to High(P.EditFiles) do
-      if P.EditFiles[I].EndsWith('FcList.dfm', True) and (P.EditLines[I] = 3) then
+      if P.EditFiles[I].EndsWith('FcList.dfm', True) and (P.EditLines[I] = 3) then  // dl:ok magic-literal@66c2 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
         Inc(OnLine3);
     FRec.Add('n3 a plain list value is a form edit, not refused', P.Decided and (OnLine3 = 1), P.Raw);
     TT3s4.PutAscii(Fc.Src + '\Stray.dfm', TT3s4.Lines(['object Stray: TNobodyKnows', '  object BtnGo: TButton', '  end', 'end']));

@@ -38,12 +38,12 @@ uses
   System.Generics.Collections,
   DRagLint.Core.Interfaces,
   DRagLint.Storage.SQLite,
-  DRagLint.Index.Freshness,
-  DRagLint.Storage.FileMembership,
-  DRagLint.Index.Manifest,
-  DRagLint.Project.Coherence,
-  DRagLint.Refactor.MultiProjectRename,
-  DRagLint.Refactor.TextEdit,
+  DRagLint.Index.Freshness,  // dl:ok used-unit-not-resolvable@ed97 -- REVIEWED 2026-12-05 DTEST3: engine unit found through DLTester1 search path (src), not a .dpr member; the tester builds and links it
+  DRagLint.Storage.FileMembership,  // dl:ok used-unit-not-resolvable@b5dc -- REVIEWED 2026-12-05 DTEST3: engine unit found through DLTester1 search path (src), not a .dpr member; the tester builds and links it
+  DRagLint.Index.Manifest,  // dl:ok used-unit-not-resolvable@1a28 -- REVIEWED 2026-12-05 DTEST3: engine unit found through DLTester1 search path (src), not a .dpr member; the tester builds and links it
+  DRagLint.Project.Coherence,  // dl:ok used-unit-not-resolvable@dc5a -- REVIEWED 2026-12-05 DTEST3: engine unit found through DLTester1 search path (src), not a .dpr member; the tester builds and links it
+  DRagLint.Refactor.MultiProjectRename,  // dl:ok used-unit-not-resolvable@09eb -- REVIEWED 2026-12-05 DTEST3: engine unit found through DLTester1 search path (src), not a .dpr member; the tester builds and links it
+  DRagLint.Refactor.TextEdit,  // dl:ok used-unit-not-resolvable@4f10 -- REVIEWED 2026-12-05 DTEST3: engine unit found through DLTester1 search path (src), not a .dpr member; the tester builds and links it
   DLT.Process,
   DLT.T3s1.Common,
   DLT.T3s4.Common;
@@ -58,11 +58,11 @@ const
   WG_USE_LINE = 2;
   WG_USE_COL = 7;
   TOUCH_AHEAD_SEC = 10;
-  REAL_DB = 'C:\Projects\DB\ORM3\CLIENT\_D-RAG\Micronite2027.sqlite';  // dl-hyg:ok read-only stat of a real project DB for the runner's Z1 check; never opened
+  REAL_DB = 'C:\Projects\DB\ORM3\CLIENT\_D-RAG\Micronite2027.sqlite';  // dl-hyg:ok read-only stat of a real project DB for the runner's Z1 check; never opened  // dl:ok hardcoded-absolute-path@8ed2 -- REVIEWED 2026-12-05 DTEST3: fixture manifest JSON text naming the scratch lab folder; inert text the engine reads back, no machine path is probed
 
 type
   /// <summary>The harness state: the work folder (with a trailing backslash), the engine, the key=value answers.</summary>
-  TH = class
+  TH = class  // dl:ok high-response@c96f -- REVIEWED 2026-12-05 DTEST3: the runner harness body (RenameOwnersHarness.dpr) ported as ONE class; its key=value state is shared by every probe, splitting it would only scatter that state
   strict private
     FW: string;
     FShared: string;
@@ -369,10 +369,10 @@ end;
 
 procedure TH.LibraryMemberChecks;
 begin
-  var Kept: TArray<string>:= ProjectOwnedMembers(['C:\P\App\Main.pas', 'c:/projects/arrayhelper/ArrayHelper.pas', 'C:\Projects\ArrayHelperX\Y.pas'], ['C:\Projects\ArrayHelper', 'C:\Lib\']);
+  var Kept: TArray<string>:= ProjectOwnedMembers(['C:\P\App\Main.pas', 'c:/projects/arrayhelper/ArrayHelper.pas', 'C:\Projects\ArrayHelperX\Y.pas'], ['C:\Projects\ArrayHelper', 'C:\Lib\']);  // dl:ok hardcoded-absolute-path@b4a6 -- REVIEWED 2026-12-05 DTEST3: fixture manifest JSON text naming the scratch lab folder; inert text the engine reads back, no machine path is probed
   Put('lm.count', IntToStr(Length(Kept)));
   Put('lm.kept', string.Join(',', Kept));
-  Put('lm.noroots', IntToStr(Length(ProjectOwnedMembers(['C:\P\App\Main.pas', 'C:\Lib\X.pas'], nil))));
+  Put('lm.noroots', IntToStr(Length(ProjectOwnedMembers(['C:\P\App\Main.pas', 'C:\Lib\X.pas'], nil))));  // dl:ok hardcoded-absolute-path@c965 -- REVIEWED 2026-12-05 DTEST3: fixture manifest JSON text naming the scratch lab folder; inert text the engine reads back, no machine path is probed
 end;
 
 procedure TH.RebuildChecks;
@@ -434,7 +434,7 @@ begin
   W(Wd + '\shared\uShared.pas', U);
   W(Wd + '\twin\uShared.pas', U);
   W(Wd + '\A\A.dpr', ['program A;', '', 'uses', '  uShared in ''..\shared\uShared.pas'';', '', 'begin', 'end.']);
-  for var N: Integer:= 1 to 5 do
+  for var N: Integer:= 1 to 5 do  // dl:ok magic-literal@815f -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
     W(Wd + '\many\uMany' + IntToStr(N) + '.pas', ['unit uMany' + IntToStr(N) + ';', '', 'interface', '', 'implementation', '', 'end.']);
   W(Wd + '\T\T.dpr', ['program T;', '', 'uses', '  uShared in ''..\twin\uShared.pas'';', '', 'begin', 'end.']);
   W(Wd + '\M\M.dpr', ['program M;', '', 'uses', '  uM in ''uM.pas'';', '', 'begin', 'end.']);
@@ -465,19 +465,19 @@ begin
   for var C: string in ['N_preview', 'N_apply', 'N_noop'] do
     TFile.Copy(Wd + '\N.sqlite', Wd + '\' + C + '.sqlite');
   var Junk: TBytes;
-  SetLength(Junk, 64);
-  FillChar(Junk[0], 64, $FF);
+  SetLength(Junk, 64);  // dl:ok magic-literal@b5de -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+  FillChar(Junk[0], 64, $FF);  // dl:ok magic-literal@e79b -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
   TFile.WriteAllBytes(Wd + '\bad.sqlite', Junk);
   var J: string:= Jw(Wd);
   W(Wd + '\owners.json', ['{ "indexes": { "sections": [',
-    '  { "name": "A",   "include": ["' + J + '\\A\\A.dpr"], "db": "' + J + '\\A.sqlite" },',
-    '  { "name": "T",   "include": ["' + J + '\\T\\T.dpr"], "db": "' + J + '\\T.sqlite" },',
+    '  { "name": "A",   "include": ["' + J + '\\A\\A.dpr"], "db": "' + J + '\\A.sqlite" },',  // dl:ok hardcoded-absolute-path@4754 -- REVIEWED 2026-12-05 DTEST3: fixture manifest JSON text naming the scratch lab folder; inert text the engine reads back, no machine path is probed
+    '  { "name": "T",   "include": ["' + J + '\\T\\T.dpr"], "db": "' + J + '\\T.sqlite" },',  // dl:ok hardcoded-absolute-path@3796 -- REVIEWED 2026-12-05 DTEST3: fixture manifest JSON text naming the scratch lab folder; inert text the engine reads back, no machine path is probed
     '  { "name": "LIB", "source": "registry-libraries", "platforms": ["Win64"], "db": "' + J + '\\LIB.sqlite" }', ']}}']);
   W(Wd + '\unknown.json', ['{ "indexes": { "sections": [',
-    '  { "name": "A",   "include": ["' + J + '\\A\\A.dpr"], "db": "' + J + '\\A.sqlite" },',
-    '  { "name": "A2",  "include": ["' + J + '\\A\\A.dpr"], "db": "' + UpperCase(J) + '\\A.SQLITE" },',
-    '  { "name": "BAD", "include": ["' + J + '\\T\\T.dpr"], "db": "' + J + '\\bad.sqlite" },',
-    '  { "name": "MISS", "include": ["' + J + '\\T\\T.dpr"], "db": "' + J + '\\never-built.sqlite" }', ']}}']);
+    '  { "name": "A",   "include": ["' + J + '\\A\\A.dpr"], "db": "' + J + '\\A.sqlite" },',  // dl:ok hardcoded-absolute-path@4754 -- REVIEWED 2026-12-05 DTEST3: fixture manifest JSON text naming the scratch lab folder; inert text the engine reads back, no machine path is probed
+    '  { "name": "A2",  "include": ["' + J + '\\A\\A.dpr"], "db": "' + UpperCase(J) + '\\A.SQLITE" },',  // dl:ok hardcoded-absolute-path@49d0 -- REVIEWED 2026-12-05 DTEST3: fixture manifest JSON text naming the scratch lab folder; inert text the engine reads back, no machine path is probed
+    '  { "name": "BAD", "include": ["' + J + '\\T\\T.dpr"], "db": "' + J + '\\bad.sqlite" },',  // dl:ok hardcoded-absolute-path@f589 -- REVIEWED 2026-12-05 DTEST3: fixture manifest JSON text naming the scratch lab folder; inert text the engine reads back, no machine path is probed
+    '  { "name": "MISS", "include": ["' + J + '\\T\\T.dpr"], "db": "' + J + '\\never-built.sqlite" }', ']}}']);  // dl:ok hardcoded-absolute-path@d104 -- REVIEWED 2026-12-05 DTEST3: fixture manifest JSON text naming the scratch lab folder; inert text the engine reads back, no machine path is probed
 end;
 
 function Eq(const pA, pB: string): Boolean;
@@ -490,6 +490,126 @@ begin
   Result:= (if TFile.Exists(pPath) then IntToStr(TFile.GetSize(pPath)) + '|' + IntToStr(TFile.GetLastWriteTimeUtc(pPath).ToUnix) else 'absent');
 end;
 
+/// <summary>The runner's membership (M) and owner-discovery (O) checks.</summary>
+procedure AddOwnerChecks(pRec: TC4Rec; H: TH; const pWd: string);
+begin
+  var ADpr: string:= pWd + '\A\A.dpr';
+  pRec.Add('M1 the DB whose closure holds the file is a member', H.K('A') = 'member', H.K('A') + ' ' + H.K('A.reason'));
+  pRec.Add('M2 ... also when the caller spells the path in another case', H.K('A_upper') = 'member', H.K('A_upper'));
+  pRec.Add('M3 same unit NAME at another path is not a member', H.K('T') = 'notmember', H.K('T'));
+  pRec.Add('M4 an unopenable DB is unknown, not notmember', H.K('bad') = 'unknown', H.K('bad'));
+  pRec.Add('M5 ... and says why', H.K('bad.reason') <> '', H.K('bad.reason'));
+  pRec.Add('M6 a DB file that does not exist is unknown', H.K('missing') = 'unknown', H.K('missing'));
+  pRec.Add('M7 ... with reason "db file not found"', H.K('missing.reason') = 'db file not found', H.K('missing.reason'));
+  pRec.Add('M8 a definite answer carries no reason', (H.K('A.reason') = '') and (H.K('T.reason') = ''));
+  pRec.Add('M9 a DB mid --rebuild (rows cleared, walk not completed) is unknown, not notmember', H.K('A_rebuilding') = 'unknown', H.K('A_rebuilding') + ' ' + H.K('A_rebuilding.reason'));
+  pRec.Add('M10 ... and says the rebuild is in progress', C4Rx(H.K('A_rebuilding.reason'), 'rebuild'), H.K('A_rebuilding.reason'));
+  pRec.Add('M11 positive control: a completed index run makes it a member again', (H.K('A_rebuild.reindexed') = 'TRUE') and (H.K('A_rebuilt') = 'member'),
+    H.K('A_rebuild.reindexed') + ' ' + H.K('A_rebuilt') + ' ' + H.K('A_rebuilt.reason'));
+  pRec.Add('O1 every manifest DB for the platform is probed', H.K('probed') = '3', H.K('probed'));
+  pRec.Add('O2 owners by full path, plan order (twin T excluded)', H.K('owners') = 'A,LIB', H.K('owners'));
+  pRec.Add('O3 a library owner is kept and marked library', H.K('owner_kinds') = 'project,library', H.K('owner_kinds'));
+  pRec.Add('O4 the project owner carries its project file', Eq(H.K('owner_projfile.0'), ADpr), H.K('owner_projfile.0'));
+  pRec.Add('O5 a library owner has no project file', H.K('owner_projfile.1') = '', H.K('owner_projfile.1'));
+  pRec.Add('O6 nothing unknown when every DB opened', H.K('unknown_count') = '0', H.K('unknown_count'));
+  pRec.Add('O7 the preferred DB is listed first', H.K('owners_pref') = 'LIB,A', H.K('owners_pref'));
+  pRec.Add('O8 the same DB under two spellings is probed once', H.K('u.probed') = '2', H.K('u.probed'));
+  pRec.Add('O9 ... and owns once', H.K('u.owners') = 'A', H.K('u.owners'));
+  pRec.Add('O10 an unreadable DB is reported unknown, not dropped', H.K('u.unknown_count') = '1', H.K('u.unknown_count'));
+  pRec.Add('O11 ... as "dbpath: reason"', StartsText(pWd + '\bad.sqlite: ', H.K('u.unknown.0')) and (H.K('u.unknown.0').Length > (pWd + '\bad.sqlite: ').Length), H.K('u.unknown.0'));
+  pRec.Add('O12 a configured DB whose file does not exist is NOT unknown (Ruling 14)', (H.K('u.unknown_count') = '1') and (H.K('u.probed') = '2'),
+    H.K('u.unknown_count') + ' ' + H.K('u.probed'));
+  pRec.Add('O13 ... it is listed unindexed as "section (dbpath)"', (H.K('u.unindexed_count') = '1') and Eq(H.K('u.unindexed.0'), 'MISS (' + pWd + '\never-built.sqlite)'),
+    H.K('u.unindexed_count') + ' ' + H.K('u.unindexed.0'));
+  pRec.Add('O14 ... and the probe did not create it', not TFile.Exists(pWd + '\never-built.sqlite'));
+  pRec.Add('O15 every DB present -> nothing unindexed', H.K('unindexed_count') = '0', H.K('unindexed_count'));
+end;
+
+/// <summary>The runner's ChangedFilePaths (C) and RefreshOwner (R) checks.</summary>
+procedure AddRefreshChecks(pRec: TC4Rec; H: TH; const pWd: string);
+begin
+  var Shared: string:= pWd + '\shared\uShared.pas';
+  var ADpr: string:= pWd + '\A\A.dpr';
+  pRec.Add('C1 a just-built DB has no changed files', H.K('r.changed_fresh') = '0', H.K('r.changed_fresh'));
+  pRec.Add('C2 after an edit, the edited file is listed', H.K('r.changed_before') = '1', H.K('r.changed_before'));
+  pRec.Add('C3 ... by its full path', Eq(H.K('r.changed_before.0'), Shared), H.K('r.changed_before.0'));
+  pRec.Add('C4 the FULL list: 5 of 5 changed files', H.K('m.changed') = '5', H.K('m.changed'));
+  pRec.Add('C5 ... same count as the probe, which keeps only 3 examples', (H.K('m.probe_changed') = '5') and (H.K('m.probe_examples') = '3'), H.K('m.probe_changed') + '/' + H.K('m.probe_examples'));
+  pRec.Add('R1 a fresh owner is fresh', H.K('r.fresh') = 'fresh', H.K('r.fresh') + ' ' + H.K('r.fresh.reason'));
+  pRec.Add('R2 ... with no reason and no reindex', (H.K('r.fresh.reason') = '') and (H.K('r.fresh.reindex_calls') = '0'), H.K('r.fresh.reason') + ' calls=' + H.K('r.fresh.reindex_calls'));
+  pRec.Add('R3 a stale owner is reindexed (fresh_after=reindexed)', H.K('r.stale') = 'reindexed', H.K('r.stale') + ' ' + H.K('r.stale.reason'));
+  pRec.Add('R4 ... once, as index --project <projectFile> --db <db>', (H.K('r.stale.reindex_calls') = '1') and Eq(H.K('r.stale.args'), ADpr + '|' + pWd + '\A.sqlite'),
+    'calls=' + H.K('r.stale.reindex_calls') + ' args=' + H.K('r.stale.args'));
+  pRec.Add('R5 ... and ChangedFilePaths is empty afterwards', H.K('r.changed_after') = '0', H.K('r.changed_after'));
+  pRec.Add('R6 an unopenable DB is unverified', H.K('r.bad') = 'unverified', H.K('r.bad'));
+  pRec.Add('R7 ... with the error as reason, and is never reindexed', (H.K('r.bad.reason') <> '') and (H.K('r.bad.reindex_calls') = '0'), H.K('r.bad.reason') + ' calls=' + H.K('r.bad.reindex_calls'));
+  pRec.Add('R8 a DB file that does not exist is unverified, not created', (H.K('r.missing') = 'unverified') and (H.K('r.missing.reindex_calls') = '0') and not TFile.Exists(pWd + '\missing.sqlite'),
+    H.K('r.missing') + ' calls=' + H.K('r.missing.reindex_calls'));
+  pRec.Add('R9 a folder DB (no project file) is unverified', H.K('r.folder') = 'unverified', H.K('r.folder'));
+  pRec.Add('R10 ... with the exact reason, and is never reindexed', (H.K('r.folder.reason') = 'no project file -- folder DBs are not reindexed by a rename') and (H.K('r.folder.reindex_calls') = '0'),
+    H.K('r.folder.reason') + ' calls=' + H.K('r.folder.reindex_calls'));
+  pRec.Add('R11 a reindex that reports failure leaves it unverified', (H.K('r.fail') = 'unverified') and Eq(H.K('r.fail.reason'), 'reindex failed: index --project ' + ADpr), H.K('r.fail') + ' ' + H.K('r.fail.reason'));
+  pRec.Add('R12 a reindex that changes nothing: still stale, named, with the --rebuild hint (M5)', (H.K('r.noop') = 'unverified') and
+    Eq(H.K('r.noop.reason'), 'still stale after reindex: ' + Shared + ' -- if this DB was once widened by a folder index, rebuild it: drag-lint index --project ' + ADpr + ' --db ' + pWd + '\A_noop.sqlite --rebuild'),
+    H.K('r.noop') + ' ' + H.K('r.noop.reason'));
+  pRec.Add('R13 a DB without its completed-run stamp is stale, not fresh', (H.K('r.nostamp') = 'unverified') and (H.K('r.nostamp.reindex_calls') = '1') and
+    Eq(H.K('r.nostamp.reason'), 'still stale after reindex: index carries no indexed_at_unix stamp -- if this DB was once widened by a folder index, rebuild it: drag-lint index --project ' + ADpr + ' --db ' + pWd + '\A_nostamp.sqlite --rebuild'),
+    H.K('r.nostamp') + ' calls=' + H.K('r.nostamp.reindex_calls') + ' ' + H.K('r.nostamp.reason'));
+  pRec.Add('R14 a PREVIEW (no reindex callback) reports a stale owner stale (Ruling 12)', H.K('r.preview') = 'stale', H.K('r.preview') + ' ' + H.K('r.preview.reason'));
+  pRec.Add('R15 ... with its changed-file count, and never reindexes', (H.K('r.preview.reason') = '1 changed file(s)') and (H.K('r.preview.reindex_calls') = '0'),
+    H.K('r.preview.reason') + ' calls=' + H.K('r.preview.reindex_calls'));
+  pRec.Add('R16 ... and the owner DB size+mtime are unchanged', H.K('r.preview.db_unchanged') = 'TRUE', H.K('r.preview.db_unchanged'));
+  pRec.Add('R17 a stale folder DB in a preview is unverified, as on an apply', (H.K('r.previewfolder') = 'unverified') and (H.K('r.previewfolder.reason') = 'no project file -- folder DBs are not reindexed by a rename'),
+    H.K('r.previewfolder') + ' ' + H.K('r.previewfolder.reason'));
+  var TDpr: string:= pWd + '\T\T.dpr';
+  var MDprojF: string:= pWd + '\M\M.dproj';
+  var Late: string:= pWd + '\M\uLate.pas';
+  pRec.Add('R18 an index stamped with ANOTHER project''s tag is unverified, never reindexed, with the exact reason', (H.K('r.wrongtag') = 'unverified') and (H.K('r.wrongtag.reindex_calls') = '0') and
+    Eq(H.K('r.wrongtag.reason'), 'index was built from project A, not T.dpr -- rebuild it: drag-lint index --project ' + TDpr + ' --db ' + pWd + '\A_tag.sqlite --rebuild'),
+    H.K('r.wrongtag') + ' calls=' + H.K('r.wrongtag.reindex_calls') + ' ' + H.K('r.wrongtag.reason'));
+  pRec.Add('R19 a .dproj member missing from the index: a PREVIEW reports it stale, names it, never reindexes, writes nothing', (H.K('r.member') = 'stale') and (H.K('r.member.reindex_calls') = '0') and
+    (H.K('r.member.db_unchanged') = 'TRUE') and Eq(H.K('r.member.reason'), '1 project member(s) not in the index: ' + Late),
+    H.K('r.member') + ' calls=' + H.K('r.member.reindex_calls') + ' unchanged=' + H.K('r.member.db_unchanged') + ' ' + H.K('r.member.reason'));
+  pRec.Add('R20 ... an APPLY reindexes it once and the owner is reindexed', (H.K('r.memberapply') = 'reindexed') and (H.K('r.memberapply.reindex_calls') = '1'),
+    H.K('r.memberapply') + ' calls=' + H.K('r.memberapply.reindex_calls') + ' ' + H.K('r.memberapply.reason'));
+  pRec.Add('R21 an EMPTY project_tag (pre-stamp index) is not a mismatch: fresh, no reindex', (H.K('r.notag') = 'fresh') and (H.K('r.notag.reindex_calls') = '0') and (H.K('r.notag.reason') = ''),
+    H.K('r.notag') + ' calls=' + H.K('r.notag.reindex_calls') + ' ' + H.K('r.notag.reason'));
+  pRec.Add('R22 a reindex that still leaves the member out: unverified, with the rebuild hint', (H.K('r.membernoop') = 'unverified') and (H.K('r.membernoop.reindex_calls') = '1') and
+    Eq(H.K('r.membernoop.reason'), 'still missing after reindex: 1 project member(s) not in the index: ' + Late + ' -- rebuild it: drag-lint index --project ' + MDprojF + ' --db ' + pWd + '\M_noop.sqlite --rebuild'),
+    H.K('r.membernoop') + ' calls=' + H.K('r.membernoop.reindex_calls') + ' ' + H.K('r.membernoop.reason'));
+  var NDpr: string:= pWd + '\N\N.dpr';
+  var Trans: string:= pWd + '\N\uTrans.pas';
+  pRec.Add('R23 a unit reached only through a member''s uses, missing from the index: a PREVIEW reports it stale, names it, never reindexes, writes nothing', (H.K('r.trans') = 'stale') and
+    (H.K('r.trans.reindex_calls') = '0') and (H.K('r.trans.db_unchanged') = 'TRUE') and Eq(H.K('r.trans.reason'), '1 project member(s) not in the index: ' + Trans),
+    H.K('r.trans') + ' calls=' + H.K('r.trans.reindex_calls') + ' unchanged=' + H.K('r.trans.db_unchanged') + ' ' + H.K('r.trans.reason'));
+  pRec.Add('R24 ... an APPLY reindexes it once and the owner is reindexed', (H.K('r.transapply') = 'reindexed') and (H.K('r.transapply.reindex_calls') = '1'),
+    H.K('r.transapply') + ' calls=' + H.K('r.transapply.reindex_calls') + ' ' + H.K('r.transapply.reason'));
+  pRec.Add('R25 a reindex that still leaves it out: unverified, with the rebuild hint', (H.K('r.transnoop') = 'unverified') and (H.K('r.transnoop.reindex_calls') = '1') and
+    Eq(H.K('r.transnoop.reason'), 'still missing after reindex: 1 project member(s) not in the index: ' + Trans + ' -- rebuild it: drag-lint index --project ' + NDpr + ' --db ' + pWd + '\N_noop.sqlite --rebuild'),
+    H.K('r.transnoop') + ' calls=' + H.K('r.transnoop.reindex_calls') + ' ' + H.K('r.transnoop.reason'));
+end;
+
+/// <summary>The runner's write-guard (G), one-file-two-spellings (P), at-write (AW) and library-member (LM) checks.</summary>
+procedure AddWriteChecks(pRec: TC4Rec; H: TH);
+begin
+  pRec.Add('G1 every edit still holds its expected text: not stale', H.K('wg.fresh') = 'ok', H.K('wg.fresh'));
+  pRec.Add('G2 ONE edit''s line moved on disk: the set is stale', H.K('wg.moved') = 'stale', H.K('wg.moved'));
+  pRec.Add('G3 ... and the stale edit is named (file:line)', H.K('wg.moved.at') = 'wg2.pas:2', H.K('wg.moved.at'));
+  pRec.Add('G4 a file that no longer exists is stale', H.K('wg.gone') = 'stale', H.K('wg.gone'));
+  pRec.Add('P1 MergeEdits: the duplicate folds, the edit only B has survives', (H.K('wc.why') = '[]') and (H.K('wc.merged') = '2'), 'why=' + H.K('wc.why') + ' merged=' + H.K('wc.merged'));
+  pRec.Add('P2 ... and every merged edit carries ONE spelling (the --file one)', H.K('wc.one_spelling') = 'TRUE', H.K('wc.one_spelling'));
+  pRec.Add('P3 Apply: two spellings are one file group (1 file touched)', H.K('wc.touched') = '1', H.K('wc.touched'));
+  pRec.Add('P4 ... both edits written', H.K('wc.text_ok') = 'TRUE', H.K('wc.text_ok'));
+  pRec.Add('P5 ... and the .bak is the ORIGINAL bytes, written once', H.K('wc.bak_is_original') = 'TRUE', H.K('wc.bak_is_original'));
+  pRec.Add('P6 RefusalOf: overlapping deletes under two spellings are refused', H.K('wc.overlap_refused') = 'TRUE', H.K('wc.overlap_refused'));
+  pRec.Add('AW1 batch: only the stale plan is dropped, the other''s edits kept', H.K('aw.batch') = '1|1|1|01', H.K('aw.batch'));
+  pRec.Add('AW2 single fix: one stale plan drops EVERY plan of the run, no edit kept', H.K('aw.single') = '2|0|1|11', H.K('aw.single'));
+  pRec.Add('AW3 ... the collateral plan says why it was not written', C4Rx(H.K('aw.single.reason0'), 'all-or-nothing'), H.K('aw.single.reason0'));
+  pRec.Add('AW4 ... and carries no edits', H.K('aw.single.edits0') = '0', H.K('aw.single.edits0'));
+  pRec.Add('LM1 the member under a library root (any case / slash) is dropped, the rest kept', H.K('lm.count') = '2', H.K('lm.count') + ' [' + H.K('lm.kept') + ']');
+  pRec.Add('LM2 ... a sibling folder sharing the root''s prefix is NOT library', H.K('lm.kept') = 'C:\P\App\Main.pas,C:\Projects\ArrayHelperX\Y.pas', H.K('lm.kept'));  // dl:ok hardcoded-absolute-path@32ea -- REVIEWED 2026-12-05 DTEST3: fixture manifest JSON text naming the scratch lab folder; inert text the engine reads back, no machine path is probed
+  pRec.Add('LM3 no library roots: every member kept (positive control)', H.K('lm.noroots') = '2', H.K('lm.noroots'));
+end;
 procedure TDLT3s4RenameOwnersHarnessTest.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
@@ -508,111 +628,9 @@ begin
         Ex:= E.ClassName + ': ' + E.Message;
     end;
     FRec.Add('H1 harness ran to completion', Done, Ex);
-    var Shared: string:= Wd + '\shared\uShared.pas';
-    var ADpr: string:= Wd + '\A\A.dpr';
-    FRec.Add('M1 the DB whose closure holds the file is a member', H.K('A') = 'member', H.K('A') + ' ' + H.K('A.reason'));
-    FRec.Add('M2 ... also when the caller spells the path in another case', H.K('A_upper') = 'member', H.K('A_upper'));
-    FRec.Add('M3 same unit NAME at another path is not a member', H.K('T') = 'notmember', H.K('T'));
-    FRec.Add('M4 an unopenable DB is unknown, not notmember', H.K('bad') = 'unknown', H.K('bad'));
-    FRec.Add('M5 ... and says why', H.K('bad.reason') <> '', H.K('bad.reason'));
-    FRec.Add('M6 a DB file that does not exist is unknown', H.K('missing') = 'unknown', H.K('missing'));
-    FRec.Add('M7 ... with reason "db file not found"', H.K('missing.reason') = 'db file not found', H.K('missing.reason'));
-    FRec.Add('M8 a definite answer carries no reason', (H.K('A.reason') = '') and (H.K('T.reason') = ''));
-    FRec.Add('M9 a DB mid --rebuild (rows cleared, walk not completed) is unknown, not notmember', H.K('A_rebuilding') = 'unknown', H.K('A_rebuilding') + ' ' + H.K('A_rebuilding.reason'));
-    FRec.Add('M10 ... and says the rebuild is in progress', C4Rx(H.K('A_rebuilding.reason'), 'rebuild'), H.K('A_rebuilding.reason'));
-    FRec.Add('M11 positive control: a completed index run makes it a member again', (H.K('A_rebuild.reindexed') = 'TRUE') and (H.K('A_rebuilt') = 'member'),
-      H.K('A_rebuild.reindexed') + ' ' + H.K('A_rebuilt') + ' ' + H.K('A_rebuilt.reason'));
-    FRec.Add('O1 every manifest DB for the platform is probed', H.K('probed') = '3', H.K('probed'));
-    FRec.Add('O2 owners by full path, plan order (twin T excluded)', H.K('owners') = 'A,LIB', H.K('owners'));
-    FRec.Add('O3 a library owner is kept and marked library', H.K('owner_kinds') = 'project,library', H.K('owner_kinds'));
-    FRec.Add('O4 the project owner carries its project file', Eq(H.K('owner_projfile.0'), ADpr), H.K('owner_projfile.0'));
-    FRec.Add('O5 a library owner has no project file', H.K('owner_projfile.1') = '', H.K('owner_projfile.1'));
-    FRec.Add('O6 nothing unknown when every DB opened', H.K('unknown_count') = '0', H.K('unknown_count'));
-    FRec.Add('O7 the preferred DB is listed first', H.K('owners_pref') = 'LIB,A', H.K('owners_pref'));
-    FRec.Add('O8 the same DB under two spellings is probed once', H.K('u.probed') = '2', H.K('u.probed'));
-    FRec.Add('O9 ... and owns once', H.K('u.owners') = 'A', H.K('u.owners'));
-    FRec.Add('O10 an unreadable DB is reported unknown, not dropped', H.K('u.unknown_count') = '1', H.K('u.unknown_count'));
-    FRec.Add('O11 ... as "dbpath: reason"', StartsText(Wd + '\bad.sqlite: ', H.K('u.unknown.0')) and (H.K('u.unknown.0').Length > (Wd + '\bad.sqlite: ').Length), H.K('u.unknown.0'));
-    FRec.Add('O12 a configured DB whose file does not exist is NOT unknown (Ruling 14)', (H.K('u.unknown_count') = '1') and (H.K('u.probed') = '2'),
-      H.K('u.unknown_count') + ' ' + H.K('u.probed'));
-    FRec.Add('O13 ... it is listed unindexed as "section (dbpath)"', (H.K('u.unindexed_count') = '1') and Eq(H.K('u.unindexed.0'), 'MISS (' + Wd + '\never-built.sqlite)'),
-      H.K('u.unindexed_count') + ' ' + H.K('u.unindexed.0'));
-    FRec.Add('O14 ... and the probe did not create it', not TFile.Exists(Wd + '\never-built.sqlite'));
-    FRec.Add('O15 every DB present -> nothing unindexed', H.K('unindexed_count') = '0', H.K('unindexed_count'));
-    FRec.Add('C1 a just-built DB has no changed files', H.K('r.changed_fresh') = '0', H.K('r.changed_fresh'));
-    FRec.Add('C2 after an edit, the edited file is listed', H.K('r.changed_before') = '1', H.K('r.changed_before'));
-    FRec.Add('C3 ... by its full path', Eq(H.K('r.changed_before.0'), Shared), H.K('r.changed_before.0'));
-    FRec.Add('C4 the FULL list: 5 of 5 changed files', H.K('m.changed') = '5', H.K('m.changed'));
-    FRec.Add('C5 ... same count as the probe, which keeps only 3 examples', (H.K('m.probe_changed') = '5') and (H.K('m.probe_examples') = '3'), H.K('m.probe_changed') + '/' + H.K('m.probe_examples'));
-    FRec.Add('R1 a fresh owner is fresh', H.K('r.fresh') = 'fresh', H.K('r.fresh') + ' ' + H.K('r.fresh.reason'));
-    FRec.Add('R2 ... with no reason and no reindex', (H.K('r.fresh.reason') = '') and (H.K('r.fresh.reindex_calls') = '0'), H.K('r.fresh.reason') + ' calls=' + H.K('r.fresh.reindex_calls'));
-    FRec.Add('R3 a stale owner is reindexed (fresh_after=reindexed)', H.K('r.stale') = 'reindexed', H.K('r.stale') + ' ' + H.K('r.stale.reason'));
-    FRec.Add('R4 ... once, as index --project <projectFile> --db <db>', (H.K('r.stale.reindex_calls') = '1') and Eq(H.K('r.stale.args'), ADpr + '|' + Wd + '\A.sqlite'),
-      'calls=' + H.K('r.stale.reindex_calls') + ' args=' + H.K('r.stale.args'));
-    FRec.Add('R5 ... and ChangedFilePaths is empty afterwards', H.K('r.changed_after') = '0', H.K('r.changed_after'));
-    FRec.Add('R6 an unopenable DB is unverified', H.K('r.bad') = 'unverified', H.K('r.bad'));
-    FRec.Add('R7 ... with the error as reason, and is never reindexed', (H.K('r.bad.reason') <> '') and (H.K('r.bad.reindex_calls') = '0'), H.K('r.bad.reason') + ' calls=' + H.K('r.bad.reindex_calls'));
-    FRec.Add('R8 a DB file that does not exist is unverified, not created', (H.K('r.missing') = 'unverified') and (H.K('r.missing.reindex_calls') = '0') and not TFile.Exists(Wd + '\missing.sqlite'),
-      H.K('r.missing') + ' calls=' + H.K('r.missing.reindex_calls'));
-    FRec.Add('R9 a folder DB (no project file) is unverified', H.K('r.folder') = 'unverified', H.K('r.folder'));
-    FRec.Add('R10 ... with the exact reason, and is never reindexed', (H.K('r.folder.reason') = 'no project file -- folder DBs are not reindexed by a rename') and (H.K('r.folder.reindex_calls') = '0'),
-      H.K('r.folder.reason') + ' calls=' + H.K('r.folder.reindex_calls'));
-    FRec.Add('R11 a reindex that reports failure leaves it unverified', (H.K('r.fail') = 'unverified') and Eq(H.K('r.fail.reason'), 'reindex failed: index --project ' + ADpr), H.K('r.fail') + ' ' + H.K('r.fail.reason'));
-    FRec.Add('R12 a reindex that changes nothing: still stale, named, with the --rebuild hint (M5)', (H.K('r.noop') = 'unverified') and
-      Eq(H.K('r.noop.reason'), 'still stale after reindex: ' + Shared + ' -- if this DB was once widened by a folder index, rebuild it: drag-lint index --project ' + ADpr + ' --db ' + Wd + '\A_noop.sqlite --rebuild'),
-      H.K('r.noop') + ' ' + H.K('r.noop.reason'));
-    FRec.Add('R13 a DB without its completed-run stamp is stale, not fresh', (H.K('r.nostamp') = 'unverified') and (H.K('r.nostamp.reindex_calls') = '1') and
-      Eq(H.K('r.nostamp.reason'), 'still stale after reindex: index carries no indexed_at_unix stamp -- if this DB was once widened by a folder index, rebuild it: drag-lint index --project ' + ADpr + ' --db ' + Wd + '\A_nostamp.sqlite --rebuild'),
-      H.K('r.nostamp') + ' calls=' + H.K('r.nostamp.reindex_calls') + ' ' + H.K('r.nostamp.reason'));
-    FRec.Add('R14 a PREVIEW (no reindex callback) reports a stale owner stale (Ruling 12)', H.K('r.preview') = 'stale', H.K('r.preview') + ' ' + H.K('r.preview.reason'));
-    FRec.Add('R15 ... with its changed-file count, and never reindexes', (H.K('r.preview.reason') = '1 changed file(s)') and (H.K('r.preview.reindex_calls') = '0'),
-      H.K('r.preview.reason') + ' calls=' + H.K('r.preview.reindex_calls'));
-    FRec.Add('R16 ... and the owner DB size+mtime are unchanged', H.K('r.preview.db_unchanged') = 'TRUE', H.K('r.preview.db_unchanged'));
-    FRec.Add('R17 a stale folder DB in a preview is unverified, as on an apply', (H.K('r.previewfolder') = 'unverified') and (H.K('r.previewfolder.reason') = 'no project file -- folder DBs are not reindexed by a rename'),
-      H.K('r.previewfolder') + ' ' + H.K('r.previewfolder.reason'));
-    var TDpr: string:= Wd + '\T\T.dpr';
-    var MDprojF: string:= Wd + '\M\M.dproj';
-    var Late: string:= Wd + '\M\uLate.pas';
-    FRec.Add('R18 an index stamped with ANOTHER project''s tag is unverified, never reindexed, with the exact reason', (H.K('r.wrongtag') = 'unverified') and (H.K('r.wrongtag.reindex_calls') = '0') and
-      Eq(H.K('r.wrongtag.reason'), 'index was built from project A, not T.dpr -- rebuild it: drag-lint index --project ' + TDpr + ' --db ' + Wd + '\A_tag.sqlite --rebuild'),
-      H.K('r.wrongtag') + ' calls=' + H.K('r.wrongtag.reindex_calls') + ' ' + H.K('r.wrongtag.reason'));
-    FRec.Add('R19 a .dproj member missing from the index: a PREVIEW reports it stale, names it, never reindexes, writes nothing', (H.K('r.member') = 'stale') and (H.K('r.member.reindex_calls') = '0') and
-      (H.K('r.member.db_unchanged') = 'TRUE') and Eq(H.K('r.member.reason'), '1 project member(s) not in the index: ' + Late),
-      H.K('r.member') + ' calls=' + H.K('r.member.reindex_calls') + ' unchanged=' + H.K('r.member.db_unchanged') + ' ' + H.K('r.member.reason'));
-    FRec.Add('R20 ... an APPLY reindexes it once and the owner is reindexed', (H.K('r.memberapply') = 'reindexed') and (H.K('r.memberapply.reindex_calls') = '1'),
-      H.K('r.memberapply') + ' calls=' + H.K('r.memberapply.reindex_calls') + ' ' + H.K('r.memberapply.reason'));
-    FRec.Add('R21 an EMPTY project_tag (pre-stamp index) is not a mismatch: fresh, no reindex', (H.K('r.notag') = 'fresh') and (H.K('r.notag.reindex_calls') = '0') and (H.K('r.notag.reason') = ''),
-      H.K('r.notag') + ' calls=' + H.K('r.notag.reindex_calls') + ' ' + H.K('r.notag.reason'));
-    FRec.Add('R22 a reindex that still leaves the member out: unverified, with the rebuild hint', (H.K('r.membernoop') = 'unverified') and (H.K('r.membernoop.reindex_calls') = '1') and
-      Eq(H.K('r.membernoop.reason'), 'still missing after reindex: 1 project member(s) not in the index: ' + Late + ' -- rebuild it: drag-lint index --project ' + MDprojF + ' --db ' + Wd + '\M_noop.sqlite --rebuild'),
-      H.K('r.membernoop') + ' calls=' + H.K('r.membernoop.reindex_calls') + ' ' + H.K('r.membernoop.reason'));
-    var NDpr: string:= Wd + '\N\N.dpr';
-    var Trans: string:= Wd + '\N\uTrans.pas';
-    FRec.Add('R23 a unit reached only through a member''s uses, missing from the index: a PREVIEW reports it stale, names it, never reindexes, writes nothing', (H.K('r.trans') = 'stale') and
-      (H.K('r.trans.reindex_calls') = '0') and (H.K('r.trans.db_unchanged') = 'TRUE') and Eq(H.K('r.trans.reason'), '1 project member(s) not in the index: ' + Trans),
-      H.K('r.trans') + ' calls=' + H.K('r.trans.reindex_calls') + ' unchanged=' + H.K('r.trans.db_unchanged') + ' ' + H.K('r.trans.reason'));
-    FRec.Add('R24 ... an APPLY reindexes it once and the owner is reindexed', (H.K('r.transapply') = 'reindexed') and (H.K('r.transapply.reindex_calls') = '1'),
-      H.K('r.transapply') + ' calls=' + H.K('r.transapply.reindex_calls') + ' ' + H.K('r.transapply.reason'));
-    FRec.Add('R25 a reindex that still leaves it out: unverified, with the rebuild hint', (H.K('r.transnoop') = 'unverified') and (H.K('r.transnoop.reindex_calls') = '1') and
-      Eq(H.K('r.transnoop.reason'), 'still missing after reindex: 1 project member(s) not in the index: ' + Trans + ' -- rebuild it: drag-lint index --project ' + NDpr + ' --db ' + Wd + '\N_noop.sqlite --rebuild'),
-      H.K('r.transnoop') + ' calls=' + H.K('r.transnoop.reindex_calls') + ' ' + H.K('r.transnoop.reason'));
-    FRec.Add('G1 every edit still holds its expected text: not stale', H.K('wg.fresh') = 'ok', H.K('wg.fresh'));
-    FRec.Add('G2 ONE edit''s line moved on disk: the set is stale', H.K('wg.moved') = 'stale', H.K('wg.moved'));
-    FRec.Add('G3 ... and the stale edit is named (file:line)', H.K('wg.moved.at') = 'wg2.pas:2', H.K('wg.moved.at'));
-    FRec.Add('G4 a file that no longer exists is stale', H.K('wg.gone') = 'stale', H.K('wg.gone'));
-    FRec.Add('P1 MergeEdits: the duplicate folds, the edit only B has survives', (H.K('wc.why') = '[]') and (H.K('wc.merged') = '2'), 'why=' + H.K('wc.why') + ' merged=' + H.K('wc.merged'));
-    FRec.Add('P2 ... and every merged edit carries ONE spelling (the --file one)', H.K('wc.one_spelling') = 'TRUE', H.K('wc.one_spelling'));
-    FRec.Add('P3 Apply: two spellings are one file group (1 file touched)', H.K('wc.touched') = '1', H.K('wc.touched'));
-    FRec.Add('P4 ... both edits written', H.K('wc.text_ok') = 'TRUE', H.K('wc.text_ok'));
-    FRec.Add('P5 ... and the .bak is the ORIGINAL bytes, written once', H.K('wc.bak_is_original') = 'TRUE', H.K('wc.bak_is_original'));
-    FRec.Add('P6 RefusalOf: overlapping deletes under two spellings are refused', H.K('wc.overlap_refused') = 'TRUE', H.K('wc.overlap_refused'));
-    FRec.Add('AW1 batch: only the stale plan is dropped, the other''s edits kept', H.K('aw.batch') = '1|1|1|01', H.K('aw.batch'));
-    FRec.Add('AW2 single fix: one stale plan drops EVERY plan of the run, no edit kept', H.K('aw.single') = '2|0|1|11', H.K('aw.single'));
-    FRec.Add('AW3 ... the collateral plan says why it was not written', C4Rx(H.K('aw.single.reason0'), 'all-or-nothing'), H.K('aw.single.reason0'));
-    FRec.Add('AW4 ... and carries no edits', H.K('aw.single.edits0') = '0', H.K('aw.single.edits0'));
-    FRec.Add('LM1 the member under a library root (any case / slash) is dropped, the rest kept', H.K('lm.count') = '2', H.K('lm.count') + ' [' + H.K('lm.kept') + ']');
-    FRec.Add('LM2 ... a sibling folder sharing the root''s prefix is NOT library', H.K('lm.kept') = 'C:\P\App\Main.pas,C:\Projects\ArrayHelperX\Y.pas', H.K('lm.kept'));
-    FRec.Add('LM3 no library roots: every member kept (positive control)', H.K('lm.noroots') = '2', H.K('lm.noroots'));
+    AddOwnerChecks(FRec, H, Wd);
+    AddRefreshChecks(FRec, H, Wd);
+    AddWriteChecks(FRec, H);
     var RealAfter: string:= Stat(REAL_DB);
     FRec.Add('Z1 a real project DB was not touched (size+mtime)', RealBefore = RealAfter, RealBefore + ' -> ' + RealAfter);
   finally

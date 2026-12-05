@@ -34,6 +34,7 @@ uses
   System.SysUtils,
   System.IOUtils,
   System.JSON,
+  System.Math,
   Winapi.Windows,
   DLT.Process,
   DLT.T3s4.Common;
@@ -85,8 +86,8 @@ begin
 end;
 function BinaryDfm: TBytes;
 begin
-  Result:= [$FF, $0A, $00] + TEncoding.ASCII.GetBytes('TFORM2') + [0] + [$30, $10] + [0, 0, 0, 0] + TEncoding.ASCII.GetBytes('TPF0') + [6] +
-    TEncoding.ASCII.GetBytes('TForm2') + [5] + TEncoding.ASCII.GetBytes('Form2') + [7] + TEncoding.ASCII.GetBytes('OnClick') + [7, 12] +
+  Result:= [$FF, $0A, $00] + TEncoding.ASCII.GetBytes('TFORM2') + [0] + [$30, $10] + [0, 0, 0, 0] + TEncoding.ASCII.GetBytes('TPF0') + [6] +  // dl:ok magic-literal@eb7c -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+    TEncoding.ASCII.GetBytes('TForm2') + [5] + TEncoding.ASCII.GetBytes('Form2') + [7] + TEncoding.ASCII.GetBytes('OnClick') + [7, 12] +  // dl:ok magic-literal@2ed2 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
     TEncoding.ASCII.GetBytes('Button2Click') + [0, 0];
 end;
 
@@ -124,7 +125,7 @@ begin
     Exit;
   var J: TJSONValue:= TJSONObject.ParseJSONValue(pStdOut.Substring(B));
   try
-    if not (J is TJSONArray) then
+    if J is not TJSONArray then
       Exit;
     Result.Parsed:= TJSONArray(J).Count > 0;
     for var E: TJSONValue in TJSONArray(J) do
@@ -138,7 +139,7 @@ begin
         Inc(Result.DfmEdits);
       var Txt: string:= '';
       var Lines: TArray<string>:= TFile.ReadAllLines(F, TEncoding.ASCII);
-      if (Ln >= 1) and (Ln <= Length(Lines)) and (Col >= 1) and (Col - 1 + Old.Length <= Lines[Ln - 1].Length) then
+      if InRange(Ln, 1, Length(Lines)) and (Col >= 1) and (Col - 1 + Old.Length <= Lines[Ln - 1].Length) then
         Txt:= Lines[Ln - 1].Substring(Col - 1, Old.Length);
       if Txt <> Old then
         Result.Bad:= Result.Bad + Format(' %s:%d:%d wants ''%s'' found ''%s''', [TPath.GetFileName(F), Ln, Col, Old, Txt]);

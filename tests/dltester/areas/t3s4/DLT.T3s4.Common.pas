@@ -81,7 +81,7 @@ type
     FileName: string;
   end;
   /// <summary>Static helpers of the t3s4 twins.</summary>
-  TT3s4 = class  // dl:ok high-response@7b01 -- REVIEWED 2026-12-05 DTEST3: static helper class shared by the t3s4 twins
+  TT3s4 = class  // dl:ok high-response@3dd0 -- REVIEWED 2026-12-05 DTEST3: static helper class shared by the t3s4 twins
   public
     /// <summary>Runs one hermetic engine verb in the fixture's scratch folder.</summary>
     /// <param name="pFx">The scratch fixture.</param>
@@ -176,6 +176,11 @@ type
     /// <param name="pPattern">Regular expression.</param>
     /// <returns>The line number.</returns>
     class function LineMatching(const pPath, pPattern: string): Integer;
+    /// <summary>True when every plain text occurs in the text (ordinal, case-sensitive).</summary>
+    /// <param name="pText">The text.</param>
+    /// <param name="pParts">The needles.</param>
+    /// <returns>True when all are contained.</returns>
+    class function HasAll(const pText: string; const pParts: array of string): Boolean;
     /// <summary>Joins source lines with CRLF and a closing CRLF (the runners' WriteAscii).</summary>
     /// <param name="pLines">The lines.</param>
     /// <returns>The text.</returns>
@@ -422,6 +427,14 @@ begin
     if TRegEx.IsMatch(Ls[I], pPattern, [roIgnoreCase]) then
       Exit(I + 1);
 end;
+class function TT3s4.HasAll(const pText: string; const pParts: array of string): Boolean;
+begin
+  Result:= True;
+  for var S: string in pParts do
+    if not pText.Contains(S) then
+      Exit(False);
+end;
+
 class function TT3s4.Lines(const pLines: array of string): string;
 begin
   Result:= '';

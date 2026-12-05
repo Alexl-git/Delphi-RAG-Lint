@@ -56,7 +56,7 @@ const
 /// <summary>The runner's Dir-Of: the directives text of one property symbol.</summary>
 function DirOf(var pRun: TRnRun; const pLab: TRnLab; const pQ: string): string;
 begin
-  Result:= TT3s4.OneCell(pRun.Fx, pLab.Db, 'SELECT COALESCE(directives, '''') AS d FROM symbols WHERE qualified_name = ''' + pQ + ''' AND kind = ''property''', 'd');
+  Result:= TT3s4.OneCell(pRun.Fx, pLab.Db, 'SELECT COALESCE(directives, '''') AS d FROM symbols WHERE qualified_name = ''' + pQ + ''' AND kind = ''property''', 'd');  // dl:ok sql-injection-concat@caf6 -- REVIEWED 2026-12-05 DTEST3: the query text is built from constant fixture names and run by the read-only engine sql verb on a scratch DB
 end;
 
 procedure TDLT3s4RenameResidueTest.SetupFixture;
@@ -78,8 +78,8 @@ begin
 
     var L: TRnLab:= TT3s4.Sound(Run, 'c1 TItem.Kind', 'ResTypes.TItem.Kind', 'KindX', 9);
     var U: string:= TT3s4.Txt(L.Root + '\ResUse.pas');
-    FRec.Add('c1 every element read is rewritten', U.Contains('Bag[0].KindX') and U.Contains('Bag.Items[0].KindX') and U.Contains('Child[0].KindX') and
-      U.Contains('Shelf.Slots[0].KindX') and U.Contains('Shelf.Bag[0].KindX') and U.Contains('List[0].KindX') and TT3s4.Txt(L.Root + '\ResTypes.pas').Contains('Items[0].KindX'), U);
+    FRec.Add('c1 every element read is rewritten', TT3s4.HasAll(U, ['Bag[0].KindX', 'Bag.Items[0].KindX', 'Child[0].KindX', 'Shelf.Slots[0].KindX', 'Shelf.Bag[0].KindX', 'List[0].KindX']) and
+      TT3s4.Txt(L.Root + '\ResTypes.pas').Contains('Items[0].KindX'), U);
     FRec.Add('p1 c1 the TPair Kinds stay', U.Contains('Last.Kind:= 1') and U.Contains('First.Kind:= 3'), U);
 
     L:= TT3s4.Sound(Run, 'c2 ResB.TPair.Kind', 'ResB.TPair.Kind', 'KindB', 3);

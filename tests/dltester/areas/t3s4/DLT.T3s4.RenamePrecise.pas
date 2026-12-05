@@ -141,7 +141,7 @@ begin
     FRec.Add('rcv the join writes rows', Before > 0, 'rows=' + IntToStr(Before));
     TFile.AppendAllText(UseOf(Rp), #13#10, TEncoding.ASCII);
     TT3s4.Eng(Fx, ['index', '--project', Rp.Dproj, '--db', Rp.Db, '--library-db', 'none']);
-    var After: Integer:= StrToIntDef(TT3s4.OneCell(Fx, Rp.Db, 'select count(*) as n from ref_receivers', 'n'), -2);
+    var After: Integer:= StrToIntDef(TT3s4.OneCell(Fx, Rp.Db, 'select count(*) as n from ref_receivers', 'n'), -2);  // dl:ok magic-literal@ccb3 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
     FRec.Add('rcv an incremental re-emit of one file keeps the count', After = Before, 'before=' + IntToStr(Before) + ' after=' + IntToStr(After));
     SoundCases(Run);
     LocalAndGateCases(Run);

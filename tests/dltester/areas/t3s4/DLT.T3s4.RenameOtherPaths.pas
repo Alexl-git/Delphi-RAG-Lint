@@ -78,9 +78,9 @@ begin
   for var P: string in ['A', 'B'] do
     TT3s4.PutAscii(Root + '\' + P + '\' + P + '.dpr', TT3s4.Lines(['program ' + P + ';', '', 'uses', '  uShared in ''..\shared\uShared.pas'',', '  u' + P + ' in ''u' + P + '.pas'';', '', 'begin', 'end.']));
   TT3s4.PutAscii(Root + '\manifest.json', TT3s4.Lines(['{ "indexes": { "sections": [',
-    '  { "name": "S", "include": ["' + Jp(Root) + '\\S\\S.dpr"], "db": "' + Jp(Root) + '\\S.sqlite" },',
-    '  { "name": "A", "include": ["' + Jp(Root) + '\\A\\A.dpr"], "db": "' + Jp(Root) + '\\A.sqlite" },',
-    '  { "name": "B", "include": ["' + Jp(Root) + '\\B\\B.dpr"], "db": "' + Jp(Root) + '\\B.sqlite" }', ']}}']));
+    '  { "name": "S", "include": ["' + Jp(Root) + '\\S\\S.dpr"], "db": "' + Jp(Root) + '\\S.sqlite" },',  // dl:ok hardcoded-absolute-path@90bb -- REVIEWED 2026-12-05 DTEST3: fixture manifest JSON text naming the scratch lab folder; inert text the engine reads back, no machine path is probed
+    '  { "name": "A", "include": ["' + Jp(Root) + '\\A\\A.dpr"], "db": "' + Jp(Root) + '\\A.sqlite" },',  // dl:ok hardcoded-absolute-path@f548 -- REVIEWED 2026-12-05 DTEST3: fixture manifest JSON text naming the scratch lab folder; inert text the engine reads back, no machine path is probed
+    '  { "name": "B", "include": ["' + Jp(Root) + '\\B\\B.dpr"], "db": "' + Jp(Root) + '\\B.sqlite" }', ']}}']));  // dl:ok hardcoded-absolute-path@ebe7 -- REVIEWED 2026-12-05 DTEST3: fixture manifest JSON text naming the scratch lab folder; inert text the engine reads back, no machine path is probed
   TT3s4.PutAscii(Root + '\cfg.json', TT3s4.Lines(['{ "naming": { "field_prefix": "F", "param_prefix": "p", "const_case": ["PascalCase"] } }']));
   SetEnvironmentVariable(MANIFEST_ENV, PChar(Root + '\manifest.json'));
   for var P: string in ['S', 'A', 'B'] do
@@ -102,6 +102,11 @@ begin
   Result:= TT3s4.Eng(pOp.Fx, A);
 end;
 
+/// <summary>The runner's lint-all --rule R --fix --apply --no-compile-gate --quiet over a lab's S project.</summary>
+function LintAllFix(const pOp: TOp; const pRoot, pRule: string): TDLProcResult;
+begin
+  Result:= Fix(pOp, ['lint-all'], pRoot, 'S', pRule, ['--fix', '--apply', '--no-compile-gate', '--quiet']);
+end;
 procedure TDLT3s4RenameOtherPathsTest.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
@@ -115,7 +120,7 @@ begin
     FRec.Add('F1 fixture indexed', C4Rx(Q.Both, 'Width'), Q.Both);
 
     var R1: string:= NewLab(Op, 'fieldfix');
-    var O: TDLProcResult:= Fix(Op, ['lint-all'], R1, 'S', 'field-name-prefix', ['--fix', '--apply', '--no-compile-gate', '--quiet']);
+    var O: TDLProcResult:= LintAllFix(Op, R1, 'field-name-prefix');
     var T: string:= TT3s4.Txt(R1 + '\S\uShape.pas');
     FRec.Add('N1 Width is left whole: the declaration and both reads keep the old name',
       (C4Cnt(T, '    Width: Integer;') > 0) and (C4Cnt(T, 'Result:= Width \+ 1;') > 0) and (C4Cnt(T, 'Result:= Width;') > 0), T);
@@ -123,14 +128,14 @@ begin
     FRec.Add('N3 control: Height -> FHeight everywhere in the same run', (C4Cnt(T, '    FHeight: Integer;') > 0) and (C4Cnt(T, 'Result:= FHeight;') > 0) and (C4Cnt(T, '\bHeight\b') = 0), T);
 
     var R2: string:= NewLab(Op, 'paramfix');
-    O:= Fix(Op, ['lint-all'], R2, 'S', 'param-name-prefix', ['--fix', '--apply', '--no-compile-gate', '--quiet']);
+    O:= LintAllFix(Op, R2, 'param-name-prefix');
     T:= TT3s4.Txt(R2 + '\S\uShape.pas');
     FRec.Add('N4 xv -> pXv is refused: the routine reads the global pXv, and it would compile', (C4Cnt(T, 'Result:= xv \+ pXv;') > 0) and (C4Cnt(T, 'UseCapture\(xv: Integer\)') > 0), T);
     FRec.Add('N5 the run names [capture-local]', C4Rx(O.Both, 'capture-local'), O.Both);
     FRec.Add('N6 control: yv -> pYv in header, body and interface', (C4Cnt(T, 'Result:= pYv;') > 0) and (C4Cnt(T, 'UseClean\(pYv: Integer\)') = 2), T);
 
     var R3: string:= NewLab(Op, 'casefix');
-    O:= Fix(Op, ['lint-all'], R3, 'S', 'method-pascalcase', ['--fix', '--apply', '--no-compile-gate', '--quiet']);
+    O:= LintAllFix(Op, R3, 'method-pascalcase');
     T:= TT3s4.Txt(R3 + '\S\uShape.pas');
     FRec.Add('N7 doIt -> DoIt is written over the inactive-branch token: case only, nothing to prove', (C4Cnt(T, 'procedure DoIt;') > 0) and (C4Cnt(T, 'procedure TShape\.DoIt;') > 0), O.Both);
 
@@ -149,7 +154,7 @@ begin
       '  Result:= My_Const;', 'end;', '', 'end.']));
     O:= Fix(Op, ['lint', '--file', R5 + '\shared\uShared.pas'], R5, 'A', 'const-casing', ['--fix', '--apply', '--no-compile-gate']);
     T:= TT3s4.Txt(R5 + '\shared\uShared.pas') + TT3s4.Txt(R5 + '\A\uA.pas') + TT3s4.Txt(R5 + '\B\uB.pas');
-    FRec.Add('M3 control: with B clean the rename lands in the unit and both projects', (C4Cnt(T, 'My_Const') = 0) and (C4Cnt(T, 'MyConst') = 3), O.Both);
+    FRec.Add('M3 control: with B clean the rename lands in the unit and both projects', (C4Cnt(T, 'My_Const') = 0) and (C4Cnt(T, 'MyConst') = 3), O.Both);  // dl:ok magic-literal@2e53 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
   finally
     SetEnvironmentVariable(MANIFEST_ENV, nil);
     Fx.Free;

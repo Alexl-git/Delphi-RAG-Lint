@@ -78,8 +78,8 @@ begin
   WriteProject(Root + '\A', 'A', 'A1A1A1A1-0000-4000-8000-000000000001');
   WriteProject(Root + '\B', 'B', 'B2B2B2B2-0000-4000-8000-000000000002');
   var J: string:= Root.Replace('\', '\\');
-  var Secs: string:= '  { "name": "A", "include": ["' + J + '\\A\\A.dproj"], "db": "' + J + '\\A.sqlite" },'#13#10 +
-    '  { "name": "B", "include": ["' + J + '\\B\\B.dproj"], "db": "' + J + '\\B.sqlite" }';
+  var Secs: string:= '  { "name": "A", "include": ["' + J + '\\A\\A.dproj"], "db": "' + J + '\\A.sqlite" },'#13#10 +  // dl:ok hardcoded-absolute-path@c571 -- REVIEWED 2026-12-05 DTEST3: fixture manifest JSON text naming the scratch lab folder; inert text the engine reads back, no machine path is probed
+    '  { "name": "B", "include": ["' + J + '\\B\\B.dproj"], "db": "' + J + '\\B.sqlite" }';  // dl:ok hardcoded-absolute-path@3c11 -- REVIEWED 2026-12-05 DTEST3: fixture manifest JSON text naming the scratch lab folder; inert text the engine reads back, no machine path is probed
   if pLibrary then
     Secs:= Secs + ','#13#10'  { "name": "LIB", "source": "registry-libraries", "platforms": ["Win32", "Win64"], "db": "' + J + '\\LIB.sqlite" }';
   TT3s4.PutAscii(Root + '\manifest.json', '{ "indexes": { "sections": ['#13#10 + Secs + #13#10']}}'#13#10);
