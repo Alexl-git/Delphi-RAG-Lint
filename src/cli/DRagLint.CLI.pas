@@ -11355,7 +11355,7 @@ begin
         var DfmScope: TArray<string>:= nil;
         if Scope = usSymbol then
           for S in Decls do DfmScope:= DfmScope + [Store.GetFilePath(S.FileId)];
-        for var B: TDfmBinding in DfmBindingsOf((Store as TSQLiteSymbolStore).GetConnection, QueryName, DfmScope) do
+        for var B: TDfmBinding in DfmBindingsOf((Store as TSQLiteSymbolStore).GetConnection, QueryName, DfmScope) do  // dl:ok query-in-loop@1719 -- REVIEWED 2026-12-05 DATAMOD-1: one call per database of the scope (a handful), each a DIFFERENT store; the refs lookups beside it run per database the same way
           JDfm.AddElement(DfmBindingJson(B));
       end;
 

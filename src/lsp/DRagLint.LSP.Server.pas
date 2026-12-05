@@ -6454,7 +6454,7 @@ begin
         var DfmScope: TArray<string>:= nil;
         if Scope = usSymbol then
           for S in Decls do DfmScope:= DfmScope + [St.GetFilePath(S.FileId)];
-        for var B: TDfmBinding in DfmBindingsOf((St as TSQLiteSymbolStore).GetConnection, Nm, DfmScope) do
+        for var B: TDfmBinding in DfmBindingsOf((St as TSQLiteSymbolStore).GetConnection, Nm, DfmScope) do  // dl:ok query-in-loop@8bb0 -- REVIEWED 2026-12-05 DATAMOD-1: one call per store of the scope (a handful), each a DIFFERENT database; the refs lookups beside it run per store the same way
           JDfm.AddElement(DfmBindingJson(B));
       end;
       { N3WIDE (1.52): 'wide' too, as the CLI verb -- testing 'very-wide' alone made the
