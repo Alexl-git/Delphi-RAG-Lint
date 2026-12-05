@@ -30,6 +30,7 @@ uses
   DLT.Fix.TypeCat,  // dl:ok unused-unit-in-uses@de8a -- REVIEWED 2026-12-03 DTEST1b: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.Fix.UnusedLocal,  // dl:ok unused-unit-in-uses@2dcf -- REVIEWED 2026-12-03 DTEST1b: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.Fix.V151WidScmFixers,  // dl:ok unused-unit-in-uses@591c -- REVIEWED 2026-12-03 DTEST1b: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.Fix.V167AutofixDcc,  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-04 v167 AUTOFIX-FIX: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.Fix.VirtCtor;  // dl:ok unused-unit-in-uses@6e5c -- REVIEWED 2026-12-03 DTEST1b: area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.
