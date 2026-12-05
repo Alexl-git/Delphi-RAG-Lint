@@ -143,24 +143,24 @@ $r = Invoke-DL @('data', 'list', '--kind', 'fake', '--conn', ('{"password":"' + 
 Check 'H-CRED.1 a password on the command line is refused and not echoed' (($r.Code -eq 2) -and ($r.Err -match 'no credential on the command line') -and -not (($r.Out + $r.Err).Contains($canary))) "code=$($r.Code) $($r.Err)"
 $connPw = Write-Conn 'conn-pw.json' ('{"password":"' + $canary + '","leak_password":true}')
 $outCred = Join-Path $Scratch 'o-cred'
-$r = Invoke-DL @('data', 'export', '--kind', 'fake', '--conn-file', $connPw, '--table', 'NOKEY', '--out', $outCred, '--apply', '--json', '--verbose')
+$r = Invoke-DL @('data', 'export', '--kind', 'fake', '--conn-file', $connPw, '--table', 'NOKEY', '--output', $outCred, '--apply', '--json', '--verbose')
 $jobFiles = (Read-Shared (Join-Path $outCred '.dl-data-job\journal.txt')) + (Read-Shared (Join-Path $outCred '.dl-data-job\job.log')) + (Read-Shared (Join-Path $outCred '.dl-data-job\job.json'))
 Check 'H-CRED.2 the canary is in no byte of stdout, stderr, journal, job.log, job.json' (($r.Code -eq 0) -and -not (($r.Out + $r.Err + $jobFiles).Contains($canary))) "code=$($r.Code) $($r.Err)"
 Check 'H-CRED.3 positive control: the module DID leak it (leak_password) and the host scrubbed that line' ((Read-Shared (Join-Path $outCred '.dl-data-job\job.log')) -match 'connecting with password \*\*\*') 'job.log has no scrubbed leak line'
 
 # ---- H-DRY ----
 $outDry = Join-Path $Scratch 'o-dry'
-$r = Invoke-DL @('data', 'export', '--kind', 'fake', '--conn-file', $conn, '--table', 'ALLTYPES,NOKEY,UNICODE,EMPTY,BIGBLOB', '--out', $outDry, '--json')
+$r = Invoke-DL @('data', 'export', '--kind', 'fake', '--conn-file', $conn, '--table', 'ALLTYPES,NOKEY,UNICODE,EMPTY,BIGBLOB', '--output', $outDry, '--json')
 $j = $null; try { $j = $r.Out | ConvertFrom-Json } catch { }
 Check 'H-DRY.1 dry run: exit 0, five tables planned with counts, nothing written' (($r.Code -eq 0) -and (@($j.tables).Count -eq 5) -and (($j.tables | Where-Object { $_.table -eq 'ALLTYPES' }).source_rows -eq 50) -and -not (Test-Path $outDry)) "code=$($r.Code) $($r.Err)"
-$r = Invoke-DL @('data', 'export', '--kind', 'fake', '--conn-file', $conn, '--table', 'UNSUP', '--out', $outDry, '--apply')
+$r = Invoke-DL @('data', 'export', '--kind', 'fake', '--conn-file', $conn, '--table', 'UNSUP', '--output', $outDry, '--apply')
 Check 'H-DRY.2 a column without a wire type refuses the export BEFORE anything is written' (($r.Code -eq 2) -and ($r.Err -match 'E_TYPE_UNSUPPORTED') -and -not (Test-Path $outDry)) "code=$($r.Code) $($r.Err)"
-$r = Invoke-DL @('data', 'export', '--kind', 'fake', '--conn-file', $conn, '--table', 'NOSUCH', '--out', $outDry)
+$r = Invoke-DL @('data', 'export', '--kind', 'fake', '--conn-file', $conn, '--table', 'NOSUCH', '--output', $outDry)
 Check 'H-DRY.3 an unknown table is refused by name' (($r.Code -eq 2) -and ($r.Err -match 'E_TABLE') -and ($r.Err -match 'NOSUCH')) "code=$($r.Code) $($r.Err)"
 
 # ---- H-EXP ----
 $outRef = Join-Path $Scratch 'o-ref'
-$r = Invoke-DL @('data', 'export', '--kind', 'fake', '--conn-file', $conn, '--table', 'ALLTYPES,NOKEY,UNICODE,EMPTY,BIGBLOB', '--out', $outRef, '--batch-rows', '7', '--apply', '--json')
+$r = Invoke-DL @('data', 'export', '--kind', 'fake', '--conn-file', $conn, '--table', 'ALLTYPES,NOKEY,UNICODE,EMPTY,BIGBLOB', '--output', $outRef, '--batch-rows', '7', '--apply', '--json')
 $j = $null; try { $j = $r.Out | ConvertFrom-Json } catch { }
 $words = Journal-Words $outRef
 $all = $j.tables | Where-Object { $_.table -eq 'ALLTYPES' }
@@ -176,19 +176,19 @@ $csvText = Read-Shared (Join-Path $outRef 'NOKEY.csv')
 Check 'H-EXP.7 NOKEY.csv holds its five rows' (($csvText -split "`n" | Where-Object { $_ -match '^"?\d+"?,"?n\d' }).Count -eq 5) $csvText
 
 # ---- H-NEW (S2 / S3) ----
-$r = Invoke-DL @('data', 'export', '--kind', 'fake', '--conn-file', $conn, '--table', 'NOKEY', '--out', $outRef, '--apply')
+$r = Invoke-DL @('data', 'export', '--kind', 'fake', '--conn-file', $conn, '--table', 'NOKEY', '--output', $outRef, '--apply')
 Check 'H-NEW.1 an existing non-empty --out is refused (E_TARGET_NOT_NEW), nothing changes' (($r.Code -eq 2) -and ($r.Err -match 'E_TARGET_NOT_NEW') -and ((Journal-Words $outRef)[-1] -eq 'EXPORTED')) "code=$($r.Code) $($r.Err)"
 $outEmpty = Join-Path $Scratch 'o-empty'
 [IO.Directory]::CreateDirectory($outEmpty) | Out-Null
 $r = Invoke-DL @('data', 'export', '--kind', 'fake', '--conn-file', $conn, '--table', 'NOKEY', '--out', $outEmpty, '--apply')
-Check 'H-NEW.2 positive control: an existing EMPTY folder is accepted' (($r.Code -eq 0) -and (Test-Path (Join-Path $outEmpty 'NOKEY.csv'))) "code=$($r.Code) $($r.Err)"
+Check 'H-NEW.2 positive control: an existing EMPTY folder is accepted (and --out is the alias of --output)' (($r.Code -eq 0) -and (Test-Path (Join-Path $outEmpty 'NOKEY.csv'))) "code=$($r.Code) $($r.Err)"
 $r = Invoke-DL @('data', 'resume', '--job-dir', $outRef)
 Check 'H-NEW.3 resume of a complete export: nothing to resume, exit 2' (($r.Code -eq 2) -and ($r.Err -match 'nothing to resume')) "code=$($r.Code) $($r.Err)"
 
 # ---- H-KILL-MOD: the source dies at batch 3 ----
 $outKill = Join-Path $Scratch 'o-killmod'
 $connDie = Write-Conn 'conn-die.json' '{"die_at_batch":3}'
-$r = Invoke-DL @('data', 'export', '--kind', 'fake', '--conn-file', $connDie, '--table', 'ALLTYPES,NOKEY,UNICODE,EMPTY,BIGBLOB', '--out', $outKill, '--batch-rows', '7', '--apply')
+$r = Invoke-DL @('data', 'export', '--kind', 'fake', '--conn-file', $connDie, '--table', 'ALLTYPES,NOKEY,UNICODE,EMPTY,BIGBLOB', '--output', $outKill, '--batch-rows', '7', '--apply')
 $jt = Read-Shared (Join-Path $outKill '.dl-data-job\journal.txt')
 Check 'H-KILL-MOD.1 a module that dies is E_MODULE_DIED, exit 2, journal FAILED after batches 0..2' (($r.Code -eq 2) -and ($r.Err -match 'E_MODULE_DIED') -and ($jt -match 'FAILED table=ALLTYPES rows_total=21 code=E_MODULE_DIED') -and (@($jt -split "`n" | Where-Object { $_ -match ' BATCH ' }).Count -eq 3)) "code=$($r.Code) $($r.Err)"
 $r = Invoke-DL @('data', 'resume', '--job-dir', $outKill, '--conn-file', $conn, '--json')
@@ -205,7 +205,7 @@ $outHost = Join-Path $Scratch 'o-killhost'
 $connSlow = Write-Conn 'conn-slow.json' '{"slow_ms":100}'
 $psi = New-Object Diagnostics.ProcessStartInfo
 $psi.FileName = $dl
-foreach ($a in @('data', 'export', '--kind', 'fake', '--conn-file', $connSlow, '--table', 'ALLTYPES,NOKEY', '--out', $outHost, '--batch-rows', '5', '--apply')) { $psi.ArgumentList.Add($a) }
+foreach ($a in @('data', 'export', '--kind', 'fake', '--conn-file', $connSlow, '--table', 'ALLTYPES,NOKEY', '--output', $outHost, '--batch-rows', '5', '--apply')) { $psi.ArgumentList.Add($a) }
 $psi.UseShellExecute = $false; $psi.RedirectStandardOutput = $true; $psi.RedirectStandardError = $true; $psi.CreateNoWindow = $true
 $hostProc = [Diagnostics.Process]::Start($psi)
 $null = $hostProc.StandardOutput.ReadToEndAsync(); $null = $hostProc.StandardError.ReadToEndAsync()
@@ -225,7 +225,7 @@ Check 'H-KILL-HOST.3 T-ORPHAN: no module process outlives the killed host (by PI
 $r = Invoke-DL @('data', 'resume', '--job-dir', (Join-Path $outHost '.dl-data-job'), '--conn-file', $conn, '--json')
 $j = $null; try { $j = $r.Out | ConvertFrom-Json } catch { }
 $outRef5 = Join-Path $Scratch 'o-ref5'
-$r5 = Invoke-DL @('data', 'export', '--kind', 'fake', '--conn-file', $conn, '--table', 'ALLTYPES,NOKEY', '--out', $outRef5, '--batch-rows', '5', '--apply')
+$r5 = Invoke-DL @('data', 'export', '--kind', 'fake', '--conn-file', $conn, '--table', 'ALLTYPES,NOKEY', '--output', $outRef5, '--batch-rows', '5', '--apply')
 $same = ($r5.Code -eq 0)
 foreach ($t in @('ALLTYPES', 'NOKEY')) {
   if ((Read-B64 (Join-Path $outRef5 "$t.csv")) -ne (Read-B64 (Join-Path $outHost "$t.csv"))) { $same = $false; Write-Host "  differs: $t.csv" }

@@ -20,7 +20,7 @@ drag-lint data modules [--json]
 drag-lint data probe   --kind <k> [--json]
 drag-lint data list    --kind <k> (--conn-file <file.json> | --conn-env <VAR>) [--password-stdin] [--describe <table>] [--json]
 drag-lint data export  --kind <k> (--conn-file <file.json> | --conn-env <VAR>) [--password-stdin] [--table <T>[,...]]...
-                       --out <new folder> [--batch-rows N] [--timeouts <name=ms,...>] [--apply] [--verbose] [--json]
+                       --output <new folder> [--batch-rows N] [--timeouts <name=ms,...>] [--apply] [--verbose] [--json]
 drag-lint data resume  --job-dir <export folder> [--conn-file <file.json> | --conn-env <VAR>] [--password-stdin] [--json]
 drag-lint data discard --job-dir <export folder> [--json]
 ```
@@ -64,7 +64,7 @@ next batch is relayed only after the CSV module has committed and acknowledged t
 is the batch written to the journal. At the end of a table both modules report their row count and
 chain; drag-lint compares them with its own and with the source's count.
 
-The job folder `<out>\.dl-data-job\` holds:
+The job folder `<output>\.dl-data-job\` holds:
 
 | File | Content |
 |---|---|
@@ -111,7 +111,7 @@ the modules end with it (each runs inside a job object that closes with drag-lin
 
 * Sources are opened read-only; no `data` verb names an existing database as a target.
 * Modules run without a console and without arguments; each one lives exactly as long as drag-lint.
-* Temp files of a module only under `<out>\.dl-data-job\tmp\`.
+* Temp files of a module only under `<output>\.dl-data-job\tmp\`.
 
 ## Limits in 1.67
 

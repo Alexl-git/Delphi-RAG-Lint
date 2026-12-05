@@ -483,10 +483,10 @@ Described in:
 
 ### data
 
-Lists, probes and drives the plug-in data modules (`dl-data-<kind>.exe`, protocol dl-data 1): list the tables of a source, export them to a NEW folder of CSV files in journaled batches of 1000 rows, resume an interrupted export, discard a job-owned folder.
+Lists and drives the plug-in data modules: the tables of a source, an export to a NEW folder of CSV files in journaled batches, its resume and discard.
 
 ```text
-drag-lint data modules|probe|list|export|resume|discard [--kind <k>] [--conn-file <file.json> | --conn-env <VAR>] [--password-stdin] [--table <T>[,...]]... [--describe <table>] [--out <new folder>] [--job-dir <folder>] [--batch-rows N] [--timeouts <name=ms,...>] [--apply] [--verbose] [--json]
+drag-lint data modules|probe|list|export|resume|discard [--kind <k>] [--conn-file <file.json> | --conn-env <VAR>] [--password-stdin] [--table <T>[,...]]... [--describe <table>] [--output <new folder>] [--job-dir <folder>] [--batch-rows N] [--timeouts <name=ms,...>] [--apply] [--verbose] [--json]
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -497,7 +497,7 @@ drag-lint data modules|probe|list|export|resume|discard [--kind <k>] [--conn-fil
 | `--password-stdin` |  |  |  |
 | `--table` | `<T>[,...]` |  |  |
 | `--describe` | `<table>` |  |  |
-| `--out` | `<new folder>` |  |  |
+| `--output` | `<new folder>` |  |  |
 | `--job-dir` | `<folder>` |  |  |
 | `--batch-rows` | `N` |  |  |
 | `--timeouts` | `<name=ms,...>` |  |  |

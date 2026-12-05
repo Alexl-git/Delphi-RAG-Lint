@@ -7,7 +7,7 @@ unit DRagLint.CLI.Data;
      data modules [--json]                                              every module found, or why it is unusable
      data probe   --kind <k> [--json]                                   start, hello, close; exit 0 / 2
      data list    --kind <k> (--conn-file <f> | --conn-env <VAR>) [--password-stdin] [--describe <table>] [--json]
-     data export  --kind <k> (--conn-file <f> | --conn-env <VAR>) [--password-stdin] [--table <T> ...] --out <new dir>
+     data export  --kind <k> (--conn-file <f> | --conn-env <VAR>) [--password-stdin] [--table <T> ...] --output <new dir>
                   [--batch-rows N] [--timeouts name=ms,...] [--apply] [--verbose] [--json]
      data resume  --job-dir <dir> [--conn-file <f> | --conn-env <VAR>] [--password-stdin] [--verbose] [--json]
      data discard --job-dir <dir> [--json]
@@ -40,7 +40,7 @@ type
     Tables: TArray<string>;
     /// <summary>--describe.</summary>
     Describe: string;
-    /// <summary>--out.</summary>
+    /// <summary>--output (alias --out).</summary>
     OutDir: string;
     /// <summary>--job-dir.</summary>
     JobDir: string;
@@ -106,9 +106,10 @@ const
   SUBS: array[0..5] of string = ('modules', 'probe', 'list', 'export', 'resume', 'discard');
   { every flag data recognises, in TPmDataFlag order (the docs-sync guard reads this table: check 9 / F1v) }
   DATA_FLAG_NAMES: array[TPmDataFlag] of string = ('--kind', '--conn-file', '--conn-env', '--table', '--describe',
-    '--out', '--job-dir', '--timeouts', '--batch-rows', '--json', '--apply', '--verbose', '--password-stdin', '--help',
+    '--output', '--job-dir', '--timeouts', '--batch-rows', '--json', '--apply', '--verbose', '--password-stdin', '--help',
     '--conn', '--password');
   HELP_FLAGS: array[0..2] of string = ('-h', '/?', 'help');
+  OUT_ALIAS = '--out';
 
 var
   GOutLock: TCriticalSection;
@@ -169,6 +170,8 @@ begin
   while (i <= High(pArgs)) and (pError = '') do
   begin
     VArg := pArgs[i];
+    if VArg = OUT_ALIAS then
+      VArg := DATA_FLAG_NAMES[dfOut]; { features\flag-aliases.json: --out is an alias of --output }
     VIndex := IndexStr(VArg, DATA_FLAG_NAMES);
     VFlag := TPmDataFlag(Max(0, VIndex));
     if (VIndex >= 0) and (VFlag <= dfBatchRows) then
@@ -556,7 +559,7 @@ begin
   if pArgs.Kind = '' then
     Exit(Usage('data export needs --kind <k>'));
   if pArgs.OutDir = '' then
-    Exit(Usage('data export needs --out <new folder>'));
+    Exit(Usage('data export needs --output <new folder>'));
   VOptions := Default(TPmExportOptions);
   VOptions.Timeouts := Timeouts(pArgs, '', VError);
   if VError <> '' then
