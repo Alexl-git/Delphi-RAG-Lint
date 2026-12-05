@@ -26,22 +26,46 @@ uses
 
 const
   CRLF = #13#10;
-  BIG_BLOB = 70000;
+  BIG_BLOB = 70_000;
   BLOB_MOD = 251;
   TX_FIRST = 10;
   TX_SECOND = 5;
   TX_LOST = 5;
   CANCEL_ROWS = 3000;
   TORN = '"99","torn';
+  { fixture values (expected values are literals here, never read through the module under test) }
+  SEED_ROWS = 3;
+  SEED_COLUMNS = 3;
+  CSV_CAPS = 'blob-stream count-exact read truncate write-new';
+  TYPED_ROWS = 3;
+  BLOB_COLUMN = 14;
+  CHAIN_HEX_LEN = 64;
+  NO_ROW = -2;
+  DAY_2021 = 738_000;
+  LAST_TIME_UNIT = 863_999_999;
+  SOME_TIME_UNITS = 12_345_678;
+  TEN_HOURS_UNITS = 360_000_000;
+  ZONE_UNITS = 5;
+  F32_VALUE = 1.5;
+  F64_VALUE = 0.1;
+  F32_EDGE = 3.25;
+  F64_EDGE = 1E300;
+  DEC_TEXT = '-12345.678901234567890123';
+  PROTO_ROWS = 3;
+  PROTO_BATCHES = 2;
+  PROTO_COUNTS = '3 0';
 
 type
   TTestContext = class(TInterfacedObject, IPipeModContext)
+  private
+    FCancelFlag: Boolean;
+    FWarnings: Integer;
   public
-    CancelFlag: Boolean;
-    Warnings: Integer;
     procedure Warning(const pCode, pMsg, pTable, pColumn: string);
     procedure Log(const pMsg: string);
     function Cancelled: Boolean;
+    property CancelFlag: Boolean read FCancelFlag write FCancelFlag;
+    property Warnings: Integer read FWarnings;
   end;
 
 var
@@ -50,7 +74,7 @@ var
 
 procedure TTestContext.Warning(const pCode, pMsg, pTable, pColumn: string);
 begin
-  Inc(Warnings);
+  Inc(FWarnings);
 end;
 
 procedure TTestContext.Log(const pMsg: string);
@@ -90,10 +114,7 @@ end;
 
 function NewDriver(const pContext: IPipeModContext = nil): IPipeModDriver;
 begin
-  if pContext <> nil then
-    Result := CsvDriverFactory()(pContext)
-  else
-    Result := CsvDriverFactory()(TTestContext.Create);
+  Result := CsvDriverFactory()(if pContext <> nil then pContext else TTestContext.Create as IPipeModContext);
 end;
 
 function Conn(const pDir: string): TJSONObject;
@@ -109,13 +130,13 @@ begin
   Result.CreateNew := pCreateNew;
 end;
 
-{ Opens and frees pConn; '' or the error code. }
+{ Opens and frees pConn (callers pass a fresh object); '' or the error code. The caller closes the driver. }
 function TryOpen(const pDriver: IPipeModDriver; const pConn: TJSONObject; pWrite: Boolean;
   const pJob: TPipeModJob): string;
 begin
   try
     try
-      pDriver.Open(pConn, pWrite, pJob);
+      pDriver.Open(pConn, pWrite, pJob); // dl:ok dataset-open-without-close@f9cc -- REVIEWED 2026-12-05 v167 PIPEMOD-CSV: a driver open, not a dataset; the calling test closes or releases the driver
       Result := '';
     except
       on E: EPipeModError do
@@ -124,7 +145,7 @@ begin
         Result := E.ClassName + ' ' + E.Message;
     end;
   finally
-    pConn.Free;
+    pConn.Free; // dl:ok free-of-parameter@e5e1 -- REVIEWED 2026-12-05 v167 PIPEMOD-CSV: TryOpen takes ownership by contract, every caller passes a fresh Conn(...)
   end;
 end;
 
@@ -183,10 +204,7 @@ end;
 
 function MemoText(const pValue: TPipeModValue): string;
 begin
-  if pValue.AsBytes <> nil then
-    Result := TEncoding.UTF8.GetString(pValue.AsBytes)
-  else
-    Result := pValue.AsText;
+  Result := if pValue.AsBytes <> nil then TEncoding.UTF8.GetString(pValue.AsBytes) else pValue.AsText;
 end;
 
 function SameBytes(const pA, pB: TBytes): Boolean;
@@ -200,7 +218,7 @@ var
 begin
   VA := pA;
   VB := pB;
-  Result := VA = VB;
+  Result := VA = VB; // dl:ok float-equality-comparison@6a9c -- REVIEWED 2026-12-05 v167 PIPEMOD-CSV: bit-exact round trip is the property under test; an epsilon would accept a lossy text form
 end;
 
 function SameVal(const pColumn: TPipeModColumn; const pA, pB: TPipeModValue): Boolean;
@@ -263,10 +281,9 @@ var
 begin
   VDriver := NewDriver;
   Check('C1.1 kind is csv', VDriver.Kind = CSV_KIND, VDriver.Kind);
-  VCaps := VDriver.Caps;
-  Check('C1.2 caps of 8.3', (Length(VCaps) = 5) and PmHasCap(VCaps, PM_CAP_READ) and PmHasCap(VCaps, PM_CAP_WRITE_NEW)
-    and PmHasCap(VCaps, PM_CAP_COUNT_EXACT) and PmHasCap(VCaps, PM_CAP_BLOB_STREAM) and
-    PmHasCap(VCaps, PM_CAP_TRUNCATE), string.Join(' ', VCaps));
+  VCaps := Copy(VDriver.Caps);
+  TArray.Sort<string>(VCaps);
+  Check('C1.2 caps of 8.3', string.Join(' ', VCaps) = CSV_CAPS, string.Join(' ', VCaps));
   VKnown := True;
   for var VCap in VCaps do
     VKnown := VKnown and PmIsKnownCap(VCap);
@@ -310,15 +327,15 @@ begin
   Check('S1.3 table kind file, rows unknown', (Length(VTables) = 2) and (VTables[0].Kind = 'file') and
     (VTables[0].Rows = -1));
   VInfo := VDriver.Describe('a');
-  VAllText := Length(VInfo.Columns) = 3;
+  VAllText := Length(VInfo.Columns) = SEED_COLUMNS;
   for var VColumn in VInfo.Columns do
     VAllText := VAllText and (VColumn.Wire = pwText) and VColumn.Nullable;
   Check('S1.4 describe: header names, every column text (no export.json)', VAllText and (VInfo.Columns[0].Name = 'ID')
     and (VInfo.Columns[2].Name = 'NOTE') and (VInfo.Key = nil));
-  Check('S1.5 count = data records (quoted line break inside)', VDriver.Count('A') = 3);
+  Check('S1.5 count = data records (quoted line break inside)', VDriver.Count('A') = SEED_ROWS);
   VRows := ReadAll(VDriver, PmDefaultRead('A'), VColumns);
-  Check('S1.6 three rows, three columns', (Length(VRows) = 3) and (Length(VColumns) = 3));
-  if Length(VRows) = 3 then
+  Check('S1.6 three rows, three columns', (Length(VRows) = SEED_ROWS) and (Length(VColumns) = SEED_COLUMNS));
+  if Length(VRows) = SEED_ROWS then
   begin
     Check('S1.7 quoted separator kept', TextOf(VRows[0][2]) = 'x, y', TextOf(VRows[0][2]));
     Check('S1.8 empty unquoted = NULL, "" = empty string', VRows[1][1].IsNull and not VRows[1][2].IsNull and
@@ -332,9 +349,9 @@ begin
   VRequest.Columns[1].Name := 'id';
   VRows := ReadAll(VDriver, VRequest, VColumns);
   Check('S1.10 requested columns in requested order', (Length(VColumns) = 2) and (VColumns[0].Name = 'NOTE') and
-    (Length(VRows) = 3) and (TextOf(VRows[0][1]) = '1') and (TextOf(VRows[0][0]) = 'x, y'));
+    (Length(VRows) = SEED_ROWS) and (TextOf(VRows[0][1]) = '1') and (TextOf(VRows[0][0]) = 'x, y'));
   VRows := ReadAll(VDriver, PmDefaultRead('B'), VColumns);
-  Check('S1.11 one-column file: an empty line is a NULL row', (Length(VRows) = 3) and VRows[1][0].IsNull and
+  Check('S1.11 one-column file: an empty line is a NULL row', (Length(VRows) = SEED_ROWS) and VRows[1][0].IsNull and
     (TextOf(VRows[2][0]) = 'v3'), IntToStr(Length(VRows)));
   VRequest.Columns[1].Name := 'NOPE';
   Check('S1.12 unknown column = E_NO_COLUMN', CodeOf(
@@ -400,7 +417,7 @@ begin
   VConn.AddPair('header', TJSONBool.Create(False));
   Check('S2.3 header false opens', TryOpen(VDriver, VConn, False, Job('')) = '');
   VInfo := VDriver.Describe('H');
-  Check('S2.4 header false: columns c1..cN', (Length(VInfo.Columns) = 3) and (VInfo.Columns[0].Name = 'c1') and
+  Check('S2.4 header false: columns c1..cN', (Length(VInfo.Columns) = SEED_COLUMNS) and (VInfo.Columns[0].Name = 'c1') and
     (VInfo.Columns[2].Name = 'c3'));
   VRows := ReadAll(VDriver, PmDefaultRead('H'), VColumns);
   Check('S2.5 header false: the first line is data', (Length(VRows) = 2) and (TextOf(VRows[0][0]) = '1') and
@@ -436,7 +453,7 @@ begin
   try
     Check('S3.1 first record reads', VDriver.ReadRow(VRow));
     VCode := '';
-    VAt := -2;
+    VAt := NO_ROW;
     try
       VDriver.ReadRow(VRow);
     except
@@ -515,16 +532,16 @@ begin
   VNull[0] := TPipeModValue.OfInt(2);
   Result := [
     [TPipeModValue.OfInt(1), TPipeModValue.OfBool(True), TPipeModValue.OfInt(Low(Smallint)),
-     TPipeModValue.OfInt(Low(Int64)), TPipeModValue.OfFloat(1.5), TPipeModValue.OfFloat(0.1),
-     TPipeModValue.OfText('-12345.678901234567890123'), TPipeModValue.OfStamp(738000, 0),
-     TPipeModValue.OfStamp(0, 863999999), TPipeModValue.OfStamp(1, 12345678),
-     TPipeModValue.OfStamp(738000, 5, 'Europe/Berlin'), TPipeModValue.OfStamp(0, 360000000, 'UTC'),
+     TPipeModValue.OfInt(Low(Int64)), TPipeModValue.OfFloat(F32_VALUE), TPipeModValue.OfFloat(F64_VALUE),
+     TPipeModValue.OfText(DEC_TEXT), TPipeModValue.OfStamp(DAY_2021, 0),
+     TPipeModValue.OfStamp(0, LAST_TIME_UNIT), TPipeModValue.OfStamp(1, SOME_TIME_UNITS),
+     TPipeModValue.OfStamp(DAY_2021, ZONE_UNITS, 'Europe/Berlin'), TPipeModValue.OfStamp(0, TEN_HOURS_UNITS, 'UTC'),
      TPipeModValue.OfText('a,"b"' + CRLF + 'c ' + #$00E9 + ' ' + #$D83D#$DE00),
-     TPipeModValue.OfBytes(TBytes.Create(0, 1, 255)), TPipeModValue.OfBytes(VBig),
+     TPipeModValue.OfBytes(TBytes.Create(0, 1, High(Byte))), TPipeModValue.OfBytes(VBig),
      TPipeModValue.OfText('memo ' + #$00FC + CRLF + 'line 2')],
     VNull,
-    [TPipeModValue.OfInt(3), TPipeModValue.OfBool(False), TPipeModValue.OfInt(0), TPipeModValue.OfInt(High(Int64)),
-     TPipeModValue.OfFloat(3.25), TPipeModValue.OfFloat(1E300), TPipeModValue.OfText('0'),
+    [TPipeModValue.OfInt(TYPED_ROWS), TPipeModValue.OfBool(False), TPipeModValue.OfInt(0), TPipeModValue.OfInt(High(Int64)),
+     TPipeModValue.OfFloat(F32_EDGE), TPipeModValue.OfFloat(F64_EDGE), TPipeModValue.OfText('0'),
      TPipeModValue.OfStamp(0, 0), TPipeModValue.OfStamp(0, 1), TPipeModValue.OfStamp(0, 0),
      TPipeModValue.OfStamp(1, 1, 'UTC'), TPipeModValue.OfStamp(0, 1, 'UTC'), TPipeModValue.OfText(''),
      TPipeModValue.OfBytes(nil), TPipeModValue.OfBytes(nil), TPipeModValue.OfText('')]];
@@ -539,10 +556,13 @@ begin
   VWrite.Table := pTable;
   VWrite.Columns := pColumns;
   pDriver.BeginWrite(VWrite);
-  for var VRow in pRows do
-    pDriver.WriteRow(VRow);
-  pDriver.CommitBatch;
-  pDriver.EndWrite;
+  try
+    for var VRow in pRows do
+      pDriver.WriteRow(VRow);
+    pDriver.CommitBatch;
+  finally
+    pDriver.EndWrite;
+  end;
 end;
 
 function IntRows(pFirst, pCount: Integer): TArray<TPipeModRow>;
@@ -582,7 +602,7 @@ begin
     try
       VEntry := TableEntry(VRoot, 'ALL');
       Check('W1.5 export.json: format, rows, chain, key', (PmStr(VRoot, 'format') = PM_EXPORT_FORMAT) and
-        (VEntry <> nil) and (PmInt(VEntry, 'rows', -1) = 3) and (Length(PmStr(VEntry, 'chain')) = 64) and
+        (VEntry <> nil) and (PmInt(VEntry, 'rows', -1) = TYPED_ROWS) and (Length(PmStr(VEntry, 'chain')) = CHAIN_HEX_LEN) and
         (string.Join(',', PmStrArray(VEntry, 'key')) = 'ID'));
     finally
       VRoot.Free;
@@ -602,16 +622,16 @@ begin
   VSameRows := Length(VRows) = Length(VWritten);
   VDetail := '';
   if VSameRows then
-    for var r := 0 to High(VRows) do
+    for var r := 0 to High(VRows) do // dl:ok index-possibly-out-of-range@b014 -- REVIEWED 2026-12-05 v167 PIPEMOD-CSV: inside "if VSameRows", which is Length(VRows) = Length(VWritten)
       for var c := 0 to High(VExpected) do
         if not SameVal(VExpected[c], VRows[r][c], VWritten[r][c]) then
         begin
           VSameRows := False;
-          VDetail := VDetail + Format('r%d.%s ', [r, VExpected[c].Name]);
+          VDetail := VDetail + Format('r%d.%s ', [r, VExpected[c].Name]); // dl:ok concat-in-loop@6332 -- REVIEWED 2026-12-05 v167 PIPEMOD-CSV: failure detail only, a handful of items
         end;
   Check('W1.9 read back = written, every wire type, NULL / empty / zero-length / big blob', VSameRows, VDetail);
-  Check('W1.10 zero-length blob is a value, not NULL', (Length(VRows) = 3) and not VRows[2][14].IsNull and
-    (Length(VRows[2][14].AsBytes) = 0));
+  Check('W1.10 zero-length blob is a value, not NULL', (Length(VRows) = TYPED_ROWS) and not VRows[2][BLOB_COLUMN].IsNull and
+    (Length(VRows[2][BLOB_COLUMN].AsBytes) = 0));
   VDriver.Close;
 end;
 
@@ -675,7 +695,7 @@ begin
   VWrite := Default(TPipeModWrite);
   VWrite.Table := 'T';
   VWrite.Columns := [Col('ID', pwI32, True), Col('S', pwText)];
-  VDriver.BeginWrite(VWrite);
+  VDriver.BeginWrite(VWrite); // dl:ok begin-end-pair-not-in-finally@a2dc -- REVIEWED 2026-12-05 v167 PIPEMOD-CSV: the test drives the write protocol by hand; rollback / close with rows pending are the cases under test
   for var VRow in IntRows(0, TX_FIRST) do
     VDriver.WriteRow(VRow);
   VDriver.CommitBatch;
@@ -708,7 +728,7 @@ begin
   Check('T1.5 recovery cuts the file back to the committed length', (Length(VLen) >= 1) and
     (TFile.GetSize(VFile) = StrToInt64(VLen[0])));
   Check('T1.6 recovery: exactly the committed rows', VDriver.Count('T') = TX_FIRST + TX_SECOND);
-  VDriver.BeginWrite(VWrite);
+  VDriver.BeginWrite(VWrite); // dl:ok begin-end-pair-not-in-finally@a2dc -- REVIEWED 2026-12-05 v167 PIPEMOD-CSV: the test drives the write protocol by hand; rollback / close with rows pending are the cases under test
   for var VRow in IntRows(TX_FIRST + TX_SECOND, TX_LOST) do
     VDriver.WriteRow(VRow);
   VDriver.CommitBatch;
@@ -747,7 +767,7 @@ begin
   VWrite := Default(TPipeModWrite);
   VWrite.Table := 'T';
   VWrite.Columns := [Col('ID', pwI32, True), Col('S', pwText)];
-  VDriver.BeginWrite(VWrite);
+  VDriver.BeginWrite(VWrite); // dl:ok begin-end-pair-not-in-finally@a2dc -- REVIEWED 2026-12-05 v167 PIPEMOD-CSV: the test drives the write protocol by hand; rollback / close with rows pending are the cases under test
   for var VRow in IntRows(0, 2) do
     VDriver.WriteRow(VRow);
   VDriver.CommitBatch;
@@ -824,11 +844,11 @@ var
   VCode: Integer;
 begin
   VCode := Cli(['--caps', '--json'], VText);
-  Check('L1.1 --caps --json names the kind', (VCode = PM_EXIT_OK) and (Pos('"kind":"csv"', VText) > 0), VText);
+  Check('L1.1 --caps --json names the kind', (VCode = PM_EXIT_OK) and VText.Contains('"kind":"csv"'), VText);
   VSeed := Dir('cliseed');
   PutText(TPath.Combine(VSeed, 'A.csv'), 'ID,NAME' + CRLF + '1,"Ann"' + CRLF + '2,' + CRLF);
   VCode := Cli(['list', '--conn-file', ConnFile('cliseed', VSeed)], VText);
-  Check('L1.2 list', (VCode = PM_EXIT_OK) and (Pos('A'#9'file', VText) > 0), VText);
+  Check('L1.2 list', (VCode = PM_EXIT_OK) and VText.Contains('A'#9'file'), VText);
   VCode := Cli(['export', '--conn-file', ConnFile('cliseed', VSeed), '--out', Dir('out1')], VText);
   Check('L1.3 export of a seed folder', (VCode = PM_EXIT_OK) and TFile.Exists(TPath.Combine(Dir('out1'),
     PM_EXPORT_JSON)), VText);
@@ -854,12 +874,18 @@ end;
 
 { ---- protocol loop ---- }
 
+function NextId(var pId: Int64): Int64;
+begin
+  Inc(pId);
+  Result := pId;
+end;
+
 procedure SendMsg(const pWriter: TPipeModFrameWriter; const pMsg: TJSONObject);
 begin
   try
     pWriter.WriteControl(pMsg);
   finally
-    pMsg.Free;
+    pMsg.Free; // dl:ok free-of-parameter@bb89 -- REVIEWED 2026-12-05 v167 PIPEMOD-CSV: SendMsg takes ownership by contract, every caller passes a fresh message
   end;
 end;
 
@@ -874,7 +900,8 @@ var
   VBatch: TPipeModBatchWriter;
   VChain: TPipeModChain;
   VDecoder: TPipeModBatchReader;
-  VNames: string;
+  VNames: TArray<string>;
+  VId: Int64;
   VCode: Integer;
   VRows: TArray<TPipeModRow>;
   VCounts: string;
@@ -890,45 +917,46 @@ begin
   VChain := TPipeModChain.Create('W');
   VDecoder := nil;
   try
-    VMsg := PmMessage(PM_T_HELLO, 1);
+    VId := 0;
+    VMsg := PmMessage(PM_T_HELLO, NextId(VId));
     VMsg.AddPair('protocol', TJSONNumber.Create(PM_PROTOCOL));
     SendMsg(VWriter, VMsg);
-    VMsg := PmMessage(PM_T_OPEN, 2);
+    VMsg := PmMessage(PM_T_OPEN, NextId(VId));
     VMsg.AddPair('mode', PM_CAP_WRITE_NEW);
     VMsg.AddPair('conn', Conn(Dir('proto')));
     VMsg.AddPair('job', PmJobToJson(Job('job-proto')));
     SendMsg(VWriter, VMsg);
-    SendMsg(VWriter, PmWriteToJson(VWrite, 3));
+    SendMsg(VWriter, PmWriteToJson(VWrite, NextId(VId)));
     VBatch.Start(0);
     VBatch.AddRow([TPipeModValue.OfInt(1), TPipeModValue.OfText('a')]);
     VBatch.AddRow([TPipeModValue.OfInt(2), TPipeModValue.Null]);
     PmSendBatch(VWriter, VBatch, VChain);
     VBatch.Start(1);
-    VBatch.AddRow([TPipeModValue.OfInt(3), TPipeModValue.OfText('c')]);
+    VBatch.AddRow([TPipeModValue.OfInt(PROTO_ROWS), TPipeModValue.OfText('c')]);
     PmSendBatch(VWriter, VBatch, VChain);
-    VMsg := PmMessage(PM_T_WRITE_END, 4);
-    VMsg.AddPair('rows', TJSONNumber.Create(3));
-    VMsg.AddPair('batches', TJSONNumber.Create(2));
+    VMsg := PmMessage(PM_T_WRITE_END, NextId(VId));
+    VMsg.AddPair('rows', TJSONNumber.Create(PROTO_ROWS));
+    VMsg.AddPair('batches', TJSONNumber.Create(PROTO_BATCHES));
     VMsg.AddPair('chain', VChain.Hex);
     SendMsg(VWriter, VMsg);
-    VMsg := PmMessage(PM_T_COUNT, 5);
+    VMsg := PmMessage(PM_T_COUNT, NextId(VId));
     VMsg.AddPair('table', 'W');
     SendMsg(VWriter, VMsg);
-    SendMsg(VWriter, PmReadToJson(PmDefaultRead('W'), 6));
-    VMsg := PmMessage(PM_T_TRUNCATE, 7);
+    SendMsg(VWriter, PmReadToJson(PmDefaultRead('W'), NextId(VId)));
+    VMsg := PmMessage(PM_T_TRUNCATE, NextId(VId));
     VMsg.AddPair('table', 'W');
     SendMsg(VWriter, VMsg);
-    VMsg := PmMessage(PM_T_COUNT, 8);
+    VMsg := PmMessage(PM_T_COUNT, NextId(VId));
     VMsg.AddPair('table', 'W');
     SendMsg(VWriter, VMsg);
-    SendMsg(VWriter, PmMessage(PM_T_CLOSE, 9));
+    SendMsg(VWriter, PmMessage(PM_T_CLOSE, NextId(VId)));
     VIn.Position := 0;
     VCode := RunProtocol(CsvDriverFactory(), VIn, VOut, nil);
     Check('P1.1 protocol loop ends with exit 0', VCode = PM_EXIT_OK, IntToStr(VCode));
     VOut.Position := 0;
     VReader := TPipeModFrameReader.Create(VOut);
     try
-      VNames := '';
+      VNames := nil;
       VCounts := '';
       VWriteDone := -1;
       while VReader.ReadFrame(VFrame) do
@@ -936,7 +964,7 @@ begin
         begin
           VMsg := PmParseMessage(VFrame.Payload);
           try
-            VNames := VNames + PmMessageName(VMsg) + ' ';
+            VNames := VNames + [PmMessageName(VMsg)];
             if PmMessageName(VMsg) = PM_T_COUNTED then
               VCounts := VCounts + IntToStr(PmInt(VMsg, 'rows', -1)) + ' ';
             if PmMessageName(VMsg) = PM_T_WRITE_DONE then
@@ -944,7 +972,7 @@ begin
             if PmMessageName(VMsg) = PM_T_READ_BEGIN then
               VDecoder := TPipeModBatchReader.Create(PmColumnsFromJson(VMsg, 'columns'));
             if PmMessageName(VMsg) = PM_T_ERROR then
-              VNames := VNames + '(' + PmStr(VMsg, 'code') + ': ' + PmStr(VMsg, 'msg') + ') ';
+              VNames := VNames + ['(' + PmStr(VMsg, 'code') + ': ' + PmStr(VMsg, 'msg') + ')'];
           finally
             VMsg.Free;
           end;
@@ -953,15 +981,15 @@ begin
         begin
           VDecoder.Decode(VFrame.Payload);
           VRows := VRows + VDecoder.Rows;
-          VNames := VNames + 'R ';
+          VNames := VNames + ['R'];
         end;
     finally
       VReader.Free;
     end;
-    Check('P1.2 replies in protocol order', Trim(VNames) = 'hello opened write-ready ack ack write-done counted ' +
-      'read-begin R read-end truncated counted closed', VNames);
-    Check('P1.3 write-done and counts', (VWriteDone = 3) and (Trim(VCounts) = '3 0'), VCounts);
-    Check('P1.4 rows read back over the wire', (Length(VRows) = 3) and (VRows[0][0].AsInt = 1) and
+    Check('P1.2 replies in protocol order', string.Join(' ', VNames) = 'hello opened write-ready ack ack write-done ' +
+      'counted read-begin R read-end truncated counted closed', string.Join(' ', VNames));
+    Check('P1.3 write-done and counts', (VWriteDone = PROTO_ROWS) and (Trim(VCounts) = PROTO_COUNTS), VCounts);
+    Check('P1.4 rows read back over the wire', (Length(VRows) = PROTO_ROWS) and (VRows[0][0].AsInt = 1) and
       (VRows[1][1].IsNull) and (VRows[2][1].AsText = 'c'));
   finally
     VDecoder.Free;

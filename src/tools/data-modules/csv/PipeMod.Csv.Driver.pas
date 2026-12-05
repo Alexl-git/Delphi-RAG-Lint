@@ -51,11 +51,11 @@ uses
   System.IOUtils,
   System.Generics.Collections,
   System.Generics.Defaults,
-  DRagLint.Core.Model,
-  DRagLint.PipeMod.Protocol,
+  DRagLint.Core.Model, // dl:ok uses-global-census@744f -- REVIEWED 2026-12-05 v167 PIPEMOD-CSV: constants only (protocol names, defaults, version), no global variable
+  DRagLint.PipeMod.Protocol, // dl:ok uses-global-census@de31 -- REVIEWED 2026-12-05 v167 PIPEMOD-CSV: constants only (protocol names, defaults, version), no global variable
   DRagLint.PipeMod.Wire,
-  DRagLint.PipeMod.CsvText,
-  DRagLint.PipeMod.ModuleMain;
+  DRagLint.PipeMod.CsvText, // dl:ok uses-global-census@cca5 -- REVIEWED 2026-12-05 v167 PIPEMOD-CSV: constants only (protocol names, defaults, version), no global variable
+  DRagLint.PipeMod.ModuleMain; // dl:ok uses-global-census@ace6 -- REVIEWED 2026-12-05 v167 PIPEMOD-CSV: constants only (protocol names, defaults, version), no global variable
 
 const
   CSV_EXT = '.csv';
@@ -100,16 +100,31 @@ type
 
   { one table of the folder }
   TCsvTable = class
+  private
+    FName: string;
+    FFileName: string;
+    FColumns: TArray<TPipeModColumn>;
+    FKey: TArray<string>;
+    FTyped: Boolean;
+    FEntry: TJSONObject;
   public
-    Name: string;
-    FileName: string;
-    Columns: TArray<TPipeModColumn>;
-    Key: TArray<string>;
-    Typed: Boolean;
-    Entry: TJSONObject; { the export.json entry (owned by the root), nil for a loose file }
+    property Name: string read FName write FName;
+    property FileName: string read FFileName write FFileName;
+    property Columns: TArray<TPipeModColumn> read FColumns write FColumns;
+    property Key: TArray<string> read FKey write FKey;
+    { True when export.json describes the table (its columns are typed) }
+    property Typed: Boolean read FTyped write FTyped;
+    { the export.json entry (owned by the root object), nil for a loose file }
+    property Entry: TJSONObject read FEntry write FEntry;
   end;
 
-  TCsvDriver = class(TInterfacedObject, IPipeModDriver)
+  { one delivered column of a read: its description and its field index in the record }
+  TCsvSlot = record
+    Column: TPipeModColumn;
+    Field: Integer;
+  end;
+
+  TCsvDriver = class(TInterfacedObject, IPipeModDriver) // dl:ok god-class@3ff0, high-response@3ff0 -- REVIEWED 2026-12-05 v167 PIPEMOD-CSV: one IPipeModDriver (17 methods) plus the folder / mark helpers of that one connection; a split would only move private state between classes
   private
     FContext: IPipeModContext;
     FDir: string;
@@ -120,8 +135,7 @@ type
     FTables: TObjectList<TCsvTable>;
     FReader: TPipeModCsvReader;
     FReadTable: TCsvTable;
-    FReadColumns: TArray<TPipeModColumn>;
-    FReadMap: TArray<Integer>;
+    FReadSlots: TArray<TCsvSlot>;
     FReadWidth: Integer;
     FReadRow: Int64;
     FWriteTable: TCsvTable;
@@ -199,11 +213,12 @@ end;
 
 function SameColumns(const pA, pB: TArray<TPipeModColumn>): Boolean;
 begin
-  Result := Length(pA) = Length(pB);
-  if Result then
-    for var i := 0 to High(pA) do
-      if not SameText(pA[i].Name, pB[i].Name) or (pA[i].Wire <> pB[i].Wire) then
-        Exit(False);
+  if Length(pA) <> Length(pB) then
+    Exit(False);
+  for var i := 0 to High(pA) do
+    if not SameText(pA[i].Name, pB[i].Name) or (pA[i].Wire <> pB[i].Wire) then
+      Exit(False);
+  Result := True;
 end;
 
 function KeyNames(const pColumns: TArray<TPipeModColumn>): TArray<string>;
@@ -379,7 +394,7 @@ begin
   if not TFile.Exists(ExportPath) then
     Exit;
   VValue := TJSONObject.ParseJSONValue(TFile.ReadAllText(ExportPath, TEncoding.UTF8));
-  if not (VValue is TJSONObject) or (PmStr(TJSONObject(VValue), KEY_FORMAT) <> PM_EXPORT_FORMAT) then
+  if (VValue is not TJSONObject) or (PmStr(TJSONObject(VValue), KEY_FORMAT) <> PM_EXPORT_FORMAT) then
   begin
     VValue.Free;
     raise CsvError(E_OPEN, Format('%s in %s is not a "%s" descriptor', [PM_EXPORT_JSON, PmAscii(FDir),
@@ -387,11 +402,11 @@ begin
   end;
   FExport := TJSONObject(VValue);
   VTables := FExport.GetValue(KEY_TABLES);
-  if not (VTables is TJSONArray) then
+  if VTables is not TJSONArray then
     raise CsvError(E_OPEN, Format('%s has no "tables" array', [PM_EXPORT_JSON]));
   for var VItem in TJSONArray(VTables) do
   begin
-    if not (VItem is TJSONObject) then
+    if VItem is not TJSONObject then
       raise CsvError(E_OPEN, Format('%s: a table entry is not an object', [PM_EXPORT_JSON]));
     VEntry := TJSONObject(VItem);
     VTable := TCsvTable.Create;
@@ -400,7 +415,8 @@ begin
     VTable.FileName := PmStr(VEntry, KEY_FILE, SafeFileName(VTable.Name));
     VTable.Typed := True;
     VTable.Entry := VEntry;
-    if (VTable.Name = '') or (ExtractFileName(VTable.FileName) <> VTable.FileName) or (VTable.FileName = '') then
+    if (VTable.Name = '') or not SameText(ExtractFileName(VTable.FileName), VTable.FileName) or
+      (VTable.FileName = '') then
       raise CsvError(E_OPEN, Format('%s: table "%s" names no file in the folder ("%s")', [PM_EXPORT_JSON,
         PmAscii(VTable.Name), PmAscii(VTable.FileName)]));
     try
@@ -515,7 +531,7 @@ begin
     raise CsvError(E_NO_TABLE, Format('the file %s of table %s is missing', [PmAscii(pTable.FileName),
       PmAscii(pTable.Name)])).At(pTable.Name, '', -1, -1);
   try
-    VStream := TFileStream.Create(FilePath(pTable), fmOpenRead or fmShareDenyNone);
+    VStream := TFileStream.Create(FilePath(pTable), fmOpenRead or fmShareDenyNone); // dl:ok object-leak@5349 -- REVIEWED 2026-12-05 v167 PIPEMOD-CSV: the reader owns the stream from its first statement; a raising constructor runs its destructor, which frees it
   except
     on E: EFOpenError do
       raise CsvError(E_OPEN, Format('%s: %s', [PmAscii(pTable.FileName), PmAscii(E.Message)])).At(pTable.Name, '',
@@ -634,32 +650,38 @@ procedure TCsvDriver.BeginRead(const pRequest: TPipeModRead; out pColumns: TArra
 var
   VTable: TCsvTable;
   VAll: TArray<TPipeModColumn>;
-  VFound: Integer;
+  VSlot: TCsvSlot;
+  VSlots: TArray<TCsvSlot>;
 begin
   EndRead;
   VTable := RequireTable(pRequest.Table);
   VAll := TableColumns(VTable);
-  pColumns := nil;
-  FReadMap := nil;
+  VSlots := nil;
   if pRequest.Columns = nil then
     for var i := 0 to High(VAll) do
     begin
-      FReadMap := FReadMap + [i];
-      pColumns := pColumns + [VAll[i]];
+      VSlot.Column := VAll[i];
+      VSlot.Field := i;
+      VSlots := VSlots + [VSlot];
     end
   else
     for var VWanted in pRequest.Columns do
     begin
-      VFound := -1;
+      VSlot.Field := -1;
       for var i := 0 to High(VAll) do
         if SameText(VAll[i].Name, VWanted.Name) then
-          VFound := i;
-      if VFound < 0 then
+        begin
+          VSlot.Column := VAll[i];
+          VSlot.Field := i;
+        end;
+      if VSlot.Field < 0 then
         raise CsvError(E_NO_COLUMN, Format('%s has no column %s', [PmAscii(VTable.Name),
           PmAscii(VWanted.Name)])).At(VTable.Name, VWanted.Name, -1, -1);
-      FReadMap := FReadMap + [VFound];
-      pColumns := pColumns + [VAll[VFound]];
+      VSlots := VSlots + [VSlot];
     end;
+  pColumns := nil;
+  for var VItem in VSlots do
+    pColumns := pColumns + [VItem.Column];
   FReader := OpenReader(VTable);
   if VTable.Typed then
   begin
@@ -672,7 +694,7 @@ begin
           PmAscii(FReader.Header[i]), PM_EXPORT_JSON, PmAscii(VAll[i].Name)])).At(VTable.Name, VAll[i].Name, -1, -1);
   end;
   FReadTable := VTable;
-  FReadColumns := pColumns;
+  FReadSlots := VSlots;
   FReadWidth := Length(VAll);
   FReadRow := 0;
 end;
@@ -680,7 +702,7 @@ end;
 function TCsvDriver.ReadRow(out pRow: TPipeModRow): Boolean;
 var
   VFields: TArray<TPipeModCsvField>;
-  VColumn: TPipeModColumn;
+  VSlot: TCsvSlot;
 begin
   pRow := nil;
   if FReader = nil then
@@ -698,16 +720,16 @@ begin
   if Length(VFields) <> FReadWidth then
     raise CsvError(E_ROW, Format('%s: record %d has %d field(s), the table %d', [PmAscii(FReadTable.Name),
       FReadRow + 1, Length(VFields), FReadWidth])).At(FReadTable.Name, '', -1, FReadRow);
-  SetLength(pRow, Length(FReadMap));
-  for var i := 0 to High(FReadMap) do
+  SetLength(pRow, Length(FReadSlots));
+  for var i := 0 to High(FReadSlots) do
   begin
-    VColumn := FReadColumns[i];
+    VSlot := FReadSlots[i];
     try
-      pRow[i] := PmValueOfCsv(VColumn, VFields[FReadMap[i]]);
+      pRow[i] := PmValueOfCsv(VSlot.Column, VFields[VSlot.Field]);
     except
       on E: EPipeModError do
       begin
-        E.At(FReadTable.Name, VColumn.Name, -1, FReadRow);
+        E.At(FReadTable.Name, VSlot.Column.Name, -1, FReadRow);
         raise;
       end;
     end;
@@ -720,8 +742,7 @@ procedure TCsvDriver.EndRead;
 begin
   FreeAndNil(FReader);
   FReadTable := nil;
-  FReadColumns := nil;
-  FReadMap := nil;
+  FReadSlots := nil;
 end;
 
 function TCsvDriver.TryReadLen(const pTable: TCsvTable; out pLen: TCsvLen): Boolean;
