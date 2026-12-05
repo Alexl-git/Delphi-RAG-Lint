@@ -98,6 +98,10 @@ type
       FileId  : Int64;
       Kind    : TSymbolKind;
       Sig     : string;
+      { 1.67 STORE-CASE: the name of the row the lookup MATCHED, as declared -- Name itself
+        for a direct hit, the alias's name for a target reached through an alias. SpelledAs
+        compares this, so the exact-spelling tier is the set the exact-case lookup returned. }
+      Spelling: string;
     end;
     { 1.67 COND-ORACLE: one type row of a member lookup chain -- a row of FStores[Store]. A chain can
       cross stores only through a project copy (the overlay store, SetShadow). }
@@ -363,6 +367,9 @@ type
     /// <param name="AReason"><!-- drag-lint:auto type -->out string</param>
     /// <param name="ADeclUses">150-RS1 (5): the uses visible at the declaration that wrote the type text (see
     /// DeclUses); nil = not known.</param>
+    /// <param name="ASpelling">1.67 STORE-CASE: the name as the site spells it ('' = no
+    /// preference). The candidates are case-insensitive; when they leave no single answer, the
+    /// ones spelled exactly so are picked among alone -- the answer the exact-case lookup gave.</param>
     /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False; True; Hits = 1.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
@@ -379,7 +386,10 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Pick(const ACands: TArray<TLibCand>; const AUses: TArray<string>; out ACand: TLibCand;
-      out AReason: string; const ADeclUses: TArray<string> = nil): Boolean;
+      out AReason: string; const ADeclUses: TArray<string> = nil; const ASpelling: string = ''): Boolean;
+    { 1.67 STORE-CASE: the candidates whose declared name is spelled exactly as ASpelling --
+      the set the exact-case lookup returned whenever it returned any. }
+    class function SpelledAs(const ACands: TArray<TLibCand>; const ASpelling: string): TArray<TLibCand>; static;
     /// <param name="ATypeText"><!-- drag-lint:auto type -->const string</param>
     /// <param name="AUses"><!-- drag-lint:auto type -->const TArray&lt;string&gt;</param>
     /// <param name="ACand"><!-- drag-lint:auto type -->out TLibCand</param>
@@ -1265,7 +1275,7 @@ begin
   if FCopies.TryGetValue(K, Result) then Exit;
   var S: TSymbol:= FStores[AStore].GetSymbolById(ALibId);
   if S.Id > 0 then
-    for var P: TSymbol in FStores[FOverlay].FindSymbolsByExactName(S.Name) do
+    for var P: TSymbol in FStores[FOverlay].FindSymbolsByNameAnyCase(S.Name) do { 1.67 STORE-CASE }
       if (P.Kind in TYPE_KINDS) and SameText(P.QualifiedName, S.QualifiedName) and Admits(FOverlay, P.FileId) then
         Result:= Result + [P];
   FCopies.Add(K, Result);
@@ -1282,6 +1292,7 @@ begin
   Result.FileId  := ARows[0].FileId;
   Result.Kind    := ARows[0].Kind;
   Result.Sig     := ARows[0].Signature;
+  Result.Spelling:= ARows[0].Name;
   for var P: TSymbol in ARows do Result.Ids:= Result.Ids + [P.Id];
 end;
 
@@ -1313,7 +1324,7 @@ function TLibraryOracle.Collect(const AName: string; AKinds: TOracleKindSet;
 var
   ByQName: TDictionary<string, Integer>;
 
-  procedure Add(AStore: Integer; const S: TSymbol);
+  procedure Add(AStore: Integer; const S: TSymbol; const ASpelling: string);
   var
     Ix: Integer;
   begin
@@ -1331,6 +1342,7 @@ var
     C.FileId  := S.FileId;
     C.Kind    := S.Kind;
     C.Sig     := S.Signature;
+    C.Spelling:= ASpelling;
     ByQName.Add(LowerCase(S.QualifiedName), Length(Result));
     Result:= Result + [C];
   end;
@@ -1342,14 +1354,18 @@ begin
     for var Si:= 0 to High(FStores) do
     begin
       if FStores[Si] = nil then Continue;
-      for var S: TSymbol in FStores[Si].FindSymbolsByExactName(AName) do
+      { 1.67 STORE-CASE: every spelling. The exact lookup retried NOCASE only on
+        zero rows, so a parameter `power` hid System.Math.Power from `power(...)`,
+        and the lower-cased cache key (Cached) then served that answer to every
+        other spelling in the run. }
+      for var S: TSymbol in FStores[Si].FindSymbolsByNameAnyCase(AName) do
       begin
         if not SameText(S.Name, AName) then Continue;
         { 1.67 COND-ORACLE: a copied file answers from the overlay only (SetShadow). }
         if not Admits(Si, S.FileId) then Continue;
         { Unit level only: a nested `TOuter.TDataSet` is not what `TDataSet` names. }
         if not SameText(S.QualifiedName, UnitStemOf(Si, S.FileId) + '.' + S.Name) then Continue;
-        if S.Kind in AKinds then Add(Si, S)
+        if S.Kind in AKinds then Add(Si, S, S.Name)
         else if AFollowAlias and (S.Kind = skTypeAlias) then
           for var A: TTypeAncestor in Ancestors(Si, S.Id) do
           begin
@@ -1359,9 +1375,9 @@ begin
             begin
               var T: TSymbol:= FStores[Si].GetSymbolById(A.SymbolId);
               if T.Kind not in AKinds then Break;
-              if Admits(Si, T.FileId) then Add(Si, T)
+              if Admits(Si, T.FileId) then Add(Si, T, S.Name) { spelled as the alias }
               else
-                for var P: TSymbol in CopyRows(Si, T.Id) do Add(FOverlay, P); { the target's copy }
+                for var P: TSymbol in CopyRows(Si, T.Id) do Add(FOverlay, P, S.Name); { the target's copy }
             end;
             Break;
           end;
@@ -1381,11 +1397,27 @@ begin
   ACache.Add(K, Result);
 end;
 
+class function TLibraryOracle.SpelledAs(const ACands: TArray<TLibCand>; const ASpelling: string): TArray<TLibCand>;
+begin
+  Result:= [];
+  for var C: TLibCand in ACands do
+    if C.Spelling = ASpelling then Result:= Result + [C];
+end;
+
 function TLibraryOracle.Pick(const ACands: TArray<TLibCand>; const AUses: TArray<string>;
-  out ACand: TLibCand; out AReason: string; const ADeclUses: TArray<string>): Boolean;
+  out ACand: TLibCand; out AReason: string; const ADeclUses: TArray<string>; const ASpelling: string): Boolean;
 var
   Hits: Integer;
 begin
+  { 1.67 STORE-CASE: ACands holds every spelling of the name. The ones spelled as the site
+    spells it decide first -- the set, and so the answer, the exact-case lookup gave -- and the
+    other spellings take part only when those give none. }
+  if ASpelling <> '' then
+  begin
+    var Exact: TArray<TLibCand>:= SpelledAs(ACands, ASpelling);
+    if (Length(Exact) > 0) and (Length(Exact) < Length(ACands))
+       and Pick(Exact, AUses, ACand, AReason, ADeclUses) then Exit(True);
+  end;
   Result := False;
   AReason:= '';
   ACand  := Default(TLibCand);
@@ -1522,7 +1554,7 @@ begin
         Generic:= Generic + [C];
     if Length(Generic) > 0 then Cands:= Generic;
   end;
-  Result:= Pick(Cands, AUses, ACand, AReason, Decl);
+  Result:= Pick(Cands, AUses, ACand, AReason, Decl, Leaf);
 end;
 
 { E-RECV-UNDECIDABLE D08: True when ATypeText names a dynamic array type: `TArray<X>` (the
@@ -2230,7 +2262,7 @@ begin
   if Length(Values) > 0 then
   begin
     var V: TLibCand;
-    if not Pick(Values, Visible, V, Why) then Exit(Count('', R_AMBIGUOUS));
+    if not Pick(Values, Visible, V, Why, nil, Head) then Exit(Count('', R_AMBIGUOUS));
     if not PickType(Trim(V.Sig), LibraryUses(V.Store, V.FileId), C, Why) then
       Exit(Count('', Why));
     Exit(Count(Finish(C.Name), AReason));
@@ -2264,16 +2296,26 @@ var
   Hits: Integer ;
   HitStore: Integer;
 
-  function CountVisible(const AVisible: TArray<string>; out AQName: string): Integer;
+  function CountVisible(const ACands: TArray<TLibCand>; const AVisible: TArray<string>; out AQName: string): Integer;
   begin
     Result:= 0;
     AQName:= '';
-    for var R: TLibCand in Cached(FRoutines, AName, ROUTINE_KINDS, False) do
+    for var R: TLibCand in ACands do
       if InUses(R.UnitStem, AVisible) then
       begin
         Inc(Result);
         AQName:= R.QName;
       end;
+  end;
+
+  { The file's own uses decide first (AOwnUses); the program-wide set only when they name no
+    such routine. }
+  function Decide(const ACands: TArray<TLibCand>; const AVisible: TArray<string>; out AQName: string): Integer;
+  begin
+    Result:= 0;
+    AQName:= '';
+    if AOwnUses <> nil then Result:= CountVisible(ACands, AOwnUses + ['system', 'sysinit'], AQName);
+    if Result = 0 then Result:= CountVisible(ACands, AVisible, AQName);
   end;
 
 begin
@@ -2289,11 +2331,14 @@ begin
     Exit(Count(Hit.QualifiedName, ''));
   end;
   { A free routine: its unit must be one the file uses (System always is);
-    exactly one such qualified name, or nothing. The file's own uses decide first
-    (AOwnUses); the program-wide set only when they name no such routine. }
+    exactly one such qualified name, or nothing. 1.67 STORE-CASE: the routines spelled as the
+    site spells the name decide first -- the answer the exact-case lookup gave -- and every
+    spelling only when they give none (`power(...)` -> System.Math.Power). }
+  var All  : TArray<TLibCand>:= Cached(FRoutines, AName, ROUTINE_KINDS, False);
+  var Exact: TArray<TLibCand>:= SpelledAs(All, AName);
   Hits:= 0;
-  if AOwnUses <> nil then Hits:= CountVisible(AOwnUses + ['system', 'sysinit'], Result);
-  if Hits = 0 then Hits:= CountVisible(Visible, Result);
+  if Length(Exact) > 0 then Hits:= Decide(Exact, Visible, Result);
+  if (Hits <> 1) and (Length(Exact) < Length(All)) then Hits:= Decide(All, Visible, Result);
   if Hits > 1 then
   begin
     Result := '';
@@ -2306,13 +2351,13 @@ end;
 function TLibraryOracle.BareUnitLevel(const AName: string; const AUsesUnits, AOwnUses: TArray<string>;
   out ACand: TLibCand): Integer;
 var
-  Named: TArray<TLibCand>;
+  Visible: TArray<string>;
 
-  function CountVisible(const AVisible: TArray<string>; out AHit: TLibCand): Integer;
+  function CountVisible(const ANamed: TArray<TLibCand>; const AVisible: TArray<string>; out AHit: TLibCand): Integer;
   begin
     Result:= 0;
     AHit  := Default(TLibCand);
-    for var C: TLibCand in Named do
+    for var C: TLibCand in ANamed do
       if InUses(C.UnitStem, AVisible) then
       begin
         Inc(Result);
@@ -2320,15 +2365,30 @@ var
       end;
   end;
 
+  function Decide(const ATypes, ANamed: TArray<TLibCand>; out AHit: TLibCand): Integer;
+  begin
+    Result:= 0;
+    AHit  := Default(TLibCand);
+    { A visible TYPE of the name: the name stands for the type, which is not bound here. }
+    if Length(VisibleOf(ATypes, Visible)) > 0 then Exit;
+    if AOwnUses <> nil then Result:= CountVisible(ANamed, AOwnUses + ['system', 'sysinit'], AHit);
+    if Result = 0 then Result:= CountVisible(ANamed, Visible, AHit);
+  end;
+
 begin
-  ACand:= Default(TLibCand);
-  var Visible: TArray<string>:= AUsesUnits + ['system', 'sysinit'];
-  { A visible TYPE of the name: the name stands for the type, which is not bound here. }
-  if Length(VisibleOf(Cached(FTypes, AName, TYPE_KINDS, True), Visible)) > 0 then Exit(0);
-  Named := Cached(FRoutines, AName, ROUTINE_KINDS, False) + Cached(FValues, AName, VALUE_KINDS, False);
+  ACand  := Default(TLibCand);
+  Visible:= AUsesUnits + ['system', 'sysinit'];
+  var Types: TArray<TLibCand>:= Cached(FTypes, AName, TYPE_KINDS, True);
+  var Named: TArray<TLibCand>:= Cached(FRoutines, AName, ROUTINE_KINDS, False) + Cached(FValues, AName, VALUE_KINDS, False);
+  { 1.67 STORE-CASE: the declarations spelled as the site spells the name decide first -- the
+    answer the exact-case lookup gave (`IDYES` stays Winapi.Windows.IDYES beside
+    System.UITypes.idYes) -- and every spelling only when they give none. }
+  var ExactTypes: TArray<TLibCand>:= SpelledAs(Types, AName);
+  var ExactNamed: TArray<TLibCand>:= SpelledAs(Named, AName);
+  var ExactCount: Integer:= Length(ExactTypes) + Length(ExactNamed);
   Result:= 0;
-  if AOwnUses <> nil then Result:= CountVisible(AOwnUses + ['system', 'sysinit'], ACand);
-  if Result = 0 then Result:= CountVisible(Visible, ACand);
+  if ExactCount > 0 then Result:= Decide(ExactTypes, ExactNamed, ACand);
+  if (Result <> 1) and (ExactCount < Length(Types) + Length(Named)) then Result:= Decide(Types, Named, ACand);
   if Result <> 1 then ACand:= Default(TLibCand);
 end;
 

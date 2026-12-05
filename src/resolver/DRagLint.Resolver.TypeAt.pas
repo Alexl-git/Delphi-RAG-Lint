@@ -446,7 +446,7 @@ begin
     one-element dynamic array each time to express the same test. }
   if AOwnUnit <> '' then
     for I:= 0 to High(AStores) do
-      for Sym in AStores[I].FindSymbolsByExactName(AName) do
+      for Sym in AStores[I].FindSymbolsByNameAnyCase(AName) do { 1.67 STORE-CASE }
         if StartsText(AOwnUnit + '.', Sym.QualifiedName) then
         begin
           AStore:= AStores[I];
@@ -454,7 +454,7 @@ begin
         end;
   if Length(AUsedUnits) > 0 then
     for I:= 0 to High(AStores) do
-      for Sym in AStores[I].FindSymbolsByExactName(AName) do
+      for Sym in AStores[I].FindSymbolsByNameAnyCase(AName) do { 1.67 STORE-CASE }
         if DeclaredUnderAUsedUnit(Sym.QualifiedName, AUsedUnits) then
         begin
           AStore:= AStores[I];
@@ -554,7 +554,7 @@ begin
   for I:= 0 to High(AStores) do
   begin
     if AStores[I] = nil then Continue;
-    Cands:= AStores[I].FindSymbolsByExactName(AName);
+    Cands:= AStores[I].FindSymbolsByNameAnyCase(AName); { 1.67 STORE-CASE: a same-spelled parameter never hides the type }
     for J:= 0 to High(Cands) do
     begin
       Sym:= Cands[J];
