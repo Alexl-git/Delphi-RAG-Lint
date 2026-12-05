@@ -40,9 +40,9 @@ function IsRepoGridWriteSub(const pSub: string): Boolean;
 /// (UpdateOptions.UpdateTableName / UpdateTableName / TableName; 1.63: the TABLE= part of a TFDGPGridTableView's
 /// DescribeKey), else the TABLE_NAME of the repository's
 /// DL_GRID_COLUMNS rows of the view, else (1.67 TT-2) what `repo read-dfm` resolves for the view's dataset on this
-/// form (GridDatasetTables: the one table of its SQL, a CopyDataSet / AttachedTo link, or on a schema-9 repository the
-/// dataset home `@Form.Dataset` of a dataset with no table, whose fields of every kind are then offered). The default
-/// is a DRY RUN: no file changes. --apply writes every change that is
+/// form (DRagLint.CLI.RepoGridRead.GridDatasetTables: the one table of its SQL, a CopyDataSet / AttachedTo link, or
+/// on a schema-9 repository the dataset home `@Form.Dataset` of a dataset with no table, whose fields of every kind
+/// are then offered). The default is a DRY RUN: no file changes. --apply writes every change that is
 /// not blocked, --select exactly the ids its file names (one id per line, or `all`; the file must hold the `# plan ID`
 /// line of the dry run); --dry-run wins over both. Every changed file (.dfm, .pas) gets a backup beside it. Not
 /// thread-safe; reads ParamStr.</remarks>
@@ -62,7 +62,8 @@ uses
   DRagLint.FieldRepo.GridRead,
   DRagLint.FieldRepo.GridReadPlan,
   DRagLint.FieldRepo.GridWrite,
-  DRagLint.FieldRepo.Schema;
+  DRagLint.FieldRepo.Schema,
+  DRagLint.CLI.RepoGridRead;
 
 const
   EXIT_OK = 0;

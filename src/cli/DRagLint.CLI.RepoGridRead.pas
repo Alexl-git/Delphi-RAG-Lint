@@ -5,10 +5,14 @@ unit DRagLint.CLI.RepoGridRead;
   Properties.* lines, event NAMES; Q160-6 A: an unbound column becomes a graphic / text entry of its table).
   DRagLint.CLI.Repo resolves the repository path and dispatches here in ONE line; the flags are read from the command
   line (ParseArgs accepts every flag of the contract). Reader: DRagLint.FieldRepo.GridRead; plan / apply:
-  DRagLint.FieldRepo.GridReadPlan; the dataset -> table resolver is read-dfm's (GridDatasetTables).
+  DRagLint.FieldRepo.GridReadPlan; the dataset -> table resolver is read-dfm's (DRagLint.FieldRepo.DfmReadPlan, through GridDatasetTables).
   Contract: C:\TEMP\claude\lanes\v160\CONTRACTS.md section 4. The DFM is only READ. }
 
 interface
+
+uses
+  FireDAC.Comp.Client,
+  DRagLint.FieldRepo.GridReadPlan;
 
 const
   /// <summary>This unit's part of the `repo` sub-verb list in the "use one of" message.</summary>
@@ -36,18 +40,30 @@ function IsRepoGridReadSub(const pSub: string): Boolean;
 /// --unit is accepted and not read (a grid read needs only the DFM). Not thread-safe; reads ParamStr.</remarks>
 function RunRepoGridReadVerb(const pSub, pPath: string; pJson: Boolean): Integer;
 
+/// <summary>Which repository table each dataset of a form maps to, as `repo read-dfm` resolves it: read-grid and (1.67
+/// TT-2) write-grid ask this one resolver.</summary>
+/// <param name="pConn">An open repository connection (read-only is enough).</param>
+/// <param name="pDfmFile">The DFM (absolute path); the unit beside it is read for CopyDataSet links when it exists.</param>
+/// <param name="pWarnings">Receives one line when the resolver fails.</param>
+/// <returns>One pair per dataset of the form: its table (TableName, UpdateTableName, the one table of its SQL, the table
+/// its CopyDataSet / AttachedTo link reaches) or, on a schema-9 repository, its dataset home `@Form.Dataset` when it has
+/// no table; '' = unresolved. Empty when the resolver failed.</returns>
+/// <remarks>Reads only. A resolver error is not raised: it becomes the warning. Lives in the CLI layer so that
+/// DRagLint.FieldRepo.GridReadPlan stays free of the DFM-read units (and of the tree-sitter libraries they link).</remarks>
+function GridDatasetTables(pConn: TFDConnection; const pDfmFile: string;
+  var pWarnings: TArray<string>): TArray<TFrDatasetTable>;
+
 implementation
 
 uses
   System.SysUtils,
   System.IOUtils,
   System.JSON,
-  FireDAC.Comp.Client,
   DRagLint.FieldRepo.Schema,
   DRagLint.FieldRepo.ChangeSet,
   DRagLint.FieldRepo.GridModel,
   DRagLint.FieldRepo.GridRead,
-  DRagLint.FieldRepo.GridReadPlan;
+  DRagLint.FieldRepo.DfmReadPlan;
 
 const
   SUB_READ_GRID = 'read-grid';
@@ -112,6 +128,31 @@ begin
     pError := 'give the form: --dfm <file.dfm>'
   else if (Result.SelectFile <> '') and not TFile.Exists(Result.SelectFile) then
     pError := 'the --select file does not exist: ' + Result.SelectFile;
+end;
+
+function GridDatasetTables(pConn: TFDConnection; const pDfmFile: string;
+  var pWarnings: TArray<string>): TArray<TFrDatasetTable>;
+var
+  VPlan: TDfmrPlan;
+  VReport: TDfmrDatasetReport;
+  VPair: TFrDatasetTable;
+begin
+  Result := nil;
+  try
+    VPlan := PlanDfmRead(pConn, [pDfmFile], '');
+  except
+    on E: Exception do
+    begin
+      pWarnings := pWarnings + ['the datasets'' tables were not resolved (' + E.Message + '): no unbound entry is stored'];
+      Exit;
+    end;
+  end;
+  for VReport in VPlan.Datasets do
+  begin
+    VPair.Dataset := VReport.Dataset;
+    VPair.TableName := VReport.TableName;
+    Result := Result + [VPair];
+  end;
 end;
 
 function ChosenChanges(const pPlan: TFrGridReadPlan; const pSelectFile: string): TArray<TFrChange>;

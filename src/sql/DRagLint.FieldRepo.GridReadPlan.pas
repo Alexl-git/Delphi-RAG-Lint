@@ -57,20 +57,8 @@ type
     PlanId: string;
   end;
 
-/// <summary>Which repository table each dataset of a form maps to, as `repo read-dfm` resolves it: read-grid and (1.67
-/// TT-2) write-grid ask this one resolver.</summary>
-/// <param name="pConn">An open repository connection (read-only is enough).</param>
-/// <param name="pDfmFile">The DFM (absolute path); the unit beside it is read for CopyDataSet links when it exists.</param>
-/// <param name="pWarnings">Receives one line when the resolver fails.</param>
-/// <returns>One pair per dataset of the form: its table (TableName, UpdateTableName, the one table of its SQL, the table
-/// its CopyDataSet / AttachedTo link reaches) or, on a schema-9 repository, its dataset home `@Form.Dataset` when it has
-/// no table; '' = unresolved. Empty when the resolver failed.</returns>
-/// <remarks>Reads only. A resolver error is not raised: it becomes the warning.</remarks>
-function GridDatasetTables(pConn: TFDConnection; const pDfmFile: string;
-  var pWarnings: TArray<string>): TArray<TFrDatasetTable>;
-
-/// <summary>The table one dataset maps to.</summary>
-/// <param name="pTables">The pairs of GridDatasetTables.</param>
+/// <summary>The table one dataset maps to (1.67 TT-2: public, write-grid asks it too).</summary>
+/// <param name="pTables">The pairs of the read-dfm resolver (DRagLint.CLI.RepoGridRead.GridDatasetTables).</param>
 /// <param name="pDataset">The dataset's component name (case-insensitive); '' = none.</param>
 /// <returns>Its TableName; '' when it is not listed or is unresolved.</returns>
 function GridTableOfDataset(const pTables: TArray<TFrDatasetTable>; const pDataset: string): string;
@@ -122,7 +110,6 @@ uses
   System.Hash,
   System.Generics.Collections,
   System.Generics.Defaults,
-  DRagLint.FieldRepo.DfmReadPlan,
   DRagLint.FieldRepo.GridModel,
   DRagLint.FieldRepo.Kinds,
   DRagLint.FieldRepo.Schema; // dl:unit DRagLint.FieldRepo.Schema accepted -- the DL_GRID_COLUMNS cell names and the schema-6 gate travel together
@@ -277,31 +264,6 @@ begin
       if SameText(VPair.Dataset, pDataset) then
         Exit(VPair.TableName);
   Result := '';
-end;
-
-function GridDatasetTables(pConn: TFDConnection; const pDfmFile: string;
-  var pWarnings: TArray<string>): TArray<TFrDatasetTable>;
-var
-  VPlan: TDfmrPlan;
-  VReport: TDfmrDatasetReport;
-  VPair: TFrDatasetTable;
-begin
-  Result := nil;
-  try
-    VPlan := PlanDfmRead(pConn, [pDfmFile], '');
-  except
-    on E: Exception do
-    begin
-      pWarnings := pWarnings + ['the datasets'' tables were not resolved (' + E.Message + '): no unbound entry is stored'];
-      Exit;
-    end;
-  end;
-  for VReport in VPlan.Datasets do
-  begin
-    VPair.Dataset := VReport.Dataset;
-    VPair.TableName := VReport.TableName;
-    Result := Result + [VPair];
-  end;
 end;
 
 { The repository's word on bound / unbound; the DFM's word stands when the dataset has persistent fields. }
