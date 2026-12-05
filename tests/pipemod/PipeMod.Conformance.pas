@@ -2329,13 +2329,15 @@ end;
 { ---- C-MEM ---- }
 
 procedure TPmConformance.GroupMem(const pFaults: TPmConfFaults; const pSink: TPmConfSink);
+const
+  PEAK_CHECKS: array[0..2] of string = ('big-table-peak', 'blob-table-peak', 'huge-blob-peak');
 var
   VClient: TPmConfClient;
   VWhy: string;
   VRead: TPmConfRead;
   VPeak, VBound: Int64;
   VLocal: TPmConfClient;
-  VTables, VNames: TArray<string>;
+  VTables: array[0..2] of string;
 begin
   if FTarget.ExePath = '' then
   begin
@@ -2346,12 +2348,13 @@ begin
   end;
   VBound := if pFaults.Variant = 'bound-1mib' then MIB else FOptions.MemBoundBytes;
   { huge-blob-peak (v167 TAILS167B B2): one blob above the bound itself -- passes only when the module streams it }
-  VTables := [FFixture.BigTable, FFixture.BlobTable, FFixture.HugeBlobTable];
-  VNames := ['big-table-peak', 'blob-table-peak', 'huge-blob-peak'];
-  for var k := 0 to High(VTables) do
+  VTables[0] := FFixture.BigTable;
+  VTables[1] := FFixture.BlobTable;
+  VTables[2] := FFixture.HugeBlobTable;
+  for var k := Low(PEAK_CHECKS) to High(PEAK_CHECKS) do
   begin
     var VTable := VTables[k];
-    var VName := VNames[k];
+    var VName := PEAK_CHECKS[k];
     if VTable = '' then
     begin
       pSink.Skip(VName, 'the fixture has no such table');

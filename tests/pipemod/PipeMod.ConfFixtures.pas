@@ -202,8 +202,9 @@ const
   SAMPLE_BLOB = 1536 * 1024;
   { the CSV fixture's HUGEBLOB: 96 MiB, above the 88 MiB C-MEM bound, so only a streamed blob can pass (B2) }
   HUGE_BLOB = 96 * 1024 * 1024;
-  { bytes per base64 piece of WriteHugeBlob: a multiple of 3, so the pieces concatenate to one base64 text }
-  HUGE_PIECE = 3 * 1024 * 1024;
+  { bytes per base64 piece of WriteHugeBlob: a multiple of 3 (the pieces concatenate to one base64 text) and of 251 (the
+    period of BigBytes, so every piece is BigBytes(its length) again) }
+  HUGE_PIECE = 3 * 251 * 4096;
   PAD_LEN = 90;
   LETTERS = 26;
   BASE_DAY = 730000;
@@ -680,7 +681,8 @@ var
   VStream: TFileStream;
   VEncoding: TBase64Encoding;
   VPiece, VText: TBytes;
-  VDone, VLen: Int64;
+  VDone: Int64;
+  VLen: Integer;
 begin
   VStream := TFileStream.Create(pPath, fmCreate);
   VEncoding := TBase64Encoding.Create(0);
@@ -690,10 +692,8 @@ begin
     VDone := 0;
     while VDone < HUGE_BLOB do
     begin
-      VLen := Min(Int64(HUGE_PIECE), HUGE_BLOB - VDone);
-      SetLength(VPiece, VLen);
-      for var i := 0 to VLen - 1 do
-        VPiece[i] := (Int64(VDone + i) * 31 + 7) mod 251;  // dl:ok magic-literal, large-magic-number -- REVIEWED 2026-12-05 v167 TAILS167B: BigBytes' formula at an absolute offset (the expected value IS the literal)
+      VLen := Integer(Min(Int64(HUGE_PIECE), HUGE_BLOB - VDone));
+      VPiece := BigBytes(VLen);
       VText := VEncoding.Encode(VPiece);
       VStream.WriteBuffer(VText[0], Length(VText));
       Inc(VDone, VLen);

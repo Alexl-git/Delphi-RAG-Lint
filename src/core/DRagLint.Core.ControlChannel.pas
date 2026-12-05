@@ -1419,9 +1419,8 @@ function TimedExchange(AHandle: THandle; const ABytes: TBytes; AReplyTimeoutMs: 
   out AError: string): Boolean;
 var
   Deadline: UInt64 ;
-  Buf     : array[0..CC_IO_BUF_BYTES - 1] of Byte;
+  Buf     : TBytes ;
   Got     : DWORD  ;
-  I       : Integer;
   TimedOut: Boolean;
 begin
   AAcc:= nil;
@@ -1434,12 +1433,11 @@ begin
     Exit(False);
   end;
   TimedOut:= False;
+  SetLength(Buf, CC_IO_BUF_BYTES);
   while (Length(AAcc) < MAX_MSG) and ((Length(AAcc) = 0) or (AAcc[High(AAcc)] <> CC_LF)) do
   begin
-    if not DeadlineIo(AHandle, False, Buf[0], Length(Buf), Deadline, Got, TimedOut) or (Got = 0) then Break;
-    I:= Length(AAcc);
-    SetLength(AAcc, I + Integer(Got));
-    Move(Buf[0], AAcc[I], Got);
+    if not DeadlineIo(AHandle, False, PByte(Buf)^, Length(Buf), Deadline, Got, TimedOut) or (Got = 0) then Break;
+    AAcc:= AAcc + Copy(Buf, 0, Integer(Got));
   end;
   if TimedOut then AError:= 'no reply within ' + IntToStr(AReplyTimeoutMs) + ' ms (the engine did not answer)';
   Result:= not TimedOut;
