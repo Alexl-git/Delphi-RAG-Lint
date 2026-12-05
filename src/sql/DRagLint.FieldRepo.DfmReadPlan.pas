@@ -94,6 +94,12 @@ type
     LinkKind: string;
     /// <summary>True when the dataset has a link that gives no source (cycle, two sources, no such dataset).</summary>
     LinkFailed: Boolean;
+    /// <summary>The dataset home its fields are stored under (schema 9, 1.67 TT-1): @Form.Dataset, also in TableName;
+    /// '' = the dataset has a Firebird table, is a join or is unresolved.</summary>
+    Home: string;
+    /// <summary>The dataset a home is filled from (its one CopyDataSet / AttachedTo link to a dataset that has no table);
+    /// '' = none.</summary>
+    LinkedFrom: string;
   end;
 
   /// <summary>Calc fields of joins that read several tables (design 2026-11-26-cross-table-fields 3.1 CHILD END).</summary>
@@ -121,7 +127,8 @@ type
     ColumnName: string;
     /// <summary>Columns to write.</summary>
     Columns: TArray<TDfmrPair>;
-    /// <summary>DL_RELATIONS or DL_FIELD_INPUTS for a cross-table change (schema 4); '' = a field or grid change.</summary>
+    /// <summary>DL_RELATIONS or DL_FIELD_INPUTS for a cross-table change (schema 4), DL_DATASET_HOMES for a dataset home
+    /// (schema 9); '' = a field or grid change.</summary>
     RowTable: string;
     /// <summary>DL_RELATIONS only: the DL_RELATION_COLUMNS rows, Name = CHILD_COLUMN, Value = PARENT_COLUMN, in
     /// position order.</summary>
@@ -165,6 +172,12 @@ type
     Linked: Boolean;
     /// <summary>Copied data fields the unit writes: Name = upper FieldName, Value = `Unit.pas:line`.</summary>
     Written: TArray<TDfmrPair>;
+    /// <summary>No table because the dataset -- or the one dataset its link names -- has no TableName and no SQL: a
+    /// dataset home can hold its fields (schema 9). False for a join, a SELECT, a table, and a link that fails (cycle,
+    /// two sources, no such dataset).</summary>
+    Homeless: Boolean;
+    /// <summary>When Homeless through a link: the dataset the link names; '' = no link.</summary>
+    LinkedFrom: string;
   end;
 
   /// <summary>What a planner extension sees of a read, and how it adds to the plan (1.56 GCR-2).</summary>
@@ -327,7 +340,8 @@ uses
   DRagLint.FieldRepo.RelationRepo,
   DRagLint.FieldRepo.CrossTable,
   DRagLint.FieldRepo.GridModel,
-  DRagLint.FieldRepo.CaptionRule;
+  DRagLint.FieldRepo.CaptionRule,
+  DRagLint.FieldRepo.DatasetHome;
 
 const
   COL_DISPLAY_LABEL = 'DISPLAY_LABEL'; // planned with the OQ3 caption rule (v162 ORM3-FILL)
@@ -367,6 +381,7 @@ const
   COL_INDEX = 'COLUMN_INDEX';
   OBJECT_KIND = 'object';
   SQL_FIELD_ROW = 'SELECT * FROM "DL_FIELDS_INFO" WHERE "TABLE_NAME" = :T AND "FIELD_NAME" = :F';
+  SQL_HOME_ROW = 'SELECT * FROM "DL_DATASET_HOMES" WHERE "HOME_NAME" = :H';
   SQL_TABLE_FIELDS = 'SELECT "FIELD_NAME", "FIELD_KIND", "SOURCEKEY", "CALC_BODY" FROM "DL_FIELDS_INFO" ' +
     'WHERE UPPER("TABLE_NAME") = UPPER(:T) ORDER BY "FIELD_NAME"';
   SQL_TABLE_FIELDS_PLAIN = 'SELECT "FIELD_NAME", "FIELD_KIND", "SOURCEKEY", "CALC_BODY" FROM "DL_FIELDS_INFO" ' +
@@ -471,6 +486,10 @@ type
     FEditorsLeftOut: Integer; // read columns with an editor that an older repository cannot hold
     FSlice2: Boolean;         // the repository has LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS (schema 7)
     FSlice2LeftOut: Integer;  // read non-data fields with such a cell that an older repository cannot hold
+    FHomes: Boolean;          // the repository has DL_DATASET_HOMES (schema 9, 1.67 TT-1)
+    FHomesLeftOut: Integer;   // datasets with no table that an older repository cannot give a home
+    FHomeList: TList<TFrDatasetHome>; // the homes of the read, first DFM first
+    FHomeSeen: TDictionary<string, string>; // upper home name -> DFM that gave it
     FChanges: TList<TFrChange>;
     FItems: TList<TDfmrChangeItem>;
     FColumns: TDfmrColumnCheck; // the repository's schema facts, for SqlFieldColumn
@@ -505,6 +524,8 @@ type
       const pContext: TDfmrCodeContext; pOrigins: TOrigins; pBodies: TDictionary<string, TDfmrBody>; pSeveral: TList<string>);
     procedure PlanRelations;
     procedure PlanInputs;
+    procedure AddHome(const pForm: TDfmrForm; const pDataset: TDfmrDataset; const pSource: TDatasetSource);
+    procedure PlanHomes;
     procedure UncheckOffered;
     procedure UncheckOrphanInputs;
     function HasSchemaColumn(const pTable, pColumn: string; out pKnown: Boolean): Boolean;
@@ -723,7 +744,10 @@ begin
   else if pDataset.TableName <> '' then
     Result.TableName := CleanTableName(pDataset.TableName)
   else if not Result.HasSql then
-    Result.Reason := 'no TableName and no SQL in the DFM'
+  begin
+    Result.Reason := 'no TableName and no SQL in the DFM';
+    Result.Homeless := True;
+  end
   else if Result.Sql.Reason <> '' then
     Result.Reason := Result.Sql.Reason
   else if Length(Result.Sql.Tables) = 1 then
@@ -835,6 +859,9 @@ begin
   FGridSeen := TDictionary<string, Boolean>.Create;
   FEditors := RepoSchemaVersion(pRepo) >= REPO_SCHEMA_VERSION_DERIVED;
   FSlice2 := RepoSchemaVersion(pRepo) >= REPO_SCHEMA_VERSION_SLICE2;
+  FHomes := RepoSchemaVersion(pRepo) >= REPO_SCHEMA_VERSION_HOMES;
+  FHomeList := TList<TFrDatasetHome>.Create;
+  FHomeSeen := TDictionary<string, string>.Create;
   FChanges := TList<TFrChange>.Create;
   FItems := TList<TDfmrChangeItem>.Create;
   FColumns := HasSchemaColumn;
@@ -859,6 +886,8 @@ end;
 
 destructor TDfmRead.Destroy;
 begin
+  FHomeSeen.Free;
+  FHomeList.Free;
   FUnchecked.Free;
   FUnitLinks.Free;
   FUnitTexts.Free;
@@ -1050,6 +1079,7 @@ begin
   if Length(VLinks) = 0 then
     Exit;
   Result.Linked := True;
+  Result.Homeless := False; // a link that fails leaves the dataset unresolved
   VSources := nil;
   VWhere := nil;
   for VLink in VLinks do
@@ -1086,6 +1116,8 @@ begin
   begin
     Result.Reason := if VSub.Linked then VSub.Reason
       else Format('linked to %s (%s), which has no table: %s', [VLink.Source, VKind, VSub.Reason]);
+    Result.Homeless := VSub.Homeless; // 1.67 TT-1: the source has no table either: a home of its own (Q2 A)
+    Result.LinkedFrom := if VSub.Homeless then VLink.Source else '';
     Exit;
   end;
   Result := VSub;
@@ -1770,7 +1802,9 @@ begin
   for VPair in pField.Typed do
     VFacts.Add(VPair.Name, VPair.Value, '', VSource);
   if pField.Kind in NON_DATA_KINDS then
-    ReadNonDataCells(pField, VFacts, VSource);
+    ReadNonDataCells(pField, VFacts, VSource)
+  else if FSlice2 and (pField.Props <> '') then
+    VFacts.Add(REPO_COL_FIELD_PROPS, pField.Props, '', VSource); // 1.67 TT-1 part B: Required, EditMask, ReadOnly, ...
   if pField.Kind = frkLookup then
     ReadLookup(pForm, pDataset, pOwnerSource, pField, VFacts, VSource);
   if (pField.Kind = frkAggregate) and (pField.Expression <> '') then
@@ -1964,6 +1998,17 @@ begin
     and (FAncestry.AncestorFile(pForm.FileName) <> '');
   VCalcForm := if VInherited then CodeForm(pForm, VFull.Name, '') else pForm;
   VSource := LinkedSource(pForm, VFull, [LowerCase(pForm.FileName + '|' + VFull.Name)], [VFull.Name]);
+  if VSource.Homeless and (SameText(VFull.ObjKind, OBJECT_KIND) or VInherited) then
+  begin
+    if FHomes then
+    begin
+      VSource.TableName := DatasetHomeName(pForm.FormName, VFull.Name); // 1.67 TT-1: the fields get a dataset home
+      VSource.Reason := '';
+      AddHome(pForm, VFull, VSource);
+    end
+    else
+      Inc(FHomesLeftOut);
+  end;
   VContext := CodeContext(pForm, VFull, VSource);
   VReport := Default(TDfmrDatasetReport);
   VReport.DfmName := ExtractFileName(pForm.FileName);
@@ -1974,6 +2019,11 @@ begin
   VReport.Via := VSource.Via;
   VReport.LinkKind := VSource.LinkKind;
   VReport.LinkFailed := VSource.Linked and (VSource.Via = '');
+  if IsDatasetHome(VSource.TableName) then
+  begin
+    VReport.Home := VSource.TableName;
+    VReport.LinkedFrom := VSource.LinkedFrom;
+  end;
   if VSource.IsJoin then
     for VSqlTable in VSource.Sql.Tables do
       if not MatchText(VSqlTable.Name, VReport.JoinTables) then
@@ -2357,9 +2407,7 @@ begin
     Result := FrKindHasBody(pKind)
   else if MatchText(pColumn, [COL_SOURCE_KEY, COL_DEST_TABLE, COL_DEST_KEY, COL_DEST_VALUE, REPO_COL_LOOKUP_DATASET,
     REPO_COL_LOOKUP_CACHE]) then
-    Result := pKind = frkLookup
-  else if pColumn = REPO_COL_FIELD_PROPS then
-    Result := pKind in NON_DATA_KINDS;
+    Result := pKind = frkLookup;
 end;
 
 procedure TDfmRead.PlanExisting(pFacts: TFieldFacts; const pRow: TRepoRow);
@@ -2515,6 +2563,85 @@ begin
   end;
 end;
 
+{ ---- dataset homes (schema 9, 1.67 TT-1) ---- }
+
+{ The stored columns of a home, column order, empty values left out (the change-set summary and the insert). }
+function HomeColumns(const pHome: TFrDatasetHome): TArray<TDfmrPair>;
+var
+  VPair: TDfmrPair;
+begin
+  Result := nil;
+  for VPair in [MakePair(REPO_COL_FORM_NAME, pHome.FormName), MakePair(REPO_COL_DATASET_NAME, pHome.Dataset),
+    MakePair(REPO_COL_DATASET_CLASS, pHome.DatasetClass), MakePair(REPO_COL_DFM_PATH, pHome.DfmPath),
+    MakePair(REPO_COL_LINKED_FROM, pHome.LinkedFrom), MakePair(REPO_COL_FIELD_DEFS, pHome.FieldDefs)] do
+    if VPair.Value <> '' then
+      Result := Result + [VPair];
+end;
+
+{ pSource.TableName is the home of pDataset. A home two DFMs give (two forms with one root name) is stored once, from
+  the first, with a warning (spec Q5 A: the row is shared). }
+procedure TDfmRead.AddHome(const pForm: TDfmrForm; const pDataset: TDfmrDataset; const pSource: TDatasetSource);
+var
+  VHome: TFrDatasetHome;
+  VFirst: string;
+begin
+  if FHomeSeen.TryGetValue(UpperCase(pSource.TableName), VFirst) then
+  begin
+    if not SameText(VFirst, pForm.FileName) then
+      FWarnings.Add(Format('%s: the dataset home %s is also given by %s; the first is stored', [ExtractFileName(pForm.FileName),
+        pSource.TableName, VFirst]));
+    Exit;
+  end;
+  FHomeSeen.Add(UpperCase(pSource.TableName), pForm.FileName);
+  VHome.Name := pSource.TableName;
+  VHome.FormName := pForm.FormName;
+  VHome.Dataset := pDataset.Name;
+  VHome.DatasetClass := pDataset.DatasetClass;
+  VHome.DfmPath := DatasetHomeDfmPath(FRepo.Params.Database, pForm.FileName);
+  VHome.LinkedFrom := pSource.LinkedFrom;
+  VHome.FieldDefs := pDataset.FieldDefs;
+  FHomeList.Add(VHome);
+end;
+
+{ A new home is one insert (blocked when its name is too long); a stored one gets one update per column the read
+  states otherwise. }
+procedure TDfmRead.PlanHomes;
+var
+  VHome, VStored: TFrDatasetHome;
+  VNew, VOld: TArray<TDfmrPair>;
+  VPair: TDfmrPair;
+  VSummary: string;
+  VI, VC: Integer;
+begin
+  for VHome in FHomeList do
+  begin
+    if not FindDatasetHome(FRepo, VHome.Name, VStored) then
+    begin
+      VSummary := '';
+      for VPair in HomeColumns(VHome) do
+        VSummary := VSummary + (if VSummary = '' then '' else '; ') + VPair.Name + '=' + VPair.Value;
+      VI := AddRowChange(fcoInsert, REPO_TABLE_DATASET_HOMES, VHome.Name, '', '', VSummary, HomeColumns(VHome), True);
+      FItems.List[VI].TableName := VHome.Name;
+      FChanges.List[VI].Blocked := DatasetHomeBlock(VHome.Name);
+      FChanges.List[VI].Checked := FChanges.List[VI].Blocked = '';
+      Continue;
+    end;
+    VNew := [MakePair(REPO_COL_FORM_NAME, VHome.FormName), MakePair(REPO_COL_DATASET_NAME, VHome.Dataset),
+      MakePair(REPO_COL_DATASET_CLASS, VHome.DatasetClass), MakePair(REPO_COL_DFM_PATH, VHome.DfmPath),
+      MakePair(REPO_COL_LINKED_FROM, VHome.LinkedFrom), MakePair(REPO_COL_FIELD_DEFS, VHome.FieldDefs)];
+    VOld := [MakePair(REPO_COL_FORM_NAME, VStored.FormName), MakePair(REPO_COL_DATASET_NAME, VStored.Dataset),
+      MakePair(REPO_COL_DATASET_CLASS, VStored.DatasetClass), MakePair(REPO_COL_DFM_PATH, VStored.DfmPath),
+      MakePair(REPO_COL_LINKED_FROM, VStored.LinkedFrom), MakePair(REPO_COL_FIELD_DEFS, VStored.FieldDefs)];
+    for VC := 0 to High(VNew) do
+      if VNew[VC].Value <> VOld[VC].Value then
+      begin
+        VI := AddRowChange(fcoUpdate, REPO_TABLE_DATASET_HOMES, VHome.Name, VNew[VC].Name, VOld[VC].Value, VNew[VC].Value,
+          [VNew[VC]], True);
+        FItems.List[VI].TableName := VHome.Name;
+      end;
+  end;
+end;
+
 procedure TDfmRead.PlanAll(const pFiles: TArray<string>; pDeletes: Boolean);
 var
   VFacts: TFieldFacts;
@@ -2534,6 +2661,7 @@ begin
       VForms := VForms + [Form(VFile).FormName];
       PlanGridForm(Form(VFile).FormName, pDeletes);
     end;
+  PlanHomes;
   PlanRelations;
   PlanInputs;
 end;
@@ -2837,6 +2965,9 @@ begin
   if FSlice2LeftOut > 0 then
     FWarnings.Add(Format('the repository is schema %d: the lookup dataset, lookup cache and other properties of %d ' +
       'non-data fields are not read (run repo migrate --apply)', [RepoSchemaVersion(FRepo), FSlice2LeftOut]));
+  if FHomesLeftOut > 0 then
+    FWarnings.Add(Format('the repository is schema %d: the fields of %d datasets with no table are not read (run repo ' +
+      'migrate --apply)', [RepoSchemaVersion(FRepo), FHomesLeftOut]));
   if (pDataset <> '') and (Length(FPlan.Datasets) = 0) then
     raise EDfmReadError.CreateFmt('no dataset %s in the DFM', [pDataset]);
   PlanAll(pFiles, pDataset = '');
@@ -2938,6 +3069,24 @@ begin
     pQuery.FieldByName(COL_TABLE).AsString := pItem.TableName;
     pQuery.FieldByName(COL_FIELD).AsString := pItem.FieldName;
     pQuery.FieldByName(COL_VISIBLE).AsBoolean := True; // TField.Visible defaults to True
+  end
+  else
+    pQuery.Edit;
+  WriteColumns(pQuery, pItem);
+  pQuery.Post;
+end;
+
+{ A DL_DATASET_HOMES row (schema 9, 1.67 TT-1): an insert of its columns, or an update of one. }
+procedure ApplyHome(pQuery: TFDQuery; const pChange: TFrChange; const pItem: TDfmrChangeItem);
+begin
+  pQuery.Open(SQL_HOME_ROW, [pItem.TableName]);  // dl:ok dataset-open-without-close@0000 -- REVIEWED 2026-12-04 v167 TT-1: the caller ApplyDfmRead owns the query: closes it per change and on an exception, frees it in finally
+  if (pChange.Op = fcoInsert) <> pQuery.Eof then
+    raise ERepoError.CreateFmt('change %d: the row of %s %s', [pChange.Id, pChange.Target,
+      if pQuery.Eof then 'does not exist' else 'already exists']);
+  if pChange.Op = fcoInsert then
+  begin
+    pQuery.Append;
+    pQuery.FieldByName(REPO_COL_HOME_NAME).AsString := pItem.TableName;
   end
   else
     pQuery.Edit;
@@ -3084,7 +3233,9 @@ begin
     try
       for VChange in pChosen do
       begin
-        if pPlan.Items[VChange.Id - 1].RowTable = REPO_TABLE_RELATIONS then
+        if pPlan.Items[VChange.Id - 1].RowTable = REPO_TABLE_DATASET_HOMES then
+          ApplyHome(VQuery, VChange, pPlan.Items[VChange.Id - 1])
+        else if pPlan.Items[VChange.Id - 1].RowTable = REPO_TABLE_RELATIONS then
           ApplyRelation(VQuery, VChange, pPlan.Items[VChange.Id - 1])
         else if pPlan.Items[VChange.Id - 1].RowTable = REPO_TABLE_FIELD_INPUTS then
           ApplyInput(VQuery, VChange, pPlan.Items[VChange.Id - 1])

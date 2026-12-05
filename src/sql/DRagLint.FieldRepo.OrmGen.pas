@@ -1277,6 +1277,7 @@ implementation
 
 uses
   DRagLint.Core.Encoding,
+  DRagLint.FieldRepo.Kinds,
   DRagLint.FieldRepo.OrmBase, // dl:unit DRagLint.FieldRepo.OrmBase accepted -- the generated base-class names (ORM_SERVER/CLIENT_BASE_CLASS) are one source the generator and DataServiceGen share
   DRagLint.Lint.ReviewMarker,
   DRagLint.FieldRepo.HandlersRegions,
@@ -1693,7 +1694,7 @@ begin
     Q:= TFDQuery.Create(nil);
     try
       Q.Connection:= FRepo;
-      Q.Open('SELECT DISTINCT TABLE_NAME FROM DL_FIELDS_INFO ORDER BY TABLE_NAME');
+      Q.Open('SELECT DISTINCT TABLE_NAME FROM DL_FIELDS_INFO WHERE ' + FR_SQL_NOT_DATASET_HOME + ' ORDER BY TABLE_NAME'); // 1.67 TT-1: a dataset home is no Firebird table
       while not Q.Eof do
       begin
         L.Add(Q.Fields[0].AsString);

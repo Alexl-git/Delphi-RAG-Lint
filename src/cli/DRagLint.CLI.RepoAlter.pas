@@ -47,6 +47,7 @@ uses
   FireDAC.Comp.Client,
   DRagLint.Sql.FbConnString,
   DRagLint.FieldRepo.Schema,
+  DRagLint.FieldRepo.Kinds,
   DRagLint.FieldRepo.ChangeSet,
   DRagLint.FieldRepo.DbProvider,
   DRagLint.FieldRepo.DbProviderFb,
@@ -117,6 +118,8 @@ begin
   Result := '';
   if (pArgs.Table = '') or pArgs.Table.Contains(',') then
     Result := 'give exactly one table: --table <T>'
+  else if IsDatasetHome(pArgs.Table) then
+    Result := pArgs.Table + ' is a dataset home (a dataset with no Firebird table, 1.67 TT-1): there is no table to alter'
   else if not SameText(pArgs.Direction, FrDirectionName(fdRepoToDb)) then
     Result := 'give the direction: --direction repo-to-db (there is no default)'
   else if pConnection = '' then

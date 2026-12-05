@@ -23,8 +23,9 @@ const
   /// five columns: DL_GRID_COLUMNS.VIEW_CLASS / CAPTION / WIDTH / EVENT_NAMES and DL_FIELDS_INFO.UNBOUND_KIND; version 7 (1.61,
   /// Field Repository slice 2) the table DL_GRID_CONTAINERS and seven columns: DL_FIELDS_INFO.LOOKUP_DATASET / LOOKUP_CACHE /
   /// FIELD_PROPS and DL_GRID_COLUMNS.CONTAINER_NAME / ROW_INDEX / COL_INDEX / LAYOUT; version 8 (1.63, contract C3,
-  /// REPO_SCHEMA_VERSION_REGEN) the regeneration facts: four tables and the columns RepoTablesFor lists.</summary>
-  REPO_SCHEMA_VERSION = 8;
+  /// REPO_SCHEMA_VERSION_REGEN) the regeneration facts: four tables and the columns RepoTablesFor lists; version 9 (1.67,
+  /// TT-1, REPO_SCHEMA_VERSION_HOMES) the table DL_DATASET_HOMES.</summary>
+  REPO_SCHEMA_VERSION = 9;
   /// <summary>Oldest schema version OpenRepository still accepts (1 = the 1.52 five-table layout).</summary>
   REPO_SCHEMA_MIN_VERSION = 1;
   /// <summary>First schema version with the four schema-5 columns (DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME /
@@ -180,6 +181,23 @@ const
   REPO_RANGE_RAISE = 'raise';  // dl:ok unused-global@f9cc -- schema-8 DL_ENUM_TYPES value vocabulary (BYTE_ENCODING / OUT_OF_RANGE), stored and documented for repository consumers; the 1.64 enum regeneration names them
   REPO_RANGE_FALLBACK = 'fallback';  // dl:ok unused-global@631f -- schema-8 DL_ENUM_TYPES value vocabulary (BYTE_ENCODING / OUT_OF_RANGE), stored and documented for repository consumers; the 1.64 enum regeneration names them
   REPO_RANGE_REPORT = 'report';  // dl:ok unused-global@f63b -- schema-8 DL_ENUM_TYPES value vocabulary (BYTE_ENCODING / OUT_OF_RANGE), stored and documented for repository consumers; the 1.64 enum regeneration names them
+  /// <summary>Schema 9 (1.67, TT-1, spec SPEC-TT-R1-dfm-fields Q1 A): DL_DATASET_HOMES. A reader compares
+  /// RepoSchemaVersion with it before it names that table; a 8 file migrates by CREATE TABLE only.</summary>
+  REPO_SCHEMA_VERSION_HOMES = 9;
+  /// <summary>Name of the dataset home table (schema 9): one row per dataset that has no Firebird table (a memory
+  /// table, a TTable / TQuery with no TableName and no SQL). Its fields are DL_FIELDS_INFO rows whose TABLE_NAME is the
+  /// HOME_NAME '@' + form + '.' + dataset (DRagLint.FieldRepo.Kinds.IsDatasetHome).</summary>
+  REPO_TABLE_DATASET_HOMES = 'DL_DATASET_HOMES';
+  /// <summary>DL_DATASET_HOMES columns: the key, the DFM root name, the dataset component, its class, the DFM path
+  /// relative to the project folder, the dataset its one CopyDataSet / AttachedTo link names (NULL = none) and the
+  /// FieldDefs lines of a memory table as the DFM has them (NULL = none streamed).</summary>
+  REPO_COL_HOME_NAME = 'HOME_NAME';
+  REPO_COL_FORM_NAME = 'FORM_NAME';
+  REPO_COL_DATASET_NAME = 'DATASET_NAME';
+  REPO_COL_DATASET_CLASS = 'DATASET_CLASS';
+  REPO_COL_DFM_PATH = 'DFM_PATH';
+  REPO_COL_LINKED_FROM = 'LINKED_FROM';
+  REPO_COL_FIELD_DEFS = 'FIELD_DEFS';
 
 type
   /// <summary>Number of rows each data step of a migration changes.</summary>
@@ -557,11 +575,11 @@ const
   ENUM_CODE_LEN = 20;
   ENUM_POLICY_LEN = 20;
   { Tables a seed or an import of the field registry never writes. }
-  SIDE_TABLES: array[0..15] of string = (REPO_META_TABLE, REPO_TABLE_LAYOUT_EVENTS, REPO_TABLE_EXCEPTIONS,
+  SIDE_TABLES: array[0..16] of string = (REPO_META_TABLE, REPO_TABLE_LAYOUT_EVENTS, REPO_TABLE_EXCEPTIONS,
     REPO_TABLE_DOMAINS, REPO_TABLE_CONSTRAINTS, REPO_TABLE_CONSTRAINT_COLUMNS, REPO_TABLE_GENERATORS,
     REPO_TABLE_GRID_COLUMNS, REPO_TABLE_RELATIONS, REPO_TABLE_RELATION_COLUMNS, REPO_TABLE_FIELD_INPUTS,
     REPO_TABLE_GRID_CONTAINERS, REPO_TABLE_TABLES_INFO, REPO_TABLE_INDICES, REPO_TABLE_INDEX_SEGMENTS,
-    REPO_TABLE_ENUM_TYPES);
+    REPO_TABLE_ENUM_TYPES, REPO_TABLE_DATASET_HOMES);
   META_SCHEMA_VERSION = 'schema_version';
   WHERE_CALC = ' WHERE "ISCALCULATED" = 1 AND ("FIELD_KIND" IS NULL OR "FIELD_KIND" = 1)';
   WHERE_ALIGNMENT = ' WHERE "ALIGNMENT" = -2';
@@ -821,6 +839,19 @@ begin
     Txt('DOCUMENTATION')]);
 end;
 
+{ Schema 9 (TT-1): a dataset with no Firebird table; HOME_NAME is the TABLE_NAME of its DL_FIELDS_INFO rows. }
+function DatasetHomesTable: TRepoTable;
+begin
+  Result := MakeTable(REPO_TABLE_DATASET_HOMES, '', [
+    Str(REPO_COL_HOME_NAME, TABLE_NAME_LEN, True, 1),
+    Str(REPO_COL_FORM_NAME, COMPONENT_NAME_LEN, True),
+    Str(REPO_COL_DATASET_NAME, COMPONENT_NAME_LEN, True),
+    Str(REPO_COL_DATASET_CLASS, COMPONENT_NAME_LEN),
+    Txt(REPO_COL_DFM_PATH),
+    Str(REPO_COL_LINKED_FROM, COMPONENT_NAME_LEN),
+    Txt(REPO_COL_FIELD_DEFS)]);
+end;
+
 function LayoutEventsTable: TRepoTable;
 begin
   Result := MakeTable(REPO_TABLE_LAYOUT_EVENTS, '', [
@@ -920,7 +951,7 @@ end;
 
 function RepoTablesFor(pVersion: Integer): TArray<TRepoTable>;
 begin
-  if (pVersion < REPO_SCHEMA_MIN_VERSION) or (pVersion > REPO_SCHEMA_VERSION_REGEN) then
+  if (pVersion < REPO_SCHEMA_MIN_VERSION) or (pVersion > REPO_SCHEMA_VERSION) then
     raise ERepoError.CreateFmt('Unknown repository schema version %d', [pVersion]);
   Result := [MetaTable, FieldsInfoTable(pVersion), DatasetsInfoTable(pVersion), EnumValuesTable(pVersion),
     ErrorMessagesTable(pVersion)];
@@ -935,6 +966,8 @@ begin
     Result := Result + [GridContainersTable];
   if pVersion >= REPO_SCHEMA_VERSION_REGEN then
     Result := Result + [TablesInfoTable, IndicesTable, IndexSegmentsTable, EnumTypesTable];
+  if pVersion >= REPO_SCHEMA_VERSION_HOMES then
+    Result := Result + [DatasetHomesTable];
 end;
 
 function RepoTables: TArray<TRepoTable>;

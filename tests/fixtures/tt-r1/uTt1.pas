@@ -49,8 +49,8 @@ end;
 
 procedure TfrmTt1.memXCalcFields(DataSet: TDataSet);
 begin
-  memXTOTAL.AsFloat := memXDOUBLED.AsInteger / 4;
   memXDOUBLED.AsInteger := memXQTY.AsInteger * 2;
+  memXTOTAL.AsFloat := memXDOUBLED.AsInteger / 4;
 end;
 
 end.

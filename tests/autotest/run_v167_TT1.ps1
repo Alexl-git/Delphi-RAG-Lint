@@ -63,12 +63,14 @@ function Count($text, $what) { [regex]::Matches($text, [regex]::Escape($what)).C
 function Text($f) { [IO.File]::ReadAllText($f, [Text.Encoding]::Latin1) }
 function Backup($r) { $f = Join-Path $work ('bk-' + [guid]::NewGuid().ToString('N') + '.txt'); $null = Run @('repo', 'backup', '--repo', $r, '--output', $f); Text $f }
 function BlockOf($t, $name) { $m = [regex]::Match($t, '(?ms)^( *)object ' + [regex]::Escape($name) + ':.*?^\1end\r?$'); if ($m.Success) { $m.Value } else { '' } }
-# a schema-8 copy of repository $from: its backup text with the version lines set to 8 and the schema-9 trailer dropped
+# a schema-8 copy of the EMPTY repository $from: its SQL backup with the version set to 8 and the schema-9 table dropped
+# (a text backup of schema 7 or 8 restores into the current schema, FR-BUGS B3; the SQL format keeps its own version)
 function Schema8($from, $to) {
-  $t = (Backup $from) -replace '(?m)^#DLREPO 9', '#DLREPO 8' -replace '(?m)^META_VALUE=9(\r?)$', 'META_VALUE=8$1' -replace '(?m)^#end DL_DATASET_HOMES 0\r?\n', ''
-  $f = Join-Path $work ('s8-' + [guid]::NewGuid().ToString('N') + '.txt')
+  $f = Join-Path $work ('s8-' + [guid]::NewGuid().ToString('N') + '.sql')
+  $null = Run @('repo', 'backup', '--repo', $from, '--format', 'sql', '--output', $f)
+  $t = (Text $f) -replace '(?m)^-- DLREPO-SQL 9', '-- DLREPO-SQL 8' -replace '(?m)^CREATE TABLE "DL_DATASET_HOMES"[^\n]*\n', '' -replace '(?m)^-- end DL_DATASET_HOMES 0\r?\n', '' -replace "VALUES \('schema_version', '9'\)", "VALUES ('schema_version', '8')"
   [IO.File]::WriteAllText($f, $t)
-  Run @('repo', 'restore', '--repo', $to, '--in', $f)
+  Run @('repo', 'restore', '--repo', $to, '--in', $f, '--format', 'sql')
 }
 try {
   $f1 = Forms 'f1'
@@ -107,7 +109,8 @@ try {
   $r2 = ReadDfm $x @($dfm, $long)
   Check 'T1d apply; a second read proposes no change' (($a.Code -eq 0) -and (Has $r2 'direction dfm-to-repo, 2 changes, 2 blocked')) "$($a.Out)`n---`n$($r2.Out)"
   $c = Run @('repo', 'check', '--repo', $x)
-  Check 'T13a repo check of the applied repository: no finding names a home' (($c.Code -eq 0) -and ($c.Out -notmatch '@frmTt1')) "exit=$($c.Code)`n$($c.Out)"
+  $known = 'ERROR lookup-incomplete @frmTt1.memY.UNITNAME: lookup wiring needs DESTTABLE and DESTVALUE (missing: DESTTABLE)'
+  Check 'T13a repo check reads home rows like table rows: only the code-set lookup of memY (T11) is reported' ($c.Out.Contains($known) -and ($c.Out -match 'check: 1 findings') -and ($c.Out.Replace($known, '') -notmatch '@frmTt1')) "exit=$($c.Code)`n$($c.Out)"
 
   # ---- schema 8 ----
   $s8 = Join-Path $f1 's8.dlrepo'
@@ -134,6 +137,8 @@ try {
   $w6 = Forms 'w6'
   $d6 = Join-Path $w6 'uTt1.dfm'
   [IO.File]::WriteAllText($d6, ((Text $d6) -replace "(?ms)^    object memXTOTAL: TFloatField\r\n.*?^    end\r\n", ''), [Text.Encoding]::ASCII)
+  $p6 = Join-Path $w6 'uTt1.pas'
+  [IO.File]::WriteAllText($p6, ((Text $p6) -replace "(?m)^    memXTOTAL: TFloatField;\r\n", ''), [Text.Encoding]::ASCII)
   $gone = -not (Text $d6).Contains('memXTOTAL')
   $wd = Run @('repo', 'write-dfm', '--repo', $x, '--dfm', $d6, '--direction', 'repo-to-dfm', '--dataset', 'memX', '--names', 'all', '--apply')
   $t6 = Text $d6
