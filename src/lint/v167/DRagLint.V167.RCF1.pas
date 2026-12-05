@@ -10,7 +10,8 @@ unit DRagLint.V167.RCF1;
     Silent when: Expr reads F as a word (`F := F + 1` is a recursive call); the unit switches extended syntax off
     before the routine (the X- / EXTENDEDSYNTAX OFF switch: Result does not exist); the assignment sits in a nested
     routine or an anonymous method (that one has its own result) or in a `with` body (F and Result may bind to a
-    member of the with subject); the routine declares a local / parameter named Result. }
+    member of the with subject); the routine declares a local / parameter named Result; the function itself is named
+    Result (`Result := X` there already is the result variable). }
 interface
 
 uses
@@ -127,8 +128,8 @@ begin
   inherited Destroy;
 end;
 
-{ The lower-case name of the function ADef implements; '' for a procedure, constructor, destructor, operator, or a
-  name shape that is not a plain identifier (generic routines). }
+{ The lower-case name of the function ADef implements; '' for a procedure, constructor, destructor, operator, a
+  name shape that is not a plain identifier (generic routines), or a function named Result. }
 function TRcf1Run.FunctionName(const ADef: TTSNode): string;
 begin
   Result:= '';
@@ -142,6 +143,7 @@ begin
   if (not LName.IsNull) and (LName.NodeType = 'genericDot') then LName:= LName.ChildByField('rhs');
   if LName.IsNull or (LName.NodeType <> 'identifier') then Exit;
   Result:= CmpLow(FSrc, LName);
+  if Result = RESULT_NAME then Result:= '';  { a function NAMED Result: its name already is the result variable }
 end;
 
 { True when ANode (a routine header or its local sections) declares a variable, constant or parameter named
@@ -231,17 +233,17 @@ begin
   Result:= TRcf1Checks.Check(ACtx.Path, LParsed.Src, LParsed.Tree.RootNode);
 end;
 
-class function TV167RCF1Rules.CheckDfm(const ACtx: TV151FileCtx): TArray<TLintFinding>;  // dl:ok unused-parameter -- REVIEWED 2026-12-05 v167 RC-F1: fixed TV151 frame hook signature; the lane has no check here
+class function TV167RCF1Rules.CheckDfm(const ACtx: TV151FileCtx): TArray<TLintFinding>;  // dl:ok unused-parameter@4ccf -- REVIEWED 2026-12-05 v167 RC-F1: fixed TV151 frame hook signature; the lane has no check here
 begin
   Result:= nil;
 end;
 
-class function TV167RCF1Rules.CheckRawBytes(const ACtx: TV151FileCtx; const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>;  // dl:ok unused-parameter -- REVIEWED 2026-12-05 v167 RC-F1: fixed TV151 frame hook signature; the lane has no check here
+class function TV167RCF1Rules.CheckRawBytes(const ACtx: TV151FileCtx; const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>;  // dl:ok unused-parameter@1042 -- REVIEWED 2026-12-05 v167 RC-F1: fixed TV151 frame hook signature; the lane has no check here
 begin
   Result:= nil;
 end;
 
-class function TV167RCF1Rules.CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>;  // dl:ok unused-parameter -- REVIEWED 2026-12-05 v167 RC-F1: fixed TV151 frame hook signature; the lane has no check here
+class function TV167RCF1Rules.CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>;  // dl:ok unused-parameter@6107 -- REVIEWED 2026-12-05 v167 RC-F1: fixed TV151 frame hook signature; the lane has no check here
 begin
   Result:= nil;
 end;

@@ -48,6 +48,12 @@ begin
   inherited Create;
   L.Free;
   O.Free;
+  if Assigned(GHook) then GHook();
+  if Assigned(GObj.Hook) then GObj.Hook();
+  Run2(function(const pMake: TFunc<Integer>): Integer begin Result := pMake(); end);
+  var EndRow: TProc;
+  EndRow := procedure begin end;
+  if O = nil then EndRow();
 end;
 
 end.

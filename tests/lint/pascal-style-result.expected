@@ -1,15 +1,16 @@
-# Fire: 16 plain function, 22/24 method (both branches), 29 class function, 50 G := 0 (no recursive read), 78 L := P().
-# Silent: 40 nested routine sets the OUTER name, 52 recursive read, 60 routine declares a local Result,
-# 66 inside a with body, 75 inside an anonymous method, 85 a procedure.
-pascal-style-result 16
-pascal-style-result 22
-pascal-style-result 24
-pascal-style-result 29
-pascal-style-result 50
-pascal-style-result 78
-!pascal-style-result 40
-!pascal-style-result 52
-!pascal-style-result 60
-!pascal-style-result 66
-!pascal-style-result 75
-!pascal-style-result 85
+# Fire: 20 plain function, 26/28 method (both branches), 33 class function, 54 G := 0 (no recursive read), 82 L := P().
+# Silent: 44 nested routine sets the OUTER name, 56 recursive read, 64 routine declares a local Result,
+# 70 inside a with body, 79 inside an anonymous method, 87 a function NAMED Result (the assignment already is Result), 94 a procedure.
+pascal-style-result 20
+pascal-style-result 26
+pascal-style-result 28
+pascal-style-result 33
+pascal-style-result 54
+pascal-style-result 82
+!pascal-style-result 44
+!pascal-style-result 56
+!pascal-style-result 64
+!pascal-style-result 70
+!pascal-style-result 79
+!pascal-style-result 87
+!pascal-style-result 94

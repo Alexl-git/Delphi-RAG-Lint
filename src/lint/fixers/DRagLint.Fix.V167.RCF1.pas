@@ -193,7 +193,7 @@ end;
   declares in this file. False for anything else -- a property (FreeAndNil(Prop) COMPILES and frees the object
   but never runs the setter, so the field keeps a dangling reference), an inherited member, a name inside a
   `with` body (it may bind to a member of the with subject). }
-function ReceiverIsVariable(const AFinding: TLintFinding; const AName: string): Boolean;  // dl:ok too-many-exit-points -- REVIEWED 2026-12-05 v167 RC-F1: each Exit is one unproven case of the static proof; a single predicate would hide which one declined
+function ReceiverIsVariable(const AFinding: TLintFinding; const AName: string): Boolean;  // dl:ok too-many-exit-points@ad8c -- REVIEWED 2026-12-05 v167 RC-F1: each Exit is one unproven case of the static proof; a single predicate would hide which one declined
 var
   PF: TParsedFile;
   N, LDef, LHeader, LMethod: TTSNode;
@@ -224,7 +224,7 @@ begin
   Result:= FileClassDeclaresField(PF.Src, PF.Tree.RootNode, NodeTextOf(PF.Src, LMethod), AName);
 end;
 
-function FixFreeThenNil(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;  // dl:ok too-many-exit-points -- REVIEWED 2026-12-05 v167 RC-F1: every Exit is one named decline condition of the spec (F1.4); merging them into one predicate hides which case declined
+function FixFreeThenNil(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;  // dl:ok too-many-exit-points@a8f6 -- REVIEWED 2026-12-05 v167 RC-F1: every Exit is one named decline condition of the spec (F1.4); merging them into one predicate hides which case declined
 var
   LAt: Integer;
   LLine, LStmt, LName, LRest, LNext, LNilRx: string;
@@ -273,7 +273,7 @@ end;
 
 { ---- F1.5 pascal-style-result ---- }
 
-function FixPascalStyleResult(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;  // dl:ok too-many-exit-points -- REVIEWED 2026-12-05 v167 RC-F1: every Exit is one named decline condition of the spec (F1.5); merging them into one predicate hides which case declined
+function FixPascalStyleResult(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;  // dl:ok too-many-exit-points@9970 -- REVIEWED 2026-12-05 v167 RC-F1: every Exit is one named decline condition of the spec (F1.5); merging them into one predicate hides which case declined
 var
   LAt, LHeader, I: Integer;
   LLine, LName, LHeaderRx: string;

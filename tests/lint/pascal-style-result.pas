@@ -9,6 +9,10 @@ type
     class function Make: TBox;
   end;
 
+  TParser = class
+    function Result: Integer;
+  end;
+
 implementation
 
 function F: Integer;
@@ -76,6 +80,11 @@ begin
       Result := 4;
     end;
   L := P();
+end;
+
+function TParser.Result: Integer;
+begin
+  Result := 7;
 end;
 
 procedure NotAFunction;

@@ -10,6 +10,12 @@
 ;      procedural type is silent: `P()` calls it, `P` alone can mean the pointer), not `F[A-Z]..` / `On[A-Z]..`
 ;      (fields, events) -- reported, no fix;
 ;   P4 `Obj.Method()` other than Create, not `F[A-Z]..` / `On[A-Z]..` -- reported, no fix.
+; P3 / P4 are also silent when the routine tested the callee with `Assigned(X)` / `Assigned(Obj.X)` before the call (JSON
+; exclude_if_preceded_by): that is a procedural variable / event declared out of sight (another unit), whose `()` is the
+; idiomatic explicit call -- K4 on ORM3 CLIENT: 3 of 5 findings were `if Assigned(Hook) then Hook();` on globals of another unit.
+; P3 is also silent when the routine text before the call declares the callee with a type (`Name: T` / `A, Name: T`): a
+; parameter of an anonymous method or an inline var that declared-type? does not see (K4 on DL: 5 of 12 findings). That
+; also covers a function's recursive `F()` inside `function F: T` (there `F` alone is the result variable).
 ; Calls with arguments never match (`!args`); a call on a call result (`GetF()()`) has an exprCall entity
 ; and matches nothing.
 ((statement (exprCall entity: (inherited) @safe !args) @warn))
