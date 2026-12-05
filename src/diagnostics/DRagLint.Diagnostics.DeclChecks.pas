@@ -103,7 +103,7 @@ type
     NoStatic: TDictionary<string, Boolean>;  // dl:ok public-field@886b -- plain data holder private to this unit
     NoConst : TDictionary<string, Boolean>;  // dl:ok public-field@ec89 -- plain data holder private to this unit
     IsPlainRecord: Boolean;  // dl:ok public-field@c034 -- plain data holder private to this unit; a record declared here with no method / operator / constructor
-    IntfNames: TList<string>;  // dl:ok public-field -- plain data holder private to this unit; lower-cased bare names of the interfaces in the heritage list
+    IntfNames: TList<string>;  // dl:ok public-field@007b -- plain data holder private to this unit; lower-cased bare names of the interfaces in the heritage list
     constructor Create;
     destructor Destroy; override;
   end;
@@ -639,15 +639,21 @@ end;
 { AQName without its generic argument lists (nesting counted): their dotted type names would split the owner segment. }
 function WithoutGenericArgs(const AQName: string): string;
 var
-  Depth: Integer;
-  Ch   : Char;
+  Depth, N: Integer;
+  Ch      : Char;
 begin
-  Result:= '';
+  SetLength(Result, Length(AQName));
+  N:= 0;
   Depth:= 0;
   for Ch in AQName do
     if Ch = '<' then Inc(Depth)
     else if Ch = '>' then Dec(Depth)
-    else if Depth <= 0 then Result:= Result + Ch;
+    else if Depth <= 0 then
+    begin
+      Inc(N);
+      Result[N]:= Ch;
+    end;
+  SetLength(Result, N);
 end;
 
 { True when the index knows a member named AMethodText whose owner type is named like an interface
@@ -749,13 +755,13 @@ var
   K: Integer;
   ByValue: Boolean;
   Lower: string;
+  IntfState: Integer;  { 0 = not asked, 1 = may implement an interface method, -1 = does not }
 begin
+  IntfState:= 0;
   Args:= AHdr.ChildByField('args');
   if Args.IsNull or FirstArgIsSender(Args) then Exit;
   if (AMethod <> '') and ((AInfo = nil) or AInfo.NoConst.ContainsKey(AMethod)) then Exit;
   if FAddrTaken.ContainsKey(LastSegment(LowerText(AHdr.ChildByField('name')))) then Exit;
-  if (AMethod <> '')
-     and MayImplementIntf(AInfo, AMethod, StripGeneric(LastSegment(Trim(NodeStr(AHdr.ChildByField('name')))))) then Exit;
   Modified:= TDictionary<string, Boolean>.Create;
   Used:= TDictionary<string, Boolean>.Create;
   try
@@ -778,6 +784,11 @@ begin
         if (Nm.NodeType <> 'identifier') or (Integer(Nm.StartByte) >= TyStart) then Continue;
         Lower:= LowerText(Nm);
         if (Lower = 'self') or Modified.ContainsKey(Lower) or (not Used.ContainsKey(Lower)) then Continue;
+        { 1.67 FP-F1: asked once per method, only when a finding is due (the index lookup is not free) }
+        if IntfState = 0 then
+          IntfState:= if (AMethod <> '') and MayImplementIntf(AInfo, AMethod,
+            StripGeneric(LastSegment(Trim(NodeStr(AHdr.ChildByField('name')))))) then 1 else -1;
+        if IntfState > 0 then Exit;
         EmitAt(Nm, 'missing-const-param',
           Format('Parameter "%s" is never modified: declare it "const" to avoid the copy / reference count',
             [Trim(NodeStr(Nm))]), 'hint');

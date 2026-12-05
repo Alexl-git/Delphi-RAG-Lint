@@ -227,6 +227,8 @@ const
   DOC_EXAMPLE_EXTRA_INDENT = 2;
   { commented-out-code: a prose comment line has at least this many blank-separated words }
   PROSE_MIN_WORDS = 4;
+  { default-encoding-io: TStreamReader / TStreamWriter.Create with this many arguments names an encoding }
+  STREAM_CREATE_ENCODING_ARGS = 3;
 
 { v161 FP-SCOPE (FP-NOISE request 7): True when ALit spells the value 0 or 1 in a form the
   integer rule does not already exempt -- a hex literal ($0, $00, $01), a zero-padded
@@ -1996,7 +1998,7 @@ var
     end;
     if Cnt < 2 then Exit;
     if EndsText('savetofile', AText) or EndsText('loadfromfile', AText) then Exit(True);
-    if Cnt >= 3 then Exit(True);
+    if Cnt >= STREAM_CREATE_ENCODING_ARGS then Exit(True);
     if MatchStr(Second.NodeType, ['kTrue', 'kFalse']) then Exit(False);
     Result:= not ((Second.NodeType = 'identifier')
       and DeclTypes.TryGetValue(LowerCase(Trim(NodeStr(Second))), Ty) and (Ty = 'boolean'));
