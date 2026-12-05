@@ -113,6 +113,8 @@ type
     procedure CheckRepeat(const N: TTSNode);
     procedure CheckFor(const N: TTSNode);
     procedure CheckLoopTail(const N: TTSNode);
+    function BranchLeaves(const ABranch: TTSNode): Boolean;
+    function ChainArmsLeave(const N: TTSNode): Boolean;
     procedure CheckIfElse(const N: TTSNode);
     procedure CheckProc(const N: TTSNode);
     procedure Visit(const N: TTSNode);
@@ -642,18 +644,51 @@ begin
     EmitAt(Last, 'redundant-continue-exit', 'Continue as the last statement of the loop body does nothing', 'hint');
 end;
 
-{ else-after-exit: then-branch ends in Exit / Break / Continue / raise, so the else is needless nesting. }
+{ True when the last statement of ABranch leaves: Exit / Break / Continue / raise. }
+function TCfRun.BranchLeaves(const ABranch: TTSNode): Boolean;
+var
+  Last: TTSNode;
+begin
+  Last:= LastStmt(ABranch);
+  if Last.IsNull then Exit(False);
+  Result:= BareWord(Last, 'Exit') or BareWord(Last, 'Break') or BareWord(Last, 'Continue')
+    or (Last.NodeType = 'raise') or (CallNameOf(Last) = 'exit');
+end;
+
+{ else-after-exit, 1.67 FP-F1 (MEASURE-ON chain-outer-arm-falls-through, 16 of 42 samples): False when N is an
+  ARM of an else-if chain -- `if A then X else if B then Exit else Y` -- and an earlier arm (X) falls through.
+  There the else is not needless: without it Y also runs after X, so the rule must not claim it and the autofix
+  must not drop it. Walks up while N sits in the else field of an enclosing if-else (wrapper nodes that start at
+  the same byte are skipped). True when every earlier arm leaves, or when N is no chain arm at all. }
+function TCfRun.ChainArmsLeave(const N: TTSNode): Boolean;
+var
+  Cur, P, ElseN: TTSNode;
+  IsArm        : Boolean;
+begin
+  Cur:= N;
+  repeat
+    P:= Cur.Parent;
+    while (not P.IsNull) and (P.StartByte = Cur.StartByte) do P:= P.Parent;
+    IsArm:= (not P.IsNull) and (P.NodeType = 'ifElse');
+    if IsArm then
+    begin
+      ElseN:= P.ChildByField('else');
+      IsArm:= (not ElseN.IsNull) and (ElseN.StartByte = Cur.StartByte);
+    end;
+    if IsArm and (not BranchLeaves(P.ChildByField('then'))) then Exit(False);
+    Cur:= P;
+  until not IsArm;
+  Result:= True;
+end;
+
+{ else-after-exit: then-branch ends in Exit / Break / Continue / raise, so the else is needless nesting --
+  unless the if is an arm of an else-if chain whose earlier arm falls through (ChainArmsLeave). }
 procedure TCfRun.CheckIfElse(const N: TTSNode);
 var
-  Last, C: TTSNode;
-  I      : Integer;
-  Cn     : string;
+  C: TTSNode;
+  I: Integer;
 begin
-  Last:= LastStmt(N.ChildByField('then'));
-  if Last.IsNull then Exit;
-  Cn:= CallNameOf(Last);
-  if not (BareWord(Last, 'Exit') or BareWord(Last, 'Break') or BareWord(Last, 'Continue')
-          or (Last.NodeType = 'raise') or (Cn = 'exit')) then Exit;
+  if (not BranchLeaves(N.ChildByField('then'))) or (not ChainArmsLeave(N)) then Exit;
   for I:= 0 to N.ChildCount - 1 do
   begin
     C:= N.Child(I);

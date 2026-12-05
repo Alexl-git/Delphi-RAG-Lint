@@ -1,0 +1,10 @@
+# FP-F1 (1.67 MEASURE-ON): commented-out-code stays silent on
+# doc-comment-code-example (2 FP): an example indented under the prose of its own // block;
+!commented-out-code 12
+!commented-out-code 13
+# generated-template-comment (7 NOISE): a comment inside a routine that holds a DB-RAD
+# generator region -- the generator's template wrote it, not the reader.
+!commented-out-code 25
+# positive controls: hand-written commented-out statements after a prose line
+commented-out-code 34
+commented-out-code 35

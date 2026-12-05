@@ -1,0 +1,11 @@
+# FP-F1 (1.67 MEASURE-ON, chain-outer-arm-falls-through, 16 FP): the else of an
+# if that is itself an ARM of an else-if chain is only needless when every
+# earlier arm of the chain leaves too -- otherwise dropping it runs the tail
+# after an arm that fell through (and the autofix would change behaviour).
+!else-after-exit 13
+!else-after-exit 23
+!else-after-exit 37
+# positive controls: all arms leave; an if inside its own begin..end; a loop body
+else-after-exit 47
+else-after-exit 59
+else-after-exit 71
