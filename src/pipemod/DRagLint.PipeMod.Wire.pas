@@ -11,7 +11,10 @@ unit DRagLint.PipeMod.Wire;
   * A batch also closes right AFTER a row that sent a BLOB by reference, so a module never has to keep more than one
     row's blob streams open (the 32-bit memory bound of 3.4); and BEFORE a row that would push the R payload past
     max_frame. Both are deterministic functions of the encoded bytes, so source, host and checksum agree.
-  * A row that alone encodes to more than max_frame is E_BLOB_TOO_LARGE. }
+  * A row that alone encodes to more than max_frame is E_BLOB_TOO_LARGE.
+  * A B payload, header included, is at most PM_BLOB_CHUNK (1 MiB): the blob bytes of one B frame are
+    PM_BLOB_CHUNK_DATA, whatever max_frame was negotiated (it is at least 1 MiB), so the cut is the same everywhere
+    (lane PIPEMOD-CONF, found by conformance C-FRAME.max-frame-honoured). }
 
 interface
 
@@ -30,6 +33,10 @@ const
   PM_BLOB_HEADER = 9;
   /// <summary>Size of the header of an R payload (batch, row count).</summary>
   PM_ROWS_HEADER = 8;
+  /// <summary>Blob bytes in one B frame: PM_BLOB_CHUNK minus the B header, so every B payload fits the smallest
+  /// max_frame a hello may negotiate (1 MiB, 3.2). A constant, not the negotiated size: chunk boundaries are part of the
+  /// chain (3.4), so a read, a checksum and a host encoder must cut every blob the same way.</summary>
+  PM_BLOB_CHUNK_DATA = PM_BLOB_CHUNK - PM_BLOB_HEADER;
   /// <summary>Units of a wire time per second (100 microseconds).</summary>
   PM_TIME_UNITS_PER_SECOND = 10000;
 
@@ -1308,9 +1315,9 @@ var
   function Fill(var pBuffer: TBytes): Integer;
   begin
     Result := 0;
-    while Result < PM_BLOB_CHUNK do
+    while Result < PM_BLOB_CHUNK_DATA do
     begin
-      var VGot := VSource.Read(pBuffer[Result], PM_BLOB_CHUNK - Result);
+      var VGot := VSource.Read(pBuffer[Result], PM_BLOB_CHUNK_DATA - Result);
       if VGot <= 0 then
         Break;
       Inc(Result, VGot);
@@ -1319,12 +1326,12 @@ var
 
 begin
   VSource := if pBlob.Blob <> nil then pBlob.Blob else PmBlobOfBytes(pBlob.Data);
-  SetLength(VCur, PM_BLOB_CHUNK);
-  SetLength(VNext, PM_BLOB_CHUNK);
+  SetLength(VCur, PM_BLOB_CHUNK_DATA);
+  SetLength(VNext, PM_BLOB_CHUNK_DATA);
   VSent := 0;
   VCurLen := Fill(VCur);
   repeat
-    VNextLen := if VCurLen < PM_BLOB_CHUNK then 0 else Fill(VNext);
+    VNextLen := if VCurLen < PM_BLOB_CHUNK_DATA then 0 else Fill(VNext);
     SendChunk(pWriter, pChain, PmEncodeBlobChunk(pBatch, pBlob.Id, VNextLen = 0, VCur, 0, VCurLen));
     Inc(VSent, VCurLen);
     if VNextLen > 0 then

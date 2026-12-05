@@ -3,14 +3,14 @@
 #      $ExpectedPass checks run -- a vacuous run fails);
 #   2. builds src\tools\data-modules\fake\dl-data-fake.dproj for Win64 AND Win32 and drives each exe OUT OF PROCESS over
 #      stdio (protocol dl-data 1): hello (bitness 64 / 32), open with a canary password, list-tables, read UNICODE and
-#      BIGBLOB (a 5 MiB blob in 1 MiB B frames), close -> exit 0, stdout holds frames only, the canary is in no byte of
+#      BIGBLOB (a 5 MiB blob in B frames of at most 1 MiB, header included), close -> exit 0, stdout holds frames only, the canary is in no byte of
 #      stdout or stderr; --caps --json equals the hello;
 #   3. POSITIVE CONTROLS: stdout_noise must be detected as "not a frame", leak_password must put the canary on stderr
 #      (so the two negative assertions above are able to fail).
 # Exit 0 = PASS. Scratch under %TEMP%, deleted at the end. No python, no poll loop.
 param([string]$Repo = '',
       [switch]$SkipBuild,
-      [int]$ExpectedPass = 140)
+      [int]$ExpectedPass = 141)
 if (-not $Repo) { $Repo = (Resolve-Path "$PSScriptRoot\..\..").Path }
 $ErrorActionPreference = 'Stop'
 $canary = 'Canary-Pw-' + [guid]::NewGuid().ToString('N').Substring(0, 8)
@@ -127,7 +127,7 @@ try {
     Check "$plat out-of-process: exit 0, stdout is frames only" (($r.Code -eq 0) -and -not $s.Noise) "exit=$($r.Code) noise=$($s.Noise)"
     Check "$plat out-of-process: hello kind fake, protocol 1, bitness $bits" ($hello -and ($hello.kind -eq 'fake') -and ($hello.protocol -eq 1) -and ($hello.bitness -eq $bits))
     Check "$plat out-of-process: 7 tables, UNICODE 6 rows, BIGBLOB 5 rows" ((@(($s.Frames | Where-Object { $_.Msg.t -eq 'tables' }).Msg.tables).Count -eq 7) -and ($ends.Count -eq 2) -and ($ends[0].Msg.rows -eq 6) -and ($ends[1].Msg.rows -eq 5))
-    Check "$plat out-of-process: the 5 MiB + 70000-byte blobs travel as 6 B frames of at most 1 MiB" (($blobs.Count -eq 6) -and (@($blobs | Where-Object { $_.Len -gt (1048576 + 9) }).Count -eq 0)) "B=$($blobs.Count)"
+    Check "$plat out-of-process: the 5 MiB + 70000-byte blobs travel as 7 B frames whose payloads (header included) are at most 1 MiB" (($blobs.Count -eq 7) -and (@($blobs | Where-Object { $_.Len -gt 1048576 }).Count -eq 0)) "B=$($blobs.Count)"
     $outText = [Text.Encoding]::ASCII.GetString($r.Out)
     Check "$plat out-of-process: the password is in no byte of stdout or stderr" (($outText.IndexOf($canary) -lt 0) -and ($r.Err.IndexOf($canary) -lt 0))
     $capsJson = (& $fake --caps --json | Out-String) | ConvertFrom-Json

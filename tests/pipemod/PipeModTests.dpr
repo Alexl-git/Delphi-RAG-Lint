@@ -34,6 +34,14 @@ uses
 const
   CANARY = 'Canary-Secret-4711';
   BIG = 5 * 1024 * 1024;
+  { P6.4: the 5 MiB blob travels as BIG_FULL_CHUNKS full B payloads (PM_BLOB_CHUNK, header included) + a tail one }
+  BIG_FULL_CHUNKS = BIG div PM_BLOB_CHUNK_DATA;
+  BIG_CHUNKS = BIG_FULL_CHUNKS + 1;
+  { R0, BIG_CHUNKS x B, R1, B }
+  P64_FRAMES = BIG_CHUNKS + 3;
+  P64_R1 = BIG_CHUNKS + 1;
+  MID_BLOB = 70_000;
+  B_LAST_FLAG = 8;
 
 type
   { a stream that returns at most N bytes per Read (a pipe's partial reads) }
@@ -612,6 +620,9 @@ var
   VRows: TArray<TPipeModRow>;
   VChunksOk: Boolean;
   VAdded: TArray<Boolean>;
+  VSmall: TMemoryStream;
+  VSmallWriter: TPipeModFrameWriter;
+  VSmallChain: TPipeModChain;
 begin
   VColumns := [Column('ID', pwI32), Column('DATA', pwBlob)];
   VBigData := Seq(BIG, 7);
@@ -646,13 +657,18 @@ begin
     finally
       VReader.Free;
     end;
-    { R0, 5 x B (1 MiB each, last=1 on the 5th), R1, 1 x B }
-    VChunksOk := (VFrames.Count = 8) and (VFrames[0].Kind = PM_FRAME_ROWS) and (VFrames[6].Kind = PM_FRAME_ROWS);
-    for var i := 1 to 5 do
-      VChunksOk := VChunksOk and (VFrames[i].Kind = PM_FRAME_BLOB) and
-        (Length(VFrames[i].Payload) = PM_BLOB_HEADER + PM_BLOB_CHUNK) and (Integer(VFrames[i].Payload[8]) = Ord(i = 5));
-    VChunksOk := VChunksOk and (VFrames[7].Payload[8] = 1) and (Length(VFrames[7].Payload) = PM_BLOB_HEADER + 70000);
-    Check('P6.4 frame sequence R, 5 x B(1 MiB, last on the 5th), R, B(last)', VChunksOk, IntToStr(VFrames.Count));
+    { R0, 6 x B (5 MiB in payloads of 1 MiB, header included: 5 full ones + a 45-byte tail, last=1 on the 6th),
+      R1, 1 x B }
+    VChunksOk := (VFrames.Count = P64_FRAMES) and (VFrames[0].Kind = PM_FRAME_ROWS) and
+      (VFrames[P64_R1].Kind = PM_FRAME_ROWS);
+    for var i := 1 to BIG_CHUNKS do
+      VChunksOk := VChunksOk and (VFrames[i].Kind = PM_FRAME_BLOB) and (Length(VFrames[i].Payload) =
+        (if i < BIG_CHUNKS then PM_BLOB_CHUNK else PM_BLOB_HEADER + BIG - BIG_FULL_CHUNKS * PM_BLOB_CHUNK_DATA)) and
+        (Integer(VFrames[i].Payload[B_LAST_FLAG]) = Ord(i = BIG_CHUNKS));
+    VChunksOk := VChunksOk and (VFrames[P64_R1 + 1].Payload[B_LAST_FLAG] = 1) and
+      (Length(VFrames[P64_R1 + 1].Payload) = PM_BLOB_HEADER + MID_BLOB);
+    Check('P6.4 frame sequence R, 6 x B(payload 1 MiB header included, last on the 6th), R, B(last)', VChunksOk,
+      IntToStr(VFrames.Count));
     { receiver side }
     VRows := nil;
     for var i := 0 to VFrames.Count - 1 do
@@ -680,7 +696,7 @@ begin
     Check('P6.8 a B frame of the wrong blob id = E_PROTOCOL', ErrCode(
       procedure
       begin
-        VDecoder.Decode(VFrames[6].Payload);
+        VDecoder.Decode(VFrames[P64_R1].Payload);
         VDecoder.AddChunk(PmEncodeBlobChunk(1, 5, True, nil, 0, 0));
       end) = E_PROTOCOL);
     Check('P6.9 a blob shorter than announced = E_PROTOCOL', ErrCode(
@@ -690,6 +706,26 @@ begin
         VDecoder.AddChunk(PmEncodeBlobChunk(0, 0, True, VBigData, 0, 10));
       end) = E_PROTOCOL);
     Check('P6.10 rows before the reference were added', VAdded[0] and VAdded[1]);
+    { P6.11 (lane PIPEMOD-CONF, found by the conformance suite C-FRAME.max-frame-honoured): a module that negotiated
+      the smallest max_frame (1 MiB, SPEC 3.2) must still send a blob of any size -- every B payload, header
+      included, fits 1 MiB }
+    VSmall := TMemoryStream.Create;
+    VSmallWriter := TPipeModFrameWriter.Create(VSmall, PM_MIN_MAX_FRAME);
+    VSmallChain := TPipeModChain.Create('BLOBS');
+    try
+      VBatch.Start(0);
+      VBatch.AddRow([TPipeModValue.OfInt(1), TPipeModValue.OfBlob(PmBlobOfBytes(VBigData))]);
+      Check('P6.11 the 5 MiB blob goes through a writer at the smallest max_frame (1 MiB) without E_PROTOCOL',
+        ErrCode(
+        procedure
+        begin
+          PmSendBatch(VSmallWriter, VBatch, VSmallChain);
+        end) = '', 'frames are over the 1 MiB max_frame');
+    finally
+      VSmallChain.Free;
+      VSmallWriter.Free;
+      VSmall.Free;
+    end;
   finally
     VDecoder.Free;
     VFrames.Free;
