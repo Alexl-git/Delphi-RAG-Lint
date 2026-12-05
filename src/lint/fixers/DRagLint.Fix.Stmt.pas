@@ -859,8 +859,11 @@ begin
 end;
 
 { identical-then-else: `if C then S else S` -> `S` when C has no call (the
-  condition is dropped). A block branch is unwrapped. }
-function FixIdenticalAssignmentBranches(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;  // dl:ok too-many-exit-points@33cd -- REVIEWED 2026-10-27: a guard-clause ladder; every Exit declines a shape the fix must not rewrite
+  condition is dropped). A block branch is unwrapped -- unless it declares an
+  inline variable or constant (v167): unwrapped, a managed one would outlive
+  its block (the block-keeping fixer in ParityExtChecks handles the usual
+  layout first). }
+function FixIdenticalAssignmentBranches(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;  // dl:ok too-many-exit-points@b942 -- REVIEWED 2026-12-04 v167 AUTOFIX-FIX: a guard-clause ladder; every Exit declines a shape the fix must not rewrite (v167 adds the inline-declaration decline)
 var
   Fx          : TFx           ;
   N           : TTSNode       ;
@@ -883,6 +886,7 @@ begin
   if ThenN.NodeType = 'block' then
   begin
     if Fx.Tail(ElseN) not in [tkNone, tkSemi] then Exit;
+    if DeclaresInline(ThenN) then Exit;
     if not BlockInner(Fx, ThenN, Fx.Indent(Row(N)), Part) then Exit;
     if not EnsureSemi(Part, SemiFollows(Fx, ElseN) or (TrailSemi(Fx, N) <> '')) then Exit;
   end
