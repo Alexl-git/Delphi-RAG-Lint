@@ -34,7 +34,7 @@ begin
   V:= F.Value;  // HOST ui-call-in-console-or-service
   F.Run;  // HOST ui-call-in-console-or-service
   F.Quiet;
-  F.Talk;  // HOSTTEXT ui-call-in-console-or-service (the host's text test takes a comment / string for a dialog)
+  F.Talk;  // HOSTTEXT ui-call-in-console-or-service (a dialog name only in comment / string text: neither rule reports it)
   LocalRun;  // HOST ui-call-in-console-or-service
   ShowDone;  // HOST ui-call-in-console-or-service
   ShowMessage('direct');  // DIRECT ui-call-in-console-or-service

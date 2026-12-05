@@ -5,9 +5,9 @@ unit DLT.UiReach.Walk;
 /// Fixtures tests\fixtures\v167-uireach\{console,service}; every expected finding is a marker in the fixture:
 /// "// REACH ui-call-reachable-..." (only the new rule reports it), "// HOST ui-call-in-console-or-service" (the
 /// host's cross-unit pass reports it; the new rule reports it too when the host is not run), "// HOSTTEXT ..." (the
-/// host reports it because its text test takes a dialog name in a comment or string for a call; the new rule never
-/// does) and "// DIRECT ..." (the host's per-file check; never the new rule). The gui case is the console fixture without {$APPTYPE CONSOLE}.
-/// No runner twin: this is the lane's own test (category uireach); 27 checks, all runs happen once in the set-up.
+/// dialog name only in a comment or string: since 1.67 TAILS167 neither rule reports it, the host's seed test is
+/// masked like the new rule's) and "// DIRECT ..." (the host's per-file check; never the new rule). The gui case is the console fixture without {$APPTYPE CONSOLE}.
+/// No runner twin: this is the lane's own test (category uireach); 28 checks, all runs happen once in the set-up.
 /// </remarks>
 
 interface
@@ -52,7 +52,7 @@ const
   FixRel    = 'tests\fixtures\v167-uireach';
   MarkerRe  = '// (REACH|HOSTTEXT|HOST|DIRECT) ';
   ConsoleReachMarks = 5;  // UiProg I.Greet, B.Run, D.D1; UStart Boot, ShowMessage
-  ConsoleHostMarks  = 6;  // UiProg Dv.Run, F.Value, F.Run, F.Talk (HOSTTEXT), LocalRun, ShowDone
+  ConsoleHostMarks  = 5;  // UiProg Dv.Run, F.Value, F.Run, LocalRun, ShowDone (F.Talk is HOSTTEXT: reported by neither rule)
   ServiceReachMarks = 3;  // SvcProg StartupCheck; USvc FWorker.Work, FDeep.D1
 
 type
@@ -62,6 +62,7 @@ type
     Host  : TArray<string>;   // HOST lines under the host rule id
     Direct: TArray<string>;   // DIRECT lines under the host rule id
     HostAsReach: TArray<string>;  // HOST lines under the new rule id
+    HostText: TArray<string>; // HOSTTEXT lines under the host rule id: a dialog name only in comment / string text, never reported
   end;
 
 function MarksOf(const pDir: string): TMarks;
@@ -90,7 +91,7 @@ begin
         Result.HostAsReach:= Result.HostAsReach + [Site + ReachRule];
       end
       else if Kind = 'HOSTTEXT' then
-        Result.Host:= Result.Host + [Site + HostRule]  // the host's text-only seed; the new rule never reports it
+        Result.HostText:= Result.HostText + [Site + HostRule]  // a text-only seed: neither rule reports it (1.67 TAILS167)
       else
         Result.Direct:= Result.Direct + [Site + HostRule];
     end;
@@ -170,8 +171,11 @@ begin
     FRec.Add('c:db', TFile.Exists(Db), 'no index for the console fixture');
     var Mk: TMarks:= MarksOf(Fx.P('console'));
     FRec.Add('c:marks', (Length(Mk.Reach) = ConsoleReachMarks) and (Length(Mk.Host) = ConsoleHostMarks) and (Length(Mk.Direct) = 1),
-      Format('fixture markers: reach %d host %d direct %d (want 5/6/1)', [Length(Mk.Reach), Length(Mk.Host), Length(Mk.Direct)]));
+      Format('fixture markers: reach %d host %d direct %d (want 5/5/1)', [Length(Mk.Reach), Length(Mk.Host), Length(Mk.Direct)]));
     var Def: TArray<string>:= TT2i.Found(Fx, ['lint-all', '--db', Db]);
+    // 1.67 TAILS167: the host's G-62 walk no longer starts from a routine whose only "dialog call" is comment / string text
+    FRec.Add('c:hosttext', (Length(Mk.HostText) = 1) and (Length(TT2i.Minus(Mk.HostText, TT2i.OfRule(Def, HostRule))) = 1),
+      'default run, host rule at the text-only site(s) ' + TT2i.Join(Mk.HostText) + ': ' + TT2i.Join(TT2i.OfRule(Def, HostRule)));
     FRec.Add('c:p0', SameSet(TT2i.OfRule(Def, HostRule), Both(Mk.Host, Mk.Direct)),
       'default run, host rule: ' + Diff(Both(Mk.Host, Mk.Direct), TT2i.OfRule(Def, HostRule)));
     FRec.Add('c:off', Length(TT2i.OfRule(Def, ReachRule)) = 0,
@@ -255,7 +259,7 @@ begin
 end;
 
 initialization
-  TC4Registry.Add('UiReachCheck', ['c:db', 'c:marks', 'c:p0', 'c:off', 'c:on', 'c:hostkeep', 'c:nodup', 'c:solo', 'c:solo-host',
+  TC4Registry.Add('UiReachCheck', ['c:db', 'c:marks', 'c:hosttext', 'c:p0', 'c:off', 'c:on', 'c:hostkeep', 'c:nodup', 'c:solo', 'c:solo-host',
     'c:rule', 'c:rule-solo', 'c:comma', 'c:msg-dispatch', 'c:msg-deep', 'c:msg-init', 'c:inherited', 'c:unused',
     's:db', 's:marks', 's:p0', 's:off', 's:on', 's:nodup', 's:solo', 's:msg-main', 'g:db', 'g:none']);
   TDUnitX.RegisterTestFixture(TDLTUiReachWalkTest);

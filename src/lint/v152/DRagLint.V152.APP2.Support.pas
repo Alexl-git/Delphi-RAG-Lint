@@ -417,6 +417,7 @@ begin
     for F in AAcc do Reported.AddOrSetValue(LowerCase(F.FilePath) + '|' + IntToStr(F.StartLine), True);
     for Seed in ASeeds do
     begin
+      if not Seed.Real then Continue;  // 1.67 TAILS167: a dialog name only in comment / string text is no dialog call
       Visited.Clear;
       Visited.Add(Seed.SymId, True);
       Frontier.Clear;
