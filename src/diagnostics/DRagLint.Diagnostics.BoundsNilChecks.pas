@@ -27,6 +27,9 @@ unit DRagLint.Diagnostics.BoundsNilChecks;
                            have p = q and the odd row repeats another row's q; a
                            2-row run is a hit only when the two lhs members are a
                            known axis pair (Left/Top, Width/Height, X/Y, Min/Max).
+                           Silent (1.67 FP-F4) when B's declared type is a record or
+                           class of this unit with no ancestor that has no member p:
+                           q is then the only choice and B.p would not compile.
                            hint. Fixable (risky): the odd rhs member becomes p.
     index-possibly-out-of-range : ON (1.52 IDXRANGE3, spec 2026-11-16-index-possibly-out-of-range-design.md).
                            A[idx] where A is a static or dynamic array and idx a routine local
