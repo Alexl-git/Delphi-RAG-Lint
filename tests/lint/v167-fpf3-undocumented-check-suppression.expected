@@ -1,0 +1,9 @@
+# FP-F3 1.67: a same-line trailing comment after the directive documents it (12, 14, 16, 18 silent);
+# a bare directive (25), one right before `end` (32) and a directive followed by another directive (38, both) still report.
+!undocumented-check-suppression 12
+!undocumented-check-suppression 14
+!undocumented-check-suppression 16
+!undocumented-check-suppression 18
+undocumented-check-suppression 25
+undocumented-check-suppression 32
+undocumented-check-suppression 38

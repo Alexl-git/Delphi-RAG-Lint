@@ -2,7 +2,14 @@
 ; {$RANGECHECKS OFF}, {$OVERFLOWCHECKS OFF}) should say WHY. The rule fires
 ; unless a comment ends the text just before the directive (a // line, a
 ; (* *) block or a { } comment that is not itself a directive) -- see
-; exclude_if_preceded_by in the sidecar. Known FP shape: a comment on the
-; SAME line after the directive does not count. OFF by default.
-((pp) @warn
+; exclude_if_preceded_by in the sidecar. OFF by default.
+; FP-F3 (1.67): a comment that comes right after the directive documents it too
+; (`{$OVERFLOWCHECKS OFF} { hash wraps mod 2^64 }`, MEASURE-ON: 1 FP). The
+; directive reports only when its next sibling in the tree is not a comment, or
+; when it is the last child; a directive followed by another directive still
+; reports. Known FN: a comment on the NEXT line counts as well.
+((_ (pp) @warn . (_) @next)
+  (#match? @warn "(?i)^\\{\\$\\s*((R|Q)-|(RANGECHECKS|OVERFLOWCHECKS)\\s+OFF)")
+  (#not-match? @next "^(//|\\(\\*|\\{[^$])"))
+((_ (pp) @warn .)
   (#match? @warn "(?i)^\\{\\$\\s*((R|Q)-|(RANGECHECKS|OVERFLOWCHECKS)\\s+OFF)"))
