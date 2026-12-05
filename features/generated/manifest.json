@@ -3668,7 +3668,7 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "1.37.0-alpha",
-      "summary": "lint --fix repairs findings of the 151 fixable rules; --json reports per finding whether it was applied; lint accepts a folder",
+      "summary": "lint --fix repairs findings of the 154 fixable rules; --json reports per finding whether it was applied; lint accepts a folder",
       "intro": "Read this when you want drag-lint to repair findings instead of only reporting them. A dry run shows the edits, --apply writes them, and the JSON result says for each finding whether a fix was applied.",
       "wikiPage": "autofix-wave",
       "surfaces": [
@@ -7857,6 +7857,45 @@
         "by": "ENGINE",
         "build": "1.52.0-alpha",
         "surfaceHash": "7be37aec9068efc99cc8a8069bb0b2a6cbe0b2af295f0c6a99e9014a3876feb7"
+      }
+    },
+    {
+      "id": "v167-rc-f2",
+      "title": "Text hygiene rules with a gated fix",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "1.67.0-alpha",
+      "summary": "superfluous-semicolon, tab-character and trailing-whitespace (all OFF) with compile-gated autofixes",
+      "intro": "Three hygiene rules that need no index: an empty statement (;;), a TAB byte, trailing blanks. Each has an autofix that lint --fix routes through the compile gate.",
+      "wikiPage": "v167-rc-f2",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --rule superfluous-semicolon"
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --rule tab-character"
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --rule trailing-whitespace"
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --fix --fix-rule <id> --apply"
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-05",
+        "by": "alexanderl",
+        "build": "1.66.0-alpha"
       }
     },
     {
@@ -30565,6 +30604,26 @@
         "wikiAnchor": "suboptimal-math"
       },
       {
+        "id": "rule.superfluous-semicolon",
+        "title": "superfluous-semicolon",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A ';' that forms an empty statement: after another ';', after a statement that already ends in ';', or right after begin / try / r... (structure, hint, fixable)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule superfluous-semicolon"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "superfluous-semicolon"
+      },
+      {
         "id": "rule.swap-without-temp",
         "title": "swap-without-temp",
         "group": "linting",
@@ -30623,6 +30682,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "syntax-error"
+      },
+      {
+        "id": "rule.tab-character",
+        "title": "tab-character",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A source line holds a TAB character: one finding per line, at the first TAB. tab_width (thresholds.\"tab-character.tab-width\", defa... (structure, hint, fixable)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule tab-character"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "tab-character"
       },
       {
         "id": "rule.taint-command-injection",
@@ -31103,6 +31182,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "too-many-parameters"
+      },
+      {
+        "id": "rule.trailing-whitespace",
+        "title": "trailing-whitespace",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A source line ends in a space or a TAB. The content lines of a '''multi-line string are data and are not reported (structure, hint, fixable)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule trailing-whitespace"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "trailing-whitespace"
       },
       {
         "id": "rule.transaction-without-rollback",

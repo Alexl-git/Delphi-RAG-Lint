@@ -149,3 +149,6 @@ consecutive-declaration-section
 empty-declaration-section
 legacy-initialization-section
 uses-not-alphabetical
+superfluous-semicolon
+tab-character
+trailing-whitespace

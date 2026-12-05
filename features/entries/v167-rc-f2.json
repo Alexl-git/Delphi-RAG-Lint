@@ -1,0 +1,39 @@
+{
+  "id": "v167-rc-f2",
+  "title": "Text hygiene rules with a gated fix",
+  "group": "linting",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "1.67.0-alpha",
+  "summary": "superfluous-semicolon, tab-character and trailing-whitespace (all OFF) with compile-gated autofixes",
+  "intro": "Three hygiene rules that need no index: an empty statement (;;), a TAB byte, trailing blanks. Each has an autofix that lint --fix routes through the compile gate.",
+  "wikiPage": "v167-rc-f2",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint <file.pas> --rule superfluous-semicolon"
+    },
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint <file.pas> --rule tab-character"
+    },
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint <file.pas> --rule trailing-whitespace"
+    },
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint <file.pas> --fix --fix-rule <id> --apply"
+    }
+  ],
+  "audience": "both",
+  "verified": {
+    "date": "2026-12-05",
+    "by": "alexanderl",
+    "build": "1.66.0-alpha"
+  }
+}
