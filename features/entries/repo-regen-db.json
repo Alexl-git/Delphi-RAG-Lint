@@ -120,9 +120,9 @@
   "audience": "both",
   "notes": "1.66 (RG-C): rehearsed on two ORM3 copies (2,863 and 1,784,985 rows, regen-verify 0): legacy UDFs declared again, orphaned grants and USAGE-on-domain rows left out and listed in report.txt, zero-length BLOBs kept, SQL dialect 1 databases refused. Status stays experimental until the owner has read REHEARSAL-LOG.txt. 1.67 (PIPEMOD-FB): --via-modules (opt-in) moves the rows through dl-data-firebird.exe (code copied from the in-engine pump; the engine keeps its copy until the default flips in 1.68): ONE read-only snapshot in the source module, one commit per batch of 1000 rows in the target module (which checks the INCOMPLETE mark of this plan before it writes), journal MODULE / TABLE-BEGIN / BATCH / TABLE-DONE lines; regen-build without the flag is unchanged.",
   "verified": {
-    "date": "2026-12-04",
+    "date": "2026-12-05",
     "by": "ENGINE",
-    "build": "1.65.0-alpha",
+    "build": "1.66.0-alpha",
     "surfaceHash": "ebb2fa4df9bad7fa3c8c24aeee58b7308784ae7902f1896e9b1dc6b1c6537042"
   }
 }
