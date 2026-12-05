@@ -24,7 +24,8 @@ uses
   DragLint.Plugin.Cmd152,
   DragLint.Plugin.ExeResolver,
   DragLint.Plugin.ProcRun,
-  DragLint.Plugin.Editor;
+  DragLint.Plugin.Editor,
+  DRagLint.Core.ThreadJoin;
 
 const
   COMMAND_ID = 'extract-constant';
@@ -67,7 +68,7 @@ end;
   (Synchronize, not Queue: nothing stays queued if the package unloads). }
 procedure RunThen(const pCmd: string; const pDone: TProc<string>);
 begin
-  TThread.CreateAnonymousThread(
+  CreateOwnedAnonymousThread(
     procedure
     var
       Output: string;

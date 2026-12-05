@@ -1,0 +1,16 @@
+unit YForm;
+
+interface
+
+uses
+  Classes, Forms, LibA, AncForm;
+
+type
+  TYForm = class(TAncForm)
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.

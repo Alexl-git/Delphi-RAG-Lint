@@ -43,6 +43,12 @@ begin
       Ok := False;
     end;
   end;
+  try
+    N := StrToInt('w');
+  except
+    on E: Exception do // FIRE catch-all-not-handled
+      N := Length(Catalog) + Dialog;
+  end;
 end;
 
 end.

@@ -1,0 +1,35 @@
+unit uFpWith;
+interface
+type
+  TFpRow = class
+  private
+    fID  : Integer;
+    fName: string;
+  public
+    procedure Assign(Source: TFpRow);
+    procedure Other(Dest: TFpRow);
+    procedure Nested(A, B: TFpRow);
+    property ID  : Integer read fID write fID;
+    property Name: string  read fName write fName;
+  end;
+implementation
+procedure TFpRow.Assign(Source: TFpRow);
+begin
+  with Source as TFpRow do
+  begin
+    fID:= ID;
+    fName:= Name;
+  end;
+end;
+procedure TFpRow.Other(Dest: TFpRow);
+begin
+  with Dest as TFpRow do
+    fID:= ID;
+end;
+procedure TFpRow.Nested(A, B: TFpRow);
+begin
+  with A as TFpRow do
+    with B as TFpRow do
+      fID:= 1;
+end;
+end.

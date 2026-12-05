@@ -23,7 +23,7 @@
         }
       ],
       "helpOrder": 56,
-      "help": ["  drag-lint info [--json] [--db <file.sqlite>]...      (engine self-info: product/extractor/resolver versions, build date, MIT, tree-sitter + capabilities; read-only; the text form prints extractor:, resolver: and grammar dlls: (size:sha256-16 per DLL) lines as --json does -- 1.51.0 printed only the ABI line)", "                               each --db adds an `indexes` entry (--json): stored fingerprints, indexer_stale / resolver_stale, a verdict", "                               (current | resolve-owed | library-resolve-owed | reparse-owed | index-newer | missing | unreadable) and the remedy. Keyed lookups, no COUNT.", "                               grammar_dlls (--json: grammar_dlls_stored / grammar_dlls_loaded / grammar_dlls_differ; text: a `grammar: DIFFERS` block): the index was parsed with other tree-sitter DLLs than this engine loads; the verdict is unchanged, the remedy is index --rebuild.", "                               text form: one \"index: <path>  verdict: <v>\" line per --db, then \"  remedy: ...\" when one is owed.", "                               library-resolve-owed: the DB was resolved without its platform library (marker schema_meta library_resolve_state = pending); --json adds library_resolve {state, reason, since_unix, library_state}, the text form a library_resolve line."]
+      "help": ["  drag-lint info [--json] [--db <file.sqlite>]...      (engine self-info: product/extractor/resolver versions, build date, MIT, tree-sitter + capabilities; read-only; the text form prints extractor:, resolver: and grammar dlls: (size:sha256-16 per DLL) lines as --json does -- 1.51.0 printed only the ABI line)", "                               each --db adds an `indexes` entry (--json): stored fingerprints, indexer_stale / resolver_stale, a verdict", "                               (current | files-changed | resolve-owed | library-resolve-owed | reparse-owed | index-newer | missing | unreadable) and the remedy. Keyed lookups, no COUNT.", "                               files-changed (1.66): fingerprints current but indexed files changed on disk since the build (remedy: the incremental index command); --json adds stale_files (count) to every readable entry, as sql/1 does.", "                               grammar_dlls (--json: grammar_dlls_stored / grammar_dlls_loaded / grammar_dlls_differ; text: a `grammar: DIFFERS` block): the index was parsed with other tree-sitter DLLs than this engine loads; the verdict is unchanged, the remedy is index --rebuild.", "                               text form: one \"index: <path>  verdict: <v>\" line per --db, then \"  remedy: ...\" when one is owed.", "                               library-resolve-owed: the DB was resolved without its platform library (marker schema_meta library_resolve_state = pending); --json adds library_resolve {state, reason, since_unix, library_state}, the text form a library_resolve line."]
     }
   ],
   "audience": "both",
@@ -48,9 +48,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-11-11",
+    "date": "2026-12-04",
     "by": "ENGINE",
-    "build": "1.50.0-alpha",
-    "surfaceHash": "50933f95ecd01a9516bd4ef00f58ac9d1ddc49b7f824bc0dcd204b0e948ac292"
+    "build": "1.65.0-alpha",
+    "surfaceHash": "32aa0454291fb141b3692eba250006246f0ee5fe1d673802f241340996e0d7e5"
   }
 }

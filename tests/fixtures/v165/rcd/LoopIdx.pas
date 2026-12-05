@@ -43,6 +43,12 @@ begin
   for i := 0 to n do
     Ar[i] := 0;
   for i := 0 to 999 do
+    if i <= High(Ar) then
+      Ar[i] := 0;
+  for i := 0 to 999 do
+    if Length(Ar) > i then
+      Ar[i] := 0;
+  for i := 0 to 999 do
   begin
     i := i + 1;
     Ar[i] := 0;

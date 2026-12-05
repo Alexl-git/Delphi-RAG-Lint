@@ -1,0 +1,8 @@
+inherited RNChild: TRNChild
+  inherited nt: TSrcT
+    Caption = 't2'
+    inherited ntF: TSrcF
+      Caption = 'f2'
+    end
+  end
+end

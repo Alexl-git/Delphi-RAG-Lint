@@ -1,0 +1,11 @@
+inherited ChildForm: TChildForm
+  inherited btnA: TSrcA
+    Caption = 'child'
+  end
+  inherited btnB: TSrcA
+    Caption = 'childB'
+  end
+  object btnOwn: TSrcA
+    Caption = 'own'
+  end
+end

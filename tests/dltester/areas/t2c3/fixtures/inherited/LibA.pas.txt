@@ -1,0 +1,21 @@
+unit LibA;
+
+interface
+
+uses
+  Classes;
+
+type
+  TSrcA = class(TComponent)
+  private
+    FCaption: string;
+  published
+    property Caption: string read FCaption write FCaption;
+  end;
+
+  TBox = class(TComponent)
+  end;
+
+implementation
+
+end.

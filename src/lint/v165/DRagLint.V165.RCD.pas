@@ -97,6 +97,10 @@ const
   F_BODY = 'body';
   F_HEADER = 'header';
   RX_OPTS = [roIgnoreCase];
+  UTF8_BOM_LEN = 3;
+  BOM_B0 = $EF;
+  BOM_B1 = $BB;
+  BOM_B2 = $BF;
   UNKNOWN_SHAPE = 'X';
   BOUNDS_GROUP = 3;
   MSG_LOOP = 'The loop counter runs %s but %s is declared [%d .. %d]: the index leaves the array (range error or memory overwrite, CWE-129)';
@@ -224,6 +228,24 @@ begin
   end;
 end;
 
+{ True when the loop body tests the counter against the array's own bounds (if I <= High(A), if Length(A) > I): the indexed access is guarded. }
+function IsGuarded(const ABody, ACounter, AArray: string): Boolean;
+begin
+  var LC: string:= TRegEx.Escape(ACounter);
+  var LA: string:= TRegEx.Escape(AArray);
+  var LBound: string:= '\b(?:High|Low|Length)\s*\(\s*' + LA + '\b';
+  Result:= TRegEx.IsMatch(ABody, '\bif\b[^;]*(?:\b' + LC + '\b[^;]*' + LBound + '|' + LBound + '[^;]*\b' + LC + '\b)', RX_OPTS);
+end;
+
+{ The DFM text as ANSI, a UTF-8 BOM stripped (an IDE-saved text DFM may carry one; left in, it hides the root object line). }
+function ReadDfmText(const APath: string): string;
+begin
+  var LBytes: TBytes:= TFile.ReadAllBytes(APath);
+  var LSkip: Integer:= 0;
+  if (Length(LBytes) >= UTF8_BOM_LEN) and (LBytes[0] = BOM_B0) and (LBytes[1] = BOM_B1) and (LBytes[2] = BOM_B2) then LSkip:= UTF8_BOM_LEN;
+  Result:= TEncoding.ANSI.GetString(LBytes, LSkip, Length(LBytes) - LSkip);
+end;
+
 procedure TRcdRun.CheckFor(const AFor: TTSNode);
 begin
   var LMasked: string:= MaskCode(CmpText(FSrc, AFor));
@@ -264,6 +286,7 @@ begin
     var LParts: TArray<string>:= LShape.Split(['..']);
     var LDeclLo: Int64:= StrToInt64(LParts[0]);
     var LDeclHi: Int64:= StrToInt64(LParts[1]);
+    if IsGuarded(LBody, LCounter, S.Groups[1].Value) then Continue;
     if (LLoopHi > LDeclHi) or (LHaveLo and (LLoopLo < LDeclLo)) then
       Report(AFor, LMasked, LBodyAt + S.Index - 1, RULE_LOOP_INDEX_EXCEEDS_ARRAY,
         Format(MSG_LOOP, [LRange, S.Groups[1].Value, LDeclLo, LDeclHi]));
@@ -349,7 +372,7 @@ function CreateHandlers(const ACtx: TV151FileCtx): TArray<string>;
 begin
   Result:= nil;
   if (ACtx.Store = nil) or (ACtx.DfmPath = '') or not TFile.Exists(ACtx.DfmPath) then Exit;
-  var LRoot: TMatch:= TRegEx.Match(TFile.ReadAllText(ACtx.DfmPath, TEncoding.ANSI), '^\s*(?:object|inherited|inline)\s+(\w+)\s*:\s*(\w+)', [roIgnoreCase]);
+  var LRoot: TMatch:= TRegEx.Match(ReadDfmText(ACtx.DfmPath), '^\s*(?:object|inherited|inline)\s+(\w+)\s*:\s*(\w+)', [roIgnoreCase]);
   if not LRoot.Success then Exit;
   var LEvent: string:= LowerCase(LRoot.Groups[1].Value) + '.oncreate';
   var LList: TList<string>:= TList<string>.Create;

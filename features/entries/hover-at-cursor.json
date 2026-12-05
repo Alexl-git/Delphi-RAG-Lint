@@ -17,11 +17,15 @@
     {
       "type": "cli",
       "verb": "hover",
-      "usage": "drag-lint hover --qname <Foo.Bar> [--db <file.sqlite>] [--format plain|md|json]",
+      "usage": "drag-lint hover --qname <Foo.Bar> [--line N] [--db <file.sqlite>] [--format plain|md|json]",
       "flags": [
         {
           "name": "--qname",
           "arg": "<Foo.Bar>"
+        },
+        {
+          "name": "--line",
+          "arg": "N"
         },
         {
           "name": "--db",
@@ -32,7 +36,7 @@
         }
       ],
       "helpOrder": 39,
-      "help": ["  drag-lint hover              --qname <Foo.Bar>     [--db <file.sqlite>] [--format plain|md|json]"]
+      "help": ["  drag-lint hover              --qname <Foo.Bar>     [--line N] [--db <file.sqlite>] [--format plain|md|json]   (an overloaded qname: --line = a declaration or implementation line picks one; without it the first is shown and stderr names the others)"]
     }
   ],
   "audience": "both",
@@ -55,9 +59,9 @@
     }
   ],
   "verified": {
-    "date": "2026-11-25",
+    "date": "2026-12-04",
     "by": "ENGINE",
-    "build": "1.54.0-alpha",
-    "surfaceHash": "c69cb05880f5f5bd5b68dbddc39404b274f23a964817fca00b6e6466cae29b4b"
+    "build": "1.65.0-alpha",
+    "surfaceHash": "6c9e1331d837dce124e6f4b88cde39357a92c0d626fed5f262c1fccb6c4da4aa"
   }
 }

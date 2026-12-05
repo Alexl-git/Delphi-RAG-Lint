@@ -1,0 +1,5 @@
+unit cxGraphics;
+interface
+type TcxBitmapStub = class end;
+implementation
+end.

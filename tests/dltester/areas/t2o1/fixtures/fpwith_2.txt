@@ -1,0 +1,26 @@
+unit iFpGen;
+interface
+type
+  IFpGen = interface
+    {$REGION 'DB-RAD 2'}
+    function GetA: string;
+    /// <summary>
+    /// Summary here
+    /// </summary>
+    property A: string read GetA;
+    function GetB: string;
+    /// <summary>
+    /// Summary here
+    /// </summary>
+    property B: string read GetB;
+    function GetC: string;
+    /// <summary>
+    /// Summary here
+    /// </summary>
+    property C: string read GetC;
+    {$ENDREGION 'DB-RAD 2'}
+    /// <summary>Does a real thing.</summary>
+    procedure Real;
+  end;
+implementation
+end.

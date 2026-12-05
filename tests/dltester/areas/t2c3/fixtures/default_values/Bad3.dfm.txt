@@ -1,0 +1,5 @@
+object Bad3: TBad3
+  object t: TFDTable
+    FieldDefs.Items.Attributes = []
+  end
+end

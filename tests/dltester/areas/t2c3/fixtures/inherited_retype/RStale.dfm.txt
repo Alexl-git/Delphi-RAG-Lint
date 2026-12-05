@@ -1,0 +1,5 @@
+inherited RStale: TRStale
+  inherited rbtn: TSrcA
+    Caption = 'st'
+  end
+end

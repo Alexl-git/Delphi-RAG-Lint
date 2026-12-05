@@ -1,0 +1,108 @@
+unit uCaller;
+
+interface
+
+/// <summary>Calls the target (1).</summary>
+procedure Drive1;
+/// <summary>Calls the target (2).</summary>
+procedure Drive2;
+/// <summary>Calls the target (3).</summary>
+procedure Drive3;
+/// <summary>Calls the target (4).</summary>
+procedure Drive4;
+/// <summary>Calls the target (5).</summary>
+procedure Drive5;
+/// <summary>Calls the target (6).</summary>
+procedure Drive6;
+/// <summary>Calls the target (7).</summary>
+procedure Drive7;
+
+implementation
+
+uses uTarget;
+
+procedure Drive1;
+var
+  T: TTarget;
+begin
+  T := TTarget.Create;
+  try
+    T.Work;
+  finally
+    T.Free;
+  end;
+end;
+
+procedure Drive2;
+var
+  T: TTarget;
+begin
+  T := TTarget.Create;
+  try
+    T.Work;
+  finally
+    T.Free;
+  end;
+end;
+
+procedure Drive3;
+var
+  T: TTarget;
+begin
+  T := TTarget.Create;
+  try
+    T.Work;
+  finally
+    T.Free;
+  end;
+end;
+
+procedure Drive4;
+var
+  T: TTarget;
+begin
+  T := TTarget.Create;
+  try
+    T.Work;
+  finally
+    T.Free;
+  end;
+end;
+
+procedure Drive5;
+var
+  T: TTarget;
+begin
+  T := TTarget.Create;
+  try
+    T.Work;
+  finally
+    T.Free;
+  end;
+end;
+
+procedure Drive6;
+var
+  T: TTarget;
+begin
+  T := TTarget.Create;
+  try
+    T.Work;
+  finally
+    T.Free;
+  end;
+end;
+
+procedure Drive7;
+var
+  T: TTarget;
+begin
+  T := TTarget.Create;
+  try
+    T.Work;
+  finally
+    T.Free;
+  end;
+end;
+
+end.

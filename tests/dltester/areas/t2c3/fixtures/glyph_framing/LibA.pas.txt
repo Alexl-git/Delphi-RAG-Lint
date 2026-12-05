@@ -1,0 +1,22 @@
+unit LibA;
+
+interface
+
+uses
+  Classes, Graphics;
+
+type
+  TGlyphSrcBtn = class(TComponent)
+  private
+    FPicture: TPicture;
+    FNumGlyphs: Integer;
+    FCaption: string;
+  published
+    property Picture: TPicture read FPicture write FPicture;
+    property NumGlyphs: Integer read FNumGlyphs write FNumGlyphs default 1;
+    property Caption: string read FCaption write FCaption;
+  end;
+
+implementation
+
+end.

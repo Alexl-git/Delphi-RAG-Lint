@@ -52,6 +52,9 @@ type
     /// Empty for project-direct (.dpr/dproj seed) entries.
     /// '&lt;project&gt;' if seeded from the project member list.</summary>
     UsedBy: string;
+    /// <summary>rkStale only: which stale pattern matched and where it comes from (see StaleNameReason),
+    /// e.g. 'indexes.exclude glob "*BACKUP*"'. Empty for missing / extra items.</summary>
+    StaleReason: string;
   end;
 
   /// <summary>Output of TProjectReconciler.Analyze.</summary>
@@ -309,7 +312,7 @@ type
 /// <summary>True when the file's base name (including extension) matches a
 /// built-in stale heuristic or any pattern in AExtraGlobs.
 /// Built-in glob patterns (case-insensitive): *_OLD*, * - Copy*, *-Copy*,
-/// *BACKUP*, *-bad*. Additionally detects a date-stamp suffix: underscore
+/// *_BACKUP*, *-BACKUP*, * BACKUP*, *-bad*. Additionally detects a date-stamp suffix: underscore
 /// followed by 8 digits (e.g. _20230828) via TRegEx (replaces the old
 /// non-functional *_20######* glob -- TGlob treats # as a literal).
 /// Matching uses TGlob.Matches + TRegEx on the base name only.</summary>
@@ -339,21 +342,57 @@ const
 
   // --------------------------------------------------------------------------
 
-function IsStaleName(const AFileName: string; const AExtraGlobs: TArray<string>): Boolean;
+{ Why a file's base name looks stale, or '' when it does not: the first match of a built-in glob
+  ('built-in pattern "*_OLD*"'), the date stamp ('date stamp _YYYYMMDD') or a pattern of AExtraGlobs, the
+  manifest's indexes.exclude ('indexes.exclude glob "*BACKUP*"'). IsStaleName is this <> ''.
+  1.66 TAILS166: ACCEPT-REL-165 showed 7 live drag-lint units as STALE with no reason; the manifest glob
+  "*BACKUP*" matched them. Naming the source lets the user tell a backup copy from a too-wide glob. }
+function StaleNameReason(const AFileName: string; const AExtraGlobs: TArray<string>): string;
 var
   BaseName: string;
   P       : string;
 begin
   BaseName:= TPath.GetFileName(AFileName);
   for P in STALE_GLOBS do
-    if TGlob.Matches(BaseName, P) then Exit(True);
+    if TGlob.Matches(BaseName, P) then Exit(Format('built-in pattern "%s"', [P]));
   // Date-stamp heuristic: base name contains _ followed by 8 digits
   // (e.g. uData_20240101.pas).  TGlob does not support # as digit-class
   // so we use a regex here instead of the dead *_20######* glob.
-  if TRegEx.IsMatch(BaseName, '_\d{8}', [roIgnoreCase]) then Exit(True);
+  if TRegEx.IsMatch(BaseName, '_\d{8}', [roIgnoreCase]) then Exit('date stamp _YYYYMMDD');
   for P in AExtraGlobs do
-    if TGlob.Matches(BaseName, P) then Exit(True);
-  Result:= False;
+    if TGlob.Matches(BaseName, P) then Exit(Format('indexes.exclude glob "%s"', [P]));
+  Result:= '';
+end;
+
+function IsStaleName(const AFileName: string; const AExtraGlobs: TArray<string>): Boolean;
+begin
+  Result:= StaleNameReason(AFileName, AExtraGlobs) <> '';
+end;
+
+{ The main source of a .dproj, picked the way TClosureResolver.Resolve picks it (B12): the file <MainSource> names
+  when it exists, else the sibling .dpr, else the sibling .dpk; the sibling .dpr path when none exists (the
+  caller's "not found" then names it). 1.66 TAILS166 (INBOX-reconcile-project-no-dpk): a package .dproj
+  (MainSource X.dpk) always fell to X.dpr and died "Project file not found". }
+function DprojMainSource(const ADprojPath: string): string;
+const
+  DPR_EXT = '.dpr';
+  DPK_EXT = '.dpk';
+var
+  MainM: TMatch;
+begin
+  Result:= '';
+  if TFile.Exists(ADprojPath) then
+  begin
+    MainM:= TRegEx.Match(TFile.ReadAllText(ADprojPath), '<MainSource>\s*([^<]+?)\s*</MainSource>', [roIgnoreCase]);
+    if MainM.Success then
+    begin
+      Result:= TPath.GetFullPath(TPath.Combine(TPath.GetDirectoryName(ADprojPath), MainM.Groups[1].Value));
+      if not TFile.Exists(Result) then Result:= '';
+    end;
+  end;
+  if Result = '' then Result:= TPath.ChangeExtension(ADprojPath, DPR_EXT);
+  if (not TFile.Exists(Result)) and TFile.Exists(TPath.ChangeExtension(ADprojPath, DPK_EXT)) then
+    Result:= TPath.ChangeExtension(ADprojPath, DPK_EXT);
 end;
 
 // --------------------------------------------------------------------------
@@ -571,10 +610,10 @@ begin
     DprPath:= ProjectAbs;
     DprojPath:= TPath.ChangeExtension(ProjectAbs, '.dproj');
   end
-  else // .dproj
+  else // .dproj: its <MainSource> (a package .dpk included), as the closure resolver reads it
   begin
     DprojPath:= ProjectAbs;
-    DprPath:= TPath.ChangeExtension(ProjectAbs, '.dpr');
+    DprPath:= DprojMainSource(ProjectAbs);
   end;
 
   // ---- Step 1: resolve compile closure ------------------------------------
@@ -642,9 +681,11 @@ begin
         // ---- Step 5: Stale = closure files matching stale patterns ---------
         for I:= 0 to High(CR.Files) do
         begin
-          if IsStaleName(TPath.GetFileName(CR.Files[I]), FStaleGlobs) then
+          var Why:= StaleNameReason(TPath.GetFileName(CR.Files[I]), FStaleGlobs);
+          if Why <> '' then
           begin
             Item.Kind:= rkStale;
+            Item.StaleReason:= Why;
             Item.UnitName:= TPath.GetFileNameWithoutExtension(CR.Files[I]);
             Item.FilePath:= CR.Files[I];
             Item.RelPath:= MakeRelPath(CR.Files[I], BaseDir);
@@ -1004,7 +1045,9 @@ begin
   else
   begin
     DprojPath:= ProjectAbs;
-    DprPath:= TPath.ChangeExtension(ProjectAbs, '.dpr');
+    DprPath:= DprojMainSource(ProjectAbs);
+    { 1.66 TAILS166: a package .dproj -- same rule as a .dpk given directly: write nothing. }
+    if SameText(TPath.GetExtension(DprPath), '.dpk') then Exit;
   end;
 
   // -- Backups (overwrite any existing .bak) ---------------------------------

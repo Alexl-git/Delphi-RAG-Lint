@@ -1,9 +1,9 @@
 unit DLT.Doc1.Util;
 
-/// <summary>Helpers shared by the doc1 twins (tests\autodoc runners): staging, spawned engine calls,
+/// <summary>Helpers shared by the doc1 twins (tests\autodoc runners): staging, in-process engine calls,
 /// regex matching with PowerShell -match semantics, doc-block extraction, doc-drift and lint-all JSON.</summary>
-/// <remarks>Every engine verb except index and sql runs in a SPAWNED process (the in-process document
-/// verb caches across --db). One call at a time.</remarks>
+/// <remarks>Every engine verb runs in-process (TFX.Document); the spawn around the document-verb cache
+/// defect was removed by 1.66 INPROC. One call at a time.</remarks>
 
 interface
 
@@ -33,7 +33,7 @@ type
   end;
 
   /// <summary>Static helpers for the doc1 twins.</summary>
-  TD1 = class
+  TD1 = class  // dl:ok high-response@8e80 -- REVIEWED 2026-12-04 DLINT: DUnitX fixture: the response set is the sum of the scenario bodies, each a short arrange/run/assert over the same helpers; the fixture mirrors one twinned runner, splitting it would only spread one scenario list over several classes
   public
     /// <summary>Makes a scratch work folder with an empty src subfolder.</summary>
     /// <param name="pTag">Readable tag.</param>
@@ -60,7 +60,7 @@ type
     /// <param name="pWork">Working directory.</param>
     /// <returns>The engine exit code.</returns>
     class function Idx(const pSrc, pDb, pWork: string): Integer;
-    /// <summary>Runs an engine verb in a spawned process.</summary>
+    /// <summary>Runs an engine verb in-process (TFX.Document; the name is historical).</summary>
     /// <param name="pArgs">Arguments after the exe.</param>
     /// <param name="pWork">Working directory.</param>
     /// <returns>Exit code, stdout, stderr.</returns>
@@ -139,7 +139,6 @@ uses
   System.JSON,
   System.Hash,
   System.RegularExpressions,
-  DLT.Engine,
   DLT.FX,
   DLT.Paths,
   DLT.WorkDir;

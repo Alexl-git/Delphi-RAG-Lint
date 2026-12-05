@@ -28,4 +28,4 @@ SKIPPED
   run_doc_p2_index.ps1 has two modes in one runner; twinned as two fixtures (P2IndexReuse, P2IndexHatch).
   run_doc_p3_store19.ps1: PRAGMA table_info is refused by the sql verb; the twin reads the CREATE TABLE text from sqlite_master.
   run_doc_since.ps1 spawns the real git.exe; run_v1541_REGTAG.ps1 and run_doc_p3_indent.ps1 replay their scenario once in SetupFixture (TD2Rec) with one test per old Check key.
-  document / document-all / doc-forget run in a spawned engine (in-process document cache defect).
+  document / document-all / doc-forget run in-process (spawn removed by 1.66 INPROC: the document cache defect is fixed).

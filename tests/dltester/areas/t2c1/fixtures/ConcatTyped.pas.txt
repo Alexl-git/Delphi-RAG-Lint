@@ -1,0 +1,202 @@
+unit ConcatTyped;
+
+interface
+
+type
+  TMystery = TUnresolvedElsewhere;
+  { the RTL declares a CLASS TArray (System.Generics.Collections): a project DB with a library resolves TArray<T> to tcClass (TAILS161) }
+  TArray = class
+  end;
+  TIntRows = TArray<Integer>;
+  THunk = record
+    From: Integer;
+    Lines: TArray<string>;
+  end;
+
+procedure Run(const AItems: TArray<string>; const AOther: TArray<Integer>; D: Double; Count: Integer);
+function SumInts(const AItems: TArray<Integer>): Integer;
+function JoinAll(const AItems: TArray<string>): string;
+procedure Ambig1;
+procedure Ambig2;
+function MakeRows(Count: Integer): TArray<Integer>;
+procedure FndLocal(const AOther: TArray<Integer>; Count: Integer);
+procedure FndVarParam(var Fnd: TArray<Integer>; Count: Integer);
+procedure FndOutParam(out Fnd: TArray<Integer>; Count: Integer);
+procedure FndString(const AItems: TArray<string>);
+function StrRowsResult(const AItems: TArray<string>): TArray<string>;
+procedure StrRowsLocal(const AItems: TArray<string>);
+function ComposeHunks(const pBefore: TArray<string>; const pHunks: TArray<THunk>): TArray<string>;
+
+implementation
+
+procedure Run(const AItems: TArray<string>; const AOther: TArray<Integer>; D: Double; Count: Integer);
+var
+  S: string;
+  Total: Integer;
+  Sum: Double;
+  Arr: TArray<Integer>;
+  M, Y: TMystery;
+  Item: string;
+  Lit: TArray<Integer>;
+  Al: TIntRows;
+begin
+  S := ''; Total := 0; Sum := 0; Arr := nil;
+  for Item in AItems do
+  begin
+    S := S + Item;
+    Total := Total + Count;
+    Sum := Sum + D;
+    Arr := Arr + AOther;
+    M := M + Y;
+  end;
+  Lit := nil; Al := nil;
+  for Item in AItems do
+  begin
+    Lit := Lit + [Count];
+    Al := Al + AOther;
+  end;
+  var InlA: TArray<Integer> := [];
+for Count in AOther do
+    InlA := InlA + [Count];
+  var Inl: Double := 0;
+  var InlS: string := '';
+  for Item in AItems do
+  begin
+    Inl := Inl + D;
+    InlS := InlS + Item;
+  end;
+  Writeln(S, Total, Sum, Length(Arr), Inl, InlS);
+end;
+
+function SumInts(const AItems: TArray<Integer>): Integer;
+var
+  N: Integer;
+begin
+  Result := 0;
+  for N in AItems do
+    Result := Result + N;
+end;
+
+function JoinAll(const AItems: TArray<string>): string;
+var
+  Piece: string;
+begin
+  Result := '';
+  for Piece in AItems do
+    Result := Result + Piece;
+end;
+
+procedure Ambig1;
+var
+  Acc: string;
+  K: Integer;
+  W: string;
+begin
+  Acc := ''; W := 'x';
+  for K := 1 to 3 do
+    Acc := Acc + W;
+  Writeln(Acc);
+end;
+
+procedure Ambig2;
+var
+  Acc: Integer;
+  K: Integer;
+begin
+  Acc := 0;
+  for K := 1 to 3 do
+    Writeln(Acc);
+end;
+
+function MakeRows(Count: Integer): TArray<Integer>;
+begin
+  SetLength(Result, Count);
+end;
+
+procedure FndLocal(const AOther: TArray<Integer>; Count: Integer);
+var
+  Fnd: TArray<Integer>;
+  K: Integer;
+begin
+  Fnd := nil;
+  for K := 1 to 3 do
+    Fnd := Fnd + MakeRows(Count);
+  Writeln(Length(Fnd), Length(AOther));
+end;
+
+procedure FndVarParam(var Fnd: TArray<Integer>; Count: Integer);
+var
+  K: Integer;
+begin
+  for K := 1 to 3 do
+    Fnd := Fnd + MakeRows(Count);
+end;
+
+procedure FndOutParam(out Fnd: TArray<Integer>; Count: Integer);
+var
+  K: Integer;
+begin
+  Fnd := nil;
+  for K := 1 to 3 do
+    Fnd := Fnd + MakeRows(Count);
+end;
+
+procedure FndString(const AItems: TArray<string>);
+var
+  Fnd: string;
+  Item: string;
+begin
+  Fnd := '';
+  for Item in AItems do
+    Fnd := Fnd + Item;
+  Writeln(Fnd);
+end;
+
+function StrRowsResult(const AItems: TArray<string>): TArray<string>;
+var
+  Item: string;
+begin
+  Result := nil;
+  for Item in AItems do
+  begin
+    Result := Result + [Item];
+    Result := Result + AItems;
+  end;
+end;
+
+procedure StrRowsLocal(const AItems: TArray<string>);
+var
+  Rows: TArray<string>;
+  Item: string;
+begin
+  Rows := nil;
+  for Item in AItems do
+    Rows := Rows + AItems;
+  Writeln(Length(Rows));
+end;
+
+function ComposeHunks(const pBefore: TArray<string>; const pHunks: TArray<THunk>): TArray<string>;
+var
+  VHunk: THunk;
+  VAt: Integer;
+
+  function Precedes(const pA, pB: THunk): Boolean;
+  begin
+    Result := pA.From < pB.From;
+  end;
+
+begin
+  Result := nil;
+  VAt := 0;
+  for VHunk in pHunks do
+  begin
+    while (VAt < VHunk.From) and (VAt < Length(pBefore)) do
+    begin
+      Result := Result + [pBefore[VAt]];
+      Inc(VAt);
+    end;
+    Result := Result + VHunk.Lines;
+  end;
+end;
+
+end.

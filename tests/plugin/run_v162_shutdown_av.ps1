@@ -20,7 +20,12 @@
   E. (v1.63 SHUT2, H3) TeardownHost replace: the loaded BPL cannot be overwritten in place; a rename
      + new file leaves the mapped image running -- 'BPL replaced on disk' cannot cause the AV.
 
+  G. (v1.66 IDE-AV) TeardownHost anon: the probe starts an anonymous worker through
+     CreateOwnedAnonymousThread; its finalization's StopOwnedThreads abandons it with the module pinned.
+  H. (v1.66 IDE-AV) static: no TThread.CreateAnonymousThread left in src\delphi-plugin.
+
   RED BASELINE (2026-12-01, PinModuleOf stubbed to return False): see REPORT-FINAL.md.
+  RED BASELINE G/H (2026-12-03, owned-thread API stubbed untracked): lanes\v166\IDE-AV\REPORT-IDE-AV.md.
   F. (v1.63 SHUT2) static: seven teardown finalizations carry BEGIN/END telemetry lines.
   RED BASELINE D (2026-12-01, owned-queue API stubbed to TThread.ForceQueue(nil)): SHUT2 REPORT-FINAL.md.
   Spawns only its own processes, touches no database -- not dl:serial.
@@ -75,11 +80,19 @@ Check 'B: probe image stays mapped (pinned)' ($h -match 'STILL MAPPED=Y')
 # D. (v1.63 SHUT2, H2) a closure the package queued is withdrawn before the unload
 $h = Invoke-Host 'D' 'queue'
 Check 'D: nothing pinned, the image really unmapped' ($h -match 'STILL MAPPED=N')
+# G. (v1.66 IDE-AV) an ANONYMOUS worker still blocked in package code at the unload (before E: E replaces the BPL on disk): StopOwnedThreads
+#    abandons it with the module pinned, so it wakes in mapped code
+$h = Invoke-Host 'G' 'anon'
+Check 'G: probe image stays mapped (pinned)' ($h -match 'STILL MAPPED=Y')
 # E. (v1.63 SHUT2, H3 ruled out) BPL replaced on disk while loaded: in-place overwrite refused,
 #    rename + new file allowed, the loaded image keeps running (worker wakes after the unload)
 $h = Invoke-Host 'E' 'replace'
 Check 'E: in-place overwrite of a loaded BPL is refused' ($h -match 'OVERWRITE REFUSED=Y')
 Check 'E: rename + replace succeed' (($h -match 'RENAMED=Y') -and ($h -match 'REPLACED=Y'))
+# H. (v1.66 IDE-AV) static: no plugin unit starts an untracked anonymous thread
+$plain = @(Get-ChildItem (Join-Path $repo 'src\delphi-plugin') -Filter *.pas | Select-String -Pattern 'TThread\.CreateAnonymousThread' |
+  ForEach-Object { "$($_.Filename):$($_.LineNumber)" })
+Check 'H: every plugin anonymous thread is owned (CreateOwnedAnonymousThread)' ($plain.Count -eq 0) ($plain -join ' ')
 
 # C. ghost-text Stop with an inheriting child alive (the 08:17 field case)
 $out = & { $ErrorActionPreference = 'Continue'; & (Join-Path $WorkDir 'GhostTextStopTests.exe') 2>&1 } | Out-String

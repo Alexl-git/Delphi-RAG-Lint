@@ -1,0 +1,10 @@
+object IdxDM: TIdxDM
+  object ds: TSrcSet
+    Caption = 'c'
+    Idx = <
+      item
+        Name = 'PK'
+        Size = 1
+      end>
+  end
+end

@@ -22,6 +22,15 @@ unit DRagLint.LSP.Feature.Rename;
   CHARACTER (UTF-16) columns; only IdentifierAtPosition maps to the tree's UTF-8 byte
   column, inside. A non-ASCII character earlier on the line is fine.
 
+  Compile gate (GATE-B, 1.66): with the client setting renameCompileGate (default
+  off) the proved edits are built on a scratch MIRROR of the project before the
+  reply (ScratchGate.ProveInScratch: build 1, the edits in the mirror, build 2,
+  GATE-A's proof that build 2 compiled every renamed unit); a failure is a
+  -32803 naming the gate's refusal kind. The project is the client's
+  (initializationOptions / setContext / settingsFile), else the one
+  ResolveFixerGate finds for the index. Still never writes the tree.
+  Pinned by tests\autotest\run_v166_GATE_B_rename_proof.ps1 (l1-l4).
+
   Registered through the S0 feature registry exactly as
   DRagLint.LSP.Feature.ImplDecl is. No extractor change. }
 
@@ -111,6 +120,9 @@ uses
   , DRagLint.Refactor.Rename
   , DRagLint.Refactor.RenameProof
   , DRagLint.Refactor.TextEdit
+  , DRagLint.Refactor.CompileGate  // dl:ok uses-global-census@3e61 -- REVIEWED 2026-12-04 INT-166: GATE-B -- the LSP rename gate bounds each scratch-mirror build through CompileGate.GBuildTimeoutMs (600 s when the server runs without --build-timeout); one deliberate shared setting, not-thread-safe noted for 1.67
+  , DRagLint.Refactor.ScratchGate
+  , DRagLint.Refactor.ExtractMethod
   ;
 
 const
@@ -118,6 +130,10 @@ const
   RENAME_METHOD     = 'textDocument/rename';
   ERR_INVALID_PARAMS = -32602;
   ERR_REQUEST_FAILED = -32803;
+  { GATE-B (1.66): the bound on each mirror build when the server runs without --build-timeout }
+  CGateBuildTimeoutMs = 600000;
+  CGateScratchPrefix  = 'drag-lint-lsp-rename-';
+  CGateVerb           = 'rename (LSP)';
 
 type
   /// Disk lines per file, read once per request (ANSI, as the indexer reads).
@@ -297,6 +313,45 @@ begin
   end;
 end;
 
+{ GATE-B (1.66): '' when the client did not turn renameCompileGate on, or when the proved edits build on a scratch
+  mirror of the project (ProveInScratch: build 1, write in the mirror, build 2, GATE-A's proof that build 2 compiled
+  every renamed unit); else why the rename is refused. The tree is never written: the client applies the edit. }
+function CompileGateReason(const ACtx: ILspServerContext; const ATarget: TRenameTarget; const AEdits: TArray<TRenameEdit>): string;
+begin
+  Result:= '';
+  var ClientProject, Platform: string;
+  if not ACtx.RenameCompileGate(ClientProject, Platform) then Exit;
+  var Project, Msg: string;
+  if ResolveFixerGate(CGateVerb, ClientProject, ATarget.Store.DbPath, ATarget.Path, False, Project, Msg) <> fgvGated then
+    Exit('compile gate: ' + Msg);
+  var Req:= Default(TGateRequest);
+  Req.Project := ExpandFileName(Project);
+  Req.Platform:= Platform;
+  Req.Verb    := CGateVerb;
+  Req.NoBackup:= True;
+  Req.LogDir  := TPath.Combine(TPath.GetTempPath, CGateScratchPrefix + TGUID.NewGuid.ToString.Trim(['{', '}']));
+  try
+    Req.Files:= RenameGateFiles(AEdits);
+  except
+    on E: Exception do Exit('compile gate: the rewrite could not be computed: ' + E.Message);
+  end;
+  var Paths: TArray<string>:= nil;
+  for var S in ATarget.Store.GetAllFileStamps do Paths:= Paths + [S.Path];
+  var Saved:= GBuildTimeoutMs;
+  if GBuildTimeoutMs = INFINITE then GBuildTimeoutMs:= CGateBuildTimeoutMs;
+  var Outcome: TGateOutcome;
+  try
+    Outcome:= ProveInScratch(Paths, Req);
+  finally
+    GBuildTimeoutMs:= Saved;
+  end;
+  if Outcome.Applied then
+    Writeln(ErrOutput, Format('drag-lint LSP: rename compile gate: proved -- %d renamed file(s) compiled on a mirror of %s',
+      [Length(Outcome.Proved), ExtractFileName(Project)]))
+  else
+    Result:= Format('compile gate of %s refused [%s]: %s', [ExtractFileName(Project), Outcome.Refusal, Outcome.Detail]);
+end;
+
 procedure HandleRename(const ACtx: ILspServerContext; const AId: TJSONValue; const AParams: TJSONObject);
 begin
   var NewNameVal: TJSONValue:= nil;
@@ -340,6 +395,7 @@ begin
     if Length(Edits) = 0 then Reason:= Format('no edits computed for %s', [QN]);
   end;
   var Res: TJSONObject:= nil;
+  var GateEdits: TArray<TRenameEdit>:= Edits;
   // A moved token is "reindex", the answer it asks for: checked before the proof, which would call it unaccounted for.
   if Reason = '' then Reason:= BuildWorkspaceEdit(ACtx, Edits, Res);
   // E-RENAME-OTHER-PATHS: the same proof `rename --apply` runs; the editor reviews edits, not the tokens they leave out.
@@ -350,9 +406,12 @@ begin
     var Proof: TRenameProof:= ProveRename(T.Store, Copy(ACtx.StoresForFile(T.Path), 1), QN, NewName);
     Reason:= if Length(Proof.Refusals) > 0 then RefusalLine(Proof.Refusals[0]) + Format(' (%d not proved)', [Length(Proof.Refusals)])
              else BuildWorkspaceEdit(ACtx, Proof.Edits, Res);
+    GateEdits:= Proof.Edits;
   end;
+  if Reason = '' then Reason:= CompileGateReason(ACtx, T, GateEdits);
   if Reason <> '' then
   begin
+    FreeAndNil(Res);
     ACtx.ReplyError(AId, ERR_REQUEST_FAILED, 'cannot rename -- ' + Reason);
     Exit;
   end;

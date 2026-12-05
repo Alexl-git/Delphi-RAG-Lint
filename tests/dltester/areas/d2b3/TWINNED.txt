@@ -1,0 +1,28 @@
+run_doc_drift_split_signature_comments.ps1 -> DLT.D2b3.DriftSplitSignatureComments
+run_doc_drift_stale_callee_skipped.ps1 -> DLT.D2b3.DriftStaleCalleeSkipped
+run_doc_drift_typedecl.ps1 -> DLT.D2b3.DriftTypedecl
+run_doc_drift_unseen_units.ps1 -> DLT.D2b3.DriftUnseenUnits
+run_doc_exception_rtl_ancestor.ps1 -> DLT.D2b3.ExceptionRtlAncestor
+run_doc_exception_rtl_callee_scope.ps1 -> DLT.D2b3.ExceptionRtlCalleeScope
+run_doc_exception_rtl_callee.ps1 -> DLT.D2b3.ExceptionRtlCallee
+run_doc_fact_line_length_guard.ps1 -> DLT.D2b3.FactLineLengthGuard
+run_doc_fact_wrap_readers.ps1 -> DLT.D2b3.FactWrapReaders
+run_doc_facts_ignore_comment_prose.ps1 -> DLT.D2b3.FactsIgnoreCommentProse
+run_doc_fix_keeps_legacy_pure.ps1 -> DLT.D2b3.FixKeepsLegacyPure
+run_doc_fix_seealso_agreement.ps1 -> DLT.D2b3.FixSeealsoAgreement
+run_doc_fix_shared_unit_confidence.ps1 -> DLT.D2b3.FixSharedUnitConfidence
+run_doc_glued_summary_owner.ps1 -> DLT.D2b3.GluedSummaryOwner
+run_doc_honours_exclude_paths.ps1 -> DLT.D2b3.HonoursExcludePaths
+run_doc_indent_keep.ps1 -> DLT.D2b3.IndentKeep
+run_doc_literal_symbol_id.ps1 -> DLT.D2b3.LiteralSymbolId
+run_doc_multidb_overload_tag.ps1 -> DLT.D2b3.MultidbOverloadTag
+run_doc_multidb.ps1 -> DLT.D2b3.Multidb
+run_doc_no_self_caller.ps1 -> DLT.D2b3.NoSelfCaller
+
+HELPERS: DLT.D2b3.Util (TD2b3: lib+proj staging, 'never raises' set); DLT.Doc1.Util (TD1); shared DLT.FX.
+
+SKIPPED: none (all 20 runners twinned). Partial skips inside twins:
+  run_doc_fact_line_length_guard.ps1 arm E2 (dcc64 compile of the documented fixture): not twinned -- it spawns the Delphi compiler (machine-wide dcc cap); arms E1, E4, E3, E3b, E3c, E5 are twinned.
+
+SKIP-ONLY: none (no check ends in Assert.Pass('SKIP...')).
+NOTE: the three run_doc_exception_rtl_* twins pass a FIXTURE-BUILT library DB as --library-db (not the platform library DB); every verb except index runs in a SPAWNED engine process; the old runners ran from C:\TEMP, the twins from their scratch folder.

@@ -1,0 +1,3 @@
+run_target_bds_libpath_guard	index --all --jobs section ([8]) and a 9-section registry-JSON child-process script: deferred (needs a dedicated twin with the DRAGLINT_TEST_BDS_REGISTRY seam)
+run_textedit_encoding	needs compiler (dcc) -- deferred 1.67 (builds EncodingHarness.dpr with dcc64)
+run_textedit_sameline	needs compiler (dcc) -- deferred 1.67 (builds SameLineHarness.dpr with dcc64)

@@ -1,0 +1,27 @@
+unit ConcatForIn;
+
+interface
+
+procedure P(const Arr: TArray<string>; N: Integer);
+
+implementation
+
+procedure P(const Arr: TArray<string>; N: Integer);
+var
+  S, S2, S3, T, X: string;
+  I: Integer;
+begin
+  S := ''; S2 := ''; S3 := ''; T := ''; X := 'x';
+  for X in Arr do S := S + X;
+  for I := 0 to N do S2 := S2 + X;
+  S3 := S3 + X;
+  for X in Arr do
+  begin
+    T := 'row ';
+    T := T + X;
+    Writeln(T);
+  end;
+  Writeln(S, S2, S3);
+end;
+
+end.

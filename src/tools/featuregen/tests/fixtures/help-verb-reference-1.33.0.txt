@@ -7,7 +7,9 @@
                                WALK SCOPING (any index run): [--exclude-under <dir>]... [--include-only <glob>]...
                                [--max-file-kb N] [--no-use-ignore] [--no-sql-ms] [--deep|--shallow]
                                --exclude-under and --include-only are repeatable and prune the walk;
-                               --max-file-kb skips a file larger than N KB. --no-use-ignore opts OUT of the
+                               --max-file-kb skips a file larger than N KB; since 1.66 each skip is a stderr warning, counted on the
+                               Done line (', N skipped over the size limit (K KB)') and kept in schema_meta oversize_skipped, so outline /
+                               query --name / find-callers say the file was skipped for size. --no-use-ignore opts OUT of the
                                .gitignore / .hgignore pattern files, which are honoured by default. A folder
                                holding a .scanignore MARKER file (contents never read) is always pruned with
                                its subtree; --no-use-ignore does not change that. --no-sql-ms indexes EVERY
@@ -90,8 +92,8 @@
                                :line anchors, the header date/engine, BUNDLE/INDEX/AS OF/REGENERATE lines and wrapping.
   drag-lint ask <question>     --target <T> [--project <P.dproj> | --in <U.pas> | --db <idx>] [--to <B>] [--server-db <idx>]
                                [--sql-db <idx>] [--counterpart-db <idx>] [--depth N] [--cap N] [--surface-cap N] [--control <C>]
-                               [--mode write|read|both] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale]
-                               [--plain] [--open] [--resolve-only]   one report question (41 ids; `ask --help` lists them) as text:
+                               [--mode write|read|both|density|severity] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale]
+                               [--plain] [--open] [--resolve-only]   one report question (45 ids; `ask --help` lists them) as text:
                                the DocInsight remarks block, or with --plain the plain answer. Every question answers in-process
                                (no PowerShell). Exit 0 answered, 1 refused, 2 setup, 3 stale index.
   drag-lint query type-usage   --in <file.pas> (--names A,B,C | --names-file <f>) [--db ...] [--json]
@@ -196,14 +198,14 @@
   drag-lint diff               --db <old.sqlite> --db <new.sqlite>  [--json]
   drag-lint import-log <logfile> --db <file.sqlite>  (parse dcc/msbuild log)
   drag-lint query hints        --db <file.sqlite>    [--name <code>] [--rule <severity>]
-  drag-lint hover              --qname <Foo.Bar>     [--db <file.sqlite>] [--format plain|md|json]
+  drag-lint hover              --qname <Foo.Bar>     [--line N] [--db <file.sqlite>] [--format plain|md|json]   (an overloaded qname: --line = a declaration or implementation line picks one; without it the first is shown and stderr names the others)
   drag-lint impact             --qname <Foo.Bar>     [--db <file.sqlite> | --all-projects [--platform win32|win64] [--config <manifest>]] [--depth N] [--format text|json]
   drag-lint wiring             --qname <IIntf|TForm> [--db <file.sqlite>] [--format text|json]   (Spring4D DI + DFM event edges)
   drag-lint wiring             --coverage           [--db <file.sqlite>] [--format text|json]   (DI registrations not resolved to I->T)
   drag-lint surface            --qname <Foo.TBar>   [--db <file.sqlite>] [--include-impl] [--all-visibility] [--format text|json]
   drag-lint slice              --qname <Foo.TBar>   [--db <file.sqlite>] [--format text|json]
   drag-lint context            --task "verb qname" [--db <file.sqlite>] [--format md|json|raw] [--no-docs] [--full-surface] [--library-db <library.sqlite>]   (AI-ready symbol bundle: doc + class surface + the target body + capped callers. When the task phrase matches a dl:wiki topic ALIAS, up to 2 topics ride along as a "## Wiki" section -- suppressed by --no-docs. A qname that resolves to nothing now exits 1 and SAYS so)
-                               [--max-callers N] [--context N] [--no-docs] [--max-body-tokens N]
+                               [--max-callers N (default 5)] [--context N] [--max-body-tokens N]
   drag-lint bench-context      [--db <file.sqlite>] [--n N]
   drag-lint typeat <file>:<line>:<col> [--db <file.sqlite>] [--format text|json]
   drag-lint uses-report --output <out.csv> [--db ...] [--depth N] [--include-external] [--all-sources] [--name <pattern>]   (--name is a substring on the unit stem; one that matches NO source unit exits 2 with an ERROR and writes nothing, like outline)
@@ -224,7 +226,7 @@
   drag-lint wiki --term "<phrase>" | --list | --check [--json] [--db <file.sqlite>]   (dl:wiki CONCEPT topics written in doc comments: --term routes a human word or alias ("the scheduler") to the owning symbol, --list prints every topic, --check resolves every SeeCode entry and exits 1 on drift. Authoring format: docs\wiki\Wiki-Blocks-Authoring.md)
   drag-lint info [--json] [--db <file.sqlite>]...      (engine self-info: product/extractor/resolver versions, build date, MIT, tree-sitter + capabilities; read-only; the text form prints extractor:, resolver: and grammar dlls: (size:sha256-16 per DLL) lines as --json does -- 1.51.0 printed only the ABI line)
                                each --db adds an `indexes` entry (--json): stored fingerprints, indexer_stale / resolver_stale, a verdict
-                               (current | resolve-owed | library-resolve-owed | reparse-owed | index-newer | missing | unreadable) and the remedy. Keyed lookups, no COUNT.
+                               (current | files-changed | resolve-owed | library-resolve-owed | reparse-owed | index-newer | missing | unreadable) and the remedy. Keyed lookups, no COUNT.
                                text form: one "index: <path>  verdict: <v>" line per --db, then "  remedy: ..." when one is owed.
   drag-lint fb-snapshot --connection "Database=...;User=...;Password=...;DriverID=FB" --db <sql.sqlite>
   drag-lint link-orm    --db <projDb.sqlite> --db <sqlDb.sqlite>

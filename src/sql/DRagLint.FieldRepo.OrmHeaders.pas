@@ -9,7 +9,9 @@ unit DRagLint.FieldRepo.OrmHeaders;
   * AssignI -> Assign (1.54, owner ruling 2026-11-23): the i unit declares 'procedure Assign(const IValue: Imc<T>);',
     the u unit 'procedure Assign(Source: TPersistent); overload; override;' (published) and 'procedure Assign(const
     Value: Imc<T>); reintroduce; overload;' in a public section (only one overload can be published). The i and u
-    unit are converted as a PAIR or not at all (half of it does not compile). Calls of AssignI in hand code are only listed (FindAssignICalls), never edited.
+    unit are converted as a PAIR or not at all (half of it does not compile). Calls of AssignI in hand code are only listed (FindAssignICalls),
+    unless the verb runs with --fix-callers (1.66 ORMT2-D, T5): then the calls the project index resolves onto a converted
+    table's class or interface (TOrmCallerSite, find-callers --receiver-type) are rewritten by FixAssignICallSites.
   Only the exact generated token sequence is recognised, in any layout and letter case; a comment or
   any other token in it marks the header as hand-edited and it stays as it is. }
 
@@ -48,6 +50,50 @@ procedure UpgradeOrmAssignPair(const pIntfText, pUnitText, pIdent: string; pHasI
 /// comment line are not calls.</returns>
 function FindAssignICalls(const pText: string): TArray<Integer>;
 
+type
+  /// <summary>1.66 ORMT2-D (T5): one resolved call site of AssignI, as the project index stores it
+  /// (find-callers --receiver-type, T14).</summary>
+  TOrmCallerSite = record
+    /// <summary>Full path of the file that holds the call.</summary>
+    FileName: string;
+    /// <summary>1-based line of the call.</summary>
+    Line: Integer;
+    /// <summary>1-based column of the name AssignI on that line.</summary>
+    Col: Integer;
+    /// <summary>Static type name of the receiver (TmcORDERS, ImcORDERS); '' when the index does not know it.</summary>
+    ReceiverType: string;
+    /// <summary>Qualified name of the routine the call resolved to (uORDERS.TmcORDERS.AssignI).</summary>
+    TargetQName: string;
+  end;
+
+/// <summary>True when an i / u unit pair carries the overloaded Assign in place of the generated AssignI (the form
+/// UpgradeOrmAssignPair writes, or a pair generated that way).</summary>
+/// <param name="pIntfText">Text of i&lt;T&gt;.PAS.</param>
+/// <param name="pUnitText">Text of u&lt;T&gt;.PAS.</param>
+/// <param name="pIdent">Table identifier; the interface is Imc&lt;pIdent&gt;, the class Tmc&lt;pIdent&gt;.</param>
+/// <returns>True only when both sides are in the converted form.</returns>
+function IsAssignOverloadPair(const pIntfText, pUnitText, pIdent: string): Boolean;
+
+/// <summary>True when a call site of AssignI calls the AssignI of the table pIdent: its receiver's static type is
+/// Tmc&lt;pIdent&gt; or Imc&lt;pIdent&gt;, or the call resolved to the AssignI that one of them declares (a descendant
+/// receiver).</summary>
+/// <param name="pSite">The call site.</param>
+/// <param name="pIdent">Table identifier.</param>
+/// <returns>False for any other receiver (another class's AssignI, another table).</returns>
+function CallerSiteIsOfTable(const pSite: TOrmCallerSite; const pIdent: string): Boolean;
+
+/// <summary>Rewrites the calls of AssignI at the given sites of one file to Assign (--fix-callers).</summary>
+/// <param name="pText">Text of the file.</param>
+/// <param name="pSites">The sites of this file; their order does not matter.</param>
+/// <param name="pFixed">Receives one 'L:C AssignI -&gt; Assign (receiver)' line per rewritten call; not cleared.</param>
+/// <param name="pStale">Receives the line number of each site where the file does not read AssignI followed by '('
+/// (the file changed after the index was built); not cleared.</param>
+/// <returns>The rewritten text; pText itself when a site is stale (the whole file is left alone then) or there is
+/// nothing to rewrite.</returns>
+/// <remarks>Pure text function; only the letter I of each name is removed, every other byte is kept. A site that
+/// already reads Assign( is done and neither rewritten nor stale, so a second run changes nothing.</remarks>
+function FixAssignICallSites(const pText: string; const pSites: TArray<TOrmCallerSite>; pFixed, pStale: TStrings): string;
+
 /// <summary>True when the Assign (or AssignTo) of a unit still runs inside 'with pParam as Tmc...'.</summary>
 /// <param name="pText">Text of the unit.</param>
 /// <param name="pIdent">Table identifier; the class is Tmc&lt;pIdent&gt;.</param>
@@ -61,6 +107,8 @@ implementation
 uses
   System.SysUtils,
   System.Generics.Collections,
+  System.Generics.Defaults,
+  System.Math,
   System.RegularExpressions;
 
 const
@@ -77,6 +125,10 @@ const
   PAT_NEXT_METHOD = '^[ \t]*(procedure|function|constructor|destructor)\s+%0:s\.';
   PAT_READER_LOCALS = '\b(StreamSize|ByteTemp)\b';
   CLASS_PREFIX = 'Tmc';
+  { 1.66 ORMT2-D: the generated interface, the method --fix-callers renames and its new name }
+  INTF_PREFIX = 'Imc';
+  ASSIGNI_NAME = 'AssignI';
+  ASSIGN_NAME = 'Assign';
   { %0 = table identifier, %1 = class name }
   PAT_I_OLD = '\bprocedure\s+AssignI\s*\(\s*const\s+IValue\s*:\s*Imc%0:s\s*\)\s*;';
   PAT_I_NEW = '\bprocedure\s+Assign\s*\(\s*const\s+IValue\s*:\s*Imc%0:s\s*\)\s*;';
@@ -287,6 +339,97 @@ begin
     Result:= Hits.ToArray;
   finally
     Hits.Free;
+  end;
+end;
+
+function IsAssignOverloadPair(const pIntfText, pUnitText, pIdent: string): Boolean;
+begin
+  Result:= (IntfState(pIntfText, pIdent) = aiNew) and (UnitState(pUnitText, pIdent, CLASS_PREFIX + pIdent) = aiNew);
+end;
+
+function CallerSiteIsOfTable(const pSite: TOrmCallerSite; const pIdent: string): Boolean;
+var
+  Owner: string;
+begin
+  for Owner in [CLASS_PREFIX + pIdent, INTF_PREFIX + pIdent] do
+    if SameText(pSite.ReceiverType, Owner) or pSite.TargetQName.EndsWith('.' + Owner + '.' + ASSIGNI_NAME, True) then
+      Exit(True);
+  Result:= False;
+end;
+
+{ the offset (1-based) of the first character of each line }
+function LineStarts(const pText: string): TArray<Integer>;
+var
+  I: Integer;
+begin
+  Result:= [1];
+  for I:= 1 to Length(pText) do
+    if pText[I] = #10 then
+      Result:= Result + [I + 1];
+end;
+
+function IsIdentChar(const pText: string; pPos: Integer): Boolean;
+begin
+  Result:= InRange(pPos, 1, Length(pText)) and CharInSet(pText[pPos], ['A' .. 'Z', 'a' .. 'z', '0' .. '9', '_']);
+end;
+
+{ True when the word pWord starts at pPos, stands alone and is followed by '(' (blanks allowed) }
+function CallAt(const pText: string; pPos: Integer; const pWord: string): Boolean;
+var
+  After: Integer;
+begin
+  Result:= SameText(Copy(pText, pPos, Length(pWord)), pWord) and not IsIdentChar(pText, pPos - 1) and
+    not IsIdentChar(pText, pPos + Length(pWord));
+  if not Result then
+    Exit;
+  After:= pPos + Length(pWord);
+  while (After <= Length(pText)) and CharInSet(pText[After], [' ', #9]) do
+    Inc(After);
+  Result:= (After <= Length(pText)) and (pText[After] = '(');
+end;
+
+function FixAssignICallSites(const pText: string; const pSites: TArray<TOrmCallerSite>; pFixed, pStale: TStrings): string;
+var
+  Starts: TArray<Integer>;
+  Sites: TArray<TOrmCallerSite>;
+  Site: TOrmCallerSite;
+  Fixed: TStringList;
+  Pos, I: Integer;
+  AnyStale: Boolean;
+begin
+  Result:= pText;
+  Starts:= LineStarts(pText);
+  Sites:= Copy(pSites);
+  { back to front: a rewrite never moves a site that is still to come }
+  TArray.Sort<TOrmCallerSite>(Sites, TComparer<TOrmCallerSite>.Construct(
+    function(const pLeft, pRight: TOrmCallerSite): Integer
+    begin
+      Result:= if pLeft.Line <> pRight.Line then pRight.Line - pLeft.Line else pRight.Col - pLeft.Col;
+    end));
+  AnyStale:= False;
+  Fixed:= TStringList.Create;
+  try
+    for I:= 0 to High(Sites) do
+    begin
+      Site:= Sites[I];
+      Pos:= if InRange(Site.Line, 1, Length(Starts)) and (Site.Col >= 1) then Starts[Site.Line - 1] + Site.Col - 1 else 0;
+      if (Pos > 0) and CallAt(Result, Pos, ASSIGNI_NAME) then
+      begin
+        Delete(Result, Pos + Length(ASSIGNI_NAME) - 1, 1);
+        Fixed.Insert(0, Format('%d:%d %s -> %s (%s)', [Site.Line, Site.Col, ASSIGNI_NAME, ASSIGN_NAME,
+          if Site.ReceiverType <> '' then Site.ReceiverType else Site.TargetQName]));
+      end
+      else if not ((Pos > 0) and CallAt(Result, Pos, ASSIGN_NAME)) then
+      begin
+        AnyStale:= True;
+        pStale.Add(IntToStr(Site.Line));
+      end;
+    end;
+    if AnyStale then
+      Exit(pText);
+    pFixed.AddStrings(Fixed);
+  finally
+    Fixed.Free;
   end;
 end;
 

@@ -5,7 +5,7 @@
   "owner": "ENGINE",
   "status": "shipped",
   "since": "1.37.0-alpha",
-  "summary": "lint --fix repairs findings of the 136 fixable rules; --json reports per finding whether it was applied; lint accepts a folder",
+  "summary": "lint --fix repairs findings of the 147 fixable rules; --json reports per finding whether it was applied; lint accepts a folder",
   "intro": "Read this when you want drag-lint to repair findings instead of only reporting them. A dry run shows the edits, --apply writes them, and the JSON result says for each finding whether a fix was applied.",
   "wikiPage": "autofix-wave",
   "surfaces": [
@@ -17,7 +17,7 @@
   ],
   "audience": "both",
   "verified": {
-    "date": "2026-12-03",
+    "date": "2026-12-04",
     "by": "ENGINE",
     "build": "1.65.0-alpha",
     "surfaceHash": "f3d9fc9fe5ed09d8fbce71d2ba38a284de00a9f5e0e543ce31ff1626797258cb"

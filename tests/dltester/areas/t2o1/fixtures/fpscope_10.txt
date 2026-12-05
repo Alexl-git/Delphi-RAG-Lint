@@ -1,0 +1,4 @@
+object Form2: TForm2
+  object Panel1: TObject
+  end
+end

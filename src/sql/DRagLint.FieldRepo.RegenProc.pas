@@ -62,6 +62,32 @@ type
     DependsOn: TArray<string>;
     /// <summary>Non-empty = not recreated, with the reason (told to skip, external engine, DDL trigger ...).</summary>
     SkipReason: string;
+    /// <summary>A legacy external function (UDF): its whole DECLARE EXTERNAL FUNCTION statement (UdfDeclaration);
+    /// '' for every other object. Written first in 70-procedural.sql and compared as the fact 'external'.</summary>
+    Declaration: string;
+  end;
+
+  /// <summary>One argument of a legacy external function as RDB$FUNCTION_ARGUMENTS holds it (lane v166 RG-C).</summary>
+  TRgUdfArg = record
+    /// <summary>RDB$ARGUMENT_POSITION: 0 = the return value, 1.. = the inputs.</summary>
+    Position: Integer;
+    /// <summary>RDB$MECHANISM: 0 by value, 1 by reference, 2 by descriptor, 3 BLOB, 4 scalar array, 5 by reference
+    /// with NULL; negative on the return value = FREE_IT.</summary>
+    Mechanism: Integer;
+    /// <summary>RDB$FIELD_TYPE.</summary>
+    FieldType: Integer;
+    /// <summary>RDB$FIELD_SUB_TYPE (0 when NULL).</summary>
+    SubType: Integer;
+    /// <summary>RDB$FIELD_LENGTH in bytes.</summary>
+    Length: Integer;
+    /// <summary>RDB$FIELD_SCALE (0 or negative).</summary>
+    Scale: Integer;
+    /// <summary>RDB$FIELD_PRECISION (0 when NULL).</summary>
+    Precision: Integer;
+    /// <summary>Character set name; '' when the catalog has none.</summary>
+    Charset: string;
+    /// <summary>Bytes per character of that set (1 when unknown).</summary>
+    BytesPerChar: Integer;
   end;
 
   /// <summary>One privilege row.</summary>
@@ -92,6 +118,9 @@ type
     Comments: TArray<TRgComment>;
     /// <summary>RDB$DEPENDENCIES rows of procedural dependents, one canonical line each.</summary>
     Dependencies: TArray<string>;
+    /// <summary>What the reader left out and why, one line each (grants onto or to objects that no longer exist);
+    /// listed under "left out" in the plan report, not compared as facts.</summary>
+    LeftOut: TArray<string>;
   end;
 
   /// <summary>One comparable fact of an extract.</summary>
@@ -143,7 +172,7 @@ function TriggerTypeText(pType: Int64; out pText: string): Boolean;
 /// <summary>The fact key of an object, e.g. PROCEDURE P1 or TRIGGER T_BIU.</summary>
 /// <param name="pObject">The object.</param>
 /// <returns>Kind word, a space, the stored name.</returns>
-function ObjectKey(const pObject: TRgObject): string;  // dl:ok unused-public-symbol@f0e5 -- public API of the RG-PROC engine: tests\fieldrepo\regen\proc\RegenProcTests.dpr calls it now, the 1.64 RG-CLI repo regen verbs will (no CLI caller in 1.63 by plan)
+function ObjectKey(const pObject: TRgObject): string;
 
 /// <summary>Creation order: exceptions, procedures + functions (stub pass), package headers, views, then the
 /// bodies, triggers last.</summary>
@@ -156,7 +185,7 @@ function OrderObjects(const pObjects: TArray<TRgObject>): TArray<TRgObject>;  //
 
 /// <summary>The statements of file 70-procedural.sql (spec section 3), one string per statement, no terminator.</summary>
 /// <param name="pExtract">The source extract.</param>
-/// <returns>CREATE OR ALTER EXCEPTION; CREATE OR ALTER PROCEDURE / FUNCTION with an empty body (SUSPEND when the
+/// <returns>DECLARE EXTERNAL FUNCTION of every legacy UDF (TRgObject.Declaration); CREATE OR ALTER EXCEPTION; CREATE OR ALTER PROCEDURE / FUNCTION with an empty body (SUSPEND when the
 /// procedure has outputs, else EXIT / RETURN NULL); CREATE OR ALTER PACKAGE; CREATE OR ALTER VIEW; the procedures and functions again with their bodies;
 /// RECREATE PACKAGE BODY; CREATE OR ALTER TRIGGER -- in that order. Objects with a SkipReason get none.</returns>
 /// <exception cref="ERgProcError">A trigger that is not skipped has a type TriggerTypeText cannot decode.</exception>
@@ -197,6 +226,48 @@ function CompareExtracts(const pSource, pRebuilt: TRgExtract): TArray<TRgDiffere
 /// <param name="pDifference">The difference.</param>
 /// <returns>The line.</returns>
 function DifferenceText(const pDifference: TRgDifference): string;  // dl:ok unused-public-symbol@6223 -- public API of the RG-PROC engine: tests\fieldrepo\regen\proc\RegenProcTests.dpr calls it now, the 1.64 RG-CLI repo regen verbs will (no CLI caller in 1.63 by plan)
+
+/// <summary>Writes the DECLARE EXTERNAL FUNCTION statement of a legacy UDF from its catalog rows (lane v166 RG-C:
+/// the ORM3 rehearsal found 36 fbudf / ib_udf declarations the 1.65 build skipped).</summary>
+/// <param name="pName">RDB$FUNCTION_NAME.</param>
+/// <param name="pModule">RDB$MODULE_NAME.</param>
+/// <param name="pEntry">RDB$ENTRYPOINT.</param>
+/// <param name="pReturnArg">RDB$RETURN_ARGUMENT: 0 = RETURNS the position 0 argument, n = RETURNS PARAMETER n.</param>
+/// <param name="pArgs">The RDB$FUNCTION_ARGUMENTS rows of the function, any order.</param>
+/// <param name="pStatement">The statement, no terminator, e.g. DECLARE EXTERNAL FUNCTION "SUBSTR" CSTRING(255)
+/// CHARACTER SET UTF8 NULL, SMALLINT, SMALLINT RETURNS CSTRING(255) CHARACTER SET UTF8 FREE_IT ENTRY_POINT
+/// 'IB_UDF_substr' MODULE_NAME 'ib_udf'; '' when the result is False.</param>
+/// <param name="pReason">Why it cannot be written (a type or mechanism the declaration syntax has no word for);
+/// '' when the result is True.</param>
+/// <returns>True when the statement was written.</returns>
+/// <remarks>Pure. Character types take their length in characters (bytes / BytesPerChar) and their character set
+/// (NONE included), so the declaration rebuilds the same RDB$FUNCTION_ARGUMENTS rows on Firebird 4.</remarks>
+function UdfDeclaration(const pName, pModule, pEntry: string; pReturnArg: Integer; const pArgs: TArray<TRgUdfArg>;
+  out pStatement, pReason: string): Boolean;
+
+/// <summary>Why a privilege row cannot be granted again: its grantee or its object no longer exists (lane v166
+/// RG-C: the ORM3 copy holds a grant TO PROCEDURE SP_GET_HEATBOOK_ID, a procedure dropped long ago; Firebird 4
+/// refuses such a GRANT).</summary>
+/// <param name="pUserType">RDB$USER_TYPE of the grantee.</param>
+/// <param name="pUser">RDB$USER.</param>
+/// <param name="pObjectType">RDB$OBJECT_TYPE of the object.</param>
+/// <param name="pObject">RDB$RELATION_NAME (the object name).</param>
+/// <param name="pKnown">The objects that exist, as kind letter + name (R relation or view, T trigger, P procedure,
+/// F function, K package, X exception, G sequence, D domain, O role), SORTED ordinally.</param>
+/// <returns>'' when both ends exist or are of a kind this check does not judge (users, PUBLIC); otherwise one line
+/// naming the grant and the missing end.</returns>
+/// <remarks>Pure.</remarks>
+function OrphanGrantReason(pUserType: Integer; const pUser: string; pObjectType: Integer; const pObject: string;
+  const pKnown: TArray<string>): string;
+
+/// <summary>Why a privilege row has no GRANT statement on Firebird 4 although its ends exist (lane v166 RG-C: an ORM3
+/// copy restored from a 2017 backup holds 216 USAGE rows on domains, granted to PUBLIC by the engine of that time;
+/// Firebird 4 has no GRANT USAGE ON DOMAIN and stops the build with 'Token unknown ... DOMAIN').</summary>
+/// <param name="pPrivilege">RDB$PRIVILEGE (G = USAGE).</param>
+/// <param name="pObjectType">RDB$OBJECT_TYPE (9 = domain).</param>
+/// <returns>'' when the row can be granted again; otherwise the reason, without the object name.</returns>
+/// <remarks>Pure. Such rows are left out on both sides of regen-verify, so they are not compared.</remarks>
+function UngrantableReason(const pPrivilege: string; pObjectType: Integer): string;
 
 implementation
 
@@ -448,9 +519,10 @@ function ProceduralStatements(const pExtract: TRgExtract): TArray<string>;
 var
   VOrdered: TArray<TRgObject>;
   VObject: TRgObject;
-  VStubs, VHeads, VViews, VBodies, VPackageBodies, VTriggers: TArray<string>;
+  VUdfs, VStubs, VHeads, VViews, VBodies, VPackageBodies, VTriggers: TArray<string>;
 begin
   Result := nil;
+  VUdfs := nil;
   VStubs := nil;
   VHeads := nil;
   VViews := nil;
@@ -462,6 +534,11 @@ begin
   begin
     if VObject.SkipReason <> '' then
       Continue;
+    if VObject.Declaration <> '' then
+    begin
+      VUdfs := VUdfs + [VObject.Declaration]; { a legacy UDF: declared first, before anything can call it }
+      Continue;
+    end;
     case VObject.Kind of
       rgkException: Result := Result + ['CREATE OR ALTER EXCEPTION ' + QuoteName(VObject.Name) + ' ' + QuoteText(VObject.Source)];
       rgkProcedure, rgkFunction:
@@ -479,7 +556,7 @@ begin
       rgkTrigger: VTriggers := VTriggers + [TriggerStatement(VObject)];
     end;
   end;
-  Result := Result + VStubs + VHeads + VViews + VBodies + VPackageBodies + VTriggers;
+  Result := VUdfs + Result + VStubs + VHeads + VViews + VBodies + VPackageBodies + VTriggers;
 end;
 
 function GrantStatements(const pExtract: TRgExtract): TArray<string>;
@@ -548,6 +625,8 @@ var
 begin
   VKey := ObjectKey(pObject);
   AddFact(pFacts, VKey, 'source', NormaliseSource(pObject.Source));
+  if pObject.Declaration <> '' then
+    AddFact(pFacts, VKey, 'external', pObject.Declaration);
   case pObject.Kind of
     rgkProcedure, rgkFunction:
       begin
@@ -682,6 +761,176 @@ begin
   else
     Result := 'CHANGED ' + pDifference.Key + ': ' + pDifference.Detail;
   end;
+end;
+
+{ ---- legacy UDF declarations and orphaned grants (lane v166 RG-C) ---- }
+
+const
+  FT_SMALLINT = 7;
+  FT_INTEGER = 8;
+  FT_FLOAT = 10;
+  FT_DATE = 12;
+  FT_TIME = 13;
+  FT_CHAR = 14;
+  FT_BIGINT = 16;
+  FT_BOOLEAN = 23;
+  FT_DOUBLE = 27;
+  FT_TIMESTAMP = 35;
+  FT_VARCHAR = 37;
+  FT_CSTRING = 40;
+  FT_BLOB = 261;
+  SUB_NUMERIC = 1;
+  SUB_DECIMAL = 2;
+  MECH_VALUE = 0;
+  MECH_REFERENCE = 1;
+  MECH_DESCRIPTOR = 2;
+  MECH_BLOB = 3;
+  MECH_SCALAR_ARRAY = 4;
+  MECH_REFERENCE_NULL = 5;
+  OBJ_RELATION = 0;
+  OBJ_VIEW = 1;
+  OBJ_TRIGGER = 2;
+  OBJ_PROCEDURE = 5;
+  OBJ_EXCEPTION = 7;
+  OBJ_DOMAIN = 9;
+  OBJ_ROLE = 13;
+  OBJ_SEQUENCE = 14;
+  OBJ_FUNCTION = 15;
+  OBJ_PACKAGE = 18;
+
+function UdfIntegerText(const pArg: TRgUdfArg): string;
+begin
+  if pArg.SubType in [SUB_NUMERIC, SUB_DECIMAL] then
+    Exit((if pArg.SubType = SUB_NUMERIC then 'NUMERIC(' else 'DECIMAL(') + IntToStr(pArg.Precision) + ',' +
+      IntToStr(-pArg.Scale) + ')');
+  Result := if pArg.FieldType = FT_SMALLINT then 'SMALLINT' else if pArg.FieldType = FT_INTEGER then 'INTEGER' else 'BIGINT';
+end;
+
+function UdfTypeText(const pArg: TRgUdfArg; out pText: string): Boolean;
+var
+  VChars: Integer;
+  VBase: string;
+begin
+  pText := '';
+  VChars := pArg.Length div Max(pArg.BytesPerChar, 1);
+  case pArg.FieldType of
+    FT_SMALLINT, FT_INTEGER, FT_BIGINT: pText := UdfIntegerText(pArg);
+    FT_FLOAT: pText := 'FLOAT';
+    FT_DOUBLE: pText := 'DOUBLE PRECISION';
+    FT_DATE: pText := 'DATE';
+    FT_TIME: pText := 'TIME';
+    FT_TIMESTAMP: pText := 'TIMESTAMP';
+    FT_BOOLEAN: pText := 'BOOLEAN';
+    FT_BLOB: pText := 'BLOB' + (if pArg.SubType = 0 then '' else ' SUB_TYPE ' + IntToStr(pArg.SubType));
+    FT_CHAR, FT_VARCHAR, FT_CSTRING:
+      begin
+        VBase := if pArg.FieldType = FT_CHAR then 'CHAR' else if pArg.FieldType = FT_VARCHAR then 'VARCHAR' else 'CSTRING';
+        pText := VBase + '(' + IntToStr(VChars) + ')' + (if pArg.Charset = '' then '' else ' CHARACTER SET ' + pArg.Charset);
+      end;
+  end;
+  Result := pText <> '';
+end;
+
+function UdfDeclaration(const pName, pModule, pEntry: string; pReturnArg: Integer; const pArgs: TArray<TRgUdfArg>;
+  out pStatement, pReason: string): Boolean;
+var
+  VArgs: TArray<TRgUdfArg>;
+  VInputs: TArray<string>;
+  VText, VReturns, VFree: string;
+  VHasReturn: Boolean;
+begin
+  pStatement := '';
+  pReason := '';
+  VArgs := Copy(pArgs);
+  TArray.Sort<TRgUdfArg>(VArgs, TComparer<TRgUdfArg>.Construct(
+    function(const pLeft, pRight: TRgUdfArg): Integer
+    begin
+      Result := pLeft.Position - pRight.Position;
+    end));
+  VInputs := nil;
+  VReturns := '';
+  VHasReturn := False;
+  for var VArg in VArgs do
+  begin
+    if not UdfTypeText(VArg, VText) then
+    begin
+      pReason := Format('legacy UDF %s: argument %d has type %d, which DECLARE EXTERNAL FUNCTION has no word for',
+        [pName, VArg.Position, VArg.FieldType]);
+      Exit(False);
+    end;
+    if VArg.Position = 0 then
+    begin
+      VHasReturn := True;
+      VFree := if VArg.Mechanism < 0 then ' FREE_IT' else '';
+      case Abs(VArg.Mechanism) of
+        MECH_VALUE: VReturns := VText + ' BY VALUE' + VFree;
+        MECH_DESCRIPTOR: VReturns := VText + ' BY DESCRIPTOR' + VFree;
+        MECH_REFERENCE, MECH_BLOB: VReturns := VText + VFree;
+      else
+        pReason := Format('legacy UDF %s: return mechanism %d cannot be declared', [pName, VArg.Mechanism]);
+        Exit(False);
+      end;
+      Continue;
+    end;
+    case VArg.Mechanism of
+      MECH_REFERENCE, MECH_BLOB: VInputs := VInputs + [VText];
+      MECH_DESCRIPTOR: VInputs := VInputs + [VText + ' BY DESCRIPTOR'];
+      MECH_SCALAR_ARRAY: VInputs := VInputs + [VText + ' BY SCALAR_ARRAY'];
+      MECH_REFERENCE_NULL: VInputs := VInputs + [VText + ' NULL'];
+    else
+      pReason := Format('legacy UDF %s: argument %d mechanism %d cannot be declared', [pName, VArg.Position, VArg.Mechanism]);
+      Exit(False);
+    end;
+  end;
+  if pReturnArg > 0 then
+    VReturns := 'PARAMETER ' + IntToStr(pReturnArg)
+  else if not VHasReturn then
+  begin
+    pReason := Format('legacy UDF %s: no return argument in the catalog', [pName]);
+    Exit(False);
+  end;
+  pStatement := 'DECLARE EXTERNAL FUNCTION ' + QuoteName(pName) + (if VInputs = nil then '' else ' ' + string.Join(', ', VInputs)) +
+    ' RETURNS ' + VReturns + ' ENTRY_POINT ' + QuoteText(pEntry) + ' MODULE_NAME ' + QuoteText(pModule);
+  Result := True;
+end;
+
+function KnownLetter(pType: Integer): string;
+begin
+  case pType of
+    OBJ_RELATION, OBJ_VIEW: Result := 'R';
+    OBJ_TRIGGER: Result := 'T';
+    OBJ_PROCEDURE: Result := 'P';
+    OBJ_FUNCTION: Result := 'F';
+    OBJ_PACKAGE: Result := 'K';
+    OBJ_EXCEPTION: Result := 'X';
+    OBJ_SEQUENCE: Result := 'G';
+    OBJ_DOMAIN: Result := 'D';
+    OBJ_ROLE: Result := 'O';
+  else
+    Result := ''; { users, PUBLIC and the rest: not judged }
+  end;
+end;
+
+function OrphanGrantReason(pUserType: Integer; const pUser: string; pObjectType: Integer; const pObject: string;
+  const pKnown: TArray<string>): string;
+var
+  VFound: Integer;
+begin
+  Result := '';
+  if (KnownLetter(pUserType) <> '') and not TArray.BinarySearch<string>(pKnown, KnownLetter(pUserType) + pUser, VFound,
+    TStringComparer.Ordinal) then
+    Exit(Format('grant on %s to %s: the grantee (object type %d) no longer exists', [pObject, pUser, pUserType]));
+  if (KnownLetter(pObjectType) <> '') and not TArray.BinarySearch<string>(pKnown, KnownLetter(pObjectType) + pObject, VFound,
+    TStringComparer.Ordinal) then
+    Exit(Format('grant on %s to %s: the object (object type %d) no longer exists', [pObject, pUser, pObjectType]));
+end;
+
+function UngrantableReason(const pPrivilege: string; pObjectType: Integer): string;
+const
+  PRIV_USAGE = 'G';
+begin
+  Result := if (pPrivilege = PRIV_USAGE) and (pObjectType = OBJ_DOMAIN) then
+    'USAGE on a domain: Firebird 4 has no GRANT USAGE ON DOMAIN (a privilege row of an older engine)' else '';
 end;
 
 end.

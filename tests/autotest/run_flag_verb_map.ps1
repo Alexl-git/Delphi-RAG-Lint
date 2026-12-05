@@ -88,7 +88,7 @@ param(
 )
 # Defaults that need the script path are resolved HERE, not in param(): Windows PowerShell 5 run with
 # -File leaves $PSScriptRoot/$MyInvocation empty inside an advanced script's param block (Repo became C:\).
-if (-not $Exe) { $Exe = "$PSScriptRoot\..\..\third_party\dll-win64\drag-lint.exe" }
+if (-not $Exe) { $Exe = & "$PSScriptRoot\lib\RunnerDefaultExe.ps1" }   # 1.66: DRAGLINT_EXE, this tree's dll-win64, else its own Debug build
 # Defaults that need the script path are resolved HERE, not in param(): Windows PowerShell 5 run with
 # -File leaves $PSScriptRoot/$MyInvocation empty inside an advanced script's param block (Repo became C:\).
 if (-not $Repo) { $Repo = "$PSScriptRoot\..\.." }
@@ -420,6 +420,13 @@ $KnownNoField = [ordered]@{
   '--include-edited'   = '1.65 repo adopt-regions: CLI.Repo reads ParamStr via CommandLineFlag (ORMT-B, switch)'
   '--map'              = '1.65 repo alter-table --to-bytetag: CLI.RepoAlter reads ParamStr via CommandLineValue (ORMT-C)'
   '--to-bytetag'       = '1.65 repo alter-table: CLI.RepoAlter reads ParamStr via CommandLineFlag (ORMT-C, switch)'
+  '--before'           = '1.66 repo verify-preserve: CLI.RepoPreserve.Verify reads ArgValue (ORMT2-B)'
+  '--after'            = '1.66 repo verify-preserve: CLI.RepoPreserve.Verify reads ArgValue (ORMT2-B)'
+  '--run'              = '1.66 repo verify-preserve / restore: CLI.RepoPreserve.RunManifest reads ArgValue (ORMT2-B)'
+  '--run-dir'          = '1.66 repo ORM verbs + verify-preserve: CLI.Repo.RepoOrmVerb CommandLineValue, RepoPreserve.RunManifest ArgValue (ORMT2-B)'
+  '--no-manifest'      = '1.66 repo ORM verbs: CLI.Repo.RepoOrmVerb reads ParamStr via CommandLineFlag (ORMT2-B, switch)'
+  '--fix-callers'      = '1.66 repo upgrade-orm-headers: CLI.Repo.RepoOrmVerb reads ParamStr via CommandLineFlag (ORMT2-D, switch)'
+  '--tests-dir'        = '1.66 repo gen-orm-tests: CLI.Repo.RepoOrmVerb reads ParamStr via CommandLineValue (ORMT2-C)'
 }
 $nfUnlisted = @($map.NoField | Where-Object { -not $KnownNoField.Contains($_) })
 $nfStale    = @($KnownNoField.Keys | Where-Object { $map.NoField -notcontains $_ })

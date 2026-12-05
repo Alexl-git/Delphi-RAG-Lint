@@ -1,0 +1,5 @@
+inherited ChShadow: TChShadow
+  inherited F1: TOldF
+    FieldLen = 44
+  end
+end

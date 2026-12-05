@@ -363,8 +363,14 @@ begin
     Result.LoginPrompt := False;
     Result.Open;
   except
-    Result.Free;
-    raise;
+    on E: Exception do
+    begin
+      Result.Free;
+      { RG-DIALECT (v166 RG-C): a dialect 1 database answers FireDAC's SET BIND with a message about TIME }
+      if FbDialectRefusal(E.Message, pDatabase) <> '' then
+        raise EFbConnStringError.Create(FbDialectRefusal(E.Message, pDatabase));
+      raise;
+    end;
   end;
 end;
 

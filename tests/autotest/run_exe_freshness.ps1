@@ -236,6 +236,10 @@ function Get-ExeLiteralsFromLines([string[]]$Lines) {
     foreach ($mm in [regex]::Matches($code, '["'']([^"'']*[\\/]drag-lint\.exe)["'']', 'IgnoreCase')) {
       $out.Add([pscustomobject]@{ Line = $n; Literal = $mm.Groups[1].Value; Absent = $absent })
     }
+    # 1.66 TAILS166 moved 421 runners' default -Exe behind lib\RunnerDefaultExe.ps1, so their code line no longer
+    # names the exe. The helper opens THIS tree's third_party\dll-win64 exe first (its Debug build only when that
+    # is missing), so a call to it is an exe site whose target is that dll-win64 exe -- counted, resolved, checked.
+    if ($code -match $script:RdeCall) { $out.Add([pscustomobject]@{ Line = $n; Literal = $script:RdeTarget; Absent = $absent }) }
   }
   return $out
 }
@@ -257,6 +261,15 @@ function Get-ExeLiterals([string]$Path) {
 # deliberately the opposite: there the literal IS written out, because a comment
 # is precisely where it must not count.)
 $EXE_ = 'drag' + '-lint.exe'
+# RunnerDefaultExe call sites (see Get-ExeLiteralsFromLines); the helper lives in tests\autotest\lib, so only a
+# runner in tests\autotest can call it as $PSScriptRoot\lib\..., and $PSScriptRoot\..\.. is then the repo root.
+$script:RdeCall   = '["'']\$PSScriptRoot[\\/]lib[\\/]RunnerDefaultExe\.ps1["'']'
+$script:RdeTarget = '$PSScriptRoot\..\..\third_party\dll-win64\' + $EXE_
+$rdeProbe   = @(Get-ExeLiteralsFromLines @(('if (-not $Exe) {{ $Exe = & "$PSScriptRoot\lib\{0}" }}' -f ('Runner' + 'DefaultExe.ps1'))))
+$rdeComment = @(Get-ExeLiteralsFromLines @(('$X = 1   # $Exe = & "$PSScriptRoot\lib\{0}"' -f ('Runner' + 'DefaultExe.ps1'))))
+Check 'a RunnerDefaultExe.ps1 call is an exe site naming this tree''s dll-win64 exe (1.66 TAILS166)' `
+  (($rdeProbe.Count -eq 1) -and ($rdeProbe[0].Literal -eq $script:RdeTarget)) "(got $($rdeProbe.Count): $(($rdeProbe | ForEach-Object { $_.Literal }) -join ', '))"
+Check 'CONTROL: a RunnerDefaultExe.ps1 call inside a comment is not a site' ($rdeComment.Count -eq 0) "(got $($rdeComment.Count))"
 $k11Keep = @(Get-ExeLiteralsFromLines @(('$Tag = "rc#1"; $Exe = "..\..\third_party\dll-win64\{0}"' -f $EXE_)))
 $k11Drop = @(Get-ExeLiteralsFromLines @(('$X = 1   # see ..\..\src\cli\Win32\Debug\{0}' -f $EXE_)))
 $k11Half = @(Get-ExeLiteralsFromLines @(('$Exe = "..\..\a\{0}"  # not "..\..\b\{0}"' -f $EXE_)))

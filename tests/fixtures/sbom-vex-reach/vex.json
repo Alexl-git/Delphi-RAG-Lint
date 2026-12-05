@@ -1,0 +1,13 @@
+{
+  "vulnerabilities": [
+    { "id": "CVE-REACH-01", "routines": ["DeepLib.VulnDead"] },
+    { "id": "CVE-REACH-02", "routines": ["DeepLib.VulnDeep"] },
+    { "id": "CVE-REACH-03", "routines": ["DeepLib.VulnCyc"] },
+    { "id": "CVE-REACH-04", "routines": ["DeepLib.VulnLive"] },
+    { "id": "CVE-REACH-05", "routines": ["DeepLib.VulnPub"] },
+    { "id": "CVE-REACH-06", "routines": ["DeepLib.VulnVirt"] },
+    { "id": "CVE-REACH-07", "routines": ["DeepLib.VulnInit"] },
+    { "id": "CVE-REACH-08", "routines": ["DeepLib.VulnPtr"] },
+    { "id": "CVE-REACH-09", "routines": ["DeepLib.VulnExp"] }
+  ]
+}

@@ -1,0 +1,11 @@
+run_v156_FPINJ.ps1 -> DLT.T2k1.Fp
+run_v156_FP2.ps1 -> DLT.T2k1.Fp
+run_v156_FPPR.ps1 -> DLT.T2k1.Fp
+run_v156_FP1.ps1 -> DLT.T2k1.Fp
+run_v156_G32.ps1 -> DLT.T2k1.Fp
+run_v156_FIXFLOW.ps1 -> DLT.T2k1.Flow
+run_v156_FPS.ps1 -> DLT.T2k1.Flow
+run_v156_FIX2A.ps1 -> DLT.T2k1.Flow
+run_v156_G24R.ps1 -> DLT.T2k1.Flow   (PARTIAL (the run_v152_ATLB.ps1 control is a separate runner, not twinned))
+run_v156_G47.ps1 -> DLT.T2k1.Ask   (PARTIAL (the -ExpectRed base-engine mode has no twin))
+run_v156_FIXRC.ps1 -> DLT.T2k1.Ask

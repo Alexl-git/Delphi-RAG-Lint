@@ -146,19 +146,19 @@ Find symbols, callers, callees, text and types in the index.
 
 Rules, autofix, suppression markers and project-wide checks.
 
-**540 rules. 136 have an auto-fix. 413 are on by default.** 422 are built-in checks; 118 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
+**557 rules. 147 have an auto-fix. 418 are on by default.** 439 are built-in checks; 118 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
 
 | Category | Rules | With auto-fix |
 |---|---:|---:|
-| bug-patterns | 195 | 43 |
-| complexity | 15 | 2 |
+| bug-patterns | 201 | 48 |
+| complexity | 16 | 3 |
 | concurrency | 1 | - |
 | data-flow | 13 | 3 |
-| dead-code | 23 | 15 |
-| dependency-injection | 11 | - |
+| dead-code | 24 | 16 |
+| dependency-injection | 13 | - |
 | documentation | 8 | 5 |
 | field-repo | 11 | - |
-| firedac | 5 | 3 |
+| firedac | 6 | 3 |
 | metrics | 8 | - |
 | modernize | 6 | 4 |
 | naming | 14 | 10 |
@@ -166,13 +166,14 @@ Rules, autofix, suppression markers and project-wide checks.
 | platform | 16 | 4 |
 | policy | 6 | - |
 | project-wide | 69 | 9 |
-| refactoring | 36 | 11 |
+| refactoring | 36 | 15 |
 | resource-lifetime | 24 | 9 |
 | review-markers | 6 | 2 |
-| security | 34 | 2 |
+| security | 39 | 2 |
 | structure | 21 | 9 |
+| style | 1 | - |
 | ui | 1 | 1 |
-| **Total** | **540** | **136** |
+| **Total** | **557** | **147** |
 
 | Feature | Surfaces | Status |
 |---|---|---|
@@ -231,6 +232,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Lint rules for results, parameters, nested addresses and overlays](v154-flow-rules) | `lint` |  |
 | [Lint rules for unfreed container items and unowned instances](v156-mem-rules) | `lint`; `lint`; `lint` |  |
 | [Lint rules new in 1.65](lint-rules-165) | `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all` |  |
+| [Lint rules new in 1.66](lint-rules-166) | `lint`; `lint`; `lint`; `lint`; `lint`; `lint`; `lint`; `lint`; `lint`; `lint`; `lint`; `lint`; `lint`; `lint`; `lint-all` |  |
 | [Lint rules on the static type of a reference](ref-type-rules) | `lint-all` |  |
 | [Lint rules schema-unknown-column, -type-mismatch and -required-not-set](v154-schema-rules) | `lint-all` |  |
 | [Lint rules sql-param-mismatch and query-in-loop](v154-sql-rules) | `lint` |  |
@@ -238,7 +240,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Lint rules: ambiguous uses, narrowing assignments, open abstracts, dead handlers](v156-oo-a-rules) | `lint`; `lint-all`; `lint-all`; `lint-all` |  |
 | [Lint rules: class and literal hygiene (locals, literals, DUnitX, Variant loops)](v156-oob-rules) | `lint-all`; `lint`; `lint`; `lint` |  |
 | [Lint rules: Single-precision Math calls and form-file smells](v156-math-dfm-rules) | `lint`; `lint`; `lint` |  |
-| [Lint rules](rules) | 540 rules, 136 fixable; `rules` |  |
+| [Lint rules](rules) | 557 rules, 147 fixable; `rules` |  |
 | [lint-project](lint-project) | `lint-project`; drag-lint > Code Quality > Project Structure Rules (god-class, layering...)... |  |
 | [lint-tree](lint-tree) | `lint-tree` |  |
 | [Lock order inversion rule](v156-lock-order-rule) | `lint-all` |  |
@@ -265,7 +267,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Smell rules: replace temp with query, primitive obsession, derived variable](smell-rules-g60-and-halstead) | `lint`; `lint-all`; `lint-all` |  |
 | [Speculative generality (lint rule)](smell-rules-and-repair-time) | `lint-all` |  |
 | [Spring4D AST rules: resolve in loop, service locator, swallowed errors](di-container-rules) | `lint`; `lint`; `lint` |  |
-| [Spring4D container rules: resolve, registration, captive and build order](di-container-rules) | `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint` |  |
+| [Spring4D container rules: resolve, registration, captive and build order](di-container-rules) | `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint-all`; `lint`; `lint-all`; `lint-all` |  |
 | [Stream buffer used after free (lint rule)](stream-buffer-after-free) | `lint-all` |  |
 | [Style, loop and ordering rules](v151-style-loop-rules) | `lint` |  |
 | [Taint analysis (SQL, command, path, deserialization, HTML, log)](taint-analysis) | `lint-all` |  |
@@ -412,7 +414,7 @@ Ask a question about a symbol and get a clickable chart.
 | Feature | Surfaces | Status |
 |---|---|---|
 | [ask](ask) | `ask`; drag-lint > Reports |  |
-| [Chart questions](Diagrams-and-Charts) | 41 questions; `ask`; drag-lint > Reports |  |
+| [Chart questions](Diagrams-and-Charts) | 45 questions; `ask`; drag-lint > Reports |  |
 | [Charts and the IDE](Charts-and-the-IDE) | procedure: `docs\wiki\Charts-and-the-IDE.md`; drag-lint > Reports |  |
 | [Click-to-source: the draglint:// handler](Draglint-Protocol-Handler) | `protocol`; `drag-lint-open.exe` |  |
 | [Compare a report with current code](compare) | `compare`; drag-lint > Reports > Compare a Saved Report or Chart with Current Code... |  |
@@ -519,7 +521,8 @@ Which databases cover what, drift checks, raw dumps, self-tests.
 | [Field repository: fields of a form in the IDE](field-repository-forms) | drag-lint > Field Repository > Read Field Info from Dataset; drag-lint > Field Repository > Read Field Info from All Datasets on Form; drag-lint > Field Repository > Write Field Info into Dataset...; drag-lint > Field Repository > Copy Grid Columns to Grid...; drag-lint > Field Repository > Read from Grid or Layout; drag-lint > Field Repository > Read from All Grids on This Form; drag-lint > Field Repository > Write to Grid or Layout...; drag-lint > Field Repository > Generate Calculated-Field Handlers...; drag-lint > Field Repository > Generate Grid Column Events...; drag-lint > Field Repository > Lookup Sources of This Form... |  |
 | [Field repository: generated calc fields](field-repository-calc-gen) | `repo gen-calc` |  |
 | [Field repository: generated handlers](field-repository-handlers) | `repo gen-handlers`; `repo gen-maxlen`; `repo renumber-regions` |  |
-| [Field repository](field-repository) | `dl-field-repo.exe`; `dl-field-repo-std.exe`; `repo init`; `repo info`; `repo import-fb`; `repo seed-fb`; `repo refresh-schema`; `repo backup`; `repo restore`; `repo gen-memtable`; `repo gen-param-array`; `repo gen-orm`; `repo update-orm`; `repo upgrade-orm-headers`; `repo gen-dataservice`; `repo migrate`; `repo check`; `repo paths`; `repo gen-const`; `repo check-const`; drag-lint > Field Repository > Open Field Repository Editor...; drag-lint > Field Repository > Refresh Schema from Database...; drag-lint > Field Repository > FDMemTable from CSV...; drag-lint > Field Repository > Generate / Update ORM Source...; drag-lint > Field Repository > Generate DataService Units...; drag-lint > Field Repository > Param Array Assistant...; `repo` |  |
+| [Field repository: ORM preservation proof and run rollback](repo-verify-preserve) | `repo verify-preserve`; `repo restore` |  |
+| [Field repository](field-repository) | `dl-field-repo.exe`; `dl-field-repo-std.exe`; `repo init`; `repo info`; `repo import-fb`; `repo seed-fb`; `repo refresh-schema`; `repo backup`; `repo restore`; `repo gen-memtable`; `repo gen-param-array`; `repo gen-orm`; `repo update-orm`; `repo upgrade-orm-headers`; `repo gen-dataservice`; `repo migrate`; `repo check`; `repo paths`; `repo gen-const`; `repo check-const`; `repo gen-orm-tests`; drag-lint > Field Repository > Open Field Repository Editor...; drag-lint > Field Repository > Refresh Schema from Database...; drag-lint > Field Repository > FDMemTable from CSV...; drag-lint > Field Repository > Generate / Update ORM Source...; drag-lint > Field Repository > Generate DataService Units...; drag-lint > Field Repository > Param Array Assistant...; `repo` |  |
 | [Generate grid column event handlers from the field repository](repo-gen-events) | `repo gen-events` |  |
 | [Generate the lookup layer interface unit from the field repository](repo-gen-lookup-layer) | `repo gen-lookup-layer` |  |
 | [Grid column editors in the field repository](grid-column-editors) | procedure: `docs\wiki\grid-column-editors.md` |  |

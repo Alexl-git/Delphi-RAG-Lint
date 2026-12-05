@@ -1,0 +1,17 @@
+unit Stranger;
+
+interface
+
+uses
+  Classes, Forms, LibA;
+
+type
+  TStranger = class(TForm)
+    btnX: TSrcA;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.

@@ -1,0 +1,8 @@
+#unuse ChLibOld
+
+#convert TOldQ -> TNewQ
+#link Statement <- SqlText
+#link Size <- Size
+
+#convert TOldF -> TNewF
+#link DataLen <- FieldLen

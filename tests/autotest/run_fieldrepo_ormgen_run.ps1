@@ -132,7 +132,8 @@ if (-not $SkipLint) {
   $li = Join-Path $Work 'lint-index'
   [IO.Directory]::CreateDirectory($li) | Out-Null
   Get-ChildItem -LiteralPath $stubs -File | Where-Object { $_.Name -ne 'LintBad.pas' } | ForEach-Object { [IO.File]::Copy($_.FullName, (Join-Path $li $_.Name), $true) }
-  Get-ChildItem -LiteralPath (Join-Path $fx 'new') -Filter 'uMic*DataService.PAS' -File | ForEach-Object { [IO.File]::Copy($_.FullName, (Join-Path $li $_.Name), $true) }
+  # v166 ORMGEN6: uMicStreamFields too -- gen-orm --db leaves it out when the index already holds it, as the base units
+  Get-ChildItem -LiteralPath (Join-Path $fx 'new') -Filter 'uMic*.PAS' -File | Where-Object { $_.Name -match '^uMic(\w+DataService|StreamFields)\.PAS$' } | ForEach-Object { [IO.File]::Copy($_.FullName, (Join-Path $li $_.Name), $true) }
   Get-ChildItem -LiteralPath $ix -Filter *.pas -File | ForEach-Object { [IO.File]::Copy($_.FullName, (Join-Path $li $_.Name), $true) }
   $ri = Get-LintFindings $li
   Check "S6: the index-computed units lint clean too ($($ri.Gen.Count))" (($ri.Total -gt 0) -and ($ri.Gen.Count -eq 0)) (@($ri.Gen | Select-Object -First 8 | ForEach-Object { "$([IO.Path]::GetFileName($_.file_path)):$($_.start_line) $($_.rule)" }) -join ' | ')

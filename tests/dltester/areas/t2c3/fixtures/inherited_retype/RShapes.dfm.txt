@@ -1,0 +1,5 @@
+inherited RShapes: TRShapes
+  inherited rbtn: TSrcA
+    Caption = 's'
+  end
+end

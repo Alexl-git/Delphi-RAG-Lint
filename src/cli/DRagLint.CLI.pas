@@ -251,6 +251,7 @@ uses
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.V151.Api       { v151 lane FRAME: TV151FileCtx / TV151ProjectCtx }
   , DRagLint.V151.APP.Support  { 1.54.1 CONSOLE: ProjectHasConsole }
+  , DRagLint.V151.DFMA.Support { 1.66 INPROC: ResetDfmaRunCaches }
   , DRagLint.V151.Dispatch  { v151 lane FRAME: the one entry to the v151 rule lanes }
   , DRagLint.Core.LintBudget  { 1.52 BUDGET: --no-budget, lint-all's rule-budget summary line }
   , DRagLint.Lint.RepairTime  { v162 Q2RULES G-52: lint-all's estimated-repair-time line }
@@ -488,7 +489,9 @@ begin
   Writeln('         (resolve-dbs --platform win64) -- a project DB holds only that project''s units.');
   Writeln('  Where is X, what is its signature?    drag-lint query --name X --db <db>');
   Writeln('  Who calls X?                          drag-lint query find-callers --name X --db <db>');
-  Writeln('       ^ the BARE member name. --name TFoo.Bar silently returns 0; --name Bar returns the sites.');
+  Writeln('       ^ plain form: the BARE member name (--name Bar; --name TFoo.Bar matches nothing there).');
+  Writeln('         --resolved --name TClass.Method (or --qname Unit.TClass.Method) narrows to ONE class;');
+  Writeln('         --resolved --name Bar lists the callers of EVERY Bar in the project.');
   Writeln('  The project has no index yet?         a query verb with --project <x.dproj> and no --db builds it on first use (stderr says so); --no-create skips that');
   Writeln('       ^ never with --db or from a private engine copy; resolve-dbs only marks each missing path and prints the index command.');
   Writeln('  Change X without reading the file     drag-lint context --task "modify <Unit.TType.X>" --db <db> --format markdown');
@@ -944,6 +947,13 @@ end;
 const
   /// <summary>The message prefix ParseArgs raises for an argument no flag accepts; Run turns it into the unknown-flag reason.</summary>
   UNKNOWN_ARG_PREFIX = 'Unknown argument: ';
+  /// <summary>The verbs that keep the no-config warning of TManifestIO.Load ("no drag-lint.json found ... no library
+  /// index, so rules that need library types report nothing").</summary>
+  /// <remarks>GH #31 (1.66): the warning is about LINT RULES. A verb that runs none (query, wiring, context, ...)
+  /// answers the same with or without the manifest, so it no longer prints it. Kept: the verbs that run rules or
+  /// whose answer IS the manifest. Pinned by tests\autotest\run_v166_GH31.ps1 and run_no_manifest_warning.ps1.</remarks>
+  NO_MANIFEST_NOTE_VERBS: array[0..13] of string = ('lint', 'lint-all', 'lint-project', 'lint-tree', 'index', 'check-unit',
+    'check-ast', 'check-init', 'refresh-findings', 'warm-rule-cache', 'serve', 'lsp', 'resolve-dbs', 'manifest');
 
 /// <summary>Prints the own help of a menu verb (menu-tree --help / menu-drift --help): the `help` line of its surface in features\entries\menu-tree.json, not the global banner.</summary>
 /// <param name="AVerb">menu-tree or menu-drift.</param>
@@ -1029,7 +1039,8 @@ begin
   var SelfParsing:= MatchStr(Result.Command, ['ask', 'protocol', 'mcp-config', 'init', 'syntax-count', 'uses-recover',
     'metrics', 'sbom', 'happens-before', 'import-coverage' { v156 W2FRAME: DRagLint.CLI.Metrics / .Sbom / .HappensBefore },
     'site' { v160 FRAME: DRagLint.CLI.Site }]);
-  TManifestIO.QuietNoManifest:= SelfParsing or HasSwitch('--quiet') or JsonOutputRequested;
+  TManifestIO.QuietNoManifest:= SelfParsing or HasSwitch('--quiet') or JsonOutputRequested
+    or not MatchStr(Result.Command, NO_MANIFEST_NOTE_VERBS); { GH #31: no lint rules, no lint warning }
   if SelfParsing then Exit;
   LoadConfigDefaults(Result);
   if ParamCount = 0 then begin Result.ShowHelp:= True; Exit; end;
@@ -1930,6 +1941,14 @@ begin
     else if (Result.Command = 'repo') and (A = '--to-bytetag') then { switch }
     else if (Result.Command = 'repo') and (A = '--overwrite-edited') and (i < ParamCount) then Inc(i) { 1.55 UPDORM: update-orm, read by CLI.Repo }
     else if (Result.Command = 'repo') and (A = '--include-edited') then { 1.65 ORMT-B: adopt-regions switch, read by CLI.Repo with ParamStr }
+    { v166 ORMT2-B: verify-preserve / restore --run / the run manifest; DRagLint.CLI.RepoPreserve and CLI.Repo read them with ParamStr }
+    else if (Result.Command = 'repo') and (A = '--before') and (i < ParamCount) then Inc(i)
+    else if (Result.Command = 'repo') and (A = '--after') and (i < ParamCount) then Inc(i)
+    else if (Result.Command = 'repo') and (A = '--run') and (i < ParamCount) then Inc(i)
+    else if (Result.Command = 'repo') and (A = '--run-dir') and (i < ParamCount) then Inc(i)
+    else if (Result.Command = 'repo') and (A = '--no-manifest') then { switch }
+    else if (Result.Command = 'repo') and (A = '--fix-callers') then { 1.66 ORMT2-D: upgrade-orm-headers switch, read by CLI.Repo with ParamStr }
+    else if (Result.Command = 'repo') and (A = '--tests-dir') and (i < ParamCount) then Inc(i) { 1.66 ORMT2-C: gen-orm-tests, read by CLI.Repo }
     else if (Result.Command = 'repo') and (A = '--save-form') and (i < ParamCount) then Inc(i) { --table: the gen-param-array branch above already consumes it }
     else raise Exception.Create(UNKNOWN_ARG_PREFIX + A);
     Inc(i);
@@ -7021,6 +7040,7 @@ begin
     var ParsedBeforeTick: Integer:= Indexer.ParsedFiles;
     var SkippedBeforeTick: Integer:= Indexer.SkippedUpToDate;  // cumulative like ParsedFiles; the Done line reports this tick's delta
     var FailedBeforeTick: Integer:= Indexer.FailedFiles;       // F1: same delta rule as SkippedBeforeTick
+    var OversizeBeforeTick: Integer:= Length(Indexer.OversizeSkipped); // GH #26: same delta rule
     var ParseErrBeforeTick: Integer:= Indexer.ParseErrorFiles; // v1511 D02: same delta rule
     if AArgs.Watch then Writeln(Format('[%s] Indexing tick (interval=%ds)...', [FormatDateTime('hh:nn:ss', NowLocal), Interval]))
     else if not AArgs.ResolveOnly then Writeln('Indexing...');
@@ -7397,6 +7417,11 @@ begin
       break, so without this the connection stays open indefinitely and a copy
       of the .sqlite alone is empty of everything this run just did. }
     if (not AArgs.ResolveOnly) and IsProjectScopedTarget and (IdxDproj <> '') then TIndexPassHooks.RunRepoCopy(Store, ExpandFileName(IdxDproj)); { v156 CON-I: field repository copy + caption concepts, after the resolve stages }
+    { GH #26 (1.66): a SCOPED walk (project or folder) saw every member, so its size skips replace the stored
+      list; a single-file run walks one file and leaves the list alone. }
+    var TickOversize: TArray<string>:= Copy(Indexer.OversizeSkipped, OversizeBeforeTick, MaxInt);
+    if (not AArgs.ResolveOnly) and (IsProjectScopedTarget or TDirectory.Exists(AArgs.Path)) then
+      Store.SetMetaValue(OVERSIZE_SKIPPED_META_KEY, string.Join(#10, TickOversize));
     Store.Checkpoint;
     Elapsed:= StartTime.Elapsed.TotalSeconds;
     { F1 (deep review 2026-10-25): a file whose store phase raised was rolled
@@ -7405,7 +7430,10 @@ begin
       (the --all "something failed, the run carried on" code; 2 stays "refused,
       nothing done"). Guarded by tests\autotest\run_index_file_failure_exit.ps1. }
     var TickFailed: Integer:= Indexer.FailedFiles - FailedBeforeTick;
-    var FailedNote: string:= if TickFailed > 0 then Format(', %d file(s) FAILED to index', [TickFailed]) else '';
+    { GH #26: size skips are counted on the Done line (not a failure: the exit code is unchanged). }
+    var SizeNote: string:= if Length(TickOversize) > 0 then
+      Format(', %d skipped over the size limit (%s KB)', [Length(TickOversize), TickOversize[0].Split(['|'])[1]]) else '';
+    var FailedNote: string:= (if TickFailed > 0 then Format(', %d file(s) FAILED to index', [TickFailed]) else '') + SizeNote;
     { v1511 D02: parse-errors= (files whose tree had ERROR/MISSING nodes this tick), LAST
       on the line as on the manifest-section summary, so every 'Done. Files: N,' and
       'skipped M up-to-date' parser keeps matching. }
@@ -7673,13 +7701,20 @@ end; // procedure
 /// `usages --name TFoo.Bar`, which was no better. Any other plain zero also names --resolved, which
 /// reaches a property's getter/setter that the name-based form cannot (FC-GETTER-DEFAULT: the default
 /// stays name-based, only the hint changed).</returns>
-/// <remarks>Pure; stderr only, so JSON documents on stdout are untouched. Pinned by run_qcli_142_guard.ps1.</remarks>
-function ZeroCallersHint(const pName: string; pResolved: Boolean): string;
+/// <param name="pKnown">False when no symbol of the index(es) matches pName (GH #30, 1.66): the answer is then
+/// "no symbol", not "nobody calls it", and the usages --rw hint, which cannot help a name that does not exist,
+/// is left out.</param>
+/// <remarks>Pure; stderr only, so JSON documents on stdout are untouched. Pinned by run_qcli_142_guard.ps1 and
+/// run_v166_GH30.ps1.</remarks>
+function ZeroCallersHint(const pName: string; pResolved, pKnown: Boolean): string;
 const
   BASE_HINT = 'hint: find-callers reports calls only; field/property reads are not callers. Try: drag-lint usages --rw --name ';
 begin
-  if pResolved then Exit(BASE_HINT + pName);
   var DotAt: Integer:= LastDelimiter('.', pName);
+  if not pKnown then
+    Exit(Format('find-callers: no symbol %s in this database, so this is not "nobody calls it" (misspelt, or renamed '
+      + 'since the last index?). Check the name: drag-lint query --name %s', [pName, Copy(pName, DotAt + 1, MaxInt)]));
+  if pResolved then Exit(BASE_HINT + pName);
   Result:= if DotAt > 0 then
     Format('hint: the plain form matches the BARE member name (references carry no qualifier), so "%s" cannot match. '
       + 'Try: drag-lint query find-callers --name %s   or   --resolved --name %s', [pName, Copy(pName, DotAt + 1, MaxInt), pName])
@@ -8215,6 +8250,7 @@ type
     Refs     : Integer;
     ExportsUsed: Integer; { Exports alone is a reserved word (the exports clause) }
     FirstLine: Integer;
+    ProjectFile: Boolean; { GitHub #28: a .dpr / .dpk uses line puts the unit in the build }
   end;
 var
   PathsToScan: TArray<string>;
@@ -8327,6 +8363,7 @@ begin
         var Hit: TFileHit;
         Hit.Path     := Path;
         Hit.Section  := UnitUseSectionToStr(Use.Section);
+        Hit.ProjectFile:= Use.Section in [uusProgram, uusPackage];
         Hit.Refs     := 0;
         Hit.ExportsUsed:= 0;
         { With no export surface the reference scan below cannot run, so the one
@@ -8386,8 +8423,13 @@ begin
 
   const EXPORTS_NOT_HERE = 'exports not in this DB -- pass the platform library DB for the reference breakdown';
 
+  { GitHub #28: a project file (.dpr uses / .dpk contains) lists a unit to put it in the build, so a line with no
+    reference there is not a dead import: it is labelled PROJECT FILE and left out of the "N of M" count. }
   var UsedFiles: Integer:= 0;
-  for var H: TFileHit in Hits do if H.Refs > 0 then Inc(UsedFiles);
+  var ProjFiles: Integer:= 0;
+  for var H: TFileHit in Hits do
+    if H.Refs > 0 then Inc(UsedFiles)
+    else if H.ProjectFile then Inc(ProjFiles);
 
   { --limit N (Gitea #38): the first N importing files; the summary keeps the
     full counts. A much-used unit answered 27,000 characters. }
@@ -8420,6 +8462,7 @@ begin
         else
           O.AddPair('note', EXPORTS_NOT_HERE);
         if H.FirstLine > 0 then O.AddPair('first_line', TJSONNumber.Create(H.FirstLine));
+        if H.ProjectFile then O.AddPair('project_file', TJSONBool.Create(True));
         Arr.AddElement(O);
       end;
       Writeln(Arr.ToJSON);
@@ -8431,13 +8474,18 @@ begin
   begin
     Writeln('unit: ', AArgs.UnitName, Format('  (%d export(s))', [Length(ExportSyms)]));
     for var H: TFileHit in Hits do
-      if H.Refs = 0 then
+      if (H.Refs = 0) and H.ProjectFile then
+        Writeln(Format('  %-70s uses(%s)  PROJECT FILE (lists the unit in the build; no reference needed)', [H.Path, H.Section]))
+      else if H.Refs = 0 then
         Writeln(Format('  %-70s uses(%s)  DEAD IMPORT', [H.Path, H.Section]))
       else
         Writeln(Format('  %-70s uses(%s)  %d ref(s) to %d export(s), first line %d',
           [H.Path, H.Section, H.Refs, H.ExportsUsed, H.FirstLine]));
     if CapNote <> '' then Writeln(CapNote);
-    Writeln(Format('%d of %d importing file(s) reference it', [UsedFiles, AllHits]));
+    if ProjFiles > 0 then
+      Writeln(Format('%d of %d importing file(s) reference it; %d project file(s) list it', [UsedFiles, AllHits - ProjFiles, ProjFiles]))
+    else
+      Writeln(Format('%d of %d importing file(s) reference it', [UsedFiles, AllHits]));
   end
   else
   begin
@@ -9576,6 +9624,22 @@ begin
   Result:= if Regions = 0 then 1 else 0;
 end; // function
 
+/// <summary>`query find-callers --qname Unit.TClass.Method` as the resolved form of `--name`.</summary>
+/// <param name="pArgs">The parsed arguments of a `query` run.</param>
+/// <returns>pArgs unchanged, except for find-callers with --qname and no --name: Name takes the qname and
+/// Resolved is set, because only the resolved form binds a qualified name (the plain form matches bare names).</returns>
+/// <remarks>GH #29 (1.66): find-callees, callgraph and impact took --qname; find-callers refused it with
+/// "requires --name". Pinned by tests\autotest\run_v166_GH29.ps1.</remarks>
+function FindCallersQNameAsName(const pArgs: TArgs): TArgs;
+begin
+  Result:= pArgs;
+  if (Result.SubCommand = 'find-callers') and (Result.Name = '') and (Result.QName <> '') then
+  begin
+    Result.Name    := Result.QName;
+    Result.Resolved:= True;
+  end;
+end; // function
+
 function DoQuery(const AArgs: TArgs): Integer;
 var
   Symbols       : TArray<TSymbol>                 ;
@@ -9700,7 +9764,13 @@ begin
   // store that owns the rows in that batch.
   if AArgs.SubCommand = 'find-callers' then
   begin
-    if AArgs.Name = '' then begin Writeln('ERROR: find-callers requires --name <callee>'); Exit (2 ); end;
+    { GH #29: --qname re-enters as the resolved --name (AArgs is const; Name is then set, so this runs once). }
+    if (AArgs.Name = '') and (AArgs.QName <> '') then Exit(DoQuery(FindCallersQNameAsName(AArgs)));
+    if AArgs.Name = '' then
+    begin
+      Writeln('ERROR: find-callers requires --name <callee> or --qname <Unit.TClass.Method>');
+      Exit(2);
+    end;
 
     { 1.65 ORMQ165 (T14): --receiver-type <mask> -- see DoFindCallersByReceiverType. }
     if AArgs.ReceiverType <> '' then Exit(DoFindCallersByReceiverType(AArgs, PathsToScan));
@@ -9724,6 +9794,8 @@ begin
       var TotalCallers:= 0;
       var CallerFiles: TArray<string>:= nil;
       var ResTally: TResolutionTally:= Default(TResolutionTally);
+      var NameKnown: Boolean:= False;  { GH #30: does ANY store declare the name? }
+      var SizeNote: string:= '';       { GH #26: a unit skipped for size may hold it }
       var JOut: TJSONArray:= nil;
       if AArgs.AsJson then JOut:= TJSONArray.Create;
       try
@@ -9736,6 +9808,8 @@ begin
             if StaleDbRefusesRun(AArgs, 'query', DbPath) then Exit(2);
             Continue; { manifest-resolved: stale DB reported, scan the rest }
           end;
+          if not NameKnown then NameKnown:= Length(Store.FindSymbolsByExactName(AArgs.Name)) > 0;
+          if SizeNote = '' then SizeNote:= OversizeSkippedNote(Store);
 
           for var Row in ResolvedCallersForName(Store, AArgs.Name, True) do
           begin
@@ -9806,12 +9880,14 @@ begin
           end; // for Row
         end; // for DbPath
         if AArgs.AsJson then Writeln(JOut.Format(2))
-        else if TotalCallers = 0 then
-        begin
-          Writeln('0 caller(s)');
-          Writeln(ErrOutput, ZeroCallersHint(AArgs.Name, True));
-        end
+        else if TotalCallers = 0 then Writeln('0 caller(s)')
         else Writeln(Format('%d callers (%s)', [TotalCallers, ResTally.ToText]));
+        { --json kept its quiet stderr for a known name; "no symbol" is said in both forms (GH #30). }
+        if (TotalCallers = 0) and not (AArgs.AsJson and NameKnown) then
+        begin
+          Writeln(ErrOutput, ZeroCallersHint(AArgs.Name, True, NameKnown));
+          if (not NameKnown) and (SizeNote <> '') then Writeln(ErrOutput, SizeNote);
+        end;
       finally
         JOut.Free;
       end; // try
@@ -9827,6 +9903,8 @@ begin
     var TotalRefs:= 0;
     var RefFiles: TArray<string>:= nil;
     var RefTally: TResolutionTally:= Default(TResolutionTally);
+    var NameKnown: Boolean:= False;  { GH #30: as in the --resolved branch }
+    var SizeNote: string:= '';       { GH #26 }
     var JRefs: TJSONArray:= nil;
     if AArgs.AsJson then JRefs:= TJSONArray.Create;
     try
@@ -9839,6 +9917,8 @@ begin
           if StaleDbRefusesRun(AArgs, 'query', DbPath) then Exit(2);
           Continue; { manifest-resolved: stale DB reported, scan the rest }
         end;
+        if not NameKnown then NameKnown:= Length(Store.FindSymbolsByExactName(AArgs.Name)) > 0;
+        if SizeNote = '' then SizeNote:= OversizeSkippedNote(Store);
         // v0.17: use context variant if --context N is provided
         if AArgs.ContextLines > 0 then Refs:= Store.FindCallersByNameWithContext(AArgs.Name, AArgs.ContextLines)
         else Refs:= Store.FindCallersByName(AArgs.Name);
@@ -9884,7 +9964,12 @@ begin
       begin
         Writeln(Format('%d caller(s)%s', [TotalRefs, (if RefTally.ToText <> '' then ' (' + RefTally.ToText + ')' else '')]));
         if TotalRefs = 0 then
-          Writeln(ErrOutput, ZeroCallersHint(AArgs.Name, False));
+          Writeln(ErrOutput, ZeroCallersHint(AArgs.Name, False, NameKnown));
+      end;
+      if (TotalRefs = 0) and not NameKnown then
+      begin
+        if AArgs.AsJson then Writeln(ErrOutput, ZeroCallersHint(AArgs.Name, False, False)); { GH #30: said in both forms }
+        if SizeNote <> '' then Writeln(ErrOutput, SizeNote);
       end;
     finally
       JRefs.Free;
@@ -10245,6 +10330,19 @@ begin
   if (Length(AllSymbols) > 0) and (Length(PathsToScan) > 0) then
     LogReaderUsage('query', PathsToScan[0], Length(AllSymbols) * USAGE_TOKENS_PER_ROW, AllPaths);
   Result:= if Length(AllSymbols) + Length(RepoRows) = 0 then 1 else 0;
+  { GH #26 (1.66): an empty answer from an index that skipped units for size says so (stderr). }
+  if Result = 1 then
+    for var SkDb: string in PathsToScan do
+    begin
+      var SkOk: Boolean;
+      var SkStore: ISymbolStore:= OpenReadOnlyStore(SkDb, SkOk, {AQuiet=}True);
+      var SkNote: string:= if SkOk then OversizeSkippedNote(SkStore) else '';
+      if SkNote <> '' then
+      begin
+        Writeln(ErrOutput, SkNote);
+        Break;
+      end;
+    end;
 end; // function
 
 // v0.42: drag-lint outline --file <path.pas> [--db <path>] [--format text|json]
@@ -10366,6 +10464,35 @@ begin
   Result:= ResolveReadDbsForFileWith(Manifest, AArgs);
 end; // function
 
+/// <summary>Outlines ONE source file from a fresh parse, into a throw-away database that is
+/// deleted before the call returns -- the answer for a path no index holds.</summary>
+/// <param name="APath">The source file; read from disk, expanded to a full path.</param>
+/// <returns>The file's symbol rows in position order; empty when it parses to none.</returns>
+/// <remarks>Used by outline only; never touches a real index.</remarks>
+function OutlineFreshParse(const APath: string): TArray<TSymbol>;
+var
+  TmpDb  : string         ;
+  Store  : ISymbolStore   ;
+  Indexer: IIndexer       ;
+  Full   : string         ;
+begin
+  Result:= nil;
+  Full:= ExpandFileName(APath);
+  TmpDb:= TPath.Combine(TPath.GetTempPath, 'dl-outline-' + IntToStr(GetCurrentProcessId) + '.sqlite');
+  Store:= TSQLiteSymbolStore.Create(TmpDb);
+  try
+    Store.Migrate;
+    Indexer:= TIndexer.Create(Store, [TDelphi13Parser.Create, TDFMParser.Create, TFirebirdSqlParser.Create, TMarkdownParser.Create], Default(TDocConfig));
+    Indexer.IndexFile(Full);
+    Result:= Store.FindSymbolsByFile(Full);
+  finally
+    Indexer:= nil;
+    Store:= nil;
+    for var Ext in ['', '-wal', '-shm', '-journal'] do
+      System.SysUtils.DeleteFile(TmpDb + Ext);
+  end;
+end; // function
+
 function DoOutline(const AArgs: TArgs): Integer;
 var
   Store: ISymbolStore   ;
@@ -10403,6 +10530,7 @@ begin
     yields a list, and answering from the first entry would print an empty
     outline that looks exactly like a file with no symbols. }
   var RoOk : Boolean;
+  var NamesakePath: string:= '';
   Store:= nil;
   SetLength(Syms, 0);
   for var Db in Dbs do
@@ -10416,12 +10544,42 @@ begin
       Continue;
     end;
     Syms:= Store.FindSymbolsByFile(AArgs.InFile);
-    if Length(Syms) > 0 then Break;
+    if Length(Syms) > 0 then
+    begin
+      { TAILS166-G: FindSymbolsByFile matches a unique LEAF NAME when the path itself is not
+        indexed (built for the IDE buffer). For outline that is an answer about ANOTHER file
+        -- a worktree copy would get the main tree's line numbers. Only the file's OWN row
+        counts; a namesake is remembered and, if no DB holds the path itself, replaced by a
+        fresh parse of the given file. }
+      var HeldPath: string:= Store.GetFilePath(Syms[0].FileId);
+      if SameText(ExpandFileName(HeldPath), ExpandFileName(AArgs.InFile)) then Break;
+      if NamesakePath = '' then NamesakePath:= HeldPath;
+      Syms:= nil;
+    end;
     Store:= nil;
   end;
 
-  if Store = nil then
+  if (Store = nil) and (NamesakePath <> '') then
   begin
+    Syms:= OutlineFreshParse(AArgs.InFile);
+    Writeln(ErrOutput, 'path not in DB: ', AArgs.InFile, ' (indexed namesake: ', NamesakePath, ') -- outlined from the file');
+  end;
+
+  if (Store = nil) and (NamesakePath = '') then
+  begin
+    { GH #26 (1.66): a unit the last index run skipped for size says so, instead of "Index the file". }
+    for var Db in Dbs do
+    begin
+      if not TFile.Exists(Db) then Continue;
+      var SkipOk: Boolean;
+      var SkipStore: ISymbolStore:= OpenReadOnlyStore(Db, SkipOk);
+      var SkipWhy: string:= if SkipOk then OversizeSkippedFor(SkipStore, AArgs.InFile) else '';
+      if SkipWhy <> '' then
+      begin
+        ReportNotFoundFor((AArgs.AsJson or SameText(AArgs.Format, 'json')), 'ERROR: outline: ' + SkipWhy);
+        Exit(2);
+      end;
+    end;
     ReportNotFoundFor((AArgs.AsJson or SameText(AArgs.Format, 'json')), 'ERROR: outline: no index that resolves here contains ' + AArgs.InFile);
     ReportNotFoundFor((AArgs.AsJson or SameText(AArgs.Format, 'json')), System.SysUtils.Format('       Tried %d database(s). Index the file, or pass --db <file.sqlite>.', [Length(Dbs)]));
     Exit(2);
@@ -17931,11 +18089,15 @@ type
     GrammarDllsStored: string;
     GrammarDllsLoaded: string;
     GrammarDllsDiffer: Boolean;
+    { GH #25 (1.66): indexed files whose on-disk mtime differs from the index (ProbeIndexFreshness,
+      the count `sql --json` reports as stale_files); 0 when none changed or the index carries no build stamp. }
+    StaleFiles      : Integer;
   end;
 
 /// <summary>Computes the `info --db` staleness verdict for one index file:
-/// `missing`, `unreadable`, `index-newer`, `reparse-owed`, `resolve-owed` or
-/// `current`, plus the remedy the owed verdicts carry.</summary>
+/// `missing`, `unreadable`, `index-newer`, `reparse-owed`, `resolve-owed`,
+/// `library-resolve-owed`, `files-changed` (GH #25, 1.66: indexed files changed on
+/// disk since the build) or `current`, plus the remedy the owed verdicts carry.</summary>
 /// <param name="ADbPath">Index file to inspect; opened read-only and never
 /// written.</param>
 /// <returns>The verdict and the fingerprints it was computed from.</returns>
@@ -17955,7 +18117,9 @@ type
 /// COUNT. The IDE's About window has a stated contract against counting rows;
 /// the measurement it cites (38 s) belongs to `schema --format json`, which
 /// counts every table, while an indexed lookup on the same 3 GB file is
-/// 0.5 s.</remarks>
+/// 0.5 s. GH #25 (1.66) adds the freshness probe every reading verb already runs
+/// for its stderr note: one read of the files table and one stat per file row,
+/// still no COUNT over refs or symbols.</remarks>
 function ComputeInfoIndexVerdict(const ADbPath: string): TInfoIndexVerdict;
 begin
   Result:= Default(TInfoIndexVerdict);
@@ -17983,6 +18147,9 @@ begin
       Result.GrammarDllsLoaded:= LoadedGrammarDllsIdentity;
       { Not recorded is NOT a difference: an older index simply never said. }
       Result.GrammarDllsDiffer:= (Result.GrammarDllsStored <> '') and (Result.GrammarDllsStored <> Result.GrammarDllsLoaded);
+      { GH #25: the same probe the stderr note and sql --json's stale_files use (one stat per file row). }
+      var Fresh: TFreshnessReport:= ProbeIndexFreshness(St, 0);
+      Result.StaleFiles:= if Fresh.Verdict = fvStale then Fresh.Changed else 0;
     end;
   except
     on E: Exception do Ok:= False;
@@ -18041,6 +18208,14 @@ begin
     Result.Verdict:= 'library-resolve-owed';
     Result.Remedy := IndexRemedyFor(St, ADbPath, {AResolveOnly=}True) + '   (minutes; the platform library was not ready: ' +
       Result.LibraryMarker.Reason + '; library now: ' + Result.LibraryState + ')';
+  end
+  { GH #25 (1.66): the fingerprints are current but indexed files changed on disk since the build -- the answers
+    can be stale, so the verdict is not `current`. Ranked last: any owed verdict above already implies a reindex. }
+  else if Result.StaleFiles > 0 then
+  begin
+    Result.Verdict:= 'files-changed';
+    Result.Remedy := Format('%s   (%d indexed file(s) changed since the build; an incremental run re-parses only those)',
+      [IndexRemedyFor(St, ADbPath, {AResolveOnly=}False), Result.StaleFiles]);
   end
   else
     Result.Verdict:= 'current';
@@ -18257,6 +18432,7 @@ begin
             JOne.AddPair('grammar_dlls_stored', V.GrammarDllsStored);
             JOne.AddPair('grammar_dlls_loaded', V.GrammarDllsLoaded);
             JOne.AddPair('grammar_dlls_differ', TJSONBool.Create(V.GrammarDllsDiffer));
+            JOne.AddPair('stale_files', TJSONNumber.Create(V.StaleFiles)); { GH #25: additive, as sql/1 carries it }
           end;
           JOne.AddPair('verdict', V.Verdict);
           if V.Remedy <> '' then
@@ -18828,7 +19004,6 @@ begin
   if not FileExists(AArgs.DbPath) then begin Writeln(Format('Database not found: %s', [AArgs.DbPath])); Exit(2); end;
   Store:= OpenReadOnlyStore(AArgs.DbPath, Ok);
   if not Ok then Exit(2);
-  ClearDocFactsMemos; { FIX165b: memos are keyed by store pointer + id; a previous --db in this process must not leak into this one }
   if DocIndexUnfinished(AArgs, Store) then Exit(1);
   TSharedFacts.ProjectTag:= ProjectTagFor(Store, AArgs.DbPath, AArgs); { D27: the index's recorded project, not its file name }
 
@@ -19077,7 +19252,6 @@ begin
   begin
     Store:= OpenReadOnlyStore(AArgs.DbPath, Ok);
     if not Ok then Exit(2);
-    ClearDocFactsMemos; { FIX165b: memos are keyed by store pointer + id; a previous --db in this process must not leak into this one }
     if DocIndexUnfinished(AArgs, Store) then Exit(1);
     TSharedFacts.ProjectTag:= ProjectTagFor(Store, AArgs.DbPath, AArgs); { D27: the index's recorded project, not its file name }
   end;
@@ -19151,7 +19325,6 @@ begin
   if not FileExists(AArgs.DbPath) then begin Writeln(Format('Database not found: %s', [AArgs.DbPath])); Exit(2); end;
   Store:= OpenReadOnlyStore(AArgs.DbPath, Ok);
   if not Ok then Exit(2);
-  ClearDocFactsMemos; { FIX165b: memos are keyed by store pointer + id; a previous --db in this process must not leak into this one }
   if DocIndexUnfinished(AArgs, Store) then Exit(1);
   TSharedFacts.ProjectTag:= ProjectTagFor(Store, AArgs.DbPath, AArgs); { D27: the index's recorded project, not its file name }
 
@@ -19655,7 +19828,6 @@ begin
   if not FileExists(AArgs.DbPath) then begin Writeln(Format('Database not found: %s', [AArgs.DbPath])); Exit(2); end;
   Store:= OpenReadOnlyStore(AArgs.DbPath, Ok);
   if not Ok then Exit(2);
-  ClearDocFactsMemos; { FIX165b: memos are keyed by store pointer + id; a previous --db in this process must not leak into this one }
   if DocIndexUnfinished(AArgs, Store) then Exit(1);
   TSharedFacts.ProjectTag:= ProjectTagFor(Store, AArgs.DbPath, AArgs); { D27: the index's recorded project, not its file name }
 
@@ -21423,6 +21595,21 @@ begin
     Writeln(ErrOutput, 'ERROR: ' + AVerb + ' --compile-gate needs --fix (it gates the --fix --apply write only)');
 end;
 
+{ 1.66 INPROC: the two callbacks of lint-all's ownership filter, built in THIS routine's own
+  closure frame. Built inside DoLintAll they shared its frame, and the report closure there
+  captures OwnFilter, which holds these callbacks: frame -> OwnFilter -> callback -> frame, a
+  reference cycle that kept the frame and its Store alive after lint-all returned (the index
+  stayed open in-process). }
+procedure SetOwnFilterCallbacks(var ASetup: TOwnFilterSetup; const AProject, AAsked: string;
+  const AKept: TFunc<string, Boolean>);
+begin
+  var Project: string:= AProject;
+  var Asked  : string:= AAsked;
+  var Kept   : TFunc<string, Boolean>:= AKept;
+  ASetup.Libraries:= function: TLibraryScope begin Result:= OwnFilterLibraryScope(Project); end;
+  ASetup.Counts:= function(AId: string): Boolean begin Result:= LintRuleWants(Asked, [AId]) and Kept(AId); end;
+end;
+
 function DoLintAll(const AArgs: TArgs): Integer;
 var
   Dbs      : TArray<string>              ;
@@ -21693,10 +21880,9 @@ begin
       OwnProject:= TPath.Combine(Own.Anchor, ChangeFileExt(ExtractFileName(ProjectDb), OwnExt));
       if TFile.Exists(OwnProject) then Break;
     end;
-  OwnSetup.Libraries:= function: TLibraryScope begin Result:= OwnFilterLibraryScope(OwnProject); end;
   var OwnAsked: string:= if AArgs.RuleList <> '' then AArgs.RuleList else AArgs.Rule;
   var OwnKept : TFunc<string, Boolean>:= RuleKeptByRun(AArgs, Cfg, nil);
-  OwnSetup.Counts:= function(AId: string): Boolean begin Result:= LintRuleWants(OwnAsked, [AId]) and OwnKept(AId); end;
+  SetOwnFilterCallbacks(OwnSetup, OwnProject, OwnAsked, OwnKept);
   var OwnFilter: IOwnFilter:= MakeOwnFilter(OwnSetup);
   for Fid in Store.GetAllFileIds do
   begin
@@ -30121,6 +30307,7 @@ begin
           JObj.AddPair('file'   , Item.FilePath);
           JObj.AddPair('relPath', Item.RelPath );
           JObj.AddPair('usedBy' , Item.UsedBy  );
+          JObj.AddPair('reason' , Item.StaleReason);  // 1.66 TAILS166: which pattern matched, and its source
           JStale.AddElement(JObj);
         end;
         JRoot.AddPair('stale', JStale);
@@ -30221,8 +30408,10 @@ begin
       Writeln(Format('STALE (%d) - used but looks stale (investigate):', [Length(RR.Stale)]));
       for Item in RR.Stale do
       begin
-        if Item.UsedBy <> '' then Writeln(Format('  %s -> %s   (used by %s)', [Item.UnitName, Item.RelPath, Item.UsedBy]))
-        else Writeln(Format('  %s -> %s', [Item.UnitName, Item.RelPath]));
+        // 1.66 TAILS166: name the matched pattern; an indexes.exclude glob may be wider than the user meant
+        var Why:= if Item.StaleReason <> '' then '   [' + Item.StaleReason + ']' else '';
+        if Item.UsedBy <> '' then Writeln(Format('  %s -> %s   (used by %s)%s', [Item.UnitName, Item.RelPath, Item.UsedBy, Why]))
+        else Writeln(Format('  %s -> %s%s', [Item.UnitName, Item.RelPath, Why]));
       end;
 
       { T-22: the two fixes as commands, each pre-narrowed to the units the
@@ -31281,7 +31470,25 @@ var
   Command: string;
 begin
   Command:= '';
-  Result:= RunCommand(Command);
+  try
+    Result:= RunCommand(Command);
+  finally
+    { 1.66 INPROC: what a CLI process drops at its exit, an in-process host (DLTester, the IDE /
+      MCP hosts) must drop here, or the next Run inherits it: the index locks this run still
+      holds, the once-per-run notes, the parse-tree cache (keyed by path alone: a file a
+      `--fix --apply` or `document --apply` rewrote was linted from its OLD tree by the next Run),
+      and the doc-fact memos (memory only -- their keys carry the store's identity, see
+      DRagLint.Doc.Facts StoreKey). }
+    ReportSkippedCallers; { 1.66 TAILS166-D: this Run's skipped-caller note goes to THIS Run's stderr, not to the host's exit }
+    DRagLint.Diagnostics.ParseCache.TAstParseCache.Clear;
+    DRagLint.Diagnostics.ParseCache.TAstParseCache.ClearIncludeContexts;
+    EndCliRunState;
+    ResetConsumerNotes;
+    ClearDocFactsMemos;
+    ResetSharedFactsRunState;
+    ResetExistingDocMemo;
+    ResetDfmaRunCaches;
+  end;
   { A CLOSED STDOUT PIPE STAYS A FATAL 3 (owner ruling 2026-10-30), also when
     no write FAILED: Windows can report a pending WriteFile on the pipe as fully
     written although its reader closed the pipe meanwhile (v151: `rules` wrote

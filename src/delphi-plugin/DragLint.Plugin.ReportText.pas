@@ -97,7 +97,7 @@ const
   REPORT_DOC_MAX_LINE = DOCINSIGHT_MAX_LINE;
 
   /// <summary>Number of questions in REPORT_QUESTIONS.</summary>
-  REPORT_QUESTION_COUNT = 41;
+  REPORT_QUESTION_COUNT = 45;
 
   /// <summary>Every question of charts\src\New-DiagramArtifact.ps1's
   /// ValidateSet, in menu order within each group. Grouping follows the "You
@@ -146,7 +146,11 @@ const
     (Id: 'hotspots'        ; Caption: 'Hotspots: size and complexity (treemap)...'           ; Kind: rtkProject),
     (Id: 'change-coupling' ; Caption: 'Units that change together...'                        ; Kind: rtkProject),
     (Id: 'container-map'   ; Caption: 'DI container map (registrations and resolves)...'     ; Kind: rtkProject),
-    (Id: 'field-journey'   ; Caption: 'Field journey: column to save path...'                ; Kind: rtkName));
+    (Id: 'field-journey'   ; Caption: 'Field journey: column to save path...'                ; Kind: rtkName   ),
+    (Id: 'table-relations' ; Caption: 'Table relations (foreign keys and lookups)...'        ; Kind: rtkProject),
+    (Id: 'form-data-map'   ; Caption: 'Form data map (datasets, sources, bound controls)...' ; Kind: rtkType   ),
+    (Id: 'findings-map'    ; Caption: 'Findings map: lint findings per unit (treemap)...'   ; Kind: rtkProject),
+    (Id: 'thread-map'      ; Caption: 'Thread map: what thread code touches...'             ; Kind: rtkProject));
 
 /// <summary>The section header the menu shows above a group of questions.</summary>
 /// <param name="pKind">The selection kind the group is asked of.</param>

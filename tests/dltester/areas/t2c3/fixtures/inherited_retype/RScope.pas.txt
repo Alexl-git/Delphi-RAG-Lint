@@ -1,0 +1,41 @@
+unit RScope;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, LibA, RMid;
+
+type
+  TRScope = class(TRMid)
+    procedure Touch;
+    procedure Other;
+  end;
+
+  THolder = class
+    rbtn: TSrcA;
+    procedure Use;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TRScope.Touch;
+begin
+  rbtn.Caption := 'bound';
+end;
+
+procedure TRScope.Other;
+var
+  rbtn: TSrcA;
+begin
+  rbtn := nil;
+  if rbtn <> nil then rbtn.Caption := 'local';
+end;
+
+procedure THolder.Use;
+begin
+  rbtn.Caption := 'holder';
+end;
+
+end.

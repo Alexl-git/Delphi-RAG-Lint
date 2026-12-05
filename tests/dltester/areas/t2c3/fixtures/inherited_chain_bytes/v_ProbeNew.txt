@@ -1,0 +1,23 @@
+program ChProbe;
+
+{$APPTYPE CONSOLE}
+
+uses
+  System.SysUtils, ChLeaf, ChHost;
+
+var
+  L: TChLeaf;
+  H: TChHost;
+begin
+  try
+    L:= TChLeaf.Create(nil);
+    H:= TChHost.Create(nil);
+    Writeln('leaf=', L.Q1.Statement, ' size=', L.Q1.Size, ' f1=', L.F1.DataLen, ' f2=', L.F2.DataLen, ' own=', L.Q2.Statement, ' mid=', L.Qm.Statement);
+    Writeln('read=', L.Read);
+    Writeln('hosted=', H.Fr.Qf.Statement);
+    Writeln('PROBE_OK');
+  except
+    on E: Exception do
+      Writeln('PROBE_DIED ', E.ClassName, ': ', E.Message);
+  end;
+end.

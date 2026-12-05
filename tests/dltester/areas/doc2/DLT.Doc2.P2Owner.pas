@@ -11,7 +11,7 @@ uses
 
 type
   /// <summary>run_doc_p2_owner.ps1 twin.</summary>
-  [TestFixture]
+  [TestFixture]  // dl:ok high-response@2f52 -- REVIEWED 2026-12-04 DLINT: DUnitX fixture: the response set is the sum of the scenario bodies, each a short arrange/run/assert over the same helpers; the fixture mirrors one twinned runner, splitting it would only spread one scenario list over several classes
   [Category('doc2')]
   TDLD2P2OwnerTest = class
   strict private
@@ -100,10 +100,8 @@ implementation
 uses
   System.SysUtils,
   System.IOUtils,
-  System.RegularExpressions,
-  DLT.Engine,
   DLT.FX,
-  DLT.Doc2.Util,
+  DLT.Doc2.Util,  // dl:unit DLT.Doc2.Util accepted
   DLT.WorkDir;
 
 function Pick(const pDict: TDictionary<string, string>; const pKey: string): string;
@@ -118,7 +116,7 @@ begin
     Result:= '<none>';
 end;
 
-procedure TDLD2P2OwnerTest.SetupFixture;
+procedure TDLD2P2OwnerTest.SetupFixture;  // dl:ok duplicate-code@0bf5 -- REVIEWED 2026-12-04 DLINT: parallel test scenarios with the same arrange/run/assert shape, each reading against its own fixture text; a shared helper would move the per-test setup away from the assertion it explains
 begin
   var Src: string;
   FWork:= TFX.Stage('d2p2owner', ['tests\autodoc\fixtures\docp2\owner.pas'], Src);

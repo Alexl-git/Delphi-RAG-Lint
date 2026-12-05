@@ -106,6 +106,7 @@ uses
   DragLint.Plugin.ExeResolver,
   DragLint.Plugin.ProcRun,
   DragLint.Plugin.Editor,
+  DRagLint.Core.ThreadJoin,
   {$ENDIF}
   DragLint.Plugin.Cmd152;
 
@@ -295,7 +296,7 @@ begin
   end;
   var Cmd: string:= CheckInitCommandLine(Exe, FileName, Db, Line, Col);
   { Off the main thread; Synchronize, not Queue: nothing stays queued if the package unloads. }
-  TThread.CreateAnonymousThread(
+  CreateOwnedAnonymousThread(
     procedure
     var
       Output  : string;

@@ -1,0 +1,14 @@
+object ChRoot: TChRoot
+  Height = 150
+  Width = 215
+  object Q1: TOldQ
+    SqlText = 'root'
+    Size = 7
+  end
+  object F1: TOldF
+    FieldLen = 11
+  end
+  object F2: TOldF
+    FieldLen = 22
+  end
+end

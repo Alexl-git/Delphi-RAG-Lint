@@ -1,0 +1,17 @@
+unit RFrame;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, LibB;
+
+type
+  TRFrame = class(TFrame)
+    fb: TDstB;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.

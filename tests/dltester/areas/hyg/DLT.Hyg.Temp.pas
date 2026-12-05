@@ -1,0 +1,309 @@
+unit DLT.Hyg.Temp;
+
+/// <summary>Pins DLT.Temp (PLAN-dltester-temp-hygiene-and-progress section 1): one run
+/// root, per-test folders deleted on PASS and on FAIL, DLTESTER_KEEP_TEMP keeping failed
+/// tests only, the run end deleting the root, the crashed-run sweep and the TEMP redirect.</summary>
+/// <remarks>Replaces no PowerShell runner (harness self-test, DTEST-HYG 1.66). Category hyg.
+/// Each test builds a PRIVATE TDLTempRun under its own TDLTemp.NewTestDir folder, so the
+/// process run the tester itself uses is never disturbed. THygUndeletedTests (1.66 TAILS166-D)
+/// works in the process run (TDLWorkDir lives there) and takes only the undeleted notes it made.</remarks>
+
+interface
+
+uses
+  DUnitX.TestFramework;
+
+type
+  /// <summary>DLT.Temp contract tests.</summary>
+  [TestFixture]
+  [Category('hyg')]
+  THygTempTests = class
+  public
+    /// <summary>NewTestDir makes an existing folder under &lt;root&gt;\work.</summary>
+    [Test] procedure NewTestDirIsUnderRunRootWork;
+    /// <summary>A test-scope folder is deleted when its test passes.</summary>
+    [Test] procedure LeaveTestDeletesOnPass;
+    /// <summary>A test-scope folder is deleted when its test fails (no KEEP_TEMP).</summary>
+    [Test] procedure LeaveTestDeletesOnFail;
+    /// <summary>KEEP_TEMP keeps the failed test's folder and deletes the passed test's.</summary>
+    [Test] procedure KeepFailedKeepsOnlyFailedTests;
+    /// <summary>A folder made outside a test (SetupFixture) survives the fixture's tests and dies with the fixture.</summary>
+    [Test] procedure FixtureScopeOutlivesTestsOnly;
+    /// <summary>EndRun deletes the root and counts the items a test left behind.</summary>
+    [Test] procedure EndRunDeletesRootAndCountsLeftovers;
+    /// <summary>EndRun with a kept folder spares it and deletes the rest.</summary>
+    [Test] procedure EndRunSparesKeptFolders;
+    /// <summary>SweepStale deletes a dead, old run root only: a young dead one, a live one and a non-run folder stay;
+    /// so does a folder without the DLTester run marker or without a run-id name (REVFIX-166: backup-2024).</summary>
+    [Test] procedure SweepStaleDeletesDeadOldRootsOnly;
+    /// <summary>A run root TDLTempRun makes carries DLT_RUN_MARKER (so a crashed run can be swept).</summary>
+    [Test] procedure RunRootCarriesMarker;
+    /// <summary>The process run points TEMP, TMP and DRAGLINT_TEMP (and so GetTempPath) at &lt;root&gt;\tmp.</summary>
+    [Test] procedure ProcessRunRedirectsTemp;
+    /// <summary>The pid is read from the end of a run-root name; a name without one reads 0.</summary>
+    [Test] procedure PidOfRunNameParses;
+    /// <summary>A base given in 8.3 short form (C:\Users\ALEXAN~1\...) yields a LONG-form run root:
+    /// the engine canonicalises paths, so a short-form fixture path misses its own DB rows.</summary>
+    [Test] procedure RunRootIsLongPathForShortBase;
+  end;
+
+  /// <summary>A folder TDLWorkDir.Drop cannot delete is reported, never silent (1.66 TAILS166-D).</summary>
+  [TestFixture]
+  [Category('hyg')]
+  THygUndeletedTests = class
+  public
+    /// <summary>TDLWorkDir.Drop of a folder something still pins (here: the process cwd in a
+    /// subfolder) reports it -- the note names the folder and what is left in it, the run total
+    /// grows; released, the same Drop deletes it and reports nothing (positive control).
+    /// 1.66 TAILS166-D: Drop used to fail silently (TDirectory.Delete never raises).</summary>
+    [Test] procedure DropReportsHeldFolder;
+    /// <summary>A results-line message carries the undeleted notes after the DUnitX message;
+    /// with no notes it is the DUnitX message unchanged.</summary>
+    [Test] procedure ResultMessageCarriesUndeleted;
+  end;
+
+implementation
+
+uses
+  Winapi.Windows,
+  System.SysUtils,
+  System.IOUtils,
+  DLT.Temp,
+  DLT.WorkDir,
+  DLT.RunLogger;
+
+const
+  TWO_HOURS = 2 / 24;
+  STALE_SEC = 3600;
+  FAKE_PID = 4242;
+  HIGH_PID = $7FFFFFF0;
+  PID_STEP = 4; { Windows pids are multiples of 4 }
+
+function PrivateRun(pKeep: Boolean): TDLTempRun;
+begin
+  Result:= TDLTempRun.Create(TDLTemp.NewTestDir('HygTemp', 'base'), TDLTemp.NewRunId, pKeep);
+end;
+
+procedure THygTempTests.NewTestDirIsUnderRunRootWork;
+begin
+  var R: TDLTempRun:= PrivateRun(False);
+  try
+    var D: string:= R.NewTestDir('TFix', 'TestA');
+    Assert.IsTrue(TDirectory.Exists(D), 'folder exists');
+    Assert.StartsWith(IncludeTrailingPathDelimiter(TPath.Combine(R.Root, 'work')), D, 'under work\');
+  finally
+    R.Free;
+  end;
+end;
+
+procedure THygTempTests.LeaveTestDeletesOnPass;
+begin
+  var R: TDLTempRun:= PrivateRun(False);
+  try
+    R.EnterTest;
+    var D: string:= R.NewTestDir('TFix', 'Pass');
+    TFile.WriteAllText(TPath.Combine(D, 'a.txt'), 'x');
+    R.LeaveTest(False);
+    Assert.IsFalse(TDirectory.Exists(D), 'deleted on PASS');
+  finally
+    R.Free;
+  end;
+end;
+
+procedure THygTempTests.LeaveTestDeletesOnFail;
+begin
+  var R: TDLTempRun:= PrivateRun(False);
+  try
+    R.EnterTest;
+    var D: string:= R.NewTestDir('TFix', 'Fail');
+    R.LeaveTest(True);
+    Assert.IsFalse(TDirectory.Exists(D), 'deleted on FAIL without KEEP_TEMP');
+    Assert.AreEqual(0, Integer(Length(R.Kept)), 'nothing kept');
+  finally
+    R.Free;
+  end;
+end;
+
+procedure THygTempTests.KeepFailedKeepsOnlyFailedTests;
+begin
+  var R: TDLTempRun:= PrivateRun(True);
+  try
+    R.EnterTest;
+    var Failed: string:= R.NewTestDir('TFix', 'Failed');
+    R.LeaveTest(True);
+    R.EnterTest;
+    var Passed: string:= R.NewTestDir('TFix', 'Passed');
+    R.LeaveTest(False);
+    Assert.IsTrue(TDirectory.Exists(Failed), 'failed test kept');
+    Assert.IsFalse(TDirectory.Exists(Passed), 'passed test deleted even with KEEP_TEMP');
+    Assert.AreEqual(1, Integer(Length(R.Kept)), 'one kept');
+  finally
+    R.Free;
+  end;
+end;
+
+procedure THygTempTests.FixtureScopeOutlivesTestsOnly;
+begin
+  var R: TDLTempRun:= PrivateRun(False);
+  try
+    R.EnterFixture;
+    var Shared: string:= R.NewTestDir('TFix', 'SetupFixture');
+    R.EnterTest;
+    R.LeaveTest(False);
+    Assert.IsTrue(TDirectory.Exists(Shared), 'fixture folder survives a test end');
+    R.LeaveFixture(False);
+    Assert.IsFalse(TDirectory.Exists(Shared), 'fixture folder deleted at fixture end');
+  finally
+    R.Free;
+  end;
+end;
+
+procedure THygTempTests.EndRunDeletesRootAndCountsLeftovers;
+begin
+  var R: TDLTempRun:= PrivateRun(False);
+  try
+    var Leak: string:= R.NewTestDir('TFix', 'Forgotten'); { run scope: nobody drops it }
+    TFile.WriteAllText(TPath.Combine(TPath.Combine(R.Root, 'tmp'), 'stray.sqlite'), 'x');
+    Assert.AreEqual(2, R.EndRun, 'leftovers counted: the forgotten folder and the stray tmp file');
+    Assert.IsFalse(TDirectory.Exists(R.Root), 'root deleted');
+    Assert.IsFalse(TDirectory.Exists(Leak), 'leftover deleted');
+  finally
+    R.Free;
+  end;
+end;
+
+procedure THygTempTests.EndRunSparesKeptFolders;
+begin
+  var R: TDLTempRun:= PrivateRun(True);
+  try
+    R.EnterTest;
+    var Kept: string:= R.NewTestDir('TFix', 'Failed');
+    R.LeaveTest(True);
+    var Other: string:= R.NewTestDir('TFix', 'Other');
+    R.EndRun;
+    Assert.IsTrue(TDirectory.Exists(Kept), 'kept folder survives the run end');
+    Assert.IsFalse(TDirectory.Exists(Other), 'everything else deleted');
+  finally
+    R.Free;
+  end;
+end;
+
+/// <summary>A pid no live process holds: walk down from far above any pid Windows hands out.</summary>
+function DeadPid: Cardinal;
+begin
+  Result:= HIGH_PID;
+  while TDLTemp.PidAlive(Result) do Dec(Result, PID_STEP);
+end;
+
+procedure THygTempTests.SweepStaleDeletesDeadOldRootsOnly;
+begin
+  var Base: string:= TDLTemp.NewTestDir('HygTemp', 'sweep');
+  var Dead: Cardinal:= DeadPid;
+  var OldDead: string:= TPath.Combine(Base, '20261201-000000-' + IntToStr(Dead));
+  var YoungDead: string:= TPath.Combine(Base, '20261201-000001-' + IntToStr(Dead));
+  var Live: string:= TPath.Combine(Base, '20261201-000002-' + IntToStr(GetCurrentProcessId));
+  var NotARun: string:= TPath.Combine(Base, 'notarun');
+  { REVFIX-166 (REV-166 should-fix 1): a shared DLTESTER_TEMP holds other folders that end in -<digits> }
+  var Backup: string:= TPath.Combine(Base, 'backup-' + IntToStr(Dead));
+  var Unmarked: string:= TPath.Combine(Base, '20261201-000003-' + IntToStr(Dead));
+  var MarkedOddName: string:= TPath.Combine(Base, 'run-' + IntToStr(Dead));
+  for var D: string in [OldDead, YoungDead, Live, NotARun, Backup, Unmarked, MarkedOddName] do TDirectory.CreateDirectory(D);
+  for var D: string in [OldDead, YoungDead, Live, MarkedOddName] do TFile.WriteAllText(TPath.Combine(D, DLT_RUN_MARKER), 'x');
+  for var D: string in [OldDead, Live, NotARun, Backup, Unmarked, MarkedOddName] do TDirectory.SetCreationTime(D, Now - TWO_HOURS);
+  Assert.AreEqual(1, TDLTemp.SweepStale(Base, STALE_SEC), 'one root swept');
+  Assert.IsFalse(TDirectory.Exists(OldDead), 'dead + old run root with its marker: swept (positive control)');
+  Assert.IsTrue(TDirectory.Exists(YoungDead), 'dead but young: kept');
+  Assert.IsTrue(TDirectory.Exists(Live), 'live owner: kept');
+  Assert.IsTrue(TDirectory.Exists(NotARun), 'not a run root: kept');
+  Assert.IsTrue(TDirectory.Exists(Backup), 'backup-<dead pid>, old, no marker: kept (not a run-id name)');
+  Assert.IsTrue(TDirectory.Exists(Unmarked), 'a run-id name without the DLTester marker: kept');
+  Assert.IsTrue(TDirectory.Exists(MarkedOddName), 'a marker in a folder whose name is no run id: kept');
+end;
+
+procedure THygTempTests.RunRootCarriesMarker;
+begin
+  var R: TDLTempRun:= PrivateRun(False);
+  try
+    Assert.IsTrue(TFile.Exists(TPath.Combine(R.Root, DLT_RUN_MARKER)), 'a run root carries the marker the stale sweep looks for');
+  finally
+    R.Free;
+  end;
+end;
+
+procedure THygTempTests.ProcessRunRedirectsTemp;
+begin
+  var Tmp: string:= TPath.Combine(TDLTemp.Run.Root, 'tmp');
+  Assert.AreEqual(Tmp, GetEnvironmentVariable('TEMP'), 'TEMP');  // dl-hyg:ok asserts the redirect itself
+  Assert.AreEqual(Tmp, GetEnvironmentVariable('TMP'), 'TMP');  // dl-hyg:ok asserts the redirect itself
+  Assert.AreEqual(Tmp, GetEnvironmentVariable('DRAGLINT_TEMP'), 'DRAGLINT_TEMP');
+  Assert.AreEqual(IncludeTrailingPathDelimiter(Tmp), TPath.GetTempPath, 'GetTempPath follows TMP');  // dl-hyg:ok asserts the redirect itself
+  Assert.AreNotEqual('', TDLTemp.OriginalTemp, 'the original TEMP is remembered');
+  Assert.IsFalse(SameText(TDLTemp.OriginalTemp, Tmp), 'and differs from the redirect');
+end;
+
+procedure THygTempTests.PidOfRunNameParses;
+begin
+  Assert.AreEqual(Cardinal(FAKE_PID), TDLTemp.PidOfRunName('20261203-120000-' + IntToStr(FAKE_PID)), 'pid read');
+  Assert.AreEqual(Cardinal(0), TDLTemp.PidOfRunName('notarun'), 'no dash');
+  Assert.AreEqual(Cardinal(0), TDLTemp.PidOfRunName('results-x'), 'not a number');
+end;
+
+procedure THygTempTests.RunRootIsLongPathForShortBase;
+var
+  Buf: array[0..MAX_PATH] of Char;
+begin
+  var Long: string:= TPath.Combine(TDLTemp.NewTestDir('HygTemp', 'shortbase'), 'LongEnoughFolderName.ForShortForm');
+  TDirectory.CreateDirectory(Long);
+  var N: Cardinal:= GetShortPathName(PChar(Long), Buf, Length(Buf));
+  var Short: string:= Copy(string(Buf), 1, N);
+  if (N = 0) or SameText(Short, Long) then
+    Assert.Pass('SKIP: 8.3 names are disabled on this volume, the conversion is not exercised'); { DUnitX in Studio 37 has no Assert.Ignore (misc\TWINNED.txt convention) }
+  var R: TDLTempRun:= TDLTempRun.Create(Short, TDLTemp.NewRunId, False);
+  try
+    Assert.StartsWith(IncludeTrailingPathDelimiter(Long), R.Root, 'run root in long form (short base ' + Short + ')');
+  finally
+    R.Free;
+  end;
+end;
+
+procedure THygUndeletedTests.DropReportsHeldFolder;
+begin
+  TDLTemp.Run.TakeUndeleted; { notes of earlier tests are theirs, not this test's }
+  var Dir: string:= TDLWorkDir.New('hyg-drop-held');
+  var Pinned: string:= TPath.Combine(Dir, 'pinned');
+  TDirectory.CreateDirectory(Pinned);
+  TFile.WriteAllText(TPath.Combine(Pinned, 'x.sqlite'), 'x');
+  { An in-process open file does not keep its folder on this platform (the delete goes through);
+    the process cwd does -- the shape a straggler leaves when it sits in a work folder. }
+  var OldCwd: string:= GetCurrentDir;
+  Assert.IsTrue(SetCurrentDir(Pinned), 'precondition: cwd into the folder');
+  try
+    var TotalBefore: Integer:= TDLTemp.Run.UndeletedTotal;
+    TDLWorkDir.Drop(Dir);
+    Assert.IsTrue(TDirectory.Exists(Dir), 'precondition: the pinned folder survives the delete');
+    var Notes: TArray<string>:= TDLTemp.Run.TakeUndeleted;
+    Assert.AreEqual(1, Integer(Length(Notes)), 'Drop must report the folder it could not delete');
+    Assert.Contains(Notes[0], Dir, 'the note names the folder');
+    Assert.Contains(Notes[0], 'pinned', 'the note names what is left in it');
+    Assert.AreEqual(TotalBefore + 1, TDLTemp.Run.UndeletedTotal, 'the run total counts it');
+  finally
+    SetCurrentDir(OldCwd);  // dl:ok ignored-must-use-result@aae9 -- restores the tester's cwd in a finally; it existed a moment ago
+  end;
+  TDLWorkDir.Drop(Dir);
+  Assert.IsFalse(TDirectory.Exists(Dir), 'released: Drop deletes the folder');
+  Assert.AreEqual(0, Integer(Length(TDLTemp.Run.TakeUndeleted)), 'a successful Drop reports nothing');
+end;
+
+procedure THygUndeletedTests.ResultMessageCarriesUndeleted;
+begin
+  Assert.AreEqual('boom', TDLRunLogger.WithUndeleted('boom', []), 'no notes: message unchanged');
+  Assert.AreEqual('undeleted: dirA -- left: a.sqlite', TDLRunLogger.WithUndeleted('', ['dirA -- left: a.sqlite']),
+    'a pass names its undeleted folder');
+  Assert.AreEqual('boom | undeleted: A; B', TDLRunLogger.WithUndeleted('boom', ['A', 'B']), 'after the failure text');
+end;
+
+initialization
+  TDUnitX.RegisterTestFixture(THygTempTests);
+  TDUnitX.RegisterTestFixture(THygUndeletedTests);
+
+end.

@@ -1,0 +1,2 @@
+inherited ChMid: TChMid
+end

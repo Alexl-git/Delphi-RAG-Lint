@@ -245,6 +245,9 @@ type
         (dragLint.usagesGroup). }
       FUsagesScope : TUsageScope         ;
       FUsagesGroup : string              ;
+      { GATE-B (1.66): textDocument/rename builds its proved edits on a scratch mirror before it replies (client setting
+        dragLint.renameCompileGate, default off). }
+      FRenameCompileGate: Boolean;
       { INBOX-lsp-hover-unindexed-file-resolves-library-symbol (2026-08-27).
       An EPHEMERAL, single-unit index for a hovered file that NO configured
       store owns -- a loose unit, another repo, anything open after Close All.
@@ -1247,6 +1250,11 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure SendError(const AId: TJSONValue; ACode: Integer; const AMessage: string);
+      /// <summary>GATE-B (1.66): the rename compile gate's switch and the client's project and platform.</summary>
+      /// <param name="AProject">Out: the client's project; '' when it named none.</param>
+      /// <param name="APlatform">Out: the client's platform; '' = Win64.</param>
+      /// <returns>True when the client set renameCompileGate.</returns>
+      function RenameCompileGateFor(out AProject, APlatform: string): Boolean;
       /// <param name="APath"><!-- drag-lint:auto type -->const string</param>
       /// <returns><!-- drag-lint:auto -->string -- Observed: PathToFileUri(APath).</returns>
       /// <remarks>
@@ -2646,6 +2654,7 @@ type
     procedure Reply(const AId: TJSONValue; AResult: TJSONValue); virtual;
     procedure ReplyError(const AId: TJSONValue; ACode: Integer; const AMessage: string); virtual;
     procedure Notify(const AMethod: string; AParams: TJSONObject);
+    function RenameCompileGate(out AProject, APlatform: string): Boolean;
   end;
 
   { The context TLSPServer.ComputeFeatureResult hands a feature: keeps the reply
@@ -2739,6 +2748,11 @@ end;
 procedure TLspServerContextAdapter.ReplyError(const AId: TJSONValue; ACode: Integer; const AMessage: string);
 begin
   FServer.SendError(AId, ACode, AMessage);
+end;
+
+function TLspServerContextAdapter.RenameCompileGate(out AProject, APlatform: string): Boolean;
+begin
+  Result:= FServer.RenameCompileGateFor(AProject, APlatform);
 end;
 
 procedure TLspServerContextAdapter.Notify(const AMethod: string; AParams: TJSONObject);
@@ -3779,6 +3793,14 @@ procedure TLSPServer.ApplyUsageSettings(const ASettings: TJSONObject);begin
   if (Word <> '') and TryParseUsageScope(Word, Scope) then FUsagesScope:= Scope
   else if Word <> '' then Writeln(ErrOutput, 'drag-lint LSP: unknown usagesScope "', Word, '"; use ', UsageScopeChoices);
   if ASettings.GetValue('usagesGroup') <> nil then FUsagesGroup:= JsonStrOf(ASettings, 'usagesGroup');
+  if ASettings.GetValue('renameCompileGate') is TJSONBool then FRenameCompileGate:= TJSONBool(ASettings.GetValue('renameCompileGate')).AsBoolean;
+end;
+
+function TLSPServer.RenameCompileGateFor(out AProject, APlatform: string): Boolean;
+begin
+  AProject := FClientProject;
+  APlatform:= FClientPlatform;
+  Result   := FRenameCompileGate;
 end;
 
 // v0.42: render a symbol as a Code-Insight-style declaration line, e.g.

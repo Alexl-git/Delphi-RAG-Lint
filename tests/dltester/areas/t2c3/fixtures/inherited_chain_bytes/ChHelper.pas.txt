@@ -1,0 +1,14 @@
+unit ChHelper;
+
+interface
+
+function Stamp: string;
+
+implementation
+
+function Stamp: string;
+begin
+  Result:= 'h';
+end;
+
+end.

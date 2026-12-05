@@ -1,0 +1,5 @@
+unit uNoDfm;
+interface
+uses cxGraphics;
+implementation
+end.

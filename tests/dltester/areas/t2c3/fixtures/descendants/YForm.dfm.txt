@@ -1,0 +1,5 @@
+inherited YForm: TYForm
+  inherited btnY: TSrcA
+    Caption = 'y2'
+  end
+end

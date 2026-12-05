@@ -1,0 +1,8 @@
+object BaseForm: TBaseForm
+  object btnA: TSrcA
+    Caption = 'A'
+  end
+  object btnB: TSrcA
+    Caption = 'B'
+  end
+end

@@ -1,0 +1,640 @@
+unit DLT.Temp;
+
+/// <summary>Temp hygiene for the DLTester exes (PLAN-dltester-temp-hygiene-and-progress
+/// section 1): ONE temp root per run, per-test folders under it that are deleted when
+/// their test ends, the whole root deleted at run end, and crashed runs swept at start.</summary>
+/// <remarks>Layout: &lt;base&gt;\&lt;runId&gt;\ with work\ (NewTestDir folders),
+/// tmp\ (TEMP / TMP / DRAGLINT_TEMP of the tester and every child it spawns) and
+/// progress.json. Base = DLTESTER_TEMP, else %TEMP%\dltester as the tester saw it at
+/// start-up, always in LONG form (an 8.3 base is expanded). runId = yyyymmdd-hhnnss-&lt;pid&gt;; the trailing pid names the owner for the
+/// stale sweep. DLTESTER_KEEP_TEMP=1 keeps the folders of FAILED tests (and of fixtures
+/// with a failure), nothing else. Thread-safe: every public member takes the run lock.</remarks>
+
+interface
+
+uses
+  System.SysUtils,
+  System.Generics.Collections;
+
+const
+  /// <summary>Age in seconds after which a dead run's root is swept (plan: 1 h).</summary>
+  DLT_STALE_RUN_SEC = 3600;
+  /// <summary>Default delete attempts of DeleteTree (200 ms apart).</summary>
+  DLT_DELETE_TRIES = 10;
+  /// <summary>The file every run root carries (TDLTempRun.Create writes it); SweepStale deletes only a folder
+  /// that holds it AND whose name is a run id, never another folder of a shared DLTESTER_TEMP (REVFIX-166).</summary>
+  DLT_RUN_MARKER = 'dltester-run.marker';
+
+type
+  /// <summary>One run's temp root and the scope registry of the folders made under it.</summary>
+  /// <remarks>Scopes: a folder made between EnterTest and LeaveTest belongs to that test;
+  /// one made outside a test but inside EnterFixture..LeaveFixture belongs to the
+  /// fixture ([SetupFixture] work); anything else belongs to the run. Leaving a scope
+  /// deletes its folders on PASS and on FAIL (kept on FAIL only when KeepFailed).
+  /// DUnitX keeps ONE [TearDown] per fixture class (a derived class's replaces a base
+  /// class's), so the scope ends are driven by the run logger (DLT.RunLogger), never by a
+  /// fixture method a subclass could shadow.</remarks>
+  TDLTempRun = class
+  private
+    FBase: string;
+    FRunId: string;
+    FRoot: string;
+    FKeepFailed: Boolean;
+    FLock: TObject;
+    FInTest: Boolean;
+    FInFixture: Boolean;
+    FTestDirs: TList<string>;
+    FFixtureDirs: TList<string>;
+    FKept: TList<string>;
+    FUndeleted: TList<string>;
+    FUndeletedTotal: Integer;
+    procedure LeaveScope(const pDirs: TList<string>; pFailed: Boolean);
+  public
+    /// <summary>Creates the run root &lt;pBase&gt;\&lt;pRunId&gt; with its work\ and tmp\ folders.</summary>
+    /// <param name="pBase">The folder all runs live under; created when missing.</param>
+    /// <param name="pRunId">The run id; must end in -&lt;pid&gt; of the owning process for the stale sweep.</param>
+    /// <param name="pKeepFailed">True keeps the folders of failed tests / fixtures (DLTESTER_KEEP_TEMP=1).</param>
+    constructor Create(const pBase, pRunId: string; pKeepFailed: Boolean);
+    /// <summary>Frees the registry; does NOT delete the root (EndRun does).</summary>
+    destructor Destroy; override;
+    /// <summary>A fresh, empty folder under work\, owned by the current scope.</summary>
+    /// <param name="pFixture">Fixture name (class name); sanitised and shortened for the path.</param>
+    /// <param name="pTest">Test name or a short tag; sanitised and shortened.</param>
+    /// <returns>The absolute path; the folder exists.</returns>
+    function NewTestDir(const pFixture, pTest: string): string;
+    /// <summary>Starts a fixture scope (the logger's OnStartTestFixture).</summary>
+    procedure EnterFixture;
+    /// <summary>Ends the fixture scope: deletes its folders (kept when pFailed and KeepFailed).</summary>
+    /// <param name="pFailed">True when a test of the fixture failed or errored.</param>
+    procedure LeaveFixture(pFailed: Boolean);
+    /// <summary>Starts a test scope (the logger's OnBeginTest).</summary>
+    procedure EnterTest;
+    /// <summary>Ends the test scope: deletes its folders (kept when pFailed and KeepFailed).</summary>
+    /// <param name="pFailed">True when the test failed or errored.</param>
+    procedure LeaveTest(pFailed: Boolean);
+    /// <summary>Deletes the run root, sparing only kept folders.</summary>
+    /// <returns>The number of items the sweep found left behind under work\ and tmp\
+    /// besides kept folders (0 = every test cleaned up after itself).</returns>
+    /// <remarks>With no kept folder the root itself is gone afterwards. Best effort on a
+    /// file a straggler still holds (retried, then reported on ErrOutput).</remarks>
+    function EndRun: Integer;
+    /// <summary>The folders kept for failed tests so far.</summary>
+    /// <returns>A copy of the list.</returns>
+    function Kept: TArray<string>;
+    /// <summary>Records a folder a delete had to leave behind (a file in it is still held open),
+    /// so the current test's results line can name it; also written to ErrOutput at once.</summary>
+    /// <param name="pNote">One line: the folder and what still holds it (see TDLTemp.Remnant).</param>
+    /// <remarks>1.66 TAILS166-D: TDirectory.Delete skips a file it cannot delete and never raises,
+    /// so a held folder used to vanish from view until the run-end sweep counted it anonymously.</remarks>
+    procedure NoteUndeleted(const pNote: string);
+    /// <summary>The notes recorded since the last call; the list is emptied.</summary>
+    /// <returns>The notes, oldest first; empty when every delete succeeded.</returns>
+    function TakeUndeleted: TArray<string>;
+    /// <summary>Notes recorded in this run so far (never reset by TakeUndeleted).</summary>
+    property UndeletedTotal: Integer read FUndeletedTotal;
+    /// <summary>The base folder all runs live under.</summary>
+    property Base: string read FBase;
+    /// <summary>The run id (yyyymmdd-hhnnss-pid).</summary>
+    property RunId: string read FRunId;
+    /// <summary>The run root &lt;Base&gt;\&lt;RunId&gt;.</summary>
+    property Root: string read FRoot;
+    /// <summary>True when failed tests keep their folders.</summary>
+    property KeepFailed: Boolean read FKeepFailed;
+  end;
+
+  /// <summary>The process-wide run: begun once by the tester, used by every test.</summary>
+  TDLTemp = class  // dl:ok high-response@e6d7 -- REVIEWED 2026-12-03 DTEST-HYG: the process-wide facade of ONE run's lifecycle (begin, scopes, sweep, end); splitting it would scatter the plan's section 1 over units
+  public
+    /// <summary>Begins the process run (idempotent): sweeps crashed runs, creates the
+    /// root and points TEMP, TMP and DRAGLINT_TEMP of this process (and so of every child
+    /// it spawns) at &lt;root&gt;\tmp.</summary>
+    /// <returns>The run.</returns>
+    class function BeginRun: TDLTempRun;
+    /// <summary>The process run; begins it on first use.</summary>
+    /// <returns>The run (owned by this unit; never free it).</returns>
+    class function Run: TDLTempRun;
+    /// <summary>Ends the process run: deletes the root (see TDLTempRun.EndRun) and puts
+    /// TEMP / TMP / DRAGLINT_TEMP back. Idempotent; a no-op when no run began.</summary>
+    /// <returns>Leftover items swept (see TDLTempRun.EndRun); -1 when no run was active.</returns>
+    class function EndRun: Integer;
+    /// <summary>A fresh per-test folder in the process run.</summary>
+    /// <param name="pFixture">Fixture name.</param>
+    /// <param name="pTest">Test name or tag.</param>
+    /// <returns>The absolute path; the folder exists.</returns>
+    class function NewTestDir(const pFixture, pTest: string): string;
+    /// <summary>The base folder: DLTESTER_TEMP, else %TEMP%\dltester as seen at start-up.</summary>
+    /// <returns>Absolute path without a trailing delimiter.</returns>
+    class function DefaultBase: string;
+    /// <summary>TEMP as the tester saw it before BeginRun redirected it.</summary>
+    /// <returns>The path; '' when TEMP was unset.</returns>
+    class function OriginalTemp: string;
+    /// <summary>A run id for this process at this moment.</summary>
+    /// <returns>yyyymmdd-hhnnss-&lt;pid&gt;.</returns>
+    class function NewRunId: string;
+    /// <summary>The owning pid encoded at the end of a run-root name.</summary>
+    /// <param name="pName">A folder name such as 20261203-120000-4242.</param>
+    /// <returns>The pid; 0 when the name carries none.</returns>
+    class function PidOfRunName(const pName: string): Cardinal;
+    /// <summary>True when a process with that id is running.</summary>
+    /// <param name="pPid">Process id.</param>
+    /// <returns>False for 0 and for an exited process.</returns>
+    class function PidAlive(pPid: Cardinal): Boolean;
+    /// <summary>Deletes run roots under pBase whose owning pid is gone and that are older
+    /// than pMinAgeSec (crashed runs). A live run's root is never touched. A run root is a folder
+    /// whose name is a run id (yyyymmdd-hhnnss-&lt;pid&gt;) AND that holds DLT_RUN_MARKER; any other
+    /// folder of the base (backup-2024 in a shared DLTESTER_TEMP) is never deleted (REVFIX-166).</summary>
+    /// <param name="pBase">The base folder; a missing one sweeps nothing.</param>
+    /// <param name="pMinAgeSec">Minimum age (creation time) in seconds; the plan says 3600.</param>
+    /// <returns>The number of roots deleted.</returns>
+    class function SweepStale(const pBase: string; pMinAgeSec: Integer): Integer;
+    /// <summary>Deletes a folder tree, retrying while a just-killed child releases a handle.</summary>
+    /// <param name="pDir">The folder; '' or missing is a no-op.</param>
+    /// <param name="pTries">Attempts, DELETE_RETRY_MS apart (a file the tester itself still holds
+    /// open -- an in-process engine's DB -- is only released when the tester exits, so callers
+    /// on the test path try briefly and leave the rest to the run end / the exit cleaner).</param>
+    /// <returns>True when the folder is gone afterwards.</returns>
+    class function DeleteTree(const pDir: string; pTries: Integer = DLT_DELETE_TRIES): Boolean;
+    /// <summary>Names what is still inside a folder a delete could not remove (what holds it).</summary>
+    /// <param name="pDir">The folder.</param>
+    /// <returns>Up to three files or folders (a folder ends in `\`), relative to pDir and
+    /// comma-separated, then ` +N more` when there are more; '' when the folder is gone or empty.</returns>
+    class function Remnant(const pDir: string): string;
+    /// <summary>Starts a detached copy of this exe that waits for this process to exit and
+    /// then deletes pDir (the run-root remnant the tester's own open handles kept alive).</summary>
+    /// <param name="pDir">A run root under the base whose name ends in this process's pid.</param>
+    /// <returns>True when the cleaner was started.</returns>
+    class function ScheduleDeleteAfterExit(const pDir: string): Boolean;
+    /// <summary>Handles the cleaner's command line `--dltester-cleanup &lt;pid&gt; &lt;dir&gt;`:
+    /// waits (at most 10 min) for the pid to exit, then deletes dir -- only when dir's name ends
+    /// in -&lt;pid&gt; (a cleaner never deletes anything but its tester's run root).</summary>
+    /// <param name="pExitCode">0 = deleted (or already gone), 1 = refused or still held.</param>
+    /// <returns>True when ParamStr held --dltester-cleanup (the exe must exit with pExitCode).</returns>
+    class function HandleCleanupCommandLine(out pExitCode: Integer): Boolean;
+  end;
+
+
+implementation
+
+uses
+  Winapi.Windows,
+  System.Classes,
+  System.IOUtils,
+  System.DateUtils,
+  System.Math;
+
+const
+  NAME_PART_MAX = 40;
+  GUID_TAG_START = 1; { after the opening brace of TGUID.ToString }
+  GUID_TAG_LEN = 8;
+  DELETE_RETRY_MS = 200;
+  MAX_PATH_LONG = 32767;
+  SCOPE_DELETE_TRIES = 2;
+  REMNANT_NAMES = 3; { files Remnant names before `+N more` }
+  CLEANUP_SWITCH = '--dltester-cleanup';
+  CLEANUP_WAIT_MS = 600000;
+  CLEANUP_DIR_ARG = 3;
+  SEC_PER_DAY = 86400;
+  PROCESS_QUERY_LIMITED_INFORMATION = $1000; { not declared by Winapi.Windows }
+
+var
+  GLock: TObject;
+  GRun: TDLTempRun;
+  GOrigTemp: string;
+  GOrigTmp: string;
+  GOrigDlTemp: string;
+  GOrigCaptured: Boolean;
+
+function SafePart(const pText: string): string;
+begin
+  var Chars: TArray<Char>:= pText.ToCharArray;
+  for var I: Integer:= 0 to High(Chars) do
+    if not CharInSet(Chars[I], ['A'..'Z', 'a'..'z', '0'..'9', '.', '_', '-']) then Chars[I]:= '_';
+  Result:= string.Create(Chars);
+  if Result = '' then Result:= 'x';
+  if Length(Result) > NAME_PART_MAX then Result:= Copy(Result, Length(Result) - NAME_PART_MAX + 1, NAME_PART_MAX);
+end;
+
+function ShortTag: string;
+begin
+  Result:= TGUID.NewGuid.ToString.Substring(GUID_TAG_START, GUID_TAG_LEN);
+end;
+
+/// <summary>The long form of an existing folder (C:\Users\ALEXAN~1 -> C:\Users\alexanderl);
+/// creates it first. The engine canonicalises paths to long form, so a run root in 8.3 form
+/// would make every fixture path miss its own index rows.</summary>
+function LongPath(const pDir: string): string;
+var
+  Buf: array[0..MAX_PATH_LONG] of Char;
+begin
+  TDirectory.CreateDirectory(pDir);
+  var N: Cardinal:= GetLongPathName(PChar(pDir), Buf, Length(Buf));
+  Result:= if (N > 0) and (N < Cardinal(Length(Buf))) then Copy(string(Buf), 1, N) else pDir;
+end;
+
+procedure CaptureOriginalEnv;
+begin
+  if GOrigCaptured then Exit;
+  GOrigTemp:= GetEnvironmentVariable('TEMP');
+  GOrigTmp:= GetEnvironmentVariable('TMP');
+  GOrigDlTemp:= GetEnvironmentVariable('DRAGLINT_TEMP');
+  GOrigCaptured:= True;
+end;
+
+procedure RestoreEnvVar(const pName, pValue: string);
+begin
+  SetEnvironmentVariable(PChar(pName), if pValue = '' then nil else PChar(pValue));
+end;
+
+{ TDLTempRun }
+
+constructor TDLTempRun.Create(const pBase, pRunId: string; pKeepFailed: Boolean);
+begin
+  inherited Create;
+  FLock:= TObject.Create;
+  FTestDirs:= TList<string>.Create;
+  FFixtureDirs:= TList<string>.Create;
+  FKept:= TList<string>.Create;
+  FUndeleted:= TList<string>.Create;
+  FBase:= LongPath(ExcludeTrailingPathDelimiter(TPath.GetFullPath(pBase)));
+  FRunId:= pRunId;
+  FKeepFailed:= pKeepFailed;
+  FRoot:= TPath.Combine(FBase, FRunId);
+  TDirectory.CreateDirectory(TPath.Combine(FRoot, 'work'));
+  TDirectory.CreateDirectory(TPath.Combine(FRoot, 'tmp'));
+  TFile.WriteAllText(TPath.Combine(FRoot, DLT_RUN_MARKER), FRunId); { REVFIX-166: what SweepStale recognises }
+end;
+
+destructor TDLTempRun.Destroy;
+begin
+  FUndeleted.Free;
+  FKept.Free;
+  FFixtureDirs.Free;
+  FTestDirs.Free;
+  FLock.Free;
+  inherited;
+end;
+
+function TDLTempRun.NewTestDir(const pFixture, pTest: string): string;
+begin
+  TMonitor.Enter(FLock);
+  try
+    Result:= TPath.Combine(TPath.Combine(FRoot, 'work'), SafePart(pFixture) + '.' + SafePart(pTest) + '-' + ShortTag);
+    TDirectory.CreateDirectory(Result);
+    if FInTest then FTestDirs.Add(Result)
+    else if FInFixture then FFixtureDirs.Add(Result);
+    { else: run scope -- EndRun deletes it with the root }
+  finally
+    TMonitor.Exit(FLock);
+  end;
+end;
+
+procedure TDLTempRun.LeaveScope(const pDirs: TList<string>; pFailed: Boolean);
+begin
+  try
+    for var D: string in pDirs do
+      if pFailed and FKeepFailed then FKept.Add(D)
+      else TDLTemp.DeleteTree(D, SCOPE_DELETE_TRIES); { a held file: the run end retries }
+  finally
+    pDirs.Clear;
+  end;
+end;
+
+procedure TDLTempRun.EnterFixture;
+begin
+  TMonitor.Enter(FLock);
+  try
+    FInFixture:= True;
+  finally
+    TMonitor.Exit(FLock);
+  end;
+end;
+
+procedure TDLTempRun.LeaveFixture(pFailed: Boolean);
+begin
+  TMonitor.Enter(FLock);
+  try
+    try
+      LeaveScope(FFixtureDirs, pFailed);
+    finally
+      FInFixture:= False;
+    end;
+  finally
+    TMonitor.Exit(FLock);
+  end;
+end;
+
+procedure TDLTempRun.EnterTest;
+begin
+  TMonitor.Enter(FLock);
+  try
+    FInTest:= True;
+  finally
+    TMonitor.Exit(FLock);
+  end;
+end;
+
+procedure TDLTempRun.LeaveTest(pFailed: Boolean);
+begin
+  TMonitor.Enter(FLock);
+  try
+    try
+      LeaveScope(FTestDirs, pFailed);
+    finally
+      FInTest:= False;
+    end;
+  finally
+    TMonitor.Exit(FLock);
+  end;
+end;
+
+function TDLTempRun.Kept: TArray<string>;
+begin
+  TMonitor.Enter(FLock);
+  try
+    Result:= FKept.ToArray;
+  finally
+    TMonitor.Exit(FLock);
+  end;
+end;
+
+procedure TDLTempRun.NoteUndeleted(const pNote: string);
+begin
+  TMonitor.Enter(FLock);
+  try
+    FUndeleted.Add(pNote);
+    Inc(FUndeletedTotal);
+  finally
+    TMonitor.Exit(FLock);
+  end;
+  Writeln(ErrOutput, 'DLT.Temp: undeleted ', pNote);
+end;
+
+function TDLTempRun.TakeUndeleted: TArray<string>;
+begin
+  TMonitor.Enter(FLock);
+  try
+    Result:= FUndeleted.ToArray;
+    FUndeleted.Clear;
+  finally
+    TMonitor.Exit(FLock);
+  end;
+end;
+
+function TDLTempRun.EndRun: Integer;
+begin
+  Result:= 0;
+  TMonitor.Enter(FLock);
+  try
+    if not TDirectory.Exists(FRoot) then Exit;
+    for var Sub: string in ['work', 'tmp'] do
+    begin
+      var Dir: string:= TPath.Combine(FRoot, Sub);
+      if not TDirectory.Exists(Dir) then Continue;
+      for var Item: string in TDirectory.GetFileSystemEntries(Dir) do
+      begin
+        if FKept.Contains(Item) then Continue;
+        Inc(Result);
+        { Both branches delete (the item is ours, inside the run root); the stat only picks folder vs file. }
+        if TDirectory.Exists(Item) then TDLTemp.DeleteTree(Item, 1)
+        else if not DeleteFile(PChar(Item)) then  // dl:ok stat-gated-destructive@22b3 -- REVIEWED 2026-12-03 DTEST-HYG: both branches delete an item of our own run root; the stat only picks folder vs file
+          Writeln(ErrOutput, 'DLT.Temp: could not delete ', Item, ' -- ', SysErrorMessage(GetLastError));
+      end;
+    end;
+    if FKept.Count = 0 then TDLTemp.DeleteTree(FRoot, SCOPE_DELETE_TRIES)
+    else
+    begin
+      { a kept root is not a running tester: --status must not list it }
+      if not DeleteFile(PChar(TPath.Combine(FRoot, 'progress.json'))) and (GetLastError <> ERROR_FILE_NOT_FOUND) then
+        Writeln(ErrOutput, 'DLT.Temp: progress.json of a kept root not deleted -- ', SysErrorMessage(GetLastError));
+      Writeln(ErrOutput, 'DLT.Temp: DLTESTER_KEEP_TEMP=1 kept ', FKept.Count, ' folder(s) of failed tests under ', FRoot);
+    end;
+  finally
+    TMonitor.Exit(FLock);
+  end;
+end;
+
+{ TDLTemp }
+
+class function TDLTemp.OriginalTemp: string;
+begin
+  TMonitor.Enter(GLock);
+  try
+    CaptureOriginalEnv;
+    Result:= GOrigTemp;
+  finally
+    TMonitor.Exit(GLock);
+  end;
+end;
+
+class function TDLTemp.DefaultBase: string;
+begin
+  Result:= GetEnvironmentVariable('DLTESTER_TEMP');
+  if Result = '' then
+  begin
+    var T: string:= OriginalTemp;
+    if T = '' then T:= TPath.GetTempPath;
+    Result:= TPath.Combine(T, 'dltester');
+  end;
+  Result:= ExcludeTrailingPathDelimiter(TPath.GetFullPath(Result));
+end;
+
+class function TDLTemp.NewRunId: string;
+begin
+  Result:= FormatDateTime('yyyymmdd"-"hhnnss', Now) + '-' + IntToStr(GetCurrentProcessId);
+end;
+
+class function TDLTemp.PidOfRunName(const pName: string): Cardinal;
+begin
+  Result:= 0;
+  var P: Integer:= pName.LastIndexOf('-');
+  if P < 0 then Exit;
+  var N: Int64;
+  if TryStrToInt64(pName.Substring(P + 1), N) and (N > 0) and (N <= High(Cardinal)) then Result:= Cardinal(N);
+end;
+
+class function TDLTemp.PidAlive(pPid: Cardinal): Boolean;
+var
+  Code: DWORD;
+begin
+  if pPid = 0 then Exit(False);
+  var H: THandle:= OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, False, pPid);
+  if H = 0 then Exit(GetLastError = ERROR_ACCESS_DENIED); { exists, not ours to open }
+  try
+    Result:= GetExitCodeProcess(H, Code) and (Code = STILL_ACTIVE);
+  finally
+    CloseHandle(H);
+  end;
+end;
+
+class function TDLTemp.DeleteTree(const pDir: string; pTries: Integer): Boolean;
+begin
+  if (pDir = '') or not TDirectory.Exists(pDir) then Exit(True);
+  var LastError: string:= '';
+  for var I: Integer:= 1 to pTries do
+  begin
+    try
+      TDirectory.Delete(pDir, True);
+    except
+      on E: Exception do LastError:= E.Message; { held: retried below }
+    end;
+    if not TDirectory.Exists(pDir) then Exit(True);
+    if I < pTries then Sleep(DELETE_RETRY_MS);
+  end;
+  Result:= False;
+  { Brief callers (a test end, the run end) leave the rest to a later pass and say nothing. }
+  if pTries >= DLT_DELETE_TRIES then Writeln(ErrOutput, 'DLT.Temp: could not delete ', pDir, ' -- ', LastError);
+end;
+
+class function TDLTemp.Remnant(const pDir: string): string;
+begin
+  Result:= '';
+  if not TDirectory.Exists(pDir) then Exit;
+  var Items: TArray<string>:= TDirectory.GetFileSystemEntries(pDir, TSearchOption.soAllDirectories, nil);
+  var Root: string:= IncludeTrailingPathDelimiter(pDir);
+  var Names: TArray<string>;
+  SetLength(Names, Min(Length(Items), REMNANT_NAMES));
+  for var I: Integer:= 0 to High(Names) do
+  begin
+    Names[I]:= ExtractRelativePath(Root, Items[I]);
+    if TDirectory.Exists(Items[I]) then Names[I]:= IncludeTrailingPathDelimiter(Names[I]);
+  end;
+  Result:= string.Join(', ', Names);
+  if Length(Items) > REMNANT_NAMES then Result:= Result + Format(' +%d more', [Length(Items) - REMNANT_NAMES]);
+end;
+
+class function TDLTemp.ScheduleDeleteAfterExit(const pDir: string): Boolean;
+var
+  Si: TStartupInfo;
+  Pi: TProcessInformation;
+begin
+  var Exe: string:= GetModuleName(0);
+  var CmdLine: string:= Format('"%s" %s %d "%s"', [Exe, CLEANUP_SWITCH, GetCurrentProcessId, ExcludeTrailingPathDelimiter(pDir)]);
+  UniqueString(CmdLine);
+  Si:= Default(TStartupInfo);
+  Si.cb:= SizeOf(Si);
+  { Break away from a job a battery may wrap us in: the cleaner must outlive this process. }
+  Result:= CreateProcess(PChar(Exe), PChar(CmdLine), nil, nil, False,
+    DETACHED_PROCESS or CREATE_NO_WINDOW or CREATE_BREAKAWAY_FROM_JOB, nil, PChar(ExtractFileDir(pDir)), Si, Pi);
+  if not Result then
+    Result:= CreateProcess(PChar(Exe), PChar(CmdLine), nil, nil, False, DETACHED_PROCESS or CREATE_NO_WINDOW, nil,
+      PChar(ExtractFileDir(pDir)), Si, Pi);
+  if Result then
+  begin
+    CloseHandle(Pi.hThread);
+    CloseHandle(Pi.hProcess);
+  end;
+end;
+
+class function TDLTemp.HandleCleanupCommandLine(out pExitCode: Integer): Boolean;
+begin
+  pExitCode:= 0;
+  Result:= (ParamCount >= CLEANUP_DIR_ARG) and SameText(ParamStr(1), CLEANUP_SWITCH);
+  if not Result then Exit;
+  var Pid: Cardinal:= StrToUIntDef(ParamStr(2), 0);
+  var Dir: string:= ParamStr(CLEANUP_DIR_ARG);
+  if (Pid = 0) or (PidOfRunName(ExtractFileName(ExcludeTrailingPathDelimiter(Dir))) <> Pid) then
+  begin
+    pExitCode:= 1; { never delete a folder that is not this pid's run root }
+    Exit;
+  end;
+  var H: THandle:= OpenProcess(SYNCHRONIZE, False, Pid);
+  if H <> 0 then
+    try
+      WaitForSingleObject(H, CLEANUP_WAIT_MS);
+    finally
+      CloseHandle(H);
+    end;
+  pExitCode:= if DeleteTree(Dir) then 0 else 1;
+end;
+
+{ True for a run-id name yyyymmdd-hhnnss-<pid> (NewRunId); backup-2024 or a tool's work-12345 is not one }
+function IsRunIdName(const pName: string): Boolean;
+const
+  DATE_LEN = 8;
+  TIME_END = 15; { the 0-based index of the second dash }
+begin
+  Result:= (Length(pName) > TIME_END + 1) and (pName[DATE_LEN + 1] = '-') and (pName[TIME_END + 1] = '-');
+  for var I: Integer:= 1 to Length(pName) do
+    if Result and (I <> DATE_LEN + 1) and (I <> TIME_END + 1) then Result:= CharInSet(pName[I], ['0'..'9']);
+end;
+
+class function TDLTemp.SweepStale(const pBase: string; pMinAgeSec: Integer): Integer;
+begin
+  Result:= 0;
+  if not TDirectory.Exists(pBase) then Exit;
+  for var Dir: string in TDirectory.GetDirectories(pBase) do
+  begin
+    { REVFIX-166: a shared DLTESTER_TEMP holds other folders that end in -<digits>; only a DLTester run root is ours }
+    if not IsRunIdName(ExtractFileName(Dir)) or not TFile.Exists(TPath.Combine(Dir, DLT_RUN_MARKER)) then Continue;
+    var Pid: Cardinal:= PidOfRunName(ExtractFileName(Dir));
+    if Pid = 0 then Continue; { not a run root }
+    if (Pid = GetCurrentProcessId) or PidAlive(Pid) then Continue;
+    var AgeSec: Double:= (Now - TDirectory.GetCreationTime(Dir)) * SEC_PER_DAY;
+    if AgeSec < pMinAgeSec then Continue;
+    if DeleteTree(Dir) then Inc(Result);
+  end;
+end;
+
+class function TDLTemp.BeginRun: TDLTempRun;
+begin
+  TMonitor.Enter(GLock);
+  try
+    if GRun <> nil then Exit(GRun);
+    CaptureOriginalEnv;
+    var Base: string:= DefaultBase;
+    TDirectory.CreateDirectory(Base);
+    SweepStale(Base, DLT_STALE_RUN_SEC);
+    GRun:= TDLTempRun.Create(Base, NewRunId, GetEnvironmentVariable('DLTESTER_KEEP_TEMP') = '1');
+    var Tmp: string:= TPath.Combine(GRun.Root, 'tmp');
+    SetEnvironmentVariable('TEMP', PChar(Tmp));
+    SetEnvironmentVariable('TMP', PChar(Tmp));
+    SetEnvironmentVariable('DRAGLINT_TEMP', PChar(Tmp));
+    Result:= GRun;
+  finally
+    TMonitor.Exit(GLock);
+  end;
+end;
+
+class function TDLTemp.Run: TDLTempRun;
+begin
+  Result:= BeginRun;
+end;
+
+class function TDLTemp.EndRun: Integer;
+begin
+  TMonitor.Enter(GLock);
+  try
+    if GRun = nil then Exit(-1);
+    try
+      { Out of the tree first: a process cwd inside the root would pin it. }
+      if not SetCurrentDir(GRun.Base) then Writeln(ErrOutput, 'DLT.Temp: could not leave the run root (cwd) -- its delete may be refused');
+      RestoreEnvVar('TEMP', GOrigTemp);
+      RestoreEnvVar('TMP', GOrigTmp);
+      RestoreEnvVar('DRAGLINT_TEMP', GOrigDlTemp);
+      Result:= GRun.EndRun;
+      if (Length(GRun.Kept) = 0) and TDirectory.Exists(GRun.Root) then
+        if ScheduleDeleteAfterExit(GRun.Root) then
+          Writeln(ErrOutput, 'DLT.Temp: the run root is still held by this process; a cleaner deletes it after exit')
+        else
+          Writeln(ErrOutput, 'DLT.Temp: could not start the exit cleaner; the next run sweeps ', GRun.Root, ' after 1 h');
+    finally
+      FreeAndNil(GRun);
+    end;
+  finally
+    TMonitor.Exit(GLock);
+  end;
+end;
+
+class function TDLTemp.NewTestDir(const pFixture, pTest: string): string;
+begin
+  Result:= Run.NewTestDir(pFixture, pTest);
+end;
+
+initialization
+  GLock:= TObject.Create;
+
+finalization
+  TDLTemp.EndRun;
+  GLock.Free;
+
+end.

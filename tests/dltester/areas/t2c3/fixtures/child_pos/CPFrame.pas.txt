@@ -1,0 +1,18 @@
+unit CPFrame;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, LibB;
+
+type
+  TCPFrame = class(TFrame)
+    fq: TFDTable;
+    fz: TFDTable;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.

@@ -1,0 +1,28 @@
+unit ChLeaf;
+
+interface
+
+uses
+  System.Classes, ChMid2, ChLibOld;
+
+type
+  TChLeaf = class(TChMid2)
+    Q2: TOldQ;
+  public
+    function Read: string;
+  end;
+
+implementation
+
+uses
+  ChHelper;
+
+{$R *.dfm}
+
+function TChLeaf.Read: string;
+begin
+  Q1.SqlText:= Q1.SqlText + Stamp;
+  Result:= Q1.SqlText + '/' + Q2.SqlText;
+end;
+
+end.

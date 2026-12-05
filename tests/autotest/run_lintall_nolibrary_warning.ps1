@@ -6,10 +6,13 @@
 [CmdletBinding()]
 param([string]$Exe = '',
       [string]$WorkDir = "$env:TEMP\drag-lint-fix165-nolib-$PID")
-if (-not $Exe) { $Exe = "$PSScriptRoot\..\..\third_party\dll-win64\drag-lint.exe" }
+if (-not $Exe) { $Exe = & "$PSScriptRoot\lib\RunnerDefaultExe.ps1" }   # 1.66: DRAGLINT_EXE, this tree's dll-win64, else its own Debug build
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot\g8-common.ps1"
 if (-not (Test-Path $Exe)) { Write-Host "FATAL: exe not found: $Exe" -ForegroundColor Red; exit 2 }
+# 1.66: RunnerDefaultExe now picks this tree's dll-win64, whose drag-lint.json names the platform library -- with it the
+# "no platform library" warning is correctly absent, so the guard must drive a copy with NO manifest beside it.
+. "$PSScriptRoot\lib\HermeticEngine.ps1"; $Exe = Get-HermeticEngine $Exe   # no machine drag-lint.json
 New-Item -ItemType Directory -Force $WorkDir | Out-Null
 try {
   $src = Join-Path $WorkDir 'src'

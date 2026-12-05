@@ -1326,11 +1326,12 @@ Check 'check 9: --help flag set is populated' ($helpSet.Count -gt 100) `
 # RepoOrmVerb reads ALL its flags for all four ORM subs, so a flag a sub does not consume is exempt BY NAME below;
 # the exemption is two-way asserted (still read, still undocumented) so it cannot rot into a suppression list.
 $RepoVerbFlagExempt = [ordered]@{
-  'gen-orm'             = @('--client-dir', '--include-edited', '--overwrite-edited', '--save-form', '--server-dir')   # update-orm / gen-dataservice only; --include-edited adopt-regions only (1.65)
-  'gen-dataservice'     = @('--include-edited', '--overwrite-edited')                              # update-orm only (--code-dir documented in 1.61: base-unit search folder); --include-edited adopt-regions only
-  'update-orm'          = @('--include-edited')                                                    # adopt-regions only (1.65 ORMT-B)
-  'upgrade-orm-headers' = @('--client-dir', '--db', '--include-edited', '--library-db', '--overwrite-edited', '--save-form', '--server-dir')  # reads no index / regions
-  'adopt-regions'       = @('--db', '--library-db', '--overwrite-edited', '--save-form')         # 1.65 ORMT-B: RepoOrmVerb reads them for every sub; adopt-regions compares against the generator, no index, no rewrite
+  'gen-orm'             = @('--client-dir', '--fix-callers', '--include-edited', '--overwrite-edited', '--save-form', '--server-dir', '--tests-dir')   # update-orm / gen-dataservice only; --include-edited adopt-regions only (1.65); --fix-callers upgrade-orm-headers only (1.66); --tests-dir gen-orm-tests only (1.66 ORMT2-C, also on the four lines below)
+  'gen-dataservice'     = @('--fix-callers', '--include-edited', '--overwrite-edited', '--tests-dir')             # update-orm only (--code-dir documented in 1.61: base-unit search folder); --include-edited adopt-regions only
+  'update-orm'          = @('--fix-callers', '--include-edited', '--tests-dir')                                   # adopt-regions only (1.65 ORMT-B); --fix-callers upgrade-orm-headers only (1.66 ORMT2-D)
+  'upgrade-orm-headers' = @('--client-dir', '--include-edited', '--library-db', '--overwrite-edited', '--save-form', '--server-dir', '--tests-dir')  # reads no regions; --db only with --fix-callers (1.66 ORMT2-D, documented)
+  'adopt-regions'       = @('--db', '--fix-callers', '--library-db', '--overwrite-edited', '--save-form', '--tests-dir')         # 1.65 ORMT-B: RepoOrmVerb reads them for every sub; adopt-regions compares against the generator, no index, no rewrite
+  'gen-orm-tests'       = @('--client-dir', '--code-dir', '--db', '--fix-callers', '--include-edited', '--library-db', '--no-manifest', '--overwrite-edited', '--run-dir', '--save-form', '--server-dir')  # 1.66 ORMT2-C: writes DUnitX test units from the repository only (--tests-dir); every other sub's flag is read by RepoOrmVerb, not used
 }
 $repoSrcs = [ordered]@{}
 foreach ($rf in @(Get-ChildItem -LiteralPath (Join-Path $Repo 'src\cli') -Filter 'DRagLint.CLI.Repo*.pas' -File | Sort-Object Name)) { $repoSrcs[$rf.Name] = [IO.File]::ReadAllText($rf.FullName) }
@@ -1346,12 +1347,12 @@ $rvfStale = @(foreach ($ev in $RepoVerbFlagExempt.Keys) { foreach ($ef in $RepoV
   if (-not ($stillRead -and $stillUndoc)) { "$ev $ef" } } })
 Check 'check 9b: every exemption is still read and still undocumented' ($rvfStale.Count -eq 0) "stale exemption(s): $($rvfStale -join '; ')"
 # POSITIVE CONTROL: plant a flag read in RepoOrmVerb (in memory) -- the derivation must surface it for all five ORM
-# verbs (1.65: + adopt-regions) and the comparison must name it as undocumented. A check that cannot go red here is vacuous.
+# verbs (1.65: + adopt-regions; 1.66: + gen-orm-tests, now six) and the comparison must name it as undocumented. A check that cannot go red here is vacuous.
 $planted = [ordered]@{}; foreach ($k in $repoSrcs.Keys) { $planted[$k] = $repoSrcs[$k] }
 $planted['DRagLint.CLI.Repo.pas'] = $repoSrcs['DRagLint.CLI.Repo.pas'].Replace("Opt.Tables:= CommandLineValue('--table', '');", "Opt.Tables:= CommandLineValue('--table', ''); Opt.Zz:= CommandLineValue('--zz-planted-flag', '');")
 $plantedMissing = @(Get-UndocumentedRepoVerbFlags (Get-CommandLineFlagVerbs $planted) $helpText $RepoVerbFlagExempt)
 Check 'check 9b CONTROL: a planted CommandLineValue(''--zz-planted-flag'') is reported undocumented for gen-orm' `
-  (($plantedMissing -contains 'gen-orm --zz-planted-flag') -and ($plantedMissing.Count -eq $rvfMissing.Count + 5)) `
+  (($plantedMissing -contains 'gen-orm --zz-planted-flag') -and ($plantedMissing -contains 'gen-orm-tests --zz-planted-flag') -and ($plantedMissing.Count -eq $rvfMissing.Count + 6)) `
   "planted run reported: $($plantedMissing -join '; ') (the plant did not apply, or the check is blind to it)"
 
 # --- F0: the exe is a BUILT ARTIFACT; source and exe must agree --------------

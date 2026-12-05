@@ -1,0 +1,18 @@
+inherited ChildForm: TChildForm
+  inherited btnA: TSrcA
+    Caption = 'child'
+  end
+  inherited pnl: TBox
+    inherited btnN: TSrcA
+      Caption = 'n2'
+    end
+  end
+  object btnOwn: TSrcA
+    Caption = 'own'
+  end
+  inline frm1: TMyFrame
+    inherited fbtn: TSrcA
+      Caption = 'f2'
+    end
+  end
+end

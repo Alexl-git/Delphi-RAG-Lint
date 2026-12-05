@@ -61,7 +61,7 @@ Every verb prints a dry-run diff (`new` / `changed` / `unchanged` per file, then
 |---|---|---|
 | `gen-orm` | `--code-dir` | new `i<T>.PAS` + `u<T>.PAS` per table (`--table T,...`; empty = every table) |
 | `update-orm` | `--code-dir` [`--server-dir`] [`--client-dir`] | ONLY the lines inside the `{$REGION 'DB-RAD <id>'}` regions of the existing units; every other byte, line ends included, is kept. A missing file or a table without `FIELD_KIND = 1` rows is skipped and named |
-| `upgrade-orm-headers` | `--code-dir` | one time (1.54): in the existing `u<T>.PAS`, the generated text AROUND regions 4 / 6 (`if not (Source is T) then inherited else with Source as T do`) becomes `if Source is not T then inherited else`, and the `StreamSize` / `ByteTemp` locals of `Reader` go when nothing uses them; in each `i<T>.PAS` + `u<T>.PAS` pair the generated `AssignI` becomes the overloaded `Assign` (below), both units or neither. Only the exact generated shape is recognised, in any layout; a hand-edited header or pair is listed as `skipped` and left alone, and every remaining call of `AssignI` in the units under `--code-dir` is listed as `file(line)` and never edited |
+| `upgrade-orm-headers` | `--code-dir` [`--fix-callers --db <index>`] | one time (1.54): in the existing `u<T>.PAS`, the generated text AROUND regions 4 / 6 (`if not (Source is T) then inherited else with Source as T do`) becomes `if Source is not T then inherited else`, and the `StreamSize` / `ByteTemp` locals of `Reader` go when nothing uses them; in each `i<T>.PAS` + `u<T>.PAS` pair the generated `AssignI` becomes the overloaded `Assign` (below), both units or neither. Only the exact generated shape is recognised, in any layout; a hand-edited header or pair is listed as `skipped` and left alone, and every remaining call of `AssignI` in the units under `--code-dir` is listed as `file(line)` and, without `--fix-callers` (below), never edited |
 | `gen-dataservice` | `--server-dir` `--client-dir` | new `u<T>_SERVER.PAS` + `u<T>_CLIENT.PAS` and the two DI container units; prints `add to project:` per new file |
 
 `update-orm` pairs region markers by id with a Pascal scan (1.53.1; 1.54 reads `DLFR n` as `DB-RAD n`). A region whose id it does not
@@ -104,6 +104,21 @@ still updates the other regions of the unit, lists it as
   `WARNING: <file>: region <id> is hand-edited ...  Overwrite it with the generated code? YES overwrite / NO keep it for now [y/N]`.
   A pipe, a file or no console (a script, an agent, the IDE menu command) never waits: the region is kept and refused.
 
+### Hand code in a region without a hash (1.66, ORM redo T3)
+
+A marker without a hash cannot tell a hand edit by its hash, so `update-orm` reads the body line by line. A line is
+generator output when (1) it appears in the generated body under the OrmLegacyForm equivalences (identifier case, `pX`
+parameters, `end; // procedure` tails, autodoc lines, `QRYLoad` / `FQryLoad` field names, `[Inject]` spellings; the
+statement may be wrapped differently), or (2) it is one of the named TableTools line forms of that region
+(`ORM_LEGACY_LINE_FORMS`: `/// Summary here` placeholders, `fX:= X;` in 4, `X:= fX;` in 6, `fX:= Value.X;` in 5,
+`GetZNAME` / `SetZNAME`, the `if STmp <> '' then ...` key check of 8 / 9, `Result:= QRYLoad.RecordCount > 0;`, the
+client key guards and `CL-NEXTID` line). Any other line -- a hand statement, a changed string, a hand comment -- is hand
+code: the region is kept byte for byte (still without a hash) and listed as
+`<file>: REFUSED region <id>, hand code in a region without a hash (<n> line(s) no generator form writes, the first: <line>); kept -- --overwrite-edited <id> overwrites it`.
+`--overwrite-edited` and the console question decide it like a hand-edited region. Before 1.66 such a region was
+overwritten without a word. A column whose type changed or that left the repository also shows up here: review it, then
+`--overwrite-edited`.
+
 A kept region counts as REFUSED for the exit code on purpose: the run left generated code stale, and a script must see
 that. An intact region of an older generation (its hash matches its body) is overwritten as before.
 
@@ -141,6 +156,23 @@ implementation header. The `i` and `u` unit of a table are converted as a pair o
 compile); a pair with a hand-edited side stays and is listed. Comment lines (`//`, `///`) are not code, so the
 autodoc blocks that name `AssignI` do not matter, but their `cref` / `seealso` text keeps the old name until the next
 autodoc run. Calls of `AssignI` in hand code are listed as `file(line)` and are yours to change to `Assign`.
+
+### --fix-callers (1.66, T5)
+
+`repo upgrade-orm-headers --code-dir <folder> --fix-callers --db <index>` also rewrites the CALLS: every call of
+`AssignI` that the index resolves onto the `Tmc<T>` / `Imc<T>` of a pair that ends converted (receiver type, or the
+`AssignI` it calls: `query find-callers --name AssignI --receiver-type`) becomes `Assign`, in any file of the indexed
+project (SERVER, CLIENT), not only under `--code-dir`. Only the letter `I` goes; every other byte stays. Left alone:
+a call on another class that happens to have an `AssignI`, a call on a table that is not converted (not in
+`--table`, or its pair is hand-edited), and a call whose receiver type the index does not know (counted in one
+`skipped --fix-callers: ...` line). The dry run lists each rewrite under its file as `caller L:C AssignI -> Assign (TmcT)`
+(`--json`: `caller_fixes`); calls still left are listed as before.
+
+Index the calling project BEFORE the upgrade (after it the calls no longer resolve). Each site is checked against the file:
+when a file no longer reads `AssignI(` where the index has the call, no call in that file is rewritten and each site is
+listed as stale (reindex and run again). A site that already reads `Assign(` counts as done, so a second run writes
+nothing. `--fix-callers` without `--db` (or on another sub-verb) exits 1. Test: `tests\autotest\run_v166_ORMT2_D.ps1`
+(the rewritten fixture compiles and runs; the same upgrade without `--fix-callers` does not compile).
 Measured on a copy of ORM3 `COMMON\OBJECTS` (132 repository tables): 264 units (132 pairs) converted; the three calls of `AssignI` in `uPLANLIST` are listed;
 8 notes are the unrelated `Reader` ones; a second run writes nothing.
 
@@ -150,6 +182,49 @@ built from the row (`Column CAUSLIST.NAME ("Cause").`), and `Remarks here` is dr
 together; region 11 declares its own local; a new unit's `uses` lists exactly what its text needs (a column type
 added later may need its unit added by hand: the compiler names it). The text needs Delphi 13 (`is not`; inline
 `var` alone needs 10.3).
+
+### Binary stream: BinWrite / BinRead (regions 18 / 19, 1.66)
+
+Every `u<T>.PAS` gets the two overrides the ORM3 Binary object format calls (`TMicObjectBase.WriteTo` / `ReadFrom` with
+`msfBinary`): region 18 declares `BinWrite(AWriter: TMicBinaryWriter)` and `BinRead(AReader: TMicBinaryReader)` in the
+protected section, region 19 implements them. `BinWrite` makes one `TMicBinaryWriter` call per column in the order of
+region 1 (by name); `BinRead` is its mirror: strings, byte arrays, lists, streams and pictures pass the column name
+(the reader names it in its error), lists / streams / pictures are filled in place, `TDate` / `TTime` / `TDateTime`
+travel as a `Double`. An enumeration is ONE byte (`AWriter.Write(fX.ToByte)` / `TX.FromByte(AReader.ReadByte)`, owner
+ruling 2026-12-03), whatever its `FIELD_AS_TYPE`. No locals, no RTTI, no MStreams, no logging. The unit names
+`uMicBinaryStream` (ORM3 `COMMON`).
+
+`update-orm` inserts the pair into a unit that predates it: region 18 behind region 16 (else behind the `AssignTo`
+declaration), region 19 behind region 17 (else behind the end of `Initialize`), and `, uMicBinaryStream` behind the last
+unit of the interface uses clause. A class that declares `BinWrite` / `BinRead` itself (the hand prototype in ORM3
+`uFOLDERS` / `uINSPRSLT`), a missing anchor or a uses clause with a compiler directive or a path gets nothing (a comment there,
+such as ORM3's `, //MscTypes,`, does not count); the run
+lists `skipped <file>: regions 18 / 19 not inserted: <why>` (not a REFUSED, the exit code is unchanged).
+Field order is wire format: a column added, removed or renamed changes it -- deploy SERVER and CLIENT together.
+Test: `tests\autotest\run_v166_ORMT2_A.ps1` (golden regions in `tests\fieldrepo\ormgen\golden\`, round trip
+`tests\fieldrepo\ormgen\OrmBinRun.dpr`).
+
+### Round-trip tests: `repo gen-orm-tests` (1.66)
+
+`drag-lint repo gen-orm-tests --repo <r> --tests-dir <folder> [--table A,B] [--apply] [--no-backup]` writes one DUnitX
+unit per table, `Test.BinRoundTrip.<T>.pas`, for the test project to list (the run prints `add to project: <file>`).
+Dry run unless `--apply`, like `gen-orm`; an unchanged unit is not written. Each unit fills every stored column of
+`Tmc<T>` (each column with a value of its own, characters above 127 in strings and lists), sends the object through
+`BinWrite` and `BinRead` (regions 18 / 19) and compares the two objects column by column; `FirstDiff` names the first
+column that differs, in `BinWrite` order. Four tests per table: `FilledRoundTrip` (equal, whole stream read),
+`DefaultsOverwriteFilled` (an object at its `Initialize` defaults read over a filled one), `TruncatedStreamRaises` (one
+byte short raises) and `FirstDiffNamesEachColumn` (the control: each column changed on its own is the one `FirstDiff`
+names, so the comparison cannot pass vacuously). A table without a stored column gets `NoStoredColumnStreamsNothing`.
+A picture is compared by the bytes `TPicture.SaveToStream` gives (what the writer sends); a timestamp field by field.
+The test reaches the protected `BinWrite` / `BinRead` through a class of its own, so it also runs against the hand
+prototype of `uFOLDERS` / `uINSPRSLT`. A table with a column whose type has no Binary form gets no unit: the run lists
+`skipped <file>: column <C> has no Binary form (VAR_TYPE <V>); ...` (its `u<T>` does not compile either).
+The unit names `uMicBinaryStream`, `u<T>` and, for an enumeration, `MSCTYPES`. An enumeration is filled with `High` and
+changed to `Low` by the control, so a one-value enumeration fails `FirstDiffNamesEachColumn`.
+Since 1.66 regions 10 / 11 write and read a `TDate` / `TTime` column through `TDateTime(fX)`: without the cast
+`WriteB(fX)` is ambiguous between the `Double` and `TDateTime` overloads of MStreams (E2251) and `Read(fX)` matches none
+(E2250). Test: `tests\autotest\run_v166_ORMT2_C.ps1` (golden `tests\fieldrepo\ormgen\golden\Test.BinRoundTrip.BINALL.golden.txt`,
+DUnitX runner `tests\fieldrepo\ormgen\OrmBinTestsRun.dpr`).
 
 `--save-form legacy|current` picks how region 9 (Save) binds its parameters. `legacy` (the default) is the form
 the ORM3 units carry (TableTools before 2026-05-19): the `FIELD_AS_TYPE` accessor (`.AsString`, `.AsInteger`, ...),

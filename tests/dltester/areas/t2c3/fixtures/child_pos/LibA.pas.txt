@@ -1,0 +1,23 @@
+unit LibA;
+
+interface
+
+uses
+  System.Classes;
+
+type
+  TTable = class(TComponent)
+  end;
+
+  TStringField = class(TComponent)
+  private
+    FFieldName: string;
+    FDisplayLabel: string;
+  published
+    property FieldName: string read FFieldName write FFieldName;
+    property DisplayLabel: string read FDisplayLabel write FDisplayLabel;
+  end;
+
+implementation
+
+end.

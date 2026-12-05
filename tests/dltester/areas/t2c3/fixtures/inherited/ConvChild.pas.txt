@@ -1,0 +1,16 @@
+unit ConvChild;
+
+interface
+
+uses
+  Classes, Forms, LibA, ConvBase;
+
+type
+  TConvChild = class(TConvBase)
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.

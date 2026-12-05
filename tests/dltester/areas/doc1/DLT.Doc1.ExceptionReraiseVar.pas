@@ -6,8 +6,7 @@ unit DLT.Doc1.ExceptionReraiseVar;
 interface
 
 uses
-  DUnitX.TestFramework,
-  DLT.Doc1.Util;
+  DUnitX.TestFramework;
 
 type
   /// <summary>document resolves `raise E` through the enclosing `on E: T do` handler and drops unresolvable variable raises (run_doc_exception_reraise_var.ps1 twin).</summary>
@@ -69,7 +68,7 @@ type
 implementation
 
 uses
-  System.SysUtils,
+  DLT.Doc1.Util,
   DLT.WorkDir,
   System.RegularExpressions;
 

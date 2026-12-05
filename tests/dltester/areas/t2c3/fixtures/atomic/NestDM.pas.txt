@@ -1,0 +1,27 @@
+unit NestDM;
+
+interface
+
+uses
+  System.Classes, LibA;
+
+type
+  TNestDM = class(TDataModule)
+    tbl: TSrcTable;
+    tblID: TSrcField;
+    tblName: TSrcField;
+    tbl2: TSrcTable;
+    tbl2ID: TSrcField;
+    procedure Touch;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TNestDM.Touch;
+begin
+  tbl.Caption := tblID.Caption + tbl2ID.Caption;
+end;
+
+end.

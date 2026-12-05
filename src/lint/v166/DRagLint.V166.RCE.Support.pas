@@ -1,0 +1,470 @@
+unit DRagLint.V166.RCE.Support;
+
+{ Wave v166 (1.66) lane RC-E -- text helpers shared by the two rule units DRagLint.V166.RCE1 and DRagLint.V166.RCE2.
+  Every helper works on ONE routine at a time: the routine's body text, and the same text with comments and
+  string-literal contents blanked (DRagLint.V165.RCA.MaskCode, length-preserving, so an offset in the masked text
+  is an offset in the raw text). No index is read here. }
+interface
+
+uses
+  System.SysUtils
+  , System.Generics.Collections
+  , System.RegularExpressions
+  , TreeSitter
+  , DRagLint.Core.Model
+  ;
+
+type
+  /// <summary>A 1-based inclusive character range of a text.</summary>
+  TRceSpan = record
+    /// <summary>First character (1-based).</summary>
+    First: Integer;
+    /// <summary>Last character (1-based, inclusive); First - 1 for an empty range.</summary>
+    Last: Integer;
+  end;
+
+  /// <summary>One routine of a unit: its header, its declarations and its body, raw and masked.</summary>
+  TRceRoutine = record
+    /// <summary>Header text (the routine's name and parameters).</summary>
+    Header: string;
+    /// <summary>Everything of the routine before its body (header, local var / const sections).</summary>
+    Decl: string;
+    /// <summary>The body (begin .. end), raw.</summary>
+    Body: string;
+    /// <summary>The body with comments and string-literal contents blanked; same length as Body.</summary>
+    Masked: string;
+    /// <summary>1-based source line of the first character of Body.</summary>
+    BodyLine: Integer;
+  end;
+
+  /// <summary>One object of a .dfm: name, class, parent and the properties written directly on it.</summary>
+  TRceDfmObj = class
+  public
+    /// <summary>Component name.</summary>
+    Name: string;  // dl:ok public-field@bc8e -- REVIEWED 2026-12-03 v166 RC-E: passive parse-result holder, no invariant to protect
+    /// <summary>Class name of the object.</summary>
+    Cls: string;  // dl:ok public-field@a3d2 -- REVIEWED 2026-12-03 v166 RC-E: passive parse-result holder, no invariant to protect
+    /// <summary>Index of the parent object in TRceDfm.Objs, -1 for the root.</summary>
+    Parent: Integer;  // dl:ok public-field@15d3 -- REVIEWED 2026-12-03 v166 RC-E: passive parse-result holder, no invariant to protect
+    /// <summary>Property values by lower-case dotted name (Properties.OnChange); strings keep their quotes.</summary>
+    Props: TDictionary<string, string>;  // dl:ok public-field@a9f1 -- REVIEWED 2026-12-03 v166 RC-E: passive parse-result holder, no invariant to protect
+    /// <summary>Constructor: an empty object description.</summary>
+    constructor Create;
+    /// <summary>Frees the property table.</summary>
+    destructor Destroy; override;
+  end;
+
+  /// <summary>A text-format .dfm read as a flat object list (no binary .dfm, no inherited-form merge).</summary>
+  /// <remarks>Owns its objects. Not thread-safe.</remarks>
+  TRceDfm = class
+  public
+    /// <summary>Every object in file order, the root first.</summary>
+    Objs: TObjectList<TRceDfmObj>;  // dl:ok public-field@dfbe -- REVIEWED 2026-12-03 v166 RC-E: passive parse-result holder, no invariant to protect
+    /// <summary>Constructor: an empty list.</summary>
+    constructor Create;
+    /// <summary>Frees the objects.</summary>
+    destructor Destroy; override;
+    /// <summary>Reads the .dfm that sits next to a unit.</summary>
+    /// <param name="AUnitPath">Path of the .pas.</param>
+    /// <returns>The parsed form, or nil when there is no text-format .dfm beside the unit. The caller frees it.</returns>
+    class function LoadBeside(const AUnitPath: string): TRceDfm; static;
+    /// <summary>Finds a handler name bound to an event of an object.</summary>
+    /// <param name="AIndex">Object index.</param>
+    /// <param name="AEvent">Lower-case dotted property name, e.g. oncalcfields.</param>
+    /// <returns>The handler name, '' when the event is not bound.</returns>
+    function Handler(AIndex: Integer; const AEvent: string): string;
+  end;
+
+/// <summary>Every routine of a unit that has a body, in source order.</summary>
+/// <param name="ASrc">The bytes the tree was parsed from.</param>
+/// <param name="ARoot">Root of the parse tree.</param>
+/// <returns>The routines; empty when none.</returns>
+function RceRoutines(const ASrc: TBytes; const ARoot: TTSNode): TArray<TRceRoutine>;
+
+/// <summary>Source line of an offset in a routine's body.</summary>
+/// <param name="ARoutine">The routine.</param>
+/// <param name="AOffset">1-based offset into ARoutine.Body.</param>
+/// <returns>The 1-based source line.</returns>
+function RceLine(const ARoutine: TRceRoutine; AOffset: Integer): Integer;
+
+/// <summary>Builds a finding on one line.</summary>
+/// <param name="AFile">File path.</param>
+/// <param name="ARule">Rule id.</param>
+/// <param name="ASeverity">Severity text.</param>
+/// <param name="AMsg">Message.</param>
+/// <param name="ALine">1-based line.</param>
+/// <returns>The finding (column 1).</returns>
+function RceFinding(const AFile, ARule, ASeverity, AMsg: string; ALine: Integer): TLintFinding;
+
+/// <summary>Index of the bracket that closes the one at AOpen.</summary>
+/// <param name="AMasked">Masked text.</param>
+/// <param name="AOpen">1-based index of a ( or [.</param>
+/// <returns>The closing index; 0 when unbalanced.</returns>
+function RceClose(const AMasked: string; AOpen: Integer): Integer;
+
+/// <summary>Splits the text between two brackets at the top-level commas.</summary>
+/// <param name="AMasked">Masked text.</param>
+/// <param name="AOpen">Index of the opening bracket.</param>
+/// <param name="AClose">Index of the closing bracket.</param>
+/// <returns>One trimmed span per argument.</returns>
+function RceArgs(const AMasked: string; AOpen, AClose: Integer): TArray<TRceSpan>;
+
+/// <summary>Last character of the statement that starts at AStart.</summary>
+/// <param name="AMasked">Masked text.</param>
+/// <param name="AStart">1-based index of the statement's first character.</param>
+/// <returns>Index of the last character of the statement (the one before its ; or closing end).</returns>
+function RceStmtEnd(const AMasked: string; AStart: Integer): Integer;
+
+/// <summary>The chain of statement lists that encloses an offset.</summary>
+/// <param name="AMasked">Masked text.</param>
+/// <param name="AOffset">1-based offset.</param>
+/// <returns>Ids joined as "0/3/7/"; a text whose path starts with another's is in the same list or nested below it.</returns>
+function RcePath(const AMasked: string; AOffset: Integer): string;
+
+/// <summary>The type text a name is declared with in a piece of declaration text.</summary>
+/// <param name="ADecl">Declaration text (a routine's Decl, or a whole masked unit).</param>
+/// <param name="AName">The identifier.</param>
+/// <returns>The type name; '' when not declared there.</returns>
+function RceDeclType(const ADecl, AName: string): string;
+
+/// <summary>Text of a capture group that may not have taken part in the match.</summary>
+/// <param name="AMatch">The match.</param>
+/// <param name="AIndex">Group number (1-based).</param>
+/// <returns>The group's text; '' when the group did not match (Delphi's group list stops at the last matched group).</returns>
+function RceGroup(const AMatch: TMatch; AIndex: Integer): string;
+
+/// <summary>Copies a span out of a text.</summary>
+/// <param name="AText">The text.</param>
+/// <param name="ASpan">The 1-based inclusive span.</param>
+/// <returns>The characters of the span.</returns>
+function RceCopy(const AText: string; const ASpan: TRceSpan): string;
+
+implementation
+
+uses
+  System.Classes
+  , System.IOUtils
+  , System.Math
+  , System.StrUtils
+  , DRagLint.V151.CMP.Support
+  , DRagLint.V165.RCA
+  ;
+
+const
+  N_ROUTINE = 'defProc';
+  F_BODY = 'body';
+  F_HEADER = 'header';
+  RX_OPTS = [roIgnoreCase];
+  TOKEN_BLOCK = '\b(begin|try|case|asm|record|repeat|end|until|else|except|finally)\b';
+  TOKEN_STMT = '\b(begin|try|case|asm|record|repeat|end|until|else|except|finally)\b|[;()]';
+
+function RceRoutines(const ASrc: TBytes; const ARoot: TTSNode): TArray<TRceRoutine>;
+begin
+  var LOut: TList<TRceRoutine> := TList<TRceRoutine>.Create;
+  var LDefs: TList<TTSNode> := TList<TTSNode>.Create;
+  try
+    CmpCollect(ARoot, N_ROUTINE, LDefs);
+    for var D: TTSNode in LDefs do
+    begin
+      var LBody: TTSNode := D.ChildByField(F_BODY);
+      if LBody.IsNull then Continue;
+      var R: TRceRoutine := Default(TRceRoutine);
+      R.Body := CmpText(ASrc, LBody);
+      R.Masked := MaskCode(R.Body);
+      R.BodyLine := Integer(LBody.StartPoint.Row) + 1;
+      var LHeader: TTSNode := D.ChildByField(F_HEADER);
+      if not LHeader.IsNull then R.Header := CmpText(ASrc, LHeader);
+      var LAll: string := CmpText(ASrc, D);
+      var LAt: Integer := LAll.LastIndexOf(R.Body);
+      R.Decl := if LAt >= 0 then Copy(LAll, 1, LAt) else R.Header;
+      LOut.Add(R);
+    end;
+    Result := LOut.ToArray;
+  finally
+    LDefs.Free;
+    LOut.Free;
+  end;
+end;
+
+function RceLine(const ARoutine: TRceRoutine; AOffset: Integer): Integer;
+begin
+  Result := ARoutine.BodyLine;
+  for var I: Integer := 1 to Min(AOffset - 1, Length(ARoutine.Masked)) do
+    if ARoutine.Masked[I] = #10 then Inc(Result);
+end;
+
+function RceFinding(const AFile, ARule, ASeverity, AMsg: string; ALine: Integer): TLintFinding;
+begin
+  Result := Default(TLintFinding);
+  Result.RuleId := ARule;
+  Result.Severity := ASeverity;
+  Result.Message := AMsg;
+  Result.FilePath := AFile;
+  Result.StartLine := ALine;
+  Result.StartCol := 1;
+  Result.EndLine := ALine;
+  Result.EndCol := 2;
+end;
+
+function RceClose(const AMasked: string; AOpen: Integer): Integer;
+begin
+  Result := 0;
+  var LDepth: Integer := 0;
+  for var I: Integer := AOpen to Length(AMasked) do
+    if CharInSet(AMasked[I], ['(', '[']) then
+      Inc(LDepth)
+    else if CharInSet(AMasked[I], [')', ']']) then
+    begin
+      Dec(LDepth);
+      if LDepth = 0 then Exit(I);
+    end;
+end;
+
+function RceArgs(const AMasked: string; AOpen, AClose: Integer): TArray<TRceSpan>;
+begin
+  var LOut: TList<TRceSpan> := TList<TRceSpan>.Create;
+  try
+    var LDepth: Integer := 0;
+    var LFrom: Integer := AOpen + 1;
+    for var I: Integer := AOpen + 1 to AClose do
+    begin
+      var C: Char := AMasked[I];
+      if CharInSet(C, ['(', '[']) then Inc(LDepth)
+      else if CharInSet(C, [')', ']']) and (I < AClose) then Dec(LDepth);
+      if ((C = ',') and (LDepth = 0)) or (I = AClose) then
+      begin
+        var S: TRceSpan;
+        S.First := LFrom;
+        S.Last := I - 1;
+        while (S.First <= S.Last) and (AMasked[S.First] <= ' ') do Inc(S.First);
+        while (S.Last >= S.First) and (AMasked[S.Last] <= ' ') do Dec(S.Last);
+        LOut.Add(S);
+        LFrom := I + 1;
+      end;
+    end;
+    Result := LOut.ToArray;
+  finally
+    LOut.Free;
+  end;
+end;
+
+function IsOpener(const ATok: string): Boolean;
+begin
+  Result := MatchStr(ATok, ['begin', 'try', 'case', 'asm', 'record', 'repeat']);
+end;
+
+function RceStmtEnd(const AMasked: string; AStart: Integer): Integer;
+begin
+  Result := Length(AMasked);
+  var LFirst: TMatch := TRegEx.Match(Copy(AMasked, AStart, MaxInt), '^\s*(\w+)', RX_OPTS);
+  var LIsIf: Boolean := LFirst.Success and SameText(LFirst.Groups[1].Value, 'if');
+  var LDepth: Integer := 0;
+  var LParen: Integer := 0;
+  var LRx: TRegEx := TRegEx.Create(TOKEN_STMT, RX_OPTS);
+  var M: TMatch := LRx.Match(AMasked, AStart);
+  while M.Success do
+  begin
+    var LTok: string := LowerCase(M.Value);
+    if LTok = '(' then Inc(LParen)
+    else if LTok = ')' then Dec(LParen)
+    else if IsOpener(LTok) then Inc(LDepth)
+    else if LParen > 0 then
+    begin
+      // inside an argument list only block words count (an anonymous method body)
+      if (LTok = 'end') or (LTok = 'until') then Dec(LDepth);
+    end
+    else if LTok = ';' then
+    begin
+      if LDepth <= 0 then Exit(M.Index - 1);
+    end
+    else if (LTok = 'end') or (LTok = 'until') then
+    begin
+      if LDepth <= 0 then Exit(M.Index - 1);
+      Dec(LDepth);
+      if LDepth = 0 then
+      begin
+        // the statement was a block: it ends with this end
+        var LRest: TMatch := TRegEx.Match(Copy(AMasked, M.Index + M.Length, MaxInt), '^\s*else\b', RX_OPTS);
+        if not (LIsIf and LRest.Success) then Exit(M.Index + M.Length - 1);
+      end;
+    end
+    else if (LTok = 'except') or (LTok = 'finally') then
+    begin
+      if LDepth <= 0 then Exit(M.Index - 1);
+    end
+    else if (LTok = 'else') and (LDepth <= 0) and not LIsIf then
+      Exit(M.Index - 1);
+    M := M.NextMatch;
+  end;
+end;
+
+function RcePath(const AMasked: string; AOffset: Integer): string;
+begin
+  var LStack: TList<Integer> := TList<Integer>.Create;
+  var LKinds: TList<string> := TList<string>.Create;
+  try
+    var LNext: Integer := 1;
+    LStack.Add(0);
+    LKinds.Add('root');
+    var M: TMatch := TRegEx.Match(AMasked, TOKEN_BLOCK, RX_OPTS);
+    while M.Success and (M.Index < AOffset) do
+    begin
+      var LTok: string := LowerCase(M.Value);
+      if (LTok = 'end') or (LTok = 'until') then
+      begin
+        if LStack.Count > 1 then
+        begin
+          LStack.Delete(LStack.Count - 1);
+          LKinds.Delete(LKinds.Count - 1);
+        end;
+      end
+      else if (LTok = 'except') or (LTok = 'finally') or ((LTok = 'else') and (LKinds[LKinds.Count - 1] = 'case')) then
+      begin
+        LStack[LStack.Count - 1] := LNext;
+        Inc(LNext);
+      end
+      else if LTok <> 'else' then
+      begin
+        LStack.Add(LNext);
+        LKinds.Add(LTok);
+        Inc(LNext);
+      end;
+      M := M.NextMatch;
+    end;
+    Result := '';
+    for var Id: Integer in LStack do Result := Result + IntToStr(Id) + '/';
+  finally
+    LKinds.Free;
+    LStack.Free;
+  end;
+end;
+
+function RceDeclType(const ADecl, AName: string): string;
+begin
+  Result := '';
+  var M: TMatch := TRegEx.Match(ADecl, '(?<![\w.])' + TRegEx.Escape(AName) + '\b\s*(?:,\s*\w+\s*)*:\s*(\w[\w.]*)', RX_OPTS);
+  if M.Success then Result := M.Groups[1].Value;
+end;
+
+function RceGroup(const AMatch: TMatch; AIndex: Integer): string;
+begin
+  Result := '';
+  if AIndex < AMatch.Groups.Count then Result := AMatch.Groups[AIndex].Value;
+end;
+
+function RceCopy(const AText: string; const ASpan: TRceSpan): string;
+begin
+  Result := Copy(AText, ASpan.First, ASpan.Last - ASpan.First + 1);
+end;
+
+constructor TRceDfmObj.Create;
+begin
+  inherited Create;
+  Props := TDictionary<string, string>.Create;
+end;
+
+destructor TRceDfmObj.Destroy;
+begin
+  Props.Free;
+  inherited Destroy;
+end;
+
+constructor TRceDfm.Create;
+begin
+  inherited Create;
+  Objs := TObjectList<TRceDfmObj>.Create(True);
+end;
+
+destructor TRceDfm.Destroy;
+begin
+  Objs.Free;
+  inherited Destroy;
+end;
+
+function TRceDfm.Handler(AIndex: Integer; const AEvent: string): string;
+begin
+  Result := '';
+  var LValue: string;
+  if (AIndex >= 0) and (AIndex < Objs.Count) and Objs[AIndex].Props.TryGetValue(AEvent, LValue) and TRegEx.IsMatch(LValue, '^[A-Za-z_]\w*$') then
+    Result := LValue;
+end;
+
+class function TRceDfm.LoadBeside(const AUnitPath: string): TRceDfm;
+const
+  RX_OBJECT = '^(?:object|inherited|inline)\s+(\w+)\s*:\s*(\w+)';
+  RX_PROP = '^([\w.]+)\s*=\s*(.*)$';
+begin
+  Result := nil;
+  var LPath: string := ChangeFileExt(AUnitPath, '.dfm');
+  if not FileExists(LPath) then Exit;
+  var LLines: TArray<string> := TFile.ReadAllLines(LPath);
+  if (Length(LLines) = 0) or not TRegEx.IsMatch(LLines[0], '^\s*(object|inherited|inline)\s', RX_OPTS) then Exit;
+  var LDfm: TRceDfm := TRceDfm.Create;
+  try
+    var LStack: TList<Integer> := TList<Integer>.Create;
+    try
+      var I: Integer := 0;
+      while I < Length(LLines) do
+      begin
+        var L: string := Trim(LLines[I]);
+        Inc(I);
+        var MO: TMatch := TRegEx.Match(L, RX_OBJECT, RX_OPTS);
+        if MO.Success then
+        begin
+          var LObj: TRceDfmObj := TRceDfmObj.Create;
+          LObj.Name := MO.Groups[1].Value;
+          LObj.Cls := MO.Groups[2].Value;
+          LObj.Parent := -1;
+          for var K: Integer := LStack.Count - 1 downto 0 do
+            if LStack[K] >= 0 then
+            begin
+              LObj.Parent := LStack[K];
+              Break;
+            end;
+          LDfm.Objs.Add(LObj);
+          LStack.Add(LDfm.Objs.Count - 1);
+        end
+        else if SameText(L, 'item') then
+          LStack.Add(-1)
+        else if (L = 'end') or (L = 'end>') then
+        begin
+          if LStack.Count > 0 then LStack.Delete(LStack.Count - 1);
+        end
+        else
+        begin
+          var MP: TMatch := TRegEx.Match(L, RX_PROP);
+          if MP.Success then
+          begin
+            var LVal: string := Trim(MP.Groups[2].Value);
+            var LKey: string := LowerCase(MP.Groups[1].Value);
+            if (LStack.Count > 0) and (LStack[LStack.Count - 1] >= 0) then
+              LDfm.Objs[LStack[LStack.Count - 1]].Props.AddOrSetValue(LKey, LVal);
+            var LCloser: Char := #0;
+            if (LVal <> '') and (LVal[1] = '(') then LCloser := ')'
+            else if (LVal <> '') and (LVal[1] = '{') then LCloser := '}';
+            var LLast: Char := #0;
+            if LVal <> '' then LLast := LVal[Length(LVal)];
+            // a multi-line value: a ( list or a { binary block runs to the line that ends with the closer;
+            // a string continued with + runs while the line ends with +
+            var LOpen: Boolean := ((LCloser <> #0) and (LLast <> LCloser)) or (LLast = '+');
+            while LOpen and (I < Length(LLines)) do
+            begin
+              var LNextLine: string := Trim(LLines[I]);
+              Inc(I);
+              LLast := if LNextLine <> '' then LNextLine[Length(LNextLine)] else #0;
+              LOpen := if LCloser <> #0 then LLast <> LCloser else LLast = '+';
+            end;
+          end;
+        end;
+      end;
+    finally
+      LStack.Free;
+    end;
+    Result := LDfm;
+    LDfm := nil;
+  finally
+    LDfm.Free;
+  end;
+end;
+
+end.

@@ -1,0 +1,16 @@
+unit BinChild;
+
+interface
+
+uses
+  Classes, Forms, LibA, BinMid;
+
+type
+  TBinChild = class(TBinMid)
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.

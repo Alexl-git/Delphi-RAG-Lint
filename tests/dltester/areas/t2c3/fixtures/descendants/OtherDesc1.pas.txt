@@ -1,0 +1,17 @@
+unit OtherDesc1;
+
+interface
+
+uses
+  Classes, Forms, LibA;
+
+type
+  TDesc1 = class(TFrame)
+    btnX: TSrcA;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.

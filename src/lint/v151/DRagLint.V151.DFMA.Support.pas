@@ -612,6 +612,10 @@ function LastSegment(const AName: string): string;
 /// </remarks>
 function MakeFinding(const ARule, APath: string; ALine, ACol: Integer; const ASeverity, AMessage: string): TLintFinding;
 
+/// <summary>Forgets the run-level .dpr caches: the store -> .dpr-paths map (keyed by the store's address) and the parsed .dpr files.</summary>
+/// <remarks>1.66 INPROC: an in-process host opens a new store where an old one lived; DRagLint.CLI.Run calls this after every command. Not thread-safe.</remarks>
+procedure ResetDfmaRunCaches;
+
 implementation
 
 uses
@@ -1444,6 +1448,12 @@ begin
   except  // dl:ok bare-except@c2fd -- REVIEWED 2026-11-14 v151 DFM-A: unreadable or unparseable file means the rule stays silent: no finding beats a false finding
     AInfo:= Default(TDprInfo);
   end;
+end;
+
+procedure ResetDfmaRunCaches;
+begin
+  GStoreDpr.Clear;
+  GDprCache.Clear;
 end;
 
 function StoreDprPaths(const AStore: ISymbolStore): TArray<string>;

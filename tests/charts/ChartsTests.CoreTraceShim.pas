@@ -456,11 +456,11 @@ begin
     Assert.AreEqual(F[FLD_C], Got, Row);
   end;
   { Test-InShimCondition: columns are 1-based }
-  var Syn:= Lines(SYN);
+  var SynRaw:= Lines(SYN);
   for var Row in INCOND_ROWS do
   begin
     var F:= Fields(Row);
-    var G:= GuardConditionFromLines(Syn, Syn, StrToInt(F[0]), 1);
+    var G:= GuardConditionFromLines(SynRaw, SynRaw, StrToInt(F[0]), 1);
     Assert.AreEqual(F[FLD_D], BoolToStr(InShimCondition(G, StrToInt(F[1]), StrToInt(F[FLD_C])), True), Row);
   end;
 end;

@@ -31,8 +31,15 @@
   migrate by contract -- the verb exists to write the index. `unaudited` entries
   carry the same read-shaped defect the three fixed verbs had, or have not been
   audited; they are listed so this guard is green for the work that IS done and
-  red for the work that is undone AGAIN. Each fix removes its line. The list
-  may only shrink.
+  red for the work that is undone AGAIN. Each fix removes its line: the
+  unaudited part may only shrink (it is empty since 2026-09-16). The list GROWS
+  only by a deliberate `writes:` line naming the index it writes TO, with a
+  runner that pins it. 1.66 grew it 11 -> 12 (REVFIX-166 records this; the old
+  text said "may only shrink"): OutlineFreshParse migrates the schema of its own
+  throw-away temp DB, never a caller's --db. Its positive control is
+  run_v166_TAILS_outline_namesake.ps1: every --db file hashes the same before
+  and after the outline, the temp DB is SEEN created in a private TEMP and is
+  gone afterwards, and a real index of the same DB does change the hash.
 
   A TEXT SCAN CANNOT READ COMMENTS. A `.Migrate` inside a comment attributes to
   its routine like any other; if that routine is not listed the guard goes red,
@@ -78,6 +85,7 @@ $exempt = [ordered]@{
   'DoReconcileProject'    = 'writes: reconcile-project --apply'
   'DoSelfTestRecreate'    = 'writes: self-test over its own fixture db'
   'DoTestStoreFreshness'  = 'writes: self-test over its own fixture db'
+  'OutlineFreshParse'     = 'writes: schema of a throw-away temp db (outline of a path no index holds, 1.66 TAILS166-G); deleted before it returns, never a real index'
   'DoDocFactsSelfTest'    = 'writes: self-test over its own fixture db'
   # -- NO unaudited ENTRIES REMAIN. All 14 read-shaped verbs that migrated a   --
   # -- caller-supplied --db became OpenReadOnlyStore + StaleDbRefusesRun on     --

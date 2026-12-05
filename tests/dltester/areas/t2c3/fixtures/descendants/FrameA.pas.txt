@@ -1,0 +1,17 @@
+unit FrameA;
+
+interface
+
+uses
+  Classes, Forms, LibA;
+
+type
+  TFrameA = class(TFrame)
+    fx: TSrcA;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.

@@ -14,13 +14,12 @@ uses
 
 type
   /// <summary>run_fix_project.ps1 twin.</summary>
-  [TestFixture]
+  [TestFixture]  // dl:ok god-class@45ce, high-response@45ce -- REVIEWED 2026-12-04 INT-166: DUnitX fixture -- one test per runner check over shared arrange helpers (INPROC added the per-reset cases); splitting it would split one twin across classes; REVIEWED 2026-12-04 INT-166: DUnitX fixture -- the response set is the sum of short arrange/run/assert scenarios over the same helpers
   [Category('fix')]
   TDLFixProjectTest = class
   strict private
     FWork: string;
     FDb: string;
-    FDbNo: Integer;
     FReport: string;
     FA: string;
     FB: string;
@@ -119,9 +118,7 @@ begin
   for var F: string in [FA + '.bak', FB + '.bak'] do
     if TFile.Exists(F) then
       TFile.Delete(F);  // dl:ok stat-gated-destructive@46de -- REVIEWED 2026-12-03 DTEST1b: reset of a scratch file in a private work folder; a failed stat only skips a reset the next write replaces
-  Inc(FDbNo);  // the in-process engine keeps the previous index open, so every reset gets its own file
-  FDb:= TPath.Combine(FWork, 'proj' + IntToStr(FDbNo) + '.sqlite');
-  TFX.Index(FWork, FDb, FWork);
+  TFX.Index(FWork, FDb, FWork);  // the same index file every reset: 1.66 INPROC closes it after each in-process run
 end;
 
 function TDLFixProjectTest.RowFor(const pUnit: string; out pRow: TFixRow): Boolean;

@@ -188,7 +188,10 @@ begin
     vNames := vGen.TableNames;
     Check('L1 table names ordered', (Length(vNames) = 2) and (vNames[0] = 'LINE$ITEM') and (vNames[1] = 'ORDERS'),
       string.Join(',', vNames));
-    vText := 'unit uORDERS;'#13#10 + Region('1', '    junk'#13#10) + Region('7', '') + Region('9', 'old'#13#10);
+    { 1.66 ORMT2-E: a region without a hash is regenerated when its body is generator output -- here an older
+      generation without STATUS; hand text in it is kept (L6c) }
+    vText := 'unit uORDERS;'#13#10 + Region('1', '    fID : Int64;'#13#10'    fNAME : string;'#13#10) + Region('7', '') +
+      Region('9', '      if Obj.ID <= 0 then'#13#10'        Obj.ID:= NextID;'#13#10);
     vOut := vGen.UpdateRegions(vText, 'ORDERS', False, vCount);
     Check('L2 three regions found', vCount = 3, IntToStr(vCount));
     { field list: FIELD_KIND 1 only, calculated left out, ordered by FIELD_NAME: ID, NAME, STATUS }
@@ -217,6 +220,13 @@ begin
     Check('L6b current form: .Value and Set1Byte',
       (Pos('      QRYSave.Params[1].Value:= Obj.NAME ;', vBody) > 0) and
       (Pos('      Set1Byte(QRYSave.Params[2], Obj.STATUS.ToByte);', vBody) > 0), vBody);
+    { positive control (1.66 ORMT2-E): the same regions holding hand text and no hash are kept byte for byte and named }
+    vOut := vGen.UpdateRegions('unit uORDERS;'#13#10 + Region('1', '    junk'#13#10) + Region('9', 'old'#13#10), 'ORDERS', False, vCount);
+    Check('L6c hand text in regions 1 and 9 without a hash: kept byte for byte',
+      (RegionBody(vOut, '1') = '    junk'#13#10) and (RegionBody(vOut, '9') = 'old'#13#10), vOut);
+    Check('L6d and named with their lines', (Length(vGen.KeptForeign) = 2) and (string.Join(',', vGen.KeptEdited) = '1,9') and
+      (vGen.KeptForeign[0].Id + ':' + string.Join(',', vGen.KeptForeign[0].Lines) = '1:junk') and
+      (vGen.KeptForeign[1].Id + ':' + string.Join(',', vGen.KeptForeign[1].Lines) = '9:old'), string.Join(',', vGen.KeptEdited));
     { composite key without generator, '$' table }
     vText := Region('CL-NEXTID', '') + Region('9', '') + Region('2', '');
     vOut := vGen.UpdateRegions(vText, 'LINE$ITEM', True, vCount);
@@ -278,7 +288,8 @@ begin
       not RegionBody(vGen.UpdateRegions(Region('11', ''), 'LINE$ITEM', False, vCount), '11').Contains('var EnumByte'));
     pRepo.ExecSQL('INSERT INTO DL_FIELDS_INFO (TABLE_NAME, FIELD_NAME, VAR_TYPE, FIELD_AS_TYPE, FIELD_KIND, ISCALCULATED) VALUES (''NOCOL'', ''C'', ''string'', ''AsString'', 1, 1)');
     try
-      vOut := vGen.UpdateRegions(Region('4', 'x'#13#10) + Region('6', 'x'#13#10) + Region('11', 'x'#13#10), 'NOCOL', False, vCount);
+      { stamped regions of an older generation (1.66 ORMT2-E: 'x' without a hash is hand text and kept) }
+      vOut := vGen.UpdateRegions(HRegion('4', 'x'#13#10) + HRegion('6', 'x'#13#10) + HRegion('11', 'x'#13#10), 'NOCOL', False, vCount);
       Check('C3 no stored column: empty regions, no unused local', vOut = HRegion('4', '') + HRegion('6', '') + HRegion('11', ''), vOut);
     finally
       pRepo.ExecSQL('DELETE FROM DL_FIELDS_INFO WHERE TABLE_NAME = ''NOCOL''');
@@ -328,8 +339,9 @@ var
 begin
   vGen := TOrmGenerator.Create(pRepo);
   try
-    { LF-only lines, a tab, trailing blanks and no final line end outside the regions }
-    vText := 'unit uORDERS;'#10'  x := 1;  '#9#10 + '  {$REGION ''DB-RAD 4''}'#10'stale'#10 +
+    { LF-only lines, a tab, trailing blanks and no final line end outside the regions; 1.66 ORMT2-E: the old body is
+      TableTools output (its with-form line), so the region without a hash is regenerated }
+    vText := 'unit uORDERS;'#10'  x := 1;  '#9#10 + '  {$REGION ''DB-RAD 4''}'#10'      fID:= ID;'#10 +
       '  {$ENDREGION ''DB-RAD 4''}'#10'end.';
     vOut := vGen.UpdateRegions(vText, 'ORDERS', False, vCount);
     vWant := '      var LSource:= TmcORDERS(Source);'#13#10 +
@@ -347,7 +359,7 @@ begin
     Check('B3 no region counted', vCount = 0);
     { 1.55 UPDORM (owner 2026-11-26): a region whose id update-orm does not generate is hand code, kept byte for
       byte; the known regions of the unit are still updated. TableTools emptied such a region (1.53.1 refused the unit). }
-    vText := Region('99', 'keep?'#13#10) + Region('4', 'stale'#13#10);
+    vText := Region('99', 'keep?'#13#10) + Region('4', '      fID:= ID;'#13#10);
     vWant := Region('99', 'keep?'#13#10) + Updated(Region('4', ''));
     CheckText('B4 unknown region id: kept as it is, region 4 updated', Updated(vText), vWant);
     Check('B4a only region 4 is counted', vCount = 1, IntToStr(vCount));
@@ -362,7 +374,7 @@ begin
     CheckText('B4f an unknown id whose marker shares its line is kept', Updated(vText), vText);
     vText := '{$REGION ''DB-RAD 99''}'#13#10'hand'#13#10'{$ENDREGION ''DB-RAD 98''}'#13#10;
     CheckText('B4g two unknown ids on one pair: kept', Updated(vText), vText);
-    vText := '{$REGION ''DB-RAD 99''}'#13#10'hand'#13#10 + Region('4', 'stale'#13#10) + 'hand2'#13#10'{$ENDREGION ''DB-RAD 99''}'#13#10;
+    vText := '{$REGION ''DB-RAD 99''}'#13#10'hand'#13#10 + Region('4', '      fID:= ID;'#13#10) + 'hand2'#13#10'{$ENDREGION ''DB-RAD 99''}'#13#10;
     vWant := '{$REGION ''DB-RAD 99''}'#13#10'hand'#13#10 + Updated(Region('4', '')) + 'hand2'#13#10'{$ENDREGION ''DB-RAD 99''}'#13#10;
     CheckText('B4h a known region inside an unknown one: updated, the hand code around it kept', Updated(vText), vWant);
     { an unknown id still refuses where a KNOWN region's bounds or content depend on it }
@@ -387,19 +399,25 @@ begin
     Refused('B14 a conditional ends inside', '{$IFDEF X}'#13#10'{$REGION ''DB-RAD 1''}'#13#10'x'#13#10'{$ENDIF}'#13#10'{$ENDREGION ''DB-RAD 1''}'#13#10, 'conditional');
     Refused('B14b an $ELSE inside', '{$IFDEF X}'#13#10'{$REGION ''DB-RAD 1''}'#13#10'x'#13#10'{$ELSE}'#13#10'{$ENDREGION ''DB-RAD 1''}'#13#10'{$ENDIF}'#13#10, 'conditional');
     Refused('B15 a comment left open', Region('1', '') + '{ x', 'has no end');
-    vText := '{$IFDEF X}'#13#10 + Region('15', '{$IFDEF Y}a{$ELSE}b{$ENDIF}'#13#10) + '{$ENDIF}'#13#10;
+    { a stamped region of an older generation is regenerated; 1.66 ORMT2-E: without a hash the conditional is hand code (B14d) }
+    vText := '{$IFDEF X}'#13#10 + HRegion('15', '{$IFDEF Y}a{$ELSE}b{$ENDIF}'#13#10) + '{$ENDIF}'#13#10;
     CheckText('B14c a whole conditional inside, and around (control)', Updated(vText), '{$IFDEF X}'#13#10 + HRegion('15', '') + '{$ENDIF}'#13#10);
+    vText := '{$IFDEF X}'#13#10 + Region('15', '{$IFDEF Y}a{$ELSE}b{$ENDIF}'#13#10) + '{$ENDIF}'#13#10;
+    CheckText('B14d the same region without a hash: not refused, kept byte for byte', Updated(vText), vText);
+    Check('B14e and named', string.Join(',', vGen.KeptEdited) = '15', string.Join(',', vGen.KeptEdited));
     { copies that are not regions }
     vText := '(*'#13#10 + Region('1', 'old'#13#10) + '*)'#13#10;
     CheckText('B16 a region in a block comment is text', Updated(vText), vText);
     vText := 's := '''''''#13#10 + Region('1', 'old'#13#10) + '  '''''';'#13#10;
     CheckText('B17 a region in a multi-line string is text', Updated(vText), vText);
-    vText := '{$REGION ''DB-RAD 15''}'#13#10'(*'#13#10'{$ENDREGION ''DB-RAD 15''}'#13#10'*)'#13#10'x'#13#10'{$ENDREGION ''DB-RAD 15''}'#13#10'hand'#13#10;
+    { stamped with the hash of its body (1.66 ORMT2-E: without one, 'x' is hand text and the region is kept) }
+    vText := '(*'#13#10'{$ENDREGION ''DB-RAD 15''}'#13#10'*)'#13#10'x'#13#10;
+    vText := '{$REGION ''DB-RAD 15 hash=' + HashOf(vText) + '''}'#13#10 + vText + '{$ENDREGION ''DB-RAD 15''}'#13#10'hand'#13#10;
     CheckText('B18 the end in a comment is not the end', Updated(vText), '{$REGION ''DB-RAD 15 hash=' + HashOf('') + '''}'#13#10'{$ENDREGION ''DB-RAD 15''}'#13#10'hand'#13#10);
     vText := '{$REGION ''DB-RAD''}'#13#10'hand'#13#10'{$ENDREGION}'#13#10'{$REGION ''DB-RADIUS''}'#13#10'hand'#13#10'{$ENDREGION ''DB-RADIUS''}'#13#10;
     CheckText('B19 DB-RAD without an id, another word: hand regions', Updated(vText), vText);
     { DLFR n is DB-RAD n, never by prefix }
-    CheckText('B20 DLFR n', Updated(Region('4', 'old'#13#10).Replace('DB-RAD', 'DLFR')), Updated(Region('4', '')).Replace('DB-RAD', 'DLFR'));
+    CheckText('B20 DLFR n', Updated(Region('4', '      fID:= ID;'#13#10).Replace('DB-RAD', 'DLFR')), Updated(Region('4', '')).Replace('DB-RAD', 'DLFR'));
     Check('B20b counted', vCount = 1, IntToStr(vCount));
     Check('B20c control: region 4 is not empty', Updated(Region('4', '')) <> Region('4', ''));
     vText := '{$REGION ''DLFR 2a hash=0123456789abcdef''}'#13#10'keep'#13#10'{$ENDREGION ''DLFR 2a''}'#13#10'{$REGION ''DLFR 2a''}'#13#10'keep'#13#10'{$ENDREGION ''DLFR 2a''}'#13#10 +
@@ -407,9 +425,19 @@ begin
     CheckText('B21 the other DLFR regions are untouched', Updated(vText), vText);
     Check('B21b line by line too', not IsOrmRegionStart('{$REGION ''DLFR 2a hash=0123456789abcdef''}', vOut) and not IsOrmRegionStart('{$REGION ''DLFR 2a''}', vOut) and
       IsOrmRegionStart('{$REGION ''DLFR 2''}', vOut) and (vOut = '2') and IsOrmRegionEnd('{$ENDREGION ''DLFR CL-KEY''}') and not IsOrmRegionEnd('{$ENDREGION ''DLFR 2a''}'));
-    CheckText('B22 mixed spellings of the ends are fine', Updated('{$REGION ''DB-RADa 15''}'#13#10'x'#13#10'{$ENDREGION ''DB-RAD 15''}'#13#10), '{$REGION ''DB-RADa 15 hash=' + HashOf('') + '''}'#13#10'{$ENDREGION ''DB-RAD 15''}'#13#10);
-    { 1.55 UPDORM Q2: the hash of each numbered region }
-    CheckText('H1 a legacy marker without a hash: overwritten and stamped', Updated(Region('4', 'stale'#13#10)), HRegion('4', vBody4));
+    CheckText('B22 mixed spellings of the ends are fine', Updated('{$REGION ''DB-RADa 15 hash=' + HashOf('x'#13#10) + '''}'#13#10'x'#13#10'{$ENDREGION ''DB-RAD 15''}'#13#10),
+      '{$REGION ''DB-RADa 15 hash=' + HashOf('') + '''}'#13#10'{$ENDREGION ''DB-RAD 15''}'#13#10);
+    { 1.55 UPDORM Q2: the hash of each numbered region; 1.66 ORMT2-E: a legacy body is regenerated only when it is
+      generator output (here the TableTools with-form lines), hand text in it is kept and named }
+    CheckText('H1 a legacy marker without a hash over generator output: overwritten and stamped',
+      Updated(Region('4', '      fID:= ID;'#13#10'      fNAME:= NAME;'#13#10)), HRegion('4', vBody4));
+    CheckText('H1b a legacy marker without a hash over a hand line: kept byte for byte', Updated(Region('4', '      fID:= ID;'#13#10'stale'#13#10)),
+      Region('4', '      fID:= ID;'#13#10'stale'#13#10));
+    Check('H1c and named with the hand line only', (Length(vGen.KeptForeign) = 1) and (vGen.KeptForeign[0].Id = '4') and
+      (string.Join(',', vGen.KeptForeign[0].Lines) = 'stale') and (string.Join(',', vGen.KeptEdited) = '4'), string.Join(',', vGen.KeptEdited));
+    vGen.OverwriteEdited := ['4'];
+    CheckText('H1d OverwriteEdited 4: the hand line is overwritten and stamped', Updated(Region('4', '      fID:= ID;'#13#10'stale'#13#10)), HRegion('4', vBody4));
+    vGen.OverwriteEdited := nil;
     CheckText('H2 a stamped, intact region: a second run changes nothing', Updated(HRegion('4', vBody4)), HRegion('4', vBody4));
     Check('H2b nothing kept', Length(vGen.KeptEdited) = 0);
     CheckText('H3 an intact region of an older generation: overwritten', Updated(HRegion('4', 'stale'#13#10)), HRegion('4', vBody4));
@@ -424,7 +452,10 @@ begin
     CheckText('H4 a hand-edited region is kept byte for byte', Updated(vText), vText);
     Check('H4b and named', (Length(vGen.KeptEdited) = 1) and (vGen.KeptEdited[0] = '4'), string.Join(',', vGen.KeptEdited));
     Check('H4c control: the edit is real', vText <> HRegion('4', vBody4));
-    CheckText('H5 a hand-edited region beside a legacy one: that one updated', Updated(vText + Region('15', 'x'#13#10)), vText + HRegion('15', ''));
+    { 1.66 ORMT2-E: the legacy one holds generator output (the TableTools with-form line of region 6) }
+    vWant := vText + Updated(Region('6', ''));
+    CheckText('H5 a hand-edited region beside a legacy one: that one updated', Updated(vText + Region('6', '      ID:= fID;'#13#10)), vWant);
+    Check('H5b control: region 6 was regenerated', not vWant.Contains('ID:= fID;'), vWant);
     vGen.OverwriteEdited := ['5'];
     CheckText('H6 OverwriteEdited of another id: still kept', Updated(vText), vText);
     vGen.OverwriteEdited := ['4'];
@@ -629,6 +660,51 @@ begin
   end;
 end;
 
+{ v166 ORMGEN6 (owner Q2, approved 2026-12-03): Writer / Reader of a Tmc<T> data class were one
+  `Result:= Result and AStream.X(f)` per column, so cyclomatic / cognitive complexity grew with the table (each `and`
+  counts). The `and` moved into StreamOut / StreamIn (unit uMicStreamFields, planned once): the routines are flat,
+  and each helper is the old line exactly -- no stream call once pOk is False, else pOk:= the call's result. }
+procedure TestFlatStreamRoutines;
+const
+  WIDE_COLUMNS = 70;
+var
+  LConn: TFDConnection;
+  LFile, LText, LBody: string;
+  LPlan: TArray<TOrmFileChange>;
+begin
+  LFile := TPath.Combine(GDir, 'flatstream.dlrepo');
+  if not DeleteFile(LFile) and TFile.Exists(LFile) then
+    raise EInOutError.Create('cannot remove ' + LFile);
+  CreateRepository(LFile);
+  LConn := OpenRepository(LFile, False);
+  try
+    AddRow(LConn, 'FLAT', 'ID', 'Int64', 'AsLargeInt', True, '');
+    for var I: Integer := 1 to WIDE_COLUMNS do
+      AddRow(LConn, 'FLAT', Format('C%d', [I]), 'string', 'AsString', False, '');
+    LPlan := PlanGenOrm(LConn, TPath.Combine(GDir, 'FLAT'), ['FLAT'], FixedGuid);
+    LText := PlansText(LPlan);
+    LBody := TRegEx.Match(LText, '(?s)function TmcFLAT\.Writer\(.*?\nend;').Value;
+    Check('FS1 Writer holds no `and`: one StreamOut per column', (LBody <> '') and not TRegEx.IsMatch(LBody, '\band\b') and
+      LBody.Contains('  StreamOut(Result, AStream, fC70);') and LBody.Contains('  StreamOut(Result, AStream, fID);'), LBody);
+    LBody := TRegEx.Match(LText, '(?s)function TmcFLAT\.Reader\(.*?\nend;').Value;
+    Check('FS2 Reader holds no `and`: one StreamIn per column', (LBody <> '') and not TRegEx.IsMatch(LBody, '\band\b') and
+      LBody.Contains('  StreamIn(Result, AStream, fC1);'), LBody);
+    Check('FS3 gen-orm plans the helper unit once, after the table units', (Length(LPlan) = 3) and
+      LPlan[2].FileName.EndsWith('uMicStreamFields.PAS', True), KindsOf(LPlan));
+    LBody := if Length(LPlan) = 3 then LPlan[2].NewText else '';
+    Check('FS4 each helper is the old line: no call once pOk is False, else pOk:= the call',
+      LBody.Contains('procedure StreamOut(var pOk: Boolean; pStream: TABZMemoryStream; const pValue: string);'#13#10 +
+        'begin'#13#10'  if pOk then'#13#10'    pOk:= pStream.WriteB(pValue);'#13#10'end;') and
+      LBody.Contains('procedure StreamIn(var pOk: Boolean; pStream: TABZMemoryStream; var pValue: Int64);'#13#10 +
+        'begin'#13#10'  if pOk then'#13#10'    pOk:= pStream.Read(pValue);'#13#10'end;'), LBody);
+    Check('FS5 the data unit names uMicStreamFields in its uses', TRegEx.IsMatch(LText, '(?s)unit uFLAT;.*?uMicStreamFields.*?implementation'));
+    ApplyOrmChanges(LPlan, True);
+    LPlan := PlanGenOrm(LConn, TPath.Combine(GDir, 'FLAT'), ['FLAT'], FixedGuid);
+    Check('FS6 an existing helper unit is kept, not planned again', Length(LPlan) = 2, KindsOf(LPlan));
+  finally
+    LConn.Free;
+  end;
+end;
 procedure TestPlans(pRepo: TFDConnection);
 var
   vCode, vSrv, vCli: string;
@@ -645,17 +721,30 @@ begin
       TDirectory.Delete(vText, True);
   { gen-orm into an empty folder: 4 new files }
   vPlan := PlanGenOrm(pRepo, vCode, [], FixedGuid);
-  Check('P1 gen-orm plans 4 new files', (Length(vPlan) = 4) and (vPlan[0].Kind = ockNew), KindsOf(vPlan));
-  Check('P2 interface unit header', (Length(vPlan) = 4) and vPlan[2].NewText.StartsWith('unit iORDERS;'), Copy(vPlan[2].NewText, 1, 40));
-  Check('P3 pinned GUID in interface', (Length(vPlan) = 4) and (Pos('[''{11111111-2222-3333-4444-555555555555}'']', vPlan[2].NewText) > 0));
+  Check('P1 gen-orm plans 4 new files + v166 uMicStreamFields', (Length(vPlan) = 5) and (vPlan[0].Kind = ockNew), KindsOf(vPlan));
+  Check('P2 interface unit header', (Length(vPlan) = 5) and vPlan[2].NewText.StartsWith('unit iORDERS;'), Copy(vPlan[2].NewText, 1, 40));
+  Check('P3 pinned GUID in interface', (Length(vPlan) = 5) and (Pos('[''{11111111-2222-3333-4444-555555555555}'']', vPlan[2].NewText) > 0));
   Check('P4 dry-run diff of a new file is all +', OrmChangeDiff(vPlan[0]).Contains('@@ new file,'));
   vWritten := ApplyOrmChanges(vPlan, True);
-  Check('P5 apply writes 4', vWritten = 4, IntToStr(vWritten));
+  Check('P5 apply writes 5', vWritten = 5, IntToStr(vWritten));
   Check('P6 written text is the planned text', TFile.ReadAllText(vPlan[0].FileName) = vPlan[0].NewText);
   { gen-dataservice: 2 tables x (server, client) + 2 DI units }
   vPlan := PlanGenDataService(pRepo, vSrv, vCli, []);
   Check('P7 gen-dataservice plans 8 files (6 + the two base units, v159 ORMGEN2 S4)', Length(vPlan) = 8, KindsOf(vPlan));
   Check('P8 server DI lists uORDERS_SERVER', (Length(vPlan) = 8) and vPlan[4].NewText.Contains('  uORDERS_SERVER,'));
+  { v166 ORMGEN6: the server DI unit swallowed every registration error (SafeRegister: try .. except on E: Exception
+    do ;) although each registration is already guarded by HasService; one flat RegisterOnce call per service now,
+    so a wrong registration raises at start-up and RegisterDependenciesServer stays at cyclomatic 1 }
+  Check('P8a server DI has no SafeRegister and no except handler',
+    (Length(vPlan) = 8) and not vPlan[4].NewText.Contains('SafeRegister') and not vPlan[4].NewText.Contains('except'),
+    vPlan[4].NewText);
+  Check('P8b server DI registers ORDERS through RegisterOnce (service, per-thread) and (object, transient)',
+    (Length(vPlan) = 8) and
+    vPlan[4].NewText.Contains('  RegisterOnce(TypeInfo(IDataService<ImcORDERS>), TypeInfo(TDataService_ORDERS_SERVER), True);') and
+    vPlan[4].NewText.Contains('  RegisterOnce(TypeInfo(ImcORDERS), TypeInfo(TmcORDERS), False);'));
+  Check('P8c server DI declares RegisterOnce over PTypeInfo and uses System.TypInfo',
+    (Length(vPlan) = 8) and vPlan[4].NewText.Contains('procedure RegisterOnce(pService, pImpl: PTypeInfo; pPerThread: Boolean);') and
+    vPlan[4].NewText.Contains('  System.TypInfo,'));
   { v162 ORMGEN5.2 D2: the CLIENT DI unit lists only referenced units; every _CLIENT call sits in the comment block }
   Check('P9 client DI: no u<T>_CLIENT in uses, ends uses with IuMicObject, LINE_ITEM only in the comment block',
     (Length(vPlan) = 8) and not vPlan[5].NewText.Contains('  uLINE_ITEM_CLIENT,') and
@@ -871,9 +960,16 @@ begin
       vNotes.Clear;
       Check('W1c upgrade-orm-headers reads renumbered regions', (UpgradeOrmHeaderText(vBefore.Replace('DB-RAD', 'DLFR'), 'TRAP', vNotes) =
         UpgradeOrmHeaderText(vBefore, 'TRAP', vNotes).Replace('DB-RAD', 'DLFR')) and (UpgradeOrmHeaderText(vBefore, 'TRAP', vNotes) <> vBefore), vNotes.Text);
-      TFile.WriteAllText(vFile, vBefore.Replace('if not (Source is TmcTRAP) then inherited', 'if Source is not TmcTRAP then inherited').Replace('with Source as TmcTRAP do', ''), TEncoding.ASCII);
+      vGot := vBefore.Replace('if not (Source is TmcTRAP) then inherited', 'if Source is not TmcTRAP then inherited').Replace('with Source as TmcTRAP do', '');
+      { 1.66 ORMT2-E: region 4 (no hash) holds the TableTools with-form line of the column -- generator output }
+      TFile.WriteAllText(vFile, vGot.Replace('      x'#13#10, '      fSOURCE:= SOURCE;'#13#10), TEncoding.ASCII);
       vNotes.Clear;
       Check('W2 under the new header it is regenerated', (Length(PlanUpdateOrm(pRepo, vDir, '', '', ['TRAP'], vNotes)) = 2) and (vNotes.Count = 0), vNotes.Text);
+      TFile.WriteAllText(vFile, vGot, TEncoding.ASCII);
+      vNotes.Clear;
+      PlanUpdateOrm(pRepo, vDir, '', '', ['TRAP'], vNotes);
+      Check('W2b a hand line in it instead: region 4 refused and the line named', (vNotes.Count = 1) and
+        vNotes[0].Contains('REFUSED region 4, hand code in a region without a hash') and vNotes[0].Contains('the first: x)'), vNotes.Text);
     finally
       pRepo.ExecSQL('DELETE FROM DL_FIELDS_INFO WHERE TABLE_NAME = ''TRAP''');
     end;
@@ -884,15 +980,17 @@ begin
 end;
 
 { AssignI -> Assign overload: the i / u pair }
-procedure TestAssignUpgrade(const pRepoFile: string);
+{ the i / u pair of TestAssignUpgrade (unit level since REVFIX-166: TestNonAsciiRewriters plans the same pair) }
 const
-  I_OLD = 'unit iORDERS;'#13#10'interface'#13#10'type'#13#10'  ImcORDERS = interface(IMicObject)'#13#10'    procedure AssignI(const IValue: ImcORDERS);'#13#10'  end;'#13#10'end.'#13#10;
+  I_OLD ='unit iORDERS;'#13#10'interface'#13#10'type'#13#10'  ImcORDERS = interface(IMicObject)'#13#10'    procedure AssignI(const IValue: ImcORDERS);'#13#10'  end;'#13#10'end.'#13#10;
   I_NEW = 'unit iORDERS;'#13#10'interface'#13#10'type'#13#10'  ImcORDERS = interface(IMicObject)'#13#10'    procedure Assign(const IValue: ImcORDERS);'#13#10'  end;'#13#10'end.'#13#10;
   U_HEAD = 'unit uORDERS;'#13#10'interface'#13#10'type'#13#10'  TmcORDERS = class(TMicObjectBase<ImcORDERS>, ImcORDERS)'#13#10'  published'#13#10;
   U_DECL_OLD = '     procedure Assign(Source: TPersistent); override;'#13#10'     procedure Initialize; override;'#13#10'     procedure AssignI(const Value: ImcORDERS);'#13#10;
   U_DECL_NEW = '     procedure Assign(Source: TPersistent); overload; override;'#13#10'     procedure Initialize; override;'#13#10'  public'#13#10'     procedure Assign(const Value: ImcORDERS); reintroduce; overload;'#13#10'  published'#13#10;
   U_IMPL_OLD = '  end;'#13#10'implementation'#13#10'procedure TmcORDERS.AssignI(const Value: ImcORDERS);'#13#10'begin'#13#10'{$REGION ''DB-RAD 5''}'#13#10'  x'#13#10'{$ENDREGION ''DB-RAD 5''}'#13#10'end;'#13#10'end.'#13#10;
   U_IMPL_NEW = '  end;'#13#10'implementation'#13#10'procedure TmcORDERS.Assign(const Value: ImcORDERS);'#13#10'begin'#13#10'{$REGION ''DB-RAD 5''}'#13#10'  x'#13#10'{$ENDREGION ''DB-RAD 5''}'#13#10'end;'#13#10'end.'#13#10;
+
+procedure TestAssignUpgrade(const pRepoFile: string);  // dl:ok cyclomatic-complexity@3d54 -- REVIEWED 2026-12-04 REVFIX-166: unchanged routine (complexity 41 as before); only its pair constants moved to unit level so TestNonAsciiRewriters plans the same pair
 var
   vNotes, vOut: TStringList;
   vI, vU, vDir, vCaller: string;
@@ -978,6 +1076,149 @@ begin
   end;
 end;
 
+{ REVFIX-166 (REV-166 blocker): a verb that rewrites an existing unit plans it as text and ApplyOrmChanges writes 7-bit
+  ASCII, so a character above 127 came back as '?' (exit 0, the dry-run diff silent). upgrade-orm-headers (the i / u
+  pair) and --fix-callers (a hand unit anywhere) now REFUSE such a unit: named in the skipped lines (the dry run shows
+  it), never planned, never written. A refused pair is not converted, so no caller is rewritten to an Assign the pair
+  does not declare. Positive controls: the same units in ASCII are planned. }
+procedure TestNonAsciiRewriters(const pRepoFile: string);
+const
+  NON_ASCII = '  // Gr' + #$F6#$DF + 'e -- caf' + #$E9 + #13#10;  { cp1252 o-umlaut, eszett, e-acute }
+  SAME_ASCII = '  // Groe -- cafe'#13#10;
+  CALLER_HEAD = 'unit uHAND;'#13#10'implementation'#13#10;
+  CALLER_BODY = 'begin'#13#10'  Typed.AssignI(Base);'#13#10'end.'#13#10;
+  CALL_LINE = 5;
+  CALL_COL = 9;
+var
+  LConn: TFDConnection;
+  LSkipped, LOut: TStringList;
+  LPlan: TArray<TOrmFileChange>;
+  LDir, LCaller, LUnit, LIntf: string;
+  LSite: TOrmCallerSite;
+  LBefore, LAfter: TBytes;
+  LOpt: TOrmVerbOptions;
+  LCode: Integer;
+
+  function Changed(const pName: string): Boolean;
+  begin
+    Result := False;
+    for var C: TOrmFileChange in LPlan do
+      if SameText(ExtractFileName(C.FileName), pName) and (C.Kind <> ockUnchanged) then
+        Exit(True);
+  end;
+
+  function RefusedLine(const pName: string): Boolean;
+  begin
+    Result := False;
+    for var S: string in LSkipped do
+      if S.Contains(pName + ': REFUSED') and S.Contains('above 127') then
+        Exit(True);
+  end;
+
+  procedure ResetPair;
+  begin
+    TFile.WriteAllText(LIntf, I_OLD, TEncoding.ASCII);
+    TFile.WriteAllText(LUnit, U_HEAD + U_DECL_OLD + U_IMPL_OLD, TEncoding.ASCII);
+    LSkipped.Clear;
+  end;
+
+begin
+  LDir := TPath.Combine(GDir, 'NONASCII');
+  TDirectory.CreateDirectory(TPath.Combine(LDir, 'hand'));
+  LCaller := TPath.Combine(TPath.Combine(LDir, 'hand'), 'uHAND.PAS');
+  LUnit := TPath.Combine(LDir, 'uORDERS.PAS');
+  LIntf := TPath.Combine(LDir, 'iORDERS.PAS');
+  LSite := Default(TOrmCallerSite);
+  LSite.FileName := LCaller;
+  LSite.Line := CALL_LINE;
+  LSite.Col := CALL_COL;
+  LSite.ReceiverType := 'TmcORDERS';
+  LSkipped := TStringList.Create;
+  LOut := TStringList.Create;
+  LConn := OpenRepository(pRepoFile, True);
+  try
+    { --fix-callers (PlanCallerFixes): the ASCII hand unit is rewritten (control), the one with an umlaut is refused }
+    ResetPair;
+    TFile.WriteAllText(LCaller, CALLER_HEAD + SAME_ASCII + CALLER_BODY, TEncoding.ASCII);
+    LPlan := PlanUpgradeOrmHeaders(LConn, LDir, ['ORDERS'], LSkipped, [LSite]);
+    Check('NA1 control: an ASCII hand unit is planned, its call rewritten; the pair converted', Changed('uHAND.PAS') and
+      Changed('uORDERS.PAS') and PlansText(LPlan).Contains('  Typed.Assign(Base);'), KindsOf(LPlan) + LSkipped.Text);
+    ResetPair;
+    TFile.WriteAllText(LCaller, CALLER_HEAD + NON_ASCII + CALLER_BODY, TEncoding.ANSI);
+    LPlan := PlanUpgradeOrmHeaders(LConn, LDir, ['ORDERS'], LSkipped, [LSite]);
+    Check('NA2 --fix-callers: a hand unit with a byte above 127 is REFUSED and not planned (no silent ? rewrite)',
+      not PlansFile(LPlan, 'uHAND.PAS') and RefusedLine('uHAND.PAS'), KindsOf(LPlan) + LSkipped.Text);
+    { upgrade-orm-headers (the pair): a u or i unit with an umlaut refuses BOTH units, and the ASCII caller stays }
+    ResetPair;
+    TFile.WriteAllText(LUnit, (U_HEAD + U_DECL_OLD + U_IMPL_OLD).Replace('implementation'#13#10, 'implementation'#13#10 + NON_ASCII),
+      TEncoding.ANSI);
+    TFile.WriteAllText(LCaller, CALLER_HEAD + SAME_ASCII + CALLER_BODY, TEncoding.ASCII);
+    LPlan := PlanUpgradeOrmHeaders(LConn, LDir, ['ORDERS'], LSkipped, [LSite]);
+    Check('NA3 a u unit with a byte above 127: REFUSED, neither unit of the pair planned as changed', RefusedLine('uORDERS.PAS') and
+      not Changed('uORDERS.PAS') and not Changed('iORDERS.PAS'), KindsOf(LPlan) + LSkipped.Text);
+    Check('NA4 ... and the caller of the refused pair is not rewritten (the pair keeps AssignI)', not Changed('uHAND.PAS'),
+      KindsOf(LPlan) + LSkipped.Text);
+    ResetPair;
+    TFile.WriteAllText(LIntf, I_OLD.Replace('interface'#13#10'type', 'interface'#13#10 + NON_ASCII + 'type'), TEncoding.ANSI);
+    LPlan := PlanUpgradeOrmHeaders(LConn, LDir, ['ORDERS'], LSkipped);
+    Check('NA5 an i unit with a byte above 127: REFUSED, neither unit of the pair planned as changed', RefusedLine('iORDERS.PAS') and
+      not Changed('uORDERS.PAS') and not Changed('iORDERS.PAS'), KindsOf(LPlan) + LSkipped.Text);
+    { the verb end to end: the dry run names the refusal, --apply exits 1 and leaves every byte }
+    ResetPair;
+    TFile.WriteAllText(LUnit, (U_HEAD + U_DECL_OLD + U_IMPL_OLD).Replace('implementation'#13#10, 'implementation'#13#10 + NON_ASCII),
+      TEncoding.ANSI);
+    LBefore := TFile.ReadAllBytes(LUnit);
+    LOpt := Default(TOrmVerbOptions);
+    LOpt.Sub := 'upgrade-orm-headers';
+    LOpt.RepoPath := pRepoFile;
+    LOpt.CodeDir := LDir;
+    LOpt.Tables := 'ORDERS';
+    LOpt.Backup := True;
+    Check('NA6 verb dry run: exit 0, the skipped line names uORDERS.PAS REFUSED above 127',
+      (RunOrmGenVerb(LOpt, LOut) = 0) and LOut.Text.Contains('skipped ' + LUnit + ': REFUSED') and LOut.Text.Contains('above 127'), LOut.Text);
+    LOut.Clear;
+    LOpt.Apply := True;
+    LCode := RunOrmGenVerb(LOpt, LOut);
+    LAfter := TFile.ReadAllBytes(LUnit);
+    Check('NA7 verb --apply: exit 1 (a refused unit fails the apply), the unit byte for byte, no backup',
+      (LCode = 1) and (Length(LBefore) > 0) and (Length(LAfter) = Length(LBefore)) and CompareMem(@LBefore[0], @LAfter[0], Length(LBefore)) and
+      not TFile.Exists(LUnit + '.BCK1'), Format('exit %d ', [LCode]) + LOut.Text);
+  finally
+    LConn.Free;
+    LOut.Free;
+    LSkipped.Free;
+  end;
+end;
+
+{ REVFIX-166 (REV-166 should-fix 5): the temp-file-and-rename write keeps the name the target has on disk -- a plan
+  that spells it uORDERS.PAS must not rename uOrders.pas (version control and case-sensitive tools would see a
+  rename). Contract: the DocInsight comment of ApplyOrmChanges. }
+procedure TestApplyKeepsNameCase;
+var
+  LDir: string;
+  LChange: TOrmFileChange;
+  LNames: TArray<string>;
+begin
+  LDir := TPath.Combine(GDir, 'NAMECASE');
+  TDirectory.CreateDirectory(LDir);
+  TFile.WriteAllText(TPath.Combine(LDir, 'uOrders.pas'), 'old'#13#10, TEncoding.ASCII);
+  LChange := Default(TOrmFileChange);
+  LChange.FileName := TPath.Combine(LDir, 'uORDERS.PAS');
+  LChange.OldText := 'old'#13#10;
+  LChange.NewText := 'new'#13#10;
+  LChange.Kind := ockChanged;
+  ApplyOrmChanges([LChange], False);
+  LNames := TDirectory.GetFiles(LDir);
+  Check('NC1 apply over uOrders.pas planned as uORDERS.PAS: the new text under the on-disk name uOrders.pas',
+    (Length(LNames) = 1) and (ExtractFileName(LNames[0]) = 'uOrders.pas') and (TFile.ReadAllText(LNames[0]) = 'new'#13#10),  // dl:ok filename-compare-case@b3b7 -- REVIEWED 2026-12-04 REVFIX-166: the check IS the letter case of the on-disk name; SameText would pass the renamed file
+    string.Join(', ', LNames));
+  LChange.FileName := TPath.Combine(LDir, 'uNEW.PAS');
+  LChange.Kind := ockNew;
+  ApplyOrmChanges([LChange], False);
+  Check('NC2 control: a new file takes the planned name', TFile.Exists(TPath.Combine(LDir, 'uNEW.PAS')) and
+    (Length(TDirectory.GetFiles(LDir, 'uNEW.PAS')) = 1) and (ExtractFileName(TDirectory.GetFiles(LDir, 'uNEW.PAS')[0]) = 'uNEW.PAS'));  // dl:ok filename-compare-case@7005 -- REVIEWED 2026-12-04 REVFIX-166: the control pins the planned letter case of a new file; SameText could not fail
+end;
+
 { v161 ORMGEN4.2 (iFOLDERS TLotStatusCode): an existing unit can declare, outside the DB-RAD regions, a type the
   generated code names (VAR_TYPE TLotStatusCode, its members only in the hand-written enum). gen-orm writes a fresh
   unit, so overwriting would drop the declaration and the unit would not compile. gen-orm refuses that table (both
@@ -1013,8 +1254,8 @@ begin
       LOpt.RepoPath := LFile;
       LOpt.CodeDir := LDir;
       LOpt.Tables := 'LOTS';
-      Check('HT1 control: into an empty folder both units are new, nothing refused',
-        (RunOrmGenVerb(LOpt, LOut) = 0) and LOut[LOut.Count - 1].Contains('2 new, 0 changed, 0 unchanged, 0 skipped'), LOut.Text);
+      Check('HT1 control: into an empty folder both units (+ v166 uMicStreamFields) are new, nothing refused',
+        (RunOrmGenVerb(LOpt, LOut) = 0) and LOut[LOut.Count - 1].Contains('3 new, 0 changed, 0 unchanged, 0 skipped'), LOut.Text);
       TFile.WriteAllText(LIntf, I_HAND, TEncoding.ASCII);
       LOut.Clear;
       Check('HT2 dry run: the table is refused; the line names the file, the type and update-orm',
@@ -1038,7 +1279,7 @@ begin
       LOut.Clear;
       LOpt.Apply := False;
       Check('HT5 control: an unnamed hand-written type does not refuse (iLOTS changed, uLOTS new)',
-        (RunOrmGenVerb(LOpt, LOut) = 0) and LOut[LOut.Count - 1].Contains('1 new, 1 changed, 0 unchanged, 0 skipped'), LOut.Text);
+        (RunOrmGenVerb(LOpt, LOut) = 0) and LOut[LOut.Count - 1].Contains('2 new, 1 changed, 0 unchanged, 0 skipped'), LOut.Text);
     finally
       LOut.Free;
     end;
@@ -1072,14 +1313,14 @@ begin
     AddRow(LConn, 'BADA', 'LAYOUT', 'string', '', False, '');
     { positive control: the typed table is planned, nothing refused }
     LPlan := PlanGenOrm(LConn, TPath.Combine(GDir, 'TYPELESS'), ['GOOD'], FixedGuid, nil, LSkip);
-    Check('TL1 control: a fully typed table plans 2 units, nothing refused', (Length(LPlan) = 2) and (LSkip.Count = 0), LSkip.Text);
+    Check('TL1 control: a fully typed table plans 2 units (+ v166 uMicStreamFields), nothing refused', (Length(LPlan) = 3) and (LSkip.Count = 0), LSkip.Text);
     Check('TL2 TypelessColumns of a typed table is empty', Length(TypelessColumns(LConn, 'GOOD')) = 0);
     Check('TL3 TypelessColumns names LAYOUT (empty VAR_TYPE and AS_TYPE)',
       (Length(TypelessColumns(LConn, 'BADT')) = 1) and (TypelessColumns(LConn, 'BADT')[0] = 'LAYOUT'));
     Check('TL4 an empty FIELD_AS_TYPE alone also counts', (Length(TypelessColumns(LConn, 'BADA')) = 1));
     LPlan := PlanGenOrm(LConn, TPath.Combine(GDir, 'TYPELESS'), ['BADT', 'GOOD'], FixedGuid, nil, LSkip);
-    Check('TL5 gen-orm refuses BADT naming table and column, plans only GOOD',
-      (Length(LPlan) = 2) and (LSkip.Count = 1) and LSkip[0].Contains('REFUSED') and LSkip[0].Contains('BADT') and
+    Check('TL5 gen-orm refuses BADT naming table and column, plans only GOOD (+ v166 uMicStreamFields)',
+      (Length(LPlan) = 3) and (LSkip.Count = 1) and LSkip[0].Contains('REFUSED') and LSkip[0].Contains('BADT') and
       LSkip[0].Contains('LAYOUT') and LSkip[0].Contains('no VAR_TYPE / FIELD_AS_TYPE'), LSkip.Text);
     LRaised := '';
     try
@@ -1242,10 +1483,12 @@ begin
 end;
 
 { 1.65 ORMT-A3: the new text without each region 16 / 17 (marker lines and body) the old text does not have --
-  update-orm inserts them into a unit that predates them; every other byte stays in the comparison }
-function WithoutInserted1617(const pOld, pNew: string): string;
+  update-orm inserts them into a unit that predates them; every other byte stays in the comparison. 1.66 ORMT2-A: the
+  same for regions 18 / 19, and the ', uMicBinaryStream' update-orm adds to the interface uses clause with them }
+function WithoutInsertedRegions(const pOld, pNew: string): string;
 const
-  INSERTED_IDS: array [0 .. 1] of string = ('16', '17');
+  INSERTED_IDS: array [0 .. 3] of string = ('16', '17', '18', '19');
+  INSERTED_UNIT = ', uMicBinaryStream';
 var
   vId: string;
 begin
@@ -1254,6 +1497,8 @@ begin
     if not TRegEx.IsMatch(pOld, '\{\$REGION ''(DB-RAD|DLFR) ' + vId + '[ '']') then
       Result := TRegEx.Replace(Result, '^[ \t]*\{\$REGION ''(DB-RAD|DLFR) ' + vId + '[ ''][^\r\n]*\r?\n.*?^[ \t]*\{\$ENDREGION ''(DB-RAD|DLFR) ' +
         vId + '''\}[^\r\n]*\r?\n', '', [roMultiLine, roSingleLine]);
+  if not pOld.Contains(INSERTED_UNIT.Substring(2)) then
+    Result := StringReplace(Result, INSERTED_UNIT, '', []);
 end;
 
 { v158 ORMGEN S3: region 8 reads the row inside try .. finally QRYLoad.Close; TableTools read it
@@ -1321,6 +1566,11 @@ var
   Inner, Line: string;
 begin
   Result := pBody;
+  { v166 ORMGEN6: StreamOut / StreamIn are the old `Result:= Result and AStream.WriteB / Read(..)` line, one to one }
+  if pId = '10' then
+    Result := TRegEx.Replace(Result, '(?m)^(\s*)StreamOut\(Result, AStream, (.*)\);', '$1Result:= Result and AStream.WriteB($2);')
+  else if pId = '11' then
+    Result := TRegEx.Replace(Result, '(?m)^(\s*)StreamIn\(Result, AStream, (.*)\);', '$1Result:= Result and AStream.Read($2);');
   if pId = '7' then
   begin
     Result := TRegEx.Replace(Result, '(?m)^  if \(f(\w+) <> nil\) and \(f\1 <> (\w+)\) then\r?\n(?:(?:    [^\r\n]*|  begin|  end;)\r?\n)+', '  f$1:= $2;'#13#10);
@@ -1535,6 +1785,7 @@ procedure TestGoldenDetectors;
 var
   vLevel: Integer;
   vA, vDel, vNew: string;
+  WithUses: string;
 begin
   vA := 'x'#13#10 + Region('1', 'a b'#13#10);
   { positive controls: the golden's detectors must be able to fire }
@@ -1542,11 +1793,18 @@ begin
   Check('G2 region-only change is not an outside change', OutsideRegions(vA) = OutsideRegions('x'#13#10 + Region('1', 'zzz'#13#10)));
   { 1.65 ORMT-A3: update-orm inserts regions 16 / 17 a unit lacks; only those whole blocks are not an outside change }
   Check('G12 inserted regions 16 / 17 are not an outside change', OutsideRegions(vA) =
-    OutsideRegions(WithoutInserted1617(vA, 'x'#13#10 + Region('16', 'd'#13#10) + Region('1', 'a b'#13#10) + Region('17', 'e'#13#10))));
+    OutsideRegions(WithoutInsertedRegions(vA, 'x'#13#10 + Region('16', 'd'#13#10) + Region('1', 'a b'#13#10) + Region('17', 'e'#13#10))));
   Check('G13 inserted region 16 plus an outside byte is an outside change', OutsideRegions(vA) <>
-    OutsideRegions(WithoutInserted1617(vA, 'y'#13#10 + Region('16', 'd'#13#10) + Region('1', 'a b'#13#10))));
-  Check('G14 a region 16 the old text has stays part of the comparison', WithoutInserted1617(Region('16', 'd'#13#10),
+    OutsideRegions(WithoutInsertedRegions(vA, 'y'#13#10 + Region('16', 'd'#13#10) + Region('1', 'a b'#13#10))));
+  Check('G14 a region 16 the old text has stays part of the comparison', WithoutInsertedRegions(Region('16', 'd'#13#10),
     Region('16', 'e'#13#10)) = Region('16', 'e'#13#10));
+  { 1.66 ORMT2-A: update-orm inserts regions 18 / 19 and names uMicBinaryStream in the interface uses clause }
+  WithUses := 'uses'#13#10'  A, B;'#13#10 + vA;
+  Check('G15 inserted regions 18 / 19 and the added uMicBinaryStream are not an outside change', OutsideRegions(WithUses) =
+    OutsideRegions(WithoutInsertedRegions(WithUses, 'uses'#13#10'  A, B, uMicBinaryStream;'#13#10'x'#13#10 + Region('18', 'd'#13#10) +
+    Region('1', 'a b'#13#10) + Region('19', 'e'#13#10))));
+  Check('G16 another added unit is an outside change', OutsideRegions(WithUses) <>
+    OutsideRegions(WithoutInsertedRegions(WithUses, 'uses'#13#10'  A, B, Other;'#13#10 + vA)));
   Check('G3 blank-only difference = level 1', (DifferingRegions(vA, 'x'#13#10 + Region('1', 'ab'#13#10), vLevel, vDel) = '') and (vLevel = 1), IntToStr(vLevel));
   Check('G4 case-only difference = level 2', (DifferingRegions(vA, 'x'#13#10 + Region('1', 'A B'#13#10), vLevel, vDel) = '') and (vLevel = 2), IntToStr(vLevel));
   Check('G5 real difference = level 4 with the id', (DifferingRegions(vA, 'x'#13#10 + Region('1', 'c'#13#10), vLevel, vDel) = '1') and (vLevel = LEVEL_DIFFERENT), IntToStr(vLevel));
@@ -1588,7 +1846,7 @@ begin
       vIds := DifferingRegions(C.OldText, C.NewText, vLevel, vDeliberate);
       Inc(vCounts[vLevel]);
       vNoRegion := '';
-      if OutsideRegions(C.OldText) <> OutsideRegions(WithoutInserted1617(C.OldText, C.NewText)) then
+      if OutsideRegions(C.OldText) <> OutsideRegions(WithoutInsertedRegions(C.OldText, C.NewText)) then
       begin
         Inc(vOutsideBad);
         vNoRegion := ' OUTSIDE-CHANGED';
@@ -1913,9 +2171,26 @@ begin
       { 1.65 ORMT-A3: stored False only in a unit that has (or gets) regions 16 / 17 }
       Body := RegionBody(Gen.UpdateRegions(Region('2', '') + Region('16', '') + Region('17', ''), 'ENUMSI', False, RegionCount), '2');
       Check('X7 region 2: an enumeration property is stored False', Body.Contains(' write SetKIND stored False; '), Body);
+      { 1.66 ORMT2-A: region 2 alone has no anchor for regions 18 / 19 either -- a second note, which never turns stored False off }
       Check('X7c region 2 alone (no 16 / 17, nowhere to put them): no stored False, a stream note',
-        not RegionOf('2', 'ENUMSI').Contains('stored False') and (Length(Gen.StreamNotes) = 1), RegionOf('2', 'ENUMSI'));
+        not RegionOf('2', 'ENUMSI').Contains('stored False') and (Length(Gen.StreamNotes) = 2) and
+        Gen.StreamNotes[0].StartsWith('regions 16 / 17 not inserted') and Gen.StreamNotes[1].StartsWith('regions 18 / 19 not inserted'),
+        RegionOf('2', 'ENUMSI') + string.Join(' | ', Gen.StreamNotes));
       Check('X7b LegacyForm 2 drops stored False', not LegacyForm('2', Body).Contains('stored False') and LegacyForm('2', Body).Contains(' write SetKIND; '), LegacyForm('2', Body));
+      { 1.66 ORMT2-A: the seam ORMT2-C builds its per-table round-trip test on -- BinFields lists the columns in the order the
+        generated BinWrite writes them, each with its wire form }
+      var vBin: TArray<TOrmBinField> := Gen.BinFields;
+      Check('X7d BinFields: the columns in wire order', (Length(vBin) = 2) and (vBin[0].Name = 'KIND') and (vBin[1].Name = 'STATUS'),
+        IntToStr(Length(vBin)));
+      Check('X7d2 BinFields: each enumeration is one byte, with its type', (Length(vBin) = 2) and (vBin[0].Kind = obkEnumByte) and
+        (vBin[0].EnumType = 'TOrderKind') and (vBin[1].Kind = obkEnumByte) and (vBin[1].EnumType = 'TOrderStatus'), '');
+      Check('X7e OrmBinKind: VAR_TYPE to wire form, letter case ignored', (OrmBinKind('Integer', False) = obkInt32) and
+        (OrmBinKind('INT64', False) = obkInt64) and (OrmBinKind('TTime', False) = obkDateTime) and (OrmBinKind('TABZMemoryStream', False) = obkStream), '');
+      Check('X7e2 OrmBinKind: ISENUM first, an unknown type stays unknown', (OrmBinKind('TPicture', False) = obkPicture) and
+        (OrmBinKind('SmallInt', True) = obkEnumByte) and (OrmBinKind('Currency', False) = obkUnknown), '');
+      Body := RegionOf('19', 'ENUMSI');
+      Check('X7f region 19 of a SMALLINT enumeration key: still one byte on the Binary wire', Body.Contains('  AWriter.Write(fKIND.ToByte);') and
+        Body.Contains('  fKIND  := TOrderKind.FromByte(AReader.ReadByte);'), Body);
       Body := RegionOf('8', 'ENUMSI');
       Check('X8 region 8: the SMALLINT enumeration key is bound with ToInteger', Body.Contains('QRYLoad.ParamByName(''KIND'').AsSmallInt:= Obj.KIND.ToInteger ;'), Body);
       Check('X8b LegacyForm 8 binds it with ToByte', LegacyForm('8', Body).Contains('QRYLoad.ParamByName(''KIND'').AsSmallInt:= Obj.KIND.ToByte ;'), LegacyForm('8', Body));
@@ -1954,6 +2229,9 @@ begin
         not Body.Contains('RAWLen') and not Body.Contains('LNOTES'), Body);
       Check('X13b TemplateNeutral 11 writes the size of an old unit as N', TemplateNeutral('11', '  Result:= Result and AStream.Read(fRAW, 144);') =
         '  Result:= Result and AStream.Read(fRAW, N);');
+      Check('FS7 LegacyForm maps the helper calls back to the 1.65 lines (golden compare)',
+        (LegacyForm('10', '  StreamOut(Result, AStream, fC1.ToByte);'#13#10) = '  Result:= Result and AStream.WriteB(fC1.ToByte);'#13#10) and
+        (LegacyForm('11', '    StreamIn(Result, AStream, LNOTES);'#13#10) = '    Result:= Result and AStream.Read(LNOTES);'#13#10));
       Body := RegionOf('3', 'TPLFIX');
       Check('X14 region 3 is reset lines only, all of which TemplateNeutral drops', Body.Contains('fNOTES.Clear;') and Body.Contains('fPIC.Graphic:= nil;') and
         (TemplateNeutral('3', Body) = ''), Body);
@@ -2143,6 +2421,7 @@ begin
     TestUnitPick;
     TestServerDefaults;
     TestWideMarker;
+    TestFlatStreamRoutines;
     TestHandTypesOutsideRegions;
     TestTypelessColumn;
     TestGeneratedCodeExemption;
@@ -2158,6 +2437,8 @@ begin
       TestBytesOutsideRegions(vRepo);
       TestHeaderUpgrade(vRepo, TPath.Combine(GDir, 'fixture.dlrepo'));
       TestAssignUpgrade(TPath.Combine(GDir, 'fixture.dlrepo'));
+      TestNonAsciiRewriters(TPath.Combine(GDir, 'fixture.dlrepo'));
+      TestApplyKeepsNameCase;
       TestPlans(vRepo);
       { a column the units do not have yet, so the verb's dry run has a diff to show }
       AddRow(vRepo, 'ORDERS', 'BMOUNT', 'Double', 'AsFloat', False, '');

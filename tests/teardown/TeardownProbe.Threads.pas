@@ -12,7 +12,13 @@ unit TeardownProbe.Threads;
   (code and interface VMT in THIS package) on the main thread, as the plugin's
   ~30 Queue / ForceQueue sites do; finalization stops the owned queue as the
   plugin's Editor finalization does. Before the fix the host's CheckSynchronize
-  after the unload calls into the unmapped image. }
+  after the unload calls into the unmapped image.
+
+  v1.66 IDE-AV: in mode 'anon' initialization starts an ANONYMOUS worker
+  (CreateOwnedAnonymousThread, as the plugin's 16 fire-and-forget sites do)
+  whose closure blocks on the gate; finalization calls StopOwnedThreads as the
+  plugin's Editor finalization does. Before the fix the closure wakes in the
+  unmapped image after the unload. }
 
 interface
 
@@ -32,6 +38,8 @@ const
   MODE_ENV = 'DL_TEARDOWN_PROBE_MODE';
   /// The H2 scenario: queue a closure instead of starting a worker.
   MODE_QUEUE = 'queue';
+  /// The v1.66 IDE-AV scenario: an anonymous worker instead of a TThread subclass.
+  MODE_ANON = 'anon';
   /// The finalization join budget: far shorter than the host's gate delay.
   PROBE_JOIN_MS = 100;
   /// The worker never waits longer than this for the gate.
@@ -67,10 +75,13 @@ initialization
   GGate:= OpenEvent(SYNCHRONIZE, False, PChar(GetEnvironmentVariable(GATE_ENV)));
   if GetEnvironmentVariable(MODE_ENV) = MODE_QUEUE then
     ForceQueueOwned(procedure begin GQueuedRan:= True; end)
+  else if (GetEnvironmentVariable(MODE_ENV) = MODE_ANON) and (GGate <> 0) then
+    CreateOwnedAnonymousThread(procedure begin WaitForSingleObject(GGate, GATE_WAIT_MS); end).Start
   else if GGate <> 0 then
     GProbe:= TProbeThread.Create(GGate);
 
 finalization
+  StopOwnedThreads(PROBE_JOIN_MS);
   StopOwnedQueue;
   if JoinOrPin(GProbe, PROBE_JOIN_MS, 'probe') then GProbe.Free;
   GProbe:= nil;

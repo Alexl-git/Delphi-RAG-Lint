@@ -1,0 +1,16 @@
+unit MidForm;
+
+interface
+
+uses
+  Classes, Forms, LibA, BaseForm;
+
+type
+  TMidForm = class(TBaseForm)
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.

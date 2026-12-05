@@ -77,6 +77,7 @@ uses
   System.RegularExpressions,
   System.IOUtils,
   System.Generics.Collections,
+  System.Generics.Defaults,
   FireDAC.Stan.Option,
   DRagLint.Sql.FbConnString,
   DRagLint.FieldRepo.DbProvider,
@@ -272,13 +273,56 @@ begin
     end;
 end;
 
+{ row: function, position, mechanism, type, sub type, length, scale, precision, charset name, bytes per char }
+function ReadUdfArgs(pTransaction: TFDTransaction): TArray<TRow>;
+begin
+  Result := Rows(pTransaction, 'SELECT TRIM(A.RDB$FUNCTION_NAME), A.RDB$ARGUMENT_POSITION, A.RDB$MECHANISM, A.RDB$FIELD_TYPE, ' +
+    'COALESCE(A.RDB$FIELD_SUB_TYPE, 0), COALESCE(A.RDB$FIELD_LENGTH, 0), COALESCE(A.RDB$FIELD_SCALE, 0), ' +
+    'COALESCE(A.RDB$FIELD_PRECISION, 0), TRIM(CS.RDB$CHARACTER_SET_NAME), COALESCE(CS.RDB$BYTES_PER_CHARACTER, 1) ' +
+    'FROM RDB$FUNCTION_ARGUMENTS A JOIN RDB$FUNCTIONS F ON F.RDB$FUNCTION_NAME = A.RDB$FUNCTION_NAME AND F.RDB$PACKAGE_NAME IS NULL ' +
+    'LEFT JOIN RDB$CHARACTER_SETS CS ON CS.RDB$CHARACTER_SET_ID = A.RDB$CHARACTER_SET_ID ' +
+    'WHERE A.RDB$PACKAGE_NAME IS NULL AND F.RDB$MODULE_NAME IS NOT NULL AND F.RDB$ENGINE_NAME IS NULL ORDER BY 1, 2');
+end;
+
+function UdfArgsFor(const pRows: TArray<TRow>; const pName: string): TArray<TRgUdfArg>;
+const
+  AT_POSITION = 1;
+  AT_MECHANISM = 2;
+  AT_TYPE = 3;
+  AT_SUB_TYPE = 4;
+  AT_LENGTH = 5;
+  AT_SCALE = 6;
+  AT_PRECISION = 7;
+  AT_CHARSET = 8;
+  AT_BYTES = 9;
+var
+  VArg: TRgUdfArg;
+begin
+  Result := nil;
+  for var VRow in pRows do
+    if VRow[0] = pName then
+    begin
+      VArg.Position := StrToIntDef(VRow[AT_POSITION], 0);
+      VArg.Mechanism := StrToIntDef(VRow[AT_MECHANISM], 1);
+      VArg.FieldType := StrToIntDef(VRow[AT_TYPE], 0);
+      VArg.SubType := StrToIntDef(VRow[AT_SUB_TYPE], 0);
+      VArg.Length := StrToIntDef(VRow[AT_LENGTH], 0);
+      VArg.Scale := StrToIntDef(VRow[AT_SCALE], 0);
+      VArg.Precision := StrToIntDef(VRow[AT_PRECISION], 0);
+      VArg.Charset := VRow[AT_CHARSET];
+      VArg.BytesPerChar := StrToIntDef(VRow[AT_BYTES], 1);
+      Result := Result + [VArg];
+    end;
+end;
+
 procedure ReadRoutines(pTransaction: TFDTransaction; var pObjects: TArray<TRgObject>);
 var
   VRow: TRow;
   VIndex: TDictionary<string, Integer>;
   VObject: TRgObject;
   VReturnAt: TDictionary<string, string>;
-  VReturn: string;
+  VReturn, VWhy: string;
+  VUdfRows: TArray<TRow>;
 begin
   VIndex := TDictionary<string, Integer>.Create;
   VReturnAt := TDictionary<string, string>.Create;
@@ -292,12 +336,21 @@ begin
       VIndex.Add('P' + VObject.Name, Length(pObjects));
       pObjects := pObjects + [VObject];
     end;
+    VUdfRows := ReadUdfArgs(pTransaction);
     for VRow in Rows(pTransaction, 'SELECT TRIM(X.RDB$FUNCTION_NAME), X.RDB$FUNCTION_SOURCE, TRIM(X.RDB$ENGINE_NAME), TRIM(X.RDB$MODULE_NAME), ' +
-      'X.RDB$RETURN_ARGUMENT, X.RDB$DETERMINISTIC_FLAG FROM RDB$FUNCTIONS X WHERE ' + UserObject('X') + ' AND X.RDB$PACKAGE_NAME IS NULL ORDER BY 1') do
+      'X.RDB$RETURN_ARGUMENT, X.RDB$DETERMINISTIC_FLAG, TRIM(X.RDB$ENTRYPOINT) FROM RDB$FUNCTIONS X WHERE ' + UserObject('X') +
+      ' AND X.RDB$PACKAGE_NAME IS NULL ORDER BY 1') do
     begin
       VObject := NewObject(rgkFunction, VRow[0], VRow[1]);
       VObject.Deterministic := VRow[5] = FLAG_SET;
-      if (VRow[2] <> '') or (VRow[3] <> '') then
+      { a legacy UDF (module, no engine) is declared again from its catalog rows (v166 RG-C); UDR routines stay skipped }
+      if (VRow[2] = '') and (VRow[3] <> '') then
+      begin
+        if not UdfDeclaration(VObject.Name, VRow[3], VRow[6], StrToIntDef(VRow[4], 0), UdfArgsFor(VUdfRows, VObject.Name),
+          VObject.Declaration, VWhy) then
+          VObject.SkipReason := VWhy;
+      end
+      else if (VRow[2] <> '') or (VRow[3] <> '') then
         VObject.SkipReason := ExternalReason(VRow[2], VRow[3]);
       VReturnAt.Add(VObject.Name, VRow[4]);
       VIndex.Add('F' + VObject.Name, Length(pObjects));
@@ -461,18 +514,66 @@ begin
   Result.Statement := 'GRANT ' + VWord + ' ON' + VObjectWord + QuoteName(pRow[4]) + ' TO ' + VGrantee + (if VOption then ' WITH GRANT OPTION' else '');
 end;
 
+{ every object a grant can name, as kind letter + name (RegenProc.OrphanGrantReason), sorted ordinally }
+function KnownObjects(pTransaction: TFDTransaction): TArray<string>;
+begin
+  Result := nil;
+  for var VRow in Rows(pTransaction, 'SELECT ''R'' || TRIM(RDB$RELATION_NAME) FROM RDB$RELATIONS UNION ALL ' +
+    'SELECT ''T'' || TRIM(RDB$TRIGGER_NAME) FROM RDB$TRIGGERS UNION ALL ' +
+    'SELECT ''P'' || TRIM(RDB$PROCEDURE_NAME) FROM RDB$PROCEDURES WHERE RDB$PACKAGE_NAME IS NULL UNION ALL ' +
+    'SELECT ''F'' || TRIM(RDB$FUNCTION_NAME) FROM RDB$FUNCTIONS WHERE RDB$PACKAGE_NAME IS NULL UNION ALL ' +
+    'SELECT ''K'' || TRIM(RDB$PACKAGE_NAME) FROM RDB$PACKAGES UNION ALL ' +
+    'SELECT ''X'' || TRIM(RDB$EXCEPTION_NAME) FROM RDB$EXCEPTIONS UNION ALL ' +
+    'SELECT ''G'' || TRIM(RDB$GENERATOR_NAME) FROM RDB$GENERATORS UNION ALL ' +
+    'SELECT ''D'' || TRIM(RDB$FIELD_NAME) FROM RDB$FIELDS UNION ALL ' +
+    'SELECT ''O'' || TRIM(RDB$ROLE_NAME) FROM RDB$ROLES') do
+    Result := Result + [VRow[0]];
+  TArray.Sort<string>(Result, TStringComparer.Ordinal);
+end;
+
 procedure ReadGrants(pTransaction: TFDTransaction; var pExtract: TRgExtract);
 var
   VRow: TRow;
+  VKnown, VKeys: TArray<string>;
+  VReason: string;
+  VUngrantable: TDictionary<string, Integer>;
+  VCount: Integer;
 begin
+  VKnown := KnownObjects(pTransaction);
   for VRow in Rows(pTransaction, 'SELECT TRIM(X.RDB$ROLE_NAME) FROM RDB$ROLES X WHERE ' + UserObject('X') + ' ORDER BY 1') do
     pExtract.Roles := pExtract.Roles + [VRow[0]];
-  for VRow in Rows(pTransaction, 'SELECT TRIM(X.RDB$USER), TRIM(X.RDB$GRANTOR), TRIM(X.RDB$PRIVILEGE), X.RDB$GRANT_OPTION, TRIM(X.RDB$RELATION_NAME), ' +
-    'TRIM(X.RDB$FIELD_NAME), X.RDB$USER_TYPE, X.RDB$OBJECT_TYPE FROM RDB$USER_PRIVILEGES X WHERE X.RDB$GRANTOR IS NOT NULL ' +
-    'ORDER BY 8, 5, 7, 1, 3, 6, 4') do
-    { user = grantor = the owner's implicit rights; system objects are the engine's }
-    if not (((VRow[0] = VRow[1]) and (VRow[6] = IntToStr(OT_USER))) or IsSystemName(VRow[4])) then
-      pExtract.Grants := pExtract.Grants + [GrantFromRow(VRow)];
+  VUngrantable := TDictionary<string, Integer>.Create;
+  try
+    for VRow in Rows(pTransaction, 'SELECT TRIM(X.RDB$USER), TRIM(X.RDB$GRANTOR), TRIM(X.RDB$PRIVILEGE), X.RDB$GRANT_OPTION, TRIM(X.RDB$RELATION_NAME), ' +
+      'TRIM(X.RDB$FIELD_NAME), X.RDB$USER_TYPE, X.RDB$OBJECT_TYPE FROM RDB$USER_PRIVILEGES X WHERE X.RDB$GRANTOR IS NOT NULL ' +
+      'ORDER BY 8, 5, 7, 1, 3, 6, 4') do
+    begin
+      { user = grantor = the owner's implicit rights; system objects are the engine's }
+      if ((VRow[0] = VRow[1]) and (VRow[6] = IntToStr(OT_USER))) or IsSystemName(VRow[4]) then
+        Continue;
+      { v166 RG-C: a privilege Firebird 4 has no GRANT for (USAGE on a domain) -- counted, reported once per grantee }
+      VReason := UngrantableReason(VRow[2], StrToIntDef(VRow[7], -1));
+      if VReason <> '' then
+      begin
+        if not VUngrantable.TryGetValue(VReason + ' -- to ' + VRow[0], VCount) then
+          VCount := 0;
+        VUngrantable.AddOrSetValue(VReason + ' -- to ' + VRow[0], VCount + 1);
+        Continue;
+      end;
+      { v166 RG-C: a grant onto or to a dropped object (an old ODS kept it; Firebird 4 refuses it): left out, reported }
+      VReason := OrphanGrantReason(StrToIntDef(VRow[6], -1), VRow[0], StrToIntDef(VRow[7], -1), VRow[4], VKnown);
+      if VReason = '' then
+        pExtract.Grants := pExtract.Grants + [GrantFromRow(VRow)]
+      else if (pExtract.LeftOut = nil) or (pExtract.LeftOut[High(pExtract.LeftOut)] <> VReason) then
+        pExtract.LeftOut := pExtract.LeftOut + [VReason];
+    end;
+    VKeys := VUngrantable.Keys.ToArray;
+    TArray.Sort<string>(VKeys, TStringComparer.Ordinal);
+    for var VKey in VKeys do
+      pExtract.LeftOut := pExtract.LeftOut + [Format('%d privilege row(s): %s', [VUngrantable[VKey], VKey])];
+  finally
+    VUngrantable.Free;
+  end;
 end;
 
 procedure AddComments(pTransaction: TFDTransaction; var pExtract: TRgExtract; const pWord, pSql: string);

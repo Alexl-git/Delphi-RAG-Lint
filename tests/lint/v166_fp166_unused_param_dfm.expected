@@ -1,0 +1,8 @@
+# FP166 family B: unused-parameter on DFM-wired handlers.
+# FP: 28 (form AfterScroll), 32 (form error event, two params), 43 (data module) -- clean.
+# TP controls: 38 (private helper of the form) and 48 (default section of a non-form class) fire.
+!unused-parameter 28
+!unused-parameter 32
+unused-parameter 38
+!unused-parameter 43
+unused-parameter 48

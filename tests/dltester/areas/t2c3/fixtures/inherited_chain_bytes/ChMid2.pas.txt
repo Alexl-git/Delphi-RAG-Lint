@@ -1,0 +1,17 @@
+unit ChMid2;
+
+interface
+
+uses
+  System.Classes, ChMid, ChLibOld;
+
+type
+  TChMid2 = class(TChMid)
+    Qm: TOldQ;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.

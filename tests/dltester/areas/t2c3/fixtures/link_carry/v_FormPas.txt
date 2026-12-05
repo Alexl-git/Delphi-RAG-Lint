@@ -1,0 +1,17 @@
+unit UForm;
+
+interface
+
+uses
+  Classes, OldUnit;
+
+type
+  TUForm = class(TForm)
+    Btn1: TOldBtn;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.

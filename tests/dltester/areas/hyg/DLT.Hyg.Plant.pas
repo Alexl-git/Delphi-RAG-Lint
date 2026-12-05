@@ -1,0 +1,80 @@
+unit DLT.Hyg.Plant;
+
+/// <summary>Switchable plants the DTEST-HYG guards use as positive controls: a test that
+/// leaks a file OUTSIDE the run root (the temp-growth guard must go RED) and slow tests
+/// that keep a run alive long enough for `--status` and `stop` to be asked.</summary>
+/// <remarks>Inert unless switched on: DLTESTER_PLANT_LEAK=1 plants the leak;
+/// DLTESTER_HYG_SLOW_MS=&lt;n&gt; makes each Slow test sleep n ms. Category hygplant (never
+/// part of the hyg shard, so a normal run neither sleeps nor leaks).</remarks>
+
+interface
+
+uses
+  DUnitX.TestFramework;
+
+type
+  /// <summary>Guard plants.</summary>
+  [TestFixture]
+  [Category('hygplant')]
+  THygPlantTests = class
+  public
+    /// <summary>With DLTESTER_PLANT_LEAK=1: writes dltester-plant-leak-&lt;pid&gt;.txt straight
+    /// into the ORIGINAL TEMP (skipping DLT.Temp), the leak the temp-growth guard must catch.</summary>
+    [Test] procedure PlantedLeak;
+    /// <summary>Sleeps DLTESTER_HYG_SLOW_MS ms (0 when unset).</summary>
+    [Test] procedure Slow1;
+    /// <summary>Sleeps DLTESTER_HYG_SLOW_MS ms (0 when unset).</summary>
+    [Test] procedure Slow2;
+    /// <summary>Sleeps DLTESTER_HYG_SLOW_MS ms (0 when unset).</summary>
+    [Test] procedure Slow3;
+    /// <summary>Sleeps DLTESTER_HYG_SLOW_MS ms (0 when unset).</summary>
+    [Test] procedure Slow4;
+  end;
+
+implementation
+
+uses
+  Winapi.Windows,
+  System.SysUtils,
+  System.IOUtils,
+  DLT.Temp;
+
+procedure SleepIfAsked;
+begin
+  var Ms: Integer:= StrToIntDef(GetEnvironmentVariable('DLTESTER_HYG_SLOW_MS'), 0);
+  if Ms > 0 then Sleep(Ms);
+  Assert.Pass('slept ' + IntToStr(Ms) + ' ms');
+end;
+
+procedure THygPlantTests.PlantedLeak;
+begin
+  if GetEnvironmentVariable('DLTESTER_PLANT_LEAK') <> '1' then Assert.Pass('plant off');
+  var Leak: string:= TPath.Combine(TDLTemp.OriginalTemp, Format('dltester-plant-leak-%d.txt', [GetCurrentProcessId]));
+  TFile.WriteAllText(Leak, 'planted by DLT.Hyg.Plant (DLTESTER_PLANT_LEAK=1); the temp-growth guard must report it');
+  Assert.Pass('planted ' + Leak);
+end;
+
+procedure THygPlantTests.Slow1;
+begin
+  SleepIfAsked;
+end;
+
+procedure THygPlantTests.Slow2;
+begin
+  SleepIfAsked;
+end;
+
+procedure THygPlantTests.Slow3;
+begin
+  SleepIfAsked;
+end;
+
+procedure THygPlantTests.Slow4;
+begin
+  SleepIfAsked;
+end;
+
+initialization
+  TDUnitX.RegisterTestFixture(THygPlantTests);
+
+end.

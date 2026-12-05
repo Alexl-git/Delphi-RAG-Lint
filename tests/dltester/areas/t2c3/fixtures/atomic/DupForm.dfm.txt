@@ -1,0 +1,8 @@
+object DupForm: TDupForm
+  object dup: TSrcTable
+    Caption = 'one'
+  end
+  object dup: TSrcTable
+    Caption = 'two'
+  end
+end

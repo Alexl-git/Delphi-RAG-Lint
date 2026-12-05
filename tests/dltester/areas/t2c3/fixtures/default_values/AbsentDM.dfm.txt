@@ -1,0 +1,5 @@
+object AbsentDM: TAbsentDM
+  object v: TSrcVal
+    Text = 'a'
+  end
+end

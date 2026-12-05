@@ -1,0 +1,53 @@
+unit uMain;
+
+interface
+
+uses Data.DB, uData;
+
+type
+  TWorker = class
+  private
+    FStore: TStore;
+  public
+    procedure Run(ADs: TDataSet; const ATag: string);
+    procedure Each(var ATotal: Integer; out AName: string);
+    function Twice(AValue: Integer): Integer;
+  end;
+
+implementation
+
+uses System.SysUtils;
+
+procedure TWorker.Run(ADs: TDataSet; const ATag: string);
+var
+  I, N: Integer;
+  S   : string;
+begin
+  N:= 0;
+  for I:= 0 to 9 do
+    FStore.Load('alpha', N);
+  while N > 0 do
+    Dec(N);
+  ADs.FieldByName('NAME').AsString:= ATag;
+  S:= ADs.FieldByName('CODE').AsString;
+  if FStore.Peek(42, S) then
+    Fail('peeked');
+end;
+
+procedure TWorker.Each(var ATotal: Integer; out AName: string);
+var
+  K: Integer;
+begin
+  AName:= 'each';
+  repeat
+    Inc(ATotal, Twice(7));
+    K:= ATotal;
+  until K > 100;
+end;
+
+function TWorker.Twice(AValue: Integer): Integer;
+begin
+  Result:= AValue * 2;
+end;
+
+end.

@@ -602,7 +602,7 @@ end;
   then, so the request has returned. No pipe (an engine verb that does not listen) is a quick failure. }
 function StartStandDown(APid: DWORD; AGraceMs: Integer): TThread;
 begin
-  Result:= TThread.CreateAnonymousThread(
+  Result:= CreateOwnedAnonymousThread(
     procedure
     var
       Reply, Err: string;

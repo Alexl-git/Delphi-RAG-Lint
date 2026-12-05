@@ -1,0 +1,25 @@
+run_class_method_flag.ps1 -> DLT.T2a4.ClassMethodFlag
+run_classref_kind.ps1 -> DLT.T2a4.ClassrefKind
+run_classref_type_use.ps1 -> DLT.T2a4.ClassrefTypeUse
+run_cli_error_reason.ps1 -> DLT.T2a4.CliErrorReason
+run_cli_exit_unknown.ps1 -> DLT.T2a4.CliExitUnknown
+run_cli_note_once_guard.ps1 -> DLT.T2a4.CliNoteOnceGuard
+run_cli_ux_1316.ps1 -> DLT.T2a4.CliUx1316
+run_cli141_followups.ps1 -> DLT.T2a4.Cli141Followups (PARTIAL: SERVE-ALLDBS, 3 of 16 checks, not twinned -- serve reads stdin)
+run_clone_anchor_stability.ps1 -> DLT.T2a4.CloneAnchorStability
+run_closure_mainsource.ps1 -> DLT.T2a4.ClosureMainsource
+run_closure_project_bindings.ps1 -> DLT.T2a4.ClosureProjectBindings
+run_code_after_exit_rule.ps1 -> DLT.T2a4.CodeAfterExitRule
+run_cognitive_else_if_chain.ps1 -> DLT.T2a4.CognitiveElseIfChain
+run_coherence_summary.ps1 -> DLT.T2a4.CoherenceSummary
+run_comment_anchors_survive_rewrites.ps1 -> DLT.T2a4.CommentAnchorsSurviveRewrites
+
+SKIPPED
+run_cli_flag_audit_help_surface.ps1 -- pure wrapper: runs tools\cli-flag-audit.ps1 in pwsh and reads its report; no engine contract of its own
+run_cli_followups_guard.ps1 -- needs per-case ENGINE COPIES with their own drag-lint.json manifests (resolve-dbs / library kind / local manifest), compile-check (dcc) and the pwsh helper g8-common.ps1; a tester exe has one hermetic manifest-less home
+run_cli_narrowing_is_reported.ps1 -- needs an engine copy in a temp dir with its own drag-lint.json (selectable-section list); same reason
+run_closed_pipe_keeps_exit3.ps1 -- contract about the PROCESS: reader closes stdout early, exit code of the writer; needs a spawned engine and a pipe-closing reader (route P harness has none)
+run_coherence.ps1 -- builds a dcc64 harness exe (CoherenceHarness.dpr) and runs it; a build driver, not an engine contract
+
+SKIP-ONLY (checks that Assert.Pass('SKIP...') by data)
+none

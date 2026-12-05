@@ -1,0 +1,2 @@
+     procedure BinWrite(AWriter: TMicBinaryWriter); override;
+     procedure BinRead(AReader: TMicBinaryReader); override;

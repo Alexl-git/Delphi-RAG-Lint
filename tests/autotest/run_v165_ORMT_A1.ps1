@@ -123,7 +123,8 @@ try {
     $stale = [regex]::Replace($stale, "(?s)(\{\`$REGION 'DB-RAD $id)(?: hash=[0-9a-f]{16})?('\}\r\n).*?(\{\`$ENDREGION 'DB-RAD $id'\})", "`$1`$2  // stale`r`n`$3")
   }
   WriteText (Join-Path $uo 'uORDERS.PAS') $stale
-  $r = Run @('repo', 'update-orm', '--repo', $rp, '--code-dir', $uo, '--table', 'ORDERS', '--no-backup', '--apply')
+  # 1.66 ORMT2-E: '// stale' in a region without a hash is hand code now; --overwrite-edited all keeps this case about regeneration
+  $r = Run @('repo', 'update-orm', '--repo', $rp, '--code-dir', $uo, '--table', 'ORDERS', '--no-backup', '--apply', '--overwrite-edited', 'all')
   $un = ReadText (Join-Path $uo 'uORDERS.PAS')
   Check 'U1 update-orm regenerates stale regions 3 / 16 / 17, exit 0' (($r.Code -eq 0) -and ($stale -match '// stale') -and ($un -notmatch '// stale') -and
     ((Region $un '3') -ceq $r3) -and ((Region $un '16') -ceq $r16) -and ((Region $un '17') -ceq $r17)) $r.Out
@@ -150,8 +151,13 @@ try {
       Check 'R1c OrmEnumRun: Initialize Low(T), stream by byte, round trip' (@($rl | Where-Object { $_ -match '^SUMMARY pass=4 fail=0$' }).Count -eq 1) ($rl -join ' | ')
     } else { Check 'R1c OrmEnumRun built' $false $exe2 }
   }
+  else {
+    # ORMN166 N1: a skipped check is said, not silent, and the summary is no full PASS
+    $script:skipped = 3
+    Write-Host '[SKIPPED] R1a-R1c the generated units compile + run (-SkipCompile)' -ForegroundColor Yellow
+  }
 }
 catch { Check 'no exception' $false $_.Exception.Message }
 finally { try { [IO.Directory]::Delete($work, $true) } catch { } }
-Write-Host ("v165 ORMT-A1: {0} PASS, {1} FAIL" -f $script:pass, $script:fail)
+Write-Host ("v165 ORMT-A1: {0} PASS, {1} FAIL{2}" -f $script:pass, $script:fail, $(if ($script:skipped) { ", $($script:skipped) SKIPPED (-SkipCompile: not a full PASS)" } else { '' }))
 if ($script:fail -gt 0) { exit 1 } else { exit 0 }

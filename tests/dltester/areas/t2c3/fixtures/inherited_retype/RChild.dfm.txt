@@ -1,0 +1,22 @@
+inherited RChild: TRChild
+  inherited rbtn: TSrcA
+    Caption = 'child'
+    Hint = 'h'
+  end
+  inherited rpnl: TBox
+    inherited rnest: TSrcA
+      Caption = 'n2'
+    end
+  end
+  inherited ubtn: TSrcA
+    Caption = 'u2'
+  end
+  object own: TSrcA
+    Caption = 'own'
+  end
+  inline frm: TRFrame
+    inherited fb: TSrcA
+      Caption = 'f2'
+    end
+  end
+end

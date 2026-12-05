@@ -1,0 +1,18 @@
+unit ChildForm;
+
+interface
+
+uses
+  Classes, Forms, LibA, MidForm, MyFrame;
+
+type
+  TChildForm = class(TMidForm)
+    btnOwn: TSrcA;
+    frm1: TMyFrame;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.

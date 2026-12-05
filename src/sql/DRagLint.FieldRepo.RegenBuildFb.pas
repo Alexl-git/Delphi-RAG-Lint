@@ -182,8 +182,13 @@ type
   private
     FConn: TFDConnection;
     FTx: TFDTransaction;
-    FQuery: TFDQuery;
     FWritten: Int64;
+    FTable: string;
+    FIdentityAlways: Boolean;
+    FNames: TArray<string>;
+    { one prepared insert per pattern of zero-length BLOB columns ('' = none): such a column gets the literal '' }
+    FInserts: TObjectDictionary<string, TFDQuery>;
+    function InsertFor(const pEmpty: string): TFDQuery;
   public
     constructor Create(pConn: TFDConnection);
     destructor Destroy; override;
@@ -195,6 +200,11 @@ type
 function IsStringType(pType: TFieldType): Boolean;
 begin
   Result := pType in [ftString, ftWideString, ftFixedChar, ftFixedWideChar];
+end;
+
+function IsBlobType(pType: TFieldType): Boolean;
+begin
+  Result := pType in [ftBlob, ftMemo, ftWideMemo, ftGraphic, ftFmtMemo, ftOraBlob, ftOraClob];
 end;
 
 function SelectList(const pLoad: TRgLoad): string;
@@ -293,6 +303,8 @@ begin
         bytes as UTF-16 (rehearsal 2026-12-02, SALARY_HISTORY.UPDATER_ID) }
       if FQuery.Fields[i].IsNull then
         VRow[i] := Null
+      else if IsBlobType(FQuery.Fields[i].DataType) and (Length(FQuery.Fields[i].AsBytes) = 0) then
+        VRow[i] := '' { a zero-length BLOB, not NULL: the sink writes it as the literal '' (v166 RG-C) }
       else if IsStringType(FQuery.Fields[i].DataType) then
         VRow[i] := FQuery.Fields[i].AsString
       else
@@ -396,11 +408,12 @@ begin
   inherited Create;
   FConn := pConn;
   FTx := NewTx(pConn, False);
+  FInserts := TObjectDictionary<string, TFDQuery>.Create([doOwnsValues]);
 end;
 
 destructor TFbRowSink.Destroy;
 begin
-  FQuery.Free;
+  FInserts.Free;
   if FTx.Active then
     FTx.Rollback;
   FTx.Free;
@@ -408,21 +421,33 @@ begin
 end;
 
 procedure TFbRowSink.OpenTable(const pLoad: TRgLoad);
-var
-  VNames, VParams: TArray<string>;
 begin
-  VNames := nil;
-  VParams := nil;
+  FTable := pLoad.Table;
+  FIdentityAlways := pLoad.IdentityAlways;
+  FNames := nil;
   for var VColumn in LoadedColumns(pLoad) do
-  begin
-    VNames := VNames + [QuoteName(VColumn.Name)];
-    VParams := VParams + [':P' + IntToStr(Length(VParams))];
-  end;
-  FreeAndNil(FQuery);
-  FQuery := NewQuery(FConn, FTx, 'INSERT INTO ' + QuoteName(pLoad.Table) + ' (' + string.Join(', ', VNames) + ')' +
-    (if pLoad.IdentityAlways then ' OVERRIDING SYSTEM VALUE' else '') + ' VALUES (' + string.Join(', ', VParams) + ')', True);
+    FNames := FNames + [QuoteName(VColumn.Name)];
+  FInserts.Clear;
   FWritten := 0;
   FTx.StartTransaction;
+end;
+
+{ pEmpty: one character per column, '1' = a zero-length BLOB in this row; '' = none. Such a column gets the literal ''
+  instead of a parameter: FireDAC's Firebird wrapper binds a parameter whose data pointer is nil (no bytes) as NULL
+  (rehearsal 2026-12-03, ORM3 TOOLS.IMAGE: 80 zero-length BLOBs came back NULL). The literal takes the column's own
+  sub-type and character set, so no other parameter changes its described type. }
+function TFbRowSink.InsertFor(const pEmpty: string): TFDQuery;
+var
+  VValues: TArray<string>;
+begin
+  if FInserts.TryGetValue(pEmpty, Result) then
+    Exit;
+  VValues := nil;
+  for var i := 0 to High(FNames) do
+    VValues := VValues + [if (pEmpty <> '') and (pEmpty[i + 1] = '1') then '''''' else ':P' + IntToStr(i)];
+  Result := NewQuery(FConn, FTx, 'INSERT INTO ' + QuoteName(FTable) + ' (' + string.Join(', ', FNames) + ')' +
+    (if FIdentityAlways then ' OVERRIDING SYSTEM VALUE' else '') + ' VALUES (' + string.Join(', ', VValues) + ')', True);
+  FInserts.Add(pEmpty, Result);
 end;
 
 function WideType(pType: TFieldType): TFieldType;
@@ -438,32 +463,47 @@ begin
 end;
 
 procedure TFbRowSink.WriteBatch(const pBatch: TRgRowBatch);
+var
+  VQuery: TFDQuery;
+  VEmpty: string;
+  VParam: TFDParam;
 begin
   { ONE ROW PER EXECUTE of the prepared insert, never Array DML: a FireDAC Array DML batch (ArraySize > 1) over Firebird 4
     wrote a CHARACTER SET NONE VARCHAR next to TIMESTAMP / NUMERIC / DOUBLE parameters as its bytes read as UTF-16
     (rehearsal 2026-12-02, employee.fdb SALARY_HISTORY.UPDATER_ID 'admin2' -> 12 octets; RegenBuildTests L30). The same
     load row by row is byte-exact. Text goes as a WIDE parameter with a UnicodeString value. }
-  FQuery.Params.ArraySize := 1;
-  for var i := 0 to FQuery.Params.Count - 1 do
-    FQuery.Params[i].DataType := WideType(pBatch.Types[i]);
   for var VRow in pBatch.Rows do
   begin
-    for var i := 0 to FQuery.Params.Count - 1 do
+    VEmpty := StringOfChar('0', Length(VRow));
+    for var i := 0 to High(VRow) do
+      if IsBlobType(pBatch.Types[i]) and VarIsStr(VRow[i]) and (VarToStr(VRow[i]) = '') then
+        VEmpty[i + 1] := '1';
+    if not VEmpty.Contains('1') then
+      VEmpty := '';
+    VQuery := InsertFor(VEmpty);
+    VQuery.Params.ArraySize := 1;
+    for var i := 0 to High(VRow) do
+    begin
+      if (VEmpty <> '') and (VEmpty[i + 1] = '1') then
+        Continue;
+      VParam := VQuery.ParamByName('P' + IntToStr(i));
       if IsStringType(pBatch.Types[i]) and not VarIsNull(VRow[i]) then
-        FQuery.Params[i].AsWideString := VarToStr(VRow[i])
+        VParam.AsWideString := VarToStr(VRow[i])
       else
       begin
-        FQuery.Params[i].DataType := WideType(pBatch.Types[i]);
-        FQuery.Params[i].Value := VRow[i];
+        VParam.DataType := WideType(pBatch.Types[i]);
+        VParam.Value := VRow[i];
       end;
-    FQuery.ExecSQL;
+    end;
+    VQuery.ExecSQL;
     Inc(FWritten);
   end;
 end;
+
 function TFbRowSink.CloseTable: Int64;
 begin
   FTx.Commit;
-  FreeAndNil(FQuery);
+  FInserts.Clear;
   Result := FWritten;
 end;
 
@@ -507,8 +547,14 @@ begin
     Result.ResourceOptions.ParamExpand := False;
     Result.Open;
   except
-    Result.Free;
-    raise;
+    on E: Exception do
+    begin
+      Result.Free;
+      { RG-DIALECT (v166 RG-C): refused before anything is created, with the plain reason }
+      if FbDialectRefusal(E.Message, ConnDatabase(pConnection)) <> '' then
+        raise ERgBuildError.Create(FbDialectRefusal(E.Message, ConnDatabase(pConnection)));
+      raise;
+    end;
   end;
 end;
 
@@ -781,9 +827,10 @@ procedure TBuild.CreateTarget;
 begin
   FStep := 'create';
   FTarget := OpenFb(FOpt.Target, True, FPageSize, if FCharset = '' then CHARSET_UTF8 else FCharset);
-  FResult.Created := True;
   Journal(RG_J_CREATED, Format('target=%s plan=%s page_size=%d charset=%s', [FTargetFile, FPlan.Hash, FPageSize,
     if FCharset = '' then CHARSET_UTF8 else FCharset]));
+  { TAILS166-F: only after the CREATED journal line, which is what --discard checks; a failure before it must not advise --discard }
+  FResult.Created := True;
   FreeAndNil(FTarget); { reopen with the UTF8 connection every later step uses }
   FTarget := OpenFb(FOpt.Target, False, 0);
   FTarget.ExecSQL('COMMENT ON DATABASE IS ' + SqlLiteral(INCOMPLETE_MARK + FPlan.Hash));

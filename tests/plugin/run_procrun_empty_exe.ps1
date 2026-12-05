@@ -69,7 +69,7 @@ Write-Host $out.TrimEnd()
 
 # Sites outside the runner. Each row: unit, a regex that pins the refusal in front of the spawn.
 $sites = @(
-  @('DragLint.Plugin.Editor.pas',         'FullCompileSweep',  '(?s)ExePath:= DLExe64;\s+if not DLEngineFound\(ExePath\) then Exit;\s+TThread\.CreateAnonymousThread\(\s+procedure\s+var\s+CmdLine\s*:\s*string\s*;\s+CmdLineW'),
+  @('DragLint.Plugin.Editor.pas',         'FullCompileSweep',  '(?s)ExePath:= DLExe64;\s+if not DLEngineFound\(ExePath\) then Exit;\s+(?:TThread\.CreateAnonymousThread|CreateOwnedAnonymousThread)\(\s+procedure\s+var\s+CmdLine\s*:\s*string\s*;\s+CmdLineW'),
   @('DragLint.Plugin.Editor.pas',         'ghost lint',        '(?s)ExePath:= DLExe64;\s+if not DLEngineFound\(ExePath\) then Exit;\s+\{ Spawn detached: drag-lint lint'),
   @('DragLint.Plugin.Editor.pas',         'YADF project bat',  '(?s)if not DLEngineFound\(DLExe64\) then Exit;\s+Bat:= ''@echo off''#13#10;\s+for i:= 0 to High\(Units\)'),
   @('DragLint.Plugin.Editor.pas',         'auto-document bat', '(?s)if not DLEngineFound\(DLExe64\) then Exit;\s+Bat:=\s+''@echo off''#13#10 \+\s+Format\(''"%s" index'),

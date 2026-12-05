@@ -1,0 +1,17 @@
+run_stale_index_advice_is_runnable.ps1 -> DLT.T2h1.StaleIndexAdvice
+run_starter_manifest.ps1 -> DLT.T2h1.StarterManifest
+run_stat_gated_destructive.ps1 -> DLT.T2h1.StatGatedDestructive
+run_store_trailing_space.ps1 -> DLT.T2h1.StoreTrailingSpace
+run_string_equality_fp.ps1 -> DLT.T2h1.StringEqualityFp
+run_studio_root_guard.ps1 -> DLT.T2h1.StudioRootGuard
+run_swallow_documented.ps1 -> DLT.T2h1.SwallowDocumented
+run_symbolfacts_inherited_fields.ps1 -> DLT.T2h1.SymbolfactsInheritedFields
+run_taint_depth.ps1 -> DLT.T2h1.TaintDepth
+run_taint_f1.ps1 -> DLT.T2h1.TaintF1
+run_taint_incremental.ps1 -> DLT.T2h1.TaintIncremental
+run_taint_library.ps1 -> DLT.T2h1.TaintLibrary
+run_taint_rules.ps1 -> DLT.T2h1.TaintRules
+run_target_compiler_d5.ps1 -> DLT.T2h1.TargetCompilerD5
+run_target_compiler_guard.ps1 -> DLT.T2h1.TargetCompilerGuard
+run_test_project_rule_scoping.ps1 -> DLT.T2h1.TestProjectRuleScoping
+run_text_query_adhoc_db.ps1 -> DLT.T2h1.TextQueryAdhocDb

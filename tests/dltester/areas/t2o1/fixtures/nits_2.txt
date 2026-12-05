@@ -1,0 +1,15 @@
+unit UNITNAME;
+
+interface
+
+type
+  TLibColors = array [1..3] of TColor;
+  TLibNames = array [1..2] of TStrings;
+  TProjRec = record
+    A: Integer;
+  end;
+  TProjArr = array [1..2] of TProjRec;
+
+implementation
+
+end.

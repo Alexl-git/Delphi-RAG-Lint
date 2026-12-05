@@ -866,7 +866,7 @@ begin
     FLock.Leave;
   end;
   Inst:= Self;
-  TThread.CreateAnonymousThread(
+  CreateOwnedAnonymousThread(
     procedure
     var
       Res: TDictionary<Integer, string>;

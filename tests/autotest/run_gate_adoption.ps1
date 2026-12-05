@@ -104,7 +104,13 @@ try {
   $viaLint = (& { $ErrorActionPreference = 'Continue'; & $Exe lint --fix --fix-rule with-statement --db $U.Db --library-db none --in $uFile 2>&1 | ForEach-Object { "$_" } }) -join "`n"
   $lCode = $LASTEXITCODE
   Check 'U0 control: the unwith plan is a real plan (not an error)' (($uCode -eq 0) -and ($viaUnwith.Length -gt 40)) "exit $uCode; $viaUnwith"
-  Check 'U1 lint --fix --fix-rule with-statement prints the same plan, same exit' (($lCode -eq $uCode) -and ($viaLint -ceq $viaUnwith)) "exit $lCode; $viaLint"
+  # 1.66 GH #31: the config-not-found stderr note is printed only by the lint/index/manifest verbs, so `lint --fix`
+  # prints it and `unwith` does not when the engine folder holds no config file. That note is not part of the plan:
+  # drop it from both sides before comparing (plan text and exit code stay byte-compared).
+  $noManifestNote = '(?m)^drag-lint: warning: no drag-lint\.json found[^\n]*\n?'
+  $viaLintPlan = $viaLint -replace $noManifestNote, ''
+  $viaUnwithPlan = $viaUnwith -replace $noManifestNote, ''
+  Check 'U1 lint --fix --fix-rule with-statement prints the same plan, same exit' (($lCode -eq $uCode) -and ($viaLintPlan -ceq $viaUnwithPlan)) "exit $lCode; $viaLint"
   & { $ErrorActionPreference = 'Continue'; & $Exe lint --fix --fix-rule with-statement --apply --db $U.Db --library-db none --in $uFile *> $null }
   Check 'U2 --apply without --project exits 2 (the gate needs a project), like unwith' ($LASTEXITCODE -eq 2) "exit $LASTEXITCODE"
   Check 'U3 nothing was written' ((Tree-Hash $U.Dir) -ceq $uBefore)

@@ -1,0 +1,5 @@
+run_v160_FRREAD_gridread	builds tests\fieldrepo\GridReadTests.dpr with the build bat (dcc64) and runs the exe -- skipped: needs a compiler build
+run_v160_FRWRITE	builds tests\fieldrepo\GridWriteTests.dpr (dcc64), its CLI part reads repositories made by that built exe (--make-repo) and part 3 compiles forms -- skipped: needs a compiler build
+run_v160_viewhost	builds the ViewHostParent.dpr driver with dcc64 and drives a real WebView2 host window -- skipped: needs a compiler build (and WebView2)
+run_v161_FR2EVENTS	builds tests\fieldrepo\EventGenTests.dpr (dcc64); the CLI part reads a repository made by that built exe (--make-repo) and part 3 compiles forms -- skipped: needs a compiler build
+run_v161_FRAME2_schema	builds tests\fieldrepo\Slice2SchemaTests.dpr with the build bat (dcc64) and runs the exe -- skipped: needs a compiler build

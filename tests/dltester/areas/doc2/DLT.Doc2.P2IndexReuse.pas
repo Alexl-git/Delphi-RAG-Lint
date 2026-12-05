@@ -72,7 +72,6 @@ implementation
 uses
   System.SysUtils,
   System.IOUtils,
-  System.RegularExpressions,
   DLT.Engine,
   DLT.FX,
   DLT.Doc2.Util,
@@ -100,7 +99,7 @@ begin
   Result:= Scalar(pDb, pWork, Format('SELECT COUNT(*) AS n FROM symbol_facts WHERE symbol_id = %d', [pId])) > 0;
 end;
 
-function Snap(const pDb, pWork, pName: string): TArray<Integer>;
+function Snap(const pDb, pWork, pName: string): TArray<Integer>;  // dl:ok duplicate-code@8b7a -- REVIEWED 2026-12-04 DLINT: parallel test scenarios with the same arrange/run/assert shape, each reading against its own fixture text; a shared helper would move the per-test setup away from the assertion it explains
 begin
   SetLength(Result, IX_ORPHANS + 1);
   Result[IX_ID]:= -1;

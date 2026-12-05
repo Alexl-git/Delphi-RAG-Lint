@@ -1,0 +1,14 @@
+unit NoDfmMid;
+
+interface
+
+uses
+  Classes, Forms, LibA, BaseForm;
+
+type
+  TNoDfmMid = class(TBaseForm)
+  end;
+
+implementation
+
+end.

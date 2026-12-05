@@ -1,0 +1,3 @@
+run_v156_PLUG	builds PlugPanelTests.dpr with dcc64 (build bat) -- skipped: needs a compiler build
+run_v156_SBOM2	builds SbomApp.dpr with dcc32 -GD for the detailed linker MAP (build bat) -- skipped: needs a compiler build
+run_v156_THRS_lock_sites	compiles the LockSitesDriver.dpr with dcc64 (build bat) -- skipped: needs a compiler build

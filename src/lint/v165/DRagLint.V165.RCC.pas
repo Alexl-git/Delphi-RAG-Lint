@@ -122,7 +122,7 @@ end;
 function TRccRun.Overriders(const AUnitText: string): THashSet<string>;
 begin
   Result:= THashSet<string>.Create;
-  var LClasses: TMatchCollection:= TRegEx.Matches(AUnitText, '\b(\w+)\s*=\s*(packed\s+)?class\b', RX_OPTS);
+  var LClasses: TMatchCollection:= TRegEx.Matches(AUnitText, '\b(\w+)\s*=\s*(packed\s+)?class\b(?!\s+of\b)', RX_OPTS);
   var LDecls: TMatchCollection:= TRegEx.Matches(AUnitText,
     '\bprocedure\s+Assign\s*\(\s*\w+\s*:\s*TPersistent\s*\)\s*;\s*override\b', RX_OPTS);
   for var D: TMatch in LDecls do

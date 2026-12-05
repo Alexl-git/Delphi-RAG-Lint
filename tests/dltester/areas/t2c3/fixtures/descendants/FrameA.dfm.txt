@@ -1,0 +1,5 @@
+object FrameA: TFrameA
+  object fx: TSrcA
+    Caption = 'F'
+  end
+end

@@ -1,0 +1,28 @@
+unit RChild;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, LibA, RMid, RFrame;
+
+type
+  TRChild = class(TRMid)
+    own: TSrcA;
+    frm: TRFrame;
+    procedure Touch;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TRChild.Touch;
+begin
+  rbtn.Caption := 'x';
+  rcode.Caption := 'y';
+  own.Caption := 'z';
+  ubtn.Caption := 'u';
+  rnest.Hint := rbtn.Caption;
+end;
+
+end.

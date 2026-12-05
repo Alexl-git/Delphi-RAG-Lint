@@ -25,6 +25,13 @@ type
     procedure Assign(Source: TPersistent); override;
   end;
 
+  TBadNested = class(TPersistent)
+  public
+    type TFooRef = class of TFoo;
+    var FA: Integer;
+    procedure Assign(Source: TPersistent); override;
+  end;
+
   TGoodElse = class(TPersistent)
   public
     FA: Integer;
@@ -65,6 +72,11 @@ end;
 procedure TBadNoFallback.Assign(Source: TPersistent); // FIRE assign-override-unsafe-cast
 begin
   if Source is TFoo then FA := TFoo(Source).A;
+end;
+
+procedure TBadNested.Assign(Source: TPersistent);
+begin
+  FA := TFoo(Source).A; // FIRE assign-override-unsafe-cast
 end;
 
 procedure TGoodElse.Assign(Source: TPersistent);

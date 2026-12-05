@@ -1,0 +1,29 @@
+unit LibB;
+
+interface
+
+uses
+  Classes, dxGDIPlusClasses;
+
+type
+  TGlyphDstOpts = class(TPersistent)
+  private
+    FGlyph: TdxSmartGlyph;
+    FNumGlyphs: Integer;
+  published
+    property Glyph: TdxSmartGlyph read FGlyph write FGlyph;
+    property NumGlyphs: Integer read FNumGlyphs write FNumGlyphs default 1;
+  end;
+
+  TGlyphDstBtn = class(TComponent)
+  private
+    FOptionsImage: TGlyphDstOpts;
+    FCaption: string;
+  published
+    property OptionsImage: TGlyphDstOpts read FOptionsImage write FOptionsImage;
+    property Caption: string read FCaption write FCaption;
+  end;
+
+implementation
+
+end.

@@ -1,0 +1,5 @@
+run_v156_ANCDFM	needs a dcc build (DfmReadInheritTests.dpr) -- deferred 1.67
+run_v156_BKZ	needs a dcc build (BackupFormatTests.dpr) -- deferred 1.67
+run_v156_CONI	needs python -- skipped: no python in lanes
+run_v156_CONQ	needs python -- skipped: no python in lanes
+run_v156_CONQ_e2e	needs python -- skipped: no python in lanes

@@ -1,0 +1,25 @@
+unit uVis;
+
+interface
+
+type
+  TVisKit = class(TObject)
+    FDefaultField: Integer;
+    procedure DefaultMethod;
+  public
+    FPublicField: Integer;
+  strict private
+    FStrictField: Integer;
+  private
+    FPrivateField: Integer;
+  published
+    FPublishedField: Integer;
+  end;
+
+implementation
+
+procedure TVisKit.DefaultMethod;
+begin
+end;
+
+end.

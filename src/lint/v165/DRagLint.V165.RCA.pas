@@ -355,7 +355,9 @@ begin
           for var P: TPair<string, string> in LTmp do
           begin
             AParams.Add(P.Key);
-            ATypes.AddOrSetValue(P.Key, P.Value);
+            // a var/out param is the CALLER's storage, not a buffer of its declared type: unknown size (and it shadows a global)
+            if TRegEx.IsMatch(CmpText(FSrc, A), '^\s*(var|out)\b', RX_OPTS) then ATypes.AddOrSetValue(P.Key, '')
+            else ATypes.AddOrSetValue(P.Key, P.Value);
           end;
         finally
           LTmp.Free;

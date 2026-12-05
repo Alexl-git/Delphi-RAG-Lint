@@ -10,15 +10,19 @@ interface
 uses
   DRagLint.CLI.Common;
 
-/// <summary>drag-lint hover --qname Foo.Bar [--db path] [--format md|plain|json]: the hover card of one symbol.</summary>
-/// <param name="AArgs">--qname (required), --db, --format.</param>
-/// <returns>0 when rendered; 2 on a usage error or a missing --db.</returns>
+/// <summary>drag-lint hover --qname Foo.Bar [--line N] [--db path] [--format md|plain|json]: the hover card of one symbol.</summary>
+/// <param name="AArgs">--qname (required), --line (picks one overload by its declaration or implementation
+/// line), --db, --format.</param>
+/// <returns>0 when rendered; 1 when the qname is unknown or --line matches none of its declarations; 2 on a
+/// usage error or a missing --db.</returns>
 /// <remarks>
+/// <para>GitHub #27: an overloaded qname without --line shows its first declaration and prints a stderr NOTE
+/// naming the overload count and their lines. Pinned by tests\autotest\run_v166_GH27.ps1.</para>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.CLI.Common.ExplicitDbsExist, DRagLint.CLI.Common.OpenReadOnlyStore, DRagLint.CLI.Common.ReportNotFoundFor, DRagLint.CLI.Common.StaleDbRefusesRun, DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolDoc, DRagLint.Hover.Renderer.RenderHoverJson/2, DRagLint.Hover.Renderer.RenderHoverMarkdown, DRagLint.Hover.Renderer.RenderHoverPlain (+6 more)</para>
+/// <para>Calls: DRagLint.CLI.Common.ExplicitDbsExist, DRagLint.CLI.Common.OpenReadOnlyStore, DRagLint.CLI.Common.ReportNotFoundFor, DRagLint.CLI.Common.StaleDbRefusesRun, DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs, DRagLint.CLI.Hover.PickHoverOverload, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolDoc, DRagLint.Doc.Facts.DocFactsBuildProfile, DRagLint.Hover.Renderer.RenderHoverJson/2 (+9 more)</para>
 /// <para>Returns: 2; 1; 0</para>
-/// <para>Complexity: 23 (cyclomatic, outer body), 113 lines (full implementation)</para>
+/// <para>Complexity: 26 (cyclomatic, outer body), 135 lines (full implementation)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.CLI.Common.ExplicitDbsExist"/>
 /// <seealso cref="DRagLint.CLI.Common.OpenReadOnlyStore"/>
@@ -74,6 +78,35 @@ function RenderHoverJson(const ASym: TSymbol; const ADoc: TParsedDoc): string;
 begin
   Result:= DRagLint.Hover.Renderer.RenderHoverJson(ASym, ADoc);
 end;
+
+{ GitHub #27: an overloaded qname used to show its first overload with nothing said about the others.
+  --line N keeps the declaration whose declaration or implementation line is N (False, with the
+  declaration lines named, when none is); otherwise, with several left, Syms[0] is shown and a stderr NOTE
+  names the count and the lines (stderr, so --format json stays one object). }
+function PickHoverOverload(const AArgs: TArgs; var ASyms: TArray<TSymbol>): Boolean;
+begin
+  Result:= True;
+  var Lines: string:= '';
+  for var S: TSymbol in ASyms do
+    Lines:= Lines + (if Lines = '' then '' else ', ') + IntToStr(S.StartLine);
+  if AArgs.RefLine > 0 then
+  begin
+    var Kept: TArray<TSymbol>:= nil;
+    for var S: TSymbol in ASyms do
+      if (S.StartLine = AArgs.RefLine) or (S.ImplStartLine = AArgs.RefLine) then Kept:= Kept + [S];
+    if Length(Kept) = 0 then
+    begin
+      ReportNotFoundFor(SameText(AArgs.Format, 'json'), System.SysUtils.Format(
+        'hover: %s has no declaration or implementation on line %d; declared on line(s) %s',
+        [AArgs.QName, AArgs.RefLine, Lines]));
+      Exit(False);
+    end;
+    ASyms:= Kept;
+  end;
+  if Length(ASyms) > 1 then
+    Writeln(ErrOutput, System.SysUtils.Format('NOTE: %s has %d overloads (declared on lines %s); showing line %d -- '
+      + 'pick one with --line <declaration or implementation line>', [AArgs.QName, Length(ASyms), Lines, ASyms[0].StartLine]));
+end; // function
 
 function DoHover(const AArgs: TArgs): Integer;
 var
@@ -138,6 +171,7 @@ begin
     ReportNotFoundFor(SameText(AArgs.Format, 'json'), System.SysUtils.Format('No symbol matched qname: %s', [AArgs.QName]));
     Exit(1);
   end;
+  if not PickHoverOverload(AArgs, Syms) then Exit(1);
 
   Doc:= Store.GetSymbolDoc(Syms[0].Id);
   { v0.43: no doc comment is no longer fatal -- the renderer still shows the

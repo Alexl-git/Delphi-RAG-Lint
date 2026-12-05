@@ -93,7 +93,7 @@ function DoImpact(const AArgs: TArgs): Integer;
 /// <param name="ASyms">The target symbols (every declaration of the asked name or qname).</param>
 /// <param name="ADepth">How many caller levels to walk (1 = direct callers).</param>
 /// <param name="ALevels">Out: the levels, nil when nothing calls a routine of ASyms.</param>
-/// <returns>False when ASyms holds no routine -- the caller keeps the by-name walk
+/// <returns>False when ASyms holds no routine, property or field (GitHub #23) -- the caller keeps the by-name walk
 /// (ISymbolStore.FindTransitiveCallers) for a type or variable target; True otherwise.</returns>
 /// <remarks>GitHub #14 (impact) and its 1.52 follow-up (usages --width wide). Breadth first; each caller counts
 /// once, at the first level that reaches it; a site with no enclosing routine counts once per file and is not

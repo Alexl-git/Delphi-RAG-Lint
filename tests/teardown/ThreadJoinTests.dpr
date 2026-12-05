@@ -1,7 +1,8 @@
 program ThreadJoinTests;
 
 { v1.62 SHUTDOWN-AV: contract of DRagLint.Core.ThreadJoin.JoinOrPin; v1.63 SHUT2:
-  the owned main-thread queue (QueueOwned / ForceQueueOwned / StopOwnedQueue).
+  the owned main-thread queue (QueueOwned / ForceQueueOwned / StopOwnedQueue);
+  v1.66 IDE-AV: owned anonymous threads (CreateOwnedAnonymousThread / StopOwnedThreads).
   Prints PASS/FAIL lines and 'RESULT pass=N fail=M'; exit code = fail count. }
 
 {$APPTYPE CONSOLE}
@@ -19,6 +20,7 @@ const
   GATE_WAIT_MS  = 10000;
   QUEUE_SLOTS   = 5;
   SLOT_WORKER   = 3;
+  OWNED_BLOCKED = 2;
 
 type
   TGateThread = class(TThread)
@@ -149,6 +151,27 @@ begin
     CheckSynchronize(0);
     Check('ForceQueueOwned after the stop is dropped', not Ran[5]);
     Check('summary counts withdrawn + dropped', ThreadJoinSummary.EndsWith('queued pending=3'), ThreadJoinSummary);
+
+    { v1.66 IDE-AV: owned anonymous threads are joined at the stop, or abandoned
+      with the module pinned, counted and traced -- never left untracked. }
+    Lines.Clear;
+    Gate:= CreateEvent(nil, True, True, nil);
+    CreateOwnedAnonymousThread(procedure begin WaitForSingleObject(Gate, GATE_WAIT_MS); end).Start;
+    Check('a finished owned thread is joined', StopOwnedThreads(LONG_JOIN_MS) = 0);
+    Check('a join abandons nothing', AbandonedThreadCount = 1, IntToStr(AbandonedThreadCount));
+    CloseHandle(Gate);
+    Gate:= CreateEvent(nil, True, False, nil);
+    CreateOwnedAnonymousThread(procedure begin WaitForSingleObject(Gate, GATE_WAIT_MS); end).Start;
+    CreateOwnedAnonymousThread(procedure begin WaitForSingleObject(Gate, GATE_WAIT_MS); end).Start;
+    Check('two blocked owned threads are abandoned', StopOwnedThreads(SHORT_JOIN_MS) = OWNED_BLOCKED,
+      IntToStr(AbandonedThreadCount));
+    Check('the owned abandons are counted', AbandonedThreadCount = 1 + OWNED_BLOCKED, IntToStr(AbandonedThreadCount));
+    Check('the owned abandon is traced once', (Lines.Count = 1) and Lines[0].StartsWith('owned threads: 2 did not exit within 50 ms'),
+      Lines.Text);
+    Check('abandoned owned threads are forgotten', StopOwnedThreads(0) = 0);
+    SetEvent(Gate); // dl:ok ignored-must-use-result@ef53 -- test harness: let the abandoned workers end before the process does
+    Sleep(SHORT_JOIN_MS);
+    CloseHandle(Gate);
   finally    GThreadJoinTrace:= nil;
     Lines.Free;
   end;

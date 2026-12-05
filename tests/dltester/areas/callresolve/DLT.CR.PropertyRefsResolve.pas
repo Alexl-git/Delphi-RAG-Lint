@@ -15,7 +15,7 @@ uses
 
 type
   /// <summary>run_property_refs_resolve.ps1 twin.</summary>
-  [TestFixture]
+  [TestFixture]  // dl:ok high-response@0781 -- REVIEWED 2026-12-04 DLINT: DUnitX fixture: the response set is the sum of the scenario bodies, each a short arrange/run/assert over the same helpers; the fixture mirrors one twinned runner, splitting it would only spread one scenario list over several classes
   [Category('callresolve')]
   TDLCrPropertyRefsResolveTest = class
   strict private
@@ -107,7 +107,6 @@ uses
   System.IOUtils,
   System.JSON,
   System.Generics.Collections,
-  System.Generics.Defaults,
   DLT.CR,
   DLT.Engine,
   DLT.WorkDir;

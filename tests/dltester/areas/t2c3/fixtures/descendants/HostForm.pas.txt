@@ -1,0 +1,17 @@
+unit HostForm;
+
+interface
+
+uses
+  Classes, Forms, LibA, FrameA;
+
+type
+  THostForm = class(TForm)
+    fr1: TFrameA;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.

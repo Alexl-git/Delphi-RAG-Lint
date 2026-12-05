@@ -16,6 +16,7 @@ uses
   System.Classes,
   FireDAC.Comp.Client,
   DRagLint.FieldRepo.OrmUses,
+  DRagLint.FieldRepo.OrmHeaders,
   DRagLint.FieldRepo.OrmGen;  // dl:unit DRagLint.FieldRepo.OrmGen accepted -- the data-service generator emits files named by the ORM generator's ORM_FILE_EXT / ORM_PAS_PREFIX; the two generators travel together
 
 /// <summary>Plans repo gen-dataservice: u&lt;T&gt;_SERVER.PAS in pServerDir and
@@ -63,7 +64,8 @@ type
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TOrmVerbOptions = record
-    /// <summary>Sub-verb: 'gen-orm', 'update-orm', 'gen-dataservice', 'upgrade-orm-headers' or 'adopt-regions' (1.65).</summary>
+    /// <summary>Sub-verb: 'gen-orm', 'update-orm', 'gen-dataservice', 'upgrade-orm-headers', 'adopt-regions' (1.65) or
+    /// 'gen-orm-tests' (1.66).</summary>
     Sub: string;
     /// <summary>Repository file (opened read-only).</summary>
     RepoPath: string;
@@ -94,6 +96,16 @@ type
     Json: Boolean;
     /// <summary>1.65 ORMT-B: adopt-regions --include-edited (PlanAdoptRegions pIncludeEdited).</summary>
     IncludeEdited: Boolean;
+    /// <summary>1.66 ORMT2-B (T10): folder an --apply run is recorded in (ApplyOrmChangesRun: manifest + before-bytes,
+    /// undone by repo restore --run); '' = record nothing (--no-manifest, or a dry run).</summary>
+    RunDir: string;
+    /// <summary>1.66 ORMT2-D (T5): upgrade-orm-headers --fix-callers -- the resolved call sites of AssignI the --db index holds
+    /// (find-callers --receiver-type); nil = no call is edited.</summary>
+    CallerSites: TArray<TOrmCallerSite>;
+    /// <summary>1.66 ORMT2-D: --fix-callers -- the calls of AssignI in the index whose receiver type it does not know (left alone).</summary>
+    CallersUntyped: Integer;
+    /// <summary>1.66 ORMT2-C: folder of the DUnitX round-trip test units (--tests-dir); gen-orm-tests.</summary>
+    TestsDir: string;
   end;
 
 /// <summary>Runs one generator verb: plans, then prints the dry-run diff (default) or writes
@@ -134,6 +146,8 @@ uses
   DRagLint.FieldRepo.OrmBase, // dl:unit DRagLint.FieldRepo.OrmBase accepted -- the generated base-unit names (ORM_SERVER/CLIENT_BASE_UNIT) are one source the ORM generator and this unit share
   DRagLint.FieldRepo.OrmAdopt,
   DRagLint.FieldRepo.OrmPlanJson,
+  DRagLint.FieldRepo.OrmRun,
+  DRagLint.FieldRepo.OrmTestGen,
   DRagLint.FieldRepo.Schema;
 
 const
@@ -145,6 +159,7 @@ const
   SUB_UPDATE_ORM = 1;
   SUB_GEN_DATASERVICE = 2;
   SUB_UPGRADE_HEADERS = 3;
+  SUB_GEN_ORM_TESTS = 4;
   { 1.65 ORMT-B: the sub-verb RunOrmGenVerb sends to DRagLint.FieldRepo.OrmAdopt }
   SUB_ADOPT_NAME = 'adopt-regions';
 
@@ -160,6 +175,7 @@ begin
   DIText.Add('                      '               );
   DIText.Add('uses                  '               );
   DIText.Add('  System.Rtti,        '               );
+  DIText.Add('  System.TypInfo,'                    );  // v166 ORMGEN6: PTypeInfo of RegisterOnce
   DIText.Add('  Spring,             '               );
   DIText.Add('  Spring.Container,   '               );
   DIText.Add('  iLoggingServiceP,   '               );
@@ -195,21 +211,10 @@ begin
   DIText.Add(Format('  i%s,       ', [TblName]));
   DIText.Add(Format('  u%s,       ', [TblName]));
   DIText.Add(Format('  u%s_SERVER,', [TblName]));
-  DIText2.Add('  SafeRegister(procedure                                                                           ');
-  DIText2.Add('    begin                                                                                          ');
-  DIText2.Add(Format('      if not GlobalContainer.Registry.HasService(TypeInfo(IDataService<Imc%s>)) then  // 1', [TblName]));
-  DIText2.Add(Format('        GlobalContainer.RegisterType<TDataService_%s_SERVER>.Implements<IDataService<Imc%s>>.AsSingletonPerThread; ', [TblName,
-        TblName]));
-  DIText2.Add('    end);                                                                                    ');
-  DIText2.Add('                                                                                             ');
-  DIText2.Add('  SafeRegister(procedure                                                                     ');
-  DIText2.Add('    begin                                                                                    ');
-  DIText2.Add(Format('      if not GlobalContainer.Registry.HasService(TypeInfo(Imc%s)) then ', [TblName]));
-  DIText2.Add(Format('        // Simple registration is safe here: Tmc%s is a concrete       ', [TblName]));
-  DIText2.Add('        // (non-generic) class, its TypeInfo is stable, and Spring4D correctly               ');
-  DIText2.Add('        // handles TComponent descendants by passing nil for AOwner.                         ');
-  DIText2.Add(Format('        GlobalContainer.RegisterType<Tmc%s>.Implements<Imc%s>;', [TblName, TblName]));
-  DIText2.Add('    end);                                                                                    ');
+  { v166 ORMGEN6: one flat RegisterOnce call per service (was SafeRegister: an anonymous method in a try .. except
+    on E: Exception do ; -- every registration error swallowed although HasService already guarded each one) }
+  DIText2.Add(Format('  RegisterOnce(TypeInfo(IDataService<Imc%s>), TypeInfo(TDataService_%s_SERVER), True);', [TblName, TblName]));
+  DIText2.Add(Format('  RegisterOnce(TypeInfo(Imc%s), TypeInfo(Tmc%s), False);', [TblName, TblName]));
 end;
 
 procedure FinishServerDI(DIText, DIText2: TStringList);  // dl:ok param-name-prefix@6ab5 -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
@@ -218,14 +223,17 @@ begin
   DIText.Add       ('                                                                                                     ');
   DIText.Add       ('  ;                                                                                                  ');
   DIText.Add       ('                                                                                                     ');
-  DIText.Add       ('procedure SafeRegister(const AProc: TProc);                                                         ' );
-  DIText.Add       ('begin                                                                                                ');
-  DIText.Add       ('  try                                                                                                ');
-  DIText.Add       ('    AProc();                                                                                         ');
-  DIText.Add       ('  except                                                                                             ');
-  DIText.Add       ('    on E: Exception do ; // swallow duplicate registration errors                                   ' );
-  DIText.Add       ('  end;                                                                                               ');
-  DIText.Add       ('end;                                                                                                 ');
+  DIText.Add       ('// One registration per service: a service already registered (hand-written code, an earlier call) is');
+  DIText.Add       ('// kept; any other registration error raises at start-up. Spring4D passes nil for AOwner when it');
+  DIText.Add       ('// creates a TComponent descendant (the Tmc<T> data classes).');
+  DIText.Add       ('procedure RegisterOnce(pService, pImpl: PTypeInfo; pPerThread: Boolean);');
+  DIText.Add       ('begin');
+  DIText.Add       ('  if GlobalContainer.Registry.HasService(pService) then');
+  DIText.Add       ('    Exit;');
+  DIText.Add       ('  var LRegistration:= GlobalContainer.RegisterType(pImpl).Implements(pService);');
+  DIText.Add       ('  if pPerThread then');
+  DIText.Add       ('    LRegistration.AsSingletonPerThread;');
+  DIText.Add       ('end;');
   DIText.Add       ('                                                                                                     ');
   DIText.Add       ('procedure RegisterDependenciesServer;                                                                ');
   DIText.Add       ('begin                                                                                                ');
@@ -352,7 +360,7 @@ function PlanVerb(pConn: TFDConnection; const pOptions: TOrmVerbOptions; const p
 begin
   Result:= False;
   pPlan:= nil;
-  case IndexText(pOptions.Sub, ['gen-orm', 'update-orm', 'gen-dataservice', 'upgrade-orm-headers']) of
+  case IndexText(pOptions.Sub, ['gen-orm', 'update-orm', 'gen-dataservice', 'upgrade-orm-headers', 'gen-orm-tests']) of
     SUB_GEN_ORM:
       begin
         if not RequireDir(pOptions.CodeDir, '--code-dir', pOptions.Sub, pOut) then
@@ -379,7 +387,17 @@ begin
       begin
         if not RequireDir(pOptions.CodeDir, '--code-dir', pOptions.Sub, pOut) then
           Exit;
-        pPlan:= PlanUpgradeOrmHeaders(pConn, pOptions.CodeDir, pTables, pSkipped);
+        pPlan:= PlanUpgradeOrmHeaders(pConn, pOptions.CodeDir, pTables, pSkipped, pOptions.CallerSites);
+        if pOptions.CallersUntyped > 0 then
+          pSkipped.Add(Format('--fix-callers: %d call(s) of AssignI whose receiver type the index does not know left unchanged ' +
+            '(drag-lint query find-callers --name AssignI lists them)', [pOptions.CallersUntyped]));
+      end;
+    SUB_GEN_ORM_TESTS:
+      begin
+        { 1.66 ORMT2-C (ORM redo T11): one DUnitX round-trip test unit per table }
+        if not RequireDir(pOptions.TestsDir, '--tests-dir', pOptions.Sub, pOut) then
+          Exit;
+        pPlan:= PlanGenOrmTests(pConn, pOptions.TestsDir, pTables, pSkipped);
       end;
   else
     pOut.Add(Format('repo %s: unknown generator sub-verb', [pOptions.Sub]));
@@ -396,12 +414,15 @@ var
   C: TOrmFileChange;
   Counts: array [TOrmChangeKind] of Integer;
   S, Tail: string;
+  Run: TOrmRunInfo;
 begin
   if pOptions.Json then
   begin
-    var Written: Integer:= if pOptions.Apply then ApplyOrmChanges(pPlan, pOptions.Backup) else 0;
+    Run:= Default(TOrmRunInfo);
+    var Written: Integer:= if pOptions.Apply then ApplyOrmChangesRun(pPlan, pOptions.Backup, pOptions.RunDir, pOptions.Sub, Run) else 0;
     var Root: TJSONObject:= OrmPlanJson(pOptions.Sub, pOptions.Apply, pPlan, pSkipped, Written);
     try
+      AddOrmRunJson(Root, Run);
       pOut.Add(Root.ToJSON);
     finally
       Root.Free;
@@ -419,6 +440,8 @@ begin
           pOut.Add('  region ' + S + ' line(s) of the body differ');
         for S in C.UsesChanges do
           pOut.Add('  ' + S);
+        for S in C.CallerFixes do
+          pOut.Add('  caller ' + S);
       end;
   end;
   for S in pSkipped do
@@ -428,13 +451,15 @@ begin
       if C.Kind <> ockUnchanged then
         for S in OrmSplitLines(OrmChangeDiff(C)) do
           pOut.Add(S);
-  if MatchText(pOptions.Sub, ['gen-orm', 'gen-dataservice']) then
+  if MatchText(pOptions.Sub, ['gen-orm', 'gen-dataservice', 'gen-orm-tests']) then
     for C in pPlan do
       if C.Kind = ockNew then
         pOut.Add('add to project: ' + C.FileName);
-  Tail:= if pOptions.Apply then Format('%d written', [ApplyOrmChanges(pPlan, pOptions.Backup)]) else 'dry run';
+  Run:= Default(TOrmRunInfo);
+  Tail:= if pOptions.Apply then Format('%d written', [ApplyOrmChangesRun(pPlan, pOptions.Backup, pOptions.RunDir, pOptions.Sub, Run)]) else 'dry run';
   pOut.Add(Format('repo %s: %d new, %d changed, %d unchanged, %d skipped; %s',
     [pOptions.Sub, Counts[ockNew], Counts[ockChanged], Counts[ockUnchanged], pSkipped.Count, Tail]));
+  AddOrmRunLine(Run, pOut);
 end;
 
 { True when a skipped line is a unit or a region PlanUpdateOrm refused ('<file>: REFUSED, ...' / '<file>: REFUSED region ...'). }
@@ -477,7 +502,7 @@ begin
             Exit;
           ReportAdoptPlan(PlanAdoptRegions(Conn, pOptions.CodeDir, pOptions.ServerDir, pOptions.ClientDir, Tables, Skipped,
             pOptions.IncludeEdited),
-            pOptions.Apply, pOptions.Backup, pOptions.Json, Skipped, pOut);
+            pOptions.Apply, pOptions.Backup, pOptions.Json, Skipped, pOut, pOptions.RunDir);
         end
         else
         begin

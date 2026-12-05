@@ -10,7 +10,7 @@ uses
 
 type
   /// <summary>run_doc_p3_harvest_text.ps1 twin.</summary>
-  [TestFixture]
+  [TestFixture]  // dl:ok high-response@111f -- REVIEWED 2026-12-04 DLINT: DUnitX fixture: the response set is the sum of the scenario bodies, each a short arrange/run/assert over the same helpers; the fixture mirrors one twinned runner, splitting it would only spread one scenario list over several classes
   [Category('doc2')]
   TDLD2P3HarvestTextTest = class
   strict private
@@ -102,7 +102,6 @@ uses
   System.SysUtils,
   System.IOUtils,
   System.RegularExpressions,
-  DLT.Engine,
   DLT.FX,
   DLT.Doc2.Util,
   DLT.WorkDir;

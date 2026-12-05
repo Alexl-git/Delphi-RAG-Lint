@@ -1,0 +1,10 @@
+object AncForm: TAncForm
+  object btnX: TSrcA
+    Caption = 'X'
+  end
+  object btnY: TSrcA
+    Caption = 'Y'
+  end
+  object pnl: TBox
+  end
+end

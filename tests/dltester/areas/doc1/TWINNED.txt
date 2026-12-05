@@ -26,4 +26,4 @@ run_doc_p2_dfm.ps1 -> DLT.Doc1.P2Dfm
 HELPER: DLT.Doc1.Util (TD1: staging, spawned engine calls, PowerShell -match semantics, doc-block / doc-drift / lint-all helpers); shared DLT.FX.
 
 SKIPPED: none (all 24 runners twinned).
-NOTE: every verb except index and sql runs in a SPAWNED engine process (in-process document caches across --db); the old runners ran from C:\TEMP, the twins from their scratch folder.
+NOTE: every verb runs in-process (the spawn around the in-process document cache defect was removed by 1.66 INPROC); the old runners ran from C:\TEMP, the twins from their scratch folder.

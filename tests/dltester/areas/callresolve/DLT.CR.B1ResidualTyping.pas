@@ -50,7 +50,6 @@ uses
   System.IOUtils,
   DLT.CR,
   DLT.CR.G1,
-  DLT.Engine,
   DLT.WorkDir;
 
 function TDLCrB1ResidualTypingTest.RefAt(const pFile, pMarker, pKind, pName: string): TDLSqlResult;

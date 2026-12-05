@@ -1,0 +1,4 @@
+run_v156_FB2	needs python (sqlite3) to write rows into the DB copy -- skipped: no python in lanes
+run_v156_FIXRB	needs python (sqlite3) to drop the index and DRAGLINT_DFX_TEST_REUSE engine pair -- skipped: no python in lanes
+run_v156_FUSAGE	needs python (sqlite3) to seed the DBs -- skipped: no python in lanes
+run_v156_G46	builds a scratch git AND hg repository (SCM writes) -- deferred 1.67

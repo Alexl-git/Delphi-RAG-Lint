@@ -39,6 +39,49 @@ const
   ORM_LEGACY_FORM_NAMES: array [TOrmLegacyForm] of string = ('autodoc-lines', 'identifier-case', 'param-p-prefix',
     'end-tail-comment', 'dataservice-field-names', 'inject-attribute');
 
+type
+  /// <summary>One TableTools line form: a line the old generator wrote in some regions that today's generator writes
+  /// another way (1.66 ORMT2-E).</summary>
+  TOrmLegacyLineForm = record
+    /// <summary>The report name.</summary>
+    Name: string;
+    /// <summary>The region ids it applies to, comma separated.</summary>
+    Ids: string;
+    /// <summary>An anchored regular expression over the line upper case without whitespace; {C} = one column name of
+    /// the table, {T} = the table id; a group named c must name the same column twice.</summary>
+    Pattern: string;
+  end;
+
+const
+  /// <summary>The TableTools line forms update-orm accepts as generator output in a region without a hash.</summary>
+  /// <remarks>Measured on a copy of the ORM3 units, 2026-12-03 (ORMT2-E): each is a line every old unit of its kind
+  /// carries. Never a similarity score: a line matches one of these exactly or it is not covered.</remarks>
+  ORM_LEGACY_LINE_FORMS: array [0 .. 23] of TOrmLegacyLineForm = (
+    (Name: 'property-not-stored'; Ids: '2'; Pattern: '^PROPERTY(?<c>{C}):[A-Z0-9_.]+READGET\k<c>WRITESET\k<c>;$'),
+    (Name: 'getter-z'; Ids: '1A,2'; Pattern: '^FUNCTIONGETZ{C}:[A-Z0-9_.]+;$'),
+    (Name: 'getter-z'; Ids: '2'; Pattern: '^PROPERTY(?<c>{C}):[A-Z0-9_.]+READGETZ\k<c>WRITESETZ?\k<c>;$'),
+    (Name: 'getter-z'; Ids: '7'; Pattern: '^FUNCTIONTMC{T}\.GETZ{C}:[A-Z0-9_.]+;$'),
+    (Name: 'client-key-guard'; Ids: 'CL-LOAD,CL-SAVE'; Pattern: '^IFOBJ\.(?<c>{C})<=0THENBEGINLOG\(MTERROR,''{T}\.(LOAD|SAVE):\k<c>MUSTBE>0''\);EXIT;$'),
+    (Name: 'client-key-guard'; Ids: 'CL-LOAD,CL-SAVE,CL-DEL'; Pattern: '^LOG\(MTERROR,''{T}\.(LOAD|SAVE|DELETE):{C}MUSTBE>0''\);$'),
+    (Name: 'client-nextid'; Ids: 'CL-NEXTID'; Pattern: '^IF\(TCOMMANDID\(RSPHDR\.COMMANDID\)=RSPDATA\)AND\(LENGTH\(RSPPAYLOAD\)=8\)THEN$'),
+    (Name: 'doc-placeholder'; Ids: '1,1A,2,7'; Pattern: '^///(SUMMARYHERE|REMARKSHERE|</?SUMMARY>|</?REMARKS>)$'),
+    (Name: 'with-assign'; Ids: '4'; Pattern: '^F(?<c>{C}):=\k<c>;$'),
+    (Name: 'with-assign-to'; Ids: '6'; Pattern: '^(?<c>{C}):=F\k<c>;$'),
+    (Name: 'value-assign'; Ids: '5'; Pattern: '^F(?<c>{C}):=VALUE\.\k<c>;$'),
+    (Name: 'setter-assign'; Ids: '7'; Pattern: '^F{C}:=VALUE;$'),
+    (Name: 'stream-write'; Ids: '10'; Pattern: '^RESULT:=RESULTANDASTREAM\.WRITEB\(F{C}\);$'),
+    (Name: 'stream-read'; Ids: '11'; Pattern: '^RESULT:=RESULTANDASTREAM\.READ\(F{C}\);$'),
+    (Name: 'name-accessor-z'; Ids: '1A,2'; Pattern: '^(FUNCTIONGETZNAME:STRING|PROCEDURESETZNAME\(CONSTVALUE:STRING\));$'),
+    (Name: 'name-accessor-z'; Ids: '2'; Pattern: '^PROPERTYNAME:STRINGREADGETZNAMEWRITESETZNAME;$'),
+    (Name: 'name-accessor-z'; Ids: '7'; Pattern: '^(FUNCTIONTMC{T}\.GETZNAME:STRING|PROCEDURETMC{T}\.SETZNAME\(CONSTVALUE:STRING\));$'),
+    (Name: 'key-check-if'; Ids: '8,9'; Pattern: '^IFSTMP<>''''THENSTMP:=STMP\+'',(?<c>{C})''ELSESTMP:=''\k<c>'';$'),
+    (Name: 'load-recordcount'; Ids: '8'; Pattern: '^RESULT:=QRYLOAD\.RECORDCOUNT>0;$'),
+    (Name: 'client-key-guard'; Ids: 'CL-LOAD,CL-SAVE'; Pattern: '^IFOBJ\.(?<c>{C})<=0THENBEGINLOG\(MTERROR,''{T}\.(LOAD|SAVE):\k<c>MUSTBE>0''\);EXIT;END;$'),
+    (Name: 'client-key-guard'; Ids: 'CL-DEL'; Pattern: '^IFA(?<c>{C})<=0THENBEGINLOG\(MTERROR,''{T}\.DELETE:\k<c>MUSTBE>0''\);EXIT;END;$'),
+    (Name: 'client-key-guard'; Ids: 'CL-LOAD,CL-SAVE'; Pattern: '^IFTRIM\(OBJ\.(?<c>{C})\)=''''THENBEGINLOG\(MTERROR,''{T}\.(LOAD|SAVE):\k<c>[^'']*''\);EXIT;END;$'),
+    (Name: 'client-key-guard'; Ids: 'CL-DEL'; Pattern: '^IFTRIM\(A(?<c>{C})\)=''''THENBEGINLOG\(MTERROR,''{T}\.DELETE:\k<c>[^'']*''\);EXIT;END;$'),
+    (Name: 'client-nextid'; Ids: 'CL-NEXTID'; Pattern: '^IF\(TCOMMANDID\(RSPHDR\.COMMANDID\)=RSPDATA\)AND\(LENGTH\(RSPPAYLOAD\)=8\)THENMOVE\(RSPPAYLOAD\[0\],RESULT,SIZEOF\(RESULT\)\)$'));
+
 /// <summary>True when an existing member equals a generated one under the legacy forms.</summary>
 /// <param name="pExisting">The member in the unit (same preparation as for OrmLegacyCompareForm).</param>
 /// <param name="pGenerated">The same member as the generator writes it.</param>
@@ -46,6 +89,24 @@ const
 /// declaration order; [] when the result is False.</param>
 /// <returns>True when OrmLegacyCompareForm of both under ORM_LEGACY_ALL is equal.</returns>
 function OrmLegacyMatch(const pExisting, pGenerated: string; out pNeeded: TOrmLegacyForms): Boolean;
+
+/// <summary>The lines of a legacy region body that no generator form writes.</summary>
+/// <param name="pId">The region id (8, CL-LOAD, ...); selects the TableTools line forms that apply.</param>
+/// <param name="pOld">The body of an unhashed numbered ORM region as the unit holds it.</param>
+/// <param name="pGenerated">The body (or bodies) the generator writes for that region.</param>
+/// <param name="pTable">The table id (the table name with '$' as '_') the unit belongs to.</param>
+/// <param name="pColumns">The column names of the table.</param>
+/// <returns>Each such line of pOld, trimmed, in order; empty when every line is generator output.</returns>
+/// <remarks>1.66 ORMT2-E (ORM redo T3 for update-orm). A line is generator output when either
+/// (1) under ORM_LEGACY_ALL its token sequence occurs contiguously in the token stream of one pGenerated text -- so a
+/// statement wrapped over other lines, an identifier in another case, a pX parameter, an 'end; // procedure' tail,
+/// autodoc doc lines, the legacy data-service field names and the Inject spellings are no difference; or
+/// (2) it is one of the TableTools line forms of region pId (ORM_LEGACY_LINE_FORMS: a fixed line pattern over the
+/// columns and the table, compared without whitespace and case), e.g. 'fX:= X;' in region 4.
+/// A hand statement, argument, string or comment line is neither. Blank lines and lines that hold only dropped tokens
+/// are never returned. Pure.</remarks>
+function OrmLegacyForeignLines(const pId, pOld: string; const pGenerated: array of string; const pTable: string;
+  const pColumns: TArray<string>): TArray<string>;
 
 /// <summary>The report names of a set of legacy forms.</summary>
 /// <param name="pForms">The forms.</param>
@@ -59,6 +120,7 @@ uses
   System.StrUtils,
   System.Character,
   System.Math,
+  System.RegularExpressions,
   System.Generics.Collections,
   DRagLint.FieldRepo.HandlersRegions;
 
@@ -88,6 +150,8 @@ type
     Upper: string;
     { a line end lies between the previous token and this one }
     LineBreakBefore: Boolean;
+    { 0-based line of the text the token starts on }
+    Line: Integer;
     { dropped by a form }
     Dropped: Boolean;
   end;
@@ -181,7 +245,7 @@ function Tokenize(const pText: string): TArray<TToken>;
 var
   VScan: TPasScan;
   VList: TList<TToken>;
-  VPos, VSpan, VStart: Integer;
+  VPos, VSpan, VStart, VLine: Integer;
   VBreak: Boolean;
   VToken: TToken;
 
@@ -192,6 +256,7 @@ var
     VToken.Text := pPiece;
     VToken.Upper := if pKind = tkIdent then pPiece.ToUpper else pPiece;
     VToken.LineBreakBefore := VBreak;
+    VToken.Line := VLine;
     VList.Add(VToken);
     VBreak := False;
   end;
@@ -202,6 +267,7 @@ begin
   try
     VPos := 1;
     VSpan := 0;
+    VLine := 0;
     VBreak := False;
     while VPos <= Length(pText) do
     begin
@@ -211,10 +277,15 @@ begin
         VPos := VScan.Spans[VSpan].Last;
         Inc(VSpan);
         Add(if CharInSet(pText[VStart], ['''', '#']) then tkString else tkComment, Copy(pText, VStart, VPos - VStart));
+        { a multi-line comment moves the line on }
+        Inc(VLine, Copy(pText, VStart, VPos - VStart).CountChar(#10));
         Continue;
       end;
       if pText[VPos] = #10 then
+      begin
         VBreak := True;
+        Inc(VLine);
+      end;
       if pText[VPos].IsWhiteSpace then
       begin
         Inc(VPos);
@@ -473,37 +544,133 @@ end;
   regions masked, autodoc BEGIN..END blocks dropped, GUIDs masked) with the forms applied and every whitespace
   character removed; [] gives the member without its whitespace. Pure. ScanPascal tells comments, strings and
   directives apart, so identifier-case and the renames never touch a string or a comment. }
-function OrmLegacyCompareForm(const pMember: string; pForms: TOrmLegacyForms): string;
-var
-  VTokens: TArray<TToken>;
-  VBuilder: TStringBuilder;
-  VPiece: string;
+{ The tokens of a text (pText already without its autodoc lines when pForms asks for that) with pForms applied. }
+function FormTokens(const pText: string; pForms: TOrmLegacyForms): TArray<TToken>;
 begin
-  VTokens := Tokenize(if olfAutoDocLines in pForms then WithoutAutoDoc(pMember) else pMember);
+  Result := Tokenize(pText);
   if olfEndTailComment in pForms then
-    DropEndTails(VTokens);
+    DropEndTails(Result);
   if olfInjectAttribute in pForms then
-    UnifyInject(VTokens);
+    UnifyInject(Result);
   if olfParamPrefix in pForms then
-    UnprefixParams(VTokens);
+    UnprefixParams(Result);
   if olfDataServiceFields in pForms then
-    UnifyFields(VTokens);
+    UnifyFields(Result);
+end;
+
+{ The compare piece of one token: its text (upper case for an identifier under identifier-case) without whitespace and
+  with one trailing space, so two identifiers in a row stay apart ('END' + 'ELSE' is not 'ENDELSE'). }
+function TokenPiece(const pToken: TToken; pForms: TOrmLegacyForms): string;
+var
+  VBuilder: TStringBuilder;
+begin
   VBuilder := TStringBuilder.Create;
   try
-    for var VToken in VTokens do
-    begin
-      if VToken.Dropped then
-        Continue;
-      VPiece := if (VToken.Kind = tkIdent) and (olfIdentifierCase in pForms) then VToken.Upper else VToken.Text;
-      for var VChar in VPiece do
-        if not VChar.IsWhiteSpace then
-          VBuilder.Append(VChar);
-      { two identifiers in a row stay apart: 'END' + 'ELSE' is not 'ENDELSE' }
-      VBuilder.Append(' ');
-    end;
+    for var VChar in (if (pToken.Kind = tkIdent) and (olfIdentifierCase in pForms) then pToken.Upper else pToken.Text) do
+      if not VChar.IsWhiteSpace then
+        VBuilder.Append(VChar);
+    Result := VBuilder.Append(' ').ToString;
+  finally
+    VBuilder.Free;
+  end;
+end;
+
+function OrmLegacyCompareForm(const pMember: string; pForms: TOrmLegacyForms): string;
+var
+  VBuilder: TStringBuilder;
+begin
+  VBuilder := TStringBuilder.Create;
+  try
+    for var VToken in FormTokens(if olfAutoDocLines in pForms then WithoutAutoDoc(pMember) else pMember, pForms) do
+      if not VToken.Dropped then
+        VBuilder.Append(TokenPiece(VToken, pForms));
     Result := VBuilder.ToString;
   finally
     VBuilder.Free;
+  end;
+end;
+
+// The ORM_LEGACY_LINE_FORMS patterns of region pId with the column and table placeholders filled in.
+function LineFormsOf(const pId, pTable: string; const pColumns: TArray<string>): TArray<TRegEx>;
+var
+  VCols: string;
+begin
+  Result := nil;
+  VCols := '';
+  for var VCol in pColumns do
+    VCols := VCols + IfThen(VCols <> '', '|') + TRegEx.Escape(VCol.ToUpper);
+  if VCols = '' then
+    Exit;
+  for var VForm in ORM_LEGACY_LINE_FORMS do
+    if MatchText(pId, VForm.Ids.Split([','])) then
+      Result := Result + [TRegEx.Create(VForm.Pattern.Replace('{C}', '(?:' + VCols + ')').Replace('{T}',
+        TRegEx.Escape(pTable.ToUpper)))];
+end;
+
+{ A line upper case without whitespace: how ORM_LEGACY_LINE_FORMS compare it. }
+function LineKey(const pLine: string): string;
+var
+  VBuilder: TStringBuilder;
+begin
+  VBuilder := TStringBuilder.Create(pLine.Length);
+  try
+    for var VChar in pLine do
+      if not VChar.IsWhiteSpace then
+        VBuilder.Append(VChar);
+    Result := VBuilder.ToString.ToUpper;
+  finally
+    VBuilder.Free;
+  end;
+end;
+
+function OrmLegacyForeignLines(const pId, pOld: string; const pGenerated: array of string; const pTable: string;
+  const pColumns: TArray<string>): TArray<string>;
+var
+  VForms: TArray<TRegEx>;
+  VLineText: string;
+  VText, VPiece: string;
+  VSource: TArray<string>;
+  VWritten: TArray<string>;
+  VLines: TDictionary<Integer, string>;
+  VOrder: TList<Integer>;
+begin
+  Result := nil;
+  VWritten := nil;
+  VForms := LineFormsOf(pId, pTable, pColumns);
+  for VText in pGenerated do
+    VWritten := VWritten + [' ' + OrmLegacyCompareForm(VText, ORM_LEGACY_ALL)];
+  VText := WithoutAutoDoc(pOld);
+  VSource := VText.Split([#10]);
+  VLines := TDictionary<Integer, string>.Create;
+  VOrder := TList<Integer>.Create;
+  try
+    { the compare form of each source line: the pieces of the live tokens that start on it }
+    for var VToken in FormTokens(VText, ORM_LEGACY_ALL) do
+    begin
+      if VToken.Dropped then
+        Continue;
+      if not VLines.TryGetValue(VToken.Line, VPiece) then
+      begin
+        VPiece := '';
+        VOrder.Add(VToken.Line);
+      end;
+      VLines.AddOrSetValue(VToken.Line, VPiece + TokenPiece(VToken, ORM_LEGACY_ALL));
+    end;
+    for var VLine in VOrder do
+    begin
+      VPiece := ' ' + VLines[VLine];
+      VLineText := if VLine <= High(VSource) then VSource[VLine].Trim else VPiece.Trim;
+      var VFound: Boolean := False;
+      for var VGen in VWritten do
+        VFound := VFound or VGen.Contains(VPiece);
+      for var VForm in VForms do
+        VFound := VFound or VForm.IsMatch(LineKey(VLineText));
+      if not VFound then
+        Result := Result + [VLineText];
+    end;
+  finally
+    VOrder.Free;
+    VLines.Free;
   end;
 end;
 

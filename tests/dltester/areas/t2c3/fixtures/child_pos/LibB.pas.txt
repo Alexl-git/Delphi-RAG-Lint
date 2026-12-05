@@ -1,0 +1,14 @@
+unit LibB;
+
+interface
+
+uses
+  System.Classes;
+
+type
+  TFDTable = class(TComponent)
+  end;
+
+implementation
+
+end.

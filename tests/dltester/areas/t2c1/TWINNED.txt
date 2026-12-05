@@ -1,0 +1,32 @@
+run_comment_corpus.ps1 -> DLT.T2c1.CommentCorpus
+run_comment_facts_fixture.ps1 -> DLT.T2c1.CommentFactsFixture
+run_compare_run_folder.ps1 -> DLT.T2c1.CompareRunFolder
+run_compare_verb.ps1 -> DLT.T2c1.CompareVerb
+run_compliance_labels_guard.ps1 -> DLT.T2c1.ComplianceLabelsGuard
+run_compliance_profile.ps1 -> DLT.T2c1.ComplianceProfile
+run_concat_in_loop_for_in.ps1 -> DLT.T2c1.ConcatInLoopForIn
+run_concat_in_loop_numeric.ps1 -> DLT.T2c1.ConcatInLoopNumeric
+run_concat_in_loop_precision.ps1 -> DLT.T2c1.ConcatInLoopPrecision
+run_concat_in_loop_type_aware.ps1 -> DLT.T2c1.ConcatInLoopTypeAware   (PARTIAL: the `lsp --db` surface is not twinned; lint --db, lint-all --db, no-store and parity are)
+run_concept_search.ps1 -> DLT.T2c1.ConceptSearch
+run_config_defaults_source_named.ps1 -> DLT.T2c1.ConfigDefaultsSourceNamed
+run_config_rule_key_scope.ps1 -> DLT.T2c1.ConfigRuleKeyScope
+
+SKIPPED
+run_comment_facts_parity.ps1 -- builds tests\fixtures\comment-facts-151\harness\CommentFactsParity.dpr with dcc64 and runs the exe (compiler harness, no engine verb)
+run_compare_real.ps1 -- needs the frozen real CLIENT index clone (charts\scratch\db\CLIENT-Micronite2027.sqlite) and Ask-Report.ps1 through pwsh; the real project DB (brief: skip)
+run_compile_check_resolves_db.ps1 -- runs `compile-check`, which spawns a working dcc (RAD Studio compiler) on a project
+run_completion_detail_type_guard.ps1 -- drives the `lsp` verb over stdio (lsp, brief: skip)
+run_completion_member_guard.ps1 -- drives the `lsp` verb over stdio (lsp, brief: skip)
+run_completion_text_guard.ps1 -- builds CompletionTextHarness.dpr with dcc64 against the plugin sources and runs the exe (compiler harness, no engine verb)
+run_config_build.ps1 -- msbuild of src\config\drag-lint-config.dproj and its --version (a build, not an engine run)
+
+SKIP-ONLY
+(none) -- no twin reports Assert.Pass('SKIP...'); every test asserts.
+
+Notes
+- Twins with a stateful scenario (ConceptSearch, CompareVerb) run it once in SetupFixture and record one named outcome per Check; each test asserts the outcomes of one scenario.
+- run_concept_search.ps1: two Checks ("incremental remove ... no ghost", "doc edit: old word gone") are precedence-broken in the runner (`Check 'x' (a) -and (b)` passes only (a)); the twin asserts the intended full condition (stricter than the runner).
+- ConceptSearch spawns pwsh.exe for concept_search_drop_tables.ps1 (through TDLProcess); the other twins run the engine in-process, except the `document` verb (ConfigDefaultsSourceNamed, via TFX.Document) and compare --out-root (CompareRunFolder, a spawned engine through a one-line .bat that sets the child's temp folders).
+- CompareVerb sets DRAGLINT_ASK_REPORT (a non-existent script) in the tester process for the fixture and restores it in TearDownFixture.
+- Fixture texts of the here-string runners live in areas\t2c1\fixtures\*.txt (suffix dropped on staging); repo fixtures (tests\fixtures, tests\charts\fixtures, tests\lint) are read in place.

@@ -65,7 +65,9 @@ uses
   DRagLint.FieldRepo.CsvMemTable,
   DRagLint.FieldRepo.OrmGen,
   DRagLint.FieldRepo.OrmUses,
+  DRagLint.FieldRepo.OrmHeaders,
   DRagLint.FieldRepo.DataServiceGen,
+  DRagLint.Query.Callers,
   DRagLint.Core.Model,
   DRagLint.Core.Interfaces,
   DRagLint.CLI.Common,
@@ -93,8 +95,9 @@ uses
   DRagLint.CLI.RepoEnumCand, { v164 ENUMCAND: enum-candidates } // dl:unit DRagLint.CLI.RepoEnumCand accepted -- the sub-verb list is the dispatch table of the repo verb RepoEnumCand implements
   DRagLint.CLI.RepoEnumGen, { v164 ENUMGEN: enum-gen } // dl:unit DRagLint.CLI.RepoEnumGen accepted -- the sub-verb list is the dispatch table of the repo verb RepoEnumGen implements
   DRagLint.CLI.RepoRegen, { v164 RG-A: regen-plan / regen-verify } // dl:unit DRagLint.CLI.RepoRegen accepted -- the sub-verb list is the dispatch table of the repo verb RepoRegen implements
-  DRagLint.CLI.RepoFieldUsage { v156 FUSAGE } // dl:unit DRagLint.CLI.RepoFieldUsage accepted -- repo_fieldusage_subs is the sub-verb list of that verb; the dispatcher routes exactly those names
-  ;
+  DRagLint.CLI.RepoFieldUsage, { v156 FUSAGE } // dl:unit DRagLint.CLI.RepoFieldUsage accepted -- repo_fieldusage_subs is the sub-verb list of that verb; the dispatcher routes exactly those names
+  DRagLint.CLI.RepoPreserve, { v166 ORMT2-B: verify-preserve, restore --run } // dl:unit DRagLint.CLI.RepoPreserve accepted -- the sub-verb list is the dispatch table of the repo verb RepoPreserve implements
+  DRagLint.FieldRepo.OrmRun;
 
 const
   EXIT_OK     = 0;
@@ -110,14 +113,14 @@ const
   { positions in the --save-form value list of RepoOrmVerb }
   SAVE_FORM_LEGACY  = 0;
   SAVE_FORM_CURRENT = 1;
-  SUB_VERBS   = 'init, info, import-fb, seed-fb, refresh-schema, backup, restore, gen-memtable, gen-param-array, gen-orm, update-orm, gen-dataservice, upgrade-orm-headers, adopt-regions, migrate, check, paths, gen-const, check-const, read-dfm, alter-table'
+  SUB_VERBS   = 'init, info, import-fb, seed-fb, refresh-schema, backup, restore, gen-memtable, gen-param-array, gen-orm, update-orm, gen-dataservice, upgrade-orm-headers, adopt-regions, gen-orm-tests, migrate, check, paths, gen-const, check-const, read-dfm, alter-table'
     + REPO_DFMWRITE_SUBS + REPO_HANDLERS_SUBS + REPO_FIB_SUBS // 1.54 scaffolds: '' until their lane names a sub-verb
     + REPO_WIKI_SUBS + REPO_GRIDCOPY_SUBS + REPO_GRIDREAD_SUBS + REPO_GRIDWRITE_SUBS
     + REPO_CALCGEN_SUBS + REPO_EVENTGEN_SUBS { v161 FRAME2 scaffolds }
     + REPO_FIBCONSUMER_SUBS { v163 RG-FIB }
     + REPO_LOOKUP_SUBS + REPO_LOOKUPLAYER_SUBS + REPO_DESCRIBE_SUBS { v162 scaffolds }
     + REPO_ENUMCAND_SUBS + REPO_ENUMGEN_SUBS + REPO_REGEN_SUBS { v164 ENUMCAND, ENUMGEN, RG-A }
-    + REPO_FIELDUSAGE_SUBS; { v156 FUSAGE: field-usage } // 1.56 scaffolds (WIKIGEN gen-wiki, GCP-C grid copy): '' until their lane names a sub-verb
+    + REPO_FIELDUSAGE_SUBS + REPO_PRESERVE_SUBS; { v156 FUSAGE: field-usage; v166 ORMT2-B: verify-preserve } // 1.56 scaffolds (WIKIGEN gen-wiki, GCP-C grid copy): '' until their lane names a sub-verb
 
 function CommandLineFlag(const pFlag: string): Boolean;
 var
@@ -454,6 +457,73 @@ begin
     end;
 end;
 
+{ 1.66 ORMT2-D (T5): upgrade-orm-headers --fix-callers -- the resolved call sites of AssignI from the index of the calling
+  project (--db), every receiver type (find-callers --receiver-type, T14); PlanUpgradeOrmHeaders keeps the converted tables' own. }
+function LoadAssignICallerSites(const pSub: string; var pOpt: TOrmVerbOptions): Boolean;
+const
+  ASSIGNI_NAME = 'AssignI';
+  ANY_RECEIVER = '*';
+var
+  Db: string;
+  Ok: Boolean;
+  St: ISymbolStore;
+  Tally: TReceiverCallerTally;
+  Row: TReceiverCallerRow;
+  Site: TOrmCallerSite;
+begin
+  Result:= False;
+  if not SameText(pSub, 'upgrade-orm-headers') then
+  begin
+    Writeln(ErrOutput, 'repo ', pSub, ': --fix-callers belongs to repo upgrade-orm-headers');
+    Exit;
+  end;
+  Db:= CommandLineValue('--db', '');
+  if (Db = '') or not TFile.Exists(Db) then
+  begin
+    Writeln(ErrOutput, 'repo ', pSub, ': --fix-callers needs --db <existing index of the project that calls AssignI, built before the upgrade>');
+    Exit;
+  end;
+  St:= OpenReadOnlyStore(ExpandFileName(Db), Ok, True);
+  if not Ok or (St = nil) then
+  begin
+    Writeln(ErrOutput, 'repo ', pSub, ': --fix-callers: cannot open the index ', Db);
+    Exit;
+  end;
+  Tally:= Default(TReceiverCallerTally);
+  for Row in ReceiverTypedCallersForName(St, ASSIGNI_NAME, ANY_RECEIVER, Tally) do
+  begin
+    Site.FileName:= Row.FullPath;
+    Site.Line:= Row.Line;
+    Site.Col:= Row.Col;
+    Site.ReceiverType:= Row.ReceiverType;
+    Site.TargetQName:= Row.TargetQName;
+    pOpt.CallerSites:= pOpt.CallerSites + [Site];
+  end;
+  pOpt.CallersUntyped:= Tally.Untyped;
+  Result:= True;
+end;
+
+{ ORMN166: the repo flags the ORM generator verbs read, and which verb does not take which. A flag of another repo verb (backup,
+  regen, enum-gen ...) is taken by no ORM verb; the rest is taken by the verbs that read it (CLI.Repo RepoOrmVerb). }
+const
+  EXIT_UNKNOWN_FLAG = 3; { the code of the global "Unknown argument" refusal }
+  OTHER_VERB_FLAGS: array[0..14] of string = ('--backup-dir', '--backup-name', '--verify', '--keep', '--impl', '--plan-dir', '--seed-dir',
+    '--backup-manifest', '--for-swap', '--discard', '--legacy', '--map', '--to-bytetag', '--before', '--after');
+
+{ The first flag on the command line that pSub does not take, or ''. gen-orm reads none of --overwrite-edited (update-orm),
+  --include-edited (adopt-regions), --fix-callers (upgrade-orm-headers), --tests-dir (gen-orm-tests). }
+function UnsupportedOrmFlag(const pSub: string): string;
+var
+  I: Integer;
+begin
+  Result:= '';
+  for I:= 1 to ParamCount do
+  begin
+    if MatchText(ParamStr(I), OTHER_VERB_FLAGS) then Exit(ParamStr(I));
+    if SameText(pSub, 'gen-orm') and MatchText(ParamStr(I), ['--overwrite-edited', '--include-edited', '--fix-callers', '--tests-dir']) then
+      Exit(ParamStr(I));
+  end;
+end;
 { 1.52 TTGEN, 1.54 TT-GENFIX: the generator verbs; dry run (diff) unless --apply. 1.65 ORMT-B: adopt-regions (T4) and
   --json (T7): one JSON plan document on stdout, whatever the exit code. }
 function RepoOrmVerb(const pSub, pPath: string; pJson: Boolean): Integer;
@@ -461,6 +531,12 @@ var
   Opt: TOrmVerbOptions;
   Lines: TStringList;
 begin
+  var BadFlag:= UnsupportedOrmFlag(pSub);
+  if BadFlag <> '' then
+  begin
+    Writeln(ErrOutput, 'error[unknown-flag]: Unknown argument: ', BadFlag, ' (repo ', pSub, ' does not take it)');
+    Exit(EXIT_UNKNOWN_FLAG);
+  end;
   Opt:= Default(TOrmVerbOptions);
   Opt.Sub:= pSub;
   Opt.RepoPath:= pPath;
@@ -474,6 +550,12 @@ begin
   Opt.Resolver:= IndexUnitResolver();
   Opt.Json:= pJson;
   Opt.IncludeEdited:= CommandLineFlag('--include-edited');
+  { 1.66 ORMT2-B (T10): every --apply is recorded (manifest + before-bytes) unless --no-manifest }
+  if Opt.Apply and not CommandLineFlag('--no-manifest') then
+    Opt.RunDir:= CommandLineValue('--run-dir', OrmRunDefaultDir(pPath));
+  if CommandLineFlag('--fix-callers') and not LoadAssignICallerSites(pSub, Opt) then
+    Exit(EXIT_FAIL);
+  Opt.TestsDir:= CommandLineValue('--tests-dir', ''); { 1.66 ORMT2-C: gen-orm-tests }
   if Opt.Apply and (pSub = 'update-orm') then
     Opt.Ask:= ConsoleAsk();
   { B33 (1.52): region 9 binding form; legacy = the form the ORM3 units carry }
@@ -511,7 +593,7 @@ begin
   Result:= EXIT_FAIL;
   if SameText(pSub, 'gen-memtable') then Exit(GenMemTable(pInFile, pOutFile));
   if not ResolveRepoPath(pRepo, pProject, Path) then Exit(if SameText(pSub, 'check-const') then EXIT_FORMAT else EXIT_FAIL);
-  if MatchText(pSub, ['gen-orm', 'update-orm', 'gen-dataservice', 'upgrade-orm-headers', 'adopt-regions']) then Exit(RepoOrmVerb(pSub, Path, pJson));
+  if MatchText(pSub, ['gen-orm', 'update-orm', 'gen-dataservice', 'upgrade-orm-headers', 'adopt-regions', 'gen-orm-tests']) then Exit(RepoOrmVerb(pSub, Path, pJson));
   if IsRepoModelSub(pSub) then Exit(RunRepoModelVerb(pSub, Path, pJson)); // 1.53 FR-MODEL: migrate, check
   if IsRepoPathsSub(pSub) then Exit(RunRepoPathsVerb(Path, pJson)); // 1.55 XTABLE X2: paths
   if MatchText(pSub, ['gen-const', 'check-const']) then // 1.53 FR-CONSTGEN / FR-PRELOAD
@@ -571,7 +653,7 @@ function IsImplementedSub(const pSub: string): Boolean;
 begin
   Result:= MatchText(pSub, ['init', 'info', 'import-fb', 'seed-fb', 'refresh-schema', 'backup',
     'restore', 'gen-memtable', 'gen-orm', 'update-orm', 'gen-dataservice', 'upgrade-orm-headers', 'adopt-regions',
-    'gen-const', 'check-const', 'alter-table']) or IsRepoModelSub(pSub) or IsRepoPathsSub(pSub) or IsLaneSub(pSub);
+    'gen-orm-tests', 'gen-const', 'check-const', 'alter-table']) or IsRepoModelSub(pSub) or IsRepoPathsSub(pSub) or IsLaneSub(pSub);
 end;
 
 function RunRepoVerb(const pSub, pRepo, pProject, pConnection, pInFile, pOutFile: string;  // dl:ok too-many-parameters@96de -- REVIEWED 2026-11-17 v152 TTE: one positional per CLI flag keeps the CLI.pas dispatch a single line with no options builder there (FRAME contract, TT plan section 6 E1 shape)
@@ -586,6 +668,14 @@ begin
   if IsRepoFieldUsageSub(pSub) then Exit(RunRepoFieldUsageVerb(pSub, pProject, pJson)); { v156 FUSAGE: reads the project index, no repository }
   if IsRepoFibSub(pSub) then Exit(RunRepoFibVerb(pSub, pProject, pOutFile, pJson)); // 1.54 TT-FIB: reads no repository either
   if IsRepoDbBackup(pSub, pConnection) then Exit(RunRepoDbBackup(pRepo, pConnection, pJson)); // 1.54 ALTERBK: a database backup needs no repository
+  if IsRepoPreserveSub(pSub) then { v166 ORMT2-B: verify-preserve, restore --run; the repository only locates a bare run id }
+    Exit(RunRepoPreserveVerb(pSub,
+      function: string
+      var
+        P: string;
+      begin
+        Result:= if ResolveRepoPath(pRepo, pProject, P) then OrmRunDefaultDir(P) else '';
+      end, pJson));
   if not IsImplementedSub(pSub) then
   begin
     Writeln(ErrOutput, 'repo: unknown sub-verb "', pSub, '"; use one of: ', SUB_VERBS);

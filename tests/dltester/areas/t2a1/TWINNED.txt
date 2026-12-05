@@ -1,0 +1,26 @@
+run_absolute_aliasing.ps1 -> DLT.T2a1.AbsoluteAliasing
+run_addr_of_is_a_definition.ps1 -> DLT.T2a1.AddrOfIsADefinition
+run_alias_receiver_edges.ps1 -> DLT.T2a1.AliasReceiverEdges
+run_alias_rhs_refs.ps1 -> DLT.T2a1.AliasRhsRefs
+run_allow_doc_comment_anchor.ps1 -> DLT.T2a1.AllowDocCommentAnchor
+run_allow_metric_anchor_parity.ps1 -> DLT.T2a1.AllowMetricAnchorParity
+run_allow_metric_late_routine.ps1 -> DLT.T2a1.AllowMetricLateRoutine
+run_allow_supersedes_marker.ps1 -> DLT.T2a1.AllowSupersedesMarker
+run_allow_two_markers.ps1 -> DLT.T2a1.AllowTwoMarkers
+run_ancestor_not_in_project.ps1 -> DLT.T2a1.AncestorNotInProject
+run_ancestors_alias_target_name.ps1 -> DLT.T2a1.AncestorsAliasTargetName
+run_ancestry_routine_local.ps1 -> DLT.T2a1.AncestryRoutineLocal
+run_anon_method_rhs_write_ref.ps1 -> DLT.T2a1.AnonMethodRhsWriteRef
+run_ansi_identifier_stored.ps1 -> DLT.T2a1.AnsiIdentifierStored
+run_apply_batch_gaps.ps1 -> DLT.T2a1.ApplyBatchGaps
+run_arch_diagram.ps1 -> DLT.T2a1.ArchDiagram
+run_argwrite_source_drift_guard.ps1 -> DLT.T2a1.ArgwriteSourceDriftGuard
+run_ask_no_graphviz.ps1 -> DLT.T2a1.AskNoGraphviz
+run_autodoc_all_labels_covers_renderer.ps1 -> DLT.T2a1.AutodocAllLabelsCoversRenderer
+
+SKIPPED
+run_autocreate_project_db.ps1 -- needs lsp and serve (arms K/L), copies the engine exe into deployed/private layouts and drives process-only seams (DRAGLINT_TEST_RESOLVE_DELAY_MS / REINDEX_TIMEOUT_MS) with a 10-minute-class timeout path; skip rules: lsp, serve, engine-layout
+
+SKIP-ONLY
+DLT.T2a1.ArchDiagram: PanelFolderListsUnits, PanelArrowListsUsesLine, PanelOthersDimmed -- pass with Assert.Pass('SKIP panel: ...') when msedge.exe is absent or the headless browser returns no DOM within 60 s. On this box `msedge --headless=new --dump-dom` returns an EMPTY stdout (also for the old runner's Start-Process route), so the three panel checks are SKIP-ONLY here (the old runner printed [SKIP] and did not fail either); no RED flip is possible for them.
+DLT.T2a1.AskNoGraphviz: PositiveControlRealDotAnswers -- passes with Assert.Pass('SKIP ...') when C:\Projects\GraphWiz\Graphviz-16.1.0-win64\bin\dot.exe is absent (the old runner FAILED in that case). dot.exe is present here: the check ran.

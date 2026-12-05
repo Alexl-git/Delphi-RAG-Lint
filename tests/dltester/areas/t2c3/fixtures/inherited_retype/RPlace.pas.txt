@@ -1,0 +1,25 @@
+unit RPlace;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, RMid;
+
+type
+  TRPlace = class(TRMid)
+    procedure Touch;
+  end;
+
+implementation
+
+uses
+  System.SysUtils;
+
+{$R *.dfm}
+
+procedure TRPlace.Touch;
+begin
+  rcode.Caption := IntToStr(1);
+end;
+
+end.

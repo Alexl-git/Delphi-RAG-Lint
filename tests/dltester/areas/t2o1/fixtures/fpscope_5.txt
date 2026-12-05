@@ -1,0 +1,5 @@
+unit cxGrid;
+interface
+type TcxGrid = class end;
+implementation
+end.

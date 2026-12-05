@@ -53,13 +53,12 @@ uses
   System.IOUtils,
   System.RegularExpressions,
   DLT.CR,
-  DLT.Engine,
   DLT.WorkDir;
 
 const
   BARE_RUN = '(?<!\.)\bRun\b';
 
-procedure TDLCrCallsResolvedTest.SetupFixture;
+procedure TDLCrCallsResolvedTest.SetupFixture;  // dl:ok duplicate-code@b604 -- REVIEWED 2026-12-04 DLINT: parallel test scenarios with the same arrange/run/assert shape, each reading against its own fixture text; a shared helper would move the per-test setup away from the assertion it explains
 begin
   var Src: string;
   FWork:= TCR.Stage('callsresolved', ['callsfacts.pas'], Src);

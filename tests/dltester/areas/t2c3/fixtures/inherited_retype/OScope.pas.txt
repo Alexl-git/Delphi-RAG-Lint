@@ -1,0 +1,42 @@
+unit OScope;
+
+interface
+
+uses
+  System.Classes, Vcl.Forms, LibA;
+
+type
+  TOScope = class(TForm)
+    obtn: TSrcA;
+    procedure Touch;
+    procedure Other;
+  end;
+
+  TOHolder = class
+    obtn: TSrcA;
+    procedure Use;
+  end;
+
+implementation
+
+{$R *.dfm}
+
+procedure TOScope.Touch;
+begin
+  obtn.Caption := 'bound';
+end;
+
+procedure TOScope.Other;
+var
+  obtn: TSrcA;
+begin
+  obtn := nil;
+  if obtn <> nil then obtn.Caption := 'local';
+end;
+
+procedure TOHolder.Use;
+begin
+  obtn.Caption := 'holder';
+end;
+
+end.

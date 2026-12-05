@@ -33,10 +33,17 @@ $after = Get-Content $t -Raw
 Assert "apply added Lib to a uses clause" ($after -match '\bLib\b')
 Assert "apply kept it compilable-looking (uses ... ;)" ($after -match 'uses[^;]*Lib[^;]*;')
 
-# already-present: asking for a unit already in uses is a no-op
-$noop = (& { $ErrorActionPreference = 'Continue'; & $exe find-unit --name TObject --in $target --db $db 2>&1 | ForEach-Object { "$_" } }) -join "`n"
-Assert "already-used or unresolved is a clean no-op (no crash)" ($LASTEXITCODE -ne $null)
+# already-present: after --apply the unit is in uses; re-index and ask again -> "already in the uses clause", exit 0.
+# (The old check here, `$LASTEXITCODE -ne $null`, passed for ANY engine answer: vacuous.)
+& { $ErrorActionPreference = 'Continue'; & $exe index $tmp --db $db2 2>&1 | Out-Null }
+$again = (& { $ErrorActionPreference = 'Continue'; & $exe find-unit --name TWidget --in $t --db $db2 2>&1 | ForEach-Object { "$_" } }) -join "`n"
+$againExit = $LASTEXITCODE
+Assert "already-used unit: reports 'already in the uses clause', exit 0" (($again -match 'already in the uses clause') -and ($againExit -eq 0))
 
+# unresolved symbol: exit 1 and "Could not resolve"; positive control = the TWidget answers above name Lib.
+$none = (& { $ErrorActionPreference = 'Continue'; & $exe find-unit --name TNoSuchTypeAnywhere --in $target --db $db 2>&1 | ForEach-Object { "$_" } }) -join "`n"
+$noneExit = $LASTEXITCODE
+Assert "unresolved symbol: 'Could not resolve', exit 1, proposes no unit" (($none -match 'Could not resolve') -and ($noneExit -eq 1) -and ($none -notmatch 'insert at'))
 Write-Host ""
 if ($fail -gt 0) { Write-Host "find-unit: $fail FAIL"; exit 1 } else { Write-Host "find-unit: all pass"; exit 0 }
 } finally {

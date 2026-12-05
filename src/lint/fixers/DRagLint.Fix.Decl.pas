@@ -424,6 +424,86 @@ begin
   end;
 end;
 
+{ -------------------------------------------------------------- shared class contracts (v167) }
+
+{ True when the class / object named AClass may implement an interface, or its header cannot be read: the
+  heritage list names more than one type, or its one type is an interface name (I + capital). A method of such a
+  class may be an interface method -- the class cannot change its parameter list alone (E2211) and the interface
+  reaches it through its own contract. False only for a header the text proves: no heritage list, or one class
+  ancestor. }
+function DcClassMayImplementIntf(ALines: TStringList; const AClass: string): Boolean;
+var
+  First, Last, I, P, Depth: Integer;
+  Text, Ancestor          : string;
+  M                       : TMatch;
+  Parts                   : TArray<string>;
+begin
+  Result:= True;
+  if not DcClassRange(ALines, AClass, First, Last) then Exit;
+  Text:= '';
+  for I:= First to Min(Last, First + DECL_MAX_BACK) do Text:= Text + ' ' + ALines[I - 1];
+  M:= TRegEx.Match(Text, '^\s*[A-Za-z_]\w*\s*(?:<[^>]*>)?\s*=\s*(?:packed\s+)?(?:class|object)\b\s*(?:(?:sealed|abstract)\b\s*)?',
+    [roIgnoreCase]);
+  if not M.Success then Exit;
+  P:= M.Index + M.Length;
+  if (P > Length(Text)) or (Text[P] <> '(') then Exit(False);
+  Inc(P);
+  Depth:= 1;
+  I:= P;
+  while (I <= Length(Text)) and (Depth > 0) do
+  begin
+    if Text[I] = '(' then Inc(Depth)
+    else if Text[I] = ')' then Dec(Depth);
+    Inc(I);
+  end;
+  if Depth <> 0 then Exit;
+  Parts:= DcSplitTop(Copy(Text, P, I - P - 1), ',');
+  if Length(Parts) <> 1 then Exit;
+  Ancestor:= Trim(Parts[0]);
+  if Ancestor.Contains('<') then Ancestor:= Copy(Ancestor, 1, Pos('<', Ancestor) - 1);
+  if LastDelimiter('.', Ancestor) > 0 then Ancestor:= Copy(Ancestor, LastDelimiter('.', Ancestor) + 1, MaxInt);
+  Result:= (Length(Ancestor) > 1) and (Ancestor[1] = 'I') and CharInSet(Ancestor[2], ['A'..'Z']);
+end;
+
+{ True when the nearest code line above ALine (blank and // comment lines skipped) opens an attribute `[...]`. }
+function DcAttributeAbove(ALines: TStringList; ALine: Integer): Boolean;
+var
+  I: Integer;
+  S: string;
+begin
+  Result:= False;
+  for I:= ALine - 1 downto Max(1, ALine - DECL_MAX_HEADER) do
+  begin
+    S:= Trim(ALines[I - 1]);
+    if (S = '') or S.StartsWith('//') then Continue;
+    Exit(S.StartsWith('['));
+  end;
+end;
+
+{ True when the member declared on ADeclLine, or the class / object named AClass, carries an attribute (`[Test]`,
+  `[Setup]`, `[TestFixture]` ...), or True when the class header cannot be found. An attributed member is RTTI
+  surface: the framework that reads the attribute (DUnitX, a routing or binding framework) owns its shape, not the
+  fixer. (DUnitX of Delphi 13 happens to run a static [Test] / [TestCase] method too -- measured 2026-12-04 -- so
+  this is policy, not a known break.) }
+function DcAttributed(ALines: TStringList; ADeclLine: Integer; const AClass: string): Boolean;
+var
+  First, Last: Integer;
+begin
+  Result:= DcAttributeAbove(ALines, ADeclLine)
+    or ((not DcClassRange(ALines, AClass, First, Last)) or DcAttributeAbove(ALines, First));
+end;
+
+{ The class part of a qualified method name `TFoo.Bar` / `TFoo<T>.Bar` (no generic arguments), '' for none. }
+function DcClassOf(const AQName: string): string;
+var
+  P: Integer;
+begin
+  P:= LastDelimiter('.', AQName);
+  Result:= Copy(AQName, 1, P - 1);
+  P:= Pos('<', Result);
+  if P > 0 then Result:= Copy(Result, 1, P - 1);
+end;
+
 { ------------------------------------------------------------------ missing-const-param }
 
 { True when the identifier at (ALine, ACol) of length ALen opens a lone by-value parameter: the previous code
@@ -456,9 +536,10 @@ begin
 end;
 
 { missing-const-param: insert `const ` before the lone by-value parameter on the implementation header AND on the
-  declaration. Declines for a grouped name list, an overloaded or unpaired method, or a parameter the declaration
-  spells differently. }
-function FixMissingConstParam(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;  // dl:ok too-many-exit-points@0474 -- REVIEWED 2026-11-21 SLZ-S05: 10 Exit statements; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  declaration. Declines for a grouped name list, an overloaded or unpaired method, a parameter the declaration
+  spells differently, and (v167) a method of a class that may implement an interface -- the interface keeps the
+  old parameter list, so the fixed unit does not compile (E2211). }
+function FixMissingConstParam(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;  // dl:ok too-many-exit-points@29eb -- REVIEWED 2026-12-04 v167 AUTOFIX-FIX: 11 Exit statements, a guard-clause ladder; every Exit declines a shape the fix must not rewrite (v167 adds the interface-implementation decline)
 var
   Line, Name, Kind, QName: string;
   K, DeclLine, SemiLine, SemiCol, I, Col: Integer;
@@ -481,6 +562,7 @@ begin
   if (not QName.Contains('.')) and (DcIndentOf(ALines[K - 1]) <> 0) then Exit;
   Found:= DcLookupDecl(ALines, K, QName, DeclLine);
   if (Found = dlAmbiguous) or ((Found = dlNone) and (QName.Contains('.'))) then Exit;
+  if QName.Contains('.') and DcClassMayImplementIntf(ALines, DcClassOf(QName)) then Exit;
   E:= DcNewEdit(AFinding, tekReplaceInLine, AFinding.StartLine);
   E.Col       := AFinding.StartCol;
   E.EndCol    := AFinding.EndCol;
@@ -846,9 +928,11 @@ end;
 
 { method-could-be-static: `class <kw>` on the implementation header and on the declaration, plus `static;` after
   the declaration's header. Declines for an overloaded or unpaired method, a declaration with virtual / override /
-  dynamic / message / abstract / reintroduce, and a published or unclassified section. A method reference to the
-  result breaks visibly at compile time -- hence the risky tag. }
-function FixMethodCouldBeStatic(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;  // dl:ok too-many-exit-points@e4ae -- REVIEWED 2026-11-21 SLZ-S05: 9 Exit statements; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  dynamic / message / abstract / reintroduce, a published or unclassified section, and (v167) an attributed
+  method or class (RTTI surface: a [Test] / [Setup] method's shape belongs to the framework that reads it) or a
+  class that may implement an interface. A method reference to the result breaks visibly at compile time -- hence
+  the risky tag. }
+function FixMethodCouldBeStatic(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;  // dl:ok too-many-exit-points@9c49 -- REVIEWED 2026-12-04 v167 AUTOFIX-FIX: 10 Exit statements, a guard-clause ladder; every Exit declines a shape the fix must not rewrite (v167 adds the attribute / interface decline)
 var
   Kind, QName, Tail: string;
   K, DeclLine, SemiLine, SemiCol, I: Integer;
@@ -861,6 +945,7 @@ begin
   if (Kind <> 'function') and (Kind <> 'procedure') then Exit;
   if DcLookupDecl(ALines, K, QName, DeclLine) <> dlFound then Exit;
   if not DcSectionIsSafe(ALines, DeclLine) then Exit;
+  if DcAttributed(ALines, DeclLine, DcClassOf(QName)) or DcClassMayImplementIntf(ALines, DcClassOf(QName)) then Exit;
   if not DcHeaderEnd(ALines, DeclLine, SemiLine, SemiCol) then Exit;
   Tail:= '';
   for I:= DeclLine to DcDirectivesLast(ALines, SemiLine) do Tail:= Tail + ' ' + ALines[I - 1];

@@ -1,0 +1,5 @@
+inherited Dup2Mid: TDup2Mid
+  object dup: TSrcA
+    Caption = 'near'
+  end
+end

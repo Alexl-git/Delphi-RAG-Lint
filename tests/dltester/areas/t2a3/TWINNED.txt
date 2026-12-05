@@ -1,0 +1,31 @@
+run_butterfly.ps1 -> DLT.T2a3.Butterfly
+run_callee_graph_outputs.ps1 -> DLT.T2a3.CalleeGraphOutputs
+run_calls_pass_no_savepoint_guard.ps1 -> DLT.T2a3.CallsPassNoSavepoint
+run_cap_reporting.ps1 -> DLT.T2a3.CapReporting
+run_case_dataflow.ps1 -> DLT.T2a3.CaseDataflow
+run_check_init_fields.ps1 -> DLT.T2a3.CheckInitFields   (cli mode: the verb replaces the compiled SolveDriver)
+run_check_init_memberwrite.ps1 -> DLT.T2a3.CheckInitMemberwrite
+run_check_init_receiver.ps1 -> DLT.T2a3.CheckInitReceiver   (cli mode: the verb replaces the compiled RecvDriver)
+run_check_init_roots.ps1 -> DLT.T2a3.CheckInitRoots   (RootsHarness logic in-process: LoadRoots + THbEscapeClassifier)
+run_check_init_intra.ps1 -> DLT.T2a3.CheckInitIntra   (IntraDriver logic in-process: SolveRoutine)
+run_check_init_surface.ps1 -> DLT.T2a3.CheckInitSurface
+run_check_init_verdicts.ps1 -> DLT.T2a3.CheckInitVerdicts   (cli mode: the verb replaces the compiled SolveDriver)
+run_circular_uses_detail.ps1 -> DLT.T2a3.CircularUsesDetail
+run_circular_uses_message.ps1 -> DLT.T2a3.CircularUsesMessage
+
+Shared helpers (no runner of their own): DLT.T2a3.Util (fixtures, verb runner), DLT.T2a3.Hb (check-init case-table engine of fields / receiver / verdicts).
+
+SKIPPED
+run_busy_beat_guard.ps1: two cooperating processes (a pwsh holder holding BEGIN IMMEDIATE, a PowerShell runspace serving a fake heartbeat pipe, a spawned victim engine with DRAGLINT_BUSY_TIMEOUT_MS) and a 15 s hold; a contract about processes and named pipes, not in-process safe.
+run_charts_cycles_fixit.ps1: drives cycles --fix through a generated PowerShell wrapper script (Ask-Report) and passes --library-db none; wrapper-script contract, not a verb run.
+run_charts_interface_loop.ps1: tests the PowerShell function Test-InterfaceLoop of charts\src\Emit-Common.ps1 on hand-built edge maps; PowerShell code, no engine unit to call.
+run_check_init_events.ps1: asserts the JSON of tests\fixtures\happens-before\events-harness\HbEventsHarness.dpr (CollectEvents / HbIsNeverSet through HbAnswerJson, with its own usage-error exits and --at forms) plus a read-never-assigned cross-check over 3 fixtures; needs a harness port, left for 1.66.
+run_check_init_handlers.ps1: needs HandlersHarness.dpr (THbHandlerOrderer through DRagLint.Charts.Index query rows) plus a SolveDriver verdict part gated on a solver hook; harness port left for 1.66.
+run_check_init_handlers_hook.ps1: pure wrapper of run_check_init_handlers.ps1 -RequireHook.
+
+SKIP-ONLY (checks inside twinned units that skip by data)
+none: no twinned test calls Assert.Pass('SKIP...').
+
+NOT TWINNED inside twinned runners
+verdicts / fields / receiver: the driver-mode checks (byte-identical JSON on a second run; CLI-equals-driver) exist only when a compiled driver is used; the twins use the verb (the runners' own cli mode).
+receiver: the idempotence control (proof applied twice) is driver-only.

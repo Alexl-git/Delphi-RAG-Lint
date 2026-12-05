@@ -1,0 +1,44 @@
+unit AliasHop;
+
+interface
+
+type
+  // One hop ABOVE the alias target: the root A2's agreement control is asked
+  // about, because the alias target's own name is not reachable through
+  // `--of` today (see the header).
+  TAliasBase = class(TPersistent)
+  end;
+
+  TAliasRoot = class(TAliasBase)
+  private
+    FRootMark: Integer;
+  published
+    property RootMark: Integer read FRootMark write FRootMark;
+  end;
+
+  // The cxButtons shape: `TcxBaseButton = TCustomButton;` then
+  // `TcxCustomButton = class(TcxBaseButton, ...)`. A plain alias in heritage
+  // position.
+  TAliasHop = TAliasRoot;
+
+  TAliasChild = class(TAliasHop)
+  private
+    FChildMark: Integer;
+  published
+    property ChildMark: Integer read FChildMark write FChildMark;
+  end;
+
+  TAliasLeaf = class(TAliasChild)
+  end;
+
+  // POSITIVE CONTROL: a direct class child, no alias anywhere.
+  TDirectChild = class(TAliasRoot)
+  end;
+
+  // A STRONG alias is a distinct type; it carries no heritage row and is not a
+  // class. Present only so N2 can pin that it is never emitted.
+  TStrongHop = type TAliasRoot;
+
+implementation
+
+end.

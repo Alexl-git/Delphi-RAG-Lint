@@ -387,7 +387,16 @@ begin
   begin
     var VFact := VConstraint;
     VFact.RefConstraint := ConstraintFactName(pModel, VConstraint.RefConstraint);
-    Result.AddOrSetValue('CONSTRAINT ' + ConstraintFactName(pModel, VConstraint.Name), ConstraintValue(VFact));
+    { TAILS166-F: two identical unnamed constraints share a fact name; count them, a missing duplicate must stay visible }
+    var VKey := 'CONSTRAINT ' + ConstraintFactName(pModel, VConstraint.Name);
+    if Result.ContainsKey(VKey) then
+    begin
+      var VCopy := 2;
+      while Result.ContainsKey(VKey + ' #' + IntToStr(VCopy)) do
+        Inc(VCopy);
+      VKey := VKey + ' #' + IntToStr(VCopy);
+    end;
+    Result.AddOrSetValue(VKey, ConstraintValue(VFact));
   end;
   for VIndex in pModel.Indices do
     Result.AddOrSetValue('INDEX ' + VIndex.Name, IndexValue(VIndex));
@@ -1230,10 +1239,15 @@ begin
     for VText in pDropped do
       VLines := VLines + ['  dropped\' + VText + '.csv'];
   end;
-  if Length(pPlan.Skipped) > 0 then
+  { v166 RG-C: procedural objects with a skip reason and grants onto / to dropped objects are listed too }
+  var VLeftOut: TArray<string> := pPlan.Skipped + pInput.Procedural.LeftOut;
+  for var VObject in pInput.Procedural.Objects do
+    if VObject.SkipReason <> '' then
+      VLeftOut := VLeftOut + [ObjectKey(VObject) + ': not recreated -- ' + VObject.SkipReason];
+  if Length(VLeftOut) > 0 then
   begin
     VLines := VLines + ['', 'left out:'];
-    for VText in pPlan.Skipped do
+    for VText in VLeftOut do
       VLines := VLines + ['  ' + VText];
   end;
   VLines := VLines + ['', 'load:'];

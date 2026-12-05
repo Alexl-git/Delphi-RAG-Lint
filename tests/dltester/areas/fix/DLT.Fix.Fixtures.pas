@@ -69,7 +69,7 @@ type
     function GetCaseParams(const pMethodName: string; const pCaseNumber: Integer): TValueArray; override;
   end;
 
-constructor TDLFixFixtureProvider.Create;  // dl:ok missing-inherited-ctor@9c9d -- REVIEWED 2026-12-03 DTEST1b: TTestDataProvider.Create is abstract; calling inherited raises EAbstractError
+constructor TDLFixFixtureProvider.Create;  // dl:ok missing-inherited-ctor@9c9d, duplicate-code@9c9d -- REVIEWED 2026-12-03 DTEST1b: TTestDataProvider.Create is abstract; calling inherited raises EAbstractError; REVIEWED 2026-12-04 INT-166: the twin arrange block of the fixtures and declines fixtures, kept parallel to their source runners
 begin
   var Names: TList<string>:= TList<string>.Create;
   try
@@ -127,7 +127,7 @@ begin
   Winapi.Windows.SetEnvironmentVariable(UNGATED, nil);
 end;
 
-procedure TDLFixFixturesTest.FixCase(const pCase: string);
+procedure TDLFixFixturesTest.FixCase(const pCase: string);  // dl:ok duplicate-code@9009 -- REVIEWED 2026-12-04 INT-166: the twin arrange block of the fixtures and declines fixtures, kept parallel to their source runners
 begin
   var Id: string:= pCase.Substring(0, pCase.IndexOf('/'));
   var Name: string:= pCase.Substring(pCase.IndexOf('/') + 1);
@@ -168,15 +168,9 @@ begin
       TFix.FirstDiff(Copy, Fixed));
     if NeedsDb then
       TDLEngine.Run(['index', Work, '--db', Db], Work);
-    // the in-process engine mis-handles a second fix of the SAME path (engine defect, see DTEST1b report): the
-    // idempotence and re-lint checks run on a byte copy at a fresh path (db cases keep their indexed path)
+    // the idempotence and re-lint checks run on the SAME path, in the same process (1.66 INPROC removed the
+    // fresh-path copy DTEST1b needed while the in-process engine held state from the first fix)
     var Again: string:= Copy;
-    if not NeedsDb then
-    begin
-      TDirectory.CreateDirectory(TPath.Combine(Work, 'again'));
-      Again:= TPath.Combine(TPath.Combine(Work, 'again'), Name + '.pas');
-      TFile.Copy(Copy, Again, True);
-    end;
     var Before: TArray<Byte>:= TFix.Bytes(Again);
     var Txt: string:= TDLEngine.Run(TFix.Args(['lint', '--file', Again, '--fix', '--fix-rule', Id, '--apply', '--no-backup'], Extra),
       Work).Both;

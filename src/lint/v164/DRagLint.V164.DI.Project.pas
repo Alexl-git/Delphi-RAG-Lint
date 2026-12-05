@@ -65,6 +65,10 @@ const
   RULE_DI_RESOLVE_IN_HOT_HANDLER = 'di-resolve-in-hot-handler';
   /// <summary>B11 (1.65): registrations in the project and no call to the container's Build.</summary>
   RULE_DI_BUILD_MISSING = 'di-build-missing';
+  /// <summary>B12 (1.66): a singleton-per-thread interface resolved inside a task / pool-thread closure.</summary>
+  RULE_DI_PER_THREAD_IN_TASK = 'di-per-thread-in-task';
+  /// <summary>B13 (1.66, OFF): an interface registered that is never resolved and never injected.</summary>
+  RULE_DI_REGISTERED_NEVER_RESOLVED = 'di-registered-never-resolved';
 
 type
   /// <summary>Checker entry points of v164 lane D1; every method is called by TV151Dispatch.</summary>
@@ -149,6 +153,11 @@ const
   HOT_EVENT_PROPS_SQL = '(''oncalcfields'', ''ongettext'', ''ondrawcell'', ''oncustomdrawcell'', ''ontimer'', ''onpaint'')';
   HOT_NAME_ENDS: array[0..4] of string = ('calcfields', 'gettext', 'drawcell', 'timer', 'paint');
   RX_PROCEDURE_HEADER = '(?i)^\s*(?:class\s+)?procedure\b';
+  { B12: the constructs whose closure runs on a pool thread, and the ones that hand the closure back to the main thread. }
+  RX_TASK_LAUNCH = '(?i)\b(?:TTask\s*\.\s*(?:Run|Future|Create)|TThread\s*\.\s*CreateAnonymousThread|TParallel\s*\.\s*&?For|QueueWorkItem)\b';
+  RX_MAIN_LAUNCH = '(?i)\bTThread\s*\.\s*(?:Queue|Synchronize|ForceQueue)\b';
+  RX_COMMENT_OR_STRING = '\{[^}]*\}|\(\*.*?\*\)|//[^\r\n]*|''(?:''''|[^''])*''';
+  RX_BLOCK_WORD = '(?i)\b(begin|try|case|asm|end)\b';
 
 type
   TDiBind = record
@@ -220,6 +229,8 @@ type
     function CtorParams(AClass: Int64; ALives: TDictionary<string, string>): TArray<TDiDep>;
     function InjectedMembers(AClass: Int64; ALives: TDictionary<string, string>): TArray<TDiDep>;
     function TableExists(const AName: string): Boolean;
+    function InClosureOf(const AText, ALaunchRx: string; out AAt: Integer): Boolean;
+    function InTaskClosure(const AText: string): Boolean;
     function HotBindings: TDictionary<string, string>;
     function HotNameEvent(const AName, AKind: string; AImplLine: Integer; const APath: string): string;
   public
@@ -233,6 +244,8 @@ type
     function CheckCaptive: TArray<TLintFinding>;
     function CheckHotHandler: TArray<TLintFinding>;
     function CheckBuildMissing: TArray<TLintFinding>;
+    function CheckPerThreadInTask: TArray<TLintFinding>;
+    function CheckRegisteredNeverResolved: TArray<TLintFinding>;
   end;
 
 function IsIdentChar(C: Char): Boolean;
@@ -1260,6 +1273,153 @@ begin
     B.Impl)];
 end;
 
+{ B12: True when the end of AText (a routine's source up to a Resolve) lies inside the anonymous routine passed to the
+  construct ALaunchRx names; AAt is where that launch starts (the innermost such launch wins at the caller). }
+function TDiProject.InClosureOf(const AText, ALaunchRx: string; out AAt: Integer): Boolean;
+var
+  Launch: TMatch;
+  Gap   : string;
+  Rest  : string;
+  Depth : Integer;
+  W     : TMatch;
+begin
+  Result := False;
+  AAt := 0;
+  for Launch in TRegEx.Matches(AText, ALaunchRx) do
+  begin
+    Rest := Copy(AText, Launch.Index + Launch.Length, MaxInt);
+    var P := TRegEx.Match(Rest, '(?i)\bbegin\b');
+    if not P.Success then Continue;
+    Gap := Copy(Rest, 1, P.Index - 1);
+    if not TRegEx.IsMatch(Gap, '(?i)\b(?:procedure|function)\b') then Continue;
+    Depth := 0;
+    for W in TRegEx.Matches(Copy(Rest, P.Index, MaxInt), RX_BLOCK_WORD) do
+      if SameText(W.Value, 'end') then Dec(Depth) else Inc(Depth);
+    if Depth > 0 then
+    begin
+      Result := True;
+      AAt := Launch.Index;
+    end;
+  end;
+end;
+
+{ B12: the innermost closure holding the end of AText is a task / pool-thread one (not a Queue / Synchronize one). }
+function TDiProject.InTaskClosure(const AText: string): Boolean;
+var
+  AtTask, AtMain: Integer;
+begin
+  Result := InClosureOf(AText, RX_TASK_LAUNCH, AtTask) and
+    (not InClosureOf(AText, RX_MAIN_LAUNCH, AtMain) or (AtTask > AtMain));
+end;
+
+function TDiProject.CheckPerThreadInTask: TArray<TLintFinding>;
+var
+  PerThread: TDictionary<string, Boolean>;
+  B        : TDiBind;
+  R        : TDiRoutine;
+  Q        : TFDQuery;
+  Norm, Src: string;
+begin
+  Result := nil;
+  PerThread := TDictionary<string, Boolean>.Create;
+  try
+    for B in FBinds do
+      if SameText(B.Lifetime, LIFE_PER_THREAD) then PerThread.AddOrSetValue(B.IntfNorm, True);
+    if PerThread.Count = 0 then Exit;
+    Q := Query('SELECT f.path, r.name_text, r.start_line, r.start_col, COALESCE(r.enclosing_symbol_id, 0) ' +
+      'FROM refs r JOIN files f ON f.id = r.file_id WHERE r.kind = ''di-resolve'' ORDER BY f.path, r.start_line, r.start_col');
+    try
+      while not Q.Eof do
+      begin
+        Norm := DiNorm(Q.Fields[1].AsString);
+        if PerThread.ContainsKey(Norm) and FRoutines.TryGetValue(Q.Fields[4].AsLargeInt, R) and (R.ImplStart > 0) then
+        begin
+          Src := TRegEx.Replace(SourceSpan(R.Path, R.ImplStart, Q.Fields[2].AsInteger), RX_COMMENT_OR_STRING, ' ', [roSingleLine]);
+          { The resolve line itself is cut at the call, so a `begin` later on it is not counted. }
+          if InTaskClosure(Src) then
+            Result := Result + [MakeFinding(RULE_DI_PER_THREAD_IN_TASK, SEV_WARNING, Q.Fields[0].AsString,
+              Q.Fields[2].AsInteger, Q.Fields[3].AsInteger,
+              Format('Resolve<%s> inside a task / pool-thread closure, and %0:s is registered singleton-per-thread: a pool ' +
+                'thread is reused by later tasks, so this task shares one instance with every other task that ran on its ' +
+                'thread. Register it transient, or resolve it before starting the task and pass it in', [Q.Fields[1].AsString]),
+              Q.Fields[1].AsString)];
+        end;
+        Q.Next;
+      end;
+    finally
+      Q.Free;
+    end;
+  finally
+    PerThread.Free;
+  end;
+end;
+
+function TDiProject.CheckRegisteredNeverResolved: TArray<TLintFinding>;
+var
+  Used  : TDictionary<string, Boolean>;
+  Done  : TDictionary<string, Boolean>;
+  B     : TDiBind;
+  U     : TDiUnres;
+  Arg, Tok, P, Norm: string;
+  Wild  : Boolean;
+  Q     : TFDQuery;
+begin
+  Result := nil;
+  if not FHasProgram or (FBinds.Count = 0) then Exit;
+  Used := TDictionary<string, Boolean>.Create;
+  Done := TDictionary<string, Boolean>.Create;
+  try
+    for U in FUnres do
+      for Arg in U.SpanArgs do Used.AddOrSetValue(Arg, True);
+    Wild := False;
+    Q := Query('SELECT r.name_text, COALESCE(r.enclosing_symbol_id, 0) FROM refs r WHERE r.kind = ''di-resolve''');
+    try
+      while not Q.Eof do
+      begin
+        Norm := DiNorm(Q.Fields[0].AsString);
+        Used.AddOrSetValue(Norm, True);
+        for Arg in DiSpanArgs(Norm) do Used.AddOrSetValue(Arg, True);
+        if Q.Fields[1].AsLargeInt <> 0 then
+          for P in GenericParamsAround(Q.Fields[1].AsLargeInt) do
+            for Tok in DiTokens(Norm) do
+              if Tok = P then Wild := True;
+        Q.Next;
+      end;
+    finally
+      Q.Free;
+    end;
+    if Wild then Exit;  // a generic Resolve<I> can resolve any registered interface
+    { Everything a constructor parameter or an [Inject] member names is resolved by the container. }
+    Q := Query('SELECT COALESCE(s.signature, '''') FROM symbols s JOIN symbols p ON p.id = s.parent_id ' +
+      'WHERE s.kind = ''param'' AND p.kind IN (''constructor'', ''method'') ' +
+      'UNION ALL SELECT COALESCE(s.signature, '''') FROM attributes a JOIN symbols s ON s.id = a.symbol_id ' +
+      'WHERE lower(a.attr_name) IN ' + INJECT_ATTRS_SQL);
+    try
+      while not Q.Eof do
+      begin
+        Norm := DiNorm(Q.Fields[0].AsString);
+        Used.AddOrSetValue(Norm, True);
+        for Arg in DiSpanArgs(Norm) do Used.AddOrSetValue(Arg, True);
+        Q.Next;
+      end;
+    finally
+      Q.Free;
+    end;
+    for B in FBinds do
+      if not Used.ContainsKey(B.IntfNorm) and not Used.ContainsKey(DiNorm(B.Impl)) and not Done.ContainsKey(B.IntfNorm) then
+      begin
+        Done.Add(B.IntfNorm, True);
+        Result := Result + [MakeFinding(RULE_DI_REGISTERED_NEVER_RESOLVED, SEV_HINT, B.Path, B.Line, B.Col,
+          Format('%s is registered with the container, but nothing in the project resolves it, injects it into a constructor ' +
+            'or [Inject] member, or names it in a RegisterInstance / factory: the registration is dead weight. Remove it, or ' +
+            'resolve it', [B.Intf]),
+          B.Intf)];
+      end;
+  finally
+    Done.Free;
+    Used.Free;
+  end;
+end;
 { TV164DIProjectRules }
 
 class procedure TV164DIProjectRules.Catalog(const ADecls: TList<TV151RuleDecl>);
@@ -1295,6 +1455,14 @@ begin
     'and no call to the container''s Build exists anywhere in it (a Build resolved to a class that is no container does not ' +
     'count): the registrations are never completed. One finding, on the first registration. Silent without a program or ' +
     'without a registration in the index; a Build in a package outside the index is not seen. Project-wide'));
+  ADecls.Add(V151Rule(RULE_DI_PER_THREAD_IN_TASK, CATEGORY, SEV_WARNING, 'A Spring4D Resolve<I> inside the anonymous routine ' +
+    'passed to TTask.Run / TTask.Future / TThread.CreateAnonymousThread / TParallel.For / QueueWorkItem, for an interface ' +
+    'registered singleton-per-thread: pool threads are reused, so the instance is shared by every task that ran on the ' +
+    'thread. A closure handed to TThread.Queue / Synchronize inside it runs on the main thread and is not reported. Project-wide'));
+  ADecls.Add(V151Rule(RULE_DI_REGISTERED_NEVER_RESOLVED, CATEGORY, SEV_HINT, 'An interface registered with the container that ' +
+    'nothing resolves, nothing injects (constructor parameter, [Inject] member) and no RegisterInstance / factory span names. ' +
+    'Silent when any Resolve uses a generic type parameter (it can resolve anything), without a program or without a registration ' +
+    'in the index. OFF by default: container-wide dead-registration noise. Project-wide', False));
 end;
 
 class function TV164DIProjectRules.CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>;  // dl:ok unused-parameter@366a -- REVIEWED 2026-12-02 v164 D1: fixed TV151 frame hook signature; the lane's rules are project-wide, so this hook has nothing to check
@@ -1328,8 +1496,11 @@ begin
   var LCaptive := Enabled(RULE_DI_CAPTIVE_DEPENDENCY);
   var LHot := Enabled(RULE_DI_RESOLVE_IN_HOT_HANDLER);
   var LBuild := Enabled(RULE_DI_BUILD_MISSING);
+  var LThread := Enabled(RULE_DI_PER_THREAD_IN_TASK);
+  var LNever := Enabled(RULE_DI_REGISTERED_NEVER_RESOLVED);
   var LAny := LUnreg or LDup or LDead or LImpl;
   LAny := LAny or LCaptive or LHot or LBuild;
+  LAny := LAny or LThread or LNever;
   if not LAny then Exit;
   if (ACtx.Store = nil) or (ACtx.Store.DbPath = '') or not FileExists(ACtx.Store.DbPath) then Exit;
   var P := TDiProject.Create(ACtx.Store.DbPath);
@@ -1341,6 +1512,8 @@ begin
     if LCaptive then Result := Result + P.CheckCaptive;
     if LHot then Result := Result + P.CheckHotHandler;
     if LBuild then Result := Result + P.CheckBuildMissing;
+    if LThread then Result := Result + P.CheckPerThreadInTask;
+    if LNever then Result := Result + P.CheckRegisteredNeverResolved;
   finally
     P.Free;
   end;

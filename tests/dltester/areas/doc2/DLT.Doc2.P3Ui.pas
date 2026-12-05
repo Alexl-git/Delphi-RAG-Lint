@@ -79,7 +79,6 @@ uses
   System.SysUtils,
   System.IOUtils,
   System.RegularExpressions,
-  DLT.Engine,
   DLT.FX,
   DLT.Doc2.Util,
   DLT.WorkDir,
@@ -92,11 +91,6 @@ function Stored(const pDb, pWork, pColumn, pName: string): string;
 begin
   var R: TDLSqlResult:= TFX.Sql(pDb, pWork, 'SELECT f.' + pColumn + ' AS v FROM symbols s JOIN symbol_facts f ON f.symbol_id = s.id WHERE s.name = ''' + pName + '''');
   Result:= if R.RowCount = 0 then '<norow>' else R.Cell(0, 'v').Trim;
-end;
-
-function BlockOf(const pDb, pWork, pTarget, pName: string): string;
-begin
-  Result:= TD2.BlockAtLine(TFile.ReadAllLines(pTarget), TD2.DeclLine(pDb, pName, pWork));
 end;
 
 function CountLines(const pLines: TArray<string>; const pPattern: string): Integer;

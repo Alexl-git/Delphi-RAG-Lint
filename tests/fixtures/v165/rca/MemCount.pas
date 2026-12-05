@@ -13,6 +13,7 @@ type
 procedure Bad;
 procedure Good;
 procedure Near;
+procedure NearVar(var V: Integer);
 
 implementation
 
@@ -58,6 +59,14 @@ begin
   FillChar(A1, N, 0);
   Move(A2[2], A1, 15);
   // FillChar(A1, 64, 0);
+end;
+
+procedure NearVar(var V: Integer);
+var
+  A1: array[0..9] of Byte;
+begin
+  FillChar(V, 64, 0);
+  FillChar(A1, SizeOf(A1) (* c *), 0);
 end;
 
 end.

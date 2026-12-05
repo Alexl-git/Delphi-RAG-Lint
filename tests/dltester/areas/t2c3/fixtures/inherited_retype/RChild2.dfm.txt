@@ -1,0 +1,13 @@
+inherited RChild2: TRChild2
+  inherited rbtn: TSrcA
+    Caption = 'child'
+  end
+  inherited rpnl: TBox
+    inherited rnest: TSrcA
+      Caption = 'n2'
+    end
+  end
+  object own: TSrcA
+    Caption = 'own'
+  end
+end

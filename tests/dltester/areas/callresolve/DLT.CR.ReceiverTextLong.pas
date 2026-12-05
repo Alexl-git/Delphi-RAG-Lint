@@ -78,7 +78,6 @@ uses
   System.IOUtils,
   System.Math,
   DLT.CR,
-  DLT.Engine,
   DLT.WorkDir;
 
 const

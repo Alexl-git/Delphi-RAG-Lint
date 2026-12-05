@@ -172,8 +172,8 @@ routine's unit (the application when the unit is in no closure), `analysis` = th
 |---|---|
 | `not_affected` / `code_not_present` | with `--map`: the map does not link the routine's unit (or no unit of it is in the closure or linked) |
 | `in_triage` | the unit has no source in any index, the unit does not declare the routine, the routine is `published` (RTTI / form file), the routine is reachable by a dispatch no name shows (a virtual / override / dynamic / message method, a destructor -- reached through `Free` --, a class operator, an interface implementation, or its type implements an interface no index declares; 1.61 REVFIX), or the unit is in no closure and no `--map` proves it absent |
-| `in_triage` | something in the closure references the routine **by name**; the detail names the count and the first site |
-| `not_affected` / `code_not_reachable` | nothing in the closure references the routine by name, outside its own body |
+| `in_triage` | something in the closure references the routine **by name** and the caller walk (below) reaches it from the project; the detail names the count, the first site and the chain (`reachable: project code at Main.pas:16 through Lib.LiveEntry -> Lib.Mid -> Lib.Vuln`) |
+| `not_affected` / `code_not_reachable` | nothing in the closure references the routine by name, outside its own body -- or (1.66) every reference sits in a library routine nothing in the project reaches; the detail names those dead callers |
 
 A row with several routines takes the weakest verdict: one `in_triage` routine makes the row `in_triage`.
 **drag-lint never writes `exploitable` or `affected`**: a reference by name proves a path may exist, not that
@@ -185,6 +185,20 @@ over-approximates the call graph on purpose: every overload, every virtual or in
 method pointer of that name counts as a reference, so `code_not_reachable` is only claimed when nothing
 could call the routine by its name. What it cannot see, and says in every detail: a call through RTTI by
 string, `GetProcAddress`, or an `exports` clause. Self-recursion does not count.
+
+**The caller walk (1.66).** A reference by name inside a library routine only counts when the project can reach
+that routine. Each reference is followed back through the routine that holds it, breadth first, until one of these
+is found -- then the vulnerable routine is `in_triage`:
+
+* a reference in the project index (any file, `.dfm` included);
+* a reference outside any routine: a unit-level table of routine pointers, an `exports` clause;
+* a reference whose owner is no routine: an `initialization` / `finalization` section, a property spec;
+* a reference inside a `published` routine or one reached by dispatch (the same rules as the table above).
+
+When the walk runs out of callers without one, every reference came from dead library code (`Dead2 -> Dead1 ->
+Vuln`, or a cycle nothing outside enters) and the routine is `code_not_reachable`. Callers are matched by
+name, like the routine itself, so the walk over-approximates too. After 500 routines it stops and says so:
+`in_triage`, because a walk cut short proves nothing.
 
 The metadata names the input (`drag-lint:sbom:vex`) and the slice gains `+vex`; stderr counts the verdicts.
 Call sites are written relative to the project folder, or as the file name only -- no build-machine path
@@ -209,3 +223,9 @@ CycloneDX 1.6 JSON schema (vendored in `tests\fixtures\sbom\schema`).
 above, the closure filter (positive control: putting the library unit that calls the routine into the closure
 flips it to `in_triage`), `--map` deciding `code_not_present` (positive control: a map that links the unit
 flips it back), the refusals, and the schema.
+
+
+`tests\autotest\run_v166_SBOM_VEX.ps1` (fixture `tests\fixtures\sbom-vex-reach`) checks the caller walk: three
+dead-caller shapes (one dead caller, a two-step dead chain, a closed cycle) read `code_not_reachable`; a chain from
+project code, a published caller, a virtual caller, an initialization section, a unit-level table and an `exports`
+clause read `in_triage` with the reason named; positive control: project code calling the dead callers flips them.

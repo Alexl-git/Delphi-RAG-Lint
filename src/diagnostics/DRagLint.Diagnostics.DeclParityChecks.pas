@@ -101,7 +101,7 @@ type
     function StoreVirtOf(const AParent: string): TDictionary<string, Boolean>;
     function InheritsVirtual(const AClass, AName: string; ADepth: Integer): Boolean;
     procedure CheckHides(const ACls: TTSNode; const AName: string);
-    procedure CheckAccessorNames(const ACls: TTSNode);
+    procedure CheckAccessorNames(const ACls: TTSNode; const AName: string);
     procedure CheckClasses(const N: TTSNode);
     procedure CheckNeedlessExit(const ADef: TTSNode);
     function IsParamIdent(const N: TTSNode; AParams: TDictionary<string, Boolean>): Boolean;
@@ -410,7 +410,10 @@ end;
 
 { ---------------------------------------------------- property-accessor-name }
 
-procedure TParityRun.CheckAccessorNames(const ACls: TTSNode);
+{ 1.66 TAILS166-I: a property whose conventional Get<Prop> or Set<Prop> is a virtual method the class inherits
+  cannot take that name without hiding it (DB-RAD's GetZNAME / SetZNAME for NAME on a TComponent descendant,
+  whose SetName is virtual), so neither accessor of that property is reported: the pair keeps one stem. }
+procedure TParityRun.CheckAccessorNames(const ACls: TTSNode; const AName: string);
 var
   Members : TList<TTSNode>;
   AccUses    : TDictionary<string, Integer>;
@@ -457,6 +460,7 @@ begin
       if M.NodeType <> 'declProp' then Continue;
       if (not M.ChildByField('index').IsNull) or HasKeyword(M, ['kIndex']) then Continue;
       Prop:= LowerText(M.ChildByField('name'));
+      if InheritsVirtual(AName, 'get' + Prop, 0) or InheritsVirtual(AName, 'set' + Prop, 0) then Continue;
       Acc:= M.ChildByField('getter');
       Verify(Acc, 'Get');
       Acc:= M.ChildByField('setter');
@@ -481,7 +485,7 @@ begin
     if Name <> '' then
     begin
       CheckHides(Cls, Name);
-      CheckAccessorNames(Cls);
+      CheckAccessorNames(Cls, Name);
     end;
   end;
   for I:= 0 to N.NamedChildCount - 1 do CheckClasses(N.NamedChild(I));

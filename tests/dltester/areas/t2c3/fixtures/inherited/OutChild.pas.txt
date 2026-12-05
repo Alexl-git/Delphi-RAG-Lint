@@ -1,0 +1,16 @@
+unit OutChild;
+
+interface
+
+uses
+  Classes, Forms, LibA, ExternalForms;
+
+type
+  TOutChild = class(TExternalForm)
+  end;
+
+implementation
+
+{$R *.dfm}
+
+end.

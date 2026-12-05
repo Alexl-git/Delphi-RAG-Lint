@@ -1,0 +1,5 @@
+inherited CaseForm: TCASEFORM
+  inherited BTNA: tsrca
+    Caption = 'case'
+  end
+end

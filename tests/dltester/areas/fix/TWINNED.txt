@@ -21,6 +21,7 @@ run_heritage_test.ps1 -> DLT.Fix.Heritage
 run_typeaware_test.ps1 -> DLT.Fix.TypeAware
 run_typecat_test.ps1 -> DLT.Fix.TypeCat
 run_virtctor_test.ps1 -> DLT.Fix.VirtCtor
+run_v167_AUTOFIX_FIX_dcc.ps1 -> DLT.Fix.V167AutofixDcc
 
 SKIPPED
 run_buildlocal_tests.ps1: wrapper -- builds and runs the standalone BuildLocalTests.dpr (an existing unit-test exe)
@@ -31,6 +32,6 @@ run_all_m1_tests.ps1: wrapper -- runs the five heritage runners twinned above
 NOT ON THE LANE LIST (left alone): autofix run_fix_newrules, run_fix_stale_index_guard, run_fixable_catalog; refactor run_enum_helper, run_rename_param, run_rename_symbol
 
 NOTES
-run_fix_fixtures: -Compile switch (off by default) not twinned; the idempotence re-run and re-lint use a byte copy at a fresh path (in-process engine defect, see report).
+run_fix_fixtures: -Compile switch (off by default) not twinned; the idempotence re-run and re-lint run on the same path (the fresh-path copy was removed by 1.66 INPROC).
 run_fix_declines / run_fix_fixtures: one DUnitX test case per case (TestCaseProvider), the runner checks of a case are asserted in order inside the case.
 run_find_unit: the old last check ($LASTEXITCODE -ne $null) can never fail; the twin asserts no exception escaped the verb.

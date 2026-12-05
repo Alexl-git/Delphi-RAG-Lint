@@ -209,7 +209,7 @@ end;
   the main thread. Never touches any OTA interface off the main thread. }
 procedure StartBackgroundSelfInfoFetch;
 begin
-  TThread.CreateAnonymousThread(
+  CreateOwnedAnonymousThread(
     procedure
     var
       ResolvedExe: string;

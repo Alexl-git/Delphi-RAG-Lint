@@ -100,17 +100,17 @@ try {
   Check 'A7a SetRAW takes a copy of the array' (($setRaw -match 'fRAW:= Copy\(Value\);') -and ($setRaw -notmatch 'fRAW:= Value;')) $setRaw
   $r10 = Region $u '10'
   $r11 = Region $u '11'
-  Check 'A7b region 10 writes the byte count before the bytes' (($r10 -match 'AStream\.WriteB\(Integer\(Length\(fRAW\)\)\)') -and
+  Check 'A7b region 10 writes the byte count before the bytes' (($r10 -match 'StreamOut\(Result, AStream, Integer\(Length\(fRAW\)\)\)') -and
     ($r10 -match '(?m)^  if Length\(fRAW\) > 0 then\r$')) $r10
-  Check 'A7c region 11 reads the byte count, then that many bytes (no fixed 144)' (($r11 -match 'AStream\.Read\(RAWLen\)') -and
+  Check 'A7c region 11 reads the byte count, then that many bytes (no fixed 144)' (($r11 -match 'StreamIn\(Result, AStream, RAWLen\)') -and
     ($r11 -match 'AStream\.Read\(fRAW, RAWLen\)') -and ($r11 -notmatch 'Read\(fRAW, 144\)')) $r11
   Check 'A9a regions 14 / 15 create and free the TPicture' (((Region $u '14') -match 'fPIC:= TPicture\.Create;') -and ((Region $u '15') -match 'fPIC\.Free;')) ''
   $setPic = Routine $r7 'procedure TmcSHAPES.SetPIC('
   Check 'A9b SetPIC assigns into the own picture' (($setPic -match 'fPIC\.Assign\(Value\)') -and ($setPic -notmatch 'fPIC:= Value;')) $setPic
   Check 'A9c regions 4 / 5 / 6 copy the picture by content' (((Region $u '4') -match 'Self\.fPIC\.Assign\(LSource\.PIC\)') -and
     ((Region $u '5') -match 'Self\.fPIC\.Assign\(LPIC\)') -and ((Region $u '6') -match 'LDest\.PIC\.Assign\(Self\.fPIC\)')) ''
-  Check 'A10 region 11 reads the list into a temporary and assigns it' (($r11 -notmatch 'AStream\.Read\(fNOTES\)') -and
-    ($r11 -match 'AStream\.Read\(LNOTES\)') -and ($r11 -match 'fNOTES\.Assign\(LNOTES\)') -and ($r11 -match 'LNOTES\.Free;')) $r11
+  Check 'A10 region 11 reads the list into a temporary and assigns it' (($r11 -notmatch 'StreamIn\(Result, AStream, fNOTES\)') -and
+    ($r11 -match 'StreamIn\(Result, AStream, LNOTES\)') -and ($r11 -match 'fNOTES\.Assign\(LNOTES\)') -and ($r11 -match 'LNOTES\.Free;')) $r11
   Check 'A11 region 11 reads the enumeration into its field, only when the read succeeded' (($r11 -match '(?m)^  if Result then\r\n    fSTATUS:= TOrderStatus\.FromByte\(EnumByte\);') -and
     ($r11 -notmatch '(?m)^  STATUS:=')) $r11
   $r3 = Region $u '3'
@@ -138,7 +138,8 @@ try {
     $stale = [regex]::Replace($stale, "(?s)(\{\`$REGION 'DB-RAD $id)(?: hash=[0-9a-f]{16})?('\}\r\n).*?(\{\`$ENDREGION 'DB-RAD $id'\})", "`$1`$2  // stale`r`n`$3")
   }
   WriteText (Join-Path $uo 'uSHAPES.PAS') $stale
-  $r = Run @('repo', 'update-orm', '--repo', $rp, '--code-dir', $uo, '--table', 'SHAPES', '--no-backup', '--apply')
+  # 1.66 ORMT2-E: '// stale' in a region without a hash is hand code now; --overwrite-edited all keeps this case about regeneration
+  $r = Run @('repo', 'update-orm', '--repo', $rp, '--code-dir', $uo, '--table', 'SHAPES', '--no-backup', '--apply', '--overwrite-edited', 'all')
   $un = ReadText (Join-Path $uo 'uSHAPES.PAS')
   $same = @('3', '7', '10', '11', '14', '15' | Where-Object { (Region $un $_) -cne (Region $u $_) })
   Check 'U1 update-orm regenerates the stale regions as gen-orm writes them, exit 0' (($r.Code -eq 0) -and ($stale -match '// stale') -and
@@ -166,8 +167,13 @@ try {
       Check 'R1c OrmTemplateRun: setters, stream round trip, Initialize' (@($rl | Where-Object { $_ -match '^SUMMARY pass=20 fail=0$' }).Count -eq 1) ($rl -join ' | ')
     } else { Check 'R1c OrmTemplateRun built' $false $exe2 }
   }
+  else {
+    # ORMN166 N1: a skipped check is said, not silent, and the summary is no full PASS
+    $script:skipped = 3
+    Write-Host '[SKIPPED] R1a-R1c the generated units compile + run (-SkipCompile)' -ForegroundColor Yellow
+  }
 }
 catch { Check 'no exception' $false $_.Exception.Message }
 finally { try { [IO.Directory]::Delete($work, $true) } catch { } }
-Write-Host ("v165 ORMT-A2: {0} PASS, {1} FAIL" -f $script:pass, $script:fail)
+Write-Host ("v165 ORMT-A2: {0} PASS, {1} FAIL{2}" -f $script:pass, $script:fail, $(if ($script:skipped) { ", $($script:skipped) SKIPPED (-SkipCompile: not a full PASS)" } else { '' }))
 if ($script:fail -gt 0) { exit 1 } else { exit 0 }

@@ -1,0 +1,5 @@
+object PlainDM: TPlainDM
+  object ptbl: TSrcTable
+    Caption = 'p'
+  end
+end

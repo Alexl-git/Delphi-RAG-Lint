@@ -38,6 +38,7 @@ uses
   System.Classes,
   System.Generics.Collections,
   FireDAC.Comp.Client,
+  DRagLint.FieldRepo.OrmHeaders,
   DRagLint.FieldRepo.OrmUses;
 
 const
@@ -175,6 +176,40 @@ type
   /// </remarks>
   TOrmSaveForm = (osfLegacy, osfCurrent);
 
+  /// <summary>1.66 ORMT2-A (ORM redo T2): how one column travels on the ORM3 Binary object format, the
+  /// TMicBinaryWriter call BinWrite makes for it and the TMicBinaryReader call BinRead mirrors it with.</summary>
+  /// <remarks>
+  /// obkEnumByte = an enumeration as ONE byte (owner ruling 2026-12-03: ToByte / FromByte, not the Int32 WriteEnum).
+  /// obkDateTime = TDate / TTime / TDateTime as a Double. obkStream = the MStreams picture column (TABZMemoryStream),
+  /// obkPicture = a TPicture column. obkUnknown = a VAR_TYPE the Writer of region 10 does not stream either: the line
+  /// generated for it does not compile, on purpose.
+  /// </remarks>
+  TOrmBinKind = (obkInt32, obkInt64, obkSmallInt, obkByte, obkBoolean, obkDouble, obkDateTime, obkUStr, obkStrings,
+    obkTimeStamp, obkTimeStampOffset, obkBcd, obkBytes, obkStream, obkPicture, obkEnumByte, obkUnknown);
+
+  /// <summary>1.66 ORMT2-A: one column of the generated BinWrite / BinRead (regions 18 / 19), in wire order.</summary>
+  /// <remarks>The seam of ORMT2-C (per-table DUnitX round-trip generator): TOrmGenerator.BinFields lists these for the
+  /// loaded table in the order BinWrite writes them, so a generated test can fill each column by its Kind.</remarks>
+  TOrmBinField = record
+    /// <summary>Column identifier as the unit spells it ('$' -> '_'); the field is 'f' + Name, the property Name.</summary>
+    Name: string;
+    /// <summary>VAR_TYPE of the repository row (for an enumeration: the enumeration type).</summary>
+    VarType: string;
+    /// <summary>ENUMTYPE of the row; '' unless Kind = obkEnumByte.</summary>
+    EnumType: string;
+    /// <summary>The wire form.</summary>
+    Kind: TOrmBinKind;
+  end;
+
+  /// <summary>1.66 ORMT2-E: a region without a hash that update-orm keeps because it holds hand code.</summary>
+  /// <remarks>Lines = the body lines (trimmed) no generator form writes, in order; never empty.</remarks>
+  TOrmForeignRegion = record
+    /// <summary>The region id (8, CL-LOAD, ...).</summary>
+    Id: string;
+    /// <summary>The lines no generator form writes.</summary>
+    Lines: TArray<string>;
+  end;
+
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
   /// <para>Used by: DRagLint.FieldRepo.DataServiceGen.PlanGenDataService (DRagLint.FieldRepo.DataServiceGen.pas), DRagLint.FieldRepo.OrmGen.CheckedTables (DRagLint.FieldRepo.OrmGen.pas) ?, DRagLint.FieldRepo.OrmGen.PlanGenOrm (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.PlanUpdateOrm (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.PlanUpgradeOrmHeaders (DRagLint.FieldRepo.OrmGen.pas)</para>
@@ -195,6 +230,7 @@ type
     FSaveForm: TOrmSaveForm;
     FOverwriteEdited: TArray<string>;
     FKeptEdited: TArray<string>;
+    FKeptForeign: TArray<TOrmForeignRegion>;
     FChangedRegions: TArray<string>;
     { 1.65 ORMT-A3: True only inside an UpdateRegions pass that could not place the missing regions 16 / 17; region 2
       then writes no stored False, so the enumerations keep their published streaming }
@@ -582,6 +618,16 @@ type
     /// enumeration as its BYTE (ToByte / FromByte), so a renamed identifier cannot break a TComponent stream.</summary>
     /// <param name="pCode">Receives the lines; nothing is added when the table has no enumeration column.</param>
     procedure GenerateSection17(pCode: TStringList);
+    /// <summary>1.66 ORMT2-A (ORM redo T2): region 18 of a u unit, in the protected section of the class: the
+    /// BinWrite / BinRead overrides of TMicObjectBase (ORM3 COMMON\uMicObjectBase.pas).</summary>
+    /// <param name="pCode">Receives the two declaration lines.</param>
+    procedure GenerateSection18(pCode: TStringList);
+    /// <summary>1.66 ORMT2-A (ORM redo T2): region 19 of a u unit, in the implementation: BinWrite writes every column
+    /// in BinFields order, one TMicBinaryWriter call each; BinRead is its exact mirror (strings and lists pass the
+    /// column name, lists are filled in place, an enumeration is one byte through ToByte / FromByte). No locals, no
+    /// RTTI, no MStreams, no logging (the ORM3 briefing of 2026-12-03).</summary>
+    /// <param name="pCode">Receives the two routines.</param>
+    procedure GenerateSection19(pCode: TStringList);
     /// <param name="SectionCode"><!-- drag-lint:auto type -->TStringList</param>
     /// <param name="TableName0"><!-- drag-lint:auto type -->const string</param>
     /// <exception cref="EOrmGenError"><!-- drag-lint:auto exc -->via DRagLint.FieldRepo.OrmGen.TOrmGenerator.LocateField: Table &lt;%s&gt; key field &lt;%s&gt; is missing</exception>
@@ -598,6 +644,13 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure GenerateCLSectionKEY(SectionCode: TStringList; const TableName0: string);  // dl:ok param-name-prefix@4588 -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
+    /// <summary>v158 ORMGEN S3: emits the key checks of a _CLIENT Load / Save / Delete as one chain with ONE Exit,
+    /// whatever the number of key columns; the log line names the first key that is not set.</summary>
+    /// <param name="pCode">Receives the generated lines.</param>
+    /// <param name="pTableId">Table identifier written into the log message.</param>
+    /// <param name="pMethod">'Load', 'Save' or 'Delete'; 'Delete' fills Missing instead of Result in a thin unit.</param>
+    /// <param name="pRef">Column prefix: 'Obj.' or 'A'.</param>
+    procedure EmitClientKeyChecks(pCode: TStringList; const pTableId, pMethod, pRef: string);
     /// <param name="SectionCode"><!-- drag-lint:auto type -->TStringList</param>
     /// <param name="TableName0"><!-- drag-lint:auto type -->const string</param>
     /// <exception cref="EOrmGenError"><!-- drag-lint:auto exc -->via DRagLint.FieldRepo.OrmGen.TOrmGenerator.LocateField: Table &lt;%s&gt; key field &lt;%s&gt; is missing</exception>
@@ -613,8 +666,6 @@ type
     /// <seealso cref="DRagLint.FieldRepo.OrmGen.TOrmGenerator.EmitOwnedCopy"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    { v158 ORMGEN S3: the key checks of a _CLIENT method, one Exit }
-    procedure EmitClientKeyChecks(pCode: TStringList; const pTableId, pMethod, pRef: string);
     procedure GenerateCLSectionLOAD(SectionCode: TStringList; const TableName0: string);  // dl:ok param-name-prefix@1c6b -- REVIEWED SLZ-S11 2026-11-22: generator-unit naming predates the pName rule (85 in OrmGen, 9 in DataServiceGen); rename -kind param computes no edits at these class-method declarations, a hand rename is a dedicated lane
     /// <param name="SectionCode"><!-- drag-lint:auto type -->TStringList</param>
     /// <param name="TableName0"><!-- drag-lint:auto type -->const string</param>
@@ -814,12 +865,19 @@ type
     /// <returns>The new text: every byte outside the regions and the end lines are unchanged; generated lines end with
     /// CRLF. The start marker of each regenerated region carries the hash of its new body (1.55: a legacy marker without
     /// a hash gets one). A region whose body no longer matches the hash of its marker (hand-edited) is kept byte for byte
-    /// and named in KeptEdited, unless its id or ALL is in OverwriteEdited. A region of an id it does not generate is
+    /// and named in KeptEdited, unless its id or ALL is in OverwriteEdited. 1.66 ORMT2-E: so is a region without a hash
+    /// whose body holds a line no generator form writes (OrmLegacyForeignLines), also named in KeptForeign with those
+    /// lines; one that holds generator output only is regenerated. A region of an id it does not generate is
     /// hand code and kept. 1.65 ORMT-A3: a u unit (region 2, not pIsInterface) of a table with an enumeration column that
     /// lacks region 16 or 17 gets them -- two marker lines each, region 16 after the AssignTo declaration, region 17 after
     /// the end of Initialize (the line ending region 3), spelled like its region 2 -- and they are filled like any other.
     /// When an anchor is missing or ambiguous, or the class declares its own DefineProperties, nothing is inserted,
-    /// region 2 writes no stored False and StreamNotes says why.</returns>
+    /// region 2 writes no stored False and StreamNotes says why. 1.66 ORMT2-A: a u unit of ANY table that lacks region
+    /// 18 or 19 (BinWrite / BinRead) gets them -- region 18 behind region 16 (else the AssignTo declaration), region 19
+    /// behind region 17 (else the end of Initialize) -- and uMicBinaryStream is added behind the last unit of its
+    /// interface uses clause (comments there do not count); when the class declares its own BinWrite / BinRead (the ORM3
+    /// hand prototype), an anchor is missing or that clause holds a directive or a path, nothing is inserted and
+    /// StreamNotes says why.</returns>
     /// <exception cref="EOrmGenError">Unknown table.</exception>
     /// <exception cref="EOrmRegionError">A start without its end (missing, unnamed, another known id), a known marker
     /// that shares its line, a known region holding another region or across a conditional, a text that cannot be scanned.</exception>
@@ -855,11 +913,16 @@ type
     /// <summary>Ids of the regions the last UpdateRegions call kept because they were hand-edited (their body no longer
     /// matches the hash of the start marker); empty when it kept none.</summary>
     property KeptEdited: TArray<string> read FKeptEdited;
+    /// <summary>1.66 ORMT2-E: the regions without a hash the last UpdateRegions call kept because their body holds lines
+    /// no generator form writes (OrmLegacyForeignLines: hand code in a legacy region), each with those lines. Their ids
+    /// are in KeptEdited too, so OverwriteEdited and the ask callback decide them like a hand-edited region.</summary>
+    property KeptForeign: TArray<TOrmForeignRegion> read FKeptForeign;
     /// <summary>Per region the last UpdateRegions call regenerated with another body: `&lt;id&gt;: &lt;n&gt;`, n = the
     /// lines removed plus the lines added (a longest-common-subsequence line diff of the two bodies).</summary>
     property ChangedRegions: TArray<string> read FChangedRegions;
     /// <summary>1.65 ORMT-A3: why the last UpdateRegions call did not insert the regions 16 / 17 a u unit with an
-    /// enumeration column lacks (its region 2 then has no stored False); empty when they were present or inserted.</summary>
+    /// enumeration column lacks (its region 2 then has no stored False); 1.66 ORMT2-A: also why it did not insert the
+    /// regions 18 / 19 (BinWrite / BinRead) a u unit lacks. Empty when they were present or inserted.</summary>
     property StreamNotes: TArray<string> read FStreamNotes;
     /// <summary>True writes the pre-1.59 _SERVER / _CLIENT units (every service carries its own Load / Save
     /// scaffolding); False (the default) writes thin units on TMicServerDataService / TMicClientDataService
@@ -904,6 +967,13 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function HasColumn(const pIdent: string): Boolean;
+    /// <summary>1.66 ORMT2-A: the columns of the loaded table in the order the generated BinWrite writes them
+    /// (regions 18 / 19), each with its wire form.</summary>
+    /// <returns>One entry per generator field (FIELD_KIND = 1), ordered by FIELD_NAME as LoadTable reads them; empty
+    /// before LoadTable.</returns>
+    /// <remarks>The seam ORMT2-C builds its per-table round-trip test on: region 19 is generated from this list, so a
+    /// test generated from it covers exactly the fields BinWrite / BinRead stream.</remarks>
+    function BinFields: TArray<TOrmBinField>;
   end;
 
   /// <summary>Kind of a planned file write.</summary>
@@ -935,6 +1005,8 @@ type
     Regions: TArray<string>;
     /// <summary>update-orm with an index (v159 ORMGEN2 S6): one 'uses -X' / 'uses +X' per unit it removes from / adds to the uses clauses.</summary>
     UsesChanges: TArray<string>;
+    /// <summary>upgrade-orm-headers --fix-callers (1.66 ORMT2-D): one 'L:C AssignI -&gt; Assign (receiver)' per call it rewrites in this file.</summary>
+    CallerFixes: TArray<string>;
   end;
 
 /// <summary>True when a line opens a numbered region: a '{$REGION' named DB-RAD or DLFR and an ORM id, nothing else
@@ -966,6 +1038,19 @@ function IsOrmRegionStart(const pLine: string; out pRegionId: string): Boolean; 
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsOrmRegionEnd(const pLine: string): Boolean;  // dl:ok unused-public-symbol@f4c6 -- REVIEWED 2026-11-17 v152 TTGEN: public API used by tests\fieldrepo\OrmGenTests.dpr and by CLI.Repo after the TTGEN handover
+
+/// <summary>True when a region id is one the generator writes (GenerateRegion knows it): 1, 1A, 2 .. 15, 8A, 9A, 8K,
+/// 9K, 16, 17, 18, 19 (1.66 ORMT2-A: BinWrite / BinRead) and CL-KEY / CL-LOAD / CL-SAVE / CL-DEL / CL-NEXTID.
+/// Any other id (DB-RAD 99) is hand code.</summary>
+/// <param name="pRegionId">An id as IsOrmRegionStart returns it.</param>
+/// <returns>True for a generator-owned id (any case).</returns>
+/// <remarks>1.66 ORMT2-B: repo verify-preserve cuts only the bodies of these regions.</remarks>
+function IsOrmGeneratedRegionId(const pRegionId: string): Boolean;
+/// <summary>1.66 ORMT2-A: the wire form of a column on the ORM3 Binary object format.</summary>
+/// <param name="pVarType">VAR_TYPE of the repository row; letter case does not matter.</param>
+/// <param name="pIsEnum">ISENUM of the row: an enumeration is one byte whatever its VAR_TYPE.</param>
+/// <returns>The kind; obkUnknown for a type the Writer of region 10 does not stream either.</returns>
+function OrmBinKind(const pVarType: string; pIsEnum: Boolean): TOrmBinKind;  // dl:ok unused-public-symbol@ec30 -- REVIEWED 2026-12-04 INT-166: public on purpose -- tests\fieldrepo\OrmGenTests.dpr asserts the wire form per VAR_TYPE, and it is the ORMT2-C seam (BinFields Kind); the test project is outside this index
 
 /// <summary>Plans repo update-orm: regenerates the DB-RAD regions of i&lt;T&gt;.PAS and
 /// u&lt;T&gt;.PAS in pCodeDir, u&lt;T&gt;_SERVER.PAS in pServerDir and u&lt;T&gt;_CLIENT.PAS in
@@ -1024,13 +1109,21 @@ function OrmRegionIds(const pText: string): TArray<string>;
 /// Assign / AssignTo / Reader headers of TableTools replaced by their 1.54 form
 /// (UpgradeOrmHeaderText), and the generated AssignI of each i&lt;T&gt;.PAS / u&lt;T&gt;.PAS pair replaced by the
 /// overloaded Assign (UpgradeOrmAssignPair: both units or neither). Regions and everything else stay byte for byte.
-/// Every remaining call of AssignI in a unit under pCodeDir is listed in pSkipped as file(line); the calls are never edited.</summary>
+/// Every remaining call of AssignI in a unit under pCodeDir is listed in pSkipped as file(line). With pCallerSites (--fix-callers,
+/// 1.66 ORMT2-D) the calls of AssignI whose receiver is the class or interface of a pair that ends converted are rewritten to Assign
+/// (FixAssignICallSites), wherever the file is; a file in which any such site no longer reads AssignI( is left alone and its
+/// sites are listed in pSkipped as stale. REVFIX-166: ApplyOrmChanges writes 7-bit ASCII, so a unit holding a character
+/// above 127 is REFUSED, never planned (pSkipped: '&lt;file&gt;: REFUSED, ... above 127 ...'): an i or u unit refuses
+/// both units of its pair (and the pair's calls are then not rewritten), a hand unit keeps its calls of AssignI.</summary>
 /// <param name="pRepo">Open repository (the table list).</param>
 /// <param name="pCodeDir">Folder of the u units (COMMON\OBJECTS).</param>
 /// <param name="pTables">Tables; empty = every repository table.</param>
 /// <param name="pSkipped">Receives one line per missing unit and per header left alone because it
 /// is not in the generated form; not cleared.</param>
-/// <returns>One entry per existing u unit and per existing i unit, in table order.</returns>
+/// <param name="pCallerSites">The resolved call sites of AssignI from the index of the calling project; nil (the default) =
+/// no call is edited.</param>
+/// <returns>One entry per existing u unit and per existing i unit, in table order, then one per other file with a
+/// rewritten call.</returns>
 /// <exception cref="EOrmGenError">A named table is not in the repository.</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
@@ -1046,7 +1139,7 @@ function OrmRegionIds(const pText: string): TArray<string>;
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function PlanUpgradeOrmHeaders(pRepo: TFDConnection; const pCodeDir: string; const pTables: TArray<string>;
-  pSkipped: TStrings): TArray<TOrmFileChange>;
+  pSkipped: TStrings; const pCallerSites: TArray<TOrmCallerSite> = nil): TArray<TOrmFileChange>;
 
 /// <summary>Plans writing one generated unit: compares the lines (joined with CRLF) with the
 /// current file.</summary>
@@ -1065,6 +1158,13 @@ function PlanUpgradeOrmHeaders(pRepo: TFDConnection; const pCodeDir: string; con
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function OrmPlanFile(const pFileName: string; pLines: TStrings): TOrmFileChange;
+
+/// <summary>1.66 ORMT2-C: the tables a generator verb works on (public since gen-orm-tests plans outside this unit).</summary>
+/// <param name="pGen">A generator on the open repository.</param>
+/// <param name="pTables">The --table names; empty = every table of the repository.</param>
+/// <returns>pTables as given, or pGen.TableNames when pTables is empty.</returns>
+/// <exception cref="EOrmGenError">A name in pTables is not a table of the repository (letter case does not matter).</exception>
+function CheckedTables(pGen: TOrmGenerator; const pTables: TArray<string>): TArray<string>;
 
 /// <summary>The columns of a table that gen-orm / gen-dataservice cannot type: FIELD_KIND = 1 rows that are neither
 /// calculated nor lookup and whose VAR_TYPE or FIELD_AS_TYPE is NULL or blank (v162 ORMGEN5.2 D1).</summary>
@@ -1118,7 +1218,9 @@ function PlanGenOrm(pRepo: TFDConnection; const pCodeDir: string; const pTables:
 
 /// <summary>Writes every planned file whose Kind is not ockUnchanged as 7-bit ASCII
 /// (TableTools TEncoding.ASCII); an existing file is first copied to &lt;file&gt;.BCK&lt;n&gt;
-/// with the first free n (TableTools CreateBackupFile).</summary>
+/// with the first free n (TableTools CreateBackupFile). Each file is written to a temporary file beside it and renamed
+/// over it; an existing file keeps the name the disk spells (uOrders.pas stays uOrders.pas when the plan says
+/// uORDERS.PAS, REVFIX-166).</summary>
 /// <param name="pChanges">The plan.</param>
 /// <param name="pBackup">False skips the .BCKn copy.</param>
 /// <returns>Number of files written.</returns>
@@ -1180,12 +1282,14 @@ implementation
 uses
   DRagLint.Core.Encoding,
   DRagLint.FieldRepo.OrmBase, // dl:unit DRagLint.FieldRepo.OrmBase accepted -- the generated base-class names (ORM_SERVER/CLIENT_BASE_CLASS) are one source the generator and DataServiceGen share
-  DRagLint.FieldRepo.OrmHeaders,
   DRagLint.Lint.ReviewMarker,
   DRagLint.FieldRepo.HandlersRegions,
+  DRagLint.FieldRepo.OrmLegacyForm,
+  Winapi.Windows,
   System.IOUtils,
   System.StrUtils,
   System.RegularExpressions,
+  System.Generics.Defaults,
   Data.DB,
   FireDAC.Stan.Param;
 
@@ -1199,8 +1303,10 @@ const
   PAD_NAME = 25;
   PAD_TYPE = 10;
   { the ids GenerateRegion knows }
-  REGION_IDS: array [0 .. 26] of string = ('1', '1A', '2', '3', '4', '5', '6', '7', '8', '8A', '9', '9A', '10', '11', '12', '13', '14', '15',
-    'CL-KEY', 'CL-LOAD', 'CL-SAVE', 'CL-DEL', 'CL-NEXTID', '8K', '9K', '16', '17');
+  REGION_IDS: array [0 .. 28] of string = ('1', '1A', '2', '3', '4', '5', '6', '7', '8', '8A', '9', '9A', '10', '11', '12', '13', '14', '15',
+    'CL-KEY', 'CL-LOAD', 'CL-SAVE', 'CL-DEL', 'CL-NEXTID', '8K', '9K', '16', '17', '18', '19');
+  { 1.66 ORMT2-A: the ORM3 unit of TMicBinaryWriter / TMicBinaryReader, which regions 18 / 19 name }
+  BIN_STREAM_UNIT = 'uMicBinaryStream';
   { unit that declares the registry enumerations (TableTools named it in its _SERVER template) }
   ENUM_UNIT = 'MSCTYPES';
   { opening of the VALUES list of section 9A (TableTools tested Length > 9; after the first
@@ -1346,6 +1452,72 @@ begin
       Exit(True);
 end;
 
+function OrmBinKind(const pVarType: string; pIsEnum: Boolean): TOrmBinKind;
+const
+  { the VAR_TYPEs the Writer of region 10 streams, and their Binary form }
+  BIN_TYPE_NAMES: array [0 .. 16] of string = ('Integer', 'Int64', 'SmallInt', 'Byte', 'Boolean', 'Double', 'TDate', 'TTime',
+    'TDateTime', 'string', 'TStringList', 'TSQLTimeStamp', 'TSQLTimeStampOffset', 'TBcd', 'TBytes', STPicture, 'TPicture');
+  BIN_TYPE_KINDS: array [0 .. 16] of TOrmBinKind = (obkInt32, obkInt64, obkSmallInt, obkByte, obkBoolean, obkDouble,
+    obkDateTime, obkDateTime, obkDateTime, obkUStr, obkStrings, obkTimeStamp, obkTimeStampOffset, obkBcd, obkBytes,
+    obkStream, obkPicture);
+var
+  I: Integer;
+begin
+  if pIsEnum then
+    Exit(obkEnumByte);
+  I:= IndexText(pVarType, BIN_TYPE_NAMES);
+  Result:= if I < 0 then obkUnknown else BIN_TYPE_KINDS[I];
+end;
+
+{ 1.66 ORMT2-A: the line region 10 writes for a type it does not know -- it does not compile, on purpose }
+function UnknownTypeLine(const pField: TOrmBinField): string;
+begin
+  Result:= Format('  UNKNOWN TYPE ''%s'', f%s : TYPE:<%s>);', [pField.Name, pField.Name, pField.VarType.ToLower]);
+end;
+
+{ 1.66 ORMT2-A: the BinWrite line of one column (region 19) }
+function BinWriteLine(const pField: TOrmBinField): string;
+const
+  CALLS: array [TOrmBinKind] of string = ('Write(f%s)', 'Write(f%s)', 'Write(f%s)', 'Write(f%s)', 'Write(f%s)',
+    'Write(f%s)', 'Write(Double(f%s))', 'WriteUStr(f%s)', 'WriteStrings(f%s)', 'WriteTimeStamp(f%s)',
+    'WriteTimeStampOffset(f%s)', 'WriteBcd(f%s)', 'WriteBytes(f%s)', 'WriteStreamData(f%s)', 'WritePicture(f%s)',
+    'Write(f%s.ToByte)', '');
+begin
+  if pField.Kind = obkUnknown then
+    Exit(UnknownTypeLine(pField));
+  Result:= '  AWriter.' + Format(CALLS[pField.Kind], [pField.Name]) + ';';
+end;
+
+const
+  { 1.66 ORMT2-A: what BinRead assigns to a column ('' = filled in place, see BIN_FILLS); %s = the column name }
+  BIN_READS: array [TOrmBinKind] of string = ('ReadInt32', 'ReadInt64', 'ReadInt16', 'ReadByte', 'ReadBoolean', 'ReadDouble',
+    'ReadDouble', 'ReadUStr(''%s'')', '', 'ReadTimeStamp', 'ReadTimeStampOffset', 'ReadBcd', 'ReadBytes(''%s'')', '', '',
+    'ReadByte', '');
+  { the reader call that fills an owned object in place (the list, stream or picture the constructor created) }
+  BIN_FILLS: array [TOrmBinKind] of string = ('', '', '', '', '', '', '', '', 'ReadStrings', '', '', '', '', 'ReadStreamData',
+    'ReadPicture', '', '');
+
+{ 1.66 ORMT2-A: True when BinRead assigns the column (fX:= ...), False when a call fills it or its type is unknown }
+function BinReadAssigns(const pField: TOrmBinField): Boolean;
+begin
+  Result:= (pField.Kind <> obkUnknown) and (BIN_FILLS[pField.Kind] = '');
+end;
+
+{ 1.66 ORMT2-A: the BinRead line of one column (region 19); pPad = the width the assigned names are padded to }
+function BinReadLine(const pField: TOrmBinField; pPad: Integer): string;
+var
+  Value: string;
+begin
+  if pField.Kind = obkUnknown then
+    Exit(UnknownTypeLine(pField));
+  if not BinReadAssigns(pField) then
+    Exit(Format('  AReader.%s(f%s, ''%s'');', [BIN_FILLS[pField.Kind], pField.Name, pField.Name]));
+  Value:= 'AReader.' + Format(BIN_READS[pField.Kind], [pField.Name]);
+  if pField.Kind = obkEnumByte then
+    Value:= pField.EnumType + '.FromByte(' + Value + ')';
+  Result:= Format('  f%s:= %s;', [pField.Name.PadRight(pPad), Value]);
+end;
+
 { True when the line region 3 writes for the default calls System.SysUtils: StrToTime / StrToDate /
   StrToDateTime, or an expression such as Now (a word outside quotes). The default of an enumeration,
   a Boolean or a timestamp is a constant, not a call of that unit. }
@@ -1404,6 +1576,16 @@ end;
 function IsOrmRegionEnd(const pLine: string): Boolean;
 begin
   Result:= OrmRegionId(RegionName(pLine, '{$ENDREGION')) <> '';
+end;
+
+function IsOrmGeneratedRegionId(const pRegionId: string): Boolean;
+var
+  S: string;
+begin
+  for S in REGION_IDS do
+    if SameText(S, pRegionId) then
+      Exit(True);
+  Result:= False;
 end;
 
 { TOrmField }
@@ -2090,6 +2272,12 @@ begin
       PasObject.AddStrings(SectionCode);
       PasObject.Add('{$ENDREGION ''DB-RAD 16''}');
     end;
+    { 1.66 ORMT2-A (ORM redo T2): the Binary object format of TMicObjectBase, every table }
+    PasObject.Add('{$REGION ''DB-RAD 18''}');
+    SectionCode.Clear;
+    GenerateSection18(SectionCode);
+    PasObject.AddStrings(SectionCode);
+    PasObject.Add('{$ENDREGION ''DB-RAD 18''}');
     PasObject.Add('  public                    	');
     PasObject.Add('     constructor Create(Owner: TComponent); override;');
     PasObject.Add('  published'                                          );
@@ -2229,6 +2417,12 @@ begin
       PasObject.Add('{$ENDREGION ''DB-RAD 17''}');
       PasObject.Add(' ');
     end;
+    PasObject.Add('{$REGION ''DB-RAD 19''}');
+    SectionCode.Clear;
+    GenerateSection19(SectionCode);
+    PasObject.AddStrings(SectionCode);
+    PasObject.Add('{$ENDREGION ''DB-RAD 19''}');
+    PasObject.Add(' ');
 
     { Assign(Source: TPersistent) copies only when 'Source is Tmc<T>'. It must NOT reach the Assign(Imc<T>) overload
       through Supports(Source, Imc<T>, I): TMicObjectBase (ORM3 COMMON/uMicObjectBase.pas) counts references from 0, so the
@@ -2376,6 +2570,60 @@ begin
     end;
 end;
 
+function TOrmGenerator.BinFields: TArray<TOrmBinField>;
+var
+  CurField: TOrmField;
+  Bin: TOrmBinField;
+begin
+  Result:= nil;
+  for CurField in FFieldList do
+  begin
+    Bin.Name:= CurField.GetCurrentFieldName;
+    Bin.VarType:= CurField.VAR_TYPE;
+    Bin.Kind:= OrmBinKind(CurField.VAR_TYPE, CurField.ISENUM);
+    Bin.EnumType:= if Bin.Kind = obkEnumByte then CurField.ENUMTYPE else '';
+    Result:= Result + [Bin];
+  end;
+end;
+
+procedure TOrmGenerator.GenerateSection18(pCode: TStringList);
+begin
+  pCode.Add('     procedure BinWrite(AWriter: TMicBinaryWriter); override;');
+  pCode.Add('     procedure BinRead(AReader: TMicBinaryReader); override;');
+end;
+
+procedure TOrmGenerator.GenerateSection19(pCode: TStringList);
+var
+  Fields: TArray<TOrmBinField>;
+  Bin: TOrmBinField;
+  ClassName0: string;
+  Pad: Integer;
+begin
+  Fields:= BinFields;
+  ClassName0:= 'Tmc' + GetFieldName(FLoadedTable);
+  pCode.Add(Format('procedure %s.BinWrite(AWriter: TMicBinaryWriter);', [ClassName0]));
+  pCode.Add('begin');
+  { a table without a stored column (only calculated ones) streams nothing -- said, so the body is not an empty stub }
+  if Fields = nil then
+    pCode.Add('  { no stored column: nothing to write }');
+  for Bin in Fields do
+    pCode.Add(BinWriteLine(Bin));
+  pCode.Add('end;');
+  pCode.Add(' ');
+  pCode.Add(Format('procedure %s.BinRead(AReader: TMicBinaryReader);', [ClassName0]));
+  pCode.Add('begin');
+  if Fields = nil then
+    pCode.Add('  { no stored column: nothing to read }');
+  { the assigned names line up on ':=', as in the hand prototype of ORM3 uFOLDERS }
+  Pad:= 0;
+  for Bin in Fields do
+    if BinReadAssigns(Bin) and (Length(Bin.Name) > Pad) then
+      Pad:= Length(Bin.Name);
+  for Bin in Fields do
+    pCode.Add(BinReadLine(Bin, Pad));
+  pCode.Add('end;');
+end;
+
 procedure TOrmGenerator.GenerateSection10(SectionCode: TStringList);
 var
   CurField: TOrmField;
@@ -2391,74 +2639,76 @@ begin
     end
     else if CurField.ISENUM then
     begin
-      SectionCode.Add(Format('  Result:= Result and AStream.WriteB(f%s.ToByte);', [CurField.GetCurrentFieldName]));
+      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s.ToByte);', [CurField.GetCurrentFieldName]));
     end
     else if S = 'boolean' then
     begin
-      SectionCode.Add(Format('  Result:= Result and AStream.WriteB(f%s);', [CurField.GetCurrentFieldName]));
+      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
     end
     else if S = 'int64' then
     begin
-      SectionCode.Add(Format('  Result:= Result and AStream.WriteB(f%s);', [CurField.GetCurrentFieldName]));
+      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
     end
     else if S = 'integer' then
     begin
-      SectionCode.Add(Format('  Result:= Result and AStream.WriteB(f%s);', [CurField.GetCurrentFieldName]));
+      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
     end
     else if S = 'smallint' then
     begin
-      SectionCode.Add(Format('  Result:= Result and AStream.WriteB(f%s);', [CurField.GetCurrentFieldName]));
+      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
     end
     else if S = 'string' then
     begin
-      SectionCode.Add(Format('  Result:= Result and AStream.WriteB(f%s);', [CurField.GetCurrentFieldName]));
+      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
     end
     else if S = 'tdate' then
     begin
-      SectionCode.Add(Format('  Result:= Result and AStream.WriteB(f%s);', [CurField.GetCurrentFieldName]));
+      { 1.66 ORMT2-C: TDate / TTime are types of their own; StreamOut(.., fX) is ambiguous between the Double and TDateTime
+        overloads (E2251, as WriteB of MStreams was) -- the cast picks TDateTime, the 8 bytes stay the same }
+      SectionCode.Add(Format('  StreamOut(Result, AStream, TDateTime(f%s));', [CurField.GetCurrentFieldName]));
     end
     else if S = 'tdatetime' then
     begin
-      SectionCode.Add(Format('  Result:= Result and AStream.WriteB(f%s);', [CurField.GetCurrentFieldName]));
+      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
     end
     else if S = 'tpicture' then
     begin
-      SectionCode.Add(Format('  Result:= Result and AStream.WriteB(f%s);', [CurField.GetCurrentFieldName]));
+      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
     end
     else if S = 'ttime' then
     begin
-      SectionCode.Add(Format('  Result:= Result and AStream.WriteB(f%s);', [CurField.GetCurrentFieldName]));
+      SectionCode.Add(Format('  StreamOut(Result, AStream, TDateTime(f%s));', [CurField.GetCurrentFieldName]));
     end
     else if S = 'tsqltimestampoffset' then
     begin
-      SectionCode.Add(Format('  Result:= Result and AStream.WriteB(f%s);', [CurField.GetCurrentFieldName]));
+      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
     end
     else if S = 'tsqltimestamp' then
     begin
-      SectionCode.Add(Format('  Result:= Result and AStream.WriteB(f%s);', [CurField.GetCurrentFieldName]));
+      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
     end
     else if S = 'double' then
     begin
-      SectionCode.Add(Format('  Result:= Result and AStream.WriteB(f%s);', [CurField.GetCurrentFieldName]));
+      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
     end
     else if S = 'tstringlist' then
     begin
-      SectionCode.Add(Format('  Result:= Result and AStream.WriteB(f%s);', [CurField.GetCurrentFieldName]));
+      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
     end
     else if S = 'byte' then
     begin
-      SectionCode.Add(Format('  Result:= Result and AStream.WriteB(f%s);', [CurField.GetCurrentFieldName]));
+      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
     end
     else if S = 'tbytes' then
     begin
       { 1.65 ORMT-A2 (A7 = H7): the count first, then the bytes (MStreams writes none and fails for an empty array) }
-      SectionCode.Add(Format('  Result:= Result and AStream.WriteB(Integer(Length(f%s)));', [CurField.GetCurrentFieldName]));
+      SectionCode.Add(Format('  StreamOut(Result, AStream, Integer(Length(f%s)));', [CurField.GetCurrentFieldName]));
       SectionCode.Add(Format('  if Length(f%s) > 0 then', [CurField.GetCurrentFieldName]));
-      SectionCode.Add(Format('    Result:= Result and AStream.WriteB(f%s);', [CurField.GetCurrentFieldName]));
+      SectionCode.Add(Format('    StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
     end
     else if S = 'tbcd' then
     begin
-      SectionCode.Add(Format('  Result:= Result and AStream.WriteB(f%s);', [CurField.GetCurrentFieldName]));
+      SectionCode.Add(Format('  StreamOut(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
     end
     else
     begin
@@ -2490,57 +2740,58 @@ begin
     else if CurField.ISENUM then
     begin
       { 1.65 ORMT-A2 (A11 = M3): into the FIELD (no Modified), and only a byte that was read }
-      SectionCode.Add('  Result:= Result and AStream.Read(EnumByte);');
+      SectionCode.Add('  StreamIn(Result, AStream, EnumByte);');
       SectionCode.Add('  if Result then');
       SectionCode.Add(Format('    f%s:= %s.FromByte(EnumByte);', [CurField.GetCurrentFieldName, CurField.ENUMTYPE]));
     end
     else if S = 'boolean' then
     begin
-      SectionCode.Add(Format('  Result:= Result and AStream.Read(f%s);', [CurField.GetCurrentFieldName]));
+      SectionCode.Add(Format('  StreamIn(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
     end
     else if S = 'int64' then
     begin
-      SectionCode.Add(Format('  Result:= Result and AStream.Read(f%s);', [CurField.GetCurrentFieldName]));
+      SectionCode.Add(Format('  StreamIn(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
     end
     else if S = 'integer' then
     begin
-      SectionCode.Add(Format('  Result:= Result and AStream.Read(f%s);', [CurField.GetCurrentFieldName]));
+      SectionCode.Add(Format('  StreamIn(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
     end
     else if S = 'smallint' then
     begin
-      SectionCode.Add(Format('  Result:= Result and AStream.Read(f%s);', [CurField.GetCurrentFieldName]));
+      SectionCode.Add(Format('  StreamIn(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
     end
     else if S = 'string' then
     begin
-      SectionCode.Add(Format('  Result:= Result and AStream.Read(f%s);', [CurField.GetCurrentFieldName]));
+      SectionCode.Add(Format('  StreamIn(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
     end
     else if S = 'tdate' then
     begin
-      SectionCode.Add(Format('  Result:= Result and AStream.Read(f%s);', [CurField.GetCurrentFieldName]));
+      { 1.66 ORMT2-C: a var TDate / TTime matches no StreamIn overload (E2250, as Read of MStreams did): read through a TDateTime cast }
+      SectionCode.Add(Format('  StreamIn(Result, AStream, TDateTime(f%s));', [CurField.GetCurrentFieldName]));
     end
     else if S = 'tdatetime' then
     begin
-      SectionCode.Add(Format('  Result:= Result and AStream.Read(f%s);', [CurField.GetCurrentFieldName]));
+      SectionCode.Add(Format('  StreamIn(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
     end
     else if S = 'tpicture' then
     begin
-      SectionCode.Add(Format('  Result:= Result and AStream.Read(f%s);', [CurField.GetCurrentFieldName]));
+      SectionCode.Add(Format('  StreamIn(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
     end
     else if S = 'ttime' then
     begin
-      SectionCode.Add(Format('  Result:= Result and AStream.Read(f%s);', [CurField.GetCurrentFieldName]));
+      SectionCode.Add(Format('  StreamIn(Result, AStream, TDateTime(f%s));', [CurField.GetCurrentFieldName]));
     end
     else if S = 'tsqltimestampoffset' then
     begin
-      SectionCode.Add(Format('  Result:= Result and AStream.Read(f%s);', [CurField.GetCurrentFieldName]));
+      SectionCode.Add(Format('  StreamIn(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
     end
     else if S = 'tsqltimestamp' then
     begin
-      SectionCode.Add(Format('  Result:= Result and AStream.Read(f%s);', [CurField.GetCurrentFieldName]));
+      SectionCode.Add(Format('  StreamIn(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
     end
     else if S = 'double' then
     begin
-      SectionCode.Add(Format('  Result:= Result and AStream.Read(f%s);', [CurField.GetCurrentFieldName]));
+      SectionCode.Add(Format('  StreamIn(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
     end
     else if S = 'tstringlist' then
     begin
@@ -2548,7 +2799,7 @@ begin
         the own list }
       SectionCode.Add(Format('  var L%s: TStringList:= nil;', [CurField.GetCurrentFieldName]));
       SectionCode.Add('  try');
-      SectionCode.Add(Format('    Result:= Result and AStream.Read(L%s);', [CurField.GetCurrentFieldName]));
+      SectionCode.Add(Format('    StreamIn(Result, AStream, L%s);', [CurField.GetCurrentFieldName]));
       SectionCode.Add('    if Result then');
       SectionCode.Add(Format('      f%s.Assign(L%s);', [CurField.GetCurrentFieldName, CurField.GetCurrentFieldName]));
       SectionCode.Add('  finally');
@@ -2557,12 +2808,12 @@ begin
     end
     else if S = 'byte' then
     begin
-      SectionCode.Add(Format('  Result:= Result and AStream.Read(f%s);', [CurField.GetCurrentFieldName]));
+      SectionCode.Add(Format('  StreamIn(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
     end
     else if S = 'tbytes' then
     begin
       { 1.65 ORMT-A2 (A7 = H7): the count region 10 wrote, then that many bytes }
-      SectionCode.Add(Format('  Result:= Result and AStream.Read(%sLen);', [CurField.GetCurrentFieldName]));
+      SectionCode.Add(Format('  StreamIn(Result, AStream, %sLen);', [CurField.GetCurrentFieldName]));
       SectionCode.Add(Format('  if Result and (%sLen > 0) then', [CurField.GetCurrentFieldName]));
       SectionCode.Add(Format('    Result:= AStream.Read(f%s, %sLen)', [CurField.GetCurrentFieldName, CurField.GetCurrentFieldName]));
       SectionCode.Add('  else if Result then');
@@ -2570,7 +2821,7 @@ begin
     end
     else if S = 'tbcd' then
     begin
-      SectionCode.Add(Format('  Result:= Result and AStream.Read(f%s);', [CurField.GetCurrentFieldName]));
+      SectionCode.Add(Format('  StreamIn(Result, AStream, f%s);', [CurField.GetCurrentFieldName]));
     end
     else
     begin
@@ -3164,6 +3415,7 @@ begin
     Callees.Free;
   end;
 end;
+
 { v159 ORMGEN2 S4: the key strings of a _CLIENT unit (fat and thin); moved out of GenerateNewClientObject }
 procedure TOrmGenerator.ClientKeyStrings(out pSig, pArgObj, pArgDir, pLogFmt, pLogObj, pLogDir: string; out pTimestamp: Boolean);
 var
@@ -4243,7 +4495,11 @@ begin
   else if pRegionId = '16' then
     GenerateSection16(pCode)
   else if pRegionId = '17' then
-    GenerateSection17(pCode);
+    GenerateSection17(pCode)
+  else if pRegionId = '18' then
+    GenerateSection18(pCode)
+  else if pRegionId = '19' then
+    GenerateSection19(pCode);
 end;
 
 { The regions of a unit, or EOrmRegionError. }
@@ -4432,6 +4688,42 @@ begin
   Result:= if M.Success then pRegion3.Finish.Finish + M.Length else 0;
 end;
 
+{ 1.65 ORMT-A3 / 1.66 ORMT2-A: what both region inserters share. pDecl = a region of the class declaration, wanted at
+  pAtDecl unless pHasDecl; pImpl = a region of the implementation, wanted at pAtImpl unless pHasImpl; an offset 0 = no
+  anchor. pReason = why the unit cannot take them, found by the caller ('' = nothing). Inserts the missing ones as empty
+  marker pairs spelled pKind (DB-RAD / DLFR); removing the inserted lines gives pText back. All or nothing: when there
+  is a reason or an anchor is missing, pText comes back and pNote says why. }
+function InsertRegionPair(const pText, pKind, pReason, pDecl, pImpl: string; pHasDecl, pHasImpl: Boolean;  // dl:ok too-many-parameters@2f89 -- REVIEWED 2026-12-04 v166 ORMT2-A: the two inserters differ in exactly these values (ids, anchors, the reason found first); a record would only rename the list
+  pAtDecl, pAtImpl: Integer; out pNote: string): string;
+var
+  Eol: string;
+
+  function Pair(const pId: string): string;
+  begin
+    Result:= Format('{$REGION ''%s %s''}%s{$ENDREGION ''%s %s''}%s', [pKind, pId, Eol, pKind, pId, Eol]);
+  end;
+
+begin
+  Result:= pText;
+  pNote:= pReason;
+  if pNote <> '' then
+    Exit;
+  if not pHasDecl and (pAtDecl = 0) then
+    pNote:= Format('no single AssignTo declaration outside the regions to place region %s after', [pDecl])
+  else if not pHasImpl and (pAtImpl = 0) then
+    pNote:= Format('no line end; after region 3 (Initialize) to place region %s after', [pImpl])
+  else if not pHasDecl and not pHasImpl and (pAtDecl >= pAtImpl) then
+    pNote:= 'the AssignTo declaration does not come before Initialize';
+  if pNote <> '' then
+    Exit;
+  Eol:= if pText.Contains(#13#10) then #13#10 else #10;
+  { the later offset first, so the earlier one still holds }
+  if not pHasImpl then
+    Result:= Copy(Result, 1, pAtImpl - 1) + Pair(pImpl) + Copy(Result, pAtImpl, MaxInt);
+  if not pHasDecl then
+    Result:= Copy(Result, 1, pAtDecl - 1) + Pair(pDecl) + Copy(Result, pAtDecl, MaxInt);
+end;
+
 { 1.65 ORMT-A3: a u unit that predates ORMT-A1 has region 2 but no region 16 / 17. Inserts the missing ones as empty
   marker pairs at the places gen-orm writes them (region 16 after the AssignTo declaration, region 17 after the end of
   Initialize), spelled like region 2 (DB-RAD / DLFR); the region pass then fills them. Nothing else changes: removing the
@@ -4440,15 +4732,9 @@ function InsertByteStreamRegions(const pText: string; out pNote: string): string
 var
   Regions: TArray<TDlfrRegion>;
   Region, Region3: TDlfrRegion;
-  Kind, Eol: string;
+  Kind, Reason: string;
   Has16, Has17, Has3: Boolean;
   At16, At17: Integer;
-
-  function Pair(const pId: string): string;
-  begin
-    Result:= Format('{$REGION ''%s %s''}%s{$ENDREGION ''%s %s''}%s', [Kind, pId, Eol, Kind, pId, Eol]);
-  end;
-
 begin
   Result:= pText;
   pNote:= '';
@@ -4473,27 +4759,125 @@ begin
     Exit;
   At16:= if Has16 then 0 else AssignToAnchor(pText, Regions);
   At17:= if Has17 or not Has3 then 0 else InitializeEndAnchor(pText, Region3);  // dl:ok used-before-assignment@225f -- REVIEWED 2026-12-03 INT-165: has3 is set exactly where region3 is assigned (witness flag); the read is guarded
-  if not Has16 and DeclaresDefineProperties(pText) then
-    pNote:= 'the class declares its own DefineProperties'
-  else if not Has16 and (At16 = 0) then
-    pNote:= 'no single AssignTo declaration outside the regions to place region 16 after'
-  else if not Has17 and (At17 = 0) then
-    pNote:= 'no line end; after region 3 (Initialize) to place region 17 after'
-  else if not Has16 and not Has17 and (At16 >= At17) then
-    pNote:= 'the AssignTo declaration does not come before Initialize';
+  Reason:= if not Has16 and DeclaresDefineProperties(pText) then 'the class declares its own DefineProperties' else '';
+  Result:= InsertRegionPair(pText, Kind, Reason, '16', '17', Has16, Has17, At16, At17, pNote);
   if pNote <> '' then
-  begin
     pNote:= 'regions 16 / 17 not inserted: ' + pNote + '; the enumerations keep their identifier stream (no stored False)';
-    Exit;
-  end;
-  Eol:= if pText.Contains(#13#10) then #13#10 else #10;
-  { the later offset first, so the earlier one still holds }
-  if not Has17 then
-    Result:= Copy(Result, 1, At17 - 1) + Pair('17') + Copy(Result, At17, MaxInt);
-  if not Has16 then
-    Result:= Copy(Result, 1, At16 - 1) + Pair('16') + Copy(Result, At16, MaxInt);
+end;
+{ 1.66 ORMT2-A: True when the interface part declares a BinWrite or BinRead of its own (ORM3 uFOLDERS / uINSPRSLT carry a
+  hand-written prototype until pilot 2); a region 18 would declare a second one. Asked only when region 18 is missing. }
+function DeclaresBinStream(const pText: string): Boolean;
+const
+  PAT_BIN_STREAM = '(?im)^[ \t]*procedure[ \t]+Bin(?:Write|Read)\b';
+var
+  M: TMatch;
+begin
+  M:= TRegEx.Match(pText, PAT_BIN_STREAM);
+  Result:= M.Success and (M.Index < InterfacePartEnd(pText));
 end;
 
+{ 1.66 ORMT2-A: the offset behind the line that holds offset pAt, its line end included }
+function BehindLine(const pText: string; pAt: Integer): Integer;
+var
+  P: Integer;
+begin
+  P:= PosEx(#10, pText, pAt);
+  Result:= if P = 0 then Length(pText) + 1 else P + 1;
+end;
+
+{ 1.66 ORMT2-A: pText with ', ' + pUnit added behind the last unit of the uses clause that follows the line 'interface';
+  pText itself when the clause names pUnit already; '' when there is no such clause, or it holds a compiler directive
+  (the unit could land inside a conditional) or a path (a project file's 'in'). Comments do not count: ORM3 writes a
+  commented-out unit there (', //MscTypes,'), so the clause is read with them blanked (CodeOnly keeps the offsets). }
+function WithInterfaceUnit(const pText, pUnit: string): string;
+const
+  PAT_INTERFACE_USES = '(?im)^[ \t]*interface[ \t]*\r?\n\s*uses\b([^;]*);';
+var
+  Clause, Last: TMatch;
+  Body, Raw: string;
+  At: Integer;
+begin
+  Clause:= TRegEx.Match(CodeOnly(pText), PAT_INTERFACE_USES);
+  if not Clause.Success then
+    Exit('');
+  Body:= Clause.Groups[1].Value;
+  if TRegEx.IsMatch(Body, '(?i)(?<![\w.])' + TRegEx.Escape(pUnit) + '(?![\w.])') then
+    Exit(pText);
+  Raw:= Copy(pText, Clause.Groups[1].Index, Clause.Groups[1].Length);
+  if Raw.Contains('{$') or Raw.Contains('(*$') or Raw.Contains('''') then
+    Exit('');
+  Last:= TRegEx.Match(Body, '[\w.]+(?=[^\w.]*\z)');
+  if not Last.Success then
+    Exit('');
+  At:= Clause.Groups[1].Index + Last.Index + Last.Length - 1;
+  Result:= Copy(pText, 1, At - 1) + ', ' + pUnit + Copy(pText, At, MaxInt);
+end;
+{ 1.66 ORMT2-A: a u unit that predates T2 has region 2 but no region 18 / 19. Inserts the missing ones as empty marker
+  pairs (region 18 behind region 16, else behind the AssignTo declaration; region 19 behind region 17, else behind the
+  end of Initialize), spelled like region 2, and names uMicBinaryStream in the interface uses clause; the region pass
+  then fills them. Removing the inserted lines and ', uMicBinaryStream' gives pText back. All or nothing: when the
+  class declares its own BinWrite / BinRead, an anchor is missing or the uses clause cannot take the unit, pText comes
+  back and pNote says why. }
+function InsertBinaryRegions(const pText: string; out pNote: string): string;
+var
+  Regions: TArray<TDlfrRegion>;
+  Region, Region3, Region16, Region17: TDlfrRegion;
+  Kind, Reason: string;
+  Has3, Has16, Has17, Has18, Has19: Boolean;
+  At18, At19: Integer;
+begin
+  Result:= pText;
+  pNote:= '';
+  Regions:= TrustedRegions(pText);
+  Kind:= '';
+  Region3:= Default(TDlfrRegion);
+  Region16:= Default(TDlfrRegion);
+  Region17:= Default(TDlfrRegion);
+  Has3:= False;
+  Has16:= False;
+  Has17:= False;
+  Has18:= False;
+  Has19:= False;
+  for Region in Regions do
+    if Region.Id = '2' then
+      Kind:= Trim(Region.Start.RegionName).Split([' '])[0]
+    else if Region.Id = '3' then
+    begin
+      Has3:= True;
+      Region3:= Region;
+    end
+    else if Region.Id = '16' then
+    begin
+      Has16:= True;
+      Region16:= Region;
+    end
+    else if Region.Id = '17' then
+    begin
+      Has17:= True;
+      Region17:= Region;
+    end
+    else if Region.Id = '18' then
+      Has18:= True
+    else if Region.Id = '19' then
+      Has19:= True;
+  if (Kind = '') or (Has18 and Has19) then
+    Exit;
+  At18:= if Has18 then 0 else if Has16 then BehindLine(pText, Region16.Finish.Finish) else AssignToAnchor(pText, Regions);
+  At19:= if Has19 then 0 else if Has17 then BehindLine(pText, Region17.Finish.Finish)
+    else if Has3 then InitializeEndAnchor(pText, Region3) else 0;
+  Reason:= if not Has18 and DeclaresBinStream(pText) then 'the class declares its own BinWrite / BinRead' else '';
+  Result:= InsertRegionPair(pText, Kind, Reason, '18', '19', Has18, Has19, At18, At19, pNote);
+  { the uses clause lies before both regions: its offsets still hold }
+  if (pNote = '') and (WithInterfaceUnit(Result, BIN_STREAM_UNIT) = '') then
+  begin
+    Result:= pText;
+    pNote:= 'no uses clause without a directive or a path right after the line interface to add ' + BIN_STREAM_UNIT + ' to';
+  end;
+  if pNote <> '' then
+    pNote:= 'regions 18 / 19 not inserted: ' + pNote + '; the class keeps the BinWrite / BinRead of TMicObjectBase (they raise)'
+  else
+    Result:= WithInterfaceUnit(Result, BIN_STREAM_UNIT);
+end;
 function TOrmGenerator.UpdateRegions(const pText, pTableName: string; pIsInterface: Boolean;
   out pRegionCount: Integer): string;
 var
@@ -4503,12 +4887,33 @@ var
   Code: TStringList;
   Kept: Integer;
   Body, OldBody, Text, Note: string;
+
+  { 1.66 ORMT2-E (ORM redo T3, owner rule 1.55): an unhashed region whose body holds lines no generator form writes is
+    hand code in a legacy region -- kept and listed like a hand-edited one; legacy-form differences are no hand code }
+  function KeepsForeign(const pId, pOld, pNew: string): Boolean;
+  var
+    Foreign: TOrmForeignRegion;
+    Columns: TArray<string>;
+  begin
+    Columns:= nil;
+    for var Field in FFieldList do
+      Columns:= Columns + [Field.FIELD_NAME];
+    Foreign.Id:= pId;
+    Foreign.Lines:= OrmLegacyForeignLines(pId, pOld, [pNew], pTableName.Replace('$', '_'), Columns);
+    Result:= Foreign.Lines <> nil;
+    if not Result then
+      Exit;
+    FKeptForeign:= FKeptForeign + [Foreign];
+    FKeptEdited:= FKeptEdited + [pId];
+  end;
+
 begin
   pRegionCount:= 0;
   if FLoadedTable <> pTableName then
     LoadTable(pTableName);
   UseParamNamesOf(pText);
   FKeptEdited:= nil;
+  FKeptForeign:= nil;
   FChangedRegions:= nil;
   FStreamNotes:= nil;
   Text:= pText;
@@ -4519,6 +4924,13 @@ begin
       FStreamNotes:= [Note];
   end;
   FNoByteStream:= FStreamNotes <> nil;
+  { 1.66 ORMT2-A: regions 18 / 19 (BinWrite / BinRead) for every table; their note never turns the byte stream off }
+  if not pIsInterface then
+  begin
+    Text:= InsertBinaryRegions(Text, Note);
+    if Note <> '' then
+      FStreamNotes:= FStreamNotes + [Note];
+  end;
   Regions:= TrustedRegions(Text);
   SB:= TStringBuilder.Create;
   Code:= TStringList.Create;
@@ -4541,6 +4953,9 @@ begin
       { 1.55 R-155-ORMWS: a body that differs only in whitespace is the generated one: kept byte for byte, not listed }
       if OrmContentHash(OldBody) = OrmContentHash(Body) then
         Body:= OldBody
+      else if (Region.Hash = '') and not MatchText(Region.Id, FOverwriteEdited) and
+        not MatchText(OVERWRITE_ALL, FOverwriteEdited) and KeepsForeign(Region.Id, OldBody, Body) then
+        Continue
       else
         FChangedRegions:= FChangedRegions + [Format('%s: %d', [Region.Id, DifferingLines(OldBody, Body)])];
       SB.Append(Copy(Text, Kept, Region.Start.Start - Kept)).Append(OrmStartMarker(Region.Start.RegionName, Body))
@@ -4609,13 +5024,39 @@ begin
   Result:= pTables;
 end;
 
+{ The pSkipped line of a region UpdateRegions kept: hand code in a region without a hash (pForeign names it) or a body
+  that no longer matches the hash of its start marker. }
+function RefusedRegionLine(const pFile, pId: string; const pForeign: TArray<TOrmForeignRegion>): string;
+begin
+  for var Foreign in pForeign do
+    if SameText(Foreign.Id, pId) then
+      Exit(Format('%s: REFUSED region %s, hand code in a region without a hash (%d line(s) no generator form writes, ' +
+        'the first: %s); kept -- --overwrite-edited %s overwrites it', [pFile, pId, Length(Foreign.Lines), Foreign.Lines[0], pId]));
+  Result:= Format('%s: REFUSED region %s, hand-edited (its body does not match the hash of its start marker); ' +
+    'kept -- --overwrite-edited %s overwrites it', [pFile, pId, pId]);
+end;
+
+{ v166 ORMSF166: defined below beside PlanGenOrm; update-orm plans the same helper unit }
+procedure GenerateStreamFieldsUnit(pOut: TStrings); forward;
+
 function PlanUpdateOrm(pRepo: TFDConnection; const pCodeDir, pServerDir, pClientDir: string;  // dl:ok too-many-parameters@2f17 -- REVIEWED 2026-11-26 v155 UPDORM: pOverwrite / pAsk are defaulted additions (Q2) beside pSaveForm; the plan's callers pass the verb options straight through, a record would only move the same list
   const pTables: TArray<string>; pSkipped: TStrings; pSaveForm: TOrmSaveForm;
   const pOverwrite: TArray<string>; const pAsk: TOrmAskOverwrite; const pResolver: TOrmUnitResolver): TArray<TOrmFileChange>;
 var
   Gen: TOrmGenerator;
   L: TList<TOrmFileChange>;
+  Helper: TStringList;
   T, Ident: string;
+
+  function StreamHelperNeeded(pPlan: TList<TOrmFileChange>): Boolean;
+  var
+    C: TOrmFileChange;
+  begin
+    for C in pPlan do
+      if ContainsText(C.NewText, ORM_STREAM_UNIT) then
+        Exit(True);
+    Result:= False;
+  end;
 
   procedure One(const pFile: string; pIsInterface: Boolean);
   var
@@ -4658,8 +5099,7 @@ var
         NewL:= Gen.UpdateRegions(OldL, T, pIsInterface, N);
       end;
       for Id in Gen.KeptEdited do
-        pSkipped.Add(Format('%s: REFUSED region %s, hand-edited (its body does not match the hash of its start marker); ' +
-          'kept -- --overwrite-edited %s overwrites it', [pFile, Id, Id]));
+        pSkipped.Add(RefusedRegionLine(pFile, Id, Gen.KeptForeign));
       for Id in Gen.StreamNotes do
         pSkipped.Add(pFile + ': ' + Id);
       Change:= ChangeOf(pFile, OldL, NewL, True);
@@ -4695,6 +5135,18 @@ begin
       if pClientDir <> '' then
         One(TPath.Combine(pClientDir, ORM_PAS_PREFIX + Ident + '_CLIENT' + ORM_FILE_EXT), False);
     end;
+    { v166 ORMSF166: regions 10 / 11 put uMicStreamFields into a unit's uses clause; like gen-orm, plan the helper once when it is in neither the code folder nor the index (an existing one is never touched) }
+    if StreamHelperNeeded(L) and not TFile.Exists(TPath.Combine(pCodeDir, ORM_STREAM_UNIT + ORM_FILE_EXT)) and
+      not (Assigned(pResolver) and (pResolver('StreamOut') <> '')) then
+    begin
+      Helper:= TStringList.Create;
+      try
+        GenerateStreamFieldsUnit(Helper);
+        L.Add(OrmPlanFile(TPath.Combine(pCodeDir, ORM_STREAM_UNIT + ORM_FILE_EXT), Helper));
+      finally
+        Helper.Free;
+      end;
+    end;
     Result:= L.ToArray;
   finally
     Gen.Free;
@@ -4702,20 +5154,142 @@ begin
   end;
 end;
 
+{ REVFIX-166 (REV-166 blocker): the skipped line of a unit a rewriting verb refuses because ApplyOrmChanges writes 7-bit
+  ASCII and a character above 127 would come back as '?'. pKept says what stays as it is. }
+function NonAsciiRefusal(const pFile, pKept: string): string;
+begin
+  Result:= pFile + ': REFUSED, ' + pKept + ': the unit holds a character above 127; the verb writes 7-bit ASCII only ' +
+    '(save the unit without it, or change it by hand)';
+end;
+
+{ 1.66 ORMT2-D (T5): the tables whose i / u pair is in the overloaded-Assign form once the upgrade has run. REVFIX-166:
+  a pair PlanUpgradeOrmHeaders refuses (a unit with a character above 127) is not converted, so it is not listed and
+  --fix-callers rewrites none of its calls. }
+function ConvertedAssignTables(pGen: TOrmGenerator; const pCodeDir: string; const pTables: TArray<string>): TArray<string>;
+var
+  Notes: TStringList;
+  T, Ident, FileName, IntfName, NewI, NewL, OldI, OldL: string;
+begin
+  Result:= nil;
+  Notes:= TStringList.Create;
+  try
+    for T in CheckedTables(pGen, pTables) do
+    begin
+      Ident:= T.Replace('$', '_');
+      FileName:= TPath.Combine(pCodeDir, ORM_PAS_PREFIX + Ident + ORM_FILE_EXT);
+      IntfName:= TPath.Combine(pCodeDir, ORM_INTF_PREFIX + Ident + ORM_FILE_EXT);
+      if not (TFile.Exists(FileName) and TFile.Exists(IntfName)) then
+        Continue;
+      OldI:= ReadUnitText(IntfName);
+      OldL:= ReadUnitText(FileName);
+      if not (IsAsciiText(OldI) and IsAsciiText(OldL)) then
+        Continue;
+      UpgradeOrmAssignPair(OldI, UpgradeOrmHeaderText(OldL, Ident, Notes), Ident, True, Notes, NewI, NewL);
+      if IsAssignOverloadPair(NewI, NewL, Ident) then
+        Result:= Result + [Ident];
+    end;
+  finally
+    Notes.Free;
+  end;
+end;
+
+{ 1.66 ORMT2-D (T5): per file (full path, case-insensitive) the text with the calls of AssignI on a converted table's class
+  or interface rewritten, and the 'L:C ...' line of each rewrite. A file with a stale site is listed and left out. }
+procedure PlanCallerFixes(const pSites: TArray<TOrmCallerSite>; const pIdents: TArray<string>;
+  pTexts: TDictionary<string, string>; pFixes: TDictionary<string, TArray<string>>; pSkipped: TStrings);
+var
+  ByFile: TDictionary<string, TArray<TOrmCallerSite>>;
+  Known: TArray<TOrmCallerSite>;
+  Site: TOrmCallerSite;
+  Ident, FileName, Text, NewText, Line: string;
+  Fixed, Stale: TStringList;
+begin
+  ByFile:= TDictionary<string, TArray<TOrmCallerSite>>.Create(TIStringComparer.Ordinal);
+  Fixed:= TStringList.Create;
+  Stale:= TStringList.Create;
+  try
+    for Site in pSites do
+      for Ident in pIdents do
+        if CallerSiteIsOfTable(Site, Ident) then
+        begin
+          FileName:= ExpandFileName(Site.FileName);
+          if ByFile.TryGetValue(FileName, Known) then
+            ByFile[FileName]:= Known + [Site]
+          else
+            ByFile.Add(FileName, [Site]);
+          Break;
+        end;
+    for FileName in ByFile.Keys do
+    begin
+      if not TFile.Exists(FileName) then
+      begin
+        pSkipped.Add(FileName + ': in the index but not on disk (stale index? reindex): its calls of AssignI left unchanged');
+        Continue;
+      end;
+      Fixed.Clear;
+      Stale.Clear;
+      Text:= ReadUnitText(FileName);
+      if not IsAsciiText(Text) then
+      begin
+        pSkipped.Add(NonAsciiRefusal(FileName, 'its calls of AssignI are left unchanged'));
+        Continue;
+      end;
+      NewText:= FixAssignICallSites(Text, ByFile[FileName], Fixed, Stale);
+      for Line in Stale do
+        pSkipped.Add(Format('%s(%s): the file no longer reads AssignI( where the index has the call (stale index? reindex): ' +
+          'no call in this file rewritten', [FileName, Line]));
+      if (Stale.Count = 0) and (NewText <> Text) then
+      begin
+        pTexts.Add(FileName, NewText);
+        pFixes.Add(FileName, Fixed.ToStringArray);
+      end;
+    end;
+  finally
+    Stale.Free;
+    Fixed.Free;
+    ByFile.Free;
+  end;
+end;
+
 function PlanUpgradeOrmHeaders(pRepo: TFDConnection; const pCodeDir: string; const pTables: TArray<string>;
-  pSkipped: TStrings): TArray<TOrmFileChange>;
+  pSkipped: TStrings; const pCallerSites: TArray<TOrmCallerSite>): TArray<TOrmFileChange>;
 var
   Gen: TOrmGenerator;
   L: TList<TOrmFileChange>;
   Notes: TStringList;
-  T, Ident, FileName, IntfName, Note, OldL, HdrL, NewL, OldI, NewI, CallFile: string;
+  Texts, Planned: TDictionary<string, string>;
+  Fixes: TDictionary<string, TArray<string>>;
+  T, Ident, FileName, IntfName, Note, OldL, HdrL, NewL, OldI, NewI, CallFile, Text: string;
   HasIntf: Boolean;
   Line: Integer;
+  Change: TOrmFileChange;
+
+  { the change of one file; a file --fix-callers rewrote starts from that text and carries its fix lines }
+  function Planned1(const pFileName, pOldText, pNewText: string): TOrmFileChange;
+  begin
+    Result:= ChangeOf(pFileName, pOldText, pNewText, True);
+    if not Fixes.TryGetValue(ExpandFileName(pFileName), Result.CallerFixes) then
+      Result.CallerFixes:= nil;
+    Texts.Remove(ExpandFileName(pFileName));
+  end;
+
+  { the text --fix-callers planned for a file, else pDiskText }
+  function TextOf(const pFileName, pDiskText: string): string;
+  begin
+    if not Texts.TryGetValue(ExpandFileName(pFileName), Result) then
+      Result:= pDiskText;
+  end;
+
 begin
   L:= TList<TOrmFileChange>.Create;
   Gen:= TOrmGenerator.Create(pRepo);
   Notes:= TStringList.Create;
+  Texts:= TDictionary<string, string>.Create(TIStringComparer.Ordinal);
+  Planned:= TDictionary<string, string>.Create(TIStringComparer.Ordinal);
+  Fixes:= TDictionary<string, TArray<string>>.Create(TIStringComparer.Ordinal);
   try
+    if pCallerSites <> nil then
+      PlanCallerFixes(pCallerSites, ConvertedAssignTables(Gen, pCodeDir, pTables), Texts, Fixes, pSkipped);
     for T in CheckedTables(Gen, pTables) do
     begin
       Ident:= T.Replace('$', '_');
@@ -4727,23 +5301,42 @@ begin
       end;
       Notes.Clear;
       OldL:= ReadUnitText(FileName);
-      HdrL:= UpgradeOrmHeaderText(OldL, Ident, Notes);
       IntfName:= TPath.Combine(pCodeDir, ORM_INTF_PREFIX + Ident + ORM_FILE_EXT);
       HasIntf:= TFile.Exists(IntfName);
       OldI:= if HasIntf then ReadUnitText(IntfName) else '';
-      UpgradeOrmAssignPair(OldI, HdrL, Ident, HasIntf, Notes, NewI, NewL);
-      L.Add(ChangeOf(FileName, OldL, NewL, True));
+      { REVFIX-166: the pair is written as 7-bit ASCII; a unit with a character above 127 refuses both (a half pair does not compile) }
+      if not IsAsciiText(OldL) or not IsAsciiText(OldI) then
+      begin
+        pSkipped.Add(NonAsciiRefusal(if IsAsciiText(OldL) then IntfName else FileName,
+          Format('both units of %s are left unchanged', [T])));
+        Continue;
+      end;
+      HdrL:= UpgradeOrmHeaderText(TextOf(FileName, OldL), Ident, Notes);
+      UpgradeOrmAssignPair(TextOf(IntfName, OldI), HdrL, Ident, HasIntf, Notes, NewI, NewL);
+      L.Add(Planned1(FileName, OldL, NewL));
       if HasIntf then
-        L.Add(ChangeOf(IntfName, OldI, NewI, True));
+        L.Add(Planned1(IntfName, OldI, NewI));
       for Note in Notes do
         pSkipped.Add(FileName + ': ' + Note);
     end;
-    { calls of AssignI in hand code are only listed: the verb never edits code it did not generate }
+    { 1.66 ORMT2-D: the other files --fix-callers rewrote (hand code, wherever the index found it) }
+    for CallFile in Texts.Keys.ToArray do
+      L.Add(Planned1(CallFile, ReadUnitText(CallFile), Texts[CallFile]));
+    for Change in L do
+      Planned.AddOrSetValue(ExpandFileName(Change.FileName), Change.NewText);
+    { calls of AssignI in hand code are only listed: the verb never edits code it did not generate (--fix-callers aside) }
     for CallFile in TDirectory.GetFiles(pCodeDir, '*' + ORM_FILE_EXT, TSearchOption.soAllDirectories) do
-      for Line in FindAssignICalls(ReadUnitText(CallFile)) do
+    begin
+      if not Planned.TryGetValue(ExpandFileName(CallFile), Text) then
+        Text:= ReadUnitText(CallFile);
+      for Line in FindAssignICalls(Text) do
         pSkipped.Add(Format('%s(%d): a call of AssignI stays (hand code); change it to Assign', [CallFile, Line]));
+    end;
     Result:= L.ToArray;
   finally
+    Fixes.Free;
+    Planned.Free;
+    Texts.Free;
     Notes.Free;
     Gen.Free;
     L.Free;
@@ -4836,6 +5429,76 @@ begin
     raise EOrmGenError.Create(Note);
   pSkipped.Add(Note);
 end;
+{ v166 ORMGEN6 (owner Q2, approved 2026-12-03): Writer / Reader were one `Result:= Result and AStream.X(f);` per
+  column, so their cyclomatic / cognitive score grew with the table (each `and` counts). StreamOut / StreamIn take
+  the `and`: one overload per TABZMemoryStream.WriteB / Read overload ORM3's MStreams declares for a value type,
+  so overload resolution, the default ALittleEndian and the short-circuit (no stream call once pOk is False) are
+  those of the old line -- the bytes on the stream do not change. }
+const
+  STREAM_VALUE_TYPES: array [0 .. 16] of string = ('string', 'TStringList', 'TBytes', 'Boolean', 'Byte',
+    'TSQLTimeStamp', 'TSQLTimeStampOffset', 'TBcd', 'Word', 'SmallInt', 'Integer', 'Cardinal', 'Int64', 'Single',
+    'Double', 'TDateTime', 'TPicture');
+
+procedure GenerateStreamFieldsUnit(pOut: TStrings);
+begin
+  pOut.Add('unit ' + ORM_STREAM_UNIT + ';');
+  pOut.Add('');
+  pOut.Add('{ Generated once by the drag-lint ORM generator (repo gen-orm) beside the ORM units, and kept when it exists.');
+  pOut.Add('  The Writer / Reader of every Tmc<T> data class (regions DB-RAD 10 / 11) stream one column per call.');
+  pOut.Add('  StreamOut / StreamIn run the TABZMemoryStream call only while pOk is True and fold its result into pOk:');
+  pOut.Add('  exactly the former `pOk:= pOk and pStream.WriteB(pValue)` / `pOk:= pOk and pStream.Read(pValue)`, short-');
+  pOut.Add('  circuit included, so the stream bytes do not change. One overload per WriteB / Read overload of MStreams. }');
+  pOut.Add('');
+  pOut.Add('interface');
+  pOut.Add('');
+  pOut.Add('uses');
+  pOut.Add('  System.Classes,');
+  pOut.Add('  System.SysUtils,');
+  pOut.Add('  Data.SqlTimSt,');
+  pOut.Add('  Data.FmtBcd,');
+  pOut.Add('  Vcl.Graphics,');
+  pOut.Add('  MStreams;');
+  pOut.Add('');
+  for var T: string in STREAM_VALUE_TYPES do
+  begin
+    pOut.Add(Format('/// <summary>Writes pValue (%s) to pStream while pOk holds; pOk becomes the write''s result.</summary>', [T]));
+    pOut.Add('/// <param name="pOk">In: whether every earlier call succeeded; out: that and this write''s result.</param>');
+    pOut.Add('/// <param name="pStream">The stream written; not called once pOk is False.</param>');
+    pOut.Add('/// <param name="pValue">The column value written.</param>');
+    pOut.Add(Format('procedure StreamOut(var pOk: Boolean; pStream: TABZMemoryStream; const pValue: %s); overload;', [T]));
+    if T <> 'TBytes' then  { a byte array is read with its count: region 11 calls Read(f, Len) itself }
+    begin
+      pOut.Add(Format('/// <summary>Reads pValue (%s) from pStream while pOk holds; pOk becomes the read''s result.</summary>', [T]));
+      pOut.Add('/// <param name="pOk">In: whether every earlier call succeeded; out: that and this read''s result.</param>');
+      pOut.Add('/// <param name="pStream">The stream read; not called once pOk is False.</param>');
+      pOut.Add('/// <param name="pValue">The column value read; unchanged once pOk is False.</param>');
+      pOut.Add(Format('procedure StreamIn(var pOk: Boolean; pStream: TABZMemoryStream; var pValue: %s); overload;', [T]));
+    end;
+  end;
+  pOut.Add('');
+  pOut.Add('implementation');
+  for var T: string in STREAM_VALUE_TYPES do
+  begin
+    pOut.Add('');
+    pOut.Add(Format('procedure StreamOut(var pOk: Boolean; pStream: TABZMemoryStream; const pValue: %s);', [T]));
+    pOut.Add('begin');
+    pOut.Add('  if pOk then');
+    pOut.Add('    pOk:= pStream.WriteB(pValue);');
+    pOut.Add('end;');
+    if T <> 'TBytes' then
+    begin
+      pOut.Add('');
+      pOut.Add(Format('procedure StreamIn(var pOk: Boolean; pStream: TABZMemoryStream; var pValue: %s);', [T]));
+      pOut.Add('begin');
+      pOut.Add('  if pOk then');
+      pOut.Add('    pOk:= pStream.Read(pValue);');
+      pOut.Add('end;');
+    end;
+  end;
+  pOut.Add('');
+  pOut.Add('end.');
+end;
+
 function PlanGenOrm(pRepo: TFDConnection; const pCodeDir: string; const pTables: TArray<string>;
   const pGuidProvider: TFunc<TGUID>; const pResolver: TOrmUnitResolver; pSkipped: TStrings): TArray<TOrmFileChange>;
 var
@@ -4884,6 +5547,15 @@ begin
       if not Refused then
         L.AddRange(Pair);
     end;
+    { v166 ORMGEN6: the stream helpers regions 10 / 11 call -- once, when a unit was planned and the helper unit is
+      in neither the code folder nor the index }
+    if (L.Count > 0) and not TFile.Exists(TPath.Combine(pCodeDir, ORM_STREAM_UNIT + ORM_FILE_EXT)) and
+      not (Assigned(pResolver) and (pResolver('StreamOut') <> '')) then
+    begin
+      Pas.Clear;
+      GenerateStreamFieldsUnit(Pas);
+      L.Add(OrmPlanFile(TPath.Combine(pCodeDir, ORM_STREAM_UNIT + ORM_FILE_EXT), Pas));
+    end;
     Result:= L.ToArray;
   finally
     Pas.Free;
@@ -4903,6 +5575,41 @@ begin
   TFile.Copy(pFileName, pFileName + Format('.BCK%d', [N]));
 end;
 
+{ REVFIX-166 (REV-166 should-fix 5): the path of an existing file with its name as the disk spells it (uOrders.pas for a
+  plan that says uORDERS.PAS); pFileName itself when no such file exists. }
+function OnDiskName(const pFileName: string): string;
+var
+  SR: TSearchRec;
+begin
+  Result:= pFileName;
+  if FindFirst(pFileName, faAnyFile, SR) <> 0 then
+    Exit;
+  try
+    Result:= TPath.Combine(ExtractFilePath(pFileName), SR.Name);
+  finally
+    System.SysUtils.FindClose(SR);
+  end;
+end;
+
+{ ORMN166 N2: the bytes go into a new file beside the target, then one rename replaces the target: whatever fails, the old unit
+  is complete and no temporary file stays. REVFIX-166: the rename targets the on-disk name, so the letter case of an existing
+  file is kept. }
+procedure WriteFileThroughTemp(const pFileName: string; const pBytes: TBytes);
+var
+  VTmp, VTarget: string;
+begin
+  VTarget:= OnDiskName(pFileName);
+  VTmp:= VTarget + '.' + TGUID.NewGuid.ToString.Trim(['{', '}']) + '.tmp';
+  try
+    TFile.WriteAllBytes(VTmp, pBytes);
+    if not MoveFileEx(PChar(VTmp), PChar(VTarget), MOVEFILE_REPLACE_EXISTING or MOVEFILE_WRITE_THROUGH) then
+      RaiseLastOSError;
+  except
+    System.SysUtils.DeleteFile(VTmp);
+    raise;
+  end;
+end;
+
 function ApplyOrmChanges(const pChanges: TArray<TOrmFileChange>; pBackup: Boolean): Integer;
 var
   C: TOrmFileChange;
@@ -4915,7 +5622,7 @@ begin
     if pBackup and TFile.Exists(C.FileName) then
       BackupFile(C.FileName);
     TDirectory.CreateDirectory(ExtractFilePath(C.FileName));
-    TFile.WriteAllBytes(C.FileName, TEncoding.ASCII.GetBytes(C.NewText));
+    WriteFileThroughTemp(C.FileName, TEncoding.ASCII.GetBytes(C.NewText));
     Inc(Result);
   end;
 end;

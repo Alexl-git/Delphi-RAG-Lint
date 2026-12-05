@@ -1,0 +1,46 @@
+unit uMl;
+
+interface
+
+type
+  TRec = class
+  private
+    fDATASOURCE: Integer;
+    fCRATE: Double;
+    fSTATIONTYPE: Integer;
+    FTotal: Integer;
+  public
+    procedure Initialize;
+    procedure Other;
+  end;
+
+implementation
+
+procedure Forms(var X: Double; var Y: Integer);
+begin
+  X := 0.0;
+  X := 1.0;
+  Y := $0;
+  Y := $01;
+  Y := 00;
+  X := 1.5;
+  Y := $FF;
+end;
+
+procedure TRec.Initialize;
+var
+  Tmp: Integer;
+begin
+  fDATASOURCE := 200;
+  fCRATE := 1.5;
+  fSTATIONTYPE := $10;
+  FTotal := 200 + 3;
+  Tmp := 300;
+end;
+
+procedure TRec.Other;
+begin
+  fDATASOURCE := 200;
+end;
+
+end.

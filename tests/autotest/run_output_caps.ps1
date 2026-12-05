@@ -16,7 +16,8 @@
     C5  outline --format json --limit 2: an array of two, the note on stderr
     C6  usages --json (no option): no "limit" / "totals" keys
     C7  usages --json --limit 1: each group at most one row, totals carry the full counts
-    C8  query unit-usage (no option): every importer listed (the three units and P.dpr)
+    C8  query unit-usage (no option): every importer listed (the three units and P.dpr); P.dpr references nothing and is a
+        PROJECT FILE, left out of "N of M" (GitHub #28, 1.66): "3 of 3 ... ; 1 project file(s) list it"
     C9  query unit-usage --limit 1: one importer, a note, the summary still counts all
     C10 query unit-usage --json --limit 1: an array of one, the note on stderr
 
@@ -29,7 +30,7 @@ param(
 )
 # Defaults that need the script path are resolved HERE, not in param(): Windows PowerShell 5 run with
 # -File leaves $PSScriptRoot/$MyInvocation empty inside an advanced script's param block (Repo became C:\).
-if (-not $Exe) { $Exe = "$PSScriptRoot\..\..\third_party\dll-win64\drag-lint.exe" }
+if (-not $Exe) { $Exe = & "$PSScriptRoot\lib\RunnerDefaultExe.ps1" }   # 1.66: DRAGLINT_EXE, this tree's dll-win64, else its own Debug build
 try {
 $ErrorActionPreference = 'Stop'; $fail = $false
 function Check($n, $ok, $d) {
@@ -145,10 +146,10 @@ Check 'C7 usages --json --limit 1: each group at most one row, totals carry the 
 
 # --- query unit-usage --------------------------------------------------------------
 $q8 = & { $ErrorActionPreference = 'Continue'; & $exePath query unit-usage --unit uLib --db $db 2>&1 | ForEach-Object { "$_" } } | Out-String
-Check 'C8 query unit-usage (no option): every importer listed' ((@($users | Where-Object { $q8 -match "$_\.pas" }).Count -eq 3) -and ($q8 -match '3 of 4 importing file')) $q8
+Check 'C8 query unit-usage (no option): every importer listed' ((@($users | Where-Object { $q8 -match "$_\.pas" }).Count -eq 3) -and ($q8 -match '3 of 3 importing file\(s\) reference it; 1 project file') -and ($q8 -match 'P\.dpr\s+uses\(program\)\s+PROJECT FILE')) $q8
 
 $q9 = & { $ErrorActionPreference = 'Continue'; & $exePath query unit-usage --unit uLib --db $db --limit 1 2>&1 | ForEach-Object { "$_" } } | Out-String
-Check 'C9 query unit-usage --limit 1: one importer, a note, the summary still counts all' ((@($q9 -split "`r?`n" | Where-Object { $_ -match '^\s+\S+\.(pas|dpr)\s+uses\(' }).Count -eq 1) -and ($q9 -match 'first 1 of 4 importing file') -and ($q9 -match '3 of 4 importing file\(s\) reference it')) $q9
+Check 'C9 query unit-usage --limit 1: one importer, a note, the summary still counts all' ((@($q9 -split "`r?`n" | Where-Object { $_ -match '^\s+\S+\.(pas|dpr)\s+uses\(' }).Count -eq 1) -and ($q9 -match 'first 1 of 4 importing file') -and ($q9 -match '3 of 3 importing file\(s\) reference it; 1 project file')) $q9
 
 $q10 = & { $ErrorActionPreference = 'Continue'; $dlErrFile = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($errF); [IO.File]::WriteAllText($dlErrFile, ''); & $exePath query unit-usage --unit uLib --db $db --json --limit 1 2>&1 | ForEach-Object { if ($_ -is [Management.Automation.ErrorRecord]) { [IO.File]::AppendAllText($dlErrFile, "$_" + [Environment]::NewLine) } else { $_ } } } | Out-String
 $e10 = Get-Content $errF -Raw

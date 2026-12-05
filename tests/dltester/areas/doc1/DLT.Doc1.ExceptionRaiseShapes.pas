@@ -6,8 +6,7 @@ unit DLT.Doc1.ExceptionRaiseShapes;
 interface
 
 uses
-  DUnitX.TestFramework,
-  DLT.Doc1.Util;
+  DUnitX.TestFramework;
 
 type
   /// <summary>document derives exception crefs from raise shapes -- Self/field/factory raises emit nothing, casts and `on E:` keep the type (run_doc_exception_raise_shapes.ps1 twin).</summary>
@@ -64,7 +63,7 @@ type
 implementation
 
 uses
-  System.SysUtils,
+  DLT.Doc1.Util,
   DLT.WorkDir;
 
 const

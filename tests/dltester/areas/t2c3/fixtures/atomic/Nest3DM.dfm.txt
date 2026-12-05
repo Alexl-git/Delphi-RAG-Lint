@@ -1,0 +1,14 @@
+object Nest3DM: TNest3DM
+  object tbl: TSrcTable
+    Caption = 't'
+    object fld: TSrcField
+      Caption = 'f'
+      object sub: TSrcField
+        Caption = 's'
+      end
+    end
+    object plain: TPlainChild
+      Caption = 'p'
+    end
+  end
+end

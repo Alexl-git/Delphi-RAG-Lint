@@ -1,0 +1,35 @@
+unit LibA;
+
+interface
+
+uses
+  System.Classes;
+
+type
+  TSrcTable = class(TComponent)
+  private
+    FCaption: string;
+  published
+    property Caption: string read FCaption write FCaption;
+  end;
+
+  TSrcField = class(TComponent)
+  private
+    FCaption: string;
+    FFlag: Boolean;
+  published
+    property Caption: string read FCaption write FCaption;
+    property Flag: Boolean read FFlag write FFlag default True;
+  end;
+
+  { not in any #convert block: a child that stays as it is }
+  TPlainChild = class(TComponent)
+  private
+    FCaption: string;
+  published
+    property Caption: string read FCaption write FCaption;
+  end;
+
+implementation
+
+end.
