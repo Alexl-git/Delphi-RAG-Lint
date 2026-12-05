@@ -50,6 +50,9 @@ const
   ReachRule = 'ui-call-reachable-in-console-or-service';
   FixRel    = 'tests\fixtures\v167-uireach';
   MarkerRe  = '// (REACH|HOST|DIRECT) ';
+  ConsoleReachMarks = 5;  // UiProg I.Greet, B.Run, D.D1; UStart Boot, ShowMessage
+  ConsoleHostMarks  = 5;  // UiProg Dv.Run, F.Value, F.Run, LocalRun, ShowDone
+  ServiceReachMarks = 3;  // SvcProg StartupCheck; USvc FWorker.Work, FDeep.D1
 
 type
   /// <summary>The marker lines of one fixture folder, as "file:line rule" texts.</summary>
@@ -163,7 +166,7 @@ begin
     var Db: string:= Fx.P('console.sqlite');
     FRec.Add('c:db', TFile.Exists(Db), 'no index for the console fixture');
     var Mk: TMarks:= MarksOf(Fx.P('console'));
-    FRec.Add('c:marks', (Length(Mk.Reach) = 5) and (Length(Mk.Host) = 5) and (Length(Mk.Direct) = 1),
+    FRec.Add('c:marks', (Length(Mk.Reach) = ConsoleReachMarks) and (Length(Mk.Host) = ConsoleHostMarks) and (Length(Mk.Direct) = 1),
       Format('fixture markers: reach %d host %d direct %d (want 5/5/1)', [Length(Mk.Reach), Length(Mk.Host), Length(Mk.Direct)]));
     var Def: TArray<string>:= TT2i.Found(Fx, ['lint-all', '--db', Db]);
     FRec.Add('c:p0', SameSet(TT2i.OfRule(Def, HostRule), Both(Mk.Host, Mk.Direct)),
@@ -204,7 +207,7 @@ begin
     Db:= Fx.P('service.sqlite');
     FRec.Add('s:db', TFile.Exists(Db), 'no index for the service fixture');
     Mk:= MarksOf(Fx.P('service'));
-    FRec.Add('s:marks', (Length(Mk.Reach) = 3) and (Length(Mk.Host) = 1) and (Length(Mk.Direct) = 1),
+    FRec.Add('s:marks', (Length(Mk.Reach) = ServiceReachMarks) and (Length(Mk.Host) = 1) and (Length(Mk.Direct) = 1),
       Format('fixture markers: reach %d host %d direct %d (want 3/1/1)', [Length(Mk.Reach), Length(Mk.Host), Length(Mk.Direct)]));
     Def:= TT2i.Found(Fx, ['lint-all', '--db', Db]);
     FRec.Add('s:p0', SameSet(TT2i.OfRule(Def, HostRule), Both(Mk.Host, Mk.Direct)),

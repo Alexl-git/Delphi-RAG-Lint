@@ -139,6 +139,13 @@ type
     Runs    : string;   // RUNS_CONSOLE | RUNS_SERVICE
   end;
 
+  /// <summary>1.67 IB-D: the entry points of the reachability walk; the run owns every container.</summary>
+  TApp2Entries = record
+    Services: TDictionary<string, Boolean>;  // TService descendants, lower case
+    Programs: TDictionary<string, string>;   // lower-case program path -> where its main block runs
+    Inits   : TList<TApp2InitUnit>;          // units with a section an entry program runs
+  end;
+
 function UnitOf(const APath: string): string;
 begin
   Result:= LowerCase(TPath.GetFileNameWithoutExtension(APath));
@@ -523,14 +530,13 @@ end;
 
 { 1.67 IB-D (INBOX-151 #1): reports, under APP2_RULE_UI_REACH, (1) a dialog shown directly in the initialization /
   finalization section of a unit an entry program uses, and (2) every call site at an entry point -- a program
-  main block in AEntries, a method of a TService descendant, the initialization / finalization section symbol of a
-  unit in AInits -- from which a seed is reached
+  main block in AEntries.Programs, a method of a TService descendant, the initialization / finalization section symbol of a
+  unit in AEntries.Inits -- from which a seed is reached
   backwards over certain call edges and certain dispatch_edges (implementor / overrider -> base). ONE breadth-first
   walk for all seeds with one visited set: every routine is expanded once (twice at most: as a dispatch base, then
   reached directly), so there is no hop cap and the cost is linear in the reached call graph. ASkip: sites another
   rule already reported in this run. AStore / ASeeds nil = part (1) only. }
-procedure WalkReach(const AStore: ISymbolStore; AServices: TDictionary<string, Boolean>;
-  AEntries: TDictionary<string, string>; AInits: TList<TApp2InitUnit>; ASeeds: TList<TApp2Seed>;
+procedure WalkReach(const AStore: ISymbolStore; const AEntries: TApp2Entries; ASeeds: TList<TApp2Seed>;
   ALines: TDictionary<string, TArray<string>>; ASkip: TDictionary<string, Boolean>; AAcc: TList<TLintFinding>);
 type
   TReachStep = record
@@ -593,7 +599,7 @@ begin
   Visited:= TDictionary<Int64, Boolean>.Create;
   Queue:= TQueue<TReachStep>.Create;
   try
-    for Init in AInits do
+    for Init in AEntries.Inits do
       for M in TRegEx.Matches(Init.Src.Masked, DIALOG_RE, [roIgnoreCase]) do
       begin
         Line:= Init.Src.LineOf(M.Index + 1);
@@ -601,7 +607,7 @@ begin
           Report(Init.Path, Line, Init.Src.ColOf(M.Index + 1), 'A dialog is shown ' +
             SectionWhere(Init, (Init.FinLine > 0) and (Line >= Init.FinLine)) + NO_DESKTOP);
       end;
-    if (AStore = nil) or (ASeeds = nil) or ((AServices.Count = 0) and (AEntries.Count = 0)) then Exit;
+    if (AStore = nil) or (ASeeds = nil) or ((AEntries.Services.Count = 0) and (AEntries.Programs.Count = 0)) then Exit;
     for Seed in ASeeds do Push(Seed.SymId, ShortQName(Seed.QName), Seed.Why, False);
     while Queue.Count > 0 do
     begin
@@ -615,7 +621,7 @@ begin
         Prefix:= '';
         if C.EnclosingSymbolId = 0 then
         begin
-          if not AEntries.TryGetValue(LowerCase(C.FullPath), Where) then Continue;
+          if not AEntries.Programs.TryGetValue(LowerCase(C.FullPath), Where) then Continue;
         end
         else
         begin
@@ -625,11 +631,11 @@ begin
           if Caller.Kind in [skInitialization, skFinalization] then
           begin
             // the section symbol of a unit: an entry when an entry program uses that unit
-            Idx:= IndexOfInit(AInits, C.FullPath);
+            Idx:= IndexOfInit(AEntries.Inits, C.FullPath);
             if Idx < 0 then Continue;
-            Where:= SectionWhere(AInits[Idx], Caller.Kind = skFinalization);
+            Where:= SectionWhere(AEntries.Inits[Idx], Caller.Kind = skFinalization);
           end
-          else if not IsServiceMethod(AServices, Caller) then
+          else if not IsServiceMethod(AEntries.Services, Caller) then
           begin
             Push(Caller.Id, ShortQName(Caller.QualifiedName) + CHAIN_ARROW + Step.Chain, Step.Why, False);
             Continue;
@@ -659,8 +665,7 @@ var
   Programs, SvcPrograms: TList<TApp2File>;
   Acc: TList<TLintFinding>;
   Services, Skip: TDictionary<string, Boolean>;
-  Entries: TDictionary<string, string>;
-  Inits: TList<TApp2InitUnit>;
+  Entries: TApp2Entries;
   Lines: TDictionary<string, TArray<string>>;
   Seeds: TList<TApp2Seed>;
   P, Text, ProjBase, Name: string;
@@ -679,8 +684,9 @@ begin
   ProgramPaths:= TList<string>.Create;
   Services:= TDictionary<string, Boolean>.Create;
   Skip:= TDictionary<string, Boolean>.Create;
-  Entries:= TDictionary<string, string>.Create;
-  Inits:= TList<TApp2InitUnit>.Create;
+  Entries.Services:= Services;
+  Entries.Programs:= TDictionary<string, string>.Create;
+  Entries.Inits:= TList<TApp2InitUnit>.Create;
   Lines:= TDictionary<string, TArray<string>>.Create;
   try
     try
@@ -718,11 +724,11 @@ begin
       begin
         if AHost then
           for F in Acc do Skip.AddOrSetValue(LowerCase(F.FilePath) + '|' + IntToStr(F.StartLine), True);
-        for Item in Programs do Entries.AddOrSetValue(LowerCase(Item.Path), WHERE_CONSOLE);
-        for Item in SvcPrograms do Entries.AddOrSetValue(LowerCase(Item.Path), WHERE_SERVICE_MAIN);
-        for Item in Programs do AddInitUnits(Item.Src, Units, RUNS_CONSOLE, Inits);
-        for Item in SvcPrograms do AddInitUnits(Item.Src, Units, RUNS_SERVICE, Inits);
-        WalkReach(AStore, Services, Entries, Inits, Seeds, Lines, Skip, Acc);
+        for Item in Programs do Entries.Programs.AddOrSetValue(LowerCase(Item.Path), WHERE_CONSOLE);
+        for Item in SvcPrograms do Entries.Programs.AddOrSetValue(LowerCase(Item.Path), WHERE_SERVICE_MAIN);
+        for Item in Programs do AddInitUnits(Item.Src, Units, RUNS_CONSOLE, Entries.Inits);
+        for Item in SvcPrograms do AddInitUnits(Item.Src, Units, RUNS_SERVICE, Entries.Inits);
+        WalkReach(AStore, Entries, Seeds, Lines, Skip, Acc);
       end;
       Result:= Acc.ToArray;
     finally
@@ -733,8 +739,8 @@ begin
   finally
     Seeds.Free;
     Lines.Free;
-    Inits.Free;
-    Entries.Free;
+    Entries.Inits.Free;
+    Entries.Programs.Free;
     Skip.Free;
     Services.Free;
     ProgramPaths.Free;
