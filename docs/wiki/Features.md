@@ -146,7 +146,7 @@ Find symbols, callers, callees, text and types in the index.
 
 Rules, autofix, suppression markers and project-wide checks.
 
-**583 rules. 151 have an auto-fix. 418 are on by default.** 456 are built-in checks; 127 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
+**586 rules. 151 have an auto-fix. 418 are on by default.** 459 are built-in checks; 127 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
 
 | Category | Rules | With auto-fix |
 |---|---:|---:|
@@ -169,11 +169,11 @@ Rules, autofix, suppression markers and project-wide checks.
 | refactoring | 36 | 15 |
 | resource-lifetime | 25 | 9 |
 | review-markers | 6 | 2 |
-| security | 41 | 2 |
+| security | 44 | 2 |
 | structure | 30 | 12 |
 | style | 1 | - |
 | ui | 1 | 1 |
-| **Total** | **583** | **151** |
+| **Total** | **586** | **151** |
 
 | Feature | Surfaces | Status |
 |---|---|---|
@@ -243,7 +243,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Lint rules: ambiguous uses, narrowing assignments, open abstracts, dead handlers](v156-oo-a-rules) | `lint`; `lint-all`; `lint-all`; `lint-all` |  |
 | [Lint rules: class and literal hygiene (locals, literals, DUnitX, Variant loops)](v156-oob-rules) | `lint-all`; `lint`; `lint`; `lint` |  |
 | [Lint rules: Single-precision Math calls and form-file smells](v156-math-dfm-rules) | `lint`; `lint`; `lint` |  |
-| [Lint rules](rules) | 583 rules, 151 fixable; `rules` |  |
+| [Lint rules](rules) | 586 rules, 151 fixable; `rules` |  |
 | [lint-project](lint-project) | `lint-project`; drag-lint > Code Quality > Project Structure Rules (god-class, layering...)... |  |
 | [lint-tree](lint-tree) | `lint-tree` |  |
 | [Lock order inversion rule](v156-lock-order-rule) | `lint-all` |  |
@@ -274,6 +274,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Stream buffer used after free (lint rule)](stream-buffer-after-free) | `lint-all` |  |
 | [Style, loop and ordering rules](v151-style-loop-rules) | `lint` |  |
 | [Taint analysis (SQL, command, path, deserialization, HTML, log)](taint-analysis) | `lint-all` |  |
+| [Taint sinks: format string, open redirect, regex injection](v167-rc-g5) | `lint-all`; `lint-all`; `lint-all` |  |
 | [Target compiler (--target-compiler)](target-compiler) | `lint`; `lint-all`; `rules`; `index`; `lsp workspace/executeCommand`; drag-lint > Code Quality > Run Lint All (Full Report)... |  |
 | [Text rules: bidi, invisible, control chars, TODO, header, strings](text-rules) | `lint-all` |  |
 | [Third-party code in a project lint-all](v154-own-filter) | `lint-all` |  |

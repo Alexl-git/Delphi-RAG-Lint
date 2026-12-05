@@ -1435,6 +1435,7 @@ Described in:
 * [Lint rules: ambiguous uses, narrowing assignments, open abstracts, dead handlers](../../docs/wiki/v156-oo-a-rules.md)
 * [Lint rules: class and literal hygiene (locals, literals, DUnitX, Variant loops)](../../docs/wiki/v156-oob-rules.md)
 * [Index-backed form and call rules (RC-G4)](../../docs/wiki/v167-rc-g4.md)
+* [Taint sinks: format string, open redirect, regex injection](../../docs/wiki/v167-rc-g5.md)
 
 ### lint-project
 

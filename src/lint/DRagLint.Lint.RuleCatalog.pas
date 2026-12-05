@@ -132,6 +132,8 @@ const
     'rtti-unavailable',
     { v156 TAINT-1 (G-14) }
     'taint-log',
+    { v167 RC-G5 (PLAN-RULES-167 P2.5, K2): every 1.67 rule ships OFF }
+    'taint-format-string', 'taint-open-redirect', 'taint-regex-injection',
     { v162 Q2RULES (G-58, G-59): metrics sections promoted to rules, OFF by default (Q162-7) }
     'data-clump', 'speculative-generality'];
     { 1.52 IDXRANGE3: index-possibly-out-of-range is ON again (owner C3) -- BK-RULEFP fixed the six FP
@@ -1034,6 +1036,10 @@ begin
     B('taint-deserialization', 'security', 'error', 'Tainted data reaches a deserializer sink -- a catalogued source (request body) flows across routines into a component / object reader (CWE-502); a value cleaned by a deser sanitizer stops the path');
     B('taint-html-output', 'security', 'error', 'Tainted data reaches an HTML response write -- a catalogued source (request field) flows across routines into a response content member (CWE-79); an encoded value (html sanitizer) stops the path');
     B('taint-log', 'security', 'warning', 'Tainted data reaches a log sink -- a catalogued source flows across routines into a log call (CWE-117 log forging); an encoded value stops the path', False); { OFF: v156 TAINT-1 (G-14). }
+    { v167 RC-G5 (PLAN-RULES-167 P2.5): OFF by default (K2) }
+    B('taint-format-string', 'security', 'warning', 'Tainted data reaches the FORMAT argument of Format / WideFormat / FmtStr / StrFmt / StrLFmt / FormatBuf / TStringBuilder.AppendFormat / Exception.CreateFmt -- a catalogued source flows across routines into a format slot (CWE-134 uncontrolled format string); tainted ARGUMENTS of a literal format are fine; command-line sources are trusted. OFF by default', False);
+    B('taint-open-redirect', 'security', 'warning', 'Tainted data reaches a redirect target -- a catalogued source (request field) flows across routines into TWebResponse.SendRedirect / .Location or TIdHTTPResponseInfo.Redirect / .Location (CWE-601 open redirect); every tainted target reports (a relative path cannot be told from an absolute URL). OFF by default', False);
+    B('taint-regex-injection', 'security', 'warning', 'Tainted data reaches a regular-expression PATTERN -- a catalogued source flows across routines into TRegEx.Create, the static TRegEx.IsMatch / Match / Matches / Replace / Split pattern argument or TPerlRegEx.RegEx (CWE-1333); the input argument is not a sink; TRegEx.Escape / TPerlRegEx.EscapeRegExChars stop the path. OFF by default', False);
     { lane INC3: the preprocessor's IF symbol table (DRagLint.Diagnostics.PpChecks) }
     B('pp-unresolved-if', 'bug-patterns', 'hint', '$IF names a constant the index cannot resolve -- the directive was taken as False, so the wrong branch (and include) may be indexed');
     { v151 (lane FRAME): rows registered by RegisterProviderRules -- the v151 rule lanes, via DRagLint.V151.Dispatch }

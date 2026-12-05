@@ -1,0 +1,34 @@
+{
+  "id": "v167-rc-g5",
+  "title": "Taint sinks: format string, open redirect, regex injection",
+  "group": "linting",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "1.67.0-alpha",
+  "summary": "Three OFF taint rules on the interprocedural taint engine: taint-format-string (CWE-134), taint-open-redirect (CWE-601), taint-regex-injection (CWE-1333)",
+  "intro": "A catalogued source (edit text, request field, environment ...) that reaches the format slot of Format / CreateFmt, a redirect target, or a regular-expression pattern is reported with its path.",
+  "wikiPage": "v167-rc-g5",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <db> --rule taint-format-string"
+    },
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <db> --rule taint-open-redirect"
+    },
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <db> --rule taint-regex-injection"
+    }
+  ],
+  "audience": "both",
+  "verified": {
+    "date": "2026-12-05",
+    "by": "alexanderl",
+    "build": "1.66.0-alpha"
+  }
+}
