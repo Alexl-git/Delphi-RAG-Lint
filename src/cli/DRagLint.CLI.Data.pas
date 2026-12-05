@@ -75,6 +75,7 @@ implementation
 uses
   System.Classes,
   System.JSON,
+  System.Math,
   System.IOUtils,
   System.StrUtils,
   System.SyncObjs,
@@ -87,6 +88,11 @@ uses
   DRagLint.PipeMod.Registry,
   DRagLint.PipeMod.Job;
 
+type
+  { The flags of data: value flags first (dfKind..dfBatchRows take a value), then switches, then the refused ones. }
+  TPmDataFlag = (dfKind, dfConnFile, dfConnEnv, dfTable, dfDescribe, dfOut, dfJobDir, dfTimeouts, dfBatchRows, dfJson,
+    dfApply, dfVerbose, dfPasswordStdin, dfHelp, dfConn, dfPassword);
+
 const
   VERB = 'data';
   FIRST_ARG = 2;
@@ -98,18 +104,11 @@ const
   E_CONN = 'E_CONN';
   CHAIN_SHOWN = 16;
   SUBS: array[0..5] of string = ('modules', 'probe', 'list', 'export', 'resume', 'discard');
-  VALUE_FLAGS: array[0..8] of string = ('--kind', '--conn-file', '--conn-env', '--table', '--describe', '--out',
-    '--job-dir', '--timeouts', '--batch-rows');
-  FLAG_KIND = 0;
-  FLAG_CONN_FILE = 1;
-  FLAG_CONN_ENV = 2;
-  FLAG_TABLE = 3;
-  FLAG_DESCRIBE = 4;
-  FLAG_OUT = 5;
-  FLAG_JOB_DIR = 6;
-  FLAG_TIMEOUTS = 7;
-  HELP_FLAGS: array[0..3] of string = ('--help', '-h', '/?', 'help');
-  CREDENTIAL_FLAGS: array[0..3] of string = ('--conn', '--password', '--pwd', '--user-password');
+  { every flag data recognises, in TPmDataFlag order (the docs-sync guard reads this table: check 9 / F1v) }
+  DATA_FLAG_NAMES: array[TPmDataFlag] of string = ('--kind', '--conn-file', '--conn-env', '--table', '--describe',
+    '--out', '--job-dir', '--timeouts', '--batch-rows', '--json', '--apply', '--verbose', '--password-stdin', '--help',
+    '--conn', '--password');
+  HELP_FLAGS: array[0..2] of string = ('-h', '/?', 'help');
 
 var
   GOutLock: TCriticalSection;
@@ -124,27 +123,27 @@ begin
   end;
 end;
 
-{ Stores the value of value flag number pIndex (VALUE_FLAGS); '' or the usage error. }
-function SetValue(var pArgs: TPmDataArgs; pIndex: Integer; const pValue: string): string;
+{ Stores the value of a value flag (dfKind..dfBatchRows); '' or the usage error. }
+function SetValue(var pArgs: TPmDataArgs; pFlag: TPmDataFlag; const pValue: string): string;
 begin
   Result := '';
-  case pIndex of
-    FLAG_KIND:
+  case pFlag of
+    dfKind:
       pArgs.Kind := LowerCase(pValue);
-    FLAG_CONN_FILE:
+    dfConnFile:
       pArgs.ConnFile := pValue;
-    FLAG_CONN_ENV:
+    dfConnEnv:
       pArgs.ConnEnv := pValue;
-    FLAG_TABLE:
+    dfTable:
       for var VName in pValue.Split([','], TStringSplitOptions.ExcludeEmpty) do
         pArgs.Tables := pArgs.Tables + [Trim(VName)];
-    FLAG_DESCRIBE:
+    dfDescribe:
       pArgs.Describe := pValue;
-    FLAG_OUT:
+    dfOut:
       pArgs.OutDir := pValue;
-    FLAG_JOB_DIR:
+    dfJobDir:
       pArgs.JobDir := pValue;
-    FLAG_TIMEOUTS:
+    dfTimeouts:
       pArgs.Timeouts := pValue;
   else
     if not TryStrToInt(pValue, pArgs.BatchRows) or (pArgs.BatchRows < 1) then
@@ -154,7 +153,8 @@ end;
 
 function ParseDataArgs(const pArgs: TArray<string>; out pResult: TPmDataArgs; out pError, pBadFlag: string): Boolean;
 var
-  i, VFlag: Integer;
+  i, VIndex: Integer;
+  VFlag: TPmDataFlag;
   VArg: string;
 begin
   pResult := Default(TPmDataArgs);
@@ -169,8 +169,9 @@ begin
   while (i <= High(pArgs)) and (pError = '') do
   begin
     VArg := pArgs[i];
-    VFlag := IndexStr(VArg, VALUE_FLAGS);
-    if VFlag >= 0 then
+    VIndex := IndexStr(VArg, DATA_FLAG_NAMES);
+    VFlag := TPmDataFlag(Max(0, VIndex));
+    if (VIndex >= 0) and (VFlag <= dfBatchRows) then
     begin
       if (i < High(pArgs)) and not pArgs[i + 1].StartsWith('--') then
       begin
@@ -180,19 +181,24 @@ begin
       else
         pError := VArg + ' needs a value';
     end
-    else if MatchText(VArg, HELP_FLAGS) then
-      pResult.Help := True
-    else if VArg = '--json' then
-      pResult.Json := True
-    else if VArg = '--apply' then
-      pResult.Apply := True
-    else if VArg = '--verbose' then
-      pResult.Verbose := True
-    else if VArg = '--password-stdin' then
-      pResult.PasswordStdin := True
-    else if MatchText(VArg, CREDENTIAL_FLAGS) then
+    else if (VIndex >= 0) and (VFlag >= dfConn) then
       pError := 'no credential on the command line (' + VArg + ' is refused): give the connection with --conn-file ' +
         'or --conn-env and a password with --password-stdin'
+    else if VIndex >= 0 then
+      case VFlag of
+        dfJson:
+          pResult.Json := True;
+        dfApply:
+          pResult.Apply := True;
+        dfVerbose:
+          pResult.Verbose := True;
+        dfPasswordStdin:
+          pResult.PasswordStdin := True;
+      else
+        pResult.Help := True;
+      end
+    else if MatchText(VArg, HELP_FLAGS) then
+      pResult.Help := True
     else
     begin
       pError := 'unknown flag for data: ' + VArg;
