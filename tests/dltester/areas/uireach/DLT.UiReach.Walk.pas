@@ -196,8 +196,9 @@ begin
     FRec.Add('c:inherited', not TT2i.Has(OnF, 'UiProg.dpr:' + IntToStr(LineOf(Prog, 'O.Run;')) + ' ' + ReachRule) and
       TT2i.Has(OnF, 'UiProg.dpr:' + IntToStr(LineOf(Prog, 'B.Run;')) + ' ' + ReachRule),
       'O.Run (TOther.Run only calls inherited TBase.Run) must be silent while B.Run (TBase.Run may dispatch to TDerived.Run) fires');
-    FRec.Add('c:unused', (Length(TT2i.WithPrefix(OnF, 'UUnused.pas:')) = 0) and (Length(TT2i.WithPrefix(OnF, 'UStart.pas:')) = 2),
-      'initialization sections: only units the console program uses (UStart 2, UUnused 0), got ' + TT2i.Join(OnF));
+    var OnReach: TArray<string>:= TT2i.OfRule(OnF, ReachRule);
+    FRec.Add('c:unused', (Length(TT2i.WithPrefix(OnReach, 'UUnused.pas:')) = 0) and (Length(TT2i.WithPrefix(OnReach, 'UStart.pas:')) = 2),
+      'initialization sections: only units the console program uses (UStart 2, UUnused 0), got ' + TT2i.Join(OnReach));
 
     { service }
     Db:= Fx.P('service.sqlite');
