@@ -1058,12 +1058,12 @@ end;
   rule to every match of the pattern. Keep it in step with EvalPredicate: a predicate added there
   and missing here makes the rules that use it fail to load (loud), never the reverse (silent). }
 const
-  KNOWN_PREDICATES: array[0..22] of string = (
+  KNOWN_PREDICATES: array[0..23] of string = (
     'eq?', 'not-eq?', 'match?', 'not-match?', 'any-of?', 'not-any-of?', 'in?', 'not-in?',
     'parent?', 'not-parent?', 'reset-in-loop?', 'not-reset-in-loop?', 'declared-numeric?',
     'not-declared-numeric?', 'in-virtual-method?', 'not-in-virtual-method?', 'declared-type?',
     'not-declared-type?', 'oracle-via?', 'not-oracle-via?', 'not-metaclass-receiver?', 'enclosing-class-descends?',
-    'not-enclosing-class-descends?');
+    'not-enclosing-class-descends?', 'not-declared-var?');
 
 { The first predicate name in AQuery that is not in KNOWN_PREDICATES, or '' when all are known.
   A predicate's name is the string step that opens it (after a Done step, or at the start). }
@@ -2202,6 +2202,39 @@ end;
   type (decl, member, result, ctor, cast, inline) matches the regex. The negative form passes
   in every other case: no oracle, no row, not an identifier. That is the degradation rule:
   a rule that uses the negative form behaves as before whenever the fact is missing. }
+{ (#not-declared-var? @cap) -- 1.67 TAILS167. Passes unless the identifier at @cap is a VARIABLE the
+  source declares in a scope that encloses it: an inline var of an enclosing block (declared above the
+  use), a var section or parameter of an enclosing routine, or the unit's own var sections -- exactly
+  the scopes TDeclScopeCache indexes (a const section is not one of them, so a constant passes).
+  Written for prefer-case: a case label must be a constant, so `if N = DefProc .. else if N = UseProc`
+  over local variables is no case statement. Anything the scan cannot see (a field, a global of
+  another unit, a with member) passes, so the rule keeps reporting what it reported before; the
+  index oracle is not asked (it knows types, not whether a name is a constant). Malformed arguments
+  pass, like every predicate here. }
+function EvalNotDeclaredVar(const AMatch: TTSQueryMatch; const ASource: TBytes; const AArgs: TArray<TPredicateArg>;
+  ACache: TDeclScopeCache): Boolean;
+const
+  OP_CAPTURE = 2; // the operator + one capture
+  CAP_ARG    = 1;
+var
+  Node: TTSNode;
+  Cur : TTSNode;
+  Name: string ;
+  Ty  : string ;
+begin
+  Result:= True;
+  if (Length(AArgs) <> OP_CAPTURE) or not AArgs[CAP_ARG].IsCapture then Exit;
+  Node:= ResolveCaptureNode(AMatch, AArgs[CAP_ARG].CaptureIndex);
+  if Node.IsNull or (Node.NodeType <> 'identifier') then Exit;
+  Name:= NodeText(Node, ASource);
+  Cur:= Node.Parent;
+  while not Cur.IsNull do
+  begin
+    if ACache.Find(Cur, ASource, Name, Node.StartByte, Ty) then Exit(False);
+    Cur:= Cur.Parent;
+  end;
+end;
+
 function EvalOracleVia(const AMatch: TTSQueryMatch; const ASource: TBytes; const AArgs: TArray<TPredicateArg>;
   ACache: TDeclScopeCache; ANegate: Boolean): Boolean;
 const
@@ -2445,6 +2478,8 @@ begin
     Exit(EvalOracleVia(AMatch, ASource, AArgs, ACache, Op = 'not-oracle-via?'));
   if Op = 'not-metaclass-receiver?' then
     Exit(EvalNotMetaclassReceiver(AMatch, ASource, AArgs, ACache));
+  if Op = 'not-declared-var?' then
+    Exit(EvalNotDeclaredVar(AMatch, ASource, AArgs, ACache));
   if (Op = 'enclosing-class-descends?') or (Op = 'not-enclosing-class-descends?') then
     Exit(EvalEnclosingDescends(AMatch, ASource, AArgs, ACache, Op = 'not-enclosing-class-descends?'));
 
