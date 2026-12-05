@@ -1,0 +1,17 @@
+# empty-declaration-section (PLAN-RULES-167 F3.2): (a) empty visibility section, (c) empty class-level var / class var
+empty-declaration-section 9
+empty-declaration-section 16
+empty-declaration-section 28
+empty-declaration-section 53
+empty-declaration-section 57
+# IDE template (a comment follows the keyword) -> silent
+!empty-declaration-section 20
+!empty-declaration-section 22
+!empty-declaration-section 27
+# non-empty sections, the GUID'd marker interface, a section whose member sits in a dead conditional branch
+!empty-declaration-section 32
+!empty-declaration-section 34
+!empty-declaration-section 38
+!empty-declaration-section 43
+!empty-declaration-section 47
+!empty-declaration-section 52

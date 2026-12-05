@@ -1,0 +1,8 @@
+{
+  "id": "legacy-initialization-section",
+  "category": "modernize",
+  "severity": "hint",
+  "enabled": false,
+  "message": "A unit ending in begin .. end. uses the legacy form of the initialization section; write initialization instead (the same code runs).",
+  "warn_capture": "warn"
+}
