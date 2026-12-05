@@ -71,15 +71,16 @@ function IndexB { Run @('index', '--project', $ProjB, '--db', $DbB, '--library-d
 # document refuses a stale index, and both indexes hold the shared units: reindex both after every write.
 function DocA { $r = Run @('document', '--project', $ProjA, '--db', $DbA, '--apply', '--no-backup', '--document-third-party'); $null = IndexA; $null = IndexB; $r }
 function DocB { $r = Run @('document', '--project', $ProjB, '--db', $DbB, '--apply', '--no-backup', '--document-third-party'); $null = IndexA; $null = IndexB; $r }
-function Ran($R) { ($R.Code -eq 0) -and ($R.Out -notmatch 'REFUSED') }
+# A whole-run refusal (stale index) writes nothing; a per-declaration REFUSED is an answer (B7).
+function Ran($R) { ($R.Code -eq 0) -and ($R.Out -notmatch 'NOTHING was rendered or written') }
 
-# The 'Called from:' line of the doc block right above the FIRST line matching $DeclRx.
-function CalledFrom([string]$File, [string]$DeclRx) {
+# The $Label line of the doc block right above the FIRST line matching $DeclRx.
+function CalledFrom([string]$File, [string]$DeclRx, [string]$Label = 'Called from:') {
   $lines = [IO.File]::ReadAllLines($File)
   for ($i = 0; $i -lt $lines.Count; $i++) {
     if ($lines[$i] -match $DeclRx) {
       for ($j = $i - 1; ($j -ge 0) -and ($lines[$j].TrimStart().StartsWith('///')); $j--) {
-        if ($lines[$j].Contains('Called from:')) { return $lines[$j].Trim() }
+        if ($lines[$j].Contains($Label)) { return $lines[$j].Trim() }
       }
       return ''
     }
@@ -125,6 +126,9 @@ Check 'B4 TShared.Work keeps ProjA''s Mid (a caller ProjB compiles, whose CALL P
 Check 'B5 control: TShared.Work gains ProjB''s own callers (YWork, main block (ProjB.dpr)) under ProjB''s tag' `
   ($work1.Contains('[ProjB]SharedUnit.TShared.YWork (SharedUnit.pas)') -and $work1.Contains('[ProjB]main block (ProjB.dpr)')) $work1
 $gone1 = CalledFrom $Shared '^\s*procedure Gone;'
+$mid1 = CalledFrom $Shared '^\s*procedure Mid;' 'Calls:'
+Check 'B7 outbound: ProjB does not delete ProjA''s "Calls: ...Work" on Mid (a call ProjB''s defines compile out): it REFUSES the declaration' `
+  ($mid1.Contains('SharedUnit.TShared.Work') -and ($dB.Out -match 'REFUSED SharedUnit\.TShared\.Mid')) "$mid1`n$($dB.Out)"
 Check 'B6 Gone keeps ProjA''s "main block (ProjA.dpr)" and "main block (Other.dpr)"' (HasAll $gone1 @('main block (ProjA.dpr)', 'main block (Other.dpr)', 'main block (ProjB.dpr)')) $gone1
 
 # ---- C: ProjA again: ProjB's notes survive, ProjA's converge under its tag ----
