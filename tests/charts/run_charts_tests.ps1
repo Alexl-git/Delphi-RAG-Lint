@@ -15,7 +15,10 @@
 param(
   [string]$Dpr     = '',
   [string]$WorkDir = "$env:TEMP\drag-lint-charts-tests-$PID",
-  [string]$Filter  = ''
+  [string]$Filter  = '',
+  # 1.67 TAILS167: the engine no longer falls back to this machine's Graphviz unzip (SHARED_DOT_DEFAULT is now
+  # %ProgramFiles%\Graphviz), so the dot tests get it through DRAGLINT_DOT like every other charts runner.
+  [string]$Dot     = 'C:\Projects\GraphWiz\Graphviz-16.1.0-win64\bin\dot.exe'
 )
 # Defaults that need the script path are resolved HERE, not in param(): Windows PowerShell 5 run with
 # -File leaves $PSScriptRoot/$MyInvocation empty inside an advanced script's param block (Repo became C:\).
@@ -74,6 +77,7 @@ if (-not (Test-Path $exe)) { Write-Host "FATAL: exe not produced: $exe" -Foregro
 $null = Copy-TreeSitterDlls -Dest $WorkDir
 
 $runArgs = @()
+if ((-not $env:DRAGLINT_DOT) -and (Test-Path -LiteralPath $Dot)) { $env:DRAGLINT_DOT = $Dot }
 if ($Filter) { $runArgs = @('--filter', $Filter) }
 $out = & { $ErrorActionPreference = 'Continue'; & $exe @runArgs 2>&1 | ForEach-Object { "$_" } } | Out-String
 $rc  = $LASTEXITCODE
