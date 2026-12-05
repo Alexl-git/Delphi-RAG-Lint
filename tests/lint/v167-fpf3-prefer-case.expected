@@ -1,0 +1,7 @@
+# FP-F3 1.67: string-typed selectors silent (MISS), ordinal selectors report (HIT); generated from the markers
+!prefer-case 25
+!prefer-case 31
+!prefer-case 39
+!prefer-case 45
+prefer-case 51
+prefer-case 57

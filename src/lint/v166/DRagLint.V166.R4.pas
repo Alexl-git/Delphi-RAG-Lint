@@ -144,6 +144,8 @@ const
   RX_ROUTINE_HEADER = '(?im)^[ \t]*(?:class\s+)?(?:procedure|function|constructor|destructor)\b';
   RX_COOKIE_ADD = '(?i)\bCookies\s*\.\s*Add\w*|\bTIdCookie\s*\.\s*Create\b|\bTIdServerCookie\s*\.\s*Create\b|\bTCookie\s*\.\s*Create\b|\bAddServerCookie\b';
   RX_IF_NOT = '(?is)^if\s+not\b';
+  RX_BEGIN_END_BLOCK = '(?is)^begin\b(.*)\bend$';
+  RX_LONE_INHERITED = '(?is)^inherited\b[^;]*$';
   KEYWORD_THEN = 'then';
   AFTER_IF = 3;  // first character after "if" (1-based)
 
@@ -533,6 +535,28 @@ begin
   end;
 end;
 
+{ FP-F3 (1.67): True when AIf is a link of an else-if chain -- the else branch of an enclosing if-else. The final else
+  of such a chain is the success path of a guard chain, not a branch to swap (MEASURE-ON: 8 NOISE). }
+function IsElseIfLink(const AIf: TTSNode): Boolean;
+begin
+  var LParent := AIf.Parent;
+  if LParent.IsNull or (LParent.NodeType <> N_IF_ELSE) then Exit(False);
+  var LElse := LParent.ChildByField('else');
+  Result := (not LElse.IsNull) and (LElse.StartByte = AIf.StartByte) and (LElse.EndByte = AIf.EndByte);
+end;
+
+{ FP-F3 (1.67): True when the then branch of AIf is one inherited call, bare or in begin..end -- the VCL Assign /
+  AssignTo idiom `if not (X is T) then inherited .. else ..` that hands on what the class does not copy itself
+  (MEASURE-ON: 21 NOISE). Comments and strings are blanked before the test. }
+function ThenIsInherited(const ASrc: TBytes; const AIf: TTSNode): Boolean;
+begin
+  var LThen := Trim(TR4Checks.Strip(CmpText(ASrc, AIf.ChildByField('then'))));
+  var LBlock := TRegEx.Match(LThen, RX_BEGIN_END_BLOCK);
+  if LBlock.Success then LThen := Trim(LBlock.Groups[1].Value);
+  if LThen.EndsWith(';') then LThen := Trim(Copy(LThen, 1, Length(LThen) - 1));
+  Result := TRegEx.IsMatch(LThen, RX_LONE_INHERITED);
+end;
+
 class function TR4Checks.NegatedWithElse(const AFile: string; const ASrc: TBytes; const ARoot: TTSNode): TArray<TLintFinding>;
 var
   LOut: TList<TLintFinding>;
@@ -544,7 +568,8 @@ var
     begin
       var LText := CmpText(ASrc, N);
       if TRegEx.IsMatch(LText, RX_IF_NOT) and IsSingleNegation(IfCondition(LText))
-        and (N.NamedChildCount > 0) and not StartsText('if', Trim(CmpText(ASrc, N.NamedChild(N.NamedChildCount - 1)))) then
+        and (N.NamedChildCount > 0) and not StartsText('if', Trim(CmpText(ASrc, N.NamedChild(N.NamedChildCount - 1))))
+        and not IsElseIfLink(N) and not ThenIsInherited(ASrc, N) then
         LOut.Add(CmpFinding(AFile, RULE_NEGATED_CONDITION_WITH_ELSE, SEV_HINT,
           'Negated condition with an else branch: write the positive condition and swap the branches', N, N));
     end;

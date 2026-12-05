@@ -92,6 +92,8 @@ type
     function BodyStatements(const ABody: TTSNode): TArray<TTSNode>;
     function SimpleRef(const ANode: TTSNode): string;
     function ClassNameOfDecl(const AClass: TTSNode): string;
+    function InExportedDecl(const ANode: TTSNode): Boolean;
+    function IsTypeLibraryImport: Boolean;
     procedure CheckEqualsHash(const AClasses: TList<TTSNode>);
     procedure CheckDupGuid(const ARoot: TTSNode);
     procedure CheckDllExport(const ARoot: TTSNode);
@@ -252,6 +254,44 @@ begin
   var P: TTSNode:= AClass.Parent;
   while (not P.IsNull) and (P.NodeType <> 'declType') do P:= P.Parent;
   if not P.IsNull then Result:= Low(P.ChildByField('name'));
+end;
+
+{ default-parameter (FP-F3 1.67): True when the declaration holding ANode is visible to OTHER units -- it sits in the
+  unit's interface section, outside a private / strict private class or record section. A routine body, the
+  implementation section, a .dpr (no interface section) answer False: their callers recompile with the unit. }
+function TOOScan.InExportedDecl(const ANode: TTSNode): Boolean;
+begin
+  Result:= False;
+  var P: TTSNode:= ANode.Parent;
+  while not P.IsNull do
+  begin
+    var K: string:= P.NodeType;
+    if (K = 'defProc') or (K = 'implementation') then Exit(False);
+    if K = 'interface' then Exit(True);
+    if K = 'declSection' then
+      for var I: Integer:= 0 to P.NamedChildCount - 1 do
+      begin
+        var C: TTSNode:= P.NamedChild(I);
+        if not IsKeywordNode(C) then Break;
+        if C.NodeType = 'kPrivate' then Exit(False);
+      end;
+    P:= P.Parent;
+  end;
+end;
+
+{ unneeded-forward-declaration (FP-F3 1.67): True for a Type Library import unit -- a *_TLB.pas file, or one that
+  carries the importer's "generated from data read from a Type Library" header. The IDE regenerates such a unit, so
+  an edit to it is lost on the next import. }
+function TOOScan.IsTypeLibraryImport: Boolean;
+const
+  HEADER_SCAN_BYTES = 4096;
+begin
+  if EndsText('_TLB.pas', FPath) then Exit(True);
+  var Len: Integer:= Length(FSrc);
+  if Len > HEADER_SCAN_BYTES then Len:= HEADER_SCAN_BYTES;
+  if Len = 0 then Exit(False);
+  var Head: string:= TEncoding.ANSI.GetString(FSrc, 0, Len);
+  Result:= ContainsText(Head, 'generated from data read from a') and ContainsText(Head, 'Type Library');
 end;
 
 procedure TOOScan.CheckEqualsHash(const AClasses: TList<TTSNode>);
@@ -428,7 +468,7 @@ begin
     for var A: TTSNode in List do
     begin
       var D: TTSNode:= A.ChildByField('defaultValue');
-      if D.IsNull then Continue;
+      if D.IsNull or not InExportedDecl(A) then Continue;
       Add(DEFAULT_PARAM_RULE, 'hint', Format('Parameter %s has a default value. The value is compiled into every '
         + 'caller; an overload keeps it in one place and can be changed without recompiling callers.',
         [Txt(A.ChildByField('name'))]), D);
@@ -440,6 +480,7 @@ end;
 
 procedure TOOScan.CheckForward(const ARoot: TTSNode);
 begin
+  if IsTypeLibraryImport then Exit;
   var Blocks:= TList<TTSNode>.Create;
   try
     Gather(ARoot, 'declTypes', Blocks);

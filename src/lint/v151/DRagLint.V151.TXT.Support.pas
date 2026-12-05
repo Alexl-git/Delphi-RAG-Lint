@@ -283,7 +283,25 @@ begin
   Result:= C.IsLetterOrDigit or (C = '_');
 end;
 
-{ todo-comment: the comment text (after the delimiters) starts with one of the two task markers TodoMarker accepts. }
+{ todo-comment (FP-F3 1.67): True when the option part of a task marker -- the text before its first ':' -- carries
+  the option AOpt (upper case, no blanks, e.g. '-OYADF'), blanks inside the option ignored (`-o YADF`). }
+function TodoHasOption(const ASnippet, AOpt: string): Boolean;
+var
+  Head: string;
+  P   : Integer;
+begin
+  Head:= ASnippet;
+  P:= Pos(':', Head);
+  if P > 0 then Head:= Copy(Head, 1, P - 1);
+  Head:= UpperCase(StringReplace(StringReplace(Head, ' ', '', [rfReplaceAll]), #9, '', [rfReplaceAll]));
+  P:= Pos(AOpt, Head);
+  Result:= (P > 0) and ((P + Length(AOpt) > Length(Head)) or not Head[P + Length(AOpt)].IsLetterOrDigit);
+end;
+
+{ todo-comment: the comment text (after the delimiters) starts with one of the two task markers TodoMarker accepts.
+  FP-F3 (1.67): only the delimiter's own run of '/', '*', '!' is skipped before the blanks, so a marker quoted after
+  other text (`//   // TODO -oYADF ...`) does not count; and the stubs tools write are not open work: `TODO -oYADF`
+  (the YADF formatter's unclosed-block marker) and `TODO -cMM` (the IDE class completion's default body). }
 function TodoMarker(const AText: string; AStart: Integer; out ASnippet: string): Boolean;
 var
   I, J, N: Integer;
@@ -292,7 +310,8 @@ begin
   ASnippet:= '';
   N:= Length(AText);
   I:= AStart;
-  while (I <= N) and CharInSet(AText[I], ['/', '*', '!', ' ', #9]) do Inc(I);
+  while (I <= N) and CharInSet(AText[I], ['/', '*', '!']) do Inc(I);
+  while (I <= N) and CharInSet(AText[I], [' ', #9]) do Inc(I);
   J:= I;
   while (J <= N) and AText[J].IsLetter do Inc(J);
   W:= Copy(AText, I, J - I);
@@ -306,6 +325,40 @@ begin
   ASnippet:= Trim(Copy(AText, I, J - I));
   if (ASnippet <> '') and (ASnippet[Length(ASnippet)] = '}') then
     SetLength(ASnippet, Length(ASnippet) - 1);
+  if TodoHasOption(ASnippet, '-OYADF') or TodoHasOption(ASnippet, '-CMM') then
+  begin
+    ASnippet:= '';
+    Result:= False;
+  end;
+end;
+
+{ todo-comment (FP-F3 1.67): True when the `//` comment at ASlash is the whole of its line, its marker word is followed
+  by prose (a blank, then a lower-case letter or '('), and the line above is a `//` comment line that stops mid-sentence
+  (it ends in a letter, digit, ',' or '-'): the word TODO only continues a wrapped sentence, it opens no work. }
+function TodoContinuesProse(const AText: string; ALineStart, ASlash: Integer): Boolean;
+var
+  I, N, PrevEnd, PrevStart: Integer;
+  Prev: string;
+begin
+  Result:= False;
+  N:= Length(AText);
+  for I:= ALineStart to ASlash - 1 do
+    if not CharInSet(AText[I], [' ', #9]) then Exit;
+  I:= ASlash + 2;
+  while (I <= N) and CharInSet(AText[I], ['/', '*', '!']) do Inc(I);
+  while (I <= N) and CharInSet(AText[I], [' ', #9]) do Inc(I);
+  while (I <= N) and AText[I].IsLetter do Inc(I);
+  if (I > N) or (AText[I] <> ' ') then Exit;
+  while (I <= N) and (AText[I] = ' ') do Inc(I);
+  if (I > N) or not ((AText[I] = '(') or AText[I].IsLower) then Exit;
+  PrevEnd:= ALineStart - 2; { skip the #10 that ends the line above }
+  if PrevEnd < 1 then Exit;
+  if AText[PrevEnd] = #13 then Dec(PrevEnd);
+  PrevStart:= PrevEnd;
+  while (PrevStart > 1) and (AText[PrevStart - 1] <> #10) do Dec(PrevStart);
+  Prev:= Trim(Copy(AText, PrevStart, PrevEnd - PrevStart + 1));
+  Result:= (Length(Prev) > 2) and StartsStr('//', Prev)
+    and (Prev[Length(Prev)].IsLetterOrDigit or CharInSet(Prev[Length(Prev)], [',', '-']));
 end;
 
 function WordCount(const AText: string): Integer;
@@ -638,7 +691,8 @@ begin
       end
       else if (C = '/') and (I < N) and (S[I + 1] = '/') then
       begin
-        if AWantTodo and (NTodo < TXT_MAX_PER_RULE) and TodoMarker(S, I + 2, Snippet) then
+        if AWantTodo and (NTodo < TXT_MAX_PER_RULE) and TodoMarker(S, I + 2, Snippet)
+          and not TodoContinuesProse(S, LineStart, I) then
         begin
           AOut.Add(MakeFinding('todo-comment', AFilePath, Line, I - LineStart + 1,
             I - LineStart + 1 + Length(Snippet), 'hint', 'Open work marker in a comment: ' + Snippet));

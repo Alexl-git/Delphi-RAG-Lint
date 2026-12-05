@@ -1,0 +1,6 @@
+# FP-F3 1.67: else-if chain links and the Assign idiom silent (MISS); a standalone if-not-else reports (HIT); generated from the markers
+!negated-condition-with-else 24
+!negated-condition-with-else 32
+!negated-condition-with-else 46
+!negated-condition-with-else 52
+negated-condition-with-else 58

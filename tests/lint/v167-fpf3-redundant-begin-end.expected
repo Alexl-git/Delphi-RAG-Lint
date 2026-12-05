@@ -1,0 +1,9 @@
+# FP-F3 1.67: multi-line compound bodies silent (MISS), simple or one-line bodies report (HIT); generated from the markers
+!redundant-begin-end 16
+!redundant-begin-end 25
+!redundant-begin-end 33
+!redundant-begin-end 40
+!redundant-begin-end 48
+redundant-begin-end 53
+redundant-begin-end 57
+redundant-begin-end 62

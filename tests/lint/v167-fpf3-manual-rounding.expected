@@ -1,0 +1,10 @@
+# FP-F3 1.67: Floor and provably non-negative sums silent (MISS); Trunc of a possibly negative sum reports (HIT); generated from the markers
+!manual-rounding 16
+!manual-rounding 17
+!manual-rounding 18
+!manual-rounding 19
+!manual-rounding 20
+!manual-rounding 21
+manual-rounding 22
+manual-rounding 23
+manual-rounding 24

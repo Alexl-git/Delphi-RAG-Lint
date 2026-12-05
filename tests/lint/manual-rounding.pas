@@ -27,7 +27,7 @@ end;
 
 function Bad3(V: Double): Integer;
 begin
-  Result := Floor(V + .5);  // HIT
+  Result := Floor(V + .5);  // MISS (FP-F3 1.67: Floor rounds half-up for negative V too)
 end;
 
 function Good(V: Double): Integer;

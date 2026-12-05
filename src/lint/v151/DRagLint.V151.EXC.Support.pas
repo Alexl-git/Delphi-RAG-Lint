@@ -578,6 +578,12 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure CheckDtorOrder(const ADef: TTSNode);
+    /// <summary>inherited-order (FP-F3 1.67): True when the destructor ADef belongs to TThread or a descendant --
+    /// TThread.Destroy terminates the thread and waits for Execute, so inherited comes FIRST on purpose there.</summary>
+    /// <param name="ADef">The destructor's defProc node.</param>
+    /// <returns>True when the chain of the unit's own class declarations reaches TThread, or when the index
+    /// (store, then platform library) proves the class descends from it; False also means "not proven".</returns>
+    function DtorOfThread(const ADef: TTSNode): Boolean;
     /// <param name="ADef"><!-- drag-lint:auto type -->const TTSNode</param>
     /// <param name="AInfo"><!-- drag-lint:auto type -->const TExcMethodInfo</param>
     /// <remarks>
@@ -1500,6 +1506,7 @@ var
 begin
   Body:= ADef.ChildByField('body');
   if Body.IsNull or (Body.NodeType <> 'block') then Exit;
+  if DtorOfThread(ADef) then Exit;
   Stmts:= BodyStatements(Body);
   try
     for I:= 0 to Stmts.Count - 2 do
@@ -1525,6 +1532,29 @@ begin
   finally
     Stmts.Free;
   end;
+end;
+
+function TExcRun.DtorOfThread(const ADef: TTSNode): Boolean;
+const
+  THREAD_CLASS = 'tthread';
+var
+  Cls, Meth, Full, ClsOrig: string;
+  Info : TExcClassInfo;
+  Depth: Integer;
+begin
+  Result:= False;
+  if not ProcOwner(ADef, Cls, Meth) then Exit;
+  Full:= StripGeneric(NodeStr(ADef.ChildByField('header').ChildByField('name')));
+  ClsOrig:= LastSegment(Copy(Full, 1, LastDelimiter('.', Full) - 1));
+  Depth:= 0;
+  while (Cls <> '') and (Depth < MAX_CHAIN) do
+  begin
+    if Cls = THREAD_CLASS then Exit(True);
+    if not FClasses.TryGetValue(Cls, Info) or (Length(Info.Parents) = 0) then Break;
+    Cls:= Info.Parents[0];
+    Inc(Depth);
+  end;
+  Result:= StoreDescends(ClsOrig, 'TThread');
 end;
 
 { inherited-wrong-method: an override whose `inherited` names another method. }
