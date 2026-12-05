@@ -67,10 +67,17 @@ if Obj is TFoo then TFoo(Obj).Free;   // reported
 Obj.Free;                             // fine
 GetFoo(Obj).Free;                     // fine: a call result, not a cast
 TFoo(Obj).Run;                        // fine: any other method
+TFoo(P).Free;                         // fine: P is a Pointer -- the cast is what makes .Free compile
+TObject(List[I]).Free;                // fine: a TList item is a Pointer
+TFoo(Node.Data).Free;                 // fine: not a declared variable
 ```
 
-`Free` is TObject's own method and `Destroy` is virtual, so a cast in front of them adds nothing. A one-argument call
-counts as a cast when its callee looks like a type name (`T` + an upper-case letter); `TryGet(X).Free` does not.
+`Free` is TObject's own method and `Destroy` is virtual, so a cast in front of them adds nothing -- but only when the
+operand already IS an object reference. The hard-cast form therefore reports only a variable, parameter or field whose
+declared type is a class-like `T...` type; a field's type is known only with an index (`lint-all`, `lint --db`), so a
+plain `lint` without one stays silent on it. A one-argument call counts as a cast when its callee looks like a type
+name (`T` + an upper-case letter): `TryGet(X).Free` does not, and neither do lower-case vendor prefixes such as
+`TcxGrid(X)` (a known miss). The `as` form reports any operand except one declared as an interface (`I...`).
 
 ## Overlap
 
