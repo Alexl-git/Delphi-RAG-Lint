@@ -109,7 +109,7 @@ try {
   [IO.Directory]::CreateDirectory($old) | Out-Null
   Get-ChildItem (Join-Path $Repo 'tests\fixtures\fieldrepo\dfmread') -File | ForEach-Object { [IO.File]::Copy($_.FullName, (Join-Path $old $_.Name)) }
   $u = Dfm (Join-Path $old 'uOrders.dfm') (NewRepo 'u.dlrepo')
-  Check 'O11 uOrders qryJoin is a JOIN; its calc field without code is reported' ((Has $u 'qryJoin (TQuery) -> JOIN ORDERS TOOLS: 1 data, 1 calc') -and (Has $u 'no table: Calc: no calc code: the dataset has no OnCalcFields') -and (Has $u 'total 6 datasets, 1 unresolved;')) $u.Out
+  Check 'O11 uOrders qryJoin is a JOIN; its calc field without code is reported' ((Has $u 'qryJoin (TQuery) -> JOIN ORDERS TOOLS: 1 data, 1 calc') -and (Has $u 'no table: Calc: no calc code: the dataset has no OnCalcFields') -and (Has $u 'total 6 datasets, 0 unresolved;') -and (Has $u 'dataset homes: 1 datasets with no table, 1 fields')) $u.Out
   Check 'O12 dry run: exit 0' (($r.Code -eq 0) -and ($s.Code -eq 0) -and ($u.Code -eq 0)) "$($r.Code) $($s.Code) $($u.Code)"
 }
 finally {

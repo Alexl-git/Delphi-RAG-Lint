@@ -217,8 +217,8 @@ begin
   finally
     vConn.Free;
   end;
-  Check('S7 RepoTablesFor(8 + 1) raises (control: the range ends at schema 8, 1.63 contract C3)',
-    RaisedClass(procedure begin RepoTablesFor(REPO_SCHEMA_VERSION_REGEN + 1); end) = 'ERepoError');
+  Check('S7 RepoTablesFor(9 + 1) raises (control: the range ends at schema 9, 1.67 TT-1)',
+    RaisedClass(procedure begin RepoTablesFor(REPO_SCHEMA_VERSION + 1); end) = 'ERepoError');
 end;
 
 procedure TestMigrate;
@@ -242,7 +242,7 @@ begin
   vHash := FileHash(vPath);
   vRes := MigrateRepository(vPath, False);
   Check('M1 v3 -> v7 dry run plan: the schema-5, -6 and -7 columns, four CREATEs, nothing else', vRes.Plan =
-    Pin8('v3 -> v7: add DL_FIELDS_INFO.NOTES, DERIVED_KIND, UNBOUND_KIND, LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS, add DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME, PROPERTIES, ' +
+    Pin9('v3 -> v7: add DL_FIELDS_INFO.NOTES, DERIVED_KIND, UNBOUND_KIND, LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS, add DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME, PROPERTIES, ' +
     'VIEW_CLASS, CAPTION, WIDTH, EVENT_NAMES, CONTAINER_NAME, ROW_INDEX, COL_INDEX, LAYOUT, create DL_RELATIONS, DL_RELATION_COLUMNS, DL_FIELD_INPUTS, DL_GRID_CONTAINERS, ALIGNMENT -2 to NULL in 0 rows, ' +
     'user_version 7'), vRes.Plan);
   Check('M2 the dry run changes no byte', vHash = FileHash(vPath));
@@ -265,7 +265,7 @@ begin
   vRes := MigrateRepository(vPath, False);
   Check('M8 v2 -> v7 plan also creates the three tables and still moves Field events',
     vRes.Plan.Contains('create DL_GRID_COLUMNS, DL_RELATIONS, DL_RELATION_COLUMNS, DL_FIELD_INPUTS,') and
-    vRes.Plan.Contains('move 0 Field events into columns') and vRes.Plan.EndsWith('user_version 8'), vRes.Plan);
+    vRes.Plan.Contains('move 0 Field events into columns') and vRes.Plan.EndsWith('user_version 9'), vRes.Plan);
 end;
 
 procedure TestBackup;
@@ -282,7 +282,7 @@ begin
   vOld := TStringList.Create;
   try
     BackupRepositoryToStrings(vConn, vLines);
-    Check('B1 a current-schema backup starts with #DLREPO 7', vLines[0] = '#DLREPO 8', vLines[0]);
+    Check('B1 a current-schema backup starts with #DLREPO 9', vLines[0] = '#DLREPO 9', vLines[0]);
     Check('B2 it carries the relation, its columns and the input row',
       vLines.Text.Contains('[DL_RELATIONS FK_IPCHART_INSP]') and vLines.Text.Contains('[DL_RELATION_COLUMNS FK_INSP_MSC|1]') and
       vLines.Text.Contains('[DL_FIELD_INPUTS IPCHART|FTRNAME||MSC]'), vLines.Text);
@@ -312,9 +312,9 @@ begin
       RestoreRepositoryFromStrings(vOther, vOld, False);
       vAgain.Clear;
       BackupRepositoryToStrings(vOther, vAgain);
-      Check('B4 a #DLREPO 3 backup restores into schema 7: the same rows, #DLREPO 7 and four empty trailers',
-        vAgain.Text = vOld.Text.Replace('#DLREPO 3', '#DLREPO 8').Replace('META_VALUE=3', 'META_VALUE=8') +
-        '#end DL_RELATIONS 0' + #13#10 + '#end DL_RELATION_COLUMNS 0' + #13#10 + '#end DL_FIELD_INPUTS 0' + #13#10 + '#end DL_GRID_CONTAINERS 0' + #13#10 + V8_TRAILERS, vAgain.Text);
+      Check('B4 a #DLREPO 3 backup restores into schema 9: the same rows, #DLREPO 9 and the empty trailers',
+        vAgain.Text = vOld.Text.Replace('#DLREPO 3', '#DLREPO 9').Replace('META_VALUE=3', 'META_VALUE=9') +
+        '#end DL_RELATIONS 0' + #13#10 + '#end DL_RELATION_COLUMNS 0' + #13#10 + '#end DL_FIELD_INPUTS 0' + #13#10 + '#end DL_GRID_CONTAINERS 0' + #13#10 + V9_TRAILERS, vAgain.Text);
     finally
       vOther.Free;
     end;
