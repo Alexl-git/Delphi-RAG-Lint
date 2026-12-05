@@ -1339,6 +1339,7 @@ Described in:
 * [Lint rule for calls that never return (noreturn)](../../docs/wiki/v156-noreturn-contract.md)
 * [Lint rules: ambiguous uses, narrowing assignments, open abstracts, dead handlers](../../docs/wiki/v156-oo-a-rules.md)
 * [Lint rules: class and literal hygiene (locals, literals, DUnitX, Variant loops)](../../docs/wiki/v156-oob-rules.md)
+* [Index-backed form and call rules (RC-G4)](../../docs/wiki/v167-rc-g4.md)
 * [Lint rule: weak TLS version (weak-tls-version)](../../docs/wiki/sonar-security-rules.md)
 
 ### lint-all
@@ -1432,6 +1433,7 @@ Described in:
 * [Lock order inversion rule](../../docs/wiki/v156-lock-order-rule.md)
 * [Lint rules: ambiguous uses, narrowing assignments, open abstracts, dead handlers](../../docs/wiki/v156-oo-a-rules.md)
 * [Lint rules: class and literal hygiene (locals, literals, DUnitX, Variant loops)](../../docs/wiki/v156-oob-rules.md)
+* [Index-backed form and call rules (RC-G4)](../../docs/wiki/v167-rc-g4.md)
 
 ### lint-project
 

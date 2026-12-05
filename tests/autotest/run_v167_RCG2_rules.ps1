@@ -68,7 +68,7 @@ $Cases = @(
      Near = @('debug-display-placeholder') },
   @{ Id = 'case-without-else';              File = "$Fix\CaseElse.pas";   Cat = 'structure';    Sev = 'hint';    Min = 4
      Near = @('exhaustive-enum-case', 'case-with-too-few-branches', 'case-magic-numbers', 'case-same-branches') },
-  @{ Id = 'manual-rounding';                File = "$Lint\manual-rounding.pas";    Cat = 'bug-patterns'; Sev = 'info';    Min = 3
+  @{ Id = 'manual-rounding';                File = "$Lint\manual-rounding.pas";    Cat = 'bug-patterns'; Sev = 'info';    Min = 2  # 1.67 FP-F3: Floor(X + 0.5) is correct half-up, its fixture line is a MISS now (Trunc / Int still fire)
      Near = @() },  # no near rule; magic-literal (OFF, names the literal) co-fires by design
   @{ Id = 'kdf-low-iterations';             File = "$Lint\kdf-low-iterations.pas"; Cat = 'security';     Sev = 'warning'; Min = 3
      Near = @('weak-hash-for-secret') }

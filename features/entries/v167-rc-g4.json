@@ -1,0 +1,39 @@
+{
+  "id": "v167-rc-g4",
+  "title": "Index-backed form and call rules (RC-G4)",
+  "group": "linting",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "1.67.0-alpha",
+  "summary": "Four OFF rules that read the project index: input controls on a form root, explicit default-property names, dropped guard interfaces, unused form components",
+  "intro": "dfm-input-control-on-form-root, explicit-default-property-reference, unused-guard-interface and dfm-component-unused need an index (lint --db / lint-all); without one they report nothing.",
+  "wikiPage": "v167-rc-g4",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <db> --rule dfm-component-unused"
+    },
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint <file.pas> --rule dfm-input-control-on-form-root"
+    },
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint <file.pas> --rule explicit-default-property-reference"
+    },
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint <file.pas> --rule unused-guard-interface"
+    }
+  ],
+  "audience": "both",
+  "verified": {
+    "date": "2026-12-05",
+    "by": "alexanderl",
+    "build": "1.66.0-alpha"
+  }
+}
