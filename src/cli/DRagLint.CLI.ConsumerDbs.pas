@@ -116,6 +116,15 @@ procedure AutoCreateMissingProjectDb(const AArgs: TArgs; const AProjDb: string);
 /// </remarks>
 function ResolveConsumerDbs(const AArgs: TArgs): TArray<string>;
 
+/// <summary>1.67 COND-DOC: the databases whose PROJECT NOTES a hover may show beside the answer --
+/// the manifest's whole selection for the run's platform, which a --project run narrowed out of
+/// ResolveConsumerDbs (owner question 5: notes yes, answer no).</summary>
+/// <param name="AArgs">The run's arguments.</param>
+/// <returns>Empty with an explicit --db (the caller's list is the whole session) or without
+/// --project (ResolveConsumerDbs already holds every manifest database); else the manifest
+/// selection in reading order. Never builds an index; a manifest that does not load gives empty.</returns>
+function ManifestNoteDbs(const AArgs: TArgs): TArray<string>;
+
 implementation
 
 uses
@@ -314,6 +323,25 @@ begin
     TFile.Delete(LockPath);
   end;
 end;
+
+function ManifestNoteDbs(const AArgs: TArgs): TArray<string>;
+begin
+  Result:= nil;
+  if (Length(AArgs.DbPaths) > 0) or (AArgs.ProjectPath = '') then Exit;
+  try
+    var Manifest: TIndexManifest:= LoadManifestForProject(ExtractFilePath(ParamStr(0)), AArgs.ProjectPath);
+    var Resolver: DRagLint.Project.Resolver.TProjectResolver:= DRagLint.Project.Resolver.TProjectResolver.Create;
+    try
+      Result:= TDbSelect.Resolve(Manifest, ReadPlatformFor(Manifest, AArgs.CheckPlatform, AArgs.ProjectPath), Resolver, True);
+    finally
+      Resolver.Free;
+    end;
+  except
+    { The answer's own ResolveConsumerDbs already reported a manifest that does not load (any
+      parse / IO error, the same catch-all as there); the notes are an addition, so they stay empty. }
+    on E: Exception do Result:= nil;
+  end;
+end; // function
 
 function ResolveConsumerDbs(const AArgs: TArgs): TArray<string>;
 var

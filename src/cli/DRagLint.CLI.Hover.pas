@@ -165,8 +165,28 @@ begin
       var ExSt: ISymbolStore:= OpenReadOnlyStore(ExDb, ExOk);
       if ExOk and (ExSt <> nil) then HovExtra:= HovExtra + [ExSt];
     end;
+  { 1.67 COND-DOC: every other index of the session -- libraries included, and the manifest's
+    project DBs a --project run left out of the ANSWER -- is searched for another build of the
+    hovered unit; each build's notes then show under its project label (owner design). }
+  var NoteStores: TArray<ISymbolStore>:= nil;
+  if (Fmt = 'json') or (Fmt = 'md') then
+    for var NoteDb: string in Dbs + ManifestNoteDbs(AArgs) do
+    begin
+      if SameText(ExpandFileName(NoteDb), ExpandFileName(UsedDb)) or not TFile.Exists(NoteDb) then Continue;
+      var Have: ISymbolStore:= nil;
+      for var Ex: ISymbolStore in HovExtra + NoteStores do
+        if SameText(ExpandFileName(Ex.DbPath), ExpandFileName(NoteDb)) then Have:= Ex;
+      if Have <> nil then
+      begin
+        NoteStores:= NoteStores + [Have];
+        Continue;
+      end;
+      var NoteOk: Boolean;
+      var NoteSt: ISymbolStore:= OpenReadOnlyStore(NoteDb, NoteOk);
+      if NoteOk and (NoteSt <> nil) then NoteStores:= NoteStores + [NoteSt];
+    end;
   var AsmWatch: TStopwatch:= TStopwatch.StartNew;
-  var Asm_ : THoverAssembly:= AssembleHover(Store, Syms[0], (Fmt = 'json') or (Fmt = 'md'), HovExtra);
+  var Asm_ : THoverAssembly:= AssembleHover(Store, Syms[0], (Fmt = 'json') or (Fmt = 'md'), HovExtra, [], NoteStores);
   var AsmMs: Int64:= AsmWatch.ElapsedMilliseconds;
   var Rhs  : TArray<string>:= Asm_.ReturnRhs;
   var Model: THoverModel   := Asm_.Model    ;
@@ -188,7 +208,11 @@ begin
     begin
       { 150 LX2: the md card names the callers, as the doc block does (json stays the popup's model). }
       var MdFacts: TArray<string>:= Asm_.FactLines;
-      if Asm_.CalledFromLine <> '' then MdFacts:= [Asm_.CalledFromLine] + MdFacts;
+      { 1.67 COND-DOC: the divergence line stays first; the own build's callers follow it. }
+      if (Asm_.CalledFromLine <> '') and (Model.ConditionalDivergence <> '') then
+        Insert(Asm_.CalledFromLine, MdFacts, 1)
+      else if Asm_.CalledFromLine <> '' then
+        MdFacts:= [Asm_.CalledFromLine] + MdFacts;
       Write(DRagLint.Hover.Renderer.RenderHoverMarkdown(Syms[0], Doc, Rhs, MdFacts, Asm_.DeclaredType));
     end;
   end

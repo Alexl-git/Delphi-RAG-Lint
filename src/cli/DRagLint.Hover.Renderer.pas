@@ -181,6 +181,13 @@ type
     /// `"set_by"`; '' = not computed (any other kind, plain format, fast step), and then the key is
     /// absent. Filled by DRagLint.Query.HoverModel.AttachHoverSetBy, never by BuildHoverModel.</summary>
     SetByJson    : string             ;
+    /// <summary>1.67 COND-DOC: the `project_notes` JSON array (DRagLint.Query.ProjectNotes.ProjectNotesJson)
+    /// when two or more indexes compile the symbol's unit differently; '' otherwise, and then the key is
+    /// absent. Filled by DRagLint.Query.HoverModel.AttachProjectNotes, never by BuildHoverModel.</summary>
+    ProjectNotesJson     : string     ;
+    /// <summary>1.67 COND-DOC: the divergence line ('Conditional code differs: ...'), emitted as
+    /// `conditional_divergence`; '' = the builds agree, and then the key is absent.</summary>
+    ConditionalDivergence: string     ;
   end;
 
 /// <summary>Parses a routine signature's parameter list -- e.g.
@@ -229,7 +236,8 @@ function BuildHoverModel(const ASym: TSymbol; const ADoc: TParsedDoc; const AUni
 /// <summary>Serializes a structured THoverModel to the hover JSON shape:
 /// qname/unit/def_line/return_type/params (modifier/name/type each)/returns
 /// (mined RHS expressions)/returns_more (overflow count beyond the 10-entry
-/// cap)/summary, plus `set_by` (v152 HBHOVER) when AModel.SetByJson is non-empty.
+/// cap)/summary, plus `set_by` (v152 HBHOVER) when AModel.SetByJson is non-empty, and
+/// `project_notes` / `conditional_divergence` (1.67 COND-DOC) when the unit's builds differ.
 /// Used by `drag-lint hover --format json`.</summary>
 /// <param name="AModel">The hover model built by BuildHoverModel.</param>
 /// <param name="AFactLines">v(hover facts fix): the Phase-2 analysis fact lines
@@ -869,6 +877,11 @@ begin
     { v152 HBHOVER: the writer list, already JSON (built from check-init's own renderer, so its
       writers are byte-equal to `check-init --json`). Absent when not computed. }
     if AModel.SetByJson <> '' then SB.Append('"set_by":' + AModel.SetByJson + ',');
+    { 1.67 COND-DOC: every build's notes under its project label, and the divergence line; both
+      absent unless two or more indexes compile the unit differently (byte-identical otherwise). }
+    if AModel.ProjectNotesJson <> '' then SB.Append('"project_notes":' + AModel.ProjectNotesJson + ',');
+    if AModel.ConditionalDivergence <> '' then
+      SB.Append(Format('"conditional_divergence":"%s",', [JsonEscape(AModel.ConditionalDivergence)]));
     // v(ADP3 T1): strip the ownership marker before it reaches a human --
     // see StripForDisplay's own comment; AModel.Doc.Summary itself must keep
     // carrying it for the read path (MergeComment/drift). This is the JSON
@@ -945,6 +958,8 @@ begin
   Result.ReturnType   := ReturnTypeFromSig(ASym.Signature);
   Result.Doc          := ADoc;
   Result.Kind         := KindQualifier(ASym.Kind); // v(FB #3): friendly qualifier for the header
+  Result.ProjectNotesJson     := ''; { 1.67 COND-DOC: AttachProjectNotes fills these, never this builder }
+  Result.ConditionalDivergence:= '';
   { 1.40 (CLASSCTOR-KIND): 'class constructor', 'class method' -- the keyword the
     declaration was written with. }
   if ASym.IsClassMethod and (Result.Kind <> '') then Result.Kind:= 'class ' + Result.Kind;

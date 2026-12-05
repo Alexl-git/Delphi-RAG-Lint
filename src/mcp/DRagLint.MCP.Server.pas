@@ -573,6 +573,7 @@ uses
   DRagLint.Refactor.MultiProjectRename,
   Winapi.Windows
   , DRagLint.Query.CopyShadow { 1.67 COND-READ: find_symbol / find_usages drop a library row of a copied unit }
+  , DRagLint.Query.ProjectNotes { 1.67 COND-DOC: get_symbol_doc lists every build's notes + the divergence line }
   , System.Math
   , System.Generics.Defaults
   , DRagLint.Storage.Schema { 150 SC: IsSchemaReadable, the read gate of OpenStore }  // dl:unit DRagLint.Storage.Schema accepted -- 150 SC: SCHEMA_READ_MIN (and SCHEMA_VERSION) are the read-compat bounds every read gate compares; they travel with the schema
@@ -961,7 +962,8 @@ begin
 
   Tools.AddElement(ToolDescriptor(
       'get_symbol_doc', 'Return the structured doc comment for a Delphi symbol by its qualified ' + 'name. Returns format, summary, params, returns, exceptions, since, '
-        + 'deprecated flag, and raw_block.', '{"type":"object","properties":{' + '"qname":{"type":"string","description":"Qualified symbol name (e.g. Unit.TClass.Method)"},'
+        + 'deprecated flag, and raw_block; when the loaded indexes compile the unit differently (conditional defines), '
+        + 'also project_notes (each build''s notes under its project label) and conditional_divergence.', '{"type":"object","properties":{' + '"qname":{"type":"string","description":"Qualified symbol name (e.g. Unit.TClass.Method)"},'
         + '"db":{"type":"string","description":"Path to .sqlite database (optional if --db passed at startup)"}' + '},"required":["qname"]}'));
 
   Tools.AddElement(ToolDescriptor(
@@ -1711,8 +1713,23 @@ begin
       else
       begin
         var DocResult:= CallStore.GetSymbolDoc(SymsForDoc[0].Id);
-        if not DocResult.HasContent then ResultText:= '{"error":"no doc comment","qname":"' + JsonEscape(QNameVal) + '"}'
-        else ResultText:= FormatDocAsJson(SymsForDoc[0].QualifiedName, DocResult);
+        { 1.67 COND-DOC (help): another index of the session holds the unit with different active
+          code -> every build's notes under its project label plus the divergence line. }
+        var DocStores: TArray<ISymbolStore>:= FMoreStores;
+        if FStore <> nil then DocStores:= [FStore] + DocStores;
+        var DocNotes: TProjectNotes:= FindProjectBuilds(CallStore, SymsForDoc[0], DocStores);
+        if (not DocResult.HasContent) and (not DocNotes.Diverges) then ResultText:= '{"error":"no doc comment","qname":"' + JsonEscape(QNameVal) + '"}'
+        else
+        begin
+          ResultText:= FormatDocAsJson(SymsForDoc[0].QualifiedName, DocResult);
+          if DocNotes.Diverges then
+          begin
+            FillBuildFacts(DocNotes, 0);
+            ResultText:= Copy(ResultText, 1, Length(ResultText) - 1) + ',"project_notes":' +
+              ProjectNotesJson(DocNotes, DocNotes.Builds[0].FactLines) +
+              ',"conditional_divergence":"' + JsonEscape(DocNotes.Divergence) + '"}';
+          end;
+        end;
       end;
     end // if
     else if ToolName = 'find_by_doc_tag' then
