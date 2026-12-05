@@ -58,7 +58,8 @@ renames, online, rollback). drag-lint runs none of those steps.
 
 ```
 drag-lint repo regen-build --plan-dir <plan dir> --target "Database=<NEW local file>;User_Name=..;Password=.."
-                           [--source "<connection>"] [--seed-dir <folder of TABLE.csv>] [--apply | --discard] [--json]
+                           [--source "<connection>"] [--seed-dir <folder of TABLE.csv>] [--apply | --discard]
+                           [--via-modules] [--json]
 ```
 
 Executes a reviewed plan directory into a NEW local Firebird database. Without `--apply` it is a dry run: it checks the
@@ -85,6 +86,31 @@ target only when the journal says this plan created it and nothing discarded it 
 Constraint names Firebird made up (`INTEG_n`) are not replayed and not compared as facts (the new database numbers its
 own); their fact key is table, kind and columns (a CHECK: its source).
 
+## regen-build --via-modules (1.67, experimental, opt-in)
+
+With `--via-modules` the rows move through the data modules instead of the in-engine pump (everything else -- create,
+DDL files, sequences, identities, statistics, regen-verify -- stays in the engine). `modules\dl-data-firebird.exe` (beside
+`drag-lint.exe`) reads the source in ONE read-only SNAPSHOT transaction and a second instance writes the target: one
+prepared insert per row, one REAL commit per batch of 1000 rows, so a crash loses at most the open batch. The target
+module writes only into a database whose `RDB$DESCRIPTION` carries THIS plan's INCOMPLETE mark (written by the build
+before the load); anything else is `E_TARGET_NOT_JOB_OWNED`. Seed tables go through `modules\dl-data-csv.exe` when it
+is installed, otherwise through the in-engine reader (the journal says which). The engine closes its own attachments
+during the load (an embedded Firebird opens a file for one process) and the modules use the `fbclient.dll` the engine
+loaded. A module that is not installed is refused by name in the dry run.
+
+Journal lines added (the existing `LOAD` line is still written per table):
+
+```
+MODULE      role=sink|source|seed kind=firebird version=.. protocol=1 bitness=64 path=.. pid=..
+TABLE-BEGIN table=T source_rows=N columns=C order_by=ID
+BATCH       table=T batch=B rows=R rows_total=N chain=<sha-256 hex>     (after the target module committed it)
+TABLE-DONE  table=T rows=N batches=B chain=..
+```
+
+Without `--via-modules` nothing changed. The default flips in 1.68 once the in-engine and module builds of the owner's
+rehearsal set are equal (T-FB-PARITY: `tests\autotest\run_v167_PIPEMOD_fb.ps1`); `--resume` of an interrupted
+`--via-modules` build is not in 1.67 (the journal lines and the resumable row seam are).
+
 Rehearsal: a copy of the Firebird 4 sample database `employee.fdb`.
 ## Tests
 
@@ -94,3 +120,9 @@ Rehearsal: a copy of the Firebird 4 sample database `employee.fdb`.
   source -> plan -> a target built from the plan files -> verify 0 findings; positive controls (changed row, dropped
   index, dropped trigger, lower generator, duplicate row in a keyless table) each FOUND; the CLI verbs end to end.
 * regen-build (`tests\fieldrepo\regen\build\RegenBuildTests.dpr`): pure plan reader, pump, refusals, journal; live build on embedded FB4 with exact row counts, two positive controls, --discard, drop-column, seed, ARRAY refusal, INTEG_n, charset.
+  1.67: section J (the journaled pump and its resume rules over fakes); `DL_TEST_VIA_MODULES=thread|<dl-data-firebird.exe>`
+  runs the whole live section again through the modules (`run_v165_RG_B.ps1 -ViaModules`).
+* `tests\autotest\run_v167_PIPEMOD_fb.ps1` -- PipeModFirebirdTests: dl-data-firebird through the protocol (caps, list,
+  describe, count, ordered read with skip, the S2 write gate with positive control, zero-length / NULL BLOBs, VARCHAR
+  NONE, E_ROW rolls back one batch, truncate, the exe's hello) and T-FB-PARITY (in-engine vs --via-modules build of
+  one source: verify 0 on both, every table's module checksum equal; a changed value must differ).

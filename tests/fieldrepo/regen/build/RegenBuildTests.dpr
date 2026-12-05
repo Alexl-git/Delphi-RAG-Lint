@@ -52,7 +52,9 @@ uses
   DRagLint.FieldRepo.RegenVerifyFb in '..\..\..\..\src\sql\DRagLint.FieldRepo.RegenVerifyFb.pas',
   DRagLint.FieldRepo.RegenBuild in '..\..\..\..\src\sql\DRagLint.FieldRepo.RegenBuild.pas',
   DRagLint.FieldRepo.RegenBuildFb in '..\..\..\..\src\sql\DRagLint.FieldRepo.RegenBuildFb.pas',
-  DRagLint.CLI.RepoRegen in '..\..\..\..\src\cli\DRagLint.CLI.RepoRegen.pas';
+  DRagLint.CLI.RepoRegen in '..\..\..\..\src\cli\DRagLint.CLI.RepoRegen.pas',
+  DRagLint.PipeMod.RegenAdapter in '..\..\..\..\src\sql\DRagLint.PipeMod.RegenAdapter.pas',
+  PipeMod.Firebird.Driver in '..\..\..\..\src\tools\data-modules\firebird\PipeMod.Firebird.Driver.pas';
 
 const
   SEQ_SOURCE = 12;
@@ -75,6 +77,7 @@ var
   GDir: string;
   GFbLink: TFDPhysFBDriverLink;
   GLog: TStringList;
+  GViaModules: string;
 
 procedure Check(const pName: string; pOk: Boolean; const pDetail: string = '');
 begin
@@ -691,6 +694,43 @@ begin
   vOptions.SeedDir := pSeedDir;
   vOptions.Apply := pApply;
   vOptions.WrapSink := pWrap;
+  { 1.67 PIPEMOD-FB: DL_TEST_VIA_MODULES = 'thread' (the Firebird driver in-process, the real protocol over pipes) or the
+    path of dl-data-firebird.exe (out of process): every live check runs again through the data modules }
+  if GViaModules <> '' then
+  begin
+    vOptions.ViaModules := True;
+    vOptions.ModuleLink :=
+      function(const pKind: string): IPipeModLink
+      begin
+        if pKind <> PM_KIND_FIREBIRD then
+          Result := nil
+        else if GViaModules = 'thread' then
+          Result := PmThreadLink(FirebirdDriverFactory(), nil)
+        else
+          Result := PmProcessLink(GViaModules, pKind, nil);
+      end;
+  end;
+  GLog.Clear;
+  Result := RunRegenBuild(vOptions,
+    procedure(pLine: string)
+    begin
+      GLog.Add(pLine);
+    end);
+end;
+
+{ the parsed CLI flags as the verb maps them, WITHOUT the test's module link (so module discovery itself is tested) }
+function RunRepoRegenBuildArgs(const pArgs: TArray<string>): TRgBuildResult;
+var
+  vArgs: TRegenArgs;
+  vOptions: TRgBuildOptions;
+begin
+  vArgs := ParseRegenArgs(pArgs);
+  vOptions := Default(TRgBuildOptions);
+  vOptions.PlanDir := vArgs.PlanDir;
+  vOptions.Source := vArgs.Source;
+  vOptions.Target := vArgs.Target;
+  vOptions.Apply := vArgs.Apply;
+  vOptions.ViaModules := vArgs.ViaModules;
   GLog.Clear;
   Result := RunRegenBuild(vOptions,
     procedure(pLine: string)
@@ -770,6 +810,10 @@ begin
   vLoads := ParseBuildLoads(TFile.ReadAllText(TPath.Combine(vPlan, RG_FILE_LOAD)));
 
   vTarget := TPath.Combine(GDir, 'target.fdb');
+  vResult := RunRepoRegenBuildArgs(['--plan-dir', vPlan, '--source', Conn(vSource), '--target', Conn(vTarget), '--via-modules']);
+  Check('LVM0 --via-modules with no dl-data-firebird.exe beside the engine: refused by name (2), nothing created',
+    (vResult.ExitCode = EXIT_REFUSED) and vResult.Failed.Contains('dl-data-firebird.exe is not installed')
+    and not TFile.Exists(vTarget), vResult.Failed);
   vResult := Build(vPlan, Conn(vSource), Conn(vTarget), False);
   Check('L2 dry run: exit 0, no target, no journal, the steps listed', (vResult.ExitCode = EXIT_OK) and not TFile.Exists(vTarget)
     and (Journal(vPlan) = '') and GLog.Text.Contains('DRY RUN') and GLog.Text.Contains('step 20-tables.sql'), GLog.Text);
@@ -788,6 +832,18 @@ begin
   for var vTable in vResult.Tables do
     vSame := vSame and (vTable.Written = vTable.SourceRows) and (vTable.Written = vTable.PlanRows);
   Check('L5 the build reports written = snapshot = plan for each of 7 tables', vSame);
+  if GViaModules <> '' then
+  begin
+    vText := Journal(vPlan);
+    Check('LVM1 --via-modules: the journal names both modules (MODULE role=sink / role=source kind=firebird)',
+      vText.Contains(' MODULE role=sink kind=firebird ') and vText.Contains(' MODULE role=source kind=firebird '), vText);
+    vSame := True;
+    for var vLoad in vLoads do
+      if (vLoad.From = RG_FROM_SOURCE) and (vLoad.ExpectedRows > 0) then
+        vSame := vSame and vText.Contains(' BATCH table=' + vLoad.Table + ' batch=0 ') and
+          vText.Contains(' TABLE-DONE table=' + vLoad.Table + ' rows=' + IntToStr(vLoad.ExpectedRows) + ' ');
+    Check('LVM2 --via-modules: every loaded table has a BATCH line and a TABLE-DONE line with its row count', vSame, vText);
+  end;
   Check('L6 sequence G_ORD = the source value', ScalarOf(vTarget, 'SELECT GEN_ID(G_ORD, 0) FROM RDB$DATABASE') = SEQ_SOURCE);
   vOther := TPath.Combine(GDir, 'target-copy.fdb');
   TFile.Copy(vTarget, vOther);
@@ -993,11 +1049,16 @@ begin
   Check('C4 regen-build without --target is refused (2)', RunRepoRegenBuild(ParseRegenArgs(['--plan-dir', 'P'])) = EXIT_REFUSED);
   Check('C5 --discard with --apply is refused (2)', RunRepoRegenBuild(ParseRegenArgs(['--plan-dir', 'P', '--target', 'T',
     '--discard', '--apply'])) = EXIT_REFUSED);
+  Check('C6 --via-modules parses (1.67 PIPEMOD-FB); off by default', ParseRegenArgs(['--via-modules', '--apply']).ViaModules
+    and not vArgs.ViaModules);
 end;
 
 begin
   GDir := TPath.Combine(TPath.GetTempPath, 'drag-lint-regenbuild-' + TGUID.NewGuid.ToString);
   TDirectory.CreateDirectory(GDir);
+  GViaModules := GetEnvironmentVariable('DL_TEST_VIA_MODULES');
+  if GViaModules <> '' then
+    Writeln('INFO the live section runs --via-modules: ', GViaModules);
   GLog := TStringList.Create;
   try
     try
