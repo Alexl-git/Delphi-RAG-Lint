@@ -14,6 +14,10 @@
     proj\uCaseUse.pas       uses CaseMath:  power(...) / Power(...) / a param named power
     proj\uCaseOtherUse.pas  uses CaseOther: power(...) / POWER(...)
     proj\uCaseInherit.pas   TKid.dowork `inherited;` -> TBase.DoWork (FindChildSymbolByName)
+    lib\CaseTwinA.pas / lib\CaseTwinB.pas  TWIN_YES / TwinRun / TTwinBox and, in B, the same
+                        identifiers spelled in lower case (Winapi.Windows.IDYES beside
+                        System.UITypes.idYes in the real library)
+    proj\uCaseTwins.pas     uses both
 
     c1  `power(` in uCaseUse (uses CaseMath)  -> CaseMath.Power            (the INBOX repro)
     c2  `Power(` in uCaseUse, asked after `power` in the same run -> CaseMath.Power
@@ -28,6 +32,11 @@
     c8  purity: TKid.dowork's bare `inherited;` finds TBase.DoWork -- its facts equal the
         exact-case twin TKidExact.DoWork's, not "ancestor method outside this DB";
         c8b the twin itself never carries that witness (instrument)
+    c9-c11  WHICH SYMBOL WINS IS UNCHANGED when the exact spelling decides: TWIN_YES, TwinRun
+        and TTwinBox.Go still bind to CaseTwinA (the answer the exact-case lookup gave); the
+        lower-case twins only take part when the exact spelling gives no answer. These pass
+        on the base engine and failed on the first cut of the fix (every spelling at once:
+        two visible twins -> ambiguous, or the later unit's twin).
 
   Every index run passes --db; no real project DB is touched. Run from a NEUTRAL CWD, pwsh 7.
 #>
@@ -96,6 +105,15 @@ try {
   $t2 = Invoke-Dl @('query', 'typecat', '--name', 'Shade', '--db', $lib)
   Check ($t1 -match 'shade: enum') "c7 typecat shade -> enum (got '$t1')"
   Check ($t2 -match 'Shade: enum') "c7b instrument: typecat Shade -> enum (got '$t2')"
+
+  $tq = 'select s.name, r.kind, r.name_text, coalesce(r.external_target, '''') from refs r join files f on f.id = r.file_id ' +
+        'left join symbols s on s.id = r.enclosing_symbol_id where f.path like ''%uCaseTwins.pas'''
+  $twins = @{}
+  foreach ($r in (Get-Rows $proj $tq)) { $twins["$([string]$r[0])|$([string]$r[1])|$([string]$r[2])"] = [string]$r[3] }
+  $t9 = [string]$twins['AnswerYes|read|TWIN_YES']; $t10 = [string]$twins['AnswerRun|read|TwinRun']; $t11 = [string]$twins['AnswerGo|call|Go']
+  Check ($t9 -ceq 'CaseTwinA.TWIN_YES') "c9 winner unchanged: TWIN_YES beside CaseTwinB.twin_yes -> CaseTwinA.TWIN_YES, the exact spelling (got '$t9')"
+  Check ($t10 -ceq 'CaseTwinA.TwinRun') "c10 winner unchanged: TwinRun beside CaseTwinB.twinrun -> CaseTwinA.TwinRun (got '$t10')"
+  Check ($t11 -ceq 'CaseTwinA.TTwinBox.Go') "c11 winner unchanged: ABox: TTwinBox beside CaseTwinB.ttwinbox -> CaseTwinA.TTwinBox.Go (got '$t11')"
 
   $facts = @{}
   $frows = Get-Rows $proj ('select s.qualified_name, coalesce(f.effect_summary, ''''), coalesce(f.effect_witness, '''') ' +
