@@ -17,7 +17,7 @@ ALTERs you no longer trust, or to get a clean file with fresh index statistics.
 
 | Verb | Reads | Writes | Exit |
 |---|---|---|---|
-| `repo regen-plan` | the repository; with `--source`, the source database in read-only SNAPSHOT transactions | the plan directory given by `--output` | 0 planned, 1 BLOCKED changes present, 2 refused |
+| `repo regen-plan` | the repository; with `--source`, the source database in read-only SNAPSHOT transactions | the plan directory given by `--output` | 0 plan written, 1 BLOCKED changes present, 2 refused |
 | `repo regen-build` | the plan directory; the source in ONE read-only snapshot | a NEW local database file; `journal.txt` and `dropped\` in the plan directory | 0 built and verified, 1 verify findings (dry run: BLOCKED in the plan), 2 refused or failed |
 | `repo regen-verify` | the plan directory; source and target, read only | nothing | 0 equal under the plan, 1 findings, 2 refused / error |
 

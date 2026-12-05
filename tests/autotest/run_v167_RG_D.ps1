@@ -8,7 +8,8 @@
      README.md and docs\AI-USAGE.md carry the verbs without "(internal)" / "experimental" and list regen-build among the
      repo subs; the wiki page is not marked internal.
   L  live, on a PRIVATE embedded Firebird 4 (lib\FirebirdEmbed.ps1; Providers = Engine13, local files only):
-       L1 POSITIVE CONTROL: a plan from the fixture DDL builds a NEW file A (--apply, exit 0) -- A plays the live database
+       L1 POSITIVE CONTROL: a plan from a small DDL (seed-fb --ddl) builds a NEW file A (--apply, exit 0); isql then
+          puts 2 + 2 rows into it -- A plays the live database
        L3 dry run of a plan whose source is A: exit 0, "DRY RUN", the target is NOT created
        L4 --apply onto a NEW file C: exit 0, verified 0 findings, and the owner's next steps are printed (backup,
           regen-verify --for-swap) with "never replaces"

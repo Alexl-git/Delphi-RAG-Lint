@@ -28,12 +28,12 @@
         {
           "name": "--source",
           "arg": "\"<connection>\"",
-          "summary": "the database whose data and procedural objects the new one takes; read in read-only snapshot transactions"
+          "summary": "the source database, only read (regen-plan and regen-verify: read-only snapshot transactions; regen-build: ONE read-only snapshot)"
         },
         {
           "name": "--seed-dir",
           "arg": "<folder of TABLE.csv>",
-          "summary": "tables loaded from TABLE.csv files instead of the source"
+          "summary": "folder of TABLE.csv files for the plan's seed tables, loaded instead of the source"
         },
         {
           "name": "--select",
@@ -51,7 +51,7 @@
         }
       ],
       "helpOrder": 133,
-      "help": ["  drag-lint repo regen-plan     (--repo <file> | --project <project file>) [--source \"<connection>\"] [--seed-dir <folder of TABLE.csv>] [--select <id,...|all>] --output <plan dir> [--json]   (1.64; reads the repository and, with --source, the source database in read-only snapshots: plans a NEW Firebird database from the repository's schema-8 facts and the source; writes a plan directory (DDL in gbak order, load map, report.txt, plan hash); a data-losing change is BLOCKED until selected by id; never writes a database; exit 0 planned, 1 BLOCKED present, 2 refused)"]
+      "help": ["  drag-lint repo regen-plan     (--repo <file> | --project <project file>) [--source \"<connection>\"] [--seed-dir <folder of TABLE.csv>] [--select <id,...|all>] --output <plan dir> [--json]   (1.64; reads the repository and, with --source, the source database in read-only snapshots: plans a NEW Firebird database from the repository's schema-8 facts and the source; writes a plan directory (DDL in gbak order, load map, report.txt, plan hash); a data-losing change is BLOCKED until selected by id; never writes a database; exit 0 plan written, 1 BLOCKED present, 2 refused)"]
     },
     {
       "type": "cli",
@@ -62,17 +62,17 @@
         {
           "name": "--plan-dir",
           "arg": "<plan dir>",
-          "summary": "the plan directory the target was built from (its plan hash is checked)"
+          "summary": "the plan directory regen-plan wrote (hash-checked; regen-build adds journal.txt and dropped\\)"
         },
         {
           "name": "--source",
           "arg": "\"<connection>\"",
-          "summary": "the source database, read only"
+          "summary": "the source database, only read (regen-plan and regen-verify: read-only snapshot transactions; regen-build: ONE read-only snapshot)"
         },
         {
           "name": "--target",
           "arg": "\"<connection>\"",
-          "summary": "the regenerated database, read only"
+          "summary": "regen-build: the NEW local file to create (an existing file, the source, a server / share / relative path are refused); regen-verify: the regenerated database, only read"
         },
         {
           "name": "--for-swap",
@@ -101,22 +101,22 @@
         {
           "name": "--plan-dir",
           "arg": "<plan dir>",
-          "summary": "the reviewed plan directory (hash-checked; journal.txt and dropped\\ are written into it)"
+          "summary": "the plan directory regen-plan wrote (hash-checked; regen-build adds journal.txt and dropped\\)"
         },
         {
           "name": "--target",
           "arg": "\"<connection of a NEW local file>\"",
-          "summary": "the database to create; an existing file, the source, a server / share / relative path are refused"
+          "summary": "regen-build: the NEW local file to create (an existing file, the source, a server / share / relative path are refused); regen-verify: the regenerated database, only read"
         },
         {
           "name": "--source",
           "arg": "\"<connection>\"",
-          "summary": "the plan's source database, read in ONE read-only snapshot"
+          "summary": "the source database, only read (regen-plan and regen-verify: read-only snapshot transactions; regen-build: ONE read-only snapshot)"
         },
         {
           "name": "--seed-dir",
           "arg": "<folder of TABLE.csv>",
-          "summary": "the CSV files of the plan's seed tables"
+          "summary": "folder of TABLE.csv files for the plan's seed tables, loaded instead of the source"
         },
         {
           "name": "--apply",
@@ -136,8 +136,7 @@
     },
     {
       "type": "workflow",
-      "doc": "docs\\wiki\\repo-regen-db.md",
-      "steps": ["Back the source up and prove it: `drag-lint repo backup --connection \"<source>\" --verify full`", "Capture the source's schema facts in the repository: `drag-lint repo seed-fb` (new repository) or `repo refresh-schema` (existing one), with `--apply`", "Plan: `drag-lint repo regen-plan --repo <file> --source \"<source>\" --output <plan dir>`; read report.txt; select a BLOCKED change only by its id", "Dry run: `drag-lint repo regen-build --plan-dir <plan dir> --source \"<source>\" --target \"Database=<new local file>;..\"` (writes nothing)", "Build: the same command with `--apply`; it ends with regen-verify (0 findings = equal) and prints the next owner steps", "Swap card: `drag-lint repo regen-verify --plan-dir <plan dir> --source \"<source>\" --target \"<new file>\" --for-swap`", "Swap by hand from the card (shutdown, final delta check, two renames, online, smoke test); drag-lint never replaces a database"]
+      "doc": "docs\\wiki\\repo-regen-db.md"
     }
   ],
   "audience": "both",
@@ -202,7 +201,7 @@
     "date": "2026-12-04",
     "by": "ENGINE",
     "build": "1.65.0-alpha",
-    "surfaceHash": "ebb2fa4df9bad7fa3c8c24aeee58b7308784ae7902f1896e9b1dc6b1c6537042"
+    "surfaceHash": "f0731dab5e59d2d33bf73e0e35bddd204c9180f34019a94578254f7736bdea18"
   },
   "tests": ["tests\\autotest\\run_v167_RG_D.ps1", "tests\\autotest\\run_fieldrepo_regen_plan.ps1", "tests\\autotest\\run_fieldrepo_regen_verify.ps1", "tests\\autotest\\run_regen_verify_exit_codes.ps1", "tests\\autotest\\run_v165_RG_B.ps1", "tests\\autotest\\run_v166_RG_C_legacy.ps1"]
 }
