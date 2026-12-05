@@ -16,6 +16,7 @@ type
   TDLT2m1Qe2Test = class
   strict private
     FRec: TC4Rec;
+    FSkip: string;  // non-empty: the machine has no Graphviz dot.exe, every check reports SKIP with this reason
   public
     /// <summary>Runs the whole script once.</summary>
     [SetupFixture] procedure SetupFixture;
@@ -112,6 +113,13 @@ begin
     Index('setup: index the fixture into the temp DB');
     // the 1.56 answer (cap 1) and its 1.55 spelling
     var Ask: TDLRunResult:= TTwinKit.Eng(Fx, ['ask', 'who-writes', '--target', Target, '--project', Proj, '--db', Db, '--cap', '1', '--plain', '--out-root', Bundles]);
+    if Ask.StdErr.Contains('Graphviz dot not found') then
+    begin
+      // 1.67 INT: no dot.exe on this machine (DRAGLINT_DOT unset, not on PATH, no %ProgramFiles%\Graphviz) -- a missing
+      // dependency, not a product failure: every check of this twin reports SKIP with the reason.
+      FSkip:= 'Graphviz dot.exe not found (set DRAGLINT_DOT or install Graphviz): ' + Ask.StdErr.Trim;
+      Exit;
+    end;
     var CapNote: string:= '(--cap 1; raise --cap to see them)';
     FRec.Add('setup: 1.56 answer has a CLI-style COMMAND and the cap note', (Ask.ExitCode = 0) and TRegEx.IsMatch(Ask.StdOut, '^COMMAND who-writes --target ', [roMultiLine]) and Ask.StdOut.Contains(CapNote), 'exit=' + IntToStr(Ask.ExitCode) + ' out=' + Ask.StdOut + ' err=' + Ask.StdErr);
     var New156: string:= Fx.P('new156.txt');
@@ -232,6 +240,11 @@ end;
 
 procedure TDLT2m1Qe2Test.M1Qe2Check(const pId: string);
 begin
+  if FSkip <> '' then
+  begin
+    Assert.Pass('SKIP: ' + FSkip);
+    Exit;
+  end;
   FRec.AssertCheck(pId);
 end;
 

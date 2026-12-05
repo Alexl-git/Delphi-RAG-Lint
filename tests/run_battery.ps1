@@ -234,6 +234,14 @@ param(
   # Previous-release engine for old-vs-new runners (see Resolve-OldEngine). Default: newest frozen C:\TEMP\rel-*.
   [string]$OldExe = ''
 )
+# 1.67 INT: the engine's last Graphviz step is %ProgramFiles%\Graphviz\bin\dot.exe (no developer path in the exe, TAILS167 R11).
+# The dev machines keep dot.exe under C:\Projects\GraphWiz: hand it to the engine (and every child it spawns) through
+# DRAGLINT_DOT when the caller set none. Without dot.exe the graph twins report SKIP with the reason, not FAIL.
+if (-not $env:DRAGLINT_DOT) {
+  $devDot = @('C:\Projects\GraphWiz\dot.exe') + @(Get-ChildItem 'C:\Projects\GraphWiz' -Directory -ErrorAction SilentlyContinue | ForEach-Object { Join-Path $_.FullName 'bin\dot.exe' }) |
+    Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+  if ($devDot) { $env:DRAGLINT_DOT = $devDot; Write-Host "NOTE: DRAGLINT_DOT unset -- using the dev Graphviz $devDot" }
+}
 
 # Guards run under pwsh 7: Windows PowerShell 5 dies on the engine's stderr banner (NativeCommandError under
 # ErrorActionPreference Stop, set by ~1000 runners). Refuse up front, not a wall of false FAILs (GD 148).
