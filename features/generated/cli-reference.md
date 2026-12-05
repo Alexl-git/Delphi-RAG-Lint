@@ -1341,6 +1341,7 @@ Described in:
 * [Lint rules: class and literal hygiene (locals, literals, DUnitX, Variant loops)](../../docs/wiki/v156-oob-rules.md)
 * [Declaration-section tidy-ups with a gated --fix](../../docs/wiki/v167-rc-f3.md)
 * [Index-backed form and call rules (RC-G4)](../../docs/wiki/v167-rc-g4.md)
+* [Four PRO-GAPS rules: suffixes, inline types, bitwise not, cast before Free](../../docs/wiki/v167-rc-p.md)
 * [Lint rule: weak TLS version (weak-tls-version)](../../docs/wiki/sonar-security-rules.md)
 
 ### lint-all

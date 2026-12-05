@@ -5374,6 +5374,45 @@
       }
     },
     {
+      "id": "v167-rc-p",
+      "title": "Four PRO-GAPS rules: suffixes, inline types, bitwise not, cast before Free",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "1.67.0-alpha",
+      "summary": "type-name-suffix, inline-declaration-explicit-type, explicit-bitwise-not, cast-before-free: OFF checks other Delphi analysers report",
+      "intro": "Four rules from the PRO-GAPS list (1.67 RC-P): attribute / helper name suffixes, untyped inline declarations (a style policy), not of a bare number literal, and a cast in front of Free on a class-typed operand. All OFF; no fixer.",
+      "wikiPage": "v167-rc-p",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --rule type-name-suffix"
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --rule inline-declaration-explicit-type"
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --rule explicit-bitwise-not"
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --rule cast-before-free"
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-05",
+        "by": "alexanderl",
+        "build": "1.66.0-alpha"
+      }
+    },
+    {
       "id": "gap-wave-rules",
       "title": "Gap-wave lint rules",
       "group": "linting",
@@ -21406,6 +21445,26 @@
         "wikiAnchor": "case-without-else"
       },
       {
+        "id": "rule.cast-before-free",
+        "title": "cast-before-free",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Free is TObject's own method (Destroy is virtual): the cast adds nothing -- a wrong hard cast is not checked, and `as` raises EInvalidCa... (bug-patterns, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule cast-before-free"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "cast-before-free"
+      },
+      {
         "id": "rule.catch-all-not-handled",
         "title": "catch-all-not-handled",
         "group": "linting",
@@ -24486,6 +24545,26 @@
         "wikiAnchor": "exhaustive-enum-case"
       },
       {
+        "id": "rule.explicit-bitwise-not",
+        "title": "explicit-bitwise-not",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "not <literal> is evaluated in the literal's own integer type (Integer / Cardinal / Int64), not in the type of the context -- write the t... (bug-patterns, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule explicit-bitwise-not"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "explicit-bitwise-not"
+      },
+      {
         "id": "rule.explicit-default-property-reference",
         "title": "explicit-default-property-reference",
         "group": "linting",
@@ -26204,6 +26283,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "inline-declaration-captured-by-anonymous"
+      },
+      {
+        "id": "rule.inline-declaration-explicit-type",
+        "title": "inline-declaration-explicit-type",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Inline declaration without a written type (var X := ..., for var I := ..., for var S in ..., const C = ...): the type is inferred from the... (structure, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule inline-declaration-explicit-type"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "inline-declaration-explicit-type"
       },
       {
         "id": "rule.inline-on-large-routine",
@@ -31104,6 +31203,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "type-name-prefix"
+      },
+      {
+        "id": "rule.type-name-suffix",
+        "title": "type-name-suffix",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Naming: an attribute class should end in Attribute (it is then written [Name] in an attribute list); a class or record helper should end in He... (naming, info)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule type-name-suffix"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "type-name-suffix"
       },
       {
         "id": "rule.ui-access-in-thread",

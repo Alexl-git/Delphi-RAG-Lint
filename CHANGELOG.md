@@ -27,6 +27,7 @@ breaking changes** until v2.0.
 - LINT (RC-G4): 4 index-backed rules, all OFF: dfm-input-control-on-form-root, explicit-default-property-reference, unused-guard-interface (CWE-667), dfm-component-unused (lint-all only). They read the project index and report nothing without one. Page v167-rc-g4.
 - LINT (RC-F3): consecutive-declaration-section, empty-declaration-section, legacy-initialization-section, uses-not-alphabetical (all OFF): four declaration-section hints with a lint --fix through the compile gate; the uses sort is risky + manual-only. Fixable rules 147 -> 151. Page v167-rc-f3.
 - LINT (RC-G5): three taint sinks on the interprocedural taint engine, all OFF: taint-format-string (CWE-134), taint-open-redirect (CWE-601), taint-regex-injection (CWE-1333; TRegEx.Escape / TPerlRegEx.EscapeRegExChars sanitize). Page v167-rc-g5. Known gap (1.68 extraction): a parameter-rooted member chain emits no ref rows, so a WebBroker / Indy request PARAMETER is silent for every taint rule.
+- LINT (RC-P, PRO-GAPS): 4 .scm rules, all OFF: type-name-suffix, inline-declaration-explicit-type, explicit-bitwise-not, cast-before-free (a field operand is typed only through the lint-all type oracle). Page v167-rc-p.
 
 ## v1.66.0-alpha -- 2026-12-05
 

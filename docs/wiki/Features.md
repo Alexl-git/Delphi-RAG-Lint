@@ -146,11 +146,11 @@ Find symbols, callers, callees, text and types in the index.
 
 Rules, autofix, suppression markers and project-wide checks.
 
-**586 rules. 151 have an auto-fix. 418 are on by default.** 459 are built-in checks; 127 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
+**590 rules. 151 have an auto-fix. 418 are on by default.** 459 are built-in checks; 131 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
 
 | Category | Rules | With auto-fix |
 |---|---:|---:|
-| bug-patterns | 205 | 48 |
+| bug-patterns | 207 | 48 |
 | complexity | 18 | 3 |
 | concurrency | 2 | - |
 | data-flow | 13 | 3 |
@@ -161,7 +161,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | firedac | 6 | 3 |
 | metrics | 8 | - |
 | modernize | 8 | 5 |
-| naming | 15 | 10 |
+| naming | 16 | 10 |
 | other | 20 | 4 |
 | platform | 16 | 4 |
 | policy | 6 | - |
@@ -170,10 +170,10 @@ Rules, autofix, suppression markers and project-wide checks.
 | resource-lifetime | 25 | 9 |
 | review-markers | 6 | 2 |
 | security | 44 | 2 |
-| structure | 30 | 12 |
+| structure | 31 | 12 |
 | style | 1 | - |
 | ui | 1 | 1 |
-| **Total** | **586** | **151** |
+| **Total** | **590** | **151** |
 
 | Feature | Surfaces | Status |
 |---|---|---|
@@ -216,6 +216,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Form-file data-binding rules](v151-dfm-binding-rules) | `lint` |  |
 | [Format Whole Project with YADF](Format-Whole-Project-with-YADF) | drag-lint > Format Whole Project with YADF...; `format`; `index` |  |
 | [Format with YADF](Format-with-YADF) | drag-lint > Format with YADF; `format` |  |
+| [Four PRO-GAPS rules: suffixes, inline types, bitwise not, cast before Free](v167-rc-p) | `lint`; `lint`; `lint`; `lint` |  |
 | [Gap-wave lint rules](gap-wave-rules) | `rules` |  |
 | [Global set in initialization and never freed (lint rule)](global-set-in-initialization-never-freed) | `lint-all` |  |
 | [Heavy work in an initialization section (lint rule)](heavy-initialization) | `lint-all` |  |
@@ -243,7 +244,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Lint rules: ambiguous uses, narrowing assignments, open abstracts, dead handlers](v156-oo-a-rules) | `lint`; `lint-all`; `lint-all`; `lint-all` |  |
 | [Lint rules: class and literal hygiene (locals, literals, DUnitX, Variant loops)](v156-oob-rules) | `lint-all`; `lint`; `lint`; `lint` |  |
 | [Lint rules: Single-precision Math calls and form-file smells](v156-math-dfm-rules) | `lint`; `lint`; `lint` |  |
-| [Lint rules](rules) | 586 rules, 151 fixable; `rules` |  |
+| [Lint rules](rules) | 590 rules, 151 fixable; `rules` |  |
 | [lint-project](lint-project) | `lint-project`; drag-lint > Code Quality > Project Structure Rules (god-class, layering...)... |  |
 | [lint-tree](lint-tree) | `lint-tree` |  |
 | [Lock order inversion rule](v156-lock-order-rule) | `lint-all` |  |

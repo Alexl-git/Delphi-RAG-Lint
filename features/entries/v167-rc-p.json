@@ -1,0 +1,39 @@
+{
+  "id": "v167-rc-p",
+  "title": "Four PRO-GAPS rules: suffixes, inline types, bitwise not, cast before Free",
+  "group": "linting",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "1.67.0-alpha",
+  "summary": "type-name-suffix, inline-declaration-explicit-type, explicit-bitwise-not, cast-before-free: OFF checks other Delphi analysers report",
+  "intro": "Four rules from the PRO-GAPS list (1.67 RC-P): attribute / helper name suffixes, untyped inline declarations (a style policy), not of a bare number literal, and a cast in front of Free on a class-typed operand. All OFF; no fixer.",
+  "wikiPage": "v167-rc-p",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint <file.pas> --rule type-name-suffix"
+    },
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint <file.pas> --rule inline-declaration-explicit-type"
+    },
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint <file.pas> --rule explicit-bitwise-not"
+    },
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint <file.pas> --rule cast-before-free"
+    }
+  ],
+  "audience": "both",
+  "verified": {
+    "date": "2026-12-05",
+    "by": "alexanderl",
+    "build": "1.66.0-alpha"
+  }
+}
