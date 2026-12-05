@@ -582,8 +582,8 @@ authoritative catalog; `rules\compliance.json` carries their CWE labels.
 | `registry-hklm-write` | platform | info | ON | built-in | Registry write below HKEY_LOCAL_MACHINE |
 | `writeln-in-gui-app` | platform | warning | ON | built-in | Write / WriteLn in a program without a console |
 | `contract-unit-declares-class` | policy | info | OFF | built-in | Contract unit (Intf / Interfaces / Contracts) declares a class |
-| `disallowed-dfm-property` | policy | warning | ON | built-in | Form-file property forbidden by the project policy table (disallowed.names entries starting dfm:) |
-| `file-header` | policy | hint | OFF | built-in | File does not start with the header from drag-lint-header.txt |
+| `disallowed-dfm-property` | policy | warning | ON | built-in | Form-file property forbidden by the project policy table (disallowed.dfm_properties, or disallowed.names entries starting dfm:) |
+| `file-header` | policy | hint | OFF | built-in | File does not start with the configured header (lint config key header, else drag-lint-header.txt) |
 | `boolean-assign-if` | refactoring | info | ON | `.scm` | if/else only assigns True and False to the same variable; assign the condition directly (V := Cond, or V := not Cond). |
 | `missing-begin-end` | refactoring | hint | OFF | `.scm` | The body of this if/else/for/while/with is a single statement without begin..end; bracket it so a later added statement stays inside the branch. |
 | `prefer-case` | refactoring | hint | OFF | `.scm` | An if/else-if chain compares the same name with three or more ordinal constants; a case statement states this directly. |

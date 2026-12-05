@@ -5157,7 +5157,7 @@
       "status": "shipped",
       "since": "1.51.0-alpha",
       "summary": "Six lint rules check the text .dfm beside a unit: bad data links, duplicate bindings, field-type mismatches, unreachable required fields",
-      "intro": "Read this when you want lint to check how datasets, data sources and data-aware controls are wired in a .dfm. Run `drag-lint lint <unit.pas>` or `lint-all`; the checks run for any unit that has a text form file beside it. Each rule is selectable with --rule; disallowed-dfm-property needs entries in the disallowed.names config list that start with dfm:.",
+      "intro": "Read this when you want lint to check how datasets, data sources and data-aware controls are wired in a .dfm. Run `drag-lint lint <unit.pas>` or `lint-all`; the checks run for any unit that has a text form file beside it. Each rule is selectable with --rule; disallowed-dfm-property needs entries in the disallowed.dfm_properties config list (Class.Property[=Value]); the older disallowed.names entries that start with dfm: keep working.",
       "wikiPage": "v151-dfm-binding-rules",
       "surfaces": [
         {
@@ -7706,7 +7706,7 @@
       "status": "shipped",
       "since": "1.51.0-alpha",
       "summary": "Six raw-text lint rules: bidi-control, invisible-char, control-char, todo-comment, file-header, hardcoded-string",
-      "intro": "Reads the bytes of a unit and its form file to find Trojan-Source characters, invisible characters, control characters, open TODO comments, a missing file header and text that belongs in a resourcestring.",
+      "intro": "Reads the bytes of a unit and its form file to find Trojan-Source characters, invisible characters, control characters, open TODO comments, a missing file header and text that belongs in a resourcestring. file-header takes its template from the lint config key header (text, lines array, or a file path relative to the config), else from drag-lint-header.txt.",
       "wikiPage": "text-rules",
       "surfaces": [
         {
@@ -23250,7 +23250,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "Form-file property forbidden by the project policy table (disallowed.names entries starting dfm:) (policy, warning)",
+        "summary": "Form-file property forbidden by the project policy table (disallowed.dfm_properties, or disallowed.names entries starting dfm:) (policy, warning)",
         "wikiPage": "rules",
         "surfaces": [
           {
@@ -24510,7 +24510,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "File does not start with the header from drag-lint-header.txt (policy, hint)",
+        "summary": "File does not start with the configured header (lint config key header, else drag-lint-header.txt) (policy, hint)",
         "wikiPage": "rules",
         "surfaces": [
           {

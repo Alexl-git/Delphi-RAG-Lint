@@ -1192,7 +1192,7 @@
     "version": "1.66.0-alpha"
   },
   "features/v151-dfmb-rules.md": {
-    "hash": "4a6154cb1e7bed7f1a7238561d5e5bae528ac8e97ee878a05cf6a403a2bf1e30",
+    "hash": "a71d223d522f5145f1f98cdef32905b390a830860706b3eff1342fff56ed4527",
     "version": "1.66.0-alpha"
   },
   "features/v151-ds-rules.md": {
@@ -1232,7 +1232,7 @@
     "version": "1.66.0-alpha"
   },
   "features/v151-txt-rules.md": {
-    "hash": "a16e7c821b35a9d9fc60c164f5eab96a8ee07d41d622a2a03f0981875c29f8fb",
+    "hash": "0f0a795112d94383fa3928afcf5fe43c38cc290488bfb4bebd6ebb2fd870787a",
     "version": "1.66.0-alpha"
   },
   "features/v151-typ-rules.md": {
@@ -1340,7 +1340,7 @@
     "version": "1.53.0-alpha"
   },
   "features/v154-dfm-form-rules.md": {
-    "hash": "67a5c200fd022efeff5a5a8cc4b116fab65e5c2b8a6878d3fd2ff97ebe20b1c6",
+    "hash": "946196aaa9f71f10484e85c11994429b106c0367dd163451a3e3c46a66b27536",
     "version": "1.66.0-alpha"
   },
   "features/v154-expr-rules.md": {
