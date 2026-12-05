@@ -17,6 +17,8 @@
   I* = the instrument.  A* = document ProjA (first writer).  B* = document ProjB: ProjA's notes
   survive (RED before the fix).  C* = ProjA again: ProjB's notes survive.  D* = fixed point.
   P* = positive controls: same-project reaping still removes what it should.  R1 = real-DB guard.
+  (No doc-drift check: lint --rule doc-drift reports 0 on these out-of-project units even for a
+  stale block document rewrites -- it could not fail here; see the lane report.)
 #>
 [CmdletBinding()]
 param(
