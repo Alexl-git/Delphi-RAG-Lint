@@ -102,6 +102,8 @@ uses
   , DRagLint.CLI.Coverage { v156 G51: import-coverage verb: own flags }
   , DRagLint.CLI.Sbom { v156 W2FRAME: sbom verb (lane SBOM-1): own flags }
   , DRagLint.CLI.Site { v160 FRAME: site verb (lane SITE): own flags }
+  , DRagLint.CLI.DataModule { v167 DATAMOD-1: datamodule verb (slice D1): own flags }
+  , DRagLint.Query.DfmRefs { v167 DATAMOD-1 G1: usages counts the .dfm properties that name a component }
   , DRagLint.CLI.HappensBefore { v156 W2FRAME: happens-before verb (lane HB4): own flags }
   , DRagLint.CLI.ChangedSince { v156 W2FRAME: lint-all --changed-since (lane VCS-1) }
   , DRagLint.Query.IdentWords { SelfTestIdentWords -- selftest ident-words (concept search, XERJ item 5) }
@@ -1038,7 +1040,7 @@ begin
   end;
   var SelfParsing:= MatchStr(Result.Command, ['ask', 'protocol', 'mcp-config', 'init', 'syntax-count', 'uses-recover',
     'metrics', 'sbom', 'happens-before', 'import-coverage' { v156 W2FRAME: DRagLint.CLI.Metrics / .Sbom / .HappensBefore },
-    'site' { v160 FRAME: DRagLint.CLI.Site }]);
+    'site' { v160 FRAME: DRagLint.CLI.Site }, 'datamodule' { v167 DATAMOD-1: DRagLint.CLI.DataModule }]);
   TManifestIO.QuietNoManifest:= SelfParsing or HasSwitch('--quiet') or JsonOutputRequested
     or not MatchStr(Result.Command, NO_MANIFEST_NOTE_VERBS); { GH #31: no lint rules, no lint warning }
   if SelfParsing then Exit;
@@ -11105,6 +11107,7 @@ var
   JEvents    : TJSONArray    ;
   JRaises    : TJSONArray    ; { 1.36.0 raise / raise-expr / reraise rows }
   JHandles   : TJSONArray    ; { 1.36.0 handle / handle-all rows }
+  JDfm       : TJSONArray    ; { v167 DATAMOD-1 G1: .dfm properties that name the component }
   JImpact    : TJSONArray    ;
 
   procedure AddRefRow(AArr: TJSONArray; const AFile: string; ALine, ACol: Integer; const AResolution, AAccess: string);
@@ -11275,6 +11278,7 @@ begin
   JEvents:= TJSONArray.Create; JImpact:= TJSONArray.Create;
   JRaises := TJSONArray.Create;
   JHandles:= TJSONArray.Create;
+  JDfm    := TJSONArray.Create;
   { Attach the arrays to JRoot BEFORE the loop, not after it, so JRoot owns
     them on every path -- including the stale-db refusal below, which leaves
     the loop early. Attached-then-filled is fine: AddPair keeps the reference
@@ -11295,6 +11299,7 @@ begin
   JRoot.AddPair('events'      , JEvents);
   JRoot.AddPair('raises'      , JRaises);
   JRoot.AddPair('handles'     , JHandles);
+  JRoot.AddPair('dfm_bindings', JDfm   ); { v167 DATAMOD-1 G1 }
   JRoot.AddPair('impact'      , JImpact);
   var JDbs: TJSONArray:= TJSONArray.Create;
   JRoot.AddPair('databases', JDbs); { 1.52 FUSCOPE: what the scope read }
@@ -11343,6 +11348,17 @@ begin
 
       for R in Refs do AddRefRow(GroupFor(R, Decls), Store.GetFilePath(R.FileId), R.StartLine, R.StartCol, R.Resolution, R.AccessMode);
 
+      { v167 DATAMOD-1 G1: the .dfm properties that name the component (DataSet = dmMain.qryCust). Scope symbol
+        keeps the components the bound declarations declare; a symbol scope that bound nothing adds none. }
+      if (Scope <> usSymbol) or (Length(Decls) > 0) then
+      begin
+        var DfmScope: TArray<string>:= nil;
+        if Scope = usSymbol then
+          for S in Decls do DfmScope:= DfmScope + [Store.GetFilePath(S.FileId)];
+        for var B: TDfmBinding in DfmBindingsOf((Store as TSQLiteSymbolStore).GetConnection, QueryName, DfmScope) do
+          JDfm.AddElement(DfmBindingJson(B));
+      end;
+
       { GitHub #14 follow-up (1.52): a routine walks its RESOLVED callers, as impact does; a type or
         variable keeps the by-name walk. }
       var WideLevels: TArray<TImpactLevel>:= nil;
@@ -11387,6 +11403,7 @@ begin
         CapGroup('types'        , JTypes , JTotals);
         CapGroup('attributes'   , JAttrs , JTotals);
         CapGroup('events'       , JEvents, JTotals);
+        CapGroup('dfm_bindings' , JDfm   , JTotals);
       end;
       Writeln(JRoot.Format(2));
     end
@@ -11399,11 +11416,13 @@ begin
       Writeln(Format(
           '  reads: %d  writes: %d  calls: %d  types: %d  attributes: %d  events: %d  raises: %d  handles: %d',
           [JReads.Count, JWrites.Count, JCalls.Count, JTypes.Count, JAttrs.Count, JEvents.Count, JRaises.Count, JHandles.Count]));
+      { v167 DATAMOD-1 G1: its own line, so the counts line above keeps its shape }
+      if JDfm.Count > 0 then Writeln(Format('  dfm bindings: %d', [JDfm.Count]));
       if JImpact.Count > 0 then Writeln(Format('  impact (transitive): %d', [JImpact.Count]));
       { v156 IDX-U: wide / very-wide name every site (file:line:col), as --json does; narrow keeps the counts-only summary. }
       if (Width = 'wide') or (Width = 'very-wide') then
-        WriteUsageSites(['reads', 'writes', 'calls', 'types', 'attributes', 'events', 'raises', 'handles'],
-          [JReads, JWrites, JCalls, JTypes, JAttrs, JEvents, JRaises, JHandles]);
+        WriteUsageSites(['reads', 'writes', 'calls', 'types', 'attributes', 'events', 'raises', 'handles', 'dfm'],
+          [JReads, JWrites, JCalls, JTypes, JAttrs, JEvents, JRaises, JHandles, JDfm]);
     end;
     Result:= 0;
   finally
@@ -31087,6 +31106,7 @@ begin
     else if Args.Command = 'metrics'           then Result:= RunMetricsVerb { v156 W2FRAME: own flags, DRagLint.CLI.Metrics (lane MET-1) }
     else if Args.Command = 'site'              then Result:= RunSiteVerb { v160 FRAME: own flags, DRagLint.CLI.Site (lane SITE) }
     else if Args.Command = 'import-coverage'   then Result:= RunCoverageVerb { v156 G51: own flags, DRagLint.CLI.Coverage }
+    else if Args.Command = 'datamodule'        then Result:= RunDataModuleVerb { v167 DATAMOD-1: own flags, DRagLint.CLI.DataModule (slice D1) }
     else if Args.Command = 'sbom'              then Result:= RunSbomVerb { v156 W2FRAME: own flags, DRagLint.CLI.Sbom (lane SBOM-1) }
     else if Args.Command = 'happens-before'    then Result:= RunHappensBeforeVerb { v156 W2FRAME: own flags, DRagLint.CLI.HappensBefore (lane HB4) }
     else if Args.Command = 'migrate-reports'   then Result:= RunMigrateReportsVerb { literal: the docs-sync guard reads the dispatch by literal; = MIGRATE_REPORTS_VERB. v156 QE-3: own flags, DRagLint.CLI.MigrateReports }

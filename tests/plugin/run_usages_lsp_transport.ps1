@@ -101,7 +101,7 @@ try {
   [IO.File]::WriteAllText($replyFile, $reply, [Text.UTF8Encoding]::new($false))
 
   # ---- parity
-  $buckets = 'declarations','reads','writes','calls','types','attributes','events','raises','handles'
+  $buckets = 'declarations','reads','writes','calls','types','attributes','events','raises','handles','dfm_bindings'
   function Parity($a, $b) {
     $bad = @()
     foreach ($k in $buckets) { if (@($a.$k).Count -ne @($b.$k).Count) { $bad += "$k=$(@($a.$k).Count)/$(@($b.$k).Count)" } }
