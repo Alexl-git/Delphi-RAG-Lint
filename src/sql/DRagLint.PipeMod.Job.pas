@@ -29,7 +29,8 @@ unit DRagLint.PipeMod.Job;
 
    Cancel (3.7): Ctrl+C sets the cancel flag (a second Ctrl+C kills the host -- and with it every module, through
    their job objects). The relay notices it between frames, waits for the ack of a batch already sent, sends cancel to
-   both modules, journals CANCELLED and stops; a cancelled job resumes exactly like a crashed one. *)
+   both modules, journals CANCELLED and stops; a cancelled job resumes exactly like a crashed one. A maintenance
+   stand-down (`drag-lint stop-now --db <out dir>`, v167 TAILS167B B5) reaches the same path through PmSetCancelProbe. *)
 
 interface
 
@@ -326,6 +327,13 @@ procedure PmResetCancel;
 /// <param name="pInstall">True installs, False removes.</param>
 procedure PmCancelOnCtrlC(pInstall: Boolean);
 
+/// <summary>Registers a second cancel source that the relay polls beside the Ctrl+C flag (the CLI's maintenance
+/// stand-down, v167 TAILS167B B5); nil removes it.</summary>
+/// <param name="pProbe">Answers True once the run must stop. Called on the relay's thread between frames; once it has
+/// answered True the cancel flag is set, so it is not asked again.</param>
+/// <remarks>Process-wide, like the Ctrl+C flag; PmResetCancel does not remove it.</remarks>
+procedure PmSetCancelProbe(const pProbe: TFunc<Boolean>);
+
 implementation
 
 uses
@@ -366,6 +374,7 @@ const
 var
   GCancel: Integer;
   GCtrlLock: TCriticalSection;
+  GCancelProbe: TFunc<Boolean>;
 
 { ---- cancel ---- }
 
@@ -377,6 +386,16 @@ end;
 function PmCancelRequested: Boolean;
 begin
   Result := TInterlocked.CompareExchange(GCancel, 0, 0) <> 0;
+  if not Result and Assigned(GCancelProbe) and GCancelProbe() then
+  begin
+    TInterlocked.Exchange(GCancel, 1);
+    Result := True;
+  end;
+end;
+
+procedure PmSetCancelProbe(const pProbe: TFunc<Boolean>);
+begin
+  GCancelProbe := pProbe;
 end;
 
 function CtrlHandler(pCtrl: DWORD): BOOL; stdcall;
