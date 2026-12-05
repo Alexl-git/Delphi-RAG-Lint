@@ -118,6 +118,25 @@ begin
   end;
 end;
 
+{ A forward declaration (`TFoo = class;`) is a class row without ancestors: the id of the full declaration of the
+  same qualified name that has them, 0 when there is none. }
+function FullDeclarationOf(const AStore: ISymbolStore; AId: Int64): Int64;
+var
+  Q: TFDQuery;
+begin
+  Result:= 0;
+  Q:= OpenQuery(AStore, 'SELECT s2.id FROM symbols s1 JOIN symbols s2 ON s2.qualified_name = s1.qualified_name ' +
+    'AND s2.id <> s1.id AND s2.kind = s1.kind WHERE s1.id = :id ' +
+    'AND EXISTS (SELECT 1 FROM type_ancestors a WHERE a.symbol_id = s2.id) LIMIT 1');
+  try
+    Q.ParamByName('id').AsLargeInt:= AId;
+    Q.Open;
+    if not Q.Eof then Result:= Q.Fields[0].AsLargeInt;
+  finally
+    Q.Free;
+  end;
+end;
+
 { TFormClassWalker }
 
 constructor TFormClassWalker.Create(const AStore, ALibStore: ISymbolStore);
@@ -163,8 +182,11 @@ begin
   finally
     Q.Free;
   end;
+  var FullId: Int64:= 0;
+  if (Name <> '') and (Parent = '') and not SameText(Name, ROOT_CLASS) then FullId:= FullDeclarationOf(Store, AId);
   if Name = '' then Result:= tdUnknown
   else if SameText(Name, AAncestor) then Result:= tdYes
+  else if FullId <> 0 then Result:= WalkFrom(AInLib, FullId, AAncestor, AUses, ADepth + 1)
   else if Parent = '' then
     { no parent row: TObject itself, or a class with the implicit parent TObject }
     Result:= if SameText(Name, ROOT_CLASS) or not SameText(AAncestor, ROOT_CLASS) then tdNo else tdYes

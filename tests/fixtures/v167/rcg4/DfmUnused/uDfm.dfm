@@ -18,6 +18,7 @@ object frmDfm: TfrmDfm
     Width = 75
     Height = 25
     Caption = 'Go'
+    Action = actGo
     Images = ilIcons
     TabOrder = 1
   end
@@ -81,5 +82,33 @@ object frmDfm: TfrmDfm
     DataSet = dmData.qryShared
     Left = 380
     Top = 200
+  end
+  object cxGrid1: TcxGrid
+    Left = 8
+    Top = 196
+    Width = 320
+    Height = 96
+    TabOrder = 3
+    object cxGrid1DBTableView1: TcxGridDBTableView
+      object cxGrid1DBTableView1Column1: TcxGridDBColumn
+      end
+    end
+    object cxGrid1Level1: TcxGridLevel
+      GridView = cxGrid1DBTableView1
+    end
+  end
+  object alMain: TActionList
+    Left = 420
+    Top = 8
+    object actGo: TAction
+      Caption = 'Go'
+    end
+  end
+  object alUnused: TActionList
+    Left = 420
+    Top = 56
+    object actDead: TAction
+      Caption = 'Dead'
+    end
   end
 end

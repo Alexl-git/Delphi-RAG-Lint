@@ -122,6 +122,8 @@ const
   { G4.1 item 2: the input-control bases of the VCL and DevExpress. }
   INPUT_BASES: array[0..7] of string = ('TCustomEdit', 'TCustomComboBox', 'TCustomListBox', 'TCustomCheckBox',
     'TRadioButton', 'TCustomRadioGroup', 'TCommonCalendar', 'TcxCustomEdit');
+  { G4.1 item 3 (labels are no input class): DevExpress display / container classes that derive from TcxCustomEdit. }
+  NON_INPUT_BASES: array[0..3] of string = ('TcxCustomLabel', 'TcxCustomGroupBox', 'TcxCustomProgressBar', 'TcxCustomImage');
   { G4.4 item 2: objects of these bases belong to a control, a dataset, a collection or a menu. }
   OWNED_BASES: array[0..3] of string = ('TControl', 'TField', 'TCollectionItem', 'TMenuItem');
 
@@ -213,6 +215,15 @@ begin
     if AWalker.Descends(AClass, B, AUses) = tdYes then Exit(B);
 end;
 
+{ True unless AClass is proven to descend from none of ABases (a tdYes or a tdUnknown answers True). }
+function NotProvenNone(AWalker: TFormClassWalker; const AClass: string; const ABases: array of string;
+  const AUses: TArray<string>): Boolean;
+begin
+  for var B: string in ABases do
+    if AWalker.Descends(AClass, B, AUses) <> tdNo then Exit(True);
+  Result:= False;
+end;
+
 function CheckRootInput(const ACtx: TV151FileCtx): TArray<TLintFinding>;
 var
   Q        : TFDQuery;
@@ -251,7 +262,7 @@ begin
         var ObjName: string:= Q.Fields[0].AsString;
         var ObjClass: string:= Q.Fields[1].AsString;
         var Base: string:= FirstProvenBase(Walker, ObjClass, INPUT_BASES, UsesList);
-        if Base <> '' then
+        if (Base <> '') and not NotProvenNone(Walker, ObjClass, NON_INPUT_BASES, UsesList) then
           Found.Add(NewFinding(ACtx.Cfg, RULE_ROOT_INPUT, SEV_HINT,
             Spot(ACtx.DfmPath, DfmId, Q.Fields[2].AsInteger, Q.Fields[3].AsInteger, Length(ObjName)),
             Format('%s: %s (an input control, %s) sits directly on the form %s -- place it in a panel or group box ' +
@@ -681,18 +692,27 @@ type
     Col     : Integer;
   end;
 
-  { One G4.4 run over the project index. }
+  { One G4.4 run over the project index; the F* form fields hold the form file being checked. }
   TUnusedRun = class
   private
     FCtx      : TV151ProjectCtx;
     FWalker   : TFormClassWalker;
-    FUses     : TArray<string>;
-    FOwned    : TDictionary<string, TDescent>;
     FQualified: TDictionary<string, Boolean>;
     FLiterals : TDictionary<string, Boolean>;
+    FUses     : TArray<string>;
+    FRootClass: string;
+    FObjs     : TList<TFormObject>;
+    FEvents   : TDictionary<Integer, Boolean>;
+    FValues   : TDictionary<string, Boolean>;
+    FOwned    : TDictionary<string, TDescent>;
+    FControl  : TDictionary<string, Boolean>;
     procedure LoadNames(const ASql: string; ASuffixOnly: Boolean; ATarget: TDictionary<string, Boolean>);
+    procedure LoadForm(AFileId: Int64; const APath: string);
     function OwnedClass(const AClass: string): TDescent;
-    function CodeNames(const ARootClass: string; const AObj: TFormObject): Boolean;
+    function IsControl(const AClass: string): Boolean;
+    function CodeNames(const AObj: TFormObject): Boolean;
+    function UsedHere(AIndex: Integer): Boolean;
+    function SubtreeUsed(AIndex: Integer): Boolean;
     procedure CheckForm(AFileId: Int64; const APath: string; AOut: TList<TLintFinding>);
   public
     constructor Create(const ACtx: TV151ProjectCtx);
@@ -711,16 +731,24 @@ begin
   inherited Create;
   FCtx      := ACtx;
   FWalker   := TFormClassWalker.Create(ACtx.Store, ACtx.LibStore);
-  FOwned    := TDictionary<string, TDescent>.Create;
   FQualified:= TDictionary<string, Boolean>.Create;
   FLiterals := TDictionary<string, Boolean>.Create;
+  FObjs     := TList<TFormObject>.Create;
+  FEvents   := TDictionary<Integer, Boolean>.Create;
+  FValues   := TDictionary<string, Boolean>.Create;
+  FOwned    := TDictionary<string, TDescent>.Create;
+  FControl  := TDictionary<string, Boolean>.Create;
 end;
 
 destructor TUnusedRun.Destroy;
 begin
+  FControl.Free;
+  FOwned.Free;
+  FValues.Free;
+  FEvents.Free;
+  FObjs.Free;
   FLiterals.Free;
   FQualified.Free;
-  FOwned.Free;
   FWalker.Free;
   inherited Destroy;
 end;
@@ -737,6 +765,71 @@ begin
     begin
       var V: string:= if ASuffixOnly then LowSuffix(Q.Fields[0].AsString) else LowerCase(Q.Fields[0].AsString);
       if V <> '' then ATarget.AddOrSetValue(V, True);
+      Q.Next;
+    end;
+  finally
+    Q.Free;
+  end;
+end;
+
+{ Reads one form file: its objects in stream order, the objects that bind an event (item 2 (2): On<X>, also a
+  nested Properties.On<X>), every property value whole and as its suffix after the last '.' (item 2 (1)), and the
+  uses clause of the form unit (the class walker resolves the object classes against it). }
+procedure TUnusedRun.LoadForm(AFileId: Int64; const APath: string);
+var
+  Q: TFDQuery;
+begin
+  FObjs.Clear;
+  FEvents.Clear;
+  FValues.Clear;
+  FOwned.Clear;
+  FControl.Clear;
+  Q:= NewQuery(FCtx.Store, 'SELECT ordinal, symbol_id, name, class_name, obj_kind, depth, start_line, start_col ' +
+    'FROM dfm_objects WHERE file_id = :f ORDER BY ordinal');
+  try
+    Q.ParamByName('f').AsLargeInt:= AFileId;
+    Q.Open;
+    while not Q.Eof do
+    begin
+      var O: TFormObject;
+      O.Ordinal := Q.Fields[0].AsInteger;
+      O.SymbolId:= if Q.Fields[1].IsNull then 0 else Q.Fields[1].AsLargeInt;
+      O.Name    := Q.Fields[2].AsString;
+      O.ClsName := Q.Fields[3].AsString;
+      O.Kind    := Q.Fields[4].AsString;
+      O.Depth   := Q.Fields[5].AsInteger;
+      O.Line    := Q.Fields[6].AsInteger;
+      O.Col     := Q.Fields[7].AsInteger;
+      FObjs.Add(O);
+      Q.Next;
+    end;
+  finally
+    Q.Free;
+  end;
+  if (FObjs.Count < 2) or (FObjs[0].Depth <> 0) then Exit;
+  FRootClass:= FObjs[0].ClsName;
+  FUses:= UsesOf(FCtx.Store, FileIdOf(FCtx.Store, ChangeFileExt(APath, PAS_EXT)));
+  Q:= NewQuery(FCtx.Store, 'SELECT DISTINCT object_ordinal FROM dfm_properties WHERE file_id = :f ' +
+    'AND (name LIKE ''On%'' OR name LIKE ''%.On%'')');
+  try
+    Q.ParamByName('f').AsLargeInt:= AFileId;
+    Q.Open;
+    while not Q.Eof do
+    begin
+      FEvents.AddOrSetValue(Q.Fields[0].AsInteger, True);
+      Q.Next;
+    end;
+  finally
+    Q.Free;
+  end;
+  Q:= NewQuery(FCtx.Store, 'SELECT value_text FROM dfm_properties WHERE file_id = :f AND value_text <> ''''');
+  try
+    Q.ParamByName('f').AsLargeInt:= AFileId;
+    Q.Open;
+    while not Q.Eof do
+    begin
+      FValues.AddOrSetValue(LowerCase(Q.Fields[0].AsString), True);
+      FValues.AddOrSetValue(LowSuffix(Q.Fields[0].AsString), True);
       Q.Next;
     end;
   finally
@@ -763,9 +856,17 @@ begin
   FOwned.Add(LowerCase(AClass), Result);
 end;
 
+{ Proven to be a control (OWNED_BASES[0], TControl) as the current form unit sees the class. }
+function TUnusedRun.IsControl(const AClass: string): Boolean;
+begin
+  if FControl.TryGetValue(LowerCase(AClass), Result) then Exit;
+  Result:= FWalker.Descends(AClass, OWNED_BASES[0], FUses) = tdYes;
+  FControl.Add(LowerCase(AClass), Result);
+end;
+
 { Item 2 (3): code names the object -- a ref to its form-class field (or to the component symbol), or an
   unresolved ref of that name anywhere in the project (`with DM do qryX.Open`). }
-function TUnusedRun.CodeNames(const ARootClass: string; const AObj: TFormObject): Boolean;
+function TUnusedRun.CodeNames(const AObj: TFormObject): Boolean;
 var
   Q: TFDQuery;
 begin
@@ -774,7 +875,7 @@ begin
     'UNION ALL SELECT 1 FROM refs WHERE symbol_id = :sid ' +
     'UNION ALL SELECT 1 FROM refs WHERE name_text = :n2 COLLATE NOCASE AND symbol_id IS NULL LIMIT 1');
   try
-    Q.ParamByName('c').AsString    := ARootClass;
+    Q.ParamByName('c').AsString    := FRootClass;
     Q.ParamByName('n').AsString    := AObj.Name;
     Q.ParamByName('k').AsString    := KIND_FIELD;
     Q.ParamByName('sid').AsLargeInt:= AObj.SymbolId;
@@ -786,93 +887,57 @@ begin
   end;
 end;
 
+{ Item 2 (1)-(4) for one object: a form-file property links it (this file, or qualified from another form file),
+  it binds an event, a string literal names it, or code names it. }
+function TUnusedRun.UsedHere(AIndex: Integer): Boolean;
+begin
+  var O: TFormObject:= FObjs[AIndex];
+  var Low: string:= LowerCase(O.Name);
+  Result:= FValues.ContainsKey(Low) or FQualified.ContainsKey(Low) or FLiterals.ContainsKey(Low)
+    or FEvents.ContainsKey(O.Ordinal) or CodeNames(O);
+end;
+
+{ The object or an object nested in it is used: a used style keeps its repository, a used action its list. }
+function TUnusedRun.SubtreeUsed(AIndex: Integer): Boolean;
+begin
+  var Depth: Integer:= FObjs[AIndex].Depth;
+  var J: Integer:= AIndex;
+  while (J < FObjs.Count) and ((J = AIndex) or (FObjs[J].Depth > Depth)) do
+  begin
+    if UsedHere(J) then Exit(True);
+    Inc(J);
+  end;
+  Result:= False;
+end;
+
 procedure TUnusedRun.CheckForm(AFileId: Int64; const APath: string; AOut: TList<TLintFinding>);
 var
-  Q     : TFDQuery;
-  Objs  : TList<TFormObject>;
-  Events: TDictionary<Integer, Boolean>;
-  Values: TDictionary<string, Boolean>;
+  Chain: TList<Integer>;
 begin
-  Objs  := TList<TFormObject>.Create;
-  Events:= TDictionary<Integer, Boolean>.Create;
-  Values:= TDictionary<string, Boolean>.Create;
+  LoadForm(AFileId, APath);
+  if (FObjs.Count < 2) or (FObjs[0].Depth <> 0) then Exit;
+  { InControl[I]: an object between I and the root is a control -- I is a part of that control (a grid view,
+    column or level, a layout item, a ribbon tab) and belongs to the control's domain, like the control itself }
+  var InControl: TArray<Boolean>;
+  SetLength(InControl, FObjs.Count);
+  Chain:= TList<Integer>.Create;
   try
-    Q:= NewQuery(FCtx.Store, 'SELECT ordinal, symbol_id, name, class_name, obj_kind, depth, start_line, start_col ' +
-      'FROM dfm_objects WHERE file_id = :f ORDER BY ordinal');
-    try
-      Q.ParamByName('f').AsLargeInt:= AFileId;
-      Q.Open;
-      while not Q.Eof do
-      begin
-        var O: TFormObject;
-        O.Ordinal := Q.Fields[0].AsInteger;
-        O.SymbolId:= if Q.Fields[1].IsNull then 0 else Q.Fields[1].AsLargeInt;
-        O.Name    := Q.Fields[2].AsString;
-        O.ClsName := Q.Fields[3].AsString;
-        O.Kind    := Q.Fields[4].AsString;
-        O.Depth   := Q.Fields[5].AsInteger;
-        O.Line    := Q.Fields[6].AsInteger;
-        O.Col     := Q.Fields[7].AsInteger;
-        Objs.Add(O);
-        Q.Next;
-      end;
-    finally
-      Q.Free;
-    end;
-    if (Objs.Count < 2) or (Objs[0].Depth <> 0) then Exit;
-    FUses:= UsesOf(FCtx.Store, FileIdOf(FCtx.Store, ChangeFileExt(APath, PAS_EXT)));
-    FOwned.Clear;
-    { item 2 (2): objects that bind an event (On<X>, also a nested Properties.On<X>) }
-    Q:= NewQuery(FCtx.Store, 'SELECT DISTINCT object_ordinal FROM dfm_properties WHERE file_id = :f ' +
-      'AND (name LIKE ''On%'' OR name LIKE ''%.On%'')');
-    try
-      Q.ParamByName('f').AsLargeInt:= AFileId;
-      Q.Open;
-      while not Q.Eof do
-      begin
-        Events.AddOrSetValue(Q.Fields[0].AsInteger, True);
-        Q.Next;
-      end;
-    finally
-      Q.Free;
-    end;
-    { item 2 (1): every property value of this form file, whole and as its suffix after the last '.' }
-    Q:= NewQuery(FCtx.Store, 'SELECT value_text FROM dfm_properties WHERE file_id = :f AND value_text <> ''''');
-    try
-      Q.ParamByName('f').AsLargeInt:= AFileId;
-      Q.Open;
-      while not Q.Eof do
-      begin
-        Values.AddOrSetValue(LowerCase(Q.Fields[0].AsString), True);
-        Values.AddOrSetValue(LowSuffix(Q.Fields[0].AsString), True);
-        Q.Next;
-      end;
-    finally
-      Q.Free;
-    end;
-    var RootClass: string:= Objs[0].ClsName;
-    for var I: Integer:= 1 to Objs.Count - 1 do
+    Chain.Add(0);
+    for var I: Integer:= 1 to FObjs.Count - 1 do
     begin
-      var O: TFormObject:= Objs[I];
-      if not SameText(O.Kind, KIND_OBJECT) or (O.Depth < 1) then Continue;
-      var Low: string:= LowerCase(O.Name);
-      if Values.ContainsKey(Low) or FQualified.ContainsKey(Low) or FLiterals.ContainsKey(Low) then Continue;
-      var Bound: Boolean:= False;
-      var J: Integer:= I;
-      while (J < Objs.Count) and ((J = I) or (Objs[J].Depth > O.Depth)) and not Bound do
-      begin
-        Bound:= Events.ContainsKey(Objs[J].Ordinal);
-        Inc(J);
-      end;
-      if Bound or (OwnedClass(O.ClsName) <> tdNo) or CodeNames(RootClass, O) then Continue;
+      var O: TFormObject:= FObjs[I];
+      while (Chain.Count > 1) and (FObjs[Chain.Last].Depth >= O.Depth) do Chain.Delete(Chain.Count - 1);
+      var Parent: Integer:= Chain.Last;
+      InControl[I]:= (Parent > 0) and (InControl[Parent] or IsControl(FObjs[Parent].ClsName));
+      Chain.Add(I);
+      if not SameText(O.Kind, KIND_OBJECT) or InControl[I] or (OwnedClass(O.ClsName) <> tdNo) or SubtreeUsed(I) then
+        Continue;
       AOut.Add(NewFinding(FCtx.Cfg, RULE_DFM_UNUSED, SEV_HINT, Spot(APath, AFileId, O.Line, O.Col, Length(O.Name)),
         Format('%s: %s is not linked by any form-file property, binds no event, is named by no code and looked up ' +
-          'by no string (FindComponent) -- remove it from %s or wire it up.', [O.Name, O.ClsName, Objs[0].Name])));
+          'by no string (FindComponent) -- remove it from %s or wire it up.', [O.Name, O.ClsName, FObjs[0].Name])));
     end;
   finally
-    Values.Free;
-    Events.Free;
-    Objs.Free;
+    Chain.Free;
   end;
 end;
 

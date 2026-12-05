@@ -70,4 +70,15 @@ object frmRoot: TfrmRoot
       TabOrder = 1
     end
   end
+  object cxTextEdit1: TcxTextEdit
+    Left = 8
+    Top = 200
+    TabOrder = 6
+    Width = 121
+  end
+  object cxLabel1: TcxLabel
+    Left = 140
+    Top = 200
+    Caption = 'Code'
+  end
 end

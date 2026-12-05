@@ -111,9 +111,9 @@ Write-Host '== G4.1 dfm-input-control-on-form-root'
 $id = 'dfm-input-control-on-form-root'
 $db = Join-Path $Work 'RootInput.sqlite'
 $root = Join-Path $Work 'RootInput\uRoot.pas'
-$want = @('Edit1', 'Memo1', 'ComboBox1', 'CheckBox1' | ForEach-Object { Object-Line (Join-Path $Work 'RootInput\uRoot.dfm') $_ })
+$want = @('Edit1', 'Memo1', 'ComboBox1', 'CheckBox1', 'cxTextEdit1' | ForEach-Object { Object-Line (Join-Path $Work 'RootInput\uRoot.dfm') $_ })
 $got = Get-Lint $root $db @('--enable', $id)
-Check 'G4.1 fires on the four root input controls, nothing else (panel children, button, label silent)' (Same (Keys $got $id) $want) "got=$((Keys $got $id) -join ' ') want=$($want -join ' ')"
+Check 'G4.1 fires on the five root input controls, nothing else (panel children, button, label, TcxLabel silent)' (Same (Keys $got $id) $want) "got=$((Keys $got $id) -join ' ') want=$($want -join ' ')"
 $got = Get-Lint (Join-Path $Work 'RootInput\uFrame.pas') $db @('--enable', $id)
 Check 'G4.1 near-miss: an edit on a frame root is silent' ((Keys $got $id).Count -eq 0) "got=$((Keys $got $id) -join ' ')"
 $got = Get-Lint $root $db
@@ -166,9 +166,9 @@ foreach ($u in 'uDfm', 'uDm') {
     if ($l -match '^\s*(\w+)\s*:\s*\w+\s*;\s*\{\s*FIRE\s*\}') { $want += Object-Line (Join-Path $Work "DfmUnused\$u.dfm") $Matches[1] }
   }
 }
-Check 'G4.4 fixture names three FIRE objects' ($want.Count -eq 3) "want=$($want -join ' ')"
+Check 'G4.4 fixture names five FIRE objects' ($want.Count -eq 5) "want=$($want -join ' ')"
 $got = Get-LintAll 'DfmUnused' @('--enable', $id)
-Check 'G4.4 fires on qryOld, tmrIdle, qryLonely only (links, events, code refs, FindComponent, cross-form link, controls, fields silent)' (Same (Keys $got $id) $want) "got=$((Keys $got $id) -join ' ') want=$($want -join ' ')"
+Check 'G4.4 fires on qryOld, tmrIdle, alUnused, actDead, qryLonely only (links, events, code refs, FindComponent, cross-form link, used nested action, controls, grid parts, fields silent)' (Same (Keys $got $id) $want) "got=$((Keys $got $id) -join ' ') want=$($want -join ' ')"
 $got = Get-LintAll 'DfmUnused'
 Check 'G4.4 positive control: rule OFF -> 0' ((Keys $got $id).Count -eq 0) "got=$((Keys $got $id) -join ' ')"
 $got = Get-Lint (Join-Path $Work 'DfmUnused\uDfm.pas') (Join-Path $Work 'DfmUnused.sqlite') @('--enable', $id)
