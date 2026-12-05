@@ -32,7 +32,10 @@ if (Test-Path $WorkDir) { [IO.Directory]::Delete($WorkDir, $true) }
 New-Item -ItemType Directory $WorkDir -Force | Out-Null
 Copy-Item (Join-Path $PSScriptRoot '..\fixtures\cond_index') (Join-Path $WorkDir 'cond_index') -Recurse
 Copy-Item (Join-Path $PSScriptRoot '..\fixtures\cond_oracle') (Join-Path $WorkDir 'cond_oracle') -Recurse
-Push-Location $WorkDir   # no drag-lint.json above the work dir: only the explicit --db / --library-db count
+Push-Location $WorkDir   # only the explicit --db / --library-db count
+# The project_copies row is written by HAND (I5 / X9 control it); settings.conditionalCopies defaults to auto since
+# 1.67, which would select the same copy on its own and make the no-row controls (P2-P4, X9) unreachable: pin it off.
+[IO.File]::WriteAllText((Join-Path $WorkDir '.drag-lint.json'), '{ "settings": { "conditionalCopies": "off" } }', [Text.Encoding]::ASCII)
 
 # ---- a hand writer for project_copies: sqlite3.dll beside the engine (drag-lint sql is read-only) ----
 if (-not ('CondOracleSqlite' -as [type])) {
