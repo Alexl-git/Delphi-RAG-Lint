@@ -242,8 +242,6 @@ const
   RULE_TYPEMISM  = 'dfm-control-field-type-mismatch';
   RULE_REQUIRED  = 'dfm-required-field-without-control';
   RULE_DISALLOW  = 'disallowed-dfm-property';
-  /// <summary>Prefix that marks a "disallowed"."names" entry as a form-file property policy.</summary>
-  POLICY_PREFIX  = 'dfm:';
   /// <summary>First bytes of a binary form file; such a file is not read.</summary>
   BINARY_FORM_MAGIC = 'TPF0';
 
@@ -963,11 +961,11 @@ var
   Pr: TDfmProp;
   Msg: string;
 begin
-  for E in ACfg.DisallowedNames do
+  { INBOX-151 #3: "dfm_properties" entries and the 'dfm:' entries of "names", prefix removed }
+  for E in ACfg.DfmPolicyEntries do
   begin
-    if not StartsText(POLICY_PREFIX, E.Name) then Continue;
     if (Length(E.Exempt) > 0) and TLintConfig.MatchesAnyGlob(AFile, E.Exempt) then Continue;
-    Body:= Trim(Copy(E.Name, Length(POLICY_PREFIX) + 1, MaxInt));
+    Body:= E.Name;
     ValPat:= '';
     P:= Pos('=', Body);
     if P > 0 then

@@ -118,6 +118,7 @@ uses
   System.Classes
   , System.IOUtils
   , DRagLint.Core.Encoding
+  , DRagLint.Lint.Config { STROPT_HEADER }
   , DRagLint.V151.TXT.Support
   ;
 
@@ -135,7 +136,7 @@ begin
   ADecls.Add(V151Rule('todo-comment', 'other', 'hint',
     'Comment starts with an open-work marker (TODO, FIXME)', False));
   ADecls.Add(V151Rule('file-header', 'policy', 'hint',
-    'File does not start with the header from drag-lint-header.txt', False));
+    'File does not start with the configured header (lint config key header, else drag-lint-header.txt)', False));
   ADecls.Add(V151Rule('hardcoded-string', 'other', 'hint',
     'String literal with text for people in a statement: use a resourcestring', False));
 end;
@@ -179,7 +180,7 @@ begin
       if ACtx.Wants('todo-comment') or ACtx.Wants('hardcoded-string') then
         TxtScanText(Src, AFilePath, ACtx.Wants('todo-comment'), ACtx.Wants('hardcoded-string'), Found);
       if ACtx.Wants('file-header') then
-        TxtCheckHeader(Src, AFilePath, Found);
+        TxtCheckHeader(Src, AFilePath, ACtx.Cfg.StringOption(STROPT_HEADER, ''), ACtx.Cfg.ConfigDir, Found);
     end;
     Result:= Found.ToArray;
   finally
