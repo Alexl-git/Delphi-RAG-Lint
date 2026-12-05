@@ -1,0 +1,21 @@
+program dl_data_csv;
+
+{$APPTYPE CONSOLE}
+
+{ drag-lint 1.67 lane PIPEMOD-CSV (SPEC-PIPEMOD section 8.3): dl-data-csv.exe, the CSV data module (Win64). It reads a
+  folder of UTF-8 CSV files in the regeneration seed dialect (export.json beside them restores the column types) and
+  writes a NEW, job-owned folder (write-new: one batch = append + FlushFileBuffers + the committed length recorded in
+  .dl-data-job). No arguments = protocol dl-data 1 on stdio; arguments = the standalone CLI (list / describe /
+  export / import --new). }
+
+uses
+  DRagLint.PipeMod.Protocol in '..\..\..\pipemod\DRagLint.PipeMod.Protocol.pas',
+  DRagLint.PipeMod.Wire in '..\..\..\pipemod\DRagLint.PipeMod.Wire.pas',
+  DRagLint.PipeMod.Driver in '..\..\..\pipemod\DRagLint.PipeMod.Driver.pas',
+  DRagLint.PipeMod.CsvText in '..\..\..\pipemod\DRagLint.PipeMod.CsvText.pas',
+  DRagLint.PipeMod.ModuleMain in '..\..\..\pipemod\DRagLint.PipeMod.ModuleMain.pas',
+  PipeMod.Csv.Driver in 'PipeMod.Csv.Driver.pas';
+
+begin
+  ExitCode := RunModule(CsvDriverFactory());
+end.
