@@ -84,6 +84,7 @@ implementation
 
 uses
   System.RegularExpressions
+  , System.Math
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.V151.CMP.Support
   , DRagLint.V165.RCA
@@ -94,7 +95,6 @@ const
   SEV_WARNING = 'warning';
   SEV_HINT = 'hint';
   RX_OPTS = [roIgnoreCase];
-  ALT_END = #1;
   RX_LITERAL = '^''((?:[^'']|'''')+)''$';
   RX_LITERAL_ANY = '^''((?:[^'']|'''')*)''$';
   RX_WRAPPED = '^(?:TEncoding\s*\.\s*\w+\s*\.\s*GetBytes|BytesOf|AnsiToBytes|RawByteString|UTF8Encode)\s*\(\s*(.+?)\s*\)$';
@@ -112,13 +112,74 @@ const
   MSG_REGEX = 'The regular expression %s repeats a repeated group (or a group with two identical alternatives): a failing match backtracks exponentially (ReDoS, CWE-1333) -- make the inner part unambiguous or use an atomic group (?>..)';
 
 type
-  { One regex group while the pattern scanner runs. }
-  TReGroup = record
-    Atomic: Boolean;
-    HasQuant: Boolean;
-    Cur: string;
-    Alts: string;
+  { The kind of one parsed regex item. }
+  TRxKind = (rxChars, rxGroup, rxZero);
+
+  { ASCII characters as two 64-bit halves, plus one flag that stands for every character above #127. }
+  TRxSet = record
+    Lo, Hi: UInt64;
+    Wide: Boolean;
   end;
+
+  { One parsed regex item: a character class, a group or a zero-width assertion, with its quantifier. }
+  TRxItem = record
+    Kind: TRxKind;
+    Chars: TRxSet;                  // rxChars: the class; rxGroup: every character any of its items can match
+    Alts: TArray<TArray<Integer>>;  // rxGroup: the alternatives as item indices
+    AltText: TArray<string>;        // rxGroup: the source text of each alternative (duplicate check)
+    Atomic: Boolean;                // (?>..)
+    MinZero: Boolean;               // * ? {0,..}: the item may match nothing
+    Repeats: Boolean;               // * + {n,m} with m > 1: more than one way to count
+    Unbounded: Boolean;             // * + {n,}
+    Possessive: Boolean;            // *+ ++ ?+ {..}+
+  end;
+
+  { One step of the path from a repeated group down to an inner repetition: the sequence and the item taken in it. }
+  TRxFrame = record
+    Seq: TArray<Integer>;
+    Pos: Integer;
+  end;
+
+  { FP-F4 (1.67): parses one pattern into items, then decides whether an unbounded repeated group can split the same
+    text into its iterations in more than one way. Owns its lists; one instance per pattern. }
+  TRxScan = class
+  private
+    FPat: string;
+    FPos: Integer;
+    FItems: TList<TRxItem>;
+    FFrames: TList<TRxFrame>;
+    function Add(const AItem: TRxItem): Integer;
+    function NewChars(const ASet: TRxSet): TRxItem;
+    function ParseAlts(out ATexts: TArray<string>): TArray<TArray<Integer>>;
+    function ParseGroup: Integer;
+    function ParseClass: TRxSet;
+    function ParseEscape(AInClass: Boolean; out AKind: TRxKind): TRxSet;
+    procedure ParseQuantifier(AIdx: Integer);
+    function Compatible(AIdx: Integer; const ASet: TRxSet): Boolean;
+    function PathCompatible(const ASet: TRxSet): Boolean;
+    function Walk(const ASeq: TArray<Integer>): Boolean;
+    function LoopIsAmbiguous(const AGroup: TRxItem): Boolean;
+  public
+    constructor Create(const APattern: string);
+    destructor Destroy; override;
+    function IsRedos: Boolean;
+  end;
+
+const
+  RX_ALL_BITS = High(UInt64);
+  RX_HALF = 64;
+  RX_ASCII_TOP = 127;
+  RX_POSIX_END = ':]';
+  RX_COUNT = '^\{(\d+)(,(\d*))?\}';
+  RX_HEX_BRACED = '^\{([0-9A-Fa-f]+)\}';
+  RX_HEX_PLAIN = '^([0-9A-Fa-f]{1,2})';
+  CH_BEL = 7;
+  CH_BS = 8;
+  CH_TAB = 9;
+  CH_LF = 10;
+  CH_FF = 12;
+  CH_CR = 13;
+  CH_ESC = 27;
 
 { The quantifier that starts at AIndex (1-based) in APattern.
   AUnbounded: star, plus or an open count; ARepeats: anything but a plain ? ; APossessive: followed by +; ALen: characters it takes. }
@@ -162,124 +223,416 @@ begin
     Inc(ALen);
 end;
 
-{ The alternatives of a group are kept in one string, each followed by ALT_END. }
-function HasDuplicate(const AAlts: string): Boolean;
+procedure SetAdd(var ASet: TRxSet; ACode: Integer);
+
 begin
-  Result := False;
-  var LAlts: TArray<string> := AAlts.Split([ALT_END]);
-  for var I: Integer := 0 to High(LAlts) do
-    for var J: Integer := I + 1 to High(LAlts) do
-      if (LAlts[I] <> '') and (LAlts[I] = LAlts[J]) then Exit(True);
+  if ACode > RX_ASCII_TOP then ASet.Wide := True
+  else if ACode < RX_HALF then ASet.Lo := ASet.Lo or (UInt64(1) shl ACode)
+  else ASet.Hi := ASet.Hi or (UInt64(1) shl (ACode - RX_HALF));
 end;
 
-/// <summary>Decides whether a regular expression has nested unbounded repetition or a repeated duplicate alternative.</summary>
-/// <param name="APattern">The pattern text (a decoded literal).</param>
-/// <returns>True when the pattern can backtrack catastrophically in the two shapes the rule knows.</returns>
-/// <remarks>Pure text scan, no regex engine run. Atomic groups and possessive quantifiers are never reported.</remarks>
-function RceRegexIsRedos(const APattern: string): Boolean;  // dl:ok cyclomatic-complexity@8708 -- REVIEWED 2026-12-03 v166 RC-E: one pass over the pattern that owns the group stack; splitting it would only pass the stack around
+procedure SetAddRange(var ASet: TRxSet; AFrom, ATo: Integer);
 begin
-  Result := False;
-  var LStack: TList<TReGroup> := TList<TReGroup>.Create;
-  try
-    LStack.Add(Default(TReGroup));
-    var I: Integer := 1;
-    var LLen: Integer := Length(APattern);
-    while I <= LLen do
-    begin
-      var C: Char := APattern[I];
-      var G: TReGroup := LStack[LStack.Count - 1];
-      if C = '\' then
-      begin
-        G.Cur := G.Cur + Copy(APattern, I, 2);
-        Inc(I, 2);
-      end
-      else if C = '[' then
-      begin
-        var J: Integer := I + 1;
-        if (J <= LLen) and (APattern[J] = '^') then Inc(J);
-        if (J <= LLen) and (APattern[J] = ']') then Inc(J);
-        while (J <= LLen) and (APattern[J] <> ']') do
-        begin
-          if APattern[J] = '\' then Inc(J);
-          Inc(J);
-        end;
-        G.Cur := G.Cur + Copy(APattern, I, J - I + 1);
-        I := J + 1;
-      end
-      else if C = '(' then
-      begin
-        LStack[LStack.Count - 1] := G;
-        var N: TReGroup := Default(TReGroup);
-        Inc(I);
-        if (I <= LLen) and (APattern[I] = '?') then
-        begin
-          N.Atomic := (I < LLen) and (APattern[I + 1] = '>');
-          if (I < LLen) and (APattern[I + 1] = '<') and (I + 2 <= LLen) and not CharInSet(APattern[I + 2], ['=', '!']) then
-            I := Pos('>', APattern, I) + 1
-          else
-            Inc(I, 2);
-        end;
-        LStack.Add(N);
-        Continue;
-      end
-      else if (C = ')') and (LStack.Count > 1) then
-      begin
-        G.Alts := G.Alts + G.Cur + ALT_END;
-        LStack.Delete(LStack.Count - 1);
-        var P: TReGroup := LStack[LStack.Count - 1];
-        var LRepeats: Boolean;
-        var LUnbounded: Boolean;
-        var LPossessive: Boolean;
-        var LQLen: Integer;
-        ReadQuantifier(APattern, I + 1, LRepeats, LUnbounded, LPossessive, LQLen);
-        if (not G.Atomic) and (not LPossessive) then
-        begin
-          if G.HasQuant and LUnbounded then Exit(True);
-          if LRepeats and HasDuplicate(G.Alts) then Exit(True);
-        end;
-        if LRepeats and not LPossessive then P.HasQuant := True;
-        P.Cur := P.Cur + '(' + StringReplace(G.Alts, ALT_END, '|', [rfReplaceAll]) + ')';
-        LStack[LStack.Count - 1] := P;
-        Inc(I, 1 + LQLen);
-        Continue;
-      end
-      else if C = '|' then
-      begin
-        G.Alts := G.Alts + G.Cur + ALT_END;
-        G.Cur := '';
-        Inc(I);
-      end
-      else if (C = '*') or (C = '+') or (C = '{') then
-      begin
-        var LRepeats: Boolean;
-        var LUnbounded: Boolean;
-        var LPossessive: Boolean;
-        var LQLen: Integer;
-        ReadQuantifier(APattern, I, LRepeats, LUnbounded, LPossessive, LQLen);
-        if LQLen = 0 then
-        begin
-          G.Cur := G.Cur + C;
-          Inc(I);
-        end
-        else
-        begin
-          if LRepeats and not LPossessive then G.HasQuant := True;
-          G.Cur := G.Cur + Copy(APattern, I, LQLen);
-          Inc(I, LQLen);
-        end;
-      end
-      else
-      begin
-        G.Cur := G.Cur + C;
-        Inc(I);
-      end;
-      LStack[LStack.Count - 1] := G;
-    end;
-  finally
-    LStack.Free;
+  for var C: Integer := AFrom to Min(ATo, RX_ASCII_TOP) do SetAdd(ASet, C);
+  if ATo > RX_ASCII_TOP then ASet.Wide := True;
+end;
+
+function SetAll: TRxSet;
+begin
+  Result.Lo := RX_ALL_BITS;
+  Result.Hi := RX_ALL_BITS;
+  Result.Wide := True;
+end;
+
+function SetUnion(const A, B: TRxSet): TRxSet;
+begin
+  Result.Lo := A.Lo or B.Lo;
+  Result.Hi := A.Hi or B.Hi;
+  Result.Wide := A.Wide or B.Wide;
+end;
+
+function SetMeets(const A, B: TRxSet): Boolean;
+begin
+  if ((A.Lo and B.Lo) or (A.Hi and B.Hi)) <> 0 then Exit(True);
+  Result := A.Wide and B.Wide;
+end;
+
+function SetIsEmpty(const A: TRxSet): Boolean;
+begin
+  Result := (A.Lo = 0) and (A.Hi = 0) and not A.Wide;
+end;
+
+{ Everything not in ASet; the wide flag is always set (a negated class matches every non-ASCII character). }
+function SetNot(const A: TRxSet): TRxSet;
+begin
+  Result.Lo := not A.Lo;
+  Result.Hi := not A.Hi;
+  Result.Wide := True;
+end;
+
+{ ASet with the other case of every ASCII letter added: the pattern may run with roIgnoreCase or (?i). }
+function SetFold(const A: TRxSet): TRxSet;
+begin
+  Result := A;
+  for var C: Integer := Ord('A') to Ord('Z') do
+  begin
+    var LPair: TRxSet := Default(TRxSet);
+    SetAdd(LPair, C);
+    SetAdd(LPair, C + Ord('a') - Ord('A'));
+    if SetMeets(A, LPair) then Result := SetUnion(Result, LPair);
   end;
 end;
 
+{ The class of one shorthand letter (d w s h v and their upper-case complements); False for any other letter. }
+function SetShorthand(ALetter: Char; out ASet: TRxSet): Boolean;
+begin
+  ASet := Default(TRxSet);
+  Result := True;
+  case ALetter of
+    'd', 'D': SetAddRange(ASet, Ord('0'), Ord('9'));
+    'w', 'W':
+      begin
+        SetAddRange(ASet, Ord('0'), Ord('9'));
+        SetAddRange(ASet, Ord('A'), Ord('Z'));
+        SetAddRange(ASet, Ord('a'), Ord('z'));
+        SetAdd(ASet, Ord('_'));
+        ASet.Wide := True;
+      end;
+    's', 'S':
+      begin
+        SetAddRange(ASet, CH_TAB, CH_CR);
+        SetAdd(ASet, Ord(' '));
+      end;
+    'h', 'H':
+      begin
+        SetAdd(ASet, CH_TAB);
+        SetAdd(ASet, Ord(' '));
+      end;
+    'v', 'V', 'R': SetAddRange(ASet, CH_LF, CH_CR);
+  else
+    Exit(False);
+  end;
+  if CharInSet(ALetter, ['D', 'W', 'S', 'H', 'V']) then ASet := SetNot(ASet);
+end;
+
+constructor TRxScan.Create(const APattern: string);
+begin
+  inherited Create;
+  FPat := APattern;
+  FPos := 1;
+  FItems := TList<TRxItem>.Create;
+  FFrames := TList<TRxFrame>.Create;
+end;
+
+destructor TRxScan.Destroy;
+begin
+  FFrames.Free;
+  FItems.Free;
+  inherited Destroy;
+end;
+
+function TRxScan.Add(const AItem: TRxItem): Integer;
+begin
+  Result := FItems.Add(AItem);
+end;
+
+function TRxScan.NewChars(const ASet: TRxSet): TRxItem;
+begin
+  Result := Default(TRxItem);
+  Result.Kind := rxChars;
+  Result.Chars := ASet;
+end;
+
+{ The escape whose backslash is at FPos; FPos moves past it. AKind is rxZero for an assertion (\b \A \z ..), else rxChars. }
+function TRxScan.ParseEscape(AInClass: Boolean; out AKind: TRxKind): TRxSet;
+begin
+  Result := Default(TRxSet);
+  AKind := rxChars;
+  Inc(FPos);
+  if FPos > Length(FPat) then
+  begin
+    SetAdd(Result, Ord('\'));
+    Exit;
+  end;
+  var C: Char := FPat[FPos];
+  Inc(FPos);
+  if SetShorthand(C, Result) then Exit;
+  if (not AInClass) and CharInSet(C, ['b', 'B', 'A', 'z', 'Z', 'G', 'K']) then
+  begin
+    AKind := rxZero;
+    Exit;
+  end;
+  if CharInSet(C, ['p', 'P', '1'..'9']) then
+  begin
+    var LProperty: Boolean := CharInSet(C, ['p', 'P']);
+    if LProperty and (FPos <= Length(FPat)) and (FPat[FPos] = '{') then
+      FPos := Max(FPos, Pos('}', FPat, FPos) + 1)
+    else if LProperty then Inc(FPos);
+    Exit(SetAll);
+  end;
+  if C = 'x' then
+  begin
+    var LHexRx: string := if (FPos <= Length(FPat)) and (FPat[FPos] = '{') then RX_HEX_BRACED else RX_HEX_PLAIN;
+    var M: TMatch := TRegEx.Match(Copy(FPat, FPos, MaxInt), LHexRx);
+    if M.Success then
+    begin
+      Inc(FPos, M.Length);
+      SetAdd(Result, StrToIntDef('$' + M.Groups[1].Value, 0));
+      Exit;
+    end;
+  end;
+  case C of
+    'n': SetAdd(Result, CH_LF);
+    'r': SetAdd(Result, CH_CR);
+    't': SetAdd(Result, CH_TAB);
+    'f': SetAdd(Result, CH_FF);
+    'e': SetAdd(Result, CH_ESC);
+    'a': SetAdd(Result, CH_BEL);
+    'b': SetAdd(Result, CH_BS);
+  else
+    SetAdd(Result, Ord(C));
+  end;
+end;
+
+{ The bracket class whose [ is at FPos; FPos moves past its ]. }
+function TRxScan.ParseClass: TRxSet;
+begin
+  Result := Default(TRxSet);
+  Inc(FPos);
+  var LNegate: Boolean := (FPos <= Length(FPat)) and (FPat[FPos] = '^');
+  if LNegate then Inc(FPos);
+  var LFirst: Boolean := True;
+  while (FPos <= Length(FPat)) and ((FPat[FPos] <> ']') or LFirst) do
+  begin
+    LFirst := False;
+    if (FPat[FPos] = '[') and (FPos < Length(FPat)) and (FPat[FPos + 1] = ':') and (Pos(RX_POSIX_END, FPat, FPos) > 0) then
+    begin
+      FPos := Pos(RX_POSIX_END, FPat, FPos) + Length(RX_POSIX_END);
+      Result := SetUnion(Result, SetAll);
+      Continue;
+    end;
+    if FPat[FPos] = '\' then
+    begin
+      var LKind: TRxKind;
+      Result := SetUnion(Result, ParseEscape(True, LKind));
+      Continue;
+    end;
+    var LCode: Integer := Ord(FPat[FPos]);
+    Inc(FPos);
+    if (FPos + 1 <= Length(FPat)) and (FPat[FPos] = '-') and (FPat[FPos + 1] <> ']') and (FPat[FPos + 1] <> '\') then
+    begin
+      SetAddRange(Result, LCode, Ord(FPat[FPos + 1]));
+      Inc(FPos, 2);
+    end
+    else
+      SetAdd(Result, LCode);
+  end;
+  if FPos <= Length(FPat) then Inc(FPos);
+  Result := if LNegate then SetNot(Result) else SetFold(Result);
+end;
+
+{ The quantifier after item AIdx, if any; FPos moves past it. A quantifier on an assertion is read and ignored. }
+procedure TRxScan.ParseQuantifier(AIdx: Integer);
+begin
+  if FPos > Length(FPat) then Exit;
+  var C: Char := FPat[FPos];
+  if not CharInSet(C, ['*', '+', '?', '{']) then Exit;
+  var LRepeats, LUnbounded, LPossessive: Boolean;
+  var LLen: Integer;
+  ReadQuantifier(FPat, FPos, LRepeats, LUnbounded, LPossessive, LLen);
+  if LLen = 0 then Exit;
+  var LItem: TRxItem := FItems[AIdx];
+  LItem.MinZero := (C = '*') or (C = '?') or ((C = '{') and TRegEx.Match(Copy(FPat, FPos, MaxInt), RX_COUNT).Groups[1].Value.Trim(['0']).IsEmpty);
+  LItem.Repeats := LRepeats;
+  LItem.Unbounded := LUnbounded;
+  LItem.Possessive := LPossessive;
+  if LItem.Kind <> rxZero then FItems[AIdx] := LItem;
+  Inc(FPos, LLen);
+end;
+
+{ The group whose ( is at FPos; FPos moves past its ). Lookarounds are zero-width items, (?flags) adds nothing (-1). }
+function TRxScan.ParseGroup: Integer;
+begin
+  var LItem: TRxItem := Default(TRxItem);
+  LItem.Kind := rxGroup;
+  Inc(FPos);
+  if (FPos <= Length(FPat)) and (FPat[FPos] = '?') then
+  begin
+    var LNext: Char := if FPos < Length(FPat) then FPat[FPos + 1] else #0;
+    var LThird: Char := if FPos + 1 < Length(FPat) then FPat[FPos + 2] else #0;
+    if LNext = '#' then
+    begin
+      FPos := Max(FPos, Pos(')', FPat, FPos) + 1);
+      Exit(-1);
+    end;
+    if CharInSet(LNext, ['=', '!']) or ((LNext = '<') and CharInSet(LThird, ['=', '!'])) then LItem.Kind := rxZero;
+    LItem.Atomic := LNext = '>';
+    var M: TMatch := TRegEx.Match(Copy(FPat, FPos, MaxInt), '^\?(?:[:>|=!]|<[=!]|P?<[^>]*>|''[^'']*''|[a-zA-Z-]*[:)])');
+    if not M.Success then Inc(FPos)
+    else if M.Value.EndsWith(')') then
+    begin
+      Inc(FPos, M.Length);
+      Exit(-1);
+    end
+    else Inc(FPos, M.Length);
+  end;
+  LItem.Alts := ParseAlts(LItem.AltText);
+  if FPos <= Length(FPat) then Inc(FPos);
+  for var LAlt: TArray<Integer> in LItem.Alts do
+    for var I: Integer in LAlt do LItem.Chars := SetUnion(LItem.Chars, FItems[I].Chars);
+  if LItem.Kind = rxZero then LItem.Chars := Default(TRxSet);
+  Result := Add(LItem);
+end;
+
+{ The alternatives from FPos up to the ) that closes them (not consumed) or the end of the pattern. }
+function TRxScan.ParseAlts(out ATexts: TArray<string>): TArray<TArray<Integer>>;
+begin
+  Result := nil;
+  ATexts := nil;
+  var LSeq: TArray<Integer> := nil;
+  var LStart: Integer := FPos;
+  while (FPos <= Length(FPat)) and (FPat[FPos] <> ')') do
+  begin
+    var C: Char := FPat[FPos];
+    var LIdx: Integer;
+    var LSet: TRxSet := Default(TRxSet);
+    if C = '|' then
+    begin
+      Result := Result + [LSeq];
+      ATexts := ATexts + [Copy(FPat, LStart, FPos - LStart)];
+      LSeq := nil;
+      Inc(FPos);
+      LStart := FPos;
+      Continue;
+    end;
+    if C = '(' then LIdx := ParseGroup
+    else if C = '[' then LIdx := Add(NewChars(ParseClass))
+    else if C = '\' then
+    begin
+      var LKind: TRxKind;
+      LSet := ParseEscape(False, LKind);
+      var LItem: TRxItem := NewChars(LSet);
+      LItem.Kind := LKind;
+      LItem.MinZero := LKind = rxZero;
+      LIdx := Add(LItem);
+    end
+    else if (C = '^') or (C = '$') then
+    begin
+      var LItem: TRxItem := Default(TRxItem);
+      LItem.Kind := rxZero;
+      LItem.MinZero := True;
+      Inc(FPos);
+      LIdx := Add(LItem);
+    end
+    else
+    begin
+      if C = '.' then LSet := SetAll else SetAdd(LSet, Ord(C));
+      Inc(FPos);
+      LIdx := Add(NewChars(SetFold(LSet)));
+    end;
+    if LIdx < 0 then Continue;
+    ParseQuantifier(LIdx);
+    LSeq := LSeq + [LIdx];
+  end;
+  Result := Result + [LSeq];
+  ATexts := ATexts + [Copy(FPat, LStart, FPos - LStart)];
+end;
+
+{ Item AIdx can match some (possibly empty) text made only of characters in ASet. }
+function TRxScan.Compatible(AIdx: Integer; const ASet: TRxSet): Boolean;
+begin
+  var LItem: TRxItem := FItems[AIdx];
+  if LItem.MinZero or (LItem.Kind = rxZero) then Exit(True);
+  if LItem.Kind = rxChars then Exit(SetMeets(LItem.Chars, ASet));
+  for var LAlt: TArray<Integer> in LItem.Alts do
+  begin
+    Result := True;
+    for var I: Integer in LAlt do
+      if not Compatible(I, ASet) then Result := False;
+    if Result then Exit;
+  end;
+  Result := False;
+end;
+
+{ Every item beside the path (FFrames) can be crossed with characters of ASet: the text a repetition of ASet takes can
+  also run from that repetition to the end of the loop body, round the loop and back. }
+function TRxScan.PathCompatible(const ASet: TRxSet): Boolean;
+begin
+  for var LFrame: TRxFrame in FFrames do
+    for var K: Integer := 0 to High(LFrame.Seq) do
+      if (K <> LFrame.Pos) and not Compatible(LFrame.Seq[K], ASet) then Exit(False);
+  Result := True;
+end;
+
+{ True when some repetition below ASeq (atomic groups and possessive items not entered) is ambiguous against the loop. }
+function TRxScan.Walk(const ASeq: TArray<Integer>): Boolean;
+begin
+  Result := False;
+  for var P: Integer := 0 to High(ASeq) do
+  begin
+    var LFrame: TRxFrame;
+    LFrame.Seq := ASeq;
+    LFrame.Pos := P;
+    FFrames.Add(LFrame);
+    try
+      var LItem: TRxItem := FItems[ASeq[P]];
+      if (LItem.Kind <> rxZero) and LItem.Repeats and (not LItem.Possessive) and (not SetIsEmpty(LItem.Chars)) and
+        PathCompatible(LItem.Chars) then Exit(True);
+      if (LItem.Kind = rxGroup) and (not LItem.Atomic) and (not LItem.Possessive) then
+        for var LAlt: TArray<Integer> in LItem.Alts do
+          if Walk(LAlt) then Exit(True);
+    finally
+      FFrames.Delete(FFrames.Count - 1);
+    end;
+  end;
+end;
+
+{ An unbounded loop AGroup is ambiguous when an inner repetition R can take a run of its own characters that could
+  equally be read as R ending, the rest of the body, the next iteration's start and R again (a+)+, (\w+\s?)*, ((a+)a)+.
+  A body whose repetitions are fenced off by characters they cannot take, (\.\w+)* or (\s*,\s*\w+)*, is linear. }
+function TRxScan.LoopIsAmbiguous(const AGroup: TRxItem): Boolean;
+begin
+  Result := False;
+  for var LAlt: TArray<Integer> in AGroup.Alts do
+    if Walk(LAlt) then Exit(True);
+end;
+
+function TRxScan.IsRedos: Boolean;
+begin
+  Result := False;
+  while FPos <= Length(FPat) do
+  begin
+    var LTexts: TArray<string>;
+    ParseAlts(LTexts);
+    if FPos <= Length(FPat) then Inc(FPos);
+  end;
+  for var LItem: TRxItem in FItems do
+  begin
+    if (LItem.Kind <> rxGroup) or LItem.Atomic or LItem.Possessive or (not LItem.Repeats) then Continue;
+    for var I: Integer := 0 to High(LItem.AltText) do
+      for var J: Integer := I + 1 to High(LItem.AltText) do
+        if (LItem.AltText[I] <> '') and (LItem.AltText[I] = LItem.AltText[J]) then Exit(True);
+    if LItem.Unbounded and LoopIsAmbiguous(LItem) then Exit(True);
+  end;
+end;
+
+/// <summary>Decides whether a regular expression has an ambiguous unbounded loop or a repeated duplicate alternative.</summary>
+/// <param name="APattern">The pattern text (a decoded literal).</param>
+/// <returns>True when the pattern can backtrack catastrophically in the two shapes the rule knows: an unbounded group
+/// whose inner repetition can also take the text around it in the loop body ((a+)+, (\w+\s?)*, ((a+)a)+), or a
+/// repeated group with two identical alternatives ((a|a)*).</returns>
+/// <remarks>Pure text scan, no regex engine run. Atomic groups and possessive quantifiers are never reported. FP-F4
+/// (1.67): a repeated group whose inner repetitions are fenced off by characters they cannot take ((\.\w+)*) is linear
+/// and is no longer reported (MEASURE-ON: 11 of 12 DL samples).</remarks>
+function RceRegexIsRedos(const APattern: string): Boolean;
+begin
+  var LScan: TRxScan := TRxScan.Create(APattern);
+  try
+    Result := LScan.IsRedos;
+  finally
+    LScan.Free;
+  end;
+end;
 type
   { One run of the rules over one unit. }
   TRce1Run = class
