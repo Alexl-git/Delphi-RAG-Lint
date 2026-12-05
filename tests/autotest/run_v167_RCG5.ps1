@@ -98,19 +98,20 @@ try {
   Check 'step-0: no near rule fires on a BAD line' ($nearHits.Count -eq 0) "got $($nearHits.Count)"
   Check 'step-0 positive control: format-argument-count fires on its literal line' ((At $nf 'format-argument-count' (LineOf 'near-control-argcount')).Count -eq 1)
   Check 'near-control line: no taint finding' (@($all | Where-Object { $_.start_line -eq (LineOf 'near-control-argcount') }).Count -eq 0)
-  foreach ($id in $ids) {
-    $one = @((Lint ($common + @('--rule', $id, '--enable', $id))) | Where-Object { $_.rule -like 'taint-*' })
-    Check "--rule $id narrows to $id" (($one.Count -gt 0) -and (@($one | Where-Object { $_.rule -ne $id }).Count -eq 0)) "got $(($one | ForEach-Object rule) -join ',')"
-  }
   $ctl = @((Lint ($common + @('--disable', ($ids -join ',')))) | Where-Object { $ids -contains $_.rule })
   Check 'positive control: the three ids disabled -> 0 findings' ($ctl.Count -eq 0) "got $($ctl.Count)"
   $rl = (& { $ErrorActionPreference = 'Continue'; & $exePath rules --json 2>$null }) -join "`n"
-  if ($rl -match 'taint-format-string') {
-    # INT has written the catalogue rows: the three ship OFF (PLAN-RULES-167 K2)
+  if ($rl -match '"taint-format-string"') {
+    # INT has written the RuleCatalog rows (lane catalog-rows.txt): --rule accepts the ids, and they ship OFF (K2)
+    foreach ($id in $ids) {
+      Check "rule listed: $id" ($rl -match ('"' + $id + '"'))
+      $one = @((Lint ($common + @('--rule', $id, '--enable', $id))) | Where-Object { $_.rule -like 'taint-*' })
+      Check "--rule $id narrows to $id" (($one.Count -gt 0) -and (@($one | Where-Object { $_.rule -ne $id }).Count -eq 0)) "got $(($one | ForEach-Object rule) -join ',')"
+    }
     $def = @((Lint $common) | Where-Object { $ids -contains $_.rule })
     Check 'default run: the three ids are OFF' ($def.Count -eq 0) "got $($def.Count)"
   } else {
-    Write-Host 'NOTE  catalogue rows not written yet (INT): default-OFF check skipped'
+    Write-Host 'NOTE  RuleCatalog rows not written yet (INT applies RuleCatalog-INT.patch): --rule and default-OFF checks skipped'
   }
 } finally { Pop-Location; try { [IO.Directory]::Delete($tmp, $true) } catch { } }
 Write-Host ("v167 RC-G5: {0} failure(s)" -f $fail)
