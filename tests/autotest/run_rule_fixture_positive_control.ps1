@@ -255,6 +255,10 @@ $OwnRunner = @{
     'catch-all-not-handled' = 'tests\autotest\run_v165_S2a_sonar2.ps1'
     'division-by-zero-flow' = 'tests\autotest\run_v165_S2b_divzflow.ps1'
     'variant-record-punning' = 'tests\autotest\run_v166_R5_variant_punning.ps1'
+    'dunitx-expected-exception-without-fail' = 'tests\autotest\run_v167_RCG3_rules.ps1'
+    'inline-declaration-captured-by-anonymous' = 'tests\autotest\run_v167_RCG3_rules.ps1'
+    'monitor-wait-not-in-loop' = 'tests\autotest\run_v167_RCG3_rules.ps1'
+    'raise-in-hash-or-tostring' = 'tests\autotest\run_v167_RCG3_rules.ps1'
 }
 function HasOwnRunner([string]$Id, [hashtable]$Map = $OwnRunner) {
   if (-not $Map.ContainsKey($Id)) { return $false }
