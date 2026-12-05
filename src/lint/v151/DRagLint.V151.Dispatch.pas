@@ -247,6 +247,7 @@ uses
   , DRagLint.V167.RCG4
   , DRagLint.V167.RCF3
   , DRagLint.V167.RCF2
+  , DRagLint.V167.RCF1
   ;
 
 type
@@ -372,7 +373,9 @@ begin
     Lane('RCG3',     TV167RCG3Rules.Catalog, TV167RCG3Rules.CheckFile, TV167RCG3Rules.CheckDfm, TV167RCG3Rules.CheckRawBytes, TV167RCG3Rules.CheckProject),
     Lane('RCG4',     TV167RCG4Rules.Catalog, TV167RCG4Rules.CheckFile, TV167RCG4Rules.CheckDfm, TV167RCG4Rules.CheckRawBytes, TV167RCG4Rules.CheckProject),
     Lane('RCF3',     TV167RCF3Rules.Catalog, TV167RCF3Rules.CheckFile, TV167RCF3Rules.CheckDfm, TV167RCF3Rules.CheckRawBytes, TV167RCF3Rules.CheckProject),
-    Lane('RCF2',     TV167RCF2Rules.Catalog, TV167RCF2Rules.CheckFile, TV167RCF2Rules.CheckDfm, TV167RCF2Rules.CheckRawBytes, TV167RCF2Rules.CheckProject)];
+    Lane('RCF2',     TV167RCF2Rules.Catalog, TV167RCF2Rules.CheckFile, TV167RCF2Rules.CheckDfm, TV167RCF2Rules.CheckRawBytes, TV167RCF2Rules.CheckProject),
+    // v167 lanes (1.67.0-alpha): same provider mechanism.
+    Lane('RCF1',     TV167RCF1Rules.Catalog, TV167RCF1Rules.CheckFile, TV167RCF1Rules.CheckDfm, TV167RCF1Rules.CheckRawBytes, TV167RCF1Rules.CheckProject)];
 end;
 
 procedure BuildDecls;

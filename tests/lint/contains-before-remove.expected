@@ -1,0 +1,12 @@
+# 37 bare call, 38 begin..end, 42 function key (reported, no fix), 43 expression key (reported, no fix).
+# Good: 59 plain Remove, 60 begin..end with a second statement, 65 else branch, 66 custom class, 67 if not, 68 different key.
+contains-before-remove 37
+contains-before-remove 38
+contains-before-remove 42
+contains-before-remove 43
+!contains-before-remove 59
+!contains-before-remove 60
+!contains-before-remove 65
+!contains-before-remove 66
+!contains-before-remove 67
+!contains-before-remove 68

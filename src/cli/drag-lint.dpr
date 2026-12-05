@@ -246,6 +246,8 @@ uses
   DRagLint.Fix.V166.AFA in '..\lint\fixers\DRagLint.Fix.V166.AFA.pas',
   DRagLint.Fix.V166.AFB in '..\lint\fixers\DRagLint.Fix.V166.AFB.pas',
   DRagLint.Fix.V167.RCF3 in '..\lint\fixers\DRagLint.Fix.V167.RCF3.pas',
+  DRagLint.V167.RCF1 in '..\lint\v167\DRagLint.V167.RCF1.pas',
+  DRagLint.Fix.V167.RCF1 in '..\lint\fixers\DRagLint.Fix.V167.RCF1.pas',
   DRagLint.V165.Sonar2 in '..\lint\v165\DRagLint.V165.Sonar2.pas',
   DRagLint.V166.R4 in '..\lint\v166\DRagLint.V166.R4.pas',
   DRagLint.V165.DivZeroFlow in '..\lint\v165\DRagLint.V165.DivZeroFlow.pas',
