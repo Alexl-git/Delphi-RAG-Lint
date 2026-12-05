@@ -2175,6 +2175,8 @@ begin
     WarnEvents(VWhere, 'the column has no field', pColumn.Events)
   else if pTable = '' then
     WarnEvents(VWhere, 'the column has no table', pColumn.Events)
+  else if IsDatasetHome(pTable) then // 1.67 TT-2: the columns of a home are stored, their event code is the 1.68 half
+    WarnEvents(VWhere, 'the column is on the dataset home ' + pTable + ': its event code is not stored yet', pColumn.Events)
   else if Length(pColumn.Events) > 0 then
     ReadEvents(pForm, pSource.Context, pColumn.Events, pColumn.Name, FactsOf(pTable, pField));
 end;

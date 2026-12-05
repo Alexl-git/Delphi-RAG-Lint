@@ -5,7 +5,8 @@ unit uTt2;
   UNITID), calculated (TOTAL), internal calculated (DOUBLED), lookup (UNITNAME, from qryUnits) and aggregate (SUMQ).
   tvX shows three of them (read-grid); tvNew and DBGrid1 have no column (write-grid); tvQry shows QTY of qryItems,
   a query with SQL only (the read-dfm resolver names its table), tvQry2 shows it with no column;
-  tvL shows memL, filled by CopyDataSet from qryItems. }
+  tvL shows memL, filled by CopyDataSet from qryItems. tvXNAME (home) and tvQryQTY (ITEMS) have an OnGetDisplayText:
+  1.67 stores the event code of a table column only (events of a home column: 1.68). }
 
 interface
 
@@ -60,6 +61,9 @@ type
   public
     /// <summary>Fills memL from qryItems (never called by the loader: the link is what read-dfm reads).</summary>
     procedure FillCopy;
+  published
+    procedure tvXNAMEGetDisplayText(Sender: TcxCustomGridTableItem; ARecord: TcxCustomGridRecord; var AText: string);
+    procedure tvQryQTYGetDisplayText(Sender: TcxCustomGridTableItem; ARecord: TcxCustomGridRecord; var AText: string);
   end;
 
 implementation
@@ -69,6 +73,16 @@ implementation
 procedure TfrmTt2.FillCopy;
 begin
   memL.CopyDataSet(qryItems);
+end;
+
+procedure TfrmTt2.tvXNAMEGetDisplayText(Sender: TcxCustomGridTableItem; ARecord: TcxCustomGridRecord; var AText: string);
+begin
+  AText := UpperCase(AText);
+end;
+
+procedure TfrmTt2.tvQryQTYGetDisplayText(Sender: TcxCustomGridTableItem; ARecord: TcxCustomGridRecord; var AText: string);
+begin
+  AText := '#' + AText;
 end;
 
 end.

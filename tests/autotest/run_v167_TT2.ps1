@@ -23,6 +23,8 @@
     G10 control: a schema-8 repository has no home: write-grid tvNew is the usage error of 1.66 (exit 2)
     G11 control: --table still wins over the home; stored columns (tvX) give the home as before
     G12 read-dfm: the row of tvL (memL, filled by CopyDataSet from qryItems) has the linked table ITEMS, as read-grid
+    G13 events are the 1.68 half: read-dfm does not store the event code of a home column (a warning says why); the
+        OnGetDisplayText of a table column is stored as before (positive control)
   Run: pwsh -File tests\autotest\run_v167_TT2.ps1 [-Exe <drag-lint.exe>] [-SkipCompile]
 #>
 [CmdletBinding()]
@@ -86,6 +88,9 @@ try {
   Check 'G2 control: the row of tvQry (a query on ITEMS) keeps TABLE_NAME=ITEMS' ($g2 -ceq 'insert DL_GRID_COLUMNS frmTt2|tvQry|tvQryQTY:  -> TABLE_NAME=ITEMS; FIELD_NAME=QTY; COLUMN_INDEX=0') "[$g2]"
   $g12 = Line $r 'insert DL_GRID_COLUMNS frmTt2|tvL|tvLQTY:'
   Check 'G12 read-dfm: the row of tvL (memL, filled by CopyDataSet from qryItems) has the linked table ITEMS' ((Has $r 'memL (TFDMemTable) -> ITEMS (via CopyDataSet qryItems)') -and ($g12 -ceq 'insert DL_GRID_COLUMNS frmTt2|tvL|tvLQTY:  -> TABLE_NAME=ITEMS; FIELD_NAME=QTY; COLUMN_INDEX=0')) "[$g12]`n$($r.Out)"
+  $h13 = Line $r 'insert DL_FIELDS_INFO @frmTt2.memX|NAME:'
+  $q13 = Line $r 'insert DL_FIELDS_INFO ITEMS|QTY:'
+  Check 'G13 events stay 1.68: the OnGetDisplayText of a home column is not stored (warning says why); a table column''s is (positive control)' ((Has $r 'warning: uTt2.dfm tvXNAME.OnGetDisplayText = tvXNAMEGetDisplayText: not stored (the column is on the dataset home @frmTt2.memX: its event code is not stored yet)') -and ($h13 -ne '') -and ($h13 -notmatch 'GRID_') -and ($q13 -match 'GRID_DISPLAYTEXT_BODY=')) "[$h13]`n[$q13]`n$($r.Out)"
   $a = ReadDfm $x $dfm @('--apply')
 
   # ---- read-grid ----

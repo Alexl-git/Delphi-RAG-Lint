@@ -26,6 +26,7 @@ object frmTt2: TfrmTt2
       object tvXNAME: TcxGridDBColumn
         Caption = 'Tool'
         DataBinding.FieldName = 'NAME'
+        OnGetDisplayText = tvXNAMEGetDisplayText
         Width = 120
       end
       object tvXTOTAL: TcxGridDBColumn
@@ -77,6 +78,7 @@ object frmTt2: TfrmTt2
       DataController.Summary.SummaryGroups = <>
       object tvQryQTY: TcxGridDBColumn
         DataBinding.FieldName = 'QTY'
+        OnGetDisplayText = tvQryQTYGetDisplayText
         Width = 60
       end
     end
