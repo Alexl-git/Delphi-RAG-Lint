@@ -15458,12 +15458,21 @@ end;
   so skipping the checkers manufactures them: `lint <file> --rule
   review-marker-unused` reported a live, correctly-hashed marker as unused and
   told the reader to delete it. A review-marker run therefore executes every
-  checker and is narrowed only at report time. }
+  checker and is narrowed only at report time.
+  1.67 TAILS167-LINT T2: EXCEPT the two marker rules that read the marker text alone
+  (MARKER_RULES_TEXT_ONLY: a malformed rule id, a missing / old REVIEWED stamp --
+  ApplyLineMarkers judges every well-formed marker for them, used or not). One of
+  them in a --rule list switched narrowing off for the WHOLE list: MEASURE-ON's
+  OFF-rule run (review-marker-reason-unreviewed is OFF) cost a full lint-all, 88 min
+  on drag-lint. Every other review-marker-* id, a future one included, still runs
+  every checker: that direction is slow, never wrong. }
 function LintNarrowRule(const ARule: string): string;
+const
+  MARKER_RULES_TEXT_ONLY: array[0..1] of string = ('review-marker-malformed', 'review-marker-reason-unreviewed');
 begin
   Result:= ARule;
   for var Id: string in ARule.Split([',']) do { v1511 B16: a lint-all --rule list too }
-    if StartsText('review-marker-', Trim(Id)) then Exit('');
+    if StartsText('review-marker-', Trim(Id)) and not MatchText(Trim(Id), MARKER_RULES_TEXT_ONLY) then Exit('');
 end;
 
 /// <summary>The OptedIn-gated project rules a `lint &lt;file&gt;` run on an index opts in: the ON ones
@@ -20735,8 +20744,11 @@ end; // function ManifestProjectFileForDb
 
   Precedence: --project (a .dpr/.dpk is mapped to its sibling .dproj); else the
   manifest section that owns the --db; else the _D-RAG convention, where
-  <dir>\_D-RAG\<base>.sqlite belongs to <dir>\<base>.dproj. There is NO default
-  database, so a bare `lint <file>` never reaches a project here. }
+  <dir>\_D-RAG\<base>.sqlite belongs to <dir>\<base>.dproj; else (1.67
+  TAILS167-LINT) the project the index recorded about itself -- what a COPY of an
+  index, in no manifest and in no _D-RAG, still knows (SchemaRules.
+  IndexRecordedProject). An explicit --project that does not exist resolves to ''.
+  There is NO default database, so a bare `lint <file>` never reaches a project here. }
 function IfdefProjectFile(const AArgs: TArgs; const ADbPath: string): string;
 var
   AnchorDir: string;
@@ -20752,9 +20764,60 @@ begin
         Result:= TPath.Combine(AnchorDir, ChangeFileExt(ExtractFileName(ADbPath), '.dproj'));
     end;
   end;
-  if Result = '' then Exit;
-  if not SameText(ExtractFileExt(Result), '.dproj') then Result:= ChangeFileExt(Result, '.dproj');
-  if TFile.Exists(Result) then Result:= ExpandFileName(Result) else Result:= '';
+  if Result <> '' then
+  begin
+    if not SameText(ExtractFileExt(Result), '.dproj') then Result:= ChangeFileExt(Result, '.dproj');
+    Result:= if TFile.Exists(Result) then ExpandFileName(Result) else '';
+  end;
+  if (Result = '') and (AArgs.ProjectPath = '') and (ADbPath <> '') then
+    Result:= IndexRecordedProject(ADbPath);
+end;
+
+type
+  { 1.67 TAILS167-LINT T1: the project-dependent rules a lint-all run wanted but could not run. }
+  TProjectRulesNotRun = record
+    Ids   : TArray<string>; { the rules, catalog order }
+    Reason: string;         { why, one clause }
+    Asked : Boolean;        { one of them was named by --rule, or is an OFF rule the config opts in }
+  end;
+
+{ The project-dependent rules (ifdef-undefined-symbol, platform-divergent-define, and the field repository's
+  repo-* / schema-* / lookup-* rules) this run wanted but cannot run, so that lint-all SAYS so instead of
+  reporting nothing for them: a copy of an index used to drop them silently (MEASURE-ON 1.67: 228 findings that
+  only --project showed). AProject is IfdefProjectFile's answer. '' -> every wanted one is listed. A project
+  without a readable field repository -> only the repository rules that were ASKED for: a default-ON schema rule on
+  a project that simply has no repository is not news on every run. "Wanted" is the run's own filter: the --rule
+  list when there is one, else the config over the catalog default. }
+function ProjectRulesNotRun(const AArgs: TArgs; const ACfg: TLintConfig; const AProject: string): TProjectRulesNotRun;
+const
+  REPO_RULE_PREFIXES: array[0..2] of string = ('repo-', 'schema-', 'lookup-');
+  FIELD_REPO_CATEGORY = 'field-repo';
+begin
+  Result:= Default(TProjectRulesNotRun);
+  var Listed: TArray<string>:= nil;
+  var Asked: string:= if AArgs.RuleList <> '' then AArgs.RuleList else AArgs.Rule;
+  for var Id: string in Asked.Split([','], TStringSplitOptions.ExcludeEmpty) do
+    Listed:= Listed + [Trim(Id)];
+  var RepoFile: string:= if AProject = '' then '' else LocateFieldRepository(AProject, '');
+  var NoRepo: Boolean:= (AProject <> '') and ((RepoFile = '') or not TFile.Exists(RepoFile));
+  Result.Reason:= if AProject = '' then
+      'no project resolves for this index (no --project, no manifest section, not in a _D-RAG folder, no program ' +
+      'file recorded); pass --project <file.dproj>'
+    else Format('no field repository is readable for the project %s', [ExtractFileName(AProject)]);
+  for var Info: TRuleInfo in TRuleCatalog.BuiltinRegistry do
+  begin
+    var IsRepo: Boolean:= SameText(Info.Category, FIELD_REPO_CATEGORY);
+    for var Prefix: string in REPO_RULE_PREFIXES do
+      if StartsText(Prefix, Info.Id) then IsRepo:= True;
+    if not (IsRepo or MatchText(Info.Id, [IFDEF_UNDEFINED_RULE_ID, PLATFORM_DIVERGENT_RULE_ID])) then Continue;
+    var Wanted: Boolean:= if Listed <> nil then MatchText(Info.Id, Listed) else ACfg.ShouldKeep(Info.Id, not Info.DefaultEnabled);
+    var Explicit: Boolean:= Wanted and ((Listed <> nil) or not Info.DefaultEnabled);
+    if Wanted and ((AProject = '') or (IsRepo and NoRepo and Explicit)) then
+    begin
+      Result.Ids:= Result.Ids + [Info.Id];
+      Result.Asked:= Result.Asked or Explicit;
+    end;
+  end;
 end;
 
 { The reindex command the naming autofix prints when the index is stale for
@@ -21611,6 +21674,11 @@ begin
   ASetup.Counts:= function(AId: string): Boolean begin Result:= LintRuleWants(Asked, [AId]) and Kept(AId); end;
 end;
 
+const
+  { 1.67 TAILS167-LINT T2: a lint-all --rule list naming more v151-lane ids than this runs the v151 dispatch
+    once, unnarrowed, instead of once per id (see DoLintAll). }
+  V151_PER_ID_MAX = 10;
+
 function DoLintAll(const AArgs: TArgs): Integer;
 var
   Dbs      : TArray<string>              ;
@@ -21970,6 +22038,11 @@ begin
     V151Runs:= nil;
     for var V151Id: string in Nr.Split([',']) do
       if MatchText(V151Id, V151Ids) then V151Runs:= V151Runs + [V151Id];
+    { 1.67 TAILS167-LINT T2: but every run re-makes the context and re-reads the bytes and the form of every
+      file, so past V151_PER_ID_MAX listed ids ONE unnarrowed pass is cheaper (the 139 OFF ids on YADF: the
+      per-id passes made the scan slot 3.4x slower). Same findings: main dispatch opts the --rule list in
+      (Enable), so every listed OFF rule still runs, and the report keeps the listed ids only (RuleList). }
+    if Length(V151Runs) > V151_PER_ID_MAX then V151Runs:= [''];
   end;
   if not AArgs.NoPreprocess then InstallLintIncludeContexts(Store, FilePaths, AArgs.ProjectPath);
   { PF E-LINTALL-SLOWER: which OFF flow passes this run keeps, read once for the per-file loop. }
@@ -22626,6 +22699,16 @@ begin
         LoadLintConfig(AArgs).PlatformDivergentAllow, nil, Store); { 150 PP: table-first directive scan }
     end;
   end;
+  { 1.67 TAILS167-LINT T1: a project-dependent rule that could not run is SAID, never dropped silently. Under a
+    JSON format only when it was asked for (--rule, or an OFF rule the config opts in): then it is failure
+    information and goes to stderr (LINTJSON-STDERR keeps a default run's stderr empty). Counted in the summary. }
+  var NotRun: TProjectRulesNotRun:= ProjectRulesNotRun(AArgs, Cfg, IfdefProjectFile(AArgs, ProjectDb));
+  if Length(NotRun.Ids) > 0 then
+  begin
+    var NotRunLine: string:= Format('lint-all: note: %d project rule(s) not run: %s -- %s',
+      [Length(NotRun.Ids), string.Join(', ', NotRun.Ids), NotRun.Reason]);
+    if NotRun.Asked then EmitStatusLine(AArgs, NotRunLine) else EmitNoteLine(AArgs, NotRunLine);
+  end;
   { Used-unit resolvability (used-unit-not-resolvable) }
   LintPhase('used-unit-resolvable');
   if LintRuleWants(Nr, ['used-unit-not-resolvable']) then
@@ -22764,16 +22847,20 @@ begin
     if SinceMessage <> '' then EmitNoteLine(AArgs, SinceMessage);
   end;
 
-  { Resolve output path: --output / --report, or lint-report-YYYYMMDD.txt beside --project, else beside
-    the DB. 1.52 SMALLS: the 148 IX "current directory" default littered whatever folder the caller
-    stood in (VS Code workspaces, repo roots); --report <path> is the escape hatch for a shared _D-RAG.
-    Guards: run_lintall_report_in_cwd_guard.ps1, run_output_encoding_written_files.ps1. }
+  { Resolve output path: --output / --report, else lint-report-YYYYMMDD.txt in <temp>\drag-lint\reports\<db base>\.
+    1.52 SMALLS: the 148 IX "current directory" default littered whatever folder the caller stood in (VS Code
+    workspaces, repo roots). 1.67 TAILS167-LINT T3: its replacement -- beside --project, else beside the DB --
+    wrote into the SOURCE TREE (MEASURE-ON: C:\Projects\DB\ORM3\CLIENT\lint-report-20261204.txt; the DB of a
+    project lives in its _D-RAG). A report goes where --output says, else to the temp folder; the summary line
+    names it. Guards: run_lintall_report_in_cwd_guard.ps1, run_output_encoding_written_files.ps1,
+    run_v167_TAILS167_LINT.ps1 (T3). }
   OutPath:= AArgs.Output;
   if OutPath = '' then
   begin
-    var BaseDir:= if AArgs.ProjectPath <> '' then ExtractFilePath(AArgs.ProjectPath)
-      else ExtractFilePath(ExpandFileName(ProjectDb));
-    OutPath:= TPath.Combine(BaseDir, 'lint-report-' + FormatDateTime('YYYYMMDD', NowLocal) + '.txt');
+    var ReportDir: string:= TPath.Combine(TPath.Combine(TPath.Combine(TPath.GetTempPath, 'drag-lint'), 'reports'),
+      ChangeFileExt(ExtractFileName(ProjectDb), ''));
+    TDirectory.CreateDirectory(ReportDir); { raises when the folder cannot be made: no silent report-less run }
+    OutPath:= TPath.Combine(ReportDir, 'lint-report-' + FormatDateTime('YYYYMMDD', NowLocal) + '.txt');
   end;
 
   { The default-disabled set, in three parts and no hand-written copies:
@@ -22824,7 +22911,8 @@ begin
         else Inc(IC);
       RepairSurv:= ASurv;
       Summary:= Format('lint-all: %d finding(s) -- %d error(s), %d warning(s), %d info, %d hint -- %d file(s) scanned',
-        [Length(ASurv), EC, WC, IC, HC, Length(FilePaths)]) + OwnFilter.SummarySuffix;
+        [Length(ASurv), EC, WC, IC, HC, Length(FilePaths)]) + OwnFilter.SummarySuffix
+        + (if Length(NotRun.Ids) > 0 then Format(' -- %d project rule(s) not run', [Length(NotRun.Ids)]) else ''); { 1.67 TAILS167-LINT T1 }
       OL:= TStringBuilder.Create;
       try
         { CIRCULAR USES SECTION, at the TOP of the report (owner request).

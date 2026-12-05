@@ -91,9 +91,11 @@ foreach ($name in $surfaces.Keys) {
   Check "$name utf16: raw UTF-16LE path" (HasBytes $bW $utf16) ''
 }
 
-Write-Host 'lint-all default report path (the current directory; here also the DB folder)' -ForegroundColor Cyan
+Write-Host 'lint-all default report path (1.67 TAILS167-LINT: <temp>\drag-lint\reports\<db base>\, here TEMP = the scratch)' -ForegroundColor Cyan
 $stamp = Get-Date -Format 'yyyyMMdd'
-$rep = Join-Path $WorkDir "lint-report-$stamp.txt"
+$repTmp = Join-Path $WorkDir 'tmp'; New-Item -ItemType Directory -Force $repTmp | Out-Null
+$savedTemp = $env:TEMP; $savedTmp = $env:TMP; $env:TEMP = $repTmp; $env:TMP = $repTmp
+$rep = Join-Path $repTmp "drag-lint\reports\enc\lint-report-$stamp.txt"
 $null = Run @('lint-all', '--db', $db)
 Check 'default report written' (Test-Path $rep)
 $b = [IO.File]::ReadAllBytes($rep)
@@ -103,6 +105,7 @@ $b = [IO.File]::ReadAllBytes($rep)
 Check 'default report, utf8: raw UTF-8, no BOM' ((HasBytes $b $utf8) -and -not (Bom $b)) ''
 $null = Run @('lint-all', '--db', $db, '--output-encoding', 'utf16')
 Check 'default report, utf16: raw UTF-16LE path' (HasBytes ([IO.File]::ReadAllBytes($rep)) $utf16) ''
+$env:TEMP = $savedTemp; $env:TMP = $savedTmp
 
 Write-Host 'positive control' -ForegroundColor Cyan
 $fP = Join-Path $WorkDir 'plain.txt'

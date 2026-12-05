@@ -9,9 +9,13 @@ unit DRagLint.FieldRepo.FbDdl;
   (START WITH / INCREMENT BY), CHECK text, USING [DESC] INDEX, ON COMMIT PRESERVE / DELETE ROWS, EXTERNAL [FILE],
   CREATE [UNIQUE] [ASC | DESC] INDEX (columns or COMPUTED BY), ALTER INDEX ACTIVE / INACTIVE, sequence START WITH /
   INCREMENT BY and ALTER SEQUENCE INCREMENT BY, COMMENT ON TABLE / COLUMN / DOMAIN / INDEX / SEQUENCE / GENERATOR.
-  SET TERM blocks (procedure / trigger bodies) are skipped, every other statement is counted and listed with its line,
-  never fatal. A malformed CREATE TABLE is an error naming file and line; a malformed CREATE INDEX, a COMMENT ON another
-  object kind and a COMMENT ON / ALTER INDEX / ALTER SEQUENCE naming nothing declared are listed as unknown. }
+  Inside a SET TERM block the PSQL module statements (procedure / trigger / function / package bodies, EXECUTE BLOCK)
+  are skipped and every other statement is read as outside one (1.67 TAILS167-LINT: the whole block was skipped, so a
+  script that ends ALL its statements with ^ stored nothing). Every other statement is counted and listed with its
+  line, never fatal. A malformed CREATE TABLE is an error naming file and line; so is a line holding only ^ while ;
+  ends statements (no SET TERM ^ ; before it: read as one statement up to the next ;, the first domain swallowed the
+  rest and corrupt facts were stored -- 1.67 TAILS167-LINT). A malformed CREATE INDEX, a COMMENT ON another object kind
+  and a COMMENT ON / ALTER INDEX / ALTER SEQUENCE naming nothing declared are listed as unknown. }
 
 interface
 
@@ -34,7 +38,8 @@ type
   TFbDdlResult = record
     Model: TFbSchemaModel;
     Unknown: TArray<TFbDdlUnknown>;
-    /// <summary>Statements inside SET TERM blocks that were skipped silently.</summary>
+    /// <summary>PSQL module statements (procedure / trigger / function / package, EXECUTE BLOCK) inside SET TERM
+    /// blocks that were skipped silently; any other statement of a block is read.</summary>
     SkippedBlockStatements: Integer;
   end;
 
@@ -44,7 +49,8 @@ type
 /// <summary>Parses the DDL of one or more files into one schema model.</summary>
 /// <param name="pFiles">Full paths, in order (an ALTER TABLE may refer to a table of an earlier file).</param>
 /// <returns>The model (Source 'ddl', Database = the file names joined with ';') and the unknown statements.</returns>
-/// <exception cref="EFbDdlError">A CREATE TABLE / ALTER TABLE ADD is malformed, or a file is missing; nothing is returned.</exception>
+/// <exception cref="EFbDdlError">A CREATE TABLE / ALTER TABLE ADD is malformed, a file is missing, or a line holds
+/// only ^ while ; ends statements (a ^-separated script without SET TERM ^ ;); nothing is returned.</exception>
 /// <remarks>Unquoted identifiers are upper-cased, quoted ones are kept exactly (a quoted name may contain $).
 /// FIELD_LENGTH is the byte length: VARCHAR(n) CHARACTER SET UTF8 is 4n, any other charset n (the database default
 /// charset is not known offline); CHAR_LENGTH is always n. A column of a domain declared later in the files takes
@@ -109,6 +115,11 @@ const
   ON_COMMIT_KIND_OFFSET = 3;      { <)> ON COMMIT <PRESERVE | DELETE> ROWS }
   STMT_ARG_TOKEN = 3;             { ALTER SEQUENCE / INDEX name <arg>; COMMENT ON kind <name> }
   INDEX_KEY_OFFSET = 3;           { <name> ON table <key> }
+  { the terminator isql scripts switch to around PSQL bodies (SET TERM ^ ;) }
+  CARET_TERM = '^';
+  LONE_CARET_MSG = 'a line holding only ^ while ; ends statements: the script ends its statements with ^ but has ' +
+    'no SET TERM ^ ; before them, so it would read as ONE statement up to the next ; (corrupt facts). Put ' +
+    'SET TERM ^ ; before the first statement, or end each statement with ;';
 
 type
   TTokKind = (tkWord, tkQuoted, tkString, tkNumber, tkSym);
@@ -196,6 +207,8 @@ type
       pLine: Integer);
     function ColumnList(pOpen: Integer; out pClose: Integer; pLine: Integer): TArray<string>;
     function ConstraintName(const pTable, pKind, pExplicit: string): string;
+    function IsPsqlModule: Boolean;
+    function SkippedInBlock(pInBlock: Boolean): Boolean;
     procedure Statement(const pChunk: string; pFirstLine: Integer; pInBlock: Boolean);
     procedure Finish;
   public
@@ -1313,6 +1326,30 @@ begin
   end;
 end;
 
+{ A PSQL module statement (its body holds ;, which is why a script wraps it in SET TERM): [CREATE [OR ALTER] |
+  RECREATE | ALTER] PROCEDURE / TRIGGER / FUNCTION / PACKAGE [BODY], or EXECUTE BLOCK. Reads FToks. }
+function TDdlParser.IsPsqlModule: Boolean;
+var
+  VIdx: Integer;
+begin
+  if IsWord(0, 'EXECUTE') then
+    Exit(IsWord(1, 'BLOCK'));
+  if not (IsWord(0, 'CREATE') or IsWord(0, 'ALTER') or IsWord(0, 'RECREATE')) then
+    Exit(False);
+  VIdx := 1;
+  if IsWord(VIdx, 'OR') and IsWord(VIdx + 1, 'ALTER') then
+    Inc(VIdx, 2);
+  Result := IsWord(VIdx, 'PROCEDURE') or IsWord(VIdx, 'TRIGGER') or IsWord(VIdx, 'FUNCTION') or IsWord(VIdx, 'PACKAGE');
+end;
+
+{ True (and counted in FSkipped) for a PSQL module statement inside a SET TERM block; reads FToks. }
+function TDdlParser.SkippedInBlock(pInBlock: Boolean): Boolean;
+begin
+  Result := pInBlock and IsPsqlModule;
+  if Result then
+    Inc(FSkipped);
+end;
+
 procedure TDdlParser.Statement(const pChunk: string; pFirstLine: Integer; pInBlock: Boolean);  // dl:ok too-many-exit-points@b636 -- REVIEWED 2026-12-01 RG-MODEL.2: statement dispatcher, one guard Exit per statement kind (schema 8 added ALTER SEQUENCE / ALTER INDEX / COMMENT ON / CREATE INDEX)
 var
   VUnknown: TFbDdlUnknown;
@@ -1324,11 +1361,8 @@ begin
     Exit;
   if IsWord(0, 'SET') and IsWord(1, 'TERM') then
     Exit;
-  if pInBlock then
-  begin
-    Inc(FSkipped);
+  if SkippedInBlock(pInBlock) then
     Exit;
-  end;
   VIdx := 1;
   if IsWord(0, 'CREATE') then
   begin
@@ -1425,6 +1459,35 @@ var
     Statement(VText, VChunkLine, VTerm <> ';');
   end;
 
+  { True when the character at VPos is the only non-blank one of its line. }
+  function LoneOnLine: Boolean;
+  var
+    VAt: Integer;
+  begin
+    VAt := VPos - 1;
+    while (VAt >= 1) and (pText[VAt] <> #10) do
+    begin
+      if pText[VAt] > ' ' then
+        Exit(False);
+      Dec(VAt);
+    end;
+    VAt := VPos + 1;
+    while (VAt <= VLen) and (pText[VAt] <> #10) do
+    begin
+      if pText[VAt] > ' ' then
+        Exit(False);
+      Inc(VAt);
+    end;
+    Result := True;
+  end;
+
+  { a ^-separated script without SET TERM ^ ; is refused, never read as one statement }
+  procedure RefuseLoneCaret;
+  begin
+    if (VCh = CARET_TERM) and (VTerm <> CARET_TERM) and LoneOnLine then
+      Fail(VLine, LONE_CARET_MSG);
+  end;
+
 begin
   FFile := pFileName;
   VTerm := ';';
@@ -1478,6 +1541,7 @@ begin
         Inc(VPos);
         Continue;
       end;
+      RefuseLoneCaret;
       if (VCh = VTerm[1]) and (Copy(pText, VPos, Length(VTerm)) = VTerm) then
       begin
         { a stray terminator (an empty statement) just clears the chunk }

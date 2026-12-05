@@ -92,7 +92,9 @@ begin
   TT2a3.Verb(['lint-all', '--db', Db, '--quiet'], FWork, C);
   var Newest: string:= '';
   var NewestTime: TDateTime:= 0;
-  for var Dir: string in [TPath.Combine(FWork, '_D-RAG'), FWork] do
+  { 1.67 TAILS167-LINT T3: the default report goes to <temp>\drag-lint\reports\<db base>\ (no longer beside the DB) }
+  var ReportDir: string:= TPath.Combine(TPath.Combine(TPath.Combine(TPath.GetTempPath, 'drag-lint'), 'reports'), 'fx');  // dl-hyg:ok READS where the in-process engine wrote its default report: this run's redirected TEMP
+  for var Dir: string in [ReportDir, TPath.Combine(FWork, '_D-RAG'), FWork] do
     if TDirectory.Exists(Dir) then
       for var F: string in TDirectory.GetFiles(Dir, 'lint-report-*.txt') do
         if (Newest = '') or (TFile.GetLastWriteTime(F) > NewestTime) then
