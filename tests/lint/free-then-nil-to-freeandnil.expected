@@ -1,0 +1,9 @@
+# 25 Free on one line, nil on the next; 28 both on one line.
+# Silent: 36 FreeAndNil, 37 different names, 39 a statement in between, 42 indexed item, 44 Destroy.
+free-then-nil-to-freeandnil 25
+free-then-nil-to-freeandnil 28
+!free-then-nil-to-freeandnil 36
+!free-then-nil-to-freeandnil 37
+!free-then-nil-to-freeandnil 39
+!free-then-nil-to-freeandnil 42
+!free-then-nil-to-freeandnil 44

@@ -1,0 +1,11 @@
+{
+  "id": "contains-before-remove",
+  "category": "refactoring",
+  "severity": "hint",
+  "enabled": false,
+  "message": "if D.ContainsKey(K) then D.Remove(K): TDictionary.Remove is already a no-op for a missing key, so the test only costs a second lookup. Call D.Remove(K) directly.",
+  "warn_capture": "warn",
+  "fix": [
+    { "when_capture": "call", "replace": "{call}" }
+  ]
+}

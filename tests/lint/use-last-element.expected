@@ -1,0 +1,11 @@
+# 24 TList<T>, 25 classic TList.
+# Silent: 26 Last, 27 write position, 28 TStringList, 29 another list's Count, 30 dynamic array, 31 .Items, 32 Count - 2.
+use-last-element 24
+use-last-element 25
+!use-last-element 26
+!use-last-element 27
+!use-last-element 28
+!use-last-element 29
+!use-last-element 30
+!use-last-element 31
+!use-last-element 32

@@ -1,0 +1,8 @@
+# 10 class(TObject), 15 class(System.TObject), 19 short form (fires; the fixer declines it).
+# Silent: 21 plain class, 25 a second parent, 29 metaclass.
+explicit-tobject-inheritance 10
+explicit-tobject-inheritance 15
+explicit-tobject-inheritance 19
+!explicit-tobject-inheritance 21
+!explicit-tobject-inheritance 25
+!explicit-tobject-inheritance 29

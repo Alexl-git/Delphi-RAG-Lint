@@ -1,0 +1,11 @@
+{
+  "id": "empty-argument-list",
+  "category": "structure",
+  "severity": "hint",
+  "enabled": false,
+  "message": "Empty argument list (): Pascal style calls a routine without arguments without parentheses. The fix drops them only for inherited calls and constructor calls; elsewhere a function returning a procedural value can change meaning without them.",
+  "warn_capture": "warn",
+  "fix": [
+    { "when_capture": "safe", "replace": "{safe}" }
+  ]
+}

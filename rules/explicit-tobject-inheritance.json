@@ -1,0 +1,8 @@
+{
+  "id": "explicit-tobject-inheritance",
+  "category": "structure",
+  "severity": "hint",
+  "enabled": false,
+  "message": "class(TObject): every class already descends from TObject; write class.",
+  "warn_capture": "k"
+}

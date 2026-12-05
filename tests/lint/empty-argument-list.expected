@@ -1,0 +1,12 @@
+# 30 inherited (fixable), 39 constructor (fixable), 40 bare procedure, 41 method, 42 function (P3/P4: reported, no fix).
+# Silent: 44 procedural local, 45 field of a procedural type, 46 no parentheses, 47 call with arguments, 48 inherited without ().
+empty-argument-list 30
+empty-argument-list 39
+empty-argument-list 40
+empty-argument-list 41
+empty-argument-list 42
+!empty-argument-list 44
+!empty-argument-list 45
+!empty-argument-list 46
+!empty-argument-list 47
+!empty-argument-list 48
