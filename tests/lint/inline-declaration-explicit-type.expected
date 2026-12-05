@@ -1,0 +1,15 @@
+# inline-declaration-explicit-type (1.67 RC-P): untyped inline var / for var / for-in var / inline const fire
+# (FIRE lines); the typed forms and a constructor call that names its type stay silent.
+inline-declaration-explicit-type 17
+!inline-declaration-explicit-type 18
+inline-declaration-explicit-type 19
+!inline-declaration-explicit-type 20
+inline-declaration-explicit-type 21
+!inline-declaration-explicit-type 22
+inline-declaration-explicit-type 23
+!inline-declaration-explicit-type 24
+inline-declaration-explicit-type 25
+!inline-declaration-explicit-type 26
+!inline-declaration-explicit-type 27
+!inline-declaration-explicit-type 28
+!inline-declaration-explicit-type 29

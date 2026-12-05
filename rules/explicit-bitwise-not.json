@@ -1,0 +1,8 @@
+{
+  "id": "explicit-bitwise-not",
+  "category": "bug-patterns",
+  "severity": "hint",
+  "enabled": false,
+  "message": "not <literal> is evaluated in the literal's own integer type (Integer / Cardinal / Int64), not in the type of the context -- write the type: not Byte($0F), not Cardinal($0F), or use a typed constant.",
+  "warn_capture": "warn"
+}

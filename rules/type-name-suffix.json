@@ -1,0 +1,8 @@
+{
+  "id": "type-name-suffix",
+  "category": "naming",
+  "severity": "info",
+  "enabled": false,
+  "message": "Naming: an attribute class should end in Attribute (it is then written [Name] in an attribute list); a class or record helper should end in Helper.",
+  "warn_capture": "n"
+}
