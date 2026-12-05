@@ -337,7 +337,19 @@ const
       EXT165-PARSE). arg_count per top-level item, an include after ',' outside uses stays blank, nested includes
       compose (X8, X9, X11, EXT165-PP); DLINC placeholder symbols / refs / literal args are not stored (EXT165-STORE).
     EXT-PIN (2026-12-03) folded all of them into this ONE bump; the guards now hash code only (X16). }
-  DRAGLINT_EXTRACTOR_VERSION = '1.65.0-alpha';
+  { 1.65.0 -> 1.67.0 (2026-12-05, the 1.67 extraction block -- EXT168-PIN folds every lane into ONE bump,
+    with SCHEMA_VERSION 28 -> 29 and DRAGLINT_RESOLVER_VERSION 1.67.0):
+    * call_edges.edge_kind: 'address' for a routine whose address is taken (GitHub #24), NULL = a call
+      (EXT168-STORE); the 'no transaction is active' masking in the file commit (EXT168-STORE B).
+    * parse rows 3/4/5/7/8 (EXT168-PARSE): .dfm events without the On prefix / dotted / custom names
+      (GitHub #22), .dpk 'contains' entries as unit_uses (GitHub #28), noreturn on the implementation
+      header of a forward-declared routine, fields of an anonymous record type on a global variable,
+      'class abstract'; routine-local inline-record fields and casts to a routine-local type (EXT168-PARSE2).
+    * conditional indexing: the define-symbol set + active-code fingerprint per host unit, project_copies,
+      the project-copy selection (COND-EXT, COND-SEL); per-compiler library DBs (COND-LIBVER).
+    * forward-only resolve streams, param positions, data_flows array DML (STORE2); data_flows ref rows for
+      parameter-rooted member chains (EXT-PARAMCHAIN); case-insensitive binding lookups (STORE-CASE). }
+  DRAGLINT_EXTRACTOR_VERSION = '1.67.0-alpha';
   /// <summary>The identity of what this build DERIVES from parses it already
   /// has -- call_edges, type_ancestors, type_helpers and unit_uses targets.
   /// Deliberately SEPARATE from <see cref="DRAGLINT_EXTRACTOR_VERSION"/>.</summary>
@@ -628,7 +640,14 @@ const
   /// (`A[(3 - 1)]`, `IDs[High(IDs)]`) is no longer read as a call / cast head, so the element type,
   /// ref_subscript_types and the following member binding come back (lane SUBFIX-165). Indexes the
   /// 1.65.0 resolver derived re-resolve on their next index run.</para>
-  DRAGLINT_RESOLVER_VERSION = '1.65.1-alpha';
+  /// <para>1.65.1-alpha -&gt; 1.67.0-alpha (2026-12-05, 1.67, rides the 1.67.0 extractor re-parse;
+  /// EXT168-PIN): a routine whose address is taken gets an 'address' call edge, a call through a
+  /// procedure-typed slot binds the slot, overloads keep their own local types, an anonymous record's
+  /// fields bind (EXT168-RES rows 1/2/6/7); the library oracle is shadowed by project copies
+  /// (COND-ORACLE); case-insensitive binding lookups (STORE-CASE); library class-ref types in any case
+  /// (TAILS167 R6); the purity stage reads an 'address' edge as no call and a type-bound call ref as a
+  /// cast, and the calls-stage log counts address edges apart (EXT168-PIN).</para>
+  DRAGLINT_RESOLVER_VERSION = '1.67.0-alpha';
   /// <summary>Hidden per-project folder holding everything drag-lint keeps for
   /// one Delphi project: its index, its drag-lint-project.json, its reports, and
   /// the ghost-compile journal that first created the folder.</summary>

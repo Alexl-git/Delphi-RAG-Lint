@@ -68,7 +68,11 @@ const
     below) are ADDITIVE and probed; the version moves ONCE, in the bump commit at the freeze
     (the same commit as DRAGLINT_EXTRACTOR_VERSION), because schema= is part of the indexer
     fingerprint and a change re-parses every DB. }
-  SCHEMA_VERSION = 28;
+  { 1.67 EXT168-PIN (2026-12-05): 28 -> 29 in the ONE 1.67 bump commit, the 1.56 rule above. The 1.67
+    additions are ADDITIVE and probed: call_edges.edge_kind (ALTERed by Migrate, HasCallEdgeKind),
+    the conditional-index tables (project_copies and the per-host define-set facts, COND-EXT). So
+    SCHEMA_READ_MIN stays 23: a 23..28 index still opens for reading. }
+  SCHEMA_VERSION = 29;
 
   /// <summary>The oldest stored schema_version this engine READS without migrating
   /// (150 SC, docs\superpowers\specs\2026-11-09-schema-read-compat.md).</summary>

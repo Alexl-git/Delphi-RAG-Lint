@@ -1061,6 +1061,8 @@ begin
     Edges  := FStore.DumpAllCallEdges;
     Members:= FStore.DumpAllMemberAccesses;
   end;
+  { 1.67 (READ168 REQ-1/REQ-2): 'address' edges are kept, EdgeKind filled -- CallRef / MemberRef score
+    them as what they are (an address taken, nothing runs), not as an unbound member. }
   for var E in Edges do FEdges.AddOrSetValue(E.RefId, E);
   for var M in Members do FMembers.AddOrSetValue(M.RefId, M);
 end;
@@ -1725,9 +1727,15 @@ var
 begin
   if FEdges.TryGetValue(ARef.Id, E) and (E.TargetSymbolId <> 0) then
   begin
-    BoundCall(AIndex, ARef, E.TargetSymbolId, ALines, ASum, AChanged, AUses);
+    { 1.67 (READ168 REQ-1, GitHub #24): an 'address' edge takes the routine's address -- nothing runs,
+      so the target's effects never reach the taker. }
+    if E.EdgeKind = '' then BoundCall(AIndex, ARef, E.TargetSymbolId, ALines, ASum, AChanged, AUses);
     Exit;
   end;
+  { 1.67 (PARSE2 REQ-1): a 'call' ref with no edge whose refs.symbol_id is a TYPE is an identity-only
+    hard cast -- `TMyEnum(I)` (enum-cast stream), `PDoubleBytes(AMemory)` (routine-local cast rung).
+    A cast runs nothing; BoundCall already treats a type target the same way. }
+  if (ARef.SymbolId > 0) and (SymbolById(ARef.SymbolId).Kind in CAST_KINDS) then Exit;
   if IsPurityAxiom(ARef.NameText) or UnfollowedForInSite(ARef, ALines) then Exit;
   if BuiltinSummary(ARef.NameText, B) then
   begin
@@ -1778,7 +1786,9 @@ begin
     member-access ref carrying the call_edges row itself. }
   if FEdges.TryGetValue(ARef.Id, E) and (E.TargetSymbolId <> 0) then
   begin
-    BoundCall(AIndex, ARef, E.TargetSymbolId, ALines, ASum, AChanged, AUses);
+    { 1.67 (READ168 REQ-1, GitHub #24): `M := pO.Tick` takes the method's address -- an 'address'
+      edge, nothing runs (before 1.67 it bound by identity only and scored '?' unbound member). }
+    if E.EdgeKind = '' then BoundCall(AIndex, ARef, E.TargetSymbolId, ALines, ASum, AChanged, AUses);
     Exit;
   end;
   if FMembers.TryGetValue(ARef.Id, M) then
