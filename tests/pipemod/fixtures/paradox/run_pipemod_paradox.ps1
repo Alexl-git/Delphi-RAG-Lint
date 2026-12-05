@@ -253,6 +253,41 @@ try {
     Check "BIGBLOB batch 0 blob $($want.Id): $($want.Size) bytes in $($parts.Count) B frame(s), bytes = the pattern" (($ms.Length -eq $want.Size) -and ($got -eq (Get-PatternHash $want.Size)) -and ($parts.Count -ge 1)) "len=$($ms.Length)"
   }
 
+  # ---- 4c. a table another application holds EXCLUSIVELY: named E_OPEN with BDE's text, never a retry ----
+  $holdDir = Join-Path $Work 'hold'
+  [IO.Directory]::CreateDirectory($holdDir) | Out-Null
+  Get-ChildItem $tables -File | Copy-Item -Destination $holdDir
+  $netShared = Join-Path $Work 'hold-net'
+  $ready = Join-Path $Work 'hold.ready'
+  $holder = Start-Process -FilePath $testsExe -ArgumentList @('--hold', "`"$holdDir`"", "`"$netShared`"", 'ALLTYPES.DB', "`"$ready`"", '120000') -PassThru -WindowStyle Hidden
+  $deadline = (Get-Date).AddSeconds(30)
+  while (-not (Test-Path $ready) -and ((Get-Date) -lt $deadline) -and -not $holder.HasExited) { Start-Sleep -Milliseconds 250 }
+  Check 'HOLD helper holds ALLTYPES exclusively' (Test-Path $ready)
+  try {
+    $r = Invoke-Module $exe @(
+      '{"t":"hello","protocol":1,"host_version":"1.67.0","max_frame":16777216}',
+      ('{"t":"open","mode":"read","conn":{"directory":' + (Json-Str $holdDir) + '},"job":{"id":"hold-a","tmp_dir":' + (Json-Str (Join-Path $Work 'hold-job-a')) + '}}'),
+      '{"t":"describe","table":"ALLTYPES"}',
+      '{"t":"close"}')
+    $ma = @((Split-Frames $r.Out).Frames | Where-Object { $_.Type -eq 'J' } | ForEach-Object { $_.Msg })
+    $ea = $ma | Where-Object { $_.t -eq 'error' -and $_.id -eq 3 }
+    Check 'HOLD own net file: describe of the held directory = E_OPEN with BDE text, module alive (exit 0)' (($ea.code -eq 'E_OPEN') -and ($ea.native) -and ($r.Code -eq 0)) ("$($ea | ConvertTo-Json -Compress) exit=$($r.Code)")
+    $r = Invoke-Module $exe @(
+      '{"t":"hello","protocol":1,"host_version":"1.67.0","max_frame":16777216}',
+      ('{"t":"open","mode":"read","conn":{"directory":' + (Json-Str $holdDir) + ',"netdir":' + (Json-Str $netShared) + '},"job":{"id":"hold-b","tmp_dir":' + (Json-Str (Join-Path $Work 'hold-job-b')) + '}}'),
+      '{"t":"describe","table":"ALLTYPES"}',
+      '{"t":"count","table":"KEYLESS"}',
+      '{"t":"close"}')
+    $mb = @((Split-Frames $r.Out).Frames | Where-Object { $_.Type -eq 'J' } | ForEach-Object { $_.Msg })
+    $eb = $mb | Where-Object { $_.t -eq 'error' -and $_.id -eq 3 }
+    Check 'HOLD shared netdir: the held table = E_OPEN with BDE text' (($eb.code -eq 'E_OPEN') -and ($eb.native)) ($eb | ConvertTo-Json -Compress)
+    Check 'HOLD shared netdir: another table of the directory still counts (3)' ((($mb | Where-Object { $_.t -eq 'counted' }).rows) -eq 3) ($mb | ConvertTo-Json -Compress -Depth 2)
+    Write-Host "  BDE text (own net file):   $($ea.native)"
+    Write-Host "  BDE text (shared net file): $($eb.native)"
+  } finally {
+    if (-not $holder.HasExited) { Stop-Process -Id $holder.Id -Force }
+  }
+
   # ---- 5. standalone CLI ----
   $capsJson = (Invoke-Exe $exe @('--caps', '--json')).Out -join ''
   $caps = $capsJson | ConvertFrom-Json

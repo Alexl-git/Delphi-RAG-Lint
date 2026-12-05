@@ -45,6 +45,15 @@ procedure PdxMakeBig(const pDir, pTmpDir: string; pRows: Integer);
 /// <param name="pTmpDir">Folder for the BDE private / net files of this run.</param>
 procedure PdxMakeBlob(const pDir, pTmpDir: string);
 
+/// <summary>Plays "another application": opens one table EXCLUSIVELY with its own BDE session (net file in pNetDir),
+/// writes pReadyFile, holds the table for pMilliseconds, then closes. Used to prove the module's E_OPEN refusals.</summary>
+/// <param name="pDir">The table folder (a scratch copy).</param>
+/// <param name="pNetDir">NetFileDir of the holding session (created when missing).</param>
+/// <param name="pTable">Table name.</param>
+/// <param name="pReadyFile">Written once the table is held.</param>
+/// <param name="pMilliseconds">How long to hold it.</param>
+procedure PdxHoldExclusive(const pDir, pNetDir, pTable, pReadyFile: string; pMilliseconds: Integer);
+
 implementation
 
 uses
@@ -555,6 +564,41 @@ begin
     VMaker.MakeBlob;
   finally
     VMaker.Free;
+  end;
+end;
+
+procedure PdxHoldExclusive(const pDir, pNetDir, pTable, pReadyFile: string; pMilliseconds: Integer);
+var
+  VSession: TSession;
+  VTable: TTable;
+begin
+  TDirectory.CreateDirectory(pNetDir);
+  TDirectory.CreateDirectory(pNetDir + '-priv');
+  VSession := TSession.Create(nil);
+  try
+    VSession.SessionName := SESSION_PREFIX + 'Hold';
+    VSession.PrivateDir := pNetDir + '-priv';
+    VSession.NetFileDir := pNetDir;
+    VSession.Open;
+    VTable := TTable.Create(nil);
+    try
+      VTable.SessionName := VSession.SessionName;
+      VTable.DatabaseName := pDir;
+      VTable.TableName := pTable;
+      VTable.TableType := ttParadox;
+      VTable.Exclusive := True;
+      VTable.Open;
+      try
+        TFile.WriteAllText(pReadyFile, 'held');
+        Sleep(pMilliseconds);
+      finally
+        VTable.Close;
+      end;
+    finally
+      VTable.Free;
+    end;
+  finally
+    VSession.Free;
   end;
 end;
 

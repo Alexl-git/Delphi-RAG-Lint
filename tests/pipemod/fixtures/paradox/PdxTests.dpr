@@ -10,6 +10,7 @@ program PdxTests;
   PdxTests.exe --make-fixture <dir> <tmp dir>      makes the generated fixture set (test-only helper mode)
   PdxTests.exe --make-big <dir> <tmp dir> <rows>   makes the keyless BIG table of C-MEM
   PdxTests.exe --make-blob <dir> <tmp dir>         makes the BIGBLOB table (5 MiB + 70,000-byte blobs in one row)
+  PdxTests.exe --hold <dir> <netdir> <table> <ready file> <ms>   holds a table EXCLUSIVELY (another application)
   Output: one PASS / FAIL line per check, then "SUMMARY pass=N fail=M"; exit 0 only when fail = 0 and pass > 0. }
 
 uses
@@ -655,6 +656,8 @@ begin
       PdxMakeBig(ParamStr(2), ParamStr(3), StrToInt(ParamStr(4)))
     else if (ParamCount >= 3) and SameText(ParamStr(1), '--make-blob') then
       PdxMakeBlob(ParamStr(2), ParamStr(3))
+    else if (ParamCount >= 6) and SameText(ParamStr(1), '--hold') then
+      PdxHoldExclusive(ParamStr(2), ParamStr(3), ParamStr(4), ParamStr(5), StrToInt(ParamStr(6)))
     else if (ParamCount >= 3) and SameText(ParamStr(1), '--run') then
     begin
       GFixture := TPath.GetFullPath(ParamStr(2));
