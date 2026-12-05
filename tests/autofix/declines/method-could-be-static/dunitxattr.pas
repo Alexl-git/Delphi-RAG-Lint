@@ -1,10 +1,14 @@
 unit dunitxattr;
 
-{ method-could-be-static DECLINE (v167 AUTOFIX-FIX): DUnitX test methods carry
-  [Test] / [Setup] attributes (here on their own line, the common style) and are
-  found through RTTI on the fixture instance. A `class ... static` method is not
-  a test any more. Every attributed method, and every method of an attributed
-  class, stays an instance method. }
+{ method-could-be-static DECLINE (v167 AUTOFIX-FIX): the methods carry DUnitX
+  attributes ([Test], [TestCase] -- here on their own lines, the common style)
+  and the class carries [TestFixture]. An attributed member is RTTI surface: the
+  framework's contract, not the fixer, decides its shape, so the fixer leaves
+  every attributed method, and every method of an attributed class, alone.
+  Measured 2026-12-04: DUnitX of Delphi 13 still RUNS the methods after the
+  1.66 fix made them `class ... static` (tests=4 passed=4 before and after,
+  tests\autotest\run_v167_AUTOFIX_FIX_dcc.ps1) -- the decline is policy, not a
+  lost test. }
 
 interface
 
@@ -19,6 +23,9 @@ type
     procedure AddsTwo;
     [Test]
     procedure MultipliesTwo;
+    [TestCase('two', '2,4')]
+    [TestCase('three', '3,6')]
+    procedure Doubles(const pIn, pOut: Integer);
     procedure Helper;
   end;
 
@@ -32,6 +39,11 @@ end;
 procedure TMathTests.MultipliesTwo;
 begin
   Assert.AreEqual(4, 2 * 2);
+end;
+
+procedure TMathTests.Doubles(const pIn, pOut: Integer);
+begin
+  Assert.AreEqual(pOut, pIn * 2);
 end;
 
 procedure TMathTests.Helper;

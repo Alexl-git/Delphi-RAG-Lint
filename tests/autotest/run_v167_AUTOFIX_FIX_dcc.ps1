@@ -8,14 +8,17 @@
                             instead of before (the output changes).
     missing-const-param     tests\autofix\declines\missing-const-param\intfimpl.pas: const on an interface
                             implementation -> E2211, the unit no longer compiles.
-    method-could-be-static  tests\autofix\declines\method-could-be-static\dunitxattr.pas: [Test] methods made
-                            `class ... static` -> DUnitX no longer runs them (the test count drops).
+    method-could-be-static  tests\autofix\declines\method-could-be-static\dunitxattr.pas: DUnitX [Test] / [TestCase]
+                            methods. MEASURED: DUnitX of Delphi 13 still runs them after the 1.66 fix made them
+                            `class ... static` (tests=4 passed=4 both times), so this case is a GUARD, not a RED:
+                            the decline of attributed members is policy (RTTI surface).
 
   Per case, in a scratch folder (the case unit + its harness program from tests\fixtures\v167\AUTOFIXFIX):
     1. BASELINE (positive control of the harness): the unfixed unit builds and the program prints the expected text.
     2. lint --file <unit> --fix --fix-rule <id> --apply --no-backup (with the case's .config.json).
     3. the program builds again from the bytes on disk and prints the SAME text.
-  RED on a 1.66 engine: step 3 fails for all three (a build error, a changed output, a lost test).
+  RED on a 1.66 engine: step 3 fails for else-after-exit (output in|after|released) and missing-const-param
+  (F2063 / E2211); method-could-be-static passes there too (see above).
   Positive controls of the fixers themselves (a case each fixer must still fix, compiled with dcc64):
   tests\autofix\run_fix_fixtures.ps1 -Filter <id> -Compile.
 
@@ -75,7 +78,7 @@ function Build-AndRun([string]$Dir, [string]$Prog) {
 $Cases = @(
   @{ Id = 'else-after-exit';        Case = 'inlinevar';  Prog = 'EaeInlineProg'; Expect = 'in|released|after|1|2|0' },
   @{ Id = 'missing-const-param';    Case = 'intfimpl';   Prog = 'McpIntfProg';   Expect = 'hello x|HELLO x' },
-  @{ Id = 'method-could-be-static'; Case = 'dunitxattr'; Prog = 'McsDunitxProg'; Expect = 'tests=2 passed=2' }
+  @{ Id = 'method-could-be-static'; Case = 'dunitxattr'; Prog = 'McsDunitxProg'; Expect = 'tests=4 passed=4' }
 )
 try {
   foreach ($c in $Cases) {
