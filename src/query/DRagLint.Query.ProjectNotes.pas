@@ -90,18 +90,6 @@ type
     function Diverges: Boolean;
   end;
 
-/// <summary>The project label of an index: its stored project tag (schema_meta project_tag), else
-/// its file base name -- the tag autodoc writes into, and reaps from, inbound doc-fact entries.</summary>
-/// <param name="AStore">An open index; nil gives ''.</param>
-/// <returns>The sanitized tag; 'library' for a library-like index (scan_type not 'project').</returns>
-function ProjectLabelOf(const AStore: ISymbolStore): string;
-
-/// <summary>The define names a conditional-region condition tests.</summary>
-/// <param name="ADirective">pp_regions.directive: ifdef, ifndef, if, elseif, ifopt (else gives none).</param>
-/// <param name="ACondition">pp_regions.condition, as written.</param>
-/// <returns>Lowercased names; an IFOPT switch test as '$x'; Declared() arguments and keywords left out.</returns>
-function ConditionSymbols(const ADirective, ACondition: string): TArray<string>;
-
 /// <summary>Finds the builds of the hovered symbol's unit across the session's indexes.</summary>
 /// <param name="AStore">The index that answered the symbol (first hit).</param>
 /// <param name="ASym">The resolved symbol; its FileId is AStore's.</param>
@@ -179,6 +167,9 @@ begin
   Result:= (AStore <> nil) and SameText(AStore.GetMetaValue(META_SCAN_TYPE), SCAN_PROJECT);
 end;
 
+{ The project label of an index: its stored project tag (schema_meta project_tag), else its file
+  base name -- the tag autodoc writes into, and reaps from, inbound doc-fact entries; 'library' for
+  a library-like index (scan_type not 'project'). }
 function ProjectLabelOf(const AStore: ISymbolStore): string;
 begin
   if AStore = nil then Exit('');
@@ -220,6 +211,9 @@ begin
   TArray.Sort<string>(Result);
 end;
 
+{ The define names a conditional-region condition (pp_regions.directive / .condition) tests:
+  lowercased; an IFOPT switch test as '$x'; Declared() arguments and keywords left out; an ELSE
+  branch names none. }
 function ConditionSymbols(const ADirective, ACondition: string): TArray<string>;
 const
   KEYWORDS: array[0..12] of string = ('and', 'or', 'not', 'xor', 'defined', 'declared', 'true',
