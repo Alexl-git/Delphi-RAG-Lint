@@ -72,9 +72,14 @@ $need = @(
   "$repo\convrules\vendor\FireDAC_Migrate_BDE.rules", "$repo\convrules\vendor\FireDAC_Rename_Units.rules", "$repo\convrules\vendor\README.md",
   "$repo\installer\licenses\drag-lint-LICENSE.txt", "$repo\installer\licenses\graphviz-EPL-2.0.txt"
 )
+. (Join-Path $repo 'build\PipeModLayout.ps1')
+$need += @(Get-PipeModShipped | ForEach-Object { Join-Path $EngineDir $_.Rel })
 $missing = @($need | Where-Object { -not (Test-Path -LiteralPath $_ -PathType Leaf) })
 if (-not (Test-Path -LiteralPath "$EngineDir\rules" -PathType Container)) { $missing += "$EngineDir\rules\" }
 if ($missing.Count) { throw ("missing source file(s):`n  " + ($missing -join "`n  ")) }
+# v167 PIPEMOD: the data modules ship as staged (modules\ x64, modules\x86\ x86, no test-only fake, nothing else).
+$pmProblems = @(Test-PipeModLayout -EngineDir $EngineDir -RequireAll)
+if ($pmProblems.Count) { throw ("data module layout of ${EngineDir}:`n  " + ($pmProblems -join "`n  ")) }
 
 # The C runtime: the .iss ships exactly vcruntime140.dll in bin\, so nothing that goes to bin\ may
 # import any other C runtime DLL (Graphviz brings its own in bin\graphviz\bin).

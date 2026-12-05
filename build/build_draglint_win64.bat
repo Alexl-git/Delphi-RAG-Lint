@@ -196,4 +196,13 @@ if errorlevel 1 (
   exit /b 1
 )
 echo OK: staged drag-lint-open.exe
+
+REM v167 PIPEMOD-BUILD: the data modules beside BOTH exes (SPEC-PIPEMOD 9): dl-data-firebird / dl-data-csv (Win64) in
+REM modules\, dl-data-paradox (Win32, BDE) in modules\x86\, each through stage-engine.ps1. Never the test-only fake.
+call "%HERE%build_pipemod_all.bat" %STAGEDIRS%
+if errorlevel 1 (
+  echo ERROR: build_pipemod_all.bat failed
+  exit /b 1
+)
+echo OK: staged the data modules
 endlocal
