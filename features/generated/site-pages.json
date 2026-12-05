@@ -280,12 +280,12 @@
     "version": "1.46.0-alpha"
   },
   "features/di-ast-rules.md": {
-    "hash": "084bd9571f9b22c79d2d3f65b3a57f8011898167b3d7854d5d0b0dfeaca21306",
-    "version": "1.65.0-alpha"
+    "hash": "fcb8b79f465f69677a718a92784036aa96408416ff07d3b007d4ae6d1e1a7788",
+    "version": "1.66.0-alpha"
   },
   "features/di-container-rules.md": {
-    "hash": "ffc110b36c7cf7fd75529b66665473ff8694f2b9fe7024b012287079f1f3dce8",
-    "version": "1.65.0-alpha"
+    "hash": "a012579e265479d02298263483a3bd4c23c9d9cb715b7f9455009997215039bd",
+    "version": "1.66.0-alpha"
   },
   "features/diff.md": {
     "hash": "104d7ee0ed4398a18401588538a976ca548cb5927f5f39c981bbc82e8b44ae34",
@@ -672,11 +672,11 @@
     "version": "1.65.0-alpha"
   },
   "features/lint-rules-166.md": {
-    "hash": "f0ce306c968d8eeae371584bddfc15388d4ecb04fc0c296a43c41065543e1b71",
-    "version": "1.65.0-alpha"
+    "hash": "9e2f2983e1b560234950f82a3a6d6d87fee9c6d22d429b9434a84974135fbf9d",
+    "version": "1.66.0-alpha"
   },
   "features/lint-rules-167.md": {
-    "hash": "02633cf3b2f12c21f516473d302828df3d718d113444e1bd5a1db56efe6ff245",
+    "hash": "57a588bbaf3322b75315602aceff19f4d0def42724e366f5dc74ad56abd30be0",
     "version": "1.66.0-alpha"
   },
   "features/lint-rules.md": {

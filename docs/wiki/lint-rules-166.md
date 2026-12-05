@@ -15,7 +15,7 @@ drag-lint lint-all --db <project.sqlite> --rule <id>       project-wide rules (a
 |---|---|---|---|---|
 | `hardcoded-crypto-key` | security | warning | CWE-321 | a literal or const-literal key: HMAC key argument (THashSHA2 / MD5 / SHA1.GetHMAC), TDCP_* Init / InitStr, TIdHMAC*.Key := |
 | `raise-in-except-without-inner` | bug-patterns | hint | - | `raise <ctor>(.. E.Message ..)` inside `on E: T do` that drops E (use Exception.RaiseOuterException) |
-| `regex-redos-literal` | security | warning | CWE-1333 | a literal TRegEx / TPerlRegEx pattern with a nested unbounded quantifier `(a+)+` or a repeated duplicate alternative `(a\|a)*` |
+| `regex-redos-literal` | security | warning | CWE-1333 | a literal TRegEx / TPerlRegEx pattern whose unbounded group can split the same text into iterations two ways -- an inner repetition that can also take the rest of the body and the next iteration's start `(a+)+`, `(\w+\s?)*`, `((a+)a)+` -- or a repeated duplicate alternative `(a\|a)*`. A group fenced by a character its repetitions cannot take, `(\.\w+)*`, is linear and silent (1.67) |
 | `double-checked-locking` | bug-patterns | warning | CWE-609 | `if F = nil then <lock>; if F = nil then F := ..Create` on a field / global (CompareExchange and [volatile] exempt) |
 | `stream-position-not-reset` | bug-patterns | warning | - | a local TMemoryStream / TStringStream / TBytesStream written and then read without Position := / Seek / Clear |
 | `task-captures-modified-local` | bug-patterns | warning | CWE-362 | an anonymous method given to TTask / TThread.Queue / TParallel.For uses a local that is assigned after the dispatch |

@@ -41,7 +41,9 @@ Not reported: `IBar` not declared in the index (a library interface), `TFoo` not
 Three more `dependency-injection` rules that read one parse tree (no index fact):
 
 * `di-resolve-in-loop` (hint, ON): a `Resolve` call inside a loop body.
-* `di-service-locator` (hint, OFF): a `Resolve` call outside the composition root (service-locator use).
+* `di-service-locator` (hint, OFF): a `Resolve` call outside the composition root (service-locator use). Not reported (1.67): a
+  Resolve on a parameter of the enclosing routine (a factory handed the container), one assigned to a unit-level variable
+  (the unit's lazy global accessor), one inside ServiceCreate / ServiceStart / ServiceExecute of a class(TService).
 * `di-registration-error-swallowed` (warning, ON): a registration inside a `try ... except` whose handler
   swallows the exception. One finding per swallowing helper routine, not one per call site. Same-unit
   helpers only.

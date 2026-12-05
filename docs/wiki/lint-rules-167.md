@@ -24,7 +24,10 @@ drag-lint lint-all --db <project.sqlite> --rule <id>       project-wide rules (a
 Thresholds (lint config `"thresholds"`): `class-too-large` (default 1500 implementation lines; records, helpers,
 interfaces and object types are not counted), `routine-nesting-depth` (max_depth, default 1) and
 `routine-nesting-depth.max-nested` (max_nested, default 3). `class-too-large` is a size rule: like the other size
-rules it skips generated code. Runner: `tests\autotest\run_v167_RCG1_rules.ps1`.
+rules it skips generated code. Since 1.67 FP-F4 short Get* / Set* accessors (implementation <= 6 lines) are never counted
+in a class's implementation lines (the message adds "; N short Get/Set accessors not counted"), and a class whose methods are
+at least `class-too-large.accessor-pct` per cent such accessors (default 90; 101 disables the skip) is a generated data
+class and is not reported. Runner: `tests\autotest\run_v167_RCG1_rules.ps1`.
 
 ## Switches, rounding, leaks, KDF (lane RC-G2)
 
@@ -44,7 +47,7 @@ Runner: `tests\autotest\run_v167_RCG2_rules.ps1`.
 |---|---|---|---|---|---|
 | `file-exists-toctou` | security | hint | OFF | CWE-367 | FileExists / DirectoryExists followed by opening the same path |
 | `dunitx-expected-exception-without-fail` | other | warning | OFF | - | a [Test] that catches a typed exception with no Assert.Fail, re-raise or flag read: it passes when nothing is raised |
-| `inline-declaration-captured-by-anonymous` | bug-patterns | warning | OFF | - | an inline var of a loop body captured by a later anonymous method of that body (all closures share it) |
+| `inline-declaration-captured-by-anonymous` | bug-patterns | warning | OFF | - | an inline var of a loop body captured by a later anonymous method of that body that outlives the iteration (assigned, passed to Add / Insert / Push / Enqueue / Append / AddOrSetValue / TryAdd / Create / Queue / ForceQueue / CreateAnonymousThread / Future / DelegateTo / Subscribe, TTask.Run, or a routine named *Async*); synchronous callbacks (TThread.Synchronize, TParallel.For) are not reported |
 | `monitor-wait-not-in-loop` | concurrency | warning | OFF | - | TMonitor.Wait / a condition-variable WaitFor with no while / repeat around it |
 | `raise-in-hash-or-tostring` | bug-patterns | warning | OFF | - | a raise that can escape an overridden Equals, GetHashCode or ToString |
 

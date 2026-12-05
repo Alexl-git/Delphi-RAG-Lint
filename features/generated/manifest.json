@@ -22095,7 +22095,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "Run of similar assignments where one right-hand side repeats another -- likely a copy-paste typo (bug-patterns, hint, fixable)",
+        "summary": "Run of similar assignments where one right-hand side repeats another -- likely a copy-paste typo; silent when the source's type... (bug-patterns, hint, fixable)",
         "wikiPage": "rules",
         "surfaces": [
           {
@@ -25975,7 +25975,7 @@
         "owner": "ENGINE",
         "status": "shipped",
         "since": "0.2.0-alpha",
-        "summary": "An inline var declared directly in a loop body and named inside a later anonymous method of that body: all closures share the one var... (bug-patterns, warning)",
+        "summary": "An inline var declared directly in a loop body and named inside a later anonymous method of that body that outlives the iteration (as... (bug-patterns, warning)",
         "wikiPage": "rules",
         "surfaces": [
           {
