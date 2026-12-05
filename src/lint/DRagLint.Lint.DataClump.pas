@@ -13,7 +13,7 @@ unit DRagLint.Lint.DataClump;
   FP-F2 (1.67): a parameter list a contract fixes is not the routine's to regroup, so such routines are not
   carriers -- an event-handler signature (a `Sender` parameter: the event type mandates the list), an
   interface method and a class method implementing a method of a project interface the class lists, and an
-  override. A group keeps its finding only while PARAM_GROUP_MIN_ROUTINES differently named carriers remain. }
+  override; nor is a thin wrapper (THIN_WRAPPER_MAX_LINES) that forwards to another routine of the group. A group keeps its finding only while PARAM_GROUP_MIN_ROUTINES differently named carriers remain. }
 
 interface
 
@@ -52,6 +52,9 @@ const
   { FP-F2: the conventional first parameter of every VCL / FMX / DevExpress event type, 'name: type' lower case }
   SENDER_PARAM = 'sender:';
   OVERRIDE_DIRECTIVE = 'override';
+  { FP-F2: a routine body of at most this many lines (header to end) that calls another routine of its group is a
+    forwarding layer, not a carrier -- a one-statement wrapper is 4 lines, a guard plus the forward 6 }
+  THIN_WRAPPER_MAX_LINES = 6;
 
 { True when a project interface named in AHeritage declares a member named AName. }
 function InterfaceDeclares(const AStore: ISymbolStore; const AHeritage, AName: string): Boolean;
@@ -76,7 +79,7 @@ begin
   Result:= False;
   for var Sym in AStore.FindSymbolsByQualifiedName(ASite.Name) do
   begin
-    if not (Sym.Kind in [skMethod, skFunction, skProcedure]) then Continue;
+    if Sym.Kind not in [skMethod, skFunction, skProcedure] then Continue;
     if Sym.Directives.Contains(OVERRIDE_DIRECTIVE) then Exit(True);
     if Sym.ParentId <= 0 then Continue;
     var Owner: TSymbol:= AStore.GetSymbolById(Sym.ParentId);
@@ -85,24 +88,56 @@ begin
   end;
 end;
 
-{ Group.Routines without the contract-mandated ones; nil when the event-handler signature is the group, or when fewer
-  than PARAM_GROUP_MIN_ROUTINES differently named routines remain. }
+{ The routine symbol a metrics site names; Id 0 when the index has none. }
+function SiteSymbol(const AStore: ISymbolStore; const ASite: TMetricSite): TSymbol;
+begin
+  Result:= Default(TSymbol);
+  for var Sym in AStore.FindSymbolsByQualifiedName(ASite.Name) do
+    if Sym.Kind in [skMethod, skFunction, skProcedure, skConstructor] then Exit(Sym);
+end;
+
+{ True when ASym is a thin wrapper of the group: a body of at most THIN_WRAPPER_MAX_LINES lines with a resolved call
+  to another routine of the group (AGroupIds) -- `BenchTransfer -> BenchTransferEx -> BenchTransferFlat` forward the
+  same parameters layer by layer; the clump is one routine's signature, not data travelling through three. }
+function ThinForwarder(const AStore: ISymbolStore; const ASym: TSymbol; AGroupIds: TDictionary<Int64, Boolean>): Boolean;
+begin
+  Result:= False;
+  if ASym.Id <= 0 then Exit;
+  var Lines: Integer:= if ASym.ImplStartLine > 0 then ASym.ImplEndLine - ASym.ImplStartLine + 1
+                       else ASym.EndLine - ASym.StartLine + 1;
+  if (Lines <= 0) or (Lines > THIN_WRAPPER_MAX_LINES) then Exit;
+  for var Edge in AStore.GetCallEdgesFromSymbol(ASym.Id) do
+    if (Edge.TargetSymbolId <> ASym.Id) and AGroupIds.ContainsKey(Edge.TargetSymbolId) then Exit(True);
+end;
+
+{ Group.Routines without the contract-mandated ones and without the thin forwarders; nil when the event-handler
+  signature is the group, or when fewer than PARAM_GROUP_MIN_ROUTINES differently named routines remain. }
 function FreeCarriers(const AStore: ISymbolStore; const AGroup: TParamGroup): TArray<TMetricSite>;
 begin
   Result:= nil;
   for var P in AGroup.Params do
     if P.StartsWith(SENDER_PARAM) then Exit;
+  var Syms: TArray<TSymbol>:= nil;
+  var Ids: TDictionary<Int64, Boolean>:= TDictionary<Int64, Boolean>.Create;
   var Names: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
   try
     for var Site in AGroup.Routines do
-      if not ContractMandated(AStore, Site) then
-      begin
-        Result:= Result + [Site];
-        Names.AddOrSetValue(LowerCase(Site.Name.Substring(Site.Name.LastDelimiter('.') + 1)), True);
-      end;
+    begin
+      var Sym: TSymbol:= SiteSymbol(AStore, Site);
+      Syms:= Syms + [Sym];
+      if Sym.Id > 0 then Ids.AddOrSetValue(Sym.Id, True);
+    end;
+    for var I: Integer:= 0 to Length(AGroup.Routines) - 1 do
+    begin
+      var Site: TMetricSite:= AGroup.Routines[I];
+      if ContractMandated(AStore, Site) or ThinForwarder(AStore, Syms[I], Ids) then Continue;
+      Result:= Result + [Site];
+      Names.AddOrSetValue(LowerCase(Site.Name.Substring(Site.Name.LastDelimiter('.') + 1)), True);
+    end;
     if Names.Count < PARAM_GROUP_MIN_ROUTINES then Result:= nil;
   finally
     Names.Free;
+    Ids.Free;
   end;
 end;
 

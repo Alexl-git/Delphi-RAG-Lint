@@ -447,7 +447,7 @@ begin
     end;
     if R.ParentId <= 0 then Exit;
     R:= ById(R.ParentId);
-    if not (R.Kind in ROUTINE_SKS + [skMethod, skConstructor, skDestructor]) then Exit;
+    if R.Kind not in ROUTINE_SKS + [skMethod, skConstructor, skDestructor] then Exit;
   end;
 end;
 

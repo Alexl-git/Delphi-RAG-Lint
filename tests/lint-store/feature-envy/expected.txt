@@ -1,7 +1,17 @@
-# TReport.Print (decl line 21) calls TFormatter 4x (Bold/Italic/Indent/Wrap) but its
-# own class only 1x (Header) -> maxForeign=4 > own=1 AND 4 >= minAccess(3) -> feature-envy fires,
-# anchored at the envious method's declaration line.
-feature-envy sample.pas:21
-# TReport.Balanced (decl line 22) calls its own class 3x (Header/Footer/Summarize) and a
-# foreign class only 1x (Bold) -> maxForeign=1 not > own=3, and 1 < minAccess(3) -> must NOT fire.
-!feature-envy sample.pas:22
+# FP-F2 (1.67): feature-envy binds a receiver by its DECLARED type, never by a bare member name, and counts the
+# method's use of its own state (own fields, including an own field used as a call receiver, and own methods).
+# TReport.Render (decl line 26) works on its PARAMETER AFmt: TFormatter 4x (Bold/Italic/Indent/Wrap) and on its own
+# class 1x (Header) -> maxForeign=4 > own=1 AND 4 >= minAccess(3) -> fires, at the declaration line.
+feature-envy sample.pas:26
+# TReport.Print (decl line 24) makes the same four calls through its OWN field FFmt: delegation to a collaborator
+# the class holds is its own state -> must NOT fire (it was the 0.82 positive; 34/36 measured samples were this
+# shape or a name collision, 2026-12-04 MEASURE-ON).
+!feature-envy sample.pas:24
+# TReport.Balanced (decl line 25) calls its own class 3x and FFmt 1x -> must NOT fire.
+!feature-envy sample.pas:25
+# TReport.Describe (decl line 27) calls the RTL Format 4x bare; TFormatter declares a Format too -> a bare call is
+# never another class's method -> must NOT fire (the 0.82 name map called it 4 foreign accesses).
+!feature-envy sample.pas:27
+# TReport.Save (decl line 28) calls Put 4x on AWriter: TLibWriter, a class outside the project, and reads its own
+# FA/FB/FC; TFormatter declares a Put too -> the receiver's declared type decides, not the name -> must NOT fire.
+!feature-envy sample.pas:28

@@ -9,17 +9,23 @@ type
     function Italic(const S: string): string;
     function Indent(const S: string): string;
     function Wrap(const S: string): string;
+    function Format(const S: string): string;
+    procedure Put(const S: string);
   end;
 
   TReport = class
   private
     FFmt: TFormatter;
+    FA, FB, FC: string;
   public
     function Header(const S: string): string;
     function Footer(const S: string): string;
     function Summarize(const S: string): string;
     procedure Print;
     procedure Balanced;
+    procedure Render(AFmt: TFormatter);
+    procedure Describe;
+    procedure Save(AWriter: TLibWriter);
   end;
 
 implementation
@@ -42,6 +48,15 @@ end;
 function TFormatter.Wrap(const S: string): string;
 begin
   Result := '[' + S + ']';
+end;
+
+function TFormatter.Format(const S: string): string;
+begin
+  Result := S;
+end;
+
+procedure TFormatter.Put(const S: string);
+begin
 end;
 
 function TReport.Header(const S: string): string;
@@ -78,6 +93,35 @@ begin
   Line := Footer(Line);
   Line := Summarize(Line);
   Line := FFmt.Bold(Line);
+end;
+
+procedure TReport.Render(AFmt: TFormatter);
+var
+  Line: string;
+begin
+  Line := Header(Line);
+  Line := AFmt.Bold(Line);
+  Line := AFmt.Italic(Line);
+  Line := AFmt.Indent(Line);
+  Line := AFmt.Wrap(Line);
+end;
+
+procedure TReport.Describe;
+var
+  Line: string;
+begin
+  Line := Format('%s', [FA]);
+  Line := Format('%s', [FB]);
+  Line := Format('%s', [FC]);
+  Line := Format('%s', [Line]);
+end;
+
+procedure TReport.Save(AWriter: TLibWriter);
+begin
+  AWriter.Put(FA);
+  AWriter.Put(FB);
+  AWriter.Put(FC);
+  AWriter.Put(FA + FB);
 end;
 
 end.

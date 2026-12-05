@@ -66,7 +66,6 @@ type
     /// <para>Pure</para>
     /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Clear"/>
     /// <seealso cref="DRagLint.Lint.ClassMetrics.TClassMetrics.Run.BuildInventory"/>
-    /// <seealso cref="DRagLint.Lint.ClassMetrics.TClassMetrics.Run.BuildMemberMap"/>
     /// <seealso cref="DRagLint.Lint.ClassMetrics.TClassMetrics.Run.ClassesToEmit"/>
     /// <seealso cref="DRagLint.Lint.ClassMetrics.TClassMetrics.Run.ComputeAllFanIn"/>
     /// <!-- drag-lint:auto END -->
@@ -80,6 +79,7 @@ implementation
 
 uses
   TreeSitter,
+  System.StrUtils, { MatchText -- feature-envy's own-use ref kinds (FP-F2) }
   DRagLint.Diagnostics.ParseCache,
   System.Math,
   DRagLint.Core.ForwardStub { PairForwardStubs -- BuildInventory }
@@ -112,6 +112,11 @@ const
   { A class must have at least this many body-bearing methods before the
     middle-man ratio is meaningful (a 1-2 method wrapper is not a smell). }
   MIDDLE_MAN_MIN_METHODS = 3;
+  { FP-F2 (1.67) feature-envy: the implicit receiver, the member-access ref kind, and the bare ref kinds that use
+    a name of the class's own state (a call of an own method, a read / write of an own field). }
+  SELF_RECEIVER   = 'Self';
+  REF_KIND_MEMBER = 'member-access';
+  OWN_USE_KINDS: array[0..3] of string = (REF_KIND_CALL, 'read', 'write', REF_KIND_WRITE_THROUGH);
 
 function IsMethodKind(AKind: TSymbolKind): Boolean;
 begin
@@ -189,8 +194,6 @@ var
     process-lifetime memo would answer one store's question with another's. }
   RtcMemo     : TDictionary<string, TTypeCategory>;
   FanIn       : TDictionary<Int64, Integer>      ; { v0.81: target class id -> distinct inbound source count (Ca) }
-  MemberToClass  : TDictionary<string, Int64>   ; { v0.82 feature-envy: LowerCase(method name) -> declaring class id }
-  AmbiguousMember: TDictionary<string, Boolean> ; { v0.82 feature-envy: method names declared by >1 distinct class (excluded) }
   Findings    : TList<TLintFinding>              ;
   TNOC        : Integer                          ;
   TDIT        : Integer                          ;
@@ -981,57 +984,38 @@ var
     end;
   end;
 
-  { v0.82 feature-envy support -- build the method-name -> declaring-class-id map
-    over the whole inventory. A method NAME (case-insensitive) maps to the id of
-    the class that declares it; when the SAME name is declared by two DISTINCT
-    classes it is marked AMBIGUOUS and later excluded from own/foreign resolution
-    (a documented FP-avoidance: name-based resolution cannot pick between two
-    classes that both declare 'Load'). RTL/unindexed classes are not in Inv, so
-    calls to their members simply resolve to nothing and are ignored. }
-  procedure BuildMemberMap;
+  { v0.82 feature-envy (#14, category refactoring, info, OFF-by-default), receivers bound by type in FP-F2 (1.67).
+    For class C, group C's refs by their enclosing method M (EnclosingSymbolId, one of C's own methods) and split
+    them: a bare (or Self.) use of one of C's own fields or methods -- C's or a project ancestor's -- is an 'own'
+    access, and so is a call or member access through one of C's own fields (delegation to a collaborator the
+    class holds is its own state); a call or member access on a parameter or local whose DECLARED type is exactly
+    one indexed class X is a 'foreign' access to X (or own when X = C). Everything else is skipped: a bare name C
+    does not declare (an RTL Format, a global routine), an untyped or library-typed receiver, an ambiguous type
+    name. Flag M when the most-envied class X's foreign count strictly exceeds M's own count AND meets the
+    minAccess floor. Emits at M's DECLARATION line so two envious methods of one class produce distinct
+    findings. Measured before FP-F2 (MEASURE-ON 2026-12-04): 0 TP of 36 samples -- receivers were bound by bare
+    member name (FieldByName / Add / Format matched an unrelated project class) and own fields were not counted. }
+  function ReceiverClass(AEnclId: Int64; const AHead: string): Int64;
   var
-    Info: TClassInfo;
-    M   : TSymbol   ;
-    Low : string    ;
-    Owner: Int64    ;
+    Lst: TList<Int64>;
   begin
-    for Info in Inv.Values do
-      for M in Info.Methods do
-      begin
-        if M.Name = '' then Continue;
-        Low:= LowerCase(M.Name);
-        if AmbiguousMember.ContainsKey(Low) then Continue; { already poisoned }
-        if MemberToClass.TryGetValue(Low, Owner) then
-        begin
-          if Owner <> Info.Id then
-          begin
-            { same name in a second, distinct class -> ambiguous; drop it }
-            AmbiguousMember.AddOrSetValue(Low, True);
-            MemberToClass.Remove(Low);
-          end;
-          { same class re-declaring (overload) -> keep the single mapping }
-        end
-        else
-          MemberToClass.AddOrSetValue(Low, Info.Id);
-      end;
+    Result:= 0;
+    if (AHead = '') or (AHead.IndexOfAny(['(', '[', '^']) >= 0) then Exit;
+    var Decl: TSymbol:= AStore.FindChildSymbolByName(AEnclId, AHead);
+    if (Decl.Id <= 0) or (Decl.Kind not in [skParam, skLocalVar]) then Exit;
+    var Leaf: string:= Trim(Decl.Signature);
+    var P: Integer:= Pos('<', Leaf);
+    if P > 0 then Leaf:= Copy(Leaf, 1, P - 1);
+    P:= LastDelimiter('.', Leaf);
+    if P > 0 then Leaf:= Copy(Leaf, P + 1, MaxInt);
+    if ByName.TryGetValue(LowerCase(Trim(Leaf)), Lst) and (Lst.Count = 1) then Result:= Lst[0];
   end;
 
-  { v0.82 feature-envy (#14, category refactoring, info, OFF-by-default). For class
-    C, group C's 'call' refs by their enclosing method M (EnclosingSymbolId, which
-    must be one of C's own methods), then split each call by resolving the CALLED
-    method name via MemberToClass: a call whose name declares in C is an 'own'
-    access; a call resolving to another class X is a 'foreign' access to X;
-    ambiguous/unresolved names are skipped. Flag M when the most-envied class X's
-    foreign count strictly exceeds M's own-class count AND meets the minAccess
-    floor. Emits at M's DECLARATION line so two envious methods of one class produce
-    distinct findings. KEY LIMITATION: target-class resolution is name-based (no
-    expression type inference), so the own/foreign split is heuristic and precision
-    is bounded -> the rule ships OFF-by-default. }
   procedure ComputeFeatureEnvy(const AInfo: TClassInfo; AMinAccess: Integer);
   var
     Refs   : TArray<TReference>              ;
     R      : TReference                      ;
-    Low    : string                          ;
+    OwnNames: TDictionary<string, Boolean>   ; { FP-F2: lower names of the class's own fields and methods }
     Tgt    : Int64                           ;
     Own    : TDictionary<Int64, Integer>     ; { method id -> own-class call count }
     Foreign: TDictionary<Int64, TDictionary<Int64, Integer>>; { method id -> (foreign class id -> count) }
@@ -1047,32 +1031,60 @@ var
     Own    := TDictionary<Int64, Integer>.Create;
     Foreign:= TDictionary<Int64, TDictionary<Int64, Integer>>.Create;
     try
-      Refs:= GetRefs(AInfo.FileId);
-      for R in Refs do
-      begin
-        if not SameText(R.Kind, REF_KIND_CALL) then Continue; // v(ADP3 T3i r2): shared declaration
-        if R.NameText = '' then Continue;
-        if not EnclosedByOwnMethod(AInfo, R.EnclosingSymbolId) then Continue;
-        Low:= LowerCase(R.NameText);
-        if AmbiguousMember.ContainsKey(Low) then Continue;   { name declared by >1 class -> skip }
-        if not MemberToClass.TryGetValue(Low, Tgt) then Continue; { RTL/unindexed -> ignore }
-        if Tgt = AInfo.Id then
+      OwnNames:= TDictionary<string, Boolean>.Create;
+      try
+        { the class's own state: its fields and methods and those of its project ancestors }
+        var Cls: Int64:= AInfo.Id;
+        var Seen: Integer:= 0;
+        var Walk: TClassInfo;
+        while (Cls <> 0) and Inv.TryGetValue(Cls, Walk) and (Seen <= Inv.Count) do
         begin
-          Cur:= 0;
-          Own.TryGetValue(R.EnclosingSymbolId, Cur);
-          Own.AddOrSetValue(R.EnclosingSymbolId, Cur + 1);
-        end
-        else
-        begin
-          if not Foreign.TryGetValue(R.EnclosingSymbolId, ForByX) then
-          begin
-            ForByX:= TDictionary<Int64, Integer>.Create;
-            Foreign.Add(R.EnclosingSymbolId, ForByX);
-          end;
-          Cur:= 0;
-          ForByX.TryGetValue(Tgt, Cur);
-          ForByX.AddOrSetValue(Tgt, Cur + 1);
+          for M in Walk.Fields do OwnNames.AddOrSetValue(LowerCase(M.Name), True);
+          for M in Walk.Methods do OwnNames.AddOrSetValue(LowerCase(M.Name), True);
+          Inc(Seen);
+          if not ParentOf.TryGetValue(Cls, Cls) then Cls:= 0;
         end;
+        Refs:= GetRefs(AInfo.FileId);
+        for R in Refs do
+        begin
+          if R.NameText = '' then Continue;
+          if not EnclosedByOwnMethod(AInfo, R.EnclosingSymbolId) then Continue;
+          var Recv: string:= Trim(R.ReceiverText);
+          var Head: string:= Recv;
+          if Head.IndexOf('.') > 0 then Head:= Head.Substring(0, Head.IndexOf('.'));
+          if (Recv = '') or SameText(Head, SELF_RECEIVER) then
+          begin
+            if not MatchText(R.Kind, OWN_USE_KINDS) then Continue;
+            { a bare (or Self.) use of a name: own when the class declares it -- an RTL Format or a global routine is
+              never another class's method, whatever a project class happens to call its own members }
+            if OwnNames.ContainsKey(LowerCase(R.NameText)) then Tgt:= AInfo.Id else Continue;
+          end
+          else if not (SameText(R.Kind, REF_KIND_CALL) or SameText(R.Kind, REF_KIND_MEMBER)) then Continue
+          else if OwnNames.ContainsKey(LowerCase(Head)) then
+            Tgt:= AInfo.Id  { delegation through an own field is the class's own state }
+          else
+          begin
+            Tgt:= ReceiverClass(R.EnclosingSymbolId, Head);
+            if Tgt = 0 then Continue;  { untyped, library or ambiguous receiver: neither own nor foreign }
+          end;
+          if Tgt = AInfo.Id then
+          begin
+            if not Own.TryGetValue(R.EnclosingSymbolId, Cur) then Cur:= 0;
+            Own.AddOrSetValue(R.EnclosingSymbolId, Cur + 1);
+          end
+          else
+          begin
+            if not Foreign.TryGetValue(R.EnclosingSymbolId, ForByX) then
+            begin
+              ForByX:= TDictionary<Int64, Integer>.Create;
+              Foreign.Add(R.EnclosingSymbolId, ForByX);
+            end;
+            if not ForByX.TryGetValue(Tgt, Cur) then Cur:= 0;
+            ForByX.AddOrSetValue(Tgt, Cur + 1);
+          end;
+        end;
+      finally
+        OwnNames.Free;
       end;
 
       { evaluate each method M of C against its most-envied foreign class }
@@ -1166,8 +1178,6 @@ begin
   RefsCache   := TDictionary<Int64, TArray<TReference>>.Create;
   RtcMemo     := TDictionary<string, TTypeCategory>.Create;
   FanIn       := TDictionary<Int64, Integer>.Create;
-  MemberToClass  := TDictionary<string, Int64>.Create;
-  AmbiguousMember:= TDictionary<string, Boolean>.Create;
   Findings    := TList<TLintFinding>.Create;
   FanInSrcFiles:= nil;
   try
@@ -1204,7 +1214,6 @@ begin
       ComputeAllFanIn;
     end;
     Inc(GBFanInAll, TStopwatch.GetTimeStamp - TFI);
-    if WantRule('feature-envy') then BuildMemberMap;
 
     var Ordered: TArray<TClassInfo>:= ClassesToEmit;
 
@@ -1358,8 +1367,6 @@ begin
     RtcMemo.Free;
     FanInSrcFiles.Free;
     FanIn.Free;
-    MemberToClass.Free;
-    AmbiguousMember.Free;
     Findings.Free;
     TAstParseCache.Clear;
   end;

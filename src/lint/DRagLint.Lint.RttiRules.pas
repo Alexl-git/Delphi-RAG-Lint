@@ -920,11 +920,14 @@ begin
     if not (Names.ContainsKey(DEFINE_PROPERTY) or Names.ContainsKey(DEFINE_BINARY_PROPERTY)) then Continue;
     var Handlers: TArray<string>:= Names.Keys.ToArray;
     for var J: Integer:= 0 to Length(FToks) - 1 - HDR_NAME_OFFSET do
-      if (FToks[J].Kind = rtIdent) and InList(FToks[J].Text, ROUTINE_WORDS) and SameText(Tok(J + 1).Text, Pair.Key)
-        and IsSym(J + 2, '.') and (Tok(J + HDR_NAME_OFFSET).Kind = rtIdent)
-        and not SameText(Tok(J + HDR_NAME_OFFSET).Text, DEFINE_PROPERTIES)
-        and InList(Tok(J + HDR_NAME_OFFSET).Text, Handlers) then
+    begin
+      { an implementation header `procedure <Class>.<Handler>` of this class }
+      var IsHeader: Boolean:= (FToks[J].Kind = rtIdent) and InList(FToks[J].Text, ROUTINE_WORDS)
+        and SameText(Tok(J + 1).Text, Pair.Key) and IsSym(J + 2, '.');
+      var Handler: string:= Tok(J + HDR_NAME_OFFSET).Text;
+      if IsHeader and not SameText(Handler, DEFINE_PROPERTIES) and InList(Handler, Handlers) then
         AddBodyIdents(J, Names);
+    end;
   end;
 end;
 

@@ -6,7 +6,9 @@ unit uClumpMandated;
   * IPipeHandler.HandleOpen / HandleRead / HandleClose and TPipeHandler's implementations: the interface
     fixes the signature.
   * TShape.Paint / Draw / Fill override virtuals of a library ancestor: an override cannot change its
-    parameter list. }
+    parameter list.
+  * LoadFile -> LoadFileEx -> LoadFileCore: two thin wrappers forwarding the same parameters to the routine that
+    does the work -- one routine's signature, layered, not a clump travelling through three routines. }
 
 interface
 
@@ -37,6 +39,10 @@ type
     procedure Draw(pLeft: Double; pTop: Double; pScale: Double); override;
     procedure Fill(pLeft: Double; pTop: Double; pScale: Double); override;
   end;
+
+function LoadFile(const pPath: string; pMode: Integer; pRetries: Integer): Integer;
+function LoadFileEx(const pPath: string; pMode: Integer; pRetries: Integer; pStrict: Boolean): Integer;
+function LoadFileCore(const pPath: string; pMode: Integer; pRetries: Integer; pStrict: Boolean): Integer;
 
 implementation
 
@@ -89,6 +95,30 @@ end;
 procedure TShape.Fill(pLeft: Double; pTop: Double; pScale: Double);
 begin
   GSink:= Round(pLeft * pTop * pScale);
+end;
+
+function LoadFile(const pPath: string; pMode: Integer; pRetries: Integer): Integer;
+begin
+  Result:= LoadFileEx(pPath, pMode, pRetries, False);
+end;
+
+function LoadFileEx(const pPath: string; pMode: Integer; pRetries: Integer; pStrict: Boolean): Integer;
+begin
+  Result:= LoadFileCore(pPath, pMode, pRetries, pStrict);
+end;
+
+function LoadFileCore(const pPath: string; pMode: Integer; pRetries: Integer; pStrict: Boolean): Integer;
+var
+  I: Integer;
+begin
+  Result:= 0;
+  for I:= 1 to pRetries do
+  begin
+    if pStrict and (pPath = '') then Exit(-1);
+    Result:= Result + pMode;
+    if Result > 100 then Break;
+  end;
+  GSink:= Result;
 end;
 
 end.
