@@ -9,9 +9,13 @@ unit DRagLint.Diagnostics.DeclChecks;
     local-shadows-field   : a local (or inline) var, or a parameter, named like a field of the method's
                             own class or of an ancestor declared in the same file.
     method-could-be-static: a plain method whose body touches nothing of its class.
-  Pure AST, same-file class knowledge. AStore is accepted for the common checker
-  signature but not consulted: a class whose ancestry leaves the file is skipped by
-  method-could-be-static instead of guessed at. }
+  Pure AST, same-file class knowledge: a class whose ancestry leaves the file is skipped by
+  method-could-be-static instead of guessed at. 1.67 FP-F1: missing-const-param skips a method
+  that may implement an interface method (its parameter modifiers are the interface's); an
+  interface declared in this file answers by its members, one declared elsewhere by AStore
+  (any interface type declaring a member of that name), and with no store the method is
+  skipped. method-could-be-static skips a method whose declaration carries an RTTI
+  attribute ([Test], [Setup] ...): RTTI finds it on an instance. }
 
 interface
 
@@ -28,6 +32,8 @@ type
   /// LintRuleWants(rule, LINT_GATE_DECL). Skips (never reports) virtual, override,
   /// dynamic, message, abstract and external methods, event handlers (first parameter
   /// named Sender) and methods whose address is taken anywhere in the file.
+  /// missing-const-param also skips a method that may implement an interface method;
+  /// method-could-be-static also skips a method declared with an RTTI attribute.
   /// <!-- drag-lint:auto BEGIN -->
   /// <para>Used by: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
   /// <para>Used in units: DRagLint.CLI</para>
@@ -38,7 +44,8 @@ type
     /// <summary>Runs the DeclChecks rules against one source file.</summary>
     /// <param name="AFile">Absolute path to the .pas/.inc source file.</param>
     /// <param name="ACfg">Effective lint configuration (unused by these rules).</param>
-    /// <param name="AStore">Optional symbol store; nil when the run has no index. Not consulted.</param>
+    /// <param name="AStore">Optional symbol store; nil when the run has no index. Consulted only by
+    /// missing-const-param, for the members of an interface declared outside the file.</param>
     /// <param name="AFileId">File id within AStore (ignored when AStore is nil).</param>
     /// <returns>One finding per violation; empty when clean or unparsable. The CLI filters by --rule.</returns>
     /// <remarks>
@@ -96,6 +103,7 @@ type
     NoStatic: TDictionary<string, Boolean>;  // dl:ok public-field@886b -- plain data holder private to this unit
     NoConst : TDictionary<string, Boolean>;  // dl:ok public-field@ec89 -- plain data holder private to this unit
     IsPlainRecord: Boolean;  // dl:ok public-field@c034 -- plain data holder private to this unit; a record declared here with no method / operator / constructor
+    IntfNames: TList<string>;  // dl:ok public-field -- plain data holder private to this unit; lower-cased bare names of the interfaces in the heritage list
     constructor Create;
     destructor Destroy; override;
   end;
@@ -106,8 +114,11 @@ type
     FSrc       : TBytes;
     FFindings  : TList<TLintFinding>;
     FClasses   : TObjectDictionary<string, TClassInfo>;
+    FIntfs     : TObjectDictionary<string, TClassInfo>;
     FAddrTaken : TDictionary<string, Boolean>;
     FVarRoutine: TDictionary<string, Boolean>;
+    FStore     : ISymbolStore;
+    FIntfMember: TDictionary<string, Boolean>;
     function NodeStr(const N: TTSNode): string;
     procedure EmitAt(const N: TTSNode; const ARule, AMsg, ASev: string);
     function LowerText(const N: TTSNode): string;
@@ -137,13 +148,16 @@ type
       var ABad: Boolean; var AIds: Integer);
     procedure ScanLocals(const N: TTSNode; AFields: TDictionary<string, Boolean>);
     function FirstArgIsSender(const AArgs: TTSNode): Boolean;
+    function IntfDeclares(const AIntf, AMethod: string; ADepth: Integer; var AUnknown: Boolean): Boolean;
+    function StoreIntfMember(const AMethodText: string): Boolean;
+    function MayImplementIntf(AInfo: TClassInfo; const AMethod, AMethodText: string): Boolean;
     procedure CheckConst(const ADef, AHdr: TTSNode; AInfo: TClassInfo; const AMethod: string);
     procedure ScanParams(const AHdr: TTSNode; AFields: TDictionary<string, Boolean>);
     procedure CheckShadow(const ADef: TTSNode; AInfo: TClassInfo);
     procedure CheckStatic(const ADef, AHdr: TTSNode; AInfo: TClassInfo; const AMethod: string);
     procedure Visit(const N: TTSNode; AOuter: TClassInfo);
   public
-    constructor Create(const AFile: string; const ASrc: TBytes);
+    constructor Create(const AFile: string; const ASrc: TBytes; const AStore: ISymbolStore);
     destructor Destroy; override;
     function Run(const ARoot: TTSNode): TArray<TLintFinding>;
   end;
@@ -158,10 +172,12 @@ begin
   Fields  := TDictionary<string, Boolean>.Create;
   NoStatic:= TDictionary<string, Boolean>.Create;
   NoConst := TDictionary<string, Boolean>.Create;
+  IntfNames:= TList<string>.Create;
 end;
 
 destructor TClassInfo.Destroy;
 begin
+  IntfNames.Free;
   Parents.Free;
   Members.Free;
   Fields.Free;
@@ -172,20 +188,25 @@ end;
 
 { ------------------------------------------------------------------ TDeclRun }
 
-constructor TDeclRun.Create(const AFile: string; const ASrc: TBytes);
+constructor TDeclRun.Create(const AFile: string; const ASrc: TBytes; const AStore: ISymbolStore);
 begin
   inherited Create;
   FFile      := AFile;
   FSrc       := ASrc;
+  FStore     := AStore;
   FFindings  := TList<TLintFinding>.Create;
   FClasses   := TObjectDictionary<string, TClassInfo>.Create([doOwnsValues]);
+  FIntfs     := TObjectDictionary<string, TClassInfo>.Create([doOwnsValues]);
   FAddrTaken := TDictionary<string, Boolean>.Create;
   FVarRoutine:= TDictionary<string, Boolean>.Create;
+  FIntfMember:= TDictionary<string, Boolean>.Create;
 end;
 
 destructor TDeclRun.Destroy;
 begin
   FFindings.Free;
+  FIntfMember.Free;
+  FIntfs.Free;
   FClasses.Free;
   FAddrTaken.Free;
   FVarRoutine.Free;
@@ -455,7 +476,9 @@ begin
     Contract:= HasKeyword(N, ['kVirtual', 'kDynamic', 'kOverride', 'kMessage', 'kAbstract',
       'kExternal', 'kStatic', 'kReintroduce']);
     if Contract then AInfo.NoConst.AddOrSetValue(Nm, True);
-    if Contract or APublished or HasKeyword(N, ['kClass', 'kConstructor', 'kDestructor', 'kOperator']) then
+    { 1.67 FP-F1: an RTTI attribute ([Test], [Setup], [TestCase(..)]) means RTTI finds the method on an
+      instance (DUnitX test discovery) -- a class method is no longer found. }
+    if Contract or APublished or HasKeyword(N, ['kClass', 'kConstructor', 'kDestructor', 'kOperator', 'rttiAttributes']) then
       AInfo.NoStatic.AddOrSetValue(Nm, True);
   end
   else if N.NodeType = 'declProp' then
@@ -480,6 +503,9 @@ begin
     if C.NodeType = 'typeref' then
     begin
       T:= Trim(NodeStr(C));
+      { every heritage entry after the first is an interface; the first is one when it is named like one }
+      if IsInterfaceName(T) or (AInfo.Parents.Count > 0) then
+        AInfo.IntfNames.Add(LastSegment(StripGeneric(LowerCase(T))));
       AInfo.Parents.Add(LastSegment(StripGeneric(LowerCase(T))));
       if IsInterfaceName(T) then AInfo.HasIntf:= True;
     end
@@ -500,12 +526,19 @@ begin
     Cls:= Default(TTSNode);
     for J:= 0 to N.NamedChildCount - 1 do
     begin
-      if N.NamedChild(J).NodeType = 'declClass' then Cls:= N.NamedChild(J);
+      if MatchStr(N.NamedChild(J).NodeType, ['declClass', 'declIntf']) then Cls:= N.NamedChild(J);
       if (N.NamedChild(J).NodeType = 'type') and (N.NamedChild(J).NamedChildCount > 0)
-         and (N.NamedChild(J).NamedChild(0).NodeType = 'declClass') then
+         and MatchStr(N.NamedChild(J).NamedChild(0).NodeType, ['declClass', 'declIntf']) then
         Cls:= N.NamedChild(J).NamedChild(0);
     end;
-    if not Cls.IsNull then
+    if (not Cls.IsNull) and (Cls.NodeType = 'declIntf') then
+    begin
+      { 1.67 FP-F1: an interface declared here -- its members decide missing-const-param on implementers }
+      Info:= TClassInfo.Create;
+      ReadClass(Cls, Info);
+      FIntfs.AddOrSetValue(LastSegment(StripGeneric(LowerText(N.ChildByField('name')))), Info);
+    end
+    else if not Cls.IsNull then
     begin
       Info:= TClassInfo.Create;
       ReadClass(Cls, Info);
@@ -584,6 +617,83 @@ end;
 
 { ------------------------------------------------------- missing-const-param }
 
+{ True when interface AIntf (lower-cased bare name) or one of its interface ancestors declares AMethod.
+  AUnknown is set when a link of that chain is declared outside this file (its members are not visible). }
+function TDeclRun.IntfDeclares(const AIntf, AMethod: string; ADepth: Integer; var AUnknown: Boolean): Boolean;
+var
+  Info  : TClassInfo;
+  Parent: string;
+begin
+  Result:= False;
+  if MatchStr(AIntf, ['iinterface', 'iunknown', 'idispatch']) then Exit;
+  if (ADepth > MAX_CHAIN) or (not FIntfs.TryGetValue(AIntf, Info)) then
+  begin
+    AUnknown:= True;
+    Exit;
+  end;
+  if Info.Members.ContainsKey(AMethod) then Exit(True);
+  for Parent in Info.Parents do
+    if IntfDeclares(Parent, AMethod, ADepth + 1, AUnknown) then Exit(True);
+end;
+
+{ AQName without its generic argument lists (nesting counted): their dotted type names would split the owner segment. }
+function WithoutGenericArgs(const AQName: string): string;
+var
+  Depth: Integer;
+  Ch   : Char;
+begin
+  Result:= '';
+  Depth:= 0;
+  for Ch in AQName do
+    if Ch = '<' then Inc(Depth)
+    else if Ch = '>' then Dec(Depth)
+    else if Depth <= 0 then Result:= Result + Ch;
+end;
+
+{ True when the index knows a member named AMethodText whose owner type is named like an interface
+  (I + capital). No store: True -- the interface members cannot be seen, so the method may implement one. }
+function TDeclRun.StoreIntfMember(const AMethodText: string): Boolean;
+var
+  S    : TSymbol;
+  Owner: string;
+  Q    : string;
+  P    : Integer;
+begin
+  if FStore = nil then Exit(True);
+  if FIntfMember.TryGetValue(LowerCase(AMethodText), Result) then Exit;
+  Result:= False;
+  for S in FStore.FindSymbolsByExactName(AMethodText) do
+  begin
+    Q:= WithoutGenericArgs(S.QualifiedName);
+    P:= LastDelimiter('.', Q);
+    if P = 0 then Continue;
+    Owner:= LastSegment(Copy(Q, 1, P - 1));
+    if IsInterfaceName(Owner) then
+    begin
+      Result:= True;
+      Break;
+    end;
+  end;
+  FIntfMember.AddOrSetValue(LowerCase(AMethodText), Result);
+end;
+
+{ 1.67 FP-F1 (MEASURE-ON interface-implementation-signature, 3 of 36 samples): True when method AMethod of a
+  class that lists interfaces may implement one of their methods -- its parameter modifiers are then the
+  interface's, and adding const would no longer compile. An interface declared in this file answers by its
+  members; one declared elsewhere by the index (StoreIntfMember), or True without an index. }
+function TDeclRun.MayImplementIntf(AInfo: TClassInfo; const AMethod, AMethodText: string): Boolean;
+var
+  Intf   : string;
+  Unknown: Boolean;
+begin
+  Result:= False;
+  if (AInfo = nil) or (AInfo.IntfNames.Count = 0) then Exit;
+  Unknown:= False;
+  for Intf in AInfo.IntfNames do
+    if IntfDeclares(Intf, AMethod, 0, Unknown) then Exit(True);
+  Result:= Unknown and StoreIntfMember(AMethodText);
+end;
+
 { One walk of the routine (header excluded): which names are modified, which used. }
 procedure TDeclRun.ScanUse(const N: TTSNode; AHdrStart: Cardinal;
   AMod, AUsed: TDictionary<string, Boolean>);
@@ -644,6 +754,8 @@ begin
   if Args.IsNull or FirstArgIsSender(Args) then Exit;
   if (AMethod <> '') and ((AInfo = nil) or AInfo.NoConst.ContainsKey(AMethod)) then Exit;
   if FAddrTaken.ContainsKey(LastSegment(LowerText(AHdr.ChildByField('name')))) then Exit;
+  if (AMethod <> '')
+     and MayImplementIntf(AInfo, AMethod, StripGeneric(LastSegment(Trim(NodeStr(AHdr.ChildByField('name')))))) then Exit;
   Modified:= TDictionary<string, Boolean>.Create;
   Used:= TDictionary<string, Boolean>.Create;
   try
@@ -878,7 +990,7 @@ end;
 { ------------------------------------------------------------- TDeclChecker }
 
 class function TDeclChecker.Check(const AFile: string; const ACfg: TLintConfig;  // dl:ok unused-parameter@7a51 -- fixed checker signature shared by every gate unit
-  const AStore: ISymbolStore; AFileId: Int64): TArray<TLintFinding>;  // dl:ok unused-parameter@255c -- AStore/AFileId reserved: rules are same-file AST only
+  const AStore: ISymbolStore; AFileId: Int64): TArray<TLintFinding>;  // dl:ok unused-parameter@255c -- AFileId reserved: the store is read by name only (missing-const-param interface members)
 var
   PF : TParsedFile;
   Run: TDeclRun;
@@ -886,7 +998,7 @@ begin
   Result:= nil;
   PF:= TAstParseCache.Get(AFile);
   if (PF.Tree = nil) or (PF.Src = nil) then Exit;
-  Run:= TDeclRun.Create(AFile, PF.Src);
+  Run:= TDeclRun.Create(AFile, PF.Src, AStore);
   try
     Result:= Run.Run(PF.Tree.RootNode);
   finally

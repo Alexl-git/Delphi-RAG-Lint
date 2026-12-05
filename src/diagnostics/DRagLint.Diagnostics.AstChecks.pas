@@ -585,6 +585,10 @@ type
       /// </remarks>
       class function CheckEnumBareReadScoped(const AFile: string; const AStore: ISymbolStore;
         AFileId: Int64): TArray<TLintFinding>;
+      /// <summary>mutable-global-variable: one finding per name declared in an interface-section (or
+      /// program-level) `var` / `class var` block. Not reported: locals, the implementation section
+      /// (unit-private), `threadvar` blocks, class-body `var` blocks (fields), the IDE form variable of
+      /// a form unit, and a variable whose every indexed write sits in the initialization section.</summary>
       /// <param name="AFile"><!-- drag-lint:auto type -->const string</param>
       /// <param name="AStore"><!-- drag-lint:auto type -->const ISymbolStore = nil</param>
       /// <param name="AFileId"><!-- drag-lint:auto type -->Int64 = 0</param>
@@ -6340,9 +6344,38 @@ var
     Result:= SameText(AVarName, DfmRootName) and SameText(ATypeName, DfmRootType);
   end;
 
+  { True when the declVars block N declares no shared unit state (1.67 FP-F1, MEASURE-ON): a `threadvar`
+    block (one copy per thread), or a plain `var` block inside a class / record body (instance fields).
+    A `class var` block stays reported: one copy for every instance is shared state. }
+  function IsNotSharedVarBlock(const N: TTSNode): Boolean;
+  var
+    I     : Integer;
+    Up    : TTSNode;
+    IsCls : Boolean;
+  begin
+    IsCls:= False;
+    for I:= 0 to N.NamedChildCount - 1 do
+    begin
+      if N.NamedChild(I).NodeType = 'kThreadvar' then Exit(True);
+      if N.NamedChild(I).NodeType = 'kClass' then IsCls:= True;
+    end;
+    if IsCls then Exit(False);
+    Up:= N.Parent;
+    while not Up.IsNull do
+    begin
+      if Up.NodeType = 'declClass' then Exit(True);
+      if Up.NodeType = 'declType' then Break;
+      Up:= Up.Parent;
+    end;
+    Result:= False;
+  end;
+
   { Find every unit-scope declVars -> declVar and emit one finding per declared identifier.
     Exits on defProc/defFunc so locals/params are excluded. 'const' sections are declConst
-    nodes (not declVars), so they are never visited here. }
+    nodes (not declVars), so they are never visited here. 1.67 FP-F1: the implementation
+    section is not visited (a var there is private to the unit -- MEASURE-ON classed all 12 such
+    samples NOISE and every TP sat in the interface section), nor a threadvar or class-body
+    var block (IsNotSharedVarBlock). }
   procedure CheckGlobalVarDecls(const N: TTSNode);
   var
     I, J, K   : Integer;
@@ -6354,7 +6387,8 @@ var
   begin
     if N.IsNull then Exit;
     { skip all procedure/function bodies -- vars inside are local }
-    if (N.NodeType = 'defProc') or (N.NodeType = 'defFunc') then Exit;
+    if (N.NodeType = 'defProc') or (N.NodeType = 'defFunc') or (N.NodeType = 'implementation') then Exit;
+    if (N.NodeType = 'declVars') and IsNotSharedVarBlock(N) then Exit;
     if N.NodeType = 'declVars' then
     begin
       for J:= 0 to N.NamedChildCount - 1 do

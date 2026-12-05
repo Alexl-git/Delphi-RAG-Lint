@@ -1,0 +1,20 @@
+# FP-F1 (1.67 MEASURE-ON): default-encoding-io misses (22 FP of 26 samples).
+# tfile-text-api-defaults-utf8 (14 FP): TFile.ReadAllText / ReadAllLines / WriteAllText /
+# AppendAllText without an encoding are UTF-8 (read: BOM, else UTF-8, ANSI only when the
+# bytes are not valid UTF-8 -- RTL System.IOUtils DoReadAllText / GetEncoding).
+!default-encoding-io 24
+!default-encoding-io 25
+!default-encoding-io 26
+!default-encoding-io 27
+!default-encoding-io 28
+# explicit-encoding-via-call (6 FP): the encoding slot is filled by a call or a variable.
+!default-encoding-io 33
+!default-encoding-io 34
+!default-encoding-io 49
+!default-encoding-io 50
+# own-helper-named-readalltext (1 FP): an unqualified call is this unit's helper, never TFile's.
+!default-encoding-io 41
+# positive controls: the default overloads (DetectBOM / Append booleans are not encodings)
+default-encoding-io 60
+default-encoding-io 61
+default-encoding-io 62

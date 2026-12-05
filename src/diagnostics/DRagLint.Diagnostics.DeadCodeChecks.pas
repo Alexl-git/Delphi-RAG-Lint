@@ -219,6 +219,15 @@ uses
   , DRagLint.Lint.RefTypeRules
   , TreeSitter;
 
+const
+  { commented-out-code (1.67 FP-F1): the start of a DB-RAD generator region, blanks removed (same reading as
+    DRagLint.Lint.GeneratedCode). A routine holding one was written by the generator's template. }
+  DB_RAD_REGION_MARK = '{$REGION''DB-RAD';
+  { commented-out-code: a doc example is indented at least this many columns deeper than the prose of its block }
+  DOC_EXAMPLE_EXTRA_INDENT = 2;
+  { commented-out-code: a prose comment line has at least this many blank-separated words }
+  PROSE_MIN_WORDS = 4;
+
 { v161 FP-SCOPE (FP-NOISE request 7): True when ALit spells the value 0 or 1 in a form the
   integer rule does not already exempt -- a hex literal ($0, $00, $01), a zero-padded
   integer (00, 01) or a float (0.0, 1.0, 0.00, 1e0). The plain spellings 0 and 1 are
@@ -424,6 +433,10 @@ var
     once the name is also declared with another value, or as a var, field,
     parameter or inline var. Read by division-by-zero-literal (named constant). }
   ZeroConsts     : TDictionary<string, Boolean>;
+  { commented-out-code (1.67 FP-F1): the source split into rows (tree-sitter row = index), and whether the
+    unit carries a DB-RAD generator region at all (the per-routine test runs only then). }
+  SrcRows        : TArray<string>;
+  DbRadFile      : Boolean;
 
   function NodeStr(const N: TTSNode): string;
   var
@@ -645,6 +658,69 @@ var
     J:= N - 1;
     while (J >= 1) and (S[J] = ' ') do Dec(J);
     Result:= (J >= 1) and (S[J] = ')');
+  end;
+
+  { commented-out-code (1.67 FP-F1): True when source row ARow holds nothing but a `//` comment (not `///`);
+    AInner is the text after the slashes and AIndent the number of blanks it starts with. }
+  function RowIsSlashComment(ARow: Integer; out AIndent: Integer; out AInner: string): Boolean;
+  var
+    T: string;
+  begin
+    AIndent:= 0;
+    AInner := '';
+    Result:= False;
+    if (ARow < 0) or (ARow > High(SrcRows)) then Exit;
+    T:= TrimLeft(SrcRows[ARow]);
+    if (not T.StartsWith('//')) or T.StartsWith('///') then Exit;
+    AInner:= Copy(T, Length('//') + 1, MaxInt);
+    while (AIndent < Length(AInner)) and (AInner[AIndent + 1] = ' ') do Inc(AIndent);
+    Result:= True;
+  end;
+
+  { commented-out-code (1.67 FP-F1): True when AInner reads as prose -- at least PROSE_MIN_WORDS words, no
+    statement terminator at the end, and neither an assignment nor a call statement. }
+  function CommentIsProse(const AInner: string): Boolean;
+  var
+    T: string;
+  begin
+    T:= Trim(AInner);
+    Result:= (T <> '') and (not T.EndsWith(';')) and (not LooksLikeAssignment(T)) and (not LooksLikeCallStatement(T))
+      and (Length(T.Split([' '], TStringSplitOptions.ExcludeEmpty)) >= PROSE_MIN_WORDS);
+  end;
+
+  { commented-out-code, 1.67 FP-F1 (MEASURE-ON doc-comment-code-example): True when the `//` comment on ARow is
+    an EXAMPLE inside the prose of its comment block -- the run of adjacent comment-only rows around it holds a
+    prose row, and this row is indented DOC_EXAMPLE_EXTRA_INDENT or more columns deeper than the shallowest prose
+    row. Commented-out code keeps the indentation of its block (`// TODO ..` then `// X := 1;`) and is still
+    reported. }
+  function IsIndentedDocExample(ARow: Integer): Boolean;
+  var
+    R, Lo, Hi, MyInd, Ind, ProseInd: Integer;
+    Inner                          : string;
+  begin
+    Result:= False;
+    if not RowIsSlashComment(ARow, MyInd, Inner) then Exit;
+    Lo:= ARow;
+    while RowIsSlashComment(Lo - 1, Ind, Inner) do Dec(Lo);
+    Hi:= ARow;
+    while RowIsSlashComment(Hi + 1, Ind, Inner) do Inc(Hi);
+    ProseInd:= MaxInt;
+    for R:= Lo to Hi do
+      if RowIsSlashComment(R, Ind, Inner) and (Ind < ProseInd) and CommentIsProse(Inner) then ProseInd:= Ind;
+    Result:= (ProseInd < MaxInt) and (MyInd >= ProseInd + DOC_EXAMPLE_EXTRA_INDENT);
+  end;
+
+  { commented-out-code, 1.67 FP-F1 (MEASURE-ON generated-template-comment): True when comment N sits in a routine
+    that holds a DB-RAD generator region -- the generator's template wrote the routine and its comments. }
+  function InGeneratorRoutine(const N: TTSNode): Boolean;
+  var
+    Up: TTSNode;
+  begin
+    Result:= False;
+    if not DbRadFile then Exit;
+    Up:= N.Parent;
+    while (not Up.IsNull) and (Up.NodeType <> 'defProc') do Up:= Up.Parent;
+    Result:= (not Up.IsNull) and ContainsText(NodeStr(Up).Replace(' ', ''), DB_RAD_REGION_MARK);
   end;
 
   { Count every identifier occurrence (lowercased) anywhere in subtree N.
@@ -1658,6 +1734,55 @@ var
       if LcfBodyAssignsFlag(ABody.Child(K), AFlagLower) then Exit(True);
   end;
 
+  { loop-control-flag, 1.67 FP-F1 (MEASURE-ON fixpoint-repeat-flag): True when the FIRST statement of the loop
+    body ABody assigns a bare True/False to AFlagLower -- the body resets the flag every round and a later arm
+    sets it again ("go round once more", a fixpoint), which a Break cannot express. }
+  function LcfResetsFirst(const ABody: TTSNode; const AFlagLower: string): Boolean;
+  var
+    K    : Integer;
+    First: TTSNode;
+  begin
+    First:= ABody;
+    K:= 0;
+    while (not First.IsNull) and MatchStr(First.NodeType, ['block', 'statements', 'statementsTr', 'statement']) do
+    begin
+      if K >= First.NamedChildCount then Exit(False);
+      if MatchStr(First.NamedChild(K).NodeType, ['kBegin', 'comment', 'label']) then
+      begin
+        Inc(K);
+        Continue;
+      end;
+      First:= First.NamedChild(K);
+      K:= 0;
+    end;
+    Result:= (not First.IsNull) and (First.NodeType = 'assignment') and LcfBodyAssignsFlag(First, AFlagLower);
+  end;
+
+  { loop-control-flag, 1.67 FP-F1 (MEASURE-ON search-flag-read-after-loop): True when AFlagLower is named again
+    after the loop ALoop inside the routine that holds it -- the flag carries the loop's answer onward, so a
+    Break would not remove it. }
+  function LcfNamedAfter(const ALoop: TTSNode; const AFlagLower: string): Boolean;
+
+    function Scan(const X: TTSNode): Boolean;
+    var
+      K: Integer;
+    begin
+      if X.EndByte <= ALoop.EndByte then Exit(False);
+      if (X.NodeType = 'identifier') and (X.StartByte >= ALoop.EndByte) then
+        Exit(SameText(Trim(NodeStr(X)), AFlagLower));
+      for K:= 0 to X.NamedChildCount - 1 do
+        if Scan(X.NamedChild(K)) then Exit(True);
+      Result:= False;
+    end;
+
+  var
+    Up: TTSNode;
+  begin
+    Up:= ALoop;
+    while (not Up.Parent.IsNull) and (Up.NodeType <> 'defProc') do Up:= Up.Parent;
+    Result:= Scan(Up);
+  end;
+
   { v0.76 #2: True if a node type is a top-level statement (an item that can be a
     direct sibling in a begin..end / try block). Used to detect two statements on
     one source line. Deliberately excludes expression/keyword nodes. }
@@ -1831,6 +1956,50 @@ var
       if Pos('tencoding', LowerCase(NodeStr(Arg))) > 0 then  // dl:ok pos-for-contains@bfb9 -- REVIEWED 2026-11-21 SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
         Exit(False);
     end;
+  end;
+
+  { default-encoding-io, 1.67 FP-F1 (MEASURE-ON tfile-text-api-defaults-utf8, 14 of 26 samples): True for
+    TFile.ReadAllText / ReadAllLines / WriteAllText / AppendAllText without an encoding. The RTL
+    (System.IOUtils) writes UTF-8 and reads by BOM, else UTF-8, ANSI only for bytes that are not valid UTF-8
+    -- no locale default. An UNQUALIFIED call to one of these names is never TFile's (they are TFile class
+    methods): it is the unit's own helper (own-helper-named-readalltext) or a `with TFile do` -- both exempt. }
+  function IsUtf8DefaultFileApi(const AText: string): Boolean;
+  var
+    Segs: TArray<string>;
+  begin
+    Segs:= LowerCase(AText).Replace(' ', '').Replace(#9, '').Replace(#13, '').Replace(#10, '').Split(['.']);
+    Result:= (Length(Segs) > 0)
+      and MatchStr(Segs[High(Segs)], ['readalltext', 'readalllines', 'writealltext', 'appendalltext'])
+      and ((Length(Segs) = 1) or (Segs[High(Segs) - 1] = 'tfile'));
+  end;
+
+  { default-encoding-io, 1.67 FP-F1 (MEASURE-ON explicit-encoding-via-call, 6 FP): True when the call fills
+    the encoding slot of its overload with a call or a variable (ArgsHaveNoEncoding sees only the text
+    "TEncoding"). LoadFromFile / SaveToFile: any 2nd argument is the encoding. TStreamReader / TStreamWriter
+    .Create: a 3rd argument is (Stream, Encoding, ..) or (File, Append, Encoding); a 2nd one is the encoding
+    unless it is a Boolean -- a True / False literal or a name declared Boolean here (DetectBOM / Append). }
+  function EncodingSlotFilled(const AText: string; const AArgs: TTSNode): Boolean;
+  var
+    I, Cnt: Integer;
+    Second: TTSNode;
+    Ty    : string;
+  begin
+    Result:= False;
+    if AArgs.IsNull then Exit;
+    Cnt:= 0;
+    Second:= Default(TTSNode);
+    for I:= 0 to AArgs.NamedChildCount - 1 do
+    begin
+      if AArgs.NamedChild(I).NodeType = 'comment' then Continue;
+      Inc(Cnt);
+      if Cnt = 2 then Second:= AArgs.NamedChild(I);
+    end;
+    if Cnt < 2 then Exit;
+    if EndsText('savetofile', AText) or EndsText('loadfromfile', AText) then Exit(True);
+    if Cnt >= 3 then Exit(True);
+    if MatchStr(Second.NodeType, ['kTrue', 'kFalse']) then Exit(False);
+    Result:= not ((Second.NodeType = 'identifier')
+      and DeclTypes.TryGetValue(LowerCase(Trim(NodeStr(Second))), Ty) and (Ty = 'boolean'));
   end;
 
   { v0.76 #10: True if a literalString's raw text is a hardcoded temp path. }
@@ -2091,14 +2260,18 @@ var
     { commented-out-code: a comment token whose stripped inner text looks like
       Delphi code -- it contains an assignment operator (prose almost never
       does) or is an anchored call statement. Compiler directives and doc
-      comments are skipped. Severity 'hint'; conservative -> near-zero FP. }
+      comments are skipped. Severity 'hint'; conservative -> near-zero FP.
+      1.67 FP-F1: also skipped -- an example indented under the prose of its
+      own // block (IsIndentedDocExample) and a comment in a routine the
+      DB-RAD generator wrote (InGeneratorRoutine). }
     if N.NodeType = 'comment' then
     begin
       var Raw: string:= Trim(NodeStr(N));
       if not (Raw.StartsWith('///') or Raw.StartsWith('{$') or Raw.StartsWith('(*$')) then
       begin
         var Inner: string:= StripComment(Raw);
-        if (Inner <> '') and (LooksLikeAssignment(Inner) or LooksLikeCallStatement(Inner)) then
+        if (Inner <> '') and (LooksLikeAssignment(Inner) or LooksLikeCallStatement(Inner))
+           and (not IsIndentedDocExample(Integer(N.StartPoint.Row))) and (not InGeneratorRoutine(N)) then
           EmitAt(N, 'commented-out-code',
             'Commented-out code -- remove it or restore it', 'hint');
       end;
@@ -2286,7 +2459,10 @@ var
           LcfCollectIdents(LcfCond, LcfCondNames);
           for var LcfName in LcfCondNames do
           begin
-            if LcfBodyAssignsFlag(LcfBody, LcfName) then
+            { 1.67 FP-F1: not a control flag a Break could replace -- Result (escapes the routine), a flag
+              the body resets first (fixpoint), or one named again after the loop (it carries the answer) }
+            if LcfBodyAssignsFlag(LcfBody, LcfName) and (LcfName <> 'result')
+               and (not LcfResetsFirst(LcfBody, LcfName)) and (not LcfNamedAfter(N, LcfName)) then
             begin
               LcfFlagName:= LcfName;
               Break;
@@ -2572,15 +2748,18 @@ var
       TFile.ReadAllText/WriteAllText/ReadAllLines/AppendAllText,
       TStreamReader/TStreamWriter.Create) whose arguments carry no explicit
       TEncoding -- silently uses the ANSI/locale default, which corrupts
-      non-ASCII data and is not portable across machines/locales. }
+      non-ASCII data and is not portable across machines/locales.
+      1.67 FP-F1: not the TFile text API (UTF-8 by default, IsUtf8DefaultFileApi)
+      and not a call whose encoding slot holds a call or a variable
+      (EncodingSlotFilled). }
     if N.NodeType = 'exprCall' then
     begin
       var Ent: TTSNode:= N.ChildByField('entity');
       if (not Ent.IsNull) and IsDefaultEncodingApi(Trim(NodeStr(Ent)))
-        and not ReceiverIsNonText(Ent) then
+        and (not IsUtf8DefaultFileApi(Trim(NodeStr(Ent)))) and not ReceiverIsNonText(Ent) then
       begin
         var ArgsN: TTSNode:= N.ChildByField('args');
-        if ArgsHaveNoEncoding(ArgsN) then
+        if ArgsHaveNoEncoding(ArgsN) and (not EncodingSlotFilled(Trim(NodeStr(Ent)), ArgsN)) then
           EmitAt(N, 'default-encoding-io',
             'File I/O without an explicit encoding -- defaults to ANSI/locale and corrupts non-ASCII data on Win64. Pass a TEncoding (e.g. TEncoding.UTF8).');
       end;
@@ -3525,6 +3704,10 @@ begin
     CollectDeclTypes(PF.Tree.RootNode);
     { Pass 1e: constants whose value is a literal zero, for division-by-zero-literal. }
     CollectZeroConsts(PF.Tree.RootNode);
+    { Pass 1f (1.67 FP-F1): source rows + generator-region flag, for commented-out-code. }
+    var SrcText: string:= TEncoding.UTF8.GetString(Src);
+    SrcRows:= SrcText.Split([#13#10, #10]);
+    DbRadFile:= ContainsText(SrcText.Replace(' ', ''), DB_RAD_REGION_MARK);
     { Pass 2: walk defProc bodies, ifElse, exprParens, comments, exprCall. }
     Visit(PF.Tree.RootNode);
     { Pass 3: referenced-never-set field def-use. }

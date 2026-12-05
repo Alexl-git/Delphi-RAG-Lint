@@ -1,0 +1,9 @@
+# FP-F1 (1.67 MEASURE-ON, dunitx-test-method, 7 FP): a method whose declaration
+# carries an RTTI attribute ([Test], [Setup], [TestCase(..)]) is found by RTTI on
+# an INSTANCE of the class -- made a class method it is no longer discovered, so
+# the rule (and its autofix) stay silent on it.
+!method-could-be-static 25
+!method-could-be-static 30
+!method-could-be-static 35
+# positive control: the same class's plain helper still fires
+method-could-be-static 40

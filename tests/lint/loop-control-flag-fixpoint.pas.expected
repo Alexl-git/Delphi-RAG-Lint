@@ -1,0 +1,13 @@
+# FP-F1 (1.67 MEASURE-ON): loop-control-flag stays silent where a Break cannot
+# replace the flag.
+# fixpoint-repeat-flag (10 FP): the body RESETS the flag as its first statement and
+# a later arm sets it again -- "go round once more", not "leave now".
+!loop-control-flag 12
+!loop-control-flag 30
+# search-flag-read-after-loop (17 NOISE): the flag carries the loop's answer to the
+# code after it; a Break would not remove it.
+!loop-control-flag 48
+# flag-is-result (1 NOISE): Result escapes the routine.
+!loop-control-flag 67
+# positive control: a flag that only steers the loop
+loop-control-flag 82

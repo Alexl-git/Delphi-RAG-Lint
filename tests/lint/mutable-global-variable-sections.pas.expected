@@ -1,0 +1,12 @@
+# FP-F1 (1.67 MEASURE-ON): mutable-global-variable reports interface-section unit vars.
+# class-var-section-fields (5 FP): a plain `var` block inside a class body declares fields.
+!mutable-global-variable 9
+!mutable-global-variable 10
+# threadvar-not-shared (1 FP): one copy per thread, not shared state.
+!mutable-global-variable 21
+!mutable-global-variable 29
+# unit-private-impl-var (12 NOISE): an implementation-section var is visible to this unit only.
+!mutable-global-variable 26
+# positive controls: an interface-section unit var; a class var (one copy for every instance)
+mutable-global-variable 18
+mutable-global-variable 13
