@@ -17,7 +17,7 @@ repository's `DL_GRID_COLUMNS` rows of that view name.
 calculated field (2), a lookup field (3), an internal-calculated field (4, 1.65), an aggregate field (5, 1.65) or an
 unbound entry (10: a column with no data field, `graphic` or `text`, see `UNBOUND_KIND`).
 
-**Add only (owner ruling Q160-5 A).** A column the grid already has is never touched and nothing is deleted. A cxGrid
+**Add only.** A column the grid already has is never touched and nothing is deleted. A cxGrid
 column stands for a row when its `DataBinding.FieldName` is the field, or its name is the `COLUMN_NAME` the
 repository holds for the row or the name a new column would get; a TDBGrid item when its `FieldName` is the field.
 Every byte of the form outside the new lines stays as it was.
@@ -79,8 +79,8 @@ from a `TFDDataSet` or a flat buffer at run time). It is written as a table view
 * a new column is a `TFDGPGridColumn` (same `Caption`, `DataBinding.FieldName`, editor and `Width` lines), declared in
   the form class like any column;
 * the view has no design-time dataset, so the table is `--table`, else the `TABLE=` part of its `DescribeKey`
-  (`TABLE=ORDERS|BLOBS=0|WHERE=`, the MicroniteTable key), else the repository's `DL_GRID_COLUMNS` rows of the view
-  (rows stored while the view was still a `TcxGridDBTableView` count: ORM3 converted its views keeping the names); no
+  (`TABLE=ORDERS|BLOBS=0|WHERE=`, the DragLintRepo key), else the repository's `DL_GRID_COLUMNS` rows of the view
+  (rows stored while the view was still a `TcxGridDBTableView` count: a converted application keeps the view names); no
   persistent-field note is given;
 * the field macros of an unbound entry's `GRID_DRAWCELL_BODY` / `GRID_DISPLAYTEXT_BODY` are expanded in the **provider
   dialect**: a provider row holds values, not `TField` objects, so `{{QTY}}` becomes
@@ -104,12 +104,12 @@ from a `TFDDataSet` or a flat buffer at run time). It is written as a table view
   `repo gen-events` takes a `TFDGPGridTableView` too (same dialect) and adds the stored column event code of bound
   columns afterwards.
 
-JSON `class` is `TFDGPGridTableView`. Tests: `tests\autotest\run_v163_FR3WRITE.ps1` (unit cases PM* / FD*, the CLI on
+JSON `class` is `TFDGPGridTableView`. Tests (unit cases PM* / FD*, the CLI on
 `tests\fixtures\fieldrepo\gridfdgp`, and the written form compiled against the FDGridProvider sources, loaded, and its
 generated `OnGetDisplayText` run on a memtable attached to the view).
 
 Not built: event code for bound columns (run `repo gen-events` after write-grid), a footer summary for an aggregate
 field, other vendors' grids.
 
-Tests: `tests\autotest\run_v160_FRWRITE.ps1` (unit tests on the bytes, the CLI on a schema-6 repository, banded / layout views, and the
-written form compiled and loaded; 1.62: `--columns` and the placed band-less column) and `tests\autotest\run_v162_GRIDPROP.ps1` (the dialog's model: the composed DFM text equals the applied bytes for every tick combination).
+Tests (unit tests on the bytes, the CLI on a schema-6 repository, banded / layout views, and the
+written form compiled and loaded; 1.62: `--columns` and the placed band-less column) and a second test (the dialog's model: the composed DFM text equals the applied bytes for every tick combination).

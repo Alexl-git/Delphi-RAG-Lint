@@ -18,7 +18,7 @@ drag-lint lint-all --db <project.sqlite> --rule used-before-assignment
 | `dead-store-before-out-arg` | OFF, warning | `X := 1; G.GetOut(X); Use(X);`: the store is overwritten before any read |
 | `used-before-assignment` (method by-value arm) | ON, error or warning | `G.Take(X);` with X not assigned. Error when no path assigned it, warning when some path did. Message: `Local "X" is passed by value to a method before it is assigned.` |
 
-**1.52 (EX1, owner ruling 2026-11-18):** the 1.46 id `by-value-arg-before-assignment` is folded into
+**1.52:** the 1.46 id `by-value-arg-before-assignment` is folded into
 `used-before-assignment` and removed from the catalogue. Its findings now report under
 `used-before-assignment` in every default run; a config or `--enable` that still names the old id
 names a rule that no longer exists, and a `dl:ok by-value-arg-before-assignment` marker suppresses
@@ -56,4 +56,3 @@ by-value arm reports the first call only. Making the call a real read belongs in
 Cost: `lint-all` now always runs the by-value replay pass while `used-before-assignment` is kept (1.47
 PF had skipped it for the OFF id).
 
-Design and the fold option: `docs\superpowers\specs\2026-11-06-liveness-out-args-by-value.md`.

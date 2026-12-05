@@ -37,4 +37,4 @@ None. Each fix changes behaviour (starting a thread, restructuring a loop, repla
 message carries the suggestion instead.
 
 Guards: `tests\lint\<rule-id>.pas` (one fixture per rule, HIT / OK markers),
-`tests\autotest\run_v151_THR-A_queue_nil_dpk.ps1` (`.dpk` membership).
+and a regression test for `.dpk` membership.

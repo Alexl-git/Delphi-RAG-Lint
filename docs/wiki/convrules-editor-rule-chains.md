@@ -110,7 +110,7 @@ holding the earlier stage) is not detected, so check the order yourself. The pai
 is listed before BDE-to-FireDAC.rules, the preflight adds a note that the BDE book must convert
 first (a warning only; the run is not refused).
 
-Source: spec `docs\superpowers\specs\2026-10-27-converter-chain1-design.md`; engine facts:
+Engine facts:
 `docs\CONVERSION-RULES.md` (single pass).
 
 ## Where to click

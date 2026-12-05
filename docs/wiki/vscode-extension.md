@@ -77,4 +77,4 @@ Setting `dragLint.engineStaleAction` to `auto` relaxes that on opt-in only: when
 - the window has been idle (no typing, cursor moves, editor switches or focus changes) for `dragLint.engineUpdateIdleMinutes` (default 5), and
 - no engine hold (`drag-lint ide-release`) is active.
 
-If any condition fails the check is retried on the next tick. `notify` (the default) never swaps. Ignored with `dragLint.serverPath` set or `dragLint.engineUpdate` = `off`; needs `engineStaleNoticeMinutes` above 0. The decision is `lib/engineautoupdate.js`, tested by `test/engineautoupdate.test.js`. Owner ruling Q158-RC-1 (c).
+If any condition fails the check is retried on the next tick. `notify` (the default) never swaps. Ignored with `dragLint.serverPath` set or `dragLint.engineUpdate` = `off`; needs `engineStaleNoticeMinutes` above 0. The decision is `lib/engineautoupdate.js`, tested by `test/engineautoupdate.test.js`.

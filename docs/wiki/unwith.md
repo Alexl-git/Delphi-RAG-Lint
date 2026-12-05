@@ -65,7 +65,7 @@ is the same run as `unwith`: without `--apply` it prints the plan, with it the g
 ### Fix all (`lint --fix` without `--fix-rule`, the IDE's Fix all in unit) -- 1.52.2
 
 The fix-all run fixes `with-statement`, `nested-with` and `with-hides-outer-symbol` one `with` per finding, and since
-1.52.2 every such fix carries the same **after proof** as `unwith --apply` (owner ruling Q8, 2026-11-19):
+1.52.2 every such fix carries the same **after proof** as `unwith --apply`:
 
 1. the plan's rewrite of that one `with` is written to a **copy** of the file in a fresh scratch folder (same file
    name, plus the sibling `.inc` files when the rewrite names an include) -- since 1.52.3 your source file is never

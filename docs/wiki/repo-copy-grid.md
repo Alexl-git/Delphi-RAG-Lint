@@ -38,5 +38,3 @@ unchecked ones go in with `--select` and `all` or their ids.
 `views[]` and `events[]`.
 
 Not built: copy between two forms, creating the target view, server-mode and chart views.
-
-Tests: `tests\autotest\run_v156_GCPC.ps1`.

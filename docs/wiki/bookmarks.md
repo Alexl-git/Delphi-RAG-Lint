@@ -31,8 +31,8 @@ line per anchor, `file:line  kind  code  [@hash]  [-- reason]`; `--json` prints 
 bare array of `file`, `line`, `kind`, `code`, `hash`, `reason`. Exit 0 with hits,
 3 with none, 1 without `--in`, 2 for a missing path.
 
-The verb only reads. Bookmarks are ordinary committed comments (owner ruling
-2026-09-22): nothing removes them on its own and nothing is tied to git.
+The verb only reads. Bookmarks are ordinary committed comments:
+nothing removes them on its own and nothing is tied to git.
 
 ## Taking bookmarks out and putting them back
 

@@ -63,7 +63,7 @@ selectors is an error.
 
 ## Switching it off
 
-ON by default (owner ruling, wave 148). `drag-lint lsp --no-exception-facts` removes the hover
+ON by default. `drag-lint lsp --no-exception-facts` removes the hover
 line, the lens and the callerCounts titles (`draglint.exceptionFacts` then answers `[]`); hover is then byte-identical to 1.46. The MCP tool is always available (a new
 tool changes no existing answer).
 

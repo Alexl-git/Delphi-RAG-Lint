@@ -9,7 +9,7 @@ drag-lint lint <unit.pas> --db <project.sqlite> --rule assignment-narrows
 ```
 
 Turn one off with `"disabled": ["assignment-narrows"]` in the lint config, or approve one line with a `dl:ok` marker.
-The fixtures are `tests\fixtures\v156\OOA1` and `\OOA2`; the runners are `tests\autotest\run_v156_OOA1.ps1` and `run_v156_OOA2.ps1`.
+Each rule has a fixture with firing and silent lines.
 
 ## ambiguous-unit-reference (warning, bug-patterns; lint-all)
 

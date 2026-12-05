@@ -6,7 +6,7 @@ subrange-typed index does not help either -- it only moves the range error to th
 This rule warns where an array index can leave the array's bounds BEFORE the runtime check
 fires, and points at the line that made it so: the write of the index, not the access.
 
-Default **ON** (owner ruling C3; the first false-positive gate measured 6 FP in 12 samples, since fixed; the FPM2 re-measure found 21 FP in 36, fixed and re-measured 0 FP: YADF 0/12, ORM3 CLIENT 0/12, ORM3 SERVER 0/5), category `bug-patterns`, severity `warning` (`hint` for an unguarded
+Default **ON** (the first false-positive gate measured 6 FP in 12 samples, since fixed; a second measurement found 21 FP in 36, fixed and re-measured 0 FP: YADF 0/12, a large client application 0/12, its server 0/5), category `bug-patterns`, severity `warning` (`hint` for an unguarded
 parameter). Disable it with `"disabled": ["index-possibly-out-of-range"]` in the lint config; run only it with
 `drag-lint lint <file> --rule index-possibly-out-of-range`.
 
@@ -136,4 +136,3 @@ the message says `no autofix` -- because an inserted line would change what the 
 The fix is flagged risky and manual-only (`fix_manual_only: true` in `rules --json`): it changes behaviour (a raise instead of a range error or overrun), so a batch `--fix` (no `--fix-rule`) withholds it with a stderr note;
 only `--fix-rule index-possibly-out-of-range` (the IDE's Fix it) applies it. Edit the inserted message text afterwards.
 
-Spec: `docs\superpowers\specs\2026-11-16-index-possibly-out-of-range-design.md`.

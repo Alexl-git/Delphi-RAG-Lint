@@ -68,7 +68,7 @@ naming why (for example, a control the code finds by RTTI).
 
 * `tests\lint\unconnected-control.*`, `tests\lint\hanging-handler.*` (run_lint_tests): every hit
   has a silent twin.
-* `tests\autotest\run_v152_UNCONN.ps1`: the catalog rows, both fixtures, and a cross-unit
+* A regression test: the catalog rows, both fixtures, and a cross-unit
   fixture (`tests\lint\unconnected-control.xunit`) indexed into a scratch DB -- a control used
   only from another unit, a handler bound only in a descendant form file and a handler assigned
   only in another unit are silent with the index and reported without it (positive control).

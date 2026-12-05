@@ -1,7 +1,7 @@
 # output-encoding
 
 Chooses the bytes drag-lint writes to **stdout and stderr**, on every verb.
-Owner ruling 2026-10-26: Unicode output is allowed by a user option; the
+Unicode output is allowed by a user option; the
 **default stays 7-bit ASCII**.
 
 ## The modes

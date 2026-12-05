@@ -106,7 +106,7 @@ In 1.56 the rule above is the caller that passes the oracle. The older flow rule
 
 ## Measured
 
-Fixture `tests\fixtures\v156-fa1`, runner `tests\autotest\run_v156_FA1.ps1`: 11 lines that must report, 17 routines
+The fixture has 11 lines that must report, 17 routines
 that must stay silent. Not measured in the field yet (no real project was re-indexed with the 1.56 facts when the rule
 was written).
 
@@ -122,7 +122,7 @@ begin
 end;   // falls off the end when AText = ''
 ```  
 
-A never-ending loop and an all-raise body stay silent. Runner: `tests\autotest\run_v161_NORETURN.ps1`.
+A never-ending loop and an all-raise body stay silent.
 
 ### Held to W1080 (1.66)
 
@@ -148,5 +148,3 @@ Limits: a switch inside an inactive `{$IFDEF}` branch counts as if it were activ
 switch in an include file is not seen. The index keeps the directives of a routine's declaration only; the
 implementation header is read from the parse tree of the unit being linted, so a callee in ANOTHER unit is judged by
 its interface declaration -- which is also all the compiler sees there.
-
-Runner: `tests\autotest\run_v166_R5_noreturn_falls.ps1`.

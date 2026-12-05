@@ -63,5 +63,3 @@ before it silently drops out of the index:
   WARN C:\src\Big.pas: 1900 KB is within 10% of the parse limit (2048 KB); a little more code
   and the unit is no longer indexed (settings.maxParseFileKB)
 ```
-
-Test: `tests\autotest\run_v152_BUDGET.ps1`.

@@ -104,14 +104,14 @@ reference the resolver never bound -- is not followed; a full `--rebuild` resolv
 
 ## How it is tested
 
-`tests\autotest\run_v153_GH18_SYMID.ps1` runs 26 edits of a small fixture and a chain
+A regression test runs 26 edits of a small fixture and a chain
 of edits on one database. For each it compares three databases with
 `tools\measure\index_db_diff.py`: reuse, the switch, and a fresh full index. Reuse must
 equal the fresh index on every edit, with no exception list. A test seam that treats
 every changed symbol as unchanged must make the comparison fail. It also rolls a file
 back half way through the write (its rows, ids and foreign bindings must be untouched)
 and makes SQLite hand out a deleted id again in the same run.
-`tests\autotest\run_v153_symid_fk_classes.ps1` fails if a new table column holds a
+Another test fails if a new table column holds a
 symbol id without saying how a kept id treats it.
 Related: [Maintenance](Maintenance) (reading a long run, scoped and whole-database
 passes).

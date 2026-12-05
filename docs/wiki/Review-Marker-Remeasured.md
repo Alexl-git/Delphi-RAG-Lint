@@ -37,4 +37,3 @@ Without `--apply` it is a dry run; with it, it rewrites the marker's `@hash` to 
 
 * `review-marker-stale` -- the code changed since the review.
 * `review-marker-unused` -- the marker suppresses nothing.
-* Runner: `tests\autotest\run_v152_MARK_remeasured.ps1`.

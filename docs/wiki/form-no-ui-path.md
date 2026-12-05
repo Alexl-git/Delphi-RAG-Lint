@@ -36,5 +36,3 @@ Otherwise the form is dead: remove it, or wire it to a menu item.
 - A registry counts as a caller even when the registry itself is unreachable (the rule does not check that the registry is reached from the UI).
 - The walker reads the index of this project only; a form opened from code in another project's index (for example a COMMON unit indexed separately) reads as unresolved -- `forms-csv` prints a stderr note when that happens.
 - A library or package project is skipped.
-
-Test: `tests\autotest\run_v164_NOUI.ps1` on `tests\fixtures\v164\noui`.

@@ -45,7 +45,7 @@ Schemas 2 to 8 are read; an attribute whose column does not exist in the reposit
 repository has no grid captions, no unbound kinds).
 
 **JSON.** One compact line (LF-terminated, 7-bit ASCII, non-ASCII as `\uXXXX`):
-`{"verb":"describe","repo":"<path>","schema":7,"table":"FOLDERS","form":null,"view":null,"fields":[{"field":"QTY","order":7,"kind":"data","offer":"checked","type":"Integer","size":0,"precision":0,"scale":0,"attrs":{...},"source":{...}}],"remarks":[]}`.
+`{"verb":"describe","repo":"<path>","schema":8,"table":"ORDERS","form":null,"view":null,"fields":[{"field":"CUSTOMER_ID","order":1,"kind":"data","offer":"checked","type":"Integer","size":0,"precision":0,"scale":0,"attrs":{...},"source":{...}}],"remarks":[]}`.
 `type` is the FireDAC / TFieldType name (SmallInt, Integer, LargeInt, Single, Float, Date, Time, DateTime, TimeStampOffset,
 WideString, Bytes, Memo, Blob, Boolean, FMTBcd; empty when unknown). `size` is the character length of a WideString and
 the byte length of Bytes; `precision` comes from the field's domain; `scale` is the absolute scale. A field kind the tool
@@ -57,6 +57,3 @@ does not know is reported as `data` with the remark `unknown FIELD_KIND n for T.
 without `--view` or the reverse, an unknown `--kinds` word) or an unknown table (the message lists the nearest table
 names). Errors go to stderr as `drag-lint repo describe: <message>`; with `--json` stdout also carries
 `{"verb":"describe","error":"<message>","exit":N}`.
-
-Test: `tests\autotest\run_v162_FR3_DESCRIBE.ps1` (34 checks: 18 goldens over the schema 4 / 6 / 7 fixtures in
-`tests\fixtures\fr3`, positive controls, errors).

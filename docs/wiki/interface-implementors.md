@@ -3,7 +3,7 @@
 **Who implements this interface, which method answers it, and who calls it.** One engine
 (`DRagLint.Query.Implementors`) behind the `implementors` verb, the `ask implementors` chart,
 the LSP *Go to Implementation* answer, the "N implementors" code lens and the MCP tool
-`get_implementors`. Spec: `docs\superpowers\specs\2026-11-01-interface-report-design.md`.
+`get_implementors`.
 
 ## What you can ask
 
@@ -15,7 +15,7 @@ the LSP *Go to Implementation* answer, the "N implementors" code lens and the MC
 | a class `TJob` | the interfaces it implements (inherited ones too) and what answers each member |
 | a class method `TJob.RunJob` | the interface members it answers; `--uses` adds the sites that reach it through the interface |
 
-Call and use sites are attributed to the **interface member** (the RB-5 ruling): an interface
+Call and use sites are attributed to the **interface member**: an interface
 call is never fanned out to the implementors. Only an implementor target lists the sites that
 reach it *via* the interface.
 

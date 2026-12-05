@@ -72,7 +72,7 @@ on disk. Reindex after editing (`drag-lint index --project <App.dproj> --db <db>
 ## For tool authors
 
 The changed-lines reader is `DRagLint.Query.Vcs` (`FindWorkingCopy`, `ResolveRevision`, `ChangedLinesSince`,
-`IVcsChangedLines`); `DRagLint.CLI.ChangedSince` is its first caller. Guard:
-`tests\autotest\run_v156_VCS1.ps1` builds a scratch git and a scratch hg repository and checks the kept
+`IVcsChangedLines`); `DRagLint.CLI.ChangedSince` is its first caller. Its test
+builds a scratch git and a scratch hg repository and checks the kept
 findings, the note and every refusal above except the missing tool. Not an extractor change;
 `DRAGLINT_EXTRACTOR_VERSION` is untouched.

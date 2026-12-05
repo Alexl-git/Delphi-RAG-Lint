@@ -36,8 +36,8 @@ The editor shows a coloured marker in the gutter for each finding, and a
 severity icon on each row of the Diagnostics panel. All four severities are on
 by default: errors, warnings, hints and info. Info is the most common severity
 (about half of all findings on a typical project), so a file can look busy.
-That is intended: the owner's ruling of 2026-11-05 is to fix false positives in
-the rules rather than hide a whole severity.
+That is intended: false positives are fixed in the rules rather than by
+hiding a whole severity.
 
 To turn markers off, open the Tools menu, Options, Third Party, drag-lint, Linter page,
 group "Inline Markers":

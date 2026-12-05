@@ -51,5 +51,3 @@ judged like any other. An index without the table falls back to the old one-line
 
 `rtti-unavailable` has no attribute peek to drop: its six sub-kinds read compiler directives
 and explicit enum ordinals, which no index fact holds. Unchanged.
-
-Guard: `tests\autotest\run_v152_BK-ATTRRULES.ps1`.

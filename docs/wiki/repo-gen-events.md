@@ -21,8 +21,8 @@ columns are `TFDGPGridColumn`. Its rows hold values, not `TField` objects, so th
 other events. A macro is checked against the table's `DL_FIELDS_INFO` field names (the view has no design-time
 dataset). Blocked in addition: a written macro, a member the dialect lacks, a field the table lacks, and code that
 calls `VarIsNull` / `VarToStr` in a unit whose interface uses clause lacks `System.Variants`. Tests:
-`tests\autotest\run_v164_FDGPEVENTS.ps1` (unit cases FG*, the CLI on `tests\fixtures\fieldrepo\eventgen-fdgp`, the
-written form compiled against the FDGridProvider sources, loaded, and its handlers run on a memtable).
+unit cases FG*, the CLI on `tests\fixtures\fieldrepo\eventgen-fdgp`, the
+written form compiled against the FDGridProvider sources, loaded, and its handlers run on a memtable.
 
 **Which code.** The layout type follows the view: `DBTable`, `DBBanded` or `DBLayout`. A table view takes
 `OnGetDisplayText` from `DL_FIELDS_INFO.GRID_DISPLAYTEXT_BODY`, `OnCustomDrawCell` from `GRID_DRAWCELL_BODY`, and
@@ -30,8 +30,8 @@ every other column event from the `DL_LAYOUT_EVENTS` rows of layout `DBTable` wi
 view takes every event from `DL_LAYOUT_EVENTS` rows of its own layout. View events (`FIELD_NAME` empty) are not
 column events and are left out.
 
-**Events.** `OnGetDisplayText`, `OnCustomDrawCell`, `OnGetDataText`, `OnGetProperties`, `OnGetCellHint` (the events
-the ORM3 CLIENT forms use on columns). The handler gets the DevExpress parameter list of the event, so the stored code
+**Events.** `OnGetDisplayText`, `OnCustomDrawCell`, `OnGetDataText`, `OnGetProperties`, `OnGetCellHint` (the column
+events client forms use most). The handler gets the DevExpress parameter list of the event, so the stored code
 uses its parameter names (`AText`, `ACanvas`, `AViewInfo`, `ADone`, `ARecordIndex`, `AProperties`, `AHintText`, ...).
 
 **The handler** is a published method `<column><Event without On>`, e.g. `tvOrdersQTYGetDisplayText`, declared after

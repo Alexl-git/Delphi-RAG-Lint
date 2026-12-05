@@ -5,7 +5,7 @@ upgrade-orm-headers.*
 
 ## Why
 
-`repo update-orm` rewrites only the `DB-RAD <id>` regions of an ORM unit. In the ORM3 SERVER and CLIENT units about
+`repo update-orm` rewrites only the `DB-RAD <id>` regions of an ORM unit. In older generated SERVER and CLIENT units about
 90 % of the generated code (the class declaration, the constructor, EnsureQueriesPrepared, NextID, Load, Save, ...)
 carries no region marker, so a region-only tool cannot redo it. `adopt-regions` puts the markers in, without changing
 one byte of the code.
@@ -60,7 +60,7 @@ and the plan names the forms it needed (`; legacy forms: ...` in the text, `lega
 | `inject-attribute` | `[Spring.Container.Common.Inject]`, `[Inject]` and `[InjectAttribute]` |
 
 Never a fuzzy match: any other difference (a statement, an argument, a string, a hand comment, a hand doc line) keeps
-the member. Measured on a copy of ORM3 (547 units, 2026-12-02), strict mode before / after the legacy forms:
+the member. Measured on a copy of a production code base (547 units, 2026-12-02), strict mode before / after the legacy forms:
 SERVER 1,064 / 37,889 lines, CLIENT 5,634 / 23,634, OBJECTS 3,854 / 8,061 (3,485 regions, 818 members kept);
 marker-stripped text identical in 547/547 units; update-orm REFUSED 0 / 0. What stays kept on SERVER is real generator
 drift (Load closes its query in a `finally`, Save accepts `RowsAffected >= 1`, PrepareSaveQuery sets the update
@@ -73,7 +73,7 @@ region or a numbered ORM region is skipped silently, so a second run changes not
 
 Adopts the hand-edited members too, but writes the hash of the **generated** body on their start marker. The body
 does not match that hash, so every tool that applies the update-orm hash rule reads the region as hand-edited and
-leaves it alone unless `--overwrite-edited` names it. Measured on a copy of ORM3 (2026-12-02): strict mode adopts
+leaves it alone unless `--overwrite-edited` names it. Measured on the same copy (2026-12-02): strict mode adopts
 37,889 SERVER / 23,634 CLIENT / 8,061 OBJECTS lines with the legacy forms (1,064 / 5,634 / 3,854 before them); with
 `--include-edited` 62,024 / 23,634 / 18,914.
 

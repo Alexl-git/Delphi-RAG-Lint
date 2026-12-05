@@ -70,7 +70,7 @@ A property or field with resolved uses carries the analysis fact
 same line `document` writes into the managed block, in `--format md`, in the
 JSON `facts` array and in the IDE popup. Capped by `docs.max_callers` with
 `(+N more)`. A getter or setter shows `Used in (via property X): ...` -- the
-property accesses that ran that accessor (wave 148). Hover reads the one
+property accesses that ran that accessor. Hover reads the one
 index it was given, so uses recorded only in another project's index appear in
 `document --db A --db B` but not in the card.
 

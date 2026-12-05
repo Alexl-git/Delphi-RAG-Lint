@@ -66,7 +66,7 @@ By default the publish on `didOpen`/`didSave` runs a subset of the built-in
 checks. With `--full-rules` the server runs `drag-lint lint "<file>" --json`
 **out-of-process** (the same path the IDE live runner uses; 8000 ms budget),
 publishes that complete finding set in place of the lint subset, and keeps the
-store's compiler findings. **OFF by default for the bare server** (it costs one `lint` run per save, measured 2.2-3.0 s on a 36-finding plugin unit on a busy machine). The VS Code extension runs the server with it ON (owner ruling 2026-11-05); switch it off with the setting `dragLint.fullRules` = `false`.
+store's compiler findings. **OFF by default for the bare server** (it costs one `lint` run per save, measured 2.2-3.0 s on a 36-finding plugin unit on a busy machine). The VS Code extension runs the server with it ON; switch it off with the setting `dragLint.fullRules` = `false`.
 The measured cost is written to stderr on every save:
 `drag-lint lsp: full-rules <file> <ms> ms <n> findings`. On a timeout, a failed
 run or invalid JSON the server falls back to the subset and says so on stderr.
@@ -149,7 +149,7 @@ build, so `{$IFDEF DEBUG}` and project-define branches match what the developer 
 |---|---|
 | Which project owns the file | an explicit `--project X.dproj` wins; else the project of the `--db` whose index contains the file (manifest section, or `<dir>\_D-RAG\<base>.sqlite` next to `<base>.dproj`); else the ONE `.dproj` in the file's own folder (two or none: no project). A library index owns nothing. |
 | Which defines | the `.dproj` FIRST: its `<Config Condition="'$(Config)'==''">` marker picks the config and `ProfileFromDproj` the defines; `<base>.delphilsp.json` (the IDE's `-D` set) only when the `.dproj` is unreadable or carries no Config marker; platform built-ins always. |
-| Which platform | explicit `--platform`, else the `.dproj` Platform marker, else the JSON `dllname`, else Win32 (ruling a3, the platform `index` takes for the same project; Win64 before 1.48). |
+| Which platform | explicit `--platform`, else the `.dproj` Platform marker, else the JSON `dllname`, else Win32 (the platform `index` takes for the same project; Win64 before 1.48). |
 | An explicit `--project X.dproj` | X's ACTIVE build (Config/Platform markers), for every file of the run -- a member or a file no `--db` contains alike. **Changed in C10:** before, `--project` always meant Release (and Win64 unless `--platform`). |
 | A file no project owns | the platform built-ins, exactly as before. |
 
@@ -241,7 +241,7 @@ First hit wins, per field:
 
 1. explicit startup `--project` / `--platform`;
 2. the client: `initializationOptions` `{project, platform, config}`, `workspace/didChangeConfiguration` section `dragLint` (same keys), `workspace/executeCommand` `draglint.setContext` with `arguments: [{project, platform, config}]`, or -- in `--proxy` mode -- the `<Project>.delphilsp.json` the IDE names (`settingsFile`). `project` may also name a `*.dlcontext.json`;
-3. the owning `.dproj`: the index that holds the file's path (manifest order; several: the first, and an info message says which), else the sole `.dproj` in its folder. Platform: its active selection, else `<Project>.delphilsp.json`, else the manifest's `defaultPlatform`, else `Win32` -- the order `index` takes (ruling a3; since 1.49 the platforms the project merely declares no longer decide: before, `Win64` if targeted). A section's bare `.dpr` takes the `.dproj` of its name, then its own `.dlcontext.json`;
+3. the owning `.dproj`: the index that holds the file's path (manifest order; several: the first, and an info message says which), else the sole `.dproj` in its folder. Platform: its active selection, else `<Project>.delphilsp.json`, else the manifest's `defaultPlatform`, else `Win32` -- the order `index` takes (since 1.49 the platforms the project merely declares no longer decide: before, `Win64` if targeted). A section's bare `.dpr` takes the `.dproj` of its name, then its own `.dlcontext.json`;
 4. the nearest `<Base>.dlcontext.json`, only when no `.dproj` exists (a stale one, whose `.dproj` changed, is bypassed);
    then, for a unit no index holds (a worktree, a unit not indexed yet, an index mid-rebuild), the project file that LISTS that exact path (`DCCReference`, `.dpr` `in '...'`), searched from the unit's folder up to the repository root, in each folder and its immediate sub-folders. The project is named; another checkout's index is not borrowed, and an info message gives the `index --project` command. Read once per folder and project file, not per request; a folder is listed again when its write time (or a listed sub-folder's) changes, and a file with no project re-checks those folders at most every 2 s, so a project file created while the server runs is found without a restart (1.48);
 5. `%LOCALAPPDATA%\drag-lint\context-defaults.json` (read only; `DRAGLINT_CONTEXT_DEFAULTS` overrides the path);

@@ -76,5 +76,5 @@ their member accesses unresolved (a 1.68 extraction row).
 
 ## Runner
 
-`tests\autotest\run_v166_R5_variant_punning.ps1` on `tests\fixtures\v166-r5-vrp` (11 lines that must report, a unit of
+A regression test on `tests\fixtures\v166-r5-vrp` (11 lines that must report, a unit of
 18 routines that must stay silent, default OFF, lint-all = lint).

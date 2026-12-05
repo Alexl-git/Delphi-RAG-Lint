@@ -5,7 +5,7 @@
 A `public` member of a class that no file except the one declaring it references could be
 `private`: Delphi's `private` is visible to the whole unit, so narrowing it breaks no caller the
 index can see. The rule runs in `lint-all` only (it needs every file's references) and is OFF
-by default until the false-positive measurement of the FPM lane; run it with
+by default until its false-positive measurement; run it with
 `drag-lint lint-all --db <db> --rule member-could-be-private`.
 
 It stays silent whenever it cannot prove the narrowing safe:
@@ -29,7 +29,7 @@ project WITHOUT a `dl:shared` header is judged on this project's index alone.
 
 `constructor Create(AOwner: TComponent);` without `override` in a descendant is exactly dcc
 W1010, already reported by `hides-ancestor-virtual`. No new id. The fixture
-`tests\lint\hides-ancestor-virtual-component-ctor.pas` and `tests\autotest\run_v152_ATLB.ps1`
+`tests\lint\hides-ancestor-virtual-component-ctor.pas` and a regression test
 prove it fires on that shape (positive control: the rule disabled).
 
 ## debug-display-placeholder: implemented in 1.52 BK-ATTRRULES

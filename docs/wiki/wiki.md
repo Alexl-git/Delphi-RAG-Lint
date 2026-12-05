@@ -29,7 +29,7 @@ There is no menu item. What the IDE does show is an **indicator**: hover a
 symbol whose doc block carries a topic and the popup adds one line,
 
 ```
-- Wiki: Delta Streaming -> Micronite.Delta.Pipe - line 3
+- Wiki: Delta Streaming -> MyApp.Delta.Pipe - line 3
 ```
 
 which is clickable and jumps to the `dl:wiki` header itself. The **body is
@@ -130,7 +130,7 @@ the concept, or above `unit X;` when it spans several types:
 /// Body:
 /// How row changes travel from the client to the server.
 /// </remarks>
-unit Micronite.Delta.Pipe;
+unit MyApp.Delta.Pipe;
 ```
 
 ## Example
@@ -139,11 +139,11 @@ unit Micronite.Delta.Pipe;
 > drag-lint wiki --term "the streaming path" --db C:\Projects\MyApp\_D-RAG\MyApp.sqlite
 
 == Delta Streaming ==
-   owner : Micronite.Delta.Pipe  (unit)
-   source: C:\Projects\MyApp\src\Micronite.Delta.Pipe.pas:3
+   owner : MyApp.Delta.Pipe  (unit)
+   source: C:\Projects\MyApp\src\MyApp.Delta.Pipe.pas:3
    aliases: delta stream, cmdDelta pipeline, the streaming path
-   see: TDeltaStreamer  -> C:\Projects\MyApp\src\Micronite.Delta.Pipe.pas:28
-   see: TDeltaSet.ApplyDelta  -> C:\Projects\MyApp\src\Micronite.Delta.Set.pas:112
+   see: TDeltaStreamer  -> C:\Projects\MyApp\src\MyApp.Delta.Pipe.pas:28
+   see: TDeltaSet.ApplyDelta  -> C:\Projects\MyApp\src\MyApp.Delta.Set.pas:112
 
 How row changes travel from the client to the server.
 

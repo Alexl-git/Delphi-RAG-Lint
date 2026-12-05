@@ -32,4 +32,4 @@ or the answer is the old one. An index made before the DFM tables existed has no
 | 2 | no `--fields` |
 
 The IDE plugin (Select Fields) runs this verb and reads the JSON above; while the verb is missing it shows blank icons.
-Tests: `tests\autotest\run_v156_FUSAGE.ps1` (fixture project; a use removed drops exactly its kind).
+Tests (fixture project; a use removed drops exactly its kind).

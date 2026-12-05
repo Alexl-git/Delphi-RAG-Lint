@@ -32,11 +32,11 @@ the concept's central type lives:
 /// <remarks>
 /// dl:wiki Delta Streaming
 /// Aliases: delta stream, cmdDelta pipeline, the streaming path
-/// SeeCode: TDeltaStreamer, TDeltaSet.ApplyDelta, Micronite.Delta.Pipe
+/// SeeCode: TDeltaStreamer, TDeltaSet.ApplyDelta, MyApp.Delta.Pipe
 /// Body:
 /// How row changes travel from the client to the server.
 /// </remarks>
-unit Micronite.Delta.Pipe;
+unit MyApp.Delta.Pipe;
 ```
 
 **The unit-header placement is the recommended home for a concept**, for a
@@ -115,13 +115,13 @@ location, so a single-owner topic needs no `SeeCode` line at all. List the
 OTHER participants:
 
 ```
-/// SeeCode: TDeltaStreamer, TDeltaSet.ApplyDelta, Micronite.Delta.Pipe
+/// SeeCode: TDeltaStreamer, TDeltaSet.ApplyDelta, MyApp.Delta.Pipe
 ```
 
 Each entry is resolved against **the topic's own index**, in this order: the
 full qualified name, then a bare name, then a dotted suffix. So
 `TDeltaSet.ApplyDelta` resolves even though the index stores
-`Micronite.Delta.Set.TDeltaSet.ApplyDelta` -- write it the way the code spells
+`MyApp.Delta.Set.TDeltaSet.ApplyDelta` -- write it the way the code spells
 it. An entry resolving to nothing is a `wiki --check` failure naming the
 symbol, which is what turns the line from prose into something that goes stale
 loudly instead of quietly.
@@ -134,7 +134,7 @@ of a free-text concept note, stated rather than hidden.
 A short pointer, not the body:
 
 ```
-- Wiki: Delta Streaming -> Micronite.Delta.Pipe - line 3
+- Wiki: Delta Streaming -> MyApp.Delta.Pipe - line 3
 ```
 
 It is clickable and jumps to the `dl:wiki` header. That is deliberate -- a

@@ -50,4 +50,4 @@ What the plan cannot see, the gates do: a routine whose address is taken with it
 
 `--apply` first builds a mirror of the project in a scratch folder: the project's folder and every folder holding an indexed file, source and resource files only, with the output folders forced into the scratch. A failure there leaves the tree alone: `scratch-compile-error` when the mirror builds without the rewrite, `scratch-unusable` when it does not, `scratch-unavailable` when the files have no common folder. Only then does the ordinary compile gate run (see [narrow-param](narrow-param)): baseline build, write under backups, build, roll back on failure. That second build covers what a mirror cannot, such as a unit reached by an absolute search path.
 
-Re-index after `--apply`. Design: `docs\superpowers\specs\2026-11-06-extract-interface-lazy-init.md`.
+Re-index after `--apply`.

@@ -3,7 +3,7 @@
 **How to ask a chart question, where the answer lands, how to read it, and how
 to jump from it into RAD Studio.** Companion to
 [Diagrams and Charts](Diagrams-and-Charts), which lists the questions. For a step-by-step
-recipe on one field (the Blueprint Operation Name benchmark) from the drag-lint >
+recipe on one field (the Operation Name column of an order form) from the drag-lint >
 Reports menu, see [Field Round-Trip Report](Field-Round-Trip-Report).
 
 Status, 6 October 2026: **27 of the 28 catalogue questions ship**; only
@@ -31,7 +31,7 @@ verb (`drag-lint ask`).
 
    ```
    /// <remarks>
-   /// Who writes Blueprint4.ViewModel.TBlueprint_ViewModel.FName (drag-lint report, 2026-10-05):
+   /// Who writes Orders.ViewModel.TOrders_ViewModel.FName (drag-lint report, 2026-10-05):
    /// ...
    /// </remarks>
    ```
@@ -78,7 +78,7 @@ Run `drag-lint ask` with a question, a target and the project (or index).
 **A chart question** -- callers and callees of one method:
 
 ```
-drag-lint ask butterfly --target Blueprint4.ViewModel.TBlueprint_ViewModel.SendDeltaOperation ^
+drag-lint ask butterfly --target Orders.ViewModel.TOrders_ViewModel.SendDeltaOperation ^
     --project CLIENT\MyApp.dproj --open
 ```
 
@@ -86,7 +86,7 @@ drag-lint ask butterfly --target Blueprint4.ViewModel.TBlueprint_ViewModel.SendD
 three indexes: the client project, the server project and the SQL-script index.
 
 ```
-drag-lint ask round-trip --target frmBlueprint4.dxDBGrid1OperationVName ^
+drag-lint ask round-trip --target frmOrders.dxDBGrid1OperationVName ^
     --project CLIENT\MyApp.dproj ^
     --server-db SERVER\_D-RAG\MyAppServer.sqlite ^
     --sql-db SQL\_D-RAG\drag-lint-sql.sqlite --open
@@ -108,7 +108,7 @@ linked from [Diagrams and Charts](Diagrams-and-Charts) give each one.
 answer as text; the engine answers it itself:
 
 ```
-drag-lint ask round-trip --target frmBlueprint4.dxDBGrid1FtrsVNum `
+drag-lint ask round-trip --target frmOrders.dxDBGrid1FtrsVNum `
     --project <your project folder>\MyApp.dproj
 ```
 
@@ -240,11 +240,11 @@ for a calculated field), `WRITE`, `SERVER`, `DATABASE`, `RESPONSE`, `READ`,
 `ALSO`, and a closing count line. A real excerpt:
 
 ```
-[06] CALLS TBlueprint_ViewModel.DoAfterPostFtrs @Blueprint4.ViewModel.pas:3553 -- on FMTFtrs.AfterPost, wired at :636 in Create
-       UNLESS "FSuppressEvents" @Blueprint4.ViewModel.pas:3555 -- ask E1
-[07] CALLS TBlueprint_ViewModel.SendDeltaFtrs 'AfterPost' @Blueprint4.ViewModel.pas:3565 -- in TBlueprint_ViewModel.DoAfterPostFtrs; from :3556
-       UNLESS "FMTFtrs.ChangeCount = 0" @Blueprint4.ViewModel.pas:3582 -- else Exit(True); ask E1
-[09] CROSSES process boundary @Blueprint4.ViewModel.pas:3594 -- in TBlueprint_ViewModel.SendDeltaFtrs; cmdDelta via ExecuteCommand
+[06] CALLS TOrders_ViewModel.DoAfterPostFtrs @Orders.ViewModel.pas:3553 -- on FMTFtrs.AfterPost, wired at :636 in Create
+       UNLESS "FSuppressEvents" @Orders.ViewModel.pas:3555 -- ask E1
+[07] CALLS TOrders_ViewModel.SendDeltaFtrs 'AfterPost' @Orders.ViewModel.pas:3565 -- in TOrders_ViewModel.DoAfterPostFtrs; from :3556
+       UNLESS "FMTFtrs.ChangeCount = 0" @Orders.ViewModel.pas:3582 -- else Exit(True); ask E1
+[09] CROSSES process boundary @Orders.ViewModel.pas:3594 -- in TOrders_ViewModel.SendDeltaFtrs; cmdDelta via ExecuteCommand
 ```
 
 | You see | It means |
@@ -272,12 +272,12 @@ A grid column bound to a **calculated field** (one its dataset's
 at its anchor, says why, and offers the fields it is computed from:
 
 ```
-TITLE "Why frmBlueprint4.dxDBGrid1FtrsVFtrName cannot be traced -- it is calculated"
+TITLE "Why frmOrders.dxDBGrid1FtrsVFtrName cannot be traced -- it is calculated"
 ...
 DERIVED
   -- FtrName is calculated from 18 fields -- trace one of them instead ...:
-[10] FROM MSCLIST.NOTATION VIA FfFtrs_Notation [inferred] @Blueprint4.ViewModel.pas:987 -- in FtrsOnCalcFields; ...
-       REGENERATE drag-lint ask round-trip --target "Blueprint4.ViewModel.TBlueprint_ViewModel.FfFtrs_Notation" ...
+[10] FROM CUSTOMERS.NOTATION VIA FfFtrs_Notation [inferred] @Orders.ViewModel.pas:987 -- in FtrsOnCalcFields; ...
+       REGENERATE drag-lint ask round-trip --target "Orders.ViewModel.TOrders_ViewModel.FfFtrs_Notation" ...
 ```
 
 * The `STOPS` step names where the field is created and computed, with the

@@ -37,7 +37,7 @@ The existing rule now also sees two more shapes:
 `constructor Create(AOwner: TComponent);` without `override` in a component
 descendant is reported by `hides-ancestor-virtual` (and by the compiler as W1010);
 no separate rule is needed. The fixtures `tests\lint\hides-ancestor-virtual-component-ctor.pas`
-and `tests\autotest\run_v151_CMP_store_rules.ps1` (ancestor in another unit) pin it.
+and a regression test (ancestor in another unit) pin it.
 
 ## Examples
 

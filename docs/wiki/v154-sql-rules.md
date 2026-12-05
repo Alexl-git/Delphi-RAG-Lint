@@ -39,7 +39,7 @@ Silent when:
 
 ## query-in-loop (hint, firedac, ON by default since 1.55)
 
-It runs with no option (owner ruling 2026-11-26: a query per iteration is very slow, BDE most of all). Turn it off with `"disabled": ["query-in-loop"]`, or approve a line with a `dl:ok` marker.
+It runs with no option (a query per iteration is very slow, BDE most of all). Turn it off with `"disabled": ["query-in-loop"]`, or approve a line with a `dl:ok` marker.
 
 A dataset is opened or executed once per loop iteration:
 
@@ -79,15 +79,15 @@ line runs.
 ## Measured
 
 Read-only copies of four project indexes, 2026-11-23, one file and one rule at a time. Not measured yet: the largest units
-of drag-lint (over 900 KB), the Micronite and ORM3 projects (the Micronite copy at hand is an old index without form facts).
+of drag-lint (over 900 KB), the largest database applications (one copy at hand is an old index without form facts).
 
 | corpus | sql-param-mismatch | query-in-loop |
 |---|---|---|
 | drag-lint (73 units) | 0 | 97, then 65 after the refinements; 33 read: about 13 walk a chain or ask one database per step |
-| Loader2025 (78 units) | 0 | 12 before, of which 10 open a table in another folder per step (now silent), 2 right |
-| TableTools370P (6 units) | 0 | 9, all right |
+| Data loader (78 units) | 0 | 12 before, of which 10 open a table in another folder per step (now silent), 2 right |
+| TableTools (6 units) | 0 | 9, all right |
 | YADF GuardTest, FDGPRuntime | 0 | 0 |
 
 `sql-param-mismatch` had 325 queries with one known SQL text to judge, 146 of them with `ParamByName`, and found no
 mistake: it ships ON, not measured in the field. `query-in-loop` is above the 10 % limit on drag-lint's own graph code
-and shipped OFF in 1.54 (ON since 1.55 by owner ruling); on the two database applications every finding left was right. The ParamByName option stays OFF.
+and shipped OFF in 1.54 (ON since 1.55); on the two database applications every finding left was right. The ParamByName option stays OFF.

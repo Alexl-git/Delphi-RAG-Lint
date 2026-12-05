@@ -5,7 +5,6 @@ The installed layout v2 moves user data out of the program folder: the manifest 
 paths; phase 2 adds the one-time `manifest migrate`.** It is off by default, and nothing is moved
 until you run `manifest migrate --apply` with the switch on.
 
-Design: `docs\superpowers\specs\2026-11-06-installed-layout-v2.md`.
 
 ## See what this engine resolves
 

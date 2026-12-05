@@ -13,7 +13,7 @@
       "type": "cli",
       "verb": "repo",
       "sub": "describe",
-      "example": "drag-lint repo describe --table FOLDERS --repo fields.dlrepo --json",
+      "example": "drag-lint repo describe --table ORDERS --repo fields.dlrepo --json",
       "usage": "drag-lint repo describe --table <T> (--repo <file> | --project <project file>) [--form <F> --view <V>] [--kinds <list>] [--json]",
       "flags": [
         {

@@ -114,7 +114,7 @@ The project setting `fieldrepo.lookup.tier` in `drag-lint-project.json` picks wh
 | not set | nothing; the report says `not available: set fieldrepo.lookup.tier` | `tier: not set` |
 | 1 | a `tblLookup<T>: TFDTable` in the form or data module | `fallback: tier 1 (TFDTable)` |
 | 2 | a `qryLookup<T>: TFDQuery` | `fallback: tier 2 (TFDQuery)` |
-| 3 | the interface unit and the generated wiring of the ORM3 lookup layer (implementation: `fieldrepo.lookup.layer.impl`) | `fallback: tier 3` |
+| 3 | the interface unit and the generated wiring of the `--impl orm3` lookup layer (implementation: `fieldrepo.lookup.layer.impl`) | `fallback: tier 3` |
 
 In the IDE the field dialogs of the Field Repository menu (Write Field Info into Dataset...) show the tier in the line under the
 hint (`Lookup tier: 2 (a generated TFDQuery)`; `unknown` when the engine has no `repo lookup-source`) and a **Lookup source**
@@ -131,5 +131,4 @@ read from the unit's DL-LOOKUP-TABLES region; it is refused with `--tables`.
 
 ## See also
 
-[repo-write-dfm](repo-write-dfm.md), [repo-read-dfm](repo-read-dfm.md), the spec
-`docs\superpowers\specs\2026-12-01-fieldrepo-lookup-source-design.md`.
+[repo-write-dfm](repo-write-dfm.md), [repo-read-dfm](repo-read-dfm.md).

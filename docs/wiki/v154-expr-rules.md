@@ -62,7 +62,7 @@ identifier character.
 
 ## Measured
 
-Read-only copies of five project indexes (drag-lint, Micronite, Loader2025, TableTools370P, YADF GuardTest), 2026-11-24, one rule
+Read-only copies of five project indexes (drag-lint, a large VCL application, a data loader, TableTools, YADF GuardTest), 2026-11-24, one rule
 and one process at a time. The final build reports 0 findings for all six rules on all five corpora, so all six ship ON as
 proposed and are marked "not measured in the field" (no true positive was seen either). The first run found 8 false positives
 of duplicate-logical-operand on drag-lint: `(C >= 'A')` and `(C >= 'a')` were read as equal (the key was lower-cased inside character

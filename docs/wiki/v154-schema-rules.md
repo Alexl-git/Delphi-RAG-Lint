@@ -86,18 +86,16 @@ the compiler sees strings. The errors appear when the line runs or the dataset o
 
 ## Measured
 
-Read-only copies of five project indexes, 2026-11-24, against one repository seeded from the Micronite DDL script of
+Read-only copies of five project indexes, 2026-11-24, against one repository seeded from a production DDL script of
 2026-10-29 (140 tables, 2205 columns). Every finding was read and compared with the live database.
 
 | corpus | schema-unknown-column | schema-type-mismatch | schema-required-not-set |
 |---|---|---|---|
-| Loader2025 (Paradox to Firebird) | 2, both right (`GONOFF.OFF` became `OOFF`) | 19, all right (TIME columns that became DOUBLE PRECISION) | 0 |
-| Micronite2027 client, MicroniteMW1Service server (ORM3) | 0 | 0 | 0 |
-| TableTools370P | 0 | 0 | 0 |
-| M2022 | 0 | 0 | 0 |
+| Data loader (Paradox to Firebird) | 2, both right (a column renamed in the conversion) | 19, all right (TIME columns that became DOUBLE PRECISION) | 0 |
+| Large client application and its server | 0 | 0 | 0 |
+| TableTools | 0 | 0 | 0 |
+| Older large application | 0 | 0 | 0 |
 
 Before BDE and ADO datasets were excluded the Loader had about 70 wrong findings, all on Paradox tables (now a negative
 fixture). The same copies against a script of 2025-02 reported every column added since then: keep the repository current.
 The two default-on rules have findings on one corpus only; `schema-required-not-set` found nothing and stays OFF.
-
-Fixtures: `tests\fixtures\v154\SCHEMA`, runner `tests\autotest\run_v154_SCHEMA.ps1`.

@@ -27,7 +27,7 @@ drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule repo-size-
 | `repo-lookup-keyfields-drift` | no | KeyFields / LookupKeyFields / LookupResultField that differ from SOURCEKEY / DESTKEY / DESTVALUE (one finding per property) |
 | `repo-lookup-dataset-missing` | no | a LOOKUP_DATASET that names no declared component (finding on the bound field's object line) |
 
-Defaults come from the MEASURE-164 run on the ORM3 sources: only `repo-size-drift` is ON; the others
+Defaults come from a 1.64 measurement on a production code base: only `repo-size-drift` is ON; the others
 are OFF until their yield is measured. Enable one with `rules enable --rule <id>` or `--enable <id>`.
 
 Limits: A7 stays silent when the repository lookup row has no bound DFM field; a lookup dataset created in

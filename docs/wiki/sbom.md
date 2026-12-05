@@ -171,7 +171,7 @@ routine's unit (the application when the unit is in no closure), `analysis` = th
 | Verdict | When |
 |---|---|
 | `not_affected` / `code_not_present` | with `--map`: the map does not link the routine's unit (or no unit of it is in the closure or linked) |
-| `in_triage` | the unit has no source in any index, the unit does not declare the routine, the routine is `published` (RTTI / form file), the routine is reachable by a dispatch no name shows (a virtual / override / dynamic / message method, a destructor -- reached through `Free` --, a class operator, an interface implementation, or its type implements an interface no index declares; 1.61 REVFIX), or the unit is in no closure and no `--map` proves it absent |
+| `in_triage` | the unit has no source in any index, the unit does not declare the routine, the routine is `published` (RTTI / form file), the routine is reachable by a dispatch no name shows (a virtual / override / dynamic / message method, a destructor -- reached through `Free` --, a class operator, an interface implementation, or its type implements an interface no index declares; 1.61), or the unit is in no closure and no `--map` proves it absent |
 | `in_triage` | something in the closure references the routine **by name** and the caller walk (below) reaches it from the project; the detail names the count, the first site and the chain (`reachable: project code at Main.pas:16 through Lib.LiveEntry -> Lib.Mid -> Lib.Vuln`) |
 | `not_affected` / `code_not_reachable` | nothing in the closure references the routine by name, outside its own body -- or (1.66) every reference sits in a library routine nothing in the project reaches; the detail names those dead callers |
 
@@ -215,17 +215,17 @@ goes into the document.
 
 ## Checked by
 
-`tests\autotest\run_v156_SBOM1.ps1` and `tests\autotest\run_v156_SBOM2.ps1` (a real linker map, `tests\fixtures\sbom\map\SbomApp.map`; positive controls: a map without a unit flips it to not linked) -- a fixture project with a catalogued library, a library
+Two regression tests (a real linker map, `tests\fixtures\sbom\map\SbomApp.map`; positive controls: a map without a unit flips it to not linked) -- a fixture project with a catalogued library, a library
 reached only transitively, a library root without a row, units without source, and the
 CycloneDX 1.6 JSON schema (vendored in `tests\fixtures\sbom\schema`).
 
-`tests\autotest\run_v161_SBOMVEX.ps1` (fixture `tests\fixtures\sbom-vex`) checks `--vex`: every verdict row
+A regression test (fixture `tests\fixtures\sbom-vex`) checks `--vex`: every verdict row
 above, the closure filter (positive control: putting the library unit that calls the routine into the closure
 flips it to `in_triage`), `--map` deciding `code_not_present` (positive control: a map that links the unit
 flips it back), the refusals, and the schema.
 
 
-`tests\autotest\run_v166_SBOM_VEX.ps1` (fixture `tests\fixtures\sbom-vex-reach`) checks the caller walk: three
+A regression test (fixture `tests\fixtures\sbom-vex-reach`) checks the caller walk: three
 dead-caller shapes (one dead caller, a two-step dead chain, a closed cycle) read `code_not_reachable`; a chain from
 project code, a published caller, a virtual caller, an initialization section, a unit-level table and an `exports`
 clause read `in_triage` with the reason named; positive control: project code calling the dead callers flips them.
