@@ -1,6 +1,6 @@
 <#
   run_rtti_unavailable.ps1 -- the `rtti-unavailable` project rule (wave 152b lane RTTI,
-  INBOX rtti-availability-rule). OFF by default, severity warning (info for a published record
+  INBOX rtti-availability-rule). OFF by default until 1.66, ON by default since 1.67 (DEFAULTS167), severity warning (info for a published record
   property that the class streams itself in DefineProperties).
 
   Fixture uRttiObjects.pas: every line tagged "// EXPECT <sub-kind> <severity>" must carry exactly
@@ -10,7 +10,7 @@
 
   RUN 1 lint-all --rule            exactly the EXPECT lines (positive control: an engine without the
                                     rule reports nothing and fails here)
-  RUN 2 plain lint-all              the rule ships OFF: nothing
+  RUN 2 plain lint-all              the rule is ON by default since 1.67 (DEFAULTS167): exactly the RUN 1 findings
   RUN 3 lint-all --enable           ON through the config path (only once the CLI wiring is in the
                                     tree: the check is SKIPPED while DRagLint.CLI.pas does not name the
                                     rule -- HANDOVER CLI of lane RTTI)
@@ -92,7 +92,8 @@ try {
   Check 'RUN 1 FP-F2: a record the DefineProperties handler streams by its backing field is info, not a warning' (@($inObjects | Where-Object { $_.message -match 'TStamped\.When\b' -and $_.severity -eq 'info' }).Count -eq 1)
 
   $off = RuleFindings @('--db', $db, '--library-db', 'none')
-  Check 'RUN 2 plain lint-all: the rule ships OFF' ($off.Count -eq 0) "$($off.Count) finding(s)"
+  $offGot = KeysOf @($off | Where-Object { $_.file_path -like '*uRttiObjects.pas' })
+  Check 'RUN 2 plain lint-all: the rule is ON by default (1.67 DEFAULTS167), exactly the RUN 1 findings' (($off.Count -eq $hits.Count) -and ($off.Count -ge 1) -and (($offGot -join ' | ') -eq ($want -join ' | '))) "$($off.Count) vs $($hits.Count) finding(s); got [$($offGot -join ' | ')]"
 
   $cliPas = Join-Path $repo 'src\cli\DRagLint.CLI.pas'
   $wired = (Test-Path $cliPas) -and ([IO.File]::ReadAllText($cliPas).Contains("'$Rule'"))

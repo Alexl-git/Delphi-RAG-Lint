@@ -569,17 +569,17 @@ authoritative catalog; `rules\compliance.json` carries their CWE labels.
 | `missing-begin-update` | complexity | hint | ON | `.scm` | Items are added to a visual list in a loop without BeginUpdate; wrap the loop in BeginUpdate / try..finally EndUpdate to avoid a repaint per item. |
 | `setlength-in-loop` | complexity | warning | ON | `.scm` | SetLength(A, Length(A) + 1) in a loop reallocates and copies the array on every iteration; size it once up front or grow it in larger steps. |
 | `override-only-inherited` | dead-code | hint | ON | built-in | Override that only calls inherited |
-| `unneeded-forward-declaration` | dead-code | hint | OFF | built-in | Forward declaration that is not needed |
+| `unneeded-forward-declaration` | dead-code | hint | ON | built-in | Forward declaration that is not needed |
 | `legacy-stack-queue` | modernize | hint | OFF | built-in | Non-generic stack or queue read through a cast |
-| `legacy-tlist` | modernize | hint | OFF | built-in | Non-generic list read through a cast |
-| `component-palette-icon` | other | hint | OFF | built-in | Registered component has no palette bitmap in the .dcr / .res the unit includes |
+| `legacy-tlist` | modernize | hint | ON | built-in | Non-generic list read through a cast |
+| `component-palette-icon` | other | hint | ON | built-in | Registered component has no palette bitmap in the .dcr / .res the unit includes |
 | `dunitx-test-without-assert` | other | info | ON | built-in | DUnitX test method that checks nothing |
 | `hardcoded-string` | other | hint | OFF | built-in | String literal with text for people in a statement: use a resourcestring |
 | `todo-comment` | other | hint | OFF | built-in | Comment starts with an open-work marker (TODO, FIXME) |
 | `asm-without-win64-variant` | platform | warning | ON | built-in | asm block without a 64-bit variant |
-| `component-fixed-pixels` | platform | hint | OFF | built-in | Drawing call in a paint / resize routine uses a fixed pixel value -- too small above 96 dpi |
+| `component-fixed-pixels` | platform | hint | ON | built-in | Drawing call in a paint / resize routine uses a fixed pixel value -- too small above 96 dpi |
 | `component-hardcoded-color` | platform | hint | OFF | built-in | Paint routine uses a hard-coded colour -- ignores system colours and VCL styles |
-| `control-fixed-bounds` | platform | hint | OFF | built-in | Control bounds set to a fixed pixel value in code -- does not follow screen scaling |
+| `control-fixed-bounds` | platform | hint | ON | built-in | Control bounds set to a fixed pixel value in code -- does not follow screen scaling |
 | `registry-hklm-write` | platform | info | ON | built-in | Registry write below HKEY_LOCAL_MACHINE |
 | `writeln-in-gui-app` | platform | warning | ON | built-in | Write / WriteLn in a program without a console |
 | `contract-unit-declares-class` | policy | info | OFF | built-in | Contract unit (Intf / Interfaces / Contracts) declares a class |
@@ -587,10 +587,10 @@ authoritative catalog; `rules\compliance.json` carries their CWE labels.
 | `file-header` | policy | hint | OFF | built-in | File does not start with the configured header (lint config key header, else drag-lint-header.txt) |
 | `boolean-assign-if` | refactoring | info | ON | `.scm` | if/else only assigns True and False to the same variable; assign the condition directly (V := Cond, or V := not Cond). |
 | `missing-begin-end` | refactoring | hint | OFF | `.scm` | The body of this if/else/for/while/with is a single statement without begin..end; bracket it so a later added statement stays inside the branch. |
-| `prefer-case` | refactoring | hint | OFF | `.scm` | An if/else-if chain compares the same name with three or more ordinal constants; a case statement states this directly. |
-| `redundant-begin-end` | refactoring | hint | OFF | `.scm` | begin..end around a single statement; the brackets can be removed. |
-| `string-if-chain` | refactoring | hint | OFF | `.scm` | An if/else-if chain compares the same string against three or more literals; a lookup (TDictionary, IndexText + case) reads and extends better. |
-| `trivial-accessor` | refactoring | hint | OFF | built-in | Accessor method only reads or writes a field |
+| `prefer-case` | refactoring | hint | ON | `.scm` | An if/else-if chain compares the same name with three or more ordinal constants; a case statement states this directly. |
+| `redundant-begin-end` | refactoring | hint | ON | `.scm` | begin..end around a single statement; the brackets can be removed. |
+| `string-if-chain` | refactoring | hint | ON | `.scm` | An if/else-if chain compares the same string against three or more literals; a lookup (TDictionary, IndexText + case) reads and extends better. |
+| `trivial-accessor` | refactoring | hint | ON | built-in | Accessor method only reads or writes a field |
 | `destructor-not-nil-safe` | resource-lifetime | warning | ON | built-in | Destructor dereferences a field that a raising constructor may have left nil |
 | `field-free-without-nil` | resource-lifetime | warning | ON | built-in | Field freed outside the destructor keeps its dangling reference |
 | `field-ownership-unclear` | resource-lifetime | hint | OFF | built-in | Field created by the class, never freed by it and handed out -- ownership unclear |
@@ -602,8 +602,8 @@ authoritative catalog; `rules\compliance.json` carries their CWE labels.
 | `random-without-randomize` | security | info | ON | built-in | Random is used but the project never calls Randomize |
 | `tls-verification-disabled` | security | warning | ON | built-in | TLS certificate verification is switched off |
 | `weak-cipher` | security | warning | ON | built-in | Broken cipher or mode (DES, 3DES, RC2, RC4, ECB) |
-| `default-parameter` | structure | hint | OFF | built-in | Parameter with a default value |
+| `default-parameter` | structure | hint | ON | built-in | Parameter with a default value |
 | `foreign-form-control-access` | structure | hint | ON | built-in | Code reaches a control of another unit's form through its global variable (Form2.Edit1) -- the units are coupled to the form layout |
-| `method-order` | structure | hint | OFF | built-in | Method bodies are not in the order of the class declaration |
+| `method-order` | structure | hint | ON | built-in | Method bodies are not in the order of the class declaration |
 | `sql-select-star` | structure | info | OFF | `.scm` | SELECT * returns whatever columns the table has today -- name the columns you need. |
-| `write-only-property` | structure | hint | OFF | built-in | Property has a write accessor but no read accessor |
+| `write-only-property` | structure | hint | ON | built-in | Property has a write accessor but no read accessor |

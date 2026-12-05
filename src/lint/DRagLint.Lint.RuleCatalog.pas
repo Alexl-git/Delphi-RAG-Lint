@@ -108,20 +108,18 @@ const
     one source of truth for ShouldKeep, DefaultDisabled, rules --json and the LSP. }
   BUILTIN_RULES_OFF_BY_DEFAULT_CORE: TArray<string> = [
     'function-result-ignored', 'unsafe-typecast-without-is', 'exhaustive-enum-case',
-    'interface-object-mixing', 'multiple-statements-per-line', 'magic-literal',
-    'boolean-flag-parameter', 'commented-out-code', 'string-equality-comparison',
-    'nil-comparison', 'public-writable-field', 'loop-control-flag',
-    'mutable-global-variable', 'default-encoding-io', 'split-variable',
+    'interface-object-mixing', 'multiple-statements-per-line', 'magic-literal', 'string-equality-comparison',
+    'nil-comparison', 'public-writable-field', 'split-variable',
     'separate-query-from-modifier', 'ifdef-undefined-symbol', 'review-marker-reason-unreviewed',
     { clippy-parity wave (L0): OFF-by-default new built-ins }
-    'else-after-exit', 'missing-const-param', 'local-shadows-field', 'method-could-be-static',
-    'too-many-bool-fields', 'index-loop-to-for-in',
+    'else-after-exit',
+    'too-many-bool-fields',
     { gap-rules wave (G0): OFF-by-default new built-ins }
-    'copy-paste-assignment', 'unused-loop-variable', 'virtual-never-overridden',
+    'copy-paste-assignment', 'unused-loop-variable',
     { 1.42 lane opaque }
     'opaque-to-analysis',
     { 1.42 lane ruleset: the old ROADMAP candidates }
-    'stream-buffer-after-free', 'interfaced-object-nil-leak', 'identifier-case-mismatch',
+    'stream-buffer-after-free', 'interfaced-object-nil-leak',
     'is-never-true',
     { 1.46 lane t4: parameter-type-too-wide ships ON since 1.52 (lane PTW, ruling B7) }
     { 1.46 lane t1 }
@@ -129,13 +127,11 @@ const
     { 1.47 wave 148 lane PQ }
     'quit-from-thread',
     { 152b lane RTTI }
-    'rtti-unavailable',
     { v156 TAINT-1 (G-14) }
     'taint-log',
     { v167 RC-G5 (PLAN-RULES-167 P2.5, K2): every 1.67 rule ships OFF }
     'taint-format-string', 'taint-open-redirect', 'taint-regex-injection',
-    { v162 Q2RULES (G-58, G-59): metrics sections promoted to rules, OFF by default (Q162-7) }
-    'data-clump', 'speculative-generality'];
+    { v162 Q2RULES (G-58, G-59): metrics sections promoted to rules, OFF by default (Q162-7) } 'speculative-generality'];
     { 1.52 IDXRANGE3: index-possibly-out-of-range is ON again (owner C3) -- BK-RULEFP fixed the six FP
       classes of the IDXRANGE2 gate, IDXRANGE3 the seven of the FPM2 re-measure (21 FP / 36); re-measured
       0 FP / 12 on YADF and ORM3 CLIENT, 0 / 5 on SERVER (run_v152_IDXRANGE3.ps1) }
@@ -641,7 +637,7 @@ begin
     { --- platform --- }
     B('win64-pointer-cast',            'platform', 'warning', 'Pointer cast to a 32-bit integer type -- unsafe on Win64');
     B('nativeint-truncation',          'platform', 'warning', 'NativeInt/pointer-sized value cast to a 32-bit integer type -- truncates on Win64');
-    B('default-encoding-io',           'platform', 'warning', 'TStrings-style LoadFromFile/SaveToFile with no explicit TEncoding -- defaults to the BOM, else ANSI/locale; the TFile text API and TStreamReader/Writer (UTF-8 by default), a type-name receiver and an encoding passed as a call or variable are exempt', False); { OFF by default; opt in via "enabled": ["default-encoding-io"] }
+    B('default-encoding-io',           'platform', 'warning', 'TStrings-style LoadFromFile/SaveToFile with no explicit TEncoding -- defaults to the BOM, else ANSI/locale; the TFile text API and TStreamReader/Writer (UTF-8 by default), a type-name receiver and an encoding passed as a call or variable are exempt', True); { OFF by default; opt in via "enabled": ["default-encoding-io"] }
 
     { --- complexity (all parameterized) --- }
     B('too-many-parameters',  'complexity', 'info', 'Routine has too many parameters', True, [MkParam('threshold','int','7')]);
@@ -700,7 +696,7 @@ begin
       It also cannot tell code from PROSE ABOUT code: both YADF findings were a
       doc comment showing a before/after example of what the formatter does.
       Opt back in per project with "enabled":["commented-out-code"]. }
-    B('commented-out-code',    'dead-code', 'hint',    'Comment appears to be commented-out code (assignment or call); an example indented under the prose of its comment block and a comment in a DB-RAD generated routine are not reported', False);
+    B('commented-out-code',    'dead-code', 'hint',    'Comment appears to be commented-out code (assignment or call); an example indented under the prose of its comment block and a comment in a DB-RAD generated routine are not reported', True);
     B('function-result-ignored','dead-code','hint',    'Result of a same-unit function call is discarded', False); { OFF by default -- FP-prone (builders/adders/runners legitimately discard results); opt in via "enabled" }
     B('redundant-cast',        'dead-code', 'hint',    'Cast of a value to the type it already has (no-op); with a 1.44 index (ref_types) also T(a.b), T(F(x)) and x as T, and the index overrules the per-file type map');
 
@@ -761,11 +757,11 @@ begin
 
     { --- refactoring (Fowler catalog; v0.79) --- }
     B('magic-literal', 'refactoring', 'hint', 'Unexplained numeric literal -- extract a named constant', False); { OFF by default -- medium-FP, opt in via "enabled" }
-    B('boolean-flag-parameter', 'refactoring', 'hint', 'Boolean flag parameter selects behavior -- consider splitting the routine', False); { OFF by default -- see FP-sanity note in DeadCodeChecks.pas }
+    B('boolean-flag-parameter', 'refactoring', 'hint', 'Boolean flag parameter selects behavior -- consider splitting the routine', True); { OFF by default -- see FP-sanity note in DeadCodeChecks.pas }
     B('message-chain', 'refactoring', 'hint', 'Message chain too long -- consider Hide Delegate', True, [MkParam('threshold','int','4')]); { ON by default -- see FP-sanity note in DeadCodeChecks.pas }
     B('public-writable-field', 'refactoring', 'info', 'Public class field -- expose via a property instead', False); { OFF by default -- 44 findings/6 files on src/, mostly intentional field-bag DTOs; opt in via "enabled" }
-    B('loop-control-flag', 'refactoring', 'hint', 'Loop exit driven by a boolean flag -- consider Break (not a fixpoint flag reset in the body, a flag set only in a nested loop, Result, or a flag read after the loop)', False); { OFF by default -- riskiest heuristic of the batch; opt in via "enabled" }
-    B('mutable-global-variable', 'refactoring', 'info', 'Mutable global variable in a unit interface section, or a public class var -- shared mutable state (Fowler Global Data); implementation-section, program-file, threadvar, class-body var and private class var blocks are not reported', False); { OFF by default -- see FP-sanity note in AstChecks.pas; opt in via "enabled" }
+    B('loop-control-flag', 'refactoring', 'hint', 'Loop exit driven by a boolean flag -- consider Break (not a fixpoint flag reset in the body, a flag set only in a nested loop, Result, or a flag read after the loop)', True); { OFF by default -- riskiest heuristic of the batch; opt in via "enabled" }
+    B('mutable-global-variable', 'refactoring', 'info', 'Mutable global variable in a unit interface section, or a public class var -- shared mutable state (Fowler Global Data); implementation-section, program-file, threadvar, class-body var and private class var blocks are not reported', True); { OFF by default -- see FP-sanity note in AstChecks.pas; opt in via "enabled" }
     B('repeated-type-switch', 'refactoring', 'info', 'Same case-selector repeated across 3+ methods -- Replace Conditional with Polymorphism (project-wide)', False); { OFF by default -- medium-FP (message-map dispatches, name-based grouping); opt in via "enabled" }
     B('middle-man', 'refactoring', 'info', 'Class mostly delegates to one field -- Remove Middle Man (inline or expose the delegate)', False); { OFF by default -- facades/interposers/OTA-NTA wrappers are legitimate middle-men; opt in via "enabled" }
     B('feature-envy', 'refactoring', 'info', 'Method accesses another class more than its own -- Move Method closer to the data it uses', False, [MkParam('minAccess','int','3')]); { OFF by default -- target-class resolution is name-based (no type inference), so the own/foreign split is heuristic; opt in via "enabled" }
@@ -839,7 +835,7 @@ begin
     B('layering-violation',    'project-wide', 'warning', 'Unit dependency crosses an architectural layer');
     B('interface-reference-cycle','project-wide','warning','Interface reference cycle (ARC leak)');
     B('circular-uses',         'project-wide', 'warning', 'Circular unit dependency (a uses-graph cycle among project units)');
-    B('cycle-participant-unit', 'project-wide', 'info', 'This unit is one of the units of a circular unit dependency -- the per-unit view of circular-uses, pointing at `cycles --plan`', False); { NR-C1, 2026-09-28. OFF by default until its corpus count is audited; OptedIn-gated in TProjectLintRules.Run. circular-uses anchors ONE finding per cycle at its alphabetically-first unit, so a per-file lint of any other member said nothing -- this is the view an editor needs for the open file. A projection of the same Tarjan pass (CollectCircularUsesDetailed), so the two can never disagree }
+    B('cycle-participant-unit', 'project-wide', 'info', 'This unit is one of the units of a circular unit dependency -- the per-unit view of circular-uses, pointing at `cycles --plan`', True); { NR-C1, 2026-09-28. OFF by default until its corpus count is audited; OptedIn-gated in TProjectLintRules.Run. circular-uses anchors ONE finding per cycle at its alphabetically-first unit, so a per-file lint of any other member said nothing -- this is the view an editor needs for the open file. A projection of the same Tarjan pass (CollectCircularUsesDetailed), so the two can never disagree }
     B('global-only-uses-edge', 'project-wide', 'info',    'A global variable is the ONLY link from one unit to another -- relocating it (or injecting it, when it is interface-typed) deletes the uses edge', True); { ON by default since 2026-08-30 on the owner's ruling: the house standard is every rule ON unless it would flood, and this one does not -- measured 8 / 21 / 0 findings on ORM3 client / server / this repo. Still gated on OptedIn in TProjectLintRules.Run, because it is a full refs scan (0.92 s on a 144 MB index) and post-hoc filtering would hide that cost; the gate now defaults to KEEPING it. }
     B('with-hides-outer-symbol', 'bug-patterns', 'warning', 'A bare name inside a with body binds to the with-target while an outer scope declares the same name -- the compiler never warns'); { ON by default on the owner's explicit ruling 2026-08-30 ("Even 1 out of 100 might be really useful. I did spend a lot of time few months ago exactly because of such an error"), which WITHDREW the plan's 300-finding volume gate. The PRECISION gate stayed: the rule is silent whenever the with-target type, the member surface or the outer declaration cannot be proven, and TObject members are excluded on both sides }
     B('enum-read-inside-with', 'bug-patterns', 'warning', 'A bare name inside a with body names an enum value AND a member of the with-target -- the compiler binds the member, drag-lint''s index records the enum value'); { ON by default (2026-09-23, INBOX-lint-rules-from-new-facts section 1).
@@ -966,9 +962,9 @@ begin
     B('double-dictionary-lookup', 'refactoring', 'info', 'ContainsKey followed by an indexed read looks the key up twice -- use TryGetValue');
     B('case-same-branches', 'dead-code', 'info', 'Case branches have identical bodies -- merge the labels or the branches are a copy-paste error');
     B('misleading-indentation', 'bug-patterns', 'warning', 'Statement is indented as if it were controlled by the preceding if/while/for but is not -- likely a missing begin/end');
-    B('missing-const-param', 'refactoring', 'hint', 'Parameter is never modified, assigned or passed as var -- declare it const to avoid a copy or refcount (not on a method that may implement an interface method)', False);
-    B('local-shadows-field', 'structure', 'info', 'Local variable or parameter has the same name as a field of the class -- it hides the field and invites mistakes', False);
-    B('method-could-be-static', 'refactoring', 'hint', 'Method never uses Self or any instance member (nested routines included) -- make it a class function or a free routine (not on an RTTI-attributed method such as a DUnitX [Test])', False);
+    B('missing-const-param', 'refactoring', 'hint', 'Parameter is never modified, assigned or passed as var -- declare it const to avoid a copy or refcount (not on a method that may implement an interface method)', True);
+    B('local-shadows-field', 'structure', 'info', 'Local variable or parameter has the same name as a field of the class -- it hides the field and invites mistakes', True);
+    B('method-could-be-static', 'refactoring', 'hint', 'Method never uses Self or any instance member (nested routines included) -- make it a class function or a free routine (not on an RTTI-attributed method such as a DUnitX [Test])', True);
     B('large-stack-local', 'complexity', 'info', 'Local variable is very large -- it can overflow the thread stack; allocate it on the heap', True, [MkParam('threshold','int','65536')]);
     B('too-many-bool-fields', 'refactoring', 'info', 'Class has many Boolean fields -- they are probably a state machine or a set of flags in disguise', False, [MkParam('threshold','int','5')]);
     B('inline-on-large-routine', 'complexity', 'hint', 'inline on a long or try-containing routine -- the compiler will not inline it or code bloat outweighs the gain', True, [MkParam('threshold','int','20')]);
@@ -976,7 +972,7 @@ begin
     B('disallowed-method', 'policy', 'warning', 'Call to a method the project configuration disallows -- see the configured reason');
     B('disallowed-type', 'policy', 'warning', 'Use of a type the project configuration disallows -- see the configured reason');
     B('disallowed-name', 'policy', 'warning', 'Use of an identifier the project configuration disallows -- see the configured reason');
-    B('index-loop-to-for-in', 'modernize', 'hint', 'Index loop only reads Items[I] -- a for..in loop is shorter and cannot go out of range', False);
+    B('index-loop-to-for-in', 'modernize', 'hint', 'Index loop only reads Items[I] -- a for..in loop is shorter and cannot go out of range', True);
     B('duplicate-unit-on-search-path', 'structure', 'warning', 'Two files with the same unit name are on the search path -- the compiler may pick the wrong one');
     { gap-rules wave (G0): the 22 built-in ids of lanes G4-G8 }
     B('field-created-not-freed', 'resource-lifetime', 'warning', 'Field created in a constructor is never freed by any method of the class -- the object leaks when the owner is destroyed');
@@ -1004,11 +1000,11 @@ begin
     B('dfm-password-edit-unmasked', 'security', 'info', 'Edit control named like a password field has no PasswordChar -- the secret is shown on screen');
     B('uses-movable-to-implementation', 'project-wide', 'hint', 'Interface uses entry is needed only by the implementation section -- move it to cut coupling and compile time');
     B('opaque-to-analysis', 'project-wide', 'info', 'A routine whose calls that do not provably leave the project are predominantly unresolvable -- impact analysis, call trees and dead-code detection are blind inside it. A fact about the limits of the index, not a defect; needs the library index', False);
-    B('virtual-never-overridden', 'project-wide', 'hint', 'Virtual method with no override anywhere in the project -- the virtual dispatch buys nothing', False);
+    B('virtual-never-overridden', 'project-wide', 'hint', 'Virtual method with no override anywhere in the project -- the virtual dispatch buys nothing', True);
     { 1.42 lane ruleset: the old ROADMAP candidates. All OFF. }
     B('stream-buffer-after-free', 'resource-lifetime', 'warning', 'Pointer into a memory stream buffer (S.Memory, @S.Bytes[n], Pointer(S.Bytes)) is used after the stream was freed -- it dangles. A TBytes copy of S.Bytes is reference-counted and stays silent', False);
     B('interfaced-object-nil-leak', 'resource-lifetime', 'warning', 'Object reference of a TInterfacedObject descendant is set to nil while it holds a fresh instance -- an object reference holds no count, so nil releases nothing and the instance leaks', False);
-    B('identifier-case-mismatch', 'naming', 'info', 'A name is spelled in a different case from its declaration -- locals and parameters from the AST, bound refs from the index', False);
+    B('identifier-case-mismatch', 'naming', 'info', 'A name is spelled in a different case from its declaration -- locals and parameters from the AST, bound refs from the index', True);
     B('datamodule-form-global', 'project-wide', 'warning', 'A unit declaring a TDataModule descendant reaches another unit''s global form variable -- the data layer now needs that form to exist', True);
     B('parameter-type-too-wide', 'project-wide', 'warning', 'A class-typed parameter whose routine uses only members an ancestor of the declared type already declares, proved by the narrow-param plan (not virtual, overloaded, published or an interface method; every use is a member read or call or a nil test): it could be declared as that ancestor, so callers are not tied to the wider type. Reports exactly the fixes of narrow-param --all --plan; the refusals are not findings. Skips library code, overrides, interface methods, published / form-bound handlers and routines taken as a method pointer. ON since 1.52, with an autofix through the compile gate; one dl:ok on the routine line reviews it');
     B('global-set-in-initialization-never-freed', 'project-wide', 'hint', 'A unit''s initialization sets its own global to a new object and no source that names the variable frees it -- it lives to process exit and shows in every leak report');
@@ -1024,9 +1020,9 @@ begin
     B('is-never-true', 'project-wide', 'warning', 'x is T that no object can answer yes to: two classes where neither descends from the other, or a sealed class against an interface it does not implement; the branch is dead. Proof only: both ancestries followed to the end; needs a 1.44 index (ref_types), and a 1.46 parse for sealed', False);
     B('ui-access-in-thread-typed', 'project-wide', 'warning', 'Thread code (Execute of any TThread descendant, a lambda or routine passed to TThread.CreateAnonymousThread, TTask.Run/Create/Future, TParallel.For) reads, writes or calls a member of a receiver whose static type descends from TControl, TCustomForm, TFmxObject, or is TApplication/TScreen, directly or over resolved calls, outside Synchronize/Queue; needs a 1.44 index (ref_types) and the library index; a thread class nothing constructs is labelled (class never constructed) and reported as a hint'); { ON since 1.47 (owner ruling a9, lane U1). }
     B('quit-from-thread', 'project-wide', 'warning', 'Thread code (Execute of a TThread descendant, a lambda passed to TThread.CreateAnonymousThread, TTask.Run/Create/Future, TParallel.For) calls PostQuitMessage, Application.Terminate, Halt or ExitProcess outside Synchronize/Queue: the call ends the process or posts WM_QUIT from the wrong thread; a quit reached over a called routine is not followed; a thread class nothing constructs is labelled (class never constructed) and reported as a hint; needs a 1.44 index (ref_types) and the library index', False); { OFF: 1.47 wave 148 lane PQ. }
-    B('rtti-unavailable', 'project-wide', 'warning', 'A declaration loses classic or extended RTTI: an enum whose explicit ordinals are not contiguous from 0 (no type info, E2134) and a published property of such a type; a published property of a record type (TWriter skips it; info when DefineProperties streams it); $RTTI EXPLICIT without vcPublic / vcPublished, $M- / $TYPEINFO OFF over a published class, $WEAKLINKRTTI ON in a unit declaring components; a published section on a class without TPersistent ancestry or $M+. The message starts with the sub-kind', False); { OFF: 152b lane RTTI (INBOX rtti-availability-rule, owner request 2026-11-09 for ORM3 COMMON\OBJECTS). }
+    B('rtti-unavailable', 'project-wide', 'warning', 'A declaration loses classic or extended RTTI: an enum whose explicit ordinals are not contiguous from 0 (no type info, E2134) and a published property of such a type; a published property of a record type (TWriter skips it; info when DefineProperties streams it); $RTTI EXPLICIT without vcPublic / vcPublished, $M- / $TYPEINFO OFF over a published class, $WEAKLINKRTTI ON in a unit declaring components; a published section on a class without TPersistent ancestry or $M+. The message starts with the sub-kind', True); { OFF: 152b lane RTTI (INBOX rtti-availability-rule, owner request 2026-11-09 for ORM3 COMMON\OBJECTS). }
     { v162 Q2RULES (G-58, G-59): the metrics sections "repeated parameter groups" and "single heirs" as project rules; OFF by default (Q162-7) }
-    B('data-clump', 'project-wide', 'hint', 'The same group of three or more parameters (name and type) travels together through three or more differently named routines -- the `metrics` repeated-parameter-group section as a rule; one finding per group at its first routine; group them in a record or class. OFF by default', False);
+    B('data-clump', 'project-wide', 'hint', 'The same group of three or more parameters (name and type) travels together through three or more differently named routines -- the `metrics` repeated-parameter-group section as a rule; one finding per group at its first routine; group them in a record or class. ON by default since 1.67 (contract-mandated signatures and thin forwarders are not carriers)', True);
     B('speculative-generality', 'project-wide', 'hint', 'An interface with exactly one implementor, or a class with exactly one direct descendant, counted inside this index -- the `metrics` single-heir section as a rule; one finding per base type; a heir outside the index is not seen. OFF by default', False);
     { taint wave T2: store-backed interprocedural taint (DRagLint.Lint.TaintRules; catalogues rules\taint-*.json) }
     B('taint-sql-injection', 'security', 'error', 'Tainted data reaches an SQL text sink -- a catalogued source (command line, edit control, request) flows across routines into ExecSQL / SQL.Text (CWE-89)');

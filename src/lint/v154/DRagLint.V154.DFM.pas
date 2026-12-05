@@ -126,7 +126,7 @@ begin
   ADecls.Add(V151Rule(RULE_DB_ON_FORM, CAT_STRUCT, SEV_HINT,
     'A database access component (connection, query, table, stored procedure) sits on a form instead of a data module', False));
   ADecls.Add(V151Rule(RULE_DEFAULT_NAME, CAT_STRUCT, SEV_HINT,
-    'A component that code refers to still has the name the designer gave it (Button1, Label7) -- the code does not say what it is', False));
+    'A component that code refers to still has the name the designer gave it (Button1, Label7) -- the code does not say what it is', True));
   ADecls.Add(V151Rule(RULE_HINT_INACTIVE, CAT_BUGS, SEV_HINT,
     'A control stores a Hint but ShowHint is False and ParentShowHint is False -- the hint is never shown', False));
   ADecls.Add(V151Host(RULE_HOST_DISALLOWED));

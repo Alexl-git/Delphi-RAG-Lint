@@ -291,7 +291,13 @@ $builtins = @($json.rules | Where-Object { $_.source -eq 'builtin' })
 #   stream-position-not-reset, task-captures-modified-local, oncalcfields-sets-datafield, onchange-assigns-own-control;
 #   R4: di-per-thread-in-task, di-registered-never-resolved, nested-try-depth, unused-label, negated-condition-with-else,
 #   rsa-key-too-short, fixed-cipher-iv, cookie-without-secure; R5: variant-record-punning).
-$ExpectedBuiltins = 395 + 27 + 17   # 1.64 baseline + 27 v165 + 17 v166 built-ins (named above)
+# 1.67 INT: +24 -> 463 (RC-G1: class-too-large, routine-nesting-depth; RC-G2: directive-not-restored, report-memory-leaks-in-release,
+#   case-without-else; RC-G3: dunitx-expected-exception-without-fail, inline-declaration-captured-by-anonymous,
+#   monitor-wait-not-in-loop, raise-in-hash-or-tostring; RC-G4: dfm-input-control-on-form-root, explicit-default-property-reference,
+#   unused-guard-interface, dfm-component-unused; RC-F3: consecutive-declaration-section, empty-declaration-section,
+#   uses-not-alphabetical; RC-G5: taint-format-string, taint-open-redirect, taint-regex-injection; RC-F2: superfluous-semicolon,
+#   tab-character, trailing-whitespace; RC-F1: pascal-style-result; IB-D: ui-call-reachable-in-console-or-service).
+$ExpectedBuiltins = 395 + 27 + 17 + 24   # 1.64 baseline + 27 v165 + 17 v166 + 24 v167 built-ins (named above)
 Assert ("built-in rule count = {0} (118 + doc-orphan-block + stat-gated-destructive + global-only-uses-edge + duplicate-global-decl + uses-global-census + with-hides-outer-symbol + review-marker-malformed + hardcoded-absolute-path + dfm-property-not-declared + dependent-project-not-recompiled + discarded-effect-free-result + query-name-with-effect + enum-read-inside-with + assert-with-side-effect + ifdef-undefined-symbol + review-marker-placeholder-hash + review-marker-reason-unreviewed + cycle-participant-unit + confusable-identifier + line-too-long + enum-bare-read-scoped + platform-divergent-define + enum-ordinal-persisted + 49 gaps-wave built-ins + ancestor-not-in-project + 6 wave-3 rules + 87 wave-v151 built-ins + 12 net v152 built-ins (1.52 INT12: OWNGATED -1 by-value-arg-before-assignment, ATTRRULES +1 debug-display-placeholder + 2 net v153 FR-LINT built-ins: schema-maxlen-drift, schema-length-bound + 2 v154 SQL: sql-param-mismatch, query-in-loop + 6 v154 EXPR + 7 v154 DFM + 8 v154 FLOW + 3 v154 SCHEMA + 19 v156 (18 new + fresh-instance-as-argument from .scm) + 19 v164 (7 DI, 6 repo DFM, 2 repo lookup, form-no-ui-path, used-as-enum, 2 Sonar) + 27 v165 (11 flow/thread/enum/sql, 4 DI, 9 repo, const-group-enum, secret-literal-value, setfocus-in-formcreate) + 17 v166 (8 RC-E, 8 R4, variant-record-punning))); got {1}" -f $ExpectedBuiltins, $builtins.Count) ($builtins.Count -eq $ExpectedBuiltins)
 
 $docBuiltins = @($builtins | Where-Object { $_.category -eq 'documentation' })

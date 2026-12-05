@@ -1,7 +1,7 @@
 unit DLT.T2i1.Dfm;
 
-/// <summary>The 1.54 DFM rules (dfm-duplicate-tab-order, dfm-conflicting-accelerator, dfm-conflicting-shortcut, dfm-action-and-onclick, db-component-on-form, dfm-default-component-name, dfm-hint-inactive, and the shipped default policy of disallowed-dfm-property) fire on EXACTLY the listed "form file:line" of tests\fixtures\v154\DFM (form + unit pairs); a project policy takes over a default; five rules are ON by default and three OFF.</summary>
-/// <remarks>Twin of tests\autotest\run_v154_DFM.ps1 (8 x 2 + 3 + 8 = 27 tests, same expectations). Each .pas of the fixture is linted on its own with --config (no index). The runs happen once, in the fixture set-up; category t2i1.</remarks>
+/// <summary>The 1.54 DFM rules (dfm-duplicate-tab-order, dfm-conflicting-accelerator, dfm-conflicting-shortcut, dfm-action-and-onclick, db-component-on-form, dfm-default-component-name, dfm-hint-inactive, and the shipped default policy of disallowed-dfm-property) fire on EXACTLY the listed "form file:line" of tests\fixtures\v154\DFM (form + unit pairs); a project policy takes over a default; six rules are ON by default (dfm-default-component-name since 1.67, DEFAULTS167) and two OFF.</summary>
+/// <remarks>Twin of tests\autotest\run_v154_DFM.ps1 (8 x 2 + 3 + 8 + 1 = 28 tests, same expectations). Each .pas of the fixture is linted on its own with --config (no index). The runs happen once, in the fixture set-up; category t2i1.</remarks>
 
 interface
 
@@ -41,8 +41,9 @@ uses
   DLT.T2i1.Common;
 
 const
-  OnByDefault: array[0..4] of string = ('dfm-duplicate-tab-order', 'dfm-conflicting-accelerator', 'dfm-conflicting-shortcut', 'dfm-action-and-onclick', 'disallowed-dfm-property');
-  OffByDefault: array[0..2] of string = ('db-component-on-form', 'dfm-default-component-name', 'dfm-hint-inactive');
+  OnByDefault: array[0..5] of string = ('dfm-duplicate-tab-order', 'dfm-conflicting-accelerator', 'dfm-conflicting-shortcut', 'dfm-action-and-onclick', 'disallowed-dfm-property', 'dfm-default-component-name');  // dfm-default-component-name: ON since 1.67 (DEFAULTS167)
+  OffByDefault: array[0..1] of string = ('db-component-on-form', 'dfm-hint-inactive');
+  NameRule = 'dfm-default-component-name';
   PolicyRule = 'disallowed-dfm-property';
   PolicyFindings = 2;
 
@@ -109,6 +110,13 @@ begin
       Ids:= Ids + [A.Substring(A.IndexOf(' ') + 1)];
     for var R: string in OnByDefault do
       FRec.Add('on:' + R, TT2i.Has(Ids, R), R + ' is not ON by default: ' + TT2i.Join(TT2i.Uniq(Ids)));
+    // dfm-default-component-name (ON since 1.67, DEFAULTS167): a plain run (no --rule, no --enable) reports exactly the opt-in lines
+    var WantName: TArray<string>:= nil;
+    for var W: string in ['NameForm.dfm:3', 'NameForm.dfm:12', 'NameForm.dfm:18', 'HintCode.dfm:3'] do
+      WantName:= WantName + [W + ' ' + NameRule];
+    var GotName: TArray<string>:= TT2i.OfRule(All, NameRule);
+    FRec.Add('name:plain', (Length(TT2i.Minus(WantName, GotName)) = 0) and (Length(TT2i.Minus(GotName, WantName)) = 0),
+      'plain run of ' + NameRule + ': got ' + TT2i.Join(GotName));
     for var R: string in OffByDefault do
       FRec.Add('off:' + R, not TT2i.Has(Ids, R), R + ' is not OFF by default: ' + TT2i.Join(TT2i.Uniq(Ids)));
   finally
@@ -132,7 +140,7 @@ begin
   for var R: string in ['dfm-duplicate-tab-order', 'dfm-conflicting-accelerator', 'dfm-conflicting-shortcut', 'dfm-action-and-onclick', 'db-component-on-form',
     'dfm-default-component-name', 'dfm-hint-inactive', PolicyRule] do
     Result:= Result + [R + ':n', R + ':exact'];
-  Result:= Result + ['pol1', 'pol2', 'pol3'];
+  Result:= Result + ['pol1', 'pol2', 'pol3', 'name:plain'];
   for var R: string in OnByDefault do
     Result:= Result + ['on:' + R];
   for var R: string in OffByDefault do

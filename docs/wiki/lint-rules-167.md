@@ -13,13 +13,13 @@ drag-lint lint-all --db <project.sqlite> --rule <id>       project-wide rules (a
 
 | rule | category | severity | default | what it reports |
 |---|---|---|---|---|
-| `ctor-dtor-name` | naming | info | OFF | a constructor not called Create* or a destructor not called Destroy |
-| `dpr-declares-routine` | structure | hint | OFF | a routine declared in the program file (.dpr): move it to a unit |
+| `ctor-dtor-name` | naming | info | ON | a constructor not called Create* or a destructor not called Destroy |
+| `dpr-declares-routine` | structure | hint | ON | a routine declared in the program file (.dpr): move it to a unit |
 | `grouped-declaration` | structure | hint | OFF | several names in one declaration (`A, B: T`) |
 | `legacy-object-type` | modernize | hint | OFF | the legacy Turbo Pascal `object` type: use a class or a record |
 | `type-alias-not-distinct` | structure | hint | OFF | `type X = Y` that is only an alias; write `= type Y` for a distinct type |
-| `class-too-large` | complexity | info | OFF | a class whose method implementations add up to more than 1500 lines |
-| `routine-nesting-depth` | complexity | info | OFF | a routine nested deeper than max_depth (1), or one that directly nests more than max_nested (3) routines |
+| `class-too-large` | complexity | info | ON | a class whose method implementations add up to more than 1500 lines |
+| `routine-nesting-depth` | complexity | info | ON | a routine nested deeper than max_depth (1), or one that directly nests more than max_nested (3) routines |
 
 Thresholds (lint config `"thresholds"`): `class-too-large` (default 1500 implementation lines; records, helpers,
 interfaces and object types are not counted), `routine-nesting-depth` (max_depth, default 1) and
@@ -45,7 +45,7 @@ Runner: `tests\autotest\run_v167_RCG2_rules.ps1`.
 
 | rule | category | severity | default | CWE | what it reports |
 |---|---|---|---|---|---|
-| `file-exists-toctou` | security | hint | OFF | CWE-367 | FileExists / DirectoryExists followed by opening the same path |
+| `file-exists-toctou` | security | hint | ON | CWE-367 | FileExists / DirectoryExists followed by opening the same path |
 | `dunitx-expected-exception-without-fail` | other | warning | OFF | - | a [Test] that catches a typed exception with no Assert.Fail, re-raise or flag read: it passes when nothing is raised |
 | `inline-declaration-captured-by-anonymous` | bug-patterns | warning | OFF | - | an inline var of a loop body captured by a later anonymous method of that body that outlives the iteration (assigned, passed to Add / Insert / Push / Enqueue / Append / AddOrSetValue / TryAdd / Create / Queue / ForceQueue / CreateAnonymousThread / Future / DelegateTo / Subscribe, TTask.Run, or a routine named *Async*); synchronous callbacks (TThread.Synchronize, TParallel.For) are not reported |
 | `monitor-wait-not-in-loop` | concurrency | warning | OFF | - | TMonitor.Wait / a condition-variable WaitFor with no while / repeat around it |
@@ -63,3 +63,13 @@ begin..end then-block (an else branch is not matched). Runner: `tests\autotest\r
 | `ui-call-reachable-in-console-or-service` | bug-patterns | warning | OFF | a dialog a console program or a Windows service reaches through other units: one index walk across interface / virtual dispatch, any depth, also from the initialization sections of used units; `lint-all` only |
 
 Details: [application-level-rules](application-level-rules.md). DLTester area `uireach`.
+
+## 1.67 defaults (DEFAULTS167)
+
+The 1.67 defaults step switched 599 rules ON, each measured precise on DB copies of four real projects (1.19 M lines) after the
+1.67 false-positive fixes: `boolean-flag-parameter`, `component-fixed-pixels`, `component-palette-icon`, `control-fixed-bounds`, `ctor-dtor-name`, `cycle-participant-unit`, `dfm-default-component-name`, `dpr-declares-routine`, `field-could-be-local`, `file-exists-toctou`, `identifier-case-mismatch`, `index-loop-to-for-in`, `legacy-tlist`, `local-shadows-field`, `method-order`, `nested-try-depth`, `raise-in-except-without-inner`, `redundant-field-init`, `repo-caption-drift`, `repo-derived-field-editable`, `repo-grid-column-unknown-field`, `routine-nesting-depth`, `string-if-chain`, `trivial-accessor`, `var-param-never-written`, `variant-in-loop`, `virtual-never-overridden`, `write-only-property`, `missing-const-param`, `default-encoding-io`, `commented-out-code`, `mutable-global-variable`, `loop-control-flag`, `method-could-be-static`, `data-clump`, `rtti-unavailable`, `redundant-begin-end`, `prefer-case`, `undocumented-check-suppression`, `default-parameter`, `unneeded-forward-declaration`, `negated-condition-with-else`, `class-too-large`, `explicit-default-property-reference`, `consecutive-declaration-section`, `empty-declaration-section`, `superfluous-semicolon`, `trailing-whitespace`, `pascal-style-result`, `use-last-element`, `explicit-tobject-inheritance`, `free-then-nil-to-freeandnil`.
+
+Kept OFF on purpose: `todo-comment` (duplicates `compiler-magic-comments`), `di-service-locator` (overlaps the DI hot-path rule on
+the same Resolve lines), `dead-store-before-out-arg` and `fan-in` (their extra analysis passes run only when the rule is on),
+`else-after-exit`, `empty-argument-list`, `tab-character`, the three taint sinks and every rule with no finding on the corpus
+(no evidence yet). Switch any rule off for a project with `"disabled": ["<id>"]` in drag-lint-lint.json or `--disable <id>`.

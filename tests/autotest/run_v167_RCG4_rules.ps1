@@ -3,7 +3,8 @@
 # positive-control: unused-guard-interface
 # positive-control: dfm-component-unused
 <#
-  run_v167_RCG4_rules.ps1 -- 1.67 lane RC-G4 (PLAN-RULES-167 P2.4, G4.1-G4.4): four index-backed rules, all OFF.
+  run_v167_RCG4_rules.ps1 -- 1.67 lane RC-G4 (PLAN-RULES-167 P2.4, G4.1-G4.4): four index-backed rules; explicit-default-property-reference is ON by default
+  since 1.67 (DEFAULTS167, $OnNow below), the other three stay OFF.
 
     dfm-input-control-on-form-root       G4.1  CheckDfm      tests\fixtures\v167\rcg4\RootInput\
     explicit-default-property-reference  G4.2  CheckFile     tests\fixtures\v167\rcg4\DefaultProp\
@@ -14,9 +15,10 @@
   external targets and library ancestry resolve); nothing under the repo or a real project DB is written.
   Expected lines: `// FIRE` in a .pas; a `{ FIRE }` field marks the form-file object of that name (G4.4); G4.1 lists
   its objects below. Checks per rule: (1) exactly the expected (file, line) pairs report, near-miss negatives stay
-  silent; (2) positive control: the same run without --enable reports 0 of the rule; (3) without an index the rule
+  silent; (2) the same run without --enable reports 0 of a rule that ships OFF (positive control)
+  and exactly the FIRE lines of a rule ON by default (explicit-default-property-reference); (3) without an index the rule
   reports 0 (every check returns nil without a Store); (4) overlap: on every FIRE line the near rules the spec names
-  stay silent with every catalog id enabled; (5) `rules --json` lists the id, its category / severity, OFF.
+  stay silent with every catalog id enabled; (5) `rules --json` lists the id, its category / severity and its default_enabled ($OnNow).
   Parameters: -Exe <engine> (default src\cli\Win64\Debug\drag-lint.exe), -LibDb <platform library DB>
   (default C:\Projects\.drag-lint\library-Win32.sqlite; read only). Exit 0 only when every check passed.
 #>
@@ -97,6 +99,8 @@ $NoIdx = Join-Path $Work 'noidx'
 New-Item -ItemType Directory $NoIdx | Out-Null
 
 Write-Host '== catalog'
+# ON by default since 1.67 (DEFAULTS167); the other three stay OFF
+$OnNow = @('explicit-default-property-reference')
 $expect = @{
   'dfm-input-control-on-form-root'      = @('structure', 'hint');
   'explicit-default-property-reference' = @('structure', 'hint');
@@ -104,7 +108,7 @@ $expect = @{
   'dfm-component-unused'                = @('dead-code', 'hint') }
 foreach ($id in $expect.Keys) {
   $row = $Catalog | Where-Object { $_.id -eq $id }
-  Check "rules --json: $id" ($row -and ($row.category -eq $expect[$id][0]) -and ($row.default_severity -eq $expect[$id][1]) -and (-not $row.default_enabled)) "row=$($row | ConvertTo-Json -Compress -Depth 2)"
+  Check "rules --json: $id" ($row -and ($row.category -eq $expect[$id][0]) -and ($row.default_severity -eq $expect[$id][1]) -and ([bool]$row.default_enabled -eq ($OnNow -contains $id))) "row=$($row | ConvertTo-Json -Compress -Depth 2)"
 }
 
 Write-Host '== G4.1 dfm-input-control-on-form-root'
@@ -133,7 +137,7 @@ $want = Fire-Lines $pas
 $got = Get-Lint $pas $db @('--enable', $id)
 Check 'G4.2 fires on L.Items[..], SL.Strings[..], B.Item[..], L.Items [..] only (TCollection.Items, Self, cast, with silent)' (Same (Keys $got $id) $want) "got=$((Keys $got $id) -join ' ') want=$($want -join ' ')"
 $got = Get-Lint $pas $db
-Check 'G4.2 positive control: rule OFF -> 0' ((Keys $got $id).Count -eq 0) "got=$((Keys $got $id) -join ' ')"
+Check 'G4.2 ON by default (1.67 DEFAULTS167): a plain lint without --enable reports exactly the FIRE lines' (($want.Count -gt 0) -and (Same (Keys $got $id) $want)) "got=$((Keys $got $id) -join ' ') want=$($want -join ' ')"
 Copy-Item $pas $NoIdx
 $got = Get-Lint (Join-Path $NoIdx 'uDefaultProp.pas') '' @('--enable', $id)
 Check 'G4.2 without an index -> 0' ((Keys $got $id).Count -eq 0) "got=$((Keys $got $id) -join ' ')"

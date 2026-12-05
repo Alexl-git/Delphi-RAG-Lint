@@ -11,7 +11,8 @@
     RUN 1 lint-all --rule <id> on the positive unit      exactly the EXPECT lines fire
                                                          (POSITIVE CONTROL: an engine without the rule, or with it
                                                          switched off, finds nothing and fails here)
-    RUN 2 plain lint-all on the same index               the rule ships OFF: nothing
+    RUN 2 plain lint-all on the same index               speculative-generality ships OFF: nothing; data-clump is ON by
+                                                         default since 1.67 (DEFAULTS167): the same lines as RUN 1
     RUN 3 lint-all --enable <id>                         ON through the config path: same findings as RUN 1
     RUN 4 lint-all --rule <id> on the negative unit      nothing (the negative fixture)
   G-52:
@@ -71,6 +72,8 @@ try {
   $posSpec  = Index-Fixture @('uSpecPos.pas')  'specpos'
   $negSpec  = Index-Fixture @('uSpecNeg.pas')  'specneg'
 
+  # ON by default since 1.67 (DEFAULTS167); speculative-generality stays OFF
+  $OnNow = @('data-clump')
   $cases = @(
     @{ Rule = 'data-clump';             Pos = $posClump; Neg = $negClump; File = 'uClumpPos.pas' },
     @{ Rule = 'speculative-generality'; Pos = $posSpec;  Neg = $negSpec;  File = 'uSpecPos.pas' })
@@ -88,7 +91,12 @@ try {
     Check "RUN 1 [$rule] severity is hint" (@($hits | Where-Object { $_.severity -ne 'hint' }).Count -eq 0)
 
     $off = RuleFindings $c.Pos $rule @()
-    Check "RUN 2 [$rule] plain lint-all: the rule ships OFF" ($off.Count -eq 0) "$($off.Count) finding(s)"
+    if ($OnNow -contains $rule) {
+      $offGot = @($off | ForEach-Object { [string][int]$_.start_line } | Sort-Object)
+      Check "RUN 2 [$rule] plain lint-all: the rule is ON by default (1.67 DEFAULTS167), exactly the EXPECT lines" (($offGot -join ',') -eq (($want | Sort-Object) -join ',')) "got [$($offGot -join ',')] want [$($want -join ',')]"
+    } else {
+      Check "RUN 2 [$rule] plain lint-all: the rule ships OFF" ($off.Count -eq 0) "$($off.Count) finding(s)"
+    }
 
     $on = RuleFindings $c.Pos $rule @('--enable', $rule)
     Check "RUN 3 [$rule] --enable turns it on (same lines as --rule)" (($on.Count -eq $hits.Count) -and ($on.Count -ge 1)) "$($on.Count) vs $($hits.Count)"

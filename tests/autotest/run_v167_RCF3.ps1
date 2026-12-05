@@ -12,11 +12,14 @@
 
   R  rule fixtures (tests\fixtures\v167\rcf3\*, tests\lint\empty-declaration-section.pas, tests\lint\legacy-initialization-
      section*.pas), linted from a scratch copy with all four ids enabled: per file and per id the finding LINES equal the
-     expected set exactly (every other line is a near-miss that must stay silent); a plain lint reports none of the four
-     (positive control: every 1.67 rule ships OFF).
+     expected set exactly (every other line is a near-miss that must stay silent); a plain lint reports the two rules ON by
+     default since 1.67 (DEFAULTS167: consecutive-declaration-section, empty-declaration-section -- $OnNow) on exactly
+     those lines and neither of the two that ship OFF (positive control: legacy-initialization-section, uses-not-alphabetical).
   Per fixer, in a scratch copy of the console project RcfThreeDemo.dpr/.dproj (the unit under test is RcfUnit.pas):
-    A  rules --json: fixable=true, default_enabled=false; fix_manual_only only for uses-not-alphabetical
-    B  every before*.pas fires the expected count with --enable; WITHOUT --enable it reports nothing
+    A  rules --json: fixable=true, default_enabled=true for $OnNow (DEFAULTS167) and false for the other two; fix_manual_only
+       only for uses-not-alphabetical
+    B  every before*.pas fires the expected count with --enable; WITHOUT --enable it reports nothing for a rule that ships OFF
+       and the same count for a rule ON by default (DEFAULTS167)
     C  `lint --fix --fix-rule <id> --apply` (gate on): exit 0, the proof line, the unit BYTE-IDENTICAL to after*.pas, no
        `dlgp` proof line left
     D  reindex: the rule is silent on the fixed unit; a second --fix --apply changes no byte (idempotent)
@@ -58,6 +61,8 @@ $Tmp  = Join-Path $env:TEMP ('v167rcf3_' + [guid]::NewGuid().ToString('N').Subst
 $script:Seq = 0
 $Ids = @('consecutive-declaration-section', 'empty-declaration-section', 'legacy-initialization-section', 'uses-not-alphabetical')
 $IdList = $Ids -join ','
+# ON by default since 1.67 (DEFAULTS167); legacy-initialization-section and uses-not-alphabetical stay OFF
+$OnNow = @('consecutive-declaration-section', 'empty-declaration-section')
 
 function Lint-Json([string[]]$Argv) {
   $raw = & { $ErrorActionPreference = 'Continue'; & $Exe @Argv 2>$null }
@@ -99,8 +104,13 @@ function Run-RuleFixtures {
       Check "R $name ${id}: lines [$($want -join ',')]" (($want -join ',') -eq ($got -join ',')) "got [$($got -join ',')]"
     }
     $plain = Lint-Json @('lint', $copy, '--json')
-    $n = @($plain | Where-Object { $Ids -contains $_.rule }).Count
-    Check "R $name positive control: a plain lint reports none of the four (all ship OFF)" ($n -eq 0) "findings=$n"
+    $bad = @()
+    foreach ($id in $Ids) {
+      $wantP = @(); if (($OnNow -contains $id) -and $case.Hits.ContainsKey($id)) { $wantP = @($case.Hits[$id] | Sort-Object) }
+      $gotP = @($plain | Where-Object { $_.rule -eq $id } | ForEach-Object { [int]$_.start_line } | Sort-Object)
+      if (($wantP -join ',') -ne ($gotP -join ',')) { $bad += "$id want [$($wantP -join ',')] got [$($gotP -join ',')]" }
+    }
+    Check "R $name plain lint: the two ON-by-default ids on exactly their lines, the two OFF ids silent (DEFAULTS167)" ($bad.Count -eq 0) ($bad -join '; ')
   }
 }
 
@@ -155,7 +165,8 @@ function Run-Fixers {
     Write-Host $Rule -ForegroundColor Cyan
     $row = @($cat.rules | Where-Object { $_.id -eq $Rule })
     $manual = ($Rule -eq 'uses-not-alphabetical')
-    Check "$Rule A rules --json fixable=true, default_enabled=false" (($row.Count -eq 1) -and ([bool]$row[0].fixable) -and (-not [bool]$row[0].default_enabled)) ($row | ConvertTo-Json -Compress -Depth 2)
+    $isOn = ($OnNow -contains $Rule)
+    Check "$Rule A rules --json fixable=true, default_enabled=$($isOn.ToString().ToLower())" (($row.Count -eq 1) -and ([bool]$row[0].fixable) -and ([bool]$row[0].default_enabled -eq $isOn)) ($row | ConvertTo-Json -Compress -Depth 2)
     Check "$Rule A fix_manual_only=$manual" (($row.Count -eq 1) -and ([bool]$row[0].fix_manual_only -eq $manual)) ($row | ConvertTo-Json -Compress -Depth 2)
     foreach ($Variant in $case.Before.Keys) {
       $After = "$Fx\$Rule\" + $Variant.Replace('before', 'after') + '.pas'
@@ -163,7 +174,11 @@ function Run-Fixers {
       $n = Found $C $Rule
       Check "$Rule B $Variant.pas fires $($case.Before[$Variant])" ($n -eq $case.Before[$Variant]) "findings=$n"
       $n = Found $C $Rule $false
-      Check "$Rule B $Variant.pas positive control: silent without --enable" ($n -eq 0) "findings=$n"
+      if ($isOn) {
+        Check "$Rule B $Variant.pas fires $($case.Before[$Variant]) without --enable (ON by default since 1.67)" ($n -eq $case.Before[$Variant]) "findings=$n"
+      } else {
+        Check "$Rule B $Variant.pas positive control: silent without --enable" ($n -eq 0) "findings=$n"
+      }
       $r = Fix $C $Rule $C.Proj
       Check "$Rule C $Variant.pas exit 0" ($r.Code -eq 0) "exit $($r.Code) $($r.Out)"
       Check "$Rule C $Variant.pas proof line" ($r.Out -match 'compile gate: proof: build 2 compiled every rewritten source file \(1\)') $r.Out

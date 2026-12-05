@@ -60,7 +60,7 @@ const
 class procedure TV156OOB2Rules.Catalog(const ADecls: TList<TV151RuleDecl>);
 begin
   ADecls.Add(V151Rule(RULE_DUNITX_ATTRIBUTE_HYGIENE, CATEGORY_BUG, SEVERITY_WARNING, 'DUnitX fixture without a test, [Ignore] without a reason, or [Setup] / [TearDown] used twice in one fixture'));
-  ADecls.Add(V151Rule(RULE_VARIANT_IN_LOOP, CATEGORY_REFACTORING, SEVERITY_HINT, 'Arithmetic on a Variant inside a loop (late-bound calls)', False));
+  ADecls.Add(V151Rule(RULE_VARIANT_IN_LOOP, CATEGORY_REFACTORING, SEVERITY_HINT, 'Arithmetic on a Variant inside a loop (late-bound calls)', True));
 end;
 
 class function TV156OOB2Rules.CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>;

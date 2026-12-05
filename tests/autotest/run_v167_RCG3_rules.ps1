@@ -4,7 +4,8 @@
 # positive-control: raise-in-hash-or-tostring
 # positive-control: file-exists-toctou
 <#
-  run_v167_RCG3_rules.ps1 -- 1.67 lane RC-G3 (PLAN-RULES-167 P2.3, G3.1-G3.5): five rules, all OFF by default.
+  run_v167_RCG3_rules.ps1 -- 1.67 lane RC-G3 (PLAN-RULES-167 P2.3, G3.1-G3.5): five rules; file-exists-toctou is ON by default since 1.67
+  (DEFAULTS167, $OnNow below), the other four stay OFF.
 
     dunitx-expected-exception-without-fail  G3.1  coded  (tests\fixtures\v167\rcg3\DunitxExpect.pas)
     inline-declaration-captured-by-anonymous G3.2 coded  (tests\fixtures\v167\rcg3\InlineCapture.pas)
@@ -13,9 +14,9 @@
     file-exists-toctou                      G3.5  .scm   (tests\lint\file-exists-toctou.pas, .expected directives)
 
   Checks per rule: (1) the fixture's FIRE lines (coded: `// FIRE <rule>` markers; .scm: the .expected directives) report and
-  nothing else does -- the near-miss negatives are part of the fixture; (2) a plain lint (rule OFF) reports 0 of it
-  (positive control: the rule is what makes the difference); (3) overlap proof: on every FIRE line the NEAR rules named in the
-  spec stay silent although they are enabled too; (4) `rules --json` lists the id with the spec category / severity, OFF.
+  nothing else does -- the near-miss negatives are part of the fixture; (2) a plain lint reports 0 of it for a rule that
+  ships OFF (positive control: the rule is what makes the difference) and exactly the FIRE lines for a rule ON by default; (3) overlap proof: on every FIRE line the NEAR rules named in the
+  spec stay silent although they are enabled too; (4) `rules --json` lists the id with the spec category / severity and the default_enabled of $OnNow.
   Parameters: -Exe <engine> (default src\cli\Win64\Debug\drag-lint.exe). Rules are synced into <exe-dir>\rules first.
   Exit 0 only when every check passed.
 #>
@@ -59,6 +60,8 @@ function Write-Cfg([string]$Name, [string]$Json) {
   return $p
 }
 
+# ON by default since 1.67 (DEFAULTS167); the other four stay OFF
+$OnNow = @('file-exists-toctou')
 # rule -> fixture file, near rules (enabled in the overlap run, must stay silent on every FIRE line)
 $Cases = @(
   @{ Id = 'dunitx-expected-exception-without-fail';  File = "$Fix\DunitxExpect.pas";  Cat = 'other';        Sev = 'warning'; Near = @('dunitx-test-without-assert', 'try-except-swallowed') },
@@ -94,7 +97,15 @@ foreach ($C in $Cases) {
   foreach ($l in $quiet) { Check "near-miss $base L$l silent" ($got -notcontains $l) }
   Check "$id has firing controls ($($fire.Count) >= $(if ($C.Min) { $C.Min } else { 1 }))" ($fire.Count -ge $(if ($C.Min) { $C.Min } else { 1 }))
   $plain = @(Get-Findings $file '' | Where-Object { $_.rule -eq $id })
-  Check "$id OFF by default: a plain lint reports 0" ($plain.Count -eq 0) ("(got $($plain.Count))")
+  if ($OnNow -contains $id) {
+    # ON by default since 1.67 (DEFAULTS167): no config, no --enable -- same lines as the opt-in run
+    $pl = @($plain | ForEach-Object { [int]$_.start_line } | Sort-Object -Unique)
+    $pMiss = @($fire | Where-Object { $pl -notcontains $_ })
+    $pExtra = @($pl | Where-Object { $fire -notcontains $_ })
+    Check "$id ON by default (1.67 DEFAULTS167): a plain lint reports exactly the FIRE lines" (($fire.Count -gt 0) -and ($pMiss.Count -eq 0) -and ($pExtra.Count -eq 0)) ("missed: $($pMiss -join ',') extra: $($pExtra -join ',')")
+  } else {
+    Check "$id OFF by default: a plain lint reports 0" ($plain.Count -eq 0) ("(got $($plain.Count))")
+  }
   # overlap proof: the near rules are enabled too and must be silent on every FIRE line
   $en = @($id) + @($C.Near)
   $ov = if ($C.OvCfg) { Write-Cfg "$id.ov.json" $C.OvCfg } else { Write-Cfg "$id.ov.json" ('{ "enabled": [' + (($en | ForEach-Object { '"' + $_ + '"' }) -join ', ') + '] }') }
@@ -109,7 +120,8 @@ Write-Host 'THE CATALOG' -ForegroundColor Cyan
 $cat = (& { $ErrorActionPreference = 'Continue'; & $Exe rules --json 2>$null } | Out-String) | ConvertFrom-Json | ForEach-Object { $_ }
 foreach ($C in $Cases) {
   $row = @($cat.rules | Where-Object { $_.id -eq $C.Id })
-  Check "rules lists $($C.Id) ($($C.Cat), $($C.Sev), enabled=False)" (($row.Count -eq 1) -and ($row[0].category -eq $C.Cat) -and ($row[0].default_severity -eq $C.Sev) -and (-not [bool]$row[0].default_enabled)) "($($row | ConvertTo-Json -Compress))"
+  $wantOn = ($OnNow -contains $C.Id)
+  Check "rules lists $($C.Id) ($($C.Cat), $($C.Sev), enabled=$($wantOn.ToString().ToLower()))" (($row.Count -eq 1) -and ($row[0].category -eq $C.Cat) -and ($row[0].default_severity -eq $C.Sev) -and ([bool]$row[0].default_enabled -eq $wantOn)) "($($row | ConvertTo-Json -Compress))"
 }
 if ($script:Failed) { Write-Host ("FAIL ({0} checks)" -f $script:Checks) -ForegroundColor Red; exit 1 }
 Write-Host ("PASS ({0} checks)" -f $script:Checks) -ForegroundColor Green

@@ -2,7 +2,7 @@
   "id": "file-exists-toctou",
   "category": "security",
   "severity": "hint",
-  "enabled": false,
+  "enabled": true,
   "message": "FileExists / DirectoryExists followed by opening the same path is a check-then-use race (CWE-367): open it inside try..except and handle EFOpenError instead.",
   "warn_capture": "warn"
 }

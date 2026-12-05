@@ -476,9 +476,9 @@ class procedure TV167RCF3Rules.Catalog(const ADecls: TList<TV151RuleDecl>);
 begin
   ADecls.Add(V151Rule(RULE_CONSECUTIVE_SECTION, CATEGORY, SEV_HINT, 'A var / const / type section, or a visibility section of ' +
     'a class, directly after one of the same kind and keyword (var vs threadvar, const vs resourcestring and private vs ' +
-    'strict private never pair; a comment or a directive between keeps them apart). Merge them', False));
+    'strict private never pair; a comment or a directive between keeps them apart). Merge them', True));
   ADecls.Add(V151Rule(RULE_EMPTY_SECTION, CATEGORY, SEV_HINT, 'An empty visibility section (no comment after it), an ' +
-    'empty class-level var / class var section, or a unit that declares nothing and has no initialization. Delete it', False));
+    'empty class-level var / class var section, or a unit that declares nothing and has no initialization. Delete it', True));
   ADecls.Add(V151Rule(RULE_USES_NOT_ALPHA, CATEGORY, SEV_HINT, 'A unit''s uses clause not in alphabetical order (per run: ' +
     'a comment or a directive starts a new run; programs, libraries and packages are not checked). Style policy; the fix ' +
     'is risky (the last unit wins a name clash, and the order is the initialization order) and manual-only', False));

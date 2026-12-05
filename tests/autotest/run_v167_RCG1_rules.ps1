@@ -6,7 +6,8 @@
 # positive-control: legacy-object-type
 # positive-control: type-alias-not-distinct
 <#
-  run_v167_RCG1_rules.ps1 -- 1.67 lane RC-G1 (PLAN-RULES-167 P2.1, G1.1-G1.7): seven rules, all OFF by default.
+  run_v167_RCG1_rules.ps1 -- 1.67 lane RC-G1 (PLAN-RULES-167 P2.1, G1.1-G1.7): seven rules; class-too-large, routine-nesting-depth, ctor-dtor-name and
+  dpr-declares-routine are ON by default since 1.67 (DEFAULTS167, $OnNow below), the other three stay OFF.
 
     class-too-large          G1.1  coded  (tests\fixtures\v167\rcg1\ClassSize.pas, threshold 60 by config)
     routine-nesting-depth    G1.6  coded  (tests\fixtures\v167\rcg1\Nesting.pas)
@@ -17,9 +18,11 @@
     type-alias-not-distinct  G1.7  .scm   (tests\lint\type-alias-not-distinct.pas)
 
   Checks per rule: (1) the fixture's FIRE lines (coded: `// FIRE <rule>` markers; .scm: the .expected directives) report and
-  nothing else does -- the near-miss negatives are part of the fixture; (2) a plain lint (rule OFF) reports 0 of it
-  (positive control: the rule is what makes the difference); (3) overlap proof: on every FIRE line the NEAR rules named in the
-  spec stay silent although they are enabled too; (4) `rules --json` lists the id with the spec category / severity, OFF.
+  nothing else does -- the near-miss negatives are part of the fixture; (2) a plain lint reports 0 of it for a rule that
+  ships OFF (positive control: the rule is what makes the difference) and exactly the FIRE lines for a rule ON by default
+  (class-too-large: with only its threshold 60 configured -- its shipped threshold 1500 is above the fixture, so the plain
+  run at the default threshold reports 0); (3) overlap proof: on every FIRE line the NEAR rules named in the
+  spec stay silent although they are enabled too; (4) `rules --json` lists the id with the spec category / severity and the default_enabled of $OnNow.
   Parameters: -Exe <engine> (default src\cli\Win64\Debug\drag-lint.exe). Rules are synced into <exe-dir>\rules first.
   Exit 0 only when every check passed.
 #>
@@ -63,9 +66,12 @@ function Write-Cfg([string]$Name, [string]$Json) {
   return $p
 }
 
+# ON by default since 1.67 (DEFAULTS167); grouped-declaration, legacy-object-type, type-alias-not-distinct stay OFF
+$OnNow = @('class-too-large', 'routine-nesting-depth', 'ctor-dtor-name', 'dpr-declares-routine')
 # rule -> fixture file, config, near rules (enabled in the overlap run, must stay silent on every FIRE line)
 $Cases = @(
   @{ Id = 'class-too-large';         File = "$Fix\ClassSize.pas";  Cfg = "$Fix\ClassSize.config.json"; Cat = 'complexity'; Sev = 'info'; Min = 2
+     Thr = '{ "thresholds": { "class-too-large": 60 } }'
      Near = @('god-class', 'method-too-long', 'unit-too-large', 'too-many-children', 'high-response');
      OvCfg = '{ "enabled": ["class-too-large", "god-class", "method-too-long", "unit-too-large", "too-many-children", "high-response"], "thresholds": { "class-too-large": 60 } }' },
   @{ Id = 'routine-nesting-depth';   File = "$Fix\Nesting.pas";    Cfg = "$Fix\Nesting.config.json";   Cat = 'complexity'; Sev = 'info'; Min = 2
@@ -103,7 +109,18 @@ foreach ($C in $Cases) {
   foreach ($l in $quiet) { Check "near-miss $base L$l silent" ($got -notcontains $l) }
   Check "$id has firing controls ($($fire.Count) >= $(if ($C.Min) { $C.Min } else { 1 }))" ($fire.Count -ge $(if ($C.Min) { $C.Min } else { 1 }))
   $plain = @(Get-Findings $file '' | Where-Object { $_.rule -eq $id })
-  Check "$id OFF by default: a plain lint reports 0" ($plain.Count -eq 0) ("(got $($plain.Count))")
+  if ($OnNow -contains $id) {
+    # ON by default since 1.67 (DEFAULTS167): no --enable, no enabled[] -- same lines as the opt-in run
+    $pcfg = ''
+    if ($C.Thr) { $pcfg = Write-Cfg "$id.thr.json" $C.Thr }
+    $pl = @(Get-Findings $file $pcfg | Where-Object { $_.rule -eq $id } | ForEach-Object { [int]$_.start_line } | Sort-Object -Unique)
+    $pMiss = @($fire | Where-Object { $pl -notcontains $_ })
+    $pExtra = @($pl | Where-Object { $fire -notcontains $_ })
+    Check "$id ON by default (1.67 DEFAULTS167): a plain lint reports exactly the FIRE lines" (($fire.Count -gt 0) -and ($pMiss.Count -eq 0) -and ($pExtra.Count -eq 0)) ("missed: $($pMiss -join ',') extra: $($pExtra -join ',')")
+    if ($C.Thr) { Check "$id plain lint at the shipped threshold reports 0 (the fixture is below it)" ($plain.Count -eq 0) ("(got $($plain.Count))") }
+  } else {
+    Check "$id OFF by default: a plain lint reports 0" ($plain.Count -eq 0) ("(got $($plain.Count))")
+  }
   # overlap proof: the near rules are enabled too and must be silent on every FIRE line
   $en = @($id) + @($C.Near)
   $ov = if ($C.OvCfg) { Write-Cfg "$id.ov.json" $C.OvCfg } else { Write-Cfg "$id.ov.json" ('{ "enabled": [' + (($en | ForEach-Object { '"' + $_ + '"' }) -join ', ') + '] }') }
@@ -123,7 +140,8 @@ Write-Host 'THE CATALOG' -ForegroundColor Cyan
 $cat = (& { $ErrorActionPreference = 'Continue'; & $Exe rules --json 2>$null } | Out-String) | ConvertFrom-Json | ForEach-Object { $_ }
 foreach ($C in $Cases) {
   $row = @($cat.rules | Where-Object { $_.id -eq $C.Id })
-  Check "rules lists $($C.Id) ($($C.Cat), $($C.Sev), enabled=False)" (($row.Count -eq 1) -and ($row[0].category -eq $C.Cat) -and ($row[0].default_severity -eq $C.Sev) -and (-not [bool]$row[0].default_enabled)) "($($row | ConvertTo-Json -Compress))"
+  $wantOn = ($OnNow -contains $C.Id)
+  Check "rules lists $($C.Id) ($($C.Cat), $($C.Sev), enabled=$($wantOn.ToString().ToLower()))" (($row.Count -eq 1) -and ($row[0].category -eq $C.Cat) -and ($row[0].default_severity -eq $C.Sev) -and ([bool]$row[0].default_enabled -eq $wantOn)) "($($row | ConvertTo-Json -Compress))"
 }
 if ($script:Failed) { Write-Host ("FAIL ({0} checks)" -f $script:Checks) -ForegroundColor Red; exit 1 }
 Write-Host ("PASS ({0} checks)" -f $script:Checks) -ForegroundColor Green

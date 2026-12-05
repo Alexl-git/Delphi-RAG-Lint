@@ -414,12 +414,12 @@ begin
   ADecls.Add(V151Rule(RULE_SUPERFLUOUS_SEMICOLON, CATEGORY, SEVERITY, 'A '';'' that forms an empty statement: ' +
     'after another '';'', after a statement that already ends in '';'', or right after begin / try / repeat / except / ' +
     'finally / else / initialization. The empty body of if / for / while / with is left to empty-conditional / ' +
-    'empty-loop-body', False));
+    'empty-loop-body', True));
   ADecls.Add(V151Rule(RULE_TAB_CHARACTER, CATEGORY, SEVERITY, 'A source line holds a TAB character: one finding ' +
     'per line, at the first TAB. tab_width (thresholds."tab-character.tab-width", default 8) sets the stops the fix ' +
     'expands to', False, [TabWidthParam]));
   ADecls.Add(V151Rule(RULE_TRAILING_WHITESPACE, CATEGORY, SEVERITY, 'A source line ends in a space or a TAB. The ' +
-    'content lines of a ''''''multi-line string are data and are not reported', False));
+    'content lines of a ''''''multi-line string are data and are not reported', True));
 end;
 
 function Enabled(const ACtx: TV151FileCtx; const ARule: string): Boolean;

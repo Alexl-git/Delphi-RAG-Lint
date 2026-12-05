@@ -1,8 +1,9 @@
 <#
   run_v156_OOB1.ps1 -- 1.56 lane OOB-1: field-could-be-local (G-23) and repeated-string-literal (G-25) on
   tests\fixtures\v156\OOB1. A fixture line that must report carries "// FIRE <rule>"; every other line must
-  stay silent, so each rule has firing and silent controls in one run. Both rules are OFF by default:
-  the run also checks that a lint-all without --rule reports neither.
+  stay silent, so each rule has firing and silent controls in one run. repeated-string-literal is OFF by default;
+  field-could-be-local is ON by default since 1.67 (DEFAULTS167): the run also checks that a lint-all without --rule
+  reports field-could-be-local on exactly the FIRE lines and repeated-string-literal not at all.
 #>
 [CmdletBinding()]
 param(
@@ -60,10 +61,16 @@ function Compare-Rule([string]$Rule) {
 Write-Host 'THE TWO RULES' -ForegroundColor Cyan
 foreach ($r in 'field-could-be-local', 'repeated-string-literal') { Compare-Rule $r }
 
-Write-Host 'DEFAULT OFF' -ForegroundColor Cyan
+Write-Host 'DEFAULTS' -ForegroundColor Cyan
 $all = Get-Found @('lint-all', '--db', $Db, '--config', $Cfg)
-$leak = @($all | Where-Object { $_ -match 'field-could-be-local|repeated-string-literal' })
-Check 'neither rule fires without --rule' ($leak.Count -eq 0) ($leak -join ', ')
+# field-could-be-local: OFF until 1.66, ON by default since 1.67 (DEFAULTS167) -- same lines as the --rule run
+$wantFcl = Get-Wanted 'field-could-be-local'
+$gotFcl = @($all | Where-Object { $_ -match 'field-could-be-local' })
+$missFcl = @($wantFcl | Where-Object { $gotFcl -notcontains $_ })
+$extraFcl = @($gotFcl | Where-Object { $wantFcl -notcontains $_ })
+Check 'field-could-be-local fires without --rule on exactly its FIRE lines (ON by default since 1.67)' (($wantFcl.Count -gt 0) -and ($missFcl.Count -eq 0) -and ($extraFcl.Count -eq 0)) ("missed: $($missFcl -join ', ') extra: $($extraFcl -join ', ')")
+$leak = @($all | Where-Object { $_ -match 'repeated-string-literal' })
+Check 'repeated-string-literal does not fire without --rule (OFF by default)' ($leak.Count -eq 0) ($leak -join ', ')
 
 Write-Host 'THE CATALOG' -ForegroundColor Cyan
 $rulesTxt = (& { $ErrorActionPreference = 'Continue'; & $Exe rules --json 2>$null } | Where-Object { $_ -is [string] }) -join "`n"

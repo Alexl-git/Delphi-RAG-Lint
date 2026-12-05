@@ -1,4 +1,4 @@
-# Guard: virtual-never-overridden (gap-rules wave, lane G8, project-wide, hint, OFF by default).
+# Guard: virtual-never-overridden (gap-rules wave, lane G8, project-wide, hint, OFF by default until 1.66, ON by default since 1.67 DEFAULTS167).
 #
 # Fixture tests\lint-project\virtual-never-overridden\uV.pas:
 #   DrawA virtual, no override anywhere          -> FIRES (line 8)
@@ -6,7 +6,7 @@
 #   DrawC virtual abstract                       -> silent
 #   DrawD dynamic, no override                   -> FIRES (line 11)
 #   constructor Create virtual                   -> silent (metaclass construction is invisible to the index)
-# OFF by default: with no config and no --rule the rule must be silent (positive control for the config below).
+# ON by default since 1.67 (DEFAULTS167): with no config and no --rule the rule must report exactly the lines the config run reports (8, 11).
 # Fix (risky): deletes the `virtual;` / `dynamic;` directive; expected\uV.fixed.pas is hand-written.
 # Usage: pwsh -File tests/autotest/run_virtual_never_overridden.ps1 [-Exe <path>]
 [CmdletBinding()]
@@ -43,8 +43,9 @@ try {
   & { $ErrorActionPreference = 'Continue'; & $Exe lint-all --db $db --rule $rule @fixArgs 2>&1 | ForEach-Object { "$_" } } | Out-Null
   Check 'fix: second run leaves the bytes unchanged' ([Linq.Enumerable]::SequenceEqual([byte[]]$before, [byte[]][IO.File]::ReadAllBytes($pas)))
   Check 'fix: reindexed fixed file no longer fires' ((Invoke-G8Index $Exe $fx $db) -eq 0 -and (Get-G8Findings $Exe $db $rule @('--config', $cfg)).Count -eq 0)
-  # OFF by default is only meaningful beside the positive control above.
-  Check 'OFF by default: no config, no --rule -> silent (control: the config run fired)' (($off.Count -eq 0) -and ($f.Count -eq 2))
+  # ON by default since 1.67 (DEFAULTS167): a plain run (no config, no --rule) reports the same two lines as the config run.
+  $offLines = @($off | ForEach-Object { [int]$_.start_line } | Sort-Object)
+  Check 'ON by default (1.67 DEFAULTS167): no config, no --rule -> same two findings as the config run (8, 11)' ((($offLines -join ',') -eq ($lines -join ',')) -and ($f.Count -eq 2) -and ($offLines.Count -eq 2))
 } finally { [IO.Directory]::Delete($WorkDir, $true) }
 Write-Host ''
 if ($script:Failed) { Write-Host 'FAIL' -ForegroundColor Red; exit 1 } else { Write-Host 'PASS' -ForegroundColor Green; exit 0 }

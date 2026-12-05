@@ -14,10 +14,10 @@ own declarations and the well-known VCL class names can decide.
 | `component-palette-icon` | ON | hint | a class passed to `RegisterComponents` with no bitmap of its name in the .dcr / .res the unit (or its package) includes |
 | `component-setter-without-invalidate` | ON | hint | a setter that changes a field `Paint` reads and repaints by no route |
 | `ota-notifier-not-removed` | ON | warning | an Open Tools API registration (`AddNotifier`, `AddWizard`, `AddKeyboardBinding`, `AddPluginInfo`, `RegisterAddInOptions`, ...) whose index is thrown away or never reaches the matching remove call |
-| `component-fixed-pixels` | OFF | hint | a drawing call in a Paint / Draw / Resize routine with a fixed pixel literal (2 or more) |
+| `component-fixed-pixels` | ON | hint | a drawing call in a Paint / Draw / Resize routine with a fixed pixel literal (2 or more) |
 | `component-hardcoded-color` | OFF | hint | `RGB(..)`, `TColor(<number>)` or a numeric colour in a Paint / Draw routine |
-| `control-fixed-bounds` | OFF | hint | `Width` / `Height` / `Left` / `Top` / `SetBounds` of a control set to a fixed non-zero pixel value in a VCL unit |
-| `write-only-property` | OFF | hint | a typed property with `write` and no `read` |
+| `control-fixed-bounds` | ON | hint | `Width` / `Height` / `Left` / `Top` / `SetBounds` of a control set to a fixed non-zero pixel value in a VCL unit |
+| `write-only-property` | ON | hint | a typed property with `write` and no `read` |
 
 The OFF rules are style: opt in with `--rule <id>` or `"enabled"` in the config.
 Defaults were set from a false-positive sample on four real project indexes.

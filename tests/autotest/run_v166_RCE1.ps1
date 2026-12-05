@@ -3,13 +3,15 @@
 # positive-control: regex-redos-literal
 <#
   run_v166_RCE1.ps1 -- 1.66 lane RC-E, first unit: the coded rules hardcoded-crypto-key, raise-in-except-without-inner
-  and regex-redos-literal (all OFF by default; PLAN-RULES-166 section 6, RC-E.3, RC-E.5, RC-E.6) on
+  and regex-redos-literal (OFF by default in 1.66; raise-in-except-without-inner is ON by default since 1.67,
+  DEFAULTS167; PLAN-RULES-166 section 6, RC-E.3, RC-E.5, RC-E.6) on
   tests\fixtures\v166\rce1. (#19 createprocess-unquoted-path was dropped: unsafe-shellexecute covers it.)
 
   RULES: a fixture line that must report carries "// FIRE <rule>"; every other line must stay silent. Each rule must
     fire on every FIRE line when it is named (an engine without the rule fails here -- the positive control), stay
-    silent everywhere else (the good and near-miss cases), stay silent in a plain lint-all (OFF by default), and be
-    listed by `rules --json` with its category, severity and default_enabled=false.
+    silent everywhere else (the good and near-miss cases), stay silent in a plain lint-all (OFF by default) -- except
+    a rule ON by default ($OnNow), which must fire in a plain lint-all on exactly its FIRE lines -- and be
+    listed by `rules --json` with its category, severity and default_enabled matching that.
   Parameters: -Exe <engine> (default src\cli\Win64\Debug\drag-lint.exe), -WorkDir (deleted on every exit path).
   Exit 0 only when every check passed.
 #>
@@ -46,6 +48,8 @@ $Rules = [ordered]@{
   'raise-in-except-without-inner' = @('bug-patterns', 'hint')
   'regex-redos-literal'           = @('security', 'warning')
 }
+# rules ON by default (1.67 DEFAULTS167); the others stay OFF
+$OnNow = @('raise-in-except-without-inner')
 
 function Get-Found([string[]]$Argv) {
   $raw = & { $ErrorActionPreference = 'Continue'; & $Exe @Argv --json 2>$null }
@@ -74,15 +78,23 @@ foreach ($Rule in $Rules.Keys) {
 Write-Host 'DEFAULT RUN' -ForegroundColor Cyan
 $all = Get-Found @('lint-all', '--db', $Db, '--config', $Cfg)
 foreach ($Rule in $Rules.Keys) {
-  $n = @($all | Where-Object { $_ -match " $Rule$" }).Count
-  Check "$Rule is silent in a plain lint-all (OFF by default)" ($n -eq 0) "($n findings)"
+  $mine = @($all | Where-Object { $_ -match " $Rule$" })
+  if ($OnNow -contains $Rule) {
+    $want = Get-Wanted $Rule
+    $miss = @($want | Where-Object { $mine -notcontains $_ })
+    $more = @($mine | Where-Object { $want -notcontains $_ })
+    Check "$Rule fires in a plain lint-all on exactly its FIRE lines (ON by default since 1.67)" (($want.Count -gt 0) -and ($miss.Count -eq 0) -and ($more.Count -eq 0)) "(missing: $($miss -join ', '); extra: $($more -join ', '))"
+  } else {
+    Check "$Rule is silent in a plain lint-all (OFF by default)" ($mine.Count -eq 0) "($($mine.Count) findings)"
+  }
 }
 
 Write-Host 'THE CATALOG' -ForegroundColor Cyan
 $cat = (& { $ErrorActionPreference = 'Continue'; & $Exe rules --json 2>$null } | Out-String) | ConvertFrom-Json | ForEach-Object { $_ }
 foreach ($r in $Rules.Keys) {
   $row = @($cat.rules | Where-Object { $_.id -eq $r })
-  Check "rules lists $r as $($Rules[$r][0]) $($Rules[$r][1]), default_enabled=false" (($row.Count -eq 1) -and ($row[0].category -eq $Rules[$r][0]) -and ($row[0].default_severity -eq $Rules[$r][1]) -and (-not [bool]$row[0].default_enabled)) "($($row | ConvertTo-Json -Compress))"
+  $wantOn = ($OnNow -contains $r)
+  Check "rules lists $r as $($Rules[$r][0]) $($Rules[$r][1]), default_enabled=$($wantOn.ToString().ToLower())" (($row.Count -eq 1) -and ($row[0].category -eq $Rules[$r][0]) -and ($row[0].default_severity -eq $Rules[$r][1]) -and ([bool]$row[0].default_enabled -eq $wantOn)) "($($row | ConvertTo-Json -Compress))"
 }
 $gone = @($cat.rules | Where-Object { $_.id -eq 'createprocess-unquoted-path' })
 Check 'createprocess-unquoted-path (#19) stays dropped: unsafe-shellexecute owns it' ($gone.Count -eq 0)

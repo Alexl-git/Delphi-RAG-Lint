@@ -805,7 +805,7 @@ begin
   ADecls.Add(V151Rule(RULE_HARDCODED_CRYPTO_KEY, 'security', SEV_WARNING, 'A literal (or a const bound to one) used as the key of an HMAC ' +
     'or of a DCP / Indy cipher: the key ships in the binary. IVs and keys from parameters, fields or calls are not reported', False));
   ADecls.Add(V151Rule(RULE_RAISE_WITHOUT_INNER, 'bug-patterns', SEV_HINT, 'raise of a new exception built from E.Message / E.ClassName ' +
-    'inside an except handler without passing E as the inner exception (use Exception.RaiseOuterException)', False));
+    'inside an except handler without passing E as the inner exception (use Exception.RaiseOuterException)', True));
   ADecls.Add(V151Rule(RULE_REGEX_REDOS, 'security', SEV_WARNING, 'A literal regular expression with a repeated group that contains a ' +
     'repetition, or a repeated group with two identical alternatives (catastrophic backtracking, CWE-1333). Atomic groups and possessive ' +
     'quantifiers are exempt', False));

@@ -1,14 +1,17 @@
 <#
   run_v167_RCF2.ps1 -- lane RC-F2 (1.67, PLAN-RULES-167 P1.2): superfluous-semicolon, tab-character and
-  trailing-whitespace, each OFF by default, each with a coded fixer routed through the compile gate (GATE-A).
+  trailing-whitespace, each with a coded fixer routed through the compile gate (GATE-A). tab-character is OFF by default;
+  superfluous-semicolon and trailing-whitespace are ON by default since 1.67 (DEFAULTS167, $OnNow below).
   # positive-control: superfluous-semicolon
   # positive-control: tab-character
   # positive-control: trailing-whitespace
 
   Part R (rules, no compiler) on tests\lint\<rule>.pas + .config.json:
-    R1 rules --json: the id is listed, OFF by default, fixable, structure / hint (tab-character: param tab_width 8)
+    R1 rules --json: the id is listed, default_enabled as $OnNow says (tab-character OFF; the other two ON), fixable,
+       structure / hint (tab-character: param tab_width 8)
     R2 lint with the fixture config: the EXACT set of line:col findings (one per listed position, no other)
-    R3 positive control: the same file with the rule OFF (no config) -> 0 findings of the id
+    R3 the same file with NO config: a rule that ships OFF (tab-character) -> 0 findings of the id (positive control);
+       a rule ON by default (DEFAULTS167) -> exactly the R2 line:col set
     R4 tab-character: thresholds "tab-character.tab-width" = 4 -> the message names tab width 4
     R5 tab-character / trailing-whitespace: a sibling .dfm with TABs and trailing blanks -> no finding on the .dfm
   Part F (fixers) on tests\fixtures\v167\autofix\<rule>\{before,after,decline}.pas with the console project
@@ -56,6 +59,8 @@ $Expected = [ordered]@{
   'trailing-whitespace'   = @('13:10', '14:13', '19:10', '20:1')
 }
 $Rules = @($Expected.Keys)
+# ON by default since 1.67 (DEFAULTS167); tab-character stays OFF
+$OnNow = @('superfluous-semicolon', 'trailing-whitespace')
 if ($Only) { $Rules = @($Rules | Where-Object { $_ -eq $Only }) }
 
 function Invoke-Engine([string[]]$A) {
@@ -107,20 +112,27 @@ try {
   foreach ($Rule in $Rules) {
     Write-Host "$Rule (rule)" -ForegroundColor Cyan
     $row = @(); if ($cat) { $row = @($cat.rules | Where-Object { $_.id -eq $Rule }) }
-    $rowOk = ($row.Count -eq 1) -and (-not [bool]$row[0].default_enabled) -and ([bool]$row[0].fixable) -and
+    $isOn = ($OnNow -contains $Rule)
+    $rowOk = ($row.Count -eq 1) -and ([bool]$row[0].default_enabled -eq $isOn) -and ([bool]$row[0].fixable) -and
              ($row[0].category -eq 'structure') -and ($row[0].default_severity -eq 'hint')
     if ($rowOk -and ($Rule -eq 'tab-character')) {
       $prm = @($row[0].params | Where-Object { $_.name -eq 'tab_width' })
       $rowOk = ($prm.Count -eq 1) -and ("$($prm[0].default)" -eq '8')
     }
-    Check "$Rule R1 rules --json: listed, OFF, fixable, structure/hint" $rowOk ($row | ConvertTo-Json -Compress -Depth 4)
+    Check "$Rule R1 rules --json: listed, default_enabled=$($isOn.ToString().ToLower()), fixable, structure/hint" $rowOk ($row | ConvertTo-Json -Compress -Depth 4)
     $file = Join-Path $Lint "$Rule.pas"
     $got = @(Lint-Json $file (Join-Path $Lint "$Rule.config.json") $Rule | ForEach-Object { "$($_.start_line):$($_.start_col)" })
     $want = @($Expected[$Rule])
     $diff = @(Compare-Object -ReferenceObject $want -DifferenceObject $got)
     Check "$Rule R2 exact findings ($($want.Count))" (($diff.Count -eq 0) -and ($got.Count -eq $want.Count)) ("got: " + ($got -join ' '))
     $off = @(Lint-Json $file '' $Rule)
-    Check "$Rule R3 positive control: rule OFF -> 0 findings" ($off.Count -eq 0) "findings=$($off.Count)"
+    if ($isOn) {
+      $gotOn = @($off | ForEach-Object { "$($_.start_line):$($_.start_col)" })
+      $diffOn = @(Compare-Object -ReferenceObject $want -DifferenceObject $gotOn)
+      Check "$Rule R3 no config (ON by default since 1.67): exactly the R2 findings" (($diffOn.Count -eq 0) -and ($gotOn.Count -eq $want.Count)) ("got: " + ($gotOn -join ' '))
+    } else {
+      Check "$Rule R3 positive control: rule OFF -> 0 findings" ($off.Count -eq 0) "findings=$($off.Count)"
+    }
   }
   if ((-not $Only) -or ($Only -eq 'tab-character')) {
     $cfg4 = Join-Path $Tmp 'w4.config.json'

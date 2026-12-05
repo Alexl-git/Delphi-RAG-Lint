@@ -616,11 +616,11 @@ end;
 class procedure TV166R4Rules.Catalog(const ADecls: TList<TV151RuleDecl>);
 begin
   ADecls.Add(V151Rule(RULE_NESTED_TRY_DEPTH, 'complexity', SEV_HINT, 'A try statement nested more than three deep inside ' +
-    'other try statements: the 4th level reports (deeper ones do not repeat). Move the inner levels into their own routines', False));
+    'other try statements: the 4th level reports (deeper ones do not repeat). Move the inner levels into their own routines', True));
   ADecls.Add(V151Rule(RULE_UNUSED_LABEL, 'dead-code', SEV_HINT, 'A label declared in a `label` section that no goto of the ' +
     'unit jumps to', True));
   ADecls.Add(V151Rule(RULE_NEGATED_CONDITION_WITH_ELSE, 'style', SEV_HINT, '`if not X then A else B` where the condition is one ' +
-    'plain negation (no and / or / xor) and the else branch is not another if: write the positive condition and swap the branches', False));
+    'plain negation (no and / or / xor) and the else branch is not another if: write the positive condition and swap the branches', True));
   ADecls.Add(V151Rule(RULE_RSA_KEY_TOO_SHORT, 'security', SEV_WARNING, 'An RSA key generated with a literal size below 2048 ' +
     'bits: RSA_generate_key / RSA_generate_key_ex, EVP_PKEY_CTX_set_rsa_keygen_bits, Generate*RSA*Key* calls, BCryptGenerateKeyPair ' +
     'in a unit that names BCRYPT_RSA, or an RSA...Bits / Size / Length assignment (CWE-326)', True));

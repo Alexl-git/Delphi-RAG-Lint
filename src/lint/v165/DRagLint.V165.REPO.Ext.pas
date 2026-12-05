@@ -95,7 +95,7 @@ class procedure TV165RepoExtRules.Catalog(const ADecls: TList<TV151RuleDecl>);
 begin
   ADecls.Add(V151Rule(RULE_DERIVED_EDITABLE, CATEGORY, SEVERITY,
     'Grid column bound to a calculated, lookup or aggregate repository field (FIELD_KIND 2-5) that the user can edit',
-    False));  // OFF until measured on ORM3 (medium FP risk, plan A9)
+    True));  // OFF until measured on ORM3 (medium FP risk, plan A9)
   ADecls.Add(V151Rule(RULE_HANDLER_ORPHAN, CATEGORY, SEVERITY,
     'Field repository handler body without its DFM event binding, or a DFM handler on a field whose repository body is empty',
     False));  // OFF until measured on ORM3 (low-medium FP risk, plan A10)

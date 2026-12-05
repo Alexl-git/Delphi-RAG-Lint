@@ -220,7 +220,7 @@ begin
   ADecls.Add(V151Rule(RULE_PASCAL_STYLE_RESULT, CATEGORY, SEVERITY, 'A function sets its result by assigning to ' +
     'its own name (F := Expr) instead of Result := Expr. Silent for a recursive read of F on the right-hand side, ' +
     'under the X- switch, inside a nested routine, anonymous method or with body, and when the routine declares a Result ' +
-    'of its own', False));
+    'of its own', True));
 end;
 
 class function TV167RCF1Rules.CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>;  // dl:ok duplicate-code@e8e2 -- REVIEWED 2026-12-05 v167 RC-F1: the per-lane TV151 provider frame (enabled test + parse-cache fetch), same shape in every rule lane; merging lanes is a refactor of its own

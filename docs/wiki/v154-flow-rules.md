@@ -14,8 +14,8 @@ drag-lint lint-all --db <project.sqlite> --enable constant-return,redundant-fiel
 | `address-of-nested-routine` | warning | ON | no |
 | `absolute-overlay` | hint | OFF | no |
 | `constant-return` | hint | OFF | yes |
-| `redundant-field-init` | hint | OFF | no |
-| `var-param-never-written` | hint | OFF | yes |
+| `redundant-field-init` | hint | ON | no |
+| `var-param-never-written` | hint | ON | yes |
 | `value-param-assigned` | hint | OFF | no |
 
 Turn one off with `"disabled": ["absolute-overlay"]` in the lint config, on with `"enabled": [..]` or `--enable`, or approve

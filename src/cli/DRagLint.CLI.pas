@@ -22469,7 +22469,9 @@ begin
       False, so --disable or a config "disabled" entry keeps turning it off. }
     if Cfg.ShouldKeep('discarded-effect-free-result', {ADefaultDisabled=}False) then
       OptIn:= OptIn + ['discarded-effect-free-result'];
-    if Cfg.ShouldKeep('cycle-participant-unit', {ADefaultDisabled=}True) then
+    { DEFAULTS167 (1.67): cycle-participant-unit, virtual-never-overridden, rtti-unavailable and data-clump are ON by
+      default (measured precise on the 1.67 corpus: MEASURE-ON + FP-F2); --disable / a config "disabled" entry still skips them. }
+    if Cfg.ShouldKeep('cycle-participant-unit', {ADefaultDisabled=}False) then
       OptIn:= OptIn + ['cycle-participant-unit'];
     if Cfg.ShouldKeep('query-name-with-effect', {ADefaultDisabled=}True) then
       OptIn:= OptIn + ['query-name-with-effect'];
@@ -22479,7 +22481,7 @@ begin
       if Cfg.ShouldKeep(Bx, {ADefaultDisabled=}SameText(Bx, 'side-effect-in-short-circuit')) then OptIn:= OptIn + [Bx];
     if Cfg.ShouldKeep('opaque-to-analysis', {ADefaultDisabled=}True) then   { 1.42 opaque }
       OptIn:= OptIn + ['opaque-to-analysis'];
-    if Cfg.ShouldKeep('virtual-never-overridden', {ADefaultDisabled=}True) then   { G8 }
+    if Cfg.ShouldKeep('virtual-never-overridden', {ADefaultDisabled=}False) then   { G8 }
       OptIn:= OptIn + ['virtual-never-overridden'];
     if Cfg.ShouldKeep('init-order-hazard', {ADefaultDisabled=}False) then   { 1.44 lane rulesf2 }
       OptIn:= OptIn + ['init-order-hazard'];
@@ -22493,9 +22495,9 @@ begin
       OptIn:= OptIn + ['global-set-in-initialization-never-freed'];
     if Cfg.ShouldKeep('datamodule-form-global', {ADefaultDisabled=}False) then   { 1.42 lane ruleset }
       OptIn:= OptIn + ['datamodule-form-global'];
-    if Cfg.ShouldKeep('rtti-unavailable', {ADefaultDisabled=}True) then   { 152b lane RTTI }
+    if Cfg.ShouldKeep('rtti-unavailable', {ADefaultDisabled=}False) then   { 152b lane RTTI }
       OptIn:= OptIn + ['rtti-unavailable'];
-    if Cfg.ShouldKeep('data-clump', {ADefaultDisabled=}True) then   { v162 Q2RULES G-58 }
+    if Cfg.ShouldKeep('data-clump', {ADefaultDisabled=}False) then   { v162 Q2RULES G-58 }
       OptIn:= OptIn + ['data-clump'];
     if Cfg.ShouldKeep('speculative-generality', {ADefaultDisabled=}True) then   { v162 Q2RULES G-59 }
       OptIn:= OptIn + ['speculative-generality'];
@@ -23110,7 +23112,7 @@ begin
       discarded-effect-free-result is ON since 1.20.1 (DEC-7), hence False. }
     if LoadLintConfig(AArgs).ShouldKeep('discarded-effect-free-result', {ADefaultDisabled=}False) then
       OptIn2:= OptIn2 + ['discarded-effect-free-result'];
-    if LoadLintConfig(AArgs).ShouldKeep('cycle-participant-unit', {ADefaultDisabled=}True) then
+    if LoadLintConfig(AArgs).ShouldKeep('cycle-participant-unit', {ADefaultDisabled=}False) then
       OptIn2:= OptIn2 + ['cycle-participant-unit'];
     if LoadLintConfig(AArgs).ShouldKeep('query-name-with-effect', {ADefaultDisabled=}True) then
       OptIn2:= OptIn2 + ['query-name-with-effect'];
@@ -23118,7 +23120,7 @@ begin
       OptIn2:= OptIn2 + ['assert-with-side-effect'];
     for var Bx in LANE_BEFFECT_RULES do   { lane B-EFFECT }
       if LoadLintConfig(AArgs).ShouldKeep(Bx, {ADefaultDisabled=}SameText(Bx, 'side-effect-in-short-circuit')) then OptIn2:= OptIn2 + [Bx];
-    if LoadLintConfig(AArgs).ShouldKeep('virtual-never-overridden', {ADefaultDisabled=}True) then   { G8 }
+    if LoadLintConfig(AArgs).ShouldKeep('virtual-never-overridden', {ADefaultDisabled=}False) then   { G8 }
       OptIn2:= OptIn2 + ['virtual-never-overridden'];
     if LoadLintConfig(AArgs).ShouldKeep('opaque-to-analysis', {ADefaultDisabled=}True) then   { 1.42 opaque }
       OptIn2:= OptIn2 + ['opaque-to-analysis'];
@@ -23134,9 +23136,9 @@ begin
       OptIn2:= OptIn2 + ['global-set-in-initialization-never-freed'];
     if LoadLintConfig(AArgs).ShouldKeep('datamodule-form-global', {ADefaultDisabled=}False) then   { 1.42 lane ruleset }
       OptIn2:= OptIn2 + ['datamodule-form-global'];
-    if LoadLintConfig(AArgs).ShouldKeep('rtti-unavailable', {ADefaultDisabled=}True) then   { 152b lane RTTI }
+    if LoadLintConfig(AArgs).ShouldKeep('rtti-unavailable', {ADefaultDisabled=}False) then   { 152b lane RTTI }
       OptIn2:= OptIn2 + ['rtti-unavailable'];
-    if LoadLintConfig(AArgs).ShouldKeep('data-clump', {ADefaultDisabled=}True) then   { v162 Q2RULES G-58 }
+    if LoadLintConfig(AArgs).ShouldKeep('data-clump', {ADefaultDisabled=}False) then   { v162 Q2RULES G-58 }
       OptIn2:= OptIn2 + ['data-clump'];
     if LoadLintConfig(AArgs).ShouldKeep('speculative-generality', {ADefaultDisabled=}True) then   { v162 Q2RULES G-59 }
       OptIn2:= OptIn2 + ['speculative-generality'];

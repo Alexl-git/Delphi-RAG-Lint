@@ -15,8 +15,10 @@
   Fixtures tests\fixtures\v167\autofix\<rule>\{before,after,decline}.pas (+ refuse.pas for free-then-nil-to-freeandnil)
   and the console project RcfOneDemo.dpr/.dproj that compiles the unit (so the gate's build proof says "proved").
   Per rule, in a scratch copy that is deleted on every exit path:
-    A  rules --json lists the rule fixable=true and default_enabled=false (every 1.67 rule ships OFF)
-    B  before.pas: the rule fires with --enable; WITHOUT --enable it reports nothing (positive control: the rule is OFF)
+    A  rules --json lists the rule fixable=true and default_enabled=false for contains-before-remove and empty-argument-list
+       (they ship OFF) and default_enabled=true for the four rules ON by default since 1.67 (DEFAULTS167, $OnNow)
+    B  before.pas: the rule fires with --enable; WITHOUT --enable it reports nothing for a rule that ships OFF (positive control),
+       and exactly the same findings as the --enable run for a rule ON by default (DEFAULTS167)
     C  `lint --fix --fix-rule <rule> --apply` (gate on): exit 0, "compile gate: proof: ... compiled every rewritten source
        file (1)", the unit is BYTE-IDENTICAL to after.pas, and no `dlgp` proof line is left in any file
     D  reindex: the rule reports nothing on the fixed unit; a second --fix --apply changes no byte (idempotent)
@@ -54,6 +56,8 @@ $script:Seq = 0
 $Rules = @('contains-before-remove', 'empty-argument-list', 'explicit-tobject-inheritance', 'free-then-nil-to-freeandnil',
            'pascal-style-result', 'use-last-element')
 if ($Only) { $Rules = @($Rules | Where-Object { $_ -eq $Only }) }
+# ON by default since 1.67 (DEFAULTS167); contains-before-remove and empty-argument-list stay OFF
+$OnNow = @('explicit-tobject-inheritance', 'free-then-nil-to-freeandnil', 'pascal-style-result', 'use-last-element')
 
 function New-Copy([string]$Rule, [string]$Variant) {
   $script:Seq++
@@ -94,14 +98,20 @@ try {
   foreach ($Rule in $Rules) {
     Write-Host $Rule -ForegroundColor Cyan
     $row = @($cat.rules | Where-Object { $_.id -eq $Rule })
-    Check "$Rule A rules --json fixable=true, default_enabled=false" (($row.Count -eq 1) -and ([bool]$row[0].fixable) -and (-not [bool]$row[0].default_enabled)) ($row | ConvertTo-Json -Compress -Depth 2)
+    $isOn = ($OnNow -contains $Rule)
+    Check "$Rule A rules --json fixable=true, default_enabled=$($isOn.ToString().ToLower())" (($row.Count -eq 1) -and ([bool]$row[0].fixable) -and ([bool]$row[0].default_enabled -eq $isOn)) ($row | ConvertTo-Json -Compress -Depth 2)
     $After = "$Fx\$Rule\after.pas"
     # B + C + D
     $C = New-Copy $Rule 'before'
     $n = Found $C $Rule
     Check "$Rule B fires on before.pas" ($n -ge 1) "findings=$n"
+    $nOpt = $n
     $n = Found $C $Rule $false
-    Check "$Rule B positive control: silent without --enable (the rule ships OFF)" ($n -eq 0) "findings=$n"
+    if ($isOn) {
+      Check "$Rule B fires without --enable, same findings as the opt-in run (ON by default since 1.67)" (($n -ge 1) -and ($n -eq $nOpt)) "findings=$n opt-in=$nOpt"
+    } else {
+      Check "$Rule B positive control: silent without --enable (the rule ships OFF)" ($n -eq 0) "findings=$n"
+    }
     $hBefore = Hash $C.Unit
     $r = Fix $C $Rule $C.Proj
     Check "$Rule C exit 0" ($r.Code -eq 0) "exit $($r.Code) $($r.Out)"

@@ -1490,17 +1490,17 @@ begin
   ADecls.Add(V151Rule(CMP_DEFAULT_MISMATCH_RULE, 'bug-patterns', SEV_WARNING,
     'Property default value differs from the value the constructor sets -- forms that kept the default load the wrong value'));
   ADecls.Add(V151Rule(CMP_PALETTE_ICON_RULE, 'other', SEV_HINT,
-    'Registered component has no palette bitmap in the .dcr / .res the unit includes', False));
+    'Registered component has no palette bitmap in the .dcr / .res the unit includes', True));
   ADecls.Add(V151Rule(CMP_SETTER_INVALIDATE_RULE, 'bug-patterns', SEV_HINT,
     'Property setter changes a field Paint reads but never calls Invalidate -- the control shows the old value', False));
   ADecls.Add(V151Rule(CMP_FIXED_PIXELS_RULE, 'platform', SEV_HINT,
-    'Drawing call in a paint / resize routine uses a fixed pixel value -- too small above 96 dpi', False));
+    'Drawing call in a paint / resize routine uses a fixed pixel value -- too small above 96 dpi', True));
   ADecls.Add(V151Rule(CMP_HARDCODED_COLOR_RULE, 'platform', SEV_HINT,
     'Paint routine uses a hard-coded colour -- ignores system colours and VCL styles', False));
   ADecls.Add(V151Rule(CMP_FIXED_BOUNDS_RULE, 'platform', SEV_HINT,
-    'Control bounds set to a fixed pixel value in code -- does not follow screen scaling', False));
+    'Control bounds set to a fixed pixel value in code -- does not follow screen scaling', True));
   ADecls.Add(V151Rule(CMP_WRITE_ONLY_PROPERTY_RULE, 'structure', SEV_HINT,
-    'Property has a write accessor but no read accessor', False));
+    'Property has a write accessor but no read accessor', True));
   ADecls.Add(V151Rule(CMP_OTA_NOTIFIER_RULE, 'resource-lifetime', SEV_WARNING,
     'IDE notifier / wizard / binding registered through the Open Tools API is never removed -- the IDE calls freed code after unload'));
   ADecls.Add(V151Host(CMP_INTERFACE_HOLDER_HOST));

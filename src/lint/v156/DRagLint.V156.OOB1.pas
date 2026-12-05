@@ -60,7 +60,7 @@ uses
 
 class procedure TV156OOB1Rules.Catalog(const ADecls: TList<TV151RuleDecl>);
 begin
-  ADecls.Add(V151Rule(RULE_FIELD_COULD_BE_LOCAL, 'bug-patterns', 'hint', 'Private field is used in one routine only and written before it is read: it could be a local variable', False));
+  ADecls.Add(V151Rule(RULE_FIELD_COULD_BE_LOCAL, 'bug-patterns', 'hint', 'Private field is used in one routine only and written before it is read: it could be a local variable', True));
   ADecls.Add(V151Rule(RULE_REPEATED_STRING_LITERAL, 'project-wide', 'hint', 'The same string literal of 9 or more characters is typed at 5 or more sites', False));
 end;
 

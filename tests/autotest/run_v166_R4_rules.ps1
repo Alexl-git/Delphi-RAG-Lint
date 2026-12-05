@@ -14,9 +14,9 @@
                                        CreateAnonymousThread / TParallel.For closure (project-wide)
     di-registered-never-resolved  B13  registered, never resolved / injected (project-wide; OFF; silent with a
                                        generic Resolve<I> wildcard)
-    nested-try-depth              C6   the 4th nested try (per-file; OFF)
+    nested-try-depth              C6   the 4th nested try (per-file; ON since 1.67, DEFAULTS167; OFF in 1.66)
     unused-label                  C7   a label no goto jumps to (per-file)
-    negated-condition-with-else   C8   `if not X then A else B` (per-file; OFF)
+    negated-condition-with-else   C8   `if not X then A else B` (per-file; ON since 1.67, DEFAULTS167; OFF in 1.66)
     rsa-key-too-short             C9   an RSA key below 2048 bits (per-file)
     fixed-cipher-iv               C10  a constant IV handed to a cipher (per-file)
     cookie-without-secure         C11  a cookie added with no Secure / HttpOnly (per-file)
@@ -54,9 +54,9 @@ $Cfg = Join-Path $WorkDir 'cfg.json'
 $Rules = @(
   @{ Id = 'di-per-thread-in-task';        Cat = 'dependency-injection'; Sev = 'warning'; On = $true;  Min = 4 },
   @{ Id = 'di-registered-never-resolved'; Cat = 'dependency-injection'; Sev = 'hint';    On = $false; Min = 1 },
-  @{ Id = 'nested-try-depth';             Cat = 'complexity';           Sev = 'hint';    On = $false; Min = 2 },
+  @{ Id = 'nested-try-depth';             Cat = 'complexity';           Sev = 'hint';    On = $true;  Min = 2 },
   @{ Id = 'unused-label';                 Cat = 'dead-code';            Sev = 'hint';    On = $true;  Min = 2 },
-  @{ Id = 'negated-condition-with-else';  Cat = 'style';                Sev = 'hint';    On = $false; Min = 3 },
+  @{ Id = 'negated-condition-with-else';  Cat = 'style';                Sev = 'hint';    On = $true;  Min = 3 },
   @{ Id = 'rsa-key-too-short';            Cat = 'security';             Sev = 'warning'; On = $true;  Min = 5 },
   @{ Id = 'fixed-cipher-iv';              Cat = 'security';             Sev = 'warning'; On = $true;  Min = 5 },
   @{ Id = 'cookie-without-secure';        Cat = 'security';             Sev = 'warning'; On = $true;  Min = 3 })

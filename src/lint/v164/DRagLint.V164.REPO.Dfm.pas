@@ -345,9 +345,9 @@ end;
 class procedure TV164REPODfmRules.Catalog(const ADecls: TList<TV151RuleDecl>);
 begin
   ADecls.Add(V151Rule(RULE_REPO_CAPTION_DRIFT, CATEGORY_PROJECT, SEVERITY_WARNING,
-    'A DisplayLabel or grid column Caption that differs from the field repository', False));
+    'A DisplayLabel or grid column Caption that differs from the field repository', True));
   ADecls.Add(V151Rule(RULE_REPO_GRID_COLUMN_UNKNOWN, CATEGORY_PROJECT, SEVERITY_WARNING,
-    'A live grid column bound to a field the field repository does not have for its table', False)); { OFF: INT-164 MEASURE-164 ruling }
+    'A live grid column bound to a field the field repository does not have for its table', True)); { OFF: INT-164 MEASURE-164 ruling }
   ADecls.Add(V151Rule(RULE_REPO_PERSISTENT_UNKNOWN, CATEGORY_PROJECT, SEVERITY_WARNING,
     'A persistent data field the field repository does not have for its table', False)); { OFF: INT-164 MEASURE-164 ruling }
   ADecls.Add(V151Rule(RULE_REPO_REQUIRED, CATEGORY_PROJECT, SEVERITY_WARNING,

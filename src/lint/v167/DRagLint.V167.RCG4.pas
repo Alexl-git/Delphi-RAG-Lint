@@ -987,7 +987,7 @@ begin
     'An input control (edit, memo, combo box, list box, check box, radio button, date picker, DevExpress editor) sits ' +
     'directly on a form instead of a panel or group box', False));
   ADecls.Add(V151Rule(RULE_DEFAULT_PROP, CAT_STRUCT, SEV_HINT,
-    'X.Items[I] names a default array property explicitly -- X[I] is the same access', False));
+    'X.Items[I] names a default array property explicitly -- X[I] is the same access', True));
   ADecls.Add(V151Rule(RULE_UNUSED_GUARD, CAT_LIFETIME, SEV_WARNING,
     'A routine that returns a lock / guard interface is called as a statement -- the interface is released at once ' +
     'and the guard protects nothing (CWE-667)', False));

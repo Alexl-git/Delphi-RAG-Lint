@@ -303,10 +303,10 @@ begin
     '1500 lines (threshold class-too-large): the sum over every Class.Method of the unit, nested classes counted under their own ' +
     'path; short Get*/Set* accessors (at most 6 lines) are not counted, and a class whose methods are 90 % or more such ' +
     'accessors (class-too-large.accessor-pct) is a generated data class and is skipped. Records, helpers, interfaces and object ' +
-    'types are not classes here. Split the class', False));
+    'types are not classes here. Split the class', True));
   ADecls.Add(V151Rule(RULE_ROUTINE_NESTING_DEPTH, CATEGORY, SEV_INFO, 'A routine nested inside more than max_depth (1) routines, ' +
     'or a routine that directly nests more than max_nested (3) routines. Anonymous methods and forward declarations are not ' +
-    'counted. Move the helpers out', False));
+    'counted. Move the helpers out', True));
 end;
 
 class function TV167RCG1Rules.CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>;

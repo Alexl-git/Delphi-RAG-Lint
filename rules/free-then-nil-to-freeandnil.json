@@ -2,7 +2,7 @@
   "id": "free-then-nil-to-freeandnil",
   "category": "refactoring",
   "severity": "hint",
-  "enabled": false,
+  "enabled": true,
   "message": "X.Free followed by X := nil is FreeAndNil(X). Note: FreeAndNil sets X to nil BEFORE the destructor runs.",
   "warn_capture": "warn"
 }

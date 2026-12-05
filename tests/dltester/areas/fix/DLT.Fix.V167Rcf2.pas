@@ -1,10 +1,12 @@
 unit DLT.Fix.V167Rcf2;
 
 /// <summary>Twin of tests\autotest\run_v167_RCF2.ps1 (lane v167 RC-F2): superfluous-semicolon, tab-character and
-/// trailing-whitespace -- three text / token rules, OFF by default, each with a coded fixer routed through the compile
-/// gate.</summary>
-/// <remarks>Rules (tests\lint\&lt;rule&gt;.pas + .config.json): rules --json lists the id OFF and fixable; the fixture
-/// config gives the EXACT line:col findings; the same file with the rule OFF gives none (positive control); a tab width
+/// trailing-whitespace -- three text / token rules, each with a coded fixer routed through the compile gate.
+/// tab-character is OFF by default; superfluous-semicolon and trailing-whitespace are ON by default since 1.67
+/// (DEFAULTS167).</summary>
+/// <remarks>Rules (tests\lint\&lt;rule&gt;.pas + .config.json): rules --json lists the id fixable and with the default_enabled
+/// above; the fixture config gives the EXACT line:col findings; the same file with no config gives none for tab-character
+/// (positive control: OFF) and exactly the same findings for the two ON rules; a tab width
 /// of 4 is named in the tab-character message. Fixers (tests\fixtures\v167\autofix\&lt;rule&gt;, console project
 /// RcfTwoDemo): before.pas fires; `lint --fix --apply` through the gate exits 0 with the build proof and leaves exactly
 /// after.pas, no proof marker; a reindex finds nothing and a second fix changes no byte; decline.pas keeps its bytes
@@ -22,7 +24,8 @@ type
   [Category('fix')]
   TDLFixV167Rcf2Test = class
   public
-    /// <summary>R1-R3: catalog row, exact findings of the fixture, rule OFF gives none.</summary>
+    /// <summary>R1-R3: catalog row, exact findings of the fixture, no config gives none for a rule that ships OFF and the same
+    /// findings for a rule ON by default (DEFAULTS167).</summary>
     /// <param name="pRule">Rule id (fixture tests\lint\&lt;pRule&gt;.pas).</param>
     /// <param name="pExpect">The expected findings, 'line:col' joined with spaces, in line order.</param>
     [Test]
@@ -83,6 +86,12 @@ begin
   Assert.AreEqual(0, R.ExitCode, pTag + ': index of the copy: ' + R.Both);
 end;
 
+{ rules ON by default since 1.67 (DEFAULTS167); tab-character stays OFF }
+function OnByDefault(const pRule: string): Boolean;
+begin
+  Result:= (pRule = 'superfluous-semicolon') or (pRule = 'trailing-whitespace');
+end;
+
 { the findings of pRule in a lint --json stdout, as 'line:col' in source order joined with spaces }
 function Positions(const pStdOut, pRule: string): string;
 begin
@@ -126,7 +135,8 @@ begin
       for var E: TJSONValue in Rules do
         if (E is TJSONObject) and (TJSONObject(E).GetValue<string>('id', '') = pRule) then Row:= TJSONObject(E);
     Assert.IsNotNull(Row, pRule + ': R1 rules --json lists the id');
-    Assert.IsFalse(Row.GetValue<Boolean>('default_enabled', True), pRule + ': R1 OFF by default');
+    Assert.AreEqual(OnByDefault(pRule), Row.GetValue<Boolean>('default_enabled', not OnByDefault(pRule)),
+      pRule + ': R1 default_enabled (ON since 1.67 DEFAULTS167 for superfluous-semicolon and trailing-whitespace, OFF for tab-character)');
     Assert.IsTrue(Row.GetValue<Boolean>('fixable', False), pRule + ': R1 fixable');
   finally
     Cat.Free;
@@ -137,8 +147,12 @@ begin
   try
     Assert.AreEqual(pExpect, Positions(TDLEngine.Run(['lint', Src, '--config', Cfg, '--json'], Work).StdOut, pRule),
       pRule + ': R2 exact findings of the fixture');
-    Assert.AreEqual('', Positions(TDLEngine.Run(['lint', Src, '--json'], Work).StdOut, pRule),
-      pRule + ': R3 positive control: rule OFF -> no finding');
+    if OnByDefault(pRule) then
+      Assert.AreEqual(pExpect, Positions(TDLEngine.Run(['lint', Src, '--json'], Work).StdOut, pRule),
+        pRule + ': R3 no config (ON by default since 1.67): the same exact findings')
+    else
+      Assert.AreEqual('', Positions(TDLEngine.Run(['lint', Src, '--json'], Work).StdOut, pRule),
+        pRule + ': R3 positive control: rule OFF -> no finding');
   finally
     TDLWorkDir.Drop(Work);
   end;
