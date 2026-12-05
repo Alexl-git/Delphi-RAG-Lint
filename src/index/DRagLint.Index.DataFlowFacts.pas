@@ -1641,6 +1641,7 @@ var
   LV        : TExprVal;
   Member, BN: string;
   MCls      : string;
+  Slot      : Integer;
 begin
   L:= N.ChildByField('lhs');
   R:= N.ChildByField('rhs');
@@ -1657,13 +1658,19 @@ begin
   { lane EXT-B1F: the member is a function with a scalar result (a call without parentheses);
     FIXR-B #6: of the type the RECEIVER is declared with, not any function of that name }
   MCls:= if Member <> '' then RecvResultCls(L, Member) else '';
+  Slot:= SlotOf(Base);
   { a member of a local / param reads that variable }
-  if SlotOf(Base) >= 0 then
+  if Slot >= 0 then
   begin
     Result:= LV;
+    { 1.67 EXT-PARAMCHAIN: a member of a PARAMETER is also a source of its own, a 'ref' at the
+      member like on a field-rooted chain, so a catalogued source read through a handler
+      parameter (ARequestInfo.Params.Values[..]) reaches the walker. A local is unchanged. }
+    if (FSlotPIdx[Slot] >= 0) and (Member <> '') and RefShapeOk(L, False) then
+      Result:= ExprUnion(Result, TypedTokVal(DF_SRC_REF, Integer(R.StartPoint.Row) + 1, Utf8ByteColToCharCol(FSrc, R.StartByte, R.StartPoint.Column) + 1, Text(R), MCls))
     { lane EXT-B1F: ... and the method's result is a value source of its own. Only the classed
       source: the pre-1.56 walk made no ref here, so no class-less row may appear }
-    if MCls <> '' then
+    else if MCls <> '' then
       Result:= ExprUnion(Result, TokVal(Tok(DF_SRC_REF, -1, Integer(R.StartPoint.Row) + 1, Utf8ByteColToCharCol(FSrc, R.StartByte, R.StartPoint.Column) + 1, Text(R), MCls)));
   end
   else if (Member <> '') and RefShapeOk(L, SameText(Text(L), 'Self')) then
