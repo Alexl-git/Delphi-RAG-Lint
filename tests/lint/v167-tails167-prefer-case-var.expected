@@ -1,0 +1,7 @@
+# TAILS167 1.67: a variable (local, parameter, unit var, inline var) on a constant side -> no case (silent); constants and enum values report
+!prefer-case 27
+!prefer-case 33
+!prefer-case 39
+!prefer-case 62
+prefer-case 45
+prefer-case 51
