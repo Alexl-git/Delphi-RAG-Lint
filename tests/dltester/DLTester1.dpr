@@ -75,7 +75,8 @@ uses
   DLT.Area.T2n1 in 'areas\t2n1\DLT.Area.T2n1.pas',
   DLT.Area.InProc in 'areas\inproc\DLT.Area.InProc.pas',
   DLT.Area.T2o1 in 'areas\t2o1\DLT.Area.T2o1.pas',
-  DLT.Area.T3s1 in 'areas\t3s1\DLT.Area.T3s1.pas';
+  DLT.Area.T3s1 in 'areas\t3s1\DLT.Area.T3s1.pas',
+  DLT.Area.T3s2 in 'areas\t3s2\DLT.Area.T3s2.pas';
 
 const
   EXIT_FAILED = 1;
