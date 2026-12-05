@@ -1008,9 +1008,9 @@ begin
       end;
     finally
       if VFbRef <> nil then
-        VFbRef.EndLoad;
+        VFbRef.EndLoad;  // dl:ok not-assigned-interface@8f18 -- REVIEWED 2026-12-05 v167 PIPEMOD-FB: an interface local starts nil; assigned only when the plan has a source, guarded by the nil check on the line above
       if VSeedRef <> nil then
-        VSeedRef.EndLoad;
+        VSeedRef.EndLoad;  // dl:ok not-assigned-interface@5c15 -- REVIEWED 2026-12-05 v167 PIPEMOD-FB: an interface local starts nil; assigned only with --seed-dir, guarded by the nil check on the line above
     end;
   finally
     { closed explicitly, not by the last reference: a WrapSink wrapper may still hold the sink here, and the module

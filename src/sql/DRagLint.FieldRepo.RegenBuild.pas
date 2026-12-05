@@ -282,7 +282,7 @@ function PumpTableJournaled(const pSource: IRegenRowSource; const pSink: IRegenR
 /// <param name="pTable">The table (exact name).</param>
 /// <returns>Begun / Done / the source count of the last TABLE-BEGIN / the last BATCH after it (Last.Batch = -1 none).</returns>
 /// <remarks>Pure. A TABLE-BEGIN starts the table again (row 0): it resets Done and Last. A RESUMED line changes nothing.</remarks>
-function JournalTableState(const pJournal, pTable: string): TRgTableJournal;
+function JournalTableState(const pJournal, pTable: string): TRgTableJournal;  // dl:ok unused-public-symbol@8c5f -- REVIEWED 2026-12-05 v167 PIPEMOD-FB: the resume reader of SPEC-PIPEMOD 3.8; RegenBuildTests J2-J9 call it (outside the cli project); regen-build --resume (1.68) is its production caller
 
 implementation
 

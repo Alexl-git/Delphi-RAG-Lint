@@ -18,9 +18,6 @@ unit PipeMod.Firebird.Driver;
 interface
 
 uses
-  System.JSON,
-  Data.DB,
-  DRagLint.PipeMod.Protocol,
   DRagLint.PipeMod.Driver;
 
 const
@@ -32,28 +29,16 @@ const
 /// <returns>The factory.</returns>
 function FirebirdDriverFactory: TPipeModDriverFactory;
 
-/// <summary>The FireDAC connection string a conn object of section 8.1 opens.</summary>
-/// <param name="pConn">{database, server, port, user, password, role, charset, params:{key: value}}; client_library is
-/// not part of the string.</param>
-/// <returns>'DriverID=FB;Database=...;...' with CharacterSet=UTF8 unless charset is given.</returns>
-/// <exception cref="EPipeModError">E_OPEN when database is missing or a forbidden key (OpenMode, CreateDatabase, ...) is
-/// given.</exception>
-function FbConnectionString(const pConn: TJSONObject): string;
-
-/// <summary>The wire type of a FireDAC field type (section 3.5).</summary>
-/// <param name="pType">The field type.</param>
-/// <param name="pFixed">True for fixed-length text (CHAR).</param>
-/// <returns>The wire type; pwUnsupported for a type no wire type holds without loss.</returns>
-function FbWireOf(pType: TFieldType; out pFixed: Boolean): TPipeModWireType;
-
 implementation
 
 uses
   System.SysUtils,
   System.Classes,
+  System.JSON,
   System.StrUtils,
   System.Variants,
   System.Generics.Collections,
+  Data.DB,
   Data.FmtBcd,
   Data.SqlTimSt,
   FireDAC.Stan.Intf,
@@ -68,6 +53,7 @@ uses
   FireDAC.Comp.Client,
   DRagLint.Core.Model,
   DRagLint.Sql.FbConnString,
+  DRagLint.PipeMod.Protocol,
   DRagLint.PipeMod.Wire;
 
 const
@@ -109,7 +95,7 @@ const
   COL_CHARSET = 5;
 
 type
-  TFbDriver = class(TInterfacedObject, IPipeModDriver)
+  TFbDriver = class(TInterfacedObject, IPipeModDriver)  // dl:ok high-response@0fdd -- REVIEWED 2026-12-05 v167 PIPEMOD-FB: the one IPipeModDriver of the kind (open / list / describe / count / read / write / truncate / close over FireDAC); the interface fixes the method set
   private
     FContext: IPipeModContext;
     FLink: TFDPhysFBDriverLink;
@@ -316,10 +302,8 @@ end;
 
 function MemoTextOf(const pValue: TPipeModValue): string;
 begin
-  if (pValue.Blob = nil) and (pValue.AsBytes = nil) then
-    Result := pValue.AsText
-  else
-    Result := TEncoding.UTF8.GetString(BlobBytesOf(pValue));
+  Result := if (pValue.Blob = nil) and (pValue.AsBytes = nil) then pValue.AsText else
+    TEncoding.UTF8.GetString(BlobBytesOf(pValue));
 end;
 
 { TFbDriver }
@@ -597,7 +581,7 @@ begin
   FreeAndNil(FQuery);
   FQuery := NewQuery(FReadTx, VSql, False);
   try
-    FQuery.Open;  // dl:ok dataset-open-without-close@0000 -- REVIEWED 2026-12-05 v167 PIPEMOD-FB: the query lives across driver calls: BeginRead opens it, EndRead / Close free it (the IPipeModDriver read contract)
+    FQuery.Open;  // dl:ok dataset-open-without-close@086b -- REVIEWED 2026-12-05 v167 PIPEMOD-FB: the query lives across driver calls: BeginRead opens it, EndRead / Close free it (the IPipeModDriver read contract)
   except
     on E: EFDDBEngineException do
     begin
@@ -638,10 +622,8 @@ begin
     pwF32, pwF64:
       Result := TPipeModValue.OfFloat(pField.AsFloat);
     pwDec:
-      if pField is TBCDField then
-        Result := TPipeModValue.OfText(CurrToStr(pField.AsCurrency, TFormatSettings.Invariant))
-      else
-        Result := TPipeModValue.OfText(BcdToStr(pField.AsBCD, TFormatSettings.Invariant));
+      Result := TPipeModValue.OfText(if pField is TBCDField then CurrToStr(pField.AsCurrency, TFormatSettings.Invariant)
+        else BcdToStr(pField.AsBCD, TFormatSettings.Invariant));
     pwDate:
       Result := TPipeModValue.OfStamp(PmDaysOf(pField.AsDateTime), 0);
     pwTime:
@@ -671,6 +653,7 @@ end;
 
 function TFbDriver.ReadRow(out pRow: TPipeModRow): Boolean;
 begin
+  pRow := nil;
   Result := (FQuery <> nil) and not FQuery.Eof;
   if not Result then
     Exit;

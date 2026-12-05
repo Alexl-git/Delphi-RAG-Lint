@@ -31,7 +31,7 @@ uses
   DRagLint.PipeMod.Protocol,
   DRagLint.PipeMod.Wire,
   DRagLint.PipeMod.Driver,
-  DRagLint.FieldRepo.RegenPlan,  // dl:ok uses-global-census@0000 -- REVIEWED 2026-12-05 v167 PIPEMOD-FB: TRgLoad / TRgLoadColumn are the regen seam the adapter implements
+  DRagLint.FieldRepo.RegenPlan,
   DRagLint.FieldRepo.RegenBuild;
 
 const
@@ -144,7 +144,7 @@ type
   /// <summary>Rows of a regeneration read from a data module (SPEC-PIPEMOD 5.3).</summary>
   /// <remarks>One build thread; the call order of IRegenRowSource. The batch size of a table is fixed by its first
   /// ReadBatch (a later pMax that differs is refused).</remarks>
-  TPipeModRowSource = class(TInterfacedObject, IRegenRowSource, IRegenRowSourceResumable)
+  TPipeModRowSource = class(TInterfacedObject, IRegenRowSource, IRegenRowSourceResumable)  // dl:ok high-response@8b74 -- REVIEWED 2026-12-05 v167 PIPEMOD-FB: one adapter class per regen seam direction (IRegenRowSource + the resumable sibling over the dl-data 1 protocol); splitting it would split one protocol conversation
   private
     FSession: TPipeModSession;
     FConn: TJSONObject;
@@ -273,7 +273,7 @@ function PmProcessLink(const pExe, pKind: string; const pLog: TPipeModLogProc): 
 /// <param name="pFactory">Makes the driver.</param>
 /// <param name="pLog">Receives the skeleton's log lines; may be nil.</param>
 /// <returns>The link.</returns>
-function PmThreadLink(const pFactory: TPipeModDriverFactory; const pLog: TPipeModLogProc): IPipeModLink;
+function PmThreadLink(const pFactory: TPipeModDriverFactory; const pLog: TPipeModLogProc): IPipeModLink;  // dl:ok unused-public-symbol@f665 -- REVIEWED 2026-12-05 v167 PIPEMOD-FB: test seam: RegenBuildTests (DL_TEST_VIA_MODULES=thread) and PipeModFirebirdTests run the real protocol in-process through it
 
 /// <summary>The installed module exe of a kind: &lt;exe dir&gt;\modules\dl-data-KIND.exe, then modules\x86\.</summary>
 /// <param name="pKind">The kind.</param>
@@ -292,37 +292,12 @@ function PmFbConnOf(const pFireDac, pClientLibrary: string): TJSONObject;
 /// <returns>The full path.</returns>
 function PmLoadedFbClient: string;
 
-/// <summary>The wire type the sink sends for a row batch column type (3.5, host side).</summary>
-/// <param name="pType">The field type.</param>
-/// <param name="pFixed">True for fixed-length text.</param>
-/// <returns>The wire type; pwUnsupported for ftUnknown and types no wire type holds.</returns>
-function PmWireOfFieldType(pType: TFieldType; out pFixed: Boolean): TPipeModWireType;
-
-/// <summary>The row batch type of a delivered column (3.5, host side).</summary>
-/// <param name="pColumn">The column.</param>
-/// <returns>The field type.</returns>
-function PmFieldTypeOfColumn(const pColumn: TPipeModColumn): TFieldType;
-
-/// <summary>A wire value as the in-engine pump's Variant (zero-length blob / memo = '', lesson 3).</summary>
-/// <param name="pValue">The value.</param>
-/// <param name="pColumn">Its column.</param>
-/// <returns>The Variant (Null for NULL).</returns>
-function PmVariantOfValue(const pValue: TPipeModValue; const pColumn: TPipeModColumn): Variant;
-
-/// <summary>A row batch Variant as a wire value.</summary>
-/// <param name="pValue">The Variant (Null / Empty = NULL).</param>
-/// <param name="pWire">The column's wire type.</param>
-/// <returns>The value.</returns>
-/// <exception cref="EPipeModError">E_TYPE_UNSUPPORTED when the Variant cannot be expressed in the wire type.</exception>
-function PmValueOfVariant(const pValue: Variant; pWire: TPipeModWireType): TPipeModValue;
-
 implementation
 
 uses
   Winapi.Windows,
   System.SyncObjs,
   System.Variants,
-  System.StrUtils,
   System.Generics.Collections,
   Data.FmtBcd,
   Data.SqlTimSt,
@@ -360,6 +335,8 @@ const
   SEC_PER_MIN = 60;
   MIN_PER_HOUR = 60;
   UNITS_PER_DAY = 864000000.0;
+  STDERR_CHUNK = 64 * 1024;
+  LF_BYTE = 10;
 
 { ---- frame queue + links -------------------------------------------------------------------------------------------- }
 
@@ -624,7 +601,7 @@ var
   VPending: TBytes;
 begin
   try
-    SetLength(VBuffer, PIPE_BUFFER div 16);
+    SetLength(VBuffer, STDERR_CHUNK);
     VPending := nil;
     while ReadFile(FHandle, VBuffer[0], Length(VBuffer), VRead, nil) and (VRead > 0) do
       Collect(Copy(VBuffer, 0, VRead), VPending);
@@ -644,7 +621,7 @@ begin
   repeat
     VAt := -1;
     for var i := 0 to High(pPending) do
-      if pPending[i] = 10 then
+      if pPending[i] = LF_BYTE then
       begin
         VAt := i;
         Break;
@@ -865,10 +842,7 @@ function TProcessLink.ExitCode: Integer;
 var
   VCode: DWORD;
 begin
-  if (FProcess <> 0) and GetExitCodeProcess(FProcess, VCode) and (VCode <> STILL_ACTIVE) then
-    Result := Integer(VCode)
-  else
-    Result := -1;
+  Result := if (FProcess <> 0) and GetExitCodeProcess(FProcess, VCode) and (VCode <> STILL_ACTIVE) then Integer(VCode) else -1;
 end;
 
 function TProcessLink.Where: string;
@@ -934,7 +908,11 @@ begin
     end;
   except
     on E: Exception do
+    begin
       FCode := PM_EXIT_FAILED; { the host sees the end of the output and reports E_MODULE_DIED with this code }
+      if Assigned(FLog) then
+        FLog('in-process: ' + E.ClassName + ': ' + PmAscii(E.Message));
+    end;
   end;
   CloseIf(FOutput); { the host's reader sees the end of the module's output }
   CloseIf(FInput);
@@ -1370,7 +1348,7 @@ begin
     pMsg.AddPair('id', TJSONNumber.Create(VId));
     FLink.Send(PM_FRAME_CONTROL, PmJsonBytes(pMsg));
   finally
-    pMsg.Free;
+    pMsg.Free;  // dl:ok free-of-parameter@bb89 -- REVIEWED 2026-12-05 v167 PIPEMOD-FB: Request takes ownership of the message by contract (documented on the declaration: "freed here"); every caller passes a fresh PmMessage
   end;
   VFrame := NextFrame(pTimeoutMs);
   if VFrame.Kind <> PM_FRAME_CONTROL then
@@ -1403,7 +1381,7 @@ begin
   if PmStr(FHello, 'kind') <> FKind then
     raise EPipeModError.CreateCode(E_PROTOCOL, Format('REFUSED %s %s -: the module says it is kind "%s"',
       [E_PROTOCOL, FKind, PmAscii(PmStr(FHello, 'kind'))]));
-  FLink.SetMaxFrame(PmInt(FHello, 'max_frame', PM_DEFAULT_MAX_FRAME));
+  FLink.SetMaxFrame(PmUInt32(FHello, 'max_frame', PM_DEFAULT_MAX_FRAME));
   VMsg := PmMessage(PM_T_OPEN);
   VMsg.AddPair(KEY_MODE, if pWrite then PM_CAP_WRITE_NEW else MODE_READ);
   VMsg.AddPair(KEY_CONN, TJSONObject(pConn.Clone));
@@ -1649,7 +1627,7 @@ begin
   FReading := False;
   try
     Abandon;
-  except
+  except  // dl:ok try-except-swallowed@3a67 -- REVIEWED 2026-12-05 v167 PIPEMOD-FB: CloseTable runs in the pump's finally: raising here would hide the error that abandoned the table; the module is killed instead and the build reports the first error
     on E: Exception do
       FSession.Link.Kill; { the module could not stop cleanly: end it; the build's error path reports the first error }
   end;
