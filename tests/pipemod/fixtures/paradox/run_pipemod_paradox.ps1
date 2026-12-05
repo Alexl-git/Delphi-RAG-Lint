@@ -20,7 +20,7 @@ param([string]$Repo = '',
       [switch]$SkipBuild,
       [switch]$SkipMem,
       [int]$BigRows = 2000000,
-      [int]$ExpectedPass = 84)
+      [int]$ExpectedPass = 86)
 if (-not $Repo) { $Repo = (Resolve-Path "$PSScriptRoot\..\..\..\..").Path }
 $ErrorActionPreference = 'Stop'
 
@@ -102,9 +102,10 @@ function Split-Frames([byte[]]$bytes) {
     $type = [char]$bytes[$pos + 2]
     $len = [BitConverter]::ToUInt32($bytes, $pos + 4)
     if ($pos + 8 + $len -gt $bytes.Length) { $noise = $true; break }
-    $msg = $null
+    $msg = $null; $blob = $null
     if ($type -eq 'J') { $msg = [Text.Encoding]::UTF8.GetString($bytes, $pos + 8, $len) | ConvertFrom-Json }
-    $frames += [pscustomobject]@{ Type = $type; Len = $len; Msg = $msg }
+    if ($type -eq 'B') { $blob = [pscustomobject]@{ Batch = [BitConverter]::ToUInt32($bytes, $pos + 8); Id = [BitConverter]::ToUInt32($bytes, $pos + 12); Start = $pos + 17; Count = $len - 9 } }
+    $frames += [pscustomobject]@{ Type = $type; Len = $len; Msg = $msg; Blob = $blob }
     $pos += 8 + $len
   }
   return [pscustomobject]@{ Frames = $frames; Noise = $noise }
@@ -124,6 +125,15 @@ function Get-TreeHash([string]$dir) {
 }
 
 function Json-Str([string]$s) { return ($s | ConvertTo-Json) }
+
+# blob byte i = (i * 31 + 7) mod 251 (PipeMod.ParadoxFixture PdxMakeBlob); period 251, tiled
+function Get-PatternHash([int]$size) {
+  $period = New-Object byte[] 251
+  for ($i = 0; $i -lt 251; $i++) { $period[$i] = [byte](($i * 31 + 7) % 251) }
+  $buf = New-Object byte[] $size
+  for ($o = 0; $o -lt $size; $o += 251) { [Buffer]::BlockCopy($period, 0, $buf, $o, [Math]::Min(251, $size - $o)) }
+  return [BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($buf))
+}
 
 Add-Type -Namespace PdxRun -Name Mem -MemberDefinition @'
 [StructLayout(LayoutKind.Sequential)]
@@ -222,6 +232,26 @@ try {
   Check 'C-CRED canary password in no byte of stdout' (-not $outText.Contains($canary))
   Check 'C-CRED canary password not on stderr' (-not $r.Err.Contains($canary))
   Check 'C-TMP BDE net file inside job.tmp_dir' (Test-Path (Join-Path $jobTmp 'bde-net\PDOXUSRS.NET'))
+
+  # ---- 4b. referenced blobs (B frames): two of them in ONE row, so the driver reopens BDE blobs one at a time ----
+  $blobDir = Join-Path $Work 'blob'
+  $x = Invoke-Exe $testsExe @('--make-blob', $blobDir, (Join-Path $Work 'blob-tmp'))
+  Check 'BIGBLOB generated (5 MiB + 70,000 bytes in row 1)' ($x.Code -eq 0) ($x.Out -join ' ')
+  $r = Invoke-Module $exe @(
+    '{"t":"hello","protocol":1,"host_version":"1.67.0","max_frame":16777216}',
+    ('{"t":"open","mode":"read","conn":{"directory":' + (Json-Str $blobDir) + '},"job":' + $job + '}'),
+    '{"t":"read","table":"BIGBLOB","order_by":["ID"]}',
+    '{"t":"close"}')
+  $s = Split-Frames $r.Out
+  $bend = $s.Frames | Where-Object { $_.Type -eq 'J' -and $_.Msg.t -eq 'read-end' }
+  Check 'BIGBLOB read: exit 0, frames only, read-end rows 3' (($r.Code -eq 0) -and (-not $s.Noise) -and ($bend.Msg.rows -eq 3)) "exit=$($r.Code) err=$($r.Err)"
+  foreach ($want in @(@{ Id = 0; Size = 5MB }, @{ Id = 1; Size = 70000 })) {
+    $parts = @($s.Frames | Where-Object { $_.Type -eq 'B' -and $_.Blob.Batch -eq 0 -and $_.Blob.Id -eq $want.Id })
+    $ms = New-Object IO.MemoryStream
+    foreach ($b in $parts) { $ms.Write($r.Out, $b.Blob.Start, $b.Blob.Count) }
+    $got = [BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($ms.ToArray()))
+    Check "BIGBLOB batch 0 blob $($want.Id): $($want.Size) bytes in $($parts.Count) B frame(s), bytes = the pattern" (($ms.Length -eq $want.Size) -and ($got -eq (Get-PatternHash $want.Size)) -and ($parts.Count -ge 1)) "len=$($ms.Length)"
+  }
 
   # ---- 5. standalone CLI ----
   $capsJson = (Invoke-Exe $exe @('--caps', '--json')).Out -join ''

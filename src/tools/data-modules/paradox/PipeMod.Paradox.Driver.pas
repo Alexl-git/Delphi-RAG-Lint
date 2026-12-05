@@ -37,6 +37,8 @@ const
   PDX_W_FMTMEMO_RAW = 'W_FMTMEMO_RAW';
   /// <summary>Warning code: a Money value had more than 4 decimals and travels as its shortest exact decimal.</summary>
   PDX_W_MONEY_SCALE = 'W_MONEY_SCALE';
+  /// <summary>Warning code: BDE refused the conn password (format); protected tables will be E_OPEN.</summary>
+  PDX_W_PASSWORD = 'W_PASSWORD_REFUSED'; // dl:ok hardcoded-credential@67e0 -- a warning CODE, not a secret
 
 /// <summary>The driver factory of the Paradox module.</summary>
 /// <param name="pBdeKey">Registry key under HKLM that must name the BDE (DLLPATH value); a test passes a key that does
@@ -372,14 +374,11 @@ begin
   if VPassword <> '' then
     try
       FSession.AddPassword(VPassword);
-    except
+    except // dl:ok try-except-swallowed@61a9 -- not swallowed: reported as warning W_PASSWORD_REFUSED below
       on E: Exception do
-      begin
-        FreeAndNil(FSession);
-        DropOwnTmpDir;
-        raise EPipeModError.CreateCode(E_OPEN, 'paradox: BDE refused the conn "password" (a Paradox password has ' +
-          'at most 15 characters; see native)').WithNative(E.Message);
-      end;
+        // the password only serves protected tables: the connection stays usable, each protected table is E_OPEN
+        FContext.Warning(PDX_W_PASSWORD, 'paradox: BDE refused the conn "password" (a Paradox password has at most ' +
+          '15 characters); password-protected tables will not open', '', '');
     end;
   FContext.Log(Format('paradox: BDE %s, directory %s; no snapshot -- the directory must not be written to while ' +
     'it is read', [VDll, FDirectory]));

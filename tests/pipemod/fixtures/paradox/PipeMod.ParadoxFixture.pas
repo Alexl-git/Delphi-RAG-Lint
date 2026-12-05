@@ -38,6 +38,13 @@ procedure PdxMakeFixture(const pDir, pTmpDir: string);
 /// <param name="pRows">Rows to append (row i: ID = i, NAME = 'row' + i, N = i / 4).</param>
 procedure PdxMakeBig(const pDir, pTmpDir: string; pRows: Integer);
 
+/// <summary>Creates the keyed BIGBLOB table (ID Long key, DATA Binary, DATA2 Binary) whose blobs travel as B frames:
+/// row 1 DATA 5 MiB + DATA2 70,000 bytes (two referenced blobs of ONE row), row 2 DATA NULL + DATA2 one byte 7,
+/// row 3 DATA exactly 65,536 bytes (the inline limit) + DATA2 NULL. Blob byte i = (i * 31 + 7) mod 251.</summary>
+/// <param name="pDir">Target folder; created when missing; must not hold BIGBLOB.DB.</param>
+/// <param name="pTmpDir">Folder for the BDE private / net files of this run.</param>
+procedure PdxMakeBlob(const pDir, pTmpDir: string);
+
 implementation
 
 uses
@@ -66,6 +73,12 @@ const
   BYTE_RANGE = 256;
   OLE_SIZE = 16;
   GRAPHIC_TAIL = 30;
+  BLOB_BIG = 5 * 1024 * 1024;
+  BLOB_SECOND = 70_000;
+  BLOB_INLINE_EDGE = 65_536;
+  BLOB_STEP = 31;
+  BLOB_OFFSET = 7;
+  BLOB_MODULUS = 251;
 
 type
   TPdxField = record
@@ -219,6 +232,13 @@ begin
   pField.SetData(VBuffer, True);
 end;
 
+function PatternBytes(pSize: Integer): TBytes;
+begin
+  SetLength(Result, pSize);
+  for var i := 0 to pSize - 1 do
+    Result[i] := Byte((Int64(i) * BLOB_STEP + BLOB_OFFSET) mod BLOB_MODULUS);
+end;
+
 function Ascii(const pText: string): TBytes;
 begin
   Result := TEncoding.ASCII.GetBytes(pText);
@@ -258,6 +278,7 @@ type
     procedure MakeCp1252;
     procedure MakeEmpty;
     procedure MakeBig(pRows: Integer);
+    procedure MakeBlob;
   end;
 
 constructor TPdxMaker.Create(const pDir, pTmpDir: string);
@@ -490,6 +511,50 @@ begin
     VTable.Close;
   finally
     VTable.Free;
+  end;
+end;
+
+procedure TPdxMaker.MakeBlob;
+var
+  VTable: TTable;
+begin
+  CreatePdxTable(FDatabase.Handle, 'BIGBLOB.DB', LD_CP1252, [
+    Fld('ID', fldINT32, 0),
+    Fld('DATA', fldBLOB, fldstBINARY, BLOB_IN_RECORD),
+    Fld('DATA2', fldBLOB, fldstBINARY, BLOB_IN_RECORD)], [Idx('', True, 1)], '');
+  VTable := NewTable('BIGBLOB.DB');
+  try
+    VTable.Open;
+    VTable.Append;
+    VTable.FieldByName('ID').AsInteger := 1;
+    PutBlob(VTable.FieldByName('DATA'), PatternBytes(BLOB_BIG));
+    PutBlob(VTable.FieldByName('DATA2'), PatternBytes(BLOB_SECOND));
+    VTable.Post;
+    VTable.Append;
+    VTable.FieldByName('ID').AsInteger := 2;
+    PutBlob(VTable.FieldByName('DATA2'), [BLOB_OFFSET]);
+    VTable.Post;
+    VTable.Append;
+    VTable.FieldByName('ID').AsInteger := 3;
+    PutBlob(VTable.FieldByName('DATA'), PatternBytes(BLOB_INLINE_EDGE));
+    VTable.Post;
+    VTable.Close;
+  finally
+    VTable.Free;
+  end;
+end;
+
+procedure PdxMakeBlob(const pDir, pTmpDir: string);
+var
+  VMaker: TPdxMaker;
+begin
+  if TFile.Exists(TPath.Combine(pDir, 'BIGBLOB.DB')) then
+    raise EArgumentException.CreateFmt('%s already holds BIGBLOB.DB', [pDir]);
+  VMaker := TPdxMaker.Create(pDir, pTmpDir);
+  try
+    VMaker.MakeBlob;
+  finally
+    VMaker.Free;
   end;
 end;
 

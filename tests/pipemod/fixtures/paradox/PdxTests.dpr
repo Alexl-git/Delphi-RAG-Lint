@@ -9,6 +9,7 @@ program PdxTests;
   PdxTests.exe --run <fixture copy> <tmp root>     runs every check on a COPY of the fixture (never the committed set)
   PdxTests.exe --make-fixture <dir> <tmp dir>      makes the generated fixture set (test-only helper mode)
   PdxTests.exe --make-big <dir> <tmp dir> <rows>   makes the keyless BIG table of C-MEM
+  PdxTests.exe --make-blob <dir> <tmp dir>         makes the BIGBLOB table (5 MiB + 70,000-byte blobs in one row)
   Output: one PASS / FAIL line per check, then "SUMMARY pass=N fail=M"; exit 0 only when fail = 0 and pass > 0. }
 
 uses
@@ -547,19 +548,17 @@ begin
   Check('T15 PASSWD with the master password reads 2 rows', (Length(VRead.Rows) = 2) and
     (VRead.Rows[1][1].AsText = 'secret two'), IntToStr(Length(VRead.Rows)));
   VDriver.Close;
-  VDriver := NewDriver(VContext);
-  ExpectCode('T15 a password BDE refuses (16 characters) = E_OPEN at open, named', E_OPEN,
+  VDriver := OpenDriver(VContext, ['password', StringOfChar('x', 16)]);
+  Check('T15 a password BDE refuses (16 characters): the open goes on with W_PASSWORD_REFUSED',
+    (VContext.Warnings.Count = 1) and VContext.Warnings[0].StartsWith('W_PASSWORD_REFUSED'),
+    string.Join('|', VContext.Warnings.ToArray));
+  Check('T15 ... unprotected tables still read', VDriver.Count('KEYLESS') = 3);
+  ExpectCode('T15 ... and the protected table is E_OPEN', E_OPEN,
     procedure
-    var
-      VConn: TJSONObject;
     begin
-      VConn := Conn(['password', StringOfChar('x', 16)]);
-      try
-        VDriver.Open(VConn, False, JobIn(TPath.Combine(GTmpRoot, 'job-pw')));
-      finally
-        VConn.Free;
-      end;
+      VDriver.Describe('PASSWD');
     end);
+  VDriver.Close;
 end;
 
 procedure TestBlobRelease;
@@ -654,6 +653,8 @@ begin
       PdxMakeFixture(ParamStr(2), ParamStr(3))
     else if (ParamCount >= 4) and SameText(ParamStr(1), '--make-big') then
       PdxMakeBig(ParamStr(2), ParamStr(3), StrToInt(ParamStr(4)))
+    else if (ParamCount >= 3) and SameText(ParamStr(1), '--make-blob') then
+      PdxMakeBlob(ParamStr(2), ParamStr(3))
     else if (ParamCount >= 3) and SameText(ParamStr(1), '--run') then
     begin
       GFixture := TPath.GetFullPath(ParamStr(2));
@@ -665,7 +666,7 @@ begin
     end
     else
     begin
-      Writeln('usage: PdxTests --run <fixture copy> <tmp root> | --make-fixture <dir> <tmp> | --make-big <dir> <tmp> <rows>');
+      Writeln('usage: PdxTests --run <fixture copy> <tmp root> | --make-fixture <dir> <tmp> | --make-big <dir> <tmp> <rows> | --make-blob <dir> <tmp>');
       ExitCode := 2;
     end;
   except
