@@ -493,7 +493,7 @@ function VisibleFromScope(const AStore: ISymbolStore; const ASym: TSymbol;
 var
   Id: Int64;
 begin
-  if (AScopeStore = nil) or not (ASym.Kind in [skParam, skLocalVar]) then Exit(True);
+  if (AScopeStore = nil) or (ASym.Kind not in [skParam, skLocalVar]) then Exit(True);
   Result:= False;
   if AStore <> AScopeStore then Exit;   { ids are per database }
   for Id in AScopeRoutineIds do
