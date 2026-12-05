@@ -991,6 +991,99 @@ end;
 
 { ---- P11 protocol JSON / scrub ---- }
 
+{ The helpers the host side (PIPEMOD-HOST, -CONF) builds on. }
+procedure TestHostApi;
+var
+  VJob: TPipeModJob;
+  VOpen, VJson: TJSONObject;
+  VInfo, VBack: TPipeModTableInfo;
+  VError: EPipeModError;
+  VStream: TBytesStream;
+  VBlob: IPipeModBlob;
+  VHello: TJSONObject;
+  VFactory: TPipeModDriverFactory;
+begin
+  VJob := Default(TPipeModJob);
+  VJob.Id := 'job-7';
+  VJob.PlanHash := 'abc';
+  VJob.CreateNew := True;
+  VOpen := PmMessage(PM_T_OPEN, 1);
+  try
+    VOpen.AddPair('job', PmJobToJson(VJob));
+    Check('P11.7 job JSON round-trips', (PmJobFromJson(VOpen).Id = 'job-7') and (PmJobFromJson(VOpen).PlanHash = 'abc')
+      and PmJobFromJson(VOpen).CreateNew);
+  finally
+    VOpen.Free;
+  end;
+  VInfo := Default(TPipeModTableInfo);
+  VInfo.Columns := [Column('ID', pwI64)];
+  VInfo.Key := ['ID'];
+  VInfo.Rows := 12;
+  VJson := PmTableInfoToJson(VInfo, 2);
+  try
+    VBack := PmTableInfoFromJson(VJson);
+  finally
+    VJson.Free;
+  end;
+  Check('P11.8 described JSON round-trips', (Length(VBack.Columns) = 1) and (VBack.Columns[0].Wire = pwI64) and
+    (VBack.Key[0] = 'ID') and (VBack.Rows = 12));
+  VJson := TJSONObject.ParseJSONValue('{"a": 3000000000, "b": -1, "c": 7}') as TJSONObject;
+  try
+    Check('P11.9 PmInt32 / PmUInt32 refuse out-of-range values', (ErrCode(
+      procedure
+      begin
+        PmInt32(VJson, 'a', 0);
+      end) = E_PROTOCOL) and (ErrCode(
+      procedure
+      begin
+        PmUInt32(VJson, 'b', 0);
+      end) = E_PROTOCOL) and (PmInt32(VJson, 'c', 0) = 7) and (PmUInt32(VJson, 'a', 0) = 3000000000) and
+      (PmInt32(VJson, 'missing', 5) = 5));
+  finally
+    VJson.Free;
+  end;
+  VError := EPipeModError.CreateCode(E_ROW, 'refused for ' + CANARY).At('T', 'C', 3, 7).WithNative('pwd=' + CANARY);
+  try
+    VJson := PmErrorMessage(9, VError, [CANARY]);
+    try
+      Check('P11.10 error frame: code, fatal, where, scrubbed msg + native', (PmStr(VJson, 'code') = E_ROW) and
+        PmBool(VJson, 'fatal', False) and (PmStr(VJson, 'table') = 'T') and (PmInt(VJson, 'batch', -1) = 3) and
+        (PmInt(VJson, 'row', -1) = 7) and (Pos(CANARY, VJson.ToJSON) = 0) and (PmMessageId(VJson) = 9));
+    finally
+      VJson.Free;
+    end;
+  finally
+    VError.Free;
+  end;
+  VStream := TBytesStream.Create(Seq(10, 1));
+  VStream.Position := 4;
+  VBlob := PmBlobOfStream(VStream, True);
+  Check('P11.11 blob over a stream: size = the rest, bytes from the position', (VBlob.Size = 6) and
+    SameBytes(PmBlobBytes(VBlob), Seq(6, 5)));
+  VBlob := nil;
+  Check('P11.12 UTF-16 well-formedness', PmIsWellFormedUtf16('a'#$D83D#$DE00) and not PmIsWellFormedUtf16(#$DE00'a') and
+    not PmIsWellFormedUtf16('a'#$D83D));
+  Check('P11.13 complete UTF-8 end: a cut 3-byte sequence is kept back', (PmUtf8CompleteEnd(TBytes.Create($41, $E4, $B8),
+    0, 3) = 1) and (PmUtf8CompleteEnd(TBytes.Create($41, $E4, $B8, $AD), 0, 4) = 4) and
+    (PmUtf8CompleteEnd(TBytes.Create($41, $42), 0, 2) = 2));
+  VJson := TJSONObject.ParseJSONValue('{"database":"x","password":"' + CANARY + '","role_password":"r2","user":"u"}')
+    as TJSONObject;
+  try
+    Check('P11.14 connection secrets = every *password* string value', (Length(PmConnSecrets(VJson)) = 2) and
+      (PmConnSecrets(VJson)[0] = CANARY));
+  finally
+    VJson.Free;
+  end;
+  VFactory := FakeDriverFactory('{}');
+  VHello := PmHelloReply(VFactory(nil), 4, PM_MIN_MAX_FRAME);
+  try
+    Check('P11.15 hello reply of a driver', (PmStr(VHello, 'kind') = 'fake') and (PmInt(VHello, 'max_frame', 0) =
+      PM_MIN_MAX_FRAME) and (PmMessageId(VHello) = 4));
+  finally
+    VHello.Free;
+  end;
+end;
+
 procedure TestProtocolJson;
 var
   VColumn, VBack: TPipeModColumn;
@@ -1034,6 +1127,7 @@ begin
   Check('P11.5 fatal codes of 3.6', PmErrorIsFatal(E_PROTOCOL) and PmErrorIsFatal(E_ROW) and
     not PmErrorIsFatal(E_OPEN) and not PmErrorIsFatal(E_CANCELLED) and PmErrorIsFatal('E_SOMETHING_NEW'));
   Check('P11.6 caps names', PmIsKnownCap('blob-stream') and not PmIsKnownCap('teleport'));
+  TestHostApi;
 end;
 
 { ---- P12 the skeleton with the fake driver ---- }
