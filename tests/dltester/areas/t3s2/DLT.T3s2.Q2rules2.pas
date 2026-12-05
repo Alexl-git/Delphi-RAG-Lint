@@ -97,7 +97,7 @@ end;
 /// <summary>The runner's MaintIdx: max(0, (171 - 5.2 ln V - 0.23 CC - 16.2 ln LOC) * 100 / 171).</summary>
 function MaintIdx(pV, pCc, pLoc: Double): Double;
 begin
-  Result:= Max(0.0, (171 - 5.2 * Ln(Max(pV, 1.0)) - 0.23 * pCc - 16.2 * Ln(Max(pLoc, 1.0))) * 100 / 171);
+  Result:= Max(0.0, (171 - 5.2 * Ln(Max(pV, 1.0)) - 0.23 * pCc - 16.2 * Ln(Max(pLoc, 1.0))) * 100 / 171);  // dl:ok large-magic-number@8436, magic-literal@8436 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
 end;
 
 /// <summary>Compact text of one JSON member for a failure detail.</summary>
@@ -128,6 +128,183 @@ begin
       Exit(True);
 end;
 
+/// <summary>THE RULES, ENABLE ALL THREE AT ONCE and DEFAULT OFF of the runner.</summary>
+procedure CheckSmellRules(pRec: TC4Rec; pFx: TC4Fx; const pDb, pCfg: string);
+begin
+  for var R: Integer:= 0 to High(Rules) do
+    CompareRule(pRec, pFx, pDb, pCfg, R);
+
+  var Want: TArray<string>:= nil;
+  for var R: string in Rules do
+    Want:= Want + TTwinKit.Wanted(pFx.P('src'), R);
+  var GotAll: TArray<string>:= TTwinKit.Keys(TT3.Finds(pFx, ['lint-all', '--db', pDb, '--config', pCfg, '--enable', string.Join(',', Rules)]));
+  var Got: TArray<string>:= nil;
+  for var K: string in GotAll do
+    if IsSmell(K) then
+      Got:= Got + [K];
+  pRec.Add('--enable reports exactly the FIRE lines of the three rules', (Length(Got) = Length(Want)) and (Length(TTwinKit.Minus(Want, Got)) = 0),
+    Format('(want %d, got %d: %s)', [Length(Want), Length(Got), TTwinKit.Join(Got)]));
+
+  var All: TArray<string>:= TTwinKit.Keys(TT3.Finds(pFx, ['lint-all', '--db', pDb, '--config', pCfg]));
+  var Leak: TArray<string>:= nil;
+  for var K: string in All do
+    if IsSmell(K) then
+      Leak:= Leak + [K];
+  pRec.Add('no smell rule fires without --rule / --enable (the plain run did report other rules)', (Length(Leak) = 0) and (Length(All) > 0),
+    Format('(%d findings) %s', [Length(All), TTwinKit.Join(Leak)]));
+end;
+
+/// <summary>THE CATALOG of the runner: `rules --json` lists each smell rule as a refactoring hint, OFF by default.</summary>
+procedure CheckCatalog(pRec: TC4Rec; pFx: TC4Fx);
+begin
+  var Cat: TJSONValue:= TT3s2.Json(TT3.Go(pFx, ['rules', '--json']).StdOut);
+  try
+    for var R: string in Rules do
+    begin
+      var Row: TJSONObject:= nil;
+      var N: Integer:= 0;
+      for var O: TJSONObject in C4Objs(Cat, 'rules') do
+        if SameText(C4Str(O, 'id'), R) then
+        begin
+          Inc(N);
+          Row:= O;
+        end;
+      pRec.Add('rules lists ' + R + ' as a refactoring hint, OFF by default',
+        (N = 1) and (C4Str(Row, 'category') = 'refactoring') and (C4Str(Row, 'default_severity') = 'hint') and (C4Str(Row, 'default_enabled') = 'false'), '(' + Show(Row) + ')');
+    end;
+  finally
+    Cat.Free;
+  end;
+end;
+
+/// <summary>M3 of the runner: maintainability follows the formula on both routines, lies in 0..100, and Twice is the more complex.</summary>
+function MaintainabilityHolds(pAdd, pTw: TJSONObject; pVt: Double): Boolean;
+begin
+  Result:= (pAdd <> nil) and (pTw <> nil);
+  if not Result then
+    Exit;
+  var AddOk: Boolean:= Near(pAdd, 'maintainability', MaintIdx(24, NumZ(pAdd, 'cyclomatic'), NumZ(pAdd, 'body_loc')));  // dl:ok magic-literal@9604 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+  var TwOk: Boolean:= Near(pTw, 'maintainability', MaintIdx(pVt, NumZ(pTw, 'cyclomatic'), NumZ(pTw, 'body_loc')));
+  var InRange: Boolean:= (NumZ(pAdd, 'maintainability') > 0) and (NumZ(pAdd, 'maintainability') <= 100);  // dl:ok magic-literal@1fe1 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+  Result:= AddOk and TwOk and InRange and (NumZ(pTw, 'cyclomatic') > NumZ(pAdd, 'cyclomatic'));
+end;
+
+/// <summary>M4 of the runner: the unit row rolls the two routines up (volume sum, difficulty max, maintainability mean, lowest).</summary>
+function UnitRollupHolds(pU, pAdd, pTw: TJSONObject): Boolean;
+begin
+  Result:= (pU <> nil) and (pAdd <> nil) and (pTw <> nil);
+  if not Result then
+    Exit;
+  var Sum: Boolean:= Near(pU, 'halstead_routines', 2, 0) and Near(pU, 'halstead_volume', NumZ(pAdd, 'halstead_volume') + NumZ(pTw, 'halstead_volume'), 0.02);
+  var Diff: Boolean:= Near(pU, 'halstead_difficulty', Max(NumZ(pAdd, 'halstead_difficulty'), NumZ(pTw, 'halstead_difficulty')));
+  var Maint: Boolean:= Near(pU, 'maintainability', (NumZ(pAdd, 'maintainability') + NumZ(pTw, 'maintainability')) / 2, 0.02) and
+    Near(pU, 'maintainability_min', Min(NumZ(pAdd, 'maintainability'), NumZ(pTw, 'maintainability')));
+  Result:= Sum and Diff and Maint;
+end;
+
+/// <summary>METRICS (G-53, opt-in --halstead): the checks M1 to M6 of the runner.</summary>
+procedure CheckHalstead(pRec: TC4Rec; pFx: TC4Fx; const pDb: string);
+begin
+  var M: TJSONValue:= TT3s2.Json(TT3.Go(pFx, ['metrics', '--db', pDb, '--json', '--halstead']).StdOut);
+  try
+    pRec.Add('metrics --json answers', M <> nil, '');
+    if M <> nil then
+    begin
+      var Add: TJSONObject:= ByName(M, 'routines', 'HalUnit.Add');
+      var Tw: TJSONObject:= ByName(M, 'routines', 'HalUnit.Twice');
+      pRec.Add('M1 Add: halstead_routines 1, volume 24, difficulty 2.5, effort 60 (positive control: not null)',
+        (Add <> nil) and Near(Add, 'halstead_routines', 1, 0) and Near(Add, 'halstead_volume', 24) and Near(Add, 'halstead_difficulty', 2.5) and Near(Add, 'halstead_effort', 60), '(' + Show(Add) + ')');
+      var Vt: Double:= 17 * Log2(13);  // dl:ok large-magic-number@cb5a, magic-literal@cb5a -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+      pRec.Add('M2 Twice: volume 17*log2(13), difficulty 7.875, effort D*V',
+        (Tw <> nil) and Near(Tw, 'halstead_volume', Vt) and Near(Tw, 'halstead_difficulty', 7.875, 0.006) and Near(Tw, 'halstead_effort', 7.875 * Vt, 0.02), '(' + Show(Tw) + ')');  // dl:ok magic-literal@f4d6 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+      pRec.Add('M3 maintainability = max(0, (171 - 5.2 ln V - 0.23 CC - 16.2 ln LOC) * 100 / 171), in 0..100', MaintainabilityHolds(Add, Tw, Vt), '(add ' + Show(Add) + '; twice ' + Show(Tw) + ')');
+      pRec.Add('M4 unit row: volume sum, difficulty max, maintainability mean, maintainability_min lowest', UnitRollupHolds(ByName(M, 'units', 'HalUnit'), Add, Tw), '(' + Show(ByName(M, 'units', 'HalUnit')) + ')');
+      var Measured: Integer:= 0;
+      for var O: TJSONObject in C4Objs(M, 'routines') do
+        if Round(NumZ(O, 'halstead_routines')) = 1 then
+          Inc(Measured);
+      pRec.Add('M5 total row counts every measured routine', (Round(NumZ(M.FindValue('total'), 'halstead_routines')) = Measured) and (Measured >= 2),
+        Format('(total %s, routines measured %d)', [Show(M.FindValue('total')), Measured]));
+    end;
+  finally
+    M.Free;
+  end;
+  var Txt: string:= TT3.Go(pFx, ['metrics', '--db', pDb, '--top', '0', '--halstead']).StdOut;
+  pRec.Add('M6 text: the maintainability line and the mi column', TRegEx.IsMatch(Txt, 'maintainability index \(0\.\.100\): mean \d+\.\d, lowest \d+\.\d over \d+ measured routine') and
+    TRegEx.IsMatch(Txt, 'fan_out\s+mi\s+name'), '');
+end;
+
+/// <summary>Whether a member is missing or null (the runner's `$null -eq $x.member`).</summary>
+function IsNullMember(pO: TJSONObject; const pKey: string): Boolean;
+begin
+  Result:= (pO <> nil) and ((pO.GetValue(pKey) = nil) or (pO.GetValue(pKey) is TJSONNull));
+end;
+
+/// <summary>Halstead is OPT-IN (M8, M9, M10) and a file gone from disk leaves its routines unmeasured (M7).</summary>
+procedure CheckHalsteadOptIn(pRec: TC4Rec; pFx: TC4Fx; const pDb: string);
+begin
+  var M0: TJSONValue:= TT3s2.Json(TT3.Go(pFx, ['metrics', '--db', pDb, '--json']).StdOut);
+  try
+    var Rows0: TArray<TJSONObject>:= nil;
+    if M0 <> nil then
+    begin
+      if M0.FindValue('total') is TJSONObject then
+        Rows0:= Rows0 + [TJSONObject(M0.FindValue('total'))];
+      Rows0:= Rows0 + C4Objs(M0, 'units') + C4Objs(M0, 'routines') + C4Objs(M0, 'folders') + C4Objs(M0, 'classes');
+    end;
+    var LeakRows: Integer:= 0;
+    for var O: TJSONObject in Rows0 do
+      for var K: string in HalKeys do
+        if HasKey(O, K) then
+        begin
+          Inc(LeakRows);
+          Break;
+        end;
+    var AddPlain: TJSONObject:= nil;
+    for var O: TJSONObject in Rows0 do
+      if SameText(C4Str(O, 'name'), 'HalUnit.Add') then
+      begin
+        AddPlain:= O;
+        Break;
+      end;
+    pRec.Add('M8 default --json: no halstead_* / maintainability member on any row (rows present, Add row present)', (Length(Rows0) >= 3) and (AddPlain <> nil) and (LeakRows = 0),  // dl:ok magic-literal@0f6d -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+      Format('(rows %d, rows with a Halstead member %d)', [Length(Rows0), LeakRows]));
+  finally
+    M0.Free;
+  end;
+  var Txt0: string:= TT3.Go(pFx, ['metrics', '--db', pDb, '--top', '0']).StdOut;
+  pRec.Add('M9 default text: fan_out is the last number column, no maintainability line', TRegEx.IsMatch(Txt0, 'fan_out\s+name') and not Txt0.Contains('maintainability index') and
+    not TRegEx.IsMatch(Txt0, 'fan_out\s+mi\s'), '');
+
+  var MH: TJSONValue:= TT3s2.Json(TT3.Go(pFx, ['metrics', '--db', pDb, '--json', '--halstead', '--level', 'unit']).StdOut);
+  try
+    var UH: TJSONObject:= nil;
+    var AllKeys: Boolean:= False;
+    if MH <> nil then
+    begin
+      UH:= ByName(MH, 'units', 'HalUnit');
+      AllKeys:= UH <> nil;
+      for var K: string in HalKeys do
+        AllKeys:= AllKeys and HasKey(UH, K) and HasKey(MH.FindValue('total'), K);
+    end;
+    pRec.Add('M10 --halstead --level unit: every Halstead member on the unit and total rows, unit measured', AllKeys and Near(UH, 'halstead_routines', 2, 0), '(' + Show(UH) + ')');
+  finally
+    MH.Free;
+  end;
+
+  TFile.Delete(pFx.P('src\HalUnit.pas'));
+  var M2: TJSONValue:= TT3s2.Json(TT3.Go(pFx, ['metrics', '--db', pDb, '--json', '--halstead']).StdOut);
+  try
+    var Gone: TJSONObject:= nil;
+    if M2 <> nil then
+      Gone:= ByName(M2, 'routines', 'HalUnit.Add');
+    pRec.Add('M7 a file gone from disk leaves its routines unmeasured (null, halstead_routines 0)',
+      (Gone <> nil) and Near(Gone, 'halstead_routines', 0, 0) and IsNullMember(Gone, 'halstead_volume') and IsNullMember(Gone, 'maintainability'), '(' + Show(Gone) + ')');
+  finally
+    M2.Free;
+  end;
+end;
+
 procedure TDLT3s2Q2rules2Test.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
@@ -138,156 +315,14 @@ begin
     Fx.Put('cfg.json', '{}');
     var Db: string:= Fx.P('p.sqlite');
     TT3.Go(Fx, ['index', Fx.P('src'), '--db', Db]);
-
-    for var R: Integer:= 0 to High(Rules) do
-      CompareRule(FRec, Fx, Db, Cfg, R);
-
-    // ENABLE ALL THREE AT ONCE
-    var Want: TArray<string>:= nil;
-    for var R: string in Rules do
-      Want:= Want + TTwinKit.Wanted(Fx.P('src'), R);
-    var GotAll: TArray<string>:= TTwinKit.Keys(TT3.Finds(Fx, ['lint-all', '--db', Db, '--config', Cfg, '--enable', string.Join(',', Rules)]));
-    var Got: TArray<string>:= nil;
-    for var K: string in GotAll do
-      if IsSmell(K) then
-        Got:= Got + [K];
-    FRec.Add('--enable reports exactly the FIRE lines of the three rules', (Length(Got) = Length(Want)) and (Length(TTwinKit.Minus(Want, Got)) = 0),
-      Format('(want %d, got %d: %s)', [Length(Want), Length(Got), TTwinKit.Join(Got)]));
-
-    // DEFAULT OFF
-    var All: TArray<string>:= TTwinKit.Keys(TT3.Finds(Fx, ['lint-all', '--db', Db, '--config', Cfg]));
-    var Leak: TArray<string>:= nil;
-    for var K: string in All do
-      if IsSmell(K) then
-        Leak:= Leak + [K];
-    FRec.Add('no smell rule fires without --rule / --enable (the plain run did report other rules)', (Length(Leak) = 0) and (Length(All) > 0),
-      Format('(%d findings) %s', [Length(All), TTwinKit.Join(Leak)]));
-
-    // THE CATALOG
-    var Cat: TJSONValue:= TT3s2.Json(TT3.Go(Fx, ['rules', '--json']).StdOut);
-    try
-      for var R: string in Rules do
-      begin
-        var Row: TJSONObject:= nil;
-        var N: Integer:= 0;
-        for var O: TJSONObject in C4Objs(Cat, 'rules') do
-          if SameText(C4Str(O, 'id'), R) then
-          begin
-            Inc(N);
-            Row:= O;
-          end;
-        FRec.Add('rules lists ' + R + ' as a refactoring hint, OFF by default',
-          (N = 1) and (C4Str(Row, 'category') = 'refactoring') and (C4Str(Row, 'default_severity') = 'hint') and (C4Str(Row, 'default_enabled') = 'false'), '(' + Show(Row) + ')');
-      end;
-    finally
-      Cat.Free;
-    end;
-
-    // METRICS (G-53, opt-in --halstead)
-    var M: TJSONValue:= TT3s2.Json(TT3.Go(Fx, ['metrics', '--db', Db, '--json', '--halstead']).StdOut);
-    try
-      FRec.Add('metrics --json answers', M <> nil, '');
-      if M <> nil then
-      begin
-        var Add: TJSONObject:= ByName(M, 'routines', 'HalUnit.Add');
-        var Tw: TJSONObject:= ByName(M, 'routines', 'HalUnit.Twice');
-        FRec.Add('M1 Add: halstead_routines 1, volume 24, difficulty 2.5, effort 60 (positive control: not null)',
-          (Add <> nil) and Near(Add, 'halstead_routines', 1, 0) and Near(Add, 'halstead_volume', 24) and Near(Add, 'halstead_difficulty', 2.5) and Near(Add, 'halstead_effort', 60), '(' + Show(Add) + ')');
-        var Vt: Double:= 17 * Log2(13);
-        FRec.Add('M2 Twice: volume 17*log2(13), difficulty 7.875, effort D*V',
-          (Tw <> nil) and Near(Tw, 'halstead_volume', Vt) and Near(Tw, 'halstead_difficulty', 7.875, 0.006) and Near(Tw, 'halstead_effort', 7.875 * Vt, 0.02), '(' + Show(Tw) + ')');
-        var Ok: Boolean:= (Add <> nil) and (Tw <> nil) and Near(Add, 'maintainability', MaintIdx(24, NumZ(Add, 'cyclomatic'), NumZ(Add, 'body_loc'))) and
-          Near(Tw, 'maintainability', MaintIdx(Vt, NumZ(Tw, 'cyclomatic'), NumZ(Tw, 'body_loc'))) and (NumZ(Add, 'maintainability') > 0) and (NumZ(Add, 'maintainability') <= 100) and
-          (NumZ(Tw, 'cyclomatic') > NumZ(Add, 'cyclomatic'));
-        FRec.Add('M3 maintainability = max(0, (171 - 5.2 ln V - 0.23 CC - 16.2 ln LOC) * 100 / 171), in 0..100', Ok, '(add ' + Show(Add) + '; twice ' + Show(Tw) + ')');
-        var U: TJSONObject:= ByName(M, 'units', 'HalUnit');
-        Ok:= (U <> nil) and (Add <> nil) and (Tw <> nil) and Near(U, 'halstead_routines', 2, 0) and Near(U, 'halstead_volume', NumZ(Add, 'halstead_volume') + NumZ(Tw, 'halstead_volume'), 0.02) and
-          Near(U, 'halstead_difficulty', Max(NumZ(Add, 'halstead_difficulty'), NumZ(Tw, 'halstead_difficulty'))) and
-          Near(U, 'maintainability', (NumZ(Add, 'maintainability') + NumZ(Tw, 'maintainability')) / 2, 0.02) and
-          Near(U, 'maintainability_min', Min(NumZ(Add, 'maintainability'), NumZ(Tw, 'maintainability')));
-        FRec.Add('M4 unit row: volume sum, difficulty max, maintainability mean, maintainability_min lowest', Ok, '(' + Show(U) + ')');
-        var Measured: Integer:= 0;
-        for var O: TJSONObject in C4Objs(M, 'routines') do
-          if NumZ(O, 'halstead_routines') = 1 then
-            Inc(Measured);
-        FRec.Add('M5 total row counts every measured routine', (NumZ(M.FindValue('total'), 'halstead_routines') = Measured) and (Measured >= 2),
-          Format('(total %s, routines measured %d)', [Show(M.FindValue('total')), Measured]));
-      end;
-    finally
-      M.Free;
-    end;
-    var Txt: string:= TT3.Go(Fx, ['metrics', '--db', Db, '--top', '0', '--halstead']).StdOut;
-    FRec.Add('M6 text: the maintainability line and the mi column', TRegEx.IsMatch(Txt, 'maintainability index \(0\.\.100\): mean \d+\.\d, lowest \d+\.\d over \d+ measured routine') and
-      TRegEx.IsMatch(Txt, 'fan_out\s+mi\s+name'), '');
-
-    // M8 / M9: Halstead is OPT-IN
-    var M0: TJSONValue:= TT3s2.Json(TT3.Go(Fx, ['metrics', '--db', Db, '--json']).StdOut);
-    try
-      var Rows0: TArray<TJSONObject>:= nil;
-      if M0 <> nil then
-      begin
-        if M0.FindValue('total') is TJSONObject then
-          Rows0:= Rows0 + [TJSONObject(M0.FindValue('total'))];
-        Rows0:= Rows0 + C4Objs(M0, 'units') + C4Objs(M0, 'routines') + C4Objs(M0, 'folders') + C4Objs(M0, 'classes');
-      end;
-      var LeakRows: Integer:= 0;
-      for var O: TJSONObject in Rows0 do
-        for var K: string in HalKeys do
-          if HasKey(O, K) then
-          begin
-            Inc(LeakRows);
-            Break;
-          end;
-      var AddPlain: TJSONObject:= nil;
-      for var O: TJSONObject in Rows0 do
-        if SameText(C4Str(O, 'name'), 'HalUnit.Add') then
-        begin
-          AddPlain:= O;
-          Break;
-        end;
-      FRec.Add('M8 default --json: no halstead_* / maintainability member on any row (rows present, Add row present)', (Length(Rows0) >= 3) and (AddPlain <> nil) and (LeakRows = 0),
-        Format('(rows %d, rows with a Halstead member %d)', [Length(Rows0), LeakRows]));
-    finally
-      M0.Free;
-    end;
-    var Txt0: string:= TT3.Go(Fx, ['metrics', '--db', Db, '--top', '0']).StdOut;
-    FRec.Add('M9 default text: fan_out is the last number column, no maintainability line', TRegEx.IsMatch(Txt0, 'fan_out\s+name') and not Txt0.Contains('maintainability index') and
-      not TRegEx.IsMatch(Txt0, 'fan_out\s+mi\s'), '');
-
-    var MH: TJSONValue:= TT3s2.Json(TT3.Go(Fx, ['metrics', '--db', Db, '--json', '--halstead', '--level', 'unit']).StdOut);
-    try
-      var UH: TJSONObject:= nil;
-      var AllKeys: Boolean:= False;
-      if MH <> nil then
-      begin
-        UH:= ByName(MH, 'units', 'HalUnit');
-        AllKeys:= UH <> nil;
-        for var K: string in HalKeys do
-          AllKeys:= AllKeys and HasKey(UH, K) and HasKey(MH.FindValue('total'), K);
-      end;
-      FRec.Add('M10 --halstead --level unit: every Halstead member on the unit and total rows, unit measured', AllKeys and Near(UH, 'halstead_routines', 2, 0), '(' + Show(UH) + ')');
-    finally
-      MH.Free;
-    end;
-
-    TFile.Delete(Fx.P('src\HalUnit.pas'));
-    var M2: TJSONValue:= TT3s2.Json(TT3.Go(Fx, ['metrics', '--db', Db, '--json', '--halstead']).StdOut);
-    try
-      var Gone: TJSONObject:= nil;
-      if M2 <> nil then
-        Gone:= ByName(M2, 'routines', 'HalUnit.Add');
-      var Null1, Null2: Boolean;
-      Null1:= (Gone <> nil) and ((TJSONObject(Gone).GetValue('halstead_volume') = nil) or (TJSONObject(Gone).GetValue('halstead_volume') is TJSONNull));
-      Null2:= (Gone <> nil) and ((TJSONObject(Gone).GetValue('maintainability') = nil) or (TJSONObject(Gone).GetValue('maintainability') is TJSONNull));
-      FRec.Add('M7 a file gone from disk leaves its routines unmeasured (null, halstead_routines 0)', (Gone <> nil) and Near(Gone, 'halstead_routines', 0, 0) and Null1 and Null2, '(' + Show(Gone) + ')');
-    finally
-      M2.Free;
-    end;
+    CheckSmellRules(FRec, Fx, Db, Cfg);
+    CheckCatalog(FRec, Fx);
+    CheckHalstead(FRec, Fx, Db);
+    CheckHalsteadOptIn(FRec, Fx, Db);
   finally
     Fx.Free;
   end;
 end;
-
 procedure TDLT3s2Q2rules2Test.TearDownFixture;
 begin
   FRec.Free;

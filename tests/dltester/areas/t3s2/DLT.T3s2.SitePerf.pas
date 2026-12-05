@@ -35,11 +35,9 @@ uses
   System.IOUtils,
   System.RegularExpressions,
   DLT.Process,
-  DLT.T3s1.Common,
   DLT.T3s2.Common;
 
 const
-  DotExe = 'C:\Projects\GraphWiz\Graphviz-16.1.0-win64\bin\dot.exe';  // dl-hyg:ok a graphviz tool path (the runner's -Dot default), not a temp location
   MaxSymbols = 40;
 
 procedure TDLT3s2SitePerfTest.SetupFixture;

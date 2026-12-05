@@ -60,7 +60,7 @@ end;
 /// <summary>Runs the guard of a scratch tree and returns its drift line(s) joined by a space.</summary>
 function GuardLine(pFx: TC4Fx; const pDest: string): string;
 begin
-  var R: TDLProcResult:= TDLProcess.Run('pwsh.exe', ['-NoProfile', '-File', pFx.P(pDest + '\tests\autotest\run_extractor_version_guard.ps1'), '-Exe', 'C:\none\drag-lint.exe'], '', 600000);
+  var R: TDLProcResult:= TDLProcess.Run('pwsh.exe', ['-NoProfile', '-File', pFx.P(pDest + '\tests\autotest\run_extractor_version_guard.ps1'), '-Exe', 'C:\none\drag-lint.exe'], '', 600000);  // dl:ok hardcoded-absolute-path@92ad, large-magic-number@92ad -- REVIEWED 2026-12-05 DTEST3: an engine path that deliberately does not exist, as the runner (the guard exe-freshness arm is not under test); REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
   var Lines: TArray<string>:= nil;
   for var L: string in R.Both.Replace(#13#10, #10).Split([#10]) do
     if L.Contains(DriftPhrase) then

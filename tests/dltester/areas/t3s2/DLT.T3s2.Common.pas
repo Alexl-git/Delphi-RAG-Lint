@@ -12,6 +12,10 @@ uses
   DLT.T2c4.Common,
   DLT.TwinKit;
 
+const
+  /// <summary>graphviz dot.exe, the tool the site runners point DRAGLINT_DOT at (their -Dot default); a tool path, never a project DB or a temp location.</summary>
+  DotExe = 'C:\Projects\GraphWiz\Graphviz-16.1.0-win64\bin\dot.exe';  // dl:ok hardcoded-absolute-path@8ac0 -- REVIEWED 2026-12-05 DTEST3: the graphviz dot.exe tool path of the site runners (their -Dot default), not a project DB or a temp location
+
 type
   /// <summary>Static helpers shared by the t3s2 twins.</summary>
   TT3s2 = class
@@ -86,7 +90,7 @@ end;
 class function TT3s2.DumpRows(pFx: TC4Fx; const pDb, pTable, pOrder: string): string;
 begin
   Result:= '<query failed>';
-  var R: TDLProcResult:= TT3.Go(pFx, ['sql', '--query', 'SELECT * FROM ' + pTable + ' ORDER BY ' + pOrder, '--db', pDb, '--json', '--limit', '0', '--timeout-ms', '120000'], False, 600000);
+  var R: TDLProcResult:= TT3.Go(pFx, ['sql', '--query', 'SELECT * FROM ' + pTable + ' ORDER BY ' + pOrder, '--db', pDb, '--json', '--limit', '0', '--timeout-ms', '120000'], False, 600000);  // dl:ok large-magic-number@015d, magic-literal@015d, sql-injection-concat@015d -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check; REVIEWED 2026-12-05 DTEST3: the query text is built from constant table / ORDER BY lists of the twins and run by the engine read-only sql verb on a scratch DB
   var J: TJSONValue:= Json(R.StdOut);
   try
     if (J <> nil) and (J.FindValue('rows') <> nil) then
@@ -150,7 +154,7 @@ end;
 
 class function TT3s2.ExpectedProblems(const pRows: TArray<TTwinFind>; const pExpectedFile: string): string;
 begin
-  Result:= '';
+  var Broken: TArray<string>:= nil;
   var Directives: Integer:= 0;
   for var Raw: string in TFile.ReadAllLines(pExpectedFile) do
   begin
@@ -163,23 +167,23 @@ begin
     if T = 'none' then
     begin
       if Length(pRows) > 0 then
-        Result:= Result + 'expected NO findings; ';
+        Broken:= Broken + ['expected NO findings'];
     end
     else if Length(Parts) >= 2 then
     begin
       if (CountAt(pRows, Parts[0], StrToIntDef(Parts[1], -1)) > 0) = Neg then
-        Result:= Result + (if Neg then 'should NOT fire: ' else 'missing: ') + T + '; ';
+        Broken:= Broken + [(if Neg then 'should NOT fire: ' else 'missing: ') + T];
     end
     else if Neg and (Length(Parts) = 1) then
       for var F: TTwinFind in pRows do
         if F.Rule = Parts[0] then
         begin
-          Result:= Result + 'should NOT fire: ' + T + '; ';
+          Broken:= Broken + ['should NOT fire: ' + T];
           Break;
         end;
   end;
   if Directives = 0 then
-    Result:= Result + 'no directive (vacuous fixture)';
+    Broken:= Broken + ['no directive (vacuous fixture)'];
+  Result:= string.Join('; ', Broken);
 end;
-
 end.

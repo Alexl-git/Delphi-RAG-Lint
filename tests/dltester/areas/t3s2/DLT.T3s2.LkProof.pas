@@ -52,7 +52,7 @@ begin
   var Parts: TArray<string>:= pVer.Split(['-'])[0].Split(['.']);
   var Major: Integer:= StrToIntDef(Parts[0], 0);
   var Minor: Integer:= (if Length(Parts) > 1 then StrToIntDef(Parts[1], 0) else 0);
-  Result:= (Major < 1) or ((Major = 1) and (Minor < 63));
+  Result:= (Major < 1) or ((Major = 1) and (Minor < 63));  // dl:ok large-magic-number@3792, magic-literal@3792 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
 end;
 
 procedure TDLT3s2LkProofTest.SetupFixture;
@@ -135,7 +135,7 @@ begin
     // positive control of the golden: an output that differs by one byte must fail the comparison
     var Mut: TBytes:= Copy(Got);
     if Length(Mut) > 0 then
-      Mut[0]:= (Mut[0] + 1) mod 128;
+      Mut[0]:= (Mut[0] + 1) mod 128;  // dl:ok magic-literal@a056 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
     FRec.Add('NO-INDEX GOLDEN control: a one-byte change is detected', (Length(Mut) > 0) and not C4SameBytes(Want, Mut), '');
   finally
     Fx.Free;

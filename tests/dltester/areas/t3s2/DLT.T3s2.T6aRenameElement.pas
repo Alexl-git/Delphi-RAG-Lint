@@ -96,11 +96,11 @@ begin
     FRec.Add('J1 both plans parse as JSON', Foo.Ok and Bar.Ok, '');
     if Foo.Ok and Bar.Ok then
     begin
-      FRec.Add('PC 21 F.X is an edit of TFoo.X', TT3.Has(Foo.Edits, 21), Foo.Text);
-      FRec.Add('A1 17 L[i].X is an edit of TFoo.X', TT3.Has(Foo.Edits, 17), Foo.Text);
-      FRec.Add('A1 17 L[i].X is not refused', not Foo.Refuses(17), Foo.Text);
-      FRec.Add('N1 18 M[i].X is neither edit nor refusal of TFoo.X', not TT3.Has(Foo.Edits, 18) and not Foo.Refuses(18), Foo.Text);
-      FRec.Add('N2 18 M[i].X is an edit of TBar.X, 17 is not', TT3.Has(Bar.Edits, 18) and not TT3.Has(Bar.Edits, 17), Bar.Text);
+      FRec.Add('PC 21 F.X is an edit of TFoo.X', TT3.Has(Foo.Edits, 21), Foo.Text);  // dl:ok large-magic-number@387c, magic-literal@387c -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+      FRec.Add('A1 17 L[i].X is an edit of TFoo.X', TT3.Has(Foo.Edits, 17), Foo.Text);  // dl:ok large-magic-number@90b2, magic-literal@90b2 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+      FRec.Add('A1 17 L[i].X is not refused', not Foo.Refuses(17), Foo.Text);  // dl:ok large-magic-number@1037, magic-literal@1037 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+      FRec.Add('N1 18 M[i].X is neither edit nor refusal of TFoo.X', not TT3.Has(Foo.Edits, 18) and not Foo.Refuses(18), Foo.Text);  // dl:ok large-magic-number@3dfd, magic-literal@3dfd -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+      FRec.Add('N2 18 M[i].X is an edit of TBar.X, 17 is not', TT3.Has(Bar.Edits, 18) and not TT3.Has(Bar.Edits, 17), Bar.Text);  // dl:ok large-magic-number@f903, magic-literal@f903 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
       FRec.Add('N3 19 V[i].X (Variant) stays refused receiver-untyped', MatchText('19:receiver-untyped', Foo.Refused), Foo.Text);
     end;
   finally

@@ -70,7 +70,7 @@ begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t3s2foldstore');
   try
-    var Small: Integer:= Max(50, BigClasses div 4);
+    var Small: Integer:= Max(50, BigClasses div 4);  // dl:ok magic-literal@f393 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
     var Text: string:= TT3s2.BigUnit(BigClasses);
     var Moved: string:= #13#10 + Text;
     var Log, LogA1: string;

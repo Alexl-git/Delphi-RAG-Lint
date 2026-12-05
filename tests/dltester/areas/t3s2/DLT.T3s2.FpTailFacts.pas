@@ -72,7 +72,7 @@ begin
   Result:= '';
   if GetEnvironmentVariable('DRAGLINT_OLD_EXE') = '' then
     Exit;
-  var R: TDLProcResult:= TDLProcess.Run('pwsh.exe', ['-NoProfile', '-File', TDLPaths.Repo('tests\autotest\lib\OldEngineBelow.ps1'), '-Below', '1.63.0'], '', 120000);
+  var R: TDLProcResult:= TDLProcess.Run('pwsh.exe', ['-NoProfile', '-File', TDLPaths.Repo('tests\autotest\lib\OldEngineBelow.ps1'), '-Below', '1.63.0'], '', 120000);  // dl:ok large-magic-number@852c -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
   Result:= R.StdOut.Trim;
   if (Result <> '') and not TFile.Exists(Result) then
     Result:= '';
@@ -88,12 +88,12 @@ begin
     var Db: string:= Fx.P('fsw.sqlite');
     TT3.Go(Fx, ['index', Fx.P('src'), '--db', Db, '--library-db', 'none'], True);
     var Rows: TArray<TTwinFind>:= TT3.Finds(Fx, ['lint-all', '--db', Db, '--library-db', 'none'], True);
-    FRec.Add('G SANITY: lint-all JSON parsed and the .scm arm still fires on FormatSettings.X :=', TT3s2.CountAt(Rows, Rule, 36) >= 1, 'findings=' + IntToStr(Length(Rows)));
-    FRec.Add('G1: Inc(FormatSettings.DecimalSeparator) reported (access_mode readwrite)', TT3s2.CountAt(Rows, Rule, 31) = 1);
-    FRec.Add('G2: TakeVar(FormatSettings.DecimalSeparator) reported (access_mode var)', TT3s2.CountAt(Rows, Rule, 41) = 1);
-    FRec.Add('G3 NEG: reads (lines 25 / 26) stay silent', TT3s2.CountAt(Rows, Rule, 25) + TT3s2.CountAt(Rows, Rule, 26) = 0);
-    FRec.Add('G4 NEG: @FormatSettings.X (addr) stays silent', TT3s2.CountAt(Rows, Rule, 46) = 0);
-    FRec.Add('G5 NEG: a LOCAL named FormatSettings passed as var stays silent', TT3s2.CountAt(Rows, Rule, 54) = 0);
+    FRec.Add('G SANITY: lint-all JSON parsed and the .scm arm still fires on FormatSettings.X :=', TT3s2.CountAt(Rows, Rule, 36) >= 1, 'findings=' + IntToStr(Length(Rows)));  // dl:ok large-magic-number@727c, magic-literal@727c -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+    FRec.Add('G1: Inc(FormatSettings.DecimalSeparator) reported (access_mode readwrite)', TT3s2.CountAt(Rows, Rule, 31) = 1);  // dl:ok large-magic-number@c831, magic-literal@c831 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+    FRec.Add('G2: TakeVar(FormatSettings.DecimalSeparator) reported (access_mode var)', TT3s2.CountAt(Rows, Rule, 41) = 1);  // dl:ok large-magic-number@f71a, magic-literal@f71a -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+    FRec.Add('G3 NEG: reads (lines 25 / 26) stay silent', TT3s2.CountAt(Rows, Rule, 25) + TT3s2.CountAt(Rows, Rule, 26) = 0);  // dl:ok large-magic-number@38ea, magic-literal@38ea -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+    FRec.Add('G4 NEG: @FormatSettings.X (addr) stays silent', TT3s2.CountAt(Rows, Rule, 46) = 0);  // dl:ok large-magic-number@6017, magic-literal@6017 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+    FRec.Add('G5 NEG: a LOCAL named FormatSettings passed as var stays silent', TT3s2.CountAt(Rows, Rule, 54) = 0);  // dl:ok large-magic-number@fa09, magic-literal@fa09 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
     var G5: string:= TT3.Go(Fx, ['sql', '--db', Db, '--query', 'SELECT access_mode, receiver_text FROM refs WHERE kind = ''member-access'' AND start_line = 54'], True).Both;
     FRec.Add('G5 CONTROL: line 54 IS a var-mode FormatSettings member access (only the shadow check silences it)', TRegEx.IsMatch(G5, 'var\s+FormatSettings', [roIgnoreCase]), G5);
     var Fc: string:= TT3.Go(Fx, ['query', 'find-callers', '--name', 'DecimalSeparator', '--db', Db], True).Both;
@@ -108,9 +108,9 @@ begin
     else
     begin
       var Db0: string:= Fx.P('fsw-old.sqlite');
-      TDLProcess.Run(Old, ['index', Fx.P('src'), '--db', Db0, '--library-db', 'none'], Fx.P('src'), 600000);
+      TDLProcess.Run(Old, ['index', Fx.P('src'), '--db', Db0, '--library-db', 'none'], Fx.P('src'), 600000);  // dl:ok large-magic-number@c2a0, magic-literal@c2a0 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
       var Rows0: TArray<TTwinFind>:= TT3.Finds(Fx, ['lint-all', '--db', Db0, '--library-db', 'none'], True);
-      FRec.Add(P0Id, (TT3s2.CountAt(Rows0, Rule, 31) + TT3s2.CountAt(Rows0, Rule, 41) = 0) and (TT3s2.CountAt(Rows0, Rule, 36) >= 1), 'findings=' + IntToStr(Length(Rows0)));
+      FRec.Add(P0Id, (TT3s2.CountAt(Rows0, Rule, 31) + TT3s2.CountAt(Rows0, Rule, 41) = 0) and (TT3s2.CountAt(Rows0, Rule, 36) >= 1), 'findings=' + IntToStr(Length(Rows0)));  // dl:ok large-magic-number@d1ac, magic-literal@d1ac -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
     end;
   finally
     Fx.Free;

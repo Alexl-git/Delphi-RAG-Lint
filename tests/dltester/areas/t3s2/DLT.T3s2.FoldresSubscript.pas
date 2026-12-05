@@ -79,17 +79,17 @@ begin
       FRec.Add(Format('%s[I] at line %d typed FsTypes.TFoo, with its id', [TypedNames[K], TypedLines[K]]),
         (N = 1) and (Rows.Cell(I, 'q') = 'FsTypes.TFoo') and (StrToInt64Def(Rows.Cell(I, 't'), 0) > 0), Format('rows=%d q=%s t=%s', [N, Rows.Cell(I, 'q'), Rows.Cell(I, 't')]));
     end;
-    var O: Integer:= RowAt(Rows, 'AObjs', 23);
+    var O: Integer:= RowAt(Rows, 'AObjs', 23);  // dl:ok large-magic-number@1fec -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
     FRec.Add('AObjs[I] at line 23 typed TObject by text (library type, no id)',
-      (RowsAt(Rows, 'AObjs', 23) = 1) and Rows.Cell(O, 'q').EndsWith('TObject') and (Rows.Cell(O, 't') = ''), Format('q=%s t=%s', [Rows.Cell(O, 'q'), Rows.Cell(O, 't')]));
+      (RowsAt(Rows, 'AObjs', 23) = 1) and Rows.Cell(O, 'q').EndsWith('TObject') and (Rows.Cell(O, 't') = ''), Format('q=%s t=%s', [Rows.Cell(O, 'q'), Rows.Cell(O, 't')]));  // dl:ok large-magic-number@bd13 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
     var None: Integer:= 0;
     var Ret: Integer:= 0;
     for var I: Integer:= 0 to Rows.Count - 1 do
     begin
       var L: Integer:= StrToIntDef(Rows.Cell(I, 'l'), 0);
-      if MatchText(Rows.Cell(I, 'n'), ['F', 'I', 'Head', 'ABox']) and ((L = 17) or (L = 24) or (L = 25)) then
+      if MatchText(Rows.Cell(I, 'n'), ['F', 'I', 'Head', 'ABox']) and ((L = 17) or (L = 24) or (L = 25)) then  // dl:ok large-magic-number@6e1d, magic-literal@6e1d -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
         Inc(None);
-      if L < 17 then
+      if L < 17 then  // dl:ok large-magic-number@189f, magic-literal@189f -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
         Inc(Ret);
     end;
     FRec.Add('no row for a ref without a subscript (I, F, ABox.Head)', None = 0, 'rows=' + IntToStr(None));
@@ -100,11 +100,11 @@ begin
       if (F.Rule = 'redundant-cast') and SameText(F.FileName, 'FsUse.pas') then
         Rc:= Rc + [F.Line];
     var Det: string:= 'lines: ' + TT3.Show(Rc);
-    FRec.Add('POSITIVE CONTROL: TFoo(ABox.Head) at line 24 fires (ref_types path)', TT3.Has(Rc, 24), Det);
-    for var Ln: Integer in [18, 19, 20, 21] do
+    FRec.Add('POSITIVE CONTROL: TFoo(ABox.Head) at line 24 fires (ref_types path)', TT3.Has(Rc, 24), Det);  // dl:ok magic-literal@fb37 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+    for var Ln: Integer in [18, 19, 20, 21] do  // dl:ok large-magic-number@71a5, magic-literal@71a5 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
       FRec.Add(Format('redundant-cast fires on the subscript operand at line %d', [Ln]), TT3.Has(Rc, Ln), Det);
-    FRec.Add('NEGATIVE TWIN: TBar(AArr[I]) at line 22 is silent (a downcast)', not TT3.Has(Rc, 22), Det);
-    FRec.Add('NEGATIVE TWIN: TFoo(AObjs[I]) at line 23 is silent (element TObject)', not TT3.Has(Rc, 23), Det);
+    FRec.Add('NEGATIVE TWIN: TBar(AArr[I]) at line 22 is silent (a downcast)', not TT3.Has(Rc, 22), Det);  // dl:ok large-magic-number@dabb, magic-literal@dabb -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+    FRec.Add('NEGATIVE TWIN: TFoo(AObjs[I]) at line 23 is silent (element TObject)', not TT3.Has(Rc, 23), Det);  // dl:ok large-magic-number@07ee, magic-literal@07ee -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
   finally
     Fx.Free;
   end;

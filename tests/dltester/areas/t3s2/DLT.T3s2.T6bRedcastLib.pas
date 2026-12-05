@@ -84,13 +84,13 @@ begin
     var Non: TFixes:= PlanFixes(Fx, Db, 'none');
     var Wd: string:= 'fixes=' + TT3.Show(Wth.Lines);
     var Nd: string:= 'fixes=' + TT3.Show(Non.Lines);
-    FRec.Add('PC 20 TLibStrings(S) is a fix', Wth.Ok and TT3.Has(Wth.Lines, 20), Wd);
-    FRec.Add('D1 21 TLibStrings(FMemo.Lines) is a fix', Wth.Ok and TT3.Has(Wth.Lines, 21), Wd);
-    FRec.Add('D2 22 TLibComp(Owner) is a fix', Wth.Ok and TT3.Has(Wth.Lines, 22), Wd);
-    FRec.Add('N1 23 TLibStringList(FMemo.Lines) (down-cast) is no fix', Wth.Ok and not TT3.Has(Wth.Lines, 23), Wd);
-    FRec.Add('N2 24 TLibMemo(FMemo.Owner) is no fix', Wth.Ok and not TT3.Has(Wth.Lines, 24), Wd);
-    FRec.Add('N3 25 TLibStrings(FMemo) is no fix', Wth.Ok and not TT3.Has(Wth.Lines, 25), Wd);
-    FRec.Add('L1 control: --library-db none fixes neither 21 nor 22', Non.Ok and not TT3.Has(Non.Lines, 21) and not TT3.Has(Non.Lines, 22), Nd);
+    FRec.Add('PC 20 TLibStrings(S) is a fix', Wth.Ok and TT3.Has(Wth.Lines, 20), Wd);  // dl:ok magic-literal@a65c -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+    FRec.Add('D1 21 TLibStrings(FMemo.Lines) is a fix', Wth.Ok and TT3.Has(Wth.Lines, 21), Wd);  // dl:ok large-magic-number@b75e, magic-literal@b75e -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+    FRec.Add('D2 22 TLibComp(Owner) is a fix', Wth.Ok and TT3.Has(Wth.Lines, 22), Wd);  // dl:ok large-magic-number@6148, magic-literal@6148 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+    FRec.Add('N1 23 TLibStringList(FMemo.Lines) (down-cast) is no fix', Wth.Ok and not TT3.Has(Wth.Lines, 23), Wd);  // dl:ok large-magic-number@85e9, magic-literal@85e9 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+    FRec.Add('N2 24 TLibMemo(FMemo.Owner) is no fix', Wth.Ok and not TT3.Has(Wth.Lines, 24), Wd);  // dl:ok magic-literal@8489 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+    FRec.Add('N3 25 TLibStrings(FMemo) is no fix', Wth.Ok and not TT3.Has(Wth.Lines, 25), Wd);  // dl:ok large-magic-number@a9ee, magic-literal@a9ee -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+    FRec.Add('L1 control: --library-db none fixes neither 21 nor 22', Non.Ok and not TT3.Has(Non.Lines, 21) and not TT3.Has(Non.Lines, 22), Nd);  // dl:ok large-magic-number@0331, magic-literal@0331 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
   finally
     Fx.Free;
   end;

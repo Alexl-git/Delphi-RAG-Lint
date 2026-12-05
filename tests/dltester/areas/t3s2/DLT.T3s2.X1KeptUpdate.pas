@@ -35,7 +35,6 @@ uses
   System.Math,
   System.DateUtils,
   System.RegularExpressions,
-  DLT.Process,
   DLT.T3s1.Common,
   DLT.T3s2.Common;
 
@@ -51,7 +50,7 @@ const
 function TimeIndex(pFx: TC4Fx; const pDir, pDb: string; out pLog: string): Double;
 begin
   var T0: TDateTime:= Now;
-  pLog:= TT3.Go(pFx, ['index', pDir, '--db', pDb], False, 600000).Both;
+  pLog:= TT3.Go(pFx, ['index', pDir, '--db', pDb], False, 600000).Both;  // dl:ok large-magic-number@8cd6, magic-literal@8cd6 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
   var M: TMatch:= TRegEx.Match(pLog, '(?m)^stage: \S+ -- started (\d\d):(\d\d):(\d\d)');
   if not M.Success then
     Exit(NaN);

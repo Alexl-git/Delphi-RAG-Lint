@@ -42,11 +42,9 @@ uses
   System.RegularExpressions,
   Winapi.Windows,
   DLT.Process,
-  DLT.T3s1.Common,
   DLT.T3s2.Common;
 
 const
-  DotExe = 'C:\Projects\GraphWiz\Graphviz-16.1.0-win64\bin\dot.exe';
   SummaryRx = 'site: (\d+) page\(s\) written, (\d+) unchanged, (\d+) removed; (\d+) chart\(s\) laid out, (\d+) reused';
 
 type
@@ -213,26 +211,99 @@ end;
 function FillOf(pNodes: TDictionary<string, TSvgNode>; const pLabel: string): string;
 begin
   var N: TSvgNode;
-  if pNodes.TryGetValue(pLabel, N) then
-    Result:= N.Fill
-  else
-    Result:= '';
+  Result:= (if pNodes.TryGetValue(pLabel, N) then N.Fill else '');
 end;
 
 /// <summary>Tooltip of a node, '' when absent.</summary>
 function TipOf(pNodes: TDictionary<string, TSvgNode>; const pLabel: string): string;
 begin
   var N: TSvgNode;
-  if pNodes.TryGetValue(pLabel, N) then
-    Result:= N.Tip
-  else
-    Result:= '';
+  Result:= (if pNodes.TryGetValue(pLabel, N) then N.Tip else '');
 end;
 
 /// <summary>The text of a published page.</summary>
 function PageText(const pRoot, pRel: string): string;
 begin
   Result:= TFile.ReadAllText(TPath.Combine(pRoot, pRel.Replace('/', '\')), TEncoding.ASCII);
+end;
+
+/// <summary>The outside-project node checks of the runner (WEBSITE 1.60 report): grey, and no '?' kind in the tooltip.</summary>
+procedure CheckOutside(pRec: TC4Rec; const pOut1, pForm: string);
+begin
+  var UnitForm: string:= PageText(pOut1, 'units/SiteForm.html');
+  var Un: TDictionary<string, TSvgNode>:= SvgNodes(TRegEx.Match(UnitForm, '(?s)<svg\b.*?</svg>').Value);
+  var Tn: TDictionary<string, TSvgNode>:= SvgNodes(TRegEx.Match(pForm, '(?s)<svg\b.*?</svg>').Value);
+  try
+    pRec.Add('outside: a unit outside the project (Vcl.Forms) is drawn grey', Un.ContainsKey('Vcl.Forms') and SameText(FillOf(Un, 'Vcl.Forms'), '#f3f4f6'), 'fill=' + FillOf(Un, 'Vcl.Forms'));
+    pRec.Add('POSITIVE CONTROL: a project unit on the same side (SiteCore) stays amber', Un.ContainsKey('SiteCore') and SameText(FillOf(Un, 'SiteCore'), '#fef6ec'), 'fill=' + FillOf(Un, 'SiteCore'));
+    pRec.Add('POSITIVE CONTROL: the outside unit keeps its known prefix in the tooltip', TRegEx.IsMatch(TipOf(Un, 'Vcl.Forms'), '^interface uses, line \d+ \(outside the project\)$', [roIgnoreCase]), 'tip=' + TipOf(Un, 'Vcl.Forms'));
+    pRec.Add('outside: an ancestor outside the project (TForm) is drawn grey', Tn.ContainsKey('TForm') and SameText(FillOf(Tn, 'TForm'), '#f3f4f6'), 'fill=' + FillOf(Tn, 'TForm'));
+    pRec.Add('outside: an ancestor of unknown kind has no "?" prefix in its tooltip', SameText(TipOf(Tn, 'TForm'), '(outside the project)'), 'tip=' + TipOf(Tn, 'TForm'));
+    pRec.Add('POSITIVE CONTROL: the focus node of the type page is not grey', Tn.ContainsKey('SiteForm.TSiteForm') and SameText(FillOf(Tn, 'SiteForm.TSiteForm'), '#e2f1ef'), 'fill=' + FillOf(Tn, 'SiteForm.TSiteForm'));
+  finally
+    Un.Free;
+    Tn.Free;
+  end;
+end;
+
+/// <summary>The B2 checks of the runner (incremental regeneration) and the closing B1 check after the edit.</summary>
+procedure CheckIncremental(pRec: TC4Rec; pFx: TC4Fx; pS: TSite2; const pDb, pProj, pOut1: string; const pPC: TArray<string>);
+begin
+  var R: TDLProcResult;
+  var M: TMatch;
+  var Before: TDictionary<string, string>:= PageStamps(pOut1);
+  var After: TDictionary<string, string>:= nil;
+  var Same: TDictionary<string, string>:= nil;
+  try
+    Sleep(1100);   // a rewrite must show in the write time  // dl:ok large-magic-number@5b20, magic-literal@5b20, sleep-in-vcl@5b20 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check; REVIEWED 2026-12-05 DTEST3: a console test process (no VCL, no UI thread); the runner sleeps 1.1 s so a rewritten page shows in its write time
+    R:= pS.Run(['site', '--db', pDb, '--output', pOut1]);
+    M:= TRegEx.Match(R.StdOut, SummaryRx);
+    pRec.Add('B2 POSITIVE CONTROL: an unchanged re-run rewrites 0 pages and lays out 0 charts', M.Success and (M.Groups[1].Value = '0') and (M.Groups[2].Value = '9') and
+      (M.Groups[4].Value = '0') and (M.Groups[5].Value = '13'), R.StdOut.Trim);
+    Same:= PageStamps(pOut1);
+    var Moved: Integer:= 0;
+    for var K: string in Before.Keys do
+      if not (Same.ContainsKey(K) and (Same[K] = Before[K])) then
+        Inc(Moved);
+    pRec.Add('B2 unchanged re-run: every page keeps its bytes and its write time', (Moved = 0) and (Same.Count = 9), 'moved=' + IntToStr(Moved));  // dl:ok magic-literal@6d6a -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+
+    // edit ONE unit: a remark line under TRunner.Run's summary shifts Run's declaration and both call sites
+    var Src: string:= pFx.Text('SiteUse.pas').Replace(#13#10, #10);
+    pFx.Put('SiteUse.pas', Src.Replace('    /// <summary>Loads, then saves order 7.</summary>'#10, '    /// <summary>Loads, then saves order 7.</summary>'#10'    /// <remarks>Edited by the runner.</remarks>'#10));
+    R:= pS.Run(['index', '--project', pProj, '--db', pDb]);
+    pRec.Add('edited unit reindexed', R.ExitCode = 0, 'exit=' + IntToStr(R.ExitCode));
+    Sleep(1100);  // dl:ok large-magic-number@5b20, magic-literal@5b20, sleep-in-vcl@5b20 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check; REVIEWED 2026-12-05 DTEST3: a console test process (no VCL, no UI thread); the runner sleeps 1.1 s so a rewritten page shows in its write time
+    TFile.WriteAllText(TPath.Combine(pOut1, 'types\Gone.TStale.html'), 'stale page of a type that no longer exists', TEncoding.ASCII);
+    R:= pS.Run(['site', '--db', pDb, '--output', pOut1]);
+    M:= TRegEx.Match(R.StdOut, SummaryRx);
+    After:= PageStamps(pOut1);
+    var Changed: TArray<string>:= nil;
+    for var K: string in After.Keys do
+      if Before.ContainsKey(K) and (Before[K] <> After[K]) then
+        Changed:= Changed + [K];
+    Changed:= Sorted(Changed);
+    // the edited unit's type page (Run's doc + line), and its direct neighbours: SiteCore.TStore (Load / Save call
+    // lines) and the SiteCore unit page (MakeStore call line). The SiteUse unit page shows nothing that moved.
+    var Expected: TArray<string>:= ['types/SiteCore.TStore.html', 'types/SiteUse.TRunner.html', 'units/SiteCore.html'];
+    pRec.Add('B2 incremental after one edited unit: 3 pages rewritten (count from the summary)', M.Success and (M.Groups[1].Value = '3') and (M.Groups[2].Value = '6') and (M.Groups[3].Value = '1'), R.StdOut.Trim);
+    pRec.Add('B2 exactly the edited unit''s pages and its direct neighbours changed', J(Changed) = J(Expected), string.Join(', ', Changed));
+    pRec.Add('B2 SiteFar and SiteForm pages untouched (bytes and write time)', (Before['units/SiteFar.html'] = After['units/SiteFar.html']) and (Before['types/SiteForm.TSiteForm.html'] = After['types/SiteForm.TSiteForm.html']));
+    pRec.Add('B2 a page of a symbol that no longer exists is removed', not TFile.Exists(TPath.Combine(pOut1, 'types\Gone.TStale.html')));
+  finally
+    Before.Free;
+    After.Free;
+    Same.Free;
+  end;
+  var Out2: string:= pFx.P('site2');
+  var R2: TDLProcResult:= pS.Run(['site', '--db', pDb, '--output', Out2, '--full']);
+  pRec.Add('B2 --full lays out every chart again', TRegEx.Match(R2.StdOut, SummaryRx).Groups[4].Value = '13', R2.StdOut.Trim);
+  pRec.Add('B2 the incremental tree is byte-identical to a fresh full run', SameTree(pOut1, Out2));
+  TDirectory.Copy(Out2, pFx.P('site2b'));
+  var Far2: string:= TPath.Combine(pFx.P('site2b'), 'units\SiteFar.html');
+  TFile.WriteAllText(Far2, TFile.ReadAllText(Far2, TEncoding.ASCII) + ' ', TEncoding.ASCII);
+  pRec.Add('B2 POSITIVE CONTROL: the tree comparer sees a one-byte change', not SameTree(Out2, pFx.P('site2b')));
+  var Load2: string:= MemberBlock(PageText(pOut1, 'types/SiteCore.TStore.html'), 'm-Load');
+  pRec.Add('B1 after the edit: callers still equal find-callers (moved line)', (J(PageCallers(Load2)) = J(pS.VerbCallers(pDb, 'Load', 'SiteCore.TStore.Load'))) and (J(PageCallers(Load2)) <> J(pPC)), J(PageCallers(Load2)));
 end;
 
 procedure TDLT3s2Site2DepthTest.SetupFixture;
@@ -309,81 +380,12 @@ begin
     var UnitFar: string:= PageText(Out1, 'units/SiteFar.html');
     FRec.Add('unit page: still one chart', TRegEx.Matches(UnitFar, '<svg\b').Count = 1);
 
-    // ---- outside-project nodes (WEBSITE 1.60 report): grey, and no '?' kind in the tooltip ----
-    var UnitForm: string:= PageText(Out1, 'units/SiteForm.html');
-    var Un: TDictionary<string, TSvgNode>:= SvgNodes(TRegEx.Match(UnitForm, '(?s)<svg\b.*?</svg>').Value);
-    var Tn: TDictionary<string, TSvgNode>:= SvgNodes(TRegEx.Match(Form, '(?s)<svg\b.*?</svg>').Value);
-    try
-      FRec.Add('outside: a unit outside the project (Vcl.Forms) is drawn grey', Un.ContainsKey('Vcl.Forms') and SameText(FillOf(Un, 'Vcl.Forms'), '#f3f4f6'), 'fill=' + FillOf(Un, 'Vcl.Forms'));
-      FRec.Add('POSITIVE CONTROL: a project unit on the same side (SiteCore) stays amber', Un.ContainsKey('SiteCore') and SameText(FillOf(Un, 'SiteCore'), '#fef6ec'), 'fill=' + FillOf(Un, 'SiteCore'));
-      FRec.Add('POSITIVE CONTROL: the outside unit keeps its known prefix in the tooltip', TRegEx.IsMatch(TipOf(Un, 'Vcl.Forms'), '^interface uses, line \d+ \(outside the project\)$', [roIgnoreCase]), 'tip=' + TipOf(Un, 'Vcl.Forms'));
-      FRec.Add('outside: an ancestor outside the project (TForm) is drawn grey', Tn.ContainsKey('TForm') and SameText(FillOf(Tn, 'TForm'), '#f3f4f6'), 'fill=' + FillOf(Tn, 'TForm'));
-      FRec.Add('outside: an ancestor of unknown kind has no "?" prefix in its tooltip', SameText(TipOf(Tn, 'TForm'), '(outside the project)'), 'tip=' + TipOf(Tn, 'TForm'));
-      FRec.Add('POSITIVE CONTROL: the focus node of the type page is not grey', Tn.ContainsKey('SiteForm.TSiteForm') and SameText(FillOf(Tn, 'SiteForm.TSiteForm'), '#e2f1ef'), 'fill=' + FillOf(Tn, 'SiteForm.TSiteForm'));
-    finally
-      Un.Free;
-      Tn.Free;
-    end;
-
-    // ---- B2: incremental ----
-    var Before: TDictionary<string, string>:= PageStamps(Out1);
-    var After: TDictionary<string, string>:= nil;
-    var Same: TDictionary<string, string>:= nil;
-    try
-      Sleep(1100);   // a rewrite must show in the write time
-      R:= S.Run(['site', '--db', Db, '--output', Out1]);
-      M:= TRegEx.Match(R.StdOut, SummaryRx);
-      FRec.Add('B2 POSITIVE CONTROL: an unchanged re-run rewrites 0 pages and lays out 0 charts', M.Success and (M.Groups[1].Value = '0') and (M.Groups[2].Value = '9') and
-        (M.Groups[4].Value = '0') and (M.Groups[5].Value = '13'), R.StdOut.Trim);
-      Same:= PageStamps(Out1);
-      var Moved: Integer:= 0;
-      for var K: string in Before.Keys do
-        if not (Same.ContainsKey(K) and (Same[K] = Before[K])) then
-          Inc(Moved);
-      FRec.Add('B2 unchanged re-run: every page keeps its bytes and its write time', (Moved = 0) and (Same.Count = 9), 'moved=' + IntToStr(Moved));
-
-      // edit ONE unit: a remark line under TRunner.Run's summary shifts Run's declaration and both call sites
-      var Src: string:= Fx.Text('SiteUse.pas').Replace(#13#10, #10);
-      Fx.Put('SiteUse.pas', Src.Replace('    /// <summary>Loads, then saves order 7.</summary>'#10, '    /// <summary>Loads, then saves order 7.</summary>'#10'    /// <remarks>Edited by the runner.</remarks>'#10));
-      R:= S.Run(['index', '--project', Proj, '--db', Db]);
-      FRec.Add('edited unit reindexed', R.ExitCode = 0, 'exit=' + IntToStr(R.ExitCode));
-      Sleep(1100);
-      TFile.WriteAllText(TPath.Combine(Out1, 'types\Gone.TStale.html'), 'stale page of a type that no longer exists', TEncoding.ASCII);
-      R:= S.Run(['site', '--db', Db, '--output', Out1]);
-      M:= TRegEx.Match(R.StdOut, SummaryRx);
-      After:= PageStamps(Out1);
-      var Changed: TArray<string>:= nil;
-      for var K: string in After.Keys do
-        if Before.ContainsKey(K) and (Before[K] <> After[K]) then
-          Changed:= Changed + [K];
-      Changed:= Sorted(Changed);
-      // the edited unit's type page (Run's doc + line), and its direct neighbours: SiteCore.TStore (Load / Save call
-      // lines) and the SiteCore unit page (MakeStore call line). The SiteUse unit page shows nothing that moved.
-      var Expected: TArray<string>:= ['types/SiteCore.TStore.html', 'types/SiteUse.TRunner.html', 'units/SiteCore.html'];
-      FRec.Add('B2 incremental after one edited unit: 3 pages rewritten (count from the summary)', M.Success and (M.Groups[1].Value = '3') and (M.Groups[2].Value = '6') and (M.Groups[3].Value = '1'), R.StdOut.Trim);
-      FRec.Add('B2 exactly the edited unit''s pages and its direct neighbours changed', J(Changed) = J(Expected), string.Join(', ', Changed));
-      FRec.Add('B2 SiteFar and SiteForm pages untouched (bytes and write time)', (Before['units/SiteFar.html'] = After['units/SiteFar.html']) and (Before['types/SiteForm.TSiteForm.html'] = After['types/SiteForm.TSiteForm.html']));
-      FRec.Add('B2 a page of a symbol that no longer exists is removed', not TFile.Exists(TPath.Combine(Out1, 'types\Gone.TStale.html')));
-    finally
-      Before.Free;
-      After.Free;
-      Same.Free;
-    end;
-    var Out2: string:= Fx.P('site2');
-    var R2: TDLProcResult:= S.Run(['site', '--db', Db, '--output', Out2, '--full']);
-    FRec.Add('B2 --full lays out every chart again', TRegEx.Match(R2.StdOut, SummaryRx).Groups[4].Value = '13', R2.StdOut.Trim);
-    FRec.Add('B2 the incremental tree is byte-identical to a fresh full run', SameTree(Out1, Out2));
-    TDirectory.Copy(Out2, Fx.P('site2b'));
-    var Far2: string:= TPath.Combine(Fx.P('site2b'), 'units\SiteFar.html');
-    TFile.WriteAllText(Far2, TFile.ReadAllText(Far2, TEncoding.ASCII) + ' ', TEncoding.ASCII);
-    FRec.Add('B2 POSITIVE CONTROL: the tree comparer sees a one-byte change', not SameTree(Out2, Fx.P('site2b')));
-    var Load2: string:= MemberBlock(PageText(Out1, 'types/SiteCore.TStore.html'), 'm-Load');
-    FRec.Add('B1 after the edit: callers still equal find-callers (moved line)', (J(PageCallers(Load2)) = J(S.VerbCallers(Db, 'Load', 'SiteCore.TStore.Load'))) and (J(PageCallers(Load2)) <> J(PC)), J(PageCallers(Load2)));
-
+    CheckOutside(FRec, Out1, Form);
+    CheckIncremental(FRec, Fx, S, Db, Proj, Out1, PC);
     var NonAscii: Boolean:= False;
     for var F: string in TDirectory.GetFiles(Out1, '*', TSearchOption.soAllDirectories) do
       for var B: Byte in TFile.ReadAllBytes(F) do
-        if B > 127 then
+        if B > 127 then  // dl:ok large-magic-number@caf6, magic-literal@caf6 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
           NonAscii:= True;
     FRec.Add('7-bit ASCII output', not NonAscii);
   finally
