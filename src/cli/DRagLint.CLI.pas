@@ -9890,7 +9890,7 @@ begin
             .dfm files (DataSet = dmMain.qryCust). Not a call: a row of its own, confidence / resolution dfm. }
           var DeclFiles: TArray<string>:= nil;
           for var DeclSym: TSymbol in Store.FindSymbolsByExactName(AArgs.Name) do DeclFiles:= DeclFiles + [Store.GetFilePath(DeclSym.FileId)];
-          if Length(DeclFiles) > 0 then ResDfm:= ResDfm + DfmBindingsOf((Store as TSQLiteSymbolStore).GetConnection, AArgs.Name, DeclFiles);
+          if Length(DeclFiles) > 0 then ResDfm:= ResDfm + DfmBindingsOf((Store as TSQLiteSymbolStore).GetConnection, AArgs.Name, DeclFiles);  // dl:ok query-in-loop@c301 -- REVIEWED 2026-12-05 DATAMOD-2: one DfmBindingsOf call per database of the scope (a handful), each a DIFFERENT store, scoped to the declarations of that store
         end; // for DbPath
         for var DfmIdx: Integer:= 0 to High(ResDfm) do
         begin
@@ -9999,7 +9999,7 @@ begin
         for var Rf: TReference in Refs do RefFiles:= RefFiles + [Store.GetFilePath(Rf.FileId)];
         { v167 DATAMOD-2: the .dfm properties that bind a component of that name (DataSet = dmMain.qryCust), every
           component so named (the plain form is name-based); kind dfm_binding, after the code rows. }
-        var StoreDfm: TArray<TDfmBinding>:= DfmBindingsOf((Store as TSQLiteSymbolStore).GetConnection, AArgs.Name, nil);
+        var StoreDfm: TArray<TDfmBinding>:= DfmBindingsOf((Store as TSQLiteSymbolStore).GetConnection, AArgs.Name, nil);  // dl:ok query-in-loop@232a -- REVIEWED 2026-12-05 DATAMOD-2: one DfmBindingsOf call per database of the scope (a handful), each a DIFFERENT store; the refs lookups beside it run per database the same way
         if AArgs.AsJson then
           for var B: TDfmBinding in StoreDfm do
           begin
@@ -11073,7 +11073,7 @@ begin
         Inc(Found);
         { v167 DATAMOD-2: the .dfm properties that bind the declaration (DataSet = dmMain.qryCust), scoped to its own
           unit's .dfm the way `usages` scopes a qualified name; a member that is no component has none. }
-        var DfmRows: TArray<TDfmBinding>:= DfmBindingsOf((Store as TSQLiteSymbolStore).GetConnection, U.Target.Name, [U.FilePath]);
+        var DfmRows: TArray<TDfmBinding>:= DfmBindingsOf((Store as TSQLiteSymbolStore).GetConnection, U.Target.Name, [U.FilePath]);  // dl:ok query-in-loop@0382 -- REVIEWED 2026-12-05 DATAMOD-2: one DfmBindingsOf call per declaration the name matches (a handful), each scoped to that declaration's own .dfm
         if AsJson then
         begin
           var T: TJSONObject:= TJSONObject.Create;

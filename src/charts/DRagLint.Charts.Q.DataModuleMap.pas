@@ -106,7 +106,7 @@ end;
 type
   /// <summary>One run of the question.</summary>
   /// <remarks>Owns the index handle, the report and every node and edge; one instance per Emit call.</remarks>
-  TDataModuleMap = class
+  TDataModuleMap = class  // dl:ok high-response@8dd4 -- REVIEWED 2026-12-05 DATAMOD-2: one chart question end to end (nodes, edges, csv, dot), as TFormDataMap; splitting it would only pass the node and edge lists around
   strict private
     FArgs: TQuestionArgs;
     FOutDir: string;

@@ -14,7 +14,8 @@ uses
   FrmD in 'FrmD.pas' {FrmD},
   FrmE in 'FrmE.pas' {FrmE},
   FrmF in 'FrmF.pas' {FrmF},
-  VmOrders in 'VmOrders.pas';
+  VmOrders in 'VmOrders.pas',
+  VmTwin in 'VmTwin.pas';
 
 begin
 end.

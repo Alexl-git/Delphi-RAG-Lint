@@ -217,7 +217,7 @@ var
         F.Message  := Format('Data module %s reaches the global form variable %s (%s, %s) %d time(s) -- '
           + 'the data layer now needs that form to exist. Pass what it needs in, or raise an event the form handles.',
           [AModule, V.Name, Trim(V.Signature), TPath.GetFileName(AStore.GetFilePath(V.FileId)), Count[Pair.Key]])
-          + DfmBindingNote(Path, V.Name);
+          + DfmBindingNote(Path, V.Name);  // dl:ok query-in-loop@560a -- REVIEWED 2026-12-05 DATAMOD-2: one small SELECT per finding (one per data module and form variable: 75 on Loader2025), each on one .dfm by path
         { v167 DATAMOD-2: the form variable's declaration, so datamodule-ui-unit-in-uses can leave its unit to this
           finding (one finding per place) }
         F.RelatedFile:= AStore.GetFilePath(V.FileId);

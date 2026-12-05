@@ -10,6 +10,7 @@
 #   DmClean  small clean module (negative).          DmBig  26 datasets (datamodule-too-large).
 #   DmRes    UI resource module (image list, Vcl.Forms / Vcl.Dialogs, no data component): ui-unit-in-uses silent.
 #   FrmA..F  forms binding DmSmall datasets.          VmOrders  a ViewModel with no .dfm (FMemOrders, FDsOrders, FMemSpare).
+#   VmTwin   two classes of one unit, each with FMem (the ORM3 uGridPopup shape).
 # Lines that must report carry "// FIRE <rule>".
 #
 # positive-control: datamodule-too-large
@@ -18,7 +19,7 @@
 # positive-control: dataset-shared-by-unrelated-forms
 #
 #   L1-L4  datamodule list (sizes per module; --all adds forms and code-built holders)
-#   C1-C6  datamodule report of a unit / class with no .dfm (ORM3 ViewModel shape) instead of a refusal
+#   C1-C7  datamodule report of a unit / class with no .dfm (ORM3 ViewModel shape) instead of a refusal
 #   M1-M6  ask datamodule-map
 #   W1-W7  .dfm bindings in usages --rw and query find-callers (plain and --resolved)
 #   R*     the four D2 rules: exact FIRE lines with --rule and in a plain lint-all (ON by default), severities,
@@ -109,8 +110,8 @@ try {
     $s.consumer_units -eq 3 -and $s.consumer_dfms -eq 6 -and $s.unused -eq 2 -and $s.kind -eq 'data module') ($s | ConvertTo-Json -Compress)
   $l3 = Json-Of @('datamodule', 'list', '--db', $db, '--json', '--all')
   $all = @($l3.modules)
-  Check 'L3 --all adds the six forms (kind form) and VmOrders (kind code)' (($all.Count -eq 12) -and
-    (@($all | Where-Object { $_.kind -eq 'form' }).Count -eq 6) -and (@($all | Where-Object { $_.kind -eq 'code' -and $_.name -eq 'VmOrders' }).Count -eq 1)) "got $($all.Count): $(@($all | ForEach-Object { "$($_.name)/$($_.kind)" }) -join ',')"
+  Check 'L3 --all adds the six forms (kind form) and the code holders VmOrders, VmTwin (kind code)' (($all.Count -eq 13) -and
+    (@($all | Where-Object { $_.kind -eq 'form' }).Count -eq 6) -and (@($all | Where-Object { $_.kind -eq 'code' -and $_.name -eq 'VmOrders' }).Count -eq 1) -and (@($all | Where-Object { $_.kind -eq 'code' }).Count -eq 2)) "got $($all.Count): $(@($all | ForEach-Object { "$($_.name)/$($_.kind)" }) -join ',')"
   $l4 = Run-Engine @('datamodule', 'list', '--db', $db)
   Check 'L4 text: one line per module, dmBig with components 26 and datasets 26' (($l4.Code -eq 0) -and ($l4.Text -match '(?m)^\s*dmBig\b.*components 26\b.*datasets 26\b')) $l4.Text
 
@@ -128,6 +129,8 @@ try {
   Check 'C5 the class TOrdersViewModel names the same holder' ($c5 -and $c5.module.kind -eq 'code' -and $c5.counts.components -eq 3)
   $c6 = Run-Engine @('datamodule', 'report', 'NoSuchHolder', '--db', $db)
   Check 'C6 a name that is neither a .dfm nor a data holder still exits 1' ($c6.Code -eq 1) "exit=$($c6.Code)"
+  $c7 = Json-Of @('datamodule', 'report', 'VmTwin', '--db', $db, '--json')
+  Check 'C7 VmTwin: two classes each with FMem, both counted as used (no unused); 2 components' ($c7 -and $c7.counts.components -eq 2 -and (@($c7.unused).Count -eq 0)) ($c7 | ConvertTo-Json -Compress -Depth 3)
 
   # ---- M: ask datamodule-map
   $o = Join-Path $Scratch 'map1'

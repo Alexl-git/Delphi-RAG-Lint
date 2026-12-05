@@ -154,7 +154,7 @@ type
   private
     { set by TDataModuleModel (this unit) only }
     FDfm: TFormDfm;
-    FKind: TDmKind;
+    FKind: TDmKind;  // dl:ok referenced-never-set@a1e5 -- REVIEWED 2026-12-05 DATAMOD-2: written by TDataModuleModel.Build / BuildCodeAt as Result.FKind (refs: member-access write); the rule does not count a write through Result
     FUnitPath: string;
     FUnitFileId: Integer;
     FClassLine: Integer;
@@ -222,7 +222,7 @@ type
   /// <summary>Builds reports over one index, sharing the project-wide scans between them (see the unit header).</summary>
   /// <remarks>Does not own the index. Every scan is lazy and runs once per model. The reports it returns belong
   /// to the caller. Not thread-safe; one owning thread.</remarks>
-  TDataModuleModel = class
+  TDataModuleModel = class  // dl:ok high-response@8040 -- REVIEWED 2026-12-05 DATAMOD-2: the one model every report, list, chart and rule builds through; its lazy project-wide scans are the point of sharing it
   strict private
     FIndex: TChartsIndex;
     FDmClasses: TDictionary<string, Boolean>;
@@ -917,11 +917,10 @@ begin
       'WHERE r.file_id = ' + IntToStr(pReport.FUnitFileId) + ' AND UPPER(r.name_text) IN (' +
       TChartsIndex.SqlInList(Names) + ') GROUP BY UPPER(r.name_text)');
     try
+      { two classes of one unit may each declare a field of the same name (FMemTable): every one gets the count }
       for var R: TIndexRow in Rows do
-      begin
-        var I: Integer:= IndexOfComponent(pReport.FComponents, R.S('n'));
-        if I >= 0 then pReport.FComponents[I].CodeRefs:= R.I('c');
-      end;
+        for var I: Integer:= 0 to High(pReport.FComponents) do
+          if SameText(pReport.FComponents[I].Obj.Name, R.S('n')) then pReport.FComponents[I].CodeRefs:= R.I('c');
     finally
       Rows.Free;
     end;
