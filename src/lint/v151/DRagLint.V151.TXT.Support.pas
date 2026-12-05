@@ -300,8 +300,9 @@ end;
 
 { todo-comment: the comment text (after the delimiters) starts with one of the two task markers TodoMarker accepts.
   FP-F3 (1.67): only the delimiter's own run of '/', '*', '!' is skipped before the blanks, so a marker quoted after
-  other text (`//   // TODO -oYADF ...`) does not count; and the stubs tools write are not open work: `TODO -oYADF`
-  (the YADF formatter's unclosed-block marker) and `TODO -cMM` (the IDE class completion's default body). }
+  other text inside the comment does not count; and the stubs tools write are not open work: a marker with the owner
+  option -o YADF (the YADF formatter's unclosed-block note) or the category option -c MM (the IDE class completion's
+  default body). }
 function TodoMarker(const AText: string; AStart: Integer; out ASnippet: string): Boolean;
 var
   I, J, N: Integer;
@@ -354,6 +355,7 @@ begin
   PrevEnd:= ALineStart - 2; { skip the #10 that ends the line above }
   if PrevEnd < 1 then Exit;
   if AText[PrevEnd] = #13 then Dec(PrevEnd);
+  if (PrevEnd < 1) or (AText[PrevEnd] = #10) then Exit; { the line above is empty }
   PrevStart:= PrevEnd;
   while (PrevStart > 1) and (AText[PrevStart - 1] <> #10) do Dec(PrevStart);
   Prev:= Trim(Copy(AText, PrevStart, PrevEnd - PrevStart + 1));
