@@ -1112,7 +1112,9 @@ function OrmRegionIds(const pText: string): TArray<string>;
 /// Every remaining call of AssignI in a unit under pCodeDir is listed in pSkipped as file(line). With pCallerSites (--fix-callers,
 /// 1.66 ORMT2-D) the calls of AssignI whose receiver is the class or interface of a pair that ends converted are rewritten to Assign
 /// (FixAssignICallSites), wherever the file is; a file in which any such site no longer reads AssignI( is left alone and its
-/// sites are listed in pSkipped as stale.</summary>
+/// sites are listed in pSkipped as stale. REVFIX-166: ApplyOrmChanges writes 7-bit ASCII, so a unit holding a character
+/// above 127 is REFUSED, never planned (pSkipped: '&lt;file&gt;: REFUSED, ... above 127 ...'): an i or u unit refuses
+/// both units of its pair (and the pair's calls are then not rewritten), a hand unit keeps its calls of AssignI.</summary>
 /// <param name="pRepo">Open repository (the table list).</param>
 /// <param name="pCodeDir">Folder of the u units (COMMON\OBJECTS).</param>
 /// <param name="pTables">Tables; empty = every repository table.</param>
@@ -1216,7 +1218,9 @@ function PlanGenOrm(pRepo: TFDConnection; const pCodeDir: string; const pTables:
 
 /// <summary>Writes every planned file whose Kind is not ockUnchanged as 7-bit ASCII
 /// (TableTools TEncoding.ASCII); an existing file is first copied to &lt;file&gt;.BCK&lt;n&gt;
-/// with the first free n (TableTools CreateBackupFile).</summary>
+/// with the first free n (TableTools CreateBackupFile). Each file is written to a temporary file beside it and renamed
+/// over it; an existing file keeps the name the disk spells (uOrders.pas stays uOrders.pas when the plan says
+/// uORDERS.PAS, REVFIX-166).</summary>
 /// <param name="pChanges">The plan.</param>
 /// <param name="pBackup">False skips the .BCKn copy.</param>
 /// <returns>Number of files written.</returns>
@@ -5150,11 +5154,21 @@ begin
   end;
 end;
 
-{ 1.66 ORMT2-D (T5): the tables whose i / u pair is in the overloaded-Assign form once the upgrade has run }
+{ REVFIX-166 (REV-166 blocker): the skipped line of a unit a rewriting verb refuses because ApplyOrmChanges writes 7-bit
+  ASCII and a character above 127 would come back as '?'. pKept says what stays as it is. }
+function NonAsciiRefusal(const pFile, pKept: string): string;
+begin
+  Result:= pFile + ': REFUSED, ' + pKept + ': the unit holds a character above 127; the verb writes 7-bit ASCII only ' +
+    '(save the unit without it, or change it by hand)';
+end;
+
+{ 1.66 ORMT2-D (T5): the tables whose i / u pair is in the overloaded-Assign form once the upgrade has run. REVFIX-166:
+  a pair PlanUpgradeOrmHeaders refuses (a unit with a character above 127) is not converted, so it is not listed and
+  --fix-callers rewrites none of its calls. }
 function ConvertedAssignTables(pGen: TOrmGenerator; const pCodeDir: string; const pTables: TArray<string>): TArray<string>;
 var
   Notes: TStringList;
-  T, Ident, FileName, IntfName, NewI, NewL: string;
+  T, Ident, FileName, IntfName, NewI, NewL, OldI, OldL: string;
 begin
   Result:= nil;
   Notes:= TStringList.Create;
@@ -5166,8 +5180,11 @@ begin
       IntfName:= TPath.Combine(pCodeDir, ORM_INTF_PREFIX + Ident + ORM_FILE_EXT);
       if not (TFile.Exists(FileName) and TFile.Exists(IntfName)) then
         Continue;
-      UpgradeOrmAssignPair(ReadUnitText(IntfName), UpgradeOrmHeaderText(ReadUnitText(FileName), Ident, Notes), Ident, True, Notes,
-        NewI, NewL);
+      OldI:= ReadUnitText(IntfName);
+      OldL:= ReadUnitText(FileName);
+      if not (IsAsciiText(OldI) and IsAsciiText(OldL)) then
+        Continue;
+      UpgradeOrmAssignPair(OldI, UpgradeOrmHeaderText(OldL, Ident, Notes), Ident, True, Notes, NewI, NewL);
       if IsAssignOverloadPair(NewI, NewL, Ident) then
         Result:= Result + [Ident];
     end;
@@ -5212,6 +5229,11 @@ begin
       Fixed.Clear;
       Stale.Clear;
       Text:= ReadUnitText(FileName);
+      if not IsAsciiText(Text) then
+      begin
+        pSkipped.Add(NonAsciiRefusal(FileName, 'its calls of AssignI are left unchanged'));
+        Continue;
+      end;
       NewText:= FixAssignICallSites(Text, ByFile[FileName], Fixed, Stale);
       for Line in Stale do
         pSkipped.Add(Format('%s(%s): the file no longer reads AssignI( where the index has the call (stale index? reindex): ' +
@@ -5279,10 +5301,17 @@ begin
       end;
       Notes.Clear;
       OldL:= ReadUnitText(FileName);
-      HdrL:= UpgradeOrmHeaderText(TextOf(FileName, OldL), Ident, Notes);
       IntfName:= TPath.Combine(pCodeDir, ORM_INTF_PREFIX + Ident + ORM_FILE_EXT);
       HasIntf:= TFile.Exists(IntfName);
       OldI:= if HasIntf then ReadUnitText(IntfName) else '';
+      { REVFIX-166: the pair is written as 7-bit ASCII; a unit with a character above 127 refuses both (a half pair does not compile) }
+      if not IsAsciiText(OldL) or not IsAsciiText(OldI) then
+      begin
+        pSkipped.Add(NonAsciiRefusal(if IsAsciiText(OldL) then IntfName else FileName,
+          Format('both units of %s are left unchanged', [T])));
+        Continue;
+      end;
+      HdrL:= UpgradeOrmHeaderText(TextOf(FileName, OldL), Ident, Notes);
       UpgradeOrmAssignPair(TextOf(IntfName, OldI), HdrL, Ident, HasIntf, Notes, NewI, NewL);
       L.Add(Planned1(FileName, OldL, NewL));
       if HasIntf then
@@ -5546,16 +5575,34 @@ begin
   TFile.Copy(pFileName, pFileName + Format('.BCK%d', [N]));
 end;
 
+{ REVFIX-166 (REV-166 should-fix 5): the path of an existing file with its name as the disk spells it (uOrders.pas for a
+  plan that says uORDERS.PAS); pFileName itself when no such file exists. }
+function OnDiskName(const pFileName: string): string;
+var
+  SR: TSearchRec;
+begin
+  Result:= pFileName;
+  if FindFirst(pFileName, faAnyFile, SR) <> 0 then
+    Exit;
+  try
+    Result:= TPath.Combine(ExtractFilePath(pFileName), SR.Name);
+  finally
+    System.SysUtils.FindClose(SR);
+  end;
+end;
+
 { ORMN166 N2: the bytes go into a new file beside the target, then one rename replaces the target: whatever fails, the old unit
-  is complete and no temporary file stays. }
+  is complete and no temporary file stays. REVFIX-166: the rename targets the on-disk name, so the letter case of an existing
+  file is kept. }
 procedure WriteFileThroughTemp(const pFileName: string; const pBytes: TBytes);
 var
-  VTmp: string;
+  VTmp, VTarget: string;
 begin
-  VTmp:= pFileName + '.' + TGUID.NewGuid.ToString.Trim(['{', '}']) + '.tmp';
+  VTarget:= OnDiskName(pFileName);
+  VTmp:= VTarget + '.' + TGUID.NewGuid.ToString.Trim(['{', '}']) + '.tmp';
   try
     TFile.WriteAllBytes(VTmp, pBytes);
-    if not MoveFileEx(PChar(VTmp), PChar(pFileName), MOVEFILE_REPLACE_EXISTING or MOVEFILE_WRITE_THROUGH) then
+    if not MoveFileEx(PChar(VTmp), PChar(VTarget), MOVEFILE_REPLACE_EXISTING or MOVEFILE_WRITE_THROUGH) then
       RaiseLastOSError;
   except
     System.SysUtils.DeleteFile(VTmp);

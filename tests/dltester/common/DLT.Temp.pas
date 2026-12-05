@@ -21,6 +21,9 @@ const
   DLT_STALE_RUN_SEC = 3600;
   /// <summary>Default delete attempts of DeleteTree (200 ms apart).</summary>
   DLT_DELETE_TRIES = 10;
+  /// <summary>The file every run root carries (TDLTempRun.Create writes it); SweepStale deletes only a folder
+  /// that holds it AND whose name is a run id, never another folder of a shared DLTESTER_TEMP (REVFIX-166).</summary>
+  DLT_RUN_MARKER = 'dltester-run.marker';
 
 type
   /// <summary>One run's temp root and the scope registry of the folders made under it.</summary>
@@ -137,7 +140,9 @@ type
     /// <returns>False for 0 and for an exited process.</returns>
     class function PidAlive(pPid: Cardinal): Boolean;
     /// <summary>Deletes run roots under pBase whose owning pid is gone and that are older
-    /// than pMinAgeSec (crashed runs). A live run's root is never touched.</summary>
+    /// than pMinAgeSec (crashed runs). A live run's root is never touched. A run root is a folder
+    /// whose name is a run id (yyyymmdd-hhnnss-&lt;pid&gt;) AND that holds DLT_RUN_MARKER; any other
+    /// folder of the base (backup-2024 in a shared DLTESTER_TEMP) is never deleted (REVFIX-166).</summary>
     /// <param name="pBase">The base folder; a missing one sweeps nothing.</param>
     /// <param name="pMinAgeSec">Minimum age (creation time) in seconds; the plan says 3600.</param>
     /// <returns>The number of roots deleted.</returns>
@@ -256,6 +261,7 @@ begin
   FRoot:= TPath.Combine(FBase, FRunId);
   TDirectory.CreateDirectory(TPath.Combine(FRoot, 'work'));
   TDirectory.CreateDirectory(TPath.Combine(FRoot, 'tmp'));
+  TFile.WriteAllText(TPath.Combine(FRoot, DLT_RUN_MARKER), FRunId); { REVFIX-166: what SweepStale recognises }
 end;
 
 destructor TDLTempRun.Destroy;
@@ -541,12 +547,25 @@ begin
   pExitCode:= if DeleteTree(Dir) then 0 else 1;
 end;
 
+{ True for a run-id name yyyymmdd-hhnnss-<pid> (NewRunId); backup-2024 or a tool's work-12345 is not one }
+function IsRunIdName(const pName: string): Boolean;
+const
+  DATE_LEN = 8;
+  TIME_END = 15; { the 0-based index of the second dash }
+begin
+  Result:= (Length(pName) > TIME_END + 1) and (pName[DATE_LEN + 1] = '-') and (pName[TIME_END + 1] = '-');
+  for var I: Integer:= 1 to Length(pName) do
+    if Result and (I <> DATE_LEN + 1) and (I <> TIME_END + 1) then Result:= CharInSet(pName[I], ['0'..'9']);
+end;
+
 class function TDLTemp.SweepStale(const pBase: string; pMinAgeSec: Integer): Integer;
 begin
   Result:= 0;
   if not TDirectory.Exists(pBase) then Exit;
   for var Dir: string in TDirectory.GetDirectories(pBase) do
   begin
+    { REVFIX-166: a shared DLTESTER_TEMP holds other folders that end in -<digits>; only a DLTester run root is ours }
+    if not IsRunIdName(ExtractFileName(Dir)) or not TFile.Exists(TPath.Combine(Dir, DLT_RUN_MARKER)) then Continue;
     var Pid: Cardinal:= PidOfRunName(ExtractFileName(Dir));
     if Pid = 0 then Continue; { not a run root }
     if (Pid = GetCurrentProcessId) or PidAlive(Pid) then Continue;
