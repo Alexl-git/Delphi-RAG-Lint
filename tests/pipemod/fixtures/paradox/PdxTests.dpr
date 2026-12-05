@@ -26,14 +26,17 @@ uses
 
 type
   TTestContext = class(TInterfacedObject, IPipeModContext)
+  private
+    FWarnings: TList<string>;
+    FLines: TList<string>;
   public
-    Warnings: TList<string>;
-    Lines: TList<string>;
     constructor Create;
     destructor Destroy; override;
     procedure Warning(const pCode, pMsg, pTable, pColumn: string);
     procedure Log(const pMsg: string);
     function Cancelled: Boolean;
+    property Warnings: TList<string> read FWarnings;
+    property Lines: TList<string> read FLines;
   end;
 
   TReadResult = record
@@ -52,14 +55,14 @@ var
 constructor TTestContext.Create;
 begin
   inherited Create;
-  Warnings := TList<string>.Create;
-  Lines := TList<string>.Create;
+  FWarnings := TList<string>.Create;
+  FLines := TList<string>.Create;
 end;
 
 destructor TTestContext.Destroy;
 begin
-  Lines.Free;
-  Warnings.Free;
+  FLines.Free;
+  FWarnings.Free;
   inherited;
 end;
 
@@ -183,7 +186,7 @@ function Hex(const pBytes: TBytes): string;
 begin
   Result := '';
   for var VByte in pBytes do
-    Result := Result + IntToHex(VByte, 2);
+    Result := Result + IntToHex(VByte, 2); // dl:ok concat-in-loop@fb03 -- test diagnostics of at most 256 bytes
 end;
 
 function Seq(pCount, pStart: Integer): TBytes;
@@ -352,10 +355,11 @@ begin
     VInfo.Columns[3].Native);
   Check('T06 A_BCD precision 32 scale 4', (VInfo.Columns[6].Precision = 32) and (VInfo.Columns[6].Scale = 4),
     Format('%d,%d %s', [VInfo.Columns[6].Precision, VInfo.Columns[6].Scale, VInfo.Columns[6].Native]));
-  Check('T06 natives of the blob family', (VInfo.Columns[11].Native = 'Memo') and
-    (VInfo.Columns[12].Native = 'Formatted Memo') and (VInfo.Columns[13].Native = 'Binary') and
-    (VInfo.Columns[14].Native = 'Graphic') and (VInfo.Columns[15].Native = 'OLE') and
-    (VInfo.Columns[16].Native = 'Bytes(8)') and (VInfo.Columns[16].Size = 8), VInfo.Columns[16].Native);
+  Check('T06 natives Memo / Formatted Memo / Binary', (VInfo.Columns[11].Native = 'Memo') and
+    (VInfo.Columns[12].Native = 'Formatted Memo') and (VInfo.Columns[13].Native = 'Binary'), VInfo.Columns[12].Native);
+  Check('T06 natives Graphic / OLE / Bytes(8)', (VInfo.Columns[14].Native = 'Graphic') and
+    (VInfo.Columns[15].Native = 'OLE') and (VInfo.Columns[16].Native = 'Bytes(8)') and (VInfo.Columns[16].Size = 8),
+    VInfo.Columns[16].Native);
   VInfo := VDriver.Describe('KEYLESS');
   Check('T07 KEYLESS has no key, 3 rows', (VInfo.Key = nil) and (VInfo.Rows = 3), IntToStr(VInfo.Rows));
   ExpectCode('T07 describe NOPE = E_NO_TABLE', E_NO_TABLE,
@@ -390,14 +394,15 @@ begin
   VRow := VRead.Rows[0];
   CheckInt('T08 r1 ID', VRow[0], 1);
   CheckText('T08 r1 A_ALPHA cp1252 e-acute', VRow[1], 'Alpha' + #$00E9 + ' x');
-  Check('T08 r1 A_NUMBER 3.25', (not VRow[2].IsNull) and (VRow[2].AsFloat = 3.25), FloatToStr(VRow[2].AsFloat));
+  Check('T08 r1 A_NUMBER 3.25', (not VRow[2].IsNull) and (VRow[2].AsFloat = 3.25), // dl:ok float-equality-comparison@c497 -- 3.25 is exact in binary; the read must be bit-exact
+    FloatToStr(VRow[2].AsFloat, TFormatSettings.Invariant));
   CheckText('T08 r1 A_MONEY 12.3400', VRow[3], '12.3400');
   CheckInt('T08 r1 A_SHORT', VRow[4], -123);
-  CheckInt('T08 r1 A_LONG', VRow[5], 123456789);
+  CheckInt('T08 r1 A_LONG', VRow[5], 123_456_789);
   CheckText('T08 r1 A_BCD', VRow[6], '1234.5678');
-  CheckStamp('T08 r1 A_DATE 2024-02-29', VRow[7], 738944, 0);
-  CheckStamp('T08 r1 A_TIME 13:45:30.250', VRow[8], 0, 495302500);
-  CheckStamp('T08 r1 A_TS 1999-12-31 23:59:59.500', VRow[9], 730118, 863995000);
+  CheckStamp('T08 r1 A_DATE 2024-02-29', VRow[7], 738_944, 0);
+  CheckStamp('T08 r1 A_TIME 13:45:30.250', VRow[8], 0, 495_302_500);
+  CheckStamp('T08 r1 A_TS 1999-12-31 23:59:59.500', VRow[9], 730_118, 863_995_000);
   CheckInt('T08 r1 A_BOOL true', VRow[10], 1);
   CheckBytes('T08 r1 A_MEMO utf-8', VRow[11], Utf8('memo line 1'#13#10'line 2 ' + #$00E9));
   CheckBytes('T08 r1 A_FMEMO raw', VRow[12], TEncoding.ASCII.GetBytes('{\rtf1 fixture}'));
@@ -415,15 +420,15 @@ begin
   VRow := VRead.Rows[2];
   CheckInt('T08 r3 ID', VRow[0], 3);
   CheckText('T08 r3 A_ALPHA full width', VRow[1], StringOfChar('Z', 20));
-  Check('T08 r3 A_NUMBER -1.5E300 (the double, bit-exact)', (not VRow[2].IsNull) and (VRow[2].AsFloat = NUMBER_EDGE),
-    FloatToStr(VRow[2].AsFloat));
+  Check('T08 r3 A_NUMBER -1.5E300 (the double, bit-exact)', (not VRow[2].IsNull) and (VRow[2].AsFloat = NUMBER_EDGE), // dl:ok float-equality-comparison@0a5b -- the stored double must come back bit-exact
+    FloatToStr(VRow[2].AsFloat, TFormatSettings.Invariant));
   CheckText('T08 r3 A_MONEY -0.0100', VRow[3], '-0.0100');
   CheckInt('T08 r3 A_SHORT max', VRow[4], 32767);
-  CheckInt('T08 r3 A_LONG -2147483647', VRow[5], -2147483647);
+  CheckInt('T08 r3 A_LONG -2147483647', VRow[5], -2_147_483_647);
   CheckText('T08 r3 A_BCD -0.0001', VRow[6], '-0.0001');
-  CheckStamp('T08 r3 A_DATE 1900-01-01', VRow[7], 693595, 0);
+  CheckStamp('T08 r3 A_DATE 1900-01-01', VRow[7], 693_595, 0);
   CheckStamp('T08 r3 A_TIME 00:00:01', VRow[8], 0, 10000);
-  CheckStamp('T08 r3 A_TS 2038-01-19 03:14:08', VRow[9], 744017, 116480000);
+  CheckStamp('T08 r3 A_TS 2038-01-19 03:14:08', VRow[9], 744_017, 116_480_000);
   CheckInt('T08 r3 A_BOOL false', VRow[10], 0);
   Check('T08 r3 A_MEMO written empty reads as NULL (BDE stores no empty memo)', VRow[11].IsNull,
     'null=' + BoolToStr(VRow[11].IsNull, True) + ' len=' + IntToStr(Length(VRow[11].AsBytes)));
@@ -445,7 +450,7 @@ begin
   VRead := ReadAll(VDriver, 'KEYLESS');
   VIds := '';
   for var VRow in VRead.Rows do
-    VIds := VIds + VRow[0].AsText;
+    VIds := VIds + VRow[0].AsText; // dl:ok concat-in-loop@a4bf -- three rows
   Check('T09 KEYLESS in physical order c,a,b', VIds = 'cab', VIds);
   ExpectCode('T09 KEYLESS order_by N (no index) = E_UNSUPPORTED', E_UNSUPPORTED,
     procedure
@@ -455,16 +460,16 @@ begin
   VRead := ReadAll(VDriver, 'ALLTYPES', ['A_LONG'], ['ID']);
   VIds := '';
   for var VRow in VRead.Rows do
-    VIds := VIds + IntToStr(VRow[0].AsInt);
+    VIds := VIds + IntToStr(VRow[0].AsInt); // dl:ok concat-in-loop@eb61 -- three rows
   Check('T10 ALLTYPES order_by A_LONG uses the secondary index A_LONG: blank first, then ascending (2,3,1)', VIds = '231', VIds);
   VRead := ReadAll(VDriver, 'ALLTYPES', ['ID'], ['ID']);
   VIds := '';
   for var VRow in VRead.Rows do
-    VIds := VIds + IntToStr(VRow[0].AsInt);
+    VIds := VIds + IntToStr(VRow[0].AsInt); // dl:ok concat-in-loop@eb61 -- three rows
   Check('T11 ALLTYPES order_by ID = primary order (1,2,3)', VIds = '123', VIds);
   VRead := ReadAll(VDriver, 'ALLTYPES', nil, ['A_LONG', 'ID']);
   Check('T18 a column subset is delivered in request order', (Length(VRead.Columns) = 2) and
-    (VRead.Columns[0].Name = 'A_LONG') and (VRead.Rows[0][0].AsInt = 123456789) and (VRead.Rows[0][1].AsInt = 1));
+    (VRead.Columns[0].Name = 'A_LONG') and (VRead.Rows[0][0].AsInt = 123_456_789) and (VRead.Rows[0][1].AsInt = 1));
   ExpectCode('T18 unknown column = E_NO_COLUMN', E_NO_COLUMN,
     procedure
     begin
@@ -542,6 +547,19 @@ begin
   Check('T15 PASSWD with the master password reads 2 rows', (Length(VRead.Rows) = 2) and
     (VRead.Rows[1][1].AsText = 'secret two'), IntToStr(Length(VRead.Rows)));
   VDriver.Close;
+  VDriver := NewDriver(VContext);
+  ExpectCode('T15 a password BDE refuses (16 characters) = E_OPEN at open, named', E_OPEN,
+    procedure
+    var
+      VConn: TJSONObject;
+    begin
+      VConn := Conn(['password', StringOfChar('x', 16)]);
+      try
+        VDriver.Open(VConn, False, JobIn(TPath.Combine(GTmpRoot, 'job-pw')));
+      finally
+        VConn.Free;
+      end;
+    end);
 end;
 
 procedure TestBlobRelease;
@@ -614,7 +632,7 @@ var
   VBefore, VAfter: string;
 begin
   VBefore := HashTree(GFixture);
-  Check('T00 the fixture copy holds tables', Pos('ALLTYPES.DB=', VBefore) > 0);
+  Check('T00 the fixture copy holds tables', VBefore.Contains('ALLTYPES.DB='));
   TestKindAndCaps;
   TestRefusals;
   TestOpenRefusals;

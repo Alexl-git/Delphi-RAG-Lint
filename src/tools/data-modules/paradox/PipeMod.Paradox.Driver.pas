@@ -101,8 +101,11 @@ type
   /// once another blob of the same record was opened after it (probed 2026-12-05), so a row's blobs open lazily, one
   /// at a time, and a blob reopened after another one continues at its own position.</summary>
   TPdxBlobSlot = class
+  private
+    FCurrent: TPdxBlob;
   public
-    Current: TPdxBlob;
+    /// <summary>The blob whose stream is open now (nil = none).</summary>
+    property Current: TPdxBlob read FCurrent write FCurrent;
   end;
 
   /// <summary>A blob of the current row, opened on its first Read; Release (at the next ReadRow / EndRead) ends it.</summary>
@@ -122,7 +125,7 @@ type
     function Read(var pBuffer; pCount: Integer): Integer;
   end;
 
-  TParadoxDriver = class(TInterfacedObject, IPipeModDriver)
+  TParadoxDriver = class(TInterfacedObject, IPipeModDriver) // dl:ok god-class@e68d, high-response@e68d -- REVIEWED 2026-12-05: IPipeModDriver alone has 17 methods (the protocol verbs); the rest are the value readers of one BDE cursor
   private
     FContext: IPipeModContext;
     FBdeKey: string;
@@ -356,9 +359,7 @@ begin
     FSession.PrivateDir := TPath.Combine(FTmpDir, PRIVATE_SUBDIR);
     FSession.NetFileDir := VNetDir;
     FSession.OnPassword := SessionPassword;
-    FSession.Open;
-    if VPassword <> '' then
-      FSession.AddPassword(VPassword);
+    FSession.Open; // dl:ok dataset-open-without-close@5486 -- the session lives from Open to Close of the connection (Close frees it); the except below frees it on a failed open
   except
     on E: Exception do
     begin
@@ -368,6 +369,18 @@ begin
         .WithNative(E.Message);
     end;
   end;
+  if VPassword <> '' then
+    try
+      FSession.AddPassword(VPassword);
+    except
+      on E: Exception do
+      begin
+        FreeAndNil(FSession);
+        DropOwnTmpDir;
+        raise EPipeModError.CreateCode(E_OPEN, 'paradox: BDE refused the conn "password" (a Paradox password has ' +
+          'at most 15 characters; see native)').WithNative(E.Message);
+      end;
+    end;
   FContext.Log(Format('paradox: BDE %s, directory %s; no snapshot -- the directory must not be written to while ' +
     'it is read', [VDll, FDirectory]));
   Result := Default(TPipeModOpenInfo);
@@ -420,7 +433,7 @@ begin
     Result.ReadOnly := True;
     Result.Exclusive := False;
     try
-      Result.Open;
+      Result.Open; // dl:ok dataset-open-without-close@f8d5 -- returns the OPEN table: every caller frees it in its finally; the outer except frees it on a failed open
     except
       on E: EPipeModError do
         raise;
@@ -704,7 +717,7 @@ begin
   for var VDigits := FLOAT_MIN_DIGITS to FLOAT_MAX_DIGITS do
   begin
     Result := FloatToStrF(pValue, ffGeneral, VDigits, 0, TFormatSettings.Invariant);
-    if StrToFloat(Result, TFormatSettings.Invariant) = pValue then
+    if StrToFloat(Result, TFormatSettings.Invariant) = pValue then // dl:ok float-equality-comparison@1871 -- the bit-exact round trip IS the test
       Exit;
   end;
 end;
@@ -743,7 +756,7 @@ begin
           VCurrency := VMoney;
           VBack := VCurrency;
           // exact on purpose: the 4-decimal form is used only when it reads back to the very same double
-          if VBack = VMoney then // dl:ok float-equality-comparison -- bit-exact round trip is the test
+          if VBack = VMoney then // dl:ok float-equality-comparison@aca6 -- bit-exact round trip is the test
             Exit(TPipeModValue.OfText(CurrToStrF(VCurrency, ffFixed, MONEY_SCALE, TFormatSettings.Invariant)));
         end;
         if not FColumns[pIndex].MoneyWarned then

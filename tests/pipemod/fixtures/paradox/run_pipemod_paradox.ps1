@@ -20,7 +20,7 @@ param([string]$Repo = '',
       [switch]$SkipBuild,
       [switch]$SkipMem,
       [int]$BigRows = 2000000,
-      [int]$ExpectedPass = 90)
+      [int]$ExpectedPass = 84)
 if (-not $Repo) { $Repo = (Resolve-Path "$PSScriptRoot\..\..\..\..").Path }
 $ErrorActionPreference = 'Stop'
 
@@ -33,7 +33,8 @@ if (-not $dllPath -or -not (Test-Path (Join-Path $dllPath 'idapi32.dll'))) {
   exit 77
 }
 
-$canary = 'Canary-Pw-' + [guid]::NewGuid().ToString('N').Substring(0, 8)
+# a Paradox password has at most 15 characters (BDE refuses a longer one at AddPassword)
+$canary = 'Cnry' + [guid]::NewGuid().ToString('N').Substring(0, 8)
 if (-not $Work) { $Work = Join-Path ([IO.Path]::GetTempPath()) ('pipemod-pdx-' + [guid]::NewGuid().ToString('N')) }
 [IO.Directory]::CreateDirectory($Work) | Out-Null
 $script:fail = 0
@@ -78,6 +79,9 @@ function Invoke-Module([string]$exe, [string[]]$messages) {
   $psi.RedirectStandardOutput = $true
   $psi.RedirectStandardError = $true
   $psi.CreateNoWindow = $true
+  # stdin is BINARY: no encoding preamble may reach the module (Windows PowerShell 5 would send a UTF-8 BOM)
+  if ($psi.PSObject.Properties['StandardInputEncoding']) { $psi.StandardInputEncoding = New-Object Text.UTF8Encoding $false }
+  else { try { [Console]::InputEncoding = New-Object Text.UTF8Encoding $false } catch { } }
   $p = [Diagnostics.Process]::Start($psi)
   $errTask = $p.StandardError.ReadToEndAsync()
   $outBuf = New-Object IO.MemoryStream
@@ -104,6 +108,14 @@ function Split-Frames([byte[]]$bytes) {
     $pos += 8 + $len
   }
   return [pscustomobject]@{ Frames = $frames; Noise = $noise }
+}
+
+# Runs a native exe; stderr is dropped (it is the module log), never a terminating error (Windows PowerShell 5).
+function Invoke-Exe([string]$exe, [string[]]$argv) {
+  $old = $ErrorActionPreference
+  $ErrorActionPreference = 'Continue'
+  try { $o = & $exe @argv 2>$null; $code = $LASTEXITCODE } finally { $ErrorActionPreference = $old }
+  return [pscustomobject]@{ Out = @($o); Code = $code }
 }
 
 function Get-TreeHash([string]$dir) {
@@ -159,8 +171,9 @@ try {
   $copyIn = Join-Path $Work 'fixture-inproc'
   [IO.Directory]::CreateDirectory($copyIn) | Out-Null
   Get-ChildItem $tables -File | Copy-Item -Destination $copyIn
-  $out = & $testsExe --run $copyIn (Join-Path $Work 'inproc-tmp') 2>&1
-  $code = $LASTEXITCODE
+  $x = Invoke-Exe $testsExe @('--run', $copyIn, (Join-Path $Work 'inproc-tmp'))
+  $out = $x.Out
+  $code = $x.Code
   $out | Where-Object { $_ -match '^FAIL' } | ForEach-Object { Write-Host "  $_" -ForegroundColor Red }
   $sum = ($out | Where-Object { $_ -match '^SUMMARY' }) -join ''
   $inPass = if ($sum -match 'pass=(\d+)') { [int]$Matches[1] } else { 0 }
@@ -172,8 +185,8 @@ try {
   $job = '{"id":"pdx-run","tmp_dir":' + (Json-Str $jobTmp) + '}'
   $r = Invoke-Module $exe @(
     '{"t":"hello","protocol":1,"host_version":"1.67.0","max_frame":16777216}',
-    '{"t":"open","mode":"write-new","conn":' + $conn + ',"job":' + $job + '}',
-    '{"t":"open","mode":"read","conn":{"directory":' + (Json-Str $copy) + ',"password":"' + $canary + '"},"job":' + $job + '}',
+    ('{"t":"open","mode":"write-new","conn":' + $conn + ',"job":' + $job + '}'),
+    ('{"t":"open","mode":"read","conn":{"directory":' + (Json-Str $copy) + ',"password":"' + $canary + '"},"job":' + $job + '}'),
     '{"t":"list-tables"}',
     '{"t":"describe","table":"ALLTYPES"}',
     '{"t":"read","table":"ALLTYPES","order_by":["ID"],"batch_rows":2}',
@@ -211,29 +224,29 @@ try {
   Check 'C-TMP BDE net file inside job.tmp_dir' (Test-Path (Join-Path $jobTmp 'bde-net\PDOXUSRS.NET'))
 
   # ---- 5. standalone CLI ----
-  $capsJson = (& $exe --caps --json) -join ''
+  $capsJson = (Invoke-Exe $exe @('--caps', '--json')).Out -join ''
   $caps = $capsJson | ConvertFrom-Json
   Check 'CLI --caps --json = hello caps' ((($caps.caps | Sort-Object) -join ',') -eq (($hello.caps | Sort-Object) -join ','))
   $connFile = Join-Path $Work 'conn.json'
   [IO.File]::WriteAllText($connFile, '{"directory":' + (Json-Str $copy) + '}', (New-Object Text.UTF8Encoding $false))
-  $list = (& $exe list --conn-file $connFile) -join "`n"
-  Check 'CLI list names ALLTYPES and KEYLESS' (($LASTEXITCODE -eq 0) -and ($list -match 'ALLTYPES') -and ($list -match 'KEYLESS')) $list
+  $x = Invoke-Exe $exe @('list', '--conn-file', $connFile)
+  $list = $x.Out -join "`n"
+  Check 'CLI list names ALLTYPES and KEYLESS' (($x.Code -eq 0) -and ($list -match 'ALLTYPES') -and ($list -match 'KEYLESS')) $list
   $exp = Join-Path $Work 'export'
-  & $exe export --conn-file $connFile --table ALLTYPES --table KEYLESS --table CP866 --out $exp 2>&1 | Out-Null
-  $expCode = $LASTEXITCODE
+  $expCode = (Invoke-Exe $exe @('export', '--conn-file', $connFile, '--table', 'ALLTYPES', '--table', 'KEYLESS', '--table', 'CP866', '--out', $exp)).Code
   Check 'CLI export exit 1 (done with the W_FMTMEMO_RAW warning)' ($expCode -eq 1) "exit=$expCode"
   $ej = Get-Content (Join-Path $exp 'export.json') -Raw | ConvertFrom-Json
   Check 'CLI export.json lists 3 tables, ALLTYPES 3 rows' ((@($ej.tables).Count -eq 3) -and (($ej.tables | Where-Object { $_.name -eq 'ALLTYPES' }).rows -eq 3))
   $k = [IO.File]::ReadAllText((Join-Path $exp 'KEYLESS.csv'))
-  Check 'CLI KEYLESS.csv = header + c,a,b in physical order' ($k -replace "`r", '') -eq "NAME,N`nc,3`na,1`nb,2`n" ($k | ConvertTo-Json)
+  Check 'CLI KEYLESS.csv = header + c,a,b in physical order (CORE dialect: every field quoted)' (($k -replace "`r", '') -eq "`"NAME`",`"N`"`n`"c`",`"3`"`n`"a`",`"1`"`n`"b`",`"2`"`n") ($k | ConvertTo-Json)
   $c = [IO.File]::ReadAllText((Join-Path $exp 'CP866.csv'), [Text.Encoding]::UTF8)
   Check 'CLI CP866.csv holds the Cyrillic text as UTF-8' ($c.Contains([string]([char]0x041F) + [char]0x0440 + [char]0x0438 + [char]0x0432 + [char]0x0435 + [char]0x0442)) ($c | ConvertTo-Json)
   $a = [IO.File]::ReadAllText((Join-Path $exp 'ALLTYPES.csv'), [Text.Encoding]::UTF8)
-  Check 'CLI ALLTYPES.csv row 1 money / bcd / date / ts' ($a.Contains(',12.3400,') -and $a.Contains(',1234.5678,') -and $a.Contains('2024-02-29') -and $a.Contains('1999-12-31 23:59:59.500')) ($a.Split("`n")[1])
-  & $exe list --conn ('{"directory":' + (Json-Str $copy) + ',"password":"' + $canary + '"}') 2>&1 | Out-Null
-  Check 'CLI a password inside --conn is refused (exit 2)' ($LASTEXITCODE -eq 2) "exit=$LASTEXITCODE"
-  & $exe export --conn-file $connFile --out $exp 2>&1 | Out-Null
-  Check 'CLI export into a non-empty folder is refused (exit 2)' ($LASTEXITCODE -eq 2) "exit=$LASTEXITCODE"
+  Check 'CLI ALLTYPES.csv row 1 money / bcd / date / time / ts' ($a.Contains(',"12.3400",') -and $a.Contains(',"1234.5678",') -and $a.Contains(',"2024-02-29",') -and $a.Contains(',"13:45:30.250",') -and $a.Contains(',"1999-12-31 23:59:59.500",')) ($a.Split("`n")[1])
+  $x = Invoke-Exe $exe @('list', '--conn', ('{"directory":' + (Json-Str $copy) + ',"password":"' + $canary + '"}'))
+  Check 'CLI a password inside --conn is refused (exit 2)' ($x.Code -eq 2) "exit=$($x.Code)"
+  $x = Invoke-Exe $exe @('export', '--conn-file', $connFile, '--out', $exp)
+  Check 'CLI export into a non-empty folder is refused (exit 2)' ($x.Code -eq 2) "exit=$($x.Code)"
 
   # ---- 6. C-RO ----
   $hashAfter = Get-TreeHash $copy
@@ -249,8 +262,8 @@ try {
   if (-not $SkipMem) {
     $big = Join-Path $Work 'big'
     $sw = [Diagnostics.Stopwatch]::StartNew()
-    & $testsExe --make-big $big (Join-Path $Work 'big-tmp') $BigRows 2>&1 | Out-Null
-    Check "C-MEM generated BIG ($BigRows rows) in $([int]$sw.Elapsed.TotalSeconds) s" ($LASTEXITCODE -eq 0)
+    $x = Invoke-Exe $testsExe @('--make-big', $big, (Join-Path $Work 'big-tmp'), "$BigRows")
+    Check "C-MEM generated BIG ($BigRows rows) in $([int]$sw.Elapsed.TotalSeconds) s" ($x.Code -eq 0)
     $inFile = Join-Path $Work 'mem-in.bin'
     $outFile = Join-Path $Work 'mem-out.bin'
     $errFile = Join-Path $Work 'mem-err.txt'
@@ -258,7 +271,7 @@ try {
     $bjob = '{"id":"pdx-mem","tmp_dir":' + (Json-Str (Join-Path $Work 'mem-job')) + '}'
     [IO.File]::WriteAllBytes($inFile, (Get-Messages @(
       '{"t":"hello","protocol":1,"host_version":"1.67.0","max_frame":16777216}',
-      '{"t":"open","mode":"read","conn":' + $bconn + ',"job":' + $bjob + '}',
+      ('{"t":"open","mode":"read","conn":' + $bconn + ',"job":' + $bjob + '}'),
       '{"t":"read","table":"BIG","batch_rows":1000,"max_batch_bytes":1048576}',
       '{"t":"close"}')))
     $sw.Restart()

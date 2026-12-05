@@ -23,12 +23,13 @@ uses
 
 const
   /// <summary>Master password of the PASSWD fixture table (a test literal, not a credential).</summary>
-  PDX_FIXTURE_PASSWORD = 'Fixture-Pw-1'; // dl:ok hardcoded-credential -- the documented password of a generated test table, not a secret
+  PDX_FIXTURE_PASSWORD = 'Fixture-Pw-1'; // dl:ok hardcoded-credential@b578 -- the documented password of a generated test table, not a secret
 
 /// <summary>Creates the fixture table set in a new or empty folder.</summary>
 /// <param name="pDir">Target folder; created when missing; must hold no *.db file.</param>
 /// <param name="pTmpDir">Folder for the BDE private / net files of this run (created when missing).</param>
-/// <exception cref="Exception">The folder already holds a table, or BDE refuses.</exception>
+/// <exception cref="EArgumentException">The folder already holds a table.</exception>
+/// <exception cref="EDatabaseError">BDE refuses a step (the message names the column).</exception>
 procedure PdxMakeFixture(const pDir, pTmpDir: string);
 
 /// <summary>Creates the keyless BIG table (ID Long, NAME Alpha 16, N Number) with pRows rows for C-MEM.</summary>
@@ -272,7 +273,7 @@ begin
   FSession.SessionName := VName;
   FSession.PrivateDir := TPath.Combine(pTmpDir, 'priv');
   FSession.NetFileDir := TPath.Combine(pTmpDir, 'net');
-  FSession.Open;
+  FSession.Open; // dl:ok dataset-open-without-close@5486 -- the maker's session lives until Destroy frees it
   FDatabase := TDatabase.Create(nil);
   FDatabase.SessionName := VName;
   FDatabase.DatabaseName := VName + 'Db';
@@ -330,7 +331,7 @@ begin
     Step('A_NUMBER', procedure begin VTable.FieldByName('A_NUMBER').AsFloat := 3.25; end);
     Step('A_MONEY', procedure begin VTable.FieldByName('A_MONEY').AsCurrency := 12.34; end);
     Step('A_SHORT', procedure begin VTable.FieldByName('A_SHORT').AsInteger := -123; end);
-    Step('A_LONG', procedure begin VTable.FieldByName('A_LONG').AsInteger := 123456789; end);
+    Step('A_LONG', procedure begin VTable.FieldByName('A_LONG').AsInteger := 123_456_789; end);
     Step('A_BCD', procedure begin PutBcd(VTable.FieldByName('A_BCD'), '1234.5678'); end);
     Step('A_DATE', procedure begin VTable.FieldByName('A_DATE').AsDateTime := EncodeDate(2024, 2, 29); end);
     Step('A_TIME', procedure begin VTable.FieldByName('A_TIME').AsDateTime := EncodeTime(13, 45, 30, 250); end);
@@ -497,7 +498,7 @@ var
   VMaker: TPdxMaker;
 begin
   if TDirectory.Exists(pDir) and (Length(TDirectory.GetFiles(pDir, '*.db')) > 0) then
-    raise Exception.CreateFmt('%s already holds tables: the fixture is made into a NEW folder only', [pDir]);
+    raise EArgumentException.CreateFmt('%s already holds tables: the fixture is made into a NEW folder only', [pDir]);
   VMaker := TPdxMaker.Create(pDir, pTmpDir);
   try
     VMaker.MakeAllTypes;
@@ -516,7 +517,7 @@ var
   VMaker: TPdxMaker;
 begin
   if TFile.Exists(TPath.Combine(pDir, 'BIG.DB')) then
-    raise Exception.CreateFmt('%s already holds BIG.DB', [pDir]);
+    raise EArgumentException.CreateFmt('%s already holds BIG.DB', [pDir]);
   VMaker := TPdxMaker.Create(pDir, pTmpDir);
   try
     VMaker.MakeBig(pRows);
