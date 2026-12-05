@@ -834,6 +834,80 @@ begin
     Writeln('PROFILE build FAILED: ', vResult.Failed);
 end;
 
+{ The wire codec alone on BULK-shaped rows (ID i32, N dec, D f64, TS ts, S text, C text, B bool): how much of the sink
+  module's time the batch encode (source module) and decode (sink module) can explain. }
+procedure ProfileCodec(pRows: Integer);
+const
+  BATCH = 1000;
+  WIRES: array[0..6] of TPipeModWireType = (pwI32, pwDec, pwF64, pwTs, pwText, pwText, pwBool);
+  DAY0 = 20454;
+  SEVEN = 7.0;
+  THREE = 3.0;
+  LETTERS = 26;
+  CHARS = 1000;
+var
+  vColumns: TArray<TPipeModColumn>;
+  vRow: TPipeModRow;
+  vWriter: TPipeModBatchWriter;
+  vReader: TPipeModBatchReader;
+  vPayloads: TArray<TBytes>;
+  vEncode, vDecode: TStopwatch;
+  vDecoded: Int64;
+begin
+  vColumns := nil;
+  for var i := 0 to High(WIRES) do
+  begin
+    var vColumn := Default(TPipeModColumn);
+    vColumn.Name := 'C' + IntToStr(i);
+    vColumn.Wire := WIRES[i];
+    vColumn.Nullable := True;
+    vColumns := vColumns + [vColumn];
+  end;
+  SetLength(vRow, Length(WIRES));
+  vPayloads := nil;
+  vWriter := TPipeModBatchWriter.Create(vColumns);
+  try
+    vEncode := TStopwatch.StartNew;
+    vWriter.Start(0);
+    for var r := 1 to pRows do
+    begin
+      vRow[0] := TPipeModValue.OfInt(r);
+      vRow[1] := TPipeModValue.OfText(FormatFloat('0.0000', r / SEVEN, TFormatSettings.Invariant));
+      vRow[2] := TPipeModValue.OfFloat(r / THREE);
+      vRow[3] := TPipeModValue.OfStamp(DAY0, Cardinal(r));
+      vRow[4] := TPipeModValue.OfText('row ' + IntToStr(r) + ' ' + Char(Ord('A') + r mod LETTERS));
+      vRow[5] := TPipeModValue.OfText(IntToStr(r mod CHARS));
+      vRow[6] := TPipeModValue.OfInt(Ord(r mod 2 = 0));
+      vWriter.AddRow(vRow);
+      if Integer(vWriter.RowCount) >= BATCH then
+      begin
+        vPayloads := vPayloads + [vWriter.Payload];
+        vWriter.Start(vWriter.Batch + 1);
+      end;
+    end;
+    if vWriter.RowCount > 0 then
+      vPayloads := vPayloads + [vWriter.Payload];
+    vEncode.Stop;
+  finally
+    vWriter.Free;
+  end;
+  vDecoded := 0;
+  vReader := TPipeModBatchReader.Create(vColumns);
+  try
+    vDecode := TStopwatch.StartNew;
+    for var vPayload in vPayloads do
+    begin
+      vReader.Decode(vPayload);
+      Inc(vDecoded, Length(vReader.Rows));
+    end;
+    vDecode.Stop;
+  finally
+    vReader.Free;
+  end;
+  Writeln(Format('PROFILE codec rows=%d decoded=%d encode_ms=%d decode_ms=%d', [pRows, vDecoded,
+    vEncode.ElapsedMilliseconds, vDecode.ElapsedMilliseconds]));
+end;
+
 procedure ProfileRegen(pRows: Integer);
 const
   REPEATS = 2;
@@ -890,7 +964,10 @@ begin
         GFbLink := TFDPhysFBDriverLink.Create(nil);
         GFbLink.VendorLib := TPath.Combine(vEmbed, 'fbclient.dll');
         if GetEnvironmentVariable('DL_TEST_FB_PROFILE') <> '' then
-          ProfileRegen(StrToIntDef(GetEnvironmentVariable('DL_TEST_FB_PROFILE'), PARITY_ROWS))
+        begin
+          ProfileCodec(StrToIntDef(GetEnvironmentVariable('DL_TEST_FB_PROFILE'), PARITY_ROWS));
+          ProfileRegen(StrToIntDef(GetEnvironmentVariable('DL_TEST_FB_PROFILE'), PARITY_ROWS));
+        end
         else
         begin
           TestModule;
