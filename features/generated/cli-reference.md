@@ -481,6 +481,32 @@ Described in:
 * [Cycles fix (mechanical, compile-gated)](../../docs/wiki/Circular-Uses-Report-cycles-fix-plan.md)
 * [Cycles fix through recipe R3 (hub surface, compile-gated)](../../docs/wiki/Circular-Uses-Report-cycles-fix-plan.md)
 
+### data
+
+Lists, probes and drives the plug-in data modules (`dl-data-<kind>.exe`, protocol dl-data 1): list the tables of a source, export them to a NEW folder of CSV files in journaled batches of 1000 rows, resume an interrupted export, discard a job-owned folder.
+
+```text
+drag-lint data modules|probe|list|export|resume|discard [--kind <k>] [--conn-file <file.json> | --conn-env <VAR>] [--password-stdin] [--table <T>[,...]]... [--describe <table>] [--out <new folder>] [--job-dir <folder>] [--batch-rows N] [--timeouts <name=ms,...>] [--apply] [--verbose] [--json]
+```
+
+| Flag | Argument | Meaning | Default |
+| --- | --- | --- | --- |
+| `--kind` | `<k>` |  |  |
+| `--conn-file` | `<file.json>` |  |  |
+| `--conn-env` | `<VAR>` |  |  |
+| `--password-stdin` |  |  |  |
+| `--table` | `<T>[,...]` |  |  |
+| `--describe` | `<table>` |  |  |
+| `--out` | `<new folder>` |  |  |
+| `--job-dir` | `<folder>` |  |  |
+| `--batch-rows` | `N` |  |  |
+| `--timeouts` | `<name=ms,...>` |  |  |
+| `--apply` |  |  |  |
+| `--verbose` |  |  |  |
+| `--json` |  |  |  |
+
+Described in [data (plug-in data modules)](../../docs/wiki/data-modules.md).
+
 ### deps-report
 
 Produces a third-party dependency rollup from an index: which external units/libraries an indexed codebase depends on.

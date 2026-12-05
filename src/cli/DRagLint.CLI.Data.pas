@@ -93,7 +93,7 @@ const
   EXIT_OK = 0;
   EXIT_USAGE = 2;
   EXIT_UNKNOWN_FLAG = 3;
-  KEY_PASSWORD = 'password';
+  KEY_PASSWORD = 'password';  // dl:ok hardcoded-credential@0c32 -- REVIEWED 2026-12-05 v167 PIPEMOD-HOST: the KEY NAME of the connection object the password from --password-stdin is stored under, not a secret
   E_USAGE = 'E_USAGE';
   E_CONN = 'E_CONN';
   CHAIN_SHOWN = 16;
@@ -292,12 +292,13 @@ begin
     ErrLine(Format('data: REFUSED %s %s: %s', [pInfo.Code, pKind, pInfo.Reason]));
 end;
 
+{ Prints pObject as one JSON line and FREES it: the object is owned by this call. }
 function JsonOut(pObject: TJSONObject): Integer;
 begin
   try
     Writeln(pObject.ToJSON);
   finally
-    pObject.Free;
+    pObject.Free;  // dl:ok free-of-parameter@475b -- REVIEWED 2026-12-05 v167 PIPEMOD-HOST: JsonOut takes ownership of the object it prints (documented contract; every caller passes a fresh object)
   end;
   Result := EXIT_OK;
 end;

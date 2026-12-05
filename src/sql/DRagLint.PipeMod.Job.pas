@@ -283,6 +283,7 @@ type
     procedure OpenJobFiles(pCreate: Boolean);
     procedure WriteJobFile(const pStatus: string);
     function Finish: TPmExportResult;
+    function SinkRows(const pTable: string): Int64;
   public
     /// <summary>Prepares a run.</summary>
     /// <param name="pOptions">What to do; the Conn object must outlive the run.</param>
@@ -1268,6 +1269,19 @@ begin
   end;
 end;
 
+function TPmExportJob.SinkRows(const pTable: string): Int64;
+begin
+  try
+    Result := FSink.Count(pTable);
+  except
+    on E: EPipeModError do
+      if E.Code = E_NO_TABLE then
+        Result := 0 { begun, nothing reached the sink yet }
+      else
+        raise;
+  end;
+end;
+
 function TPmExportJob.Finish: TPmExportResult;
 var
   VClients: TArray<TPipeModClient>;
@@ -1419,16 +1433,7 @@ begin
         raise EPipeModError.CreateCode(E_SOURCE_CHANGED, Format('source changed since the interrupted run -- discard ' +
           'the target and build again (rows %d then, %d now)', [VState.SourceRows, VNow])).At(VTable, '', -1, -1);
       VDeterministic := PmHasCap(FSource.Caps, PM_CAP_ORDER_BY) and (VInfos[i].Key <> nil);
-      VHave := 0;
-      try
-        VHave := FSink.Count(VTable);
-      except
-        on E: EPipeModError do
-          if E.Code = E_NO_TABLE then
-            VHave := 0 { begun, nothing reached the sink yet }
-          else
-            raise;
-      end;
+      VHave := SinkRows(VTable);
       VReason := '';
       if VState.RowsTotal = 0 then
         VReason := 'no-batch-committed'

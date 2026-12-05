@@ -928,7 +928,7 @@ begin
     pMsg.AddPair('id', TJSONNumber.Create(Result));
     FProcess.Send(PM_FRAME_CONTROL, PmJsonBytes(pMsg));
   finally
-    pMsg.Free;
+    pMsg.Free;  // dl:ok free-of-parameter@bb89 -- REVIEWED 2026-12-05 v167 PIPEMOD-HOST: Post / Request own the request object by contract (DocInsight: OWNED, freed here); callers pass PmMessage(...) fresh
   end;
 end;
 
