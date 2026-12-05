@@ -811,7 +811,7 @@ end;
 function HeaderOptionIsText(const AValue: string): Boolean;
 begin
   var Lead: string:= TrimLeft(AValue);
-  Result:= (Pos(#10, AValue) > 0) or (Pos(#13, AValue) > 0)
+  Result:= AValue.Contains(#10) or AValue.Contains(#13)
     or StartsStr('{', Lead) or StartsStr('(*', Lead) or StartsStr('//', Lead);
 end;
 

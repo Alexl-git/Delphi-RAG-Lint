@@ -43,7 +43,7 @@ A finding is placed on the line of the property or object in the .dfm.
 * **dfm-hint-inactive**: a `Hint` that is not empty, on a control whose own or an ancestor's `ParentShowHint = False` has no
   `ShowHint = True`. Silent when the unit writes `ShowHint :=` or installs `OnHint` / `OnShowHint`, and for menu items, actions and fields.
 * **disallowed-dfm-property default**: in-memory tables, client datasets and grid views are skipped. When the project's own
-  `dfm:` table already names the property (`Connected` or `Active`), the project entry decides and the default adds nothing.
+  policy table (`disallowed.dfm_properties`, or a `dfm:` entry of `disallowed.names`) already names the property (`Connected` or `Active`), the project entry decides and the default adds nothing.
 
 ## Measured
 

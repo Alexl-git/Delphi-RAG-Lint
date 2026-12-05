@@ -91,7 +91,7 @@ const
 /// <summary>Writes AJson as the config file AName inside ADir and returns its path.</summary>
 function WriteCfg(const ADir, AName, AJson: string): string;
 begin
-  ForceDirectories(ADir);
+  TDirectory.CreateDirectory(ADir);
   Result:= TPath.Combine(ADir, AName);
   TFile.WriteAllText(Result, AJson, TEncoding.ASCII);
 end;
@@ -99,7 +99,7 @@ end;
 /// <summary>Writes a minimal unit AName.pas into ADir, preceded by AHeader (may be empty).</summary>
 function WriteUnit(const ADir, AName, AHeader: string): string;
 begin
-  ForceDirectories(ADir);
+  TDirectory.CreateDirectory(ADir);
   Result:= TPath.Combine(ADir, AName + '.pas');
   TDLWorkDir.WriteAsciiCrlf(Result, AHeader + Format(BODY, [AName]));
 end;
@@ -134,7 +134,7 @@ end;
 /// <summary>Copies PolicyForm.pas + .dfm into ADir and returns the unit path.</summary>
 function CopyPolicyForm(const ADir: string): string;
 begin
-  ForceDirectories(ADir);
+  TDirectory.CreateDirectory(ADir);
   Result:= TDLWorkDir.CopyInto(TDLPaths.Repo(POLICY_DIR + '\PolicyForm.pas'), ADir);
   TDLWorkDir.CopyInto(TDLPaths.Repo(POLICY_DIR + '\PolicyForm.dfm'), ADir);
 end;
@@ -252,7 +252,7 @@ end;
 procedure TDLLintConfigStringsTest.HeaderKeyPathRelativeToConfig;
 begin
   var CfgDir: string:= TPath.Combine(FWork, 'cfg');
-  ForceDirectories(CfgDir);
+  TDirectory.CreateDirectory(CfgDir);
   TDLWorkDir.WriteAsciiCrlf(TPath.Combine(CfgDir, 'acme-header.txt'), HDR_LINE1 + #13#10 + HDR_LINE2 + #13#10);
   var F: TDLFindings:= LintJson(WriteUnit(TPath.Combine(FWork, 'src'), 'HdrDiff', HDR_LINE1 + #13#10 + '  Licence: public }'#13#10),
     WriteCfg(CfgDir, 'c.json', '{"header": "acme-header.txt"}'), ['--enable', RULE_HEADER]);
@@ -263,7 +263,7 @@ end;
 procedure TDLLintConfigStringsTest.HeaderKeyBeatsTemplateFile;
 begin
   var Src: string:= TPath.Combine(FWork, 'src');
-  ForceDirectories(Src);
+  TDirectory.CreateDirectory(Src);
   TDLWorkDir.WriteAsciiCrlf(TPath.Combine(Src, 'drag-lint-header.txt'), '{ Other Corp }'#13#10);
   var F: TDLFindings:= LintJson(WriteUnit(Src, 'HdrOk', HDR_LINE1 + #13#10 + HDR_LINE2 + #13#10),
     WriteCfg(FWork, 'c.json', '{"header": ' + HDR_KEY_JSON + '}'), ['--enable', RULE_HEADER]);
@@ -274,7 +274,7 @@ end;
 procedure TDLLintConfigStringsTest.HeaderFileFallbackStillWorks;
 begin
   var Src: string:= TPath.Combine(FWork, 'src');
-  ForceDirectories(Src);
+  TDirectory.CreateDirectory(Src);
   TDLWorkDir.WriteAsciiCrlf(TPath.Combine(Src, 'drag-lint-header.txt'), HDR_LINE1 + #13#10 + HDR_LINE2 + #13#10);
   var F: TDLFindings:= LintJson(WriteUnit(Src, 'HdrMiss', ''), WriteCfg(FWork, 'c.json', '{}'),
     ['--enable', RULE_HEADER]);
@@ -314,7 +314,8 @@ begin
   var F: TDLFindings:= LintJson(CopyPolicyForm(TPath.Combine(FWork, 'src')), WriteCfg(FWork, 'c.json',
     '{"disallowed": {"dfm_properties": [{"name": "TFDConnection.Connected=False", "except": ["*PolicyForm*"]}]}}'),
     ['--rule', RULE_DFM]);
-  Assert.IsTrue(F.Has(RULE_DFM, LINE_CONN_ON), 'positive control: the default still fires: ' + F.Summary);
+  { positive control: the run reports (the Active default; the project owns Connected, so that default yields) }
+  Assert.IsTrue(F.Has(RULE_DFM, LINE_QRY_ON), 'positive control: the Active default still fires: ' + F.Summary);
   Assert.IsFalse(F.Has(RULE_DFM, LINE_CONN_OFF), 'exempt file: ' + F.Summary);
 end;
 
