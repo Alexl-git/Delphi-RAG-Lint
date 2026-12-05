@@ -49,6 +49,7 @@ type
     FKind: string;
     FKeyedTable: string;
     FBlobTable: string;
+    FHugeBlobTable: string;
     FBigTable: string;
     FNoKeyTable: string;
     FEmptyTable: string;
@@ -98,6 +99,9 @@ type
     property KeyedTable: string read FKeyedTable write FKeyedTable;
     /// <summary>Table with blob values above the inline limit ('' = none).</summary>
     property BlobTable: string read FBlobTable write FBlobTable;
+    /// <summary>Table with ONE blob larger than the C-MEM bound ('' = none): a module that holds a blob whole
+    /// cannot pass C-MEM on it (v167 TAILS167B B2).</summary>
+    property HugeBlobTable: string read FHugeBlobTable write FHugeBlobTable;
     /// <summary>Big table for cancel and memory checks ('' = none).</summary>
     property BigTable: string read FBigTable write FBigTable;
     /// <summary>Table without a key ('' = none).</summary>
@@ -137,7 +141,7 @@ type
     /// <summary>Creates the descriptor.</summary>
     /// <param name="pBigRows">Rows of the generated BIG table.</param>
     constructor Create(pBigRows: Int64);
-    /// <summary>Writes TYPES.csv, NOKEY.csv, EMPTY.csv, BIGBLOB.csv, BIG.csv and export.json.</summary>
+    /// <summary>Writes TYPES.csv, NOKEY.csv, EMPTY.csv, BIGBLOB.csv, HUGEBLOB.csv, BIG.csv and export.json.</summary>
     /// <param name="pDir">A new folder.</param>
     procedure Prepare(const pDir: string); override;
     /// <inheritdoc/>
@@ -196,6 +200,10 @@ const
   OVER_INLINE = 70000;
   INLINE_EDGE = 65536;
   SAMPLE_BLOB = 1536 * 1024;
+  { the CSV fixture's HUGEBLOB: 96 MiB, above the 88 MiB C-MEM bound, so only a streamed blob can pass (B2) }
+  HUGE_BLOB = 96 * 1024 * 1024;
+  { bytes per base64 piece of WriteHugeBlob: a multiple of 3, so the pieces concatenate to one base64 text }
+  HUGE_PIECE = 3 * 1024 * 1024;
   PAD_LEN = 90;
   LETTERS = 26;
   BASE_DAY = 730000;
@@ -603,6 +611,11 @@ begin
   end;
 end;
 
+function HugeBlobValue(pRow: Int64; pColumn: Integer): TPipeModValue;
+begin
+  Result := if pColumn = 0 then TPipeModValue.OfInt(pRow) else TPipeModValue.OfBytes(BigBytes(HUGE_BLOB));
+end;
+
 function TextColumn(const pName: string): TPipeModColumn;
 begin
   Result := PmConfColumn(pName, pwText);
@@ -623,9 +636,11 @@ begin
     Spec('NOKEY', 'file', [TextColumn('A'), TextColumn('B')], 5, CsvNoKey, True),
     Spec('EMPTY', 'file', [PmConfColumn('ID', pwI32, True)], 0, CsvNoKey, True),
     Spec('BIGBLOB', 'file', [PmConfColumn('ID', pwI32, True), PmConfColumn('DATA', pwBlob)], 5, BigBlobValue, True),
+    Spec('HUGEBLOB', 'file', [PmConfColumn('ID', pwI32, True), PmConfColumn('DATA', pwBlob)], 1, HugeBlobValue, False),
     Spec('BIG', 'file', [PmConfColumn('ID', pwI64, True), PmConfColumn('PAD', pwText)], pBigRows, HugeValue, False)];
   FKeyedTable := 'TYPES';
   FBlobTable := 'BIGBLOB';
+  FHugeBlobTable := 'HUGEBLOB';
   FBigTable := 'BIG';
   FNoKeyTable := 'NOKEY';
   FEmptyTable := 'EMPTY';
@@ -656,6 +671,38 @@ begin
     Result := '"base64:' + VEncoding.EncodeBytesToString(pBytes) + '"';
   finally
     VEncoding.Free;
+  end;
+end;
+
+{ HUGEBLOB.csv: one row whose blob is BigBytes(HUGE_BLOB), written piece by piece (never whole in the tester) }
+procedure WriteHugeBlob(const pPath: string);
+var
+  VStream: TFileStream;
+  VEncoding: TBase64Encoding;
+  VPiece, VText: TBytes;
+  VDone, VLen: Int64;
+begin
+  VStream := TFileStream.Create(pPath, fmCreate);
+  VEncoding := TBase64Encoding.Create(0);
+  try
+    VText := TEncoding.ASCII.GetBytes('ID,DATA' + CRLF + '"1","base64:');
+    VStream.WriteBuffer(VText[0], Length(VText));
+    VDone := 0;
+    while VDone < HUGE_BLOB do
+    begin
+      VLen := Min(Int64(HUGE_PIECE), HUGE_BLOB - VDone);
+      SetLength(VPiece, VLen);
+      for var i := 0 to VLen - 1 do
+        VPiece[i] := (Int64(VDone + i) * 31 + 7) mod 251;  // dl:ok magic-literal, large-magic-number -- REVIEWED 2026-12-05 v167 TAILS167B: BigBytes' formula at an absolute offset (the expected value IS the literal)
+      VText := VEncoding.Encode(VPiece);
+      VStream.WriteBuffer(VText[0], Length(VText));
+      Inc(VDone, VLen);
+    end;
+    VText := TEncoding.ASCII.GetBytes('"' + CRLF);
+    VStream.WriteBuffer(VText[0], Length(VText));
+  finally
+    VEncoding.Free;
+    VStream.Free;
   end;
 end;
 
@@ -714,6 +761,7 @@ begin
   WriteText(TPath.Combine(pDir, 'BIGBLOB.csv'), 'ID,DATA' + CRLF + '"1",' + Base64Field(BigBytes(BIG_BLOB)) + CRLF +
     '"2","base64:"' + CRLF + '"3",' + CRLF + '"4",' + Base64Field(BigBytes(OVER_INLINE)) + CRLF + '"5",' +
     Base64Field(BigBytes(INLINE_EDGE)) + CRLF);
+  WriteHugeBlob(TPath.Combine(pDir, 'HUGEBLOB.csv'));
   WriteBig(TPath.Combine(pDir, 'BIG.csv'), FBigRows);
   { export.json types every table except NOKEY (a loose file: every column text) }
   VRoot := TJSONObject.Create;

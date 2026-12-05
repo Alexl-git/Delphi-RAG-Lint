@@ -2335,17 +2335,23 @@ var
   VRead: TPmConfRead;
   VPeak, VBound: Int64;
   VLocal: TPmConfClient;
+  VTables, VNames: TArray<string>;
 begin
   if FTarget.ExePath = '' then
   begin
     pSink.Skip('big-table-peak', 'in-process: the module shares the tester''s address space');
     pSink.Skip('blob-table-peak', 'in-process: the module shares the tester''s address space');
+    pSink.Skip('huge-blob-peak', 'in-process: the module shares the tester''s address space');
     Exit;
   end;
   VBound := if pFaults.Variant = 'bound-1mib' then MIB else FOptions.MemBoundBytes;
-  for var VTable in TArray<string>.Create(FFixture.BigTable, FFixture.BlobTable) do
+  { huge-blob-peak (v167 TAILS167B B2): one blob above the bound itself -- passes only when the module streams it }
+  VTables := [FFixture.BigTable, FFixture.BlobTable, FFixture.HugeBlobTable];
+  VNames := ['big-table-peak', 'blob-table-peak', 'huge-blob-peak'];
+  for var k := 0 to High(VTables) do
   begin
-    var VName := if VTable = FFixture.BigTable then 'big-table-peak' else 'blob-table-peak';
+    var VTable := VTables[k];
+    var VName := VNames[k];
     if VTable = '' then
     begin
       pSink.Skip(VName, 'the fixture has no such table');
