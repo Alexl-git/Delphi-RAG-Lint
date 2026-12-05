@@ -4,7 +4,8 @@ unit uTt2;
   HOME). memX is a TFDMemTable with no table (home @frmTt2.memX) and one field of every R1 kind: data (NAME, QTY,
   UNITID), calculated (TOTAL), internal calculated (DOUBLED), lookup (UNITNAME, from qryUnits) and aggregate (SUMQ).
   tvX shows three of them (read-grid); tvNew and DBGrid1 have no column (write-grid); tvQry shows QTY of qryItems,
-  a query with SQL only (the read-dfm resolver names its table), tvQry2 shows it with no column. }
+  a query with SQL only (the read-dfm resolver names its table), tvQry2 shows it with no column;
+  tvL shows memL, filled by CopyDataSet from qryItems. }
 
 interface
 
@@ -23,7 +24,10 @@ type
     tvXNAME: TcxGridDBColumn;
     tvXTOTAL: TcxGridDBColumn;
     tvXUNITNAME: TcxGridDBColumn;
+    tvL: TcxGridDBTableView;
+    tvLQTY: TcxGridDBColumn;
     cxGrid1Level1: TcxGridLevel;
+    cxGrid1Level2: TcxGridLevel;
     cxGrid2: TcxGrid;
     tvNew: TcxGridDBTableView;
     tvQry: TcxGridDBTableView;
@@ -48,14 +52,23 @@ type
     memXUNITNAME: TStringField;
     memXSUMQ: TAggregateField;
     dsX: TDataSource;
+    memL: TFDMemTable;
+    memLID: TIntegerField;
+    memLQTY: TIntegerField;
+    dsL: TDataSource;
     dsItems: TDataSource;
+  public
+    /// <summary>Fills memL from qryItems (never called by the loader: the link is what read-dfm reads).</summary>
+    procedure FillCopy;
   end;
-
-var
-  frmTt2: TfrmTt2;
 
 implementation
 
 {$R *.dfm}
+
+procedure TfrmTt2.FillCopy;
+begin
+  memL.CopyDataSet(qryItems);
+end;
 
 end.

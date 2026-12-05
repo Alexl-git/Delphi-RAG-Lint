@@ -8,7 +8,7 @@
   Fixture tests\fixtures\tt-r2: uTt2.dfm (frmTt2) has memX (TFDMemTable, no table: NAME / QTY / UNITID data, TOTAL calc,
   DOUBLED internal-calc, UNITNAME lookup from qryUnits, SUMQ aggregate) behind dsX; tvX shows NAME / TOTAL / UNITNAME;
   tvNew (cxGrid table view) and DBGrid1 (TDBGrid) show memX with no column; tvQry shows QTY of qryItems, a query with
-  SQL only, tvQry2 shows qryItems with no column. Tt2Load.dpr loads the compiled form and prints its grids.
+  SQL only, tvQry2 shows qryItems with no column, tvL shows memL (CopyDataSet of qryItems). Tt2Load.dpr loads the compiled form and prints its grids.
     G1  read-dfm: the DL_GRID_COLUMNS rows of tvX carry TABLE_NAME=@frmTt2.memX (the home its fields are stored under)
     G2  control: the row of tvQry (a dataset with a table) keeps TABLE_NAME=ITEMS
     G3  read-grid after read-dfm: tvX -> @frmTt2.memX, every column bound, no TABLE_NAME change; apply; nothing left
@@ -22,6 +22,7 @@
     G9  control: repo check names no grid row of the form
     G10 control: a schema-8 repository has no home: write-grid tvNew is the usage error of 1.66 (exit 2)
     G11 control: --table still wins over the home; stored columns (tvX) give the home as before
+    G12 read-dfm: the row of tvL (memL, filled by CopyDataSet from qryItems) has the linked table ITEMS, as read-grid
   Run: pwsh -File tests\autotest\run_v167_TT2.ps1 [-Exe <drag-lint.exe>] [-SkipCompile]
 #>
 [CmdletBinding()]
@@ -83,6 +84,8 @@ try {
   Check 'G1 read-dfm: the grid rows of tvX carry TABLE_NAME=@frmTt2.memX' ((Has $r "memX (TFDMemTable) -> HOME $dsHome") -and (@($g1 | Where-Object { $_ -match "-> TABLE_NAME=$([regex]::Escape($dsHome)); FIELD_NAME=\w+; COLUMN_INDEX=\d" }).Count -eq 3)) (($g1 -join "`n") + "`n---`n" + $r.Out)
   $g2 = Line $r 'insert DL_GRID_COLUMNS frmTt2|tvQry|tvQryQTY:'
   Check 'G2 control: the row of tvQry (a query on ITEMS) keeps TABLE_NAME=ITEMS' ($g2 -ceq 'insert DL_GRID_COLUMNS frmTt2|tvQry|tvQryQTY:  -> TABLE_NAME=ITEMS; FIELD_NAME=QTY; COLUMN_INDEX=0') "[$g2]"
+  $g12 = Line $r 'insert DL_GRID_COLUMNS frmTt2|tvL|tvLQTY:'
+  Check 'G12 read-dfm: the row of tvL (memL, filled by CopyDataSet from qryItems) has the linked table ITEMS' ((Has $r 'memL (TFDMemTable) -> ITEMS (via CopyDataSet qryItems)') -and ($g12 -ceq 'insert DL_GRID_COLUMNS frmTt2|tvL|tvLQTY:  -> TABLE_NAME=ITEMS; FIELD_NAME=QTY; COLUMN_INDEX=0')) "[$g12]`n$($r.Out)"
   $a = ReadDfm $x $dfm @('--apply')
 
   # ---- read-grid ----

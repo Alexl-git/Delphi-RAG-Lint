@@ -40,8 +40,21 @@ object frmTt2: TfrmTt2
         Width = 90
       end
     end
+    object tvL: TcxGridDBTableView
+      DataController.DataSource = dsL
+      DataController.Summary.DefaultGroupSummaryItems = <>
+      DataController.Summary.FooterSummaryItems = <>
+      DataController.Summary.SummaryGroups = <>
+      object tvLQTY: TcxGridDBColumn
+        DataBinding.FieldName = 'QTY'
+        Width = 60
+      end
+    end
     object cxGrid1Level1: TcxGridLevel
       GridView = tvX
+    end
+    object cxGrid1Level2: TcxGridLevel
+      GridView = tvL
     end
   end
   object cxGrid2: TcxGrid
@@ -169,6 +182,21 @@ object frmTt2: TfrmTt2
   object dsX: TDataSource
     DataSet = memX
     Left = 220
+    Top = 300
+  end
+  object memL: TFDMemTable
+    Left = 340
+    Top = 300
+    object memLID: TIntegerField
+      FieldName = 'ID'
+    end
+    object memLQTY: TIntegerField
+      FieldName = 'QTY'
+    end
+  end
+  object dsL: TDataSource
+    DataSet = memL
+    Left = 400
     Top = 300
   end
   object dsItems: TDataSource
