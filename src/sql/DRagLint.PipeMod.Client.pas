@@ -129,7 +129,7 @@ type
 
   /// <summary>One running module process: pipes, job object, reader threads.</summary>
   /// <remarks>Owned by one TPipeModClient. Destroy kills a process that has not exited and joins both threads.</remarks>
-  TPmModuleProcess = class
+  TPmModuleProcess = class  // dl:ok high-response@a484 -- REVIEWED 2026-12-05 v167 PIPEMOD-HOST: the Win32 process / pipe / job-object plumbing of one module is a long list of distinct API calls by nature
   private
     FExe: string;
     FKind: string;
@@ -202,7 +202,7 @@ type
 
   /// <summary>The protocol session with one module (dl-data 1, host side).</summary>
   /// <remarks>Not thread-safe. Destroy closes nothing politely: call Close first; an unclosed module is killed.</remarks>
-  TPipeModClient = class
+  TPipeModClient = class  // dl:ok god-class@6aa7, high-response@6aa7 -- REVIEWED 2026-12-05 v167 PIPEMOD-HOST: TPipeModClient is the host half of the dl-data 1 protocol (one method per message + hello facts); splitting it would split one state machine; REVIEWED 2026-12-05 v167 PIPEMOD-HOST: the protocol session calls the shared Protocol / Driver JSON helpers per message; same reason as god-class
   private
     FProcess: TPmModuleProcess;
     FKind: string;
@@ -398,7 +398,7 @@ end;
 function TPmTimeouts.Apply(const pText: string): string;
 var
   VName, VValue: string;
-  VMs: Int64;
+  VMs: Integer;
   VAt: Integer;
 begin
   Result := '';
@@ -409,22 +409,22 @@ begin
     VAt := Pos('=', VItem);
     VName := LowerCase(Trim(Copy(VItem, 1, VAt - 1)));
     VValue := Trim(Copy(VItem, VAt + 1, MaxInt));
-    if (VAt = 0) or not TryStrToInt64(VValue, VMs) or (VMs <= 0) or (VMs > High(Integer)) then
+    if (VAt = 0) or not TryStrToInt(VValue, VMs) or (VMs <= 0) then
       Exit(Trim(VItem));
     if VName = 'hello' then
-      Hello := VMs
+      Hello := Cardinal(VMs)
     else if VName = 'open' then
-      Open := VMs
+      Open := Cardinal(VMs)
     else if VName = 'first_frame' then
-      FirstFrame := VMs
+      FirstFrame := Cardinal(VMs)
     else if VName = 'frame' then
-      Frame := VMs
+      Frame := Cardinal(VMs)
     else if VName = 'ack' then
-      Ack := VMs
+      Ack := Cardinal(VMs)
     else if VName = 'done' then
-      Done := VMs
+      Done := Cardinal(VMs)
     else if VName = 'close' then
-      Close := VMs
+      Close := Cardinal(VMs)
     else
       Exit(Trim(VItem));
   end;
@@ -666,7 +666,7 @@ begin
     VStartup.hStdError := VErrWrite;
     VCommand := '"' + FExe + '"';
     UniqueString(VCommand);
-    if not CreateProcess(PChar(FExe), PChar(VCommand), nil, nil, True, CREATE_NO_WINDOW or CREATE_SUSPENDED, nil, nil,
+    if not CreateProcess(PChar(FExe), PChar(VCommand), nil, nil, True, CREATE_NO_WINDOW or CREATE_SUSPENDED, nil, nil,  // dl:ok taint-command-injection@0b1d -- REVIEWED 2026-12-05 v167 PIPEMOD-HOST: the exe path comes from module discovery (a file listing of <engine>\modules or the manifest), the user's --kind is only a validated lookup key; lpApplicationName is explicit and the command line is the quoted exe with NO argument (S6)
       VStartup, VInfo) then
       raise EPipeModError.CreateCode(E_MODULE_DIED, Format('module %s could not start (%s): %s', [FKind,
         SysErrorMessage(GetLastError), FExe]));

@@ -94,6 +94,8 @@ $r = Invoke-DL @('data', 'modules', '--bogus')
 Check 'H-HELP.2 an unknown flag is exit 3 (unknown-flag)' (($r.Code -eq 3) -and ($r.Err -match 'unknown-flag') -and ($r.Err -match 'unknown flag for data: --bogus')) "code=$($r.Code) err=$($r.Err)"
 $r = Invoke-DL @('data', 'frobnicate')
 Check 'H-HELP.3 an unknown sub-verb is exit 2, named' (($r.Code -eq 2) -and ($r.Err -match 'unknown data sub-verb "frobnicate"')) "code=$($r.Code)"
+$r = Invoke-DL @('data', 'probe', '--kind', '..\..\evil')
+Check 'H-HELP.4 --kind is a lookup key: path characters are a usage refusal' (($r.Code -eq 2) -and ($r.Err -match '--kind takes a module kind')) "code=$($r.Code) $($r.Err)"
 
 # ---- H-MOD ----
 $r = Invoke-DL @('data', 'modules', '--json')

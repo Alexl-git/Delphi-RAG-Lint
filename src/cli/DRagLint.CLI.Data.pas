@@ -58,14 +58,6 @@ type
     Help: Boolean;
   end;
 
-/// <summary>Parses the arguments after `data`.</summary>
-/// <param name="pArgs">ParamStr(2) .. ParamStr(ParamCount).</param>
-/// <param name="pResult">The parsed arguments.</param>
-/// <param name="pError">Why parsing failed.</param>
-/// <param name="pBadFlag">The unknown flag ('' when the failure is another usage error).</param>
-/// <returns>False on a usage error or an unknown flag.</returns>
-function ParseDataArgs(const pArgs: TArray<string>; out pResult: TPmDataArgs; out pError, pBadFlag: string): Boolean;
-
 /// <summary>Runs `drag-lint data ...` (reads ParamStr itself).</summary>
 /// <returns>The process exit code.</returns>
 function RunDataVerb: Integer;
@@ -76,6 +68,7 @@ uses
   System.Classes,
   System.JSON,
   System.Math,
+  System.RegularExpressions,
   System.IOUtils,
   System.StrUtils,
   System.SyncObjs,
@@ -110,6 +103,8 @@ const
     '--conn', '--password');
   HELP_FLAGS: array[0..2] of string = ('-h', '/?', 'help');
   OUT_ALIAS = '--out';
+  { a kind is a lookup key into the discovered modules, never part of a path or a command line }
+  KIND_PATTERN = '^[a-z0-9_-]{1,32}$';
 
 var
   GOutLock: TCriticalSection;
@@ -130,7 +125,11 @@ begin
   Result := '';
   case pFlag of
     dfKind:
-      pArgs.Kind := LowerCase(pValue);
+      begin
+        pArgs.Kind := LowerCase(pValue);
+        if not TRegEx.IsMatch(pArgs.Kind, KIND_PATTERN) then
+          Result := '--kind takes a module kind (letters, digits, - or _; got "' + pValue + '")';
+      end;
     dfConnFile:
       pArgs.ConnFile := pValue;
     dfConnEnv:
@@ -152,6 +151,7 @@ begin
   end;
 end;
 
+{ Parses the arguments after `data` (ParamStr(2)..); False on a usage error or an unknown flag (pBadFlag set). }
 function ParseDataArgs(const pArgs: TArray<string>; out pResult: TPmDataArgs; out pError, pBadFlag: string): Boolean;
 var
   i, VIndex: Integer;

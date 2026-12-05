@@ -255,7 +255,7 @@ type
   /// <summary>Runs one export job: a dry run, a new export, or the resume of an interrupted one.</summary>
   /// <remarks>Not thread-safe; one instance per run. Module stderr and progress go to job.log and to the log proc.
   /// </remarks>
-  TPmExportJob = class
+  TPmExportJob = class  // dl:ok high-response@8dbe -- REVIEWED 2026-12-05 v167 PIPEMOD-HOST: the job runner orchestrates two protocol clients, the journal, the lock and the job files; the RFC counts those calls
   private
     FOpt: TPmExportOptions;
     FLog: TPmLogProc;
@@ -300,22 +300,6 @@ type
     function Resume(const pOutDir: string): TPmExportResult;
   end;
 
-/// <summary>Encodes a journal value: space, '%', '=' and anything outside 7-bit printable ASCII become %XX (UTF-8).
-/// </summary>
-/// <param name="pText">The value.</param>
-/// <returns>One token; '-' for an empty value.</returns>
-function PmJournalValue(const pText: string): string;
-
-/// <summary>Decodes PmJournalValue.</summary>
-/// <param name="pToken">The token.</param>
-/// <returns>The value ('' for '-').</returns>
-function PmJournalValueDecode(const pToken: string): string;
-
-/// <summary>Replays a journal into the state of each table (the order of their first TABLE-BEGIN).</summary>
-/// <param name="pLines">The journal.</param>
-/// <returns>One state per table.</returns>
-function PmTableStates(const pLines: TArray<TPmJournalLine>): TArray<TPmTableState>;
-
 /// <summary>Finds the output folder of a job from either the output folder or its .dl-data-job folder.</summary>
 /// <param name="pDir">The folder given on the command line.</param>
 /// <param name="pOutDir">The output folder.</param>
@@ -335,15 +319,8 @@ function PmReadJobFile(const pOutDir: string): TJSONObject;
 /// for this folder, a running job, or an entry the job did not write).</returns>
 function PmDiscardExport(const pDir: string; out pMessage: string): Integer;
 
-/// <summary>Sets the job cancel flag (Ctrl+C).</summary>
-procedure PmRequestCancel;
-
 /// <summary>Clears the job cancel flag.</summary>
 procedure PmResetCancel;
-
-/// <summary>True after PmRequestCancel.</summary>
-/// <returns>The flag.</returns>
-function PmCancelRequested: Boolean;
 
 /// <summary>Installs (or removes) the console handler that turns the first Ctrl+C / Ctrl+Break into a cancel.</summary>
 /// <param name="pInstall">True installs, False removes.</param>
@@ -392,11 +369,6 @@ var
 
 { ---- cancel ---- }
 
-procedure PmRequestCancel;
-begin
-  TInterlocked.Exchange(GCancel, 1);
-end;
-
 procedure PmResetCancel;
 begin
   TInterlocked.Exchange(GCancel, 0);
@@ -426,6 +398,7 @@ end;
 
 { ---- journal values ---- }
 
+{ One journal token: space, '%', '=' and anything outside 7-bit printable ASCII become %XX of the UTF-8 bytes; '' is '-'. }
 function PmJournalValue(const pText: string): string;
 var
   VBytes: TBytes;
@@ -448,6 +421,7 @@ begin
   end;
 end;
 
+{ The inverse of PmJournalValue. }
 function PmJournalValueDecode(const pToken: string): string;
 var
   VBytes: TBytes;
@@ -610,6 +584,8 @@ end;
 
 { ---- journal replay ---- }
 
+{ Replays a journal into one state per table, in the order of their first TABLE-BEGIN; a later TABLE-BEGIN (a
+  resume or a restart) starts the table's state again from its from_rows / from_batches / first_batch / from_chain. }
 function PmTableStates(const pLines: TArray<TPmJournalLine>): TArray<TPmTableState>;
 var
   VIndex: TDictionary<string, Integer>;
