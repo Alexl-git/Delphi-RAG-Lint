@@ -7,7 +7,8 @@
     type-name-suffix (naming), inline-declaration-explicit-type (structure), explicit-bitwise-not and
     cast-before-free (bug-patterns).
   Fixtures tests\lint\<id>.pas (+ .expected / .config.json, so run_lint_tests.ps1 and the DLTester lint area run them
-  too). A fixture line that must report carries "// FIRE"; EVERY other line must stay silent for that rule.
+  too). A fixture line that must report carries "// FIRE" ("// FIRE-DB": only with an index, step E); EVERY
+  other line must stay silent for that rule.
   Per rule, on a scratch copy of the fixture (deleted on exit):
     A  `rules --json` lists the rule with default_enabled=false (every 1.67 rule ships OFF)
     B  with the fixture's .config.json (enables the rule): the rule reports exactly the FIRE lines
@@ -62,9 +63,11 @@ function Get-Findings([string[]]$Argv) {
 function Lines-Of($Findings, [string]$Rule) {
   return ,@($Findings | Where-Object { $_.rule -eq $Rule } | ForEach-Object { [int]$_.start_line } | Sort-Object -Unique)
 }
-function Fire-Lines([string]$Path) {
+# "// FIRE" = reports in plain lint and in lint-all; "// FIRE-DB" = reports only with an index (lint-all: a field's type)
+function Fire-Lines([string]$Path, [switch]$WithDb) {
+  $rx = if ($WithDb) { '//\s*FIRE(-DB)?\b' } else { '//\s*FIRE(?!-)\b' }
   $n = 0; $out = @()
-  foreach ($l in [IO.File]::ReadAllLines($Path)) { $n++; if ($l -match '//\s*FIRE\b') { $out += $n } }
+  foreach ($l in [IO.File]::ReadAllLines($Path)) { $n++; if ($l -match $rx) { $out += $n } }
   return ,$out
 }
 
@@ -115,8 +118,9 @@ try {
         $hit = @($nl | Where-Object { $want -contains $_ })
         Check "$Rule E STEP-0 lint-all: $r silent on every FIRE line" ($hit.Count -eq 0) "fires on: $($hit -join ',')"
       }
+      $wantDb = Fire-Lines $pas -WithDb
       $mine = Lines-Of $la $Rule
-      Check "$Rule E lint-all reports the FIRE lines too ($($want -join ','))" (($mine -join ',') -eq ($want -join ',')) "got: $($mine -join ',')"
+      Check "$Rule E lint-all reports the FIRE and FIRE-DB lines ($($wantDb -join ','))" (($mine -join ',') -eq ($wantDb -join ',')) "got: $($mine -join ',')"
     }
   }
 }
