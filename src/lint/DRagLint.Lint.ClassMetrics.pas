@@ -106,6 +106,7 @@ type
     Heritage   : string         ;
     Methods    : TArray<TSymbol>; { method-kind children }
     Fields     : TArray<TSymbol>; { skField children }
+    Props      : TArray<TSymbol>; { skProperty children (FP-F2: feature-envy's own state) }
   end;
 
 const
@@ -373,7 +374,8 @@ var
             Kids:= AStore.FindAllChildSymbols(S.Id);
             for K in Kids do
               if IsMethodKind(K.Kind) then Info.Methods:= Info.Methods + [K]
-              else if K.Kind = skField then Info.Fields:= Info.Fields + [K];
+              else if K.Kind = skField then Info.Fields:= Info.Fields + [K]
+              else if K.Kind = skProperty then Info.Props:= Info.Props + [K];
           end;
           if not Inv.ContainsKey(Info.Id) then
           begin
@@ -995,6 +997,13 @@ var
     minAccess floor. Emits at M's DECLARATION line so two envious methods of one class produce distinct
     findings. Measured before FP-F2 (MEASURE-ON 2026-12-04): 0 TP of 36 samples -- receivers were bound by bare
     member name (FieldByName / Add / Format matched an unrelated project class) and own fields were not counted. }
+  function IsPlainIdent(const AText: string): Boolean;
+  begin
+    Result:= AText <> '';
+    for var Ch in AText do
+      if not CharInSet(Ch, ['A'..'Z', 'a'..'z', '0'..'9', '_']) then Exit(False);
+  end;
+
   function SpotKey(const ARef: TReference): string;
   begin
     Result:= Format('%d:%d:%s', [ARef.StartLine, ARef.StartCol, LowerCase(ARef.NameText)]);
@@ -1047,6 +1056,7 @@ var
         while (Cls <> 0) and Inv.TryGetValue(Cls, Walk) and (Seen <= Inv.Count) do
         begin
           for M in Walk.Fields do OwnNames.AddOrSetValue(LowerCase(M.Name), True);
+          for M in Walk.Props do OwnNames.AddOrSetValue(LowerCase(M.Name), True);
           for M in Walk.Methods do OwnNames.AddOrSetValue(LowerCase(M.Name), True);
           Inc(Seen);
           if not ParentOf.TryGetValue(Cls, Cls) then Cls:= 0;
@@ -1062,6 +1072,9 @@ var
           if SameText(R.Kind, REF_KIND_MEMBER) and CallSpots.ContainsKey(SpotKey(R)) then Continue;
           if not EnclosedByOwnMethod(AInfo, R.EnclosingSymbolId) then Continue;
           var Recv: string:= Trim(R.ReceiverText);
+          { only a receiver that IS one identifier binds to a declared type: `P.Coll.Add` is a member of whatever Coll is,
+            and the GetEnumerator / MoveNext a for-in over `P.Coll` records ride on such chains }
+          if (Recv <> '') and not IsPlainIdent(Recv) then Continue;
           var Head: string:= Recv;
           if Head.IndexOf('.') > 0 then Head:= Head.Substring(0, Head.IndexOf('.'));
           if (Recv = '') or SameText(Head, SELF_RECEIVER) then

@@ -27,6 +27,9 @@ type
     procedure Describe;
     procedure Save(AWriter: TLibWriter);
     procedure Store(AFmt: TFormatter);
+    procedure Load(AFmt: TFormatter);
+    procedure Chain(AFmt: TFormatter);
+    property Title: string read FA write FA;
   end;
 
 implementation
@@ -131,6 +134,20 @@ begin
   AFmt.Put(FB);
   AFmt.Put(FC);
   AFmt.Put(FA);
+end;
+
+procedure TReport.Load(AFmt: TFormatter);
+begin
+  Title := AFmt.Bold('a');
+  Title := AFmt.Italic('b');
+  Title := AFmt.Indent('c');
+  Title := AFmt.Wrap('d');
+end;
+
+procedure TReport.Chain(AFmt: TFormatter);
+begin
+  AFmt.Next.Bold('a');
+  AFmt.Next.Italic('b');
 end;
 
 end.
