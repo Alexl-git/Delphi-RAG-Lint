@@ -173,7 +173,10 @@ const ENGINE_FILES = [
   'tree-sitter-delphi13.dll',
   'tree-sitter-dfm.dll'
 ];
-const ENGINE_DIRS = ['rules'];
+// modules\ (and modules\x86\) hold the dl-data modules (SPEC-PIPEMOD 9). The LSP never
+// spawns them, but discovery looks beside the RUNNING exe, so a data / repo regen
+// --via-modules run through this copy would otherwise report 'no module' (v167 TAILS167B B1).
+const ENGINE_DIRS = ['rules', 'modules'];
 
 function cfg() {
   return workspace.getConfiguration('dragLint');
