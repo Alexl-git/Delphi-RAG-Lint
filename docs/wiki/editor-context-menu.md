@@ -13,7 +13,7 @@ same in every editor window, docked or undocked, and after closing and
 reopening files.
 
 The submenu is **hidden while none of its commands is switched on**: each 1.52
-command ships hidden in its own unit and appears once its lane enables it.
+command ships hidden in its own unit and appears once it is switched on.
 
 ## What is enabled
 

@@ -6,7 +6,7 @@
   "status": "shipped",
   "since": "1.66.0-alpha",
   "summary": "Proves an ORM generator run changed nothing outside the generator's regions (outside_changed per unit) and undoes one --apply run from its run manifest",
-  "intro": "Read this before and after every ORM redo step: each --apply of the ORM generator verbs records a run (manifest + before-bytes), verify-preserve proves the run kept the hand code, restore --run puts the run back.",
+  "intro": "Read this before and after every ORM generator run: each --apply of the ORM generator verbs records a run (manifest + before-bytes), verify-preserve proves the run kept the hand code, restore --run puts the run back.",
   "wikiPage": "repo-verify-preserve",
   "surfaces": [
     {
@@ -45,7 +45,7 @@
         }
       ],
       "helpOrder": 137,
-      "help": ["  drag-lint repo verify-preserve (--before <folder|file> --after <folder|file> | --run <run id|run folder|manifest> [--run-dir <folder>] [--repo <file> | --project <project file>]) [--json]   (1.66, ORM redo T8: proof that a generator run changed nothing outside the generator's regions -- per unit outside_changed=<n>, the lines that differ once the bodies of the generator regions (DB-RAD / DLFR 1 .. 17 and CL-) are cut (the marker hash ignored), a region the run inserted is dropped, the DB-RAD A- markers of adopt-regions are dropped (their bodies compared) and the uses clauses are compared as unit lists (uses +X,-Y listed, not counted); line ends count; a unit gone after the run is missing (fails), a new one is listed; --run compares the before-bytes a run recorded with the current files; exit 0 preserved, 1 changed or missing, 2 bad arguments)"]
+      "help": ["  drag-lint repo verify-preserve (--before <folder|file> --after <folder|file> | --run <run id|run folder|manifest> [--run-dir <folder>] [--repo <file> | --project <project file>]) [--json]   (1.66: proof that a generator run changed nothing outside the generator's regions -- per unit outside_changed=<n>, the lines that differ once the bodies of the generator regions (DB-RAD / DLFR 1 .. 17 and CL-) are cut (the marker hash ignored), a region the run inserted is dropped, the DB-RAD A- markers of adopt-regions are dropped (their bodies compared) and the uses clauses are compared as unit lists (uses +X,-Y listed, not counted); line ends count; a unit gone after the run is missing (fails), a new one is listed; --run compares the before-bytes a run recorded with the current files; exit 0 preserved, 1 changed or missing, 2 bad arguments)"]
     },
     {
       "type": "cli",
@@ -78,7 +78,7 @@
         }
       ],
       "helpOrder": 138,
-      "help": ["  drag-lint repo restore --run <run id|run folder|manifest> [--run-dir <folder>] [--repo <file> | --project <project file>] [--apply] [--json]   (1.66, ORM redo T10: undoes one --apply run of gen-orm / update-orm / gen-dataservice / upgrade-orm-headers / adopt-regions. Every --apply that writes records <repository folder>\\dl-orm-runs\\<run id>\\manifest.json plus the before-bytes of each file (files\\<n>.before; --run-dir <folder> moves it, --no-manifest skips it) and prints \"run <id>: manifest <path>\"; a file still at the run's after-bytes is restored (deleted when the run created it), one already back is unchanged, one changed since the run is REFUSED and kept; dry run lists; --apply exit 1 when a file is REFUSED; exit 2 no manifest)"]
+      "help": ["  drag-lint repo restore --run <run id|run folder|manifest> [--run-dir <folder>] [--repo <file> | --project <project file>] [--apply] [--json]   (1.66: undoes one --apply run of gen-orm / update-orm / gen-dataservice / upgrade-orm-headers / adopt-regions. Every --apply that writes records <repository folder>\\dl-orm-runs\\<run id>\\manifest.json plus the before-bytes of each file (files\\<n>.before; --run-dir <folder> moves it, --no-manifest skips it) and prints \"run <id>: manifest <path>\"; a file still at the run's after-bytes is restored (deleted when the run created it), one already back is unchanged, one changed since the run is REFUSED and kept; dry run lists; --apply exit 1 when a file is REFUSED; exit 2 no manifest)"]
     }
   ],
   "audience": "both",

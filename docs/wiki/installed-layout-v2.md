@@ -29,8 +29,8 @@ folder. It exits 0 even when the file does not exist.
 `.drag-lint.json` still merges over whichever file answered. Relative paths resolve against the folder
 the file was found in.
 
-An engine copy that must not see the machine's `.drag-lint.json` (a lane-private engine run from a folder under
-`C:\Projects`) sets `"settings": {"ignoreLocalConfig": true}` in ITS OWN `drag-lint.json`: that engine then merges and loads no
+An engine copy that must not see the machine's `.drag-lint.json` (for example a private test copy run from a folder
+below your projects) sets `"settings": {"ignoreLocalConfig": true}` in ITS OWN `drag-lint.json`: that engine then merges and loads no
 `.drag-lint.json` found by walking up from the working directory (neither the manifest merge nor the (loaded defaults from ...) defaults). Off unless set; the Config tool does not write the key.
 
 ## Move the manifest: `manifest migrate`

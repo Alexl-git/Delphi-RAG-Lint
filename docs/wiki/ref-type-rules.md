@@ -76,7 +76,7 @@ Library callees are not checked.
 ## `is-never-true`: what can fire in code that compiles
 
 `is-never-true` is a rule (OFF by default) since 1.51; `sealed` is stored in `symbols.directives` since the 1.46
-parse. Measured with dcc64 37.0 (lane R5, 2026-12-04):
+parse. Measured with dcc64 37.0 (2026-12-04):
 
 | shape | compiler | rule |
 |---|---|---|

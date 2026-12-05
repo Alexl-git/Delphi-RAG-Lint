@@ -1,6 +1,6 @@
 # Smell rules and the repair-time estimate (`data-clump`, `speculative-generality`, lint-all repair time)
 
-Two rules promoted from sections of the `metrics` verb, and one summary line of `lint-all` (1.62, lane Q2RULES, gap-plan rows G-58, G-59, G-52). Both rules are project-wide, severity `hint`, and OFF by default (owner ruling Q162-7: smells ship OFF).
+Two rules promoted from sections of the `metrics` verb, and one summary line of `lint-all` (1.62). Both rules are project-wide, severity `hint`, and OFF by default (owner ruling Q162-7: smells ship OFF).
 
 ## Running them
 ```

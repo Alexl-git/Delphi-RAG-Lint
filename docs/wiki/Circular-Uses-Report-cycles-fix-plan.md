@@ -467,7 +467,7 @@ leaf + interface name.
 
 ### What the fix handles when names or call shapes already exist
 
-These cases used to refuse and are now applied (lane CYC-C), or are predicted the same way by `--plan` (CYC-B):
+These cases used to refuse and are now applied, or are predicted the same way by `--plan`:
 
 * **Names already in the leaf (routine-call inversion).** If the leaf unit already declares the pointer
   names, identical `T<Routine>Ptr` / `<Routine>Ptr` text is reused and nothing is inserted; different text gets

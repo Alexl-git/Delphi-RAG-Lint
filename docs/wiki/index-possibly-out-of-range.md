@@ -6,7 +6,7 @@ subrange-typed index does not help either -- it only moves the range error to th
 This rule warns where an array index can leave the array's bounds BEFORE the runtime check
 fires, and points at the line that made it so: the write of the index, not the access.
 
-Default **ON** (owner ruling C3; the first false-positive gate measured 6 FP in 12 samples, fixed by lane BK-RULEFP; the FPM2 re-measure found 21 FP in 36, fixed by lane IDXRANGE3 and re-measured 0 FP: YADF 0/12, ORM3 CLIENT 0/12, ORM3 SERVER 0/5), category `bug-patterns`, severity `warning` (`hint` for an unguarded
+Default **ON** (owner ruling C3; the first false-positive gate measured 6 FP in 12 samples, since fixed; the FPM2 re-measure found 21 FP in 36, fixed and re-measured 0 FP: YADF 0/12, ORM3 CLIENT 0/12, ORM3 SERVER 0/5), category `bug-patterns`, severity `warning` (`hint` for an unguarded
 parameter). Disable it with `"disabled": ["index-possibly-out-of-range"]` in the lint config; run only it with
 `drag-lint lint <file> --rule index-possibly-out-of-range`.
 
@@ -78,7 +78,7 @@ A field or global array uses the size every SetLength in the file agrees on.
 With `--db`, an accessed array that this unit does not declare is looked up in the index: a const or var
 array declared in the INTERFACE of another unit (`MscConst.NssDistConvert: array [0 .. 4] of 0 .. 8`) is
 checked, but reported only on a PROVEN overrun: the index's known bound leaves the array's range, e.g.
-`while (H[i] = 0) and (i <= 4) do Inc(i); X := NssDistConvert[i]` lets `i` reach 5 (uINSPRSLT:5575). An
+`while (H[i] = 0) and (i <= 4) do Inc(i); X := Table[i]` lets `i` reach 5. An
 index whose bound is unknown or within range (a clamp, `i < High(A)`, a limit picked by the same
 condition as the array) is not reported for such an array. A declaration this unit
 can see always wins (a local const of the same name shadows it); a name declared twice with different

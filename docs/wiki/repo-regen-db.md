@@ -1,7 +1,7 @@
 # repo regen-plan / regen-verify / regen-build -- database regeneration (internal, 1.64 / 1.65)
 
 Status: **internal** (accepted, not advertised). `repo regen-build` (the data pump) came in 1.65; it stays internal until the owner has read a rehearsal log.
-Spec: `SPEC-db-regeneration.md` (lane folder `lanes\v164\RG-A`, recovered 2026-12-02; errata E1-E7 at its top).
+Spec: `SPEC-db-regeneration.md` (errata E1-E7 at its top).
 
 ## What it is
 

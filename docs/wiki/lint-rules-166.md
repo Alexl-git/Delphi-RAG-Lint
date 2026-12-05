@@ -9,7 +9,7 @@ drag-lint lint <unit.pas> --rule <id>                      per-file rules
 drag-lint lint-all --db <project.sqlite> --rule <id>       project-wide rules (and every per-file rule over the project)
 ```
 
-## Research rules (lane RC-E) -- all OFF
+## Research rules -- all OFF
 
 | rule | category | severity | CWE | what it reports |
 |---|---|---|---|---|
@@ -26,7 +26,7 @@ Fixtures with a hit and a non-hit for each: `tests\fixtures\v166\rce1`, `tests\f
 (runners `tests\autotest\run_v166_RCE1.ps1`, `run_v166_RCE2.ps1`). `stream-position-not-reset` has a manual-only,
 risky fixer (`lint --fix --fix-rule stream-position-not-reset`).
 
-## Rule reserve (lane R4)
+## Rule reserve
 
 | rule | category | severity | default | scope | what it reports |
 |---|---|---|---|---|---|
@@ -42,7 +42,7 @@ risky fixer (`lint --fix --fix-rule stream-position-not-reset`).
 The two DI rules are also on the [di-container-rules](di-container-rules.md) page. Runner:
 `tests\autotest\run_v166_R4_rules.ps1`. Measured on copies of the ORM3 SERVER / CLIENT indexes: the ON rules found 0.
 
-## Variant records (lane R5)
+## Variant records
 
 | rule | category | severity | default | what it reports |
 |---|---|---|---|---|

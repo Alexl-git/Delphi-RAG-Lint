@@ -1,6 +1,6 @@
 # Spring4D container rules (dependency-injection, project-wide)
 
-Four lint rules over the Spring4D container facts of a project index (1.64, lane D1, PLAN-RULES-165 rows B1-B4). They read what `index` already stores -- `di_bindings` (fluent `RegisterType<T>.Implements<I>` chains), the `di-resolve` / `di-unresolved` references, the call graph and the type heritage -- so they need no re-parse. All four are project-wide (`lint-all`), category `dependency-injection`, ON by default.
+Four lint rules over the Spring4D container facts of a project index (1.64). They read what `index` already stores -- `di_bindings` (fluent `RegisterType<T>.Implements<I>` chains), the `di-resolve` / `di-unresolved` references, the call graph and the type heritage -- so they need no re-parse. All four are project-wide (`lint-all`), category `dependency-injection`, ON by default.
 
 ## Running the rules
 ```

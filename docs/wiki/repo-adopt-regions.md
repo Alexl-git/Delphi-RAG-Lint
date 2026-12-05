@@ -93,7 +93,7 @@ Without `--apply` it is a dry run: the plan and a diff per unit. `--apply` write
 ends and copies each unit to `<file>.BCK<n>` first (unless `--no-backup`). Removing the inserted marker lines always
 gives the old file back.
 
-## The JSON plan (T7)
+## The JSON plan
 
 `--json` prints one document for adopt-regions and for the other ORM generator verbs:
 

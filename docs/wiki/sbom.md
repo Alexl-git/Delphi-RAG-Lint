@@ -141,7 +141,7 @@ knows and **names what it does not, instead of inventing a value**:
 
 Each gap is a `drag-lint:bsi:unfilled` property on its component (`"<field>: <reason>"`), counted in
 `drag-lint:sbom:bsiUnfilledCount`; stderr summarises them per field. The property names `bsi:component:*` follow
-the guideline as the lane knew it; check them against the TR-03183-2 version you must comply with.
+the guideline as it stood when this was written; check them against the TR-03183-2 version you must comply with.
 
 ## --vex: is a known vulnerability reachable?
 

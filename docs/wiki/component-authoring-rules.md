@@ -20,8 +20,7 @@ own declarations and the well-known VCL class names can decide.
 | `write-only-property` | OFF | hint | a typed property with `write` and no `read` |
 
 The OFF rules are style: opt in with `--rule <id>` or `"enabled"` in the config.
-Defaults were set from a false-positive sample on four real project indexes; the
-counts are in the v151 lane CMP report.
+Defaults were set from a false-positive sample on four real project indexes.
 
 ## Widened: interface-holder-of-non-refcounted
 

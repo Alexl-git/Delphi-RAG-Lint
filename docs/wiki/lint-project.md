@@ -19,7 +19,7 @@ inserting or reordering a value would then silently change what stored data
 means. It fires when all three hold:
 
 1. an ordinal cast of the enum: a hard cast `TKind(x)` (cast-in, bound to the
-   type by the index since lane X6) or `Ord(v)` / `Integer(v)` / `Byte(v)` /
+   type by the index) or `Ord(v)` / `Integer(v)` / `Byte(v)` /
    ... on a line with exactly one ref bound to that enum (cast-out);
 2. a SINK named in the same routine -- the names in
    `rules\enum-persist-sinks.txt` beside the engine (stream / pipe:

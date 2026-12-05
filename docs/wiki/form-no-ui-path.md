@@ -1,6 +1,6 @@
 # form-no-ui-path -- a form no menu or click reaches
 
-A project-wide lint rule (1.64, lane NOUI, rules plan row D1, owner request 2026-11-30). It reports a form of a **program** that no menu / ribbon / toolbar / tab / button path from the main form reaches. Category `project-wide`, severity `warning`, ON by default, `lint-all` only.
+A project-wide lint rule (1.64). It reports a form of a **program** that no menu / ribbon / toolbar / tab / button path from the main form reaches. Category `project-wide`, severity `warning`, ON by default, `lint-all` only.
 
 ## Running it
 ```

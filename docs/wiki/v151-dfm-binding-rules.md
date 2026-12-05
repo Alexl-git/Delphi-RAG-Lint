@@ -30,4 +30,4 @@ is a binary form file. Findings point at the .dfm line.
 
 ## Defaults and fixes
 There is no autofix: each finding needs a decision about the form. The defaults per rule
-are listed in the REPORT of lane DFM-B and in `drag-lint rules`.
+are listed in `drag-lint rules`.

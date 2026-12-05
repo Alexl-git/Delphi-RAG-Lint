@@ -104,7 +104,7 @@ still updates the other regions of the unit, lists it as
   `WARNING: <file>: region <id> is hand-edited ...  Overwrite it with the generated code? YES overwrite / NO keep it for now [y/N]`.
   A pipe, a file or no console (a script, an agent, the IDE menu command) never waits: the region is kept and refused.
 
-### Hand code in a region without a hash (1.66, ORM redo T3)
+### Hand code in a region without a hash (1.66)
 
 A marker without a hash cannot tell a hand edit by its hash, so `update-orm` reads the body line by line. A line is
 generator output when (1) it appears in the generated body under the OrmLegacyForm equivalences (identifier case, `pX`
@@ -157,7 +157,7 @@ compile); a pair with a hand-edited side stays and is listed. Comment lines (`//
 autodoc blocks that name `AssignI` do not matter, but their `cref` / `seealso` text keeps the old name until the next
 autodoc run. Calls of `AssignI` in hand code are listed as `file(line)` and are yours to change to `Assign`.
 
-### --fix-callers (1.66, T5)
+### --fix-callers (1.66)
 
 `repo upgrade-orm-headers --code-dir <folder> --fix-callers --db <index>` also rewrites the CALLS: every call of
 `AssignI` that the index resolves onto the `Tmc<T>` / `Imc<T>` of a pair that ends converted (receiver type, or the
@@ -196,9 +196,9 @@ ruling 2026-12-03), whatever its `FIELD_AS_TYPE`. No locals, no RTTI, no MStream
 
 `update-orm` inserts the pair into a unit that predates it: region 18 behind region 16 (else behind the `AssignTo`
 declaration), region 19 behind region 17 (else behind the end of `Initialize`), and `, uMicBinaryStream` behind the last
-unit of the interface uses clause. A class that declares `BinWrite` / `BinRead` itself (the hand prototype in ORM3
-`uFOLDERS` / `uINSPRSLT`), a missing anchor or a uses clause with a compiler directive or a path gets nothing (a comment there,
-such as ORM3's `, //MscTypes,`, does not count); the run
+unit of the interface uses clause. A class that declares `BinWrite` / `BinRead` itself (a hand-written
+prototype), a missing anchor or a uses clause with a compiler directive or a path gets nothing (a comment there,
+such as `, //OldTypes,`, does not count); the run
 lists `skipped <file>: regions 18 / 19 not inserted: <why>` (not a REFUSED, the exit code is unchanged).
 Field order is wire format: a column added, removed or renamed changes it -- deploy SERVER and CLIENT together.
 Test: `tests\autotest\run_v166_ORMT2_A.ps1` (golden regions in `tests\fieldrepo\ormgen\golden\`, round trip
@@ -216,8 +216,8 @@ column that differs, in `BinWrite` order. Four tests per table: `FilledRoundTrip
 byte short raises) and `FirstDiffNamesEachColumn` (the control: each column changed on its own is the one `FirstDiff`
 names, so the comparison cannot pass vacuously). A table without a stored column gets `NoStoredColumnStreamsNothing`.
 A picture is compared by the bytes `TPicture.SaveToStream` gives (what the writer sends); a timestamp field by field.
-The test reaches the protected `BinWrite` / `BinRead` through a class of its own, so it also runs against the hand
-prototype of `uFOLDERS` / `uINSPRSLT`. A table with a column whose type has no Binary form gets no unit: the run lists
+The test reaches the protected `BinWrite` / `BinRead` through a class of its own, so it also runs against a hand-written
+`BinWrite` / `BinRead`. A table with a column whose type has no Binary form gets no unit: the run lists
 `skipped <file>: column <C> has no Binary form (VAR_TYPE <V>); ...` (its `u<T>` does not compile either).
 The unit names `uMicBinaryStream`, `u<T>` and, for an enumeration, `MSCTYPES`. An enumeration is filled with `High` and
 changed to `Low` by the control, so a one-value enumeration fails `FirstDiffNamesEachColumn`.

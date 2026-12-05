@@ -1,14 +1,14 @@
 # repo verify-preserve / restore --run -- prove an ORM run kept the hand code, and undo it
 
-*Since 1.66 (lane ORMT2-B, ORM redo T8 and T10).*
+*Since 1.66.*
 
 ## Why
 
-The ORM redo rewrites generated code inside units that also hold hand code. Two questions follow every
+The ORM generator verbs rewrite generated code inside units that also hold hand code. Two questions follow every
 `--apply`: did the run touch anything outside the generator's regions, and how do I put the run back if it did?
 Before 1.66 the first was answered only inside the golden test, and the second only by hand from the `.BCKn` copies.
 
-## The run manifest (T10)
+## The run manifest
 
 Every `--apply` of `repo gen-orm`, `update-orm`, `gen-dataservice`, `upgrade-orm-headers` and `adopt-regions` that
 writes at least one file records a run, before the first file is written:
@@ -23,7 +23,7 @@ The verb prints `run <id>: manifest <path>`; with `--json` the plan document car
 whether it existed, the sha256 before and the sha256 the run writes. The snapshots end in `.before`, so no project and
 no `*.pas` glob picks them up.
 
-## repo restore --run (T10)
+## repo restore --run
 
 ```
 drag-lint repo restore --run <run id> --repo <file>            (dry run: what it would do)
@@ -42,7 +42,7 @@ Per recorded file:
 A dry run exits 0 and lists the REFUSED files; `--apply` exits 1 when a file is REFUSED and still restores the others.
 The run folder is kept, so a second restore only reports `unchanged`. No `hg revert` is needed.
 
-## repo verify-preserve (T8)
+## repo verify-preserve
 
 ```
 drag-lint repo verify-preserve --before <folder|file> --after <folder|file> [--json]
@@ -66,16 +66,17 @@ the regions, 1 otherwise, 2 for bad arguments.
 
 ## Example
 
-```
-> drag-lint repo adopt-regions --repo orm.dlrepo --server-dir S --client-dir C --code-dir O --apply
-...
-repo adopt-regions: 0 new, 412 changed, 135 unchanged, 0 skipped; 3120 region(s) to adopt, 88 member(s) kept; 412 written
-run 20261203-101500-120-adopt-regions: manifest D:\ORM\dl-orm-runs\20261203-101500-120-adopt-regions\manifest.json
+A two-column table `ORDERS`, its units written by `repo gen-orm` and `repo gen-dataservice` into `O`:
 
-> drag-lint repo verify-preserve --run 20261203-101500-120-adopt-regions --repo orm.dlrepo
-unit D:\ORM\S\uFOLDERS_SERVER.PAS outside_changed=0
-...
-repo verify-preserve: 412 unit(s), 0 outside the regions changed, 0 failing, 0 missing, 0 new
 ```
+> drag-lint repo adopt-regions --repo orm.dlrepo --code-dir O --server-dir O --client-dir O --table ORDERS --apply --no-backup
+...
+repo adopt-regions: 0 new, 3 changed, 1 unchanged, 0 skipped; 27 region(s) to adopt, 0 member(s) kept; 3 written
+run 20261205-080543-702-adopt-regions: manifest C:\Projects\MyApp\dl-orm-runs\20261205-080543-702-adopt-regions\manifest.json
 
-Tests: `tests\autotest\run_v166_ORMT2_B.ps1`.
+> drag-lint repo verify-preserve --run 20261205-080543-702-adopt-regions --repo orm.dlrepo
+unit C:\Projects\MyApp\O\uORDERS.PAS outside_changed=0
+unit C:\Projects\MyApp\O\uORDERS_SERVER.PAS outside_changed=0
+unit C:\Projects\MyApp\O\uORDERS_CLIENT.PAS outside_changed=0
+repo verify-preserve: 3 unit(s), 0 outside the regions changed, 0 failing, 0 missing, 0 new
+```
