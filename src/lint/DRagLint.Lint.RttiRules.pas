@@ -132,6 +132,9 @@ const
   ROUTINE_WORDS: array[0..3] of string = ('procedure', 'function', 'constructor', 'destructor');
   RTTI_SET_NAMES: array[0..2] of string = ('METHODS', 'PROPERTIES', 'FIELDS');
   DEFINE_PROPERTIES = 'defineproperties';
+  DEFINE_PROPERTY = 'defineproperty';               { FP-F2: Filer.DefineProperty(Name, Reader, Writer, ..) }
+  DEFINE_BINARY_PROPERTY = 'definebinaryproperty';  { FP-F2: Filer.DefineBinaryProperty(Name, Reader, Writer, ..) }
+  FIELD_PREFIX = 'f';                                { FP-F2: the backing field a stream handler writes }
   { procedure TFoo.DefineProperties: the class name, the dot and the method name follow the keyword. }
   HDR_NAME_OFFSET = 3;
 
@@ -215,6 +218,8 @@ type
     function UnstreamableGeneric(const AClass: TRttiClass; const AProp: TRttiProp; out AReason: string): Boolean;
     function ParseProperty(AIndex: Integer; var AClass: TRttiClass; const AVis: string): Integer;
     procedure CollectDefineProperties(AIndex: Integer; const AClassName: string);
+    procedure AddBodyIdents(AIndex: Integer; ANames: TDictionary<string, Boolean>);
+    procedure ExpandDefineHandlers;
     function Reaches(const AAncestor: string; ATargets: TDictionary<string, Boolean>; AUseMPlus: Boolean): TTri;
     function StoreHeritage(const AName: string; out AAncestor: string): Boolean;
     function IsRecordType(const ATypeName: string): Boolean;
@@ -884,14 +889,42 @@ begin
     Names:= TDictionary<string, Boolean>.Create;
     FDefProps.Add(LowerCase(AClassName), Names);
   end;
+  AddBodyIdents(AIndex, Names);
+end;
+
+{ AIndex sits on the routine keyword of a `procedure TFoo.Bar(...)` implementation header: adds every
+  identifier and string literal up to the next method implementation header or section end to ANames. }
+procedure TRttiScan.AddBodyIdents(AIndex: Integer; ANames: TDictionary<string, Boolean>);
+begin
   var J: Integer:= AIndex + HDR_NAME_OFFSET + 1;
   while J < Length(FToks) do
   begin
     var T: TRttiTok:= FToks[J];
     if (T.Kind = rtIdent) and InList(T.Text, ROUTINE_WORDS) and (Tok(J + 1).Kind = rtIdent) and IsSym(J + 2, '.') then Break;
     if IsIdent(J, 'initialization') or IsIdent(J, 'finalization') then Break;
-    if T.Kind in [rtIdent, rtString] then Names.AddOrSetValue(LowerCase(T.Text), True);
+    if T.Kind in [rtIdent, rtString] then ANames.AddOrSetValue(LowerCase(T.Text), True);
     Inc(J);
+  end;
+end;
+
+{ FP-F2 (1.67): a DefineProperties that registers its own stream property (Filer.DefineProperty /
+  DefineBinaryProperty) names the reader / writer methods that do the streaming -- TmcFOLDERS streams
+  its TSQLTimeStamp fields in WriteStamps, not in DefineProperties itself. One level of those handlers
+  of the same class (implemented in this file) is folded into the class's name set, so a property the
+  handler streams (by its name or its F-prefixed backing field) counts as covered by hand. }
+procedure TRttiScan.ExpandDefineHandlers;
+begin
+  for var Pair in FDefProps do
+  begin
+    var Names: TDictionary<string, Boolean>:= Pair.Value;
+    if not (Names.ContainsKey(DEFINE_PROPERTY) or Names.ContainsKey(DEFINE_BINARY_PROPERTY)) then Continue;
+    var Handlers: TArray<string>:= Names.Keys.ToArray;
+    for var J: Integer:= 0 to Length(FToks) - 1 - HDR_NAME_OFFSET do
+      if (FToks[J].Kind = rtIdent) and InList(FToks[J].Text, ROUTINE_WORDS) and SameText(Tok(J + 1).Text, Pair.Key)
+        and IsSym(J + 2, '.') and (Tok(J + HDR_NAME_OFFSET).Kind = rtIdent)
+        and not SameText(Tok(J + HDR_NAME_OFFSET).Text, DEFINE_PROPERTIES)
+        and InList(Tok(J + HDR_NAME_OFFSET).Text, Handlers) then
+        AddBodyIdents(J, Names);
   end;
 end;
 
@@ -1064,6 +1097,13 @@ begin
   Result:= Cached = triYes;
 end;
 
+{ FP-F2 (1.67): the class's DefineProperties (or a stream handler it names, see ExpandDefineHandlers)
+  names the property or its F-prefixed backing field. }
+function StreamedByHand(ADefSet: TDictionary<string, Boolean>; const AProp: string): Boolean;
+begin
+  Result:= (ADefSet <> nil) and (ADefSet.ContainsKey(LowerCase(AProp)) or ADefSet.ContainsKey(FIELD_PREFIX + LowerCase(AProp)));
+end;
+
 procedure TRttiScan.Evaluate;
 var
   Values : string;
@@ -1101,7 +1141,7 @@ begin
             [KIND_ENUM, C.Name, P.Name, P.TypeName, (if Values <> '' then ': ' + Values else '')]))
         else if IsRecordType(P.TypeName) then
         begin
-          if (DefSet <> nil) and DefSet.ContainsKey(LowerCase(P.Name)) then
+          if StreamedByHand(DefSet, P.Name) then
             Add(P.Line, P.Col, SEV_INFO, C.Name + '.' + P.Name, Format('%s: published property %s.%s is of record type '
               + '%s -- TWriter.WriteComponent skips record properties; %s.DefineProperties names it, so classic '
               + 'streaming is covered by hand; extended RTTI still sees the property',
@@ -1114,7 +1154,7 @@ begin
         end
         else if UnstreamableGeneric(C, P, Reason) then
         begin
-          if (DefSet <> nil) and DefSet.ContainsKey(LowerCase(P.Name)) then
+          if StreamedByHand(DefSet, P.Name) then
             Add(P.Line, P.Col, SEV_INFO, C.Name + '.' + P.Name, Format('%s: published property %s.%s cannot be '
               + 'streamed by TWriter: %s; %s.DefineProperties names it, so classic streaming is covered by hand',
               [KIND_GEN_PROP, C.Name, P.Name, Reason, C.Name]))
@@ -1174,6 +1214,7 @@ begin
     end;
     Inc(I);
   end;
+  ExpandDefineHandlers;
   Evaluate;
 end;
 

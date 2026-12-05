@@ -8,7 +8,12 @@ unit DRagLint.Lint.DataClump;
   the two can never disagree (same threshold: PARAM_GROUP_MIN_PARAMS parameters, PARAM_GROUP_MIN_ROUTINES differently
   named routines; overloads, overrides and a declaration with its implementation count once). One finding per group,
   anchored at the first routine of the group (sorted by qualified name); the message names the other routines.
-  A dl:ok on that routine's line reviews the whole group. }
+  A dl:ok on that routine's line reviews the whole group.
+
+  FP-F2 (1.67): a parameter list a contract fixes is not the routine's to regroup, so such routines are not
+  carriers -- an event-handler signature (a `Sender` parameter: the event type mandates the list), an
+  interface method and a class method implementing a method of a project interface the class lists, and an
+  override. A group keeps its finding only while PARAM_GROUP_MIN_ROUTINES differently named carriers remain. }
 
 interface
 
@@ -26,7 +31,9 @@ const
 /// <returns>One 'hint' finding per parameter group that recurs across routines, anchored at the first routine of the
 /// group; the message lists the parameters and up to five of the routines.</returns>
 /// <remarks>Project-wide (lint-all and lint --project). Reads the index file again through LoadMetrics (read-only), so
-/// the cost is one metrics pass; hence OFF by default. An index LoadMetrics cannot read yields no findings. Not thread-safe.</remarks>
+/// the cost is one metrics pass; hence OFF by default. An index LoadMetrics cannot read yields no findings. Routines whose
+/// parameter list a contract mandates (event handler with Sender, interface method or its implementation, override) are
+/// dropped from a group first; the metrics section still lists the whole group. Not thread-safe.</remarks>
 function CollectDataClump(const AStore: ISymbolStore): TArray<TLintFinding>;
 
 implementation
@@ -42,6 +49,62 @@ const
   { how many routines the message names before "+N more" }
   NAMED_ROUTINES = 5;
   SEVERITY_HINT = 'hint';
+  { FP-F2: the conventional first parameter of every VCL / FMX / DevExpress event type, 'name: type' lower case }
+  SENDER_PARAM = 'sender:';
+  OVERRIDE_DIRECTIVE = 'override';
+
+{ True when a project interface named in AHeritage declares a member named AName. }
+function InterfaceDeclares(const AStore: ISymbolStore; const AHeritage, AName: string): Boolean;
+begin
+  Result:= False;
+  for var Entry in AHeritage.Split([',']) do
+  begin
+    var Leaf: string:= Entry.Trim;
+    var Lt: Integer:= Leaf.IndexOf('<');
+    if Lt > 0 then Leaf:= Leaf.Substring(0, Lt);
+    if Leaf.LastDelimiter('.') >= 0 then Leaf:= Leaf.Substring(Leaf.LastDelimiter('.') + 1);
+    if Leaf = '' then Continue;
+    for var Intf in AStore.FindSymbolsByExactName(Leaf) do
+      if (Intf.Kind = skInterface) and (AStore.FindChildSymbolByName(Intf.Id, AName).Id > 0) then Exit(True);
+  end;
+end;
+
+{ True when the routine at ASite has a parameter list a contract fixes: an override, an interface method, or a
+  method of a class that implements a project interface declaring the same name. Unknown sites answer False. }
+function ContractMandated(const AStore: ISymbolStore; const ASite: TMetricSite): Boolean;
+begin
+  Result:= False;
+  for var Sym in AStore.FindSymbolsByQualifiedName(ASite.Name) do
+  begin
+    if not (Sym.Kind in [skMethod, skFunction, skProcedure]) then Continue;
+    if Sym.Directives.Contains(OVERRIDE_DIRECTIVE) then Exit(True);
+    if Sym.ParentId <= 0 then Continue;
+    var Owner: TSymbol:= AStore.GetSymbolById(Sym.ParentId);
+    if Owner.Kind = skInterface then Exit(True);
+    if (Owner.Kind = skClass) and InterfaceDeclares(AStore, Owner.Heritage, Sym.Name) then Exit(True);
+  end;
+end;
+
+{ Group.Routines without the contract-mandated ones; nil when the event-handler signature is the group, or when fewer
+  than PARAM_GROUP_MIN_ROUTINES differently named routines remain. }
+function FreeCarriers(const AStore: ISymbolStore; const AGroup: TParamGroup): TArray<TMetricSite>;
+begin
+  Result:= nil;
+  for var P in AGroup.Params do
+    if P.StartsWith(SENDER_PARAM) then Exit;
+  var Names: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
+  try
+    for var Site in AGroup.Routines do
+      if not ContractMandated(AStore, Site) then
+      begin
+        Result:= Result + [Site];
+        Names.AddOrSetValue(LowerCase(Site.Name.Substring(Site.Name.LastDelimiter('.') + 1)), True);
+      end;
+    if Names.Count < PARAM_GROUP_MIN_ROUTINES then Result:= nil;
+  finally
+    Names.Free;
+  end;
+end;
 
 function CollectDataClump(const AStore: ISymbolStore): TArray<TLintFinding>;
 var
@@ -49,6 +112,7 @@ var
   Findings: TList<TLintFinding>;
   Names: TArray<string>;
   Fd: TLintFinding;
+  Sites: TArray<TMetricSite>;
 begin
   Result:= nil;
   if (AStore = nil) or (AStore.DbPath = '') or not TFile.Exists(AStore.DbPath) then Exit;
@@ -61,24 +125,25 @@ begin
   try
     for var Group in Report.ParamGroups do
     begin
-      if Length(Group.Routines) = 0 then Continue;
+      Sites:= FreeCarriers(AStore, Group);
+      if Length(Sites) = 0 then Continue;
       SetLength(Names, 0);
-      for var I:= 0 to Length(Group.Routines) - 1 do
-        if I < NAMED_ROUTINES then Names:= Names + [Group.Routines[I].Name];
+      for var I:= 0 to Length(Sites) - 1 do
+        if I < NAMED_ROUTINES then Names:= Names + [Sites[I].Name];
       Fd:= Default(TLintFinding);
       Fd.RuleId   := DATA_CLUMP_RULE;
-      Fd.FilePath := Group.Routines[0].FilePath;
+      Fd.FilePath := Sites[0].FilePath;
       Fd.FileId   := AStore.FindFileIdByPath(Fd.FilePath);
-      Fd.StartLine:= Group.Routines[0].Line;
+      Fd.StartLine:= Sites[0].Line;
       Fd.EndLine  := Fd.StartLine;
       Fd.StartCol := 1;
-      Fd.EndCol   := 1 + Length(Group.Routines[0].Name);
+      Fd.EndCol   := 1 + Length(Sites[0].Name);
       Fd.Severity := SEVERITY_HINT;
-      Fd.SymbolName:= Group.Routines[0].Name;
+      Fd.SymbolName:= Sites[0].Name;
       Fd.Message  := Format('Data clump: parameters (%s) travel together through %d routines (%s%s) -- ' +
         'group them in a record or class.',
-        [string.Join(', ', Group.Params), Length(Group.Routines), string.Join(', ', Names),
-         if Length(Group.Routines) > NAMED_ROUTINES then Format(', +%d more', [Length(Group.Routines) - NAMED_ROUTINES]) else '']);
+        [string.Join(', ', Group.Params), Length(Sites), string.Join(', ', Names),
+         if Length(Sites) > NAMED_ROUTINES then Format(', +%d more', [Length(Sites) - NAMED_ROUTINES]) else '']);
       Findings.Add(Fd);
     end;
     TLintFinding.SortByLocation(Findings);

@@ -88,7 +88,8 @@ try {
   Check 'RUN 1 exactly the EXPECT lines fire, with sub-kind and severity' (($got -join ' | ') -eq ($want -join ' | ')) "got [$($got -join ' | ')] want [$($want -join ' | ')]"
   Check 'RUN 1 the clean unit stays silent' ($hits.Count -eq $inObjects.Count) "$($hits.Count - $inObjects.Count) outside uRttiObjects.pas"
   Check 'RUN 1 the enum message names the E2134 consequence' (@($inObjects | Where-Object { $_.message -match 'TGap' -and $_.message -match 'E2134' }).Count -ge 1)
-  Check 'RUN 1 the DefineProperties case says so' (@($inObjects | Where-Object { $_.message -match 'Stamp' -and $_.message -match 'DefineProperties' -and $_.severity -eq 'info' }).Count -eq 1)
+  Check 'RUN 1 the DefineProperties case says so' (@($inObjects | Where-Object { $_.message -match 'TObj\.Stamp\b' -and $_.message -match 'DefineProperties' -and $_.severity -eq 'info' }).Count -eq 1)
+  Check 'RUN 1 FP-F2: a record the DefineProperties handler streams by its backing field is info, not a warning' (@($inObjects | Where-Object { $_.message -match 'TStamped\.When\b' -and $_.severity -eq 'info' }).Count -eq 1)
 
   $off = RuleFindings @('--db', $db, '--library-db', 'none')
   Check 'RUN 2 plain lint-all: the rule ships OFF' ($off.Count -eq 0) "$($off.Count) finding(s)"
