@@ -22,7 +22,6 @@ uses
   System.SysUtils,
   System.Classes,
   System.JSON,
-  DRagLint.PipeMod.Protocol,
   DRagLint.PipeMod.Driver;
 
 const
@@ -115,6 +114,8 @@ implementation
 uses
   Winapi.Windows,
   System.IOUtils,
+  System.Math,
+  DRagLint.PipeMod.Protocol,
   System.SyncObjs,
   System.Generics.Collections,
   DRagLint.Core.Model,
@@ -131,8 +132,10 @@ const
   POINT_READ = 'read-batch';
   POINT_COMMIT = 'write-commit';
   POINT_ACK = 'write-ack';
-  KEY_PASSWORD = 'password';
+  KEY_PASSWORD = 'password';  // dl:ok hardcoded-credential@0c32 -- REVIEWED 2026-12-05 v167 PIPEMOD-CORE: the conn KEY name whose values are scrubbed, not a secret value
   BITS_PER_BYTE = 8;
+  LF_BYTE = 10;
+  CR_BYTE = 13;
   USAGE: array[0..9] of string = (
     'usage: dl-data-%s.exe                          (no arguments: protocol dl-data 1 on stdin / stdout)',
     '       dl-data-%s.exe --version | --help | --caps [--json]',
@@ -173,7 +176,7 @@ type
     procedure Execute; override;
   end;
 
-  TPmSession = class
+  TPmSession = class  // dl:ok god-class@47fd, high-response@47fd -- REVIEWED 2026-12-05 v167 PIPEMOD-CORE: the session IS the protocol state machine (one handler per message, one state set); splitting it scatters the message-order rules of SPEC-PIPEMOD 3.3-3.8; REVIEWED 2026-12-05 v167 PIPEMOD-CORE: same as god-class: one dispatcher over every protocol message by design
   private
     FFactory: TPipeModDriverFactory;
     FDriver: IPipeModDriver;
@@ -199,6 +202,7 @@ type
     { write session }
     FWriting: Boolean;
     FDiscarding: Boolean;
+    FWriteFailed: string;
     FWrite: TPipeModWrite;
     FWriteChain: TPipeModChain;
     FBatchReader: TPipeModBatchReader;
@@ -207,7 +211,7 @@ type
     FWriteBatches: Int64;
     FWarnings: Integer;
     function Scrub(const pText: string): string;
-    procedure Send(const pMsg: TJSONObject);
+    procedure SendAndFree(const pMsg: TJSONObject);
     procedure SendError(pId: Int64; const pError: Exception);
     procedure Fault(const pPoint: string; pBatch: Int64);
     procedure DispatchMessage(const pMsg: TJSONObject);
@@ -241,7 +245,7 @@ begin
   if pConn = nil then
     Exit;
   for var VPair in pConn do
-    if (Pos(KEY_PASSWORD, LowerCase(VPair.JsonString.Value)) > 0) and (VPair.JsonValue is TJSONString) and
+    if LowerCase(VPair.JsonString.Value).Contains(KEY_PASSWORD) and (VPair.JsonValue is TJSONString) and
       (VPair.JsonValue.Value <> '') then
       Result := Result + [VPair.JsonValue.Value];
 end;
@@ -292,7 +296,7 @@ end;
 procedure TPmReaderThread.Execute;
 var
   VItem: TPmQueued;
-  VMsg: TJSONObject;
+  VValue: TJSONValue;
 begin
   try
     while not Terminated do
@@ -307,17 +311,15 @@ begin
       end;
       if VItem.Frame.Kind = PM_FRAME_CONTROL then
       begin
-        { a cancel must be seen while the main thread is busy (3.7): set the flag before queueing }
-        VMsg := nil;
+        { a cancel must be seen while the main thread is busy (3.7): set the flag before queueing. A payload that is
+          not JSON parses to nil here; the main thread parses it again and answers E_PROTOCOL. }
+        VValue := TJSONObject.ParseJSONValue(VItem.Frame.Payload, 0, Length(VItem.Frame.Payload));
         try
-          VMsg := PmParseMessage(VItem.Frame.Payload);
-          if PmMessageName(VMsg) = PM_T_CANCEL then
+          if (VValue is TJSONObject) and (PmStr(TJSONObject(VValue), 't') = PM_T_CANCEL) then
             TInterlocked.Exchange(FSession.FCancel, 1);
-        except
-          on EPipeModError do
-            ; { the main thread parses it again and answers E_PROTOCOL }
+        finally
+          VValue.Free;
         end;
-        VMsg.Free;
       end;
       FSession.FQueue.PushItem(VItem);
     end;
@@ -356,7 +358,8 @@ destructor TPmSession.Destroy;
 var
   VJoined: Boolean;
 begin
-  FContext.FSession := nil;
+  if FContext <> nil then
+    FContext.FSession := nil;
   FHooks := nil;
   FDriver := nil;
   FContextRef := nil;
@@ -374,7 +377,7 @@ begin
     if VJoined then
     begin
       { drain so a blocked PushItem returns, then join }
-      while FQueue.QueueSize > 0 do
+      while (FQueue <> nil) and (FQueue.QueueSize > 0) do
         FQueue.PopItem;
       FThread.WaitFor;
       FThread.Free;
@@ -424,28 +427,31 @@ begin
   Result := TInterlocked.CompareExchange(FCancel, 0, 0) <> 0;
 end;
 
-procedure TPmSession.Send(const pMsg: TJSONObject);
+procedure TPmSession.SendAndFree(const pMsg: TJSONObject);
 begin
   try
     FWriter.WriteControl(pMsg);
   finally
-    pMsg.Free;
+    pMsg.Free;  // dl:ok free-of-parameter@bb89 -- REVIEWED 2026-12-05 v167 PIPEMOD-CORE: ownership transfer by contract (SendAndFree); every caller passes a freshly built message
   end;
 end;
 
 procedure TPmSession.SendError(pId: Int64; const pError: Exception);
 var
-  VError: EPipeModError;
+  VInternal: EPipeModError;
 begin
   if pError is EPipeModError then
-  begin
-    VError := EPipeModError(pError);
-    Send(PmErrorMessage(pId, VError.Code, Scrub(VError.Message), VError.Table, VError.Column, VError.Batch, VError.Row,
-      Scrub(VError.Native)));
-  end
+    SendAndFree(PmErrorMessage(pId, EPipeModError(pError), FSecrets))
   else
-    Send(PmErrorMessage(pId, E_INTERNAL, Scrub(pError.ClassName + ': ' + pError.Message), '', '', -1, -1, ''));
-  Log(Format('error: %s', [Scrub(pError.Message)]));
+  begin
+    VInternal := EPipeModError.CreateCode(E_INTERNAL, pError.ClassName + ': ' + pError.Message);
+    try
+      SendAndFree(PmErrorMessage(pId, VInternal, FSecrets));
+    finally
+      VInternal.Free;
+    end;
+  end;
+  Log('error: ' + pError.Message);
 end;
 
 procedure TPmSession.Fault(const pPoint: string; pBatch: Int64);
@@ -453,8 +459,6 @@ begin
   if FHooks = nil then
     Exit;
   case FHooks.Fault(pPoint, pBatch) of
-    pfNone:
-      ;
     pfFail:
       raise EPipeModError.CreateCode(E_INTERNAL, Format('fault injected at %s %d', [pPoint, pBatch]));
     pfDie, pfLoseAck:
@@ -492,23 +496,20 @@ end;
 procedure TPmSession.HandleHello(const pMsg: TJSONObject);
 var
   VReply: TJSONObject;
-  VMax: Int64;
+  VMax: Cardinal;
 begin
   if FHello then
     raise EPipeModError.CreateCode(E_PROTOCOL, 'a second hello');
   if PmInt(pMsg, 'protocol', -1) < PM_PROTOCOL_MIN then
     raise EPipeModError.CreateCode(E_PROTOCOL_VERSION, Format('host speaks protocol %d, this module %d..%d',
       [PmInt(pMsg, 'protocol', -1), PM_PROTOCOL_MIN, PM_PROTOCOL]));
-  VMax := PmInt(pMsg, 'max_frame', PM_DEFAULT_MAX_FRAME);
-  if VMax > PM_DEFAULT_MAX_FRAME then
-    VMax := PM_DEFAULT_MAX_FRAME;
-  if VMax < PM_MIN_MAX_FRAME then
-    VMax := PM_MIN_MAX_FRAME;
+  VMax := Cardinal(EnsureRange(PmInt(pMsg, 'max_frame', PM_DEFAULT_MAX_FRAME), PM_MIN_MAX_FRAME, PM_DEFAULT_MAX_FRAME));
+
   Fault(POINT_HELLO, -1);
   VReply := PmHelloReply(FDriver, PmMessageId(pMsg), VMax);
   if FHooks <> nil then
     FHooks.AdjustHello(VReply);
-  Send(VReply);
+  SendAndFree(VReply);
   FReader.MaxFrame := VMax;
   FWriter.MaxFrame := VMax;
   FHello := True;
@@ -524,7 +525,7 @@ begin
   if FOpen then
     raise EPipeModError.CreateCode(E_PROTOCOL, 'a second open');
   VConn := pMsg.GetValue('conn');
-  if not (VConn is TJSONObject) then
+  if (VConn is not TJSONObject) then
     raise EPipeModError.CreateCode(E_PROTOCOL, 'open without a "conn" object');
   FSecrets := PmConnSecrets(TJSONObject(VConn));
   VMode := PmStr(pMsg, 'mode', 'read');
@@ -542,7 +543,7 @@ begin
   VReply.AddPair('read_only', TJSONBool.Create(VInfo.ReadOnly or not FWriteMode));
   VReply.AddPair('server', Scrub(VInfo.Server));
   VReply.AddPair('charset', VInfo.Charset);
-  Send(VReply);
+  SendAndFree(VReply);
 end;
 
 procedure TPmSession.HandleRead(const pMsg: TJSONObject; pSend: Boolean);
@@ -606,7 +607,7 @@ begin
       VReply := PmMessage(PM_T_READ_BEGIN, VId);
       VReply.AddPair('columns', PmColumnsToJson(VColumns));
       VReply.AddPair('rows', TJSONNumber.Create(-1));
-      Send(VReply);
+      SendAndFree(VReply);
     end;
     VChain := if VRequest.Chain <> '' then TPipeModChain.FromHex(VRequest.Chain) else TPipeModChain.Create(VRequest.Table);
     VBatch := TPipeModBatchWriter.Create(VColumns, VRequest.InlineBlob);
@@ -643,7 +644,7 @@ begin
         VReply := PmMessage(PM_T_PROGRESS);
         VReply.AddPair('table', VRequest.Table);
         VReply.AddPair('rows', TJSONNumber.Create(VRows));
-        Send(VReply);
+        SendAndFree(VReply);
       end;
       VHave := FDriver.ReadRow(VRow);
     end;
@@ -656,7 +657,7 @@ begin
     VReply.AddPair('rows', TJSONNumber.Create(VRows));
     VReply.AddPair('batches', TJSONNumber.Create(VBatches));
     VReply.AddPair('chain', VChain.Hex);
-    Send(VReply);
+    SendAndFree(VReply);
   finally
     VBatch.Free;
     VChain.Free;
@@ -678,7 +679,7 @@ begin
   FWriteBatches := 0;
   FWriting := True;
   FDiscarding := False;
-  Send(PmMessage(PM_T_WRITE_READY, PmMessageId(pMsg)));
+  SendAndFree(PmMessage(PM_T_WRITE_READY, PmMessageId(pMsg)));
 end;
 
 procedure TPmSession.EndWriteSession(pRollback: Boolean);
@@ -694,8 +695,8 @@ end;
 
 procedure TPmSession.HandleRows(const pPayload: TBytes);
 begin
-  if FDiscarding then
-    Exit;
+  if FDiscarding or (FWriteFailed <> '') then
+    Exit; { queued before the cancel / the failure that ended this write }
   if not FWriting then
     raise EPipeModError.CreateCode(E_PROTOCOL, 'row batch outside a write');
   if Cancelled then
@@ -716,7 +717,7 @@ end;
 
 procedure TPmSession.HandleBlob(const pPayload: TBytes);
 begin
-  if FDiscarding then
+  if FDiscarding or (FWriteFailed <> '') then
     Exit;
   if not FWriting then
     raise EPipeModError.CreateCode(E_PROTOCOL, 'blob chunk outside a write');
@@ -758,7 +759,7 @@ begin
   VReply := PmMessage(PM_T_ACK);
   VReply.AddPair('batch', TJSONNumber.Create(VBatch));
   VReply.AddPair('rows_total', TJSONNumber.Create(FWriteRows));
-  Send(VReply);
+  SendAndFree(VReply);
 end;
 
 procedure TPmSession.HandleWriteEnd(const pMsg: TJSONObject);
@@ -766,7 +767,15 @@ var
   VRows, VBatches: Int64;
   VChain: string;
   VReply: TJSONObject;
+  VFailed: string;
 begin
+  if FWriteFailed <> '' then
+  begin
+    VFailed := FWriteFailed;
+    FWriteFailed := '';
+    raise EPipeModError.CreateCode(VFailed, Format('the write of %s failed earlier (%s)', [PmAscii(FWrite.Table),
+      VFailed])).At(FWrite.Table, '', -1, -1);
+  end;
   if not FWriting then
     raise EPipeModError.CreateCode(E_PROTOCOL, 'write-end outside a write');
   if FBatchReader.NeedsBlobs then
@@ -781,7 +790,7 @@ begin
       FWriteChain.Hex])).At(FWrite.Table, '', -1, -1);
   VReply := PmMessage(PM_T_WRITE_DONE, PmMessageId(pMsg));
   VReply.AddPair('rows', TJSONNumber.Create(FWriteRows));
-  Send(VReply);
+  SendAndFree(VReply);
 end;
 
 procedure TPmSession.HandleCancel(const pMsg: TJSONObject);
@@ -794,7 +803,7 @@ begin
   TInterlocked.Exchange(FCancel, 0);
   VReply := PmMessage(PM_T_CANCELLED, PmMessageId(pMsg));
   VReply.AddPair('at_batch', TJSONNumber.Create(FLastBatch));
-  Send(VReply);
+  SendAndFree(VReply);
 end;
 
 procedure TPmSession.DispatchMessage(const pMsg: TJSONObject);
@@ -813,6 +822,8 @@ begin
   end;
   if FDiscarding and (VName <> PM_T_CANCEL) and (VName <> PM_T_CLOSE) then
     Exit; { queued before the cancel that abandoned the write }
+  if (FWriteFailed <> '') and (VName <> PM_T_WRITE_END) then
+    FWriteFailed := ''; { the host moved on }
   VTable := PmStr(pMsg, 'table');
   if VName = PM_T_HELLO then
     HandleHello(pMsg)
@@ -821,12 +832,12 @@ begin
   else if VName = PM_T_LIST_TABLES then
   begin
     RequireOpen(VName);
-    Send(PmTablesToJson(FDriver.ListTables, PmMessageId(pMsg)));
+    SendAndFree(PmTablesToJson(FDriver.ListTables, PmMessageId(pMsg)));
   end
   else if VName = PM_T_DESCRIBE then
   begin
     RequireOpen(VName);
-    Send(PmTableInfoToJson(FDriver.Describe(VTable), PmMessageId(pMsg)));
+    SendAndFree(PmTableInfoToJson(FDriver.Describe(VTable), PmMessageId(pMsg)));
   end
   else if VName = PM_T_COUNT then
   begin
@@ -838,7 +849,7 @@ begin
       VReply.Free;
       raise;
     end;
-    Send(VReply);
+    SendAndFree(VReply);
   end
   else if VName = PM_T_READ then
     HandleRead(pMsg, True)
@@ -852,7 +863,7 @@ begin
   begin
     RequireWrite(VName, PM_CAP_TRUNCATE);
     FDriver.Truncate(VTable);
-    Send(PmMessage(PM_T_TRUNCATED, PmMessageId(pMsg)));
+    SendAndFree(PmMessage(PM_T_TRUNCATED, PmMessageId(pMsg)));
   end
   else if VName = PM_T_CANCEL then
     HandleCancel(pMsg)
@@ -863,7 +874,7 @@ begin
     if FOpen then
       FDriver.Close;
     FOpen := False;
-    Send(PmMessage(PM_T_CLOSED, PmMessageId(pMsg)));
+    SendAndFree(PmMessage(PM_T_CLOSED, PmMessageId(pMsg)));
     FClosed := True;
   end
   else
@@ -875,11 +886,14 @@ var
   VItem: TPmQueued;
   VMsg: TJSONObject;
   VId: Int64;
+  VWasWriting: Boolean;
+  VProtocolError: EPipeModError;
 begin
   Result := PM_EXIT_FAILED;
   try
     FDriver := FFactory(FContextRef);
-    Supports(FDriver, IPipeModFaultHooks, FHooks);
+    if not Supports(FDriver, IPipeModFaultHooks, FHooks) then
+      FHooks := nil; { a real driver: no fault hooks }
     FCaps := FDriver.Caps;
   except
     on E: Exception do
@@ -899,11 +913,16 @@ begin
       begin
         if VItem.Error <> '' then
         begin
+          VProtocolError := EPipeModError.CreateCode(E_PROTOCOL, VItem.Error);
           try
-            Send(PmErrorMessage(-1, E_PROTOCOL, Scrub(VItem.Error), '', '', -1, -1, ''));
-          except
-            on Exception do
-              ; { the output may be gone too }
+            try
+              SendError(-1, VProtocolError);
+            except
+              on E: Exception do
+                Log('could not report the protocol error: ' + E.Message); { the output may be gone too }
+            end;
+          finally
+            VProtocolError.Free;
           end;
           Log('protocol error: ' + VItem.Error);
           Exit(PM_EXIT_FAILED);
@@ -912,6 +931,7 @@ begin
         Exit(PM_EXIT_DIED);
       end;
       VId := -1;
+      VWasWriting := FWriting;
       try
         case VItem.Frame.Kind of
           PM_FRAME_CONTROL:
@@ -934,20 +954,15 @@ begin
           raise;
         on E: Exception do
         begin
-          if FWriting and not (E is EPipeModError) then
+          if FWriting then
             try
               EndWriteSession(True);
             except
-              on Exception do
-                ; { the original error is the one to report }
-            end
-          else if FWriting and (E is EPipeModError) and PmErrorIsFatal(EPipeModError(E).Code) then
-            try
-              EndWriteSession(True);
-            except
-              on Exception do
-                ;
+              on EIgnored: Exception do
+                Log('rollback after a failed write also failed: ' + EIgnored.Message);
             end;
+          if VWasWriting then
+            FWriteFailed := if E is EPipeModError then EPipeModError(E).Code else E_INTERNAL;
           SendError(VId, E);
           if (E is EPipeModError) and ((EPipeModError(E).Code = E_PROTOCOL) or
             (EPipeModError(E).Code = E_PROTOCOL_VERSION)) then
@@ -985,6 +1000,7 @@ type
     FSecrets: TArray<string>;
     FWarnings: Integer;
   public
+    constructor Create(const pErr: TPipeModLineProc);
     procedure Warning(const pCode, pMsg, pTable, pColumn: string);
     procedure Log(const pMsg: string);
     function Cancelled: Boolean;
@@ -992,15 +1008,23 @@ type
 
   ECliRefused = class(Exception);
 
+constructor TPmCliContext.Create(const pErr: TPipeModLineProc);
+begin
+  inherited Create;
+  FErr := pErr;
+end;
+
 procedure TPmCliContext.Warning(const pCode, pMsg, pTable, pColumn: string);
 begin
   Inc(FWarnings);
-  FErr(PmScrub(Format('warning %s %s %s: %s', [pCode, pTable, pColumn, pMsg]), FSecrets));
+  if Assigned(FErr) then
+    FErr(PmScrub(Format('warning %s %s %s: %s', [pCode, pTable, pColumn, pMsg]), FSecrets));
 end;
 
 procedure TPmCliContext.Log(const pMsg: string);
 begin
-  FErr(PmScrub(pMsg, FSecrets));
+  if Assigned(FErr) then
+    FErr(PmScrub(pMsg, FSecrets));
 end;
 
 function TPmCliContext.Cancelled: Boolean;
@@ -1037,7 +1061,7 @@ var
   VValue: TJSONValue;
 begin
   VValue := TJSONObject.ParseJSONValue(pText);
-  if not (VValue is TJSONObject) then
+  if (VValue is not TJSONObject) then
   begin
     VValue.Free;
     raise ECliRefused.CreateFmt('%s is not a JSON object', [pWhere]);
@@ -1052,8 +1076,8 @@ var
 begin
   VBytes := nil;
   if pStdin <> nil then
-    while (pStdin.Read(VByte, 1) = 1) and (VByte <> 10) do
-      if VByte <> 13 then
+    while (pStdin.Read(VByte, SizeOf(VByte)) = SizeOf(VByte)) and (VByte <> LF_BYTE) do
+      if VByte <> CR_BYTE then
         VBytes := VBytes + [VByte];
   Result := TEncoding.UTF8.GetString(VBytes);
 end;
@@ -1295,10 +1319,10 @@ begin
     raise ECliRefused.CreateFmt('--from %s holds no %s', [VFrom, PM_EXPORT_JSON]);
   VRoot := TJSONObject.ParseJSONValue(TFile.ReadAllText(TPath.Combine(VFrom, PM_EXPORT_JSON), TEncoding.UTF8));
   try
-    if not (VRoot is TJSONObject) or (PmStr(TJSONObject(VRoot), 'format') <> PM_EXPORT_FORMAT) then
+    if (VRoot is not TJSONObject) or (PmStr(TJSONObject(VRoot), 'format') <> PM_EXPORT_FORMAT) then
       raise ECliRefused.CreateFmt('%s is not a "%s" descriptor', [PM_EXPORT_JSON, PM_EXPORT_FORMAT]);
     VTables := TJSONObject(VRoot).GetValue('tables');
-    if not (VTables is TJSONArray) then
+    if (VTables is not TJSONArray) then
       raise ECliRefused.CreateFmt('%s has no tables', [PM_EXPORT_JSON]);
     VJob := Default(TPipeModJob);
     VJob.Id := 'import-' + TGUID.NewGuid.ToString;
@@ -1311,12 +1335,12 @@ begin
         VWrite := Default(TPipeModWrite);
         VWrite.Table := PmStr(VEntry, 'name');
         VWrite.Columns := PmColumnsFromJson(VEntry, 'columns');
-        VBatchRows := PmInt(VEntry, 'batch_rows', PM_DEFAULT_BATCH_ROWS);
-        pDriver.BeginWrite(VWrite);
+        VBatchRows := PmInt32(VEntry, 'batch_rows', PM_DEFAULT_BATCH_ROWS);
         VReader := TPipeModCsvReader.Create(TFileStream.Create(TPath.Combine(VFrom, PmStr(VEntry, 'file')),
           fmOpenRead or fmShareDenyNone), True);
         VChain := TPipeModChain.Create(VWrite.Table);
-        VBatch := TPipeModBatchWriter.Create(VWrite.Columns, PmInt(VEntry, 'inline_blob', PM_DEFAULT_INLINE_BLOB));
+        VBatch := TPipeModBatchWriter.Create(VWrite.Columns, PmInt32(VEntry, 'inline_blob', PM_DEFAULT_INLINE_BLOB));
+        pDriver.BeginWrite(VWrite);
         try
           if Length(VReader.Header) <> Length(VWrite.Columns) then
             raise ECliRefused.CreateFmt('%s: the CSV header has %d column(s), export.json %d',
@@ -1349,12 +1373,12 @@ begin
           if VBatch.RowCount > 0 then
             Flush;
           pDriver.CommitBatch;
-          pDriver.EndWrite;
           if (VRows <> PmInt(VEntry, 'rows', -1)) or not SameText(VChain.Hex, PmStr(VEntry, 'chain')) then
             raise EPipeModError.CreateCode(E_CHECKSUM, Format('%s: imported %d row(s) chain %s, export.json says ' +
               '%d / %s', [VWrite.Table, VRows, VChain.Hex, PmInt(VEntry, 'rows', -1), PmStr(VEntry, 'chain')]));
           pOut(Format('imported %s: %d row(s)', [VWrite.Table, VRows]));
         finally
+          pDriver.EndWrite; { after a failure it rolls back what is uncommitted }
           VBatch.Free;
           VChain.Free;
           VReader.Free;
@@ -1381,8 +1405,7 @@ var
   VJob: TPipeModJob;
   VInfo: TPipeModTableInfo;
 begin
-  VContext := TPmCliContext.Create;
-  VContext.FErr := pErr;
+  VContext := TPmCliContext.Create(pErr);
   VContextRef := VContext;
   VConn := nil;
   try
@@ -1496,7 +1519,7 @@ var
   VWritten: DWORD;
 begin
   VBytes := TEncoding.UTF8.GetBytes(pLine + #13#10);
-  WriteFile(pHandle, VBytes[0], Length(VBytes), VWritten, nil);
+  WriteFile(pHandle, VBytes[0], Length(VBytes), VWritten, nil);  // dl:ok ignored-must-use-result@44fe -- REVIEWED 2026-12-05 v167 PIPEMOD-CORE: a log line to stderr; a failed write has no channel left to be reported on
 end;
 
 function RunModule(const pFactory: TPipeModDriverFactory): Integer;

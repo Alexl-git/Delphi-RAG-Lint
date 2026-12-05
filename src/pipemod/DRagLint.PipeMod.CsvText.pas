@@ -9,8 +9,8 @@ unit DRagLint.PipeMod.CsvText;
   NULL, "" is the empty string; a CR outside quotes is ignored; a line holding one empty unquoted field is a blank line
   (skipped) unless the header has exactly one column. The writer quotes every non-NULL field and ends records with CRLF.
 
-  Text forms: bool True / False; integers decimal; floats invariant, shortest text that reads back to the same bits
-  (NaN, Infinity, -Infinity); dec as its digits; date yyyy-mm-dd; time hh:nn:ss.zzz (a fourth fraction digit only when
+  Text forms: bool True / False; integers decimal; floats invariant, the shortest decimal that reads back to the same
+  bits, else (the RTL parser is not correctly rounded) the lossless C99 hex form 0x1.<hex>p<exp>; NaN, Infinity, -Infinity; dec as its digits; date yyyy-mm-dd; time hh:nn:ss.zzz (a fourth fraction digit only when
   the value has 100-microsecond precision); ts = date + ' ' + time; tstz / timetz add ' ' + zone; bytes and blob
   'base64:' + base64; memo and text as text. }
 
@@ -137,9 +137,7 @@ uses
 const
   QUOTE = '"';
   CHUNK = 65536;
-  BOM_0 = $EF;
-  BOM_1 = $BB;
-  BOM_2 = $BF;
+  UTF8_BOM: array[0..2] of Byte = ($EF, $BB, $BF);
   CRLF = #13#10;
   FLUSH_AT = 65536;
   TRUE_TEXT = 'True';
@@ -157,6 +155,24 @@ const
   MINUTES_PER_HOUR = 60;
   DATE_LEN = 10; { yyyy-mm-dd }
   TIME_MIN_LEN = 8; { hh:nn:ss }
+  DECIMAL_BASE = 10;
+  YEAR_DIGITS = 4;
+  PAIR_DIGITS = 2;
+  DATE_SEP_1 = 5;
+  DATE_SEP_2 = 8;
+  TIME_SEP_1 = 3;
+  TIME_SEP_2 = 6;
+  FRACTION_DIGITS = 4;
+  HOURS_PER_DAY = 24;
+  HEX_LEAD_POS = 3; { '0x' then the lead digit }
+  FRACTION_HEX_DIGITS = 13;
+  EXP_BIAS = 1023;
+  EXP_SHIFT = 52;
+  EXP_MASK = $7FF;
+  EXP_MAX_BIASED = 2046;
+  SUBNORMAL_EXP = -1022;
+  FRACTION_MASK = UInt64($FFFFFFFFFFFFF);
+  SIGN_BIT = UInt64($8000000000000000);
 
 function RowError(const pColumn, pMsg: string): EPipeModError;
 begin
@@ -198,9 +214,8 @@ end;
 function TPipeModCsvReader.FillChars: Boolean;
 var
   VChunk: TBytes;
-  VRead, VCut, VLead, VNeed: Integer;
+  VRead, VStart, VCut: Integer;
   VText: string;
-  VStart: Integer;
 begin
   Result := False;
   while not Result do
@@ -216,31 +231,16 @@ begin
       else
         FBytes := FBytes + Copy(VChunk, 0, VRead);
     end;
+    if FFirstChunk and (Length(FBytes) < Length(UTF8_BOM)) and not FEof then
+      Continue; { fewer bytes than a BOM so far: decide once more arrived }
     VStart := 0;
-    if FFirstChunk and (Length(FBytes) >= 3) then
-    begin
-      FFirstChunk := False;
-      if (FBytes[0] = BOM_0) and (FBytes[1] = BOM_1) and (FBytes[2] = BOM_2) then
-        VStart := 3;
-    end
-    else if FFirstChunk and FEof then
-      FFirstChunk := False;
     if FFirstChunk then
-      Continue; { fewer than 3 bytes so far: wait for more before deciding on the BOM }
-    VCut := Length(FBytes);
-    if not FEof then
     begin
-      { step back over an incomplete trailing sequence }
-      VLead := VCut - 1;
-      while (VLead > VStart) and ((FBytes[VLead] and $C0) = $80) and (VCut - VLead < 4) do
-        Dec(VLead);
-      if (VLead >= VStart) and (VLead < VCut) and (FBytes[VLead] >= $C0) then
-      begin
-        VNeed := if FBytes[VLead] >= $F0 then 4 else if FBytes[VLead] >= $E0 then 3 else 2;
-        if VCut - VLead < VNeed then
-          VCut := VLead;
-      end;
+      FFirstChunk := False;
+      if (Length(FBytes) >= Length(UTF8_BOM)) and CompareMem(@FBytes[0], @UTF8_BOM[0], Length(UTF8_BOM)) then
+        VStart := Length(UTF8_BOM);
     end;
+    VCut := if FEof then Length(FBytes) else PmUtf8CompleteEnd(FBytes, VStart, Length(FBytes));
     if not PmTryUtf8Decode(FBytes, VStart, VCut - VStart, VText) then
       raise EPipeModError.CreateCode(E_TEXT_ENCODING, Format('CSV: bytes that are not UTF-8 near line %d',
         [FLine])).At('', '', -1, FRecords);
@@ -248,19 +248,16 @@ begin
     FChars := Copy(FChars, FCharPos, MaxInt) + VText;
     FCharPos := 1;
     Result := FChars <> '';
-    if not Result and FEof and (Length(FBytes) > 0) then
-      raise EPipeModError.CreateCode(E_TEXT_ENCODING, 'CSV: the file ends inside a UTF-8 sequence');
   end;
 end;
 
 function TPipeModCsvReader.PeekChar(out pChar: Char): Boolean;
 begin
-  if (FCharPos > Length(FChars)) and not FillChars then
-    Exit(False);
-  pChar := FChars[FCharPos];
-  Result := True;
+  pChar := #0;
+  Result := (FCharPos <= Length(FChars)) or FillChars;
+  if Result then
+    pChar := FChars[FCharPos];
 end;
-
 function TPipeModCsvReader.NextChar(out pChar: Char): Boolean;
 begin
   Result := PeekChar(pChar);
@@ -421,25 +418,93 @@ end;
 
 { ---- text forms ---- }
 
-function FloatText(pValue: Double; pSingle: Boolean): string;
+{ C99 hex float of a double (lossless): 0x1.<13 hex digits, trailing zeros dropped>p<exp>; 0x0.<..>p-1022 subnormal. }
+function HexFloat(pValue: Double): string;
 var
-  VDigits, VExact: Integer;
+  VBits: UInt64;
+  VExp: Integer;
+  VFraction: string;
+begin
+  Move(pValue, VBits, SizeOf(VBits));
+  VExp := (VBits shr EXP_SHIFT) and EXP_MASK;
+  VFraction := LowerCase(IntToHex(VBits and FRACTION_MASK, FRACTION_HEX_DIGITS));
+  while (VFraction <> '') and (VFraction[Length(VFraction)] = '0') do
+    Delete(VFraction, Length(VFraction), 1);
+  if VFraction <> '' then
+    VFraction := '.' + VFraction;
+  Result := (if (VBits and SIGN_BIT) <> 0 then '-0x' else '0x') + (if VExp = 0 then '0' + VFraction +
+    (if VFraction <> '' then 'p' + IntToStr(SUBNORMAL_EXP) else 'p+0') else '1' + VFraction + 'p' +
+    (if VExp >= EXP_BIAS then '+' else '') + IntToStr(VExp - EXP_BIAS));
+end;
+
+{ The inverse of HexFloat (its canonical forms only). }
+function TryParseHexFloat(const pText: string; out pValue: Double): Boolean;
+var
+  VText, VFraction: string;
+  VNegative, VNormal: Boolean;
+  VAt, VExp: Integer;
+  VFractionBits, VBits: UInt64;
+begin
+  pValue := 0;
+  VText := pText;
+  VNegative := VText.StartsWith('-');
+  if VNegative then
+    Delete(VText, 1, 1);
+  VAt := Pos('p', VText);
+  Result := VText.StartsWith('0x') and (VAt > HEX_LEAD_POS) and CharInSet(VText[HEX_LEAD_POS], ['0', '1']);
+  Result := Result and ((VAt = HEX_LEAD_POS + 1) or (VText[HEX_LEAD_POS + 1] = '.'));
+  Result := Result and TryStrToInt(Copy(VText, VAt + 1, MaxInt), VExp);
+  VFraction := if Result and (VAt > HEX_LEAD_POS + 1) then Copy(VText, HEX_LEAD_POS + 2, VAt - HEX_LEAD_POS - 2) else '';
+  Result := Result and (Length(VFraction) <= FRACTION_HEX_DIGITS) and TryStrToUInt64('$' + VFraction +
+    StringOfChar('0', FRACTION_HEX_DIGITS - Length(VFraction)), VFractionBits);
+  if not Result then
+    Exit;
+  VNormal := VText[HEX_LEAD_POS] = '1';
+  if VNormal then
+  begin
+    Result := InRange(VExp + EXP_BIAS, 1, EXP_MAX_BIASED);
+    VBits := (UInt64(EnsureRange(VExp + EXP_BIAS, 0, EXP_MAX_BIASED)) shl EXP_SHIFT) or VFractionBits;
+  end
+  else
+  begin
+    Result := (VFractionBits = 0) or (VExp = SUBNORMAL_EXP);
+    VBits := VFractionBits;
+  end;
+  if VNegative then
+    VBits := VBits or SIGN_BIT;
+  Move(VBits, pValue, SizeOf(pValue));
+end;
+{ True when the text reads back, through the reader's own parser, to exactly the bits of pValue (compared as bytes:
+  "close" is not enough, and -0 differs from 0). }
+function ReadsBack(const pText: string; pValue: Double; pSingle: Boolean): Boolean;
+var
+  VBack: Double;
+  VWant, VGot: Single;
+begin
+  if not TryStrToFloat(pText, VBack, TFormatSettings.Invariant) then
+    Exit(False);
+  if not pSingle then
+    Exit(CompareMem(@VBack, @pValue, SizeOf(Double)));
+  VWant := pValue;
+  VGot := VBack;
+  Result := CompareMem(@VGot, @VWant, SizeOf(Single));
+end;
+
+{ The shortest decimal (15 / 17 digits, 7 / 9 for f32) that reads back to the same bits; the RTL parser is not
+  correctly rounded, so when no decimal does, the lossless C99 hex form. }
+function FloatText(pValue: Double; pSingle: Boolean): string;
 begin
   if IsNan(pValue) then
     Exit(NAN_TEXT);
   if IsInfinite(pValue) then
     Exit(if pValue > 0 then INF_TEXT else NEG_INF_TEXT);
-  VDigits := if pSingle then DIGITS_SINGLE else DIGITS_DOUBLE;
-  VExact := if pSingle then DIGITS_SINGLE_EXACT else DIGITS_DOUBLE_EXACT;
-  Result := FloatToStrF(pValue, ffGeneral, VDigits, 0, TFormatSettings.Invariant);
-  { exact comparison ON PURPOSE: the text must read back to the same bits, not to a close value }
-  if pSingle then
+  for var VDigits in (if pSingle then [DIGITS_SINGLE, DIGITS_SINGLE_EXACT] else [DIGITS_DOUBLE, DIGITS_DOUBLE_EXACT]) do
   begin
-    if Single(StrToFloat(Result, TFormatSettings.Invariant)) <> Single(pValue) then // dl:ok float-equality -- REVIEWED 2026-12-05 v167 PIPEMOD-CORE: bit-exact round-trip test, an epsilon would accept a lossy text
-      Result := FloatToStrF(pValue, ffGeneral, VExact, 0, TFormatSettings.Invariant);
-  end
-  else if StrToFloat(Result, TFormatSettings.Invariant) <> pValue then // dl:ok float-equality -- REVIEWED 2026-12-05 v167 PIPEMOD-CORE: bit-exact round-trip test, an epsilon would accept a lossy text
-    Result := FloatToStrF(pValue, ffGeneral, VExact, 0, TFormatSettings.Invariant);
+    Result := FloatToStrF(pValue, ffGeneral, VDigits, 0, TFormatSettings.Invariant);
+    if ReadsBack(Result, pValue, pSingle) then
+      Exit;
+  end;
+  Result := HexFloat(if pSingle then Double(Single(pValue)) else pValue);
 end;
 
 function DateText(pDays: Int32): string;
@@ -473,10 +538,7 @@ end;
 
 function ValueBytes(const pValue: TPipeModValue): TBytes;
 begin
-  if pValue.Blob <> nil then
-    Result := PmBlobBytes(pValue.Blob)
-  else
-    Result := pValue.AsBytes;
+  Result := if pValue.Blob <> nil then PmBlobBytes(pValue.Blob) else pValue.AsBytes;
 end;
 
 function PmCsvFieldOf(const pColumn: TPipeModColumn; const pValue: TPipeModValue): TPipeModCsvField;
@@ -530,51 +592,94 @@ begin
   end;
 end;
 
+{ The integer of pLen digits at pPos (1-based); -1 when they are not all digits or run past the text. }
+function DigitsAt(const pText: string; pPos, pLen: Integer): Integer;
+begin
+  if (pLen < 1) or (pPos < 1) or (pPos + pLen - 1 > Length(pText)) then
+    Exit(-1);
+  Result := 0;
+  for var i := pPos to pPos + pLen - 1 do
+  begin
+    if not CharInSet(pText[i], ['0'..'9']) then
+      Exit(-1);
+    Result := Result * DECIMAL_BASE + Ord(pText[i]) - Ord('0');
+  end;
+end;
+
 function ParseDate(const pColumn, pText: string): Int32;
 var
   VYear, VMonth, VDay: Integer;
   VDate: TDateTime;
+  VOk: Boolean;
 begin
-  if (Length(pText) <> DATE_LEN) or (pText[5] <> '-') or (pText[8] <> '-') or
-    not TryStrToInt(Copy(pText, 1, 4), VYear) or not TryStrToInt(Copy(pText, 6, 2), VMonth) or
-    not TryStrToInt(Copy(pText, 9, 2), VDay) or not TryEncodeDate(VYear, VMonth, VDay, VDate) then
+  VOk := (Length(pText) = DATE_LEN) and (pText[DATE_SEP_1] = '-') and (pText[DATE_SEP_2] = '-');
+  VYear := DigitsAt(pText, 1, YEAR_DIGITS);
+  VMonth := DigitsAt(pText, DATE_SEP_1 + 1, PAIR_DIGITS);
+  VDay := DigitsAt(pText, DATE_SEP_2 + 1, PAIR_DIGITS);
+  VOk := VOk and (VYear > 0) and (VMonth > 0) and (VDay > 0);
+  if not VOk or not TryEncodeDate(VYear, VMonth, VDay, VDate) then
     raise RowError(pColumn, Format('column %s: "%s" is not a date yyyy-mm-dd', [PmAscii(pColumn), PmAscii(pText)]));
   Result := PmDaysOf(VDate);
 end;
 
 function ParseTime(const pColumn, pText: string): Cardinal;
 var
-  VHour, VMinute, VSecond, VFraction: Integer;
-  VDigits: string;
+  VHour, VMinute, VSecond, VFraction, VDigits: Integer;
+  VOk, VInRange: Boolean;
 begin
+  VOk := (Length(pText) >= TIME_MIN_LEN) and (pText[TIME_SEP_1] = ':') and (pText[TIME_SEP_2] = ':');
+  VHour := DigitsAt(pText, 1, PAIR_DIGITS);
+  VMinute := DigitsAt(pText, TIME_SEP_1 + 1, PAIR_DIGITS);
+  VSecond := DigitsAt(pText, TIME_SEP_2 + 1, PAIR_DIGITS);
+  VInRange := InRange(VHour, 0, HOURS_PER_DAY - 1) and InRange(VMinute, 0, MINUTES_PER_HOUR - 1) and
+    InRange(VSecond, 0, SECONDS_PER_MINUTE - 1);
+  VOk := VOk and VInRange;
   VFraction := 0;
-  if (Length(pText) < TIME_MIN_LEN) or (pText[3] <> ':') or (pText[6] <> ':') or
-    not TryStrToInt(Copy(pText, 1, 2), VHour) or not TryStrToInt(Copy(pText, 4, 2), VMinute) or
-    not TryStrToInt(Copy(pText, 7, 2), VSecond) or (VHour > 23) or (VMinute > 59) or (VSecond > 59) or
-    (VHour < 0) or (VMinute < 0) or (VSecond < 0) then
-    raise RowError(pColumn, Format('column %s: "%s" is not a time hh:nn:ss', [PmAscii(pColumn), PmAscii(pText)]));
-  if Length(pText) > TIME_MIN_LEN then
+  if VOk and (Length(pText) > TIME_MIN_LEN) then
   begin
-    VDigits := Copy(pText, TIME_MIN_LEN + 2, MaxInt);
-    if (pText[TIME_MIN_LEN + 1] <> '.') or (VDigits = '') or (Length(VDigits) > 4) or
-      not TryStrToInt(VDigits, VFraction) or (VFraction < 0) then
-      raise RowError(pColumn, Format('column %s: "%s" has a bad fraction (1-4 digits)', [PmAscii(pColumn),
-        PmAscii(pText)]));
-    VFraction := VFraction * Round(IntPower(10, 4 - Length(VDigits)));
+    VDigits := Length(pText) - TIME_MIN_LEN - 1;
+    VFraction := DigitsAt(pText, TIME_MIN_LEN + 2, VDigits);
+    VOk := (pText[TIME_MIN_LEN + 1] = '.') and InRange(VDigits, 1, FRACTION_DIGITS) and (VFraction >= 0);
+    if VOk then
+      VFraction := VFraction * Round(IntPower(DECIMAL_BASE, FRACTION_DIGITS - VDigits));
   end;
+  if not VOk then
+    raise RowError(pColumn, Format('column %s: "%s" is not a time hh:nn:ss[.ffff]', [PmAscii(pColumn),
+      PmAscii(pText)]));
   Result := ((Cardinal(VHour) * MINUTES_PER_HOUR + Cardinal(VMinute)) * SECONDS_PER_MINUTE + Cardinal(VSecond)) *
     MS_PER_SECOND * UNITS_PER_MS + Cardinal(VFraction);
 end;
 
-procedure SplitZone(const pColumn, pText: string; out pStamp, pZone: string);
+{ yyyy-mm-dd hh:nn:ss[.ffff], with ' <zone>' after it when pZoned. }
+procedure ParseStamp(const pColumn, pText: string; pZoned: Boolean; var pValue: TPipeModValue);
+var
+  VStamp: string;
+  VAt: Integer;
+begin
+  VStamp := pText;
+  if pZoned then
+  begin
+    VAt := LastDelimiter(' ', pText);
+    if VAt <= 1 then
+      raise RowError(pColumn, Format('column %s: "%s" has no zone', [PmAscii(pColumn), PmAscii(pText)]));
+    VStamp := Copy(pText, 1, VAt - 1);
+    pValue.Zone := Copy(pText, VAt + 1, MaxInt);
+  end;
+  if pValue.Zone.Contains(' ') or (Length(VStamp) <= DATE_LEN + 1) or (VStamp[DATE_LEN + 1] <> ' ') then
+    raise RowError(pColumn, Format('column %s: "%s" is not a timestamp', [PmAscii(pColumn), PmAscii(pText)]));
+  pValue.Days := ParseDate(pColumn, Copy(VStamp, 1, DATE_LEN));
+  pValue.TimeUnits := ParseTime(pColumn, Copy(VStamp, DATE_LEN + 2, MaxInt));
+end;
+
+procedure ParseZonedTime(const pColumn, pText: string; var pValue: TPipeModValue);
 var
   VAt: Integer;
 begin
   VAt := LastDelimiter(' ', pText);
   if VAt <= 1 then
     raise RowError(pColumn, Format('column %s: "%s" has no zone', [PmAscii(pColumn), PmAscii(pText)]));
-  pStamp := Copy(pText, 1, VAt - 1);
-  pZone := Copy(pText, VAt + 1, MaxInt);
+  pValue.TimeUnits := ParseTime(pColumn, Copy(pText, 1, VAt - 1));
+  pValue.Zone := Copy(pText, VAt + 1, MaxInt);
 end;
 
 function ParseFloat(const pColumn, pText: string): Double;
@@ -585,102 +690,102 @@ begin
     Exit(Infinity);
   if pText = NEG_INF_TEXT then
     Exit(NegInfinity);
+  if pText.Contains('0x') then
+  begin
+    if not TryParseHexFloat(pText, Result) then
+      raise RowError(pColumn, Format('column %s: "%s" is not a hex float', [PmAscii(pColumn), PmAscii(pText)]));
+    Exit;
+  end;
   if not TryStrToFloat(pText, Result, TFormatSettings.Invariant) then
     raise RowError(pColumn, Format('column %s: "%s" is not a number', [PmAscii(pColumn), PmAscii(pText)]));
 end;
 
-function PmValueOfCsv(const pColumn: TPipeModColumn; const pField: TPipeModCsvField): TPipeModValue;
+function ParseInteger(const pColumn: TPipeModColumn; const pText: string): Int64;
 var
-  VInt: Int64;
-  VText, VStamp, VZone: string;
+  VFits: Boolean;
+begin
+  VFits := TryStrToInt64(pText, Result);
+  if VFits and (pColumn.Wire = pwI16) then
+    VFits := InRange(Result, Low(Smallint), High(Smallint))
+  else if VFits and (pColumn.Wire = pwI32) then
+    VFits := InRange(Result, Low(Integer), High(Integer));
+  if not VFits then
+    raise RowError(pColumn.Name, Format('column %s: "%s" is not an %s', [PmAscii(pColumn.Name), PmAscii(pText),
+      PmWireName(pColumn.Wire)]));
+end;
+
+function ParseBool(const pColumn, pText: string): Int64;
+begin
+  if SameText(pText, TRUE_TEXT) or (pText = '1') then
+    Exit(1);
+  if not (SameText(pText, FALSE_TEXT) or (pText = '0')) then
+    raise RowError(pColumn, Format('column %s: "%s" is not True / False', [PmAscii(pColumn), PmAscii(pText)]));
+  Result := 0;
+end;
+
+function ParseDec(const pColumn, pText: string): string;
+var
+  VOk: Boolean;
+begin
+  VOk := (pText <> '') and (Length(pText) <= High(Word));
+  for var VChar in pText do
+    VOk := VOk and CharInSet(VChar, ['0'..'9', '-', '+', '.', 'E', 'e']);
+  if not VOk then
+    raise RowError(pColumn, Format('column %s: "%s" is not a decimal', [PmAscii(pColumn), PmAscii(pText)]));
+  Result := pText;
+end;
+
+function ParseBinary(const pColumn, pText: string): TBytes;
+var
   VEncoding: TBase64Encoding;
 begin
-  if pField.IsNull then
-    Exit(TPipeModValue.Null);
-  VText := pField.Text;
-  Result := Default(TPipeModValue);
-  case pColumn.Wire of
-    pwUnsupported:
-      raise EPipeModError.CreateCode(E_TYPE_UNSUPPORTED, Format('column %s has no wire type',
-        [PmAscii(pColumn.Name)])).At('', pColumn.Name, -1, -1);
-    pwBool:
-      if SameText(VText, TRUE_TEXT) or (VText = '1') then
-        Result.AsInt := 1
-      else if SameText(VText, FALSE_TEXT) or (VText = '0') then
-        Result.AsInt := 0
-      else
-        raise RowError(pColumn.Name, Format('column %s: "%s" is not True / False', [PmAscii(pColumn.Name),
-          PmAscii(VText)]));
-    pwI16, pwI32, pwI64:
-      begin
-        if not TryStrToInt64(VText, VInt) or ((pColumn.Wire = pwI16) and ((VInt < Low(Smallint)) or
-          (VInt > High(Smallint)))) or ((pColumn.Wire = pwI32) and ((VInt < Low(Integer)) or (VInt > High(Integer)))) then
-          raise RowError(pColumn.Name, Format('column %s: "%s" is not an %s', [PmAscii(pColumn.Name), PmAscii(VText),
-            PmWireName(pColumn.Wire)]));
-        Result.AsInt := VInt;
-      end;
-    pwF32, pwF64:
-      Result.AsFloat := ParseFloat(pColumn.Name, VText);
-    pwDec:
-      begin
-        if (VText = '') or (Length(VText) > High(Word)) then
-          raise RowError(pColumn.Name, Format('column %s: "%s" is not a decimal', [PmAscii(pColumn.Name),
-            PmAscii(VText)]));
-        for var VChar in VText do
-          if not CharInSet(VChar, ['0'..'9', '-', '+', '.', 'E', 'e']) then
-            raise RowError(pColumn.Name, Format('column %s: "%s" is not a decimal', [PmAscii(pColumn.Name),
-              PmAscii(VText)]));
-        Result.AsText := VText;
-      end;
-    pwText, pwMemo:
-      Result.AsText := VText;
-    pwDate:
-      Result.Days := ParseDate(pColumn.Name, VText);
-    pwTime:
-      Result.TimeUnits := ParseTime(pColumn.Name, VText);
-    pwTs:
-      begin
-        Result.Days := ParseDate(pColumn.Name, Copy(VText, 1, DATE_LEN));
-        if (Length(VText) <= DATE_LEN + 1) or (VText[DATE_LEN + 1] <> ' ') then
-          raise RowError(pColumn.Name, Format('column %s: "%s" is not a timestamp', [PmAscii(pColumn.Name),
-            PmAscii(VText)]));
-        Result.TimeUnits := ParseTime(pColumn.Name, Copy(VText, DATE_LEN + 2, MaxInt));
-      end;
-    pwTsTz:
-      begin
-        SplitZone(pColumn.Name, VText, VStamp, VZone);
-        Result.Days := ParseDate(pColumn.Name, Copy(VStamp, 1, DATE_LEN));
-        if (Length(VStamp) <= DATE_LEN + 1) or (VStamp[DATE_LEN + 1] <> ' ') then
-          raise RowError(pColumn.Name, Format('column %s: "%s" is not a zoned timestamp', [PmAscii(pColumn.Name),
-            PmAscii(VText)]));
-        Result.TimeUnits := ParseTime(pColumn.Name, Copy(VStamp, DATE_LEN + 2, MaxInt));
-        Result.Zone := VZone;
-      end;
-    pwTimeTz:
-      begin
-        SplitZone(pColumn.Name, VText, VStamp, VZone);
-        Result.TimeUnits := ParseTime(pColumn.Name, VStamp);
-        Result.Zone := VZone;
-      end;
-    pwBytes, pwBlob:
-      begin
-        if not VText.StartsWith(PM_CSV_BASE64) then
-          raise RowError(pColumn.Name, Format('column %s: a binary field must start with "%s"',
-            [PmAscii(pColumn.Name), PM_CSV_BASE64]));
-        VEncoding := TBase64Encoding.Create(0);
-        try
-          try
-            Result.AsBytes := VEncoding.DecodeStringToBytes(Copy(VText, Length(PM_CSV_BASE64) + 1, MaxInt));
-          except
-            on E: Exception do
-              raise RowError(pColumn.Name, Format('column %s: bad base64 (%s)', [PmAscii(pColumn.Name),
-                PmAscii(E.Message)]));
-          end;
-        finally
-          VEncoding.Free;
-        end;
-      end;
+  if not pText.StartsWith(PM_CSV_BASE64) then
+    raise RowError(pColumn, Format('column %s: a binary field must start with "%s"', [PmAscii(pColumn),
+      PM_CSV_BASE64]));
+  VEncoding := TBase64Encoding.Create(0);
+  try
+    try
+      Result := VEncoding.DecodeStringToBytes(Copy(pText, Length(PM_CSV_BASE64) + 1, MaxInt));
+    except
+      on E: Exception do
+        raise RowError(pColumn, Format('column %s: bad base64 (%s)', [PmAscii(pColumn), PmAscii(E.Message)]));
+    end;
+  finally
+    VEncoding.Free;
   end;
 end;
 
+function PmValueOfCsv(const pColumn: TPipeModColumn; const pField: TPipeModCsvField): TPipeModValue;
+begin
+  if pField.IsNull then
+    Exit(TPipeModValue.Null);
+  Result := Default(TPipeModValue);
+  case pColumn.Wire of
+    pwBool:
+      Result.AsInt := ParseBool(pColumn.Name, pField.Text);
+    pwI16, pwI32, pwI64:
+      Result.AsInt := ParseInteger(pColumn, pField.Text);
+    pwF32:
+      Result.AsFloat := Single(ParseFloat(pColumn.Name, pField.Text)); { the f32 value, as the wire carries it }
+    pwF64:
+      Result.AsFloat := ParseFloat(pColumn.Name, pField.Text);
+    pwDec:
+      Result.AsText := ParseDec(pColumn.Name, pField.Text);
+    pwText, pwMemo:
+      Result.AsText := pField.Text;
+    pwDate:
+      Result.Days := ParseDate(pColumn.Name, pField.Text);
+    pwTime:
+      Result.TimeUnits := ParseTime(pColumn.Name, pField.Text);
+    pwTs, pwTsTz:
+      ParseStamp(pColumn.Name, pField.Text, pColumn.Wire = pwTsTz, Result);
+    pwTimeTz:
+      ParseZonedTime(pColumn.Name, pField.Text, Result);
+    pwBytes, pwBlob:
+      Result.AsBytes := ParseBinary(pColumn.Name, pField.Text);
+  else
+    raise EPipeModError.CreateCode(E_TYPE_UNSUPPORTED, Format('column %s has no wire type',
+      [PmAscii(pColumn.Name)])).At('', pColumn.Name, -1, -1);
+  end;
+end;
 end.
