@@ -114,15 +114,15 @@ type
   { a written table: committed batches (R payloads with every blob inline) }
   TFakeStoreTable = class
   public
-    Columns: TArray<TPipeModColumn>;
-    Batches: TList<TBytes>;
-    Rows: Int64;
-    FilePath: string;
+    Columns: TArray<TPipeModColumn>;  // dl:ok public-field@9198 -- REVIEWED 2026-12-05 v167 PIPEMOD-CORE: implementation-section record-like holder of the test fake (Inc on Rows needs a field)
+    Batches: TList<TBytes>;  // dl:ok public-field@0c65 -- REVIEWED 2026-12-05 v167 PIPEMOD-CORE: implementation-section record-like holder of the test fake (Inc on Rows needs a field)
+    Rows: Int64;  // dl:ok public-field@7054 -- REVIEWED 2026-12-05 v167 PIPEMOD-CORE: implementation-section record-like holder of the test fake (Inc on Rows needs a field)
+    FilePath: string;  // dl:ok public-field@3dac -- REVIEWED 2026-12-05 v167 PIPEMOD-CORE: implementation-section record-like holder of the test fake (Inc on Rows needs a field)
     constructor Create;
     destructor Destroy; override;
   end;
 
-  TFakeDriver = class(TInterfacedObject, IPipeModDriver, IPipeModFaultHooks)
+  TFakeDriver = class(TInterfacedObject, IPipeModDriver, IPipeModFaultHooks)  // dl:ok god-class@af25, high-response@af25 -- REVIEWED 2026-12-05 v167 PIPEMOD-CORE: the fake implements the whole IPipeModDriver + IPipeModFaultHooks surface by design (test double); REVIEWED 2026-12-05 v167 PIPEMOD-CORE: same as god-class: one test double for the whole driver interface
   private
     FContext: IPipeModContext;
     FFaults: TJSONObject;
@@ -361,7 +361,7 @@ begin
   begin
     { deliberately bypasses the skeleton's scrubber: the C-CRED positive control }
     VBytes := TEncoding.UTF8.GetBytes('fake: connecting with password ' + VPassword + #13#10);
-    WriteFile(GetStdHandle(STD_ERROR_HANDLE), VBytes[0], Length(VBytes), VWritten, nil);
+    WriteFile(GetStdHandle(STD_ERROR_HANDLE), VBytes[0], Length(VBytes), VWritten, nil);  // dl:ok ignored-must-use-result@d092 -- REVIEWED 2026-12-05 v167 PIPEMOD-CORE: the deliberate raw password leak of the C-CRED positive control; its outcome is checked by the runner reading stderr
   end;
   FWrite := pWrite;
   FShowFixture := PmBool(pConn, 'fixture', not pWrite);
@@ -444,10 +444,8 @@ var
 begin
   if pTable.FilePath = '' then
     Exit;
-  if TFile.Exists(pTable.FilePath) then
-    VStream := TFileStream.Create(pTable.FilePath, fmOpenReadWrite or fmShareDenyWrite)
-  else
-    VStream := TFileStream.Create(pTable.FilePath, fmCreate or fmShareDenyWrite);
+  VStream := TFileStream.Create(pTable.FilePath, (if TFile.Exists(pTable.FilePath) then fmOpenReadWrite else fmCreate) or
+    fmShareDenyWrite);
   try
     VStream.Seek(0, soEnd);
     VLen := Length(pPayload);
@@ -523,47 +521,52 @@ begin
     Result[i] := (pStart + i) mod 256;
 end;
 
-function TFakeDriver.FixtureValue(const pTable: string; pColumn: Integer; pRow: Int64): TPipeModValue;
+{ ALLTYPES row pRow, column pColumn (formulas in the unit header). }
+function AllTypesValue(pColumn: Integer; pRow: Int64): TPipeModValue;  // dl:ok cyclomatic-complexity@787b -- REVIEWED 2026-12-05 v167 PIPEMOD-CORE: the ALLTYPES generator table, one branch per fixture column; the unit header documents the same formulas line by line
 const
   PLANES: array[0..3] of string = ('ascii', #$00E4#$00F6#$00FC, #$4E2D#$6587, #$D83D#$DE00);
-  UNICODE_TEXT: array[1..6] of string = ('A', #$00E9, #$4E2D, #$D83D#$DE00, #$DBFF#$DFFF, 'A'#$00E9#$4E2D#$D83D#$DE00);
 var
   VDays: Int32;
   VUnits: Cardinal;
   VZone: string;
 begin
+  if (pColumn > 0) and (pRow >= NULL_FROM_ROW) and (((pRow - NULL_FROM_ROW) mod NON_KEY_COLUMNS) + 1 = pColumn) then
+    Exit(TPipeModValue.Null);
+  VDays := BASE_DAY + pRow;
+  VUnits := (pRow * 7654321) mod UNITS_PER_DAY;
+  VZone := if Odd(pRow) then 'Europe/Berlin' else 'UTC';
+  case pColumn of
+    0: Result := TPipeModValue.OfInt(pRow);
+    1: Result := TPipeModValue.OfBool(Odd(pRow));
+    2: Result := TPipeModValue.OfInt(if pRow = 1 then Low(Smallint) else if pRow = 2 then High(Smallint) else pRow * 7);
+    3: Result := TPipeModValue.OfInt(if pRow = 1 then Low(Integer) else if pRow = 2 then High(Integer) else
+      pRow * 1000003);
+    4: Result := TPipeModValue.OfInt(if pRow = 1 then Low(Int64) else if pRow = 2 then High(Int64) else
+      pRow * 10000000019);
+    5: Result := TPipeModValue.OfFloat(if pRow = 3 then Single(0.1) else pRow * 0.5);
+    6: Result := TPipeModValue.OfFloat(if pRow = 1 then 1e300 else pRow / 3);
+    7: Result := TPipeModValue.OfText(Format('%s%d.%.4d', [if Odd(pRow) then '-' else '', pRow * 12345,
+      pRow mod 10000]));
+    8: Result := TPipeModValue.OfStamp(if pRow = 1 then 0 else if pRow = 2 then LAST_DAY else VDays, 0);
+    9: Result := TPipeModValue.OfStamp(0, if pRow = 1 then 0 else if pRow = 2 then UNITS_PER_DAY - 1 else
+      Cardinal((pRow * 1234567) mod UNITS_PER_DAY));
+    10: Result := TPipeModValue.OfStamp(VDays, VUnits);
+    11: Result := TPipeModValue.OfStamp(VDays, VUnits, VZone);
+    12: Result := TPipeModValue.OfStamp(0, VUnits, VZone);
+    13: Result := TPipeModValue.OfText(if pRow = 5 then '' else Format('row %d %s', [pRow, PLANES[pRow mod 4]]));
+    14: Result := TPipeModValue.OfBytes(Bytes(Integer(pRow mod 7), Integer(pRow mod 256)));
+    15: Result := TPipeModValue.OfBytes(if pRow = 4 then nil else Bytes(Integer(pRow * 3), Integer(pRow mod 256)));
+  else
+    Result := TPipeModValue.OfText(Format('memo %d'#13#10'line2', [pRow]));
+  end;
+end;
+
+function TFakeDriver.FixtureValue(const pTable: string; pColumn: Integer; pRow: Int64): TPipeModValue;
+const
+  UNICODE_TEXT: array[1..6] of string = ('A', #$00E9, #$4E2D, #$D83D#$DE00, #$DBFF#$DFFF, 'A'#$00E9#$4E2D#$D83D#$DE00);
+begin
   if pTable = T_ALLTYPES then
-  begin
-    if (pColumn > 0) and (pRow >= NULL_FROM_ROW) and (((pRow - NULL_FROM_ROW) mod NON_KEY_COLUMNS) + 1 = pColumn) then
-      Exit(TPipeModValue.Null);
-    VDays := BASE_DAY + pRow;
-    VUnits := (pRow * 7654321) mod UNITS_PER_DAY;
-    VZone := if Odd(pRow) then 'Europe/Berlin' else 'UTC';
-    case pColumn of
-      0: Result := TPipeModValue.OfInt(pRow);
-      1: Result := TPipeModValue.OfBool(Odd(pRow));
-      2: Result := TPipeModValue.OfInt(if pRow = 1 then Low(Smallint) else if pRow = 2 then High(Smallint) else pRow * 7);
-      3: Result := TPipeModValue.OfInt(if pRow = 1 then Low(Integer) else if pRow = 2 then High(Integer) else
-        pRow * 1000003);
-      4: Result := TPipeModValue.OfInt(if pRow = 1 then Low(Int64) else if pRow = 2 then High(Int64) else
-        pRow * 10000000019);
-      5: Result := TPipeModValue.OfFloat(if pRow = 3 then Single(0.1) else pRow * 0.5);
-      6: Result := TPipeModValue.OfFloat(if pRow = 1 then 1e300 else pRow / 3);
-      7: Result := TPipeModValue.OfText(Format('%s%d.%.4d', [if Odd(pRow) then '-' else '', pRow * 12345,
-        pRow mod 10000]));
-      8: Result := TPipeModValue.OfStamp(if pRow = 1 then 0 else if pRow = 2 then LAST_DAY else VDays, 0);
-      9: Result := TPipeModValue.OfStamp(0, if pRow = 1 then 0 else if pRow = 2 then UNITS_PER_DAY - 1 else
-        Cardinal((pRow * 1234567) mod UNITS_PER_DAY));
-      10: Result := TPipeModValue.OfStamp(VDays, VUnits);
-      11: Result := TPipeModValue.OfStamp(VDays, VUnits, VZone);
-      12: Result := TPipeModValue.OfStamp(0, VUnits, VZone);
-      13: Result := TPipeModValue.OfText(if pRow = 5 then '' else Format('row %d %s', [pRow, PLANES[pRow mod 4]]));
-      14: Result := TPipeModValue.OfBytes(Bytes(pRow mod 7, pRow));
-      15: Result := TPipeModValue.OfBytes(if pRow = 4 then nil else Bytes(pRow * 3, pRow));
-    else
-      Result := TPipeModValue.OfText(Format('memo %d'#13#10'line2', [pRow]));
-    end;
-  end
+    Result := AllTypesValue(pColumn, pRow)
   else if pTable = T_BIGBLOB then
   begin
     if pColumn = 0 then
@@ -581,7 +584,7 @@ begin
     Result := if pColumn = 0 then TPipeModValue.OfInt(pRow) else
       TPipeModValue.OfText(StringOfChar(Char(Ord('a') + pRow mod 26), PAD_LEN))
   else if pTable = T_UNICODE then
-    Result := if pColumn = 0 then TPipeModValue.OfInt(pRow) else TPipeModValue.OfText(UNICODE_TEXT[pRow])
+    Result := if pColumn = 0 then TPipeModValue.OfInt(pRow) else TPipeModValue.OfText(UNICODE_TEXT[EnsureRange(pRow, Low(UNICODE_TEXT), High(UNICODE_TEXT))])
   else if pTable = T_NOKEY then
     Result := if pColumn = 0 then TPipeModValue.OfInt(pRow * 10) else TPipeModValue.OfText(Format('n%d', [pRow]))
   else
@@ -688,7 +691,7 @@ begin
       else
       begin
         FReadBatchRows := FReadDecoder.Rows;
-        FReadBatchPos := FReadRow;
+        FReadBatchPos := Integer(FReadRow); { less than this batch's row count }
         FReadRow := 0;
         Inc(FReadBatch);
       end;
