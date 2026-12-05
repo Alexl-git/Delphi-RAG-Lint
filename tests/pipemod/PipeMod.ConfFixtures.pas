@@ -80,6 +80,11 @@ type
     /// <param name="pRow">Row index of the write session.</param>
     /// <returns>The JSON text or ''.</returns>
     function RowRefusalConn(pRow: Integer): string; virtual;
+    /// <summary>Warning codes the SPEC prescribes for this kind's export (exit 1 = done with warnings, SPEC 6): an export
+    /// that ends with exit 1 passes C-CLI only when every warning it printed is one of these.</summary>
+    /// <returns>By kind: paradox W_FMTMEMO_RAW (8.2: Formatted Memo as raw bytes), excel W_MIXED_COLUMN (8.4); none
+    /// for the others. A descriptor may override it.</returns>
+    function ExpectedWarnings: TArray<string>; virtual;
     /// <summary>Spec of a table.</summary>
     /// <param name="pName">Table.</param>
     /// <returns>The spec.</returns>
@@ -90,17 +95,17 @@ type
     /// <summary>The module kind this fixture is for.</summary>
     property Kind: string read FKind;
     /// <summary>The keyed table every read check uses (small, every value checked).</summary>
-    property KeyedTable: string read FKeyedTable;
+    property KeyedTable: string read FKeyedTable write FKeyedTable;
     /// <summary>Table with blob values above the inline limit ('' = none).</summary>
-    property BlobTable: string read FBlobTable;
+    property BlobTable: string read FBlobTable write FBlobTable;
     /// <summary>Big table for cancel and memory checks ('' = none).</summary>
-    property BigTable: string read FBigTable;
+    property BigTable: string read FBigTable write FBigTable;
     /// <summary>Table without a key ('' = none).</summary>
-    property NoKeyTable: string read FNoKeyTable;
+    property NoKeyTable: string read FNoKeyTable write FNoKeyTable;
     /// <summary>Table without rows ('' = none).</summary>
-    property EmptyTable: string read FEmptyTable;
+    property EmptyTable: string read FEmptyTable write FEmptyTable;
     /// <summary>Table with a column whose type has no wire type ('' = none).</summary>
-    property UnsupportedTable: string read FUnsupportedTable;
+    property UnsupportedTable: string read FUnsupportedTable write FUnsupportedTable;
   end;
 
   /// <summary>The generated fixture of dl-data-fake.</summary>
@@ -171,6 +176,12 @@ function PmConfNoKeyRows: TArray<TPipeModRow>;
 /// <returns>True when equal.</returns>
 function PmConfSameValue(pWire: TPipeModWireType; const pExpected, pGot: TPipeModValue; out pDetail: string): Boolean;
 
+/// <summary>A column of a descriptor (also used by the descriptors of other kinds, e.g. the Paradox one).</summary>
+/// <param name="pName">Name.</param>
+/// <param name="pWire">Wire type.</param>
+/// <param name="pKey">Part of the key (then not nullable).</param>
+/// <returns>The column.</returns>
+function PmConfColumn(const pName: string; pWire: TPipeModWireType; pKey: Boolean = False): TPipeModColumn;  // dl:ok unused-public-symbol@a239 -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: public for the other kinds' descriptors (PipeMod.ConfFixture.Paradox on lane/v167-pipemod-pdx calls it)
 
 implementation
 
@@ -197,8 +208,7 @@ const
 
 { ---- helpers ---- }
 
-{ a column of a descriptor; a key column is not nullable }
-function PmConfColumn(const pName: string; pWire: TPipeModWireType; pKey: Boolean = False): TPipeModColumn;
+function PmConfColumn(const pName: string; pWire: TPipeModWireType; pKey: Boolean): TPipeModColumn;
 begin
   Result := Default(TPipeModColumn);
   Result.Name := pName;
@@ -345,6 +355,16 @@ end;
 function TPmConfFixture.RowRefusalConn(pRow: Integer): string;
 begin
   Result := '';
+end;
+
+function TPmConfFixture.ExpectedWarnings: TArray<string>;
+begin
+  if FKind = 'paradox' then
+    Result := ['W_FMTMEMO_RAW']
+  else if FKind = 'excel' then
+    Result := ['W_MIXED_COLUMN']
+  else
+    Result := nil;
 end;
 
 function TPmConfFixture.Table(const pName: string): TPmConfTableSpec;

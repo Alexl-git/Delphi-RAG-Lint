@@ -258,6 +258,7 @@ implementation
 uses
   Winapi.Windows,
   System.IOUtils,
+  System.StrUtils,
   System.Hash,
   System.Math,
   DRagLint.PipeMod.ModuleMain;  // dl:ok uses-global-census@ace6 -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: constants only (protocol names, codes, defaults), no global variable
@@ -417,6 +418,27 @@ begin
   finally
     VLines.Free;
   end;
+end;
+
+{ the codes of the CLI's "warning <code> ..." stderr lines that are not in pExpected (also when exit 1 came without a
+  warning line: then '<none>', so a warnings exit is never accepted blind) }
+function UnexpectedWarnings(const pStderr: string; const pExpected: TArray<string>): TArray<string>;
+var
+  VSeen: Boolean;
+  VCode: string;
+begin
+  Result := nil;
+  VSeen := False;
+  for var VLine in pStderr.Split([#13#10, #10]) do
+    if VLine.StartsWith('warning ') then
+    begin
+      VSeen := True;
+      VCode := VLine.Split([' '])[1];
+      if not MatchStr(VCode, pExpected) then
+        Result := Result + [VCode];
+    end;
+  if not VSeen then
+    Result := ['<none>'];
 end;
 
 { True when both objects carry the key with the same JSON value }
@@ -1318,33 +1340,43 @@ begin
     VMaxRow := 0;
     for var VSize in VOne.PayloadSizes do
       VMaxRow := Max(VMaxRow, VSize - PM_ROWS_HEADER);
-    VCap := Integer(VMaxRow) + PM_ROWS_HEADER + 1;
-    VExpected := '';
-    VAcc := PM_ROWS_HEADER;
-    VInBatch := 0;
-    for var VSize in VOne.PayloadSizes do
+    { two caps, whatever the fixture's size: header + 1 byte (every row closes its batch) and one largest row (rows
+      share a batch until they reach it) }
+    VOk := VOne.Done and (VOne.RowCount = VSpec.Rows);
+    VProblems := nil;
+    for VCap in TArray<Integer>.Create(PM_ROWS_HEADER + 1, Integer(VMaxRow) + PM_ROWS_HEADER + 1) do
     begin
-      Inc(VAcc, VSize - PM_ROWS_HEADER);
-      Inc(VInBatch);
-      if VAcc >= VCap then
+      VExpected := '';
+      VAcc := PM_ROWS_HEADER;
+      VInBatch := 0;
+      for var VSize in VOne.PayloadSizes do
       begin
+        Inc(VAcc, VSize - PM_ROWS_HEADER);
+        Inc(VInBatch);
+        if VAcc >= VCap then
+        begin
+          VExpected := VExpected + IntToStr(VInBatch) + ' ';
+          VAcc := PM_ROWS_HEADER;
+          VInBatch := 0;
+        end;
+      end;
+      if VInBatch > 0 then
         VExpected := VExpected + IntToStr(VInBatch) + ' ';
-        VAcc := PM_ROWS_HEADER;
-        VInBatch := 0;
+      VRequest := ReadOf(FFixture.KeyedTable);
+      VRequest.MaxBatchBytes := VCap;
+      VCapped := VClient.Read(VRequest);
+      VGot := '';
+      for var VCount in VCapped.BatchRows do
+        VGot := VGot + IntToStr(VCount) + ' ';
+      if not (VCapped.Done and (VCapped.RowCount = VSpec.Rows) and (VGot = VExpected)) then
+      begin
+        VOk := False;
+        VProblems := VProblems + [Format('max_batch_bytes %d: batch row counts [%s], expected [%s] (%s %s)', [VCap,
+          Trim(VGot), Trim(VExpected), VCapped.ErrorCode, VCapped.Failure])];
       end;
     end;
-    if VInBatch > 0 then
-      VExpected := VExpected + IntToStr(VInBatch) + ' ';
-    VRequest := ReadOf(FFixture.KeyedTable);
-    VRequest.MaxBatchBytes := VCap;
-    VCapped := VClient.Read(VRequest);
-    VGot := '';
-    for var VCount in VCapped.BatchRows do
-      VGot := VGot + IntToStr(VCount) + ' ';
-    VOk := VOne.Done and VCapped.Done and (VCapped.RowCount = VSpec.Rows) and (VGot = VExpected) and  // dl:ok boolean-expression-complexity@2072 -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: one outcome = the conjunction of the protocol facts the check asserts; its detail text names each
-      ((VSpec.Rows < 2) or (Length(VCapped.BatchRows) > 1));
-    pSink.Add('max-batch-bytes', VOk, Format('max_batch_bytes %d: batch row counts [%s], expected [%s] (%s %s)',
-      [VCap, Trim(VGot), Trim(VExpected), VCapped.ErrorCode, VCapped.Failure]));
+    pSink.Add('max-batch-bytes', VOk, if VOne.Done then string.Join('; ', VProblems) else 'the batch_rows 1 read: ' +
+      VOne.ErrorCode + ' ' + VOne.Failure);
     { checksum = the chain of the same read, no rows travel }
     VReply := Checksum(VClient, FFixture.KeyedTable, SMALL_BATCH);
     pSink.Add('checksum', IsMsg(VReply, PM_T_CHECKSUMMED) and (PmStr(VReply, 'chain') = VSmall.EndChain) and
@@ -1362,8 +1394,8 @@ begin
     else
     begin
       VRead := VClient.Read(ReadOf(FFixture.BlobTable));
-      pSink.Add('blob-chunks', VRead.Done and (VRead.ChunkCount > 0) and (VRead.MaxChunk <= PM_BLOB_CHUNK +
-        PM_BLOB_HEADER) and (VRead.Failure = ''), Format('%d chunk(s), largest %d, %s %s', [VRead.ChunkCount,
+      pSink.Add('blob-chunks', VRead.Done and (VRead.ChunkCount > 0) and (VRead.MaxChunk <= PM_BLOB_CHUNK)
+        and (VRead.Failure = ''), Format('%d chunk(s), largest %d, %s %s', [VRead.ChunkCount,
         VRead.MaxChunk, VRead.ErrorCode, VRead.Failure]));
     end;
     { unsupported type }
@@ -2181,7 +2213,7 @@ var
   VOk: Boolean;
   VExported: TArray<string>;
   VDescriptor: TJSONValue;
-  VArgs, VProblems: TArray<string>;
+  VArgs, VProblems, VUnexpected: TArray<string>;
 begin
   { --caps --json = the hello of a protocol session }
   VClient := Spawn(pFaults);
@@ -2241,10 +2273,14 @@ begin
     VArgs := VArgs + ['--table', VName];
   VArgs := VArgs + ['--out', VExport, '--batch-rows', IntToStr(EXPORT_BATCH)];
   VCode := CliRun(VArgs, pFaults, VOut, VErr);
-  VOk := (VCode = PM_EXIT_OK) and TFile.Exists(TPath.Combine(VExport, PM_EXPORT_JSON));
+  { exit 1 = done with warnings (SPEC 6): accepted only when every warning is one the SPEC prescribes for the kind }
+  VUnexpected := UnexpectedWarnings(VErr, FFixture.ExpectedWarnings);
+  VOk := ((VCode = PM_EXIT_OK) or ((VCode = PM_EXIT_WARNINGS) and (VUnexpected = nil))) and
+    TFile.Exists(TPath.Combine(VExport, PM_EXPORT_JSON));
   for var VName in VExported do
     VOk := VOk and TFile.Exists(TPath.Combine(VExport, VName + '.csv'));
-  pSink.Add('export', VOk, Format('exit %d %s', [VCode, Trim(VErr)]));
+  pSink.Add('export', VOk, Format('exit %d, warnings the SPEC does not prescribe for %s: [%s] %s', [VCode,
+    FTarget.Kind, string.Join(' ', VUnexpected), Trim(VErr)]));
   VCode := CliRun(VArgs, pFaults, VOut, VErr);
   pSink.Add('export-non-empty-refused', VCode = PM_EXIT_FAILED, Format('a second export into the same folder: exit %d',
     [VCode]));

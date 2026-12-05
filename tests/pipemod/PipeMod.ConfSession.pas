@@ -1121,7 +1121,7 @@ var
       VData := if VBlob.Blob <> nil then PmBlobBytes(VBlob.Blob) else VBlob.Data;
       VOffset := 0;
       repeat
-        VCount := Min(PM_BLOB_CHUNK, Length(VData) - VOffset);
+        VCount := Min(PM_BLOB_CHUNK_DATA, Length(VData) - VOffset);
         VBatch.BPayloads := VBatch.BPayloads + [PmEncodeBlobChunk(VBatch.Number, VBlob.Id,
           VOffset + VCount >= Length(VData), VData, VOffset, VCount)];
         Inc(VOffset, VCount);
