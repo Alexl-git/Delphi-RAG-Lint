@@ -1,6 +1,6 @@
 unit DLT.Tails167.PurityStamp;
 
-/// <summary>Pins TPurityStage.LibraryStampOf (1.67 TAILS167 row "purity stamp includes the
+/// <summary>Pins LibraryDbStamp (1.67 TAILS167 row "purity stamp includes the
 /// library -wal mtime"): a reader that only opens the WAL-mode library must not move the stamp,
 /// a writer must.</summary>
 /// <remarks>Replaces no PowerShell runner (new tests). Category tails167. The files are plain
@@ -13,7 +13,7 @@ uses
   DUnitX.TestFramework;
 
 type
-  /// <summary>LibraryStampOf: reader touches vs writer commits.</summary>
+  /// <summary>LibraryDbStamp: reader touches vs writer commits.</summary>
   [TestFixture]
   [Category('tails167')]
   TDLTails167PurityStamp = class
@@ -41,7 +41,7 @@ uses
   System.Classes,
   System.IOUtils,
   System.DateUtils,
-  DRagLint.Analysis.PurityStage,
+  DRagLint.Core.FileTime,
   DLT.Temp;
 
 const
@@ -81,27 +81,27 @@ end;
 procedure TDLTails167PurityStamp.EmptyWalTouchKeepsStamp;
 begin
   var Lib:= MakeLibrary('EmptyWalTouchKeepsStamp', 0);
-  var Before:= TPurityStage.LibraryStampOf(Lib);
+  var Before:= LibraryDbStamp(Lib);
   Touch(Lib + '-wal');
-  Assert.AreEqual(Before, TPurityStage.LibraryStampOf(Lib), 'a reader touched the empty -wal');
+  Assert.AreEqual(Before, LibraryDbStamp(Lib), 'a reader touched the empty -wal');
 end;
 
 procedure TDLTails167PurityStamp.FullWalTouchKeepsStamp;
 begin
   var Lib:= MakeLibrary('FullWalTouchKeepsStamp', WAL_HEADER + FRAME_BYTES);
-  var Before:= TPurityStage.LibraryStampOf(Lib);
+  var Before:= LibraryDbStamp(Lib);
   Touch(Lib + '-wal');
-  Assert.AreEqual(Before, TPurityStage.LibraryStampOf(Lib), 'a reader touched the -wal');
+  Assert.AreEqual(Before, LibraryDbStamp(Lib), 'a reader touched the -wal');
 end;
 
 procedure TDLTails167PurityStamp.WalGrowthMovesStamp;
 begin
   var Lib:= MakeLibrary('WalGrowthMovesStamp', WAL_HEADER + FRAME_BYTES);
-  var Before:= TPurityStage.LibraryStampOf(Lib);
+  var Before:= LibraryDbStamp(Lib);
   var When:= TFile.GetLastWriteTime(Lib + '-wal');
   WriteBytes(Lib + '-wal', WAL_HEADER + FRAME_BYTES + FRAME_BYTES, 2);
   TFile.SetLastWriteTime(Lib + '-wal', When);
-  Assert.AreNotEqual(Before, TPurityStage.LibraryStampOf(Lib), 'a writer appended a frame');
+  Assert.AreNotEqual(Before, LibraryDbStamp(Lib), 'a writer appended a frame');
 end;
 
 procedure TDLTails167PurityStamp.WalResetMovesStamp;
@@ -110,7 +110,7 @@ var
   Salt: TBytes;
 begin
   var Lib:= MakeLibrary('WalResetMovesStamp', WAL_HEADER + FRAME_BYTES);
-  var Before:= TPurityStage.LibraryStampOf(Lib);
+  var Before:= LibraryDbStamp(Lib);
   var When:= TFile.GetLastWriteTime(Lib + '-wal');
   SetLength(Salt, SALT_BYTES);
   FillChar(Salt[0], SALT_BYTES, NEW_SALT);
@@ -122,21 +122,21 @@ begin
     S.Free;
   end;
   TFile.SetLastWriteTime(Lib + '-wal', When);
-  Assert.AreNotEqual(Before, TPurityStage.LibraryStampOf(Lib), 'a writer reset the -wal');
+  Assert.AreNotEqual(Before, LibraryDbStamp(Lib), 'a writer reset the -wal');
 end;
 
 procedure TDLTails167PurityStamp.DatabaseWriteMovesStamp;
 begin
   var Lib:= MakeLibrary('DatabaseWriteMovesStamp', 0);
-  var Before:= TPurityStage.LibraryStampOf(Lib);
+  var Before:= LibraryDbStamp(Lib);
   Touch(Lib);
-  Assert.AreNotEqual(Before, TPurityStage.LibraryStampOf(Lib), 'a checkpoint wrote the database');
+  Assert.AreNotEqual(Before, LibraryDbStamp(Lib), 'a checkpoint wrote the database');
 end;
 
 procedure TDLTails167PurityStamp.MissingWalStampsDash;
 begin
   var Lib:= MakeLibrary('MissingWalStampsDash', -1);
-  var Stamp:= TPurityStage.LibraryStampOf(Lib);
+  var Stamp:= LibraryDbStamp(Lib);
   Assert.IsTrue(Stamp.StartsWith(LowerCase(Lib) + '|'), 'names the database: ' + Stamp);
   Assert.IsTrue(Stamp.EndsWith('|-'), 'no -wal stamps as -: ' + Stamp);
 end;

@@ -5657,7 +5657,7 @@ begin
     begin
       TPurityStage.LibraryEffects:= Lib;
       { INCR18 step 4: what a scoped purity run compares with the previous run's library. }
-      TPurityStage.LibraryEffectsStamp:= TPurityStage.LibraryStampOf(LibPath);
+      TPurityStage.LibraryEffectsStamp:= LibraryDbStamp(LibPath);
     end
     else Writeln(ErrOutput, 'NOTE: purity: the library for effects could not be opened: ', LibPath);
     TPurityStage.LibraryEffectsTrustFree:= GetEnvironmentVariable('DRAGLINT_LIBRARY_EFFECTS_TRUST') = '1';

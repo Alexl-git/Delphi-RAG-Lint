@@ -117,10 +117,27 @@ function NowUnixUtc: Int64;
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function FileMTimeUnix(const APath: string): Int64;
-implementation
+
+/// <summary>The text that identifies a SQLite library database for the scoped purity run
+/// (TPurityStage.LibraryEffectsStamp): its path, the size and write time of the database file,
+/// and the size and header identity (checkpoint sequence and both salts) of its -wal.</summary>
+/// <param name="pLibPath">The library .sqlite path. A missing file or -wal stamps as '-'.</param>
+/// <returns>A text that moves when a writer commits to the library and stays put when a
+/// reader only opens it.</returns>
+/// <remarks>1.67 TAILS167: the -wal write TIME is not part of the stamp. Opening the WAL-mode
+/// library, even read-only (the CLI stamps while its own connection is open), creates or touches
+/// the -wal, so every reader -- that run, an IDE, an LSP, another index -- sent the next scoped
+/// purity run to the whole database. A writer either appends frames (the -wal grows), rewrites
+/// the -wal from its start after a reset (new checkpoint sequence and salts in the header), or
+/// checkpoints into the database file (its size or write time moves). Reads at most the 32-byte
+/// -wal header, sharing the file with any writer; a -wal that cannot be read stamps as '?', which
+/// a later run never matches by accident (a whole-database run, the safe side). Lives here, not
+/// in DRagLint.Analysis.PurityStage (resolver surface), because it decides only WHEN the stage
+/// runs whole, never what it writes.</remarks>
+function LibraryDbStamp(const pLibPath: string): string;implementation
 
 uses
-  Winapi.Windows, System.SysUtils;
+  Winapi.Windows, System.SysUtils, System.Classes, System.Hash;
 
 const
   { 100-ns intervals between 1601-01-01 (the FILETIME epoch) and 1970-01-01. }
@@ -203,4 +220,52 @@ begin
   if not TryGetFileMTimeUnix(APath, Result) then
     raise EFileNotFoundException.CreateFmt('Cannot read the last-write time of %s', [APath]);
 end;
+
+function LibraryDbStamp(const pLibPath: string): string;
+const
+  WAL_HEADER_BYTES = 32;  { the SQLite -wal header }
+  WAL_ID_OFFSET    = 12;  { checkpoint sequence, salt-1, salt-2: bytes 12..23 }
+  WAL_ID_BYTES     = 12;
+
+  { The -wal's size and, once it has a header, its checkpoint sequence and salts -- never its
+    write time (a reader's open touches it). '-' = no -wal; '?' = it could not be read. }
+  function WalStamp(const APath: string): string;
+  var
+    S: TFileStream;
+    Id: TBytes;
+  begin
+    if not FileExists(APath) then Exit('-');
+    try
+      S:= TFileStream.Create(APath, fmOpenRead or fmShareDenyNone);
+      try
+        Result:= IntToStr(S.Size);
+        if S.Size < WAL_HEADER_BYTES then Exit;
+        SetLength(Id, WAL_ID_BYTES);
+        S.Position:= WAL_ID_OFFSET;
+        S.ReadBuffer(Id[0], WAL_ID_BYTES);
+        Result:= Result + ':' + THash.DigestAsString(Id);
+      finally
+        S.Free;
+      end;
+    except
+      on EStreamError do Result:= '?';  // a -wal deleted or truncated under us: no match, a whole-database run
+    end;
+  end;
+
+  function FileStamp(const APath: string): string;
+  var
+    SR: TSearchRec;
+  begin
+    if FindFirst(APath, faAnyFile, SR) <> 0 then Exit('-');
+    try
+      Result:= Format('%d|%s', [SR.Size, FormatDateTime('yyyymmddhhnnsszzz', SR.TimeStamp)]);
+    finally
+      FindClose(SR);
+    end;
+  end;
+
+begin
+  Result:= LowerCase(pLibPath) + '|' + FileStamp(pLibPath) + '|' + WalStamp(pLibPath + '-wal');
+end;
+
 end.
