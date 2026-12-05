@@ -52,8 +52,9 @@ type
     Events: TArray<TDfmrPair>;
     /// <summary>Every other stated property of the field as the text DFM has it (DL_FIELDS_INFO.FIELD_PROPS, schema 7):
     /// DFM order, CRLF between lines, the indentation of the first line removed, a value over several lines whole. Not
-    /// in it: FieldName, FieldKind, Calculated, Lookup, the lookup wiring, LookupCache, Expression, Size, events and the
-    /// properties of Stated (an aggregate keeps Visible). '' = none.</summary>
+    /// in it: FieldName, FieldKind, Calculated, Lookup, the lookup wiring, LookupCache, Expression, the Size of a string
+    /// field (STRING_SIZE), events and the properties of Stated (an aggregate keeps Visible); the Origin of a data field
+    /// (its binding, not a property: 1.67 TT-1 part B). '' = none.</summary>
     Props: string;
   end;
 
@@ -76,6 +77,9 @@ type
     /// <summary>kbmMemTable AttachedTo as written (the dataset whose data it shares); '' = none (design
     /// 2026-11-26-cross-table-fields 3.1).</summary>
     AttachedTo: string;
+    /// <summary>The FieldDefs lines of the dataset as the text DFM has them (format of TDfmrField.Props); '' = none
+    /// streamed (DL_DATASET_HOMES.FIELD_DEFS, schema 9).</summary>
+    FieldDefs: string;
     /// <summary>Persistent fields in DFM order.</summary>
     Fields: TArray<TDfmrField>;
     /// <summary>Fields this DFM only overrides: their FieldName is in the ancestor's DFM, so they are not read.</summary>
@@ -227,8 +231,12 @@ const
   PROP_VISIBLE = 'Visible';
   EVENT_PREFIX = 'On';
   { Field properties with a DL_FIELDS_INFO column or a rule of their own: never FIELD_PROPS lines. }
-  OWN_FIELD_PROPS: array[0..10] of string = ('FieldName', 'FieldKind', 'Calculated', 'Lookup', 'KeyFields', 'LookupDataSet',
-    'LookupKeyFields', 'LookupResultField', PROP_LOOKUP_CACHE, 'Expression', 'Size');
+  OWN_FIELD_PROPS: array[0..9] of string = ('FieldName', 'FieldKind', 'Calculated', 'Lookup', 'KeyFields', 'LookupDataSet',
+    'LookupKeyFields', 'LookupResultField', PROP_LOOKUP_CACHE, 'Expression');
+  PROP_SIZE = 'Size';
+  PROP_ORIGIN = 'Origin';
+  PROP_FIELD_DEFS = 'FieldDefs';
+  ACCESSOR_STRING = 'AsString';
   LIST_BREAK = #13#10;
 
   DATASET_CLASSES: array[0..19] of string = ('TTable', 'TQuery', 'TStoredProc', 'TFDTable', 'TFDQuery', 'TFDMemTable',
@@ -552,11 +560,17 @@ begin
 end;
 
 { True for a field property that goes to DL_FIELDS_INFO.FIELD_PROPS: not one with a column or a rule of its own (name,
-  kind, lookup wiring, expression, size, the STATED_PROPS, events). Visible of an aggregate is kept (it defaults False). }
-function IsFieldPropLine(const pName: string; pAggregate: Boolean): Boolean;
+  kind, lookup wiring, expression, the size of a string field, the STATED_PROPS, events). Visible of an aggregate is kept
+  (it defaults False); the Size of any other class is kept (a TBCDField scale); the Origin of a data field is not (its
+  binding, it differs per query alias: 1.67 TT-1 part B). }
+function IsFieldPropLine(const pName: string; pAggregate, pData, pStringSize: Boolean): Boolean;
 var
   VPair: TDfmrPair;
 begin
+  if SameText(pName, PROP_SIZE) then
+    Exit(not pStringSize);
+  if pData and SameText(pName, PROP_ORIGIN) then
+    Exit(False);
   if MatchText(pName, OWN_FIELD_PROPS) or (StartsText(EVENT_PREFIX, pName) and (pName.IndexOf('.') < 0)) then
     Exit(False);
   for VPair in STATED_PROPS do
@@ -568,13 +582,15 @@ end;
 { The FIELD_PROPS text of field object pObject (TDfmrField.Props). }
 function FieldPropLines(const pRows: TDfmRows; pObject: Integer): string;
 var
-  VAggregate: Boolean;
+  VAggregate, VData, VStringSize: Boolean;
 begin
   VAggregate := SameText(pRows.Objects[pObject].ClassName, AGGREGATE_CLASS);
+  VData := KindOf(pRows, pObject) = frkData;
+  VStringSize := FieldClassAccessor(pRows.Objects[pObject].ClassName) = ACCESSOR_STRING;
   Result := StatedLines(pRows, pObject,
     function(const pName: string): Boolean
     begin
-      Result := IsFieldPropLine(pName, VAggregate);
+      Result := IsFieldPropLine(pName, VAggregate, VData, VStringSize);
     end);
 end;
 
@@ -637,6 +653,11 @@ begin
   Result.Sql := pRows.Prop(pObject, 'SQL.Strings');
   Result.OnCalcFields := pRows.Prop(pObject, 'OnCalcFields');
   Result.AttachedTo := pRows.Prop(pObject, 'AttachedTo');
+  Result.FieldDefs := StatedLines(pRows, pObject,
+    function(const pName: string): Boolean
+    begin
+      Result := SameText(pName, PROP_FIELD_DEFS);
+    end);
 end;
 
 

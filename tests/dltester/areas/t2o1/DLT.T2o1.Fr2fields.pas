@@ -153,7 +153,7 @@ begin
     FRec.Add('F3 aggregate: FIELD_PROPS lines, Expression stays in CALC_BODY', Agg.Contains('FIELD_PROPS=Active = True\r\nVisible = True\r\nGroupingLevel = 1\r\nIndexName = ''ixUnit''') and
       Agg.Contains('CALC_BODY=SUM(QTY)') and not TRegEx.IsMatch(Agg, 'FIELD_PROPS=[^;]*Expression'), '[' + Agg + ']');
     var Qty: string:= LineOf(R, 'ITEMS|QTY');
-    FRec.Add('F4 negative: no FIELD_PROPS on a data field, LOOKUP_* only on the lookup', (Qty <> '') and not TRegEx.IsMatch(Qty, 'FIELD_PROPS|LOOKUP_') and not Calc.Contains('LOOKUP_') and not Agg.Contains('LOOKUP_'),
+    FRec.Add('F4 a data field: FIELD_PROPS = its other stated lines (1.67 TT-1 part B), LOOKUP_* only on the lookup', (Qty <> '') and Qty.EndsWith('FIELD_PROPS=Required = True') and not Qty.Contains('LOOKUP_') and not Calc.Contains('LOOKUP_') and not Agg.Contains('LOOKUP_'),
       '[' + Qty + '] [' + Calc + '] [' + Agg + ']');
     var Ap: TRun:= ReadDfm(Fx, TPath.Combine(F1, 'uItems.dfm'), X, True);
     var R2: TRun:= ReadDfm(Fx, TPath.Combine(F1, 'uItems.dfm'), X);
@@ -169,9 +169,9 @@ begin
     var E7: string:= Fx.P('e7.dlrepo');
     Run(Fx, ['repo', 'init', '--repo', E7]);
     var T6: string:= Backup(Fx, E7);
-    T6:= TRegEx.Replace(T6, '^#DLREPO 8', '#DLREPO 6', [roMultiLine]);
-    T6:= TRegEx.Replace(T6, '^META_VALUE=8', 'META_VALUE=6', [roMultiLine]);
-    T6:= TRegEx.Replace(T6, '^#end DL_(GRID_CONTAINERS|TABLES_INFO|INDICES|INDEX_SEGMENTS|ENUM_TYPES) 0\r?\n', '', [roMultiLine]);
+    T6:= TRegEx.Replace(T6, '^#DLREPO 9', '#DLREPO 6', [roMultiLine]);
+    T6:= TRegEx.Replace(T6, '^META_VALUE=9', 'META_VALUE=6', [roMultiLine]);
+    T6:= TRegEx.Replace(T6, '^#end DL_(GRID_CONTAINERS|TABLES_INFO|INDICES|INDEX_SEGMENTS|ENUM_TYPES|DATASET_HOMES) 0\r?\n', '', [roMultiLine]);
     var V6: string:= Fx.P('v6.dlrepo');
     var Rs: TRun:= RestoreFrom(Fx, T6, V6);
     var I6: TRun:= Run(Fx, ['repo', 'info', '--repo', V6]);
@@ -244,7 +244,7 @@ end;
 
 initialization
   TC4Registry.Add('O1Fr2fieldsCheck', ['F1 lookup: LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS', 'F2 calc: FIELD_PROPS without DisplayLabel and OnGetText',
-    'F3 aggregate: FIELD_PROPS lines, Expression stays in CALC_BODY', 'F4 negative: no FIELD_PROPS on a data field, LOOKUP_* only on the lookup',
+    'F3 aggregate: FIELD_PROPS lines, Expression stays in CALC_BODY', 'F4 a data field: FIELD_PROPS = its other stated lines (1.67 TT-1 part B), LOOKUP_* only on the lookup',
     'F5 apply; a second read has no change; the backup holds the cells', 'F6 LookupCache False: update LOOKUP_CACHE 1 -> 0, checked', 'F7a the fixture repository is schema 6',
     'F7b schema 6: read-dfm applies, one warning, no schema-7 cell', 'W1 the lookup is wired to the stored dataset (two datasets read UNITS)', 'W2 lookup block: LookupDataSet, LookupCache, ReadOnly, Tag',
     'W3 calc block: ProviderFlags and Tag', 'W4 aggregate block: GroupingLevel, IndexName, Active; Visible once', 'W5 round trip: no change of a non-data row of ITEMS',

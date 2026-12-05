@@ -57,6 +57,12 @@ type
     PlanId: string;
   end;
 
+/// <summary>The table one dataset maps to (1.67 TT-2: public, write-grid asks it too).</summary>
+/// <param name="pTables">The pairs of the read-dfm resolver (DRagLint.CLI.RepoGridRead.GridDatasetTables).</param>
+/// <param name="pDataset">The dataset's component name (case-insensitive); '' = none.</param>
+/// <returns>Its TableName; '' when it is not listed or is unresolved.</returns>
+function GridTableOfDataset(const pTables: TArray<TFrDatasetTable>; const pDataset: string): string;
+
 /// <summary>Plans a grid read against the repository.</summary>
 /// <param name="pConn">An open repository connection (read-only is enough).</param>
 /// <param name="pForm">What ReadGridForm found.</param>
@@ -249,7 +255,7 @@ begin
   end;
 end;
 
-function TableOfDataset(const pTables: TArray<TFrDatasetTable>; const pDataset: string): string;
+function GridTableOfDataset(const pTables: TArray<TFrDatasetTable>; const pDataset: string): string;
 var
   VPair: TFrDatasetTable;
 begin
@@ -473,7 +479,7 @@ begin
   FPlan.Warnings := pForm.Warnings;
   for VI := 0 to High(FPlan.Form.Views) do
   begin
-    FPlan.Form.Views[VI].TableName := TableOfDataset(pTables, FPlan.Form.Views[VI].Dataset);
+    FPlan.Form.Views[VI].TableName := GridTableOfDataset(pTables, FPlan.Form.Views[VI].Dataset);
     if FPlan.Form.Views[VI].TableName = '' then // 1.64: an FDGP view has no dataset; its DescribeKey names the table
       FPlan.Form.Views[VI].TableName := FPlan.Form.Views[VI].DescribeTable;
     VFields := if FPlan.Form.Views[VI].TableName = '' then Default(TTableFields)

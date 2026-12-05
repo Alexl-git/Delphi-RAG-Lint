@@ -192,7 +192,10 @@ begin
     and vTabs[6].FindColumn('REASON', vCol) and vCol.NotNull and (vCol.PkOrder = 0));
   Check('12f RepoTablesFor(1) keeps 40 columns without CALC_BODY (positive control against 12c)',
     (Length(RepoTablesFor(1)[1].Columns) = 40) and not RepoTablesFor(1)[1].FindColumn('CALC_BODY', vCol));
-  Check('12g RepoTablesFor(9) raises ERepoError (1.63: the range ends at 8, contract C3)', RaisedClass(procedure begin RepoTablesFor(9); end) = 'ERepoError');
+  Check('12g RepoTablesFor(10) raises ERepoError (1.67: the range ends at 9, TT-1)', RaisedClass(procedure begin RepoTablesFor(REPO_SCHEMA_VERSION + 1); end) = 'ERepoError');
+  Check('12g2 schema 9 adds exactly DL_DATASET_HOMES, last; schema 8 has no such table (1.67, TT-1)',
+    (Length(RepoTablesFor(9)) = Length(RepoTablesFor(8)) + 1) and (RepoTablesFor(9)[High(RepoTablesFor(9))].Name = 'DL_DATASET_HOMES')
+    and (RepoTablesFor(8)[High(RepoTablesFor(8))].Name = 'DL_ENUM_TYPES'));
   Check('12h FindRepoTable finds a schema-2 table', FindRepoTable('dl_exceptions', vTab));
 
   vFile := NewPath('v2new');
@@ -219,8 +222,8 @@ begin
   finally
     vV1.Free;
   end;
-  Check('14e CreateRepository version 9 raises ERepoError (1.63: schema 8 = contract C3 is the last defined)',
-    RaisedClass(procedure begin CreateRepository(NewPath('v9'), 9); end) = 'ERepoError');
+  Check('14e CreateRepository version 10 raises ERepoError (1.67: schema 9 = TT-1 is the last defined)',
+    RaisedClass(procedure begin CreateRepository(NewPath('v10'), REPO_SCHEMA_VERSION + 1); end) = 'ERepoError');
 
   vRaw := RawConn(vFile, 'ReadWrite');
   try

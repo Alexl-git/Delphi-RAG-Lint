@@ -217,6 +217,7 @@ uses
   DRagLint.FieldRepo.DfmRead,
   DRagLint.FieldRepo.DfmReadSql,
   DRagLint.FieldRepo.DfmReadSelection,
+  DRagLint.FieldRepo.DatasetHome,
   DRagLint.FieldRepo.Handlers;
 
 const
@@ -2591,6 +2592,7 @@ end;
 
 procedure TDfmWritePlanner.PlanDataset(const pFields: TArray<string>);
 var
+  VHome: TFrDatasetHome;
   VField: TDfmrField;
   VRow: TRepoField;
   VPlanned: TPlannedField;
@@ -2598,6 +2600,9 @@ var
   VFirst, VI: Integer;
 begin
   FSource := SourceOf(FDataset);
+  if (FSource.TableName = '') and (not FSource.HasSql) and FindDatasetHome(FRepo, DatasetHomeName(FForm.FormName, FDataset.Name),
+    VHome) then
+    FSource.TableName := VHome.Name; // 1.67 TT-1: a dataset with no table writes the rows of its dataset home
   FPlanned.Clear;
   Report;
   VPlanned.ChangeId := 0;

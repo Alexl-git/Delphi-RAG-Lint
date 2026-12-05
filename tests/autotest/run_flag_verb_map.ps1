@@ -370,6 +370,7 @@ $KnownNoField = [ordered]@{
   '--ctor-wide'        = 'cycles --plan / --fix: SetCycleCtorWide, process-wide'
   '--prepare-queries'  = 'repo gen-param-array: CLI.RepoParamArray reads ParamStr'
   '--dfm'              = 'repo gen-param-array: CLI.RepoParamArray reads ParamStr'
+  '--project-dfms'     = 'repo read-dfm: CLI.RepoDfm reads ParamStr (1.67 TT-1)'
   '--table'            = 'repo gen-param-array / gen-orm: read from ParamStr'
   '--step-size'        = 'repo gen-param-array: CLI.RepoParamArray reads ParamStr'
   '--progress-form'    = 'repo gen-param-array: CLI.RepoParamArray reads ParamStr'

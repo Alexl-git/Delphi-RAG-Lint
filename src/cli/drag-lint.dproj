@@ -583,6 +583,7 @@
         <DCCReference Include="..\sql\DRagLint.FieldRepo.DfmReadPlan.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.DfmReadLinks.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.DfmReadSelection.pas"/>
+        <DCCReference Include="..\sql\DRagLint.FieldRepo.DatasetHome.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.SchemaFactsEx.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.DfmWrite.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.DfmWritePlan.pas"/>

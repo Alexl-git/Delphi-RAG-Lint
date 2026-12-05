@@ -28,7 +28,8 @@ type
     /// relation-no-columns, relation-two-defaults, relation-key-unknown (WARN), relation-key-not-unique, relation-fk-missing,
     /// relation-fk-gone (WARN), relation-fk-mismatch; schema 8: index-unknown-table, index-segment-unknown-column,
     /// index-segment-orphan (WARN), index-no-segments, identity-incomplete, computed-with-default, relation-kind-invalid,
-    /// external-file-mismatch, check-source-missing (WARN, only once DL_META schema_facts_version is set).</summary>
+    /// external-file-mismatch, check-source-missing (WARN, only once DL_META schema_facts_version is set); schema 9:
+    /// dataset-home-missing (WARN: the DFM of a dataset home is gone or no longer has the dataset).</summary>
     Code: string;
     /// <summary>Where: `TABLE.FIELD`, `TABLE.FIELD COLUMN` for an event body, `layout TYPE TABLE.FIELD EVENT` for a
     /// layout-event row, `grid FORM.VIEW.COLUMN` for a grid column row, `input TABLE.FIELD [BINDING] ALIAS` for an input row,
@@ -73,7 +74,10 @@ uses
   System.Generics.Defaults,
   System.StrUtils,
   System.Variants,
+  System.IOUtils,
+  System.RegularExpressions,
   DRagLint.FieldRepo.Schema,
+  DRagLint.FieldRepo.DatasetHome,
   DRagLint.FieldRepo.Kinds, // dl:unit DRagLint.FieldRepo.Kinds accepted -- fr_event_columns is the event column list the kinds unit owns; Check reads nothing else of it
   DRagLint.FieldRepo.CrossTable;
 
@@ -85,6 +89,9 @@ const
   CODE_KEY_NOT_UNIQUE = 'relation-key-not-unique';
   CODE_FK_MISMATCH = 'relation-fk-mismatch';
   CODE_PATH_BROKEN = 'input-path-broken';
+  CODE_HOME_MISSING = 'dataset-home-missing';
+  BINARY_DFM_SIGNATURE = 'TPF0';
+  BINARY_DFM_RESOURCE = $FF; // first byte of the resource header a binary DFM may start with
 
 type
   TFieldRow = record
@@ -907,7 +914,39 @@ begin
       'the facts were captured but this CHECK has no text (a regeneration cannot write it): ', pOut);
 end;
 
-function CheckRepository(pConn: TFDConnection): TArray<TFrCheckFinding>;var
+{ Schema 9 (1.67 TT-1, spec S4): True unless the text DFM names no component pDataset; a binary DFM is not scanned. }
+function DfmDeclares(const pFile, pDataset: string): Boolean;
+var
+  VText: string;
+begin
+  VText := TFile.ReadAllText(pFile, TEncoding.ANSI);
+  if VText.StartsWith(BINARY_DFM_SIGNATURE) or ((VText <> '') and (Ord(VText[1]) = BINARY_DFM_RESOURCE)) then
+    Exit(True);
+  Result := TRegEx.IsMatch(VText, '(?im)^\s*(object|inherited|inline)\s+' + TRegEx.Escape(pDataset) + '\s*:');
+end;
+
+{ Schema 9: a dataset home whose DFM is gone or no longer has the dataset (WARN); its rows are never deleted. }
+procedure CheckHomes(pConn: TFDConnection; var pOut: TArray<TFrCheckFinding>);
+var
+  VHome: TFrDatasetHome;
+  VFile, VWhy: string;
+begin
+  for VHome in LoadDatasetHomes(pConn) do
+  begin
+    VFile := if TPath.IsPathRooted(VHome.DfmPath) then VHome.DfmPath
+      else TPath.Combine(DatasetHomeBaseFolder(pConn.Params.Database), VHome.DfmPath);
+    VWhy := '';
+    if not TFile.Exists(VFile) then
+      VWhy := 'its DFM ' + VHome.DfmPath + ' is gone'
+    else if not DfmDeclares(VFile, VHome.Dataset) then
+      VWhy := 'its DFM ' + VHome.DfmPath + ' no longer has the dataset ' + VHome.Dataset;
+    if VWhy <> '' then
+      Add(pOut, fcsWarn, CODE_HOME_MISSING, 'home ' + VHome.Name, VWhy + '; its rows are kept (never deleted)');
+  end;
+end;
+
+function CheckRepository(pConn: TFDConnection): TArray<TFrCheckFinding>;
+var
   VVersion: Integer;
   VRows: TArray<TFieldRow>;
   VFields: TDictionary<string, string>;
@@ -973,6 +1012,8 @@ begin
     end;
     if VVersion >= REPO_SCHEMA_VERSION_REGEN then
       CheckFacts(pConn, Result);
+    if VVersion >= REPO_SCHEMA_VERSION_HOMES then
+      CheckHomes(pConn, Result);
   finally
     VConstraints.Free;
     VRelations.Free;

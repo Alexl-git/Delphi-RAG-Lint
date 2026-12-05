@@ -1281,6 +1281,7 @@ implementation
 
 uses
   DRagLint.Core.Encoding,
+  DRagLint.FieldRepo.Kinds,
   DRagLint.FieldRepo.OrmBase, // dl:unit DRagLint.FieldRepo.OrmBase accepted -- the generated base-class names (ORM_SERVER/CLIENT_BASE_CLASS) are one source the generator and DataServiceGen share
   DRagLint.Lint.ReviewMarker,
   DRagLint.FieldRepo.HandlersRegions,
@@ -1687,6 +1688,10 @@ begin
       Result:= True;
 end;
 
+const
+  { 1.67 TT-1: the real tables only; a dataset home (@Form.Dataset, schema 9) is no Firebird table. }
+  SQL_TABLE_NAMES = 'SELECT DISTINCT TABLE_NAME FROM DL_FIELDS_INFO WHERE ' + FR_SQL_NOT_DATASET_HOME + ' ORDER BY TABLE_NAME';  // dl:ok sql-injection-concat@763b -- REVIEWED 2026-12-04 v167 TT-1: a constant made of constants (the dataset-home predicate of DRagLint.FieldRepo.Kinds); no runtime value
+
 function TOrmGenerator.TableNames: TArray<string>;
 var
   Q: TFDQuery;
@@ -1697,7 +1702,7 @@ begin
     Q:= TFDQuery.Create(nil);
     try
       Q.Connection:= FRepo;
-      Q.Open('SELECT DISTINCT TABLE_NAME FROM DL_FIELDS_INFO ORDER BY TABLE_NAME');
+      Q.Open(SQL_TABLE_NAMES);
       while not Q.Eof do
       begin
         L.Add(Q.Fields[0].AsString);

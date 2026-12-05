@@ -9,7 +9,7 @@
     F1  a lookup: LOOKUP_DATASET as the DFM names it, LOOKUP_CACHE 1, FIELD_PROPS = the other stated lines
     F2  a calc field: FIELD_PROPS without DisplayLabel (own column) and OnGetText (event column)
     F3  an aggregate: GroupingLevel, IndexName, Active, Visible in FIELD_PROPS; Expression stays in CALC_BODY
-    F4  negative: a data field (Required = True) has no FIELD_PROPS; LOOKUP_* only on the lookup row
+    F4  a data field (Required = True): FIELD_PROPS = Required = True (1.67 TT-1 part B); LOOKUP_* only on the lookup row
     F5  apply; a second read has no change; the backup holds the cells
     F6  LookupCache = False in the DFM: update LOOKUP_CACHE 1 -> 0
     F7  a schema-6 repository: read-dfm works, one warning, no schema-7 cell named
@@ -78,7 +78,7 @@ try {
 Check 'F2 calc: FIELD_PROPS without DisplayLabel and OnGetText' ($calc.Contains('FIELD_PROPS=ProviderFlags = []\r\nTag = 3') -and ($calc -notmatch 'DISPLAY_LABEL=(?!Total)') -and ($calc -notmatch 'FIELD_PROPS=[^;]*(DisplayLabel|OnGetText)')) "[$calc]"
   Check 'F3 aggregate: FIELD_PROPS lines, Expression stays in CALC_BODY' ($agg.Contains("FIELD_PROPS=Active = True\r\nVisible = True\r\nGroupingLevel = 1\r\nIndexName = 'ixUnit'") -and $agg.Contains('CALC_BODY=SUM(QTY)') -and ($agg -notmatch 'FIELD_PROPS=[^;]*Expression')) "[$agg]"
   $qty = Line $r 'ITEMS|QTY'
-  Check 'F4 negative: no FIELD_PROPS on a data field, LOOKUP_* only on the lookup' (($qty -ne '') -and ($qty -notmatch 'FIELD_PROPS|LOOKUP_') -and ($calc -notmatch 'LOOKUP_') -and ($agg -notmatch 'LOOKUP_')) "[$qty] [$calc] [$agg]"
+  Check 'F4 a data field: FIELD_PROPS = its other stated lines (1.67 TT-1 part B), LOOKUP_* only on the lookup' (($qty -ne '') -and $qty.EndsWith('FIELD_PROPS=Required = True') -and ($qty -notmatch 'LOOKUP_') -and ($calc -notmatch 'LOOKUP_') -and ($agg -notmatch 'LOOKUP_')) "[$qty] [$calc] [$agg]"
   $a = ReadDfm (Join-Path $f1 'uItems.dfm') $x @('--apply')
   $r2 = ReadDfm (Join-Path $f1 'uItems.dfm') $x
   $bk = Backup $x
@@ -90,7 +90,7 @@ Check 'F2 calc: FIELD_PROPS without DisplayLabel and OnGetText' ($calc.Contains(
   # a schema-6 repository: the backup of an empty one, version lines set to 6, restored into a new file
   $e7 = Join-Path $work 'e7.dlrepo'
   $null = Run @('repo', 'init', '--repo', $e7)
-  $t6 = (Backup $e7) -replace '(?m)^#DLREPO 8', '#DLREPO 6' -replace '(?m)^META_VALUE=8', 'META_VALUE=6' -replace '(?m)^#end DL_(GRID_CONTAINERS|TABLES_INFO|INDICES|INDEX_SEGMENTS|ENUM_TYPES) 0\r?\n', ''
+  $t6 = (Backup $e7) -replace '(?m)^#DLREPO 9', '#DLREPO 6' -replace '(?m)^META_VALUE=9', 'META_VALUE=6' -replace '(?m)^#end DL_(GRID_CONTAINERS|TABLES_INFO|INDICES|INDEX_SEGMENTS|ENUM_TYPES|DATASET_HOMES) 0\r?\n', ''
   $b6 = Join-Path $work 'v6.txt'
   [IO.File]::WriteAllText($b6, $t6)
   $v6 = Join-Path $work 'v6.dlrepo'

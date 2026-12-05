@@ -71,8 +71,8 @@ try {
   $r = Dfm @()
   Check 'D1a kinds and table of a TTable' (Has $r 'tblOrders (TTable) -> ORDERS: 5 data, 3 calc, 3 lookup, 1 internal-calc, 1 aggregate') $r.Out
   Check 'D1b one-table SELECT; the computed column has no table column' ((Has $r 'qryTools2 (TFDQuery) -> TOOLS: 3 data') -and (Has $r "`n  no table column: Cnt`n")) $r.Out
-  Check 'D1c a join is read per field (1.54.1 ORIGIN); TFDMemTable unresolved, named, never guessed' ((Has $r 'qryJoin (TQuery) -> JOIN ORDERS TOOLS') -and (Has $r 'memX (TFDMemTable) -> UNRESOLVED (no TableName and no SQL in the DFM)')) $r.Out
-  Check 'D1d totals, header, dry run, no byte written' (($r.Code -eq 0) -and (Has $r 'total 6 datasets, 1 unresolved; 13 data, 4 calc, 3 lookup, 1 internal-calc, 1 aggregate; 3 without a table column') -and (Has $r 'direction dfm-to-repo, 21 changes, 4 blocked, 1 unchecked') -and (Has $r 'dry run: nothing written') -and ($h0 -eq (Get-FileHash -LiteralPath $x).Hash)) "exit=$($r.Code)`n$($r.Out)"
+  Check 'D1c a join is read per field (1.54.1 ORIGIN); a TFDMemTable with no table is a dataset HOME since 1.67 TT-1, named, never guessed' ((Has $r 'qryJoin (TQuery) -> JOIN ORDERS TOOLS') -and (Has $r 'memX (TFDMemTable) -> HOME @frmOrders.memX: 1 data') -and -not (Has $r 'memX (TFDMemTable) -> UNRESOLVED')) $r.Out
+  Check 'D1d totals, header, dry run, no byte written' (($r.Code -eq 0) -and (Has $r 'total 6 datasets, 0 unresolved; 13 data, 4 calc, 3 lookup, 1 internal-calc, 1 aggregate; 2 without a table column') -and (Has $r 'dataset homes: 1 datasets with no table, 1 fields') -and (Has $r 'direction dfm-to-repo, 23 changes, 4 blocked, 1 unchecked') -and (Has $r 'dry run: nothing written') -and ($h0 -eq (Get-FileHash -LiteralPath $x).Hash)) "exit=$($r.Code)`n$($r.Out)"
   $ri = Dfm @() (Join-Path $fix 'uChild.dfm')
   Check 'D1e inherited dataset and fields are reported, not guessed' ((Has $ri 'tblOrders (TTable) -> UNRESOLVED (no TableName and no SQL in the DFM (inherited: its own properties are in the ancestor''s DFM))') -and (Has $ri '1 inherited fields not read (FieldName is in the ancestor''s DFM): tblOrdersQTY')) $ri.Out
   Check 'D2a calc body with macros' (Has $r 'ORDERS|TOTAL:  -> FIELD_KIND=2; FIELD_AS_TYPE=AsFloat; VAR_TYPE=double; CALC_BODY={{TOTAL}}.Value := {{QTY}}.Value * {{PRICE}}.Value;') $r.Out
@@ -95,7 +95,7 @@ try {
   $null = & { $ErrorActionPreference = 'Continue'; & $conv -b -i (Join-Path $bin 'uOrders.dfm') 2>&1 | ForEach-Object { "$_" } }
   $first = [IO.File]::ReadAllBytes((Join-Path $bin 'uOrders.dfm'))[0]
   $rb = Dfm @() (Join-Path $bin 'uOrders.dfm')
-  Check 'D6 a binary DFM gives the same output as its text form' (($first -in 0xFF, 0x54) -and ($rb.Code -eq 0) -and ($rb.Out -eq $r.Out)) "first byte $first`n$($rb.Out)"
+  Check 'D6 a binary DFM gives the same output as its text form (bar the DFM_PATH of the home row: bin\ vs forms\)' (($first -in 0xFF, 0x54) -and ($rb.Code -eq 0) -and ($rb.Out.Replace('DFM_PATH=bin\\', 'DFM_PATH=forms\\') -eq $r.Out)) "first byte $first`n$($rb.Out)"
   $rd = Dfm @('--dataset', 'TBLTOOLS')
   Check 'D7a --dataset reads one dataset' ((Has $rd 'total 1 datasets, 0 unresolved; 2 data') -and -not (Has $rd 'ORDERS|')) $rd.Out
   $rd = Dfm @('--dataset', 'nope')
@@ -109,7 +109,7 @@ try {
   $e = Dfm @('--apply', '--dry-run')
   Check 'D8 usage errors exit 2, --dry-run wins, nothing written' ((($a.Code, $b.Code, $c.Code, $d.Code, $e.Code) -join ',') -eq '2,2,2,2,0' -and (Has $d 'unknown change id 999') -and ($h0 -eq (Get-FileHash -LiteralPath $x).Hash)) (($a.Code, $b.Code, $c.Code, $d.Code, $e.Code) -join ',')
   $r = Dfm @('--apply')
-  Check 'D9a --apply writes the 16 checked changes, one log line each' (($r.Code -eq 0) -and (Has $r 'applied: 16 changes') -and ([regex]::Matches($r.Out, '(?m)^replacing ').Count -eq 16)) $r.Out
+  Check 'D9a --apply writes the 18 checked changes, one log line each' (($r.Code -eq 0) -and (Has $r 'applied: 18 changes') -and ([regex]::Matches($r.Out, '(?m)^replacing ').Count -eq 18)) $r.Out
   $k = Run @('repo', 'check', '--repo', $x)
   Check 'D9b repo check: kinds and macros consistent (only the blocked lookup is incomplete)' ((-not (Has $k 'kind-flag-mismatch')) -and (-not (Has $k 'calc-')) -and (-not (Has $k 'layout-event')) -and (Has $k 'lookup-incomplete ORDERS.GONE')) $k.Out
   $r2 = Dfm @()
@@ -237,7 +237,7 @@ end
   # json
   $o = & { $ErrorActionPreference = 'Continue'; & $Exe repo read-dfm --repo $y --dfm $dfm --direction dfm-to-repo --json 2>$null }
   $j = ($o -join "`n") | ConvertFrom-Json | ForEach-Object { $_ }
-  Check 'D12 --json: one object, same counts' (($j.totals.datasets -eq 6) -and ($j.totals.unresolved -eq 1) -and ($j.totals.fields.calc -eq 4) -and ($j.changeSet.count -eq 21) -and ($j.changeSet.blocked -eq 4) -and ($j.applied -eq 0) -and ($j.datasets.Count -eq 6)) ($o -join "`n")
+  Check 'D12 --json: one object, same counts' (($j.totals.datasets -eq 6) -and ($j.totals.unresolved -eq 0) -and ($j.totals.homes -eq 1) -and ($j.totals.fields.calc -eq 4) -and ($j.changeSet.count -eq 23) -and ($j.changeSet.blocked -eq 4) -and ($j.applied -eq 0) -and ($j.datasets.Count -eq 6)) ($o -join "`n")
 
   # ---- grid columns and event columns ----
   $g = Join-Path $fix 'uGrid.dfm'

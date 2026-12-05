@@ -1,5 +1,6 @@
 { Schema8Pins.inc -- 1.63 lane RG-MODEL: how a pinned schema-7 expectation reads once schema 8 (contract C3) is current.
-  Included by the older schema tests so their v7 plan / backup literals stay readable as written in 1.61. }
+  Included by the older schema tests so their v7 plan / backup literals stay readable as written in 1.61.
+  1.67 (TT-1): schema 9 appends DL_DATASET_HOMES last; Pin9 / V9_TRAILERS read a v7 literal as the schema-9 build prints it. }
 
 const
   { The columns schema 8 appends to DL_FIELDS_INFO, then the three FIB$-table adds (N1, E2a), as the migration plan lists them. }
@@ -13,6 +14,8 @@ const
   { The empty trailers a schema-8 text backup adds after #end DL_GRID_CONTAINERS. }
   V8_TRAILERS = '#end DL_TABLES_INFO 0' + #13#10 + '#end DL_INDICES 0' + #13#10 + '#end DL_INDEX_SEGMENTS 0' + #13#10 +
     '#end DL_ENUM_TYPES 0' + #13#10;
+  { The empty trailers a schema-9 text backup adds: the schema-8 ones, then DL_DATASET_HOMES (1.67, TT-1). }
+  V9_TRAILERS = V8_TRAILERS + '#end DL_DATASET_HOMES 0' + #13#10;
 
 { A 1.61 "vN -> v7" migration plan as the schema-8 build prints it. }
 function Pin8(const pPlan7: string): string;
@@ -23,4 +26,10 @@ begin
     'DL_GRID_CONTAINERS, ', 'DL_GRID_CONTAINERS' + V8_PLAN_CREATES + ', ');
   vAdds := V8_PLAN_ADDS + (if Result.Contains('DL_DOMAINS') then '' else V8_PLAN_FACTS);
   Result := Result.Replace('FIELD_PROPS, ', 'FIELD_PROPS' + vAdds + ', ');
+end;
+
+{ The same plan as the schema-9 build prints it: schema 9 creates DL_DATASET_HOMES right after DL_ENUM_TYPES (1.67, TT-1). }
+function Pin9(const pPlan7: string): string;
+begin
+  Result := Pin8(pPlan7).Replace(' -> v8: ', ' -> v9: ').Replace('user_version 8', 'user_version 9').Replace('DL_ENUM_TYPES, ', 'DL_ENUM_TYPES, DL_DATASET_HOMES, ');
 end;

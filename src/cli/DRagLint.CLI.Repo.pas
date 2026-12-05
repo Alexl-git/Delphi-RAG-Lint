@@ -342,8 +342,9 @@ begin
     RemoveFile(Work);
     FileVersion:= BackupFileVersion(ExpandFileName(pInFile)); { a missing repository gets the backup's own schema version }
     { FR-BUGS B3: a schema-7 backup is restored INTO the current schema (the rows are migrated by the restore); older
-      backups keep their own schema as before (the FR3 reader fixtures of schema 4 and 6 depend on it) }
-    CreateRepository(Work, if (FileVersion = 0) or (FileVersion >= REPO_SCHEMA_VERSION - 1) then REPO_SCHEMA_VERSION else FileVersion);
+      backups keep their own schema as before (the FR3 reader fixtures of schema 4 and 6 depend on it). 1.67 TT-1: a
+      schema-8 text backup too (schema 9 only adds an empty table); a schema-8 FILE is made from a `--format sql` backup }
+    CreateRepository(Work, if (FileVersion = 0) or (FileVersion >= REPO_SCHEMA_VERSION_SLICE2) then REPO_SCHEMA_VERSION else FileVersion);
   end;
   try
     Conn:= OpenRepository(Work, False);

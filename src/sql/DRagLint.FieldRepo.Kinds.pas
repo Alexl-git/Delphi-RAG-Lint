@@ -131,6 +131,27 @@ function FrKindHasBody(pKind: TFrFieldKind): Boolean;
 /// <returns>True for `direct`, `aggregate` and `unknown`; False for anything else, also for '' (not derived).</returns>
 function FrDerivedKindKnown(const pText: string): Boolean;  // dl:ok unused-public-symbol@99f9 -- REVIEWED 2026-11-26 GC-S: public API of schema 5, called by tests\fieldrepo\GridCol2SchemaTests.dpr (outside this index) and by the 1.57 lineage slice (repo check derived-kind-invalid)
 
+const
+  /// <summary>First character of a dataset home name (schema 9, TT-1): '@' cannot start a Firebird identifier, so a
+  /// home never collides with a real table.</summary>
+  FR_DATASET_HOME_PREFIX = '@';
+  /// <summary>SQL condition, on a table aliased or named with a TABLE_NAME column, that keeps the rows of real tables
+  /// only: what every Firebird-side reader (ORM, DataService, gen-const, alter-table) uses to skip dataset homes.</summary>
+  FR_SQL_NOT_DATASET_HOME = '"TABLE_NAME" NOT LIKE ''' + FR_DATASET_HOME_PREFIX + '%''';
+
+/// <summary>Tests whether a DL_FIELDS_INFO.TABLE_NAME is a dataset home (`@Form.Dataset`, schema 9), not a Firebird
+/// table.</summary>
+/// <param name="pTableName">The TABLE_NAME cell; not trimmed.</param>
+/// <returns>True when it starts with FR_DATASET_HOME_PREFIX; False for a real table and for ''.</returns>
+/// <remarks>The one predicate of spec SPEC-TT-R1 section 4: codegen that targets Firebird skips such a table.</remarks>
+function IsDatasetHome(const pTableName: string): Boolean;
+
+/// <summary>The dataset home name of a dataset that has no Firebird table.</summary>
+/// <param name="pFormName">The DFM root component name (frmToolTrack).</param>
+/// <param name="pDataset">The dataset component name (memTools).</param>
+/// <returns>`@frmToolTrack.memTools`; never truncated (a caller blocks a name longer than the TABLE_NAME column).</returns>
+function DatasetHomeName(const pFormName, pDataset: string): string;
+
 /// <summary>Finds every `{{FIELD}}` macro of a calc body (grammar of spec 4.3); one in a string or a comment is text.</summary>
 /// <param name="pBody">The CALC_BODY text; '' or Pascal text without macros gives an empty array.</param>
 /// <returns>The macros in order of appearance.</returns>
@@ -285,6 +306,16 @@ end;
 function FrDerivedKindKnown(const pText: string): Boolean;
 begin
   Result := MatchStr(pText, [FR_DERIVED_DIRECT, FR_DERIVED_AGGREGATE, FR_DERIVED_UNKNOWN]);
+end;
+
+function IsDatasetHome(const pTableName: string): Boolean;
+begin
+  Result := pTableName.StartsWith(FR_DATASET_HOME_PREFIX);
+end;
+
+function DatasetHomeName(const pFormName, pDataset: string): string;
+begin
+  Result := FR_DATASET_HOME_PREFIX + pFormName + '.' + pDataset;
 end;
 
 function TFrGridColumn.HasEditor: Boolean;

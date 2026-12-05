@@ -411,6 +411,7 @@ uses
   DRagLint.FieldRepo.DfmReadPlan in '..\sql\DRagLint.FieldRepo.DfmReadPlan.pas',
   DRagLint.FieldRepo.DfmReadLinks in '..\sql\DRagLint.FieldRepo.DfmReadLinks.pas',
   DRagLint.FieldRepo.DfmReadSelection in '..\sql\DRagLint.FieldRepo.DfmReadSelection.pas',
+  DRagLint.FieldRepo.DatasetHome in '..\sql\DRagLint.FieldRepo.DatasetHome.pas',
   DRagLint.FieldRepo.SchemaFactsEx in '..\sql\DRagLint.FieldRepo.SchemaFactsEx.pas',
   DRagLint.FieldRepo.DfmWrite in '..\sql\DRagLint.FieldRepo.DfmWrite.pas',
   DRagLint.FieldRepo.DfmWritePlan in '..\sql\DRagLint.FieldRepo.DfmWritePlan.pas',

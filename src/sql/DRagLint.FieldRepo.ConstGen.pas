@@ -104,11 +104,13 @@ implementation
 uses
   System.Classes,
   System.StrUtils,
-  System.Math;
+  System.Math,
+  DRagLint.FieldRepo.Kinds;
 
 const
   CRLF = #13#10;
   PIECE_MAX = 200;
+  FIELDS_TABLE_NAME = 'DL_FIELDS_INFO';
   PRINT_FIRST = #32;
   PRINT_LAST = #126;
   INDENT1 = '  ';
@@ -148,7 +150,7 @@ end;
 
 function DefaultConstTables: TArray<string>;
 begin
-  Result := ['DL_FIELDS_INFO', 'DL_DATASETS_INFO', 'DL_ENUMVALUES', 'DL_ERROR_MESSAGES'];
+  Result := [FIELDS_TABLE_NAME, 'DL_DATASETS_INFO', 'DL_ENUMVALUES', 'DL_ERROR_MESSAGES'];
 end;
 
 { Rendered length of one character given whether a quote is open. }
@@ -271,7 +273,8 @@ begin
   Result.Connection := pConn;
   Result.FormatOptions.StrsTrim := False;
   Result.FormatOptions.StrsEmpty2Null := False;
-  Result.SQL.Text := 'SELECT * FROM ' + QuoteRepoIdent(pTable.Name) + ' ORDER BY ' + OrderBy(pTable);
+  Result.SQL.Text := 'SELECT * FROM ' + QuoteRepoIdent(pTable.Name) + (if SameText(pTable.Name, FIELDS_TABLE_NAME) then ' WHERE ' +
+    FR_SQL_NOT_DATASET_HOME else '') + ' ORDER BY ' + OrderBy(pTable); // 1.67 TT-1: a dataset home is no Firebird table
 end;
 
 function ConstColumnFields(pQuery: TFDQuery; const pTable: TRepoTable): TArray<TField>;
