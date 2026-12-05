@@ -13,7 +13,7 @@ This folder is the harness (DTEST0, 1.64) plus the first proof twins.
 | `areas\<area>\DLT.Area.<Area>.pas` | the lane of that area | area manifest: `uses` every test unit of the area |
 | `areas\<area>\DLT.<Area>.<Name>.pas` | the lane of that area | one DUnitX fixture class per replaced runner |
 | `build_dltester.ps1` | DTEST0 | dcc64 build + engine-home staging |
-| `run_dltester.ps1` | DTEST0 | battery adapter: one shard, `[PASS]`/`[FAIL]` lines, exit 0/1/2 |
+| `run_dltester.ps1` | DTEST0, TAILS167 | battery adapter: no filter = one process per DUnitX category (`-ShardJobs` in flight) + a catch-all; `-Include`/`-Run` = one filtered process; `[PASS]`/`[FAIL]` lines, exit 0/1/2 |
 
 ## Running
 
@@ -21,6 +21,9 @@ This folder is the harness (DTEST0, 1.64) plus the first proof twins.
 pwsh -File tests\dltester\build_dltester.ps1                      # once (incremental ~10 s; a cold build compiles the engine)
 pwsh -File tests\dltester\run_dltester.ps1 -NoBuild -Include selftest
 pwsh -File tests\dltester\run_dltester.ps1 -NoBuild -Include ported -Exe <drag-lint.exe>
+pwsh -File tests\dltester\run_dltester.ps1 -NoBuild -Exe <drag-lint.exe>                # what the battery runs: sharded by category, 4 processes at once
+pwsh -File tests\dltester\run_dltester.ps1 -PlanOnly                                          # print the shard plan, run nothing
+pwsh -File tests\dltester\run_dltester.ps1 -NoBuild -ShardJobs 2 -Categories selftest,ported  # shard just these categories (no catch-all)
 tests\dltester\Win64\Debug\DLTester1.exe --include:ported --exitbehavior:Continue   # DUnitX console directly
 ```
 
@@ -73,4 +76,5 @@ tests\dltester\Win64\Debug\DLTester1.exe --include:ported --exitbehavior:Continu
   and run time; every tester links the whole engine, so more testers = more build cost, not less.
 * Battery shards = DUnitX categories (`-Include <area>`), one process each, run in parallel
   after ONE build in the prepare step.
+  Implemented by `run_dltester.ps1` itself (TAILS167 R7): with neither `-Include` nor `-Run` it enumerates the`n  `[Category('x')]` attributes under `areas\`, runs at most `-ShardJobs` (default 4) DLTester processes at once, each with its own`n  XML / console log / work folder and the `-TimeoutMin` cap, plus one catch-all `--exclude:<every category>` shard for tests`n  without a category. Output: the usual `[PASS]`/`[FAIL]` lines, one `DLTESTER <Tester> shard=<cat> ...` line per shard and a`n  `shard=all` total; exit = the worst shard code. A shard that selects 0 tests is fine when sharding. The shards share`n  `%DLTESTER_RESULTS%` (file lock) and the temp base (run roots are per pid); a new category needs no edit here.
 * Fixture data stays where it is (`tests\<area>\fixtures\...`); read it through `TDLPaths.Repo`.
