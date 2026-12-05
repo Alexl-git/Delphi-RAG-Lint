@@ -37,7 +37,7 @@
         {
           "name": "--output",
           "arg": "<report.txt>",
-          "summary": "default lint-report-YYYYMMDD.txt beside --project, else beside the DB"
+          "summary": "default `lint-report-YYYYMMDD.txt` in `<temp>\\drag-lint\\reports\\<db base name>\\` (never the source tree)"
         },
         {
           "name": "--json"

@@ -16,6 +16,10 @@ breaking changes** until v2.0.
 - LINT --fix (IB-C, INBOX-151 #9): fix-all (no --fix-rule) opens the platform library ONCE per fix run and shares it between the with, parameter-type-too-wide and naming fixers -- one "no --library-db given" NOTE instead of two (the library itself has been opened since 1.52 FIXLIB).
 - TESTS (IB-C, INBOX-151 #5 / #9): run_v152_FIXLIB gains (c) the write went through the compile gate and (d) fix-all with no --library-db; run_v1522_Q5_unit_not_in_dpr_closure gains T4-T6 / L4-L6 (lint-all without --project, lint --project and the index --project report each name the shared-folder unit once and never the library unit).
 - LINT (IB-D, INBOX-151 #1): new rule ui-call-reachable-in-console-or-service (OFF): from console programs, service programs, TService methods and the initialization sections of the units they use, one index walk finds dialogs reached through other units -- across interface and virtual dispatch and at any depth. The ON rule ui-call-in-console-or-service keeps its 8-hop static-call pass and its findings; the new rule adds only the sites that pass did not report. lint-all only.
+- LINT-ALL (TAILS167-LINT T1): a project-dependent rule (ifdef-undefined-symbol, platform-divergent-define, repo-* / schema-* / lookup-*) is never dropped silently: a DB copy resolves its project from the program file the index recorded; what still cannot run is named in a `note: N project rule(s) not run` line and counted in the summary.
+- LINT-ALL (T2): `--rule <list>` with review-marker-reason-unreviewed / review-marker-malformed in the list no longer switches narrowing off (YADF copy: 156 CPU s -> 3 CPU s for a two-rule list; same findings).
+- LINT-ALL (T3): the default text report goes to `<temp>\drag-lint\reports\<db base>\`, never beside --project / the DB (the source tree).
+- REPO (T4): `repo seed-fb --ddl` refuses a script that ends its statements with a lone `^` line without SET TERM (exit 1, file + line, nothing written) instead of storing corrupt domain facts; ordinary DDL inside a SET TERM block is now read (only PSQL bodies are skipped).
 
 ## v1.66.0-alpha -- 2026-12-05
 
