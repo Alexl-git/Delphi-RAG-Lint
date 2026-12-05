@@ -44,7 +44,10 @@ type
     public
       /// <summary>Resolves the symbol referenced at a file position, searching
       /// every supplied store so a type or member declared in a different DB
-      /// (e.g. a generic base in a platform-library index) can be resolved.</summary>
+      /// (e.g. a generic base in a platform-library index) can be resolved.
+      /// A parameter or local answers only inside its own routine's body (an
+      /// outer routine's ones inside a nested routine) or on that routine's
+      /// declaration line, and shadows a same-named unit-level symbol there.</summary>
       /// <param name="AStores">All open stores. The store that OWNS AFile is the
       /// primary (file-scoped lookups use it); the rest are searched only for
       /// type / member resolution. Must not be empty.</param>
@@ -434,20 +437,95 @@ end;
 
   STILL NOT FULL SCOPE RESOLUTION: two used units declaring the same name are
   separated only by store order, and the uses graph is not followed
-  transitively. It settles the cases that occur, from facts already indexed. }
+  transitively. It settles the cases that occur, from facts already indexed.
+
+  PARAMETERS AND LOCALS (1.67 TAILS167 R5). A parameter or local is visible only
+  inside its own routine, but every pass below meets same-named rows in
+  qualified-name order: `Item.BetaField` inside Second answered First's
+  parameter Item (TAlpha) because HijackFixture.First.Item sorts first, and a
+  routine's own parameter lost to a unit variable that sorts before it. With a
+  scope given (AScopeStore, AScopeRoutineIds: see RoutineScopeChain), the
+  position's own parameters and locals are tried FIRST, innermost routine first,
+  and every later pass skips a parameter or local of any other routine. That
+  can leave a name unresolved whose only rows are other routines' parameters --
+  the honest answer, which hands the caller to its source-scan inference. Values
+  stay candidates (the member-access LHS is a value), so this is no kind filter. }
+const
+  { The kinds FindEnclosingRoutineByImpl answers: the routines a scope is made of. }
+  RoutineScopeKinds = [skProcedure, skFunction, skMethod, skConstructor, skDestructor];
+  { A nesting depth no source reaches; ends the walk on a corrupt parent_id cycle. }
+  MaxRoutineNesting = 32;
+
+{ 1.67 TAILS167 R5: the routines whose parameters and locals are visible at
+  ALine of file AFileId, innermost first: the routine whose BODY spans the line
+  and each routine it is nested in. On a line no body spans, the routine
+  DECLARED there (AContaining is that routine or one of its parameters), so a
+  parameter hovered on its own interface declaration still answers itself. Empty
+  at unit level, where no parameter or local is visible. }
+function RoutineScopeChain(const AStore: ISymbolStore; AFileId: Int64; ALine: Integer;
+  const AContaining: TSymbol): TArray<Int64>;
+var
+  Routine: TSymbol;
+begin
+  Result := nil;
+  Routine:= AStore.FindEnclosingRoutineByImpl(AFileId, ALine);
+  if (Routine.Id <= 0) and (AContaining.Id > 0) then
+  begin
+    if AContaining.Kind in RoutineScopeKinds then Routine:= AContaining
+    else if (AContaining.Kind in [skParam, skLocalVar]) and (AContaining.ParentId > 0) then
+      Routine:= AStore.GetSymbolById(AContaining.ParentId);
+  end;
+  while (Routine.Id > 0) and (Routine.Kind in RoutineScopeKinds) and (Length(Result) < MaxRoutineNesting) do
+  begin
+    Result:= Result + [Routine.Id];
+    if Routine.ParentId <= 0 then Break;
+    Routine:= AStore.GetSymbolById(Routine.ParentId);
+  end;
+end;
+
+{ 1.67 TAILS167 R5: may ASym, a row of AStore, answer a lookup made where the
+  routine scope is AScopeRoutineIds of AScopeStore? Any symbol but a parameter
+  or local may; a parameter or local only when its routine is in that scope.
+  With no AScopeStore (the hovered file is in no index) every row may, as
+  before: there is no position to scope by. }
+function VisibleFromScope(const AStore: ISymbolStore; const ASym: TSymbol;
+  const AScopeStore: ISymbolStore; const AScopeRoutineIds: TArray<Int64>): Boolean;
+var
+  Id: Int64;
+begin
+  if (AScopeStore = nil) or (ASym.Kind not in [skParam, skLocalVar]) then Exit(True);
+  Result:= False;
+  if AStore <> AScopeStore then Exit;   { ids are per database }
+  for Id in AScopeRoutineIds do
+    if Id = ASym.ParentId then Exit(True);
+end;
+
 function FindTypeAnywherePreferringUses(const AStores: TArray<ISymbolStore>; const AName: string;
-  out AStore: ISymbolStore; const AUsedUnits: TArray<string>; const AOwnUnit: string = ''): TSymbol;
+  out AStore: ISymbolStore; const AUsedUnits: TArray<string>; const AOwnUnit: string = '';
+  const AScopeStore: ISymbolStore = nil; const AScopeRoutineIds: TArray<Int64> = nil): TSymbol;
 var
   I  : Integer;
   Sym: TSymbol;
+  Id : Int64  ;
 begin
+  if AScopeStore <> nil then
+    for Id in AScopeRoutineIds do
+    begin
+      Sym:= AScopeStore.FindChildSymbolByName(Id, AName);
+      if (Sym.Id > 0) and (Sym.Kind in [skParam, skLocalVar]) then
+      begin
+        AStore:= AScopeStore;
+        Exit(Sym);
+      end;
+    end;
   { StartsText directly rather than DeclaredUnderAUsedUnit(..., [AOwnUnit]):
     this runs per candidate on every hover, and the helper would allocate a
     one-element dynamic array each time to express the same test. }
   if AOwnUnit <> '' then
     for I:= 0 to High(AStores) do
       for Sym in AStores[I].FindSymbolsByNameAnyCase(AName) do { 1.67 STORE-CASE }
-        if StartsText(AOwnUnit + '.', Sym.QualifiedName) then
+        if StartsText(AOwnUnit + '.', Sym.QualifiedName)
+          and VisibleFromScope(AStores[I], Sym, AScopeStore, AScopeRoutineIds) then
         begin
           AStore:= AStores[I];
           Exit(Sym);
@@ -455,12 +533,23 @@ begin
   if Length(AUsedUnits) > 0 then
     for I:= 0 to High(AStores) do
       for Sym in AStores[I].FindSymbolsByNameAnyCase(AName) do { 1.67 STORE-CASE }
-        if DeclaredUnderAUsedUnit(Sym.QualifiedName, AUsedUnits) then
+        if DeclaredUnderAUsedUnit(Sym.QualifiedName, AUsedUnits)
+          and VisibleFromScope(AStores[I], Sym, AScopeStore, AScopeRoutineIds) then
         begin
           AStore:= AStores[I];
           Exit(Sym);
         end;
-  Result:= FindTypeAnywhere(AStores, AName, AStore);
+  if AScopeStore = nil then Exit(FindTypeAnywhere(AStores, AName, AStore));
+  { FindTypeAnywhere's flat first hit, minus the rows no scope can see. }
+  for I:= 0 to High(AStores) do
+    for Sym in AStores[I].FindSymbolsByExactName(AName) do
+      if VisibleFromScope(AStores[I], Sym, AScopeStore, AScopeRoutineIds) then
+      begin
+        AStore:= AStores[I];
+        Exit(Sym);
+      end;
+  FillChar(Result, SizeOf(Result), 0);
+  AStore:= nil;
 end;
 
 { The GUI framework a qualified name belongs to -- 'Vcl', 'FMX', or '' for
@@ -965,6 +1054,8 @@ var
   UsedUnits   : TArray<string>;
   OwnUnit     : string        ;
   Framework   : string        ;
+  ScopeStore  : ISymbolStore  ;
+  ScopeIds    : TArray<Int64> ;
 begin
   FillChar(Result, SizeOf(Result), 0);
   Result.FileName        := AFile;
@@ -1028,10 +1119,17 @@ begin
     Same value, same exception policy; only the moment it is asked changed. }
   Framework:= '';
 
+  { 1.67 TAILS167 R5: the routine scope of the position, so neither by-name
+    lookup below answers with another routine's parameter or local. No scope
+    (nil store) when the file is in no index: the lookups then run unscoped. }
+  ScopeStore:= nil;
+  ScopeIds  := nil;
   if FileId > 0 then
   begin
     Result.Containing:= Primary.FindContainingSymbol(FileId, ALine);
     Result.HasContain:= Result.Containing.Id > 0;
+    ScopeStore       := Primary;
+    ScopeIds         := RoutineScopeChain(Primary, FileId, ALine, Result.Containing);
   end;
 
   if Result.Token = '' then
@@ -1049,7 +1147,7 @@ begin
       scoped. A flat first-hit lookup lands on the wrong same-named type, the
       member is then not found on it, and the owner-type floor reports that
       wrong type with full confidence. }
-    LhsSym:= FindTypeAnywherePreferringUses(AStores, LhsText, LhsStore, UsedUnits, OwnUnit);
+    LhsSym:= FindTypeAnywherePreferringUses(AStores, LhsText, LhsStore, UsedUnits, OwnUnit, ScopeStore, ScopeIds);
     { The member-access LHS is a VALUE (local/param/field/var), not a type: e.g.
       `ATokens.Count` where ATokens: TThingList. Replace the value symbol with its
       declared TYPE (from its signature) so the member lookup runs against the type.
@@ -1173,7 +1271,7 @@ begin
         a unit the file does not reference at all. UsedUnits was already
         computed above and was being applied only on the member-access branch. }
       var BareStore: ISymbolStore;
-      ResolvedSym:= FindTypeAnywherePreferringUses(AStores, Result.Token, BareStore, UsedUnits, OwnUnit);
+      ResolvedSym:= FindTypeAnywherePreferringUses(AStores, Result.Token, BareStore, UsedUnits, OwnUnit, ScopeStore, ScopeIds);
       if ResolvedSym.Id > 0 then
       begin
         Result.Resolved          := ResolvedSym;
