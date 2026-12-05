@@ -16,7 +16,11 @@ unit DRagLint.Fix.V167.RCF1;
                            `FreeAndNil(X);`. RISKY: FreeAndNil sets X to nil BEFORE the destructor runs (a destructor
                            that reads the owner's field X sees nil now). DECLINED: other code or a comment shares
                            either line; the two are not on the same or adjacent lines; no uses clause of the file names
-                           SysUtils / System.SysUtils (no uses entry is ever added).
+                           SysUtils / System.SysUtils (no uses entry is ever added); the receiver is not PROVEN a variable
+                           (a local / parameter / inline / unit variable in scope, or a field the method's own class declares
+                           in this file) or sits in a with body. A PROPERTY must decline: FreeAndNil(Prop) compiles (the
+                           const [ref] argument is a temporary) and frees the object without running the setter, so the field
+                           keeps a dangling reference -- the compile gate cannot see that.
     pascal-style-result    F1.5: the function-name token on the left of `:=` -> `Result`. DECLINED: the token at the
                            finding column is not the name followed by `:=`; the unit switches extended syntax off
                            anywhere (the X- / EXTENDEDSYNTAX OFF switch); no header of a function with that name is found
@@ -37,7 +41,10 @@ uses
   , System.Math
   , DRagLint.Core.Model
   , DRagLint.Refactor.TextEdit
+  , TreeSitter
+  , DRagLint.Diagnostics.ParseCache
   , DRagLint.Lint.Autofix
+  , DRagLint.Lint.QueryRules
   , DRagLint.V167.RCF1
   ;
 
@@ -112,6 +119,111 @@ end;
 
 { ---- F1.4 free-then-nil-to-freeandnil ---- }
 
+{ The innermost named node of ARoot that holds the point (ARow, AByteCol), both 0-based. }
+function NodeAtPoint(const ARoot: TTSNode; ARow, AByteCol: Integer): TTSNode;
+const
+  ROW_SHIFT = 32;  { a point as one ordered Int64: row in the high half, column in the low half }
+var
+  Found: Boolean;
+  P: Int64;
+begin
+  P:= (Int64(ARow) shl ROW_SHIFT) or Cardinal(AByteCol);
+  Result:= ARoot;
+  repeat
+    Found:= False;
+    for var I: Integer:= 0 to Result.NamedChildCount - 1 do
+    begin
+      var Ch: TTSNode:= Result.NamedChild(I);
+      if (((Int64(Ch.StartPoint.Row) shl ROW_SHIFT) or Ch.StartPoint.Column) <= P)
+        and (((Int64(Ch.EndPoint.Row) shl ROW_SHIFT) or Ch.EndPoint.Column) > P) then
+      begin
+        Result:= Ch;
+        Found:= True;
+        Break;
+      end;
+    end;
+  until not Found;
+end;
+function NodeTextOf(const ASrc: TBytes; const ANode: TTSNode): string;
+begin
+  Result:= TEncoding.UTF8.GetString(ASrc, Integer(ANode.StartByte), Integer(ANode.EndByte - ANode.StartByte));
+end;
+
+{ True when ADecl (a declType) is the class named AClass and declares a field named AField in its own body. }
+function ClassDeclaresField(const ASrc: TBytes; const ADecl: TTSNode; const AClass, AField: string): Boolean;
+var
+  LName, LType, LClass: TTSNode;
+begin
+  Result:= False;
+  LName:= ADecl.ChildByField('name');
+  if LName.IsNull or not SameText(NodeTextOf(ASrc, LName), AClass) then Exit;
+  LType:= ADecl.ChildByField('type');
+  if LType.IsNull or (LType.NamedChildCount = 0) then Exit;
+  LClass:= LType.NamedChild(0);
+  if LClass.NodeType <> 'declClass' then Exit;
+  for var I: Integer:= 0 to LClass.NamedChildCount - 1 do
+  begin
+    var LSec: TTSNode:= LClass.NamedChild(I);
+    { members sit in a declSection (visibility keyword) or directly in the class }
+    var LMembers: TArray<TTSNode>:= [LSec];
+    if LSec.NodeType = 'declSection' then
+    begin
+      LMembers:= nil;
+      for var J: Integer:= 0 to LSec.NamedChildCount - 1 do LMembers:= LMembers + [LSec.NamedChild(J)];
+    end;
+    for var M: TTSNode in LMembers do
+      if M.NodeType = 'declField' then
+        for var K: Integer:= 0 to M.NamedChildCount - 1 do
+          if (M.NamedChild(K).NodeType = 'identifier') and SameText(NodeTextOf(ASrc, M.NamedChild(K)), AField) then Exit(True);
+  end;
+end;
+
+{ True when some declType below ANode declares class AClass with field AField. }
+function FileClassDeclaresField(const ASrc: TBytes; const ANode: TTSNode; const AClass, AField: string): Boolean;
+begin
+  if ANode.IsNull then Exit(False);
+  if (ANode.NodeType = 'declType') and ClassDeclaresField(ASrc, ANode, AClass, AField) then Exit(True);
+  for var I: Integer:= 0 to ANode.NamedChildCount - 1 do
+    if FileClassDeclaresField(ASrc, ANode.NamedChild(I), AClass, AField) then Exit(True);
+  Result:= False;
+end;
+
+{ Static proof that the receiver of the Free statement at the finding is a VARIABLE FreeAndNil can take: a local,
+  parameter, inline or unit variable visible at that point (DeclaredTypeAt), or a field the method's own class
+  declares in this file. False for anything else -- a property (FreeAndNil(Prop) COMPILES and frees the object
+  but never runs the setter, so the field keeps a dangling reference), an inherited member, a name inside a
+  `with` body (it may bind to a member of the with subject). }
+function ReceiverIsVariable(const AFinding: TLintFinding; const AName: string): Boolean;  // dl:ok too-many-exit-points -- REVIEWED 2026-12-05 v167 RC-F1: each Exit is one unproven case of the static proof; a single predicate would hide which one declined
+var
+  PF: TParsedFile;
+  N, LDef, LHeader, LMethod: TTSNode;
+  LType: string;
+begin
+  Result:= False;
+  PF:= TAstParseCache.Get(AFinding.FilePath);
+  if (PF.Tree = nil) or (PF.Src = nil) then Exit;
+  N:= NodeAtPoint(PF.Tree.RootNode, AFinding.StartLine - 1,
+    TAstParseCache.ByteCol(AFinding.FilePath, AFinding.StartLine, AFinding.StartCol) - 1);
+  if (N.NodeType <> 'identifier') or not SameText(NodeTextOf(PF.Src, N), AName) then Exit;
+  LDef:= N.Parent;
+  while (not LDef.IsNull) and (LDef.NodeType <> 'defProc') do
+  begin
+    if LDef.NodeType = 'with' then Exit;
+    LDef:= LDef.Parent;
+  end;
+  if DeclaredTypeAt(PF.Tree.RootNode, PF.Src, N.StartByte, AName, LType) then Exit(True);
+  { a field of the method's own class, declared in this file }
+  if LDef.IsNull then Exit;
+  LHeader:= LDef.ChildByField('header');
+  if LHeader.IsNull then Exit;
+  LMethod:= LHeader.ChildByField('name');
+  if LMethod.IsNull or (LMethod.NodeType <> 'genericDot') then Exit;
+  LMethod:= LMethod.ChildByField('lhs');
+  if (not LMethod.IsNull) and (LMethod.NodeType = 'genericDot') then LMethod:= LMethod.ChildByField('rhs');
+  if LMethod.IsNull or (LMethod.NodeType <> 'identifier') then Exit;
+  Result:= FileClassDeclaresField(PF.Src, PF.Tree.RootNode, NodeTextOf(PF.Src, LMethod), AName);
+end;
+
 function FixFreeThenNil(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;  // dl:ok too-many-exit-points -- REVIEWED 2026-12-05 v167 RC-F1: every Exit is one named decline condition of the spec (F1.4); merging them into one predicate hides which case declined
 var
   LAt: Integer;
@@ -130,6 +242,7 @@ begin
   if not M.Success then Exit;
   LName:= M.Groups[1].Value;
   if not TRegEx.IsMatch(ALines.Text, RX_SYSUTILS_USES, [roIgnoreCase]) then Exit;  { FreeAndNil not reachable }
+  if not ReceiverIsVariable(AFinding, LName) then Exit;  { a property / inherited member / with-bound name }
   LNilRx:= '^\s*' + TRegEx.Escape(LName) + '\s*:=\s*nil\s*(;?)\s*$';
   LRest:= Copy(LLine, AFinding.EndCol, MaxInt);
   if Trim(LRest) <> '' then
