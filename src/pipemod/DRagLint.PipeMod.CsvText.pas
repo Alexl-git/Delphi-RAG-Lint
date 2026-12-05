@@ -9,8 +9,8 @@ unit DRagLint.PipeMod.CsvText;
   NULL, "" is the empty string; a CR outside quotes is ignored; a line holding one empty unquoted field is a blank line
   (skipped) unless the header has exactly one column. The writer quotes every non-NULL field and ends records with CRLF.
 
-  Text forms: bool True / False; integers decimal; floats invariant, shortest text that reads back to the same bits
-  (NaN, Infinity, -Infinity); dec as its digits; date yyyy-mm-dd; time hh:nn:ss.zzz (a fourth fraction digit only when
+  Text forms: bool True / False; integers decimal; floats invariant, the shortest decimal that reads back to the same
+  bits, else (the RTL parser is not correctly rounded) the lossless C99 hex form 0x1.<hex>p<exp>; NaN, Infinity, -Infinity; dec as its digits; date yyyy-mm-dd; time hh:nn:ss.zzz (a fourth fraction digit only when
   the value has 100-microsecond precision); ts = date + ' ' + time; tstz / timetz add ' ' + zone; bytes and blob
   'base64:' + base64; memo and text as text. }
 
@@ -421,25 +421,111 @@ end;
 
 { ---- text forms ---- }
 
-function FloatText(pValue: Double; pSingle: Boolean): string;
+{ C99 hex float of a double (lossless): 0x1.<13 hex digits, trailing zeros dropped>p<exp>, 0x0.<..>p-1022 subnormal. }
+function HexFloat(pValue: Double): string;
+const
+  FRACTION_DIGITS = 13;
+  EXP_BIAS = 1023;
 var
-  VDigits, VExact: Integer;
+  VBits: UInt64;
+  VExp: Integer;
+  VFraction: string;
+begin
+  Move(pValue, VBits, SizeOf(VBits));
+  Result := if (VBits shr 63) <> 0 then '-0x' else '0x';
+  VExp := (VBits shr 52) and $7FF;
+  VFraction := IntToHex(VBits and $FFFFFFFFFFFFF, FRACTION_DIGITS).ToLower;
+  while (VFraction <> '') and (VFraction[Length(VFraction)] = '0') do
+    Delete(VFraction, Length(VFraction), 1);
+  if VExp = 0 then
+    Result := Result + '0' + (if VFraction <> '' then '.' + VFraction else '') + (if VFraction <> '' then 'p-1022' else
+      'p+0')
+  else
+    Result := Result + '1' + (if VFraction <> '' then '.' + VFraction else '') + 'p' +
+      (if VExp - EXP_BIAS >= 0 then '+' else '') + IntToStr(VExp - EXP_BIAS);
+end;
+
+{ The inverse of HexFloat (only its canonical forms). }
+function TryParseHexFloat(const pText: string; out pValue: Double): Boolean;
+const
+  FRACTION_DIGITS = 13;
+  EXP_BIAS = 1023;
+var
+  VText, VFraction, VExpText: string;
+  VNegative: Boolean;
+  VLead: Char;
+  VAt, VExp: Integer;
+  VFractionBits, VBits: UInt64;
+begin
+  Result := False;
+  VText := pText;
+  VNegative := VText.StartsWith('-');
+  if VNegative then
+    Delete(VText, 1, 1);
+  if not VText.StartsWith('0x') or (Length(VText) < 5) then
+    Exit;
+  VLead := VText[3];
+  VAt := Pos('p', VText);
+  if (VAt = 0) or not CharInSet(VLead, ['0', '1']) then
+    Exit;
+  VFraction := '';
+  if VText[4] = '.' then
+    VFraction := Copy(VText, 5, VAt - 5)
+  else if VAt <> 4 then
+    Exit;
+  VExpText := Copy(VText, VAt + 1, MaxInt);
+  if (Length(VFraction) > FRACTION_DIGITS) or not TryStrToInt(VExpText, VExp) then
+    Exit;
+  VFraction := VFraction + StringOfChar('0', FRACTION_DIGITS - Length(VFraction));
+  if not TryStrToUInt64('$' + VFraction, VFractionBits) then
+    Exit;
+  if VLead = '1' then
+  begin
+    if (VExp + EXP_BIAS < 1) or (VExp + EXP_BIAS > 2046) then
+      Exit;
+    VBits := (UInt64(VExp + EXP_BIAS) shl 52) or VFractionBits;
+  end
+  else if (VFractionBits = 0) or (VExp = -1022) then
+    VBits := VFractionBits
+  else
+    Exit;
+  if VNegative then
+    VBits := VBits or (UInt64(1) shl 63);
+  Move(VBits, pValue, SizeOf(pValue));
+  Result := True;
+end;
+
+{ True when the text reads back, through the reader's own parser, to exactly the bits of pValue (compared as bytes:
+  "close" is not enough, and -0 differs from 0). }
+function ReadsBack(const pText: string; pValue: Double; pSingle: Boolean): Boolean;
+var
+  VBack: Double;
+  VWant, VGot: Single;
+begin
+  if not TryStrToFloat(pText, VBack, TFormatSettings.Invariant) then
+    Exit(False);
+  if not pSingle then
+    Exit(CompareMem(@VBack, @pValue, SizeOf(Double)));
+  VWant := pValue;
+  VGot := VBack;
+  Result := CompareMem(@VGot, @VWant, SizeOf(Single));
+end;
+
+{ The shortest decimal (15 / 17 digits, 7 / 9 for f32) that reads back to the same bits; the RTL parser is not
+  correctly rounded, so when no decimal does, the lossless C99 hex form. }
+function FloatText(pValue: Double; pSingle: Boolean): string;
 begin
   if IsNan(pValue) then
     Exit(NAN_TEXT);
   if IsInfinite(pValue) then
     Exit(if pValue > 0 then INF_TEXT else NEG_INF_TEXT);
-  VDigits := if pSingle then DIGITS_SINGLE else DIGITS_DOUBLE;
-  VExact := if pSingle then DIGITS_SINGLE_EXACT else DIGITS_DOUBLE_EXACT;
-  Result := FloatToStrF(pValue, ffGeneral, VDigits, 0, TFormatSettings.Invariant);
-  { exact comparison ON PURPOSE: the text must read back to the same bits, not to a close value }
-  if pSingle then
+  for var VDigits in (if pSingle then [DIGITS_SINGLE, DIGITS_SINGLE_EXACT] else [DIGITS_DOUBLE, DIGITS_DOUBLE_EXACT]) do
   begin
-    if Single(StrToFloat(Result, TFormatSettings.Invariant)) <> Single(pValue) then // dl:ok float-equality -- REVIEWED 2026-12-05 v167 PIPEMOD-CORE: bit-exact round-trip test, an epsilon would accept a lossy text
-      Result := FloatToStrF(pValue, ffGeneral, VExact, 0, TFormatSettings.Invariant);
-  end
-  else if StrToFloat(Result, TFormatSettings.Invariant) <> pValue then // dl:ok float-equality -- REVIEWED 2026-12-05 v167 PIPEMOD-CORE: bit-exact round-trip test, an epsilon would accept a lossy text
-    Result := FloatToStrF(pValue, ffGeneral, VExact, 0, TFormatSettings.Invariant);
+    Result := FloatToStrF(pValue, ffGeneral, VDigits, 0, TFormatSettings.Invariant);
+    if ReadsBack(Result, pValue, pSingle) then
+      Exit;
+  end;
+  Result := HexFloat(if pSingle then Double(Single(pValue)) else pValue);
 end;
 
 function DateText(pDays: Int32): string;
@@ -585,6 +671,12 @@ begin
     Exit(Infinity);
   if pText = NEG_INF_TEXT then
     Exit(NegInfinity);
+  if pText.Contains('0x') then
+  begin
+    if not TryParseHexFloat(pText, Result) then
+      raise RowError(pColumn, Format('column %s: "%s" is not a hex float', [PmAscii(pColumn), PmAscii(pText)]));
+    Exit;
+  end;
   if not TryStrToFloat(pText, Result, TFormatSettings.Invariant) then
     raise RowError(pColumn, Format('column %s: "%s" is not a number', [PmAscii(pColumn), PmAscii(pText)]));
 end;
@@ -619,7 +711,9 @@ begin
             PmWireName(pColumn.Wire)]));
         Result.AsInt := VInt;
       end;
-    pwF32, pwF64:
+    pwF32:
+      Result.AsFloat := Single(ParseFloat(pColumn.Name, VText)); { the f32 value, as the wire carries it }
+    pwF64:
       Result.AsFloat := ParseFloat(pColumn.Name, VText);
     pwDec:
       begin
