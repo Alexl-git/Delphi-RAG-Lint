@@ -59,6 +59,24 @@ begin
     Result := 'missing'
   else
     Result := 'ok';
+  {$IFDEF BIG_ENDIAN}
+  if A then
+  {$ELSE}
+  if not A then
+  {$ENDIF}
+    Result := 'swap'
+  else
+    Result := 'keep';
+  {$IFNDEF MSWINDOWS}
+  if B then
+  {$ELSE}
+    if not B then
+  {$ENDIF}
+  begin
+    Result := 'posix';
+  end
+  else
+    Result := 'win';
 end;
 
 end.

@@ -4,3 +4,6 @@
 !negated-condition-with-else 46
 !negated-condition-with-else 52
 negated-condition-with-else 58
+# re-sample NOISE x7: an if header that is one variant of a conditional-compilation pair ({$ELSE} if not X / {$IFDEF} if X) is silent
+!negated-condition-with-else 65
+!negated-condition-with-else 73
