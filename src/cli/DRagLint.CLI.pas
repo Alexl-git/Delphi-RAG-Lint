@@ -8919,6 +8919,11 @@ const
     Only `context` (TContextBundle.TokenEstimate) and `query --text` (actual
     characters) use a measured figure. }
   USAGE_TOKENS_PER_ROW = 15;
+  { v167 DATAMOD-2: a .dfm property naming a component, as find-callers lists it -- confidence / resolution of a
+    --resolved row, mode of that row, kind of a plain row. }
+  DFM_BINDING_CONFIDENCE = 'dfm';
+  DFM_BINDING_MODE = 'dfm-binding';
+  DFM_BINDING_KIND = 'dfm_binding';
 
 { XERJ item 1: appends one usage-log line for a reader verb. The source files the
   answer stands in for are summed once each (distinct paths). Best effort and
@@ -9795,6 +9800,7 @@ begin
         Pinned by run_query_callers_shared_guard.ps1. }
       var TotalCallers:= 0;
       var CallerFiles: TArray<string>:= nil;
+      var ResDfm: TArray<TDfmBinding>:= nil; { v167 DATAMOD-2 }
       var ResTally: TResolutionTally:= Default(TResolutionTally);
       var NameKnown: Boolean:= False;  { GH #30: does ANY store declare the name? }
       var SizeNote: string:= '';       { GH #26: a unit skipped for size may hold it }
@@ -9880,12 +9886,42 @@ begin
             CallerFiles:= CallerFiles + [Row.FilePath];
             ResTally.Add(Row.Resolution);
           end; // for Row
+          { v167 DATAMOD-2: the .dfm properties that bind a component of that name, scoped to the declarations'
+            .dfm files (DataSet = dmMain.qryCust). Not a call: a row of its own, confidence / resolution dfm. }
+          var DeclFiles: TArray<string>:= nil;
+          for var S: TSymbol in Store.FindSymbolsByExactName(AArgs.Name) do DeclFiles:= DeclFiles + [Store.GetFilePath(S.FileId)];
+          if Length(DeclFiles) > 0 then ResDfm:= ResDfm + DfmBindingsOf((Store as TSQLiteSymbolStore).GetConnection, AArgs.Name, DeclFiles);
         end; // for DbPath
+        for var DfmIdx: Integer:= 0 to High(ResDfm) do
+        begin
+          var B: TDfmBinding:= ResDfm[DfmIdx];
+          var Caller: string:= TPath.GetFileNameWithoutExtension(B.FilePath) + '.' + B.ObjectName;
+          if AArgs.AsJson then
+          begin
+            var JObj:= TJSONObject.Create;
+            JObj.AddPair('caller_qname', Caller);
+            JObj.AddPair('file'        , ExtractFileName(B.FilePath));
+            JObj.AddPair('confidence'  , DFM_BINDING_CONFIDENCE);
+            JObj.AddPair('target_qname', B.TargetRoot + '.' + B.TargetName);
+            JObj.AddPair('line'        , TJSONNumber.Create(B.Line));
+            JObj.AddPair('mode'        , DFM_BINDING_MODE);
+            JObj.AddPair('path'        , B.FilePath);
+            JObj.AddPair('resolution'  , DFM_BINDING_CONFIDENCE);
+            JOut.AddElement(JObj);
+          end
+          else
+          begin
+            if DfmIdx = 0 then Writeln('  dfm bindings:');
+            Writeln(Format('    %s.%s = %s  (%s:%d)  [%s]', [Caller, B.PropName, B.ValueText, B.FilePath, B.Line, DFM_BINDING_CONFIDENCE]));
+          end;
+        end;
         if AArgs.AsJson then Writeln(JOut.Format(2))
         else if TotalCallers = 0 then Writeln('0 caller(s)')
         else Writeln(Format('%d callers (%s)', [TotalCallers, ResTally.ToText]));
+        if (not AArgs.AsJson) and (Length(ResDfm) > 0) then
+          Writeln(Format('dfm bindings: %d in %d .dfm file(s)', [Length(ResDfm), Length(DfmBindingFiles(ResDfm))]));
         { --json kept its quiet stderr for a known name; "no symbol" is said in both forms (GH #30). }
-        if (TotalCallers = 0) and not (AArgs.AsJson and NameKnown) then
+        if (TotalCallers = 0) and (Length(ResDfm) = 0) and not (AArgs.AsJson and NameKnown) then
         begin
           Writeln(ErrOutput, ZeroCallersHint(AArgs.Name, True, NameKnown));
           if (not NameKnown) and (SizeNote <> '') then Writeln(ErrOutput, SizeNote);
@@ -9894,7 +9930,7 @@ begin
         JOut.Free;
       end; // try
       if TotalCallers > 0 then LogReaderUsage('find-callers', PathsToScan[0], TotalCallers * USAGE_TOKENS_PER_ROW, CallerFiles);
-      if TotalCallers = 0 then Result:= 1 else Result:= 0;
+      if (TotalCallers = 0) and (Length(ResDfm) = 0) then Result:= 1 else Result:= 0;
       Exit;
     end; // if AArgs.Resolved
 
@@ -9904,6 +9940,7 @@ begin
       under --json when no store had a hit. }
     var TotalRefs:= 0;
     var RefFiles: TArray<string>:= nil;
+    var PlainDfm: TArray<TDfmBinding>:= nil; { v167 DATAMOD-2 }
     var RefTally: TResolutionTally:= Default(TResolutionTally);
     var NameKnown: Boolean:= False;  { GH #30: as in the --resolved branch }
     var SizeNote: string:= '';       { GH #26 }
@@ -9960,15 +9997,43 @@ begin
           end;
         Inc(TotalRefs, Length(Refs));
         for var Rf: TReference in Refs do RefFiles:= RefFiles + [Store.GetFilePath(Rf.FileId)];
+        { v167 DATAMOD-2: the .dfm properties that bind a component of that name (DataSet = dmMain.qryCust), every
+          component so named (the plain form is name-based); kind dfm_binding, after the code rows. }
+        var StoreDfm: TArray<TDfmBinding>:= DfmBindingsOf((Store as TSQLiteSymbolStore).GetConnection, AArgs.Name, nil);
+        if AArgs.AsJson then
+          for var B: TDfmBinding in StoreDfm do
+          begin
+            var JObj: TJSONObject:= TJSONObject.Create;
+            JObj.AddPair('id', TJSONNumber.Create(0));
+            JObj.AddPair('kind', DFM_BINDING_KIND);
+            JObj.AddPair('name_text', B.ValueText);
+            JObj.AddPair('file_path', B.FilePath);
+            JObj.AddPair('start_line', TJSONNumber.Create(B.Line));
+            JObj.AddPair('start_col', TJSONNumber.Create(B.Col));
+            JObj.AddPair('end_line', TJSONNumber.Create(B.Line));
+            JObj.AddPair('end_col', TJSONNumber.Create(B.Col + Length(B.PropName)));
+            JObj.AddPair('object', B.ObjectName);
+            JObj.AddPair('property', B.PropName);
+            JObj.AddPair('target_dfm', B.TargetDfm);
+            JRefs.AddElement(JObj);
+          end;
+        PlainDfm:= PlainDfm + StoreDfm;
       end; // for
       if AArgs.AsJson then Writeln(JRefs.Format(2))
       else
       begin
         Writeln(Format('%d caller(s)%s', [TotalRefs, (if RefTally.ToText <> '' then ' (' + RefTally.ToText + ')' else '')]));
-        if TotalRefs = 0 then
+        if Length(PlainDfm) > 0 then
+        begin
+          Writeln(Format('dfm bindings: %d in %d .dfm file(s)', [Length(PlainDfm), Length(DfmBindingFiles(PlainDfm))]));
+          for var B: TDfmBinding in PlainDfm do
+            Writeln(Format('%s:%d:%d  %s.%s = %s  [%s]', [B.FilePath, B.Line, B.Col, B.ObjectName, B.PropName, B.ValueText,
+              DFM_BINDING_CONFIDENCE]));
+        end
+        else if TotalRefs = 0 then
           Writeln(ErrOutput, ZeroCallersHint(AArgs.Name, False, NameKnown));
       end;
-      if (TotalRefs = 0) and not NameKnown then
+      if (TotalRefs = 0) and (Length(PlainDfm) = 0) and not NameKnown then
       begin
         if AArgs.AsJson then Writeln(ErrOutput, ZeroCallersHint(AArgs.Name, False, False)); { GH #30: said in both forms }
         if SizeNote <> '' then Writeln(ErrOutput, SizeNote);
@@ -9977,7 +10042,7 @@ begin
       JRefs.Free;
     end; // try
     if TotalRefs > 0 then LogReaderUsage('find-callers', PathsToScan[0], TotalRefs * USAGE_TOKENS_PER_ROW, RefFiles);
-    if TotalRefs = 0 then Result:= 1
+    if (TotalRefs = 0) and (Length(PlainDfm) = 0) then Result:= 1
     else Result:= 0;
     Exit;
   end; // if
@@ -11007,6 +11072,9 @@ begin
       for var U: TMemberUsers in MemberUsersForName(Store, AArgs.Name) do
       begin
         Inc(Found);
+        { v167 DATAMOD-2: the .dfm properties that bind the declaration (DataSet = dmMain.qryCust), scoped to its own
+          unit's .dfm the way `usages` scopes a qualified name; a member that is no component has none. }
+        var DfmRows: TArray<TDfmBinding>:= DfmBindingsOf((Store as TSQLiteSymbolStore).GetConnection, U.Target.Name, [U.FilePath]);
         if AsJson then
         begin
           var T: TJSONObject:= TJSONObject.Create;
@@ -11030,10 +11098,14 @@ begin
           T.AddPair('readers', RowsJson(U.Readers));
           T.AddPair('writers', RowsJson(U.Writers));
           T.AddPair('calls'  , RowsJson(U.Calls));
+          var JDfm: TJSONArray:= TJSONArray.Create;
+          for var B: TDfmBinding in DfmRows do JDfm.AddElement(DfmBindingJson(B));
+          T.AddPair('dfm_bindings', JDfm);
           var JTotals: TJSONObject:= TJSONObject.Create;
           JTotals.AddPair('readers', TJSONNumber.Create(Length(U.Readers)));
           JTotals.AddPair('writers', TJSONNumber.Create(Length(U.Writers)));
           JTotals.AddPair('calls'  , TJSONNumber.Create(Length(U.Calls)));
+          JTotals.AddPair('dfm_bindings', TJSONNumber.Create(Length(DfmRows)));
           T.AddPair('totals', JTotals);
           JTargets.AddElement(T);
         end
@@ -11046,6 +11118,16 @@ begin
           WriteRows('readers', U.Readers);
           WriteRows('writers', U.Writers);
           if Length(U.Calls) > 0 then WriteRows('calls', U.Calls);
+          if Length(DfmRows) > 0 then
+          begin
+            Writeln(Format('  dfm bindings (%d):', [Length(DfmRows)]));
+            for var I: Integer:= 0 to High(DfmRows) do
+            begin
+              if (AArgs.Limit > 0) and (I >= AArgs.Limit) then Break;
+              Writeln(Format('    %s.%s = %s  (%s:%d)', [DfmRows[I].ObjectName, DfmRows[I].PropName, DfmRows[I].ValueText,
+                DfmRows[I].FilePath, DfmRows[I].Line]));
+            end;
+          end;
         end;
       end;
       var One: TUnboundUsers:= UnboundUsersForName(Store, AArgs.Name);

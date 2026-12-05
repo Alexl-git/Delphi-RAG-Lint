@@ -547,6 +547,8 @@
         <DCCReference Include="DRagLint.CLI.DataModule.pas"/>
         <DCCReference Include="..\charts\DRagLint.Charts.DataModule.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.DfmRefs.pas"/>
+        <DCCReference Include="..\charts\DRagLint.Charts.Q.DataModuleMap.pas"/>
+        <DCCReference Include="..\lint\v167\DRagLint.V167.DataModule.pas"/>
         <DCCReference Include="..\site\DRagLint.Site.Generator.pas"/>
         <DCCReference Include="..\site\DRagLint.Site.Html.pas"/>
         <DCCReference Include="..\site\DRagLint.Site.Model.pas"/>

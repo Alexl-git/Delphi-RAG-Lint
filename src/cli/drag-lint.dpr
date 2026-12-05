@@ -375,6 +375,8 @@ uses
   DRagLint.CLI.DataModule in 'DRagLint.CLI.DataModule.pas', { v167 DATAMOD-1: datamodule verb }
   DRagLint.Charts.DataModule in '..\charts\DRagLint.Charts.DataModule.pas', { v167 DATAMOD-1: datamodule report model }
   DRagLint.Query.DfmRefs in '..\query\DRagLint.Query.DfmRefs.pas', { v167 DATAMOD-1 G1: .dfm bindings for usages / impact }
+  DRagLint.Charts.Q.DataModuleMap in '..\charts\DRagLint.Charts.Q.DataModuleMap.pas', { v167 DATAMOD-2: ask datamodule-map }
+  DRagLint.V167.DataModule in '..\lint\v167\DRagLint.V167.DataModule.pas', { v167 DATAMOD-2: the D2 data-module rules }
   DRagLint.Site.Generator in '..\site\DRagLint.Site.Generator.pas', { v160 FRAME scaffold, lane SITE }
   DRagLint.Site.Html in '..\site\DRagLint.Site.Html.pas', { v160 lane SITE }
   DRagLint.Site.Model in '..\site\DRagLint.Site.Model.pas', { v160 lane SITE }

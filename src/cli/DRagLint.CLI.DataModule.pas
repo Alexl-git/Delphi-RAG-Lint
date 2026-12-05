@@ -3,6 +3,7 @@ unit DRagLint.CLI.DataModule;
 { drag-lint 1.67 -- lane DATAMOD-1 (data-module tooling slice D1): the `datamodule` verb.
 
     drag-lint datamodule report <module> (--db <project.sqlite> | --project <x.dproj>) [--json]
+    drag-lint datamodule list [--all] (--db <project.sqlite> | --project <x.dproj>) [--json]
 
   <module> = the root object name (dmMain), the class (TdmMain) or the unit / .dfm base name (DmMain), of a data
   module or of a form. One page per module: its components by role, grouped by connection and transaction; per
@@ -26,34 +27,36 @@ function RunDataModuleVerb: Integer;
 implementation
 
 uses
-  System.SysUtils, System.JSON,
-  DRagLint.Core.CliError, DRagLint.Core.Interfaces, DRagLint.Storage.SQLite,
+  System.SysUtils, System.JSON, System.Generics.Collections, System.Generics.Defaults,
+  DRagLint.Core.CliError, DRagLint.Core.Interfaces,
   DRagLint.Index.Manifest, DRagLint.CLI.Common, DRagLint.CLI.HelpText,
   DRagLint.Charts.Index, DRagLint.Charts.DataModule, DRagLint.Query.DfmRefs;
 
 const
   CVerb = 'datamodule';
   CSubReport = 'report';
+  CSubList = 'list';
   CExitOk = 0;
   CExitFail = 1;
   CExitUsage = 2;
   CExitUnknownFlag = 3;
   CFirstArg = 2; // ParamStr(1) is the verb
-  CUsage = 'usage: drag-lint datamodule report <module> (--db <project.sqlite> | --project <x.dproj>) [--json]';
+  CUsage = 'usage: drag-lint datamodule report <module> | list [--all] (--db <project.sqlite> | --project <x.dproj>) [--json]';
   CFormatJson = 'json';
   CNone = '(none)';
 
 type
-  TDmFlag = (dfDb, dfProject, dfJson, dfFormat, dfHelp, dfOutputEncoding);
+  TDmFlag = (dfDb, dfProject, dfJson, dfFormat, dfHelp, dfOutputEncoding, dfAll);
 
 const
-  DM_FLAG_NAMES: array[TDmFlag] of string = ('--db', '--project', '--json', '--format', '--help', '--output-encoding');
+  DM_FLAG_NAMES: array[TDmFlag] of string = ('--db', '--project', '--json', '--format', '--help', '--output-encoding',
+    '--all');
   DM_VALUE_FLAGS = [dfDb, dfProject, dfFormat, dfOutputEncoding];
 
 type
   TDmArgs = record
     Sub, Target, DbPath, Project: string;
-    AsJson, ShowHelp: Boolean;
+    AsJson, ShowHelp, All: Boolean;
   end;
 
 function Usage(const pWhy: string): Integer;
@@ -111,6 +114,7 @@ begin
         dfFormat: pArgs.AsJson:= SameText(Value, CFormatJson);
         dfHelp: pArgs.ShowHelp:= True;
         dfOutputEncoding: ; { consumed by Run before the dispatch; accepted so it is not "unknown" }
+        dfAll: pArgs.All:= True;
       end;
     end
     else if Tok.StartsWith('-') then
@@ -244,7 +248,8 @@ begin
   JModule.AddPair('name', pReport.Dfm.RootName);
   JModule.AddPair('class', pReport.Dfm.RootClass);
   JModule.AddPair('data_module', TJSONBool.Create(pReport.IsDataModule));
-  JModule.AddPair('dfm', pReport.Dfm.Path);
+  JModule.AddPair('kind', DM_KIND_NAMES[pReport.Kind]);
+  JModule.AddPair('dfm', if pReport.Kind = dmkCode then '' else pReport.Dfm.Path);
   JModule.AddPair('unit', pReport.UnitPath);
   Result.AddPair('module', JModule);
   var JCounts: TJSONObject:= TJSONObject.Create;
@@ -309,8 +314,9 @@ end;
 procedure WriteReport(pReport: TDataModuleReport);
 begin
   var Dfm:= pReport.Dfm;
-  Writeln(Format('%s %s (%s)  %s', [if pReport.IsDataModule then 'data module' else 'form', Dfm.RootClass, Dfm.RootName,
-    Dfm.Path]));
+  Writeln(Format('%s %s (%s)  %s', [DM_KIND_NAMES[pReport.Kind], Dfm.RootClass, Dfm.RootName, Dfm.Path]));
+  if pReport.Kind = dmkCode then
+    Writeln('  no .dfm: the data fields of its class(es), read from code; consumers = units that use it');
   Writeln(Format('  components: %d (datasets %d, data sources %d, fields %d, connections %d, transactions %d, ' +
     'update objects %d, other %d)', [Length(pReport.Components), Length(pReport.OfRole(dmrDataset)),
     Length(pReport.OfRole(dmrDataSource)), Length(pReport.OfRole(dmrField)), Length(pReport.OfRole(dmrConnection)),
@@ -338,14 +344,107 @@ begin
   end;
 end;
 
-{ '' when the arguments name a sub-verb, a module and an index; else the usage message }
+{ '' when the arguments name a sub-verb, a module (report) and an index; else the usage message }
 function ArgsProblem(const pArgs: TDmArgs): string;
 begin
-  if not SameText(pArgs.Sub, CSubReport) then
-    Result:= if pArgs.Sub = '' then 'give a sub-verb: report' else 'unknown sub-verb "' + pArgs.Sub + '"; use report'
-  else if pArgs.Target = '' then Result:= 'give the module: root name, class or unit name'
+  var IsList: Boolean:= SameText(pArgs.Sub, CSubList);
+  if not (SameText(pArgs.Sub, CSubReport) or IsList) then
+    Result:= if pArgs.Sub = '' then 'give a sub-verb: report or list'
+      else 'unknown sub-verb "' + pArgs.Sub + '"; use report or list'
+  else if (not IsList) and (pArgs.Target = '') then Result:= 'give the module: root name, class or unit name'
+  else if IsList and (pArgs.Target <> '') then Result:= 'list takes no module, got ' + pArgs.Target
   else if (pArgs.DbPath = '') and (pArgs.Project = '') then Result:= 'give --db <project.sqlite> or --project <x.dproj>'
   else Result:= '';
+end;
+
+{ The data components of a report (datasets, data sources, connections, transactions, update objects). }
+function DataComponentCount(pReport: TDataModuleReport): Integer;
+begin
+  Result:= 0;
+  for var C: TDmComponent in pReport.Components do
+    if C.IsDataComponent then Inc(Result);
+end;
+
+{ `datamodule list`: every data module (with --all also the forms holding a data component and the code holders),
+  biggest first. }
+function RunList(pIndex: TChartsIndex; const pArgs: TDmArgs): Integer;
+begin
+  var Model: TDataModuleModel:= TDataModuleModel.Create(pIndex);
+  var Reports: TObjectList<TDataModuleReport>:= TObjectList<TDataModuleReport>.Create(True);
+  try
+    var Ids: TArray<Integer>:= Model.DfmFileIds(True);
+    if pArgs.All then Ids:= Ids + Model.DfmFileIds(False);
+    Model.Prime(Ids);
+    for var Id: Integer in Ids do
+    begin
+      var R: TDataModuleReport:= Model.Build(Id);
+      if R = nil then Continue;
+      if (R.Kind = dmkForm) and (DataComponentCount(R) = 0) then R.Free
+      else Reports.Add(R);
+    end;
+    if pArgs.All then
+      for var P: string in Model.CodeHolderUnits do
+      begin
+        var R: TDataModuleReport:= Model.BuildCode(P);
+        if R <> nil then Reports.Add(R);
+      end;
+    Reports.Sort(TComparer<TDataModuleReport>.Construct(
+      function(const L, R: TDataModuleReport): Integer
+      begin
+        Result:= Length(R.Components) - Length(L.Components);
+        if Result = 0 then Result:= CompareText(L.Dfm.RootName, R.Dfm.RootName);
+      end));
+    if pArgs.AsJson then
+    begin
+      var J: TJSONObject:= TJSONObject.Create;
+      try
+        J.AddPair('count', TJSONNumber.Create(Reports.Count));
+        var JMods: TJSONArray:= TJSONArray.Create;
+        J.AddPair('modules', JMods);
+        for var R: TDataModuleReport in Reports do
+        begin
+          var O: TJSONObject:= TJSONObject.Create;
+          O.AddPair('name', R.Dfm.RootName);
+          O.AddPair('class', R.Dfm.RootClass);
+          O.AddPair('kind', DM_KIND_NAMES[R.Kind]);
+          O.AddPair('dfm', if R.Kind = dmkCode then '' else R.Dfm.Path);
+          O.AddPair('unit', R.UnitPath);
+          O.AddPair('components', TJSONNumber.Create(Length(R.Components)));
+          O.AddPair('datasets', TJSONNumber.Create(Length(R.OfRole(dmrDataset))));
+          O.AddPair('datasources', TJSONNumber.Create(Length(R.OfRole(dmrDataSource))));
+          O.AddPair('fields', TJSONNumber.Create(Length(R.OfRole(dmrField))));
+          O.AddPair('connections', TJSONNumber.Create(Length(R.OfRole(dmrConnection))));
+          O.AddPair('transactions', TJSONNumber.Create(Length(R.OfRole(dmrTransaction))));
+          O.AddPair('updates', TJSONNumber.Create(Length(R.OfRole(dmrUpdate))));
+          O.AddPair('others', TJSONNumber.Create(Length(R.OfRole(dmrOther))));
+          O.AddPair('consumer_units', TJSONNumber.Create(Length(R.CodeConsumers)));
+          O.AddPair('consumer_dfms', TJSONNumber.Create(Length(R.DfmConsumers)));
+          O.AddPair('links_out', TJSONNumber.Create(Length(R.LinksOut)));
+          O.AddPair('unused', TJSONNumber.Create(Length(R.UnusedComponents)));
+          JMods.AddElement(O);
+        end;
+        Writeln(J.Format(2));
+      finally
+        J.Free;
+      end;
+    end
+    else
+    begin
+      Writeln(Format('%s: %d, biggest first  (%s)', [if pArgs.All then 'data holders' else 'data modules', Reports.Count,
+        pArgs.DbPath]));
+      for var R: TDataModuleReport in Reports do
+        Writeln(Format('  %s  [%s] %s  components %d  datasets %d  sources %d  fields %d  connections %d  ' +
+          'transactions %d  updates %d  consumers %d unit(s) %d .dfm  links out %d  unused %d  %s',
+          [R.Dfm.RootName, DM_KIND_NAMES[R.Kind], R.Dfm.RootClass, Length(R.Components), Length(R.OfRole(dmrDataset)),
+          Length(R.OfRole(dmrDataSource)), Length(R.OfRole(dmrField)), Length(R.OfRole(dmrConnection)),
+          Length(R.OfRole(dmrTransaction)), Length(R.OfRole(dmrUpdate)), Length(R.CodeConsumers), Length(R.DfmConsumers),
+          Length(R.LinksOut), Length(R.UnusedComponents), R.Dfm.Path]));
+    end;
+    Result:= CExitOk;
+  finally
+    Reports.Free;
+    Model.Free;
+  end;
 end;
 
 function Execute(var pArgs: TDmArgs): Integer;
@@ -360,13 +459,15 @@ begin
   var RoOk: Boolean;
   var Store: ISymbolStore:= OpenReadOnlyStore(pArgs.DbPath, RoOk);
   if (not RoOk) or (Store = nil) then Exit(Fail('cannot read the index ' + pArgs.DbPath + ' (stale schema? reindex it)'));
+  Store:= nil; { the check above is all it was opened for; the model reads through its own handle }
   var Idx: TChartsIndex:= TChartsIndex.Create(pArgs.DbPath);
   try
-    var Report: TDataModuleReport:= BuildDataModuleReport(Idx, (Store as TSQLiteSymbolStore).GetConnection, pArgs.Target);
+    if SameText(pArgs.Sub, CSubList) then Exit(RunList(Idx, pArgs));
+    var Report: TDataModuleReport:= BuildDataModuleReport(Idx, pArgs.Target);
     if Report = nil then
     begin
-      Writeln(ErrOutput, Format('%s: no form or data module "%s" in %s (root name, class or unit name)', [CVerb,
-        pArgs.Target, pArgs.DbPath]));
+      Writeln(ErrOutput, Format('%s: no form, data module or class / unit owning a dataset named "%s" in %s ' +
+        '(root name, class or unit name)', [CVerb, pArgs.Target, pArgs.DbPath]));
       Exit(CExitFail);
     end;
     try
