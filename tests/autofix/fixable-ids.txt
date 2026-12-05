@@ -145,3 +145,7 @@ compare-result-equals-literal
 fillchar-args-swapped
 loop-var-too-narrow
 setfocus-in-formcreate
+consecutive-declaration-section
+empty-declaration-section
+legacy-initialization-section
+uses-not-alphabetical

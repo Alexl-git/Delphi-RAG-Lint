@@ -50,6 +50,7 @@ uses
 const
   DECLINES = 'tests\autofix\declines';
   HARNESS = 'tests\fixtures\v167\AUTOFIXFIX';
+  MOVED_CASES = 'tests\fixtures\v167\AUTOFIXFIX\cases';
   RUN_TIMEOUT_MS = 60000;
   RSVARS_BAT = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';  // dl:ok hardcoded-absolute-path@c738 -- REVIEWED 2026-12-04 v167 AUTOFIX-FIX: the installed Delphi rsvars.bat, as in DLT.Fix.Common and the twinned runner; the test passes as SKIPPED when it is absent
 
@@ -85,6 +86,8 @@ begin
   end;
   var Tag: string:= pRule + '/' + pCase;
   var Src: string:= TDLPaths.Repo(TPath.Combine(DECLINES, pRule));
+  if not TFile.Exists(TPath.Combine(Src, pCase + '.pas')) then  // 1.67 INT: a case whose rule no longer fires moved beside the harness
+    Src:= TDLPaths.Repo(TPath.Combine(MOVED_CASES, pRule));
   var Work: string:= TDLWorkDir.New('v167afx');
   try
     var UnitPath: string:= TPath.Combine(Work, pCase + '.pas');

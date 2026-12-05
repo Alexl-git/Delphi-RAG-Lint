@@ -6,7 +6,7 @@
     else-after-exit         tests\autofix\declines\else-after-exit\inlinevar.pas: unwrapping the else block moves
                             an inline managed variable into the enclosing block -> it is finalized after 'after'
                             instead of before (the output changes).
-    missing-const-param     tests\autofix\declines\missing-const-param\intfimpl.pas: const on an interface
+    missing-const-param     tests\fixtures\v167\AUTOFIXFIX\cases\missing-const-param\intfimpl.pas: const on an interface
                             implementation -> E2211, the unit no longer compiles.
     method-could-be-static  tests\autofix\declines\method-could-be-static\dunitxattr.pas: DUnitX [Test] / [TestCase]
                             methods. MEASURED: DUnitX of Delphi 13 still runs them after the 1.66 fix made them
@@ -88,6 +88,9 @@ try {
   foreach ($c in $Cases) {
     $tag  = "$($c.Id)/$($c.Case)"
     $src  = Join-Path $Repo "tests\autofix\declines\$($c.Id)"
+    # 1.67 INT: a case whose rule no longer fires (FP-F1: missing-const-param skips interface implementations) left
+    # tests\autofix\declines (its positive control could not hold) and lives beside the harness programs.
+    if (-not (Test-Path (Join-Path $src "$($c.Case).pas"))) { $src = Join-Path $Repo "tests\fixtures\v167\AUTOFIXFIX\cases\$($c.Id)" }
     $dir  = Join-Path $Tmp $c.Case
     [IO.Directory]::CreateDirectory($dir) | Out-Null
     $unit = Join-Path $dir "$($c.Case).pas"

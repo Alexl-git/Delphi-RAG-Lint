@@ -3668,7 +3668,7 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "1.37.0-alpha",
-      "summary": "lint --fix repairs findings of the 147 fixable rules; --json reports per finding whether it was applied; lint accepts a folder",
+      "summary": "lint --fix repairs findings of the 151 fixable rules; --json reports per finding whether it was applied; lint accepts a folder",
       "intro": "Read this when you want drag-lint to repair findings instead of only reporting them. A dry run shows the edits, --apply writes them, and the JSON result says for each finding whether a fix was applied.",
       "wikiPage": "autofix-wave",
       "surfaces": [
@@ -4157,6 +4157,50 @@
         "by": "ENGINE",
         "build": "1.52.0-alpha",
         "surfaceHash": "193c42e17a1b3087f2dfef535b008235f2f191fd65c20200d6f0b7ebabb7957c"
+      }
+    },
+    {
+      "id": "v167-rc-f3",
+      "title": "Declaration-section tidy-ups with a gated --fix",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "1.67.0-alpha",
+      "summary": "Four OFF declaration-section hints (consecutive / empty sections, legacy initialization, uses order) with compile-gated lint --fix",
+      "intro": "Four structure / modernize hints (1.67 RC-F3) about var / const / type / visibility sections, the legacy begin..end. initialization and the uses order, each with a lint --fix fixer routed through the compile gate; the uses sort is risky and manual-only.",
+      "wikiPage": "v167-rc-f3",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --rule consecutive-declaration-section"
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --rule empty-declaration-section"
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --rule legacy-initialization-section"
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --rule uses-not-alphabetical"
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --fix --fix-rule <id> --apply"
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-05",
+        "by": "alexanderl",
+        "build": "1.66.0-alpha"
       }
     },
     {
@@ -21868,6 +21912,26 @@
         "wikiAnchor": "confusable-identifier"
       },
       {
+        "id": "rule.consecutive-declaration-section",
+        "title": "consecutive-declaration-section",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A var / const / type section, or a visibility section of a class, directly after one of the same kind and keyword (var vs threadva... (structure, hint, fixable)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule consecutive-declaration-section"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "consecutive-declaration-section"
+      },
+      {
         "id": "rule.const-casing",
         "title": "const-casing",
         "group": "linting",
@@ -23966,6 +24030,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "empty-conditional"
+      },
+      {
+        "id": "rule.empty-declaration-section",
+        "title": "empty-declaration-section",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "An empty visibility section (no comment after it), an empty class-level var / class var section, or a unit that declares nothing a... (structure, hint, fixable)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule empty-declaration-section"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "empty-declaration-section"
       },
       {
         "id": "rule.empty-except",
@@ -26466,6 +26550,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "layering-violation"
+      },
+      {
+        "id": "rule.legacy-initialization-section",
+        "title": "legacy-initialization-section",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A unit ending in begin .. end. uses the legacy form of the initialization section; write initialization instead (the same code runs) (modernize, hint, fixable)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule legacy-initialization-section"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "legacy-initialization-section"
       },
       {
         "id": "rule.legacy-object-type",
@@ -31786,6 +31890,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "uses-movable-to-implementation"
+      },
+      {
+        "id": "rule.uses-not-alphabetical",
+        "title": "uses-not-alphabetical",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A unit's uses clause not in alphabetical order (per run: a comment or a directive starts a new run; programs, libraries and packag... (structure, hint, fixable)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule uses-not-alphabetical"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "uses-not-alphabetical"
       },
       {
         "id": "rule.value-param-assigned",
