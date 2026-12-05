@@ -14029,12 +14029,12 @@ begin
     var FixCount: Integer                                               ;
     { lane A5B: the store-backed registered fixers (DRagLint.Fix.Store) read the run's store }
     SetAutofixStore(AStore);
-    { 152 FIXLIB (B9h): the with fixer resolves a class target through the platform library, as unwith does }
+    { 152 FIXLIB (B9h): the with fixer resolves a class target through the platform library, as unwith does.
+      1.67 IB-C (INBOX-151 #9): opened ONCE per fix run and shared by every store-backed fixer below (one NOTE). }
     var FixLibs: TArray<ISymbolStore>:= RefactorLibraries(AArgs);
     if Length(FixLibs) > 0 then SetFixWithLibrary(FixLibs[0]);
     { v152 PTW: the parameter-type-too-wide fix re-proves each finding; VCL / RTL ancestors need the platform library }
-    var PtwLibs: TArray<ISymbolStore>:= RefactorLibraries(AArgs);
-    SetPtwFixLibrary(if Length(PtwLibs) > 0 then PtwLibs[0] else nil);
+    SetPtwFixLibrary(if Length(FixLibs) > 0 then FixLibs[0] else nil);
     var Edits: TArray<TTextEdit>:= BuildAutofixEdits(Targeted, FixCount);
     if AutofixTargetSkipped > 0 then
       Writeln(ErrOutput, Format('drag-lint: %d fix(es) skipped (target-compiler) -- the fix emits syntax newer than %s; the finding stays.',
@@ -14196,7 +14196,7 @@ begin
         var NFSkipped: Integer;
         var NFStale: Integer;
         var NFRefused: TArray<string>;
-        var NFEdits: TArray<TTextEdit>:= DRagLint.Refactor.NamingFix.BuildNamingFixEdits(AStore, RefactorLibraries(AArgs), NamingTargets, Cfg.Naming, NFCount, NFSkipped, NFStale, NFRefused);
+        var NFEdits: TArray<TTextEdit>:= DRagLint.Refactor.NamingFix.BuildNamingFixEdits(AStore, FixLibs, NamingTargets, Cfg.Naming, NFCount, NFSkipped, NFStale, NFRefused);
         if Length(NFEdits) > 0 then
         begin
           Edits:= Edits + NFEdits;

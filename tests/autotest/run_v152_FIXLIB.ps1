@@ -8,8 +8,12 @@
   (a) a library DB (--library-db <lib>): the dry run plans an edit for the class with at line 48.
   (b) POSITIVE CONTROL / DECLINE: --library-db none: no edit for line 48 (unresolved-ancestor), while the record with at
       line 70 is still planned -- the run is alive, only the class is declined.
-  (c) a real --fix-line 48 --apply with the library: exit 0, the with is gone, the result COMPILES, and the program prints
-      what the untouched program printed.
+  (c) a real --fix-line 48 --apply with the library: exit 0, the with is gone, the write went through the compile gate
+      of the DB's project, the result COMPILES, and the program prints what the untouched program printed.
+  (d) 1.67 IB-C (INBOX-151 #9, owner 2026-12-04): fix-all with NO --library-db reads the manifest's platform library, as
+      the rename / refactor verbs do: the class with (line 48) is planned, the dry run writes nothing, and the library is
+      opened ONCE per fix run (one NOTE line, not one per store-backed fixer). SKIPs (d) when the manifest the engine
+      finds names no platform library.
 #>
 [CmdletBinding()]
 param(
@@ -85,11 +89,24 @@ try {
   Check '(b) no library: the class with (line 48) is declined' (-not ($Out -match "replace lines $ClassWithLine\.\.")) $Out
   Check '(b) POSITIVE CONTROL: no library, the record with (line 70) is still planned' ($Out -match "replace lines $RecordWithLine\.\.") $Out
 
+  # (d) no --library-db: the manifest platform library, opened once; a dry run writes nothing
+  $Before = (Get-FileHash "$D\UwCases.pas").Hash
+  $Out = Invoke-Fix $D @()
+  if ($Out -match 'names no platform library') {
+    Write-Host '  [SKIP] (d) the manifest the engine finds names no platform library' -ForegroundColor Yellow
+  } else {
+    $Notes = [regex]::Matches($Out, 'no --library-db given; the proof reads the manifest platform library').Count
+    Check '(d) no --library-db: the manifest library resolves the class with (line 48) -- it has an edit' ($Out -match "replace lines $ClassWithLine\.\.") $Out
+    Check '(d) the platform library is opened once per fix run (one NOTE line)' ($Notes -eq 1) "NOTE lines: $Notes"
+    Check '(d) the dry run (no --apply) writes nothing' ((Get-FileHash "$D\UwCases.pas").Hash -eq $Before)
+  }
+
   # (c) a real apply of the class with
   $A = New-Copy 'apply'
   Invoke-Index $A
   $Out = Invoke-Fix $A @('--library-db', $LibraryDb, '--fix-line', "$ClassWithLine", '--apply')
   Check '(c) --apply exits 0' ($script:FixCode -eq 0) "exit $script:FixCode`n$Out"
+  Check '(c) the write went through the compile gate' ($Out -match 'compile gate') $Out
   $Now = [IO.File]::ReadAllLines("$A\UwCases.pas")
   Check '(c) the with at line 48 is gone' (-not ($Now[$ClassWithLine - 1] -match '^\s*with\b')) $Now[$ClassWithLine - 1]
   Check '(c) it is not a no-op: the file changed' ((Get-FileHash "$A\UwCases.pas").Hash -ne (Get-FileHash "$Fixture\UwCases.pas").Hash)
