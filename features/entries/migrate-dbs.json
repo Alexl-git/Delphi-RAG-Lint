@@ -6,7 +6,7 @@
   "status": "shipped",
   "since": "1.3.0-alpha",
   "summary": "Moves project index databases into each project's own D-RAG folder, matching the current index layout",
-  "intro": "Read this after an index layout change, or when index databases are stranded in an old shared folder. It moves each project index into that project own _D-RAG folder, and since 1.67 renames a legacy library-<Platform>.sqlite to library-<Platform>-D13.sqlite (no re-parse); without --apply it only reports what it would do.",
+  "intro": "Read this after an index layout change, or when index databases are stranded in an old shared folder. It moves each project index into that project own _D-RAG folder, and since 1.67 renames a legacy `library-<Platform>.sqlite` to `library-<Platform>-D13.sqlite` (no re-parse); without --apply it only reports what it would do.",
   "wikiPage": "migrate-dbs",
   "surfaces": [
     {
@@ -48,9 +48,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-11-18",
+    "date": "2026-12-04",
     "by": "ENGINE",
-    "build": "1.52.0-alpha",
-    "surfaceHash": "b943b9ca28fd5ea4f705191a583b6381d139bbbac048916d79e87219465d5130"
+    "build": "1.65.0-alpha",
+    "surfaceHash": "28adb52dd68c043af88b29c3847d627e1373df8ca7905eb229c86f77cc33924b"
   }
 }

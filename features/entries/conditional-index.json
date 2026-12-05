@@ -13,13 +13,13 @@
       "type": "cli",
       "verb": "index",
       "example": "drag-lint index --project <X.dproj>",
-      "usage": "drag-lint index --project <X.dproj> [--db <file.sqlite>]   (Done line ends copies=<n>|off|n/a: library units the project's defines compile differently, copied per settings.conditionalCopies auto|off)"
+      "usage": "drag-lint index --project <X.dproj> [--library-db <lib.sqlite>]   (Done line ends copies=<n>|off|n/a: library units the project's defines compile differently, copied per settings.conditionalCopies auto|off)"
     },
     {
       "type": "cli",
       "verb": "hover",
       "example": "drag-lint hover --qname <Unit.TFoo.Bar> --format md --db <A.sqlite> --db <B.sqlite>",
-      "usage": "drag-lint hover --qname <Foo.Bar> --format md|json --db <A.sqlite> --db <B.sqlite>   (indexes that compile the unit differently: a Conditional code differs: line, then each build's notes under its project label; json project_notes, conditional_divergence)"
+      "usage": "drag-lint hover --qname <Foo.Bar> --project <X.dproj> --format md|json   (indexes that compile the unit differently: a Conditional code differs: line, then each build's notes under its project label; json project_notes, conditional_divergence)"
     },
     {
       "type": "cli",
@@ -52,7 +52,6 @@
   ],
   "audience": "both",
   "related": ["hover-at-cursor", "migrate-dbs", "show-resolved-dbs-debug"],
-  "pitfalls": ["A divergence line means two or more projects compile the same source differently -- intent or a bug; the notes under each label are true for that build only.", "Autodoc never writes a copied vendor unit: its notes exist only in hover / get_symbol_doc.", "--project narrows the ANSWER to the project index + library; the other project indexes of the manifest still contribute notes."],
   "questions": [
     {
       "ask": "Does my project hold conditional copies of library units?",
@@ -78,6 +77,7 @@
   "verified": {
     "date": "2026-12-04",
     "by": "ENGINE",
-    "build": "1.65.0-alpha"
+    "build": "1.65.0-alpha",
+    "surfaceHash": "739d0e8225245b45122a53e5a9641f91b2710fa81625cec5658fade0a131134a"
   }
 }
