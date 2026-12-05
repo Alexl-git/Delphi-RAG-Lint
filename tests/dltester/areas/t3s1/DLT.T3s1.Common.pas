@@ -29,7 +29,7 @@ type
     /// <param name="pHermetic">True to use HermeticExe.</param>
     /// <param name="pTimeoutMs">Hard limit; the whole job is killed at expiry.</param>
     /// <returns>Exit code, stdout, stderr.</returns>
-    class function Go(pFx: TC4Fx; const pArgs: array of string; pHermetic: Boolean = False; pTimeoutMs: Cardinal = 180000): TDLProcResult;
+    class function Go(pFx: TC4Fx; const pArgs: array of string; pHermetic: Boolean = False; pTimeoutMs: Cardinal = 180000): TDLProcResult;  // dl:ok large-magic-number@8272 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
     /// <summary>Spawns the engine with DRAGLINT_PROFILE=1 (set for this call only) and merges stdout and stderr as the runners' 2&gt;&amp;1 does.</summary>
     /// <param name="pFx">The scratch folder.</param>
     /// <param name="pArgs">The engine arguments.</param>

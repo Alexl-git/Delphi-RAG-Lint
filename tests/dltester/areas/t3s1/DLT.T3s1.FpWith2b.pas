@@ -54,16 +54,16 @@ begin
     TT3.PutFix(Fx, 'fpwith2b_1.txt', 'uRow.pas');
     var N: TArray<Integer>:= TT3.LinesOf(TT3.Finds(Fx, ['lint', Fx.P('uRow.pas'), '--rule', 'large-magic-number', '--rules-dir', Rules]), 'large-magic-number');
     var S: string:= 'lines=' + TT3.Show(N);
-    FRec.Add('h1 C(Tab, Name, ftString, 4000) silent', not TT3.Has(N, 11), S);
-    FRec.Add('h2 C(Tab, Note, ftString, 3000) silent', not TT3.Has(N, 12), S);
-    FRec.Add('h3 control: Pad(Buf, 4000) (no string arg) fires', TT3.Has(N, 13), S);
-    FRec.Add('h4 control: X := Compute(5000) fires', TT3.Has(N, 14), S);
-    FRec.Add('h5 control: if Check(7000) fires', TT3.Has(N, 15), S);
-    FRec.Add('h6 control: Cache.Put(k, V, 86400) TTL fires', TT3.Has(N, 16), S);
-    FRec.Add('h7 control: Sock.Connect(host, 8080) fires', TT3.Has(N, 17), S);
-    FRec.Add('h8 control: Exec(sql, 3600) fires', TT3.Has(N, 18), S);
-    FRec.Add('h9 row after then: C(Tab, Code, ftString, 2000) silent', not TT3.Has(N, 19), S);
-    FRec.Add('h10 FieldDefs.Add(Memo, ftMemo, 9000) silent', not TT3.Has(N, 20), S);
+    FRec.Add('h1 C(Tab, Name, ftString, 4000) silent', not TT3.Has(N, 11), S);  // dl:ok magic-literal@a7d6 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+    FRec.Add('h2 C(Tab, Note, ftString, 3000) silent', not TT3.Has(N, 12), S);  // dl:ok magic-literal@1409 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+    FRec.Add('h3 control: Pad(Buf, 4000) (no string arg) fires', TT3.Has(N, 13), S);  // dl:ok magic-literal@c27a -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+    FRec.Add('h4 control: X := Compute(5000) fires', TT3.Has(N, 14), S);  // dl:ok magic-literal@942d -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+    FRec.Add('h5 control: if Check(7000) fires', TT3.Has(N, 15), S);  // dl:ok magic-literal@3c6d -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+    FRec.Add('h6 control: Cache.Put(k, V, 86400) TTL fires', TT3.Has(N, 16), S);  // dl:ok magic-literal@c986 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+    FRec.Add('h7 control: Sock.Connect(host, 8080) fires', TT3.Has(N, 17), S);  // dl:ok large-magic-number@d126, magic-literal@d126 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+    FRec.Add('h8 control: Exec(sql, 3600) fires', TT3.Has(N, 18), S);  // dl:ok large-magic-number@172a, magic-literal@172a -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+    FRec.Add('h9 row after then: C(Tab, Code, ftString, 2000) silent', not TT3.Has(N, 19), S);  // dl:ok large-magic-number@f0a0, magic-literal@f0a0 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+    FRec.Add('h10 FieldDefs.Add(Memo, ftMemo, 9000) silent', not TT3.Has(N, 20), S);  // dl:ok magic-literal@c855 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
 
     for var U: string in ['cxGraphics', 'tmsFoo', 'UtilsX'] do
       Fx.Put('i\' + U + '.pas', 'unit ' + U + ';'#10'interface'#10'type T' + U + '_Stub = class end;'#10'implementation'#10'end.'#10);

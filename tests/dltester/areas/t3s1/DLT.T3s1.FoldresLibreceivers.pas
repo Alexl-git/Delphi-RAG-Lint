@@ -53,7 +53,7 @@ var
 /// <summary>Check name of one line check, as the runner prints it.</summary>
 function LineId(pI: Integer): string;
 begin
-  Result:= Format('line %d: %s -> %s', [WantLines[pI], WantDescr[pI], WantTargets[pI]]);
+  Result:= Format('line %d: %s -> %s', [WantLines[pI], WantDescr[pI], WantTargets[pI]]);  // dl:ok index-possibly-out-of-range@4975 -- REVIEWED 2026-12-05 DTEST3: parallel arrays of equal length, index comes from a caller loop over the same constant array
 end;
 
 /// <summary>Index of the LAST row of a line; -1 when none (the runner's LastAt).</summary>
@@ -96,21 +96,21 @@ begin
     var MidN: Integer:= 0;
     var Mid: Integer:= -1;
     for var I: Integer:= 0 to Rows.Count - 1 do
-      if (StrToIntDef(Rows.Cell(I, 'l'), -1) = 30) and SameText(Rows.Cell(I, 'n'), 'DataSet') then
+      if (StrToIntDef(Rows.Cell(I, 'l'), -1) = 30) and SameText(Rows.Cell(I, 'n'), 'DataSet') then  // dl:ok magic-literal@4d12 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
       begin
         Inc(MidN);
         Mid:= I;
       end;
     FRec.Add('line 30: the middle step DataSet binds to LrLib.TLrField.DataSet', (MidN = 1) and SameText(Rows.Cell(Mid, 'x'), 'LrLib.TLrField.DataSet'), 'got: ' + IntToStr(MidN) + ' rows');
-    var G: Integer:= LastAt(Rows, 31);
+    var G: Integer:= LastAt(Rows, 31);  // dl:ok large-magic-number@f1c0, magic-literal@f1c0 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
     FRec.Add('NEGATIVE TWIN line 31: H.GL[0].Name (generic default property) stays unbound -- never LrLib.T.Name', (G >= 0) and SameText(Rows.Cell(G, 'n'), 'Name') and (Rows.Cell(G, 'x') = ''), 'got: ' + (if G >= 0 then Rows.Cell(G, 'x') else 'no row'));
-    var M: Integer:= LastAt(Rows, 32);
+    var M: Integer:= LastAt(Rows, 32);  // dl:ok magic-literal@88c9 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
     FRec.Add('NEGATIVE TWIN line 32: DS.Fields[0].Missing (no such member) stays unbound', (M >= 0) and SameText(Rows.Cell(M, 'n'), 'Missing') and (Rows.Cell(M, 'x') = ''), 'got: ' + (if M >= 0 then Rows.Cell(M, 'x') else 'no row'));
-    var En: Integer:= LastAt(Rows, 34);
-    FRec.Add('line 34: GL.GetEnumerator.Index -> LrLib.TLrEnum.Index (a generic ARGUMENT does not block the step)', (En >= 0) and SameText(Rows.Cell(En, 'n'), 'Index') and SameText(Rows.Cell(En, 'x'), 'LrLib.TLrEnum.Index'), 'got: ' + (if En >= 0 then Rows.Cell(En, 'x') else 'no row'));
-    var Cu: Integer:= LastAt(Rows, 35);
+    var En: Integer:= LastAt(Rows, 34);  // dl:ok large-magic-number@03b2, magic-literal@03b2 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+    FRec.Add('line 34: GL.GetEnumerator.Index -> LrLib.TLrEnum.Index (a generic ARGUMENT does not block the step)', (En >= 0) and SameText(Rows.Cell(En, 'n'), 'Index') and SameText(Rows.Cell(En, 'x'), 'LrLib.TLrEnum.Index'), 'got: ' + (if En >= 0 then Rows.Cell(En, 'x') else 'no row'));  // dl:ok duplicate-code@20c4 -- REVIEWED 2026-12-05 DTEST3: parallel negative-twin checks mirror the runner per-line Check lines
+    var Cu: Integer:= LastAt(Rows, 35);  // dl:ok large-magic-number@8c54, magic-literal@8c54 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
     FRec.Add('NEGATIVE TWIN line 35: GL.GetEnumerator.Current.Name (Current: T) stays unbound', (Cu >= 0) and SameText(Rows.Cell(Cu, 'n'), 'Name') and (Rows.Cell(Cu, 'x') = ''), 'got: ' + (if Cu >= 0 then Rows.Cell(Cu, 'x') else 'no row'));
-    var Ar: Integer:= LastAt(Rows, 36);
+    var Ar: Integer:= LastAt(Rows, 36);  // dl:ok large-magic-number@900a, magic-literal@900a -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
     FRec.Add('NEGATIVE TWIN line 36: GL.Arr[0].Name (Arr: TArray<T>) stays unbound', (Ar >= 0) and SameText(Rows.Cell(Ar, 'n'), 'Name') and (Rows.Cell(Ar, 'x') = ''), 'got: ' + (if Ar >= 0 then Rows.Cell(Ar, 'x') else 'no row'));
   finally
     Fx.Free;

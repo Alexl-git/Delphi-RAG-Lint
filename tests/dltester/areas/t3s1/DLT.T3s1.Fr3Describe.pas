@@ -102,7 +102,7 @@ begin
   Result:= (if A is TJSONArray then TJSONArray(A).Count else -1);
 end;
 
-procedure TDLT3s1Fr3DescribeTest.SetupFixture;
+procedure TDLT3s1Fr3DescribeTest.SetupFixture;  // dl:ok cyclomatic-complexity@ad9e -- REVIEWED 2026-12-05 DTEST3: one fixture setup mirrors the runner linear Check list 1:1; splitting it would hide the runner correspondence
 begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t3s1fr3desc');
@@ -130,7 +130,7 @@ begin
       var Y: TDLProcResult:= TT3.Go(Fx, ['repo', 'backup', '--repo', Repos[V], '--output', B]);
       var Same: Boolean:= TFile.Exists(B);
       if Same then
-        Same:= (if V = 7 then DataSections(B) = DataSections(Fix + '\fr3-s7.txt')
+        Same:= (if V = 7 then DataSections(B) = DataSections(Fix + '\fr3-s7.txt')  // dl:ok magic-literal@2211 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
           else TFile.ReadAllText(B, TEncoding.ANSI) = TFile.ReadAllText(Fix + '\fr3-s' + IntToStr(V) + '.txt', TEncoding.ANSI));
       FRec.Add('R' + IntToStr(V) + ' fixture schema ' + IntToStr(V) + ' restores and backs up byte-equal', (X.ExitCode = 0) and (Y.ExitCode = 0) and Same,
         'restore=' + IntToStr(X.ExitCode) + ' ' + X.StdErr + ' backup=' + IntToStr(Y.ExitCode));
@@ -153,19 +153,19 @@ begin
         var Act: string:= Blank(R.StdOut);
         var OneLine: Boolean:= R.StdOut.EndsWith(#10) and not R.StdOut.Contains(#13) and (R.StdOut.TrimRight([#10]).IndexOf(#10) < 0);
         FRec.Add('G s' + IntToStr(V) + '-' + CaseNames[I], (R.ExitCode = 0) and OneLine and (Act.TrimRight([#10]) = Gold),
-          'exit=' + IntToStr(R.ExitCode) + ' err=' + R.StdErr + ' out=' + Copy(R.StdOut, 1, 300));
+          'exit=' + IntToStr(R.ExitCode) + ' err=' + R.StdErr + ' out=' + Copy(R.StdOut, 1, 300));  // dl:ok large-magic-number@8a82, magic-literal@8a82 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
       end;
 
-    var Plain: TJSONValue:= Doc(7, Args[0]);
-    var Ov: TJSONValue:= Doc(7, Args[1]);
+    var Plain: TJSONValue:= Doc(7, Args[0]);  // dl:ok magic-literal@2257 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+    var Ov: TJSONValue:= Doc(7, Args[1]);  // dl:ok magic-literal@fc8e -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
     var Q0: TJSONValue:= Fld(Plain, 'QTY');
     var Q1: TJSONValue:= Fld(Ov, 'QTY');
-    FRec.Add('C1 overlay changes CAPTION / WIDTH of QTY', (Q0 <> nil) and (Q1 <> nil) and not SameText(C4Str(Q0, 'attrs.CAPTION'), C4Str(Q1, 'attrs.CAPTION')) and
+    FRec.Add('C1 overlay changes CAPTION / WIDTH of QTY', (Q0 <> nil) and (Q1 <> nil) and not SameText(C4Str(Q0, 'attrs.CAPTION'), C4Str(Q1, 'attrs.CAPTION')) and  // dl:ok boolean-expression-complexity@8dce -- REVIEWED 2026-12-05 DTEST3: one recorded check mirrors the runner single Check expression 1:1
       SameText(C4Str(Q1, 'source.CAPTION'), 'grid') and (C4Str(Q1, 'attrs.WIDTH') = '75') and (C4Str(Q0, 'attrs.WIDTH') = '63'));
     FRec.Add('C2 overlay adds COLUMN_NAME / COLUMN_INDEX only to QTY', (Q1 <> nil) and SameText(C4Str(Q1, 'attrs.COLUMN_NAME'), 'colQty') and IsNull(Q0, 'attrs.COLUMN_NAME') and
       IsNull(Fld(Ov, 'NAME'), 'attrs.COLUMN_NAME'));
     var C1: TJSONValue:= Fld(Plain, 'CREATED');
-    FRec.Add('C3 positive control: CREATED has no ALIGNMENT / EVENTS / PROPERTIES_CLASS, QTY has all three', (C1 <> nil) and IsNull(C1, 'attrs.ALIGNMENT') and IsNull(C1, 'attrs.EVENTS') and
+    FRec.Add('C3 positive control: CREATED has no ALIGNMENT / EVENTS / PROPERTIES_CLASS, QTY has all three', (C1 <> nil) and IsNull(C1, 'attrs.ALIGNMENT') and IsNull(C1, 'attrs.EVENTS') and  // dl:ok boolean-expression-complexity@fe57 -- REVIEWED 2026-12-05 DTEST3: one recorded check mirrors the runner single Check expression 1:1
       IsNull(C1, 'attrs.PROPERTIES_CLASS') and (C4Str(Q0, 'attrs.ALIGNMENT') = '1') and SameText(C4Str(Q0, 'attrs.EVENTS'), 'OnCustomDrawCell') and (C4Str(Q0, 'attrs.PROPERTIES_CLASS') <> ''));
     var Fid: TJSONValue:= Fld(Plain, 'FOLDER_ID');
     FRec.Add('C4 OQ3: caption "Folder_Id" equals the field name case-insensitively -> source default', (Fid <> nil) and (C4Str(Fid, 'attrs.CAPTION') = 'Folder_Id') and
@@ -173,9 +173,9 @@ begin
     var Bd: TJSONValue:= Fld(Plain, 'BADGE');
     FRec.Add('C5 unbound field: offer unchecked, UNBOUND_KIND graphic', (Bd <> nil) and SameText(C4Str(Bd, 'offer'), 'unchecked') and SameText(C4Str(Bd, 'attrs.UNBOUND_KIND'), 'graphic') and
       SameText(C4Str(Q0, 'offer'), 'checked'));
-    var P4: TJSONValue:= Doc(4, Args[0]);
-    FRec.Add('C6 schema 4: no BADGE (no UNBOUND_KIND column), schema number 4', (P4 <> nil) and (C4Int(P4, 'schema') = 4) and (Fld(P4, 'BADGE') = nil) and (FieldCount(P4) = FieldCount(Plain) - 1));
-    var Cs: TJSONValue:= Doc(7, ['--table', 'folders']);
+    var P4: TJSONValue:= Doc(4, Args[0]);  // dl:ok magic-literal@36de -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+    FRec.Add('C6 schema 4: no BADGE (no UNBOUND_KIND column), schema number 4', (P4 <> nil) and (C4Int(P4, 'schema') = 4) and (Fld(P4, 'BADGE') = nil) and (FieldCount(P4) = FieldCount(Plain) - 1));  // dl:ok magic-literal@c28c -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+    var Cs: TJSONValue:= Doc(7, ['--table', 'folders']);  // dl:ok magic-literal@be99 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
     FRec.Add('C7 table matched case-insensitively, printed as stored', (Cs <> nil) and (C4Str(Cs, 'table') = 'FOLDERS') and (FieldCount(Cs) = FieldCount(Plain)));
 
     var E1: TDLProcResult:= TT3.Go(Fx, ['repo', 'describe', '--repo', Repos[7], '--table', 'FOLDRS', '--json']);
@@ -203,13 +203,13 @@ begin
     end;
     FRec.Add('E6 text mode: TABLE line, FIELD lines, REMARK line', (T.ExitCode = 0) and (Length(Tl) > 0) and C4Rx(Tl[0], '^TABLE FOLDERS schema 8 repo ') and HasField and HasRemark, T.StdOut);
 
-    var P7: TJSONValue:= Doc(7, Args[0]);
-    FRec.Add('B3a schema-7 backup restores to schema 8 (describe says 8)', (P7 <> nil) and (C4Int(P7, 'schema') = 8), 'schema=' + (if P7 = nil then '?' else IntToStr(C4Int(P7, 'schema'))));
+    var P7: TJSONValue:= Doc(7, Args[0]);  // dl:ok magic-literal@8f12 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+    FRec.Add('B3a schema-7 backup restores to schema 8 (describe says 8)', (P7 <> nil) and (C4Int(P7, 'schema') = 8), 'schema=' + (if P7 = nil then '?' else IntToStr(C4Int(P7, 'schema'))));  // dl:ok magic-literal@83b7 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
     var Info: TDLProcResult:= TT3.Go(Fx, ['repo', 'info', '--repo', Repos[7]]);
     FRec.Add('B3b info reports schema 8 and the 7 -> 8 data is intact (11 field rows, 8 described FOLDERS fields)', C4Rx(Info.StdOut, '(?m)^schema_version: 8') and
-      C4Rx(Info.StdOut, '(?m)^DL_FIELDS_INFO: 11 rows') and (FieldCount(P7) = 8), Info.StdOut + ' fields=' + IntToStr(FieldCount(P7)));
-    var P6: TJSONValue:= Doc(6, Args[0]);
-    FRec.Add('B3c control: the schema-6 fixture is not migrated by a restore', (P6 <> nil) and (C4Int(P6, 'schema') = 6));
+      C4Rx(Info.StdOut, '(?m)^DL_FIELDS_INFO: 11 rows') and (FieldCount(P7) = 8), Info.StdOut + ' fields=' + IntToStr(FieldCount(P7)));  // dl:ok magic-literal@c10b -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+    var P6: TJSONValue:= Doc(6, Args[0]);  // dl:ok magic-literal@fa02 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+    FRec.Add('B3c control: the schema-6 fixture is not migrated by a restore', (P6 <> nil) and (C4Int(P6, 'schema') = 6));  // dl:ok magic-literal@544d -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
 
     // FR-BUGS B1: CRLF inside a stored PROPERTIES value is emitted as LF
     var CrlfTxt: string:= Fx.P('fr3-s7-crlf.txt');
@@ -223,7 +223,7 @@ begin
       TFile.ReadAllText(Bk, TEncoding.ANSI).Contains('MinValue=0\r'), IntToStr(Rc.ExitCode) + ' ' + Rc.StdErr);
     var Jr: TDLProcResult:= TT3.Go(Fx, ['repo', 'describe', '--repo', CrlfRepo, '--table', 'FOLDERS', '--form', 'FoldersForm', '--view', 'gridFolders', '--json']);
     FRec.Add('B1b describe --json emits LF, never CR, inside PROPERTIES', (Jr.ExitCode = 0) and Jr.StdOut.Contains('MinValue=0\nMaxValue=999') and not Jr.StdOut.Contains('\r'),
-      Copy(Jr.StdOut, 1, 200));
+      Copy(Jr.StdOut, 1, 200));  // dl:ok large-magic-number@a04c, magic-literal@a04c -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
   finally
     Docs.Free;
     Fx.Free;

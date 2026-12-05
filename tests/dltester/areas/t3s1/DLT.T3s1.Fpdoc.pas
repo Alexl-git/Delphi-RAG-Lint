@@ -65,7 +65,7 @@ begin
     if T = 'none' then
     begin
       if Length(pRows) > 0 then
-        Result:= Result + 'expected NO findings; ';
+        Result:= Result + 'expected NO findings; ';  // dl:ok concat-in-loop@71ed -- REVIEWED 2026-12-05 DTEST3: a handful of short strings for a failure message or id list, not a hot path
     end
     else if (Length(Parts) >= 2) and (CountAt(pRows, Parts[0], StrToIntDef(Parts[1], -1)) > 0) = Neg then
       Result:= Result + (if Neg then 'should NOT fire: ' else 'missing: ') + T + '; ';

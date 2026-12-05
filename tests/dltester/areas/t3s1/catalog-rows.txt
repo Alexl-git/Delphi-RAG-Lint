@@ -1,0 +1,18 @@
+run_v161_perf_heavy_init.ps1	DLT.T3s1.PerfHeavyInit	t3s1	5 tests	twin green+RED-proven
+run_v161_SBOMVEX.ps1	DLT.T3s1.Sbomvex	t3s1	48 tests	twin green+RED-proven; PARTIAL
+run_v162_fp_with2.ps1	DLT.T3s1.FpWith2	t3s1	5 tests	twin green+RED-proven
+run_v162_fp_with2b.ps1	DLT.T3s1.FpWith2b	t3s1	16 tests	twin green+RED-proven
+run_v162_fp_with2c.ps1	DLT.T3s1.FpWith2c	t3s1	20 tests	twin green+RED-proven
+run_v162_FPDOC.ps1	DLT.T3s1.Fpdoc	t3s1	10 tests	twin green+RED-proven
+run_v162_FR3_DESCRIBE.ps1	DLT.T3s1.Fr3Describe	t3s1	39 tests	twin green+RED-proven
+run_v162_FR3MENU.ps1	DLT.T3s1.Fr3menu	t3s1	7 tests	twin green+RED-proven; PARTIAL
+run_v162_INHERITDOC.ps1	DLT.T3s1.Inheritdoc	t3s1	2 tests	twin green+RED-proven
+run_v162_ORM3_FILL_CAPTION.ps1	DLT.T3s1.Orm3FillCaption	t3s1	7 tests	twin green+RED-proven; PARTIAL
+run_v162_OWEDFIX.ps1	DLT.T3s1.Owedfix	t3s1	13 tests	twin green+RED-proven; PARTIAL
+run_v162_perf3_docdrift_memo.ps1	DLT.T3s1.Perf3DocdriftMemo	t3s1	3 tests	twin green+RED-proven
+run_v162_perf3_fanin_scope.ps1	DLT.T3s1.Perf3FaninScope	t3s1	7 tests	twin green+RED-proven
+run_v162_perf3_libskip.ps1	DLT.T3s1.Perf3Libskip	t3s1	7 tests	twin green+RED-proven; PARTIAL
+run_v162_perf3_ptw_scope.ps1	DLT.T3s1.Perf3PtwScope	t3s1	6 tests	twin green+RED-proven
+run_v162_revfix_a.ps1	DLT.T3s1.RevfixA	t3s1	5 tests	twin green+RED-proven
+run_v163_FOLD_FLOW.ps1	DLT.T3s1.FoldFlow	t3s1	24 tests	twin green+RED-proven
+run_v163_FOLDRES_libreceivers.ps1	DLT.T3s1.FoldresLibreceivers	t3s1	15 tests	twin green+RED-proven

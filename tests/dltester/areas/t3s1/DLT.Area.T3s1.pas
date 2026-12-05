@@ -23,6 +23,8 @@ uses
   DLT.T3s1.Orm3FillCaption,
   DLT.T3s1.Fr3Describe,
   DLT.T3s1.FoldresLibreceivers,
-  DLT.T3s1.FoldFlow;
+  DLT.T3s1.FoldFlow,
+  DLT.T3s1.Sbomvex,
+  DLT.T3s1.Owedfix;
 
 end.

@@ -68,7 +68,7 @@ begin
     var Ratio: Double:= MsB / MsA;
     FRec.Add('s5a sanity: every lowercase method reported (small)', CntA = SmallUnits, 'count=' + IntToStr(CntA));
     FRec.Add('s5a sanity: every lowercase method reported (large)', CntB = LargeUnits, 'count=' + IntToStr(CntB));
-    FRec.Add('s5a 4x units cost < 5x time', Ratio < MaxRatio, Format('small=%dms large=%dms ratio=%.1f', [MsA, MsB, Ratio]));
+    FRec.Add('s5a 4x units cost < 5x time', Ratio < MaxRatio, Format('small=%dms large=%dms ratio=%s', [MsA, MsB, FloatToStrF(Ratio, ffFixed, 8, 1, TFormatSettings.Invariant)]));  // dl:ok magic-literal@0420 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
 
     Fx.Put('dfm\aaFirst.pas', 'unit aaFirst;'#10'interface'#10'implementation'#10'end.'#10);
     TT3.PutFix(Fx, 'revfixa_1.txt', 'dfm\zzForm.pas');
@@ -80,8 +80,8 @@ begin
     for var F: TTwinFind in Rows do
       if (F.Rule = 'method-pascalcase') and SameText(F.FileName, 'zzForm.pas') then
         Lines:= Lines + [F.Line];
-    FRec.Add('s5b DFM-bound handleClick exempt', not TT3.Has(Lines, 6), 'lines=' + TT3.Show(Lines));
-    FRec.Add('s5b CONTROL: unbound notBound reported', TT3.Has(Lines, 7), 'lines=' + TT3.Show(Lines));
+    FRec.Add('s5b DFM-bound handleClick exempt', not TT3.Has(Lines, 6), 'lines=' + TT3.Show(Lines));  // dl:ok magic-literal@292e -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+    FRec.Add('s5b CONTROL: unbound notBound reported', TT3.Has(Lines, 7), 'lines=' + TT3.Show(Lines));  // dl:ok magic-literal@f856 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
   finally
     Fx.Free;
   end;

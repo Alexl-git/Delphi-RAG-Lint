@@ -78,7 +78,7 @@ end;
 /// <summary>Writes the files of one fixture folder, indexes it and records the exit-0 check.</summary>
 function IndexDir(pFx: TC4Fx; pRec: TC4Rec; const pName: string; const pFiles: array of string; const pTexts: array of string): string;
 begin
-  for var I: Integer:= 0 to High(pFiles) do
+  for var I: Integer:= 0 to High(pFiles) do  // dl:ok index-possibly-out-of-range@71ab -- REVIEWED 2026-12-05 DTEST3: parallel arrays of equal length, index comes from a caller loop over the same constant array
     pFx.Put(pName + '\' + pFiles[I], pTexts[I]);
   Result:= pFx.P(pName + '.sqlite');
   var R: TDLProcResult:= TT3.Go(pFx, ['index', pFx.P(pName), '--db', Result]);

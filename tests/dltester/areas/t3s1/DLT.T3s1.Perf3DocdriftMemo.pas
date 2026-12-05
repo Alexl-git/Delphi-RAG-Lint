@@ -50,7 +50,7 @@ begin
     var M: TMatch:= TRegEx.Match(Out1, '(\d+) file read\(s\) for (\d+) decl\(s\)');
     var Reads: Integer:= (if M.Success then StrToInt(M.Groups[1].Value) else -1);
     var Decls: Integer:= (if M.Success then StrToInt(M.Groups[2].Value) else -1);
-    FRec.Add('D2  one file read for the unit''s 3 documented decls', (Reads = 1) and (Decls = 3),
+    FRec.Add('D2  one file read for the unit''s 3 documented decls', (Reads = 1) and (Decls = 3),  // dl:ok magic-literal@782e -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
       'profile "<n> file read(s) for <m> decl(s)" missing or not 1 for 3: ' + IntToStr(Reads) + ' for ' + IntToStr(Decls));
   finally
     Fx.Free;

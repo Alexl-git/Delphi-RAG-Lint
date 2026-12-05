@@ -44,30 +44,30 @@ begin
     TT3.PutFix(Fx, 'fpwith2c_1.txt', 'uMagic.pas');
     var N: TArray<Integer>:= TT3.LinesOf(TT3.Finds(Fx, ['lint', Fx.P('uMagic.pas'), '--rule', 'magic-literal', '--enable', 'magic-literal', '--rules-dir', Rules]), 'magic-literal');
     var S: string:= 'lines=' + TT3.Show(N);
-    FRec.Add('m1 hex $00FFFF80 silent', not TT3.Has(N, 11), S);
-    FRec.Add('m2 15.9056225126211695515 (coefficient) silent', not TT3.Has(N, 12), S);
-    FRec.Add('m3 ReadInteger(sec, key, 37) default silent', not TT3.Has(N, 13), S);
-    FRec.Add('m4 AddBtn(66, Set R, ...) row helper silent', not TT3.Has(N, 14), S);
-    FRec.Add('m5 Lbl.Top := YIn + 13 (layout property) silent', not TT3.Has(N, 15), S);
-    FRec.Add('m6 Width := 900 + 7 (layout property) silent', not TT3.Has(N, 16), S);
-    FRec.Add('m7 control: Rect(R, 77) fires', TT3.Has(N, 17), S);
-    FRec.Add('m8 control: Q * 0.375 fires', TT3.Has(N, 18), S);
-    FRec.Add('m9 control: Pad(R, 91) fires', TT3.Has(N, 19), S);
-    FRec.Add('m10 control: YIn := YIn + 29 fires', TT3.Has(N, 20), S);
-    FRec.Add('m11 control: short hex $FF still fires (v161 FP-SCOPE)', TT3.Has(N, 21), S);
+    FRec.Add('m1 hex $00FFFF80 silent', not TT3.Has(N, 11), S);  // dl:ok magic-literal@3a86 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+    FRec.Add('m2 15.9056225126211695515 (coefficient) silent', not TT3.Has(N, 12), S);  // dl:ok magic-literal@af1e -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+    FRec.Add('m3 ReadInteger(sec, key, 37) default silent', not TT3.Has(N, 13), S);  // dl:ok magic-literal@ba17 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+    FRec.Add('m4 AddBtn(66, Set R, ...) row helper silent', not TT3.Has(N, 14), S);  // dl:ok magic-literal@5d7e -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+    FRec.Add('m5 Lbl.Top := YIn + 13 (layout property) silent', not TT3.Has(N, 15), S);  // dl:ok magic-literal@f5de -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+    FRec.Add('m6 Width := 900 + 7 (layout property) silent', not TT3.Has(N, 16), S);  // dl:ok magic-literal@3add -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+    FRec.Add('m7 control: Rect(R, 77) fires', TT3.Has(N, 17), S);  // dl:ok large-magic-number@2c7b, magic-literal@2c7b -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+    FRec.Add('m8 control: Q * 0.375 fires', TT3.Has(N, 18), S);  // dl:ok large-magic-number@6256, magic-literal@6256 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+    FRec.Add('m9 control: Pad(R, 91) fires', TT3.Has(N, 19), S);  // dl:ok large-magic-number@d370, magic-literal@d370 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+    FRec.Add('m10 control: YIn := YIn + 29 fires', TT3.Has(N, 20), S);  // dl:ok magic-literal@b2b6 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+    FRec.Add('m11 control: short hex $FF still fires (v161 FP-SCOPE)', TT3.Has(N, 21), S);  // dl:ok large-magic-number@2fa4, magic-literal@2fa4 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
 
     TT3.PutFix(Fx, 'fpwith2c_2.txt', 'uText.pas');
     var T: TArray<Integer>:= TT3.LinesOf(TT3.Finds(Fx, ['lint', Fx.P('uText.pas'), '--rule', 'hardcoded-string', '--enable', 'hardcoded-string', '--rules-dir', Rules]), 'hardcoded-string');
     S:= 'lines=' + TT3.Show(T);
-    FRec.Add('s1 ReadBoolean keys silent', not TT3.Has(T, 11), S);
-    FRec.Add('s2 WriteBoolean keys silent', not TT3.Has(T, 12), S);
-    FRec.Add('s3 DbgLog text silent', not TT3.Has(T, 13), S);
-    FRec.Add('s4 Q.SQL.Add select-list silent', not TT3.Has(T, 14), S);
-    FRec.Add('s5 select-list "x AS y" outside SQL.Add silent', not TT3.Has(T, 15), S);
-    FRec.Add('s6 bind-parameter list silent', not TT3.Has(T, 16), S);
-    FRec.Add('s7 sTmp := select-list silent', not TT3.Has(T, 17), S);
-    FRec.Add('s8 control: Q.Execute text fires', TT3.Has(T, 18), S);
-    FRec.Add('s9 control: ShowMessage fires', TT3.Has(T, 19), S);
+    FRec.Add('s1 ReadBoolean keys silent', not TT3.Has(T, 11), S);  // dl:ok magic-literal@5c64 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+    FRec.Add('s2 WriteBoolean keys silent', not TT3.Has(T, 12), S);  // dl:ok magic-literal@64dd -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+    FRec.Add('s3 DbgLog text silent', not TT3.Has(T, 13), S);  // dl:ok magic-literal@c7c8 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+    FRec.Add('s4 Q.SQL.Add select-list silent', not TT3.Has(T, 14), S);  // dl:ok magic-literal@2e20 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+    FRec.Add('s5 select-list "x AS y" outside SQL.Add silent', not TT3.Has(T, 15), S);  // dl:ok magic-literal@ae25 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+    FRec.Add('s6 bind-parameter list silent', not TT3.Has(T, 16), S);  // dl:ok magic-literal@d96f -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+    FRec.Add('s7 sTmp := select-list silent', not TT3.Has(T, 17), S);  // dl:ok large-magic-number@2eca, magic-literal@2eca -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+    FRec.Add('s8 control: Q.Execute text fires', TT3.Has(T, 18), S);  // dl:ok large-magic-number@697d, magic-literal@697d -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+    FRec.Add('s9 control: ShowMessage fires', TT3.Has(T, 19), S);  // dl:ok large-magic-number@ea92, magic-literal@ea92 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
   finally
     Fx.Free;
   end;
