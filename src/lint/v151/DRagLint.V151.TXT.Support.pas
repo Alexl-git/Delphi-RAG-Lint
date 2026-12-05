@@ -284,18 +284,26 @@ begin
 end;
 
 { todo-comment (FP-F3 1.67): True when the option part of a task marker -- the text before its first ':' -- carries
-  the option AOpt (upper case, no blanks, e.g. '-OYADF'), blanks inside the option ignored (`-o YADF`). }
-function TodoHasOption(const ASnippet, AOpt: string): Boolean;
+  the option -<AFlag><AValue> as a whole word (AFlag and AValue upper case; blanks between flag and value allowed,
+  `-o YADF`; `-oYADFX` is another value). }
+function TodoHasOption(const ASnippet: string; AFlag: Char; const AValue: string): Boolean;
 var
-  Head: string;
-  P   : Integer;
+  Head   : string;
+  P, I, N: Integer;
 begin
-  Head:= ASnippet;
+  Result:= False;
+  Head:= UpperCase(ASnippet);
   P:= Pos(':', Head);
   if P > 0 then Head:= Copy(Head, 1, P - 1);
-  Head:= UpperCase(StringReplace(StringReplace(Head, ' ', '', [rfReplaceAll]), #9, '', [rfReplaceAll]));
-  P:= Pos(AOpt, Head);
-  Result:= (P > 0) and ((P + Length(AOpt) > Length(Head)) or not Head[P + Length(AOpt)].IsLetterOrDigit);
+  N:= Length(Head);
+  for P:= 1 to N - 1 do
+    if (Head[P] = '-') and (Head[P + 1] = AFlag) and ((P = 1) or CharInSet(Head[P - 1], [' ', #9])) then
+    begin
+      I:= P + 2;
+      while (I <= N) and CharInSet(Head[I], [' ', #9]) do Inc(I);
+      if (Copy(Head, I, Length(AValue)) = AValue)
+        and ((I + Length(AValue) > N) or not Head[I + Length(AValue)].IsLetterOrDigit) then Exit(True);
+    end;
 end;
 
 { todo-comment: the comment text (after the delimiters) starts with one of the two task markers TodoMarker accepts.
@@ -326,7 +334,7 @@ begin
   ASnippet:= Trim(Copy(AText, I, J - I));
   if (ASnippet <> '') and (ASnippet[Length(ASnippet)] = '}') then
     SetLength(ASnippet, Length(ASnippet) - 1);
-  if TodoHasOption(ASnippet, '-OYADF') or TodoHasOption(ASnippet, '-CMM') then
+  if TodoHasOption(ASnippet, 'O', 'YADF') or TodoHasOption(ASnippet, 'C', 'MM') then
   begin
     ASnippet:= '';
     Result:= False;

@@ -35,3 +35,4 @@ end;
 
 end.
 // TODO -oYADF : 'record' on line 9 has no matching 'end'
+// TODO -oYADF marker. Best-effort, unverified on a real Tokyo toolchain.
