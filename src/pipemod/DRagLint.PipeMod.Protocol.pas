@@ -308,6 +308,22 @@ function PmStr(const pMsg: TJSONObject; const pKey: string; const pDefault: stri
 /// <exception cref="EPipeModError">E_PROTOCOL when the key holds something else than a number.</exception>
 function PmInt(const pMsg: TJSONObject; const pKey: string; pDefault: Int64): Int64;
 
+/// <summary>An integer key that must fit an Integer.</summary>
+/// <param name="pMsg">The message.</param>
+/// <param name="pKey">The key.</param>
+/// <param name="pDefault">Value when the key is absent or null.</param>
+/// <returns>The value.</returns>
+/// <exception cref="EPipeModError">E_PROTOCOL when the key is not a number or out of the Integer range.</exception>
+function PmInt32(const pMsg: TJSONObject; const pKey: string; pDefault: Integer): Integer;
+
+/// <summary>An integer key that must fit a Cardinal (u32).</summary>
+/// <param name="pMsg">The message.</param>
+/// <param name="pKey">The key.</param>
+/// <param name="pDefault">Value when the key is absent or null.</param>
+/// <returns>The value.</returns>
+/// <exception cref="EPipeModError">E_PROTOCOL when the key is not a number or out of the u32 range.</exception>
+function PmUInt32(const pMsg: TJSONObject; const pKey: string; pDefault: Cardinal): Cardinal;
+
 /// <summary>A boolean key of a message.</summary>
 /// <param name="pMsg">The message.</param>
 /// <param name="pKey">The key.</param>
@@ -350,18 +366,12 @@ function PmColumnsToJson(const pColumns: TArray<TPipeModColumn>): TJSONArray;
 /// <exception cref="EPipeModError">E_PROTOCOL on a malformed column.</exception>
 function PmColumnsFromJson(const pMsg: TJSONObject; const pKey: string): TArray<TPipeModColumn>;
 
-/// <summary>An error frame object (3.6).</summary>
+/// <summary>An error frame object (3.6) of an error.</summary>
 /// <param name="pId">Request id the error answers (-1 = unsolicited).</param>
-/// <param name="pCode">E_... code.</param>
-/// <param name="pMsg">Message (made 7-bit ASCII here).</param>
-/// <param name="pTable">Table ('' = omitted).</param>
-/// <param name="pColumn">Column ('' = omitted).</param>
-/// <param name="pBatch">Batch (-1 = omitted).</param>
-/// <param name="pRow">Row (-1 = omitted).</param>
-/// <param name="pNative">Driver text, already scrubbed ('' = omitted).</param>
-/// <returns>A new object; "fatal" follows PmErrorIsFatal.</returns>
-function PmErrorMessage(pId: Int64; const pCode, pMsg, pTable, pColumn: string; pBatch, pRow: Int64;
-  const pNative: string): TJSONObject;
+/// <param name="pError">The error: code, message and where (table / column / batch / row / native).</param>
+/// <param name="pSecrets">Secrets to scrub from msg and native (PmScrub).</param>
+/// <returns>A new object; "fatal" follows PmErrorIsFatal; msg and native are scrubbed 7-bit ASCII.</returns>
+function PmErrorMessage(pId: Int64; const pError: EPipeModError; const pSecrets: TArray<string>): TJSONObject;
 
 /// <summary>Replaces every occurrence of each secret (case-insensitive) by '***' and drops non-ASCII characters.</summary>
 /// <param name="pText">The text.</param>
@@ -393,7 +403,7 @@ const
     E_EXPR_UNSUPPORTED, E_TYPE_UNSUPPORTED, E_CANCELLED, E_MODULE_TIMEOUT);
   KNOWN_CAPS: array[0..9] of string = (PM_CAP_READ, PM_CAP_WRITE_NEW, PM_CAP_EXPR_SQL, PM_CAP_ORDER_BY,
     PM_CAP_SKIP_ROWS, PM_CAP_SNAPSHOT, PM_CAP_COUNT_EXACT, PM_CAP_BLOB_STREAM, PM_CAP_TRUNCATE, PM_CAP_TZ);
-  SECRET_MASK = '***';
+  SECRET_MASK = '***';  // dl:ok hardcoded-credential@e949 -- REVIEWED 2026-12-05 v167 PIPEMOD-CORE: key NAMES the scrubber masks (password= / pwd=), not a secret value
   SECRET_KEYS: array[0..2] of string = ('password=', 'pwd=', '"password":');
   ASCII_FIRST = #32;
   ASCII_LAST = #126;
@@ -484,13 +494,13 @@ begin
     on E: Exception do
       raise EPipeModError.CreateCode(E_PROTOCOL, 'control frame is not JSON: ' + PmAscii(E.Message));
   end;
-  if not (VValue is TJSONObject) then
+  if (VValue is not TJSONObject) then
   begin
     VValue.Free;
     raise EPipeModError.CreateCode(E_PROTOCOL, 'control frame is not a JSON object');
   end;
   Result := TJSONObject(VValue);
-  if not (Result.GetValue('t') is TJSONString) then
+  if Result.GetValue('t') is not TJSONString then
   begin
     Result.Free;
     raise EPipeModError.CreateCode(E_PROTOCOL, 'control frame has no "t"');
@@ -524,35 +534,62 @@ begin
   VValue := pMsg.GetValue(pKey);
   if (VValue = nil) or (VValue is TJSONNull) then
     Exit(pDefault);
-  if not (VValue is TJSONNumber) then
+  if (VValue is not TJSONNumber) then
     raise EPipeModError.CreateCode(E_PROTOCOL, Format('key "%s" is not a number', [PmAscii(pKey)]));
   Result := TJSONNumber(VValue).AsInt64;
 end;
 
+function PmInt32(const pMsg: TJSONObject; const pKey: string; pDefault: Integer): Integer;
+var
+  VValue: Int64;
+begin
+  VValue := PmInt(pMsg, pKey, pDefault);
+  if (VValue < Low(Integer)) or (VValue > High(Integer)) then
+    raise EPipeModError.CreateCode(E_PROTOCOL, Format('key "%s" is out of the i32 range', [PmAscii(pKey)]));
+  Result := Integer(VValue);
+end;
+
+function PmUInt32(const pMsg: TJSONObject; const pKey: string; pDefault: Cardinal): Cardinal;
+var
+  VValue: Int64;
+begin
+  VValue := PmInt(pMsg, pKey, pDefault);
+  if (VValue < 0) or (VValue > High(Cardinal)) then
+    raise EPipeModError.CreateCode(E_PROTOCOL, Format('key "%s" is out of the u32 range', [PmAscii(pKey)]));
+  Result := Cardinal(VValue);
+end;
+
+{ The array under a key; nil when absent or null. }
+function ArrayOf(const pMsg: TJSONObject; const pKey: string): TJSONArray;
+var
+  VValue: TJSONValue;
+begin
+  VValue := pMsg.GetValue(pKey);
+  if (VValue = nil) or (VValue is TJSONNull) then
+    Exit(nil);
+  if VValue is not TJSONArray then
+    raise EPipeModError.CreateCode(E_PROTOCOL, Format('key "%s" is not an array', [PmAscii(pKey)]));
+  Result := TJSONArray(VValue);
+end;
 function PmBool(const pMsg: TJSONObject; const pKey: string; pDefault: Boolean): Boolean;
 var
   VValue: TJSONValue;
 begin
   VValue := pMsg.GetValue(pKey);
-  if VValue is TJSONBool then
-    Result := TJSONBool(VValue).AsBoolean
-  else
-    Result := pDefault;
+  Result := if VValue is TJSONBool then TJSONBool(VValue).AsBoolean else pDefault;
 end;
 
 function PmStrArray(const pMsg: TJSONObject; const pKey: string): TArray<string>;
 var
-  VValue: TJSONValue;
+  VArray: TJSONArray;
 begin
   Result := nil;
-  VValue := pMsg.GetValue(pKey);
-  if (VValue = nil) or (VValue is TJSONNull) then
+  VArray := ArrayOf(pMsg, pKey);
+  if VArray = nil then
     Exit;
-  if not (VValue is TJSONArray) then
-    raise EPipeModError.CreateCode(E_PROTOCOL, Format('key "%s" is not an array', [PmAscii(pKey)]));
-  for var VItem in TJSONArray(VValue) do
+  for var VItem in VArray do
   begin
-    if not (VItem is TJSONString) then
+    if (VItem is not TJSONString) then
       raise EPipeModError.CreateCode(E_PROTOCOL, Format('key "%s" holds a non-string', [PmAscii(pKey)]));
     Result := Result + [VItem.Value];
   end;
@@ -593,12 +630,12 @@ begin
     raise EPipeModError.CreateCode(E_PROTOCOL, Format('column %s: unknown wire type "%s"',
       [PmAscii(Result.Name), PmAscii(PmStr(pJson, 'wire'))]));
   Result.Native := PmStr(pJson, 'native');
-  Result.Size := PmInt(pJson, 'size', 0);
-  Result.Precision := PmInt(pJson, 'precision', 0);
-  Result.Scale := PmInt(pJson, 'scale', 0);
+  Result.Size := PmInt32(pJson, 'size', 0);
+  Result.Precision := PmInt32(pJson, 'precision', 0);
+  Result.Scale := PmInt32(pJson, 'scale', 0);
   Result.Nullable := PmBool(pJson, 'nullable', True);
   Result.Charset := PmStr(pJson, 'charset');
-  Result.Codepage := PmInt(pJson, 'codepage', 0);
+  Result.Codepage := PmInt32(pJson, 'codepage', 0);
   Result.Key := PmBool(pJson, 'key', False);
   Result.Identity := PmBool(pJson, 'identity', False);
   Result.Computed := PmBool(pJson, 'computed', False);
@@ -614,39 +651,36 @@ end;
 
 function PmColumnsFromJson(const pMsg: TJSONObject; const pKey: string): TArray<TPipeModColumn>;
 var
-  VValue: TJSONValue;
+  VArray: TJSONArray;
 begin
   Result := nil;
-  VValue := pMsg.GetValue(pKey);
-  if (VValue = nil) or (VValue is TJSONNull) then
+  VArray := ArrayOf(pMsg, pKey);
+  if VArray = nil then
     Exit;
-  if not (VValue is TJSONArray) then
-    raise EPipeModError.CreateCode(E_PROTOCOL, Format('key "%s" is not an array', [PmAscii(pKey)]));
-  for var VItem in TJSONArray(VValue) do
+  for var VItem in VArray do
   begin
-    if not (VItem is TJSONObject) then
+    if (VItem is not TJSONObject) then
       raise EPipeModError.CreateCode(E_PROTOCOL, Format('key "%s" holds a non-object', [PmAscii(pKey)]));
     Result := Result + [PmColumnFromJson(TJSONObject(VItem))];
   end;
 end;
 
-function PmErrorMessage(pId: Int64; const pCode, pMsg, pTable, pColumn: string; pBatch, pRow: Int64;
-  const pNative: string): TJSONObject;
+function PmErrorMessage(pId: Int64; const pError: EPipeModError; const pSecrets: TArray<string>): TJSONObject;
 begin
   Result := PmMessage(PM_T_ERROR, pId);
-  Result.AddPair('code', pCode);
-  Result.AddPair('fatal', TJSONBool.Create(PmErrorIsFatal(pCode)));
-  Result.AddPair('msg', PmAscii(pMsg));
-  if pTable <> '' then
-    Result.AddPair('table', pTable);
-  if pColumn <> '' then
-    Result.AddPair('column', pColumn);
-  if pBatch >= 0 then
-    Result.AddPair('batch', TJSONNumber.Create(pBatch));
-  if pRow >= 0 then
-    Result.AddPair('row', TJSONNumber.Create(pRow));
-  if pNative <> '' then
-    Result.AddPair('native', PmAscii(pNative));
+  Result.AddPair('code', pError.Code);
+  Result.AddPair('fatal', TJSONBool.Create(PmErrorIsFatal(pError.Code)));
+  Result.AddPair('msg', PmScrub(pError.Message, pSecrets));
+  if pError.Table <> '' then
+    Result.AddPair('table', pError.Table);
+  if pError.Column <> '' then
+    Result.AddPair('column', pError.Column);
+  if pError.Batch >= 0 then
+    Result.AddPair('batch', TJSONNumber.Create(pError.Batch));
+  if pError.Row >= 0 then
+    Result.AddPair('row', TJSONNumber.Create(pError.Row));
+  if pError.Native <> '' then
+    Result.AddPair('native', PmScrub(pError.Native, pSecrets));
 end;
 
 { ---- text ---- }
@@ -658,7 +692,7 @@ begin
   VBuilder := TStringBuilder.Create(Length(pText));
   try
     for var VChar in pText do
-      if (VChar >= ASCII_FIRST) and (VChar <= ASCII_LAST) then
+      if CharInSet(VChar, [ASCII_FIRST..ASCII_LAST]) then
         VBuilder.Append(VChar)
       else if CharInSet(VChar, [#9, #10, #13]) then
         VBuilder.Append(' ')

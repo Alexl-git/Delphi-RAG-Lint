@@ -204,7 +204,8 @@ type
     procedure CommitBatch;
     /// <summary>Rolls the open batch back (E_ROW, cancel).</summary>
     procedure RollbackBatch;
-    /// <summary>Ends the write of the table (after the last CommitBatch).</summary>
+    /// <summary>Ends the write of the table: after the last CommitBatch, and also after a failed or cancelled write,
+    /// where it must roll back anything uncommitted.</summary>
     procedure EndWrite;
     /// <summary>Empties a table of the job-owned target (resume / restart).</summary>
     /// <param name="pTable">Table.</param>
@@ -342,7 +343,7 @@ begin
   if VValue is TJSONArray then
     for var VItem in TJSONArray(VValue) do
     begin
-      if not (VItem is TJSONObject) then
+      if (VItem is not TJSONObject) then
         raise EPipeModError.CreateCode(E_PROTOCOL, 'read column is not an object');
       VColumn.Name := PmStr(TJSONObject(VItem), 'name');
       VColumn.Expr := PmStr(TJSONObject(VItem), 'expr');
@@ -350,14 +351,14 @@ begin
         raise EPipeModError.CreateCode(E_PROTOCOL, 'read column without "name"');
       Result.Columns := Result.Columns + [VColumn];
     end
-  else if (VValue <> nil) and not (VValue is TJSONNull) then
+  else if (VValue <> nil) and (VValue is not TJSONNull) then
     raise EPipeModError.CreateCode(E_PROTOCOL, 'read "columns" is not an array');
   Result.OrderBy := PmStrArray(pMsg, 'order_by');
   Result.SkipRows := PmInt(pMsg, 'skip_rows', 0);
-  Result.BatchRows := PmInt(pMsg, 'batch_rows', PM_DEFAULT_BATCH_ROWS);
-  Result.MaxBatchBytes := PmInt(pMsg, 'max_batch_bytes', PM_DEFAULT_MAX_BATCH_BYTES);
-  Result.InlineBlob := PmInt(pMsg, 'inline_blob', PM_DEFAULT_INLINE_BLOB);
-  Result.FirstBatch := PmInt(pMsg, KEY_FIRST_BATCH, 0);
+  Result.BatchRows := PmInt32(pMsg, 'batch_rows', PM_DEFAULT_BATCH_ROWS);
+  Result.MaxBatchBytes := PmInt32(pMsg, 'max_batch_bytes', PM_DEFAULT_MAX_BATCH_BYTES);
+  Result.InlineBlob := PmInt32(pMsg, 'inline_blob', PM_DEFAULT_INLINE_BLOB);
+  Result.FirstBatch := PmUInt32(pMsg, KEY_FIRST_BATCH, 0);
   Result.Chain := PmStr(pMsg, KEY_CHAIN);
   if (Result.SkipRows < 0) or (Result.BatchRows < 1) or (Result.MaxBatchBytes < 1) or (Result.InlineBlob < 0) then
     raise EPipeModError.CreateCode(E_PROTOCOL, 'read: skip_rows, batch_rows, max_batch_bytes or inline_blob out of range');
@@ -384,7 +385,7 @@ begin
   if Result.Columns = nil then
     raise EPipeModError.CreateCode(E_PROTOCOL, 'write-begin without "columns"');
   Result.IdentityAlways := PmBool(pMsg, 'identity_always', False);
-  Result.FirstBatch := PmInt(pMsg, KEY_FIRST_BATCH, 0);
+  Result.FirstBatch := PmUInt32(pMsg, KEY_FIRST_BATCH, 0);
   Result.Chain := PmStr(pMsg, KEY_CHAIN);
 end;
 
@@ -403,7 +404,7 @@ var
 begin
   Result := Default(TPipeModJob);
   VJob := pMsg.GetValue(KEY_JOB);
-  if not (VJob is TJSONObject) then
+  if (VJob is not TJSONObject) then
     Exit;
   Result.Id := PmStr(TJSONObject(VJob), 'id');
   Result.PlanHash := PmStr(TJSONObject(VJob), 'plan_hash');
@@ -436,11 +437,11 @@ var
 begin
   Result := nil;
   VValue := pMsg.GetValue('tables');
-  if not (VValue is TJSONArray) then
+  if (VValue is not TJSONArray) then
     raise EPipeModError.CreateCode(E_PROTOCOL, 'tables reply without "tables"');
   for var VItem in TJSONArray(VValue) do
   begin
-    if not (VItem is TJSONObject) then
+    if (VItem is not TJSONObject) then
       raise EPipeModError.CreateCode(E_PROTOCOL, 'tables entry is not an object');
     VTable.Name := PmStr(TJSONObject(VItem), 'name');
     VTable.Kind := PmStr(TJSONObject(VItem), 'kind');

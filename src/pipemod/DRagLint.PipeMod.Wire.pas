@@ -221,10 +221,10 @@ type
     FInlineBlob: Integer;
     FData: TBytes;
     FSize: Integer;
-    FRows: Cardinal;
+    FRowCount: Cardinal;
     FBatch: Cardinal;
     FBlobs: TArray<TPipeModBlobOut>;
-    FRowHadRef: Boolean;
+    FLastRowHadBlobRef: Boolean;
   public
     /// <summary>Creates an encoder for a column list.</summary>
     /// <param name="pColumns">The columns, in row order.</param>
@@ -247,7 +247,7 @@ type
     /// <returns>A copy.</returns>
     function Payload: TBytes;
     /// <summary>Rows added since Start.</summary>
-    property RowCount: Cardinal read FRows;
+    property RowCount: Cardinal read FRowCount;
     /// <summary>Encoded size of the payload so far.</summary>
     property Size: Integer read FSize;
     /// <summary>The batch number.</summary>
@@ -255,7 +255,7 @@ type
     /// <summary>Blobs sent by reference, in blob-id order.</summary>
     property Blobs: TArray<TPipeModBlobOut> read FBlobs;
     /// <summary>True when the LAST row added sent a blob by reference (the batch closes after it).</summary>
-    property LastRowHadBlobRef: Boolean read FRowHadRef;
+    property LastRowHadBlobRef: Boolean read FLastRowHadBlobRef;
   end;
 
   /// <summary>A blob reference found while decoding an R payload.</summary>
@@ -373,6 +373,13 @@ function PmTryUtf8Decode(const pData: TBytes; pOffset, pCount: Integer; out pTex
 /// <returns>True when well-formed.</returns>
 function PmIsWellFormedUtf16(const pText: string): Boolean;
 
+/// <summary>Where the complete UTF-8 sequences of a block end (a streaming decoder keeps the rest for the next block).</summary>
+/// <param name="pData">The bytes.</param>
+/// <param name="pStart">First byte of the block.</param>
+/// <param name="pEnd">One past the last byte of the block.</param>
+/// <returns>pEnd, or the start of a trailing sequence whose continuation bytes have not arrived yet.</returns>
+function PmUtf8CompleteEnd(const pData: TBytes; pStart, pEnd: Integer): Integer;
+
 implementation
 
 uses
@@ -382,15 +389,40 @@ const
   MAGIC_0 = $44; { 'D' }
   MAGIC_1 = $4C; { 'L' }
   SHA256_BYTES = 32;
-  HEX_DIGITS = '0123456789abcdef';
+  HEX_PER_BYTE = 2;
   BITS_PER_BYTE = 8;
   MAX_U16 = 65535;
   FORM_INLINE = 0;
   FORM_REFERENCE = 1;
   GROW_MIN = 256;
-  MS_PER_DAY = 86400000;
+  MS_PER_DAY = 86_400_000;
   UNITS_PER_MS = 10;
   UNITS_PER_DAY = Int64(MS_PER_DAY) * UNITS_PER_MS;
+  UTF8_CONT_MASK = $C0;
+  UTF8_CONT_MARK = $80;
+  UTF8_PAYLOAD_MASK = $3F;
+  UTF8_BITS_PER_CONT = 6;
+  UTF8_MAX_CONT = 3;
+  UTF8_MAX_CODE = $10FFFF;
+  SURROGATE_FIRST = $D800;
+  HIGH_SURROGATE_LAST = $DBFF;
+  LOW_SURROGATE_FIRST = $DC00;
+  SURROGATE_LAST = $DFFF;
+
+type
+  TUtf8Lead = record
+    Mask: Byte;
+    Mark: Byte;
+    Payload: Byte;
+    MinCode: Cardinal;
+  end;
+
+const
+  { lead byte of a sequence with 1 / 2 / 3 continuation bytes; MinCode rules out overlong forms }
+  UTF8_LEADS: array[1..UTF8_MAX_CONT] of TUtf8Lead = (
+    (Mask: $E0; Mark: $C0; Payload: $1F; MinCode: $80),
+    (Mask: $F0; Mark: $E0; Payload: $0F; MinCode: $800),
+    (Mask: $F8; Mark: $F0; Payload: $07; MinCode: $10000));
 
 type
   { little growable byte buffer }
@@ -404,6 +436,7 @@ type
     procedure U32(pValue: Cardinal);
     procedure I64(pValue: Int64);
     procedure Bytes(const pValue: TBytes);
+    procedure Bytes32(const pValue: TBytes);
   end;
 
   { bounds-checked reader over a payload }
@@ -498,6 +531,12 @@ procedure TPmOut.Bytes(const pValue: TBytes);
 begin
   if Length(pValue) > 0 then
     Raw(pValue[0], Length(pValue));
+end;
+
+procedure TPmOut.Bytes32(const pValue: TBytes);
+begin
+  U32(Length(pValue));
+  Bytes(pValue);
 end;
 
 { ---- TPmIn ---- }
@@ -708,22 +747,20 @@ begin
   VStamp.Date := pDays + 1;
   VStamp.Time := 0;
   VDate := TimeStampToDateTime(VStamp);
-  if VDate >= 0 then
-    Result := VDate + pUnits / UNITS_PER_DAY
-  else
-    Result := VDate - pUnits / UNITS_PER_DAY; { TDateTime before 1899-12-30: the fraction counts away from zero }
+  { TDateTime before 1899-12-30: the fraction counts away from zero }
+  Result := if VDate >= 0 then VDate + pUnits / UNITS_PER_DAY else VDate - pUnits / UNITS_PER_DAY;
 end;
 
 { ---- UTF-8 / UTF-16 ---- }
 
 function IsHighSurrogate(pChar: Char): Boolean;
 begin
-  Result := (pChar >= #$D800) and (pChar <= #$DBFF);
+  Result := InRange(Ord(pChar), SURROGATE_FIRST, HIGH_SURROGATE_LAST);
 end;
 
 function IsLowSurrogate(pChar: Char): Boolean;
 begin
-  Result := (pChar >= #$DC00) and (pChar <= #$DFFF);
+  Result := InRange(Ord(pChar), LOW_SURROGATE_FIRST, SURROGATE_LAST);
 end;
 
 function PmIsWellFormedUtf16(const pText: string): Boolean;
@@ -746,63 +783,71 @@ begin
   Result := True;
 end;
 
-function PmTryUtf8Decode(const pData: TBytes; pOffset, pCount: Integer; out pText: string): Boolean;
-const
-  CONT_MASK = $C0;
-  CONT_MARK = $80;
+{ Continuation bytes that follow a lead byte: 0 for ASCII, -1 for a byte that cannot start a sequence. }
+function Utf8Continuations(pLead: Byte): Integer;
+begin
+  if pLead < UTF8_CONT_MARK then
+    Exit(0);
+  for var VNeed := Low(UTF8_LEADS) to High(UTF8_LEADS) do
+    if (pLead and UTF8_LEADS[VNeed].Mask) = UTF8_LEADS[VNeed].Mark then
+      Exit(VNeed);
+  Result := -1;
+end;
+
+{ One multi-byte sequence at pAt (its lead byte has pNeed continuations, all inside pData): well-formed, not overlong,
+  not a surrogate, at most U+10FFFF. }
+function ValidSequence(const pData: TBytes; pAt, pNeed: Integer): Boolean;
 var
-  i, VEnd, VNeed: Integer;
   VCode: Cardinal;
   VByte: Byte;
 begin
-  pText := '';
-  if (pOffset < 0) or (pCount < 0) or (pOffset + pCount > Length(pData)) then
+  if (pAt < 0) or (pAt + pNeed >= Length(pData)) then
     Exit(False);
-  i := pOffset;
-  VEnd := pOffset + pCount;
-  while (i >= 0) and (i < VEnd) and (i < Length(pData)) do
+  VCode := pData[pAt] and UTF8_LEADS[pNeed].Payload;
+  for var k := 1 to pNeed do
   begin
-    VByte := pData[i];
-    if VByte < $80 then
-    begin
-      Inc(i);
-      Continue;
-    end;
-    if (VByte and $E0) = $C0 then
-    begin
-      VNeed := 1;
-      VCode := VByte and $1F;
-    end
-    else if (VByte and $F0) = $E0 then
-    begin
-      VNeed := 2;
-      VCode := VByte and $0F;
-    end
-    else if (VByte and $F8) = $F0 then
-    begin
-      VNeed := 3;
-      VCode := VByte and $07;
-    end
-    else
+    VByte := pData[pAt + k];
+    if (VByte and UTF8_CONT_MASK) <> UTF8_CONT_MARK then
       Exit(False);
-    if i + VNeed >= VEnd then
-      Exit(False); { truncated sequence }
-    for var k := 1 to VNeed do
-    begin
-      if (pData[i + k] and CONT_MASK) <> CONT_MARK then
-        Exit(False);
-      VCode := (VCode shl 6) or (pData[i + k] and $3F);
-    end;
-    if ((VNeed = 1) and (VCode < $80)) or ((VNeed = 2) and (VCode < $800)) or ((VNeed = 3) and (VCode < $10000)) then
-      Exit(False); { overlong }
-    if (VCode > $10FFFF) or ((VCode >= $D800) and (VCode <= $DFFF)) then
-      Exit(False);
-    Inc(i, VNeed + 1);
+    VCode := (VCode shl UTF8_BITS_PER_CONT) or (VByte and UTF8_PAYLOAD_MASK);
   end;
-  pText := TEncoding.UTF8.GetString(pData, pOffset, pCount);
-  Result := True;
+  Result := InRange(VCode, UTF8_LEADS[pNeed].MinCode, UTF8_MAX_CODE) and not InRange(VCode, SURROGATE_FIRST, SURROGATE_LAST);
 end;
 
+function PmTryUtf8Decode(const pData: TBytes; pOffset, pCount: Integer; out pText: string): Boolean;
+var
+  i, VEnd, VNeed: Integer;
+begin
+  pText := '';
+  Result := (pOffset >= 0) and (pCount >= 0) and (pOffset + pCount <= Length(pData));
+  i := pOffset;
+  VEnd := pOffset + pCount;
+  while Result and (i >= 0) and (i < VEnd) and (i < Length(pData)) do
+  begin
+    VNeed := Utf8Continuations(pData[i]);
+    Result := (VNeed >= 0) and (i + VNeed < VEnd) and ((VNeed = 0) or ValidSequence(pData, i, VNeed));
+    Inc(i, VNeed + 1);
+  end;
+  if Result then
+    pText := TEncoding.UTF8.GetString(pData, pOffset, pCount);
+end;
+
+function PmUtf8CompleteEnd(const pData: TBytes; pStart, pEnd: Integer): Integer;
+var
+  VLead, VNeed: Integer;
+begin
+  Result := pEnd;
+  if (pStart < 0) or (pEnd > Length(pData)) or (pEnd <= pStart) then
+    Exit;
+  VLead := pEnd - 1;
+  while (VLead > pStart) and ((pData[VLead] and UTF8_CONT_MASK) = UTF8_CONT_MARK) and (pEnd - VLead <= UTF8_MAX_CONT) do
+    Dec(VLead);
+  VNeed := Utf8Continuations(pData[VLead]);
+  if (VNeed > 0) and (pEnd - VLead <= VNeed) then
+    Result := VLead;
+end;
+
+{ ---- frames ---- }
 { ---- frames ---- }
 
 constructor TPipeModFrameReader.Create(const pStream: TStream; pMaxFrame: Cardinal);
@@ -843,7 +888,7 @@ begin
   if (VHeader[0] <> MAGIC_0) or (VHeader[1] <> MAGIC_1) then
     raise ProtocolError(Format('bad frame magic %.2x %.2x (noise on the stream?)', [VHeader[0], VHeader[1]]));
   pFrame.Kind := VHeader[2];
-  if not (pFrame.Kind in [PM_FRAME_CONTROL, PM_FRAME_ROWS, PM_FRAME_BLOB]) then
+  if pFrame.Kind not in [PM_FRAME_CONTROL, PM_FRAME_ROWS, PM_FRAME_BLOB] then
     raise ProtocolError(Format('unknown frame type %.2x', [pFrame.Kind]));
   pFrame.Flags := VHeader[3];
   if pFrame.Flags <> 0 then
@@ -913,18 +958,17 @@ end;
 class function TPipeModChain.FromHex(const pHex: string): TPipeModChain;
 var
   VBytes: TBytes;
-  VHi, VLo: Integer;
+  VByte: Integer;
 begin
-  if Length(pHex) <> SHA256_BYTES * 2 then
+  if Length(pHex) <> SHA256_BYTES * HEX_PER_BYTE then
     raise ProtocolError('a chain is 64 hex digits');
   SetLength(VBytes, SHA256_BYTES);
   for var i := 0 to SHA256_BYTES - 1 do
   begin
-    VHi := Pos(LowerCase(pHex[i * 2 + 1]), HEX_DIGITS) - 1;
-    VLo := Pos(LowerCase(pHex[i * 2 + 2]), HEX_DIGITS) - 1;
-    if (VHi < 0) or (VLo < 0) then
+    VByte := StrToIntDef('$' + Copy(pHex, i * HEX_PER_BYTE + 1, HEX_PER_BYTE), -1);
+    if (VByte < 0) or Copy(pHex, i * HEX_PER_BYTE + 1, HEX_PER_BYTE).Contains('-') then
       raise ProtocolError('a chain is 64 hex digits');
-    VBytes[i] := VHi * 16 + VLo;
+    VBytes[i] := VByte;
   end;
   Result := TPipeModChain.Create('');
   Result.FValue := VBytes;
@@ -961,10 +1005,13 @@ begin
 end;
 
 function TPipeModChain.Hex: string;
+var
+  VDigits: TArray<string>;
 begin
-  Result := '';
-  for var VByte in FValue do
-    Result := Result + HEX_DIGITS[VByte div 16 + 1] + HEX_DIGITS[VByte mod 16 + 1];
+  SetLength(VDigits, Length(FValue));
+  for var i := 0 to High(FValue) do
+    VDigits[i] := IntToHex(FValue[i], HEX_PER_BYTE);
+  Result := LowerCase(string.Join('', VDigits));
 end;
 
 { ---- batch writer ---- }
@@ -982,9 +1029,9 @@ var
   VOut: TPmOut;
 begin
   FBatch := pBatch;
-  FRows := 0;
+  FRowCount := 0;
   FBlobs := nil;
-  FRowHadRef := False;
+  FLastRowHadBlobRef := False;
   VOut := Default(TPmOut);
   VOut.U32(pBatch);
   VOut.U32(0); { row count, patched by Payload }
@@ -999,7 +1046,7 @@ end;
 
 procedure CheckRange(const pColumn: TPipeModColumn; pValue, pLow, pHigh: Int64);
 begin
-  if (pValue < pLow) or (pValue > pHigh) then
+  if not InRange(pValue, pLow, pHigh) then
     raise InternalError(Format('column %s: %d is out of the %s range', [PmAscii(pColumn.Name), pValue,
       PmWireName(pColumn.Wire)]));
 end;
@@ -1015,187 +1062,196 @@ begin
   pOut.Bytes(VZone);
 end;
 
-function TPipeModBatchWriter.AddRow(const pRow: TPipeModRow; pMaxPayload: Integer): Boolean;
+procedure WriteNullBitmap(var pOut: TPmOut; const pRow: TPipeModRow);
 var
-  VOut: TPmOut;
-  VBitmap, VCol: Integer;
-  VRefs: TArray<TPipeModBlobOut>;
   VBits: TBytes;
+begin
+  SetLength(VBits, (Length(pRow) + BITS_PER_BYTE - 1) div BITS_PER_BYTE);
+  for var VCol := 0 to High(pRow) do
+    if pRow[VCol].IsNull then
+      VBits[VCol div BITS_PER_BYTE] := VBits[VCol div BITS_PER_BYTE] or (1 shl (VCol mod BITS_PER_BYTE));
+  pOut.Bytes(VBits);
+end;
+
+function TextBytes(const pColumn: TPipeModColumn; const pText: string; pBatch: Cardinal): TBytes;
+begin
+  if not PmIsWellFormedUtf16(pText) then
+    raise EPipeModError.CreateCode(E_TEXT_ENCODING, Format('column %s: text with a lone surrogate',
+      [PmAscii(pColumn.Name)])).At('', pColumn.Name, pBatch, -1);
+  Result := TEncoding.UTF8.GetBytes(pText);
+end;
+
+procedure WriteDec(var pOut: TPmOut; const pColumn: TPipeModColumn; const pText: string);
+var
   VBytes: TBytes;
-  VValue: TPipeModValue;
-  VRef: TPipeModBlobOut;
+begin
+  for var VChar in pText do
+    if not CharInSet(VChar, ['0'..'9', '-', '+', '.', 'E', 'e']) then
+      raise InternalError(Format('column %s: "%s" is not a decimal text', [PmAscii(pColumn.Name), PmAscii(pText)]));
+  if (pText = '') or (Length(pText) > MAX_U16) then
+    raise InternalError(Format('column %s: a decimal text of %d characters', [PmAscii(pColumn.Name), Length(pText)]));
+  VBytes := TEncoding.ASCII.GetBytes(pText);
+  pOut.U16(Length(VBytes));
+  pOut.Bytes(VBytes);
+end;
+
+{ Every wire type but blob / memo. }
+procedure WriteScalar(var pOut: TPmOut; const pColumn: TPipeModColumn; const pValue: TPipeModValue; pBatch: Cardinal);
+var
   VSmall: Smallint;
   VInt: Integer;
   VSingle: Single;
   VDouble: Double;
+begin
+  case pColumn.Wire of
+    pwBool:
+      pOut.U8(Ord(pValue.AsInt <> 0));
+    pwI16:
+      begin
+        CheckRange(pColumn, pValue.AsInt, Low(Smallint), High(Smallint));
+        VSmall := Smallint(pValue.AsInt);
+        pOut.Raw(VSmall, SizeOf(VSmall));
+      end;
+    pwI32:
+      begin
+        CheckRange(pColumn, pValue.AsInt, Low(Integer), High(Integer));
+        VInt := Integer(pValue.AsInt);
+        pOut.Raw(VInt, SizeOf(VInt));
+      end;
+    pwI64:
+      pOut.I64(pValue.AsInt);
+    pwF32:
+      begin
+        VSingle := Single(pValue.AsFloat);
+        pOut.Raw(VSingle, SizeOf(VSingle));
+      end;
+    pwF64:
+      begin
+        VDouble := pValue.AsFloat;
+        pOut.Raw(VDouble, SizeOf(VDouble));
+      end;
+    pwDec:
+      WriteDec(pOut, pColumn, pValue.AsText);
+    pwDate:
+      pOut.Raw(pValue.Days, SizeOf(pValue.Days));
+    pwTime, pwTimeTz:
+      pOut.U32(pValue.TimeUnits);
+    pwTs, pwTsTz:
+      begin
+        pOut.Raw(pValue.Days, SizeOf(pValue.Days));
+        pOut.U32(pValue.TimeUnits);
+      end;
+    pwText:
+      pOut.Bytes32(TextBytes(pColumn, pValue.AsText, pBatch));
+    pwBytes:
+      pOut.Bytes32(pValue.AsBytes);
+  else
+    raise EPipeModError.CreateCode(E_TYPE_UNSUPPORTED, Format('column %s has no wire type',
+      [PmAscii(pColumn.Name)])).At('', pColumn.Name, pBatch, -1);
+  end;
+  if pColumn.Wire in [pwTsTz, pwTimeTz] then
+    WriteZone(pOut, pValue.Zone);
+end;
+
+{ A blob stream: known size -> inline or reference; unknown size -> read one byte more than inline to decide, and
+  replace pValue by an equivalent value (the stream is consumed) so a refused row can be added again. }
+procedure ResolveBlobStream(var pValue: TPipeModValue; pInlineBlob: Integer; out pBytes: TBytes;
+  var pRef: TPipeModBlobOut);
+var
   VPrefix: TBytes;
-  VRead: Integer;
+  VRead, VGot: Integer;
+begin
+  pBytes := nil;
+  if InRange(pValue.Blob.Size, 0, pInlineBlob) then
+    pBytes := PmBlobBytes(pValue.Blob)
+  else if pValue.Blob.Size > pInlineBlob then
+  begin
+    pRef.Blob := pValue.Blob;
+    pRef.Length := pValue.Blob.Size;
+  end
+  else
+  begin
+    SetLength(VPrefix, pInlineBlob + 1);
+    VRead := 0;
+    repeat
+      VGot := pValue.Blob.Read(VPrefix[VRead], Length(VPrefix) - VRead);
+      if VGot > 0 then
+        Inc(VRead, VGot);
+    until (VGot <= 0) or (VRead >= Length(VPrefix));
+    SetLength(VPrefix, VRead);
+    if VRead <= pInlineBlob then
+    begin
+      pBytes := VPrefix;
+      pValue := TPipeModValue.OfBytes(VPrefix);
+    end
+    else
+    begin
+      pRef.Blob := TPmPrefixBlob.Create(VPrefix, pValue.Blob);
+      pRef.Length := -1;
+      pValue.Blob := pRef.Blob;
+    end;
+  end;
+end;
+
+{ A blob / memo value: inline when it fits, else a reference whose bytes follow in B frames (added to pRefs). }
+procedure WriteBlob(var pOut: TPmOut; const pColumn: TPipeModColumn; var pValue: TPipeModValue; pInlineBlob: Integer;
+  pFirstId, pBatch: Cardinal; var pRefs: TArray<TPipeModBlobOut>);
+var
+  VBytes: TBytes;
+  VRef: TPipeModBlobOut;
+begin
+  VRef := Default(TPipeModBlobOut);
+  if pValue.Blob <> nil then
+    ResolveBlobStream(pValue, pInlineBlob, VBytes, VRef)
+  else if (pColumn.Wire = pwMemo) and (pValue.AsBytes = nil) then
+    VBytes := TextBytes(pColumn, pValue.AsText, pBatch)
+  else
+    VBytes := pValue.AsBytes;
+  if (VRef.Blob = nil) and (Length(VBytes) > pInlineBlob) then
+  begin
+    VRef.Data := VBytes;
+    VRef.Length := Length(VBytes);
+  end;
+  if (VRef.Blob = nil) and (VRef.Data = nil) then
+  begin
+    pOut.U8(FORM_INLINE);
+    pOut.Bytes32(VBytes);
+    Exit;
+  end;
+  VRef.Id := pFirstId + Cardinal(Length(pRefs));
+  pOut.U8(FORM_REFERENCE);
+  pOut.U32(VRef.Id);
+  pOut.I64(VRef.Length);
+  pRefs := pRefs + [VRef];
+end;
+
+function TPipeModBatchWriter.AddRow(const pRow: TPipeModRow; pMaxPayload: Integer): Boolean;
+var
+  VOut: TPmOut;
+  VRefs: TArray<TPipeModBlobOut>;
+  VValue: TPipeModValue;
 begin
   if Length(pRow) <> Length(FColumns) then
     raise InternalError(Format('row has %d values, the batch %d columns', [Length(pRow), Length(FColumns)]));
   VOut := Default(TPmOut);
   VRefs := nil;
-  VBitmap := (Length(FColumns) + BITS_PER_BYTE - 1) div BITS_PER_BYTE;
-  SetLength(VBits, VBitmap);
-  for VCol := 0 to High(FColumns) do
-    if pRow[VCol].IsNull then
-      VBits[VCol div BITS_PER_BYTE] := VBits[VCol div BITS_PER_BYTE] or (1 shl (VCol mod BITS_PER_BYTE));
-  VOut.Bytes(VBits);
-  for VCol := 0 to High(FColumns) do
+  WriteNullBitmap(VOut, pRow);
+  for var VCol := 0 to High(FColumns) do
   begin
-    VValue := pRow[VCol];
-    if VValue.IsNull then
+    if pRow[VCol].IsNull then
       Continue;
-    case FColumns[VCol].Wire of
-      pwUnsupported:
-        raise EPipeModError.CreateCode(E_TYPE_UNSUPPORTED, Format('column %s has no wire type',
-          [PmAscii(FColumns[VCol].Name)])).At('', FColumns[VCol].Name, FBatch, -1);
-      pwBool:
-        VOut.U8(Ord(VValue.AsInt <> 0));
-      pwI16:
-        begin
-          CheckRange(FColumns[VCol], VValue.AsInt, Low(Smallint), High(Smallint));
-          VSmall := VValue.AsInt;
-          VOut.Raw(VSmall, SizeOf(VSmall));
-        end;
-      pwI32:
-        begin
-          CheckRange(FColumns[VCol], VValue.AsInt, Low(Integer), High(Integer));
-          VInt := VValue.AsInt;
-          VOut.Raw(VInt, SizeOf(VInt));
-        end;
-      pwI64:
-        VOut.I64(VValue.AsInt);
-      pwF32:
-        begin
-          VSingle := VValue.AsFloat;
-          VOut.Raw(VSingle, SizeOf(VSingle));
-        end;
-      pwF64:
-        begin
-          VDouble := VValue.AsFloat;
-          VOut.Raw(VDouble, SizeOf(VDouble));
-        end;
-      pwDec:
-        begin
-          for var VChar in VValue.AsText do
-            if not CharInSet(VChar, ['0'..'9', '-', '+', '.', 'E', 'e']) then
-              raise InternalError(Format('column %s: "%s" is not a decimal text', [PmAscii(FColumns[VCol].Name),
-                PmAscii(VValue.AsText)]));
-          if (VValue.AsText = '') or (Length(VValue.AsText) > MAX_U16) then
-            raise InternalError(Format('column %s: a decimal text of %d characters', [PmAscii(FColumns[VCol].Name),
-              Length(VValue.AsText)]));
-          VBytes := TEncoding.ASCII.GetBytes(VValue.AsText);
-          VOut.U16(Length(VBytes));
-          VOut.Bytes(VBytes);
-        end;
-      pwDate:
-        VOut.Raw(VValue.Days, SizeOf(VValue.Days));
-      pwTime:
-        VOut.U32(VValue.TimeUnits);
-      pwTs:
-        begin
-          VOut.Raw(VValue.Days, SizeOf(VValue.Days));
-          VOut.U32(VValue.TimeUnits);
-        end;
-      pwTsTz:
-        begin
-          VOut.Raw(VValue.Days, SizeOf(VValue.Days));
-          VOut.U32(VValue.TimeUnits);
-          WriteZone(VOut, VValue.Zone);
-        end;
-      pwTimeTz:
-        begin
-          VOut.U32(VValue.TimeUnits);
-          WriteZone(VOut, VValue.Zone);
-        end;
-      pwText:
-        begin
-          if not PmIsWellFormedUtf16(VValue.AsText) then
-            raise EPipeModError.CreateCode(E_TEXT_ENCODING, Format('column %s: text with a lone surrogate',
-              [PmAscii(FColumns[VCol].Name)])).At('', FColumns[VCol].Name, FBatch, -1);
-          VBytes := TEncoding.UTF8.GetBytes(VValue.AsText);
-          VOut.U32(Length(VBytes));
-          VOut.Bytes(VBytes);
-        end;
-      pwBytes:
-        begin
-          VOut.U32(Length(VValue.AsBytes));
-          VOut.Bytes(VValue.AsBytes);
-        end;
-      pwBlob, pwMemo:
-        begin
-          VRef := Default(TPipeModBlobOut);
-          if VValue.Blob <> nil then
-          begin
-            if (VValue.Blob.Size >= 0) and (VValue.Blob.Size <= FInlineBlob) then
-              VBytes := PmBlobBytes(VValue.Blob)
-            else if VValue.Blob.Size > FInlineBlob then
-            begin
-              VBytes := nil;
-              VRef.Blob := VValue.Blob;
-              VRef.Length := VValue.Blob.Size;
-            end
-            else
-            begin { unknown size: read one byte more than inline to decide }
-              SetLength(VPrefix, FInlineBlob + 1);
-              VRead := 0;
-              while VRead < Length(VPrefix) do
-              begin
-                var VGot := VValue.Blob.Read(VPrefix[VRead], Length(VPrefix) - VRead);
-                if VGot <= 0 then
-                  Break;
-                Inc(VRead, VGot);
-              end;
-              SetLength(VPrefix, VRead);
-              if VRead <= FInlineBlob then
-              begin
-                VBytes := VPrefix;
-                pRow[VCol] := TPipeModValue.OfBytes(VPrefix); { the stream is consumed: a retry re-adds the bytes }
-              end
-              else
-              begin
-                VBytes := nil;
-                VRef.Blob := TPmPrefixBlob.Create(VPrefix, VValue.Blob);
-                VRef.Length := -1;
-                pRow[VCol].Blob := VRef.Blob; { a retry reads the prefix again }
-              end;
-            end;
-          end
-          else if (FColumns[VCol].Wire = pwMemo) and (VValue.AsBytes = nil) then
-          begin
-            if not PmIsWellFormedUtf16(VValue.AsText) then
-              raise EPipeModError.CreateCode(E_TEXT_ENCODING, Format('column %s: memo with a lone surrogate',
-                [PmAscii(FColumns[VCol].Name)])).At('', FColumns[VCol].Name, FBatch, -1);
-            VBytes := TEncoding.UTF8.GetBytes(VValue.AsText);
-          end
-          else
-            VBytes := VValue.AsBytes;
-          if (VRef.Blob = nil) and (Length(VBytes) > FInlineBlob) then
-          begin
-            VRef.Data := VBytes;
-            VRef.Length := Length(VBytes);
-          end;
-          if (VRef.Blob = nil) and (VRef.Data = nil) then
-          begin
-            VOut.U8(FORM_INLINE);
-            VOut.U32(Length(VBytes));
-            VOut.Bytes(VBytes);
-          end
-          else
-          begin
-            VRef.Id := Length(FBlobs) + Length(VRefs);
-            VOut.U8(FORM_REFERENCE);
-            VOut.U32(VRef.Id);
-            VOut.I64(VRef.Length);
-            VRefs := VRefs + [VRef];
-          end;
-        end;
-    end;
+    if FColumns[VCol].Wire in [pwBlob, pwMemo] then
+    begin
+      VValue := pRow[VCol];
+      WriteBlob(VOut, FColumns[VCol], VValue, FInlineBlob, Length(FBlobs), FBatch, VRefs);
+      pRow[VCol] := VValue; { an unknown-size stream was consumed: keep its equivalent for a retry }
+    end
+    else
+      WriteScalar(VOut, FColumns[VCol], pRow[VCol], FBatch);
   end;
   if FSize + VOut.Len > pMaxPayload then
   begin
-    if FRows = 0 then
+    if FRowCount = 0 then
       raise EPipeModError.CreateCode(E_BLOB_TOO_LARGE, Format('a row encodes to %d bytes, more than max_frame %d',
         [VOut.Len, pMaxPayload])).At('', '', FBatch, -1);
     Exit(False);
@@ -1205,16 +1261,15 @@ begin
   if VOut.Len > 0 then
     Move(VOut.Data[0], FData[FSize], VOut.Len);
   Inc(FSize, VOut.Len);
-  Inc(FRows);
+  Inc(FRowCount);
   FBlobs := FBlobs + VRefs;
-  FRowHadRef := Length(VRefs) > 0;
+  FLastRowHadBlobRef := Length(VRefs) > 0;
   Result := True;
 end;
-
 function TPipeModBatchWriter.Payload: TBytes;
 begin
   Result := Copy(FData, 0, FSize);
-  Move(FRows, Result[SizeOf(Cardinal)], SizeOf(FRows));
+  Move(FRowCount, Result[SizeOf(Cardinal)], SizeOf(FRowCount));
 end;
 
 { ---- blob chunks and sending ---- }
@@ -1224,13 +1279,14 @@ function PmEncodeBlobChunk(pBatch, pBlobId: Cardinal; pLast: Boolean; const pDat
 var
   VOut: TPmOut;
 begin
+  if (pOffset < 0) or (pCount < 0) or (pOffset + pCount > Length(pData)) then
+    raise InternalError(Format('blob chunk %d..%d outside %d bytes', [pOffset, pOffset + pCount, Length(pData)]));
   VOut := Default(TPmOut);
   VOut.Need(PM_BLOB_HEADER + pCount);
   VOut.U32(pBatch);
   VOut.U32(pBlobId);
   VOut.U8(Ord(pLast));
-  if pCount > 0 then
-    VOut.Raw(pData[pOffset], pCount);
+  VOut.Bytes(Copy(pData, pOffset, pCount));
   Result := Copy(VOut.Data, 0, VOut.Len);
 end;
 
