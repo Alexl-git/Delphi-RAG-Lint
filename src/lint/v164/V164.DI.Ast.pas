@@ -174,6 +174,7 @@ type
     FUnitVars: TList<string>;
     FServiceClasses: TList<string>;
     procedure CollectUnitScope(const N: TTSNode);
+    function ParamNames(const ARoutine: TTSNode): TArray<string>;
     function ParamsAround(const ANode: TTSNode): TArray<string>;
     function LocatorExempt(const AResolve: TTSNode): Boolean;
     function Low(const N: TTSNode): string;
@@ -454,6 +455,22 @@ begin
   for var I: Integer:= 0 to N.NamedChildCount - 1 do CollectUnitScope(N.NamedChild(I));
 end;
 
+{ The parameter names (lower case) of one routine. }
+function TDiRun.ParamNames(const ARoutine: TTSNode): TArray<string>;
+begin
+  Result:= nil;
+  var LHeader: TTSNode:= ARoutine.ChildByField(F_HEADER);
+  var LArgs: TTSNode:= if LHeader.IsNull then Default(TTSNode) else LHeader.ChildByField(F_ARGS);
+  if LArgs.IsNull then Exit;
+  for var I: Integer:= 0 to LArgs.NamedChildCount - 1 do
+  begin
+    var LParam: TTSNode:= LArgs.NamedChild(I);
+    if LParam.NodeType <> N_PARAM then Continue;
+    for var J: Integer:= 0 to LParam.NamedChildCount - 1 do
+      if LParam.NamedChild(J).NodeType = N_IDENT then Result:= Result + [Low(LParam.NamedChild(J))];
+  end;
+end;
+
 { The parameter names (lower case) of every routine around ANode, innermost first. }
 function TDiRun.ParamsAround(const ANode: TTSNode): TArray<string>;
 begin
@@ -461,16 +478,7 @@ begin
   var LUp: TTSNode:= ANode.Parent;
   while not LUp.IsNull do
   begin
-    if LUp.NodeType = N_ROUTINE then
-    begin
-      var LHeader: TTSNode:= LUp.ChildByField(F_HEADER);
-      var LArgs: TTSNode:= if LHeader.IsNull then Default(TTSNode) else LHeader.ChildByField(F_ARGS);
-      if not LArgs.IsNull then
-        for var I: Integer:= 0 to LArgs.NamedChildCount - 1 do
-          if LArgs.NamedChild(I).NodeType = N_PARAM then
-            for var J: Integer:= 0 to LArgs.NamedChild(I).NamedChildCount - 1 do
-              if LArgs.NamedChild(I).NamedChild(J).NodeType = N_IDENT then Result:= Result + [Low(LArgs.NamedChild(I).NamedChild(J))];
-    end;
+    if LUp.NodeType = N_ROUTINE then Result:= Result + ParamNames(LUp);
     LUp:= LUp.Parent;
   end;
 end;

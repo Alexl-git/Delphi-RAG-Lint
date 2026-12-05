@@ -173,6 +173,13 @@ const
   RX_COUNT = '^\{(\d+)(,(\d*))?\}';
   RX_HEX_BRACED = '^\{([0-9A-Fa-f]+)\}';
   RX_HEX_PLAIN = '^([0-9A-Fa-f]{1,2})';
+  CH_BEL = 7;
+  CH_BS = 8;
+  CH_TAB = 9;
+  CH_LF = 10;
+  CH_FF = 12;
+  CH_CR = 13;
+  CH_ESC = 27;
 
 { The quantifier that starts at AIndex (1-based) in APattern.
   AUnbounded: star, plus or an open count; ARepeats: anything but a plain ? ; APossessive: followed by +; ALen: characters it takes. }
@@ -246,7 +253,8 @@ end;
 
 function SetMeets(const A, B: TRxSet): Boolean;
 begin
-  Result := ((A.Lo and B.Lo) <> 0) or ((A.Hi and B.Hi) <> 0) or (A.Wide and B.Wide);
+  if ((A.Lo and B.Lo) or (A.Hi and B.Hi)) <> 0 then Exit(True);
+  Result := A.Wide and B.Wide;
 end;
 
 function SetIsEmpty(const A: TRxSet): Boolean;
@@ -292,15 +300,15 @@ begin
       end;
     's', 'S':
       begin
-        SetAddRange(ASet, 9, 13);
+        SetAddRange(ASet, CH_TAB, CH_CR);
         SetAdd(ASet, Ord(' '));
       end;
     'h', 'H':
       begin
-        SetAdd(ASet, 9);
+        SetAdd(ASet, CH_TAB);
         SetAdd(ASet, Ord(' '));
       end;
-    'v', 'V', 'R': SetAddRange(ASet, 10, 13);
+    'v', 'V', 'R': SetAddRange(ASet, CH_LF, CH_CR);
   else
     Exit(False);
   end;
@@ -374,13 +382,13 @@ begin
     end;
   end;
   case C of
-    'n': SetAdd(Result, 10);
-    'r': SetAdd(Result, 13);
-    't': SetAdd(Result, 9);
-    'f': SetAdd(Result, 12);
-    'e': SetAdd(Result, 27);
-    'a': SetAdd(Result, 7);
-    'b': SetAdd(Result, 8);
+    'n': SetAdd(Result, CH_LF);
+    'r': SetAdd(Result, CH_CR);
+    't': SetAdd(Result, CH_TAB);
+    'f': SetAdd(Result, CH_FF);
+    'e': SetAdd(Result, CH_ESC);
+    'a': SetAdd(Result, CH_BEL);
+    'b': SetAdd(Result, CH_BS);
   else
     SetAdd(Result, Ord(C));
   end;

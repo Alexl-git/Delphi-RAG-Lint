@@ -246,9 +246,10 @@ begin
       var LAcc: Integer:= CountOf(LAccessors, LKey);
       var LCount: Integer:= CountOf(LMethods, LKey);
       if (LTotal <= AThreshold) or (LAcc * PERCENT >= AAccessorPct * (LAcc + LCount)) then Continue;
-      var LMsg: string:= Format('%s: %d implementation lines in %d methods (threshold %d)', [LDecl.Path, LTotal, LCount, AThreshold]);
-      if LAcc > 0 then LMsg:= LMsg + Format('; %d short Get/Set accessors not counted', [LAcc]);
-      LOut.Add(CmpFinding(AFile, RULE_CLASS_TOO_LARGE, SEV_INFO, LMsg, LDecl.NameNode, LDecl.NameNode));
+      var LAccNote: string:= if LAcc > 0 then Format('; %d short Get/Set accessors not counted', [LAcc]) else '';
+      LOut.Add(CmpFinding(AFile, RULE_CLASS_TOO_LARGE, SEV_INFO,
+        Format('%s: %d implementation lines in %d methods (threshold %d)', [LDecl.Path, LTotal, LCount, AThreshold]) + LAccNote,
+        LDecl.NameNode, LDecl.NameNode));
     end;
     Result:= LOut.ToArray;
   finally

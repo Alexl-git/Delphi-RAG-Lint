@@ -267,6 +267,8 @@ type
     procedure CollectAssigned(const N: TTSNode; ASet: TDictionary<string, Boolean>);
     procedure CheckNilBlock(const ABlock: TTSNode);
     procedure FlushCopyRun(ARows: TList<TCopyRow>);
+    function DeclTypeOf(const ANode: TTSNode; const AName: string): string;
+    function PairedMemberMissing(const ANode: TTSNode; const ABase, AMember: string): Boolean;
     function IsMemberCopy(const N: TTSNode): Boolean;
     procedure CheckCopyBlock(const ABlock: TTSNode);
     function IsBoundedArray(const AName: string; out AInfo: TDeclInfo): Boolean;
@@ -1177,6 +1179,7 @@ begin
       for J:= 0 to ARows.Count - 1 do
         if (J <> OddIdx) and (ARows[J].Q = ARows[OddIdx].Q)
           and ((ARows.Count >= MIN_RUN_ROWS) or IsAxisPair(ARows[OddIdx].P, ARows[J].P)) then Hit:= True;
+      if Hit and PairedMemberMissing(ARows[OddIdx].Node, ARows[OddIdx].RBase, ARows[OddIdx].P) then Hit:= False;
       if Hit then
         EmitAt(ARows[OddIdx].Node, RULE_COPY_PASTE,
           Format('Assignment copies "%s.%s" like the row above/below -- likely a copy-paste typo (expected %s.%s)',
@@ -1184,6 +1187,89 @@ begin
     end;
   end;
   ARows.Clear;
+end;
+
+{ copy-paste-assignment (FP-F4, 1.67): the declared type of AName in the routine around ANode -- a parameter or a local of
+  a var section (not an inline var), lower case; '' when it is not found. Nested routines are not searched. }
+function TBnRun.DeclTypeOf(const ANode: TTSNode; const AName: string): string;
+
+  function Search(const N: TTSNode): string;
+  var
+    I    : Integer;
+    LType: TTSNode;
+    Names: TList<string>;
+  begin
+    Result:= '';
+    if (N.NodeType = 'declArg') or (N.NodeType = 'declVar') then
+    begin
+      LType:= N.ChildByField('type');
+      Names:= TList<string>.Create;
+      try
+        NamesBefore(N, LType, Names);
+        if Names.Contains(AName) then Result:= LowerCase(Trim(Txt(LType)));
+      finally
+        Names.Free;
+      end;
+      Exit;
+    end;
+    for I:= 0 to N.NamedChildCount - 1 do
+      if (N.NamedChild(I).NodeType <> 'defProc') and (N.NamedChild(I).NodeType <> 'lambda') then
+      begin
+        Result:= Search(N.NamedChild(I));
+        if Result <> '' then Exit;
+      end;
+  end;
+
+var
+  Proc: TTSNode;
+begin
+  Proc:= ANode.Parent;
+  while (not Proc.IsNull) and (Proc.NodeType <> 'defProc') do Proc:= Proc.Parent;
+  Result:= if Proc.IsNull then '' else Search(Proc);
+end;
+
+{ copy-paste-assignment (FP-F4, 1.67): `X.p := B.q` would be a slip only if B has a member p. True when B's declared type
+  (DeclTypeOf) is a record or class of this unit with no ancestor whose declaration never names AMember: q is then the only
+  choice, and the fix to B.p would not compile. Unknown types (another unit, generic, an ancestor) keep the finding. }
+function TBnRun.PairedMemberMissing(const ANode: TTSNode; const ABase, AMember: string): Boolean;
+
+  function FindClass(const N: TTSNode; const AType: string): TTSNode;
+  var
+    I: Integer;
+    C: TTSNode;
+  begin
+    Result:= Default(TTSNode);
+    if N.IsNull then Exit;
+    if (N.NodeType = 'declType') and SameText(Trim(Txt(N.ChildByField('name'))), AType) then
+    begin
+      for I:= 0 to N.NamedChildCount - 1 do
+      begin
+        C:= N.NamedChild(I);
+        if (C.NodeType = 'type') and (C.NamedChildCount > 0) then C:= C.NamedChild(0);
+        if C.NodeType = 'declClass' then Exit(C);
+      end;
+      Exit;
+    end;
+    for I:= 0 to N.NamedChildCount - 1 do
+    begin
+      Result:= FindClass(N.NamedChild(I), AType);
+      if not Result.IsNull then Exit;
+    end;
+  end;
+
+var
+  TypeName: string;
+  Cls     : TTSNode;
+  I       : Integer;
+begin
+  Result:= False;
+  TypeName:= DeclTypeOf(ANode, ABase);
+  if not IsValidIdent(TypeName) then Exit;
+  Cls:= FindClass(FRoot, TypeName);
+  if Cls.IsNull then Exit;
+  for I:= 0 to Cls.NamedChildCount - 1 do
+    if Cls.NamedChild(I).NodeType = 'typeref' then Exit;
+  Result:= not TRegEx.IsMatch(Txt(Cls), '\b' + TRegEx.Escape(AMember) + '\b', [roIgnoreCase]);
 end;
 
 { `A.p := B.q`: a plain assignment whose both sides are a member access with a simple member name. }
