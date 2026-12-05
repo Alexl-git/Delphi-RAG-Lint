@@ -58,7 +58,7 @@ end;
 procedure CompareRule(pRec: TC4Rec; pFx: TC4Fx; const pDb, pCfg: string; pRule: Integer);
 begin
   var Want: TArray<string>:= TT3s3.Wanted(pFx.P('src'), Rules[pRule]);
-  var Got: TArray<string>:= TT3s3.Found(pFx, ['--db', pDb, '--config', pCfg, '--rule', Rules[pRule]]);
+  var Got: TArray<string>:= TT3s3.Found(pFx, ['--db', pDb, '--config', pCfg, '--rule', Rules[pRule]]);  // dl:ok duplicate-code@38a7 -- REVIEWED 2026-12-05 DTEST3: each twin unit is one self-contained fixture transcribed check for check from its runner, and a lane edits only its own area folder (tests\dltester\README.md, Slicing); the repeated lines are the runners own scratch / index / lint sequence
   var Reg: TArray<string>:= Registered[pRule].Split(['|']);
   pRec.Add(Rules[pRule] + ' has firing controls', (Length(Want) > 0) and (TTwinKit.Join(Want) = TTwinKit.Join(Reg)), 'want=' + TTwinKit.Join(Want) + ' registered=' + TTwinKit.Join(Reg));
   for var W: string in Reg do
@@ -67,7 +67,7 @@ begin
   pRec.Add(Rules[pRule] + ' is silent elsewhere (controls included)', Length(Extra) = 0, TTwinKit.Join(Extra));
 end;
 
-procedure TDLT3s3D2DiAstTest.SetupFixture;
+procedure TDLT3s3D2DiAstTest.SetupFixture;  // dl:ok duplicate-code@c16e -- REVIEWED 2026-12-05 DTEST3: each twin unit is one self-contained fixture transcribed check for check from its runner, and a lane edits only its own area folder (tests\dltester\README.md, Slicing); the repeated lines are the runners own scratch / index / lint sequence
 begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t3s3d2diast');

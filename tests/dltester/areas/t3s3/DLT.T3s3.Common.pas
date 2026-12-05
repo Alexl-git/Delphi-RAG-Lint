@@ -170,7 +170,7 @@ begin
     var Cs: TJSONValue:= J.FindValue('columns');
     if Cs is TJSONArray then
       for var C: TJSONValue in TJSONArray(Cs) do
-        Result.Cols:= Result.Cols + [(if C is TJSONString then C.Value else C4Str(C, 'name'))];
+        Result.Cols:= Result.Cols + [(if C is TJSONString then C.Value else C4Str(C, 'name'))];  // dl:ok duplicate-code@68a4 -- REVIEWED 2026-12-05 DTEST3: the helper mirrors a sibling helper of ANOTHER area (a lane edits only its own area folder, tests\dltester\README.md, Slicing); sharing it would mean editing that area
     var Rs: TJSONValue:= J.FindValue('rows');
     if Rs is TJSONArray then
       for var Rw: TJSONValue in TJSONArray(Rs) do
@@ -239,7 +239,7 @@ class function TT3s3.Wanted(const pDir, pRule: string): TArray<string>;
 begin
   Result:= nil;
   var Files: TArray<string>:= TDirectory.GetFiles(pDir, '*.pas');
-  Files:= Files + TDirectory.GetFiles(pDir, '*.dpr');
+  Files:= Files + TDirectory.GetFiles(pDir, '*.dpr');  // dl:ok duplicate-code@e60d -- REVIEWED 2026-12-05 DTEST3: the helper mirrors a sibling helper of ANOTHER area (a lane edits only its own area folder, tests\dltester\README.md, Slicing); sharing it would mean editing that area
   var Rx: TRegEx:= TRegEx.Create('// FIRE ' + TRegEx.Escape(pRule) + '\b', [roIgnoreCase]);
   var Enc: TEncoding:= TEncoding.GetEncoding(Latin1CodePage);
   try

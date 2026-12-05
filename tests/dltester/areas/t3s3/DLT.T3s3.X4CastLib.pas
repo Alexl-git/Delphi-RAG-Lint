@@ -47,7 +47,7 @@ type
   end;
 
 /// <summary>Spawns `lint --fix --fix-rule redundant-cast` (a plan) against a library and returns the fixed lines (the runner's Plan-Fixes).</summary>
-function PlanFixes(pFx: TC4Fx; const pDb, pLib: string): TFixes;
+function PlanFixes(pFx: TC4Fx; const pDb, pLib: string): TFixes;  // dl:ok duplicate-code@d530 -- REVIEWED 2026-12-05 DTEST3: each twin unit is one self-contained fixture transcribed check for check from its runner, and a lane edits only its own area folder (tests\dltester\README.md, Slicing); the repeated lines are the runners own scratch / index / lint sequence
 begin
   Result.Ok:= False;
   var R: TDLProcResult:= TT3.Go(pFx, ['lint', '--fix', '--fix-rule', 'redundant-cast', '--db', pDb, '--library-db', pLib, '--format', 'json']);
@@ -74,7 +74,7 @@ begin
     var Ix: TDLProcResult:= TT3.Go(Fx, ['index', Fx.P('lib'), '--db', Lib, '--library-db', 'none']);
     FRec.Add('I1 the stand-in library indexes', Ix.ExitCode = 0, 'exit ' + IntToStr(Ix.ExitCode));
     TDirectory.CreateDirectory(Fx.P('p'));
-    TFile.Copy(TDLPaths.Repo(FxRel + 'uX4.pas'), Fx.P('p\uX4.pas'));
+    TFile.Copy(TDLPaths.Repo(FxRel + 'uX4.pas'), Fx.P('p\uX4.pas'));  // dl:ok duplicate-code@7b81 -- REVIEWED 2026-12-05 DTEST3: each twin unit is one self-contained fixture transcribed check for check from its runner, and a lane edits only its own area folder (tests\dltester\README.md, Slicing); the repeated lines are the runners own scratch / index / lint sequence
     var Db: string:= Fx.P('p.sqlite');
     Ix:= TT3.Go(Fx, ['index', Fx.P('p'), '--db', Db, '--library-db', Lib]);
     FRec.Add('I2 the project indexes', Ix.ExitCode = 0, 'exit ' + IntToStr(Ix.ExitCode));
