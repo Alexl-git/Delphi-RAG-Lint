@@ -223,7 +223,7 @@ begin
     'of its own', False));
 end;
 
-class function TV167RCF1Rules.CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>;
+class function TV167RCF1Rules.CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>;  // dl:ok duplicate-code@e8e2 -- REVIEWED 2026-12-05 v167 RC-F1: the per-lane TV151 provider frame (enabled test + parse-cache fetch), same shape in every rule lane; merging lanes is a refactor of its own
 begin
   Result:= nil;
   if not ((SameText(ACtx.NarrowRule, RULE_PASCAL_STYLE_RESULT) or ACtx.Cfg.IsEnabled(RULE_PASCAL_STYLE_RESULT))

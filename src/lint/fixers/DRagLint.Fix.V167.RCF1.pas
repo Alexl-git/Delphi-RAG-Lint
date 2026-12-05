@@ -45,7 +45,7 @@ uses
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.Lint.Autofix
   , DRagLint.Lint.QueryRules
-  , DRagLint.V167.RCF1
+  , DRagLint.V167.RCF1  // dl:unit DRagLint.V167.RCF1 accepted -- the fixer shares the rule id and the X- switch test with its rule unit
   ;
 
 const
