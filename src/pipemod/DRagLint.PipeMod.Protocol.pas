@@ -29,7 +29,7 @@ const
   PM_DEFAULT_MAX_BATCH_BYTES = 8 * 1024 * 1024;
   /// <summary>Default largest BLOB / memo value that travels inside its row (3.4).</summary>
   PM_DEFAULT_INLINE_BLOB = 65536;
-  /// <summary>Largest payload data of one B frame (1 MiB, 3.4).</summary>
+  /// <summary>Largest B frame payload, its 9-byte header included (1 MiB = the smallest max_frame, 3.2 / 3.4).</summary>
   PM_BLOB_CHUNK = 1024 * 1024;
 
   { ---- message names (the "t" key) ---- }
