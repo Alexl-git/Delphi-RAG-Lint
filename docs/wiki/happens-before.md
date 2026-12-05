@@ -273,5 +273,3 @@ One line:
   0 = none) the wall clock; an answer stopped by either carries the limit `budget` and is never
   `YES` or `NO` because of it.
 * On demand only: the verb is not part of `lint-all`.
-
-Guards: `tests\autotest\run_v156_HB4.ps1`, `tests\autotest\run_v156_HB5.ps1`.

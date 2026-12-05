@@ -66,6 +66,6 @@ source that reaches it adds the line `capped` (`"capped":true`): the list may be
 | 1 | the index is missing or cannot be read, or the sqlite3.dll has no FTS5 trigram search |
 | 2 | neither `--db` nor `--project` |
 
-Tests: `tests\autotest\run_v161_FIBINV.ps1` (classifier unit tests K1-K7 and the verb on the fixture
+Tests (classifier unit tests K1-K7 and the verb on the fixture
 `tests\fixtures\v161\FIBINV`: one reader per class, a mention only with `--all`, a clean unit never listed, the index
 unchanged).

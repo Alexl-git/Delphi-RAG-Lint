@@ -38,7 +38,7 @@ as a class, interface or record and not as a unit) is drift: the fix moves it
 to its own `<para>Used in classes: ...</para>` line, written directly after
 `Used in units:`. The engine never renders that line itself; it keeps it on
 every regeneration, and doc-drift never calls it out of date. A name the index
-cannot see stays in `Used in units:`. (Backlog X-24, owner ruling 2026-10-25.)
+cannot see stays in `Used in units:`.
 
 ## Reaching it in the IDE
 No IDE surface -- this is a CLI-only feature.

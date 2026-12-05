@@ -18,7 +18,7 @@ A unit fires when ALL of these hold:
 The finding sits on the unit's `unit` line. It means: the unit is compiled in, but nothing can reach
 it. Remove it from the project, or wire it in.
 
-### Exemptions (owner ruling B9e)
+### Exemptions
 
 | Unit | Result |
 |---|---|
@@ -50,7 +50,7 @@ path: `Found at <path>, outside the project roots.`
 
 Without `--project` nothing changes: that run already hands the rule every indexed file.
 
-### Library / third-party roots are left out (1.52.2, owner ruling Q5)
+### Library / third-party roots are left out (1.52.2)
 
 The rule covers the WHOLE compile closure -- own roots, shared folders, units reached only
 transitively -- minus the library / third-party roots. Those are the same folders
@@ -71,13 +71,13 @@ library, and both go quiet).
 | `UShared` | `..\shared`, on the search path, not a library folder | reported once, on the `.dpr` |
 | `UVendor` | `..\vendor`, listed in the manifest Library `"include"` | **not reported** |
 
-Guard: `tests\autotest\run_v1522_Q5_unit_not_in_dpr_closure.ps1` (positive control: the same run
-without the `"include"` reports `UVendor`). The owner confirmed this behaviour as INBOX-151 #5 (2026-12-04);
-since 1.67 the guard also pins the other surfaces with a manifest that names the project: `lint-all --db`
-WITHOUT `--project` (project inferred from the DB), `lint --project` (the project-level run) and the
-`index --project` report each name `UShared` once and never `UVendor`.
+Tested with a positive control (the same run
+without the `"include"` reports `UVendor`). The owner confirmed this behaviour (2026-12-04); since 1.67 the test
+also pins the other surfaces with a manifest that names the project: `lint-all --db` WITHOUT `--project` (project
+inferred from the DB), `lint --project` (the project-level run) and the `index --project` report each name
+`UShared` once and never `UVendor`.
 
 ## Tests
 
-`tests\autotest\run_v152_PROJ2.ps1` over the fixture `tests\lint\unit-used-by-no-unit\` (`app\` is the
+Tested over the fixture `tests\lint\unit-used-by-no-unit\` (`app\` is the
 project root, `shared\` sits outside it). Positive controls: `--disable` of each rule silences it.

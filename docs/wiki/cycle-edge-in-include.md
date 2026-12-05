@@ -38,4 +38,4 @@ An include shared by several units of the cycle gets one finding per host, and t
 A `dl:ok cycle-edge-in-include@<hash>` marker goes on the host's `{$I}` line, the line the finding is anchored at. Nothing in the include file changes.
 
 ## Why drag-lint never edits an include
-An include is shared text: one `.inc` can be pulled into several units, in different configurations, and an edit made from one host cannot be proven to leave the others compiling (ruling N-06 A5). `cycles --plan` still prints the step; this rule is the reminder that the step is yours to take by hand. See [the cycles --fix plan](Circular-Uses-Report-cycles-fix-plan).
+An include is shared text: one `.inc` can be pulled into several units, in different configurations, and an edit made from one host cannot be proven to leave the others compiling. `cycles --plan` still prints the step; this rule is the reminder that the step is yours to take by hand. See [the cycles --fix plan](Circular-Uses-Report-cycles-fix-plan).

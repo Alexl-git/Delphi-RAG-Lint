@@ -1,6 +1,6 @@
 # Smell rules and the repair-time estimate (`data-clump`, `speculative-generality`, lint-all repair time)
 
-Two rules promoted from sections of the `metrics` verb, and one summary line of `lint-all` (1.62, lane Q2RULES, gap-plan rows G-58, G-59, G-52). Both rules are project-wide, severity `hint`, and OFF by default (owner ruling Q162-7: smells ship OFF).
+Two rules promoted from sections of the `metrics` verb, and one summary line of `lint-all` (1.62). Both rules are project-wide, severity `hint`, and OFF by default (smell rules ship OFF).
 
 ## Running them
 ```
@@ -32,8 +32,8 @@ lint-all: estimated repair time ~35 min over 3 finding(s); largest share 20 min 
 ```
 The number is the sum, over the findings of the run, of a minutes-per-finding table (`DRagLint.Lint.RepairTime`): an entry per common rule (1 minute for an unused unit in `uses`, 5 for a missing doc comment, 20 for a god class), and for a rule without an entry a default by severity (error 15, warning 5, info 2, hint 2). The constants are estimates a developer would give for reading, deciding and fixing ONE finding -- a planning aid, never a measurement, and the line says so. No findings (or all of zero estimate) print no line.
 
-## Retired: G-65
-G-65 (`stat-gated-destructive`, pattern 3) is retired for good (owner ruling Q162-7, 2026-11-30): the measured population was 0 (`PLAN-stat-gated-pattern-3.md`, 2026-08-30: "RETIRE IT"). Nothing is built; the gap-report row, the gap-wave plan rows and any backlog or INBOX row are closed as retired, and no registry entry exists for it.
+## Retired: stat-gated-destructive
+`stat-gated-destructive` (pattern 3) is retired for good: the measured population was 0, so nothing is built and no registry entry exists for it.
 
 ## Tests
 `tests\autotest\run_q2rules.ps1` -- positive fixtures (`uClumpPos.pas`, `uSpecPos.pas`) and negative fixtures (`uClumpNeg.pas`, `uSpecNeg.pas`) under `tests\lint-project\q2rules\`; the positive-control runs fail on an engine where the rule is missing or off.

@@ -36,7 +36,6 @@ Without `--project` (or with one that is not an existing `.dproj`) nothing build
 A **naming rename** (the casing and prefix fixes, which rewrite a declaration and every use) is gated even with
 `--no-compile-gate`; stderr says
 `naming renames are written through the compile gate of <X.dproj> even with --no-compile-gate`. Guard: `tests\autotest\run_naming_fix_gate.ps1`.
-Guard for the default, the messages and the diff: `tests\autotest\run_v151_GATE_compile_gate.ps1`.
 
 ## Build proof (1.66)
 
@@ -54,7 +53,6 @@ that does not compile at all. Since 1.66 every gated verb (this one, `extract-me
 The lines come out again before the run ends; the proof hints are never counted in the build 2 line or reported as
 new. `.dfm`, `.inc` and other non-source files carry no proof (an `.inc`'s includer may switch hints off). Since
 every gate build forces `DCC_Hints=true`, a project that hides hints now sees them counted in builds 1 and 2 alike.
-Guard: `tests\autotest\run_v166_GATE_A_proof.ps1`.
 
 ## Example
 

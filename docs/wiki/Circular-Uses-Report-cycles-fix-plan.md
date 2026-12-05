@@ -76,7 +76,7 @@ byte for byte what `--no-hub-surface` prints.
 * `--no-hub-surface`: the planner's own plan for every group.
 * `--hub-surface`: R3 by name. It also shows R3 for a group it cannot break (with what keeps the group)
   and one note per group it refuses.
-* Since 1.52 (owner ruling B9b) the same default holds for writing (`--plan --apply`), for `cycles --fix`
+* Since 1.52 the same default holds for writing (`--plan --apply`), for `cycles --fix`
   and for the `--causes --format json` fix object: R3 for a group it predicts to break, the planner for
   every other group, byte for byte what `--no-hub-surface` gives. Without `--cycle` / `--unit`, `--fix`
   and `--plan --apply` take the first group R3 breaks. `--no-hub-surface` restores the old default
@@ -152,7 +152,7 @@ nothing. A `--shadow-out` dir is never deleted. In the JSON, `shadow_kept` says 
 still exists after the run.
 
 **Apply.** `--apply` runs the same plan, then:
-1. the baseline build must pass (else `dirty-baseline`, nothing written) -- except a baseline whose ONLY error is an `F2047 Circular unit reference` on a unit of the Part A group being fixed (owner ruling 2026-10-25): the plan is made anyway, `baseline.status` is `f2047-in-group`, and the build after the edit is the only proof;
+1. the baseline build must pass (else `dirty-baseline`, nothing written) -- except a baseline whose ONLY error is an `F2047 Circular unit reference` on a unit of the Part A group being fixed: the plan is made anyway, `baseline.status` is `f2047-in-group`, and the build after the edit is the only proof;
 2. every file it touches is backed up as `<file>.BCK<n>` (the lowest free n) plus a
    `recovery.txt`, unless `--no-backup`;
 3. the edits are written and the project is built in place; one bounded repair (R4: a cast
@@ -416,7 +416,7 @@ class when it covers every use, but the base class is sound in every case the wh
 
 With the flag a field in the published section, or an unlabelled one, is refused when the consumer would pull it: a `.dfm` streams into it. A library property written through the slot, a temporary, `L.Extract` and `L.First` stay refused.
 
-A lifted site is not a cut cycle. On a hub-shaped group (N units read the hub form's global, the hub creates them all) the interface `uses` edges go and the implementation cycle stays, so count sites planned, sites applied and compiled, and cycles cut separately. A data module gets a new ancestor without a `.dfm`: it loads at run time (the guard runs it); opening it in the form designer is not proved. Design and measurements: `docs\superpowers\specs\2026-11-06-ctorinv-loader.md`.
+A lifted site is not a cut cycle. On a hub-shaped group (N units read the hub form's global, the hub creates them all) the interface `uses` edges go and the implementation cycle stays, so count sites planned, sites applied and compiled, and cycles cut separately. A data module gets a new ancestor without a `.dfm`: it loads at run time (the guard runs it); opening it in the form designer is not proved.
 
 ### A library member through a `with` body or a cast (R2, since 1.43)
 
@@ -467,7 +467,7 @@ leaf + interface name.
 
 ### What the fix handles when names or call shapes already exist
 
-These cases used to refuse and are now applied (lane CYC-C), or are predicted the same way by `--plan` (CYC-B):
+These cases used to refuse and are now applied, or are predicted the same way by `--plan`:
 
 * **Names already in the leaf (routine-call inversion).** If the leaf unit already declares the pointer
   names, identical `T<Routine>Ptr` / `<Routine>Ptr` text is reused and nothing is inserted; different text gets

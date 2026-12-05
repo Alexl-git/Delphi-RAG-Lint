@@ -9,7 +9,7 @@ drag-lint lint <unit.pas> --rule <id>                      per-file rules
 drag-lint lint-all --db <project.sqlite> --rule <id>       project-wide rules (and every per-file rule over the project)
 ```
 
-## Research rules (lane RC-E) -- all OFF
+## Research rules -- all OFF
 
 | rule | category | severity | CWE | what it reports |
 |---|---|---|---|---|
@@ -22,11 +22,10 @@ drag-lint lint-all --db <project.sqlite> --rule <id>       project-wide rules (a
 | `oncalcfields-sets-datafield` | firedac | warning | - | an OnCalcFields handler assigns a persistent data field (reads the .dfm beside the unit) |
 | `onchange-assigns-own-control` | bug-patterns | warning | - | an OnChange-style handler assigns its own control without a compare-first guard (reads the .dfm beside the unit) |
 
-Fixtures with a hit and a non-hit for each: `tests\fixtures\v166\rce1`, `tests\fixtures\v166\rce2`
-(runners `tests\autotest\run_v166_RCE1.ps1`, `run_v166_RCE2.ps1`). `stream-position-not-reset` has a manual-only,
+Each rule is tested on a fixture with a hit and a non-hit. `stream-position-not-reset` has a manual-only,
 risky fixer (`lint --fix --fix-rule stream-position-not-reset`).
 
-## Rule reserve (lane R4)
+## Rule reserve
 
 | rule | category | severity | default | scope | what it reports |
 |---|---|---|---|---|---|
@@ -39,10 +38,10 @@ risky fixer (`lint --fix --fix-rule stream-position-not-reset`).
 | `fixed-cipher-iv` | security | warning | ON | file | a constant initialisation vector (CWE-329) |
 | `cookie-without-secure` | security | warning | ON | file | a cookie created without Secure / HttpOnly (CWE-614, CWE-1004) |
 
-The two DI rules are also on the [di-container-rules](di-container-rules.md) page. Runner:
-`tests\autotest\run_v166_R4_rules.ps1`. Measured on copies of the ORM3 SERVER / CLIENT indexes: the ON rules found 0.
+The two DI rules are also on the [di-container-rules](di-container-rules.md) page. Measured on copies
+of a large application's server and client indexes: the ON rules found 0.
 
-## Variant records (lane R5)
+## Variant records
 
 | rule | category | severity | default | what it reports |
 |---|---|---|---|---|

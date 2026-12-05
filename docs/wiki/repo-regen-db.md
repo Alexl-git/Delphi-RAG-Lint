@@ -176,9 +176,6 @@ plan reported as left out. The refusals (existing target, source as target, `--d
 * `tests\autotest\run_fieldrepo_regen_verify.ps1` -- RegenVerifyTests: the pure comparison; live on embedded Firebird 4:
   source -> plan -> a target built from the plan files -> verify 0 findings; positive controls (changed row, dropped
   index, dropped trigger, lower generator, duplicate row in a keyless table) each FOUND; the CLI verbs end to end.
-* `tests\autotest\run_regen_verify_exit_codes.ps1` -- regen-verify exits 2 with a reason for a missing database.
-* `tests\autotest\run_v165_RG_B.ps1` -- regen-build (`tests\fieldrepo\regen\build\RegenBuildTests.dpr`): pure plan
-  reader, pump, refusals, journal; live build on embedded FB4 with exact row counts, two positive controls, --discard,
-  drop-column, seed, ARRAY refusal, INTEG_n, charset.
-* `tests\autotest\run_v166_RG_C_legacy.ps1` -- legacy UDFs, orphaned grants, USAGE on domains, zero-length BLOBs,
-  SQL dialect 1 refusals.
+* regen-verify exits 2 with a reason for a missing database.
+* regen-build (`tests\fieldrepo\regen\build\RegenBuildTests.dpr`): pure plan reader, pump, refusals, journal; live build on embedded FB4 with exact row counts, two positive controls, --discard, drop-column, seed, ARRAY refusal, INTEG_n, charset.
+* legacy databases (1.66): legacy UDFs, orphaned grants, USAGE on domains, zero-length BLOBs, SQL dialect 1 refusals.

@@ -2,7 +2,7 @@
 
 One `dl:ok` marker on an enum TYPE declaration reviews every finding of that
 rule for that type -- every unused value, every hard-coded ordinal cast -- in
-any unit. Owner rule, 2026-10-28 (lane ENUMRULES, 1.38).
+any unit. Since 1.38.
 
 ## When to reach for it
 

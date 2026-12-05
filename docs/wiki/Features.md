@@ -248,7 +248,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [lint-project](lint-project) | `lint-project`; drag-lint > Code Quality > Project Structure Rules (god-class, layering...)... |  |
 | [lint-tree](lint-tree) | `lint-tree` |  |
 | [Lock order inversion rule](v156-lock-order-rule) | `lint-all` |  |
-| [member-could-be-private lint rule (lane ATLB)](v152-atlb-rules) | `lint-all` |  |
+| [member-could-be-private lint rule](v152-atlb-rules) | `lint-all` |  |
 | [Memory and string-pointer lint rules (PChar, raw memory, leaks, byte counts)](memory-string-pointer-rules) | `lint-all` |  |
 | [New findings only (Structure form)](Structure-New-Only) | drag-lint > Show Structure |  |
 | [Object-model lint rules (Equals/hash, events, GUIDs, exports)](object-model-rules) | `lint-all` |  |

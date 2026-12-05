@@ -61,6 +61,6 @@ with `--table`). `--server-unit` is refused with `--tables`.
 
 ## Tests
 
-`tests\autotest\run_v163_LK_PROOF.ps1` (fixture `tests\fixtures\fieldrepo\lookupsrc\index-v163`): each case with its
+A regression test (fixture `tests\fixtures\fieldrepo\lookupsrc\index-v163`): each case with its
 negative twin, the same fixture indexed by a pre-1.63 engine (`-OldEngine`) and behind a closed version gate, the
 route proof on fixture server units, and the no-index golden against 1.62.0-alpha.

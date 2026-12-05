@@ -1,6 +1,6 @@
 # Lint rules new in 1.65
 
-1.65 adds 33 lint rules to the catalog. Rules that are ON by default were measured on ORM3 CLIENT, YADF and Loader copies before release: none of them reported anything there. Rules that are OFF need `--enable <id>` or `"enabled"` in drag-lint-lint.json. `drag-lint rules --json` is the authoritative list.
+1.65 adds 33 lint rules to the catalog. Rules that are ON by default were measured on copies of a large client application, YADF and a data loader before release: none of them reported anything there. Rules that are OFF need `--enable <id>` or `"enabled"` in drag-lint-lint.json. `drag-lint rules --json` is the authoritative list.
 
 ## Bug patterns (research wave, RC-A .. RC-D)
 

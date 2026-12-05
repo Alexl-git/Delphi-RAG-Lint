@@ -75,6 +75,6 @@ if LocateEnumvaluesRow(dm, 'COLOR', 1) then
 
 * The finder is a linear search over the array (no index); fine for registry-sized tables.
 * One table per unit. Several tables in one unit: `repo gen-const --table A,B` (no finders).
-* Tested by `tests\autotest\run_v163_RG_FIB_consumer.ps1`: both modes for all four tables compiled with dcc32 and
+* Tested: both modes for all four tables compiled with dcc32 and
   dcc64 and run against `tests\fieldrepo\v163\rg-fib\fib8.dlrepo.txt`, plus a live `import-fb` through a private
   embedded Firebird 4.

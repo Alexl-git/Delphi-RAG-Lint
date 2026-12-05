@@ -1,6 +1,6 @@
 # Enum helper generator: `repo enum-gen`
 
-Since 1.64.0-alpha. ORM3 enum tool: turns the closed code sets that `repo enum-candidates` finds into Delphi
+Since 1.64.0-alpha. Enum tool: turns the closed code sets that `repo enum-candidates` finds into Delphi
 enum types with record helpers, plus DUnitX round-trip tests. Read only on every input; it writes only the unit
 you name and its Tests unit.
 
@@ -30,7 +30,7 @@ Per accepted candidate, in one unit:
   caption of the code, else the code text.
 * **Out of range raises.** `FromByte` / `FromInteger` / `FromString` raise `EEnumRange` (declared once in the
   unit) for a filler, `_Undefined` or a value past the last member; `TryFrom*` return False. Nothing maps to
-  `Low(T)` (owner rule: a value outside the enum is a bug). Database values outside the code set are listed in
+  `Low(T)` (a value outside the enum is a bug). Database values outside the code set are listed in
   the report (`OUT OF SET in the database (a bug, not added): Z=1`), never added to the enum.
 * `<Unit>Tests.pas`: per enum a DUnitX fixture: byte / integer round trip, text round trip, fillers invalid,
   out of range raises, and a `TComponent` stream round trip (`WriteComponent` / `ReadComponent` of a published
@@ -50,5 +50,5 @@ Not decided here (open owner questions): per-enum range / undefined / policy met
 enums, and the parameter name (`pValue` is used, the project rule).
 
 Source: `src\sql\DRagLint.FieldRepo.EnumGen.pas` (pure), `src\cli\DRagLint.CLI.RepoEnumGen.pas`.
-Test: `tests\autotest\run_v164_enumgen.ps1` (compiles the generator, compiles the GENERATED unit with its
-generated DUnitX tests and runs them).
+The test compiles the generator, compiles the GENERATED unit with its
+generated DUnitX tests and runs them.

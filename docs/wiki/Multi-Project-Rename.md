@@ -54,7 +54,7 @@ Right-click a naming finding in the Structure form and choose "Fix it".
 2. If the unit has two or more owners, a confirmation opens:
    * the rename (`Rename Lot_Notes -> LotNotes in BASICS.PAS?`);
    * every owning project with its index state and how many references it
-     holds (`DMTEST -- index fresh, 1 reference(s)`);
+     holds (`MyAppTests -- index fresh, 1 reference(s)`);
    * what will NOT be renamed, if anything;
    * when any owner is stale: `<N> project index(es) are stale and will be reindexed before writing -- this can take several minutes.`;
    * the note that only projects with a drag-lint index were checked, naming
@@ -76,7 +76,7 @@ Right-click a naming finding in the Structure form and choose "Fix it".
 
 A Fix it is ALL OR NOTHING: if any owner cannot take the rename, nothing is
 written and the Diagnostics root row says why, e.g.
-`rename refused -- project DMTEST: name LotNotes already declared in uLots`.
+`rename refused -- project MyAppTests: name LotNotes already declared in uLots`.
 
 ## In the IDE: Fix all in unit
 
@@ -139,10 +139,10 @@ carries the plan:
 
 ```
 rename-owners: 4 of 37 indexes
-rename-project: Micronite2027 index=fresh
-rename-project: DMTEST index=stale (2 changed file(s))
-rename-target: L48 Lot_Notes -> LotNotes apply Micronite2027=3 DMTEST=1
-rename-target: L52 Other_X -> ? dropped project DMTEST: name OtherX already declared in uFoo
+rename-project: MyApp index=fresh
+rename-project: MyAppTests index=stale (2 changed file(s))
+rename-target: L48 Lot_Notes -> LotNotes apply MyApp=3 MyAppTests=1
+rename-target: L52 Other_X -> ? dropped project MyAppTests: name OtherX already declared in uFoo
 rename-unindexed: TEST_Foo (C:\Projects\...\_D-RAG\TEST_Foo.sqlite)
 ```
 
@@ -175,6 +175,6 @@ stderr) and each finding gains `projects` (`name`, `index`, `refs`) and
 * A stale owner is reindexed automatically with `index --project` -- by the
   APPLY only, never the preview (only the changed files are re-parsed, but the
   resolve stages run over the whole project: measured 2026-10-14 on copies,
-  MicroniteMW1Service ~69 s with 2 of 471 files changed, TEST_uSetupDefaultsFrm ~11 s with 1 of 38).
+  a 471-file server project ~69 s with 2 files changed, a 38-file test project ~11 s with 1 changed).
 
 See also: [Fix it](Fix-it), [Fix all in unit](Fix-all-in-unit).

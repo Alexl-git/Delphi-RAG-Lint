@@ -1,6 +1,6 @@
 # Enum columns to D_BYTETAG: `repo alter-table --to-bytetag`
 
-Since 1.65.0-alpha. ORM3 enum tool E3: plans the move of CHAR(1) / VARCHAR(1) / SMALLINT / INTEGER enum columns
+Since 1.65.0-alpha. Enum tool: plans the move of CHAR(1) / VARCHAR(1) / SMALLINT / INTEGER enum columns
 to the byte domain `D_BYTETAG` (`BINARY(1)`) and writes it as **reviewable isql scripts**. drag-lint never runs
 them: this mode opens no database and refuses `--apply` and `--connection`.
 
@@ -53,4 +53,3 @@ that a key, index, view, procedure or trigger uses (RDB$DEPENDENCIES). The ORM u
 `repo update-orm` / `repo enum-gen` follow (E2b).
 
 Source: `src\sql\DRagLint.FieldRepo.EnumAlter.pas` (pure), `src\cli\DRagLint.CLI.RepoAlter.pas`.
-Test: `tests\autotest\run_v165_ORMTC_enum_bytetag.ps1` (the planner harness, then the verb on the fixture).

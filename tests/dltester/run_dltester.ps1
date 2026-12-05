@@ -1,12 +1,28 @@
 <#
   run_dltester.ps1 -- battery adapter for the Delphi tester exes (PLAN-DTEST 3.4 phase 1).
 
-  Runs ONE DLTesterN.exe shard (a DUnitX category or fixture filter), reads its NUnit XML
-  and prints one line per test in the battery's own shape:
+  Runs a DLTesterN.exe, reads its NUnit XML and prints one line per test in the battery's own shape:
       [PASS] <Fixture>.<Test>
       [FAIL] <Fixture>.<Test>  <message>
   then `DLTESTER <Tester> shard=<filter> tests=<n> pass=<p> fail=<f> seconds=<s>` and PASS / FAIL.
   Exit: 0 all passed, 1 a test failed or errored, 2 the exe is missing / crashed / wrote no XML.
+
+  TWO MODES.
+  * FILTERED (-Include and/or -Run given): ONE process, one shard -- the original behaviour, unchanged.
+  * SHARDED (neither given -- what the battery runs): one DLTester process per DUnitX category
+    ([Category('x')] attributes under tests\dltester\areas\**\*.pas), at most -ShardJobs in flight,
+    each with its own XML / console log / work folder and the -TimeoutMin cap, plus ONE catch-all
+    shard `--exclude:<every category>` for tests without a category. A single serial process needs
+    ~43 min (DLTester1, 9082 tests), over the per-process cap and the battery's runner budget.
+    Output: the same [PASS]/[FAIL] lines, one `DLTESTER <Tester> shard=<cat> ...` line per shard
+    (printed when the shard ends), then `DLTESTER <Tester> shard=all tests= pass= fail= seconds=`
+    (wall clock) and PASS / FAIL. Exit = the worst shard code (2 > 1 > 0). A shard that selects 0
+    tests is NOT an error when sharding (a category in a unit the tester does not link); only a
+    total of 0 is. Category hygplant is a shard like the others: unfiltered runs always included it
+    and it is inert unless DLTESTER_PLANT_LEAK / DLTESTER_HYG_SLOW_MS is set.
+    Concurrency: DLT.Results appends under a file lock (rotation race tolerated), DLT.Temp roots
+    are per run id (yyyymmdd-hhnnss-<pid>) and the stale sweep touches dead pids only, the status
+    pipe is per pid -- so the shards share DLTESTER_RESULTS / DLTESTER_TEMP safely.
 
   BUILD ONCE, RUN MANY: shards of the same tester run in parallel, so they must not build.
   The battery's prepare step runs build_dltester.ps1 once; each shard runs with -NoBuild.
@@ -14,9 +30,14 @@
 
   Usage:
     pwsh -File tests\dltester\run_dltester.ps1 [-Tester DLTester1] [-Include selftest,ported] [-Run DLT.Ported.DocCap] [-Exe <drag-lint.exe>] [-NoBuild]
-  -Include : DUnitX categories (comma list); default = every test of the tester.
-  -Run     : fixture / test names (DUnitX --run), e.g. a unit name or Unit.TClass.Test.
-  -Exe     : the black-box engine for process-route tests (sets DLTESTER_ENGINE_EXE).
+    pwsh -File tests\dltester\run_dltester.ps1 -PlanOnly                      # the shard plan, nothing runs, exit 0
+    pwsh -File tests\dltester\run_dltester.ps1 -NoBuild -ShardJobs 4 -Categories selftest,ported
+  -Include   : DUnitX categories (comma list), ONE process; default = sharded run of every test.
+  -Run       : fixture / test names (DUnitX --run), ONE process, e.g. a unit name or Unit.TClass.Test.
+  -Exe       : the black-box engine for process-route tests (sets DLTESTER_ENGINE_EXE).
+  -ShardJobs : sharded mode only: shard processes in flight at once (default 4).
+  -Categories: sharded mode only: comma list; shard just these categories, no catch-all.
+  -PlanOnly  : print the shard plan (`PLAN shard=<name> argv=<DUnitX filter>`) and exit 0; does not build or run.
 #>
 [CmdletBinding()]
 param(
@@ -25,11 +46,83 @@ param(
   [string] $Run     = '',
   [string] $Exe     = '',
   [switch] $NoBuild,
-  [int]    $TimeoutMin = 30
+  [int]    $TimeoutMin = 30,
+  [int]    $ShardJobs  = 4,
+  [string] $Categories = '',
+  [switch] $PlanOnly
 )
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $testerExe = Join-Path $PSScriptRoot "Win64\Debug\$Tester.exe"
+
+# Category name -> number of [Category('x')] attributes (a fixture-count proxy that orders the plan).
+function Get-DltCategoryCounts([string]$pAreasDir) {
+  $count = @{}
+  foreach ($f in Get-ChildItem -LiteralPath $pAreasDir -Recurse -Filter *.pas) {
+    foreach ($line in [IO.File]::ReadAllLines($f.FullName)) {
+      $t = $line.Trim()
+      if ($t.StartsWith('//') -or $t.StartsWith('{') -or $t.StartsWith('(*')) { continue }
+      foreach ($m in [regex]::Matches($t, "\[\s*Category\s*\(\s*'([^']+)'\s*\)\s*\]")) {
+        foreach ($c in ($m.Groups[1].Value -split '[,;]')) {
+          $c = $c.Trim()
+          if ($c -ne '') { $count[$c] = 1 + [int]$count[$c] }
+        }
+      }
+    }
+  }
+  return $count
+}
+
+function New-Shard([string]$pName, [string[]]$pArgv) {
+  return [pscustomobject]@{ Name = $pName; Argv = $pArgv; Dir = ''; Xml = ''; Log = ''; Sw = $null; P = $null }
+}
+
+# Prints one line per test-case of a DUnitX NUnit XML, returns the pass / fail counts.
+function Write-TestCases($pDoc) {
+  $pass = 0; $fail = 0
+  foreach ($tc in @($pDoc.SelectNodes('//test-case'))) {
+    $suite = $tc.SelectSingleNode('ancestor::test-suite[1]')
+    $name = if ($suite -and ([string]$tc.name -notlike "$($suite.name).*")) { "$($suite.name).$($tc.name)" } else { [string]$tc.name }
+    $res = [string]$tc.result
+    $ok = ($res -eq 'Success') -or ($tc.success -eq 'True')
+    if ($ok) { $pass++; Write-Host "[PASS] $name" -ForegroundColor Green }
+    else {
+      $fail++
+      $msg = [string]$tc.SelectSingleNode('.//message').InnerText
+      Write-Host ("[FAIL] {0}  {1}: {2}" -f $name, $res, ($msg -replace '\s+', ' ')) -ForegroundColor Red
+    }
+  }
+  return [pscustomobject]@{ Pass = $pass; Fail = $fail }
+}
+
+# --- the shard plan ---
+$sharded = (-not $Include) -and (-not $Run)
+$plan = @()
+if ($sharded) {
+  $counts = Get-DltCategoryCounts (Join-Path $PSScriptRoot 'areas')
+  if ($counts.Count -eq 0) { Write-Host "FATAL: no [Category('x')] attribute found under $PSScriptRoot\areas" -ForegroundColor Red; exit 2 }
+  $all = @($counts.Keys | Sort-Object @{ Expression = { -$counts[$_] } }, @{ Expression = { $_ } })
+  $want = @($Categories -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ -ne '' })
+  if ($want.Count -gt 0) {
+    $unknown = @($want | Where-Object { $all -notcontains $_ })
+    if ($unknown.Count -gt 0) { Write-Host "FATAL: unknown category: $($unknown -join ', ') (known: $($all -join ', '))" -ForegroundColor Red; exit 2 }
+    foreach ($c in $want) { $plan += New-Shard $c @("--include:$c") }
+  } else {
+    foreach ($c in $all) { $plan += New-Shard $c @("--include:$c") }
+    $plan += New-Shard 'uncategorised' @("--exclude:$($all -join ',')")
+  }
+} else {
+  $argv1 = @()
+  if ($Include) { $argv1 += "--include:$Include" }
+  if ($Run)     { $argv1 += "--run:$Run" }
+  $plan += New-Shard $(if ($Include) { $Include } else { $Run }) $argv1
+}
+if ($PlanOnly) {
+  Write-Host ("DLTESTER {0} plan shards={1} jobs={2}" -f $Tester, $plan.Count, $(if ($sharded) { $ShardJobs } else { 1 }))
+  foreach ($s in $plan) { Write-Host ("PLAN shard={0} argv={1}" -f $s.Name, ($s.Argv -join ' ')) }
+  exit 0
+}
+
 if (-not $NoBuild) {
   & pwsh -NoProfile -File (Join-Path $PSScriptRoot 'build_dltester.ps1') -Tester $Tester -Repo $repo
   if ($LASTEXITCODE -ne 0) { Write-Host "FATAL: $Tester did not build" -ForegroundColor Red; exit 2 }
@@ -40,12 +133,82 @@ if ($Exe) { . (Join-Path $repo 'tests\autotest\lib\HermeticEngine.ps1'); $env:DL
 
 $work = Join-Path ([IO.Path]::GetTempPath()) ("dltester-run-{0}-{1}" -f $PID, [guid]::NewGuid().ToString('N').Substring(0, 8))
 [void][IO.Directory]::CreateDirectory($work)
+
+if ($sharded) {
+  # ---------------- SHARDED: one process per category + the catch-all, ShardJobs in flight ----------------
+  $running = New-Object System.Collections.Generic.List[object]
+  try {
+    if ($ShardJobs -lt 1) { $ShardJobs = 1 }
+    $queue = New-Object System.Collections.Generic.Queue[object]
+    $n = 0
+    foreach ($s in $plan) {
+      $n++
+      $s.Dir = Join-Path $work ('s{0:D2}' -f $n)
+      [void][IO.Directory]::CreateDirectory($s.Dir)
+      $s.Xml = Join-Path $s.Dir 'results.xml'
+      $s.Log = Join-Path $s.Dir 'console.log'
+      $queue.Enqueue($s)
+    }
+    $wall = [Diagnostics.Stopwatch]::StartNew()
+    $tTests = 0; $tPass = 0; $tFail = 0; $worst = 0
+    while ($queue.Count -gt 0 -or $running.Count -gt 0) {
+      while ($queue.Count -gt 0 -and $running.Count -lt $ShardJobs) {
+        $s = $queue.Dequeue()
+        $argv = @('--exitbehavior:Continue', "--xml:$($s.Xml)") + $s.Argv
+        $s.Sw = [Diagnostics.Stopwatch]::StartNew()
+        # Neutral cwd: no drag-lint.json above it.
+        $s.P = Start-Process -FilePath $testerExe -ArgumentList $argv -WorkingDirectory $s.Dir -NoNewWindow -PassThru `
+                 -RedirectStandardOutput $s.Log -RedirectStandardError "$($s.Log).err"
+        $null = $s.P.Handle
+        $running.Add($s)
+      }
+      foreach ($s in $running.ToArray()) {
+        $timedOut = $false
+        if (-not $s.P.WaitForExit(250)) {
+          if ($s.Sw.Elapsed.TotalMinutes -lt $TimeoutMin) { continue }
+          & taskkill.exe /T /F /PID $s.P.Id | Out-Null
+          $timedOut = $true
+        }
+        [void]$running.Remove($s)
+        if ($timedOut) {
+          Write-Host "FATAL: $Tester shard=$($s.Name) exceeded $TimeoutMin min (killed with its tree)" -ForegroundColor Red
+          $worst = 2; continue
+        }
+        $code = $s.P.ExitCode
+        if (-not (Test-Path -LiteralPath $s.Xml)) {
+          Write-Host "FATAL: $Tester shard=$($s.Name) exit=$code wrote no XML" -ForegroundColor Red
+          Get-Content -LiteralPath $s.Log, "$($s.Log).err" -ErrorAction SilentlyContinue | Select-Object -Last 15 | ForEach-Object { Write-Host "  $_" }
+          $worst = 2; continue
+        }
+        [xml]$doc = [IO.File]::ReadAllText($s.Xml)
+        $r = Write-TestCases $doc
+        $st = $r.Pass + $r.Fail
+        Write-Host ("DLTESTER {0} shard={1} tests={2} pass={3} fail={4} seconds={5:N1}" -f $Tester, $s.Name, $st, $r.Pass, $r.Fail, $s.Sw.Elapsed.TotalSeconds)
+        $tTests += $st; $tPass += $r.Pass; $tFail += $r.Fail
+        if (($r.Fail -gt 0) -or ($code -ne 0)) {
+          Write-Host "FAIL: shard '$($s.Name)' (exit=$code fail=$($r.Fail))" -ForegroundColor Red
+          if ($worst -lt 1) { $worst = 1 }
+        }
+      }
+    }
+    Write-Host ("DLTESTER {0} shard=all tests={1} pass={2} fail={3} seconds={4:N1}" -f $Tester, $tTests, $tPass, $tFail, $wall.Elapsed.TotalSeconds)
+    # Positive control: a run that executed nothing is a broken filter, not a pass.
+    if ($tTests -eq 0) { Write-Host "FAIL: shard 'all' selected no test" -ForegroundColor Red; if ($worst -lt 1) { $worst = 1 } }
+    if ($worst -eq 0) { Write-Host 'PASS' -ForegroundColor Green } else { Write-Host 'FAIL' -ForegroundColor Red }
+    exit $worst
+  } finally {
+    foreach ($s in $running.ToArray()) { try { if (-not $s.P.HasExited) { & taskkill.exe /T /F /PID $s.P.Id | Out-Null } } catch { $null = $_ } }
+    if ($env:DL_KEEP_WORKDIR -ne '1') { try { [IO.Directory]::Delete($work, $true) } catch { $null = $_ } }
+  }
+}
+
+# ---------------- FILTERED: one process, one shard (unchanged) ----------------
 try {
   $xml = Join-Path $work 'results.xml'
   $argv = @('--exitbehavior:Continue', "--xml:$xml")
   if ($Include) { $argv += "--include:$Include" }
   if ($Run)     { $argv += "--run:$Run" }
-  $shard = if ($Include) { $Include } elseif ($Run) { $Run } else { 'all' }
+  $shard = if ($Include) { $Include } else { $Run }
   $log = Join-Path $work 'console.log'
   $sw = [Diagnostics.Stopwatch]::StartNew()
   # Neutral cwd: no drag-lint.json above it.
@@ -64,19 +227,8 @@ try {
     exit 2
   }
   [xml]$doc = [IO.File]::ReadAllText($xml)
-  $pass = 0; $fail = 0
-  foreach ($tc in @($doc.SelectNodes('//test-case'))) {
-    $suite = $tc.SelectSingleNode('ancestor::test-suite[1]')
-    $name = if ($suite -and ([string]$tc.name -notlike "$($suite.name).*")) { "$($suite.name).$($tc.name)" } else { [string]$tc.name }
-    $res = [string]$tc.result
-    $ok = ($res -eq 'Success') -or ($tc.success -eq 'True')
-    if ($ok) { $pass++; Write-Host "[PASS] $name" -ForegroundColor Green }
-    else {
-      $fail++
-      $msg = [string]$tc.SelectSingleNode('.//message').InnerText
-      Write-Host ("[FAIL] {0}  {1}: {2}" -f $name, $res, ($msg -replace '\s+', ' ')) -ForegroundColor Red
-    }
-  }
+  $r = Write-TestCases $doc
+  $pass = $r.Pass; $fail = $r.Fail
   $total = $pass + $fail
   Write-Host ("DLTESTER {0} shard={1} tests={2} pass={3} fail={4} seconds={5:N1}" -f $Tester, $shard, $total, $pass, $fail, $sw.Elapsed.TotalSeconds)
   # Positive control: a shard that ran nothing is a broken filter, not a pass.

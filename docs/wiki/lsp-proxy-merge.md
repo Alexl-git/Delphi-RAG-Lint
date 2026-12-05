@@ -100,8 +100,7 @@ proxy still exits with DelphiLSP's code and now also writes one stderr line:
 shutdown request (it crashed or was killed)`. Code `0xFFFFFFFF` (VS Code shows
 `4294967295`) means DelphiLSP was terminated from outside: on 2026-11-21 the
 proxy tests killed every DelphiLSP on the machine, including the one under VS
-Code. Those tests now kill only DelphiLSP processes they started themselves
-(`tests\autotest\run_v1523_PROXY_child_killed.ps1`).
+Code. Those tests now kill only DelphiLSP processes they started themselves.
 
 ## VS Code switch
 

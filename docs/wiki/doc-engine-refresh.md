@@ -20,7 +20,7 @@ Nothing a person wrote disagrees with the code. That is the difference from
 doc (a `<returns>` on a procedure, an `<exception cref>` the routine never
 raises, a code identifier that is gone ...) is wrong.
 
-Why the split: on ORM3 (1.60 FP-NOISE) 10 of 10 sampled `doc-drift` findings
+Why the split: on a large application (measured for 1.60) 10 of 10 sampled `doc-drift` findings
 were stale engine blocks and none came from a code change, so the warning
 drowned the findings a person has to act on.
 
@@ -51,8 +51,7 @@ refreshes a stale facts block, because that finding is now
   `(UCALLER.PAS)`. The renderer prints the file name as the index stored it,
   and that spelling follows the path given to `index`, so it can flip between
   runs. Since 1.61 file names in the block compare case-insensitively.
-- Entry order in an inbound list (`Called from:`, `Used by:` ...), by owner
-  ruling 2026-09-06.
+- Entry order in an inbound list (`Called from:`, `Used by:` ...).
 
 ## Rule ids from the same analysis
 
@@ -65,5 +64,3 @@ refreshes a stale facts block, because that finding is now
 
 `--fix` on any of them regenerates the whole managed comment of that
 declaration once; hand-written prose is kept.
-
-Guard: `tests\autotest\run_v161_docdrift_split.ps1`.

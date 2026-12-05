@@ -20,8 +20,7 @@ own declarations and the well-known VCL class names can decide.
 | `write-only-property` | OFF | hint | a typed property with `write` and no `read` |
 
 The OFF rules are style: opt in with `--rule <id>` or `"enabled"` in the config.
-Defaults were set from a false-positive sample on four real project indexes; the
-counts are in the v151 lane CMP report.
+Defaults were set from a false-positive sample on four real project indexes.
 
 ## Widened: interface-holder-of-non-refcounted
 
@@ -38,7 +37,7 @@ The existing rule now also sees two more shapes:
 `constructor Create(AOwner: TComponent);` without `override` in a component
 descendant is reported by `hides-ancestor-virtual` (and by the compiler as W1010);
 no separate rule is needed. The fixtures `tests\lint\hides-ancestor-virtual-component-ctor.pas`
-and `tests\autotest\run_v151_CMP_store_rules.ps1` (ancestor in another unit) pin it.
+and a regression test (ancestor in another unit) pin it.
 
 ## Examples
 

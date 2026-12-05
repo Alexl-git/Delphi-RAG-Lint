@@ -1,6 +1,6 @@
 # Enum candidates: `repo enum-candidates` and the `used-as-enum` rule
 
-Since 1.64.0-alpha. ORM3 enum tools: find the columns, fields and properties that are really
+Since 1.64.0-alpha. Enum tools: find the columns, fields and properties that are really
 enums -- a CHAR(1) holding 'A' / 'R', a SMALLINT holding 1 / 2 / 3 -- so they can become a Delphi enum
 (and, for a column, the D_BYTETAG domain). Both read only; nothing is written anywhere.
 
@@ -55,7 +55,7 @@ not name), `TEXT:Unit:key` (unresolved). Locals and parameters are left out of t
 Score: closed code set +3 (taint -3, otherwise +1), DFM list +2, byte-sized type +2, name +1, at most 16
 database values +2 (more than 64: -3). high >= 6, medium >= 3, low below; below 2 is not listed.
 
-Owner rule: a database value outside the enum is a bug. It is listed (`OUT OF SET 'Z'=1`), never mapped.
+A database value outside the enum is a bug. It is listed (`OUT OF SET 'Z'=1`), never mapped.
 
 `--connection` refuses OpenMode, CreateDatabase, DropDatabase and ConnectionDef keys before it opens
 anything.
@@ -81,4 +81,3 @@ anything.
 
 Source: `src\sql\DRagLint.FieldRepo.EnumCand.pas` (scan), `...EnumCandReport.pas`, `...EnumCandDb.pas`
 (database), `src\lint\v164\DRagLint.V164.EnumCand.pas` (rule), `src\cli\DRagLint.CLI.RepoEnumCand.pas`.
-Test: `tests\autotest\run_v164_enumcand.ps1`.

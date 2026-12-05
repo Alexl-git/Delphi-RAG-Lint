@@ -47,16 +47,16 @@ Measured 2026-11-04 on 1.42.0-alpha indexes, before the thresholds were fixed:
 
 | Project | Routines with 2+ opaque calls | 3+ and 50% | 3+ and 60% (shipped) | 3+ and 80% | 5+ and 60% |
 |---|---|---:|---:|---:|---:|
-| ORM3 CLIENT | 33 | 17 | 15 | 14 | 9 |
-| ORM3 SERVER | 24 | 10 | 10 | 6 | 5 |
+| Large client application | 33 | 17 | 15 | 14 | 9 |
+| Its application server | 24 | 10 | 10 | 6 | 5 |
 | YADF | 33 | 13 | 12 | 6 | 5 |
 
 These rows predate a last addition to the intrinsic list (file I/O: `Writeln`, `Rewrite`, `CloseFile`). With it, and the shipped thresholds, the final counts are:
 
 | Project | Findings | Opaque calls in them |
 |---|---:|---:|
-| ORM3 CLIENT | 14 | 91 |
-| ORM3 SERVER | 9 | 582 |
+| Large client application | 14 | 91 |
+| Its application server | 9 | 582 |
 | YADF | 12 | 54 |
 | drag-lint engine | 244 | 1879 |
 

@@ -13,7 +13,7 @@ same in every editor window, docked or undocked, and after closing and
 reopening files.
 
 The submenu is **hidden while none of its commands is switched on**: each 1.52
-command ships hidden in its own unit and appears once its lane enables it.
+command ships hidden in its own unit and appears once it is switched on.
 
 ## What is enabled
 
@@ -54,6 +54,3 @@ The feature registry records each visible right-click item as an
 `ide-context` surface with host `Editor` and caption
 made of the submenu name, a greater-than sign and the item caption; `featuregen check` harvests the live captions from
 the command units and fails on an unregistered one.
-
-Test: `tests\autotest\run_v152_PLUGCTX_menu.ps1` (add `-Build` for the Win32 +
-Win64 package builds).

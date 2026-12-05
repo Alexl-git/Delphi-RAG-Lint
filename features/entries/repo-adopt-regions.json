@@ -5,8 +5,8 @@
   "owner": "ENGINE",
   "status": "shipped",
   "since": "1.65.0-alpha",
-  "summary": "Wraps the generated but unmarked code of existing ORM units in hashed DB-RAD A- regions, byte for byte, so the ORM redo can regenerate it",
-  "intro": "Read this before an ORM redo of units that carry few region markers (ORM3 SERVER / CLIENT). Only members that match the generator are marked -- also under six named legacy forms of older generators (T3); hand-edited ones are listed, or marked so they read hand-edited.",
+  "summary": "Wraps the generated but unmarked code of existing ORM units in hashed DB-RAD A- regions, byte for byte, so repo update-orm can regenerate it",
+  "intro": "Read this before you regenerate existing ORM units that carry few region markers. Only members that match the generator are marked -- also under six named legacy forms of older generators; hand-edited ones are listed, or marked so they read hand-edited.",
   "wikiPage": "repo-adopt-regions",
   "surfaces": [
     {

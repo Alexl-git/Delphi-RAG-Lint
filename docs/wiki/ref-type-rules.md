@@ -76,7 +76,7 @@ Library callees are not checked.
 ## `is-never-true`: what can fire in code that compiles
 
 `is-never-true` is a rule (OFF by default) since 1.51; `sealed` is stored in `symbols.directives` since the 1.46
-parse. Measured with dcc64 37.0 (lane R5, 2026-12-04):
+parse. Measured with dcc64 37.0 (2026-12-04):
 
 | shape | compiler | rule |
 |---|---|---|
@@ -85,5 +85,5 @@ parse. Measured with dcc64 37.0 (lane R5, 2026-12-04):
 | `Intf is TSealed`, TSealed does not implement the interface | compiles | fires: the test can never succeed (the real finding) |
 | `Intf is TOpen` (not sealed) | compiles | silent: a descendant may implement it |
 
-Measured: 0 findings on the ORM3 Micronite2027 and M2022 index copies (neither declares a `sealed` class), 0 on the 85
+Measured: 0 findings on two large application index copies (neither declares a `sealed` class), 0 on the 85
 library units that type-test against one of the library's 302 sealed classes. It stays OFF.

@@ -1,6 +1,6 @@
 # RTTI unavailable (`rtti-unavailable`)
 
-Declarations that lose classic (TypInfo / TWriter streaming) or extended (`TRttiContext`) RTTI. Written for generated persistence classes -- ORM3's `COMMON\OBJECTS` units -- that must stay readable by a stream and by a future RTTI-based ORM. OFF by default.
+Declarations that lose classic (TypInfo / TWriter streaming) or extended (`TRttiContext`) RTTI. Written for generated persistence classes -- for example the units of a `COMMON\OBJECTS` folder -- that must stay readable by a stream and by a future RTTI-based ORM. OFF by default.
 
 ## Running it
 ```
@@ -43,4 +43,4 @@ The compiler itself rejects a published FIELD of a type-parameter type (E2217), 
 - Classes: derive from `TPersistent` (or `TInterfacedPersistent`), or declare the class under `{$M+}`.
 
 ## Fixture and guard
-`tests\lint-project\rtti-unavailable\` (the request's snippet plus a clean component unit and a stand-in library) and `run_rtti_unavailable.ps1`; generic types: `tests\autotest\fixtures\v151-RTTI2\generic\` (every construct compiles with dcc64) and `tests\autotest\run_v151_RTTI2_generic.ps1`.
+`tests\lint-project\rtti-unavailable\` (the request's snippet plus a clean component unit and a stand-in library) and `run_rtti_unavailable.ps1`; generic types: `tests\autotest\fixtures\v151-RTTI2\generic\` (every construct compiles with dcc64) and a regression test.

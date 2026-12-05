@@ -111,13 +111,13 @@ site: 3 page(s) written, 6 unchanged, 1 removed; 0 chart(s) laid out, 13 reused
 
 Impact counts reach three calls deep, so a change in WHO calls what (not a doc or a line) can also
 rewrite a page two or three calls away. The result is byte-identical to a fresh run into an empty
-folder (`run_v161_SITE2_depth.ps1` checks exactly that).
+folder (a regression test checks exactly that).
 
 ## Deterministic output
 
 The same index gives the same bytes: pages are read in name order, the charts are laid out
 from DOT text built in that order, and no page holds a time, a run path or a random id. Run it
-twice and compare the folders -- they are identical (the test `run_v160_SITE_site.ps1` does
+twice and compare the folders -- they are identical (a regression test does
 exactly that). A re-published folder therefore only differs where the index differs.
 
 ## Exit codes

@@ -76,9 +76,9 @@ review on the line as for any rule.
 
 ```pascal
 const
-  MSCLIST_DIMABBR_MAXLEN = 35;   // DIMABBR holds 10 -> schema-maxlen-drift
+  CUSTOMERS_CODE_MAXLEN = 35;    // CODE holds 10 -> schema-maxlen-drift
 ...
-  pList.DIMABBR := Copy(pText, 1, MSCLIST_DIMNAME_MAXLEN);   // 35 > 10 -> schema-length-bound
+  pCust.CODE := Copy(pText, 1, CUSTOMERS_NAME_MAXLEN);       // 35 > 10 -> schema-length-bound
   pOrder.NOTE := '123456789012345678901';                    // 21 > 20 -> schema-maxlen-drift
   qryOrders.FieldByName('NOTE').Size := 30;                  // 30 > 20 -> schema-length-bound
 ```

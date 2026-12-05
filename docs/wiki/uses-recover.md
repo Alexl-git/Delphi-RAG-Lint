@@ -6,9 +6,8 @@ headers the vendor ships beside them. A dcc map file of the project, when given,
 those units the linker actually pulled in, and names the linked units no header reaches (the
 library's implementation-only dependencies).
 
-No `.dcu` is ever read (owner ruling x2, 2026-11-08). By default nothing is written: every database is
+No `.dcu` is ever read. By default nothing is written: every database is
 opened read-only. `--apply` (1.49) stores what was recovered in the project index; see below.
-Design: `docs\superpowers\specs\2026-11-08-uses-recover.md`.
 
 ## Running it from the CLI
 
@@ -57,7 +56,7 @@ not current; 3 = unknown flag.
 
 ## Measured (2026-11-08)
 
-The ORM3 CLIENT index (copy) with the Win32 library DB and the EurekaLog, DevExpress and RTL
+A large client application's index (copy) with the Win32 library DB and the EurekaLog, DevExpress and RTL
 header folders: 22 sourceless units used directly (all EurekaLog plus the `WinProcs` / `WinTypes`
 aliases); 20 recovered from headers, 43 more reached through them, 465 edges, in 2.2 s. Without `--project`
 the two aliases stay in `no_header`; with it they classify as `library` (`Winapi.Windows`).
@@ -82,7 +81,7 @@ nothing, and the report reads the same before and after `--apply`.
 Not stored: the map facts, unit aliases (a `uses WinProcs` row stays unbound), and symbols from
 the header's declarations (a later phase). Edges are interface uses only.
 
-Measured 2026-11-09 on an ORM3 CLIENT copy (same header folders, `--project`): 63 header rows, 465`
+Measured 2026-11-09 on the same client copy (same header folders, `--project`): 63 header rows, 465`
 unit_uses` rows, 325 rows bound to a header (25 of them the project's own), in 4 s; `WinProcs` /`
 `WinTypes` classify as `library`. A following `index --resolve-only` kept all 325 bindings and changed`
 no call edge (certain 24953 / ambiguous 4277 identical, same ref and target checksums).

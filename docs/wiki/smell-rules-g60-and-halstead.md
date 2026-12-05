@@ -1,6 +1,6 @@
 # Smell rules G-60 and Halstead / maintainability in `metrics` (G-53)
 
-Three refactoring smells as lint rules, and two new numbers in the `metrics` verb (1.63, lane Q2RULES2, gap-plan rows G-60 and G-53). The rules are per-file, read only the unit's parse tree, have severity `hint`, category `refactoring`, and are OFF by default (owner ruling Q162-7: smells ship OFF).
+Three refactoring smells as lint rules, and two new numbers in the `metrics` verb (1.63). The rules are per-file, read only the unit's parse tree, have severity `hint`, category `refactoring`, and are OFF by default (smell rules ship OFF).
 
 ## Running the rules
 ```
@@ -55,7 +55,7 @@ A constructor or destructor assigning a literal (`FTotal := 0`) is not counted a
 
 Opt-in: without `--halstead` nothing is parsed and the output is the 1.62 one (no Halstead member, no `mi` column). With it, JSON rows gain `halstead_routines`, `halstead_volume`, `halstead_difficulty`, `halstead_effort`, `maintainability`, `maintainability_min` (2 decimals). Above routine level: volume and effort are SUMS, difficulty the MAX, `maintainability` the MEAN and `maintainability_min` the lowest over the measured routines; `halstead_routines` says how many were measured. A routine whose file is gone or no longer has the definition at the indexed line is unmeasured: `halstead_routines` 0 and every other Halstead member `null`. The text output gains an `mi` column and one line under the total: `maintainability index (0..100): mean M, lowest L over N measured routine(s); Halstead volume V`.
 
-Cost, and why it is opt-in: every file with a routine in the selection is parsed once. Measured on a copy of drag-lint's own index (610 files, 605 parsed; median of 5 interleaved runs on a shared machine, lane METRICS-PERF 2026-12-01): plain `metrics` 1.8 s (1.62: 1.9 s); `metrics --halstead` 10.9 s, of which about 5-6 s is the tree-sitter parse and about 2.7 s the token walk. `--in <path prefix>` limits the parse to the selected files.
+Cost, and why it is opt-in: every file with a routine in the selection is parsed once. Measured on a copy of drag-lint's own index (610 files, 605 parsed; median of 5 interleaved runs on a shared machine, 2026-12-01): plain `metrics` 1.8 s (1.62: 1.9 s); `metrics --halstead` 10.9 s, of which about 5-6 s is the tree-sitter parse and about 2.7 s the token walk. `--in <path prefix>` limits the parse to the selected files.
 
 ## Tests
-`tests\autotest\run_v163_q2rules2.ps1` on `tests\fixtures\v163\q2rules2\`: `SmellPos.pas` holds the positive controls (`// FIRE <rule>` lines), `SmellNeg.pas` the near misses of every "not reported" case above, `HalUnit.pas` two routines whose Halstead counts are worked out by hand in the runner. The rule checks fail on an engine without the rules; the metrics checks fail on an engine without G-53 (null counts).
+In the fixture `tests\fixtures\v163\q2rules2\`, `SmellPos.pas` holds the positive controls (`// FIRE <rule>` lines), `SmellNeg.pas` the near misses of every "not reported" case above, `HalUnit.pas` two routines whose Halstead counts are worked out by hand in the runner. The rule checks fail on an engine without the rules; the metrics checks fail on an engine without the new metrics (null counts).

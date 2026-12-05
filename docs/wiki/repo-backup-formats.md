@@ -37,6 +37,6 @@ An unknown value (`--format json`) is refused before anything is written.
 
 ## Proof
 
-`tests\autotest\run_v156_BKZ.ps1` restores each format into a fresh repository and compares the whole text backup of the
+A regression test restores each format into a fresh repository and compares the whole text backup of the
 source and the result (golden and edge fixtures), and refuses a truncated zip, a non-zip, a zip without the marker and a
 zip whose repository entry is not a repository, each with the target unchanged.

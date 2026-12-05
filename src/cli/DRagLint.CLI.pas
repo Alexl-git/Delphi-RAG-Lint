@@ -5647,25 +5647,6 @@ begin
   end;
 end;
 
-{ INCR18 step 4: the library effects store as the scoped purity run identifies it -- the path,
-  and the size and write time of the database file and of its -wal (a library index that was
-  written since shows in one of the two). }
-function PurityLibraryStamp(const ALibPath: string): string;
-  function FileStamp(const APath: string): string;
-  var
-    SR: TSearchRec;
-  begin
-    if FindFirst(APath, faAnyFile, SR) <> 0 then Exit('-');
-    try
-      Result:= Format('%d|%s', [SR.Size, FormatDateTime('yyyymmddhhnnsszzz', SR.TimeStamp)]);
-    finally
-      FindClose(SR);
-    end;
-  end;
-begin
-  Result:= LowerCase(ALibPath) + '|' + FileStamp(ALibPath) + '|' + FileStamp(ALibPath + '-wal');
-end;
-
 procedure RunPurityStage(const AStore: ISymbolStore);
 begin
   var LibPath: string:= PurityLibraryPath(AStore);
@@ -5677,7 +5658,7 @@ begin
     begin
       TPurityStage.LibraryEffects:= Lib;
       { INCR18 step 4: what a scoped purity run compares with the previous run's library. }
-      TPurityStage.LibraryEffectsStamp:= PurityLibraryStamp(LibPath);
+      TPurityStage.LibraryEffectsStamp:= LibraryDbStamp(LibPath);
     end
     else Writeln(ErrOutput, 'NOTE: purity: the library for effects could not be opened: ', LibPath);
     TPurityStage.LibraryEffectsTrustFree:= GetEnvironmentVariable('DRAGLINT_LIBRARY_EFFECTS_TRUST') = '1';

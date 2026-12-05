@@ -47,9 +47,9 @@ A finding is placed on the line of the property or object in the .dfm.
 
 ## Measured
 
-Corpora (copies of the project indexes, 2026-11-24): M2022 (Micronite), TableTools, YADF; one rule at a time with `lint-all --rule`.
+Corpora (copies of the project indexes, 2026-11-24): a large VCL application, TableTools, YADF; one rule at a time with `lint-all --rule`.
 
-| Rule | M2022 | TableTools | YADF | Verdict |
+| Rule | Large app | TableTools | YADF | Verdict |
 |---|---|---|---|---|
 | dfm-duplicate-tab-order | 61 first run, all 61 false (children of `TRzSplitter`); 0 after the splitter exemption | 0 | 0 | ON, not measured in the field after the fix; the splitter shape is a negative fixture |
 | dfm-conflicting-accelerator | 0 | 0 | 0 | ON, not measured in the field |
@@ -60,5 +60,5 @@ Corpora (copies of the project indexes, 2026-11-24): M2022 (Micronite), TableToo
 | dfm-hint-inactive | 0 | 0 | 0 | OFF (plan default), not measured in the field |
 | disallowed-dfm-property default | 0 | 2, both true (`Connected = True`) | 0 | ON |
 
-Tests: `tests\autotest\run_v154_DFM.ps1` on `tests\fixtures\v154\DFM`: each rule is compared as an exact set of
+Tests on `tests\fixtures\v154\DFM`: each rule is compared as an exact set of
 `form:line`, firing controls and silent neighbours in the same file; also the defaults and the project policy taking over a default.

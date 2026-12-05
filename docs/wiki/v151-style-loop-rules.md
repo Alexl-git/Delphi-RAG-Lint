@@ -40,4 +40,4 @@ are off and are chosen with `--rule <id>` or the `enabled` list of the lint conf
 ## Limits
 The chain rules look at chains of at least three links (a longer chain is reported once, at
 its head). `method-order` and `processmessages-in-handler` read the source text, not the
-parse tree. The measured sample counts per rule are in the REPORT of lane STY.
+parse tree.

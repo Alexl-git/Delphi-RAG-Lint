@@ -114,8 +114,8 @@ type
     /// only: it is unsound on a shallow library (TDataSet.Open reads effect-free).</summary>
     class var LibraryEffectsTrustFree: Boolean;
     /// <summary>INCR18 step 4: identifies LibraryEffects for the scoped run's input stamp --
-    /// the caller's choice of text (the CLI: path, size and write time of the library file and
-    /// its -wal). '' when no library is attached. A different text between two runs sends the
+    /// the caller's choice of text (the CLI: DRagLint.Core.FileTime.LibraryDbStamp -- path, size and write time of the
+    /// library file, size and header identity of its -wal). '' when no library is attached. A different text between two runs sends the
     /// later one to the whole database.</summary>
     class var LibraryEffectsStamp: string;
   end;

@@ -13,7 +13,7 @@ Never open a real DB with a writer to "look": copy it first, or use the read-onl
 
 ## 1. Overview
 
-* **Schema version** `schema_meta.schema_version` = `27`, `SCHEMA_READ_MIN` = 23: a v27 engine reads a v23 / v24 / v25 / v26 index with full function, additive tables probed. History (each bump stamped by `Migrate`): 23 -> 24 (wave 150: `file_includes`, `dfm_objects`, `pp_regions`, `project_settings`, `pp_directives`, `dfm_nav_nodes`, `dfm_nav_props`; the read-compat range was introduced with it), 24 -> 25 (151: `dfm_properties`, `comment_facts`), 25 -> 26 (1.51.1 INC2: `ref_host_bindings`), 26 -> 27 (1.52 EXTINC: `inc_variants`, `symbols.inc_variant`, `refs.inc_variant`). Every table or column of 24..27 is ADDITIVE: created / ALTERed by `Migrate` and probed by its reader, so none raised `SCHEMA_READ_MIN`. It is stamped LAST by `Migrate`
+* **Schema version** `schema_meta.schema_version` = `27`, `SCHEMA_READ_MIN` = 23: a v27 engine reads a v23 / v24 / v25 / v26 index with full function, additive tables probed. History (each bump stamped by `Migrate`): 23 -> 24 (`file_includes`, `dfm_objects`, `pp_regions`, `project_settings`, `pp_directives`, `dfm_nav_nodes`, `dfm_nav_props`; the read-compat range was introduced with it), 24 -> 25 (151: `dfm_properties`, `comment_facts`), 25 -> 26 (1.51.1 INC2: `ref_host_bindings`), 26 -> 27 (1.52 EXTINC: `inc_variants`, `symbols.inc_variant`, `refs.inc_variant`). Every table or column of 24..27 is ADDITIVE: created / ALTERed by `Migrate` and probed by its reader, so none raised `SCHEMA_READ_MIN`. It is stamped LAST by `Migrate`
   (the commit point of a migration), so an interrupted upgrade keeps the old number and
   the next writable open heals it.
 * **Two kinds of change.** A change that alters what the indexer WRITES bumps
@@ -32,8 +32,7 @@ Never open a real DB with a writer to "look": copy it first, or use the read-onl
   upgrade through `Migrate`. `schema --db <db>` prints the range (text line, JSON keys
   `engine_schema_version`, `engine_schema_read_min`, `schema_readable`). Invariant: every
   table or column added after `SCHEMA_READ_MIN` is additive and probed; a change that cannot
-  be raises `SCHEMA_READ_MIN`. Spec `docs\superpowers\specs\2026-11-09-schema-read-compat.md`,
-  guard `tests\autotest\run_schema_read_compat.ps1`.
+  be raises `SCHEMA_READ_MIN`.
 * **Table count.** 42 ordinary tables + 3 FTS5 virtual tables (`string_fts`,
   `string_fts_tri`, `symbol_search_fts`, each with its own shadow tables `*_data`, `*_idx`, `*_docsize`,
   `*_config`, ignored below). Tables by group:
@@ -210,7 +209,7 @@ one edge. Indexes: `idx_call_edges_target`, `_ref`, `_receiver`.
 (cascade)`, `confidence TEXT` (`certain` | `ambiguous`: several overloads/receivers
 matched), `receiver_type_symbol_id INTEGER FK symbols (set null)` (static receiver type).
 Only `refs.kind = 'call'` is ever resolved here.
-Interface dispatch (RB-5, owner ruling 2026-09-16): a call through an interface-typed receiver
+Interface dispatch: a call through an interface-typed receiver
 has ONE edge, to the interface method, never one per implementor. The dispatch kind is not a
 column; derive it: the target's parent symbol has `kind = 'interface'`. The implementors are a
 query on `dispatch_edges` (`base_symbol_id` = the interface method, `kind = 'implements'`).
@@ -389,12 +388,12 @@ Index `(file_id, setting, ordinal)`.
 | ordinal | INTEGER | 0-based position in project order |
 | value | TEXT | `DCC_Namespace`: one unit scope (`Winapi`, `Vcl`...) -- every `<DCC_Namespace>` of the `.dproj` (any PropertyGroup condition) in document order, split at `;`, case-insensitively de-duplicated, the `$(DCC_Namespace)` macro dropped; no Delphi defaults added. No rows when no `.dproj` sits beside the file |
 
-### pp_directives (1.35, wave 150)
+### pp_directives (1.35)
 One row per conditional-compilation DIRECTIVE of the file's own text, every branch included:
 `DEFINE`, `UNDEF`, `IFDEF`, `IFNDEF`, `IF`, `ELSEIF`, `I` / `INCLUDE` (exactly the directives
 the `ifdef-undefined-symbol` and `platform-divergent-define` scan acts on). Written inside the
 file transaction for `.pas` / `.dpr` / `.dpk` / `.inc`; a file with none of them has no rows.
-Additive: a DB without the table (schema 23, or built by a 1.49.0-alpha engine before wave 150)
+Additive: a DB without the table (schema 23, or built by an early 1.49.0-alpha engine)
 is read as "not recorded". Column image of `TPpDirectiveRow`. Indexes `(file_id, ordinal)`,
 `(symbol COLLATE NOCASE)`.
 
@@ -421,8 +420,7 @@ replaced on its every parse. Producer `DRagLint.Parser.DFMProps.ExtractDfmProper
 (column image of `TDfmPropertyRow`). A superset of `dfm_nav_props`, which stays. Additive and
 probed on its own (`HasDfmProperties`): an index below schema 25 (no table) is read through
 the `.dfm` text; a file with no rows is "not recorded" for that file. Indexes
-`(file_id, ordinal)`, `(file_id, object_ordinal)`, `(name COLLATE NOCASE)`. Spec
-`docs\superpowers\specs\2026-11-11-dfm-props-and-comment-facts.md`.
+`(file_id, ordinal)`, `(file_id, object_ordinal)`, `(name COLLATE NOCASE)`.
 
 | column | type | meaning |
 |---|---|---|
@@ -480,8 +478,8 @@ The `.dfm` navigation tree of forms-csv / menu-tree, written per `.dfm` by the i
 ### ref_types, ref_element_types, ref_receivers (additive resolve-pass facts)
 Written by the resolve pass; probed by their readers (`typeat`, rename's proof); all keyed by `ref_id` with `refs(id) ON DELETE CASCADE`. Full semantics: [[schema]].
 * `ref_types(ref_id PK, type_symbol_id FK symbols set null, type_qname TEXT NOT NULL, via TEXT NOT NULL)`: static type of a reference (1.44). Index on `type_symbol_id`.
-* `ref_element_types(ref_id PK, type_symbol_id FK symbols set null, type_qname TEXT NOT NULL)`: static type of a subscripted receiver `A[i]` in `A[i].X` (wave 146). Index on `type_symbol_id`.
-* `ref_receivers(ref_id PK, receiver_ref_id NOT NULL FK refs cascade)`: the ref of a member access's receiver (lane 144). Index on `receiver_ref_id`.
+* `ref_element_types(ref_id PK, type_symbol_id FK symbols set null, type_qname TEXT NOT NULL)`: static type of a subscripted receiver `A[i]` in `A[i].X`. Index on `type_symbol_id`.
+* `ref_receivers(ref_id PK, receiver_ref_id NOT NULL FK refs cascade)`: the ref of a member access's receiver. Index on `receiver_ref_id`.
 
 ### ref_host_bindings (26, 1.51.1)
 `ref_id FK refs (cascade)`, `host_file_id FK files (cascade)`, `symbol_id FK symbols (set null)`; PK `(ref_id, host_file_id)`. One binding PER HOST for a ref inside a code include that several units include (`refs.symbol_id` holds one target, so it stays NULL where hosts differ). `symbol_id` NULL = that host gave no certain answer. Written by the calls pass only for refs unbound on the ref that at least one host binds; probed by `HasRefHostBindings`. Indexes on `symbol_id` and `host_file_id`. See [[inc-indexing]].
@@ -674,7 +672,7 @@ A `reraise`, and a `raise-expr` naming the handler variable, carry the type of t
 
 **data_flows.dst_kind** (`DF_DST_*`): `arg` (call argument), `write` (assignment to a member of
 a non-local), `result` (`Result :=`, `Exit(e)`), `field` (field of the owner or ancestor),
-`global` (unit variable; 1.52: also a unit variable passed to a var/out parameter of a resolved project routine, by the calls pass with `src_kind` `argout` and `dst_index` = the argument position), `outparam` (var/out parameter of this routine). index columns are 1-based CHARACTER (UTF-16 unit) columns since 1.52, not UTF-8 byte columns (.dfm rows too since 1.52 BK-COLS2; lint finding columns as well). 1.52.3 COLS-TAILS: verified after 2-, 3- and 4-byte (surrogate pair, two units) characters, after a blanked inactive {$IFDEF} branch, in .dfm parse-error findings and index DIAG lines, and in the V151 text rules; pinned by tests\autotest\run_v1523_COLS-TAILS.ps1.
+`global` (unit variable; 1.52: also a unit variable passed to a var/out parameter of a resolved project routine, by the calls pass with `src_kind` `argout` and `dst_index` = the argument position), `outparam` (var/out parameter of this routine). index columns are 1-based CHARACTER (UTF-16 unit) columns since 1.52, not UTF-8 byte columns (.dfm rows too since 1.52; lint finding columns as well). 1.52.3: verified after 2-, 3- and 4-byte (surrogate pair, two units) characters, after a blanked inactive {$IFDEF} branch, in .dfm parse-error findings and index DIAG lines, and in the V151 text rules.
 **data_flows.src_kind** (`DF_SRC_*`): `param` (declared parameter), `ref` (a call result or a
 member/variable read that is not a local/param/field/global), `field`, `global`, `argout` (a
 variable passed at position `src_index` of an earlier call).

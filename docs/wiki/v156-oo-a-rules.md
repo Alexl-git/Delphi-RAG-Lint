@@ -9,7 +9,7 @@ drag-lint lint <unit.pas> --db <project.sqlite> --rule assignment-narrows
 ```
 
 Turn one off with `"disabled": ["assignment-narrows"]` in the lint config, or approve one line with a `dl:ok` marker.
-The fixtures are `tests\fixtures\v156\OOA1` and `\OOA2`; the runners are `tests\autotest\run_v156_OOA1.ps1` and `run_v156_OOA2.ps1`.
+Each rule has a fixture with firing and silent lines.
 
 ## ambiguous-unit-reference (warning, bug-patterns; lint-all)
 
@@ -33,13 +33,13 @@ Silent when: the source is a constant or an enum value; the value is cast (`Inte
 (`I64 and $FF`, `A + B`); the routine is overloaded; the assignment is inside `with`; the types are not both integer types of known
 width (floats, subranges, unknown types); or the line already carries an imported compiler finding. Needs an index with `ref_types`.
 
-## abstract-method-not-overridden (warning, bug-patterns; lane OOA-2)
+## abstract-method-not-overridden (warning, bug-patterns)
 
 A concrete class that nothing derives from leaves an abstract method of an indexed ancestor open. Reported at the class
 declaration, before anyone constructs it. Silent for a `class abstract`, for a class with descendants (an intermediate class), when
 the ancestor is not indexed, for an overloaded name, and for a class in a `dl:shared` unit.
 
-## handler-type-never-raised (warning, bug-patterns; lane OOA-2)
+## handler-type-never-raised (warning, bug-patterns)
 
 `on EMine do` where no code in the project raises, builds or otherwise mentions EMine or a descendant. Reported at the handled type.
 Silent when any reference to the type or a descendant is neither a handler nor a declaration (a `raise`, a constructor call, a factory,

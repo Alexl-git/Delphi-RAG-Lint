@@ -17,7 +17,7 @@ The engine takes the first candidate that exists:
 | 4 | `graphviz\bin\dot.exe` one folder above it | the [Setup installer](Setup-Installer) layout |
 | 5 | `graphviz\bin\dot.exe` in the folder above `charts\` | an earlier installed layout |
 | 6 | `dot.exe` on `PATH` | a Graphviz you installed yourself |
-| 7 | `C:\Projects\GraphWiz\Graphviz-16.1.0-win64\bin\dot.exe` | the shared default of a development machine |
+| 7 | a fixed path built into the engine | the default of the drag-lint development machines only |
 
 A missing or unreadable `settings.json`, a missing key or an unset variable is
 skipped. A path someone SET -- `DRAGLINT_DOT` or the `settings.json` key -- that does

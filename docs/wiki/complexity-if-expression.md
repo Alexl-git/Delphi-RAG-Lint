@@ -1,6 +1,6 @@
 # Complexity counts the if-expression
 
-Since 1.52 (GA-1, owner ruling 2026-11-18) the Delphi 13 conditional expression
+Since 1.52 the Delphi 13 conditional expression
 `X := if C then A else B` is a decision point, the same as an `if` statement, in:
 
 * `cyclomatic-complexity`: +1 per if-expression;
@@ -31,5 +31,3 @@ under the 1.51.0 hash, header + metric only) cannot tell a counting change from 
 whose score moved it goes `review-marker-stale` and the finding reports again: re-review, then
 `drag-lint allow --fix-line <line> --fix-rule <rule>` re-stamps it under v2. Measured on this repo's
 `src` (partial scan): 9 such routines.
-
-Guard: `tests\autotest\run_v152_BK-OWNGATED.ps1`.

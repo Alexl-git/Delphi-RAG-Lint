@@ -86,7 +86,7 @@ Illustrative only:
 drag-lint reconcile-project C:\Projects\MyApp\Tests\MyAppTests.dproj
 ```
 A test project that compiles `..\..\COMMON\FlexDateTime.pas` (inside the
-declared own roots) and `C:\Projects\DUnitX\Source\DUnitX.TestFramework.pas`
+declared own roots) and `C:\Lib\DUnitX\Source\DUnitX.TestFramework.pas`
 (outside them) would show FlexDateTime as a project unit
 (`--only FlexDateTime --apply`) and DUnitX.TestFramework as third-party
 (`--only DUnitX.TestFramework,... --apply --to library`).
