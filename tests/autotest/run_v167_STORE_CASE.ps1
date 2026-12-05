@@ -18,6 +18,8 @@
                         identifiers spelled in lower case (Winapi.Windows.IDYES beside
                         System.UITypes.idYes in the real library)
     proj\uCaseTwins.pas     uses both
+    lib\CaseAliasA.pas / lib\CaseAliasB.pas, proj\uCaseAlias.pas  an alias and a record of one
+                        spelling (c12)
 
     c1  `power(` in uCaseUse (uses CaseMath)  -> CaseMath.Power            (the INBOX repro)
     c2  `Power(` in uCaseUse, asked after `power` in the same run -> CaseMath.Power
@@ -37,6 +39,10 @@
         lower-case twins only take part when the exact spelling gives no answer. These pass
         on the base engine and failed on the first cut of the fix (every spelling at once:
         two visible twins -> ambiguous, or the later unit's twin).
+    c12 the exact spelling of a type reached THROUGH AN ALIAS is the alias's: CaseAliasA's
+        SOCKADDR_X_LH = sockaddr_x (DataCopy: Winapi.ShellAPI's SOCKADDR_IN6_LH = sockaddr_in6)
+        keeps the binding; the second cut compared the target's name and bound CaseAliasB's
+        record of that spelling, from a unit the file does not use.
 
   Every index run passes --db; no real project DB is touched. Run from a NEUTRAL CWD, pwsh 7.
 #>
@@ -114,6 +120,10 @@ try {
   Check ($t9 -ceq 'CaseTwinA.TWIN_YES') "c9 winner unchanged: TWIN_YES beside CaseTwinB.twin_yes -> CaseTwinA.TWIN_YES, the exact spelling (got '$t9')"
   Check ($t10 -ceq 'CaseTwinA.TwinRun') "c10 winner unchanged: TwinRun beside CaseTwinB.twinrun -> CaseTwinA.TwinRun (got '$t10')"
   Check ($t11 -ceq 'CaseTwinA.TTwinBox.Go') "c11 winner unchanged: ABox: TTwinBox beside CaseTwinB.ttwinbox -> CaseTwinA.TTwinBox.Go (got '$t11')"
+  $aq = 'select coalesce(r.external_target, '''') from refs r join files f on f.id = r.file_id ' +
+        'where f.path like ''%uCaseAlias.pas'' and r.name_text = ''sin_x'''
+  $t12 = [string]@(Get-Rows $proj $aq | ForEach-Object { [string]$_[0] })[0]
+  Check ($t12 -ceq 'CaseAliasA.sockaddr_x.sin_x') "c12 winner unchanged through an alias: PSOCKADDR_X_LH(P)^.sin_x under uses CaseAliasA -> CaseAliasA.sockaddr_x.sin_x (got '$t12')"
 
   $facts = @{}
   $frows = Get-Rows $proj ('select s.qualified_name, coalesce(f.effect_summary, ''''), coalesce(f.effect_witness, '''') ' +

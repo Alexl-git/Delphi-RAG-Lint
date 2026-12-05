@@ -98,6 +98,10 @@ type
       FileId  : Int64;
       Kind    : TSymbolKind;
       Sig     : string;
+      { 1.67 STORE-CASE: the name of the row the lookup MATCHED, as declared -- Name itself
+        for a direct hit, the alias's name for a target reached through an alias. SpelledAs
+        compares this, so the exact-spelling tier is the set the exact-case lookup returned. }
+      Spelling: string;
     end;
     { 1.67 COND-ORACLE: one type row of a member lookup chain -- a row of FStores[Store]. A chain can
       cross stores only through a project copy (the overlay store, SetShadow). }
@@ -1288,6 +1292,7 @@ begin
   Result.FileId  := ARows[0].FileId;
   Result.Kind    := ARows[0].Kind;
   Result.Sig     := ARows[0].Signature;
+  Result.Spelling:= ARows[0].Name;
   for var P: TSymbol in ARows do Result.Ids:= Result.Ids + [P.Id];
 end;
 
@@ -1319,7 +1324,7 @@ function TLibraryOracle.Collect(const AName: string; AKinds: TOracleKindSet;
 var
   ByQName: TDictionary<string, Integer>;
 
-  procedure Add(AStore: Integer; const S: TSymbol);
+  procedure Add(AStore: Integer; const S: TSymbol; const ASpelling: string);
   var
     Ix: Integer;
   begin
@@ -1337,6 +1342,7 @@ var
     C.FileId  := S.FileId;
     C.Kind    := S.Kind;
     C.Sig     := S.Signature;
+    C.Spelling:= ASpelling;
     ByQName.Add(LowerCase(S.QualifiedName), Length(Result));
     Result:= Result + [C];
   end;
@@ -1359,7 +1365,7 @@ begin
         if not Admits(Si, S.FileId) then Continue;
         { Unit level only: a nested `TOuter.TDataSet` is not what `TDataSet` names. }
         if not SameText(S.QualifiedName, UnitStemOf(Si, S.FileId) + '.' + S.Name) then Continue;
-        if S.Kind in AKinds then Add(Si, S)
+        if S.Kind in AKinds then Add(Si, S, S.Name)
         else if AFollowAlias and (S.Kind = skTypeAlias) then
           for var A: TTypeAncestor in Ancestors(Si, S.Id) do
           begin
@@ -1369,9 +1375,9 @@ begin
             begin
               var T: TSymbol:= FStores[Si].GetSymbolById(A.SymbolId);
               if T.Kind not in AKinds then Break;
-              if Admits(Si, T.FileId) then Add(Si, T)
+              if Admits(Si, T.FileId) then Add(Si, T, S.Name) { spelled as the alias }
               else
-                for var P: TSymbol in CopyRows(Si, T.Id) do Add(FOverlay, P); { the target's copy }
+                for var P: TSymbol in CopyRows(Si, T.Id) do Add(FOverlay, P, S.Name); { the target's copy }
             end;
             Break;
           end;
@@ -1395,7 +1401,7 @@ class function TLibraryOracle.SpelledAs(const ACands: TArray<TLibCand>; const AS
 begin
   Result:= [];
   for var C: TLibCand in ACands do
-    if C.Name = ASpelling then Result:= Result + [C];
+    if C.Spelling = ASpelling then Result:= Result + [C];
 end;
 
 function TLibraryOracle.Pick(const ACands: TArray<TLibCand>; const AUses: TArray<string>;
