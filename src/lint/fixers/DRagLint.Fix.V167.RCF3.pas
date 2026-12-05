@@ -59,7 +59,6 @@ const
   N_CONSTS = 'declConsts';
   N_TYPE_DECL = 'declType';
   N_FIELD = 'declField';
-  N_COMMENT = 'comment';
   N_USES = 'declUses';
   N_USES_UNIT = 'declUsesUnit';
   N_MODULE_NAME = 'moduleName';
@@ -93,9 +92,9 @@ begin
   Result:= LowerCase(Trim(TRegEx.Replace(S, '\s+', ' ')));
 end;
 
-function RawOf(const PF: TParsedFile): TBytes;
+function RawOf(const AParsed: TParsedFile): TBytes;
 begin
-  Result:= if PF.RawSrc <> nil then PF.RawSrc else PF.Src;
+  Result:= if AParsed.RawSrc <> nil then AParsed.RawSrc else AParsed.Src;
 end;
 
 { The on-disk text of [AFrom, ATo). }
@@ -116,20 +115,6 @@ begin
   Result:= S.Contains('{') or S.Contains('(*') or S.Contains('//');
 end;
 
-{ The named children of ASection after its opening keywords, comments left out. }
-function MembersOf(const ASection: TTSNode): TArray<TTSNode>;
-begin
-  Result:= nil;
-  var LPast: Boolean:= False;
-  for var I: Integer:= 0 to ASection.NamedChildCount - 1 do
-  begin
-    var C: TTSNode:= ASection.NamedChild(I);
-    var T: string:= C.NodeType;
-    if not LPast and (Length(T) > 1) and (T[1] = 'k') and CharInSet(T[2], ['A'..'Z']) then Continue;
-    LPast:= True;
-    if T <> N_COMMENT then Result:= Result + [C];
-  end;
-end;
 
 { ---- F3.1 consecutive-declaration-section ---- }
 
@@ -137,12 +122,12 @@ end;
   no field and the first does not end with a nested type / const / var section that would swallow it. }
 function ClassMergeSafe(const AFirst, ASecond: TTSNode): Boolean;
 begin
-  var LFirst: TArray<TTSNode>:= MembersOf(AFirst);
+  var LFirst: TArray<TTSNode>:= TRcf3Checks.Members(AFirst);
   var LOnlyFields: Boolean:= True;
   for var M: TTSNode in LFirst do
     if M.NodeType <> N_FIELD then LOnlyFields:= False;
   if LOnlyFields then Exit(True);
-  for var M: TTSNode in MembersOf(ASecond) do
+  for var M: TTSNode in TRcf3Checks.Members(ASecond) do
     if M.NodeType = N_FIELD then Exit(False);
   if Length(LFirst) = 0 then Exit(True);
   var LLast: string:= LFirst[High(LFirst)].NodeType;
@@ -153,7 +138,7 @@ end;
 function TypeMergeSafe(const ASrc, ARaw: TBytes; const AFirst, ASecond: TTSNode): Boolean;
 begin
   var LFirstText: string:= RawText(ARaw, AFirst.StartByte, AFirst.EndByte);
-  for var M: TTSNode in MembersOf(ASecond) do
+  for var M: TTSNode in TRcf3Checks.Members(ASecond) do
   begin
     if M.NodeType <> N_TYPE_DECL then Continue;
     var LName: string:= CmpLeaf(CmpText(ASrc, M.ChildByField(F_NAME)));
@@ -162,7 +147,7 @@ begin
   Result:= True;
 end;
 
-function FixConsecutiveSection(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;  // dl:ok too-many-exit-points -- REVIEWED 2026-12-05 v167 RC-F3: every Exit is one named decline of the spec (F3.1); one predicate would hide which case declined
+function FixConsecutiveSection(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;  // dl:ok too-many-exit-points@270c -- REVIEWED 2026-12-05 v167 RC-F3: every Exit is one named decline of the spec (F3.1); one predicate would hide which case declined
 var
   PF: TParsedFile;
   LPair: TRcf3SectionPair;
@@ -204,7 +189,7 @@ end;
 
 { ---- F3.3 legacy-initialization-section ---- }
 
-function FixLegacyInitialization(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;  // dl:ok too-many-exit-points -- REVIEWED 2026-12-05 v167 RC-F3: every Exit is one named decline of the spec (F3.3)
+function FixLegacyInitialization(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;  // dl:ok too-many-exit-points@8920 -- REVIEWED 2026-12-05 v167 RC-F3: every Exit is one named decline of the spec (F3.3)
 var
   PF: TParsedFile;
   LRaw: TBytes;
@@ -253,7 +238,7 @@ type
   end;
 
 { The clause's entries as slots; False when the clause is not a plain list of single-line module names. }
-function ReadSlots(const ASrc: TBytes; const AClause: TTSNode; ALines: TStringList; out ASlots: TArray<TUsesSlot>): Boolean;  // dl:ok too-many-exit-points -- REVIEWED 2026-12-05 v167 RC-F3: each Exit is one shape the in-place sort cannot prove
+function ReadSlots(const ASrc: TBytes; const AClause: TTSNode; ALines: TStringList; out ASlots: TArray<TUsesSlot>): Boolean;
 begin
   ASlots:= nil;
   Result:= False;
@@ -293,7 +278,7 @@ begin
   Result:= TRegEx.Replace(AName, '\s+', '');
 end;
 
-function FixUsesNotAlphabetical(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;  // dl:ok too-many-exit-points -- REVIEWED 2026-12-05 v167 RC-F3: every Exit is one named decline of the spec (F3.4)
+function FixUsesNotAlphabetical(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;  // dl:ok too-many-exit-points@a0fc -- REVIEWED 2026-12-05 v167 RC-F3: every Exit is one named decline of the spec (F3.4)
 var
   PF: TParsedFile;
   LSlots: TArray<TUsesSlot>;

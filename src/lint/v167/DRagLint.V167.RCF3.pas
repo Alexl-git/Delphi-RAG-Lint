@@ -14,8 +14,9 @@ unit DRagLint.V167.RCF3;
     private never pair. Class-level var / class var sections are not scanned. Finding on the SECOND section's keyword(s).
   empty-declaration-section (F3.2, structure, hint): (a) a visibility section with no member, followed directly by the next
     section or the class's end (a comment after the keyword -- the IDE template's Private declarations comment -- keeps
-    it silent); (b) a unit whose interface and implementation hold nothing but their keyword, an optional uses clause and
-    comments, with no initialization / finalization / legacy block and no directive anywhere -> finding on the unit header;
+    it silent); (b) a unit whose interface and implementation hold nothing but their keyword, an optional INTERFACE uses
+    clause and comments, with no initialization / finalization / legacy block and no directive anywhere -> finding on the
+    unit header (an implementation uses clause marks an aggregator unit that links others for their initialization);
     (c) a class-level `var` / `class var` with no field. Empty interfaces, records and classes are not reported.
   uses-not-alphabetical (F3.4, structure, hint): per uses clause of a UNIT (never a program / library / package), units in
     one RUN -- separated by a bare comma, no comment / directive / dead branch between -- compared case-insensitively
@@ -88,6 +89,10 @@ type
     /// <param name="AUsesUnit">A declUsesUnit node.</param>
     /// <returns>The key; compare keys with CompareText.</returns>
     class function UsesKey(const ASrc: TBytes; const AUsesUnit: TTSNode): string; static;
+    /// <summary>The members of a section: its named children after the opening keyword(s), comments left out.</summary>
+    /// <param name="ASection">A declVars / declConsts / declTypes / declSection node.</param>
+    /// <returns>The member nodes in source order; empty for an empty section.</returns>
+    class function Members(const ASection: TTSNode): TArray<TTSNode>; static;
     /// <summary>F3.1: consecutive sections of the same kind and keyword(s).</summary>
     /// <param name="AFile">Path reported in the findings.</param>
     /// <param name="ASrc">The parsed text.</param>
@@ -186,8 +191,7 @@ begin
   Result:= N.IsNamed and (Length(T) > 1) and (T[1] = KEYWORD_PREFIX) and CharInSet(T[2], ['A'..'Z']);
 end;
 
-{ The named children of ASection that follow its opening keywords, comments left out. }
-function Members(const ASection: TTSNode): TArray<TTSNode>;
+class function TRcf3Checks.Members(const ASection: TTSNode): TArray<TTSNode>;
 begin
   Result:= nil;
   var LPastKeywords: Boolean:= False;
@@ -244,26 +248,28 @@ begin
   Result:= False;
 end;
 
+{ A blank byte: space, tab, CR or LF. }
+function IsBlankByte(B: Byte): Boolean;
+begin
+  Result:= B in [BYTE_TAB, BYTE_LF, BYTE_CR, BYTE_SPACE];
+end;
+
 { True when ARaw[AFrom, ATo) is blanks around exactly one comma: two uses entries of one run. }
 function CommaGap(const ARaw: TBytes; AFrom, ATo: UInt32): Boolean;
 begin
   var LCommas: Integer:= 0;
-  if ATo > UInt32(Length(ARaw)) then Exit(False);
-  for var I: UInt32:= AFrom to ATo - 1 do
-    case ARaw[I] of
-      BYTE_TAB, BYTE_LF, BYTE_CR, BYTE_SPACE: ;
-      BYTE_COMMA: Inc(LCommas);
-    else
-      Exit(False);
-    end;
+  if (ATo <= AFrom) or (ATo > UInt32(Length(ARaw))) then Exit(False);
+  for var I: Integer:= Integer(AFrom) to Integer(ATo) - 1 do
+    if ARaw[I] = BYTE_COMMA then Inc(LCommas)
+    else if not IsBlankByte(ARaw[I]) then Exit(False);
   Result:= LCommas = 1;
 end;
 
 class function TRcf3Checks.BlankGap(const ARaw: TBytes; AFrom, ATo: UInt32): Boolean;
 begin
   if ATo > UInt32(Length(ARaw)) then Exit(False);
-  for var I: UInt32:= AFrom to ATo - 1 do
-    if not (ARaw[I] in [BYTE_TAB, BYTE_LF, BYTE_CR, BYTE_SPACE]) then Exit(False);
+  for var I: Integer:= Integer(AFrom) to Integer(ATo) - 1 do
+    if not IsBlankByte(ARaw[I]) then Exit(False);
   Result:= True;
 end;
 
@@ -284,8 +290,7 @@ var
 
   function PairKind(const AParent, AChild: string): Boolean;
   begin
-    if AParent = N_CLASS then Result:= AChild = N_SECTION
-    else Result:= (AChild = N_VARS) or (AChild = N_CONSTS) or (AChild = N_TYPES);
+    Result:= if AParent = N_CLASS then AChild = N_SECTION else (AChild = N_VARS) or (AChild = N_CONSTS) or (AChild = N_TYPES);
   end;
 
   procedure Walk(const N: TTSNode);
@@ -337,9 +342,7 @@ end;
 
 class function TRcf3Checks.UsesKey(const ASrc: TBytes; const AUsesUnit: TTSNode): string;
 begin
-  Result:= '';
-  for var C: Char in CmpText(ASrc, AUsesUnit) do
-    if C > ' ' then Result:= Result + C;
+  Result:= TRegEx.Replace(CmpText(ASrc, AUsesUnit), '\s+', '');
 end;
 
 class function TRcf3Checks.ConsecutiveSections(const AFile: string; const ASrc, ARaw: TBytes; const ARoot: TTSNode): TArray<TLintFinding>;
@@ -354,7 +357,8 @@ begin
   end;
 end;
 
-{ (b): the unit declares nothing and runs nothing; any directive anywhere keeps it silent (a dead branch or an include). }
+{ (b): the unit declares nothing and runs nothing; any directive anywhere keeps it silent (a dead branch or an include),
+  and so does an implementation uses clause (an aggregator unit). }
 function UnitIsEmpty(const ARaw: TBytes; const AUnit: TTSNode): Boolean;
 begin
   Result:= False;
@@ -368,6 +372,9 @@ begin
       for var J: Integer:= 0 to C.NamedChildCount - 1 do
       begin
         var D: TTSNode:= C.NamedChild(J);
+        { an implementation uses clause in a unit that declares nothing exists to link those units (their
+          initialization registers something: the aggregator idiom) -> not empty }
+        if (D.NodeType = N_USES) and (T = N_IMPLEMENTATION) then Exit;
         if not (IsKeyword(D) or (D.NodeType = N_USES) or (D.NodeType = N_COMMENT)) then Exit;
       end;
     end
@@ -499,17 +506,17 @@ begin
   if LUses then Result:= Result + TRcf3Checks.UsesNotAlphabetical(ACtx.Path, LParsed.Src, LRaw, LRoot);
 end;
 
-class function TV167RCF3Rules.CheckDfm(const ACtx: TV151FileCtx): TArray<TLintFinding>;
+class function TV167RCF3Rules.CheckDfm(const ACtx: TV151FileCtx): TArray<TLintFinding>;  // dl:ok unused-parameter@ae56 -- REVIEWED 2026-12-05 v167 RC-F3: fixed TV151 frame hook signature; the lane has no check here
 begin
   Result:= nil;
 end;
 
-class function TV167RCF3Rules.CheckRawBytes(const ACtx: TV151FileCtx; const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>;
+class function TV167RCF3Rules.CheckRawBytes(const ACtx: TV151FileCtx; const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>;  // dl:ok unused-parameter@ca79 -- REVIEWED 2026-12-05 v167 RC-F3: fixed TV151 frame hook signature; the lane has no check here
 begin
   Result:= nil;
 end;
 
-class function TV167RCF3Rules.CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>;
+class function TV167RCF3Rules.CheckProject(const ACtx: TV151ProjectCtx): TArray<TLintFinding>;  // dl:ok unused-parameter@ea7f -- REVIEWED 2026-12-05 v167 RC-F3: fixed TV151 frame hook signature; the lane has no check here
 begin
   Result:= nil;
 end;
