@@ -2565,17 +2565,35 @@ end;
 
 { ---- dataset homes (schema 9, 1.67 TT-1) ---- }
 
+const
+  { The DL_DATASET_HOMES columns a read states, column order (HOME_NAME is the key). }
+  HOME_COLUMNS: array[0..5] of string = (REPO_COL_FORM_NAME, REPO_COL_DATASET_NAME, REPO_COL_DATASET_CLASS,
+    REPO_COL_DFM_PATH, REPO_COL_LINKED_FROM, REPO_COL_FIELD_DEFS);
+
+{ The text of one HOME_COLUMNS column of a home; '' for any other name. }
+function HomeValue(const pHome: TFrDatasetHome; const pColumn: string): string;
+begin
+  case IndexStr(pColumn, HOME_COLUMNS) of
+    0: Result := pHome.FormName;
+    1: Result := pHome.Dataset;
+    2: Result := pHome.DatasetClass;
+    3: Result := pHome.DfmPath;
+    4: Result := pHome.LinkedFrom;
+    5: Result := pHome.FieldDefs;
+  else
+    Result := '';
+  end;
+end;
+
 { The stored columns of a home, column order, empty values left out (the change-set summary and the insert). }
 function HomeColumns(const pHome: TFrDatasetHome): TArray<TDfmrPair>;
 var
-  VPair: TDfmrPair;
+  VColumn: string;
 begin
   Result := nil;
-  for VPair in [MakePair(REPO_COL_FORM_NAME, pHome.FormName), MakePair(REPO_COL_DATASET_NAME, pHome.Dataset),
-    MakePair(REPO_COL_DATASET_CLASS, pHome.DatasetClass), MakePair(REPO_COL_DFM_PATH, pHome.DfmPath),
-    MakePair(REPO_COL_LINKED_FROM, pHome.LinkedFrom), MakePair(REPO_COL_FIELD_DEFS, pHome.FieldDefs)] do
-    if VPair.Value <> '' then
-      Result := Result + [VPair];
+  for VColumn in HOME_COLUMNS do
+    if HomeValue(pHome, VColumn) <> '' then
+      Result := Result + [MakePair(VColumn, HomeValue(pHome, VColumn))];
 end;
 
 { pSource.TableName is the home of pDataset. A home two DFMs give (two forms with one root name) is stored once, from
@@ -2608,10 +2626,9 @@ end;
 procedure TDfmRead.PlanHomes;
 var
   VHome, VStored: TFrDatasetHome;
-  VNew, VOld: TArray<TDfmrPair>;
   VPair: TDfmrPair;
-  VSummary: string;
-  VI, VC: Integer;
+  VSummary, VColumn: string;
+  VI: Integer;
 begin
   for VHome in FHomeList do
   begin
@@ -2626,17 +2643,11 @@ begin
       FChanges.List[VI].Checked := FChanges.List[VI].Blocked = '';
       Continue;
     end;
-    VNew := [MakePair(REPO_COL_FORM_NAME, VHome.FormName), MakePair(REPO_COL_DATASET_NAME, VHome.Dataset),
-      MakePair(REPO_COL_DATASET_CLASS, VHome.DatasetClass), MakePair(REPO_COL_DFM_PATH, VHome.DfmPath),
-      MakePair(REPO_COL_LINKED_FROM, VHome.LinkedFrom), MakePair(REPO_COL_FIELD_DEFS, VHome.FieldDefs)];
-    VOld := [MakePair(REPO_COL_FORM_NAME, VStored.FormName), MakePair(REPO_COL_DATASET_NAME, VStored.Dataset),
-      MakePair(REPO_COL_DATASET_CLASS, VStored.DatasetClass), MakePair(REPO_COL_DFM_PATH, VStored.DfmPath),
-      MakePair(REPO_COL_LINKED_FROM, VStored.LinkedFrom), MakePair(REPO_COL_FIELD_DEFS, VStored.FieldDefs)];
-    for VC := 0 to High(VNew) do
-      if VNew[VC].Value <> VOld[VC].Value then
+    for VColumn in HOME_COLUMNS do
+      if HomeValue(VHome, VColumn) <> HomeValue(VStored, VColumn) then
       begin
-        VI := AddRowChange(fcoUpdate, REPO_TABLE_DATASET_HOMES, VHome.Name, VNew[VC].Name, VOld[VC].Value, VNew[VC].Value,
-          [VNew[VC]], True);
+        VI := AddRowChange(fcoUpdate, REPO_TABLE_DATASET_HOMES, VHome.Name, VColumn, HomeValue(VStored, VColumn),
+          HomeValue(VHome, VColumn), [MakePair(VColumn, HomeValue(VHome, VColumn))], True);
         FItems.List[VI].TableName := VHome.Name;
       end;
   end;
@@ -3079,7 +3090,7 @@ end;
 { A DL_DATASET_HOMES row (schema 9, 1.67 TT-1): an insert of its columns, or an update of one. }
 procedure ApplyHome(pQuery: TFDQuery; const pChange: TFrChange; const pItem: TDfmrChangeItem);
 begin
-  pQuery.Open(SQL_HOME_ROW, [pItem.TableName]);  // dl:ok dataset-open-without-close@0000 -- REVIEWED 2026-12-04 v167 TT-1: the caller ApplyDfmRead owns the query: closes it per change and on an exception, frees it in finally
+  pQuery.Open(SQL_HOME_ROW, [pItem.TableName]);  // dl:ok dataset-open-without-close@9ca3 -- REVIEWED 2026-12-04 v167 TT-1: the caller ApplyDfmRead owns the query: closes it per change and on an exception, frees it in finally
   if (pChange.Op = fcoInsert) <> pQuery.Eof then
     raise ERepoError.CreateFmt('change %d: the row of %s %s', [pChange.Id, pChange.Target,
       if pQuery.Eof then 'does not exist' else 'already exists']);

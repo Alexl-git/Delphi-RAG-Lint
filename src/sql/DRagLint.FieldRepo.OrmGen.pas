@@ -1684,6 +1684,10 @@ begin
       Result:= True;
 end;
 
+const
+  { 1.67 TT-1: the real tables only; a dataset home (@Form.Dataset, schema 9) is no Firebird table. }
+  SQL_TABLE_NAMES = 'SELECT DISTINCT TABLE_NAME FROM DL_FIELDS_INFO WHERE ' + FR_SQL_NOT_DATASET_HOME + ' ORDER BY TABLE_NAME';
+
 function TOrmGenerator.TableNames: TArray<string>;
 var
   Q: TFDQuery;
@@ -1694,7 +1698,7 @@ begin
     Q:= TFDQuery.Create(nil);
     try
       Q.Connection:= FRepo;
-      Q.Open('SELECT DISTINCT TABLE_NAME FROM DL_FIELDS_INFO WHERE ' + FR_SQL_NOT_DATASET_HOME + ' ORDER BY TABLE_NAME'); // 1.67 TT-1: a dataset home is no Firebird table
+      Q.Open(SQL_TABLE_NAMES);
       while not Q.Eof do
       begin
         L.Add(Q.Fields[0].AsString);

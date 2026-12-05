@@ -125,7 +125,7 @@ try {
   $m1 = Run @('repo', 'migrate', '--repo', $s8, '--apply')
   $after = Backup $s8
   $same = ($before -replace '(?m)^#DLREPO 8', '#DLREPO 9' -replace '(?m)^META_VALUE=8(\r?)$', 'META_VALUE=9$1') + "#end DL_DATASET_HOMES 0`r`n"
-  Check 'T4a migrate 8 -> 9 dry run: create DL_DATASET_HOMES, nothing else' (($m0.Code -eq 0) -and ($m0.Out -match 'v8 -> v9: create DL_DATASET_HOMES; user_version 9')) $m0.Out
+  Check 'T4a migrate 8 -> 9 dry run: create DL_DATASET_HOMES, nothing else' (($m0.Code -eq 0) -and ($m0.Out -match 'v8 -> v9: create DL_DATASET_HOMES, ALIGNMENT -2 to NULL in 0 rows, user_version 9')) $m0.Out
   Check 'T4b migrate --apply: schema 9, every row kept (the backup differs by the version and the new empty table only)' (($m1.Code -eq 0) -and ((Run @('repo', 'info', '--repo', $s8)).Out -match 'schema_version: 9') -and ($after -ceq $same)) "$($m1.Out)`n---`n$after"
   $rt = Join-Path $f1 'rt.dlrepo'
   $bkf = Join-Path $work 'rt.txt'
@@ -137,12 +137,10 @@ try {
   $w6 = Forms 'w6'
   $d6 = Join-Path $w6 'uTt1.dfm'
   [IO.File]::WriteAllText($d6, ((Text $d6) -replace "(?ms)^    object memXTOTAL: TFloatField\r\n.*?^    end\r\n", ''), [Text.Encoding]::ASCII)
-  $p6 = Join-Path $w6 'uTt1.pas'
-  [IO.File]::WriteAllText($p6, ((Text $p6) -replace "(?m)^    memXTOTAL: TFloatField;\r\n", ''), [Text.Encoding]::ASCII)
   $gone = -not (Text $d6).Contains('memXTOTAL')
   $wd = Run @('repo', 'write-dfm', '--repo', $x, '--dfm', $d6, '--direction', 'repo-to-dfm', '--dataset', 'memX', '--names', 'all', '--apply')
   $t6 = Text $d6
-  $bt = BlockOf (BlockOf $t6 'memX') 'memXTOTAL'
+  $bt = [regex]::Match((BlockOf $t6 'memX'), "(?ms)^    object memXTOTAL\d*: TFloatField\r?\n.*?^    end").Value # the unit still names memXTOTAL: the writer picks a free name
   Check 'T6a write-dfm adds TOTAL back to memX only' ($gone -and ($wd.Code -eq 0) -and $bt.Contains('FieldKind = fkCalculated') -and $bt.Contains("DisplayFormat = '0.0'") -and ((Count $t6 "FieldName = 'TOTAL'") -eq 1)) "gone=$gone exit=$($wd.Code)`n$($wd.Out)`n---`n$t6"
   . (Join-Path $PSScriptRoot 'lib\DfmLoadCheck.ps1')
   if (-not $SkipCompile) {
@@ -153,6 +151,7 @@ try {
   # ---- gen-calc ----
   $w7 = Forms 'w7'
   $p7 = Join-Path $w7 'uTt1.pas'
+  [IO.File]::WriteAllText($p7, ((Text $p7) -replace "(?m)^  memX(DOUBLED|TOTAL)\.As\w+ := [^\r\n]*\r\n", ''), [Text.Encoding]::ASCII) # the handler without its hand code
   $g = Run @('repo', 'gen-calc', '--repo', $x, '--dfm', (Join-Path $w7 'uTt1.dfm'), '--dataset', 'memX', '--apply')
   $t7 = Text $p7
   $rg = [Math]::Max(0, $t7.IndexOf("{`$REGION 'DLFR memX.OnCalcFields"))
