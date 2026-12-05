@@ -213,6 +213,151 @@ begin
   Result := FInner.CloseTable;
 end;
 
+{ ---- fakes for the journaled pump (1.67 PIPEMOD-FB, SPEC-PIPEMOD 3.8): rows 1..N in key order, a per-batch durable sink ---- }
+
+type
+  TJSource = class(TInterfacedObject, IRegenRowSource, IRegenRowSourceResumable)
+  public
+    Total, Next: Integer;
+    Skipped: Int64;
+    constructor Create(pTotal: Integer);
+    procedure BeginLoad;
+    function OpenTable(const pLoad: TRgLoad): Int64;
+    function OpenTableAt(const pLoad: TRgLoad; pSkipRows: Int64): Int64;
+    function ReadBatch(pMax: Integer; var pBatch: TRgRowBatch): Boolean;
+    procedure CloseTable;
+    procedure EndLoad;
+  end;
+
+  { CrashBefore = batch number whose WriteBatch raises before writing (-1 = never); LoseAckAt = batch number whose rows
+    are made durable and THEN the call raises (the ack lost in a crash) }
+  TJSink = class(TInterfacedObject, IRegenRowSink, IRegenRowSinkResumable)
+  public
+    Store: TArray<Integer>;
+    Session, NextBatch, CrashBefore, LoseAckAt, Truncated: Integer;
+    FromBatch: Integer;
+    constructor Create;
+    procedure OpenTable(const pLoad: TRgLoad);
+    procedure OpenTableAt(const pLoad: TRgLoad; const pFrom: TRgBatchMark);
+    procedure WriteBatch(const pBatch: TRgRowBatch);
+    function CloseTable: Int64;
+    function CommittedRows(const pLoad: TRgLoad): Int64;
+    procedure Truncate(const pLoad: TRgLoad);
+    function Chain: string;
+  end;
+
+constructor TJSource.Create(pTotal: Integer);
+begin
+  inherited Create;
+  Total := pTotal;
+end;
+
+procedure TJSource.BeginLoad;
+begin
+end;
+
+function TJSource.OpenTable(const pLoad: TRgLoad): Int64;
+begin
+  Result := OpenTableAt(pLoad, 0);
+end;
+
+function TJSource.OpenTableAt(const pLoad: TRgLoad; pSkipRows: Int64): Int64;
+begin
+  Skipped := pSkipRows;
+  Next := pSkipRows + 1;
+  Result := Total;
+end;
+
+function TJSource.ReadBatch(pMax: Integer; var pBatch: TRgRowBatch): Boolean;
+begin
+  pBatch.Types := [ftInteger];
+  pBatch.Rows := nil;
+  while (Next <= Total) and (Length(pBatch.Rows) < pMax) do
+  begin
+    pBatch.Rows := pBatch.Rows + [[Variant(Next)]];
+    Inc(Next);
+  end;
+  Result := Length(pBatch.Rows) > 0;
+end;
+
+procedure TJSource.CloseTable;
+begin
+end;
+
+procedure TJSource.EndLoad;
+begin
+end;
+
+constructor TJSink.Create;
+begin
+  inherited Create;
+  CrashBefore := -1;
+  LoseAckAt := -1;
+  FromBatch := -2;
+end;
+
+procedure TJSink.OpenTable(const pLoad: TRgLoad);
+var
+  vFresh: TRgBatchMark;
+begin
+  vFresh := Default(TRgBatchMark);
+  vFresh.Batch := -1;
+  OpenTableAt(pLoad, vFresh);
+end;
+
+procedure TJSink.OpenTableAt(const pLoad: TRgLoad; const pFrom: TRgBatchMark);
+begin
+  FromBatch := pFrom.Batch;
+  NextBatch := pFrom.Batch + 1;
+  Session := 0;
+end;
+
+procedure TJSink.WriteBatch(const pBatch: TRgRowBatch);
+begin
+  if NextBatch = CrashBefore then
+    raise Exception.Create('crash before batch ' + IntToStr(NextBatch));
+  for var vRow in pBatch.Rows do
+    Store := Store + [Integer(vRow[0])];
+  Inc(Session, Length(pBatch.Rows));
+  Inc(NextBatch);
+  if NextBatch - 1 = LoseAckAt then
+    raise Exception.Create('ack of batch ' + IntToStr(NextBatch - 1) + ' lost');
+end;
+
+function TJSink.CloseTable: Int64;
+begin
+  Result := Session;
+end;
+
+function TJSink.CommittedRows(const pLoad: TRgLoad): Int64;
+begin
+  Result := Length(Store);
+end;
+
+procedure TJSink.Truncate(const pLoad: TRgLoad);
+begin
+  Store := nil;
+  Inc(Truncated);
+end;
+
+function TJSink.Chain: string;
+var
+  vSum: Int64;
+begin
+  vSum := 0;
+  for var vValue in Store do
+    vSum := vSum * 31 + vValue;
+  Result := 'c' + IntToStr(vSum);
+end;
+
+{ the rows 1..N exactly once, in order }
+function StoreIsOneToN(const pStore: TArray<Integer>; pN: Integer): Boolean;
+begin
+  Result := Length(pStore) = pN;
+  for var i := 0 to High(pStore) do
+    Result := Result and (pStore[i] = i + 1);
+end;
+
 { ---- P: pure ---------------------------------------------------------------------------------------------------------- }
 
 procedure TestPure;
@@ -315,6 +460,158 @@ begin
   VWritten := PumpTable(TFakeSource.Create, VSinkRef, VLoads[0], PUMP_BATCH, VSourceRows);
   Check('P20 the pump moves 5 rows in batches of 2 (3 batches) and reports the source count', (VWritten = PUMP_ROWS)
     and (VSourceRows = PUMP_ROWS) and (VSink.Batches = PUMP_BATCHES), Format('written=%d batches=%d', [VWritten, VSink.Batches]));
+end;
+
+{ ---- J: the journaled pump and its resume (1.67 PIPEMOD-FB, SPEC-PIPEMOD 3.8 / 5.2) ------------------------------------ }
+
+procedure TestJournaled;
+const
+  J_ROWS = 5;
+  J_BATCH = 2;
+var
+  vJournal: TStringList;
+  vLoad, vNoKey: TRgLoad;
+  vSource: TJSource;
+  vSink: TJSink;
+  vSourceRef: IRegenRowSource;
+  vSinkRef: IRegenRowSink;
+  vRows, vWritten: Int64;
+  vState: TRgTableJournal;
+  vAppend: TProc<string, string>;
+  vFailed: Boolean;
+begin
+  vJournal := TStringList.Create;
+  try
+    vAppend :=
+      procedure(pWord, pDetail: string)
+      begin
+        vJournal.Add(JournalLine(Now, pWord, pDetail));
+      end;
+    vLoad := Default(TRgLoad);
+    vLoad.Table := 'T';
+    vLoad.From := RG_FROM_SOURCE;
+    vLoad.OrderBy := ['ID'];
+    vLoad.Columns := [Default(TRgLoadColumn)];
+    vLoad.Columns[0].Name := 'ID';
+    vLoad.Columns[0].Expression := '"ID"';
+    vNoKey := vLoad;
+    vNoKey.OrderBy := nil;
+    Check('J1 RG_BATCH_ROWS is 1000 (R5: fixed batches, default 1000 rows)', RG_BATCH_ROWS = 1000);
+
+    { a fresh journaled load: TABLE-BEGIN, one BATCH per durable batch, TABLE-DONE }
+    vSource := TJSource.Create(J_ROWS);
+    vSourceRef := vSource;
+    vSink := TJSink.Create;
+    vSinkRef := vSink;
+    vWritten := PumpTableJournaled(vSourceRef, vSinkRef, vLoad, J_BATCH, vAppend, Default(TRgTableJournal), vRows);
+    vState := JournalTableState(vJournal.Text, 'T');
+    Check('J2 a fresh journaled load writes 5 rows, 3 BATCH lines (rows_total 2, 4, 5) and TABLE-DONE', (vWritten = J_ROWS)
+      and (vRows = J_ROWS) and StoreIsOneToN(vSink.Store, J_ROWS) and vJournal.Text.Contains(' BATCH table=T batch=2 rows=1 rows_total=5 ')
+      and vState.Begun and vState.Done and (vState.SourceRows = J_ROWS) and (vState.Last.Batch = 2) and (vState.Last.RowsTotal = J_ROWS)
+      and (vState.Last.Chain = vSink.Chain), vJournal.Text);
+
+    { not resumable (the 1.65 fakes): plain PumpTable + "resumable=no", no BATCH line }
+    vJournal.Clear;
+    vWritten := PumpTableJournaled(TFakeSource.Create, TFakeSink.Create, vLoad, J_BATCH, vAppend, Default(TRgTableJournal), vRows);
+    Check('J3 without the resumable interfaces: PumpTable, TABLE-BEGIN says resumable=no, no BATCH line', (vWritten = PUMP_ROWS)
+      and vJournal.Text.Contains('resumable=no') and not vJournal.Text.Contains(' BATCH '), vJournal.Text);
+
+    { crash before batch 1: batch 0 is durable and journaled; the resume skips 2 source rows and continues at batch 1 }
+    vJournal.Clear;
+    vSource := TJSource.Create(J_ROWS);
+    vSourceRef := vSource;
+    vSink := TJSink.Create;
+    vSinkRef := vSink;
+    vSink.CrashBefore := 1;
+    vFailed := False;
+    try
+      PumpTableJournaled(vSourceRef, vSinkRef, vLoad, J_BATCH, vAppend, Default(TRgTableJournal), vRows);
+    except
+      vFailed := True;
+    end;
+    vState := JournalTableState(vJournal.Text, 'T');
+    Check('J4a the crash leaves batch 0 journaled, the table not done', vFailed and vState.Begun and not vState.Done
+      and (vState.Last.Batch = 0) and (vState.Last.RowsTotal = J_BATCH), vJournal.Text);
+    vSink.CrashBefore := -1;
+    vSource := TJSource.Create(J_ROWS);
+    vSourceRef := vSource;
+    vWritten := PumpTableJournaled(vSourceRef, vSinkRef, vLoad, J_BATCH, vAppend, vState, vRows);
+    Check('J4 the resume continues from row 2 at batch 1: the target holds rows 1..5 exactly once', (vWritten = J_ROWS)
+      and (vSource.Skipped = J_BATCH) and (vSink.FromBatch = 0) and (vSink.Truncated = 0) and StoreIsOneToN(vSink.Store, J_ROWS)
+      and vJournal.Text.Contains(' RESUMED table=T from_rows=2') and JournalTableState(vJournal.Text, 'T').Done,
+      Format('written=%d skipped=%d from=%d store=%d', [vWritten, vSource.Skipped, vSink.FromBatch, Length(vSink.Store)]));
+
+    { the lost ack: batch 1 is durable, the journal says batch 0 -> counts differ -> truncate + reload from row 0 }
+    vJournal.Clear;
+    vSink := TJSink.Create;
+    vSinkRef := vSink;
+    vSink.LoseAckAt := 1;
+    try
+      PumpTableJournaled(TJSource.Create(J_ROWS), vSinkRef, vLoad, J_BATCH, vAppend, Default(TRgTableJournal), vRows);
+    except
+      { expected }
+    end;
+    vState := JournalTableState(vJournal.Text, 'T');
+    vSink.LoseAckAt := -1;
+    vSource := TJSource.Create(J_ROWS);
+    vSourceRef := vSource;
+    vWritten := PumpTableJournaled(vSourceRef, vSinkRef, vLoad, J_BATCH, vAppend, vState, vRows);
+    Check('J5 a lost ack (target 4 rows, journal 2): truncate and reload from row 0, rows 1..5 exactly once', (vState.Last.RowsTotal = J_BATCH)
+      and (vWritten = J_ROWS) and (vSink.Truncated = 1) and (vSource.Skipped = 0) and StoreIsOneToN(vSink.Store, J_ROWS)
+      and vJournal.Text.Contains(' RESUMED table=T restarted'), vJournal.Text);
+
+    { a table without a key is never resumed mid-table }
+    vJournal.Clear;
+    vSink := TJSink.Create;
+    vSinkRef := vSink;
+    vSink.CrashBefore := 1;
+    try
+      PumpTableJournaled(TJSource.Create(J_ROWS), vSinkRef, vNoKey, J_BATCH, vAppend, Default(TRgTableJournal), vRows);
+    except
+      { expected }
+    end;
+    vSink.CrashBefore := -1;
+    vSource := TJSource.Create(J_ROWS);
+    vSourceRef := vSource;
+    vWritten := PumpTableJournaled(vSourceRef, vSinkRef, vNoKey, J_BATCH, vAppend, JournalTableState(vJournal.Text, 'T'), vRows);
+    Check('J6 a table without a key restarts from row 0 (truncate), never mid-table', (vWritten = J_ROWS) and (vSink.Truncated = 1)
+      and (vSource.Skipped = 0) and StoreIsOneToN(vSink.Store, J_ROWS), vJournal.Text);
+
+    { the source changed since the interrupted run: refused by name }
+    vJournal.Clear;
+    vSink := TJSink.Create;
+    vSinkRef := vSink;
+    vSink.CrashBefore := 1;
+    try
+      PumpTableJournaled(TJSource.Create(J_ROWS), vSinkRef, vLoad, J_BATCH, vAppend, Default(TRgTableJournal), vRows);
+    except
+      { expected }
+    end;
+    vSink.CrashBefore := -1;
+    vFailed := False;
+    try
+      PumpTableJournaled(TJSource.Create(J_ROWS + 1), vSinkRef, vLoad, J_BATCH, vAppend, JournalTableState(vJournal.Text, 'T'), vRows);
+    except
+      on E: ERgBuildError do
+        vFailed := E.Message.Contains('source changed since the interrupted run');
+    end;
+    Check('J7 a source whose count changed since the interrupted run is refused, nothing more written', vFailed
+      and (Length(vSink.Store) = J_BATCH));
+
+    { a resume over a sink that is not resumable is refused }
+    vFailed := False;
+    try
+      PumpTableJournaled(TJSource.Create(J_ROWS), TFakeSink.Create, vLoad, J_BATCH, vAppend, JournalTableState(vJournal.Text, 'T'), vRows);
+    except
+      on E: ERgBuildError do
+        vFailed := E.Message.Contains('not resumable');
+    end;
+    Check('J8 a resume through a row sink that is not resumable is refused', vFailed);
+    vState := JournalTableState(JournalLine(Now, RG_J_TABLE_BEGIN, 'table=OTHER source_rows=9 columns=1 order_by=ID'), 'T');
+    Check('J9 another table''s lines do not count', not vState.Begun and (vState.Last.Batch = -1));
+  finally
+    vJournal.Free;
+  end;
 end;
 
 { ---- L: live --------------------------------------------------------------------------------------------------------- }
@@ -705,6 +1002,7 @@ begin
   try
     try
       TestPure;
+      TestJournaled;
       TestCliArgs;
       TestLive;
     except
