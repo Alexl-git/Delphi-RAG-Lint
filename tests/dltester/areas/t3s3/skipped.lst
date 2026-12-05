@@ -1,0 +1,3 @@
+run_v163_X6_readers	needs tests\V163FactReadersTests.exe, built with dcc64 by build\_build_v163_fact_readers_tests_local.bat when missing; every positive-control check is that helper's answer line -- skipped: needs dcc / a compiled helper exe (runner not run)
+run_v164_FDGPEVENTS	builds tests\fieldrepo\EventGenTests.dpr and a DevExpress + FDGridProvider form with dcc64; its CLI part needs `EventGenTests.exe --make-repo-fdgp` and it compiles C:\Projects\FDGridProvider read-only -- skipped: needs dcc / a compiled helper exe (runner not run)
+run_v164_R0_repofacts	needs tests\V164RepoFactsTests.exe, built with dcc64 by build\_build_v164_repofacts_tests_local.bat; every check is a line of that helper's output -- skipped: needs dcc / a compiled helper exe (runner not run)
