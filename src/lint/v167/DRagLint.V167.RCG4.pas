@@ -107,6 +107,8 @@ const
   REF_MEMBER   = 'member-access';
   REF_CALL     = 'call';
   PAS_EXT      = '.pas';
+  BYTE_LF      = 10;
+  BYTE_TAB     = 9;
   WORD_DEFAULT = 'default';
   SELF_NAME    = 'Self';
   ANC_FORM     = 'TCustomForm';
@@ -322,7 +324,7 @@ begin
   FByTarget := TDictionary<string, Boolean>.Create;
   FLineStart.Add(0);
   for var I: Integer:= 0 to Length(FSrc) - 1 do
-    if FSrc[I] = 10 then FLineStart.Add(I + 1);
+    if FSrc[I] = BYTE_LF then FLineStart.Add(I + 1);
 end;
 
 destructor TDefaultPropRun.Destroy;
@@ -356,7 +358,7 @@ function TDefaultPropRun.BracketAfter(AOffset: Integer): Boolean;
 begin
   var J: Integer:= AOffset;
   if J < 0 then Exit(False);
-  while (J < Length(FSrc)) and ((FSrc[J] = Ord(' ')) or (FSrc[J] = 9)) do Inc(J);
+  while (J < Length(FSrc)) and ((FSrc[J] = Ord(' ')) or (FSrc[J] = BYTE_TAB)) do Inc(J);
   Result:= (J < Length(FSrc)) and (FSrc[J] = Ord('['));
 end;
 
@@ -1030,7 +1032,7 @@ begin
   Result:= CheckRootInput(ACtx);
 end;
 
-class function TV167RCG4Rules.CheckRawBytes(const ACtx: TV151FileCtx; const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>;
+class function TV167RCG4Rules.CheckRawBytes(const ACtx: TV151FileCtx; const AFilePath: string; const ABytes: TBytes): TArray<TLintFinding>;  // dl:ok unused-parameter@e281 -- REVIEWED 2026-12-05 v167 RC-G4: fixed TV151 frame hook signature; the lane has no raw-byte check
 begin
   Result:= nil;
 end;

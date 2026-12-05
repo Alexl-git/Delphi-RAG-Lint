@@ -22,13 +22,15 @@ type
   /// <summary>Class descent with the homonyms the compiler would not see removed, for form-file classes.</summary>
   /// <remarks>Not thread-safe. Owns its caches and a TExprTypeReader on the stores, so it must not outlive them.
   /// One walker serves a whole run: the chain above the first library hop does not depend on the uses clause and is
-  /// cached by symbol id; only the first hop from a name is resolved against the caller's uses list.</remarks>
+  /// cached by symbol id; only the first hop from a name is resolved against the caller's uses list. Every answer is
+  /// cached per (class, ancestor, uses list).</remarks>
   TFormClassWalker = class
   strict private
     FStore : ISymbolStore;
     FLib   : ISymbolStore;
     FReader: TExprTypeReader;
     FWalked: TDictionary<string, TDescent>;
+    FAnswer: TDictionary<string, TDescent>;
     function WalkFrom(AInLib: Boolean; AId: Int64; const AAncestor: string; const AUses: TArray<string>;
       ADepth: Integer): TDescent;
     function ByName(const AName, AAncestor: string; const AUses: TArray<string>; ADepth: Integer): TDescent;
@@ -146,10 +148,12 @@ begin
   FLib   := if IsSql(ALibStore) then ALibStore else nil;
   FReader:= TExprTypeReader.Create(AStore, ALibStore, 0, nil);
   FWalked:= TDictionary<string, TDescent>.Create;
+  FAnswer:= TDictionary<string, TDescent>.Create;
 end;
 
 destructor TFormClassWalker.Destroy;
 begin
+  FAnswer.Free;
   FWalked.Free;
   FReader.Free;
   inherited Destroy;
@@ -255,8 +259,11 @@ end;
 
 function TFormClassWalker.Descends(const AClass, AAncestor: string; const AUses: TArray<string>): TDescent;
 begin
+  var Key: string:= LowerCase(AClass + '|' + AAncestor + '|') + string.Join(',', AUses);
+  if FAnswer.TryGetValue(Key, Result) then Exit;
   Result:= FReader.Descends(AClass, AAncestor);
   if Result = tdUnknown then Result:= ByName(LeafOfName(AClass), AAncestor, AUses, 0);
+  FAnswer.Add(Key, Result);
 end;
 
 end.
