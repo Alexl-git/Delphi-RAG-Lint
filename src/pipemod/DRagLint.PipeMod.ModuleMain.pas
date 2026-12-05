@@ -199,6 +199,7 @@ type
     { write session }
     FWriting: Boolean;
     FDiscarding: Boolean;
+    FWriteFailed: string;
     FWrite: TPipeModWrite;
     FWriteChain: TPipeModChain;
     FBatchReader: TPipeModBatchReader;
@@ -694,8 +695,8 @@ end;
 
 procedure TPmSession.HandleRows(const pPayload: TBytes);
 begin
-  if FDiscarding then
-    Exit;
+  if FDiscarding or (FWriteFailed <> '') then
+    Exit; { queued before the cancel / the failure that ended this write }
   if not FWriting then
     raise EPipeModError.CreateCode(E_PROTOCOL, 'row batch outside a write');
   if Cancelled then
@@ -716,7 +717,7 @@ end;
 
 procedure TPmSession.HandleBlob(const pPayload: TBytes);
 begin
-  if FDiscarding then
+  if FDiscarding or (FWriteFailed <> '') then
     Exit;
   if not FWriting then
     raise EPipeModError.CreateCode(E_PROTOCOL, 'blob chunk outside a write');
@@ -766,7 +767,15 @@ var
   VRows, VBatches: Int64;
   VChain: string;
   VReply: TJSONObject;
+  VFailed: string;
 begin
+  if FWriteFailed <> '' then
+  begin
+    VFailed := FWriteFailed;
+    FWriteFailed := '';
+    raise EPipeModError.CreateCode(VFailed, Format('the write of %s failed earlier (%s)', [PmAscii(FWrite.Table),
+      VFailed])).At(FWrite.Table, '', -1, -1);
+  end;
   if not FWriting then
     raise EPipeModError.CreateCode(E_PROTOCOL, 'write-end outside a write');
   if FBatchReader.NeedsBlobs then
@@ -813,6 +822,8 @@ begin
   end;
   if FDiscarding and (VName <> PM_T_CANCEL) and (VName <> PM_T_CLOSE) then
     Exit; { queued before the cancel that abandoned the write }
+  if (FWriteFailed <> '') and (VName <> PM_T_WRITE_END) then
+    FWriteFailed := ''; { the host moved on }
   VTable := PmStr(pMsg, 'table');
   if VName = PM_T_HELLO then
     HandleHello(pMsg)
@@ -875,6 +886,7 @@ var
   VItem: TPmQueued;
   VMsg: TJSONObject;
   VId: Int64;
+  VWasWriting: Boolean;
 begin
   Result := PM_EXIT_FAILED;
   try
@@ -912,6 +924,7 @@ begin
         Exit(PM_EXIT_DIED);
       end;
       VId := -1;
+      VWasWriting := FWriting;
       try
         case VItem.Frame.Kind of
           PM_FRAME_CONTROL:
@@ -934,20 +947,15 @@ begin
           raise;
         on E: Exception do
         begin
-          if FWriting and not (E is EPipeModError) then
+          if FWriting then
             try
               EndWriteSession(True);
             except
-              on Exception do
-                ; { the original error is the one to report }
-            end
-          else if FWriting and (E is EPipeModError) and PmErrorIsFatal(EPipeModError(E).Code) then
-            try
-              EndWriteSession(True);
-            except
-              on Exception do
-                ;
+              on EIgnored: Exception do
+                Log('rollback after a failed write also failed: ' + EIgnored.Message);
             end;
+          if VWasWriting then
+            FWriteFailed := if E is EPipeModError then EPipeModError(E).Code else E_INTERNAL;
           SendError(VId, E);
           if (E is EPipeModError) and ((EPipeModError(E).Code = E_PROTOCOL) or
             (EPipeModError(E).Code = E_PROTOCOL_VERSION)) then
