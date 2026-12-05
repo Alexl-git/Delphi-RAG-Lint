@@ -1,0 +1,5 @@
+run_cyclefix_r1.ps1	DLT.T3s5.CyclefixR1	t3s5	54 tests	twin
+run_cyclefix_clause_edits.ps1	DLT.T3s5.CyclefixClauseEdits	t3s5	127 tests	twin
+run_v166_AUTOFIX_A.ps1	DLT.T3s5.AutofixA	t3s5	37 tests	PARTIAL twin (the compile-gate checks stay in the runner; C / D run with --no-compile-gate)
+run_v166_AUTOFIX_B.ps1	DLT.T3s5.AutofixB	t3s5	64 tests	PARTIAL twin (the compile-gate checks stay in the runner; C / D / J run with --no-compile-gate)
+run_v165_X16_comment_edit_guard.ps1	DLT.T3s5.X16CommentEditGuard	t3s5	27 tests	twin (pwsh children run the guards)
