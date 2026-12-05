@@ -152,3 +152,9 @@ uses-not-alphabetical
 superfluous-semicolon
 tab-character
 trailing-whitespace
+contains-before-remove
+empty-argument-list
+explicit-tobject-inheritance
+free-then-nil-to-freeandnil
+pascal-style-result
+use-last-element

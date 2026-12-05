@@ -3668,7 +3668,7 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "1.37.0-alpha",
-      "summary": "lint --fix repairs findings of the 154 fixable rules; --json reports per finding whether it was applied; lint accepts a folder",
+      "summary": "lint --fix repairs findings of the 160 fixable rules; --json reports per finding whether it was applied; lint accepts a folder",
       "intro": "Read this when you want drag-lint to repair findings instead of only reporting them. A dry run shows the edits, --apply writes them, and the JSON result says for each finding whether a fix was applied.",
       "wikiPage": "autofix-wave",
       "surfaces": [
@@ -7535,6 +7535,60 @@
         "by": "ENGINE",
         "build": "1.54.0-alpha",
         "surfaceHash": "563d6196bbf11d9e058857f5620b69f23c822d22ea12b0326457de84c8a42b71"
+      }
+    },
+    {
+      "id": "v167-rc-f1",
+      "title": "Six small rewrites with a safe --fix",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "1.67.0-alpha",
+      "summary": "contains-before-remove, empty-argument-list, explicit-tobject-inheritance, free-then-nil-to-freeandnil, pascal-style-result, use-last-element with gated fixes",
+      "intro": "Six refactoring / structure hints (1.67 RC-F1), each with a lint --fix fixer routed through the compile gate; a fixer that cannot prove from the source that its rewrite keeps the behaviour returns no edit.",
+      "wikiPage": "v167-rc-f1",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --rule contains-before-remove"
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --rule empty-argument-list"
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --rule explicit-tobject-inheritance"
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --rule free-then-nil-to-freeandnil"
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --rule pascal-style-result"
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --rule use-last-element"
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <file.pas> --fix --fix-rule <id> --apply"
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-05",
+        "by": "alexanderl",
+        "build": "1.66.0-alpha"
       }
     },
     {
@@ -22204,6 +22258,26 @@
         "wikiAnchor": "container-items-leak"
       },
       {
+        "id": "rule.contains-before-remove",
+        "title": "contains-before-remove",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "if D.ContainsKey(K) then D.Remove(K): TDictionary.Remove is already a no-op for a missing key, so the test only costs a second l... (refactoring, hint, fixable)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule contains-before-remove"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "contains-before-remove"
+      },
+      {
         "id": "rule.contract-unit-declares-class",
         "title": "contract-unit-declares-class",
         "group": "linting",
@@ -24124,6 +24198,26 @@
         "wikiAnchor": "else-after-exit"
       },
       {
+        "id": "rule.empty-argument-list",
+        "title": "empty-argument-list",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Empty argument list (): Pascal style calls a routine without arguments without parentheses. The fix drops them only for inherited... (structure, hint, fixable)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule empty-argument-list"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "empty-argument-list"
+      },
+      {
         "id": "rule.empty-case-branch",
         "title": "empty-case-branch",
         "group": "linting",
@@ -24622,6 +24716,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "explicit-default-property-reference"
+      },
+      {
+        "id": "rule.explicit-tobject-inheritance",
+        "title": "explicit-tobject-inheritance",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "class(TObject): every class already descends from TObject; write class (structure, hint, fixable)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule explicit-tobject-inheritance"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "explicit-tobject-inheritance"
       },
       {
         "id": "rule.extract-constant",
@@ -25302,6 +25416,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "free-of-parameter"
+      },
+      {
+        "id": "rule.free-then-nil-to-freeandnil",
+        "title": "free-then-nil-to-freeandnil",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "X.Free followed by X := nil is FreeAndNil(X). Note: FreeAndNil sets X to nil BEFORE the destructor runs (refactoring, hint, fixable)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule free-then-nil-to-freeandnil"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "free-then-nil-to-freeandnil"
       },
       {
         "id": "rule.freeandnil-on-interface",
@@ -28362,6 +28496,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "parser-error"
+      },
+      {
+        "id": "rule.pascal-style-result",
+        "title": "pascal-style-result",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A function sets its result by assigning to its own name (F := Expr) instead of Result := Expr. Silent for a recursive read of F... (refactoring, hint, fixable)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule pascal-style-result"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "pascal-style-result"
       },
       {
         "id": "rule.path-concat-without-delimiter",
@@ -32082,6 +32236,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "use-after-free"
+      },
+      {
+        "id": "rule.use-last-element",
+        "title": "use-last-element",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "L[L.Count - 1] reads the last element; write L.Last (refactoring, hint, fixable)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule use-last-element"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "use-last-element"
       },
       {
         "id": "rule.used-as-enum",

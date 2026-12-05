@@ -29,6 +29,7 @@ breaking changes** until v2.0.
 - LINT (RC-G5): three taint sinks on the interprocedural taint engine, all OFF: taint-format-string (CWE-134), taint-open-redirect (CWE-601), taint-regex-injection (CWE-1333; TRegEx.Escape / TPerlRegEx.EscapeRegExChars sanitize). Page v167-rc-g5. Known gap (1.68 extraction): a parameter-rooted member chain emits no ref rows, so a WebBroker / Indy request PARAMETER is silent for every taint rule.
 - LINT (RC-P, PRO-GAPS): 4 .scm rules, all OFF: type-name-suffix, inline-declaration-explicit-type, explicit-bitwise-not, cast-before-free (a field operand is typed only through the lint-all type oracle). Page v167-rc-p.
 - LINT (RC-F2): superfluous-semicolon, tab-character (threshold tab-character.tab-width, default 8), trailing-whitespace -- three OFF structure hints with compile-gated autofixes. Fixable rules 151 -> 154. Page v167-rc-f2.
+- LINT (RC-F1): contains-before-remove, empty-argument-list, explicit-tobject-inheritance, free-then-nil-to-freeandnil (fixer risky), pascal-style-result, use-last-element -- six hints with lint --fix fixers through the compile gate; a fixer that cannot prove its rewrite keeps the behaviour returns no edit. Fixable rules 154 -> 160. Page v167-rc-f1.
 
 ## v1.66.0-alpha -- 2026-12-05
 

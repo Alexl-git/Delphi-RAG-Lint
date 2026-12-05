@@ -1244,7 +1244,7 @@ Described in [link-orm](../../docs/wiki/link-orm.md).
 
 ### lint
 
-lint --fix repairs findings of the 154 fixable rules; --json reports per finding whether it was applied; lint accepts a folder.
+lint --fix repairs findings of the 160 fixable rules; --json reports per finding whether it was applied; lint accepts a folder.
 
 ```text
 drag-lint lint <path> [--rule <id>] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>]
@@ -1339,6 +1339,7 @@ Described in:
 * [Lint rule for calls that never return (noreturn)](../../docs/wiki/v156-noreturn-contract.md)
 * [Lint rules: ambiguous uses, narrowing assignments, open abstracts, dead handlers](../../docs/wiki/v156-oo-a-rules.md)
 * [Lint rules: class and literal hygiene (locals, literals, DUnitX, Variant loops)](../../docs/wiki/v156-oob-rules.md)
+* [Six small rewrites with a safe --fix](../../docs/wiki/v167-rc-f1.md)
 * [Text hygiene rules with a gated fix](../../docs/wiki/v167-rc-f2.md)
 * [Declaration-section tidy-ups with a gated --fix](../../docs/wiki/v167-rc-f3.md)
 * [Index-backed form and call rules (RC-G4)](../../docs/wiki/v167-rc-g4.md)
