@@ -90,7 +90,7 @@ begin
   var Keys: TArray<Int64>:= nil;
   var V: TJSONValue:= TFix.JsonFrom(pStdOut, '[');
   try
-    if not (V is TJSONArray) then Exit;
+    if V is not TJSONArray then Exit;
     for var E: TJSONValue in TJSONArray(V) do
       if (E is TJSONObject) and (TJSONObject(E).GetValue<string>('rule', '') = pRule) then
         Keys:= Keys + [Int64(TJSONObject(E).GetValue<Integer>('start_line', 0)) * COL_SPAN +

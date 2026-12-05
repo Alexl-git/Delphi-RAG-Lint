@@ -36,7 +36,7 @@ uses
   , DRagLint.Core.Model
   , DRagLint.Refactor.TextEdit
   , DRagLint.Lint.Autofix
-  , DRagLint.V167.RCF2
+  , DRagLint.V167.RCF2 // dl:unit DRagLint.V167.RCF2 accepted -- the fixers and the rules travel together: the three rule ids, the tab-width default and the shared ScanLines lexer
   ;
 
 const
@@ -49,9 +49,10 @@ const
 
 var
   { one-entry cache of TRcf2Checks.ScanLines: the line strings it was computed from (kept referenced, so an equal
-    string pointer means the same, unchanged line) and the result. Single-threaded, like the fix run. }
+    string pointer means the same, unchanged line) and the result. GScanLock guards both (serve / LSP run fixes in one process). }
   GScanKey: TArray<string>;
   GScanInfo: TArray<TRcf2LineInfo>;
+  GScanLock: TObject;
 
 function IsBlank(C: Char): Boolean;
 begin
@@ -85,20 +86,25 @@ function LineInfo(ALines: TStringList; AIndex: Integer): TRcf2LineInfo;
 var
   LSame: Boolean;
 begin
-  LSame:= Length(GScanKey) = ALines.Count;
-  if LSame then
-    for var I: Integer:= 0 to High(GScanKey) do
-      if Pointer(GScanKey[I]) <> Pointer(ALines[I]) then
-      begin
-        LSame:= False;
-        Break;
-      end;
-  if not LSame then
-  begin
-    GScanKey:= ALines.ToStringArray;
-    GScanInfo:= TRcf2Checks.ScanLines(GScanKey);
+  TMonitor.Enter(GScanLock);
+  try
+    LSame:= Length(GScanKey) = ALines.Count;
+    if LSame then
+      for var I: Integer:= 0 to High(GScanKey) do
+        if Pointer(GScanKey[I]) <> Pointer(ALines[I]) then
+        begin
+          LSame:= False;
+          Break;
+        end;
+    if not LSame then
+    begin
+      GScanKey:= ALines.ToStringArray;
+      GScanInfo:= TRcf2Checks.ScanLines(GScanKey);
+    end;
+    Result:= if InRange(AIndex, 0, High(GScanInfo)) then GScanInfo[AIndex] else Default(TRcf2LineInfo);
+  finally
+    TMonitor.Exit(GScanLock);
   end;
-  Result:= if InRange(AIndex, 0, High(GScanInfo)) then GScanInfo[AIndex] else Default(TRcf2LineInfo);
 end;
 
 function LineEdit(const AFinding: TLintFinding; const AOld, ANew: string): TTextEdit;
@@ -219,8 +225,12 @@ begin
 end;
 
 initialization
+  GScanLock:= TObject.Create;
   RegisterFixer(RULE_SUPERFLUOUS_SEMICOLON, FixSemicolon);
   RegisterFixer(RULE_TAB_CHARACTER, FixTabs);
   RegisterFixer(RULE_TRAILING_WHITESPACE, FixTrailing);
+
+finalization
+  GScanLock.Free;
 
 end.
