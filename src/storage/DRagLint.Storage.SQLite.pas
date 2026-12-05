@@ -16639,8 +16639,8 @@ var
     Result:= nil;
     for var S: TSymbol in ARows do
     begin
-      if CaseSensitiveLookups and not AAnyCase then Hit:= (S.QualifiedName = APath) or EndsStr('.' + APath, S.QualifiedName)
-      else Hit:= SameText(S.QualifiedName, APath) or EndsText('.' + APath, S.QualifiedName);
+      Hit:= if CaseSensitiveLookups and not AAnyCase then (S.QualifiedName = APath) or EndsStr('.' + APath, S.QualifiedName)
+            else SameText(S.QualifiedName, APath) or EndsText('.' + APath, S.QualifiedName);
       if Hit then Result:= Result + [S];
     end;
   end;
