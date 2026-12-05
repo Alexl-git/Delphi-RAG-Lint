@@ -18,6 +18,9 @@ type
     [TestCase('a', '1,2')]
     procedure TestPair(A, B: Integer);
     procedure Helper;
+    procedure UsesFieldInNested;
+  private
+    FCount: Integer;
   end;
 
 implementation
@@ -40,6 +43,17 @@ end;
 procedure TCalcTests.Helper;
 begin
   WriteLn('helper');
+end;
+
+procedure TCalcTests.UsesFieldInNested;
+
+  procedure Bump;
+  begin
+    Inc(FCount);
+  end;
+
+begin
+  Bump;
 end;
 
 end.

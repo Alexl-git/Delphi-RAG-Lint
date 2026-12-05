@@ -52,6 +52,13 @@ begin
   W.Free;
 end;
 
+procedure TypeNameReceiver(const P: string);
+var
+  Cfg: TObject;
+begin
+  Cfg := TConfigIO.LoadFromFile(P);
+end;
+
 procedure StillDefault(L: TStrings; const P: string);
 var
   R: TStreamReader;

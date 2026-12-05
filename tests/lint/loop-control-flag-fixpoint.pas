@@ -88,4 +88,40 @@ begin
   WriteLn(I);
 end;
 
+procedure FixpointResetMidBody(var A: array of Boolean);
+var
+  Changed: Boolean;
+  I: Integer;
+begin
+  repeat
+    for I := 0 to High(A) do
+      A[I] := not A[I];
+    Changed := False;
+    for I := 0 to High(A) - 1 do
+      if A[I] and not A[I + 1] then
+        Changed := True;
+  until not Changed;
+end;
+
+procedure FlagSetInInnerLoop(N: Integer);
+var
+  Found: Boolean;
+  D, K: Integer;
+begin
+  Found := False;
+  D := 0;
+  while not Found do
+  begin
+    K := 0;
+    while K <= D do
+    begin
+      if K * D >= N then
+        Found := True;
+      Inc(K);
+    end;
+    Inc(D);
+  end;
+  WriteLn(D);
+end;
+
 end.

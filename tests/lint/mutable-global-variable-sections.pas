@@ -12,6 +12,9 @@ type
   class var
     GShared: Integer;
     procedure Run;
+  strict private
+  class var
+    FCache: TObject;
   end;
 
 var

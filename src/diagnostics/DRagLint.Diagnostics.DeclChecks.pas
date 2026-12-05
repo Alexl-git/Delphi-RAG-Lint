@@ -146,6 +146,8 @@ type
     procedure ScanUse(const N: TTSNode; AHdrStart: Cardinal; AMod, AUsed: TDictionary<string, Boolean>);
     procedure ScanStatic(const N: TTSNode; AMembers: TDictionary<string, Boolean>;
       var ABad: Boolean; var AIds: Integer);
+    procedure ScanNestedStatic(const ADef: TTSNode; AMembers: TDictionary<string, Boolean>;
+      var ABad: Boolean; var AIds: Integer);
     procedure ScanLocals(const N: TTSNode; AFields: TDictionary<string, Boolean>);
     function FirstArgIsSender(const AArgs: TTSNode): Boolean;
     function IntfDeclares(const AIntf, AMethod: string; ADepth: Integer; var AUnknown: Boolean): Boolean;
@@ -900,6 +902,24 @@ begin
   for I:= 0 to N.NamedChildCount - 1 do ScanStatic(N.NamedChild(I), AMembers, ABad, AIds);
 end;
 
+{ method-could-be-static, 1.67 FP-F1 (re-measure nested-proc-uses-self, 1 FP): the bodies of the routines nested
+  in ADef count as the method's own -- a nested routine that touches a member makes the method need Self. }
+procedure TDeclRun.ScanNestedStatic(const ADef: TTSNode; AMembers: TDictionary<string, Boolean>;
+  var ABad: Boolean; var AIds: Integer);
+var
+  I: Integer;
+  C: TTSNode;
+begin
+  for I:= 0 to ADef.NamedChildCount - 1 do
+  begin
+    if ABad then Exit;
+    C:= ADef.NamedChild(I);
+    if C.NodeType <> 'defProc' then Continue;
+    ScanStatic(C.ChildByField('body'), AMembers, ABad, AIds);
+    ScanNestedStatic(C, AMembers, ABad, AIds);
+  end;
+end;
+
 procedure TDeclRun.CheckStatic(const ADef, AHdr: TTSNode; AInfo: TClassInfo; const AMethod: string);
 var
   Members, Fields: TDictionary<string, Boolean>;
@@ -921,6 +941,7 @@ begin
     Bad:= False;
     Ids:= 0;
     ScanStatic(Body, Members, Bad, Ids);
+    ScanNestedStatic(ADef, Members, Bad, Ids);
     if (not Bad) and (Ids > 0) then
       EmitAt(AHdr.ChildByField('name'), 'method-could-be-static',
         Format('Method "%s" uses nothing of its class: make it a class method or a standalone routine',

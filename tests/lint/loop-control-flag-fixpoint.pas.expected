@@ -11,3 +11,9 @@
 !loop-control-flag 67
 # positive control: a flag that only steers the loop
 loop-control-flag 82
+# fixpoint-repeat-flag (re-measure, 2 FP): the reset is an unconditional statement of the body
+# that is not its first one.
+!loop-control-flag 96
+# flag-exits-outer-loop (re-measure, 2 NOISE + the FExhausted FP): every assignment of the flag
+# sits in a NESTED loop, where a Break would leave only that inner loop.
+!loop-control-flag 113

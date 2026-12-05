@@ -227,8 +227,6 @@ const
   DOC_EXAMPLE_EXTRA_INDENT = 2;
   { commented-out-code: a prose comment line has at least this many blank-separated words }
   PROSE_MIN_WORDS = 4;
-  { default-encoding-io: TStreamReader / TStreamWriter.Create with this many arguments names an encoding }
-  STREAM_CREATE_ENCODING_ARGS = 3;
 
 { v161 FP-SCOPE (FP-NOISE request 7): True when ALit spells the value 0 or 1 in a form the
   integer rule does not already exempt -- a hex literal ($0, $00, $01), a zero-padded
@@ -1736,30 +1734,43 @@ var
       if LcfBodyAssignsFlag(ABody.Child(K), AFlagLower) then Exit(True);
   end;
 
-  { loop-control-flag, 1.67 FP-F1 (MEASURE-ON fixpoint-repeat-flag): True when the FIRST statement of the loop
-    body ABody assigns a bare True/False to AFlagLower -- the body resets the flag every round and a later arm
-    sets it again ("go round once more", a fixpoint), which a Break cannot express. }
-  function LcfResetsFirst(const ABody: TTSNode; const AFlagLower: string): Boolean;
+  { loop-control-flag, 1.67 FP-F1 (MEASURE-ON fixpoint-repeat-flag, 10 FP + 2 at re-measure): True when a TOP-LEVEL
+    statement of the loop body ABody -- not inside an if, a case or a nested loop -- assigns a bare True/False to
+    AFlagLower: the body resets the flag every round and a later arm sets it again ("go round once more", a
+    fixpoint), which a Break cannot express. }
+  function LcfResetsAtTop(const ABody: TTSNode; const AFlagLower: string): Boolean;
   var
-    K    : Integer;
-    First: TTSNode;
+    K: Integer;
+    C: TTSNode;
   begin
-    First:= ABody;
-    K:= 0;
-    while (not First.IsNull) and MatchStr(First.NodeType, ['block', 'statements', 'statementsTr', 'statement']) do
+    Result:= False;
+    if ABody.IsNull then Exit;
+    if ABody.NodeType = 'assignment' then Exit(LcfBodyAssignsFlag(ABody, AFlagLower));
+    if not MatchStr(ABody.NodeType, ['block', 'statements', 'statementsTr', 'statement']) then Exit;
+    for K:= 0 to ABody.NamedChildCount - 1 do
     begin
-      if K >= First.NamedChildCount then Exit(False);
-      if MatchStr(First.NamedChild(K).NodeType, ['kBegin', 'comment', 'label']) then
-      begin
-        Inc(K);
-        Continue;
-      end;
-      First:= First.NamedChild(K);
-      K:= 0;
+      C:= ABody.NamedChild(K);
+      if (C.NodeType = 'assignment') and LcfBodyAssignsFlag(C, AFlagLower) then Exit(True);
+      if MatchStr(C.NodeType, ['statements', 'statementsTr', 'statement']) and LcfResetsAtTop(C, AFlagLower) then
+        Exit(True);
     end;
-    Result:= (not First.IsNull) and (First.NodeType = 'assignment') and LcfBodyAssignsFlag(First, AFlagLower);
   end;
 
+  { loop-control-flag, 1.67 FP-F1 (re-measure flag-exits-outer-loop-and-read-after, 2 NOISE + 1 FP): True when
+    ABody assigns a bare True/False to AFlagLower OUTSIDE every nested loop (and nested anonymous routine). When
+    each such assignment sits in an inner loop, a Break there leaves only that inner loop, so it cannot replace the
+    flag of this one. }
+  function LcfSetOutsideNestedLoop(const ABody: TTSNode; const AFlagLower: string): Boolean;
+  var
+    K: Integer;
+  begin
+    Result:= False;
+    if ABody.IsNull then Exit;
+    if ABody.NodeType = 'assignment' then Exit(LcfBodyAssignsFlag(ABody, AFlagLower));
+    if MatchStr(ABody.NodeType, ['while', 'repeat', 'for', 'foreach', 'defProc', 'lambda']) then Exit;
+    for K:= 0 to ABody.ChildCount - 1 do
+      if LcfSetOutsideNestedLoop(ABody.Child(K), AFlagLower) then Exit(True);
+  end;
   { loop-control-flag, 1.67 FP-F1 (MEASURE-ON search-flag-read-after-loop): True when AFlagLower is named again
     after the loop ALoop inside the routine that holds it -- the flag carries the loop's answer onward, so a
     Break would not remove it. }
@@ -1960,50 +1971,62 @@ var
     end;
   end;
 
-  { default-encoding-io, 1.67 FP-F1 (MEASURE-ON tfile-text-api-defaults-utf8, 14 of 26 samples): True for
-    TFile.ReadAllText / ReadAllLines / WriteAllText / AppendAllText without an encoding. The RTL
-    (System.IOUtils) writes UTF-8 and reads by BOM, else UTF-8, ANSI only for bytes that are not valid UTF-8
-    -- no locale default. An UNQUALIFIED call to one of these names is never TFile's (they are TFile class
-    methods): it is the unit's own helper (own-helper-named-readalltext) or a `with TFile do` -- both exempt. }
+  { default-encoding-io, 1.67 FP-F1: True for an I/O call whose no-encoding overload is UTF-8, not the locale ANSI
+    default (RTL source checked):
+    - TFile.ReadAllText / ReadAllLines / WriteAllText / AppendAllText (MEASURE-ON tfile-text-api-defaults-utf8, 14 of
+      26 samples; System.IOUtils writes UTF-8 and reads by BOM, else UTF-8, ANSI only for bytes that are not valid
+      UTF-8). An UNQUALIFIED call to one of these names is never TFile's (they are TFile class methods): it is the
+      unit's own helper (own-helper-named-readalltext) or a `with TFile do` -- both exempt.
+    - TStreamReader.Create / TStreamWriter.Create (re-measure, streamwriter-defaults-utf8): every overload without an
+      encoding passes TEncoding.UTF8 (System.Classes).
+    What stays reported is TStrings.LoadFromFile / SaveToFile, whose default is the BOM, else TEncoding.Default. }
   function IsUtf8DefaultFileApi(const AText: string): Boolean;
   var
     Segs: TArray<string>;
+    I   : Integer;
   begin
     Segs:= LowerCase(AText).Replace(' ', '').Replace(#9, '').Replace(#13, '').Replace(#10, '').Split(['.']);
-    Result:= (Length(Segs) > 0)
-      and MatchStr(Segs[High(Segs)], ['readalltext', 'readalllines', 'writealltext', 'appendalltext'])
-      and ((Length(Segs) = 1) or (Segs[High(Segs) - 1] = 'tfile'));
+    if Length(Segs) = 0 then Exit(False);
+    if MatchStr(Segs[High(Segs)], ['readalltext', 'readalllines', 'writealltext', 'appendalltext']) then
+      Exit((Length(Segs) = 1) or (Segs[High(Segs) - 1] = 'tfile'));
+    Result:= False;
+    if Segs[High(Segs)] <> 'create' then Exit;
+    for I:= 0 to High(Segs) - 1 do
+      if MatchStr(Segs[I], ['tstreamreader', 'tstreamwriter']) then Exit(True);
   end;
 
-  { default-encoding-io, 1.67 FP-F1 (MEASURE-ON explicit-encoding-via-call, 6 FP): True when the call fills
-    the encoding slot of its overload with a call or a variable (ArgsHaveNoEncoding sees only the text
-    "TEncoding"). LoadFromFile / SaveToFile: any 2nd argument is the encoding. TStreamReader / TStreamWriter
-    .Create: a 3rd argument is (Stream, Encoding, ..) or (File, Append, Encoding); a 2nd one is the encoding
-    unless it is a Boolean -- a True / False literal or a name declared Boolean here (DetectBOM / Append). }
+  { default-encoding-io, 1.67 FP-F1 (re-measure, own-helper-named-loadfromfile): True when the receiver of
+    LoadFromFile / SaveToFile is a TYPE name -- `TConfigIO.LoadFromFile(P)` is a class method of that type, never
+    TStrings' instance method. Read as a type: an identifier spelled T + capital that is not a field, var or
+    parameter declared in this file (DeclTypes). }
+  function ReceiverIsTypeName(const AEnt: TTSNode): Boolean;
+  var
+    Recv: TTSNode;
+    Nm  : string;
+  begin
+    Result:= False;
+    if AEnt.IsNull or (AEnt.NodeType <> 'exprDot') then Exit;
+    Recv:= AEnt.ChildByField('lhs');
+    if Recv.IsNull or (Recv.NodeType <> 'identifier') then Exit;
+    Nm:= Trim(NodeStr(Recv));
+    Result:= (Length(Nm) > 1) and (Nm[1] = 'T') and CharInSet(Nm[2], ['A'..'Z'])
+      and not DeclTypes.ContainsKey(LowerCase(Nm));
+  end;
+
+  { default-encoding-io, 1.67 FP-F1 (MEASURE-ON explicit-encoding-via-call, 6 FP): True when LoadFromFile /
+    SaveToFile has a 2nd argument -- the encoding slot of TStrings' overload, filled by a call or a variable
+    (ArgsHaveNoEncoding sees only the text "TEncoding"). }
   function EncodingSlotFilled(const AText: string; const AArgs: TTSNode): Boolean;
   var
     I, Cnt: Integer;
-    Second: TTSNode;
-    Ty    : string;
   begin
     Result:= False;
-    if AArgs.IsNull then Exit;
+    if AArgs.IsNull or not (EndsText('savetofile', AText) or EndsText('loadfromfile', AText)) then Exit;
     Cnt:= 0;
-    Second:= Default(TTSNode);
     for I:= 0 to AArgs.NamedChildCount - 1 do
-    begin
-      if AArgs.NamedChild(I).NodeType = 'comment' then Continue;
-      Inc(Cnt);
-      if Cnt = 2 then Second:= AArgs.NamedChild(I);
-    end;
-    if Cnt < 2 then Exit;
-    if EndsText('savetofile', AText) or EndsText('loadfromfile', AText) then Exit(True);
-    if Cnt >= STREAM_CREATE_ENCODING_ARGS then Exit(True);
-    if MatchStr(Second.NodeType, ['kTrue', 'kFalse']) then Exit(False);
-    Result:= not ((Second.NodeType = 'identifier')
-      and DeclTypes.TryGetValue(LowerCase(Trim(NodeStr(Second))), Ty) and (Ty = 'boolean'));
+      if AArgs.NamedChild(I).NodeType <> 'comment' then Inc(Cnt);
+    Result:= Cnt >= 2;
   end;
-
   { v0.76 #10: True if a literalString's raw text is a hardcoded temp path. }
   function IsTempPathText(const AText: string): Boolean;
   var L: string;
@@ -2461,10 +2484,12 @@ var
           LcfCollectIdents(LcfCond, LcfCondNames);
           for var LcfName in LcfCondNames do
           begin
-            { 1.67 FP-F1: not a control flag a Break could replace -- Result (escapes the routine), a flag
-              the body resets first (fixpoint), or one named again after the loop (it carries the answer) }
+            { 1.67 FP-F1: not a control flag a Break could replace -- Result (escapes the routine), a flag set
+              only inside nested loops, a flag the body resets at its top level (fixpoint), or one named again
+              after the loop (it carries the answer) }
             if LcfBodyAssignsFlag(LcfBody, LcfName) and (LcfName <> 'result')
-               and (not LcfResetsFirst(LcfBody, LcfName)) and (not LcfNamedAfter(N, LcfName)) then
+               and LcfSetOutsideNestedLoop(LcfBody, LcfName)
+               and (not LcfResetsAtTop(LcfBody, LcfName)) and (not LcfNamedAfter(N, LcfName)) then
             begin
               LcfFlagName:= LcfName;
               Break;
@@ -2751,14 +2776,15 @@ var
       TStreamReader/TStreamWriter.Create) whose arguments carry no explicit
       TEncoding -- silently uses the ANSI/locale default, which corrupts
       non-ASCII data and is not portable across machines/locales.
-      1.67 FP-F1: not the TFile text API (UTF-8 by default, IsUtf8DefaultFileApi)
-      and not a call whose encoding slot holds a call or a variable
-      (EncodingSlotFilled). }
+      1.67 FP-F1: not the TFile text API or TStreamReader / TStreamWriter.Create
+      (UTF-8 by default, IsUtf8DefaultFileApi), not a class method called on a
+      type name (ReceiverIsTypeName), and not a call whose encoding slot holds a
+      call or a variable (EncodingSlotFilled). }
     if N.NodeType = 'exprCall' then
     begin
       var Ent: TTSNode:= N.ChildByField('entity');
       if (not Ent.IsNull) and IsDefaultEncodingApi(Trim(NodeStr(Ent)))
-        and (not IsUtf8DefaultFileApi(Trim(NodeStr(Ent)))) and not ReceiverIsNonText(Ent) then
+        and (not IsUtf8DefaultFileApi(Trim(NodeStr(Ent)))) and (not ReceiverIsTypeName(Ent)) and not ReceiverIsNonText(Ent) then
       begin
         var ArgsN: TTSNode:= N.ChildByField('args');
         if ArgsHaveNoEncoding(ArgsN) and (not EncodingSlotFilled(Trim(NodeStr(Ent)), ArgsN)) then
