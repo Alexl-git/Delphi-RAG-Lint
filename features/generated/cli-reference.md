@@ -2103,13 +2103,13 @@ drag-lint repo gen-wiki (--repo <file> | --project <file>) --output <dir> [--per
 | `--server-unit` | `<file>` |  |  |
 | `--explain` |  |  |  |
 | `--fail-on` | `blocked\|ranked` |  |  |
-| `--source` | `"<connection>"` |  |  |
-| `--seed-dir` | `<folder of TABLE.csv>` |  |  |
-| `--plan-dir` | `<plan dir>` |  |  |
-| `--target` | `"<connection>"` |  |  |
-| `--for-swap` |  |  |  |
-| `--backup-manifest` | `<file>` |  |  |
-| `--discard` |  |  |  |
+| `--source` | `"<connection>"` | the source database, only read (regen-plan and regen-verify: read-only snapshot transactions; regen-build: ONE read-only snapshot) |  |
+| `--seed-dir` | `<folder of TABLE.csv>` | folder of TABLE.csv files for the plan's seed tables, loaded instead of the source |  |
+| `--plan-dir` | `<plan dir>` | the plan directory regen-plan wrote (hash-checked; regen-build adds journal.txt and dropped\) |  |
+| `--target` | `"<connection>"` | regen-build: the NEW local file to create (an existing file, the source, a server / share / relative path are refused); regen-verify: the regenerated database, only read |  |
+| `--for-swap` |  | also require a verified backup of the source newer than its last write, then print the swap card (owner steps; drag-lint runs none of them) |  |
+| `--backup-manifest` | `<file>` | the repo backup manifest --for-swap reads | `%LOCALAPPDATA%\drag-lint\db-backups.json` |
+| `--discard` |  | delete an unfinished or failed target this plan's journal created (never a built and verified one) |  |
 | `--before` | `<folder\|file>` |  |  |
 | `--after` | `<folder\|file>` |  |  |
 | `--run` | `<run id\|run folder\|manifest>` |  |  |
@@ -2140,7 +2140,7 @@ Described in:
 * [Read a form into the field repository](../../docs/wiki/repo-read-dfm.md)
 * [Datasets of an inherited form or data module](../../docs/wiki/repo-read-dfm-ancestor.md)
 * [Read grid columns into the field repository](../../docs/wiki/repo-read-grid.md)
-* [Database regeneration: plan and verify](../../docs/wiki/repo-regen-db.md)
+* [Database regeneration: plan, build and verify](../../docs/wiki/repo-regen-db.md)
 * [Field repository: ORM preservation proof and run rollback](../../docs/wiki/repo-verify-preserve.md)
 * [Write the field repository into a form](../../docs/wiki/repo-write-dfm.md)
 * [Write grid columns from the field repository](../../docs/wiki/repo-write-grid.md)

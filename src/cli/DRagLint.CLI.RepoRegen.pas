@@ -4,7 +4,9 @@ unit DRagLint.CLI.RepoRegen;
   the CLI adapter of DRagLint.FieldRepo.RegenPlan / RegenVerify(Fb): flag reading, argument checks, the plan
   directory write, the printed report and the exit codes (0 ok, 1 differences / BLOCKED present, 2 error / refused).
   v165 RG-B adds `repo regen-build` (RG-PUMP, DRagLint.FieldRepo.RegenBuildFb): the only regen verb that writes, and only a
-  NEW local database file plus the plan directory's journal.txt / dropped\; regen-plan and regen-verify only READ. }
+  NEW local database file plus the plan directory's journal.txt / dropped\; regen-plan and regen-verify only READ.
+  v167 RG-D: the three verbs are public. A verified regen-build --apply with a source prints the owner's next steps
+  (backup, regen-verify --for-swap, the swap card); no verb ever replaces, renames or shuts down a database. }
 
 interface
 
@@ -96,11 +98,14 @@ function RunRepoRegenVerifyVerb: Integer;
 /// <returns>0 = built and verified with 0 findings (dry run: nothing BLOCKED; --discard: deleted); 1 = verify findings
 /// (dry run: BLOCKED changes in the plan); 2 = refused or failed (the target is then INCOMPLETE: --discard).</returns>
 /// <remarks>Writes only a NEW local database file and journal.txt / dropped\ in the plan directory; the source is read only.
+/// A build with --apply and a --source that ends verified with 0 findings then prints (text mode only) the owner's next
+/// steps: a verified repo backup, regen-verify --for-swap on this plan directory, the swap card by hand. Connection
+/// strings appear there as placeholders, never echoed (they carry a password). It never replaces a database.
 /// Not thread-safe; main thread only.</remarks>
 function RunRepoRegenBuild(const pArgs: TRegenArgs): Integer;  // dl:ok unused-public-symbol@482d -- REVIEWED 2026-12-02 v165 RG-B: public test seam: tests\fieldrepo\regen\build\RegenBuildTests.dpr calls it with an argument array; the verb calls it through RunRepoRegenBuildVerb
 
 /// <summary>`drag-lint repo regen-build --plan-dir DIR --target CONN [--source CONN] [--seed-dir D] [--apply | --discard]
-/// [--json]` (internal, 1.65).</summary>
+/// [--json]` (1.65; public since 1.67).</summary>
 /// <returns>As RunRepoRegenBuild.</returns>
 function RunRepoRegenBuildVerb: Integer;
 
@@ -132,6 +137,11 @@ const
   STAMP_FORMAT = 'yyyymmdd-hhnn';
   { where repo backup records its backups (see its --help line) }
   DEFAULT_MANIFEST = 'drag-lint\db-backups.json';
+  { v167 RG-D: the owner's next steps after a verified build; the connections stay placeholders (they carry a password) }
+  NEXT_STEPS_HEAD = 'next (owner steps; drag-lint never replaces a database -- the swap is yours):';
+  NEXT_STEP_BACKUP = '  1. drag-lint repo backup --connection "<source connection>" --verify full';
+  NEXT_STEP_VERIFY = '  2. drag-lint repo regen-verify --plan-dir %s --source "<source connection>" --target "<target connection>" --for-swap';
+  NEXT_STEP_SWAP = '  3. follow the SWAP CARD it prints, by hand';
 
 function IsRepoRegenPlanSub(const pSub: string): Boolean;
 begin
@@ -385,6 +395,15 @@ begin
   Result := RunRepoRegenPlan(pRepoPath, ParseRegenArgs(CommandLine));
 end;
 
+{ v167 RG-D: printed after a verified build that has a source -- what is left is the owner's, drag-lint runs none of it }
+procedure PrintNextSteps(const pPlanDir: string);
+begin
+  Writeln(NEXT_STEPS_HEAD);
+  Writeln(NEXT_STEP_BACKUP);
+  Writeln(Format(NEXT_STEP_VERIFY, [if pPlanDir.Contains(' ') then '"' + pPlanDir + '"' else pPlanDir]));
+  Writeln(NEXT_STEP_SWAP);
+end;
+
 function RunRepoRegenBuild(const pArgs: TRegenArgs): Integer;
 var
   VOptions: TRgBuildOptions;
@@ -424,7 +443,9 @@ begin
       [JsonText(VResult.PlanHash), BoolToStr(VResult.Created, True).ToLower, Length(VResult.Tables),
       BoolToStr(VResult.Verified, True).ToLower, Length(VResult.Verify.Items), JsonText(VResult.Failed), VResult.ExitCode]))
   else if VResult.ExitCode = EXIT_REFUSED then
-    Writeln(ErrOutput, 'repo ', SUB_BUILD, ': ', VResult.Failed);
+    Writeln(ErrOutput, 'repo ', SUB_BUILD, ': ', VResult.Failed)
+  else if pArgs.Apply and VResult.Verified and (VResult.ExitCode = EXIT_OK) and (pArgs.Source <> '') then
+    PrintNextSteps(pArgs.PlanDir);
   Result := VResult.ExitCode;
 end;
 

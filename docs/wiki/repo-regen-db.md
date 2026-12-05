@@ -1,19 +1,48 @@
-# repo regen-plan / regen-verify / regen-build -- database regeneration (internal, 1.64 / 1.65)
+# repo regen-plan / regen-build / regen-verify -- database regeneration
 
-Status: **internal** (accepted, not advertised). `repo regen-build` (the data pump) came in 1.65; it stays internal until the owner has read a rehearsal log.
-Spec: `SPEC-db-regeneration.md` (lane folder `lanes\v164\RG-A`, recovered 2026-12-02; errata E1-E7 at its top).
+Status: **shipped** (public since 1.67; regen-plan / regen-verify came in 1.64, regen-build in 1.65, the ORM3 rehearsal in
+1.66). Spec: `SPEC-db-regeneration.md` (errata E1-E7 at its top).
+
+**drag-lint never replaces a live database.** The three verbs plan, build and verify a NEW database next to the old
+one; the swap (shutdown, final check, two renames, online) is printed as a card for you and run by you. No flag,
+setting or later release changes that.
 
 ## What it is
 
 Regeneration builds a NEW Firebird database from the field repository's schema facts (schema 8), the procedural
-objects and the data of a source database: tables without constraints, data, then keys / computed columns / checks /
-foreign keys / indices, generators, procedural objects, grants, comments -- the gbak order. It never changes an
-existing database. 1.64 ships the two read-only halves:
+objects and the data of a source database, in the gbak order: domains, tables without constraints, sequences, the data,
+then keys / computed columns / checks / foreign keys / indices, sequence values, procedural objects, grants, comments.
+Use it to apply repository changes (new or wider columns, a dropped column, a new table) to a database whose history of
+ALTERs you no longer trust, or to get a clean file with fresh index statistics.
 
 | Verb | Reads | Writes | Exit |
 |---|---|---|---|
-| `repo regen-plan` | the repository (read only); with `--source`, the source database in read-only SNAPSHOT transactions | the plan directory given by `--output` | 0 planned, 1 BLOCKED changes present, 2 refused |
-| `repo regen-verify` | the plan directory; source and target databases, read only | nothing | 0 equal under the plan, 1 findings, 2 refused / error |
+| `repo regen-plan` | the repository; with `--source`, the source database in read-only SNAPSHOT transactions | the plan directory given by `--output` | 0 plan written, 1 BLOCKED changes present, 2 refused |
+| `repo regen-build` | the plan directory; the source in ONE read-only snapshot | a NEW local database file; `journal.txt` and `dropped\` in the plan directory | 0 built and verified, 1 verify findings (dry run: BLOCKED in the plan), 2 refused or failed |
+| `repo regen-verify` | the plan directory; source and target, read only | nothing | 0 equal under the plan, 1 findings, 2 refused / error |
+
+## The whole procedure
+
+1. **Back the source up and prove the backup.** `drag-lint repo backup --connection "<source>" --verify full`
+   ([repo-db-backup](repo-db-backup)). `--for-swap` later insists on a verified backup newer than the source file's
+   last write.
+2. **Capture the source's schema facts in the repository.** `repo seed-fb --connection "<source>" --apply` for a new
+   repository, `repo refresh-schema --connection "<source>" --apply` for an existing one (schema 8,
+   `DL_META schema_facts_version = 8`).
+3. **Plan.** `drag-lint repo regen-plan --repo <file.dlrepo> --source "<source>" --output <plan dir>`. Read
+   `report.txt`: every change, every BLOCKED change and everything left out (with the reason). A data-losing change
+   is applied only when you name its id in `--select`.
+4. **Dry run.** `drag-lint repo regen-build --plan-dir <plan dir> --source "<source>" --target "<new file>"`, where
+   `<new file>` is `Database=<new local file>;User_Name=..;Password=..` -- checks the plan hash, the source and the
+   target and lists the steps and the load map; nothing is written.
+5. **Build.** The same command with `--apply`. It ends with regen-verify; 0 findings means the new file equals the
+   source under the plan. It then prints the next owner steps (below).
+6. **Swap card.** `drag-lint repo regen-verify --plan-dir <plan dir> --source "<source>" --target "<new file>" --for-swap`
+   -- checks the backup rule again and prints the card.
+7. **Swap by hand**, from the card. drag-lint runs none of its steps.
+
+Connection strings are FireDAC `Database=...;User_Name=...;Password=...`. The target must be a local file path; build
+on the database host (or copy the finished file there).
 
 ## regen-plan
 
@@ -29,6 +58,7 @@ drag-lint repo regen-plan (--repo F | --project P) [--source "Database=..."] [--
 * **BLOCKED** (data loss, spec 5.3): dropping a table with data or a stored column, a type change that is not a
   widening, NOT NULL on a nullable column, a new NOT NULL column without default. `all` (the default) never selects
   a BLOCKED change; it needs its own id in `--select`. An unselected change keeps the source shape.
+* `--seed-dir`: tables loaded from `TABLE.csv` files instead of the source.
 * Plan directory: `00-database.sql` (options as comments), `10-domains`, `20-tables` (stored columns only),
   `25-generators`, `30-load.json`, `40-keys`, `45-computed`, `50-checks`, `55-fks`, `57-indices`, `60-generators`
   (formula only), `70-procedural`, `80-grants`, `90-comments`, `report.txt`, `schema.facts` (the target's canonical
@@ -37,24 +67,7 @@ drag-lint repo regen-plan (--repo F | --project P) [--source "Database=..."] [--
 * External tables are left out (reported); a foreign key onto a table or key the target lacks is left out (reported).
 * A plan directory that holds `journal.txt` (a build started from it) is never overwritten.
 
-## regen-verify
-
-```
-drag-lint repo regen-verify --plan-dir <plan dir> --source "Database=..." --target "Database=..."
-                            [--for-swap [--backup-manifest <db-backups.json>]] [--json]
-```
-
-Checks (spec 6): the target's schema facts equal `schema.facts`; procedural objects, active flags, positions and
-dependencies equal the source's; every table loaded from the source has the same row count and content digest
-(SHA-256 per row over the columns both store, NULL marked, BLOBs hashed; per table in key order, sorted for a table
-without a key); a table that starts empty holds no row; every sequence is at least the source's value; no key index
-is inactive. An edited plan directory (plan hash mismatch) is refused.
-
-`--for-swap` also requires a verified backup of the source newer than the source file's last write (the `repo backup`
-manifest, default `%LOCALAPPDATA%\drag-lint\db-backups.json`) and then prints the owner's swap card (shutdown, two
-renames, online, rollback). drag-lint runs none of those steps.
-
-## regen-build (1.65)
+## regen-build
 
 ```
 drag-lint repo regen-build --plan-dir <plan dir> --target "Database=<NEW local file>;User_Name=..;Password=.."
@@ -70,27 +83,102 @@ character set of the source), 10-domains / 20-tables / 25-generators (one transa
 SNAPSHOT of the source for every table, one commit per table; seed tables from their CSV), 40-keys / 45-computed /
 50-checks / 55-fks / 57-indices (statement by statement), sequences and identity columns to the source values,
 70-procedural / 80-grants / 90-comments (compiled under the character set the source's PSQL depends on), index
-statistics, then regen-verify. Rows move through `IRegenRowSource` / `IRegenRowSink` (the seam the 1.67 data modules
-replace); the Firebird sink executes one prepared insert per row (a FireDAC Array DML batch re-encoded a VARCHAR NONE).
+statistics, then regen-verify. When the build is verified and has a source, it prints the next steps -- all of them
+yours:
+
+```
+next (owner steps; drag-lint never replaces a database -- the swap is yours):
+  1. drag-lint repo backup --connection "<source connection>" --verify full
+  2. drag-lint repo regen-verify --plan-dir <plan dir> --source "<source connection>" --target "<target connection>" --for-swap
+  3. follow the SWAP CARD it prints, by hand
+```
 
 Refused (exit 2, nothing written): an edited or stale plan directory; a `--source` other than the plan's or one whose
 schema changed; a target that exists, is the source, names a server / share / relative path, or carries OpenMode /
-CreateDatabase / DropDatabase; seed tables without `--seed-dir`; ARRAY columns (the repository has no dimensions).
+CreateDatabase / DropDatabase; seed tables without `--seed-dir`; ARRAY columns (the repository has no dimensions);
+a SQL dialect 1 database.
 
 Journal (`<plan>\journal.txt`): START, DROPPED, CREATED, STEP, LOAD, PSQL, BUILT, VERIFIED / FAILED, DISCARDED. A failed
 build leaves the target with `RDB$DESCRIPTION` = `"drag-lint regen-build INCOMPLETE plan <hash>"`; `--discard` deletes a
-target only when the journal says this plan created it and nothing discarded it since. Exit: 0 built and verified,
-1 verify findings (dry run: BLOCKED changes in the plan), 2 refused or failed.
+target only when the journal says this plan created it and nothing discarded it since -- never a built and verified
+one.
 
-Constraint names Firebird made up (`INTEG_n`) are not replayed and not compared as facts (the new database numbers its
-own); their fact key is table, kind and columns (a CHECK: its source).
+Rows move through `IRegenRowSource` / `IRegenRowSink`; the Firebird sink executes one prepared insert per row.
 
-Rehearsal: a copy of the Firebird 4 sample database `employee.fdb`.
+## regen-verify
+
+```
+drag-lint repo regen-verify --plan-dir <plan dir> --source "Database=..." --target "Database=..."
+                            [--for-swap [--backup-manifest <db-backups.json>]] [--json]
+```
+
+Checks (spec 6): the target's schema facts equal `schema.facts`; procedural objects, active flags, positions and
+dependencies equal the source's; every table loaded from the source has the same row count and content digest
+(SHA-256 per row over the columns both store, NULL marked, BLOBs hashed; per table in key order, sorted for a table
+without a key); a table that starts empty holds no row; every sequence is at least the source's value; no key index
+is inactive. An edited plan directory (plan hash mismatch) is refused. Both databases are only read.
+
+`--for-swap` also requires a verified backup of the source newer than the source file's last write (the `repo backup`
+manifest, default `%LOCALAPPDATA%\drag-lint\db-backups.json`); without one it refuses (exit 2) and says which backup to
+take. With one and 0 findings it prints the swap card.
+
+## The swap card (owner steps)
+
+```
+SWAP CARD (owner steps, spec 5.8; drag-lint runs none of them)
+1. Stop the application server and every client.
+2. gfix -shut full -force 0 "<source file>"
+3. Final delta check: run repo regen-verify again with the shut-down source; any rows or content finding = rebuild.
+4. ren "<source file>" "<source>.pre-regen-<stamp>.fdb"
+5. ren "<new file>" "<source file name>"   (move it first when it is in another folder)
+6. gfix -online "<source file>"
+7. Start the server, run the smoke card.
+ROLLBACK before any write to the new file: the two renames back. After writes: restore the verified backup.
+```
+
+## Legacy databases
+
+* **SQL dialect 1**: refused by seed-fb, regen-plan, regen-verify and regen-build with one sentence ("... is a SQL
+  dialect 1 database: ... migrate a COPY to dialect 3 first").
+* **Legacy UDFs** (`DECLARE EXTERNAL FUNCTION`, fbudf / ib_udf): declared again from the catalog. The DLL must exist on
+  the server that opens the new file, and Firebird 4 needs `UdfAccess` in `firebird.conf` to CALL them (declaring needs
+  nothing).
+* **Grants onto or to dropped objects** (kept by an old ODS) and **USAGE on domains** (no GRANT for them on Firebird 4):
+  not replayed; `report.txt` lists them under "left out".
+* **Zero-length BLOBs** stay zero-length (not NULL).
+* Known difference (not data): a column NOT NULL that is also on its NOT NULL domain is written once (on the domain);
+  the column-level flag and its `INTEG_n` NOT NULL row are not replayed. Effective nullability is equal.
+* Constraint names Firebird made up (`INTEG_n`) are not replayed and not compared as facts (the new database numbers
+  its own); their fact key is table, kind and columns (a CHECK: its source).
+
+## Rehearsal (1.66)
+
+Two copies of the ORM3 (Micronite) database, on a private embedded Firebird 4, originals only copied (sha256 equal
+before and after):
+
+| Copy | Tables | Rows | Build | regen-verify | Row counts (isql) |
+|---|---|---|---|---|---|
+| 2026 restore, UTF8 | 112 | 2,863 | 21 s | 0 findings | all equal |
+| 2017 backup, charset NONE | 108 | 1,784,985 | 96 s | 0 findings | all equal |
+
+Objects, UDFs, sequences and BLOBs equal; grants = source minus the orphaned grants and USAGE-on-domain rows that the
+plan reported as left out. The refusals (existing target, source as target, `--discard` of a built target) held.
+
 ## Tests
 
+* `tests\autotest\run_v167_RG_D.ps1` -- the public surface: the three `--help` lines, the registry entry and the docs
+  carry no "internal"; on embedded Firebird 4: dry run writes nothing, `--apply` builds and verifies a NEW file and
+  prints the owner's next steps (rows counted by isql, not by drag-lint), the refusals (existing target, source as
+  target, `--discard` of a built target, `--for-swap` without a backup) leave the database they name byte-identical,
+  and no verb renames or replaces a database.
 * `tests\autotest\run_fieldrepo_regen_plan.ps1` -- RegenPlanTests: files, determinism, hash, change ids, BLOCKED,
   selection, load map, repository round trip, plan directory (pure, no Firebird).
 * `tests\autotest\run_fieldrepo_regen_verify.ps1` -- RegenVerifyTests: the pure comparison; live on embedded Firebird 4:
   source -> plan -> a target built from the plan files -> verify 0 findings; positive controls (changed row, dropped
   index, dropped trigger, lower generator, duplicate row in a keyless table) each FOUND; the CLI verbs end to end.
-* `tests\autotest\run_v165_RG_B.ps1` -- regen-build (`tests\fieldrepo\regen\build\RegenBuildTests.dpr`): pure plan reader, pump, refusals, journal; live build on embedded FB4 with exact row counts, two positive controls, --discard, drop-column, seed, ARRAY refusal, INTEG_n, charset.
+* `tests\autotest\run_regen_verify_exit_codes.ps1` -- regen-verify exits 2 with a reason for a missing database.
+* `tests\autotest\run_v165_RG_B.ps1` -- regen-build (`tests\fieldrepo\regen\build\RegenBuildTests.dpr`): pure plan
+  reader, pump, refusals, journal; live build on embedded FB4 with exact row counts, two positive controls, --discard,
+  drop-column, seed, ARRAY refusal, INTEG_n, charset.
+* `tests\autotest\run_v166_RG_C_legacy.ps1` -- legacy UDFs, orphaned grants, USAGE on domains, zero-length BLOBs,
+  SQL dialect 1 refusals.

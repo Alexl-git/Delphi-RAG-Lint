@@ -1,12 +1,12 @@
 {
   "id": "repo-regen-db",
-  "title": "Database regeneration: plan and verify",
+  "title": "Database regeneration: plan, build and verify",
   "group": "maintenance",
   "owner": "ENGINE",
-  "status": "experimental",
+  "status": "shipped",
   "since": "1.64.0-alpha",
-  "summary": "Plans, builds and verifies a NEW Firebird database from the field repository's schema-8 facts and a source database -- never writes an existing database",
-  "intro": "regen-plan writes a reviewable plan directory (DDL in gbak order, load map, report, plan hash) with data-losing changes BLOCKED until selected by id; regen-verify compares schema facts, procedural objects, rows, content digests, sequences and key indices; --for-swap checks the backup rule and prints the swap card. regen-build (1.65) executes a reviewed plan into a NEW local file: one read-only snapshot of the source, a journal per step, an INCOMPLETE marker and --discard for a failed build, then regen-verify; ARRAY columns and SQL dialect 1 databases are refused.",
+  "summary": "Plans, builds and verifies a NEW Firebird database from the field repository and a source database; never writes the source -- the swap stays yours",
+  "intro": "Regeneration in three steps that never touch a live database. regen-plan writes a reviewable plan directory (DDL in gbak order, load map, report, plan hash); a data-losing change is BLOCKED until you select its id. regen-build executes a reviewed plan into a NEW local file (one read-only snapshot of the source, a journal per step, --discard for a failed build) and ends with regen-verify. regen-verify --for-swap checks for a verified backup and prints the swap card: the swap itself is an owner step.",
   "wikiPage": "repo-regen-db",
   "surfaces": [
     {
@@ -17,34 +17,41 @@
       "flags": [
         {
           "name": "--repo",
-          "arg": "<file>"
+          "arg": "<file>",
+          "summary": "the field repository (schema 8, its schema facts captured by repo seed-fb / refresh-schema)"
         },
         {
           "name": "--project",
-          "arg": "<project file>"
+          "arg": "<project file>",
+          "summary": "use the repository configured for this project instead of --repo"
         },
         {
           "name": "--source",
-          "arg": "\"<connection>\""
+          "arg": "\"<connection>\"",
+          "summary": "the source database, only read (regen-plan and regen-verify: read-only snapshot transactions; regen-build: ONE read-only snapshot)"
         },
         {
           "name": "--seed-dir",
-          "arg": "<folder of TABLE.csv>"
+          "arg": "<folder of TABLE.csv>",
+          "summary": "folder of TABLE.csv files for the plan's seed tables, loaded instead of the source"
         },
         {
           "name": "--select",
-          "arg": "<id,...|all>"
+          "arg": "<id,...|all>",
+          "summary": "the change ids to apply; all (the default) never selects a BLOCKED change -- name its id"
         },
         {
           "name": "--output",
-          "arg": "<plan dir>"
+          "arg": "<plan dir>",
+          "summary": "the plan directory to write; one a build has started from is never overwritten"
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "one JSON summary on stdout"
         }
       ],
       "helpOrder": 133,
-      "help": ["  drag-lint repo regen-plan     (--repo <file> | --project <project file>) [--source \"<connection>\"] [--seed-dir <folder of TABLE.csv>] [--select <id,...|all>] --output <plan dir> [--json]   (internal, 1.64: plans a NEW Firebird database from the repository's schema-8 facts and a source database; writes a plan directory (DDL in gbak order, load map, report, plan hash); a data-losing change is BLOCKED until selected by id; never writes an existing database; exit 0 planned, 1 BLOCKED present, 2 refused)"]
+      "help": ["  drag-lint repo regen-plan     (--repo <file> | --project <project file>) [--source \"<connection>\"] [--seed-dir <folder of TABLE.csv>] [--select <id,...|all>] --output <plan dir> [--json]   (1.64; reads the repository and, with --source, the source database in read-only snapshots: plans a NEW Firebird database from the repository's schema-8 facts and the source; writes a plan directory (DDL in gbak order, load map, report.txt, plan hash); a data-losing change is BLOCKED until selected by id; never writes a database; exit 0 plan written, 1 BLOCKED present, 2 refused)"]
     },
     {
       "type": "cli",
@@ -54,29 +61,36 @@
       "flags": [
         {
           "name": "--plan-dir",
-          "arg": "<plan dir>"
+          "arg": "<plan dir>",
+          "summary": "the plan directory regen-plan wrote (hash-checked; regen-build adds journal.txt and dropped\\)"
         },
         {
           "name": "--source",
-          "arg": "\"<connection>\""
+          "arg": "\"<connection>\"",
+          "summary": "the source database, only read (regen-plan and regen-verify: read-only snapshot transactions; regen-build: ONE read-only snapshot)"
         },
         {
           "name": "--target",
-          "arg": "\"<connection>\""
+          "arg": "\"<connection>\"",
+          "summary": "regen-build: the NEW local file to create (an existing file, the source, a server / share / relative path are refused); regen-verify: the regenerated database, only read"
         },
         {
-          "name": "--for-swap"
+          "name": "--for-swap",
+          "summary": "also require a verified backup of the source newer than its last write, then print the swap card (owner steps; drag-lint runs none of them)"
         },
         {
           "name": "--backup-manifest",
-          "arg": "<file>"
+          "arg": "<file>",
+          "summary": "the repo backup manifest --for-swap reads",
+          "default": "%LOCALAPPDATA%\\drag-lint\\db-backups.json"
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "one JSON summary on stdout"
         }
       ],
       "helpOrder": 134,
-      "help": ["  drag-lint repo regen-verify   --plan-dir <plan dir> --source \"<connection>\" --target \"<connection>\" [--for-swap [--backup-manifest <file>]] [--json]   (internal, 1.64, read-only: compares a regenerated database with the plan and the source -- schema facts, procedural objects, rows, content digests, sequences, key indices; --for-swap also checks the backup rule (--backup-manifest, default %LOCALAPPDATA%\\drag-lint\\db-backups.json) and prints the swap card; exit 0 equal, 1 findings, 2 refused, 2 also for a database that is missing / cannot be opened or read (reason on stderr; before 1.65: uncaught exit 3))"]
+      "help": ["  drag-lint repo regen-verify   --plan-dir <plan dir> --source \"<connection>\" --target \"<connection>\" [--for-swap [--backup-manifest <file>]] [--json]   (1.64, read-only: compares a regenerated database with the plan and the source -- schema facts, procedural objects, rows, content digests, sequences, key indices; --for-swap also checks the backup rule (--backup-manifest, default %LOCALAPPDATA%\\drag-lint\\db-backups.json) and prints the swap card -- the owner's steps, drag-lint runs none of them; exit 0 equal, 1 findings, 2 refused, 2 also for a database that is missing / cannot be opened or read (reason on stderr))"]
     },
     {
       "type": "cli",
@@ -86,40 +100,108 @@
       "flags": [
         {
           "name": "--plan-dir",
-          "arg": "<plan dir>"
+          "arg": "<plan dir>",
+          "summary": "the plan directory regen-plan wrote (hash-checked; regen-build adds journal.txt and dropped\\)"
         },
         {
           "name": "--target",
-          "arg": "\"<connection of a NEW local file>\""
+          "arg": "\"<connection of a NEW local file>\"",
+          "summary": "regen-build: the NEW local file to create (an existing file, the source, a server / share / relative path are refused); regen-verify: the regenerated database, only read"
         },
         {
           "name": "--source",
-          "arg": "\"<connection>\""
+          "arg": "\"<connection>\"",
+          "summary": "the source database, only read (regen-plan and regen-verify: read-only snapshot transactions; regen-build: ONE read-only snapshot)"
         },
         {
           "name": "--seed-dir",
-          "arg": "<folder of TABLE.csv>"
+          "arg": "<folder of TABLE.csv>",
+          "summary": "folder of TABLE.csv files for the plan's seed tables, loaded instead of the source"
         },
         {
-          "name": "--apply"
+          "name": "--apply",
+          "summary": "build; without it a dry run that writes nothing"
         },
         {
-          "name": "--discard"
+          "name": "--discard",
+          "summary": "delete an unfinished or failed target this plan's journal created (never a built and verified one)"
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "one JSON summary on stdout"
         }
       ],
       "helpOrder": 135,
-      "help": ["  drag-lint repo regen-build    --plan-dir <plan dir> --target \"<connection of a NEW local file>\" [--source \"<connection>\"] [--seed-dir <folder of TABLE.csv>] [--apply | --discard] [--json]   (internal, 1.65: builds a NEW Firebird database from a reviewed regen-plan directory -- domains, tables, sequences, the data load in ONE read-only snapshot of the source, keys, computed columns, checks, FKs, indices, sequence values, procedural objects, grants, comments -- then runs regen-verify; without --apply a dry run; never writes an existing database or the source; every step goes to <plan>\\journal.txt; a failed build leaves the target marked INCOMPLETE and --discard deletes only a target that plan's journal created; ARRAY columns and SQL dialect 1 databases are refused; exit 0 built and verified, 1 verify findings (dry run: BLOCKED in the plan), 2 refused or failed)"]
+      "help": ["  drag-lint repo regen-build    --plan-dir <plan dir> --target \"<connection of a NEW local file>\" [--source \"<connection>\"] [--seed-dir <folder of TABLE.csv>] [--apply | --discard] [--json]   (1.65; builds a NEW Firebird database from a reviewed regen-plan directory -- domains, tables, sequences, the data load in ONE read-only snapshot of the source, keys, computed columns, checks, FKs, indices, sequence values, procedural objects, grants, comments -- then runs regen-verify and prints the owner's next steps (backup, regen-verify --for-swap); without --apply a dry run; never writes an existing database or the source and never replaces one -- the swap stays an owner step; every step goes to <plan>\\journal.txt; a failed build leaves the target marked INCOMPLETE and --discard deletes only a target that plan's journal created; ARRAY columns and SQL dialect 1 databases are refused; exit 0 built and verified, 1 verify findings (dry run: BLOCKED in the plan), 2 refused or failed)"]
+    },
+    {
+      "type": "workflow",
+      "doc": "docs\\wiki\\repo-regen-db.md"
     }
   ],
   "audience": "both",
-  "notes": "1.66 (RG-C): rehearsed on two ORM3 copies (2,863 and 1,784,985 rows, regen-verify 0): legacy UDFs declared again, orphaned grants and USAGE-on-domain rows left out and listed in report.txt, zero-length BLOBs kept, SQL dialect 1 databases refused. Status stays experimental until the owner has read REHEARSAL-LOG.txt.",
+  "requires": ["firebird"],
+  "aliases": ["db regeneration", "rebuild database", "regen", "regenerate database"],
+  "related": ["field-repository", "repo-db-backup"],
+  "examples": [
+    {
+      "kind": "command",
+      "text": "drag-lint repo regen-plan --repo C:\\db\\app.dlrepo --source \"Database=C:\\db\\app.fdb;User_Name=SYSDBA;Password=..\" --output C:\\regen\\plan",
+      "note": "read-only: writes the plan directory only"
+    },
+    {
+      "kind": "command",
+      "text": "drag-lint repo regen-build --plan-dir C:\\regen\\plan --source \"Database=C:\\db\\app.fdb;User_Name=SYSDBA;Password=..\" --target \"Database=C:\\regen\\app-new.fdb;User_Name=SYSDBA;Password=..\" --apply",
+      "note": "creates app-new.fdb, loads it, verifies it; app.fdb is only read"
+    },
+    {
+      "kind": "command",
+      "text": "drag-lint repo regen-verify --plan-dir C:\\regen\\plan --source \"Database=C:\\db\\app.fdb;User_Name=SYSDBA;Password=..\" --target \"Database=C:\\regen\\app-new.fdb;User_Name=SYSDBA;Password=..\" --for-swap",
+      "note": "prints the swap card; you run its steps"
+    }
+  ],
+  "pitfalls": ["drag-lint never replaces, renames or shuts down a database: the swap (shutdown, final delta check, two renames, online) is an owner step printed by regen-verify --for-swap", "regen-build creates a LOCAL file only; a server, share or relative --target is refused -- build on the database host or copy the file there", "--select all never selects a BLOCKED (data-losing) change; name its id; a dropped column's data goes to `<plan dir>\\dropped\\` first", "A plan directory is hash-checked: do not edit it, plan again; one a build has started from is never overwritten", "SQL dialect 1 databases and ARRAY columns are refused; legacy UDFs are declared again, but calling them needs their DLL on the server and UdfAccess in firebird.conf", "Firebird-named constraints (INTEG_n) are renumbered, and a NOT NULL on both a column and its NOT NULL domain is written once, on the domain"],
+  "questions": [
+    {
+      "ask": "How do I rebuild a Firebird database from the field repository without touching the live one?",
+      "command": "drag-lint repo regen-plan --repo <file.dlrepo> --source \"Database=<live.fdb>;User_Name=..;Password=..\" --output <plan dir>"
+    },
+    {
+      "ask": "What would a regeneration change, and which changes lose data?",
+      "command": "drag-lint repo regen-plan --repo <file.dlrepo> --source \"<connection>\" --output <plan dir> --json"
+    },
+    {
+      "ask": "Can I check a regeneration build without writing anything?",
+      "command": "drag-lint repo regen-build --plan-dir <plan dir> --source \"<connection>\" --target \"Database=<new file>;User_Name=..;Password=..\""
+    },
+    {
+      "ask": "How do I build the regenerated database?",
+      "command": "drag-lint repo regen-build --plan-dir <plan dir> --source \"<connection>\" --target \"Database=<new file>;User_Name=..;Password=..\" --apply"
+    },
+    {
+      "ask": "Is the regenerated database equal to the source?",
+      "command": "drag-lint repo regen-verify --plan-dir <plan dir> --source \"<connection>\" --target \"<new connection>\""
+    },
+    {
+      "ask": "How do I swap the regenerated database in?",
+      "command": "drag-lint repo regen-verify --plan-dir <plan dir> --source \"<connection>\" --target \"<new connection>\" --for-swap"
+    },
+    {
+      "ask": "How do I remove a failed regeneration build?",
+      "command": "drag-lint repo regen-build --plan-dir <plan dir> --target \"<new connection>\" --discard"
+    }
+  ],
+  "notes": "1.64 plan and verify, 1.65 build. 1.66 (RG-C): rehearsed on two ORM3 copies (2,863 and 1,784,985 rows, regen-verify 0, every row count equal): legacy UDFs declared again, orphaned grants and USAGE-on-domain rows left out and listed in report.txt, zero-length BLOBs kept, SQL dialect 1 databases refused. 1.67 (RG-D): public after the owner read the rehearsal log; regen-build prints the owner's next steps; the swap stays an owner step for good.",
+  "access": "cli-only",
+  "accessReviewed": {
+    "date": "2026-12-04",
+    "by": "ENGINE"
+  },
   "verified": {
     "date": "2026-12-04",
     "by": "ENGINE",
     "build": "1.65.0-alpha",
-    "surfaceHash": "ebb2fa4df9bad7fa3c8c24aeee58b7308784ae7902f1896e9b1dc6b1c6537042"
-  }
+    "surfaceHash": "f0731dab5e59d2d33bf73e0e35bddd204c9180f34019a94578254f7736bdea18"
+  },
+  "tests": ["tests\\autotest\\run_v167_RG_D.ps1", "tests\\autotest\\run_fieldrepo_regen_plan.ps1", "tests\\autotest\\run_fieldrepo_regen_verify.ps1", "tests\\autotest\\run_regen_verify_exit_codes.ps1", "tests\\autotest\\run_v165_RG_B.ps1", "tests\\autotest\\run_v166_RG_C_legacy.ps1"]
 }
