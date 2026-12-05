@@ -750,6 +750,9 @@ type
       /// <param name="ACandidates">Out: rows offered to the resolver.</param>
       /// <param name="ABound">Out: rows that earned a call edge (an identity-only
       /// proc-value bind is not counted: it is not a call).</param>
+      /// <param name="AAddress">Out: rows that earned an 'address' edge (1.67,
+      /// GitHub #24: a certain proc-value read -- the routine's address is taken,
+      /// it is not called). Counted apart from ABound for the same reason.</param>
       /// <remarks>
       /// Runs INSIDE ResolveCallTargets' transaction, AFTER the enum-value
       /// stream: that stream NULLs refs.symbol_id over every `read` of an
@@ -788,7 +791,7 @@ type
       /// </remarks>
       procedure ResolveParenlessCallRefs(AResolver: TCallResolver;
         const AScopeWhere, AStaleWhere: string;
-        out ACandidates, ABound: Int64);
+        out ACandidates, ABound, AAddress: Int64);
       /// <summary>2026-09-23 (resolver 1.8.0-alpha, D14 + D16a): the calls
       /// stage's FOURTH stream. Offers every still-unbound `read` ref named like
       /// a property or field to TCallResolver.ResolveBareMemberRead and records
@@ -2695,6 +2698,10 @@ type
       /// <returns><!-- drag-lint:auto -->TArray&lt;TCallEdge&gt; -- Observed:
       /// List.ToArray.</returns>
       /// <remarks>
+      /// Every call_edges row, 'address' edges included, with TCallEdge.EdgeKind
+      /// filled ('' on an index written before 1.67); a "calls" consumer must not
+      /// read EdgeKind &lt;&gt; '' as a call (the purity stage scores it as an
+      /// address taken: nothing runs).
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Calls: Default</para>
       /// <para>Implements: DRagLint.Core.Interfaces.ISymbolStore.DumpAllCallEdges</para>
@@ -4280,14 +4287,17 @@ type
       function LastCallsScope(out AScope: TCallsScope): Boolean;
       /// <summary>Implements ISymbolStore.CallerRoutinesOf.</summary>
       /// <param name="ATargetId">symbols.id of the called routine.</param>
-      /// <returns>The distinct routines that hold an edge to it.</returns>
+      /// <returns>The distinct routines that hold a CALL edge to it (1.67: an
+      /// 'address' edge -- the routine's address taken -- makes no caller).</returns>
       function CallerRoutinesOf(ATargetId: Int64): TArray<Int64>;
       /// <summary>Implements ISymbolStore.DumpCallerTargets.</summary>
-      /// <returns>Distinct (caller routine, target) pairs.</returns>
+      /// <returns>Distinct (caller routine, target) pairs over CALL edges (1.67:
+      /// 'address' edges left out, as in CallerRoutinesOf).</returns>
       function DumpCallerTargets: TArray<TCallerTarget>;
       /// <summary>Implements ISymbolStore.DumpCallEdgesInFiles.</summary>
       /// <param name="AFileIds">files.id values.</param>
-      /// <returns>The call_edges rows of those files' refs.</returns>
+      /// <returns>The call_edges rows of those files' refs, every kind, with
+      /// TCallEdge.EdgeKind filled ('' on an index written before 1.67).</returns>
       function DumpCallEdgesInFiles(const AFileIds: TArray<Int64>): TArray<TCallEdge>;
       /// <summary>Implements ISymbolStore.DumpMemberAccessesInFiles.</summary>
       /// <param name="AFileIds">files.id values.</param>
@@ -13934,7 +13944,9 @@ const
 begin
   DropPurityMoveTriggers;
   FConn.ExecSQL('CREATE TEMP TABLE IF NOT EXISTS dl_pur_refs (id INTEGER PRIMARY KEY, sid, xk, xt, rt, enc, k)');
-  FConn.ExecSQL('CREATE TEMP TABLE IF NOT EXISTS dl_pur_edges (ref_id INTEGER PRIMARY KEY, tgt)');
+  { 1.67 (READ168 REQ-4): ek = the old edge_kind. Purity skips 'address' edges, so an edge that
+    keeps its target but changes kind moved what purity reads, as a changed target does. }
+  FConn.ExecSQL('CREATE TEMP TABLE IF NOT EXISTS dl_pur_edges (ref_id INTEGER PRIMARY KEY, tgt, ek)');
   FConn.ExecSQL('CREATE TEMP TABLE IF NOT EXISTS dl_pur_members (ref_id INTEGER PRIMARY KEY, mem, mode)');
   FConn.ExecSQL('DELETE FROM temp.dl_pur_refs');  // dl:ok sql-update-delete-without-where@9c67 -- REVIEWED 2026-11-19 (INCR18 step 4): empties this connection's own TEMP picture table before a pass refills it
   FConn.ExecSQL('DELETE FROM temp.dl_pur_edges');  // dl:ok sql-update-delete-without-where@0277 -- REVIEWED 2026-11-19 (INCR18 step 4): empties this connection's own TEMP picture table before a pass refills it
@@ -13943,16 +13955,20 @@ begin
                 'INSERT INTO dl_pur_refs(id, sid, xk, xt, rt, enc, k) ' +
                 'SELECT OLD.id, OLD.symbol_id, OLD.external_kind, OLD.external_target, OLD.receiver_text, ' +
                 'OLD.enclosing_symbol_id, OLD.kind WHERE NOT EXISTS (SELECT 1 FROM dl_pur_refs WHERE id = OLD.id); END');
+  var OldEk: string:= if HasCallEdgeKind then 'OLD.edge_kind' else 'NULL';
+  var CurEk: string:= if HasCallEdgeKind then
+    '(SELECT edge_kind FROM call_edges WHERE ref_id = NEW.ref_id LIMIT 1)' else 'NULL';
   FConn.ExecSQL('CREATE TEMP TRIGGER dl_pur_edges_i BEFORE INSERT ON call_edges BEGIN ' +
-                'INSERT INTO dl_pur_edges(ref_id, tgt) ' +
-                'SELECT NEW.ref_id, (SELECT target_symbol_id FROM call_edges WHERE ref_id = NEW.ref_id LIMIT 1) ' +
-                'WHERE NOT EXISTS (SELECT 1 FROM dl_pur_edges WHERE ref_id = NEW.ref_id); END');
+                'INSERT INTO dl_pur_edges(ref_id, tgt, ek) ' +
+                'SELECT NEW.ref_id, (SELECT target_symbol_id FROM call_edges WHERE ref_id = NEW.ref_id LIMIT 1), ' +
+                CurEk + ' WHERE NOT EXISTS (SELECT 1 FROM dl_pur_edges WHERE ref_id = NEW.ref_id); END');
   FConn.ExecSQL('CREATE TEMP TRIGGER dl_pur_edges_d AFTER DELETE ON call_edges BEGIN ' +
-                'INSERT INTO dl_pur_edges(ref_id, tgt) SELECT OLD.ref_id, OLD.target_symbol_id ' +
-                'WHERE NOT EXISTS (SELECT 1 FROM dl_pur_edges WHERE ref_id = OLD.ref_id); END');
-  FConn.ExecSQL('CREATE TEMP TRIGGER dl_pur_edges_u AFTER UPDATE OF target_symbol_id ON call_edges BEGIN ' +
-                'INSERT INTO dl_pur_edges(ref_id, tgt) SELECT OLD.ref_id, OLD.target_symbol_id ' +
-                'WHERE NOT EXISTS (SELECT 1 FROM dl_pur_edges WHERE ref_id = OLD.ref_id); END');
+                'INSERT INTO dl_pur_edges(ref_id, tgt, ek) SELECT OLD.ref_id, OLD.target_symbol_id, ' + OldEk +
+                ' WHERE NOT EXISTS (SELECT 1 FROM dl_pur_edges WHERE ref_id = OLD.ref_id); END');
+  FConn.ExecSQL('CREATE TEMP TRIGGER dl_pur_edges_u AFTER UPDATE OF target_symbol_id' +
+                (if HasCallEdgeKind then ', edge_kind' else '') + ' ON call_edges BEGIN ' +
+                'INSERT INTO dl_pur_edges(ref_id, tgt, ek) SELECT OLD.ref_id, OLD.target_symbol_id, ' + OldEk +
+                ' WHERE NOT EXISTS (SELECT 1 FROM dl_pur_edges WHERE ref_id = OLD.ref_id); END');
   if not HasMemberAccesses then Exit;
   FConn.ExecSQL('CREATE TEMP TRIGGER dl_pur_members_i BEFORE INSERT ON member_accesses BEGIN ' +
                 'INSERT INTO dl_pur_members(ref_id, mem, mode) ' +
@@ -13997,7 +14013,10 @@ begin
       'WHERE o.enc IS NOT NULL AND r.enclosing_symbol_id IS NOT o.enc ' +
       'UNION SELECT r.enclosing_symbol_id FROM temp.dl_pur_edges o JOIN refs r ON r.id = o.ref_id ' +
       'WHERE r.enclosing_symbol_id IS NOT NULL ' +
-      '  AND o.tgt IS NOT (SELECT target_symbol_id FROM call_edges WHERE ref_id = o.ref_id LIMIT 1) ' +
+      '  AND (o.tgt IS NOT (SELECT target_symbol_id FROM call_edges WHERE ref_id = o.ref_id LIMIT 1) ' +
+      { 1.67 (READ168 REQ-4): a call edge that became an 'address' edge (or back) moved too }
+      (if HasCallEdgeKind then
+      '    OR o.ek IS NOT (SELECT edge_kind FROM call_edges WHERE ref_id = o.ref_id LIMIT 1)' else '') + ') ' +
       { a routine whose body lies (partly) in a rewritten file it is not declared in -- an include }
       'UNION SELECT r.enclosing_symbol_id FROM refs r ' +
       'WHERE r.file_id IN (SELECT f FROM temp.dl_scope_files) AND r.enclosing_symbol_id IS NOT NULL';
@@ -14047,10 +14066,12 @@ begin
   Q:= TFDQuery.Create(nil);
   try
     Q.Connection:= FConn;
-    { DumpCallerTargets' own predicate, for one target. }
+    { DumpCallerTargets' own predicate, for one target. 1.67 (READ168 REQ-3): an 'address'
+      edge is not a call -- the routine taking an address does not run the target. }
     Q.SQL.Text:= 'SELECT DISTINCT r.enclosing_symbol_id FROM call_edges e ' +
                  'JOIN refs r ON r.id = e.ref_id ' +
-                 'WHERE e.target_symbol_id = :t AND r.enclosing_symbol_id IS NOT NULL';
+                 'WHERE e.target_symbol_id = :t AND r.enclosing_symbol_id IS NOT NULL ' +
+                 'AND ' + CallsOnlyEdgeSql('e', HasCallEdgeKind);
     Q.ParamByName('t').AsLargeInt:= ATargetId;
     Q.Open;
     while not Q.Eof do
@@ -14075,9 +14096,11 @@ begin
   Q:= TFDQuery.Create(nil);
   try
     Q.Connection:= FConn;
+    { 1.67 (READ168 REQ-3): CallerRoutinesOf's predicate -- call edges only, no 'address' edge. }
     Q.SQL.Text:= 'SELECT DISTINCT r.enclosing_symbol_id, e.target_symbol_id FROM call_edges e ' +
                  'JOIN refs r ON r.id = e.ref_id ' +
-                 'WHERE r.enclosing_symbol_id IS NOT NULL AND e.target_symbol_id <> 0';
+                 'WHERE r.enclosing_symbol_id IS NOT NULL AND e.target_symbol_id <> 0 ' +
+                 'AND ' + CallsOnlyEdgeSql('e', HasCallEdgeKind);
     Q.Open;
     while not Q.Eof do
     begin
@@ -14124,13 +14147,15 @@ begin
   try
     Q.Connection:= FConn;
     { DumpAllCallEdges' columns and row reading; the ids are integers this unit formats. }
-    Q.SQL.Text:= 'SELECT ref_id, target_symbol_id, confidence, receiver_type_symbol_id FROM call_edges ' +
+    Q.SQL.Text:= 'SELECT ref_id, target_symbol_id, confidence, receiver_type_symbol_id, ' +
+                 (if HasCallEdgeKind then 'edge_kind ' else 'NULL AS edge_kind ') + 'FROM call_edges ' +
                  'WHERE ref_id IN (SELECT id FROM refs WHERE file_id IN (' + PurityIdList(AFileIds) + ')) ORDER BY ref_id';
     Q.Open;
     var RefFld   : TField:= Q.FieldByName('ref_id'                 );
     var TargetFld: TField:= Q.FieldByName('target_symbol_id'       );
     var ConfFld  : TField:= Q.FieldByName('confidence'             );
     var RcvFld   : TField:= Q.FieldByName('receiver_type_symbol_id');
+    var KindFld  : TField:= Q.FieldByName('edge_kind'              );
     while not Q.Eof do
     begin
       E:= Default(TCallEdge);
@@ -14138,6 +14163,7 @@ begin
       E.TargetSymbolId:= TargetFld.AsLargeInt;
       E.Confidence    := ConfFld  .AsString;
       if not RcvFld.IsNull then E.ReceiverTypeSymbolId:= RcvFld.AsLargeInt;
+      E.EdgeKind      := KindFld  .AsString;
       List.Add(E);
       Q.Next;
     end;
@@ -15403,7 +15429,10 @@ begin
   Q   := TFDQuery.Create(nil);
   try
     Q.Connection:= FConn;
-    Q.SQL.Text  := 'SELECT ref_id, target_symbol_id, confidence, receiver_type_symbol_id ' +
+    { 1.67 (READ168 REQ-1): every row, edge_kind riding along (NULL on an older index) -- the
+      dump-call-edges diagnostic stays complete; the purity stage reads an 'address' row as no call. }
+    Q.SQL.Text  := 'SELECT ref_id, target_symbol_id, confidence, receiver_type_symbol_id, ' +
+                   (if HasCallEdgeKind then 'edge_kind ' else 'NULL AS edge_kind ') +
                    'FROM call_edges ORDER BY ref_id';
     Q.Open;
     while not Q.Eof do
@@ -15414,6 +15443,7 @@ begin
       E.Confidence    := Q.FieldByName('confidence'       ).AsString;
       if not Q.FieldByName('receiver_type_symbol_id').IsNull then
         E.ReceiverTypeSymbolId:= Q.FieldByName('receiver_type_symbol_id').AsLargeInt;
+      E.EdgeKind      := Q.FieldByName('edge_kind'        ).AsString;
       List.Add(E);
       Q.Next;
     end;
@@ -22373,7 +22403,7 @@ end;
   against the enum stream and the NULL-own-bindings argument live on the
   DECLARATION -- see the DocInsight block on ResolveParenlessCallRefs. }
 procedure TSQLiteSymbolStore.ResolveParenlessCallRefs(AResolver: TCallResolver;
-  const AScopeWhere, AStaleWhere: string; out ACandidates, ABound: Int64);
+  const AScopeWhere, AStaleWhere: string; out ACandidates, ABound, AAddress: Int64);
 const
   { The candidates: a `read` spelled like any function or method in the index,
     with no `call` ref at the identical position. The resolver narrows it. }
@@ -22404,6 +22434,7 @@ var
 begin
   ACandidates:= 0;
   ABound     := 0;
+  AAddress   := 0;
   Tok        := Default(TFileTxToken);
   Suffix     := '';
   if AScopeWhere <> '' then Suffix:= Suffix + ' AND (' + AScopeWhere + ')';
@@ -22438,7 +22469,9 @@ begin
       begin
         Edge.RefId:= Ref.Id;
         UpsertCallEdge(Tok, Edge);
-        Inc(ABound);
+        { 1.67 (GitHub #24): a certain proc-value read comes back with Reason '' and an 'address'
+          edge -- written like a call edge, counted apart: it is not a call. }
+        if Edge.EdgeKind = '' then Inc(ABound) else Inc(AAddress);
       end
       else if (Edge.TargetSymbolId > 0) and (Reason = 'proc-value') then
       begin
@@ -23828,11 +23861,13 @@ var
   UnitValuesBefore : Int64  ; { Resolver.UnitValueBound before this ref's ResolveOne       }
   EnumBefore       : Int64  ; { found-in-150: Resolver.EnumStats.Bound before ResolveOne   }
   WrittenOtherValues: Int64 ; { found-in-150: rung 3c answers that are NOT enum values      }
+  WrittenAddress: Int64     ; { 1.67 GitHub #24: main-stream 'address' edges, not calls      }
   EnumCandidates: Int64     ; { Shape A -- bare `read` rows examined by the enum stream   }
   EnumBound     : Int64     ; { Shape A -- of those, the rows that bound                  }
   EnumShadowDecls: Int64    ; { size of the R3(c) unit-level const/var shadow set         }
   ParenCandidates: Int64    ; { parenless stream -- read rows offered to the resolver       }
   ParenBound     : Int64    ; { of those, the rows that earned a call edge                 }
+  ParenAddress   : Int64    ; { of those, the rows that earned an 'address' edge (1.67)    }
   MemberCandidates: Int64   ; { member-read stream -- read rows offered to the resolver     }
   MemberBound     : Int64   ; { of those, the rows bound to a property or field            }
   WriteCandidates: Int64    ; { D13 write stream -- write rows offered to the resolver      }
@@ -23974,11 +24009,13 @@ begin
   WrittenValues  := 0;
   WrittenUnitValues:= 0;
   WrittenOtherValues:= 0;
+  WrittenAddress := 0;
   EnumCandidates := 0;
   EnumBound      := 0;
   EnumShadowDecls:= 0;
   ParenCandidates:= 0;
   ParenBound     := 0;
+  ParenAddress   := 0;
   MemberCandidates:= 0;
   MemberBound     := 0;
   WriteCandidates:= 0;
@@ -24359,7 +24396,11 @@ begin
             Edge.RefId:= Ref.Id; // ensure the natural key is the ref we resolved
             UpsertCallEdge(DummyTok, Edge);
             if Profiled then Inc(AccEdge, TStopwatch.GetTimeStamp - TMark);
-            Inc(Written);
+            { 1.67 (GitHub #24): an 'address' edge (a routine's address taken, rung 3) is not a
+              call -- counted on its own line, so "edge(s)" keeps meaning call edges. Read off the
+              edge WRITTEN, not Resolver.AddressEdges: that counter also counts a decision the
+              routine / twin checks above then drop, and every host of a code include. }
+            if Edge.EdgeKind = '' then Inc(Written) else Inc(WrittenAddress);
           end;
         end;
         Inc(Streamed);
@@ -24378,7 +24419,7 @@ begin
         stream on purpose -- see ResolveParenlessCallRefs' remarks. Same
         transaction, so its edges share the pass's all-or-nothing lifetime. }
       PfMark:= Resolver.ProfBegin(cpsStreamParenless); { 151 PF }
-      ResolveParenlessCallRefs(Resolver, ScopeWhere, StaleWhere, ParenCandidates, ParenBound);
+      ResolveParenlessCallRefs(Resolver, ScopeWhere, StaleWhere, ParenCandidates, ParenBound, ParenAddress);
       Resolver.ProfEnd(cpsStreamParenless, PfMark);
       { 1.8.0 (D14 + D16a): the FOURTH stream, last of the READS, over the `read` refs the two
         streams above left unbound -- see ResolveMemberReadRefs' remarks. }
@@ -24556,6 +24597,10 @@ begin
     else
       ResolveLog(Format('calls      %d edge(s) from %d call-site ref(s), WHOLE DB  [%.1fs, clear %.1fs, maps %.1fs]',
         [Written, Streamed, ResolveSecs(T0), TClear, TMaps]));
+    { 1.67 (GitHub #24): the main stream's 'address' edges -- a routine whose address is taken
+      (`pR.OnTick := pO.Tick`), written to call_edges but not a call, so not in the line above.
+      The parenless stream's own address edges are on its line below. }
+    ResolveLog(Format('calls      address: %d edge(s)', [WrittenAddress]));
     { Item 4 (resolver 1.16.0-alpha). How the receivers typed, and what the library
       oracle did with the sites this index could not bind. `no-store` is the count a
       project indexed WITHOUT a library shows: every one of those sites had a type
@@ -24630,14 +24675,14 @@ begin
     { found-in-150 (RS2): rung 3c's NON-enum answers -- a record-field name in a typed-const initializer
       `(Alpha: 1)`, a class const -- on their own line; counted as Shape B they made the enum line print a
       false WARNING on every index holding a typed record const. }
-    ResolveLog(Format('calls      other-values: %d qualified non-enum value ref(s) bound (record-field initializers, class consts)', [WrittenOtherValues]));
+    ResolveLog(Format('calls      other-values: %d qualified non-enum value ref(s) bound (record-field initializers, class consts, calls through procedure-typed slots)', [WrittenOtherValues]));
     { 2026-09-23 (parenless-call binding). Every decline by reason, for the same
       reason as the enum line above: a declined read writes nothing, so these
       numbers are the only trace of what the stream refused. The edges it wrote
       are NOT in the 'edge(s)' count above, which remains the main stream's. }
-    ResolveLog(Format('calls      parenless: %d of %d bare read(s) bound as call(s); declined ' +
+    ResolveLog(Format('calls      parenless: %d of %d bare read(s) bound as call(s), %d address edge(s); declined ' +
       'not-found %d, shadowed %d, not-callable %d, proc-value %d, with-scope %d, qualified %d, unreadable %d',
-      [ParenBound, ParenCandidates,
+      [ParenBound, ParenCandidates, ParenAddress,
        Resolver.ParenlessStats.NotFound, Resolver.ParenlessStats.Shadowed, Resolver.ParenlessStats.NotCallable,
        Resolver.ParenlessStats.ProcValue, Resolver.ParenlessStats.WithScope, Resolver.ParenlessStats.Qualified,
        Resolver.ParenlessStats.Unreadable]));

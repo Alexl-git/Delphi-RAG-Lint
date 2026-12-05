@@ -125,6 +125,24 @@ NoEdgeCast 'X13 PLocBytes(@AValue)^ (line 34) bound to the local type uLocCast.F
 NoEdgeCast 'X14 PMemBytes(AMemory).B (line 44, the MStreams shape) bound to uLocCast.FromMem.PMemBytes, no call edge' 'PMemBytes' 44 'uLocCast.FromMem.PMemBytes'
 NoEdgeCast 'X15 POutBytes in a nested routine (line 56) bound to the OUTER routine''s local type' 'POutBytes' 56 'uLocCast.FromOuter.POutBytes'
 
+# ================= P2-3 purity (1.67 EXT168-PIN, PARSE2 REQ-1; uEnumCast.pas + uLocCast.pas) =================
+# A 'call' ref with no call_edges row whose refs.symbol_id is a TYPE is an identity-only hard cast: the purity
+# stage scores nothing for it (RED on 47e1de356: 'calls TMyEnum (unbound)', 'calls PLocBytes (unbound)').
+$facts = Sql ("SELECT s.qualified_name AS q, f.effect_free AS ef, COALESCE(f.effect_witness, '') AS w " +
+              "FROM symbol_facts f JOIN symbols s ON s.id = f.symbol_id")
+function Fact([string]$Q) { $m = @($facts | Where-Object { $_.q -eq $Q }); if ($m.Count -eq 1) { return $m[0] } return $null }
+function ShowF($F) { if ($null -eq $F) { return '<no single symbol_facts row>' } "effect_free=$($F.ef) witness='$($F.w)'" }
+$nis = Fact 'uLocCast.NotInScope'
+Check 'P11 near-miss: an UNBOUND PLocBytes(...) (no symbol_id) still scores calls PLocBytes (unbound)' (($null -ne $nis) -and $nis.w -eq 'calls PLocBytes (unbound)') (ShowF $nis)
+$te = Fact 'uEnumCast.ToEnum'
+Check 'X20 Result := TMyEnum(I) is a cast: uEnumCast.ToEnum is effect-free, no witness' (($null -ne $te) -and [int]$te.ef -eq 1 -and $te.w -eq '') (ShowF $te)
+$cr = Fact 'uEnumCast.CallsReal'
+Check 'X21 its caller uEnumCast.CallsReal is effect-free too (no unbound callee inside)' (($null -ne $cr) -and [int]$cr.ef -eq 1) (ShowF $cr)
+foreach ($c in @(@('uLocCast.FromLocal', 'PLocBytes'), @('uLocCast.FromMem', 'PMemBytes'), @('uLocCast.FromOuter.Inner', 'POutBytes'))) {
+  $f = Fact $c[0]
+  Check ("X22 {0}: the local-type cast {1}(...) is not 'calls {1} (unbound)'" -f $c[0], $c[1]) (($null -ne $f) -and ($f.w -notmatch ('calls ' + $c[1] + ' \(unbound'))) (ShowF $f)
+}
+
 # ---- information only (not counted): a cast to a UNIT-level pointer type is outside P2-2 ----
 $uc = Ref 'uLocCast' 'call' 'PUnitBytes' 65
 Write-Host ("[INFO] unit-level cast PUnitBytes(@AValue)^ (line 65): " + (ShowR $uc)) -ForegroundColor DarkGray

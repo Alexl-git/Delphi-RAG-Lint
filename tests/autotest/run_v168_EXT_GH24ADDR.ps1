@@ -87,6 +87,17 @@ Check 'X3 pR.OnTick := pO.Tick (member-access) -> edge to EvMa.TMaOwner.Tick, ed
 $a4 = RefAt 'read' 'Helper' 39
 Check 'X4 Result := @Helper -> edge to EvMa.Helper, edge_kind address, identity kept' (($null -ne $a4) -and $a4.has_edge -eq 1 -and $a4.tgt -eq 'EvMa.Helper' -and $a4.ek -eq 'address' -and $a4.sym -eq 'EvMa.Helper') (Show $a4)
 
+# 1.67 (EXT168-PIN, RES REQ-1/REQ-2): the calls-stage log counts address edges APART from calls -- the main
+# stream on its own `calls      address: N edge(s)` line (X3 is a member-access ref, main stream), the parenless
+# stream on its line (X1, X2, X4 are reads) -- and the two add up to the stored address rows.
+$mMain = [regex]::Match($ixLog, 'calls\s+address: (\d+) edge\(s\)')
+$mPar  = [regex]::Match($ixLog, 'parenless: \d+ of \d+ bare read\(s\) bound as call\(s\), (\d+) address edge\(s\)')
+$nAddr = if ($hasKind) { [int](Sql "SELECT COUNT(*) AS n FROM call_edges WHERE edge_kind = 'address'")[0].n } else { -1 }
+$detail = "main='$($mMain.Value)' parenless='$($mPar.Value)' stored=$nAddr"
+Check 'X5 log: main-stream address line + parenless address count = stored address edges (main >= 1, parenless >= 3)' `
+  ($mMain.Success -and $mPar.Success -and ([int]$mMain.Groups[1].Value -ge 1) -and ([int]$mPar.Groups[1].Value -ge 3) -and
+   (([int]$mMain.Groups[1].Value + [int]$mPar.Groups[1].Value) -eq $nAddr)) $detail
+
 if (Test-Path $WorkDir) { [IO.Directory]::Delete($WorkDir, $true) }
 Write-Host ("v168 EXT GH24ADDR: {0} passed, {1} failed" -f $script:nPass, $script:nFail)
 if ($script:nFail) { exit 1 }
