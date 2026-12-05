@@ -1,0 +1,13 @@
+# explicit-bitwise-not (1.67 RC-P): not <number literal> fires (FIRE lines); a typed operand (Word(3), a
+# typed constant), Boolean not, not of a variable / named constant / parenthesised expression stay silent.
+explicit-bitwise-not 10
+explicit-bitwise-not 11
+!explicit-bitwise-not 12
+explicit-bitwise-not 23
+!explicit-bitwise-not 24
+!explicit-bitwise-not 25
+!explicit-bitwise-not 26
+!explicit-bitwise-not 28
+!explicit-bitwise-not 29
+!explicit-bitwise-not 30
+!explicit-bitwise-not 31

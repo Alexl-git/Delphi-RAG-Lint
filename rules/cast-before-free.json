@@ -1,0 +1,8 @@
+{
+  "id": "cast-before-free",
+  "category": "bug-patterns",
+  "severity": "hint",
+  "enabled": false,
+  "message": "Free is TObject's own method (Destroy is virtual): the cast adds nothing -- a wrong hard cast is not checked, and `as` raises EInvalidCast BEFORE freeing (the object leaks). Write X.Free.",
+  "warn_capture": "warn"
+}

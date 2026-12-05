@@ -1,0 +1,9 @@
+# cast-before-free (1.67 RC-P): a hard cast or an as-cast in front of Free / Destroy fires (FIRE lines);
+# a plain Obj.Free, a call result (GetFoo / TryGet), and a cast followed by another method stay silent.
+!cast-before-free 39
+!cast-before-free 45
+!cast-before-free 46
+!cast-before-free 47
+cast-before-free 48
+cast-before-free 49
+cast-before-free 50

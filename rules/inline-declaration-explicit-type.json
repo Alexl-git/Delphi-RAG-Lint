@@ -1,0 +1,8 @@
+{
+  "id": "inline-declaration-explicit-type",
+  "category": "structure",
+  "severity": "hint",
+  "enabled": false,
+  "message": "Inline declaration without a written type (var X := ..., for var I := ..., for var S in ..., const C = ...): the type is inferred from the initializer -- write it (var X: Integer := 5) where the code style asks for explicit types.",
+  "warn_capture": "warn"
+}
