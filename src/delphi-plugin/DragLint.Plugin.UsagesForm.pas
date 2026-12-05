@@ -640,6 +640,7 @@ begin
     AddRefGroup('events'    , 'Event handlers');
     AddRefGroup('raises'    , 'Raised at'     ); { exception classes: raise sites (146 p1 tail) }
     AddRefGroup('handles'   , 'Handled at'    ); { ... and the except clauses that catch them }
+    AddRefGroup('dfm_bindings', 'DFM bindings'); { v167 DATAMOD-1 G1: .dfm properties naming the component (DataSet = dmMain.qryCust) }
     AddImpactGroup;
     { 1.52 FUSCOPE: the indexes the scope read, counted in the title (not a tree group:
       an empty answer must still read "no usages found"). }

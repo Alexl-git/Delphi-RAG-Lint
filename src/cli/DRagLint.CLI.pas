@@ -102,6 +102,8 @@ uses
   , DRagLint.CLI.Coverage { v156 G51: import-coverage verb: own flags }
   , DRagLint.CLI.Sbom { v156 W2FRAME: sbom verb (lane SBOM-1): own flags }
   , DRagLint.CLI.Site { v160 FRAME: site verb (lane SITE): own flags }
+  , DRagLint.CLI.DataModule { v167 DATAMOD-1: datamodule verb (slice D1): own flags }
+  , DRagLint.Query.DfmRefs { v167 DATAMOD-1 G1: usages counts the .dfm properties that name a component }
   , DRagLint.CLI.HappensBefore { v156 W2FRAME: happens-before verb (lane HB4): own flags }
   , DRagLint.CLI.ChangedSince { v156 W2FRAME: lint-all --changed-since (lane VCS-1) }
   , DRagLint.Query.IdentWords { SelfTestIdentWords -- selftest ident-words (concept search, XERJ item 5) }
@@ -1038,7 +1040,7 @@ begin
   end;
   var SelfParsing:= MatchStr(Result.Command, ['ask', 'protocol', 'mcp-config', 'init', 'syntax-count', 'uses-recover',
     'metrics', 'sbom', 'happens-before', 'import-coverage' { v156 W2FRAME: DRagLint.CLI.Metrics / .Sbom / .HappensBefore },
-    'site' { v160 FRAME: DRagLint.CLI.Site }]);
+    'site' { v160 FRAME: DRagLint.CLI.Site }, 'datamodule' { v167 DATAMOD-1: DRagLint.CLI.DataModule }]);
   TManifestIO.QuietNoManifest:= SelfParsing or HasSwitch('--quiet') or JsonOutputRequested
     or not MatchStr(Result.Command, NO_MANIFEST_NOTE_VERBS); { GH #31: no lint rules, no lint warning }
   if SelfParsing then Exit;
@@ -8899,6 +8901,11 @@ const
     Only `context` (TContextBundle.TokenEstimate) and `query --text` (actual
     characters) use a measured figure. }
   USAGE_TOKENS_PER_ROW = 15;
+  { v167 DATAMOD-2: a .dfm property naming a component, as find-callers lists it -- confidence / resolution of a
+    --resolved row, mode of that row, kind of a plain row. }
+  DFM_BINDING_CONFIDENCE = 'dfm';
+  DFM_BINDING_MODE = 'dfm-binding';
+  DFM_BINDING_KIND = 'dfm_binding';
 
 { XERJ item 1: appends one usage-log line for a reader verb. The source files the
   answer stands in for are summed once each (distinct paths). Best effort and
@@ -9775,6 +9782,7 @@ begin
         Pinned by run_query_callers_shared_guard.ps1. }
       var TotalCallers:= 0;
       var CallerFiles: TArray<string>:= nil;
+      var ResDfm: TArray<TDfmBinding>:= nil; { v167 DATAMOD-2 }
       var ResTally: TResolutionTally:= Default(TResolutionTally);
       var NameKnown: Boolean:= False;  { GH #30: does ANY store declare the name? }
       var SizeNote: string:= '';       { GH #26: a unit skipped for size may hold it }
@@ -9860,12 +9868,42 @@ begin
             CallerFiles:= CallerFiles + [Row.FilePath];
             ResTally.Add(Row.Resolution);
           end; // for Row
+          { v167 DATAMOD-2: the .dfm properties that bind a component of that name, scoped to the declarations'
+            .dfm files (DataSet = dmMain.qryCust). Not a call: a row of its own, confidence / resolution dfm. }
+          var DeclFiles: TArray<string>:= nil;
+          for var DeclSym: TSymbol in Store.FindSymbolsByExactName(AArgs.Name) do DeclFiles:= DeclFiles + [Store.GetFilePath(DeclSym.FileId)];
+          if Length(DeclFiles) > 0 then ResDfm:= ResDfm + DfmBindingsOf((Store as TSQLiteSymbolStore).GetConnection, AArgs.Name, DeclFiles);  // dl:ok query-in-loop@c301 -- REVIEWED 2026-12-05 DATAMOD-2: one DfmBindingsOf call per database of the scope (a handful), each a DIFFERENT store, scoped to the declarations of that store
         end; // for DbPath
+        for var DfmIdx: Integer:= 0 to High(ResDfm) do
+        begin
+          var B: TDfmBinding:= ResDfm[DfmIdx];
+          var Caller: string:= TPath.GetFileNameWithoutExtension(B.FilePath) + '.' + B.ObjectName;
+          if AArgs.AsJson then
+          begin
+            var JObj:= TJSONObject.Create;
+            JObj.AddPair('caller_qname', Caller);
+            JObj.AddPair('file'        , ExtractFileName(B.FilePath));
+            JObj.AddPair('confidence'  , DFM_BINDING_CONFIDENCE);
+            JObj.AddPair('target_qname', B.TargetRoot + '.' + B.TargetName);
+            JObj.AddPair('line'        , TJSONNumber.Create(B.Line));
+            JObj.AddPair('mode'        , DFM_BINDING_MODE);
+            JObj.AddPair('path'        , B.FilePath);
+            JObj.AddPair('resolution'  , DFM_BINDING_CONFIDENCE);
+            JOut.AddElement(JObj);
+          end
+          else
+          begin
+            if DfmIdx = 0 then Writeln('  dfm bindings:');
+            Writeln(Format('    %s.%s = %s  (%s:%d)  [%s]', [Caller, B.PropName, B.ValueText, B.FilePath, B.Line, DFM_BINDING_CONFIDENCE]));
+          end;
+        end;
         if AArgs.AsJson then Writeln(JOut.Format(2))
         else if TotalCallers = 0 then Writeln('0 caller(s)')
         else Writeln(Format('%d callers (%s)', [TotalCallers, ResTally.ToText]));
+        if (not AArgs.AsJson) and (Length(ResDfm) > 0) then
+          Writeln(Format('dfm bindings: %d in %d .dfm file(s)', [Length(ResDfm), Length(DfmBindingFiles(ResDfm))]));
         { --json kept its quiet stderr for a known name; "no symbol" is said in both forms (GH #30). }
-        if (TotalCallers = 0) and not (AArgs.AsJson and NameKnown) then
+        if (TotalCallers = 0) and (Length(ResDfm) = 0) and not (AArgs.AsJson and NameKnown) then
         begin
           Writeln(ErrOutput, ZeroCallersHint(AArgs.Name, True, NameKnown));
           if (not NameKnown) and (SizeNote <> '') then Writeln(ErrOutput, SizeNote);
@@ -9874,7 +9912,7 @@ begin
         JOut.Free;
       end; // try
       if TotalCallers > 0 then LogReaderUsage('find-callers', PathsToScan[0], TotalCallers * USAGE_TOKENS_PER_ROW, CallerFiles);
-      if TotalCallers = 0 then Result:= 1 else Result:= 0;
+      Result:= if (TotalCallers = 0) and (Length(ResDfm) = 0) then 1 else 0;
       Exit;
     end; // if AArgs.Resolved
 
@@ -9884,6 +9922,7 @@ begin
       under --json when no store had a hit. }
     var TotalRefs:= 0;
     var RefFiles: TArray<string>:= nil;
+    var PlainDfm: TArray<TDfmBinding>:= nil; { v167 DATAMOD-2 }
     var RefTally: TResolutionTally:= Default(TResolutionTally);
     var NameKnown: Boolean:= False;  { GH #30: as in the --resolved branch }
     var SizeNote: string:= '';       { GH #26 }
@@ -9940,15 +9979,43 @@ begin
           end;
         Inc(TotalRefs, Length(Refs));
         for var Rf: TReference in Refs do RefFiles:= RefFiles + [Store.GetFilePath(Rf.FileId)];
+        { v167 DATAMOD-2: the .dfm properties that bind a component of that name (DataSet = dmMain.qryCust), every
+          component so named (the plain form is name-based); kind dfm_binding, after the code rows. }
+        var StoreDfm: TArray<TDfmBinding>:= DfmBindingsOf((Store as TSQLiteSymbolStore).GetConnection, AArgs.Name, nil);  // dl:ok query-in-loop@232a -- REVIEWED 2026-12-05 DATAMOD-2: one DfmBindingsOf call per database of the scope (a handful), each a DIFFERENT store; the refs lookups beside it run per database the same way
+        if AArgs.AsJson then
+          for var B: TDfmBinding in StoreDfm do
+          begin
+            var JObj: TJSONObject:= TJSONObject.Create;
+            JObj.AddPair('id', TJSONNumber.Create(0));
+            JObj.AddPair('kind', DFM_BINDING_KIND);
+            JObj.AddPair('name_text', B.ValueText);
+            JObj.AddPair('file_path', B.FilePath);
+            JObj.AddPair('start_line', TJSONNumber.Create(B.Line));
+            JObj.AddPair('start_col', TJSONNumber.Create(B.Col));
+            JObj.AddPair('end_line', TJSONNumber.Create(B.Line));
+            JObj.AddPair('end_col', TJSONNumber.Create(B.Col + Length(B.PropName)));
+            JObj.AddPair('object', B.ObjectName);
+            JObj.AddPair('property', B.PropName);
+            JObj.AddPair('target_dfm', B.TargetDfm);
+            JRefs.AddElement(JObj);
+          end;
+        PlainDfm:= PlainDfm + StoreDfm;
       end; // for
       if AArgs.AsJson then Writeln(JRefs.Format(2))
       else
       begin
         Writeln(Format('%d caller(s)%s', [TotalRefs, (if RefTally.ToText <> '' then ' (' + RefTally.ToText + ')' else '')]));
-        if TotalRefs = 0 then
+        if Length(PlainDfm) > 0 then
+        begin
+          Writeln(Format('dfm bindings: %d in %d .dfm file(s)', [Length(PlainDfm), Length(DfmBindingFiles(PlainDfm))]));
+          for var B: TDfmBinding in PlainDfm do
+            Writeln(Format('%s:%d:%d  %s.%s = %s  [%s]', [B.FilePath, B.Line, B.Col, B.ObjectName, B.PropName, B.ValueText,
+              DFM_BINDING_CONFIDENCE]));
+        end
+        else if TotalRefs = 0 then
           Writeln(ErrOutput, ZeroCallersHint(AArgs.Name, False, NameKnown));
       end;
-      if (TotalRefs = 0) and not NameKnown then
+      if (TotalRefs = 0) and (Length(PlainDfm) = 0) and not NameKnown then
       begin
         if AArgs.AsJson then Writeln(ErrOutput, ZeroCallersHint(AArgs.Name, False, False)); { GH #30: said in both forms }
         if SizeNote <> '' then Writeln(ErrOutput, SizeNote);
@@ -9957,8 +10024,7 @@ begin
       JRefs.Free;
     end; // try
     if TotalRefs > 0 then LogReaderUsage('find-callers', PathsToScan[0], TotalRefs * USAGE_TOKENS_PER_ROW, RefFiles);
-    if TotalRefs = 0 then Result:= 1
-    else Result:= 0;
+    Result:= if (TotalRefs = 0) and (Length(PlainDfm) = 0) then 1 else 0;
     Exit;
   end; // if
 
@@ -10987,6 +11053,9 @@ begin
       for var U: TMemberUsers in MemberUsersForName(Store, AArgs.Name) do
       begin
         Inc(Found);
+        { v167 DATAMOD-2: the .dfm properties that bind the declaration (DataSet = dmMain.qryCust), scoped to its own
+          unit's .dfm the way `usages` scopes a qualified name; a member that is no component has none. }
+        var DfmRows: TArray<TDfmBinding>:= DfmBindingsOf((Store as TSQLiteSymbolStore).GetConnection, U.Target.Name, [U.FilePath]);  // dl:ok query-in-loop@0382 -- REVIEWED 2026-12-05 DATAMOD-2: one DfmBindingsOf call per declaration the name matches (a handful), each scoped to that declaration's own .dfm
         if AsJson then
         begin
           var T: TJSONObject:= TJSONObject.Create;
@@ -11010,10 +11079,14 @@ begin
           T.AddPair('readers', RowsJson(U.Readers));
           T.AddPair('writers', RowsJson(U.Writers));
           T.AddPair('calls'  , RowsJson(U.Calls));
+          var JDfm: TJSONArray:= TJSONArray.Create;
+          for var B: TDfmBinding in DfmRows do JDfm.AddElement(DfmBindingJson(B));
+          T.AddPair('dfm_bindings', JDfm);
           var JTotals: TJSONObject:= TJSONObject.Create;
           JTotals.AddPair('readers', TJSONNumber.Create(Length(U.Readers)));
           JTotals.AddPair('writers', TJSONNumber.Create(Length(U.Writers)));
           JTotals.AddPair('calls'  , TJSONNumber.Create(Length(U.Calls)));
+          JTotals.AddPair('dfm_bindings', TJSONNumber.Create(Length(DfmRows)));
           T.AddPair('totals', JTotals);
           JTargets.AddElement(T);
         end
@@ -11026,6 +11099,16 @@ begin
           WriteRows('readers', U.Readers);
           WriteRows('writers', U.Writers);
           if Length(U.Calls) > 0 then WriteRows('calls', U.Calls);
+          if Length(DfmRows) > 0 then
+          begin
+            Writeln(Format('  dfm bindings (%d):', [Length(DfmRows)]));
+            for var I: Integer:= 0 to High(DfmRows) do
+            begin
+              if (AArgs.Limit > 0) and (I >= AArgs.Limit) then Break;
+              Writeln(Format('    %s.%s = %s  (%s:%d)', [DfmRows[I].ObjectName, DfmRows[I].PropName, DfmRows[I].ValueText,
+                DfmRows[I].FilePath, DfmRows[I].Line]));
+            end;
+          end;
         end;
       end;
       var One: TUnboundUsers:= UnboundUsersForName(Store, AArgs.Name);
@@ -11087,6 +11170,7 @@ var
   JEvents    : TJSONArray    ;
   JRaises    : TJSONArray    ; { 1.36.0 raise / raise-expr / reraise rows }
   JHandles   : TJSONArray    ; { 1.36.0 handle / handle-all rows }
+  JDfm       : TJSONArray    ; { v167 DATAMOD-1 G1: .dfm properties that name the component }
   JImpact    : TJSONArray    ;
 
   procedure AddRefRow(AArr: TJSONArray; const AFile: string; ALine, ACol: Integer; const AResolution, AAccess: string);
@@ -11257,6 +11341,7 @@ begin
   JEvents:= TJSONArray.Create; JImpact:= TJSONArray.Create;
   JRaises := TJSONArray.Create;
   JHandles:= TJSONArray.Create;
+  JDfm    := TJSONArray.Create;
   { Attach the arrays to JRoot BEFORE the loop, not after it, so JRoot owns
     them on every path -- including the stale-db refusal below, which leaves
     the loop early. Attached-then-filled is fine: AddPair keeps the reference
@@ -11277,6 +11362,7 @@ begin
   JRoot.AddPair('events'      , JEvents);
   JRoot.AddPair('raises'      , JRaises);
   JRoot.AddPair('handles'     , JHandles);
+  JRoot.AddPair('dfm_bindings', JDfm   ); { v167 DATAMOD-1 G1 }
   JRoot.AddPair('impact'      , JImpact);
   var JDbs: TJSONArray:= TJSONArray.Create;
   JRoot.AddPair('databases', JDbs); { 1.52 FUSCOPE: what the scope read }
@@ -11325,6 +11411,17 @@ begin
 
       for R in Refs do AddRefRow(GroupFor(R, Decls), Store.GetFilePath(R.FileId), R.StartLine, R.StartCol, R.Resolution, R.AccessMode);
 
+      { v167 DATAMOD-1 G1: the .dfm properties that name the component (DataSet = dmMain.qryCust). Scope symbol
+        keeps the components the bound declarations declare; a symbol scope that bound nothing adds none. }
+      if (Scope <> usSymbol) or (Length(Decls) > 0) then
+      begin
+        var DfmScope: TArray<string>:= nil;
+        if Scope = usSymbol then
+          for S in Decls do DfmScope:= DfmScope + [Store.GetFilePath(S.FileId)];
+        for var B: TDfmBinding in DfmBindingsOf((Store as TSQLiteSymbolStore).GetConnection, QueryName, DfmScope) do  // dl:ok query-in-loop@1719 -- REVIEWED 2026-12-05 DATAMOD-1: one call per database of the scope (a handful), each a DIFFERENT store; the refs lookups beside it run per database the same way
+          JDfm.AddElement(DfmBindingJson(B));
+      end;
+
       { GitHub #14 follow-up (1.52): a routine walks its RESOLVED callers, as impact does; a type or
         variable keeps the by-name walk. }
       var WideLevels: TArray<TImpactLevel>:= nil;
@@ -11369,6 +11466,7 @@ begin
         CapGroup('types'        , JTypes , JTotals);
         CapGroup('attributes'   , JAttrs , JTotals);
         CapGroup('events'       , JEvents, JTotals);
+        CapGroup('dfm_bindings' , JDfm   , JTotals);
       end;
       Writeln(JRoot.Format(2));
     end
@@ -11381,11 +11479,13 @@ begin
       Writeln(Format(
           '  reads: %d  writes: %d  calls: %d  types: %d  attributes: %d  events: %d  raises: %d  handles: %d',
           [JReads.Count, JWrites.Count, JCalls.Count, JTypes.Count, JAttrs.Count, JEvents.Count, JRaises.Count, JHandles.Count]));
+      { v167 DATAMOD-1 G1: its own line, so the counts line above keeps its shape }
+      if JDfm.Count > 0 then Writeln(Format('  dfm bindings: %d', [JDfm.Count]));
       if JImpact.Count > 0 then Writeln(Format('  impact (transitive): %d', [JImpact.Count]));
       { v156 IDX-U: wide / very-wide name every site (file:line:col), as --json does; narrow keeps the counts-only summary. }
       if (Width = 'wide') or (Width = 'very-wide') then
-        WriteUsageSites(['reads', 'writes', 'calls', 'types', 'attributes', 'events', 'raises', 'handles'],
-          [JReads, JWrites, JCalls, JTypes, JAttrs, JEvents, JRaises, JHandles]);
+        WriteUsageSites(['reads', 'writes', 'calls', 'types', 'attributes', 'events', 'raises', 'handles', 'dfm'],
+          [JReads, JWrites, JCalls, JTypes, JAttrs, JEvents, JRaises, JHandles, JDfm]);
     end;
     Result:= 0;
   finally
@@ -31160,6 +31260,7 @@ begin
     else if Args.Command = 'metrics'           then Result:= RunMetricsVerb { v156 W2FRAME: own flags, DRagLint.CLI.Metrics (lane MET-1) }
     else if Args.Command = 'site'              then Result:= RunSiteVerb { v160 FRAME: own flags, DRagLint.CLI.Site (lane SITE) }
     else if Args.Command = 'import-coverage'   then Result:= RunCoverageVerb { v156 G51: own flags, DRagLint.CLI.Coverage }
+    else if Args.Command = 'datamodule'        then Result:= RunDataModuleVerb { v167 DATAMOD-1: own flags, DRagLint.CLI.DataModule (slice D1) }
     else if Args.Command = 'sbom'              then Result:= RunSbomVerb { v156 W2FRAME: own flags, DRagLint.CLI.Sbom (lane SBOM-1) }
     else if Args.Command = 'happens-before'    then Result:= RunHappensBeforeVerb { v156 W2FRAME: own flags, DRagLint.CLI.HappensBefore (lane HB4) }
     else if Args.Command = 'migrate-reports'   then Result:= RunMigrateReportsVerb { literal: the docs-sync guard reads the dispatch by literal; = MIGRATE_REPORTS_VERB. v156 QE-3: own flags, DRagLint.CLI.MigrateReports }

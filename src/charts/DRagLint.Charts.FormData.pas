@@ -75,6 +75,13 @@ type
   public
     /// <summary>Constructor: an empty form.</summary>
     constructor Create;
+    /// <summary>A form with no .dfm, built from code (1.67 DATAMOD-2: a ViewModel or factory unit whose classes
+    /// own datasets as fields); the caller adds one object per such field to Objects.</summary>
+    /// <param name="pFileId">files.id of the .pas unit.</param>
+    /// <param name="pPath">files.path of the .pas unit.</param>
+    /// <param name="pRootName">The name the holder is known by (the class, or the unit when it declares several).</param>
+    /// <param name="pRootClass">The holder class; '' for a unit-level holder.</param>
+    constructor CreateCode(pFileId: Integer; const pPath, pRootName, pRootClass: string);
     /// <summary>Frees every object.</summary>
     destructor Destroy; override;
     /// <summary>Every component, root included, in DFM order.</summary>
@@ -229,6 +236,15 @@ constructor TFormDfm.Create;
 begin
   inherited Create;
   FObjects:= TObjectList<TFormObject>.Create(True);
+end;
+
+constructor TFormDfm.CreateCode(pFileId: Integer; const pPath, pRootName, pRootClass: string);
+begin
+  Create;
+  FFileId:= pFileId;
+  FPath:= pPath;
+  FRootName:= pRootName;
+  FRootClass:= pRootClass;
 end;
 
 destructor TFormDfm.Destroy;

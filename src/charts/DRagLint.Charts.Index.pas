@@ -14,6 +14,7 @@ uses
   System.SysUtils
   , System.Classes
   , System.Generics.Collections
+  , FireDAC.Comp.Client
   , DRagLint.Storage.SQLite
   ;
 
@@ -195,7 +196,16 @@ type
   private
     FStore: TSQLiteSymbolStore;
     FNotes: TStrings;
+    FOwnsStore: Boolean;
   public
+    /// <summary>Wraps a store that is already open, without owning it (1.67 DATAMOD-2: a lint rule reads the
+    /// data-module model through the project index lint-all opened).</summary>
+    /// <param name="pStore">An open project index; must not be nil and must outlive this object.</param>
+    /// <remarks>Destroy frees the notes only, never pStore.</remarks>
+    constructor CreateOn(pStore: TSQLiteSymbolStore);
+    /// <summary>The FireDAC connection of the index (for readers that take one, DRagLint.Query.DfmRefs).</summary>
+    /// <returns>The store's connection; owned by the store.</returns>
+    function Connection: TFDConnection;
     /// <summary>Opens the index read-only.</summary>
     /// <param name="pDbPath">Path of an existing .sqlite index.</param>
     /// <exception cref="ESchemaUnreadable"><!-- drag-lint:auto exc -->via DRagLint.Storage.SQLite.TSQLiteSymbolStore.CreateReadable: :</exception>
@@ -459,7 +469,6 @@ implementation
 uses
   System.Generics.Defaults
   , FireDAC.Stan.Option
-  , FireDAC.Comp.Client
   , DRagLint.Charts.Text
   ;
 
@@ -510,11 +519,25 @@ begin
   inherited Create;
   FNotes:= TStringList.Create;
   FStore:= TSQLiteSymbolStore.CreateReadable(pDbPath, True);
+  FOwnsStore:= True;
+end;
+
+constructor TChartsIndex.CreateOn(pStore: TSQLiteSymbolStore);
+begin
+  inherited Create;
+  FNotes:= TStringList.Create;
+  FStore:= pStore;
+  FOwnsStore:= False;
+end;
+
+function TChartsIndex.Connection: TFDConnection;
+begin
+  Result:= FStore.GetConnection;
 end;
 
 destructor TChartsIndex.Destroy;
 begin
-  FStore.Free;
+  if FOwnsStore then FStore.Free;
   FNotes.Free;
   inherited Destroy;
 end;

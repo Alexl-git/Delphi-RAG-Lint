@@ -2560,6 +2560,7 @@ uses
   DRagLint.Convert.PropTree, // ClearPropertyDeclaredTypeCache: a reopened DB must not answer from old rows
   DRagLint.Diagnostics.ParseCache, // 151 CF: TAstParseCache.ApplyPreprocess -- the key of IdentTreeFor's parse cache
   DRagLint.CLI.Wiring,  // ResolvedImpactLevels: draglint/usages walks the resolved callers the usages verb walks (GitHub #14 follow-up)
+  DRagLint.Query.DfmRefs,  // v167 DATAMOD-1 G1: draglint/usages lists the .dfm bindings the usages verb lists
   DRagLint.LSP.Features,  // linked for its feature units' initialization (RegisterLspFeature); no identifier is referenced
   DRagLint.LSP.UsesOnSave  { KINDS_ON_SAVE: the codeActionKinds initialize advertises } // dl:unit DRagLint.LSP.UsesOnSave accepted -- KINDS_ON_SAVE and UNUSED_UNIT_RULE are the protocol kinds and rule id TUsesOnSave builds for, so they travel with it
   ;
@@ -6269,6 +6270,7 @@ var
   JEvents: TJSONArray    ;
   JRaises: TJSONArray    ;
   JHandles: TJSONArray   ;
+  JDfm   : TJSONArray    ; { v167 DATAMOD-1 G1: .dfm properties naming the component }
   JImpact: TJSONArray    ;
   Nm     : string        ;
   Width  : string        ;
@@ -6374,6 +6376,7 @@ begin
     JEvents:= TJSONArray.Create;
     JRaises:= TJSONArray.Create;
     JHandles:= TJSONArray.Create;
+    JDfm   := TJSONArray.Create;
     JImpact:= TJSONArray.Create;
 
     { 1.52 FUSCOPE: bind, settle the scope answered, and widen the store list. }
@@ -6445,6 +6448,15 @@ begin
       end;
       for R in Refs do
         AddRefRow(GroupFor(R, Decls), St.GetFilePath(R.FileId), R.StartLine, R.StartCol, R.Resolution);
+      { v167 DATAMOD-1 G1: the .dfm bindings, as the CLI usages verb lists them (DRagLint.Query.DfmRefs). }
+      if ((Scope <> usSymbol) or (Length(Decls) > 0)) and (St is TSQLiteSymbolStore) then
+      begin
+        var DfmScope: TArray<string>:= nil;
+        if Scope = usSymbol then
+          for S in Decls do DfmScope:= DfmScope + [St.GetFilePath(S.FileId)];
+        for var B: TDfmBinding in DfmBindingsOf((St as TSQLiteSymbolStore).GetConnection, Nm, DfmScope) do  // dl:ok query-in-loop@8bb0 -- REVIEWED 2026-12-05 DATAMOD-1: one call per store of the scope (a handful), each a DIFFERENT database; the refs lookups beside it run per store the same way
+          JDfm.AddElement(DfmBindingJson(B));
+      end;
       { N3WIDE (1.52): 'wide' too, as the CLI verb -- testing 'very-wide' alone made the
         IDE's Wide answer identical to Narrow (run_v152_N3WIDE.ps1). }
       { GitHub #14 follow-up (1.52, be8a41f51): a routine walks its RESOLVED callers, as the CLI usages verb does;
@@ -6480,6 +6492,7 @@ begin
     Res.AddPair('events'      , JEvents);
     Res.AddPair('raises'      , JRaises);
     Res.AddPair('handles'     , JHandles);
+    Res.AddPair('dfm_bindings', JDfm   ); { v167 DATAMOD-1 G1 }
     Res.AddPair('impact'      , JImpact);
     Res.AddPair('databases'   , JDbs   );
     Reply.AddPair('result', Res);

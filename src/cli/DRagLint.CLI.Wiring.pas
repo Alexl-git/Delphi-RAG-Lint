@@ -127,7 +127,8 @@ uses
   System.NetEncoding, System.JSON, System.StrUtils, System.DateUtils, System.Generics.Collections,
   System.SyncObjs, Data.DB, FireDAC.Stan.Async, FireDAC.Stan.Param, FireDAC.DApt,
   DRagLint.Project.Resolver, DRagLint.Index.Manifest, DRagLint.Index.Plan, DRagLint.Wiring,
-  DRagLint.Query.Callers;
+  DRagLint.Query.Callers,
+  DRagLint.Storage.SQLite, DRagLint.Query.DfmRefs; { v167 DATAMOD-1 G1: impact counts the .dfm bindings }
 
 // v0.17: drag-lint impact --qname <X> [--depth N] [--db <path>] [--format text|json]
 // Walks transitive callers of the last segment of <X> up to depth N.
@@ -442,6 +443,11 @@ begin
     Exit(1);
   end;
   if not ResolvedImpactLevels(Store, DispSyms, Depth, Levels) then Levels:= Store.FindTransitiveCallers(TargetName, Depth);
+  { v167 DATAMOD-1 G1: the .dfm properties that name this component (DataSet = dmMain.qryCust) -- consumers the
+    call graph cannot see. Only the components the matched declarations declare (their unit's .dfm). }
+  var DfmScope: TArray<string>:= [];
+  for var DS in DispSyms do DfmScope:= DfmScope + [Store.GetFilePath(DS.FileId)];
+  var DfmRows: TArray<TDfmBinding>:= DfmBindingsOf((Store as TSQLiteSymbolStore).GetConnection, TargetName, DfmScope);
   for var DS in DispSyms do
     if DS.Kind in [skProcedure, skFunction, skMethod] then
     begin
@@ -482,6 +488,13 @@ begin
           JVia.AddElement(JV);
         end;
       if JVia <> nil then JRoot.AddPair('via_dispatch', JVia);
+      if Length(DfmRows) > 0 then
+      begin
+        var JDfm: TJSONArray:= TJSONArray.Create;
+        for var B: TDfmBinding in DfmRows do JDfm.AddElement(DfmBindingJson(B));
+        JRoot.AddPair('dfm_bindings', JDfm);
+        JRoot.AddPair('dfm_files', TJSONNumber.Create(Length(DfmBindingFiles(DfmRows))));
+      end;
       Writeln(JRoot.Format(2));
     finally
       JRoot.Free;
@@ -507,11 +520,18 @@ begin
       if VR.ViaCount > 0 then
         Writeln(Format('  via %s dispatch (%s): %d site(s)%s',
           [VR.ViaKind, VR.Via, VR.ViaCount, (if VR.ViaEdge = 'ambiguous' then ' [ambiguous edge]' else '')]));
-    if Length(Levels) = 0 then
+    if Length(DfmRows) > 0 then
+    begin
+      Writeln(Format('  dfm bindings: %d in %d .dfm file(s)', [Length(DfmRows), Length(DfmBindingFiles(DfmRows))]));
+      for var B: TDfmBinding in DfmRows do
+        Writeln(Format('    %s:%d  %s.%s = %s', [B.FilePath, B.Line, B.ObjectName, B.PropName, B.ValueText]));
+    end;
+    if (Length(Levels) = 0) and (Length(DfmRows) = 0) then
     begin
       Writeln('  (no callers)');
       Exit (1 );
     end;
+    if Length(Levels) = 0 then Writeln('  (no code callers)');
   end; // else
   Result:= 0;
 end; // function

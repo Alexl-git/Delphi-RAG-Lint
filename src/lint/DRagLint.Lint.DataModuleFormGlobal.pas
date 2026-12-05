@@ -3,7 +3,10 @@ unit DRagLint.Lint.DataModuleFormGlobal;
 { The `datamodule-form-global` project rule (1.42 lane ruleset): a unit that declares a TDataModule
   descendant reads or writes another unit's global form variable. The data layer now needs that form
   to exist and to have been created -- the "FormGlobal coupling in data modules" of the old ROADMAP
-  candidate list. OFF by default.
+  candidate list. ON since 1.52 (DEFAULTS); reviewed again in 1.67 (DATAMOD-2, data-module rules D2): the
+  message also counts the module's .dfm properties that name a component of that form (Connection =
+  frmMain.IBD, DATAMOD-0 gap G9), and RelatedFile / RelatedLine carry the form variable's declaration, which
+  datamodule-ui-unit-in-uses reads so one place gets one finding.
 
   A store rule because only the index knows both ends: which classes descend from TDataModule and
   which unit-level vars are typed by a TForm descendant, across units.
@@ -54,9 +57,13 @@ uses
   System.SysUtils
   , System.IOUtils
   , System.Generics.Collections
+  , FireDAC.Comp.Client
+  , FireDAC.Stan.Param
+  , DRagLint.Storage.SQLite
   ;
 
 const
+  DFM_EXT    = '.dfm';
   KIND_CLASS = 'class';
   KIND_VAR   = 'var';
   KIND_UNIT  = 'unit';
@@ -139,6 +146,41 @@ var
     end;
   end;
 
+  { v167 DATAMOD-2 (DATAMOD-0 gap G9): the module's own .dfm properties that name a component of that form
+    (Connection = frmMain.IBD) -- the coupling its code references do not show. '' when there is none, or the store
+    is not an SQLite index. }
+  function DfmBindingNote(const AUnitPath, AFormVar: string): string;
+  begin
+    Result:= '';
+    if (AStore as TObject) is not TSQLiteSymbolStore then Exit;
+    var Q: TFDQuery:= TFDQuery.Create(nil);
+    try
+      Q.Connection:= (AStore as TSQLiteSymbolStore).GetConnection;
+      Q.SQL.Text:= 'SELECT o.name AS obj, p.name AS prop, p.value_text AS val FROM dfm_properties p ' +
+        'JOIN dfm_objects o ON o.file_id = p.file_id AND o.ordinal = p.object_ordinal JOIN files f ON f.id = p.file_id ' +
+        'WHERE f.path = :dfm COLLATE NOCASE AND p.value_kind = ''ident'' AND UPPER(SUBSTR(p.value_text, 1, :n)) = :pfx ' +
+        'ORDER BY p.start_line, p.start_col';
+      Q.ParamByName('dfm').AsString:= TPath.ChangeExtension(AUnitPath, DFM_EXT);
+      Q.ParamByName('n').AsInteger:= Length(AFormVar) + 1;
+      Q.ParamByName('pfx').AsString:= UpperCase(AFormVar + '.');
+      Q.Open;
+      var N: Integer:= 0;
+      var First: string:= '';
+      while not Q.Eof do
+      begin
+        Inc(N);
+        if First = '' then
+          First:= Format('%s.%s = %s', [Q.Fields[0].AsString, Q.Fields[1].AsString, Q.Fields[2].AsString]);
+        Q.Next;
+      end;
+      if N > 0 then
+        Result:= Format(' Its .dfm also binds %d component(s) of %s (%s%s).', [N, AFormVar, First,
+          if N > 1 then ', ...' else '']);
+    finally
+      Q.Free;
+    end;
+  end;
+
   procedure ScanModule(AFileId: Int64; const AModule: string);
   begin
     var Path: string:= AStore.GetFilePath(AFileId);
@@ -174,7 +216,12 @@ var
         F.EndCol   := Pair.Value.EndCol;
         F.Message  := Format('Data module %s reaches the global form variable %s (%s, %s) %d time(s) -- '
           + 'the data layer now needs that form to exist. Pass what it needs in, or raise an event the form handles.',
-          [AModule, V.Name, Trim(V.Signature), TPath.GetFileName(AStore.GetFilePath(V.FileId)), Count[Pair.Key]]);
+          [AModule, V.Name, Trim(V.Signature), TPath.GetFileName(AStore.GetFilePath(V.FileId)), Count[Pair.Key]])
+          + DfmBindingNote(Path, V.Name);  // dl:ok query-in-loop@560a -- REVIEWED 2026-12-05 DATAMOD-2: one small SELECT per finding (one per data module and form variable: 75 on Loader2025), each on one .dfm by path
+        { v167 DATAMOD-2: the form variable's declaration, so datamodule-ui-unit-in-uses can leave its unit to this
+          finding (one finding per place) }
+        F.RelatedFile:= AStore.GetFilePath(V.FileId);
+        F.RelatedLine:= V.StartLine;
         Findings.Add(F);
       end;
     finally
