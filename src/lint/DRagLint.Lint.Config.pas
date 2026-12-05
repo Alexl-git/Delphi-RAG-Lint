@@ -34,6 +34,14 @@ const
   /// <summary>Per-rule, per-file runtime budget in milliseconds when the config has no
   /// "rule_time_budget_ms" key (PLAN 1.52 D9; lane BUDGET enforces it).</summary>
   DEFAULT_RULE_TIME_BUDGET_MS = 2000;
+  /// <summary>String option "header" (INBOX-151 #18): the file-header template text, or the path
+  /// of a template file (relative to the config file's folder). Absent or empty: file-header
+  /// falls back to drag-lint-header.txt found from the unit's folder upwards.</summary>
+  STROPT_HEADER = 'header';
+  /// <summary>Prefix that marks a "disallowed"."names" entry as a form-file property policy
+  /// (disallowed-dfm-property). Kept as the fallback of the dedicated key
+  /// "disallowed"."dfm_properties" (INBOX-151 #3).</summary>
+  DFM_POLICY_PREFIX = 'dfm:';
 
 type
   /// <summary>Raised by TLintConfig.Load when a config key is present but malformed
@@ -182,6 +190,13 @@ type
       tests\autotest\run_encoding_guard.ps1 already exempts the same directory
       for the same stated reason; lint did not, and the two should agree. }
     FExcludePaths: TArray<string> ;
+    FStrNames    : TArray<string> ; // parallel arrays: string option name -> value (INBOX-151 #18)
+    FStrValues   : TArray<string> ;
+    /// <summary>Reads the top-level string options (STRING_OPTION_KEYS) of AObj; a key that is
+    /// present replaces the value held, so a profile overrides the top level.</summary>
+    /// <param name="AObj">Top-level or profile object.</param>
+    /// <exception cref="ELintConfigError">A string option is neither a string nor an array of strings.</exception>
+    procedure ApplyStringOptions(const AObj: TJSONObject);
     /// <param name="AArr"><!-- drag-lint:auto type -->const TArray&lt;string&gt;</param>
     /// <param name="AId"><!-- drag-lint:auto type -->const string</param>
     /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False.</returns>
@@ -257,7 +272,8 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure ApplyV152Keys(const AObj: TJSONObject);
-    /// <summary>Parses the "disallowed" block into DisallowedMethods / Types / Names.</summary>
+    /// <summary>Parses the "disallowed" block into DisallowedMethods / Types / Names /
+    /// DfmProperties.</summary>
     /// <param name="ABlock">The "disallowed" JSON object.</param>
     /// <param name="AReplace">True for a profile (lists replaced), False to append.</param>
     /// <exception cref="ELintConfigError">Block, list or entry is malformed.</exception>
@@ -282,6 +298,15 @@ type
     DisallowedTypes: TArray<TDisallowedEntry>;
     /// <summary>Entries of "disallowed"."names" (disallowed-name rule).</summary>
     DisallowedNames: TArray<TDisallowedEntry>;
+    /// <summary>Entries of "disallowed"."dfm_properties" (disallowed-dfm-property, INBOX-151 #3):
+    /// Name is Class.Property or Class.Property=Value ('*' = any class), without the 'dfm:'
+    /// prefix (a prefix written there is stripped on load).</summary>
+    /// <remarks>Read the form policy through DfmPolicyEntries, which adds the 'dfm:' entries of
+    /// DisallowedNames (the older spelling, kept as the fallback).</remarks>
+    DisallowedDfmProperties: TArray<TDisallowedEntry>;
+    /// <summary>Folder of the loaded config file, with a trailing path delimiter; empty for an
+    /// unloaded (default) config. Relative paths in string options resolve against it.</summary>
+    ConfigDir: string;
     /// <summary>Naming conventions parsed from the "naming" block; always
     /// populated with TNamingConfig.Default when no block is present.</summary>
     Naming: TNamingConfig;
@@ -606,6 +631,25 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ThresholdFor(const AName: string; ADefault: Integer): Integer;
+    /// <summary>The value of a string option (INBOX-151 #18), else ADefault.</summary>
+    /// <param name="AName">Option name, case-insensitive (e.g. STROPT_HEADER).</param>
+    /// <param name="ADefault">Returned when the config does not set the option.</param>
+    /// <returns>The configured text (an array value is joined with sLineBreak), else ADefault.</returns>
+    function StringOption(const AName, ADefault: string): string;
+    /// <summary>True when the config sets the string option AName (even to '').</summary>
+    /// <param name="AName">Option name, case-insensitive.</param>
+    /// <returns>True when the top level or the applied profile names the key.</returns>
+    function HasStringOption(const AName: string): Boolean;
+    /// <summary>Sets or replaces the string option AName.</summary>
+    /// <param name="AName">Option name; the case of the first write is kept.</param>
+    /// <param name="AValue">The text; may be empty.</param>
+    procedure SetStringOption(const AName, AValue: string);
+    /// <summary>The form-file property policy of disallowed-dfm-property: every
+    /// "dfm_properties" entry, then every "names" entry that starts with 'dfm:' (prefix removed).</summary>
+    /// <returns>Entries whose Name is Class.Property[=Value]; empty when neither key has one.</returns>
+    /// <remarks>Both spellings are honoured on purpose: the dedicated key is the documented one,
+    /// the 'dfm:' prefix keeps every existing config working (owner, INBOX-151 #3).</remarks>
+    function DfmPolicyEntries: TArray<TDisallowedEntry>;
     /// <summary>Appends ids to the effective enabled set (for --enable).</summary>
     /// <param name="AIds"><!-- drag-lint:auto type -->const TArray&lt;string&gt;</param>
     /// <remarks>
@@ -950,6 +994,8 @@ function IsTypePrefixGapMessage(const AMessage: string): Boolean;
 
 implementation
 
+uses
+  System.StrUtils; { DfmPolicyEntries' StartsText }
 
 const
   TYPE_PREFIX_MSG_MARK = ' should start with the "';
@@ -1127,17 +1173,37 @@ procedure TLintConfig.ApplyDisallowedObject(const ABlock: TJSONObject; AReplace:
     end;
   end;
 
+const
+  KEY_DFM_PROPS = 'dfm_properties';
 var
   Pair: TJSONPair;
 begin
   for Pair in ABlock do
     if not (SameText(Pair.JsonString.Value, 'methods') or SameText(Pair.JsonString.Value, 'types')
-      or SameText(Pair.JsonString.Value, 'names')) then
-      raise ELintConfigError.CreateFmt('config: unknown key disallowed.%s (expected methods, types or names)',
-        [Pair.JsonString.Value]);
+      or SameText(Pair.JsonString.Value, 'names') or SameText(Pair.JsonString.Value, KEY_DFM_PROPS)) then
+      raise ELintConfigError.CreateFmt('config: unknown key disallowed.%s (expected methods, types, names or %s)',
+        [Pair.JsonString.Value, KEY_DFM_PROPS]);
   ApplyEntries('methods', DisallowedMethods);
   ApplyEntries('types', DisallowedTypes);
   ApplyEntries('names', DisallowedNames);
+  if ABlock.GetValue(KEY_DFM_PROPS) = nil then Exit;
+  { INBOX-151 #3: the dedicated key of disallowed-dfm-property. The name is the 'dfm:' body
+    (a prefix written here anyway is dropped); a name the rule could never match is an error
+    here, where the 'dfm:' spelling skips it silently. }
+  var Before: Integer:= if AReplace then 0 else Length(DisallowedDfmProperties);
+  ApplyEntries(KEY_DFM_PROPS, DisallowedDfmProperties);
+  for var I: Integer:= Before to High(DisallowedDfmProperties) do
+  begin
+    var Body: string:= DisallowedDfmProperties[I].Name;
+    if StartsText(DFM_POLICY_PREFIX, Body) then Body:= Trim(Copy(Body, Length(DFM_POLICY_PREFIX) + 1, MaxInt));
+    DisallowedDfmProperties[I].Name:= Body;
+    var Eq: Integer:= Pos('=', Body);
+    var Target: string:= if Eq > 0 then Trim(Copy(Body, 1, Eq - 1)) else Body;
+    var Dot: Integer:= Pos('.', Target);
+    if (Dot <= 1) or (Dot >= Length(Target)) then
+      raise ELintConfigError.CreateFmt('config: disallowed.%s[%d] "%s" must be Class.Property or Class.Property=Value',
+        [KEY_DFM_PROPS, I - Before, Body]);
+  end;
 end;
 
 procedure TLintConfig.ApplyConfigObject(const AObj: TJSONObject; AReplace: Boolean);
@@ -1169,6 +1235,7 @@ begin
   ApplyList('ide_required_units', IdeRequiredUnits); { v162 FP-WITH2.1b; per config since REVFIX-162A S2 }
   { two-way modernize (1.38): a scalar, so a profile simply overrides it }
   if AObj.GetValue('target_compiler') <> nil then TargetCompiler:= Trim(AObj.GetValue('target_compiler').Value);
+  ApplyStringOptions(AObj); { INBOX-151 #18: "header" and later string keys; scalars, so a profile overrides }
   if AObj.GetValue('severity') is TJSONObject then
   begin
     { profile semantics: update-or-add each severity key; base keys not
@@ -1212,7 +1279,7 @@ begin
   if AObj.GetValue('disallowed') <> nil then
   begin
     if (AObj.GetValue('disallowed') is not TJSONObject) then
-      raise ELintConfigError.Create('config: "disallowed" must be an object with methods/types/names lists');
+      raise ELintConfigError.Create('config: "disallowed" must be an object with methods/types/names/dfm_properties lists');
     ApplyDisallowedObject(AObj.GetValue('disallowed') as TJSONObject, AReplace);
   end;
   if AObj.GetValue('naming') is TJSONObject then
@@ -1362,6 +1429,7 @@ begin
   Result:= Default(TLintConfig);
   Result.Naming:= TNamingConfig.Default;
   if (APath = '') or (not TFile.Exists(APath)) then Exit;
+  Result.ConfigDir:= ExtractFilePath(ExpandFileName(APath));
   RawText:= TFile.ReadAllText(APath, TEncoding.UTF8);
   RootVal:= TJSONObject.ParseJSONValue(RawText);
   if (RootVal is not TJSONObject) then begin RootVal.Free;
@@ -1437,6 +1505,69 @@ begin
   for i:= 0 to High(FThreshNames) do
     if SameText(FThreshNames[i], AName) then Exit(FThreshValues[i]);
   Result:= ADefault;
+end;
+
+function TLintConfig.StringOption(const AName, ADefault: string): string;
+begin
+  Result:= ADefault;
+  for var I: Integer:= 0 to High(FStrNames) do
+    if SameText(FStrNames[I], AName) then Exit(FStrValues[I]);
+end;
+
+function TLintConfig.HasStringOption(const AName: string): Boolean;
+begin
+  Result:= Contains(FStrNames, AName);
+end;
+
+procedure TLintConfig.SetStringOption(const AName, AValue: string);
+begin
+  for var I: Integer:= 0 to High(FStrNames) do
+    if SameText(FStrNames[I], AName) then
+    begin
+      FStrValues[I]:= AValue;
+      Exit;
+    end;
+  FStrNames := FStrNames  + [AName ];
+  FStrValues:= FStrValues + [AValue];
+end;
+
+function TLintConfig.DfmPolicyEntries: TArray<TDisallowedEntry>;
+begin
+  Result:= Copy(DisallowedDfmProperties);
+  for var E: TDisallowedEntry in DisallowedNames do
+    if StartsText(DFM_POLICY_PREFIX, E.Name) then
+    begin
+      var Body: TDisallowedEntry:= E;
+      Body.Name:= Trim(Copy(E.Name, Length(DFM_POLICY_PREFIX) + 1, MaxInt));
+      Result:= Result + [Body];
+    end;
+end;
+
+procedure TLintConfig.ApplyStringOptions(const AObj: TJSONObject);
+const
+  { the top-level keys read as string options; one row per option }
+  STRING_OPTION_KEYS: array[0..0] of string = (STROPT_HEADER);
+begin
+  for var Key: string in STRING_OPTION_KEYS do
+  begin
+    var V: TJSONValue:= AObj.GetValue(Key);
+    if V = nil then Continue;
+    if V is TJSONString then
+      SetStringOption(Key, V.Value)
+    else if V is TJSONArray then
+    begin
+      var Lines: TArray<string>:= nil;
+      for var Item: TJSONValue in (V as TJSONArray) do
+      begin
+        if (Item is not TJSONString) then
+          raise ELintConfigError.CreateFmt('config: "%s" must be a string or an array of strings', [Key]);
+        Lines:= Lines + [Item.Value];
+      end;
+      SetStringOption(Key, string.Join(sLineBreak, Lines));
+    end
+    else
+      raise ELintConfigError.CreateFmt('config: "%s" must be a string or an array of strings', [Key]);
+  end;
 end;
 
 procedure TLintConfig.AddEnabled(const AIds: TArray<string>);

@@ -80,7 +80,6 @@ const
   SEV_WARNING = 'warning';
   CAT_BUGS    = 'bug-patterns';
   CAT_STRUCT  = 'structure';
-  POLICY_PREFIX = 'dfm:';
 
 type
   /// <summary>One run over one form file: the tree, the source text and the finding sink.</summary>
@@ -338,14 +337,14 @@ end;
   G-20 shipped default policy of disallowed-dfm-property
   --------------------------------------------------------------------------- }
 
-{ True when the project's own policy list already has a dfm: entry for the property -- then the project decides. }
+{ True when the project's own policy list (dfm_properties, or a dfm: entry of names) already names the
+  property -- then the project decides. }
 function PolicyNamesProp(const ACfg: TLintConfig; const AProp: string): Boolean;
 begin
   Result:= False;
-  for var E in ACfg.DisallowedNames do
+  for var E in ACfg.DfmPolicyEntries do
   begin
-    if not StartsText(POLICY_PREFIX, E.Name) then Continue;
-    var Body: string:= Trim(Copy(E.Name, Length(POLICY_PREFIX) + 1, MaxInt));
+    var Body: string:= E.Name;
     var Eq: Integer:= Pos('=', Body);
     if Eq > 0 then Body:= Trim(Copy(Body, 1, Eq - 1));
     var Dot: Integer:= Pos('.', Body);

@@ -135,7 +135,7 @@ begin
   ADecls.Add(V151Rule(RULE_REQUIRED, 'bug-patterns', 'warning',
     'Required persistent field has no visible data-aware control'));
   ADecls.Add(V151Rule(RULE_DISALLOW, 'policy', 'warning',
-    'Form-file property forbidden by the project policy table (disallowed.names entries starting dfm:)'));
+    'Form-file property forbidden by the project policy table (disallowed.dfm_properties, or disallowed.names entries starting dfm:)'));
 end;
 
 class function TV151DFMBRules.CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>;  // dl:ok unused-parameter@5d9e -- REVIEWED 2026-11-14 v151 INT: fixed TV151 frame hook signature; this lane has no rule on that hook

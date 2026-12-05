@@ -99,10 +99,16 @@ function TxtSanitizeUtf8(const AUtf8: TBytes): TBytes;
 /// </remarks>
 procedure TxtScanText(const ASource, AFilePath: string; AWantTodo, AWantHard: Boolean; AOut: TList<TLintFinding>);
 
-/// <summary>Compares the start of ASource with the header template found for AFilePath.</summary>
+/// <summary>Compares the start of ASource with the header template of AFilePath: the lint config
+/// key "header" when it is set (INBOX-151 #18), else drag-lint-header.txt.</summary>
 /// <param name="ASource">Decoded source text.</param>
-/// <param name="AFilePath">The unit; the template file is searched from its directory upwards.</param>
-/// <param name="AOut">One finding appended when the header is missing or different. Nothing when no template file exists.</param>
+/// <param name="AFilePath">The unit; drag-lint-header.txt is searched from its directory upwards.</param>
+/// <param name="AHeaderOption">The "header" string option; '' = not set, use drag-lint-header.txt.
+/// A value with a line break, or one that starts with a comment opener ({, (*, //), is the template
+/// text; any other one-line value is the path of a template file (relative to AConfigDir).</param>
+/// <param name="AConfigDir">Folder of the lint config; '' = relative paths resolve against the unit's folder.</param>
+/// <param name="AOut">One finding appended when the header is missing or different, or when the
+/// template file the key names does not exist. Nothing when neither the key nor a template file exists.</param>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.V151.TXT.TV151TXTRules.CheckRawBytes (DRagLint.V151.TXT.pas)</para>
@@ -114,7 +120,7 @@ procedure TxtScanText(const ASource, AFilePath: string; AWantTodo, AWantHard: Bo
 /// <seealso cref="DRagLint.V151.TXT.Support.SplitTrimmedLines"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-procedure TxtCheckHeader(const ASource, AFilePath: string; AOut: TList<TLintFinding>);
+procedure TxtCheckHeader(const ASource, AFilePath, AHeaderOption, AConfigDir: string; AOut: TList<TLintFinding>);
 
 implementation
 
@@ -801,15 +807,57 @@ begin
   end;
 end;
 
-procedure TxtCheckHeader(const ASource, AFilePath: string; AOut: TList<TLintFinding>);
+{ True when the "header" option value is template TEXT: it spans lines, or starts like a Pascal comment. }
+function HeaderOptionIsText(const AValue: string): Boolean;
+begin
+  var Lead: string:= TrimLeft(AValue);
+  Result:= (Pos(#10, AValue) > 0) or (Pos(#13, AValue) > 0)
+    or StartsStr('{', Lead) or StartsStr('(*', Lead) or StartsStr('//', Lead);
+end;
+
+{ The template file the "header" option names: rooted as given, else under the config folder (the unit's
+  folder when the config has none). }
+function HeaderOptionPath(const AValue, AConfigDir, AFilePath: string): string;
+begin
+  var V: string:= Trim(AValue);
+  if TPath.IsPathRooted(V) then Exit(ExpandFileName(V));
+  var Base: string:= if AConfigDir <> '' then AConfigDir else ExtractFilePath(ExpandFileName(AFilePath));
+  Result:= ExpandFileName(TPath.Combine(Base, V));
+end;
+
+procedure TxtCheckHeader(const ASource, AFilePath, AHeaderOption, AConfigDir: string; AOut: TList<TLintFinding>);
+const
+  FROM_KEY = 'the lint config key "header"';
 var
-  TplPath, Tpl: string;
+  TplPath, Tpl, From: string;
   T, F: TArray<string>;
   NT, I, Bad: Integer;
 begin
-  TplPath:= FindTemplate(AFilePath);
-  if TplPath = '' then Exit;
-  Tpl:= TFile.ReadAllText(TplPath, TEncoding.UTF8);
+  if AHeaderOption = '' then
+  begin
+    TplPath:= FindTemplate(AFilePath);
+    if TplPath = '' then Exit;
+    Tpl:= TFile.ReadAllText(TplPath, TEncoding.UTF8);
+    From:= TXT_HEADER_FILE;
+  end
+  else if HeaderOptionIsText(AHeaderOption) then
+  begin
+    Tpl:= AHeaderOption;
+    From:= FROM_KEY;
+  end
+  else
+  begin
+    TplPath:= HeaderOptionPath(AHeaderOption, AConfigDir, AFilePath);
+    if not TFile.Exists(TplPath) then
+    begin
+      { a mistyped path must not turn into a one-line "header" every unit fails }
+      AOut.Add(MakeFinding('file-header', AFilePath, 1, 1, 1, 'hint',
+        Format('Header template file not found: %s (%s)', [TplPath, FROM_KEY])));
+      Exit;
+    end;
+    Tpl:= TFile.ReadAllText(TplPath, TEncoding.UTF8);
+    From:= ExtractFileName(TplPath);
+  end;
   T:= SplitTrimmedLines(Tpl);
   NT:= Length(T);
   while (NT > 0) and (T[NT - 1] = '') do Dec(NT);
@@ -825,10 +873,10 @@ begin
   if Bad < 0 then Exit;
   if Bad = 0 then
     AOut.Add(MakeFinding('file-header', AFilePath, 1, 1, 1, 'hint',
-      'File does not start with the header from ' + TXT_HEADER_FILE))
+      'File does not start with the header from ' + From))
   else
     AOut.Add(MakeFinding('file-header', AFilePath, Bad + 1, 1, 1, 'hint',
-      Format('File header differs from %s at line %d', [TXT_HEADER_FILE, Bad + 1])));
+      Format('File header differs from %s at line %d', [From, Bad + 1])));
 end;
 
 end.
