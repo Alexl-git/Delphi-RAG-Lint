@@ -1306,6 +1306,15 @@ $siteFlags = @($(if ($siteSpan -and $siteSpan.Success) { [regex]::Matches($siteS
 Check 'check 9: the site verb''s own flag table was read' ($siteFlags.Count -ge 5) `
   "only $($siteFlags.Count) flag(s) read from SITE_FLAG_NAMES in $siteSrcPath -- was the table renamed or moved?"
 foreach ($f in $siteFlags) { [void]$accepted.Add($f) }
+# `data` likewise, from DATA_FLAG_NAMES of DRagLint.CLI.Data (1.67 PIPEMOD-HOST); same control. It also names the two
+# flags it REFUSES (--conn, --password: no credential on the command line), which its help documents as refused.
+$dataSrcPath = Join-Path $Repo 'src\cli\DRagLint.CLI.Data.pas'
+$dataSpan = $(if (Test-Path -LiteralPath $dataSrcPath) {
+  [regex]::Match([IO.File]::ReadAllText($dataSrcPath), "(?s)DATA_FLAG_NAMES\s*:\s*array\[TPmDataFlag\]\s*of\s*string\s*=\s*\((.*?)\);") })
+$dataFlags = @($(if ($dataSpan -and $dataSpan.Success) { [regex]::Matches($dataSpan.Groups[1].Value, "'($FlagRx)'") | ForEach-Object { $_.Groups[1].Value } }))
+Check 'check 9: the data verb''s own flag table was read' ($dataFlags.Count -ge 10) `
+  "only $($dataFlags.Count) flag(s) read from DATA_FLAG_NAMES in $dataSrcPath -- was the table renamed or moved?"
+foreach ($f in $dataFlags) { [void]$accepted.Add($f) }
 
 $helpSet = Get-FlagSet $helpText $FlagRx
 
@@ -1393,7 +1402,7 @@ $CrossCuttingFlags = [ordered]@{
   '--help'            = 'every verb; the banner says so once'
   '--output-encoding' = 'every verb; documented in the global section of --help (entry output-encoding)'
 }
-$selfParsing = [ordered]@{ 'ask' = $askFlags; 'protocol' = $protoFlags; 'mcp-config' = $mcpCfgFlags; 'syntax-count' = $scFlags; 'uses-recover' = $urFlags; 'metrics' = $metFlags; 'sbom' = $sbFlags; 'happens-before' = $hbFlags; 'site' = $siteFlags }
+$selfParsing = [ordered]@{ 'ask' = $askFlags; 'protocol' = $protoFlags; 'mcp-config' = $mcpCfgFlags; 'syntax-count' = $scFlags; 'uses-recover' = $urFlags; 'metrics' = $metFlags; 'sbom' = $sbFlags; 'happens-before' = $hbFlags; 'site' = $siteFlags; 'data' = $dataFlags }
 $f1v = New-Object System.Collections.Generic.List[string]
 # An alias is listed once, in the generated "Flag aliases:" section (docs\CLI-FLAG-ALIASES.md rule 3), so a verb table may carry it without its own help line.
 $f1vAliases = @((Get-Content -LiteralPath (Join-Path $Repo 'features\flag-aliases.json') -Raw | ConvertFrom-Json | ForEach-Object { $_ }).aliases | ForEach-Object { @($_.aliases) })

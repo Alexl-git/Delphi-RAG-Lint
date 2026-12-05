@@ -498,6 +498,7 @@ Which databases cover what, drift checks, raw dumps, self-tests.
 | [bench-context](bench-context) | `bench-context` |  |
 | [contrast-selftest](Maintenance) | `contrast-selftest` | internal |
 | [Copy events and columns between grid views](repo-copy-grid) | `repo copy-grid` |  |
+| [data (plug-in data modules)](data-modules) | `data` | experimental |
 | [Database regeneration: plan and verify](repo-regen-db) | `repo regen-plan`; `repo regen-verify`; `repo regen-build` | experimental |
 | [Datasets of an inherited form or data module](repo-read-dfm-ancestor) | `repo read-dfm` |  |
 | [diff](diff) | `diff` |  |
