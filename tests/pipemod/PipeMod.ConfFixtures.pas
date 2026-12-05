@@ -1,0 +1,765 @@
+unit PipeMod.ConfFixtures;
+
+{ drag-lint 1.67 lane PIPEMOD-CONF (SPEC-PIPEMOD section 7): the fixture descriptors of the conformance suite -- which
+  tables a module must show, their columns (wire type, key, nullable) and the EXPECTED VALUE of every cell, written
+  here as literals / formulas of the test, never read back through the module under test (house lesson: a check that
+  compares a module with itself proves nothing).
+  * TPmConfFakeFixture: the generated fixture of dl-data-fake (formulas of the PipeMod.FakeDriver header, re-derived
+    here independently).
+  * TPmConfCsvFixture: a folder the suite WRITES (Prepare) in the seed dialect + export.json, with literal expected
+    values: every wire type the CSV text forms carry, NULL vs "" vs zero-length blob, quotes / commas / line breaks /
+    UTF-8 planes inside fields, a 5 MiB blob, a loose (untyped) file, an empty table and a big generated table.
+  Plus the write sample every write-new kind must take and give back. Test-only. }
+
+interface
+
+uses
+  System.SysUtils,
+  System.JSON,
+  DRagLint.PipeMod.Protocol,
+  DRagLint.PipeMod.Wire;
+
+type
+  /// <summary>Expected value of a cell: pRow is 1-based, pColumn 0-based.</summary>
+  TPmConfExpected = reference to function(pRow: Int64; pColumn: Integer): TPipeModValue;
+
+  /// <summary>One table the module must show.</summary>
+  TPmConfTableSpec = record
+    /// <summary>Table name.</summary>
+    Name: string;
+    /// <summary>list-tables kind ('table', 'file', ...).</summary>
+    Kind: string;
+    /// <summary>Columns in describe order: Name, Wire, Key and Nullable are asserted.</summary>
+    Columns: TArray<TPipeModColumn>;
+    /// <summary>Primary key column names.</summary>
+    Key: TArray<string>;
+    /// <summary>Rows.</summary>
+    Rows: Int64;
+    /// <summary>Expected values (nil = not value-checked).</summary>
+    Expected: TPmConfExpected;
+    /// <summary>True: C-READ reads the table whole and compares every cell.</summary>
+    CheckAll: Boolean;
+  end;
+
+  /// <summary>A fixture descriptor: what one kind's module must show, and how to connect it.</summary>
+  /// <remarks>Owned by the caller of the suite; Prepare is called once before the suite runs.</remarks>
+  TPmConfFixture = class abstract
+  protected
+    FTables: TArray<TPmConfTableSpec>;
+    FKind: string;
+  public
+    /// <summary>The keyed table every read check uses (small, every value checked).</summary>
+    KeyedTable: string;
+    /// <summary>Table with blob values above the inline limit ('' = none).</summary>
+    BlobTable: string;
+    /// <summary>Big table for cancel and memory checks ('' = none).</summary>
+    BigTable: string;
+    /// <summary>Table without a key ('' = none).</summary>
+    NoKeyTable: string;
+    /// <summary>Table without rows ('' = none).</summary>
+    EmptyTable: string;
+    /// <summary>Table with a column whose type has no wire type ('' = none).</summary>
+    UnsupportedTable: string;
+    /// <summary>Creates the fixture's files (if any) under a folder of the suite's scratch.</summary>
+    /// <param name="pDir">A new folder.</param>
+    procedure Prepare(const pDir: string); virtual;
+    /// <summary>The conn object of a read connection to the fixture.</summary>
+    /// <returns>A new object.</returns>
+    function ReadConn: TJSONObject; virtual; abstract;
+    /// <summary>The conn object of a write-new connection to a target folder.</summary>
+    /// <param name="pDir">The target folder.</param>
+    /// <returns>A new object.</returns>
+    function WriteConn(const pDir: string): TJSONObject; virtual; abstract;
+    /// <summary>The conn object that reads a written target back (its tables only).</summary>
+    /// <param name="pDir">The target folder.</param>
+    /// <returns>A new object.</returns>
+    function ReadBackConn(const pDir: string): TJSONObject; virtual; abstract;
+    /// <summary>A conn object whose open must fail with E_OPEN (a path that does not exist).</summary>
+    /// <param name="pPath">The missing path.</param>
+    /// <returns>A new object.</returns>
+    function BadOpenConn(const pPath: string): TJSONObject; virtual; abstract;
+    /// <summary>Files C-RO hashes before and after the suite (empty = generated in memory).</summary>
+    /// <returns>Absolute paths.</returns>
+    function FixtureFiles: TArray<string>; virtual;
+    /// <summary>Conn members (JSON object text) that make the target refuse the write session's row pRow (0-based)
+    /// with E_ROW; '' when the kind has no refusable row.</summary>
+    /// <param name="pRow">Row index of the write session.</param>
+    /// <returns>The JSON text or ''.</returns>
+    function RowRefusalConn(pRow: Integer): string; virtual;
+    /// <summary>Spec of a table.</summary>
+    /// <param name="pName">Table.</param>
+    /// <returns>The spec.</returns>
+    /// <exception cref="EArgumentException">The fixture has no such table (a suite bug).</exception>
+    function Table(const pName: string): TPmConfTableSpec;
+    /// <summary>Every table of the fixture.</summary>
+    property Tables: TArray<TPmConfTableSpec> read FTables;
+    /// <summary>The module kind this fixture is for.</summary>
+    property Kind: string read FKind;
+  end;
+
+  /// <summary>The generated fixture of dl-data-fake.</summary>
+  TPmConfFakeFixture = class(TPmConfFixture)
+  private
+    FHugeRows: Int64;
+  public
+    /// <summary>Creates the descriptor.</summary>
+    /// <param name="pHugeRows">Rows of HUGE (the fake's huge_rows switch; 32000000 = about 3.3 GB).</param>
+    constructor Create(pHugeRows: Int64);
+    /// <inheritdoc/>
+    function ReadConn: TJSONObject; override;
+    /// <inheritdoc/>
+    function WriteConn(const pDir: string): TJSONObject; override;
+    /// <inheritdoc/>
+    function ReadBackConn(const pDir: string): TJSONObject; override;
+    /// <inheritdoc/>
+    function BadOpenConn(const pPath: string): TJSONObject; override;
+    /// <inheritdoc/>
+    function RowRefusalConn(pRow: Integer): string; override;
+  end;
+
+  /// <summary>A CSV folder the suite writes (seed dialect + export.json).</summary>
+  TPmConfCsvFixture = class(TPmConfFixture)
+  private
+    FDir: string;
+    FBigRows: Int64;
+  public
+    /// <summary>Creates the descriptor.</summary>
+    /// <param name="pBigRows">Rows of the generated BIG table.</param>
+    constructor Create(pBigRows: Int64);
+    /// <summary>Writes TYPES.csv, NOKEY.csv, EMPTY.csv, BIGBLOB.csv, BIG.csv and export.json.</summary>
+    /// <param name="pDir">A new folder.</param>
+    procedure Prepare(const pDir: string); override;
+    /// <inheritdoc/>
+    function ReadConn: TJSONObject; override;
+    /// <inheritdoc/>
+    function WriteConn(const pDir: string): TJSONObject; override;
+    /// <inheritdoc/>
+    function ReadBackConn(const pDir: string): TJSONObject; override;
+    /// <inheritdoc/>
+    function BadOpenConn(const pPath: string): TJSONObject; override;
+    /// <inheritdoc/>
+    function FixtureFiles: TArray<string>; override;
+  end;
+
+/// <summary>Columns of the write sample (every write-new kind takes them).</summary>
+/// <returns>ID i32 key, T text, B blob, D dec, S ts, F f64, M memo.</returns>
+function PmConfSampleColumns: TArray<TPipeModColumn>;
+
+/// <summary>Rows of the write sample: 9 rows, a NULL text, a zero-length blob, a 1.5 MiB blob (two B chunks).</summary>
+/// <returns>The rows.</returns>
+function PmConfSampleRows: TArray<TPipeModRow>;
+
+/// <summary>Columns of the key-less write sample.</summary>
+/// <returns>A i32, B text.</returns>
+function PmConfNoKeyColumns: TArray<TPipeModColumn>;
+
+/// <summary>Rows of the key-less write sample (7 rows).</summary>
+/// <returns>The rows.</returns>
+function PmConfNoKeyRows: TArray<TPipeModRow>;
+
+/// <summary>Compares an expected and a delivered value by wire type (NULL vs empty vs zero-length kept apart).</summary>
+/// <param name="pWire">The column's wire type.</param>
+/// <param name="pExpected">Expected.</param>
+/// <param name="pGot">Delivered.</param>
+/// <param name="pDetail">Both values as text when they differ.</param>
+/// <returns>True when equal.</returns>
+function PmConfSameValue(pWire: TPipeModWireType; const pExpected, pGot: TPipeModValue; out pDetail: string): Boolean;
+
+/// <summary>A column of a descriptor.</summary>
+/// <param name="pName">Name.</param>
+/// <param name="pWire">Wire type.</param>
+/// <param name="pKey">Part of the key (then not nullable).</param>
+/// <returns>The column.</returns>
+function PmConfColumn(const pName: string; pWire: TPipeModWireType; pKey: Boolean = False): TPipeModColumn;
+
+implementation
+
+uses
+  System.Classes,
+  System.IOUtils,
+  System.NetEncoding;
+
+const
+  BIG_BLOB = 5 * 1024 * 1024;
+  OVER_INLINE = 70000;
+  INLINE_EDGE = 65536;
+  SAMPLE_BLOB = 1536 * 1024;
+  PAD_LEN = 90;
+  BASE_DAY = 730000;
+  LAST_DAY = 3652058;
+  UNITS_PER_DAY = 864000000;
+  NULL_FROM = 3;
+  NON_KEY = 16;
+  WRITE_CHUNK = 1024 * 1024;
+  CRLF = #13#10;
+
+{ ---- helpers ---- }
+
+function PmConfColumn(const pName: string; pWire: TPipeModWireType; pKey: Boolean): TPipeModColumn;
+begin
+  Result := Default(TPipeModColumn);
+  Result.Name := pName;
+  Result.Wire := pWire;
+  Result.Native := PmWireName(pWire);
+  Result.Key := pKey;
+  Result.Nullable := not pKey;
+end;
+
+function Seq(pCount, pStart: Integer): TBytes;
+begin
+  SetLength(Result, pCount);
+  for var i := 0 to pCount - 1 do
+    Result[i] := (pStart + i) mod 256;
+end;
+
+{ byte i of the fake's big blobs: (i * 31 + 7) mod 251 }
+function BigBytes(pSize: Integer): TBytes;
+begin
+  SetLength(Result, pSize);
+  for var i := 0 to pSize - 1 do
+    Result[i] := (Int64(i) * 31 + 7) mod 251;
+end;
+
+function ValueBytes(const pValue: TPipeModValue; pMemo: Boolean): TBytes;
+begin
+  if pValue.Blob <> nil then
+    Result := PmBlobBytes(pValue.Blob)
+  else if (pValue.AsBytes <> nil) or not pMemo then
+    Result := pValue.AsBytes
+  else
+    Result := TEncoding.UTF8.GetBytes(pValue.AsText);
+end;
+
+function Show(const pValue: TPipeModValue; pWire: TPipeModWireType): string;
+var
+  VBytes: TBytes;
+begin
+  if pValue.IsNull then
+    Exit('NULL');
+  case pWire of
+    pwBool, pwI16, pwI32, pwI64:
+      Result := IntToStr(pValue.AsInt);
+    pwF32, pwF64:
+      Result := FloatToStr(pValue.AsFloat, TFormatSettings.Invariant);
+    pwDec, pwText:
+      Result := '"' + PmAscii(pValue.AsText) + '" len ' + IntToStr(Length(pValue.AsText));
+    pwDate, pwTime, pwTs, pwTsTz, pwTimeTz:
+      Result := Format('days %d units %d zone "%s"', [pValue.Days, pValue.TimeUnits, pValue.Zone]);
+  else
+    begin
+      VBytes := ValueBytes(pValue, pWire = pwMemo);
+      Result := Format('%d byte(s)', [Length(VBytes)]);
+    end;
+  end;
+end;
+
+function PmConfSameValue(pWire: TPipeModWireType; const pExpected, pGot: TPipeModValue; out pDetail: string): Boolean;
+var
+  VA, VB: TBytes;
+  VSingleA, VSingleB: Single;
+  VDoubleA, VDoubleB: Double;
+begin
+  pDetail := '';
+  if pExpected.IsNull or pGot.IsNull then
+    Result := pExpected.IsNull = pGot.IsNull
+  else
+    case pWire of
+      pwBool:
+        Result := (pExpected.AsInt <> 0) = (pGot.AsInt <> 0);
+      pwI16, pwI32, pwI64:
+        Result := pExpected.AsInt = pGot.AsInt;
+      pwF32:
+        begin
+          VSingleA := pExpected.AsFloat;
+          VSingleB := pGot.AsFloat;
+          Result := CompareMem(@VSingleA, @VSingleB, SizeOf(Single));
+        end;
+      pwF64:
+        begin
+          VDoubleA := pExpected.AsFloat;
+          VDoubleB := pGot.AsFloat;
+          Result := CompareMem(@VDoubleA, @VDoubleB, SizeOf(Double));
+        end;
+      pwDec, pwText:
+        Result := pExpected.AsText = pGot.AsText;
+      pwDate:
+        Result := pExpected.Days = pGot.Days;
+      pwTime:
+        Result := pExpected.TimeUnits = pGot.TimeUnits;
+      pwTs:
+        Result := (pExpected.Days = pGot.Days) and (pExpected.TimeUnits = pGot.TimeUnits);
+      pwTsTz:
+        Result := (pExpected.Days = pGot.Days) and (pExpected.TimeUnits = pGot.TimeUnits) and
+          (pExpected.Zone = pGot.Zone);
+      pwTimeTz:
+        Result := (pExpected.TimeUnits = pGot.TimeUnits) and (pExpected.Zone = pGot.Zone);
+      pwBytes, pwBlob, pwMemo:
+        begin
+          VA := ValueBytes(pExpected, pWire = pwMemo);
+          VB := ValueBytes(pGot, pWire = pwMemo);
+          Result := (Length(VA) = Length(VB)) and ((Length(VA) = 0) or CompareMem(@VA[0], @VB[0], Length(VA)));
+        end;
+    else
+      Result := False;
+    end;
+  if not Result then
+    pDetail := Format('expected %s, got %s', [Show(pExpected, pWire), Show(pGot, pWire)]);
+end;
+
+function Spec(const pName, pKind: string; const pColumns: TArray<TPipeModColumn>; pRows: Int64;
+  const pExpected: TPmConfExpected; pCheckAll: Boolean): TPmConfTableSpec;
+begin
+  Result := Default(TPmConfTableSpec);
+  Result.Name := pName;
+  Result.Kind := pKind;
+  Result.Columns := pColumns;
+  for var VColumn in pColumns do
+    if VColumn.Key then
+      Result.Key := Result.Key + [VColumn.Name];
+  Result.Rows := pRows;
+  Result.Expected := pExpected;
+  Result.CheckAll := pCheckAll;
+end;
+
+function ConnOf(const pKey, pValue: string): TJSONObject;
+begin
+  Result := TJSONObject.Create;
+  Result.AddPair(pKey, pValue);
+end;
+
+{ ---- TPmConfFixture ---- }
+
+procedure TPmConfFixture.Prepare(const pDir: string);
+begin
+  { generated in memory: nothing to write }
+end;
+
+function TPmConfFixture.FixtureFiles: TArray<string>;
+begin
+  Result := nil;
+end;
+
+function TPmConfFixture.RowRefusalConn(pRow: Integer): string;
+begin
+  Result := '';
+end;
+
+function TPmConfFixture.Table(const pName: string): TPmConfTableSpec;
+begin
+  for var VSpec in FTables do
+    if VSpec.Name = pName then
+      Exit(VSpec);
+  raise EArgumentException.CreateFmt('conformance fixture %s has no table %s', [FKind, pName]);
+end;
+
+{ ---- the fake ---- }
+
+{ ALLTYPES, re-derived from the PipeMod.FakeDriver header (the descriptor is the oracle, not the fake's code) }
+function FakeAllTypes(pRow: Int64; pColumn: Integer): TPipeModValue;
+const
+  PLANES: array[0..3] of string = ('ascii', #$00E4#$00F6#$00FC, #$4E2D#$6587, #$D83D#$DE00);
+var
+  VDays: Int32;
+  VUnits: Cardinal;
+  VZone: string;
+begin
+  if (pColumn > 0) and (pRow >= NULL_FROM) and (((pRow - NULL_FROM) mod NON_KEY) + 1 = pColumn) then
+    Exit(TPipeModValue.Null);
+  VDays := BASE_DAY + Int32(pRow);
+  VUnits := Cardinal((pRow * 7654321) mod UNITS_PER_DAY);
+  VZone := if Odd(pRow) then 'Europe/Berlin' else 'UTC';
+  case pColumn of
+    0: Result := TPipeModValue.OfInt(pRow);
+    1: Result := TPipeModValue.OfBool(Odd(pRow));
+    2: Result := TPipeModValue.OfInt(if pRow = 1 then -32768 else if pRow = 2 then 32767 else pRow * 7);
+    3: Result := TPipeModValue.OfInt(if pRow = 1 then -2147483648 else if pRow = 2 then 2147483647 else pRow * 1000003);
+    4: Result := TPipeModValue.OfInt(if pRow = 1 then Low(Int64) else if pRow = 2 then High(Int64) else
+      pRow * 10000000019);
+    5: Result := TPipeModValue.OfFloat(if pRow = 3 then Single(0.1) else Single(pRow * 0.5));
+    6: Result := TPipeModValue.OfFloat(if pRow = 1 then 1e300 else Double(pRow / 3));
+    7: Result := TPipeModValue.OfText(Format('%s%d.%.4d', [if Odd(pRow) then '-' else '', pRow * 12345,
+      pRow mod 10000]));
+    8: Result := TPipeModValue.OfStamp(if pRow = 1 then 0 else if pRow = 2 then LAST_DAY else VDays, 0);
+    9: Result := TPipeModValue.OfStamp(0, if pRow = 1 then 0 else if pRow = 2 then UNITS_PER_DAY - 1 else
+      Cardinal((pRow * 1234567) mod UNITS_PER_DAY));
+    10: Result := TPipeModValue.OfStamp(VDays, VUnits);
+    11: Result := TPipeModValue.OfStamp(VDays, VUnits, VZone);
+    12: Result := TPipeModValue.OfStamp(0, VUnits, VZone);
+    13: Result := TPipeModValue.OfText(if pRow = 5 then '' else Format('row %d %s', [pRow, PLANES[pRow mod 4]]));
+    14: Result := TPipeModValue.OfBytes(Seq(Integer(pRow mod 7), Integer(pRow mod 256)));
+    15: Result := TPipeModValue.OfBytes(if pRow = 4 then nil else Seq(Integer(pRow * 3), Integer(pRow mod 256)));
+  else
+    Result := TPipeModValue.OfText(Format('memo %d'#13#10'line2', [pRow]));
+  end;
+end;
+
+function BigBlobValue(pRow: Int64; pColumn: Integer): TPipeModValue;
+begin
+  if pColumn = 0 then
+    Exit(TPipeModValue.OfInt(pRow));
+  case pRow of
+    1: Result := TPipeModValue.OfBytes(BigBytes(BIG_BLOB));
+    2: Result := TPipeModValue.OfBytes(nil);
+    3: Result := TPipeModValue.Null;
+    4: Result := TPipeModValue.OfBytes(BigBytes(OVER_INLINE));
+  else
+    Result := TPipeModValue.OfBytes(BigBytes(INLINE_EDGE));
+  end;
+end;
+
+function HugeValue(pRow: Int64; pColumn: Integer): TPipeModValue;
+begin
+  Result := if pColumn = 0 then TPipeModValue.OfInt(pRow) else
+    TPipeModValue.OfText(StringOfChar(Char(Ord('a') + pRow mod 26), PAD_LEN));
+end;
+
+function UnicodeValue(pRow: Int64; pColumn: Integer): TPipeModValue;
+const
+  TEXTS: array[1..6] of string = ('A', #$00E9, #$4E2D, #$D83D#$DE00, #$DBFF#$DFFF, 'A'#$00E9#$4E2D#$D83D#$DE00);
+begin
+  Result := if pColumn = 0 then TPipeModValue.OfInt(pRow) else TPipeModValue.OfText(TEXTS[pRow]);
+end;
+
+function NoKeyValue(pRow: Int64; pColumn: Integer): TPipeModValue;
+begin
+  Result := if pColumn = 0 then TPipeModValue.OfInt(pRow * 10) else TPipeModValue.OfText(Format('n%d', [pRow]));
+end;
+
+constructor TPmConfFakeFixture.Create(pHugeRows: Int64);
+begin
+  inherited Create;
+  FKind := 'fake';
+  FHugeRows := pHugeRows;
+  FTables := [
+    Spec('ALLTYPES', 'table', [PmConfColumn('ID', pwI32, True), PmConfColumn('C_BOOL', pwBool),
+      PmConfColumn('C_I16', pwI16), PmConfColumn('C_I32', pwI32), PmConfColumn('C_I64', pwI64),
+      PmConfColumn('C_F32', pwF32), PmConfColumn('C_F64', pwF64), PmConfColumn('C_DEC', pwDec),
+      PmConfColumn('C_DATE', pwDate), PmConfColumn('C_TIME', pwTime), PmConfColumn('C_TS', pwTs),
+      PmConfColumn('C_TSTZ', pwTsTz), PmConfColumn('C_TIMETZ', pwTimeTz), PmConfColumn('C_TEXT', pwText),
+      PmConfColumn('C_BYTES', pwBytes), PmConfColumn('C_BLOB', pwBlob), PmConfColumn('C_MEMO', pwMemo)], 50,
+      FakeAllTypes, True),
+    Spec('BIGBLOB', 'table', [PmConfColumn('ID', pwI32, True), PmConfColumn('DATA', pwBlob)], 5, BigBlobValue, True),
+    Spec('HUGE', 'table', [PmConfColumn('ID', pwI64, True), PmConfColumn('PAD', pwText)], pHugeRows, HugeValue, False),
+    Spec('UNICODE', 'table', [PmConfColumn('ID', pwI32, True), PmConfColumn('T', pwText)], 6, UnicodeValue, True),
+    Spec('NOKEY', 'table', [PmConfColumn('A', pwI32), PmConfColumn('B', pwText)], 5, NoKeyValue, True),
+    Spec('EMPTY', 'table', [PmConfColumn('ID', pwI32, True)], 0, NoKeyValue, True),
+    Spec('UNSUP', 'table', [PmConfColumn('ID', pwI32, True), PmConfColumn('ARR', pwUnsupported)], 2, nil, False)];
+  KeyedTable := 'ALLTYPES';
+  BlobTable := 'BIGBLOB';
+  BigTable := 'HUGE';
+  NoKeyTable := 'NOKEY';
+  EmptyTable := 'EMPTY';
+  UnsupportedTable := 'UNSUP';
+end;
+
+function TPmConfFakeFixture.ReadConn: TJSONObject;
+begin
+  Result := TJSONObject.Create;
+  Result.AddPair('huge_rows', TJSONNumber.Create(FHugeRows));
+end;
+
+function TPmConfFakeFixture.WriteConn(const pDir: string): TJSONObject;
+begin
+  Result := ConnOf('target_dir', pDir);
+end;
+
+function TPmConfFakeFixture.ReadBackConn(const pDir: string): TJSONObject;
+begin
+  Result := ConnOf('target_dir', pDir);
+  Result.AddPair('fixture', TJSONBool.Create(False));
+end;
+
+function TPmConfFakeFixture.BadOpenConn(const pPath: string): TJSONObject;
+begin
+  Result := ConnOf('target_dir', pPath);
+end;
+
+function TPmConfFakeFixture.RowRefusalConn(pRow: Integer): string;
+begin
+  Result := Format('{"reject_row_at":%d}', [pRow]);
+end;
+
+{ ---- the CSV fixture ---- }
+
+const
+  TYPES_HEADER = 'ID,C_BOOL,C_I64,C_F64,C_DEC,C_DATE,C_TIME,C_TS,C_TEXT,C_BYTES,C_BLOB,C_MEMO';
+
+{ the literal rows of TYPES.csv; row 4 is unquoted on purpose, row 3 is NULL in every non-key column }
+function TypesCsv: string;
+begin
+  Result := TYPES_HEADER + CRLF +
+    '"1","True","-9223372036854775808","0.5","-12345.6789","0001-01-01","00:00:00.000","2000-02-29 23:59:59.9999",' +
+    '"plain","base64:AAEC","base64:","line1' + CRLF + 'line2"' + CRLF +
+    '"2","False","9223372036854775807","-2.25","0","9999-12-31","23:59:59.999","1970-01-01 00:00:00.000",' +
+    '"with ""quote"", comma","base64:/w==","base64:AQIDBA==",""' + CRLF +
+    '"3",,,,,,,,,,,' + CRLF +
+    '4,1,0,1024,1E+5,2024-02-29,12:34:56.7891,2024-12-31 12:00:00.5,"'#$00E4#$4E2D#$D83D#$DE00'",base64:,' +
+    'base64:AA==,"multi'#10'line"' + CRLF +
+    '"5","false","-1","-0.5","-0.001","1999-12-31","01:02:03.004","2000-01-01 00:00:00.000","","base64:AAAA",' +
+    '"base64:","x"' + CRLF +
+    '"6","TRUE","123456789012","3.5","99999999999999999999999.99999","2000-01-01","00:00:01.000",' +
+    '"2000-01-01 00:00:01.000","tab'#9'and;semicolon","base64:AQ==","base64:AQIDBAUGBwgJCg==","emoji '#$D83D#$DE00'"' +
+    CRLF;
+end;
+
+{ C_BYTES of TYPES.csv: base64 AAEC / /w== / NULL / '' / AAAA / AQ== }
+function CsvBytes(pRow: Int64): TBytes;
+begin
+  case pRow of
+    1: Result := TBytes.Create(0, 1, 2);
+    2: Result := TBytes.Create($FF);
+    5: Result := TBytes.Create(0, 0, 0);
+    6: Result := TBytes.Create(1);
+  else
+    Result := nil;
+  end;
+end;
+
+{ C_BLOB of TYPES.csv: '' / AQIDBA== / NULL / AA== / '' / AQIDBAUGBwgJCg== }
+function CsvBlob(pRow: Int64): TBytes;
+begin
+  case pRow of
+    2: Result := TBytes.Create(1, 2, 3, 4);
+    4: Result := TBytes.Create(0);
+    6: Result := Seq(10, 1);
+  else
+    Result := nil;
+  end;
+end;
+
+{ expected values of TYPES.csv (days are counted from 0001-01-01 by hand: 1970-01-01 = 719162, 2000-01-01 = 730119) }
+function CsvTypes(pRow: Int64; pColumn: Integer): TPipeModValue;
+const
+  BOOLS: array[1..6] of Boolean = (True, False, False, True, False, True);
+  I64S: array[1..6] of Int64 = (Low(Int64), High(Int64), 0, 0, -1, 123456789012);
+  F64S: array[1..6] of Double = (0.5, -2.25, 0, 1024, -0.5, 3.5);
+  DECS: array[1..6] of string = ('-12345.6789', '0', '', '1E+5', '-0.001', '99999999999999999999999.99999');
+  DATES: array[1..6] of Int32 = (0, LAST_DAY, 0, 738944, 730118, 730119);
+  TIMES: array[1..6] of Cardinal = (0, 863999990, 0, 452967891, 37230040, 10000);
+  TS_DAYS: array[1..6] of Int32 = (730178, 719162, 0, 739250, 730119, 730119);
+  TS_UNITS: array[1..6] of Cardinal = (863999999, 0, 0, 432005000, 0, 10000);
+  TEXTS: array[1..6] of string = ('plain', 'with "quote", comma', '', #$00E4#$4E2D#$D83D#$DE00, '',
+    'tab'#9'and;semicolon');
+  MEMOS: array[1..6] of string = ('line1'#13#10'line2', '', '', 'multi'#10'line', 'x', 'emoji '#$D83D#$DE00);
+begin
+  if pColumn = 0 then
+    Exit(TPipeModValue.OfInt(pRow));
+  if pRow = 3 then
+    Exit(TPipeModValue.Null);
+  case pColumn of
+    1: Result := TPipeModValue.OfBool(BOOLS[pRow]);
+    2: Result := TPipeModValue.OfInt(I64S[pRow]);
+    3: Result := TPipeModValue.OfFloat(F64S[pRow]);
+    4: Result := TPipeModValue.OfText(DECS[pRow]);
+    5: Result := TPipeModValue.OfStamp(DATES[pRow], 0);
+    6: Result := TPipeModValue.OfStamp(0, TIMES[pRow]);
+    7: Result := TPipeModValue.OfStamp(TS_DAYS[pRow], TS_UNITS[pRow]);
+    8: Result := TPipeModValue.OfText(TEXTS[pRow]);
+    9: Result := TPipeModValue.OfBytes(CsvBytes(pRow));
+    10: Result := TPipeModValue.OfBytes(CsvBlob(pRow));
+  else
+    Result := TPipeModValue.OfText(MEMOS[pRow]);
+  end;
+end;
+
+function CsvNoKey(pRow: Int64; pColumn: Integer): TPipeModValue;
+begin
+  if pColumn = 0 then
+    Exit(TPipeModValue.OfText(IntToStr(pRow * 10)));
+  case pRow of
+    3: Result := TPipeModValue.Null;
+    4: Result := TPipeModValue.OfText('');
+  else
+    Result := TPipeModValue.OfText(Format('n%d', [pRow]));
+  end;
+end;
+
+function TextColumn(const pName: string): TPipeModColumn;
+begin
+  Result := PmConfColumn(pName, pwText);
+  Result.Nullable := True;
+end;
+
+constructor TPmConfCsvFixture.Create(pBigRows: Int64);
+begin
+  inherited Create;
+  FKind := 'csv';
+  FBigRows := pBigRows;
+  FTables := [
+    Spec('TYPES', 'file', [PmConfColumn('ID', pwI32, True), PmConfColumn('C_BOOL', pwBool),
+      PmConfColumn('C_I64', pwI64), PmConfColumn('C_F64', pwF64), PmConfColumn('C_DEC', pwDec),
+      PmConfColumn('C_DATE', pwDate), PmConfColumn('C_TIME', pwTime), PmConfColumn('C_TS', pwTs),
+      PmConfColumn('C_TEXT', pwText), PmConfColumn('C_BYTES', pwBytes), PmConfColumn('C_BLOB', pwBlob),
+      PmConfColumn('C_MEMO', pwMemo)], 6, CsvTypes, True),
+    Spec('NOKEY', 'file', [TextColumn('A'), TextColumn('B')], 5, CsvNoKey, True),
+    Spec('EMPTY', 'file', [PmConfColumn('ID', pwI32, True)], 0, CsvNoKey, True),
+    Spec('BIGBLOB', 'file', [PmConfColumn('ID', pwI32, True), PmConfColumn('DATA', pwBlob)], 5, BigBlobValue, True),
+    Spec('BIG', 'file', [PmConfColumn('ID', pwI64, True), PmConfColumn('PAD', pwText)], pBigRows, HugeValue, False)];
+  KeyedTable := 'TYPES';
+  BlobTable := 'BIGBLOB';
+  BigTable := 'BIG';
+  NoKeyTable := 'NOKEY';
+  EmptyTable := 'EMPTY';
+  UnsupportedTable := '';
+end;
+
+procedure WriteText(const pPath, pText: string);
+var
+  VBytes: TBytes;
+  VStream: TFileStream;
+begin
+  VBytes := TEncoding.UTF8.GetBytes(pText);
+  VStream := TFileStream.Create(pPath, fmCreate);
+  try
+    if Length(VBytes) > 0 then
+      VStream.WriteBuffer(VBytes[0], Length(VBytes));
+  finally
+    VStream.Free;
+  end;
+end;
+
+function Base64Field(const pBytes: TBytes): string;
+var
+  VEncoding: TBase64Encoding;
+begin
+  VEncoding := TBase64Encoding.Create(0);
+  try
+    Result := '"base64:' + VEncoding.EncodeBytesToString(pBytes) + '"';
+  finally
+    VEncoding.Free;
+  end;
+end;
+
+procedure WriteBig(const pPath: string; pRows: Int64);
+var
+  VStream: TFileStream;
+  VBuilder: TStringBuilder;
+  VBytes: TBytes;
+
+  procedure Spill;
+  begin
+    VBytes := TEncoding.UTF8.GetBytes(VBuilder.ToString);
+    if Length(VBytes) > 0 then
+      VStream.WriteBuffer(VBytes[0], Length(VBytes));
+    VBuilder.Clear;
+  end;
+
+begin
+  VStream := TFileStream.Create(pPath, fmCreate);
+  VBuilder := TStringBuilder.Create;
+  try
+    VBuilder.Append('ID,PAD' + CRLF);
+    for var r := 1 to pRows do
+    begin
+      VBuilder.Append('"').Append(r).Append('","').Append(StringOfChar(Char(Ord('a') + r mod 26), PAD_LEN))
+        .Append('"' + CRLF);
+      if VBuilder.Length >= WRITE_CHUNK then
+        Spill;
+    end;
+    Spill;
+  finally
+    VBuilder.Free;
+    VStream.Free;
+  end;
+end;
+
+function ExportEntry(const pSpec: TPmConfTableSpec): TJSONObject;
+begin
+  Result := TJSONObject.Create;
+  Result.AddPair('name', pSpec.Name);
+  Result.AddPair('columns', PmColumnsToJson(pSpec.Columns));
+  Result.AddPair('key', PmStrArrayJson(pSpec.Key));
+end;
+
+procedure TPmConfCsvFixture.Prepare(const pDir: string);
+var
+  VRoot: TJSONObject;
+  VList: TJSONArray;
+begin
+  FDir := pDir;
+  TDirectory.CreateDirectory(pDir);
+  WriteText(TPath.Combine(pDir, 'TYPES.csv'), TypesCsv);
+  WriteText(TPath.Combine(pDir, 'NOKEY.csv'), 'A,B' + CRLF + '"10","n1"' + CRLF + '"20","n2"' + CRLF + '"30",' + CRLF +
+    '"40",""' + CRLF + '"50","n5"' + CRLF);
+  WriteText(TPath.Combine(pDir, 'EMPTY.csv'), 'ID' + CRLF);
+  WriteText(TPath.Combine(pDir, 'BIGBLOB.csv'), 'ID,DATA' + CRLF + '"1",' + Base64Field(BigBytes(BIG_BLOB)) + CRLF +
+    '"2","base64:"' + CRLF + '"3",' + CRLF + '"4",' + Base64Field(BigBytes(OVER_INLINE)) + CRLF + '"5",' +
+    Base64Field(BigBytes(INLINE_EDGE)) + CRLF);
+  WriteBig(TPath.Combine(pDir, 'BIG.csv'), FBigRows);
+  { export.json types every table except NOKEY (a loose file: every column text) }
+  VRoot := TJSONObject.Create;
+  try
+    VRoot.AddPair('format', 'dl-data export 1');
+    VList := TJSONArray.Create;
+    VRoot.AddPair('tables', VList);
+    for var VSpec in FTables do
+      if VSpec.Name <> NoKeyTable then
+        VList.AddElement(ExportEntry(VSpec));
+    WriteText(TPath.Combine(pDir, 'export.json'), VRoot.ToJSON);
+  finally
+    VRoot.Free;
+  end;
+end;
+
+function TPmConfCsvFixture.ReadConn: TJSONObject;
+begin
+  Result := ConnOf('directory', FDir);
+end;
+
+function TPmConfCsvFixture.WriteConn(const pDir: string): TJSONObject;
+begin
+  Result := ConnOf('directory', pDir);
+end;
+
+function TPmConfCsvFixture.ReadBackConn(const pDir: string): TJSONObject;
+begin
+  Result := ConnOf('directory', pDir);
+end;
+
+function TPmConfCsvFixture.BadOpenConn(const pPath: string): TJSONObject;
+begin
+  Result := ConnOf('directory', pPath);
+end;
+
+function TPmConfCsvFixture.FixtureFiles: TArray<string>;
+begin
+  Result := if FDir = '' then nil else TDirectory.GetFiles(FDir, '*', TSearchOption.soAllDirectories);
+end;
+
+{ ---- write samples ---- }
+
+function PmConfSampleColumns: TArray<TPipeModColumn>;
+begin
+  Result := [PmConfColumn('ID', pwI32, True), PmConfColumn('T', pwText), PmConfColumn('B', pwBlob),
+    PmConfColumn('D', pwDec), PmConfColumn('S', pwTs), PmConfColumn('F', pwF64), PmConfColumn('M', pwMemo)];
+end;
+
+function PmConfSampleRows: TArray<TPipeModRow>;
+var
+  VBlob: TPipeModValue;
+begin
+  Result := nil;
+  for var r := 1 to 9 do
+  begin
+    VBlob := if r = 5 then TPipeModValue.OfBytes(Seq(SAMPLE_BLOB, r)) else if r = 3 then TPipeModValue.OfBytes(nil)
+      else TPipeModValue.OfBytes(Seq(r, r));
+    Result := Result + [[TPipeModValue.OfInt(r), if r = 2 then TPipeModValue.Null else
+      TPipeModValue.OfText('t' + IntToStr(r) + #$00FC), VBlob, TPipeModValue.OfText(Format('%d.%.2d', [r * 100, r])),
+      TPipeModValue.OfStamp(BASE_DAY + r, Cardinal(r) * 10000), TPipeModValue.OfFloat(r * 0.25),
+      TPipeModValue.OfText('m' + IntToStr(r) + #13#10'x')]];
+  end;
+end;
+
+function PmConfNoKeyColumns: TArray<TPipeModColumn>;
+begin
+  Result := [PmConfColumn('A', pwI32), PmConfColumn('B', pwText)];
+end;
+
+function PmConfNoKeyRows: TArray<TPipeModRow>;
+begin
+  Result := nil;
+  for var r := 1 to 7 do
+    Result := Result + [[TPipeModValue.OfInt(r * 11), TPipeModValue.OfText('k' + IntToStr(r))]];
+end;
+
+end.
