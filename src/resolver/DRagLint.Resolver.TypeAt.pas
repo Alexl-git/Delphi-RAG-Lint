@@ -543,9 +543,9 @@ var
   WithMembers     : TSymbol     ;
   WithMembersStore: ISymbolStore;
 begin
-  FillChar(Result     , SizeOf(Result     ), 0);
-  FillChar(Best       , SizeOf(Best       ), 0);
-  FillChar(WithMembers, SizeOf(WithMembers), 0);
+  Result     := Default(TSymbol);
+  Best       := Default(TSymbol);
+  WithMembers:= Default(TSymbol);
   AStore:= nil;
   BestStore:= nil;
   WithMembersStore:= nil;
@@ -1058,8 +1058,7 @@ begin
     if (LhsSym.Id > 0) and not (LhsSym.Kind in [skClass, skRecord, skInterface, skTypeAlias]) then
     begin
       var VT: string:= TypeIdentOfSignature(LhsSym.Signature);
-      var TS: TSymbol;
-      FillChar(TS, SizeOf(TS), 0);
+      var TS: TSymbol:= Default(TSymbol);
       { ...WithMembers: a bare first-match lookup lands on whichever
         same-named symbol the index happens to return first, and for a widely
         re-declared name that is usually a member-less shell -- which then makes

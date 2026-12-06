@@ -489,7 +489,11 @@ begin
               FileIdQ.Sql.Text:= 'SELECT file_id FROM symbols WHERE id = :id';
               FileIdQ.ParamByName('id').AsLargeInt:= UnitId;
               FileIdQ.Open;
-              if FileIdQ.IsEmpty then Continue;
+              if FileIdQ.IsEmpty then
+              begin
+                Q.Next; { Continue jumps past the Q.Next at the end of the loop body }
+                Continue;
+              end;
               QSyms.ParamByName('fid').AsLargeInt:= FileIdQ.FieldByName('file_id').AsLargeInt;
             finally
               FileIdQ.Free;

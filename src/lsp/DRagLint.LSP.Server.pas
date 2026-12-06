@@ -2918,8 +2918,9 @@ begin
   { LSP-1 CORE: watchers first -- each holds FWorkLock while it touches the
     stores and the linter. A child still running is left to finish: it is a
     writer completing its own work. }
-  FStopEvent.SetEvent;
-  for var T: TThread in FReindexThreads do T.WaitFor;
+  if FStopEvent <> nil then FStopEvent.SetEvent;
+  if FReindexThreads <> nil then
+    for var T: TThread in FReindexThreads do T.WaitFor;
   if FDeferred <> nil then
     while FDeferred.Count > 0 do FDeferred.Dequeue.Free;
   FDeferred.Free;
@@ -2932,8 +2933,9 @@ begin
   FStdIn.Free;
   DropEphemeralStore; { closes the ephemeral connection and removes its %TEMP% database }
   FReindexThreads.Free;
-  for var Run: TReindexRun in FReindex.Values do
-    if Run.Process <> 0 then CloseHandle(Run.Process);
+  if FReindex <> nil then
+    for var Run: TReindexRun in FReindex.Values do
+      if Run.Process <> 0 then CloseHandle(Run.Process);
   FReindex.Free;
   FOpenDocs.Free;
   FPublishedTarget.Free;
@@ -4814,14 +4816,19 @@ begin
     var
       Handles: array[0..1] of THandle;
     begin
-      Handles[0]:= H;
-      Handles[1]:= FStopEvent.Handle;
-      if WaitForMultipleObjects(Length(Handles), @Handles[0], False, INFINITE) <> WAIT_OBJECT_0 then Exit;
-      FWorkLock.Enter;
       try
-        ReindexFinished(Key);
-      finally
-        FWorkLock.Leave;
+        Handles[0]:= H;
+        Handles[1]:= FStopEvent.Handle;
+        if WaitForMultipleObjects(Length(Handles), @Handles[0], False, INFINITE) <> WAIT_OBJECT_0 then Exit;
+        FWorkLock.Enter;
+        try
+          ReindexFinished(Key);
+        finally
+          FWorkLock.Leave;
+        end;
+      except
+        { a TThread swallows what escapes Execute: say it, or the reindex result is lost unseen }
+        on E: Exception do Writeln(ErrOutput, 'drag-lint LSP: reindex watcher stopped: ', E.ClassName, ': ', E.Message);
       end;
     end);
   Watcher.FreeOnTerminate:= False;

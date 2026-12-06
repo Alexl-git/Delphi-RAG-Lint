@@ -4308,7 +4308,8 @@ begin
 
   Entries:= TStringList.Create;
   try
-    Entries.Duplicates:= dupIgnore; // the same registration can be reachable twice
+    { the same registration can be reachable twice: dropped below with IndexOf, because
+      Duplicates only acts on a SORTED list and this one keeps registration order }
     // --- DI: what is this type registered as? -------------------------------
     TypeName:= '';
     OwnerId := 0;
@@ -4330,10 +4331,9 @@ begin
       for B in AStore.FindDiBindingsForImpl(TypeName) do
         if Trim(B.InterfaceName) <> '' then
         begin
-          if Trim(B.Lifetime) <> '' then
-            Entries.Add(Format('di:%s (%s)', [B.InterfaceName, B.Lifetime]))
-          else
-            Entries.Add(Format('di:%s', [B.InterfaceName]));
+          var Entry: string:= if Trim(B.Lifetime) <> '' then Format('di:%s (%s)', [B.InterfaceName, B.Lifetime])
+                               else Format('di:%s', [B.InterfaceName]);
+          if Entries.IndexOf(Entry) < 0 then Entries.Add(Entry);
         end;
 
     // --- ORM: which relation does this symbol read/write? -------------------

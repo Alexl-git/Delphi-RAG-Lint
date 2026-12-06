@@ -544,7 +544,7 @@ begin
     begin
       Name:= M.Groups[1].Value;
       ComputeLineCol(Raw, M.Index, Line, Col);
-      Idx:= State.AddSymbol(skSqlTrigger, Name, Name, -1, Line, Col, Line, Col + Length(Name));
+      State.AddSymbol(skSqlTrigger, Name, Name, -1, Line, Col, Line, Col + Length(Name));
       State.AddRef('sql_table_ref', M.Groups[2].Value, Line, Col, Line, Col + M.Length);
       M:= M.NextMatch;
     end;

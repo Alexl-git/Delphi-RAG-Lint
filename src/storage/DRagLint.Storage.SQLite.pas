@@ -10471,7 +10471,7 @@ begin
     Every other statement here goes through ExecAdditiveDDL, which re-raises. }
   begin
     var StatQ: TFDQuery:= TFDQuery.Create(nil);
-    var HaveStats: Boolean:= False;
+    var HaveStats: Boolean;
     try
       StatQ.Connection:= FConn;
       StatQ.SQL.Text  := 'SELECT 1 FROM sqlite_master WHERE name = ''sqlite_stat1'' LIMIT 1';
@@ -13670,7 +13670,7 @@ end;
 function TSQLiteSymbolStore.ScopedResolveDeclineReason: string;
 var
   N             : string ;
-  Total         : Integer;
+  Total         : Int64;
   AllowAdditions: Boolean;
 begin
   { ESCAPE HATCH. Two jobs. For an operator: if a cross-unit link is ever

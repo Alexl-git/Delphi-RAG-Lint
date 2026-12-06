@@ -798,14 +798,24 @@ begin
   inherited Create(False);
 end;
 
+procedure StdErrLine(const AText: string); forward;
+
 procedure TPumpThread.Execute;
 begin
-  if FFramed then PumpFramed(FSrc, FDst, FDir) else PumpBytes(FSrc, FDst);
-  { Owned handles are closed HERE rather than by the caller, because the caller
-    cannot know when this thread stopped touching them. The destination close
-    is what forwards end-of-stream to the child. }
-  if FCloseDst and (FDst <> 0) then CloseHandle(FDst);
-  if FCloseSrc and (FSrc <> 0) then CloseHandle(FSrc);
+  try
+    try
+      if FFramed then PumpFramed(FSrc, FDst, FDir) else PumpBytes(FSrc, FDst);
+    finally
+      { Owned handles are closed HERE rather than by the caller, because the caller
+        cannot know when this thread stopped touching them. The destination close
+        is what forwards end-of-stream to the child -- on an exception too. }
+      if FCloseDst and (FDst <> 0) then CloseHandle(FDst);
+      if FCloseSrc and (FSrc <> 0) then CloseHandle(FSrc);
+    end;
+  except
+    { a TThread swallows what escapes Execute: say it, or the pump just goes quiet }
+    on E: Exception do StdErrLine('drag-lint proxy: pump stopped: ' + E.ClassName + ': ' + E.Message);
+  end;
 end;
 
 { Writes a diagnostic line to the real stderr handle.

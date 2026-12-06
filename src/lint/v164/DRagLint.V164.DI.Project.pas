@@ -477,9 +477,7 @@ begin
     try
       Lines := TFile.ReadAllLines(APath);
     except  // an indexed file gone from disk or locked reads as empty: the rules fall back to the index facts
-      on EInOutError do Lines := nil;
-      on EFileNotFoundException do Lines := nil;
-      on EDirectoryNotFoundException do Lines := nil;
+      on EInOutError do Lines := nil;  { EFileNotFoundException and EDirectoryNotFoundException descend from it }
     end;
     FLines.Add(APath, Lines);
   end;

@@ -6606,9 +6606,7 @@ begin
     call is free on a normal Win64 run. Emitted BEFORE the walk, while the
     warning can still change what the operator does. }
   begin
-    var IdxGuardMB: Integer:= 1500;
-    if AArgs.SizeGuardMBSet then IdxGuardMB:= AArgs.SizeGuardMB
-    else IdxGuardMB:= CwdManifest.Settings.SizeGuardMB;
+    var IdxGuardMB: Integer:= if AArgs.SizeGuardMBSet then AArgs.SizeGuardMB else CwdManifest.Settings.SizeGuardMB;
     SizeGuardCheck(ResolvedDb, IdxGuardMB, AArgs.Force32);
   end;
   if not NoPp then Writeln('Preprocess: ON  (per-config directive resolution; platform=', PpPlatform, ')')
@@ -13168,7 +13166,7 @@ begin
   Result    := False;
   AInClosure:= nil;
   if AStore = nil then Exit;
-  var Target: string:= IfThen(AArgs.Path <> '', AArgs.Path, AArgs.InFile);
+  var Target: string:= if AArgs.Path <> '' then AArgs.Path else AArgs.InFile;
   if (Target = '') or (not TDirectory.Exists(Target)) then Exit;
   AInClosure:= TDictionary<string, Boolean>.Create;
   for var Fid: Int64 in AStore.GetAllFileIds do
@@ -16233,7 +16231,7 @@ begin
     otherwise fall back to AArgs.InFile (--file/--in). Computed once and used for
     every path check below so the whole `lint` command honours --file, not just
     the fix path. }
-  EffPath:= IfThen(AArgs.Path <> '', AArgs.Path, AArgs.InFile);
+  EffPath:= if AArgs.Path <> '' then AArgs.Path else AArgs.InFile;
   if (EffPath = '') and (AArgs.ProjectPath = '') then begin ReportNotFound(AArgs, 'ERROR: lint requires a <path> or --project <file.dproj>'); Exit(2); end;
   { --stand-in-for: analyse the snapshot's TEXT under the REAL file's IDENTITY.
 
@@ -17147,7 +17145,7 @@ begin
       end;
       if (FlowStore <> nil) and (FlowFid > 0) and AArgs.ProjectRules then
       begin
-        var DocDb: string := IfThen(FlowDb <> '', FlowDb, AArgs.DbPath);
+        var DocDb: string := if FlowDb <> '' then FlowDb else AArgs.DbPath;
         if LintRuleWants(NarrowRule, LINT_GATE_DOC_DRIFT) then
           for F in DRagLint.Lint.DocRules.TDocLintRules.RunDocDrift(
                      FlowStore, DocRenderOptionsFor(AArgs, DocDb), FlowFid) do
@@ -27024,6 +27022,7 @@ begin
 
   // Build the define profile: each --define lowercased into Defines; each
   // --numeric 'K=V' (integer V) into NumericDefines (K lowercased on use).
+  Options:= Default(TPPOptions); { a local record: every field starts known, not stack garbage }
   for D in AArgs.PpDefines do
     if D <> '' then
     begin
@@ -28423,7 +28422,6 @@ begin
     Writeln(ErrOutput, 'ERROR: config file not found: ', AArgs.WorkspaceConfig);
     Exit(2);
   end;
-  AllPaths:= nil;
 
   // --- --in <file>: what would a READER open, with this project active? ----
   // Mirrors the IDE's read-side resolution (hover / Find Usages / LSP) exactly:
@@ -29145,7 +29143,6 @@ var
   FileIds: TArray<Int64>   ;
   FileId : Int64           ;
   Finding: TCompilerFinding;
-  Stale  : TArray<Int64>   ;
 begin
   Result:= 1;
   if AArgs.DbPath = '' then begin Writeln('ERROR: test-store-freshness requires --db'); Exit(2); end;
@@ -29190,7 +29187,7 @@ begin
   // GetStaleFileIds: must return without raising (contents not asserted --
   // staleness depends on mtime_unix vs. the timestamp just written above).
   try
-    Stale:= Store.GetStaleFileIds;
+    Store.GetStaleFileIds; { the call is the check: it must not raise }
   except
     on E: Exception do
     begin
@@ -29198,7 +29195,6 @@ begin
       Exit(1);
     end;
   end;
-  if Length(Stale) < 0 then ; // no-op: silences unused-variable warning, keeps Stale referenced
 
   Writeln('PASS: test-store-freshness');
   Result:= 0;
@@ -30467,7 +30463,7 @@ begin
           only after the write. The header's "will be added" is not true of a
           $I include, and an unmarked include is exactly the name someone
           would hand to --only and then wonder why nothing happened. }
-        var NotAUnit: string:= '';
+        var NotAUnit: string;
         if not SameText(TPath.GetExtension(Item.FilePath), '.pas') then
           NotAUnit:= '   [not a unit -- refused by --apply]'
         else if ReconcileSuggestedFix(Own, Item) = RECONCILE_FIX_LIBRARY then
@@ -30498,6 +30494,7 @@ begin
 
       // Coherence summary line (only when --db ran the phase).
       if HaveCoh then
+      begin
         Writeln(Format('coherence: members=%d incoherent=%d '
                      + '(notIndexed=%d indexStale=%d compileStale=%d) '
                      + 'scanned=%d recompiled=%s',
@@ -30507,6 +30504,7 @@ begin
           Writeln('           (compile-stale only: every member is indexed and fresh. '
                 + 'A full reindex resets compile-freshness, so this is expected '
                 + 'straight after one.)');
+      end;
 
       { --apply already wrote (above). Report WHAT HAPPENED, not what was
         asked for: the old unconditional line claimed units had been added to

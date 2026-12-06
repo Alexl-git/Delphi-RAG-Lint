@@ -1404,9 +1404,16 @@ begin
   inherited Create(False);
 end;
 
+procedure MergeErrLine(const AText: string); forward;
+
 procedure TMergeWorker.Execute;
 begin
-  FOwner.WorkerLoop;
+  try
+    FOwner.WorkerLoop;
+  except
+    { a TThread swallows what escapes Execute: say it, or merging just stops }
+    on E: Exception do MergeErrLine('drag-lint proxy: merge worker stopped: ' + E.ClassName + ': ' + E.Message);
+  end;
 end;
 
 
@@ -2072,7 +2079,8 @@ begin
   FFullLock.Free;
   FServer.Free;
   FLinter.Free;
-  for var Left: TObject in FPending.Values do TPendingRequest(Left).Release;
+  if FPending <> nil then
+    for var Left: TObject in FPending.Values do TPendingRequest(Left).Release;
   FPending.Free;
   if FDiagStates <> nil then
     for var St: TObject in FDiagStates.Values do St.Free;
@@ -2834,6 +2842,7 @@ end;
 { Writes the JSON-RPC reply (id AId, result AResultJson) to the client. }
 procedure TProxyMergeEngine.SendAnswer(const AId, AResultJson: string);
 begin
+  if not Assigned(FClientWriter) then Exit; { as every other writer here: no client wired, nothing to answer }
   try
     FClientWriter(BuildFrame(TEncoding.UTF8.GetBytes('{"jsonrpc":"2.0","id":' + AId + ',"result":' + AResultJson + '}')));
   except

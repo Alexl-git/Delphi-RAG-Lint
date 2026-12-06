@@ -1827,16 +1827,21 @@ var
   Err : string ;
 begin
   NameThreadForDebugging('drag-lint control channel');
-  { The first instance was created synchronously by Start, so the pipe already
-    existed when the engine announced it. Every later instance is ours to make. }
-  Pipe:= FOwner.FFirstPipe;
-  FOwner.FFirstPipe:= INVALID_HANDLE_VALUE;
-  if (Pipe <> INVALID_HANDLE_VALUE) and not Terminated then AcceptAndServe(Pipe);
-  while not Terminated do
-  begin
-    Pipe:= FOwner.CreatePipeInstance(Err);
-    if Pipe = INVALID_HANDLE_VALUE then Sleep(CC_RETRY_MS) { transient; the name is ours, retry }
-    else AcceptAndServe(Pipe);
+  try
+    { The first instance was created synchronously by Start, so the pipe already
+      existed when the engine announced it. Every later instance is ours to make. }
+    Pipe:= FOwner.FFirstPipe;
+    FOwner.FFirstPipe:= INVALID_HANDLE_VALUE;
+    if (Pipe <> INVALID_HANDLE_VALUE) and not Terminated then AcceptAndServe(Pipe);
+    while not Terminated do
+    begin
+      Pipe:= FOwner.CreatePipeInstance(Err);
+      if Pipe = INVALID_HANDLE_VALUE then Sleep(CC_RETRY_MS) { transient; the name is ours, retry }
+      else AcceptAndServe(Pipe);
+    end;
+  except
+    { a TThread swallows what escapes Execute: say it, or the channel just goes quiet }
+    on E: Exception do StderrLine('drag-lint: control channel listener stopped: ' + E.ClassName + ': ' + E.Message);
   end;
 end;
 

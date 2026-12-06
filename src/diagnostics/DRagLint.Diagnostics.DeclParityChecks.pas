@@ -78,7 +78,7 @@ type
     FFile    : string;
     FSrc     : TBytes;
     FStore   : ISymbolStore;
-    FFileId  : Integer;
+    FFileId  : Int64;
     FFindings: TList<TLintFinding>;
     FParents : TDictionary<string, TArray<string>>;
     FVirt    : TObjectDictionary<string, TDictionary<string, Boolean>>;
