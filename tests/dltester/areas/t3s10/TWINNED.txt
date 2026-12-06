@@ -1,0 +1,19 @@
+DTEST3 slice 10 (1.67) -- DLTester twins, area t3s10, 246 tests (246/246 GREEN on the lane engine 1.66.0-alpha; 16 twins, 5 PARTIAL: ORMQ, ORMT_A1, ORMT_A2, ORMT_A3, ORMTC)
+run_v165_ORMQ.ps1 -> DLT.T3s10.V165Ormq   (32 tests; PARTIAL twin (32 of 33 checks; "MCP find_callers receiver_type TGen* gives 2 sites" feeds JSON-RPC to `serve` on a redirected stdin file, the twin process has NUL stdin; stays in the runner))   AGREE (PARTIAL)
+run_v165_ORMT_A1.ps1 -> DLT.T3s10.V165OrmtA1   (12 tests; PARTIAL twin (12 of 15 checks; R1a-R1c compile the generated units with dcc64 + OrmEnumRun and stay in the runner, its -SkipCompile prints them SKIPPED))   AGREE (PARTIAL)
+run_v165_ORMT_A2.ps1 -> DLT.T3s10.V165OrmtA2   (16 tests; PARTIAL twin (16 of 19 checks; R1a-R1c compile with dcc64 + OrmTemplateRun and stay in the runner))   AGREE (PARTIAL)
+run_v165_ORMT_A3.ps1 -> DLT.T3s10.V165OrmtA3   (15 tests; PARTIAL twin (15 of 17 checks; R1 / R2 compile with dcc64 + OrmEnumRun and stay in the runner))   AGREE (PARTIAL)
+run_v165_ORMT_B.ps1 -> DLT.T3s10.V165OrmtB   (22 tests; twin (22 tests, 1:1))   AGREE
+run_v165_ORMT_T3.ps1 -> DLT.T3s10.V165OrmtT3   (14 tests; twin (14 tests, 1:1))   AGREE
+run_v165_ORMTC_enum_bytetag.ps1 -> DLT.T3s10.V165OrmtcEnumBytetag   (12 tests; PARTIAL twin (12 of 14 checks; H-0 / H-1 compile and run EnumAlterTests.dpr with dcc64 and stay in the runner))   AGREE (PARTIAL)
+run_v165_RCA_loopfix.ps1 -> DLT.T3s10.V165RcaLoopfix   (10 tests; twin (10 tests, 1:1))   AGREE
+run_v165_RCA.ps1 -> DLT.T3s10.V165Rca   (13 tests; twin (13 tests, 1:1; the FIRE ids come from the fixture folder))   AGREE
+run_v165_RCB.ps1 -> DLT.T3s10.V165Rcb   (26 tests; twin (26 tests, 1:1; the FIRE scan recurses into Deadlock))   AGREE
+run_v165_RCC.ps1 -> DLT.T3s10.V165Rcc   (7 tests; twin (7 tests, 1:1))   AGREE
+run_v165_RCD.ps1 -> DLT.T3s10.V165Rcd   (22 tests; twin (22 tests, 1:1; FocusBom.pas / .dfm built in the scratch folder as the runner does; the four catalogue ids are the runner hashtable keys, whose order the runner leaves open))   AGREE
+run_v165_S2a_sonar2.ps1 -> DLT.T3s10.V165S2aSonar2   (19 tests; twin (19 tests, 1:1))   AGREE
+run_v165_S2b_divzflow.ps1 -> DLT.T3s10.V165S2bDivzflow   (13 tests; twin (13 tests, 1:1))   AGREE
+run_v165_W2_orphan_owner_perf.ps1 -> DLT.T3s10.V165W2OrphanOwnerPerf   (4 tests; twin (4 tests, 1:1; the slow / fast ratio check times two 40000-block indexes, as the runner does))   AGREE
+run_v165_X11_nested_include.ps1 -> DLT.T3s10.V165X11NestedInclude   (9 tests; twin (9 tests, 1:1))   AGREE
+Shared: DLT.T3s10.Common (merged engine output, cp1252 unit text, region bodies, the fixture repository through the product text format, the adopt-regions text tools, the FIRE-rule block of the rule runners, ReplaceEach). Also reused: DLT.T3s9.Common TT9 (FIRE scan, finding keys, catalogue row), DLT.T3s1.Common TT3.
+SKIP-ONLY: none.
