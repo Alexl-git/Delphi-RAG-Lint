@@ -90,11 +90,11 @@ function Get-PascalStringLiterals([string]$Path) {
     if ($null -ne $sb) {
       if ($c -eq "'") {
         if (($i + 1 -lt $n) -and ($text[$i + 1] -eq "'")) { [void]$sb.Append("''"); $i += 2; continue }
-        $lit.Add([pscustomobject]@{ Line = $startLine; Text = $sb.ToString() }); $sb = $null; $i++; continue
+        $lit.Add([pscustomobject]@{ Line = $startLine; Text = $sb.ToString(); Pre = $pre }); $sb = $null; $i++; continue
       }
       [void]$sb.Append($c); $i++; continue
     }
-    if ($c -eq "'") { $sb = New-Object System.Text.StringBuilder; $startLine = $line; $i++; continue }
+    if ($c -eq "'") { $sb = New-Object System.Text.StringBuilder; $startLine = $line; $pre = $text.Substring([Math]::Max(0, $i - 40), [Math]::Min(40, $i)); $i++; continue }
     if (($c -eq '/') -and ($i + 1 -lt $n) -and ($text[$i + 1] -eq '/')) {
       while (($i -lt $n) -and ($text[$i] -ne "`n")) { $i++ }
       continue
@@ -159,12 +159,17 @@ Check 'the one literal lives in the owning unit' `
 # silently disagrees about the fallback, and an rsvars path stored rather than
 # composed.
 # ---------------------------------------------------------------------------
+# A literal 'BDS' is an environment read only when it is the argument of an environment call;
+# a label prefix ('BDS' + key in CompilerLabelOfBds) is not one.
+function Test-BdsEnvRead([string]$Pre) { return ($Pre -match '(?i)(GetEnvironmentVariable|GetEnvVar|Environment\w*)\s*\(\s*$') }
+Check 'guard flags a real BDS env read (positive control)' (Test-BdsEnvRead "x:= GetEnvironmentVariable(") 'classifier missed GetEnvironmentVariable('BDS')'
+Check 'guard ignores a BDS label prefix' (-not (Test-BdsEnvRead "Exit(")) 'classifier flagged a label prefix'
 $bdsReaders = @()
 $rsvarsNamers = @()
 foreach ($f in $pas) {
   if ($f.Name -eq $OWNER) { continue }
   foreach ($l in $literals[$f.FullName]) {
-    if ($l.Text -ceq 'BDS') { $bdsReaders += "$($f.Name):$($l.Line)" }
+    if (($l.Text -ceq 'BDS') -and (Test-BdsEnvRead $l.Pre)) { $bdsReaders += "$($f.Name):$($l.Line)" }
     if ($l.Text -match '(?i)rsvars\.bat') { $rsvarsNamers += "$($f.Name):$($l.Line)" }
   }
 }

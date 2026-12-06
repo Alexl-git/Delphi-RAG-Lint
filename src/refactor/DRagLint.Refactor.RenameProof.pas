@@ -1537,6 +1537,8 @@ begin
   for var S in FNewSyms do
   begin
     if MatchText(S.Kind, [CKindParam, CKindLocal]) then Continue;
+    { a case-only rename: the NOCASE lookup returns the renamed symbol itself, which is not a collision }
+    if FGroup.ContainsKey(S.Id) then Continue;
     var P:= SymRow(S.ParentId);
     if FIsMember then
     begin

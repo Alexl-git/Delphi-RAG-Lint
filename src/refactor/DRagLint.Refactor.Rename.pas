@@ -1471,7 +1471,8 @@ begin
   if Length(Syms) = 0 then Exit;
   { sibling-name collision under the same parent }
   Sib:= AStore.FindChildSymbolByName(Syms[0].ParentId, ANewName);
-  if Sib.Id <> 0 then
+  { the lookup is NOCASE: the renamed symbol itself is not a collision (case-only rename) }
+  if (Sib.Id <> 0) and (Sib.Id <> Syms[0].Id) then
     Exit(Format('a symbol named "%s" already exists in the same scope', [ANewName]));
 end;
 

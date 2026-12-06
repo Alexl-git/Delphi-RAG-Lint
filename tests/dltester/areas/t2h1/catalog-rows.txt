@@ -3,7 +3,7 @@ run_starter_manifest.ps1	DLT.T2h1.StarterManifest	t2h1	10 tests	twin green+RED-p
 run_stat_gated_destructive.ps1	DLT.T2h1.StatGatedDestructive	t2h1	15 tests	twin green+RED-proven
 run_store_trailing_space.ps1	DLT.T2h1.StoreTrailingSpace	t2h1	12 tests	twin green+RED-proven
 run_string_equality_fp.ps1	DLT.T2h1.StringEqualityFp	t2h1	5 tests	twin green+RED-proven
-run_studio_root_guard.ps1	DLT.T2h1.StudioRootGuard	t2h1	5 tests	twin green+RED-proven
+run_studio_root_guard.ps1	DLT.T2h1.StudioRootGuard	t2h1	7 tests	twin green+RED-proven
 run_swallow_documented.ps1	DLT.T2h1.SwallowDocumented	t2h1	6 tests	twin green+RED-proven
 run_symbolfacts_inherited_fields.ps1	DLT.T2h1.SymbolfactsInheritedFields	t2h1	15 tests	twin green+RED-proven
 run_taint_depth.ps1	DLT.T2h1.TaintDepth	t2h1	16 tests	twin green+RED-proven
