@@ -1,0 +1,99 @@
+unit uObrIntf;
+interface
+
+type
+  IConfigService = interface
+    ['{2A1B4C6D-8E9F-4A0B-9C1D-2E3F4A5B6C7D}']
+    function GetMode: string;
+    procedure SetMode(const AValue: string);
+    property Mode: string read GetMode write SetMode;
+  end;
+
+procedure ReleaseRoundTrip(const F: string);
+procedure ReleaseThenExit(const F: string);
+procedure ObjectNilDead(const F: string);
+procedure IntfNonNilDead(const F: string);
+procedure GenuineDead(const F: string);
+
+implementation
+uses System.SysUtils, System.Classes;
+
+function MakeConfig(const APath: string): IConfigService; forward;
+
+{ THE REPORTED SHAPE. The nil store is the release; the destructor is what
+  writes the file, and the second read depends on it having run. }
+procedure ReleaseRoundTrip(const F: string);
+var
+  LCfg: IConfigService;
+begin
+  LCfg := MakeConfig(F);
+  LCfg.SetMode('Marposs');
+  LCfg := nil;
+  LCfg := MakeConfig(F);
+  Writeln(LCfg.GetMode);
+end;
+
+{ Same release, but the local simply goes out of scope afterwards. Still not a
+  dead store: it releases EARLY, before the rest of the routine runs. }
+procedure ReleaseThenExit(const F: string);
+var
+  LCfg: IConfigService;
+  LTmp: TStringList;
+begin
+  LCfg := MakeConfig(F);
+  LCfg.SetMode(F);
+  LCfg := nil;
+  LTmp := TStringList.Create;
+  try
+    LTmp.Add(F);
+  finally
+    LTmp.Free;
+  end;
+  LCfg := MakeConfig(F);
+  Writeln(LCfg.GetMode);
+end;
+
+{ POSITIVE CONTROL 1 -- a CLASS reference. `:= nil` here is refcount-free and
+  runs no destructor, so it IS a dead store. MUST fire. This is the control
+  that separates "assigning nil" from "releasing an interface". }
+procedure ObjectNilDead(const F: string);
+var
+  LObj: TStringList;
+begin
+  LObj := TStringList.Create;
+  LObj.Add(F);
+  LObj.Free;
+  LObj := nil;
+  LObj := TStringList.Create;
+  Writeln(LObj.Count);
+  LObj.Free;
+end;
+
+{ POSITIVE CONTROL 2 -- an interface local overwritten with another NON-NIL
+  value before any read. A genuine dead store of an interface value. MUST fire. }
+procedure IntfNonNilDead(const F: string);
+var
+  LCfg: IConfigService;
+begin
+  LCfg := MakeConfig(F);
+  LCfg := MakeConfig(F + '2');
+  Writeln(LCfg.GetMode);
+end;
+
+{ POSITIVE CONTROL 3 -- an ordinary integer dead store. MUST fire. }
+procedure GenuineDead(const F: string);
+var
+  N: Integer;
+begin
+  N := 1;
+  N := Length(F);
+  Writeln(N);
+end;
+
+function MakeConfig(const APath: string): IConfigService;
+begin
+  Result := nil;
+  Writeln(APath);
+end;
+
+end.
