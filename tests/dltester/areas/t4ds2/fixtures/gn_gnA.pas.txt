@@ -1,0 +1,14 @@
+unit gnA;
+
+interface
+
+type
+  TList = class
+    FCount: Integer;
+  end;
+  TObjectList = class(TList)
+  end;
+
+implementation
+
+end.

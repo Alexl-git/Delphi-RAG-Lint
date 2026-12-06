@@ -1,0 +1,18 @@
+unit uIdxLocal;
+
+interface
+
+uses uIdxHelp;
+
+function CountBlanks(const S: string): Integer;
+
+implementation
+
+function CountBlanks(const S: string): Integer;
+begin
+  Result:= 0;
+  for var C in S do
+    if C.IdxBlank then Inc(Result);
+end;
+
+end.

@@ -1,0 +1,20 @@
+unit uForm;
+
+interface
+
+uses
+  uBase;
+
+type
+  TMyForm = class
+  published
+    Widget: TDerivedThing;
+    Alien : TForeignThing;
+    Grid  : TDerivedThing;
+    Streamy: TStreamer;
+    Framey : TShadowedFrame;
+  end;
+
+implementation
+
+end.

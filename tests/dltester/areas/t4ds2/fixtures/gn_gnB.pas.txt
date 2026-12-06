@@ -1,0 +1,56 @@
+unit gnB;
+
+interface
+
+uses gnA;
+
+type
+  TList<T> = class
+    FItems: TArray<T>;
+    procedure Add(const A: T);
+  end;
+  TObjectList<T: class> = class(TList<T>)
+  end;
+  TRepo<T: class, constructor> = class
+    FCount: Integer;
+  end;
+  TImport<S: IUnknown; I: IUnknown> = class
+    FImp: Integer;
+  end;
+  TPair<K, V> = record
+    Key: K;
+    Value: V;
+  end;
+  IRepo<I> = interface
+    procedure Put(const A: I);
+  end;
+  TMapFn<T> = function(const A: T): T;
+  TPlain = class
+    FName: string;
+  end;
+  TBinder = class
+    function BindAs<T: TObject>(const AName: string): T;
+    procedure SendList<T>(const Msg: string; List: TList<T>); overload;
+    procedure SendList<T>(MsgType: Integer; const Msg: string; List: TList<T>); overload;
+  end;
+
+implementation
+
+procedure TList<T>.Add(const A: T);
+begin
+end;
+
+function TBinder.BindAs<T>(const AName: string): T;
+begin
+  Result := nil;
+end;
+
+procedure TBinder.SendList<T>(const Msg: string; List: TList<T>);
+begin
+end;
+
+procedure TBinder.SendList<T>(MsgType: Integer; const Msg: string; List: TList<T>);
+begin
+end;
+
+end.

@@ -1,0 +1,14 @@
+unit gnD;
+
+interface
+
+uses gn.Dotted;
+
+type
+  TUsesDotted = class
+    FD: TDotted;
+  end;
+
+implementation
+
+end.

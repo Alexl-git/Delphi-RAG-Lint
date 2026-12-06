@@ -1,0 +1,21 @@
+inherited FrmB: TFrmB
+  Caption = 'B'
+  inherited Btn2: TabcToggleBtn
+    NumGlyphs = 3
+    Picture.Data = $(ConvertTo-DfmHex $pay2)
+  end
+  object BtnIco: TSpeedButton
+    Glyph.Data = $(ConvertTo-DfmHex $payIco)
+  end
+  object ImageList1: TImageList
+    Bitmap = $(ConvertTo-DfmHex $blob)
+  end
+  object cxImageList1: TcxImageList
+    FormatVersion = 1
+    ImageInfo = <
+      item
+        Caption = 'x = {y}'
+        Image.Data = $(ConvertTo-DfmHex $pay4)
+      end>
+  end
+end

@@ -1,0 +1,25 @@
+object FrmD: TFrmD
+  Caption = 'D'
+  object BitBtn1: TBitBtn
+    NumGlyphs = 2
+    Glyph.Data = $(ConvertTo-DfmHex $payBB)
+  end
+  object Svg1: TcxButton
+    OptionsImage.Glyph.Data = $(ConvertTo-DfmHex $paySvg)
+  end
+  object Fake1: TPanel
+    Blob.Data = $(ConvertTo-DfmHex $fake1)
+  end
+  object EmfCtl: TPanel
+    Blob.Data = $(ConvertTo-DfmHex $emfCtl)
+  end
+  object Bare1: TImage
+    Picture.Data = $(ConvertTo-DfmHex $payBare1)
+  end
+  object Png1: TImage
+    Picture.Data = $(ConvertTo-DfmHex $payPng)
+  end
+  object Coll1: TPanel
+    Blob.Data = $(ConvertTo-DfmHex $collPay)
+  end
+end
