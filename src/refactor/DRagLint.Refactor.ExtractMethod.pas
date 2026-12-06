@@ -1071,7 +1071,7 @@ var
       end;
       for var LItem in C do
       begin
-        Ix:= LItem;
+        Ix:= LItem;  // dl:ok index-possibly-out-of-range@b5d6 -- REVIEWED 2026-12-06 INTFIX-167 ITEM2: Ix is a routine-variable index returned by CollectReadsAndCallDefs and AMust is the MustDef array sized to the same variable table (SetLength(MustDef, AVars.Count)), so every Ix is in range
         if (not AMust[Ix]) and (Inputs.IndexOf(Ix) < 0) then Inputs.Add(Ix);
         if Defs.IndexOf(Ix) < 0 then Defs.Add(Ix);
         AMust[Ix]:= True;

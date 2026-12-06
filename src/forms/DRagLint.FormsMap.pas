@@ -2412,7 +2412,7 @@ begin
           if TRegEx.IsMatch(L, '\b' + Vars[J] + '\s*(?::\s*[A-Za-z_][A-Za-z0-9_.]*\s*)?:=', [roIgnoreCase]) then Vars.Delete(J);
       for var LItem in Vars do
       begin
-        VarModal(AStore, L, LItem, AY, SawYes, SawNo);
+        VarModal(AStore, L, LItem, AY, SawYes, SawNo);  // dl:ok query-in-loop@73ff -- REVIEWED 2026-12-06 INTFIX-167 ITEM2: one FindMethod lookup per variable that holds the launched form (a handful) per line of ONE launch routine; there is no set-based read for a per-call method lookup
         M:= TRegEx.Match(L, '\bwith\s+' + LItem + '\s+do\b(.*)$', [roIgnoreCase]);
         if M.Success then WithScan(Lines, I, M.Groups[1].Value, SawYes, SawNo);
       end;

@@ -166,21 +166,21 @@ begin
       Inc(I);
       Continue;
     end
-    else if InRange(B0, $C2, $DF) then
+    else if InRange(B0, $C2, $DF) then  // dl:ok magic-literal@d2bc -- REVIEWED 2026-12-06 INTFIX-167 ITEM2: UTF-8 lead-byte and surrogate bounds fixed by RFC 3629; the comment on the next line names the sequence length, a named constant per bound would only restate it
     begin
       { 110xxxxx -- 2-byte sequence. C0/C1 are always overlong -> excluded above. }
       Extra := 1;
       CP    := B0 and $1F;
       MinCP := $80;
     end
-    else if InRange(B0, $E0, $EF) then
+    else if InRange(B0, $E0, $EF) then  // dl:ok magic-literal@15e8 -- REVIEWED 2026-12-06 INTFIX-167 ITEM2: UTF-8 lead-byte and surrogate bounds fixed by RFC 3629; the comment on the next line names the sequence length, a named constant per bound would only restate it
     begin
       { 1110xxxx -- 3-byte sequence. }
       Extra := 2;
       CP    := B0 and $0F;
       MinCP := $800;
     end
-    else if InRange(B0, $F0, $F4) then
+    else if InRange(B0, $F0, $F4) then  // dl:ok magic-literal@0301 -- REVIEWED 2026-12-06 INTFIX-167 ITEM2: UTF-8 lead-byte and surrogate bounds fixed by RFC 3629; the comment on the next line names the sequence length, a named constant per bound would only restate it
     begin
       { 11110xxx -- 4-byte sequence. F5..F7 would exceed U+10FFFF. }
       Extra := 3;
@@ -204,7 +204,7 @@ begin
 
     { Reject overlong encodings, surrogates, and out-of-range code points. }
     if CP < MinCP then Exit(False);
-    if InRange(CP, $D800, $DFFF) then Exit(False);
+    if InRange(CP, $D800, $DFFF) then Exit(False);  // dl:ok magic-literal@3ec7 -- REVIEWED 2026-12-06 INTFIX-167 ITEM2: UTF-8 lead-byte and surrogate bounds fixed by RFC 3629; the comment on the next line names the sequence length, a named constant per bound would only restate it
     if CP > $10FFFF then Exit(False);
 
     Inc(I, Extra + 1);

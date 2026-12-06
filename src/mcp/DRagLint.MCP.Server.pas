@@ -839,7 +839,7 @@ begin
   inherited;
 end;
 
-class procedure TMCPServer.SendRaw(const AText: string);
+class procedure TMCPServer.SendRaw(const AText: string);  // dl:ok method-order@7a60 -- REVIEWED 2026-12-06 INTFIX-167 ITEM2: carried from 1.66 (the line was only touched by LOOPZERO-DL); moving method bodies is a move-only refactor with a merge-conflict cost, out of scope for a lint pass
 var
   Bytes  : TBytes;
   Done   : DWORD ;
@@ -1547,7 +1547,7 @@ begin
   Result:= '{"qname":"' + JsonEscape(AQName) + '"' + ',"lines":[' + string.Join(',', Parts) + ']}';
 end; // function
 
-class function TMCPServer.FormatSliceAsJson(const AQName: string; const AChunks: TArray<TSliceChunk>): string;
+class function TMCPServer.FormatSliceAsJson(const AQName: string; const AChunks: TArray<TSliceChunk>): string;  // dl:ok duplicate-code@dffb -- REVIEWED 2026-12-06 INTFIX-167 ITEM2: design-level finding, not a local equivalent edit; merging the two blocks is a refactor of its own with risk to the shared path, out of scope for a lint pass
 // Returns: {"qname":"X","chunks":[{"kind":"unit-header","text":"...","start_line":1,"end_line":3},...]}
 var
   Parts: TArray<string>;

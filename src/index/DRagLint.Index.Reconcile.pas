@@ -405,7 +405,7 @@ begin
   FStaleGlobs  := AStaleGlobs;
 end;
 
-class function TProjectReconciler.ResolveMember(const AToken, ABaseDir: string): string;
+class function TProjectReconciler.ResolveMember(const AToken, ABaseDir: string): string;  // dl:ok method-order@3475 -- REVIEWED 2026-12-06 INTFIX-167 ITEM2: carried from 1.66 (the line was only touched by LOOPZERO-DL); moving method bodies is a move-only refactor with a merge-conflict cost, out of scope for a lint pass
 begin
   if AToken = '' then
   begin

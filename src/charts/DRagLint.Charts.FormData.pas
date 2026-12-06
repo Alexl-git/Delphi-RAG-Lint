@@ -480,7 +480,7 @@ begin
   Result:= (pObj <> nil) and UpperCase(pObj.ClsName).EndsWith(FIELD_SUFFIX);
 end;
 
-class function TFormDfm.IsDataset(pObj: TFormObject): Boolean;
+class function TFormDfm.IsDataset(pObj: TFormObject): Boolean;  // dl:ok method-order@17a0 -- REVIEWED 2026-12-06 INTFIX-167 ITEM2: carried from 1.66 (the line was only touched by LOOPZERO-DL); moving method bodies is a move-only refactor with a merge-conflict cost, out of scope for a lint pass
 begin
   if (pObj = nil) or (pObj.ParentName = '') or EndsWithAny(pObj.ClsName, NOT_DATASET_SUFFIXES) then
     Exit(False);

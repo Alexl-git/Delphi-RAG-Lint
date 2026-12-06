@@ -429,7 +429,7 @@ begin
 end;
 
 { The identifier that names the value: the name itself, the member after a dot, or the callee of a call. }
-class function TNarrowScan.NameNode(const ANode: TTSNode; AAllowCall: Boolean): TTSNode;
+class function TNarrowScan.NameNode(const ANode: TTSNode; AAllowCall: Boolean): TTSNode;  // dl:ok boolean-flag-parameter@dd23 -- REVIEWED 2026-12-06 INTFIX-167 ITEM2: carried mode switch: one body, two call-site shapes; splitting it would duplicate the body and change the signature its callers share, out of scope for a lint pass
 begin
   Result:= Default(TTSNode);
   var N: TTSNode:= ANode;

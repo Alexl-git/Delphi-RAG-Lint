@@ -55,7 +55,7 @@ uses
 /// save, update and delete the row of the key TOrmFixture&lt;T&gt;.Fill sets.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.DataServiceGen.PlanVerb (DRagLint.FieldRepo.DataServiceGen.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.OrmGen.CheckedTables, DRagLint.FieldRepo.OrmGen.OrmPlanFile, DRagLint.FieldRepo.OrmGen.TOrmGenerator.BinFields, DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create, DRagLint.FieldRepo.OrmGen.TOrmGenerator.LoadTable, DRagLint.FieldRepo.OrmTestGen.GenerateOrmBinTest, Format</para>
+/// <para>Calls: DRagLint.FieldRepo.OrmGen.CheckedTables, DRagLint.FieldRepo.OrmGen.OrmPlanFile, DRagLint.FieldRepo.OrmGen.TOrmGenerator.BinFields, DRagLint.FieldRepo.OrmGen.TOrmGenerator.Create, DRagLint.FieldRepo.OrmGen.TOrmGenerator.LoadTable, DRagLint.FieldRepo.OrmTestGen.GenerateOrmBinTest, DRagLint.FieldRepo.OrmTestGen.GenerateServerTest, DRagLint.FieldRepo.OrmTestGen.ServerTestGap, Format</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.FieldRepo.OrmGen.CheckedTables"/>
 /// <seealso cref="DRagLint.FieldRepo.OrmGen.OrmPlanFile"/>
@@ -243,7 +243,7 @@ end;
 
 { the implementation uses clause of the object test unit: what the fills, comparisons and streams of these kinds call;
   u<T> is in the interface clause when the unit exports TOrmFixture<T> }
-procedure AddUses(pLines: TStrings; const pFields: TArray<TOrmBinField>; const pIdent: string; pExport: Boolean);
+procedure AddUses(pLines: TStrings; const pFields: TArray<TOrmBinField>; const pIdent: string; pExport: Boolean);  // dl:ok boolean-flag-parameter@e851 -- REVIEWED 2026-12-06 INTFIX-167 ITEM2: ORM167 test generator: the flag picks one of two emitted variants of the same fixture text; one body, callers pass the variant; two routines would duplicate the emitter text
 begin
   AddLines(pLines, ['uses']);
   if pFields <> nil then
@@ -417,7 +417,7 @@ begin
 end;
 
 { the head of a test method: A, B (and C) and S (of class pStream, '' = none) created, the try opened }
-procedure AddTestHead(pLines: TStrings; const pTest, pClass, pName, pStream: string; pDiff, pThird: Boolean);
+procedure AddTestHead(pLines: TStrings; const pTest, pClass, pName, pStream: string; pDiff, pThird: Boolean);  // dl:ok boolean-flag-parameter@aa21 -- REVIEWED 2026-12-06 INTFIX-167 ITEM2: ORM167 test generator: the flags pick between emitted variants of the same fixture text; one body, callers pass the variant; two routines would duplicate the emitter text
 begin
   AddLines(pLines, [Format('procedure %s.%s;', [pTest, pName]), 'var',
     Format('  A, B%s: %s;', [if pThird then ', C' else '', pClass])]);
@@ -434,7 +434,7 @@ begin
 end;
 
 { the tail of a test method: everything freed }
-procedure AddTestTail(pLines: TStrings; pStream, pThird: Boolean);
+procedure AddTestTail(pLines: TStrings; pStream, pThird: Boolean);  // dl:ok boolean-flag-parameter@2ca3 -- REVIEWED 2026-12-06 INTFIX-167 ITEM2: ORM167 test generator: the flags pick between emitted variants of the same fixture text; one body, callers pass the variant; two routines would duplicate the emitter text
 begin
   pLines.Add('  finally');
   if pStream then
@@ -588,7 +588,7 @@ end;
 
 { the test unit of table pTable (as stored) over the columns pFields (BinFields, none of kind obkUnknown); pExport =
   the unit exports TOrmFixture<T> (the table gets a SERVER test that uses it) }
-procedure GenerateOrmBinTest(const pTable: string; const pFields: TArray<TOrmBinField>; pExport: Boolean; pLines: TStrings);
+procedure GenerateOrmBinTest(const pTable: string; const pFields: TArray<TOrmBinField>; pExport: Boolean; pLines: TStrings);  // dl:ok boolean-flag-parameter@66ba -- REVIEWED 2026-12-06 INTFIX-167 ITEM2: ORM167 test generator: the flag picks one of two emitted variants of the same fixture text; one body, callers pass the variant; two routines would duplicate the emitter text
 var
   Ident, ClassName0, TestClass: string;
 begin

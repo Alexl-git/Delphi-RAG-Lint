@@ -580,7 +580,7 @@ begin
   end;
 end;
 
-class function TCmpRun.AnyWord(ASet: TDictionary<string, Boolean>; const AWords: array of string; ASubstring: Boolean): Boolean;
+class function TCmpRun.AnyWord(ASet: TDictionary<string, Boolean>; const AWords: array of string; ASubstring: Boolean): Boolean;  // dl:ok boolean-flag-parameter@d989 -- REVIEWED 2026-12-06 INTFIX-167 ITEM2: carried mode switch: one body, two call-site shapes; splitting it would duplicate the body and change the signature its callers share, out of scope for a lint pass
 begin
   for var K: string in ASet.Keys do
     for var W: string in AWords do
