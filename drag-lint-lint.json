@@ -25,6 +25,12 @@
   "taint": {
     "disable": ["getenvironmentvariable"]
   },
+  "rule_overrides": {
+    "magic-literal": { "exclude_units": ["PipeModTests", "PipeMod.FakeDriver"], "reason": "SPEC-PIPEMOD section 7: expected values are literals (PIPEMOD-CORE)", "date": "2026-12-05" },
+    "large-magic-number": { "exclude_units": ["PipeModTests", "PipeMod.FakeDriver"], "reason": "SPEC-PIPEMOD section 7: expected values are literals (PIPEMOD-CORE)", "date": "2026-12-05" },
+    "unreadable-literal": { "exclude_units": ["PipeModTests", "PipeMod.FakeDriver"], "reason": "SPEC-PIPEMOD section 7: expected values are literals (PIPEMOD-CORE)", "date": "2026-12-05" },
+    "case-magic-numbers": { "exclude_units": ["PipeModTests", "PipeMod.FakeDriver"], "reason": "SPEC-PIPEMOD section 7: expected values are literals (PIPEMOD-CORE)", "date": "2026-12-05" }
+  },
   "exclude_paths": [
     "*\\third_party\\*",
     "*\\src\\cli\\DRagLint.CLI.HelpText.pas"

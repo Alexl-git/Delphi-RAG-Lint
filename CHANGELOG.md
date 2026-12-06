@@ -42,6 +42,7 @@ breaking changes** until v2.0.
 - CHARTS (DATAMOD-2): `ask datamodule-map --target <module>` (question 46) -- the module's components by role, who binds / calls each, links to other modules, unused components marked; IDE Reports menu row.
 - LINT (DATAMOD-2): four project-wide rules, ON by default (owner ruling): datamodule-too-large (info), datamodule-component-unused (hint), datamodule-ui-unit-in-uses (warning), dataset-shared-by-unrelated-forms (hint); thresholds in the wiki page datamodule-rules.
 - USAGES / FIND-CALLERS (DATAMOD-2): `usages --rw` and `query find-callers` (plain and --resolved) list the .dfm properties that bind a component; find-callers exits 0 for a component bound only from .dfm files. datamodule-form-global names the module's .dfm bindings to the form (Connection = frmMain.IBD) and carries the form variable as its related location.
+- PIPEMOD (CORE, experimental): shared units of protocol dl-data 1 (frames, typed rows, chain, driver interface, module skeleton with standalone CLI, streaming seed-CSV dialect) and the dl-data-fake test module (Win64 + Win32; test-only, never staged).
 
 ## v1.66.0-alpha -- 2026-12-05
 
