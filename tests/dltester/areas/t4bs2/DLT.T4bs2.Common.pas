@@ -25,8 +25,8 @@ type
   /// <summary>Static helpers of the t4bs2 twins.</summary>
   TT4 = class
   public
-    /// <summary>Reads a fixture of this area (tests\dltester\areas\t4bs2\fixtures) as ASCII text.</summary>
-    /// <param name="pName">File name inside fixtures.</param>
+    /// <summary>Reads a fixture of this area (tests\dltester\areas\t4bs2\fixtures\<name>.txt, so the lint never indexes it as Delphi source) as ASCII text.</summary>
+    /// <param name="pName">Fixture name; the file is <name>.txt.</param>
     /// <returns>The text.</returns>
     class function Fix(const pName: string): string;
     /// <summary>Writes a fixture of this area into a scratch folder under a name, replacing a UNITNAME token by pUnit when given.</summary>
@@ -55,6 +55,13 @@ type
     /// <param name="pRx">Regular expression.</param>
     /// <returns>The line; -1 when no line matches.</returns>
     class function LineRx(const pText, pRx: string): Integer;
+    /// <summary>Writes App.dpr over the given uses lines, indexes it (--project) and runs the purity verdict query with a WHERE condition; records the check 'V the fixture index was built'.</summary>
+    /// <param name="pFx">The scratch folder; the fixture units are already written in it.</param>
+    /// <param name="pRec">The recorder.</param>
+    /// <param name="pUses">Uses lines of App.dpr, without the closing semicolon.</param>
+    /// <param name="pWhere">Condition after WHERE (columns of symbols s and symbol_facts f).</param>
+    /// <returns>Rows name, effect_free, effect_summary, effect_witness.</returns>
+    class function PurityRows(pFx: TC4Fx; pRec: TC4Rec; const pUses, pWhere: string): TTwinRows;
     /// <summary>The purity facts of one routine name from a query result.</summary>
     /// <param name="pRows">Rows with columns name, effect_free, effect_summary, effect_witness.</param>
     /// <param name="pName">Routine name.</param>
@@ -69,11 +76,12 @@ uses
   System.Classes,
   System.IOUtils,
   System.RegularExpressions,
-  DLT.Paths;
+  DLT.Paths,
+  DLT.T3s1.Common;
 
 class function TT4.Fix(const pName: string): string;
 begin
-  Result:= TFile.ReadAllText(TDLPaths.Repo('tests\dltester\areas\t4bs2\fixtures\' + pName), TEncoding.ASCII);
+  Result:= TFile.ReadAllText(TDLPaths.Repo('tests\dltester\areas\t4bs2\fixtures\' + pName + '.txt'), TEncoding.ASCII);
 end;
 
 class procedure TT4.PutFix(pFx: TC4Fx; const pFixName, pTarget, pUnit: string);
@@ -124,6 +132,15 @@ begin
   finally
     L.Free;
   end;
+end;
+
+class function TT4.PurityRows(pFx: TC4Fx; pRec: TC4Rec; const pUses, pWhere: string): TTwinRows;
+begin
+  pFx.Put('App.dpr', 'program App;'#10'uses'#10 + pUses + ';'#10'begin'#10'end.'#10);
+  var Db: string:= pFx.P('App.sqlite');
+  TT3.Go(pFx, ['index', '--project', pFx.P('App.dpr'), '--db', Db]);
+  pRec.Add('V the fixture index was built', TFile.Exists(Db), Db);
+  Result:= TT3.Sql(pFx, Db, 'SELECT s.name, f.effect_free, f.effect_summary, f.effect_witness FROM symbols s JOIN symbol_facts f ON f.symbol_id = s.id WHERE ' + pWhere);
 end;
 
 class function TT4.FactOf(const pRows: TTwinRows; const pName: string): TT4Fact;

@@ -21,5 +21,5 @@ run_raise_handle_refs.ps1 -> DLT.T4bs2.RaiseHandleRefs   PARTIAL (17 of 18 recor
 
 RUNNER-RED: run_raise_handle_refs.ps1 on the 1.66.0-alpha lane engine: 17 PASS / 1 FAIL ("F. the chart answered for all four targets"), cause = environment, not engine: Graphviz dot.exe is not installed on this machine / lane (ask-report lists 8 places it looked). The twin covers the 17 passing checks.
 SKIP-ONLY: none.
-UNTWINNED: none (arm F and D of run_raise_handle_refs in s2\REDESIGN.txt).
+UNTWINNED: none (arm F and D of run_raise_handle_refs: blocked -- handed to 4F; see s2\REDESIGN.txt).
 TWIN INTERNALS: every engine call is a spawned engine (DLT.T3s1.Common TT3); scratch only via TC4Fx; env vars (DRAGLINT_RENAME_TEST_UNGATED, DRAGLINT_PROFILE) are set around the spawn and cleared in finally.

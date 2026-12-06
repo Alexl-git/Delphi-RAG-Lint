@@ -44,11 +44,7 @@ begin
   try
     TT4.PutFix(Fx, 'purity_uVars.pas', 'uVars.pas');
     TT4.PutFix(Fx, 'purity_uUse.pas', 'uUse.pas');
-    Fx.Put('App.dpr', 'program App;'#10'uses'#10'  uVars in ''uVars.pas'','#10'  uUse in ''uUse.pas'';'#10'begin'#10'end.'#10);
-    var Db: string:= Fx.P('App.sqlite');
-    TT3.Go(Fx, ['index', '--project', Fx.P('App.dpr'), '--db', Db]);
-    FRec.Add('V the fixture index was built', TFile.Exists(Db), Db);
-    var Rows: TTwinRows:= TT3.Sql(Fx, Db, 'SELECT s.name, f.effect_free, f.effect_summary, f.effect_witness FROM symbols s JOIN symbol_facts f ON f.symbol_id = s.id WHERE s.name IN (''SetQualified'',''SetBare'',''ReadQualified'',''SetField'')');
+    var Rows: TTwinRows:= TT4.PurityRows(Fx, FRec, '  uVars in ''uVars.pas'','#10'  uUse in ''uUse.pas''', 's.name IN (''SetQualified'',''SetBare'',''ReadQualified'',''SetField'')');
     FRec.Add('V all four routines carry a purity verdict', Rows.Count = 4, IntToStr(Rows.Count));  // dl:ok magic-literal@f224 -- REVIEWED 2026-12-06 DTEST4B: expected fixture line number or literal copied from the runner check
     var Q: TT4Fact:= TT4.FactOf(Rows, 'SetQualified');
     FRec.Add('T1 uVars.GFlag := True scores a GLOBAL write', Q.Found and (Q.Free = '0') and (Q.Sum = 'g'), Format('summary=''%s'' %s', [Q.Sum, Q.Why]));

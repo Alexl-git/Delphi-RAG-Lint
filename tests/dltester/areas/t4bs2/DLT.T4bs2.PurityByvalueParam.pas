@@ -46,11 +46,7 @@ begin
   var Fx: TC4Fx:= TC4Fx.Create('t4bs2purityby');
   try
     TT4.PutFix(Fx, 'purity_uP.pas', 'uP.pas');
-    Fx.Put('App.dpr', 'program App;'#10'uses'#10'  uP in ''uP.pas'';'#10'begin'#10'end.'#10);
-    var Db: string:= Fx.P('App.sqlite');
-    TT3.Go(Fx, ['index', '--project', Fx.P('App.dpr'), '--db', Db]);
-    FRec.Add('V the fixture index was built', TFile.Exists(Db), Db);
-    var Rows: TTwinRows:= TT3.Sql(Fx, Db, 'SELECT s.name, f.effect_free, f.effect_summary, f.effect_witness FROM symbols s JOIN symbol_facts f ON f.symbol_id = s.id WHERE s.kind IN (''procedure'',''method'') AND f.effect_free IS NOT NULL');
+    var Rows: TTwinRows:= TT4.PurityRows(Fx, FRec, '  uP in ''uP.pas''', 's.kind IN (''procedure'',''method'') AND f.effect_free IS NOT NULL');
     FRec.Add('V the routines carry a verdict (12)', Rows.Count = 12, IntToStr(Rows.Count));  // dl:ok magic-literal@f283 -- REVIEWED 2026-12-06 DTEST4B: expected fixture line number or literal copied from the runner check
     for var N: string in ['T1 IncValue', 'T2 IncSecond', 'T3 MultiName', 'T4 IncDefault', 'T5 CallsIncVar', 'T6 M'] do
     begin

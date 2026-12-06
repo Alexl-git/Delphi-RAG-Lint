@@ -43,11 +43,7 @@ begin
   var Fx: TC4Fx:= TC4Fx.Create('t4bs2purityproc');
   try
     TT4.PutFix(Fx, 'purity_uProcs.pas', 'uProcs.pas');
-    Fx.Put('App.dpr', 'program App;'#10'uses'#10'  uProcs in ''uProcs.pas'';'#10'begin'#10'end.'#10);
-    var Db: string:= Fx.P('App.sqlite');
-    TT3.Go(Fx, ['index', '--project', Fx.P('App.dpr'), '--db', Db]);
-    FRec.Add('V the fixture index was built', TFile.Exists(Db), Db);
-    var Rows: TTwinRows:= TT3.Sql(Fx, Db, 'SELECT s.name, f.effect_free, f.effect_summary, f.effect_witness FROM symbols s JOIN symbol_facts f ON f.symbol_id = s.id WHERE s.name IN (''CallTProc'',''CallTFunc'',''CallMethodPtr'',''CallParam'',''CallDirect'',''PureAdd'',''AssignOnly'',''BareProc'',''BareFunc'',''BareMethod'',''BareGlobal'',''BareMember'',''CompareOnly'')');
+    var Rows: TTwinRows:= TT4.PurityRows(Fx, FRec, '  uProcs in ''uProcs.pas''', 's.name IN (''CallTProc'',''CallTFunc'',''CallMethodPtr'',''CallParam'',''CallDirect'',''PureAdd'',''AssignOnly'',''BareProc'',''BareFunc'',''BareMethod'',''BareGlobal'',''BareMember'',''CompareOnly'')');
     FRec.Add('V all thirteen routines carry a purity verdict', Rows.Count = 13, IntToStr(Rows.Count));  // dl:ok magic-literal@1d2a -- REVIEWED 2026-12-06 DTEST4B: expected fixture line number or literal copied from the runner check
     for var N: string in ['T1 CallTProc', 'T2 CallTFunc', 'T3 CallMethodPtr', 'T4 CallParam', 'T5 BareProc', 'T6 BareFunc', 'T7 BareMethod', 'T8 BareGlobal', 'T9 BareMember'] do
     begin
