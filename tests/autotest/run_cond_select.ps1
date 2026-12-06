@@ -12,6 +12,9 @@
   I* = the instrument.  P* = positive controls.  S* = the contract (RED before COND-SEL).
   -OldExe (or env DRAGLINT_COND_OLD_EXE): a pre-1.67 engine, for P3 (an old library -> copies=n/a);
   without it P3 prints [SKIP].
+  REFUSES to run (exit 2, before any engine call that writes) when the engine resolves a drag-lint.json that names a
+  db / outDir / include outside -WorkDir: S20's `index --all` would merge its sections (lib\ManifestGuard.ps1;
+  positive control run_cond_select_guard.ps1).
 #>
 [CmdletBinding()]
 param(
@@ -32,6 +35,18 @@ if (-not (Test-Path $Exe)) { Write-Host "FATAL: exe not found: $Exe" -Foreground
 $Exe = (Resolve-Path $Exe).Path
 . (Join-Path $PSScriptRoot 'lib\EngineCompanions.ps1')
 Assert-EngineCompanions -Exe $Exe
+# ---- manifest guard (1.67 TYU1B, INCIDENT 2026-12-05): S20 runs `index --all`, which MERGES the sections of the
+#      manifest the engine resolves (beside the exe, %APPDATA% under layout v2, DRAGLINT_MANIFEST) with this run's
+#      local .drag-lint.json -- an engine copy carrying the REAL manifest re-indexed 5 real ORM3 databases. Refuse the
+#      whole run, before any engine call that writes, when that manifest names a path outside this run's folder. ----
+. (Join-Path $PSScriptRoot 'lib\ManifestGuard.ps1')
+$foreign = @(Get-ForeignManifestFindings -Exe $Exe -WorkDir $WorkDir)
+if ($foreign.Count -gt 0) {
+  Write-Host "REFUSED: run_cond_select.ps1 runs ``index --all`` (S20), and the engine $Exe resolves a manifest that names paths OUTSIDE this run's folder $WorkDir :" -ForegroundColor Red
+  foreach ($w in $foreign) { Write-Host "  $w" -ForegroundColor Red }
+  Write-Host '  index --all would MERGE those sections and re-index the databases they name. Run with an engine folder that holds no drag-lint.json (rename it), or point DRAGLINT_MANIFEST at a manifest inside the run folder.' -ForegroundColor Red
+  exit 2
+}
 if (Test-Path $WorkDir) { [IO.Directory]::Delete($WorkDir, $true) }
 $Work = Join-Path $WorkDir 'fx'
 New-Item -ItemType Directory $Work -Force | Out-Null

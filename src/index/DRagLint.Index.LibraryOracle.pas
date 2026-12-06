@@ -988,10 +988,13 @@ type
     /// visible, or several are and the tie rules of Pick do not split them.</returns>
     /// <remarks>
     /// Only a declaration in a unit the file can see counts: a library type of the name in a
-    /// unit it does not use is not what it names. Among several visible ones the file's own uses
+    /// unit it does not use, or in the implementation section of one it does (1.67 TYU1B), is
+    /// not what it names. Among several visible ones the file's own uses
     /// decide (OwnUses), then the unit used LAST in ADeclUses wins, as the compiler does. A type
     /// alias of a class, record or interface answers its target; an enum, set, pointer or simple
-    /// type is not answered. Never counted into Stats.
+    /// type is not answered. A project copy (SetShadow) takes part in the pick in place of the
+    /// library file it shadows; its qualified name is the library unit's. Never counted into
+    /// Stats.
     /// </remarks>
     function BindTypeName(const AName: string; ASiteGeneric: Integer;
       const AUsesUnits, ADeclUses: TArray<string>): string;
@@ -2564,7 +2567,10 @@ begin
   for var K: TLibCand in Cached(FTypes, AName, TYPE_KINDS, True) do
   begin
     if not (InUses(K.UnitStem, Visible) and ScopeVisible(K.UnitStem, Visible)) then Continue;
-    var IsGeneric: Boolean:= Trim(FStores[K.Store].GetSymbolById(K.Ids[0]).GenericParams) <> '';
+    var Decl: TSymbol:= FStores[K.Store].GetSymbolById(K.Ids[0]);
+    { 1.67 TYU1B: a type of another unit's implementation section is visible to no other unit. }
+    if SameText(Decl.Section, 'implementation') then Continue;
+    var IsGeneric: Boolean:= Trim(Decl.GenericParams) <> '';
     if (ASiteGeneric < 0) or (IsGeneric = (ASiteGeneric = 1)) then Cands:= Cands + [K];
   end;
   if Pick(Cands, Visible, C, Why, ADeclUses, AName) then Result:= C.QName;
