@@ -34,7 +34,6 @@ uses
   System.SysUtils,
   System.IOUtils,
   DLT.TwinKit,
-  DLT.T3s1.Common,
   DLT.T4bs2.Common;
 
 const

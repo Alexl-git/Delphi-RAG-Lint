@@ -140,7 +140,7 @@ begin
   var Db: string:= pFx.P('App.sqlite');
   TT3.Go(pFx, ['index', '--project', pFx.P('App.dpr'), '--db', Db]);
   pRec.Add('V the fixture index was built', TFile.Exists(Db), Db);
-  Result:= TT3.Sql(pFx, Db, 'SELECT s.name, f.effect_free, f.effect_summary, f.effect_witness FROM symbols s JOIN symbol_facts f ON f.symbol_id = s.id WHERE ' + pWhere);
+  Result:= TT3.Sql(pFx, Db, 'SELECT s.name, f.effect_free, f.effect_summary, f.effect_witness FROM symbols s JOIN symbol_facts f ON f.symbol_id = s.id WHERE ' + pWhere);  // dl:ok sql-injection-concat@95b2 -- REVIEWED 2026-12-06 DTEST4B: pWhere is a literal condition passed by the twins, never external input
 end;
 
 class function TT4.FactOf(const pRows: TTwinRows; const pName: string): TT4Fact;
