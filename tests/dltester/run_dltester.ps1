@@ -16,7 +16,9 @@
     ~43 min (DLTester1, 9082 tests), over the per-process cap and the battery's runner budget.
     Output: the same [PASS]/[FAIL] lines, one `DLTESTER <Tester> shard=<cat> ...` line per shard
     (printed when the shard ends), then `DLTESTER <Tester> shard=all tests= pass= fail= seconds=`
-    (wall clock) and PASS / FAIL. Exit = the worst shard code (2 > 1 > 0). A shard that selects 0
+    (wall clock) and PASS / FAIL. Exit = the worst shard code (2 > 1 > 0). A shard that ends without its XML
+    (died at start, killed at the cap) prints `[FAIL] <Tester> shard=<name>  <why>` and counts as ONE failed test in
+    the totals (INTFIX-167; its real test count is unknown), never as silently missing. A shard that selects 0
     tests is NOT an error when sharding (a category in a unit the tester does not link); only a
     total of 0 is. Category hygplant is a shard like the others: unfiltered runs always included it
     and it is inert unless DLTESTER_PLANT_LEAK / DLTESTER_HYG_SLOW_MS is set.
@@ -159,6 +161,12 @@ if ($sharded) {
     }
     $wall = [Diagnostics.Stopwatch]::StartNew()
     $tTests = 0; $tPass = 0; $tFail = 0; $worst = 0
+    # INTFIX-167: a shard that ends without XML (died at start, killed at the cap) is ONE failed test in the totals --
+    # how many tests it would have run is unknown -- never silently missing from shard=all tests= fail=.
+    function Add-DeadShard([string]$pName, [string]$pWhy) {
+      Write-Host ("[FAIL] {0} shard={1}  {2}: its tests did not run (counted as 1 failed test)" -f $Tester, $pName, $pWhy) -ForegroundColor Red
+      $script:tTests++; $script:tFail++
+    }
     while ($queue.Count -gt 0 -or $running.Count -gt 0) {
       while ($queue.Count -gt 0 -and $running.Count -lt $ShardJobs) {
         $s = $queue.Dequeue()
@@ -180,12 +188,14 @@ if ($sharded) {
         [void]$running.Remove($s)
         if ($timedOut) {
           Write-Host "FATAL: $Tester shard=$($s.Name) exceeded $TimeoutMin min (killed with its tree)" -ForegroundColor Red
+          Add-DeadShard $s.Name "killed at the $TimeoutMin min cap"
           $worst = 2; continue
         }
         $code = $s.P.ExitCode
         if (-not (Test-Path -LiteralPath $s.Xml)) {
           Write-Host "FATAL: $Tester shard=$($s.Name) exit=$code wrote no XML" -ForegroundColor Red
           Get-Content -LiteralPath $s.Log, "$($s.Log).err" -ErrorAction SilentlyContinue | Select-Object -Last 15 | ForEach-Object { Write-Host "  $_" }
+          Add-DeadShard $s.Name "exit=$code, wrote no XML"
           $worst = 2; continue
         }
         [xml]$doc = [IO.File]::ReadAllText($s.Xml)

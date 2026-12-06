@@ -104,7 +104,8 @@ uses
   System.IOUtils,
   System.DateUtils,
   System.Generics.Collections,
-  System.Generics.Defaults;
+  System.Generics.Defaults,
+  DLT.Temp;
 
 const
   LOCK_TRIES = 300;
@@ -121,7 +122,7 @@ begin
   FExe:= pExe;
   FRotateBytes:= DLT_RESULTS_ROTATE_BYTES;
   FKeepRotated:= DLT_RESULTS_KEEP;
-  TDirectory.CreateDirectory(ExtractFileDir(FPath));
+  TDLTemp.EnsureDir(ExtractFileDir(FPath)); { INTFIX-167: parallel shards create the same results folder }
 end;
 
 class function TDLResultsWriter.DefaultPath(const pBase: string): string;

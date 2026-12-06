@@ -47,6 +47,18 @@ type
     [Test] procedure RunRootIsLongPathForShortBase;
   end;
 
+  /// <summary>TDLTemp.EnsureDir under a concurrent create (INTFIX-167).</summary>
+  [TestFixture]
+  [Category('hyg')]
+  THygEnsureDirTests = class
+  public
+    /// <summary>EnsureDir tolerates a concurrent create of the same fresh folder: RACE_THREADS threads released together
+    /// create one fresh nested folder (its parents missing too), RACE_ROUNDS rounds, and none raises; the folder exists
+    /// after each round (positive control). INTFIX-167: the shards of a sharded run start together and all create a
+    /// not-yet-existing DLTESTER_TEMP base; one died with EInOutError "Cannot create a file when that file already exists".</summary>
+    [Test] procedure EnsureDirToleratesConcurrentCreate;
+  end;
+
   /// <summary>A folder TDLWorkDir.Drop cannot delete is reported, never silent (1.66 TAILS166-D).</summary>
   [TestFixture]
   [Category('hyg')]
@@ -67,6 +79,8 @@ implementation
 uses
   Winapi.Windows,
   System.SysUtils,
+  System.Classes,
+  System.SyncObjs,
   System.IOUtils,
   DLT.Temp,
   DLT.WorkDir,
@@ -78,6 +92,8 @@ const
   FAKE_PID = 4242;
   HIGH_PID = $7FFFFFF0;
   PID_STEP = 4; { Windows pids are multiples of 4 }
+  RACE_THREADS = 16; { EnsureDirToleratesConcurrentCreate: threads per round }
+  RACE_ROUNDS = 40;  { ... and rounds, each on a fresh nested folder }
 
 function PrivateRun(pKeep: Boolean): TDLTempRun;
 begin
@@ -266,6 +282,67 @@ begin
   end;
 end;
 
+/// <summary>pThreads threads released together each call EnsureDir(pDir) once.</summary>
+/// <returns>The errors the threads met (class: message); empty when none raised.</returns>
+function RaceEnsureDir(const pDir: string; pThreads: Integer): TArray<string>;
+begin
+  var Dir: string:= pDir; { captured by the threads }
+  var Errors: TArray<string>:= nil;
+  var Lock: TObject:= TObject.Create;
+  var Go: TEvent:= TEvent.Create(nil, True, False, '');
+  var Threads: TArray<TThread>:= nil;
+  try
+    for var I: Integer:= 1 to pThreads do
+    begin
+      var T: TThread:= TThread.CreateAnonymousThread(
+        procedure
+        begin
+          try
+            Go.WaitFor(INFINITE);
+            TDLTemp.EnsureDir(Dir);
+          except  // dl:ok try-except-swallowed@959e -- REVIEWED 2026-12-06 INTFIX-167: not swallowed: every raise is appended to Errors under the lock and the test asserts Errors is empty
+            on E: Exception do { the raise IS the measurement: recorded for the assertion, never lost }
+            begin
+              TMonitor.Enter(Lock);
+              try
+                Errors:= Errors + [E.ClassName + ': ' + E.Message];
+              finally
+                TMonitor.Exit(Lock);
+              end;
+            end;
+          end;
+        end);
+      T.FreeOnTerminate:= False;
+      Threads:= Threads + [T];
+      T.Start;
+    end;
+    Go.SetEvent;
+    for var T: TThread in Threads do
+      T.WaitFor;
+  finally
+    for var T: TThread in Threads do
+      T.Free;
+    Go.Free;
+    Lock.Free;
+  end;
+  Result:= Errors;
+end;
+
+procedure THygEnsureDirTests.EnsureDirToleratesConcurrentCreate;
+begin
+  var Root: string:= TDLTemp.NewTestDir('HygTemp', 'race');
+  var Errors: TArray<string>:= nil;
+  var Missing: Integer:= 0;
+  for var R: Integer:= 1 to RACE_ROUNDS do
+  begin
+    var Target: string:= TPath.Combine(Root, Format('r%d\base\dltester', [R]));
+    Errors:= Errors + RaceEnsureDir(Target, RACE_THREADS);
+    if not TDirectory.Exists(Target) then Inc(Missing);
+  end;
+  Assert.AreEqual(0, Integer(Length(Errors)), Format('%d of %d concurrent EnsureDir calls raised; first: %s',
+    [Length(Errors), RACE_ROUNDS * RACE_THREADS, if Length(Errors) > 0 then Errors[0] else '']));
+  Assert.AreEqual(0, Missing, 'rounds whose folder does not exist afterwards');
+end;
 procedure THygUndeletedTests.DropReportsHeldFolder;
 begin
   TDLTemp.Run.TakeUndeleted; { notes of earlier tests are theirs, not this test's }
@@ -305,5 +382,6 @@ end;
 initialization
   TDUnitX.RegisterTestFixture(THygTempTests);
   TDUnitX.RegisterTestFixture(THygUndeletedTests);
+  TDUnitX.RegisterTestFixture(THygEnsureDirTests);
 
 end.

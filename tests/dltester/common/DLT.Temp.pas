@@ -125,6 +125,15 @@ type
     /// <summary>The base folder: DLTESTER_TEMP, else %TEMP%\dltester as seen at start-up.</summary>
     /// <returns>Absolute path without a trailing delimiter.</returns>
     class function DefaultBase: string;
+    /// <summary>Creates a folder and every missing parent; another process or thread creating the same folder at the
+    /// same moment is not an error (INTFIX-167: the shards of a sharded run start together and all create a
+    /// not-yet-existing DLTESTER_TEMP base -- one lost the race and died with EInOutError "Cannot create a file when
+    /// that file already exists").</summary>
+    /// <param name="pDir">The folder; relative to the current directory when not absolute.</param>
+    /// <exception cref="EInOutError">The folder still does not exist after the retries (a real error: access denied,
+    /// a FILE of that name, an invalid path).</exception>
+    /// <remarks>Thread-safe and process-safe; takes no lock.</remarks>
+    class procedure EnsureDir(const pDir: string);
     /// <summary>TEMP as the tester saw it before BeginRun redirected it.</summary>
     /// <returns>The path; '' when TEMP was unset.</returns>
     class function OriginalTemp: string;
@@ -195,6 +204,8 @@ const
   CLEANUP_DIR_ARG = 3;
   SEC_PER_DAY = 86400;
   PROCESS_QUERY_LIMITED_INFORMATION = $1000; { not declared by Winapi.Windows }
+  ENSURE_DIR_TRIES = 20; { EnsureDir: attempts while a parallel creator races us }
+  ENSURE_DIR_RETRY_MS = 10;
 
 var
   GLock: TObject;
@@ -226,7 +237,7 @@ function LongPath(const pDir: string): string;
 var
   Buf: array[0..MAX_PATH_LONG] of Char;
 begin
-  TDirectory.CreateDirectory(pDir);
+  TDLTemp.EnsureDir(pDir);
   var N: Cardinal:= GetLongPathName(PChar(pDir), Buf, Length(Buf));
   Result:= if (N > 0) and (N < Cardinal(Length(Buf))) then Copy(string(Buf), 1, N) else pDir;
 end;
@@ -438,6 +449,22 @@ begin
   Result:= ExcludeTrailingPathDelimiter(TPath.GetFullPath(Result));
 end;
 
+class procedure TDLTemp.EnsureDir(const pDir: string);
+begin
+  { ForceDirectories checks "exists", then CreateDir: a parallel creator can win in between, and CreateDir then fails
+    with ERROR_ALREADY_EXISTS for a folder that now exists. Not an error: retry; a later pass finds it (or its parent). }
+  var Full: string:= TPath.GetFullPath(pDir);
+  var Err: Cardinal:= 0;
+  for var I: Integer:= 1 to ENSURE_DIR_TRIES do
+  begin
+    if ForceDirectories(Full) then Exit;
+    Err:= GetLastError;
+    if TDirectory.Exists(Full) then Exit;
+    Sleep(ENSURE_DIR_RETRY_MS);
+  end;
+  raise EInOutError.CreateFmt('DLT.Temp: cannot create the folder %s -- %s', [Full, SysErrorMessage(Err)]);
+end;
+
 class function TDLTemp.NewRunId: string;
 begin
   Result:= FormatDateTime('yyyymmdd"-"hhnnss', Now) + '-' + IntToStr(GetCurrentProcessId);
@@ -582,7 +609,7 @@ begin
     if GRun <> nil then Exit(GRun);
     CaptureOriginalEnv;
     var Base: string:= DefaultBase;
-    TDirectory.CreateDirectory(Base);
+    EnsureDir(Base);
     SweepStale(Base, DLT_STALE_RUN_SEC);
     GRun:= TDLTempRun.Create(Base, NewRunId, GetEnvironmentVariable('DLTESTER_KEEP_TEMP') = '1');
     var Tmp: string:= TPath.Combine(GRun.Root, 'tmp');
