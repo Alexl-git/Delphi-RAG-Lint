@@ -979,6 +979,20 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure ResolveLibraryReadRefs(AResolver: TCallResolver; const AScopeWhere, AStaleWhere: string);
+      /// <summary>1.67 EXT-CATCH TYU-1: the library type-use stream. Offers every `type_use` ref
+      /// the project type stream left unbound, spelled like no type, value or routine this index
+      /// declares, to TCallResolver.ResolveLibraryTypeUse and writes refs.external_target /
+      /// refs.external_kind ('type') when it answers.</summary>
+      /// <param name="AResolver">The pass's resolver, maps already built. Owned by the caller.</param>
+      /// <param name="AScopeWhere">The scoped pass's `refs` predicate, '' on a whole-DB pass.</param>
+      /// <param name="AStaleWhere">The stale-file exclusion, '' when no file is stale.</param>
+      /// <remarks>
+      /// Runs after ResolveTypeUseRefs and the library-read stream, inside the pass's
+      /// transaction. First clears the targets an earlier pass wrote on the type uses in scope; a
+      /// pass with no library store open leaves them as they are (the 1.52 EXTR H1 rule of the
+      /// library-read stream). No call_edges row: the name on the ref is the target.
+      /// </remarks>
+      procedure ResolveLibraryTypeUseRefs(AResolver: TCallResolver; const AScopeWhere, AStaleWhere: string);
       /// <summary>B-31 (2026-10-23): the calls stage's SEVENTH stream. Offers
       /// every `type_use` ref spelled like an indexed type to
       /// TCallResolver.ResolveTypeUse and sets refs.symbol_id to the type when
@@ -22838,6 +22852,87 @@ begin
   end;
 end;
 
+{ 1.67 EXT-CATCH TYU-1: the library type-use stream. The contract lives on the declaration. }
+procedure TSQLiteSymbolStore.ResolveLibraryTypeUseRefs(AResolver: TCallResolver;
+  const AScopeWhere, AStaleWhere: string);
+const
+  { The candidates: a `type_use` the project stream left unbound, spelled like no declaration of
+    this index a bare name can reach (the library-read stream's universe, on type uses). }
+  LIBTYPE_UNIVERSE = 'refs.kind = ''type_use'' AND refs.symbol_id IS NULL AND refs.name_text COLLATE NOCASE NOT IN ' +
+                     '(SELECT name FROM symbols WHERE name IS NOT NULL AND kind NOT IN (''property'', ''field'', ' +
+                     '''method'', ''constructor'', ''destructor'', ''param'', ''local_var'', ''component''))';
+  { What this stream wrote on an earlier pass: no other writer puts a target on a `type_use`. }
+  LIBTYPE_WRITTEN  = 'refs.kind = ''type_use'' AND refs.external_target IS NOT NULL';
+var
+  Suffix : string    ;
+  Q      : TFDQuery  ;
+  Upd    : TFDQuery  ;
+  Ref    : TReference;
+  Target : string    ;
+  XKind  : string    ;
+  Seen   : Int64     ;
+  FldId  : TField    ;
+  FldFile: TField    ;
+  FldName: TField    ;
+  FldEncl: TField    ;
+  FldLine: TField    ;
+  FldCol : TField    ;
+begin
+  { A no-library pass keeps the targets of the last library run (1.52 EXTR H1). }
+  if (AResolver = nil) or not AResolver.HasLibraryStore then Exit;
+  Suffix:= '';
+  if AScopeWhere <> '' then Suffix:= Suffix + ' AND (' + AScopeWhere + ')';
+  if AStaleWhere <> '' then Suffix:= Suffix + ' AND (' + AStaleWhere + ')';
+  FConn.ExecSQL('UPDATE refs SET external_target = NULL, external_kind = NULL WHERE ' + LIBTYPE_WRITTEN + Suffix);  // dl:ok sql-injection-concat@d9d4 -- REVIEWED 2026-12-05 (1.67 EXT-CATCH TYU-1): Suffix is SQL this pass BUILT (MaterializeResolveScope's and the stale prescan's refs predicates), never user text -- the construction ResolveLibraryReadRefs uses
+  Seen:= 0;
+  Q  := TFDQuery.Create(nil);
+  Upd:= TFDQuery.Create(nil);
+  try
+    Upd.Connection:= FConn;
+    Upd.SQL.Text  := 'UPDATE refs SET external_target = :x, external_kind = :k WHERE id = :id';
+    Upd.ParamByName('x' ).DataType:= ftString;
+    Upd.ParamByName('k' ).DataType:= ftString;
+    Upd.ParamByName('id').DataType:= ftLargeint;
+    Upd.Prepare;
+    Q.Connection:= FConn;
+    Q.SQL.Text  := 'SELECT refs.id, refs.file_id, refs.name_text, refs.enclosing_symbol_id, ' +
+                   'refs.start_line, refs.start_col FROM refs WHERE ' + LIBTYPE_UNIVERSE + Suffix;
+    BeatStreamOpen(FConn, Q, 'resolve library-type-uses');
+    FldId  := Q.FieldByName('id'                 );
+    FldFile:= Q.FieldByName('file_id'            );
+    FldName:= Q.FieldByName('name_text'          );
+    FldEncl:= Q.FieldByName('enclosing_symbol_id');
+    FldLine:= Q.FieldByName('start_line'         );
+    FldCol := Q.FieldByName('start_col'          );
+    while not Q.Eof do
+    begin
+      Ref          := Default(TReference);
+      Ref.Id       := FldId  .AsLargeInt;
+      Ref.FileId   := FldFile.AsLargeInt;
+      Ref.Kind     := 'type_use';
+      Ref.NameText := FldName.AsString;
+      if not FldEncl.IsNull then Ref.EnclosingSymbolId:= FldEncl.AsLargeInt;
+      Ref.StartLine:= FldLine.AsInteger;
+      Ref.StartCol := FldCol .AsInteger;
+      Target:= AResolver.ResolveLibraryTypeUse(Ref, XKind);
+      if Target <> '' then
+      begin
+        Upd.ParamByName('x' ).AsWideString:= Target;
+        Upd.ParamByName('k' ).AsWideString:= XKind;
+        Upd.ParamByName('id').AsLargeInt  := Ref.Id;
+        Upd.ExecSQL;  // dl:ok query-in-loop@d720 -- REVIEWED 2026-12-05 (1.67 EXT-CATCH TYU-1): one prepared UPDATE per type_use the resolver answers, inside the pass's transaction while the SELECT streams -- the library-read stream's pattern; a set-based write would need the resolver's answers in SQL
+      end;
+      Inc(Seen);
+      if Seen mod STREAM_BEAT_EVERY = 0 then BeatProgress(Seen);
+      Q.Next;
+    end;
+    Q.Close;
+  finally
+    Upd.Free;
+    Q.Free;
+  end;
+end;
+
 { B-31 + X6: the loop the identity-only streams share. The contract lives on the declaration. }
 procedure TSQLiteSymbolStore.BindRefStream(const AUniverse, AKind, ASuffix: string;
   ABind: TRefBindFn; out ACandidates, ABound: Int64);
@@ -24460,6 +24555,9 @@ begin
       { 1.51.1 B02 / B04: the library-read stream, after every project read stream -- it only
         sees a `read` none of them bound and whose name the project does not declare. }
       ResolveLibraryReadRefs(Resolver, ScopeWhere, StaleWhere);
+      { 1.67 EXT-CATCH TYU-1: the library type-use stream, after the project type_use stream --
+        it only sees a type_use that stream left unbound and whose name the project does not declare. }
+      ResolveLibraryTypeUseRefs(Resolver, ScopeWhere, StaleWhere);
       { 2026-09-23 (D13, resolver 1.8.0-alpha): the FIFTH stream -- bare writes,
         identity only. Same transaction, same all-or-nothing lifetime. }
       TMark:= TStopwatch.GetTimeStamp;

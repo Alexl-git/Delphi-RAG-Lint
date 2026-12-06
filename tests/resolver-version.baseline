@@ -804,7 +804,9 @@
 # superseded: 1.65.1-alpha|dca39ef33a5d16949b177e232416c5ed6c6432b1693bd43a6986809240f3cd6f
 # 2026-12-05 v167 EXT168-PIN: hash re-pinned WITHOUT a second bump under the ONE 1.67 bump (1.67.0-alpha unreleased) -- DumpAllCallEdges reads its fields once before the row loop (field-by-name-in-loop; behaviour unchanged).
 # superseded (hash-only): 1.67.0-alpha|9e10a9404d7fa5401018d938228270e99a909e3533d0115ead626b588e7821fa
-1.67.0-alpha|93738ded1c5662af385bd00b9465380da5f4269b372ccb827f2fdf5eedb09ff7
+# 2026-12-05 v167 EXT-CATCH: hash re-pinned WITHOUT a second bump under the ONE 1.67 bump (1.67.0-alpha unreleased) -- UBA-1 (ScopeWriteTarget looks past a level whose value of the name is pending at the site: the read inside ar X := <expr> / a for-var header binds the OUTER name) and TYU-1 (new stream ResolveLibraryTypeUseRefs -> TCallResolver.ResolveLibraryTypeUse -> TLibraryOracle.BindTypeName: refs.external_target / external_kind 'type' on unbound type_use refs; manifest entry added).
+# superseded (hash-only): 1.67.0-alpha|93738ded1c5662af385bd00b9465380da5f4269b372ccb827f2fdf5eedb09ff7
+1.67.0-alpha|4665b64ca8224f175d751689d320d33c83f8a124a0bcb38fb16b7e0a8db1a98f
 #   2026-11-06 int2: hash moved WITHOUT a bump from 631322c4: the dl:ok comment on ResolveCallTargets re-stamped by the lint sweep, no code change.
 # superseded: 1.19.0-alpha|e4c14c16d87b21940e6ce6017456b8446a5cc516e342b72b816e3e161612ecba
 #   2026-11-06 1.19.0 -> 1.20.0-alpha (lanes facts + rename): ref_types (static type of a reference), ref_receivers (receiver link of a ref), references in initialization / finalization attributed to the section symbol. Additive, no SCHEMA_VERSION move. Remedy: index --all --resolve-only.

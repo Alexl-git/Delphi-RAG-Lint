@@ -375,5 +375,8 @@ src/query/DRagLint.Query.Callers.pas::ParamModeAt
 # v1511 RES (B02): library-first resolve of reads -- writes refs.external_target for reads of
 # library symbols, one call after ResolveTypeReadRefs.
 src/storage/DRagLint.Storage.SQLite.pas::ResolveLibraryReadRefs
+# 1.67 EXT-CATCH TYU-1: library-first resolve of type uses -- writes refs.external_target / external_kind 'type'
+# for the type_use refs the project stream left unbound, one call after ResolveLibraryReadRefs.
+src/storage/DRagLint.Storage.SQLite.pas::ResolveLibraryTypeUseRefs
 # v1511 INC2 (B10): writes ref_host_bindings from Resolver.HostBindings after the last calls stream.
 src/storage/DRagLint.Storage.SQLite.pas::WriteRefHostBindings
