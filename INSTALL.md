@@ -47,6 +47,8 @@ Contents:
    rules\                        external lint rules (*.scm + *.json)  <-- REQUIRED for linting
      builtin-symbols.txt
      README.md                   the rule list with one-line descriptions
+   modules\                      dl-data-firebird.exe, dl-data-csv.exe (64-bit data modules, 1.67 experimental)
+     x86\dl-data-paradox.exe     32-bit Paradox data module (needs an installed BDE)
    ConvRulesEditor.exe           visual component-conversion rule editor (win64 archive ONLY)
    casts.castlib                 class + enum casts (convert-apply --castlib; also read by the editor)
    convrules\                    starter conversion rule books (sample, BDE-to-FireDAC, vendor\)

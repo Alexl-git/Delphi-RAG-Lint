@@ -287,7 +287,14 @@ foreach ($plat in 'win64','win32') {
     finally { $zf.Dispose() }
     $root = "drag-lint-v$Version-$plat"
     $pmNeed = @(Get-PipeModShipped | ForEach-Object { $_.Rel.Replace('\','/') })
-    foreach ($need in @('drag-lint.exe','ConvRulesEditor.exe','drag-lint-switch.exe','drag-lint-view.exe','WebView2Loader.dll','sqlite3.dll','vcruntime140.dll','dl-field-repo.exe','dl-field-repo-std.exe') + $pmNeed) {
+    # The literal list below is parsed by featuregen (live surface: release payload exes) -- keep it a quoted list.
+    foreach ($need in 'drag-lint.exe','ConvRulesEditor.exe','drag-lint-switch.exe','drag-lint-view.exe','WebView2Loader.dll','sqlite3.dll','vcruntime140.dll','dl-field-repo.exe','dl-field-repo-std.exe') {
+      if ($names -notcontains "$root/$need") {
+        Write-Host "PACK FAILED: $z does not contain $root/$need" -ForegroundColor Red
+        exit 1
+      }
+    }
+    foreach ($need in $pmNeed) {
       if ($names -notcontains "$root/$need") {
         Write-Host "PACK FAILED: $z does not contain $root/$need" -ForegroundColor Red
         exit 1

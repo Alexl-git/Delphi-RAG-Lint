@@ -2074,7 +2074,7 @@ drag-lint repo read-dfm (--dfm <file.dfm>[;...] | --project-dfms --db <project i
 drag-lint repo read-grid --dfm <file.dfm> [--unit <file.pas>] [--from <view>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]
 drag-lint repo regen-plan (--repo <file> | --project <project file>) [--source "<connection>"] [--seed-dir <folder of TABLE.csv>] [--select <id,...|all>] --output <plan dir> [--json]
 drag-lint repo regen-verify --plan-dir <plan dir> --source "<connection>" --target "<connection>" [--for-swap [--backup-manifest <file>]] [--json]
-drag-lint repo regen-build --plan-dir <plan dir> --target "<connection of a NEW local file>" [--source "<connection>"] [--seed-dir <folder of TABLE.csv>] [--apply | --discard] [--json]
+drag-lint repo regen-build --plan-dir <plan dir> --target "<connection of a NEW local file>" [--source "<connection>"] [--seed-dir <folder of TABLE.csv>] [--apply | --discard] [--via-modules] [--json]
 drag-lint repo verify-preserve (--before <folder|file> --after <folder|file> | --run <run id|run folder|manifest> [--run-dir <folder>] [--repo <file> | --project <project file>]) [--json]
 drag-lint repo write-dfm --dfm <file.dfm>[;...] [--dataset <Name> [--names <FIELD,...>|all]] --direction repo-to-dfm (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]
 drag-lint repo write-grid --dfm <file.dfm> [--unit <file.pas>] --to <view> [--table <TABLE>] (--repo <file> | --project <project file>) [--columns <names>] [--apply | --select <id file>] [--dry-run] [--json]
@@ -2163,6 +2163,7 @@ drag-lint repo gen-wiki (--repo <file> | --project <file>) --output <dir> [--per
 | `--for-swap` |  | also require a verified backup of the source newer than its last write, then print the swap card (owner steps; drag-lint runs none of them) |  |
 | `--backup-manifest` | `<file>` | the repo backup manifest --for-swap reads | `%LOCALAPPDATA%\drag-lint\db-backups.json` |
 | `--discard` |  | delete an unfinished or failed target this plan's journal created (never a built and verified one) |  |
+| `--via-modules` |  | move the rows through the data modules modules\dl-data-firebird.exe (1.67, opt-in) |  |
 | `--before` | `<folder\|file>` |  |  |
 | `--after` | `<folder\|file>` |  |  |
 | `--run` | `<run id\|run folder\|manifest>` |  |  |

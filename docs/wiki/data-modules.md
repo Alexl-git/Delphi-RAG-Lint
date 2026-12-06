@@ -42,6 +42,36 @@ The first module of a kind is THE module of that kind: if it cannot be used, it 
 An installed module ships with its engine: a different version there is refused; a module named in the
 manifest may differ (a warning). `data modules` shows which rule found each module and which one is used.
 
+The setup installs the modules to `{app}\bin\modules\` (`dl-data-firebird.exe`, `dl-data-csv.exe`, 64-bit) and
+`{app}\bin\modules\x86\` (`dl-data-paradox.exe`, 32-bit); the win64 zip carries the same `modules\` folder. A dev
+build stages them with `build\build_pipemod_all.bat [<engine dir> ...]` (the end of `build_draglint_win64.bat`; a
+`-NoStage` build does not). No BDE and no Firebird client are shipped.
+
+### The modules (1.67)
+
+* `dl-data-csv.exe` (Win64) -- reads a folder of UTF-8 CSV files (seed dialect: `,` separated, header row, empty
+  unquoted = NULL, `""` = empty string, binary as `base64:`); `export.json` beside the files restores column types.
+  Connection `{"directory", "encoding" (utf-8 only), "separator" (1 char, default ","), "header" (default true)}`.
+  Writes only a NEW or job-owned folder; every batch is appended and flushed and its length recorded, so an
+  interrupted export resumes from the last committed batch. Standalone:
+  `dl-data-csv list|describe|export|import --new --conn-file <f>`.
+* `dl-data-firebird.exe` (Win64) -- the Firebird 4 module behind `repo regen-build --via-modules`: one read-only
+  snapshot for a source, one commit per batch of 1000 rows into a target that carries the plan's INCOMPLETE mark.
+* `dl-data-paradox.exe` (Win32 only, read-only) -- needs an INSTALLED BDE; without one it answers
+  `E_DRIVER_MISSING` naming `HKLM\SOFTWARE\Borland\Database Engine` (32-bit view) and the `idapi32.dll` path probed.
+  It never installs or configures BDE and never writes `idapi.cfg`. Tables open ReadOnly / non-exclusive; BDE
+  private and net files live in the job's temp folder. A directory a LIVE application has open: pass that
+  application's NetFileDir as `"netdir"` -- otherwise BDE refuses with "Directory is controlled by other .NET file"
+  (`E_OPEN`); with `"netdir"` BDE registers the export as one more user in THAT net file (`PDOXUSRS.NET` is written,
+  the tables are not). A table the application holds exclusively is `E_OPEN` "File is locked"; the other tables still
+  read. No snapshot: nothing may write the directory during an export. Alpha / Memo are decoded from the table's
+  language-driver code page (override with `"codepage"` / `"langdriver"`); an empty memo reads as NULL; Formatted
+  Memo / Binary / Graphic / OLE travel as raw bytes (warnings `W_FMTMEMO_RAW`, `W_MONEY_SCALE`,
+  `W_PASSWORD_REFUSED`). Connection `{"directory", "password" (<= 15 chars, optional), "langdriver", "codepage",
+  "netdir"}`; caps read, order-by, count-exact, blob-stream. Standalone:
+  `dl-data-paradox.exe --version | --help | --caps [--json]`, `list --conn-file <f>`,
+  `describe --conn-file <f> --table T`, `export --conn-file <f> [--table T ...] --out <new dir> [--batch-rows N]`.
+
 ### The connection (no credential on the command line)
 
 `--conn-file` names a UTF-8 JSON object; `--conn-env` names an environment variable holding one; the

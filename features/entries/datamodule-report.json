@@ -30,7 +30,7 @@
           "arg": "json"
         }
       ],
-      "helpOrder": 139,
+      "helpOrder": 140,
       "help": ["  drag-lint datamodule report  <module> (--db <project.sqlite> | --project <x.dproj>) [--json]", "                               One data module (or form): <module> = root object name (dmMain), class (TdmMain) or unit /", "                               .dfm base name (DmMain). Components by role (dataset, data source, field, connection,", "                               transaction, update object), grouped by Connection / Transaction ([other module] for a", "                               dotted value); per dataset its tables, persistent fields, SQL, UpdateObject, MasterSource,", "                               .dfm events, the code calls on it (Open / Close / Post / ApplyUpdates / ExecSQL ...: receiver", "                               <module>.<name> anywhere, bare / Self.<name> in its own unit) and the .dfm properties that bind", "                               it (own .dfm and other .dfm files); consumers (units naming the module, .dfm files binding its", "                               components); links to other modules; unused data components (no code reference, no .dfm", "                               binding, no string literal: a candidate list); DataSet assigned in code (data_flows).", "                               With no .dfm of that name: a class or unit whose class fields are data components (an ORM3", "                               ViewModel: FMemTable: TFDMemTable) -- kind code; consumers = the units that use it; a field is", "                               used only by a reference in its own unit.", "                               Read-only. Exit 0 = report; 1 = no form or data module of that name; 2 = usage (no sub-verb,", "                               no module, no --db / --project, no index); 3 = unknown flag."]
     },
     {
@@ -53,7 +53,7 @@
           "name": "--json"
         }
       ],
-      "helpOrder": 140,
+      "helpOrder": 141,
       "help": ["  drag-lint datamodule list    [--all] (--db <project.sqlite> | --project <x.dproj>) [--json]", "                               One line of sizes per data module, biggest first: components, datasets, data sources, fields,", "                               connections, transactions, update objects, consumers (units in code, .dfm files), links out,", "                               unused data components, .dfm path. --all adds the forms holding a data component and the", "                               code-built holders (kind code). JSON: count, modules[] (name, class, kind, dfm, unit,", "                               components, datasets, datasources, fields, connections, transactions, updates, others,", "                               consumer_units, consumer_dfms, links_out, unused). Exit 0; 2 usage; 3 unknown flag."]
     },
     {

@@ -272,7 +272,7 @@
     "version": "1.66.0-alpha"
   },
   "features/data-modules.md": {
-    "hash": "a04dc3151411518d228b64750c78434f42a5b6412151310f4c19340cc94bb3d7",
+    "hash": "b3b60c4f97b411ba845fa21238ca814c05370c3deac737fc452fbdc7a071c692",
     "version": "1.66.0-alpha"
   },
   "features/datamodule-form-global.md": {
@@ -968,7 +968,7 @@
     "version": "1.66.0-alpha"
   },
   "features/repo-regen-db.md": {
-    "hash": "645c643dfbae563dd29c2505fd84ad4b2738d384d49d61015e3b6ccd7e87cd05",
+    "hash": "d2d1f2db224ea5da1877602ed41d0e3c7b08a90b658bbe51cf9f882d101c538f",
     "version": "1.66.0-alpha"
   },
   "features/repo-verify-preserve.md": {
