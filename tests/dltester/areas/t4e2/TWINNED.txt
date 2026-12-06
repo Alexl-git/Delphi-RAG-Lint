@@ -1,0 +1,14 @@
+# runner<TAB>twin unit<TAB>tests (DTEST4E slice 2 t4e2)
+run_featuregen_tests.ps1	DLT.T4e2.FeaturegenTests	5
+run_fieldrepo_editor.ps1	DLT.T4e2.FieldrepoEditor	15
+run_fieldrepo_fbconn.ps1	DLT.T4e2.FieldrepoFbconn	5
+run_fieldrepo_lookup_layer.ps1	DLT.T4e2.FieldrepoLookupLayer	16
+run_fieldrepo_lookup_local.ps1	DLT.T4e2.FieldrepoLookupLocal	12
+run_fieldrepo_lookup_source.ps1	DLT.T4e2.FieldrepoLookupSource	13
+run_fieldrepo_model.ps1	DLT.T4e2.FieldrepoModel	20
+run_v156_ANCDFM.ps1	DLT.T4e2.V156Ancdfm	17
+run_v156_GCPM.ps1	DLT.T4e2.V156Gcpm	13
+run_v156_LIN1.ps1	DLT.T4e2.V156Lin1	8
+run_v156_UIM.ps1	DLT.T4e2.V156Uim	10
+run_v164_FDGPEVENTS.ps1	DLT.T4e2.V164Fdgpevents	16
+run_v165_RG_B.ps1	DLT.T4e2.V165RgB	7

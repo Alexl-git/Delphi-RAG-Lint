@@ -92,7 +92,8 @@ uses
   DLT.Area.T3s11 in 'areas\t3s11\DLT.Area.T3s11.pas',
   DLT.Area.T3s12 in 'areas\t3s12\DLT.Area.T3s12.pas',
   DLT.Area.T4e1 in 'areas\t4e1\DLT.Area.T4e1.pas',
-  DLT.Area.T4e4 in 'areas\t4e4\DLT.Area.T4e4.pas';
+  DLT.Area.T4e4 in 'areas\t4e4\DLT.Area.T4e4.pas',
+  DLT.Area.T4e2 in 'areas\t4e2\DLT.Area.T4e2.pas';
 
 const
   EXIT_FAILED = 1;
