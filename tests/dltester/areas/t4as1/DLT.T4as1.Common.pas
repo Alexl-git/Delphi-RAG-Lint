@@ -101,7 +101,7 @@ begin
     raise EFileNotFoundException.Create('no engine exe: set DLTESTER_ENGINE_EXE');
 end;
 
-class function TT4.HermeticExe: string;
+class function TT4.HermeticExe: string;  // dl:ok duplicate-code@e727 -- REVIEWED 2026-12-06 DTEST4A: this area Common deliberately mirrors areas\t3s1 Common (same spawned-engine helpers, own fixtures path); the twin is in another area, so no shared unit across areas
 begin
   if (GHermetic <> '') and TFile.Exists(GHermetic) then
     Exit(GHermetic);
@@ -175,7 +175,7 @@ begin
     Result:= Result + (if Result = '' then '' else ',') + IntToStr(L);
 end;
 
-class function TT4.Sql(pFx: TC4Fx; const pDb, pQuery: string): TTwinRows;
+class function TT4.Sql(pFx: TC4Fx; const pDb, pQuery: string): TTwinRows;  // dl:ok duplicate-code@d8e3 -- REVIEWED 2026-12-06 DTEST4A: this area Common deliberately mirrors areas\t3s1 Common (same spawned-engine helpers, own fixtures path); the twin is in another area, so no shared unit across areas
 begin
   Result.Cols:= nil;
   Result.Rows:= nil;
