@@ -154,7 +154,7 @@ type
   private
     { set by TDataModuleModel (this unit) only }
     FDfm: TFormDfm;
-    FKind: TDmKind;  // dl:ok referenced-never-set@a1e5 -- REVIEWED 2026-12-05 DATAMOD-2: written by TDataModuleModel.Build / BuildCodeAt as Result.FKind (refs: member-access write); the rule does not count a write through Result
+    FKind: TDmKind;
     FUnitPath: string;
     FUnitFileId: Integer;
     FClassLine: Integer;

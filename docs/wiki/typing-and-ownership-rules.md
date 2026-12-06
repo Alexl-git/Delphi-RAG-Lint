@@ -73,7 +73,9 @@ called only from these.
 
 Autofix (risky, opt-in with `--fix-rule field-free-without-nil`): `F.Free;` becomes `FreeAndNil(F);` and
 `System.SysUtils` is added to the implementation uses when missing. The same object is freed; only a later
-read of the field can see the difference (nil instead of a dangling reference).
+read of the field can see the difference (nil instead of a dangling reference). The fix declines inside a `with` body: there the
+name may bind to a PROPERTY of the with subject, and `FreeAndNil(Prop)` would free the object without running the
+setter (1.67); the finding is still reported.
 
 ## field-ownership-unclear (OFF)
 
