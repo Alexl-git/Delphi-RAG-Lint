@@ -13,21 +13,26 @@
   Parameters:
     -Repo       repo root (default: two levels above this script)
     -SkipBuild  run the exe already on disk
+    -ViaModules (1.67 PIPEMOD-FB) run the live section again through dl-data-firebird.exe (built here unless -SkipBuild):
+                every live check plus LVM1 / LVM2 (MODULE and BATCH / TABLE-DONE journal lines) must pass
 #>
 [CmdletBinding()]
 param([string]$Repo = '',
-      [switch]$SkipBuild)
+      [switch]$SkipBuild,
+      [switch]$ViaModules)
 if (-not $Repo) { $Repo = (Resolve-Path "$PSScriptRoot\..\..").Path }
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'lib\FirebirdEmbed.ps1')
-Write-Host '== v165 RG-B regen-build tests ==' -ForegroundColor Cyan
+Write-Host ('== v165 RG-B regen-build tests' + $(if ($ViaModules) { ' --via-modules' } else { '' }) + ' ==') -ForegroundColor Cyan
 $bat = Join-Path $Repo 'build\_build_fieldrepo_regenbuild_tests_local.bat'
 $bin = Join-Path $Repo 'tests\fieldrepo\regen\build\RegenBuildTests.exe'
 $expectedPass = 60
 $controls = @('PASS L16 POSITIVE CONTROL', 'PASS L20 POSITIVE CONTROL', 'PASS L9 ', 'PASS L14 ', 'PASS L25 ', 'PASS L26 ', 'PASS L28 ', 'PASS L29 ', 'PASS L30 ')
 $work = Join-Path ([IO.Path]::GetTempPath()) ('drag-lint-v165-rgb-' + [guid]::NewGuid().ToString('N'))
 [IO.Directory]::CreateDirectory($work) | Out-Null
-$saved = @($env:FIREBIRD, $env:DL_TEST_FB_EMBED)
+$saved = @($env:FIREBIRD, $env:DL_TEST_FB_EMBED, $env:DL_TEST_VIA_MODULES)
+$module = Join-Path $Repo 'src\tools\data-modules\firebird\Win64\Debug\dl-data-firebird.exe'
+if ($ViaModules) { $controls += @('PASS LVM1 ', 'PASS LVM2 ') }
 try {
   if (-not $SkipBuild) {
     if (-not (Test-Path -LiteralPath $bat)) { Write-Host "V165 RG-B: FAIL -- build script missing: $bat" -ForegroundColor Red; exit 1 }
@@ -40,6 +45,16 @@ try {
       exit 1
     }
   }
+  if ($ViaModules -and -not $SkipBuild) {
+    $mlog = Join-Path $work 'module.log'
+    $mbat = Join-Path $Repo 'src\tools\data-modules\firebird\build_firebird.bat'
+    Start-Process -FilePath cmd.exe -ArgumentList (('/c ' + [char]34 + [char]34 + $mbat + [char]34 + ' > ' + [char]34 + $mlog + [char]34 + ' 2>&1' + [char]34)) -Wait -NoNewWindow
+    if ((Get-Content -LiteralPath $mlog -Raw) -notmatch 'BUILD_EXITCODE=0') { Write-Host 'V165 RG-B: FAIL -- dl-data-firebird.exe did not build' -ForegroundColor Red; exit 1 }
+  }
+  if ($ViaModules) {
+    if (-not (Test-Path -LiteralPath $module)) { Write-Host "V165 RG-B: FAIL -- module not found: $module" -ForegroundColor Red; exit 1 }
+    $env:DL_TEST_VIA_MODULES = $module
+  } else { $env:DL_TEST_VIA_MODULES = '' }
   if (-not (Test-Path -LiteralPath $bin)) { Write-Host "V165 RG-B: FAIL -- test exe not found: $bin" -ForegroundColor Red; exit 1 }
   $embed = New-FirebirdEmbed (Join-Path $work 'fb')
   $env:DL_TEST_FB_EMBED = $embed
@@ -67,5 +82,6 @@ try {
 } finally {
   $env:FIREBIRD = $saved[0]
   $env:DL_TEST_FB_EMBED = $saved[1]
+  $env:DL_TEST_VIA_MODULES = $saved[2]
   try { [IO.Directory]::Delete($work, $true) } catch { Write-Host "note: scratch folder kept: $work" }
 }

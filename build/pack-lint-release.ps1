@@ -97,6 +97,7 @@ if ($LASTEXITCODE -ne 0) { Write-Host "PACK REFUSED: generated feature pages are
 
 # The Microsoft C runtime source, before the builds: a machine without it cannot pack.
 . (Join-Path $PSScriptRoot "VcRuntime.ps1")
+. (Join-Path $PSScriptRoot "PipeModLayout.ps1")   # the data module layout (Copy-PipeModules, Get-PipeModShipped)
 try {
   Assert-VcRuntimeFile (Join-Path (Resolve-VcRuntimeDir "x64" $VcRedistX64) "vcruntime140.dll") "x64"
   Assert-VcRuntimeFile (Join-Path (Resolve-VcRuntimeDir "x86" $VcRedistX86) "vcruntime140.dll") "x86"
@@ -162,6 +163,15 @@ foreach ($frBat in '_build_field_repo_local.bat','_build_field_repo_std_local.ba
   }
 }
 Write-Host "dl-field-repo + dl-field-repo-std: built Win64"
+
+# Data modules (1.67 PIPEMOD, SPEC-PIPEMOD 9): dl-data-firebird + dl-data-csv (Win64) and dl-data-paradox (Win32, BDE),
+# built and staged into dll-win64\modules\ (+ modules\x86\) through stage-engine.ps1. Gated on the exit code AND the
+# batch's own last line (every module also prints a BUILD_EXITCODE=0, so that line alone proves nothing).
+$pmOut = cmd /c "`"$(Join-Path $repo 'build\build_pipemod_all.bat')`" `"$(Join-Path $repo 'third_party\dll-win64')`"" 2>&1
+if (($LASTEXITCODE -ne 0) -or -not ($pmOut | Select-String -SimpleMatch "PIPEMOD_ALL_EXITCODE=0" -Quiet)) {
+  Write-Host "data modules BUILD / STAGE FAILED:"; $pmOut | Select-Object -Last 15; exit 1
+}
+Write-Host "data modules: built + staged (firebird, csv Win64; paradox Win32)"
 
 }  # end -SkipBuild
 
@@ -254,9 +264,15 @@ foreach ($plat in 'win64','win32') {
     # The manual documents a GUI, so it ships only where the GUI does -- a manual
     # for an exe that is not in the archive is worse than no manual.
     Copy-Item (Join-Path $repo "docs\converter\convrules-editor-manual.md") (Join-Path $stg "docs\converter")
+    # Data modules (1.67 PIPEMOD): modules\*.exe (PE32+) and modules\x86\dl-data-paradox.exe (PE32) from the staged
+    # dll-win64; layout checked, each copy hash-asserted against its source and bitness-asserted. Never the test-only fake.
+    try { $pmPacked = @(Copy-PipeModules -EngineDir (Join-Path $BinRoot "third_party\dll-win64") -Stage $stg) }
+    catch { Write-Host "PACK FAILED: $_" -ForegroundColor Red; exit 1 }
+    Write-Host ("  data modules: {0}" -f ($pmPacked -join ', '))
   } else {
     Write-Host "  note: ConvRulesEditor.exe is Win64-only -- omitted from the win32 archive" -ForegroundColor Yellow
     Write-Host "  note: drag-lint-switch.exe is Win64-only (no Win32 platform in its .dproj) -- omitted from the win32 archive" -ForegroundColor Yellow
+    Write-Host "  note: the data modules (modules\) belong to the Win64 engine -- omitted from the win32 archive" -ForegroundColor Yellow
   }
   $z = Join-Path $rel "drag-lint-v$Version-$plat.zip"
   Compress-Archive -Path $stg -DestinationPath $z
@@ -270,13 +286,15 @@ foreach ($plat in 'win64','win32') {
     try { $names = @($zf.Entries | ForEach-Object { $_.FullName.Replace('\','/') }) }
     finally { $zf.Dispose() }
     $root = "drag-lint-v$Version-$plat"
-    foreach ($need in 'drag-lint.exe','ConvRulesEditor.exe','drag-lint-switch.exe','drag-lint-view.exe','WebView2Loader.dll','sqlite3.dll','vcruntime140.dll','dl-field-repo.exe','dl-field-repo-std.exe') {
+    $pmNeed = @(Get-PipeModShipped | ForEach-Object { $_.Rel.Replace('\','/') })
+    foreach ($need in @('drag-lint.exe','ConvRulesEditor.exe','drag-lint-switch.exe','drag-lint-view.exe','WebView2Loader.dll','sqlite3.dll','vcruntime140.dll','dl-field-repo.exe','dl-field-repo-std.exe') + $pmNeed) {
       if ($names -notcontains "$root/$need") {
         Write-Host "PACK FAILED: $z does not contain $root/$need" -ForegroundColor Red
         exit 1
       }
     }
-    Write-Host "  verified: win64 zip holds drag-lint.exe, ConvRulesEditor.exe, drag-lint-switch.exe, dl-field-repo.exe and dl-field-repo-std.exe"
+    if (@($names | Where-Object { $_ -match '/dl-data-fake\.exe$' }).Count) { Write-Host "PACK FAILED: $z contains the test-only dl-data-fake.exe" -ForegroundColor Red; exit 1 }
+    Write-Host ("  verified: win64 zip holds drag-lint.exe, ConvRulesEditor.exe, drag-lint-switch.exe, dl-field-repo.exe, dl-field-repo-std.exe and " + ($pmNeed -join ', '))
   }
   $zips += $z
 }

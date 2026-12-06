@@ -26,8 +26,18 @@ const
   RG_J_FAILED = 'FAILED';
   /// <summary>Journal word: --discard deleted the target.</summary>
   RG_J_DISCARDED = 'DISCARDED';
-  /// <summary>Rows per batch between row source and row sink (spec section 4: 1000 - 5000).</summary>
-  RG_BATCH_ROWS = 2000;
+  /// <summary>Rows per batch between row source and row sink (SPEC-PIPEMOD R5: fixed batches of 1000 rows).</summary>
+  RG_BATCH_ROWS = 1000;
+  /// <summary>Journal word: a data module was started for the load (SPEC-PIPEMOD 5.2).</summary>
+  RG_J_MODULE = 'MODULE';
+  /// <summary>Journal word: a table load starts at row 0.</summary>
+  RG_J_TABLE_BEGIN = 'TABLE-BEGIN';
+  /// <summary>Journal word: one batch is durable in the target (written after the sink acknowledged it).</summary>
+  RG_J_BATCH = 'BATCH';
+  /// <summary>Journal word: a table load ended with equal counts.</summary>
+  RG_J_TABLE_DONE = 'TABLE-DONE';
+  /// <summary>Journal word: an interrupted table load continues (from_rows=N) or starts again (restarted).</summary>
+  RG_J_RESUMED = 'RESUMED';
 
 type
   /// <summary>Raised when a plan directory, a flag combination or a target is refused (exit 2).</summary>
@@ -107,6 +117,61 @@ type
     /// <summary>Commits the table.</summary>
     /// <returns>Rows written for the table.</returns>
     function CloseTable: Int64;
+  end;
+
+  /// <summary>One durable batch of a journaled table load: what a BATCH journal line records (SPEC-PIPEMOD 5.2, 3.8).</summary>
+  TRgBatchMark = record
+    /// <summary>Batch number inside the table, 0-based; -1 = no batch yet.</summary>
+    Batch: Integer;
+    /// <summary>Rows of this batch.</summary>
+    Rows: Integer;
+    /// <summary>Rows of the table that are durable in the target, this batch included.</summary>
+    RowsTotal: Int64;
+    /// <summary>The table chain after this batch (hex); '' when the sink keeps none.</summary>
+    Chain: string;
+  end;
+
+  /// <summary>What the journal says about one table's load (read back for a resume).</summary>
+  TRgTableJournal = record
+    /// <summary>True when a TABLE-BEGIN line for the table was journaled.</summary>
+    Begun: Boolean;
+    /// <summary>True when the table's TABLE-DONE line was journaled after its last TABLE-BEGIN.</summary>
+    Done: Boolean;
+    /// <summary>source_rows of the last TABLE-BEGIN line (the source count of the interrupted run).</summary>
+    SourceRows: Int64;
+    /// <summary>The last BATCH line after that TABLE-BEGIN (Batch = -1 when none).</summary>
+    Last: TRgBatchMark;
+  end;
+
+  /// <summary>A row source that can start a table at a row number (resume, SPEC-PIPEMOD 5.3 / 3.8).</summary>
+  /// <remarks>Same thread and call order rules as IRegenRowSource; OpenTableAt replaces OpenTable.</remarks>
+  IRegenRowSourceResumable = interface
+    ['{8E5D1A3C-7B42-4F6E-9D08-2C6A4B1E3F75}']
+    /// <summary>Starts reading one table after its first pSkipRows rows (in the load's OrderBy order).</summary>
+    /// <param name="pLoad">The load entry.</param>
+    /// <param name="pSkipRows">Rows to skip (0 = the whole table).</param>
+    /// <returns>Rows the source holds for the table now (the whole table, not the rest; -1 when unknown).</returns>
+    function OpenTableAt(const pLoad: TRgLoad; pSkipRows: Int64): Int64;
+  end;
+
+  /// <summary>A row sink whose WriteBatch is durable when it returns (one transaction per batch, SPEC-PIPEMOD R5).</summary>
+  /// <remarks>Same thread and call order rules as IRegenRowSink; OpenTableAt replaces OpenTable.</remarks>
+  IRegenRowSinkResumable = interface
+    ['{3A9F6C21-D84B-4E07-B5A2-6F1C8E0D7B49}']
+    /// <summary>Rows the target holds for the table now.</summary>
+    /// <param name="pLoad">The load entry.</param>
+    /// <returns>The count.</returns>
+    function CommittedRows(const pLoad: TRgLoad): Int64;
+    /// <summary>Empties the table (job-owned target only).</summary>
+    /// <param name="pLoad">The load entry.</param>
+    procedure Truncate(const pLoad: TRgLoad);
+    /// <summary>Prepares the insert of one table, continuing after a durable batch.</summary>
+    /// <param name="pLoad">The load entry.</param>
+    /// <param name="pFrom">The last durable batch (Batch = -1, RowsTotal = 0, Chain = '' for a fresh table).</param>
+    procedure OpenTableAt(const pLoad: TRgLoad; const pFrom: TRgBatchMark);
+    /// <summary>The table chain after the last durable batch.</summary>
+    /// <returns>Hex; '' when the sink keeps none.</returns>
+    function Chain: string;
   end;
 
 /// <summary>Splits the text of a plan SQL file into statements.</summary>
@@ -193,6 +258,32 @@ function CsvField(const pValue: Variant): string;
 function PumpTable(const pSource: IRegenRowSource; const pSink: IRegenRowSink; const pLoad: TRgLoad; pBatchRows: Integer;
   out pSourceRows: Int64): Int64;
 
+/// <summary>PumpTable with a journal line per durable batch, and the resume of an interrupted table (SPEC-PIPEMOD 3.8).</summary>
+/// <param name="pSource">The row source; resumable (IRegenRowSourceResumable) for the journaled path.</param>
+/// <param name="pSink">The row sink; resumable (IRegenRowSinkResumable) for the journaled path.</param>
+/// <param name="pLoad">The load entry.</param>
+/// <param name="pBatchRows">Rows per batch (at least 1).</param>
+/// <param name="pJournal">Receives (word, detail) journal lines: TABLE-BEGIN, BATCH after each WriteBatch returned,
+/// TABLE-DONE, RESUMED; it must make the line durable before it returns. Not nil.</param>
+/// <param name="pResume">The table's journal state of an interrupted run (JournalTableState); Default = a fresh load.</param>
+/// <param name="pSourceRows">The source's row count for the table (the whole table).</param>
+/// <returns>Rows of the table the target holds at the end (a resumed table counts its earlier batches).</returns>
+/// <exception cref="ERgBuildError">A resume was asked but source or sink is not resumable; or the source's count differs
+/// from the interrupted run's ("source changed since the interrupted run").</exception>
+/// <remarks>Without both resumable interfaces it is PumpTable plus a TABLE-BEGIN line saying "resumable=no". A resume
+/// continues mid-table only for a table with OrderBy whose target count equals the journal's rows_total; otherwise the
+/// sink's table is truncated and loaded again from row 0 (RESUMED ... restarted). The sink is not closed when a call
+/// raises; the caller's error path rolls back.</remarks>
+function PumpTableJournaled(const pSource: IRegenRowSource; const pSink: IRegenRowSink; const pLoad: TRgLoad;
+  pBatchRows: Integer; const pJournal: TProc<string, string>; const pResume: TRgTableJournal; out pSourceRows: Int64): Int64;
+
+/// <summary>Reads one table's load state back from journal text (SPEC-PIPEMOD 5.2 lines).</summary>
+/// <param name="pJournal">journal.txt text.</param>
+/// <param name="pTable">The table (exact name).</param>
+/// <returns>Begun / Done / the source count of the last TABLE-BEGIN / the last BATCH after it (Last.Batch = -1 none).</returns>
+/// <remarks>Pure. A TABLE-BEGIN starts the table again (row 0): it resets Done and Last. A RESUMED line changes nothing.</remarks>
+function JournalTableState(const pJournal, pTable: string): TRgTableJournal;  // dl:ok unused-public-symbol@8c5f -- REVIEWED 2026-12-05 v167 PIPEMOD-FB: the resume reader of SPEC-PIPEMOD 3.8; RegenBuildTests J2-J9 call it (outside the cli project); regen-build --resume (1.68) is its production caller
+
 implementation
 
 uses
@@ -202,7 +293,10 @@ uses
   System.Variants,
   System.Math,
   System.Generics.Collections,
-  System.Generics.Defaults;
+  System.Generics.Defaults,
+  DRagLint.PipeMod.Protocol,
+  DRagLint.PipeMod.Wire,
+  DRagLint.PipeMod.CsvText;
 
 const
   CRLF = #13#10;
@@ -219,6 +313,20 @@ const
   PLAN_KEY = 'plan=';
   HOST_MIN = 2; { 'C:' is a drive, 'host:' is a server }
   REFUSED_KEYS: array[0..2] of string = ('Server', 'Port', 'Protocol');
+  { the keys of the SPEC-PIPEMOD 5.2 journal lines (one word each: 'key=value') }
+  J_TABLE = 'table=';
+  J_SOURCE_ROWS = 'source_rows=';
+  J_COLUMNS = 'columns=';
+  J_ORDER_BY = 'order_by=';
+  J_BATCH_NO = 'batch=';
+  J_ROWS = 'rows=';
+  J_ROWS_TOTAL = 'rows_total=';
+  J_BATCHES = 'batches=';
+  J_CHAIN = 'chain=';
+  J_FROM_ROWS = 'from_rows=';
+  J_RESTARTED = 'restarted';
+  J_RESUMABLE_NO = 'resumable=no';
+  J_NONE = '-';
 
 { ---- SQL files ------------------------------------------------------------------------------------------------------ }
 
@@ -622,13 +730,25 @@ end;
 
 { REVFIX-165: the dropped-column CSV is the only copy of the data, so every type is written in one invariant form (never the
   locale's) and a type that cannot round-trip is refused instead of degraded. }
+{ 1.67 PIPEMOD-FB: a float in the data-module CSV dialect (DRagLint.PipeMod.CsvText): the shortest decimal that reads
+  back to the same bits, else the lossless C99 hex form (the RTL's own float text is not correctly rounded). 15
+  significant digits alone lost bits: 0.1 + 0.2 came back as 0.3, MaxDouble did not read back at all. }
+function RoundTripFloat(const pValue: Variant): string;
+var
+  VColumn: TPipeModColumn;
+begin
+  VColumn := Default(TPipeModColumn);
+  VColumn.Wire := if VarType(pValue) and varTypeMask = varSingle then pwF32 else pwF64;
+  Result := PmCsvFieldOf(VColumn, TPipeModValue.OfFloat(Double(pValue))).Text;
+end;
+
 function CsvText(const pValue: Variant): string;
 begin
   case VarType(pValue) and varTypeMask of
     varDate:
       Result := FormatDateTime(CSV_TIMESTAMP, VarToDateTime(pValue));
     varSingle, varDouble:
-      Result := FloatToStr(Double(pValue), TFormatSettings.Invariant);
+      Result := RoundTripFloat(pValue);
     varCurrency:
       Result := CurrToStr(Currency(pValue), TFormatSettings.Invariant);
   else
@@ -662,6 +782,134 @@ begin
     Result := pSink.CloseTable;
   finally
     pSource.CloseTable;
+  end;
+end;
+
+function TableBeginDetail(const pLoad: TRgLoad; pSourceRows: Int64; const pExtra: string): string;
+begin
+  Result := Format('%s%s %s%d %s%d %s%s', [J_TABLE, pLoad.Table, J_SOURCE_ROWS, pSourceRows, J_COLUMNS,
+    Length(LoadedColumns(pLoad)), J_ORDER_BY, if pLoad.OrderBy = nil then J_NONE else string.Join(',', pLoad.OrderBy)]) + pExtra;
+end;
+
+{ SPEC-PIPEMOD 3.8 steps 2-4: whether the interrupted table goes on mid-table; '' = yes, else why it starts again }
+function RestartReason(const pSink: IRegenRowSinkResumable; const pLoad: TRgLoad; const pResume: TRgTableJournal): string;
+var
+  VHeld: Int64;
+begin
+  if pLoad.OrderBy = nil then
+    Exit('the table has no key (no deterministic order)');
+  VHeld := pSink.CommittedRows(pLoad);
+  Result := if VHeld = pResume.Last.RowsTotal then '' else Format('the target holds %d row(s), the journal %d', [VHeld,
+    pResume.Last.RowsTotal]);
+end;
+
+function PumpTableJournaled(const pSource: IRegenRowSource; const pSink: IRegenRowSink; const pLoad: TRgLoad;
+  pBatchRows: Integer; const pJournal: TProc<string, string>; const pResume: TRgTableJournal; out pSourceRows: Int64): Int64;
+var
+  VSource: IRegenRowSourceResumable;
+  VSink: IRegenRowSinkResumable;
+  VMark: TRgBatchMark;
+  VBatch: TRgRowBatch;
+  VReason: string;
+  VResume: Boolean;
+  VStart: Int64;
+begin
+  VResume := pResume.Begun and not pResume.Done;
+  if not (Supports(pSource, IRegenRowSourceResumable, VSource) and Supports(pSink, IRegenRowSinkResumable, VSink)) then
+  begin
+    if VResume then
+      raise ERgBuildError.CreateFmt('%s: the row source or sink is not resumable -- discard the target and build again',
+        [pLoad.Table]);
+    pJournal(RG_J_TABLE_BEGIN, TableBeginDetail(pLoad, -1, ' ' + J_RESUMABLE_NO));
+    Exit(PumpTable(pSource, pSink, pLoad, pBatchRows, pSourceRows));
+  end;
+  VMark := Default(TRgBatchMark);
+  VMark.Batch := -1;
+  VReason := '';
+  if VResume then
+  begin
+    VReason := RestartReason(VSink, pLoad, pResume);
+    if VReason = '' then
+      VMark := pResume.Last;
+  end;
+  pSourceRows := VSource.OpenTableAt(pLoad, VMark.RowsTotal);
+  try
+    if VResume and (pSourceRows <> pResume.SourceRows) then
+      raise ERgBuildError.CreateFmt('%s: source changed since the interrupted run (%d row(s), then %d) -- discard the ' +
+        'target and build again', [pLoad.Table, pSourceRows, pResume.SourceRows]);
+    if VResume and (VReason <> '') then
+    begin
+      VSink.Truncate(pLoad);
+      pJournal(RG_J_RESUMED, J_TABLE + pLoad.Table + ' ' + J_RESTARTED + ' reason=' + VReason);
+    end
+    else if VResume then
+      pJournal(RG_J_RESUMED, Format('%s%s %s%d', [J_TABLE, pLoad.Table, J_FROM_ROWS, VMark.RowsTotal]));
+    if VMark.Batch < 0 then
+      pJournal(RG_J_TABLE_BEGIN, TableBeginDetail(pLoad, pSourceRows, ''));
+    VSink.OpenTableAt(pLoad, VMark);
+    VStart := VMark.RowsTotal;
+    VBatch := Default(TRgRowBatch);
+    while pSource.ReadBatch(Max(1, pBatchRows), VBatch) do
+      if Length(VBatch.Rows) > 0 then
+      begin
+        pSink.WriteBatch(VBatch);
+        Inc(VMark.Batch);
+        VMark.Rows := Length(VBatch.Rows);
+        Inc(VMark.RowsTotal, VMark.Rows);
+        VMark.Chain := VSink.Chain;
+        pJournal(RG_J_BATCH, Format('%s%s %s%d %s%d %s%d %s%s', [J_TABLE, pLoad.Table, J_BATCH_NO, VMark.Batch, J_ROWS,
+          VMark.Rows, J_ROWS_TOTAL, VMark.RowsTotal, J_CHAIN, if VMark.Chain = '' then J_NONE else VMark.Chain]));
+      end;
+    { the sink's own count of this session, on top of what the earlier run made durable }
+    Result := VStart + pSink.CloseTable;
+    if Result = pSourceRows then
+      pJournal(RG_J_TABLE_DONE, Format('%s%s %s%d %s%d %s%s', [J_TABLE, pLoad.Table, J_ROWS, Result, J_BATCHES,
+        VMark.Batch + 1, J_CHAIN, if VMark.Chain = '' then J_NONE else VMark.Chain]));
+  finally
+    pSource.CloseTable;
+  end;
+end;
+
+{ the value of 'key=' among the words of a journal line; '' when absent }
+function JournalValue(const pWords: TArray<string>; const pKey: string): string;
+begin
+  Result := '';
+  for var VWord in pWords do
+    if VWord.StartsWith(pKey) then
+      Exit(Copy(VWord, Length(pKey) + 1, MaxInt));
+end;
+
+function JournalTableState(const pJournal, pTable: string): TRgTableJournal;
+const
+  WORD_AT = 2; { 'yyyy-mm-dd hh:nn:ss WORD ...': the third word }
+begin
+  Result := Default(TRgTableJournal);
+  Result.Last.Batch := -1;
+  for var VLine in pJournal.Split([#10]) do
+  begin
+    var VWords := VLine.TrimRight([#13]).Split([' ']);
+    if (Length(VWords) <= WORD_AT) or (JournalValue(VWords, J_TABLE) <> pTable) then
+      Continue;
+    var VWord := VWords[WORD_AT];
+    if VWord = RG_J_TABLE_BEGIN then
+    begin
+      Result.Begun := True;
+      Result.Done := False;
+      Result.SourceRows := StrToInt64Def(JournalValue(VWords, J_SOURCE_ROWS), -1);
+      Result.Last := Default(TRgBatchMark);
+      Result.Last.Batch := -1;
+    end
+    else if VWord = RG_J_BATCH then
+    begin
+      Result.Last.Batch := StrToIntDef(JournalValue(VWords, J_BATCH_NO), -1);
+      Result.Last.Rows := StrToIntDef(JournalValue(VWords, J_ROWS), 0);
+      Result.Last.RowsTotal := StrToInt64Def(JournalValue(VWords, J_ROWS_TOTAL), 0);
+      Result.Last.Chain := JournalValue(VWords, J_CHAIN);
+      if Result.Last.Chain = J_NONE then
+        Result.Last.Chain := '';
+    end
+    else if VWord = RG_J_TABLE_DONE then
+      Result.Done := True;
   end;
 end;
 

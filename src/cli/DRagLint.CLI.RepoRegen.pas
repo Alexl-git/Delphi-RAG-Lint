@@ -39,6 +39,9 @@ type
     Apply: Boolean;
     /// <summary>--discard: regen-build deletes a target its plan's journal created.</summary>
     Discard: Boolean;
+    /// <summary>--via-modules (1.67, experimental): regen-build moves the rows through the data modules
+    /// (modules\dl-data-firebird.exe) with one durable batch per transaction and a BATCH journal line each.</summary>
+    ViaModules: Boolean;
   end;
 
 /// <summary>True for a sub-verb this unit runs that needs a repository (regen-plan).</summary>
@@ -105,7 +108,7 @@ function RunRepoRegenVerifyVerb: Integer;
 function RunRepoRegenBuild(const pArgs: TRegenArgs): Integer;  // dl:ok unused-public-symbol@482d -- REVIEWED 2026-12-02 v165 RG-B: public test seam: tests\fieldrepo\regen\build\RegenBuildTests.dpr calls it with an argument array; the verb calls it through RunRepoRegenBuildVerb
 
 /// <summary>`drag-lint repo regen-build --plan-dir DIR --target CONN [--source CONN] [--seed-dir D] [--apply | --discard]
-/// [--json]` (1.65; public since 1.67).</summary>
+/// [--via-modules] [--json]` (1.65; public since 1.67; --via-modules 1.67, experimental).</summary>
 /// <returns>As RunRepoRegenBuild.</returns>
 function RunRepoRegenBuildVerb: Integer;
 
@@ -198,7 +201,9 @@ begin
     else if SameText(pArgs[i], '--apply') then
       Result.Apply := True
     else if SameText(pArgs[i], '--discard') then
-      Result.Discard := True;
+      Result.Discard := True
+    else if SameText(pArgs[i], '--via-modules') then
+      Result.ViaModules := True;
     Inc(i);
   end;
 end;
@@ -412,7 +417,7 @@ var
 begin
   if (pArgs.PlanDir = '') or (pArgs.Target = '') then
     Exit(Refuse(SUB_BUILD, 'give --plan-dir <plan directory> --target "Database=<new local file>;..." [--source "..."] ' +
-      '[--seed-dir <folder>] [--apply | --discard]'));
+      '[--seed-dir <folder>] [--apply | --discard] [--via-modules]'));
   if pArgs.Discard then
   begin
     if pArgs.Apply then
@@ -431,6 +436,7 @@ begin
   VOptions.Target := pArgs.Target;
   VOptions.SeedDir := pArgs.SeedDir;
   VOptions.Apply := pArgs.Apply;
+  VOptions.ViaModules := pArgs.ViaModules;
   VJson := pArgs.Json;
   VResult := RunRegenBuild(VOptions,
     procedure(pLine: string)
@@ -439,9 +445,10 @@ begin
         Writeln(pLine);
     end);
   if VJson then
-    Writeln(Format('{"plan_hash": %s, "created": %s, "tables": %d, "verified": %s, "findings": %d, "failed": %s, "exit": %d}',
-      [JsonText(VResult.PlanHash), BoolToStr(VResult.Created, True).ToLower, Length(VResult.Tables),
-      BoolToStr(VResult.Verified, True).ToLower, Length(VResult.Verify.Items), JsonText(VResult.Failed), VResult.ExitCode]))
+    Writeln(Format('{"plan_hash": %s, "created": %s, "tables": %d, "verified": %s, "findings": %d, "failed": %s, ' +
+      '"via_modules": %s, "exit": %d}', [JsonText(VResult.PlanHash), BoolToStr(VResult.Created, True).ToLower,
+      Length(VResult.Tables), BoolToStr(VResult.Verified, True).ToLower, Length(VResult.Verify.Items),
+      JsonText(VResult.Failed), BoolToStr(pArgs.ViaModules, True).ToLower, VResult.ExitCode]))
   else if VResult.ExitCode = EXIT_REFUSED then
     Writeln(ErrOutput, 'repo ', SUB_BUILD, ': ', VResult.Failed)
   else if pArgs.Apply and VResult.Verified and (VResult.ExitCode = EXIT_OK) and (pArgs.Source <> '') then

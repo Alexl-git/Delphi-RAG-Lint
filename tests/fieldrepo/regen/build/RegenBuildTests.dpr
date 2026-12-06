@@ -52,7 +52,12 @@ uses
   DRagLint.FieldRepo.RegenVerifyFb in '..\..\..\..\src\sql\DRagLint.FieldRepo.RegenVerifyFb.pas',
   DRagLint.FieldRepo.RegenBuild in '..\..\..\..\src\sql\DRagLint.FieldRepo.RegenBuild.pas',
   DRagLint.FieldRepo.RegenBuildFb in '..\..\..\..\src\sql\DRagLint.FieldRepo.RegenBuildFb.pas',
-  DRagLint.CLI.RepoRegen in '..\..\..\..\src\cli\DRagLint.CLI.RepoRegen.pas';
+  DRagLint.CLI.RepoRegen in '..\..\..\..\src\cli\DRagLint.CLI.RepoRegen.pas',
+  DRagLint.PipeMod.RegenAdapter in '..\..\..\..\src\sql\DRagLint.PipeMod.RegenAdapter.pas',
+  DRagLint.PipeMod.Protocol in '..\..\..\..\src\pipemod\DRagLint.PipeMod.Protocol.pas',
+  DRagLint.PipeMod.Wire in '..\..\..\..\src\pipemod\DRagLint.PipeMod.Wire.pas',
+  DRagLint.PipeMod.CsvText in '..\..\..\..\src\pipemod\DRagLint.PipeMod.CsvText.pas',
+  PipeMod.Firebird.Driver in '..\..\..\..\src\tools\data-modules\firebird\PipeMod.Firebird.Driver.pas';
 
 const
   SEQ_SOURCE = 12;
@@ -75,6 +80,7 @@ var
   GDir: string;
   GFbLink: TFDPhysFBDriverLink;
   GLog: TStringList;
+  GViaModules: string;
 
 procedure Check(const pName: string; pOk: Boolean; const pDetail: string = '');
 begin
@@ -213,6 +219,151 @@ begin
   Result := FInner.CloseTable;
 end;
 
+{ ---- fakes for the journaled pump (1.67 PIPEMOD-FB, SPEC-PIPEMOD 3.8): rows 1..N in key order, a per-batch durable sink ---- }
+
+type
+  TJSource = class(TInterfacedObject, IRegenRowSource, IRegenRowSourceResumable)
+  public
+    Total, Next: Integer;
+    Skipped: Int64;
+    constructor Create(pTotal: Integer);
+    procedure BeginLoad;
+    function OpenTable(const pLoad: TRgLoad): Int64;
+    function OpenTableAt(const pLoad: TRgLoad; pSkipRows: Int64): Int64;
+    function ReadBatch(pMax: Integer; var pBatch: TRgRowBatch): Boolean;
+    procedure CloseTable;
+    procedure EndLoad;
+  end;
+
+  { CrashBefore = batch number whose WriteBatch raises before writing (-1 = never); LoseAckAt = batch number whose rows
+    are made durable and THEN the call raises (the ack lost in a crash) }
+  TJSink = class(TInterfacedObject, IRegenRowSink, IRegenRowSinkResumable)
+  public
+    Store: TArray<Integer>;
+    Session, NextBatch, CrashBefore, LoseAckAt, Truncated: Integer;
+    FromBatch: Integer;
+    constructor Create;
+    procedure OpenTable(const pLoad: TRgLoad);
+    procedure OpenTableAt(const pLoad: TRgLoad; const pFrom: TRgBatchMark);
+    procedure WriteBatch(const pBatch: TRgRowBatch);
+    function CloseTable: Int64;
+    function CommittedRows(const pLoad: TRgLoad): Int64;
+    procedure Truncate(const pLoad: TRgLoad);
+    function Chain: string;
+  end;
+
+constructor TJSource.Create(pTotal: Integer);
+begin
+  inherited Create;
+  Total := pTotal;
+end;
+
+procedure TJSource.BeginLoad;
+begin
+end;
+
+function TJSource.OpenTable(const pLoad: TRgLoad): Int64;
+begin
+  Result := OpenTableAt(pLoad, 0);
+end;
+
+function TJSource.OpenTableAt(const pLoad: TRgLoad; pSkipRows: Int64): Int64;
+begin
+  Skipped := pSkipRows;
+  Next := pSkipRows + 1;
+  Result := Total;
+end;
+
+function TJSource.ReadBatch(pMax: Integer; var pBatch: TRgRowBatch): Boolean;
+begin
+  pBatch.Types := [ftInteger];
+  pBatch.Rows := nil;
+  while (Next <= Total) and (Length(pBatch.Rows) < pMax) do
+  begin
+    pBatch.Rows := pBatch.Rows + [[Variant(Next)]];
+    Inc(Next);
+  end;
+  Result := Length(pBatch.Rows) > 0;
+end;
+
+procedure TJSource.CloseTable;
+begin
+end;
+
+procedure TJSource.EndLoad;
+begin
+end;
+
+constructor TJSink.Create;
+begin
+  inherited Create;
+  CrashBefore := -1;
+  LoseAckAt := -1;
+  FromBatch := -2;
+end;
+
+procedure TJSink.OpenTable(const pLoad: TRgLoad);
+var
+  vFresh: TRgBatchMark;
+begin
+  vFresh := Default(TRgBatchMark);
+  vFresh.Batch := -1;
+  OpenTableAt(pLoad, vFresh);
+end;
+
+procedure TJSink.OpenTableAt(const pLoad: TRgLoad; const pFrom: TRgBatchMark);
+begin
+  FromBatch := pFrom.Batch;
+  NextBatch := pFrom.Batch + 1;
+  Session := 0;
+end;
+
+procedure TJSink.WriteBatch(const pBatch: TRgRowBatch);
+begin
+  if NextBatch = CrashBefore then
+    raise Exception.Create('crash before batch ' + IntToStr(NextBatch));
+  for var vRow in pBatch.Rows do
+    Store := Store + [Integer(vRow[0])];
+  Inc(Session, Length(pBatch.Rows));
+  Inc(NextBatch);
+  if NextBatch - 1 = LoseAckAt then
+    raise Exception.Create('ack of batch ' + IntToStr(NextBatch - 1) + ' lost');
+end;
+
+function TJSink.CloseTable: Int64;
+begin
+  Result := Session;
+end;
+
+function TJSink.CommittedRows(const pLoad: TRgLoad): Int64;
+begin
+  Result := Length(Store);
+end;
+
+procedure TJSink.Truncate(const pLoad: TRgLoad);
+begin
+  Store := nil;
+  Inc(Truncated);
+end;
+
+function TJSink.Chain: string;
+var
+  vSum: Int64;
+begin
+  vSum := 0;
+  for var vValue in Store do
+    vSum := vSum * 31 + vValue;
+  Result := 'c' + IntToStr(vSum);
+end;
+
+{ the rows 1..N exactly once, in order }
+function StoreIsOneToN(const pStore: TArray<Integer>; pN: Integer): Boolean;
+begin
+  Result := Length(pStore) = pN;
+  for var i := 0 to High(pStore) do
+    Result := Result and (pStore[i] = i + 1);
+end;
+
 { ---- P: pure ---------------------------------------------------------------------------------------------------------- }
 
 procedure TestPure;
@@ -315,6 +466,183 @@ begin
   VWritten := PumpTable(TFakeSource.Create, VSinkRef, VLoads[0], PUMP_BATCH, VSourceRows);
   Check('P20 the pump moves 5 rows in batches of 2 (3 batches) and reports the source count', (VWritten = PUMP_ROWS)
     and (VSourceRows = PUMP_ROWS) and (VSink.Batches = PUMP_BATCHES), Format('written=%d batches=%d', [VWritten, VSink.Batches]));
+  { 1.67 PIPEMOD-FB (finding of PIPEMOD-CORE): the dropped-column CSV is the only copy of the data -- a double must read
+    back to the same bits (15 significant digits did not: 0.1 + 0.2 came back as 0.3) }
+  VJournal := '';
+  for var VDouble in TArray<Double>.Create(Double(0.1) + Double(0.2), 1 / 3, 1E300 / 7, 123456789.12345678,
+    -1.7976931348623157E308, 0.5) do
+  begin
+    var VField := CsvField(VDouble);
+    var VCsv := Default(TPipeModCsvField);
+    VCsv.Text := VField.DeQuotedString('"');
+    var VColumn := Default(TPipeModColumn);
+    VColumn.Wire := pwF64;
+    var VBack: Double := 0;
+    try
+      VBack := PmValueOfCsv(VColumn, VCsv).AsFloat; { the dialect's own reader: decimal or C99 hex }
+    except
+      on E: Exception do
+        VJournal := VJournal + '(' + E.Message + ') ';
+    end;
+    if not CompareMem(@VBack, @VDouble, SizeOf(Double)) then
+      VJournal := VJournal + VField + ' ';
+  end;
+  Check('P21 CsvField writes a double so that it reads back to the same value (shortest round-trip form)', VJournal = '',
+    'not round-tripped: ' + VJournal);
+  Check('P22 ... and still in the short form where 15 digits are exact (0.5 -> "0.5", 0.1 -> "0.1")',
+    (CsvField(Double(0.5)) = '"0.5"') and (CsvField(Double(0.1)) = '"0.1"'), CsvField(Double(0.1)));
+end;
+
+{ ---- J: the journaled pump and its resume (1.67 PIPEMOD-FB, SPEC-PIPEMOD 3.8 / 5.2) ------------------------------------ }
+
+procedure TestJournaled;
+const
+  J_ROWS = 5;
+  J_BATCH = 2;
+var
+  vJournal: TStringList;
+  vLoad, vNoKey: TRgLoad;
+  vSource: TJSource;
+  vSink: TJSink;
+  vSourceRef: IRegenRowSource;
+  vSinkRef: IRegenRowSink;
+  vRows, vWritten: Int64;
+  vState: TRgTableJournal;
+  vAppend: TProc<string, string>;
+  vFailed: Boolean;
+begin
+  vJournal := TStringList.Create;
+  try
+    vAppend :=
+      procedure(pWord, pDetail: string)
+      begin
+        vJournal.Add(JournalLine(Now, pWord, pDetail));
+      end;
+    vLoad := Default(TRgLoad);
+    vLoad.Table := 'T';
+    vLoad.From := RG_FROM_SOURCE;
+    vLoad.OrderBy := ['ID'];
+    vLoad.Columns := [Default(TRgLoadColumn)];
+    vLoad.Columns[0].Name := 'ID';
+    vLoad.Columns[0].Expression := '"ID"';
+    vNoKey := vLoad;
+    vNoKey.OrderBy := nil;
+    Check('J1 RG_BATCH_ROWS is 1000 (R5: fixed batches, default 1000 rows)', RG_BATCH_ROWS = 1000);
+
+    { a fresh journaled load: TABLE-BEGIN, one BATCH per durable batch, TABLE-DONE }
+    vSource := TJSource.Create(J_ROWS);
+    vSourceRef := vSource;
+    vSink := TJSink.Create;
+    vSinkRef := vSink;
+    vWritten := PumpTableJournaled(vSourceRef, vSinkRef, vLoad, J_BATCH, vAppend, Default(TRgTableJournal), vRows);
+    vState := JournalTableState(vJournal.Text, 'T');
+    Check('J2 a fresh journaled load writes 5 rows, 3 BATCH lines (rows_total 2, 4, 5) and TABLE-DONE', (vWritten = J_ROWS)
+      and (vRows = J_ROWS) and StoreIsOneToN(vSink.Store, J_ROWS) and vJournal.Text.Contains(' BATCH table=T batch=2 rows=1 rows_total=5 ')
+      and vState.Begun and vState.Done and (vState.SourceRows = J_ROWS) and (vState.Last.Batch = 2) and (vState.Last.RowsTotal = J_ROWS)
+      and (vState.Last.Chain = vSink.Chain), vJournal.Text);
+
+    { not resumable (the 1.65 fakes): plain PumpTable + "resumable=no", no BATCH line }
+    vJournal.Clear;
+    vWritten := PumpTableJournaled(TFakeSource.Create, TFakeSink.Create, vLoad, J_BATCH, vAppend, Default(TRgTableJournal), vRows);
+    Check('J3 without the resumable interfaces: PumpTable, TABLE-BEGIN says resumable=no, no BATCH line', (vWritten = PUMP_ROWS)
+      and vJournal.Text.Contains('resumable=no') and not vJournal.Text.Contains(' BATCH '), vJournal.Text);
+
+    { crash before batch 1: batch 0 is durable and journaled; the resume skips 2 source rows and continues at batch 1 }
+    vJournal.Clear;
+    vSource := TJSource.Create(J_ROWS);
+    vSourceRef := vSource;
+    vSink := TJSink.Create;
+    vSinkRef := vSink;
+    vSink.CrashBefore := 1;
+    vFailed := False;
+    try
+      PumpTableJournaled(vSourceRef, vSinkRef, vLoad, J_BATCH, vAppend, Default(TRgTableJournal), vRows);
+    except
+      vFailed := True;
+    end;
+    vState := JournalTableState(vJournal.Text, 'T');
+    Check('J4a the crash leaves batch 0 journaled, the table not done', vFailed and vState.Begun and not vState.Done
+      and (vState.Last.Batch = 0) and (vState.Last.RowsTotal = J_BATCH), vJournal.Text);
+    vSink.CrashBefore := -1;
+    vSource := TJSource.Create(J_ROWS);
+    vSourceRef := vSource;
+    vWritten := PumpTableJournaled(vSourceRef, vSinkRef, vLoad, J_BATCH, vAppend, vState, vRows);
+    Check('J4 the resume continues from row 2 at batch 1: the target holds rows 1..5 exactly once', (vWritten = J_ROWS)
+      and (vSource.Skipped = J_BATCH) and (vSink.FromBatch = 0) and (vSink.Truncated = 0) and StoreIsOneToN(vSink.Store, J_ROWS)
+      and vJournal.Text.Contains(' RESUMED table=T from_rows=2') and JournalTableState(vJournal.Text, 'T').Done,
+      Format('written=%d skipped=%d from=%d store=%d', [vWritten, vSource.Skipped, vSink.FromBatch, Length(vSink.Store)]));
+
+    { the lost ack: batch 1 is durable, the journal says batch 0 -> counts differ -> truncate + reload from row 0 }
+    vJournal.Clear;
+    vSink := TJSink.Create;
+    vSinkRef := vSink;
+    vSink.LoseAckAt := 1;
+    try
+      PumpTableJournaled(TJSource.Create(J_ROWS), vSinkRef, vLoad, J_BATCH, vAppend, Default(TRgTableJournal), vRows);
+    except
+      { expected }
+    end;
+    vState := JournalTableState(vJournal.Text, 'T');
+    vSink.LoseAckAt := -1;
+    vSource := TJSource.Create(J_ROWS);
+    vSourceRef := vSource;
+    vWritten := PumpTableJournaled(vSourceRef, vSinkRef, vLoad, J_BATCH, vAppend, vState, vRows);
+    Check('J5 a lost ack (target 4 rows, journal 2): truncate and reload from row 0, rows 1..5 exactly once', (vState.Last.RowsTotal = J_BATCH)
+      and (vWritten = J_ROWS) and (vSink.Truncated = 1) and (vSource.Skipped = 0) and StoreIsOneToN(vSink.Store, J_ROWS)
+      and vJournal.Text.Contains(' RESUMED table=T restarted'), vJournal.Text);
+
+    { a table without a key is never resumed mid-table }
+    vJournal.Clear;
+    vSink := TJSink.Create;
+    vSinkRef := vSink;
+    vSink.CrashBefore := 1;
+    try
+      PumpTableJournaled(TJSource.Create(J_ROWS), vSinkRef, vNoKey, J_BATCH, vAppend, Default(TRgTableJournal), vRows);
+    except
+      { expected }
+    end;
+    vSink.CrashBefore := -1;
+    vSource := TJSource.Create(J_ROWS);
+    vSourceRef := vSource;
+    vWritten := PumpTableJournaled(vSourceRef, vSinkRef, vNoKey, J_BATCH, vAppend, JournalTableState(vJournal.Text, 'T'), vRows);
+    Check('J6 a table without a key restarts from row 0 (truncate), never mid-table', (vWritten = J_ROWS) and (vSink.Truncated = 1)
+      and (vSource.Skipped = 0) and StoreIsOneToN(vSink.Store, J_ROWS), vJournal.Text);
+
+    { the source changed since the interrupted run: refused by name }
+    vJournal.Clear;
+    vSink := TJSink.Create;
+    vSinkRef := vSink;
+    vSink.CrashBefore := 1;
+    try
+      PumpTableJournaled(TJSource.Create(J_ROWS), vSinkRef, vLoad, J_BATCH, vAppend, Default(TRgTableJournal), vRows);
+    except
+      { expected }
+    end;
+    vSink.CrashBefore := -1;
+    vFailed := False;
+    try
+      PumpTableJournaled(TJSource.Create(J_ROWS + 1), vSinkRef, vLoad, J_BATCH, vAppend, JournalTableState(vJournal.Text, 'T'), vRows);
+    except
+      on E: ERgBuildError do
+        vFailed := E.Message.Contains('source changed since the interrupted run');
+    end;
+    Check('J7 a source whose count changed since the interrupted run is refused, nothing more written', vFailed
+      and (Length(vSink.Store) = J_BATCH));
+
+    { a resume over a sink that is not resumable is refused }
+    vFailed := False;
+    try
+      PumpTableJournaled(TJSource.Create(J_ROWS), TFakeSink.Create, vLoad, J_BATCH, vAppend, JournalTableState(vJournal.Text, 'T'), vRows);
+    except
+      on E: ERgBuildError do
+        vFailed := E.Message.Contains('not resumable');
+    end;
+    Check('J8 a resume through a row sink that is not resumable is refused', vFailed);
+    vState := JournalTableState(JournalLine(Now, RG_J_TABLE_BEGIN, 'table=OTHER source_rows=9 columns=1 order_by=ID'), 'T');
+    Check('J9 another table''s lines do not count', not vState.Begun and (vState.Last.Batch = -1));
+  finally
+    vJournal.Free;
+  end;
 end;
 
 { ---- L: live --------------------------------------------------------------------------------------------------------- }
@@ -394,6 +722,43 @@ begin
   vOptions.SeedDir := pSeedDir;
   vOptions.Apply := pApply;
   vOptions.WrapSink := pWrap;
+  { 1.67 PIPEMOD-FB: DL_TEST_VIA_MODULES = 'thread' (the Firebird driver in-process, the real protocol over pipes) or the
+    path of dl-data-firebird.exe (out of process): every live check runs again through the data modules }
+  if GViaModules <> '' then
+  begin
+    vOptions.ViaModules := True;
+    vOptions.ModuleLink :=
+      function(const pKind: string): IPipeModLink
+      begin
+        if pKind <> PM_KIND_FIREBIRD then
+          Result := nil
+        else if GViaModules = 'thread' then
+          Result := PmThreadLink(FirebirdDriverFactory(), nil)
+        else
+          Result := PmProcessLink(GViaModules, pKind, nil);
+      end;
+  end;
+  GLog.Clear;
+  Result := RunRegenBuild(vOptions,
+    procedure(pLine: string)
+    begin
+      GLog.Add(pLine);
+    end);
+end;
+
+{ the parsed CLI flags as the verb maps them, WITHOUT the test's module link (so module discovery itself is tested) }
+function RunRepoRegenBuildArgs(const pArgs: TArray<string>): TRgBuildResult;
+var
+  vArgs: TRegenArgs;
+  vOptions: TRgBuildOptions;
+begin
+  vArgs := ParseRegenArgs(pArgs);
+  vOptions := Default(TRgBuildOptions);
+  vOptions.PlanDir := vArgs.PlanDir;
+  vOptions.Source := vArgs.Source;
+  vOptions.Target := vArgs.Target;
+  vOptions.Apply := vArgs.Apply;
+  vOptions.ViaModules := vArgs.ViaModules;
   GLog.Clear;
   Result := RunRegenBuild(vOptions,
     procedure(pLine: string)
@@ -473,6 +838,10 @@ begin
   vLoads := ParseBuildLoads(TFile.ReadAllText(TPath.Combine(vPlan, RG_FILE_LOAD)));
 
   vTarget := TPath.Combine(GDir, 'target.fdb');
+  vResult := RunRepoRegenBuildArgs(['--plan-dir', vPlan, '--source', Conn(vSource), '--target', Conn(vTarget), '--via-modules']);
+  Check('LVM0 --via-modules with no dl-data-firebird.exe beside the engine: refused by name (2), nothing created',
+    (vResult.ExitCode = EXIT_REFUSED) and vResult.Failed.Contains('dl-data-firebird.exe is not installed')
+    and not TFile.Exists(vTarget), vResult.Failed);
   vResult := Build(vPlan, Conn(vSource), Conn(vTarget), False);
   Check('L2 dry run: exit 0, no target, no journal, the steps listed', (vResult.ExitCode = EXIT_OK) and not TFile.Exists(vTarget)
     and (Journal(vPlan) = '') and GLog.Text.Contains('DRY RUN') and GLog.Text.Contains('step 20-tables.sql'), GLog.Text);
@@ -491,6 +860,18 @@ begin
   for var vTable in vResult.Tables do
     vSame := vSame and (vTable.Written = vTable.SourceRows) and (vTable.Written = vTable.PlanRows);
   Check('L5 the build reports written = snapshot = plan for each of 7 tables', vSame);
+  if GViaModules <> '' then
+  begin
+    vText := Journal(vPlan);
+    Check('LVM1 --via-modules: the journal names both modules (MODULE role=sink / role=source kind=firebird)',
+      vText.Contains(' MODULE role=sink kind=firebird ') and vText.Contains(' MODULE role=source kind=firebird '), vText);
+    vSame := True;
+    for var vLoad in vLoads do
+      if (vLoad.From = RG_FROM_SOURCE) and (vLoad.ExpectedRows > 0) then
+        vSame := vSame and vText.Contains(' BATCH table=' + vLoad.Table + ' batch=0 ') and
+          vText.Contains(' TABLE-DONE table=' + vLoad.Table + ' rows=' + IntToStr(vLoad.ExpectedRows) + ' ');
+    Check('LVM2 --via-modules: every loaded table has a BATCH line and a TABLE-DONE line with its row count', vSame, vText);
+  end;
   Check('L6 sequence G_ORD = the source value', ScalarOf(vTarget, 'SELECT GEN_ID(G_ORD, 0) FROM RDB$DATABASE') = SEQ_SOURCE);
   vOther := TPath.Combine(GDir, 'target-copy.fdb');
   TFile.Copy(vTarget, vOther);
@@ -696,15 +1077,21 @@ begin
   Check('C4 regen-build without --target is refused (2)', RunRepoRegenBuild(ParseRegenArgs(['--plan-dir', 'P'])) = EXIT_REFUSED);
   Check('C5 --discard with --apply is refused (2)', RunRepoRegenBuild(ParseRegenArgs(['--plan-dir', 'P', '--target', 'T',
     '--discard', '--apply'])) = EXIT_REFUSED);
+  Check('C6 --via-modules parses (1.67 PIPEMOD-FB); off by default', ParseRegenArgs(['--via-modules', '--apply']).ViaModules
+    and not vArgs.ViaModules);
 end;
 
 begin
   GDir := TPath.Combine(TPath.GetTempPath, 'drag-lint-regenbuild-' + TGUID.NewGuid.ToString);
   TDirectory.CreateDirectory(GDir);
+  GViaModules := GetEnvironmentVariable('DL_TEST_VIA_MODULES');
+  if GViaModules <> '' then
+    Writeln('INFO the live section runs --via-modules: ', GViaModules);
   GLog := TStringList.Create;
   try
     try
       TestPure;
+      TestJournaled;
       TestCliArgs;
       TestLive;
     except
