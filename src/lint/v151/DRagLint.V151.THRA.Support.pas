@@ -1650,7 +1650,7 @@ procedure ThrCheckLoopWithoutTerminated(const AScan: TThrScan; const APath: stri
   end;
 
 var
-  Idx, Sub, Cand, Caller, K, C: Integer;
+  Idx, Sub, Cand, Caller, K: Integer;
   Cls: TThrClass;
   Included: TList<Integer>;
   Changed, External, HasCaller, OnlyIncluded, IsPrivate: Boolean;
@@ -1704,9 +1704,9 @@ begin
           end;
         end;
       end;
-      for C:= 0 to Included.Count - 1 do
+      for var LItem in Included do
       begin
-        Sub:= Included[C];
+        Sub:= LItem;
         CheckLoops(AScan.Routines[Sub].BodyBeg + 1, AScan.Routines[Sub].BodyEnd - 1);
       end;
     finally

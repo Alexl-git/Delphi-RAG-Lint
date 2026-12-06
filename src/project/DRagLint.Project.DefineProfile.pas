@@ -256,7 +256,7 @@ const
 
 function NormPlatform(const APlatform: string): string;
 begin
-  if SameText(APlatform, 'Win32') then Result := 'Win32' else Result := DEFAULT_PLATFORM;
+  Result := if SameText(APlatform, 'Win32') then 'Win32' else DEFAULT_PLATFORM;
 end;
 
 function ReadTextSafe(const APath: string): string;
@@ -274,7 +274,7 @@ var
   M: TMatch;
 begin
   M := TRegEx.Match(AText, APattern, [roIgnoreCase]);
-  if M.Success then Result := Trim(M.Groups[1].Value) else Result := '';
+  Result := if M.Success then Trim(M.Groups[1].Value) else '';
 end;
 
 function ReadDprojActiveSelection(const ADproj: string; out APlatform, AConfig: string): Boolean;

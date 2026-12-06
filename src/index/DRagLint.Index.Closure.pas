@@ -1304,8 +1304,7 @@ begin
   for M in Matches do
   begin
     RefPath:= M.Groups[1].Value;
-    if not TPath.IsPathRooted(RefPath) then Resolved:= TPath.GetFullPath(TPath.Combine(ABaseDir, RefPath))
-    else Resolved:= TPath.GetFullPath(RefPath);
+    Resolved:= if not TPath.IsPathRooted(RefPath) then TPath.GetFullPath(TPath.Combine(ABaseDir, RefPath)) else TPath.GetFullPath(RefPath);
     AFiles.Add(Resolved);
   end;
 end;
@@ -1893,9 +1892,9 @@ begin
     if Ext = '.dproj' then SeedListedRefs;
 
     // .dpr / sibling .dpr for .dproj: seed from parsed uses clause
-    for var I:= 0 to UnitNames.Count - 1 do
+    for var LItem in UnitNames do
     begin
-      var UN:= UnitNames[I];
+      var UN:= LItem;
       ResolvedFile:= BoundFile(UN);
 
       if ResolvedFile = '' then ResolvedFile:= FindUnitFileOnce(UN);

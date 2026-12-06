@@ -5259,10 +5259,10 @@ begin
         // The name list itself (DRagLint.Core.Model.IsCompilerIntrinsic) is
         // deliberately restricted to names virtually never user-defined, which
         // is why Copy / Insert / Delete are absent from it.
-        for var K:= 0 to CallSet.Count - 1 do
-          if (ResolvedLeaves.IndexOf(CallSet[K]) < 0) and (not SameText(CallSet[K], ASym.Name))
-             and (not IsCompilerIntrinsic(CallSet[K])) then
-            FinalSet.Add(CallSet[K]);
+        for var LItem in CallSet do
+          if (ResolvedLeaves.IndexOf(LItem) < 0) and (not SameText(LItem, ASym.Name))
+             and (not IsCompilerIntrinsic(LItem)) then
+            FinalSet.Add(LItem);
       finally
         CallSet.Free;
       end;
@@ -5697,8 +5697,8 @@ begin
       // Callees first, then siblings; each category sorted, so the whole list is
       // still deterministic and therefore still idempotent across re-runs.
       var Merged: TArray<string>:= nil;
-      for var C:= 0 to CalleeSet.Count - 1 do Merged:= Merged + [CalleeSet[C]];
-      for var S:= 0 to SiblingSet.Count - 1 do Merged:= Merged + [SiblingSet[S]];
+      for var LItem in CalleeSet do Merged:= Merged + [LItem];
+      for var LItem in SiblingSet do Merged:= Merged + [LItem];
       var ShownS: Integer:= Min(Length(Merged), SEEALSO_CAP);
       SetLength(Result.SeeAlso, ShownS);
       for var S:= 0 to ShownS - 1 do Result.SeeAlso[S]:= Merged[S];

@@ -1183,8 +1183,7 @@ var
 begin
   // If the caller supplies a "db" argument, open a per-call store.
   // Otherwise fall back to the session-level FStore.
-  if AArgs <> nil then DbVal:= AArgs.GetValue('db')
-  else DbVal:= nil;
+  DbVal:= if AArgs <> nil then AArgs.GetValue('db') else nil;
   if DbVal <> nil then
   begin
     DbPath:= DbVal.Value;
@@ -1425,7 +1424,7 @@ function TMCPServer.FormatDocAsJson(const AQName: string; const ADoc: TParsedDoc
 var
   DepStr: string;
 begin
-  if ADoc.Deprecated then DepStr:= 'true' else DepStr:= 'false';
+  DepStr:= if ADoc.Deprecated then 'true' else 'false';
   // v(ADP3 T1) review fix (finding 1): strip the ownership marker before it
   // reaches this MCP-facing JSON -- see TDocRegions.StripForDisplay's own
   // comment; ADoc.Summary/ReturnsText/ParamsJsonRaw themselves must keep
@@ -1455,8 +1454,7 @@ begin
   SetLength(Parts, Length(ASymbols));
   for I:= 0 to High(ASymbols) do
   begin
-    if AStore <> nil then FilePath:= AStore.GetFilePath(ASymbols[I].FileId)
-    else FilePath:= '';
+    FilePath:= if AStore <> nil then AStore.GetFilePath(ASymbols[I].FileId) else '';
     Parts[I]:= '{"qname":"' + JsonEscape(ASymbols[I].QualifiedName) + '"' + ',"kind":"' + JsonEscape(ASymbols[I].Kind.ToText) + '"' + ',"file":"' + JsonEscape(FilePath) + '"' +
     ',"line":' + IntToStr(ASymbols[I].StartLine) + '}';
   end;
@@ -1481,8 +1479,7 @@ begin
   SetLength(Parts, Length(ARefs));
   for I:= 0 to High(ARefs) do
   begin
-    if Store <> nil then FilePath:= Store.GetFilePath(ARefs[I].FileId)
-    else FilePath:= '';
+    FilePath:= if Store <> nil then Store.GetFilePath(ARefs[I].FileId) else '';
     Parts[I]:= '{"file":"' + JsonEscape(FilePath) + '"' + ',"line":' + IntToStr(ARefs[I].StartLine) + ',"col":' + IntToStr(ARefs[I].StartCol) +
     ',"context":"' + JsonEscape(ARefs[I].ContextText) + '"' + '}';
   end;
@@ -1612,8 +1609,7 @@ begin
   end;
   ToolName:= AParams.GetValue('name').Value;
   var ArgsVal:= AParams.GetValue('arguments');
-  if ArgsVal is TJSONObject then Args:= TJSONObject(ArgsVal)
-  else Args:= TJSONObject.Create;
+  Args:= if ArgsVal is TJSONObject then TJSONObject(ArgsVal) else TJSONObject.Create;
   try
     if ToolName = 'find_symbol' then
     begin
@@ -2169,7 +2165,7 @@ begin
           end;
         end;
         var RenAppliedStr: string;
-        if RenApplied then RenAppliedStr:= 'true' else RenAppliedStr:= 'false';
+        RenAppliedStr:= if RenApplied then 'true' else 'false';
         { W5-D: form files rename leaves alone (binary / unindexed .dfm) are reported, never refused }
         var RenSkipped: string:= '';
         for var RenNote: string in TRenameRefactoring.SkippedDfmNotes(RenStore, RenQName) do
@@ -2300,8 +2296,7 @@ begin
       if Msg.GetValue('method') <> nil then Method:= Msg.GetValue('method').Value;
       Id:= Msg.GetValue('id');
       var ParamsVal:= Msg.GetValue('params');
-      if ParamsVal is TJSONObject then Params:= TJSONObject(ParamsVal)
-      else Params:= nil;
+      Params:= if ParamsVal is TJSONObject then TJSONObject(ParamsVal) else nil;
 
       if Method = 'initialize' then HandleInitialize(Id)
       else if (Method = 'initialized') or (Method = 'notifications/initialized') then

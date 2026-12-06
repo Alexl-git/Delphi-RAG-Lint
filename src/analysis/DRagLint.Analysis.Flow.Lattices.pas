@@ -2156,8 +2156,8 @@ begin
         ApplyWithRecordEntity(It, FSrc, FVars, Reads, CallDefs, FIsRecordMethodDef); { B-14: `with Rec do` }
         { a var passed to a call (or @x) may be a var/out param the callee assigns
           (e.g. SetLength(Result,..)); treat as assigned to suppress the finding }
-        for J := 0 to CallDefs.Count - 1 do begin Result.Must[CallDefs[J]] := True;
-        Result.May[CallDefs[J]] := True; end;
+        for var LItem in CallDefs do begin Result.Must[LItem] := True;
+        Result.May[LItem] := True; end;
         { `exit(v)` assigns Result. IsValuedExit rather than a local test: this
           site used to ask for NodeType = 'exprCall', but a CFG block stores the
           STATEMENT node, so it never fired -- see the remarks on IsValuedExit. }
@@ -2298,9 +2298,9 @@ begin
     frees a different object each pass. False, where definite-assignment
     writes True -- same fact, opposite polarity. }
   ApplyEntryDefs(ABlock, FVars, Result.Must, Result.May, False);
-  for I := 0 to ABlock.Items.Count - 1 do
+  for var LItem in ABlock.Items do
   begin
-    It := ABlock.Items[I];
+    It := LItem;
     if It.Opaque then Continue; { with-body: conservative, state unchanged }
     FreedV := DetectFreedVarKind(It.Node, FSrc, FVars, Kind);
     if FreedV >= 0 then
@@ -2407,7 +2407,7 @@ begin
         CollectReadsAndCallDefs(It.Node, FSrc, FVars, Reads, CallDefs);
         { for liveness a call argument IS a use (callee may read it) }
         for J := 0 to Reads.Count - 1 do Result[Reads[J]] := True;
-        for J := 0 to CallDefs.Count - 1 do Result[CallDefs[J]] := True;
+        for var LItem in CallDefs do Result[LItem] := True;
       end;
     end;
   finally Reads.Free;

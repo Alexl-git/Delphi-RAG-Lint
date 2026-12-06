@@ -410,8 +410,7 @@ begin
     Result:= '';
     Exit;
   end;
-  if TPath.IsPathRooted(AToken) then Result:= TPath.GetFullPath(AToken)
-  else Result:= TPath.GetFullPath(TPath.Combine(ABaseDir, AToken));
+  Result:= if TPath.IsPathRooted(AToken) then TPath.GetFullPath(AToken) else TPath.GetFullPath(TPath.Combine(ABaseDir, AToken));
 end;
 
 function TProjectReconciler.UnderLibraryRoot(const AFile: string): Boolean;
@@ -544,8 +543,7 @@ begin
       // No `in 'path'` -- look for <UnitName>.pas in the project dir.
       FileName:= UName + '.pas';
       Resolved:= TPath.Combine(BaseDir, FileName);
-      if TFile.Exists(Resolved) then Resolved:= TPath.GetFullPath(Resolved)
-      else Resolved:= '';
+      Resolved:= if TFile.Exists(Resolved) then TPath.GetFullPath(Resolved) else '';
     end;
 
     if (Resolved <> '') and TFile.Exists(Resolved) then AMembers.AddOrSetValue(LowerCase(Resolved), UName);
@@ -915,7 +913,7 @@ begin
     if Blanked[K] = ',' then begin LastComma:= K; Break; end;
 
   var SplicePos: Integer;
-  if LastComma > 0 then SplicePos:= LastComma else SplicePos:= SemiPos;
+  SplicePos:= if LastComma > 0 then LastComma else SemiPos;
 
   // Splice into the ORIGINAL content at the positions found in the blanked copy.
   Before:= Copy(Content, 1, SplicePos - 1);

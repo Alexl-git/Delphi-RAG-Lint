@@ -790,14 +790,14 @@ var
             for var Cj: Integer:= 0 to Comp.Count - 1 do
               if (Ci <> Cj) and EdgeHasIntf.ContainsKey(IntToStr(Comp[Ci]) + '|' + IntToStr(Comp[Cj])) then
                 CC.HasIntfEdge:= True;
-          for Idx:= 0 to Sorted.Count - 1 do
+          for var LItem in Sorted do
           begin
             var Mf: Int64;
-            if not FileOfUnit.TryGetValue(LowerCase(Sorted[Idx]), Mf) then Continue;
+            if not FileOfUnit.TryGetValue(LowerCase(LItem), Mf) then Continue;
             var Ml: Integer:= 1;
             UnitLine.TryGetValue(Mf, Ml);
             CC.MemberPaths:= CC.MemberPaths + [AStore.GetFilePath(Mf)];
-            CC.MemberNames:= CC.MemberNames + [Sorted[Idx]];
+            CC.MemberNames:= CC.MemberNames + [LItem];
             CC.MemberLines:= CC.MemberLines + [Ml];
           end;
           Findings.Add(CC);
@@ -1329,12 +1329,12 @@ var
       for I:= 0 to SL.Count - 1 do
         if Trim(SL[I]) <> '' then Inc(ACount);
       var Shown: Integer:= 0;
-      for I:= 0 to SL.Count - 1 do
+      for var LItem in SL do
       begin
-        if Trim(SL[I]) = '' then Continue;
+        if Trim(LItem) = '' then Continue;
         if Shown >= CNameCap then Break;
         if Result <> '' then Result:= Result + ', ';  // dl:ok concat-in-loop@788e -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
-        Result:= Result + Trim(SL[I]);  // dl:ok concat-in-loop@76fc -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+        Result:= Result + Trim(LItem);  // dl:ok concat-in-loop@76fc -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
         Inc(Shown);
       end;
       if ACount > Shown then
@@ -3208,7 +3208,7 @@ var
   var
     Dfm, Line: string;
     SL       : TStringList;
-    I, C     : Integer;
+    C     : Integer;
   begin
     ARoot:= '';
     ARootClass:= '';
@@ -3223,9 +3223,9 @@ var
           handful of findings and a read error here is not the user's question. }
         Exit;
       end;
-      for I:= 0 to SL.Count - 1 do
+      for var LItem in SL do
       begin
-        Line:= Trim(SL[I]);
+        Line:= Trim(LItem);
         if not StartsText('object ', Line) then Continue;
         Line:= Trim(Copy(Line, 8, MaxInt));  // dl:ok magic-literal@ccc0 -- REVIEWED 2026-11-21 SLZ-S05: literal 8; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
         C:= Pos(':', Line);
@@ -3319,7 +3319,7 @@ var
           if E > P then Names.Add(Copy(Line, P, E - P));
         end;
       end;
-      for I:= 0 to Names.Count - 1 do Result:= Result + [Names[I]];
+      for var LItem in Names do Result:= Result + [LItem];
     finally
       Names.Free;
       SL   .Free;
@@ -6199,12 +6199,11 @@ var
 
   function LayerOf(const AUnit: string): string;
   var
-    I   : Integer    ;
     Pats: TStringList;
   begin
     Result:= '';
-    for I:= 0 to LayerNames.Count - 1 do
-      if LayerPats.TryGetValue(LayerNames[I], Pats) and TGlob.MatchesAny(AUnit, Pats.ToStringArray) then Exit(LayerNames[I]);
+    for var LItem in LayerNames do
+      if LayerPats.TryGetValue(LItem, Pats) and TGlob.MatchesAny(AUnit, Pats.ToStringArray) then Exit(LItem);
   end;
 
 begin

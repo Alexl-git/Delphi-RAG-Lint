@@ -623,7 +623,7 @@ function DfmRootClassName(const ADfmPath: string): string;
 var
   Lines: TStringList;
   S    : string;
-  I, P : Integer;
+  P : Integer;
 begin
   Result:= '';
   if not TFile.Exists(ADfmPath) then Exit;
@@ -632,9 +632,9 @@ begin
     var Text: string;
     TTextFileFormat.ReadFile(ADfmPath, Text);
     Lines.Text:= Text;
-    for I:= 0 to Lines.Count - 1 do
+    for var LItem in Lines do
     begin
-      S:= Trim(Lines[I]);
+      S:= Trim(LItem);
       if S = '' then Continue;
       P:= Pos(' ', S);
       if (P = 0) or not MatchText(Copy(S, 1, P - 1), ['object', 'inherited', 'inline']) then Exit;

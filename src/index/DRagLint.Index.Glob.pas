@@ -84,8 +84,7 @@ begin
   for I:= 1 to Length(S) do
   begin
     C:= S[I];
-    if C = '\' then C:= '/'
-    else C:= C.ToLower;
+    C:= if C = '\' then '/' else C.ToLower;
     Result[I]:= C;
   end;
 end;

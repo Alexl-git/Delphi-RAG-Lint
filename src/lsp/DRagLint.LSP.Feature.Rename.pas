@@ -144,7 +144,7 @@ begin
   var V: TJSONValue:= nil;
   if AObj <> nil then V:= AObj.GetValue(AName);
   Result:= V is TJSONNumber;
-  if Result then AValue:= (V as TJSONNumber).AsInt else AValue:= 0;
+  AValue:= if Result then (V as TJSONNumber).AsInt else 0;
 end;
 
 function IsIdentChar(AChar: Char): Boolean;
@@ -166,7 +166,7 @@ begin
     TTextFileFormat.ReadFile(APath, Text);
     Lines.Text:= Text;
   end;
-  if (ALine1 >= 1) and (ALine1 <= Lines.Count) then Result:= Lines[ALine1 - 1] else Result:= '';
+  Result:= if (ALine1 >= 1) and (ALine1 <= Lines.Count) then Lines[ALine1 - 1] else '';
 end;
 
 // True when AName sits at the 1-based UTF-16 column ACol1 of ALine as a whole word (case-insensitive).
@@ -283,8 +283,7 @@ begin
       var Col16   : Integer:= if (Ed.Col >= 1) and (Ed.Col <= Length(DiskTxt) + 1) then Ed.Col else 0;
       // Build reports the identifier token's column for EVERY edit, the declaration included: each must start exactly there
       // as a whole word, or the file changed after indexing (a forward scan could retarget a shifted token).
-      if (Col16 > 0) and IsWholeWordAt(DiskTxt, Col16, Ed.OldName) then Col0:= Col16 - 1
-      else Col0:= -1;
+      Col0:= if (Col16 > 0) and IsWholeWordAt(DiskTxt, Col16, Ed.OldName) then Col16 - 1 else -1;
       // The live buffer must hold the same token, or the client would rewrite the wrong text.
       if (Col0 < 0) or not SameText(ACtx.IdentifierAtPosition(Ed.FilePath, Ed.Line - 1, Col0), Ed.OldName) then
         Exit(Format('index out of date for %s:%d (no "%s" there) -- save and reindex, then retry', [Ed.FilePath, Ed.Line, Ed.OldName]));

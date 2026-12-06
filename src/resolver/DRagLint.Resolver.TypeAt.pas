@@ -532,7 +532,7 @@ function FindTypeWithMembersAnywhere(const AStores: TArray<ISymbolStore>; const 
   candidate with members, in store priority order. Right for
   project-before-library, wrong for a genuine cross-unit name clash. }
 var
-  I, J     : Integer      ;
+  I     : Integer      ;
   Cands    : TArray<TSymbol>;
   Sym      : TSymbol      ;
   Best     : TSymbol      ;
@@ -555,9 +555,9 @@ begin
   begin
     if AStores[I] = nil then Continue;
     Cands:= AStores[I].FindSymbolsByExactName(AName);
-    for J:= 0 to High(Cands) do
+    for var LItem in Cands do
     begin
-      Sym:= Cands[J];
+      Sym:= LItem;
       if (Sym.Kind not in [skClass, skRecord, skInterface, skTypeAlias]) then Continue;
 
       { The project's framework excludes the other one OUTRIGHT. Delphi does not
@@ -1235,10 +1235,7 @@ begin
   if Res.HasResolved and (Res.Resolved.Kind in [skClass, skRecord, skInterface, skTypeAlias]) then
   begin
     Result:= Res.Resolved;
-    if (Res.ResolvedStoreIndex >= 0) and (Res.ResolvedStoreIndex <= High(AStores)) then
-      AStore:= AStores[Res.ResolvedStoreIndex]
-    else
-      AStore:= AStores[0];
+    AStore:= if (Res.ResolvedStoreIndex >= 0) and (Res.ResolvedStoreIndex <= High(AStores)) then AStores[Res.ResolvedStoreIndex] else AStores[0];
   end
   { 2. The LHS is a VALUE -- param, local, field, var. THIS is the step that was
        missing: Resolved.Kind is skParam/skLocalVar/skField here and never a class
@@ -1359,7 +1356,7 @@ class function TTypeAtResolver.RenderJson( const AResult: TTypeAtResult): string
 var
   Fb: string;
 begin
-  if AResult.OwnerTypeFallback then Fb:= 'true' else Fb:= 'false';
+  Fb:= if AResult.OwnerTypeFallback then 'true' else 'false';
   Result:= Format(
     '{"file":"%s","line":%d,"col":%d,"token":"%s",' + '"containing":"%s","resolved":"%s","signature":"%s","note":"%s",' + '"owner_type_fallback":%s}', [
       StringReplace(AResult.FileName, '\', '/', [rfReplaceAll]), AResult.Line, AResult.Col, AResult.Token, AResult.Containing.QualifiedName, AResult.Resolved.QualifiedName,

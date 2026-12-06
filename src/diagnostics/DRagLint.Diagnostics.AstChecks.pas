@@ -1197,8 +1197,7 @@ begin
     'far,final,forward,helper,implements,index,message,' + 'name,near,nodefault,overload,override,package,pascal,' + 'platform,private,read,readonly,register,' +
     'requires,resident,result,safecall,sealed,self,static,' + 'stdcall,strict,stored,true,false,virtual,winapi,' + 'write,writeonly,integer,boolean,char,byte,' +
     'word,cardinal,int64,double,single,real';
-    var I: Integer;
-    for I:= 0 to KW.Count - 1 do GKeywordSet.AddOrSetValue(KW[I], True);
+    for var LItem in KW do GKeywordSet.AddOrSetValue(LItem, True);
   finally
     KW.Free;
   end; // try
@@ -3436,11 +3435,11 @@ var
               if not HasRange then
               begin
                 var Missing: string:= '';
-                for var Mi:= 0 to Members.Count - 1 do
-                  if Covered.IndexOf(Members[Mi]) < 0 then
+                for var LItem in Members do
+                  if Covered.IndexOf(LItem) < 0 then
                   begin
                     if Missing <> '' then Missing:= Missing + ', ';  // dl:ok concat-in-loop@6939 -- REVIEWED 2026-11-21 SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
-                    Missing:= Missing + Members[Mi];  // dl:ok concat-in-loop@8f11 -- REVIEWED 2026-11-21 SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+                    Missing:= Missing + LItem;  // dl:ok concat-in-loop@8f11 -- REVIEWED 2026-11-21 SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
                   end;
                 if Missing <> '' then
                 begin
@@ -4641,7 +4640,6 @@ var
   Node    : TCycNode                        ;
   Ix      : string                         ;
   L       : TStringList                     ;
-  K       : Integer                        ;
   BLow    : string                         ;
   F       : TLintFinding                    ;
 
@@ -4806,9 +4804,9 @@ begin
       for Ix in Node.Holds do
       begin
         if not ImplBy.TryGetValue(Ix, L) then Continue;
-        for K:= 0 to L.Count - 1 do
+        for var LItem in L do
         begin
-          BLow:= L[K];
+          BLow:= LItem;
           if BLow = Key then Continue;                 { self-reference, not a cycle }
           if not Nodes.ContainsKey(BLow) then Continue;
           if not HoldsImplementedBy(BLow, Key) then Continue; { B must also hold an interface A implements }

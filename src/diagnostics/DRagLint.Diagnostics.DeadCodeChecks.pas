@@ -3584,9 +3584,9 @@ var
         for I:= 0 to Classes.Count - 1 do
         begin
           CI:= Classes[I];
-          for J:= 0 to CI.Fields.Count - 1 do
+          for var LItem in CI.Fields do
           begin
-            FI:= CI.Fields[J];
+            FI:= LItem;
             ReadCnt := 0;
             ReadMaps[I].TryGetValue(FI.NameLower, ReadCnt);
             WriteCnt:= 0;

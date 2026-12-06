@@ -1615,7 +1615,7 @@ end;
 { After the last file: column and domain types borrowed from domains, FK targets resolved. }
 procedure TDdlParser.Finish;
 var
-  VIdx, VDom, VCon: Integer;
+  VIdx, VDom: Integer;
   VCol: TFbColumn;
   VFk, VKey: TFbConstraint;
   VWanted: string;
@@ -1652,9 +1652,9 @@ begin
       Continue;
     VWanted := VFk.RefConstraint;
     VFk.RefConstraint := '';
-    for VCon := 0 to FConstraints.Count - 1 do
+    for var LItem in FConstraints do
     begin
-      VKey := FConstraints[VCon];
+      VKey := LItem;
       if (VKey.TableName = VFk.RefTable) and ((VKey.Kind = 'PK') or (VKey.Kind = 'UNIQUE'))
         and ((VWanted = '') or (VWanted = '(' + string.Join(',', VKey.Columns) + ')')) then
       begin

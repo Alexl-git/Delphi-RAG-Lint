@@ -914,7 +914,7 @@ var
     (out/var params + Result), mirroring TLiveness.Boundary. Visited guards
     against cycles and duplicate (idempotent) contributions. }
   procedure AddExitEdge(AIdx: Integer);
-  var S, J: Integer; Blk: TCfgBlock;
+  var J: Integer; Blk: TCfgBlock;
   begin
     if (AIdx < 0) or (AIdx >= ACfg.BlockCount) then Exit;
     if Visited.IndexOf(AIdx) >= 0 then Exit;
@@ -935,7 +935,7 @@ var
           Result[J]:= True;
       Exit;
     end;
-    for S:= 0 to Blk.Succ.Count - 1 do AddExitEdge(Blk.Succ[S]);
+    for var LItem in Blk.Succ do AddExitEdge(LItem);
   end;
 
 begin
@@ -957,7 +957,7 @@ begin
         UnionInto(LiveAfterItem(ACfg, AVars, ASrc, B, LastRun))
       else
         { the run item ends its block: control leaves via successor edges }
-        for I:= 0 to Block.Succ.Count - 1 do AddExitEdge(Block.Succ[I]);
+        for var LItem in Block.Succ do AddExitEdge(LItem);
     end;
   finally
     Visited.Free;
@@ -1069,9 +1069,9 @@ var
         Ix:= R[J];
         if (not AMust[Ix]) and (Inputs.IndexOf(Ix) < 0) then Inputs.Add(Ix);
       end;
-      for J:= 0 to C.Count - 1 do
+      for var LItem in C do
       begin
-        Ix:= C[J];
+        Ix:= LItem;
         if (not AMust[Ix]) and (Inputs.IndexOf(Ix) < 0) then Inputs.Add(Ix);
         if Defs.IndexOf(Ix) < 0 then Defs.Add(Ix);
         AMust[Ix]:= True;
@@ -1348,9 +1348,9 @@ begin
     end;
 
     { ----- type check: every Input and the Output must have a known type ----- }
-    for I:= 0 to Inputs.Count - 1 do
+    for var LItem in Inputs do
     begin
-      V:= AVars.Get(Inputs[I]);
+      V:= AVars.Get(LItem);
       if Trim(V.TypeText) = '' then
       begin
         Result.Refuse:= Format('unknown type for "%s" (cannot synthesize a parameter)', [V.Name]);
@@ -1556,16 +1556,15 @@ end;
 /// validated non-empty by ClassifyVars).</summary>
 function ParamListText(AVars: TRoutineVarTable; const AIndices: TArray<Integer>): string;
 var
-  I: Integer;
   V: TRoutineVar;
   Names, GroupType: string;
 begin
   Result:= '';
   Names:= '';
   GroupType:= '';
-  for I:= 0 to High(AIndices) do
+  for var LItem in AIndices do
   begin
-    V:= AVars.Get(AIndices[I]);
+    V:= AVars.Get(LItem);
     if (Names <> '') and (not SameText(V.TypeText, GroupType)) then
     begin
       if Result <> '' then Result:= Result + '; ';  // dl:ok concat-in-loop@eae2 -- loop runs over one routine's params/lines (tens of items); O(n^2) is immaterial -- SLZ-S10 2026-11-22
@@ -1896,7 +1895,7 @@ begin
     if Locals.Count > 0 then
     begin
       ProcText:= ProcText + 'var' + CRLF;
-      for I:= 0 to Locals.Count - 1 do AddLocalDecl(Locals[I]);
+      for var LItem in Locals do AddLocalDecl(LItem);
     end;
     ProcText:= ProcText + 'begin' + CRLF;
     for BodyLine:= Sel.StartLine to Sel.EndLine do

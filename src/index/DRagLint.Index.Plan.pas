@@ -140,8 +140,7 @@ begin
     // If AOutDir is non-empty, combine with it; else directly with ABase
     if AOutDir <> '' then
     begin
-      if TPath.IsPathRooted(AOutDir) then S:= TPath.Combine(AOutDir, S)
-      else S:= TPath.Combine(TPath.Combine(ABase, AOutDir), S);
+      S:= if TPath.IsPathRooted(AOutDir) then TPath.Combine(AOutDir, S) else TPath.Combine(TPath.Combine(ABase, AOutDir), S);
     end
     else S:= TPath.Combine(ABase, S);
   end;
@@ -182,8 +181,7 @@ begin
   try
     for Inc in ASection.Include do
     begin
-      if TPath.IsPathRooted(Inc) then Abs:= Inc
-      else Abs:= TPath.Combine(ARootDir, Inc);
+      Abs:= if TPath.IsPathRooted(Inc) then Inc else TPath.Combine(ARootDir, Inc);
       try
         Abs:= TPath.GetFullPath(Abs);
       except
@@ -304,8 +302,7 @@ begin
       if Mode = smLibrary then
       begin
         // Platform expansion: determine which platforms to emit
-        if (Length(Sec.Platforms) = 1) and (Sec.Platforms[0] = '*') then RegPlatforms:= AResolver.EnumRegistryPlatforms
-        else RegPlatforms:= Sec.Platforms;
+        RegPlatforms:= if (Length(Sec.Platforms) = 1) and (Sec.Platforms[0] = '*') then AResolver.EnumRegistryPlatforms else Sec.Platforms;
 
         // Apply filter if provided
         if Length(APlatformsFilter) > 0 then

@@ -692,8 +692,8 @@ begin
             and (PrevOp <> '=') and (PrevOp <> '<>') then
           begin
             InExcluded:= CodeLocationOutsideDialog(Content, Parens);
-            for K:= 0 to Parens.Count - 1 do
-              if ExcludedCallee(Parens[K]) then InExcluded:= True;
+            for var LItem in Parens do
+              if ExcludedCallee(LItem) then InExcluded:= True;
             if not InExcluded then
             begin
               Snippet:= Copy(Content, 1, CSNIPPET_MAX);

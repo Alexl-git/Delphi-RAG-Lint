@@ -210,7 +210,7 @@ begin
     while I <= N do
     begin
       C:= AText[I];
-      if I < N then C2:= AText[I + 1] else C2:= #0;
+      C2:= if I < N then AText[I + 1] else #0;
 
       if InLineCmt then
       begin

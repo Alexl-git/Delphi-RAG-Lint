@@ -3810,7 +3810,6 @@ var
   Fields     : TDictionary<string, string>;
   Verdict    : string              ;
   Cat        : string              ;
-  I          : Integer             ;
 begin
   Result:= '';
   if ABody.IsNull then Exit;
@@ -3853,9 +3852,9 @@ begin
     // 'new' site + one 'borrowed' site), omits the fact entirely -- never
     // guessed.
     Verdict:= '';
-    for I:= 0 to Sites.Count - 1 do
+    for var LItem in Sites do
     begin
-      Cat:= ClassifyReturnSite(Sites[I], ASrc, Vars, Fields);
+      Cat:= ClassifyReturnSite(LItem, ASrc, Vars, Fields);
       if Cat = 'unknown' then Exit;
       if Verdict = '' then Verdict:= Cat
       else if Verdict <> Cat then Exit;

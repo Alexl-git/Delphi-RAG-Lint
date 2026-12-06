@@ -595,7 +595,7 @@ var
   LStack: TList<TDfmScope>;
   LScope: TDfmScope;
   LLine, LProp, LVal, LName, LParamName: string;
-  LColon, LEq, LIdx: Integer;
+  LColon, LEq: Integer;
   LCurTable, LCurQuery: string;
   LTableFields, LQueryParams: TPAColumns;
   LFieldNamePending, LGoodQuery: string;
@@ -621,9 +621,9 @@ begin
   LQueriesByName := TDictionary<string, TPAColumns>.Create;
   try
     LLines.Text := pDfm;
-    for LIdx := 0 to LLines.Count - 1 do
+    for var LItem in LLines do
     begin
-      LLine := Trim(LLines[LIdx]);
+      LLine := Trim(LItem);
       if StartsText('object ', LLine) or StartsText('inherited ', LLine) or
         StartsText('inline ', LLine) then
       begin
@@ -1048,7 +1048,6 @@ function PABuildPlan(const pUnitName, pSource, pBlock: string): string;
 var
   LPos, LLine: Integer;
   LText: TStringList;
-  LIdx: Integer;
   LOut: TStringList;
 begin
   Result := '';
@@ -1063,8 +1062,8 @@ begin
     LOut.Add('--- a/' + pUnitName + '.pas');
     LOut.Add('+++ b/' + pUnitName + '.pas');
     LOut.Add(Format('@@ -%d,0 +%d,%d @@', [LLine, LLine, LText.Count]));
-    for LIdx := 0 to LText.Count - 1 do
-      LOut.Add('+' + LText[LIdx]);
+    for var LItem in LText do
+      LOut.Add('+' + LItem);
     Result := LOut.Text;
   finally
     LOut.Free;

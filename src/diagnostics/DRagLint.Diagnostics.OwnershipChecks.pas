@@ -1119,9 +1119,9 @@ begin
       HasEnd:= False;
       Safe  := False;
       E:= Default(TPairCall);
-      for K:= 0 to Calls.Count - 1 do
+      for var LItem in Calls do
       begin
-        PC:= Calls[K];
+        PC:= LItem;
         if PC.IsBegin or (PC.Idx <> B.Idx) or (PC.Recv <> B.Recv) or (PC.Node.StartByte <= B.Node.StartByte) then Continue;
         if not HasEnd then E:= PC;
         HasEnd:= True;

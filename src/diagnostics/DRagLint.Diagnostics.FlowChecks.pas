@@ -1156,14 +1156,14 @@ var
   { Vars this subtree assigns via a call argument (e.g. Supports(.., V)) -- used
     to seed sequencing for the NEXT operand of an enclosing and/or chain. }
   procedure CollectLocalCallDefs(const N: TTSNode);
-  var Reads, CallDefs: TList<Integer>; K: Integer;
+  var Reads, CallDefs: TList<Integer>;
   begin
     Reads := TList<Integer>.Create;
     CallDefs := TList<Integer>.Create;
     try
       CollectReadsAndCallDefs(N, ASrc, AVars, Reads, CallDefs);
-      for K := 0 to CallDefs.Count - 1 do
-        if LocallyAssigned.IndexOf(CallDefs[K]) < 0 then LocallyAssigned.Add(CallDefs[K]);
+      for var LItem in CallDefs do
+        if LocallyAssigned.IndexOf(LItem) < 0 then LocallyAssigned.Add(LItem);
     finally
       Reads.Free;
       CallDefs.Free;
@@ -1520,7 +1520,6 @@ var
   I    : Integer    ;
   Lhs  : TTSNode    ;
   Own  : TList<string>;
-  K    : Integer    ;
 begin
   Result := False;
   if ANode.IsNull then Exit;
@@ -1533,7 +1532,7 @@ begin
       Own := TList<string>.Create;
       try
         CollectGuardTokens(ANode, ARoutine, ASrc, Own);
-        for K := 0 to Own.Count - 1 do
+        for var LItem in Own do
           { The token match must keep the SIGN -- an assignment in the then arm
             does not excuse a read in the else arm -- while AssignedInRange asks
             about the predicate VARIABLE and must be handed the bare name with
@@ -1541,8 +1540,8 @@ begin
             literally called '+lwasnew', never find one, and silently disable the
             "was the predicate rewritten in between?" safety check that makes
             this suppression sound. }
-          if (AGuards.IndexOf(Own[K]) >= 0)
-             and (not AssignedInRange(ARoutine, ASrc, GuardVarOf(Own[K]),
+          if (AGuards.IndexOf(LItem) >= 0)
+             and (not AssignedInRange(ARoutine, ASrc, GuardVarOf(LItem),
                                       Integer(ANode.EndByte), AReadStart)) then
             Exit(True);
       finally
@@ -3268,7 +3267,7 @@ procedure CollectAndOrLeftDefs(const ANode: TTSNode; const ASrc: TBytes;
 
   procedure Walk(const N: TTSNode);
   var
-    I, K  : Integer;
+    I  : Integer;
     Op, L, R: TTSNode;
     OpText: string;
     Reads, CallDefs: TList<Integer>;
@@ -3287,8 +3286,8 @@ procedure CollectAndOrLeftDefs(const ANode: TTSNode; const ASrc: TBytes;
         CallDefs := TList<Integer>.Create;
         try
           CollectReadsAndCallDefs(L, ASrc, AVars, Reads, CallDefs);
-          for K := 0 to CallDefs.Count - 1 do
-            if AAcc.IndexOf(CallDefs[K]) < 0 then AAcc.Add(CallDefs[K]);
+          for var LItem in CallDefs do
+            if AAcc.IndexOf(LItem) < 0 then AAcc.Add(LItem);
         finally
           Reads.Free;
           CallDefs.Free;

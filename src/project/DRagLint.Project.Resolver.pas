@@ -1239,8 +1239,7 @@ begin
   begin
     // Sometimes the .dpk has the uses list (packages)
     MainSource:= TPath.ChangeExtension(ADprojPath, '.dpk');
-    if TFile.Exists(MainSource) then DprPath:= MainSource
-    else DprPath:= '';
+    DprPath:= if TFile.Exists(MainSource) then MainSource else '';
   end;
   if DprPath <> '' then ReadDprUsesPaths(DprPath, AList);
 end; // procedure

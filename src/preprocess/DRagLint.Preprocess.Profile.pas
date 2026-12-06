@@ -464,10 +464,7 @@ end;
 // config name the .dproj itself does not declare (see ConfigChain).
 function CfgAliasFor(const AConfig: string): string;
 begin
-  if SameText(AConfig, 'Debug') then
-    Result := 'Cfg_1'
-  else
-    Result := 'Cfg_2';
+  Result := if SameText(AConfig, 'Debug') then 'Cfg_1' else 'Cfg_2';
 end;
 
 // The platform suffix RAD Studio uses in its per-platform group aliases
@@ -477,11 +474,7 @@ function PlatformGroupSuffix(const APlatform: string): string;
 begin
   // Every platform with built-ins above has its own group suffix (Base_Linux64);
   // anything else keeps the Win64 default.
-  if MatchText(APlatform, ['Win32', 'Win64x', 'Linux64', 'OSX64', 'OSXARM64',
-    'Android', 'Android64', 'iOSDevice64', 'iOSSimARM64']) then
-    Result := APlatform
-  else
-    Result := 'Win64';
+  Result := if MatchText(APlatform, ['Win32', 'Win64x', 'Linux64', 'OSX64', 'OSXARM64', 'Android', 'Android64', 'iOSDevice64', 'iOSSimARM64']) then APlatform else 'Win64';
 end;
 
 // Find the DCC_Define of the first PropertyGroup whose Condition contains

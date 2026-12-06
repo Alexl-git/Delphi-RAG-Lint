@@ -2854,7 +2854,6 @@ begin
 end; // function
 
 constructor TLSPServer.Create(const ADbPaths: TArray<string>);var
-  I   : Integer     ;
   Path: string      ;
   S   : ISymbolStore;
 begin
@@ -2864,9 +2863,9 @@ begin
   FLinter:= nil;
   SetLength(FStores    , 0);
   SetLength(FStorePaths, 0);
-  for I:= 0 to High(ADbPaths) do
+  for var LItem in ADbPaths do
   begin
-    Path:= ADbPaths[I];
+    Path:= LItem;
     if Path = '' then Continue;
     { LSP-1 CORE: the open + schema check moved to OpenReaderStore, which the
       lazily opened per-context sets use too. }
@@ -3149,8 +3148,7 @@ var
   Path  : string     ;
 begin
   Result:= TJSONObject.Create;
-  if AStore <> nil then Path:= AStore.GetFilePath(ASym.FileId)
-  else Path:= '';
+  Path:= if AStore <> nil then AStore.GetFilePath(ASym.FileId) else '';
   Result.AddPair('uri', FileToUri(Path));
   Range:= TJSONObject.Create;
   Start:= TJSONObject.Create;
@@ -3173,8 +3171,7 @@ var
   Path  : string     ;
 begin
   Result:= TJSONObject.Create;
-  if AStore <> nil then Path:= AStore.GetFilePath(ARef.FileId)
-  else Path:= '';
+  Path:= if AStore <> nil then AStore.GetFilePath(ARef.FileId) else '';
   Result.AddPair('uri', FileToUri(Path));
   Range:= TJSONObject.Create;
   Start:= TJSONObject.Create;
@@ -3843,8 +3840,7 @@ begin
     skDestructor : Keyword:= 'destructor';
     skMethod     : { class/interface methods: tell function from procedure by whether the
         signature carries a return type. }
-      if (Sig <> '') and ((Sig[1] = ':') or (Sig.Contains('): '))) then Keyword:= 'function'
-    else Keyword:= 'procedure';
+      Keyword:= if (Sig <> '') and ((Sig[1] = ':') or (Sig.Contains('): '))) then 'function' else 'procedure';
     skProperty : Keyword:= 'property';
     skField, skVarDecl, skLocalVar: Keyword:= 'var';
     skConstDecl: Keyword:= 'const';
@@ -5721,8 +5717,7 @@ begin
     because the member was not found on it or any base. Report that same type
     as the bundle's subject; reporting Sel there would hand back an arbitrary
     same-named symbol -- the shape that put an FMX type in a VCL project. }
-  if HaveOwnerFloor then AOut.Sel:= OwnerFloorType
-  else                   AOut.Sel:= Sel;
+  AOut.Sel:= if HaveOwnerFloor then OwnerFloorType else Sel;
   AOut.Store    := HitStore;
   AOut.Path     := APath   ;
   AOut.HasSymbol:= True    ;
@@ -5803,8 +5798,7 @@ function TLSPServer.ComputeHoverMarkdown(const APath: string; ALine0, ACol0: Int
 var
   Comp: THoverComputation;
 begin
-  if ComputeHoverAt(APath, ALine0, ACol0, Comp) then Result:= Comp.MdValue
-  else                                                Result:= '';
+  Result:= if ComputeHoverAt(APath, ALine0, ACol0, Comp) then Comp.MdValue else '';
 end;
 
 function TLSPServer.ResolveSymbolAt(const APath: string; ALine0, ACol0: Integer; out ASym: TSymbol; out AStore: ISymbolStore): Boolean;
@@ -6617,8 +6611,7 @@ begin
           renders the name. }
         var SigTail: string:= Comp.IntrinsicSig;
         var ParenAt: Integer:= Pos('(', SigTail);
-        if ParenAt > 0 then SigTail:= Copy(SigTail, ParenAt, MaxInt)
-        else                SigTail:= '';
+        SigTail:= if ParenAt > 0 then Copy(SigTail, ParenAt, MaxInt) else '';
 
         var Syn: TSymbol:= Default(TSymbol);
         Syn.Name         := Comp.IntrinsicName;
@@ -6740,8 +6733,7 @@ begin
     var BundlePath: string;
     var BundleLine, BundleCol: Integer;
     var Search: TArray<ISymbolStore>;
-    if PositionParams(AParams, BundlePath, BundleLine, BundleCol) then Search:= CallerSearchStores(BundlePath)
-    else Search:= FStores;
+    Search:= if PositionParams(AParams, BundlePath, BundleLine, BundleCol) then CallerSearchStores(BundlePath) else FStores;
 
     { A PARAMETER or LOCAL cannot be referenced outside the routine that
       declares it, so every row must come from that routine's own body -- and
@@ -7236,10 +7228,7 @@ begin
     EndCol   := StrToIntDef(EndPos  .GetValue('character').Value, 0) + 1;
 
     { Get diagnostics from context if provided; otherwise build them. }
-    if (Context <> nil) and (Context.GetValue('diagnostics') is TJSONArray) then
-      Diags:= Context.GetValue('diagnostics') as TJSONArray
-    else
-      Diags:= TLspCompletion.BuildDiagnostics(EnsureLinter, Path, FStore);
+    Diags:= if (Context <> nil) and (Context.GetValue('diagnostics') is TJSONArray) then Context.GetValue('diagnostics') as TJSONArray else TLspCompletion.BuildDiagnostics(EnsureLinter, Path, FStore);
 
     try
       { Build code actions for the given range and diagnostics. }
@@ -7410,11 +7399,11 @@ begin
   { No store owns the file (e.g. another worktree's copy): its findings are not backed by
     a project index, so say so in the source tag. Owned files keep 'drag-lint'. }
   if not AnyStoreOwns(Path) then
-    for var K:= 0 to Diags.Count - 1 do
-      if SameText((Diags.Items[K] as TJSONObject).GetValue<string>('source', ''), 'drag-lint') then
+    for var LItem in Diags do
+      if SameText((LItem as TJSONObject).GetValue<string>('source', ''), 'drag-lint') then
       begin
-        (Diags.Items[K] as TJSONObject).RemovePair('source').Free;
-        (Diags.Items[K] as TJSONObject).AddPair('source', 'drag-lint (unowned)');
+        (LItem as TJSONObject).RemovePair('source').Free;
+        (LItem as TJSONObject).AddPair('source', 'drag-lint (unowned)');
       end;
   FFixDiags.AddOrSetValue(LowerCase(Path), Diags.ToJSON); { 1.52 VSFIX: fix-all reads the file-wide set a range-filtered context cannot give }
   Notif:= TJSONObject.Create;

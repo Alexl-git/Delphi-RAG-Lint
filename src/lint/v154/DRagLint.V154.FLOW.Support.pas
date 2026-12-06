@@ -2111,7 +2111,6 @@ var
   procedure JudgeAll;
   var
     Block: TCfgBlock;
-    I    : Integer;
   begin
     First:= Default(TTSNode);
     May  := False;
@@ -2119,10 +2118,10 @@ var
     for Block in Cfg.Blocks do
     begin
       State:= StateIn[Block.Index];
-      for I:= 0 to Block.Items.Count - 1 do
+      for var LItem in Block.Items do
       begin
         if State.Must[Slot] then Break;
-        Item:= Block.Items[I];
+        Item:= LItem;
         if not Item.Opaque then Judge;
         Step;
       end;

@@ -452,7 +452,7 @@ end;
 
 function LossyOutputCount: Integer;
 begin
-  if GEncoding = oeAscii then Result:= GLossy else Result:= 0;
+  Result:= if GEncoding = oeAscii then GLossy else 0;
 end;
 
 function LossyOutputWarning(pCount: Integer): string;

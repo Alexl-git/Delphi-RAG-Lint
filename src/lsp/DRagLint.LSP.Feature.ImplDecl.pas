@@ -116,7 +116,7 @@ begin
   var V: TJSONValue:= nil;
   if AObj <> nil then V:= AObj.GetValue(AName);
   Result:= V is TJSONNumber;
-  if Result then AValue:= (V as TJSONNumber).AsInt else AValue:= 0;
+  AValue:= if Result then (V as TJSONNumber).AsInt else 0;
 end;
 
 function SymbolUri(const ACtx: ILspServerContext; const AStore: ISymbolStore; const ASym: TSymbol): string;
@@ -177,8 +177,7 @@ begin
     for var DName: string in S.FindDescendantNames(Owner.Name) do
     begin
       var Types: TArray<TSymbol>;
-      if DName.Contains('.') then Types:= S.FindSymbolsByQualifiedName(DName)
-      else Types:= S.FindSymbolsByExactName(DName);
+      Types:= if DName.Contains('.') then S.FindSymbolsByQualifiedName(DName) else S.FindSymbolsByExactName(DName);
       for var T: TSymbol in Types do
       begin
         if not IsTypeKind(T.Kind) then Continue;

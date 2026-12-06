@@ -237,7 +237,6 @@ uses
     Reg       : TRegistry;
     Paths     : TStringList;
     SearchPath: string;
-    I         : Integer;
     Path      : string;
     Low       : string;
     PlatKey   : string;
@@ -302,9 +301,9 @@ uses
           Paths.StrictDelimiter:= True;
           Paths.DelimitedText:= SearchPath;
 
-          for I:= 0 to Paths.Count - 1 do
+          for var LItem in Paths do
           begin
-            Path:= Trim(Paths[I]);
+            Path:= Trim(LItem);
             if Path = '' then Continue;
 
             { Expand the two common macros; blank any remaining $(NAME) so an

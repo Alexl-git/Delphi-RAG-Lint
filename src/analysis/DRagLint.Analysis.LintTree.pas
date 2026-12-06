@@ -406,7 +406,6 @@ end;
 function BaselineSymbolsOf(const pRoot: TJSONObject): TArray<TBaselineSymbol>;
 var
   Arr: TJSONArray;
-  I  : Integer;
   Obj: TJSONObject;
   Acc: TList<TBaselineSymbol>;
   B  : TBaselineSymbol;
@@ -415,9 +414,9 @@ begin
   try
     Arr:= pRoot.GetValue('symbols') as TJSONArray;
     if Arr <> nil then
-      for I:= 0 to Arr.Count - 1 do
+      for var LItem in Arr do
       begin
-        Obj:= Arr.Items[I] as TJSONObject;
+        Obj:= LItem as TJSONObject;
         if Obj = nil then
           Continue;
         B           := Default(TBaselineSymbol);

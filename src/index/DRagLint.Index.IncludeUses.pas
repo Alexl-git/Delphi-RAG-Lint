@@ -309,10 +309,7 @@ begin
   Ext:= LowerCase(ExtractFileExt(AHostPath));
   if Ext = '.dpr' then Exit(uusProgram);
   if Ext = '.dpk' then Exit(uusPackage);
-  if (AImplementationLine > 0) and (AIncludeLine > AImplementationLine) then
-    Result:= uusImplementation
-  else
-    Result:= uusInterface;
+  Result:= if (AImplementationLine > 0) and (AIncludeLine > AImplementationLine) then uusImplementation else uusInterface;
 end;
 
 const

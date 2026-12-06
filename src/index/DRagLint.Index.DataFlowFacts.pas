@@ -2035,14 +2035,14 @@ end;
 function TCollector.EvalNoFlowCall(var ASt: TTaintVal; const ACallee: string; const AArgs: TTSNode;
                                    const AArgVals: TArray<TExprVal>; ABare: Boolean): TExprVal;
 var
-  I, Slot: Integer;
+  Slot: Integer;
   All    : TExprVal;
 begin
   Result:= ExprEmpty;
   if NoFlowClass(ACallee) <> '' then
   begin
     All:= ExprEmpty;
-    for I:= 0 to High(AArgVals) do All:= ExprUnion(All, AArgVals[I]);
+    for var LItem in AArgVals do All:= ExprUnion(All, LItem);
     Result:= Reclass(All, NoFlowClass(ACallee));
     if ACallee = DF_INTTOSTR then Result.Cls:= '';
   end
@@ -2559,12 +2559,11 @@ end;
 procedure TCollector.RunWriteHooks(var ASt: TTaintVal; const ALhs: TTSNode; const AV: TExprVal);
 var
   Save: PTaintVal;
-  I   : Integer;
 begin
   Save:= FCur;
   FCur:= @ASt;
   try
-    for I:= 0 to High(GWriteHooks) do GWriteHooks[I](Self, ALhs, AV);
+    for var LItem in GWriteHooks do LItem(Self, ALhs, AV);
   finally
     FCur:= Save;
   end;

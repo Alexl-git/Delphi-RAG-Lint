@@ -214,7 +214,7 @@ var
   M: TMatch;
 begin
   M:= TRegEx.Match(ABody, '<' + AProperty + '>(.*?)</' + AProperty + '>', [roIgnoreCase, roSingleLine]);
-  if M.Success then Result:= Trim(M.Groups[1].Value) else Result:= '';
+  Result:= if M.Success then Trim(M.Groups[1].Value) else '';
 end;
 
 function AttrOf(const ATag, AName: string): string;
@@ -222,7 +222,7 @@ var
   M: TMatch;
 begin
   M:= TRegEx.Match(ATag, '\b' + AName + '="([^"]*)"', [roIgnoreCase]);
-  if M.Success then Result:= M.Groups[1].Value else Result:= '';
+  Result:= if M.Success then M.Groups[1].Value else '';
 end;
 
 function ImportKind(const AProject: string): string;

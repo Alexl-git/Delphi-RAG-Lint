@@ -5438,7 +5438,6 @@ procedure TBnRun.EnterRoutine(const AProc: TTSNode; out ASaved: TBnSaved);
 var
   Chain: TList<TTSNode>;
   P: TTSNode;
-  I: Integer;
 begin
   ASaved.Scopes  := FScopes;
   ASaved.LenAlias:= FLenAlias;
@@ -5459,7 +5458,7 @@ begin
       if P.NodeType = 'defProc' then Chain.Insert(0, P);
       P:= P.Parent;
     end;
-    for I:= 0 to Chain.Count - 1 do FScopes.Add(BuildScope(Chain[I]));
+    for var LItem in Chain do FScopes.Add(BuildScope(LItem));
   finally
     Chain.Free;
   end;

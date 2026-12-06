@@ -227,12 +227,11 @@ var
   procedure AddRow(const ALabel: string; AIds: TList<Int64>);
   var
     Sorted: TStringList;
-    N     : Integer;
   begin
     Sorted:= TStringList.Create;
     Sorted.Sorted:= True;
     Sorted.Duplicates:= dupIgnore;
-    for N:= 0 to AIds.Count - 1 do Sorted.Add(Names[AIds[N]]);
+    for var LItem in AIds do Sorted.Add(Names[LItem]);
     Labels.Add(ALabel);
     Members.Add(Sorted);
   end;

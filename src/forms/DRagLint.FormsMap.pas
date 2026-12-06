@@ -458,7 +458,6 @@ var
   Node     : TFormNode;
   UnitLc   : string   ;
   InProject: Boolean  ;
-  I        : Integer  ;
 begin
   Result:= TList<TFormNode>.Create;
   Q:= TFDQuery.Create(nil);
@@ -485,8 +484,8 @@ begin
       begin
         UnitLc:= LowerCase(Node.UnitName);
         InProject:= False;
-        for I:= 0 to Length(AProjectUnits) - 1 do
-          if AProjectUnits[I] = UnitLc then
+        for var LItem in AProjectUnits do
+          if LItem = UnitLc then
           begin
             InProject:= True;
             Break;
@@ -1404,9 +1403,9 @@ var
       for PIdx:= 0 to Paths.Count - 1 do
       begin
         Lines:= FileLines(Paths[PIdx]);
-        for LIdx:= 0 to Length(Lines) - 1 do
+        for var LItem in Lines do
         begin
-          T:= Lines[LIdx];
+          T:= LItem;
           if not T.Contains(':=') then Continue;
           if (ParseHookAssign(T, OC, Rout)) and (Launchers.ContainsKey(LowerCase(Rout))) then HandlerToHook.AddOrSetValue(LowerCase(Rout), OC);
         end;
@@ -2411,10 +2410,10 @@ begin
       if I > ALaunchLine - 1 then
         for J:= Vars.Count - 1 downto 0 do
           if TRegEx.IsMatch(L, '\b' + Vars[J] + '\s*(?::\s*[A-Za-z_][A-Za-z0-9_.]*\s*)?:=', [roIgnoreCase]) then Vars.Delete(J);
-      for J:= 0 to Vars.Count - 1 do
+      for var LItem in Vars do
       begin
-        VarModal(AStore, L, Vars[J], AY, SawYes, SawNo);
-        M:= TRegEx.Match(L, '\bwith\s+' + Vars[J] + '\s+do\b(.*)$', [roIgnoreCase]);
+        VarModal(AStore, L, LItem, AY, SawYes, SawNo);
+        M:= TRegEx.Match(L, '\bwith\s+' + LItem + '\s+do\b(.*)$', [roIgnoreCase]);
         if M.Success then WithScan(Lines, I, M.Groups[1].Value, SawYes, SawNo);
       end;
     end;

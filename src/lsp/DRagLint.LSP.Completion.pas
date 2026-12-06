@@ -657,7 +657,7 @@ begin
       (`property Color;`) whose accessors are inherited -- reporting it as
       anything would be a guess. }
     if AccWord <> '' then
-      if Quals = '' then Quals:= AccWord else Quals:= Quals + ', ' + AccWord;
+      Quals:= if Quals = '' then AccWord else Quals + ', ' + AccWord;
   end;
 
   if Quals <> '' then DetailStr:= '[' + Quals + '] ' + DetailStr;
@@ -927,7 +927,6 @@ var
   SigsArr      : TJSONArray     ;
   ParamsArr    : TJSONArray     ;
   ParamObj     : TJSONObject    ;
-  J            : Integer        ;
   DocStr       : string         ;
   InSigParenStr: string         ;
   SigParenStart: Integer        ;
@@ -1058,8 +1057,7 @@ begin
         if Grp = '' then Continue;
         // Get names before the colon.
         ColonPos:= Pos(':', Grp);
-        if ColonPos > 0 then NamesStr:= Copy(Grp, 1, ColonPos - 1)
-        else NamesStr:= Grp;
+        NamesStr:= if ColonPos > 0 then Copy(Grp, 1, ColonPos - 1) else Grp;
         // Split on ',' to get individual names.
         Names:= SplitString(NamesStr, ',');
         for NIdx:= 0 to High(Names) do
@@ -1091,10 +1089,10 @@ begin
     end;
 
     ParamsArr:= TJSONArray.Create;
-    for J:= 0 to Params.Count - 1 do
+    for var LItem in Params do
     begin
       ParamObj:= TJSONObject.Create;
-      ParamObj.AddPair('label', Params[J]);
+      ParamObj.AddPair('label', LItem);
       ParamsArr.AddElement(ParamObj);
     end;
     SigInfoObj.AddPair('parameters', ParamsArr);
@@ -1427,8 +1425,7 @@ begin
            VerifiedMarkerHash(F, MarkLines, DiagMarkHi)) then Continue; { v1511 Y4: verdict, not equality }
       if (F.RelatedLine > 0) and (F.RelatedFile <> '') then
       begin
-        if SameText(F.RelatedFile, AFile) then RLines:= MarkLines
-        else RLines:= TLiveDocuments.ReadLines(F.RelatedFile);
+        RLines:= if SameText(F.RelatedFile, AFile) then MarkLines else TLiveDocuments.ReadLines(F.RelatedFile);
         PartnerOk:= False;
         if F.RelatedLine <= Length(RLines) then
           for RM in TReviewMarkers.Parse(RLines[F.RelatedLine - 1]) do

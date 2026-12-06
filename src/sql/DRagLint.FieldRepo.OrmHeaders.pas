@@ -462,7 +462,7 @@ var
   Sites: TArray<TOrmCallerSite>;
   Site: TOrmCallerSite;
   Fixed: TStringList;
-  Pos, I: Integer;
+  Pos: Integer;
   AnyStale: Boolean;
 begin
   Result:= pText;
@@ -477,9 +477,9 @@ begin
   AnyStale:= False;
   Fixed:= TStringList.Create;
   try
-    for I:= 0 to High(Sites) do
+    for var LItem in Sites do
     begin
-      Site:= Sites[I];
+      Site:= LItem;
       Pos:= if InRange(Site.Line, 1, Length(Starts)) and (Site.Col >= 1) then Starts[Site.Line - 1] + Site.Col - 1 else 0;
       if (Pos > 0) and CallAt(Result, Pos, ASSIGNI_NAME) then
       begin

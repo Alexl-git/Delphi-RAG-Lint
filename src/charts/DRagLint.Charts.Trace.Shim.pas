@@ -516,8 +516,8 @@ var
 function IsIn(const pS: string; const pSet: array of string): Boolean;
 begin
   Result:= False;
-  for var I:= 0 to High(pSet) do
-    if SameStr(pS, pSet[I]) then
+  for var LItem in pSet do
+    if SameStr(pS, LItem) then
       Exit(True);
 end;
 

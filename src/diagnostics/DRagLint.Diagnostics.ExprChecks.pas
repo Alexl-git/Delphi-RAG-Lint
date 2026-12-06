@@ -418,7 +418,6 @@ var
     Calls: TList<TTSNode>;
     Call, Ent, Args, ThenN: TTSNode;
     EntTxt, Recv, Key: string;
-    I: Integer;
   begin
     if (Oracle = nil) and not OracleTried then
     begin
@@ -430,9 +429,9 @@ var
     Calls:= TList<TTSNode>.Create;
     try
       CollectContainsKey(N.ChildByField('condition'), Calls);
-      for I:= 0 to Calls.Count - 1 do
+      for var LItem in Calls do
       begin
-        Call:= Calls[I];
+        Call:= LItem;
         Ent:= Call.ChildByField('entity');
         Args:= Call.ChildByField('args');
         if Ent.IsNull or Args.IsNull then Continue;

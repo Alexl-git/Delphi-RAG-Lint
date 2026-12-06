@@ -1777,9 +1777,7 @@ begin
     Val := Obj.GetValue('value');
     Lang:= Obj.GetValue('language');
     if not (Val is TJSONString) then Exit;
-    if (Obj.GetValue('kind') = nil) and (Lang is TJSONString) then
-      Result:= '```' + Lang.Value + #10 + Val.Value + #10 + '```'
-    else Result:= Val.Value;
+    Result:= if (Obj.GetValue('kind') = nil) and (Lang is TJSONString) then '```' + Lang.Value + #10 + Val.Value + #10 + '```' else Val.Value;
   end
   else if (AContents is TJSONString) and not (AContents is TJSONNumber) then Result:= AContents.Value;
 end;

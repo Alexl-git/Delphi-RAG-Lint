@@ -4526,18 +4526,14 @@ end;
 
 function TUnitUse.IncludeSuffix: string;
 begin
-  if FromInclude then
-    Result:= Format(' (in include %s, line %d)', [ExtractFileName(OriginPath), StartLine])
-  else
-    Result:= '';
+  Result:= if FromInclude then Format(' (in include %s, line %d)', [ExtractFileName(OriginPath), StartLine]) else '';
 end;
 
 { TSymbol }
 
 function TSymbol.DisplayName: string;
 begin
-  if GenericParams <> '' then Result:= Name + '<' + GenericParams + '>'
-  else Result:= Name;
+  Result:= if GenericParams <> '' then Name + '<' + GenericParams + '>' else Name;
 end;
 
 { TTypeAncestor }

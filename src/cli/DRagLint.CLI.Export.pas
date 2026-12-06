@@ -587,7 +587,7 @@ var
 begin
   if AArgs.DbPath = '' then begin Writeln('ERROR: top requires --db'); Exit (2 ); end;
   if not TFile.Exists(AArgs.DbPath) then begin Writeln('ERROR: database not found: ', AArgs.DbPath); Exit(2); end;
-  if AArgs.Limit > 0 then Limit:= AArgs.Limit else Limit:= 50;
+  Limit:= if AArgs.Limit > 0 then AArgs.Limit else 50;
 
   Conn:= TFDConnection.Create(nil);
   Q   := TFDQuery     .Create(nil);
@@ -722,12 +722,10 @@ begin
         if not M.Success then Continue;
         RawPath:= Trim(M.Groups[1].Value);
         LineNo:= StrToIntDef(M.Groups[2].Value, 0);
-        if M.Groups[3].Success then ColNo:= StrToIntDef(M.Groups[3].Value, 0)
-        else ColNo:= 0;
+        ColNo:= if M.Groups[3].Success then StrToIntDef(M.Groups[3].Value, 0) else 0;
         Code:= M.Groups[4].Value;
         // Derive severity from code prefix (F/E/W/H).
-        if Code <> '' then FirstChar:= UpCase(Code[1])
-        else FirstChar:= '?';
+        FirstChar:= if Code <> '' then UpCase(Code[1]) else '?';
         if FirstChar      = 'F' then Severity:= 'Fatal'
         else if FirstChar = 'E' then Severity:= 'Error'
         else if FirstChar = 'W' then Severity:= 'Warning'
@@ -789,7 +787,7 @@ begin
     if AArgs.Name <> '' then Where:= 'WHERE UPPER(code) = :code';
     if AArgs.Rule <> '' then // reuse --rule arg as --severity filter
     begin
-      if Where = '' then Where:= 'WHERE ' else Where:= Where + ' AND ';
+      Where:= if Where = '' then 'WHERE ' else Where + ' AND ';
       Where:= Where + 'LOWER(severity) = :sev';
     end;
     Sql:= 'SELECT code, severity, raw_path, line_no, col_no, message ' + 'FROM compiler_findings ' + Where + ' ORDER BY raw_path, line_no LIMIT 500';

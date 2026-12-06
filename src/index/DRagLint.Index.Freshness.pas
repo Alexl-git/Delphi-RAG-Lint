@@ -262,8 +262,7 @@ begin
     end;
   end;
 
-  if Result.Changed > 0 then Result.Verdict := fvStale
-  else Result.Verdict := fvFresh;
+  Result.Verdict := if Result.Changed > 0 then fvStale else fvFresh;
 end;
 
 function FreshnessNote(const AReport: TFreshnessReport; const ADbPath: string): string;

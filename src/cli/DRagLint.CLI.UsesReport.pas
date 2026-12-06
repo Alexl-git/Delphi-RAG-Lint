@@ -113,7 +113,6 @@ var
   procedure OpenStores;
   var
     DbList: TArray<string>;
-    i     : Integer       ;
     Path  : string        ;
   begin
     if Length(AArgs.DbPaths) > 0 then DbList:= AArgs.DbPaths
@@ -125,9 +124,9 @@ var
       Exit;
     end;
     SetLength(Stores, 0);
-    for i:= 0 to High(DbList) do
+    for var LItem in DbList do
     begin
-      Path:= DbList[i];
+      Path:= LItem;
       if not TFile.Exists(Path) then
       begin
         Writeln(ErrOutput, 'uses-report: db not found, skipping: ', Path);
@@ -469,7 +468,6 @@ var
   procedure OpenStores;  // dl:ok duplicate-code@732e -- REVIEWED 2026-11-22 SLZ-S02: duplicate-code measured (205 tokens), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a)
   var
     DbList: TArray<string>;
-    i     : Integer       ;
     Path  : string        ;
   begin
     if Length(AArgs.DbPaths) > 0 then DbList:= AArgs.DbPaths
@@ -481,9 +479,9 @@ var
       Exit;
     end;
     SetLength(Stores, 0);
-    for i:= 0 to High(DbList) do
+    for var LItem in DbList do
     begin
-      Path:= DbList[i];
+      Path:= LItem;
       if not TFile.Exists(Path) then
       begin
         Writeln(ErrOutput, 'deps-report: db not found, skipping: ', Path);

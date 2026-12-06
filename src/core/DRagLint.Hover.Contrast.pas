@@ -55,8 +55,7 @@ var
   C: Double;
 begin
   C:= AChannel / 255.0;
-  if C <= 0.03928 then Result:= C / 12.92
-  else Result:= Power((C + 0.055) / 1.055, 2.4);
+  Result:= if C <= 0.03928 then C / 12.92 else Power((C + 0.055) / 1.055, 2.4);
 end;
 
 function RelLuminance(AColor: TColor): Double;
@@ -95,7 +94,7 @@ begin
   R:= GetRValue(SrcRGB); G:= GetGValue(SrcRGB); B:= GetBValue(SrcRGB);
   BgLum:= RelLuminance(ABackground);
   { push toward white on a dark bg, toward black on a light bg }
-  if BgLum < 0.5 then Step:= 12 else Step:= -12;
+  Step:= if BgLum < 0.5 then 12 else -12;
 
   for I:= 1 to 24 do
   begin
@@ -107,7 +106,7 @@ begin
     if ContrastRatio(Target, ABackground) >= AMinRatio then Exit(Target);
   end;
   { fell through -- clamp to the maximally-contrasting extreme }
-  if BgLum < 0.5 then Result:= clWhite else Result:= clBlack;
+  Result:= if BgLum < 0.5 then clWhite else clBlack;
 end;
 
 end.

@@ -263,7 +263,7 @@ var
   V: TJSONValue;
 begin
   V := AObj.GetValue(AName);
-  if (V <> nil) and (V is TJSONString) then Result := V.Value else Result := '';
+  Result := if (V <> nil) and (V is TJSONString) then V.Value else '';
 end;
 
 function GetStrArray(AObj: TJSONObject; const AName: string; AExpand: Boolean): TArray<string>;
@@ -448,10 +448,7 @@ var
 begin
   Result := Default(TProjectContext);
   Result.Schema := CONTEXT_SCHEMA;
-  if SameText(ExtractFileExt(ADproj), '.dproj') and TFile.Exists(ADproj) then
-    Build := ResolveActiveBuild(ADproj, APlatform, AConfig, True)
-  else
-    Build := ResolveActiveBuild('', APlatform, AConfig, False);
+  Build := if SameText(ExtractFileExt(ADproj), '.dproj') and TFile.Exists(ADproj) then ResolveActiveBuild(ADproj, APlatform, AConfig, True) else ResolveActiveBuild('', APlatform, AConfig, False);
   Result.Project := ADproj;
   Result.PlatformName := Build.Platform;
   if APlatform <> '' then Result.PlatformName := APlatform;

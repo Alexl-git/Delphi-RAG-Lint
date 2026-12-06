@@ -7255,7 +7255,6 @@ procedure TSQLiteSymbolStore.PutExtFacts(const AToken: TFileTxToken; const AFact
 
   function Prepared(AIdx: Integer): TFDQuery;
   var
-    K: Integer;
     P: TFDParam;
   begin
     if (AIdx < Low(FQExtFacts)) or (AIdx > High(FQExtFacts)) then
@@ -7266,9 +7265,9 @@ procedure TSQLiteSymbolStore.PutExtFacts(const AToken: TFileTxToken; const AFact
       try
         Result.Connection:= FConn;
         Result.SQL.Text  := ExtFactsSql(AIdx);
-        for K:= 0 to Result.Params.Count - 1 do
+        for var LItem in Result.Params do
         begin
-          P:= Result.Params[K];
+          P:= LItem as TFDParam; { TFDParams enumerates TCollectionItem }
           P.DataType:= if MatchText(P.Name, EXT_TEXT_PARAMS) then ftWideString else ftLargeint;
         end;
         Result.Prepare;
@@ -8003,7 +8002,6 @@ procedure TSQLiteSymbolStore.PutFileFacts(const AToken: TFileTxToken; const AInc
 
   function Prepared(AIdx: Integer): TFDQuery;
   var
-    K: Integer;
     P: TFDParam;
   begin
     if FQFileFacts[AIdx] = nil then
@@ -8012,9 +8010,9 @@ procedure TSQLiteSymbolStore.PutFileFacts(const AToken: TFileTxToken; const AInc
       try
         Result.Connection:= FConn;
         Result.SQL.Text  := FF_SQL[AIdx];
-        for K:= 0 to Result.Params.Count - 1 do
+        for var LItem in Result.Params do
         begin
-          P:= Result.Params[K];
+          P:= LItem as TFDParam; { TFDParams enumerates TCollectionItem }
           P.DataType:= if MatchText(P.Name, FF_TEXT_PARAMS) then ftWideString else ftLargeint;
         end;
         Result.Prepare;
@@ -14708,11 +14706,7 @@ begin
       encl_qname and file_path -- and hence ExtractFileName(FullPath) -- agree
       and the two rows FOLD. Diverge on either and the caller renders TWICE;
       tests\callresolve\run_enum_value_refs_bind.ps1 check 10 is that guard. }
-    if HasMemberAccesses then
-      NoMemberAccess:=
-        'AND NOT EXISTS (SELECT 1 FROM member_accesses ma2 WHERE ma2.ref_id = r.id) '
-    else
-      NoMemberAccess:= '';
+    NoMemberAccess:= if HasMemberAccesses then 'AND NOT EXISTS (SELECT 1 FROM member_accesses ma2 WHERE ma2.ref_id = r.id) ' else '';
     ValueArm:=
       'UNION ALL ' +
       'SELECT r.enclosing_symbol_id, s.qualified_name AS encl_qname, f.path AS file_path, r.start_line, r.start_col, ''certain'' AS confidence, ' +
@@ -14780,18 +14774,15 @@ begin
     while not Q.Eof do
     begin
       R:= Default(TResolvedCaller);
-      if Q.FieldByName('enclosing_symbol_id').IsNull then R.EnclosingSymbolId:= 0
-      else R.EnclosingSymbolId:= Q.FieldByName('enclosing_symbol_id').AsLargeInt;
-      if Q.FieldByName('encl_qname').IsNull then R.EnclosingQName:= ''
-      else R.EnclosingQName:= Q.FieldByName('encl_qname').AsString;
+      R.EnclosingSymbolId:= if Q.FieldByName('enclosing_symbol_id').IsNull then 0 else Q.FieldByName('enclosing_symbol_id').AsLargeInt;
+      R.EnclosingQName:= if Q.FieldByName('encl_qname').IsNull then '' else Q.FieldByName('encl_qname').AsString;
       R.FullPath  := Q.FieldByName('file_path').AsString;
       R.Location  := ExtractFileName(R.FullPath);
-      if Q.FieldByName('start_line').IsNull then R.CallSiteLine := 0
-      else R.CallSiteLine := Q.FieldByName('start_line').AsInteger;
+      R.CallSiteLine := if Q.FieldByName('start_line').IsNull then 0 else Q.FieldByName('start_line').AsInteger;
       R.CallSiteCol:= if Q.FieldByName('start_col').IsNull then 0 else Q.FieldByName('start_col').AsInteger;
       R.Confidence:= Q.FieldByName('confidence').AsString;
       var ModeF: TField:= Q.FindField('mode');
-      if (ModeF <> nil) and not ModeF.IsNull then R.Mode:= ModeF.AsString else R.Mode:= '';
+      R.Mode:= if (ModeF <> nil) and not ModeF.IsNull then ModeF.AsString else '';
       var ArgF: TField:= Q.FindField('arg_use');
       if (ArgF <> nil) and not ArgF.IsNull then R.ArgUse:= ArgF.AsString;
       List.Add(R);
@@ -14926,7 +14917,7 @@ begin
   { ACallSitesOnly=False is the historic kind-blind scan. Its contract lives on
     the ISymbolStore declaration in DRagLint.Core.Interfaces and nowhere else --
     see the note in this routine's own header for why it is not restated here. }
-  if ACallSitesOnly then KindP:= 'AND ' + CallSiteRefKindSql('r') + ' ' else KindP:= '';
+  KindP:= if ACallSitesOnly then 'AND ' + CallSiteRefKindSql('r') + ' ' else '';
 
   { USES-SCOPE FILTER -- contract on the ISymbolStore declaration. `reach` is
     the transitive set of files that can SEE AReachableToFileId: seeded with the
@@ -15036,16 +15027,7 @@ begin
     such a caller is dropped. Reducing it via TryParseCastTarget is a resolver-
     side job; a looser SQL pattern (LIKE '%owner%') would readmit the noise this
     exists to remove -- 'TFooBar' contains 'TFoo'. }
-  if Trim(AOwnerTypeName) = '' then RcvP:= ''
-  else RcvP:=
-    '  AND (r.receiver_text IS NULL ' +
-    '       OR r.receiver_text = '''' ' +
-    '       OR r.receiver_text = ''Self'' COLLATE NOCASE ' +
-    '       OR r.receiver_text = :own COLLATE NOCASE ' +
-    '       OR r.receiver_text LIKE ''%.'' || :own2 ' +
-    '       OR EXISTS (SELECT 1 FROM symbols sv ' +
-    '                  WHERE sv.name = r.receiver_text COLLATE NOCASE ' +
-    '                    AND sv.kind IN (''local_var'',''param'',''field'',''property'',''var'',''const''))) ';
+  RcvP:= if Trim(AOwnerTypeName) = '' then '' else '  AND (r.receiver_text IS NULL ' + '       OR r.receiver_text = '''' ' + '       OR r.receiver_text = ''Self'' COLLATE NOCASE ' + '       OR r.receiver_text = :own COLLATE NOCASE ' + '       OR r.receiver_text LIKE ''%.'' || :own2 ' + '       OR EXISTS (SELECT 1 FROM symbols sv ' + '                  WHERE sv.name = r.receiver_text COLLATE NOCASE ' + '                    AND sv.kind IN (''local_var'',''param'',''field'',''property'',''var'',''const''))) ';
 
   List:= TList<TResolvedCaller>.Create;
   RtyList:= TList<string>.Create;
@@ -15083,19 +15065,15 @@ begin
     while not Q.Eof do
     begin
       R:= Default(TResolvedCaller);
-      if Q.FieldByName('enclosing_symbol_id').IsNull then R.EnclosingSymbolId:= 0
-      else R.EnclosingSymbolId:= Q.FieldByName('enclosing_symbol_id').AsLargeInt;
-      if Q.FieldByName('encl_qname').IsNull then R.EnclosingQName:= ''
-      else R.EnclosingQName:= Q.FieldByName('encl_qname').AsString;
+      R.EnclosingSymbolId:= if Q.FieldByName('enclosing_symbol_id').IsNull then 0 else Q.FieldByName('enclosing_symbol_id').AsLargeInt;
+      R.EnclosingQName:= if Q.FieldByName('encl_qname').IsNull then '' else Q.FieldByName('encl_qname').AsString;
       R.FullPath  := Q.FieldByName('file_path').AsString;
       R.Location  := ExtractFileName(R.FullPath);
       { The SELECT has always fetched start_line and this loop never read it, so
         every consumer of a name-bucket caller saw CallSiteLine = 0 -- including
         the reverse call tree the field was added for. }
-      if Q.FieldByName('start_line').IsNull then R.CallSiteLine:= 0
-      else R.CallSiteLine:= Q.FieldByName('start_line').AsInteger;
-      if Q.FieldByName('receiver_text').IsNull then R.ReceiverText:= ''
-      else R.ReceiverText:= Q.FieldByName('receiver_text').AsString;
+      R.CallSiteLine:= if Q.FieldByName('start_line').IsNull then 0 else Q.FieldByName('start_line').AsInteger;
+      R.ReceiverText:= if Q.FieldByName('receiver_text').IsNull then '' else Q.FieldByName('receiver_text').AsString;
       R.Confidence:= 'unverified';
       List.Add(R);
       RtyList.Add(Q.FieldByName('rty').AsString);
@@ -15219,8 +15197,7 @@ begin
       E.RefId         := Q.FieldByName('ref_id'          ).AsLargeInt;
       E.TargetSymbolId:= Q.FieldByName('target_symbol_id').AsLargeInt;
       E.Confidence    := Q.FieldByName('confidence'       ).AsString;
-      if Q.FieldByName('receiver_type_symbol_id').IsNull then E.ReceiverTypeSymbolId:= 0
-      else E.ReceiverTypeSymbolId:= Q.FieldByName('receiver_type_symbol_id').AsLargeInt;
+      E.ReceiverTypeSymbolId:= if Q.FieldByName('receiver_type_symbol_id').IsNull then 0 else Q.FieldByName('receiver_type_symbol_id').AsLargeInt;
       List.Add(E);
       Q.Next;
     end; // while
@@ -15919,10 +15896,8 @@ begin
     while not Q.Eof do
     begin
       R:= Default(TResolvedCaller);
-      if Q.FieldByName('enclosing_symbol_id').IsNull then R.EnclosingSymbolId:= 0
-      else R.EnclosingSymbolId:= Q.FieldByName('enclosing_symbol_id').AsLargeInt;
-      if Q.FieldByName('encl_qname').IsNull then R.EnclosingQName:= ''
-      else R.EnclosingQName:= Q.FieldByName('encl_qname').AsString;
+      R.EnclosingSymbolId:= if Q.FieldByName('enclosing_symbol_id').IsNull then 0 else Q.FieldByName('enclosing_symbol_id').AsLargeInt;
+      R.EnclosingQName:= if Q.FieldByName('encl_qname').IsNull then '' else Q.FieldByName('encl_qname').AsString;
       R.FullPath  := Q.FieldByName('file_path').AsString;
       R.Location  := ExtractFileName(R.FullPath);
       R.Confidence:= Q.FieldByName('conf').AsString;
@@ -16118,10 +16093,10 @@ begin
   end;
   FConn.StartTransaction;
   try
-    for I:= 0 to AIds.Count - 1 do
+    for var LItem in AIds do
     begin
-      DeleteStringLiteralsForFile(AIds[I]);                       { fire the FTS5 triggers }
-      FConn.ExecSQL('DELETE FROM files WHERE id = ?', [AIds[I]]); { cascades the rest      }
+      DeleteStringLiteralsForFile(LItem);                       { fire the FTS5 triggers }
+      FConn.ExecSQL('DELETE FROM files WHERE id = ?', [LItem]); { cascades the rest      }
     end;
     FConn.Commit;
   except
@@ -16702,8 +16677,7 @@ begin
     begin
       R:= Default(TReference);
       R.Id:= Q.FieldByName('id').AsLargeInt;
-      if Q.FieldByName('symbol_id').IsNull then R.SymbolId:= 0
-      else R.SymbolId:= Q.FieldByName('symbol_id').AsLargeInt;
+      R.SymbolId:= if Q.FieldByName('symbol_id').IsNull then 0 else Q.FieldByName('symbol_id').AsLargeInt;
       R.FileId   := Q.FieldByName('file_id'   ).AsLargeInt;
       R.Kind     := Q.FieldByName('kind'      ).AsString;
       R.NameText := Q.FieldByName('name_text' ).AsString;
@@ -16737,8 +16711,7 @@ begin
     begin
       R:= Default(TReference);
       R.Id:= Q.FieldByName('id').AsLargeInt;
-      if Q.FieldByName('symbol_id').IsNull then R.SymbolId:= 0
-      else R.SymbolId:= Q.FieldByName('symbol_id').AsLargeInt;
+      R.SymbolId:= if Q.FieldByName('symbol_id').IsNull then 0 else Q.FieldByName('symbol_id').AsLargeInt;
       R.FileId   := Q.FieldByName('file_id'   ).AsLargeInt;
       R.Kind     := Q.FieldByName('kind'      ).AsString;
       R.NameText := Q.FieldByName('name_text' ).AsString;
@@ -16877,8 +16850,7 @@ begin
   Result:= Default(TSymbol);
   Result.Id    := AQ.FieldByName('id'     ).AsLargeInt;
   Result.FileId:= AQ.FieldByName('file_id').AsLargeInt;
-  if AQ.FieldByName('parent_id').IsNull then Result.ParentId:= -1
-  else Result.ParentId:= AQ.FieldByName('parent_id').AsLargeInt;
+  Result.ParentId:= if AQ.FieldByName('parent_id').IsNull then -1 else AQ.FieldByName('parent_id').AsLargeInt;
   Result.Kind:= TSymbolKind.FromText(AQ.FieldByName('kind').AsString);
   Result.Name         := AQ.FieldByName('name'          ).AsString;
   Result.QualifiedName:= AQ.FieldByName('qualified_name').AsString;
@@ -16986,8 +16958,7 @@ var
     Result:= nil;
     for var S: TSymbol in ARows do
     begin
-      if CaseSensitiveLookups then Hit:= (S.QualifiedName = APath) or EndsStr('.' + APath, S.QualifiedName)
-      else Hit:= SameText(S.QualifiedName, APath) or EndsText('.' + APath, S.QualifiedName);
+      Hit:= if CaseSensitiveLookups then (S.QualifiedName = APath) or EndsStr('.' + APath, S.QualifiedName) else SameText(S.QualifiedName, APath) or EndsText('.' + APath, S.QualifiedName);
       if Hit then Result:= Result + [S];
     end;
   end;
@@ -17323,8 +17294,7 @@ begin
         not FieldByName, so a pre-v20 DB yields '' rather than raising -- the
         same guard the method that got this right already uses. }
       var RcvF: TField:= Q.FindField('receiver_text');
-      if (RcvF <> nil) and not RcvF.IsNull then R.ReceiverText:= RcvF.AsString
-      else R.ReceiverText:= '';
+      R.ReceiverText:= if (RcvF <> nil) and not RcvF.IsNull then RcvF.AsString else '';
       { 1.51.1 B04: the library binding rides along (a paren-less library call is a `read`
         whose external_kind says so). FindField: an older DB reads ''. }
       var ExtF: TField:= Q.FindField('external_target');
@@ -17397,13 +17367,7 @@ begin
       'field'), so those refs are that field's references too -- the owner's
       ruling. A METHOD accessor is not listed here: its accesses are call_edges
       rows, and FindResolvedCallers reports them. }
-    if HasMemberAccesses then
-      Q.SQL.Text:= 'SELECT * FROM refs WHERE symbol_id = :sid ' +
-                   'UNION SELECT refs.* FROM refs JOIN member_accesses ma ON ma.ref_id = refs.id ' +
-                   '  WHERE ma.accessor_symbol_id = :sid AND ma.accessor_kind = ''field'' ' +
-                   'ORDER BY file_id, start_line'
-    else
-      Q.SQL.Text:= 'SELECT * FROM refs WHERE symbol_id = :sid ORDER BY file_id, start_line';
+    Q.SQL.Text:= if HasMemberAccesses then 'SELECT * FROM refs WHERE symbol_id = :sid ' + 'UNION SELECT refs.* FROM refs JOIN member_accesses ma ON ma.ref_id = refs.id ' + '  WHERE ma.accessor_symbol_id = :sid AND ma.accessor_kind = ''field'' ' + 'ORDER BY file_id, start_line' else 'SELECT * FROM refs WHERE symbol_id = :sid ORDER BY file_id, start_line';
     Q.ParamByName('sid').AsLargeInt:= ASymbolId;
     Q.Open;
     while not Q.Eof do
@@ -17430,8 +17394,7 @@ begin
         not FieldByName, so a pre-v20 DB yields '' rather than raising -- the
         same guard the method that got this right already uses. }
       var RcvF: TField:= Q.FindField('receiver_text');
-      if (RcvF <> nil) and not RcvF.IsNull then R.ReceiverText:= RcvF.AsString
-      else R.ReceiverText:= '';
+      R.ReceiverText:= if (RcvF <> nil) and not RcvF.IsNull then RcvF.AsString else '';
       List.Add(R);
       Q.Next;
     end;
@@ -17575,8 +17538,7 @@ begin
     begin
       R:= Default(TReference);
       R.Id:= Q.FieldByName('id').AsLargeInt;
-      if Q.FieldByName('symbol_id').IsNull then R.SymbolId:= 0
-      else R.SymbolId:= Q.FieldByName('symbol_id').AsLargeInt;
+      R.SymbolId:= if Q.FieldByName('symbol_id').IsNull then 0 else Q.FieldByName('symbol_id').AsLargeInt;
       R.FileId   := Q.FieldByName('file_id'   ).AsLargeInt;
       R.Kind     := Q.FieldByName('kind'      ).AsString;
       R.NameText := Q.FieldByName('name_text' ).AsString;
@@ -17594,8 +17556,7 @@ begin
         mislabelling ordinary member calls. FindField, not FieldByName, so a
         pre-v20 DB yields '' instead of raising. }
       var RcvF: TField:= Q.FindField('receiver_text');
-      if (RcvF <> nil) and not RcvF.IsNull then R.ReceiverText:= RcvF.AsString
-      else R.ReceiverText:= '';
+      R.ReceiverText:= if (RcvF <> nil) and not RcvF.IsNull then RcvF.AsString else '';
       R.ContextText:= ''; // v0.17: initialize context (unless set by FindCallersByNameWithContext)
       { 1.63 EXT163-FACTS.1b: two sources of the mode. refs.access_mode (X6-1, the parser, every
         member access incl. a LIBRARY member) wins when it DECIDED the mode; NULL (a pre-1.63 DB, or
@@ -17662,11 +17623,7 @@ begin
   Q   := TFDQuery.Create(nil);
   try
     Q.Connection:= FConn;
-    if HasMemberAccesses then
-      Q.SQL.Text:= 'SELECT DISTINCT symbol_id FROM refs WHERE symbol_id IS NOT NULL AND symbol_id > 0 ' +
-                   'UNION SELECT DISTINCT accessor_symbol_id FROM member_accesses WHERE accessor_symbol_id IS NOT NULL'
-    else
-      Q.SQL.Text:= 'SELECT DISTINCT symbol_id FROM refs WHERE symbol_id IS NOT NULL AND symbol_id > 0';
+    Q.SQL.Text:= if HasMemberAccesses then 'SELECT DISTINCT symbol_id FROM refs WHERE symbol_id IS NOT NULL AND symbol_id > 0 ' + 'UNION SELECT DISTINCT accessor_symbol_id FROM member_accesses WHERE accessor_symbol_id IS NOT NULL' else 'SELECT DISTINCT symbol_id FROM refs WHERE symbol_id IS NOT NULL AND symbol_id > 0';
     Q.Open;
     while not Q.Eof do
     begin
@@ -17831,8 +17788,7 @@ begin
     Q.SQL.Text:= 'SELECT path FROM files WHERE id = :id';
     Q.ParamByName('id').AsLargeInt:= AFileId;
     Q.Open;
-    if Q.IsEmpty then Result:= ''
-    else Result:= Q.FieldByName('path').AsString;
+    Result:= if Q.IsEmpty then '' else Q.FieldByName('path').AsString;
   finally
     Q.Free;
   end;
@@ -19438,14 +19394,14 @@ var
           Continue;
         end;
         Rep:= Grp[0];
-        for J:= 0 to Grp.Count - 1 do
+        for var LItem in Grp do
         begin
-          if (AScopeFileId > 0) and (ASrc[Grp[J]].FileId = AScopeFileId) then
+          if (AScopeFileId > 0) and (ASrc[LItem].FileId = AScopeFileId) then
           begin
-            Rep:= Grp[J];
+            Rep:= LItem;
             Break;
           end;
-          if ASrc[Grp[J]].Id < ASrc[Rep].Id then Rep:= Grp[J];
+          if ASrc[LItem].Id < ASrc[Rep].Id then Rep:= LItem;
         end;
         Keep.Add(Rep);
       end;
@@ -19670,7 +19626,7 @@ begin
       // Evidence of BOTH frameworks is evidence of neither: a file that
       // declares a Vcl-rooted and an FMX-rooted class cannot anchor, and
       // must decline exactly as a file with no evidence at all does.
-      if Mixed then Result:= '' else Result:= Found;
+      Result:= if Mixed then '' else Found;
       FAnchorCache.AddOrSetValue(AFileId, Result);
     finally
       Seen    .Free;
@@ -20011,8 +19967,7 @@ begin
       while not FQFindCompilerFindings.Eof do
       begin
         F:= Default(TCompilerFinding);
-        if FQFindCompilerFindings.FieldByName('file_id').IsNull then F.FileId:= -1
-        else F.FileId:= FQFindCompilerFindings.FieldByName('file_id').AsLargeInt;
+        F.FileId:= if FQFindCompilerFindings.FieldByName('file_id').IsNull then -1 else FQFindCompilerFindings.FieldByName('file_id').AsLargeInt;
         F.RawPath := FQFindCompilerFindings.FieldByName('raw_path').AsString;
         F.Code    := FQFindCompilerFindings.FieldByName('code'    ).AsString;
         F.Severity:= FQFindCompilerFindings.FieldByName('severity').AsString;
@@ -20304,14 +20259,7 @@ begin
     row than TdxSVGImageCollectionHelperInternal. Name and qualified_name break
     ties so the order is total and the output is reproducible. }
   Grams:= DRagLint.Query.Fuzzy.Trigrams(Term);
-  if Length(Grams) > 0 then
-    SqlText:= 'SELECT s.* FROM symbol_trigrams t JOIN symbols s ON s.id = t.symbol_id' +
-              ' WHERE t.trigram = :tg AND LOWER(s.name) LIKE :pat' + KindIn +
-              ' ORDER BY LENGTH(s.name), s.name, s.qualified_name LIMIT :lim'
-  else
-    SqlText:= 'SELECT s.* FROM symbols s' +
-              ' WHERE LOWER(s.name) LIKE :pat' + KindIn +
-              ' ORDER BY LENGTH(s.name), s.name, s.qualified_name LIMIT :lim';
+  SqlText:= if Length(Grams) > 0 then 'SELECT s.* FROM symbol_trigrams t JOIN symbols s ON s.id = t.symbol_id' + ' WHERE t.trigram = :tg AND LOWER(s.name) LIKE :pat' + KindIn + ' ORDER BY LENGTH(s.name), s.name, s.qualified_name LIMIT :lim' else 'SELECT s.* FROM symbols s' + ' WHERE LOWER(s.name) LIKE :pat' + KindIn + ' ORDER BY LENGTH(s.name), s.name, s.qualified_name LIMIT :lim';
 
   List:= TList<TSymbol>.Create;
   Q   := TFDQuery.Create(nil);
@@ -20425,7 +20373,6 @@ var
   LUpper     : string               ;
   LPatUpper  : string               ;
   Prefixes   : array[0..5] of string;
-  J          : Integer              ;
   PrefixedPat: string               ;
 begin
   LPatUpper:= UpperCase(APattern);
@@ -20440,9 +20387,9 @@ begin
     LTrimmed:= Trim(ALines[i]);
     if LTrimmed = '' then Continue;
     LUpper:= UpperCase(LTrimmed);
-    for J:= 0 to High(Prefixes) do
+    for var LItem in Prefixes do
     begin
-      PrefixedPat:= Prefixes[J] + LPatUpper;
+      PrefixedPat:= LItem + LPatUpper;
       // Match at start of trimmed line; allow "function TFoo.Bar(" or
       // "function TFoo.Bar;" - so just check that LUpper starts with
       // the prefixed pattern (which includes ClassName.MethodName).
@@ -20506,8 +20453,7 @@ begin
     end;
   end; // for
   // Reached end of file
-  if High(ALines) >= AStartLine then Result:= High(ALines)
-  else Result:= AStartLine;
+  Result:= if High(ALines) >= AStartLine then High(ALines) else AStartLine;
 end; // function
 
 function TSQLiteSymbolStore.GetSymbolSlice(const AQName: string): TArray<TSliceChunk>;
@@ -21752,8 +21698,7 @@ begin
       // LastDelimiter -- ONE-based, returning 0 for "absent", hence '> 0' and
       // +1. Both are correct; neither may be copied onto the other.
       Slash:= Path.LastDelimiter('\/');
-      if Slash >= 0 then Stem:= Copy(Path, Slash + 2, MaxInt)
-      else Stem:= Path;
+      Stem:= if Slash >= 0 then Copy(Path, Slash + 2, MaxInt) else Path;
       Stem:= LowerCase(ChangeFileExt(Stem, ''));
       if Stem <> '' then
       begin
@@ -24269,8 +24214,7 @@ begin
     WidenScopeThroughAddedTypes;
     WidenScopeThroughRemovedTypes;
   end;
-  if Scoped then ScopeWhere:= MaterializeResolveScope
-  else ScopeWhere:= '';
+  ScopeWhere:= if Scoped then MaterializeResolveScope else '';
   { INCR18 step 4: from here to the commit, every binding this pass writes keeps its first old
     value, so CollectPurityScope can name the refs that MOVED rather than the refs re-read. }
   if Scoped then InstallPurityMoveTriggers
@@ -24831,16 +24775,7 @@ begin
             zeroing above the try. Naming an edge here would be naming stack
             noise, and this branch is a FACT the investigation wants: the
             failure was before the first edge insert (set-up, prescan, DELETE or Q.Open). }
-          if Ref.Id = 0 then
-            Diag:= Diag +
-              '  no row had been read when this failed -- set-up, the prescan, the DELETE or the ' +
-              'stream open raised, so there is NO failing edge to name.' + sLineBreak
-          else
-            Diag:= Diag +
-              Format('  failing edge: ref_id=%d target_symbol_id=%d receiver_type_symbol_id=%d confidence=%s',
-                     [Edge.RefId, Edge.TargetSymbolId, Edge.ReceiverTypeSymbolId, Edge.Confidence]) + sLineBreak +
-              Format('  its ref: id=%d file_id=%d %d:%d name=%s',
-                     [Ref.Id, Ref.FileId, Ref.StartLine, Ref.StartCol, Ref.NameText]) + sLineBreak;
+          Diag:= if Ref.Id = 0 then Diag + '  no row had been read when this failed -- set-up, the prescan, the DELETE or the ' + 'stream open raised, so there is NO failing edge to name.' + sLineBreak else Diag + Format('  failing edge: ref_id=%d target_symbol_id=%d receiver_type_symbol_id=%d confidence=%s', [Edge.RefId, Edge.TargetSymbolId, Edge.ReceiverTypeSymbolId, Edge.Confidence]) + sLineBreak + Format('  its ref: id=%d file_id=%d %d:%d name=%s', [Ref.Id, Ref.FileId, Ref.StartLine, Ref.StartCol, Ref.NameText]) + sLineBreak;
           Diag:= Diag +
             '  KEEP THIS DATABASE AND THIS LOG -- do not simply re-run. A re-run ' +
             'succeeded in 2026-08-17 and destroyed the only occurrence.';
@@ -25132,9 +25067,9 @@ begin
         Q.Next;
       end;
       Q.Close;
-      for var Ix:= 0 to High(Direct) do
+      for var LItem in Direct do
       begin
-        var A  : TTypeAncestor:= Direct[Ix];
+        var A  : TTypeAncestor:= LItem;
         var Key: string       := LowerCase(A.Name);
         if not Seen.ContainsKey(Key) then
         begin

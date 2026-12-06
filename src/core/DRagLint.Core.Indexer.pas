@@ -2458,8 +2458,7 @@ begin
     begin
       var S: TSymbol:= Syms[I];
       K:= SrcK[I];
-      if (S.ParentId >= 0) and (S.ParentId <= High(MapIdx[K])) then S.ParentId:= MapIdx[K][Integer(S.ParentId)]
-      else S.ParentId:= -1;
+      S.ParentId:= if (S.ParentId >= 0) and (S.ParentId <= High(MapIdx[K])) then MapIdx[K][Integer(S.ParentId)] else -1;
       Syms[I]:= S;
     end;
     AMerged:= AParses[0];
@@ -2938,7 +2937,7 @@ begin
   // binary-DFM diagnostic fires (transcoding would turn $FF into C3 BF and defeat it).
   // Checked here, not in EnsureUtf8Bytes, whose other callers all UTF8.GetString its result.
   var IsBinaryDfm: Boolean:= HasBinaryDfmHeader(Source);
-  if IsBinaryDfm then Utf8:= Source else Utf8:= EnsureUtf8Bytes(Source);
+  Utf8:= if IsBinaryDfm then Source else EnsureUtf8Bytes(Source);
   // PP-Task-9: when preprocessing is enabled, resolve compiler-directive
   // branches per the active define profile BEFORE parsing. Preprocess blanks
   // inactive-branch and directive bytes to spaces (LF preserved) and returns a
@@ -3081,10 +3080,7 @@ begin
   // A binary DFM (see IsBinaryDfm above) reaches here as raw bytes
   // (so the parser can name it) and is not decodable text: it yields no symbols,
   // so there is nothing to scan -- use empty text instead of an EEncodingError.
-  if IsBinaryDfm then
-    SourceText:= ''
-  else
-    SourceText:= TEncoding.UTF8.GetString(ParseBytes);
+  SourceText:= if IsBinaryDfm then '' else TEncoding.UTF8.GetString(ParseBytes);
   { Split ONCE here rather than just before the facts pass: BuildEnclosingLineMap
     (called earlier, in the refs loop) needs the line count to size its map, and
     the facts pass below reuses the same array. }
@@ -3130,8 +3126,7 @@ begin
             later reader of IdxToId already skips an index without one. }
           if IsIncPlaceholderAt(IncSpots, Sym.Name, Sym.StartLine, Sym.StartCol) then Continue;
           // Translate in-array parent index to actual DB id
-          if (Sym.ParentId >= 0) and IdxToId.TryGetValue(Integer(Sym.ParentId), ResolvedParent) then Sym.ParentId:= ResolvedParent
-          else Sym.ParentId:= -1;
+          Sym.ParentId:= if (Sym.ParentId >= 0) and IdxToId.TryGetValue(Integer(Sym.ParentId), ResolvedParent) then ResolvedParent else -1;
           NewSymId:= FStore.UpsertSymbol(Token, Sym);
           IdxToId.Add(I, NewSymId);
           if I < Length(ParseRes.SymIncVariants) then FStore.TagSymbolIncVariant(Token, NewSymId, ParseRes.SymIncVariants[I]);
@@ -3239,10 +3234,7 @@ begin
         begin
           Lit:= ParseRes.Literals[I];
           Lit.FileId:= Token.FileId;
-          if (Lit.StartLine >= 0) and (Lit.StartLine <= High(ContainingByLine)) and (ContainingByLine[Lit.StartLine] <> CContainingAmbiguous) then
-            EnclId:= ContainingByLine[Lit.StartLine]
-          else
-            EnclId:= FStore.FindContainingSymbol(Token.FileId, Lit.StartLine).Id;
+          EnclId:= if (Lit.StartLine >= 0) and (Lit.StartLine <= High(ContainingByLine)) and (ContainingByLine[Lit.StartLine] <> CContainingAmbiguous) then ContainingByLine[Lit.StartLine] else FStore.FindContainingSymbol(Token.FileId, Lit.StartLine).Id;
           { doclit (body literals): the containing map answers by DECLARATION
             span, and a method's declaration is in its class, so a literal in
             the implementation body landed on the unit. The innermost routine
@@ -3311,8 +3303,7 @@ begin
           // trust them.
           Sym.Id:= NewSymId;
           Sym.FileId:= Token.FileId;
-          if (Sym.ParentId >= 0) and IdxToId.TryGetValue(Integer(Sym.ParentId), ResolvedParent) then Sym.ParentId:= ResolvedParent
-          else Sym.ParentId:= -1;
+          Sym.ParentId:= if (Sym.ParentId >= 0) and IdxToId.TryGetValue(Integer(Sym.ParentId), ResolvedParent) then ResolvedParent else -1;
           FactsBody:= SliceBodyLines(SourceLines, Sym.ImplStartLine, Sym.ImplEndLine);
           Facts:= TSymbolFactsAnalyzer.Analyze(Sym, AFilePath, FactsBody, FStore, FactsAst, ParseRes.Symbols); { EXT-DFMEV: class context for DfmEvent }
           Facts.SymbolId:= NewSymId;

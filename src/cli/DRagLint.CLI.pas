@@ -1996,8 +1996,7 @@ end;
 /// <returns>`  [name-only]` | `  [ambiguous]` | `  [external]`; '' for exact or unknown.</returns>
 function ResolutionSuffix(const AResolution: string): string;
 begin
-  if (AResolution = '') or (AResolution = RESOLUTION_EXACT) then Result:= ''
-  else Result:= '  [' + AResolution + ']';
+  Result:= if (AResolution = '') or (AResolution = RESOLUTION_EXACT) then '' else '  [' + AResolution + ']';
 end; // function
 
 /// <summary>Appends one JSON object per reference to AJArr: id, kind,
@@ -2576,8 +2575,7 @@ var
   Plat: string;
 begin
   Plat:= EffectiveIndexPlatform(APlatform, ADproj); // ruling a3: the project's platform, else Win32
-  if ADproj <> '' then Result:= ProfileFromDproj(ADproj, Plat, AConfig)
-  else Result:= Default(TDefineProfile);
+  Result:= if ADproj <> '' then ProfileFromDproj(ADproj, Plat, AConfig) else Default(TDefineProfile);
   if ADproj = '' then Result:= BuiltinsProfile(Plat); // lane INC2: + CompilerVersion and the default switches
 end;
 
@@ -2628,7 +2626,7 @@ var
 begin
   Result:= '';
   if ABuild.Dproj = '' then Exit;
-  if ABuild.Source = dsDelphiLsp then Cfg:= '<json>' else Cfg:= LowerCase(ABuild.Config);
+  Cfg:= if ABuild.Source = dsDelphiLsp then '<json>' else LowerCase(ABuild.Config);
   Result:= Format(';cfg=%s;defs=%s', [Cfg, ABuild.Digest]);
 end;
 
@@ -2641,7 +2639,7 @@ const SOURCE_NAMES: array[TDefineSource] of string = ('builtins', 'dproj', 'delp
 var
   Cfg: string;
 begin
-  if ABuild.Source = dsDelphiLsp then Cfg:= '<json>' else Cfg:= ABuild.Config;
+  Cfg:= if ABuild.Source = dsDelphiLsp then '<json>' else ABuild.Config;
   Result:= Format('defines cfg=%s source=%s defs=%s', [Cfg, SOURCE_NAMES[ABuild.Source], ABuild.Digest]);
 end;
 
@@ -3481,14 +3479,13 @@ function DocCodeSkeleton(const AText: string): string;
 var
   L    : TStringList;
   Keep : TStringList;
-  I    : Integer;
 begin
   L   := TStringList.Create;
   Keep:= TStringList.Create;
   try
     L.Text:= AText;
-    for I:= 0 to L.Count - 1 do
-      if not StartsText('///', TrimLeft(L[I])) or IsBannerSlashLine(L[I]) then Keep.Add(L[I]);
+    for var LItem in L do
+      if not StartsText('///', TrimLeft(LItem)) or IsBannerSlashLine(LItem) then Keep.Add(LItem);
     Result:= Keep.Text;
   finally
     Keep.Free;
@@ -5497,8 +5494,7 @@ begin
             OutDir:= AManifest.OutDir;
             if OutDir <> '' then
             begin
-              if TPath.IsPathRooted(OutDir) then BestDb:= TPath.Combine(OutDir, DbRaw)
-              else BestDb:= TPath.Combine(TPath.Combine(AManifest.RootDir, OutDir), DbRaw);
+              BestDb:= if TPath.IsPathRooted(OutDir) then TPath.Combine(OutDir, DbRaw) else TPath.Combine(TPath.Combine(AManifest.RootDir, OutDir), DbRaw);
             end
             else BestDb:= TPath.Combine(AManifest.RootDir, DbRaw);
           end
@@ -6552,8 +6548,7 @@ begin
     and usage-refs would ~double the 1.3 GB library DB). --deep/--shallow wins.
     Set on the concrete parser before it's held as IParser. }
   var DP: TDelphi13Parser:= TDelphi13Parser.Create;
-  if AArgs.DeepExplicit then DP.EmitUsageRefs:= AArgs.Deep
-  else DP.EmitUsageRefs:= not AArgs.ScanLibraries;
+  DP.EmitUsageRefs:= if AArgs.DeepExplicit then AArgs.Deep else not AArgs.ScanLibraries;
   Writeln('Usage refs (deep): ', BoolToStr(DP.EmitUsageRefs, True));
   Parser:= DP;
   // v0.16 Task 13: pass docs config from .drag-lint.json so the indexer
@@ -7643,8 +7638,7 @@ begin
         { v0.42: Signature now carries the full param list (+ return type).
           A function's sig already begins with ': ' (e.g. ': Boolean'), so
           only inject the separator when it doesn't start with '(' or ':'. }
-        if (Sym.Signature[1] = '(') or (Sym.Signature[1] = ':') then Line:= Line + ' ' + Sym.Signature
-        else Line:= Line + ' : ' + Sym.Signature;
+        Line:= if (Sym.Signature[1] = '(') or (Sym.Signature[1] = ':') then Line + ' ' + Sym.Signature else Line + ' : ' + Sym.Signature;
       end;
       { WHERE it is, as (path:line) -- the text form used to name the symbol and
         never its file, so every answer needed a second search to open it. Placed
@@ -7795,7 +7789,7 @@ begin
       'NOTE: candidate scan hit its cap of %d -- this answer is INCOMPLETE. Narrow further with --kind/--name/--unit.',
       [DECL_SCAN_CAP]));
 
-  if Hits = 0 then Result:= 1 else Result:= 0;
+  Result:= if Hits = 0 then 1 else 0;
 end;
 
 // v0.16: query find --doc-tag X | --doc-contains Y | --decl-contains Z | --no-docs [--kind K] [--public]
@@ -7873,8 +7867,7 @@ begin
 
   for S in Syms do begin FilePath:= Store.GetFilePath(S.FileId); Writeln(System.SysUtils.Format('%s  [%s]  %s:%d', [S.QualifiedName, S.Kind.ToText, FilePath, S.StartLine])); end;
 
-  if Length(Syms) = 0 then Result:= 1
-  else Result:= 0;
+  Result:= if Length(Syms) = 0 then 1 else 0;
 end; // function
 
 { resolve-uses: "which unit defines this symbol, and which should I add to my
@@ -8027,8 +8020,7 @@ begin
       if UnitName = '' then
       begin
         DotPos:= Pos('.', S.QualifiedName);
-        if DotPos > 0 then UnitName:= Copy(S.QualifiedName, 1, DotPos - 1)
-        else UnitName:= S.QualifiedName;
+        UnitName:= if DotPos > 0 then Copy(S.QualifiedName, 1, DotPos - 1) else S.QualifiedName;
       end;
       if UnitName = '' then Continue;
 
@@ -8110,7 +8102,7 @@ begin
       if Hits[0].HasUsable and (not Hits[0].AlreadyUsed) then Writeln(Format('Suggestion: add "%s" to your uses clause.', [Hits[0].UnitName]));
     end; // else
 
-    if Length(Hits) = 0 then Result:= 1 else Result:= 0;
+    Result:= if Length(Hits) = 0 then 1 else 0;
   finally
     Map.Free;
     UsedUnits.Free;
@@ -8953,7 +8945,7 @@ begin
   if AArgs.TextSubstring then Mode:= 'substring'
   else if AArgs.TextAnyOrder then Mode:= 'anyorder'
   else Mode:= 'phrase';
-  if AArgs.Limit > 0 then Lim:= AArgs.Limit else Lim:= 200;
+  Lim:= if AArgs.Limit > 0 then AArgs.Limit else 200;
   NearOn:= AArgs.NearQName <> '';
   if (not NearOn) and ((AArgs.HopsRaw <> '') or AArgs.HopsUses or AArgs.NearBoost) then
   begin
@@ -9143,7 +9135,7 @@ begin
     end;
     LogReaderUsage('query', PathsToScan[0], (TextChars + USAGE_BYTES_PER_TOKEN - 1) div USAGE_BYTES_PER_TOKEN, UsagePaths);
   end;
-  if Length(AllMatches) > 0 then Result:= 0 else Result:= 1;
+  Result:= if Length(AllMatches) > 0 then 0 else 1;
 end; // function
 
 { INBOX converter-editor-phase-g 2.5, product half. Puts the rows declared by
@@ -9234,7 +9226,7 @@ begin
     Writeln('ERROR: query --concept requires words');
     Exit(2);
   end;
-  if AArgs.Limit > 0 then Lim:= AArgs.Limit else Lim:= CONCEPT_DEFAULT_LIMIT;
+  Lim:= if AArgs.Limit > 0 then AArgs.Limit else CONCEPT_DEFAULT_LIMIT;
   PathsToScan:= ResolveConsumerDbs(AArgs);
   if (Length(PathsToScan) = 0) or not TFile.Exists(PathsToScan[0]) then
   begin
@@ -9308,7 +9300,7 @@ begin
       Writeln(Format('  %d  %.2f  %-10s %s   %s:%d   [%s]', [Rank, H.Score, H.Kind, H.QualifiedName, H.FilePath, H.Line, H.Matched]));
     end;
   end;
-  if Length(Hits) > 0 then Result:= 0 else Result:= 1;
+  Result:= if Length(Hits) > 0 then 0 else 1;
 end; // function
 
 { ---------------------------------------------------------------------------
@@ -9865,7 +9857,7 @@ begin
         JOut.Free;
       end; // try
       if TotalCallers > 0 then LogReaderUsage('find-callers', PathsToScan[0], TotalCallers * USAGE_TOKENS_PER_ROW, CallerFiles);
-      if TotalCallers = 0 then Result:= 1 else Result:= 0;
+      Result:= if TotalCallers = 0 then 1 else 0;
       Exit;
     end; // if AArgs.Resolved
 
@@ -9893,8 +9885,7 @@ begin
         if not NameKnown then NameKnown:= Length(Store.FindSymbolsByExactName(AArgs.Name)) > 0;
         if SizeNote = '' then SizeNote:= OversizeSkippedNote(Store);
         // v0.17: use context variant if --context N is provided
-        if AArgs.ContextLines > 0 then Refs:= Store.FindCallersByNameWithContext(AArgs.Name, AArgs.ContextLines)
-        else Refs:= Store.FindCallersByName(AArgs.Name);
+        Refs:= if AArgs.ContextLines > 0 then Store.FindCallersByNameWithContext(AArgs.Name, AArgs.ContextLines) else Store.FindCallersByName(AArgs.Name);
         { v156 IDX-U (INBOX-find-callers-field-write-sites): the plain WRITE sites of a field (refs.kind 'write') are
           part of "who touches X". DropRefsThatCannotBeCallers drops every write (it is shared with the charts), so the
           writes are read back from the same rows, minus those that hit a local variable / parameter of the enclosing
@@ -9948,8 +9939,7 @@ begin
       JRefs.Free;
     end; // try
     if TotalRefs > 0 then LogReaderUsage('find-callers', PathsToScan[0], TotalRefs * USAGE_TOKENS_PER_ROW, RefFiles);
-    if TotalRefs = 0 then Result:= 1
-    else Result:= 0;
+    Result:= if TotalRefs = 0 then 1 else 0;
     Exit;
   end; // if
 
@@ -10120,7 +10110,7 @@ begin
     finally
       Names.Free;
     end;
-    if Found = 0 then Result:= 1 else Result:= 0;
+    Result:= if Found = 0 then 1 else 0;
     Exit;
   end; // if
 
@@ -11155,8 +11145,7 @@ begin
   Width:= LowerCase(AArgs.Width);
   if Width = '' then Width:= 'narrow';
 
-  if Width = 'very-wide' then Depth:= AArgs.Depth
-  else Depth:= 2;
+  Depth:= if Width = 'very-wide' then AArgs.Depth else 2;
   if Depth <= 0 then Depth:= USAGES_FALLBACK_DEPTH;
 
   PathsToScan:= AArgs.DbPaths;
@@ -13022,7 +13011,7 @@ begin
     if Files.Count = 0 then Exit;
 
     Linter.ExceptionsUnit:= Cfg.ExceptionsUnit;
-    for I:= 0 to Files.Count - 1 do Linter.HarvestFile(Files[I]);
+    for var LItem in Files do Linter.HarvestFile(LItem);
 
     for F in AFindings do
     begin
@@ -17476,7 +17465,6 @@ var
   Syms          : TArray<TSymbol>            ;
   Sym           : TSymbol                    ;
   N             : Integer                    ;
-  i             : Integer                    ;
   Bundle        : TContextBundle             ;
   FilePath      : string                     ;
   FileCache     : TDictionary<string, string>;
@@ -17506,9 +17494,9 @@ begin
   TotalBaseline:= 0;
   Count        := 0;
   try
-    for i:= 0 to High(Syms) do
+    for var LItem in Syms do
     begin
-      Sym:= Syms[i];
+      Sym:= LItem;
       FilePath:= Store.GetFilePath(Sym.FileId);
       if (FilePath = '') or (not TFile.Exists(FilePath)) then Continue;
 
@@ -17542,8 +17530,7 @@ begin
   var AvgBundle  := TotalBundle   / Count;
   var AvgBaseline:= TotalBaseline / Count;
   var Reduction: Double;
-  if AvgBundle > 0 then Reduction:= AvgBaseline / AvgBundle
-  else Reduction:= 0;
+  Reduction:= if AvgBundle > 0 then AvgBaseline / AvgBundle else 0;
 
   Writeln(Format('Bench: %s (N=%d)', [AArgs.DbPath, Count]));
   Writeln(Format('  Average bundle tokens:    %d', [Round(AvgBundle  )]));
@@ -17565,8 +17552,7 @@ begin
     Writeln(ErrOutput, 'fb-snapshot: --connection "Database=...;User=...;Password=...;DriverID=FB" required');
     Exit(2);
   end;
-  if Length(AArgs.DbPaths) > 0 then DbPath:= AArgs.DbPaths[0]
-  else DbPath:= AArgs.DbPath;
+  DbPath:= if Length(AArgs.DbPaths) > 0 then AArgs.DbPaths[0] else AArgs.DbPath;
   if DbPath = '' then begin Writeln(ErrOutput, 'fb-snapshot: --db <sql.sqlite> required'); Exit(2); end;
   { 1.40 IDX-LOCK: this verb writes the index -- take <db>.indexing.lock like `index` does. }
   if ConfigDbRedirectsWrite('fb-snapshot', AArgs, '') then Exit(2);
@@ -17756,8 +17742,7 @@ var
 begin
   try
     Lang:= AGetLanguage();
-    if Lang = nil then Result:= 'unknown'
-    else Result:= IntToStr(Lang.Version);
+    Result:= if Lang = nil then 'unknown' else IntToStr(Lang.Version);
   except  // dl:ok bare-except@c8fc -- REVIEWED 2026-11-19 SLZ-MARK: own-file best-effort read or cleanup; the handler falls back or exits and a failure leaves at worst a stale file
     Result:= 'unknown';
   end;
@@ -18236,8 +18221,7 @@ begin
   Result:= 0;
   UseJson:= AArgs.AsJson or SameText(AArgs.Format, 'json');
   ExePath:= ParamStr(0);
-  if FileAge(ExePath, Age) then BuildDate:= FormatDateTime('yyyy-mm-dd hh:nn:ss', Age)
-  else BuildDate:= 'unknown';
+  BuildDate:= if FileAge(ExePath, Age) then FormatDateTime('yyyy-mm-dd hh:nn:ss', Age) else 'unknown';
   {$IFDEF WIN64} Plat:= 'Win64'; {$ELSE} Plat:= 'Win32'; {$ENDIF}
   Fts5:= ProbeFts5Available;                                    { small helper: try/except the FTS5 create, mirrors DoSelfTestFts5 }
   TsDelphi:= TreeSitterGrammarVersion(tree_sitter_delphi13);     { returns 'N' or 'unknown' }
@@ -18629,8 +18613,7 @@ begin
   var RoOk: Boolean;
   Store:= OpenReadOnlyStore(AArgs.DbPath, RoOk);
   if (not RoOk) and StaleDbRefusesRun(AArgs, 'generate-docs', AArgs.DbPath) then Exit(2);
-  if SameText(AArgs.Format, 'pasdoc') then Fmt:= dsfPasDoc
-  else Fmt:= dsfXmlDoc;
+  Fmt:= if SameText(AArgs.Format, 'pasdoc') then dsfPasDoc else dsfXmlDoc;
   Stub:= TDocStubGenerator.Generate(Store, AArgs.QName, Fmt);
   if Stub = '' then begin Writeln(Format('No stub generated for %s (symbol not found)', [AArgs.QName])); Exit(1); end;
   Writeln(Stub);
@@ -20568,8 +20551,7 @@ begin
   Symbols:= TDeadCodeFinder.Find(Store, AArgs.Kind, AArgs.IncludePrivate);
   if Length(Symbols) > 0 then Writeln(TDeadCodeFinder.RenderText(Symbols, Store));
   Writeln(Format('Found %d dead-code candidate(s)', [Length(Symbols)]));
-  if Length(Symbols) > 0 then Result:= 0
-  else Result:= 1;
+  Result:= if Length(Symbols) > 0 then 0 else 1;
 end; // function
 
 const
@@ -21368,11 +21350,7 @@ begin
     end,
     function(const AExtension: string): IParser
     begin
-      if SameText(AExtension, '.pas') or SameText(AExtension, '.dpr')
-         or SameText(AExtension, '.dpk') then
-        Result:= TDelphi13Parser.Create
-      else
-        Result:= nil;
+      Result:= if SameText(AExtension, '.pas') or SameText(AExtension, '.dpr') or SameText(AExtension, '.dpk') then TDelphi13Parser.Create else nil;
     end,
     function(const AUtf8: TBytes; const AFile: string): TBytes
     begin
@@ -23649,11 +23627,7 @@ begin
   if (ATarget = '') or (ProjArg = '') then Exit;
 
   try
-    if AArgs.WorkspaceConfig <> '' then
-      Manifest:= TManifestIO.ParseText(TFile.ReadAllText(AArgs.WorkspaceConfig),
-                   ExtractFilePath(TPath.GetFullPath(AArgs.WorkspaceConfig)))
-    else
-      Manifest:= LoadManifestForProject(ExtractFilePath(ParamStr(0)), ProjArg);
+    Manifest:= if AArgs.WorkspaceConfig <> '' then TManifestIO.ParseText(TFile.ReadAllText(AArgs.WorkspaceConfig), ExtractFilePath(TPath.GetFullPath(AArgs.WorkspaceConfig))) else LoadManifestForProject(ExtractFilePath(ParamStr(0)), ProjArg);
   except
     { A manifest that will not load is not a reason to throw away a compile that
       already succeeded -- the caller wants dcc's answer, not ours. }
@@ -23774,8 +23748,7 @@ begin
     Writeln(Format('Findings: %d errors, %d warnings, %d hints', [ErrCount, WarnCount, HintCount]));
   end;
 
-  if ErrCount > 0 then Result:= 1
-  else Result:= 0;
+  Result:= if ErrCount > 0 then 1 else 0;
 end; // function
 
 /// <summary>Compile-and-capture core shared by refresh-findings and
@@ -23910,7 +23883,7 @@ begin
   // Step 9: summary (suppressed when the caller owns the output stream).
   if AEmitSummary then
   begin
-    if AFullBuild then ModeStr:= 'full' else ModeStr:= 'incremental';
+    ModeStr:= if AFullBuild then 'full' else 'incremental';
     if AJson then
       Writeln(Format('{"mode":"%s","compiled":%d,"stale":%d,"stamped":%d,"findings":%d,"exitCode":%d}',
         [ModeStr, IfThen(CompileFailed, 0, 1), Length(AStale), StampedCount, FindingCount, Res.ExitCode]))
@@ -23922,7 +23895,7 @@ begin
     end;
   end;
 
-  if HasErrorFind then Result:= 1 else Result:= 0;
+  Result:= if HasErrorFind then 1 else 0;
 end; // function
 
 // fresh compiler findings: drag-lint refresh-findings --project <X.dproj|.dpr>
@@ -24314,8 +24287,7 @@ begin
       E.BufBytes:= TFile.ReadAllBytes(E.BufPath);
       E.OrigBak:= TPath.Combine(DragDir, ExtractFileName(E.RealPath) + '.ghost-orig'   );
       E.Journal:= TPath.Combine(DragDir, ExtractFileName(E.RealPath) + '.ghost-journal');
-      if SameText(ExtractFileExt(E.RealPath), '.pas') then E.DcuPath:= ResolveGhostDcu(Dproj, E.RealPath, AArgs.CheckPlatform)
-      else E.DcuPath:= '';
+      E.DcuPath:= if SameText(ExtractFileExt(E.RealPath), '.pas') then ResolveGhostDcu(Dproj, E.RealPath, AArgs.CheckPlatform) else '';
       Entries[i]:= E;
     end; // for
 
@@ -24457,7 +24429,7 @@ begin
       Writeln(Format('Findings: %d errors, %d warnings, %d hints', [ErrCount, WarnCount, HintCount]));
     end;
 
-    if ErrCount > 0 then Result:= 1 else Result:= 0;
+    Result:= if ErrCount > 0 then 1 else 0;
   finally
     Entries.Free;
   end; // try
@@ -24837,7 +24809,7 @@ begin
     Sb.Free;
   end; // try
 
-  if ErrCount > 0 then Result:= 1 else Result:= 0;
+  Result:= if ErrCount > 0 then 1 else 0;
 end; // function
 
 // v0.43: drag-lint cycles --db <sqlite> [--edges] [--format json|text]
@@ -25344,8 +25316,7 @@ begin
                 if not InComp then Continue;
 
                 var Sect: string;
-                if IntfEdges.ContainsKey(A + '->' + B) then Sect:= 'interface  <-- move-to-implementation candidate'
-                else Sect:= 'implementation';
+                Sect:= if IntfEdges.ContainsKey(A + '->' + B) then 'interface  <-- move-to-implementation candidate' else 'implementation';
 
                 var PathA, PathB, Lay: string;
                 UnitFile.TryGetValue(A, PathA);
@@ -25541,7 +25512,7 @@ begin
   if ShadowFull <> '' then UPath:= ShadowFull;
 
   if TDirectory.Exists(LibRelease) then
-    if UPath = '' then UPath:= LibRelease else UPath:= UPath + ';' + LibRelease;
+    UPath:= if UPath = '' then LibRelease else UPath + ';' + LibRelease;
 
   { THE PROJECT'S OWN PREBUILT DCUs, right after the shadow. Micronite2027 keeps
     1,465 of them (281 MB) in .\Win64\Debug\DCU, which is a DCU OUTPUT dir and
@@ -25552,7 +25523,7 @@ begin
     stop discarding the DCUs each other just built. }
   var ProjDcu: string:= ProjectDcuOutputDir(ProjFull, PlatDir, 'Debug');
   if ProjDcu <> '' then
-    if UPath = '' then UPath:= ProjDcu else UPath:= UPath + ';' + ProjDcu;
+    UPath:= if UPath = '' then ProjDcu else UPath + ';' + ProjDcu;
 
   { DROP RTL/VCL *SOURCE* DIRS -- THE SIBLING check-unit PATH HAS ALWAYS DONE
     THIS AND THIS ONE NEVER DID. The two drifted, and this is the copy tier 3
@@ -25604,7 +25575,7 @@ begin
       if IsCloud then Continue;
       if Keep.IndexOf(P) >= 0 then Continue;
       Keep.Add(P);
-      if UPath = '' then UPath:= P else UPath:= UPath + ';' + P;
+      UPath:= if UPath = '' then P else UPath + ';' + P;
     end;
 
     { THE INCLUDE PATH, and it is why tier 3 returned 219 findings and no real
@@ -25621,7 +25592,7 @@ begin
       Built from the SAME filtered list, so the cloud roots that stalled dcc for
       13 minutes when -I was first attempted cannot return through this door. }
     for P in Keep do
-      if IncPath = '' then IncPath:= P else IncPath:= IncPath + ';' + P;
+      IncPath:= if IncPath = '' then P else IncPath + ';' + P;
   finally
     Keep.Free;
   end;
@@ -25636,7 +25607,7 @@ begin
     DCUs the next one could not see. Last on the path: after the shadow and
     after the project's own DCUs, so neither is displaced. }
   var SearchPath: string:= UPath;
-  if SearchPath = '' then SearchPath:= DcuDir else SearchPath:= SearchPath + ';' + DcuDir;
+  SearchPath:= if SearchPath = '' then DcuDir else SearchPath + ';' + DcuDir;
   TFile.WriteAllText(TPath.Combine(CfgDir, DccExe + '.cfg'), Format('-U"%s"'#13#10'-I"%s"'#13#10'-NS%s'#13#10'-NU"%s"'#13#10'-Q'#13#10, [SearchPath, IncPath, Namespaces, DcuDir]));
 
   RsVars:= TStudioEnv.RsvarsBat;
@@ -26685,8 +26656,7 @@ begin
   var RoOk: Boolean;
   Store:= OpenReadOnlyStore(AArgs.DbPath, RoOk);
   if (not RoOk) and StaleDbRefusesRun(AArgs, 'generate-test', AArgs.DbPath) then Exit(2);
-  if SameText(AArgs.TestFramework, 'dunit') then Framework:= tfDUnit
-  else Framework:= tfDUnitX;
+  Framework:= if SameText(AArgs.TestFramework, 'dunit') then tfDUnit else tfDUnitX;
   Stub:= TTestStubGenerator.Generate(Store, AArgs.QName, Framework);
   if Stub = '' then begin Writeln(Format('No stub generated for %s', [AArgs.QName])); Exit(1); end;
   Writeln(Stub);
@@ -26765,8 +26735,7 @@ begin
   Refs:= Store.GetReferencesFromFile(FileId);
   for R in Refs do
   begin
-    if R.EnclosingSymbolId > 0 then EnclNm:= Store.GetSymbolById(R.EnclosingSymbolId).Name
-    else EnclNm:= '';
+    EnclNm:= if R.EnclosingSymbolId > 0 then Store.GetSymbolById(R.EnclosingSymbolId).Name else '';
     Writeln(Format('%s|%d|%d|%s', [R.NameText, R.StartLine, R.EnclosingSymbolId, EnclNm]));
   end;
   Result:= 0;
@@ -26870,7 +26839,7 @@ begin
   Chunks:= LexDirectives(Src);
   for C in Chunks do
   begin
-    if C.Kind = ckDirective then KindS:= 'directive' else KindS:= 'text';
+    KindS:= if C.Kind = ckDirective then 'directive' else 'text';
     // Escape both CR and LF so each chunk stays on one output line. The value
     // field for a directive is its Args; for text it is the raw slice text.
     Esc:= C.Value;
@@ -27032,8 +27001,7 @@ begin
 
   // PP-Task-6: include handling. Default 'off' preserves Task-4/5 behavior; the
   // BaseDir is the source file's directory so a relative {$I} resolves beside it.
-  if AArgs.PpIncludeMode <> '' then Options.IncludeMode:= AArgs.PpIncludeMode
-  else Options.IncludeMode:= 'off';
+  Options.IncludeMode:= if AArgs.PpIncludeMode <> '' then AArgs.PpIncludeMode else 'off';
   Options.BaseDir:= TPath.GetDirectoryName(TPath.GetFullPath(AArgs.InFile));
   // v1.2.1 port change #2: nearest-first include resolution is ON by default
   // (matching the JS oracle's options.nearSearch !== false); --no-near-search
@@ -27895,7 +27863,7 @@ var
       Inc(Count);
       Found:= D;
     end;
-    if Count = 1 then Result:= Found else Result:= '';
+    Result:= if Count = 1 then Found else '';
   end;
 
 var
@@ -28150,8 +28118,7 @@ end; // function
   inventing an answer here would be inventing behaviour nothing asked for. }
 function LintLibraryDb(const AArgs: TArgs): string;
 begin
-  if Length(AArgs.LibraryDbs) > 0 then Result:= AArgs.LibraryDbs[0]
-  else Result:= ResolveLibraryDb(AArgs);
+  Result:= if Length(AArgs.LibraryDbs) > 0 then AArgs.LibraryDbs[0] else ResolveLibraryDb(AArgs);
 end;
 
 function ResolveLibraryDb(const AArgs: TArgs): string;
@@ -29949,7 +29916,7 @@ begin
     Exit('Applied: nothing to write -- every selected folder is already a library include (or nothing was selected).');
   if Length(ARes.Refused) = 0 then
     Exit('Applied: nothing to write -- every MISSING unit was already listed.');
-  if Length(ARes.Refused) = 1 then Suffix:= 'y' else Suffix:= 'ies';
+  Suffix:= if Length(ARes.Refused) = 1 then 'y' else 'ies';
   Result:= Format('Applied: nothing to write -- %d closure entr%s refused as non-unit ' +
                   '(listed below); no MISSING unit remained to add.',
                   [Length(ARes.Refused), Suffix]);
@@ -30626,8 +30593,7 @@ begin
     Resolver.Free;
   end; // try
 
-  if TotalMiss > 0 then Result:= 2
-  else Result:= 0;
+  Result:= if TotalMiss > 0 then 2 else 0;
 end; // function
 
 // Hidden self-test verb for Auto-Document Phase 2 Task 1 (symbol_facts
@@ -31103,8 +31069,7 @@ begin
       end;
       GRuleCacheWarm:= WarmMode;
       try
-        if Args.IndexAll then Result:= DoIndexAll(Args)
-        else Result:= DoIndex(Args);
+        Result:= if Args.IndexAll then DoIndexAll(Args) else DoIndex(Args);
       finally
         GFileTxGate:= nil;
         BatchChannelClose; { DEC-13: every store is closed by now }

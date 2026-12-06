@@ -3217,7 +3217,6 @@ end; // procedure
   not set, as the TableTools form (one Exit per key) did. pRef prefixes the column: 'Obj.' or 'A'. }
 procedure TOrmGenerator.EmitClientKeyChecks(pCode: TStringList; const pTableId, pMethod, pRef: string);
 var
-  I: Integer;
   CurField: TOrmField;
   FieldN, AsType, Cond, Msg: string;
   First: Boolean;
@@ -3229,10 +3228,10 @@ begin
   if FThin then
     pCode.Add(if Target = 'Result' then '  Result := '''';' else '  var Missing: string := '''';');
   First:= True;
-  for I:= 0 to FKeyFields.Count - 1 do
+  for var LItem in FKeyFields do
   begin
-    CurField:= LocateField(FKeyFields[I]);
-    FieldN:= GetFieldName(FKeyFields[I]);
+    CurField:= LocateField(LItem);
+    FieldN:= GetFieldName(LItem);
     AsType:= CurField.FIELD_AS_TYPE.ToLower;
     if MatchText(AsType, ['asinteger', 'assmallint', 'aslargeint']) then
     begin
@@ -3403,10 +3402,10 @@ begin
     end;
   end;
   pCode.Add(CheckKeysLine(Names, Tests, 'Load from'));
-  for I:= 0 to FKeyFields.Count - 1 do
+  for var LItem in FKeyFields do
   begin
-    CurField:= LocateField(FKeyFields[I]);
-    Name:= GetFieldName(FKeyFields[I]);
+    CurField:= LocateField(LItem);
+    Name:= GetFieldName(LItem);
     pCode.Add(Format('  QRYLoad.ParamByName(''%s'').%s:= Obj.%s%s;', [Name, CurField.FIELD_AS_TYPE, Name,
       if CurField.ISENUM then EnumToStored(CurField) else '']));
   end;
@@ -3566,11 +3565,9 @@ var
   Code: TStringList;
 
   procedure AddKeyParamDocs;
-  var
-    K: Integer;
   begin
-    for K:= 0 to FKeyFields.Count - 1 do
-      pOut.Add(Format('    /// <param name="A%s">Key column %s.</param>', [GetFieldName(FKeyFields[K]), GetFieldName(FKeyFields[K])]));
+    for var LItem in FKeyFields do
+      pOut.Add(Format('    /// <param name="A%s">Key column %s.</param>', [GetFieldName(LItem), GetFieldName(LItem)]));
   end;
 
   procedure Body(const pHeader, pRegion: string; const pAfter: string = '');

@@ -705,8 +705,8 @@ begin
           if VField.Attrs[VI].Key = 'WIDTH' then VSb.Append(VField.Attrs[VI].Value);
         VSb.Append(' offer=').Append(VField.Offer).Append(#10);
       end;
-      for VI := 0 to VRemarks.Count - 1 do
-        VSb.Append('REMARK ').Append(VRemarks[VI]).Append(#10);
+      for var LItem in VRemarks do
+        VSb.Append('REMARK ').Append(LItem).Append(#10);
     end;
     Result := VSb.ToString;
   finally

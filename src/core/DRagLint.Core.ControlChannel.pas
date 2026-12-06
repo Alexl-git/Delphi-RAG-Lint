@@ -945,7 +945,7 @@ end;
 
 function BatchChannelPipeName: string;
 begin
-  if GBatchChannel = nil then Result:= '' else Result:= GBatchChannel.PipeName;
+  Result:= if GBatchChannel = nil then '' else GBatchChannel.PipeName;
 end;
 
 { ---- heartbeat (1.40) ------------------------------------------------------ }

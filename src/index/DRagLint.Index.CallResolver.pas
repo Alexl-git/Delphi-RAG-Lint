@@ -5345,7 +5345,7 @@ begin
           if Depth = 0 then
           begin
             AKnown:= True;
-            if SawArg then Result:= Commas + 1 else Result:= 0;
+            Result:= if SawArg then Commas + 1 else 0;
             Exit;
           end;
         end;
@@ -5445,7 +5445,7 @@ begin
       { Names are everything left of the first ':'. An untyped 'var X' group has
         no colon at all, in which case the whole group is names. }
       K:= Pos(':', G);
-      if K > 0 then Names:= Copy(G, 1, K - 1) else Names:= G;
+      Names:= if K > 0 then Copy(G, 1, K - 1) else G;
       Names:= Trim(Names);
       { Drop one leading parameter modifier. }
       for Part in TArray<string>.Create('const ', 'var ', 'out ') do
@@ -6909,7 +6909,7 @@ begin
     // it declined to parse) fall back to the pre-B1 answer exactly. Either way
     // the site still resolves and is still marked uncertain -- arity may improve
     // an answer, never remove one.
-    if Fit.Count > 1 then Result:= Fit[0].Id else Result:= AMatches[0].Id;
+    Result:= if Fit.Count > 1 then Fit[0].Id else AMatches[0].Id;
     AConfidence:= 'ambiguous';
   finally
     Fit.Free;
@@ -7078,7 +7078,7 @@ begin
         // B1's arity narrowing is the receiver-typed path's policy, earns its
         // keep on class overload sets, and has no measured case here. One edge,
         // marked uncertain, keeps this narrow until such a case turns up.
-        if Matches.Count = 1 then AConfidence:= 'certain' else AConfidence:= 'ambiguous';
+        AConfidence:= if Matches.Count = 1 then 'certain' else 'ambiguous';
         Exit;
       end;
 
@@ -7644,8 +7644,7 @@ var
     Eq      : Integer;
   begin
     Colon:= Pos(':', AGroup);
-    if Colon > 0 then Count:= Length(SplitString(Copy(AGroup, 1, Colon - 1), ','))
-    else Count:= Length(SplitString(AGroup, ','));
+    Count:= if Colon > 0 then Length(SplitString(Copy(AGroup, 1, Colon - 1), ',')) else Length(SplitString(AGroup, ','));
     Result:= Remain < Count;
     if not Result then
     begin
@@ -8364,7 +8363,6 @@ var
   InBrace: Boolean    ;
   InStar : Boolean    ;
   Found  : Boolean    ;
-  I      : Integer    ;
   Src    : TBytes     ;
   Parser : TTSParser  ;
   Tree   : TTSTree    ;
@@ -8378,8 +8376,8 @@ begin
   InBrace:= False;
   InStar := False;
   if Lines <> nil then
-    for I:= 0 to Lines.Count - 1 do
-      if LineHasWithKeyword(Lines[I], InBrace, InStar) then
+    for var LItem in Lines do
+      if LineHasWithKeyword(LItem, InBrace, InStar) then
       begin
         Found:= True;
         Break;
@@ -11106,7 +11104,7 @@ begin
       AReason:= '';
       Exit(Found);
     end;
-    if Values = 0 then AReason:= 'routine' else AReason:= 'ambiguous';
+    AReason:= if Values = 0 then 'routine' else 'ambiguous';
     Exit;                                         { the nearest rung ANSWERS }
   end;
 end;
@@ -12615,8 +12613,7 @@ begin
             Result:= FindChildOfKind(Anc.SymbolId, ARef.NameText, TYPE_LIKE, False).Id;
             if Result > 0 then Break;
           end;
-      if Cur.ParentId <= 0 then Cur:= Default(TSymbol)
-      else Cur:= SymbolById(Cur.ParentId);
+      Cur:= if Cur.ParentId <= 0 then Default(TSymbol) else SymbolById(Cur.ParentId);
     end;
   end;
   { 1b. 152c RINC2: a top-level type of one of this unit's own code includes (either section) --
@@ -13280,10 +13277,7 @@ begin
   // typing answered 0 (a receiver that TYPED is a value, and a routine missing
   // from its type must not be looked up in a unit instead) and unless the
   // receiver resolves to exactly one unit that nothing nearer shadows.
-  if Rcv = '' then
-    Target:= LookupUnitLevelRoutine(ACallRef.FileId, ACallRef.NameText, ArgCount, ArgsKnown, Conf)
-  else
-    Target:= LookupUnitQualifiedRoutine(ACallRef, Rcv, TypeId, ArgCount, ArgsKnown, Conf);
+  Target:= if Rcv = '' then LookupUnitLevelRoutine(ACallRef.FileId, ACallRef.NameText, ArgCount, ArgsKnown, Conf) else LookupUnitQualifiedRoutine(ACallRef, Rcv, TypeId, ArgCount, ArgsKnown, Conf);
   if Target > 0 then
   begin
     // ReceiverTypeSymbolId is CLEARED, matching the lexical rung above. For a

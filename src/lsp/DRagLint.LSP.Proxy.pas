@@ -505,10 +505,7 @@ begin
   EnterCriticalSection(GTraceLock);
   try
     try
-      if FileExists(GTracePath) then
-        FS:= TFileStream.Create(GTracePath, fmOpenWrite or fmShareDenyNone)
-      else
-        FS:= TFileStream.Create(GTracePath, fmCreate or fmShareDenyNone);
+      FS:= if FileExists(GTracePath) then TFileStream.Create(GTracePath, fmOpenWrite or fmShareDenyNone) else TFileStream.Create(GTracePath, fmCreate or fmShareDenyNone);
       try
         FS.Seek(0, soEnd);
         Hdr:= TEncoding.ASCII.GetBytes(Format('%s===== %s %d bytes =====%s',

@@ -2517,7 +2517,6 @@ var
   end;
 
 var
-  i: Integer;
   Leaf: TReemitDfmNode;
   Existing  : TReemitDfmNode;                  { step 5: the node a #default would overwrite }
   Superseded: TReemitDefaultSuperseded;
@@ -2626,9 +2625,9 @@ begin
 
     // 4. Per top-level F leaf, remap. Nested sub-objects are classified as an
     // owned part (recurse via #convert) or a contained child (copied verbatim).
-    for i:= 0 to FRoot.Children.Count - 1 do
+    for var LItem in FRoot.Children do
     begin
-      Leaf:= FRoot.Children[i];
+      Leaf:= LItem;
       if Leaf.Kind = dnkSubObject then HandleNested(Leaf)
       else RemapLeaf(Leaf, Leaf.Name);
     end;

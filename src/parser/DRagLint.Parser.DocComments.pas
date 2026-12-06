@@ -344,8 +344,7 @@ var
 
   function Peek(Ahead: Integer): Char;
   begin
-    if I + Ahead - 1 <= Len then Result:= ASource[I + Ahead - 1]
-    else Result:= #0;
+    Result:= if I + Ahead - 1 <= Len then ASource[I + Ahead - 1] else #0;
   end;
 
   { Folds each run of same-kind line comments on consecutive lines into ONE
@@ -888,8 +887,7 @@ begin
     // Summary = text before first @tag (or before first blank line, whichever earlier)
     RxTag:= TRegEx.Create('(?m)^\s*@(\w+)\b\s*(.*)$');
     Match:= RxTag .Match (Cleaned                   );
-    if Match.Success then SummaryPart:= Trim(Copy(Cleaned, 1, Match.Index - 1))
-    else SummaryPart:= Cleaned;
+    SummaryPart:= if Match.Success then Trim(Copy(Cleaned, 1, Match.Index - 1)) else Cleaned;
 
     // Trim summary at first blank line
     BlankIdx:= Pos(#10#10, SummaryPart);
