@@ -33,6 +33,7 @@ implementation
 uses
   System.SysUtils,
   System.IOUtils,
+  DLT.TwinKit,
   DLT.T3s1.Common;
 
 procedure TDLT4bs3SqlColumnPositionTest.SetupFixture;
