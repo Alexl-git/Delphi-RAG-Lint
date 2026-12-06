@@ -17,7 +17,7 @@ begin
   AWriter.Write(fTINY);
   AWriter.WriteUStr(fTITLE);
 end;
- 
+
 procedure TmcBINALL.BinRead(AReader: TMicBinaryReader);
 begin
   fAMOUNT:= AReader.ReadBcd;

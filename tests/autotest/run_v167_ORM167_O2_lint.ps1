@@ -8,7 +8,9 @@
   enumeration column with '_' in its name) + KEYLESS (no key: the client key text formats nothing).
     L1  no finding of the rules the 1.67 emitter fixes on a generated unit: format-string-not-formatted, method-pascalcase,
         float-equality-comparison, unreadable-literal, boolean-expression-complexity, sql-injection-concat, line-too-long,
-        magic-literal, large-magic-number, unit-name-matches-file, method-too-long, unused-public-symbol (test units)
+        magic-literal, large-magic-number, unit-name-matches-file, method-too-long, unused-public-symbol (test units),
+        trailing-whitespace (1.67 DEFAULTS167 turned it on; the TableTools skeleton padded its lines),
+        negated-condition-with-else (the generated CLIENT base unit)
     L2  every dl:ok the generator emits suppresses a finding and verifies: no review-marker-stale / review-marker-unused
         on a generated unit; WIDE's long routine (FirstDiffNamesEachColumn: two lines per column) carries one, its SQL constants none
     L3  the emitted names: ReadCUSTSTATEByte / WriteCUSTSTATEByte keep the stream property 'CUST_STATEByte'; the DI server
@@ -110,7 +112,8 @@ try {
   $f = @([IO.File]::ReadAllText($json) | ConvertFrom-Json)
   $gen = @($f | Where-Object { $generated -contains (Split-Path $_.file_path -Leaf) })
   $fixed = 'format-string-not-formatted', 'method-pascalcase', 'float-equality-comparison', 'unreadable-literal', 'boolean-expression-complexity',
-    'sql-injection-concat', 'line-too-long', 'magic-literal', 'large-magic-number', 'unit-name-matches-file', 'method-too-long'
+    'sql-injection-concat', 'line-too-long', 'magic-literal', 'large-magic-number', 'unit-name-matches-file', 'method-too-long',
+    'trailing-whitespace', 'negated-condition-with-else'
   $l1 = @($gen | Where-Object { ($_.rule -in $fixed) -or (($_.rule -eq 'unused-public-symbol') -and ((Split-Path $_.file_path -Leaf) -like 'Test.*')) })
   Check 'L1 no finding of the rules the emitter fixes on a generated unit' ($l1.Count -eq 0) (($l1 | Select-Object -First 8 | ForEach-Object { "$($_.rule) $(Split-Path $_.file_path -Leaf):$($_.start_line)" }) -join ' | ')
   $l2 = @($gen | Where-Object { $_.rule -in 'review-marker-stale', 'review-marker-unused' })

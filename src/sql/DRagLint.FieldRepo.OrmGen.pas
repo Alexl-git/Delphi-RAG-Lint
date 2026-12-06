@@ -4915,6 +4915,16 @@ begin
   else
     Result:= WithInterfaceUnit(Result, BIN_STREAM_UNIT);
 end;
+
+{ 1.67 ORM167 (ORMGEN7): drops the spaces / tabs at the end of every line of generated text (trailing-whitespace) }
+procedure TrimLineEnds(pLines: TStrings);
+var
+  I: Integer;
+begin
+  for I:= 0 to pLines.Count - 1 do
+    pLines[I]:= pLines[I].TrimRight;
+end;
+
 function TOrmGenerator.UpdateRegions(const pText, pTableName: string; pIsInterface: Boolean;
   out pRegionCount: Integer): string;
 var
@@ -4985,6 +4995,9 @@ begin
       Code.Clear;
       GenerateRegion(Region.Id, pIsInterface, Code);
       ApplyParamNames(Code);
+      { 1.67 ORM167 (ORMGEN7): a regenerated body carries no trailing whitespace; a body that differs from the unit's
+        only in whitespace is still kept byte for byte below }
+      TrimLineEnds(Code);
       Body:= OrmJoinLines(Code);
       OldBody:= Copy(Text, Region.Body.First, Region.Body.Last - Region.Body.First);
       { 1.55 R-155-ORMWS: a body that differs only in whitespace is the generated one: kept byte for byte, not listed }
@@ -5385,6 +5398,9 @@ var
   Exists: Boolean;
   OldL: string;
 begin
+  { 1.67 ORM167 (ORMGEN7): every caller plans a wholly generated unit, so no line keeps the TableTools padding
+    (trailing-whitespace); region hashes ignore whitespace, so no hash changes }
+  TrimLineEnds(pLines);
   Exists:= TFile.Exists(pFileName);
   OldL:= if Exists then ReadUnitText(pFileName) else '';
   Result:= ChangeOf(pFileName, OldL, StampOrmRegions(OrmJoinLines(pLines)), Exists);
