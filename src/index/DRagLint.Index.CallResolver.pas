@@ -4529,6 +4529,23 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ResolveBareValueRead(const ARef: TReference; out AReason: string): Int64;
+    /// <summary>1.67 EXT-CATCH TYU-1: binds a `type_use` ref no project stream bound to the
+    /// LIBRARY class, interface or record its name stands for at the site.</summary>
+    /// <param name="ARef">A `type_use` ref; Id, FileId, NameText, EnclosingSymbolId, StartLine
+    /// and StartCol set.</param>
+    /// <param name="AExternalKind">OUT: EXTERNAL_KIND_TYPE for a bound ref, '' otherwise.</param>
+    /// <returns>The library qualified name for refs.external_target; '' when declined: no
+    /// library store, a ref inside an include with several hosts, a stale or unreadable site, a
+    /// qualified name (`Unit.TType`, `TOuter.TInner`), a project declaration of the name
+    /// (ProjectDeclaresBare), a generic parameter or a type an enclosing routine or type declares
+    /// itself, or no single visible library type (TLibraryOracle.BindTypeName).</returns>
+    /// <remarks>
+    /// A tie is decided on the uses visible at the site -- System, SysInit, the interface
+    /// uses, then the implementation uses written above it -- the unit used last winning. A
+    /// library target has no call_edges row: the name on the ref is the target. Reads the
+    /// site's source line.
+    /// </remarks>
+    function ResolveLibraryTypeUse(const ARef: TReference; out AExternalKind: string): string;
     /// <summary>1.51.1 B02 / B04: binds a bare `read` ref no project stream bound to the LIBRARY
     /// declaration its name stands for.</summary>
     /// <param name="ARef">A `read` ref with no receiver; Id, FileId, NameText, EnclosingSymbolId,
@@ -14289,6 +14306,77 @@ begin
   end
   else if AExternalKind = EXTERNAL_KIND_PARENLESS_CALL then Inc(FLibReadStats.Calls)
   else Inc(FLibReadStats.ProcValues);
+end;
+
+function TCallResolver.ResolveLibraryTypeUse(const ARef: TReference; out AExternalKind: string): string;
+const
+  LOCAL_TYPE_KINDS: TSymbolKindSet = [skClass, skInterface, skRecord, skTypeAlias, skEnum, skClassRef];
+var
+  Lines: TStringList;
+  Rcv  : string     ;
+
+  { LookupTypeName's first rung: a generic parameter, or a type an enclosing routine or type
+    declares itself (listed or only in its text), hides any library type of the name. }
+  function DeclaredInScope: Boolean;
+  begin
+    var Lc   : string := LowerCase(ARef.NameText);
+    var Cur  : TSymbol:= ScopeSymbolAt(ARef);
+    var Depth: Integer:= 0;
+    while (Cur.Id > 0) and (Depth < MAX_LEXICAL_DEPTH) do
+    begin
+      Inc(Depth);
+      if NamesGenericParam(Cur.GenericParams, Lc)
+         or ((Cur.Kind in METHOD_KINDS) and LocalDeclNamesOf(Cur.Id, ARef.FileId).Contains('|' + Lc + '|'))
+         or (FindChildOfKind(Cur.Id, ARef.NameText, LOCAL_TYPE_KINDS, False).Id > 0) then Exit(True);
+      Cur:= if Cur.ParentId <= 0 then Default(TSymbol) else SymbolById(Cur.ParentId);
+    end;
+    Result:= False;
+  end;
+
+  { 1 when generic arguments follow the name at the site, 0 when none do, -1 when the line
+    does not hold the name at the ref's column. }
+  function SiteGeneric: Integer;
+  begin
+    var L: string:= Lines[ARef.StartLine - 1];
+    if not SameText(Copy(L, ARef.StartCol, Length(ARef.NameText)), ARef.NameText) then Exit(-1);
+    var P: Integer:= ARef.StartCol + Length(ARef.NameText);
+    while (P <= Length(L)) and (L[P] = ' ') do Inc(P);
+    Result:= if (P <= Length(L)) and (L[P] = '<') then 1 else 0;
+  end;
+
+  { The uses visible at the site in source order: System, SysInit, the interface uses, then
+    the implementation uses written above it (BindExternally's declaration-site rule). }
+  function UsesAtSite: TArray<string>;
+  var
+    FileUses: TArray<TUnitUse>;
+  begin
+    Result:= ['system', 'sysinit'];
+    if not FDeclFileUses.TryGetValue(ARef.FileId, FileUses) then
+    begin
+      FileUses:= FStore.GetUnitUsesForFile(ARef.FileId);
+      FDeclFileUses.Add(ARef.FileId, FileUses);
+    end;
+    var Impl: TArray<string>:= [];
+    for var U: TUnitUse in FileUses do
+      if U.Section <> uusImplementation then Result:= Result + [LowerCase(U.UnitName)]
+      else if (U.OriginPath = '') and (U.StartLine < ARef.StartLine) then Impl:= Impl + [LowerCase(U.UnitName)];
+    Result:= Result + Impl;
+  end;
+
+begin
+  Result       := '';
+  AExternalKind:= '';
+  Lines        := nil;
+  var Open: Boolean:= (Length(FExtraStores) > 0) and not MultiHostRef(ARef) and IsValidIdent(ARef.NameText);
+  Open:= Open and (BareReadSite(ARef, Lines, Rcv) = '') and (Rcv = '');
+  if not Open or ProjectDeclaresBare(ARef, ARef.NameText) or DeclaredInScope then Exit;
+  FOracle.OwnUses:= FileOwnUses(ARef.FileId); // a tie is re-decided on the file's own uses
+  try
+    Result:= FOracle.BindTypeName(ARef.NameText, SiteGeneric, FileUsesUnits(ARef.FileId), UsesAtSite);
+  finally
+    FOracle.OwnUses:= nil;
+  end;
+  if Result <> '' then AExternalKind:= EXTERNAL_KIND_TYPE;
 end;
 function TCallResolver.LookupLibraryTypeHelper(const ACallRef: TReference; const ATypeText: string;
   AArgCount: Integer; AArgsKnown: Boolean; out AConfidence: string): Int64;

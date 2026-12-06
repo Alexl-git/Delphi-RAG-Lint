@@ -874,6 +874,27 @@ type
     /// </remarks>
     function BindBareRead(const AName: string; const AUsesUnits: TArray<string>; const AScopeType: string;
       out AKind: TSymbolKind; out ASignatures: TArray<string>; const AOwnUses: TArray<string> = nil): string;
+    /// <summary>1.67 EXT-CATCH TYU-1: the LIBRARY class, interface or record a type name written
+    /// in the project stands for (`Memo1: TMemo`).</summary>
+    /// <param name="AName">The type name as written: unqualified, without generic arguments.</param>
+    /// <param name="ASiteGeneric">1 when generic arguments follow the name at the site
+    /// (`TList&lt;Integer&gt;`), 0 when none do, -1 when the site text is not known. A generic
+    /// site names only a generic declaration, a bare site only a non-generic one.</param>
+    /// <param name="AUsesUnits">As for Bind; the System unit is always visible.</param>
+    /// <param name="ADeclUses">The uses visible at the site in source order (System, SysInit,
+    /// the interface uses, then the implementation uses written above it), lower-cased; nil =
+    /// not known.</param>
+    /// <returns>The qualified name; '' when no store is open, no declaration of the name is
+    /// visible, or several are and the tie rules of Pick do not split them.</returns>
+    /// <remarks>
+    /// Only a declaration in a unit the file can see counts: a library type of the name in a
+    /// unit it does not use is not what it names. Among several visible ones the file's own uses
+    /// decide (OwnUses), then the unit used LAST in ADeclUses wins, as the compiler does. A type
+    /// alias of a class, record or interface answers its target; an enum, set, pointer or simple
+    /// type is not answered. Never counted into Stats.
+    /// </remarks>
+    function BindTypeName(const AName: string; ASiteGeneric: Integer;
+      const AUsesUnits, ADeclUses: TArray<string>): string;
     /// <summary>1.51.1 B06: the declared result type text of the ONE library unit-level
     /// FUNCTION a bare name stands for (`HiLibReg` in `HiLibReg.OpenKey`, `var R := HiLibReg`).</summary>
     /// <param name="AName">The function name as written, without arguments.</param>
@@ -1014,6 +1035,9 @@ const
   /// <summary>1.51.1 B04: refs.external_kind of a `read` ref that names a library routine as a
   /// VALUE (`@F`, a procedural argument): its identity, not a call.</summary>
   EXTERNAL_KIND_PROC_VALUE     = 'proc-value';
+  /// <summary>1.67 EXT-CATCH TYU-1: refs.external_kind of a `type_use` ref whose external_target
+  /// names the LIBRARY class, interface or record the written type name stands for.</summary>
+  EXTERNAL_KIND_TYPE           = 'type';
 
 implementation
 
@@ -2426,6 +2450,25 @@ begin
   end;
   if Length(ASignatures) = 0 then ASignatures:= Bodies;
   Result:= C.QName;end;
+
+function TLibraryOracle.BindTypeName(const AName: string; ASiteGeneric: Integer;
+  const AUsesUnits, ADeclUses: TArray<string>): string;
+var
+  C  : TLibCand;
+  Why: string  ;
+begin
+  Result:= '';
+  if Length(FStores) = 0 then Exit;
+  var Visible: TArray<string>:= AUsesUnits + ['system', 'sysinit'];
+  var Cands  : TArray<TLibCand>:= [];
+  for var K: TLibCand in Cached(FTypes, AName, TYPE_KINDS, True) do
+  begin
+    if not (InUses(K.UnitStem, Visible) and ScopeVisible(K.UnitStem, Visible)) then Continue;
+    var IsGeneric: Boolean:= Trim(FStores[K.Store].GetSymbolById(K.Ids[0]).GenericParams) <> '';
+    if (ASiteGeneric < 0) or (IsGeneric = (ASiteGeneric = 1)) then Cands:= Cands + [K];
+  end;
+  if Pick(Cands, Visible, C, Why, ADeclUses, AName) then Result:= C.QName;
+end;
 
 function TLibraryOracle.RoutineResultText(const AName: string; const AUsesUnits: TArray<string>;
   const AScopeType: string; const AOwnUses: TArray<string>): string;
