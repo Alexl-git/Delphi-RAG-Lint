@@ -511,7 +511,6 @@ type
       out ARefuseReason: string): TArray<TTextEdit>;
   end;
 
-type
   /// <summary>One character a write would lose in an ANSI file (convert-apply encoding guard).</summary>
   /// <remarks>
   /// Code is the Unicode code point, Text its string form, Line the 1-based line of its

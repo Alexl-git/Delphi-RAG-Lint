@@ -346,7 +346,6 @@ const
   // <Platform value="Win64">True</Platform> in the BorlandProject section.
   PLATFORM_ENABLED_PATTERN = '<Platform\s+value="([^"]+)"\s*>\s*True\s*</Platform>';
 
-const
   // BDS numbering ran 13 behind CompilerVersion (BDS 20.0 = 10.3 = 33) up to
   // BDS 23.0 (Delphi 12, 36); Delphi 13 jumped both to 37.
   // D6 (14) introduced CONDITIONALEXPRESSIONS and MSWINDOWS: below it the Delphi 13

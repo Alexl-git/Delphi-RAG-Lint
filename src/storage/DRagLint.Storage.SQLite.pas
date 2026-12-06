@@ -111,7 +111,6 @@ var
   /// path is exactly the old behaviour, statement for statement.</para></remarks>
   CaseSensitiveLookups: Boolean = False;
 
-var
   /// <summary>TEST HOOK (B2, 2026-10-25): when True, Migrate treats the FTS5
   /// trigram tokenizer as unavailable without probing, so a test can simulate
   /// an sqlite3.dll older than 3.34 on a build that has it.</summary>
@@ -9513,10 +9512,12 @@ begin
     InsertQ.Params.ParamByName('sid').DataType:= ftLargeint;
     FConn.StartTransaction;
     try
+      var LIdField := NameQ.FieldByName('id'  );
+      var LNameField := NameQ.FieldByName('name');
       while not NameQ.Eof do
       begin
-        SymId  := NameQ.FieldByName('id'  ).AsLargeInt;
-        SymName:= NameQ.FieldByName('name').AsString;
+        SymId  := LIdField.AsLargeInt;
+        SymName:= LNameField.AsString;
         Grams:= DRagLint.Query.Fuzzy.Trigrams(SymName);
         for G in Grams do
         begin
@@ -10625,11 +10626,14 @@ begin
       Q.Connection:= FConn;
       Q.SQL.Text  := 'SELECT id, path, parsed_at FROM files';
       Q.Open;
+      var LIdField := Q.FieldByName('id'       );
+      var LPathField := Q.FieldByName('path'     );
+      var LParsed_atField := Q.FieldByName('parsed_at');
       while not Q.Eof do
       begin
-        R.Id      := Q.FieldByName('id'       ).AsLargeInt;
-        R.Path    := Q.FieldByName('path'     ).AsString  ;
-        R.ParsedAt:= Q.FieldByName('parsed_at').AsLargeInt;
+        R.Id      := LIdField.AsLargeInt;
+        R.Path    := LPathField.AsString  ;
+        R.ParsedAt:= LParsed_atField.AsLargeInt;
         R.Canon   := CanonForStored(R.Path);
         Rows.Add(R);
         Q.Next;
@@ -11214,9 +11218,10 @@ begin
     Q.Connection:= FConn;
     Q.SQL.Text:= 'SELECT id FROM files ORDER BY id';
     Q.Open;
+    var LIdField := Q.FieldByName('id');
     while not Q.Eof do
     begin
-      L.Add(Q.FieldByName('id').AsLargeInt);
+      L.Add(LIdField.AsLargeInt);
       Q.Next;
     end;
     Result:= L.ToArray;
@@ -14771,16 +14776,22 @@ begin
       ') ORDER BY CASE confidence WHEN ''certain'' THEN 0 ELSE 1 END, encl_qname', Owned);
     Q.ParamByName('x').AsLargeInt:= ATargetSymbolId;
     Q.Open;
+    var LEnclosing_symbol_idField := Q.FieldByName('enclosing_symbol_id');
+    var LEncl_qnameField := Q.FieldByName('encl_qname');
+    var LFile_pathField := Q.FieldByName('file_path');
+    var LStart_lineField := Q.FieldByName('start_line');
+    var LStart_colField := Q.FieldByName('start_col');
+    var LConfidenceField := Q.FieldByName('confidence');
     while not Q.Eof do
     begin
       R:= Default(TResolvedCaller);
-      R.EnclosingSymbolId:= if Q.FieldByName('enclosing_symbol_id').IsNull then 0 else Q.FieldByName('enclosing_symbol_id').AsLargeInt;
-      R.EnclosingQName:= if Q.FieldByName('encl_qname').IsNull then '' else Q.FieldByName('encl_qname').AsString;
-      R.FullPath  := Q.FieldByName('file_path').AsString;
+      R.EnclosingSymbolId:= if LEnclosing_symbol_idField.IsNull then 0 else LEnclosing_symbol_idField.AsLargeInt;
+      R.EnclosingQName:= if LEncl_qnameField.IsNull then '' else LEncl_qnameField.AsString;
+      R.FullPath  := LFile_pathField.AsString;
       R.Location  := ExtractFileName(R.FullPath);
-      R.CallSiteLine := if Q.FieldByName('start_line').IsNull then 0 else Q.FieldByName('start_line').AsInteger;
-      R.CallSiteCol:= if Q.FieldByName('start_col').IsNull then 0 else Q.FieldByName('start_col').AsInteger;
-      R.Confidence:= Q.FieldByName('confidence').AsString;
+      R.CallSiteLine := if LStart_lineField.IsNull then 0 else LStart_lineField.AsInteger;
+      R.CallSiteCol:= if LStart_colField.IsNull then 0 else LStart_colField.AsInteger;
+      R.Confidence:= LConfidenceField.AsString;
       var ModeF: TField:= Q.FindField('mode');
       R.Mode:= if (ModeF <> nil) and not ModeF.IsNull then ModeF.AsString else '';
       var ArgF: TField:= Q.FindField('arg_use');
@@ -15062,21 +15073,27 @@ begin
     end;
     if AReachableToFileId > 0 then Q.ParamByName('tf').AsLargeInt:= AReachableToFileId;
     Q.Open;
+    var LEnclosing_symbol_idField := Q.FieldByName('enclosing_symbol_id');
+    var LEncl_qnameField := Q.FieldByName('encl_qname');
+    var LFile_pathField := Q.FieldByName('file_path');
+    var LStart_lineField := Q.FieldByName('start_line');
+    var LReceiver_textField := Q.FieldByName('receiver_text');
+    var LRtyField := Q.FieldByName('rty');
     while not Q.Eof do
     begin
       R:= Default(TResolvedCaller);
-      R.EnclosingSymbolId:= if Q.FieldByName('enclosing_symbol_id').IsNull then 0 else Q.FieldByName('enclosing_symbol_id').AsLargeInt;
-      R.EnclosingQName:= if Q.FieldByName('encl_qname').IsNull then '' else Q.FieldByName('encl_qname').AsString;
-      R.FullPath  := Q.FieldByName('file_path').AsString;
+      R.EnclosingSymbolId:= if LEnclosing_symbol_idField.IsNull then 0 else LEnclosing_symbol_idField.AsLargeInt;
+      R.EnclosingQName:= if LEncl_qnameField.IsNull then '' else LEncl_qnameField.AsString;
+      R.FullPath  := LFile_pathField.AsString;
       R.Location  := ExtractFileName(R.FullPath);
       { The SELECT has always fetched start_line and this loop never read it, so
         every consumer of a name-bucket caller saw CallSiteLine = 0 -- including
         the reverse call tree the field was added for. }
-      R.CallSiteLine:= if Q.FieldByName('start_line').IsNull then 0 else Q.FieldByName('start_line').AsInteger;
-      R.ReceiverText:= if Q.FieldByName('receiver_text').IsNull then '' else Q.FieldByName('receiver_text').AsString;
+      R.CallSiteLine:= if LStart_lineField.IsNull then 0 else LStart_lineField.AsInteger;
+      R.ReceiverText:= if LReceiver_textField.IsNull then '' else LReceiver_textField.AsString;
       R.Confidence:= 'unverified';
       List.Add(R);
-      RtyList.Add(Q.FieldByName('rty').AsString);
+      RtyList.Add(LRtyField.AsString);
       Q.Next;
     end; // while
     Q.Close;
@@ -15191,13 +15208,17 @@ begin
       'WHERE r.enclosing_symbol_id = :x';
     Q.ParamByName('x').AsLargeInt:= AEnclosingSymbolId;
     Q.Open;
+    var LRef_idField := Q.FieldByName('ref_id'          );
+    var LTarget_symbol_idField := Q.FieldByName('target_symbol_id');
+    var LConfidenceField := Q.FieldByName('confidence'       );
+    var LReceiver_type_symbol_idField := Q.FieldByName('receiver_type_symbol_id');
     while not Q.Eof do
     begin
       E:= Default(TCallEdge);
-      E.RefId         := Q.FieldByName('ref_id'          ).AsLargeInt;
-      E.TargetSymbolId:= Q.FieldByName('target_symbol_id').AsLargeInt;
-      E.Confidence    := Q.FieldByName('confidence'       ).AsString;
-      E.ReceiverTypeSymbolId:= if Q.FieldByName('receiver_type_symbol_id').IsNull then 0 else Q.FieldByName('receiver_type_symbol_id').AsLargeInt;
+      E.RefId         := LRef_idField.AsLargeInt;
+      E.TargetSymbolId:= LTarget_symbol_idField.AsLargeInt;
+      E.Confidence    := LConfidenceField.AsString;
+      E.ReceiverTypeSymbolId:= if LReceiver_type_symbol_idField.IsNull then 0 else LReceiver_type_symbol_idField.AsLargeInt;
       List.Add(E);
       Q.Next;
     end; // while
@@ -15423,13 +15444,17 @@ begin
     Q.SQL.Text  := 'SELECT id, file_id, kind, name FROM symbols ' +
                    'WHERE kind IN (''class'',''interface'',''record'',''type'',''enum'',''classref'')';
     Q.Open;
+    var LIdField := Q.FieldByName('id'     );
+    var LFile_idField := Q.FieldByName('file_id');
+    var LKindField := Q.FieldByName('kind');
+    var LNameField := Q.FieldByName('name'   );
     while not Q.Eof do
     begin
       S:= Default(TSymbol);
-      S.Id    := Q.FieldByName('id'     ).AsLargeInt;
-      S.FileId:= Q.FieldByName('file_id').AsLargeInt;
-      S.Kind  := TSymbolKind.FromText(Q.FieldByName('kind').AsString);
-      S.Name  := Q.FieldByName('name'   ).AsString;
+      S.Id    := LIdField.AsLargeInt;
+      S.FileId:= LFile_idField.AsLargeInt;
+      S.Kind  := TSymbolKind.FromText(LKindField.AsString);
+      S.Name  := LNameField.AsString;
       List.Add(S);
       Q.Next;
     end;
@@ -15581,10 +15606,12 @@ begin
     Q.SQL.Text  := 'SELECT file_id, target_file_id FROM unit_uses ' +
                    'WHERE target_file_id IS NOT NULL';
     Q.Open;
+    var LFile_idField := Q.FieldByName('file_id'       );
+    var LTarget_file_idField := Q.FieldByName('target_file_id');
     while not Q.Eof do
     begin
-      E.FileId      := Q.FieldByName('file_id'       ).AsLargeInt;
-      E.TargetFileId:= Q.FieldByName('target_file_id').AsLargeInt;
+      E.FileId      := LFile_idField.AsLargeInt;
+      E.TargetFileId:= LTarget_file_idField.AsLargeInt;
       List.Add(E);
       Q.Next;
     end;
@@ -15623,16 +15650,23 @@ begin
                    'JOIN symbols p ON p.id = s.parent_id AND p.kind IN (''unit'', ''program'', ''package'') ' +
                    'WHERE s.kind IN (''procedure'',''function'')';
     Q.Open;
+    var LIdField := Q.FieldByName('id'       );
+    var LFile_idField := Q.FieldByName('file_id'  );
+    var LParent_idField := Q.FieldByName('parent_id');
+    var LKindField := Q.FieldByName('kind');
+    var LNameField := Q.FieldByName('name'     );
+    var LSignatureField := Q.FieldByName('signature');
+    var LSectionField := Q.FieldByName('section'  );
     while not Q.Eof do
     begin
       S:= Default(TSymbol);
-      S.Id       := Q.FieldByName('id'       ).AsLargeInt;
-      S.FileId   := Q.FieldByName('file_id'  ).AsLargeInt;
-      S.ParentId := Q.FieldByName('parent_id').AsLargeInt;
-      S.Kind     := TSymbolKind.FromText(Q.FieldByName('kind').AsString);
-      S.Name     := Q.FieldByName('name'     ).AsString;
-      S.Signature:= Q.FieldByName('signature').AsString;
-      S.Section  := Q.FieldByName('section'  ).AsString;
+      S.Id       := LIdField.AsLargeInt;
+      S.FileId   := LFile_idField.AsLargeInt;
+      S.ParentId := LParent_idField.AsLargeInt;
+      S.Kind     := TSymbolKind.FromText(LKindField.AsString);
+      S.Name     := LNameField.AsString;
+      S.Signature:= LSignatureField.AsString;
+      S.Section  := LSectionField.AsString;
       List.Add(S);
       Q.Next;
     end;
@@ -15806,14 +15840,18 @@ begin
     Q.SQL.Text  := 'SELECT ref_id, target_symbol_id, confidence, receiver_type_symbol_id ' +
                    'FROM call_edges ORDER BY ref_id';
     Q.Open;
+    var LRef_idField := Q.FieldByName('ref_id'          );
+    var LTarget_symbol_idField := Q.FieldByName('target_symbol_id');
+    var LConfidenceField := Q.FieldByName('confidence'       );
+    var LReceiver_type_symbol_idField := Q.FieldByName('receiver_type_symbol_id');
     while not Q.Eof do
     begin
       E:= Default(TCallEdge);
-      E.RefId         := Q.FieldByName('ref_id'          ).AsLargeInt;
-      E.TargetSymbolId:= Q.FieldByName('target_symbol_id').AsLargeInt;
-      E.Confidence    := Q.FieldByName('confidence'       ).AsString;
-      if not Q.FieldByName('receiver_type_symbol_id').IsNull then
-        E.ReceiverTypeSymbolId:= Q.FieldByName('receiver_type_symbol_id').AsLargeInt;
+      E.RefId         := LRef_idField.AsLargeInt;
+      E.TargetSymbolId:= LTarget_symbol_idField.AsLargeInt;
+      E.Confidence    := LConfidenceField.AsString;
+      if not LReceiver_type_symbol_idField.IsNull then
+        E.ReceiverTypeSymbolId:= LReceiver_type_symbol_idField.AsLargeInt;
       List.Add(E);
       Q.Next;
     end;
@@ -15893,14 +15931,18 @@ begin
     if AQName <> '' then Q.ParamByName('qn').AsWideString:= AQName;
     if AFilePath <> '' then Q.ParamByName('fp').AsWideString:= '%' + ExtractFileName(AFilePath);
     Q.Open;
+    var LEnclosing_symbol_idField := Q.FieldByName('enclosing_symbol_id');
+    var LEncl_qnameField := Q.FieldByName('encl_qname');
+    var LFile_pathField := Q.FieldByName('file_path');
+    var LConfField := Q.FieldByName('conf');
     while not Q.Eof do
     begin
       R:= Default(TResolvedCaller);
-      R.EnclosingSymbolId:= if Q.FieldByName('enclosing_symbol_id').IsNull then 0 else Q.FieldByName('enclosing_symbol_id').AsLargeInt;
-      R.EnclosingQName:= if Q.FieldByName('encl_qname').IsNull then '' else Q.FieldByName('encl_qname').AsString;
-      R.FullPath  := Q.FieldByName('file_path').AsString;
+      R.EnclosingSymbolId:= if LEnclosing_symbol_idField.IsNull then 0 else LEnclosing_symbol_idField.AsLargeInt;
+      R.EnclosingQName:= if LEncl_qnameField.IsNull then '' else LEncl_qnameField.AsString;
+      R.FullPath  := LFile_pathField.AsString;
       R.Location  := ExtractFileName(R.FullPath);
-      R.Confidence:= Q.FieldByName('conf').AsString;
+      R.Confidence:= LConfField.AsString;
       List.Add(R);
       Q.Next;
     end; // while
@@ -16135,10 +16177,12 @@ begin
       Q.Connection:= FConn;
       Q.SQL.Text  := 'SELECT id, path FROM files';
       Q.Open;
+      var LIdField := Q.FieldByName('id'  );
+      var LPathField := Q.FieldByName('path');
       while not Q.Eof do
       begin
-        Fid := Q.FieldByName('id'  ).AsLargeInt;
-        Path:= Q.FieldByName('path').AsString  ;
+        Fid := LIdField.AsLargeInt;
+        Path:= LPathField.AsString  ;
         if PathIsUnderSweepRoot(Path, Roots) and (not TFile.Exists(Path)) then
         begin Ids.Add(Fid); Gone.Add(Path); end;
         Q.Next;
@@ -16211,10 +16255,12 @@ begin
       Q.Connection:= FConn;
       Q.SQL.Text  := 'SELECT id, path FROM files';
       Q.Open;
+      var LIdField := Q.FieldByName('id'  );
+      var LPathField := Q.FieldByName('path');
       while not Q.Eof do
       begin
-        Fid := Q.FieldByName('id'  ).AsLargeInt;
-        Path:= Q.FieldByName('path').AsString  ;
+        Fid := LIdField.AsLargeInt;
+        Path:= LPathField.AsString  ;
         if PathIsUnderSweepRoot(Path, Roots)
            and (not InScope.ContainsKey(LowerCase(NormalizeStoredPath(Path)))) then
         begin Ids.Add(Fid); Gone.Add(Path); end;
@@ -16435,17 +16481,27 @@ begin
     if AKind   <> '' then Q.ParamByName('knd').AsWideString:= AKind;
     Q.ParamByName('lim').AsInteger:= ALimit;
     Q.Open;
+    var LTxtField := Q.FieldByName('txt'  );
+    var LSrcField := Q.FieldByName('src'  );
+    var LKindField := Q.FieldByName('kind' );
+    var LOwnerField := Q.FieldByName('owner');
+    var LFpathField := Q.FieldByName('fpath');
+    var LEnclField := Q.FieldByName('encl' );
+    var LSl_Field := Q.FieldByName('sl_');
+    var LSc_Field := Q.FieldByName('sc_');
+    var LEl_Field := Q.FieldByName('el_');
+    var LEc_Field := Q.FieldByName('ec_');
     while not Q.Eof do
     begin
       M:= Default(TStringLitMatch);
-      M.Text          := Q.FieldByName('txt'  ).AsString;
-      M.Source        := Q.FieldByName('src'  ).AsString;
-      M.Kind          := Q.FieldByName('kind' ).AsString;
-      M.OwnerName     := Q.FieldByName('owner').AsString;
-      M.FilePath      := Q.FieldByName('fpath').AsString;
-      M.EnclosingQName:= Q.FieldByName('encl' ).AsString;
-      M.StartLine:= Q.FieldByName('sl_').AsInteger; M.StartCol:= Q.FieldByName('sc_').AsInteger;
-      M.EndLine  := Q.FieldByName('el_').AsInteger; M.EndCol  := Q.FieldByName('ec_').AsInteger;
+      M.Text          := LTxtField.AsString;
+      M.Source        := LSrcField.AsString;
+      M.Kind          := LKindField.AsString;
+      M.OwnerName     := LOwnerField.AsString;
+      M.FilePath      := LFpathField.AsString;
+      M.EnclosingQName:= LEnclField.AsString;
+      M.StartLine:= LSl_Field.AsInteger; M.StartCol:= LSc_Field.AsInteger;
+      M.EndLine  := LEl_Field.AsInteger; M.EndCol  := LEc_Field.AsInteger;
       List.Add(M);
       Q.Next;
     end;
@@ -16531,18 +16587,27 @@ begin
     Q.SQL.Text:= 'SELECT * FROM di_bindings WHERE interface_name = :intf ' + 'ORDER BY file_id, start_line';
     Q.ParamByName('intf').AsWideString:= AInterfaceName;
     Q.Open;
+    var LIdField := Q.FieldByName('id'            );
+    var LFile_idField := Q.FieldByName('file_id'       );
+    var LInterface_nameField := Q.FieldByName('interface_name');
+    var LImpl_nameField := Q.FieldByName('impl_name'     );
+    var LLifetimeField := Q.FieldByName('lifetime'      );
+    var LStart_lineField := Q.FieldByName('start_line'    );
+    var LStart_colField := Q.FieldByName('start_col'     );
+    var LEnd_lineField := Q.FieldByName('end_line'      );
+    var LEnd_colField := Q.FieldByName('end_col'       );
     while not Q.Eof do
     begin
       B:= Default(TDiBindingRow);
-      B.Id           := Q.FieldByName('id'            ).AsLargeInt;
-      B.FileId       := Q.FieldByName('file_id'       ).AsLargeInt;
-      B.InterfaceName:= Q.FieldByName('interface_name').AsString;
-      B.ImplName     := Q.FieldByName('impl_name'     ).AsString;
-      B.Lifetime     := Q.FieldByName('lifetime'      ).AsString;
-      B.StartLine    := Q.FieldByName('start_line'    ).AsInteger;
-      B.StartCol     := Q.FieldByName('start_col'     ).AsInteger;
-      B.EndLine      := Q.FieldByName('end_line'      ).AsInteger;
-      B.EndCol       := Q.FieldByName('end_col'       ).AsInteger;
+      B.Id           := LIdField.AsLargeInt;
+      B.FileId       := LFile_idField.AsLargeInt;
+      B.InterfaceName:= LInterface_nameField.AsString;
+      B.ImplName     := LImpl_nameField.AsString;
+      B.Lifetime     := LLifetimeField.AsString;
+      B.StartLine    := LStart_lineField.AsInteger;
+      B.StartCol     := LStart_colField.AsInteger;
+      B.EndLine      := LEnd_lineField.AsInteger;
+      B.EndCol       := LEnd_colField.AsInteger;
       List.Add(B);
       Q.Next;
     end;
@@ -16571,18 +16636,27 @@ begin
                  'ORDER BY file_id, start_line';
     Q.ParamByName('impl').AsWideString:= AImplName;
     Q.Open;
+    var LIdField := Q.FieldByName('id'            );
+    var LFile_idField := Q.FieldByName('file_id'       );
+    var LInterface_nameField := Q.FieldByName('interface_name');
+    var LImpl_nameField := Q.FieldByName('impl_name'     );
+    var LLifetimeField := Q.FieldByName('lifetime'      );
+    var LStart_lineField := Q.FieldByName('start_line'    );
+    var LStart_colField := Q.FieldByName('start_col'     );
+    var LEnd_lineField := Q.FieldByName('end_line'      );
+    var LEnd_colField := Q.FieldByName('end_col'       );
     while not Q.Eof do
     begin
       B:= Default(TDiBindingRow);
-      B.Id           := Q.FieldByName('id'            ).AsLargeInt;
-      B.FileId       := Q.FieldByName('file_id'       ).AsLargeInt;
-      B.InterfaceName:= Q.FieldByName('interface_name').AsString;
-      B.ImplName     := Q.FieldByName('impl_name'     ).AsString;
-      B.Lifetime     := Q.FieldByName('lifetime'      ).AsString;
-      B.StartLine    := Q.FieldByName('start_line'    ).AsInteger;
-      B.StartCol     := Q.FieldByName('start_col'     ).AsInteger;
-      B.EndLine      := Q.FieldByName('end_line'      ).AsInteger;
-      B.EndCol       := Q.FieldByName('end_col'       ).AsInteger;
+      B.Id           := LIdField.AsLargeInt;
+      B.FileId       := LFile_idField.AsLargeInt;
+      B.InterfaceName:= LInterface_nameField.AsString;
+      B.ImplName     := LImpl_nameField.AsString;
+      B.Lifetime     := LLifetimeField.AsString;
+      B.StartLine    := LStart_lineField.AsInteger;
+      B.StartCol     := LStart_colField.AsInteger;
+      B.EndLine      := LEnd_lineField.AsInteger;
+      B.EndCol       := LEnd_colField.AsInteger;
       List.Add(B);
       Q.Next;
     end;
@@ -16673,18 +16747,27 @@ begin
     Q.SQL.Text:= 'SELECT * FROM refs WHERE kind = ''di-resolve'' AND name_text = :intf ' + 'ORDER BY file_id, start_line';
     Q.ParamByName('intf').AsWideString:= AInterfaceName;
     Q.Open;
+    var LIdField := Q.FieldByName('id');
+    var LSymbol_idField := Q.FieldByName('symbol_id');
+    var LFile_idField := Q.FieldByName('file_id'   );
+    var LKindField := Q.FieldByName('kind'      );
+    var LName_textField := Q.FieldByName('name_text' );
+    var LStart_lineField := Q.FieldByName('start_line');
+    var LStart_colField := Q.FieldByName('start_col' );
+    var LEnd_lineField := Q.FieldByName('end_line'  );
+    var LEnd_colField := Q.FieldByName('end_col'   );
     while not Q.Eof do
     begin
       R:= Default(TReference);
-      R.Id:= Q.FieldByName('id').AsLargeInt;
-      R.SymbolId:= if Q.FieldByName('symbol_id').IsNull then 0 else Q.FieldByName('symbol_id').AsLargeInt;
-      R.FileId   := Q.FieldByName('file_id'   ).AsLargeInt;
-      R.Kind     := Q.FieldByName('kind'      ).AsString;
-      R.NameText := Q.FieldByName('name_text' ).AsString;
-      R.StartLine:= Q.FieldByName('start_line').AsInteger;
-      R.StartCol := Q.FieldByName('start_col' ).AsInteger;
-      R.EndLine  := Q.FieldByName('end_line'  ).AsInteger;
-      R.EndCol   := Q.FieldByName('end_col'   ).AsInteger;
+      R.Id:= LIdField.AsLargeInt;
+      R.SymbolId:= if LSymbol_idField.IsNull then 0 else LSymbol_idField.AsLargeInt;
+      R.FileId   := LFile_idField.AsLargeInt;
+      R.Kind     := LKindField.AsString;
+      R.NameText := LName_textField.AsString;
+      R.StartLine:= LStart_lineField.AsInteger;
+      R.StartCol := LStart_colField.AsInteger;
+      R.EndLine  := LEnd_lineField.AsInteger;
+      R.EndCol   := LEnd_colField.AsInteger;
       List.Add(R);
       Q.Next;
     end; // while
@@ -16707,18 +16790,27 @@ begin
     Q.Connection:= FConn;
     Q.SQL.Text:= 'SELECT * FROM refs WHERE kind = ''di-unresolved'' ' + 'ORDER BY name_text, file_id, start_line';
     Q.Open;
+    var LIdField := Q.FieldByName('id');
+    var LSymbol_idField := Q.FieldByName('symbol_id');
+    var LFile_idField := Q.FieldByName('file_id'   );
+    var LKindField := Q.FieldByName('kind'      );
+    var LName_textField := Q.FieldByName('name_text' );
+    var LStart_lineField := Q.FieldByName('start_line');
+    var LStart_colField := Q.FieldByName('start_col' );
+    var LEnd_lineField := Q.FieldByName('end_line'  );
+    var LEnd_colField := Q.FieldByName('end_col'   );
     while not Q.Eof do
     begin
       R:= Default(TReference);
-      R.Id:= Q.FieldByName('id').AsLargeInt;
-      R.SymbolId:= if Q.FieldByName('symbol_id').IsNull then 0 else Q.FieldByName('symbol_id').AsLargeInt;
-      R.FileId   := Q.FieldByName('file_id'   ).AsLargeInt;
-      R.Kind     := Q.FieldByName('kind'      ).AsString;
-      R.NameText := Q.FieldByName('name_text' ).AsString;
-      R.StartLine:= Q.FieldByName('start_line').AsInteger;
-      R.StartCol := Q.FieldByName('start_col' ).AsInteger;
-      R.EndLine  := Q.FieldByName('end_line'  ).AsInteger;
-      R.EndCol   := Q.FieldByName('end_col'   ).AsInteger;
+      R.Id:= LIdField.AsLargeInt;
+      R.SymbolId:= if LSymbol_idField.IsNull then 0 else LSymbol_idField.AsLargeInt;
+      R.FileId   := LFile_idField.AsLargeInt;
+      R.Kind     := LKindField.AsString;
+      R.NameText := LName_textField.AsString;
+      R.StartLine:= LStart_lineField.AsInteger;
+      R.StartCol := LStart_colField.AsInteger;
+      R.EndLine  := LEnd_lineField.AsInteger;
+      R.EndCol   := LEnd_colField.AsInteger;
       List.Add(R);
       Q.Next;
     end; // while
@@ -17131,15 +17223,17 @@ begin
     CandCount:= 0;
     OnlyId := -1;
     MatchId:= -1;
+    var LPathField := Q.FieldByName('path');
+    var LIdField := Q.FieldByName('id');
     while not Q.Eof do
     begin
       { Endswith guard: LIKE '%Leaf' also matches "XYZFoo.pas" for "Foo.pas",
         so require a real path-separator boundary before the leaf. }
-      var StoredPath: string:= Q.FieldByName('path').AsString;
+      var StoredPath: string:= LPathField.AsString;
       if SameText(TPath.GetFileName(StoredPath), Leaf) then
       begin
         Inc(CandCount);
-        OnlyId:= Q.FieldByName('id').AsLargeInt;
+        OnlyId:= LIdField.AsLargeInt;
         CandFull:= '';
         try CandFull:= TPath.GetFullPath(StoredPath); except CandFull:= StoredPath; end;  // dl:ok bare-except@d83d -- REVIEWED 2026-11-19 SLZ-MARK: probe or read on an old, absent or locked DB; the handler answers with the documented fallback, nothing is lost silently
         if (MatchId < 0) and SameText(CandFull, WantFull) then MatchId:= OnlyId;
@@ -17270,20 +17364,29 @@ begin
     Q.SQL.Text:= 'SELECT * FROM refs WHERE file_id = :fid ORDER BY start_line, start_col';
     Q.ParamByName('fid').AsLargeInt:= AFileId;
     Q.Open;
+    var LIdField := Q.FieldByName('id');
+    var LSymbol_idField := Q.FieldByName('symbol_id');
+    var LKindField := Q.FieldByName('kind'      );
+    var LName_textField := Q.FieldByName('name_text' );
+    var LStart_lineField := Q.FieldByName('start_line');
+    var LStart_colField := Q.FieldByName('start_col' );
+    var LEnd_lineField := Q.FieldByName('end_line'  );
+    var LEnd_colField := Q.FieldByName('end_col'   );
+    var LEnclosing_symbol_idField := Q.FieldByName('enclosing_symbol_id');
     while not Q.Eof do
     begin
       R:= Default(TReference);
-      R.Id:= Q.FieldByName('id').AsLargeInt;
-      if not Q.FieldByName('symbol_id').IsNull then R.SymbolId:= Q.FieldByName('symbol_id').AsLargeInt;
+      R.Id:= LIdField.AsLargeInt;
+      if not LSymbol_idField.IsNull then R.SymbolId:= LSymbol_idField.AsLargeInt;
       R.FileId:= AFileId;
-      R.Kind     := Q.FieldByName('kind'      ).AsString;
-      R.NameText := Q.FieldByName('name_text' ).AsString;
-      R.StartLine:= Q.FieldByName('start_line').AsInteger;
-      R.StartCol := Q.FieldByName('start_col' ).AsInteger;
-      R.EndLine  := Q.FieldByName('end_line'  ).AsInteger; // v0.82: pre-existing read gap
-      R.EndCol   := Q.FieldByName('end_col'   ).AsInteger;
-      if not Q.FieldByName('enclosing_symbol_id').IsNull then
-        R.EnclosingSymbolId:= Q.FieldByName('enclosing_symbol_id').AsLargeInt; // v13
+      R.Kind     := LKindField.AsString;
+      R.NameText := LName_textField.AsString;
+      R.StartLine:= LStart_lineField.AsInteger;
+      R.StartCol := LStart_colField.AsInteger;
+      R.EndLine  := LEnd_lineField.AsInteger; // v0.82: pre-existing read gap
+      R.EndCol   := LEnd_colField.AsInteger;
+      if not LEnclosing_symbol_idField.IsNull then
+        R.EnclosingSymbolId:= LEnclosing_symbol_idField.AsLargeInt; // v13
       { receiver_text was selected by the * above and then dropped on the floor
         -- here and in the sibling method, while FindCallersByName has always
         read it. Without it a construction site `TStringBuilder.Create` is
@@ -17370,20 +17473,29 @@ begin
     Q.SQL.Text:= if HasMemberAccesses then 'SELECT * FROM refs WHERE symbol_id = :sid ' + 'UNION SELECT refs.* FROM refs JOIN member_accesses ma ON ma.ref_id = refs.id ' + '  WHERE ma.accessor_symbol_id = :sid AND ma.accessor_kind = ''field'' ' + 'ORDER BY file_id, start_line' else 'SELECT * FROM refs WHERE symbol_id = :sid ORDER BY file_id, start_line';
     Q.ParamByName('sid').AsLargeInt:= ASymbolId;
     Q.Open;
+    var LIdField := Q.FieldByName('id');
+    var LFile_idField := Q.FieldByName('file_id'   );
+    var LKindField := Q.FieldByName('kind'      );
+    var LName_textField := Q.FieldByName('name_text' );
+    var LStart_lineField := Q.FieldByName('start_line');
+    var LStart_colField := Q.FieldByName('start_col' );
+    var LEnd_lineField := Q.FieldByName('end_line'  );
+    var LEnd_colField := Q.FieldByName('end_col'   );
+    var LEnclosing_symbol_idField := Q.FieldByName('enclosing_symbol_id');
     while not Q.Eof do
     begin
       R:= Default(TReference);
-      R.Id:= Q.FieldByName('id').AsLargeInt;
+      R.Id:= LIdField.AsLargeInt;
       R.SymbolId:= ASymbolId;
-      R.FileId   := Q.FieldByName('file_id'   ).AsLargeInt;
-      R.Kind     := Q.FieldByName('kind'      ).AsString;
-      R.NameText := Q.FieldByName('name_text' ).AsString;
-      R.StartLine:= Q.FieldByName('start_line').AsInteger;
-      R.StartCol := Q.FieldByName('start_col' ).AsInteger;
-      R.EndLine  := Q.FieldByName('end_line'  ).AsInteger;
-      R.EndCol   := Q.FieldByName('end_col'   ).AsInteger;
-      if not Q.FieldByName('enclosing_symbol_id').IsNull then
-        R.EnclosingSymbolId:= Q.FieldByName('enclosing_symbol_id').AsLargeInt; // v13
+      R.FileId   := LFile_idField.AsLargeInt;
+      R.Kind     := LKindField.AsString;
+      R.NameText := LName_textField.AsString;
+      R.StartLine:= LStart_lineField.AsInteger;
+      R.StartCol := LStart_colField.AsInteger;
+      R.EndLine  := LEnd_lineField.AsInteger;
+      R.EndCol   := LEnd_colField.AsInteger;
+      if not LEnclosing_symbol_idField.IsNull then
+        R.EnclosingSymbolId:= LEnclosing_symbol_idField.AsLargeInt; // v13
       { receiver_text was selected by the * above and then dropped on the floor
         -- here and in the sibling method, while FindCallersByName has always
         read it. Without it a construction site `TStringBuilder.Create` is
@@ -17534,20 +17646,31 @@ begin
         'WHERE (refs.name_text = :name COLLATE NOCASE' + ATTR_BOUND_TO_NAME + ') ORDER BY refs.file_id, refs.start_line';
     Q.ParamByName('name').AsWideString:= ACalleeName;
     Q.Open;
+    var LIdField := Q.FieldByName('id');
+    var LSymbol_idField := Q.FieldByName('symbol_id');
+    var LFile_idField := Q.FieldByName('file_id'   );
+    var LKindField := Q.FieldByName('kind'      );
+    var LName_textField := Q.FieldByName('name_text' );
+    var LStart_lineField := Q.FieldByName('start_line');
+    var LStart_colField := Q.FieldByName('start_col' );
+    var LEnd_lineField := Q.FieldByName('end_line'  );
+    var LEnd_colField := Q.FieldByName('end_col'   );
+    var LEnclosing_symbol_idField := Q.FieldByName('enclosing_symbol_id');
+    var LHost_unboundField := Q.FieldByName('host_unbound');
     while not Q.Eof do
     begin
       R:= Default(TReference);
-      R.Id:= Q.FieldByName('id').AsLargeInt;
-      R.SymbolId:= if Q.FieldByName('symbol_id').IsNull then 0 else Q.FieldByName('symbol_id').AsLargeInt;
-      R.FileId   := Q.FieldByName('file_id'   ).AsLargeInt;
-      R.Kind     := Q.FieldByName('kind'      ).AsString;
-      R.NameText := Q.FieldByName('name_text' ).AsString;
-      R.StartLine:= Q.FieldByName('start_line').AsInteger;
-      R.StartCol := Q.FieldByName('start_col' ).AsInteger;
-      R.EndLine  := Q.FieldByName('end_line'  ).AsInteger;
-      R.EndCol   := Q.FieldByName('end_col'   ).AsInteger;
-      if not Q.FieldByName('enclosing_symbol_id').IsNull then
-        R.EnclosingSymbolId:= Q.FieldByName('enclosing_symbol_id').AsLargeInt; // v13
+      R.Id:= LIdField.AsLargeInt;
+      R.SymbolId:= if LSymbol_idField.IsNull then 0 else LSymbol_idField.AsLargeInt;
+      R.FileId   := LFile_idField.AsLargeInt;
+      R.Kind     := LKindField.AsString;
+      R.NameText := LName_textField.AsString;
+      R.StartLine:= LStart_lineField.AsInteger;
+      R.StartCol := LStart_colField.AsInteger;
+      R.EndLine  := LEnd_lineField.AsInteger;
+      R.EndCol   := LEnd_colField.AsInteger;
+      if not LEnclosing_symbol_idField.IsNull then
+        R.EnclosingSymbolId:= LEnclosing_symbol_idField.AsLargeInt; // v13
       { v(2026-08-16): carry receiver_text. It was left empty here while the
         column has existed since v20, and the omission is not cosmetic -- it is
         what lets a caller distinguish `Self.Run` (a QUALIFIED call, receiver
@@ -17591,7 +17714,7 @@ begin
           keeps the row name-only. }
         var HostF: TField:= Q.FindField('host_rows');
         R.Resolution:=
-          if (HostF <> nil) and (HostF.AsInteger > 0) and (Q.FieldByName('host_unbound').AsInteger = 0) then RESOLUTION_EXACT
+          if (HostF <> nil) and (HostF.AsInteger > 0) and (LHost_unboundField.AsInteger = 0) then RESOLUTION_EXACT
           else RESOLUTION_NAME_ONLY;
       end;
       List.Add(R);
@@ -19964,16 +20087,23 @@ begin
     FQFindCompilerFindings.ParamByName('fid').AsLargeInt:= AFileId;
     FQFindCompilerFindings.Open;
     try
+      var LFile_idField := FQFindCompilerFindings.FieldByName('file_id');
+      var LRaw_pathField := FQFindCompilerFindings.FieldByName('raw_path');
+      var LCodeField := FQFindCompilerFindings.FieldByName('code'    );
+      var LSeverityField := FQFindCompilerFindings.FieldByName('severity');
+      var LLine_noField := FQFindCompilerFindings.FieldByName('line_no' );
+      var LCol_noField := FQFindCompilerFindings.FieldByName('col_no'  );
+      var LMessageField := FQFindCompilerFindings.FieldByName('message' );
       while not FQFindCompilerFindings.Eof do
       begin
         F:= Default(TCompilerFinding);
-        F.FileId:= if FQFindCompilerFindings.FieldByName('file_id').IsNull then -1 else FQFindCompilerFindings.FieldByName('file_id').AsLargeInt;
-        F.RawPath := FQFindCompilerFindings.FieldByName('raw_path').AsString;
-        F.Code    := FQFindCompilerFindings.FieldByName('code'    ).AsString;
-        F.Severity:= FQFindCompilerFindings.FieldByName('severity').AsString;
-        F.LineNo  := FQFindCompilerFindings.FieldByName('line_no' ).AsInteger;
-        F.ColNo   := FQFindCompilerFindings.FieldByName('col_no'  ).AsInteger;
-        F.Message := FQFindCompilerFindings.FieldByName('message' ).AsString;
+        F.FileId:= if LFile_idField.IsNull then -1 else LFile_idField.AsLargeInt;
+        F.RawPath := LRaw_pathField.AsString;
+        F.Code    := LCodeField.AsString;
+        F.Severity:= LSeverityField.AsString;
+        F.LineNo  := LLine_noField.AsInteger;
+        F.ColNo   := LCol_noField.AsInteger;
+        F.Message := LMessageField.AsString;
         List.Add(F);
         FQFindCompilerFindings.Next;
       end;
@@ -20810,22 +20940,31 @@ begin
     FQGetFileUnitUses.ParamByName('fid').AsLargeInt:= AFileId;
     FQGetFileUnitUses.Open;
     try
+      var LUnit_nameField := FQGetFileUnitUses.FieldByName('unit_name');
+      var LSectionField := FQGetFileUnitUses.FieldByName('section');
+      var LIn_pathField := FQGetFileUnitUses.FieldByName('in_path'   );
+      var LStart_lineField := FQGetFileUnitUses.FieldByName('start_line');
+      var LStart_colField := FQGetFileUnitUses.FieldByName('start_col' );
+      var LEnd_lineField := FQGetFileUnitUses.FieldByName('end_line'  );
+      var LEnd_colField := FQGetFileUnitUses.FieldByName('end_col'   );
+      var LOrigin_pathField := FQGetFileUnitUses.FieldByName('origin_path' );
+      var LInclude_lineField := FQGetFileUnitUses.FieldByName('include_line');
       while not FQGetFileUnitUses.Eof do
       begin
         U.FileId:= AFileId;
-        U.UnitName:= FQGetFileUnitUses.FieldByName('unit_name').AsString;
-        U.Section:= StrToUnitUseSection( FQGetFileUnitUses.FieldByName('section').AsString);
-        U.InPath   := FQGetFileUnitUses.FieldByName('in_path'   ).AsString;
-        U.StartLine:= FQGetFileUnitUses.FieldByName('start_line').AsInteger;
-        U.StartCol := FQGetFileUnitUses.FieldByName('start_col' ).AsInteger;
-        U.EndLine  := FQGetFileUnitUses.FieldByName('end_line'  ).AsInteger;
-        U.EndCol   := FQGetFileUnitUses.FieldByName('end_col'   ).AsInteger;
+        U.UnitName:= LUnit_nameField.AsString;
+        U.Section:= StrToUnitUseSection( LSectionField.AsString);
+        U.InPath   := LIn_pathField.AsString;
+        U.StartLine:= LStart_lineField.AsInteger;
+        U.StartCol := LStart_colField.AsInteger;
+        U.EndLine  := LEnd_lineField.AsInteger;
+        U.EndCol   := LEnd_colField.AsInteger;
         U.OriginPath := '';
         U.IncludeLine:= 0;
         if FQGetFileUnitUses.FindField('origin_path') <> nil then { N-06: NULL -> '' / 0 }
         begin
-          U.OriginPath := FQGetFileUnitUses.FieldByName('origin_path' ).AsString;
-          U.IncludeLine:= FQGetFileUnitUses.FieldByName('include_line').AsInteger;
+          U.OriginPath := LOrigin_pathField.AsString;
+          U.IncludeLine:= LInclude_lineField.AsInteger;
         end;
         List.Add(U);
         FQGetFileUnitUses.Next;
@@ -20920,22 +21059,32 @@ begin
     FQFindUsersOfUnit.ParamByName('un').AsWideString:= LowerCase(AUnitNameNorm);
     FQFindUsersOfUnit.Open;
     try
+      var LFile_idField := FQFindUsersOfUnit.FieldByName('file_id'  );
+      var LUnit_nameField := FQFindUsersOfUnit.FieldByName('unit_name');
+      var LSectionField := FQFindUsersOfUnit.FieldByName('section');
+      var LIn_pathField := FQFindUsersOfUnit.FieldByName('in_path'   );
+      var LStart_lineField := FQFindUsersOfUnit.FieldByName('start_line');
+      var LStart_colField := FQFindUsersOfUnit.FieldByName('start_col' );
+      var LEnd_lineField := FQFindUsersOfUnit.FieldByName('end_line'  );
+      var LEnd_colField := FQFindUsersOfUnit.FieldByName('end_col'   );
+      var LOrigin_pathField := FQFindUsersOfUnit.FieldByName('origin_path' );
+      var LInclude_lineField := FQFindUsersOfUnit.FieldByName('include_line');
       while not FQFindUsersOfUnit.Eof do
       begin
-        U.FileId  := FQFindUsersOfUnit.FieldByName('file_id'  ).AsLargeInt;
-        U.UnitName:= FQFindUsersOfUnit.FieldByName('unit_name').AsString;
-        U.Section:= StrToUnitUseSection( FQFindUsersOfUnit.FieldByName('section').AsString);
-        U.InPath   := FQFindUsersOfUnit.FieldByName('in_path'   ).AsString;
-        U.StartLine:= FQFindUsersOfUnit.FieldByName('start_line').AsInteger;
-        U.StartCol := FQFindUsersOfUnit.FieldByName('start_col' ).AsInteger;
-        U.EndLine  := FQFindUsersOfUnit.FieldByName('end_line'  ).AsInteger;
-        U.EndCol   := FQFindUsersOfUnit.FieldByName('end_col'   ).AsInteger;
+        U.FileId  := LFile_idField.AsLargeInt;
+        U.UnitName:= LUnit_nameField.AsString;
+        U.Section:= StrToUnitUseSection( LSectionField.AsString);
+        U.InPath   := LIn_pathField.AsString;
+        U.StartLine:= LStart_lineField.AsInteger;
+        U.StartCol := LStart_colField.AsInteger;
+        U.EndLine  := LEnd_lineField.AsInteger;
+        U.EndCol   := LEnd_colField.AsInteger;
         U.OriginPath := '';
         U.IncludeLine:= 0;
         if FQFindUsersOfUnit.FindField('origin_path') <> nil then { N-06: NULL -> '' / 0 }
         begin
-          U.OriginPath := FQFindUsersOfUnit.FieldByName('origin_path' ).AsString;
-          U.IncludeLine:= FQFindUsersOfUnit.FieldByName('include_line').AsInteger;
+          U.OriginPath := LOrigin_pathField.AsString;
+          U.IncludeLine:= LInclude_lineField.AsInteger;
         end;
         List.Add(U);
         FQFindUsersOfUnit.Next;
@@ -21145,20 +21294,30 @@ begin
       Exit;
     end;
     try
+      var LAField := Q.FieldByName('a' );
+      var LBField := Q.FieldByName('b' );
+      var LNvField := Q.FieldByName('nv');
+      var LNcField := Q.FieldByName('nc');
+      var LVnField := Q.FieldByName('vn');
+      var LCnField := Q.FieldByName('cn');
+      var LTvField := Q.FieldByName('tv'    );
+      var LTcField := Q.FieldByName('tc'    );
+      var LNdfmField := Q.FieldByName('ndfm'  );
+      var LDfmclsField := Q.FieldByName('dfmcls');
       while not Q.Eof do
       begin
-        E.ReaderFileId:= Q.FieldByName('a' ).AsLargeInt;
-        E.DeclFileId  := Q.FieldByName('b' ).AsLargeInt;
-        E.VarCount    := Q.FieldByName('nv').AsInteger ;
-        E.ConstCount  := Q.FieldByName('nc').AsInteger ;
-        E.VarNames    := Q.FieldByName('vn').AsString  ;
-        E.ConstNames  := Q.FieldByName('cn').AsString  ;
+        E.ReaderFileId:= LAField.AsLargeInt;
+        E.DeclFileId  := LBField.AsLargeInt;
+        E.VarCount    := LNvField.AsInteger ;
+        E.ConstCount  := LNcField.AsInteger ;
+        E.VarNames    := LVnField.AsString  ;
+        E.ConstNames  := LCnField.AsString  ;
         { COALESCEd in SQL, so a used unit with no globals of a kind, or no
           sibling .dfm, arrives as 0 / '' rather than NULL. }
-        E.DeclVarTotal    := Q.FieldByName('tv'    ).AsInteger;
-        E.DeclConstTotal  := Q.FieldByName('tc'    ).AsInteger;
-        E.DeclDfmObjects  := Q.FieldByName('ndfm'  ).AsInteger;
-        E.DeclDfmRootClass:= Q.FieldByName('dfmcls').AsString ;
+        E.DeclVarTotal    := LTvField.AsInteger;
+        E.DeclConstTotal  := LTcField.AsInteger;
+        E.DeclDfmObjects  := LNdfmField.AsInteger;
+        E.DeclDfmRootClass:= LDfmclsField.AsString ;
         List.Add(E);
         Q.Next;
       end;
@@ -21285,14 +21444,20 @@ begin
         else raise;
     end;
     try
+      var LNmField := Q.FieldByName('nm' );
+      var LKdField := Q.FieldByName('kd' );
+      var LFidField := Q.FieldByName('fid');
+      var LLnField := Q.FieldByName('ln' );
+      var LClField := Q.FieldByName('cl' );
+      var LSgField := Q.FieldByName('sg' );
       while not Q.Eof do
       begin
-        D.Name     := Q.FieldByName('nm' ).AsString  ;
-        D.Kind     := Q.FieldByName('kd' ).AsString  ;
-        D.FileId   := Q.FieldByName('fid').AsLargeInt;
-        D.StartLine:= Q.FieldByName('ln' ).AsInteger ;
-        D.StartCol := Q.FieldByName('cl' ).AsInteger ;
-        D.Signature:= Q.FieldByName('sg' ).AsString  ;
+        D.Name     := LNmField.AsString  ;
+        D.Kind     := LKdField.AsString  ;
+        D.FileId   := LFidField.AsLargeInt;
+        D.StartLine:= LLnField.AsInteger ;
+        D.StartCol := LClField.AsInteger ;
+        D.Signature:= LSgField.AsString  ;
         List.Add(D);
         Q.Next;
       end;
@@ -21462,17 +21627,22 @@ begin
       Exit;
     end;
     try
+      var LAField := Q.FieldByName('a'    );
+      var LBField := Q.FieldByName('b'    );
+      var LNgnField := Q.FieldByName('ngn'  );
+      var LNamesField := Q.FieldByName('names');
+      var LAllifaceField := Q.FieldByName('alliface');
       while not Q.Eof do
       begin
-        E.ReaderFileId:= Q.FieldByName('a'    ).AsLargeInt;
-        E.DeclFileId  := Q.FieldByName('b'    ).AsLargeInt;
-        E.GlobalCount := Q.FieldByName('ngn'  ).AsInteger ;
-        E.GlobalNames := Q.FieldByName('names').AsString  ;
+        E.ReaderFileId:= LAField.AsLargeInt;
+        E.DeclFileId  := LBField.AsLargeInt;
+        E.GlobalCount := LNgnField.AsInteger ;
+        E.GlobalNames := LNamesField.AsString  ;
         { MIN over the carrying globals only, so 1 means EVERY one of them is
           interface-typed. A NULL cannot arrive here (the outer WHERE demands
           ng > 0), but AsInteger would render it 0 anyway -- which is the safe
           direction: no interface claim, no injection advice. }
-        E.AllInterfaceTyped:= Q.FieldByName('alliface').AsInteger = 1;
+        E.AllInterfaceTyped:= LAllifaceField.AsInteger = 1;
         List.Add(E);
         Q.Next;
       end;
@@ -21672,9 +21842,12 @@ begin
     QFiles.Connection:= FConn;
     QFiles.SQL.Text:= 'SELECT id, path, language FROM files';
     QFiles.Open;
+    var LPathField := QFiles.FieldByName('path');
+    var LLanguageField := QFiles.FieldByName('language');
+    var LIdField := QFiles.FieldByName('id');
     while not QFiles.Eof do
     begin
-      Path:= QFiles.FieldByName('path').AsString;
+      Path:= LPathField.AsString;
       // A unit is declared by a .pas and by nothing else. Everything else the
       // indexer stores -- the .dfm beside a form unit, the .dpr of a program, the
       // .dpk of a package, an .inc -- must not be able to claim a stem in either
@@ -21685,9 +21858,9 @@ begin
       if Ext <> '.pas' then
       begin
         // 149 HW: a header row `uses-recover --apply` wrote is a FALLBACK candidate (rule C).
-        if (Ext = CHeaderExt) and SameText(QFiles.FieldByName('language').AsString, CHeaderLanguage) then
+        if (Ext = CHeaderExt) and SameText(LLanguageField.AsString, CHeaderLanguage) then
           HeaderStems.AddOrSetValue(LowerCase(ChangeFileExt(ExtractFileName(Path), '')),
-            QFiles.FieldByName('id').AsLargeInt);
+            LIdField.AsLargeInt);
         QFiles.Next;
         Continue;
       end;
@@ -21702,7 +21875,7 @@ begin
       Stem:= LowerCase(ChangeFileExt(Stem, ''));
       if Stem <> '' then
       begin
-        StemToFileId.AddOrSetValue(Stem, QFiles.FieldByName('id').AsLargeInt);
+        StemToFileId.AddOrSetValue(Stem, LIdField.AsLargeInt);
         Seg:= Stem;
         Dot:= LastDelimiter('.', Seg);          // GLOBAL, 1-based -- see above
         if Dot > 0 then Seg:= Copy(Seg, Dot + 1, MaxInt);
@@ -22249,12 +22422,16 @@ begin
                  'WHERE kind IN (''class'',''interface'',''type'',''classref'') AND heritage IS NOT NULL AND heritage <> ''''';   { E1 (2026-10-26): a `class of X` row carries X as heritage -> one ordinal-0 row }
       FConn.ExecSQL('DELETE FROM type_ancestors');  // dl:ok sql-update-delete-without-where@d787 -- REVIEWED 2026-11-19 SLZ-MARK: intentional full clear of a derived table inside the rebuild transaction
       Q.Open;
+      var LIdField := Q.FieldByName('id'      );
+      var LFile_idField := Q.FieldByName('file_id' );
+      var LParent_idField := Q.FieldByName('parent_id');
+      var LHeritageField := Q.FieldByName('heritage');
       while not Q.Eof do
       begin
-        var SymId  := Q.FieldByName('id'      ).AsLargeInt;
-        var SymFile:= Q.FieldByName('file_id' ).AsLargeInt;
-        var SymParent: Int64:= Q.FieldByName('parent_id').AsLargeInt;
-        var Tokens := SplitHeritageList(Q.FieldByName('heritage').AsString);
+        var SymId  := LIdField.AsLargeInt;
+        var SymFile:= LFile_idField.AsLargeInt;
+        var SymParent: Int64:= LParent_idField.AsLargeInt;
+        var Tokens := SplitHeritageList(LHeritageField.AsString);
         for var Ord:= 0 to High(Tokens) do
         begin
           var AncArgs: string;
@@ -22397,13 +22574,17 @@ begin
     { 1. candidate type symbols (all, any kind), indexed by lowercased simple name. }
     Q.SQL.Text:= 'SELECT id, file_id, kind, name FROM symbols WHERE kind IS NOT NULL';
     Q.Open;
+    var LIdField := Q.FieldByName('id'     );
+    var LFile_idField := Q.FieldByName('file_id');
+    var LKindField := Q.FieldByName('kind');
+    var LNameField := Q.FieldByName('name'   );
     while not Q.Eof do
     begin
       Sym:= Default(TSymbol);
-      Sym.Id    := Q.FieldByName('id'     ).AsLargeInt;
-      Sym.FileId:= Q.FieldByName('file_id').AsLargeInt;
-      Sym.Kind  := TSymbolKind.FromText(Q.FieldByName('kind').AsString);
-      Sym.Name  := Q.FieldByName('name'   ).AsString;
+      Sym.Id    := LIdField.AsLargeInt;
+      Sym.FileId:= LFile_idField.AsLargeInt;
+      Sym.Kind  := TSymbolKind.FromText(LKindField.AsString);
+      Sym.Name  := LNameField.AsString;
       Lc:= LowerCase(Sym.Name);
       if not NameToCands.ContainsKey(Lc) then NameToCands.Add(Lc, TList<TSymbol>.Create);
       NameToCands[Lc].Add(Sym);
@@ -22413,10 +22594,12 @@ begin
     { 2. per-file in-scope set: the resolved target_file_id of each used unit. }
     Q.SQL.Text:= 'SELECT file_id, target_file_id FROM unit_uses WHERE target_file_id IS NOT NULL';
     Q.Open;
+    LFile_idField := Q.FieldByName('file_id'       );
+    var LTarget_file_idField := Q.FieldByName('target_file_id');
     while not Q.Eof do
     begin
-      var Fid:= Q.FieldByName('file_id'       ).AsLargeInt;
-      var Tid:= Q.FieldByName('target_file_id').AsLargeInt;
+      var Fid:= LFile_idField.AsLargeInt;
+      var Tid:= LTarget_file_idField.AsLargeInt;
       if not FileScope.ContainsKey(Fid) then FileScope.Add(Fid, TList<Int64>.Create);
       FileScope[Fid].Add(Tid);
       Q.Next;
@@ -22433,12 +22616,16 @@ begin
                  'WHERE is_helper = 1 AND heritage IS NOT NULL AND heritage <> ''''';
       FConn.ExecSQL('DELETE FROM type_helpers');  // dl:ok sql-update-delete-without-where@d821 -- REVIEWED 2026-11-19 SLZ-MARK: intentional full clear of a derived table inside the rebuild transaction
       Q.Open;
+      LIdField := Q.FieldByName('id'      );
+      LFile_idField := Q.FieldByName('file_id' );
+      LKindField := Q.FieldByName('kind'    );
+      var LHeritageField := Q.FieldByName('heritage');
       while not Q.Eof do
       begin
-        var HelperId  := Q.FieldByName('id'      ).AsLargeInt;
-        var HelperFile:= Q.FieldByName('file_id' ).AsLargeInt;
-        var HelperKind:= Q.FieldByName('kind'    ).AsString;
-        var TargetName:= SplitHeritageList(Q.FieldByName('heritage').AsString);
+        var HelperId  := LIdField.AsLargeInt;
+        var HelperFile:= LFile_idField.AsLargeInt;
+        var HelperKind:= LKindField.AsString;
+        var TargetName:= SplitHeritageList(LHeritageField.AsString);
         { A helper has exactly one target (the single heritage entry).
           We ignore multiple targets (malformed, but graceful degradation). }
         if Length(TargetName) > 0 then
@@ -24365,9 +24552,10 @@ begin
         '(' + CallSiteRefKindSql('refs') + ' OR refs.kind IN (''member-access'', ''' + REF_KIND_PROP_SPEC + ''', ''' + REF_KIND_REC_FIELD + ''', ''' + REF_KIND_INDEX_ACCESS + ''', ''' + REF_KIND_EXPORT + '''))';
       if Scoped then QStale.SQL.Text:= QStale.SQL.Text + ' AND (' + ScopeWhere + ')';  // dl:ok taint-sql-injection@9e79 -- REVIEWED 2026-11-22 INT-FINAL: ScopeWhere is MaterializeResolveScope's constant subquery on temp.dl_scope_refs; no text reaches it
       QStale.Open;
+      var LFile_idField := QStale.FieldByName('file_id');
       while not QStale.Eof do
       begin
-        var Fid: Int64:= QStale.FieldByName('file_id').AsLargeInt;
+        var Fid: Int64:= LFile_idField.AsLargeInt;
         if (Fid > 0) and Resolver.FileIsStaleProbe(Fid) then StaleIds.Add(Fid);
         QStale.Next;
       end;
@@ -24470,24 +24658,35 @@ begin
       BeatRefs:= 0;
       PfMark:= Resolver.ProfBegin(cpsStreamMain); { 151 PF: DRAGLINT_PROFILE_CALLS sections }
       BeatStreamOpen(FConn, Q, 'resolve calls');
+      var LIdField := Q.FieldByName('id');
+      var LSymbol_idField := Q.FieldByName('symbol_id');
+      var LFile_idField := Q.FieldByName('file_id'   );
+      var LKindField := Q.FieldByName('kind'      );
+      var LName_textField := Q.FieldByName('name_text' );
+      var LStart_lineField := Q.FieldByName('start_line');
+      var LStart_colField := Q.FieldByName('start_col' );
+      var LEnd_lineField := Q.FieldByName('end_line'  );
+      var LEnd_colField := Q.FieldByName('end_col'   );
+      var LEnclosing_symbol_idField := Q.FieldByName('enclosing_symbol_id');
+      var LReceiver_textField := Q.FieldByName('receiver_text');
       while not Q.Eof do
       begin
         Ref:= Default(TReference);
-        Ref.Id:= Q.FieldByName('id').AsLargeInt;
-        if not Q.FieldByName('symbol_id').IsNull then Ref.SymbolId:= Q.FieldByName('symbol_id').AsLargeInt;
-        Ref.FileId   := Q.FieldByName('file_id'   ).AsLargeInt;
-        Ref.Kind     := Q.FieldByName('kind'      ).AsString;
-        Ref.NameText := Q.FieldByName('name_text' ).AsString;
-        Ref.StartLine:= Q.FieldByName('start_line').AsInteger;
-        Ref.StartCol := Q.FieldByName('start_col' ).AsInteger;
-        Ref.EndLine  := Q.FieldByName('end_line'  ).AsInteger;
-        Ref.EndCol   := Q.FieldByName('end_col'   ).AsInteger;
-        if not Q.FieldByName('enclosing_symbol_id').IsNull then
-          Ref.EnclosingSymbolId:= Q.FieldByName('enclosing_symbol_id').AsLargeInt;
+        Ref.Id:= LIdField.AsLargeInt;
+        if not LSymbol_idField.IsNull then Ref.SymbolId:= LSymbol_idField.AsLargeInt;
+        Ref.FileId   := LFile_idField.AsLargeInt;
+        Ref.Kind     := LKindField.AsString;
+        Ref.NameText := LName_textField.AsString;
+        Ref.StartLine:= LStart_lineField.AsInteger;
+        Ref.StartCol := LStart_colField.AsInteger;
+        Ref.EndLine  := LEnd_lineField.AsInteger;
+        Ref.EndCol   := LEnd_colField.AsInteger;
+        if not LEnclosing_symbol_idField.IsNull then
+          Ref.EnclosingSymbolId:= LEnclosing_symbol_idField.AsLargeInt;
         { T-11: the receiver the PARSER recorded (or a previous resolve wrote);
           ResolveOne prefers it over re-reading the source line. NULL -> ''. }
-        if not Q.FieldByName('receiver_text').IsNull then
-          Ref.ReceiverText:= Q.FieldByName('receiver_text').AsString;
+        if not LReceiver_textField.IsNull then
+          Ref.ReceiverText:= LReceiver_textField.AsString;
 
         Inc(BeatRefs);
         if BeatRefs mod RESOLVE_BEAT_EVERY = 0 then BeatProgress(BeatRefs); { 1.40 heartbeat: the 37-minute pass is not silent }
@@ -25465,9 +25664,10 @@ var
     if ASymId <= 0 then Exit;
     Q.ParamByName('pid').AsLargeInt:= ASymId;
     Q.Open;
+    var LNameField := Q.FieldByName('name');
     while not Q.Eof do
     begin
-      Names.AddOrSetValue(LowerCase(Q.FieldByName('name').AsString), True);
+      Names.AddOrSetValue(LowerCase(LNameField.AsString), True);
       Q.Next;
     end;
     Q.Close;
@@ -25502,16 +25702,21 @@ procedure ReadHelperEdges(Q: TFDQuery; List: TList<THelperEdge>);
 var
   Edge: THelperEdge;
 begin
+  var LHelper_symbol_idField := Q.FieldByName('helper_symbol_id');
+  var LTarget_nameField := Q.FieldByName('target_name');
+  var LTarget_symbol_idField := Q.FieldByName('target_symbol_id');
+  var LTarget_file_idField := Q.FieldByName('target_file_id');
+  var LHelper_kindField := Q.FieldByName('helper_kind');
   while not Q.Eof do
   begin
     Edge:= Default(THelperEdge);
-    Edge.HelperSymbolId := Q.FieldByName('helper_symbol_id').AsLargeInt;
-    Edge.TargetName     := Q.FieldByName('target_name').AsString;
-    if not Q.FieldByName('target_symbol_id').IsNull then
-      Edge.TargetSymbolId:= Q.FieldByName('target_symbol_id').AsLargeInt;
-    if not Q.FieldByName('target_file_id').IsNull then
-      Edge.TargetFileId  := Q.FieldByName('target_file_id').AsLargeInt;
-    Edge.HelperKind     := Q.FieldByName('helper_kind').AsString;
+    Edge.HelperSymbolId := LHelper_symbol_idField.AsLargeInt;
+    Edge.TargetName     := LTarget_nameField.AsString;
+    if not LTarget_symbol_idField.IsNull then
+      Edge.TargetSymbolId:= LTarget_symbol_idField.AsLargeInt;
+    if not LTarget_file_idField.IsNull then
+      Edge.TargetFileId  := LTarget_file_idField.AsLargeInt;
+    Edge.HelperKind     := LHelper_kindField.AsString;
     List.Add(Edge);
     Q.Next;
   end;
@@ -25596,9 +25801,10 @@ begin
                  'WHERE h.parent_id = :unit_id AND m.name <> ''''';
     Q.ParamByName('unit_id').AsLargeInt:= AUnitSymbolId;
     Q.Open;
+    var LNField := Q.FieldByName('n');
     while not Q.Eof do
     begin
-      List.Add(Q.FieldByName('n').AsString);
+      List.Add(LNField.AsString);
       Q.Next;
     end;
     Result:= List.ToArray;

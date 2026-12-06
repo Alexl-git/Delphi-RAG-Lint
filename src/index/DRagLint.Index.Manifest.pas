@@ -762,7 +762,6 @@ type
       class function Validate(const AManifest: TIndexManifest): string; static;
   end;
 
-type
   /// <summary>Outcome of resolving a PROJECT FILE to the manifest section that
   /// owns it.</summary>
   /// <remarks>

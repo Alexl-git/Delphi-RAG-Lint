@@ -12498,7 +12498,6 @@ var
     ApplyRunTargetCompiler, or a run at the default target, takes no new path. }
   GRunTargetGate: TTargetRuleGate;
 
-var
   GLegacyAssumptionNoted: Boolean = False;
 
 /// <summary>D5-COMPILERVER: says on stderr, once per run, that "auto" found nothing
@@ -23532,7 +23531,6 @@ var
   Rec : TCompilerFinding            ;
   Key : string                      ;
   P   : string                      ;
-var
   BaseDir: string;
 begin
   { The caller derives ABaseDir via ExtractFilePath(ProjectPath). Delphi's
@@ -24692,18 +24690,7 @@ end; // function
 // each "Undeclared identifier" error is annotated with the unit to add.
 function DoCheckUnit(const AArgs: TArgs): Integer;
 var
-  Resolver     : DRagLint.Project.Resolver.TProjectResolver;
-  Folders      : TArray<string>                            ;
-  P            : string                                    ;
-  UPath        : string                                    ;
-  Namespaces   : string                                    ;
-  CompileTarget: string                                    ;
   TargetBase   : string                                    ;
-  TmpRoot      : string                                    ;
-  IncPath      : string                                    ;
-  CfgDir       : string                                    ;
-  DcuDir       : string                                    ;
-  RsVars       : string                                    ;
   Cmd          : string                                    ;
   Disp         : string                                    ;
   Ident        : string                                    ;

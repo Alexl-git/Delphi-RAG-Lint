@@ -112,11 +112,14 @@ begin
     Q.Open;
     LastEnum:= '';
     Ord     := 0;
+    var LEnum_qnameField := Q.FieldByName('enum_qname');
+    var LEnum_nameField := Q.FieldByName('enum_name' );
+    var LValue_nameField := Q.FieldByName('value_name');
     while not Q.Eof do
     begin
-      Row.EnumQName:= Q.FieldByName('enum_qname').AsString;
-      Row.EnumName := Q.FieldByName('enum_name' ).AsString;
-      Row.ValueName:= Q.FieldByName('value_name').AsString;
+      Row.EnumQName:= LEnum_qnameField.AsString;
+      Row.EnumName := LEnum_nameField.AsString;
+      Row.ValueName:= LValue_nameField.AsString;
       if Row.EnumQName <> LastEnum then begin Ord:= 0; LastEnum:= Row.EnumQName; end;
       Row.Ordinal:= Ord;
       Inc(Ord);
@@ -440,7 +443,8 @@ begin
         Q.Connection:= Conn;
         Q.Sql.Text:= 'SELECT u.name AS unit_name FROM symbols u WHERE u.kind = ''unit''';
         Q.Open;
-        while not Q.Eof do begin UnitName:= Q.FieldByName('unit_name').AsString; UnitsByName.AddOrSetValue(UnitName, ObsidianSanitizeFilename(UnitName)); Q.Next; end;
+        var LUnit_nameField := Q.FieldByName('unit_name');
+        while not Q.Eof do begin UnitName:= LUnit_nameField.AsString; UnitsByName.AddOrSetValue(UnitName, ObsidianSanitizeFilename(UnitName)); Q.Next; end;
       finally
         Q.Free;
       end;
@@ -612,13 +616,17 @@ begin
     begin
       JArr:= TJSONArray.Create;
       try
+        var LNameField := Q.FieldByName('name');
+        var LFaninField := Q.FieldByName('fanin');
+        var LKindField := Q.FieldByName('kind'        );
+        var LSample_qnameField := Q.FieldByName('sample_qname');
         while (not Q.Eof) and (Rows < Limit) do
         begin
           JObj:= TJSONObject.Create;
-          JObj.AddPair('name', Q.FieldByName('name').AsString);
-          JObj.AddPair('fanin', TJSONNumber.Create( Q.FieldByName('fanin').AsInteger));
-          JObj.AddPair('sample_kind'          , Q.FieldByName('kind'        ).AsString);
-          JObj.AddPair('sample_qualified_name', Q.FieldByName('sample_qname').AsString);
+          JObj.AddPair('name', LNameField.AsString);
+          JObj.AddPair('fanin', TJSONNumber.Create( LFaninField.AsInteger));
+          JObj.AddPair('sample_kind'          , LKindField.AsString);
+          JObj.AddPair('sample_qualified_name', LSample_qnameField.AsString);
           JArr.AddElement(JObj);
           Inc(Rows);
           Q.Next;
@@ -632,10 +640,14 @@ begin
     begin
       Writeln(Format('%6s  %-22s  %-10s  %s', ['fan-in', 'name', 'kind', 'sample qualified name']));
       Writeln(StringOfChar('-', 90));
+      var LFaninField := Q.FieldByName('fanin');
+      var LNameField := Q.FieldByName('name');
+      var LKindField := Q.FieldByName('kind');
+      var LSample_qnameField := Q.FieldByName('sample_qname');
       while (not Q.Eof) and (Rows < Limit) do
       begin
         Writeln(Format(
-            '%6d  %-22s  %-10s  %s', [Q.FieldByName('fanin').AsInteger, Q.FieldByName('name').AsString, Q.FieldByName('kind').AsString, Q.FieldByName('sample_qname').AsString]));
+            '%6d  %-22s  %-10s  %s', [LFaninField.AsInteger, LNameField.AsString, LKindField.AsString, LSample_qnameField.AsString]));
         Inc(Rows);
         Q.Next;
       end;
@@ -797,12 +809,18 @@ begin
     if AArgs.Rule <> '' then Q.ParamByName('sev').AsString:= LowerCase(AArgs.Rule);
     Q.Open;
     Rows:= 0;
+    var LRaw_pathField := Q.FieldByName('raw_path');
+    var LLine_noField := Q.FieldByName('line_no');
+    var LCol_noField := Q.FieldByName('col_no');
+    var LSeverityField := Q.FieldByName('severity');
+    var LCodeField := Q.FieldByName('code');
+    var LMessageField := Q.FieldByName('message');
     while not Q.Eof do
     begin
       Writeln(Format(
           '%s:%d:%d  [%s %s] %s', [
-            Q.FieldByName('raw_path').AsString, Q.FieldByName('line_no').AsInteger, Q.FieldByName('col_no').AsInteger, Q.FieldByName('severity').AsString,
-            Q.FieldByName('code').AsString, Q.FieldByName('message').AsString]));
+            LRaw_pathField.AsString, LLine_noField.AsInteger, LCol_noField.AsInteger, LSeverityField.AsString,
+            LCodeField.AsString, LMessageField.AsString]));
       Inc(Rows);
       Q.Next;
     end;

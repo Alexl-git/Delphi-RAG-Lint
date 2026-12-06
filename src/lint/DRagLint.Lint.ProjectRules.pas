@@ -153,7 +153,6 @@ type
     class function CheckLayering(const AStore: ISymbolStore; const AConfigPath: string): TArray<TLintFinding>;
   end;
 
-type
   /// <summary>One circular-uses cycle: the finding a tool consumes, plus the
   /// human narrative explaining what to extract to break it.</summary>
   /// <remarks>
@@ -305,7 +304,6 @@ const
   CInitDepNeeded = 1;
   CInitDepDead   = 2;
 
-const
   CCycleFixPointerHead = ' fix: drag-lint cycles --fix --project ';
 
 function CycleFixPointer(const pProject, pStem: string): string;

@@ -603,7 +603,6 @@ const
     "unknown" (a DB written before this existed), which reads as zero. }
   OUT_OF_CLOSURE_KEY = 'out_of_closure_count';
 
-const
   { <db>.rule-cache-warm.pid: the pid of the background warm of that database. }
   RULE_CACHE_WARM_MARKER_SUFFIX = '.rule-cache-warm.pid';
 

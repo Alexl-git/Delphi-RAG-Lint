@@ -54,7 +54,6 @@ uses
   System.SysUtils,
   System.Classes,
   System.JSON,
-  System.StrUtils,
   FireDAC.Comp.Client,
   DRagLint.FieldRepo.OrmGen,
   DRagLint.FieldRepo.LookupLayer,

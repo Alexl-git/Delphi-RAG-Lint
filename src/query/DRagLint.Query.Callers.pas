@@ -125,7 +125,6 @@ type
   /// </remarks>
   TQueryCallerRows = TArray<TQueryCallerRow>;
 
-type
   /// <summary>Counts of caller/callee rows per derived resolution kind, for the text
   /// totals `12 callers (9 exact, 1 ambiguous, 2 name-only)` and the context JSON
   /// `caller_resolution` object.</summary>
