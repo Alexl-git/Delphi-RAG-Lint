@@ -241,6 +241,8 @@ type
     /// <param name="ACall"><!-- drag-lint:auto type -->out TDsCall</param>
     /// <returns><!-- drag-lint:auto -->Boolean -- Observed: False; True.</returns>
     /// <remarks>
+    /// <!-- drag-lint:auto -->Reads a call out of an exprCall, an exprDot used as a call, or
+    /// (inside a with) a bare identifier.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.DS.Support.TDsAnalysis.AnalyzeLoop (DRagLint.V151.DS.Support.pas), DRagLint.V151.DS.Support.TDsAnalysis.Collect (DRagLint.V151.DS.Support.pas), DRagLint.V151.DS.Support.TDsAnalysis.IsAdvanceStmt (DRagLint.V151.DS.Support.pas)</para>
     /// <para>Calls: Default, DRagLint.V151.DS.Support.TDsAnalysis.Norm, DRagLint.V151.DS.Support.TDsAnalysis.WithTop, Integer, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.Parent, TreeSitter.TTSNodeHelper.StartByte</para>

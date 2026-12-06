@@ -484,6 +484,8 @@ type
     /// <param name="pFacts"><!-- drag-lint:auto type -->TCalcFacts</param>
     /// <exception cref="EChartsTrace"><!-- drag-lint:auto exc -->via DRagLint.Charts.Trace.Calc.TCalcFactsReader.ReadHandler: round-trip:</exception>
     /// <remarks>
+    /// <!-- drag-lint:auto -->Every event wired on the dataset: OnCalcFields decides; any other On*
+    /// / After* / Before* names a field set there.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Charts.Trace.Calc.TCalcFactsReader.Facts (DRagLint.Charts.Trace.Calc.pas)</para>
     /// <para>Calls: DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Charts.Index.TChartsIndex.SqlText, DRagLint.Charts.Index.TIndexRow.S, DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.EventWiring, DRagLint.Charts.Trace.Calc.TCalcFactsReader.ReadHandler, DRagLint.Charts.Trace.Calc.TStable.Sort, IntToStr, SameText</para>
