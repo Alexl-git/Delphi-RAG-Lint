@@ -2,7 +2,7 @@ DTEST4C slice 1 (1.69) -- DLTester twins, area t4cs1, 148 tests (see STATE for t
 run_battery_heartbeat_guard.ps1 -> DLT.T4cs1.BatteryHeartbeatGuard   (30 tests; twin (30 tests, 1:1; the arena copy of run_battery.ps1 runs in pwsh children, the six malformed TIMEOUT lines are six tests))   AGREE
 run_battery_logcount_guard.ps1 -> DLT.T4cs1.BatteryLogcountGuard   (4 tests; twin (4 tests, 1:1; Get-RunnerFailCount runs in a pwsh child, the old plain counter is applied in Delphi))   AGREE
 run_battery_prepare_guard.ps1 -> DLT.T4cs1.BatteryPrepareGuard   (4 tests; twin (4 tests, 1:1; static text checks))   AGREE
-run_battery_pwsh7_guard.ps1 -> DLT.T4cs1.BatteryPwsh7Guard   (5 tests; twin (5 tests, 1:1; ENVIRONMENT-SENSITIVE like its runner: with DRAGLINT_DOT unset run_battery.ps1 prints a NOTE line before the PS5 refusal and "refusal is one line" is red in BOTH runner and twin; both green with DRAGLINT_DOT set))   AGREE
+run_battery_pwsh7_guard.ps1 -> DLT.T4cs1.BatteryPwsh7Guard   (5 tests; twin (5 tests, 1:1; the runner is RED without DRAGLINT_DOT (run_battery.ps1 prints a NOTE line before the PS5 refusal, a stale-runner defect); the twin pins DRAGLINT_DOT for its children when unset, as the battery does))   AGREE
 run_battery_stderr_guard.ps1 -> DLT.T4cs1.BatteryStderrGuard   (8 tests; twin (8 tests, 1:1))   AGREE
 run_battery_temp_growth_guard.ps1 -> DLT.T4cs1.BatteryTempGrowthGuard   (2 tests; twin (2 tests, 1:1; drives the script -Snapshot / -Compare modes with the child TEMP in the scratch folder instead of the runner self-test))   AGREE
 run_battery_timeout_budget_guard.ps1 -> DLT.T4cs1.BatteryTimeoutBudgetGuard   (4 tests; twin (4 tests, 1:1))   AGREE

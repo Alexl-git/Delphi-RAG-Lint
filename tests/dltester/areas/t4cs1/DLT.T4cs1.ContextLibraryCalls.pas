@@ -125,8 +125,8 @@ begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t4cs1libcalls');
   try
-    ForceDirectories(Fx.P('lib'));
-    ForceDirectories(Fx.P('app'));
+    TDirectory.CreateDirectory(Fx.P('lib'));
+    TDirectory.CreateDirectory(Fx.P('app'));
     TTwinKit.CopyOne(Fx, 'tests\callresolve\fixtures\xtyped\xt_lib.pas', 'lib');
     TTwinKit.CopyOne(Fx, 'tests\callresolve\fixtures\xtyped\xt_app.pas', 'app');
     TTwinKit.CopyOne(Fx, 'tests\callresolve\fixtures\xtyped\xt_app2.pas', 'app');

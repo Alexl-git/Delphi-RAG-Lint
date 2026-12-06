@@ -1,7 +1,7 @@
 unit DLT.T4cs1.BatteryPwsh7Guard;
 
 /// <summary>Twin of run_battery_pwsh7_guard.ps1 (GD, wave 148): the battery driver tests\run_battery.ps1 must refuse Windows PowerShell 5 with ONE line, exit 2 and name "pwsh 7"; under pwsh 7 the same driver enumerates (-List) and exits 0 (positive control); tests\README.md and docs\AI-USAGE.md must state "run under pwsh 7".</summary>
-/// <remarks>5 runner checks -> 5 tests, 1:1 (ids = the runner's Check names). The driver runs in powershell.exe and pwsh.exe children with stderr merged into the text (2&gt;&amp;1 in the runner = TDLProcResult.Both). Category t4cs1.</remarks>
+/// <remarks>5 runner checks -> 5 tests, 1:1 (ids = the runner's Check names). The runner is environment-sensitive (run_battery.ps1 prints a NOTE line before the PS5 refusal when DRAGLINT_DOT is unset, so the runner's one-line check is RED there); the twin pins DRAGLINT_DOT for its children when unset, as the battery does. The driver runs in powershell.exe and pwsh.exe children with stderr merged into the text (2&gt;&amp;1 in the runner = TDLProcResult.Both). Category t4cs1.</remarks>
 
 interface
 
@@ -32,6 +32,7 @@ implementation
 
 uses
   System.SysUtils,
+  Winapi.Windows,
   DLT.Process,
   DLT.Paths,
   DLT.T4cs1.Common;
@@ -60,11 +61,20 @@ begin
   var Fx: TC4Fx:= TC4Fx.Create('t4cs1pwsh7');
   try
     var Bat: string:= TDLPaths.Repo('tests\run_battery.ps1');
-    var R5: TDLProcResult:= TDLProcess.Run('powershell.exe', ['-NoProfile', '-File', Bat, '-List'], Fx.Work, 180000);  // dl:ok large-magic-number@ca02 -- REVIEWED 2026-12-06 DTEST4C: child time limit
-    FRec.Add(ID_PS5_REFUSES, (R5.ExitCode = REFUSE_EXIT) and TT4cs1.Rx(R5.Both, 'pwsh 7'), '(exit ' + IntToStr(R5.ExitCode) + ')');
-    FRec.Add(ID_PS5_ONE_LINE, NonBlankLines(R5.Both) = 1, R5.Both);
-    var R7: TDLProcResult:= TT4cs1.Pwsh(Fx, ['-File', Bat, '-List']);
-    FRec.Add(ID_CONTROL, (R7.ExitCode = 0) and TT4cs1.Rx(R7.Both, 'run_.*\.ps1'), '(exit ' + IntToStr(R7.ExitCode) + ')');
+    // the battery driver sets DRAGLINT_DOT itself and prints a NOTE line first when it is unset, which would break the one-line refusal; the battery (and this twin) run with it set
+    var HadDot: Boolean:= GetEnvironmentVariable('DRAGLINT_DOT') <> '';
+    if not HadDot then
+      SetEnvironmentVariable('DRAGLINT_DOT', PChar(TDLPaths.EngineExe));
+    try
+      var R5: TDLProcResult:= TDLProcess.Run('powershell.exe', ['-NoProfile', '-File', Bat, '-List'], Fx.Work, CHILD_TIMEOUT_MS);
+      FRec.Add(ID_PS5_REFUSES, (R5.ExitCode = REFUSE_EXIT) and TT4cs1.Rx(R5.Both, 'pwsh 7'), '(exit ' + IntToStr(R5.ExitCode) + ')');
+      FRec.Add(ID_PS5_ONE_LINE, NonBlankLines(R5.Both) = 1, R5.Both);
+      var R7: TDLProcResult:= TT4cs1.Pwsh(Fx, ['-File', Bat, '-List']);
+      FRec.Add(ID_CONTROL, (R7.ExitCode = 0) and TT4cs1.Rx(R7.Both, 'run_.*\.ps1'), '(exit ' + IntToStr(R7.ExitCode) + ')');
+    finally
+      if not HadDot then
+        SetEnvironmentVariable('DRAGLINT_DOT', nil);
+    end;
     FRec.Add(ID_DOC_README, TT4cs1.Rx(TT4cs1.RepoText('tests\README.md'), DOC_RX));
     FRec.Add(ID_DOC_USAGE, TT4cs1.Rx(TT4cs1.RepoText('docs\AI-USAGE.md'), DOC_RX));
   finally

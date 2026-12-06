@@ -85,8 +85,8 @@ begin
   try
     var LibDir: string:= Fx.P('lib');
     var AppDir: string:= Fx.P('app');
-    ForceDirectories(LibDir);
-    ForceDirectories(AppDir);
+    TDirectory.CreateDirectory(LibDir);
+    TDirectory.CreateDirectory(AppDir);
     // the DECOY unit: sorts first, indexes first, NEVER used by the probe
     TFile.WriteAllText(LibDir + '\aaaDecoyGui.pas', Src(['unit aaaDecoyGui;', '', 'interface', '', 'type', '  TPathX = class', '  public',
       '    procedure DrawShape;', '  end;', '', '  TSoloDecoyType = class', '  public', '    procedure SoloMemberX;', '  end;', '', 'implementation', '',

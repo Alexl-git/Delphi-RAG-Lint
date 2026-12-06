@@ -34,6 +34,7 @@ uses
   System.SysUtils,
   System.IOUtils,
   System.JSON,
+  System.Math,
   DLT.Paths,
   DLT.T3s1.Common,
   DLT.TwinKit;
@@ -62,7 +63,7 @@ type
 function NewCase(pFx: TC4Fx; const pName, pAe, pUe: string): TFuCase;
 begin
   Result.Dir:= pFx.P(pName);
-  ForceDirectories(Result.Dir);
+  TDirectory.CreateDirectory(Result.Dir);
   var Enc: TEncoding:= TUTF8Encoding.Create(False);
   try
     for var F: string in TDirectory.GetFiles(TDLPaths.Repo('tests\autotest\fixtures\fixutf8'), '*.pas') do
@@ -148,7 +149,7 @@ begin
           Inc(Other);
       end;
       var Dropped: Integer:= Length(OrigLines) - Kept;
-      FRec.Add(ID_U5, (Dropped >= 1) and (Dropped <= MAX_DROPPED) and (Other = Kept));
+      FRec.Add(ID_U5, InRange(Dropped, 1, MAX_DROPPED) and (Other = Kept));
     end
     else
       FRec.Add(ID_U5, False, 'file not decodable');

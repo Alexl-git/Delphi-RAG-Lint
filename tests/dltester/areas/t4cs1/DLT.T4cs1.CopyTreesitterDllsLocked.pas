@@ -67,8 +67,8 @@ begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t4cs1copyts');
   try
-    ForceDirectories(Fx.P('src'));
-    ForceDirectories(Fx.P('dest'));
+    TDirectory.CreateDirectory(Fx.P('src'));
+    TDirectory.CreateDirectory(Fx.P('dest'));
     var SrcF: string:= Fx.P('src\tree-sitter-fake.dll');
     var DstF: string:= Fx.P('dest\tree-sitter-fake.dll');
     TFile.WriteAllBytes(SrcF, Pattern(True));

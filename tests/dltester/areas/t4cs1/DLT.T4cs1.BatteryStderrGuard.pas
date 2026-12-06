@@ -47,6 +47,7 @@ const
   ID_CORRUPT_EXIT0 = '  ...while still EXITING 0 and running the lines after it';
   ID_PARSE = 'a PARSE check would NOT have caught it';
   NOT_RECOGNIZED = 'CommandNotFoundException';
+  EXCERPT_LEN = 200;
 
 /// <summary>Runs a script in a pwsh child exactly as the runner does: $ErrorView = NormalView, & script, exit $LASTEXITCODE.</summary>
 function Probe(pFx: TC4Fx; const pScript, pArgs, pCwd: string): TDLProcResult;
@@ -63,9 +64,8 @@ begin
     var Battery: string:= TDLPaths.Repo('tests\run_battery.ps1');
     FRec.Add(ID_EXISTS, TFile.Exists(Battery), Battery);
     var L: TDLProcResult:= Probe(Fx, Battery, ' -List', TDLPaths.RepoRoot);
-    var ErrLen: Integer:= Length(L.StdErr);
     FRec.Add(ID_EXIT0, L.ExitCode = 0, 'exit=' + IntToStr(L.ExitCode));
-    FRec.Add(ID_NO_STDERR, ErrLen = 0, 'stderr=' + IntToStr(ErrLen) + ' char(s) ' + Copy(L.StdErr, 1, 200));  // dl:ok large-magic-number@ca03 -- REVIEWED 2026-12-06 DTEST4C: detail excerpt length
+    FRec.Add(ID_NO_STDERR, L.StdErr = '', 'stderr=' + IntToStr(Length(L.StdErr)) + ' char(s) ' + Copy(L.StdErr, 1, EXCERPT_LEN));
     FRec.Add(ID_NO_UNREC, not L.StdErr.Contains(NOT_RECOGNIZED), 'the exact signature the 2026-09-09 collapse produced');
     FRec.Add(ID_EXECUTED, TT4cs1.Rx(L.StdOut, 'rule catalogue'), 'the collapse sat in the rules-sync block that -List still executes');
     var Corrupt: string:= Fx.P('corrupt_probe.ps1');
@@ -75,7 +75,7 @@ begin
       + 'ules and srccliWin64Release'#13#10
       + 'Write-Host ''after the corrupt line'''#13#10, TEncoding.ASCII);
     var C: TDLProcResult:= Probe(Fx, Corrupt, '', Fx.Work);
-    FRec.Add(ID_CORRUPT_DIRTY, (Length(C.StdErr) > 0) and C.StdErr.Contains(NOT_RECOGNIZED), 'the capture or the pattern is broken');
+    FRec.Add(ID_CORRUPT_DIRTY, (C.StdErr <> '') and C.StdErr.Contains(NOT_RECOGNIZED), 'the capture or the pattern is broken');
     FRec.Add(ID_CORRUPT_EXIT0, (C.ExitCode = 0) and C.StdOut.Contains('after the corrupt line'), 'exit=' + IntToStr(C.ExitCode));
     var PCmd: string:= '$t = $null; $e = $null; [void][System.Management.Automation.Language.Parser]::ParseFile(''' + Corrupt
       + ''', [ref]$t, [ref]$e); ''PARSEERRORS='' + @($e).Count';

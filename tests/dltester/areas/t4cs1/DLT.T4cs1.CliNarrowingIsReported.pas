@@ -121,8 +121,8 @@ begin
   var Fx: TC4Fx:= TC4Fx.Create('t4cs1narrowing');
   try
     var Exe4: string:= TT4cs1.EngineCopy(Fx, 'eng');
-    ForceDirectories(Fx.P('proj'));
-    ForceDirectories(Fx.P('fold'));
+    TDirectory.CreateDirectory(Fx.P('proj'));
+    TDirectory.CreateDirectory(Fx.P('fold'));
     TFile.WriteAllText(ExtractFileDir(Exe4) + '\drag-lint.json', MANIFEST, TEncoding.ASCII);
     TFile.WriteAllText(Fx.P('proj\Foo.dpr'), 'program Foo;'#13#10#13#10'begin'#13#10'end.'#13#10, TEncoding.ASCII);
 

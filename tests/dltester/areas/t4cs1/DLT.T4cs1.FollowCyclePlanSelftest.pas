@@ -73,6 +73,9 @@ const
   CASE_NOSTEPS = 'no mechanical steps';
   REFUSE_EXIT = 2;
   MIN_PRED = 3;
+  CYCLE_R1 = 3;
+  SWAP_A = 1;
+  SWAP_B = 2;
   NEW_FILES = 3;
   CYCLE_NOT_IN_PLAN = 7;
   PRED_RX = '(?s)## Cycle 1:.*?It must print exactly:\s*\r?\n```text\r?\n(.*?)\r?\n```';
@@ -87,7 +90,7 @@ type
 /// <summary>Copy-Demo: the circular-demo sources into pTo.</summary>
 procedure CopyDemo(const pTo: string);
 begin
-  ForceDirectories(pTo);
+  TDirectory.CreateDirectory(pTo);
   for var Pat: string in ['*.pas', '*.dpr', '*.dproj'] do
     for var F: string in TDirectory.GetFiles(TDLPaths.Repo('circular-demo'), Pat) do
       TFile.Copy(F, pTo + '\' + ExtractFileName(F), True);
@@ -190,7 +193,7 @@ begin
     var M: TMatch:= TRegEx.Match(PlanText, '(?m)^(#### `DemoAudit\.Untangle` -> `)[^`]*(DemoAudit\.Untangle\.pas`)');
     var Odd: string:= PlanText;
     if M.Success then
-      Odd:= PlanText.Substring(0, M.Groups[1].Index + M.Groups[1].Length) + 'D:\elsewhere\' + PlanText.Substring(M.Groups[2].Index);
+      Odd:= PlanText.Substring(0, M.Groups[1].Index + M.Groups[1].Length) + 'D:\elsewhere\' + PlanText.Substring(M.Groups[2].Index);  // dl:ok hardcoded-absolute-path@5245 -- REVIEWED 2026-12-06 DTEST4C: fixture text of the runner check (a plan whose paths share no common directory with -Root); no filesystem call reaches it
     var OddPlan: string:= Fx.P('plan-odd.txt');
     TFile.WriteAllText(OddPlan, Odd, TEncoding.ASCII);
     var Ro2: TFollowRun:= Follow(Fx, OddPlan, 1, S3);
@@ -208,7 +211,7 @@ begin
     var S4: string:= Fx.P('copy4');
     CopyDemo(S4);
     var H4: string:= Hashes(S4);
-    var C3: TFollowRun:= Follow(Fx, Plan, 3, S4);
+    var C3: TFollowRun:= Follow(Fx, Plan, CYCLE_R1, S4);
     FRec.Add(ID_C3_EXIT, C3.Code = 0, C3.Text);
     FRec.Add(ID_C3_NOREFUSE, not TT4cs1.Rx(C3.Text, 'REFUSE'), C3.Text);
     FRec.Add(ID_C3_CHANGED, Hashes(S4) <> H4);
@@ -224,9 +227,9 @@ begin
     if Length(Pred) >= MIN_PRED then
     begin
       var Sw: TArray<string>:= Copy(Pred);
-      var T: string:= Sw[1];
-      Sw[1]:= Sw[2];
-      Sw[2]:= T;
+      var T: string:= Sw[SWAP_A];
+      Sw[SWAP_A]:= Sw[SWAP_B];
+      Sw[SWAP_B]:= T;
       Swapped:= JoinLf(Sw) <> JoinLf(Actual);
     end;
     FRec.Add(ID_SWAP, Swapped);
@@ -236,7 +239,7 @@ begin
     var FXR: string:= Fx.P('fxroot');
     for var D: string in [FX1, FXR] do
     begin
-      ForceDirectories(D);
+      TDirectory.CreateDirectory(D);
       TFile.WriteAllText(D + '\Existing.pas', 'unit Existing;'#13#10'interface'#13#10'implementation'#13#10'end.'#13#10, TEncoding.ASCII);
     end;
     var OkEdit: TArray<string>:= ['E1. After line 1 (`unit Existing;`), insert:', '```', '// added', '```'];

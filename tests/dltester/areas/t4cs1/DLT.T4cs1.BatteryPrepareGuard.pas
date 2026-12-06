@@ -33,6 +33,7 @@ implementation
 uses
   System.SysUtils,
   System.IOUtils,
+  DLT.Paths,
   DLT.T4cs1.Common;
 
 const
@@ -54,11 +55,8 @@ begin
   for var R: Integer:= 0 to High(Guards) do
   begin
     var GText: string:= '';
-    try
+    if TFile.Exists(TDLPaths.Repo('tests\autotest\' + Guards[R])) then
       GText:= TT4cs1.RepoText('tests\autotest\' + Guards[R]);
-    except
-      GText:= '';
-    end;
     if not GText.ToLower.Contains(Leafs[R].ToLower) then
       Result:= Result + [Guards[R] + ' no longer names ' + Leafs[R]];
     if not pPrepText.Contains(Tokens[R]) then

@@ -10,6 +10,10 @@ uses
   DLT.Process,
   DLT.T2c4.Common;
 
+const
+  /// <summary>Default hard limit of one pwsh child: 3 minutes.</summary>
+  CHILD_TIMEOUT_MS = 180000;
+
 type
   /// <summary>Static helpers shared by the t4cs1 twins.</summary>
   TT4cs1 = class
@@ -25,8 +29,8 @@ type
     /// <param name="pCwd">Child's working directory, '' = the scratch folder.</param>
     /// <param name="pTimeoutMs">Hard limit.</param>
     /// <returns>Exit code and captured output.</returns>
-    class function Pwsh(pFx: TC4Fx; const pArgs: array of string; const pCwd: string = '';
-      pTimeoutMs: Cardinal = 180000): TDLProcResult;  // dl:ok large-magic-number@ca01 -- REVIEWED 2026-12-06 DTEST4C: child time limit
+    class function Pwsh(pFx: TC4Fx; const pArgs: array of string; const pCwd: string = '';  // dl:ok default-parameter@8c65 -- REVIEWED 2026-12-06 DTEST4C: static helper API of the t4cs1 twins; every caller wants the same default cwd / time limit, an overload per default would add two routines for no caller
+      pTimeoutMs: Cardinal = CHILD_TIMEOUT_MS): TDLProcResult;  // dl:ok default-parameter@84aa -- REVIEWED 2026-12-06 DTEST4C: static helper API of the t4cs1 twins; every caller wants the same default cwd / time limit, an overload per default would add two routines for no caller
     /// <summary>Reads a file of the repository tree.</summary>
     /// <param name="pRel">Path relative to the repository root.</param>
     /// <returns>The text.</returns>
@@ -80,7 +84,7 @@ class function TT4cs1.EngineCopy(pFx: TC4Fx; const pSub: string): string;
 begin
   var Dir: string:= ExcludeTrailingPathDelimiter(ExtractFileDir(TDLPaths.EngineExe));
   var Dest: string:= pFx.P(pSub);
-  ForceDirectories(Dest);
+  TDirectory.CreateDirectory(Dest);
   for var F: string in TDirectory.GetFiles(Dir) do
   begin
     var N: string:= ExtractFileName(F);
@@ -90,8 +94,8 @@ begin
   if TDirectory.Exists(Dir + '\rules') then
     for var F: string in TDirectory.GetFiles(Dir + '\rules', '*', TSearchOption.soAllDirectories) do
     begin
-      var Dst: string:= Dest + '\rules\' + F.Substring(Dir.Length + 7);
-      ForceDirectories(ExtractFileDir(Dst));
+      var Dst: string:= Dest + '\rules\' + F.Substring(Length(Dir + '\rules\'));
+      TDirectory.CreateDirectory(ExtractFileDir(Dst));
       TFile.Copy(F, Dst, True);
     end;
   Result:= Dest + '\drag-lint.exe';
@@ -100,7 +104,7 @@ end;
 class function TT4cs1.Arena(pFx: TC4Fx; const pSleeper, pSub: string): string;
 begin
   Result:= pFx.P(pSub);
-  ForceDirectories(Result + '\tests\sleepy');
+  TDirectory.CreateDirectory(Result + '\tests\sleepy');
   TFile.Copy(TDLPaths.Repo('tests\run_battery.ps1'), Result + '\tests\run_battery.ps1', True);
   TFile.WriteAllText(Result + '\tests\sleepy\' + pSleeper + '.ps1', 'Start-Sleep -Seconds 30' + #13#10, TEncoding.ASCII);
 end;

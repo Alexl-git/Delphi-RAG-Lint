@@ -32,6 +32,7 @@ implementation
 
 uses
   System.SysUtils,
+  System.IOUtils,
   Winapi.Windows,
   DLT.Process,
   DLT.Paths,
@@ -47,8 +48,8 @@ begin
   var A: TArray<string>:= ['-File', TDLPaths.Repo('tests\autotest\run_battery_temp_growth_guard.ps1')];
   for var S: string in pMode do
     A:= A + [S];
-  var OldTemp: string:= GetEnvironmentVariable('TEMP');
-  var OldTmp: string:= GetEnvironmentVariable('TMP');
+  var OldTemp: string:= GetEnvironmentVariable('TEMP');  // dl-hyg:ok the twin points the CHILD's TEMP at its scratch folder and restores the parent's value afterwards
+  var OldTmp: string:= GetEnvironmentVariable('TMP');  // dl-hyg:ok restored after the child run, see OldTemp
   SetEnvironmentVariable('TEMP', PChar(pTemp));
   SetEnvironmentVariable('TMP', PChar(pTemp));
   try
@@ -65,12 +66,12 @@ begin
   var Fx: TC4Fx:= TC4Fx.Create('t4cs1tempgrowth');
   try
     var Tmp: string:= Fx.P('childtmp');
-    ForceDirectories(Tmp);
+    TDirectory.CreateDirectory(Tmp);
     var Snap: string:= Fx.P('snap.txt');
     var S: TDLProcResult:= Guard(Fx, Tmp, ['-Snapshot', Snap]);
     var N: TDLProcResult:= Guard(Fx, Tmp, ['-Compare', Snap]);
     FRec.Add(ID_N1, (S.ExitCode = 0) and (N.ExitCode = 0), 'snapshot exit ' + IntToStr(S.ExitCode) + ', compare exit ' + IntToStr(N.ExitCode) + ': ' + Trim(N.Both));
-    ForceDirectories(Tmp + '\drag-lint-growthprobe-t4cs1');
+    TDirectory.CreateDirectory(Tmp + '\drag-lint-growthprobe-t4cs1');
     var P: TDLProcResult:= Guard(Fx, Tmp, ['-Compare', Snap]);
     FRec.Add(ID_P1, (P.ExitCode = 1) and P.Both.ToLower.Contains('drag-lint-growthprobe-t4cs1'), 'exit ' + IntToStr(P.ExitCode) + ': ' + Trim(P.Both));
   finally
