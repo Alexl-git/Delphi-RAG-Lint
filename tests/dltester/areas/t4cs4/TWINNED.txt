@@ -1,0 +1,20 @@
+DTEST4C slice 4 (1.69) -- DLTester twins, area t4cs4, 245 tests (19 twins, 0 PARTIAL, 1 skipped, 0 runner-red); shared helper DLT.T4cs4.Common (S4PwshFile/S4PwshCommand: pwsh children for script guards; S4RunMerged: stdout+stderr on ONE OS handle for the byte-order checks of run_query_notes_out_of_closure)
+run_overwrite_before_read_try_handler.ps1 -> DLT.T4cs4.OverwriteBeforeReadTryHandler   (7 tests; twin (7 tests, 1:1))   AGREE
+run_pack_release_www_dependency.ps1 -> DLT.T4cs4.PackReleaseWwwDependency   (5 tests; twin (5 tests, 1:1))   AGREE
+run_parenless_chain_bind.ps1 -> DLT.T4cs4.ParenlessChainBind   (27 tests; twin (27 tests, 1:1))   AGREE
+run_parse_implementation_line.ps1 -> DLT.T4cs4.ParseImplementationLine   (4 tests; twin (4 tests, 1:1))   AGREE
+run_per_verb_help.ps1 -> DLT.T4cs4.PerVerbHelp   (45 tests; twin (45 tests, 1:1))   AGREE
+run_proptree_fields.ps1 -> DLT.T4cs4.ProptreeFields   (18 tests; twin (18 tests, 1:1))   AGREE
+run_proptree_scope_rule.ps1 -> DLT.T4cs4.ProptreeScopeRule   (16 tests; twin (16 tests, 1:1))   AGREE
+run_query_list_kind.ps1 -> DLT.T4cs4.QueryListKind   (9 tests; twin (9 tests, 1:1))   AGREE
+run_query_notes_out_of_closure.ps1 -> DLT.T4cs4.QueryNotesOutOfClosure   (14 tests; twin (14 tests, 1:1))   AGREE
+run_query_text_near.ps1 -> DLT.T4cs4.QueryTextNear   (14 tests; twin (14 tests, 1:1))   AGREE
+run_query_text_short_literal.ps1 -> DLT.T4cs4.QueryTextShortLiteral   (4 tests; twin (4 tests, 1:1))   AGREE
+run_query_type_usage.ps1 -> DLT.T4cs4.QueryTypeUsage   (14 tests; twin (14 tests, 1:1))   AGREE
+run_query_unit_usage.ps1 -> DLT.T4cs4.QueryUnitUsage   (6 tests; twin (6 tests, 1:1))   AGREE
+run_readonly_then_writer_same_process.ps1 -> DLT.T4cs4.ReadonlyThenWriterSameProcess   (8 tests; twin (8 tests, 1:1))   AGREE
+run_redcast_dpr.ps1 -> DLT.T4cs4.RedcastDpr   (10 tests; twin (10 tests, 1:1))   AGREE
+run_redcast_library_identity.ps1 -> DLT.T4cs4.RedcastLibraryIdentity   (9 tests; twin (9 tests, 1:1))   AGREE
+run_regen_verify_exit_codes.ps1 -> DLT.T4cs4.RegenVerifyExitCodes   (7 tests; twin (7 tests, 1:1))   AGREE
+run_release_ships_wiki_guide_guard.ps1 -> DLT.T4cs4.ReleaseShipsWikiGuideGuard   (5 tests; twin (5 tests, 1:1))   AGREE
+run_rename_dfm_skipped.ps1 -> DLT.T4cs4.RenameDfmSkipped   (23 tests; twin (23 tests, 1:1))   AGREE
