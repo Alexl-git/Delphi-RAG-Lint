@@ -315,7 +315,12 @@ begin
   Result.Text:= R.StdOut;
   Result.ErrText:= R.StdErr;
   Result.PlanFile:= pFx.P(pTag + '.out');
-  TFile.WriteAllText(Result.PlanFile, R.StdOut, TUTF8Encoding.Create(False));
+  var Enc: TUTF8Encoding:= TUTF8Encoding.Create(False);
+  try
+    TFile.WriteAllText(Result.PlanFile, R.StdOut, Enc);
+  finally
+    Enc.Free;
+  end;
   Result.DumpRaw:= '';
   Result.Rows:= nil;
   if TFile.Exists(Dump) then
