@@ -75,7 +75,7 @@ function Copies([string]$Db) {
 $Main = Join-Path $Work 'GMain.pas'
 $Lines = @{}
 $src = [IO.File]::ReadAllLines($Main)
-for ($i = 0; $i -lt $src.Length; $i++) { if ($src[$i] -match '// ([GC]\d+)\b') { $Lines[$Matches[1]] = $i + 1 } }
+for ($i = 0; $i -lt $src.Length; $i++) { if ($src[$i] -match '// ([GCR]\d+)\b') { $Lines[$Matches[1]] = $i + 1 } }
 $Names = @{ G1 = @('AToks', 'Kind'); G2 = @('ADirect', 'Kind'); G3 = @('AObjs', 'Size'); G4 = @('AMap', 'Kind') }
 
 # One marker's answer: 'm=<member binding>|e=<element fact of the member>|s=<subscript fact of the list name>'.
@@ -111,9 +111,9 @@ $What = @{ G1 = 'alias TTokList = TList<TTok> (YADF shape)'; G2 = 'TList<TTok>';
 $LibDb = Join-Path $WorkDir 'library.sqlite'
 $rL = Run @('index', $Lib, '--db', $LibDb)
 Check 'I1 private library index over lib\ built' (($rL.Code -eq 0) -and (Test-Path $LibDb)) $rL.Out
-Check 'I2 the markers G1..G4 and C1 are found in GMain.pas' (($Lines.Count -eq 5) -and $Lines.ContainsKey('C1')) (($Lines.Keys | Sort-Object) -join ',')
-$C1Line = $Lines['C1']
-$Lines.Remove('C1') | Out-Null   # C1 is read by GOnlyAt, not by Snap
+Check 'I2 the markers G1..G4, C1, R1, R2 are found in GMain.pas' (($Lines.Count -eq 7) -and $Lines.ContainsKey('C1') -and $Lines.ContainsKey('R2')) (($Lines.Keys | Sort-Object) -join ',')
+$C1Line = $Lines['C1']; $R1Line = $Lines['R1']; $R2Line = $Lines['R2']
+foreach ($k in 'C1', 'R1', 'R2') { $Lines.Remove($k) | Out-Null }   # read by GOnlyAt / RoutineAt, not by Snap
 # The copy marker C1 `ADirect.GOnly`: GOnly exists only in the PROJECT build of the container unit (PROJ_G).
 function GOnlyAt([string]$Db) {
   $g = @(Sql $Db ("SELECT f2.path AS p FROM refs r JOIN files f ON f.id = r.file_id JOIN call_edges ce ON ce.ref_id = r.id " +
@@ -122,6 +122,19 @@ function GOnlyAt([string]$Db) {
   if ($g.Count -eq 1) { if (([string]$g[0].p).ToLower() -eq $CopyPath) { 'copy' } else { 'other' } } else { "edges=$($g.Count)" }
 }
 
+# R1 / R2: the routine a bare call (GText(..)) or a parenless read (GYear) on that line of GMain binds to, or 'none'.
+function RoutineAt([string]$Db, [int]$Line, [string]$Name) {
+  $g = @(Sql $Db ("SELECT s.qualified_name AS q FROM refs r JOIN files f ON f.id = r.file_id LEFT JOIN symbols s ON s.id = r.symbol_id " +
+                  "WHERE lower(f.path) LIKE '%\gmain.pas' AND r.name_text = '$Name' AND r.start_line = $Line"))
+  if ($g.Count -ne 1) { return "refs=$($g.Count)" }
+  if ($g[0].q) { [string]$g[0].q } else { 'none' }
+}
+# P7: GInit's `GClassesOnly` -- a routine ONLY the copy declares -- binds into the copy (the filter drops a copy only beside an own one).
+function ClassesOnlyAt([string]$Db) {
+  $g = @(Sql $Db ("SELECT f2.path AS p FROM refs r JOIN files f ON f.id = r.file_id JOIN symbols s ON s.id = r.symbol_id JOIN files f2 ON f2.id = s.file_id " +
+                  "WHERE lower(f.path) LIKE '%\ginit.pas' AND r.kind = 'call' AND r.name_text = 'GClassesOnly'"))
+  if ($g.Count -eq 1) { [IO.Path]::GetFileName([string]$g[0].p) } else { "bound=$($g.Count)" }
+}
 # ---- P: control, conditionalCopies off -- the library answers ----
 SetCopies 'off'
 $DbOff = Join-Path $WorkDir 'projG-off.sqlite'
@@ -136,6 +149,8 @@ Check 'P1 control: through the LIBRARY unit every marker binds its member, and t
 Check 'P2 control: the list subscript fact (ref_subscript_types) names the element type for G1..G3' `
   (((SubPart $C['G1']) -eq 's=GMain.TTok') -and ((SubPart $C['G2']) -eq 's=GMain.TTok') -and ((SubPart $C['G3']) -eq 's=GMain.TItem')) (SnapText $C)
 Check 'P3 control: C1 ADirect.GOnly has no edge (the library build of the container unit has no GOnly)' ((GOnlyAt $DbOff) -eq 'edges=0') (GOnlyAt $DbOff)
+$r1o = RoutineAt $DbOff $R1Line 'GText'; $r2o = RoutineAt $DbOff $R2Line 'GYear'
+Check 'P6 control: through the library R1 GText(..) and R2 GYear bind to the project''s own GUtil routines' (($r1o -eq 'GUtil.GText') -and ($r2o -eq 'GUtil.GYear')) "R1 $r1o  R2 $r2o"
 
 # ---- X: conditionalCopies auto -- the container units are project copies ----
 SetCopies 'auto'
@@ -152,6 +167,10 @@ foreach ($m in $Want.Keys) {
     ($X[$m] -eq $C[$m]) "copy '$($X[$m])'  library '$($C[$m])'"
 }
 Check 'X5 the copy run answers every marker exactly like the library run' ((SnapText $X) -eq (SnapText $C)) "library: $(SnapText $C)`n      copy:    $(SnapText $X)"
+$r1a = RoutineAt $DbAuto $R1Line 'GText'; $r2a = RoutineAt $DbAuto $R2Line 'GYear'
+Check 'X6 R1 bare call GText(..): the project''s own GUtil.GText still wins beside the COPY''s System.Classes.GText' ($r1a -eq 'GUtil.GText') "got '$r1a'"
+Check 'X7 R2 parenless GYear: the project''s own GUtil.GYear still wins beside the COPY''s System.Classes.GYear' ($r2a -eq 'GUtil.GYear') "got '$r2a'"
+Check 'P7 control: GClassesOnly, declared only by the copy, still binds into it (a copy routine alone is not dropped)' ((ClassesOnlyAt $DbAuto) -eq 'System.Classes.pas') (ClassesOnlyAt $DbAuto)
 # ---- P: the filter's control -- ProjH lists the two container units WITH an in-path: they are the project's
 #      OWN units (no project_copies row), a TList the project declares itself, and the library recognizers
 #      decline as they always did for a project's own TList. ----

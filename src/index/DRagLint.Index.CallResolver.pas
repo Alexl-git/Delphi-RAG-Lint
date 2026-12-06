@@ -1162,6 +1162,16 @@ type
     /// System.Classes with its non-generic TList) IS the library's declaration: before this, a copy made
     /// every `List[i].Member` through TList / TDictionary decline (YADF: 241 refs bound -> unbound).</remarks>
     function ProjectDeclaresTypeName(const ALc: string): Boolean;
+    /// <summary>1.67 COPYBIND-167: drops from AMatches[AFrom..] every routine declared in a COND-SEL
+    /// project copy, when at least one candidate there is declared OUTSIDE the copies.</summary>
+    /// <param name="AMatches">The routine candidates of one bare name; edited in place.</param>
+    /// <param name="AFrom">The first entry the calling rung added; earlier entries are left alone.</param>
+    /// <remarks>Before 1.67 a library routine was never a candidate (the library answers only through
+    /// the oracle), so a project routine named like an RTL one (BASICSF.BoolToStr beside
+    /// System.SysUtils.BoolToStr) was the one answer; a copy keeps that answer instead of making the
+    /// call ambiguous (M2022: 14 refs bound -> unbound). A routine only a copy declares stays: that is
+    /// the binding the copy adds. A no-op without project copies.</remarks>
+    procedure DropCopiesBesideOwn(AMatches: TList<TSymbol>; AFrom: Integer);
     /// <summary>1.43 (recv2): T of a library list written `TList&lt;T&gt;`, read by its name.</summary>
     /// <param name="AText">The type text, generic arguments included.</param>
     /// <param name="AFileId">The file AText is written in.</param>
@@ -7238,6 +7248,7 @@ begin
     for S in Cands do
       if (S.FileId <> ACallFileId) and SameText(S.Section, 'interface')
          and CandInScope(ACallFileId, S.FileId) then Matches.Add(S);
+    DropCopiesBesideOwn(Matches, 0); { 1.67 COPYBIND-167: a project copy's routine never outbids the project's own }
     Result:= PickFromMatches(Matches, AArgCount, AArgsKnown, AConfidence);
   finally
     Matches.Free;
@@ -8282,6 +8293,7 @@ begin
   { RUNG 2 -- the interface of a unit this file uses. }
   for S in Cands do
     if SameText(S.Section, 'interface') and CandInScope(ARefFileId, S.FileId) then AMatches.Add(S);
+  DropCopiesBesideOwn(AMatches, Before); { 1.67 COPYBIND-167: as LookupUnitLevelRoutine rung 2 }
 end;
 
 function TCallResolver.FindParenlessCandidates(const ARef: TReference; const AReceiver: string;
@@ -12106,6 +12118,17 @@ begin
   if not FNameToCands.TryGetValue(ALc, Cands) then Exit;
   for var S: TSymbol in Cands do
     if not FCopyFiles.ContainsKey(S.FileId) then Exit(True);
+end;
+
+procedure TCallResolver.DropCopiesBesideOwn(AMatches: TList<TSymbol>; AFrom: Integer);
+begin
+  if FCopyFiles.Count = 0 then Exit;
+  var HasOwn: Boolean:= False;
+  for var I: Integer:= AFrom to AMatches.Count - 1 do
+    HasOwn:= HasOwn or not FCopyFiles.ContainsKey(AMatches[I].FileId);
+  if not HasOwn then Exit;
+  for var I: Integer:= AMatches.Count - 1 downto AFrom do
+    if FCopyFiles.ContainsKey(AMatches[I].FileId) then AMatches.Delete(I);
 end;
 
 function TCallResolver.LibraryListElementText(const AText: string; AFileId: Int64): string;

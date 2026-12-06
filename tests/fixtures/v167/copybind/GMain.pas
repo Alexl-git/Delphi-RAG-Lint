@@ -1,7 +1,8 @@
 unit GMain;
 
 { COPYBIND-167 fixture (1.67): `List[i].Member` through a library generic container. The markers
-  G1..G4 name the lines run_v167_COPYBIND.ps1 reads; C1 calls a member only the project build of the
+  G1..G4 name the lines run_v167_COPYBIND.ps1 reads; R1 / R2 call routines both the project (GUtil)
+  and the copied System.Classes declare; C1 calls a member only the project build of the
   container unit declares (PROJ_G), so it binds only through the copy. }
 
 interface
@@ -28,10 +29,15 @@ procedure Run(const AToks: TTokList; const ADirect: TList<TTok>; const AObjs: TO
 
 implementation
 
+uses
+  GUtil;
+
 procedure Run(const AToks: TTokList; const ADirect: TList<TTok>; const AObjs: TObjectList<TItem>;
   const AMap: TDictionary<string, TTok>);
 var
   K: Integer;
+  S: string;
+  Y: Word;
 begin
   K:= 0;
   K:= K + AToks[0].Kind; // G1
@@ -40,6 +46,9 @@ begin
   K:= K + AMap['a'].Kind; // G4
   AToks.Add(ADirect[K]);
   ADirect.GOnly; // C1
+  S:= GText(K > 0); // R1
+  Y:= GYear; // R2
+  K:= K + Length(S) + Y;
 end;
 
 end.

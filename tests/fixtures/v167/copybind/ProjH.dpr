@@ -8,6 +8,7 @@ program ProjH;
 uses
   System.Classes in 'lib\System.Classes.pas',
   System.Generics.Collections in 'lib\System.Generics.Collections.pas',
+  GUtil in 'GUtil.pas',
   GMain in 'GMain.pas';
 
 begin
