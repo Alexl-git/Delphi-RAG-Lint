@@ -171,19 +171,41 @@ begin
   Result.Key := pKey;
 end;
 
+{ Every row of the read. A blob that came back as a stream (Blob set: TPipeModValue allows AsBytes OR Blob, and a
+  driver hands a stream out for a blob above the request's InlineBlob) is read into AsBytes at once, because
+  IPipeModDriver.ReadRow keeps a stream valid only until the next ReadRow / EndRead. pStreamed counts those values
+  (v167 REDFIX-167: since TAILS167B B2 the CSV driver streams a long base64 blob field). }
 function ReadAll(const pDriver: IPipeModDriver; const pRequest: TPipeModRead;
-  out pColumns: TArray<TPipeModColumn>): TArray<TPipeModRow>;
+  out pColumns: TArray<TPipeModColumn>; out pStreamed: Integer): TArray<TPipeModRow>; overload;
 var
-  VRow: TPipeModRow;
+  VRow, VCopy: TPipeModRow;
 begin
   Result := nil;
+  pStreamed := 0;
   pDriver.BeginRead(pRequest, pColumns);
   try
     while pDriver.ReadRow(VRow) do
-      Result := Result + [Copy(VRow)];
+    begin
+      VCopy := Copy(VRow);
+      for var i := 0 to High(VCopy) do
+        if VCopy[i].Blob <> nil then
+        begin
+          VCopy[i] := TPipeModValue.OfBytes(PmBlobBytes(VCopy[i].Blob));
+          Inc(pStreamed);
+        end;
+      Result := Result + [VCopy];
+    end;
   finally
     pDriver.EndRead;
   end;
+end;
+
+function ReadAll(const pDriver: IPipeModDriver; const pRequest: TPipeModRead;
+  out pColumns: TArray<TPipeModColumn>): TArray<TPipeModRow>; overload;
+var
+  VStreamed: Integer;
+begin
+  Result := ReadAll(pDriver, pRequest, pColumns, VStreamed);
 end;
 
 function DirDigest(const pDir: string): string;
@@ -582,6 +604,8 @@ var
   VSameTypes, VSameRows: Boolean;
   VRoot, VEntry: TJSONObject;
   VDetail: string;
+  VStreamed: Integer;
+  VChanged: TBytes;
 begin
   VDir := Dir('typed');
   VExpected := AllTypeColumns;
@@ -618,7 +642,7 @@ begin
         (VInfo.Columns[i].Wire = VExpected[i].Wire);
   Check('W1.7 describe restores every wire type from export.json', VSameTypes);
   Check('W1.8 describe restores the key', string.Join(',', VInfo.Key) = 'ID');
-  VRows := ReadAll(VDriver, PmDefaultRead('ALL'), VColumns);
+  VRows := ReadAll(VDriver, PmDefaultRead('ALL'), VColumns, VStreamed);
   VSameRows := Length(VRows) = Length(VWritten);
   VDetail := '';
   if VSameRows then
@@ -632,6 +656,14 @@ begin
   Check('W1.9 read back = written, every wire type, NULL / empty / zero-length / big blob', VSameRows, VDetail);
   Check('W1.10 zero-length blob is a value, not NULL', (Length(VRows) = TYPED_ROWS) and not VRows[2][BLOB_COLUMN].IsNull and
     (Length(VRows[2][BLOB_COLUMN].AsBytes) = 0));
+  Check('W1.11 the big blob (above InlineBlob) comes back as a stream, every other value whole', VStreamed = 1,
+    Format('%d streamed value(s)', [VStreamed]));
+  VChanged := Copy(VWritten[0][BLOB_COLUMN].AsBytes);
+  if Length(VChanged) > 0 then
+    VChanged[High(VChanged)] := not VChanged[High(VChanged)];
+  Check('W1.12 POSITIVE CONTROL: the W1.9 comparison sees one changed byte at the end of the big blob',
+    (Length(VRows) = TYPED_ROWS) and (Length(VChanged) = BIG_BLOB) and
+    not SameVal(VExpected[BLOB_COLUMN], VRows[0][BLOB_COLUMN], TPipeModValue.OfBytes(VChanged)));
   VDriver.Close;
 end;
 
