@@ -333,6 +333,7 @@ begin
   Writeln('                               every dcc message (hint, warning, error) is kept under its own code and passed through (LSP source "dcc");');
   Writeln('                               rules that overlap one go beyond it where the wiki page compiler-messages says so');
   Writeln('  drag-lint hover              --qname <Foo.Bar>     [--line N] [--db <file.sqlite>] [--format plain|md|json]   (an overloaded qname: --line = a declaration or implementation line picks one; without it the first is shown and stderr names the others)');
+  Writeln('                               md / json: when another index of the session compiles the unit with different defines, a line Conditional code differs: <project (defines)> | ... comes first and every build''s notes follow under its project label (json: project_notes, conditional_divergence); --project narrows the answer, not the notes');
   Writeln('  drag-lint impact             --qname <Foo.Bar>     [--db <file.sqlite> | --all-projects [--platform win32|win64] [--config <manifest>]] [--depth N] [--format text|json]');
   Writeln('                               an interface method also lists its implementors; an implementor, the interface sites reaching it');
   Writeln('                               --format json: "implementors" [QName,...] and "via_dispatch" [{via,kind,sites}] (keys present only when non-empty; RB-5)');
@@ -1347,6 +1348,7 @@ begin
   if pVerb = 'hover' then
   begin
     Writeln('  drag-lint hover              --qname <Foo.Bar>     [--line N] [--db <file.sqlite>] [--format plain|md|json]   (an overloaded qname: --line = a declaration or implementation line picks one; without it the first is shown and stderr names the others)');
+    Writeln('                               md / json: when another index of the session compiles the unit with different defines, a line Conditional code differs: <project (defines)> | ... comes first and every build''s notes follow under its project label (json: project_notes, conditional_divergence); --project narrows the answer, not the notes');
     Exit;
   end;
   if pVerb = 'impact' then

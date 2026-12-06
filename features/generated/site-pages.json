@@ -608,7 +608,7 @@
     "version": "1.51.0-alpha"
   },
   "features/inc-indexing.md": {
-    "hash": "9e6d2211a5a259bb81f7b8d4ddb1e9d0d7cbb505824af1b3d6341a02930b9a3a",
+    "hash": "295f564999e2bf166620897ec3ac0188fe80909bfaf814cfbd3d8e7a060680d9",
     "version": "1.66.0-alpha"
   },
   "features/index-build-config.md": {
@@ -616,7 +616,7 @@
     "version": "1.65.0-alpha"
   },
   "features/index-db-schema.md": {
-    "hash": "4e18381eacc89590522971066f282bf80de84170d193cfb81333cdd41b046d35",
+    "hash": "8f557a1e7afb3f6af064998b72e2ca5d24bf6adc618dc7d1bbbea9daea0d76e3",
     "version": "1.66.0-alpha"
   },
   "features/info.md": {
@@ -992,11 +992,11 @@
     "version": "1.66.0-alpha"
   },
   "features/reverse-call-tree-clickable-messages-window.md": {
-    "hash": "c9c690178e421425036ef2b7080414085f14f1c68847d3bb1eb3b9d7a0295891",
+    "hash": "ad3518a70f6437476b69e9cbc003cbf3427300126d4582a56aaafab70c4b8740",
     "version": "1.66.0-alpha"
   },
   "features/reverse-call-tree-who-calls-this-n-deep.md": {
-    "hash": "d5d01cc4742f883fd7c7ec42266a883617fcd4bb28bd4d1c813a2093490723a3",
+    "hash": "b272613cae80c9c6ca66eb7a17cc6b31132454a941e75e50131b0c01a71a85ba",
     "version": "1.66.0-alpha"
   },
   "features/review-marker-remeasured.md": {
@@ -1056,7 +1056,7 @@
     "version": "1.65.0-alpha"
   },
   "features/show-in-call-graph.md": {
-    "hash": "122d0e478b25163f94db405ed9695364bd447f4521c5e8f70d0aa39b4bb1329c",
+    "hash": "99385f67ee76f6a74bcd531881cb311b7642afc8d420bedda1e8c6011a129ebf",
     "version": "1.66.0-alpha"
   },
   "features/show-resolved-dbs-debug.md": {
@@ -1272,7 +1272,7 @@
     "version": "1.65.0-alpha"
   },
   "features/v1511-inc2-fixes.md": {
-    "hash": "da01a22a1449e18754f48009dd07da5de21a53ba3ba79466e79b28b88d3c28ab",
+    "hash": "d41677c2c2307834121ce077c6879df1f0c791ec5f52b2fbd6a5d7d28e498b06",
     "version": "1.66.0-alpha"
   },
   "features/v1511-res-fixes.md": {
@@ -1288,7 +1288,7 @@
     "version": "1.66.0-alpha"
   },
   "features/v152-attributes-fact.md": {
-    "hash": "553805d3f59ce2064aa522b7a350bae1a58208ffe21da4a3af87d7d629f38728",
+    "hash": "07724d5b5dca932b65ec4bc2efe3eb1d4bb7ab3d423a48a841d178c89e0efedf",
     "version": "1.66.0-alpha"
   },
   "features/v152-attrrules.md": {
@@ -1348,7 +1348,7 @@
     "version": "1.66.0-alpha"
   },
   "features/v153-symbol-id-reuse.md": {
-    "hash": "5a5d38ddab7534aaf0fbdf6082436d94b8eb454f9a88fc6b5d0a71e8a9488a9d",
+    "hash": "d42135eae6a98748b4142a31ac967cf5abddead10cd2ff4a6dce85e5cf9cad6d",
     "version": "1.66.0-alpha"
   },
   "features/v154-dfm-form-rules.md": {

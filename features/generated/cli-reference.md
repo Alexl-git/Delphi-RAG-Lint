@@ -1062,7 +1062,7 @@ Described in [helpers-of](../../docs/wiki/helpers-of.md).
 Library units your defines compile differently get a project copy; hover and help show every project's notes plus a divergence line.
 
 ```text
-drag-lint hover --qname <Foo.Bar> [--line N] [--db <file.sqlite>] [--format plain|md|json]
+drag-lint hover --qname <Foo.Bar> --project <X.dproj> --format md|json   (indexes that compile the unit differently: a Conditional code differs: line, then each build's notes under its project label; json project_notes, conditional_divergence)
 ```
 
 | Flag | Argument | Meaning | Default |

@@ -36,7 +36,7 @@
         }
       ],
       "helpOrder": 39,
-      "help": ["  drag-lint hover              --qname <Foo.Bar>     [--line N] [--db <file.sqlite>] [--format plain|md|json]   (an overloaded qname: --line = a declaration or implementation line picks one; without it the first is shown and stderr names the others)",  "                               md / json: when another index of the session compiles the unit with different defines, a line Conditional code differs: <project (defines)> | ... comes first and every build's notes follow under its project label (json: project_notes, conditional_divergence); --project narrows the answer, not the notes"]
+      "help": ["  drag-lint hover              --qname <Foo.Bar>     [--line N] [--db <file.sqlite>] [--format plain|md|json]   (an overloaded qname: --line = a declaration or implementation line picks one; without it the first is shown and stderr names the others)", "                               md / json: when another index of the session compiles the unit with different defines, a line Conditional code differs: <project (defines)> | ... comes first and every build's notes follow under its project label (json: project_notes, conditional_divergence); --project narrows the answer, not the notes"]
     }
   ],
   "audience": "both",
@@ -63,9 +63,9 @@
     }
   ],
   "verified": {
-    "date": "2026-12-04",
+    "date": "2026-12-05",
     "by": "ENGINE",
-    "build": "1.65.0-alpha",
-    "surfaceHash": "6c9e1331d837dce124e6f4b88cde39357a92c0d626fed5f262c1fccb6c4da4aa"
+    "build": "1.66.0-alpha",
+    "surfaceHash": "3dca636685052575bad9c3b15c3baf7f9186d962ad02437884850eae2496eee2"
   }
 }
