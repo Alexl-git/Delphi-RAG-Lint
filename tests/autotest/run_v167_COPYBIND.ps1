@@ -75,7 +75,7 @@ function Copies([string]$Db) {
 $Main = Join-Path $Work 'GMain.pas'
 $Lines = @{}
 $src = [IO.File]::ReadAllLines($Main)
-for ($i = 0; $i -lt $src.Length; $i++) { if ($src[$i] -match '// ([GCR]\d+)\b') { $Lines[$Matches[1]] = $i + 1 } }
+for ($i = 0; $i -lt $src.Length; $i++) { if ($src[$i] -match '// ([GCRTA]\d+)\b') { $Lines[$Matches[1]] = $i + 1 } }
 $Names = @{ G1 = @('AToks', 'Kind'); G2 = @('ADirect', 'Kind'); G3 = @('AObjs', 'Size'); G4 = @('AMap', 'Kind') }
 
 # One marker's answer: 'm=<member binding>|e=<element fact of the member>|s=<subscript fact of the list name>'.
@@ -111,9 +111,11 @@ $What = @{ G1 = 'alias TTokList = TList<TTok> (YADF shape)'; G2 = 'TList<TTok>';
 $LibDb = Join-Path $WorkDir 'library.sqlite'
 $rL = Run @('index', $Lib, '--db', $LibDb)
 Check 'I1 private library index over lib\ built' (($rL.Code -eq 0) -and (Test-Path $LibDb)) $rL.Out
-Check 'I2 the markers G1..G4, C1, R1, R2 are found in GMain.pas' (($Lines.Count -eq 7) -and $Lines.ContainsKey('C1') -and $Lines.ContainsKey('R2')) (($Lines.Keys | Sort-Object) -join ',')
-$C1Line = $Lines['C1']; $R1Line = $Lines['R1']; $R2Line = $Lines['R2']
-foreach ($k in 'C1', 'R1', 'R2') { $Lines.Remove($k) | Out-Null }   # read by GOnlyAt / RoutineAt, not by Snap
+Check 'I2 the markers G1..G4, C1, R1, R2, T1, T2, A1, A2 are found in GMain.pas' (($Lines.Count -eq 11) -and $Lines.ContainsKey('C1') -and $Lines.ContainsKey('R2') -and $Lines.ContainsKey('T2') -and $Lines.ContainsKey('A2')) (($Lines.Keys | Sort-Object) -join ',')
+$C1Line = $Lines['C1']; $R1Line = $Lines['R1']; $R2Line = $Lines['R2']; $T1Line = $Lines['T1']; $T2Line = $Lines['T2']
+$PickLine = 1 + [Array]::IndexOf($src, ($src | Where-Object { $_ -match '^function Pick\(' } | Select-Object -First 1))
+$A1Line = $Lines['A1']; $A2Line = $Lines['A2']
+foreach ($k in 'C1', 'R1', 'R2', 'T1', 'T2', 'A1', 'A2') { $Lines.Remove($k) | Out-Null }   # read by GOnlyAt / RoutineAt, not by Snap
 # The copy marker C1 `ADirect.GOnly`: GOnly exists only in the PROJECT build of the container unit (PROJ_G).
 function GOnlyAt([string]$Db) {
   $g = @(Sql $Db ("SELECT f2.path AS p FROM refs r JOIN files f ON f.id = r.file_id JOIN call_edges ce ON ce.ref_id = r.id " +
@@ -135,6 +137,41 @@ function ClassesOnlyAt([string]$Db) {
                   "WHERE lower(f.path) LIKE '%\ginit.pas' AND r.kind = 'call' AND r.name_text = 'GClassesOnly'"))
   if ($g.Count -eq 1) { [IO.Path]::GetFileName([string]$g[0].p) } else { "bound=$($g.Count)" }
 }
+# T1 / T2: what a generic type TEXT names. `TArray<TTok>` (Pick's parameter, its type_use and the AArr read on T1) can never be
+# the non-generic static class TArray the container unit also declares; `TList<TTok>.Create` (T2) never the non-generic
+# System.Classes TList. Answer per ref: '<type qname>@<file leaf or ->' (ref_types) / 'use:<bound qname or none>' (type_use).
+function TypeAt([string]$Db, [int]$Line, [string]$Kind, [string]$Name) {
+  $g = @(Sql $Db ("SELECT r.kind AS k, s.qualified_name AS q, t.type_qname AS tq, (SELECT f2.path FROM symbols s2 JOIN files f2 ON f2.id = s2.file_id WHERE s2.id = t.type_symbol_id) AS tp " +
+                  "FROM refs r JOIN files f ON f.id = r.file_id LEFT JOIN symbols s ON s.id = r.symbol_id LEFT JOIN ref_types t ON t.ref_id = r.id " +
+                  "WHERE lower(f.path) LIKE '%\gmain.pas' AND r.start_line = $Line AND r.kind = '$Kind' AND r.name_text = '$Name' ORDER BY r.start_col"))
+  if ($g.Count -lt 1) { return 'refs=0' }
+  if ($Kind -eq 'type_use') { return "use:$(if ($g[0].q) { $g[0].q } else { 'none' })" }
+  "$($g[0].tq)@$(if ($g[0].tp) { [IO.Path]::GetFileName([string]$g[0].tp) } else { '-' })"
+}
+# A1: `AToks.Count` -- a member of the library generic reached through the project ALIAS TTokList = TList<TTok>.
+# Answer: 'sym:<qname>@<file leaf>' (bound to a symbol of this index), 'ext:<library name>' (refs.external_target) or 'none'.
+function BindingAt([string]$Db, [int]$Line, [string]$Name) {
+  $g = @(Sql $Db ("SELECT s.qualified_name AS q, (SELECT f2.path FROM files f2 WHERE f2.id = s.file_id) AS p, r.external_target AS x " +
+                  "FROM refs r JOIN files f ON f.id = r.file_id LEFT JOIN symbols s ON s.id = r.symbol_id " +
+                  "WHERE lower(f.path) LIKE '%\gmain.pas' AND r.start_line = $Line AND r.kind = 'member-access' AND r.name_text = '$Name'"))
+  if ($g.Count -ne 1) { return "refs=$($g.Count)" }
+  if ($g[0].q) { return "sym:$($g[0].q)@$([IO.Path]::GetFileName([string]$g[0].p))" }
+  if ($g[0].x) { return "ext:$($g[0].x)" }
+  'none'
+}
+# A2 / X11: what a ref answers at all -- 'sym:<qname>', 'edge:<qname>/<confidence>' (call edge, ambiguous kept), 'ext:<library name>' or 'none'.
+# AKind/ACol pick the ref: the N-th ref of that kind and name on the line (1-based, by column).
+function AnswerAt([string]$Db, [int]$Line, [string]$Kind, [string]$Name, [int]$Nth = 1) {
+  $g = @(Sql $Db ("SELECT s.qualified_name AS q, r.external_target AS x, (SELECT s2.qualified_name FROM symbols s2 WHERE s2.id = ce.target_symbol_id) AS t, ce.confidence AS c " +
+                  "FROM refs r JOIN files f ON f.id = r.file_id LEFT JOIN symbols s ON s.id = r.symbol_id LEFT JOIN call_edges ce ON ce.ref_id = r.id " +
+                  "WHERE lower(f.path) LIKE '%\gmain.pas' AND r.start_line = $Line AND r.kind = '$Kind' AND r.name_text = '$Name' ORDER BY r.start_col"))
+  if ($g.Count -lt $Nth) { return "refs=$($g.Count)" }
+  $r = $g[$Nth - 1]
+  if ($r.q) { return "sym:$($r.q)" }
+  if ($r.t) { return "edge:$($r.t)/$($r.c)" }
+  if ($r.x) { return "ext:$($r.x)" }
+  'none'
+}
 # ---- P: control, conditionalCopies off -- the library answers ----
 SetCopies 'off'
 $DbOff = Join-Path $WorkDir 'projG-off.sqlite'
@@ -151,6 +188,14 @@ Check 'P2 control: the list subscript fact (ref_subscript_types) names the eleme
 Check 'P3 control: C1 ADirect.GOnly has no edge (the library build of the container unit has no GOnly)' ((GOnlyAt $DbOff) -eq 'edges=0') (GOnlyAt $DbOff)
 $r1o = RoutineAt $DbOff $R1Line 'GText'; $r2o = RoutineAt $DbOff $R2Line 'GYear'
 Check 'P6 control: through the library R1 GText(..) and R2 GYear bind to the project''s own GUtil routines' (($r1o -eq 'GUtil.GText') -and ($r2o -eq 'GUtil.GYear')) "R1 $r1o  R2 $r2o"
+$to = @((TypeAt $DbOff $PickLine 'type_use' 'TArray'), (TypeAt $DbOff $T1Line 'read' 'AArr'), (TypeAt $DbOff $T2Line 'member-access' 'Create'))
+$a1o = BindingAt $DbOff $A1Line 'Count'
+Check 'P9 control: through the library A1 AToks.Count (alias of TList<TTok>) answers the library name' ($a1o -eq 'ext:System.Generics.Collections.TList.Count') "got '$a1o'"
+$a2o = AnswerAt $DbOff $A2Line 'call' 'Add' 2; $x11o = AnswerAt $DbOff $Lines['G2'] 'index-access' '[]'
+Check 'P10 control: through the library the chained B.Add(K).Add(K) and the [] of G2 answer the library names' (($a2o -eq 'ext:System.Classes.TBuilder.Add') -and ($x11o -eq 'ext:System.Generics.Collections.TList.Items')) "A2 '$a2o'  G2[] '$x11o'"
+$x13o = AnswerAt $DbOff $T2Line 'member-access' 'Create'
+Check 'P11 control: through the library T2 TList<TTok>.Create answers the library constructor by name' ($x13o -eq 'ext:System.Generics.Collections.TList.Create') "got '$x13o'"
+Check 'P8 control: through the library TArray<TTok> / TList<TTok>.Create are typed by text only (use unbound, TArray@-, TList@-)' (($to -join ' ') -eq 'use:none TArray@- TList@-') ($to -join ' ')
 
 # ---- X: conditionalCopies auto -- the container units are project copies ----
 SetCopies 'auto'
@@ -171,6 +216,16 @@ $r1a = RoutineAt $DbAuto $R1Line 'GText'; $r2a = RoutineAt $DbAuto $R2Line 'GYea
 Check 'X6 R1 bare call GText(..): the project''s own GUtil.GText still wins beside the COPY''s System.Classes.GText' ($r1a -eq 'GUtil.GText') "got '$r1a'"
 Check 'X7 R2 parenless GYear: the project''s own GUtil.GYear still wins beside the COPY''s System.Classes.GYear' ($r2a -eq 'GUtil.GYear') "got '$r2a'"
 Check 'P7 control: GClassesOnly, declared only by the copy, still binds into it (a copy routine alone is not dropped)' ((ClassesOnlyAt $DbAuto) -eq 'System.Classes.pas') (ClassesOnlyAt $DbAuto)
+$tu = TypeAt $DbAuto $PickLine 'type_use' 'TArray'; $ta = TypeAt $DbAuto $T1Line 'read' 'AArr'; $tc = TypeAt $DbAuto $T2Line 'member-access' 'Create'
+Check 'X8 T1 TArray<TTok> through the COPY: the type use and the AArr read are NOT the copy''s non-generic class TArray (as the library: unbound, text TArray)' (($tu -eq 'use:none') -and ($ta -eq 'TArray@-')) "use '$tu'  AArr '$ta'"
+$a1a = BindingAt $DbAuto $A1Line 'Count'
+Check 'X10 A1 AToks.Count through the COPY: the alias of a copied generic still answers -- bound to the copy''s TList.Count' ($a1a -eq 'sym:System.Generics.Collections.TList.Count@System.Generics.Collections.pas') "got '$a1a'"
+$a2a = AnswerAt $DbAuto $A2Line 'call' 'Add' 2; $x11a = AnswerAt $DbAuto $Lines['G2'] 'index-access' '[]'
+Check 'X11 the [] of G2 (ADirect: TList<TTok>) through the COPY still answers -- the copy''s TList.Items, the member the library run names' (($x11a -eq ('sym:' + $x11o.Substring(4))) -or ($x11a -eq ('edge:' + $x11o.Substring(4) + '/certain'))) "copy '$x11a'  library '$x11o'"
+Check 'X12 A2 the chained .Add(K) on a COPY class whose first Add is an overload tie still answers (an edge into the copy or the library name)' ($a2a -ne 'none') "got '$a2a'"
+$x13a = AnswerAt $DbAuto $T2Line 'member-access' 'Create'
+Check 'X13 T2 TList<TTok>.Create through the COPY binds the copy''s generic TList.Create (the class-ref receiver keeps its type arguments)' (($x13a -eq 'sym:System.Generics.Collections.TList.Create') -or ($x13a -like 'edge:System.Generics.Collections.TList.Create/*')) "got '$x13a'"
+Check 'X9 T2 TList<TTok>.Create through the COPY: typed by the generic TList, never the non-generic System.Classes TList' ($tc -eq 'System.Generics.Collections.TList@System.Generics.Collections.pas') "got '$tc'"
 # ---- P: the filter's control -- ProjH lists the two container units WITH an in-path: they are the project's
 #      OWN units (no project_copies row), a TList the project declares itself, and the library recognizers
 #      decline as they always did for a project's own TList. ----

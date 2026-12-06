@@ -17,6 +17,13 @@ type
     property Items[Index: Integer]: Pointer read Get; default;
   end;
 
+  { two overloads one Integer argument fits alike: a chain through them is typed by neither (run_v167_COPYBIND A2) }
+  TBuilder = class
+  public
+    function Add(I: Integer): TBuilder; overload;
+    function Add(I: Int64): TBuilder; overload;
+  end;
+
 { declared in BOTH builds, and by the project's GUtil too (run_v167_COPYBIND R1 / R2) }
 function GText(B: Boolean): string;
 function GYear: Word;
@@ -30,6 +37,16 @@ implementation
 function TList.Get(Index: Integer): Pointer;
 begin
   Result:= nil;
+end;
+
+function TBuilder.Add(I: Integer): TBuilder;
+begin
+  Result:= Self;
+end;
+
+function TBuilder.Add(I: Int64): TBuilder;
+begin
+  Result:= Self;
 end;
 
 function GText(B: Boolean): string;

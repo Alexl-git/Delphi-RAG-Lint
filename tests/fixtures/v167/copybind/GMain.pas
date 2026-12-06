@@ -26,6 +26,7 @@ type
 
 procedure Run(const AToks: TTokList; const ADirect: TList<TTok>; const AObjs: TObjectList<TItem>;
   const AMap: TDictionary<string, TTok>);
+function Pick(const AArr: TArray<TTok>): Integer;
 
 implementation
 
@@ -38,8 +39,10 @@ var
   K: Integer;
   S: string;
   Y: Word;
+  B: TBuilder;
 begin
   K:= 0;
+  B:= nil;
   K:= K + AToks[0].Kind; // G1
   K:= K + ADirect[1].Kind; // G2
   K:= K + AObjs[2].Size; // G3
@@ -48,7 +51,16 @@ begin
   ADirect.GOnly; // C1
   S:= GText(K > 0); // R1
   Y:= GYear; // R2
-  K:= K + Length(S) + Y;
+  K:= K + Length(S) + Y + AToks.Count; // A1
+  B.Add(K).Add(K); // A2
+end;
+
+function Pick(const AArr: TArray<TTok>): Integer;
+var
+  L: TList<TTok>;
+begin
+  L:= TList<TTok>.Create; // T2
+  Result:= AArr[0].Kind + L.Add(AArr[1]); // T1
 end;
 
 end.
