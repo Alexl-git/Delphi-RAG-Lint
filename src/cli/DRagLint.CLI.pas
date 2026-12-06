@@ -1585,7 +1585,11 @@ begin
     end
     else if A = '--include-library' then Result.IncludeLibrary:= True
     else if A = '--all-projects' then Result.AllProjects:= True
-    else if (A = '--add-project') and (i < ParamCount) then begin Inc(i); Result.AddProjectNames:= Result.AddProjectNames + [ParamStr(i)]; end
+    else if (A = '--add-project') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.AddProjectNames:= Result.AddProjectNames + [ParamStr(i)];
+    end
     else if (A = '--shadow') and (i < ParamCount) then begin Inc(i); Result.Shadow:= ParamStr(i); end
     else if (A = '--in-place') and (Result.Command = 'ghost-check') then Result.GhostInPlace:= True
     else if A = '--resolve-uses'  then Result.ResolveUsesFlag:= True
@@ -18053,6 +18057,8 @@ end;
   code 0, and the reader never saw it. A marker that does not parse back reads as
   "declared shared" while behaving as unshared. }
 function DoSharedUnit(const AArgs: TArgs): Integer;
+const
+  MAX_7BIT_CHAR = 127;  // the highest code point a marker may carry: the source stays 7-bit ASCII
 var
   UnitPath, ProjName, OldText, NewText, Added: string;
   ProjNames: TArray<string>;
@@ -18060,7 +18066,6 @@ var
   Projects: TArray<string>;
   JRoot: TJSONObject;
   JProjects: TJSONArray;
-  I: Integer;
   C: Char;
   RoundTripped: Boolean;
 begin
@@ -18096,7 +18101,7 @@ begin
       { The marker is appended to source that must stay 7-bit; one pass here is
         cheaper than finding it in a later diff. }
       for C in ProjName do
-        if Ord(C) > 127 then
+        if Ord(C) > MAX_7BIT_CHAR then
         begin
           ReportNotFoundFor(UseJson, 'Refusing to write: "' + ProjName + '" is not 7-bit ASCII.');
           Exit(1);
@@ -18104,8 +18109,8 @@ begin
 
       RoundTripped:= False;
       Projects:= TSharedUnit.ProjectsOfText(Added);
-      for I := 0 to High(Projects) do
-        if SameText(Projects[I], ProjName) then
+      for var Proj in Projects do
+        if SameText(Proj, ProjName) then
         begin
           RoundTripped:= True;
           Break;
@@ -18136,8 +18141,8 @@ begin
       JRoot.AddPair('file', UnitPath);
       JRoot.AddPair('is_shared', TJSONBool.Create(TSharedUnit.IsSharedText(NewText)));
       JProjects:= TJSONArray.Create;
-      for I:= 0 to High(Projects) do
-        JProjects.Add(Projects[I]);
+      for var Proj in Projects do
+        JProjects.Add(Proj);
       JRoot.AddPair('projects', JProjects);
       if Length(ProjNames) > 0 then
       begin
