@@ -1,0 +1,20 @@
+unit uWhLocal;
+interface
+uses uWhTypes;
+procedure LocalHidden(const APanel: TWhPanel);
+procedure NoCollision(const APanel: TWhPanel);
+implementation
+procedure LocalHidden(const APanel: TWhPanel);
+var
+  Width: Integer;
+begin
+  Width:= 1;
+  with APanel do
+    Width:= 3;
+end;
+procedure NoCollision(const APanel: TWhPanel);
+begin
+  with APanel do
+    Caption:= 'x';
+end;
+end.

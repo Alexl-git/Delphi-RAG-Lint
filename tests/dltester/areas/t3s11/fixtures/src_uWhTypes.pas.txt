@@ -1,0 +1,35 @@
+unit uWhTypes;
+interface
+type
+  TWhBaseForm = class
+  public
+    Width : Integer;
+    Height: Integer;
+    procedure Refresh;
+  end;
+
+  TWhPanel = class
+  public
+    Width : Integer;
+    Caption: string;
+    procedure Refresh;
+  end;
+
+  TWhCell = class
+  public
+    Width: Integer;
+  end;
+
+  TWhOnlyInner = class
+  public
+    Peculiar: Integer;
+  end;
+
+implementation
+procedure TWhBaseForm.Refresh;
+begin
+end;
+procedure TWhPanel.Refresh;
+begin
+end;
+end.

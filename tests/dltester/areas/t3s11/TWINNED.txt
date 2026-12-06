@@ -1,0 +1,16 @@
+DTEST3 slice 11 (1.67) -- DLTester twins, area t3s11, 215 tests (215/215 GREEN on the lane engine 1.66.0-alpha; 13 twins, 1 PARTIAL: vscode_extension_contract)
+run_v165_X18_bare_field_mode.ps1 -> DLT.T3s11.V165X18BareFieldMode   (16 tests; twin (16 tests, 1:1))   AGREE
+run_virtual_never_overridden.ps1 -> DLT.T3s11.VirtualNeverOverridden   (9 tests; twin (9 tests, 1:1))   AGREE
+run_vm_polish_guard.ps1 -> DLT.T3s11.VmPolishGuard   (11 tests; twin (11 tests, 1:1; the binary DFMs are built byte for byte in the scratch folder))   AGREE
+run_vscode_extension_contract.ps1 -> DLT.T3s11.VscodeExtensionContract   (18 tests; PARTIAL twin (18 of 22 checks; the 4 checks of the fullRules block that evaluate lib/serverargs.js with `node -e` stay in the runner; the two package-lock version checks read the lock as JSON; the optional installed-version check is registered only when node_modules exists in the tree, as in the runner))   AGREE (PARTIAL)
+run_wal_batch_threshold_guard.ps1 -> DLT.T3s11.WalBatchThresholdGuard   (6 tests; twin (6 tests, 1:1; the runner's -ControlExe positive control has no twin: one engine in the lane))   AGREE
+run_warm_and_watch_release.ps1 -> DLT.T3s11.WarmAndWatchRelease   (10 tests; twin (10 tests, 1:1; three background engines on worker threads (DLT.T3s11.Common TBgRun), stood down with stop-now --db in a finally; the pid of the stand-in stale warm is read from the --dry-run listing of the stand-down verb))   AGREE
+run_watch_scope_reset.ps1 -> DLT.T3s11.WatchScopeReset   (9 tests; twin (9 tests, 1:1; the watching engine runs as cmd /c ... > log on a worker thread and is stood down with stop-now --db))   AGREE
+run_whole_db_reason_prune.ps1 -> DLT.T3s11.WholeDbReasonPrune   (6 tests; twin (6 tests, 1:1))   AGREE
+run_wiki_blocks.ps1 -> DLT.T3s11.WikiBlocks   (60 tests; twin (60 tests, 1:1; "and the generated facts did NOT leak into its body" runs only when the topic survived, as in the runner))   AGREE
+run_wiring.ps1 -> DLT.T3s11.Wiring   (8 tests; twin (8 tests, 1:1; the MCP get_wiring arm feeds the two JSON-RPC lines to serve through cmd.exe /c ... < file, so every path of that call must be free of spaces))   AGREE
+run_with_hiding_rule.ps1 -> DLT.T3s11.WithHidingRule   (24 tests; twin (24 tests, 1:1; the nine fixture units live in tests\dltester\areas\t3s11\fixtures as .txt))   AGREE
+run_with_self_prop.ps1 -> DLT.T3s11.WithSelfProp   (30 tests; twin (30 tests, 1:1; the library is the fixture's own lib folder indexed into a scratch DB))   AGREE
+run_witness_flag_tiering.ps1 -> DLT.T3s11.WitnessFlagTiering   (8 tests; twin (8 tests, 1:1; --rules-dir is the tree's rules folder))   AGREE
+Shared: DLT.T3s11.Common (TBgRun: a background engine run on a worker thread through TDLProcess.Run, for the two twins that observe a long-lived engine). Also reused: DLT.T3s1.Common TT3, DLT.T3s3.Common TT3s3 (index + sql helpers), DLT.TwinKit.
+SKIP-ONLY: none.

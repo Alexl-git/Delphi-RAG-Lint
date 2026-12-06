@@ -1,0 +1,17 @@
+unit uWhBridge;
+interface
+uses
+  uWhFakeVcl, uWhTypes;
+type
+  TBridgeForm = class(TFakeVclForm)
+  public
+    FPanel: TWhPanel;
+    procedure Go;
+  end;
+implementation
+procedure TBridgeForm.Go;
+begin
+  with FPanel do
+    Width:= 1;
+end;
+end.

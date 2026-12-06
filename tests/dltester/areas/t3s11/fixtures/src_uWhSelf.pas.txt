@@ -1,0 +1,23 @@
+unit uWhSelf;
+interface
+uses uWhTypes;
+type
+  TWhDerivedForm = class(TWhBaseForm)
+  public
+    FPanel: TWhPanel;
+    FCell : TWhCell;
+    procedure Resize;
+    procedure Untouched;
+  end;
+implementation
+procedure TWhDerivedForm.Resize;
+begin
+  with FPanel do
+    Width:= 4;
+end;
+procedure TWhDerivedForm.Untouched;
+begin
+  with FPanel do
+    Caption:= 'y';
+end;
+end.
