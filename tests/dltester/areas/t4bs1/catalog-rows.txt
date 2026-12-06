@@ -1,0 +1,13 @@
+run_drift.ps1	DLT.T4bs1.Drift	t4bs1	7 tests	twin
+run_cyclefix_timeouts.ps1	DLT.T4bs1.CyclefixTimeouts	t4bs1	8 tests	twin
+run_encoding_ingest.ps1	DLT.T4bs1.EncodingIngest	t4bs1	12 tests	twin
+run_formsmap_comment_scrub.ps1	DLT.T4bs1.FormsmapCommentScrub	t4bs1	19 tests	twin
+run_large_magic_number_float.ps1	DLT.T4bs1.LargeMagicNumberFloat	t4bs1	4 tests	twin
+run_local_field_prefix_autofix.ps1	DLT.T4bs1.LocalFieldPrefixAutofix	t4bs1	9 tests	twin
+run_ifelse_walker_audit.ps1	DLT.T4bs1.IfelseWalkerAudit	t4bs1	11 tests	twin
+run_flowchecker_profile_breakdown.ps1	DLT.T4bs1.FlowcheckerProfileBreakdown	t4bs1	15 tests	twin
+run_function_result_noreturn_paths.ps1	DLT.T4bs1.FunctionResultNoreturnPaths	t4bs1	28 tests	twin
+run_file_facts_v25_read_compat.ps1	DLT.T4bs1.FileFactsV25ReadCompat	t4bs1	12 tests	twin
+run_cyclefix_plan_wording.ps1	DLT.T4bs1.CyclefixPlanWording	t4bs1	11 tests	twin
+run_cyclefix_b3.ps1	DLT.T4bs1.CyclefixB3	t4bs1	28 tests	twin
+run_cyclefix_a1_reindex.ps1	DLT.T4bs1.CyclefixA1Reindex	t4bs1	3 tests	PARTIAL twin (main arm + control 4 build with the compiler and stay in the runner)

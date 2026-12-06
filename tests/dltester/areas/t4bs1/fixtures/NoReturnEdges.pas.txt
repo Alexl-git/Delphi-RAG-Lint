@@ -1,0 +1,172 @@
+unit NoReturnEdges;
+
+interface
+
+uses System.SysUtils, System.Classes;
+
+type
+  TJob = class
+  public
+    procedure Abort;
+    function U1(A: Integer): Integer;
+    function U2(A: Integer): Integer;
+    function U3(A: Integer): Integer;
+    function U4(A: Integer): Integer;
+  end;
+
+  TMyList = class(TStringList)
+  public
+    function U6(A: Integer): Integer;
+  end;
+
+  TBase = class
+  end;
+
+  TKid = class(TBase)
+  public
+    function U7(A: Integer): Integer;
+  end;
+
+function U5(A: Integer): Integer;
+function U8(A: Integer; J: TJob): Integer;
+function S1(A: Integer): Integer;
+function S2(A: Integer): Integer;
+procedure L1(A: Integer);
+procedure L2(A: Integer);
+
+implementation
+
+procedure TJob.Abort;
+begin
+end;
+
+function TJob.U1(A: Integer): Integer;
+begin
+  if A > 0 then
+  begin
+    Abort;
+  end
+  else
+    Result := 2;
+end;
+
+function TJob.U2(A: Integer): Integer;
+var
+  L: TStringList;
+begin
+  L := TStringList.Create;
+  Abort;
+  L.Free;
+  Result := 1;
+end;
+
+function TJob.U3(A: Integer): Integer;
+begin
+  if A > 0 then
+  begin
+    System.SysUtils.Abort;
+  end
+  else
+    Result := 2;
+end;
+
+function TJob.U4(A: Integer): Integer;
+begin
+  if A > 0 then
+  begin
+    System.Halt(1);
+  end
+  else
+    Result := 2;
+end;
+
+function U5(A: Integer): Integer;
+
+  procedure Halt(N: Integer);
+  begin
+  end;
+
+begin
+  if A > 0 then
+  begin
+    Halt(1);
+  end
+  else
+    Result := 2;
+end;
+
+function TMyList.U6(A: Integer): Integer;
+begin
+  if A > 0 then
+  begin
+    Abort;
+  end
+  else
+    Result := 2;
+end;
+
+function TKid.U7(A: Integer): Integer;
+begin
+  if A > 0 then
+  begin
+    Abort;
+  end
+  else
+    Result := 2;
+end;
+
+function U8(A: Integer; J: TJob): Integer;
+begin
+  with J do
+  begin
+    if A > 0 then
+    begin
+      Abort;
+    end
+    else
+      Result := 2;
+  end;
+end;
+
+function S1(A: Integer): Integer;
+begin
+  try
+    if A > 0 then
+      raise Exception.Create('x');
+    Result := 1;
+  except
+  end;
+end;
+
+function S2(A: Integer): Integer;
+begin
+  try
+    if A > 0 then
+      raise Exception.Create('x');
+    Result := 1;
+  except
+    on E: Exception do Writeln(E.Message);
+  end;
+end;
+
+procedure L1(A: Integer);
+var
+  L: TStringList;
+begin
+  L := TStringList.Create;
+  if A > 0 then
+    Halt(1);
+  L.Free;
+end;
+
+procedure L2(A: Integer);
+var
+  L: TStringList;
+begin
+  L := TStringList.Create;
+  if A > 0 then
+    raise Exception.Create('x');
+  L.Free;
+end;
+
+end.
