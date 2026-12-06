@@ -4555,8 +4555,8 @@ type
     /// qualified name (`Unit.TType`, `TOuter.TInner`), a project declaration of the name
     /// (ProjectDeclaresTypeName -- 1.67 TYU1B: neither a scoped enum value nor a project copy's
     /// declaration outside the site's unit counts), a generic parameter or a type an enclosing
-    /// routine or type declares itself, or no single visible library type, or one only a project
-    /// copy declares (TLibraryOracle.BindTypeName).</returns>
+    /// routine or type declares itself, or no single visible library type
+    /// (TLibraryOracle.BindTypeName).</returns>
     /// <remarks>
     /// A tie is decided on the uses visible at the site -- System, SysInit, the interface
     /// uses, then the implementation uses written above it -- the unit used last winning. A

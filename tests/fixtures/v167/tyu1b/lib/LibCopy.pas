@@ -18,6 +18,8 @@ type
   end;
   TCopyGen<T> = class
   end;
+  TDup = class
+  end;
 
 var
   InCopy: TBase;

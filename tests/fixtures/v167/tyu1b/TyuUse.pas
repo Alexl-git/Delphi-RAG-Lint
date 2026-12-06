@@ -1,11 +1,11 @@
 unit TyuUse;
 
-{ TYU1B fixture: the sites. Markers // U1..U7 name the line the runner checks. }
+{ TYU1B fixture: the sites. Markers // U1..U8 name the line the runner checks. }
 
 interface
 
 uses
-  LibCore, LibCopy, TyuScoped, TyuLoose, TyuOwn;
+  LibCore, LibCopy, LibCopy2, TyuScoped, TyuLoose, TyuOwn;
 
 type
   THolder = class
@@ -16,6 +16,7 @@ type
     E: TShadowed;          // U5
     F: TCopyThing;         // U6
     G: TCopyGen<Integer>;  // U7
+    H: TDup;               // U8
   end;
 
 implementation

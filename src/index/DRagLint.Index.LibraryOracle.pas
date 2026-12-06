@@ -885,18 +885,16 @@ type
     /// the interface uses, then the implementation uses written above it), lower-cased; nil =
     /// not known.</param>
     /// <returns>The qualified name; '' when no store is open, no declaration of the name is
-    /// visible, several are and the tie rules of Pick do not split them, or the one picked is a
-    /// project copy's (1.67 TYU1B).</returns>
+    /// visible, or several are and the tie rules of Pick do not split them.</returns>
     /// <remarks>
     /// Only a declaration in a unit the file can see counts: a library type of the name in a
     /// unit it does not use, or in the implementation section of one it does (1.67 TYU1B), is
     /// not what it names. Among several visible ones the file's own uses
     /// decide (OwnUses), then the unit used LAST in ADeclUses wins, as the compiler does. A type
     /// alias of a class, record or interface answers its target; an enum, set, pointer or simple
-    /// type is not answered. A copy (SetShadow) takes part in the pick like the library file it
-    /// shadows, but when it wins the answer is declined: the project index holds that type, so
-    /// binding it is the project type stream's (symbol_id), never a library target. Never
-    /// counted into Stats.
+    /// type is not answered. A project copy (SetShadow) takes part in the pick in place of the
+    /// library file it shadows; its qualified name is the library unit's. Never counted into
+    /// Stats.
     /// </remarks>
     function BindTypeName(const AName: string; ASiteGeneric: Integer;
       const AUsesUnits, ADeclUses: TArray<string>): string;
@@ -2475,8 +2473,7 @@ begin
     var IsGeneric: Boolean:= Trim(Decl.GenericParams) <> '';
     if (ASiteGeneric < 0) or (IsGeneric = (ASiteGeneric = 1)) then Cands:= Cands + [K];
   end;
-  { 1.67 TYU1B: a copy's type is the project index's own -- the library stream declines it. }
-  if Pick(Cands, Visible, C, Why, ADeclUses, AName) and ((FOverlay < 0) or (C.Store <> FOverlay)) then Result:= C.QName;
+  if Pick(Cands, Visible, C, Why, ADeclUses, AName) then Result:= C.QName;
 end;
 
 function TLibraryOracle.RoutineResultText(const AName: string; const AUsesUnits: TArray<string>;

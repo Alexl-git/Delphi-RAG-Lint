@@ -6,16 +6,15 @@
   COND-SEL copy of System.JSON declares the SCOPED enum value TJSONMappers.TObj.TObject -- a value reachable only as
   TObj.TObject, which hides no bare TObject (UnitScopeWriteTarget's E14 rule). TYU1B: a scoped enum value never counts,
   and a declaration in a project COPY of a library unit counts only for a site in that unit -- a copy is library code,
-  which the library oracle already judges by visibility through the copy overlay (COND-ORACLE); an answer the oracle
-  takes from a copy is the project type stream's to bind, and the library stream declines it. And the oracle no longer
+  which the library oracle already judges by visibility through the copy overlay (COND-ORACLE). And the oracle no longer
   offers a type declared in the IMPLEMENTATION section of a used unit (visible to no other unit; X4 / X9 found it).
 
-  Fixture tests\fixtures\v167\tyu1b: lib\LibCopy.pas (on ProjT's search path, so the project index holds it; the runner
-  writes its project_copies row by hand, as cond_oracle does), lib2\LibCore.pas and lib2\LibHidden.pas (library only)
-  make the private library DB; ProjT (TyuScoped = scoped enum value TPlain, TyuLoose = unscoped value TLoose, TyuOwn =
-  project class TShadowed, TyuUse / TyuUse2 = the sites, markers // U1..U7, // V1..V3) is indexed with --project
-  --library-db.
-  settings.conditionalCopies is pinned off (local .drag-lint.json in the work folder): the copy row is the runner's.
+  Fixture tests\fixtures\v167\tyu1b: lib\LibCopy.pas and lib\LibCopy2.pas (on ProjT's search path, so the project index
+  holds them; the runner writes their project_copies rows by hand, as cond_oracle does), lib2\LibCore.pas and
+  lib2\LibHidden.pas (library only) make the private library DB; ProjT (TyuScoped = scoped enum value TPlain, TyuLoose =
+  unscoped value TLoose, TyuOwn = project class TShadowed, TyuUse / TyuUse2 = the sites, markers // U1..U8, // V1..V3)
+  is indexed with --project --library-db.
+  settings.conditionalCopies is pinned off (local .drag-lint.json in the work folder): the copy rows are the runner's.
 
   I* = the instrument.  P* = positive controls (green before and after).  X* = the contract (RED before TYU1B).
 #>
@@ -100,7 +99,7 @@ for ($i = 0; $i -lt $src.Length; $i++) {
   if ($src[$i] -match '^\s*InCopy:') { $Lines['InCopy'] = $i + 1 }
   if ($src[$i] -match '^\s*InImpl:') { $Lines['InImpl'] = $i + 1 }
 }
-Check 'I0 fixture markers U1..U7, V1..V3, InCopy, InImpl found' ($Lines.Count -eq 12) "found: $(($Lines.Keys | Sort-Object) -join ',')"
+Check 'I0 fixture markers U1..U8, V1..V3, InCopy, InImpl found' ($Lines.Count -eq 13) "found: $(($Lines.Keys | Sort-Object) -join ',')"
 
 $r1 = Run @('index', (Join-Path $Fx 'lib'), '--db', $LibDb)
 $r2 = Run @('index', (Join-Path $Fx 'lib2'), '--db', $LibDb)
@@ -142,6 +141,7 @@ Check 'I4 type_use refs read back (>= 11)' ($u1.Count -ge 11) "got $($u1.Count)"
 Controls $u1 ''
 Want $u1 'P4 a PROJECT unit''s implementation-section record still declines (U3 TComparer, LibCopy not a copy)' 'TyuUse' 'TComparer' 'U3' ''
 Want $u1 'P5 a PROJECT unit''s class the site cannot see still declines (V2 TCopyThing, LibCopy not a copy)' 'TyuUse2' 'TCopyThing' 'V2' ''
+Bound $u1 'P11 two project units declaring TDup: the one used last wins by symbol_id (U8)' 'TyuUse' 'TDup' 'U8' 'LibCopy2.TDup'
 Want $u1 'X1 a SCOPED project enum value hides no bare name -> LibCore.TPlain (U2)' 'TyuUse' 'TPlain' 'U2' 'LibCore.TPlain'
 Want $u1 'X2 a scoped value of a used unit hides no bare name -> LibCore.TBase (U1)' 'TyuUse' 'TBase' 'U1' 'LibCore.TBase'
 Want $u1 'X3 nor in the unit that declares the value -> LibCore.TBase (LibCopy InCopy)' 'LibCopy' 'TBase' 'InCopy' 'LibCore.TBase'
@@ -150,9 +150,9 @@ Want $u1 'X9 a library type in the IMPLEMENTATION of a used unit is not visible:
 # ---- phase 2: LibCopy is a project COPY (row written by hand), resolve again ----
 $rc = [Tyu1bSqlite]::Exec($SqliteDll, $ProjDb, $CopiesDdl + '; DELETE FROM project_copies; INSERT INTO project_copies ' +
   "(file_id, library_db, library_fp, symbols, copied_at_unix) SELECT id, '$($LibDb.Replace("'", "''"))', '', 'tyu1b', 0 " +
-  "FROM files WHERE lower(path) LIKE '%\libcopy.pas'")
+  "FROM files WHERE lower(path) LIKE '%\libcopy.pas' OR lower(path) LIKE '%\libcopy2.pas'")
 $n = @(Sql $ProjDb "SELECT file_id FROM project_copies").Count
-Check 'I5 project_copies row for LibCopy.pas written by hand' (($rc -eq 0) -and ($n -eq 1)) "rc=$rc rows=$n"
+Check 'I5 project_copies rows for LibCopy.pas and LibCopy2.pas written by hand' (($rc -eq 0) -and ($n -eq 2)) "rc=$rc rows=$n"
 $rx = Run @('index', '--project', $Dproj, '--db', $ProjDb, '--library-db', $LibDb, '--resolve-only')
 Check 'I6 resolve pass with the copy row' ($rx.Code -eq 0) $rx.Out
 $u2 = Uses
@@ -162,6 +162,7 @@ Bound $u2 'P7 a site in the copy binds the copy''s own implementation record (In
 $g = UseAt $u2 'TyuUse' 'TCopyGen' 'U7'
 Check 'P8 a generic class of the copy never gets a library target (U7 TCopyGen<Integer>): bound by symbol or declined' `
   (($null -ne $g) -and $g.xt -eq '') (Show $g)
+Bound $u2 'P12 two COPIES declaring TDup stay the project type stream''s: the one used last by symbol_id, no target (U8)' 'TyuUse' 'TDup' 'U8' 'LibCopy2.TDup'
 Want $u2 'X4 a copy''s implementation-section record is not a project declaration -> LibCore.TComparer (U3)' 'TyuUse' 'TComparer' 'U3' 'LibCore.TComparer'
 Want $u2 'X5 a copy''s class the site cannot see is not a project declaration -> LibCore.TCopyThing (V2)' 'TyuUse2' 'TCopyThing' 'V2' 'LibCore.TCopyThing'
 Want $u2 'X6 the copy''s scoped value still hides nothing -> LibCore.TBase (U1)' 'TyuUse' 'TBase' 'U1' 'LibCore.TBase'
