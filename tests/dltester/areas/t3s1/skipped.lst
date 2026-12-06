@@ -1,0 +1,1 @@
+run_v162_GRIDPROP	builds tests\plugin\gridprop\GridPropDiffModelTests.dpr with build\_build_plugin_gridprop_tests_local.bat (dcc64) and runs the exe; every check is its SUMMARY line -- skipped: needs a compiler build

@@ -1,0 +1,38 @@
+unit uDocs;
+
+interface
+
+/// <summary>Adds two numbers.</summary>
+/// <param name="X">First.</param>
+/// <param name="B">Second.</param>
+/// <returns>The sum.</returns>
+function Add(A, B: Integer): Integer;
+
+/// <summary>Doubles a number.</summary>
+/// <param name="A">The number.</param>
+/// <returns>Twice A.</returns>
+function Twice(A: Integer): Integer;
+
+/// <summary>Negates a number.</summary>
+/// <param name="A">The number.</param>
+/// <returns>Minus A.</returns>
+function Neg(A: Integer): Integer;
+
+implementation
+
+function Add(A, B: Integer): Integer;
+begin
+  Result:= A + B;
+end;
+
+function Twice(A: Integer): Integer;
+begin
+  Result:= A * 2;
+end;
+
+function Neg(A: Integer): Integer;
+begin
+  Result:= -A;
+end;
+
+end.

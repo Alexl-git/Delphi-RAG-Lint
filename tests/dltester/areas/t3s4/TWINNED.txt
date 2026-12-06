@@ -1,0 +1,18 @@
+run_rename_precise.ps1 -> DLT.T3s4.RenamePrecise   PARTIAL (53 of 76 checks; the 23 that build with msbuild / dcc stay in the runner: "fixture runs and prints", the 8 sound cases' "apply: through the gate, exit 0" and "stdout identical to the untouched build" (c1 c2 c4 c5 c6 c7 r2 r3), "c3 stdout identical", g4, pc3, g3, pc1, pc2; the sound cases are applied with DRAGLINT_RENAME_TEST_UNGATED=1 for that one spawn so the text checks stay)
+run_rename_owners_harness.ps1 -> DLT.T3s4.RenameOwnersHarness   (81 tests of the runner's 82; B1 "RenameOwnersHarness.dpr builds" has no twin: the DLTester links the same units, the harness body runs IN-PROCESS; the fixture DBs and the real reindex callback spawn the engine)
+run_rename_field_dirword.ps1 -> DLT.T3s4.RenameFieldDirword   (14 tests)
+run_rename_ranges_dfm.ps1 -> DLT.T3s4.RenameRangesDfm   (56 tests; the runner's per-edit "range ... replaces" Check lines (one per edit the engine prints) are ONE test per case here, "every edit range replaces its old name")
+run_rename_form_component.ps1 -> DLT.T3s4.RenameFormComponent   PARTIAL (17 of 21 checks; "f5 builds", "f5 every form loads ...", "pc1 ... compiles", "pc1 ... nil at run time" compile and run a VCL program with dcc64)
+run_rename_other_paths.ps1 -> DLT.T3s4.RenameOtherPaths   PARTIAL (12 of 17 checks; L1 L2 L3 L4 L6 are the LSP server's textDocument/rename over stdin)
+run_rename_qname_local_hints.ps1 -> DLT.T3s4.RenameQnameLocalHints   (14 tests)
+run_rename_write_explicit_library.ps1 -> DLT.T3s4.RenameWriteExplicitLibrary   PARTIAL (5 of 7 checks; "5" and "6" drive serve (MCP) over stdin)
+run_rename_multiproject_gate.ps1 -> DLT.T3s4.RenameMultiprojectGate   PARTIAL (4 of 13 checks: c4 x2, c5, c7; c1 c2 c3 c6 build projects A and B with msbuild)
+run_rename_residue.ps1 -> DLT.T3s4.RenameResidue   PARTIAL (34 of 44 checks; "fixture compiles untouched", "fixture prints" and the four sound cases' "apply: through the gate" + "stdout identical" build with msbuild)
+run_rename_element_type.ps1 -> DLT.T3s4.RenameElementType   PARTIAL (32 of 42 checks; same ten build checks as residue)
+
+SKIPPED (tests\dltester\areas\t3s4\skipped.lst): run_v1511_RENAME_t09_gate (every one of its 9 checks is a real msbuild of projects A and B before / after the write).
+
+RUNNER-RED: none (every runner passed on the 1.66.0-alpha lane engine; see s4\AGREE.txt).
+SKIP-ONLY: none. (DLT.T3s4.RenameFormComponent n4 passes vacuously only when the engine does not index an orphan .dfm, as the runner prints [INFO] and no check then; on the 1.66.0-alpha lane engine the .dfm IS indexed and n4 is a real check, see AGREE.txt.)
+UNTWINNED: none.
+TWIN INTERNALS: every call is a spawned HERMETIC engine (a copy of the lane engine beside no drag-lint.json, DLT.T3s1.Common TT3.HermeticExe); where the runner's engine copy carried its own manifest the twin writes a scratch manifest and names it with DRAGLINT_MANIFEST (other_paths, multiproject_gate, write_explicit_library). No twin runs dcc or msbuild.

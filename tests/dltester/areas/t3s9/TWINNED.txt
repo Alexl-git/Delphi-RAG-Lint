@@ -1,0 +1,17 @@
+DTEST3 slice 9 (1.67) -- DLTester twins, area t3s9, 310 tests (310/310 GREEN on the lane engine 1.66.0-alpha after a -Rebuild; 15 twins, 1 PARTIAL: FIXLIB)
+run_v164_S1_sonar.ps1 -> DLT.T3s9.V164S1Sonar   (23 tests; 23 tests, 1:1; the FIRE-line ids come from tests\fixtures\v164\sonar)   AGREE
+run_v165_CH1a_container_map.ps1 -> DLT.T3s9.V165Ch1aContainerMap   (14 tests; 14 tests, 1:1; the -ExpectRed mode (base engine must refuse the question) is a mode switch, not a Check, not twinned)   AGREE
+run_v165_CH1b_field_journey.ps1 -> DLT.T3s9.V165Ch1bFieldJourney   (15 tests; 15 tests, 1:1; the -ExpectRed mode is a mode switch, not a Check, not twinned)   AGREE
+run_v165_D3b_di_ext.ps1 -> DLT.T3s9.V165D3bDiExt   (64 tests; 64 tests, 1:1 over the five di-ext fixture folders; ids carry a case prefix)   AGREE
+run_v165_di_captive.ps1 -> DLT.T3s9.V165DiCaptive   (11 tests; 11 tests, 1:1)   AGREE
+run_v165_enumrules.ps1 -> DLT.T3s9.V165Enumrules   (28 tests; 28 tests, 1:1)   AGREE
+run_v165_EXT_CTOR.ps1 -> DLT.T3s9.V165ExtCtor   (26 tests; 26 tests, 1:1; scratch is a TDLWorkDir folder, not the runner's bare C:\TEMP default)   AGREE
+run_v165_EXT_DFMEV.ps1 -> DLT.T3s9.V165ExtDfmev   (17 tests; 17 tests, 1:1; scratch is a TDLWorkDir folder, not the runner's bare C:\TEMP default)   AGREE
+run_v165_EXT165_RES.ps1 -> DLT.T3s9.V165Ext165Res   (46 tests; 46 tests, 1:1; the library is a stub built from the fixture)   AGREE
+run_v165_EXT165_STORE.ps1 -> DLT.T3s9.V165Ext165Store   (20 tests; 20 tests, 1:1; sql read as JSON rows joined to the runner's text shape)   AGREE
+run_v165_fp165_createprocess_quoted.ps1 -> DLT.T3s9.V165Fp165CreateprocessQuoted   (1 tests; 1 test, 1:1; fixture text in areas\t3s9\fixtures)   AGREE
+run_v165_fp165_sql_format.ps1 -> DLT.T3s9.V165Fp165SqlFormat   (1 tests; 1 test, 1:1; fixture text in areas\t3s9\fixtures)   AGREE
+run_v165_GAPS_c14_sealed.ps1 -> DLT.T3s9.V165GapsC14Sealed   (27 tests; 27 tests, 1:1; the runner's -Fixture positive-control switch is not twinned)   AGREE
+run_v165_LAZYQ.ps1 -> DLT.T3s9.V165LazyQ   (10 tests; 10 tests, 1:1)   AGREE
+run_v152_FIXLIB.ps1 -> DLT.T3s9.V152FixLib   (7 tests; 7 of 9 checks; 'baseline program runs' and '(c) the result compiles and prints what the untouched program printed' need dcc (rsvars + msbuild) and stay in the runner; library via one scratch copy per run)   PARTIAL
+Shared: DLT.T3s9.Common (the // FIRE fixture block, finding keys, rule catalogue row, all-rows sql, CSV / meta.json readers, the TP-line check).

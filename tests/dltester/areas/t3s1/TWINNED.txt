@@ -1,0 +1,22 @@
+run_v161_perf_heavy_init.ps1 -> DLT.T3s1.PerfHeavyInit   (DRAGLINT_PROFILE / DRAGLINT_RULE_CACHE set around the spawned lint-all only)
+run_v161_SBOMVEX.ps1 -> DLT.T3s1.Sbomvex   PARTIAL (48 of 50: the two SCHEMA checks are PowerShell Test-Json -SchemaFile against the vendored CycloneDX 1.6 schema; no JSON-schema validator in the tester)
+run_v162_fp_with2.ps1 -> DLT.T3s1.FpWith2
+run_v162_fp_with2b.ps1 -> DLT.T3s1.FpWith2b   (--rules-dir at the repo rules instead of the runner's staging of rules\ into the engine dir)
+run_v162_fp_with2c.ps1 -> DLT.T3s1.FpWith2c   (same --rules-dir note)
+run_v162_FPDOC.ps1 -> DLT.T3s1.Fpdoc   (hermetic engine copy; D2 judges tests\lint\method-pascalcase-ide-handler.pas.expected itself instead of calling run_lint_tests.ps1)
+run_v162_FR3_DESCRIBE.ps1 -> DLT.T3s1.Fr3Describe   (39 tests; the goldens are read in place from tests\fixtures\fr3)
+run_v162_FR3MENU.ps1 -> DLT.T3s1.Fr3menu   PARTIAL (S1-S7 source anchors; M0/M1 build GridRepoModelTests.dpr with dcc64)
+run_v162_INHERITDOC.ps1 -> DLT.T3s1.Inheritdoc   (hermetic engine copy)
+run_v162_ORM3_FILL_CAPTION.ps1 -> DLT.T3s1.Orm3FillCaption   PARTIAL (part 2 = the runner's -SkipUnit scope; U0/U1 build CaptionRuleTests.dpr with dcc64)
+run_v162_OWEDFIX.ps1 -> DLT.T3s1.Owedfix   PARTIAL (R + N = the runner's -NoCompiler scope, 13 checks; G needs dcc, P a parked after-build through an rsvars stub, M MCP serve + the platform library DB)
+run_v162_perf3_docdrift_memo.ps1 -> DLT.T3s1.Perf3DocdriftMemo
+run_v162_perf3_fanin_scope.ps1 -> DLT.T3s1.Perf3FaninScope
+run_v162_perf3_libskip.ps1 -> DLT.T3s1.Perf3Libskip   PARTIAL (S1-S5 source anchors; part H builds LibSkipHarness.dpr with dcc64)
+run_v162_perf3_ptw_scope.ps1 -> DLT.T3s1.Perf3PtwScope
+run_v162_revfix_a.ps1 -> DLT.T3s1.RevfixA   (the s5a ratio check is a wall-time ratio, 100 vs 400 units, limit 5, as the runner)
+run_v163_FOLD_FLOW.ps1 -> DLT.T3s1.FoldFlow   (24 tests; sql text tables, index --force-reparse and sk value-use all spawned)
+run_v163_FOLDRES_libreceivers.ps1 -> DLT.T3s1.FoldresLibreceivers   (15 tests; the library DB is the fixture's own lib\ stub, never a real library)
+
+RUNNER-RED: none (every runner that was run passed on the 1.66.0-alpha lane engine; see s1\AGREE.txt).
+SKIP-ONLY: none (no twin test passes with Assert.Pass('SKIP...')).
+UNTWINNED: run_v161_SITE2_depth.ps1 (runner 40/0 on this engine; not reached in this slice)

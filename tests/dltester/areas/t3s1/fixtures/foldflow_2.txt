@@ -1,0 +1,10 @@
+unit HbG;
+
+interface
+
+var
+  GCount: Integer;
+
+implementation
+
+end.

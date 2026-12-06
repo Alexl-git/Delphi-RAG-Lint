@@ -1,0 +1,93 @@
+unit OwLib;
+
+interface
+
+type
+  TWidget = record
+    X: Integer;
+    Y: Integer;
+  end;
+
+procedure DeadProc;
+procedure LiveProc;
+procedure GenProc;
+procedure DlfrProc;
+procedure BodyProc;
+procedure NotesProc;
+
+implementation
+
+procedure DeadProc;
+begin
+  Writeln('dead');
+end;
+
+procedure LiveProc;
+var
+  R: TWidget;
+begin
+  R.X:= 0;
+  // OW-LIVE
+  with R do
+  begin
+    X:= 1;
+    Y:= X + 1;
+  end;
+  Writeln(R.X, R.Y);
+end;
+
+procedure GenProc;
+var
+  R: TWidget;
+begin
+  R.X:= 0;
+  {$REGION 'DB-RAD 7'}
+  // OW-GEN
+  with R do
+    Y:= X + 1;
+  {$ENDREGION 'DB-RAD 7'}
+  Writeln(R.Y);
+end;
+
+procedure DlfrProc;
+var
+  R: TWidget;
+begin
+  R.X:= 0;
+  {$REGION 'DLFR 8'}
+  // OW-DLFR
+  with R do
+    Y:= X + 2;
+  {$ENDREGION}
+  Writeln(R.Y);
+end;
+
+procedure BodyProc;
+var
+  R: TWidget;
+begin
+  R.X:= 0;
+  // OW-BODY
+  with R do
+  begin
+    {$REGION 'DB-RAD 9'}
+    Y:= X + 3;
+    {$ENDREGION 'DB-RAD 9'}
+  end;
+  Writeln(R.Y);
+end;
+
+procedure NotesProc;
+var
+  R: TWidget;
+begin
+  R.X:= 0;
+  {$REGION 'notes'}
+  // OW-NOTES
+  with R do
+    Y:= X + 4;
+  {$ENDREGION}
+  Writeln(R.Y);
+end;
+
+end.

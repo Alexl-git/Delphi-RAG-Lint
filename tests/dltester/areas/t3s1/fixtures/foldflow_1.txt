@@ -1,0 +1,47 @@
+unit FfSrc;
+
+interface
+
+type
+  TFoo = class
+    FQuery: TObject;
+    FName: string;
+    FCount: Integer;
+    procedure Use(A: TObject);
+    function GetName: string;
+    procedure Run;
+  end;
+
+var
+  GVal: string;
+
+procedure Take(const S: string);
+
+implementation
+
+procedure Take(const S: string);
+begin
+end;
+
+procedure TFoo.Use(A: TObject);
+begin
+end;
+
+function TFoo.GetName: string;
+begin
+  Result := '';
+end;
+
+procedure TFoo.Run;
+var
+  S: string;
+begin
+  Use(FQuery); { m-direct }
+  S := FName; { m-local }
+  Take(S); { m-use }
+  Take(Self.FName); { m-self }
+  Take(GVal); { m-global }
+  Take(GetName); { m-ref }
+end;
+
+end.

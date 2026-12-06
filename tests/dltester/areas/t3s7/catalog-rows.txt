@@ -1,0 +1,5 @@
+run_fieldrepo_lookup_filtered_rule.ps1	DLT.T3s7.FieldrepoLookupFilteredRule	t3s7	12 tests	twin
+run_doc_p3_idempotency_sweep.ps1	DLT.T3s7.DocP3IdempotencySweep	t3s7	54 tests	twin
+run_shared_unit_staleness.ps1	DLT.T3s7.SharedUnitStaleness	t3s7	35 tests	twin
+run_v152_XCONST_fix.ps1	DLT.T3s7.V152XconstFix	t3s7	33 tests	PARTIAL twin (the 3 'written project builds' checks a13/b5/e4 need a compiler and stay in the runner)
+run_doc_p3_preserve_tags.ps1	DLT.T3s7.DocP3PreserveTags	t3s7	228 tests	twin

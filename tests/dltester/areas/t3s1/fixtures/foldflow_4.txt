@@ -1,0 +1,30 @@
+unit FfUse;
+
+interface
+
+type
+  TFoo = class
+    FV: string;
+    procedure RunOnce;
+    procedure RunTwice;
+  end;
+
+procedure Take(const S: string);
+
+implementation
+
+procedure Take(const S: string);
+begin
+end;
+
+procedure TFoo.RunOnce;
+begin
+  Take(FV); { m-once }
+end;
+
+procedure TFoo.RunTwice;
+begin
+  Take(FV + FV); { m-twice }
+end;
+
+end.

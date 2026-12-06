@@ -77,7 +77,19 @@ uses
   DLT.Area.T2o1 in 'areas\t2o1\DLT.Area.T2o1.pas',
   DLT.Area.UiReach in 'areas\uireach\DLT.Area.UiReach.pas',
   DLT.Area.Tails167 in 'areas\tails167\DLT.Area.Tails167.pas',
-  DLT.Area.Pipemod in 'areas\pipemod\DLT.Area.Pipemod.pas';
+  DLT.Area.Pipemod in 'areas\pipemod\DLT.Area.Pipemod.pas',
+  DLT.Area.T3s1 in 'areas\t3s1\DLT.Area.T3s1.pas',
+  DLT.Area.T3s2 in 'areas\t3s2\DLT.Area.T3s2.pas',
+  DLT.Area.T3s3 in 'areas\t3s3\DLT.Area.T3s3.pas',
+  DLT.Area.T3s4 in 'areas\t3s4\DLT.Area.T3s4.pas',
+  DLT.Area.T3s5 in 'areas\t3s5\DLT.Area.T3s5.pas',
+  DLT.Area.T3s6 in 'areas\t3s6\DLT.Area.T3s6.pas',
+  DLT.Area.T3s7 in 'areas\t3s7\DLT.Area.T3s7.pas',
+  DLT.Area.T3s5b in 'areas\t3s5b\DLT.Area.T3s5b.pas',
+  DLT.Area.T3s8 in 'areas\t3s8\DLT.Area.T3s8.pas',
+  DLT.Area.T3s9 in 'areas\t3s9\DLT.Area.T3s9.pas',
+  DLT.Area.T3s10 in 'areas\t3s10\DLT.Area.T3s10.pas',
+  DLT.Area.T3s11 in 'areas\t3s11\DLT.Area.T3s11.pas';
 
 const
   EXIT_FAILED = 1;

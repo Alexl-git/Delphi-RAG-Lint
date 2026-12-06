@@ -1,0 +1,6 @@
+run_fieldrepo_ormgen_run	dl:serial; builds OrmGenTests.exe (build\_build_fieldrepo_ormgen_tests_local.bat) and compiles the generated units with dcc64; reads the platform library DB for its lint arm -- skipped: needs dcc + a compiled helper exe (runner not run)
+run_v151_FIX-OLD_fixers	every case drives lint --fix through --compile-gate (baseline build, write, after build, dcc64 re-proof) and the unwith case reads the platform library DB -- skipped: needs dcc/msbuild (runner not run)
+run_index_two_writers_fk	needs Python (tests\autotest\_fk_perp.py plays writer B for every check) -- skipped: python (runner not run)
+run_reparse_acceptance_selftest	the subject under test is the PowerShell tool reparse_acceptance.ps1, driven as a pwsh child through its verdicts (the engine only builds two scratch DBs) -- skipped: pure wrapper around a ps1 tool, nothing of the engine to twin (runner not run)
+run_legacy_cli_fixtures	drives the legacy .bat fixtures (T31 and others build helper exes with dcc64 through rsvars; every fixture is a .bat) -- skipped: needs dcc + compiled helper exes + .bat drivers (runner not run)
+run_unwith	needs dcc (scratch build + program output compare) and opens the platform library DB library-Win64.sqlite -- skipped: library-db + dcc (runner not run)

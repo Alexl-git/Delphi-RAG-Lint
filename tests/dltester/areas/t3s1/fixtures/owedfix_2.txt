@@ -1,0 +1,17 @@
+unit OwNeed;
+
+interface
+
+procedure NeedIt;
+
+implementation
+
+procedure NeedIt;
+var
+  W: TWidget;
+begin
+  W.X:= 2;
+  Writeln(W.X);
+end;
+
+end.

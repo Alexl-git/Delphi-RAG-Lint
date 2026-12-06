@@ -1,0 +1,1 @@
+run_v1511_RENAME_t09_gate	every check is a real msbuild of the two projects A and B before and after the write (t1/t3 [compile-error] from the second build, t2 the rebuilt B.exe prints 42, t4 the control builds through the gate) -- skipped: needs dcc / msbuild (runner not run in the s4 slice list's skip class; full runner run reported in AGREE.txt)

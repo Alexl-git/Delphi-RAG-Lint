@@ -1,0 +1,4 @@
+run_doctests_v021	dl:serial; build_fixture_exe.bat compiles T2..T7 with dcc64 and copies the engine DLLs into the shared tests\fixtures folder (races the other fixture runners; 1893 s in the 1.66 battery) -- skipped: needs dcc + a compiled helper exe (runner not run)
+run_v1521_INCR18	needs Python 3 (py / python) for index_db_diff (compares two whole index DBs) and the stale-row probe -- skipped: python (runner not run)
+run_v153_GH18_SYMID	needs Python 3 for index_db_diff, the identity-key comparer and the sql probes -- skipped: python (runner not run)
+run_forward_decl_shadow	dl:serial; reads the index back through a python sqlite3 script (sql.py) in every probe -- skipped: python (runner not run; the python is only a read-only SQL row printer, `sql --json` could replace it)

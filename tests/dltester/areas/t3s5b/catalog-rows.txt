@@ -1,0 +1,4 @@
+run_cyclefix_r2.ps1	DLT.T3s5b.CyclefixR2	t3s5b	74 tests	PARTIAL twin (z1 stamps the real library DBs; library via one scratch copy per run)
+run_cyclefix_w6_rest.ps1	DLT.T3s5b.CyclefixW6Rest	t3s5b	46 tests	twin (library via one scratch copy per run)
+run_cyclefix_w6_more.ps1	DLT.T3s5b.CyclefixW6More	t3s5b	56 tests	PARTIAL twin (the dcc build checks, na and rsv stay in the runner)
+run_cyclefix_shadow.ps1	DLT.T3s5b.CyclefixShadow	t3s5b	40 tests	PARTIAL twin (default-dir arms under C:\TEMP, RAD Studio arms and z1 stay in the runner)

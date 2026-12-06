@@ -1,0 +1,24 @@
+unit uWhLayers;
+interface
+uses uWhTypes;
+procedure MultiItem(const ACell: TWhCell; const APanel: TWhPanel);
+procedure InnerOnly(const ACell: TWhCell; const AOnly: TWhOnlyInner);
+procedure Nested(const ACell: TWhCell; const APanel: TWhPanel);
+implementation
+procedure MultiItem(const ACell: TWhCell; const APanel: TWhPanel);
+begin
+  with ACell, APanel do
+    Width:= 5;
+end;
+procedure InnerOnly(const ACell: TWhCell; const AOnly: TWhOnlyInner);
+begin
+  with ACell, AOnly do
+    Peculiar:= 6;
+end;
+procedure Nested(const ACell: TWhCell; const APanel: TWhPanel);
+begin
+  with ACell do
+    with APanel do
+      Width:= 7;
+end;
+end.
