@@ -6,10 +6,10 @@ unit DRagLint.Index.Manifest;
 /// Config discovery:
 ///   1. Global config: &lt;EngineDir&gt;\drag-lint.json (beside the EXE).
 ///   2. Local override: .drag-lint.json found by walking AStartDir up to the root.
-/// Merge rules: local scalars override global ONLY when they are present in the
-/// local file; local GlobalExclude is APPENDED to (not replacing) the global list;
-/// a local section with the same Name replaces the matching global section; new
-/// local sections are appended.
+/// Merge rules: local settings / docs scalars override global ONLY when they are
+/// present in the local file. The "indexes" block (outDir, exclude, sections) is
+/// never merged (1.67 MANIFEST-SAFE): a local file that declares one replaces the
+/// global block whole; a local file without one leaves the global block as it is.
 /// All .pas source: strict 7-bit ASCII, CRLF line endings, no BOM.
 /// </remarks>
 
@@ -146,12 +146,14 @@ type
   /// <param name="skComplexityMin"><!-- drag-lint:auto --></param>
   /// <param name="skDialogRoutines">docs.dialog_routines was present (an explicit [] counts as present -- it is the off switch).</param>
   /// <param name="skMaxHandles">docs.max_handles was present.</param>
+  /// <param name="skIndexes">The "indexes" block was present (1.67 MANIFEST-SAFE: a local file
+  /// that has one replaces the global indexes block WHOLE in TManifestIO.Load).</param>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
   /// <para>Used by: declaration (DRagLint.Index.Manifest.pas), DRagLint.CLI.DoSelfTestManifestMerge (DRagLint.CLI.pas), DRagLint.Index.Manifest.TManifestIO.Load (DRagLint.Index.Manifest.pas), DRagLint.Index.Manifest.TManifestIO.ParseText (DRagLint.Index.Manifest.pas), DRagLint.Index.Manifest.TManifestIO.ParseTextEx (DRagLint.Index.Manifest.pas)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TSettingsKeySet = set of ( skCurrentProjectsIndexing, skDefaultPlatform, skSizeGuardMB, skEnginePath, skMaxJobs, skMaxParseFileKB, skMaxReturnCases, skMaxCallers, skAccessorTrivialMaxLines, skComplexityMin, skDialogRoutines, skMaxHandles, skConditionalCopies );
+  TSettingsKeySet = set of ( skCurrentProjectsIndexing, skDefaultPlatform, skSizeGuardMB, skEnginePath, skMaxJobs, skMaxParseFileKB, skMaxReturnCases, skMaxCallers, skAccessorTrivialMaxLines, skComplexityMin, skDialogRoutines, skMaxHandles, skConditionalCopies, skIndexes );
 
   /// <summary>Describes one named index section within the manifest.</summary>
   /// <remarks>
@@ -590,10 +592,33 @@ type
       /// </remarks>
       class function IgnoresLocalConfig(const AEngineDir: string): Boolean; static;
 
-      /// <summary>Load and merge: reads the global config beside AEngineDir, then
-      /// walks AStartDir up to the root looking for .drag-lint.json and merges it
-      /// (local scalars override global when present; local GlobalExclude appends to global;
-      /// same-name sections replace; new sections append).</summary>
+      const
+        /// <summary>File name of the local config found by walking up from the start folder.</summary>
+        LOCAL_CONFIG_NAME = '.drag-lint.json';
+        /// <summary>Environment variable that silences Load's "local file replaces the manifest"
+        /// note. index --all --jobs sets it before spawning its workers, so the note prints once,
+        /// in the parent, not once per worker.</summary>
+        SHADOW_NOTED_ENV = 'DRAGLINT_SHADOW_NOTED';
+
+      /// <summary>The local .drag-lint.json Load would read: the first one found walking up from
+      /// AStartDir to the drive root.</summary>
+      /// <param name="AEngineDir">Directory containing the drag-lint EXE (asked for ignoreLocalConfig).</param>
+      /// <param name="AStartDir">Directory the upward walk starts from.</param>
+      /// <returns>Full path of that file; '' when none exists or the engine-side manifest sets
+      /// settings.ignoreLocalConfig.</returns>
+      /// <remarks>Read-only. Shared by Load and manifest where, so both name the same file.
+      /// Touches: file system.</remarks>
+      class function LocalConfigPath(const AEngineDir, AStartDir: string): string; static;
+
+      /// <summary>Load: reads the global config (TInstalledLayout.ManifestLocation: explicit,
+      /// then %APPDATA% under layout v2, then beside AEngineDir), then walks AStartDir up to the
+      /// root for .drag-lint.json. Local settings / docs keys override the global ones key by
+      /// key; the "indexes" block (outDir, exclude, sections) is NEVER merged: a local file that
+      /// declares one replaces the global block whole and Load says so once on stderr (console
+      /// only, naming both files); a local file without one leaves the global block.
+      /// Precedence of the indexes block, highest first: a local .drag-lint.json that declares
+      /// "indexes" &gt; explicit (DRAGLINT_MANIFEST / --manifest) &gt; %APPDATA%\drag-lint\drag-lint.json
+      /// (DRAGLINT_LAYOUT=v2 and the file exists) &gt; drag-lint.json beside the exe.</summary>
       /// <param name="AEngineDir">Directory containing the drag-lint EXE (global config source).</param>
       /// <param name="AStartDir">Directory to begin the upward local-config search.</param>
       /// <returns>Merged TIndexManifest. RootDir is set to the local config dir if found,
@@ -1519,6 +1544,7 @@ begin
     JIndexes:= GetManifestObject(Root, 'indexes', '');
     if JIndexes <> nil then
     begin
+      Include(ASettingsKeys, skIndexes);
       V:= JIndexes.GetValue('outDir');
       if (V <> nil) and (V.Value <> '') then Result.OutDir:= TInstalledLayout.ExpandOutDir(V.Value);
 
@@ -1697,6 +1723,24 @@ begin
   end;
 end;
 
+class function TManifestIO.LocalConfigPath(const AEngineDir, AStartDir: string): string;
+var
+  Dir   : string;
+  Parent: string;
+begin
+  Result:= '';
+  if IgnoresLocalConfig(AEngineDir) then Exit;
+  Dir:= TPath.GetFullPath(AStartDir);
+  while Dir <> '' do
+  begin
+    var Candidate:= TPath.Combine(Dir, LOCAL_CONFIG_NAME);
+    if TFile.Exists(Candidate) then Exit(Candidate);
+    Parent:= TPath.GetDirectoryName(Dir);
+    if (Parent = '') or (Parent = Dir) then Break;
+    Dir:= Parent;
+  end;
+end;
+
 class function TManifestIO.Load(const AEngineDir, AStartDir: string): TIndexManifest;
 var
   GlobalPath    : string         ;
@@ -1707,8 +1751,6 @@ var
   Content       : string         ;
   HaveGlobal    : Boolean        ;
   HaveLocal     : Boolean        ;
-  Dir           : string         ;
-  Parent        : string         ;
   Errors        : string         ;
 
   { A bad file is WARNED about (a read verb carries on with what parsed) and
@@ -1720,30 +1762,6 @@ var
     if Errors <> '' then Errors:= Errors + '; ';
     Errors:= Errors + APath + ': ' + AMessage;
   end;
-
-  procedure MergeSections(var ADest: TIndexManifest; const ASrc: TIndexManifest);
-  var
-    K       : Integer;
-    L       : Integer;
-    MatchIdx: Integer;
-  begin
-    for K:= 0 to High(ASrc.Sections) do
-    begin
-      MatchIdx:= -1;
-      for L:= 0 to High(ADest.Sections) do
-        if SameText(ADest.Sections[L].Name, ASrc.Sections[K].Name) then
-        begin
-          MatchIdx:= L;
-          Break;
-        end;
-      if MatchIdx >= 0 then ADest.Sections[MatchIdx]:= ASrc.Sections[K]
-      else
-      begin
-        SetLength(ADest.Sections, Length(ADest.Sections) + 1);
-        ADest.Sections[High(ADest.Sections)]:= ASrc.Sections[K];
-      end;
-    end; // for
-  end; // procedure
 
 begin
   Result:= Default(TIndexManifest);
@@ -1770,20 +1788,7 @@ begin
     NoteLoadError(GlobalPath, 'the explicit manifest (' + TInstalledLayout.MANIFEST_ENV + ' or --manifest) does not exist');
 
   { Try local: walk AStartDir .. root for .drag-lint.json }
-  LocalPath:= '';
-  Dir:= if IgnoresLocalConfig(AEngineDir) then '' else TPath.GetFullPath(AStartDir);
-  while Dir <> '' do
-  begin
-    var Candidate:= TPath.Combine(Dir, '.drag-lint.json');
-    if TFile.Exists(Candidate) then
-    begin
-      LocalPath:= Candidate;
-      Break;
-    end;
-    Parent:= TPath.GetDirectoryName(Dir);
-    if (Parent = '') or (Parent = Dir) then Break;
-    Dir:= Parent;
-  end;
+  LocalPath:= LocalConfigPath(AEngineDir, AStartDir);
 
   if LocalPath <> '' then
   begin
@@ -1798,17 +1803,23 @@ begin
 
   if HaveGlobal and HaveLocal then
   begin
-    { Merge: start from global, override with local scalars only when present,
-      append local GlobalExclude (additive), then sections }
+    { 1.67 MANIFEST-SAFE (owner ruling 2026-12-06): the "indexes" block -- outDir, exclude,
+      sections -- comes from ONE file, never a merge. A local file that declares "indexes"
+      replaces the global block whole; a local file without one (CLI defaults only, e.g.
+      C:\Projects\.drag-lint.json) leaves the global block as it is. Settings / docs below
+      keep their designed per-key override. Incident 2026-12-05: a fixture's local sections
+      were appended to the 39 real ones and `index --all` re-indexed real DBs. }
     Result:= GlobalManifest;
-    if LocalManifest.OutDir <> '' then Result.OutDir:= LocalManifest.OutDir;
-    { GlobalExclude: APPEND local to global (additive -- local excludes do not
-      replace global ones; both apply after merge) }
-    if Length(LocalManifest.GlobalExclude) > 0 then
+    if skIndexes in LocalKeys then
     begin
-      var OldLen:= Length(Result.GlobalExclude);
-      SetLength(Result.GlobalExclude, OldLen + Length(LocalManifest.GlobalExclude));
-      for var K:= 0 to High(LocalManifest.GlobalExclude) do Result.GlobalExclude[OldLen + K]:= LocalManifest.GlobalExclude[K];
+      Result.OutDir       := LocalManifest.OutDir;
+      Result.GlobalExclude:= LocalManifest.GlobalExclude;
+      Result.Sections     := LocalManifest.Sections;
+      { Once per process tree: index --all --jobs sets SHADOW_NOTED_ENV before it spawns its
+        workers, which reload this same pair of files. }
+      if IsConsole and (GetEnvironmentVariable(SHADOW_NOTED_ENV) = '') and FirstLoadWarning('shadow:' + LocalPath) then
+        Writeln(ErrOutput, 'drag-lint: note: ', LocalPath, ' replaces ', GlobalPath,
+          ' (its "indexes" block wins whole: only its sections are used, none are merged)');
     end;
     { Settings: local scalars override ONLY when the key was present in the local file }
     if skDefaultPlatform         in LocalKeys then Result.Settings.DefaultPlatform        := LocalManifest.Settings.DefaultPlatform;
@@ -1829,7 +1840,6 @@ begin
     if skDialogRoutines          in LocalKeys then Result.Docs.Handles.DialogRoutines    := LocalManifest.Docs.Handles.DialogRoutines;
     if skMaxHandles              in LocalKeys then Result.Docs.Handles.MaxHandles        := LocalManifest.Docs.Handles.MaxHandles;
     Result.RootDir:= LocalManifest.RootDir;
-    MergeSections(Result, LocalManifest);
   end // if
   else if HaveLocal  then Result:= LocalManifest
   else if HaveGlobal then Result:= GlobalManifest

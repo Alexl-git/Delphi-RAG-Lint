@@ -1347,4 +1347,6 @@
 # superseded (hash-only, lane tree): 1.67.0-alpha|5a21f7286c9eabea83a41192e53237631c6da885bcdb7edfe5c03b5709b722de
 # superseded (hash-only): 1.67.0-alpha|6a16f76e6df57e99311caa160fdf652c64c4c0328953c2f6804d222a77d40e25
 # 2026-12-06 v167 INT2-167 (2nd): hash-only re-pin, NO bump -- merged tree = previous INT2 pin (6a16f76e: EXT-CATCH + COPYBIND-167 + LOOPZERO-DL) + TYU1B (CallResolver type-use stream, LibraryOracle.BindTypeName, Storage LIBTYPE universe; lane pin 5a21f728) + the INT merge fix (one FCopyFiles field, TYU1B's overload renamed ProjectDeclaresTypeAtSite); all ride the ONE 1.67.0-alpha bump and its re-parse.
+# 2026-12-06 v167 MANIFEST-SAFE: hash-only re-pin, NO bump -- src\index\DRagLint.Index.Manifest.pas (TManifestIO.Load: a local .drag-lint.json that declares "indexes" replaces the global indexes block whole, no section merge; LocalConfigPath; the shadow note) decides which manifest sections exist, not what a parse emits. Controller GO 2026-12-06; INT reconciles with TYU1B / COPYBIND.
+# superseded (hash-only, lane tree): 1.67.0-alpha|012d1fd34f52e0a3a894457adf076119c06de57ec70865abb3194c9196490260
 1.67.0-alpha|e2ae93bba51bd8d3e7b3148ebc79a55bad1eebaadb932fbf90bc0cd7e78c49c1

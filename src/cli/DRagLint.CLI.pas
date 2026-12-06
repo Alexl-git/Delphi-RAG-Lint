@@ -5238,6 +5238,9 @@ begin
   var ChildCmdBuf: array of WideChar;
   var OkCount: Integer              ;
   SelfExe:= ParamStr(0);
+  { 1.67 MANIFEST-SAFE: the workers reload the same manifest pair; the parent already said
+    whether a local .drag-lint.json replaces the manifest, so they stay quiet about it. }
+  SetEnvironmentVariable(TManifestIO.SHADOW_NOTED_ENV, '1');
   TotalSections:= NSections;
   FailedNames  := nil;
   SetLength(ProcHandles, TotalSections);
@@ -28902,42 +28905,68 @@ begin
   Result:= 0;
 end; // function
 
-// selftest manifest-merge: builds a global manifest with currentProjectsIndexing=piPerGroup,
-// merges a local manifest parsed from JSON with NO settings block, and asserts the
-// merged value is still piPerGroup. Prints MERGE-OK on success or MERGE-FAIL: <detail>.
+/// <summary>selftest manifest-merge: writes a global manifest (currentProjectsIndexing=perGroup,
+/// section Proj) and two local .drag-lint.json files to a temp folder, points DRAGLINT_MANIFEST
+/// at the global one for the duration, and runs the REAL TManifestIO.Load from each local folder.</summary>
+/// <returns>0 and MERGE-OK when: a local file that declares "indexes" yields its own sections only
+/// (Extra) and still inherits currentProjectsIndexing; a settings-only local keeps the global
+/// sections (Proj) and overrides maxJobs. Otherwise 1 and MERGE-FAIL: detail.</returns>
+/// <remarks>The temp folder is deleted and DRAGLINT_MANIFEST restored on every path.</remarks>
 function DoSelfTestManifestMerge: Integer;
 const
   GlobalJson = '{"settings":{"currentProjectsIndexing":"perGroup","defaultPlatform":"Win32",' + '"sizeGuardMB":1500,"enginePath":"auto","maxJobs":0},' +
   '"indexes":{"outDir":"OUT","exclude":[],"sections":[' + '{"name":"Proj","include":["proj"]}]}}';
   LocalJson = '{"indexes":{"outDir":"LOCAL","sections":[{"name":"Extra","include":["extra"]}]}}';
+  SettingsOnlyJson = '{"settings":{"maxJobs":2}}';
+  SETTINGS_ONLY_MAX_JOBS = 2;
 var
-  Global   : TIndexManifest ;
-  Local    : TIndexManifest ;
-  Merged   : TIndexManifest ;
-  LocalKeys: TSettingsKeySet;
-  OldLen   : Integer        ;
-  K        : Integer        ;
-begin
-  Global:= TManifestIO.ParseText(GlobalJson, 'C:\global');  // dl:ok hardcoded-absolute-path@4933 -- synthetic input to the selftest verb -- names no real location, reaches no filesystem call
-  Local:= TManifestIO.ParseTextEx(LocalJson, 'C:\local', LocalKeys);  // dl:ok hardcoded-absolute-path@b75c -- synthetic input to the selftest verb -- names no real location, reaches no filesystem call
+  Tmp        : string        ;
+  LocalDir   : string        ;
+  PlainDir   : string        ;
+  OldExplicit: string        ;
+  WithIdx    : TIndexManifest;
+  NoIdx      : TIndexManifest;
 
-  { Replicate the merge logic from TManifestIO.Load }
-  Merged:= Global;
-  if Local.OutDir <> '' then Merged.OutDir:= Local.OutDir;
-  if Length(Local.GlobalExclude) > 0 then
+  function SectionNames(const AManifest: TIndexManifest): string;
   begin
-    OldLen:= Length(Merged.GlobalExclude);
-    SetLength(Merged.GlobalExclude, OldLen + Length(Local.GlobalExclude));
-    for K:= 0 to High(Local.GlobalExclude) do Merged.GlobalExclude[OldLen + K]:= Local.GlobalExclude[K];
+    Result:= '';
+    for var Sec in AManifest.Sections do Result:= Result + (if Result = '' then '' else ',') + Sec.Name;
   end;
-  if skDefaultPlatform         in LocalKeys then Merged.Settings.DefaultPlatform        := Local.Settings.DefaultPlatform;
-  if skEnginePath              in LocalKeys then Merged.Settings.EnginePath             := Local.Settings.EnginePath;
-  if skSizeGuardMB             in LocalKeys then Merged.Settings.SizeGuardMB            := Local.Settings.SizeGuardMB;
-  if skMaxJobs                 in LocalKeys then Merged.Settings.MaxJobs                := Local.Settings.MaxJobs;
-  if skCurrentProjectsIndexing in LocalKeys then Merged.Settings.CurrentProjectsIndexing:= Local.Settings.CurrentProjectsIndexing;
 
-  if Merged.Settings.CurrentProjectsIndexing = piPerGroup then begin Writeln('MERGE-OK'); Result:= 0; end
-  else begin Writeln('MERGE-FAIL: expected piPerGroup but got ', Ord(Merged.Settings.CurrentProjectsIndexing)); Result:= 1; end;
+begin
+  Tmp     := TPath.Combine(TPath.GetTempPath, 'drag-lint-selftest-merge-' + IntToStr(GetCurrentProcessId));
+  LocalDir:= TPath.Combine(Tmp, 'local');
+  PlainDir:= TPath.Combine(Tmp, 'settings-only');
+  OldExplicit:= GetEnvironmentVariable(TInstalledLayout.MANIFEST_ENV);
+  try
+    TDirectory.CreateDirectory(LocalDir);
+    TDirectory.CreateDirectory(PlainDir);
+    TFile.WriteAllText(TPath.Combine(Tmp, 'drag-lint.json'), GlobalJson, TEncoding.ASCII);
+    TFile.WriteAllText(TPath.Combine(LocalDir, TManifestIO.LOCAL_CONFIG_NAME), LocalJson, TEncoding.ASCII);
+    TFile.WriteAllText(TPath.Combine(PlainDir, TManifestIO.LOCAL_CONFIG_NAME), SettingsOnlyJson, TEncoding.ASCII);
+    SetEnvironmentVariable(TInstalledLayout.MANIFEST_ENV, PChar(TPath.Combine(Tmp, 'drag-lint.json')));
+    WithIdx:= TManifestIO.Load(Tmp, LocalDir);
+    NoIdx  := TManifestIO.Load(Tmp, PlainDir);
+  finally
+    if OldExplicit = '' then SetEnvironmentVariable(TInstalledLayout.MANIFEST_ENV, nil)
+    else SetEnvironmentVariable(TInstalledLayout.MANIFEST_ENV, PChar(OldExplicit));
+    if TDirectory.Exists(Tmp) then TDirectory.Delete(Tmp, True);
+  end;
+
+  Result:= 1;
+  if WithIdx.Settings.CurrentProjectsIndexing <> piPerGroup then
+    Writeln('MERGE-FAIL: expected piPerGroup but got ', Ord(WithIdx.Settings.CurrentProjectsIndexing))
+  else if SectionNames(WithIdx) <> 'Extra' then
+    Writeln('MERGE-FAIL: a local "indexes" block must replace the global sections, got sections=', SectionNames(WithIdx))
+  else if SectionNames(NoIdx) <> 'Proj' then
+    Writeln('MERGE-FAIL: a settings-only local must keep the global sections, got sections=', SectionNames(NoIdx))
+  else if NoIdx.Settings.MaxJobs <> SETTINGS_ONLY_MAX_JOBS then
+    Writeln('MERGE-FAIL: a settings-only local must override maxJobs, got ', NoIdx.Settings.MaxJobs)
+  else
+  begin
+    Writeln('MERGE-OK (via TManifestIO.Load: local indexes sections=Extra; settings-only local keeps sections=Proj; currentProjectsIndexing inherited)');
+    Result:= 0;
+  end;
 end; // function
 
 // selftest glob: runs all TGlob.Matches / MatchesAny cases.
@@ -31028,7 +31057,9 @@ begin
 end;
 
 /// <summary>`manifest where [--json]`: which manifest, log folder and library folder this
-/// process resolves, and why. Read-only: it creates, moves and renames nothing.
+/// process resolves, and why, plus the local .drag-lint.json found from the working folder and
+/// what it does (1.67: an "indexes" block replaces the manifest's whole; JSON key "local").
+/// Read-only: it creates, moves and renames nothing.
 /// `manifest migrate` is handed to <see cref="DoManifestMigrate"/>.</summary>
 /// <param name="AArgs">SubCommand must be `where` or `migrate`; AsJson selects the JSON shape.</param>
 /// <returns>0, also when the resolved file does not exist; 3 for any other subcommand.</returns>
@@ -31072,6 +31103,20 @@ begin
   Active[moAppData]:= TInstalledLayout.Enabled and (AppData <> '');
   Rungs[moExeDir]:= TInstalledLayout.ResolveManifest('', '', EngineDir, False);
   Active[moExeDir]:= True;
+  { 1.67 MANIFEST-SAFE: the local .drag-lint.json Load would read from this folder, and what it
+    does: an "indexes" block replaces the manifest's whole; without one only settings / docs. }
+  var LocalPath   := TManifestIO.LocalConfigPath(EngineDir, GetCurrentDir);
+  var LocalIndexes:= False;
+  var LocalEffect := if TManifestIO.IgnoresLocalConfig(EngineDir) then 'ignored (ignoreLocalConfig)' else 'none';
+  if LocalPath <> '' then
+  try
+    var LocalKeys: TSettingsKeySet;
+    TManifestIO.ParseTextEx(TFile.ReadAllText(LocalPath), TPath.GetDirectoryName(LocalPath), LocalKeys);
+    LocalIndexes:= skIndexes in LocalKeys;
+    LocalEffect := if LocalIndexes then 'replaces the manifest''s indexes block whole' else 'settings / docs keys only';
+  except
+    on E: Exception do LocalEffect:= 'unreadable: ' + E.Message;
+  end;
   Result:= 0;
   if AArgs.AsJson then
   begin
@@ -31095,6 +31140,11 @@ begin
         List.AddElement(Item);
       end;
       Root.AddPair('candidates', List);
+      Item:= TJSONObject.Create;
+      Item.AddPair('path', LocalPath);
+      Item.AddPair('indexes', TJSONBool.Create(LocalIndexes));
+      Item.AddPair('effect', LocalEffect);
+      Root.AddPair('local', Item);
       Root.AddPair('logDir', TInstalledLayout.LogDir(EngineDir));
       Root.AddPair('libraryDir', TInstalledLayout.LibraryDir);
       Writeln(Root.ToJSON);
@@ -31111,6 +31161,7 @@ begin
     Writeln('  ', TInstalledLayout.OriginName(Rungs[I].Origin), ': ', Shown,
       ' (exists: ', YES_NO[Rungs[I].Exists], ', active: ', YES_NO[Active[I]], ')');
   end;
+  Writeln('local:    ', if LocalPath = '' then '(none)' else LocalPath, ' (', LocalEffect, ')');
   var LibDir:= TInstalledLayout.LibraryDir;
   Writeln('logs:     ', TInstalledLayout.LogDir(EngineDir));
   Writeln('library:  ', if LibDir = '' then '(the manifest''s outDir decides)' else LibDir);

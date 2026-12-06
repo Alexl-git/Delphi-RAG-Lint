@@ -6,14 +6,14 @@
   "status": "shipped",
   "since": "1.50.0-alpha",
   "summary": "Shows which drag-lint.json this engine reads and why; moves the exe-side one to %APPDATA% once (renamed, never deleted). Installed layout v2, off by default",
-  "intro": "Read this when you need to know which manifest an engine would read. manifest where is read-only. The new layout is off unless DRAGLINT_LAYOUT=v2; an explicit manifest (DRAGLINT_MANIFEST or --manifest) wins in both layouts, and a missing explicit file never falls through to another manifest.",
+  "intro": "Read this when you need to know which manifest an engine would read. manifest where is read-only. The new layout is off unless DRAGLINT_LAYOUT=v2; an explicit manifest (DRAGLINT_MANIFEST or --manifest) wins in both layouts, and a missing explicit file never falls through to another manifest. A local .drag-lint.json that declares \"indexes\" replaces the resolved manifest's indexes block whole (1.67): sections never merge, one stderr note names both files; without \"indexes\" it only overrides settings / docs keys.",
   "wikiPage": "installed-layout-v2",
   "surfaces": [
     {
       "type": "cli",
       "verb": "manifest",
       "sub": "where",
-      "usage": "drag-lint manifest where [--manifest <path>] [--json] (read-only: which drag-lint.json, log folder and library folder this engine resolves, and each lookup rung. Order: explicit DRAGLINT_MANIFEST / --manifest, then with DRAGLINT_LAYOUT=v2 the file in %APPDATA%\\drag-lint, then beside the exe. Creates, moves and renames nothing)",
+      "usage": "drag-lint manifest where [--manifest <path>] [--json] (read-only: which drag-lint.json, log folder and library folder this engine resolves, and each lookup rung. Order: explicit DRAGLINT_MANIFEST / --manifest, then with DRAGLINT_LAYOUT=v2 the file in %APPDATA%\\drag-lint, then beside the exe. Also the local .drag-lint.json found from the working folder (JSON key local: path, indexes, effect): one that declares \"indexes\" replaces the resolved file's indexes block whole -- sections are never merged -- and one without it only overrides settings / docs keys. Creates, moves and renames nothing)",
       "flags": [
         {
           "name": "--manifest",
@@ -24,7 +24,7 @@
         }
       ],
       "helpOrder": 114,
-      "help": ["  drag-lint manifest where [--manifest <path>] [--json]   (read-only: which drag-lint.json, log folder and library folder this engine resolves, and each lookup rung. Order: explicit DRAGLINT_MANIFEST / --manifest, then with DRAGLINT_LAYOUT=v2 the file in %APPDATA%\\drag-lint, then beside the exe. Creates, moves and renames nothing)"]
+      "help": ["  drag-lint manifest where [--manifest <path>] [--json]   (read-only: which drag-lint.json, log folder and library folder this engine resolves, and each lookup rung. Order: explicit DRAGLINT_MANIFEST / --manifest, then with DRAGLINT_LAYOUT=v2 the file in %APPDATA%\\drag-lint, then beside the exe. Also the local .drag-lint.json found from the working folder (JSON key local: path, indexes, effect): one that declares \"indexes\" replaces the resolved file's indexes block whole -- sections are never merged -- and one without it only overrides settings / docs keys. Creates, moves and renames nothing)"]
     },
     {
       "type": "cli",
@@ -56,6 +56,10 @@
     {
       "ask": "How do I keep a test away from the real manifest?",
       "command": "drag-lint manifest where --manifest C:\\scratch\\drag-lint.json"
+    },
+    {
+      "ask": "Why does index --all not see the sections of my installed drag-lint.json?",
+      "command": "drag-lint manifest where"
     }
   ],
   "access": "cli-only",
@@ -64,9 +68,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-11-18",
+    "date": "2026-12-06",
     "by": "ENGINE",
-    "build": "1.52.0-alpha",
-    "surfaceHash": "3650cf0d02c62e5c196acc209d2116ebde6208868aeb64c96aa7c29a6e29e381"
+    "build": "1.66.0-alpha",
+    "surfaceHash": "d713de8e560583ff0fe0596a87bfe2db2479c21714d182fa7a5aef0ab8e263cb"
   }
 }

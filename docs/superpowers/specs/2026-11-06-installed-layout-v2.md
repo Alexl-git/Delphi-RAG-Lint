@@ -81,6 +81,8 @@ Rules:
 * **`--config` is unchanged**: it names one file for one verb and bypasses this lookup.
 * **A local `.drag-lint.json` still merges** over whichever global answered. The rulings speak of
   the global file only.
+  **Superseded 1.67 (MANIFEST-SAFE, owner ruling 2026-12-06):** its `settings` / `docs` keys still override key
+  by key, but a local `indexes` block REPLACES the global one whole -- sections are never merged.
 
 ## 5. Phases
 
