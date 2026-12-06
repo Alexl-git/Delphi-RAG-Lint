@@ -74,6 +74,7 @@ uses
   System.SyncObjs,
   DRagLint.Core.Model,
   DRagLint.Core.CliError,
+  DRagLint.Core.ControlChannel,
   DRagLint.CLI.HelpText,
   DRagLint.PipeMod.Protocol,
   DRagLint.PipeMod.Driver,
@@ -524,20 +525,34 @@ begin
       [Length(pResult.Tables), VPlanned, pResult.OutDir]));
 end;
 
+{ Runs one export / resume. Cancel: Ctrl+C (PmCancelOnCtrlC) or a maintenance stand-down -- `drag-lint stop-now --db
+  <out dir>` reaches this job's control channel, whose one "database" is the output folder (v167 TAILS167B B5). Both
+  take the relay's cancel path, so the journal ends CANCELLED and `data resume` continues; a stand-down exits
+  CONTROL_EXIT_STOOD_DOWN, after the job has closed its files. }
 function RunJob(const pArgs: TPmDataArgs; var pOptions: TPmExportOptions; pResume: Boolean): Integer;
 var
   VSource, VSink: TPmModuleInfo;
   VJob: TPmExportJob;
   VResult: TPmExportResult;
+  VStoodDown: Boolean;
 begin
   if not Resolve(pOptions.Kind, pOptions.Timeouts, VSource) or not Resolve(PM_SINK_KIND_CSV, pOptions.Timeouts,
     VSink) then
     Exit(PM_JOB_EXIT_REFUSED);
   pOptions.SourceExe := VSource.Path;
   pOptions.SinkExe := VSink.Path;
+  VStoodDown := False;
   PmResetCancel;
   PmCancelOnCtrlC(True);
   try
+    if BatchChannelOpen(VERB, [ExpandFileName(pOptions.OutDir)], DRAGLINT_VERSION, DRAGLINT_EXTRACTOR_VERSION,
+      pArgs.Json) then
+      PmSetCancelProbe(
+        function: Boolean
+        begin
+          Result := BatchStandDownTaken;
+          VStoodDown := VStoodDown or Result;
+        end);
     VJob := TPmExportJob.Create(pOptions, LogTo(pArgs));
     try
       VResult := if pResume then VJob.Resume(pOptions.OutDir) else VJob.Run;
@@ -545,10 +560,12 @@ begin
       VJob.Free;
     end;
   finally
+    PmSetCancelProbe(nil);
     PmCancelOnCtrlC(False);
+    BatchChannelClose; { every file of the job is closed by now }
   end;
   PrintResult(pArgs, pOptions.Kind, VResult);
-  Result := VResult.ExitCode;
+  Result := if VStoodDown then CONTROL_EXIT_STOOD_DOWN else VResult.ExitCode;
 end;
 
 function DoExport(const pArgs: TPmDataArgs): Integer;

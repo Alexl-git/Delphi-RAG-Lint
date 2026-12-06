@@ -126,6 +126,7 @@ const
 /// <para>WIDENED 2026-11-18 (1.52, BK-GATE B21): <c>extract-method</c> listens on an <c>--apply</c> run through the compile gate (OpenGateStandDown in DRagLint.CLI.DoExtractMethod); a stand-down kills the after-build, rolls the edit back and exits 1.</para>
 /// <para>WIDENED 2026-11-30 (1.61, GATE): <c>lint --fix</c> listens while its <c>--apply</c> write goes through the compile gate (OpenGateStandDown in DRagLint.CLI.FinalizeAndOutput, only with a --db); a stand-down kills the build, rolls the fixes back and exits 1.</para>
 /// <para>WIDENED 2026-12-01 (1.62, OWED-FIX): <c>unwith</c>, <c>find-unit</c> and <c>safe-delete</c> listen while their <c>--apply</c> write goes through the compile gate (OpenGateStandDown in DRagLint.CLI.DoUnwith / WriteFixerEdits; find-unit and safe-delete only with a --db); a stand-down kills the build, rolls the write back and exits 1.</para>
+/// <para>WIDENED 2026-12-05 (1.67, TAILS167B B5): <c>data</c> listens while an <c>export --apply</c> or <c>resume</c> job runs, opened by DRagLint.CLI.Data through BatchChannelOpen with the job's output folder as its one "database" (so <c>stop-now --db &lt;out dir&gt;</c> reaches exactly that job). A stand-down is taken between frames, like Ctrl+C: the batch in flight is acknowledged, both modules are cancelled, the journal says CANCELLED, and the run exits CONTROL_EXIT_STOOD_DOWN; <c>data resume</c> continues it.</para>
 /// <para>WIDENED 2026-11-16 (1.51.1, B25):<c>narrow-param</c> and <c>redundant-cast</c> also listen on a PLAN run (no <c>--apply</c>): the CLI opens the channel for every run, the planners poll TakeStandDown per decision, and a stand-down ends the run with exit 1 (nothing written).</para>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.CycleFix.StartStandDownChannel (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.DoWarmRuleCache (DRagLint.CLI.pas), DRagLint.CLI.RunCommand (DRagLint.CLI.pas), DRagLint.Core.ControlChannel.BatchChannelOpen (DRagLint.Core.ControlChannel.pas), DRagLint.Refactor.CompileGate.OpenGateStandDown (DRagLint.Refactor.CompileGate.pas)</para>
@@ -223,9 +224,12 @@ function ListControlPipesForThisUser: TArray<string>;
 /// <param name="AConnectTimeoutMs">How long to wait for a free pipe instance.</param>
 /// <param name="AReply">The reply with its terminator stripped; '' on failure.</param>
 /// <param name="AError">Why it failed; '' on success.</param>
+/// <param name="AReplyTimeoutMs">Longest wait for the write and the whole reply; 0 (the default) waits as long as the
+/// engine takes. A timeout cancels the I/O, closes the pipe and fails with "no reply within N ms" (v167 TAILS167B B5:
+/// an engine whose listener never answered held `stop-now` forever).</param>
 /// <returns>True when a reply was read.</returns>
 /// <remarks>
-/// The read blocks until the engine replies; for <c>shutdown</c>
+/// Without AReplyTimeoutMs the read blocks until the engine replies; for <c>shutdown</c>
 /// that is bounded by the wait-ms the message itself carries.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: [drag-lint]DRagLint.CLI.Common.StopStaleWarm (DRagLint.CLI.Common.pas), [drag-lint]DRagLint.CLI.ForwardStandDownToChildren (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.Shutdown.DoShutdown (DRagLint.CLI.Shutdown.pas), [dclDragLintWizard,drag-lint]DRagLint.Core.ControlChannel.RequestEngineBeat (DRagLint.Core.ControlChannel.pas), [dclDragLintWizard,drag-lint]DRagLint.Core.ControlChannel.SnapshotWritingBeats (DRagLint.Core.ControlChannel.pas), [dclDragLintWizard]DragLint.Plugin.ProcRun.StartStandDown (DragLint.Plugin.ProcRun.pas), [drag-lint]DRagLint.Refactor.CompileGate.StandDownChild (DRagLint.Refactor.CompileGate.pas)</para>
@@ -235,7 +239,8 @@ function ListControlPipesForThisUser: TArray<string>;
 /// <seealso cref="DRagLint.Core.ControlChannel.ReadLineFromPipe"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ControlRequest(const APipeName, AMessage: string; AConnectTimeoutMs: Integer; out AReply, AError: string): Boolean;
+function ControlRequest(const APipeName, AMessage: string; AConnectTimeoutMs: Integer; out AReply, AError: string;
+  AReplyTimeoutMs: Integer = 0): Boolean;
 
 /// <summary>Where honoured and refused requests are appended.</summary>
 /// <returns><c>%LOCALAPPDATA%\drag-lint\control-channel-audit.log</c>.</returns>
@@ -896,7 +901,8 @@ begin
     'narrow-param', 'redundant-cast', 'create-enum-helper', 'extract-interface', 'lazy-init', 'repo gen-param-array',
     'extract-method',  { 1.52 BK-GATE B21 }
     'unwith', 'find-unit', 'safe-delete',  { 1.62 OWED-FIX: their gated --apply writes }
-    'lint --fix']);    { 1.61 GATE: the gated lint --fix --apply write }
+    'lint --fix',      { 1.61 GATE: the gated lint --fix --apply write }
+    'data']);          { 1.67 TAILS167B B5: data export / resume (the job's output folder is its "database") }
 end;
 
 { ---- batch channel (DEC-13) ---------------------------------------------- }
@@ -1377,7 +1383,68 @@ end;
 
 { ---- client -------------------------------------------------------------- }
 
-function ControlRequest(const APipeName, AMessage: string; AConnectTimeoutMs: Integer; out AReply, AError: string): Boolean;
+{ One ReadFile / WriteFile on an OVERLAPPED handle, bounded by ADeadline (GetTickCount64). False on an error or at the
+  deadline; at the deadline the I/O is cancelled and its completion awaited, so ABuf is free when this returns. }
+function DeadlineIo(AHandle: THandle; AWrite: Boolean; var ABuf; ACount: DWORD; ADeadline: UInt64; out ADone: DWORD;
+  out ATimedOut: Boolean): Boolean;
+var
+  Ov  : TOverlapped;
+  Tick: UInt64     ;
+begin
+  ADone:= 0;
+  ATimedOut:= False;
+  FillChar(Ov, SizeOf(Ov), 0);
+  Ov.hEvent:= CreateEvent(nil, True, False, nil);
+  if Ov.hEvent = 0 then Exit(False);
+  try
+    Result:= if AWrite then WriteFile(AHandle, ABuf, ACount, ADone, @Ov) else ReadFile(AHandle, ABuf, ACount, ADone, @Ov);
+    if Result or (GetLastError <> ERROR_IO_PENDING) then Exit;
+    Tick:= GetTickCount64;
+    if WaitForSingleObject(Ov.hEvent, if Tick >= ADeadline then 0 else Cardinal(ADeadline - Tick)) <> WAIT_OBJECT_0 then
+    begin
+      CancelIo(AHandle);
+      GetOverlappedResult(AHandle, Ov, ADone, True);
+      ATimedOut:= True;
+      Exit(False);
+    end;
+    Result:= GetOverlappedResult(AHandle, Ov, ADone, False);
+  finally
+    CloseHandle(Ov.hEvent);
+  end;
+end;
+
+{ The request / reply of ControlRequest with AReplyTimeoutMs > 0: write, then read ONE LF-terminated line, all of it
+  before the deadline. }
+function TimedExchange(AHandle: THandle; const ABytes: TBytes; AReplyTimeoutMs: Integer; out AAcc: TBytes;
+  out AError: string): Boolean;
+var
+  Deadline: UInt64 ;
+  Buf     : TBytes ;
+  Got     : DWORD  ;
+  TimedOut: Boolean;
+begin
+  AAcc:= nil;
+  AError:= '';
+  Deadline:= GetTickCount64 + UInt64(AReplyTimeoutMs);
+  if not DeadlineIo(AHandle, True, PByte(ABytes)^, Length(ABytes), Deadline, Got, TimedOut) then
+  begin
+    AError:= if TimedOut then 'no reply within ' + IntToStr(AReplyTimeoutMs) + ' ms (the request was not taken)'
+      else 'write failed: ' + SysErrorMessage(GetLastError);
+    Exit(False);
+  end;
+  TimedOut:= False;
+  SetLength(Buf, CC_IO_BUF_BYTES);
+  while (Length(AAcc) < MAX_MSG) and ((Length(AAcc) = 0) or (AAcc[High(AAcc)] <> CC_LF)) do
+  begin
+    if not DeadlineIo(AHandle, False, PByte(Buf)^, Length(Buf), Deadline, Got, TimedOut) or (Got = 0) then Break;
+    AAcc:= AAcc + Copy(Buf, 0, Integer(Got));
+  end;
+  if TimedOut then AError:= 'no reply within ' + IntToStr(AReplyTimeoutMs) + ' ms (the engine did not answer)';
+  Result:= not TimedOut;
+end;
+
+function ControlRequest(const APipeName, AMessage: string; AConnectTimeoutMs: Integer; out AReply, AError: string;
+  AReplyTimeoutMs: Integer): Boolean;
 var
   H      : THandle;
   Bytes  : TBytes ;
@@ -1392,7 +1459,8 @@ begin
     AError:= 'no free pipe instance within ' + IntToStr(AConnectTimeoutMs) + ' ms (' + SysErrorMessage(GetLastError) + ')';
     Exit;
   end;
-  H:= CreateFileW(PChar(APipeName), GENERIC_READ or GENERIC_WRITE, 0, nil, OPEN_EXISTING, 0, 0);
+  H:= CreateFileW(PChar(APipeName), GENERIC_READ or GENERIC_WRITE, 0, nil, OPEN_EXISTING,
+    if AReplyTimeoutMs > 0 then FILE_FLAG_OVERLAPPED else 0, 0);
   if H = INVALID_HANDLE_VALUE then
   begin
     AError:= 'could not open the pipe: ' + SysErrorMessage(GetLastError);
@@ -1400,12 +1468,19 @@ begin
   end;
   try
     Bytes:= TEncoding.UTF8.GetBytes(AMessage + #10);
-    if not WriteFile(H, Bytes[0], Length(Bytes), Written, nil) then
+    if AReplyTimeoutMs > 0 then
     begin
-      AError:= 'write failed: ' + SysErrorMessage(GetLastError);
-      Exit;
+      if not TimedExchange(H, Bytes, AReplyTimeoutMs, Acc, AError) then Exit;
+    end
+    else
+    begin
+      if not WriteFile(H, Bytes[0], Length(Bytes), Written, nil) then
+      begin
+        AError:= 'write failed: ' + SysErrorMessage(GetLastError);
+        Exit;
+      end;
+      Acc:= ReadLineFromPipe(H);
     end;
-    Acc:= ReadLineFromPipe(H);
     if Length(Acc) = 0 then
     begin
       AError:= 'no reply (the engine closed the pipe)';

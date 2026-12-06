@@ -77,6 +77,13 @@ fs.writeFileSync(path.join(srcDir, 'tree-sitter-delphi13.dll'), 'ts13');
 fs.writeFileSync(path.join(srcDir, 'tree-sitter-dfm.dll'), 'tsdfm');
 fs.writeFileSync(path.join(srcDir, 'rules', 'a.scm'), 'rule-a');
 fs.writeFileSync(path.join(srcDir, 'rules', 'b.scm'), 'rule-b');
+// v167 TAILS167B B1: the dl-data modules (SPEC-PIPEMOD 9) live in modules\ (64-bit) and
+// modules\x86\ (32-bit). Discovery looks for them beside the RUNNING exe, so a copy
+// without them answers every data / regen --via-modules question with 'no module'.
+fs.mkdirSync(path.join(srcDir, 'modules', 'x86'), { recursive: true });
+fs.writeFileSync(path.join(srcDir, 'modules', 'dl-data-csv.exe'), 'csv-1');
+fs.writeFileSync(path.join(srcDir, 'modules', 'dl-data-firebird.exe'), 'fb-1');
+fs.writeFileSync(path.join(srcDir, 'modules', 'x86', 'dl-data-paradox.exe'), 'pdx-1');
 // Deliberately present and deliberately NOT mirrored: ~60 MB in real life.
 fs.writeFileSync(path.join(srcDir, 'drag_lint_graph.exe'), 'graph');
 fs.writeFileSync(path.join(srcDir, 'dclDragLintWizard.bpl'), 'bpl');
@@ -104,6 +111,10 @@ check('the tree-sitter runtimes came along',
       fs.existsSync(path.join(dstDir, 'tree-sitter-delphi13.dll')) &&
       fs.existsSync(path.join(dstDir, 'tree-sitter-dfm.dll')));
 check('the rules tree came along', fs.existsSync(path.join(dstDir, 'rules', 'a.scm')));
+check('the data modules came along (64-bit and modules\\x86)',
+      fs.existsSync(path.join(dstDir, 'modules', 'dl-data-csv.exe')) &&
+      fs.existsSync(path.join(dstDir, 'modules', 'dl-data-firebird.exe')) &&
+      fs.existsSync(path.join(dstDir, 'modules', 'x86', 'dl-data-paradox.exe')));
 // NEGATIVE CONTROL on the file list: "copy everything" would also pass every
 // assertion above, and would drag ~60 MB the language server never opens.
 check('the BPL and graph exe were NOT copied',
@@ -128,6 +139,15 @@ check('a rule deleted upstream disappears from the copy',
       !fs.existsSync(path.join(dstDir, 'rules', 'b.scm')),
       'a copy that only ever adds would lint by rules the engine no longer ships');
 check('and the surviving rule is still there', fs.existsSync(path.join(dstDir, 'rules', 'a.scm')));
+
+// --- 4b: a module removed upstream must not linger either (same copy rule) ---
+fs.unlinkSync(path.join(srcDir, 'modules', 'dl-data-firebird.exe'));
+fs.writeFileSync(srcExe, 'BUILD-3B');
+adopt(T.mirrorEngine(false));
+check('a module removed upstream disappears from the copy',
+      !fs.existsSync(path.join(dstDir, 'modules', 'dl-data-firebird.exe')) &&
+      fs.existsSync(path.join(dstDir, 'modules', 'dl-data-csv.exe')) &&
+      fs.existsSync(path.join(dstDir, 'modules', 'x86', 'dl-data-paradox.exe')));
 
 // --- 5: force ---------------------------------------------------------------
 r = adopt(T.mirrorEngine(true));

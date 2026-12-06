@@ -35,6 +35,9 @@ type
     IsNull: Boolean;
     /// <summary>The text (quotes removed, "" undoubled).</summary>
     Text: string;
+    /// <summary>A long base64 field of a field position the reader streams (TPipeModCsvReader.StreamBase64Fields): its
+    /// decoded bytes, read back from the file when read; Text is then empty. nil for every other field.</summary>
+    Blob: IPipeModBlob;
   end;
 
   /// <summary>Streaming CSV reader: one record in memory.</summary>
@@ -53,6 +56,10 @@ type
     FRecords: Int64;
     FLine: Int64;
     FFirstChunk: Boolean;
+    FBytePos: Int64;
+    FFileName: string;
+    FStreamFields: TArray<Boolean>;
+    FStreamMin: Integer;
     function NextChar(out pChar: Char): Boolean;
     function PeekChar(out pChar: Char): Boolean;
     function FillChars: Boolean;
@@ -74,6 +81,18 @@ type
     /// <exception cref="EPipeModError">E_ROW when a record has another number of fields than the header or a quote is
     /// not closed; E_TEXT_ENCODING for bytes that are not UTF-8.</exception>
     function ReadRecord(out pFields: TArray<TPipeModCsvField>): Boolean;
+    /// <summary>Streams the long base64 fields of the given field positions instead of holding their text: such a
+    /// field comes back with Text empty and Blob set; the Blob re-reads and decodes the field's bytes from the file
+    /// when it is read, so a blob of any size costs a few small buffers (SPEC-PIPEMOD C-MEM; v167 TAILS167B B2).
+    /// </summary>
+    /// <param name="pFields">0-based field positions (blob columns). Positions past the record are ignored.</param>
+    /// <param name="pMinChars">A field streams once its base64 payload is longer than this many characters; a shorter
+    /// one keeps its text, as does a field that does not start with 'base64:'.</param>
+    /// <remarks>Only for a reader over a TFileStream (a second read handle reads the bytes back); for any other stream
+    /// this is a no-op. The Blob decodes exactly what TBase64Encoding decodes from the field text (characters outside
+    /// the base64 alphabet are skipped by both) and stays valid while the file is unchanged; when the file no longer
+    /// holds what this reader saw, reading the Blob raises EPipeModError E_ROW.</remarks>
+    procedure StreamBase64Fields(const pFields: TArray<Integer>; pMinChars: Integer);
     /// <summary>The header names (empty without a header).</summary>
     property Header: TArray<string> read FHeader;
     /// <summary>Data records read so far.</summary>
@@ -137,6 +156,27 @@ uses
 const
   QUOTE = '"';
   CHUNK = 65536;
+  { UTF-8 width of one UTF-16 code unit: < $80 one byte, < $800 two, a surrogate half two (a pair is four), else three }
+  UTF8_ONE_BELOW = $80;
+  UTF8_TWO_BELOW = $800;
+  SURROGATE_FIRST = $D800;
+  SURROGATE_LAST = $DFFF;
+  UTF8_WIDTH_ONE = 1;
+  UTF8_WIDTH_TWO = 2;
+  UTF8_WIDTH_THREE = 3;
+  { base64: 4 digits carry 3 bytes, 6 bits per digit }
+  B64_DIGITS = 4;
+  B64_BYTES = 3;
+  B64_BITS = 6;
+  B64_LETTERS = 26;
+  B64_DIGIT_BASE = 52;
+  B64_PLUS = 62;
+  B64_SLASH = 63;
+  BYTE_BITS = 8;
+  { base64 digits a streamed field remembers to prove that the file still holds the field it read }
+  B64_CHECK_DIGITS = 32;
+  { bytes a streamed blob reads from the file at a time }
+  B64_RAW_CHUNK = 65536;
   UTF8_BOM: array[0..2] of Byte = ($EF, $BB, $BF);
   CRLF = #13#10;
   FLUSH_AT = 65536;
@@ -177,6 +217,173 @@ const
 function RowError(const pColumn, pMsg: string): EPipeModError;
 begin
   Result := EPipeModError.CreateCode(E_ROW, pMsg).At('', pColumn, -1, -1);
+end;
+
+{ ---- streamed base64 fields (v167 TAILS167B B2) ---- }
+
+{ The 6-bit value of a base64 digit of the standard alphabet (TBase64Encoding's table); -1 for any other code. }
+function B64Value(pCode: Integer): Integer; inline;
+begin
+  case pCode of
+    Ord('A')..Ord('Z'):
+      Result := pCode - Ord('A');
+    Ord('a')..Ord('z'):
+      Result := B64_LETTERS + pCode - Ord('a');
+    Ord('0')..Ord('9'):
+      Result := B64_DIGIT_BASE + pCode - Ord('0');
+    Ord('+'):
+      Result := B64_PLUS;
+    Ord('/'):
+      Result := B64_SLASH;
+  else
+    Result := -1;
+  end;
+end;
+
+function Utf8Width(pChar: Char): Integer; inline;
+begin
+  if Ord(pChar) < UTF8_ONE_BELOW then
+    Result := UTF8_WIDTH_ONE
+  else if (Ord(pChar) < UTF8_TWO_BELOW) or InRange(Ord(pChar), SURROGATE_FIRST, SURROGATE_LAST) then
+    Result := UTF8_WIDTH_TWO
+  else
+    Result := UTF8_WIDTH_THREE;
+end;
+
+{ The first pCount base64 digits of pText. }
+function B64Digits(const pText: string; pCount: Integer): string;
+var
+  VLen: Integer;
+begin
+  SetLength(Result, Max(pCount, 0));
+  VLen := 0;
+  for var VChar in pText do
+  begin
+    if VLen >= pCount then
+      Break;
+    if B64Value(Ord(VChar)) >= 0 then
+    begin
+      Inc(VLen);
+      Result[VLen] := VChar;
+    end;
+  end;
+  SetLength(Result, VLen);
+end;
+
+type
+  { The decoded bytes of one base64 field, read back from its byte range of the CSV file through a handle of its own:
+    the digits are decoded as TBase64Encoding does (anything outside the alphabet skipped, a trailing partial group
+    dropped). Size is the reader's digit count * 3 div 4; FCheck holds the first digits the reader saw. }
+  TPmCsvBase64Blob = class(TInterfacedObject, IPipeModBlob)
+  private
+    FFileName: string;
+    FStart: Int64;
+    FEnd: Int64;
+    FPos: Int64;
+    FSize: Int64;
+    FDone: Int64;
+    FCheck: string;
+    FChecked: Integer;
+    FFile: TFileStream;
+    FRaw: TBytes;
+    FRawLen: Integer;
+    FRawPos: Integer;
+    FAcc: Cardinal;
+    FBits: Integer;
+    function Changed(const pWhy: string): EPipeModError;
+  public
+    constructor Create(const pFileName: string; pStart, pEnd, pSize: Int64; const pCheck: string);
+    destructor Destroy; override;
+    function Size: Int64;
+    function Read(var pBuffer; pCount: Integer): Integer;
+  end;
+
+constructor TPmCsvBase64Blob.Create(const pFileName: string; pStart, pEnd, pSize: Int64; const pCheck: string);
+begin
+  inherited Create;
+  FFileName := pFileName;
+  FStart := pStart;
+  FEnd := pEnd;
+  FPos := pStart;
+  FSize := pSize;
+  FCheck := pCheck;
+end;
+
+destructor TPmCsvBase64Blob.Destroy;
+begin
+  FFile.Free;
+  inherited;
+end;
+
+function TPmCsvBase64Blob.Changed(const pWhy: string): EPipeModError;
+begin
+  Result := EPipeModError.CreateCode(E_ROW, Format('CSV: %s changed while it was read (blob field at byte %d: %s)',
+    [PmAscii(FFileName), FStart, pWhy]));
+end;
+
+function TPmCsvBase64Blob.Size: Int64;
+begin
+  Result := FSize;
+end;
+
+function TPmCsvBase64Blob.Read(var pBuffer; pCount: Integer): Integer;
+var
+  VOut: PByte;
+  VValue: Integer;
+  VByte: Byte;
+begin
+  Result := 0;
+  if pCount <= 0 then
+    Exit;
+  if FFile = nil then
+  begin
+    try
+      FFile := TFileStream.Create(FFileName, fmOpenRead or fmShareDenyNone);
+    except
+      on E: EFOpenError do
+        raise EPipeModError.CreateCode(E_OPEN, Format('CSV: %s', [PmAscii(E.Message)]));
+    end;
+    FFile.Position := FStart;
+    SetLength(FRaw, B64_RAW_CHUNK);
+  end;
+  VOut := @pBuffer;
+  while Result < pCount do
+  begin
+    if FRawPos >= FRawLen then
+    begin
+      if FPos >= FEnd then
+        Break;
+      FRawLen := FFile.Read(FRaw[0], Integer(Min(Int64(Length(FRaw)), FEnd - FPos)));
+      FRawPos := 0;
+      if FRawLen <= 0 then
+        raise Changed('the file ended early');
+      Inc(FPos, FRawLen);
+    end;
+    VByte := FRaw[FRawPos];
+    Inc(FRawPos);
+    VValue := B64Value(VByte);
+    if VValue < 0 then
+      Continue;
+    if FChecked < Length(FCheck) then
+    begin
+      Inc(FChecked);
+      if Ord(FCheck[FChecked]) <> VByte then
+        raise Changed('other base64 digits');
+    end;
+    FAcc := ((FAcc shl B64_BITS) or Cardinal(VValue)) and ((Cardinal(1) shl (B64_BITS + BYTE_BITS)) - 1);
+    Inc(FBits, B64_BITS);
+    if FBits >= BYTE_BITS then
+    begin
+      Dec(FBits, BYTE_BITS);
+      VOut[Result] := Byte(FAcc shr FBits);
+      Inc(Result);
+      Inc(FDone);
+      if FDone > FSize then
+        raise Changed('more digits than were counted');
+    end;
+  end;
+  if (Result = 0) and (FDone <> FSize) then
+    raise Changed(Format('%d of %d byte(s) decoded', [FDone, FSize]));
 end;
 
 { ---- reader ---- }
@@ -239,6 +446,7 @@ begin
       FFirstChunk := False;
       if (Length(FBytes) >= Length(UTF8_BOM)) and CompareMem(@FBytes[0], @UTF8_BOM[0], Length(UTF8_BOM)) then
         VStart := Length(UTF8_BOM);
+      Inc(FBytePos, VStart); { FBytePos is the file offset of the next character: the BOM comes before the first }
     end;
     VCut := if FEof then Length(FBytes) else PmUtf8CompleteEnd(FBytes, VStart, Length(FBytes));
     if not PmTryUtf8Decode(FBytes, VStart, VCut - VStart, VText) then
@@ -262,7 +470,10 @@ function TPipeModCsvReader.NextChar(out pChar: Char): Boolean;
 begin
   Result := PeekChar(pChar);
   if Result then
+  begin
     Inc(FCharPos);
+    Inc(FBytePos, Utf8Width(pChar));
+  end;
 end;
 
 { One record as ParseSeedCsv's state machine reads it; False at the end. Blank lines are skipped by ReadRecord. }
@@ -271,16 +482,68 @@ var
   VField: TStringBuilder;
   VQuoted, VInQuote, VAny: Boolean;
   VChar, VNext: Char;
+  VStreams, VCandidate, VSpilled: Boolean;
+  VStart, VDigits: Int64;
+  VCheck: string;
 
-  procedure EndField;
+  procedure StartField;
+  begin
+    VStreams := (Length(pFields) < Length(FStreamFields)) and FStreamFields[Length(pFields)];
+    VCandidate := False;
+    VSpilled := False;
+    VDigits := 0;
+  end;
+
+  { one character of the field text; a streamed field stops keeping text once its payload passes FStreamMin and only
+    counts its base64 digits from there on }
+  procedure Add(pChar: Char);
+  begin
+    if VSpilled then
+    begin
+      if B64Value(Ord(pChar)) >= 0 then
+        Inc(VDigits);
+      Exit;
+    end;
+    VField.Append(pChar);
+    if VCandidate then
+    begin
+      if B64Value(Ord(pChar)) >= 0 then
+        Inc(VDigits);
+      if VField.Length - Length(PM_CSV_BASE64) > FStreamMin then
+      begin
+        VCheck := B64Digits(VField.ToString(Length(PM_CSV_BASE64), VField.Length - Length(PM_CSV_BASE64)),
+          B64_CHECK_DIGITS);
+        VSpilled := True;
+      end;
+    end
+    else if VStreams and (VField.Length = Length(PM_CSV_BASE64)) and (VField.ToString = PM_CSV_BASE64) then
+    begin
+      VCandidate := True;
+      VStart := FBytePos; { the file offset of the first payload character }
+    end;
+  end;
+
+  { pTerminator: bytes of the separator / line feed already consumed after the field (0 at the end of the file) }
+  procedure EndField(pTerminator: Integer);
   var
     VItem: TPipeModCsvField;
   begin
     VItem.IsNull := not VQuoted and (VField.Length = 0);
-    VItem.Text := VField.ToString;
+    if VSpilled then
+    begin
+      VItem.Text := '';
+      VItem.Blob := TPmCsvBase64Blob.Create(FFileName, VStart, FBytePos - pTerminator, VDigits * B64_BYTES div
+        B64_DIGITS, VCheck);
+    end
+    else
+    begin
+      VItem.Text := VField.ToString;
+      VItem.Blob := nil;
+    end;
     pFields := pFields + [VItem];
     VField.Clear;
     VQuoted := False;
+    StartField;
   end;
 
 begin
@@ -290,6 +553,7 @@ begin
     VQuoted := False;
     VInQuote := False;
     VAny := False;
+    StartField;
     while NextChar(VChar) do
     begin
       VAny := True;
@@ -297,8 +561,8 @@ begin
       begin
         if (VChar = QUOTE) and PeekChar(VNext) and (VNext = QUOTE) then
         begin
-          VField.Append(QUOTE);
-          Inc(FCharPos);
+          if NextChar(VNext) then { the second quote of "" }
+            Add(QUOTE);
         end
         else if VChar = QUOTE then
           VInQuote := False
@@ -306,7 +570,7 @@ begin
         begin
           if VChar = #10 then
             Inc(FLine);
-          VField.Append(VChar);
+          Add(VChar);
         end;
       end
       else if VChar = QUOTE then
@@ -315,24 +579,40 @@ begin
         VQuoted := True;
       end
       else if VChar = FSeparator then
-        EndField
+        EndField(Utf8Width(VChar))
       else if VChar = #10 then
       begin
         Inc(FLine);
-        EndField;
+        EndField(UTF8_WIDTH_ONE);
         Exit(True);
       end
       else if VChar <> #13 then
-        VField.Append(VChar);
+        Add(VChar);
     end;
     if VInQuote then
       raise EPipeModError.CreateCode(E_ROW, Format('CSV: a quoted field is not closed (record %d)', [FRecords + 1]));
     if VAny then
-      EndField;
+      EndField(0);
     Result := VAny;
   finally
     VField.Free;
   end;
+end;
+
+procedure TPipeModCsvReader.StreamBase64Fields(const pFields: TArray<Integer>; pMinChars: Integer);
+begin
+  FStreamFields := nil;
+  if FStream is not TFileStream then
+    Exit;
+  FFileName := TFileStream(FStream).FileName;
+  FStreamMin := Max(pMinChars, 0);
+  for var VField in pFields do
+    if VField >= 0 then
+    begin
+      if VField >= Length(FStreamFields) then
+        SetLength(FStreamFields, VField + 1);
+      FStreamFields[VField] := True;
+    end;
 end;
 
 function TPipeModCsvReader.ReadRecord(out pFields: TArray<TPipeModCsvField>): Boolean;
@@ -782,7 +1062,12 @@ begin
     pwTimeTz:
       ParseZonedTime(pColumn.Name, pField.Text, Result);
     pwBytes, pwBlob:
-      Result.AsBytes := ParseBinary(pColumn.Name, pField.Text);
+      if pField.Blob = nil then
+        Result.AsBytes := ParseBinary(pColumn.Name, pField.Text)
+      else if pColumn.Wire = pwBlob then
+        Result := TPipeModValue.OfBlob(pField.Blob) { streamed: bytes are read when the value is sent }
+      else
+        Result.AsBytes := PmBlobBytes(pField.Blob);
   else
     raise EPipeModError.CreateCode(E_TYPE_UNSUPPORTED, Format('column %s has no wire type',
       [PmAscii(pColumn.Name)])).At('', pColumn.Name, -1, -1);
