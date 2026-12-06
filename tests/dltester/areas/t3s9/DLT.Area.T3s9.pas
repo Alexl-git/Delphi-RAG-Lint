@@ -1,4 +1,4 @@
-unit DLT.Area.T3s9;  // dl:ok unit-used-by-no-unit@01d6 -- REVIEWED 2026-12-06 DTEST3: area manifest by design: DLTester1.dpr links it so its uses initialization sections register the DUnitX fixtures
+unit DLT.Area.T3s9;  // dl:ok unit-used-by-no-unit@70d7 -- REVIEWED 2026-12-06 DTEST3: area manifest by design: DLTester1.dpr links it so its uses initialization sections register the DUnitX fixtures
 
 /// <summary>Area manifest "t3s9": DLTester twins of PowerShell runners (DTEST3 slice 9, 1.67). Twinned list: TWINNED.txt in this folder.</summary>
 /// <remarks>The old runners stay until each twin has been GREEN in a full battery (PLAN-DTEST 4.2 rule 5). Every engine call of these twins is a spawned engine (DLT.T3s1.Common TT3.Go); no twin runs dcc or msbuild.</remarks>

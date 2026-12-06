@@ -1,4 +1,4 @@
-DTEST3 slice 9 (1.67) -- DLTester twins, area t3s9, 310 tests (to be confirmed green after -Rebuild)
+DTEST3 slice 9 (1.67) -- DLTester twins, area t3s9, 310 tests (310/310 GREEN on the lane engine 1.66.0-alpha after a -Rebuild; 15 twins, 1 PARTIAL: FIXLIB)
 run_v164_S1_sonar.ps1 -> DLT.T3s9.V164S1Sonar   (23 tests; 23 tests, 1:1; the FIRE-line ids come from tests\fixtures\v164\sonar)   AGREE
 run_v165_CH1a_container_map.ps1 -> DLT.T3s9.V165Ch1aContainerMap   (14 tests; 14 tests, 1:1; the -ExpectRed mode (base engine must refuse the question) is a mode switch, not a Check, not twinned)   AGREE
 run_v165_CH1b_field_journey.ps1 -> DLT.T3s9.V165Ch1bFieldJourney   (15 tests; 15 tests, 1:1; the -ExpectRed mode is a mode switch, not a Check, not twinned)   AGREE

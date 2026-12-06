@@ -119,7 +119,7 @@ begin
 end;
 
 initialization
-  TC4Registry.Add('T1DiExtCheck', Ids);
+  TC4Registry.Add('T1DiExtCheck', Ids);  // dl:ok heavy-initialization@339a -- REVIEWED 2026-12-06 DTEST3: the test ids are read from the fixture folder when the unit initialises (a small directory scan or one text file, no engine, no side effect), so a new FIRE / fixture line is a new test; same pattern as StoreTests in t3s8
   TDUnitX.RegisterTestFixture(TDLT3s9V165D3bDiExtTest);
 
 end.

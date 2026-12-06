@@ -64,6 +64,31 @@ type
     /// <param name="pName">File name inside fixtures.</param>
     /// <returns>The text.</returns>
     class function Fix(const pName: string): string;
+    /// <summary>The runners' Index-Fixture: `index DIR --db DB`; a failing index stops the whole script (the runner throws).</summary>
+    /// <param name="pFx">The scratch fixture.</param>
+    /// <param name="pDir">Folder to index.</param>
+    /// <param name="pDb">The index DB to create.</param>
+    /// <exception cref="EInOutError">The index exit code is not 0.</exception>
+    class procedure IndexOrRaise(pFx: TC4Fx; const pDir, pDb: string);
+    /// <summary>The text of the newest .dot file under an `ask --out-root` folder.</summary>
+    /// <param name="pOut">The --out-root folder.</param>
+    /// <returns>The text; empty when there is none.</returns>
+    class function DotText(const pOut: string): string;
+    /// <summary>The runners' Read-States / Read-Stages: 'a=b' per data row of the newest CSV, sorted.</summary>
+    /// <param name="pOut">The --out-root folder.</param>
+    /// <param name="pMask">CSV file mask.</param>
+    /// <param name="pColA">First column.</param>
+    /// <param name="pSep">Separator between the two cells.</param>
+    /// <param name="pColB">Second column.</param>
+    /// <returns>The pairs, sorted.</returns>
+    class function CsvPairs(const pOut, pMask, pColA, pSep, pColB: string): TArray<string>;
+    /// <summary>The prologue of the FIRE-line runners: the fixture is copied to src, an empty config is written and src is indexed into p.sqlite.</summary>
+    /// <param name="pFx">The scratch fixture.</param>
+    /// <param name="pFixtureRel">Repo-relative fixture folder.</param>
+    /// <param name="pSrc">The scratch source folder.</param>
+    /// <param name="pDb">The index DB.</param>
+    /// <param name="pCfg">The `--config` file.</param>
+    class procedure PrepareSrc(pFx: TC4Fx; const pFixtureRel: string; out pSrc, pDb, pCfg: string);
     /// <summary>The runners' Short / Get-Found key of every finding: 'file.pas:12 rule'.</summary>
     /// <param name="pAll">The findings.</param>
     /// <returns>One key per finding, in finding order.</returns>
@@ -134,6 +159,7 @@ uses
   System.Generics.Collections,
   System.Generics.Defaults,
   DLT.Paths,
+  DLT.Process,
   DLT.T3s1.Common;
 
 class function TT9.Fire(const pDir, pRule: string; pRecurse, pWithDpr: Boolean): TArray<string>;
@@ -241,6 +267,37 @@ class function TT9.Fix(const pName: string): string;
 begin
   Result:= TFile.ReadAllText(TDLPaths.Repo('tests\dltester\areas\t3s9\fixtures\' + pName), TEncoding.ASCII);
 end;
+class procedure TT9.IndexOrRaise(pFx: TC4Fx; const pDir, pDb: string);
+begin
+  var R: TDLProcResult:= TT3.Go(pFx, ['index', pDir, '--db', pDb]);
+  if R.ExitCode <> 0 then
+    raise EInOutError.Create('index failed: ' + R.Both);
+end;
+
+class function TT9.DotText(const pOut: string): string;
+begin
+  var F: string:= Newest(pOut, '*.dot');
+  Result:= (if F = '' then '' else TFile.ReadAllText(F, TEncoding.UTF8));
+end;
+
+class function TT9.CsvPairs(const pOut, pMask, pColA, pSep, pColB: string): TArray<string>;
+begin
+  Result:= nil;
+  var Rows: TArray<TArray<string>>:= Csv(Newest(pOut, pMask));
+  for var I: Integer:= 1 to High(Rows) do
+    Result:= Result + [Cell(Rows, I, pColA) + pSep + Cell(Rows, I, pColB)];
+  TArray.Sort<string>(Result);
+end;
+
+class procedure TT9.PrepareSrc(pFx: TC4Fx; const pFixtureRel: string; out pSrc, pDb, pCfg: string);
+begin
+  pFx.CopyFixture(pFixtureRel, 'src');
+  pFx.Put('cfg.json', '{}');
+  pSrc:= pFx.P('src');
+  pDb:= pFx.P('p.sqlite');
+  pCfg:= pFx.P('cfg.json');
+  TT3.Go(pFx, ['index', pSrc, '--db', pDb]);
+end;
 class function TT9.Keys(const pAll: TArray<TTwinFind>): TArray<string>;
 begin
   Result:= nil;
@@ -306,7 +363,7 @@ begin
   try
     if J = nil then
       Exit;
-    var Cs: TJSONValue:= J.FindValue('columns');
+    var Cs: TJSONValue:= J.FindValue('columns');  // dl:ok duplicate-code@7598 -- REVIEWED 2026-12-06 DTEST3: the helper mirrors a sibling helper of ANOTHER area (t3s3; a lane edits only its own area folder, tests\dltester\README.md, Slicing) and adds --limit 0 (every row); sharing it would mean editing that area
     if Cs is TJSONArray then
       for var C: TJSONValue in TJSONArray(Cs) do
         Result.Cols:= Result.Cols + [(if C is TJSONString then C.Value else C4Str(C, 'name'))];

@@ -68,22 +68,10 @@ begin
   Result:= TT3.Go(pFx, A + pExtra);
 end;
 
-/// <summary>The runner's Index-Fixture; a failing index stops the whole script (the runner throws).</summary>
-procedure IndexFixture(pFx: TC4Fx; const pDir, pDb: string);
-begin
-  var R: TDLProcResult:= TT3.Go(pFx, ['index', pDir, '--db', pDb]);
-  if R.ExitCode <> 0 then
-    raise EInOutError.Create('index failed: ' + R.Both);
-end;
-
 /// <summary>The runner's Read-Stages: 'stage:name' per row of the newest field_journey.csv, sorted.</summary>
 function ReadStages(const pOut: string): TArray<string>;
 begin
-  Result:= nil;
-  var Rows: TArray<TArray<string>>:= TT9.Csv(TT9.Newest(pOut, 'field_journey.csv'));
-  for var I: Integer:= 1 to High(Rows) do
-    Result:= Result + [TT9.Cell(Rows, I, 'stage') + ':' + TT9.Cell(Rows, I, 'name')];
-  TArray.Sort<string>(Result);
+  Result:= TT9.CsvPairs(pOut, 'field_journey.csv', 'stage', ':', 'name');
 end;
 
 function SameStages(const pGot, pWant: TArray<string>): Boolean;
@@ -91,12 +79,6 @@ begin
   var W: TArray<string>:= Copy(pWant);
   TArray.Sort<string>(W);
   Result:= string.Join('|', pGot) = string.Join('|', W);
-end;
-
-function DotOf(const pOut: string): string;
-begin
-  var F: string:= TT9.Newest(pOut, '*.dot');
-  Result:= (if F = '' then '' else TFile.ReadAllText(F, TEncoding.UTF8));
 end;
 
 /// <summary>New-Variant of the runner: a copy of every fixture file (the .dfm too) with one text replaced; a missing text raises, as the runner's Edit-File throws.</summary>
@@ -114,7 +96,7 @@ begin
   var Fx: TC4Fx:= TC4Fx.Create('t3s9ch1b');
   try
     var Db: string:= Fx.P('ch1b.sqlite');
-    IndexFixture(Fx, TDLPaths.Repo(FIXTURE_REL), Db);
+    TT9.IndexOrRaise(Fx, TDLPaths.Repo(FIXTURE_REL), Db);
     var Want: TArray<string>:= ['column:ORDERS.STATUS', 'dataset:qryOrders', 'field:qryOrdersSTATUS', 'control:edtStatus', 'control:colStatus',
           'unresolved-control:edtLoose', 'writer:FJData.TFJData.qryOrdersBeforePost', 'writer:FJForm.TFJForm.btnCloseClick',
           'reader:FJForm.TFJForm.ShowStatus', 'field-event:qryOrdersSTATUSValidate', 'save:qryOrdersBeforePost',
@@ -128,7 +110,7 @@ begin
       (TT9.MetaInt(O1, 'UnresolvedBindings') = 1) and (TT9.MetaInt(O1, 'OtherBindings') = 1) and (TT9.MetaInt(O1, 'Readers') = 1) and
       (TT9.MetaInt(O1, 'Writers') = 2) and (TT9.MetaInt(O1, 'OtherAccesses') = 1) and (TT9.MetaInt(O1, 'FieldEvents') = 1) and
       (TT9.MetaInt(O1, 'SaveSteps') = 3) and TT9.MetaFlag(O1, 'SchemaColumn', False) and (TT9.MetaInt(O1, 'Hidden') = 0), TT9.MetaText(O1));  // dl:ok magic-literal@b77b -- REVIEWED 2026-12-06 DTEST3: expected count or literal copied 1:1 from the runner check this test twins
-    var Dot: string:= DotOf(O1);
+    var Dot: string:= TT9.DotText(O1);
     FRec.Add(ID_OFF, (Dot <> '') and not C4Rx(Dot, 'edtCustStatus') and not C4Rx(Dot, 'tblCust') and not C4Rx(Dot, 'TouchCustomer'));
     FRec.Add(ID_DASH, C4Rx(Dot, '(?m)^\s+col -> \w+:p\d+ \[[^\]]*style=dashed'));
     FRec.Add(ID_EDGES, (C4Cnt(Dot, 'label="write"') = 2) and (C4Cnt(Dot, 'label="read"') = 1));
@@ -152,7 +134,7 @@ begin
     // PC-1: edtCustStatus through dsOrders
     var V1: string:= Variant(Fx, 'fxv1', 'FJForm.dfm', 'DataSource = FJData.dsCust', 'DataSource = FJData.dsOrders');
     var Dbv1: string:= Fx.P('ch1bv1.sqlite');
-    IndexFixture(Fx, V1, Dbv1);
+    TT9.IndexOrRaise(Fx, V1, Dbv1);
     var O3: string:= Fx.P('m3');
     Ask(Fx, Dbv1, O3, TARGET, nil);
     FRec.Add(ID_PC1, (TT9.MetaInt(O3, 'Controls') = 3) and (TT9.MetaInt(O3, 'OtherBindings') = 0), TT9.MetaText(O3));  // dl:ok magic-literal@8077 -- REVIEWED 2026-12-06 DTEST3: expected count or literal copied 1:1 from the runner check this test twins
@@ -160,7 +142,7 @@ begin
     // PC-2: tblCust reads ORDERS
     var V2: string:= Variant(Fx, 'fxv2', 'FJData.dfm', 'TableName = ''CUSTOMERS''', 'TableName = ''ORDERS''');
     var Dbv2: string:= Fx.P('ch1bv2.sqlite');
-    IndexFixture(Fx, V2, Dbv2);
+    TT9.IndexOrRaise(Fx, V2, Dbv2);
     var O4: string:= Fx.P('m4');
     Ask(Fx, Dbv2, O4, TARGET, nil);
     var Csv: TArray<TArray<string>>:= TT9.Csv(TT9.Newest(O4, 'field_journey.csv'));

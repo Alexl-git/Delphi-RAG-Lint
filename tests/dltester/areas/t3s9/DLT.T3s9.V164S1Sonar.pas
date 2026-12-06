@@ -65,12 +65,8 @@ begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t3s9sonar');
   try
-    Fx.CopyFixture(FIXTURE_REL, 'src');
-    Fx.Put('cfg.json', '{}');
-    var Src: string:= Fx.P('src');
-    var Db: string:= Fx.P('p.sqlite');
-    var Cfg: string:= Fx.P('cfg.json');
-    TT3.Go(Fx, ['index', Src, '--db', Db]);
+    var Src, Db, Cfg: string;
+    TT9.PrepareSrc(Fx, FIXTURE_REL, Src, Db, Cfg);
     for var Rule: string in RULE_IDS do
     begin
       var Want: TArray<string>:= TT9.Fire(Src, Rule, False, False);
@@ -131,7 +127,7 @@ begin
 end;
 
 initialization
-  TC4Registry.Add('T1SonarCheck', Ids);
+  TC4Registry.Add('T1SonarCheck', Ids);  // dl:ok heavy-initialization@9812 -- REVIEWED 2026-12-06 DTEST3: the test ids are read from the fixture folder when the unit initialises (a small directory scan or one text file, no engine, no side effect), so a new FIRE / fixture line is a new test; same pattern as StoreTests in t3s8
   TDUnitX.RegisterTestFixture(TDLT3s9V164S1SonarTest);
 
 end.

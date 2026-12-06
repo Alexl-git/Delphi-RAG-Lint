@@ -68,22 +68,10 @@ begin
   Result:= TT3.Go(pFx, A + pExtra);
 end;
 
-/// <summary>The runner's Index-Fixture; a failing index stops the whole script (the runner throws).</summary>
-procedure IndexFixture(pFx: TC4Fx; const pDir, pDb: string);
-begin
-  var R: TDLProcResult:= TT3.Go(pFx, ['index', pDir, '--db', pDb]);
-  if R.ExitCode <> 0 then
-    raise EInOutError.Create('index failed: ' + R.Both);
-end;
-
 /// <summary>The runner's Read-States: interface -> state from the newest container_map.csv, as 'iface=state' pairs sorted.</summary>
 function ReadStates(const pOut: string): TArray<string>;
 begin
-  Result:= nil;
-  var Rows: TArray<TArray<string>>:= TT9.Csv(TT9.Newest(pOut, 'container_map.csv'));
-  for var I: Integer:= 1 to High(Rows) do
-    Result:= Result + [TT9.Cell(Rows, I, 'interface') + '=' + TT9.Cell(Rows, I, 'state')];
-  TArray.Sort<string>(Result);
+  Result:= TT9.CsvPairs(pOut, 'container_map.csv', 'interface', '=', 'state');
 end;
 
 function StatesText(const pStates: TArray<string>): string;
@@ -96,13 +84,6 @@ begin
   Result:= StatesText(pGot) = StatesText(pWant);
 end;
 
-/// <summary>The newest dot file text under a folder.</summary>
-function DotOf(const pOut: string): string;
-begin
-  var F: string:= TT9.Newest(pOut, '*.dot');
-  Result:= (if F = '' then '' else TFile.ReadAllText(F, TEncoding.UTF8));
-end;
-
 /// <summary>New-Variant of the runner: a copy of the fixture with one text replaced.</summary>
 function Variant(pFx: TC4Fx; const pTag, pFile, pOld, pNew: string): string;
 begin
@@ -110,6 +91,16 @@ begin
     raise EArgumentException.Create('variant edit: ''' + pOld + ''' not in ' + pFile);
 end;
 
+/// <summary>A variant of CMConfig2.pas, indexed and asked (the runner's New-Variant + Index-Fixture + Ask).</summary>
+/// <returns>The --out-root folder of the answer.</returns>
+function AskVariant(pFx: TC4Fx; const pTag, pOld, pNew: string): string;
+begin
+  var Dir: string:= Variant(pFx, pTag, 'CMConfig2.pas', pOld, pNew);
+  var Db: string:= pFx.P(pTag + '.sqlite');
+  TT9.IndexOrRaise(pFx, Dir, Db);
+  Result:= pFx.P('out-' + pTag);
+  Ask(pFx, Db, Result, nil);
+end;
 procedure TDLT3s9V165Ch1aContainerMapTest.SetupFixture;  // dl:ok cyclomatic-complexity@70fe -- REVIEWED 2026-12-06 DTEST3: one runner script transcribed check for check; each check id maps to one Add in run order
 begin
   FRec:= TC4Rec.Create;
@@ -117,7 +108,7 @@ begin
   try
     var Fix: string:= TDLPaths.Repo(FIXTURE_REL);
     var Db: string:= Fx.P('ch1a.sqlite');
-    IndexFixture(Fx, Fix, Db);
+    TT9.IndexOrRaise(Fx, Fix, Db);
     var Want: TArray<string>:= ['ISvcA=ok', 'ISvcB=mixed-lifetime', 'ISvcC=unregistered', 'ISvcD=unused', 'ISvcE=unbound'];
     var O1: string:= Fx.P('m1');
     var R: TDLProcResult:= Ask(Fx, Db, O1, nil);
@@ -128,7 +119,7 @@ begin
       (TT9.MetaInt(O1, 'RegisteringUnits') = 2) and (TT9.MetaInt(O1, 'ResolvingUnits') = 1) and (TT9.MetaInt(O1, 'Unregistered') = 1) and
       (TT9.MetaInt(O1, 'Unbound') = 1) and (TT9.MetaInt(O1, 'MixedLifetimes') = 1) and (TT9.MetaInt(O1, 'Unused') = 1) and
       (TT9.MetaInt(O1, 'UnboundRegistrations') = 1) and (TT9.MetaInt(O1, 'GenericResolves') = 1) and (TT9.MetaInt(O1, 'Hidden') = 0), TT9.MetaText(O1));
-    var Dot: string:= DotOf(O1);
+    var Dot: string:= TT9.DotText(O1);
     FRec.Add(ID_COLORS, C4Rx(Dot, 'fillcolor="#F4B6BC"[^\]]*label="ISvcC\\n') and C4Rx(Dot, 'fillcolor="#FBD9B5"[^\]]*label="ISvcB\\n') and
       C4Rx(Dot, 'fillcolor="#EEF0F3"[^\]]*label="ISvcD\\n') and C4Rx(Dot, 'fillcolor="#FFF4CC"[^\]]*label="ISvcE\\n') and
       C4Rx(Dot, 'fillcolor="#E2F1EF"[^\]]*label="ISvcA\\n'));
@@ -154,29 +145,20 @@ begin
     // PC-4: the cap
     var O2: string:= Fx.P('m2');
     R:= Ask(Fx, Db, O2, ['--cap', IntToStr(CAP_DRAWN)]);
-    var Dot2: string:= DotOf(O2);
+    var Dot2: string:= TT9.DotText(O2);
     FRec.Add(ID_PC4, (R.ExitCode = 0) and (TT9.MetaInt(O2, 'Hidden') = CAP_HIDDEN) and C4Rx(Dot2, 'label="ISvcA\\n') and C4Rx(Dot2, 'label="ISvcB\\n') and  // dl:ok boolean-expression-complexity@b257 -- REVIEWED 2026-12-06 DTEST3: the runner single Check condition ported 1:1; splitting it would hide which clause of the runner check failed
       not C4Rx(Dot2, 'label="ISvcC\\n') and (Length(ReadStates(O2)) = FIVE), TT9.MetaText(O2));
 
     // PC-1: registering ISvcC
-    var V1: string:= Variant(Fx, 'fxv1', 'CMConfig2.pas', 'Implements<ISvcB>.AsSingleton;', 'Implements<ISvcB>.AsSingleton;'#13#10'  GlobalContainer.RegisterType<TSvcA>.Implements<ISvcC>;');
-    var Dbv1: string:= Fx.P('ch1av1.sqlite');
-    IndexFixture(Fx, V1, Dbv1);
-    var O3: string:= Fx.P('m3');
-    Ask(Fx, Dbv1, O3, nil);
+    var O3: string:= AskVariant(Fx, 'fxv1', 'Implements<ISvcB>.AsSingleton;', 'Implements<ISvcB>.AsSingleton;'#13#10'  GlobalContainer.RegisterType<TSvcA>.Implements<ISvcC>;');
     FRec.Add(ID_PC1, TT9.Has(ReadStates(O3), 'ISvcC=ok') and (TT9.MetaInt(O3, 'Unregistered') = 0), StatesText(ReadStates(O3)));
 
     // PC-2: one lifetime for ISvcB
-    var V2: string:= Variant(Fx, 'fxv2', 'CMConfig2.pas', 'Implements<ISvcB>.AsSingleton;', 'Implements<ISvcB>.AsTransient;');
-    var Dbv2: string:= Fx.P('ch1av2.sqlite');
-    IndexFixture(Fx, V2, Dbv2);
-    var O4: string:= Fx.P('m4');
-    Ask(Fx, Dbv2, O4, nil);
+    var O4: string:= AskVariant(Fx, 'fxv2', 'Implements<ISvcB>.AsSingleton;', 'Implements<ISvcB>.AsTransient;');
     FRec.Add(ID_PC2, TT9.Has(ReadStates(O4), 'ISvcB=ok') and (TT9.MetaInt(O4, 'MixedLifetimes') = 0), StatesText(ReadStates(O4)));
-
     // PC-5: no container code
     var Dbn: string:= Fx.P('ch1anodi.sqlite');
-    IndexFixture(Fx, TDLPaths.Repo(NODI_REL), Dbn);
+    TT9.IndexOrRaise(Fx, TDLPaths.Repo(NODI_REL), Dbn);
     R:= Ask(Fx, Dbn, Fx.P('m5'), nil);
     FRec.Add(ID_PC5, (R.ExitCode <> 0) and C4Rx(R.Both, 'NO DI registrations'), 'exit=' + IntToStr(R.ExitCode) + ' ' + R.Both);
   finally
